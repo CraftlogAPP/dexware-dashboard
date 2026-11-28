@@ -265,8 +265,10 @@ export const APPS: AppConfig[] = [
     // sandbox: Schlüssel von „winterdex (Paddle)“ app545843109b (Test), Angebot web_pro — nur …/abo?kasse=sandbox; für den
     // Probekauf am besten NICHT hier, sondern lokal in .env.local (VITE_RC_PADDLE_SANDBOX_KEY). Preise kommen aus dem Angebot.
     paddleKasse: {
-      live: { rcKey: 'pdl_LqRQjzmmVdwVmLcGUcYpTvZkcDdL', offering: 'web_pro_live' },
-      sandbox: { rcKey: '', offering: 'web_pro' }, // Sandbox-Probekauf 26.11.2026 bestanden; Schlüssel für weitere Tests: docs/paddle-kasse.md
+      // paket/kombi: Ganzjahres-Paket + WinterDex-Kombi (28.11.2026) — sichtbar erst mit GANZJAHR_PAKET_LIVE (src/lib/ganzjahr.ts)
+      // und wenn die Angebote in RevenueCat bestehen (Uebergabe-Claude/2026-11-28/ganzjahres-paket/PADDLE.md)
+      live: { rcKey: 'pdl_LqRQjzmmVdwVmLcGUcYpTvZkcDdL', offering: 'web_pro_live', paket: 'web_paket_live', kombi: 'web_kombi_live' },
+      sandbox: { rcKey: '', offering: 'web_pro', paket: 'web_paket', kombi: 'web_kombi' }, // Sandbox-Probekauf 26.11.2026 bestanden; Schlüssel für weitere Tests: docs/paddle-kasse.md
     },
     webCheckout: {
       pro: {
@@ -497,6 +499,12 @@ export const APPS: AppConfig[] = [
     // Öffentlicher RevenueCat-SDK-Key wie ObjektDex/mobile/.env (nur Abo-Anzeige)
     revenueCat: 'goog_WBvzEsiVeXLgRjHhOWiuYcoysur',
     supabase: OBJEKTDEX_SUPABASE,
+    // Ganzjahres-Paket + ObjektDex-Kombi im Browser (28.11.2026): Paddle hängt nur im RevenueCat-Projekt winterdex → derselbe
+    // öffentliche Schlüssel; KEIN ObjektDex Pro im Browser (offering leer). Sichtbar erst mit GANZJAHR_PAKET_LIVE.
+    paddleKasse: {
+      live: { rcKey: 'pdl_LqRQjzmmVdwVmLcGUcYpTvZkcDdL', offering: '', paket: 'web_paket_live', kombi: 'web_kombi_od_live' },
+      sandbox: { rcKey: '', offering: '', paket: 'web_paket', kombi: 'web_kombi_od' },
+    },
   },
   {
     id: 'pinndex',

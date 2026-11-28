@@ -20,6 +20,7 @@ import { betriebOhneProKlar, darfKaufen, kasseKonfig, warteAufPro, type KasseKon
 import { orgProStand } from '../lib/proStand';
 import { meldeGratisAenderung } from '../winterdex/gratisLage';
 import { paketInfoText } from '../lib/ganzjahr';
+import { GanzjahrKasse } from './GanzjahrKasse';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
@@ -166,7 +167,8 @@ function AboContent({
   const { suiteActive, proActive, viaOrg, current, planName, text, suiteNichtHierText, suiteUnklarText, verwalten } = aboAnzeige(app, info, {
     orgPro,
     bonusUntil,
-    kasseAn: !!kasse && !!proOffer && !notOwner,
+    // nur mit Pro-Angebot dieser App (ObjektDex hat im Browser nur Paket/Kombi, kein eigenes Pro)
+    kasseAn: !!kasse?.offering && !!proOffer && !notOwner,
   });
 
   return (
@@ -211,7 +213,7 @@ function AboContent({
         darfKaufen({ notOwner, suiteActive, proActive, viaOrg, suiteUnklar: !!suiteUnklarText, dexId, email }) &&
         dexId &&
         email &&
-        (kasse && proOffer && onGekauft ? (
+        (kasse?.offering && proOffer && onGekauft ? (
           kasseBetriebKlar ? (
             <PaddleKasse
               appName={app.name}
@@ -232,6 +234,13 @@ function AboContent({
         ) : (
           <WebBuy groups={groups} dexId={dexId} email={email} />
         ))}
+
+      {/* Ganzjahres-Paket / Kombi im Browser (28.11.2026): gleiche Grundregel wie oben (darfKaufen, Betrieb ohne Pro klar),
+          dazu entscheidet die Suite-Funktion paket, was für DIESES Konto passt — sonst nichts (src/lib/ganzjahr.ts). */}
+      {!kaufFertig && kasse && (kasse.paket || kasse.kombi) && onGekauft && dexId && email && kasseBetriebKlar &&
+        darfKaufen({ notOwner, suiteActive, proActive, viaOrg, suiteUnklar: !!suiteUnklarText, dexId, email }) && (
+          <GanzjahrKasse appId={app.id} appName={app.name} konf={kasse} dexId={dexId} email={email} session={session} onGekauft={onGekauft} />
+        )}
 
       {current && <EntitlementDetails info={current} />}
 

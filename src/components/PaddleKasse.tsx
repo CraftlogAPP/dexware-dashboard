@@ -31,6 +31,8 @@ export interface GekauftInfo {
   /** RevenueCat hat Pro sofort nach dem Kauf bestätigt */
   proBestaetigt: boolean;
   sandbox: boolean;
+  /** Was gekauft wurde, für die Danke-Ansicht (Standard „<App> Pro“) — z. B. „Ganzjahres-Paket“ (28.11.2026) */
+  produkt?: string;
 }
 
 const PADDLE_KAUFBEDINGUNGEN = 'https://www.paddle.com/legal/checkout-buyer-terms';
@@ -44,6 +46,10 @@ export function PaddleKasse({
   email,
   onGekauft,
   lade = ladeRevenueCat,
+  gruppe,
+  produkt,
+  nurPakete,
+  hinweis,
 }: {
   appName: string;
   lead: string;
@@ -55,6 +61,14 @@ export function PaddleKasse({
   onGekauft: (info: GekauftInfo) => void;
   /** Nur Vorschau/Test: anderer SDK-Lader */
   lade?: RcLader;
+  /** Überschrift der Tarif-Gruppe (Standard „<App> Pro“) — Ganzjahres-Paket/Kombi (28.11.2026) */
+  gruppe?: string;
+  /** Produktname für die Danke-Ansicht (Standard „<App> Pro“) */
+  produkt?: string;
+  /** Nur diese Paket-Kennungen des Angebots zeigen (z. B. Kombi Pro ODER Kombi Team, wie der Server erlaubt) */
+  nurPakete?: string[];
+  /** Zusatz-Hinweis über den Tarifen (z. B. Kombi-Bedingung) */
+  hinweis?: string;
 }) {
   const [phase, setPhase] = useState<'laden' | 'bereit' | 'ladefehler' | 'kauf'>('laden');
   const [pakete, setPakete] = useState<KassenPaket[]>([]);
@@ -85,7 +99,9 @@ export function PaddleKasse({
       })
       .then((p) => {
         if (!aktuell) return;
-        setPakete(p);
+        const gefiltert = nurPakete ? p.filter((x) => nurPakete.includes(x.pkg)) : p;
+        if (gefiltert.length === 0) throw new AngebotFehltError(konf.offering);
+        setPakete(gefiltert);
         setPhase('bereit');
       })
       .catch((e: unknown) => {
@@ -98,7 +114,7 @@ export function PaddleKasse({
     };
     // plaene kommen aus der registry (fest) — nicht als Abhängigkeit, sonst lädt jede Darstellung neu
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lade, konf.rcKey, konf.offering, dexId, ladeVersuch]);
+  }, [lade, konf.rcKey, konf.offering, dexId, ladeVersuch, (nurPakete ?? []).join(',')]);
 
   const kauf = useCallback(
     async (p: KassenPaket) => {
@@ -109,7 +125,7 @@ export function PaddleKasse({
       setAktivPkg(p.pkg);
       setMeldung(null);
       const gekauft = (proBestaetigt: boolean) =>
-        onGekauft({ paket: { pkg: p.pkg, titel: p.titel, preis: p.preis, per: p.per }, proBestaetigt, sandbox });
+        onGekauft({ paket: { pkg: p.pkg, titel: p.titel, preis: p.preis, per: p.per }, proBestaetigt, sandbox, produkt });
       const r = await kaufen(i, p, email);
       if (!lebt.current) {
         if (r.art === 'erfolg') gekauft(r.proBestaetigt);
@@ -138,7 +154,7 @@ export function PaddleKasse({
         gekauft(true);
       }
     },
-    [email, onGekauft, phase, sandbox],
+    [email, onGekauft, phase, sandbox, produkt],
   );
 
   return (
@@ -158,9 +174,10 @@ export function PaddleKasse({
       )}
       <section className="buy-group">
         <div className="buy-head">
-          <b>{appName} Pro</b>
+          <b>{gruppe ?? `${appName} Pro`}</b>
           <span className="muted small">{lead}</span>
         </div>
+        {hinweis && <p className="muted small" style={{ margin: '4px 0 8px' }}>{hinweis}</p>}
         {phase === 'laden' && (
           <p className="muted kasse-laden" role="status">
             <Loader2 className="i kasse-spin" aria-hidden /> Preise werden geladen …
@@ -259,7 +276,7 @@ export function KaufDanke({
     <div className="card kasse-danke" role="status">
       <div className="row" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <CheckCircle2 className="i kasse-danke-i" aria-hidden />
-        <h3 style={{ margin: 0 }}>Danke! {appName} Pro ist gekauft.</h3>
+        <h3 style={{ margin: 0 }}>Danke! {info.produkt ?? `${appName} Pro`} ist gekauft.</h3>
         {info.sandbox && <span className="badge amber">Sandbox · Testkauf</span>}
       </div>
       <p style={{ marginBottom: 6 }}>

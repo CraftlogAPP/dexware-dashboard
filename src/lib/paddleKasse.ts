@@ -32,8 +32,12 @@ export type KasseModus = 'live' | 'sandbox';
 export interface PaddleEintrag {
   /** Öffentlicher RevenueCat-Schlüssel des Paddle-Eintrags (pdl_…); leer = nicht eingerichtet */
   rcKey: string;
-  /** Kennung des RevenueCat-Angebots, z. B. web_pro_live */
+  /** Kennung des RevenueCat-Angebots, z. B. web_pro_live (leer = kein Pro dieser App im Browser, z. B. ObjektDex) */
   offering: string;
+  /** Ganzjahres-Paket WinterDex + ObjektDex (28.11.2026): Angebot im selben Paddle-Eintrag, z. B. web_paket_live */
+  paket?: string;
+  /** Kombi-Preis DIESER App für Jahreskunden der anderen App, z. B. web_kombi_live / web_kombi_od_live */
+  kombi?: string;
 }
 
 /** Einstellung je App (registry.ts): Live- und getrennter Sandbox-Eintrag. */
@@ -45,7 +49,11 @@ export interface PaddleKasseEinstellung {
 export interface KasseKonfig {
   modus: KasseModus;
   rcKey: string;
+  /** Pro dieser App; '' = hier kein Pro im Browser */
   offering: string;
+  /** Ganzjahres-Paket / Kombi (nur angezeigt, wenn src/lib/ganzjahr.ts paketWebAngebot es erlaubt) */
+  paket?: string;
+  kombi?: string;
 }
 
 const gueltig = (key: string | undefined | null): key is string =>
@@ -67,18 +75,25 @@ export function kasseKonfig(
   const env = opt.env ?? {};
   const envKey = (name: string) => (typeof env[name] === 'string' ? (env[name] as string).trim() : '');
   const sandboxGewuenscht = new URLSearchParams(opt.search ?? '').get('kasse') === 'sandbox';
+  // Paket/Kombi (28.11.2026) nur mitgeben, wenn eingetragen — ohne Pro-Angebot zählt der Eintrag nur mit Paket/Kombi
+  const extra = (e: PaddleEintrag | undefined) => ({
+    ...(e?.paket?.trim() ? { paket: e.paket.trim() } : {}),
+    ...(e?.kombi?.trim() ? { kombi: e.kombi.trim() } : {}),
+  });
   if (sandboxGewuenscht) {
     const key = envKey('VITE_RC_PADDLE_SANDBOX_KEY') || einst.sandbox?.rcKey?.trim() || '';
     const offering = einst.sandbox?.offering?.trim() || '';
-    return gueltig(key) && offering ? { modus: 'sandbox', rcKey: key, offering } : null;
+    const x = extra(einst.sandbox);
+    return gueltig(key) && (offering || x.paket || x.kombi) ? { modus: 'sandbox', rcKey: key, offering, ...x } : null;
   }
   const key = envKey('VITE_RC_PADDLE_KEY') || einst.live?.rcKey?.trim() || '';
   const offering = einst.live?.offering?.trim() || '';
-  if (!gueltig(key) || !offering) return null;
+  const x = extra(einst.live);
+  if (!gueltig(key) || !(offering || x.paket || x.kombi)) return null;
   // Derselbe Schlüssel als Live und Sandbox eingetragen = Verwechslung → lieber aus
   const sandKey = envKey('VITE_RC_PADDLE_SANDBOX_KEY') || einst.sandbox?.rcKey?.trim() || '';
   if (sandKey && sandKey === key) return null;
-  return { modus: 'live', rcKey: key, offering };
+  return { modus: 'live', rcKey: key, offering, ...x };
 }
 
 /**

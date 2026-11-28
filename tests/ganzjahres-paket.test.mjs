@@ -85,5 +85,43 @@ check('Preise im Info-Text = Alex-Entscheid 28.11. ~17:20–17:45', GJ.PAKET_PRE
 check('Abo-Seite bindet paketInfoText ein, kein Kauf-Knopf für das Paket', /paketInfoText\(app\.id/.test(liesWeb('src/components/AboPage.tsx')) && !/ganzjahr/i.test(liesWeb('src/apps/webOffers.ts')));
 check('Grenzen: aboProStand zählt Pro vom Suite-Server (appProBackend) — Paket/Kombi inklusive', /abo\.appProBackend\) return true/.test(liesWeb('src/lib/aboProStand.ts')));
 
+console.log('\n[4] Kauf im Browser (Paddle): Paket + Kombi');
+{
+  const KASSE = await web('src/lib/paddleKasse.ts');
+  const an = { live: true, objektdex: true };
+  const st = (o) => GJ.paketWebStandAus({ angebot: 'paket', kombi_stufe: null, eigenes: { pro: false }, andere: { pro: false }, ...o });
+  check('Schalter aus → im Browser nichts zusätzlich', JSON.stringify(GJ.paketWebAngebot('winterdex', st({}))) === JSON.stringify({ paket: false, kombi: null }));
+  check('ohne Server-Antwort → nichts (nie blind verkaufen)', GJ.paketWebAngebot('winterdex', null, an).paket === false && GJ.paketWebAngebot('winterdex', null, an).kombi === null);
+  check('kein Abo in beiden Apps → Paket', GJ.paketWebAngebot('winterdex', st({}), an).paket === true && GJ.paketWebAngebot('objektdex', st({}), an).paket === true);
+  check('Abo in der anderen App (Google Play) → kein Paket im Browser (keine Verrechnung möglich)', GJ.paketWebAngebot('winterdex', st({ andere: { pro: true } }), an).paket === false);
+  check('eigenes Abo → nichts', GJ.paketWebAngebot('objektdex', st({ eigenes: { pro: true }, angebot: 'kombi', kombi_stufe: 'pro' }), an).kombi === null);
+  check('Jahresabo der anderen App bestätigt → Kombi (Stufe vom Server), kein Paket', GJ.paketWebAngebot('objektdex', st({ angebot: 'kombi', kombi_stufe: 'team' }), an).kombi === 'team' && GJ.paketWebAngebot('objektdex', st({ angebot: 'kombi', kombi_stufe: 'team' }), an).paket === false);
+  check('symmetrisch: WinterDex-Kombi für ObjektDex-Jahreskunden', GJ.paketWebAngebot('winterdex', st({ angebot: 'kombi', kombi_stufe: 'pro' }), an).kombi === 'pro');
+  for (const ang of ['hat_paket', 'hat_kombi', 'kombi_ohne_deckung', 'kombi_nach_probe', 'paket_in_andere', 'kombi_in_andere']) {
+    const x = GJ.paketWebAngebot('winterdex', st({ angebot: ang }), an);
+    check(`Angebot „${ang}“ → im Browser nichts`, x.paket === false && x.kombi === null);
+  }
+  check('andere Apps → nichts', GJ.paketWebAngebot('spieldex', st({}), an).paket === false);
+  check('paketWebStandAus: Unsinn → null', GJ.paketWebStandAus(null) === null && GJ.paketWebStandAus({}) === null);
+  check('Kombi-Pakete im Angebot: Pro $rc_annual, Team team_annual', GJ.KOMBI_WEB_PAKET.pro === '$rc_annual' && GJ.KOMBI_WEB_PAKET.team === 'team_annual');
+  // Kassen-Einstellung
+  const wd = R.getApp('winterdex').paddleKasse;
+  const od = R.getApp('objektdex').paddleKasse;
+  const kw = KASSE.kasseKonfig(wd, { env: {}, search: '' });
+  const ko = KASSE.kasseKonfig(od, { env: {}, search: '' });
+  check('WinterDex: Pro + Paket + Kombi im selben Paddle-Eintrag', kw?.offering === 'web_pro_live' && kw?.paket === 'web_paket_live' && kw?.kombi === 'web_kombi_live', kw);
+  check('ObjektDex: KEIN ObjektDex Pro im Browser, nur Paket + ObjektDex-Kombi, Schlüssel des Projekts winterdex', ko?.offering === '' && ko?.paket === 'web_paket_live' && ko?.kombi === 'web_kombi_od_live' && ko?.rcKey === kw?.rcKey, ko);
+  check('Sandbox ohne Sandbox-Schlüssel bleibt aus (auch mit Paket)', KASSE.kasseKonfig(od, { env: {}, search: '?kasse=sandbox' }) === null);
+  check('Eintrag ohne Pro, Paket und Kombi → aus', KASSE.kasseKonfig({ live: { rcKey: 'pdl_x', offering: '' } }, {}) === null);
+  check('bisherige Einstellung (nur Pro) unverändert', JSON.stringify(KASSE.kasseKonfig({ live: { rcKey: 'pdl_x', offering: 'web_pro_live' } }, {})) === JSON.stringify({ modus: 'live', rcKey: 'pdl_x', offering: 'web_pro_live' }));
+  // Abo-Seite
+  const abo = liesWeb('src/components/AboPage.tsx');
+  check('Abo-Seite: bisherige Pro-Kasse nur mit Pro-Angebot (ObjektDex zeigt dort weiter die Kacheln)', /\(kasse\?\.offering && proOffer && onGekauft \?/.test(abo) && /kasseAn: !!kasse\?\.offering/.test(abo));
+  check('Abo-Seite: Paket/Kombi nur mit darfKaufen + Betrieb ohne Pro klar + nicht direkt nach einem Kauf', /!kaufFertig && kasse && \(kasse\.paket \|\| kasse\.kombi\) && onGekauft && dexId && email && kasseBetriebKlar &&\s*darfKaufen\(/.test(abo));
+  const gk = liesWeb('src/components/GanzjahrKasse.tsx');
+  check('Karte: Kombi zeigt nur das vom Server erlaubte Paket (nurPakete), Danke-Text nennt das Produkt', /nurPakete=\{\[KOMBI_WEB_PAKET\[a\.kombi\]\]\}/.test(gk) && /produkt=/.test(gk));
+  check('Danke-Ansicht: Produktname statt fest „<App> Pro“', /info\.produkt \?\? /.test(liesWeb('src/components/PaddleKasse.tsx')));
+}
+
 console.log(`\n${bad ? 'FEHLER' : 'ALLES GRÜN'}: ${ok} ok, ${bad} Fehler`);
 process.exit(bad ? 1 : 0);
