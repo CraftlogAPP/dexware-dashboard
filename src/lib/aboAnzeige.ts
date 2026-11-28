@@ -96,9 +96,9 @@ export function aboAnzeige(
         ? paket
           ? `Dein Ganzjahres-Paket ist aktiv — Pro in WinterDex und ObjektDex für dein Konto mit derselben E-Mail-Adresse${
               !paketHier && info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.${
-              paketHier ? '' : ' Verwalten und kündigen kannst du es in der App, in der du es gekauft hast (Google Play).'}`
+              paketHier ? '' : ' Verwalten und kündigen kannst du es dort, wo du es gekauft hast: in Google Play unter der App, in der du es abgeschlossen hast, bzw. bei einem Kauf im Browser über den Link in der Bestätigungs-Mail von Paddle.'}`
           : appProServer === 'kombi'
-            ? `${app.name} läuft zum Kombi-Preis — solange dein ${app.name === 'WinterDex' ? 'ObjektDex' : 'WinterDex'}-Jahresabo läuft${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.`
+            ? `${app.name} läuft zum Kombi-Preis — solange dein ${app.name === 'WinterDex' ? 'ObjektDex' : 'WinterDex'}-Jahresabo läuft${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}. Verwalten und kündigen: in Google Play bzw. bei einem Kauf im Browser über den Link in der Bestätigungs-Mail von Paddle.`
             : appProServer
               ? `${app.name} Pro ist für dein Konto freigeschaltet — ${appProServer === 'gutschein' ? 'mit einem eingelösten Dankeschön-Code' : 'über die Dexware-App'}${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.`
               : `Dein Pro-Abo für ${app.name} ist aktiv.`
