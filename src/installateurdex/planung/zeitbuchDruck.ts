@@ -76,7 +76,7 @@ export function buildArbeitszeitbuchHtml(o: { org: InstOrg; month: Date; people:
       <tfoot><tr><td colspan="7" class="tot">Summe ${esc(title)}</td><td class="n tot">${hm(t.paid)}</td></tr></tfoot></table>
       ${hintList ? `<div class="box"><b class="t">Hinweise Arbeitszeit (${lawName(o.land)})</b><ul>${hintList}</ul></div>` : ''}
       <div class="sig"><div><div class="line"></div><div class="lab">Datum, Unterschrift Mitarbeiter/in</div></div><div><div class="line"></div><div class="lab">Datum, Unterschrift Arbeitgeber/in</div></div></div>
-      <footer>${o.land === 'DE' ? 'Arbeitszeitaufzeichnung nach § 16 Abs. 2 ArbZG' : o.land === 'AT' ? 'Arbeitszeitaufzeichnung nach § 26 AZG' : 'Arbeitszeiterfassung'} — Beginn, Ende, Pausen und Dauer der Arbeitszeit je Tag. Arbeitszeit = Zeit ohne Pausen; Fahrten zum Kunden zählen zur Arbeitszeit.${p.entries.some((e) => e.edited_at) ? ' <span class="star">*</span> = vom Arbeitgeber korrigiert (mit Zeitpunkt gespeichert).' : ''} Hinweise ohne Gewähr, keine Rechtsberatung. Erstellt am ${deDay(dayKey(now))} im Betriebsportal von InstallateurDex.</footer>
+      <footer>${o.land === 'DE' ? 'Arbeitszeitaufzeichnung nach § 16 Abs. 2 ArbZG' : o.land === 'AT' ? 'Arbeitszeitaufzeichnung nach § 26 AZG' : 'Arbeitszeiterfassung'} — Beginn, Ende, Pausen und Dauer der Arbeitszeit je Tag. Arbeitszeit = Zeit ohne Pausen; Fahrten zum Kunden zählen zur Arbeitszeit.${p.entries.some((e) => e.edited_at) ? ' <span class="star">*</span> = vom Arbeitgeber korrigiert (mit Zeitpunkt gespeichert).' : ''} Hinweise ohne Gewähr, keine Rechtsberatung. Erstellt am ${deDay(dayKey(now))} im Betriebsportal von AngebotDex.</footer>
     </section>`;
   });
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"/><title>Arbeitszeitbuch ${esc(title)}</title><style>${css(accent)}</style></head><body>${sections.join('') || '<p>Keine Zeiten.</p>'}</body></html>`;
@@ -102,6 +102,6 @@ export function buildStundenzettelHtml(o: { org: InstOrg; label: string; address
     <table><thead><tr><th>Datum</th><th>Monteur</th><th class="n">von–bis</th><th class="n">Pause</th><th class="n">Stunden</th><th>Tätigkeit</th></tr></thead><tbody>${rows || '<tr><td colspan="6">Keine Zeiten.</td></tr>'}</tbody>
     <tfoot><tr><td colspan="4" class="tot">Summe</td><td class="n tot">${hm(total)}</td><td></td></tr></tfoot></table>
     <div class="sig"><div><div class="line"></div><div class="lab">Datum, Unterschrift Kunde — Arbeitsstunden bestätigt</div></div><div><div class="line"></div><div class="lab">Datum, Unterschrift ${esc(o.org.name || 'Betrieb')}</div></div></div>
-    <footer>Aufstellung der Arbeitszeiten aus dem Zeitbuch des Betriebs. Erstellt am ${deDay(dayKey(now))} im Betriebsportal von InstallateurDex.</footer>
+    <footer>Aufstellung der Arbeitszeiten aus dem Zeitbuch des Betriebs. Erstellt am ${deDay(dayKey(now))} im Betriebsportal von AngebotDex.</footer>
     </body></html>`;
 }

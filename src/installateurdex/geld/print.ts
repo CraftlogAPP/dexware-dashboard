@@ -170,7 +170,7 @@ ${p.land === 'DE' && r.private && t.laborGrossCents > 0 && !quote ? `<div class=
 ${notes.length ? `<div class="notes">${notes.map(esc).join('<br/>')}</div>` : ''}
 ${!quote && !credit && p.iban && t.dueCents > 0 ? `<div class="pay">${epcSvg && doc.status !== 'paid' ? `<div class="qr">${epcSvg}<span>Mit der Banking-App scannen</span></div>` : ''}Bitte überweisen Sie ${euro(t.dueCents)}${doc.dueAt ? ` bis ${day(doc.dueAt)}` : ''} auf<br/><b>IBAN ${esc(p.iban)}</b>${p.bic ? ` · BIC ${esc(p.bic)}` : ''}<br/>Verwendungszweck: ${esc(doc.number ?? title)}</div>` : ''}
 ${quote ? '<div class="notes">Wir freuen uns auf Ihren Auftrag. Preise gelten bei Auftragserteilung innerhalb der Gültigkeit.</div>' : ''}
-<footer>${esc(p.legalName)} · ${esc(p.street)} · ${esc(p.zip)} ${esc(p.city)}${p.uid ? ` · UID ${esc(p.uid)}` : ''}${p.taxNumber ? ` · St.-Nr. ${esc(p.taxNumber)}` : ''}${p.iban ? ` · IBAN ${esc(p.iban)}` : ''}<br/>Erstellt mit InstallateurDex</footer>
+<footer>${esc(p.legalName)} · ${esc(p.street)} · ${esc(p.zip)} ${esc(p.city)}${p.uid ? ` · UID ${esc(p.uid)}` : ''}${p.taxNumber ? ` · St.-Nr. ${esc(p.taxNumber)}` : ''}${p.iban ? ` · IBAN ${esc(p.iban)}` : ''}<br/>Erstellt mit AngebotDex</footer>
 </body></html>`;
 }
 

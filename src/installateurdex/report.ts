@@ -205,7 +205,7 @@ export function buildAkteHtml(opts: {
   const pro = isProOrg(org);
   const accent = pro && org.brand_color && /^#[0-9A-Fa-f]{6}$/.test(org.brand_color) ? org.brand_color : DEFAULT_COLOR;
   const logo = pro && imgSrc(org.logo_url) ? `<img class="logo" src="${imgSrc(org.logo_url)}" alt="Logo" />` : '';
-  const watermark = pro ? '' : '<div class="watermark">Erstellt mit InstallateurDex Free</div>';
+  const watermark = pro ? '' : '<div class="watermark">Erstellt mit AngebotDex Free</div>';
   const single = assets.length === 1;
   const title = single ? `Anlagenakte ${assets[0].name}` : 'Objekt-Akte';
   const jobs = [...opts.jobs].sort((a, b) => b.started_at.localeCompare(a.started_at));
