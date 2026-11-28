@@ -463,8 +463,9 @@ export const APPS: AppConfig[] = [
   },
   {
     id: 'installateurdex',
-    name: 'InstallateurDex',
-    tagline: 'Wartungen, Anlagenpass & Kundenanfragen für Installateure (Heizung, Wärmepumpe, Klima, Sanitär)',
+    // Seit 10.11.2026 heißt die App AngebotDex (Store, Landing, App); id/Pfade (/app/installateurdex) bleiben, damit Links und Daten weiter passen
+    name: 'AngebotDex',
+    tagline: 'KI-Angebote mit deinen Preisen und deinem Logo — dazu Wartungen, Anlagenpass & Kundenanfragen',
     status: 'dashboard',
     emoji: '🔧',
     // eigener Tarif, nicht im Suite-Abo (11.11.2026) — wie tarif-abgleich.sql/NACHTRAG-SUITE-TRENNUNG
