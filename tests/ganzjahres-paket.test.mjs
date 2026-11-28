@@ -58,9 +58,9 @@ const ohneOrg = { orgPro: false, bonusUntil: null };
 const anz = (id, x) => ANZ.aboAnzeige(R.getApp(id), info(x), ohneOrg);
 let a = anz('winterdex', { appProBackend: 'paket', appProBackendExpires: ZUK });
 check('WinterDex, Paket aus ObjektDex: „Ganzjahres-Paket (WinterDex + ObjektDex)“, aktiv, Ablauf, verwalten in der Kauf-App',
-  a.planName === 'Ganzjahres-Paket (WinterDex + ObjektDex)' && a.proActive && a.text.includes('11.12.2027') && a.text.includes('in der App, in der du es gekauft hast'), a);
+  a.planName === 'Ganzjahres-Paket (WinterDex + ObjektDex)' && a.proActive && a.text.includes('11.12.2027') && a.text.includes('wo du es gekauft hast') && a.text.includes('Paddle'), a);
 a = anz('objektdex', { pro: { active: true, expiresDate: ZUK, willRenew: true, unsubscribed: false, periodType: 'normal', store: 'play_store', productId: 'objektdex_ganzjahr_yearly:jahr', sandbox: false } });
-check('ObjektDex, Paket hier gekauft: „Ganzjahres-Paket …“, ohne Hinweis „in der anderen App“', a.planName.startsWith('Ganzjahres-Paket') && !a.text.includes('in der App, in der du es gekauft hast'), a);
+check('ObjektDex, Paket hier gekauft: „Ganzjahres-Paket …“, ohne Hinweis „in der anderen App“', a.planName.startsWith('Ganzjahres-Paket') && !a.text.includes('wo du es gekauft hast'), a);
 a = anz('objektdex', { appProBackend: 'kombi', appProBackendExpires: ZUK });
 check('ObjektDex, Kombi: „ObjektDex Pro (Kombi-Preis)“ + „solange dein WinterDex-Jahresabo läuft“', a.planName === 'ObjektDex Pro (Kombi-Preis)' && a.text.includes('solange dein WinterDex-Jahresabo läuft'), a);
 a = anz('winterdex', { appProBackend: 'kombi', appProBackendExpires: ZUK });
