@@ -72,3 +72,28 @@ export function websiteLink(app: BrueckenApp): string {
 
 /** Kommunal-Paket (nur bei Typ Gemeinde) */
 export const KOMMUNAL_LINK = `https://dexware.app/kommunal/?${UTM}`;
+
+// --- Ganzjahres-Paket WinterDex + ObjektDex (Entscheidung Alex 28.11.2026) -------------------------------------------
+
+/**
+ * SCHALTER: Ganzjahres-Paket bewerben (Info-Block auf der Abo-Seite von WinterDex und ObjektDex). Erst am ObjektDex-
+ * Launchtag auf true (Uebergabe-Claude/2026-11-28/ganzjahres-paket/LAUNCH.md) — zusammen mit OBJEKTDEX_OEFFENTLICH.
+ * Wer das Paket oder den Kombi-Preis HAT, sieht das unabhängig vom Schalter auf der Abo-Seite (src/lib/aboAnzeige.ts).
+ * Kein Kauf im Browser: Paket und Kombi gibt es nur in den Apps (Google Play).
+ */
+export const GANZJAHR_PAKET_LIVE = false;
+
+/** Preise laut Play (inkl. MwSt., Stand 28.11.2026) — nur für den Info-Text; in den Apps kommen sie aus dem Store. */
+export const PAKET_PREISE = { jahr: '119,99 €', monat: '24,99 €', teamJahr: '179,99 €', kombiJahr: '49,99 €' } as const;
+
+/** Info-Text für Free-Konten auf der Abo-Seite (WinterDex/ObjektDex), sonst null. */
+export function paketInfoText(
+  appId: string,
+  stand: { suiteActive: boolean; proActive: boolean; viaOrg: boolean },
+  schalter: { live: boolean; objektdex: boolean } = { live: GANZJAHR_PAKET_LIVE, objektdex: OBJEKTDEX_OEFFENTLICH },
+): string | null {
+  if (!schalter.live || !schalter.objektdex) return null;
+  if (appId !== 'winterdex' && appId !== 'objektdex') return null;
+  if (stand.suiteActive || stand.proActive || stand.viaOrg) return null;
+  return `Ganzjahres-Paket: WinterDex + ObjektDex – Pro in beiden Apps für ${PAKET_PREISE.jahr} im Jahr oder ${PAKET_PREISE.monat} im Monat (Team bis 50 Mitarbeiter: ${PAKET_PREISE.teamJahr} im Jahr). Abschluss in der WinterDex- oder ObjektDex-App (Google Play); es gilt für dein Konto mit derselben E-Mail-Adresse in beiden Apps. Schon WinterDex-Jahreskunde? Dann bekommst du ObjektDex Pro in der ObjektDex-App zum Kombi-Preis von ${PAKET_PREISE.kombiJahr} im Jahr.`;
+}

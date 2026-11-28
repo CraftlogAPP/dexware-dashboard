@@ -19,6 +19,7 @@ import { KaufDanke, PaddleKasse, type GekauftInfo } from './PaddleKasse';
 import { betriebOhneProKlar, darfKaufen, kasseKonfig, warteAufPro, type KasseKonfig } from '../lib/paddleKasse';
 import { orgProStand } from '../lib/proStand';
 import { meldeGratisAenderung } from '../winterdex/gratisLage';
+import { paketInfoText } from '../lib/ganzjahr';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
@@ -186,6 +187,12 @@ function AboContent({
       </div>
 
       {suiteNichtHierText && <div className="info-box">{suiteNichtHierText}</div>}
+
+      {/* Ganzjahres-Paket WinterDex + ObjektDex (28.11.2026) — erst mit GANZJAHR_PAKET_LIVE + OBJEKTDEX_OEFFENTLICH
+          (src/lib/ganzjahr.ts); Kauf nur in den Apps (Google Play), nicht im Browser */}
+      {paketInfoText(app.id, { suiteActive, proActive, viaOrg }) && (
+        <div className="info-box">{paketInfoText(app.id, { suiteActive, proActive, viaOrg })}</div>
+      )}
 
       {/* Suite-Server gestört: „Free“ ist nur geraten — Hinweis statt Kauf-Kacheln (Bestandskunden nicht zum Neukauf drängen) */}
       {suiteUnklarText && <div className="info-box">{suiteUnklarText}</div>}
