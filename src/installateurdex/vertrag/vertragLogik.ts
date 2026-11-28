@@ -1,6 +1,7 @@
 // Quelle: App InstallateurDex mobile/src/lib/wartungsvertrag.ts, Stand 07.11.2026 (Commit 244893e) — Texte und Logik 1:1.
-// Nur angepasst: Importe (Portal-Typen), Feldnamen der Anlage (interval_months, contract_price) und der Menüpfad
-// „Rechnungen → Firmendaten“ statt „Büro → Rechnungsdaten“. Änderungen IMMER zuerst in der App, dann hier nachziehen.
+// Nur angepasst: Importe (Portal-Typen), Feldnamen der Anlage (interval_months, contract_price) und der Hinweis zum Nachtragen
+// der Firmendaten („oben bei „Deine Firmendaten““ statt App „in Schritt 2“). Änderungen IMMER zuerst in der App, dann hier nachziehen.
+// Nachgezogen 28.11.2026: fehlendeFirmenfelder/FIRMA_FELD_* (App de6a36e).
 //
 // Wartungsvertrag: reine Logik (Preise, Laufzeit/Kündigung, Leistungsumfang je Anlagentyp, Texte je Land,
 // Verbraucher/Unternehmer, Widerrufsbelehrung). PDF: pdf/wartungsvertrag.ts · Bildschirm: screens/WartungsvertragScreen.tsx.
@@ -233,6 +234,25 @@ export function hatWiderrufsrecht(o: { land: Land; kunde: KundenArt; ort: Abschl
 
 const anschrift = (f: Firma) => [f.street, [f.zip, f.city].filter(Boolean).join(' ')].filter((x) => !!x && !!x.trim()).join(', ');
 
+/** Einzelne Firmen-Felder zum Nachtragen direkt im Vertrag — wie App lib/wartungsvertrag.ts (InstallateurDex de6a36e,
+ *  28.11.2026): vor dem Druck im Vertrag eintragen statt über einen Link aus dem Vertrag heraus (Eingaben gingen verloren). */
+export type FirmaFeld = 'name' | 'street' | 'zip' | 'city' | 'phone' | 'email';
+export const FIRMA_FELD_LABEL: Record<FirmaFeld, string> = { name: 'Firmenname', street: 'Straße, Nr.', zip: 'PLZ', city: 'Ort', phone: 'Telefon', email: 'E-Mail' };
+/** Profil-Schlüssel (Rechnungsdaten) je Feld — Firmenname heißt dort legalName. */
+export const FIRMA_FELD_PROFIL: Record<FirmaFeld, 'legalName' | 'street' | 'zip' | 'city' | 'phone' | 'email'> = { name: 'legalName', street: 'street', zip: 'zip', city: 'city', phone: 'phone', email: 'email' };
+export function fehlendeFirmenfelder(f: Firma): FirmaFeld[] {
+  const leer = (v?: string) => !v?.trim();
+  const anschriftFehlt = leer(f.street) || leer(f.city);
+  const out: FirmaFeld[] = [];
+  if (leer(f.name)) out.push('name');
+  if (leer(f.street)) out.push('street');
+  if (anschriftFehlt && leer(f.zip)) out.push('zip');
+  if (leer(f.city)) out.push('city');
+  if (leer(f.phone)) out.push('phone');
+  if (leer(f.email)) out.push('email');
+  return out;
+}
+
 /** Fehlende Firmenangaben für die Widerrufsbelehrung (Name, Anschrift, Telefon, E-Mail). */
 export function fehlendeFirmendaten(f: Firma): string[] {
   const out: string[] = [];
@@ -348,7 +368,7 @@ export function pruefeVertrag(o: {
   if (!o.kundeName.trim()) fehler.push('Name des Kunden fehlt.');
   if (!o.kundeAnschrift.trim()) fehler.push('Anschrift des Kunden fehlt.');
   const fehlt = fehlendeFirmendaten(o.firma);
-  if (o.widerruf && fehlt.length) fehler.push(`Für die Widerrufsbelehrung fehlen deine Firmendaten: ${fehlt.join(', ')} (Rechnungen → Firmendaten).`);
-  else if (fehlt.length) hinweise.push(`Firmendaten unvollständig: ${fehlt.join(', ')} (Rechnungen → Firmendaten).`);
+  if (o.widerruf && fehlt.length) fehler.push(`Für die Widerrufsbelehrung fehlen deine Firmendaten: ${fehlt.join(', ')} — oben bei „Deine Firmendaten“ eintragen.`);
+  else if (fehlt.length) hinweise.push(`Firmendaten unvollständig: ${fehlt.join(', ')} — oben bei „Deine Firmendaten“ eintragen.`);
   return { ok: fehler.length === 0, fehler, hinweise };
 }
