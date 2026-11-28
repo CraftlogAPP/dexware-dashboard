@@ -63,6 +63,8 @@ a = anz('objektdex', { pro: { active: true, expiresDate: ZUK, willRenew: true, u
 check('ObjektDex, Paket hier gekauft: „Ganzjahres-Paket …“, ohne Hinweis „in der anderen App“', a.planName.startsWith('Ganzjahres-Paket') && !a.text.includes('in der App, in der du es gekauft hast'), a);
 a = anz('objektdex', { appProBackend: 'kombi', appProBackendExpires: ZUK });
 check('ObjektDex, Kombi: „ObjektDex Pro (Kombi-Preis)“ + „solange dein WinterDex-Jahresabo läuft“', a.planName === 'ObjektDex Pro (Kombi-Preis)' && a.text.includes('solange dein WinterDex-Jahresabo läuft'), a);
+a = anz('winterdex', { appProBackend: 'kombi', appProBackendExpires: ZUK });
+check('WinterDex, Kombi (symmetrisch): „WinterDex Pro (Kombi-Preis)“ + „solange dein ObjektDex-Jahresabo läuft“', a.planName === 'WinterDex Pro (Kombi-Preis)' && a.text.includes('solange dein ObjektDex-Jahresabo läuft'), a);
 a = anz('winterdex', { pro: { active: true, expiresDate: ZUK, willRenew: true, unsubscribed: false, periodType: 'normal', store: 'play_store', productId: 'winterdex_pro:jahr', sandbox: false } });
 check('WinterDex-Einzelabo unverändert „WinterDex Pro“', a.planName === 'WinterDex Pro' && a.text === 'Dein Pro-Abo für WinterDex ist aktiv.', a);
 a = anz('spieldex', { appProBackend: 'gutschein', appProBackendExpires: ZUK });
@@ -73,11 +75,13 @@ const frei = { suiteActive: false, proActive: false, viaOrg: false };
 check('Schalter GANZJAHR_PAKET_LIVE steht vor dem Launch auf false', GJ.GANZJAHR_PAKET_LIVE === false);
 check('… und ohne Schalter kein Info-Block', GJ.paketInfoText('winterdex', frei) === null);
 check('mit beiden Schaltern: Text für Free-Konten in WinterDex und ObjektDex', ['winterdex', 'objektdex'].every((id) => /Ganzjahres-Paket/.test(GJ.paketInfoText(id, frei, { live: true, objektdex: true }) ?? '')));
-check('… nennt Kauf in der App, gleiche E-Mail und Kombi-Preis', /Google Play/.test(GJ.paketInfoText('winterdex', frei, { live: true, objektdex: true })) && /derselben E-Mail-Adresse/.test(GJ.paketInfoText('winterdex', frei, { live: true, objektdex: true })) && /49,99/.test(GJ.paketInfoText('winterdex', frei, { live: true, objektdex: true })));
+const tWd = GJ.paketInfoText('winterdex', frei, { live: true, objektdex: true });
+const tOd = GJ.paketInfoText('objektdex', frei, { live: true, objektdex: true });
+check('… nennt Kauf in der App, gleiche E-Mail und den Kombi-Preis DIESER App (WinterDex 39,99/59,99, ObjektDex 49,99/79,99)', /Google Play/.test(tWd) && /derselben E-Mail-Adresse/.test(tWd) && /39,99/.test(tWd) && /59,99/.test(tWd) && /49,99/.test(tOd) && /79,99/.test(tOd) && /27,99/.test(tWd) && /43,99/.test(tWd));
 check('ObjektDex noch nicht öffentlich → kein Block', GJ.paketInfoText('winterdex', frei, { live: true, objektdex: false }) === null);
 check('andere Apps → kein Block', GJ.paketInfoText('spieldex', frei, { live: true, objektdex: true }) === null);
 check('schon Pro/Suite/Betrieb → kein Block', ['suiteActive', 'proActive', 'viaOrg'].every((k) => GJ.paketInfoText('winterdex', { ...frei, [k]: true }, { live: true, objektdex: true }) === null));
-check('Preise im Info-Text = Alex-Entscheid 28.11.', GJ.PAKET_PREISE.jahr === '119,99 €' && GJ.PAKET_PREISE.monat === '24,99 €' && GJ.PAKET_PREISE.teamJahr === '179,99 €' && GJ.PAKET_PREISE.kombiJahr === '49,99 €');
+check('Preise im Info-Text = Alex-Entscheid 28.11. ~17:20–17:45', GJ.PAKET_PREISE.jahr === '119,99 €' && GJ.PAKET_PREISE.monat === '27,99 €' && GJ.PAKET_PREISE.teamJahr === '179,99 €' && GJ.PAKET_PREISE.teamMonat === '43,99 €' && GJ.PAKET_PREISE.kombiObjektdex === '49,99 €' && GJ.PAKET_PREISE.kombiWinterdex === '39,99 €');
 check('Abo-Seite bindet paketInfoText ein, kein Kauf-Knopf für das Paket', /paketInfoText\(app\.id/.test(liesWeb('src/components/AboPage.tsx')) && !/ganzjahr/i.test(liesWeb('src/apps/webOffers.ts')));
 check('Grenzen: aboProStand zählt Pro vom Suite-Server (appProBackend) — Paket/Kombi inklusive', /abo\.appProBackend\) return true/.test(liesWeb('src/lib/aboProStand.ts')));
 

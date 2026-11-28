@@ -98,7 +98,7 @@ export function aboAnzeige(
               !paketHier && info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.${
               paketHier ? '' : ' Verwalten und kündigen kannst du es in der App, in der du es gekauft hast (Google Play).'}`
           : appProServer === 'kombi'
-            ? `${app.name} Pro läuft zum Kombi-Preis — solange dein WinterDex-Jahresabo läuft${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.`
+            ? `${app.name} läuft zum Kombi-Preis — solange dein ${app.name === 'WinterDex' ? 'ObjektDex' : 'WinterDex'}-Jahresabo läuft${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.`
             : appProServer
               ? `${app.name} Pro ist für dein Konto freigeschaltet — ${appProServer === 'gutschein' ? 'mit einem eingelösten Dankeschön-Code' : 'über die Dexware-App'}${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.`
               : `Dein Pro-Abo für ${app.name} ist aktiv.`

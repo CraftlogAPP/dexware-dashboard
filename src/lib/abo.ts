@@ -62,7 +62,7 @@ export interface AboInfo {
    * Pro DIESER App laut Suite-Server — nur bekannt, wenn mit &app gefragt wurde (Apps mit suiteNurBestand): gekauft in der
    * Sammel-App „Dexware“ ('sammelapp') oder per eingelöstem Dankeschön-Code ('gutschein'); null = nein bzw. unbekannt.
    * Seit 28.11.2026 (WinterDex/ObjektDex): Ganzjahres-Paket ('paket', in einer der beiden Apps gekauft) bzw. Kombi-Preis
-   * ('kombi', nur ObjektDex) — beides entscheidet der Server (paket_lage).
+   * ('kombi', in beiden Apps für Jahreskunden der jeweils anderen) — beides entscheidet der Server (paket_lage).
    */
   appProBackend: 'sammelapp' | 'gutschein' | 'paket' | 'kombi' | null;
   appProBackendExpires: string | null;
@@ -184,8 +184,10 @@ export interface SuiteStatusAntwort {
   bestand?: unknown;
   /** Ganzjahres-Paket WinterDex + ObjektDex läuft: 'pro' | 'team' | null — nur mit &app=winterdex|objektdex (28.11.2026) */
   paket?: unknown;
-  /** Kombi-Preis zählt als ObjektDex Pro — nur mit &app=objektdex (28.11.2026) */
+  /** Kombi-Preis DIESER App zählt (WinterDex: für ObjektDex-Jahreskunden, ObjektDex: für WinterDex-Jahreskunden) */
   kombi?: unknown;
+  /** Stufe des Kombi-Preises: 'pro' | 'team' (28.11.2026) */
+  kombi_stufe?: unknown;
 }
 
 export interface SuiteStand {
@@ -211,7 +213,7 @@ export function suiteStand(r: SuiteStatusAntwort | null | undefined, mitApp: boo
   const ablauf = typeof r.expires_at === 'string' ? r.expires_at : null;
   if (!mitApp) return { ...nein, aktiv: active, ablauf };
   // Paket vor Sammel-App: Ein Paket aus DIESER App schreibt auch die Pro-Zeile der App (app_pro) — das Paket ist die
-  // genauere Auskunft. Kombi nur in ObjektDex (der Server meldet ihn nur dort).
+  // genauere Auskunft. Kombi: der Server meldet nur den Kombi DIESER App.
   const appPro: SuiteStand['appPro'] = !active
     ? null
     : r.paket === 'pro' || r.paket === 'team'
