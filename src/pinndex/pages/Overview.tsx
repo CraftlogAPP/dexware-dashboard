@@ -2,15 +2,20 @@
 // aktuelle + nächste Karte, „2 von 5 erledigt“), rechts die Live-Karte mit einem Pin je heutigem Auftrag.
 // Klick auf einen Pin öffnet das Karten-Detail, Klick auf einen Monteur zoomt auf seine Pins (nochmal = alle).
 // Live wie die Pinnwand: Realtime-Version + Rückfall alle 20 s + beim Zurückkehren in den Tab.
+// Mit Zeiterfassung (Laufzettel NACHTRAG-ZEITERFASSUNG, org.zeit_an) ist „Tagesband“ die Standard-Ansicht: je Person eine
+// Bahn mit den echten Stempeln (beim Kunden, Fahrt & Sonstiges, Pause) und den geplanten Terminen — „Karte“ zeigt die
+// bisherige Liste mit Live-Karte. Ohne Nachtrag oder bei ausgeschalteter Zeiterfassung: alles wie bisher.
 
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Inbox, MapPinOff, Pause, Play, Plus, Siren, SquareKanban } from 'lucide-react';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { usePinn } from '../context';
 import { useJobSheet } from '../JobSheet';
 import { MONTHS, WD_LONG, addDays, dayKey, fmtClock, hhmm, isMine, isOpen, jobDay, memberColor, memberName, sortJobs, startOfDay, workSecondsNow } from '../logic';
-import { Avatar, LiveDot, useNow } from '../parts';
+import { Avatar, LiveDot, Segmented, useNow } from '../parts';
+import { bandAchse, bandSegmente, fmtStd, jetztText, jetztVon, uhr, zeitAktiv, type JetztArt } from '../zeit/logic';
+import { BandLegende, Bahnen, type Bahn } from '../zeit/Tagesband';
 import type { MapPin } from '../LiveMap';
 import type { Job, JobEvent, PinnMember } from '../types';
 
@@ -34,19 +39,44 @@ interface Row {
 
 const KIND_LABEL: Record<Kind, string> = { working: 'arbeitet', paused: 'Pause', free: 'frei' };
 
+type Ansicht = 'band' | 'karte';
+const ANSICHT_KEY = 'pinn-uebersicht-ansicht';
+function leseAnsicht(): Ansicht {
+  try {
+    return localStorage.getItem(ANSICHT_KEY) === 'karte' ? 'karte' : 'band';
+  } catch {
+    return 'band';
+  }
+}
+const JETZT_RANG: Record<JetztArt, number> = { kunde: 0, zwischen: 1, arbeit: 2, pause: 3, nicht: 4, feierabend: 5 };
+
 export function Overview() {
   const { data, members, me, role, org, version, live, changedAt, canManage, base } = usePinn();
   const sheet = useJobSheet();
   const today = startOfDay(new Date());
   const todayKey = dayKey(today);
 
+  const mitZeit = zeitAktiv(org);
   const state = useAsync(async () => {
     const jobs = await data.boardJobs(today, addDays(today, 1));
     // Standort beim Start (einmalig von der App, wenn der Chef es erlaubt) + Laufzeit-Start für ältere Zeilen
     const ids = jobs.filter((j) => j.status === 'running' || j.status === 'paused' || j.status === 'done').map((j) => j.id);
     const ev = ids.length ? await data.eventsOf(ids, ['start', 'resume']) : [];
-    return { jobs, ev };
-  }, [data, todayKey]);
+    // Stempel ab gestern (Nachtschicht, offener Block von gestern) — nur mit eingeschalteter Zeiterfassung
+    const zeit = mitZeit ? await data.zeit(addDays(today, -1), addDays(today, 1)) : null;
+    return { jobs, ev, zeit };
+  }, [data, todayKey, mitZeit]);
+  const [ansicht, setAnsichtState] = useState<Ansicht>(leseAnsicht);
+  const setAnsicht = (a: Ansicht) => {
+    setAnsichtState(a);
+    try {
+      localStorage.setItem(ANSICHT_KEY, a);
+    } catch {
+      /* privates Fenster */
+    }
+  };
+  const navigate = useNavigate();
+  const zeigBand = mitZeit && ansicht === 'band' && !!state.data?.zeit;
   const firstVersion = useRef(version);
   useEffect(() => {
     if (version !== firstVersion.current) state.refresh();
@@ -136,6 +166,46 @@ export function Overview() {
 
   const toggleFocus = (id: string) => setFocusId((f) => (f === id ? null : id));
 
+  // Tagesband: je Person (mit Stempeln oder Aufträgen heute) eine Bahn — Zustand nur aus den eigenen Stempeln
+  const band = useMemo(() => {
+    const zeit = state.data?.zeit;
+    if (!zeit) return null;
+    const t0 = today.getTime();
+    const t1 = addDays(today, 1).getTime();
+    const bahnen: (Bahn & { rang: number })[] = [];
+    members.forEach((m, i) => {
+      if (!m.active || (role === 'worker' && m.user_id !== me.user_id)) return;
+      const blocks = zeit.filter((b) => b.user_id === m.user_id);
+      const segs = bandSegmente(blocks, t0, t1, now);
+      // geplant = noch nicht begonnene Termine von heute (laufende/pausierte stehen schon als echte Zeit im Band)
+      const offeneJobs = sortJobs(jobs.filter((j) => isMine(j, m.user_id) && j.scheduled_at && jobDay(j) === todayKey && (j.status === 'new' || j.status === 'seen')));
+      if (!segs.length && !offeneJobs.length && !jobs.some((j) => isMine(j, m.user_id))) return;
+      const plan = offeneJobs.map((j) => {
+        const von = Date.parse(j.scheduled_at!);
+        return { id: j.id, von, bis: von + (j.duration_min || 60) * 60000, titel: j.customer_name || j.title };
+      });
+      const jetzt = jetztVon(blocks, now);
+      const next = offeneJobs.find((j) => Date.parse(j.scheduled_at!) >= now - 30 * 60000) ?? offeneJobs[0] ?? null;
+      const ueberfaellig = jetzt.art === 'nicht' && plan.length > 0 && plan[0].von < now;
+      bahnen.push({
+        id: m.user_id,
+        name: memberName(m),
+        color: memberColor(m, i),
+        // offener Block vom letzten Arbeitstag, heute noch nichts: das sagen statt „noch nicht begonnen“
+        zustand: jetzt.endeFehlt && jetzt.art === 'nicht' ? 'Ende fehlt vom letzten Arbeitstag' : jetztText(jetzt),
+        extra: ueberfaellig ? `erster Termin ${uhr(plan[0].von)} überfällig` : next?.scheduled_at ? `als Nächstes ${hhmm(next.scheduled_at)} · ${next.customer_name || next.title}` : null,
+        art: jetzt.art,
+        segs,
+        plan,
+        heute: jetzt.heute > 0 ? fmtStd(jetzt.heute) : null,
+        rang: JETZT_RANG[jetzt.art],
+      });
+    });
+    bahnen.sort((a, b) => a.rang - b.rang || a.name.localeCompare(b.name, 'de'));
+    const achse = bandAchse([...bahnen.flatMap((b) => b.segs), ...bahnen.flatMap((b) => b.plan), { von: now, bis: now }], today);
+    return { bahnen, von: t0 + achse.von * 3_600_000, bis: t0 + achse.bis * 3_600_000 };
+  }, [state.data, members, role, me.user_id, jobs, todayKey, now, today]);
+
   return (
     <div className="pinn-overview-page">
       <div className="pinn-head">
@@ -175,8 +245,40 @@ export function Overview() {
         )}
       </div>
 
+      {mitZeit && state.data?.zeit && (
+        <div className="zb-view-head">
+          <Segmented<Ansicht>
+            label="Ansicht"
+            value={ansicht}
+            onChange={setAnsicht}
+            options={[
+              { value: 'band', label: 'Tagesband' },
+              { value: 'karte', label: 'Karte' },
+            ]}
+          />
+          <span className="muted small">Wer ist wann wo — nur aus den Stempeln der App, keine Ortung.</span>
+        </div>
+      )}
+
       <LoadGuard state={state}>
-        {() => (
+        {() =>
+          zeigBand && band ? (
+            <div className="card zt-card">
+              {band.bahnen.length ? (
+                <Bahnen
+                  bahnen={band.bahnen}
+                  von={band.von}
+                  bis={band.bis}
+                  now={now}
+                  onJob={(id) => sheet.openJob(id)}
+                  onPerson={(id) => navigate(`${base}/zeiten?person=${encodeURIComponent(id)}`)}
+                />
+              ) : (
+                <div className="empty">Heute hat noch niemand gestempelt und es sind keine Aufträge geplant.</div>
+              )}
+              <BandLegende plan />
+            </div>
+          ) : (
           <div className="pinn-overview">
             <div className="pinn-who-list">
               {rows.map((r) => (
@@ -241,7 +343,8 @@ export function Overview() {
               )}
             </div>
           </div>
-        )}
+          )
+        }
       </LoadGuard>
     </div>
   );

@@ -16,12 +16,14 @@ import { JobSheetHost } from './JobSheet';
 import { Board } from './pages/Board';
 import { Overview } from './pages/Overview';
 import { Done } from './pages/Done';
-import { Times } from './pages/Times';
+import { Arbeitszeit } from './pages/Arbeitszeit';
 import { Team } from './pages/Team';
 import { Customers } from './pages/Customers';
 import { ROLE_LABEL } from './types';
 import './pinndex.css';
 import './uebersicht.css';
+import './zeit/zeit.css';
+import { zeitVerfuegbar } from './zeit/logic';
 
 const DemoArea = import.meta.env.DEV ? lazy(() => import('./DemoArea').then((m) => ({ default: m.DemoArea }))) : null;
 
@@ -86,7 +88,9 @@ function RealProvider({ app, children }: { app: AppConfig; children: ReactNode }
   const { client, session } = useAppAuth();
   const ctx = useAsync(() => loadPinnContext(client), [client, session?.user.id]);
   const orgId = ctx.data?.org.id;
-  const data = useMemo(() => (orgId ? supabaseData(client, orgId) : null), [client, orgId]);
+  // Zeiterfassung: Realtime auf zeit nur, wenn der Nachtrag eingespielt ist (org.zeit_an vorhanden)
+  const mitZeit = ctx.data ? zeitVerfuegbar(ctx.data.org) : false;
+  const data = useMemo(() => (orgId ? supabaseData(client, orgId, { zeit: mitZeit }) : null), [client, orgId, mitZeit]);
   if (ctx.loading && !ctx.data) {
     return (
       <div className="empty">
@@ -129,7 +133,7 @@ export function PinnRoutes() {
           <Route index element={<Overview />} />
           <Route path="pinnwand" element={<Board />} />
           <Route path="erledigt" element={<Done />} />
-          <Route path="zeiten" element={<Times />} />
+          <Route path="zeiten" element={<Arbeitszeit />} />
           <Route path="kunden" element={<Customers />} />
           <Route path="team" element={<Team />} />
         </Route>
@@ -153,7 +157,7 @@ function Shell() {
           <CircleCheck className="i" aria-hidden /> Erledigt
         </NavLink>
         <NavLink to={`${base}/zeiten`}>
-          <Clock className="i" aria-hidden /> Zeiten
+          <Clock className="i" aria-hidden /> {zeitVerfuegbar(org) ? 'Arbeitszeit' : 'Zeiten'}
         </NavLink>
         {canManage && (
           <NavLink to={`${base}/kunden`}>

@@ -4,7 +4,9 @@
 
 import type { PinnData, StatusExtra } from './data';
 import { addDays, canGetJobs, isMine, isOpen, newId, officeRuleMessage, startOfDay } from './logic';
-import type { Customer, Job, JobEvent, JobStatus, PinnMember, PinnOrg, PinnRole } from './types';
+import type { Customer, Job, JobEvent, JobStatus, PinnMember, PinnOrg, PinnRole, ZeitAenderung, ZeitArt, ZeitBlock } from './types';
+import { seedZeit } from './zeit/demoZeit';
+import { grundOk } from './zeit/logic';
 
 const ORG_ID = 'demo-org';
 
@@ -29,6 +31,9 @@ interface Store {
   customers: Customer[];
   jobs: Job[];
   events: JobEvent[];
+  /** Zeiterfassung (Beispiel-Stempel, zeit/demoZeit.ts) */
+  zeit: ZeitBlock[];
+  verlauf: ZeitAenderung[];
 }
 
 function seed(): Store {
@@ -43,6 +48,11 @@ function seed(): Store {
     seat_override: null,
     allow_open_pool: false,
     share_location: true,
+    // Zeiterfassung an (Laufzettel NACHTRAG-ZEITERFASSUNG): Landshut = Bayern → DE-Regeln, Normalarbeitszeit 40 h Mo–Fr
+    zeit_an: true,
+    land: 'DE',
+    soll_woche_min: 40 * 60,
+    soll_tage: [1, 2, 3, 4, 5],
     created_at: created,
   };
   const m = (user_id: string, role: PinnRole, display_name: string, color: string | null, active = true): PinnMember => ({
@@ -226,7 +236,8 @@ function seed(): Store {
   x.updated_at = at(-3, 16);
   ev(x, 'canceled', x.updated_at, 'u-chef', { note: 'Kunde verreist' });
 
-  return { org, members, customers, jobs, events };
+  const { zeit, verlauf } = seedZeit(ORG_ID, members, jobs);
+  return { org, members, customers, jobs, events, zeit, verlauf };
 }
 
 /** Erlaubte Übergänge (wie job_set_status auf dem Server). */
@@ -286,7 +297,37 @@ export function createDemoStore(): DemoStore {
     // wie die App: Standort einmalig bei Start/Weiter/Fertig, nur wenn der Chef es eingeschaltet hat
     const loc = s.org.share_location && j.lat != null && j.lng != null && (kind === 'start' || kind === 'resume' || kind === 'done') ? { lat: j.lat + (Math.random() - 0.5) * 0.0006, lng: j.lng! + (Math.random() - 0.5) * 0.0006, acc: 10 } : {};
     ev(j, kind, actor, { ...loc, ...(extra?.note ? { note: extra.note } : {}) });
+    // wie die App: die Zeit entsteht aus dem Laufzettel — nur für eigene Karten (Hauptmonteur oder Helfer)
+    if (isMine(j, actor)) {
+      if (to === 'running') stempeln(actor, 'auftrag', j);
+      else if (to === 'paused' || to === 'done' || to === 'canceled') {
+        const offen = s.zeit.find((b) => b.user_id === actor && !b.ende && !b.gestrichen_am);
+        if (offen?.art === 'auftrag' && offen.job_id === j.id) stempeln(actor, 'fahrt', null);
+      }
+    }
   }
+
+  /** Offenen Block der Person schließen und einen neuen beginnen (wie die App). */
+  function stempeln(uid: string, art: ZeitArt, j: Job | null) {
+    const jetzt = new Date().toISOString();
+    for (const b of s.zeit)
+      if (b.user_id === uid && !b.ende && !b.gestrichen_am) {
+        b.ende = jetzt;
+        b.updated_at = jetzt;
+      }
+    const m = s.members.find((x) => x.user_id === uid);
+    s.zeit.push({
+      id: newId(), org_id: ORG_ID, user_id: uid, user_name: m?.display_name ?? 'Ohne Namen', art,
+      job_id: art === 'auftrag' ? (j?.id ?? null) : null, kunde: art === 'auftrag' ? (j?.customer_name ?? j?.address ?? j?.title ?? null) : null,
+      beginn: jetzt, ende: null, nachgetragen: false, notiz: null, korrigiert_von: null, korrigiert_name: null, korrigiert_am: null,
+      korrektur_grund: null, nachgereicht_am: null, gestrichen_am: null, gestrichen_von: null, gestrichen_name: null, gestrichen_grund: null,
+      created_at: jetzt, updated_at: jetzt,
+    });
+  }
+  const zeitSichtbar = (b: ZeitBlock | undefined) => !!b && (viewer.role !== 'worker' || b.user_id === viewer.uid);
+  const zeitJson = (b: ZeitBlock) => ({ art: b.art, beginn: b.beginn, ...(b.ende ? { ende: b.ende } : {}), ...(b.job_id ? { job_id: b.job_id } : {}), ...(b.kunde ? { kunde: b.kunde } : {}) });
+  const viewerName = () => s.members.find((m) => m.user_id === viewer.uid)?.display_name ?? 'Ohne Namen';
+  const teamAbo = () => Math.max(s.org.seat_limit, s.org.seat_override ?? 0) > 1;
 
   // Beispiel-Monteure arbeiten: alle 9 s rückt eine Karte von heute weiter
   const tick = window.setInterval(() => {
@@ -514,6 +555,80 @@ export function createDemoStore(): DemoStore {
       return { lat: 48.537 + ((h % 1000) / 1000 - 0.5) * 0.03, lng: 12.152 + (((h >> 10) % 1000) / 1000 - 0.5) * 0.04 };
     },
     photoUrls: (paths) => delay(paths.filter((p) => p.startsWith('data:image/'))),
+    zeit: (from, to, userId) =>
+      delay(
+        s.zeit
+          .filter((b) => zeitSichtbar(b) && (!userId || b.user_id === userId))
+          .filter((b) => Date.parse(b.beginn) >= from.getTime() && Date.parse(b.beginn) < to.getTime())
+          .sort((a, b) => a.beginn.localeCompare(b.beginn) || a.id.localeCompare(b.id)),
+      ),
+    zeitVerlauf: (ids) => {
+      const set = new Set(ids);
+      return delay(s.verlauf.filter((a) => set.has(a.zeit_id) && zeitSichtbar(s.zeit.find((b) => b.id === a.zeit_id))).sort((a, b) => a.at.localeCompare(b.at)));
+    },
+    async zeitKorrigieren(k) {
+      // gleiche Regeln wie zeit_korrigieren am Server
+      if (!canManage()) throw new Error('Nur Chef und Büro können Zeiten korrigieren.');
+      if (!grundOk(k.grund)) throw new Error('Bitte einen Grund angeben (mindestens 3 Zeichen).');
+      if (k.ende && Date.parse(k.ende) < Date.parse(k.beginn)) throw new Error('Das Ende liegt vor dem Beginn.');
+      if (k.ende && Date.parse(k.ende) - Date.parse(k.beginn) > 24 * 3600_000) throw new Error('Ein Zeitblock darf höchstens 24 Stunden lang sein.');
+      if (Date.parse(k.beginn) > Date.now() + 24 * 3600_000) throw new Error('Die Uhrzeit liegt mehr als einen Tag in der Zukunft.');
+      const alt = s.zeit.find((b) => b.id === k.id);
+      if (alt?.gestrichen_am) throw new Error('Der Zeitblock ist gestrichen.');
+      const uid = alt?.user_id ?? k.userId;
+      const person = s.members.find((m) => m.user_id === uid);
+      if (!alt && !person) throw new Error('Diese Person gehört nicht zum Betrieb.');
+      if (person?.role === 'dispatcher' && !teamAbo()) throw new Error('Arbeitszeit fürs Büro gibt es ab Team 5. Bitte den Chef, ein Team-Abo zu buchen.');
+      const jetzt = new Date().toISOString();
+      const j = k.art === 'auftrag' && k.jobId ? (s.jobs.find((x) => x.id === k.jobId) ?? null) : null;
+      const neu: Partial<ZeitBlock> = {
+        art: k.art,
+        beginn: k.beginn,
+        ende: k.ende,
+        job_id: j?.id ?? null,
+        kunde: k.art === 'auftrag' ? (j ? (j.customer_name ?? j.address ?? j.title) : (alt?.kunde ?? null)) : null,
+        korrigiert_von: viewer.uid,
+        korrigiert_name: viewerName(),
+        korrigiert_am: jetzt,
+        korrektur_grund: k.grund.trim(),
+        updated_at: jetzt,
+      };
+      let b: ZeitBlock;
+      if (alt) {
+        const vorher = zeitJson(alt);
+        Object.assign(alt, neu);
+        b = alt;
+        s.verlauf.push({ id: s.verlauf.length + 1, zeit_id: b.id, org_id: ORG_ID, actor_id: viewer.uid, actor_name: viewerName(), actor_rolle: viewer.role, at: jetzt, art: 'korrektur', vorher, nachher: zeitJson(b), grund: k.grund.trim() });
+      } else {
+        b = {
+          id: k.id, org_id: ORG_ID, user_id: uid, user_name: person?.display_name ?? 'Ohne Namen', art: k.art, job_id: null, kunde: null, beginn: k.beginn, ende: k.ende,
+          nachgetragen: true, notiz: null, korrigiert_von: null, korrigiert_name: null, korrigiert_am: null, korrektur_grund: null, nachgereicht_am: null,
+          gestrichen_am: null, gestrichen_von: null, gestrichen_name: null, gestrichen_grund: null, created_at: jetzt, updated_at: jetzt, ...neu,
+        };
+        s.zeit.push(b);
+        s.verlauf.push({ id: s.verlauf.length + 1, zeit_id: b.id, org_id: ORG_ID, actor_id: viewer.uid, actor_name: viewerName(), actor_rolle: viewer.role, at: jetzt, art: 'korrektur', vorher: null, nachher: zeitJson(b), grund: k.grund.trim() });
+      }
+      emit();
+      return delay(b, 200);
+    },
+    async zeitStreichen(id, grund) {
+      if (!canManage()) throw new Error('Eigene Zeiten streicht der Chef oder das Büro.');
+      if (!grundOk(grund)) throw new Error('Bitte einen Grund angeben (mindestens 3 Zeichen).');
+      const b = s.zeit.find((x) => x.id === id);
+      if (!b) throw new Error('Zeitblock nicht gefunden.');
+      if (!b.gestrichen_am) {
+        const jetzt = new Date().toISOString();
+        Object.assign(b, { gestrichen_am: jetzt, gestrichen_von: viewer.uid, gestrichen_name: viewerName(), gestrichen_grund: grund.trim(), updated_at: jetzt });
+        s.verlauf.push({ id: s.verlauf.length + 1, zeit_id: b.id, org_id: ORG_ID, actor_id: viewer.uid, actor_name: viewerName(), actor_rolle: viewer.role, at: jetzt, art: 'gestrichen', vorher: zeitJson(b), nachher: null, grund: grund.trim() });
+        emit();
+      }
+      return delay(b, 200);
+    },
+    async setZeitEinstellungen(p) {
+      if (viewer.role !== 'owner') throw new Error('Einstellung konnte nicht gespeichert werden: nur der Chef.');
+      Object.assign(s.org, p);
+      await delay(null);
+    },
     subscribe(onChange, onLive) {
       listeners.add(onChange);
       const t = window.setTimeout(() => onLive(true), 300);

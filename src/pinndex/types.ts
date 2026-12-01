@@ -27,7 +27,84 @@ export interface PinnOrg {
   allow_open_pool: boolean;
   /** Ergänzung 11.11.: Standort beim Starten/Beenden mitschicken (nur Chef schaltet) */
   share_location?: boolean;
+  /** Zeiterfassung an/aus (Laufzettel NACHTRAG-ZEITERFASSUNG-2026-12-01). Fehlt (undefined) = Nachtrag nicht eingespielt. */
+  zeit_an?: boolean;
+  /** Land für Gesetzes-Hinweise und Feiertage (leer = AT-Regeln). */
+  land?: 'AT' | 'DE' | 'CH' | null;
+  /** Normalarbeitszeit je Woche in Minuten (leer = keine Überstunden-Anzeige). */
+  soll_woche_min?: number | null;
+  /** Arbeitstage 0 = So … 6 = Sa (wie JavaScript). */
+  soll_tage?: number[];
   created_at: string;
+}
+
+/** Art eines Zeitblocks (Tabelle zeit). */
+export type ZeitArt = 'auftrag' | 'fahrt' | 'sonst' | 'pause';
+
+/** Ein Zeitblock = eine Strecke einer Person (Tabelle zeit, NACHTRAG-ZEITERFASSUNG-2026-12-01). Schreiben nur per RPC. */
+export interface ZeitBlock {
+  id: string;
+  org_id: string;
+  /** leer = Konto gelöscht (die Zeit bleibt beim Betrieb, der Name steht in user_name) */
+  user_id: string | null;
+  user_name: string;
+  art: ZeitArt;
+  job_id: string | null;
+  /** Kopie von Kunde/Adresse/Titel der Karte (Server) */
+  kunde: string | null;
+  beginn: string;
+  /** leer = läuft */
+  ende: string | null;
+  /** Uhrzeit von Hand gewählt bzw. selbst geändert */
+  nachgetragen: boolean;
+  notiz: string | null;
+  korrigiert_von: string | null;
+  korrigiert_name: string | null;
+  korrigiert_am: string | null;
+  korrektur_grund: string | null;
+  /** Server: Beginn älter als 8 Tage beim Eingang */
+  nachgereicht_am: string | null;
+  gestrichen_am: string | null;
+  gestrichen_von: string | null;
+  gestrichen_name: string | null;
+  gestrichen_grund: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Verlauf eines Zeitblocks (Tabelle zeit_aenderung, nur anfügen). */
+export interface ZeitAenderung {
+  id: number;
+  zeit_id: string;
+  org_id: string;
+  actor_id: string | null;
+  actor_name: string | null;
+  actor_rolle: PinnRole | null;
+  at: string;
+  art: 'korrektur' | 'selbst' | 'gestrichen';
+  vorher: { art?: ZeitArt; beginn?: string; ende?: string; job_id?: string; kunde?: string; notiz?: string } | null;
+  nachher: { art?: ZeitArt; beginn?: string; ende?: string; job_id?: string; kunde?: string; notiz?: string } | null;
+  grund: string | null;
+}
+
+/** Eingaben für zeit_korrigieren (Chef/Büro): Block ändern oder für eine Person nachtragen. */
+export interface ZeitKorrektur {
+  id: string;
+  /** nur beim Nachtragen (neuer Block) nötig */
+  userId: string | null;
+  art: ZeitArt;
+  beginn: string;
+  ende: string | null;
+  jobId: string | null;
+  grund: string;
+}
+
+/** Einstellungen der Zeiterfassung am Betrieb (nur Chef). */
+export interface ZeitEinstellungen {
+  zeit_an?: boolean;
+  land?: 'AT' | 'DE' | 'CH' | null;
+  soll_woche_min?: number | null;
+  soll_tage?: number[];
 }
 
 export interface PinnMember {
