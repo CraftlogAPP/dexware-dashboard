@@ -110,7 +110,17 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
       return data;
     },
     async saveProperty(p) {
-      const row = { name: p.name.trim(), address: p.address.trim(), customer_name: p.customer_name, customer_contact: p.customer_contact, contact_person: p.contact_person, notes: p.notes };
+      const row = {
+        name: p.name.trim(),
+        address: p.address.trim(),
+        customer_name: p.customer_name,
+        customer_contact: p.customer_contact,
+        contact_person: p.contact_person,
+        notes: p.notes,
+        // Adresse geändert: alten Kartenpunkt leeren — sonst rechnet der Server den „Abstand zum Objekt“ neuer Einsätze vom
+        // falschen Ort und schreibt ihn unveränderlich in den Prüfcode. Die App bestimmt den Punkt still neu.
+        ...(p.id && p.kartenpunkt_leeren ? { lat: null, lng: null } : {}),
+      };
       // neu mit fester Kennung (Formular): Upsert — ein Wiederholen nach verlorener Antwort legt kein zweites Objekt an
       const q = p.id
         ? sb.from('property').update(row).eq('id', p.id).select('id')

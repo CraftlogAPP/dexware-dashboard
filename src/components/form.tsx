@@ -140,6 +140,8 @@ export interface FieldDef {
   placeholder?: string;
   /** Kleiner Hinweistext unter dem Feld */
   hint?: string;
+  /** Feld nur zeigen, wenn die Bedingung gilt (z. B. erst nach einer Änderung) — verborgene Felder sind nie Pflicht */
+  showIf?: (values: FormValues) => boolean;
 }
 
 export type FormValues = Record<string, string | boolean>;
@@ -187,6 +189,7 @@ export function FormDialog({
     // getrimmte Leerwerte an die DB gehen (z. B. Storno-Grund-RPCs).
     for (const f of fields) {
       const val = values[f.key];
+      if (f.showIf && !f.showIf(values)) continue;
       if (f.required && typeof val === 'string' && !val.trim()) {
         setError(`Bitte „${f.label}" ausfüllen.`);
         return;
@@ -206,9 +209,11 @@ export function FormDialog({
     <Modal title={title} onClose={close} dirty={dirty}>
       <form onSubmit={submit}>
         {error && <div className="error-box">{error}</div>}
-        {fields.map((f) => (
-          <FieldInput key={f.key} def={f} value={values[f.key]} onChange={(v) => set(f.key, v)} />
-        ))}
+        {fields
+          .filter((f) => !f.showIf || f.showIf(values))
+          .map((f) => (
+            <FieldInput key={f.key} def={f} value={values[f.key]} onChange={(v) => set(f.key, v)} />
+          ))}
         <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
           <button type="button" className="btn ghost" onClick={onClose} disabled={busy}>
             Abbrechen

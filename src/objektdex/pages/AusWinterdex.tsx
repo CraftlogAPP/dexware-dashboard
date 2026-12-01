@@ -596,7 +596,7 @@ function GrenzHinweis({
       <p style={{ margin: 0 }}>
         Ohne ObjektDex Pro sind {GRATIS_OBJEKTE} aktive Objekte möglich — dein Betrieb hat {aktiv}.{' '}
         {frei === 0 ? 'Neue Objekte gehen erst mit Pro.' : `Jetzt ${frei === 1 ? 'kommt höchstens 1 Objekt' : `kommen höchstens ${frei} Objekte`} dazu.`}
-        {hatStrecken && ' Strecken werden zu Runden — die gehören zu Pro.'} Pro schließt du in der ObjektDex-App unter „Abo“ ab.
+        {hatStrecken && ' Strecken werden zu Runden — die gehören zu Pro.'} Pro schließt du in der ObjektDex-App unter „Mehr › ObjektDex Pro“ ab.
       </p>
     </div>
   );
@@ -671,7 +671,7 @@ function TeamKarte({ pro }: { pro: boolean | null }) {
         ObjektDex und treten mit dem Team-Code bei.
       </p>
       {!pro ? (
-        <div className="info-box">Mitarbeiter einladen gehört zu ObjektDex Pro — Pro schließt du in der ObjektDex-App unter „Abo“ ab.</div>
+        <div className="info-box">Mitarbeiter einladen gehört zu ObjektDex Pro — Pro schließt du in der ObjektDex-App unter „Mehr › ObjektDex Pro“ ab.</div>
       ) : (
         <LoadGuard state={code} empty={<div className="info-box">Den Team-Code findest du unter „Team“.</div>}>
           {(c) => {

@@ -163,7 +163,7 @@ export function Operations() {
                               {role === 'owner' && (
                                 <td>
                                   {!o.canceled && (
-                                    <button className="btn ghost small" onClick={() => setCanceling(o)}>
+                                    <button className="btn ghost small od-storno" onClick={() => setCanceling(o)} title="Einsatz stornieren (bleibt sichtbar und gekennzeichnet)">
                                       Stornieren
                                     </button>
                                   )}

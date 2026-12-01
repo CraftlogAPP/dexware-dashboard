@@ -126,6 +126,8 @@ export interface OdMember {
 export type PropertyInput = Pick<OdProperty, 'name' | 'address' | 'customer_name' | 'customer_contact' | 'contact_person' | 'notes'> & {
   id?: string;
   neu_id?: string;
+  /** Adresse geändert → alten Kartenpunkt leeren (die App bestimmt ihn neu; nachweisRegeln.kartenpunktLeeren) */
+  kartenpunkt_leeren?: boolean;
 };
 export type ServiceInput = Pick<OdService, 'property_id' | 'name' | 'cadence' | 'weekdays' | 'month_day' | 'start_on' | 'notes'> & {
   id?: string;
