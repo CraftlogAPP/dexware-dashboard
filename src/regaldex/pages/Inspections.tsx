@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -25,6 +25,8 @@ import {
   type Inspection,
   type InspectionType,
 } from '../types';
+import { mangelNachfrage, meldenPfad, pruefeZeitpunkt } from '../../pruefen/bueroPruefung';
+import { REGALDEX_VOR_ORT } from '../vorOrt';
 
 const CHECK_OPTIONS: { value: CheckResult; label: string }[] = [
   { value: 'ok', label: 'In Ordnung' },
@@ -33,7 +35,8 @@ const CHECK_OPTIONS: { value: CheckResult; label: string }[] = [
 ];
 
 export function Inspections() {
-  const { client, session } = useAppAuth();
+  const { app, client, session } = useAppAuth();
+  const navigate = useNavigate();
   const { data: org } = useOrg();
   const [adding, setAdding] = useState(false);
   const [canceling, setCanceling] = useState<Inspection | null>(null);
@@ -64,8 +67,11 @@ export function Inspections() {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
     const started = isoFromLocal(v.started_at);
     if (!started) throw new Error('Bitte einen gültigen Zeitpunkt angeben');
+    pruefeZeitpunkt(started); // Büro-Nachtrag: nicht in der Zukunft (verschöbe die Fälligkeit)
     const checklist: Record<string, CheckResult> = {};
     for (const item of CHECKLIST) checklist[item.id] = s(v[`chk_${item.id}`]) as CheckResult;
+    // „Mangel“-Punkte melden keinen Mangel von selbst (App: Mangel-Dialog) → nachfragen, danach „melden“ öffnen
+    const gleichMelden = mangelNachfrage(REGALDEX_VOR_ORT, checklist);
     await addInspection(client, org.org.id, session.user.id, {
       warehouse_id: s(v.warehouse_id),
       type: s(v.type) as InspectionType,
@@ -75,6 +81,7 @@ export function Inspections() {
       inspector_name: orNull(v.inspector_name),
     });
     inspState.reload();
+    if (gleichMelden) navigate(meldenPfad(REGALDEX_VOR_ORT, app.id, { ort: s(v.warehouse_id) }));
   }
 
   /** Excel-Liste: alle Inspektionen im gewählten Zeitraum und Filter (auch über 500), Summen je Lager, Stornos getrennt. */

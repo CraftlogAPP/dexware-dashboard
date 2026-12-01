@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -22,6 +22,7 @@ import {
 } from '../types';
 import { sperreBeimMelden } from '../../pruefen/bueroMangel';
 import { SPIELDEX_VOR_ORT } from '../vorOrt';
+import { meldenVorwahl } from '../../pruefen/bueroPruefung';
 
 export function Defects() {
   const { client, session } = useAppAuth();
@@ -29,6 +30,9 @@ export function Defects() {
   const [playgroundId, setPlaygroundId] = useState('');
   const [status, setStatus] = useState<'' | DefectStatus>('open');
   const [adding, setAdding] = useState(false);
+  // Aus „Prüfung erfassen“ mit Mangel-Punkten: Dialog „melden“ mit Vorwahl öffnen (pruefen/bueroPruefung.ts)
+  const [params, setParams] = useSearchParams();
+  const vorwahl = meldenVorwahl(params);
   const [resolving, setResolving] = useState<Defect | null>(null);
 
   // Stammdaten für Namens-Auflösung — einmal laden, nicht pro Filterwechsel.
@@ -49,6 +53,15 @@ export function Defects() {
     [client, playgroundId, status],
   );
 
+  useEffect(() => {
+    if (vorwahl && baseState.data) setAdding(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseState.data, params]);
+  const schliesseMelden = () => {
+    setAdding(false);
+    if (vorwahl) setParams({}, { replace: true });
+  };
+
   async function onAdd(v: FormValues) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
     // Abgleich wie GerüstDex/App: das Spielgerät muss zum gewählten Spielplatz gehören
@@ -68,6 +81,7 @@ export function Defects() {
       reporter_name: orNull(v.reporter_name),
     });
     defectsState.reload();
+    if (vorwahl) setParams({}, { replace: true });
   }
 
   async function onResolve(v: FormValues) {
@@ -209,7 +223,7 @@ export function Defects() {
         <FormDialog
           title="Mangel melden"
           submitLabel="Mangel speichern"
-          onClose={() => setAdding(false)}
+          onClose={schliesseMelden}
           onSave={onAdd}
           fields={[
             {
@@ -251,7 +265,7 @@ export function Defects() {
             { key: 'equipment_blocked', label: 'Gerät gesperrt', kind: 'checkbox' },
             { key: 'reporter_name', label: 'Gemeldet von' },
           ]}
-          initial={{ severity: 'medium' }}
+          initial={{ severity: 'medium', playground_id: vorwahl?.ort ?? '' }}
         />
       )}
 

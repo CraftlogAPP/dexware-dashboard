@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -34,6 +34,8 @@ import {
   type Inspection,
   type InspectionType,
 } from '../types';
+import { mangelNachfrage, meldenPfad, pruefeZeitpunkt } from '../../pruefen/bueroPruefung';
+import { HEBEDEX_VOR_ORT } from '../vorOrt';
 
 // Alle Prüfpunkte aller Typen (für „Mangel bei …“) — Reihenfolge wie in der App, ohne Doppelte.
 const ALL_CHECKS = ITEM_KINDS.flatMap((k) => checklistFor(k.id)).filter(
@@ -41,7 +43,8 @@ const ALL_CHECKS = ITEM_KINDS.flatMap((k) => checklistFor(k.id)).filter(
 );
 
 export function Inspections() {
-  const { client, session } = useAppAuth();
+  const { app, client, session } = useAppAuth();
+  const navigate = useNavigate();
   const { data: org } = useOrg();
   const [adding, setAdding] = useState(false);
   const [canceling, setCanceling] = useState<Inspection | null>(null);
@@ -83,6 +86,7 @@ export function Inspections() {
     if (!item) throw new Error('Bitte ein Teil wählen');
     const started = isoFromLocal(v.started_at);
     if (!started) throw new Error('Bitte einen gültigen Zeitpunkt angeben');
+    pruefeZeitpunkt(started); // Büro-Nachtrag: nicht in der Zukunft (verschöbe die Fälligkeit)
     const type = s(v.type) as InspectionType;
     if (type === 'crack' && !kindInfo(item.kind).crackTest)
       throw new Error('Rissprüfung gibt es nur für Rundstahlketten');
@@ -93,6 +97,8 @@ export function Inspections() {
       const bad = s(v.defect_at);
       if (bad) checklist[bad] = 'defect';
     }
+    // „Mangel“-Punkte melden keinen Mangel von selbst (App: Mangel-Dialog) → nachfragen, danach „melden“ öffnen
+    const gleichMelden = mangelNachfrage(HEBEDEX_VOR_ORT, checklist);
     await addInspection(client, org.org.id, session.user.id, {
       site_id: item.site_id,
       item_id: item.id,
@@ -103,6 +109,7 @@ export function Inspections() {
       inspector_name: orNull(v.inspector_name),
     });
     inspState.reload();
+    if (gleichMelden) navigate(meldenPfad(HEBEDEX_VOR_ORT, app.id, { einheit: item.id, ort: item.site_id }));
   }
 
   /** Excel-Liste: alle Prüfungen im gewählten Zeitraum und Filter (auch über 500), Summen je Standort, Stornos getrennt. */
