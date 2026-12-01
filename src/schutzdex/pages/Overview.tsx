@@ -78,9 +78,10 @@ export function Overview() {
                   <div className="kpi-value">{stand.mitarbeiterAbgelaufen}</div>
                   <div className="kpi-sub">
                     {[
-                      'Mitarbeiter',
-                      stand.bald.length > 0 ? `+ ${stand.bald.length} bald fällig` : '',
-                      stand.nochNie > 0 ? `${stand.nochNie}× noch nicht unterwiesen` : '',
+                      stand.mitarbeiterAbgelaufen === 0 ? 'bei keinem Mitarbeiter' : 'Mitarbeiter betroffen',
+                      stand.bald.length > 0 ? `${stand.bald.length} bald fällig` : '',
+                      // wie die App neutral: noch nie bestanden ist offen, aber nicht „abgelaufen“
+                      stand.nochNie > 0 ? `${stand.nochNie}× noch offen` : '',
                     ]
                       .filter(Boolean)
                       .join(' · ')}
