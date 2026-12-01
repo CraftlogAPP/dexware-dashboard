@@ -124,8 +124,8 @@ export function Overview() {
               </div>
               {recent.length === 0 ? (
                 <div className="card empty">
-                  Noch keine Fahrten in der Cloud. Aktiviere in der TourDex-App den
-                  Cloud-Sync, dann erscheint hier alles live.
+                  Noch keine Fahrten. Melde dich in der TourDex-App mit diesem Konto an —
+                  aufgezeichnete Fahrten erscheinen dann hier live. Vergessene Fahrten trägst du unter „Fahrten“ nach.
                 </div>
               ) : (
                 <div className="table-wrap">

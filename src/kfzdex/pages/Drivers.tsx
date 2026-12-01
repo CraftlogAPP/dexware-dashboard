@@ -87,7 +87,7 @@ export function Drivers() {
             return (
               <div className="card empty">
                 {drivers.length === 0
-                  ? 'Noch keine Fahrer angelegt. Lege sie in der KfzDex-App an.'
+                  ? 'Noch keine Fahrer. Lege oben den ersten an oder lies deine Liste aus Excel ein.'
                   : 'Keine Fahrer für diese Suche.'}
               </div>
             );

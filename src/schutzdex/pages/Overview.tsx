@@ -137,7 +137,7 @@ export function Overview() {
               </div>
               {recent.length === 0 ? (
                 <div className="card empty">
-                  Noch keine Nachweise. Sobald Mitarbeiter in der App unterschreiben,
+                  Noch keine Nachweise. Sobald Mitarbeiter in der App oder unter „Vor Ort“ unterschreiben,
                   erscheint hier alles live.
                 </div>
               ) : (

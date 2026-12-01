@@ -43,8 +43,8 @@ export function Completions() {
         </div>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Prüffeste Unterweisungs-Nachweise (append-only) — mit Verständnis-Check,
-        Klarname und Geräteinfo. Die Unterschrift liegt sicher im Speicher der App.
+        Prüffeste Unterweisungs-Nachweise mit Verständnis-Check, Klarname und Geräteinfo — einmal gespeichert,
+        lassen sie sich nicht mehr ändern. Die Unterschrift gehört zum Nachweis, wird in dieser Liste aber nicht geladen.
       </p>
 
       <div className="card" style={{ marginBottom: 16 }}>

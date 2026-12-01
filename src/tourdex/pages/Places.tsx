@@ -68,14 +68,14 @@ export function Places() {
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
         Gespeicherte Orte — Fahrten, die hier starten oder enden, bekommen
-        automatisch die hinterlegte Kategorie. Ohne GPS-Koordinaten (setzt die
-        App beim Besuch) greift die automatische Standort-Zuordnung noch nicht.
+        automatisch die hinterlegte Kategorie. Das klappt nur mit GPS-Koordinaten: Die setzt
+        du am Ort selbst in der TourDex-App (Ort öffnen → „Aktuellen Standort verwenden“).
       </p>
 
       <LoadGuard state={state}>
         {(places) =>
           places.length === 0 ? (
-            <div className="card empty">Noch keine Orte in der Cloud.</div>
+            <div className="card empty">Noch keine Orte. Häufige Ziele (Büro, Kunden, Zuhause) legst du oben an — Fahrten von und zu ihnen bekommen dann ihre Kategorie automatisch.</div>
           ) : (
             <div className="table-wrap">
               <table>
@@ -96,7 +96,14 @@ export function Places() {
                       <td className="muted">{PLACE_TYPE_LABELS[p.type] ?? p.type}</td>
                       <td className="wrap muted">{p.address ?? '—'}</td>
                       <td className="muted">
-                        {gpsLabel(p.latitude, p.longitude, null)}
+                        {/* 0/0 = noch keine Koordinaten (im Dashboard angelegt) — nicht als „0.00000, 0.00000“ zeigen */}
+                        {p.latitude === 0 && p.longitude === 0 ? (
+                          <span className="badge amber" title="In der TourDex-App am Ort: Ort öffnen → „Aktuellen Standort verwenden“">
+                            noch keine
+                          </span>
+                        ) : (
+                          gpsLabel(p.latitude, p.longitude, null)
+                        )}
                       </td>
                       <td>
                         {p.defaultCategory ? (
@@ -150,7 +157,7 @@ export function Places() {
               label: 'Adresse',
               hint:
                 editing === 'new'
-                  ? 'GPS-Koordinaten setzt die App beim Besuch — bis dahin dient der Ort v. a. als Vorlage.'
+                  ? 'Koordinaten kommen aus der TourDex-App: am Ort den Ort öffnen → „Aktuellen Standort verwenden“. Bis dahin ist der Ort nur Vorlage für Adressen.'
                   : undefined,
             },
             {

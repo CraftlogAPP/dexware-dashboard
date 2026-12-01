@@ -189,12 +189,15 @@ export function TripDetail() {
             )}
 
             <div className="section-head">
-              <h2>GPS-Pfad</h2>
+              <h2>{t.path && t.path.length > 0 ? 'GPS-Pfad' : 'Erfassung'}</h2>
             </div>
             {!t.path || t.path.length === 0 ? (
-              <div className="card empty">
-                Kein GPS-Pfad gespeichert
-                {t.manual ? ' (manuell erfasste Fahrt).' : '.'}
+              // Die App speichert seit der Speicher-Reparatur keinen Streckenverlauf mehr (AppContext withoutPath) —
+              // „kein Pfad“ ist also der Normalfall und kein Fehler der Aufzeichnung.
+              <div className="card muted">
+                {t.manual
+                  ? 'Von Hand nachgetragen — ohne GPS-Ortung.'
+                  : 'Automatisch per GPS erfasst: Start, Ziel, Zeiten und Kilometer. Einen Streckenverlauf speichert TourDex nicht.'}
               </div>
             ) : (
               <div className="card">

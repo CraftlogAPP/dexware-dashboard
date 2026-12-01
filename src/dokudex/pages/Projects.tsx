@@ -70,7 +70,7 @@ export function Projects() {
       <LoadGuard state={state}>
         {({ projects, docs }) => {
           if (projects.length === 0) {
-            return <div className="card empty">Noch keine Projekte in der Cloud.</div>;
+            return <div className="card empty">Noch keine Projekte. Lege oben das erste an und ordne Dokumente zu.</div>;
           }
           const unassigned = docs.filter((d) => !d.project_id).length;
           return (

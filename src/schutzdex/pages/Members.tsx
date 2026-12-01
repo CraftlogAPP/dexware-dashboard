@@ -91,8 +91,8 @@ export function Members() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Mitarbeiter sind Datensätze im Betrieb (keine eigenen Konten) — sie
-        unterschreiben in der App auf dem Gerät des Inhabers.
+        Mitarbeiter brauchen kein eigenes Konto — sie unterschreiben auf dem Gerät des Inhabers, in der App oder
+        unter „Vor Ort“. Der Stand je Mitarbeiter wird wie in der App gerechnet.
       </p>
 
       <LoadGuard state={state}>
