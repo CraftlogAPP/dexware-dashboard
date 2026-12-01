@@ -1,5 +1,5 @@
-// Nachweis-PDF je Objekt und Zeitraum (Monat oder frei) — Druckansicht im Browser („Als PDF speichern“).
-import { useState } from 'react';
+// PDF-Nachweis je Objekt und Zeitraum (Monat oder frei) — Druckansicht im Browser („Als PDF speichern“).
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FileDown } from 'lucide-react';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -7,7 +7,8 @@ import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { useOd } from '../context';
 import { buildReportHtml } from '../report';
-import { addMonths, dayOf, daysBetween, firstOfMonth, formatDay, lastOfMonth, parseGermanDay, todayBerlin } from '../turnus';
+import { addMonths, daysBetween, firstOfMonth, formatDay, lastOfMonth, parseGermanDay, todayBerlin } from '../turnus';
+import { maengelImZeitraum, monatsZeitraum, startZeitraum } from '../nachweisRegeln';
 
 export function Report() {
   const { data, orgName, role, base } = useOd();
@@ -21,6 +22,28 @@ export function Report() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const propsState = useAsync(() => data.listProperties(), [data]);
+  // Start-Zeitraum wie in der App: Vormonat — außer der ist für dieses Objekt leer, der laufende Monat aber nicht (neues
+  // Objekt: sonst begann der erste Nachweis mit „0 Einsätze“). Gilt nur, bis jemand den Zeitraum selbst wählt.
+  const scopeGewaehlt = useRef(false);
+  const pickScope = (s: 'prev' | 'month' | 'free') => {
+    scopeGewaehlt.current = true;
+    setScope(s);
+  };
+  useEffect(() => {
+    if (!propertyId || scopeGewaehlt.current) return;
+    let alive = true;
+    data
+      .listOperations({ from: monatsZeitraum('prev', today).from, to: today, propertyId })
+      .then((ops) => {
+        if (alive && !scopeGewaehlt.current) setScope(startZeitraum(ops, today));
+      })
+      .catch(() => {
+        /* dann bleibt der Vormonat — beim Erstellen kommt ein Fehler ohnehin sichtbar */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [data, propertyId, today]);
 
   const period = (): { from: string; to: string; label: string } | null => {
     const mLabel = (d: string) => new Date(`${d.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString('de-DE', { month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' });
@@ -50,8 +73,11 @@ export function Report() {
           // ohne Pro trägt das PDF den Gratis-Hinweis wie in der App
           data.proStatus(),
         ]);
-        const ds = defects.filter(
-          (d) => d.property_id === propertyId && (d.status === 'open' || (dayOf(d.created_at) >= per.from && dayOf(d.created_at) <= per.to)),
+        // Mängel wie in der App (ReportScreen): offen und bis zum Ende des Zeitraums gemeldet, oder im Zeitraum gemeldet/erledigt
+        const ds = maengelImZeitraum(
+          defects.filter((d) => d.property_id === propertyId),
+          per.from,
+          per.to,
         );
         const [opPhotos, defectPhotos] = await Promise.all([
           data.photos('operation', ops.filter((o) => o.photo_count > 0 && !o.canceled).map((o) => o.id)),
@@ -70,7 +96,7 @@ export function Report() {
 
   return (
     <>
-      <h1>Nachweis-PDF</h1>
+      <h1>PDF-Nachweis</h1>
       <p className="muted" style={{ marginTop: -6 }}>
         Leistungsnachweis je Objekt: Soll/Ist, alle Einsätze mit Person, Standort-Hinweis und Prüfcode, Fotos und Mängel. {pdfSaveHint()}
       </p>
@@ -98,13 +124,13 @@ export function Report() {
             <div className="field">
               Zeitraum
               <div className="od-chips">
-                <button type="button" className={`od-chip ${scope === 'prev' ? 'on' : ''}`} onClick={() => setScope('prev')}>
+                <button type="button" className={`od-chip ${scope === 'prev' ? 'on' : ''}`} onClick={() => pickScope('prev')}>
                   Vormonat
                 </button>
-                <button type="button" className={`od-chip ${scope === 'month' ? 'on' : ''}`} onClick={() => setScope('month')}>
+                <button type="button" className={`od-chip ${scope === 'month' ? 'on' : ''}`} onClick={() => pickScope('month')}>
                   Dieser Monat
                 </button>
-                <button type="button" className={`od-chip ${scope === 'free' ? 'on' : ''}`} onClick={() => setScope('free')}>
+                <button type="button" className={`od-chip ${scope === 'free' ? 'on' : ''}`} onClick={() => pickScope('free')}>
                   Frei wählen
                 </button>
               </div>

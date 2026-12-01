@@ -10,7 +10,7 @@ const ORDER: DayStatus[] = ['overdue', 'open', 'done', 'none'];
 const HEAD: Record<DayStatus, string> = { overdue: 'Überfällig', open: 'Offen', done: 'Erledigt', none: 'Heute nichts fällig' };
 
 export function Overview() {
-  const { data, orgName, base } = useOd();
+  const { data, orgName, base, role } = useOd();
   const today = todayBerlin();
   const state = useAsync(async () => {
     const [rows, ops, defects] = await Promise.all([
@@ -68,11 +68,44 @@ export function Overview() {
               </div>
 
               {rows.length === 0 ? (
-                <div className="card empty">Noch keine aktiven Objekte. Lege sie unter „Objekte“ oder in der App an.</div>
+                <div className="card empty">
+                  Noch keine aktiven Objekte.
+                  {role === 'owner' ? (
+                    <div className="od-empty-wege">
+                      <Link className="btn small" to={`${base}/objekte`}>
+                        Objekt anlegen
+                      </Link>
+                      <Link className="btn ghost small" to={`${base}/objekte/import`}>
+                        Aus einer Excel-Liste
+                      </Link>
+                      <Link className="btn ghost small" to={`${base}/aus-winterdex`}>
+                        Aus WinterDex übernehmen
+                      </Link>
+                    </div>
+                  ) : (
+                    ' Der Inhaber legt sie in der App oder hier unter „Objekte“ an.'
+                  )}
+                </div>
               ) : (
                 ORDER.map((st) => {
                   const list = rows.filter((r) => r.status === st);
                   if (!list.length) return null;
+                  // „Heute nichts fällig“ ruhig als eine Zeile (aufklappbar) — offen nur, wenn heute gar nichts fällig ist
+                  if (st === 'none')
+                    return (
+                      <details key={st} className="od-group od-none-fold" open={withDue.length === 0}>
+                        <summary>
+                          <span className="od-dot" aria-hidden /> {HEAD[st]} <span className="muted">{list.length}</span>
+                        </summary>
+                        <div className="od-none-list">
+                          {list.map((r) => (
+                            <Link key={r.property_id} className="od-chip" to={`${base}/objekte/${r.property_id}`}>
+                              {r.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </details>
+                    );
                   return (
                     <section key={st} className={`od-group od-${st}`}>
                       <div className="section-head">

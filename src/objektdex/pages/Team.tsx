@@ -69,7 +69,7 @@ export function Team() {
             <>
               {ohnePro && (
                 <div className="info-box">
-                  Mitarbeiter einladen gehört zu ObjektDex Pro — Pro schließt du in der ObjektDex-App unter „Abo“ ab.
+                  Mitarbeiter einladen gehört zu ObjektDex Pro — Pro schließt du in der ObjektDex-App unter „Mehr › ObjektDex Pro“ ab.
                 </div>
               )}
               {proUnklar && (

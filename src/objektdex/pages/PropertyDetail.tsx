@@ -24,6 +24,7 @@ import { SERVICE_TEMPLATES, type OdProperty, type OdService } from '../types';
 import type { OdData } from '../data';
 import { OBJEKT_GRENZE_SERVER, objektGrenzeText } from '../grenze';
 import { istGratisGrenze } from '../../lib/proStand';
+import { adresseGeaendertMitPunkt, kartenpunktLeeren } from '../nachweisRegeln';
 
 export function PropertyDetail() {
   const { id = '' } = useParams();
@@ -84,9 +85,15 @@ export function PropertyDetail() {
               {p.address || 'ohne Adresse'}
               {p.customer_name ? ` · für ${p.customer_name}` : ''}
             </p>
+            {p.address && (p.lat == null || p.lng == null) && (
+              <p className="small muted" style={{ marginTop: -6 }}>
+                Noch kein Kartenpunkt – die ObjektDex-App bestimmt ihn aus der Adresse (meist beim nächsten Öffnen der
+                Objekte). Bis dahin steht bei neuen Einsätzen kein Abstand zum Objekt.
+              </p>
+            )}
             <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
               <Link className="btn small" to={`${base}/nachweis?objekt=${p.id}`}>
-                Nachweis-PDF
+                PDF-Nachweis
               </Link>
               <Link className="btn ghost small" to={`${base}/soll-ist?objekt=${p.id}`}>
                 Soll/Ist
@@ -322,9 +329,12 @@ export function PropertyDialog({ property, onClose, onSaved }: { property?: OdPr
       customer_contact: orNull(v.customer_contact),
       contact_person: orNull(v.contact_person),
       notes: orNull(v.notes),
+      kartenpunkt_leeren: kartenpunktLeeren(property, s(v.address), v.kartenpunkt_neu === true),
     }));
     onSaved();
   }
+  // Adresse geändert, Objekt hat schon einen Kartenpunkt → wie in der App fragen (vorgewählt: neu bestimmen)
+  const mitPunkt = property?.lat != null && property?.lng != null;
   return (
     <FormDialog
       title={property ? 'Objekt bearbeiten' : 'Objekt anlegen'}
@@ -334,6 +344,17 @@ export function PropertyDialog({ property, onClose, onSaved }: { property?: OdPr
       fields={[
         { key: 'name', label: 'Name', required: true, placeholder: 'z. B. WEG Lindenstraße 12' },
         { key: 'address', label: 'Adresse', placeholder: 'Straße, PLZ Ort' },
+        ...(mitPunkt
+          ? [
+              {
+                key: 'kartenpunkt_neu',
+                label: 'Kartenpunkt neu aus der Adresse bestimmen',
+                kind: 'checkbox' as const,
+                hint: 'Die ObjektDex-App setzt den Punkt beim nächsten Öffnen der Objekte neu. Bis dahin steht bei neuen Einsätzen kein Abstand zum Objekt im Nachweis – besser als ein falscher. Nur abwählen, wenn sich bloß die Schreibweise geändert hat.',
+                showIf: (cur: FormValues) => adresseGeaendertMitPunkt(property, typeof cur.address === 'string' ? cur.address : ''),
+              },
+            ]
+          : []),
         { key: 'customer_name', label: 'Auftraggeber / Hausverwaltung' },
         { key: 'customer_contact', label: 'Kontakt Auftraggeber', placeholder: 'Telefon oder E-Mail' },
         { key: 'contact_person', label: 'Ansprechpartner vor Ort' },
@@ -342,6 +363,7 @@ export function PropertyDialog({ property, onClose, onSaved }: { property?: OdPr
       initial={{
         name: property?.name ?? '',
         address: property?.address ?? '',
+        ...(mitPunkt ? { kartenpunkt_neu: true } : {}),
         customer_name: property?.customer_name ?? '',
         customer_contact: property?.customer_contact ?? '',
         contact_person: property?.contact_person ?? '',
