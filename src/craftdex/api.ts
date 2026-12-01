@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail } from '../lib/orgApi';
 import { fetchAllOf } from '../lib/completeQueries';
+import { naechsteFrist } from './kopfRegeln';
 import type {
   MaterialCost,
   ProjectData,
@@ -49,7 +50,8 @@ export async function fetchProjectSummaries(
 export interface ProjectHeadInput {
   title: string;
   category: string;
-  status: ProjectStatus;
+  /** undefined = kein Status (wie in der App möglich) */
+  status: ProjectStatus | undefined;
   description: string | undefined;
   estimatedHours: number | null;
   budget: number | null;
@@ -95,7 +97,8 @@ export async function updateProjectHead(
     description: input.description,
     estimatedHours: input.estimatedHours ?? prev.estimatedHours ?? 0,
     budget: input.budget ?? undefined,
-    deadline: input.deadlineMs != null ? { date: input.deadlineMs } : undefined,
+    // Unveränderter Termin bleibt samt notificationId (Erinnerung in der App), neuer ohne — die App plant nach.
+    deadline: naechsteFrist(prev.deadline, input.deadlineMs),
     customer: input.customerName
       ? { ...prev.customer, name: input.customerName }
       : prev.customer,
