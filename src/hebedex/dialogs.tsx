@@ -41,7 +41,12 @@ export function SiteDialog({
       onSave={onSave}
       fields={[
         { key: 'name', label: 'Name', required: true, placeholder: 'z. B. Lager Haupthalle / Kolonne Süd' },
-        { key: 'address', label: 'Adresse', required: true },
+        {
+          key: 'address',
+          label: 'Adresse',
+          required: true,
+          hint: 'Koordinaten (für den Abstand im Nachweis) setzt die App aus der Adresse — nach einer Änderung hier den Ort einmal in der App speichern.',
+        },
         { key: 'operator_name', label: 'Betreiber' },
         { key: 'operator_contact', label: 'Betreiber-Kontakt' },
         { key: 'notes', label: 'Notizen', kind: 'textarea' },

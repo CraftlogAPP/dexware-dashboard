@@ -15,7 +15,7 @@ import type {
   Scaffold,
   Site,
 } from './types';
-import { geaenderteSpalten } from '../lib/nurGeaendert';
+import { geaenderteSpalten, koordinatenBeiNeuerAdresse } from '../lib/nurGeaendert';
 
 // Spaltenlisten OHNE Base64-Foto-Spalten — Fotos nur im Detail/Bericht laden!
 const INSPECTION_COLS =
@@ -93,7 +93,7 @@ export async function saveSite(
   if (existing) {
     // Nur geänderte Spalten (Qualitätsrunde 01.12.2026): ein altes Formular überschreibt sonst, was die App inzwischen
     // geändert hat — z. B. „retired“ (ausgesonderte Einheit wieder in Betrieb, an der Gratis-Grenze vorbei) oder „active“.
-    const diff = geaenderteSpalten(existing, siteRow(orgId, input, existing));
+    const diff = koordinatenBeiNeuerAdresse(geaenderteSpalten(existing, siteRow(orgId, input, existing))); // neue Adresse → alte Koordinaten verwerfen (wie die App)
     if (Object.keys(diff).length === 0) return;
     const { error } = await sb.from('site').update(diff).eq('id', existing.id);
     if (error) fail('Baustelle konnte nicht gespeichert werden', error);

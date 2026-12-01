@@ -45,3 +45,15 @@ export function geaenderteSpalten<T extends object>(
   }
   return out as Partial<T>;
 }
+
+/**
+ * Adresse eines Orts geändert → alte Koordinaten verwerfen, wie die Apps (SiteFormScreen: „Adresse geändert → alte
+ * Koordinaten verwerfen. Vorher blieb der erste GPS-Punkt für immer, und der Abgleich im Prüfbericht zeigte den alten
+ * Ort“). Das Dashboard bestimmt keine neuen (kein Web-Geocoding, Datenschutz) — ohne Koordinaten zeigt der Nachweis
+ * keinen Abstand statt eines falschen; die App setzt sie beim nächsten Speichern des Orts bzw. „vor Ort neu festlegen“.
+ * Gleiche Regel wie ObjektDex (q-business 6dc28c4). Ändert `diff` direkt und gibt ihn zurück.
+ */
+export function koordinatenBeiNeuerAdresse<T extends Record<string, unknown>>(diff: T): T {
+  if ('address' in diff) Object.assign(diff, { lat: null, lng: null });
+  return diff;
+}
