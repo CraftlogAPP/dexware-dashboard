@@ -6,12 +6,14 @@ import path from 'node:path';
 import { check, ende, quelle, WURZEL } from './q-helfer.mjs';
 
 const css = quelle('src/index.css');
-const regel = css.slice(css.indexOf('@media (max-width: 640px) {\n  .table-wrap table:has('), css.indexOf('box-shadow: -12px 0 12px -12px'));
+const start = css.indexOf('@media (max-width: 640px) {\n  .table-wrap table:has(');
+const regel = start < 0 ? '' : css.slice(start, css.indexOf('\n}\n', start) + 2);
 check('CSS-Regel am Handy vorhanden', regel.length > 0 && /position: sticky;\s*right: 0;/.test(regel));
 for (let n = 2; n <= 10; n++) {
   check(`Spalte ${n} abgedeckt`, regel.includes(`th.st:nth-child(${n})) tr > :nth-child(${n})`));
 }
 check('deckende Hintergrundfarbe (Zellen gleiten darunter durch)', /background: var\(--surface2\);/.test(regel));
+check('höchstens 52 % der Breite, Text bricht um (Name links bleibt lesbar)', /max-width: 52vw;\s*white-space: normal;/.test(regel));
 
 const TABU = /[\\/](installateurdex|pinndex|objektdex|hausdex|mietzeuge|wechsel[^\\/]*|dev)[\\/]/;
 function dateien(d) {

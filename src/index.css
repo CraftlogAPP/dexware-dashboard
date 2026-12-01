@@ -826,6 +826,9 @@ tbody tr:last-child td {
     z-index: 1;
     background: var(--surface2);
     box-shadow: -12px 0 12px -12px rgba(0, 0, 0, 0.55);
+    /* höchstens gut die halbe Breite, Text bricht um — links bleibt der Name lesbar */
+    max-width: 52vw;
+    white-space: normal;
   }
 }
 
