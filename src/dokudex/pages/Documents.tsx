@@ -125,7 +125,9 @@ export function Documents() {
 
               {docs.length === 0 ? (
                 <div className="card empty">
-                  Keine Dokumente mit den gewählten Filtern.
+                  {!type && !projectId && !search.trim()
+                    ? 'Noch keine Dokumente. Scanne Briefe, Rechnungen und Verträge in der DokuDex-App — die KI erkennt Fristen, dann erscheinen sie hier.'
+                    : 'Keine Dokumente mit den gewählten Filtern.'}
                 </div>
               ) : (
                 <>

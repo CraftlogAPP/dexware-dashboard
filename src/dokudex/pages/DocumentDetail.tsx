@@ -137,15 +137,6 @@ export function DocumentDetail() {
               </>
             )}
 
-            {a?.recommendation && (
-              <>
-                <div className="section-head">
-                  <h2>Empfehlung</h2>
-                </div>
-                <div className="card">{a.recommendation}</div>
-              </>
-            )}
-
             {d.notes && (
               <>
                 <div className="section-head">
