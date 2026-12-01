@@ -24,3 +24,22 @@ export function naechsteFrist(vorher: Frist | undefined, neuMs: number | null): 
 export function statusAusFormular<S extends string>(wert: string): S | undefined {
   return wert ? (wert as S) : undefined;
 }
+
+/**
+ * Inhalt einer gelöschten Cloud-Zeile — wortgleich mit der App (CraftDex src/storage/merge.ts deletedRowData): ein
+ * gültiges, leeres Projekt OHNE Fotos und ohne Kundendaten. Vorher blieb beim Löschen im Dashboard der ganze Auftrag
+ * (Kunde, Fotos) in der Cloud liegen, nur mit deleted = true (Datenschutz).
+ */
+export function deletedRowData(): Record<string, unknown> {
+  return {
+    title: '',
+    category: 'sonstiges',
+    estimatedHours: 0,
+    loggedHours: 0,
+    steps: [],
+    materials: [],
+    costs: [],
+    createdAt: 0,
+    updatedAt: 0,
+  };
+}

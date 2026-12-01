@@ -32,4 +32,23 @@ check('Termin-Feld mit Uhrzeit', /key: 'deadline', label: 'Termin', kind: 'datet
 check('Status-Feld nicht Pflicht, Option „— kein Status —“', /key: 'status',[\s\S]{0,140}options: \[\s*\{ value: '', label: '— kein Status —' \}/.test(dlg) && !/key: 'status',[^}]*required: true/.test(dlg));
 check('Neuer Auftrag ohne Status-Vorgabe (wie App)', dlg.includes("{ category: 'handwerk', status: '' }"));
 
+console.log('Teil 2 — Löschen leert den Inhalt');
+const voll = { ...blob, customer: { name: 'Fam. Huber', phone: '0664 1234567', address: 'Hauptstraße 1' }, photoBase64: 'iVBORw0KGgo…', description: 'Küche' };
+const sb2 = fakeClient({ projects: [{ id: 'p1', user_id: 'u1', deleted: false, data: voll }] });
+await API.softDeleteProject(sb2, 'p1');
+const z = sb2.tabellen.projects[0];
+check('deleted = true', z.deleted === true);
+check('keine Kundendaten mehr in der Cloud', !('customer' in z.data) && !JSON.stringify(z.data).includes('Huber'), z.data);
+check('keine Fotos mehr in der Cloud', !('photoBase64' in z.data) && !('photoUri' in z.data));
+check('gültiges leeres Projekt wie die App', z.data.title === '' && Array.isArray(z.data.steps) && z.data.category === 'sonstiges');
+// Gleich wie die App-Funktion (falls das App-Repo daliegt)
+try {
+  const { readFileSync } = await import('node:fs');
+  const app = readFileSync('C:/Users/2easy/Desktop/CraftDex/src/storage/merge.ts', 'utf8').replace(/\r\n/g, '\n');
+  const koerper = (t) => /export function deletedRowData\(\): Record<string, unknown> \{([\s\S]*?)\n\}/.exec(t)?.[1].replace(/\s+/g, ' ').trim();
+  check('deletedRowData wortgleich mit CraftDex/src/storage/merge.ts', koerper(app) && koerper(app) === koerper(quelle('src/craftdex/kopfRegeln.ts')));
+} catch {
+  console.log('  (App-Repo nicht gefunden — Vergleich übersprungen)');
+}
+
 ende();

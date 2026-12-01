@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail } from '../lib/orgApi';
 import { fetchAllOf } from '../lib/completeQueries';
-import { naechsteFrist } from './kopfRegeln';
+import { deletedRowData, naechsteFrist } from './kopfRegeln';
 import type {
   MaterialCost,
   ProjectData,
@@ -195,8 +195,8 @@ export async function setLoggedHours(
 }
 
 /**
- * Auftrag soft-löschen — deleted=true + updated_at, data bleibt erhalten
- * (wie sync.ts softDeleteProjects). Die Cloud-Löschung gewinnt beim App-Merge.
+ * Auftrag löschen wie die App (sync.ts softDeleteProjects): deleted=true + updated_at UND data geleert (deletedRowData —
+ * keine Fotos, keine Kundendaten bleiben in der Cloud). Die Cloud-Löschung gewinnt beim App-Merge.
  */
 export async function softDeleteProject(
   sb: SupabaseClient,
@@ -204,7 +204,7 @@ export async function softDeleteProject(
 ): Promise<void> {
   const { error } = await sb
     .from('projects')
-    .update({ deleted: true, updated_at: new Date().toISOString() })
+    .update({ deleted: true, updated_at: new Date().toISOString(), data: deletedRowData() })
     .eq('id', projectId);
   if (error) fail('Auftrag konnte nicht gelöscht werden', error);
 }
