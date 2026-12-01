@@ -151,6 +151,36 @@ export function Overview() {
     });
   }, [jobs, unplanned, todayKey, arrival, nameOf, colorOf]);
   const noPin = useMemo(() => jobs.filter((j) => j.address && (j.lat == null || j.lng == null) && !(j.status === 'running' && arrival[j.id])), [jobs, arrival]);
+  // Pins nachsuchen (Qualitäts-Fund P1, 01.12.2026): Aufträge aus älteren App-Versionen haben nie Koordinaten bekommen —
+  // „Adresse nicht gefunden“ stimmte dann nicht. Chef/Büro suchen fehlende Pins einmal je Sitzung selbst (gleiche
+  // Warteschlange ≥ 1,1 s und Zwischenspeicher wie beim Speichern, höchstens 15 auf einmal) und speichern sie.
+  const [pinGesucht, setPinGesucht] = useState<Set<string>>(() => new Set());
+  const [pinSuche, setPinSuche] = useState(false);
+  const noPinKey = noPin.map((j) => j.id).join(',');
+  useEffect(() => {
+    if (!canManage) return;
+    const offen = noPin.filter((j) => !pinGesucht.has(j.id)).slice(0, 15);
+    if (!offen.length) return;
+    let aus = false;
+    setPinSuche(true);
+    void (async () => {
+      for (const j of offen) {
+        if (aus) break;
+        const p = await data.geocode(j.address!).catch(() => null);
+        if (p && !aus) await data.setJobPos(j.id, p).catch(() => {});
+        if (!aus) setPinGesucht((s) => new Set(s).add(j.id));
+      }
+      if (!aus) {
+        setPinSuche(false);
+        state.refresh();
+      }
+    })();
+    return () => {
+      aus = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [noPinKey, canManage]);
+  const noPinGesucht = noPin.filter((j) => pinGesucht.has(j.id));
   const focusPins = useMemo(() => (focusId ? pins.filter((p) => (focusId === 'none' ? !jobs.find((j) => j.id === p.id)?.assignee_id : jobs.find((j) => j.id === p.id)?.assignee_id === focusId)) : null), [focusId, pins, jobs]);
 
   const totals = useMemo(() => {
@@ -325,12 +355,13 @@ export function Overview() {
                 <span className="st-paused">Pause</span>
                 <span className="st-done">Erledigt</span>
               </div>
-              {noPin.length > 0 && (
+              {pinSuche && <div className="pinn-nopin">Pins werden gesucht …</div>}
+              {!pinSuche && noPinGesucht.length > 0 && (
                 <div className="pinn-nopin">
                   <MapPinOff className="i" aria-hidden />
                   <span>
-                    {noPin.length === 1 ? '1 Auftrag' : `${noPin.length} Aufträge`} ohne Pin (Adresse nicht gefunden):{' '}
-                    {noPin.map((j, i) => (
+                    {noPinGesucht.length === 1 ? '1 Auftrag' : `${noPinGesucht.length} Aufträge`} ohne Pin (Adresse nicht gefunden):{' '}
+                    {noPinGesucht.map((j, i) => (
                       <span key={j.id}>
                         {i > 0 ? ', ' : ''}
                         <button type="button" className="pinn-linkbtn" onClick={() => sheet.openJob(j.id)}>

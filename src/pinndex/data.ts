@@ -120,6 +120,15 @@ export interface PinnData {
   renameOrg(name: string): Promise<void>;
   /** Chef: Standort beim Starten/Beenden mitschicken (org.share_location) */
   setShareLocation(on: boolean): Promise<void>;
+  /** Chef: offene (nicht zugewiesene) Aufträge dürfen Monteure selbst übernehmen (org.allow_open_pool) — wie in der App */
+  setOpenPool(on: boolean): Promise<void>;
+  /** Chef/Büro: Auftrag löschen (deleted_at — verschwindet von der Pinnwand und beim Monteur, Verlauf bleibt) — wie in der App */
+  deleteJob(id: string): Promise<void>;
+  /**
+   * Chef/Büro: Fotos zum Auftrag hochladen (höchstens 6 je Auftrag, als JPEG verkleinert) — wie „Fotos“ im App-Formular.
+   * Liefert die neue Foto-Liste (Storage-Pfade).
+   */
+  addJobPhotos(id: string, files: Blob[]): Promise<string[]>;
   /**
    * Zeiterfassung: Blöcke mit Beginn in [from, to) — Chef/Büro alle des Betriebs, Monteure nur eigene (RLS); userId = nur
    * diese Person. null = Nachtrag fehlt (Bereich zeigt die bisherige Ansicht).
@@ -377,6 +386,37 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
     async setShareLocation(on) {
       const { error } = await sb.from('org').update({ share_location: on }).eq('id', orgId);
       if (error) fail('Einstellung konnte nicht gespeichert werden', error);
+    },
+
+    async setOpenPool(on) {
+      const { error } = await sb.from('org').update({ allow_open_pool: on }).eq('id', orgId);
+      if (error) fail('Einstellung konnte nicht gespeichert werden', error);
+    },
+
+    async deleteJob(id) {
+      const { error } = await sb.from('job').update({ deleted_at: new Date().toISOString() }).eq('id', id).eq('org_id', orgId);
+      officeRule(error);
+      if (error) fail('Auftrag konnte nicht gelöscht werden', error);
+    },
+
+    async addJobPhotos(id, files) {
+      const { data: cur, error: e1 } = await sb.from('job').select('photos').eq('id', id).eq('org_id', orgId).single();
+      if (e1) fail('Auftrag konnte nicht gelesen werden', e1);
+      const vorhanden: string[] = ((cur as { photos?: string[] } | null)?.photos ?? []).filter(Boolean);
+      const frei = Math.max(0, 6 - vorhanden.length);
+      if (!frei) throw new Error('Es sind schon 6 Fotos am Auftrag — mehr gehen nicht.');
+      const neu: string[] = [];
+      for (const f of files.slice(0, frei)) {
+        // Pfad wie die App (Ordner <Betrieb>/<Auftrag>/), Name eindeutig, kein Überschreiben (Bucket ohne Update-Regel)
+        const path = `${orgId}/${id}/c-web-${newId().slice(0, 8)}.jpg`;
+        const { error } = await sb.storage.from(PHOTO_BUCKET).upload(path, f, { contentType: 'image/jpeg', upsert: false });
+        if (error) fail('Foto konnte nicht hochgeladen werden', error);
+        neu.push(path);
+      }
+      const photos = [...vorhanden, ...neu].slice(0, 6);
+      const { error: e2 } = await sb.from('job').update({ photos }).eq('id', id).eq('org_id', orgId);
+      if (e2) fail('Fotos konnten nicht gespeichert werden', e2);
+      return photos;
     },
 
     async zeit(from, to, userId) {

@@ -170,6 +170,23 @@ export function Team() {
             <span className="pinn-switch-knob" aria-hidden />
             <MapPin className="i" aria-hidden /> Standort beim Starten/Beenden mitschicken
           </button>
+          {/* Web-Parität (01.12.): offene Aufträge zum Übernehmen — wie „Offene Aufträge“ in der App */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={!!org.allow_open_pool}
+            className={`pinn-switch plain${org.allow_open_pool ? ' on' : ''}`}
+            disabled={busy === 'pool'}
+            onClick={() =>
+              void act('pool', async () => {
+                await data.setOpenPool(!org.allow_open_pool);
+                refreshOrg();
+              })
+            }
+          >
+            <span className="pinn-switch-knob" aria-hidden />
+            Monteure dürfen nicht zugewiesene Aufträge selbst übernehmen
+          </button>
           <p className="muted small">
             Die App schickt nur in diesem Moment <b>einmal</b> den Standort mit — so steht der Pin auf der Übersicht dort, wo die Arbeit begonnen hat
             („angekommen 08:03“). Keine Dauer-Ortung, kein Bewegungsprofil. Vor dem Einschalten das Team informieren bzw. die Zustimmung einholen

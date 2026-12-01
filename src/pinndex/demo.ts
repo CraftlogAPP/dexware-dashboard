@@ -538,6 +538,31 @@ export function createDemoStore(): DemoStore {
       s.org.share_location = on;
       await delay(null);
     },
+    async setOpenPool(on) {
+      if (viewer.role !== 'owner') throw new Error('Einstellung konnte nicht gespeichert werden: nur der Chef.');
+      s.org.allow_open_pool = on;
+      emit();
+      await delay(null);
+    },
+    async deleteJob(id) {
+      if (!canManage()) throw new Error('Auftrag konnte nicht gelöscht werden: dafür fehlt dir die Berechtigung.');
+      const j = job(id);
+      j.deleted_at = new Date().toISOString();
+      ev(j, 'edited', viewer.uid, { deleted: true });
+      emit();
+      await delay(null);
+    },
+    async addJobPhotos(id, files) {
+      if (!canManage()) throw new Error('Foto konnte nicht hochgeladen werden: dafür fehlt dir die Berechtigung.');
+      const j = job(id);
+      const frei = Math.max(0, 6 - (j.photos ?? []).length);
+      if (!frei) throw new Error('Es sind schon 6 Fotos am Auftrag — mehr gehen nicht.');
+      // Beispieldaten: nur die Anzahl zählt (keine echten Dateien)
+      j.photos = [...(j.photos ?? []), ...files.slice(0, frei).map((_, i) => `demo/${id}/web-${Date.now()}-${i}.jpg`)];
+      emit();
+      await delay(null, 300);
+      return j.photos;
+    },
     async setJobPos(id, pos) {
       if (!canManage()) throw new Error('Pin konnte nicht gespeichert werden: dafür fehlt dir die Berechtigung.');
       const j = job(id);
