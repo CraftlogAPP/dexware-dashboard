@@ -23,6 +23,10 @@ import type {
   PinnOrg,
   PinnRole,
   TeamCodeInfo,
+  ZeitAenderung,
+  ZeitBlock,
+  ZeitEinstellungen,
+  ZeitKorrektur,
 } from './types';
 
 /**
@@ -62,6 +66,18 @@ const EXPORT_JOB_COLS =
   'id, title, customer_id, customer_name, address, note, assignee_id, helper_ids, status, started_at, finished_at, work_seconds, running_since, done_note, outcome, updated_at';
 const CUSTOMER_COLS = 'id, org_id, name, phone, address, note, lat, lng, deleted_at, updated_at';
 const EVENT_COLS = 'id, org_id, job_id, actor_id, kind, at, data, seq';
+// Zeiterfassung (Laufzettel NACHTRAG-ZEITERFASSUNG-2026-12-01): Lesen per RLS (eigene bzw. Chef/Büro alle), Schreiben nur per RPC
+const ZEIT_COLS =
+  'id, org_id, user_id, user_name, art, job_id, kunde, beginn, ende, nachgetragen, notiz, korrigiert_von, korrigiert_name, korrigiert_am, korrektur_grund, nachgereicht_am, gestrichen_am, gestrichen_von, gestrichen_name, gestrichen_grund, created_at, updated_at';
+const ZEIT_AENDERUNG_COLS = 'id, zeit_id, org_id, actor_id, actor_name, actor_rolle, at, art, vorher, nachher, grund';
+/** Tabelle/Spalte der Zeiterfassung fehlt (Nachtrag nicht eingespielt) → Bereich zeigt die bisherige Ansicht. */
+const zeitFehlt = (e: { code?: string; message?: string } | null) =>
+  !!e && (e.code === '42P01' || e.code === 'PGRST205' || e.code === '42703' || /relation .*zeit.* does not exist|could not find the table/i.test(e.message ?? ''));
+/** Ablehnungen der Zeit-RPCs sind schon deutsch und verständlich (hint zeit_* bzw. platz_nur_lesen) → so anzeigen. */
+function zeitFail(msg: string, error: { message: string; code?: string; hint?: string | null } | null): never {
+  if (error && /^(zeit_|platz_nur_lesen)/.test(error.hint ?? '')) throw new Error(error.message);
+  fail(msg, error);
+}
 
 export interface PinnContextData {
   org: PinnOrg;
@@ -104,6 +120,19 @@ export interface PinnData {
   renameOrg(name: string): Promise<void>;
   /** Chef: Standort beim Starten/Beenden mitschicken (org.share_location) */
   setShareLocation(on: boolean): Promise<void>;
+  /**
+   * Zeiterfassung: Blöcke mit Beginn in [from, to) — Chef/Büro alle des Betriebs, Monteure nur eigene (RLS); userId = nur
+   * diese Person. null = Nachtrag fehlt (Bereich zeigt die bisherige Ansicht).
+   */
+  zeit(from: Date, to: Date, userId?: string | null): Promise<ZeitBlock[] | null>;
+  /** Verlauf (Korrekturen, Streichungen, selbst geändert) zu diesen Blöcken. */
+  zeitVerlauf(zeitIds: string[]): Promise<ZeitAenderung[]>;
+  /** Chef/Büro: Block korrigieren oder für eine Person nachtragen (RPC zeit_korrigieren, Grund Pflicht). */
+  zeitKorrigieren(k: ZeitKorrektur): Promise<ZeitBlock>;
+  /** Block streichen (RPC zeit_streichen) — Chef/Büro mit Grund. */
+  zeitStreichen(id: string, grund: string): Promise<ZeitBlock>;
+  /** Chef: Zeiterfassung an/aus, Land, Normalarbeitszeit. */
+  setZeitEinstellungen(p: ZeitEinstellungen): Promise<void>;
   /** Pin einer Karte setzen/ändern (job.lat/lng) — nach der Adress-Suche */
   setJobPos(id: string, pos: GeoPoint | null): Promise<void>;
   /** Adresse → Koordinaten (austauschbarer Anbieter, siehe geocode.ts). null = nicht gefunden. */
@@ -139,7 +168,8 @@ function officeRule(error: { message: string } | null) {
   if (m) throw new Error(m);
 }
 
-export function supabaseData(sb: SupabaseClient, orgId: string): PinnData {
+/** opts.zeit: Nachtrag Zeiterfassung eingespielt (org.zeit_an vorhanden) → Realtime auch auf zeit. */
+export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: boolean } = {}): PinnData {
   const jobs = () => sb.from('job').select(JOB_COLS).eq('org_id', orgId).is('deleted_at', null);
 
   async function all<T>(build: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { message: string; code?: string } | null }>, msg: string) {
@@ -349,6 +379,58 @@ export function supabaseData(sb: SupabaseClient, orgId: string): PinnData {
       if (error) fail('Einstellung konnte nicht gespeichert werden', error);
     },
 
+    async zeit(from, to, userId) {
+      const { data, error } = await fetchAllRows<ZeitBlock>((f, t) => {
+        let q = sb.from('zeit').select(ZEIT_COLS).eq('org_id', orgId).gte('beginn', from.toISOString()).lt('beginn', to.toISOString());
+        if (userId) q = q.eq('user_id', userId);
+        return q.order('beginn').order('id').range(f, t);
+      });
+      if (error && zeitFehlt(error)) return null;
+      if (error) fail('Arbeitszeiten konnten nicht geladen werden', error);
+      return data;
+    },
+
+    async zeitVerlauf(zeitIds) {
+      if (!zeitIds.length) return [];
+      const out: ZeitAenderung[] = [];
+      for (let i = 0; i < zeitIds.length; i += 120) {
+        const part = zeitIds.slice(i, i + 120);
+        const { data, error } = await fetchAllRows<ZeitAenderung>((f, t) =>
+          sb.from('zeit_aenderung').select(ZEIT_AENDERUNG_COLS).in('zeit_id', part).order('at').order('id').range(f, t),
+        );
+        if (error && zeitFehlt(error)) return [];
+        if (error) fail('Verlauf der Arbeitszeiten konnte nicht geladen werden', error);
+        out.push(...data);
+      }
+      return out;
+    },
+
+    async zeitKorrigieren(k) {
+      const { data, error } = await sb.rpc('zeit_korrigieren', {
+        p_id: k.id,
+        p_org: orgId,
+        p_user: k.userId,
+        p_art: k.art,
+        p_beginn: k.beginn,
+        p_ende: k.ende,
+        p_job: k.art === 'auftrag' ? k.jobId : null,
+        p_grund: k.grund,
+      });
+      if (error) zeitFail('Arbeitszeit konnte nicht gespeichert werden', error);
+      return data as ZeitBlock;
+    },
+
+    async zeitStreichen(id, grund) {
+      const { data, error } = await sb.rpc('zeit_streichen', { p_id: id, p_grund: grund });
+      if (error) zeitFail('Zeitblock konnte nicht gestrichen werden', error);
+      return data as ZeitBlock;
+    },
+
+    async setZeitEinstellungen(p) {
+      const { error } = await sb.from('org').update(p).eq('id', orgId);
+      if (error) fail('Einstellung konnte nicht gespeichert werden', error);
+    },
+
     async setJobPos(id, pos) {
       const { error } = await sb.from('job').update({ lat: pos?.lat ?? null, lng: pos?.lng ?? null }).eq('id', id).eq('org_id', orgId);
       if (error) fail('Pin konnte nicht gespeichert werden', error);
@@ -369,9 +451,18 @@ export function supabaseData(sb: SupabaseClient, orgId: string): PinnData {
         .channel(`pinn-job-${orgId}`)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'job', filter: `org_id=eq.${orgId}` }, () => onChange())
         .subscribe((status) => onLive(status === 'SUBSCRIBED'));
+      // Zeiterfassung: eigener Kanal (nur mit Nachtrag) — ein Fehler dort darf die Pinnwand-Verbindung nie stören
+      let zch: RealtimeChannel | null = opts.zeit
+        ? sb
+            .channel(`pinn-zeit-${orgId}`)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'zeit', filter: `org_id=eq.${orgId}` }, () => onChange())
+            .subscribe()
+        : null;
       return () => {
         if (ch) void sb.removeChannel(ch);
+        if (zch) void sb.removeChannel(zch);
         ch = null;
+        zch = null;
         onLive(false);
       };
     },
