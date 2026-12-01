@@ -101,7 +101,9 @@ export function Members() {
       <LoadGuard state={state}>
         {({ members, briefings, completions }) =>
           members.length === 0 ? (
-            <div className="card empty">Noch keine Mitarbeiter angelegt.</div>
+            <div className="card empty">
+              Noch keine Mitarbeiter. Leg oben mit „＋ Mitarbeiter anlegen“ den ersten an — oder in der SchutzDex-App.
+            </div>
           ) : (
             <div className="table-wrap">
               <table>

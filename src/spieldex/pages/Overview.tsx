@@ -25,6 +25,7 @@ import {
   type Inspection,
   type Playground,
 } from '../types';
+import { NichtsFaellig } from '../../pruefen/Leer';
 
 interface OverviewData {
   playgrounds: Playground[];
@@ -101,6 +102,7 @@ export function Overview() {
                 </div>
               </div>
 
+              {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
               {due.list.length > 0 && (
                 <>
                   <div className="section-head">

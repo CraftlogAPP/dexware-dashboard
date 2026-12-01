@@ -19,6 +19,7 @@ import { savePruefbuch } from '../exportLists';
 import { lastInspectionBySite } from '../labels';
 import { SiteDialog } from '../dialogs';
 import type { Defect, Gate, Site } from '../types';
+import { OrteLeer } from '../../pruefen/Leer';
 
 interface Data {
   sites: Site[];
@@ -90,7 +91,7 @@ export function Sites() {
       <LoadGuard state={state}>
         {({ sites, gates, lastBySite, openDefects }) =>
           sites.length === 0 ? (
-            <div className="card empty">Noch keine Objekte angelegt.</div>
+            <OrteLeer plural="Objekte" ersten="das erste" knopf="＋ Objekt anlegen" importKnopf="Tore importieren" appName="ToreDex" isOwner={isOwner} kannImport={canImport} />
           ) : (
             <div className="table-wrap">
               <table>

@@ -60,7 +60,10 @@ export function Briefings() {
           // Spalte „Zuweisungen“ nur, wenn der Betrieb welche hat (Büro-Planung, die App nutzt sie nicht)
           const mitZuweisungen = assignments.length > 0;
           return briefings.length === 0 ? (
-            <div className="card empty">Noch keine Unterweisungen erstellt.</div>
+            <div className="card empty">
+              Noch keine Unterweisungen. Du erstellst sie in der SchutzDex-App (mit KI oder selbst geschrieben) — danach
+              stehen sie hier mit Version und Stand.
+            </div>
           ) : (
             <div className="table-wrap">
               <table>

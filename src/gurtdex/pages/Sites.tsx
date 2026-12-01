@@ -19,6 +19,7 @@ import { savePruefbuch } from '../exportLists';
 import { lastInspectionBySite } from '../labels';
 import { SiteDialog } from '../dialogs';
 import type { Defect, PsaItem, Site } from '../types';
+import { OrteLeer } from '../../pruefen/Leer';
 
 interface Data {
   sites: Site[];
@@ -90,7 +91,7 @@ export function Sites() {
       <LoadGuard state={state}>
         {({ sites, items, lastBySite, openDefects }) =>
           sites.length === 0 ? (
-            <div className="card empty">Noch keine Standorte angelegt.</div>
+            <OrteLeer plural="Standorte" ersten="den ersten" knopf="＋ Standort anlegen" importKnopf="PSA-Artikel importieren" appName="GurtDex" isOwner={isOwner} kannImport={canImport} />
           ) : (
             <div className="table-wrap">
               <table>

@@ -29,6 +29,7 @@ import {
   type Inspection,
   type Site,
 } from '../types';
+import { NichtsFaellig } from '../../pruefen/Leer';
 
 interface OverviewData {
   sites: Site[];
@@ -130,6 +131,7 @@ export function Overview() {
                 </div>
               </div>
 
+              {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
               {due.list.length > 0 && (
                 <>
                   <div className="section-head">

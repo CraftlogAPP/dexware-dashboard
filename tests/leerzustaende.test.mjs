@@ -1,0 +1,37 @@
+// Leerzustände mit Weg (C1 #6): leere Orts-Listen der 8 Prüf-Apps nennen dem Inhaber den Knopf (und den Import),
+// Mitgliedern, wer anlegt; die Übersicht sagt „Nichts fällig“, statt den Block wortlos wegzulassen; PrüfDex-Kunden und
+// SchutzDex-Listen nennen den Weg (Unterweisungen + Nachweise entstehen in der App).
+//   Aufruf:  node tests/leerzustaende.test.mjs
+import { check, ende, quelle } from './q-helfer.mjs';
+
+const ORTE = {
+  'leiterdex/pages/Sites.tsx': ['Standorte', '＋ Standort anlegen', 'Leitern importieren'],
+  'feuerdex/pages/Sites.tsx': ['Standorte', '＋ Standort anlegen', 'Feuerlöscher importieren'],
+  'gurtdex/pages/Sites.tsx': ['Standorte', '＋ Standort anlegen', 'PSA-Artikel importieren'],
+  'hebedex/pages/Sites.tsx': ['Standorte', '＋ Standort anlegen', 'Teile importieren'],
+  'toredex/pages/Sites.tsx': ['Objekte', '＋ Objekt anlegen', 'Tore importieren'],
+  'geruestdex/pages/Sites.tsx': ['Baustellen', '＋ Baustelle anlegen', 'Baustellen importieren'],
+  'regaldex/pages/Warehouses.tsx': ['Lager', '＋ Lager anlegen', 'Lager importieren'],
+  'spieldex/pages/Playgrounds.tsx': ['Spielplätze', '＋ Spielplatz anlegen', 'Spielplätze importieren'],
+};
+for (const [f, [plural, knopf, imp]] of Object.entries(ORTE)) {
+  const q = quelle(`src/${f}`);
+  const leer = q.match(/<OrteLeer [^>]*\/>/)?.[0] ?? '';
+  check(`${f}: Leerzustand mit Weg`, leer.includes(`plural="${plural}"`) && leer.includes('isOwner={isOwner}') && leer.includes('kannImport={canImport}'), leer);
+  // Knopf- und Importtext im Leerzustand = echte Knöpfe der Seite (sonst sucht der Nutzer einen Knopf, den es nicht gibt)
+  check(`${f}: genannte Knöpfe gibt es wirklich`, leer.includes(`knopf="${knopf}"`) && leer.includes(`importKnopf="${imp}"`) && q.split(knopf).length >= 3 && q.split(imp).length >= 3);
+  check(`${f}: alter Kurztext weg`, !/card empty">Noch keine \S+ angelegt\.</.test(q));
+}
+for (const app of ['leiterdex', 'feuerdex', 'gurtdex', 'hebedex', 'toredex', 'geruestdex', 'regaldex', 'spieldex']) {
+  const q = quelle(`src/${app}/pages/Overview.tsx`);
+  check(`${app}: „Nichts fällig“ statt verschwundenem Block`, q.includes('{due.list.length === 0 && due.total > 0 && <NichtsFaellig />}'));
+}
+const leer = quelle('src/pruefen/Leer.tsx');
+check('Mitglieder: „legt der Inhaber an“', leer.includes('legt der Inhaber an — in der {appName}-App oder hier im Dashboard.'));
+check('Nichts fällig nennt die 30-Tage-Grenze aus due.ts', leer.includes('in den nächsten {DUE_SOON_DAYS} Tagen'));
+check('PrüfDex-Kunden: Weg', quelle('src/pruefdex/pages/Customers.tsx').includes('Noch keine Kunden. Leg oben mit „＋ Kunde anlegen“ den ersten an'));
+check('SchutzDex-Unterweisungen: entstehen in der App', quelle('src/schutzdex/pages/Briefings.tsx').includes('Du erstellst sie in der SchutzDex-App'));
+const comp = quelle('src/schutzdex/pages/Completions.tsx');
+check('SchutzDex-Nachweise: mit Filter eigener Text, ohne Filter der Weg', comp.includes("'Für diesen Mitarbeiter gibt es noch keine Nachweise.'") && comp.includes('Ein Nachweis entsteht, wenn ein Mitarbeiter eine Unterweisung'));
+check('SchutzDex-Mitarbeiter: Weg', quelle('src/schutzdex/pages/Members.tsx').includes('Leg oben mit „＋ Mitarbeiter anlegen“ den ersten an'));
+ende();

@@ -68,7 +68,11 @@ export function Completions() {
           const memberNames = nameMap(baseState.data?.members ?? []);
           const briefingTitles = briefingTitleMap(baseState.data?.briefings ?? []);
           return completions.length === 0 ? (
-            <div className="card empty">Noch keine Nachweise vorhanden.</div>
+            <div className="card empty">
+              {memberId
+                ? 'Für diesen Mitarbeiter gibt es noch keine Nachweise.'
+                : 'Noch keine Nachweise. Ein Nachweis entsteht, wenn ein Mitarbeiter eine Unterweisung in der App oder unter „Vor Ort“ durchgeht und unterschreibt.'}
+            </div>
           ) : (
             <>
               <p className="muted small">{completions.length} Nachweise</p>
