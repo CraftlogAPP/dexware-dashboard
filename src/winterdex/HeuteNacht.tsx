@@ -27,13 +27,16 @@ import {
   CloudRain,
   CloudSnow,
   CloudSun,
+  Droplets,
   Hourglass,
+  Info as InfoKreis,
   MapPin,
   Megaphone,
   MessagesSquare,
   Signpost,
   Smartphone,
   Snowflake,
+  Thermometer,
   TriangleAlert,
   WifiOff,
 } from 'lucide-react';
@@ -46,6 +49,7 @@ import {
   amtlichArt,
   amtlichHinweis,
   amtlichZeile,
+  artZeile,
   balkenHoehe,
   bandKernsatz,
   betroffenZeile,
@@ -73,10 +77,13 @@ import {
   stundenTipp,
   temperaturKurve,
   uhrzeit,
+  umfangErklaerung,
+  verlauf,
   vorleseSatz,
   type Ampel,
   type HeuteNacht as HnDaten,
   type HnArt,
+  type HnGlaette,
   type HnSpalte,
   type HnStunde,
 } from './heuteNachtDaten';
@@ -173,6 +180,30 @@ function spaltenSymbol(s: Pick<HnSpalte, 'art' | 'von' | 'dauer'>, tz: string): 
   if (!s.art) return null;
   if (s.art === 'trocken') return spalteNachts(s, tz) ? CloudMoon : CloudSun;
   return ART_ICON[s.art];
+}
+
+/**
+ * Wetter-Detail: Symbol je Glätte-Art (Code vom Server, wie App HeuteNachtKarte ART_SYMBOL) — Frost Thermometer, Reif/Schnee
+ * Flocke, Nässe Tropfen, gefrierend Warndreieck. Ruhig in Textfarbe (die Stufe zeigt der Kopf).
+ */
+const ART_SYMBOL: Record<string, typeof Snowflake> = {
+  f: Thermometer,
+  k: Snowflake,
+  m: Snowflake,
+  n: Snowflake,
+  s: Snowflake,
+  p: Droplets,
+  r: Droplets,
+  q: TriangleAlert,
+  u: TriangleAlert,
+  w: TriangleAlert,
+};
+function ArtSymbol({ g }: { g: string | null }) {
+  const I = (g && ART_SYMBOL[g]) || Snowflake;
+  return <I className="i hn-art-i" aria-hidden />;
+}
+function Info16() {
+  return <InfoKreis className="i" aria-hidden />;
 }
 
 /** Stufe unbekannt und kein Lage-Satz vom Server (gleicher Wortlaut wie App heuteNacht.ts OHNE_EINSCHAETZUNG) */
@@ -289,7 +320,9 @@ function StufenMuster({ ampel }: { ampel: Ampel | null }) {
  * Volle Legende (Web, breit — Alex 01.12.): alle Glätte-Stufen wie im Band, darunter Temperaturkurve (über 0 °C grau,
  * Frost eisblau unter der Linie) und die 0-°C-Linie. Schmal (Handy) bleibt sie kompakt: nur die Stufen, die vorkommen.
  */
-function Legende({ spalten, mitKurve, voll }: { spalten: HnSpalte[]; mitKurve: boolean; voll: boolean }) {
+function Legende({ spalten, mitKurve, voll, glaette }: { spalten: HnSpalte[]; mitKurve: boolean; voll: boolean; glaette: HnGlaette | null }) {
+  // Wetter-Detail: was „stellenweise“/„verbreitet“ heißt (Wortlaut vom Server) — nur mit Server-Detail
+  const umfang = glaette ? (['stellenweise', 'verbreitet'] as const).filter((u) => !!glaette.umfang_text[u]) : [];
   if (voll)
     return (
       <div className="hn-legende hn-legende-voll">
@@ -321,6 +354,19 @@ function Legende({ spalten, mitKurve, voll }: { spalten: HnSpalte[]; mitKurve: b
             </span>
           </>
         )}
+        {umfang.length > 0 && (
+          <>
+            <span className="hn-lg-titel">Glätte-Art</span>
+            <span className="hn-lg-reihe">
+              {umfang.map((u) => (
+                <span key={u} className="hn-lg">
+                  <span className={`hn-umfang hn-umfang-${u}`}>{u}</span>
+                  {glaette?.umfang_text[u]}
+                </span>
+              ))}
+            </span>
+          </>
+        )}
       </div>
     );
   const stufen = ([1, 2, 3] as const).filter((a) => spalten.some((s) => s.ampel === a));
@@ -346,8 +392,8 @@ function Legende({ spalten, mitKurve, voll }: { spalten: HnSpalte[]; mitKurve: b
 }
 
 /** Tooltip einer Spalte: Zeitraum, Stufe (Muster + Wort), Temperatur · Niederschlag — nur Werte vom Server. */
-function Tipp({ s, tz, i, n }: { s: HnSpalte; tz: string; i: number; n: number }) {
-  const t = stundenTipp(s, tz);
+function Tipp({ s, tz, i, n, arten }: { s: HnSpalte; tz: string; i: number; n: number; arten: HnGlaette['arten'] | null }) {
+  const t = stundenTipp(s, tz, arten);
   const mitte = ((i + 0.5) / n) * 100;
   // am Rand nicht über die Leiste hinaus: links/rechts bündig, sonst mittig über der Spalte
   const lage = mitte < 22 ? { left: `${(i / n) * 100}%` } : mitte > 78 ? { right: `${((n - 1 - i) / n) * 100}%` } : { left: `${mitte}%`, transform: 'translateX(-50%)' };
@@ -359,6 +405,7 @@ function Tipp({ s, tz, i, n }: { s: HnSpalte; tz: string; i: number; n: number }
         {t.stufe}
       </span>
       <span className="hn-tipp-werte">{t.werte}</span>
+      {t.art && <span className="hn-tipp-art">Glätte-Art: {t.art}</span>}
     </div>
   );
 }
@@ -369,7 +416,7 @@ function Tipp({ s, tz, i, n }: { s: HnSpalte; tz: string; i: number; n: number }
  * mit Kernsatz und das Glätte-Band (Farbe + Höhe je Stunde), zuletzt die Legende (breit voll, schmal kompakt). Maus über
  * einer Spalte (bzw. Tippen) zeigt deren Werte; die ganze Spalte ist dabei leicht hinterlegt.
  */
-function Spalten({ spalten, stunden, tz, art, jetzt, kern }: { spalten: HnSpalte[]; stunden: HnStunde[]; tz: string; art: 'breit' | 'schmal'; jetzt: number; kern: string | null }) {
+function Spalten({ spalten, stunden, tz, art, jetzt, kern, glaette }: { spalten: HnSpalte[]; stunden: HnStunde[]; tz: string; art: 'breit' | 'schmal'; jetzt: number; kern: string | null; glaette: HnGlaette | null }) {
   const trocken = alleTrocken(spalten);
   const menge = mitMenge(spalten);
   const n = spalten.reduce((a, s) => a + s.dauer, 0);
@@ -420,9 +467,9 @@ function Spalten({ spalten, stunden, tz, art, jetzt, kern }: { spalten: HnSpalte
             />
           ))}
         </div>
-        {tipp !== null && spalten[tipp] && <Tipp s={spalten[tipp]} tz={tz} i={tipp} n={spalten.length} />}
+        {tipp !== null && spalten[tipp] && <Tipp s={spalten[tipp]} tz={tz} i={tipp} n={spalten.length} arten={glaette?.arten ?? null} />}
       </div>
-      <Legende spalten={spalten} mitKurve={mitKurve} voll={art === 'breit'} />
+      <Legende spalten={spalten} mitKurve={mitKurve} voll={art === 'breit'} glaette={glaette} />
     </div>
   );
 }
@@ -526,6 +573,10 @@ export function HeuteNachtKarte({
     .filter((a) => !(d.lage.satz ?? '').includes(amtlichArt(a)))
     .slice(0, 3);
   const amtStufe = amtlichZeilen[0]?.stufe ?? amtlich[0]?.stufe ?? 1;
+  // Wetter-Detail: Art-Zeile (immer sichtbar), Verlauf/Streumittel/Grenze (aufgeklappt) — nur mit Server-Detail
+  const az = offlineSeit !== null && jetzt - offlineSeit > 12 * 3_600_000 ? null : artZeile(d);
+  const vl = verlauf(d, jetzt, tz);
+  const erkl = az ? umfangErklaerung(d) : null;
   const ereignisZeilen = auf && d.ereignisse && d.ereignisse.length > 0 ? ev.zeigen.slice(0, 3) : [];
   // „Alle Mitteilungen ›“ nur aufgeklappt, nur wenn der Server Ereignisse schickt (Pro) und es die Seite gibt (links.mitteilungen)
   const mitMitteilungen = auf && !!d.ereignisse && d.ereignisse.length > 0;
@@ -582,6 +633,18 @@ export function HeuteNachtKarte({
         <div className={`hn-koerper${auf ? ' hn-mit-zeit' : ''}`}>
           <div className="hn-text">
             {d.lage.satz && <p className="hn-lage">{d.lage.satz}</p>}
+            {az && (
+              <div className="hn-art">
+                <ArtSymbol g={d.glaette?.g ?? null} />
+                <div>
+                  <p className="hn-art-kopf">
+                    <b>{az.titel}</b>
+                    {az.umfang && <span className={`hn-umfang hn-umfang-${az.umfang}`}>{az.umfang}</span>}
+                  </p>
+                  {az.satz && <p className="hn-art-satz">{az.satz}</p>}
+                </div>
+              </div>
+            )}
             {auf && amtlichZeilen.length > 0 && (
               <div className={`hn-amtlich hn-a${Math.min(3, Math.max(1, amtStufe))}`}>
                 <Megaphone className="i" aria-hidden />
@@ -596,8 +659,8 @@ export function HeuteNachtKarte({
           {/* alles unbekannt → keine Zeitleiste (nie „? ? ? ?“), der Rest der Karte bleibt */}
           {auf && !leer && (
             <div className="hn-streifen-rahmen" role="img" aria-label={`${vorleseSatz(d, jetzt, tz, offlineSeit ?? jetzt)}${kern ? ` ${kern}.` : ''}`}>
-              <Spalten spalten={breit} stunden={d.stunden} tz={tz} art="breit" jetzt={jetzt} kern={kern} />
-              <Spalten spalten={schmal} stunden={d.stunden} tz={tz} art="schmal" jetzt={jetzt} kern={kern} />
+              <Spalten spalten={breit} stunden={d.stunden} tz={tz} art="breit" jetzt={jetzt} kern={kern} glaette={d.glaette} />
+              <Spalten spalten={schmal} stunden={d.stunden} tz={tz} art="schmal" jetzt={jetzt} kern={kern} glaette={d.glaette} />
             </div>
           )}
           <ul className="hn-infos">
@@ -634,6 +697,46 @@ export function HeuteNachtKarte({
               )}
               {auf && <GeraeteZeile d={d} darf={darf} rolle={rolle} geraete={geraete} links={links} />}
           </ul>
+          {/* Wetter-Detail (aufgeklappt): Verlauf in Zeiträumen mit Werten, Erklärung des Umfangs, Streumittel, Grenze */}
+          {auf && vl.length > 0 && (
+            <section className="hn-verlauf" aria-label="Verlauf der Glätte-Art">
+              <h3 className="hn-verlauf-titel">Verlauf</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Zeit</th>
+                    <th scope="col">Glätte-Art</th>
+                    <th scope="col">Werte (Luft 2&nbsp;m)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {vl.map((z) => (
+                    <tr key={`${z.zeit}${z.g}`} className={z.ruhig ? 'hn-ruhig' : undefined}>
+                      <td className="hn-v-zeit">{z.zeit}</td>
+                      <td className="hn-v-art">
+                        <b>{z.titel}</b>
+                        {z.umfang && <span className={`hn-umfang hn-umfang-${z.umfang}`}>{z.umfang}</span>}
+                      </td>
+                      <td className="hn-v-werte">{z.werte}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {erkl && (
+                <p className="hn-zustand hn-erkl">
+                  <Info16 />
+                  <span>{erkl}</span>
+                </p>
+              )}
+              {d.glaette?.streu && (
+                <p className="hn-streu">
+                  <CircleAlert className="i" aria-hidden />
+                  <span>{d.glaette.streu}</span>
+                </p>
+              )}
+              {d.glaette?.grenze && <p className="hn-grenze">{d.glaette.grenze}</p>}
+            </section>
+          )}
         </div>
       )}
 

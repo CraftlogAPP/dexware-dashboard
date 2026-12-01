@@ -22,6 +22,34 @@ export interface HnStunde {
   schnee_cm: [number, number] | null;
   art: HnArt | null;
   ampel: Ampel | null;
+  /** Wetter-Detail (NACHTRAG-WETTER-DETAIL, optional): Glätte-Art der Stunde als Code (ein Buchstabe, später = schwerer); sonst null */
+  grund: string | null;
+}
+export type HnUmfang = 'stellenweise' | 'verbreitet';
+/** Eine Phase des Verlaufs (heute_nacht.glaette.phasen) — Texte fertig vom Server (backend/src/wetter/texte.ts). */
+export interface HnPhase {
+  von: string;
+  bis: string;
+  g: string;
+  titel: string;
+  umfang: HnUmfang | null;
+  werte: string;
+}
+/**
+ * Wetter-Detail (Worker GD1 + NACHTRAG-WETTER-DETAIL, wie App heuteNacht.ts Glaette): Art der Glätte der nächsten 12 Std. —
+ * Art-Zeile, Verlauf in Phasen, Streumittel-Hinweis, Grenze der Rechnung, Erklärung der Umfang-Wörter, Titel je Code.
+ * Fehlt (ältere Server-Fassung) → null, die Karte bleibt wie bisher.
+ */
+export interface HnGlaette {
+  g: string | null;
+  titel: string | null;
+  umfang: HnUmfang | null;
+  satz: string | null;
+  phasen: HnPhase[];
+  streu: string | null;
+  grenze: string | null;
+  umfang_text: Partial<Record<HnUmfang, string>>;
+  arten: Record<string, { titel: string; umfang: HnUmfang | null }>;
 }
 export interface HnAmtlich {
   typ: number;
@@ -67,6 +95,8 @@ export interface HeuteNacht {
   letzte_mitteilung: { art: string | null; at: string | null; geraete: number | null } | null;
   /** nur mit Pro/Probe (Server); sonst null */
   ereignisse: HnEreignis[] | null;
+  /** Wetter-Detail (optional, siehe HnGlaette) */
+  glaette: HnGlaette | null;
 }
 
 // ---------------------------------------------------------------------------------------------- Lesen (defensiv)
@@ -118,6 +148,7 @@ export function heuteNachtLesen(x: unknown): HeuteNacht | null {
         schnee_cm: sc && sc[0] !== null && sc[1] !== null ? [sc[0], sc[1]] : null,
         art: art(s.art),
         ampel: ampel(s.ampel),
+        grund: typeof s.grund === 'string' && /^[a-z]$/.test(s.grund) ? s.grund : null,
       } satisfies HnStunde;
     }).filter((s) => Number.isFinite(Date.parse(s.ts))),
     ampel_gesamt: ampel(x.ampel_gesamt),
@@ -151,6 +182,51 @@ export function heuteNachtLesen(x: unknown): HeuteNacht | null {
           };
         })
       : null,
+    glaette: glaetteLesen(x.glaette),
+  };
+}
+
+const umfangW = (x: unknown): HnUmfang | null => (x === 'stellenweise' || x === 'verbreitet' ? x : null);
+/** Server-Text: eine Zeile, höchstens `max` Zeichen (sonst nicht zeigen — nie abgeschnitten raten). */
+const zeileW = (x: unknown, max: number): string | null => {
+  const t = typeof x === 'string' ? x.replace(/[^\S  ]+/g, ' ').trim() : '';
+  return t && t.length <= max ? t : null;
+};
+/** Wetter-Detail lesen (heute_nacht.glaette) — gleiche Regeln wie App leseGlaette. Unbrauchbar → null. */
+export function glaetteLesen(x: unknown): HnGlaette | null {
+  if (!istObj(x)) return null;
+  const phasen: HnPhase[] = (Array.isArray(x.phasen) ? x.phasen : [])
+    .filter(istObj)
+    .filter((p) => typeof p.von === 'string' && typeof p.bis === 'string' && Number.isFinite(Date.parse(p.von)) && Number.isFinite(Date.parse(p.bis)))
+    .map((p) => ({
+      von: p.von as string,
+      bis: p.bis as string,
+      g: typeof p.g === 'string' && /^([a-z]|-)$/.test(p.g) ? p.g : '-',
+      titel: zeileW(p.titel, 60) ?? '',
+      umfang: umfangW(p.umfang),
+      werte: zeileW(p.werte, 200) ?? '',
+    }))
+    .filter((p) => !!p.titel)
+    .slice(0, 12);
+  const code = typeof x.g === 'string' && /^[a-z]$/.test(x.g) ? x.g : null;
+  const titel = code ? zeileW(x.titel, 60) : null;
+  const u = istObj(x.umfang_text) ? x.umfang_text : {};
+  const arten: HnGlaette['arten'] = {};
+  if (istObj(x.arten))
+    for (const [k, v] of Object.entries(x.arten)) {
+      const t = istObj(v) ? zeileW(v.titel, 60) : null;
+      if (/^[a-z]$/.test(k) && t) arten[k] = { titel: t, umfang: istObj(v) ? umfangW(v.umfang) : null };
+    }
+  return {
+    g: code && titel ? code : null,
+    titel: code ? titel : null,
+    umfang: code && titel ? umfangW(x.umfang) : null,
+    satz: code && titel ? zeileW(x.satz, 220) : null,
+    phasen,
+    streu: zeileW(x.streu, 240),
+    grenze: zeileW(x.grenze, 160),
+    umfang_text: { stellenweise: zeileW(u.stellenweise, 120) ?? undefined, verbreitet: zeileW(u.verbreitet, 120) ?? undefined },
+    arten,
   };
 }
 
@@ -328,12 +404,17 @@ export interface HnSpalte {
   schnee: [number, number] | null;
   art: HnArt | null;
   ampel: Ampel | null;
+  /** Wetter-Detail: höchste Glätte-Art der Stunden (Code) — null ohne Server-Detail */
+  grund: string | null;
 }
+
+/** höchste Glätte-Art zweier Stunden (Buchstabe = Rang) */
+const grundMax = (a: string | null, b: string | null): string | null => (a === null ? b : b === null ? a : a > b ? a : b);
 
 /** Zwei Stunden zusammenlegen: Gefahr wird nie weggemittelt; grün/trocken nur, wenn beide bekannt sind. */
 function zusammen(a: HnStunde, b: HnStunde | undefined): HnSpalte {
   const von = Date.parse(a.ts);
-  if (!b) return { von, dauer: 1, t: a.t, mm: a.mm, schnee: a.schnee_cm, art: a.art, ampel: a.ampel };
+  if (!b) return { von, dauer: 1, t: a.t, mm: a.mm, schnee: a.schnee_cm, art: a.art, ampel: a.ampel, grund: a.grund ?? null };
   const amp = (() => {
     const x = [a.ampel, b.ampel];
     const max = Math.max(...x.map((v) => v ?? -1));
@@ -349,7 +430,7 @@ function zusammen(a: HnStunde, b: HnStunde | undefined): HnSpalte {
   const ts = [a.t, b.t].filter((v): v is number => v !== null);
   const mm = a.mm === null && b.mm === null ? null : Math.round(((a.mm ?? 0) + (b.mm ?? 0)) * 100) / 100;
   const sc = a.schnee_cm || b.schnee_cm ? ([(a.schnee_cm?.[0] ?? 0) + (b.schnee_cm?.[0] ?? 0), (a.schnee_cm?.[1] ?? 0) + (b.schnee_cm?.[1] ?? 0)].map((v) => Math.round(v * 10) / 10) as [number, number]) : null;
-  return { von, dauer: 2, t: ts.length ? Math.min(...ts) : null, mm, schnee: sc, art: artW, ampel: amp };
+  return { von, dauer: 2, t: ts.length ? Math.min(...ts) : null, mm, schnee: sc, art: artW, ampel: amp, grund: grundMax(a.grund ?? null, b.grund ?? null) };
 }
 
 /** Streifen „jetzt + 12 h“: 12 Spalten à 1 Std. (breit) bzw. 6 Spalten à 2 Std. (schmal, Handy). */
@@ -567,18 +648,66 @@ export interface StundenTipp {
   klasse: string;
   /** Temperatur · Niederschlag — nur Werte, die der Server liefert */
   werte: string;
+  /** Wetter-Detail: „Reif, Luft feucht · stellenweise“ — Titel/Umfang vom Server (glaette.arten); sonst null */
+  art: string | null;
 }
 
 /**
- * Tooltip einer Spalte (Web): Zeitraum, Stufe, Temperatur (bei 2 Std. die tiefere) und Niederschlag (Art + Menge). Einen
- * Grund je Stunde liefert heute_nacht nicht — darum steht keiner da.
+ * Tooltip einer Spalte (Web): Zeitraum, Stufe, Temperatur (bei 2 Std. die tiefere) und Niederschlag (Art + Menge). Wetter-
+ * Detail: die Glätte-Art der Stunde (Code je Stunde, Titel und Umfang vom Server) — ohne Server-Detail keine.
  */
-export function stundenTipp(s: HnSpalte, tz: string): StundenTipp {
+export function stundenTipp(s: HnSpalte, tz: string, arten: HnGlaette['arten'] | null = null): StundenTipp {
   const amp = ampelAnzeige(s.ampel, { eisregen: s.art === 'gefrierend' });
   const t = temperaturGenau(s.t);
   const temp = t === null ? 'Temperatur unbekannt' : s.dauer === 2 ? `tiefste ${t}` : t;
   const nieder = s.art === null ? 'Niederschlag unbekannt' : s.art === 'trocken' ? 'trocken' : [ART_WORT[s.art], mengeText(s)].filter(Boolean).join(' ');
-  return { zeit: `${uhrzeit(s.von, tz)}–${uhrzeit(s.von + s.dauer * STUNDE_MS, tz)}`, stufe: amp.wort, klasse: amp.klasse, werte: `${temp} · ${nieder}` };
+  const a = s.grund && arten ? arten[s.grund] : null;
+  return {
+    zeit: `${uhrzeit(s.von, tz)}–${uhrzeit(s.von + s.dauer * STUNDE_MS, tz)}`,
+    stufe: amp.wort,
+    klasse: amp.klasse,
+    werte: `${temp} · ${nieder}`,
+    art: a ? `${a.titel}${a.umfang ? ` · ${a.umfang}` : ''}` : null,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------- Glätte-Art (Wetter-Detail)
+// Alex 01.12.: „genauer werden“ — gleiche Regeln wie die App (heuteNacht.ts artZeile/verlauf/umfangErklaerung): Art-Zeile
+// immer sichtbar, Verlauf/Streumittel/Grenze aufgeklappt. Sätze fertig vom Server; hier nur Auswahl und Uhrzeiten.
+
+/** Art-Zeile (Titel, Umfang, Satz) — null ohne Glätte-Art bzw. ohne Server-Detail. */
+export function artZeile(d: Pick<HeuteNacht, 'glaette'>): { titel: string; umfang: HnUmfang | null; satz: string | null } | null {
+  const g = d.glaette;
+  return g && g.g && g.titel ? { titel: g.titel, umfang: g.umfang, satz: g.satz } : null;
+}
+
+/** „Stellenweise: an einzelnen Stellen wie Brücken, Schatten und Senken.“ */
+export function umfangErklaerung(d: Pick<HeuteNacht, 'glaette'>, u: HnUmfang | null = d.glaette?.umfang ?? null): string | null {
+  const t = u ? d.glaette?.umfang_text[u] : null;
+  return u && t ? `${u.charAt(0).toUpperCase()}${u.slice(1)}: ${t}.` : null;
+}
+
+export interface HnVerlaufZeile {
+  /** „bis 23:00“ · „23:00–03:00“ · „ab 03:00“ · „nächste Stunden“ */
+  zeit: string;
+  g: string;
+  titel: string;
+  umfang: HnUmfang | null;
+  werte: string;
+  /** keine Glätte-Art (Plusgrade, Regen bei Plusgraden, keine Daten) — ruhiger gezeigt */
+  ruhig: boolean;
+}
+
+/** Verlauf in Zeiträumen (nur, was noch nicht vorbei ist); letzte Phase „ab …“ (sie endet nur am Rand der 12 Std.). */
+export function verlauf(d: Pick<HeuteNacht, 'glaette'>, jetzt: number, tz: string): HnVerlaufZeile[] {
+  const ph = (d.glaette?.phasen ?? []).filter((p) => Date.parse(p.bis) > jetzt);
+  return ph.map((p, i) => {
+    const von = Date.parse(p.von);
+    const laeuft = von <= jetzt;
+    const letzte = i === ph.length - 1;
+    const zeit = laeuft && letzte ? 'nächste Stunden' : laeuft ? `bis ${uhrzeit(Date.parse(p.bis), tz)}` : letzte ? `ab ${uhrzeit(von, tz)}` : `${uhrzeit(von, tz)}–${uhrzeit(Date.parse(p.bis), tz)}`;
+    return { zeit, g: p.g, titel: p.titel, umfang: p.umfang, werte: p.werte, ruhig: p.g === '-' || p.umfang === null };
+  });
 }
 
 /**
