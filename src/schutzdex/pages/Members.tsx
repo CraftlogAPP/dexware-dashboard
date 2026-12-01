@@ -6,20 +6,21 @@ import { FormDialog, orNull, s, type FormValues } from '../../components/form';
 import { fmtDate, fmtDateTime } from '../../lib/format';
 import {
   deleteMember,
-  fetchAssignments,
+  fetchBriefings,
   fetchCompletions,
   fetchMembers,
   insertMember,
   updateMember,
 } from '../api';
-import { isOverdue } from '../labels';
+import { bueroStand } from '../bueroStand';
+import { memberStatusBadge, memberStatusLabel } from '../vorOrt/due';
 import { MEMBER_GATE_TEXT, memberGate, schutzProStand } from '../pro';
 import { istGratisGrenze } from '../../lib/proStand';
-import type { Assignment, Completion, Member } from '../types';
+import type { Briefing, Completion, Member } from '../types';
 
 interface Data {
   members: Member[];
-  assignments: Assignment[];
+  briefings: Briefing[];
   completions: Completion[];
 }
 
@@ -29,12 +30,12 @@ export function Members() {
   const [editing, setEditing] = useState<Member | 'new' | null>(null);
 
   const state = useAsync<Data>(async () => {
-    const [members, assignments, completions] = await Promise.all([
+    const [members, briefings, completions] = await Promise.all([
       fetchMembers(client),
-      fetchAssignments(client),
+      fetchBriefings(client),
       fetchCompletions(client),
     ]);
-    return { members, assignments, completions };
+    return { members, briefings, completions };
   }, [client]);
 
   async function onSave(v: FormValues) {
@@ -95,7 +96,7 @@ export function Members() {
       </p>
 
       <LoadGuard state={state}>
-        {({ members, assignments, completions }) =>
+        {({ members, briefings, completions }) =>
           members.length === 0 ? (
             <div className="card empty">Noch keine Mitarbeiter angelegt.</div>
           ) : (
@@ -106,18 +107,19 @@ export function Members() {
                     <th>Name</th>
                     <th>Tätigkeit</th>
                     <th>Eintritt</th>
-                    <th>Offene Zuweisungen</th>
+                    <th>Unterweisungen</th>
                     <th>Letzter Nachweis</th>
                     <th>Status</th>
                     <th></th>
                   </tr>
                 </thead>
                 <tbody>
-                  {members.map((m) => {
-                    const open = assignments.filter(
-                      (a) => a.member_id === m.id && a.status !== 'erledigt',
-                    );
-                    const overdueCount = open.filter(isOverdue).length;
+                  {(() => {
+                  // Stand je Mitarbeiter wie in der App (jede Unterweisung, ein Jahr ab dem letzten bestandenen Nachweis)
+                  const stand = bueroStand(members, briefings, completions);
+                  return members.map((m) => {
+                    const st = stand.jeMitarbeiter.get(m.id);
+                    const ton = st?.state === 'expired' ? 'red' : st?.state === 'ok' ? 'green' : st?.state === 'none' ? '' : 'amber';
                     const last = completions.find((c) => c.member_id === m.id);
                     return (
                       <tr key={m.id}>
@@ -129,16 +131,14 @@ export function Members() {
                         <td className="muted">
                           {m.eintritt_am ? fmtDate(m.eintritt_am) : '—'}
                         </td>
-                        <td>
-                          {open.length === 0 ? (
+                        <td className="wrap">
+                          {!st || st.state === 'none' ? (
                             <span className="muted">—</span>
                           ) : (
-                            <span
-                              className={`badge ${overdueCount > 0 ? 'red' : 'amber'}`}
-                            >
-                              {open.length}
-                              {overdueCount > 0 ? ` · ${overdueCount} überfällig` : ''}
-                            </span>
+                            <>
+                              <span className={`badge ${ton}`}>{memberStatusBadge(st)}</span>
+                              <div className="muted small">{memberStatusLabel(st)}</div>
+                            </>
                           )}
                         </td>
                         <td className="muted">
@@ -159,7 +159,8 @@ export function Members() {
                         </td>
                       </tr>
                     );
-                  })}
+                  });
+                  })()}
                 </tbody>
               </table>
             </div>

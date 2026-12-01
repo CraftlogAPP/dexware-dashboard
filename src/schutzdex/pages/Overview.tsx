@@ -2,23 +2,25 @@ import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
-import { fmtDate, fmtDateTime } from '../../lib/format';
+import { fmtDateTime } from '../../lib/format';
 import {
   countCompletionsSince,
-  fetchAssignments,
   fetchBriefings,
   fetchCompletions,
   fetchMembers,
 } from '../api';
 import { CheckBadge } from '../badges';
-import { briefingTitleMap, isOverdue, nameMap } from '../labels';
-import type { Assignment, Briefing, Completion, Member } from '../types';
+import { briefingTitleMap, nameMap } from '../labels';
+import { bueroStand } from '../bueroStand';
+import { dueLabel } from '../vorOrt/due';
+import type { Briefing, Completion, Member } from '../types';
 
 interface OverviewData {
   members: Member[];
   briefings: Briefing[];
-  assignments: Assignment[];
   completions: Completion[];
+  /** Alle Nachweise (feste Spalten ohne Unterschrift) — Grundlage des Unterweisungs-Stands wie in der App. */
+  allCompletions: Completion[];
   /** Nachweise der letzten 30 Tage — exakt per count. */
   comp30Count: number;
 }
@@ -28,14 +30,13 @@ export function Overview() {
   const { data: orgCtx } = useOrg();
 
   const state = useAsync<OverviewData>(async () => {
-    const [members, briefings, assignments, completions, comp30Count] = await Promise.all([
+    const [members, briefings, allCompletions, comp30Count] = await Promise.all([
       fetchMembers(client),
       fetchBriefings(client),
-      fetchAssignments(client),
-      fetchCompletions(client, { limit: 10 }),
+      fetchCompletions(client),
       countCompletionsSince(client, new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)),
     ]);
-    return { members, briefings, assignments, completions, comp30Count };
+    return { members, briefings, completions: allCompletions.slice(0, 10), allCompletions, comp30Count };
   }, [client]);
 
   return (
@@ -49,12 +50,14 @@ export function Overview() {
       )}
 
       <LoadGuard state={state}>
-        {({ members, briefings, assignments, completions, comp30Count }) => {
+        {({ members, briefings, allCompletions, completions, comp30Count }) => {
           const activeMembers = members.filter((m) => m.aktiv);
           const memberNames = nameMap(members);
           const briefingTitles = briefingTitleMap(briefings);
-          const open = assignments.filter((a) => a.status !== 'erledigt');
-          const overdue = open.filter(isOverdue);
+          // Stand wie in der App: jede Unterweisung gilt für jeden aktiven Mitarbeiter, ein Jahr ab dem letzten
+          // bestandenen Nachweis (bueroStand → vorOrt/due.ts). Die Zuweisungen des Büros nutzt die App nicht.
+          const stand = bueroStand(members, briefings, allCompletions);
+          const faellig = [...stand.abgelaufen, ...stand.bald];
           const recent = completions.slice(0, 10);
 
           return (
@@ -71,12 +74,16 @@ export function Overview() {
                   <div className="kpi-sub">erstellte Themen</div>
                 </div>
                 <div className="kpi">
-                  <div className="kpi-label">Offene Zuweisungen</div>
-                  <div className="kpi-value">{open.length}</div>
+                  <div className="kpi-label">Unterweisung abgelaufen</div>
+                  <div className="kpi-value">{stand.mitarbeiterAbgelaufen}</div>
                   <div className="kpi-sub">
-                    {overdue.length > 0
-                      ? `davon ${overdue.length} überfällig!`
-                      : 'keine überfällig'}
+                    {[
+                      'Mitarbeiter',
+                      stand.bald.length > 0 ? `+ ${stand.bald.length} bald fällig` : '',
+                      stand.nochNie > 0 ? `${stand.nochNie}× noch nicht unterwiesen` : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </div>
                 </div>
                 <div className="kpi">
@@ -86,12 +93,12 @@ export function Overview() {
                 </div>
               </div>
 
-              {overdue.length > 0 && (
+              {faellig.length > 0 && (
                 <>
                   <div className="section-head">
-                    <h2>Überfällige Unterweisungen</h2>
-                    <Link to="zuweisungen" className="small">
-                      Alle Zuweisungen →
+                    <h2>Fällige Unterweisungen</h2>
+                    <Link to="mitarbeiter" className="small">
+                      Alle Mitarbeiter →
                     </Link>
                   </div>
                   <div className="table-wrap">
@@ -100,19 +107,19 @@ export function Overview() {
                         <tr>
                           <th>Mitarbeiter</th>
                           <th>Unterweisung</th>
-                          <th>Fällig am</th>
+                          <th>Stand</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {overdue.slice(0, 8).map((a) => (
-                          <tr key={a.id}>
-                            <td>{memberNames.get(a.member_id) ?? '—'}</td>
+                        {faellig.slice(0, 10).map((z) => (
+                          <tr key={`${z.memberId}|${z.briefingId}`}>
+                            <td>{memberNames.get(z.memberId) ?? '—'}</td>
+                            <td className="wrap">{briefingTitles.get(z.briefingId) ?? '—'}</td>
                             <td className="wrap">
-                              {briefingTitles.get(a.briefing_id) ?? '—'}
-                            </td>
-                            <td>
-                              {a.faellig_am ? fmtDate(a.faellig_am) : '—'}{' '}
-                              <span className="badge red">überfällig</span>
+                              {dueLabel(z.info)}{' '}
+                              <span className={`badge ${z.info.state === 'overdue' ? 'red' : 'amber'}`}>
+                                {z.info.state === 'overdue' ? 'abgelaufen' : 'bald fällig'}
+                              </span>
                             </td>
                           </tr>
                         ))}
