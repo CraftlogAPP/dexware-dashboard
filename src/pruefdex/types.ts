@@ -66,7 +66,7 @@ export const RESULT_LABELS: Record<InspectionResult, string> = {
 };
 
 // ---------------------------------------------------------------------------
-// DGUV-V3 / VDE-0701-0702 Prüfinhalte — identisch zur App (mobile lib/dguv.ts),
+// DGUV-V3 / DIN EN 50699 (VDE 0702) + DIN EN 50678 (VDE 0701) Prüfinhalte — identisch zur App (mobile lib/dguv.ts),
 // damit die gespeicherten visual_checks/measurements-Keys aufgelöst werden.
 // ---------------------------------------------------------------------------
 export interface VisualCheckDef {
@@ -121,4 +121,4 @@ export const MEASUREMENTS: MeasurementDef[] = [
 ];
 
 export const LEGAL_BASIS =
-  'Grundlage: Prüfpflicht des Arbeitgebers (DGUV Vorschrift 3, BetrSichV) — Wiederholungsprüfung ortsveränderlicher elektrischer Betriebsmittel nach DIN VDE 0701-0702.';
+  'Grundlage: Prüfpflicht des Arbeitgebers (DGUV Vorschrift 3, BetrSichV) — Wiederholungsprüfung ortsveränderlicher elektrischer Betriebsmittel nach DIN EN 50699 (VDE 0702) / DIN EN 50678 (VDE 0701), Nachfolger der zurückgezogenen DIN VDE 0701-0702 — wie im PDF der App.';
