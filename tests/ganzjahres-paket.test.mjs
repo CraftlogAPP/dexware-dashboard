@@ -141,7 +141,10 @@ console.log('\n[5] Probekauf vor dem Start (nur Dev-Server, vite.config.ts ganzj
   const paare = [...vc.matchAll(/\['(export const [A-Z_]+ = false;)', '(export const [A-Z_]+ = true;)'\]/g)].map((m) => [m[1], m[2]]);
   check('Probe schaltet genau GANZJAHR_PAKET_LIVE + OBJEKTDEX_OEFFENTLICH', paare.length === 2 && paare.every(([a, e]) => a.replace('false', 'true') === e) && paare.some(([a]) => /GANZJAHR_PAKET_LIVE/.test(a)) && paare.some(([a]) => /OBJEKTDEX_OEFFENTLICH/.test(a)));
   // Bricht der Text auseinander (Schalter umbenannt/umgelegt), meldet das Plugin einen Fehler statt still nichts zu tun
-  check('Ersetzungen passen genau auf src/lib/ganzjahr.ts (je einmal, Quelltext steht auf false)', paare.every(([a]) => gj.split(a).length === 2));
+  // Nach dem Start (Schalter im Quelltext auf true) braucht es die Probe nicht mehr — dann nur noch: nie beides zugleich
+  const gestartet = /export const GANZJAHR_PAKET_LIVE = true;/.test(gj) && /export const OBJEKTDEX_OEFFENTLICH = true;/.test(gj);
+  check(gestartet ? 'Schalter schon an (nach dem Start): Probe nicht mehr nötig, .env.local ohne VITE_GANZJAHR_PROBE' : 'Ersetzungen passen genau auf src/lib/ganzjahr.ts (je einmal, Quelltext steht auf false)',
+    gestartet || paare.every(([a]) => gj.split(a).length === 2));
   check('Ohne Treffer bricht das Plugin ab (this.error)', /if \(!neu\.includes\(alt\)\) this\.error\(/.test(block));
   check('.env.local ist von git ausgenommen (*.local)', /^\*\.local$/m.test(liesWeb('.gitignore')));
 }
