@@ -336,8 +336,8 @@ function Menge({ text, eis }: { text: string; eis: boolean }) {
   const i = text.lastIndexOf(' ');
   return (
     <span className={`hn-m${eis ? ' hn-eis' : ''}`}>
-      <span>{i > 0 ? text.slice(0, i) : text || ' '}</span>
-      <small>{i > 0 ? text.slice(i + 1) : ' '}</small>
+      <span>{i > 0 ? text.slice(0, i) : text || '\u00A0'}</span>
+      <small>{i > 0 ? text.slice(i + 1) : '\u00A0'}</small>
     </span>
   );
 }
