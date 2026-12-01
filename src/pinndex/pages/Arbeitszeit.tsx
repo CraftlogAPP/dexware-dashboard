@@ -422,7 +422,7 @@ function TagBlatt({
   onJob: (id: string) => void;
 }) {
   const { data } = usePinn();
-  // Unter 1 Min. ohne Kennzeichen (Pause und sofort Weiter) ausblenden — zählt ohnehin 0:00 (Klicktest 01.12.)
+  // Unter 30 Sek. ohne Kennzeichen (Pause und sofort Weiter) ausblenden — gerundet 0:00 (Klicktest 01.12.)
   const alle = useMemo(() => [...t.blocks, ...t.gestrichen].filter((b) => !kurzUndUnmarkiert(b)).sort((a, b) => a.beginn.localeCompare(b.beginn)), [t]);
   const verlauf = useAsync(() => data.zeitVerlauf(alle.map((b) => b.id)), [data, alle.map((b) => b.id).join(',')]);
   const [edit, setEdit] = useState<string | null>(null);
