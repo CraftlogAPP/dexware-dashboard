@@ -170,6 +170,13 @@ function AboContent({
     // nur mit Pro-Angebot dieser App (ObjektDex hat im Browser nur Paket/Kombi, kein eigenes Pro)
     kasseAn: !!kasse?.offering && !!proOffer && !notOwner,
   });
+  // Paket/Kombi im Browser (GanzjahrKasse) möglich? Dieselbe Bedingung steuert die Kasse unten und den Info-Text
+  // („… oder hier im Browser“, 01.12.2026) — sonst nennt der Text nur die Apps.
+  const paketImBrowser = !!(
+    !kaufFertig && kasse && (kasse.paket || kasse.kombi) && onGekauft && dexId && email && kasseBetriebKlar &&
+    darfKaufen({ notOwner, suiteActive, proActive, viaOrg, suiteUnklar: !!suiteUnklarText, dexId, email })
+  );
+  const paketInfo = paketInfoText(app.id, { suiteActive, proActive, viaOrg }, undefined, paketImBrowser);
 
   return (
     <div className="abo-stack">
@@ -191,10 +198,8 @@ function AboContent({
       {suiteNichtHierText && <div className="info-box">{suiteNichtHierText}</div>}
 
       {/* Ganzjahres-Paket WinterDex + ObjektDex (28.11.2026) — erst mit GANZJAHR_PAKET_LIVE + OBJEKTDEX_OEFFENTLICH
-          (src/lib/ganzjahr.ts); Kauf nur in den Apps (Google Play), nicht im Browser */}
-      {paketInfoText(app.id, { suiteActive, proActive, viaOrg }) && (
-        <div className="info-box">{paketInfoText(app.id, { suiteActive, proActive, viaOrg })}</div>
-      )}
+          (src/lib/ganzjahr.ts); Kauf in den Apps (Google Play) und, mit eingetragenem Angebot, unten im Browser (Paddle) */}
+      {paketInfo && <div className="info-box">{paketInfo}</div>}
 
       {/* Suite-Server gestört: „Free“ ist nur geraten — Hinweis statt Kauf-Kacheln (Bestandskunden nicht zum Neukauf drängen) */}
       {suiteUnklarText && <div className="info-box">{suiteUnklarText}</div>}
@@ -237,8 +242,7 @@ function AboContent({
 
       {/* Ganzjahres-Paket / Kombi im Browser (28.11.2026): gleiche Grundregel wie oben (darfKaufen, Betrieb ohne Pro klar),
           dazu entscheidet die Suite-Funktion paket, was für DIESES Konto passt — sonst nichts (src/lib/ganzjahr.ts). */}
-      {!kaufFertig && kasse && (kasse.paket || kasse.kombi) && onGekauft && dexId && email && kasseBetriebKlar &&
-        darfKaufen({ notOwner, suiteActive, proActive, viaOrg, suiteUnklar: !!suiteUnklarText, dexId, email }) && (
+      {paketImBrowser && kasse && onGekauft && dexId && email && (
           <GanzjahrKasse appId={app.id} appName={app.name} konf={kasse} dexId={dexId} email={email} session={session} onGekauft={onGekauft} />
         )}
 

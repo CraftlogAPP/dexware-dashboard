@@ -78,6 +78,14 @@ check('mit beiden Schaltern: Text für Free-Konten in WinterDex und ObjektDex', 
 const tWd = GJ.paketInfoText('winterdex', frei, { live: true, objektdex: true });
 const tOd = GJ.paketInfoText('objektdex', frei, { live: true, objektdex: true });
 check('… nennt Kauf in der App, gleiche E-Mail und den Kombi-Preis DIESER App (WinterDex 39,99/59,99, ObjektDex 49,99/79,99)', /Google Play/.test(tWd) && /derselben E-Mail-Adresse/.test(tWd) && /39,99/.test(tWd) && /59,99/.test(tWd) && /49,99/.test(tOd) && /79,99/.test(tOd) && /27,99/.test(tWd) && /43,99/.test(tWd));
+check('ohne Kasse auf der Seite: nur App (Google Play), kein Browser/Paddle', !/Browser|Paddle/.test(tWd) && !/Browser|Paddle/.test(tOd));
+const tWdWeb = GJ.paketInfoText('winterdex', frei, { live: true, objektdex: true }, true);
+check('mit Kasse auf der Seite (imBrowser): „oder hier im Browser (Zahlung über Paddle)“ zusätzlich zu Google Play', (tWdWeb ?? '').includes('(Google Play) oder hier im Browser (Zahlung über Paddle)'), tWdWeb);
+{
+  const abo = liesWeb('src/components/AboPage.tsx');
+  check('AboPage: Info-Text und GanzjahrKasse hängen an derselben Bedingung paketImBrowser',
+    abo.includes('paketInfoText(app.id, { suiteActive, proActive, viaOrg }, undefined, paketImBrowser)') && abo.includes('{paketImBrowser && kasse && onGekauft && dexId && email && ('));
+}
 check('ObjektDex noch nicht öffentlich → kein Block', GJ.paketInfoText('winterdex', frei, { live: true, objektdex: false }) === null);
 check('andere Apps → kein Block', GJ.paketInfoText('spieldex', frei, { live: true, objektdex: true }) === null);
 check('schon Pro/Suite/Betrieb → kein Block', ['suiteActive', 'proActive', 'viaOrg'].every((k) => GJ.paketInfoText('winterdex', { ...frei, [k]: true }, { live: true, objektdex: true }) === null));

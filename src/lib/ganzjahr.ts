@@ -79,7 +79,8 @@ export const KOMMUNAL_LINK = `https://dexware.app/kommunal/?${UTM}`;
  * SCHALTER: Ganzjahres-Paket bewerben (Info-Block auf der Abo-Seite von WinterDex und ObjektDex). Erst am ObjektDex-
  * Launchtag auf true (Uebergabe-Claude/2026-11-28/ganzjahres-paket/LAUNCH.md) — zusammen mit OBJEKTDEX_OEFFENTLICH.
  * Wer das Paket oder den Kombi-Preis HAT, sieht das unabhängig vom Schalter auf der Abo-Seite (src/lib/aboAnzeige.ts).
- * Kein Kauf im Browser: Paket und Kombi gibt es nur in den Apps (Google Play).
+ * Kauf im Browser (GanzjahrKasse, Paddle) nur mit eingetragenem Angebot (registry paddleKasse.paket/kombi); dann nennt der
+ * Info-Text auch „hier im Browser“ (Parameter imBrowser, 01.12.2026), sonst nur die Apps (Google Play).
  */
 export const GANZJAHR_PAKET_LIVE = false;
 
@@ -95,6 +96,8 @@ export function paketInfoText(
   appId: string,
   stand: { suiteActive: boolean; proActive: boolean; viaOrg: boolean },
   schalter: { live: boolean; objektdex: boolean } = { live: GANZJAHR_PAKET_LIVE, objektdex: OBJEKTDEX_OEFFENTLICH },
+  /** Kasse für Paket/Kombi auf dieser Seite sichtbar (AboPage: dieselbe Bedingung wie für <GanzjahrKasse>) */
+  imBrowser = false,
 ): string | null {
   if (!schalter.live || !schalter.objektdex) return null;
   if (appId !== 'winterdex' && appId !== 'objektdex') return null;
@@ -102,7 +105,7 @@ export function paketInfoText(
   const kombi = appId === 'winterdex'
     ? `Schon ObjektDex-Jahreskunde? Dann bekommst du WinterDex Pro in der WinterDex-App zum Kombi-Preis von ${PAKET_PREISE.kombiWinterdex} im Jahr (Team: ${PAKET_PREISE.kombiWinterdexTeam}).`
     : `Schon WinterDex-Jahreskunde? Dann bekommst du ObjektDex Pro in der ObjektDex-App zum Kombi-Preis von ${PAKET_PREISE.kombiObjektdex} im Jahr (Team: ${PAKET_PREISE.kombiObjektdexTeam}).`;
-  return `Ganzjahres-Paket: WinterDex + ObjektDex – Pro in beiden Apps für ${PAKET_PREISE.jahr} im Jahr oder ${PAKET_PREISE.monat} im Monat (Team bis 50 Mitarbeiter: ${PAKET_PREISE.teamJahr} im Jahr oder ${PAKET_PREISE.teamMonat} im Monat). Abschluss in der WinterDex- oder ObjektDex-App (Google Play); es gilt für dein Konto mit derselben E-Mail-Adresse in beiden Apps. ${kombi}`;
+  return `Ganzjahres-Paket: WinterDex + ObjektDex – Pro in beiden Apps für ${PAKET_PREISE.jahr} im Jahr oder ${PAKET_PREISE.monat} im Monat (Team bis 50 Mitarbeiter: ${PAKET_PREISE.teamJahr} im Jahr oder ${PAKET_PREISE.teamMonat} im Monat). Abschluss in der WinterDex- oder ObjektDex-App (Google Play)${imBrowser ? " oder hier im Browser (Zahlung über Paddle)" : ""}; es gilt für dein Konto mit derselben E-Mail-Adresse in beiden Apps. ${kombi}`;
 }
 
 // --- Ganzjahres-Paket/Kombi im Browser (Paddle, Alex 28.11.2026: „gleich zum Start“) -----------------------------------
