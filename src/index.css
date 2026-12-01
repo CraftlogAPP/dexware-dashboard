@@ -4186,62 +4186,137 @@ input {
 }
 
 /* ---------- WinterDex Wetter-Guide (26.11.2026): Karte „Heute Nacht“ (hn-), Wetterverlauf (wv-), Team-Karte (wg-) ----------
-   Ampel immer Zeichen + Wort (nie nur Farbe); Streifen 12 Spalten à 1 Std., schmal (Handy) 6 Spalten à 2 Std., kein Wischen. */
+   Optik 01.12.2026 (Alex 30.11.: „schöner, auf einen Blick“) — gleiche Formensprache und Farben wie die App (WinterDex
+   theme.ts amber/accent/red, hell und dunkel): Glätte-Stufe immer Farbe + Wort + HÖHE (Pegel im Kopf, Band je Stunde), nie nur
+   Farbe; Temperatur als Kurve um die 0-°C-Linie (Frost eisblau); Zustand als kleine Zeile; breit Text links, Zeitleiste
+   rechts. Streifen 12 Spalten à 1 Std., schmal (Karte ≤ 560 px) 6 Spalten à 2 Std., kein Wischen. */
 .hn {
+  /* Stufen-Farben = App (dunkel); hell weiter unten */
+  --hn-0: #22c55e;
+  --hn-1: #fbbf24;
+  --hn-2: #fb923c;
+  --hn-3: #f87171;
+  --hn-grund: rgba(255, 255, 255, 0.16);
+  --hn-frost: #38bdf8;
+  --hn-frost-text: #7dd3fc;
+  --hn-plus: #94a3b8;
+  --hn-flaeche: rgba(255, 255, 255, 0.025);
+  container: hn / inline-size;
   margin: 0 0 18px;
-  padding: 16px 18px;
+  padding: 18px 20px 14px;
   border-left: 4px solid var(--border-strong);
 }
-.hn.hn-a0 { border-left-color: var(--green); }
-.hn.hn-a1 { border-left-color: #eab308; }
-.hn.hn-a2 { border-left-color: #f97316; }
-.hn.hn-a3 { border-left-color: var(--red); }
+.hn.hn-a0 { border-left-color: var(--hn-0); }
+.hn.hn-a1 { border-left-color: var(--hn-1); }
+.hn.hn-a2 { border-left-color: var(--hn-2); }
+.hn.hn-a3 { border-left-color: var(--hn-3); }
 .hn-kopf {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 14px;
+}
+.hn-kopf-text {
+  flex: 1;
+  min-width: 0;
 }
 .hn-kopf h2 {
   margin: 0;
-  font-size: 18px;
-}
-.hn-platz {
-  flex: 1;
-}
-.hn-ampel {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 11px;
-  border-radius: 999px;
   font-size: 13.5px;
-  font-weight: 650;
-  border: 1px solid var(--border);
+  font-weight: 700;
+  color: var(--muted);
 }
-.hn-ampel b {
-  display: inline-grid;
+/* Kopf: runde Plakette (ruhige Fläche, kein grelles Vollfeld — nachts) + Stufe als Wort + Pegel */
+.hn-plakette,
+.hn-stufe,
+.hn-amtlich {
+  --hn-c: var(--muted);
+}
+.hn-a0 { --hn-c: var(--hn-0); }
+.hn-a1 { --hn-c: var(--hn-1); }
+.hn-a2 { --hn-c: var(--hn-2); }
+.hn-a3 { --hn-c: var(--hn-3); }
+.hn-plakette {
+  flex: none;
+  display: grid;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  font-size: 12px;
-  background: rgba(255, 255, 255, 0.12);
+  color: var(--hn-c);
+  background: color-mix(in oklab, var(--hn-c) 15%, transparent);
+  border: 1px solid color-mix(in oklab, var(--hn-c) 42%, transparent);
 }
-.hn-ampel.hn-a0 { color: #86efac; border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.11); }
-.hn-ampel.hn-a1 { color: #fde047; border-color: rgba(234, 179, 8, 0.45); background: rgba(234, 179, 8, 0.12); }
-.hn-ampel.hn-a2 { color: #fdba74; border-color: rgba(249, 115, 22, 0.5); background: rgba(249, 115, 22, 0.14); }
-.hn-ampel.hn-a3 { color: #fca5a5; border-color: rgba(239, 68, 68, 0.55); background: rgba(239, 68, 68, 0.16); }
-.hn-ampel.hn-au { color: var(--muted); }
+.hn-plakette .i {
+  width: 22px;
+  height: 22px;
+}
+.hn-plakette b {
+  font-size: 20px;
+  line-height: 1;
+}
+.hn-stufe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 2px 12px;
+  margin: 1px 0 0;
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.2;
+  color: var(--hn-c);
+}
+.hn-stufe.hn-au {
+  color: var(--muted);
+}
+.hn-pegel {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 15px;
+  margin-bottom: 4px;
+}
+.hn-pegel i,
+.hn-band i,
+.hn-legende i {
+  display: block;
+  border-radius: 2px;
+  background: var(--hn-grund);
+}
+.hn-pegel i {
+  width: 6px;
+}
+.hn-pegel i.hn-a1, .hn-band i.hn-a1, .hn-legende i.hn-a1 { background: var(--hn-1); }
+.hn-pegel i.hn-a2, .hn-band i.hn-a2, .hn-legende i.hn-a2 { background: var(--hn-2); }
+.hn-pegel i.hn-a3, .hn-band i.hn-a3, .hn-legende i.hn-a3 { background: var(--hn-3); }
+/* unbekannte Stunde: gestrichelt (Pegel bei „unbekannt“ bleibt leer-grau — Wort und „?“ sagen es) */
+.hn-band i.hn-au {
+  background: transparent;
+  border: 1px dashed var(--muted);
+}
 .hn-auf {
   flex: none;
+  align-self: flex-start;
 }
-.hn-lage {
+/* Zustand (gestört / offline): eine kleine Zeile mit Symbol — freundlich, kein Kasten */
+.hn-zustand {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
   margin: 10px 0 0;
-  font-size: 15.5px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--muted);
 }
+.hn-zustand .i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+.hn-zustand-warn .i {
+  color: var(--hn-1);
+}
+/* (noch genutzt von der Seite „Alle Mitteilungen“) */
 .hn-warn {
   margin: 10px 0 0;
   padding: 8px 12px;
@@ -4251,94 +4326,260 @@ input {
   color: #fde68a;
   font-size: 14px;
 }
-.hn-hinweis {
-  margin: 8px 0 0;
+.hn-lage {
+  margin: 12px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.hn-amtlich {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--hn-c);
+  background: color-mix(in oklab, var(--hn-c) 10%, transparent);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.hn-amtlich .i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+.hn-amtlich p {
+  margin: 0;
+}
+.hn-amtlich p + p {
+  margin-top: 4px;
+}
+/* Info-Zeilen: Symbol-Spalte 18 px, Text immer dabei */
+.hn-infos:empty,
+.hn-text:empty {
+  display: none;
+}
+.hn-infos {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hn-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.hn-info > .i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
   color: var(--muted);
 }
+.hn-info-ok > .i { color: var(--hn-0); }
+.hn-info-warn > .i { color: var(--hn-1); }
+.hn-info-ja > .i,
+.hn-info-ja b { color: var(--hn-2); }
+.hn-info-knapp > .i,
+.hn-info-knapp b { color: var(--hn-1); }
+.hn-info-ok b { color: #86efac; }
+/* Zeitleiste */
 .hn-streifen-rahmen {
-  margin: 12px 0 4px;
+  margin: 14px 0 2px;
+  padding: 12px 12px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--hn-flaeche);
+  min-width: 0;
 }
-.hn-streifen {
+.hn-zeit-titel {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.hn-streifen,
+.hn-band {
   display: grid;
   gap: 4px;
 }
-.hn-breit {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-}
 .hn-schmal {
   display: none;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-@media (max-width: 600px) {
-  .hn-breit { display: none; }
-  .hn-schmal { display: grid; }
 }
 .hn-sp {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
-  padding: 6px 2px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.03);
   font-variant-numeric: tabular-nums;
 }
-.hn-sp.hn-a0 { background: rgba(34, 197, 94, 0.08); }
-.hn-sp.hn-a1 { background: rgba(234, 179, 8, 0.13); border-color: rgba(234, 179, 8, 0.35); }
-.hn-sp.hn-a2 { background: rgba(249, 115, 22, 0.16); border-color: rgba(249, 115, 22, 0.4); }
-.hn-sp.hn-a3 { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.5); }
 .hn-uhr {
+  padding: 1px 7px;
+  border-radius: 999px;
   font-size: 12px;
+  font-weight: 650;
   color: var(--muted);
   white-space: nowrap;
+}
+.hn-jetzt .hn-uhr {
+  color: var(--text);
+  background: color-mix(in oklab, var(--hn-frost) 22%, transparent);
+}
+.hn-sym {
+  display: grid;
+  place-items: center;
+  min-height: 20px;
+  font-weight: 800;
+  color: var(--muted);
 }
 .hn-sym .i {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
+  color: var(--hn-frost);
+}
+.hn-sym.hn-ruhig .i {
+  color: var(--muted);
+}
+.hn-sym.hn-eis .i,
+.hn-m.hn-eis {
+  color: var(--hn-3);
+}
+/* Menge zweizeilig (Zahl / Einheit): nie abgeschnitten, alle Spalten gleich hoch */
+.hn-m {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--hn-frost-text);
+  white-space: nowrap;
+}
+.hn-m small {
+  font-size: 10.5px;
+  font-weight: 600;
+  opacity: 0.85;
 }
 .hn-t {
-  font-size: 14px;
-  font-weight: 650;
-}
-.hn-m {
-  min-height: 1.3em;
-  font-size: 11.5px;
-  color: #93c5fd;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-/* Handy (6 Spalten): Menge darf umbrechen statt abgeschnitten zu werden („0,9–1,9“ / „cm“) */
-.hn-schmal .hn-m {
-  white-space: normal;
-  overflow: visible;
-  text-align: center;
-  line-height: 1.2;
-}
-.hn-morgen {
-  margin: 10px 0 0;
   font-size: 15px;
+  font-weight: 700;
 }
-.hn-m-ja b { color: #fdba74; }
-.hn-m-knapp b { color: #fde047; }
-.hn-m-gesendet b { color: #86efac; }
-.hn-zeile {
-  margin: 6px 0 0;
-  font-size: 14px;
-  overflow-wrap: anywhere;
+.hn-t.hn-frost {
+  color: var(--hn-frost-text);
 }
-.hn-ereignisse {
-  margin: 8px 0 0;
-  padding-left: 18px;
-  font-size: 14px;
+.hn-kurve {
+  position: relative;
+  height: 56px;
+  margin: 6px 0 4px;
 }
-.hn-fuss {
+.hn-kurve svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hn-kurve-frost { fill: var(--hn-frost); opacity: 0.24; }
+.hn-kurve-plus { fill: var(--hn-plus); opacity: 0.14; }
+.hn-kurve-null {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  opacity: 0.75;
+}
+.hn-kurve-linie,
+.hn-kurve-linie-plus {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hn-kurve-linie { stroke: var(--hn-frost); }
+.hn-kurve-linie-plus { stroke: var(--hn-plus); }
+.hn-band {
+  align-items: end;
+  height: 15px;
+}
+.hn-band span {
+  display: flex;
+  align-items: flex-end;
+  height: 15px;
+}
+.hn-band i {
+  width: 100%;
+  border-radius: 3px;
+}
+.hn-legende {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
   margin: 10px 0 0;
   font-size: 12px;
   color: var(--muted);
+}
+.hn-legende span {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 5px;
+}
+.hn-legende i {
+  width: 14px;
+}
+.hn-legende span.hn-legende-null {
+  margin-left: auto;
+  align-items: center;
+}
+.hn-legende .hn-legende-null i {
+  width: 16px;
+  height: 0;
+  border-top: 1.5px dashed var(--muted);
+  border-radius: 0;
+  background: none;
+}
+.hn-fuss {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+/* breite Karte: Text links (Lage, Amtlich, Info-Zeilen), Zeitleiste rechts über beide Zeilen (nur aufgeklappt) */
+@container hn (min-width: 1000px) {
+  .hn-koerper.hn-mit-zeit {
+    display: grid;
+    grid-template-columns: minmax(300px, 0.75fr) minmax(0, 1.6fr);
+    grid-template-rows: auto 1fr;
+    gap: 0 32px;
+    align-items: start;
+  }
+  .hn-mit-zeit > .hn-text { grid-column: 1; grid-row: 1; }
+  .hn-mit-zeit > .hn-infos { grid-column: 1; grid-row: 2; }
+  .hn-mit-zeit > .hn-streifen-rahmen { grid-column: 2; grid-row: 1 / span 2; margin-top: 12px; }
+}
+/* schmale Karte (Handy, Außendienst): 6 Spalten à 2 Std., Wort etwas kleiner, Knopf nur mit Pfeil */
+@container hn (max-width: 560px) {
+  .hn-breit { display: none; }
+  .hn-schmal { display: block; }
+  .hn-stufe { font-size: 18.5px; }
+  .hn-plakette { width: 40px; height: 40px; }
+  .hn-auf-wort {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .hn-streifen-rahmen { padding: 10px 8px 8px; }
 }
 .wv .wv-kurz {
   margin: 0 0 4px;
@@ -4418,15 +4659,24 @@ input {
   font-size: 14px;
   line-height: 1.5;
 }
-[data-theme='light'] .hn-ampel.hn-a0 { color: #166534; }
-[data-theme='light'] .hn-ampel.hn-a1 { color: #854d0e; }
-[data-theme='light'] .hn-ampel.hn-a2 { color: #9a3412; }
-[data-theme='light'] .hn-ampel.hn-a3 { color: #991b1b; }
+[data-theme='light'] .hn {
+  --hn-0: #16a34a;
+  --hn-1: #d97706;
+  --hn-2: #ea580c;
+  --hn-3: #dc2626;
+  --hn-grund: rgba(15, 23, 42, 0.14);
+  --hn-frost: #0284c7;
+  --hn-frost-text: #075985;
+  --hn-plus: #64748b;
+  --hn-flaeche: #f8fafc;
+}
+/* Stufen-Farben haben auf Weiß nur 3,2–3,6 : 1 → als TEXT in Textfarbe (Plakette, Pegel und Band färben) — wie die App */
+[data-theme='light'] .hn-stufe { color: var(--text); }
 [data-theme='light'] .hn-warn { color: #78350f; }
-[data-theme='light'] .hn-m { color: #1d4ed8; }
-[data-theme='light'] .hn-m-ja b { color: #9a3412; }
-[data-theme='light'] .hn-m-knapp b { color: #854d0e; }
-[data-theme='light'] .hn-m-gesendet b { color: #166534; }
+[data-theme='light'] .hn-info-ja b { color: #9a3412; }
+[data-theme='light'] .hn-info-knapp b { color: #854d0e; }
+[data-theme='light'] .hn-info-ok b { color: #166534; }
+[data-theme='light'] .hn-m.hn-eis { color: #b91c1c; }
 
 /* ---------- WinterDex Mitteilungs-Center (26.11.2026): Glocke in der Kopfzeile (mt-), Klappfenster, Seite, Box ----------
    Glocke und Fenster nutzen die Klassen der Fälligkeiten-Glocke (due-bell, due-pop) — gleiche Optik, gleiches Handy-Verhalten

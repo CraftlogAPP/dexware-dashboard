@@ -20,6 +20,9 @@ import {
   deDatum,
   euroText,
   fehlendeFirmendaten,
+  fehlendeFirmenfelder,
+  FIRMA_FELD_LABEL,
+  FIRMA_FELD_PROFIL,
   fruehesterBeginn,
   hatWiderrufsrecht,
   jahrespreisVorschlag,
@@ -34,6 +37,7 @@ import {
   widerrufsbelehrung,
   type Abschlussort,
   type Firma,
+  type FirmaFeld,
   type KundenArt,
   type Kuendigung,
   type Zahlweise,
@@ -103,7 +107,7 @@ function VertragForm({
   site,
   assets,
   land,
-  firma,
+  firma: firmaStart,
   vatRate,
   klein,
   custom,
@@ -120,6 +124,13 @@ function VertragForm({
 }) {
   const { org, ext, base } = useInst();
   const prices = org.maintenance_prices ?? {};
+  // Firmendaten für Vertrag + Widerrufsbelehrung: fehlende Felder werden HIER eingetragen (Abschnitt „Deine Firmendaten“ vor dem
+  // Druck) statt über einen Link aus dem Vertrag heraus — dabei gingen alle Eingaben verloren (wie App, 28.11.2026). Welche
+  // Felder fehlen, wird beim Öffnen festgehalten, damit ein Feld nicht beim ersten Buchstaben verschwindet.
+  const [firma, setFirma] = useState<Firma & { uid?: string }>(firmaStart);
+  const [luecken] = useState<FirmaFeld[]>(() => fehlendeFirmenfelder(firmaStart));
+  const [firmaNeu, setFirmaNeu] = useState(false);
+  const [firmaGespeichert, setFirmaGespeichert] = useState<'ok' | 'fehler' | null>(null);
   // Vorbelegt wie die App: alle Anlagen ohne Vertrag; Preis je Jahr aus Vertragspreis bzw. Preis je Wartung des Typs
   const [selected, setSelected] = useState<Set<string>>(() => new Set(assets.filter((a) => !a.contract).map((a) => a.id)));
   const [priceText, setPriceText] = useState<Record<string, string>>(() =>
@@ -210,12 +221,25 @@ function VertragForm({
     };
   }
 
+  /** Nachgetragene Firmenfelder in die Rechnungsdaten (nur diese Felder; saveProfile mischt in den frisch gelesenen Stand). */
+  function firmaSichern() {
+    if (!firmaNeu) return;
+    setFirmaNeu(false);
+    const patch: Partial<Record<(typeof FIRMA_FELD_PROFIL)[FirmaFeld], string>> = {};
+    for (const k of luecken) patch[FIRMA_FELD_PROFIL[k]] = (firma[k] ?? '').trim();
+    ext.geld.saveProfile(org.id, land, org.name, patch).then(
+      () => setFirmaGespeichert('ok'),
+      () => setFirmaGespeichert('fehler'),
+    );
+  }
+
   function print() {
     setPrintError(null);
     if (!check.ok || fragOffen) {
       setShowErrors(true);
       return;
     }
+    firmaSichern();
     const pro = isProOrg(org);
     const ok = openReportWindow(buildVertragHtml(buildDoc(), { brandColor: org.brand_color, logoUri: org.logo_url }, pro));
     if (!ok) setPrintError('Der Browser hat das Druckfenster blockiert. Bitte Pop-ups für diese Seite erlauben und erneut versuchen.');
@@ -223,6 +247,7 @@ function VertragForm({
   }
 
   async function markSigned() {
+    firmaSichern();
     setBusy(true);
     const ok: string[] = [];
     const failed: string[] = [];
@@ -403,6 +428,40 @@ function VertragForm({
         </label>
       </section>
 
+      {/* ---------- Deine Firmendaten (nur wenn beim Öffnen etwas fehlte) — VOR Druck und Unterschrift ---------- */}
+      {luecken.length > 0 && (
+        <section className="card wv-sec" id="wv-firma" aria-labelledby="wv-firma-h">
+          <h2 id="wv-firma-h">Deine Firmendaten</h2>
+          <p className={widerrufAktiv && fehlendeFirmendaten(firma).length > 0 ? 'wv-err' : 'muted small'}>
+            {widerrufAktiv ? 'Für die Widerrufsbelehrung fehlen deine Firmendaten. ' : ''}Hier eintragen — sie stehen im Vertrag und werden beim
+            Drucken in deinen Rechnungsdaten gespeichert.
+          </p>
+          <div className="wv-grid">
+            {luecken.map((k) => (
+              <label key={k} className="field">
+                {FIRMA_FELD_LABEL[k]}
+                <input
+                  value={firma[k] ?? ''}
+                  type={k === 'email' ? 'email' : k === 'phone' ? 'tel' : 'text'}
+                  inputMode={k === 'zip' ? 'numeric' : undefined}
+                  onChange={(e) => {
+                    touch();
+                    setFirmaNeu(true);
+                    setFirmaGespeichert(null);
+                    const v = e.target.value;
+                    setFirma((f) => ({ ...f, [k]: v }));
+                  }}
+                />
+              </label>
+            ))}
+          </div>
+          {firmaGespeichert === 'ok' && <p className="muted small">In den Rechnungsdaten gespeichert.</p>}
+          {firmaGespeichert === 'fehler' && (
+            <p className="wv-warn">Im Vertrag übernommen, aber gerade nicht in den Rechnungsdaten gespeichert — bitte dort später nachtragen.</p>
+          )}
+        </section>
+      )}
+
       {/* ---------- 4. Vorschau + Druck ---------- */}
       <section className="card wv-sec" aria-labelledby="wv-sum">
         <h2 id="wv-sum">4. Zusammenfassung und Druck</h2>
@@ -432,9 +491,12 @@ function VertragForm({
               {h}
             </p>
           ))}
-        {fehlendeFirmendaten(firma).length > 0 && (
+        {fehlendeFirmendaten(firma).length > 0 && luecken.length > 0 && (
+          // kein Link aus dem Vertrag heraus (Eingaben gingen verloren) — nur nach oben zum Abschnitt „Deine Firmendaten“
           <p className="small">
-            <Link to={`${base}/rechnungen/firmendaten`}>Firmendaten ergänzen →</Link>
+            <button type="button" className="btn ghost" onClick={() => document.getElementById('wv-firma')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+              Firmendaten oben eintragen ↑
+            </button>
           </p>
         )}
 

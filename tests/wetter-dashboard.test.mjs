@@ -179,7 +179,7 @@ console.log('\n[2] Sichtbarkeit, Titel, Ampel');
   const w = (a, o) => HN.ampelAnzeige(a, o).wort;
   check('Ampel-Wörter (5.3): unwahrscheinlich / möglich / wahrscheinlich / Starke Glätte / Eisregen-Gefahr',
     w(0) === 'Glätte unwahrscheinlich' && w(1) === 'Glätte möglich' && w(2) === 'Glätte wahrscheinlich' && w(3) === 'Starke Glätte' && w(3, { eisregen: true }) === 'Eisregen-Gefahr');
-  check('unbekannt → „Lage unbekannt“, nie grün', w(null) === 'Lage unbekannt' && HN.ampelAnzeige(null).klasse === 'hn-au');
+  check('unbekannt → „Glätte unbekannt“ (gleiches Wort wie die App, 01.12.), nie grün', w(null) === 'Glätte unbekannt' && HN.ampelAnzeige(null).klasse === 'hn-au');
   check('immer Zeichen + Wort (nie nur Farbe)', [0, 1, 2, 3, null].every((a) => HN.ampelAnzeige(a).zeichen && HN.ampelAnzeige(a).wort));
   check('Probe: gefrierender Regen in Sicht → rot heißt „Eisregen-Gefahr“', HN.eisregenInSicht(d) && HN.ampelAnzeige(d.ampel_gesamt, { eisregen: HN.eisregenInSicht(d) }).wort === 'Eisregen-Gefahr');
   check('„Glätte jetzt“ nur morgens (04–12 Uhr) bei laufender Stunde ab orange', !HN.glaetteJetzt(d, ABEND, TZ) && HN.glaetteJetzt(d, Date.parse('2026-11-26T05:00:00Z'), TZ));
@@ -212,6 +212,42 @@ console.log('\n[3] Streifen');
   const hnk = lies('src/winterdex/HeuteNacht.tsx');
   check('Streifen: trocken = CloudSun (tags) / CloudMoon (nachts) statt Strich (Minus), „?“ für unbekannt',
     /spalteNachts\(s, tz\) \? CloudMoon : CloudSun/.test(hnk) && !/\bMinus\b/.test(hnk) && /\{I \? <I className="i" \/> : '\?'\}/.test(hnk) && /const I = spaltenSymbol\(s, tz\);/.test(hnk));
+
+  // Optik 01.12. (Alex 30.11.): Stufe als Höhe, Temperaturkurve um 0 °C, nur Darstellung vorhandener Werte
+  check('Balkenhöhe = Stufe (wie App): 0 → 3, 1 → 7, 2 → 11, 3 → 15, unbekannt → 7', JSON.stringify([0, 1, 2, 3, null].map(HN.balkenHoehe)) === '[3,7,11,15,7]');
+  check('Frost so, wie die Zahl dasteht: −0,4 („0°“) ja, 0,4 („0°“) ja, 0,6 („1°“) nein, null nein',
+    HN.frost(-0.4) && HN.frost(0.4) && !HN.frost(0.6) && HN.frost(-5) && !HN.frost(null) && !HN.frost(NaN));
+  const sp12 = (f) => Array.from({ length: 12 }, (_, i) => ({ von: i, dauer: 1, t: null, mm: null, schnee: null, art: null, ampel: null, ...f(i) }));
+  check('alle trocken → keine Symbolreihe; eine Stunde Regen → Symbole; leer → false',
+    HN.alleTrocken(sp12(() => ({ art: 'trocken' }))) && !HN.alleTrocken(sp12((i) => ({ art: i === 5 ? 'regen' : 'trocken' }))) && !HN.alleTrocken([]));
+  check('Mengenreihe nur mit Menge; Legende nur mit Stufe ab „möglich“',
+    !HN.mitMenge(sp12(() => ({ art: 'trocken', mm: 0.3 }))) && HN.mitMenge(sp12((i) => ({ art: i ? 'trocken' : 'schnee', schnee: [1, 2] }))) &&
+      !HN.mitGefahr(sp12(() => ({ ampel: 0 }))) && HN.mitGefahr(sp12((i) => ({ ampel: i === 11 ? 1 : 0 }))));
+  check('streifenLeer: alles unbekannt → keine Zeitleiste; eine Temperatur reicht für die Leiste',
+    HN.streifenLeer(sp12(() => ({}))) && !HN.streifenLeer(sp12((i) => ({ t: i === 3 ? -1 : null }))) && HN.streifenLeer([]));
+  check('„jetzt“ nur, wenn die erste Spalte die laufende Stunde ist',
+    HN.istJetzt({ von: ABEND - 32 * 60_000, dauer: 1 }, ABEND) && !HN.istJetzt({ von: ABEND - 92 * 60_000, dauer: 1 }, ABEND) && HN.istJetzt({ von: ABEND - 92 * 60_000, dauer: 2 }, ABEND) && !HN.istJetzt({ von: NaN, dauer: 1 }, ABEND));
+
+  const zahlen = (d) => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+  const k = HN.temperaturKurve([0, -1, -2, -2, -3, -3, -3, -4, -4, -4, -4, -5], 1200, 56);
+  check('Kurve Reif-Nacht (Alex 30.11.): eine Linie, eine Fläche, 0-°C-Linie oben (alles Frost)',
+    k && k.linien.length === 1 && k.flaechen.length === 1 && k.nullY < 12 && /^M50,/.test(k.linien[0]), JSON.stringify(k));
+  const ys = zahlen(k.linien[0]).filter((_, i) => i % 2 === 1);
+  check('… ohne Überschwinger: kein Punkt über dem wärmsten (0 °C) oder unter dem kältesten Wert (−5 °C)', Math.min(...ys) >= k.nullY - 0.05 && Math.max(...ys) <= 56 - 6 + 0.05, `${Math.min(...ys)} ${Math.max(...ys)} null ${k.nullY}`);
+  const flach = HN.temperaturKurve([-0.2, -0.1, -0.3, -0.2], 400, 56);
+  const yf = zahlen(flach.linien[0]).filter((_, i) => i % 2 === 1);
+  check('… kleine Schwankung wirkt klein (Maßstab ≥ 6 K): ±0,1 K bleibt unter 2 px', Math.max(...yf) - Math.min(...yf) < 2, `${Math.max(...yf) - Math.min(...yf)}`);
+  const warm = HN.temperaturKurve([3, 4, 6, 5], 400, 56);
+  check('… nur Plusgrade: 0-°C-Linie unten', warm.nullY > 56 - 6 - 0.05);
+  const luecke = HN.temperaturKurve([-1, -2, null, null, -3, -4, null, -5], 800, 56);
+  check('Lücken bleiben Lücken (3 Stücke, einzelner Wert = kurzer Strich), nie erfundene Verbindung',
+    luecke.linien.length === 3 && luecke.flaechen.length === 3 && !/C/.test(luecke.linien[2]), JSON.stringify(luecke.linien));
+  check('weniger als 2 bekannte Werte → keine Kurve', HN.temperaturKurve([null, -1, null], 400, 56) === null && HN.temperaturKurve([], 400, 56) === null);
+  check('Kurve: keine NaN/Infinity in den Pfaden (auch bei gleichen Werten)',
+    [k, flach, warm, luecke, HN.temperaturKurve([-2, -2, -2], 300, 56)].every((x) => ![...x.linien, ...x.flaechen].some((p) => /NaN|Infinity/.test(p))));
+  check('Karte (Wächter): Pegel + Plakette im Kopf, Zustand als Zeile (kein Kasten), Zeitleiste nur wenn nicht leer, keine neuen Abrufe',
+    /<Plakette klasse=\{amp\.klasse\} \/>/.test(hnk) && /<Pegel klasse=\{amp\.klasse\} \/>/.test(hnk) && /className="hn-zustand hn-zustand-warn"/.test(hnk) && !/className="hn-warn"/.test(hnk) &&
+      /\{auf && !leer && \(/.test(hnk) && (hnk.match(/useAsync\(/g) ?? []).length === 2 && !/\bfetch\(/.test(hnk));
 }
 
 // ---------------------------------------------------------------------------------------------------------------- [4]

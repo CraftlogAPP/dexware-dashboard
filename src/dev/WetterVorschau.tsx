@@ -3,9 +3,12 @@
 // in allen Zuständen, Wetterverlauf im Einsatz-/Fahrt-Detail, Team-Karte „Wetter-Guide“. Kein Server, kein Login.
 //   zustand = eisregen (Standard, Pro, Frühwarnung voraussichtlich ja) | gruen | free | de | neu | gestoert | offline |
 //             ohne-standort | gesendet | tag (Vormittag, „noch 2 von 3 offen“) | alt (Fr 10:30: amtliche Warnung vom Vortag
-//             abgelaufen → steht nicht mehr da, nur der laufende Schneefall und „Alle Mitteilungen ›“; Alex 27.11.)
+//             abgelaufen → steht nicht mehr da, nur der laufende Schneefall und „Alle Mitteilungen ›“; Alex 27.11.) |
+//             reif (Alex' Bildschirmfoto 30.11.) | unbekannt (Stufe unbekannt, halbe Werte) | leer (Stand da, keine
+//             Stundenwerte) | fehler (Abruf gescheitert); &hell=1 = helle Tokens (01.12.)
 import { APPS } from '../apps/registry';
-import { HeuteNachtKarte } from '../winterdex/HeuteNacht';
+import { WifiOff } from 'lucide-react';
+import { HeuteNachtKarte, KarteOhneWerte } from '../winterdex/HeuteNacht';
 import { heuteNachtLesen, type HeuteNacht } from '../winterdex/heuteNachtDaten';
 import { WetterVerlauf } from '../winterdex/WetterZeitleiste';
 import { WetterGuideTeil } from '../winterdex/GlaetteFruehwarnung';
@@ -129,6 +132,50 @@ function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: numbe
       d.ohne_standort_n = 1;
       erledigt = new Set([d.je_ort[0]?.ref_id ?? '']);
       break;
+    case 'unbekannt':
+      // Stufe unbekannt (Server ohne Bewertung): erste 6 Std. Temperaturen ohne Stufe, danach gar nichts
+      d.stunden = d.stunden.map((s, i) => (i < 6 ? { ...s, ampel: null } : { ...s, ampel: null, t: null, mm: null, art: null, schnee_cm: null }));
+      d.ampel_gesamt = null;
+      d.lage = { satz: null, betroffen_orte: null };
+      d.je_ort = d.je_ort.map((o) => ({ ...o, ampel: null }));
+      d.amtlich = [];
+      d.morgen = { ...d.morgen, erwartet: null, grund: null };
+      d.ereignisse = [];
+      break;
+    case 'leer':
+      // Stand da, aber keine einzige Stundenzahl → keine Zeitleiste, nie „? ? ? ?“
+      d.stunden = d.stunden.map((s) => ({ ...s, ampel: null, t: null, mm: null, art: null, schnee_cm: null }));
+      d.ampel_gesamt = null;
+      d.lage = { satz: null, betroffen_orte: null };
+      d.je_ort = d.je_ort.map((o) => ({ ...o, ampel: null }));
+      d.amtlich = [];
+      d.morgen = { ...d.morgen, erwartet: null, grund: null };
+      d.ereignisse = [];
+      break;
+    case 'reif': {
+      // Alex' Bildschirmfoto 30.11.2026 16:29: trockene Frostnacht, 16 Uhr noch keine Gefahr, ab 17 Uhr „Glätte möglich“
+      // (Reif), Wetter-Guide gestört seit 08:27, 4 Objekte betroffen, Wetter-Guide auf 0 von 1 Handys
+      jetzt = Date.parse('2026-11-30T15:29:00Z');
+      d.stand_at = '2026-11-30T13:12:00Z';
+      d.guide_gestoert_seit = '2026-11-30T07:27:00Z';
+      const temps = [0, -1, -2, -2, -3, -3, -3, -4, -4, -4, -4, -5];
+      d.stunden = temps.map((t, i) => ({
+        ts: new Date(Date.parse('2026-11-30T15:00:00Z') + i * 3_600_000).toISOString(),
+        t: t - 0.2,
+        mm: 0,
+        schnee_cm: null,
+        art: 'trocken',
+        ampel: i === 0 ? 0 : 1,
+      }));
+      d.ampel_gesamt = 1;
+      d.lage = { satz: 'Trocken, Tiefstwert ca. −2 °C gegen 21:00 – Reif möglich.', betroffen_orte: null };
+      d.gebiet = { ...d.gebiet, spanne_km: 4 };
+      d.je_ort = [1, 2, 3, 4].map((n) => ({ art: 'objekt', ref_id: `d0000000-0000-4000-8000-00000000000${n}`, ampel: 1, grund: null }));
+      d.amtlich = [];
+      d.morgen = { ...d.morgen, erwartet: null, grund: null };
+      d.ereignisse = [];
+      break;
+    }
   }
   return { d, jetzt, offline, erledigt };
 }
@@ -198,7 +245,10 @@ export function WetterVorschau({ params }: { params: URLSearchParams }) {
     mitteilungen: '/vorschau?app=winterdex&seite=mitteilungen',
   };
   const teil = params.get('teil');
+  // hell=1: helle Tokens wie im PinnDex-Bereich ([data-theme='light'] .app-scope) — der WinterDex-Bereich ist live dunkel
+  const hell = params.get('hell') === '1';
   return (
+    <div data-theme={hell ? 'light' : undefined} style={hell ? { background: '#f3f4f7', minHeight: '100vh' } : undefined}>
     <div className="app-scope" style={style}>
       <div className="page">
         {(!teil || teil === 'karte') && (
@@ -207,8 +257,24 @@ export function WetterVorschau({ params }: { params: URLSearchParams }) {
             <p className="muted" style={{ marginTop: -6 }}>
               Vorschau Wetter-Guide · Zustand „{zustand}“ · Rolle {rolle}
             </p>
-            {/* eingeklappt=1: wie im Außendienst (Karte startet immer eingeklappt) */}
-            <HeuteNachtKarte d={d} jetzt={jetzt} tz={TZ} land={zustand === 'de' ? 'DE' : 'AT'} rolle={rolle} erledigt={erledigt} offlineSeit={offline} geraete={GUIDE_DEMO.geraete} links={links} eingeklappt={params.get('eingeklappt') === '1'} />
+            {/* eingeklappt=1: wie im Außendienst (Karte startet immer eingeklappt); fehler = Abruf gescheitert, nichts gemerkt */}
+            {zustand === 'fehler' ? (
+              <KarteOhneWerte titel="Heute Nacht" icon={WifiOff} text="Wetter gerade nicht abrufbar – erneut beim nächsten Öffnen." />
+            ) : (
+            <HeuteNachtKarte
+              d={d}
+              jetzt={jetzt}
+              tz={TZ}
+              land={zustand === 'de' ? 'DE' : 'AT'}
+              rolle={rolle}
+              erledigt={erledigt}
+              offlineSeit={offline}
+              geraete={zustand === 'reif' && GUIDE_DEMO.geraete ? { ...GUIDE_DEMO.geraete, aktiv: 0, gesamt: 1 } : GUIDE_DEMO.geraete}
+              links={links}
+              eingeklappt={params.get('eingeklappt') === '1'}
+              aufklappen={params.get('auf') === '1' ? 'vorschau' : null}
+            />
+            )}
             <div className="kpi-grid">
               <div className="kpi">
                 <div className="kpi-label">Aktive Objekte</div>
@@ -252,6 +318,7 @@ export function WetterVorschau({ params }: { params: URLSearchParams }) {
           </div>
         )}
       </div>
+    </div>
     </div>
   );
 }

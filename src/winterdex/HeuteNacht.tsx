@@ -1,40 +1,77 @@
 // Karte „Heute Nacht“ auf der WinterDex-Startseite (Bauplan P2/5.3) — über den Kennzahl-Kacheln. Einfach, kurz,
 // feldtauglich: Ampel als Zeichen + Wort, ein Lage-Satz, ein Streifen „jetzt + 12 Std.“, der Morgen-Satz, wer betroffen
 // ist, Fußzeile mit Quelle. Grün/unbekannt eingeklappt (2 Zeilen), ab gelb aufgeklappt. Nie eine Bewertung, nie Namen.
+// Optik 01.12.2026 (Alex 30.11.: „schöner, auf einen Blick“) — gleiche Formensprache wie die App: Plakette + Wort + Pegel
+// im Kopf, Zustand als kleine Zeile, Zeitleiste mit Temperaturkurve um 0 °C und Glätte-Band (Farbe + Höhe je Stunde),
+// Info-Zeilen mit Symbol; breit (Container ≥ 1000 px) Text links, Zeitleiste rechts.
 // Daten und Regeln: heuteNachtDaten.ts (Sichtbarkeit entscheidet der Server über karte_live; Pro-Teile nur, wenn der Server sie
 // schickt). HeuteNachtKarte ist rein (Beispieldaten-Vorschau /vorschau?app=winterdex&seite=wetter).
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router-dom';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ChevronDown, ChevronUp, CloudHail, CloudMoon, CloudRain, CloudSnow, CloudSun, Snowflake } from 'lucide-react';
+import {
+  Bell,
+  BellRing,
+  Building2,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  CircleAlert,
+  CircleCheck,
+  CircleHelp,
+  CloudHail,
+  CloudMoon,
+  CloudRain,
+  CloudSnow,
+  CloudSun,
+  Hourglass,
+  MapPin,
+  Megaphone,
+  MessagesSquare,
+  Signpost,
+  Smartphone,
+  Snowflake,
+  TriangleAlert,
+  WifiOff,
+} from 'lucide-react';
 import { useAsync, useLiveRefresh } from '../components/ui';
 import {
   aktuelleEreignisse,
+  alleTrocken,
+  ampelAnzeige,
   amtlichAktuell,
   amtlichArt,
   amtlichHinweis,
   amtlichZeile,
   ART_WORT,
+  balkenHoehe,
   betroffenZeile,
   ereignisZeile,
   erledigtHeute,
+  frost,
   fussZeile,
   gradText,
   hnSichtbar,
   hnTitel,
   hnZustand,
+  istJetzt,
   kartenKopf,
   ladeHeuteNacht,
   mengeText,
+  mitGefahr,
+  mitMenge,
   morgenHandyHinweis,
   spalteNachts,
   standText,
   streifen,
+  streifenLeer,
+  temperaturKurve,
   uhrzeit,
   vorleseSatz,
   type HeuteNacht as HnDaten,
   type HnArt,
   type HnSpalte,
+  type HnStunde,
 } from './heuteNachtDaten';
 import { ladeGeraete, type GuideGeraete } from './wetterGuide';
 import { KARTE_ANKER } from './mitteilungenDaten';
@@ -88,14 +125,7 @@ export function HeuteNacht({
   const jetzt = Date.now();
   if (ladung.art === 'fehler' && !ladung.alt) {
     if (!ladung.warLive) return null;
-    return (
-      <section className="card hn hn-au" aria-label="Wetter heute Nacht">
-        <div className="hn-kopf">
-          <h2>{hnTitel(jetzt, tz)}</h2>
-        </div>
-        <p className="hn-hinweis">Wetter gerade nicht abrufbar – erneut beim nächsten Öffnen.</p>
-      </section>
-    );
+    return <KarteOhneWerte titel={hnTitel(jetzt, tz)} icon={WifiOff} text="Wetter gerade nicht abrufbar – erneut beim nächsten Öffnen." />;
   }
   if (!d) return null;
   const offline = ladung.art === 'fehler' && ladung.alt ? ladung.alt.abgerufen : null;
@@ -138,23 +168,187 @@ function spaltenSymbol(s: Pick<HnSpalte, 'art' | 'von' | 'dauer'>, tz: string): 
   return ART_ICON[s.art];
 }
 
-function Spalten({ spalten, tz, art }: { spalten: HnSpalte[]; tz: string; art: 'breit' | 'schmal' }) {
+const STUFE_WORT_KURZ = ['keine', 'möglich', 'wahrscheinlich', 'stark'];
+/** Stufe unbekannt und kein Lage-Satz vom Server (gleicher Wortlaut wie App heuteNacht.ts OHNE_EINSCHAETZUNG) */
+const OHNE_EINSCHAETZUNG = 'Noch keine Glätte-Einschätzung – Wetterlage bitte selbst prüfen.';
+
+/**
+ * Karte ohne Werte (Abruf gescheitert, erster Wetter-Lauf steht aus, nur Objekte ohne Standort): gleicher Kopf wie sonst
+ * („?“ + „Glätte unbekannt“, Pegel gestrichelt), darunter eine ruhige Zeile mit Symbol — nie eine leere oder halbe Karte.
+ */
+export function KarteOhneWerte({
+  titel,
+  icon: I,
+  text,
+  kinder = null,
+  innerRef,
+}: {
+  titel: string;
+  icon: typeof Snowflake;
+  text: ReactNode;
+  kinder?: ReactNode;
+  innerRef?: Ref<HTMLElement>;
+}) {
   return (
-    <div className={`hn-streifen hn-${art}`} aria-hidden="true">
-      {spalten.map((s) => {
-        const I = spaltenSymbol(s, tz);
-        const von = uhrzeit(s.von, tz).slice(0, 2);
-        const bis = s.dauer === 2 ? uhrzeit(s.von + 2 * 3_600_000, tz).slice(0, 2) : null;
-        return (
-          <div key={s.von} className={`hn-sp ${s.ampel === null ? 'hn-au' : `hn-a${s.ampel}`}`} title={s.art ? ART_WORT[s.art] : 'unbekannt'}>
-            <span className="hn-uhr">{bis ? `${von}–${bis}` : von}</span>
-            <span className="hn-sym">{I ? <I className="i" /> : '?'}</span>
-            <span className="hn-t">{gradText(s.t)}</span>
-            <span className="hn-m">{mengeText(s)}</span>
-          </div>
-        );
-      })}
+    <section ref={innerRef} id={KARTE_ANKER} className="card hn hn-au" aria-label={`Wetter ${titel}`}>
+      <div className="hn-kopf">
+        <Plakette klasse="hn-au" />
+        <div className="hn-kopf-text">
+          <h2>{titel}</h2>
+          <p className="hn-stufe hn-au">
+            <span>{ampelAnzeige(null).wort}</span>
+            <Pegel klasse="hn-au" />
+          </p>
+        </div>
+      </div>
+      <p className="hn-zustand" role="status">
+        <I className="i" aria-hidden />
+        <span>{text}</span>
+      </p>
+      {kinder}
+    </section>
+  );
+}
+
+/** Pegel im Kopf: drei steigende Balken, gefüllt bis zur Stufe (Höhe wie im Band) — Stufe nie nur als Farbe. */
+function Pegel({ klasse }: { klasse: string }) {
+  const a = /^hn-a([0-3])$/.exec(klasse);
+  const stufe = a ? Number(a[1]) : null;
+  return (
+    <span className="hn-pegel" aria-hidden="true">
+      {[1, 2, 3].map((n) => (
+        <i key={n} className={stufe !== null && n <= stufe ? `hn-a${stufe}` : ''} style={{ height: balkenHoehe(n as 1 | 2 | 3) }} />
+      ))}
+    </span>
+  );
+}
+
+/** Kopf-Plakette: Haken (keine Glätte), Warndreieck (ab „möglich“), Fragezeichen (unbekannt) — runde, ruhige Fläche. */
+function Plakette({ klasse }: { klasse: string }) {
+  return (
+    <span className={`hn-plakette ${klasse}`} aria-hidden="true">
+      {klasse === 'hn-a0' ? <Check className="i" /> : klasse === 'hn-au' ? <b>?</b> : <TriangleAlert className="i" />}
+    </span>
+  );
+}
+
+/** Temperaturkurve (SVG, Breite gestreckt — Striche bleiben gleich dick): Frost unter der 0-°C-Linie eisblau. */
+const KURVE_B = 1200;
+const KURVE_H = 56;
+function TempKurve({ werte }: { werte: (number | null)[] }) {
+  const k = useMemo(() => temperaturKurve(werte, KURVE_B, KURVE_H), [werte]);
+  // eigene Kennung je Karte (mehrere Karten auf einer Seite: Vorschau)
+  const id = useId().replace(/:/g, '');
+  if (!k) return null;
+  return (
+    <div className="hn-kurve">
+      <svg viewBox={`0 0 ${KURVE_B} ${KURVE_H}`} preserveAspectRatio="none" focusable="false">
+        <defs>
+          <clipPath id={`${id}o`}>
+            <rect x="0" y="0" width={KURVE_B} height={k.nullY} />
+          </clipPath>
+          <clipPath id={`${id}u`}>
+            <rect x="0" y={k.nullY} width={KURVE_B} height={KURVE_H - k.nullY} />
+          </clipPath>
+        </defs>
+        {k.flaechen.map((d, i) => (
+          <g key={i}>
+            <path d={d} className="hn-kurve-plus" clipPath={`url(#${id}o)`} />
+            <path d={d} className="hn-kurve-frost" clipPath={`url(#${id}u)`} />
+          </g>
+        ))}
+        <line x1="0" x2={KURVE_B} y1={k.nullY} y2={k.nullY} className="hn-kurve-null" vectorEffect="non-scaling-stroke" />
+        {k.linien.map((d, i) => (
+          <g key={i}>
+            <path d={d} className="hn-kurve-linie-plus" clipPath={`url(#${id}o)`} vectorEffect="non-scaling-stroke" />
+            <path d={d} className="hn-kurve-linie" clipPath={`url(#${id}u)`} vectorEffect="non-scaling-stroke" />
+          </g>
+        ))}
+      </svg>
     </div>
+  );
+}
+
+/**
+ * Zeitleiste „jetzt + 12 Std.“ (gleich aufgebaut wie die App): je Spalte Uhrzeit, Symbol (entfällt, wenn alles trocken),
+ * Menge (nur wenn etwas fällt), Temperatur (Frost eisblau); darunter die Temperaturkurve um 0 °C und das Glätte-Band
+ * (Farbe + Höhe je Stunde), Legende nur wenn eine Stunde ab „möglich“ dabei ist.
+ */
+function Spalten({ spalten, stunden, tz, art, jetzt }: { spalten: HnSpalte[]; stunden: HnStunde[]; tz: string; art: 'breit' | 'schmal'; jetzt: number }) {
+  const trocken = alleTrocken(spalten);
+  const menge = mitMenge(spalten);
+  const n = spalten.reduce((a, s) => a + s.dauer, 0);
+  const werte = useMemo(() => stunden.slice(0, 12).map((s) => s.t), [stunden]);
+  const mitKurve = werte.filter((t) => t !== null && Number.isFinite(t)).length >= 2;
+  return (
+    <div className={`hn-zeit hn-${art}`} aria-hidden="true">
+      <p className="hn-zeit-titel">{`Nächste ${n} Std.${trocken ? ' trocken' : ''}`}</p>
+      <div className="hn-streifen" style={{ gridTemplateColumns: `repeat(${spalten.length}, minmax(0, 1fr))` }}>
+        {spalten.map((s, i) => {
+          const I = spaltenSymbol(s, tz);
+          const von = uhrzeit(s.von, tz).slice(0, 2);
+          const bis = s.dauer === 2 ? uhrzeit(s.von + 2 * 3_600_000, tz).slice(0, 2) : null;
+          const erste = i === 0 && istJetzt(s, jetzt);
+          return (
+            <div key={s.von} className={`hn-sp${erste ? ' hn-jetzt' : ''}`} title={s.art ? ART_WORT[s.art] : 'unbekannt'}>
+              <span className="hn-uhr">{erste ? 'jetzt' : bis ? `${von}–${bis}` : von}</span>
+              {!trocken && <span className={`hn-sym${s.art === 'gefrierend' ? ' hn-eis' : s.art === 'trocken' ? ' hn-ruhig' : ''}`}>{I ? <I className="i" /> : '?'}</span>}
+              {menge && <Menge text={mengeText(s)} eis={s.art === 'gefrierend'} />}
+              <span className={`hn-t${frost(s.t) ? ' hn-frost' : ''}`}>{gradText(s.t)}</span>
+            </div>
+          );
+        })}
+      </div>
+      <TempKurve werte={werte} />
+      <div className="hn-band" style={{ gridTemplateColumns: `repeat(${spalten.length}, minmax(0, 1fr))` }}>
+        {spalten.map((s) => (
+          <span key={s.von}>
+            <i className={s.ampel === null ? 'hn-au' : `hn-a${s.ampel}`} style={{ height: balkenHoehe(s.ampel) }} />
+          </span>
+        ))}
+      </div>
+      {(mitGefahr(spalten) || mitKurve) && (
+        <p className="hn-legende">
+          {mitGefahr(spalten) && 'Glätte:'}
+          {/* nur die Stufen, die vorkommen — kurz, kein Lexikon */}
+          {[1, 2, 3]
+            .filter((a) => spalten.some((s) => s.ampel === a))
+            .map((a) => (
+              <span key={a}>
+                <i className={`hn-a${a}`} style={{ height: balkenHoehe(a as 1 | 2 | 3) }} />
+                {STUFE_WORT_KURZ[a]}
+              </span>
+            ))}
+          {/* 0-°C-Linie in der Legende statt im Bild — dort läge die Beschriftung je nach Verlauf auf der Kurve */}
+          {mitKurve && (
+            <span className="hn-legende-null">
+              <i />0 °C
+            </span>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Menge zweizeilig: Zahl oben, Einheit klein darunter — nie abgeschnitten („0,2–0,…“), alle Spalten gleich hoch. */
+function Menge({ text, eis }: { text: string; eis: boolean }) {
+  const i = text.lastIndexOf(' ');
+  return (
+    <span className={`hn-m${eis ? ' hn-eis' : ''}`}>
+      <span>{i > 0 ? text.slice(0, i) : text || '\u00A0'}</span>
+      <small>{i > 0 ? text.slice(i + 1) : '\u00A0'}</small>
+    </span>
+  );
+}
+
+/** Info-Zeile mit Symbol (Betroffen, Frühwarnung, Handys, ohne Standort) — Symbole fluchten, Text immer dabei. */
+function Info({ icon: I, ton, children }: { icon: typeof Snowflake; ton?: 'ok' | 'warn' | 'ja' | 'knapp' | null; children: ReactNode }) {
+  return (
+    <li className={`hn-info${ton ? ` hn-info-${ton}` : ''}`}>
+      <I className="i" aria-hidden />
+      <span>{children}</span>
+    </li>
   );
 }
 
@@ -200,6 +394,7 @@ export function HeuteNachtKarte({
   }, [aufklappen]);
   const breit = useMemo(() => streifen(d.stunden, 12), [d.stunden]);
   const schmal = useMemo(() => streifen(d.stunden, 6), [d.stunden]);
+  const leer = streifenLeer(breit);
   const titel = hnTitel(jetzt, tz);
   // „kommt nur über die App aufs Handy“, solange die Geräte-Zeile es nicht schon sagt (eingeklappt, Außendienst, Mitarbeiter)
   const geraeteZeileSichtbar = auf && darf && !!geraete && geraete.gesamt > 0;
@@ -214,103 +409,134 @@ export function HeuteNachtKarte({
 
   if (zustand === 'ohne_standort') {
     return (
-      <section ref={ref} id={KARTE_ANKER} className="card hn hn-au" aria-label={`Wetter ${titel}`}>
-        <div className="hn-kopf">
-          <h2>{titel}</h2>
-        </div>
-        <p className="hn-lage">
-          Für deine Objekte ist noch kein Standort bekannt. <Link to={links.objekte}>Standort im Objekt eintragen ›</Link>
-        </p>
-      </section>
+      <KarteOhneWerte
+        innerRef={ref}
+        titel={titel}
+        icon={MapPin}
+        text={
+          <>
+            Für deine Objekte ist noch kein Standort bekannt. <Link to={links.objekte}>Standort im Objekt eintragen ›</Link>
+          </>
+        }
+      />
     );
   }
 
+  const gestoert = d.guide_gestoert_seit && Number.isFinite(Date.parse(d.guide_gestoert_seit)) ? Date.parse(d.guide_gestoert_seit) : null;
+  const amtlichZeilen = amtlich
+    // nennt der Lage-Satz die Warnung schon, steht sie nicht doppelt da (Stufe immer als Wort)
+    .filter((a) => !(d.lage.satz ?? '').includes(amtlichArt(a)))
+    .slice(0, 3);
+  const amtStufe = amtlichZeilen[0]?.stufe ?? amtlich[0]?.stufe ?? 1;
+  const ereignisZeilen = auf && d.ereignisse && d.ereignisse.length > 0 ? ev.zeigen.slice(0, 3) : [];
+  // „Alle Mitteilungen ›“ nur aufgeklappt, nur wenn der Server Ereignisse schickt (Pro) und es die Seite gibt (links.mitteilungen)
+  const mitMitteilungen = auf && !!d.ereignisse && d.ereignisse.length > 0;
+
   return (
-    <section ref={ref} id={KARTE_ANKER} className={`card hn ${amp.klasse}`} aria-labelledby="hn-titel">
+    <section ref={ref} id={KARTE_ANKER} className={`card hn ${amp.klasse}${auf ? ' hn-offen' : ''}`} aria-labelledby="hn-titel">
       <div className="hn-kopf">
-        <h2 id="hn-titel">{titel}</h2>
-        {zustand === 'karte' && (
-          <span className={`hn-ampel ${amp.klasse}`}>
-            <b aria-hidden="true">{amp.zeichen}</b> {amp.wort}
-          </span>
-        )}
-        <span className="hn-platz" />
+        <Plakette klasse={amp.klasse} />
+        <div className="hn-kopf-text">
+          <h2 id="hn-titel">{titel}</h2>
+          <p className={`hn-stufe ${amp.klasse}`}>
+            <span>{amp.wort}</span>
+            <Pegel klasse={amp.klasse} />
+          </p>
+        </div>
         {zustand === 'karte' && (
           <button type="button" className="btn ghost small hn-auf" aria-expanded={auf} onClick={() => setOffen(!auf)}>
             {auf ? <ChevronUp className="i" aria-hidden /> : <ChevronDown className="i" aria-hidden />}
-            {auf ? 'Weniger' : 'Stunden anzeigen'}
+            <span className="hn-auf-wort">{auf ? 'Weniger' : leer ? 'Mehr anzeigen' : 'Stunden anzeigen'}</span>
           </button>
         )}
       </div>
 
-      {d.guide_gestoert_seit && Number.isFinite(Date.parse(d.guide_gestoert_seit)) && (
-        <p className="hn-warn" role="status">
-          Wetter-Guide gestört seit {standText(Date.parse(d.guide_gestoert_seit), jetzt, tz)} – Wetterlage bitte selbst prüfen.
+      {/* Zustand klein und freundlich (Alex 30.11.): eine Zeile mit Symbol statt Kasten */}
+      {gestoert !== null && (
+        <p className="hn-zustand hn-zustand-warn" role="status">
+          <CircleAlert className="i" aria-hidden />
+          <span>Wetter-Guide gestört seit {standText(gestoert, jetzt, tz)} – Wetterlage bitte selbst prüfen.</span>
         </p>
       )}
       {offlineSeit !== null && (
-        <p className="hn-warn" role="status">
-          Stand {standText(offlineSeit, jetzt, tz)}, offline – ohne Verbindung keine aktuelle Prognose für {weck}.
+        <p className="hn-zustand" role="status">
+          <WifiOff className="i" aria-hidden />
+          <span>
+            Stand {standText(offlineSeit, jetzt, tz)}, offline – ohne Verbindung keine aktuelle Prognose für {weck}.
+          </span>
         </p>
       )}
 
+      {/* Stufe unbekannt ohne Lage-Satz: ein ruhiger Satz statt einer leeren Karte (wie App) */}
+      {zustand === 'karte' && amp.klasse === 'hn-au' && !d.lage.satz && gestoert === null && offlineSeit === null && (
+        <p className="hn-zustand">
+          <CircleHelp className="i" aria-hidden />
+          <span>{OHNE_EINSCHAETZUNG}</span>
+        </p>
+      )}
       {zustand === 'neu' ? (
-        <p className="hn-lage">Wetter wird geladen – in ca. 15 Min. da.</p>
+        <p className="hn-zustand" role="status">
+          <Hourglass className="i" aria-hidden />
+          <span>Wetter wird geladen – in ca. 15 Min. da.</span>
+        </p>
       ) : (
-        <>
-          {d.lage.satz && <p className="hn-lage">{d.lage.satz}</p>}
-          {auf && (
-            <>
-              <div className="hn-streifen-rahmen" role="img" aria-label={vorleseSatz(d, jetzt, tz, offlineSeit ?? jetzt)}>
-                <Spalten spalten={breit} tz={tz} art="breit" />
-                <Spalten spalten={schmal} tz={tz} art="schmal" />
-              </div>
-              {amtlich
-                // nennt der Lage-Satz die Warnung schon, steht sie nicht doppelt da (Stufe immer als Wort)
-                .filter((a) => !(d.lage.satz ?? '').includes(amtlichArt(a)))
-                .slice(0, 3)
-                .map((a, i) => (
-                  <p key={i} className="hn-zeile">
-                    {amtlichZeile(a, tz)}
-                  </p>
-                ))}
-            </>
-          )}
-          {m && (
-            <p className={`hn-morgen hn-m-${m.ton}`}>
-              <b>{m.satz}</b>
-              {m.grund && auf && <span className="muted"> – {m.grund}</span>}
-              {handyHinweis && <span className="muted"> · {handyHinweis}</span>}
-            </p>
-          )}
-          {auf && betr && <p className="hn-zeile">{betr}</p>}
-          {auf && d.ohne_standort_n > 0 && (
-            <p className="hn-zeile">
-              <Link to={links.objekte}>
-                {d.ohne_standort_n} {d.ohne_standort_n === 1 ? 'Objekt' : 'Objekte'} ohne Standort – nicht überwacht ›
-              </Link>
-            </p>
-          )}
-          {/* Wetter-Guide-Ereignisse: nur wenn der Server sie schickt (Pro/Probe), davon nur die aktuellen; der volle
-              Verlauf über „Alle Mitteilungen“ */}
-          {auf && d.ereignisse && d.ereignisse.length > 0 && (
-            <>
-              {ev.zeigen.length > 0 && (
-                <ul className="hn-ereignisse">
-                  {ev.zeigen.slice(0, 3).map((e, i) => (
-                    <li key={i}>{ereignisZeile(e, jetzt, tz)}</li>
+        // Reihenfolge schmal: Lage · Amtlich · Zeitleiste · Info-Zeilen (wie App); breit: Text links, Zeitleiste rechts
+        <div className={`hn-koerper${auf ? ' hn-mit-zeit' : ''}`}>
+          <div className="hn-text">
+            {d.lage.satz && <p className="hn-lage">{d.lage.satz}</p>}
+            {auf && amtlichZeilen.length > 0 && (
+              <div className={`hn-amtlich hn-a${Math.min(3, Math.max(1, amtStufe))}`}>
+                <Megaphone className="i" aria-hidden />
+                <div>
+                  {amtlichZeilen.map((a, i) => (
+                    <p key={i}>{amtlichZeile(a, tz)}</p>
                   ))}
-                </ul>
-              )}
-              {links.mitteilungen && (
-                <p className="hn-zeile">
-                  <Link to={links.mitteilungen}>Alle Mitteilungen ›</Link>
-                </p>
-              )}
-            </>
+                </div>
+              </div>
+            )}
+          </div>
+          {/* alles unbekannt → keine Zeitleiste (nie „? ? ? ?“), der Rest der Karte bleibt */}
+          {auf && !leer && (
+            <div className="hn-streifen-rahmen" role="img" aria-label={vorleseSatz(d, jetzt, tz, offlineSeit ?? jetzt)}>
+              <Spalten spalten={breit} stunden={d.stunden} tz={tz} art="breit" jetzt={jetzt} />
+              <Spalten spalten={schmal} stunden={d.stunden} tz={tz} art="schmal" jetzt={jetzt} />
+            </div>
           )}
-          {auf && <GeraeteZeile d={d} darf={darf} rolle={rolle} geraete={geraete} links={links} />}
-        </>
+          <ul className="hn-infos">
+              {m && (
+                <Info icon={m.ton === 'gesendet' ? CircleCheck : Bell} ton={m.ton === 'gesendet' ? 'ok' : m.ton === 'ja' || m.ton === 'knapp' ? m.ton : null}>
+                  <b>{m.satz.replace(/\s*✓\s*$/, '')}</b>
+                  {m.grund && auf && <span className="muted"> – {m.grund}</span>}
+                  {handyHinweis && <span className="muted"> · {handyHinweis}</span>}
+                </Info>
+              )}
+              {auf && betr && (
+                <Info icon={/erledigt/.test(betr) ? CircleCheck : /^Betroffen: \d+ Strecken?$/.test(betr) ? Signpost : Building2} ton={/erledigt/.test(betr) ? 'ok' : null}>
+                  {betr.replace(/\s*✓/, '')}
+                </Info>
+              )}
+              {auf && d.ohne_standort_n > 0 && (
+                <Info icon={MapPin} ton="warn">
+                  <Link to={links.objekte}>
+                    {d.ohne_standort_n} {d.ohne_standort_n === 1 ? 'Objekt' : 'Objekte'} ohne Standort – nicht überwacht ›
+                  </Link>
+                </Info>
+              )}
+              {/* Wetter-Guide-Ereignisse: nur wenn der Server sie schickt (Pro/Probe), davon nur die aktuellen; der volle
+                  Verlauf über „Alle Mitteilungen“ */}
+              {ereignisZeilen.map((e, i) => (
+                <Info key={`e${i}`} icon={BellRing}>
+                  {ereignisZeile(e, jetzt, tz)}
+                </Info>
+              ))}
+              {mitMitteilungen && links.mitteilungen && (
+                <Info icon={MessagesSquare}>
+                  <Link to={links.mitteilungen}>Alle Mitteilungen ›</Link>
+                </Info>
+              )}
+              {auf && <GeraeteZeile d={d} darf={darf} rolle={rolle} geraete={geraete} links={links} />}
+          </ul>
+        </div>
       )}
 
       <p className="hn-fuss">
@@ -327,19 +553,24 @@ function GeraeteZeile({ d, darf, rolle, geraete, links }: { d: HnDaten; darf: bo
   if (!d.morgen.pro) {
     if (rolle === 'owner')
       return (
-        <p className="hn-zeile">
+        <Info icon={Bell}>
           <Link to={links.abo}>Frühwarnung {d.morgen.zeit} aufs Handy: mit Pro ›</Link>
-        </p>
+        </Info>
       );
-    return <p className="hn-zeile muted">Frühwarnung aufs Handy: Pro schließt der Inhaber ab.</p>;
+    return (
+      <Info icon={Bell}>
+        <span className="muted">Frühwarnung aufs Handy: Pro schließt der Inhaber ab.</span>
+      </Info>
+    );
   }
   if (darf && geraete && geraete.gesamt > 0)
     return (
-      <p className="hn-zeile">
+      // auf keinem Handy aktiv → Symbol in Bernstein (Frühwarnung kommt dann nirgends an), Text bleibt gleich
+      <Info icon={Smartphone} ton={geraete.aktiv === 0 ? 'warn' : null}>
         <Link to={links.team}>
           Wetter-Guide aktiv auf {geraete.aktiv} von {geraete.gesamt} Handys ›
         </Link>
-      </p>
+      </Info>
     );
   return null;
 }

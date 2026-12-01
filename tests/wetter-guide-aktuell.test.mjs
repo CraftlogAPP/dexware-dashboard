@@ -185,7 +185,7 @@ console.log('\n[6] Quelltext-Wächter');
   const karte = lies('src/winterdex/HeuteNacht.tsx');
   check('Karte: amtliche Zeilen aus amtlichAktuell (nicht mehr direkt aus d.amtlich)', /const amtlich = amtlichAktuell\(d\.amtlich, jetzt\) \?\? \[\];/.test(karte) && !/\(d\.amtlich \?\? \[\]\)/.test(karte));
   check('Karte: Ereignisse aus aktuelleEreignisse, höchstens 3 (nicht mehr d.ereignisse.slice)', /const ev = aktuelleEreignisse\(d\.ereignisse, jetzt\);/.test(karte) && /ev\.zeigen\.slice\(0, 3\)/.test(karte) && !/d\.ereignisse\.slice/.test(karte));
-  check('Karte: „Alle Mitteilungen ›“ nur mit Link (links.mitteilungen)', /\{links\.mitteilungen && \(/.test(karte) && /<Link to=\{links\.mitteilungen\}>Alle Mitteilungen ›<\/Link>/.test(karte));
+  check('Karte: „Alle Mitteilungen ›“ nur mit Link (links.mitteilungen)', /&& links\.mitteilungen && \(/.test(karte) && /<Link to=\{links\.mitteilungen\}>Alle Mitteilungen ›<\/Link>/.test(karte));
   const ueb = lies('src/winterdex/pages/Overview.tsx');
   check('Übersicht: Link nur, wenn der Server Mitteilungen anbietet (mt?.da)', /mitteilungen: mt\?\.da \? 'mitteilungen' : null/.test(ueb) && /const mt = useMitteilungen\(\);/.test(ueb));
   check('Außendienst: kein Link (bleibt bei der Arbeit)', !/mitteilungen:/.test(lies('src/winterdex/aussendienst/Aussendienst.tsx')));

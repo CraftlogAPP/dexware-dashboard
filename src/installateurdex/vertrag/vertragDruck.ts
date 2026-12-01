@@ -106,7 +106,7 @@ function sig(img: string | undefined, label: string): string {
 export function buildVertragHtml(d: VertragsDoc, branding: Branding | null, pro: boolean): string {
   const accent = pro ? resolveBrandColor(branding?.brandColor) : DEFAULT_BRAND_COLOR;
   const logo = pro && imgSrc(branding?.logoUri) ? `<img src="${imgSrc(branding?.logoUri)}" style="max-height:56px;max-width:190px;object-fit:contain" alt="Logo" />` : '';
-  const watermark = pro ? '' : '<div class="watermark">Erstellt mit InstallateurDex Free</div>';
+  const watermark = pro ? '' : '<div class="watermark">Erstellt mit AngebotDex Free</div>';
   const f = d.firma;
   const firmAddr = [f.street, [f.zip, f.city].filter(Boolean).join(' ')].filter((x) => !!x && !!String(x).trim()).join(', ');
   const s = d.summen;

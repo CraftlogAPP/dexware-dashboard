@@ -298,7 +298,8 @@ export interface AmpelAnzeige {
 /** Ampel-Wort (5.3): grün „Glätte unwahrscheinlich“ · gelb „Glätte möglich“ · orange „Glätte wahrscheinlich“ · rot
  * „Eisregen-Gefahr“ (gefrierender Regen in Sicht) bzw. „Starke Glätte“ · morgens bei Lage ab orange „Glätte jetzt“. */
 export function ampelAnzeige(a: Ampel | null, opts: { eisregen?: boolean; jetztLage?: boolean } = {}): AmpelAnzeige {
-  if (a === null) return { wort: 'Lage unbekannt', klasse: 'hn-au', zeichen: '?' };
+  // gleiches Wort wie die App (heuteNacht.ts ampelWort) — eine Formensprache in App und Dashboard (01.12.)
+  if (a === null) return { wort: 'Glätte unbekannt', klasse: 'hn-au', zeichen: '?' };
   if (a >= 2 && opts.jetztLage) return { wort: 'Glätte jetzt', klasse: `hn-a${a}`, zeichen: '!' };
   if (a === 0) return { wort: 'Glätte unwahrscheinlich', klasse: 'hn-a0', zeichen: '✓' };
   if (a === 1) return { wort: 'Glätte möglich', klasse: 'hn-a1', zeichen: '!' };
@@ -398,6 +399,128 @@ export function spalteNachts(s: Pick<HnSpalte, 'von' | 'dauer'>, tz: string): bo
   if (!Number.isFinite(s.von)) return false;
   const o = ortsTeile(s.von + Math.max(1, s.dauer) * 1_800_000, tz);
   return istNacht(o.mo, o.h * 60 + o.mi);
+}
+
+// ---------------------------------------------------------------------------------------------- Optik (01.12.2026)
+// Alex 30.11.: Karte schöner und auf einen Blick lesbar — gleiche Formensprache wie die App (WinterDex mobile
+// HeuteNachtKarte/WetterStreifen): Glätte-Stufe als Farbe + Wort + HÖHE (Pegel im Kopf, Band je Stunde), Temperatur als
+// Kurve um die 0-°C-Linie (Frost eisblau). Nur Darstellung dessen, was heute_nacht liefert — keine neuen Daten.
+
+/** Balkenhöhe in px für Band und Pegel: 0 = graue Grundlinie, 1/2/3 steigend, unbekannt = gestrichelt mittelhoch (wie App). */
+export function balkenHoehe(a: Ampel | null): number {
+  return a === null ? 7 : [3, 7, 11, 15][a];
+}
+
+/** Frost so, wie die Zahl dasteht: gerundet ≤ 0 °C („0°“ zählt mit — da kann es glatt werden). */
+export function frost(t: number | null): boolean {
+  return t !== null && Number.isFinite(t) && Math.round(t) <= 0;
+}
+
+/** Alle Spalten trocken → keine Symbol-Reihe (12 gleiche Mond-Symbole sagen nichts), Titel „… trocken“ (wie App). */
+export function alleTrocken(sp: Pick<HnSpalte, 'art'>[]): boolean {
+  return sp.length > 0 && sp.every((s) => s.art === 'trocken');
+}
+
+/** Liegt irgendwo eine Menge vor? Sonst entfällt die Mengen-Reihe (Spalten bleiben gleich hoch). */
+export function mitMenge(sp: Pick<HnSpalte, 'art' | 'mm' | 'schnee'>[]): boolean {
+  return sp.some((s) => mengeText(s) !== '');
+}
+
+/** Alles unbekannt (keine Art, keine Temperatur, keine Stufe)? Dann keine Zeitleiste — nie eine Reihe „? ? ? ?“ (wie App). */
+export function streifenLeer(sp: Pick<HnSpalte, 'art' | 't' | 'ampel'>[]): boolean {
+  return sp.every((s) => s.art === null && s.t === null && s.ampel === null);
+}
+
+/** Gibt es eine Stunde ab „möglich“? Nur dann steht die Legende unter dem Band. */
+export function mitGefahr(sp: Pick<HnSpalte, 'ampel'>[]): boolean {
+  return sp.some((s) => (s.ampel ?? 0) >= 1);
+}
+
+export interface Kurve {
+  /** Linienstücke (Lücken bei unbekannter Temperatur bleiben Lücken) */
+  linien: string[];
+  /** Flächen zwischen Kurve und 0-°C-Linie (unten = Frost) */
+  flaechen: string[];
+  /** y der 0-°C-Linie */
+  nullY: number;
+}
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+/**
+ * Temperaturkurve „jetzt + 12 Std.“ als SVG-Pfade (Breite × Höhe in Einheiten der viewBox). Punkte in der Mitte jeder Stunde,
+ * glatte Linie ohne Überschwinger (monotone kubische Interpolation, Fritsch–Carlson): sie zeigt nie eine Spitze, die die
+ * Stundenwerte nicht haben. Maßstab immer mit 0 °C und mindestens 6 K Spanne (kleine Schwankungen wirken nicht dramatisch).
+ * null = weniger als zwei bekannte Werte (dann keine Kurve).
+ */
+export function temperaturKurve(werte: ReadonlyArray<number | null>, breite: number, hoehe: number, rand = 6): Kurve | null {
+  const bekannt = werte.filter((t): t is number => t !== null && Number.isFinite(t));
+  if (bekannt.length < 2) return null;
+  let lo = Math.min(0, ...bekannt);
+  let hi = Math.max(0, ...bekannt);
+  if (hi - lo < 6) {
+    const d = (6 - (hi - lo)) / 2;
+    lo -= d;
+    hi += d;
+  }
+  const n = werte.length;
+  const y = (t: number) => rand + ((hi - t) / (hi - lo)) * (hoehe - 2 * rand);
+  const x = (i: number) => ((i + 0.5) / n) * breite;
+  const nullY = r1(y(0));
+  // zusammenhängende Stücke bekannter Werte
+  const stuecke: { x: number; y: number }[][] = [];
+  let akt: { x: number; y: number }[] = [];
+  werte.forEach((t, i) => {
+    if (t === null || !Number.isFinite(t)) {
+      if (akt.length) stuecke.push(akt);
+      akt = [];
+    } else akt.push({ x: x(i), y: y(t) });
+  });
+  if (akt.length) stuecke.push(akt);
+  const linien: string[] = [];
+  const flaechen: string[] = [];
+  for (const p of stuecke) {
+    let d: string;
+    if (p.length === 1) {
+      // einzelner Wert zwischen Lücken: kurzer waagrechter Strich
+      const h = breite / n / 4;
+      d = `M${r1(p[0].x - h)},${r1(p[0].y)} L${r1(p[0].x + h)},${r1(p[0].y)}`;
+      linien.push(d);
+      flaechen.push(`M${r1(p[0].x - h)},${nullY} L${r1(p[0].x - h)},${r1(p[0].y)} L${r1(p[0].x + h)},${r1(p[0].y)} L${r1(p[0].x + h)},${nullY} Z`);
+      continue;
+    }
+    const k = p.length;
+    const dx = p.slice(1).map((q, i) => q.x - p[i].x);
+    const st = p.slice(1).map((q, i) => (q.y - p[i].y) / dx[i]);
+    const m = p.map((_, i) => (i === 0 ? st[0] : i === k - 1 ? st[k - 2] : st[i - 1] * st[i] <= 0 ? 0 : (st[i - 1] + st[i]) / 2));
+    for (let i = 0; i < k - 1; i++) {
+      if (st[i] === 0) {
+        m[i] = 0;
+        m[i + 1] = 0;
+        continue;
+      }
+      const a = m[i] / st[i];
+      const b = m[i + 1] / st[i];
+      const s = a * a + b * b;
+      if (s > 9) {
+        const t = 3 / Math.sqrt(s);
+        m[i] = t * a * st[i];
+        m[i + 1] = t * b * st[i];
+      }
+    }
+    d = `M${r1(p[0].x)},${r1(p[0].y)}`;
+    for (let i = 0; i < k - 1; i++) {
+      const h = dx[i] / 3;
+      d += ` C${r1(p[i].x + h)},${r1(p[i].y + m[i] * h)} ${r1(p[i + 1].x - h)},${r1(p[i + 1].y - m[i + 1] * h)} ${r1(p[i + 1].x)},${r1(p[i + 1].y)}`;
+    }
+    linien.push(d);
+    flaechen.push(`M${r1(p[0].x)},${nullY} L${d.slice(1)} L${r1(p[k - 1].x)},${nullY} Z`);
+  }
+  return { linien, flaechen, nullY };
+}
+
+/** Erste Spalte = laufende Stunde (Ortszeit des Betriebs)? Dann heißt sie „jetzt“ (wie App). */
+export function istJetzt(s: Pick<HnSpalte, 'von' | 'dauer'>, jetzt: number): boolean {
+  return Number.isFinite(s.von) && s.von <= jetzt && jetzt < s.von + s.dauer * 3_600_000;
 }
 
 // ---------------------------------------------------------------------------------------------- Sätze
