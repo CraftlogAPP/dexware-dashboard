@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { FormDialog, orNull, s, type FormValues } from '../components/form';
 import { updateDocumentHead } from './api';
+import { standHinweis, standVorSpeichern, useStand } from '../lib/zuletztGeaendert';
 import { TYPE_LABELS, type DocType, type Project } from './types';
 
 /**
@@ -31,7 +32,11 @@ export function DocumentDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  // Stand beim Öffnen: frisch geändert → Hinweis; beim Speichern inzwischen geändert → Rückfrage
+  const ort = { tabelle: 'documents', filter: { client_id: editing.id } };
+  const stand = useStand(client, ort);
   async function onSave(v: FormValues) {
+    await standVorSpeichern(client, ort, stand, 'Dieses Dokument');
     await updateDocumentHead(client, editing.id, {
       title: s(v.title),
       type: s(v.type) as DocType,
@@ -46,6 +51,7 @@ export function DocumentDialog({
       title={`${editing.title || 'Dokument'} bearbeiten`}
       onClose={onClose}
       onSave={onSave}
+      hinweis={standHinweis(stand, 'dieses Dokument', 'das ganze Dokument', false)}
       fields={[
         { key: 'title', label: 'Titel', required: true },
         {

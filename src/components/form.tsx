@@ -152,6 +152,7 @@ export function FormDialog({
   onClose,
   onSave,
   ableiten,
+  hinweis,
 }: {
   title: string;
   fields: FieldDef[];
@@ -162,6 +163,8 @@ export function FormDialog({
   onSave: (values: FormValues) => Promise<void>;
   /** Optional: nach einer Eingabe weitere Felder nachziehen wie die App (z. B. GurtDex: ablegereifer Artikel → Mangel) */
   ableiten?: (key: string, values: FormValues) => Partial<FormValues> | null;
+  /** Optional: Hinweis oben im Formular (z. B. „Zuletzt geändert vor 4 Min.“) */
+  hinweis?: string | null;
 }) {
   const [start] = useState<FormValues>(() => {
     const v: FormValues = {};
@@ -215,6 +218,7 @@ export function FormDialog({
   return (
     <Modal title={title} onClose={close} dirty={dirty}>
       <form onSubmit={submit}>
+        {hinweis && <div className="info-box">{hinweis}</div>}
         {error && <div className="error-box">{error}</div>}
         {fields.map((f) => (
           <FieldInput key={f.key} def={f} value={values[f.key]} onChange={(v) => set(f.key, v)} />

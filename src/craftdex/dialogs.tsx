@@ -4,6 +4,7 @@ import { insertProject, updateProjectHead, type ProjectHeadInput } from './api';
 import { statusAusFormular } from './kopfRegeln';
 import { CATEGORY_LABELS, STATUS_LABELS, type ProjectStatus } from './types';
 import { useAppAuth } from '../auth/AppAuthContext';
+import { standHinweis, standVorSpeichern, useStand, type StandOrt } from '../lib/zuletztGeaendert';
 import { istGratisGrenze } from '../lib/proStand';
 import { PROJECT_GATE_TEXT, craftProStand, projectGate } from './pro';
 
@@ -72,6 +73,9 @@ export function ProjectDialog({
   onSaved: () => void;
 }) {
   const { app, session } = useAppAuth();
+  // Stand beim Öffnen: frisch geändert → Hinweis; beim Speichern inzwischen geändert → Rückfrage
+  const ort: StandOrt | null = editing === 'new' ? null : { tabelle: 'projects', filter: { id: editing.id } };
+  const stand = useStand(client, ort);
   async function onSave(v: FormValues) {
     const deadline = isoFromLocal(v.deadline);
     const input: ProjectHeadInput = {
@@ -96,6 +100,7 @@ export function ProjectDialog({
         throw e;
       }
     } else {
+      await standVorSpeichern(client, ort, stand, 'Dieses Projekt');
       await updateProjectHead(client, editing.id, input);
     }
     onSaved();
@@ -111,6 +116,7 @@ export function ProjectDialog({
       onClose={onClose}
       onSave={onSave}
       fields={FIELDS}
+      hinweis={standHinweis(stand, 'dieses Projekt', 'das ganze Projekt', false)}
       initial={
         editing === 'new'
           ? { category: 'handwerk', status: '' }
