@@ -131,11 +131,11 @@ export async function removeMember(
   if (error) fail('Mitglied konnte nicht entfernt werden', error);
 }
 
-/** Betriebsdaten ändern — Name + Land, wie app-seitiges saveSettings. */
+/** Betriebsdaten ändern — Name + Land (+ LeiterDex-Prüffrist), wie app-seitiges saveSettings. */
 export async function updateOrg(
   sb: SupabaseClient,
   orgId: string,
-  input: { name: string; land?: Org['land'] },
+  input: { name: string; land?: Org['land']; expert_interval_days?: number },
 ): Promise<void> {
   const { error } = await sb.from('org').update(input).eq('id', orgId);
   if (error) fail('Betrieb konnte nicht gespeichert werden', error);

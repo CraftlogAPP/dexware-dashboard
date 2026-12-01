@@ -22,6 +22,7 @@ import { LoadGuard, useAsync } from './ui';
 import { FormDialog, s, type FieldDef, type FormValues } from './form';
 import { fmtDate } from '../lib/format';
 import { inSuite } from '../apps/registry';
+import { prueffristAusEingabe, prueffristText } from '../lib/prueffrist';
 
 /** Team-Seite — Mitgliederliste + Beitrittscode; identisch in allen Dex-Apps. */
 export function TeamPage() {
@@ -58,6 +59,9 @@ export function TeamPage() {
   // PrüfDex: Mitarbeiter heißen „Prüfer“; Betriebe ohne Land-Spalte (PrüfDex) nur mit Namen bearbeiten.
   const workerLabel = app.id === 'pruefdex' ? 'Prüfer' : 'Mitarbeiter';
   const hasLand = !!orgCtx && 'land' in orgCtx.org && !!orgCtx.org.land;
+  // LeiterDex: Prüffrist der regelmäßigen Prüfung je Betrieb (wie die App, nur Inhaber; nur wenn die Spalte da ist)
+  const hatPrueffrist = app.id === 'leiterdex' && !!orgCtx && 'expert_interval_days' in orgCtx.org;
+  const prueffrist = hatPrueffrist ? (orgCtx!.org as unknown as { expert_interval_days?: number }).expert_interval_days : undefined;
 
   async function onRenew() {
     if (
@@ -88,6 +92,7 @@ export function TeamPage() {
     await updateOrg(client, orgCtx.org.id, {
       name: s(v.name),
       ...(hasLand ? { land: s(v.land) as Org['land'] } : {}),
+      ...(hatPrueffrist ? { expert_interval_days: prueffristAusEingabe(v.expert_interval_days) } : {}),
     });
     reloadOrg();
   }
@@ -152,6 +157,12 @@ export function TeamPage() {
             {hasLand && <span className="muted"> · {orgCtx.org.land}</span>}
             {orgCtx.org.address && <span className="muted"> · {orgCtx.org.address}</span>}
           </p>
+          {hatPrueffrist && (
+            <p className="muted small" style={{ marginBottom: 0 }}>
+              Prüffrist der regelmäßigen Prüfung: <b>{prueffristText(prueffrist)}</b> — gilt für alle Fälligkeiten in App und
+              Dashboard.
+            </p>
+          )}
         </div>
       )}
 
@@ -360,8 +371,19 @@ export function TeamPage() {
                 { value: 'CH', label: 'Schweiz' },
               ],
             } as FieldDef] : []),
+            ...(hatPrueffrist
+              ? [
+                  {
+                    key: 'expert_interval_days',
+                    label: 'Prüffrist der regelmäßigen Prüfung (Tage)',
+                    kind: 'number',
+                    required: true,
+                    hint: 'Standard 365 = 12 Monate gemäß DGUV — kürzer, wenn deine Gefährdungsbeurteilung das vorsieht: 183 = 6 Monate, 92 = 3 Monate. Gilt für alle Fälligkeiten in App und Dashboard.',
+                  } as FieldDef,
+                ]
+              : []),
           ]}
-          initial={{ name: orgCtx.org.name, land: orgCtx.org.land }}
+          initial={{ name: orgCtx.org.name, land: orgCtx.org.land, expert_interval_days: String(prueffrist ?? 365) }}
         />
       )}
     </>
