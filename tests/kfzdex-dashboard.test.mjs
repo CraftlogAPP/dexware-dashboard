@@ -30,4 +30,22 @@ const dlg = quelle('src/kfzdex/dialogs.tsx');
 check('Fahrzeug-Formular nutzt nurGeaendert', /updateVehicle\(client, vehicle\.id, nurGeaendert\(/.test(dlg));
 check('Fahrer-Formular nutzt nurGeaendert', /updateDriver\(client, driver\.id, nurGeaendert\(/.test(dlg));
 
+console.log('Teil 2 — Löschen nur Inhaber');
+// RLS-Nachbau wie Migration 0005: Mitglied darf nicht löschen → PostgREST löscht still 0 Zeilen
+const mitglied = fakeClient({ vehicle: [{ id: 'v1' }], driver: [{ id: 'd1' }] }, { darfSchreiben: (_t, _z, art) => art !== 'delete' });
+let f1 = null;
+try { await API.deleteVehicle(mitglied, 'v1'); } catch (e) { f1 = e; }
+check('Mitglied: Fahrzeug bleibt, klare Meldung', mitglied.tabellen.vehicle.length === 1 && /nur der Inhaber/.test(f1?.message ?? ''), f1?.message);
+let f2 = null;
+try { await API.deleteDriver(mitglied, 'd1'); } catch (e) { f2 = e; }
+check('Mitglied: Fahrer bleibt, klare Meldung', mitglied.tabellen.driver.length === 1 && /nur der Inhaber/.test(f2?.message ?? ''), f2?.message);
+const inhaber = fakeClient({ vehicle: [{ id: 'v1' }], driver: [{ id: 'd1' }] });
+await API.deleteVehicle(inhaber, 'v1');
+await API.deleteDriver(inhaber, 'd1');
+check('Inhaber: beides gelöscht, keine Meldung', inhaber.tabellen.vehicle.length === 0 && inhaber.tabellen.driver.length === 0);
+for (const seite of ['VehicleDetail', 'DriverDetail']) {
+  const q = quelle(`src/kfzdex/pages/${seite}.tsx`);
+  check(`${seite}: Löschen-Knopf nur für Inhaber`, /const isOwner = useOrg\(\)\.data\?\.role === 'owner';/.test(q) && /\{isOwner && \(\s*<button/.test(q));
+}
+
 ende();

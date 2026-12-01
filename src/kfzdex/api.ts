@@ -183,10 +183,14 @@ export async function updateVehicle(
   if (error) fail('Fahrzeug konnte nicht gespeichert werden', error);
 }
 
-/** Fahrzeug löschen — wie die App; UVV-Prüfungen hängen per FK-Cascade dran. */
+/** Löschen darf nur der Inhaber (Migration 0005) — für alle anderen löscht der Server still 0 Zeilen. */
+export const NUR_INHABER_LOESCHT = 'Löschen darf nur der Inhaber des Betriebs — die Historie bleibt so geschützt.';
+
+/** Fahrzeug löschen — wie die App; UVV-Prüfungen hängen per FK-Cascade dran. 0 gelöschte Zeilen = keine Berechtigung. */
 export async function deleteVehicle(sb: SupabaseClient, id: string): Promise<void> {
-  const { error } = await sb.from('vehicle').delete().eq('id', id);
+  const { data, error } = await sb.from('vehicle').delete().eq('id', id).select('id');
   if (error) fail('Fahrzeug konnte nicht gelöscht werden', error);
+  if (!data || data.length === 0) throw new Error(`Fahrzeug wurde nicht gelöscht. ${NUR_INHABER_LOESCHT}`);
 }
 
 export interface DriverInput {
@@ -234,10 +238,11 @@ export async function updateDriver(
   if (error) fail('Fahrer konnte nicht gespeichert werden', error);
 }
 
-/** Fahrer löschen — wie die App; Führerscheinkontrollen hängen per FK-Cascade dran. */
+/** Fahrer löschen — wie die App; Führerscheinkontrollen hängen per FK-Cascade dran. 0 Zeilen = keine Berechtigung. */
 export async function deleteDriver(sb: SupabaseClient, id: string): Promise<void> {
-  const { error } = await sb.from('driver').delete().eq('id', id);
+  const { data, error } = await sb.from('driver').delete().eq('id', id).select('id');
   if (error) fail('Fahrer konnte nicht gelöscht werden', error);
+  if (!data || data.length === 0) throw new Error(`Fahrer wurde nicht gelöscht. ${NUR_INHABER_LOESCHT}`);
 }
 
 /** UVV-Prüfung erfassen + letzte UVV am Fahrzeug fortschreiben (wie die App). */
