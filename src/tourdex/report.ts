@@ -21,8 +21,12 @@ function esc(s: string): string {
 function tripRow(t: TripSummary, odo: { startKm: number; endKm: number; corrected: boolean } | undefined): string {
   const status = t.confirmed ? 'bestätigt' : 'unbestätigt';
   const source = t.manual ? 'manuell' : 'GPS';
+  // * = nachträglich bearbeitet (Änderungsnachweis unten), Pausen verbundener Fahrten unter der Uhrzeit — wie das App-PDF
+  const pausen = (t.pauses ?? [])
+    .map((p) => `<div class="note">Pause ${fmtTime(p.from)} – ${fmtTime(p.to)}</div>`)
+    .join('');
   return `<tr class="${t.confirmed ? '' : 'unconfirmed'}">
-    <td>${fmtDate(t.start_time)}<div class="note">${fmtTime(t.start_time)} – ${fmtTime(t.end_time)}</div></td>
+    <td>${fmtDate(t.start_time)}${t.edits?.length ? ' *' : ''}<div class="note">${fmtTime(t.start_time)} – ${fmtTime(t.end_time)}</div>${pausen}</td>
     <td class="wrap">${esc(t.start_address ?? '—')}</td>
     <td class="wrap">${esc(t.end_address ?? '—')}</td>
     <td class="wrap">${esc(t.purpose ?? '—')}</td>
@@ -32,6 +36,55 @@ function tripRow(t: TripSummary, odo: { startKm: number; endKm: number; correcte
     <td class="num">${fmtNum(t.distance_km)}</td>
     <td>${status}<div class="note">${source}</div></td>
   </tr>`;
+}
+
+/** Feldnamen im Änderungsnachweis — wortgleich mit dem App-PDF (de.json export.*) */
+const FELD: Record<string, string> = {
+  startTime: 'Startzeit',
+  endTime: 'Endzeit',
+  start: 'Start',
+  end: 'Ziel',
+  distanceKm: 'km',
+  category: 'Art',
+  purpose: 'Zweck',
+  vehicleId: 'Fahrzeug',
+  odometerEndKm: 'km-Stand Ende',
+  mergedTrip: 'Verbunden mit Folgefahrt',
+};
+
+/** Wert eines Protokoll-Eintrags lesbar: Zeiten als Datum/Uhrzeit, Art als Wort, verbundene Fahrt als Zeitraum + km. */
+function feldWert(field: string, v: string | undefined): string {
+  if (!v) return '—';
+  if (field === 'category') return CATEGORY_LABELS[v as TripCategory] ?? v;
+  if ((field === 'startTime' || field === 'endTime') && !Number.isNaN(new Date(v).getTime())) return fmtDateTime(v);
+  if (field === 'mergedTrip') {
+    const [a, b, km] = v.split('|');
+    if (a && b && Number.isFinite(Number(km))) return `${fmtDate(a)}, ${fmtTime(a)} – ${fmtTime(b)}, ${fmtNum(Number(km))} km`;
+  }
+  return v;
+}
+
+/** Änderungsnachweis wie im App-PDF: jede nachträgliche Änderung mit Zeitstempel (geschlossene Form). */
+export function aenderungsnachweisHtml(trips: TripSummary[]): string {
+  const bearbeitet = trips.filter((t) => t.edits?.length);
+  if (bearbeitet.length === 0) return '';
+  const eintraege = bearbeitet
+    .map(
+      (t) => `<li><b>${fmtDate(t.start_time)}</b>${t.purpose ? ` — ${esc(t.purpose)}` : ''}<ul>${(t.edits ?? [])
+        .map(
+          (e) =>
+            `<li>${fmtDateTime(e.at)} — ${e.changes
+              .map((c) =>
+                c.field === 'mergedTrip'
+                  ? `${esc(FELD.mergedTrip)}: ${esc(feldWert(c.field, c.from))}`
+                  : `${esc(FELD[c.field] ?? c.field)}: ${esc(feldWert(c.field, c.from))} → ${esc(feldWert(c.field, c.to))}`,
+              )
+              .join('; ')}</li>`,
+        )
+        .join('')}</ul></li>`,
+    )
+    .join('');
+  return `<h2>Änderungsnachweis (nachträglich bearbeitete Fahrten *)</h2><div class="note">Nachträgliche Änderungen werden automatisch mit Zeitstempel dokumentiert — das Fahrtenbuch bleibt in geschlossener Form.</div><ul>${eintraege}</ul>`;
 }
 
 export interface OdometerEntry {
@@ -170,6 +223,7 @@ export function buildFahrtenbuchHtml(
       : 'Kein Anfangs-Kilometerstand beim Fahrzeug hinterlegt — km-Stände fehlen.'
   }</div>
   ${canceledRows ? `<h2>Stornierte Fahrten</h2><div class="note">Zählen nicht in den Summen, bleiben zur Nachvollziehbarkeit aufgeführt.</div><ul>${canceledRows}</ul>` : ''}
+  ${aenderungsnachweisHtml(allTrips)}
 
   <h2>Zusammenfassung</h2>
   <div class="summary">

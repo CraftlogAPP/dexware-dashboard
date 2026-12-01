@@ -71,7 +71,8 @@ export async function fetchTripsForReport(
     () =>
       sb
         .from('sync_items')
-        .select(TRIP_COLS)
+        // Fürs PDF zusätzlich Änderungsprotokoll und Pausen (wie das App-PDF) — kleine Felder, nie den GPS-Pfad
+        .select(`${TRIP_COLS}, edits:data->edits, pauses:data->pauses`)
         .eq('collection', 'trips')
         .eq('deleted', false)
         .eq('data->>vehicleId', vehicleId)
