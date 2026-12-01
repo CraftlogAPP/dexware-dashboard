@@ -38,6 +38,7 @@ import {
   type VatMode,
 } from './invoice';
 import { InvoiceBadge } from './parts';
+import { ausstellenVorabGesperrt, GRATIS_ANGEBOTE_JE_MONAT } from '../modusRegel';
 import { AngebotOnline } from './AngebotOnline';
 import { buildInvoiceHtml, docTitle, downloadEbInterface, downloadEInvoice, type InvoiceDoc } from './print';
 import { centsText, deDay, deTs, errText, localDay, qtyText, splitAddress, toCents, toQty } from './util';
@@ -135,7 +136,7 @@ export function Beleg() {
 type Notice = { tone: 'ok' | 'error'; text: ReactNode } | null;
 
 function Editor({ initial }: { initial: Loaded }) {
-  const { ext, org, data, base } = useInst();
+  const { ext, org, data, base, app } = useInst();
   const geld = ext.geld;
   const navigate = useNavigate();
   const location = useLocation();
@@ -291,11 +292,13 @@ function Editor({ initial }: { initial: Loaded }) {
       setNotice({ tone: 'error', text: `Noch nicht vollständig: ${issues.join(' ')}` });
       return;
     }
-    if (!pro) {
-      setNotice({ tone: 'error', text: <>Ausstellen gibt es mit InstallateurDex Pro (wie in der App). <Link to={`${base}/abo`}>Zum Abo</Link></> });
+    // Rechnungen brauchen Pro; Angebote entscheidet der Server (ohne Pro 2 je Kalendermonat) — wie die App
+    if (ausstellenVorabGesperrt(draft.kind, pro)) {
+      setNotice({ tone: 'error', text: <>Rechnungen ausstellen gibt es mit {app.name} Pro (wie in der App). Der Entwurf bleibt gespeichert. <Link to={`${base}/abo`}>Zum Abo</Link></> });
       return;
     }
-    if (!window.confirm(`${quote ? 'Angebot' : 'Rechnung'} ausstellen?\n\nDie Nummer wird vergeben. Danach lässt sich der Beleg nicht mehr ändern — nur stornieren.`)) return;
+    const gratisHinweis = quote && !pro ? `\n\nOhne Pro sind ${GRATIS_ANGEBOTE_JE_MONAT} Angebote im Monat kostenlos (neue Versionen eines Angebots zählen nicht).` : '';
+    if (!window.confirm(`${quote ? 'Angebot' : 'Rechnung'} ausstellen?\n\nDie Nummer wird vergeben. Danach lässt sich der Beleg nicht mehr ändern — nur stornieren.${gratisHinweis}`)) return;
     void run('issue', async () => {
       // Schlussrechnung: Abzüge unmittelbar vor dem Ausstellen gegen FRISCH geladene Belege prüfen (wie App) — z. B. hat
       // eine zweite Schlussrechnung dieselbe Abschlagsrechnung schon abgezogen
@@ -377,7 +380,8 @@ function Editor({ initial }: { initial: Loaded }) {
 
   const doc = (): InvoiceDoc => ({ draft, profile: docProfile, number: stored?.number, issuedAt: stored?.issuedAt, dueAt: stored?.dueAt, status });
   const print = () => {
-    const html = buildInvoiceHtml(doc(), { pro, brandColor: org.brand_color, logoUrl: org.logo_url });
+    // Angebote tragen Logo und Firmenfarbe immer (AngebotDex: „Logo aufs Angebot“ ist gratis, App brand: true)
+    const html = buildInvoiceHtml(doc(), { pro: pro || quote, brandColor: org.brand_color, logoUrl: org.logo_url });
     if (!openReportWindow(html)) setNotice({ tone: 'error', text: 'Der Browser hat das Druckfenster blockiert. Bitte Pop-ups für diese Seite erlauben und erneut versuchen.' });
   };
   const xml = () => {
@@ -648,9 +652,9 @@ function Editor({ initial }: { initial: Loaded }) {
             {editable ? (
               <div className="idx-geld-form">
                 <label className="field idx-geld-wide">
-                  Aus Objekt übernehmen (optional)
+                  Kunde übernehmen (optional)
                   <select value={siteId ?? ''} onChange={(e) => pickSite(e.target.value)} disabled={!sites.data}>
-                    <option value="">— kein Objekt —</option>
+                    <option value="">— neuer Kunde —</option>
                     {(sites.data ?? []).map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.operator_name ? `${s.operator_name} · ${s.name}` : s.name}
@@ -686,7 +690,7 @@ function Editor({ initial }: { initial: Loaded }) {
                   </label>
                 )}
                 <label className="field">
-                  E-Mail (für Erinnerungen)
+                  E-Mail (für Versand und Erinnerungen)
                   <input type="email" value={r.email ?? ''} onChange={(e) => setR({ email: e.target.value.trim() || undefined })} />
                 </label>
                 {!quote && (
@@ -767,11 +771,11 @@ function Editor({ initial }: { initial: Loaded }) {
                 </>
               )}
               <label className="field">
-                Einleitung (über den Positionen)
+                Text oben (über den Positionen)
                 <textarea rows={2} value={draft.intro ?? ''} placeholder="z. B. Vielen Dank für Ihre Anfrage. Gerne bieten wir an:" onChange={(e) => setD({ intro: e.target.value })} />
               </label>
               <label className="field">
-                Hinweis auf dem Beleg
+                Text unten (unter den Positionen)
                 <textarea rows={3} value={draft.notes ?? ''} placeholder="z. B. Vielen Dank für Ihren Auftrag!" onChange={(e) => setD({ notes: e.target.value })} />
               </label>
             </div>
@@ -890,7 +894,7 @@ function Editor({ initial }: { initial: Loaded }) {
                 </button>
                 {!pro && (
                   <p className="small muted" style={{ margin: 0 }}>
-                    Ausstellen gibt es mit Pro — <Link to={`${base}/abo`}>Abo</Link>. Entwürfe gehen immer.
+                    {quote ? <>Ohne Pro: {GRATIS_ANGEBOTE_JE_MONAT} Angebote im Monat kostenlos — <Link to={`${base}/abo`}>Abo</Link>.</> : <>Rechnungen ausstellen gibt es mit Pro — <Link to={`${base}/abo`}>Abo</Link>. Entwürfe gehen immer.</>}
                   </p>
                 )}
                 <button type="button" className="btn ghost" onClick={() => void saveOnly()} disabled={!!busy}>
@@ -1029,7 +1033,7 @@ function Editor({ initial }: { initial: Loaded }) {
               </>
             )}
           </div>
-          {!pro && !editable && <p className="small muted">Ohne Pro druckt das Portal wie die App ohne Logo und Firmenfarbe.</p>}
+          {!pro && !editable && !quote && <p className="small muted">Ohne Pro druckt das Portal wie die App ohne Logo und Firmenfarbe.</p>}
           {editable && <p className="small muted">Hinweis: Die App prüft die gesetzlichen Pflichtangaben (AT § 11 UStG / DE § 14 UStG). Steuerliche Beratung ersetzt sie nicht.</p>}
         </div>
       </div>

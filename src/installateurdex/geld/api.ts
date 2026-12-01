@@ -11,6 +11,8 @@ import { articleNoOf, matchArticle, saleCents, type Article, type PricingRule } 
 import { isMissingTable, markFromRow, mergeMarks, rowFromMark, type FollowUpMark, type FollowUpMarks, type FollowUpRow, type OnlineQuote } from './nachfassLogik';
 import { quoteLinkUrl } from './angebotLink';
 import { localDay } from './util';
+import { getApp } from '../../apps/registry';
+import { proFehlerText } from '../modusRegel';
 import { defaultVatRate, totals, type InvoiceDeduction, type InvoiceDraft, type InvoiceKind, type InvoiceProfile, type InvoiceLine, type Land, type MaterialLine } from './invoice';
 
 export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'canceled';
@@ -208,12 +210,12 @@ export function learnPrices(p: StoredProfile, lines: InvoiceLine[]): Record<stri
   return changed ? prices : null;
 }
 
-/** Fehlermeldungen der RPCs wie in der App (data/invoices.ts). */
-export const ISSUE_ERROR = (code?: string) =>
+/** Fehlermeldungen der RPCs wie in der App (data/invoices.ts). „pro“ bei einem Angebot = Gratis-Angebote des Monats verbraucht. */
+export const ISSUE_ERROR = (code?: string, kind: InvoiceKind = 'invoice') =>
   code === 'unknown'
     ? 'Ausstellen darf nur der Inhaber.'
     : code === 'pro'
-      ? 'Ausstellen gibt es mit InstallateurDex Pro — der Server sieht für deinen Betrieb gerade kein aktives Abo. Falls du gerade gekauft hast: kurz warten und noch einmal versuchen.'
+      ? proFehlerText(kind, getApp('installateurdex')?.name ?? 'AngebotDex')
       : 'Das Ausstellen ging gerade nicht.';
 export const STATUS_ERROR = (code?: string) =>
   code === 'reason'
@@ -563,7 +565,7 @@ export function supabaseGeld(sb: SupabaseClient): GeldData {
       }
       // Schlussrechnung: Server prüft die Abzüge (NACHTRAG-SCHLUSSRECHNUNG-2026-11-08) — wie App data/invoices.ts
       if (r.error === 'deductions') throw new Error(`Schlussrechnung nicht ausgestellt: ${String(r.detail ?? 'ein Abzug passt nicht zu den Abschlagsrechnungen')}. Bitte die Abzüge prüfen.`);
-      if (!r.number) throw new Error(ISSUE_ERROR(r.error));
+      if (!r.number) throw new Error(ISSUE_ERROR(r.error, inv.kind));
       return r.number;
     },
     async setStatus(id, status, reason, paidAt) {
