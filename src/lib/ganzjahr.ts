@@ -77,7 +77,7 @@ export const KOMMUNAL_LINK = `https://dexware.app/kommunal/?${UTM}`;
 
 /**
  * SCHALTER: Ganzjahres-Paket bewerben (Info-Block auf der Abo-Seite von WinterDex und ObjektDex). Erst am ObjektDex-
- * Launchtag auf true (Uebergabe-Claude/2026-11-28/ganzjahres-paket/LAUNCH.md) — zusammen mit OBJEKTDEX_OEFFENTLICH.
+ * Launchtag auf true (siehe Startplan) — zusammen mit OBJEKTDEX_OEFFENTLICH.
  * Wer das Paket oder den Kombi-Preis HAT, sieht das unabhängig vom Schalter auf der Abo-Seite (src/lib/aboAnzeige.ts).
  * Kauf im Browser (GanzjahrKasse, Paddle) nur mit eingetragenem Angebot (registry paddleKasse.paket/kombi); dann nennt der
  * Info-Text auch „hier im Browser“ (Parameter imBrowser, 01.12.2026), sonst nur die Apps (Google Play).
