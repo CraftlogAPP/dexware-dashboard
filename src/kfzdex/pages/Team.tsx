@@ -3,7 +3,7 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDate } from '../../lib/format';
-import { fetchKfzTeamCode, fetchOrgMembers, renewKfzTeamCode, type KfzTeamCode } from '../api';
+import { fetchKfzTeamCode, fetchOrgMembers, kfzVerwalterFrage, renewKfzTeamCode, setKfzMemberAdmin, type KfzTeamCode } from '../api';
 import type { OrgMember } from '../types';
 
 /**
@@ -11,7 +11,7 @@ import type { OrgMember } from '../types';
  * anderen Dex-Apps, sondern EINEN dauerhaften Einladungscode je Betrieb.
  * Seit dem KfzDex-Nachtrag 13.11.2026 liegt er nicht mehr auf der org-Zeile (die jedes Mitglied liest), sondern kommt
  * nur über team_code() an Inhaber und Verwalter; Mitglieder sehen ihn nicht. Ohne Nachtrag alles wie bisher.
- * Verwalter ernennt der Inhaber in der App. E-Mail-Adressen der Mitglieder sind clientseitig nicht auflösbar
+ * Verwalter ernennt der Inhaber in der App oder hier (set_member_admin). E-Mail-Adressen der Mitglieder sind clientseitig nicht auflösbar
  * (org_member trägt nur user_id) — angezeigt werden Rolle und Beitrittsdatum.
  */
 export function Team() {
@@ -23,6 +23,22 @@ export function Team() {
   const code = useAsync<KfzTeamCode>(() => fetchKfzTeamCode(client, isOwner), [client, isOwner]);
   const [renewBusy, setRenewBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // Verwalter ernennen / entziehen — nur der Inhaber, wie in der App (Einstellungen → Team)
+  const [rolleBusy, setRolleBusy] = useState<string | null>(null);
+  async function onRolle(m: OrgMember) {
+    const befoerdern = !m.is_admin;
+    if (!window.confirm(kfzVerwalterFrage(`Mitglied ${m.user_id.slice(0, 8)}…`, befoerdern))) return;
+    setRolleBusy(m.id);
+    try {
+      await setKfzMemberAdmin(client, m.id, befoerdern);
+      state.reload();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : String(err));
+    } finally {
+      setRolleBusy(null);
+    }
+  }
 
   async function onRenew() {
     if (
@@ -80,7 +96,7 @@ export function Team() {
       )}
       {!code.loading && code.data && !code.data.canManage && (
         <p className="muted small" style={{ marginBottom: 16 }}>
-          Den Einladungscode sehen der Inhaber und die Verwalter, die er ernennt.
+          Den Einladungscode sehen der Inhaber und die Verwalter, die er hier oder in der App ernennt.
         </p>
       )}
 
@@ -93,6 +109,7 @@ export function Team() {
                   <th>Mitglied</th>
                   <th>Rolle</th>
                   <th>Beigetreten</th>
+                  {isOwner && <th></th>}
                 </tr>
               </thead>
               <tbody>
@@ -119,6 +136,15 @@ export function Team() {
                         )}
                       </td>
                       <td className="muted">{fmtDate(m.created_at)}</td>
+                      {isOwner && (
+                        <td>
+                          {!me && m.role !== 'owner' && (
+                            <button className="btn ghost small" disabled={rolleBusy !== null} onClick={() => void onRolle(m)}>
+                              {rolleBusy === m.id ? 'Einen Moment…' : m.is_admin ? 'Verwalter-Rechte entziehen' : 'Zum Verwalter machen'}
+                            </button>
+                          )}
+                        </td>
+                      )}
                     </tr>
                   );
                 })}

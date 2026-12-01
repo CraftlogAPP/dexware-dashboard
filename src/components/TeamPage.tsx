@@ -12,6 +12,9 @@ import {
   fetchSeats,
   fetchTeamCode,
   removeMember,
+  setMemberRole,
+  VERWALTER_APPS,
+  verwalterFrage,
   updateOrg,
   type Member,
   type Org,
@@ -24,12 +27,25 @@ import { fmtDate } from '../lib/format';
 import { inSuite } from '../apps/registry';
 import { prueffristAusEingabe, prueffristText } from '../lib/prueffrist';
 
+/** Was beim Inhaber bleibt, wenn er einen Verwalter ernennt (Rückfrage wie die App) */
+const BESTAND: Record<string, string> = {
+  leiterdex: 'Standorte und Leitern',
+  feuerdex: 'Standorte und Feuerlöscher',
+  gurtdex: 'Standorte und PSA-Artikel',
+  hebedex: 'Standorte und Teile',
+  toredex: 'Objekte und Tore',
+  geruestdex: 'Baustellen und Gerüste',
+  regaldex: 'Lager und Regale',
+  spieldex: 'Spielplätze und Geräte',
+  winterdex: 'Objekte und Stornos',
+};
+
 /** Team-Seite — Mitgliederliste + Beitrittscode; identisch in allen Dex-Apps. */
 export function TeamPage() {
   const { app, client, session } = useAppAuth();
   const { data: orgCtx, reload: reloadOrg } = useOrg();
   const isOwner = orgCtx?.role === 'owner';
-  // Verwalter (Rolle „admin“, bisher nur WinterDex) dürfen am Server den Team-Code sehen/erneuern und Mitarbeiter entfernen.
+  // Verwalter (Rolle „admin“, Apps in VERWALTER_APPS) dürfen am Server den Team-Code sehen/erneuern und Mitarbeiter entfernen.
   const isAdmin = orgCtx?.role === 'admin';
   const canTeam = isOwner || isAdmin;
 
@@ -95,6 +111,23 @@ export function TeamPage() {
       ...(hatPrueffrist ? { expert_interval_days: prueffristAusEingabe(v.expert_interval_days) } : {}),
     });
     reloadOrg();
+  }
+
+  // Verwalter ernennen / zurückstufen — wie die App, nur Inhaber, nur Apps mit Verwalter-Rolle am Server
+  const kannRollen = isOwner && VERWALTER_APPS.has(app.id);
+  const [rolleBusy, setRolleBusy] = useState<string | null>(null);
+  async function onRolle(m: Member) {
+    const befoerdern = m.role !== 'admin';
+    if (!window.confirm(verwalterFrage(m.email, befoerdern, workerLabel, BESTAND[app.id] ?? 'der Bestand'))) return;
+    setRolleBusy(m.user_id);
+    try {
+      await setMemberRole(client, m.user_id, befoerdern ? 'admin' : 'worker');
+      state.reload();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : String(err));
+    } finally {
+      setRolleBusy(null);
+    }
   }
 
   async function onRemove(m: Member) {
@@ -335,6 +368,16 @@ export function TeamPage() {
                     {canTeam && (
                       <td>
                         {/* Sich selbst entfernen wäre ein Aussperren — nicht anbieten. Verwalter entfernen nur Mitarbeiter (Server-Regel). */}
+                        {kannRollen && m.user_id !== session?.user.id && (m.role === 'admin' || m.role === 'worker') && (
+                          <button
+                            className="btn ghost small"
+                            disabled={rolleBusy !== null}
+                            onClick={() => void onRolle(m)}
+                            style={{ marginRight: 8 }}
+                          >
+                            {rolleBusy === m.user_id ? 'Einen Moment…' : m.role === 'admin' ? 'Verwalter-Rechte entziehen' : 'Zum Verwalter machen'}
+                          </button>
+                        )}
                         {m.user_id !== session?.user.id && m.role !== 'owner' && (isOwner || m.role === 'worker') && (
                           <button
                             className="btn ghost small"
