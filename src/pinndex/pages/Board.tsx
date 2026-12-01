@@ -39,6 +39,8 @@ import { STATUS_LABEL, type Job, type JobStatus, type PinnMember } from '../type
 
 type View = 'day' | 'week';
 const VIEW_KEY = 'pinn-board-view';
+/** A4: gemerkter Personen-Filter der Pinnwand ('all' | 'none' | user_id) */
+const PERSON_KEY = 'pinn-board-person';
 const KEEP = 'keep';
 
 function readView(): View {
@@ -143,6 +145,26 @@ export function Board() {
     });
     return out;
   }, [members, jobs, role, me.user_id, org.allow_open_pool]);
+
+  // A4 (Entscheid Team-Lead 01.12.2026): Personen-Filter wie in der App — „Alle“, „Nicht zugewiesen“, je Person; der
+  // Browser merkt sich die Wahl. Gibt es die Person nicht mehr (ausgetreten), gilt wieder „Alle“.
+  const [person, setPersonState] = useState<string>(() => {
+    try {
+      return localStorage.getItem(PERSON_KEY) ?? 'all';
+    } catch {
+      return 'all';
+    }
+  });
+  const setPerson = (p: string) => {
+    setPersonState(p);
+    try {
+      localStorage.setItem(PERSON_KEY, p);
+    } catch {
+      /* privates Fenster */
+    }
+  };
+  const personAktiv = person !== 'all' && lanes.some((l) => l.id === person) ? person : 'all';
+  const shownLanes = personAktiv === 'all' ? lanes : lanes.filter((l) => l.id === personAktiv);
 
   const hasRunning = jobs.some((j) => j.status === 'running');
   const now = useNow(hasRunning);
@@ -292,6 +314,19 @@ export function Board() {
         </div>
       </div>
 
+      {role !== 'worker' && lanes.length > 1 && (
+        <div className="pinn-chips pinn-person-filter" role="group" aria-label="Nach Person filtern">
+          <button type="button" className={`pinn-chip${personAktiv === 'all' ? ' on' : ''}`} aria-pressed={personAktiv === 'all'} onClick={() => setPerson('all')}>
+            Alle
+          </button>
+          {lanes.map((l) => (
+            <button key={l.id} type="button" className={`pinn-chip${personAktiv === l.id ? ' on' : ''}`} aria-pressed={personAktiv === l.id} onClick={() => setPerson(personAktiv === l.id ? 'all' : l.id)}>
+              {l.name}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="pinn-counts" role="group" aria-label="Nach Zustand filtern">
         {(['new', 'seen', 'running', 'paused', 'done'] as JobStatus[]).map((s) => (
           <button
@@ -320,8 +355,8 @@ export function Board() {
           lanes.length === 0 || (lanes.length === 1 && lanes[0].id === 'none' && members.filter((m) => m.role === 'worker' && m.active).length === 0 && jobs.length === 0) ? (
             <EmptyTeam canManage={canManage} />
           ) : (
-            <div ref={boardRef} className={`pinn-board view-${view}${drag ? ' dragging' : ''}`} style={{ '--lanes': lanes.length } as React.CSSProperties}>
-              {lanes.map((lane) => {
+            <div ref={boardRef} className={`pinn-board view-${view}${drag ? ' dragging' : ''}`} style={{ '--lanes': shownLanes.length } as React.CSSProperties}>
+              {shownLanes.map((lane) => {
                 const laneJobs = jobs.filter((j) => (lane.id === 'none' ? !j.assignee_id : j.assignee_id === lane.id));
                 const runningJob = laneJobs.find((j) => j.status === 'running');
                 const open = laneJobs.filter((j) => isOpen(j.status)).length;

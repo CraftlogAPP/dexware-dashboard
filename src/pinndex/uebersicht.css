@@ -493,3 +493,26 @@
     padding-bottom: 80px;
   }
 }
+
+/* A3: Probleme der letzten 7 Tage — ruhig, aber unübersehbar rot */
+.pinn-scope .pinn-probleme {
+  border: 1.5px solid color-mix(in oklab, var(--red) 70%, transparent);
+  background: color-mix(in oklab, var(--red) 10%, var(--surface, transparent));
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin: 0 0 14px;
+}
+.pinn-scope .pinn-probleme-kopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--red);
+  margin-bottom: 6px;
+}
+.pinn-scope .pinn-probleme ul {
+  margin: 0;
+  padding-left: 18px;
+}
+.pinn-scope .pinn-probleme li {
+  margin: 3px 0;
+}

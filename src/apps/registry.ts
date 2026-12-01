@@ -107,6 +107,11 @@ export interface AppConfig {
    */
   unlisted?: boolean;
   /**
+   * Eigenständige Marke (Laufzettel, A2 Entscheid Team-Lead 01.12.2026): Die Kopfzeile des Bereichs zeigt Logo und Namen
+   * der App als Marke, „von Dexware“ nur klein — statt „Dexware | <App> Dashboard“. Eigene Adresse erst später.
+   */
+  eigeneMarke?: boolean;
+  /**
    * Team-Plätze, wenn die App andere Stufen hat als der Standard (Team bis 50 / Team XL bis 100, Ersatzwert 20).
    * Ohne Angabe bleibt die Team-Seite wie bisher — nur Apps mit eigenem Modell setzen das (InstallateurDex: Team 3/5/10).
    */
@@ -509,6 +514,7 @@ export const APPS: AppConfig[] = [
     unlisted: true,
     // nicht im Suite-Abo (eigene Marke seit 11.11.2026, wie NOT_IN_SUITE in suite-status) — zählt nicht zu SUITE_APPS
     notInSuite: true,
+    eigeneMarke: true,
     emoji: '📋',
     // Farben wie die App (Bernstein auf Graphit, PinnDex/mobile)
     theme: { accent: '#F5B544', onAccent: '#1A1305', bg: '#121315' },

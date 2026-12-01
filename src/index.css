@@ -145,6 +145,14 @@ h3 {
   color: var(--muted);
   font-weight: 500;
 }
+/* Eigenständige Marke (Laufzettel): App-Name groß, „von Dexware“ klein */
+.brand.brand-eigen {
+  font-weight: 800;
+}
+.brand.brand-eigen .brand-sub {
+  font-size: 12.5px;
+  margin-left: -4px;
+}
 .site-header .spacer {
   flex: 1;
 }

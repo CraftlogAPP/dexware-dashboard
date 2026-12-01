@@ -3,7 +3,7 @@
 // alle paar Sekunden eine Karte weiter (gesehen → läuft → fertig). Nach dem Neuladen ist alles wie vorher.
 
 import type { PinnData, StatusExtra } from './data';
-import { addDays, canGetJobs, isMine, isOpen, newId, officeRuleMessage, startOfDay } from './logic';
+import { addDays, canGetJobs, isMine, isOpen, newId, officeRuleMessage, startOfDay, umhaengenGesperrt, UMHAENGEN_TEXT } from './logic';
 import type { Customer, Job, JobEvent, JobStatus, PinnMember, PinnOrg, PinnRole, ZeitAenderung, ZeitArt, ZeitBlock } from './types';
 import { seedZeit } from './zeit/demoZeit';
 import { grundOk } from './zeit/logic';
@@ -158,6 +158,19 @@ function seed(): Store {
   ev(b, 'seen', b.seen_at, 'u-lena');
   ev(b, 'start', b.started_at, 'u-lena', { lat: 48.53682, lng: 12.15248, acc: 9 });
   ev(b, 'done', b.finished_at, 'u-lena', { note: b.done_note });
+
+  // A3: gestern gemeldetes Problem — steht 7 Tage im roten Kasten der Übersicht
+  const pr = job({ id: 'demo-problem', title: 'Umwälzpumpe läuft nicht an', ...forCustomer(3), scheduled_at: at(-1, 10, 0), duration_min: 60, assignee_id: 'u-murat', status: 'done', urgent: false });
+  pr.seen_at = at(-1, 9, 40);
+  pr.started_at = at(-1, 10, 5);
+  pr.finished_at = at(-1, 11, 20);
+  pr.work_seconds = 75 * 60;
+  pr.done_note = 'Pumpe defekt, Ersatzteil nötig — bitte Angebot an den Kunden.';
+  pr.outcome = 'problem';
+  pr.updated_at = pr.finished_at;
+  ev(pr, 'seen', pr.seen_at, 'u-murat');
+  ev(pr, 'start', pr.started_at, 'u-murat');
+  ev(pr, 'done', pr.finished_at, 'u-murat', { note: pr.done_note });
 
   const cJob = job({ title: 'Heizung macht Geräusche', ...forCustomer(2), scheduled_at: at(0, 11, 0), duration_min: 90, assignee_id: 'u-lena', status: 'paused', note: 'Mieterin Frau Koch, 3. OG' });
   cJob.seen_at = ago(140);
@@ -416,6 +429,7 @@ export function createDemoStore(): DemoStore {
     },
     async saveJob(input, id) {
       if (!canManage()) throw new Error('Auftrag konnte nicht gespeichert werden: dafür fehlt dir die Berechtigung.');
+      if (id && umhaengenGesperrt(job(id), input.assignee_id)) throw new Error(UMHAENGEN_TEXT);
       assertAssignable(input.assignee_id, input.helper_ids, id ? job(id) : null);
       if (id) {
         const j = job(id);
@@ -455,6 +469,7 @@ export function createDemoStore(): DemoStore {
     async moveJob(id, patch) {
       if (!canManage()) throw new Error('Auftrag konnte nicht verschoben werden: dafür fehlt dir die Berechtigung.');
       const j = job(id);
+      if ('assignee_id' in patch && umhaengenGesperrt(j, patch.assignee_id)) throw new Error(UMHAENGEN_TEXT);
       if ('assignee_id' in patch) assertAssignable(patch.assignee_id, [], j);
       if ('assignee_id' in patch && patch.assignee_id !== j.assignee_id) {
         j.assignee_id = patch.assignee_id ?? null;
