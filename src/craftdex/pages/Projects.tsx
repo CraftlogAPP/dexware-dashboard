@@ -141,7 +141,7 @@ export function Projects() {
                       <th>Projekt</th>
                       <th>Bereich</th>
                       <th>Kunde</th>
-                      <th>Status</th>
+                      <th className="st">Status</th>
                       <th>Stunden</th>
                       <th>Budget</th>
                       <th>Frist</th>

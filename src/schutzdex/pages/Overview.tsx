@@ -108,7 +108,7 @@ export function Overview() {
                         <tr>
                           <th>Mitarbeiter</th>
                           <th>Unterweisung</th>
-                          <th>Stand</th>
+                          <th className="st">Stand</th>
                         </tr>
                       </thead>
                       <tbody>

@@ -104,7 +104,7 @@ export function Drivers() {
                     <th>Letzte Kontrolle</th>
                     <th>Fällig</th>
                     <th>Kontrolle</th>
-                    <th>Status</th>
+                    <th className="st">Status</th>
                     <th></th>
                   </tr>
                 </thead>

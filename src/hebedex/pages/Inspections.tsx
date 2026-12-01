@@ -268,7 +268,7 @@ export function Inspections() {
                       <th>Standort</th>
                       <th>Teil</th>
                       <th>Prüfart</th>
-                      <th>Ergebnis</th>
+                      <th className="st">Ergebnis</th>
                       <th>Geprüft von</th>
                       <th></th>
                     </tr>

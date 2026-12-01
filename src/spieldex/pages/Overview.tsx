@@ -133,7 +133,7 @@ export function Overview() {
                         <th>Zeitpunkt</th>
                         <th>Spielplatz</th>
                         <th>Kontrollart</th>
-                        <th>Ergebnis</th>
+                        <th className="st">Ergebnis</th>
                         <th>Kontrolliert von</th>
                       </tr>
                     </thead>

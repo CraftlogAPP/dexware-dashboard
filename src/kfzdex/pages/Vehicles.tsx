@@ -117,7 +117,7 @@ export function Vehicles() {
                     <th>Erstzulassung</th>
                     <th>Letzte UVV</th>
                     <th>UVV fällig</th>
-                    <th>Status</th>
+                    <th className="st">Status</th>
                     <th></th>
                   </tr>
                 </thead>

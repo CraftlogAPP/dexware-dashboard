@@ -117,7 +117,7 @@ export function VehicleDetail() {
                     <tr>
                       <th>Datum</th>
                       <th>Prüfer</th>
-                      <th>Ergebnis</th>
+                      <th className="st">Ergebnis</th>
                       <th>Checkliste</th>
                       <th>Mängel</th>
                     </tr>

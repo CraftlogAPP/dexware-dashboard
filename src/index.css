@@ -807,6 +807,27 @@ tbody tr:hover {
 tbody tr:last-child td {
   border-bottom: none;
 }
+/* Handy (C1 #2, Qualitätsrunde 01.12.2026): Die Status-Spalte einer breiten Tabelle (th.st) bleibt am rechten Rand
+   stehen, statt erst nach seitlichem Wischen sichtbar zu werden (390 px: PrüfDex „Fällige Prüfungen“ u. a.). :has()
+   überträgt die Markierung des Kopfes auf alle Zellen derselben Spalte; die übrigen Spalten gleiten beim Wischen
+   darunter durch. Passt die Tabelle ganz auf den Schirm, ändert sich nichts. */
+@media (max-width: 640px) {
+  .table-wrap table:has(> thead > tr > th.st:nth-child(2)) tr > :nth-child(2),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(3)) tr > :nth-child(3),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(4)) tr > :nth-child(4),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(5)) tr > :nth-child(5),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(6)) tr > :nth-child(6),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(7)) tr > :nth-child(7),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(8)) tr > :nth-child(8),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(9)) tr > :nth-child(9),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(10)) tr > :nth-child(10) {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--surface2);
+    box-shadow: -12px 0 12px -12px rgba(0, 0, 0, 0.55);
+  }
+}
 
 /* ---------- Formulare, Knöpfe ---------- */
 label.field {

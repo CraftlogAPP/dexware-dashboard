@@ -139,7 +139,7 @@ export function Overview() {
                         <th>Fahrzeug</th>
                         <th>Kategorie</th>
                         <th>km</th>
-                        <th>Status</th>
+                        <th className="st">Status</th>
                       </tr>
                     </thead>
                     <tbody>

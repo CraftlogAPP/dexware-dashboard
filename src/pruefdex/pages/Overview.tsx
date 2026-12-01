@@ -118,7 +118,7 @@ export function Overview() {
                           <th>Kunde/Standort</th>
                           <th>Letzte Prüfung</th>
                           <th>Nächste Prüfung</th>
-                          <th>Status</th>
+                          <th className="st">Status</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -166,7 +166,7 @@ export function Overview() {
                       <tr>
                         <th>Datum</th>
                         <th>Gerät</th>
-                        <th>Ergebnis</th>
+                        <th className="st">Ergebnis</th>
                       </tr>
                     </thead>
                     <tbody>

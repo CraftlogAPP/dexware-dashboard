@@ -77,7 +77,7 @@ export function Overview() {
                         <tr>
                           <th>Projekt</th>
                           <th>Kunde</th>
-                          <th>Status</th>
+                          <th className="st">Status</th>
                           <th>Frist</th>
                         </tr>
                       </thead>
@@ -123,7 +123,7 @@ export function Overview() {
                       <tr>
                         <th>Projekt</th>
                         <th>Kunde</th>
-                        <th>Status</th>
+                        <th className="st">Status</th>
                         <th>Stunden</th>
                         <th>Aktualisiert</th>
                       </tr>

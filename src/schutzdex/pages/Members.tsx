@@ -114,7 +114,7 @@ export function Members() {
                     <th>Eintritt</th>
                     <th>Unterweisungen</th>
                     <th>Letzter Nachweis</th>
-                    <th>Status</th>
+                    <th className="st">Status</th>
                     <th></th>
                   </tr>
                 </thead>

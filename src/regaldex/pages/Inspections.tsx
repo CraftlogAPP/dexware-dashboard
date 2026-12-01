@@ -222,7 +222,7 @@ export function Inspections() {
                       <th>Zeitpunkt</th>
                       <th>Lager</th>
                       <th>Inspektionsart</th>
-                      <th>Ergebnis</th>
+                      <th className="st">Ergebnis</th>
                       <th>Kontrolliert von</th>
                       <th></th>
                     </tr>

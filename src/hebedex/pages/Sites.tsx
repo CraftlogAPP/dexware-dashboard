@@ -103,7 +103,7 @@ export function Sites() {
                     <th>Teil</th>
                     <th>Letzte Prüfung</th>
                     <th>Offene Mängel</th>
-                    <th>Status</th>
+                    <th className="st">Status</th>
                     <th></th>
                   </tr>
                 </thead>

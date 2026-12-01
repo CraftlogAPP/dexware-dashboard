@@ -182,7 +182,7 @@ export function SiteDetail() {
                       <th>Antrieb</th>
                       <th>Hersteller</th>
                       <th>Baujahr / Maße</th>
-                      <th>Status</th>
+                      <th className="st">Status</th>
                       <th></th>
                     </tr>
                   </thead>
@@ -300,7 +300,7 @@ export function SiteDetail() {
                         <th>Mangel</th>
                         <th>Tor</th>
                         <th>Einstufung</th>
-                        <th>Status</th>
+                        <th className="st">Status</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -344,7 +344,7 @@ export function SiteDetail() {
                       <th>Zeitpunkt</th>
                       <th>Tor</th>
                       <th>Prüfart</th>
-                      <th>Ergebnis</th>
+                      <th className="st">Ergebnis</th>
                       <th>GPS</th>
                       <th>Geprüft von</th>
                     </tr>

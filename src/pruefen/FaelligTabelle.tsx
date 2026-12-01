@@ -35,7 +35,7 @@ export function FaelligTabelle<U>({ due, limit = 8 }: { due: DueOverview<U>; lim
             <tr>
               <th>{due.nameHeader}</th>
               <th>{due.placeHeader}</th>
-              <th>{due.mainTitle}</th>
+              <th className="st">{due.mainTitle}</th>
               {due.secondTitle && <th>{due.secondTitle}</th>}
             </tr>
           </thead>

@@ -145,7 +145,7 @@ export function Overview() {
                         <th>Objekt</th>
                         <th>Tor</th>
                         <th>Prüfart</th>
-                        <th>Ergebnis</th>
+                        <th className="st">Ergebnis</th>
                         <th>Geprüft von</th>
                       </tr>
                     </thead>

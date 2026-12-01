@@ -149,7 +149,7 @@ export function Devices() {
                       <th>Schutzklasse</th>
                       <th>Kunde/Standort</th>
                       <th>Nächste Prüfung</th>
-                      <th>Status</th>
+                      <th className="st">Status</th>
                       <th></th>
                     </tr>
                   </thead>

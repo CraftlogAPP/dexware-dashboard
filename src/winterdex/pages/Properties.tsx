@@ -130,7 +130,7 @@ export function Properties() {
                     <th>Auftraggeber</th>
                     <th>Pflichtzeiten</th>
                     <th>Letzter Einsatz</th>
-                    <th>Status</th>
+                    <th className="st">Status</th>
                     <th></th>
                   </tr>
                 </thead>

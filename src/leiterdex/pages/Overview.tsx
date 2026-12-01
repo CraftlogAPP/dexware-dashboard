@@ -135,7 +135,7 @@ export function Overview() {
                         <th>Standort</th>
                         <th>Leiter</th>
                         <th>Prüfart</th>
-                        <th>Ergebnis</th>
+                        <th className="st">Ergebnis</th>
                         <th>Geprüft von</th>
                       </tr>
                     </thead>

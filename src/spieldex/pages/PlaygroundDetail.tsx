@@ -141,7 +141,7 @@ export function PlaygroundDetail() {
                       <th>Kategorie</th>
                       <th>Hersteller</th>
                       <th>Baujahr</th>
-                      <th>Status</th>
+                      <th className="st">Status</th>
                       <th></th>
                     </tr>
                   </thead>
@@ -224,7 +224,7 @@ export function PlaygroundDetail() {
                         <th>Mangel</th>
                         <th>Ort / Gerät</th>
                         <th>Schweregrad</th>
-                        <th>Status</th>
+                        <th className="st">Status</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -269,7 +269,7 @@ export function PlaygroundDetail() {
                     <tr>
                       <th>Zeitpunkt</th>
                       <th>Kontrollart</th>
-                      <th>Ergebnis</th>
+                      <th className="st">Ergebnis</th>
                       <th>GPS</th>
                       <th>Kontrolliert von</th>
                     </tr>

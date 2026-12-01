@@ -101,7 +101,7 @@ export function DeviceDetail() {
                   <thead>
                     <tr>
                       <th>Datum</th>
-                      <th>Ergebnis</th>
+                      <th className="st">Ergebnis</th>
                       <th>Nächste Fälligkeit</th>
                       <th>Geprüft von</th>
                       <th>Notizen</th>

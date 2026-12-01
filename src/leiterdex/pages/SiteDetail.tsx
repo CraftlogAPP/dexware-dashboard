@@ -180,7 +180,7 @@ export function SiteDetail() {
                       <th>Material</th>
                       <th>Hersteller</th>
                       <th>Maße</th>
-                      <th>Status</th>
+                      <th className="st">Status</th>
                       <th></th>
                     </tr>
                   </thead>
@@ -298,7 +298,7 @@ export function SiteDetail() {
                         <th>Mangel</th>
                         <th>Leiter</th>
                         <th>Gefährdung</th>
-                        <th>Status</th>
+                        <th className="st">Status</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -342,7 +342,7 @@ export function SiteDetail() {
                       <th>Zeitpunkt</th>
                       <th>Leiter</th>
                       <th>Prüfart</th>
-                      <th>Ergebnis</th>
+                      <th className="st">Ergebnis</th>
                       <th>GPS</th>
                       <th>Geprüft von</th>
                     </tr>

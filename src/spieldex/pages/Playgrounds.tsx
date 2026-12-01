@@ -119,7 +119,7 @@ export function Playgrounds() {
                     <th>Betreiber</th>
                     <th>Letzte Kontrolle</th>
                     <th>Offene Mängel</th>
-                    <th>Status</th>
+                    <th className="st">Status</th>
                     <th></th>
                   </tr>
                 </thead>

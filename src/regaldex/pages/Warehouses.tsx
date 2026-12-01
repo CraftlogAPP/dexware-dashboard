@@ -119,7 +119,7 @@ export function Warehouses() {
                     <th>Betreiber</th>
                     <th>Letzte Inspektion</th>
                     <th>Offene Schäden</th>
-                    <th>Status</th>
+                    <th className="st">Status</th>
                     <th></th>
                   </tr>
                 </thead>
