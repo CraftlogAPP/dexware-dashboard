@@ -107,7 +107,7 @@ export function seedZeit(orgId: string, members: PinnMember[], jobs: Job[]): { z
       const f2 = 15 + ((n * 5) % 20);
       const a2 = lang ? 380 : 175 + ((n * 11) % 70);
       // Kunde ohne passende Beispielkarte: nur der Name (wie ein Block, dessen Karte gelöscht wurde)
-      const k = (i: number) => (dayJobs[i] ? {} : { kunde: kundenNamen[(n + i * 3) % kundenNamen.length] });
+      const k = (i: number) => (dayJobs[i] ? {} : { kunde: kundenNamen[(werktag * 3 + leute.indexOf(uid) * 2 + i) % kundenNamen.length] });
       let t = start;
       const f1 = block(uid, 'fahrt', t, (t += (20 + (n % 3) * 8) * MIN));
       const k1 = block(uid, 'auftrag', t, (t += a1 * MIN), dayJobs[0] ?? null, k(0));
