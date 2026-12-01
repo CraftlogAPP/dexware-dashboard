@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import { NavLink, Outlet, Route, Routes } from 'react-router-dom';
-import { BookOpenCheck, CreditCard, LayoutDashboard, ListChecks, PenLine, Users } from 'lucide-react';
+import { BookOpenCheck, CreditCard, LayoutDashboard, ListChecks, PenLine, Users, MessageSquare } from 'lucide-react';
 import type { AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
 import { useAppAuth } from '../auth/AppAuthContext';
@@ -20,6 +20,8 @@ import { VorOrtSwitch } from '../pruefen/ModeSwitch';
 import { useHomeScreenIcon } from '../pruefen/homeScreen';
 import { SdVorOrtScope } from './vorOrt/Scope';
 import { SdVorOrt, type SdVorOrtPages } from './vorOrt/SdVorOrt';
+import { FeedbackForm } from '../components/FeedbackForm';
+import { ZENTRAL_FEEDBACK_FREI, zentralImMenue } from '../lib/feedbackZentral';
 
 // „Vor Ort“ mit Beispieldaten — nur im Dev-Server (/app/schutzdex/vor-ort?demo), fehlt im Produktions-Build.
 const VorOrtDemo = import.meta.env.DEV
@@ -68,6 +70,8 @@ export function SchutzdexArea({ app }: { app: AppConfig }) {
               <Route path="zuweisungen" element={<Assignments />} />
               <Route path="nachweise" element={<Completions />} />
               <Route path="abo" element={<AboPage />} />
+              {/* „Fehler melden“ über app-feedback: vorbereitet — Seite nur im Dev-Server, bis ZENTRAL_FEEDBACK_FREI (lib/feedbackZentral.ts) */}
+              {(ZENTRAL_FEEDBACK_FREI || import.meta.env.DEV) && <Route path="rueckmeldung" element={<FeedbackForm zentral />} />}
             </Route>
           </Routes>
         </OrgGate>
@@ -98,6 +102,9 @@ function Shell() {
         )}
         <NavLink to={`${base}/nachweise`}><PenLine className="i" aria-hidden /> Nachweise</NavLink>
         <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
+        {zentralImMenue(app.id) && (
+          <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden /> Fehler melden</NavLink>
+        )}
         <div className="nav-footer">
           {data && (
             <>
