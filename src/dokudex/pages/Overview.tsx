@@ -4,7 +4,7 @@ import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDate } from '../../lib/format';
 import { fetchDocumentSummaries, fetchProjects } from '../api';
 import { TypeBadge } from '../badges';
-import { formatDay } from '../deadlineDate.js';
+import { formatDay } from '../deadlineDate';
 import { naechsteFristen } from '../fristen';
 import type { DocumentSummary, Project } from '../types';
 

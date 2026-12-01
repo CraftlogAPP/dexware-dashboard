@@ -1,7 +1,7 @@
 // „Nächste Fristen“ wie die Startseite der DokuDex-App (HomeScreen upcoming): je Dokument die erkannten Frist-Daten
 // (deadlineDate.js = Kopie aus der App), nur ab heute (lokale Mitternacht), früheste zuerst. Bezug für Texte ohne Jahr
 // ist das Anlagedatum des Dokuments — wie in der App. Getestet in tests/dokudex-fristen.test.mjs.
-import { describeDeadlines } from './deadlineDate.js';
+import { describeDeadlines } from './deadlineDate';
 import type { DocumentSummary } from './types';
 
 export interface KommendeFrist {

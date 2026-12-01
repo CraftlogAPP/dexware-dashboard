@@ -1,3 +1,16 @@
+// Fristen-Datum aus dem Fristen-Text — aus der DokuDex-App übernommen (DokuDex/src/services/deadlineDate.js), nur mit
+// TypeScript-Typen. Das Dashboard zeigt so dieselben „nächsten Fristen“ wie die Startseite der App (HomeScreen: erkanntes
+// Datum ab heute, früheste zuerst). Logik nur in der App ändern und hierher übernehmen; tests/dokudex-fristen.test.mjs
+// vergleicht beide Fassungen an vielen Beispielen Wert für Wert.
+
+/** Ein gefundenes Datum im Text */
+interface Fund {
+  index: number;
+  end: number;
+  date: Date;
+  guessed: boolean;
+}
+
 // Fristdatum aus einem Fristtext der KI lesen — REINE Funktionen (keine Importe, mit node testbar).
 //
 // Grundsatz: lieber zu früh erinnern als zu spät, und lieber „kein Datum erkannt“ sagen als raten.
@@ -12,7 +25,7 @@
 //    ab dem Bezugstag (bis 31 Tage zurück bleibt es im selben Jahr).
 //  - Schrägstrich-Daten nur, wenn eindeutig (13/01/2025, 01/15/2025); 03/04/2025 → nicht erkannt.
 
-const MONTHS = {
+const MONTHS: Record<string, number> = {
   januar: 1, january: 1, jänner: 1, jaenner: 1, jan: 1,
   februar: 2, february: 2, feber: 2, feb: 2,
   märz: 3, maerz: 3, march: 3, mrz: 3, mar: 3,
@@ -33,31 +46,31 @@ const END_WORDS = /(\bbis\b|sp(?:ä|ae)testens|f(?:ä|ae)llig|\bendet\b|\bablauf
 const START_WORDS = /(\bvom\b|\bab\b|\bseit\b|\bbeginn\w*|\bdatiert\b|\bausgestellt\b|\beingegangen\b|\berhalten\b|rechnungsdatum|\bfrom\b|\bsince\b|\bdated\b|\bstart\w*|\breceived\b|\bissued\b|invoice date)[^0-9]{0,14}$/i;
 const RANGE_BEFORE = /(?:[–—-]|\bbis\b|\bto\b|\buntil\b)\s*(?:zum\s+|the\s+)?$/i;
 
-const pad = (n) => String(n).padStart(2, '0');
+const pad = (n: number) => String(n).padStart(2, '0');
 
 // Lokaler Kalendertag oder null (kein Rollen: 31.02. → null).
-export function makeDate(y, m, d) {
+export function makeDate(y: number, m: number, d: number): Date | null {
   if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return null;
   if (y < 1990 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
   const dt = new Date(y, m - 1, d);
   return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d ? dt : null;
 }
 
-export function isoOf(date) {
+export function isoOf(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 // 'YYYY-MM-DD' (streng) → lokaler Kalendertag oder null.
-export function parseIsoDay(s) {
+export function parseIsoDay(s: unknown): Date | null {
   if (typeof s !== 'string') return null;
   const m = s.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
   return m ? makeDate(Number(m[1]), Number(m[2]), Number(m[3])) : null;
 }
 
-const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
 // Datum ohne Jahr: nächstes Vorkommen ab dem Bezugstag (bis 31 Tage zurück = selbes Jahr).
-function withGuessedYear(m, d, ref) {
+function withGuessedYear(m: number, d: number, ref: Date): Date | null {
   const floor = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() - 31);
   for (let y = ref.getFullYear(); y <= ref.getFullYear() + 4; y++) {
     const dt = makeDate(y, m, d);
@@ -67,15 +80,15 @@ function withGuessedYear(m, d, ref) {
 }
 
 // Alle Datumsangaben im Text: [{ index, end, date, guessed }], nach Position sortiert, ohne Überlappung.
-export function findDates(text, ref = new Date()) {
+export function findDates(text: string, ref: Date = new Date()): Fund[] {
   if (typeof text !== 'string' || !text) return [];
-  const found = [];
-  const add = (index, len, date, guessed = false) => {
+  const found: Fund[] = [];
+  const add = (index: number, len: number, date: Date | null, guessed = false) => {
     if (date) found.push({ index, end: index + len, date, guessed });
   };
-  const digitBefore = (i) => i > 0 && /\d/.test(text[i - 1]);
-  const year = (s) => (s.length === 2 ? 2000 + Number(s) : Number(s));
-  let m;
+  const digitBefore = (i: number) => i > 0 && /\d/.test(text[i - 1]);
+  const year = (s: string) => (s.length === 2 ? 2000 + Number(s) : Number(s));
+  let m: RegExpExecArray | null;
 
   // 2025-01-15
   const iso = /(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)/g;
@@ -134,7 +147,7 @@ export function findDates(text, ref = new Date()) {
   }
 
   found.sort((a, b) => a.index - b.index || b.end - a.end);
-  const out = [];
+  const out: Fund[] = [];
   for (const f of found) {
     if (out.length && f.index < out[out.length - 1].end) continue; // überlappt mit dem vorherigen Treffer
     out.push(f);
@@ -142,16 +155,16 @@ export function findDates(text, ref = new Date()) {
   return out;
 }
 
-const lastPos = (re, s) => {
+const lastPos = (re: RegExp, s: string): number => {
   const m = s.match(re);
-  return m ? m.index : -1;
+  return m ? (m.index ?? -1) : -1;
 };
 
 // Das früheste Datum, das am Bezugstag noch nicht vorbei ist; sonst das späteste.
-function pickConservative(dates, ref) {
+function pickConservative(dates: Date[], ref: Date): Date | null {
   if (!dates.length) return null;
   const today = dayStart(ref);
-  const sorted = [...dates].sort((a, b) => a - b);
+  const sorted = [...dates].sort((a, b) => a.getTime() - b.getTime());
   return sorted.find((d) => d >= today) || sorted[sorted.length - 1];
 }
 
@@ -162,12 +175,15 @@ function pickConservative(dates, ref) {
  *             Kalendertag ist; weicht es vom Datum im Text ab, gilt das frühere noch nicht verstrichene.
  * Rückgabe { date: Date|null, source: 'text'|'ai'|null, guessedYear: boolean }
  */
-export function parseDeadlineDate(text, opts = {}) {
+export function parseDeadlineDate(
+  text: string,
+  opts: { ref?: Date; aiDate?: unknown } = {},
+): { date: Date | null; source: 'text' | 'ai' | null; guessedYear: boolean } {
   const ref = opts.ref instanceof Date && !isNaN(opts.ref.getTime()) ? opts.ref : new Date();
   const tokens = findDates(text, ref);
 
   // Rolle je Datum: 'end' (Fristende), 'start' (Beginn/Briefdatum) oder null.
-  const roles = tokens.map((t, i) => {
+  const roles: ('end' | 'start' | null)[] = tokens.map((t, i) => {
     const from = Math.max(i > 0 ? tokens[i - 1].end : 0, t.index - 40);
     const before = text.slice(from, t.index);
     const e = lastPos(END_WORDS, before);
@@ -209,7 +225,7 @@ export function parseDeadlineDate(text, opts = {}) {
  * nicht: heute 9 Uhr (falls noch nicht 9), sonst morgen 9 Uhr, und ist die Frist HEUTE: in einer Minute.
  * Rückgabe { at: Date, kind: 'early'|'soon' } oder null (Frist vorbei).
  */
-export function reminderTimeFor(date, now = new Date()) {
+export function reminderTimeFor(date: Date, now: Date = new Date()): { at: Date; kind: 'early' | 'soon' } | null {
   if (!(date instanceof Date) || isNaN(date.getTime())) return null;
   const y = date.getFullYear();
   const mo = date.getMonth();
@@ -228,7 +244,7 @@ export function reminderTimeFor(date, now = new Date()) {
 // Ganze Kalendertage vom Erinnerungstag bis zum Fristtag (0 = Frist am selben Tag). Für den Titel der Erinnerung
 // („Frist heute / morgen / in N Tagen“, Mitteilungs-Paket M12): vorher stand immer „Frist in 3 Tagen“, auch wenn die
 // Erinnerung bei naher Frist erst am Fristtag kam. Kalendertage statt 24-h-Blöcke (sommerzeitfest).
-export function daysUntilDeadline(date, at) {
+export function daysUntilDeadline(date: Date, at: Date): number | null {
   if (!(date instanceof Date) || isNaN(date.getTime()) || !(at instanceof Date) || isNaN(at.getTime())) return null;
   const a = Date.UTC(at.getFullYear(), at.getMonth(), at.getDate());
   const b = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
@@ -238,18 +254,21 @@ export function daysUntilDeadline(date, at) {
 const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // „15.01.2025“ (de) bzw. „15 Jan 2025“ (en, unmissverständlich) — ohne Intl, überall gleich.
-export function formatDay(date, language = 'de') {
+export function formatDay(date: Date, language = 'de'): string {
   if (!(date instanceof Date) || isNaN(date.getTime())) return '';
   if (language === 'en') return `${date.getDate()} ${EN_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
   return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`;
 }
 
 // Für die Anzeige: je Frist das erkannte Datum. [{ text, date, guessedYear }]
-export function describeDeadlines(analysis, ref = new Date()) {
+export function describeDeadlines(
+  analysis: { deadlines?: unknown; deadlineDates?: unknown } | null | undefined,
+  ref: Date = new Date(),
+): { text: string; date: Date | null; guessedYear: boolean }[] {
   const list = Array.isArray(analysis?.deadlines) ? analysis.deadlines : [];
   const ai = Array.isArray(analysis?.deadlineDates) ? analysis.deadlineDates : [];
-  return list.map((text, i) => {
+  return list.map((text: unknown, i: number) => {
     const r = parseDeadlineDate(typeof text === 'string' ? text : '', { ref, aiDate: ai[i] });
-    return { text, date: r.date, guessedYear: r.guessedYear };
+    return { text: typeof text === 'string' ? text : '', date: r.date, guessedYear: r.guessedYear };
   });
 }
