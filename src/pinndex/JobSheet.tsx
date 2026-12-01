@@ -2,7 +2,8 @@
 // Zustand nur über data.setStatus (RPC job_set_status), Zeit-Korrektur nur über data.fixTime (RPC job_fix_time).
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { Ban, CalendarClock, Check, Clock, History, MapPin, Navigation, Pause, Pencil, Phone, Play, Save, Siren, StickyNote, Timer, UserRound } from 'lucide-react';
+import { Ban, CalendarClock, Camera, Check, Clock, History, MapPin, Navigation, Pause, Pencil, Phone, Play, Save, Siren, StickyNote, Timer, Trash2, UserRound } from 'lucide-react';
+import { fotoFuerSpeicher } from './fotoWeb';
 import { useSearchParams } from 'react-router-dom';
 import { LoadGuard, useAsync } from '../components/ui';
 import type { GeoPoint } from './geocode';
@@ -174,7 +175,7 @@ function DetailBody({
   onChanged: () => void;
   onClose: () => void;
 }) {
-  const { data, role, me } = usePinn();
+  const { data, role, me, org } = usePinn();
   const { job, events } = d;
   const lastRun = [...events].reverse().find((e) => e.kind === 'start' || e.kind === 'resume')?.at ?? null;
   const now = useNow(job.status === 'running');
@@ -213,6 +214,31 @@ function DetailBody({
     });
   }
 
+  // Web-Parität (Qualitäts-Funde 01.12.): Chef/Büro können wie in der App pausieren, fertig melden, löschen und Fotos anhängen.
+  // Starten/Weiter wie die App nur, wer arbeiten darf (Büro startet keine Arbeit — Server: „office cannot start work“).
+  const canWork = mine || canManage;
+  const canStart = canWork && role !== 'dispatcher';
+  const fuerAndere = canWork && !mine;
+  const zeitAn = (org as { zeit_an?: boolean }).zeit_an === true;
+  function deleteJob() {
+    if (!window.confirm(`„${job.title}“ löschen? Die Karte verschwindet von der Pinnwand und beim Monteur. Der Verlauf bleibt erhalten.`)) return;
+    void run(async () => {
+      await data.deleteJob(job.id);
+      onClose();
+    });
+  }
+  const fileRef = useRef<HTMLInputElement>(null);
+  function fotosGewaehlt(list: FileList | null) {
+    const files = Array.from(list ?? []);
+    if (!files.length) return;
+    void run(async () => {
+      const blobs: Blob[] = [];
+      for (const f of files) blobs.push(await fotoFuerSpeicher(f));
+      await data.addJobPhotos(job.id, blobs);
+    });
+    if (fileRef.current) fileRef.current.value = '';
+  }
+
   const sched = job.scheduled_at ? new Date(job.scheduled_at) : null;
   const helpers = (job.helper_ids ?? []).filter(Boolean);
 
@@ -236,14 +262,19 @@ function DetailBody({
             <Ban className="i" aria-hidden /> Absagen
           </button>
         )}
+        {canManage && (
+          <button type="button" className="btn ghost small pinn-danger" onClick={deleteJob} disabled={busy}>
+            <Trash2 className="i" aria-hidden /> Löschen
+          </button>
+        )}
       </div>
 
       {error && <div className="error-box">{error}</div>}
 
-      {/* Monteur: große Knöpfe je Zustand (wie in der App) */}
-      {role === 'worker' && mine && isOpen(job.status) && !finishing && (
+      {/* Große Knöpfe je Zustand (wie in der App): Monteur für eigene Karten, Chef/Büro für alle (Büro ohne Starten) */}
+      {canWork && isOpen(job.status) && !finishing && (job.status === 'running' || job.status === 'paused' || canStart) && (
         <div className="pinn-bigbtns">
-          {(job.status === 'new' || job.status === 'seen') && (
+          {canStart && (job.status === 'new' || job.status === 'seen') && (
             <button type="button" className="btn pinn-go" disabled={busy} onClick={() => void setStatus('running')}>
               <Play className="i" aria-hidden /> Arbeit starten
             </button>
@@ -253,7 +284,7 @@ function DetailBody({
               <Pause className="i" aria-hidden /> Pause
             </button>
           )}
-          {job.status === 'paused' && (
+          {job.status === 'paused' && canStart && (
             <button type="button" className="btn pinn-go" disabled={busy} onClick={() => void setStatus('running')}>
               <Play className="i" aria-hidden /> Weiter
             </button>
@@ -264,6 +295,12 @@ function DetailBody({
             </button>
           )}
         </div>
+      )}
+      {fuerAndere && zeitAn && (job.status === 'running' || job.status === 'paused') && !finishing && (
+        <p className="muted small">
+          Für {name(job.assignee_id)}: Pause und Fertig ändern nur den Auftrag. Die Arbeitszeit der Person stempelt die App — ein vergessenes Ende
+          tragt ihr unter „Arbeitszeit“ nach (mit Grund).
+        </p>
       )}
       {finishing && <FinishPanel busy={busy} onCancel={() => setFinishing(false)} onDone={(note, outcome) => void setStatus('done', { note, outcome }).then(() => setFinishing(false))} />}
 
@@ -309,14 +346,14 @@ function DetailBody({
             {arrived && <div className="pinn-pinhint ok">angekommen {hhmm(arrived.at)} (Standort beim Start)</div>}
             {job.lat == null && (
               <div className="pinn-pinhint">
-                Adresse nicht gefunden – Pin fehlt
+                Noch kein Pin auf der Karte
                 {canManage && (
                   <button type="button" className="pinn-linkbtn" disabled={busy} onClick={() => void run(async () => {
                     const p = await data.geocode(job.address!, true);
-                    if (!p) throw new Error('Adresse weiterhin nicht gefunden — bitte genauer schreiben (Straße Hausnummer, PLZ Ort) unter „Bearbeiten“.');
+                    if (!p) throw new Error('Adresse nicht gefunden — bitte genauer schreiben (Straße Hausnummer, PLZ Ort) unter „Bearbeiten“.');
                     await data.setJobPos(job.id, p);
                   })}>
-                    erneut suchen
+                    Adresse suchen
                   </button>
                 )}
               </div>
@@ -340,11 +377,19 @@ function DetailBody({
         </section>
       )}
 
-      {(d.photos.length > 0 || d.results.length > 0) && (
+      {(d.photos.length > 0 || d.results.length > 0 || canManage) && (
         <section className="pinn-block">
           <h3>Fotos</h3>
           {d.photos.length > 0 && <Photos title="Vom Chef" urls={d.photos} />}
           {d.results.length > 0 && <Photos title="Vom Monteur" urls={d.results} />}
+          {canManage && (job.photos ?? []).length < 6 && job.status !== 'canceled' && (
+            <>
+              <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => fotosGewaehlt(e.target.files)} />
+              <button type="button" className="btn ghost small" disabled={busy} onClick={() => fileRef.current?.click()}>
+                <Camera className="i" aria-hidden /> {busy ? 'Lädt …' : `Fotos hinzufügen (${(job.photos ?? []).length}/6)`}
+              </button>
+            </>
+          )}
         </section>
       )}
 
