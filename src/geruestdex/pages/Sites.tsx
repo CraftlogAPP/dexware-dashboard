@@ -61,6 +61,8 @@ export function Sites() {
   }, [client]);
 
   const { data: org } = useOrg();
+  // Orte und Einheiten anlegen/ändern darf nur der Inhaber (RLS user_owner_org_ids — auch nicht der Verwalter)
+  const isOwner = org?.role === 'owner';
   // Import nur für den Inhaber (Server-Regel: Orte und Bestand legt nur er an) und nicht in „Vor Ort“ (Handy)
   const inVorOrt = useContext(PruefCtx) !== null;
   const canImport = org?.role === 'owner' && !inVorOrt;
@@ -93,9 +95,11 @@ export function Sites() {
               <FileUp className="i" aria-hidden /> Baustellen importieren
             </Link>
           )}
-          <button className="btn" onClick={() => void onAdd()} disabled={checking}>
-            ＋ Baustelle anlegen
-          </button>
+          {isOwner && (
+            <button className="btn" onClick={() => void onAdd()} disabled={checking}>
+              ＋ Baustelle anlegen
+            </button>
+          )}
         </div>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
@@ -152,12 +156,14 @@ export function Sites() {
                           <StatusBadge active={s.active} />
                         </td>
                         <td>
-                          <button
-                            className="btn ghost small"
-                            onClick={() => setEditing(s)}
-                          >
-                            Bearbeiten
-                          </button>
+                          {isOwner && (
+                            <button
+                              className="btn ghost small"
+                              onClick={() => setEditing(s)}
+                            >
+                              Bearbeiten
+                            </button>
+                          )}
                         </td>
                       </tr>
                     );

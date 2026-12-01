@@ -59,6 +59,8 @@ export function Warehouses() {
   }, [client]);
 
   const { data: org } = useOrg();
+  // Orte und Einheiten anlegen/ändern darf nur der Inhaber (RLS user_owner_org_ids — auch nicht der Verwalter)
+  const isOwner = org?.role === 'owner';
   // Import nur für den Inhaber (Server-Regel: Orte und Bestand legt nur er an) und nicht in „Vor Ort“ (Handy)
   const inVorOrt = useContext(PruefCtx) !== null;
   const canImport = org?.role === 'owner' && !inVorOrt;
@@ -91,9 +93,11 @@ export function Warehouses() {
               <FileUp className="i" aria-hidden /> Lager importieren
             </Link>
           )}
-          <button className="btn" onClick={() => void onAdd()} disabled={checking}>
-            ＋ Lager anlegen
-          </button>
+          {isOwner && (
+            <button className="btn" onClick={() => void onAdd()} disabled={checking}>
+              ＋ Lager anlegen
+            </button>
+          )}
         </div>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
@@ -145,9 +149,11 @@ export function Warehouses() {
                           <StatusBadge active={w.active} />
                         </td>
                         <td>
-                          <button className="btn ghost small" onClick={() => setEditing(w)}>
-                            Bearbeiten
-                          </button>
+                          {isOwner && (
+                            <button className="btn ghost small" onClick={() => setEditing(w)}>
+                              Bearbeiten
+                            </button>
+                          )}
                         </td>
                       </tr>
                     );

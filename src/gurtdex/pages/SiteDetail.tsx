@@ -38,6 +38,8 @@ export function SiteDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
   const { data: org } = useOrg();
+  // Orte und Einheiten anlegen/ändern darf nur der Inhaber (RLS user_owner_org_ids — auch nicht der Verwalter)
+  const isOwner = org?.role === 'owner';
   const [editingItem, setEditingItem] = useState<
     PsaItem | 'new' | null
   >(null);
@@ -118,12 +120,14 @@ export function SiteDetail() {
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                 <h1 style={{ marginBottom: 0 }}>{site.name}</h1>
-                <button
-                  className="btn ghost small"
-                  onClick={() => setEditingSite(true)}
-                >
-                  Standort bearbeiten
-                </button>
+                {isOwner && (
+                  <button
+                    className="btn ghost small"
+                    onClick={() => setEditingSite(true)}
+                  >
+                    Standort bearbeiten
+                  </button>
+                )}
               </div>
               <StatusBadge active={site.active} />
             </div>
@@ -162,9 +166,11 @@ export function SiteDetail() {
 
             <div className="section-head">
               <h2>PSA-Artikel ({items.length})</h2>
-              <button className="btn small" onClick={() => void onAddItem()} disabled={checking}>
-                ＋ Artikel anlegen
-              </button>
+              {isOwner && (
+                <button className="btn small" onClick={() => void onAddItem()} disabled={checking}>
+                  ＋ Artikel anlegen
+                </button>
+              )}
             </div>
             {items.length === 0 ? (
               <div className="card empty">Noch keine PSA-Artikel erfasst.</div>
@@ -212,12 +218,14 @@ export function SiteDetail() {
                             )}
                           </td>
                           <td>
-                            <button
-                              className="btn ghost small"
-                              onClick={() => setEditingItem(e)}
-                            >
-                              Bearbeiten
-                            </button>
+                            {isOwner && (
+                              <button
+                                className="btn ghost small"
+                                onClick={() => setEditingItem(e)}
+                              >
+                                Bearbeiten
+                              </button>
+                            )}
                           </td>
                         </tr>
                       );

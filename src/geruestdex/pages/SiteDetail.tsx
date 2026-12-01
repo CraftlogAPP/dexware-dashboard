@@ -37,6 +37,8 @@ export function SiteDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
   const { data: org } = useOrg();
+  // Orte und Einheiten anlegen/ändern darf nur der Inhaber (RLS user_owner_org_ids — auch nicht der Verwalter)
+  const isOwner = org?.role === 'owner';
   const [editingScaffold, setEditingScaffold] = useState<Scaffold | 'new' | null>(null);
   const [editingSite, setEditingSite] = useState(false);
 
@@ -88,12 +90,14 @@ export function SiteDetail() {
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                 <h1 style={{ marginBottom: 0 }}>{site.name}</h1>
-                <button
-                  className="btn ghost small"
-                  onClick={() => setEditingSite(true)}
-                >
-                  Baustelle bearbeiten
-                </button>
+                {isOwner && (
+                  <button
+                    className="btn ghost small"
+                    onClick={() => setEditingSite(true)}
+                  >
+                    Baustelle bearbeiten
+                  </button>
+                )}
               </div>
               <StatusBadge active={site.active} />
             </div>
@@ -132,9 +136,11 @@ export function SiteDetail() {
 
             <div className="section-head">
               <h2>Gerüste ({scaffolds.length})</h2>
-              <button className="btn small" onClick={() => setEditingScaffold('new')}>
-                ＋ Gerüst anlegen
-              </button>
+              {isOwner && (
+                <button className="btn small" onClick={() => setEditingScaffold('new')}>
+                  ＋ Gerüst anlegen
+                </button>
+              )}
             </div>
             {scaffolds.length === 0 ? (
               <div className="card empty">Noch keine Gerüste erfasst.</div>
@@ -172,12 +178,14 @@ export function SiteDetail() {
                           )}
                         </td>
                         <td>
-                          <button
-                            className="btn ghost small"
-                            onClick={() => setEditingScaffold(sc)}
-                          >
-                            Bearbeiten
-                          </button>
+                          {isOwner && (
+                            <button
+                              className="btn ghost small"
+                              onClick={() => setEditingScaffold(sc)}
+                            >
+                              Bearbeiten
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}
