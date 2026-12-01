@@ -112,6 +112,23 @@ export interface AssignmentFilter {
   limit?: number;
 }
 
+/**
+ * Gibt es im Betrieb Zuweisungen? (Büro-Planung, die App nutzt sie nicht — Entscheid Alex/Team-Lead 01.12.2026:
+ * Menüpunkt „Zuweisungen“ nur für Betriebe MIT Bestand). Fehler → null (dann bleibt der Menüpunkt sichtbar, nie
+ * jemandem den Zugang zu vorhandenen Daten nehmen).
+ */
+export async function countAssignments(sb: SupabaseClient, filter: { memberId?: string } = {}): Promise<number | null> {
+  let q = sb.from('assignment').select('id', { count: 'exact', head: true });
+  if (filter.memberId) q = q.eq('member_id', filter.memberId);
+  const { count, error } = await q;
+  return error ? null : (count ?? 0);
+}
+
+/** Menüpunkt „Zuweisungen“ zeigen? Nur bei Bestand — oder wenn die Zahl nicht feststellbar ist. */
+export function zuweisungenZeigen(anzahl: number | null | undefined): boolean {
+  return anzahl === null || (anzahl ?? 0) > 0;
+}
+
 export async function fetchAssignments(
   sb: SupabaseClient,
   filter: AssignmentFilter = {},

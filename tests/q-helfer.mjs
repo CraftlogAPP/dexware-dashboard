@@ -55,11 +55,13 @@ export function fakeClient(tabellen, { darfSchreiben = () => true, rpc = {} } = 
     let opts = {};
     let einzeln = null;
     let mitRueckgabe = false;
+    let zaehlen = null;
     const rows = () => (tabellen[tabelle] ??= []);
     const passt = (z) => filter.every((f) => f(z));
     const b = {
-      select() {
+      select(_cols, optionen) {
         if (aktion !== 'select') mitRueckgabe = true;
+        if (optionen?.count) zaehlen = optionen;
         return b;
       },
       eq(c, v) { filter.push((z) => wert(z, c) === v); return b; },
@@ -117,6 +119,7 @@ export function fakeClient(tabellen, { darfSchreiben = () => true, rpc = {} } = 
           return false;
         });
       }
+      if (aktion === 'select' && zaehlen) return { data: zaehlen.head ? null : data, count: data.length, error: null };
       if (aktion !== 'select' && !mitRueckgabe) return { data: null, error: null };
       if (einzeln === 'single') return data.length === 1 ? { data: data[0], error: null } : { data: null, error: { message: 'JSON object requested, multiple (or no) rows returned', code: 'PGRST116' } };
       if (einzeln === 'maybe') return { data: data[0] ?? null, error: null };

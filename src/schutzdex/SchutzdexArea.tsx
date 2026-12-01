@@ -7,6 +7,8 @@ import { useAppAuth } from '../auth/AppAuthContext';
 import { OrgGate, OrgProvider, useOrg } from '../components/OrgContext';
 import { WebOnboarding } from '../components/WebOnboarding';
 import { fetchOwnerOrgContext } from '../lib/orgApi';
+import { useAsync } from '../components/ui';
+import { countAssignments, zuweisungenZeigen } from './api';
 import { AboPage } from '../components/AboPage';
 import { Overview } from './pages/Overview';
 import { Members } from './pages/Members';
@@ -75,8 +77,10 @@ export function SchutzdexArea({ app }: { app: AppConfig }) {
 }
 
 function Shell() {
-  const { app } = useAppAuth();
+  const { app, client } = useAppAuth();
   const { data } = useOrg();
+  // „Zuweisungen“ nur für Betriebe mit Bestand (Büro-Planung, die App nutzt sie nicht); die Seite selbst bleibt erreichbar
+  const zuweisungen = useAsync(() => countAssignments(client), [client]);
   // Absolute Pfade: Die Shell rendert in einer pathless Layout-Route unter einer
   // Splat-Route — relative NavLinks würden sich dort an die aktuelle URL anhängen.
   const base = `/app/${app.id}`;
@@ -89,7 +93,9 @@ function Shell() {
         </NavLink>
         <NavLink to={`${base}/mitarbeiter`}><Users className="i" aria-hidden /> Mitarbeiter</NavLink>
         <NavLink to={`${base}/unterweisungen`}><BookOpenCheck className="i" aria-hidden /> Unterweisungen</NavLink>
-        <NavLink to={`${base}/zuweisungen`}><ListChecks className="i" aria-hidden /> Zuweisungen</NavLink>
+        {!zuweisungen.loading && zuweisungenZeigen(zuweisungen.data) && (
+          <NavLink to={`${base}/zuweisungen`}><ListChecks className="i" aria-hidden /> Zuweisungen</NavLink>
+        )}
         <NavLink to={`${base}/nachweise`}><PenLine className="i" aria-hidden /> Nachweise</NavLink>
         <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
         <div className="nav-footer">
