@@ -151,6 +151,7 @@ export function FormDialog({
   submitLabel = 'Speichern',
   onClose,
   onSave,
+  ableiten,
 }: {
   title: string;
   fields: FieldDef[];
@@ -159,6 +160,8 @@ export function FormDialog({
   onClose: () => void;
   /** Wirft bei Fehler — die Meldung erscheint im Dialog. Bei Erfolg schließt der Dialog. */
   onSave: (values: FormValues) => Promise<void>;
+  /** Optional: nach einer Eingabe weitere Felder nachziehen wie die App (z. B. GurtDex: ablegereifer Artikel → Mangel) */
+  ableiten?: (key: string, values: FormValues) => Partial<FormValues> | null;
 }) {
   const [start] = useState<FormValues>(() => {
     const v: FormValues = {};
@@ -177,7 +180,14 @@ export function FormDialog({
   };
 
   function set(key: string, val: string | boolean) {
-    setValues((v) => ({ ...v, [key]: val }));
+    if (!ableiten) {
+      setValues((v) => ({ ...v, [key]: val }));
+      return;
+    }
+    // ableiten außerhalb des State-Updaters (darf einen Ref fortschreiben; Updater laufen im Dev-Modus doppelt)
+    const neu = { ...values, [key]: val };
+    const dazu = ableiten(key, neu);
+    setValues(dazu ? ({ ...neu, ...dazu } as FormValues) : neu);
   }
 
   function submit(e: FormEvent) {
