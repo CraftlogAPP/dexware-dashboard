@@ -27,6 +27,8 @@ import {
   deDate,
   hhmm,
   hm,
+  NACHREICHEN_MAX_TAGE,
+  nachgereichtVermerk,
   parseDay,
   parseHm,
   planMembers,
@@ -34,6 +36,7 @@ import {
   type TimeEntry,
   type TimeKind,
   type TimePatch,
+  ZU_ALT_NACHREICHEN_TEXT,
 } from './logic';
 import {
   NOTE_MAX,
@@ -121,7 +124,9 @@ export function Zeiten() {
         Das Zeitbuch aus der App: je Block Kunde oder Ort, Tätigkeit und Pause. Arbeitszeit = Dauer ohne Pausen, die Fahrt zum Kunden zählt mit.{' '}
         {allTimes
           ? 'Du siehst alle im Betrieb und kannst Einträge korrigieren — jede Korrektur wird vermerkt.'
-          : 'Du siehst deine eigenen Zeiten. Stempeln und korrigieren (bis 7 Tage zurück) geht in der App; ältere Einträge korrigiert der Inhaber.'}
+          : 'Du siehst deine eigenen Zeiten. Stempeln und korrigieren (bis 7 Tage zurück) geht in der App; ältere Einträge korrigiert der Inhaber.'}{' '}
+        {/* NACHTRAG-ZEIT-NACHREICHEN (Runde 2): Mitarbeiter reichen höchstens 60 Tage zurück nach; ältere werden nicht übertragen */}
+        {`Zu spät übertragene Zeiten nimmt der Server bis ${NACHREICHEN_MAX_TAGE} Tage nach Beginn an und kennzeichnet sie mit „nachgereicht am …“; Zeiten ${ZU_ALT_NACHREICHEN_TEXT}`}
       </p>
 
       <LoadGuard state={fixed}>
@@ -517,6 +522,15 @@ export function Zeiten() {
                                         korrigiert
                                       </span>
                                     )}
+                                    {e.nachgereicht_am && nachgereichtVermerk(e) && (
+                                      // Server-Kennzeichen (NACHTRAG-ZEIT-NACHREICHEN): kam erst an, als der Beginn mehr als 8 Tage zurücklag
+                                      <span
+                                        className="badge external pt-badge"
+                                        title={`Am Server eingegangen am ${deDate(new Date(e.nachgereicht_am))}${new Date(e.nachgereicht_am).getFullYear()} ${hhmm(e.nachgereicht_am)} — der Beginn lag da schon mehr als 8 Tage zurück.`}
+                                      >
+                                        {nachgereichtVermerk(e)}
+                                      </span>
+                                    )}
                                   </td>
                                   {actionCol && (
                                     <td className="pt-num">
@@ -742,6 +756,11 @@ function EditDialog({
         }}
       >
         {error && <div className="error-box">{error}</div>}
+        {nachgereichtVermerk(e0) && (
+          <p className="muted" style={{ marginTop: 0 }}>
+            📨 {nachgereichtVermerk(e0)} — der Beginn lag beim Eingang mehr als 8 Tage zurück. Das Kennzeichen bleibt auch nach einer Korrektur stehen.
+          </p>
+        )}
         <fieldset disabled={busy}>
           {e0.kind !== 'work' && (
             // Alte Einträge (Fahrt/Pause) — neue Zeitbuch-Einträge sind immer „Arbeit“ mit Pause im Eintrag

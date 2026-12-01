@@ -73,6 +73,9 @@ export interface TimeEntry {
   created_at: string;
   /** In eine Rechnung übernommen (App, time_mark_billed) — fehlt, solange NACHTRAG-ZEITBUCH-2026-11-07.sql nicht eingespielt ist. */
   billed_at?: string | null;
+  /** Nachgereicht: am Server eingegangen, als der Beginn schon mehr als 8 Tage zurücklag (Server-Zeit, setzt nur der Server)
+   *  — fehlt, solange InstallateurDex/supabase/NACHTRAG-ZEIT-NACHREICHEN-2026-12-01.sql nicht eingespielt ist. */
+  nachgereicht_am?: string | null;
 }
 
 /** Sollzeit je Person (Tabelle time_target, NACHTRAG-ZEITBUCH-2026-11-07.sql). week_minutes null = keine Sollzeit. */
@@ -138,6 +141,46 @@ export function isoWeek(d: Date): number {
 
 /** „03.11.“ */
 export const deDate = (d: Date) => `${two(d.getDate())}.${two(d.getMonth() + 1)}.`;
+
+/** „nachgereicht am 01.12.2026“ — wie App timeclock.ts nachgereichtVermerk. null = normal übertragen. */
+export function nachgereichtVermerk(e: Pick<TimeEntry, 'nachgereicht_am'>): string | null {
+  if (!e.nachgereicht_am) return null;
+  const d = new Date(e.nachgereicht_am);
+  if (!Number.isFinite(d.getTime())) return null;
+  return `nachgereicht am ${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}`;
+}
+
+/** Mitarbeiter reichen eigene Zeiten höchstens so viele Tage nach Beginn nach (NACHTRAG-ZEIT-NACHREICHEN, Runde 2) — wie App. */
+export const NACHREICHEN_MAX_TAGE = 60;
+// Entscheid Team-Lead 01.12.: kein Einfüge-Weg für fremde Zeiten (Backlog) → ehrlich, wie App lib/timeclock.ts
+export const ZU_ALT_NACHREICHEN_TEXT = `älter als ${NACHREICHEN_MAX_TAGE} Tage können nicht mehr übertragen werden – sie bleiben auf dem Handy gesichert und lassen sich von dort an den Inhaber schicken.`;
+
+/**
+ * Stundenzettel (unterschreibt der Kunde) — wie App timeclock.ts nachgereichtFussnoten: je Eingangsdatum ein kleines,
+ * hochgestelltes Zeichen (1, 2, …) und eine Fußnote „nachgereicht am TT.MM.JJJJ“ (Reihenfolge wie im Zettel). Quelle ist
+ * allein nachgereicht_am vom Server, nie der Zeitpunkt der Erzeugung. Ohne nachgereichte Zeilen: nichts.
+ */
+export function nachgereichtFussnoten(entries: Pick<TimeEntry, 'nachgereicht_am'>[]): {
+  nummer: (e: Pick<TimeEntry, 'nachgereicht_am'>) => number;
+  fussnoten: string[];
+} {
+  const nr = new Map<string, number>();
+  for (const e of entries) {
+    const v = nachgereichtVermerk(e);
+    if (v && !nr.has(v)) nr.set(v, nr.size + 1);
+  }
+  return {
+    nummer: (e) => {
+      const v = nachgereichtVermerk(e);
+      return v ? (nr.get(v) ?? 0) : 0;
+    },
+    fussnoten: [...nr.keys()],
+  };
+}
+
+/** Spalte „Hinweis“ der CSV wie App toCsv: „korrigiert“ und/oder „nachgereicht am …“ */
+export const zeitHinweis = (e: Pick<TimeEntry, 'edited_at' | 'nachgereicht_am'>) =>
+  [e.edited_at ? 'korrigiert' : '', nachgereichtVermerk(e) ?? ''].filter(Boolean).join(', ');
 
 /** „08:30“ (lokale Zeit) */
 export const hhmm = (iso: string | null | undefined) => {
@@ -327,6 +370,6 @@ export function timeCsvRows(entries: TimeEntry[], nameOf: (e: TimeEntry) => stri
       e.ended_at ? hhmm(e.ended_at) : 'läuft',
       String(minutesOf(e, now)),
       e.note ?? '',
-      e.edited_at ? 'korrigiert' : '',
+      zeitHinweis(e),
     ]);
 }
