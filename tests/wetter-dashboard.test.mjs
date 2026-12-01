@@ -248,6 +248,60 @@ console.log('\n[3] Streifen');
   check('Karte (Wächter): Pegel + Plakette im Kopf, Zustand als Zeile (kein Kasten), Zeitleiste nur wenn nicht leer, keine neuen Abrufe',
     /<Plakette klasse=\{amp\.klasse\} \/>/.test(hnk) && /<Pegel klasse=\{amp\.klasse\} \/>/.test(hnk) && /className="hn-zustand hn-zustand-warn"/.test(hnk) && !/className="hn-warn"/.test(hnk) &&
       /\{auf && !leer && \(/.test(hnk) && (hnk.match(/useAsync\(/g) ?? []).length === 2 && !/\bfetch\(/.test(hnk));
+
+  // Nur Web (Alex 01.12.): volle Legende, Überschrift + Kernsatz zum Band, Tooltip je Stunde — nur Werte vom Server
+  // (Stufe, Art, Temperatur, Menge); heute_nacht liefert keine Wahrscheinlichkeit und keinen Grund je Stunde
+  check('volle Legende: alle Stufen in Bandreihenfolge, Wörter wie App, rot „stark / Eisregen“, unbekannt zuletzt',
+    JSON.stringify(HN.LEGENDE_STUFEN) === JSON.stringify([{ ampel: 0, wort: 'keine' }, { ampel: 1, wort: 'möglich' }, { ampel: 2, wort: 'wahrscheinlich' }, { ampel: 3, wort: 'stark / Eisregen' }, { ampel: null, wort: 'unbekannt' }]) &&
+      JSON.stringify(HN.STUFE_WORT_KURZ) === JSON.stringify(['keine', 'möglich', 'wahrscheinlich', 'stark']), HN.LEGENDE_STUFEN);
+  const appStreifen = [path.join(here, '..', '..', 'WinterDex', 'mobile', 'src', 'components', 'WetterStreifen.tsx')].find((p) => existsSync(p));
+  if (appStreifen) {
+    const m = /const STUFE_KURZ = \[([^\]]*)\]/.exec(readFileSync(appStreifen, 'utf8'));
+    // ältere Arbeitskopie (vor der App-Optik 01.12.) hat noch keine STUFE_KURZ — dann nur ein Hinweis
+    if (!m) console.log('  (übersprungen: WinterDex-Arbeitskopie ohne STUFE_KURZ)');
+    else check('… kurze Stufen-Wörter gleich wie in der App (WetterStreifen.tsx STUFE_KURZ)', !!m && JSON.stringify(m[1].split(',').map((x) => x.trim().replace(/^'|'$/g, ''))) === JSON.stringify(HN.STUFE_WORT_KURZ), m?.[1]);
+  }
+  check('Tooltip-Temperatur mit einer Stelle, nie „−0 °C“, unbekannt null',
+    HN.temperaturGenau(-0.04) === '0 °C' && HN.temperaturGenau(-2.44) === '−2,4 °C' && HN.temperaturGenau(12) === '12 °C' && HN.temperaturGenau(0.06) === '0,1 °C' && HN.temperaturGenau(null) === null && HN.temperaturGenau(NaN) === null);
+  const tip1 = HN.stundenTipp({ von: Date.parse('2026-11-30T16:00:00Z'), dauer: 1, t: -2.24, mm: 0, schnee: null, art: 'trocken', ampel: 1 }, TZ);
+  check('Tooltip (Wiener Zeit, Gerät UTC): „17:00–18:00“, „Glätte möglich“, „−2,2 °C · trocken“', tip1.zeit === '17:00–18:00' && tip1.stufe === 'Glätte möglich' && tip1.klasse === 'hn-a1' && tip1.werte === '−2,2 °C · trocken', tip1);
+  const tip2 = HN.stundenTipp({ von: Date.parse('2026-11-26T02:00:00Z'), dauer: 1, t: -0.4, mm: 0.6, schnee: [0.1, 0.3], art: 'gefrierend', ampel: 3 }, TZ);
+  check('Tooltip gefrierender Regen: „Eisregen-Gefahr“ (wie Kopf), Menge in mm', tip2.stufe === 'Eisregen-Gefahr' && tip2.werte === '−0,4 °C · gefrierender Regen 0,6 mm' && tip2.zeit === '03:00–04:00', tip2);
+  const tip3 = HN.stundenTipp({ von: Date.parse('2026-11-25T23:00:00Z'), dauer: 2, t: -1, mm: 1.5, schnee: [0.9, 1.9], art: 'schnee', ampel: 2 }, TZ);
+  check('Tooltip 2 Std. (schmal): Zeitraum über beide Stunden, „tiefste“ Temperatur, Schnee als cm-Spanne', tip3.zeit === '00:00–02:00' && tip3.stufe === 'Glätte wahrscheinlich' && tip3.werte === 'tiefste −1 °C · Schnee 0,9–1,9 cm', tip3);
+  const tip4 = HN.stundenTipp({ von: Date.parse('2026-11-25T23:00:00Z'), dauer: 1, t: null, mm: null, schnee: null, art: null, ampel: null }, TZ);
+  check('Tooltip unbekannt: nie grün, sagt „unbekannt“ statt etwas zu erfinden', tip4.stufe === 'Glätte unbekannt' && tip4.klasse === 'hn-au' && tip4.werte === 'Temperatur unbekannt · Niederschlag unbekannt', tip4);
+
+  /** 12 Stunden ab `start` (UTC) mit den Stufen `st`; `art(i)` = Art je Stunde (Standard trocken) */
+  const band = (start, st, art = () => 'trocken') => st.map((a, i) => ({ von: Date.parse(start) + i * 3_600_000, dauer: 1, ampel: a, art: a === null ? null : art(i) }));
+  const ab22 = '2026-12-01T21:00:00Z'; // 22:00 Wien
+  const jetzt22 = Date.parse('2026-12-01T21:32:00Z');
+  const kern = (st, art, jetzt = jetzt22, start = ab22) => HN.bandKernsatz(band(start, st, art), jetzt, TZ);
+  const saetze = [
+    ['Reif-Nacht (Alex 30.11.): eine Stufe bis ans Ende → „bis mindestens“', HN.bandKernsatz(band('2026-11-30T15:00:00Z', [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), Date.parse('2026-11-30T15:29:00Z'), TZ), 'Glätte möglich ab 17:00 bis mindestens 04:00'],
+    ['Höhepunkt später (Beispiel aus dem Auftrag)', kern([0, 0, 0, 0, 1, 1, 2, 2, 1, 1, 0, 0]), 'Glätte möglich ab 02:00, am stärksten 04–06 Uhr, bis ca. 08:00'],
+    ['zuerst am stärksten (Eisregen jetzt), danach schwächer', kern([3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2], (i) => (i < 7 ? 'gefrierend' : 'schnee')), 'Eisregen-Gefahr ab jetzt bis ca. 05:00, danach Glätte wahrscheinlich bis mindestens 10:00'],
+    ['eine Stufe mit Unterbrechung → „Zeitweise“', kern([0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0]), 'Zeitweise Glätte möglich ab 23:00 bis ca. 03:00'],
+    ['rot ohne gefrierenden Regen → „starke Glätte“ (klein im Satz)', kern([0, 3, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0], () => 'schnee'), 'Zeitweise starke Glätte ab 23:00 bis ca. 02:00'],
+    ['zwei Höhepunkte → beide Zeiträume', kern([1, 3, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0], () => 'schnee'), 'Glätte möglich ab jetzt, am stärksten 23–00 und 01–02 Uhr, bis ca. 02:00'],
+    ['danach erst nach einer Pause → „danach zeitweise“', kern([3, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0], () => 'schnee'), 'Starke Glätte ab jetzt bis ca. 00:00, danach zeitweise Glätte möglich bis ca. 02:00'],
+    ['erste Stunde nicht die laufende → Uhrzeit statt „jetzt“', kern([1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], undefined, Date.parse('2026-12-01T20:10:00Z')), 'Glätte möglich ab 22:00 bis ca. 00:00'],
+    ['alles „keine“ → kein Satz (keine Entwarnung neben einer Frühwarnung bis 10:00)', kern([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), null],
+    ['„keine“ mit Lücken → nur die Lücken werden genannt', kern([0, 0, 0, null, null, null, 0, 0, 0, 0, 0, 0]), '3 Std. ohne Einschätzung'],
+    ['alles unbekannt → kein Satz', kern(Array(12).fill(null)), null],
+    ['keine Stunden → kein Satz', HN.bandKernsatz([], jetzt22, TZ), null],
+    ['kaputte Zeit → kein Satz', HN.bandKernsatz([{ von: NaN, dauer: 1, ampel: 1, art: 'trocken' }], jetzt22, TZ), null],
+  ];
+  for (const [name, ist, soll] of saetze) check(`Kernsatz: ${name}`, ist === soll, ist);
+  check('Kernsatz und Tooltip: nie Prozente, nie Bewertungs-Wörter',
+    [...saetze.map((s) => s[1]), tip1, tip2, tip3, tip4].map((x) => (typeof x === 'string' ? x : JSON.stringify(x ?? ''))).every((t) => !/%|prozent/i.test(t) && !VERBOTEN.test(t)));
+  const code = (t) => t.split('\n').filter((z) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(z)).join('\n');
+  check('Karte (Wächter): volle Legende nur breit, schmal kompakt; Tooltip aus stundenTipp; Kernsatz aus den Stunden (breit)',
+    /<Legende spalten=\{spalten\} mitKurve=\{mitKurve\} voll=\{art === 'breit'\} \/>/.test(hnk) && /LEGENDE_STUFEN\.map\(/.test(hnk) && /const t = stundenTipp\(s, tz\);/.test(hnk) &&
+      /const kern = useMemo\(\(\) => bandKernsatz\(breit, jetzt, tz\), \[breit, jetzt, tz\]\);/.test(hnk) && /Glättegefahr je Stunde/.test(hnk));
+  check('Karte (Wächter): keine Wahrscheinlichkeit in Prozent in Karte und Rechnung',
+    // (CSS-Prozente für die Lage des Tooltips zählen nicht — gesucht sind Prozent-Angaben in Texten)
+    [code(hnk), code(lies('src/winterdex/heuteNachtDaten.ts'))].every((t) => !/Prozent|Wahrscheinlichkeit|>[^<{]*%|'[^'\n]*\d\s?%[^'\n]*'/i.test(t.replace(/translateX\(-50%\)/g, ''))));
 }
 
 // ---------------------------------------------------------------------------------------------------------------- [4]

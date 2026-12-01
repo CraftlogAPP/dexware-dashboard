@@ -4277,7 +4277,7 @@ input {
 }
 .hn-pegel i,
 .hn-band i,
-.hn-legende i {
+.hn-lg-muster i {
   display: block;
   border-radius: 2px;
   background: var(--hn-grund);
@@ -4285,11 +4285,12 @@ input {
 .hn-pegel i {
   width: 6px;
 }
-.hn-pegel i.hn-a1, .hn-band i.hn-a1, .hn-legende i.hn-a1 { background: var(--hn-1); }
-.hn-pegel i.hn-a2, .hn-band i.hn-a2, .hn-legende i.hn-a2 { background: var(--hn-2); }
-.hn-pegel i.hn-a3, .hn-band i.hn-a3, .hn-legende i.hn-a3 { background: var(--hn-3); }
+.hn-pegel i.hn-a1, .hn-band i.hn-a1, .hn-lg-muster i.hn-a1 { background: var(--hn-1); }
+.hn-pegel i.hn-a2, .hn-band i.hn-a2, .hn-lg-muster i.hn-a2 { background: var(--hn-2); }
+.hn-pegel i.hn-a3, .hn-band i.hn-a3, .hn-lg-muster i.hn-a3 { background: var(--hn-3); }
 /* unbekannte Stunde: gestrichelt (Pegel bei „unbekannt“ bleibt leer-grau — Wort und „?“ sagen es) */
-.hn-band i.hn-au {
+.hn-band i.hn-au,
+.hn-lg-muster i.hn-au {
   background: transparent;
   border: 1px dashed var(--muted);
 }
@@ -4519,6 +4520,26 @@ input {
   width: 100%;
   border-radius: 3px;
 }
+/* Überschrift über dem Band + Kernsatz aus den Stunden (nur Web, Alex 01.12.) */
+.hn-band-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 4px 0 7px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.hn-band-kopf b {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.hn-band-kopf span {
+  font-weight: 600;
+  color: var(--text);
+}
+/* Legende: alle Muster gleich groß (15 px hoch wie der höchste Balken), Balken unten in Bandhöhe, mittig zur Schrift */
 .hn-legende {
   display: flex;
   flex-wrap: wrap;
@@ -4526,26 +4547,128 @@ input {
   gap: 4px 14px;
   margin: 10px 0 0;
   font-size: 12px;
+  line-height: 15px;
   color: var(--muted);
 }
-.hn-legende span {
+.hn-lg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.hn-lg-muster {
+  flex: none;
   display: inline-flex;
   align-items: flex-end;
-  gap: 5px;
-}
-.hn-legende i {
   width: 14px;
+  height: 15px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--hn-grund) 45%, transparent);
 }
-.hn-legende span.hn-legende-null {
+.hn-lg-muster i {
+  width: 100%;
+  border-radius: 3px;
+}
+.hn-legende-null {
   margin-left: auto;
-  align-items: center;
 }
-.hn-legende .hn-legende-null i {
+.hn-lg-null {
+  display: block;
+  flex: none;
   width: 16px;
   height: 0;
   border-top: 1.5px dashed var(--muted);
-  border-radius: 0;
-  background: none;
+}
+/* Temperatur in der Legende wie in der Kurve: Linie + Fläche zur 0-°C-Linie (über 0 °C grau, Frost eisblau darunter) */
+.hn-lg-temp {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 9px;
+}
+.hn-lg-plus {
+  border-top: 2.5px solid var(--hn-plus);
+  background: color-mix(in oklab, var(--hn-plus) 14%, transparent);
+}
+.hn-lg-frost {
+  border-bottom: 2.5px solid var(--hn-frost);
+  background: color-mix(in oklab, var(--hn-frost) 24%, transparent);
+}
+/* volle Legende (breit): zwei ruhige Zeilen, Bezeichnung links bündig untereinander */
+.hn-legende-voll {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 7px 14px;
+  margin-top: 12px;
+}
+.hn-lg-titel {
+  font-weight: 650;
+}
+.hn-lg-reihe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 16px;
+}
+/* Maus/Tippen je Spalte: Fläche hinter Text und Kurve, Spalte leicht hinterlegt; Tooltip unter dem Band */
+.hn-raster {
+  position: relative;
+  isolation: isolate;
+}
+.hn-raster > :not(.hn-tipp-raster) {
+  pointer-events: none;
+}
+.hn-tipp-raster {
+  position: absolute;
+  inset: -6px 0 -4px;
+  z-index: -1;
+  display: grid;
+  gap: 4px;
+}
+.hn-tipp-raster span {
+  border-radius: 8px;
+  cursor: default;
+}
+.hn-tipp-raster span.hn-tipp-an {
+  background: color-mix(in oklab, var(--text) 6%, transparent);
+}
+.hn-tipp {
+  position: absolute;
+  top: calc(100% + 8px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: max-content;
+  max-width: 260px;
+  padding: 8px 11px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--card-solid, var(--surface));
+  box-shadow: var(--shadow-pop);
+  font-size: 12.5px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+.hn-tipp-zeit {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.hn-tipp-stufe {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--hn-c);
+}
+.hn-tipp-stufe.hn-au {
+  color: var(--muted);
+}
+.hn-tipp-werte {
+  color: var(--text);
 }
 .hn-fuss {
   margin: 12px 0 0;
@@ -4671,7 +4794,8 @@ input {
   --hn-flaeche: #f8fafc;
 }
 /* Stufen-Farben haben auf Weiß nur 3,2–3,6 : 1 → als TEXT in Textfarbe (Plakette, Pegel und Band färben) — wie die App */
-[data-theme='light'] .hn-stufe { color: var(--text); }
+[data-theme='light'] .hn-stufe,
+[data-theme='light'] .hn-tipp-stufe { color: var(--text); }
 [data-theme='light'] .hn-warn { color: #78350f; }
 [data-theme='light'] .hn-info-ja b { color: #9a3412; }
 [data-theme='light'] .hn-info-knapp b { color: #854d0e; }
