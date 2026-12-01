@@ -17,6 +17,7 @@ import {
   stunden2,
   stundenText,
   uhr,
+  sollGezaehlt,
   zeitraumSumme,
   type LawLand,
   type Soll,
@@ -64,15 +65,20 @@ export interface BuchPerson {
 export function arbeitszeitbuchHtml(o: { orgName: string; monat: Date; land: LawLand; soll: Soll | null; personen: BuchPerson[]; now: number }): string {
   const titel = `${monatName(o.monat.getMonth(), o.land)} ${o.monat.getFullYear()}`;
   const mitSoll = !!o.soll;
+  const heuteKey = dayKey(new Date(o.now));
   const sections = o.personen.map((p) => {
     const fn = fussnoten(p.blocks, p.verlauf);
+    let sollLaeuft = false;
     const summe = zeitraumSumme(p.tage, { soll_woche_min: o.soll?.wocheMin ?? null, soll_tage: o.soll?.tage ?? [] }, o.now);
     const hinweise = p.tage.filter((t) => t.hinweise.length);
     const rows = p.tage
       .map((t) => {
         const nrs = [...new Set([...t.blocks, ...t.gestrichen].flatMap((b) => fn.je.get(b.id) ?? []))];
         const sup = nrs.length ? `<sup>${nrs.join(',')}</sup>` : '';
-        const sollZelle = mitSoll ? `<td class="n">${t.soll ? fmtHM(t.soll) : ''}</td>` : '';
+        // Zeile = was in die Summe eingeht (laufender Tag: höchstens das Gearbeitete), sonst passt die Summe nicht zur Spalte
+        const sollT = sollGezaehlt(t, heuteKey);
+        if (sollT !== t.soll) sollLaeuft = true;
+        const sollZelle = mitSoll ? `<td class="n">${sollT ? fmtHM(sollT) : ''}</td>` : '';
         if (!t.blocks.length) {
           const leer = t.feiertag ? `<b>${esc(t.feiertag)}</b>` : parseDay(t.key).getDay() === 0 || parseDay(t.key).getDay() === 6 ? 'frei' : '—';
           return `<tr class="frei"><td class="day">${esc(tagText(t.key))}${sup}</td><td colspan="${mitSoll ? 7 : 6}">${leer}${t.gestrichen.length ? ` <span class="m">(gestrichen)</span>` : ''}</td></tr>`;
@@ -97,7 +103,7 @@ export function arbeitszeitbuchHtml(o: { orgName: string; monat: Date; land: Law
       <tfoot><tr class="tot"><td colspan="4">Summe ${esc(titel)}</td><td class="n">${fmtHM(summe.arbeit)}</td><td class="n">${fmtHM(summe.kunde)}</td>${mitSoll ? `<td class="n">${summe.soll !== null ? fmtHM(summe.soll) : ''}</td>` : ''}<td>${summe.saldo !== null ? `Saldo ${esc(fmtSaldo(summe.saldo))}` : ''}</td></tr></tfoot></table>
       ${fnBox}${hinweisBox}
       <div class="sig"><div><div class="line"></div><div class="lab">Datum, Unterschrift Mitarbeiter/in</div></div><div><div class="line"></div><div class="lab">Datum, Unterschrift Arbeitgeber/in</div></div></div>
-      <footer>${esc(lawBuch(o.land))} — Beginn, Ende, Pausen und Dauer der Arbeitszeit je Tag, gestempelt in der Laufzettel-App. Arbeitszeit = Beginn bis Ende ohne Pausen; Fahrten zwischen Kunden zählen zur Arbeitszeit. Ein Arbeitstag gehört zum Tag seines Beginns (+1 = Ende am Folgetag). Gestrichene Zeiten zählen nicht. Hochgestellte Zahlen verweisen auf „Änderungen und Nachreichungen“ (wer, wann, alter und neuer Wert, Grund) — nichts wird still geändert.${p.blocks.some((b) => b.nachgetragen && !b.korrigiert_am) ? ' Einzelne Uhrzeiten hat die Person selbst nachgetragen (in der App vermerkt).' : ''} Hinweise ohne Gewähr, keine Rechtsberatung. Erstellt am ${esc(heuteText(o.now))} mit Laufzettel.</footer>
+      <footer>${esc(lawBuch(o.land))} — Beginn, Ende, Pausen und Dauer der Arbeitszeit je Tag, gestempelt in der Laufzettel-App. Arbeitszeit = Beginn bis Ende ohne Pausen; Fahrten zwischen Kunden zählen zur Arbeitszeit. Ein Arbeitstag gehört zum Tag seines Beginns (+1 = Ende am Folgetag). Gestrichene Zeiten zählen nicht.${sollLaeuft ? ' Der laufende Tag zählt beim Soll höchstens die schon gearbeitete Zeit, nach Feierabend voll.' : ''} Hochgestellte Zahlen verweisen auf „Änderungen und Nachreichungen“ (wer, wann, alter und neuer Wert, Grund) — nichts wird still geändert.${p.blocks.some((b) => b.nachgetragen && !b.korrigiert_am) ? ' Einzelne Uhrzeiten hat die Person selbst nachgetragen (in der App vermerkt).' : ''} Hinweise ohne Gewähr, keine Rechtsberatung. Erstellt am ${esc(heuteText(o.now))} mit Laufzettel.</footer>
     </section>`;
   });
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"/><title>${esc(`Arbeitszeitbuch ${titel} – ${o.orgName}`)}</title><style>${css}</style></head><body>${sections.join('') || '<p>Keine Zeiten.</p>'}</body></html>`;
