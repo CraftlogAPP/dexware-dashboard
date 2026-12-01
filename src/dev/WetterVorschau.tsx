@@ -5,7 +5,9 @@
 //             ohne-standort | gesendet | tag (Vormittag, „noch 2 von 3 offen“) | alt (Fr 10:30: amtliche Warnung vom Vortag
 //             abgelaufen → steht nicht mehr da, nur der laufende Schneefall und „Alle Mitteilungen ›“; Alex 27.11.) |
 //             reif (Alex' Bildschirmfoto 30.11.) | unbekannt (Stufe unbekannt, halbe Werte) | leer (Stand da, keine
-//             Stundenwerte) | fehler (Abruf gescheitert); &hell=1 = helle Tokens (01.12.)
+//             Stundenwerte) | fehler (Abruf gescheitert); &hell=1 = helle Tokens (01.12.) | frost (Wetter-Detail 01.12.:
+//             echte Vorhersage einer AT-Zelle heute Abend, −12 °C, klar — Glätte-Art, Verlauf, Streumittel) | frost-vorher
+//             (derselbe Lauf ohne Glätte-Art, wie bisher)
 import { APPS } from '../apps/registry';
 import { WifiOff } from 'lucide-react';
 import { HeuteNachtKarte, KarteOhneWerte } from '../winterdex/HeuteNacht';
@@ -13,7 +15,7 @@ import { heuteNachtLesen, type HeuteNacht } from '../winterdex/heuteNachtDaten';
 import { WetterVerlauf } from '../winterdex/WetterZeitleiste';
 import { WetterGuideTeil } from '../winterdex/GlaetteFruehwarnung';
 import { belegLesen, type WetterBeleg } from '../winterdex/wetterBeleg';
-import { BELEGE_PROBE, HN_PROBE, HN_PROBE_DE } from '../winterdex/wetterDemo';
+import { BELEGE_PROBE, HN_PROBE, HN_PROBE_DE, HN_PROBE_FROST, HN_PROBE_FROST_VORHER } from '../winterdex/wetterDemo';
 import type { GuideStand } from '../winterdex/wetterGuide';
 
 const TZ = 'Europe/Vienna';
@@ -23,6 +25,11 @@ const ABEND = Date.parse('2026-11-25T21:32:00Z');
 const VORMITTAG = Date.parse('2026-11-26T08:40:00Z');
 
 function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: number | null; erledigt: Set<string> | null } {
+  if (zustand === 'frost' || zustand === 'frost-vorher') {
+    // Wetter-Detail: echte Vorhersage 01.12.2026 (Lauf 18:27 UTC), 5 Minuten danach angesehen
+    const d = heuteNachtLesen(zustand === 'frost' ? HN_PROBE_FROST : HN_PROBE_FROST_VORHER)!;
+    return { d, jetzt: Date.parse('2026-12-01T18:32:00Z'), offline: null, erledigt: null };
+  }
   const basis = heuteNachtLesen(zustand === 'de' ? HN_PROBE_DE : HN_PROBE)!;
   const d: HeuteNacht = structuredClone(basis);
   d.karte_live = true;
@@ -166,6 +173,7 @@ function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: numbe
         schnee_cm: null,
         art: 'trocken',
         ampel: i === 0 ? 0 : 1,
+        grund: null,
       }));
       d.ampel_gesamt = 1;
       d.lage = { satz: 'Trocken, Tiefstwert ca. −2 °C gegen 21:00 – Reif möglich.', betroffen_orte: null };

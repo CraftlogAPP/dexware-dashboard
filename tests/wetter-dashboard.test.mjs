@@ -298,7 +298,7 @@ console.log('\n[3] Streifen');
     [...saetze.map((s) => s[1]), tip1, tip2, tip3, tip4].map((x) => (typeof x === 'string' ? x : JSON.stringify(x ?? ''))).every((t) => !/%|prozent/i.test(t) && !VERBOTEN.test(t)));
   const code = (t) => t.split('\n').filter((z) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(z)).join('\n');
   check('Karte (Wächter): volle Legende nur breit, schmal kompakt; Tooltip aus stundenTipp; Kernsatz aus den Stunden (breit)',
-    /<Legende spalten=\{spalten\} mitKurve=\{mitKurve\} voll=\{art === 'breit'\} \/>/.test(hnk) && /LEGENDE_STUFEN\.map\(/.test(hnk) && /const t = stundenTipp\(s, tz\);/.test(hnk) &&
+    /<Legende spalten=\{spalten\} mitKurve=\{mitKurve\} voll=\{art === 'breit'\} glaette=\{glaette\} \/>/.test(hnk) && /LEGENDE_STUFEN\.map\(/.test(hnk) && /const t = stundenTipp\(s, tz, arten\);/.test(hnk) &&
       /const kern = useMemo\(\(\) => bandKernsatz\(breit, jetzt, tz\), \[breit, jetzt, tz\]\);/.test(hnk) && /Glättegefahr je Stunde/.test(hnk));
   check('Karte (Wächter): keine Wahrscheinlichkeit in Prozent in Karte und Rechnung',
     // (CSS-Prozente für die Lage des Tooltips zählen nicht — gesucht sind Prozent-Angaben in Texten)

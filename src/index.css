@@ -4831,6 +4831,154 @@ input {
 [data-theme='light'] .hn-info-ok b { color: #166534; }
 [data-theme='light'] .hn-m.hn-eis { color: #b91c1c; }
 
+/* ---------- Wetter-Detail (01.12.2026, Alex: „genauer werden“): Glätte-Art, stellenweise/verbreitet, Verlauf, Streumittel ----
+   Art-Zeile unter dem Lage-Satz (immer sichtbar), Verlauf als Tabelle über die ganze Breite (aufgeklappt), schmal als Liste.
+   Umfang als ruhige Marke: stellenweise Rahmen, verbreitet bernsteinfarben hinterlegt (Wort steht immer dabei). */
+.hn-art {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 10px 0 0;
+}
+.hn-art-i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--text);
+}
+.hn-art-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.hn-art-satz {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.hn-umfang {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.6;
+  color: var(--text);
+  white-space: nowrap;
+}
+.hn-umfang-verbreitet {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--hn-1) 22%, transparent);
+}
+.hn-verlauf {
+  margin: 14px 0 2px;
+  padding: 10px 12px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--hn-flaeche);
+  min-width: 0;
+}
+.hn-verlauf-titel {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.hn-verlauf table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.hn-verlauf th {
+  padding: 2px 10px 6px 0;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.hn-verlauf td {
+  padding: 6px 10px 6px 0;
+  vertical-align: top;
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.hn-v-zeit {
+  width: 8.5em;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hn-v-art {
+  width: 34%;
+}
+.hn-v-art .hn-umfang {
+  margin-left: 8px;
+}
+.hn-v-werte {
+  color: var(--muted);
+}
+.hn-verlauf tr.hn-ruhig .hn-v-art b {
+  font-weight: 600;
+  color: var(--muted);
+}
+.hn-verlauf .hn-zustand {
+  margin-top: 8px;
+}
+.hn-streu {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--hn-1) 14%, transparent);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.hn-streu .i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+.hn-grenze {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.hn-tipp-art {
+  color: var(--text);
+  font-weight: 600;
+}
+/* Erklärung des Umfangs nur schmal — breit steht sie in der vollen Legende (Zeile „Glätte-Art“) */
+@container hn (min-width: 561px) {
+  .hn-verlauf .hn-erkl { display: none; }
+}
+/* breit: Verlauf unter Text und Zeitleiste über die ganze Breite */
+@container hn (min-width: 1000px) {
+  .hn-mit-zeit > .hn-verlauf { grid-column: 1 / -1; grid-row: 3; }
+}
+/* schmal: Tabelle als Liste (Zeit über Art, Werte darunter) */
+@container hn (max-width: 560px) {
+  .hn-verlauf table,
+  .hn-verlauf tbody { display: block; width: 100%; }
+  .hn-verlauf thead { display: none; }
+  .hn-verlauf tr { display: block; padding: 6px 0; border-top: 1px solid var(--border); }
+  .hn-verlauf tr:first-child { border-top: 0; }
+  .hn-verlauf td { display: block; padding: 0; border-top: 0; width: auto; }
+  .hn-v-zeit { white-space: normal; }
+}
+
 /* ---------- WinterDex Mitteilungs-Center (26.11.2026): Glocke in der Kopfzeile (mt-), Klappfenster, Seite, Box ----------
    Glocke und Fenster nutzen die Klassen der Fälligkeiten-Glocke (due-bell, due-pop) — gleiche Optik, gleiches Handy-Verhalten
    (≤ 520 px spannt sich das Fenster unter der Kopfzeile über die Breite). Symbol immer mit Wort (Titel/Art), nie nur Farbe. */
