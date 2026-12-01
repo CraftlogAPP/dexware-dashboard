@@ -104,7 +104,7 @@ export function VehicleDetail() {
             </div>
 
             <div className="section-head">
-              <h2>UVV-Historie</h2>
+              <h2>Prüf-Historie</h2>
             </div>
             {inspections.length === 0 ? (
               <div className="card empty">

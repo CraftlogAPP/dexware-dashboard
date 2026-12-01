@@ -55,7 +55,7 @@ export function Vehicles() {
         <div className="row" style={{ justifyContent: 'flex-end' }}>
           <ExcelButton
             onExport={() => exportFleet(client, org?.org)}
-            title="Ganzer Fuhrpark als Excel-Datei: Fahrzeuge und Fahrer mit Fristen, UVV- und Kontroll-Historie"
+            title="Ganzer Fuhrpark als Excel-Datei: Fahrzeuge und Fahrer mit Fristen, Prüf- und Kontroll-Historie"
           />
           {!inVorOrt && (
             <Link className="btn ghost" to="import" title="Fahrzeuge aus einer Excel- oder CSV-Liste übernehmen — auch die Fuhrpark-Liste lässt sich wieder einlesen">

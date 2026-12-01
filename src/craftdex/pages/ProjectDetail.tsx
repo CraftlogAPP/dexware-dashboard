@@ -54,13 +54,13 @@ export function ProjectDetail() {
     <LoadGuard state={state}>
       {(p) => {
         if (!p) {
-          return <div className="error-box">Auftrag nicht gefunden.</div>;
+          return <div className="error-box">Projekt nicht gefunden.</div>;
         }
         const doneSteps = p.steps.filter((st) => st.done).length;
         const costSum = p.costs.reduce((sum, c) => sum + (c.price ?? 0), 0);
         const overBudget = p.budget != null && costSum > p.budget;
         const photos: { label: string; src: string }[] = [];
-        if (p.photoBase64) photos.push({ label: 'Auftrag', src: p.photoBase64 });
+        if (p.photoBase64) photos.push({ label: 'Projekt', src: p.photoBase64 });
         for (const st of p.steps) {
           if (st.photoBase64) photos.push({ label: st.title, src: st.photoBase64 });
         }
@@ -68,7 +68,7 @@ export function ProjectDetail() {
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
-              <Link to="../auftraege">← Alle Aufträge</Link>
+              <Link to="../auftraege">← Alle Projekte</Link>
             </p>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <h1 style={{ marginBottom: 0 }}>{p.title}</h1>
@@ -81,7 +81,7 @@ export function ProjectDetail() {
             </div>
             <p className="muted">
               {CATEGORY_LABELS[p.category] ?? p.category}
-              {p.deadline ? ` · Termin ${fmtDate(new Date(p.deadline.date).toISOString())}` : ''}
+              {p.deadline ? ` · Frist ${fmtDate(new Date(p.deadline.date).toISOString())}` : ''}
             </p>
 
             <div className="kpi-grid">
@@ -268,7 +268,7 @@ export function ProjectDetail() {
               <h2>Fotos ({photos.length})</h2>
             </div>
             {photos.length === 0 ? (
-              <div className="card empty">Keine Fotos zu diesem Auftrag.</div>
+              <div className="card empty">Keine Fotos zu diesem Projekt.</div>
             ) : (
               <div className="row" style={{ alignItems: 'flex-start' }}>
                 {photos.map((ph, n) => (

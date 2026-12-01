@@ -37,7 +37,7 @@ function Shell() {
         <NavLink to={base} end>
           <LayoutDashboard className="i" aria-hidden /> Übersicht
         </NavLink>
-        <NavLink to={`${base}/auftraege`}><Hammer className="i" aria-hidden /> Aufträge</NavLink>
+        <NavLink to={`${base}/auftraege`}><Hammer className="i" aria-hidden /> Projekte</NavLink>
         <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
         <div className="nav-footer">
           {session && (

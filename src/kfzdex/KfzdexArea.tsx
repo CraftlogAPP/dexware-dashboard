@@ -120,7 +120,7 @@ function Shell() {
             <>
               <b>{data.org.name}</b>
               <br />
-              Rolle: {data.role === 'owner' ? 'Inhaber' : 'Mitarbeiter'}
+              Rolle: {data.role === 'owner' ? 'Inhaber' : 'Mitglied'}
             </>
           )}
         </div>

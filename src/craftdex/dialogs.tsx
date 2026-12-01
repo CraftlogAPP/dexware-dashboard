@@ -28,10 +28,10 @@ export interface ProjectHead {
 }
 
 const FIELDS = [
-  { key: 'title', label: 'Auftrag', required: true },
+  { key: 'title', label: 'Projekt', required: true },
   {
     key: 'category',
-    label: 'Kategorie',
+    label: 'Bereich',
     kind: 'select' as const,
     required: true,
     options: Object.entries(CATEGORY_LABELS).map(([id, label]) => ({ value: id, label })),
@@ -53,7 +53,7 @@ const FIELDS = [
   { key: 'estimatedHours', label: 'Geschätzte Stunden', kind: 'number' as const },
   { key: 'budget', label: 'Budget (€)', kind: 'number' as const },
   // Datum + Uhrzeit wie in der App; ein unveränderter Termin behält seine Erinnerung (kopfRegeln.ts)
-  { key: 'deadline', label: 'Termin', kind: 'datetime' as const },
+  { key: 'deadline', label: 'Frist', kind: 'datetime' as const },
   { key: 'description', label: 'Beschreibung', kind: 'textarea' as const },
 ];
 
@@ -105,8 +105,8 @@ export function ProjectDialog({
     <FormDialog
       title={
         editing === 'new'
-          ? 'Auftrag anlegen'
-          : `${editing.title || 'Auftrag'} bearbeiten`
+          ? 'Neues Projekt'
+          : `${editing.title || 'Projekt'} bearbeiten`
       }
       onClose={onClose}
       onSave={onSave}

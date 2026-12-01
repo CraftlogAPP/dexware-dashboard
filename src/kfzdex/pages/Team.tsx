@@ -115,7 +115,7 @@ export function Team() {
                         ) : m.is_admin ? (
                           <span className="badge">Verwalter</span>
                         ) : (
-                          <span className="badge">Mitarbeiter</span>
+                          <span className="badge">Mitglied</span>
                         )}
                       </td>
                       <td className="muted">{fmtDate(m.created_at)}</td>

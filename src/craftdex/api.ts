@@ -38,7 +38,7 @@ export async function fetchProjectSummaries(
     () => sb.from('projects').select(SUMMARY_COLS).eq('deleted', false),
     [['updated_at', false]],
   );
-  if (error) fail('Aufträge konnten nicht geladen werden', error);
+  if (error) fail('Projekte konnten nicht geladen werden', error);
   return (data ?? []) as unknown as ProjectSummary[];
 }
 
@@ -74,14 +74,14 @@ async function mutateProject(
     .select('data')
     .eq('id', id)
     .single();
-  if (error) fail('Auftrag konnte nicht geladen werden', error);
+  if (error) fail('Projekt konnte nicht geladen werden', error);
   const now = Date.now();
   const merged: ProjectData = { ...fn(data!.data as ProjectData), updatedAt: now };
   const { error: upError } = await sb
     .from('projects')
     .update({ data: merged, updated_at: new Date(now).toISOString() })
     .eq('id', id);
-  if (upError) fail('Auftrag konnte nicht gespeichert werden', upError);
+  if (upError) fail('Projekt konnte nicht gespeichert werden', upError);
 }
 
 export async function updateProjectHead(
@@ -206,7 +206,7 @@ export async function softDeleteProject(
     .from('projects')
     .update({ deleted: true, updated_at: new Date().toISOString(), data: deletedRowData() })
     .eq('id', projectId);
-  if (error) fail('Auftrag konnte nicht gelöscht werden', error);
+  if (error) fail('Projekt konnte nicht gelöscht werden', error);
 }
 
 /** Neuen Auftrag anlegen — minimaler Blob, die App normalisiert defensiv. */
@@ -243,7 +243,7 @@ export async function insertProject(
     },
     { onConflict: 'user_id,id' },
   );
-  if (error) fail('Auftrag konnte nicht angelegt werden', error);
+  if (error) fail('Projekt konnte nicht angelegt werden', error);
 }
 
 /** Volles Projekt inkl. Schritten/Material/Kosten/Fotos — nur im Detail. */
@@ -256,7 +256,7 @@ export async function fetchProject(
     .select('id, deleted, data')
     .eq('id', id)
     .maybeSingle();
-  if (error) fail('Auftrag konnte nicht geladen werden', error);
+  if (error) fail('Projekt konnte nicht geladen werden', error);
   if (!data || data.deleted) return null;
   const p = data.data as ProjectData;
   // Alte Blobs defensiv normalisieren (wie migrateProject in der App).
