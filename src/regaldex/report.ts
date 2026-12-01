@@ -15,6 +15,7 @@ import {
   type Warehouse,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
 function esc(s: string): string {
   return s
@@ -103,6 +104,8 @@ export function buildReportHtml(
   damages: DamageWithPhotos[],
   racks: Rack[],
   periodLabel: string,
+  /** Gratis-Betrieb: Wasserzeichen „Erstellt mit RegalDex Free“ wie im App-PDF (Standard Pro = ohne) */
+  pro = true,
 ): string {
   const rows = inspections.map(inspectionRow).join('');
   const active = inspections.filter((i) => !i.canceled).length;
@@ -169,6 +172,7 @@ export function buildReportHtml(
 </style>
 </head>
 <body>
+  ${wasserzeichenHtml('regaldex', 'RegalDex', pro)}
   <h1>Prüfbericht Regalinspektion</h1>
   <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
   <div class="meta">Lager: <b>${esc(warehouse.name)}</b> · ${esc(warehouse.address)}</div>

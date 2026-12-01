@@ -15,6 +15,7 @@ import {
   type Site,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
 function esc(s: string): string {
   return s
@@ -106,6 +107,8 @@ export function buildReportHtml(
   defects: DefectWithPhotos[],
   gates: Gate[],
   periodLabel: string,
+  /** Gratis-Betrieb: Wasserzeichen „Erstellt mit ToreDex Free“ wie im App-PDF (Standard Pro = ohne) */
+  pro = true,
 ): string {
   const rows = inspections.map((i) => inspectionRow(i, gates)).join('');
   const active = inspections.filter((i) => !i.canceled).length;
@@ -172,6 +175,7 @@ export function buildReportHtml(
 </style>
 </head>
 <body>
+  ${wasserzeichenHtml('toredex', 'ToreDex', pro)}
   <h1>Prüfprotokoll Tore</h1>
   <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
   <div class="meta">Objekt: <b>${esc(site.name)}</b> · ${esc(site.address)}</div>

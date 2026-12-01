@@ -15,6 +15,7 @@ import {
   type Site,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
 function esc(s: string): string {
   return s
@@ -105,6 +106,8 @@ export function buildReportHtml(
   damages: DamageWithPhotos[],
   scaffolds: Scaffold[],
   periodLabel: string,
+  /** Gratis-Betrieb: Wasserzeichen „Erstellt mit GerüstDex Free“ wie im App-PDF (Standard Pro = ohne) */
+  pro = true,
 ): string {
   const rows = inspections.map((i) => inspectionRow(i)).join('');
   const active = inspections.filter((i) => !i.canceled).length;
@@ -177,6 +180,7 @@ export function buildReportHtml(
 </style>
 </head>
 <body>
+  ${wasserzeichenHtml('geruestdex', 'GerüstDex', pro)}
   <h1>Prüfbericht Gerüst</h1>
   <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
   <div class="meta">Baustelle: <b>${esc(site.name)}</b> · ${esc(site.address)}</div>
