@@ -20,6 +20,8 @@ import {
   type DefectSeverity,
   type DefectStatus,
 } from '../types';
+import { sperreBeimMelden } from '../../pruefen/bueroMangel';
+import { TOREDEX_VOR_ORT } from '../vorOrt';
 
 export function Defects() {
   const { client, session } = useAppAuth();
@@ -54,13 +56,15 @@ export function Defects() {
       (e) => e.id === gateId,
     );
     if (!gate) throw new Error('Bitte ein Tor wählen');
+    // Sperr-Vermerk wie in der App: Stufe mit Pflicht-Sperre fragt nach (OK = gesperrt, Abbrechen = noch nicht)
+    const gesperrt = sperreBeimMelden(TOREDEX_VOR_ORT, s(v.severity), v.gate_blocked === true, true);
     await addDefect(client, org.org.id, session.user.id, {
       site_id: gate.site_id,
       gate_id: gate.id,
       title: s(v.title),
       description: orNull(v.description),
       severity: s(v.severity) as DefectSeverity,
-      gate_blocked: v.gate_blocked === true,
+      gate_blocked: gesperrt,
       reporter_name: orNull(v.reporter_name),
     });
     defectsState.reload();

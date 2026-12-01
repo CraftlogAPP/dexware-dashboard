@@ -20,6 +20,8 @@ import {
   type DefectSeverity,
   type DefectStatus,
 } from '../types';
+import { sperreBeimMelden } from '../../pruefen/bueroMangel';
+import { FEUERDEX_VOR_ORT } from '../vorOrt';
 
 export function Defects() {
   const { client, session } = useAppAuth();
@@ -54,13 +56,15 @@ export function Defects() {
       (e) => e.id === extinguisherId,
     );
     if (!extinguisher) throw new Error('Bitte einen Feuerlöscher wählen');
+    // Sperr-Vermerk wie in der App: Stufe mit Pflicht-Sperre fragt nach (OK = gesperrt, Abbrechen = noch nicht)
+    const gesperrt = sperreBeimMelden(FEUERDEX_VOR_ORT, s(v.severity), v.extinguisher_blocked === true, true);
     await addDefect(client, org.org.id, session.user.id, {
       site_id: extinguisher.site_id,
       extinguisher_id: extinguisher.id,
       title: s(v.title),
       description: orNull(v.description),
       severity: s(v.severity) as DefectSeverity,
-      extinguisher_blocked: v.extinguisher_blocked === true,
+      extinguisher_blocked: gesperrt,
       reporter_name: orNull(v.reporter_name),
     });
     defectsState.reload();

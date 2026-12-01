@@ -20,6 +20,8 @@ import {
   type DamageSeverity,
   type DamageStatus,
 } from '../types';
+import { sperreBeimMelden } from '../../pruefen/bueroMangel';
+import { REGALDEX_VOR_ORT } from '../vorOrt';
 
 export function Damages() {
   const { client, session } = useAppAuth();
@@ -49,13 +51,20 @@ export function Damages() {
 
   async function onAdd(v: FormValues) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
+    // Abgleich wie GerüstDex/App: die Regalzeile muss zum gewählten Lager gehören (sonst Schaden am falschen Ort)
+    const rackId = orNull(v.rack_id);
+    const rack = rackId ? baseState.data?.racks.find((r) => r.id === rackId) : undefined;
+    if (rackId && !rack) throw new Error('Die gewählte Regalzeile gibt es nicht mehr — bitte neu wählen');
+    if (rack && rack.warehouse_id !== s(v.warehouse_id)) throw new Error('Die gewählte Regalzeile gehört nicht zu diesem Lager');
+    // Sperr-Vermerk wie in der App: Stufe mit Pflicht-Sperre fragt nach (OK = gesperrt, Abbrechen = noch nicht)
+    const gesperrt = sperreBeimMelden(REGALDEX_VOR_ORT, s(v.severity), v.rack_blocked === true, !!rack);
     await addDamage(client, org.org.id, session.user.id, {
       warehouse_id: s(v.warehouse_id),
-      rack_id: orNull(v.rack_id),
+      rack_id: rack?.id ?? null,
       title: s(v.title),
       description: orNull(v.description),
       severity: s(v.severity) as DamageSeverity,
-      rack_blocked: v.rack_blocked === true,
+      rack_blocked: gesperrt,
       reporter_name: orNull(v.reporter_name),
     });
     damagesState.reload();

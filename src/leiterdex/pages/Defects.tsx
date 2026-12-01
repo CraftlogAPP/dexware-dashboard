@@ -20,6 +20,8 @@ import {
   type DefectSeverity,
   type DefectStatus,
 } from '../types';
+import { sperreBeimMelden } from '../../pruefen/bueroMangel';
+import { LEITERDEX_VOR_ORT } from '../vorOrt';
 
 export function Defects() {
   const { client, session } = useAppAuth();
@@ -52,13 +54,15 @@ export function Defects() {
     const ladderId = s(v.ladder_id);
     const ladder = baseState.data?.ladders.find((l) => l.id === ladderId);
     if (!ladder) throw new Error('Bitte eine Leiter wählen');
+    // Sperr-Vermerk wie in der App: Stufe mit Pflicht-Sperre fragt nach (OK = gesperrt, Abbrechen = noch nicht)
+    const gesperrt = sperreBeimMelden(LEITERDEX_VOR_ORT, s(v.severity), v.ladder_blocked === true, true);
     await addDefect(client, org.org.id, session.user.id, {
       site_id: ladder.site_id,
       ladder_id: ladder.id,
       title: s(v.title),
       description: orNull(v.description),
       severity: s(v.severity) as DefectSeverity,
-      ladder_blocked: v.ladder_blocked === true,
+      ladder_blocked: gesperrt,
       reporter_name: orNull(v.reporter_name),
     });
     defectsState.reload();

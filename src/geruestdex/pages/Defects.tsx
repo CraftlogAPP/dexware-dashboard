@@ -14,6 +14,8 @@ import {
   type DamageSeverity,
   type DamageStatus,
 } from '../types';
+import { sperreBeimMelden } from '../../pruefen/bueroMangel';
+import { GERUESTDEX_VOR_ORT } from '../vorOrt';
 
 export function Defects() {
   const { client, session } = useAppAuth();
@@ -52,13 +54,15 @@ export function Defects() {
     if (scaffold && scaffold.site_id !== site.id) {
       throw new Error('Das gewählte Gerüst gehört nicht zu dieser Baustelle');
     }
+    // Sperr-Vermerk wie in der App: Stufe mit Pflicht-Sperre fragt nach (OK = gesperrt, Abbrechen = noch nicht)
+    const gesperrt = sperreBeimMelden(GERUESTDEX_VOR_ORT, s(v.severity), v.scaffold_blocked === true, !!scaffold);
     await addDamage(client, org.org.id, session.user.id, {
       site_id: site.id,
       scaffold_id: scaffold?.id ?? null,
       title: s(v.title),
       description: orNull(v.description),
       severity: s(v.severity) as DamageSeverity,
-      scaffold_blocked: v.scaffold_blocked === true,
+      scaffold_blocked: gesperrt,
       reporter_name: orNull(v.reporter_name),
     });
     damagesState.reload();

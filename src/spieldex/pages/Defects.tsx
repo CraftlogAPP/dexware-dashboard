@@ -20,6 +20,8 @@ import {
   type DefectSeverity,
   type DefectStatus,
 } from '../types';
+import { sperreBeimMelden } from '../../pruefen/bueroMangel';
+import { SPIELDEX_VOR_ORT } from '../vorOrt';
 
 export function Defects() {
   const { client, session } = useAppAuth();
@@ -49,13 +51,20 @@ export function Defects() {
 
   async function onAdd(v: FormValues) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
+    // Abgleich wie GerüstDex/App: das Spielgerät muss zum gewählten Spielplatz gehören
+    const equipmentId = orNull(v.equipment_id);
+    const equipment = equipmentId ? baseState.data?.equipment.find((e) => e.id === equipmentId) : undefined;
+    if (equipmentId && !equipment) throw new Error('Das gewählte Spielgerät gibt es nicht mehr — bitte neu wählen');
+    if (equipment && equipment.playground_id !== s(v.playground_id)) throw new Error('Das gewählte Spielgerät gehört nicht zu diesem Spielplatz');
+    // Sperr-Vermerk wie in der App: Stufe mit Pflicht-Sperre fragt nach (OK = gesperrt, Abbrechen = noch nicht)
+    const gesperrt = sperreBeimMelden(SPIELDEX_VOR_ORT, s(v.severity), v.equipment_blocked === true, !!equipment);
     await addDefect(client, org.org.id, session.user.id, {
       playground_id: s(v.playground_id),
-      equipment_id: orNull(v.equipment_id),
+      equipment_id: equipment?.id ?? null,
       title: s(v.title),
       description: orNull(v.description),
       severity: s(v.severity) as DefectSeverity,
-      equipment_blocked: v.equipment_blocked === true,
+      equipment_blocked: gesperrt,
       reporter_name: orNull(v.reporter_name),
     });
     defectsState.reload();
