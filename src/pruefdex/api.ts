@@ -10,6 +10,7 @@ import type {
   InspectionResult,
   InspectionWithPhotos,
 } from './types';
+import { exaktMuster } from './pruefer';
 
 // Spaltenlisten OHNE Base64-Foto-Spalten — Fotos nur im Detail laden!
 const DEVICE_COLS_BASE =
@@ -161,15 +162,30 @@ export async function saveDevice(
   orgId: string,
   input: DeviceInput | Partial<DeviceInput>,
   existing?: Device,
+  /** feste id für ein neues Gerät (die Geräte-ID „PD-…“ hängt daran; Wiederholen legt kein zweites an) */
+  neueId?: string,
 ): Promise<void> {
   if (existing) {
     if (Object.keys(input).length === 0) return;
     const { error } = await sb.from('device').update(input).eq('id', existing.id);
+    if (error && qrDoppelt(error)) throw new Error('Gerät nicht gespeichert: Diese Geräte-ID hat in deinem Betrieb schon ein anderes Gerät.');
     if (error) fail('Gerät konnte nicht gespeichert werden', error);
     return;
   }
-  const { error } = await sb.from('device').upsert(deviceRow(orgId, input as DeviceInput));
+  const { error } = await sb.from('device').upsert({ ...deviceRow(orgId, input as DeviceInput), ...(neueId ? { id: neueId } : {}) });
+  if (error && qrDoppelt(error)) throw new Error('Gerät nicht gespeichert: Diese Geräte-ID hat in deinem Betrieb schon ein anderes Gerät.');
   if (error) fail('Gerät konnte nicht gespeichert werden', error);
+}
+
+/** Server-Regel „Geräte-ID im Betrieb eindeutig“ verletzt (zwei Tabs gleichzeitig) */
+const qrDoppelt = (e: { code?: string; message?: string; details?: string | null }) =>
+  e.code === '23505' && /qr_code/i.test(`${e.message ?? ''} ${e.details ?? ''}`);
+
+/** Gerät mit dieser Geräte-ID (Groß/klein egal, exakt — wie findDeviceByQR der App), auch ausgesonderte. */
+export async function findDeviceByQR(sb: SupabaseClient, qr: string): Promise<{ id: string; name: string } | null> {
+  const { data, error } = await sb.from('device').select('id, name').ilike('qr_code', exaktMuster(qr)).limit(1).maybeSingle();
+  if (error) fail('Geräte-ID konnte nicht geprüft werden', error);
+  return (data as { id: string; name: string } | null) ?? null;
 }
 
 /**

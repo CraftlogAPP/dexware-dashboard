@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { useAppAuth } from '../auth/AppAuthContext';
+import { getPrefs, setPrefs } from '../pruefen/data';
 import {
   FormDialog,
   num,
@@ -8,7 +11,8 @@ import {
   type FormValues,
 } from '../components/form';
 import { fmtDate, toInputDate } from '../lib/format';
-import { addInspection, saveDevice } from './api';
+import { addInspection, findDeviceByQR, saveDevice } from './api';
+import { geraeteId, idVergebenText, inspectorWithQualification, splitInspector } from './pruefer';
 import { anyMeasurementFail, anyVisualFail, nextDueDate, protectionClassOf, todayISO } from './vorOrt/dguv';
 import { nurGeaendert } from '../lib/nurGeaendert';
 import { GATE_TEXT, deviceGate, inspectionGate } from './gate';
@@ -52,12 +56,19 @@ export function DeviceDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  // feste id je Dialog wie die App (d.id): die automatische Geräte-ID „PD-…“ hängt daran
+  const [neueId] = useState(() => crypto.randomUUID());
+  const geraetId = device === 'new' ? neueId : device.id;
   async function onSave(v: FormValues) {
     // Gratis-Grenze wie in der App: ohne Pro 3 Geräte im Bestand (Pro unklar → letzter sicherer Stand, sonst „gleich nochmal“)
     if (device === 'new' && !(await deviceGate(client)).allowed) throw new Error(GATE_TEXT.devices);
+    // Geräte-ID wie die App: leer = automatisch „PD-…“, und eindeutig — sonst findet der Scanner das falsche Gerät
+    const qr = geraeteId(v.qr_code, geraetId);
+    const clash = await findDeviceByQR(client, qr);
+    if (clash && clash.id !== geraetId) throw new Error(idVergebenText(qr, clash.name));
     const input = {
         customer_id: orNull(v.customer_id),
-        qr_code: orNull(v.qr_code),
+        qr_code: qr,
         name: s(v.name),
         device_type: orNull(v.device_type),
         manufacturer: orNull(v.manufacturer),
@@ -71,7 +82,7 @@ export function DeviceDialog({
     // Bearbeiten schickt nur Geändertes: die Frist schreibt sonst ein offenes Formular über die Frist einer
     // inzwischen in der App erfassten Prüfung (Server-Trigger setzt sie bei jeder Prüfung neu).
     await mitGrenzText(
-      saveDevice(client, orgId, device === 'new' ? input : nurGeaendert(device as unknown as Record<string, unknown>, input), device === 'new' ? undefined : device),
+      saveDevice(client, orgId, device === 'new' ? input : nurGeaendert(device as unknown as Record<string, unknown>, input), device === 'new' ? undefined : device, device === 'new' ? neueId : undefined),
       GATE_TEXT.devices,
     );
     onSaved();
@@ -85,7 +96,7 @@ export function DeviceDialog({
       fields={[
         { key: 'name', label: 'Gerät', required: true, placeholder: 'z. B. Bohrmaschine' },
         { key: 'device_type', label: 'Gerätetyp', placeholder: 'z. B. Handwerkzeug' },
-        { key: 'qr_code', label: 'QR-Code / Etikett' },
+        { key: 'qr_code', label: 'Geräte-ID / QR-Code', placeholder: 'leer = automatisch', hint: 'Im Betrieb eindeutig — der Scanner in der App findet das Gerät darüber.' },
         { key: 'manufacturer', label: 'Hersteller' },
         { key: 'serial_number', label: 'Seriennummer' },
         {
@@ -163,6 +174,10 @@ export function InspectionDialog({
   onSaved: (warning: string | null) => void;
 }) {
   const lockedDeviceId = inspection?.device_id ?? fixedDeviceId;
+  // Prüfer + Qualifikation wie die App: zuletzt verwendete Angaben dieses Nutzers (in diesem Browser, dieselben wie im
+  // Modus „Vor Ort“) vorschlagen; im Protokoll steht „Name (Qualifikation)“
+  const { session } = useAppAuth();
+  const userId = session?.user.id ?? '';
 
   async function onSave(v: FormValues) {
     const deviceIdSel = lockedDeviceId ?? s(v.device_id);
@@ -196,7 +211,7 @@ export function InspectionDialog({
     const payload = {
       device_id: deviceIdSel,
       inspected_at: inspectedAt,
-      inspector_name: orNull(v.inspector_name),
+      inspector_name: orNull(inspectorWithQualification(s(v.inspector_name), s(v.qualification))),
       visual_checks: checks,
       measurements,
       result,
@@ -207,6 +222,7 @@ export function InspectionDialog({
     if (!(await inspectionGate(client)).allowed) throw new Error(GATE_TEXT.inspections);
     // Prüfungen sind unveränderlich — der Dialog legt nur neue an (Korrektur per Storno).
     const warning = await mitGrenzText(addInspection(client, orgId, payload), GATE_TEXT.inspections);
+    if (userId) setPrefs('pruefdex', userId, { name: s(v.inspector_name).trim(), qualification: s(v.qualification).trim() });
     onSaved(warning);
   }
 
@@ -224,6 +240,7 @@ export function InspectionDialog({
         ]),
     { key: 'inspected_at', label: 'Prüfdatum', kind: 'date', required: true },
     { key: 'inspector_name', label: 'Geprüft von' },
+    { key: 'qualification', label: 'Qualifikation (optional, erscheint im Protokoll)', placeholder: 'z. B. Elektrofachkraft' },
     {
       key: 'result',
       label: 'Ergebnis',
@@ -256,7 +273,8 @@ export function InspectionDialog({
   const initial: FormValues = inspection
     ? {
         inspected_at: inspection.inspected_at,
-        inspector_name: inspection.inspector_name ?? '',
+        inspector_name: splitInspector(inspection.inspector_name).name,
+        qualification: splitInspector(inspection.inspector_name).qualification,
         result: inspection.result,
         next_due_date: inspection.next_due_date ?? '',
         notes: inspection.notes ?? '',
@@ -270,6 +288,8 @@ export function InspectionDialog({
       }
     : {
         inspected_at: toInputDate(new Date()),
+        inspector_name: userId ? getPrefs('pruefdex', userId).name : '',
+        qualification: userId ? getPrefs('pruefdex', userId).qualification : '',
         result: 'passed',
         ...Object.fromEntries(VISUAL_CHECKS.map((c) => [`vc_${c.key}`, true])),
       };

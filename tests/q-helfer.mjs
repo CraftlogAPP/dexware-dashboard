@@ -68,6 +68,12 @@ export function fakeClient(tabellen, { darfSchreiben = () => true, rpc = {} } = 
       neq(c, v) { filter.push((z) => wert(z, c) !== v); return b; },
       in(c, l) { filter.push((z) => l.includes(wert(z, c))); return b; },
       is(c, v) { filter.push((z) => (wert(z, c) ?? null) === v); return b; },
+      // ilike ohne Platzhalter (maskierte \% \_ \\) = exakter Vergleich ohne Groß/klein — mehr braucht kein Test
+      ilike(c, muster) {
+        const roh = String(muster).replace(/\\(.)/g, '$1').toLowerCase();
+        filter.push((z) => String(wert(z, c) ?? '').toLowerCase() === roh);
+        return b;
+      },
       order() { return b; },
       limit() { return b; },
       range() { return b; },
