@@ -117,9 +117,10 @@ const euroWhole = (c: number) => euro(c).replace(/,\d\d/, ''); // Kacheln wie in
 
 function Liste() {
   const { ext, base } = useInst();
-  // Angebotsmodus (wie die App ohne Werkstatt): alle Belege zuerst, „Neues Angebot“ als Hauptknopf
-  const angebot = useModus().modus === 'angebot';
-  const defFilter: Filter = angebot ? 'all' : 'open';
+  // Stufe B (eine Oberfläche für alle, wie die App): alle Belege zuerst, „Neues Angebot“ als Hauptknopf. Nur der
+  // Leerzustand nennt mit Werkstatt-Daten zusätzlich den Weg „Einsatz → Rechnung“.
+  const werkstatt = useModus().modus === 'werkstatt';
+  const defFilter: Filter = 'all';
   const geld = ext.geld;
   const [params, setParams] = useSearchParams();
   const filter = (FILTERS.some((f) => f.id === params.get('f')) ? params.get('f') : defFilter) as Filter;
@@ -198,27 +199,14 @@ function Liste() {
   return (
     <>
       <div className="idx-head">
-        <h1>{angebot ? 'Angebote & Rechnungen' : 'Rechnungen & Angebote'}</h1>
+        <h1>Angebote &amp; Rechnungen</h1>
         <div className="row">
-          {angebot ? (
-            <>
-              <Link className="btn small" to={`${base}/rechnungen/neu?art=angebot`}>
-                <FileText className="i" aria-hidden /> Neues Angebot
-              </Link>
-              <Link className="btn ghost small" to={`${base}/rechnungen/neu`}>
-                <FilePlus2 className="i" aria-hidden /> Neue Rechnung
-              </Link>
-            </>
-          ) : (
-            <>
-              <Link className="btn small" to={`${base}/rechnungen/neu`}>
-                <FilePlus2 className="i" aria-hidden /> Neue Rechnung
-              </Link>
-              <Link className="btn ghost small" to={`${base}/rechnungen/neu?art=angebot`}>
-                <FileText className="i" aria-hidden /> Neues Angebot
-              </Link>
-            </>
-          )}
+          <Link className="btn small" to={`${base}/rechnungen/neu?art=angebot`}>
+            <FileText className="i" aria-hidden /> Neues Angebot
+          </Link>
+          <Link className="btn ghost small" to={`${base}/rechnungen/neu`}>
+            <FilePlus2 className="i" aria-hidden /> Neue Rechnung
+          </Link>
           <Link className={`btn small ${quoteDue ? '' : 'ghost'}`} to={`${base}/rechnungen/nachfassen`}>
             <MessageSquareText className="i" aria-hidden /> Angebote nachfassen{quoteDue ? ` (${quoteDue})` : ''}
           </Link>
@@ -289,7 +277,7 @@ function Liste() {
                 shown.length === 0 ? (
                   <div className="card empty">
                     {all.length === 0
-                      ? angebot
+                      ? !werkstatt
                         ? 'Noch keine Angebote. Oben „Neues Angebot“ – oder in der App einfach erzählen, tippen oder fotografieren: die KI schreibt den Entwurf mit deinen Preisen. Aus dem Angebot wird später mit einem Klick die Rechnung.'
                         : 'Noch keine Belege. Tipp: In der App nach einem Einsatz beim Objekt auf „🧾 Rechnung“ — Arbeitszeit, Anfahrt und Material sind schon drin. Oder hier oben „Neue Rechnung“.'
                       : filter === 'quotes'

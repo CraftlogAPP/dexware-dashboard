@@ -4,6 +4,8 @@
 //    Bestandsbetriebe sehen das Portal also wie bisher, neue Betriebe den schlanken Angebotsmodus.
 //  • Nicht prüfbar (Fehler) → Werkstatt (nichts verschwindet).
 //  • Umschalten je Browser und Betrieb gemerkt (wie die App je Gerät). Alle alten Adressen funktionieren in beiden Modi.
+//  • Seit Stufe B (Team-Lead/Alex 01.12.2026) heißt „werkstatt“ nur noch: der Zusatz „Anlagen & Wartung“ steht im Menü —
+//    die Oberfläche (Start = Angebote, Hauptmenü) ist für alle gleich (Portal.tsx groupsFor).
 //  • Stempeluhr (Alex 01.12.2026): neue Zeiten gibt es nicht mehr — vorhandene bleiben als „Zeiten (alt)“ lesbar und exportierbar.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useAsync } from '../components/ui';

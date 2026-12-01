@@ -55,15 +55,19 @@ check('Gratis (Werkstatt): Angebote + 3 Anlagen', /2 Angebote im Monat/.test(w.g
 // ── Quelltext-Wächter ────────────────────────────────────────────────────────
 const portal = lies('src/installateurdex/Portal.tsx');
 check('Portal: Modus-Provider um die Routen', /<ModusProvider>\s*<Routes>/.test(portal));
-check('Portal: Start je Modus (Angebote → Angebotsliste)', /modus === 'angebot' \? <Navigate to=\{`\$\{base\}\/rechnungen`\} replace \/> : <Start \/>/.test(portal));
-check('Portal: Angebots-Menü ohne Werkstatt-Einträge', (() => {
-  const m = portal.match(/function angebotGroups[\s\S]*?\n}\n/);
-  return !!m && !/ANFRAGEN|PLANTAFEL|WARTUNG|auswertungen|pruefpunkte|Kältemittel/.test(m[0]) && /ANGEBOTE/.test(m[0]) && /PREISLISTE/.test(m[0]);
-})());
+// Stufe B (Team-Lead/Alex 01.12.2026): EINE Oberfläche für alle, Werkstatt nur als Zusatz „Anlagen & Wartung“
+check('Portal: Start = Angebotsliste für alle mit Recht', /if \(can\('rechnungen'\)\) return <Navigate to=\{`\$\{base\}\/rechnungen`\} replace \/>;/.test(portal));
+check('Portal: Werkstatt-Übersicht bleibt erreichbar (/werkstatt)', /<Route path="werkstatt" element=\{<Start \/>\} \/>/.test(portal));
+const gruppen = (portal.match(/function groupsFor[\s\S]*?\n}\n/) ?? [''])[0];
+const haupt = (gruppen.match(/id: 'haupt'[\s\S]*?\],\n\s*\},/) ?? [''])[0];
+check('Portal: Hauptmenü ohne Werkstatt-Einträge', !!haupt && /ANGEBOTE/.test(haupt) && /PREISLISTE/.test(haupt) && !/ANFRAGEN|PLANTAFEL|WARTUNG|auswertungen|pruefpunkte/.test(haupt), haupt);
+check('Portal: Zusatz „Anlagen & Wartung“ nur mit Werkstatt, einklappbar, mit allem Bestand', /\.\.\.\(werkstatt\s*\?\s*\[\s*\{\s*id: 'werkstatt',\s*title: 'Anlagen & Wartung',\s*collapsible: true/.test(gruppen) && ['ANFRAGEN', 'WARTUNG', 'PLANTAFEL', "'auswertungen/garantie'", "'auswertungen/kaeltemittel'", "'pruefpunkte'", "'einstellungen#preise'", "'profil'"].every((k) => gruppen.includes(k)));
+check('Portal: kein zweites Menü mehr (kein Tagesgeschäft/Büro/Berichte-Block)', !/title: 'Tagesgeschäft'|title: 'Büro'|title: 'Berichte'|function angebotGroups/.test(portal));
 check('Portal: Zeiten nur noch als „Zeiten (alt)“ und nur mit Bestand', /label: 'Zeiten \(alt\)'/.test(portal) && /zeitenAlt \? \[ZEITEN\]/.test(portal) && !/label: 'Zeiten', icon: Clock/.test(portal));
-check('Portal: Einführung kommt nur im Werkstatt-Modus von selbst', /if \(bereit && werkstatt && merkVerfuegbar\(\)/.test(portal));
-check('Portal: Umschalter Werkstatt/Angebote', /setWerkstatt\(!werkstatt\)/.test(portal) && portal.includes('Werkstatt einblenden') && portal.includes('Werkstatt ausblenden'));
-check('Portal: Handy-Leiste je Modus', /const mobile = bereit \? mobileFor\(modus, isOwner, can\) : \[\];/.test(portal));
+check('Portal: Einführung nie mehr von selbst', !/merkVerfuegbar/.test(portal) && !/setIntroOpen\(true\);\s*\}, \[/.test(portal));
+check('Portal: Umschalter „Anlagen & Wartung ein-/ausblenden“', /setWerkstatt\(!werkstatt\)/.test(portal) && portal.includes('Anlagen & Wartung einblenden') && portal.includes('Anlagen & Wartung ausblenden'));
+check('Portal: Handy-Leiste für alle gleich (mit Werkstatt: Anfragen)', /const mobile = bereit \? mobileFor\(werkstatt, isOwner, can\) : \[\];/.test(portal));
+check('Portal: Gruppen merken sich auf/zu je Gruppe', /const gruppeKey = \(id: string\) => `idx-nav-\$\{id\}:\$\{userKey\}`;/.test(portal) && /toggleGruppe\(g\.id\)/.test(portal));
 const beleg = lies('src/installateurdex/geld/Beleg.tsx');
 check('Beleg: keine Vorab-Sperre für Angebote', /if \(ausstellenVorabGesperrt\(draft\.kind, pro\)\)/.test(beleg) && !/if \(!pro\) \{\n\s*setNotice\(\{ tone: 'error', text: <>Ausstellen gibt es mit/.test(beleg));
 check('Beleg: Angebote mit Logo/Firmenfarbe wie die App', /buildInvoiceHtml\(doc\(\), \{ pro: pro \|\| quote,/.test(beleg));
@@ -73,7 +77,7 @@ check('api: Fehlertext je Belegart', /ISSUE_ERROR\(r\.error, inv\.kind\)/.test(a
 const abo = lies('src/installateurdex/pages/Abo.tsx');
 check('Abo: Texte aus aboTexte, nicht mehr „Angebote bleiben Entwürfe“', /aboTexte\(useModus\(\)\.modus, app\.name\)/.test(abo) && !/Angebote bleiben Entwürfe/.test(abo));
 const liste = lies('src/installateurdex/geld/Rechnungen.tsx');
-check('Liste: im Angebotsmodus „Neues Angebot“ zuerst und Filter „Alle“', /const defFilter: Filter = angebot \? 'all' : 'open';/.test(liste) && /angebot \? \(\s*<>\s*<Link className="btn small" to=\{`\$\{base\}\/rechnungen\/neu\?art=angebot`\}>/.test(liste));
+check('Liste: für alle „Neues Angebot“ zuerst und Filter „Alle“', /const defFilter: Filter = 'all';/.test(liste) && /<h1>Angebote &amp; Rechnungen<\/h1>\s*<div className="row">\s*<Link className="btn small" to=\{`\$\{base\}\/rechnungen\/neu\?art=angebot`\}>/.test(liste));
 check('Liste: Leerzustand für Angebote', liste.includes('Noch keine Angebote.'));
 const intro = lies('src/installateurdex/Einfuehrung.tsx');
 check('Einführung: App-Name statt „InstallateurDex“', !/InstallateurDex/.test(intro));
