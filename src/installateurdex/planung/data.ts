@@ -43,6 +43,9 @@ const TIME_COLS_BILLED = TIME_COLS + ', billed_at';
 let billedColumn = true;
 // time_entry.corrected_at (NACHTRAG-SYNC-2026-11-08): fehlt die Spalte noch, in dieser Sitzung ohne sie korrigieren
 let correctedColumn = true;
+// time_entry.nachgereicht_am (InstallateurDex NACHTRAG-ZEIT-NACHREICHEN-2026-12-01, setzt nur der Server): fehlt die Spalte
+// noch, in dieser Sitzung ohne sie lesen. Wird nie geschrieben.
+let nachgereichtColumn = true;
 const isMissing = (e: PgError) =>
   !!e && (['42P01', '42703', 'PGRST205', 'PGRST204'].includes(e.code ?? '') || /does not exist|could not find/i.test(e.message ?? ''));
 
@@ -194,15 +197,15 @@ export function supabasePlanung(sb: SupabaseClient): PlanungData {
             .order('id')
             .range(a, b),
         );
-      if (billedColumn) {
-        const r = await load(TIME_COLS_BILLED);
+      // Fehlt eine Spalte, zuerst den jüngsten Nachtrag weglassen (nachgereicht_am setzt NACHTRAG-ZEITBUCH voraus), dann billed_at
+      for (;;) {
+        const r = await load((billedColumn ? TIME_COLS_BILLED : TIME_COLS) + (nachgereichtColumn ? ', nachgereicht_am' : ''));
         if (!r.error) return r.data;
         if (!isMissing(r.error)) timeError('Zeiten konnten nicht geladen werden', r.error);
-        billedColumn = false;
+        if (nachgereichtColumn) nachgereichtColumn = false;
+        else if (billedColumn) billedColumn = false;
+        else timeError('Zeiten konnten nicht geladen werden', r.error);
       }
-      const { data, error } = await load(TIME_COLS);
-      if (error) timeError('Zeiten konnten nicht geladen werden', error);
-      return data;
     },
 
     async timeTargets() {

@@ -27,6 +27,7 @@ import {
   deDate,
   hhmm,
   hm,
+  nachgereichtVermerk,
   parseDay,
   parseHm,
   planMembers,
@@ -517,6 +518,15 @@ export function Zeiten() {
                                         korrigiert
                                       </span>
                                     )}
+                                    {e.nachgereicht_am && nachgereichtVermerk(e) && (
+                                      // Server-Kennzeichen (NACHTRAG-ZEIT-NACHREICHEN): kam erst an, als der Beginn mehr als 8 Tage zurücklag
+                                      <span
+                                        className="badge external pt-badge"
+                                        title={`Am Server eingegangen am ${deDate(new Date(e.nachgereicht_am))}${new Date(e.nachgereicht_am).getFullYear()} ${hhmm(e.nachgereicht_am)} — der Beginn lag da schon mehr als 8 Tage zurück.`}
+                                      >
+                                        {nachgereichtVermerk(e)}
+                                      </span>
+                                    )}
                                   </td>
                                   {actionCol && (
                                     <td className="pt-num">
@@ -742,6 +752,11 @@ function EditDialog({
         }}
       >
         {error && <div className="error-box">{error}</div>}
+        {nachgereichtVermerk(e0) && (
+          <p className="muted" style={{ marginTop: 0 }}>
+            📨 {nachgereichtVermerk(e0)} — der Beginn lag beim Eingang mehr als 8 Tage zurück. Das Kennzeichen bleibt auch nach einer Korrektur stehen.
+          </p>
+        )}
         <fieldset disabled={busy}>
           {e0.kind !== 'work' && (
             // Alte Einträge (Fahrt/Pause) — neue Zeitbuch-Einträge sind immer „Arbeit“ mit Pause im Eintrag

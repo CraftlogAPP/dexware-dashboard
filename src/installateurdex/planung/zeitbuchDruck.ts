@@ -2,7 +2,7 @@
 // (InstallateurDex/mobile/src/pdf/zeitbuch.ts), Ausgabe über PrintButton → Browser-Druckdialog. Pro: Logo + Firmenfarbe.
 
 import { isProOrg, type InstOrg } from '../types';
-import { dayKey, dayOf, hhmm, hm, MONTHS, parseDay, WD, type TimeEntry } from './logic';
+import { dayKey, dayOf, hhmm, hm, MONTHS, nachgereichtVermerk, parseDay, WD, type TimeEntry } from './logic';
 import { activityOf, holidays, lawHintsByDay, lawName, netMinutes, pauseOf, whereLabel, zTotals, type LawLand } from './zeitbuch';
 
 const DEFAULT_COLOR = '#B5651D';
@@ -62,7 +62,7 @@ export function buildArbeitszeitbuchHtml(o: { org: InstOrg; month: Date; people:
         return list
           .map((e, i) => {
             const w = whereLabel(e, o.siteName);
-            return `<tr>${i === 0 ? label : ''}<td class="n">${hhmm(e.started_at)}</td><td class="n">${e.ended_at ? hhmm(e.ended_at) + (dayOf(e.ended_at) !== k ? ' <span class="m">+1</span>' : '') : 'läuft'}</td><td class="n">${e.kind === 'break' ? 'Pause' : pauseOf(e, now) ? `${pauseOf(e, now)} min` : ''}</td><td class="n">${e.kind === 'break' ? '' : hm(netMinutes(e, now))}</td><td>${esc(w.label)}</td><td>${esc(activityOf(e))}${e.edited_at ? ' <span class="star">*</span>' : ''}</td>${i === 0 ? `<td class="n tot"${list.length > 1 ? ` rowspan="${list.length}"` : ''}>${hm(dayTotal)}${hints.has(k) ? ' <span class="star">⚠</span>' : ''}</td>` : ''}</tr>`;
+            return `<tr>${i === 0 ? label : ''}<td class="n">${hhmm(e.started_at)}</td><td class="n">${e.ended_at ? hhmm(e.ended_at) + (dayOf(e.ended_at) !== k ? ' <span class="m">+1</span>' : '') : 'läuft'}</td><td class="n">${e.kind === 'break' ? 'Pause' : pauseOf(e, now) ? `${pauseOf(e, now)} min` : ''}</td><td class="n">${e.kind === 'break' ? '' : hm(netMinutes(e, now))}</td><td>${esc(w.label)}</td><td>${esc(activityOf(e))}${e.edited_at ? ' <span class="star">*</span>' : ''}${nachgereichtVermerk(e) ? ` <span class="m">(${esc(nachgereichtVermerk(e))})</span>` : ''}</td>${i === 0 ? `<td class="n tot"${list.length > 1 ? ` rowspan="${list.length}"` : ''}>${hm(dayTotal)}${hints.has(k) ? ' <span class="star">⚠</span>' : ''}</td>` : ''}</tr>`;
           })
           .join('');
       })
@@ -76,7 +76,7 @@ export function buildArbeitszeitbuchHtml(o: { org: InstOrg; month: Date; people:
       <tfoot><tr><td colspan="7" class="tot">Summe ${esc(title)}</td><td class="n tot">${hm(t.paid)}</td></tr></tfoot></table>
       ${hintList ? `<div class="box"><b class="t">Hinweise Arbeitszeit (${lawName(o.land)})</b><ul>${hintList}</ul></div>` : ''}
       <div class="sig"><div><div class="line"></div><div class="lab">Datum, Unterschrift Mitarbeiter/in</div></div><div><div class="line"></div><div class="lab">Datum, Unterschrift Arbeitgeber/in</div></div></div>
-      <footer>${o.land === 'DE' ? 'Arbeitszeitaufzeichnung nach § 16 Abs. 2 ArbZG' : o.land === 'AT' ? 'Arbeitszeitaufzeichnung nach § 26 AZG' : 'Arbeitszeiterfassung'} — Beginn, Ende, Pausen und Dauer der Arbeitszeit je Tag. Arbeitszeit = Zeit ohne Pausen; Fahrten zum Kunden zählen zur Arbeitszeit.${p.entries.some((e) => e.edited_at) ? ' <span class="star">*</span> = vom Arbeitgeber korrigiert (mit Zeitpunkt gespeichert).' : ''} Hinweise ohne Gewähr, keine Rechtsberatung. Erstellt am ${deDay(dayKey(now))} im Betriebsportal von AngebotDex.</footer>
+      <footer>${o.land === 'DE' ? 'Arbeitszeitaufzeichnung nach § 16 Abs. 2 ArbZG' : o.land === 'AT' ? 'Arbeitszeitaufzeichnung nach § 26 AZG' : 'Arbeitszeiterfassung'} — Beginn, Ende, Pausen und Dauer der Arbeitszeit je Tag. Arbeitszeit = Zeit ohne Pausen; Fahrten zum Kunden zählen zur Arbeitszeit.${p.entries.some((e) => e.edited_at) ? ' <span class="star">*</span> = vom Arbeitgeber korrigiert (mit Zeitpunkt gespeichert).' : ''}${p.entries.some((e) => nachgereichtVermerk(e)) ? ' „nachgereicht am …“ = erst mehr als 8 Tage nach Beginn übermittelt (Datum des Eingangs).' : ''} Hinweise ohne Gewähr, keine Rechtsberatung. Erstellt am ${deDay(dayKey(now))} im Betriebsportal von AngebotDex.</footer>
     </section>`;
   });
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"/><title>Arbeitszeitbuch ${esc(title)}</title><style>${css(accent)}</style></head><body>${sections.join('') || '<p>Keine Zeiten.</p>'}</body></html>`;
