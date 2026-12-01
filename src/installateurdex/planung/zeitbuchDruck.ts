@@ -2,7 +2,7 @@
 // (InstallateurDex/mobile/src/pdf/zeitbuch.ts), Ausgabe über PrintButton → Browser-Druckdialog. Pro: Logo + Firmenfarbe.
 
 import { isProOrg, type InstOrg } from '../types';
-import { dayKey, dayOf, hhmm, hm, MONTHS, nachgereichtVermerk, parseDay, WD, type TimeEntry } from './logic';
+import { dayKey, dayOf, hhmm, hm, MONTHS, nachgereichtFussnoten, nachgereichtVermerk, parseDay, WD, type TimeEntry } from './logic';
 import { activityOf, holidays, lawHintsByDay, lawName, netMinutes, pauseOf, whereLabel, zTotals, type LawLand } from './zeitbuch';
 
 const DEFAULT_COLOR = '#B5651D';
@@ -91,8 +91,11 @@ export function buildStundenzettelHtml(o: { org: InstOrg; label: string; address
   const from = list[0] ? dayOf(list[0].started_at) : '';
   const to = list.length ? dayOf(list[list.length - 1].started_at) : '';
   const period = from ? (from === to ? deDay(from) : `${deDay(from)} – ${deDay(to)}`) : '';
+  // Nachgereichte Zeilen ehrlich kennzeichnen (wie App pdf/zeitbuch.ts): kleines Zeichen + Fußnote „nachgereicht am …“ aus
+  // nachgereicht_am vom Server, nicht aus dem Erzeugungsdatum dieses Zettels — sonst bleibt der Zettel unverändert
+  const nach = nachgereichtFussnoten(list);
   const rows = list
-    .map((e) => `<tr><td class="day">${WD[new Date(e.started_at).getDay()]} ${deDay(dayOf(e.started_at))}</td><td>${esc(o.nameOf(e))}</td><td class="n">${hhmm(e.started_at)}–${e.ended_at ? hhmm(e.ended_at) : 'läuft'}</td><td class="n">${pauseOf(e, now) ? `${pauseOf(e, now)} min` : ''}</td><td class="n tot">${hm(netMinutes(e, now))}</td><td>${esc(activityOf(e))}</td></tr>`)
+    .map((e) => `<tr><td class="day">${WD[new Date(e.started_at).getDay()]} ${deDay(dayOf(e.started_at))}${nach.nummer(e) ? `<sup class="m">${nach.nummer(e)}</sup>` : ''}</td><td>${esc(o.nameOf(e))}</td><td class="n">${hhmm(e.started_at)}–${e.ended_at ? hhmm(e.ended_at) : 'läuft'}</td><td class="n">${pauseOf(e, now) ? `${pauseOf(e, now)} min` : ''}</td><td class="n tot">${hm(netMinutes(e, now))}</td><td>${esc(activityOf(e))}</td></tr>`)
     .join('');
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"/><title>Stundenzettel ${esc(o.label)}</title><style>${css(accent)}</style></head><body>
     <div class="bar"></div>
@@ -101,6 +104,7 @@ export function buildStundenzettelHtml(o: { org: InstOrg; label: string; address
     <div class="box" style="flex:0 0 34%;margin-top:0"><b class="t">Arbeitsstunden</b><div style="font-size:15pt;font-weight:800">${hm(total)}</div><div class="m">${list.length} ${list.length === 1 ? 'Einsatz' : 'Einsätze'} · ohne Pausen</div></div></div>
     <table><thead><tr><th>Datum</th><th>Monteur</th><th class="n">von–bis</th><th class="n">Pause</th><th class="n">Stunden</th><th>Tätigkeit</th></tr></thead><tbody>${rows || '<tr><td colspan="6">Keine Zeiten.</td></tr>'}</tbody>
     <tfoot><tr><td colspan="4" class="tot">Summe</td><td class="n tot">${hm(total)}</td><td></td></tr></tfoot></table>
+    ${nach.fussnoten.length ? `<div class="m nachgereicht" style="margin-top:4px">${nach.fussnoten.map((t, i) => `<sup>${i + 1}</sup> ${esc(t)}`).join(' · ')}</div>` : ''}
     <div class="sig"><div><div class="line"></div><div class="lab">Datum, Unterschrift Kunde — Arbeitsstunden bestätigt</div></div><div><div class="line"></div><div class="lab">Datum, Unterschrift ${esc(o.org.name || 'Betrieb')}</div></div></div>
     <footer>Aufstellung der Arbeitszeiten aus dem Zeitbuch des Betriebs. Erstellt am ${deDay(dayKey(now))} im Betriebsportal von AngebotDex.</footer>
     </body></html>`;

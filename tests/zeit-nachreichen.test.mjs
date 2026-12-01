@@ -121,5 +121,37 @@ const data = lies('src/installateurdex/planung/data.ts');
 check('data.ts: nachgereicht_am nur gelesen (select), nie geschrieben', (data.match(/nachgereicht_am/g) ?? []).length >= 1 && !/nachgereicht_am\s*:/.test(data) && !/update\([^)]*nachgereicht/.test(data));
 check('Arbeitszeitbuch- und CSV-Export nutzen denselben Hinweis', /zeitHinweis\(e\)/.test(lies('src/installateurdex/planung/zeitbuch.ts')) && /nachgereichtVermerk\(e\)/.test(lies('src/installateurdex/planung/zeitbuchDruck.ts')));
 
+console.log('[6] Runde 2: Stundenzettel kennzeichnet ehrlich (Zeichen + Fußnote), 60-Tage-Hinweis, Korrektur-Weg nur UPDATE');
+{
+  const tt = (iso) => {
+    const x = new Date(iso);
+    return `${two(x.getDate())}.${two(x.getMonth() + 1)}.${x.getFullYear()}`;
+  };
+  const z = [
+    zeit({ id: 's1', started_at: '2026-10-06T06:00:00+00:00', ended_at: '2026-10-06T14:00:00+00:00' }),
+    zeit({ id: 's2', started_at: '2026-10-07T06:00:00+00:00', ended_at: '2026-10-07T12:00:00+00:00', nachgereicht_am: '2026-10-20T09:15:00+00:00' }),
+    zeit({ id: 's3', started_at: '2026-10-08T06:00:00+00:00', ended_at: '2026-10-08T10:00:00+00:00', nachgereicht_am: '2026-10-20T16:40:00+00:00' }),
+    zeit({ id: 's4', started_at: '2026-10-09T06:00:00+00:00', ended_at: '2026-10-09T09:00:00+00:00', nachgereicht_am: '2026-11-02T08:00:00+00:00' }),
+  ];
+  const h = D.buildStundenzettelHtml({ org, label: 'Kunde Huber', address: 'Hauptstraße 1', entries: z, nameOf: () => 'Max' });
+  const zeilen = h.match(/<tr><td class="day">[^]*?<\/tr>/g) ?? [];
+  check('Stundenzettel: nachgereichte Zeilen tragen ein kleines Zeichen (gleicher Eingangstag = gleiches Zeichen), andere nicht',
+    zeilen.length === 4 && !/<sup/.test(zeilen[0]) && /<sup class="m">1<\/sup>/.test(zeilen[1]) && /<sup class="m">1<\/sup>/.test(zeilen[2]) && /<sup class="m">2<\/sup>/.test(zeilen[3]),
+    JSON.stringify(zeilen.map((x) => (x.match(/<sup[^>]*>\d+<\/sup>/) ?? ['–'])[0])));
+  check('… Fußnote „nachgereicht am TT.MM.JJJJ“ je Eingangstag (aus nachgereicht_am, nicht heute)',
+    h.includes(`<sup>1</sup> nachgereicht am ${tt('2026-10-20T09:15:00+00:00')} · <sup>2</sup> nachgereicht am ${tt('2026-11-02T08:00:00+00:00')}`) && !h.includes(`nachgereicht am ${tt(new Date().toISOString())}`),
+    (h.match(/<div class="m nachgereicht"[^]*?<\/div>/) ?? ['keine Fußnote'])[0]);
+  const ohne = D.buildStundenzettelHtml({ org, label: 'Kunde Huber', address: 'Hauptstraße 1', entries: [z[0]], nameOf: () => 'Max' });
+  check('… ohne nachgereichte Zeilen: kein Zeichen, keine Fußnote (Zettel sonst unverändert)', !/nachgereicht|<sup/.test(ohne));
+  const fn = typeof L.nachgereichtFussnoten === 'function' ? L.nachgereichtFussnoten(z) : null;
+  check('nachgereichtFussnoten: Nummern 0/1/1/2, zwei Fußnoten in Reihenfolge', !!fn && z.map(fn.nummer).join(',') === '0,1,1,2' && fn.fussnoten.length === 2, JSON.stringify(fn?.fussnoten));
+  check('60-Tage-Hinweis (wie App): „älter als 60 Tage – nur der Inhaber kann sie nachtragen.“', L.NACHREICHEN_MAX_TAGE === 60 && L.ZU_ALT_NACHREICHEN_TEXT === 'älter als 60 Tage – nur der Inhaber kann sie nachtragen.');
+  check('Zeiten-Ansicht nennt die 60-Tage-Grenze und den Hinweis', /bis \$\{NACHREICHEN_MAX_TAGE\} Tage nach Beginn/.test(zeiten) && /\$\{ZU_ALT_NACHREICHEN_TEXT\}/.test(zeiten));
+  // Korrektur-Weg des Inhabers für fremde Zeiten: nur UPDATE (kein INSERT) — das Kennzeichen setzt nur ein Einfügen
+  const zeitTeil = data.slice(data.indexOf('async updateTimeEntry'), data.indexOf('async deleteTimeEntry'));
+  check('Portal: Korrektur-Weg (updateTimeEntry) ändert per UPDATE, fügt nie ein; time_entry wird im Portal nirgends eingefügt',
+    zeitTeil.length > 0 && /from\('time_entry'\)\.update\(/.test(zeitTeil) && !/\.insert\(|\.upsert\(/.test(zeitTeil) && !/from\('time_entry'\)\s*\.(insert|upsert)\(/.test(data), zeitTeil.slice(0, 120));
+}
+
 console.log(`\n${ok} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

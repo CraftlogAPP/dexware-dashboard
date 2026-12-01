@@ -150,6 +150,33 @@ export function nachgereichtVermerk(e: Pick<TimeEntry, 'nachgereicht_am'>): stri
   return `nachgereicht am ${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}`;
 }
 
+/** Mitarbeiter reichen eigene Zeiten höchstens so viele Tage nach Beginn nach (NACHTRAG-ZEIT-NACHREICHEN, Runde 2) — wie App. */
+export const NACHREICHEN_MAX_TAGE = 60;
+export const ZU_ALT_NACHREICHEN_TEXT = `älter als ${NACHREICHEN_MAX_TAGE} Tage – nur der Inhaber kann sie nachtragen.`;
+
+/**
+ * Stundenzettel (unterschreibt der Kunde) — wie App timeclock.ts nachgereichtFussnoten: je Eingangsdatum ein kleines,
+ * hochgestelltes Zeichen (1, 2, …) und eine Fußnote „nachgereicht am TT.MM.JJJJ“ (Reihenfolge wie im Zettel). Quelle ist
+ * allein nachgereicht_am vom Server, nie der Zeitpunkt der Erzeugung. Ohne nachgereichte Zeilen: nichts.
+ */
+export function nachgereichtFussnoten(entries: Pick<TimeEntry, 'nachgereicht_am'>[]): {
+  nummer: (e: Pick<TimeEntry, 'nachgereicht_am'>) => number;
+  fussnoten: string[];
+} {
+  const nr = new Map<string, number>();
+  for (const e of entries) {
+    const v = nachgereichtVermerk(e);
+    if (v && !nr.has(v)) nr.set(v, nr.size + 1);
+  }
+  return {
+    nummer: (e) => {
+      const v = nachgereichtVermerk(e);
+      return v ? (nr.get(v) ?? 0) : 0;
+    },
+    fussnoten: [...nr.keys()],
+  };
+}
+
 /** Spalte „Hinweis“ der CSV wie App toCsv: „korrigiert“ und/oder „nachgereicht am …“ */
 export const zeitHinweis = (e: Pick<TimeEntry, 'edited_at' | 'nachgereicht_am'>) =>
   [e.edited_at ? 'korrigiert' : '', nachgereichtVermerk(e) ?? ''].filter(Boolean).join(', ');
