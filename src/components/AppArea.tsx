@@ -55,17 +55,28 @@ function Gate({ app, children, headerAction }: { app: AppConfig; children: React
   return (
     <>
       <header className={`site-header${signedIn && headerAction ? ' has-action' : ''}`}>
-        <Link className="brand" to="/" aria-label="Dexware Dashboard – alle Apps">
-          <img src="/dexware.webp" alt="" width="28" height="28" />
-          <span className="wm">
-            Dex<span>ware</span>
+        {app.eigeneMarke ? (
+          // Eigenständige Marke (A2): App-Logo + Name als Marke, „von Dexware“ nur klein
+          <span className="brand brand-eigen">
+            <img src={appIcon(app.id)} alt="" width="28" height="28" />
+            <span>{app.name}</span>
+            <span className="brand-sub hide-sm">von Dexware</span>
           </span>
-        </Link>
-        <span className="header-sep" aria-hidden />
-        <span className="app-chip">
-          <img src={appIcon(app.id)} alt="" width="24" height="24" />
-          {app.name} <span className="hide-sm">Dashboard</span>
-        </span>
+        ) : (
+          <>
+            <Link className="brand" to="/" aria-label="Dexware Dashboard – alle Apps">
+              <img src="/dexware.webp" alt="" width="28" height="28" />
+              <span className="wm">
+                Dex<span>ware</span>
+              </span>
+            </Link>
+            <span className="header-sep" aria-hidden />
+            <span className="app-chip">
+              <img src={appIcon(app.id)} alt="" width="24" height="24" />
+              {app.name} <span className="hide-sm">Dashboard</span>
+            </span>
+          </>
+        )}
         <div className="spacer" />
         {signedIn && headerAction}
         <Link

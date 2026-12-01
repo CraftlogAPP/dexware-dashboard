@@ -20,6 +20,7 @@ registerHooks({
 const Z = await import(pathToFileURL(path.join(here, '../src/pinndex/zeit/logic.ts')).href);
 const D = await import(pathToFileURL(path.join(here, '../src/pinndex/zeit/zeitDruck.ts')).href);
 const X = await import(pathToFileURL(path.join(here, '../src/pinndex/zeit/zeitExport.ts')).href);
+const L = await import(pathToFileURL(path.join(here, '../src/pinndex/logic.ts')).href);
 
 let pass = 0;
 let fail = 0;
@@ -193,6 +194,23 @@ ok('Excel: Blätter Tage, Blöcke, Gestrichen, Info', JSON.stringify(names) === 
 const tageRows = sheets[0].rows;
 ok('Excel Tage: nur Tage mit Zeiten, Stunden 2 Stellen', tageRows.length === 1 && tageRows[0].includes(4.5), JSON.stringify(tageRows[0]));
 ok('Excel Blöcke: gestrichene NICHT im Blatt Blöcke', sheets[1].rows.length === 2 && sheets[2].rows.length === 1);
+
+console.log('\n[Entscheide Team-Lead 01.12.] A1 umhängen, A3 Probleme');
+ok('A1: laufend an andere Person → gesperrt', L.umhaengenGesperrt({ status: 'running', assignee_id: 'a' }, 'b'));
+ok('A1: laufend → „nicht zugewiesen“ gesperrt', L.umhaengenGesperrt({ status: 'running', assignee_id: 'a' }, null));
+ok('A1: pausiert → frei; Zuweisung unverändert → frei', !L.umhaengenGesperrt({ status: 'paused', assignee_id: 'a' }, 'b') && !L.umhaengenGesperrt({ status: 'running', assignee_id: 'a' }, undefined) && !L.umhaengenGesperrt({ status: 'running', assignee_id: 'a' }, 'a'));
+{
+  const n = Date.now();
+  const v = (d) => new Date(n - d * 86_400_000).toISOString();
+  const p = L.problemeDerWoche([
+    { id: '1', status: 'done', outcome: 'problem', finished_at: v(2) },
+    { id: '2', status: 'done', outcome: 'problem', finished_at: v(9) },
+    { id: '3', status: 'done', outcome: 'ok', finished_at: v(1) },
+    { id: '4', status: 'done', outcome: 'problem', finished_at: v(0.5) },
+    { id: '5', status: 'canceled', outcome: 'problem', finished_at: v(1) },
+  ], n);
+  ok('A3: nur Probleme der letzten 7 Tage, neueste zuerst', p.map((x) => x.id).join(',') === '4,1', JSON.stringify(p.map((x) => x.id)));
+}
 
 console.log(`\n${fail ? '✘' : '✔'} Laufzettel-Zeit: ${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

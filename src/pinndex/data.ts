@@ -9,7 +9,7 @@ import { fetchAllOf } from '../lib/completeQueries';
 import { fetchAllRows } from '../lib/fetchAll';
 import { fail } from '../lib/orgApi';
 import { geocodeAddress, type GeoPoint } from './geocode';
-import { newId, officeRuleMessage } from './logic';
+import { newId, officeRuleMessage, umhaengenGesperrt, UMHAENGEN_TEXT } from './logic';
 import type {
   Customer,
   CustomerInput,
@@ -180,6 +180,12 @@ function officeRule(error: { message: string } | null) {
 /** opts.zeit: Nachtrag Zeiterfassung eingespielt (org.zeit_an vorhanden) → Realtime auch auf zeit. */
 export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: boolean } = {}): PinnData {
   const jobs = () => sb.from('job').select(JOB_COLS).eq('org_id', orgId).is('deleted_at', null);
+  /** A1: laufenden Auftrag nicht umhängen (aktueller Stand vom Server, nicht der vom Bildschirm) */
+  async function umhaengenPruefen(id: string, neu: string | null | undefined) {
+    if (neu === undefined) return;
+    const { data } = await sb.from('job').select('status, assignee_id').eq('id', id).eq('org_id', orgId).maybeSingle();
+    if (data && umhaengenGesperrt(data as { status: string; assignee_id: string | null }, neu)) throw new Error(UMHAENGEN_TEXT);
+  }
 
   async function all<T>(build: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { message: string; code?: string } | null }>, msg: string) {
     const { data, error } = await fetchAllRows<T>(build);
@@ -291,6 +297,7 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
     },
 
     async saveJob(input, id) {
+      if (id) await umhaengenPruefen(id, input.assignee_id);
       if (id) {
         const { data, error } = await sb.from('job').update(input).eq('id', id).eq('org_id', orgId).select(JOB_COLS).single();
         officeRule(error);
@@ -306,6 +313,7 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
     },
 
     async moveJob(id, patch) {
+      if ('assignee_id' in patch) await umhaengenPruefen(id, patch.assignee_id);
       const { error } = await sb.from('job').update(patch).eq('id', id).eq('org_id', orgId);
       officeRule(error);
       if (error) fail('Auftrag konnte nicht verschoben werden', error);

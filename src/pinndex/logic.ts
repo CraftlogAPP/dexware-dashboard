@@ -263,3 +263,21 @@ export function newId(): string {
     return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
   });
 }
+
+/**
+ * Laufenden Auftrag umhängen (A1, Entscheid Team-Lead 01.12.2026): erst pausieren, dann zuweisen — sonst wanderte die
+ * laufende Uhr still zur neuen Person. Gleiche Regel wie die App (mobile/src/lib/jobLogic.ts umhaengenGesperrt).
+ */
+export function umhaengenGesperrt(job: { status: string; assignee_id: string | null }, neu: string | null | undefined): boolean {
+  return job.status === 'running' && neu !== undefined && (neu ?? null) !== (job.assignee_id ?? null);
+}
+export const UMHAENGEN_TEXT = 'Der Auftrag läuft gerade – erst pausieren, dann zuweisen. Die bisherige Auftragszeit bleibt am Auftrag.';
+
+/** A3 (Entscheid Team-Lead 01.12.2026): gemeldete Probleme der letzten 7 Tage, neueste zuerst — gleiche Regel wie die App. */
+export const PROBLEM_TAGE = 7;
+export function problemeDerWoche<T extends { status: string; outcome: string | null; finished_at: string | null }>(jobs: T[], now = Date.now()): T[] {
+  const ab = now - PROBLEM_TAGE * 86_400_000;
+  return jobs
+    .filter((j) => j.status === 'done' && j.outcome === 'problem' && !!j.finished_at && Date.parse(j.finished_at) >= ab)
+    .sort((a, b) => (b.finished_at ?? '').localeCompare(a.finished_at ?? ''));
+}

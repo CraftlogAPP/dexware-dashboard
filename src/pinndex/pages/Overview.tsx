@@ -12,7 +12,7 @@ import { Inbox, MapPinOff, Pause, Play, Plus, Siren, SquareKanban } from 'lucide
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { usePinn } from '../context';
 import { useJobSheet } from '../JobSheet';
-import { MONTHS, WD_LONG, addDays, dayKey, fmtClock, hhmm, isMine, isOpen, jobDay, memberColor, memberName, sortJobs, startOfDay, workSecondsNow } from '../logic';
+import { MONTHS, PROBLEM_TAGE, WD_LONG, addDays, dayKey, fmtClock, hhmm, isMine, isOpen, jobDay, memberColor, memberName, problemeDerWoche, sortJobs, startOfDay, workSecondsNow } from '../logic';
 import { Avatar, LiveDot, Segmented, useNow } from '../parts';
 import { bandAchse, bandSegmente, fmtStd, jetztText, jetztVon, uhr, zeitAktiv, type JetztArt } from '../zeit/logic';
 import { BandLegende, Bahnen, type Bahn } from '../zeit/Tagesband';
@@ -64,7 +64,9 @@ export function Overview() {
     const ev = ids.length ? await data.eventsOf(ids, ['start', 'resume']) : [];
     // Stempel ab gestern (Nachtschicht, offener Block von gestern) — nur mit eingeschalteter Zeiterfassung
     const zeit = mitZeit ? await data.zeit(addDays(today, -1), addDays(today, 1)) : null;
-    return { jobs, ev, zeit };
+    // A3: Probleme der letzten 7 Tage (Chef/Büro) — ein erledigter Auftrag mit „Problem“ verschwand sonst von der Pinnwand
+    const probleme = canManage ? problemeDerWoche(await data.doneJobs(addDays(today, -PROBLEM_TAGE), addDays(today, 1), false).catch(() => [])) : [];
+    return { jobs, ev, zeit, probleme };
   }, [data, todayKey, mitZeit]);
   const [ansicht, setAnsichtState] = useState<Ansicht>(leseAnsicht);
   const setAnsicht = (a: Ansicht) => {
@@ -254,6 +256,32 @@ export function Overview() {
           </button>
         )}
       </div>
+
+      {(state.data?.probleme.length ?? 0) > 0 && (
+        <div className="pinn-probleme" role="region" aria-label="Probleme der letzten 7 Tage">
+          <div className="pinn-probleme-kopf">
+            <Siren className="i" aria-hidden />
+            <b>
+              {state.data!.probleme.length === 1 ? 'Ein Problem' : `${state.data!.probleme.length} Probleme`} der letzten {PROBLEM_TAGE} Tage
+            </b>
+          </div>
+          <ul>
+            {state.data!.probleme.slice(0, 6).map((j) => (
+              <li key={j.id}>
+                <button type="button" className="pinn-linkbtn" onClick={() => sheet.openJob(j.id)}>
+                  {j.title}
+                </button>
+                <span className="muted small">
+                  {' '}
+                  · {memberName(members.find((m) => m.user_id === j.assignee_id))} · {j.finished_at ? `${new Date(j.finished_at).getDate()}.${new Date(j.finished_at).getMonth() + 1}. ${hhmm(j.finished_at)}` : ''}
+                  {j.customer_name ? ` · ${j.customer_name}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {state.data!.probleme.length > 6 && <div className="muted small">+ {state.data!.probleme.length - 6} weitere unter „Erledigt“</div>}
+        </div>
+      )}
 
       <div className="pinn-today-strip" aria-label="Heute in Zahlen">
         <span>
