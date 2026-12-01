@@ -4,6 +4,8 @@ import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDate } from '../../lib/format';
 import { fetchDocumentSummaries, fetchProjects } from '../api';
 import { TypeBadge } from '../badges';
+import { formatDay } from '../deadlineDate.js';
+import { naechsteFristen } from '../fristen';
 import type { DocumentSummary, Project } from '../types';
 
 export function Overview() {
@@ -29,7 +31,8 @@ export function Overview() {
 
       <LoadGuard state={state}>
         {({ docs, projects }) => {
-          const withDeadlines = docs.filter((d) => (d.deadlines?.length ?? 0) > 0);
+          // Nächste Fristen wie die Startseite der App: erkanntes Datum ab heute, früheste zuerst (abgelaufene zählen nicht).
+          const upcoming = naechsteFristen(docs);
           const monthStart = new Date();
           monthStart.setDate(1);
           monthStart.setHours(0, 0, 0, 0);
@@ -47,9 +50,11 @@ export function Overview() {
                   <div className="kpi-sub">im Archiv</div>
                 </div>
                 <div className="kpi">
-                  <div className="kpi-label">Mit Fristen</div>
-                  <div className="kpi-value">{withDeadlines.length}</div>
-                  <div className="kpi-sub">Dokumente mit erkannten Terminen</div>
+                  <div className="kpi-label">Kommende Fristen</div>
+                  <div className="kpi-value">{upcoming.length}</div>
+                  <div className="kpi-sub">
+                    {upcoming[0] ? `nächste am ${formatDay(upcoming[0].date)}` : 'keine anstehenden Termine'}
+                  </div>
                 </div>
                 <div className="kpi">
                   <div className="kpi-label">Projekte</div>
@@ -63,10 +68,10 @@ export function Overview() {
                 </div>
               </div>
 
-              {withDeadlines.length > 0 && (
+              {upcoming.length > 0 && (
                 <>
                   <div className="section-head">
-                    <h2>Dokumente mit Fristen</h2>
+                    <h2>Nächste Fristen</h2>
                     <Link to="dokumente" className="small">
                       Alle Dokumente →
                     </Link>
@@ -75,22 +80,22 @@ export function Overview() {
                     <table>
                       <thead>
                         <tr>
+                          <th>Datum</th>
+                          <th>Frist</th>
                           <th>Dokument</th>
                           <th>Typ</th>
-                          <th>Fristen</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {withDeadlines.slice(0, 8).map((d) => (
-                          <tr key={d.id}>
+                        {upcoming.slice(0, 8).map((u, i) => (
+                          <tr key={`${u.doc.id}-${i}`}>
+                            <td>{formatDay(u.date)}</td>
+                            <td className="wrap">{u.text}</td>
                             <td>
-                              <Link to={`dokumente/${d.id}`}>{d.title ?? '—'}</Link>
+                              <Link to={`dokumente/${u.doc.id}`}>{u.doc.title ?? '—'}</Link>
                             </td>
                             <td>
-                              <TypeBadge type={d.type} />
-                            </td>
-                            <td className="wrap muted">
-                              {(d.deadlines ?? []).join(' · ')}
+                              <TypeBadge type={u.doc.type} />
                             </td>
                           </tr>
                         ))}

@@ -14,6 +14,8 @@ const DOC_COLS = [
   'ai_type:data->analysis->>documentType',
   'summary:data->analysis->>summary',
   'deadlines:data->analysis->deadlines',
+  // von der KI erkannte Fristen-Daten (ISO) — für „nächste Fristen“ wie in der App (deadlineDate.js)
+  'deadline_dates:data->analysis->deadlineDates',
   'notes:data->>notes',
   'created_at:data->>createdAt',
 ].join(', ');
