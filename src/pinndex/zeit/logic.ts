@@ -72,9 +72,9 @@ export const datumLang = (iso: string) => {
 export const monatName = (m: number, land: LawLand = 'AT') => (m === 0 && land === 'AT' ? 'Jänner' : MONTHS[m]);
 
 export const istAktiv = (b: Pick<ZeitBlock, 'gestrichen_am'>) => !b.gestrichen_am;
-/** Unter einer Minute und ohne Kennzeichen (z. B. „Pause“ und sofort „Weiter“) — in Tageslisten ausgeblendet; zählt ohnehin 0:00. */
+/** Unter 30 Sek. und ohne Kennzeichen (z. B. „Pause“ und sofort „Weiter“) — in Tageslisten ausgeblendet; gerundet 0:00, passt zur Summe. */
 export const kurzUndUnmarkiert = (b: Pick<ZeitBlock, 'beginn' | 'ende' | 'nachgetragen' | 'korrigiert_am' | 'nachgereicht_am' | 'gestrichen_am'>) =>
-  !!b.ende && Date.parse(b.ende) - Date.parse(b.beginn) < 60_000 && !b.nachgetragen && !b.korrigiert_am && !b.nachgereicht_am && !b.gestrichen_am;
+  !!b.ende && Date.parse(b.ende) - Date.parse(b.beginn) < 30_000 && !b.nachgetragen && !b.korrigiert_am && !b.nachgereicht_am && !b.gestrichen_am;
 
 /** Offen und das Ende fehlt (über 16 Std. offen oder seit einem früheren Tag und schon nach 12 Uhr) → zählt nicht. */
 export function endeFehlt(b: Pick<ZeitBlock, 'beginn' | 'ende'>, now: number): boolean {
