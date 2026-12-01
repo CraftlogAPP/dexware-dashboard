@@ -131,5 +131,20 @@ console.log('\n[4] Kauf im Browser (Paddle): Paket + Kombi');
   check('Danke-Ansicht: Produktname statt fest „<App> Pro“', /info\.produkt \?\? /.test(liesWeb('src/components/PaddleKasse.tsx')));
 }
 
+console.log('\n[5] Probekauf vor dem Start (nur Dev-Server, vite.config.ts ganzjahrProbe)');
+{
+  const vc = liesWeb('vite.config.ts');
+  const gj = liesWeb('src/lib/ganzjahr.ts');
+  const block = vc.slice(vc.indexOf('function ganzjahrProbe'), vc.indexOf('// https://vite.dev/config/'));
+  check('Plugin wirkt nur im Dev-Server (apply: serve), nie im Bau', /apply: 'serve'/.test(block) && !/apply: 'build'/.test(block));
+  check('Plugin nur mit VITE_GANZJAHR_PROBE=1 (aus .env.local) eingeschaltet', /ganzjahrProbe\(loadEnv\(mode, process\.cwd\(\), 'VITE_'\)\.VITE_GANZJAHR_PROBE === '1'\)/.test(vc));
+  const paare = [...vc.matchAll(/\['(export const [A-Z_]+ = false;)', '(export const [A-Z_]+ = true;)'\]/g)].map((m) => [m[1], m[2]]);
+  check('Probe schaltet genau GANZJAHR_PAKET_LIVE + OBJEKTDEX_OEFFENTLICH', paare.length === 2 && paare.every(([a, e]) => a.replace('false', 'true') === e) && paare.some(([a]) => /GANZJAHR_PAKET_LIVE/.test(a)) && paare.some(([a]) => /OBJEKTDEX_OEFFENTLICH/.test(a)));
+  // Bricht der Text auseinander (Schalter umbenannt/umgelegt), meldet das Plugin einen Fehler statt still nichts zu tun
+  check('Ersetzungen passen genau auf src/lib/ganzjahr.ts (je einmal, Quelltext steht auf false)', paare.every(([a]) => gj.split(a).length === 2));
+  check('Ohne Treffer bricht das Plugin ab (this.error)', /if \(!neu\.includes\(alt\)\) this\.error\(/.test(block));
+  check('.env.local ist von git ausgenommen (*.local)', /^\*\.local$/m.test(liesWeb('.gitignore')));
+}
+
 console.log(`\n${bad ? 'FEHLER' : 'ALLES GRÜN'}: ${ok} ok, ${bad} Fehler`);
 process.exit(bad ? 1 : 0);

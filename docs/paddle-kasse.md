@@ -97,6 +97,25 @@ Ohne Anmeldung und ohne Netz lässt sich die Karte im Dev-Server ansehen und dur
 `/vorschau-kauf?kasse=erfolg | abbruch | spaet | fehler | netz | ladefehler | leer | sandbox`,
 Danke-Ansicht: `/vorschau-kauf?kasse=danke&status=pruefe|ok|spaeter[&sandbox]`.
 
+## Probekauf Ganzjahres-Paket / Kombi vor dem Start (nur localhost)
+
+Die Kasse für Paket und Kombi (`GanzjahrKasse`) erscheint nur mit `GANZJAHR_PAKET_LIVE` und `OBJEKTDEX_OEFFENTLICH`
+(`src/lib/ganzjahr.ts`). Beide bleiben im Quelltext bis zum Start auf `false`. Für den Probekauf vorher schaltet der
+**Dev-Server** sie ein, ohne die Datei zu ändern (Plugin `ganzjahrProbe` in `vite.config.ts`, wirkt nie im Bau):
+
+1. `.env.local` (von git ignoriert):
+   ```
+   VITE_RC_PADDLE_SANDBOX_KEY=pdl_…   # öffentlicher Schlüssel von „winterdex (Paddle)“ (Sandbox)
+   VITE_GANZJAHR_PROBE=1
+   ```
+2. `npm run dev` → die Konsole meldet „Ganzjahr-Probe AN“.
+3. `http://localhost:5173/app/winterdex/abo?kasse=sandbox` bzw. `…/app/objektdex/abo?kasse=sandbox`.
+   Angebote aus der registry: Sandbox `web_paket`, `web_kombi` (WinterDex), `web_kombi_od` (ObjektDex).
+4. Voraussetzungen am Server und in RevenueCat: neue Funktionen `paket`, `suite-status`, `revenuecat-webhook` und
+   Migration 0010 eingespielt; die Dexware-ID des Testkontos steht im Secret `SANDBOX_ALLOW` und in RevenueCat unter
+   „Allowed App User IDs“; die Sandbox-Produkte hängen an denselben Berechtigungen wie live.
+5. Danach `.env.local` löschen, die Sandbox-Abos in Paddle (Sandbox) kündigen.
+
 ## Live-Schaltung
 
 1. Sandbox-Probekauf (oben) bestanden. ✅ 26.11.2026
