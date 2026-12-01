@@ -15,6 +15,7 @@ import {
   type Site,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
 function esc(s: string): string {
   return s
@@ -106,6 +107,8 @@ export function buildReportHtml(
   defects: DefectWithPhotos[],
   ladders: Ladder[],
   periodLabel: string,
+  /** Gratis-Betrieb: Wasserzeichen „Erstellt mit LeiterDex Free“ wie im App-PDF (Standard Pro = ohne) */
+  pro = true,
 ): string {
   const rows = inspections.map((i) => inspectionRow(i, ladders)).join('');
   const active = inspections.filter((i) => !i.canceled).length;
@@ -167,6 +170,7 @@ export function buildReportHtml(
 </style>
 </head>
 <body>
+  ${wasserzeichenHtml('leiterdex', 'LeiterDex', pro)}
   <h1>Prüfbericht Leitern & Tritte</h1>
   <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
   <div class="meta">Standort: <b>${esc(site.name)}</b> · ${esc(site.address)}</div>

@@ -4,6 +4,9 @@
 // Optik 01.12.2026 (Alex 30.11.: „schöner, auf einen Blick“) — gleiche Formensprache wie die App: Plakette + Wort + Pegel
 // im Kopf, Zustand als kleine Zeile, Zeitleiste mit Temperaturkurve um 0 °C und Glätte-Band (Farbe + Höhe je Stunde),
 // Info-Zeilen mit Symbol; breit (Container ≥ 1000 px) Text links, Zeitleiste rechts.
+// Nur Web (Alex 01.12.): Überschrift „Glättegefahr je Stunde“ + Kernsatz über dem Band, Tooltip je Spalte (Maus/Tippen)
+// und unten die volle Legende (alle Stufen, Temperaturkurve, 0-°C-Linie; schmal kompakt wie die App). Keine Prozente —
+// heute_nacht liefert keine Wahrscheinlichkeit, nur die Stufe je Stunde (Regeln im Worker risiko.ts ampelStunde).
 // Daten und Regeln: heuteNachtDaten.ts (Sichtbarkeit entscheidet der Server über karte_live; Pro-Teile nur, wenn der Server sie
 // schickt). HeuteNachtKarte ist rein (Beispieldaten-Vorschau /vorschau?app=winterdex&seite=wetter).
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
@@ -43,8 +46,8 @@ import {
   amtlichArt,
   amtlichHinweis,
   amtlichZeile,
-  ART_WORT,
   balkenHoehe,
+  bandKernsatz,
   betroffenZeile,
   ereignisZeile,
   erledigtHeute,
@@ -57,6 +60,7 @@ import {
   istJetzt,
   kartenKopf,
   ladeHeuteNacht,
+  LEGENDE_STUFEN,
   mengeText,
   mitGefahr,
   mitMenge,
@@ -65,9 +69,12 @@ import {
   standText,
   streifen,
   streifenLeer,
+  STUFE_WORT_KURZ,
+  stundenTipp,
   temperaturKurve,
   uhrzeit,
   vorleseSatz,
+  type Ampel,
   type HeuteNacht as HnDaten,
   type HnArt,
   type HnSpalte,
@@ -168,7 +175,6 @@ function spaltenSymbol(s: Pick<HnSpalte, 'art' | 'von' | 'dauer'>, tz: string): 
   return ART_ICON[s.art];
 }
 
-const STUFE_WORT_KURZ = ['keine', 'möglich', 'wahrscheinlich', 'stark'];
 /** Stufe unbekannt und kein Lage-Satz vom Server (gleicher Wortlaut wie App heuteNacht.ts OHNE_EINSCHAETZUNG) */
 const OHNE_EINSCHAETZUNG = 'Noch keine Glätte-Einschätzung – Wetterlage bitte selbst prüfen.';
 
@@ -269,64 +275,154 @@ function TempKurve({ werte }: { werte: (number | null)[] }) {
   );
 }
 
+/** Muster einer Stufe für die Legende: feste Fläche (so hoch wie der höchste Balken), Balken unten in Bandhöhe — alle
+ * Muster gleich groß und mittig zur Schrift (Alex 01.12.: „möglich“ saß zu tief und wirkte zu kurz). */
+function StufenMuster({ ampel }: { ampel: Ampel | null }) {
+  return (
+    <span className="hn-lg-muster" aria-hidden="true">
+      <i className={ampel === null ? 'hn-au' : `hn-a${ampel}`} style={{ height: balkenHoehe(ampel) }} />
+    </span>
+  );
+}
+
+/**
+ * Volle Legende (Web, breit — Alex 01.12.): alle Glätte-Stufen wie im Band, darunter Temperaturkurve (über 0 °C grau,
+ * Frost eisblau unter der Linie) und die 0-°C-Linie. Schmal (Handy) bleibt sie kompakt: nur die Stufen, die vorkommen.
+ */
+function Legende({ spalten, mitKurve, voll }: { spalten: HnSpalte[]; mitKurve: boolean; voll: boolean }) {
+  if (voll)
+    return (
+      <div className="hn-legende hn-legende-voll">
+        <span className="hn-lg-titel">Glätte</span>
+        <span className="hn-lg-reihe">
+          {LEGENDE_STUFEN.map((x) => (
+            <span key={String(x.ampel)} className="hn-lg">
+              <StufenMuster ampel={x.ampel} />
+              {x.wort}
+            </span>
+          ))}
+        </span>
+        {mitKurve && (
+          <>
+            <span className="hn-lg-titel">Temperatur</span>
+            <span className="hn-lg-reihe">
+              <span className="hn-lg">
+                <i className="hn-lg-temp hn-lg-plus" aria-hidden="true" />
+                über 0&nbsp;°C
+              </span>
+              <span className="hn-lg">
+                <i className="hn-lg-temp hn-lg-frost" aria-hidden="true" />
+                Frost
+              </span>
+              <span className="hn-lg">
+                <i className="hn-lg-null" aria-hidden="true" />
+                0-°C-Linie
+              </span>
+            </span>
+          </>
+        )}
+      </div>
+    );
+  const stufen = ([1, 2, 3] as const).filter((a) => spalten.some((s) => s.ampel === a));
+  if (!stufen.length && !mitKurve) return null;
+  return (
+    <p className="hn-legende">
+      {mitGefahr(spalten) && 'Glätte:'}
+      {/* nur die Stufen, die vorkommen — kurz, kein Lexikon (wie App) */}
+      {stufen.map((a) => (
+        <span key={a} className="hn-lg">
+          <StufenMuster ampel={a} />
+          {STUFE_WORT_KURZ[a]}
+        </span>
+      ))}
+      {/* 0-°C-Linie in der Legende statt im Bild — dort läge die Beschriftung je nach Verlauf auf der Kurve */}
+      {mitKurve && (
+        <span className="hn-lg hn-legende-null">
+          <i className="hn-lg-null" aria-hidden="true" />0&nbsp;°C
+        </span>
+      )}
+    </p>
+  );
+}
+
+/** Tooltip einer Spalte: Zeitraum, Stufe (Muster + Wort), Temperatur · Niederschlag — nur Werte vom Server. */
+function Tipp({ s, tz, i, n }: { s: HnSpalte; tz: string; i: number; n: number }) {
+  const t = stundenTipp(s, tz);
+  const mitte = ((i + 0.5) / n) * 100;
+  // am Rand nicht über die Leiste hinaus: links/rechts bündig, sonst mittig über der Spalte
+  const lage = mitte < 22 ? { left: `${(i / n) * 100}%` } : mitte > 78 ? { right: `${((n - 1 - i) / n) * 100}%` } : { left: `${mitte}%`, transform: 'translateX(-50%)' };
+  return (
+    <div className="hn-tipp" style={lage}>
+      <span className="hn-tipp-zeit">{t.zeit}</span>
+      <span className={`hn-tipp-stufe ${t.klasse}`}>
+        <StufenMuster ampel={s.ampel} />
+        {t.stufe}
+      </span>
+      <span className="hn-tipp-werte">{t.werte}</span>
+    </div>
+  );
+}
+
 /**
  * Zeitleiste „jetzt + 12 Std.“ (gleich aufgebaut wie die App): je Spalte Uhrzeit, Symbol (entfällt, wenn alles trocken),
- * Menge (nur wenn etwas fällt), Temperatur (Frost eisblau); darunter die Temperaturkurve um 0 °C und das Glätte-Band
- * (Farbe + Höhe je Stunde), Legende nur wenn eine Stunde ab „möglich“ dabei ist.
+ * Menge (nur wenn etwas fällt), Temperatur (Frost eisblau); darunter die Temperaturkurve um 0 °C, die Überschrift des Bands
+ * mit Kernsatz und das Glätte-Band (Farbe + Höhe je Stunde), zuletzt die Legende (breit voll, schmal kompakt). Maus über
+ * einer Spalte (bzw. Tippen) zeigt deren Werte; die ganze Spalte ist dabei leicht hinterlegt.
  */
-function Spalten({ spalten, stunden, tz, art, jetzt }: { spalten: HnSpalte[]; stunden: HnStunde[]; tz: string; art: 'breit' | 'schmal'; jetzt: number }) {
+function Spalten({ spalten, stunden, tz, art, jetzt, kern }: { spalten: HnSpalte[]; stunden: HnStunde[]; tz: string; art: 'breit' | 'schmal'; jetzt: number; kern: string | null }) {
   const trocken = alleTrocken(spalten);
   const menge = mitMenge(spalten);
   const n = spalten.reduce((a, s) => a + s.dauer, 0);
   const werte = useMemo(() => stunden.slice(0, 12).map((s) => s.t), [stunden]);
   const mitKurve = werte.filter((t) => t !== null && Number.isFinite(t)).length >= 2;
+  const [tipp, setTipp] = useState<number | null>(null);
+  const raster = { gridTemplateColumns: `repeat(${spalten.length}, minmax(0, 1fr))` };
   return (
     <div className={`hn-zeit hn-${art}`} aria-hidden="true">
       <p className="hn-zeit-titel">{`Nächste ${n} Std.${trocken ? ' trocken' : ''}`}</p>
-      <div className="hn-streifen" style={{ gridTemplateColumns: `repeat(${spalten.length}, minmax(0, 1fr))` }}>
-        {spalten.map((s, i) => {
-          const I = spaltenSymbol(s, tz);
-          const von = uhrzeit(s.von, tz).slice(0, 2);
-          const bis = s.dauer === 2 ? uhrzeit(s.von + 2 * 3_600_000, tz).slice(0, 2) : null;
-          const erste = i === 0 && istJetzt(s, jetzt);
-          return (
-            <div key={s.von} className={`hn-sp${erste ? ' hn-jetzt' : ''}`} title={s.art ? ART_WORT[s.art] : 'unbekannt'}>
-              <span className="hn-uhr">{erste ? 'jetzt' : bis ? `${von}–${bis}` : von}</span>
-              {!trocken && <span className={`hn-sym${s.art === 'gefrierend' ? ' hn-eis' : s.art === 'trocken' ? ' hn-ruhig' : ''}`}>{I ? <I className="i" /> : '?'}</span>}
-              {menge && <Menge text={mengeText(s)} eis={s.art === 'gefrierend'} />}
-              <span className={`hn-t${frost(s.t) ? ' hn-frost' : ''}`}>{gradText(s.t)}</span>
-            </div>
-          );
-        })}
-      </div>
-      <TempKurve werte={werte} />
-      <div className="hn-band" style={{ gridTemplateColumns: `repeat(${spalten.length}, minmax(0, 1fr))` }}>
-        {spalten.map((s) => (
-          <span key={s.von}>
-            <i className={s.ampel === null ? 'hn-au' : `hn-a${s.ampel}`} style={{ height: balkenHoehe(s.ampel) }} />
-          </span>
-        ))}
-      </div>
-      {(mitGefahr(spalten) || mitKurve) && (
-        <p className="hn-legende">
-          {mitGefahr(spalten) && 'Glätte:'}
-          {/* nur die Stufen, die vorkommen — kurz, kein Lexikon */}
-          {[1, 2, 3]
-            .filter((a) => spalten.some((s) => s.ampel === a))
-            .map((a) => (
-              <span key={a}>
-                <i className={`hn-a${a}`} style={{ height: balkenHoehe(a as 1 | 2 | 3) }} />
-                {STUFE_WORT_KURZ[a]}
-              </span>
-            ))}
-          {/* 0-°C-Linie in der Legende statt im Bild — dort läge die Beschriftung je nach Verlauf auf der Kurve */}
-          {mitKurve && (
-            <span className="hn-legende-null">
-              <i />0 °C
-            </span>
-          )}
+      <div className="hn-raster" onPointerLeave={(e) => e.pointerType === 'mouse' && setTipp(null)}>
+        <div className="hn-streifen" style={raster}>
+          {spalten.map((s, i) => {
+            const I = spaltenSymbol(s, tz);
+            const von = uhrzeit(s.von, tz).slice(0, 2);
+            const bis = s.dauer === 2 ? uhrzeit(s.von + 2 * 3_600_000, tz).slice(0, 2) : null;
+            const erste = i === 0 && istJetzt(s, jetzt);
+            return (
+              <div key={s.von} className={`hn-sp${erste ? ' hn-jetzt' : ''}`}>
+                <span className="hn-uhr">{erste ? 'jetzt' : bis ? `${von}–${bis}` : von}</span>
+                {!trocken && <span className={`hn-sym${s.art === 'gefrierend' ? ' hn-eis' : s.art === 'trocken' ? ' hn-ruhig' : ''}`}>{I ? <I className="i" /> : '?'}</span>}
+                {menge && <Menge text={mengeText(s)} eis={s.art === 'gefrierend'} />}
+                <span className={`hn-t${frost(s.t) ? ' hn-frost' : ''}`}>{gradText(s.t)}</span>
+              </div>
+            );
+          })}
+        </div>
+        <TempKurve werte={werte} />
+        <p className="hn-band-kopf">
+          <b>{art === 'breit' ? 'Glättegefahr je Stunde' : 'Glättegefahr je 2 Std.'}</b>
+          {kern && <span>{kern}</span>}
         </p>
-      )}
+        <div className="hn-band" style={raster}>
+          {spalten.map((s) => (
+            <span key={s.von}>
+              <i className={s.ampel === null ? 'hn-au' : `hn-a${s.ampel}`} style={{ height: balkenHoehe(s.ampel) }} />
+            </span>
+          ))}
+        </div>
+        {/* Fläche für Maus/Tippen je Spalte (liegt hinter Text und Kurve, hebt die Spalte leicht hervor) */}
+        <div className="hn-tipp-raster" style={raster}>
+          {spalten.map((s, i) => (
+            <span
+              key={s.von}
+              className={tipp === i ? 'hn-tipp-an' : undefined}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setTipp(i)}
+              onClick={() => setTipp((x) => (x === i ? null : i))}
+            />
+          ))}
+        </div>
+        {tipp !== null && spalten[tipp] && <Tipp s={spalten[tipp]} tz={tz} i={tipp} n={spalten.length} />}
+      </div>
+      <Legende spalten={spalten} mitKurve={mitKurve} voll={art === 'breit'} />
     </div>
   );
 }
@@ -395,6 +491,8 @@ export function HeuteNachtKarte({
   const breit = useMemo(() => streifen(d.stunden, 12), [d.stunden]);
   const schmal = useMemo(() => streifen(d.stunden, 6), [d.stunden]);
   const leer = streifenLeer(breit);
+  // Kernsatz zum Band immer aus den Stunden (auch schmal, wo das Band 2-Std.-Spalten zeigt)
+  const kern = useMemo(() => bandKernsatz(breit, jetzt, tz), [breit, jetzt, tz]);
   const titel = hnTitel(jetzt, tz);
   // „kommt nur über die App aufs Handy“, solange die Geräte-Zeile es nicht schon sagt (eingeklappt, Außendienst, Mitarbeiter)
   const geraeteZeileSichtbar = auf && darf && !!geraete && geraete.gesamt > 0;
@@ -497,9 +595,9 @@ export function HeuteNachtKarte({
           </div>
           {/* alles unbekannt → keine Zeitleiste (nie „? ? ? ?“), der Rest der Karte bleibt */}
           {auf && !leer && (
-            <div className="hn-streifen-rahmen" role="img" aria-label={vorleseSatz(d, jetzt, tz, offlineSeit ?? jetzt)}>
-              <Spalten spalten={breit} stunden={d.stunden} tz={tz} art="breit" jetzt={jetzt} />
-              <Spalten spalten={schmal} stunden={d.stunden} tz={tz} art="schmal" jetzt={jetzt} />
+            <div className="hn-streifen-rahmen" role="img" aria-label={`${vorleseSatz(d, jetzt, tz, offlineSeit ?? jetzt)}${kern ? ` ${kern}.` : ''}`}>
+              <Spalten spalten={breit} stunden={d.stunden} tz={tz} art="breit" jetzt={jetzt} kern={kern} />
+              <Spalten spalten={schmal} stunden={d.stunden} tz={tz} art="schmal" jetzt={jetzt} kern={kern} />
             </div>
           )}
           <ul className="hn-infos">

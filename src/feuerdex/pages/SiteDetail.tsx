@@ -38,6 +38,8 @@ export function SiteDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
   const { data: org } = useOrg();
+  // Orte und Einheiten anlegen/ändern darf nur der Inhaber (RLS user_owner_org_ids — auch nicht der Verwalter)
+  const isOwner = org?.role === 'owner';
   const [editingExtinguisher, setEditingExtinguisher] = useState<
     Extinguisher | 'new' | null
   >(null);
@@ -116,14 +118,16 @@ export function SiteDetail() {
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                 <h1 style={{ marginBottom: 0 }}>{site.name}</h1>
-                <button
-                  className="btn ghost small"
-                  onClick={() => setEditingSite(true)}
-                >
-                  Standort bearbeiten
-                </button>
+                {isOwner && (
+                  <button
+                    className="btn ghost small"
+                    onClick={() => setEditingSite(true)}
+                  >
+                    Standort bearbeiten
+                  </button>
+                )}
               </div>
-              <StatusBadge active={site.active} />
+              <StatusBadge active={site.active} inaktiv="stillgelegt" />
             </div>
             <p className="muted">{site.address}</p>
 
@@ -160,9 +164,11 @@ export function SiteDetail() {
 
             <div className="section-head">
               <h2>Feuerlöscher ({extinguishers.length})</h2>
-              <button className="btn small" onClick={() => void onAddExtinguisher()} disabled={checking}>
-                ＋ Feuerlöscher anlegen
-              </button>
+              {isOwner && (
+                <button className="btn small" onClick={() => void onAddExtinguisher()} disabled={checking}>
+                  ＋ Feuerlöscher anlegen
+                </button>
+              )}
             </div>
             {extinguishers.length === 0 ? (
               <div className="card empty">Noch keine Feuerlöscher erfasst.</div>
@@ -198,12 +204,14 @@ export function SiteDetail() {
                           )}
                         </td>
                         <td>
-                          <button
-                            className="btn ghost small"
-                            onClick={() => setEditingExtinguisher(e)}
-                          >
-                            Bearbeiten
-                          </button>
+                          {isOwner && (
+                            <button
+                              className="btn ghost small"
+                              onClick={() => setEditingExtinguisher(e)}
+                            >
+                              Bearbeiten
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}

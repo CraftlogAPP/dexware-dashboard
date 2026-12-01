@@ -73,13 +73,14 @@ export function TripDialog({
     { key: 'category', label: 'Kategorie', kind: 'select', required: true, options: categoryOptions },
     { key: 'purpose', label: 'Zweck', placeholder: 'z. B. Kundentermin Fa. Muster' },
   ];
-  // Nur beim Bearbeiten sichtbar — nachgetragene Fahrten sind (wie in der App)
-  // immer sofort bestätigt.
-  if (existing) {
+  // Nur beim Bearbeiten einer UNBESTÄTIGTEN Fahrt — nachgetragene Fahrten sind (wie in der App) sofort bestätigt,
+  // und eine Bestätigung ist endgültig (GoBD): kein Häkchen zum Zurücknehmen (api.ts hält sie zusätzlich fest).
+  if (existing && !existing.confirmed) {
     fields.push({
       key: 'confirmed',
       label: 'Bestätigt (fürs Fahrtenbuch freigegeben)',
       kind: 'checkbox',
+      hint: 'Einmal bestätigt, bleibt die Fahrt im Fahrtenbuch — danach nur noch stornieren, nicht löschen.',
     });
   }
 
@@ -115,7 +116,7 @@ export function TripDialog({
     }
     try {
       if (existing) {
-        await updateTripFull(client, existing.id, { ...input, confirmed: v.confirmed === true });
+        await updateTripFull(client, existing.id, { ...input, confirmed: existing.confirmed || v.confirmed === true });
       } else {
         await insertTrip(client, userId, input);
       }

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail } from '../lib/orgApi';
 import { fetchAllOf } from '../lib/completeQueries';
+import { darfLoeschen, LOESCHEN_GESPERRT_TEXT, naechsteBestaetigung } from './tripRules';
 import type {
   GeoPoint,
   PlaceType,
@@ -70,7 +71,8 @@ export async function fetchTripsForReport(
     () =>
       sb
         .from('sync_items')
-        .select(TRIP_COLS)
+        // Fürs PDF zusätzlich Änderungsprotokoll und Pausen (wie das App-PDF) — kleine Felder, nie den GPS-Pfad
+        .select(`${TRIP_COLS}, edits:data->edits, pauses:data->pauses`)
         .eq('collection', 'trips')
         .eq('deleted', false)
         .eq('data->>vehicleId', vehicleId)
@@ -294,7 +296,8 @@ export async function updateTripFull(
         end: nextEnd,
         distanceKm: edit.distanceKm,
         category: edit.category,
-        confirmed: edit.confirmed,
+        // Bestätigung ist endgültig (GoBD, wie die App) — das Formular kann sie nicht zurücknehmen.
+        confirmed: naechsteBestaetigung(prev.confirmed, edit.confirmed),
       };
       if (edit.purpose) next.purpose = edit.purpose;
       else delete next.purpose;
@@ -351,6 +354,16 @@ export async function deleteTrip(
   userId: string,
   id: string,
 ): Promise<void> {
+  // Vorher am Server nachsehen: Hat die App die Fahrt inzwischen bestätigt, bleibt sie im Fahrtenbuch (nur Storno).
+  const { data: jetzt, error: leseFehler } = await sb
+    .from('sync_items')
+    .select('deleted, data')
+    .eq('collection', 'trips')
+    .eq('item_id', id)
+    .maybeSingle();
+  if (leseFehler) fail('Fahrt konnte nicht gelöscht werden', leseFehler);
+  if (!jetzt || jetzt.deleted) return; // schon gelöscht — nichts zu tun
+  if (!darfLoeschen(jetzt.data as Record<string, unknown>)) throw new Error(LOESCHEN_GESPERRT_TEXT);
   const { error } = await sb.from('sync_items').upsert(
     {
       user_id: userId,

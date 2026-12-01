@@ -15,6 +15,7 @@ import {
   type Playground,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
 function esc(s: string): string {
   return s
@@ -103,6 +104,8 @@ export function buildReportHtml(
   defects: DefectWithPhotos[],
   equipment: Equipment[],
   periodLabel: string,
+  /** Gratis-Betrieb: Wasserzeichen „Erstellt mit SpielDex Free“ wie im App-PDF (Standard Pro = ohne) */
+  pro = true,
 ): string {
   const rows = inspections.map(inspectionRow).join('');
   const active = inspections.filter((i) => !i.canceled).length;
@@ -169,6 +172,7 @@ export function buildReportHtml(
 </style>
 </head>
 <body>
+  ${wasserzeichenHtml('spieldex', 'SpielDex', pro)}
   <h1>Spielplatz-Kontrollbuch</h1>
   <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
   <div class="meta">Spielplatz: <b>${esc(playground.name)}</b> · ${esc(playground.address)}</div>

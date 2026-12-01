@@ -180,7 +180,7 @@ export function Report() {
             </div>
             <p className="muted small" style={{ marginTop: 10 }}>
               Unbestätigte Fahrten sind im Bericht gelb markiert — für ein sauberes
-              Fahrtenbuch vorher in der App bestätigen. Die Excel-Liste (für Reisekosten
+              Fahrtenbuch vorher bestätigen (unter „Fahrten“ oder in der App). Die Excel-Liste (für Reisekosten
               und Steuerberatung, kein Fahrtenbuch-Ersatz) nimmt ohne Fahrzeug-Auswahl alle Fahrzeuge.
             </p>
           </div>

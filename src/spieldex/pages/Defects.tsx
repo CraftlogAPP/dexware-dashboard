@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -20,6 +20,9 @@ import {
   type DefectSeverity,
   type DefectStatus,
 } from '../types';
+import { sperreBeimMelden } from '../../pruefen/bueroMangel';
+import { SPIELDEX_VOR_ORT } from '../vorOrt';
+import { meldenVorwahl } from '../../pruefen/bueroPruefung';
 
 export function Defects() {
   const { client, session } = useAppAuth();
@@ -27,6 +30,9 @@ export function Defects() {
   const [playgroundId, setPlaygroundId] = useState('');
   const [status, setStatus] = useState<'' | DefectStatus>('open');
   const [adding, setAdding] = useState(false);
+  // Aus „Prüfung erfassen“ mit Mangel-Punkten: Dialog „melden“ mit Vorwahl öffnen (pruefen/bueroPruefung.ts)
+  const [params, setParams] = useSearchParams();
+  const vorwahl = meldenVorwahl(params);
   const [resolving, setResolving] = useState<Defect | null>(null);
 
   // Stammdaten für Namens-Auflösung — einmal laden, nicht pro Filterwechsel.
@@ -47,18 +53,35 @@ export function Defects() {
     [client, playgroundId, status],
   );
 
+  useEffect(() => {
+    if (vorwahl && baseState.data) setAdding(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseState.data, params]);
+  const schliesseMelden = () => {
+    setAdding(false);
+    if (vorwahl) setParams({}, { replace: true });
+  };
+
   async function onAdd(v: FormValues) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
+    // Abgleich wie GerüstDex/App: das Spielgerät muss zum gewählten Spielplatz gehören
+    const equipmentId = orNull(v.equipment_id);
+    const equipment = equipmentId ? baseState.data?.equipment.find((e) => e.id === equipmentId) : undefined;
+    if (equipmentId && !equipment) throw new Error('Das gewählte Spielgerät gibt es nicht mehr — bitte neu wählen');
+    if (equipment && equipment.playground_id !== s(v.playground_id)) throw new Error('Das gewählte Spielgerät gehört nicht zu diesem Spielplatz');
+    // Sperr-Vermerk wie in der App: Stufe mit Pflicht-Sperre fragt nach (OK = gesperrt, Abbrechen = noch nicht)
+    const gesperrt = sperreBeimMelden(SPIELDEX_VOR_ORT, s(v.severity), v.equipment_blocked === true, !!equipment);
     await addDefect(client, org.org.id, session.user.id, {
       playground_id: s(v.playground_id),
-      equipment_id: orNull(v.equipment_id),
+      equipment_id: equipment?.id ?? null,
       title: s(v.title),
       description: orNull(v.description),
       severity: s(v.severity) as DefectSeverity,
-      equipment_blocked: v.equipment_blocked === true,
+      equipment_blocked: gesperrt,
       reporter_name: orNull(v.reporter_name),
     });
     defectsState.reload();
+    if (vorwahl) setParams({}, { replace: true });
   }
 
   async function onResolve(v: FormValues) {
@@ -77,8 +100,7 @@ export function Defects() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Gemeldete Mängel mit Schweregrad und Behebungs-Vermerk — Behebung läuft
-        additiv, nichts wird gelöscht.
+        Gemeldete Mängel mit Schweregrad und Behebungs-Vermerk — die Behebung kommt als Vermerk dazu, der Mangel bleibt im Verlauf.
       </p>
 
       <div className="card" style={{ marginBottom: 16 }}>
@@ -116,7 +138,9 @@ export function Defects() {
           const pgNames = playgroundNameMap(baseState.data?.playgrounds ?? []);
           const eqNames = equipmentNameMap(baseState.data?.equipment ?? []);
           return defects.length === 0 ? (
-            <div className="card empty">Keine Mängel mit den gewählten Filtern.</div>
+            <div className="card empty">
+              {status === 'open' && !playgroundId ? 'Keine offenen Mängel — alles in Ordnung.' : 'Keine Mängel mit den gewählten Filtern.'}
+            </div>
           ) : (
             <>
               <p className="muted small">{defects.length} Mängel</p>
@@ -200,7 +224,7 @@ export function Defects() {
         <FormDialog
           title="Mangel melden"
           submitLabel="Mangel speichern"
-          onClose={() => setAdding(false)}
+          onClose={schliesseMelden}
           onSave={onAdd}
           fields={[
             {
@@ -242,7 +266,7 @@ export function Defects() {
             { key: 'equipment_blocked', label: 'Gerät gesperrt', kind: 'checkbox' },
             { key: 'reporter_name', label: 'Gemeldet von' },
           ]}
-          initial={{ severity: 'medium' }}
+          initial={{ severity: 'medium', playground_id: vorwahl?.ort ?? '' }}
         />
       )}
 
@@ -254,7 +278,7 @@ export function Defects() {
           onSave={onResolve}
           fields={[
             { key: 'note', label: 'Behebungs-Vermerk', kind: 'textarea', required: true },
-            { key: 'resolver_name', label: 'Behoben von', required: true },
+            { key: 'resolver_name', label: 'Behoben von', placeholder: 'Name fürs Protokoll' },
           ]}
         />
       )}

@@ -1,8 +1,10 @@
 // Beispieldaten Wetter-Guide (Vorschau /vorschau?app=winterdex&seite=wetter und tests/wetter-dashboard.test.mjs).
 // ERZEUGT aus echten Antworten der WinterDex-Proben vom 26.11.2026 (keine Kundendaten): heute_nacht aus der PGlite-Probe
-// supabase/tests/wetter-karte.test.mjs (Graz/Pirching/Eggenburg, gefrierender Regen, amtliche Warnungen; München = DE) und
+// supabase/tests/wetter-karte.test.mjs (drei Gemeinden in Österreich, gefrierender Regen, amtliche Warnungen; München = DE) und
 // Belege aus backend/test/wetter-beleg.test.mjs (Worker beleg.ts). Prüfcodes hier erfunden (SHA-256 über die Testdaten).
-// Nicht von Hand ändern — neu erzeugen, wenn sich der Vertrag ändert.
+// Nicht von Hand ändern — neu erzeugen, wenn sich der Vertrag ändert; danach Gemeinde-Namen durch erfundene ersetzen
+// (Musterhausen, Beispielstadt): echte Orte von Kunden nie in Beispieldaten oder auf Bildschirmfotos (Wächter in
+// tests/wetter-dashboard.test.mjs [10]).
 
 /** heute_nacht (Vertrag v1) — Österreich, Stand 25.11.2026 22:27 Ortszeit, karte_live false wie in der Probe */
 export const HN_PROBE: unknown = {
@@ -12,7 +14,7 @@ export const HN_PROBE: unknown = {
   "betroffen_orte": "3 von 3"
  },
  "gebiet": {
-  "name": "Pirching am Traubenberg",
+  "name": "Musterhausen",
   "zellen": 3,
   "objekte": 3,
   "strecken": 0,
@@ -53,7 +55,7 @@ export const HN_PROBE: unknown = {
    "von": "2026-11-25T23:00:00+00:00",
    "text": "Gelbe Schneewarnung von Do, 26.11.2026 00:00 bis Do, 26.11.2026 14:00",
    "stufe": 1,
-   "gemeinde": "Pirching am Traubenberg"
+   "gemeinde": "Musterhausen"
   },
   {
    "bis": "2026-11-26T23:00:00+00:00",
@@ -61,7 +63,7 @@ export const HN_PROBE: unknown = {
    "von": "2026-11-25T23:00:00+00:00",
    "text": "Gelbe Schneewarnung von Do, 26.11.2026 00:00 bis Fr, 27.11.2026 00:00",
    "stufe": 1,
-   "gemeinde": "Eggenburg"
+   "gemeinde": "Beispielstadt"
   },
   {
    "bis": "2026-11-26T08:00:00+00:00",
@@ -69,7 +71,7 @@ export const HN_PROBE: unknown = {
    "von": "2026-11-25T23:00:00+00:00",
    "text": "Gelbe Glatteiswarnung von Do, 26.11.2026 00:00 bis Do, 26.11.2026 09:00",
    "stufe": 1,
-   "gemeinde": "Pirching am Traubenberg"
+   "gemeinde": "Musterhausen"
   }
  ],
  "stunden": [

@@ -165,7 +165,7 @@ export function InspectionDetail() {
             )}
 
             <div className="section-head">
-              <h2>Messwerte (VDE 0701-0702)</h2>
+              <h2>Messwerte (DIN EN 50699 / 50678)</h2>
             </div>
             <div className="table-wrap">
               <table>

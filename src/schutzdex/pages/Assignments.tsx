@@ -53,9 +53,9 @@ export function Assignments() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Welche Unterweisung welchem Mitarbeiter zugewiesen ist — mit Fälligkeit
-        und Wiederholung. Der Nachweis selbst entsteht nur in der App
-        (Verständnis-Check + Unterschrift).
+        Planung fürs Büro: wer welche Unterweisung bis wann machen soll. Die App zeigt Zuweisungen nicht — sie
+        rechnet selbst: jede Unterweisung jährlich für alle aktiven Mitarbeiter (so auch Übersicht und Mitarbeiterliste
+        hier). Der Nachweis entsteht in der App oder unter „Vor Ort“ am Handy (Verständnis-Check + Unterschrift).
       </p>
 
       {adding && (

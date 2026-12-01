@@ -29,6 +29,8 @@ export function WarehouseDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
   const { data: org } = useOrg();
+  // Orte und Einheiten anlegen/ändern darf nur der Inhaber (RLS user_owner_org_ids — auch nicht der Verwalter)
+  const isOwner = org?.role === 'owner';
   const [editingRack, setEditingRack] = useState<Rack | 'new' | null>(null);
   const [editingWh, setEditingWh] = useState(false);
 
@@ -79,11 +81,13 @@ export function WarehouseDetail() {
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                 <h1 style={{ marginBottom: 0 }}>{warehouse.name}</h1>
-                <button className="btn ghost small" onClick={() => setEditingWh(true)}>
-                  Lager bearbeiten
-                </button>
+                {isOwner && (
+                  <button className="btn ghost small" onClick={() => setEditingWh(true)}>
+                    Lager bearbeiten
+                  </button>
+                )}
               </div>
-              <StatusBadge active={warehouse.active} />
+              <StatusBadge active={warehouse.active} inaktiv="stillgelegt" />
             </div>
             <p className="muted">{warehouse.address}</p>
 
@@ -122,9 +126,11 @@ export function WarehouseDetail() {
 
             <div className="section-head">
               <h2>Regal-Inventar ({racks.length})</h2>
-              <button className="btn small" onClick={() => setEditingRack('new')}>
-                ＋ Regalzeile anlegen
-              </button>
+              {isOwner && (
+                <button className="btn small" onClick={() => setEditingRack('new')}>
+                  ＋ Regalzeile anlegen
+                </button>
+              )}
             </div>
             {racks.length === 0 ? (
               <div className="card empty">Noch keine Regalzeilen erfasst.</div>
@@ -160,12 +166,14 @@ export function WarehouseDetail() {
                           )}
                         </td>
                         <td>
-                          <button
-                            className="btn ghost small"
-                            onClick={() => setEditingRack(r)}
-                          >
-                            Bearbeiten
-                          </button>
+                          {isOwner && (
+                            <button
+                              className="btn ghost small"
+                              onClick={() => setEditingRack(r)}
+                            >
+                              Bearbeiten
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}

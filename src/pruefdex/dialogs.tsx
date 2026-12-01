@@ -7,8 +7,10 @@ import {
   type FieldDef,
   type FormValues,
 } from '../components/form';
-import { addMonthsLocalISO, fmtDate, toInputDate } from '../lib/format';
+import { fmtDate, toInputDate } from '../lib/format';
 import { addInspection, saveDevice } from './api';
+import { anyMeasurementFail, anyVisualFail, nextDueDate, protectionClassOf, todayISO } from './vorOrt/dguv';
+import { nurGeaendert } from '../lib/nurGeaendert';
 import { GATE_TEXT, deviceGate, inspectionGate } from './gate';
 import { istGratisGrenze } from '../lib/proStand';
 
@@ -30,11 +32,6 @@ import {
   type InspectionResult,
   type ProtectionClass,
 } from './types';
-
-/** Fällige Folgeprüfung: Prüfdatum + Intervall des Geräts (Monate). */
-function plusMonths(isoDate: string, months: number): string {
-  return addMonthsLocalISO(isoDate, months);
-}
 
 /**
  * Geräte-Anlegen/-Bearbeiten-Dialog — aus Devices.tsx extrahiert, damit die
@@ -58,10 +55,7 @@ export function DeviceDialog({
   async function onSave(v: FormValues) {
     // Gratis-Grenze wie in der App: ohne Pro 3 Geräte im Bestand (Pro unklar → letzter sicherer Stand, sonst „gleich nochmal“)
     if (device === 'new' && !(await deviceGate(client)).allowed) throw new Error(GATE_TEXT.devices);
-    await mitGrenzText(saveDevice(
-      client,
-      orgId,
-      {
+    const input = {
         customer_id: orNull(v.customer_id),
         qr_code: orNull(v.qr_code),
         name: s(v.name),
@@ -73,9 +67,13 @@ export function DeviceDialog({
         location_note: orNull(v.location_note),
         interval_months: num(v.interval_months) ?? 6,
         next_due_date: orNull(v.next_due_date),
-      },
-      device === 'new' ? undefined : device,
-    ), GATE_TEXT.devices);
+      };
+    // Bearbeiten schickt nur Geändertes: die Frist schreibt sonst ein offenes Formular über die Frist einer
+    // inzwischen in der App erfassten Prüfung (Server-Trigger setzt sie bei jeder Prüfung neu).
+    await mitGrenzText(
+      saveDevice(client, orgId, device === 'new' ? input : nurGeaendert(device as unknown as Record<string, unknown>, input), device === 'new' ? undefined : device),
+      GATE_TEXT.devices,
+    );
     onSaved();
   }
 
@@ -177,16 +175,32 @@ export function InspectionDialog({
     }
     const checks: Record<string, boolean> = {};
     for (const c of VISUAL_CHECKS) checks[c.key] = v[`vc_${c.key}`] === true;
+    if (inspectedAt > todayISO()) throw new Error('Das Prüfdatum darf nicht in der Zukunft liegen.');
+    // Ergebnis folgt den Eingaben wie in der App (followResult): Sichtprüfung n. i. O. oder Messwert über Grenzwert
+    // → „nicht bestanden“. Nicht bestanden = sofort wieder fällig (Nachprüfung nach Instandsetzung, App nextDueDate).
+    const auffaellig = anyVisualFail(checks) || anyMeasurementFail(measurements, protectionClassOf(device?.protection_class));
+    let result = s(v.result) as InspectionResult;
+    if (auffaellig && result === 'passed') {
+      if (
+        !window.confirm(
+          'Mindestens ein Prüfpunkt ist nicht in Ordnung oder ein Messwert liegt über dem Grenzwert. Wie in der App wird die Prüfung als „Nicht bestanden“ gespeichert — das Gerät ist dann sofort wieder fällig. Speichern?',
+        )
+      )
+        return;
+      result = 'failed';
+    }
+    const due =
+      result === 'failed'
+        ? inspectedAt
+        : orNull(v.next_due_date) ?? (device ? nextDueDate('passed', inspectedAt, device.interval_months) : null);
     const payload = {
       device_id: deviceIdSel,
       inspected_at: inspectedAt,
       inspector_name: orNull(v.inspector_name),
       visual_checks: checks,
       measurements,
-      result: s(v.result) as InspectionResult,
-      next_due_date:
-        orNull(v.next_due_date) ??
-        (device ? plusMonths(inspectedAt, device.interval_months) : null),
+      result,
+      next_due_date: due,
       notes: orNull(v.notes),
     };
     // Gratis-Grenze wie in der App: ohne Pro 5 Prüfungen (Pro unklar → letzter sicherer Stand, sonst „gleich nochmal“)
@@ -234,7 +248,7 @@ export function InspectionDialog({
       key: 'next_due_date',
       label: 'Nächste Prüfung',
       kind: 'date',
-      hint: 'Leer lassen = automatisch aus dem Prüfintervall des Geräts',
+      hint: 'Leer lassen = automatisch aus dem Prüfintervall des Geräts. Bei „Nicht bestanden“ ist das Gerät sofort wieder fällig (wie in der App).',
     },
     { key: 'notes', label: 'Notizen', kind: 'textarea' },
   ];

@@ -14,9 +14,10 @@ import {
 } from '../api';
 import { buildReportHtml } from '../report';
 import type { Warehouse } from '../types';
+import { fetchOrgPro } from '../../lib/proStand';
 
 export function Report() {
-  const { client } = useAppAuth();
+  const { app, client } = useAppAuth();
   const { data: orgCtx } = useOrg();
   const [params] = useSearchParams();
 
@@ -43,10 +44,12 @@ export function Report() {
       const opened = await openReportWindowAfter(async () => {
         const fromDate = parseLocalDate(from);
         const toDate = parseLocalDate(to);
-        const [inspections, damages, racks] = await Promise.all([
+        const [inspections, damages, racks, pro] = await Promise.all([
           fetchInspectionsForReport(client, warehouseId, fromDate, toDate),
           fetchDamagesForReport(client, warehouseId, fromDate, toDate),
           fetchRacks(client, warehouseId),
+          // Gratis-Betrieb → Wasserzeichen wie im App-PDF (Pro unklar → letzter sicherer Stand, sonst ohne)
+          fetchOrgPro(client, app.id),
         ]);
         const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;
         const html = buildReportHtml(
@@ -56,6 +59,7 @@ export function Report() {
           damages,
           racks,
           periodLabel,
+          pro,
         );
         return html;
       });

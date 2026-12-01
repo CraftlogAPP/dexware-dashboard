@@ -211,8 +211,8 @@ export function Overview() {
               </div>
               {inspections.length === 0 ? (
                 <div className="card empty">
-                  Noch keine UVV-Prüfungen erfasst. Prüfungen aus der KfzDex-App
-                  erscheinen hier live.
+                  Noch keine UVV-Prüfungen erfasst. Prüfungen aus der KfzDex-App und von „Vor Ort“
+                  erscheinen hier live — nachtragen geht unter „Fahrzeuge“ (UVV erfassen).
                 </div>
               ) : (
                 <div className="table-wrap">

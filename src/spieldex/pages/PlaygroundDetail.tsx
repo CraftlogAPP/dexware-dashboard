@@ -29,6 +29,8 @@ export function PlaygroundDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
   const { data: org } = useOrg();
+  // Orte und Einheiten anlegen/ändern darf nur der Inhaber (RLS user_owner_org_ids — auch nicht der Verwalter)
+  const isOwner = org?.role === 'owner';
   const [editingEq, setEditingEq] = useState<Equipment | 'new' | null>(null);
   const [editingPg, setEditingPg] = useState(false);
 
@@ -77,11 +79,13 @@ export function PlaygroundDetail() {
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                 <h1 style={{ marginBottom: 0 }}>{playground.name}</h1>
-                <button className="btn ghost small" onClick={() => setEditingPg(true)}>
-                  Bearbeiten
-                </button>
+                {isOwner && (
+                  <button className="btn ghost small" onClick={() => setEditingPg(true)}>
+                    Bearbeiten
+                  </button>
+                )}
               </div>
-              <StatusBadge active={playground.active} />
+              <StatusBadge active={playground.active} inaktiv="stillgelegt" />
             </div>
             <p className="muted">{playground.address}</p>
 
@@ -120,9 +124,11 @@ export function PlaygroundDetail() {
 
             <div className="section-head">
               <h2>Geräte-Inventar ({equipment.length})</h2>
-              <button className="btn small" onClick={() => setEditingEq('new')}>
-                ＋ Gerät anlegen
-              </button>
+              {isOwner && (
+                <button className="btn small" onClick={() => setEditingEq('new')}>
+                  ＋ Gerät anlegen
+                </button>
+              )}
             </div>
             {equipment.length === 0 ? (
               <div className="card empty">Noch keine Spielgeräte erfasst.</div>
@@ -154,12 +160,14 @@ export function PlaygroundDetail() {
                           )}
                         </td>
                         <td>
-                          <button
-                            className="btn ghost small"
-                            onClick={() => setEditingEq(e)}
-                          >
-                            Bearbeiten
-                          </button>
+                          {isOwner && (
+                            <button
+                              className="btn ghost small"
+                              onClick={() => setEditingEq(e)}
+                            >
+                              Bearbeiten
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}

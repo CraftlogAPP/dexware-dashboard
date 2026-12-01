@@ -6,7 +6,7 @@
 //    CH keine Tagesgrenze), Ruhezeit 11 h (AT § 12 AZG / DE § 5 ArbZG / CH Art. 15a ArG).
 //  - Feiertage: AT bundesweit, DE bundesweit + Bundesland (org.region), CH schweizweit — wie App holidays().
 
-import { dayKey, dayOf, hhmm, hm, KIND_LABEL, minutesOf, parseDay, type TimeEntry } from './logic';
+import { dayKey, dayOf, hhmm, hm, KIND_LABEL, minutesOf, parseDay, zeitHinweis, type TimeEntry } from './logic';
 
 export type LawLand = 'AT' | 'DE' | 'CH';
 export const lawLandOf = (land: string | null | undefined): LawLand => (land === 'DE' || land === 'CH' ? land : 'AT');
@@ -252,7 +252,7 @@ export function zeitbuchCsvRows(entries: TimeEntry[], nameOf: (e: TimeEntry) => 
       String(netMinutes(e, now)),
       activityOf(e),
       KIND_LABEL[e.kind],
-      e.edited_at ? 'korrigiert' : '',
+      zeitHinweis(e),
     ]);
 }
 

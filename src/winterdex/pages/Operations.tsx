@@ -138,7 +138,7 @@ export function Operations() {
         )}
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Append-only-Protokoll — jeder Eintrag bleibt unveränderlich, Stornos sind
+        Protokoll — jeder Eintrag bleibt unveränderlich, Stornos sind
         gekennzeichnet.
       </p>
 

@@ -431,7 +431,7 @@ export function streifenLeer(sp: Pick<HnSpalte, 'art' | 't' | 'ampel'>[]): boole
   return sp.every((s) => s.art === null && s.t === null && s.ampel === null);
 }
 
-/** Gibt es eine Stunde ab „möglich“? Nur dann steht die Legende unter dem Band. */
+/** Gibt es eine Stunde ab „möglich“? Nur dann nennt die kompakte Legende (schmal, wie App) „Glätte:“ mit den Stufen. */
 export function mitGefahr(sp: Pick<HnSpalte, 'ampel'>[]): boolean {
   return sp.some((s) => (s.ampel ?? 0) >= 1);
 }
@@ -521,6 +521,116 @@ export function temperaturKurve(werte: ReadonlyArray<number | null>, breite: num
 /** Erste Spalte = laufende Stunde (Ortszeit des Betriebs)? Dann heißt sie „jetzt“ (wie App). */
 export function istJetzt(s: Pick<HnSpalte, 'von' | 'dauer'>, jetzt: number): boolean {
   return Number.isFinite(s.von) && s.von <= jetzt && jetzt < s.von + s.dauer * 3_600_000;
+}
+
+// ---------------------------------------------------------------------------------------------- Nur Web (01.12.2026)
+// Alex 01.12.: unter dem Glätte-Band die VOLLE Legende (alle Stufen, Temperaturkurve, 0-°C-Linie), dazu Überschrift über
+// dem Band, ein Kernsatz aus den Stunden und ein Tooltip je Stunde. Nur Darstellung dessen, was heute_nacht liefert: der
+// Server schickt je Stunde Stufe, Art, Temperatur und Menge — KEINE Wahrscheinlichkeit in Prozent und KEINEN Grund je
+// Stunde (Gründe nur je Ort und für die Frühwarnung). Darum hier keine Prozente und kein erfundener Grund.
+
+/** Kurze Stufen-Wörter wie die App (WetterStreifen.tsx STUFE_KURZ) — kompakte Legende (schmal). */
+export const STUFE_WORT_KURZ: readonly string[] = ['keine', 'möglich', 'wahrscheinlich', 'stark'];
+
+/**
+ * Volle Legende (Web, breit): alle Stufen in der Reihenfolge des Bands, Höhe wie im Band (balkenHoehe). Rot heißt im Kopf
+ * „Starke Glätte“ bzw. „Eisregen-Gefahr“ — darum „stark / Eisregen“; unbekannt gestrichelt (nie grün).
+ */
+export const LEGENDE_STUFEN: ReadonlyArray<{ ampel: Ampel | null; wort: string }> = [
+  { ampel: 0, wort: STUFE_WORT_KURZ[0] },
+  { ampel: 1, wort: STUFE_WORT_KURZ[1] },
+  { ampel: 2, wort: STUFE_WORT_KURZ[2] },
+  { ampel: 3, wort: `${STUFE_WORT_KURZ[3]} / Eisregen` },
+  { ampel: null, wort: 'unbekannt' },
+];
+
+const STUNDE_MS = 3_600_000;
+
+/** Stufen-Wort einer Spalte wie im Kopf (ampelAnzeige): rot mit gefrierendem Regen „Eisregen-Gefahr“, sonst „Starke Glätte“. */
+export function spaltenStufe(s: Pick<HnSpalte, 'ampel' | 'art'>): string {
+  return ampelAnzeige(s.ampel, { eisregen: s.art === 'gefrierend' }).wort;
+}
+
+/** Temperatur mit einer Nachkommastelle für den Tooltip: „−2,4 °C“, nie „−0 °C“, unbekannt null. */
+export function temperaturGenau(t: number | null): string | null {
+  if (t === null || !Number.isFinite(t)) return null;
+  const r = Math.round(t * 10) / 10;
+  return `${r < 0 ? '−' : ''}${zahlDe(Math.abs(r))} °C`;
+}
+
+export interface StundenTipp {
+  /** „02:00–03:00“ (Ortszeit des Betriebs) */
+  zeit: string;
+  /** Stufe als Wort, wie im Kopf */
+  stufe: string;
+  /** CSS-Stufe hn-a0 … hn-a3 bzw. hn-au */
+  klasse: string;
+  /** Temperatur · Niederschlag — nur Werte, die der Server liefert */
+  werte: string;
+}
+
+/**
+ * Tooltip einer Spalte (Web): Zeitraum, Stufe, Temperatur (bei 2 Std. die tiefere) und Niederschlag (Art + Menge). Einen
+ * Grund je Stunde liefert heute_nacht nicht — darum steht keiner da.
+ */
+export function stundenTipp(s: HnSpalte, tz: string): StundenTipp {
+  const amp = ampelAnzeige(s.ampel, { eisregen: s.art === 'gefrierend' });
+  const t = temperaturGenau(s.t);
+  const temp = t === null ? 'Temperatur unbekannt' : s.dauer === 2 ? `tiefste ${t}` : t;
+  const nieder = s.art === null ? 'Niederschlag unbekannt' : s.art === 'trocken' ? 'trocken' : [ART_WORT[s.art], mengeText(s)].filter(Boolean).join(' ');
+  return { zeit: `${uhrzeit(s.von, tz)}–${uhrzeit(s.von + s.dauer * STUNDE_MS, tz)}`, stufe: amp.wort, klasse: amp.klasse, werte: `${temp} · ${nieder}` };
+}
+
+/**
+ * Kernsatz unter der Überschrift des Bands (Web) — nur aus den Stufen je Stunde, Uhrzeiten in der Ortszeit des Betriebs:
+ *   · „Glätte möglich ab 17:00 bis mindestens 04:00“ (eine Stufe; reicht sie bis ans Ende der Leiste, „mindestens“)
+ *   · „Zeitweise Glätte möglich ab 17:00 bis ca. 23:00“ (eine Stufe mit Unterbrechung)
+ *   · „Glätte möglich ab 02:00, am stärksten 04–06 Uhr, bis ca. 08:00“ (Höhepunkt später)
+ *   · „Eisregen-Gefahr ab jetzt bis ca. 05:00, danach Glätte wahrscheinlich bis mindestens 10:00“ (zuerst am stärksten)
+ *   · keine Stunde ab „möglich“ → kein Satz (nie eine Entwarnung neben einer Frühwarnung, die bis 10:00 reicht); nur
+ *     „3 Std. ohne Einschätzung“, wenn Stunden fehlen; alles unbekannt → null (die Karte sagt es schon)
+ * Nie eine Aussage über Stunden ohne Stufe hinaus, nie Prozente.
+ */
+export function bandKernsatz(sp: ReadonlyArray<Pick<HnSpalte, 'von' | 'dauer' | 'ampel' | 'art'>>, jetzt: number, tz: string): string | null {
+  const n = sp.length;
+  if (!n || sp.some((s) => !Number.isFinite(s.von))) return null;
+  const ende = (i: number) => uhrzeit(sp[i].von + sp[i].dauer * STUNDE_MS, tz);
+  const stunde = (i: number) => uhrzeit(sp[i].von, tz).slice(0, 2);
+  const gef = sp.flatMap((s, i) => ((s.ampel ?? 0) >= 1 ? [i] : []));
+  if (!gef.length) {
+    // ohne Stunde ab „möglich“ kein Satz (das graue Band sagt es; die Frühwarnung kann bis 10:00 über die Leiste hinaus
+    // „knapp“/„ja“ melden — nie ein Entwarnungs-Satz daneben); nur Lücken werden genannt
+    const offen = sp.reduce((a, s) => a + (s.ampel === null ? s.dauer : 0), 0);
+    return offen && offen < sp.reduce((a, s) => a + s.dauer, 0) ? `${offen} Std. ohne Einschätzung` : null;
+  }
+  const wort = (i: number) => spaltenStufe(sp[i]);
+  const klein = (w: string) => w.replace(/^Starke /, 'starke ');
+  const f = gef[0];
+  const l = gef[gef.length - 1];
+  const a0 = sp[f].ampel as Ampel;
+  const max = Math.max(...gef.map((i) => sp[i].ampel as number));
+  const ab = f === 0 && istJetzt(sp[0], jetzt) ? 'ab jetzt' : `ab ${uhrzeit(sp[f].von, tz)}`;
+  const bis = l === n - 1 ? `bis mindestens ${ende(l)}` : `bis ca. ${ende(l)}`;
+  // Läufe der stärksten Stufe (zusammenhängende Stunden)
+  const laeufe: [number, number][] = [];
+  sp.forEach((s, i) => {
+    if (s.ampel !== max) return;
+    const letzter = laeufe[laeufe.length - 1];
+    if (letzter && letzter[1] === i - 1) letzter[1] = i;
+    else laeufe.push([i, i]);
+  });
+  if (gef.every((i) => sp[i].ampel === a0)) {
+    const luecke = sp.slice(f, l + 1).some((s) => s.ampel === 0);
+    return `${luecke ? `Zeitweise ${klein(wort(f))}` : wort(f)} ${ab} ${bis}`;
+  }
+  if (max > a0 || laeufe.length > 1) {
+    const spannen = laeufe.slice(0, 2).map(([v, b]) => `${stunde(v)}–${ende(b).slice(0, 2)}`).join(' und ');
+    return `${wort(f)} ${ab}, am stärksten ${spannen} Uhr${laeufe.length > 2 ? ' u. a.' : ''}, ${bis}`;
+  }
+  // zuerst am stärksten, danach nur noch schwächer
+  const e = laeufe[0][1];
+  const naechste = gef.find((i) => i > e)!;
+  return `${wort(f)} ${ab} bis ca. ${ende(e)}, danach ${naechste === e + 1 ? '' : 'zeitweise '}${klein(wort(naechste))} ${bis}`;
 }
 
 // ---------------------------------------------------------------------------------------------- Sätze

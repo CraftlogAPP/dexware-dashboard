@@ -121,8 +121,7 @@ export function Overview() {
               </div>
               {recentInspections.length === 0 ? (
                 <div className="card empty">
-                  Noch keine Kontrollen dokumentiert. Sobald dein Team in der App
-                  dokumentiert, erscheint hier alles live.
+                  Noch keine Kontrollen dokumentiert. Sobald dein Team in der App oder unter „Vor Ort“ prüft, erscheint hier alles live.
                 </div>
               ) : (
                 <div className="table-wrap">

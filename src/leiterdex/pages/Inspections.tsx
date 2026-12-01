@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -32,6 +32,8 @@ import {
   type Inspection,
   type InspectionType,
 } from '../types';
+import { mangelNachfrage, meldenPfad, pruefeZeitpunkt } from '../../pruefen/bueroPruefung';
+import { LEITERDEX_VOR_ORT } from '../vorOrt';
 
 const CHECK_OPTIONS: { value: CheckResult; label: string }[] = [
   { value: 'ok', label: 'In Ordnung' },
@@ -40,7 +42,8 @@ const CHECK_OPTIONS: { value: CheckResult; label: string }[] = [
 ];
 
 export function Inspections() {
-  const { client, session } = useAppAuth();
+  const { app, client, session } = useAppAuth();
+  const navigate = useNavigate();
   const { data: org } = useOrg();
   const [adding, setAdding] = useState(false);
   const [canceling, setCanceling] = useState<Inspection | null>(null);
@@ -80,8 +83,11 @@ export function Inspections() {
     if (!ladder) throw new Error('Bitte eine Leiter wählen');
     const started = isoFromLocal(v.started_at);
     if (!started) throw new Error('Bitte einen gültigen Zeitpunkt angeben');
+    pruefeZeitpunkt(started); // Büro-Nachtrag: nicht in der Zukunft (verschöbe die Fälligkeit)
     const checklist: Record<string, CheckResult> = {};
     for (const item of CHECKLIST) checklist[item.id] = s(v[`chk_${item.id}`]) as CheckResult;
+    // „Mangel“-Punkte melden keinen Mangel von selbst (App: Mangel-Dialog) → nachfragen, danach „melden“ öffnen
+    const gleichMelden = mangelNachfrage(LEITERDEX_VOR_ORT, checklist);
     await addInspection(client, org.org.id, session.user.id, {
       site_id: ladder.site_id,
       ladder_id: ladder.id,
@@ -92,6 +98,7 @@ export function Inspections() {
       inspector_name: orNull(v.inspector_name),
     });
     inspState.reload();
+    if (gleichMelden) navigate(meldenPfad(LEITERDEX_VOR_ORT, app.id, { einheit: ladder.id, ort: ladder.site_id }));
   }
 
   /** Excel-Liste: alle Prüfungen im gewählten Zeitraum und Filter (auch über 500), Summen je Standort, Stornos getrennt. */
@@ -137,7 +144,7 @@ export function Inspections() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Append-only-Prüfprotokoll je Leiter — jeder Eintrag bleibt unveränderlich,
+        Prüfprotokoll je Leiter — jeder Eintrag bleibt unveränderlich,
         Stornos sind gekennzeichnet.
       </p>
 

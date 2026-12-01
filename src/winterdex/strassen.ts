@@ -29,7 +29,7 @@ export interface StrassenStand {
   quelle: string | null;
 }
 
-/** Eine Zeile „09:32–09:38 · Wiener Straße, Eggenburg“ (Zeiten in ms). */
+/** Eine Zeile „09:32–09:38 · Hauptstraße, Musterstadt“ (Zeiten in ms). */
 export interface StrassenZeile {
   von: number;
   bis: number;
@@ -222,7 +222,7 @@ export function strassenAnzeige(
       strasse: a.strasse,
       ort: a.ort,
       // Ortsteil nie anzeigen (25.11.2026): Nominatim nannte in echten Fahrten Nachbar-Katastralgemeinden
-      // („Hauptplatz, Eggenburg (Gauderndorf)“) — für einen Prüfbericht zu riskant. Nur „Straße, Ort“ (Gemeinde stimmt).
+      // („Hauptplatz, Musterstadt (Nachbar-Ortsteil)“) — für einen Prüfbericht zu riskant. Nur „Straße, Ort“ (Gemeinde stimmt).
       ortsteil: null,
       m: a.m ?? null,
     }));
@@ -272,12 +272,12 @@ export function strasseZu(zeilen: readonly StrassenZeile[], ms: number): Strasse
   return undefined;
 }
 
-/** „Eggenburg“ — nur die Gemeinde, nie ein Ortsteil (siehe strassenAnzeige). */
+/** „Musterstadt“ — nur die Gemeinde, nie ein Ortsteil (siehe strassenAnzeige). */
 export function ortText(z: Pick<StrassenZeile, 'ort' | 'ortsteil'>): string {
   return z.ort ?? '';
 }
 
-/** „Wiener Straße, Eggenburg“ — Ort nur, wenn gewünscht (z. B. wenn die Fahrt durch mehrere Orte führt). */
+/** „Hauptstraße, Musterstadt“ — Ort nur, wenn gewünscht (z. B. wenn die Fahrt durch mehrere Orte führt). */
 export function strassenText(z: StrassenZeile, mitOrt = true): string {
   const o = ortText(z);
   return mitOrt && o ? `${z.strasse}, ${o}` : z.strasse;

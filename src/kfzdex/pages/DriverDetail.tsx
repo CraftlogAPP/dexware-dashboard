@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
+import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDate } from '../../lib/format';
 import { deleteDriver, fetchDrivers, fetchLicenseChecks } from '../api';
@@ -12,6 +13,8 @@ import type { Driver, LicenseCheck } from '../types';
 export function DriverDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
+  // Löschen darf nur der Inhaber (Migration 0005, wie die App) — Mitglieder sehen den Knopf nicht.
+  const isOwner = useOrg().data?.role === 'owner';
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -49,25 +52,27 @@ export function DriverDetail() {
                 <button className="btn ghost small" onClick={() => setChecking(true)}>
                   Kontrolle erfassen
                 </button>
-                <button
-                  className="btn ghost small"
-                  onClick={async () => {
-                    if (
-                      !window.confirm(
-                        `Fahrer ${d.name} wirklich löschen? Alle dokumentierten Führerscheinkontrollen werden mitgelöscht — auch in der App.`,
+                {isOwner && (
+                  <button
+                    className="btn ghost small"
+                    onClick={async () => {
+                      if (
+                        !window.confirm(
+                          `Fahrer ${d.name} wirklich löschen? Alle dokumentierten Führerscheinkontrollen werden mitgelöscht — auch in der App.`,
+                        )
                       )
-                    )
-                      return;
-                    try {
-                      await deleteDriver(client, d.id);
-                      navigate('../fahrer');
-                    } catch (err) {
-                      alert(err instanceof Error ? err.message : String(err));
-                    }
-                  }}
-                >
-                  Löschen
-                </button>
+                        return;
+                      try {
+                        await deleteDriver(client, d.id);
+                        navigate('../fahrer');
+                      } catch (err) {
+                        alert(err instanceof Error ? err.message : String(err));
+                      }
+                    }}
+                  >
+                    Löschen
+                  </button>
+                )}
                 {d.active ? (
                   <span className="badge green">aktiv</span>
                 ) : (

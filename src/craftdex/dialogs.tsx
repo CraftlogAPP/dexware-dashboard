@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { FormDialog, num, orNull, s, type FormValues } from '../components/form';
-import { parseLocalDate, toInputDate } from '../lib/format';
+import { FormDialog, isoFromLocal, localFromIso, num, orNull, s, type FormValues } from '../components/form';
 import { insertProject, updateProjectHead, type ProjectHeadInput } from './api';
+import { statusAusFormular } from './kopfRegeln';
 import { CATEGORY_LABELS, STATUS_LABELS, type ProjectStatus } from './types';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { istGratisGrenze } from '../lib/proStand';
@@ -40,16 +40,20 @@ const FIELDS = [
     key: 'status',
     label: 'Status',
     kind: 'select' as const,
-    required: true,
-    options: (Object.keys(STATUS_LABELS) as ProjectStatus[]).map((st) => ({
-      value: st,
-      label: STATUS_LABELS[st],
-    })),
+    // freiwillig wie in der App (aktiven Status erneut antippen = kein Status)
+    options: [
+      { value: '', label: '— kein Status —' },
+      ...(Object.keys(STATUS_LABELS) as ProjectStatus[]).map((st) => ({
+        value: st,
+        label: STATUS_LABELS[st],
+      })),
+    ],
   },
   { key: 'customerName', label: 'Kunde' },
   { key: 'estimatedHours', label: 'Geschätzte Stunden', kind: 'number' as const },
   { key: 'budget', label: 'Budget (€)', kind: 'number' as const },
-  { key: 'deadline', label: 'Termin', kind: 'date' as const },
+  // Datum + Uhrzeit wie in der App; ein unveränderter Termin behält seine Erinnerung (kopfRegeln.ts)
+  { key: 'deadline', label: 'Termin', kind: 'datetime' as const },
   { key: 'description', label: 'Beschreibung', kind: 'textarea' as const },
 ];
 
@@ -69,16 +73,16 @@ export function ProjectDialog({
 }) {
   const { app, session } = useAppAuth();
   async function onSave(v: FormValues) {
-    const deadline = orNull(v.deadline);
+    const deadline = isoFromLocal(v.deadline);
     const input: ProjectHeadInput = {
       title: s(v.title),
       category: s(v.category),
-      status: s(v.status) as ProjectStatus,
+      status: statusAusFormular<ProjectStatus>(s(v.status)),
       description: orNull(v.description) ?? undefined,
       estimatedHours: num(v.estimatedHours),
       budget: num(v.budget),
       customerName: orNull(v.customerName) ?? undefined,
-      deadlineMs: deadline ? parseLocalDate(deadline).getTime() : null,
+      deadlineMs: deadline ? new Date(deadline).getTime() : null,
     };
     if (editing === 'new') {
       if (!userId) throw new Error('Nicht angemeldet');
@@ -109,18 +113,18 @@ export function ProjectDialog({
       fields={FIELDS}
       initial={
         editing === 'new'
-          ? { category: 'handwerk', status: 'quote' }
+          ? { category: 'handwerk', status: '' }
           : {
               title: editing.title,
               category: editing.category ?? 'handwerk',
-              status: editing.status ?? 'quote',
+              status: editing.status ?? '',
               customerName: editing.customerName ?? '',
               estimatedHours:
                 editing.estimatedHours != null ? String(editing.estimatedHours) : '',
               budget: editing.budget != null ? String(editing.budget) : '',
               deadline:
                 editing.deadlineMs != null
-                  ? toInputDate(new Date(editing.deadlineMs))
+                  ? localFromIso(new Date(editing.deadlineMs).toISOString())
                   : '',
               description: editing.description ?? '',
             }

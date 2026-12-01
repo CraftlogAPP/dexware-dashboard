@@ -79,7 +79,7 @@ export function Vehicles() {
       <LoadGuard state={state}>
         {({ vehicles, trips }) => {
           if (vehicles.length === 0) {
-            return <div className="card empty">Noch keine Fahrzeuge in der Cloud.</div>;
+            return <div className="card empty">Noch keine Fahrzeuge. Lege oben das erste an — oder in der TourDex-App.</div>;
           }
           const statsFor = (id: string) => {
             const own = trips.filter((t) => t.vehicle_id === id && !t.canceled);

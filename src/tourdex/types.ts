@@ -52,6 +52,16 @@ export interface TripSummary {
   canceled_at: string | null;
   /** Echter Tachostand am Fahrtende, falls in der App eingetragen. */
   odometer_end_km: number | null;
+  /** Nur im Fahrtenbuch-PDF geladen (fetchTripsForReport): Änderungsprotokoll wie in der App */
+  edits?: TripEditEntry[] | null;
+  /** Nur im Fahrtenbuch-PDF geladen: Pausen verbundener Fahrten (ISO-Zeiten) */
+  pauses?: { from: string; to: string }[] | null;
+}
+
+/** Ein Eintrag im Änderungsprotokoll einer Fahrt (App: types TripEdit) */
+export interface TripEditEntry {
+  at: string;
+  changes: { field: string; from?: string; to?: string }[];
 }
 
 // --- Volle Blobs (Shape wie mobile src/types) ---

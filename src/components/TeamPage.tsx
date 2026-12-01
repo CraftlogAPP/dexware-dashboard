@@ -260,12 +260,11 @@ export function TeamPage() {
       {isOwner && !team.loading && !team.data?.code && !proSperre && (
         <div className="card" style={{ marginBottom: 18 }}>
           <div className="section-head" style={{ margin: 0 }}>
-            <h2>Mitarbeiter einladen</h2>
+            <h2>{workerLabel} einladen</h2>
           </div>
           <p className="muted small">
-            Erzeuge einen Beitrittscode (7 Tage gültig, einmal einlösbar). Dein
-            Mitarbeiter registriert sich in der {app.name}-App und gibt den Code dort
-            unter „Team beitreten" ein.
+            Erzeuge einen Beitrittscode (7 Tage gültig, einmal einlösbar). Wer eingeladen wird, registriert sich in
+            der {app.name}-App und gibt den Code dort unter „Team beitreten“ ein.
           </p>
           {inviteError && <div className="error-box">{inviteError}</div>}
           <div className="row">

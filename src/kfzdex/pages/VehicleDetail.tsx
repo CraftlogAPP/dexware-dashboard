@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
+import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDate } from '../../lib/format';
 import { deleteVehicle, fetchUvvInspections, fetchVehicles } from '../api';
@@ -13,6 +14,8 @@ import { checklistSummary, VEHICLE_TYPE_LABEL } from '../types';
 export function VehicleDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
+  // Löschen darf nur der Inhaber (Migration 0005, wie die App) — Mitglieder sehen den Knopf nicht.
+  const isOwner = useOrg().data?.role === 'owner';
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [inspecting, setInspecting] = useState(false);
@@ -50,25 +53,27 @@ export function VehicleDetail() {
                 <button className="btn ghost small" onClick={() => setInspecting(true)}>
                   UVV erfassen
                 </button>
-                <button
-                  className="btn ghost small"
-                  onClick={async () => {
-                    if (
-                      !window.confirm(
-                        `Fahrzeug ${v.plate} wirklich löschen? Alle dokumentierten UVV-Prüfungen werden mitgelöscht — auch in der App.`,
+                {isOwner && (
+                  <button
+                    className="btn ghost small"
+                    onClick={async () => {
+                      if (
+                        !window.confirm(
+                          `Fahrzeug ${v.plate} wirklich löschen? Alle dokumentierten UVV-Prüfungen werden mitgelöscht — auch in der App.`,
+                        )
                       )
-                    )
-                      return;
-                    try {
-                      await deleteVehicle(client, v.id);
-                      navigate('../fahrzeuge');
-                    } catch (err) {
-                      alert(err instanceof Error ? err.message : String(err));
-                    }
-                  }}
-                >
-                  Löschen
-                </button>
+                        return;
+                      try {
+                        await deleteVehicle(client, v.id);
+                        navigate('../fahrzeuge');
+                      } catch (err) {
+                        alert(err instanceof Error ? err.message : String(err));
+                      }
+                    }}
+                  >
+                    Löschen
+                  </button>
+                )}
                 <DueBadge status={due.status} />
               </span>
             </div>

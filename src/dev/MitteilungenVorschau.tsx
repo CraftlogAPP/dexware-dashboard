@@ -42,7 +42,7 @@ const DEMO = {
     { id: 38, kart: 'TEST', art_name: 'Test', titel: 'Testmitteilung', text: 'Mitteilungen kommen an.', kurz: 'Mitteilungen kommen an.', zeit: '2026-11-25T22:59:00+00:00', kritisch: false },
     { id: 37, kart: 'K1', art_name: 'Vorabend-Lage', titel: 'Heute Nacht Glätte möglich', text: 'Heute Nacht Glätte möglich ab ca. 02:00 – 3 Objekte. Frühwarnung um 02:45, falls es glatt wird.', kurz: 'Glätte möglich ab ca. 02:00 – 3 Objekte.', zeit: '2026-11-25T18:00:00+00:00', kritisch: false },
     { id: 36, kart: 'K2', art_name: 'Glätte-Frühwarnung', titel: 'Glätte-Frühwarnung', text: 'Glätte bis ca. 09:00 möglich – 3 Objekte betroffen.', kurz: 'Glätte bis ca. 09:00 möglich – 3 Objekte.', zeit: '2026-11-25T01:45:00+00:00', kritisch: false },
-    { id: 35, kart: 'K5', art_name: 'Achtung Glatteis', titel: 'Achtung Glatteis', text: 'Gefrierender Regen ab ca. 21:30 erwartet – 1 Objekt (Pirching am Traubenberg). Vorbeugend streuen.', kurz: 'Gefrierender Regen ab ca. 21:30 – 1 Objekt.', zeit: '2026-11-24T20:42:00+00:00', kritisch: true },
+    { id: 35, kart: 'K5', art_name: 'Achtung Glatteis', titel: 'Achtung Glatteis', text: 'Gefrierender Regen ab ca. 21:30 erwartet – 1 Objekt (Musterhausen). Vorbeugend streuen.', kurz: 'Gefrierender Regen ab ca. 21:30 – 1 Objekt.', zeit: '2026-11-24T20:42:00+00:00', kritisch: true },
   ],
 };
 

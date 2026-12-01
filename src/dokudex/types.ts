@@ -27,6 +27,8 @@ export interface DocumentSummary {
   summary: string | null;
   /** Fristen als kurze Strings, z. B. „Zahlung bis 15.01.2025" */
   deadlines: string[] | null;
+  /** KI-Datum je Frist (ISO, gleiche Reihenfolge wie deadlines) — fehlt bei älteren Dokumenten */
+  deadline_dates?: (string | null)[] | null;
   notes: string | null;
   created_at: string | null;
 }

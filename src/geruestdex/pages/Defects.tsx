@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -14,6 +14,9 @@ import {
   type DamageSeverity,
   type DamageStatus,
 } from '../types';
+import { sperreBeimMelden } from '../../pruefen/bueroMangel';
+import { GERUESTDEX_VOR_ORT } from '../vorOrt';
+import { meldenVorwahl } from '../../pruefen/bueroPruefung';
 
 export function Defects() {
   const { client, session } = useAppAuth();
@@ -21,6 +24,9 @@ export function Defects() {
   const [siteId, setSiteId] = useState('');
   const [status, setStatus] = useState<'' | DamageStatus>('open');
   const [adding, setAdding] = useState(false);
+  // Aus „Prüfung erfassen“ mit Mangel-Punkten: Dialog „melden“ mit Vorwahl öffnen (pruefen/bueroPruefung.ts)
+  const [params, setParams] = useSearchParams();
+  const vorwahl = meldenVorwahl(params);
   const [resolving, setResolving] = useState<Damage | null>(null);
 
   // Stammdaten für Namens-Auflösung — einmal laden, nicht pro Filterwechsel.
@@ -41,6 +47,15 @@ export function Defects() {
     [client, siteId, status],
   );
 
+  useEffect(() => {
+    if (vorwahl && baseState.data) setAdding(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseState.data, params]);
+  const schliesseMelden = () => {
+    setAdding(false);
+    if (vorwahl) setParams({}, { replace: true });
+  };
+
   async function onAdd(v: FormValues) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
     const site = baseState.data?.sites.find((st) => st.id === s(v.site_id));
@@ -52,16 +67,19 @@ export function Defects() {
     if (scaffold && scaffold.site_id !== site.id) {
       throw new Error('Das gewählte Gerüst gehört nicht zu dieser Baustelle');
     }
+    // Sperr-Vermerk wie in der App: Stufe mit Pflicht-Sperre fragt nach (OK = gesperrt, Abbrechen = noch nicht)
+    const gesperrt = sperreBeimMelden(GERUESTDEX_VOR_ORT, s(v.severity), v.scaffold_blocked === true, !!scaffold);
     await addDamage(client, org.org.id, session.user.id, {
       site_id: site.id,
       scaffold_id: scaffold?.id ?? null,
       title: s(v.title),
       description: orNull(v.description),
       severity: s(v.severity) as DamageSeverity,
-      scaffold_blocked: v.scaffold_blocked === true,
+      scaffold_blocked: gesperrt,
       reporter_name: orNull(v.reporter_name),
     });
     damagesState.reload();
+    if (vorwahl) setParams({}, { replace: true });
   }
 
   async function onResolve(v: FormValues) {
@@ -84,8 +102,7 @@ export function Defects() {
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
         Gemeldete Mängel im Ampelverfahren (DGUV Information 201-011) mit
-        Behebungs-Vermerk — Rot heißt: Gerüst sofort sperren. Behebung läuft
-        additiv, nichts wird gelöscht.
+        Behebungs-Vermerk — Rot heißt: Gerüst sofort sperren. Die Behebung kommt als Vermerk dazu, der Mangel bleibt im Verlauf.
       </p>
 
       <div className="card" style={{ marginBottom: 16 }}>
@@ -120,7 +137,9 @@ export function Defects() {
           const siteNames = siteNameMap(sites);
           const scaffoldNames = scaffoldNameMap(scaffolds);
           return damages.length === 0 ? (
-            <div className="card empty">Keine Mängel mit den gewählten Filtern.</div>
+            <div className="card empty">
+              {status === 'open' && !siteId ? 'Keine offenen Mängel — alles in Ordnung.' : 'Keine Mängel mit den gewählten Filtern.'}
+            </div>
           ) : (
             <>
               <p className="muted small">{damages.length} Mängel</p>
@@ -204,7 +223,7 @@ export function Defects() {
         <FormDialog
           title="Mangel melden"
           submitLabel="Mangel speichern"
-          onClose={() => setAdding(false)}
+          onClose={schliesseMelden}
           onSave={onAdd}
           fields={[
             {
@@ -250,7 +269,7 @@ export function Defects() {
             },
             { key: 'reporter_name', label: 'Gemeldet von' },
           ]}
-          initial={{ severity: 'amber' }}
+          initial={{ severity: 'amber', site_id: vorwahl?.ort ?? '' }}
         />
       )}
 
@@ -262,7 +281,7 @@ export function Defects() {
           onSave={onResolve}
           fields={[
             { key: 'note', label: 'Behebungs-Vermerk', kind: 'textarea', required: true },
-            { key: 'resolver_name', label: 'Behoben von', required: true },
+            { key: 'resolver_name', label: 'Behoben von', placeholder: 'Name fürs Protokoll' },
           ]}
         />
       )}

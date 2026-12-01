@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail } from '../lib/orgApi';
 import { fetchAllOf } from '../lib/completeQueries';
+import { deletedRowData, naechsteFrist } from './kopfRegeln';
 import type {
   MaterialCost,
   ProjectData,
@@ -49,7 +50,8 @@ export async function fetchProjectSummaries(
 export interface ProjectHeadInput {
   title: string;
   category: string;
-  status: ProjectStatus;
+  /** undefined = kein Status (wie in der App möglich) */
+  status: ProjectStatus | undefined;
   description: string | undefined;
   estimatedHours: number | null;
   budget: number | null;
@@ -95,7 +97,8 @@ export async function updateProjectHead(
     description: input.description,
     estimatedHours: input.estimatedHours ?? prev.estimatedHours ?? 0,
     budget: input.budget ?? undefined,
-    deadline: input.deadlineMs != null ? { date: input.deadlineMs } : undefined,
+    // Unveränderter Termin bleibt samt notificationId (Erinnerung in der App), neuer ohne — die App plant nach.
+    deadline: naechsteFrist(prev.deadline, input.deadlineMs),
     customer: input.customerName
       ? { ...prev.customer, name: input.customerName }
       : prev.customer,
@@ -192,8 +195,8 @@ export async function setLoggedHours(
 }
 
 /**
- * Auftrag soft-löschen — deleted=true + updated_at, data bleibt erhalten
- * (wie sync.ts softDeleteProjects). Die Cloud-Löschung gewinnt beim App-Merge.
+ * Auftrag löschen wie die App (sync.ts softDeleteProjects): deleted=true + updated_at UND data geleert (deletedRowData —
+ * keine Fotos, keine Kundendaten bleiben in der Cloud). Die Cloud-Löschung gewinnt beim App-Merge.
  */
 export async function softDeleteProject(
   sb: SupabaseClient,
@@ -201,7 +204,7 @@ export async function softDeleteProject(
 ): Promise<void> {
   const { error } = await sb
     .from('projects')
-    .update({ deleted: true, updated_at: new Date().toISOString() })
+    .update({ deleted: true, updated_at: new Date().toISOString(), data: deletedRowData() })
     .eq('id', projectId);
   if (error) fail('Auftrag konnte nicht gelöscht werden', error);
 }

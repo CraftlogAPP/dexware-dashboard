@@ -8,6 +8,7 @@ import {
   dexwareId,
   type AboInfo,
   type EntitlementInfo,
+  periodLabel,
 } from '../lib/abo';
 import { LoadGuard, useAsync } from './ui';
 import { WebBuy, type WebBuyGroup } from './WebBuy';
@@ -108,10 +109,15 @@ export function AboPage({ embedded = false }: { embedded?: boolean } = {}) {
 
   return (
     <>
-      <div className="section-head">
-        {/* embedded: unter dem Betriebs-Tarif (InstallateurDex) — hier nur das eigene Store-Abo */}
-        <h2>{embedded ? 'Dein Store-Abo' : <>Abo &amp; Tarif</>}</h2>
-      </div>
+      {/* embedded: unter dem Betriebs-Tarif (InstallateurDex) — hier nur das eigene Store-Abo. Sonst eine echte
+          Seitenüberschrift wie auf allen anderen Seiten (vorher ein kleines h2 — die Abo-Seite fiel aus der Reihe). */}
+      {embedded ? (
+        <div className="section-head">
+          <h2>Dein Store-Abo</h2>
+        </div>
+      ) : (
+        <h1>Abo &amp; Tarif</h1>
+      )}
       {kauf && session?.user.email && (
         <KaufDanke appName={app.name} info={kauf.info} email={session.user.email} status={kauf.status} weiter={`/app/${app.id}`} />
       )}
@@ -340,8 +346,14 @@ function EntitlementDetails({ info }: { info: EntitlementInfo }) {
     <div className="kpi-grid">
       <div className="kpi">
         <div className="kpi-label">Abrechnung</div>
-        <div className="kpi-value">{periodLabel(info.periodType)}</div>
-        {info.productId && info.store !== 'paddle' && <div className="kpi-sub">{tierLabel(info.productId)}{info.productId}</div>}
+        <div className="kpi-value">{periodLabel(info.periodType, info.productId)}</div>
+        {/* Stufe in Worten; die Produkt-Kennung nur klein für Rückfragen beim Support */}
+        {info.productId && info.store !== 'paddle' && (
+          <div className="kpi-sub">
+            {tierLabel(info.productId) || 'Pro · '}
+            <span className="mono" title="Produkt-Kennung (für den Support)">{info.productId}</span>
+          </div>
+        )}
       </div>
       <div className="kpi">
         <div className="kpi-label">
@@ -384,18 +396,6 @@ function tierLabel(productId: string): string {
   return '';
 }
 
-function periodLabel(period: string | null): string {
-  switch (period) {
-    case 'trial':
-      return 'Testphase';
-    case 'intro':
-      return 'Einführungsangebot';
-    case 'normal':
-      return 'Abo';
-    default:
-      return 'Abo';
-  }
-}
 
 function storeLabel(store: string | null): string {
   switch (store) {

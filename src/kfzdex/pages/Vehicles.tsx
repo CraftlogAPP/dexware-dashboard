@@ -100,7 +100,7 @@ export function Vehicles() {
             return (
               <div className="card empty">
                 {vehicles.length === 0
-                  ? 'Noch keine Fahrzeuge im Fuhrpark. Lege sie in der KfzDex-App an.'
+                  ? 'Noch keine Fahrzeuge im Fuhrpark. Lege oben das erste an oder lies deine Liste aus Excel ein.'
                   : 'Keine Fahrzeuge für diesen Filter.'}
               </div>
             );

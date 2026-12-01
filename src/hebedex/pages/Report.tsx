@@ -14,9 +14,10 @@ import {
 } from '../api';
 import { buildReportHtml } from '../report';
 import type { Site } from '../types';
+import { fetchOrgPro } from '../../lib/proStand';
 
 export function Report() {
-  const { client } = useAppAuth();
+  const { app, client } = useAppAuth();
   const { data: orgCtx } = useOrg();
   const [params] = useSearchParams();
 
@@ -43,10 +44,12 @@ export function Report() {
       const opened = await openReportWindowAfter(async () => {
         const fromDate = parseLocalDate(from);
         const toDate = parseLocalDate(to);
-        const [inspections, defects, items] = await Promise.all([
+        const [inspections, defects, items, pro] = await Promise.all([
           fetchInspectionsForReport(client, siteId, fromDate, toDate),
           fetchDefectsForReport(client, siteId, fromDate, toDate),
           fetchItems(client, siteId),
+          // Gratis-Betrieb → Wasserzeichen wie im App-PDF (Pro unklar → letzter sicherer Stand, sonst ohne)
+          fetchOrgPro(client, app.id),
         ]);
         const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;
         const html = buildReportHtml(
@@ -56,6 +59,7 @@ export function Report() {
           defects,
           items,
           periodLabel,
+          pro,
         );
         return html;
       });
@@ -115,7 +119,7 @@ export function Report() {
               disabled={busy || !siteId}
               onClick={() => void onGenerate()}
             >
-              {busy ? 'Lade Prüfungen & Fotos …' : <><FileDown className="i" aria-hidden /> Prüfbericht erstellen</>}
+              {busy ? 'Lade Prüfungen & Fotos …' : <><FileDown className="i" aria-hidden /> Prüfbuch erstellen</>}
             </button>
             <p className="muted small" style={{ marginTop: 10 }}>
               Bei vielen Beweisfotos kann das Laden einen Moment dauern — die Fotos

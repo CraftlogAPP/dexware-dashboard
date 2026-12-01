@@ -116,10 +116,11 @@ export function DeviceDetail() {
                           </Link>
                         </td>
                         <td>
-                          <ResultBadge result={i.result} />
+                          {/* Storno wie in der App (STORNIERT) — eine stornierte Prüfung zählt nicht, auch nicht als „Bestanden“ */}
+                          {i.canceled ? <span className="badge red">storniert</span> : <ResultBadge result={i.result} />}
                         </td>
                         <td className="muted">
-                          {i.next_due_date ? fmtDate(i.next_due_date) : '—'}
+                          {i.canceled ? '—' : i.next_due_date ? fmtDate(i.next_due_date) : '—'}
                         </td>
                         <td className="muted">{i.inspector_name ?? '—'}</td>
                         <td className="wrap muted small">{i.notes ?? '—'}</td>

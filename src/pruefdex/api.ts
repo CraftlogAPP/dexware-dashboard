@@ -151,14 +151,24 @@ export function deviceRow(orgId: string, input: DeviceInput, existing?: Device):
   };
 }
 
-/** Gerät anlegen/ändern — Upsert wie app-seitiges saveDevice (photo_url bleibt unangetastet). */
+/**
+ * Gerät anlegen (volle Zeile wie app-seitiges saveDevice, photo_url bleibt unangetastet) oder ändern — beim Ändern NUR
+ * die geänderten Felder (dialogs.tsx: nurGeaendert). Vorher schrieb ein Upsert die ganze Zeile und setzte so die Frist
+ * einer inzwischen in der App erfassten Prüfung auf den Stand beim Öffnen des Formulars zurück.
+ */
 export async function saveDevice(
   sb: SupabaseClient,
   orgId: string,
-  input: DeviceInput,
+  input: DeviceInput | Partial<DeviceInput>,
   existing?: Device,
 ): Promise<void> {
-  const { error } = await sb.from('device').upsert(deviceRow(orgId, input, existing));
+  if (existing) {
+    if (Object.keys(input).length === 0) return;
+    const { error } = await sb.from('device').update(input).eq('id', existing.id);
+    if (error) fail('Gerät konnte nicht gespeichert werden', error);
+    return;
+  }
+  const { error } = await sb.from('device').upsert(deviceRow(orgId, input as DeviceInput));
   if (error) fail('Gerät konnte nicht gespeichert werden', error);
 }
 

@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { NavLink, Outlet, Route, Routes } from 'react-router-dom';
 import { Building2, ClipboardCheck, CreditCard, FileDown, LayoutDashboard, TriangleAlert, Users, MessageSquare } from 'lucide-react';
 import type { AppConfig } from '../apps/registry';
+import { roleLabel } from '../lib/orgApi';
 import { AppArea } from '../components/AppArea';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { OrgGate, OrgProvider, useOrg } from '../components/OrgContext';
@@ -138,7 +139,7 @@ function Shell() {
             <>
               <b>{data.org.name}</b>
               <br />
-              Rolle: {data.role === 'owner' ? 'Inhaber' : 'Mitarbeiter'}
+              Rolle: {roleLabel(data.role)}
             </>
           )}
         </div>

@@ -71,7 +71,8 @@ export interface ProjectData {
   materials: Material[];
   costs: MaterialCost[];
   budget?: number;
-  deadline?: { date: number };
+  /** notificationId = geplante Erinnerung auf dem Gerät (App) — beim Speichern eines unveränderten Termins erhalten */
+  deadline?: { date: number; notificationId?: string };
   customer?: { name?: string; phone?: string; address?: string };
   status?: ProjectStatus;
   createdAt: number;

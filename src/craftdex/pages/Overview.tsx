@@ -113,8 +113,8 @@ export function Overview() {
               </div>
               {recent.length === 0 ? (
                 <div className="card empty">
-                  Noch keine Aufträge in der Cloud. Aktiviere in der CraftDex-App den
-                  Cloud-Sync, dann erscheint hier alles live.
+                  Noch keine Aufträge. Lege unter „Aufträge“ den ersten an — oder melde dich in der
+                  CraftDex-App mit diesem Konto an, dann erscheinen deine Aufträge hier live.
                 </div>
               ) : (
                 <div className="table-wrap">

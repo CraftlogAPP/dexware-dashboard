@@ -15,6 +15,7 @@ import type {
   InspectionWithPhotos,
   Playground,
 } from './types';
+import { geaenderteSpalten, koordinatenBeiNeuerAdresse } from '../lib/nurGeaendert';
 
 // Spaltenlisten OHNE Base64-Foto-Spalten — Fotos nur im Detail/Bericht laden!
 const INSPECTION_COLS =
@@ -92,7 +93,16 @@ export async function savePlayground(
   input: PlaygroundInput,
   existing?: Playground,
 ): Promise<void> {
-  const { error } = await sb.from('playground').upsert(playgroundRow(orgId, input, existing));
+  if (existing) {
+    // Nur geänderte Spalten (Qualitätsrunde 01.12.2026): ein altes Formular überschreibt sonst, was die App inzwischen
+    // geändert hat — z. B. „retired“ (ausgesonderte Einheit wieder in Betrieb, an der Gratis-Grenze vorbei) oder „active“.
+    const diff = koordinatenBeiNeuerAdresse(geaenderteSpalten(existing, playgroundRow(orgId, input, existing))); // neue Adresse → alte Koordinaten verwerfen (wie die App)
+    if (Object.keys(diff).length === 0) return;
+    const { error } = await sb.from('playground').update(diff).eq('id', existing.id);
+    if (error) fail('Spielplatz konnte nicht gespeichert werden', error);
+    return;
+  }
+  const { error } = await sb.from('playground').upsert(playgroundRow(orgId, input));
   if (error) fail('Spielplatz konnte nicht gespeichert werden', error);
 }
 
@@ -129,7 +139,16 @@ export async function saveEquipment(
   input: EquipmentInput,
   existing?: Equipment,
 ): Promise<void> {
-  const { error } = await sb.from('equipment').upsert(equipmentRow(orgId, input, existing));
+  if (existing) {
+    // Nur geänderte Spalten (Qualitätsrunde 01.12.2026): ein altes Formular überschreibt sonst, was die App inzwischen
+    // geändert hat — z. B. „retired“ (ausgesonderte Einheit wieder in Betrieb, an der Gratis-Grenze vorbei) oder „active“.
+    const diff = geaenderteSpalten(existing, equipmentRow(orgId, input, existing));
+    if (Object.keys(diff).length === 0) return;
+    const { error } = await sb.from('equipment').update(diff).eq('id', existing.id);
+    if (error) fail('Spielgerät konnte nicht gespeichert werden', error);
+    return;
+  }
+  const { error } = await sb.from('equipment').upsert(equipmentRow(orgId, input));
   if (error) fail('Spielgerät konnte nicht gespeichert werden', error);
 }
 

@@ -13,6 +13,7 @@ import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { kundenOrte } from './kunden-orte.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 registerHooks({
@@ -49,8 +50,8 @@ const START = '2026-11-24T05:12:00.000Z'; // 06:12 Wien
 console.log('\n[1] Daten');
 {
   const ab = S.cleanAbschnitte([
-    { sek_von: 300, sek_bis: 900, strasse: 'Wiener Straße', ort: 'Eggenburg', m: 1200 },
-    { sek_von: 0, sek_bis: 300, strasse: '  Hauptplatz ', ort: 'Eggenburg', ortsteil: 'Altstadt' },
+    { sek_von: 300, sek_bis: 900, strasse: 'Wiener Straße', ort: 'Beispielstadt', m: 1200 },
+    { sek_von: 0, sek_bis: 300, strasse: '  Hauptplatz ', ort: 'Beispielstadt', ortsteil: 'Altstadt' },
     { sek_von: 'x', sek_bis: 3 },
     null,
     { sek_von: 50, sek_bis: 10, strasse: 'rückwärts' },
@@ -61,7 +62,7 @@ console.log('\n[1] Daten');
   const a = S.strassenAnzeige(stand, { started_at: START }, true);
   check('fertig → Tabelle mit Uhrzeiten = started_at + sek', a?.art === 'tabelle' && a.zeilen[0].von === Date.parse(START) && a.zeilen[1].bis === Date.parse(START) + 900000, JSON.stringify(a));
   check('Straße zur Uhrzeit (Mitte, Start, kurz nach Ende)', S.strasseZu(a.zeilen, Date.parse(START) + 400000)?.strasse === 'Wiener Straße' && S.strasseZu(a.zeilen, Date.parse(START) - 30000)?.strasse === 'Hauptplatz' && S.strasseZu(a.zeilen, Date.parse(START) + 1000000)?.strasse === 'Weg ohne Namen');
-  check('Ortsteil wird NIE angezeigt (Nominatim-Fund Eggenburg 25.11.): nur „Eggenburg“, Text „Wiener Straße, Eggenburg“', S.ortText(a.zeilen[0]) === 'Eggenburg' && a.zeilen.every((z) => z.ortsteil === null) && S.strassenText(a.zeilen[0]) === 'Hauptplatz, Eggenburg' && S.strassenText(a.zeilen[1]) === 'Wiener Straße, Eggenburg' && S.strassenText(a.zeilen[1], false) === 'Wiener Straße');
+  check('Ortsteil wird NIE angezeigt (Nominatim-Fund 25.11.): nur „Beispielstadt“, Text „Wiener Straße, Beispielstadt“', S.ortText(a.zeilen[0]) === 'Beispielstadt' && a.zeilen.every((z) => z.ortsteil === null) && S.strassenText(a.zeilen[0]) === 'Hauptplatz, Beispielstadt' && S.strassenText(a.zeilen[1]) === 'Wiener Straße, Beispielstadt' && S.strassenText(a.zeilen[1], false) === 'Wiener Straße');
   check('Strecke „1,2 km“ / „350 m“', S.fmtStrecke(1200) === '1,2 km' && S.fmtStrecke(347) === '350 m' && S.fmtStrecke(null) === '');
   check('in Arbeit → „wird ermittelt“, storniert → nichts', S.strassenAnzeige({ status: 'in_arbeit', abschnitte: [], quelle: null }, { started_at: START }, true)?.art === 'ermittelt' && S.strassenAnzeige({ status: 'in_arbeit', abschnitte: [], quelle: null }, { started_at: START, canceled: true }, true) === null);
   check('leer / aufgegeben / Tabelle fehlt / ohne Punkt-Zeiten / noch nicht geladen → nichts', ['leer', 'aufgegeben', 'fehlt'].every((s) => S.strassenAnzeige({ status: s, abschnitte: ab, quelle: null }, { started_at: START }, true) === null) && S.strassenAnzeige(stand, { started_at: START }, false) === null && S.strassenAnzeige(null, { started_at: START }, true) === null);
@@ -216,7 +217,7 @@ console.log('\n[6] Quelltext');
   check('EINE Straßenverlauf-Tabelle für Einzel- und Sammel-PDF', (rr.match(/function strassenTabelle/g) ?? []).length === 1 && /strassenTabelle\(d\.str, timeZone, true\)/.test(rr) && /strassenTabelle\(str, tz\)/.test(rr));
   const fa = lies('src/winterdex/FahrtAnsicht.tsx');
   check('Detail: Straßenverlauf + Spalte „Straße“ + Quellenangabe', /Straßenverlauf — wann auf welcher Straße/.test(fa) && /<th>Straße<\/th>/.test(fa) && /STRASSEN_QUELLE/.test(fa));
-  check('Kundendaten nicht im Beispiel', !/Eggenburg/i.test(lies('src/winterdex/einsatz/demoFahrt.ts')));
+  check('Kundendaten nicht im Beispiel (keine echten Kunden-Orte, tests/kunden-orte.mjs)', kundenOrte(lies('src/winterdex/einsatz/demoFahrt.ts')).length === 0);
 }
 
 console.log('\n[7] Straßen jede Minute (25.11.): „meist in 1–3 Minuten“, selbst nachfragen, Hinweis beim PDF');
