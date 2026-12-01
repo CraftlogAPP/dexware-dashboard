@@ -25,3 +25,23 @@ export function nurGeaendert<T extends Record<string, unknown>>(vorher: Record<s
   }
   return out;
 }
+
+/**
+ * Für Speicher-Funktionen, die eine ganze Zeile bauen (z. B. ladderRow aus Formular + geladenem Stand): nur die Spalten,
+ * die sich gegenüber dem geladenen Stand geändert haben — ohne Schlüssel- und Anlage-Felder. So bleibt z. B. „retired“
+ * unangetastet, wenn das Häkchen nicht geändert wurde (sonst nähme ein altes Formular eine in der App ausgesonderte
+ * Einheit wieder in Betrieb — an der Gratis-Grenze vorbei).
+ */
+export function geaenderteSpalten<T extends object>(
+  vorher: object,
+  zeile: T,
+  ohne: string[] = ['id', 'org_id', 'created_at'],
+): Partial<T> {
+  const v = vorher as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const [k, wert] of Object.entries(zeile as Record<string, unknown>)) {
+    if (ohne.includes(k)) continue;
+    if (!gleich(v[k], wert)) out[k] = wert;
+  }
+  return out as Partial<T>;
+}
