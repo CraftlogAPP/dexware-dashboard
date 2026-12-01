@@ -170,11 +170,12 @@ const ACTION_BADGE_CLASS: Record<OperationAction, string> = {
   checked_no_action: 'badge',
 };
 
-export function StatusBadge({ active }: { active: boolean }) {
+/** aktiv / nicht aktiv — `inaktiv` = Wort der App (Prüf-Apps „stillgelegt“, GerüstDex „abgeschlossen“), Standard „pausiert“. */
+export function StatusBadge({ active, inaktiv = 'pausiert' }: { active: boolean; inaktiv?: string }) {
   return active ? (
     <span className="badge green">aktiv</span>
   ) : (
-    <span className="badge">pausiert</span>
+    <span className="badge">{inaktiv}</span>
   );
 }
 

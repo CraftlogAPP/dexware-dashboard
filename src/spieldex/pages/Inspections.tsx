@@ -117,7 +117,7 @@ export function Inspections() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Append-only-Kontrollbuch — jeder Eintrag bleibt unveränderlich, Stornos sind
+        Kontrollbuch — jeder Eintrag bleibt unveränderlich, Stornos sind
         gekennzeichnet.
       </p>
 

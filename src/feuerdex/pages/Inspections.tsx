@@ -147,7 +147,7 @@ export function Inspections() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Append-only-Prüfprotokoll je Feuerlöscher — jeder Eintrag bleibt unveränderlich,
+        Prüfprotokoll je Feuerlöscher — jeder Eintrag bleibt unveränderlich,
         Stornos sind gekennzeichnet.
       </p>
 

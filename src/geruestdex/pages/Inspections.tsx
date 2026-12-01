@@ -122,7 +122,7 @@ export function Inspections() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Append-only-Prüfprotokoll je Baustelle — jeder Eintrag bleibt unveränderlich,
+        Prüfprotokoll je Baustelle — jeder Eintrag bleibt unveränderlich,
         Stornos sind gekennzeichnet.
       </p>
 

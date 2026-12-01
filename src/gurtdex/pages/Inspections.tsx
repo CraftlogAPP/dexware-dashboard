@@ -147,7 +147,7 @@ export function Inspections() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Append-only-Prüfprotokoll je PSA-Artikel — jeder Eintrag bleibt unveränderlich,
+        Prüfprotokoll je PSA-Artikel — jeder Eintrag bleibt unveränderlich,
         Stornos sind gekennzeichnet.
       </p>
 

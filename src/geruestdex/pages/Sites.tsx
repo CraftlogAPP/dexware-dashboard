@@ -153,7 +153,7 @@ export function Sites() {
                           )}
                         </td>
                         <td>
-                          <StatusBadge active={s.active} />
+                          <StatusBadge active={s.active} inaktiv="abgeschlossen" />
                         </td>
                         <td>
                           {isOwner && (

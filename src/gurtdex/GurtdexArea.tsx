@@ -126,7 +126,7 @@ function Shell() {
         <NavLink to={`${base}/pruefungen`}><ClipboardCheck className="i" aria-hidden /> Prüfungen</NavLink>
         <NavLink to={`${base}/maengel`}><TriangleAlert className="i" aria-hidden /> Mängel</NavLink>
         <NavLink to={`${base}/team`}><Users className="i" aria-hidden /> Team</NavLink>
-        <NavLink to={`${base}/bericht`}><FileDown className="i" aria-hidden /> Prüfprotokoll-PDF</NavLink>
+        <NavLink to={`${base}/bericht`}><FileDown className="i" aria-hidden /> Prüfbericht-PDF</NavLink>
         <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
         {feedbackDa.data === true && (
           <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden /> Fehler melden</NavLink>

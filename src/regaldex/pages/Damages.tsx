@@ -101,7 +101,7 @@ export function Damages() {
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
         Gemeldete Schäden im Ampelverfahren (DIN EN 15635) mit Instandsetzungs-Vermerk
-        — Behebung läuft additiv, nichts wird gelöscht.
+        — die Behebung kommt als Vermerk dazu, der Schaden bleibt im Verlauf.
       </p>
 
       <div className="card" style={{ marginBottom: 16 }}>
@@ -136,7 +136,9 @@ export function Damages() {
           const whNames = warehouseNameMap(baseState.data?.warehouses ?? []);
           const rackNames = rackNameMap(baseState.data?.racks ?? []);
           return damages.length === 0 ? (
-            <div className="card empty">Keine Schäden mit den gewählten Filtern.</div>
+            <div className="card empty">
+              {status === 'open' && !warehouseId ? 'Keine offenen Schäden — alles in Ordnung.' : 'Keine Schäden mit den gewählten Filtern.'}
+            </div>
           ) : (
             <>
               <p className="muted small">{damages.length} Schäden</p>
@@ -274,7 +276,7 @@ export function Damages() {
           onSave={onResolve}
           fields={[
             { key: 'note', label: 'Instandsetzungs-Vermerk', kind: 'textarea', required: true },
-            { key: 'resolver_name', label: 'Instandgesetzt von', required: true },
+            { key: 'resolver_name', label: 'Behoben von', placeholder: 'Name fürs Protokoll' },
           ]}
         />
       )}

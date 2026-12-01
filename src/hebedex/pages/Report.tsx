@@ -119,7 +119,7 @@ export function Report() {
               disabled={busy || !siteId}
               onClick={() => void onGenerate()}
             >
-              {busy ? 'Lade Prüfungen & Fotos …' : <><FileDown className="i" aria-hidden /> Prüfbericht erstellen</>}
+              {busy ? 'Lade Prüfungen & Fotos …' : <><FileDown className="i" aria-hidden /> Prüfbuch erstellen</>}
             </button>
             <p className="muted small" style={{ marginTop: 10 }}>
               Bei vielen Beweisfotos kann das Laden einen Moment dauern — die Fotos

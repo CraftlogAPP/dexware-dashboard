@@ -104,7 +104,7 @@ export function Defects() {
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
         Gemeldete Mängel im Ampelverfahren (BetrSichV/DGUV R 112-198 sinngemäß) mit
-        Erledigungs-Vermerk — Behebung läuft additiv, nichts wird gelöscht. Rot = ablegereif:
+        Erledigungs-Vermerk — die Behebung kommt als Vermerk dazu, der Mangel bleibt im Verlauf. Rot = ablegereif:
         Artikel der Benutzung entziehen und aussondern; Instandsetzung nur durch den Hersteller.
       </p>
 
@@ -140,7 +140,9 @@ export function Defects() {
           const siteNames = siteNameMap(sites);
           const itemNames = itemNameMap(items);
           return defects.length === 0 ? (
-            <div className="card empty">Keine Mängel mit den gewählten Filtern.</div>
+            <div className="card empty">
+              {status === 'open' && !siteId ? 'Keine offenen Mängel — alles in Ordnung.' : 'Keine Mängel mit den gewählten Filtern.'}
+            </div>
           ) : (
             <>
               <p className="muted small">{defects.length} Mängel</p>
@@ -269,7 +271,7 @@ export function Defects() {
           onSave={onResolve}
           fields={[
             { key: 'note', label: 'Erledigungs-Vermerk', kind: 'textarea', required: true },
-            { key: 'resolver_name', label: 'Erledigt von', required: true },
+            { key: 'resolver_name', label: 'Behoben von', placeholder: 'Name fürs Protokoll' },
           ]}
         />
       )}

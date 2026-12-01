@@ -144,7 +144,7 @@ export function buildReportHtml(
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Prüfprotokoll Tore — ${esc(site.name)}</title>
+<title>Prüfbericht Tore &amp; Türen — ${esc(site.name)}</title>
 <style>thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}
   body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #1b1526; margin: 32px; font-size: 12px; }
   h1 { font-size: 20px; margin: 0 0 2px; color: #6D28D9; }
@@ -176,7 +176,7 @@ export function buildReportHtml(
 </head>
 <body>
   ${wasserzeichenHtml('toredex', 'ToreDex', pro)}
-  <h1>Prüfprotokoll Tore</h1>
+  <h1>Prüfbericht Tore &amp; Türen</h1>
   <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
   <div class="meta">Objekt: <b>${esc(site.name)}</b> · ${esc(site.address)}</div>
   ${

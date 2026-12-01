@@ -314,3 +314,14 @@ export function webCheckoutUrl(link: string, dexId: string, pkg?: string): strin
 }
 
 export const PLAY_SUBSCRIPTIONS_URL = 'https://play.google.com/store/account/subscriptions';
+
+/** Abrechnung in Worten: Testphase/Einführung, sonst die Laufzeit aus der Produkt-Kennung (…_yearly, …_monthly, :annual …). */
+export function periodLabel(period: string | null, productId: string | null = null): string {
+  if (period === 'trial') return 'Testphase';
+  if (period === 'intro') return 'Einführungsangebot';
+  const p = (productId ?? '').toLowerCase();
+  if (/(year|annual|jahr|p1y)/.test(p)) return 'Jahresabo';
+  if (/(six_month|halfyear|halbjahr|p6m)/.test(p)) return 'Halbjahresabo';
+  if (/(month|monat|p1m)/.test(p)) return 'Monatsabo';
+  return 'Abo';
+}

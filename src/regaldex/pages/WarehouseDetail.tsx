@@ -87,7 +87,7 @@ export function WarehouseDetail() {
                   </button>
                 )}
               </div>
-              <StatusBadge active={warehouse.active} />
+              <StatusBadge active={warehouse.active} inaktiv="stillgelegt" />
             </div>
             <p className="muted">{warehouse.address}</p>
 

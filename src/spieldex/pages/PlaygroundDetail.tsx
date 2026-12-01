@@ -85,7 +85,7 @@ export function PlaygroundDetail() {
                   </button>
                 )}
               </div>
-              <StatusBadge active={playground.active} />
+              <StatusBadge active={playground.active} inaktiv="stillgelegt" />
             </div>
             <p className="muted">{playground.address}</p>
 

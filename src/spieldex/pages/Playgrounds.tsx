@@ -146,7 +146,7 @@ export function Playgrounds() {
                           )}
                         </td>
                         <td>
-                          <StatusBadge active={p.active} />
+                          <StatusBadge active={p.active} inaktiv="stillgelegt" />
                         </td>
                         <td>
                           {isOwner && (

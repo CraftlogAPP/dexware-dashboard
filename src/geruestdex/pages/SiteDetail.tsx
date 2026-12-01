@@ -99,7 +99,7 @@ export function SiteDetail() {
                   </button>
                 )}
               </div>
-              <StatusBadge active={site.active} />
+              <StatusBadge active={site.active} inaktiv="abgeschlossen" />
             </div>
             <p className="muted">{site.address}</p>
 

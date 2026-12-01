@@ -102,8 +102,7 @@ export function Defects() {
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
         Gemeldete Mängel im Ampelverfahren (DGUV Information 201-011) mit
-        Behebungs-Vermerk — Rot heißt: Gerüst sofort sperren. Behebung läuft
-        additiv, nichts wird gelöscht.
+        Behebungs-Vermerk — Rot heißt: Gerüst sofort sperren. Die Behebung kommt als Vermerk dazu, der Mangel bleibt im Verlauf.
       </p>
 
       <div className="card" style={{ marginBottom: 16 }}>
@@ -138,7 +137,9 @@ export function Defects() {
           const siteNames = siteNameMap(sites);
           const scaffoldNames = scaffoldNameMap(scaffolds);
           return damages.length === 0 ? (
-            <div className="card empty">Keine Mängel mit den gewählten Filtern.</div>
+            <div className="card empty">
+              {status === 'open' && !siteId ? 'Keine offenen Mängel — alles in Ordnung.' : 'Keine Mängel mit den gewählten Filtern.'}
+            </div>
           ) : (
             <>
               <p className="muted small">{damages.length} Mängel</p>
@@ -280,7 +281,7 @@ export function Defects() {
           onSave={onResolve}
           fields={[
             { key: 'note', label: 'Behebungs-Vermerk', kind: 'textarea', required: true },
-            { key: 'resolver_name', label: 'Behoben von', required: true },
+            { key: 'resolver_name', label: 'Behoben von', placeholder: 'Name fürs Protokoll' },
           ]}
         />
       )}

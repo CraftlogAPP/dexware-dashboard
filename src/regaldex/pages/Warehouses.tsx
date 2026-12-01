@@ -146,7 +146,7 @@ export function Warehouses() {
                           )}
                         </td>
                         <td>
-                          <StatusBadge active={w.active} />
+                          <StatusBadge active={w.active} inaktiv="stillgelegt" />
                         </td>
                         <td>
                           {isOwner && (

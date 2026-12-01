@@ -144,7 +144,7 @@ export function Inspections() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Append-only-Prüfprotokoll je Leiter — jeder Eintrag bleibt unveränderlich,
+        Prüfprotokoll je Leiter — jeder Eintrag bleibt unveränderlich,
         Stornos sind gekennzeichnet.
       </p>
 
