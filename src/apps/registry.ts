@@ -149,7 +149,7 @@ export const APPS: AppConfig[] = [
   {
     id: 'craftdex',
     name: 'CraftDex',
-    tagline: 'Aufträge, Zeiterfassung & Doku für Handwerksbetriebe',
+    tagline: 'Projekt-Tagebuch für Handwerk: Schritte, Fotos, Material & Stunden',
     status: 'dashboard',
     // seit 26.11.2026 nicht mehr im Suite-Abo (eigenes Abo); Suite-Abos vom Stichtag gelten weiter (Bestandsschutz)
     suiteNurBestand: true,

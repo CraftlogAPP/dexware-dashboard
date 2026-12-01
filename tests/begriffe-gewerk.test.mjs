@@ -27,6 +27,8 @@ if (existsSync(appDe)) {
   check('CraftDex-App nennt sie so: Projekte / Frist / Bereich', /projects: 'Projekte'/.test(de) && /deadline: 'Frist'/.test(de) && /area: 'Bereich'/.test(de));
 }
 
+check('Startseite: CraftDex-Kachel spricht von Projekten wie Landing und App', /tagline: 'Projekt-Tagebuch für Handwerk: Schritte, Fotos, Material & Stunden'/.test(readFileSync(path.join(WURZEL, 'src/apps/registry.ts'), 'utf8')));
+
 const kfz = dateien(path.join(WURZEL, 'src/kfzdex')).map(sichtbar).join('\n');
 check('KfzDex: „Prüf-Historie“ statt „UVV-Historie“', !kfz.includes('UVV-Historie') && kfz.includes('<h2>Prüf-Historie</h2>'));
 check('KfzDex: „Mitglied“ statt „Mitarbeiter“', !/'Mitarbeiter'|>Mitarbeiter</.test(kfz) && kfz.includes("'Inhaber' : 'Mitglied'"));
