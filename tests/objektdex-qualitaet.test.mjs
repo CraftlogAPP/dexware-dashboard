@@ -109,5 +109,10 @@ const ov = lies('src/objektdex/pages/Overview.tsx');
 check('Heute: „nichts fällig“ eingeklappt, offen nur ohne Fälliges', /<details key=\{st\} className="od-group od-none-fold" open=\{withDue\.length === 0\}>/.test(ov));
 check('Heute: Leerzustand mit Wegen (Inhaber)', ov.includes('Aus einer Excel-Liste') && ov.includes('Aus WinterDex übernehmen'));
 
+const def = lies('src/objektdex/pages/Defects.tsx');
+check('Mängel: Filter ?objekt= mit Weg zurück zu allen', def.includes("params.get('objekt')") && def.includes('alle Objekte zeigen'));
+check('Objekt: „Alle →“ führt zu den Mängeln dieses Objekts', detail.includes('/maengel?objekt=${p.id}'));
+const soll = lies('src/objektdex/pages/SollIst.tsx');
+check('Soll/Ist: Leerzustand mit Weg statt leerer Seite', /chosen.length === 0 ?/.test(soll) && soll.includes('Zu den Objekten'));
 console.log(`objektdex-qualitaet: ${ok} ok, ${fail} falsch`);
 process.exit(fail ? 1 : 0);
