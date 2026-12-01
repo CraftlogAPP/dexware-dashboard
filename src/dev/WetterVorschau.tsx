@@ -36,12 +36,12 @@ function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: numbe
       menge_klasse: null,
       objekte: 1,
       strecken: 0,
-      gemeinde: 'Pirching am Traubenberg',
+      gemeinde: 'Musterhausen',
       mitteilung: {
         art: 'K5',
         at: '2026-11-25T20:42:00Z',
         titel: 'Achtung Glatteis',
-        text: 'Gefrierender Regen ab ca. 21:30 erwartet – 1 Objekt (Pirching am Traubenberg). Vorbeugend streuen.',
+        text: 'Gefrierender Regen ab ca. 21:30 erwartet – 1 Objekt (Musterhausen). Vorbeugend streuen.',
       },
     },
   ];
@@ -105,7 +105,7 @@ function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: numbe
       // Alex' Fall 27.11.: amtliches Ereignis lief bis Fr 08:00 (Wortlaut der Mitteilung von Do 07:12) — Fr 10:30 nicht mehr da
       jetzt = Date.parse('2026-11-27T09:30:00Z');
       d.stand_at = '2026-11-27T09:27:00Z';
-      d.amtlich = [{ typ: 3, stufe: 1, von: '2026-11-25T23:00:00Z', bis: '2026-11-27T07:00:00Z', text: null, gemeinde: 'Pirching am Traubenberg' }];
+      d.amtlich = [{ typ: 3, stufe: 1, von: '2026-11-25T23:00:00Z', bis: '2026-11-27T07:00:00Z', text: null, gemeinde: 'Musterhausen' }];
       d.ereignisse = [
         {
           art: 'amtlich',
@@ -115,15 +115,15 @@ function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: numbe
           menge_klasse: null,
           objekte: 1,
           strecken: 0,
-          gemeinde: 'Pirching am Traubenberg',
+          gemeinde: 'Musterhausen',
           mitteilung: {
             art: 'K9',
             at: '2026-11-26T06:12:00Z',
             titel: 'Amtliche Warnung',
-            text: 'Gelbe Schneewarnung von Do, 26.11.2026 00:00 bis Do, 26.11.2026 14:00 – Pirching am Traubenberg (GeoSphere Austria). 1 Objekt betroffen.',
+            text: 'Gelbe Schneewarnung von Do, 26.11.2026 00:00 bis Do, 26.11.2026 14:00 – Musterhausen (GeoSphere Austria). 1 Objekt betroffen.',
           },
         },
-        { art: 'schnee', status: 'laeuft', beginn: '2026-11-27T09:15:00Z', ende: null, menge_klasse: 1, objekte: 3, strecken: 0, gemeinde: 'Pirching am Traubenberg', mitteilung: null },
+        { art: 'schnee', status: 'laeuft', beginn: '2026-11-27T09:15:00Z', ende: null, menge_klasse: 1, objekte: 3, strecken: 0, gemeinde: 'Musterhausen', mitteilung: null },
       ];
       break;
     case 'tag':
@@ -199,7 +199,7 @@ const GUIDE_DEMO: GuideStand = {
       id: 3,
       kart: 'K5',
       titel: 'Achtung Glatteis',
-      text: 'Gefrierender Regen ab ca. 21:30 erwartet – 1 Objekt (Pirching am Traubenberg). Vorbeugend streuen.',
+      text: 'Gefrierender Regen ab ca. 21:30 erwartet – 1 Objekt (Musterhausen). Vorbeugend streuen.',
       geraete: 3,
       status: 'gesendet',
       erstellt_at: '2026-11-25T20:42:00Z',
@@ -209,7 +209,7 @@ const GUIDE_DEMO: GuideStand = {
       id: 2,
       kart: 'K9',
       titel: 'Amtliche Warnung',
-      text: 'Gelbe Glatteiswarnung von Do, 26.11.2026 00:00 bis Do, 26.11.2026 09:00 – Pirching am Traubenberg (GeoSphere Austria). 1 Objekt betroffen.',
+      text: 'Gelbe Glatteiswarnung von Do, 26.11.2026 00:00 bis Do, 26.11.2026 09:00 – Musterhausen (GeoSphere Austria). 1 Objekt betroffen.',
       geraete: 3,
       status: 'gesendet',
       erstellt_at: '2026-11-25T17:12:00Z',

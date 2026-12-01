@@ -20,6 +20,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { kundenOrte, kundenOrteIn, pruefsumme } from './kunden-orte.mjs';
 
 // Gerät absichtlich auf UTC: alle Uhrzeiten müssen trotzdem Wiener Zeit zeigen
 process.env.TZ = 'UTC';
@@ -381,7 +382,7 @@ console.log('\n[5] Betroffen, Fußzeile, amtlich');
   check('Fußzeile: „Vorhersage, Stand 22:27 · Datenquelle: GeoSphere Austria · ohne Gewähr“', HN.fussZeile(d, ABEND, TZ) === 'Vorhersage, Stand 22:27 · Datenquelle: GeoSphere Austria · ohne Gewähr', HN.fussZeile(d, ABEND, TZ));
   check('… anderer Tag mit Wochentag', /Stand Mi 22:27/.test(HN.fussZeile(d, ABEND + 86_400_000, TZ)));
   const gl = d.amtlich.find((a) => a.typ === 4);
-  check('amtlich: „Amtlich: Gelbe Glatteiswarnung bis Do 09:00 – Pirching am Traubenberg (GeoSphere Austria)“ (Stufe als Wort)', HN.amtlichZeile(gl, TZ) === 'Amtlich: Gelbe Glatteiswarnung bis Do 09:00 – Pirching am Traubenberg (GeoSphere Austria)', HN.amtlichZeile(gl, TZ));
+  check('amtlich: „Amtlich: Gelbe Glatteiswarnung bis Do 09:00 – Musterhausen (GeoSphere Austria)“ (Stufe als Wort)', HN.amtlichZeile(gl, TZ) === 'Amtlich: Gelbe Glatteiswarnung bis Do 09:00 – Musterhausen (GeoSphere Austria)', HN.amtlichZeile(gl, TZ));
   check('Lage-Satz der Probe nennt die Glatteiswarnung schon (Karte zeigt sie dann nicht doppelt)', d.lage.satz.includes(HN.amtlichArt(gl)));
   const de = HN.heuteNachtLesen(DEMO.HN_PROBE_DE);
   check('Deutschland: amtlich null → „Amtliche Warnungen für Deutschland: nicht angebunden.“, Quelle Open-Meteo',
@@ -704,6 +705,11 @@ console.log('\n[10] Quelltext-Wächter');
     lower.set(k, p);
   }
   check('keine Dateinamen, die sich nur in Groß/Klein unterscheiden (Windows/Vite)', doppelt.length === 0, doppelt);
+  // Team-Lead 01.12.: echte Orte von Kunden nie in Beispieldaten/Vorschau/Kommentaren/Tests (sonst auf Bildschirmfotos)
+  const orte = ['src', 'tests', 'docs', 'scripts', 'pwa'].flatMap((d) => (existsSync(path.join(here, '..', d)) ? kundenOrteIn(path.join(here, '..', d)) : []));
+  check('keine echten Kunden-Orte im Quelltext, in Beispieldaten und Tests (nur Musterhausen, Beispielstadt, Musterstadt)', orte.length === 0, orte.map(([p]) => path.relative(path.join(here, '..'), p)));
+  check('… Wächter greift über die Prüfsumme (Gegenprobe mit erfundenem Ort), erfundene Orte sind erlaubt',
+    kundenOrte('Fahrt nach Testdorf (Ortsteil)', new Set([pruefsumme('Testdorf')])).join() === 'testdorf' && kundenOrte('Musterhausen, Beispielstadt, Musterstadt').length === 0);
   const karte = lies('src/winterdex/HeuteNacht.tsx');
   check('Karte: Ereignisse nur, wenn der Server sie schickt (Pro)', /d\.ereignisse && d\.ereignisse\.length > 0/.test(karte));
   check('Karte: Sichtbarkeit nur über hnSichtbar (karte_live vom Server)', /if \(!hnSichtbar\(d, jetzt, tz, darf, offline \?\? jetzt\)\) return null;/.test(karte));
