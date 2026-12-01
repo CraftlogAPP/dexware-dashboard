@@ -15,6 +15,7 @@ import type { Driver, UvvResult, Vehicle, VehicleType } from './types';
 import { GATE_TEXT, fleetGate } from './vorOrt/backend';
 import { FREE_LIMITS } from './vorOrt/rows';
 import { istGratisGrenze } from '../lib/proStand';
+import { nurGeaendert } from '../lib/nurGeaendert';
 
 /**
  * Gratis-Grenze beim SPEICHERN eines neuen Fahrzeugs/Fahrers erneut prüfen (vorher nur am „+“: Dialog lange offen,
@@ -54,7 +55,8 @@ export function VehicleDialog({
       last_uvv: orNull(v.last_uvv),
     };
     if (vehicle === 'new') await neuMitGrenze(client, 'vehicle', () => insertVehicle(client, org.org.id, input));
-    else await updateVehicle(client, vehicle.id, input);
+    // Nur Geändertes schicken — sonst setzt ein lange offenes Formular eine neuere UVV aus der App zurück.
+    else await updateVehicle(client, vehicle.id, nurGeaendert(vehicle as unknown as Record<string, unknown>, input));
     onSaved();
   }
 
@@ -184,7 +186,8 @@ export function DriverDialog({
       active: v.active === true,
     };
     if (driver === 'new') await neuMitGrenze(client, 'driver', () => insertDriver(client, org.org.id, input));
-    else await updateDriver(client, driver.id, input);
+    // Nur Geändertes schicken — sonst setzt ein lange offenes Formular eine neuere Kontrolle aus der App zurück.
+    else await updateDriver(client, driver.id, nurGeaendert(driver as unknown as Record<string, unknown>, input));
     onSaved();
   }
 

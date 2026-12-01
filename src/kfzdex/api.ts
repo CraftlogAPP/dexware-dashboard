@@ -165,15 +165,20 @@ export async function insertVehicles(sb: SupabaseClient, rows: VehicleRow[]): Pr
   if (error && !(rows.length === 1 && error.code === '23505')) fail('Fahrzeuge konnten nicht angelegt werden', error);
 }
 
+/**
+ * Nur die geänderten Felder schreiben (dialogs.tsx rechnet sie mit nurGeaendert aus): Ein Formular, das vor einer neuen
+ * UVV-Prüfung in der App geöffnet wurde, setzt sonst last_uvv auf den alten Stand zurück. Nichts geändert = kein Aufruf.
+ */
 export async function updateVehicle(
   sb: SupabaseClient,
   id: string,
-  input: VehicleInput,
+  input: Partial<VehicleInput>,
 ): Promise<void> {
+  if (Object.keys(input).length === 0) return;
   const { error } = await sb
     .from('vehicle')
     // Kennzeichen beim Bearbeiten genauso groß wie beim Anlegen (wie die App)
-    .update({ ...input, plate: normPlate(input.plate), updated_at: new Date().toISOString() })
+    .update({ ...input, ...(input.plate !== undefined ? { plate: normPlate(input.plate) } : {}), updated_at: new Date().toISOString() })
     .eq('id', id);
   if (error) fail('Fahrzeug konnte nicht gespeichert werden', error);
 }
@@ -215,11 +220,13 @@ export async function insertDrivers(sb: SupabaseClient, rows: DriverRow[]): Prom
   if (error && !(rows.length === 1 && error.code === '23505')) fail('Fahrer konnten nicht angelegt werden', error);
 }
 
+/** Nur die geänderten Felder (wie updateVehicle) — schützt last_check vor dem Zurücksetzen. */
 export async function updateDriver(
   sb: SupabaseClient,
   id: string,
-  input: DriverInput,
+  input: Partial<DriverInput>,
 ): Promise<void> {
+  if (Object.keys(input).length === 0) return;
   const { error } = await sb
     .from('driver')
     .update({ ...input, updated_at: new Date().toISOString() })
