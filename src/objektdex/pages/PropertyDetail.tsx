@@ -210,7 +210,7 @@ export function PropertyDetail() {
               <div>
                 <div className="section-head">
                   <h2>Offene Mängel</h2>
-                  <Link className="small" to={`${base}/maengel`}>
+                  <Link className="small" to={`${base}/maengel?objekt=${p.id}`}>
                     Alle →
                   </Link>
                 </div>
