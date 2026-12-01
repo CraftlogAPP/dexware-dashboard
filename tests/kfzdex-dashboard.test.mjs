@@ -48,4 +48,18 @@ for (const seite of ['VehicleDetail', 'DriverDetail']) {
   check(`${seite}: Löschen-Knopf nur für Inhaber`, /const isOwner = useOrg\(\)\.data\?\.role === 'owner';/.test(q) && /\{isOwner && \(\s*<button/.test(q));
 }
 
+console.log('Teil 3 — UVV im Büro');
+const dlg3 = quelle('src/kfzdex/dialogs.tsx');
+const uvv = dlg3.slice(dlg3.indexOf('export function UvvDialog'), dlg3.indexOf('export function DriverDialog'));
+check('kein vorbelegtes Ergebnis-Feld mehr', !/key: 'result'/.test(uvv) && !/result: 'bestanden'/.test(uvv));
+check('Checkliste startet leer (nichts abgehakt)', /\[`chk_\$\{item\.id\}`, false\]/.test(uvv) && !/\[`chk_\$\{item\.id\}`, true\]/.test(uvv));
+check('Ergebnis aus der Checkliste über buildUvvRow (= App/„Vor Ort“)', /buildUvvRow\(\{/.test(uvv) && /result: row\.result/.test(uvv));
+check('Prüfdatum nicht in der Zukunft', /date > todayIso\(\)/.test(uvv));
+check('Rückfrage vor dem Versiegeln', /window\.confirm\(/.test(uvv) && /versiegelt/.test(uvv));
+const R = await lade('src/kfzdex/vorOrt/rows.ts');
+const ids = ['a', 'b'];
+check('Regel: alles abgehakt = bestanden', R.uvvResult(ids, { a: true, b: true }, '') === 'bestanden');
+check('Regel: Haken fehlt + Text = Mängel', R.uvvResult(ids, { a: true, b: false }, 'Bremse') === 'maengel');
+check('Regel: Haken fehlt ohne Text = nicht bestanden', R.uvvResult(ids, { a: true }, '') === 'nicht_bestanden');
+
 ende();

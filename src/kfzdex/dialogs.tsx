@@ -2,7 +2,7 @@
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
 import { FormDialog, num, orNull, s, type FormValues } from '../components/form';
-import { toInputDate } from '../lib/format';
+import { fmtDate, toInputDate } from '../lib/format';
 import {
   addLicenseCheck,
   addUvvInspection,
@@ -11,9 +11,9 @@ import {
   updateDriver,
   updateVehicle,
 } from './api';
-import type { Driver, UvvResult, Vehicle, VehicleType } from './types';
+import type { Driver, Vehicle, VehicleType } from './types';
 import { GATE_TEXT, fleetGate } from './vorOrt/backend';
-import { FREE_LIMITS } from './vorOrt/rows';
+import { FREE_LIMITS, buildUvvRow, todayIso } from './vorOrt/rows';
 import { istGratisGrenze } from '../lib/proStand';
 import { nurGeaendert } from '../lib/nurGeaendert';
 
@@ -115,15 +115,35 @@ export function UvvDialog({
 
   async function onInspect(v: FormValues) {
     if (!org) throw new Error('Kein Betrieb geladen');
-    const checklist: Record<string, boolean> = {};
-    for (const item of CHECK_ITEMS) checklist[item.id] = v[`chk_${item.id}`] === true;
-    const warning = await addUvvInspection(client, org.org.id, {
-      vehicle_id: vehicle.id,
-      date: s(v.date),
+    const date = s(v.date);
+    if (date > todayIso()) throw new Error('Das Prüfdatum darf nicht in der Zukunft liegen.');
+    const checked: Record<string, boolean> = {};
+    for (const item of CHECK_ITEMS) checked[item.id] = v[`chk_${item.id}`] === true;
+    // Ergebnis folgt der Checkliste wie in der App und unter „Vor Ort“ (eine Quelle: vorOrt/rows.ts) — nichts vorbelegt,
+    // weil die Prüfung mit Prüfcode versiegelt wird und danach nicht mehr änderbar ist.
+    const row = buildUvvRow({
+      id: crypto.randomUUID(),
+      orgId: org.org.id,
+      vehicleId: vehicle.id,
+      date,
       inspector: s(v.inspector),
-      result: s(v.result) as UvvResult,
-      defects: orNull(v.defects),
-      checklist,
+      pointIds: CHECK_ITEMS.map((i) => i.id),
+      checked,
+      defects: s(v.defects),
+    });
+    if (
+      !window.confirm(
+        `UVV-Prüfung vom ${fmtDate(date)} als „${UVV_RESULT_LABEL[row.result]}“ speichern?\n\nSie wird mit Prüfcode versiegelt und lässt sich danach nicht mehr ändern.`,
+      )
+    )
+      return;
+    const warning = await addUvvInspection(client, org.org.id, {
+      vehicle_id: row.vehicle_id,
+      date: row.date,
+      inspector: row.inspector,
+      result: row.result,
+      defects: row.defects,
+      checklist: row.checklist,
     });
     onSaved();
     if (warning) alert(warning);
@@ -138,27 +158,21 @@ export function UvvDialog({
       fields={[
         { key: 'date', label: 'Prüfdatum', kind: 'date', required: true },
         { key: 'inspector', label: 'Prüfer', required: true },
-        {
-          key: 'result',
-          label: 'Ergebnis',
-          kind: 'select',
-          required: true,
-          options: (Object.keys(UVV_RESULT_LABEL) as UvvResult[]).map((r) => ({
-            value: r,
-            label: UVV_RESULT_LABEL[r],
-          })),
-        },
-        { key: 'defects', label: 'Festgestellte Mängel', kind: 'textarea' },
         ...CHECK_ITEMS.map((item) => ({
           key: `chk_${item.id}`,
           label: item.label,
           kind: 'checkbox' as const,
         })),
+        {
+          key: 'defects',
+          label: 'Festgestellte Mängel',
+          kind: 'textarea',
+          hint: 'Alle Punkte abgehakt = bestanden. Fehlt ein Haken: mit Mängel-Beschreibung „Mängel“, ohne „nicht bestanden“ — wie in der App.',
+        },
       ]}
       initial={{
         date: toInputDate(new Date()),
-        result: 'bestanden',
-        ...Object.fromEntries(CHECK_ITEMS.map((item) => [`chk_${item.id}`, true])),
+        ...Object.fromEntries(CHECK_ITEMS.map((item) => [`chk_${item.id}`, false])),
       }}
     />
   );
