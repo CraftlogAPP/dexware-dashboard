@@ -132,8 +132,8 @@ export function Warehouses() {
                         <td>
                           <Link to={w.id}>{w.name}</Link>
                         </td>
-                        <td className="wrap muted">{w.address}</td>
-                        <td className="wrap muted">{w.operator_name ?? '—'}</td>
+                        <td className="wrap muted eng">{w.address}</td>
+                        <td className="wrap muted eng">{w.operator_name ?? '—'}</td>
                         <td>{last ? fmtDateTime(last.started_at) : '—'}</td>
                         <td>
                           {open.length === 0 ? (

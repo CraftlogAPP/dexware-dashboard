@@ -119,8 +119,8 @@ export function Sites() {
                         <td>
                           <Link to={s.id}>{s.name}</Link>
                         </td>
-                        <td className="wrap muted">{s.address}</td>
-                        <td className="wrap muted">{s.operator_name ?? '—'}</td>
+                        <td className="wrap muted eng">{s.address}</td>
+                        <td className="wrap muted eng">{s.operator_name ?? '—'}</td>
                         <td>{itemCount}</td>
                         <td>{last ? fmtDateTime(last.started_at) : '—'}</td>
                         <td>

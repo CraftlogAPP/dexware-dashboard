@@ -199,13 +199,13 @@ export function Trips() {
                                 {fmtDate(t.start_time)}, {fmtTime(t.start_time)}
                               </Link>
                             </td>
-                            <td className="wrap muted">{t.start_address ?? '—'}</td>
-                            <td className="wrap muted">{t.end_address ?? '—'}</td>
+                            <td className="wrap muted eng">{t.start_address ?? '—'}</td>
+                            <td className="wrap muted eng">{t.end_address ?? '—'}</td>
                             <td className="muted">{vehicleName(t.vehicle_id)}</td>
                             <td>
                               <CategoryBadge category={t.category} />
                             </td>
-                            <td className="wrap muted">{t.purpose ?? '—'}</td>
+                            <td className="wrap muted eng">{t.purpose ?? '—'}</td>
                             <td className="muted">{fmtNum(t.distance_km)}</td>
                             <td>
                               {t.canceled ? (

@@ -132,8 +132,8 @@ export function Playgrounds() {
                         <td>
                           <Link to={p.id}>{p.name}</Link>
                         </td>
-                        <td className="wrap muted">{p.address}</td>
-                        <td className="wrap muted">{p.operator_name ?? '—'}</td>
+                        <td className="wrap muted eng">{p.address}</td>
+                        <td className="wrap muted eng">{p.operator_name ?? '—'}</td>
                         <td>{last ? fmtDateTime(last.started_at) : '—'}</td>
                         <td>
                           {open.length === 0 ? (
