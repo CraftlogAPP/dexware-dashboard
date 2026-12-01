@@ -18,7 +18,7 @@ function ladeDaten(appId: string): Promise<BeispielDaten> {
   let p = geladen.get(appId);
   if (!p) {
     const laden = BEISPIEL_APPS[appId];
-    p = laden ? laden().then((m) => m.daten) : Promise.reject(new Error(`Keine Beispieldaten für ${appId}`));
+    p = laden ? laden().then((m) => (leerGewuenscht() ? leeren(m.daten) : m.daten)) : Promise.reject(new Error(`Keine Beispieldaten für ${appId}`));
     geladen.set(appId, p);
   }
   return p;
@@ -62,4 +62,19 @@ export function BeispielZugang({
     };
   }, [app, daten]);
   return <ctx.Provider value={value}>{children}</ctx.Provider>;
+}
+
+// ?beispiel&leer — alle Tabellen außer Betrieb/Mitgliedschaft leer, um Leerzustände zu prüfen (Qualitätsrunde 01.12.2026);
+// ?leer=aus schaltet zurück. Wie der ganze Beispiel-Zugang nur im Dev-Server.
+function leerGewuenscht(): boolean {
+  try {
+    const q = new URLSearchParams(window.location.search);
+    if (q.has('leer')) sessionStorage.setItem('dex-beispiel-leer', q.get('leer') === 'aus' ? '' : '1');
+    return sessionStorage.getItem('dex-beispiel-leer') === '1';
+  } catch { return false; }
+}
+function leeren(d: BeispielDaten): BeispielDaten {
+  const behalten = new Set(['org', 'membership', 'profile', 'profiles']);
+  const tabellen = Object.fromEntries(Object.entries(d.tabellen).map(([k, v]) => [k, behalten.has(k) ? v : []]));
+  return { ...d, tabellen } as BeispielDaten;
 }

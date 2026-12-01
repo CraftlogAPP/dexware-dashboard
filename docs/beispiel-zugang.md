@@ -6,6 +6,7 @@ Er dient für Bilder der Landing-Seiten (Dashboard-Block) und zum Durchklicken o
 - **Aufruf:** `npm run dev`, dann `/app/<app>?beispiel` öffnen, zum Beispiel `/app/feuerdex?beispiel`.
   Der Modus bleibt im Tab an, auch auf Unterseiten.
 - **Beenden:** `?beispiel=aus` oder „Abmelden“ im Kopf.
+- **Leerzustände prüfen:** `?beispiel&leer` — Betrieb und Mitgliedschaft bleiben, alle anderen Tabellen sind leer; `?leer=aus` schaltet zurück.
 - **Nicht `?demo`:** Bei `?demo` springen die Prüf-Apps in die Handy-Ansicht „Vor Ort“ mit eigenen Beispieldaten.
 - **Apps mit Beispieldaten (26.11.2026):** die 9 Suite-Apps `gurtdex`, `toredex`, `geruestdex`, `feuerdex`, `leiterdex`,
   `regaldex`, `hebedex`, `pruefdex`, `schutzdex` sowie `spieldex`, `kfzdex`, `tourdex`, `craftdex`, `dokudex`.

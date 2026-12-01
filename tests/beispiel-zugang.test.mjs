@@ -349,7 +349,7 @@ teil('6 Produktions-Build ohne Beispiel-Zugang');
     };
     sammle(dist);
     const WOERTER = [
-      C.MERKWORT, 'dex-beispiel-zugang', 'Musterbetrieb GmbH', 'bauhof@musterstadt.example',
+      C.MERKWORT, 'dex-beispiel-zugang', 'dex-beispiel-leer', 'Musterbetrieb GmbH', 'bauhof@musterstadt.example',
       // je eine Kennung aus den übrigen Beispieldaten (nur dort, nicht in anderen Demos)
       'Musterlogistik GmbH', 'Muster Immobilien GmbH', 'Muster Dachtechnik GmbH', 'Muster Stahlbau GmbH', 'Elektro Muster GmbH',
       'Muster Holzbau GmbH', 'MU-EL 240', 'Einbauschrank Dachschräge',
