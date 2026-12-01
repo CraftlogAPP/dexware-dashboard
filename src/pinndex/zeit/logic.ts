@@ -72,6 +72,9 @@ export const datumLang = (iso: string) => {
 export const monatName = (m: number, land: LawLand = 'AT') => (m === 0 && land === 'AT' ? 'Jänner' : MONTHS[m]);
 
 export const istAktiv = (b: Pick<ZeitBlock, 'gestrichen_am'>) => !b.gestrichen_am;
+/** Unter einer Minute und ohne Kennzeichen (z. B. „Pause“ und sofort „Weiter“) — in Tageslisten ausgeblendet; zählt ohnehin 0:00. */
+export const kurzUndUnmarkiert = (b: Pick<ZeitBlock, 'beginn' | 'ende' | 'nachgetragen' | 'korrigiert_am' | 'nachgereicht_am' | 'gestrichen_am'>) =>
+  !!b.ende && Date.parse(b.ende) - Date.parse(b.beginn) < 60_000 && !b.nachgetragen && !b.korrigiert_am && !b.nachgereicht_am && !b.gestrichen_am;
 
 /** Offen und das Ende fehlt (über 16 Std. offen oder seit einem früheren Tag und schon nach 12 Uhr) → zählt nicht. */
 export function endeFehlt(b: Pick<ZeitBlock, 'beginn' | 'ende'>, now: number): boolean {
@@ -326,6 +329,11 @@ export interface MonatsSumme extends Summen {
  * Summe eines Zeitraums. Soll bis heute: vergangene Tage voll, HEUTE erst nach Feierabend voll (vorher höchstens das schon
  * Gearbeitete), künftige Tage gar nicht — wie AngebotDex.
  */
+/** Soll, das ein Tag zählt: heute erst nach Feierabend voll, vorher (oder ohne Stempel) höchstens das schon Gearbeitete. */
+export function sollGezaehlt(t: Pick<TagZeile, 'key' | 'soll' | 'blocks' | 'offen' | 'summen'>, heute: string): number {
+  return t.key < heute || (t.blocks.length && !t.offen) ? t.soll : Math.min(t.soll, t.summen.arbeit);
+}
+
 export function zeitraumSumme(tage: TagZeile[], org: Pick<PinnOrg, 'soll_woche_min' | 'soll_tage'>, now: number): MonatsSumme {
   const heute = dayKey(new Date(now));
   const s: MonatsSumme = { arbeit: 0, kunde: 0, fahrt: 0, pause: 0, tage: 0, soll: sollOf(org) ? 0 : null, saldo: null, hinweise: 0 };
@@ -336,8 +344,7 @@ export function zeitraumSumme(tage: TagZeile[], org: Pick<PinnOrg, 'soll_woche_m
     s.pause += t.summen.pause;
     if (t.summen.arbeit > 0) s.tage++;
     s.hinweise += t.hinweise.length;
-    // heute: erst nach Feierabend das volle Soll, vorher (oder ohne Stempel) höchstens das schon Gearbeitete
-    if (s.soll !== null && t.key <= heute) s.soll += t.key < heute || (t.blocks.length && !t.offen) ? t.soll : Math.min(t.soll, t.summen.arbeit);
+    if (s.soll !== null && t.key <= heute) s.soll += sollGezaehlt(t, heute);
   }
   if (s.soll !== null) s.saldo = s.arbeit - s.soll;
   return s;
@@ -489,7 +496,8 @@ export function aenderungText(a: Pick<ZeitAenderung, 'vorher' | 'nachher' | 'art
   if (a.art === 'gestrichen') return 'gestrichen';
   if (!a.vorher) return 'nachgetragen';
   const wert = (k: 'art' | 'beginn' | 'ende', v: string | undefined) => (!v ? '—' : k === 'art' ? ART_LABEL[v as ZeitArt] ?? v : uhr(v));
-  const teile = AENDER_FELDER.filter((f) => (a.vorher?.[f.k] ?? null) !== (a.nachher?.[f.k] ?? null)).map(
+  // Vergleich wie angezeigt (Minuten): 17:07:23 → 17:07:00 ist keine sichtbare Änderung
+  const teile = AENDER_FELDER.filter((f) => wert(f.k, a.vorher?.[f.k]) !== wert(f.k, a.nachher?.[f.k])).map(
     (f) => `${f.label} ${wert(f.k, a.vorher?.[f.k])} → ${wert(f.k, a.nachher?.[f.k])}`,
   );
   if (a.vorher?.job_id !== a.nachher?.job_id) teile.push('Auftrag geändert');

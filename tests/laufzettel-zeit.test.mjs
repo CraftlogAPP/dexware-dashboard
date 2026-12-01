@@ -212,5 +212,18 @@ ok('A1: pausiert → frei; Zuweisung unverändert → frei', !L.umhaengenGesperr
   ok('A3: nur Probleme der letzten 7 Tage, neueste zuerst', p.map((x) => x.id).join(',') === '4,1', JSON.stringify(p.map((x) => x.id)));
 }
 
+// Klicktest 01.12.: Verlauf nur sichtbare Änderungen, kurze Blöcke, Soll des laufenden Tags
+{
+  const iso = (ms) => new Date(ms).toISOString();
+  const b0 = T(2026, 12, 1, 17, 7) + 23_000;
+  const txt = Z.aenderungText({ art: 'korrigiert', vorher: { art: 'fahrt', beginn: iso(T(2026, 12, 1, 16, 17)), ende: iso(b0) }, nachher: { art: 'fahrt', beginn: iso(T(2026, 12, 1, 16)), ende: iso(T(2026, 12, 1, 17, 7)) } });
+  ok('Verlauf: 17:07:23 → 17:07:00 ist keine sichtbare Änderung', txt === 'Beginn 16:17 → 16:00', txt);
+  const kurz = { beginn: iso(T(2026, 12, 1, 19, 39)), ende: iso(T(2026, 12, 1, 19, 39) + 20_000), nachgetragen: false, korrigiert_am: null, nachgereicht_am: null, gestrichen_am: null };
+  ok('Liste: unter 1 Min. ohne Kennzeichen ausgeblendet', Z.kurzUndUnmarkiert(kurz) === true);
+  ok('Liste: kurz, aber korrigiert/nachgetragen/offen → sichtbar', !Z.kurzUndUnmarkiert({ ...kurz, korrigiert_am: kurz.ende }) && !Z.kurzUndUnmarkiert({ ...kurz, nachgetragen: true }) && !Z.kurzUndUnmarkiert({ ...kurz, ende: null }));
+  const tag = { key: '2026-12-01', soll: 480, blocks: [{}], offen: true, summen: { arbeit: 129 } };
+  ok('Soll: laufender Tag zählt höchstens das Gearbeitete, nach Feierabend voll, Vortag voll', Z.sollGezaehlt(tag, '2026-12-01') === 129 && Z.sollGezaehlt({ ...tag, offen: false }, '2026-12-01') === 480 && Z.sollGezaehlt(tag, '2026-12-02') === 480);
+}
+
 console.log(`\n${fail ? '✘' : '✔'} Laufzettel-Zeit: ${pass} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

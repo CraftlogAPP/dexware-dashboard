@@ -40,6 +40,7 @@ import {
   tageDerPerson,
   tagKurz,
   uhr,
+  kurzUndUnmarkiert,
   wochenStunden,
   zeitAktiv,
   zeitraumSumme,
@@ -421,7 +422,8 @@ function TagBlatt({
   onJob: (id: string) => void;
 }) {
   const { data } = usePinn();
-  const alle = useMemo(() => [...t.blocks, ...t.gestrichen].sort((a, b) => a.beginn.localeCompare(b.beginn)), [t]);
+  // Unter 1 Min. ohne Kennzeichen (Pause und sofort Weiter) ausblenden — zählt ohnehin 0:00 (Klicktest 01.12.)
+  const alle = useMemo(() => [...t.blocks, ...t.gestrichen].filter((b) => !kurzUndUnmarkiert(b)).sort((a, b) => a.beginn.localeCompare(b.beginn)), [t]);
   const verlauf = useAsync(() => data.zeitVerlauf(alle.map((b) => b.id)), [data, alle.map((b) => b.id).join(',')]);
   const [edit, setEdit] = useState<string | null>(null);
   const [strich, setStrich] = useState<string | null>(null);
@@ -438,12 +440,15 @@ function TagBlatt({
     return [...m.entries()];
   }, [monatBlocks]);
 
-  async function speichern(id: string, w: FormWerte, neu: boolean, basisTag: string) {
+  async function speichern(id: string, w: FormWerte, neu: boolean, basisTag: string, alt?: ZeitBlock) {
     setFehler(null);
-    const beginn = isoAus(basisTag, w.beginn);
-    let ende = w.ende ? isoAus(basisTag, w.ende) : null;
+    // Unverändert gelassenes Feld behält den gestempelten Wert (mit Sekunden) — sonst zählt es als Änderung (Klicktest 01.12.)
+    const beginn = alt && w.beginn.trim() === uhr(alt.beginn) ? alt.beginn : isoAus(basisTag, w.beginn);
+    const altFolgetag = !!alt?.ende && dayKey(new Date(alt.ende)) !== dayKey(new Date(alt.beginn));
+    const endeAlt = alt?.ende && w.ende.trim() === uhr(alt.ende) && w.folgetag === altFolgetag ? alt.ende : null;
+    let ende = endeAlt ?? (w.ende ? isoAus(basisTag, w.ende) : null);
     if (!beginn || (w.ende && !ende)) return setFehler('Bitte Beginn und Ende als Uhrzeit eingeben (z. B. 07:30).');
-    if (ende && w.folgetag) ende = new Date(Date.parse(ende) + 86_400_000).toISOString();
+    if (ende && !endeAlt && w.folgetag) ende = new Date(Date.parse(ende) + 86_400_000).toISOString();
     if (ende && Date.parse(ende) < Date.parse(beginn)) return setFehler('Das Ende liegt vor dem Beginn — bei Nachtarbeit „Ende am Folgetag“ ankreuzen.');
     if (!grundOk(w.grund)) return setFehler('Bitte einen Grund angeben (mindestens 3 Zeichen).');
     setBusy(true);
@@ -554,7 +559,7 @@ function TagBlatt({
                   busy={busy}
                   label="Korrektur speichern"
                   onCancel={() => setEdit(null)}
-                  onSave={(w) => void speichern(b.id, w, false, dayKey(new Date(b.beginn)))}
+                  onSave={(w) => void speichern(b.id, w, false, dayKey(new Date(b.beginn)), b)}
                 />
               )}
               {strich === b.id && <StreichForm busy={busy} onCancel={() => setStrich(null)} onSave={(g) => void streichen(b.id, g)} />}
