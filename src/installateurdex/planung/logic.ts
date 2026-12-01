@@ -152,7 +152,8 @@ export function nachgereichtVermerk(e: Pick<TimeEntry, 'nachgereicht_am'>): stri
 
 /** Mitarbeiter reichen eigene Zeiten höchstens so viele Tage nach Beginn nach (NACHTRAG-ZEIT-NACHREICHEN, Runde 2) — wie App. */
 export const NACHREICHEN_MAX_TAGE = 60;
-export const ZU_ALT_NACHREICHEN_TEXT = `älter als ${NACHREICHEN_MAX_TAGE} Tage – nur der Inhaber kann sie nachtragen.`;
+// Entscheid Team-Lead 01.12.: kein Einfüge-Weg für fremde Zeiten (Backlog) → ehrlich, wie App lib/timeclock.ts
+export const ZU_ALT_NACHREICHEN_TEXT = `älter als ${NACHREICHEN_MAX_TAGE} Tage können nicht mehr übertragen werden – sie bleiben auf dem Handy gesichert und lassen sich von dort an den Inhaber schicken.`;
 
 /**
  * Stundenzettel (unterschreibt der Kunde) — wie App timeclock.ts nachgereichtFussnoten: je Eingangsdatum ein kleines,

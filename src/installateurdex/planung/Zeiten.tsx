@@ -125,7 +125,7 @@ export function Zeiten() {
         {allTimes
           ? 'Du siehst alle im Betrieb und kannst Einträge korrigieren — jede Korrektur wird vermerkt.'
           : 'Du siehst deine eigenen Zeiten. Stempeln und korrigieren (bis 7 Tage zurück) geht in der App; ältere Einträge korrigiert der Inhaber.'}{' '}
-        {/* NACHTRAG-ZEIT-NACHREICHEN (Runde 2): Mitarbeiter reichen höchstens 60 Tage zurück nach; ältere nur über den Inhaber */}
+        {/* NACHTRAG-ZEIT-NACHREICHEN (Runde 2): Mitarbeiter reichen höchstens 60 Tage zurück nach; ältere werden nicht übertragen */}
         {`Zu spät übertragene Zeiten nimmt der Server bis ${NACHREICHEN_MAX_TAGE} Tage nach Beginn an und kennzeichnet sie mit „nachgereicht am …“; Zeiten ${ZU_ALT_NACHREICHEN_TEXT}`}
       </p>
 

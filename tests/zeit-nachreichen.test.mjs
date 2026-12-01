@@ -145,7 +145,8 @@ console.log('[6] Runde 2: Stundenzettel kennzeichnet ehrlich (Zeichen + Fußnote
   check('… ohne nachgereichte Zeilen: kein Zeichen, keine Fußnote (Zettel sonst unverändert)', !/nachgereicht|<sup/.test(ohne));
   const fn = typeof L.nachgereichtFussnoten === 'function' ? L.nachgereichtFussnoten(z) : null;
   check('nachgereichtFussnoten: Nummern 0/1/1/2, zwei Fußnoten in Reihenfolge', !!fn && z.map(fn.nummer).join(',') === '0,1,1,2' && fn.fussnoten.length === 2, JSON.stringify(fn?.fussnoten));
-  check('60-Tage-Hinweis (wie App): „älter als 60 Tage – nur der Inhaber kann sie nachtragen.“', L.NACHREICHEN_MAX_TAGE === 60 && L.ZU_ALT_NACHREICHEN_TEXT === 'älter als 60 Tage – nur der Inhaber kann sie nachtragen.');
+  check('60-Tage-Hinweis ehrlich (Entscheid 01.12.): „älter als 60 Tage können nicht mehr übertragen werden – …“', L.NACHREICHEN_MAX_TAGE === 60 && L.ZU_ALT_NACHREICHEN_TEXT === 'älter als 60 Tage können nicht mehr übertragen werden – sie bleiben auf dem Handy gesichert und lassen sich von dort an den Inhaber schicken.');
+  check('Portal verspricht nirgends „nur der Inhaber kann sie nachtragen“ (kein Einfüge-Weg für fremde Zeiten)', !/Inhaber kann sie nachtragen/.test(readFileSync(path.join(here, '..', 'src/installateurdex/planung/logic.ts'), 'utf8') + zeiten));
   check('Zeiten-Ansicht nennt die 60-Tage-Grenze und den Hinweis', /bis \$\{NACHREICHEN_MAX_TAGE\} Tage nach Beginn/.test(zeiten) && /\$\{ZU_ALT_NACHREICHEN_TEXT\}/.test(zeiten));
   // Korrektur-Weg des Inhabers für fremde Zeiten: nur UPDATE (kein INSERT) — das Kennzeichen setzt nur ein Einfügen
   const zeitTeil = data.slice(data.indexOf('async updateTimeEntry'), data.indexOf('async deleteTimeEntry'));
