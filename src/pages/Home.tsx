@@ -7,6 +7,7 @@ import { DueCockpit } from '../duechecks/DueCockpit';
 import { useDueChecks } from '../duechecks/useDueChecks';
 import { useHiddenApps } from '../lib/appPrefs';
 import { LegalLinks } from '../components/LegalLinks';
+import { startGruppen } from './startGruppen';
 
 export function Home() {
   // unlisted (z. B. ObjektDex vor dem Launch): nur per Direktadresse, nicht auf der Startseite
@@ -22,8 +23,8 @@ export function Home() {
   // Angemeldet in mindestens einer App: „Deine Apps“ = die angemeldeten (+ externe wie BaumDex bleiben unten),
   // der Rest unter „Weitere Dexware-Apps“. Vorher hießen alle 17 „Deine Apps“, auch für Ein-App-Kunden.
   const signedInIds = due.sessionsChecked ? new Set(Object.keys(due.sessions).filter((id) => due.sessions[id])) : new Set<string>();
-  const mine = signedInIds.size > 0 ? visible.filter((a) => signedInIds.has(a.id)) : visible;
-  const others = signedInIds.size > 0 ? visible.filter((a) => !signedInIds.has(a.id)) : [];
+  // Reihenfolge wie der Hub: WinterDex zuerst, Block „Prüf-Paket (Dexware Suite)“, Block „Weitere Apps von Dexware“
+  const gruppen = startGruppen(visible, signedInIds);
   const tile = (app: AppConfig, i: number) => (
     <AppTile
       key={app.id}
@@ -81,17 +82,16 @@ export function Home() {
 
         <DueCockpit {...due} />
 
-        <h2 className="group-title">{signedInIds.size > 0 ? 'Deine Apps' : 'Apps'}</h2>
         {visible.length > 0 ? (
-          <>
-            <div className="tile-grid">{mine.map(tile)}</div>
-            {others.length > 0 && (
-              <>
-                <h2 className="group-title more">Weitere Dexware-Apps</h2>
-                <div className="tile-grid">{others.map((app, i) => tile(app, mine.length + i))}</div>
-              </>
-            )}
-          </>
+          gruppen.map((g, gi) => {
+            const vorher = gruppen.slice(0, gi).reduce((n, x) => n + x.apps.length, 0);
+            return (
+              <div key={g.titel ?? gi}>
+                {g.titel && <h2 className={`group-title${gi > 0 ? ' more' : ''}`}>{g.titel}</h2>}
+                <div className="tile-grid">{g.apps.map((app, i) => tile(app, vorher + i))}</div>
+              </div>
+            );
+          })
         ) : (
           <div className="tiles-empty">
             <p>Alle Apps sind ausgeblendet.</p>
