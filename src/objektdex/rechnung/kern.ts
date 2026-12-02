@@ -93,7 +93,8 @@ export const HINWEIS_AUFBEWAHRUNG_DE =
 /**
  * DE E-Rechnung, Dezember-Lücke: § 27 Abs. 38 Nr. 1 UStG erlaubt PDF für Umsätze aus 2025/26 nur bei Übermittlung bis
  * 31.12.2026, Nr. 2 (800.000-€-Grenze) gilt nur für 2027 ausgeführte Umsätze. Der einzige E-Rechnungs-Hinweis in v1
- * (Festlegung 02.12.2026): nur DE, Empfänger Unternehmen, kein Kleinunternehmer, keine Storno, Leistung vor 2027, Datum ab 2027.
+ * (Festlegung 02.12.2026): nur DE, Empfänger Unternehmen, kein Kleinunternehmer, keine Storno, Leistung vor 2027, Datum ab 2027,
+ * brutto über 250 € (bis 250 € keine E-Rechnungspflicht, § 33 Satz 4 UStDV).
  */
 export const HINWEIS_E_RECHNUNG_2026 =
   'Leistungen aus 2026 an Unternehmen dürfen ab 2027 nach dem Gesetzeswortlaut nicht mehr als PDF abgerechnet werden (§ 27 Abs. 38 UStG). Bitte mit deiner Steuerberatung klären.';
@@ -735,7 +736,8 @@ export function rechnungPruefen(d: RechnungDaten): Pruefung {
     d.art === 'rechnung' &&
     !!d.leistung_von &&
     d.leistung_von < '2027-01-01' &&
-    d.datum >= '2027-01-01'
+    d.datum >= '2027-01-01' &&
+    d.summen.brutto_cent > 25000
   )
     hinweise.push(HINWEIS_E_RECHNUNG_2026);
   if (d.positionen.some((p) => p.einzelpreis_cent === 0)) hinweise.push('Mindestens eine Position hat noch keinen Preis (0,00).');
