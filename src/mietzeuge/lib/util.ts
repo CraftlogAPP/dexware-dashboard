@@ -141,3 +141,31 @@ export function dueTone(day?: string | null, soon = SOON_DAYS, now = new Date())
 /** „1 Mangel“ / „2 Mängel“, „1 Foto“ / „2 Fotos“ */
 export const mangelN = (n: number) => `${n} ${n === 1 ? 'Mangel' : 'Mängel'}`;
 export const fotoN = (n: number) => `${n} ${n === 1 ? 'Foto' : 'Fotos'}`;
+
+/** Text, wenn das Laden der Foto-Links fürs PDF zu lange dauert (Netz hängt). */
+export const PDF_LADEN_ZU_LANGE = 'Die Fotos für das PDF kamen nicht rechtzeitig. Bitte erneut versuchen.';
+/** Wartet höchstens `ms` auf `p`, danach Fehler mit `text` (ein spätes Ergebnis wird verworfen). */
+export function mitFrist<T>(p: Promise<T>, ms: number, text: string): Promise<T> {
+  return new Promise<T>((ja, nein) => {
+    let fertig = false;
+    const uhr = setTimeout(() => {
+      if (fertig) return;
+      fertig = true;
+      nein(new Error(text));
+    }, ms);
+    p.then(
+      (v) => {
+        if (fertig) return;
+        fertig = true;
+        clearTimeout(uhr);
+        ja(v);
+      },
+      (e) => {
+        if (fertig) return;
+        fertig = true;
+        clearTimeout(uhr);
+        nein(e);
+      }
+    );
+  });
+}

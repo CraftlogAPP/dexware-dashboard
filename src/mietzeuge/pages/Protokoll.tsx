@@ -1,7 +1,7 @@
 // Mietzeuge Web — ein Protokoll im Detail (nur ansehen): Prüfcode mit Server-Zeitstempel und Link zur Prüfseite,
 // Kennzahlen, Beteiligte, Unterschriften, Räume mit Prüfpunkten/Zustand/Notiz/Fotos (Prüfsumme, „aus der Galerie“,
 // rote Markierung), Zähler, Schlüssel, Anmerkungen — und das PDF wie in der App (Druckfenster).
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, FileDown, ShieldCheck } from 'lucide-react';
 import { useMz } from '../context';
@@ -9,7 +9,7 @@ import { PhotoGrid, Pill, Signature, useSigned } from '../parts';
 import { filePaths, itemsOf, pointLabel, progress, protocolRooms, readingsOf, sealState, signState, verifyUrl } from '../lib/akte';
 import { protocolHtml } from '../pdf';
 import { signedUrls } from '../data';
-import { fmtDay } from '../lib/util';
+import { fmtDay, mitFrist, PDF_LADEN_ZU_LANGE } from '../lib/util';
 import { METER_KINDS, OTHER_ROLES, PROTOCOL_KINDS, STATES, type Item } from '../types';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 
@@ -25,6 +25,9 @@ export function ProtokollPage() {
   const [error, setError] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const [onlyDefects, setOnlyDefects] = useState(false);
+  // Rückmeldung beim PDF (02.12.2026, Regel 1 zur App): Knopf gesperrt + Kreis, kein Doppelklick
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const pdfLaeuft = useRef(false);
 
   if (!p) {
     return (
@@ -50,18 +53,24 @@ export function ProtokollPage() {
   const shownReadings = readings.filter((r) => r.value || r.files?.length);
 
   async function pdf() {
+    if (pdfLaeuft.current) return;
+    pdfLaeuft.current = true;
+    setPdfBusy(true);
     setError(null);
     setHint(null);
     try {
       const ok = await openReportWindowAfter(async () => {
-        // frische Links (1 Stunde gültig) für alle Fotos des Protokolls
-        const fresh = await signedUrls(client, filePaths([...items.map((i) => i.files), ...readings.map((r) => r.files)]));
+        // frische Links (1 Stunde gültig) für alle Fotos des Protokolls — höchstens 30 s, sonst klare Meldung
+        const fresh = await mitFrist(signedUrls(client, filePaths([...items.map((i) => i.files), ...readings.map((r) => r.files)])), 30_000, PDF_LADEN_ZU_LANGE);
         return protocolHtml(akte, p!, fresh);
       });
       if (!ok) setError('Der Browser hat das Fenster blockiert. Bitte Pop-ups für diese Seite erlauben und erneut versuchen.');
       else setHint(`PDF geöffnet. ${pdfSaveHint()}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      pdfLaeuft.current = false;
+      setPdfBusy(false);
     }
   }
 
@@ -78,8 +87,8 @@ export function ProtokollPage() {
             {fmtDay(p.date)} · {(p.status !== 'draft' && p.snap?.address) || flat?.address || ''}
           </p>
         </div>
-        <button type="button" className="btn" onClick={() => void pdf()}>
-          <FileDown className="i" aria-hidden /> PDF
+        <button type="button" className="btn" onClick={() => void pdf()} disabled={pdfBusy} aria-busy={pdfBusy}>
+          {pdfBusy ? <span className="spinner" aria-hidden /> : <FileDown className="i" aria-hidden />} {pdfBusy ? 'PDF wird vorbereitet …' : 'PDF'}
         </button>
       </header>
       {error && <div className="error-box">{error}</div>}

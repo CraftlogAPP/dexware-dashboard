@@ -153,6 +153,25 @@ console.log('\n[5 PDF wie die App]');
   check('Seitenfuß-Text: Anführungszeichen/Backslash aus Daten werden entfernt (CSS bleibt heil)', PDF.pageCss('Auszug "x" \\ y').includes('content: "Mietzeuge · Auszug x  y";'));
 }
 
+console.log('\n[5b PDF: Rückmeldung und Zeitgrenze]');
+{
+  const warte = (ms, wert, fehler) => new Promise((ja, nein) => setTimeout(() => (fehler ? nein(fehler) : ja(wert)), ms));
+  check('Zeitgrenze: schnelle Antwort kommt durch', (await U.mitFrist(warte(5, 'ok'), 200, 'zu lange')) === 'ok');
+  let meldung = '';
+  try { await U.mitFrist(new Promise(() => {}), 30, U.PDF_LADEN_ZU_LANGE); } catch (e) { meldung = e.message; }
+  check('Zeitgrenze: hängendes Netz → klare Meldung „Bitte erneut versuchen“', meldung === U.PDF_LADEN_ZU_LANGE && /Bitte erneut versuchen/.test(meldung));
+  let anders = '';
+  try { await U.mitFrist(warte(5, null, new Error('kaputt')), 200, 'zu lange'); } catch (e) { anders = e.message; }
+  check('Zeitgrenze: anderer Fehler bleibt erhalten', anders === 'kaputt');
+  const proto = quelle('src/mietzeuge/pages/Protokoll.tsx');
+  const liste = quelle('src/mietzeuge/pages/Protokolle.tsx');
+  for (const [name, s, fn] of [['Protokoll', proto, 'pdf'], ['Vergleich', liste, 'vergleich']]) {
+    check(`${name}: Knopf gesperrt mit Kreis und Text während der Vorbereitung`, /disabled=\{pdfBusy\} aria-busy=\{pdfBusy\}/.test(s) && /className="spinner"/.test(s) && /wird vorbereitet …/.test(s));
+    check(`${name}: Doppelklick-Sperre und Freigabe im finally`, new RegExp(`async function ${fn}\\(\\) \\{[\\s\\S]*?if \\(pdfLaeuft\\.current\\) return;[\\s\\S]*?finally \\{\\s*pdfLaeuft\\.current = false;\\s*setPdfBusy\\(false\\);`).test(s));
+    check(`${name}: Foto-Links mit Zeitgrenze (30 s)`, /mitFrist\(signedUrls\(/.test(s) && /30_000, PDF_LADEN_ZU_LANGE\)/.test(s));
+  }
+}
+
 console.log('\n[6 Kaution]');
 {
   const flats = A.flatsSorted(akte.flats);

@@ -1,6 +1,6 @@
 // Mietzeuge Web — Protokolle der gewählten Wohnung (Einzug, Zwischenstand, Auszug) und Vergleich Einzug ↔ Auszug als PDF
 // (Wohnungs-Paket, wie die App). Neue Protokolle entstehen in der App (Raum für Raum, Fotos mit Prüfsumme, Unterschriften).
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeftRight, ChevronRight } from 'lucide-react';
 import { useMz } from '../context';
@@ -8,7 +8,7 @@ import { PaketHinweis, Pill } from '../parts';
 import { compare, filePaths, isUnlocked, itemsOf, moveInOf, moveOutOf, progress, protocolsOf, sealState, signState } from '../lib/akte';
 import { compareHtml } from '../pdf';
 import { signedUrls } from '../data';
-import { fmtDay } from '../lib/util';
+import { fmtDay, mitFrist, PDF_LADEN_ZU_LANGE } from '../lib/util';
 import { PROTOCOL_KINDS } from '../types';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 
@@ -16,6 +16,9 @@ export function ProtokollePage() {
   const { flat, akte, base, client, app } = useMz();
   const [error, setError] = useState<string | null>(null);
   const [hint, setHint] = useState<string | null>(null);
+  // Rückmeldung beim PDF (02.12.2026, Regel 1 zur App): Knopf gesperrt + Kreis, kein Doppelklick
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const pdfLaeuft = useRef(false);
   if (!flat) return <p className="muted">Noch keine Wohnung — leg sie in der {app.name}-App an.</p>;
   const protos = protocolsOf(akte, flat.id);
   const before = moveInOf(akte, flat.id);
@@ -24,18 +27,24 @@ export function ProtokollePage() {
 
   async function vergleich() {
     if (!before || !after || !unlocked) return;
+    if (pdfLaeuft.current) return;
+    pdfLaeuft.current = true;
+    setPdfBusy(true);
     setError(null);
     setHint(null);
     try {
       const rows = compare(akte, before, after).filter((r) => r.before?.state === 'defect' || r.after?.state === 'defect');
       const ok = await openReportWindowAfter(async () => {
-        const urls = await signedUrls(client, filePaths(rows.flatMap((r) => [r.before?.files, r.after?.files])));
+        const urls = await mitFrist(signedUrls(client, filePaths(rows.flatMap((r) => [r.before?.files, r.after?.files]))), 30_000, PDF_LADEN_ZU_LANGE);
         return compareHtml(akte, before, after, urls);
       });
       if (!ok) setError('Der Browser hat das Fenster blockiert. Bitte Pop-ups für diese Seite erlauben und erneut versuchen.');
       else setHint(`Vergleich geöffnet. ${pdfSaveHint()}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      pdfLaeuft.current = false;
+      setPdfBusy(false);
     }
   }
 
@@ -100,8 +109,8 @@ export function ProtokollePage() {
             Einzug {fmtDay(before.date)} gegen Auszug {fmtDay(after.date)}: welche Mängel schon beim Einzug da waren und welche neu sind.
           </p>
           {unlocked ? (
-            <button type="button" className="btn" onClick={() => void vergleich()}>
-              Vergleich als PDF
+            <button type="button" className="btn" onClick={() => void vergleich()} disabled={pdfBusy} aria-busy={pdfBusy}>
+              {pdfBusy ? <span className="spinner" aria-hidden /> : null} {pdfBusy ? 'Vergleich wird vorbereitet …' : 'Vergleich als PDF'}
             </button>
           ) : (
             <PaketHinweis text="Der Vergleichsbericht gehört zum Wohnungs-Paket." />
