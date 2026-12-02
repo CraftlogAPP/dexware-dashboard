@@ -7,9 +7,9 @@
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import { fetchAllOf } from '../lib/completeQueries';
 import { fetchAllRows } from '../lib/fetchAll';
-import { fail } from '../lib/orgApi';
+import { fail as failRoh } from '../lib/orgApi';
 import { geocodeAddress, type GeoPoint } from './geocode';
-import { newId, officeRuleMessage, umhaengenGesperrt, UMHAENGEN_TEXT } from './logic';
+import { NICHTS_GEAENDERT, newId, officeRuleMessage, serverText, umhaengenGesperrt, UMHAENGEN_TEXT } from './logic';
 import type {
   Customer,
   CustomerInput,
@@ -77,6 +77,21 @@ const zeitFehlt = (e: { code?: string; message?: string } | null) =>
 function zeitFail(msg: string, error: { message: string; code?: string; hint?: string | null } | null): never {
   if (error && /^(zeit_|platz_nur_lesen)/.test(error.hint ?? '')) throw new Error(error.message);
   fail(msg, error);
+}
+
+/** Wie lib/orgApi fail, aber bekannte Laufzettel-Server-Meldungen zuerst auf Deutsch (Prüfbericht 02.12.2026, Fund 4). */
+function fail(msg: string, error: { message: string; code?: string; hint?: string | null } | null): never {
+  const text = serverText(error);
+  if (text) {
+    console.error(`${msg}:`, error);
+    throw new Error(`${msg}: ${text}`);
+  }
+  failRoh(msg, error);
+}
+
+/** Update ohne Treffer: RLS ändert still nichts (z. B. Rolle inzwischen „Monteur“, Auftrag gelöscht) — sonst käme trotzdem „gespeichert“. */
+function getroffen(rows: unknown[] | null, msg: string) {
+  if (!rows || rows.length === 0) throw new Error(`${msg}: ${NICHTS_GEAENDERT}`);
 }
 
 export interface PinnContextData {
@@ -321,9 +336,10 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
 
     async moveJob(id, patch) {
       if ('assignee_id' in patch) await umhaengenPruefen(id, patch.assignee_id);
-      const { error } = await sb.from('job').update(patch).eq('id', id).eq('org_id', orgId);
+      const { data, error } = await sb.from('job').update(patch).eq('id', id).eq('org_id', orgId).select('id');
       officeRule(error);
       if (error) fail('Auftrag konnte nicht verschoben werden', error);
+      getroffen(data, 'Auftrag konnte nicht verschoben werden');
     },
 
     async setStatus(id, to, extra) {
@@ -355,8 +371,9 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
     },
 
     async deleteCustomer(id) {
-      const { error } = await sb.from('customer').update({ deleted_at: new Date().toISOString() }).eq('id', id).eq('org_id', orgId);
+      const { data, error } = await sb.from('customer').update({ deleted_at: new Date().toISOString() }).eq('id', id).eq('org_id', orgId).select('id');
       if (error) fail('Kunde konnte nicht gelöscht werden', error);
+      getroffen(data, 'Kunde konnte nicht gelöscht werden');
     },
 
     async teamCode(renew) {
@@ -394,24 +411,28 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
     },
 
     async renameOrg(name) {
-      const { error } = await sb.from('org').update({ name }).eq('id', orgId);
+      const { data, error } = await sb.from('org').update({ name }).eq('id', orgId).select('id');
       if (error) fail('Betrieb konnte nicht gespeichert werden', error);
+      getroffen(data, 'Betrieb konnte nicht gespeichert werden');
     },
 
     async setShareLocation(on) {
-      const { error } = await sb.from('org').update({ share_location: on }).eq('id', orgId);
+      const { data, error } = await sb.from('org').update({ share_location: on }).eq('id', orgId).select('id');
       if (error) fail('Einstellung konnte nicht gespeichert werden', error);
+      getroffen(data, 'Einstellung konnte nicht gespeichert werden');
     },
 
     async setOpenPool(on) {
-      const { error } = await sb.from('org').update({ allow_open_pool: on }).eq('id', orgId);
+      const { data, error } = await sb.from('org').update({ allow_open_pool: on }).eq('id', orgId).select('id');
       if (error) fail('Einstellung konnte nicht gespeichert werden', error);
+      getroffen(data, 'Einstellung konnte nicht gespeichert werden');
     },
 
     async deleteJob(id) {
-      const { error } = await sb.from('job').update({ deleted_at: new Date().toISOString() }).eq('id', id).eq('org_id', orgId);
+      const { data, error } = await sb.from('job').update({ deleted_at: new Date().toISOString() }).eq('id', id).eq('org_id', orgId).select('id');
       officeRule(error);
       if (error) fail('Auftrag konnte nicht gelöscht werden', error);
+      getroffen(data, 'Auftrag konnte nicht gelöscht werden');
     },
 
     async addJobPhotos(id, files) {
@@ -429,8 +450,9 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
         neu.push(path);
       }
       const photos = [...vorhanden, ...neu].slice(0, 6);
-      const { error: e2 } = await sb.from('job').update({ photos }).eq('id', id).eq('org_id', orgId);
+      const { data: d2, error: e2 } = await sb.from('job').update({ photos }).eq('id', id).eq('org_id', orgId).select('id');
       if (e2) fail('Fotos konnten nicht gespeichert werden', e2);
+      getroffen(d2, 'Fotos konnten nicht gespeichert werden');
       return photos;
     },
 
@@ -498,13 +520,15 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
     },
 
     async setZeitEinstellungen(p) {
-      const { error } = await sb.from('org').update(p).eq('id', orgId);
+      const { data, error } = await sb.from('org').update(p).eq('id', orgId).select('id');
       if (error) fail('Einstellung konnte nicht gespeichert werden', error);
+      getroffen(data, 'Einstellung konnte nicht gespeichert werden');
     },
 
     async setJobPos(id, pos) {
-      const { error } = await sb.from('job').update({ lat: pos?.lat ?? null, lng: pos?.lng ?? null }).eq('id', id).eq('org_id', orgId);
+      const { data, error } = await sb.from('job').update({ lat: pos?.lat ?? null, lng: pos?.lng ?? null }).eq('id', id).eq('org_id', orgId).select('id');
       if (error) fail('Pin konnte nicht gespeichert werden', error);
+      getroffen(data, 'Pin konnte nicht gespeichert werden');
     },
 
     geocode: (address, retry) => geocodeAddress(address, { retry }),

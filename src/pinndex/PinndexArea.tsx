@@ -8,7 +8,7 @@ import { BookUser, CircleCheck, Clock, MapPinned, SquareKanban, Users } from 'lu
 import type { AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
 import { useAppAuth } from '../auth/AppAuthContext';
-import { useAsync } from '../components/ui';
+import { useAsync, useLiveRefresh } from '../components/ui';
 import { PinnProvider, ThemeProvider, usePinn, useThemeChoice } from './context';
 import { ThemeSwitch } from './parts';
 import { loadPinnContext, supabaseData } from './data';
@@ -87,6 +87,8 @@ export function PinndexArea({ app }: { app: AppConfig }) {
 function RealProvider({ app, children }: { app: AppConfig; children: ReactNode }) {
   const { client, session } = useAppAuth();
   const ctx = useAsync(() => loadPinnContext(client), [client, session?.user.id]);
+  // Rolle/Betrieb aktuell halten (Fund 3): nach einem Rollenwechsel in der App zeigt das Web sonst weiter die alten Knöpfe
+  useLiveRefresh([ctx.refresh], 60000);
   const orgId = ctx.data?.org.id;
   // Zeiterfassung: Realtime auf zeit nur, wenn der Nachtrag eingespielt ist (org.zeit_an vorhanden)
   const mitZeit = ctx.data ? zeitVerfuegbar(ctx.data.org) : false;
