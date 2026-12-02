@@ -1,0 +1,163 @@
+// Morgen-Übersicht (Alex 02.12.2026): ruhiger Kopf über der WinterDex-Übersicht — Gruß nach Tageszeit, Datum, Temperatur
+// und Glätte-Wort (eine Zeile Lage), der Fortschritt des Tages und EIN Knopf. Inhaber/Verwalter sehen, wer unterwegs ist,
+// und klappen die offenen Objekte auf; Mitarbeiter springen in den Außendienst. Gleiche Regeln wie der Kopf der App.
+// Daten: heute_nacht (geteilt mit der Karte darunter — ein Abruf) und team_stand (wie die App; fehlt er, zählen die
+// Einsätze seit Mitternacht). MorgenKopfKarte ist rein (Vorschau /vorschau?app=winterdex&seite=morgen).
+import { Link } from 'react-router-dom';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { Coffee, Moon, Snowflake, Sun, Thermometer, Users } from 'lucide-react';
+import { useAsync, useLiveRefresh } from '../components/ui';
+import { ladeHeuteNachtGeteilt } from './heuteNachtDaten';
+import {
+  KOPF_GRUSS,
+  datumText,
+  eigeneZeile,
+  fortschrittText,
+  knopfArt,
+  kopfLage,
+  ladeTeamStand,
+  tagesBilanz,
+  tagesPhase,
+  teamZeile,
+  type KopfLage,
+  type Phase,
+  type Rolle,
+  type TagesBilanz,
+} from './morgenDaten';
+
+const SYMBOL: Record<Phase, typeof Sun> = { morgen: Coffee, tag: Sun, abend: Moon, nacht: Moon };
+
+export function MorgenKopfKarte({
+  jetzt,
+  tz,
+  lage,
+  bilanz,
+  team,
+  rolle,
+  namen,
+  links,
+}: {
+  jetzt: number;
+  tz: string;
+  lage: KopfLage;
+  bilanz: TagesBilanz | null;
+  team: string | null;
+  rolle: Rolle;
+  /** Objekt-Kennung → Name (für die aufgeklappten offenen Objekte) */
+  namen: ReadonlyMap<string, string>;
+  links: { aussendienst: string; objekt: (id: string) => string };
+}) {
+  const phase = tagesPhase(jetzt, tz);
+  const Icon = SYMBOL[phase];
+  const fort = bilanz ? fortschrittText(bilanz) : null;
+  const eigene = bilanz ? eigeneZeile(bilanz, rolle) : null;
+  const knopf = bilanz ? knopfArt(bilanz, rolle) : null;
+  const anteil = bilanz && bilanz.gesamt ? Math.round((bilanz.erledigt / bilanz.gesamt) * 100) : 0;
+  const fertig = !!bilanz && bilanz.gesamt > 0 && bilanz.erledigt >= bilanz.gesamt;
+  return (
+    <section className="card wd-morgen" aria-label="Der Tag auf einen Blick">
+      <div className="wd-morgen-innen">
+      <div className="wd-morgen-lage-teil">
+        <div className="wd-morgen-gruss">
+          <Icon className="i" aria-hidden />
+          {KOPF_GRUSS[phase]}
+        </div>
+        <div className="wd-morgen-zeile">
+          <h2 className="wd-morgen-datum">{datumText(jetzt, tz)}</h2>
+          {lage.temp && (
+            <span className={`wd-morgen-temp${lage.frost ? ' frost' : ''}`}>
+              {lage.frost ? <Snowflake className="i" aria-hidden /> : <Thermometer className="i" aria-hidden />}
+              {lage.temp}
+            </span>
+          )}
+        </div>
+        {lage.wort && (
+          <div className={`wd-morgen-lage ${lage.klasse ?? ''}`}>
+            <i className="wd-morgen-punkt" aria-hidden />
+            {lage.wort}
+            {lage.art && <span className="wd-morgen-art"> · {lage.art}</span>}
+          </div>
+        )}
+      </div>
+      {bilanz && bilanz.gesamt > 0 && (
+        <div className="wd-morgen-tag-teil">
+          <div className={`wd-morgen-fort${fertig ? ' fertig' : ''}`}>
+            {fertig ? (
+              fort
+            ) : (
+              <>
+                <span className="wd-morgen-heute">Heute</span> {fort}
+              </>
+            )}
+          </div>
+          <div className="wd-morgen-balken" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={anteil} aria-label={`Heute erledigt: ${anteil} Prozent`}>
+            <i style={{ width: `${anteil}%` }} />
+          </div>
+          {eigene && <div className="wd-morgen-eigene">{eigene}</div>}
+          {team && (
+            <div className="wd-morgen-team">
+              <Users className="i" aria-hidden />
+              {team}
+            </div>
+          )}
+          {knopf === 'aussendienst' && (
+            <Link className="btn wd-morgen-knopf" to={links.aussendienst}>
+              Außendienst öffnen · {bilanz.offen} offen
+            </Link>
+          )}
+          {knopf === 'offene' && (
+            <details className="wd-morgen-offen">
+              <summary className="btn ghost wd-morgen-knopf">
+                {bilanz.offen === 1 ? '1 offenes Objekt anzeigen' : `${bilanz.offen} offene Objekte anzeigen`}
+              </summary>
+              <ul>
+                {bilanz.offeneIds.slice(0, 30).map((id) => (
+                  <li key={id}>
+                    <Link to={links.objekt(id)}>{namen.get(id) ?? 'Objekt'}</Link>
+                  </li>
+                ))}
+                {bilanz.offeneIds.length > 30 && <li className="muted">+ {bilanz.offeneIds.length - 30} weitere</li>}
+              </ul>
+            </details>
+          )}
+        </div>
+      )}
+      </div>
+    </section>
+  );
+}
+
+/** Lädt heute_nacht (geteilt mit der Karte) und team_stand und zeigt den Kopf. */
+export function MorgenKopf({
+  client,
+  orgId,
+  tz,
+  rolle,
+  objekte,
+  ops,
+  links,
+}: {
+  client: SupabaseClient;
+  orgId: string;
+  tz: string;
+  rolle: Rolle;
+  /** aktive Objekte (null = noch nicht geladen) */
+  objekte: ReadonlyArray<{ id: string; name: string }> | null;
+  ops: ReadonlyArray<{ property_id: string; started_at: string; canceled: boolean }> | null | undefined;
+  links: { aussendienst: string; objekt: (id: string) => string };
+}) {
+  const hn = useAsync(() => ladeHeuteNachtGeteilt(client, orgId), [client, orgId]);
+  const stand = useAsync(() => ladeTeamStand(client, orgId), [client, orgId]);
+  // Team-Stand jede Minute still (wie die App), Wetter alle 10 Minuten (wie die Karte) — nur, solange der Tab sichtbar ist
+  useLiveRefresh([stand.refresh], 60_000);
+  useLiveRefresh([hn.refresh], 10 * 60_000);
+  const jetzt = Date.now();
+  const l = hn.data;
+  const d = l?.art === 'ok' ? (l.d.karte_live ? l.d : null) : l?.art === 'fehler' ? (l.alt?.d ?? null) : null;
+  const abgerufen = l?.art === 'ok' ? l.abgerufen : l?.art === 'fehler' ? (l.alt?.abgerufen ?? jetzt) : jetzt;
+  const lage = kopfLage(d, jetzt, tz, abgerufen);
+  const bilanz = objekte && !stand.loading ? tagesBilanz(objekte.map((o) => o.id), stand.data, ops, jetzt, tz) : null;
+  const team = bilanz ? teamZeile(bilanz, rolle, stand.data?.mitglieder ?? 0) : null;
+  const namen = new Map((objekte ?? []).map((o) => [o.id, o.name]));
+  return <MorgenKopfKarte jetzt={jetzt} tz={tz} lage={lage} bilanz={bilanz} team={team} rolle={rolle} namen={namen} links={links} />;
+}

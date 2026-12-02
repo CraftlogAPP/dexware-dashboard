@@ -314,6 +314,23 @@ export async function ladeHeuteNacht(sb: SupabaseClient, orgId: string, jetzt = 
   }
 }
 
+/**
+ * Ein Abruf für mehrere Stellen derselben Seite (Morgen-Übersicht 02.12.2026: Kopf und Karte lesen dieselbe Antwort): läuft
+ * für Client + Betrieb schon ein Abruf bzw. ist einer jünger als 20 s, kommt dieselbe Antwort — sonst wie ladeHeuteNacht.
+ */
+const geteilt = new WeakMap<SupabaseClient, Map<string, { p: Promise<HnLadung>; at: number }>>();
+export const GETEILT_MS = 20_000;
+export function ladeHeuteNachtGeteilt(sb: SupabaseClient, orgId: string, jetzt = () => Date.now()): Promise<HnLadung> {
+  let je = geteilt.get(sb);
+  if (!je) geteilt.set(sb, (je = new Map()));
+  const e = je.get(orgId);
+  const t = jetzt();
+  if (e && t - e.at < GETEILT_MS && t >= e.at) return e.p;
+  const p = ladeHeuteNacht(sb, orgId, jetzt);
+  je.set(orgId, { p, at: t });
+  return p;
+}
+
 // ---------------------------------------------------------------------------------------------- Zeit (Ortszeit)
 
 const fmtCache = new Map<string, Intl.DateTimeFormat>();

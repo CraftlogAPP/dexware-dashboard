@@ -63,7 +63,7 @@ import {
   hnZustand,
   istJetzt,
   kartenKopf,
-  ladeHeuteNacht,
+  ladeHeuteNachtGeteilt,
   LEGENDE_STUFEN,
   mengeText,
   mitGefahr,
@@ -126,7 +126,8 @@ export function HeuteNacht({
   /** steht direkt über der Karte, aber nur, wenn die Karte selbst zu sehen ist (Hinweis „Neu“) — bekommt deren Daten */
   davor?: ((d: HnDaten) => ReactNode) | null;
 }) {
-  const state = useAsync(() => ladeHeuteNacht(client, orgId), [client, orgId]);
+  // geteilt mit dem Kopf der Übersicht (Morgen-Übersicht): EIN Abruf je Seite
+  const state = useAsync(() => ladeHeuteNachtGeteilt(client, orgId), [client, orgId]);
   // alle 10 Minuten still neu (der Wetter-Lauf rechnet alle 15 Minuten) und beim Zurückkehren in den Tab
   useLiveRefresh([state.refresh], 10 * 60_000);
   const ladung = state.data;
