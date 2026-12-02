@@ -7,7 +7,7 @@ import { dayLabel, dayOf, fmtTime, shortDay } from '../lib/format';
 import type { WpEvent } from '../types';
 
 export function TerminePage() {
-  const { db } = useWz();
+  const { db, bezug } = useWz();
   const { upcoming, past } = splitEvents(db.events);
   const [showPast, setShowPast] = useState(false);
   return (
@@ -15,7 +15,7 @@ export function TerminePage() {
       <header className="wz-head">
         <div>
           <h1>Termine</h1>
-          <p className="muted">Arzt, Schule, Training, Geburtstage — eintragen und ändern in der App.</p>
+          <p className="muted">{bezug ? 'Arzt, Schule, Training, Geburtstage — nur lesen.' : 'Arzt, Schule, Training, Geburtstage — eintragen und ändern in der App.'}</p>
         </div>
       </header>
       <h2 className="wz-section">Demnächst</h2>

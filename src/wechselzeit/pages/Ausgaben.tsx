@@ -1,6 +1,8 @@
 // Wechselzeit Web — Ausgaben (Familie Pro): Ausgleich-Saldo, Gruppen wie die App, entscheiden (bestätigen / ablehnen mit
 // Grund / Ausgleich bestätigen) über RPC expense_decide, eigene offene löschen über expense_delete, neue Ausgabe ohne Beleg
 // eintragen (Server prüft Familie Pro, family_is_pro). Ohne Pro: Bestand bleibt sichtbar, Neues ist gesperrt — wie die App.
+// Familie Pro neu (02.12.2026): erlaubt der Server Gratis-Ausgaben je Kalendermonat (pro_grenzen, Wiener Zeit), gehen
+// ohne Pro so viele wie die App (Zähler „noch 3 von 5“), danach gesperrt. Ohne Server-Nachtrag: genau wie vorher.
 import { useState } from 'react';
 import { Check, Plus, Receipt, Trash2, X, HandCoins } from 'lucide-react';
 import { Modal } from '../../components/form';
@@ -8,17 +10,15 @@ import { useWz } from '../context';
 import { Fehler, ParentDot, ProHinweis } from '../parts';
 import { addExpense, decideExpense, deleteExpense, familyPro, signedUrls } from '../data';
 import { balance } from '../lib/balance';
-import { expenseActions, expenseGroups, nameOf, paidBy, proOffen, type ExpenseAction } from '../lib/web';
+import { expenseActions, expenseGroups, gratisLage, nameOf, paidBy, proFeatures, proOffen, zaehlerText, type ExpenseAction } from '../lib/web';
 import { ago, fmtMoney, parseMoney } from '../lib/format';
 import { errorText } from '../lib/errors';
 import { isSafeImgSrc } from '../../lib/imgSrc';
 import type { Expense, Slot } from '../types';
 
 const STATUS: Record<Expense['status'], string> = { open: 'Offen', confirmed: 'Bestätigt', declined: 'Abgelehnt', settled: 'Ausgeglichen' };
-const PRO_FEATURES = ['Mehrere Kinder', 'Ausgaben mit Belegen und Ausgleich', 'Auszug als PDF (Verlauf, Plan, Nachrichten, Ausgaben)', 'Fotos in Nachrichten'];
-
 export function AusgabenPage() {
-  const { db, userId, me, parents, alone, pro, kids, client, refresh } = useWz();
+  const { db, userId, me, parents, alone, pro, kids, client, refresh, grenzen } = useWz();
   const list = db.expenses.filter((e) => !e.deleted_at);
   const bal = balance(db.expenses);
   const paid = paidBy(db.expenses);
@@ -27,8 +27,13 @@ export function AusgabenPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const open = proOffen(pro);
+  // Gratis-Ausgaben (nur mit Server-Nachtrag): bis zur Monatsgrenze eintragen, danach gesperrt
+  const lage = gratisLage(pro, grenzen.ausgabenGratis, db.expenses);
+  const gratis = !open && !!lage;
+  const kannEintragen = open || (gratis && lage.rest > 0);
+  const zaehler = zaehlerText(lage);
 
-  if (!open && !list.length) {
+  if (!open && !gratis && !list.length) {
     return (
       <div className="wz-page wz-narrow">
         <header className="wz-head">
@@ -36,7 +41,7 @@ export function AusgabenPage() {
         </header>
         <ProHinweis text="Ausgaben mit Beleg und Ausgleich gehören zu Familie Pro.">
           <ul className="wz-checks">
-            {PRO_FEATURES.map((f) => (
+            {proFeatures(grenzen.ausgabenGratis).map((f) => (
               <li key={f}>{f}</li>
             ))}
           </ul>
@@ -79,7 +84,7 @@ export function AusgabenPage() {
           <h1>Ausgaben</h1>
           <p className="muted">Der andere bestätigt jede Ausgabe — oben steht dann der Ausgleich. Keine Zahlungsabwicklung.</p>
         </div>
-        {open && (
+        {kannEintragen && (
           <button type="button" className="btn" onClick={() => setAdding(true)}>
             <Plus className="i" aria-hidden /> Ausgabe eintragen
           </button>
@@ -115,9 +120,19 @@ export function AusgabenPage() {
         )}
       </div>
 
-      {!open && <ProHinweis text="Familie Pro ist nicht aktiv — bisherige Einträge bleiben sichtbar, neue Ausgaben gehören zu Familie Pro." />}
+      {gratis && zaehler ? (
+        kannEintragen ? (
+          <p className="wz-card small wz-gratis" role="status">
+            {zaehler} Ohne Grenze mit Familie Pro — einer zahlt, beide haben es.
+          </p>
+        ) : (
+          <ProHinweis text={`${zaehler} Bisherige Einträge bleiben sichtbar; bestätigen und ausgleichen geht immer.`} />
+        )
+      ) : !open ? (
+        <ProHinweis text="Familie Pro ist nicht aktiv — bisherige Einträge bleiben sichtbar, neue Ausgaben gehören zu Familie Pro." />
+      ) : null}
 
-      {!list.length && open && (
+      {!list.length && kannEintragen && (
         <div className="wz-card wz-empty-card">
           <h2>Noch keine Ausgaben</h2>
           <p className="muted">
@@ -183,6 +198,7 @@ export function AusgabenPage() {
 
       {adding && (
         <AddDialog
+          gratisFrei={gratis && lage.rest > 0}
           onClose={() => setAdding(false)}
           onDone={() => {
             setAdding(false);
@@ -263,7 +279,7 @@ function DeclineDialog({ e, onClose, onDone }: { e: Expense; onClose: () => void
   );
 }
 
-function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+function AddDialog({ gratisFrei, onClose, onDone }: { gratisFrei: boolean; onClose: () => void; onDone: () => void }) {
   const { db, me, parents, kids, client, refreshPro } = useWz();
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
@@ -281,9 +297,10 @@ function AddDialog({ onClose, onDone }: { onClose: () => void; onDone: () => voi
     setBusy(true);
     setError(null);
     try {
-      // Server prüft Familie Pro anhand des zuletzt bestätigten Stands — vorher frisch bei RevenueCat nachfragen lassen
+      // Server prüft Familie Pro anhand des zuletzt bestätigten Stands — vorher frisch bei RevenueCat nachfragen lassen.
+      // Ist noch eine Gratis-Ausgabe frei, entscheidet der Server (Monatsgrenze, gleichzeitige Einträge des anderen).
       const pro = await familyPro(client);
-      if (pro !== true) {
+      if (pro !== true && !gratisFrei) {
         refreshPro();
         throw new Error(pro === false ? 'pro required: expenses' : 'Familie Pro lässt sich gerade nicht prüfen. Bitte gleich noch einmal versuchen.');
       }

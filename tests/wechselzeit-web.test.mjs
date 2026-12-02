@@ -6,6 +6,8 @@
 //   [5] Server-Wege: dieselben Tabellen/RPCs wie die App, Nachricht ohne Absender/Zeit vom Gerät, nichts löschen/ändern
 //   [6] Auszug als PDF: maskiert, höchstens 12 Monate, Elternfarbe nur #RRGGBB
 //   [7] Registry/Anmeldung: unlisted, eigene Marke, kein Suite-Abo, keine Dexware-Übersicht, Rechtstexte der App-Website
+//   [8] Familie Pro neu (02.12.2026): Gratis-Ausgaben je Monat (pro_grenzen, Wiener Zeit), Bezugsperson sieht nur Plan +
+//       Termine (bezug_daten), kein Kalender-Link im Web, ohne Server-Nachtrag genau wie vorher
 //   Aufruf: node tests/wechselzeit-web.test.mjs
 process.env.TZ = 'Europe/Vienna';
 import { check, ende, lade, quelle } from './q-helfer.mjs';
@@ -104,7 +106,7 @@ console.log('\n[4 Familie Pro]');
   check('family_pro_active: null/Fehler → null (gesperrt), true → true', (await D.familyPro(rpcNull)) === null && (await D.familyPro(rpcFehler)) === null && (await D.familyPro(rpcJa)) === true);
   const aus = quelle('src/wechselzeit/pages/Ausgaben.tsx');
   const ver = quelle('src/wechselzeit/pages/Verlauf.tsx');
-  check('Ausgaben: Eintragen nur mit proOffen, vor dem Speichern Pro frisch beim Server', /const open = proOffen\(pro\)/.test(aus) && /\{open && \(\s*<button[^>]*onClick=\{\(\) => setAdding\(true\)\}/.test(aus) && /const pro = await familyPro\(client\);\s*if \(pro !== true\)/.test(aus));
+  check('Ausgaben: Eintragen nur mit proOffen oder freier Gratis-Ausgabe, vor dem Speichern Pro frisch beim Server', /const open = proOffen\(pro\)/.test(aus) && /const kannEintragen = open \|\| \(gratis && lage\.rest > 0\)/.test(aus) && /\{kannEintragen && \(\s*<button[^>]*onClick=\{\(\) => setAdding\(true\)\}/.test(aus) && /const pro = await familyPro\(client\);\s*if \(pro !== true && !gratisFrei\)/.test(aus));
   check('PDF nur mit proOffen (sonst gesperrter Knopf + Hinweis)', /if \(!open\) return;/.test(ver) && /PDF erstellen \(Familie Pro\)/.test(ver));
   check('kein Kauf im Browser (kein Paddle/RevenueCat/Kauf-Link im Bereich)', !/paddle|revenuecat|pay\.rev\.cat|webCheckout/i.test(['src/wechselzeit/parts.tsx', 'src/wechselzeit/pages/Ausgaben.tsx', 'src/wechselzeit/pages/Verlauf.tsx', 'src/wechselzeit/WechselzeitArea.tsx'].map(code).join('\n')));
 }
@@ -173,6 +175,76 @@ console.log('\n[7 Registry und Anmeldung]');
   check('Kopfzeile: kein Knopf „Alle Dashboards“ bei privatApp', /\{!app\.privatApp && \(\s*<Link\s+className="btn ghost small all-dash"/.test(area));
   check('App-Symbol vorhanden (public/icons/wechselzeit.png)', statSync(path.resolve(import.meta.dirname, '../public/icons/wechselzeit.png')).size > 1000);
   check('Bereich in App.tsx eingetragen', /wechselzeit: lazy\(\(\) =>\s*import\('\.\/wechselzeit\/WechselzeitArea'\)/.test(quelle('src/App.tsx')));
+}
+
+console.log('\n[8 Familie Pro neu: Gratis-Ausgaben, Bezugsperson, ohne Server-Nachtrag wie vorher]');
+{
+  const G = await lade('src/wechselzeit/lib/proGrenzen.ts');
+  const E = await lade('src/wechselzeit/lib/errors.ts');
+  const ex = (at, del = null) => ({ id: at, family_id: 'f', child_id: null, title: 'x', amount_cents: 100, paid_by_slot: 'a', split_pct_a: 50, receipt: null, status: 'open', decided_by: null, decided_at: null, decline_reason: null, created_by: 'u', created_at: at, deleted_at: del });
+  const liste = [ex('2026-12-01T08:00:00Z'), ex('2026-12-15T08:00:00Z'), ex('2026-12-16T08:00:00Z', '2026-12-16T09:00:00Z'), ex('2026-11-30T22:00:00Z'), ex('2026-11-30T23:30:00Z')];
+  const jetzt = new Date('2026-12-20T10:00:00Z');
+  check('Gratis-Lage: Pro → keine Grenze (null)', W.gratisLage(true, 5, liste, jetzt) === null);
+  check('Gratis-Lage: Server ohne Gratis-Ausgaben (0) → null = wie vorher', W.gratisLage(false, 0, liste, jetzt) === null && W.gratisLage(null, 0, liste, jetzt) === null);
+  const l = W.gratisLage(false, 5, liste, jetzt);
+  check('Gratis-Lage Dezember: 3 gezählt (Wien: 30.11. 23:30 UTC = Dezember; gelöschte zählen nicht), noch 2 frei', l?.monat === '2026-12' && l.genutzt === 3 && l.rest === 2, l);
+  check('Pro unbekannt (null) zählt wie ohne Pro', W.gratisLage(null, 5, liste, jetzt)?.rest === 2);
+  check('Zähler-Text wie die App', W.zaehlerText(l) === 'Gratis: noch 2 von 5 Ausgaben im Dezember.' && W.zaehlerText({ monat: '2026-12', genutzt: 5, grenze: 5, rest: 0 }) === 'Gratis: alle 5 Ausgaben im Dezember erfasst. Weitere mit Familie Pro.' && W.zaehlerText(null) === null);
+  check('Pro-Liste: ohne Gratis-Ausgaben die bisherige, sonst „ohne Monatsgrenze“', W.proFeatures(0).join('|') === 'Mehrere Kinder|Ausgaben mit Belegen und Ausgleich|Auszug als PDF (Verlauf, Plan, Nachrichten, Ausgaben)|Fotos in Nachrichten' && W.proFeatures(5)[1] === 'Ausgaben ohne Monatsgrenze, mit Belegen und Ausgleich');
+  check('Fehlertexte wie die neue App (Monatsgrenze, Lesezugang)', E.errorText({ message: 'pro required: expenses (monthly limit 5)' }) === 'Diesen Monat sind die Gratis-Ausgaben schon erfasst. Weitere Ausgaben gehören zu Familie Pro.' && E.errorText({ message: 'pro required: expenses' }) === 'Ausgaben gehören zu Familie Pro.' && E.errorText({ message: 'not a parent' }) === 'Das können nur die Eltern.');
+
+  // Server-Wege: pro_grenzen / bezug_daten — fehlt der Nachtrag, liefert PostgREST einen Fehler (Funktion unbekannt)
+  const fehltRpc = { rpc: async () => ({ data: null, error: { code: 'PGRST202', message: 'Could not find the function public.pro_grenzen' } }) };
+  check('pro_grenzen fehlt (Server ohne Nachtrag) → null → Bereich wie vorher (GRENZEN_AUS)', (await D.proGrenzen(fehltRpc)) === null && G.GRENZEN_AUS.ausgabenGratis === 0);
+  const g = await D.proGrenzen({ rpc: async (n) => ({ data: n === 'pro_grenzen' ? { v: 1, ausgaben_gratis: 5, ausgaben_monat: 2, kalender: true, bezug: true, bezug_max: 6, pro: false } : null, error: null }) });
+  check('pro_grenzen mit Nachtrag → Grenzen', g?.ausgabenGratis === 5 && g.bezug === true);
+  check('pro_grenzen „kein_mitglied“/Unsinn → null', (await D.proGrenzen({ rpc: async () => ({ data: { v: 1, fehler: 'kein_mitglied' }, error: null }) })) === null && (await D.proGrenzen({ rpc: async () => { throw new Error('weg'); } })) === null);
+
+  // Konto ohne member-Zeile: ohne Nachtrag „Noch keine Familie“ (null), mit Nachtrag als Bezugsperson nur Plan + Termine
+  const sb = C.beispielClient(daten);
+  const fremd = 'b0000099-0000-4000-8000-000000000001';
+  const ohneNachtrag = { from: sb.from, rpc: async () => ({ data: null, error: { code: 'PGRST202', message: 'Could not find the function public.bezug_daten' } }) };
+  check('ohne Nachtrag: Konto ohne Familie → null (Seite „Noch keine Familie“ wie bisher)', (await D.loadBereich(ohneNachtrag, fremd)) === null);
+  const elt = await D.loadBereich(sb, daten.nutzer.id);
+  check('Elternteil: wie bisher (alle Tabellen, kein bezug)', elt?.bezug === null && elt.db.family.name === 'Familie Berger' && elt.db.messages.length === 10 && elt.db.expenses.length === 6);
+  const ROH = {
+    v: 1, rolle: 'bezug', name: 'Oma Erna', seit: '2026-12-02T08:00:00Z', ruht: false, heute: '2026-12-02',
+    familie: { id: 'f1', name: 'Familie Berger' },
+    eltern: [{ slot: 'a', name: 'Anna', farbe: '#2E6E73', dabei: true }, { slot: 'b', name: 'Tom', farbe: '#B7802A', dabei: true }],
+    kinder: [{ id: 'k1', name: 'Mia', farbe: null }],
+    muster: [{ id: 'm1', child_id: null, start_date: '2026-11-30', cycle_days: 14, slots: [...'aaaaaaabbbbbbb'], handover_time: '17:00', handover_place: 'Schule', valid_until: null, created_at: '2026-11-01T00:00:00Z' }],
+    ausnahmen: [],
+    termine: [{ id: 't1', child_id: 'k1', title: 'Zahnarzt', starts_at: '2026-12-05T09:00:00Z', ends_at: null, place: 'Praxis', bring_slot: 'a', pickup_slot: null, note: null }],
+  };
+  const aufrufe = [];
+  const bezugRpc = (antworten) => ({ from: sb.from, rpc: async (n) => (aufrufe.push(n), { data: antworten[n]?.() ?? null, error: null }) });
+  const be = await D.loadBereich(bezugRpc({ bezug_daten: () => ROH }), fremd);
+  check('Bezugsperson: Familie aus bezug_daten, nur Eltern als Mitglieder, keine Nachrichten/Ausgaben/Verlauf/Anfragen', be?.bezug?.name === 'Oma Erna' && be.db.members.length === 2 && be.db.messages.length + be.db.expenses.length + be.db.logs.length + be.db.swaps.length + be.db.reads.length === 0);
+  check('… Termin ohne Notiz, Plan rechnet wie die App', be?.db.events[0]?.note === null && P.makeResolver(be.db.patterns, be.db.overrides, 'k1')('2026-12-08')?.slot === 'b');
+  check('… Eltern-Namen und -Farben im Format der Ansicht (parentsOf), ich bin keiner', W.parentsOf(be.db, fremd).a.name === 'Anna' && !W.parentsOf(be.db, fremd).a.isMe && !W.parentsOf(be.db, fremd).b.isMe);
+  aufrufe.length = 0;
+  let geprueft = false;
+  const ruht = await D.loadBereich(bezugRpc({ bezug_daten: () => (geprueft ? ROH : { ...ROH, ruht: true, grund: 'pro', muster: undefined, termine: undefined }), bezug_pro_pruefen: () => ((geprueft = true), true) }), fremd);
+  check('„ruht, Pro“ → einmal bezug_pro_pruefen, bei Erfolg neu geladen (wie die App)', aufrufe.join(',') === 'bezug_daten,bezug_pro_pruefen,bezug_daten' && ruht?.bezug?.ruht === false, aufrufe);
+  const bleibt = await D.loadBereich(bezugRpc({ bezug_daten: () => ({ ...ROH, ruht: true, grund: 'pro' }), bezug_pro_pruefen: () => false }), fremd);
+  check('… ohne Erfolg bleibt „ruht“', bleibt?.bezug?.ruht === true);
+  check('rolle null (keine Bezugsperson) → null', (await D.loadBereich(bezugRpc({ bezug_daten: () => ({ v: 1, rolle: null }) }), fremd)) === null);
+
+  // Bereich: Bezugsperson sieht nur Plan + Termine, kein Realtime, keine Kalender-Links im Web
+  const area = code('src/wechselzeit/WechselzeitArea.tsx');
+  for (const seite of ['anfragen', 'nachrichten', 'ausgaben', 'verlauf']) {
+    check(`Route „${seite}“ nur für Eltern (NurEltern → Plan)`, new RegExp(`path="${seite}" element=\\{<NurEltern>`).test(area));
+  }
+  check('Route „termine“ auch für Bezugspersonen', /path="termine" element=\{<TerminePage \/>\}/.test(area));
+  check('NurEltern leitet Bezugspersonen zum Plan', /bezug \? <Navigate to=\{base\} replace \/>/.test(area));
+  const bezugShell = /function BezugShell\(\) \{[\s\S]*?\n\}/.exec(area)?.[0] ?? '';
+  check('Bezugs-Navigation: nur Plan und Termine', (bezugShell.match(/<NavLink /g) ?? []).length === 2 && /\/termine/.test(bezugShell) && !/anfragen|nachrichten|ausgaben|verlauf/.test(bezugShell));
+  check('Bezugsperson: kein Realtime (familyId nur für Eltern)', /const familyId = istBezug \? undefined : fam\.data\?\.db\.family\.id;/.test(area));
+  check('Bereich lädt über loadBereich (member wie bisher, sonst bezug_daten)', /useAsync\(\(\) => loadBereich\(client, userId\)/.test(area));
+  const alles = readdirSync(path.resolve(import.meta.dirname, '../src/wechselzeit'), { recursive: true }).filter((f) => /\.(ts|tsx)$/.test(f)).map((f) => code(`src/wechselzeit/${String(f).replace(/\\/g, '/')}`)).join('\n');
+  check('kein Kalender-Link im Web (kalender_link/lage/widerrufen werden nicht aufgerufen)', !/rpc\(\s*'kalender_/.test(alles) && !/kalenderLinks\(/.test(alles.replace(/export function kalenderLinks[\s\S]*?\n\}/, '')));
+  check('Bezugsperson tritt im Web nicht bei (kein code_einloesen/bezug_beitreten), Eltern-Seiten unverändert', !/code_einloesen|bezug_beitreten|bezug_verlassen|bezug_einladen/.test(alles));
+  check('Beispiel-Zugang kennt pro_grenzen (keine Warnung im Beispiel)', /pro_grenzen: \(\) =>/.test(quelle('src/dev/beispiel/wechselzeit.ts')));
 }
 
 ende();
