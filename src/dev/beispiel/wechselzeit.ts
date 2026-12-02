@@ -233,6 +233,8 @@ export const daten: BeispielDaten = {
   },
   rpc: {
     family_pro_active: () => true,
+    // Familie Pro neu (Server-Nachtrag 02.12.2026): Schalter wie der Standard am Server; Beispiel-Familie hat Pro
+    pro_grenzen: () => ({ v: 1, ausgaben_gratis: 5, ausgaben_monat: 0, monat: '', kalender: true, bezug: true, bezug_max: 6, pro: true }),
     swap_answer: (a, t) => {
       const s = finde(t, 'swap_request', a.p_id);
       if (!s || s.status !== 'open') return null;

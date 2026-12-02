@@ -2,9 +2,13 @@
 // Familie über member laden, alle Tabellen der Familie lesen (RLS: nur Mitglieder), Antworten nur über die RPCs
 // swap_answer / swap_withdraw / expense_decide / expense_delete, Nachrichten und Lesebestätigungen per insert (Zeit und
 // Absender setzt der Server, Nachrichten sind dort unveränderbar), Ausgaben per insert (Server prüft Familie Pro).
-// Kein neues SQL. Fotos nur ansehen (signierte Links aus dem privaten Bucket „wp“).
+// Fotos nur ansehen (signierte Links aus dem privaten Bucket „wp“).
+// Familie Pro neu (02.12.2026, Server-Nachtrag NACHTRAG-PRO-NEU-2026-12-02): pro_grenzen (Gratis-Ausgaben je Monat) und
+// bezug_daten (Bezugsperson: nur Plan + Termine lesen). Fehlt der Nachtrag am Server, verhält sich alles wie vorher
+// (keine Gratis-Ausgaben, Konto ohne Familie = „Noch keine Familie“). Kalender-Links verwaltet nur die App.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Child, DB, Expense, Family, LogEntry, Member, Message, MessageRead, PlanOverride, PlanPattern, Slot, SwapRequest, Topic, WpEvent } from './types';
+import { bezugAlsDb, bezugDatenAus, grenzenAus, type BezugDaten, type Grenzen } from './lib/proGrenzen';
 
 export const BUCKET = 'wp';
 // member.push_token ist für Clients gesperrt → Spalten immer ausdrücklich nennen (wie die App)
@@ -84,6 +88,57 @@ export async function familyPro(sb: SupabaseClient): Promise<boolean | null> {
   }
 }
 
+/**
+ * Schalter vom Server (pro_grenzen): Gratis-Ausgaben je Kalendermonat usw. null = unbekannt oder Server ohne Nachtrag →
+ * die Seiten verhalten sich wie vorher (GRENZEN_AUS: jede neue Ausgabe braucht Familie Pro).
+ */
+export async function proGrenzen(sb: SupabaseClient): Promise<Grenzen | null> {
+  try {
+    const { data, error } = await sb.rpc('pro_grenzen');
+    if (error) return null;
+    return grenzenAus(data);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Bezugsperson (Lesezugang, keine member-Zeile)? Dann ihre Daten (nur Plan + Termine ohne Notiz) und eine nur lesbare
+ * Familie im Format der App (bezugAlsDb). null = keine Bezugsperson ODER Server ohne Nachtrag (Funktion fehlt) — dann
+ * zeigt der Bereich wie bisher „Noch keine Familie“. Meldet der Server „ruht, Pro“ (gespeicherter Stand alt), wird wie
+ * in der App einmal nachgefragt (bezug_pro_pruefen) und bei Erfolg neu geladen.
+ */
+export async function loadBezug(sb: SupabaseClient): Promise<{ daten: BezugDaten; db: DB } | null> {
+  const holen = async (): Promise<BezugDaten | null> => {
+    try {
+      const { data, error } = await sb.rpc('bezug_daten');
+      if (error) return null;
+      return bezugDatenAus(data);
+    } catch {
+      return null;
+    }
+  };
+  let d = await holen();
+  if (d?.ruht && d.grund === 'pro') {
+    try {
+      const { data } = await sb.rpc('bezug_pro_pruefen');
+      if (data === true) d = (await holen()) ?? d;
+    } catch {
+      /* RevenueCat/Netz hängt: dann eben „ruht“ */
+    }
+  }
+  return d ? { daten: d, db: bezugAlsDb(d) } : null;
+}
+
+/** Was der Bereich zeigt: Elternteil (member) wie bisher; sonst — nur mit Server-Nachtrag — vielleicht Bezugsperson.
+ *  null = Konto ohne Familie (Seite „Noch keine Familie“, wie vor dem Nachtrag). */
+export async function loadBereich(sb: SupabaseClient, userId: string): Promise<{ db: DB; bezug: BezugDaten | null } | null> {
+  const db = await loadFamily(sb, userId);
+  if (db) return { db, bezug: null };
+  const b = await loadBezug(sb);
+  return b ? { db: b.db, bezug: b.daten } : null;
+}
+
 async function rpc<T>(sb: SupabaseClient, name: string, args: Record<string, unknown>): Promise<T> {
   const { data, error } = await sb.rpc(name, args);
   if (error) throw new Error(error.message);
@@ -121,7 +176,8 @@ export const decideExpense = (sb: SupabaseClient, id: string, decision: 'confirm
 
 export const deleteExpense = (sb: SupabaseClient, id: string) => rpc<void>(sb, 'expense_delete', { p_id: id });
 
-/** Ausgabe eintragen (ohne Beleg — Belegfotos bleiben in der App). Der Server prüft Familie Pro und setzt Status/Zeit. */
+/** Ausgabe eintragen (ohne Beleg — Belegfotos bleiben in der App). Der Server prüft Familie Pro bzw. die Gratis-Grenze
+ *  je Kalendermonat und setzt Status/Zeit. */
 export async function addExpense(
   sb: SupabaseClient,
   familyId: string,

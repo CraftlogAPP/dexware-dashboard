@@ -3,15 +3,20 @@
 // Umfang V1: Plan, Anfragen beantworten, Nachrichten (Text), Termine, Ausgaben (Familie Pro), Verlauf + Auszug als PDF
 // (Familie Pro). Alles über dieselben Server-Wege wie die App (data.ts). Erfassen mit Fotos, Muster/Ferien ändern,
 // Kind-Mappe, Familie/Einladung bleiben in der App.
+// Familie Pro neu (02.12.2026): Bezugspersonen (Lesezugang, keine member-Zeile) sehen hier NUR Plan und Termine — die
+// Daten kommen aus bezug_daten (Server liefert gar nichts anderes); alle anderen Seiten leiten zum Plan. Ausgaben mit
+// Gratis-Grenze je Monat (pro_grenzen). Kalender-Links verwaltet nur die App. Ohne Server-Nachtrag alles wie vorher.
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { NavLink, Outlet, Route, Routes } from 'react-router-dom';
+import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom';
 import { CalendarDays, CalendarClock, MessageCircle, Repeat, Wallet, ScrollText } from 'lucide-react';
 import type { AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useAsync, useLiveRefresh } from '../components/ui';
 import { WzProvider, useWz, type WzValue } from './context';
-import { familyPro, loadFamily, subscribeFamily } from './data';
+import { familyPro, loadBereich, proGrenzen, subscribeFamily } from './data';
+import { GRENZEN_AUS } from './lib/proGrenzen';
+import type { DB, Member } from './types';
 import { isAlone, kidsOf, parentsOf, swapGroups, unreadIds } from './lib/web';
 import { PlanPage } from './pages/Plan';
 import { AnfragenPage } from './pages/Anfragen';
@@ -55,11 +60,11 @@ export function WechselzeitArea({ app }: { app: AppConfig }) {
           <Routes>
             <Route element={<Shell />}>
               <Route index element={<PlanPage />} />
-              <Route path="anfragen" element={<AnfragenPage />} />
-              <Route path="nachrichten" element={<NachrichtenPage />} />
+              <Route path="anfragen" element={<NurEltern><AnfragenPage /></NurEltern>} />
+              <Route path="nachrichten" element={<NurEltern><NachrichtenPage /></NurEltern>} />
               <Route path="termine" element={<TerminePage />} />
-              <Route path="ausgaben" element={<AusgabenPage />} />
-              <Route path="verlauf" element={<VerlaufPage />} />
+              <Route path="ausgaben" element={<NurEltern><AusgabenPage /></NurEltern>} />
+              <Route path="verlauf" element={<NurEltern><VerlaufPage /></NurEltern>} />
             </Route>
           </Routes>
         </Loader>
@@ -68,22 +73,36 @@ export function WechselzeitArea({ app }: { app: AppConfig }) {
   );
 }
 
+/** Seiten nur für Eltern (Anfragen, Nachrichten, Ausgaben, Verlauf): Bezugspersonen landen beim Plan. */
+function NurEltern({ children }: { children: ReactNode }) {
+  const { bezug, base } = useWz();
+  return bezug ? <Navigate to={base} replace /> : <>{children}</>;
+}
+
 function Loader({ app, children }: { app: AppConfig; children: ReactNode }) {
   const { client, session } = useAppAuth();
   const userId = session?.user.id ?? '';
-  const fam = useAsync(() => loadFamily(client, userId), [client, userId]);
+  const fam = useAsync(() => loadBereich(client, userId), [client, userId]);
+  const istBezug = !!fam.data?.bezug;
+  // Familie Pro und Gratis-Grenzen: genutzt nur bei Eltern (für Bezugspersonen liefert der Server nichts Passendes)
   const pro = useAsync(() => familyPro(client), [client, userId]);
-  const familyId = fam.data?.family.id;
+  const grenzen = useAsync(() => proGrenzen(client), [client, userId]);
+  const familyId = istBezug ? undefined : fam.data?.db.family.id;
   const { refresh } = fam;
-  // Änderungen des anderen Elternteils (Nachricht, Antwort, Ausgabe …) kommen ohne Neuladen an
+  // Änderungen des anderen Elternteils (Nachricht, Antwort, Ausgabe …) kommen ohne Neuladen an (Bezugspersonen: kein
+  // Realtime — RLS ließe ohnehin nichts durch; sie bekommen den Stand still jede Minute)
   useEffect(() => (familyId ? subscribeFamily(client, familyId, refresh) : undefined), [client, familyId, refresh]);
   // Lesebestätigungen und alles, was Realtime verpasst: still jede Minute, sofort beim Zurückwechseln in den Tab
-  useLiveRefresh([refresh], 60000);
+  useLiveRefresh([refresh, grenzen.refresh], 60000);
 
   const value = useMemo<WzValue | null>(() => {
-    const db = fam.data;
-    if (!db) return null;
-    const me = db.members.find((m) => m.user_id === userId);
+    const data = fam.data;
+    if (!data) return null;
+    const db: DB = data.db;
+    // Bezugsperson: kein Mitglied — „ich“ nur als Platzhalter (keine Seite für Bezugspersonen liest ihn)
+    const me: Member | undefined = data.bezug
+      ? { family_id: db.family.id, user_id: userId, slot: 'a', display_name: data.bezug.name, color: '', created_at: data.bezug.seit }
+      : db.members.find((m) => m.user_id === userId);
     if (!me) return null;
     return {
       app,
@@ -94,12 +113,14 @@ function Loader({ app, children }: { app: AppConfig; children: ReactNode }) {
       parents: parentsOf(db, userId),
       kids: kidsOf(db),
       alone: isAlone(db),
-      pro: pro.loading && pro.data === null ? null : pro.data,
+      pro: data.bezug ? false : pro.loading && pro.data === null ? null : pro.data,
       base: `/app/${app.id}`,
       refresh: fam.refresh,
       refreshPro: pro.reload,
+      grenzen: grenzen.data ?? GRENZEN_AUS,
+      bezug: data.bezug,
     };
-  }, [app, client, userId, fam.data, fam.refresh, pro.data, pro.loading, pro.reload]);
+  }, [app, client, userId, fam.data, fam.refresh, pro.data, pro.loading, pro.reload, grenzen.data]);
 
   if (fam.loading && !fam.data) {
     return (
@@ -137,8 +158,55 @@ function Loader({ app, children }: { app: AppConfig; children: ReactNode }) {
   return <WzProvider value={value}>{children}</WzProvider>;
 }
 
+/** Bezugsperson: nur Plan und Termine, Hinweis „nur lesen“; ruht der Zugang, nur dieser Hinweis. */
+function BezugShell() {
+  const { base, db, bezug, app } = useWz();
+  const d = bezug!;
+  return (
+    <div className="app-shell wz-shell">
+      <nav className="app-nav wz-nav" aria-label="Wechselzeit">
+        <NavLink to={base} end>
+          <CalendarDays className="i" aria-hidden /> Plan
+        </NavLink>
+        <NavLink to={`${base}/termine`}>
+          <CalendarClock className="i" aria-hidden /> Termine
+        </NavLink>
+        <div className="nav-footer">
+          <b>{db.family.name}</b>
+          <br />
+          Lesezugang als {d.name}
+          <br />
+          nur lesen
+        </div>
+      </nav>
+      <main className="app-main wz-main">
+        {d.ruht ? (
+          <div className="wz-page wz-narrow">
+            <div className="wz-card wz-empty-card">
+              <h2>Zugang ruht</h2>
+              <p className="muted">
+                {d.grund === 'aus'
+                  ? 'Der Lesezugang ist gerade ausgeschaltet. Bitte später noch einmal nachsehen — nichts wurde gelöscht.'
+                  : 'Familie Pro der Familie ist gerade nicht aktiv. Sobald es wieder läuft, siehst du Plan und Termine hier wieder. Nichts wurde gelöscht.'}
+              </p>
+            </div>
+          </div>
+        ) : (
+          <>
+            <p className="small muted wz-lesezugang">
+              Du siehst Plan und Termine von {db.family.name} — nur lesen. Nachrichten, Ausgaben und die Kind-Mappe bleiben bei den Eltern. Deinen Zugang beendest du in der {app.name}-App.
+            </p>
+            <Outlet />
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
+
 function Shell() {
-  const { base, db, userId, me, parents, pro } = useWz();
+  const { base, db, userId, me, parents, pro, bezug } = useWz();
+  if (bezug) return <BezugShell />;
   const toMe = swapGroups(db.swaps, userId).toMe.length;
   const unread = unreadIds(db, userId).length;
   // Elternfarben als CSS-Variablen (nur geprüfte #RRGGBB-Werte aus parentsOf)

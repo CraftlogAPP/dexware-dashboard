@@ -3,7 +3,8 @@
 // (RequestsScreen, ExpensesScreen) — die eigentliche Prüfung macht der Server (RPCs), das hier blendet nur passend ein.
 import type { Child, DB, Expense, Member, Slot, SwapRequest, WpEvent } from '../types';
 import { addDays, daysInMonth, isDay, localDay, makeDay } from './plan';
-import { dayOf } from './format';
+import { dayOf, MONTHS } from './format';
+import { ausgabenLage, type AusgabenLage } from './proGrenzen';
 
 export const DEFAULT_COLOR: Record<Slot, string> = { a: '#2E6E73', b: '#B7802A' };
 
@@ -124,6 +125,29 @@ export function paidBy(list: Expense[]): Record<Slot, number> {
  */
 export type ProStand = boolean | null;
 export const proOffen = (pro: ProStand) => pro === true;
+
+// ------------------------------------------------------------------------------------------------ Gratis-Ausgaben (Familie Pro neu)
+// wie proFeatures() der App (Wechselplan/mobile/src/lib/plans.ts) — ohne Gratis-Ausgaben die bisherige Liste
+export const proFeatures = (gratis: number): string[] => [
+  'Mehrere Kinder',
+  gratis > 0 ? 'Ausgaben ohne Monatsgrenze, mit Belegen und Ausgleich' : 'Ausgaben mit Belegen und Ausgleich',
+  'Auszug als PDF (Verlauf, Plan, Nachrichten, Ausgaben)',
+  'Fotos in Nachrichten',
+];
+
+/** Gratis-Ausgaben dieses Monats (null = mit Pro oder Server erlaubt keine). Wie useAusgabenLage der App. */
+export function gratisLage(pro: boolean | null, grenze: number, expenses: Expense[], jetzt: Date = new Date()): AusgabenLage | null {
+  return pro === true || grenze <= 0 ? null : ausgabenLage(expenses, grenze, jetzt);
+}
+
+/** „Gratis: noch 3 von 5 Ausgaben im Dezember.“ bzw. Grenze erreicht — wie ausgabenZaehlerText der App. */
+export function zaehlerText(lage: AusgabenLage | null): string | null {
+  if (!lage || lage.grenze <= 0) return null;
+  const m = MONTHS[Number(lage.monat.slice(5, 7)) - 1];
+  const im = m ? ` im ${m}` : ' in diesem Monat';
+  if (lage.rest <= 0) return `Gratis: alle ${lage.grenze} Ausgaben${im} erfasst. Weitere mit Familie Pro.`;
+  return `Gratis: noch ${lage.rest} von ${lage.grenze} Ausgaben${im}.`;
+}
 
 // ------------------------------------------------------------------------------------------------ Nachrichten
 /** Nachrichten des anderen, die ich noch nicht als gelesen markiert habe. */

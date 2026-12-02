@@ -334,6 +334,19 @@
   font-size: 14px;
 }
 
+/* Familie Pro neu: Zähler der Gratis-Ausgaben, Hinweis „nur lesen“ für Bezugspersonen */
+.wz-gratis {
+  margin: 14px 0;
+  padding: 14px 18px;
+  color: var(--muted);
+}
+.wz-lesezugang {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--wz-sunk);
+}
+
 /* Hinweis-Band (offene Anfragen) */
 .wz-banner {
   display: flex;

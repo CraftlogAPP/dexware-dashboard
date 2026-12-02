@@ -1,4 +1,4 @@
-// KOPIE aus Wechselplan/mobile/src/lib/errors.ts (Stand 02.12.2026, Wechselplan c9e8429) — gleiche Fehlerkennungen wie der Server.
+// KOPIE aus Wechselplan/mobile/src/lib/errors.ts (Stand 02.12.2026, Wechselplan feat/pro-neu 933ab6d) — gleiche Fehlerkennungen wie der Server.
 // Fehler verständlich auf Deutsch. Server (schema.sql) und lokale Regeln (rules.ts) melden dieselben Kennungen.
 const TEXTE: [RegExp, string][] = [
   [/only the other parent can answer/i, 'Antworten kann nur der andere Elternteil.'],
@@ -20,9 +20,17 @@ const TEXTE: [RegExp, string][] = [
   [/plan change needs consent/i, 'Zu zweit ändert sich der Plan nur mit Zustimmung — bitte als Anfrage senden.'],
   [/pro required: photos/i, 'Fotos in Nachrichten gehören zu Familie Pro.'],
   [/pro required: more children/i, 'Mehrere Kinder gehören zu Familie Pro.'],
+  [/pro required: expenses \(monthly limit/i, 'Diesen Monat sind die Gratis-Ausgaben schon erfasst. Weitere Ausgaben gehören zu Familie Pro.'],
   [/pro required: expenses/i, 'Ausgaben gehören zu Familie Pro.'],
+  [/pro required: calendar/i, 'Plan und Termine im Handy-Kalender gehören zu Familie Pro.'],
+  [/pro required: viewers/i, 'Lesezugang für Bezugspersonen gehört zu Familie Pro.'],
   [/pro required/i, 'Das gehört zu Familie Pro.'],
+  [/calendar off/i, 'Das Kalender-Abo ist gerade ausgeschaltet. Bitte später noch einmal versuchen.'],
+  [/viewers off/i, 'Lesezugang für Bezugspersonen ist gerade ausgeschaltet. Bitte später noch einmal versuchen.'],
+  [/viewers full/i, 'Mehr Bezugspersonen gehen nicht — offene Einladungen zählen mit. Ziehe eine Einladung zurück oder entferne jemanden.'],
+  [/not a parent/i, 'Das können nur die Eltern.'],
   [/family full/i, 'Diese Familie hat schon zwei Eltern.'],
+  [/too many attempts/i, 'Zu viele falsche Codes. Bitte in einer Stunde noch einmal versuchen.'],
   [/invalid or expired code/i, 'Der Code stimmt nicht oder ist abgelaufen. Bitte um einen neuen Code bitten.'],
   [/already member/i, 'Dein Konto gehört schon zu einer Familie.'],
   [/not a member/i, 'Du bist nicht Mitglied dieser Familie.'],

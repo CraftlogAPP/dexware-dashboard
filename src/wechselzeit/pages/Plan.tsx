@@ -13,7 +13,7 @@ import type { WpEvent } from '../types';
 const OVERRIDE_KIND = { holiday: 'Ferien', swap: 'Tausch', other: 'Ausnahme' } as const;
 
 export function PlanPage() {
-  const { db, kids, parents, userId, base } = useWz();
+  const { db, kids, parents, userId, base, bezug } = useWz();
   const now = new Date();
   const today = localDay(now);
   const [childSel, setChildSel] = useState<string | null>(null);
@@ -48,7 +48,7 @@ export function PlanPage() {
       {!hasPlan ? (
         <div className="wz-card wz-empty-card">
           <h2>Noch kein Betreuungsplan</h2>
-          <p className="muted">Wähle in der App unter Plan ein Muster wie „Woche / Woche“ — dann siehst du hier jeden Tag in der Farbe des Elternteils.</p>
+          <p className="muted">{bezug ? 'Die Eltern haben noch keinen Betreuungsplan eingetragen.' : 'Wähle in der App unter Plan ein Muster wie „Woche / Woche“ — dann siehst du hier jeden Tag in der Farbe des Elternteils.'}</p>
         </div>
       ) : (
         <section className={`wz-hero${holderP ? ` wz-tint-${holderP.slot}` : ''}`} aria-label="Heute">
@@ -192,7 +192,7 @@ export function PlanPage() {
 
 /** Tagesblatt: wer hat die Nacht, Übergabe, Ausnahme mit Notiz, Termine des Tages. */
 function DaySheet({ day, childId, events }: { day: string; childId: string | null; events: WpEvent[] }) {
-  const { db, parents, kids } = useWz();
+  const { db, parents, kids, bezug } = useWz();
   const resolve = makeResolver(db.patterns, db.overrides, childId);
   const r = resolve(day);
   const y = resolve(addDays(day, -1));
@@ -254,7 +254,7 @@ function DaySheet({ day, childId, events }: { day: string; childId: string | nul
       ) : (
         <p className="muted small">Keine Termine an diesem Tag.</p>
       )}
-      <p className="muted small wz-hint">Tausch oder Ferien anfragen: in der App diesen Tag im Kalender antippen.</p>
+      {bezug ? null : <p className="muted small wz-hint">Tausch oder Ferien anfragen: in der App diesen Tag im Kalender antippen.</p>}
     </aside>
   );
 }
