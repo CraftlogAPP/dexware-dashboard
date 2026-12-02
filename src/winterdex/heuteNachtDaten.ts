@@ -51,6 +51,23 @@ export interface HnGlaette {
   umfang_text: Partial<Record<HnUmfang, string>>;
   arten: Record<string, { titel: string; umfang: HnUmfang | null }>;
 }
+/** Lage-Art (Heute-Nacht Stufe 2, heute_nacht.lage_art): b bestehende · n neue · bn beide · t Schmelzwasser kann überfrieren. */
+export type HnLaCode = 'b' | 'n' | 'bn' | 't';
+/**
+ * Lage-Art (Worker LA1 + NACHTRAG-WETTER-LAGEART, wie App heuteNacht.ts): welche Lage es ist — bestehende Glätte (Altschnee/
+ * Eis bei Dauerfrost, kein Niederschlag), neue Glätte (Schnee, Nässe, Reif) oder Schmelzwasser nach Tauwetter —, mit Satz,
+ * Grundlage (Tageswerte der letzten Tage) und dem festen Hinweis „Kontrolle vor Ort“. Alle Texte vom Server; fehlt (ältere
+ * Server-Fassung) → null, die Karte bleibt wie bisher.
+ */
+export interface HnLageArt {
+  k: HnLaCode;
+  titel: string;
+  satz: string | null;
+  grundlage: string | null;
+  vor_ort: string | null;
+  /** Dauerfrost seit so vielen Tagen (nur Information; steht schon im Satz) */
+  f: number | null;
+}
 export interface HnAmtlich {
   typ: number;
   stufe: number;
@@ -97,6 +114,8 @@ export interface HeuteNacht {
   ereignisse: HnEreignis[] | null;
   /** Wetter-Detail (optional, siehe HnGlaette) */
   glaette: HnGlaette | null;
+  /** Heute-Nacht Stufe 2 (optional, siehe HnLageArt) */
+  lage_art: HnLageArt | null;
 }
 
 // ---------------------------------------------------------------------------------------------- Lesen (defensiv)
@@ -183,6 +202,7 @@ export function heuteNachtLesen(x: unknown): HeuteNacht | null {
         })
       : null,
     glaette: glaetteLesen(x.glaette),
+    lage_art: lageArtLesen(x.lage_art),
   };
 }
 
@@ -227,6 +247,23 @@ export function glaetteLesen(x: unknown): HnGlaette | null {
     grenze: zeileW(x.grenze, 160),
     umfang_text: { stellenweise: zeileW(u.stellenweise, 120) ?? undefined, verbreitet: zeileW(u.verbreitet, 120) ?? undefined },
     arten,
+  };
+}
+
+const LA_CODES: readonly HnLaCode[] = ['b', 'n', 'bn', 't'];
+/** Lage-Art lesen (heute_nacht.lage_art). Unbekannter Code oder ohne Titel → null (Karte wie bisher), nie ein Absturz. */
+export function lageArtLesen(x: unknown): HnLageArt | null {
+  if (!istObj(x) || typeof x.k !== 'string' || !(LA_CODES as readonly string[]).includes(x.k)) return null;
+  const titel = zeileW(x.titel, 60);
+  if (!titel) return null;
+  const f = zahl(x.f);
+  return {
+    k: x.k as HnLaCode,
+    titel,
+    satz: zeileW(x.satz, 260),
+    grundlage: zeileW(x.grundlage, 260),
+    vor_ort: zeileW(x.vor_ort, 200),
+    f: f !== null && Number.isInteger(f) && f >= 0 && f <= 60 ? f : null,
   };
 }
 
@@ -544,13 +581,8 @@ export interface Kurve {
 }
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
-/**
- * Temperaturkurve „jetzt + 12 Std.“ als SVG-Pfade (Breite × Höhe in Einheiten der viewBox). Punkte in der Mitte jeder Stunde,
- * glatte Linie ohne Überschwinger (monotone kubische Interpolation, Fritsch–Carlson): sie zeigt nie eine Spitze, die die
- * Stundenwerte nicht haben. Maßstab immer mit 0 °C und mindestens 6 K Spanne (kleine Schwankungen wirken nicht dramatisch).
- * null = weniger als zwei bekannte Werte (dann keine Kurve).
- */
-export function temperaturKurve(werte: ReadonlyArray<number | null>, breite: number, hoehe: number, rand = 6): Kurve | null {
+/** Maßstab der Temperaturkurve: immer mit 0 °C, mindestens 6 K Spanne. null = weniger als zwei bekannte Werte. */
+function kurvenSkala(werte: ReadonlyArray<number | null>, breite: number, hoehe: number, rand: number): { x: (i: number) => number; y: (t: number) => number } | null {
   const bekannt = werte.filter((t): t is number => t !== null && Number.isFinite(t));
   if (bekannt.length < 2) return null;
   let lo = Math.min(0, ...bekannt);
@@ -561,8 +593,35 @@ export function temperaturKurve(werte: ReadonlyArray<number | null>, breite: num
     hi += d;
   }
   const n = werte.length;
-  const y = (t: number) => rand + ((hi - t) / (hi - lo)) * (hoehe - 2 * rand);
-  const x = (i: number) => ((i + 0.5) / n) * breite;
+  return { y: (t: number) => rand + ((hi - t) / (hi - lo)) * (hoehe - 2 * rand), x: (i: number) => ((i + 0.5) / n) * breite };
+}
+
+/**
+ * Tiefster Punkt der Kurve (gleicher Maßstab wie temperaturKurve) — für den Punkt in der Sparkline des Szenen-Streifens.
+ * Bei gleichen Werten der erste; null = keine Kurve.
+ */
+export function tiefsterPunkt(werte: ReadonlyArray<number | null>, breite: number, hoehe: number, rand = 6): { x: number; y: number; t: number } | null {
+  const s = kurvenSkala(werte, breite, hoehe, rand);
+  if (!s) return null;
+  let best = -1;
+  werte.forEach((t, i) => {
+    if (t !== null && Number.isFinite(t) && (best < 0 || t < (werte[best] as number))) best = i;
+  });
+  const t = werte[best] as number;
+  return { x: r1(s.x(best)), y: r1(s.y(t)), t };
+}
+
+/**
+ * Temperaturkurve „jetzt + 12 Std.“ als SVG-Pfade (Breite × Höhe in Einheiten der viewBox). Punkte in der Mitte jeder Stunde,
+ * glatte Linie ohne Überschwinger (monotone kubische Interpolation, Fritsch–Carlson): sie zeigt nie eine Spitze, die die
+ * Stundenwerte nicht haben. Maßstab immer mit 0 °C und mindestens 6 K Spanne (kleine Schwankungen wirken nicht dramatisch).
+ * null = weniger als zwei bekannte Werte (dann keine Kurve).
+ */
+export function temperaturKurve(werte: ReadonlyArray<number | null>, breite: number, hoehe: number, rand = 6): Kurve | null {
+  const s = kurvenSkala(werte, breite, hoehe, rand);
+  if (!s) return null;
+  const { x, y } = s;
+  const n = werte.length;
   const nullY = r1(y(0));
   // zusammenhängende Stücke bekannter Werte
   const stuecke: { x: number; y: number }[][] = [];
@@ -1078,4 +1137,149 @@ export function erledigtHeute(ops: ReadonlyArray<{ property_id: string; started_
     if (t.j === j.j && t.mo === j.mo && t.t === j.t) out.add(o.property_id);
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------- Heute-Nacht Stufe 2 (02.12.2026)
+// Alex 02.12.: Bei Dauerfrost ohne Neuschnee steht jeden Tag „Glätte möglich“ — richtig, aber Rauschen. Die Karte sagt darum,
+// WELCHE Lage es ist (Lage-Art vom Server), verbindet sie mit dem, was vor Ort heute schon erledigt bzw. kontrolliert wurde,
+// schlägt bei großer Kälte passende Streumittel vor und wird lebendiger (Szenen-Streifen mit Temperaturverlauf). Gleiche
+// Regeln wie die App (WinterDex mobile/src/lib/heuteNacht.ts).
+
+/** Lage-Art der Karte — null ohne Server-Detail bzw. bei zu altem Stand (offline > 12 Std., wie die Art-Zeile). */
+export function lageArtZeile(d: Pick<HeuteNacht, 'lage_art'>, zuAlt = false): HnLageArt | null {
+  return zuAlt ? null : d.lage_art;
+}
+
+/** Szene des Streifens (dekorativ): was heute Nacht das Wetter prägt. */
+export type HnSzene = 'schnee' | 'naesse' | 'reif' | 'sterne' | 'frost' | 'ruhig';
+const SZ_SCHNEE: ReadonlySet<string> = new Set(['s', 'n']);
+const SZ_NASS: ReadonlySet<string> = new Set(['w', 'u', 'q', 'r', 'p']);
+
+/**
+ * Szene aus Glätte-Art, Lage-Art und den nächsten 12 Stunden (Vorrang von oben):
+ *   schnee  Glätte-Art s/n oder eine Stunde Schnee/Schneeregen ab „möglich“ · naesse  Glätte-Art w/u/q/r/p oder Lage-Art
+ *   „Schmelzwasser“ · Reif bei klarer Nacht: nachts sterne, tagsüber reif · reif  Reif, Luft feucht · frost  trockener Frost
+ *   oder bestehende Glätte · sonst nachts und trocken sterne, sonst ruhig (keine Teilchen — nie Sterne zu Regen).
+ * Nacht = Ortszeit des Betriebs (istNacht, wie das Trocken-Symbol der Spalten).
+ */
+export function szeneArt(d: Pick<HeuteNacht, 'glaette' | 'lage_art' | 'stunden'>, jetzt: number, tz: string): HnSzene {
+  const g = d.glaette?.g ?? null;
+  const naechste = d.stunden
+    .filter((s) => {
+      const t = Date.parse(s.ts);
+      return Number.isFinite(t) && t + STUNDE_MS > jetzt;
+    })
+    .slice(0, 12);
+  if ((g && SZ_SCHNEE.has(g)) || naechste.some((s) => (s.art === 'schnee' || s.art === 'schneeregen') && (s.ampel ?? 0) >= 1)) return 'schnee';
+  if ((g && SZ_NASS.has(g)) || d.lage_art?.k === 't') return 'naesse';
+  const o = ortsTeile(jetzt, tz);
+  const nacht = istNacht(o.mo, o.h * 60 + o.mi);
+  if (g === 'k') return nacht ? 'sterne' : 'reif';
+  if (g === 'm') return 'reif';
+  if (g === 'f' || d.lage_art?.k === 'b') return 'frost';
+  const trocken = naechste.length > 0 && naechste.every((s) => s.art === 'trocken');
+  return nacht && trocken ? 'sterne' : 'ruhig';
+}
+
+/**
+ * Läuft die Animation? Nur im Bild, nur bei sichtbarem Tab, nie bei „Bewegung reduzieren“ (prefers-reduced-motion). Die
+ * Animation selbst ist endlich (3 Durchläufe à 4 s, index.css) und startet nur neu, wenn die Karte wieder sichtbar wird
+ * oder die Szene wechselt.
+ */
+export function szeneLaeuft(z: { sichtbar: boolean; tabSichtbar: boolean; reduziert: boolean }): boolean {
+  return z.sichtbar && z.tabSichtbar && !z.reduziert;
+}
+
+const ABSTUMPFEND = ['Splitt', 'Granulat'] as const;
+const TAUEND = ['Salz', 'Sole'] as const;
+const VORGABEN = 'Örtliche Vorgaben zu Streumitteln beachten.';
+/**
+ * Vorschlag unter dem Streumittel-Hinweis des Servers (nur wenn er da ist, d. h. Tiefstwert ≤ −8 °C): Bezug auf die
+ * Streumittel, die der Betrieb hinterlegt hat (org.streumittel_aus = ausgeblendete; null = unbekannt). Abstumpfend = Splitt,
+ * Granulat; tauend = Salz, Sole. Keine Rechtsaussage — nur der Hinweis auf örtliche Vorgaben.
+ */
+export function streuVorschlag(streuDa: boolean, aus: readonly string[] | null | undefined): string | null {
+  if (!streuDa) return null;
+  const unbekannt = `Vorschlag: abstumpfende Mittel wie Splitt oder Sand bereithalten. ${VORGABEN}`;
+  if (!aus) return unbekannt;
+  const weg = new Set(aus);
+  const abst = ABSTUMPFEND.filter((m) => !weg.has(m));
+  const tau = TAUEND.filter((m) => !weg.has(m));
+  if (abst.length) return `Bei dir hinterlegt: ${abst.join(' und ')} – damit gezielt nachstreuen. ${VORGABEN}`;
+  const rest = 'für diese Kälte abstumpfende Mittel wie Splitt oder Sand bereithalten.';
+  if (tau.length === 2) return `Bei dir sind nur Salz und Sole hinterlegt – ${rest} ${VORGABEN}`;
+  if (tau.length === 1) return `Bei dir ist nur ${tau[0]} hinterlegt – ${rest} ${VORGABEN}`;
+  return unbekannt;
+}
+
+/** Einsatz-Metadaten für den Kontroll-Status (fetchOperationMeta): Aktion und Streumittel optional. */
+export interface HnOp {
+  property_id: string;
+  started_at: string;
+  canceled: boolean;
+  action?: string | null;
+  grit_material?: string | null;
+}
+export interface HnKontrollStand {
+  /** betroffene Objekte (Ampel ≥ 1) */
+  betroffen: number;
+  /** davon heute mit (nicht storniertem) Einsatz */
+  erledigt: number;
+  /** nach dem jeweils LETZTEN Einsatz heute: gestreut (auch geräumt + gestreut), nur geräumt, kontrolliert ohne Maßnahme */
+  gestreut: number;
+  geraeumt: number;
+  kontrolliert: number;
+  strecken: number;
+}
+
+/**
+ * Kontroll-Status der betroffenen Objekte: heute = Ortstag des Betriebs ab 00:00 (nie toISOString), rund um die Uhr — gleich wie
+ * die App (Team-Lead 02.12.: beide zeigen dasselbe; die frühere Tagesgrenze 04:00–14:59 von erledigtHeute gilt hier nicht). Je
+ * Objekt zählt der LETZTE Einsatz heute. null = nichts zu sagen (keine Einsätze geladen, keine betroffenen Objekte).
+ */
+export function kontrollStand(d: HeuteNacht, ops: ReadonlyArray<HnOp> | null | undefined, jetzt: number, tz: string): HnKontrollStand | null {
+  if (!ops) return null;
+  const b = betroffen(d);
+  if (!b.objekte.length) return null;
+  const ziel = new Set(b.objekte);
+  const j = ortsTeile(jetzt, tz);
+  const letzter = new Map<string, { at: number; aktion: string | null }>();
+  for (const o of ops) {
+    if (o.canceled || !ziel.has(o.property_id)) continue;
+    const ms = Date.parse(o.started_at);
+    if (!Number.isFinite(ms) || ms > jetzt + 60_000) continue;
+    const t = ortsTeile(ms, tz);
+    if (t.j !== j.j || t.mo !== j.mo || t.t !== j.t) continue;
+    const alt = letzter.get(o.property_id);
+    if (!alt || alt.at < ms) letzter.set(o.property_id, { at: ms, aktion: typeof o.action === 'string' ? o.action : null });
+  }
+  const st: HnKontrollStand = { betroffen: b.objekte.length, erledigt: letzter.size, gestreut: 0, geraeumt: 0, kontrolliert: 0, strecken: b.strecken };
+  for (const x of letzter.values()) {
+    if (x.aktion === 'gritted' || x.aktion === 'cleared_gritted') st.gestreut++;
+    else if (x.aktion === 'cleared') st.geraeumt++;
+    else if (x.aktion === 'checked_no_action') st.kontrolliert++;
+  }
+  return st;
+}
+
+/**
+ * Zeile für den Chef: „7 von 12 betroffenen Objekten heute erledigt oder kontrolliert“ (alle: „Alle 12 betroffenen Objekte
+ * heute erledigt ✓“) und darunter „4 gestreut · 2 geräumt · 1 kontrolliert ohne Maßnahme“ (nur Teile > 0). Noch keines
+ * erledigt → null (dann wie bisher „Betroffen: …“).
+ */
+export function kontrollZeile(st: HnKontrollStand): { zeile: string; unter: string | null; alle: boolean } | null {
+  if (!st.erledigt || !st.betroffen) return null;
+  const alle = st.erledigt >= st.betroffen;
+  const str = st.strecken ? ` · ${st.strecken} ${st.strecken === 1 ? 'Strecke' : 'Strecken'} betroffen` : '';
+  const zeile = alle
+    ? st.betroffen === 1
+      ? `Das betroffene Objekt ist heute erledigt ✓${str}`
+      : `Alle ${st.betroffen} betroffenen Objekte heute erledigt ✓${str}`
+    : `${st.erledigt} von ${st.betroffen} betroffenen Objekten heute erledigt oder kontrolliert`;
+  const teile = [
+    st.gestreut ? `${st.gestreut} gestreut` : '',
+    st.geraeumt ? `${st.geraeumt} geräumt` : '',
+    st.kontrolliert ? `${st.kontrolliert} kontrolliert ohne Maßnahme` : '',
+  ].filter(Boolean);
+  return { zeile, unter: teile.length ? teile.join(' · ') : null, alle };
 }

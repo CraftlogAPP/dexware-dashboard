@@ -60,8 +60,8 @@ const az = HN.artZeile(d);
 check('Art-Zeile: Titel, Umfang, Satz vom Server', az?.titel === 'Reif, Luft feucht' && az.umfang === 'stellenweise' && az.satz === d.glaette.satz, az);
 check('Erklärung: „Stellenweise: an einzelnen Stellen wie Brücken, Schatten und Senken.“', HN.umfangErklaerung(d) === 'Stellenweise: an einzelnen Stellen wie Brücken, Schatten und Senken.' && HN.umfangErklaerung(d, 'verbreitet') === 'Verbreitet: auf allen ungestreuten Flächen.');
 const vl = HN.verlauf(d, JETZT, TZ);
-check('Verlauf 19:32: „bis 20:00“ Trockener Frost · „20:00–23:00“ Reif bei klarer Nacht · „ab 23:00“ Reif, Luft feucht (Wiener Zeit)',
-  vl.map((z) => `${z.zeit}|${z.titel}`).join(' / ') === 'bis 20:00|Trockener Frost / 20:00–23:00|Reif bei klarer Nacht / ab 23:00|Reif, Luft feucht', vl.map((z) => `${z.zeit}|${z.titel}`));
+check('Verlauf 19:32: „bis 20:00“ Frost ohne Niederschlag · „20:00–23:00“ Reif bei klarer Nacht · „ab 23:00“ Reif, Luft feucht (Wiener Zeit)',
+  vl.map((z) => `${z.zeit}|${z.titel}`).join(' / ') === 'bis 20:00|Frost ohne Niederschlag / 20:00–23:00|Reif bei klarer Nacht / ab 23:00|Reif, Luft feucht', vl.map((z) => `${z.zeit}|${z.titel}`));
 check('Werte-Zeile vom Server unverändert („klar · windstill“)', vl.every((z) => /klar · windstill$/.test(z.werte)), vl.map((z) => z.werte));
 const spaet = HN.verlauf(d, Date.parse('2026-12-01T23:10:00Z'), TZ);
 check('00:10: nur noch die laufende Phase, „nächste Stunden“', spaet.length === 1 && spaet[0].zeit === 'nächste Stunden' && spaet[0].g === 'm', spaet);

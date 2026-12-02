@@ -7,11 +7,14 @@
 //             reif (Alex' Bildschirmfoto 30.11.) | unbekannt (Stufe unbekannt, halbe Werte) | leer (Stand da, keine
 //             Stundenwerte) | fehler (Abruf gescheitert); &hell=1 = helle Tokens (01.12.) | frost (Wetter-Detail 01.12.:
 //             echte Vorhersage einer AT-Zelle heute Abend, −12 °C, klar — Glätte-Art, Verlauf, Streumittel) | frost-vorher
-//             (derselbe Lauf ohne Glätte-Art, wie bisher)
+//             (derselbe Lauf ohne Glätte-Art, wie bisher) | Stufe 2 (02.12., Lage-Art, Kontroll-Status, Szenen-Streifen; auf
+//             Grundlage derselben echten Vorhersage, Zeiten verschoben): bestand (06:40, Dauerfrost, Altschnee, 3 von 4
+//             kontrolliert) | tauen (15:32, Schmelzwasser) | neuschnee (21:32, Schnee + Altschnee) | reif-klar (19:32, nur
+//             Reif, klare Nacht) | plus (11:00, Plusgrade, ruhig); &streu=salz (Standard: nur Salz/Sole) | splitt | unbekannt
 import { APPS } from '../apps/registry';
 import { WifiOff } from 'lucide-react';
 import { HeuteNachtKarte, KarteOhneWerte } from '../winterdex/HeuteNacht';
-import { heuteNachtLesen, type HeuteNacht } from '../winterdex/heuteNachtDaten';
+import { heuteNachtLesen, kontrollStand, uhrzeit, type HeuteNacht, type HnKontrollStand, type HnLageArt, type HnOp } from '../winterdex/heuteNachtDaten';
 import { WetterVerlauf } from '../winterdex/WetterZeitleiste';
 import { WetterGuideTeil } from '../winterdex/GlaetteFruehwarnung';
 import { belegLesen, type WetterBeleg } from '../winterdex/wetterBeleg';
@@ -24,7 +27,158 @@ const ABEND = Date.parse('2026-11-25T21:32:00Z');
 /** 26.11.2026 09:40 Ortszeit */
 const VORMITTAG = Date.parse('2026-11-26T08:40:00Z');
 
-function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: number | null; erledigt: Set<string> | null } {
+const H = 3_600_000;
+const VOR_ORT = 'Ob dort noch Eis liegt, kann keine App aus der Ferne wissen – das zeigt nur die Kontrolle vor Ort.';
+/** Alle Zeitpunkte der Probe um `ms` verschieben (dieselbe echte Vorhersage zu einer anderen Uhrzeit ansehen). */
+function verschoben(d: HeuteNacht, ms: number): HeuteNacht {
+  const s = (iso: string) => new Date(Date.parse(iso) + ms).toISOString();
+  return {
+    ...d,
+    stand_at: d.stand_at ? s(d.stand_at) : null,
+    stunden: d.stunden.map((x) => ({ ...x, ts: s(x.ts) })),
+    glaette: d.glaette ? { ...d.glaette, phasen: d.glaette.phasen.map((p) => ({ ...p, von: s(p.von), bis: s(p.bis) })) } : null,
+  };
+}
+/** Lage-Satz wie der Server („Kein Niederschlag, Tiefstwert ca. −12 °C gegen 05:00.“) aus den ersten 12 Stunden. */
+function trockenSatz(d: HeuteNacht, zusatz = ''): string {
+  const z = d.stunden.slice(0, 12).filter((x) => x.t !== null);
+  const m = z.reduce((a, b) => ((b.t as number) < (a.t as number) ? b : a), z[0]);
+  const t = Math.round(m.t as number);
+  return `Kein Niederschlag, Tiefstwert ca. ${t < 0 ? '−' : ''}${Math.abs(t)} °C gegen ${uhrzeit(Date.parse(m.ts), TZ)}${zusatz}.`;
+}
+/** Stufe 2: Probe + Lage-Art + Änderungen je Zustand (bestand, tauen, neuschnee, reif-klar, plus) */
+function stufe2(zustand: string): { d: HeuteNacht; jetzt: number; ops: HnOp[] | null } {
+  const basis = heuteNachtLesen(HN_PROBE_FROST)!;
+  const ids = basis.je_ort.map((o) => o.ref_id);
+  const phase = (von: string, bis: string, g: string, titel: string, umfang: 'stellenweise' | 'verbreitet' | null, werte: string) => ({ von, bis, g, titel, umfang, werte });
+  if (zustand === 'bestand') {
+    // 06:40 Ortszeit: Dauerfrost seit 4 Tagen, Altschnee vom 26.11., trocken — 3 von 4 betroffenen heute schon kontrolliert/gestreut.
+    // Dieselbe echte Vorhersage ab 06:00 (die Stunden davor sind dann vorbei)
+    const d = structuredClone(basis);
+    d.stand_at = '2026-12-02T05:27:24+00:00';
+    d.stunden = d.stunden.slice(11).map((x) => ({ ...x, grund: 'f' }));
+    d.glaette = {
+      ...d.glaette!,
+      g: 'f',
+      titel: 'Frost ohne Niederschlag',
+      umfang: 'stellenweise',
+      satz: 'Glatt vor allem an nassen Stellen wie Rinnen, Schatten, Brücken und Tropfstellen.',
+      phasen: [phase(d.stunden[0].ts, d.stunden[12].ts, 'f', 'Frost ohne Niederschlag', 'stellenweise', '−12 bis −8 °C · Luft trocken (Taupunkt-Abstand ca. 4 K) · klar · windstill')],
+    };
+    d.lage = { ...d.lage, satz: trockenSatz(d) };
+    d.morgen = { ...d.morgen, erwartet: null, grund: null, gesendet_at: '2026-12-02T01:45:00Z' };
+    const la: HnLageArt = {
+      k: 'b',
+      titel: 'Bestehende Glätte',
+      satz: 'Kein Neuschnee erwartet, Dauerfrost seit 4 Tagen – wo noch Eis oder Altschnee vom 26.11. liegt, bleibt es glatt. Kontrollieren und gezielt nachstreuen.',
+      grundlage: 'Grundlage: Schneefall am 26.11. (ca. 3–10 cm) · seither tagsüber höchstens +3 °C · Dauerfrost seit 4 Tagen · Messstation ca. 5 km entfernt: 5 cm Schnee.',
+      vor_ort: VOR_ORT,
+      f: 4,
+    };
+    d.lage_art = la;
+    const op = (i: number, at: string, action: string, grit_material: string | null): HnOp => ({ property_id: ids[i], started_at: at, canceled: false, action, grit_material });
+    return {
+      d,
+      jetzt: Date.parse('2026-12-02T05:40:00Z'),
+      ops: [op(0, '2026-12-02T05:10:00Z', 'checked_no_action', null), op(1, '2026-12-02T04:40:00Z', 'gritted', 'Salz'), op(2, '2026-12-02T05:25:00Z', 'cleared_gritted', 'Splitt')],
+    };
+  }
+  if (zustand === 'tauen') {
+    // 15:32: nachmittags noch +2 °C, ab ca. 19:00 Frost — Schmelzwasser von Altschnee kann überfrieren
+    const d = verschoben(basis, 20 * H);
+    const temps = [2.4, 2.0, 1.3, 0.6, 0.1, -0.4, -0.9, -1.3, -1.8, -2.2, -2.5, -2.8];
+    d.stunden = d.stunden.map((x, i) => ({ ...x, t: temps[i] ?? -3, ampel: i < 4 ? 0 : 1, grund: i < 4 ? 'b' : 'f' }));
+    d.ampel_gesamt = 1;
+    d.glaette = {
+      ...d.glaette!,
+      g: 'f',
+      titel: 'Frost ohne Niederschlag',
+      umfang: 'stellenweise',
+      satz: 'Ab ca. 19:00 – glatt vor allem an nassen Stellen wie Rinnen, Schatten, Brücken und Tropfstellen.',
+      streu: null,
+      phasen: [
+        phase(d.stunden[0].ts, d.stunden[4].ts, 'b', 'Plusgrade', null, '+1 bis +2 °C · Luft feucht (Taupunkt-Abstand ca. 2 K) · teils bewölkt · windstill'),
+        phase(d.stunden[4].ts, d.stunden[12].ts, 'f', 'Frost ohne Niederschlag', 'stellenweise', '−3 bis 0 °C · Luft feucht (Taupunkt-Abstand ca. 2 K) · klar · windstill'),
+      ],
+    };
+    d.lage = { ...d.lage, satz: trockenSatz(d) };
+    d.morgen = { ...d.morgen, erwartet: 'nein', grund: null };
+    d.lage_art = {
+      k: 't',
+      titel: 'Schmelzwasser kann überfrieren',
+      satz: 'Tagsüber Tauwetter, danach wieder Frost – Schmelzwasser von Eis und Altschnee vom 26.11. kann überfrieren. Kontrollieren und gezielt nachstreuen.',
+      grundlage: 'Grundlage: Schneefall am 26.11. (ca. 8–17 cm) · seither tagsüber höchstens +2 °C.',
+      vor_ort: VOR_ORT,
+      f: null,
+    };
+    return { d, jetzt: Date.parse('2026-12-02T14:32:00Z'), ops: null };
+  }
+  if (zustand === 'neuschnee') {
+    // 21:32: Schneefall ab ca. 23:00, dazu Altschnee vom 26.11.
+    const d = verschoben(basis, 26 * H);
+    d.stunden = d.stunden.map((x, i) => {
+      const schnee = i >= 2 && i <= 9;
+      return {
+        ...x,
+        t: schnee ? -2.4 - (i % 3) * 0.3 : (x.t ?? -3) / 3,
+        mm: schnee ? 0.6 + (i % 2) * 0.3 : 0,
+        art: schnee ? 'schnee' : 'trocken',
+        schnee_cm: schnee ? [0.4 + (i % 2) * 0.2, 0.8 + (i % 2) * 0.3] : null,
+        ampel: schnee ? 2 : 1,
+        grund: schnee ? 's' : 'f',
+      };
+    });
+    d.ampel_gesamt = 2;
+    d.glaette = {
+      ...d.glaette!,
+      g: 's',
+      titel: 'Schneeglätte',
+      umfang: 'verbreitet',
+      satz: 'Ab ca. 23:00 – glatt auf allen ungeräumten Flächen.',
+      streu: null,
+      phasen: [
+        phase(d.stunden[0].ts, d.stunden[2].ts, 'f', 'Frost ohne Niederschlag', 'stellenweise', 'ca. −1 °C · Luft feucht (Taupunkt-Abstand ca. 1 K) · bewölkt · windstill'),
+        phase(d.stunden[2].ts, d.stunden[10].ts, 's', 'Schneeglätte', 'verbreitet', '−3 bis −2 °C · Luft sehr feucht (Taupunkt-Abstand unter 1 K) · bewölkt · Wind bis ca. 15 km/h'),
+        phase(d.stunden[10].ts, d.stunden[12].ts, 'f', 'Frost ohne Niederschlag', 'stellenweise', 'ca. −1 °C · Luft feucht (Taupunkt-Abstand ca. 2 K) · bewölkt · windstill'),
+      ],
+    };
+    d.lage = { ...d.lage, satz: `Schneefall ab ca. ${uhrzeit(Date.parse(d.stunden[2].ts), TZ)}, bis ${uhrzeit(Date.parse(d.stunden[10].ts), TZ)} ca. 3–6 cm.` };
+    d.je_ort = d.je_ort.map((o) => ({ ...o, ampel: 2 }));
+    d.morgen = { ...d.morgen, erwartet: 'ja', grund: 'Neuschnee ca. 3–6 cm bis 08:00' };
+    d.lage_art = {
+      k: 'bn',
+      titel: 'Bestehende und neue Glätte',
+      satz: 'Dazu: wo noch Eis oder Altschnee vom 26.11. liegt, bleibt es glatt.',
+      grundlage: 'Grundlage: Schneefall am 26.11. (ca. 3–10 cm) · seither tagsüber höchstens +2 °C.',
+      vor_ort: VOR_ORT,
+      f: null,
+    };
+    return { d, jetzt: Date.parse('2026-12-02T20:32:00Z'), ops: null };
+  }
+  if (zustand === 'plus') {
+    // 11:00: Plusgrade, trocken — keine Glätte-Art, keine Lage-Art, Streifen ruhig (nur Temperaturverlauf)
+    const d = verschoben(basis, 16 * H);
+    d.stunden = d.stunden.map((x, i) => ({ ...x, t: 6 - i * 0.25, ampel: 0, art: 'trocken', mm: 0, grund: 'b' }));
+    d.ampel_gesamt = 0;
+    d.je_ort = d.je_ort.map((o) => ({ ...o, ampel: 0 }));
+    d.glaette = { ...d.glaette!, g: null, titel: null, umfang: null, satz: null, streu: null, phasen: [phase(d.stunden[0].ts, d.stunden[12].ts, 'b', 'Plusgrade', null, '+3 bis +6 °C · Luft trocken (Taupunkt-Abstand ca. 5 K) · teils bewölkt · Wind bis ca. 10 km/h')] };
+    d.lage = { satz: trockenSatz(d), betroffen_orte: '0 von 4' };
+    d.morgen = { ...d.morgen, erwartet: 'nein', grund: null };
+    d.lage_art = null;
+    return { d, jetzt: Date.parse('2026-12-02T10:00:00Z'), ops: null };
+  }
+  // reif-klar: die echte Vorhersage 19:32 — Reif bei klarer Nacht, kein Niederschlag, keine Altschnee-Grundlage
+  const d = structuredClone(basis);
+  d.glaette = { ...d.glaette!, g: 'k', titel: 'Reif bei klarer Nacht', satz: 'Ab ca. 20:00 – Flächen kühlen stärker aus als die Luft, glatt vor allem auf Brücken und freien Flächen.' };
+  d.lage_art = { k: 'n', titel: 'Neue Glätte', satz: 'Nur Reif möglich, kein Niederschlag erwartet – kontrollieren und gezielt streuen.', grundlage: null, vor_ort: VOR_ORT, f: null };
+  return { d, jetzt: Date.parse('2026-12-01T18:32:00Z'), ops: null };
+}
+
+function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: number | null; erledigt: Set<string> | null; kontrolle?: HnKontrollStand | null } {
+  if (['bestand', 'tauen', 'neuschnee', 'reif-klar', 'plus'].includes(zustand)) {
+    const s = stufe2(zustand);
+    return { d: s.d, jetzt: s.jetzt, offline: null, erledigt: null, kontrolle: kontrollStand(s.d, s.ops, s.jetzt, TZ) };
+  }
   if (zustand === 'frost' || zustand === 'frost-vorher') {
     // Wetter-Detail: echte Vorhersage 01.12.2026 (Lauf 18:27 UTC), 5 Minuten danach angesehen
     const d = heuteNachtLesen(zustand === 'frost' ? HN_PROBE_FROST : HN_PROBE_FROST_VORHER)!;
@@ -59,7 +213,7 @@ function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: numbe
     case 'gruen':
       d.stunden = d.stunden.map((s) => ({ ...s, ampel: 0, art: 'trocken', mm: 0, schnee_cm: null, t: (s.t ?? 0) + 4 }));
       d.ampel_gesamt = 0;
-      d.lage = { satz: 'Trocken, Tiefstwert ca. 2 °C gegen 06:00.', betroffen_orte: '0 von 3' };
+      d.lage = { satz: 'Kein Niederschlag, Tiefstwert ca. 2 °C gegen 06:00.', betroffen_orte: '0 von 3' };
       d.je_ort = d.je_ort.map((o) => ({ ...o, ampel: 0 }));
       d.amtlich = [];
       d.morgen = { ...d.morgen, erwartet: 'nein', grund: null };
@@ -102,7 +256,7 @@ function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: numbe
       d.stand_at = '2026-11-26T15:57:00Z';
       d.stunden = d.stunden.map((s, i) => (i < 12 ? { ...s, ampel: 0, art: 'trocken', mm: 0, schnee_cm: null } : s));
       d.ampel_gesamt = 0;
-      d.lage = { satz: 'Trocken, Tiefstwert ca. −1 °C gegen 04:00.', betroffen_orte: '0 von 3' };
+      d.lage = { satz: 'Kein Niederschlag, Tiefstwert ca. −1 °C gegen 04:00.', betroffen_orte: '0 von 3' };
       d.je_ort = d.je_ort.map((o) => ({ ...o, ampel: 0 }));
       d.amtlich = [];
       d.morgen = { ...d.morgen, erwartet: 'ja', grund: 'Schneefall ab ca. 06:00, bis 10:00 ca. 1–3 cm' };
@@ -176,7 +330,7 @@ function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: numbe
         grund: null,
       }));
       d.ampel_gesamt = 1;
-      d.lage = { satz: 'Trocken, Tiefstwert ca. −2 °C gegen 21:00 – Reif möglich.', betroffen_orte: null };
+      d.lage = { satz: 'Kein Niederschlag, Tiefstwert ca. −2 °C gegen 21:00 – Reif möglich.', betroffen_orte: null };
       d.gebiet = { ...d.gebiet, spanne_km: 4 };
       d.je_ort = [1, 2, 3, 4].map((n) => ({ art: 'objekt', ref_id: `d0000000-0000-4000-8000-00000000000${n}`, ampel: 1, grund: null }));
       d.amtlich = [];
@@ -241,7 +395,10 @@ export function WetterVorschau({ params }: { params: URLSearchParams }) {
   const style = { '--accent': app.theme.accent, '--on-accent': app.theme.onAccent, '--bg': app.theme.bg } as React.CSSProperties;
   const zustand = params.get('zustand') ?? 'eisregen';
   const rolle = params.get('rolle') ?? 'owner';
-  const { d, jetzt, offline, erledigt } = hnFuer(zustand);
+  const { d, jetzt, offline, erledigt, kontrolle } = hnFuer(zustand);
+  // Streumittel des Betriebs für den Vorschlag (Stufe 2): Standard „nur Salz und Sole“, splitt = alle an, unbekannt = Spalte fehlt
+  const streu = params.get('streu') ?? 'salz';
+  const streumittelAus = streu === 'unbekannt' ? null : streu === 'splitt' ? [] : ['Splitt', 'Granulat'];
   const belege = BELEGE_PROBE.map(belegLesen).filter((b): b is WetterBeleg => !!b);
   const einsatz = belege.find((b) => b.id === 101)!;
   const fahrt = belege.find((b) => b.run_id)!;
@@ -276,6 +433,8 @@ export function WetterVorschau({ params }: { params: URLSearchParams }) {
               land={zustand === 'de' ? 'DE' : 'AT'}
               rolle={rolle}
               erledigt={erledigt}
+              kontrolle={kontrolle ?? null}
+              streumittelAus={streumittelAus}
               offlineSeit={offline}
               geraete={zustand === 'reif' && GUIDE_DEMO.geraete ? { ...GUIDE_DEMO.geraete, aktiv: 0, gesamt: 1 } : GUIDE_DEMO.geraete}
               links={links}
