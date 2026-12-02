@@ -184,6 +184,7 @@ export const APPS: AppConfig[] = [
     emoji: '🛠️',
     theme: { accent: '#E8C97A', onAccent: '#1c1607', bg: '#13110c' },
     landingUrl: 'https://craftdex.dexware.app',
+    playId: 'com.craftlog.app', // Paketname aus der Zeit vor der Umbenennung (wie Landing apps/craftdex.js)
     revenueCat: 'goog_HmRtYRTtdzfVQSFyGWKUcvJUwEK',
     supabase: {
       url: 'https://hxwnpgnipukomxcuayjl.supabase.co',
@@ -201,6 +202,7 @@ export const APPS: AppConfig[] = [
     emoji: '📄',
     theme: { accent: '#4F9EF8', onAccent: '#03172e', bg: '#0b0c10' },
     landingUrl: 'https://dokudex.dexware.app',
+    playId: 'com.archio.app', // Paketname aus der Zeit vor der Umbenennung (wie Landing apps/dokudex.js)
     revenueCat: 'goog_koiFQGRJsYbLXBOfMsMxEcyKIno',
     supabase: {
       url: 'https://vzofqnhhwfmmsqsjcyhi.supabase.co',
@@ -218,6 +220,7 @@ export const APPS: AppConfig[] = [
     emoji: '🧭',
     theme: { accent: '#3B82F6', onAccent: '#ffffff', bg: '#0a1119' },
     landingUrl: 'https://tourdex.dexware.app',
+    playId: 'com.routelog.app', // Paketname aus der Zeit vor der Umbenennung (wie Landing apps/tourdex.js)
     revenueCat: 'goog_vGPVighPABtAUUCceMEYzkIasxZ',
     supabase: {
       url: 'https://uwchhdhdbjgixdqjtvhr.supabase.co',
@@ -543,6 +546,8 @@ export const APPS: AppConfig[] = [
     // Farben wie die App (Bernstein auf Graphit, PinnDex/mobile)
     theme: { accent: '#F5B544', onAccent: '#1A1305', bg: '#121315' },
     landingUrl: 'https://laufzettel.dexware.app',
+    // seit 02.12.2026 öffentlich bei Google Play → Knopf/QR „App aufs Handy“ in den Ersten Schritten
+    playId: 'com.laufzettel.app',
     supabase: PINNDEX_SUPABASE.url && PINNDEX_SUPABASE.anonKey ? PINNDEX_SUPABASE : undefined,
   },
   {
