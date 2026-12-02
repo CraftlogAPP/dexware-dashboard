@@ -15,6 +15,8 @@ import { quelleFuer, weatherLabel, gritLabel } from '../winterdex/labels';
 import { nachweisZone, zonenHinweis } from '../winterdex/nachweisZeit';
 import {
   GPS_TEXT,
+  DATENSCHUTZ_LINK,
+  IMPRESSUM_LINK,
   WINTERDEX_LINK,
   kennzahlen,
   ladeNachweis,
@@ -89,6 +91,15 @@ function Fuss({ d }: { d?: NachweisDaten }) {
       <a className="kl-marke" href={WINTERDEX_LINK} target="_blank" rel="noopener noreferrer">
         <Snowflake aria-hidden /> Nachweis erstellt mit <b>WinterDex</b>
       </a>
+      <p className="kl-recht">
+        <a href={DATENSCHUTZ_LINK} target="_blank" rel="noopener noreferrer">
+          Datenschutz
+        </a>
+        {' · '}
+        <a href={IMPRESSUM_LINK} target="_blank" rel="noopener noreferrer">
+          Impressum
+        </a>
+      </p>
     </footer>
   );
 }

@@ -200,6 +200,7 @@ console.log('\n[6] Quelltext-Wächter');
   check('Nachweis-Seite: keine Anmeldung, kein Supabase-Client, kein Speicher im Browser', !/AppAuth|createClient|@supabase|localStorage|sessionStorage|indexedDB/.test(seite + daten));
   check('Nachweis-Seite setzt noindex + no-referrer und entfernt canonical', /\['robots', 'noindex, nofollow, noarchive'\]/.test(seite) && /\['referrer', 'no-referrer'\]/.test(seite) && /canonical\?\.remove\(\)/.test(seite));
   check('Fotos/Logo nur über isSafeImgSrc, Fotos ohne Referrer', /e\.fotos\.filter\(isSafeImgSrc\)/.test(seite) && (seite.match(/referrerPolicy="no-referrer"/g) ?? []).length >= 2 && /isSafeImgSrc\(d\.betrieb\.logo\)/.test(seite));
+  check('Fuß: Datenschutz (#kunden-link) und Impressum verlinkt', /href={DATENSCHUTZ_LINK}/.test(seite) && /href={IMPRESSUM_LINK}/.test(seite) && ND.DATENSCHUTZ_LINK.endsWith('datenschutz.html#kunden-link'));
   check('externer Link mit noopener noreferrer', /href={WINTERDEX_LINK} target="_blank" rel="noopener noreferrer"/.test(seite));
   check('Beispieldaten nur im Dev-Server', /const demoLaden = import\.meta\.env\.DEV \? \(\) => import\('\.\/nachweisDemo'\) : null;/.test(seite));
   check('kein console.* in Seite/Daten', !/console\./.test(seite + daten));

@@ -412,6 +412,13 @@ html.kl-seite .bg-decor {
   font-size: 13px;
   text-decoration: none;
 }
+.kl-recht {
+  margin: 10px 0 0;
+  font-size: 12px;
+}
+.kl-recht a {
+  color: var(--kl-muted);
+}
 .kl-marke b {
   color: var(--kl-accent);
 }
