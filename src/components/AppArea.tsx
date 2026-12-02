@@ -79,14 +79,17 @@ function Gate({ app, children, headerAction }: { app: AppConfig; children: React
         )}
         <div className="spacer" />
         {signedIn && headerAction}
-        <Link
-          className="btn ghost small all-dash"
-          to="/"
-          title="Haupteinstieg: alle Dexware-Dashboards"
-        >
-          <LayoutGrid className="i" aria-hidden />
-          <span className="hide-sm">Alle Dashboards</span>
-        </Link>
+        {/* Verbraucher-Apps (Wechselzeit, Mietzeuge): kein Weg in die Dexware-Übersicht der Betriebe */}
+        {!app.privatApp && (
+          <Link
+            className="btn ghost small all-dash"
+            to="/"
+            title="Haupteinstieg: alle Dexware-Dashboards"
+          >
+            <LayoutGrid className="i" aria-hidden />
+            <span className="hide-sm">Alle Dashboards</span>
+          </Link>
+        )}
         <HeaderUser />
       </header>
 

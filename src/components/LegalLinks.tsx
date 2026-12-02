@@ -1,17 +1,18 @@
 // Impressum + Datenschutz auf jeder öffentlich erreichbaren Seite (§ 5 ECG:
-// „leicht und unmittelbar zugänglich“). Die Texte liegen zentral auf dexware.app.
-export function LegalLinks() {
+// „leicht und unmittelbar zugänglich“). Die Texte liegen zentral auf dexware.app — bei Verbraucher-Apps mit eigener
+// Marke (registry privatApp: Wechselzeit, Mietzeuge) auf deren Website (`base`, z. B. https://wechselzeit.dexware.app).
+export function LegalLinks({ base = 'https://dexware.app' }: { base?: string } = {}) {
   return (
     <p className="muted small" style={{ textAlign: 'center', margin: '18px 0 8px' }}>
-      <a href="https://dexware.app/impressum.html" target="_blank" rel="noreferrer">
+      <a href={`${base}/impressum.html`} target="_blank" rel="noreferrer">
         Impressum
       </a>
       {' · '}
-      <a href="https://dexware.app/datenschutz.html" target="_blank" rel="noreferrer">
+      <a href={`${base}/datenschutz.html`} target="_blank" rel="noreferrer">
         Datenschutz
       </a>
       {' · '}
-      <a href="https://dexware.app/agb.html" target="_blank" rel="noreferrer">
+      <a href={`${base}/agb.html`} target="_blank" rel="noreferrer">
         AGB
       </a>
     </p>
