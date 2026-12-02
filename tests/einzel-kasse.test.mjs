@@ -82,8 +82,19 @@ const alleBer = Object.values(E.EINZEL_KASSEN).flatMap((k) => k.stufen.map((s) =
 check('Berechtigungen nie pro/suite/team…/familie_pro/pruefpaket/baumdex_pro/winterdex_…',
   alleBer.every((b) => !['pro', 'suite', 'familie_pro', 'pruefpaket', 'baumdex_pro'].includes(b) && !/^team/.test(b) && !/^winterdex_/.test(b)), alleBer);
 check('Berechtigungen eindeutig', new Set(alleBer).size === alleBer.length);
-check('Stand im Repo: alle Kassen AUS (live false, jede Stufe live false, nachtragOk false)',
-  Object.values(E.EINZEL_KASSEN).every((k) => !k.live && !k.nachtragOk && k.stufen.every((s) => !s.live)));
+check('Stand im Repo: SCHALTER leer → alle Kassen AUS (live false, jede Stufe live false, nachtragOk false)',
+  Object.keys(E.SCHALTER).length === 0 && Object.values(E.EINZEL_KASSEN).every((k) => !k.live && !k.nachtragOk && k.stufen.every((s) => !s.live)));
+{
+  const m = E.mitSchaltern(E.EINZEL_KASSEN, { gurtdex: { live: ['pro', 'teamxl', 'gibtsnicht'], nachtragOk: true } });
+  check('mitSchaltern: Stufen aus der Liste live, App live, nachtragOk; andere Apps unberührt; unbekannte Stufe ignoriert',
+    m.gurtdex.live && m.gurtdex.nachtragOk && m.gurtdex.stufen.map((s) => s.live).join() === 'true,false,true' && !m.toredex.live &&
+      m.gurtdex.stufen.length === 3 && !E.EINZEL_KASSEN.gurtdex.live, m.gurtdex);
+  const leer = E.mitSchaltern(E.EINZEL_KASSEN, { gurtdex: { live: [], nachtragOk: true } });
+  check('mitSchaltern: leere Liste → App aus', !leer.gurtdex.live);
+  check('Runde 1 (gurtdex: pro) → Live-Kasse; Runde-2-Stufen ohne nachtragOk bleiben draußen',
+    E.einzelKonfig('gurtdex', { env: {}, search: '' }, E.mitSchaltern(E.EINZEL_KASSEN, { gurtdex: { live: ['pro', 'team'], nachtragOk: false } }))?.modus === 'live' &&
+      E.stufenZumVerkauf(E.mitSchaltern(E.EINZEL_KASSEN, { gurtdex: { live: ['pro', 'team'], nachtragOk: false } }).gurtdex, 'live').map((s) => s.stufe).join() === 'pro');
+}
 for (const id of Object.keys(ERWARTET)) {
   check(`Stand im Repo: ${id} ohne Bau-Variablen → keine Kasse`, E.einzelKonfig(id, { env: {}, search: '' }) === null);
 }

@@ -11,9 +11,9 @@
 //    suite-status (&app=<kürzel>) rechnet sie in `active`/`app_pro` ein und meldet `app_web` (true/false — dass das Feld da
 //    ist, heißt: der Server kennt den Web-Kauf) und `app_web_stufe`.
 //
-// SCHALTER (alle aus bis zur Einrichtungs-Sitzung, Klickliste):
-//  · EINZEL_KASSEN[<app>].live — Live-Kasse dieser App.
-//  · stufen[].live — Verkauf dieser Stufe.
+// SCHALTER (alle aus bis zur Einrichtungs-Sitzung, Klickliste) — EINE Stelle: Objekt SCHALTER unten.
+//  · <app>: { live: [Stufen, die live verkauft werden], nachtragOk } — daraus ergeben sich EINZEL_KASSEN[<app>].live und
+//    stufen[].live.
 //  · nachtragOk — App-DB-Nachtrag NACHTRAG-WEB-KAUF-2026-12-02.sql im Projekt der App eingespielt (Kontrollzeile
 //    web_kauf_ok = true). Stufen mit `nachtrag: true` (Team-Plätze, AngebotDex, Laufzettel, Wechselzeit) werden live NUR mit
 //    nachtragOk verkauft — sonst käme der Kauf am App-Server nicht an.
@@ -69,11 +69,20 @@ const PRUEF = (kuerzel: string, proLead: string): EinzelKasse => ({
 const NUR_PRO = (kuerzel: string, lead: string): EinzelKasse => ({ kuerzel, live: false, nachtragOk: false, stufen: [ST('pro', 'Pro', lead, false)] });
 
 /**
+ * SCHALTER — HIER umlegen (Klickliste, Einrichtungs-Sitzung). Je App (registry-id): `live` = Stufen, die live verkauft werden;
+ * `nachtragOk` = App-DB-Nachtrag im Projekt der App eingespielt (web_kauf_ok = true). Fehlt die App = alles aus.
+ *   Runde 1 (Pro):   gurtdex: { live: ['pro'], nachtragOk: false },
+ *   Runde 2 (Team):  gurtdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+ * Rückweg: Eintrag entfernen — bestehende Web-Käufe laufen weiter und schalten weiter frei.
+ */
+export const SCHALTER: Record<string, { live: string[]; nachtragOk: boolean }> = {};
+
+/**
  * Einzel-Kassen je App (Schlüssel = id in registry.ts). NICHT hier: WinterDex (eigene Kasse, registry paddleKasse), BaumDex
  * (eigenes Portal), ObjektDex/Ganzjahres-Paket (eigene Runde), Mietzeuge (Einmalkauf je Wohnung, eigener Weg).
  * HausDex hat keinen Bereich im Dashboard — der Server kennt hausdex_pro schon, eine Kasse braucht erst einen Kaufort.
  */
-export const EINZEL_KASSEN: Record<string, EinzelKasse> = {
+const BASIS: Record<string, EinzelKasse> = {
   gurtdex: PRUEF('gurtdex', 'Alle Pro-Funktionen von GurtDex, Team bis 20 Mitarbeiter'),
   toredex: PRUEF('toredex', 'Alle Pro-Funktionen von ToreDex, Team bis 20 Mitarbeiter'),
   geruestdex: PRUEF('geruestdex', 'Alle Pro-Funktionen von GerüstDex, Team bis 20 Mitarbeiter'),
@@ -119,6 +128,24 @@ export const EINZEL_KASSEN: Record<string, EinzelKasse> = {
     stufen: [ST('pro', 'Familie Pro', 'Für beide Eltern der Familie', true)],
   },
 };
+
+/** Schalter auf die Grundtabelle anwenden (rein, für Tests auch mit eigenen Schaltern) */
+export function mitSchaltern(
+  basis: Record<string, EinzelKasse>,
+  schalter: Record<string, { live: string[]; nachtragOk: boolean }>,
+): Record<string, EinzelKasse> {
+  return Object.fromEntries(
+    Object.entries(basis).map(([id, k]) => {
+      const s = Object.prototype.hasOwnProperty.call(schalter, id) ? schalter[id] : null;
+      const an = new Set(s?.live ?? []);
+      const stufen = k.stufen.map((x) => ({ ...x, live: an.has(x.stufe) }));
+      return [id, { ...k, live: stufen.some((x) => x.live), nachtragOk: !!s?.nachtragOk, stufen }];
+    }),
+  );
+}
+
+/** Einzel-Kassen mit den Schaltern oben */
+export const EINZEL_KASSEN: Record<string, EinzelKasse> = mitSchaltern(BASIS, SCHALTER);
 
 /** Einzel-Kasse der App (registry-id) oder null */
 export function einzelKasseFuer(appId: string): EinzelKasse | null {

@@ -202,3 +202,16 @@ Paddle-Ziele laut Paddle-Doku) sowie `style-src 'unsafe-inline'` für die Stile 
 - `PRO_HOW` (Texte an den Gratis-Grenzen, auch Team-Seite) schaltet mit dem Live-Schlüssel automatisch um, ebenso Free-Text
   und Verwalten-Block der Abo-Seite (26.11.2026); weitere Texte, die nur „Android-App“ nennen (Landing, Store-Texte), bei der
   Live-Schaltung mitziehen.
+
+## Einzel-Apps im Browser (02.12.2026, hinter Schaltern — alle aus)
+
+Pro und Team-Stufen jeder Einzel-App über dieselben Paddle-Einträge im RevenueCat-Projekt winterdex (Alex-Go 02.12.2026).
+- Entscheidung und Schalter: `src/lib/einzelKasse.ts` → Objekt `SCHALTER` (je App: verkaufte Stufen, `nachtragOk`).
+- Lage des Kontos (Suite-Server `&app=<kürzel>`, RevenueCat der App, Details im Projekt winterdex): `src/lib/einzelKasseStand.ts`.
+- Abo-Seite: `components/EinzelKaufweg.tsx` (Kasse mit Tarif-Gruppen je Stufe, Hinweis „im Browser gekauft“).
+- Berechtigungen `<kürzel>_<stufe>` (nie `pro`/`suite`/`team…`), Angebote `web_<kürzel>_live` / `web_<kürzel>`, Pakete
+  Pro `$rc_annual`/`$rc_monthly`, sonst `<stufe>_annual`/`<stufe>_monthly`.
+- Kein Doppelkauf: laufendes Play-Abo der App, Pro aus anderer Quelle, schon im Browser gekauft, unklare Lage oder Server
+  ohne Feld `app_web` → keine Kasse. Das Prüf-Paket wird nicht obendrauf auf ein Einzel-Abo aus dem Browser verkauft.
+- Server und Einspiel-Anleitung: dexware-suite `docs/paddle-einzel-2026-12-02.md`. Test: `node tests/einzel-kasse.test.mjs`.
+- Noch ohne Kaufort: Laufzettel und Wechselzeit (Bereich ohne Abo-Seite), HausDex (kein Bereich). Mietzeuge: eigener Weg.
