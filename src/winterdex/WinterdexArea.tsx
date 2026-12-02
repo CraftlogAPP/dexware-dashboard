@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { Building2, CreditCard, FileDown, Gift, LayoutDashboard, MessageSquare, Monitor, Route as RouteIcon, Snowflake, Sprout, Truck, Users } from 'lucide-react';
+import { Building2, CreditCard, FileDown, Gift, LayoutDashboard, Link2, MessageSquare, Monitor, Route as RouteIcon, Snowflake, Sprout, Truck, Users } from 'lucide-react';
 import type { AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
 import { ErrorBoundary } from '../components/ErrorBoundary';
@@ -36,6 +36,7 @@ import { dankeschoenApi } from '../lib/gutschein';
 import { GratisBanner } from './GratisHinweise';
 import { MitteilungenProvider, MitteilungsGlocke } from './MitteilungsCenter';
 import { MitteilungenSeite } from './pages/Mitteilungen';
+import { KundenLinks } from './pages/KundenLinks';
 
 // Abmelde-Rückfrage auf ALLEN WinterDex-Seiten (auch im Dashboard), nicht nur im Außendienst: wartende Einsätze und
 // Fahrten, angefangene Einsätze und eine unterbrochene Aufzeichnung liegen nur auf diesem Gerät.
@@ -124,6 +125,7 @@ export function WinterdexArea({ app }: { app: AppConfig }) {
                 <Route path="bericht" element={<Report />} />
                 {/* Monatsrückblick (02.12.2026): Bild je Monat, PNG zum Herunterladen — Link auf der Übersicht */}
                 <Route path="rueckblick" element={<Rueckblick />} />
+                <Route path="kunden-links" element={<KundenLinks />} />
                 {/* eine Mitteilung öffnet sich als Box über der Seite (MitteilungsCenter.tsx) — keine eigene Detail-Adresse */}
                 <Route path="mitteilungen" element={<MitteilungenSeite />} />
                 <Route path="abo" element={<AboPage />} />
@@ -287,6 +289,9 @@ function Shell() {
         <NavLink to={`${base}/strecken`}><RouteIcon className="i" aria-hidden /> Strecken</NavLink>
         <NavLink to={`${base}/team`}><Users className="i" aria-hidden /> Team</NavLink>
         <NavLink to={`${base}/bericht`}><FileDown className="i" aria-hidden /> Nachweis-PDF</NavLink>
+        {(data?.role === 'owner' || data?.role === 'admin') && (
+          <NavLink to={`${base}/kunden-links`}><Link2 className="i" aria-hidden /> Kunden-Links</NavLink>
+        )}
         <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
         {(dank.data === true || pathname.startsWith(`${base}/dankeschoen`)) && (
           <NavLink to={`${base}/dankeschoen`}><Gift className="i" aria-hidden /> Dein Dankeschön</NavLink>
