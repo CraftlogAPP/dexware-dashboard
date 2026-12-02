@@ -12,6 +12,7 @@ import { OrgGate, OrgProvider, useOrg } from '../components/OrgContext';
 import { AboPage } from '../components/AboPage';
 import { OdProvider, useOd } from './context';
 import { supabaseData } from './data';
+import { rechnungSupabase } from './rechnungDaten';
 import { parseRole } from './types';
 import { Overview } from './pages/Overview';
 import { Properties } from './pages/Properties';
@@ -36,6 +37,10 @@ const ObjekteImport = lazy(() => import('./pages/ObjekteImport').then((m) => ({ 
 // Ganzjahres-Nachweis (WinterDex + ObjektDex in einem PDF) erst beim Öffnen laden (bringt die WinterDex-Anmeldung mit)
 const Jahresnachweis = lazy(() => import('./pages/Jahresnachweis').then((m) => ({ default: m.Jahresnachweis })));
 // Jahresabo-Dankeschön aus WinterDex einlösen (direkt erreichbar, Link auf der Abo-Seite)
+// Rechnung aus dem Leistungsnachweis (Pro) erst beim Öffnen laden (Vorlage + QR-Code)
+const RechnungSeite = lazy(() => import('./pages/Rechnung').then((m) => ({ default: m.RechnungSeite })));
+const RechnungenSeite = lazy(() => import('./pages/Rechnungen').then((m) => ({ default: m.RechnungenSeite })));
+const RechnungEinrichtungSeite = lazy(() => import('./pages/RechnungEinrichtung').then((m) => ({ default: m.RechnungEinrichtungSeite })));
 const CodeEinloesen = lazy(() => import('../components/CodeEinloesen').then((m) => ({ default: m.CodeEinloesen })));
 
 const spinner = (
@@ -85,6 +90,7 @@ function LiveBridge({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () => ({
       data: supabaseData(client, org!.org.id),
+      rechnung: rechnungSupabase(client),
       orgName: org!.org.name,
       role: parseRole(org!.role),
       demo: false,
@@ -143,6 +149,9 @@ export function OdRoutes() {
         <Route path="soll-ist" element={<SollIst />} />
         <Route path="nachweis" element={<Report />} />
         <Route path="jahresnachweis" element={<Lazy><Jahresnachweis /></Lazy>} />
+        <Route path="rechnung" element={<Lazy><RechnungSeite /></Lazy>} />
+        <Route path="rechnungen" element={<Lazy><RechnungenSeite /></Lazy>} />
+        <Route path="rechnungen/firmendaten" element={<Lazy><RechnungEinrichtungSeite /></Lazy>} />
         <Route path="links" element={<Links />} />
         <Route path="team" element={<Team />} />
         <Route path="abo" element={<AboOrHint />} />

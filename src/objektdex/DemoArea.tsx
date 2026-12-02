@@ -6,6 +6,7 @@ import { LayoutGrid } from 'lucide-react';
 import { appIcon, type AppConfig } from '../apps/registry';
 import { OdProvider } from './context';
 import { createDemoStore } from './demo';
+import { rechnungDemo } from './rechnungDaten';
 import { OdRoutes } from './ObjektdexArea';
 import type { OdRole } from './types';
 
@@ -24,6 +25,7 @@ export function DemoArea({ app }: { app: AppConfig }) {
       base: `/app/${app.id}`,
       winterdexDemo: store.winterdex,
       winterdexNachweisDemo: store.winterdexNachweis,
+      rechnung: rechnungDemo(store.orgName),
     }),
     [store, role, app.id],
   );
