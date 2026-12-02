@@ -170,7 +170,7 @@ function PruefpaketVorschau({ appId, fall }: { appId: string; fall: string }) {
   const [konf] = useState<KasseKonfig>(() => ({ modus: 'live', rcKey: `pdl_vorschau_pp_${Date.now()}`, offering: 'web_pruefpaket_live' }));
   const [lade] = useState(() => ppLader());
   const [kauf, setKauf] = useState<GekauftInfo | null>(null);
-  const anz = aboAnzeige(app, FREE, { orgPro: false, bonusUntil: null });
+  const anz = aboAnzeige(app, FREE, { orgPro: false, bonusUntil: null, pruefpaketImBrowser: fall === 'kasse' });
   const email = 'beispiel@betrieb.at';
   const abo = pruefpaketWebAngebot({ serverBereit: true, suiteAktiv: false, aboIn: ['LeiterDex'], unklar: false });
   const n = SUITE_APPS.length;
@@ -182,11 +182,11 @@ function PruefpaketVorschau({ appId, fall }: { appId: string; fall: string }) {
         ) : (
           <div className="card">
             <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-              <h3 style={{ margin: 0 }}>{fall === 'web' ? 'Dexware Suite' : anz.planName}</h3>
+              <h3 style={{ margin: 0 }}>{fall === 'web' ? 'Prüf-Paket (Dexware Suite)' : anz.planName}</h3>
               <span className={`badge${fall === 'web' ? ' green' : ''}`}>{fall === 'web' ? 'aktiv' : 'kostenlose Version'}</span>
             </div>
             <p className="muted" style={{ marginBottom: 0 }}>
-              {fall === 'web' ? `Das Suite-Abo schaltet Pro in allen ${n} Apps der Dexware Suite frei — auch in dieser.` : anz.text}
+              {fall === 'web' ? `Das Prüf-Paket (Dexware Suite) schaltet Pro in allen ${n} Prüf-Apps frei — auch in dieser.` : anz.text}
             </p>
           </div>
         )}
@@ -264,7 +264,7 @@ export default function KaufVorschau() {
         groups={[
           { title: 'LeiterDex Pro', lead: WEB_OFFERS.leiterdex.lead, offer: { ...WEB_OFFERS.leiterdex.pro, link: TEST } },
           {
-            title: 'Dexware Suite',
+            title: 'Prüf-Paket (Dexware Suite)',
             lead: suiteLead(),
             offer: {
               link: TEST,

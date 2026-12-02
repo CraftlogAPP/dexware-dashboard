@@ -47,4 +47,4 @@ export async function memberGate(sb: SupabaseClient, proStand: () => Promise<boo
   return { allowed: proFuerGrenze(await proStand().catch(() => null)), count, limit };
 }
 
-export const MEMBER_GATE_TEXT = `Im Free-Tarif sind max. ${FREE_LIMITS.members} aktive Mitarbeiter möglich. Mit SchutzDex Pro ist die Anzahl unbegrenzt. Pro schließt du in der SchutzDex-App unter „Mehr“ ab oder hier unter „Abo“.`;
+export const MEMBER_GATE_TEXT = `Im Free-Tarif sind max. ${FREE_LIMITS.members} aktive Mitarbeiter möglich. Mit SchutzDex Pro ist die Anzahl unbegrenzt. Pro oder das Prüf-Paket schließt du in der SchutzDex-App unter „Mehr“ ab (hier unter „Abo“ siehst du, wie).`;

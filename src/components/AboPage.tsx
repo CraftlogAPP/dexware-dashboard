@@ -20,6 +20,7 @@ import { aboAnzeige, fmtAboDatum as fmtDate, suiteLead } from '../lib/aboAnzeige
 import { useOrgOptional } from './OrgContext';
 import { KaufDanke, PaddleKasse, type GekauftInfo } from './PaddleKasse';
 import { betriebOhneProKlar, darfKaufen, kasseKonfig, warteAufPro, type KasseKonfig } from '../lib/paddleKasse';
+import { pruefpaketKonfig } from '../lib/pruefpaket';
 import { orgProStand } from '../lib/proStand';
 import { meldeGratisAenderung } from '../winterdex/gratisLage';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -147,6 +148,7 @@ function AboContent({
   onGekauft?: (info: GekauftInfo) => void;
 }) {
   const { app, session } = useAppAuth();
+  const { search: suche } = useLocation();
   // Kauf im Browser (nur wenn für die App eingerichtet): Adressen vorab bauen, damit der Knopf ein echter Link ist.
   const email = session?.user.email;
   // Pro gilt für den Betrieb und hängt am Konto des INHABERS (Server: org_pro_active). Ein Kauf mit dem Konto eines
@@ -168,7 +170,7 @@ function AboContent({
   const proOffer = app.webCheckout?.pro ?? prepared?.pro;
   if (proOffer) groups.push({ title: `${app.name} Pro`, lead: app.webCheckoutLead ?? prepared?.lead ?? 'Alle Pro-Funktionen dieser App', offer: proOffer });
   // Die Suite wird nur in Apps des Suite-Abos angeboten (nicht bei notInSuite/suiteNurBestand).
-  if (app.webCheckout?.suite && inSuite(app)) groups.push({ title: 'Dexware Suite', lead: suiteLead(), offer: app.webCheckout.suite });
+  if (app.webCheckout?.suite && inSuite(app)) groups.push({ title: 'Prüf-Paket (Dexware Suite)', lead: suiteLead(), offer: app.webCheckout.suite });
   // Tarif, Text und Suite-Hinweis (Entscheidung in src/lib/aboAnzeige.ts, geprüft in tests/suite-bestand.test.mjs und
   // tests/paddle-kasse.test.mjs). kasseAn: Kasse eingeschaltet und dieses Konto darf dort kaufen (nicht als Teammitglied) —
   // dann nennt der Free-Text den Kauf hier im Browser und der Verwalten-Block bleibt neutral.
@@ -176,6 +178,8 @@ function AboContent({
     orgPro,
     bonusUntil,
     kasseAn: !!kasse && !!proOffer && !notOwner,
+    // Prüf-Apps: Prüf-Paket auch hier im Browser (Schalter bzw. Sandbox, lib/pruefpaket.ts) — nur für Konten, die kaufen dürfen
+    pruefpaketImBrowser: inSuite(app) && !notOwner && !!pruefpaketKonfig({ env: import.meta.env, search: suche }),
   });
   // Prüf-Paket im Browser gekauft (02.12.2026)? Nur in Prüf-Apps mit Suite vom Suite-Server (nicht aus dem eigenen Projekt):
   // Details aus dem RevenueCat-Projekt winterdex (dort hängt Paddle) — für den Hinweis und „Abo bei Paddle verwalten“.
@@ -259,7 +263,15 @@ function AboContent({
 
       {suiteActive && !info.suite?.active && !webPaket && (
         <div className="info-box">
-          Dein Suite-Abo wurde in einer <b>anderen Dexware-App</b> abgeschlossen
+          {inSuite(app) ? (
+            <>
+              Dein Prüf-Paket (Dexware Suite) wurde in einer <b>anderen Prüf-App</b> abgeschlossen
+            </>
+          ) : (
+            <>
+              Dein Suite-Abo wurde in einer <b>anderen Dexware-App</b> abgeschlossen
+            </>
+          )}
           {info.suiteBackendExpires && (
             <>
               {' '}

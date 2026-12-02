@@ -214,7 +214,9 @@ export function TeamPage() {
             Einladen ist Teil von {app.name} Pro — das Gratis-Paket ist das Solo-Paket.{' '}
             {app.id === 'winterdex'
               ? PRO_HOW
-              : `Pro schließt du in der ${app.name}-App unter „Abo“ ab${inSuite(app) ? ' (mit einem Dexware-Suite-Abo ist es schon dabei)' : ''}.`}
+              : inSuite(app)
+                ? `Pro oder das Prüf-Paket schließt du in der ${app.name}-App unter „Mehr“ ab (mit dem Prüf-Paket ist es in allen Prüf-Apps dabei).`
+                : `Pro schließt du in der ${app.name}-App unter „Abo“ ab.`}
           </p>
         </div>
       )}

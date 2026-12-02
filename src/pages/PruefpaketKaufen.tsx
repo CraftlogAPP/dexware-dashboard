@@ -74,7 +74,7 @@ export function PruefpaketKaufen() {
             <h3>
               <Smartphone className="i" aria-hidden /> In der App (Android)
             </h3>
-            <p className="muted">App laden, anmelden, Kaufseite (Pro) öffnen und „Prüf-Paket (Dexware Suite)“ wählen — bezahlt wird über Google Play.</p>
+            <p className="muted">App laden, anmelden, unter „Mehr“ die Kaufseite (Pro) öffnen und „Prüf-Paket (Dexware Suite)“ wählen — bezahlt wird über Google Play.</p>
             <div className="pp-play">
               {SUITE_APPS.filter((a) => playAdresse(a)).map((a) => (
                 <a key={a.id} href={playAdresse(a)!} target="_blank" rel="noreferrer" title={`${a.name} bei Google Play`}>

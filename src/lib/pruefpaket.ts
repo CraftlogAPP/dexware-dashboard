@@ -109,7 +109,7 @@ export function pruefpaketWebAngebot(stand: PruefpaketStand | null | undefined):
     return {
       zeigen: false,
       grund: 'abo',
-      text: `An deinem Konto läuft schon ein Abo für ${n} (Google Play). Damit du nicht doppelt zahlst, gibt es das Prüf-Paket im Browser nur ohne laufendes Abo: Kündige dein Abo bei Google Play – sobald es abgelaufen ist, kannst du das Prüf-Paket hier kaufen. Fragen dazu: support@dexware.app.`,
+      text: `An deinem Konto läuft schon ein Abo für ${n} (Google Play). Damit du nicht doppelt zahlst, gibt es das Prüf-Paket im Browser nur ohne laufendes Abo. So wechselst du: Kündige dein Abo bei Google Play (Play Store → Profilbild → Zahlungen & Abos → Abos) – sobald es abgelaufen ist, kannst du das Prüf-Paket hier kaufen. Oder wähle das Prüf-Paket gleich in der App (Reiter „Mehr“ → Kaufseite) und kündige danach dein bisheriges Abo bei Google Play. Fragen dazu: support@dexware.app.`,
     };
   }
   if (!stand.serverBereit) return { zeigen: false, grund: 'server', text: null };

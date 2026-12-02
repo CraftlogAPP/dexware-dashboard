@@ -72,6 +72,6 @@ export const LEITERDEX_VOR_ORT: PruefConfig = {
   })),
   defaultSeverity: 'amber',
   freeUnits: FREE_LADDERS,
-  proHow: 'Pro schließt du in der LeiterDex-App unter „Abo“ ab. Fragen dazu? Schreib uns an support@dexware.app.',
+  proHow: 'Pro oder das Prüf-Paket schließt du in der LeiterDex-App unter „Mehr“ ab. Fragen dazu? Schreib uns an support@dexware.app.',
   photoFolders: { inspection: 'inspection', defect: 'defect' },
 };

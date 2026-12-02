@@ -42,9 +42,9 @@ export function fmtAboDatum(iso: string): string {
   return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
-/** Eine Zeile unter „Dexware Suite“ im Web-Kauf (Anzahl aus der registry, seit 26.11.2026: 9 Apps). */
+/** Eine Zeile unter „Prüf-Paket (Dexware Suite)“ im Web-Kauf (Anzahl aus der registry, seit 26.11.2026: 9 Apps). */
 export function suiteLead(): string {
-  return `Pro in allen ${SUITE_APPS.length} Apps der Dexware Suite mit einem Abo`;
+  return `Pro in allen ${SUITE_APPS.length} Prüf-Apps mit einem Abo`;
 }
 
 export function aboAnzeige(
@@ -55,6 +55,8 @@ export function aboAnzeige(
     bonusUntil: string | null;
     /** Paddle-Kasse an UND dieses Konto darf dort kaufen (Inhaber bzw. Konto ohne Betrieb) — dann „hier im Browser“ */
     kasseAn?: boolean;
+    /** Prüf-Paket kann hier im Browser gekauft werden (Prüf-Apps, lib/pruefpaket.ts) — Free-Text nennt das (02.12.2026) */
+    pruefpaketImBrowser?: boolean;
   },
   jetzt: number = Date.now(),
 ): AboAnzeige {
@@ -71,7 +73,7 @@ export function aboAnzeige(
   const planName = suiteActive
     ? bestand
       ? 'Dexware Suite (Bestandsschutz)'
-      : 'Dexware Suite'
+      : 'Prüf-Paket (Dexware Suite)'
     : proActive
       ? `${app.name} Pro`
       : viaOrg
@@ -80,8 +82,8 @@ export function aboAnzeige(
 
   const text = suiteActive
     ? bestand
-      ? `Dein Suite-Abo aus der Zeit vor der Umstellung am ${SUITE_STICHTAG} gilt hier weiter (Bestandsschutz), solange es ohne Unterbrechung läuft. Neue Suite-Abos umfassen ${app.name} nicht mehr — ${app.name} hat seitdem ein eigenes Abo.`
-      : `Das Suite-Abo schaltet Pro in allen ${SUITE_APPS.length} Apps der Dexware Suite frei (${suiteAppNamen()}) — auch in dieser.`
+      ? `Dein Suite-Abo aus der Zeit vor der Umstellung am ${SUITE_STICHTAG} gilt hier weiter (Bestandsschutz), solange es ohne Unterbrechung läuft. Das heutige Prüf-Paket (Dexware Suite) umfasst ${app.name} nicht mehr — ${app.name} hat seitdem ein eigenes Abo.`
+      : `Das Prüf-Paket (Dexware Suite) schaltet Pro in allen ${SUITE_APPS.length} Prüf-Apps frei (${suiteAppNamen()}) — auch in dieser.`
     : viaOrg
       ? `Pro gilt für deinen Betrieb — freigeschaltet über das Abo des Inhabers, auf Rechnung, eine Kommunal-Lizenz oder einen Bonus${bonusActive ? ` (Freischaltung/Bonus bis ${fmtAboDatum(org.bonusUntil!)})` : ''}. Ein eigenes Abo ist nicht nötig.`
       : proActive
@@ -90,22 +92,22 @@ export function aboAnzeige(
           : `Dein Pro-Abo für ${app.name} ist aktiv.`
         : !inSuite(app)
           ? org.kasseAn
-            ? `Du nutzt ${app.name} im Free-Tarif. Pro schließt du hier im Browser oder in der ${app.name}-App (Android) ab. ${app.name} ist nicht Teil des Dexware-Suite-Abos – ${app.name} hat ein eigenes Abo.`
-            : `Du nutzt ${app.name} im Free-Tarif. Pro schließt du in der ${app.name}-App am Handy ab (Google Play). ${app.name} ist nicht Teil des Dexware-Suite-Abos – ${app.name} hat ein eigenes Abo.`
+            ? `Du nutzt ${app.name} im Free-Tarif. Pro schließt du hier im Browser oder in der ${app.name}-App (Android) ab. ${app.name} gehört nicht zum Prüf-Paket (Dexware Suite) – ${app.name} hat ein eigenes Abo.`
+            : `Du nutzt ${app.name} im Free-Tarif. Pro schließt du in der ${app.name}-App am Handy ab (Google Play). ${app.name} gehört nicht zum Prüf-Paket (Dexware Suite) – ${app.name} hat ein eigenes Abo.`
           : org.kasseAn
-            ? `Du nutzt ${app.name} im Free-Tarif. Pro schließt du hier im Browser oder in der ${app.name}-App (Android) ab, das Suite-Abo in der ${app.name}-App am Handy (Google Play).`
-            : `Du nutzt ${app.name} im Free-Tarif. Pro oder das Suite-Abo schließt du in der ${app.name}-App am Handy ab (Google Play).`;
+            ? `Du nutzt ${app.name} im Free-Tarif. Pro schließt du hier im Browser oder in der ${app.name}-App (Android) ab, das Prüf-Paket in der ${app.name}-App am Handy (Google Play)${org.pruefpaketImBrowser ? ' oder ebenfalls hier im Browser' : ''}.`
+            : `Du nutzt ${app.name} im Free-Tarif. Pro oder das Prüf-Paket schließt du in der ${app.name}-App am Handy ab (Google Play)${org.pruefpaketImBrowser ? ', das Prüf-Paket auch hier im Browser' : ''}.`;
   const free = !suiteActive && !proActive && !viaOrg;
   const verwalten: AboAnzeige['verwalten'] = current?.store === 'paddle' ? 'paddle' : free && org.kasseAn ? 'neutral' : 'play';
 
   const suiteNichtHierText =
     !suiteActive && info.suiteNichtHier
-      ? `Du hast ein Dexware-Suite-Abo — es gilt aber nicht für ${app.name}: Seit dem ${SUITE_STICHTAG} gehört ${app.name} nicht mehr zum Suite-Abo und hat ein eigenes Abo. Suite-Abos, die am ${SUITE_STICHTAG} schon bestanden, gelten hier weiter, solange sie ohne Unterbrechung laufen. Dein Suite-Abo umfasst ${suiteAppNamen()}. Fragen dazu? Schreib uns an support@dexware.app.`
+      ? `Du hast das Prüf-Paket (Dexware Suite) — es gilt aber nicht für ${app.name}: Seit dem ${SUITE_STICHTAG} gehört ${app.name} nicht mehr dazu und hat ein eigenes Abo. Suite-Abos, die am ${SUITE_STICHTAG} schon bestanden, gelten hier weiter, solange sie ohne Unterbrechung laufen. Dein Prüf-Paket umfasst ${suiteAppNamen()}. Fragen dazu? Schreib uns an support@dexware.app.`
       : null;
 
   const suiteUnklarText =
     !suiteActive && !proActive && !viaOrg && info.suiteBackendUnknown && !app.notInSuite
-      ? `Ob an deinem Konto ein Dexware-Suite-Abo hängt, konnten wir gerade nicht prüfen (Suite-Server nicht erreichbar).${
+      ? `Ob an deinem Konto ${app.suiteNurBestand ? 'ein Dexware-Suite-Abo' : 'ein Prüf-Paket (Dexware Suite)'} hängt, konnten wir gerade nicht prüfen (Suite-Server nicht erreichbar).${
           app.suiteNurBestand
             ? ` Ein Suite-Abo, das am ${SUITE_STICHTAG} schon bestand, gilt in ${app.name} weiter, solange es ohne Unterbrechung läuft.`
             : ''

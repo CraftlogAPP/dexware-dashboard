@@ -39,7 +39,7 @@ export function KaufwegApp({ app, offer, pruefApp = false }: { app: AppConfig; o
     <div className="card buy kaufweg">
       <h3 style={{ marginTop: 0 }}>So schließt du ab</h3>
       <p className="muted" style={{ marginTop: 4 }}>
-        In der <b>{app.name}-App</b> über Google Play: Kaufseite (Pro) öffnen und den Tarif wählen. Das Abo gilt danach auch
+        In der <b>{app.name}-App</b> über Google Play: {pruefApp ? 'unter „Mehr“ die Kaufseite (Pro)' : 'die Kaufseite (Pro)'} öffnen und den Tarif wählen. Das Abo gilt danach auch
         hier im Browser — mit demselben Konto.
       </p>
       <ul className="kaufweg-tarife">
