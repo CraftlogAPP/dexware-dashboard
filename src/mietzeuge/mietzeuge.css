@@ -1,0 +1,656 @@
+/* Mietzeuge — eigene Marke wie App und Website (Mietzeuge/mobile/src/theme.ts, mietzeuge-web/site.css): Petrol = Vertrauen/
+   Beweis, Siegel-Gold als Akzent für „mit Prüfcode“. Hell: warmes Papier, dunkel: tiefes Petrol. Alles unter .mz-scope. */
+
+.mz-scope[data-theme='light'] .app-scope {
+  --bg: #f6f3ec !important;
+  --surface: #ffffff;
+  --surface2: #fbfaf6;
+  --mz-sunk: #efe9dc;
+  --card: #ffffff;
+  --card-solid: #ffffff;
+  --border: #e3dccd;
+  --border-strong: #cfc5b1;
+  --text: #10292b;
+  --muted: #56706f;
+  --accent: #0f766e;
+  --on-accent: #ffffff;
+  --accent-text: #0b5d57;
+  --accent-soft: #d7f2ee;
+  --hover: rgba(16, 41, 43, 0.05);
+  --mz-seal: #f6c453;
+  --mz-seal-deep: #9a6412;
+  --mz-seal-soft: #fcf1d6;
+  --mz-green: #15803d;
+  --mz-green-soft: #dcfce7;
+  --mz-amber: #c2410c;
+  --mz-amber-soft: #ffedd5;
+  --mz-red: #b91c1c;
+  --mz-red-soft: #fee2e2;
+  --shadow: 0 1px 2px rgba(16, 41, 43, 0.06), 0 8px 24px rgba(16, 41, 43, 0.06);
+  --shadow-pop: 0 1px 2px rgba(16, 41, 43, 0.08), 0 24px 48px -16px rgba(16, 41, 43, 0.25);
+  color-scheme: light;
+  color: var(--text);
+  background: var(--bg);
+}
+.mz-scope[data-theme='dark'] .app-scope {
+  --bg: #061416 !important;
+  --surface: #0e2426;
+  --surface2: #0b1d1f;
+  --mz-sunk: #0b2a2c;
+  --card: #0e2426;
+  --card-solid: #0e2426;
+  --border: #1d3e40;
+  --border-strong: #2b5254;
+  --text: #ecfdf9;
+  --muted: #8fb5b0;
+  --accent: #2dd4bf;
+  --on-accent: #04201d;
+  --accent-text: #5eead4;
+  --accent-soft: #0f3b3a;
+  --hover: rgba(236, 253, 249, 0.05);
+  --mz-seal: #f6c453;
+  --mz-seal-deep: #f6c453;
+  --mz-seal-soft: #3a2d0c;
+  --mz-green: #4ade80;
+  --mz-green-soft: #12301f;
+  --mz-amber: #fb923c;
+  --mz-amber-soft: #3a2210;
+  --mz-red: #f87171;
+  --mz-red-soft: #3a1414;
+  color-scheme: dark;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.mz-scope .site-header {
+  background: color-mix(in oklab, var(--bg) 88%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+.mz-scope .brand.brand-eigen > span:not(.brand-sub) {
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+.mz-scope .brand.brand-eigen img {
+  border-radius: 7px;
+}
+.mz-scope .btn {
+  border-radius: 12px;
+}
+.mz-scope .info-box {
+  border-color: color-mix(in oklab, var(--accent) 35%, transparent);
+  background: color-mix(in oklab, var(--accent) 8%, var(--surface));
+  color: var(--text);
+}
+.mz-scope .error-box {
+  border-color: color-mix(in oklab, var(--mz-red) 40%, transparent);
+  background: var(--mz-red-soft);
+  color: var(--mz-red);
+}
+.mz-scope .kpi {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.mz-scope .app-nav a.active {
+  background: var(--accent-soft);
+}
+.mz-scope .modal-card {
+  background: var(--surface);
+}
+
+/* ---------- Seite ---------- */
+.mz-page {
+  max-width: 1080px;
+}
+.mz-narrow {
+  max-width: 820px;
+}
+.mz-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.mz-head h1 {
+  margin-bottom: 2px;
+}
+.mz-head p {
+  margin: 0;
+}
+.mz-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.mz-card {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+  color: var(--text);
+}
+.mz-card h2 {
+  font-size: 17px;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mz-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.mz-card-head h2 {
+  margin: 0;
+}
+.mz-empty-card {
+  text-align: center;
+  padding: 30px 24px;
+}
+.mz-empty-card h2 {
+  justify-content: center;
+  font-size: 20px;
+}
+.mz-section {
+  font-size: 18px;
+  margin: 24px 0 10px;
+}
+.mz-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.mz-two .mz-card {
+  margin-bottom: 0;
+}
+.mz-docs {
+  margin-top: 14px;
+}
+.mz-notes {
+  white-space: pre-wrap;
+  margin: 10px 0 0;
+}
+.mz-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.mz-flatpick {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--muted);
+}
+.mz-flatpick select {
+  width: auto;
+  min-width: 220px;
+  margin: 0;
+}
+.mz-kpis {
+  margin: 4px 0 18px;
+}
+.mz-kpi-link {
+  color: var(--text);
+}
+.mz-kpi-link:hover {
+  text-decoration: none;
+  border-color: var(--border-strong);
+}
+.mz-kpi-text {
+  font-size: 19px !important;
+  line-height: 1.25 !important;
+  margin-top: 6px !important;
+}
+.mz-tone-red {
+  border-color: color-mix(in oklab, var(--mz-red) 45%, var(--border));
+}
+.mz-tone-amber {
+  border-color: color-mix(in oklab, var(--mz-amber) 45%, var(--border));
+}
+
+/* Datenliste */
+.mz-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+}
+.mz-dl dt {
+  color: var(--muted);
+}
+.mz-dl dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Pillen */
+.mz-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mz-pill .i {
+  width: 14px;
+  height: 14px;
+}
+.mz-pill-green {
+  background: var(--mz-green-soft);
+  color: var(--mz-green);
+}
+.mz-pill-amber {
+  background: var(--mz-amber-soft);
+  color: var(--mz-amber);
+}
+.mz-pill-red {
+  background: var(--mz-red-soft);
+  color: var(--mz-red);
+}
+.mz-pill-muted {
+  background: var(--mz-sunk);
+  color: var(--muted);
+}
+.mz-pill-seal {
+  background: var(--mz-seal-soft);
+  color: var(--mz-seal-deep);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--mz-seal) 60%, transparent);
+}
+
+/* Listen */
+.mz-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mz-row-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+.mz-rows li:last-child .mz-row-link {
+  border-bottom: 0;
+}
+.mz-row-link:hover {
+  text-decoration: none;
+  color: var(--accent-text);
+}
+.mz-list {
+  display: grid;
+  gap: 0;
+}
+.mz-proto {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.mz-proto:hover {
+  text-decoration: none;
+  border-color: var(--border-strong);
+}
+.mz-proto-main {
+  flex: 1;
+  min-width: 0;
+}
+.mz-proto-top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 16px;
+}
+.mz-proto-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.mz-seal-line {
+  margin-top: 6px;
+  color: var(--mz-seal-deep);
+}
+.mz-proto-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+/* Prüfcode-Kasten */
+.mz-seal {
+  display: flex;
+  gap: 14px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  border-radius: 18px;
+  border: 2px solid var(--mz-seal);
+  background: var(--mz-seal-soft);
+}
+.mz-seal-i {
+  width: 28px;
+  height: 28px;
+  color: var(--mz-seal-deep);
+  flex: none;
+}
+.mz-seal-code {
+  font-size: 18px;
+  margin-bottom: 2px;
+}
+.mz-code {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  word-break: break-all;
+}
+.mz-verify {
+  margin-top: 10px;
+}
+.mz-noseal {
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  border-radius: 18px;
+  border: 2px dashed color-mix(in oklab, var(--mz-amber) 60%, transparent);
+  background: var(--mz-amber-soft);
+}
+
+/* Unterschriften */
+.mz-signs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 10px;
+}
+.mz-sign {
+  color: var(--text);
+}
+.mz-sign svg,
+.mz-sign-empty {
+  display: block;
+  width: 100%;
+  height: 96px;
+  border-radius: 12px;
+  background: var(--mz-sunk);
+}
+.mz-sign-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mz-sign-label {
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--text);
+  font-size: 13px;
+}
+
+/* Räume, Prüfpunkte */
+.mz-rooms-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mz-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.mz-check input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.mz-room summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 16px;
+  list-style: none;
+}
+.mz-room summary::-webkit-details-marker {
+  display: none;
+}
+.mz-room summary::before {
+  content: '▸';
+  color: var(--muted);
+  margin-right: 6px;
+}
+.mz-room[open] summary::before {
+  content: '▾';
+}
+.mz-room summary b {
+  flex: 1;
+}
+.mz-items {
+  display: grid;
+  gap: 0;
+  margin-top: 8px;
+}
+.mz-item {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.mz-item.is-defect .mz-item-head b {
+  color: var(--mz-red);
+}
+.mz-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mz-item-pills {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mz-item-note {
+  margin-top: 4px;
+  white-space: pre-wrap;
+}
+.mz-keys {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mz-keys li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.mz-keys li:last-child {
+  border-bottom: 0;
+}
+
+/* Fotos */
+.mz-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.mz-photos figure {
+  margin: 0;
+  width: 132px;
+}
+.mz-photo {
+  position: relative;
+  display: block;
+  width: 132px;
+  height: 100px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--mz-sunk);
+  border: 1px solid var(--border);
+}
+.mz-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mz-photo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mz-photos figure.is-gallery .mz-photo {
+  border: 2px solid var(--mz-amber);
+}
+.mz-file {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mz-photos figcaption {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.mz-gal {
+  color: var(--mz-amber);
+  font-weight: 700;
+}
+.mz-hash {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Vergleich, Mängel, Kaution */
+.mz-compare {
+  margin-top: 18px;
+}
+.mz-paket {
+  display: flex;
+  gap: 12px;
+  margin: 14px 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px dashed var(--border-strong);
+  background: var(--surface);
+}
+.mz-paket > .i {
+  margin-top: 3px;
+  color: var(--mz-seal-deep);
+}
+.mz-paket p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.mz-defect .mz-notes {
+  margin-top: 6px;
+}
+.mz-defect-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 4px 0 6px;
+}
+.mz-dep-title {
+  font-size: 22px !important;
+  margin: 2px 0 6px !important;
+}
+.mz-dep p {
+  margin: 0 0 12px;
+}
+.mz-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mz-timeline li {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: start;
+}
+.mz-timeline li:last-child {
+  border-bottom: 0;
+}
+.mz-timeline li.is-done {
+  opacity: 0.75;
+}
+.mz-tl-when {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 860px) {
+  .mz-two {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .mz-card {
+    padding: 16px;
+  }
+  .mz-signs {
+    grid-template-columns: 1fr;
+  }
+  .mz-flatpick {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .mz-flatpick select {
+    width: 100%;
+    min-width: 0;
+  }
+  .mz-photos figure,
+  .mz-photo {
+    width: calc(50vw - 40px);
+    max-width: 160px;
+  }
+  .mz-photo {
+    height: calc((50vw - 40px) * 0.75);
+    max-height: 120px;
+  }
+  .mz-timeline li {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .mz-proto {
+    align-items: flex-start;
+  }
+}
