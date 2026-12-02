@@ -44,6 +44,18 @@ export interface GekauftInfo {
 
 const PADDLE_KAUFBEDINGUNGEN = 'https://www.paddle.com/legal/checkout-buyer-terms';
 
+/** Rechtstexte unter der Kasse: Standard dexware.app; Apps mit eigener Marke (Laufzettel, Wechselzeit) ihre eigene Website */
+export interface KasseRecht {
+  agb: string;
+  datenschutz: string;
+  erstattung: string;
+}
+const RECHT_DEXWARE: KasseRecht = {
+  agb: 'https://dexware.app/agb.html',
+  datenschutz: 'https://dexware.app/datenschutz.html',
+  erstattung: 'https://dexware.app/erstattung.html',
+};
+
 export function PaddleKasse({
   appName,
   lead,
@@ -62,6 +74,7 @@ export function PaddleKasse({
   okText,
   gruppen,
   berechtigungFuer,
+  recht = RECHT_DEXWARE,
 }: {
   appName: string;
   lead: string;
@@ -94,6 +107,8 @@ export function PaddleKasse({
   gruppen?: { titel: string; lead: string; pakete: string[] }[];
   /** Berechtigung je Paket (Einzel-Apps: jede Stufe hat ihre eigene) — sonst gilt `berechtigung` */
   berechtigungFuer?: (pkg: string) => string;
+  /** Links unter der Kasse (Standard dexware.app) */
+  recht?: KasseRecht;
 }) {
   const [phase, setPhase] = useState<'laden' | 'bereit' | 'ladefehler' | 'kauf'>('laden');
   const [pakete, setPakete] = useState<KassenPaket[]>([]);
@@ -273,15 +288,15 @@ export function PaddleKasse({
         Kaufbedingungen von Paddle.
       </p>
       <p className="muted small" style={{ marginBottom: 0, marginTop: 8 }}>
-        <a href="https://dexware.app/agb.html" target="_blank" rel="noreferrer">
+        <a href={recht.agb} target="_blank" rel="noreferrer">
           AGB
         </a>
         {' · '}
-        <a href="https://dexware.app/erstattung.html" target="_blank" rel="noreferrer">
+        <a href={recht.erstattung} target="_blank" rel="noreferrer">
           Widerruf &amp; Erstattung
         </a>
         {' · '}
-        <a href="https://dexware.app/datenschutz.html" target="_blank" rel="noreferrer">
+        <a href={recht.datenschutz} target="_blank" rel="noreferrer">
           Datenschutz
         </a>
         {' · '}
@@ -300,6 +315,7 @@ export function KaufDanke({
   email,
   status,
   weiter,
+  fuer = 'deinen Betrieb',
 }: {
   appName: string;
   info: GekauftInfo;
@@ -307,6 +323,8 @@ export function KaufDanke({
   status: 'pruefe' | 'ok' | 'spaeter';
   /** Adresse „Zur Übersicht“ */
   weiter: string;
+  /** Wem der Tarif gilt (Standard „deinen Betrieb“; Wechselzeit: „eure Familie“) */
+  fuer?: string;
 }) {
   return (
     <div className="card kasse-danke" role="status">
@@ -323,15 +341,15 @@ export function KaufDanke({
         {status === 'pruefe' && (
           <>
             <Loader2 className="i kasse-spin" aria-hidden style={{ width: 15, height: 15, verticalAlign: '-2px' }} /> Freischaltung
-            für deinen Betrieb wird bestätigt …
+            für {fuer} wird bestätigt …
           </>
         )}
         {status === 'ok' && (
-          <>{info.okText ?? `Pro ist für deinen Betrieb freigeschaltet — im Browser und in der ${appName}-App (dort die App einmal neu öffnen).`}</>
+          <>{info.okText ?? `Pro ist für ${fuer} freigeschaltet — im Browser und in der ${appName}-App (dort die App einmal neu öffnen).`}</>
         )}
         {status === 'spaeter' && (
           <>
-            Die Freischaltung für deinen Betrieb kann noch ein, zwei Minuten dauern. Lade die Seite dann neu — du musst nichts
+            Die Freischaltung für {fuer} kann noch ein, zwei Minuten dauern. Lade die Seite dann neu — du musst nichts
             weiter tun. Hilfe: support@dexware.app
           </>
         )}

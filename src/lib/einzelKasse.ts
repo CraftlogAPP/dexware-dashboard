@@ -11,7 +11,7 @@
 //    suite-status (&app=<kürzel>) rechnet sie in `active`/`app_pro` ein und meldet `app_web` (true/false — dass das Feld da
 //    ist, heißt: der Server kennt den Web-Kauf) und `app_web_stufe`.
 //
-// SCHALTER (alle aus bis zur Einrichtungs-Sitzung, Klickliste) — EINE Stelle: Objekt SCHALTER unten.
+// SCHALTER — EINE Stelle: Objekte RUNDE1 (live seit 02.12.2026) und RUNDE2 (Zeilen auskommentiert, je App einkommentieren) unten.
 //  · <app>: { live: [Stufen, die live verkauft werden], nachtragOk } — daraus ergeben sich EINZEL_KASSEN[<app>].live und
 //    stufen[].live.
 //  · nachtragOk — App-DB-Nachtrag NACHTRAG-WEB-KAUF-2026-12-02.sql im Projekt der App eingespielt (Kontrollzeile
@@ -68,15 +68,15 @@ const PRUEF = (kuerzel: string, proLead: string): EinzelKasse => ({
 });
 const NUR_PRO = (kuerzel: string, lead: string): EinzelKasse => ({ kuerzel, live: false, nachtragOk: false, stufen: [ST('pro', 'Pro', lead, false)] });
 
+/** Schalter einer App: `live` = Stufen, die live verkauft werden; `nachtragOk` = App-DB-Nachtrag eingespielt (web_kauf_ok = true) */
+export type Schalter = { live: string[]; nachtragOk: boolean };
+
 /**
- * SCHALTER — HIER umlegen (Klickliste, Einrichtungs-Sitzung). Je App (registry-id): `live` = Stufen, die live verkauft werden;
- * `nachtragOk` = App-DB-Nachtrag im Projekt der App eingespielt (web_kauf_ok = true). Fehlt die App = alles aus.
- *   Runde 1 (Pro):   gurtdex: { live: ['pro'], nachtragOk: false },
- *   Runde 2 (Team):  gurtdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
- * Rückweg: Eintrag entfernen — bestehende Web-Käufe laufen weiter und schalten weiter frei.
+ * SCHALTER — HIER umlegen (Klickliste, Einrichtungs-Sitzung). Je App (registry-id) eine Zeile; fehlt die App = alles aus.
+ * Rückweg: Zeile entfernen bzw. wieder auskommentieren — bestehende Web-Käufe laufen weiter und schalten weiter frei.
+ * Runde 1 (Alex-Go 02.12.2026, live seit 02.12.2026 abends): Pro der 14 Apps ohne App-DB-Nachtrag.
  */
-export const SCHALTER: Record<string, { live: string[]; nachtragOk: boolean }> = {
-  // Runde 1 (Alex-Go 02.12.2026): Pro der 14 Apps ohne App-DB-Nachtrag
+const RUNDE1: Record<string, Schalter> = {
   gurtdex: { live: ['pro'], nachtragOk: false },
   toredex: { live: ['pro'], nachtragOk: false },
   geruestdex: { live: ['pro'], nachtragOk: false },
@@ -92,6 +92,31 @@ export const SCHALTER: Record<string, { live: string[]; nachtragOk: boolean }> =
   craftdex: { live: ['pro'], nachtragOk: false },
   dokudex: { live: ['pro'], nachtragOk: false },
 };
+
+/**
+ * Runde 2 (Alex-Go 02.12.2026 22:00): Team-Stufen der 10 Apps mit Team, AngebotDex, Laufzettel, Wechselzeit. Je App ERST
+ * einkommentieren, wenn im Projekt der App die Kontrollzeile des Nachtrags `web_kauf_ok = true` war (NACHTRAEGE-JE-KONTO)
+ * und Paddle/RevenueCat die Pakete der Stufen haben — die Zeile ersetzt dann die Zeile aus Runde 1. Laufzettel und
+ * Wechselzeit: Kaufseite „Tarif“ bzw. „Familie Pro“ im Bereich der App (erscheint erst mit der Zeile).
+ * tests/einzel-kasse.test.mjs [1] prüft jede Zeile (auch die auskommentierten) auf genau diese Form.
+ */
+const RUNDE2: Record<string, Schalter> = {
+  // gurtdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  // toredex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  // geruestdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  // feuerdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  // leiterdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  // regaldex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  // hebedex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  // pruefdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  // spieldex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  // kfzdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  // installateurdex: { live: ['pro', 'team3', 'team5', 'team10'], nachtragOk: true },
+  // pinndex: { live: ['team5', 'team15', 'team40'], nachtragOk: true },
+  // wechselzeit: { live: ['pro'], nachtragOk: true },
+};
+
+export const SCHALTER: Record<string, Schalter> = { ...RUNDE1, ...RUNDE2 };
 
 /**
  * Einzel-Kassen je App (Schlüssel = id in registry.ts). NICHT hier: WinterDex (eigene Kasse, registry paddleKasse), BaumDex
@@ -148,7 +173,7 @@ const BASIS: Record<string, EinzelKasse> = {
 /** Schalter auf die Grundtabelle anwenden (rein, für Tests auch mit eigenen Schaltern) */
 export function mitSchaltern(
   basis: Record<string, EinzelKasse>,
-  schalter: Record<string, { live: string[]; nachtragOk: boolean }>,
+  schalter: Record<string, Schalter>,
 ): Record<string, EinzelKasse> {
   return Object.fromEntries(
     Object.entries(basis).map(([id, k]) => {

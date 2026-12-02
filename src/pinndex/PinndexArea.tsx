@@ -3,8 +3,8 @@
 // Dev-Server mit ?demo — laufen Beispieldaten (DemoArea, eigener Chunk, fehlt im Produktions-Build). ?demo=0 beendet das.
 
 import { lazy, Suspense, useMemo, type ReactNode } from 'react';
-import { Link, NavLink, Outlet, Route, Routes } from 'react-router-dom';
-import { BookUser, CircleCheck, Clock, MapPinned, SquareKanban, Users } from 'lucide-react';
+import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { BookUser, CircleCheck, Clock, CreditCard, MapPinned, SquareKanban, Users } from 'lucide-react';
 import type { AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
 import { useAppAuth } from '../auth/AppAuthContext';
@@ -19,6 +19,8 @@ import { Done } from './pages/Done';
 import { Arbeitszeit } from './pages/Arbeitszeit';
 import { Team } from './pages/Team';
 import { Customers } from './pages/Customers';
+import { Tarif } from './pages/Tarif';
+import { einzelKonfig } from '../lib/einzelKasse';
 import { ROLE_LABEL } from './types';
 import './pinndex.css';
 import './uebersicht.css';
@@ -138,6 +140,7 @@ export function PinnRoutes() {
           <Route path="zeiten" element={<Arbeitszeit />} />
           <Route path="kunden" element={<Customers />} />
           <Route path="team" element={<Team />} />
+          <Route path="tarif" element={<Tarif />} />
         </Route>
       </Routes>
     </JobSheetHost>
@@ -145,7 +148,10 @@ export function PinnRoutes() {
 }
 
 function Shell() {
-  const { base, org, role, canManage } = usePinn();
+  const { app, base, org, role, canManage, isOwner, demo } = usePinn();
+  const { search } = useLocation();
+  // Tarif im Browser (Runde 2, 02.12.2026): nur für den Chef und erst mit dem Schalter (bzw. ?kasse=sandbox)
+  const tarif = isOwner && !demo && !!einzelKonfig(app.id, { env: import.meta.env, search });
   return (
     <div className="app-shell">
       <nav className="app-nav">
@@ -169,6 +175,11 @@ function Shell() {
         <NavLink to={`${base}/team`}>
           <Users className="i" aria-hidden /> Team
         </NavLink>
+        {tarif && (
+          <NavLink to={`${base}/tarif`}>
+            <CreditCard className="i" aria-hidden /> Tarif
+          </NavLink>
+        )}
         <div className="nav-footer">
           <b>{org.name}</b>
           <br />

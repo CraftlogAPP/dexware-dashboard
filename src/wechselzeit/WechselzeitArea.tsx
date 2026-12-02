@@ -7,8 +7,8 @@
 // Daten kommen aus bezug_daten (Server liefert gar nichts anderes); alle anderen Seiten leiten zum Plan. Ausgaben mit
 // Gratis-Grenze je Monat (pro_grenzen). Kalender-Links verwaltet nur die App. Ohne Server-Nachtrag alles wie vorher.
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom';
-import { CalendarDays, CalendarClock, MessageCircle, Repeat, Wallet, ScrollText } from 'lucide-react';
+import { Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { CalendarDays, CalendarClock, MessageCircle, Repeat, Wallet, ScrollText, Sparkles } from 'lucide-react';
 import type { AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
 import { useAppAuth } from '../auth/AppAuthContext';
@@ -24,6 +24,8 @@ import { NachrichtenPage } from './pages/Nachrichten';
 import { TerminePage } from './pages/Termine';
 import { AusgabenPage } from './pages/Ausgaben';
 import { VerlaufPage } from './pages/Verlauf';
+import { AboPage } from './pages/Abo';
+import { einzelKonfig } from '../lib/einzelKasse';
 import './wechselzeit.css';
 
 /** Hell/Dunkel wie das Gerät (die App macht es genauso) — ohne Umschalter, damit es einfach bleibt. */
@@ -65,6 +67,7 @@ export function WechselzeitArea({ app }: { app: AppConfig }) {
               <Route path="termine" element={<TerminePage />} />
               <Route path="ausgaben" element={<NurEltern><AusgabenPage /></NurEltern>} />
               <Route path="verlauf" element={<NurEltern><VerlaufPage /></NurEltern>} />
+              <Route path="abo" element={<NurEltern><AboPage /></NurEltern>} />
             </Route>
           </Routes>
         </Loader>
@@ -205,8 +208,11 @@ function BezugShell() {
 }
 
 function Shell() {
-  const { base, db, userId, me, parents, pro, bezug } = useWz();
+  const { app, base, db, userId, me, parents, pro, bezug } = useWz();
+  const { search } = useLocation();
   if (bezug) return <BezugShell />;
+  // Familie Pro im Browser (Runde 2, 02.12.2026): erst mit dem Schalter (bzw. ?kasse=sandbox)
+  const kaufen = !!einzelKonfig(app.id, { env: import.meta.env, search });
   const toMe = swapGroups(db.swaps, userId).toMe.length;
   const unread = unreadIds(db, userId).length;
   // Elternfarben als CSS-Variablen (nur geprüfte #RRGGBB-Werte aus parentsOf)
@@ -234,6 +240,11 @@ function Shell() {
         <NavLink to={`${base}/verlauf`}>
           <ScrollText className="i" aria-hidden /> Verlauf &amp; PDF
         </NavLink>
+        {kaufen && (
+          <NavLink to={`${base}/abo`}>
+            <Sparkles className="i" aria-hidden /> Familie Pro
+          </NavLink>
+        )}
         <div className="nav-footer">
           <b>{db.family.name}</b>
           <br />

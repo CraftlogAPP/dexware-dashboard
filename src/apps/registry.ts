@@ -549,6 +549,8 @@ export const APPS: AppConfig[] = [
     landingUrl: 'https://laufzettel.dexware.app',
     // seit 02.12.2026 öffentlich bei Google Play → Knopf/QR „App aufs Handy“ in den Ersten Schritten
     playId: 'com.laufzettel.app',
+    // Öffentlicher RevenueCat-SDK-Schlüssel der Laufzettel-App (Android) — nur zum Lesen (Kauf im Browser: läuft am Konto schon ein Abo?)
+    revenueCat: 'goog_KhbQDvdQiNnxRobownaAkSTeUjS',
     supabase: PINNDEX_SUPABASE.url && PINNDEX_SUPABASE.anonKey ? PINNDEX_SUPABASE : undefined,
   },
   {
@@ -568,6 +570,8 @@ export const APPS: AppConfig[] = [
     theme: { accent: '#2B2620', onAccent: '#FFFCF5', bg: '#1A1714' },
     landingUrl: 'https://wechselzeit.dexware.app',
     playId: 'com.wechselzeit.app',
+    // Öffentlicher RevenueCat-SDK-Schlüssel der Wechselzeit-App (Android) — nur zum Lesen (Kauf im Browser: läuft am Konto schon ein Abo?)
+    revenueCat: 'goog_fWrFABegsSrRfHbeXUMfodQJyuH',
     supabase: WECHSELZEIT_SUPABASE,
   },
   {

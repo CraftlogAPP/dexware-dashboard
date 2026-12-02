@@ -68,8 +68,17 @@ const ERWARTET = {
   pinndex: ['laufzettel', ['team5', 'team15', 'team40']],
   wechselzeit: ['wechselzeit', ['pro']],
 };
-/** Runde 1 (Alex-Go 02.12.2026): Pro dieser 14 Apps live, ohne App-DB-Nachtrag */
+/** Runde 1 (Alex-Go 02.12.2026, live seit 02.12. abends): Pro dieser 14 Apps live, ohne App-DB-Nachtrag */
 const RUNDE1 = ['gurtdex', 'toredex', 'geruestdex', 'feuerdex', 'leiterdex', 'regaldex', 'hebedex', 'pruefdex', 'spieldex', 'kfzdex', 'schutzdex', 'tourdex', 'craftdex', 'dokudex'];
+/** Runde 2 (Alex-Go 02.12.2026 22:00): alle Stufen dieser 13 Apps, erst mit App-DB-Nachtrag (nachtragOk) */
+const RUNDE2 = ['gurtdex', 'toredex', 'geruestdex', 'feuerdex', 'leiterdex', 'regaldex', 'hebedex', 'pruefdex', 'spieldex', 'kfzdex', 'installateurdex', 'pinndex', 'wechselzeit'];
+/** Form einer Schalter-Zeile: 'r1' (nur Pro, ohne Nachtrag), 'r2' (alle Stufen der App, mit Nachtrag) oder null (falsch) */
+const form = (id, s) => {
+  if (!s || !Array.isArray(s.live)) return null;
+  if (RUNDE1.includes(id) && s.live.join() === 'pro' && s.nachtragOk === false) return 'r1';
+  if (RUNDE2.includes(id) && s.live.join() === ERWARTET[id][1].join() && s.nachtragOk === true) return 'r2';
+  return null;
+};
 /** Alle Kassen aus (Grundtabelle ohne Schalter) — Ausgangslage der Schalter-Prüfungen */
 const AUS = E.mitSchaltern(E.EINZEL_KASSEN, {});
 
@@ -86,13 +95,30 @@ const alleBer = Object.values(E.EINZEL_KASSEN).flatMap((k) => k.stufen.map((s) =
 check('Berechtigungen nie pro/suite/team…/familie_pro/pruefpaket/baumdex_pro/winterdex_…',
   alleBer.every((b) => !['pro', 'suite', 'familie_pro', 'pruefpaket', 'baumdex_pro'].includes(b) && !/^team/.test(b) && !/^winterdex_/.test(b)), alleBer);
 check('Berechtigungen eindeutig', new Set(alleBer).size === alleBer.length);
-check('Stand im Repo (Runde 1): SCHALTER = genau die 14 Apps, je { live: [\'pro\'], nachtragOk: false }',
-  Object.keys(E.SCHALTER).sort().join() === [...RUNDE1].sort().join() &&
-    Object.values(E.SCHALTER).every((s) => s.live.join() === 'pro' && s.nachtragOk === false), E.SCHALTER);
-check('Stand im Repo (Runde 1): nur Pro live, nie eine Team-Stufe, nirgends nachtragOk; AngebotDex/Laufzettel/Wechselzeit ganz aus',
-  Object.entries(E.EINZEL_KASSEN).every(([id, k]) => !k.nachtragOk && (RUNDE1.includes(id)
-    ? k.live && k.stufen.every((s) => s.live === (s.stufe === 'pro'))
-    : !k.live && k.stufen.every((s) => !s.live))));
+// Stand im Repo: Runde 1 überall live; Runde 2 je App entweder aus (auskommentiert) oder ganz an — beides grün, auch teilweise
+check('Stand im Repo: alle 14 Apps der Runde 1 haben eine Zeile (Runde 1 ist live, nie versehentlich weg)', RUNDE1.every((id) => id in E.SCHALTER), Object.keys(E.SCHALTER));
+check('Stand im Repo: jede Zeile hat genau die Form von Runde 1 ({ live: [\'pro\'], nachtragOk: false }) oder Runde 2 (alle Stufen, nachtragOk: true)',
+  Object.entries(E.SCHALTER).every(([id, s]) => form(id, s) !== null), E.SCHALTER);
+check('Stand im Repo: Kassen genau nach den Zeilen (Runde 1: nur Pro live; Runde 2: alle Stufen + nachtragOk; sonst ganz aus)',
+  Object.entries(E.EINZEL_KASSEN).every(([id, k]) => {
+    const f = form(id, E.SCHALTER[id]);
+    if (f === 'r1') return k.live && !k.nachtragOk && k.stufen.every((s) => s.live === (s.stufe === 'pro'));
+    if (f === 'r2') return k.live && k.nachtragOk && k.stufen.every((s) => s.live);
+    return !(id in E.SCHALTER) && !k.live && !k.nachtragOk && k.stufen.every((s) => !s.live);
+  }));
+{
+  // Die vorbereiteten Zeilen der Runde 2 (auskommentiert oder aktiv) im Quelltext: genau die 13 Apps, je richtige Form
+  const q = lies('src/lib/einzelKasse.ts');
+  const block = q.slice(q.indexOf('const RUNDE2'), q.indexOf('export const SCHALTER'));
+  const zeilen = [...block.matchAll(/^\s*(?:\/\/\s*)?([a-z]+): (\{ live: \[[^\]]*\], nachtragOk: (?:true|false) \}),$/gm)].map((m) => [m[1], m[2]]);
+  const geparst = zeilen.map(([id, s]) => [id, JSON.parse(s.replace(/'/g, '"').replace(/(live|nachtragOk):/g, '"$1":'))]);
+  check('RUNDE2 im Quelltext: genau die 13 Apps, jede Zeile mit allen Stufen der App und nachtragOk: true (Einkommentieren genügt)',
+    geparst.map(([id]) => id).join() === RUNDE2.join() && geparst.every(([id, s]) => form(id, s) === 'r2'), zeilen);
+  const alleAn = E.mitSchaltern(AUS, { ...Object.fromEntries(RUNDE1.map((id) => [id, { live: ['pro'], nachtragOk: false }])), ...Object.fromEntries(geparst) });
+  check('Alles eingeschaltet: Runde-2-Apps verkaufen jede Stufe, SchutzDex/TourDex/CraftDex/DokuDex weiter nur Pro',
+    RUNDE2.every((id) => E.stufenZumVerkauf(alleAn[id], 'live').length === ERWARTET[id][1].length) &&
+      ['schutzdex', 'tourdex', 'craftdex', 'dokudex'].every((id) => E.stufenZumVerkauf(alleAn[id], 'live').map((s) => s.stufe).join() === 'pro'));
+}
 check('AUS (ohne Schalter): alle Kassen aus', Object.values(AUS).every((k) => !k.live && !k.nachtragOk && k.stufen.every((s) => !s.live)));
 {
   const m = E.mitSchaltern(AUS, { gurtdex: { live: ['pro', 'teamxl', 'gibtsnicht'], nachtragOk: true } });
@@ -107,11 +133,13 @@ check('AUS (ohne Schalter): alle Kassen aus', Object.values(AUS).every((k) => !k
 }
 for (const id of Object.keys(ERWARTET)) {
   const kf = E.einzelKonfig(id, { env: {}, search: '' });
-  if (RUNDE1.includes(id)) {
-    check(`Stand im Repo (Runde 1): ${id} → Live-Kasse, Angebot web_${E.EINZEL_KASSEN[id].kuerzel}_live, verkauft nur Pro`,
+  const f = form(id, E.SCHALTER[id]);
+  if (f) {
+    const soll = f === 'r1' ? 'pro' : ERWARTET[id][1].join();
+    check(`Stand im Repo (${f === 'r1' ? 'Runde 1' : 'Runde 2'}): ${id} → Live-Kasse, Angebot web_${E.EINZEL_KASSEN[id].kuerzel}_live, verkauft ${soll}`,
       kf?.modus === 'live' && kf.offering === `web_${E.EINZEL_KASSEN[id].kuerzel}_live` && /^pdl_/.test(kf.rcKey) &&
-        E.stufenZumVerkauf(E.EINZEL_KASSEN[id], 'live').map((s) => s.stufe).join() === 'pro', kf);
-  } else check(`Stand im Repo (Runde 1): ${id} → keine Kasse (Runde 2, App-DB-Nachtrag)`, kf === null);
+        E.stufenZumVerkauf(E.EINZEL_KASSEN[id], 'live').map((s) => s.stufe).join() === soll, kf);
+  } else check(`Stand im Repo: ${id} → keine Kasse (Runde 2 noch auskommentiert)`, kf === null);
 }
 const nachtrag = (id, stufe) => E.EINZEL_KASSEN[id].stufen.find((s) => s.stufe === stufe).nachtrag;
 check('Prüf-Apps, SpielDex, KfzDex: Pro ohne Nachtrag, Team/Team XL nur mit Nachtrag (Plätze über sync_seat_limit)',
@@ -355,6 +383,24 @@ check('Kaufweg: Kasse nur bei einzelWebAngebot zeigen, verkauft nur stufenZumVer
 check('Kaufweg: Berechtigung je Paket (berechtigungFuer), webKuerzel für die Bestätigung', /berechtigungFuer=\{berFuer\}/.test(weg) && /webKuerzel: kasse\.kuerzel/.test(weg));
 check('Kasse: Berechtigung je Paket fließt in Kauf UND Nachfrage', /const ber = berechtigungFuer\?\.\(p\.pkg\) \?\? berechtigung;/.test(karte) && /proInKundenInfo\(await i\.getCustomerInfo\(\), ber\)/.test(karte));
 check('Prüf-Paket-Kaufweg prüft Einzel-Käufe der Prüf-Apps im Projekt winterdex', /ladePruefpaketStand\(dexId, SUITE_APPS, \{ web: einzelWebPruefung\(\) \}\)/.test(ppweg));
+{
+  // Runde 2: Kaufort für Apps ohne Abo-Seite (Laufzettel „Tarif“, Wechselzeit „Familie Pro“ — dort tests/wechselzeit-web.test.mjs)
+  const seite = lies('src/components/EinzelKaufseite.tsx');
+  const tarif = lies('src/pinndex/pages/Tarif.tsx');
+  const pinn = lies('src/pinndex/PinndexArea.tsx');
+  check('Kaufseite: läuft im Browser schon ein Tarif → nur Hinweis + Verwalten bei Paddle, nie eine zweite Kasse',
+    /\{webAktiv \? \(/.test(seite) && seite.indexOf('<EinzelWebHinweis') < seite.indexOf('<EinzelKasse ') && /'https:\/\/paddle\.net'/.test(seite));
+  check('Kaufseite: Kasse nur mit konf, Dexware-ID, geladenem Server-Stand und ohne Sperre (Rest entscheidet EinzelKasse: Play-Abo, unklar …)',
+    /kauf \|\| !konf \|\| !dexId \|\| server\.loading \? null : sperre \?/.test(seite));
+  check('Kaufseite: Bestätigung erst, wenn der Suite-Server den Web-Kauf kennt, dann zieht die App nach (nachKauf)',
+    /if \(!s\?\.webAktiv\) return false;\s*return nachKauf \?/.test(seite));
+  check('Laufzettel: Seite „tarif“, Menüpunkt nur für den Chef und nur mit einzelKonfig (Schalter bzw. Sandbox)',
+    /<Route path="tarif" element=\{<Tarif \/>\} \/>/.test(pinn) && /const tarif = isOwner && !demo && !!einzelKonfig\(app\.id, \{ env: import\.meta\.env, search \}\);/.test(pinn) && /\{tarif && \(/.test(pinn));
+  check('Laufzettel: Kasse nur für den Chef; Plätze von uns freigeschaltet (seat_override) → keine Kasse; Rechtstexte der Laufzettel-Website',
+    /\{isOwner && !demo && kasse && \(/.test(tarif) && /org\.seat_override != null \?/.test(tarif) && /agb: `\$\{app\.landingUrl\}\/agb\.html`/.test(tarif));
+  check('Laufzettel/Wechselzeit: öffentlicher RevenueCat-Schlüssel der App eingetragen (sonst wäre ein Play-Abo nicht prüfbar → nie Kasse)',
+    /^goog_/.test(R.getApp('pinndex')?.revenueCat ?? '') && /^goog_/.test(R.getApp('wechselzeit')?.revenueCat ?? ''));
+}
 check('Kein Laufzeit-Import außer registry/paddleKasse in lib/einzelKasse.ts', (lies('src/lib/einzelKasse.ts').match(/^import (?!type)[^\n]*$/gm) ?? []).every((z) => /registry'|paddleKasse'/.test(z)));
 
 // ============================================================================ [10] Abgleich Server (optional)

@@ -3,7 +3,7 @@
 //    wenn der Suite-Server den Web-Kauf kennt und kein Abo läuft (kein Doppelkauf, lib/einzelKasseStand.ts).
 //  · EinzelWebHinweis: im Browser gekauftes Abo → wo es verwaltet wird (Paddle), statt „Google Play“.
 // Entscheidungen: src/lib/einzelKasse.ts (Test tests/einzel-kasse.test.mjs).
-import { useCallback } from 'react';
+import { useCallback, type ReactNode } from 'react';
 import type { AppConfig } from '../apps/registry';
 import { fmtAboDatum } from '../lib/aboAnzeige';
 import {
@@ -18,7 +18,7 @@ import {
 } from '../lib/einzelKasse';
 import { ladeEinzelStand, type EinzelWebKauf } from '../lib/einzelKasseStand';
 import type { KasseKonfig } from '../lib/paddleKasse';
-import { PaddleKasse, type GekauftInfo } from './PaddleKasse';
+import { PaddleKasse, type GekauftInfo, type KasseRecht } from './PaddleKasse';
 import { useAsync } from './ui';
 
 /** Kauf-Karte der Einzel-App (nur, wenn die Kasse an ist und dieses Konto hier kaufen darf) — sonst Hinweis oder nichts */
@@ -29,6 +29,8 @@ export function EinzelKasse({
   dexId,
   email,
   onGekauft,
+  intro,
+  recht,
 }: {
   app: AppConfig;
   kasse: EinzelKasseDaten;
@@ -36,6 +38,10 @@ export function EinzelKasse({
   dexId: string;
   email: string;
   onGekauft: (info: GekauftInfo) => void;
+  /** Satz unter „Direkt hier kaufen“ (Standard: gilt für Konto und Betrieb) — Wechselzeit: für beide Eltern */
+  intro?: ReactNode;
+  /** Rechtstexte unter der Kasse (Standard dexware.app) — Apps mit eigener Marke: ihre Website */
+  recht?: KasseRecht;
 }) {
   const stand = useAsync(() => ladeEinzelStand(dexId, app, kasse), [dexId, app.id, kasse.kuerzel]);
   const e = einzelWebAngebot(app.name, stand.data);
@@ -69,11 +75,14 @@ export function EinzelKasse({
       email={email}
       onGekauft={gekauft}
       berechtigungFuer={berFuer}
+      recht={recht}
       intro={
-        <>
-          Ohne App-Store — zum Beispiel am iPhone. Der Tarif gilt für dein Konto <b>{email}</b> und damit für deinen Betrieb,
-          im Browser und in der {app.name}-App.
-        </>
+        intro ?? (
+          <>
+            Ohne App-Store — zum Beispiel am iPhone. Der Tarif gilt für dein Konto <b>{email}</b> und damit für deinen Betrieb,
+            im Browser und in der {app.name}-App.
+          </>
+        )
       }
     />
   );

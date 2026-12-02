@@ -5,7 +5,8 @@
 //   [4] Familie Pro: nur true schaltet frei (null = nicht prüfbar → gesperrt), Seiten fragen proOffen
 //   [5] Server-Wege: dieselben Tabellen/RPCs wie die App, Nachricht ohne Absender/Zeit vom Gerät, nichts löschen/ändern
 //   [6] Auszug als PDF: maskiert, höchstens 12 Monate, Elternfarbe nur #RRGGBB
-//   [7] Registry/Anmeldung: unlisted, eigene Marke, kein Suite-Abo, keine Dexware-Übersicht, Rechtstexte der App-Website
+//   [7] Registry/Anmeldung: unlisted, eigene Marke, kein Suite-Abo, keine Dexware-Übersicht, Rechtstexte der App-Website;
+//       Familie Pro im Browser (Runde 2 Paddle, 02.12.2026): nur Seite „Familie Pro“ (pages/Abo.tsx), erst mit dem Schalter
 //   [8] Familie Pro neu (02.12.2026): Gratis-Ausgaben je Monat (pro_grenzen, Wiener Zeit), Bezugsperson sieht nur Plan +
 //       Termine (bezug_daten), kein Kalender-Link im Web, ohne Server-Nachtrag genau wie vorher
 //   Aufruf: node tests/wechselzeit-web.test.mjs
@@ -108,7 +109,14 @@ console.log('\n[4 Familie Pro]');
   const ver = quelle('src/wechselzeit/pages/Verlauf.tsx');
   check('Ausgaben: Eintragen nur mit proOffen oder freier Gratis-Ausgabe, vor dem Speichern Pro frisch beim Server', /const open = proOffen\(pro\)/.test(aus) && /const kannEintragen = open \|\| \(gratis && lage\.rest > 0\)/.test(aus) && /\{kannEintragen && \(\s*<button[^>]*onClick=\{\(\) => setAdding\(true\)\}/.test(aus) && /const pro = await familyPro\(client\);\s*if \(pro !== true && !gratisFrei\)/.test(aus));
   check('PDF nur mit proOffen (sonst gesperrter Knopf + Hinweis)', /if \(!open\) return;/.test(ver) && /PDF erstellen \(Familie Pro\)/.test(ver));
-  check('kein Kauf im Browser (kein Paddle/RevenueCat/Kauf-Link im Bereich)', !/paddle|revenuecat|pay\.rev\.cat|webCheckout/i.test(['src/wechselzeit/parts.tsx', 'src/wechselzeit/pages/Ausgaben.tsx', 'src/wechselzeit/pages/Verlauf.tsx', 'src/wechselzeit/WechselzeitArea.tsx'].map(code).join('\n')));
+  check('kein Kauf auf den Arbeitsseiten (kein Paddle/RevenueCat/Kauf-Link in Ausgaben, Verlauf, Teilen, Bereich)', !/paddle|revenuecat|pay\.rev\.cat|webCheckout/i.test(['src/wechselzeit/parts.tsx', 'src/wechselzeit/pages/Ausgaben.tsx', 'src/wechselzeit/pages/Verlauf.tsx', 'src/wechselzeit/WechselzeitArea.tsx'].map(code).join('\n')));
+  // Runde 2 (02.12.2026): Familie Pro im Browser — eine eigene Seite, nur Eltern, im Menü erst mit dem Schalter (bzw. Sandbox)
+  const bereich = code('src/wechselzeit/WechselzeitArea.tsx');
+  const abo = code('src/wechselzeit/pages/Abo.tsx');
+  check('Familie Pro im Browser: Route „abo“ nur für Eltern, Menüpunkt nur mit einzelKonfig (Schalter bzw. ?kasse=sandbox)',
+    /<Route path="abo" element=\{<NurEltern><AboPage \/><\/NurEltern>\} \/>/.test(bereich) && /const kaufen = !!einzelKonfig\(app\.id, \{ env: import\.meta\.env, search \}\);/.test(bereich) && /\{kaufen && \(\s*<NavLink to=\{`\$\{base\}\/abo`\}>/.test(bereich));
+  check('Familie Pro im Browser: keine Kasse, wenn Familie Pro schon läuft (egal welcher Elternteil) oder nicht prüfbar; Rechtstexte + Kündigungsseite der App-Website',
+    /sperre=\{\s*pro === true \?/.test(abo) && /: pro === null \?/.test(abo) && /recht=\{\{ agb: `\$\{app\.landingUrl\}\/agb\.html`/.test(abo) && /kuendigen=\{`\$\{app\.landingUrl\}\/kuendigen\.html`\}/.test(abo) && /fuer="eure Familie"/.test(abo));
 }
 
 console.log('\n[5 Server-Wege wie die App]');
@@ -168,10 +176,11 @@ console.log('\n[7 Registry und Anmeldung]');
   const key = /WECHSELZEIT_SUPABASE[\s\S]*?anonKey:\s*'([^']+)'/.exec(reg)?.[1] ?? '';
   const claim = JSON.parse(Buffer.from(key.split('.')[1] ?? '', 'base64url').toString() || '{}');
   check('nur der öffentliche anon-Schlüssel (nie service_role)', claim.role === 'anon' && claim.ref === 'trhiwxgjelpurkpmhpft');
-  check('kein Web-Kauf eingetragen (kein revenueCat/webCheckout/paddleKasse)', !/revenueCat|webCheckout|paddleKasse/.test(eintrag));
+  check('keine eigene Kasse in der registry (kein webCheckout/paddleKasse); revenueCat nur der öffentliche App-Schlüssel (Lesen: läuft schon ein Abo?)',
+    !/webCheckout|paddleKasse/.test(eintrag) && /revenueCat: 'goog_[A-Za-z0-9]+',/.test(eintrag));
   const login = quelle('src/auth/LoginScreen.tsx');
   const area = quelle('src/components/AppArea.tsx');
-  check('Anmeldung: ohne Dexware-Übersicht, „im Browser“ statt „Dashboard“, Rechtstexte der App-Website', /\{!app\.privatApp && <SuiteHint \/>\}/.test(login) && /app\.privatApp \? `\$\{app\.name\} im Browser`/.test(login) && /<LegalLinks base=\{app\.privatApp \? app\.landingUrl : undefined\} \/>/.test(login));
+  check('Anmeldung: ohne Dexware-Übersicht, „im Browser“ statt „Dashboard“, Rechtstexte der App-Website', /\{!app\.privatApp && <SuiteHint \/>\}/.test(login) && /app\.privatApp \? `\$\{app\.name\} im Browser`/.test(login) && /<LegalLinks\s+base=\{app\.privatApp \? app\.landingUrl : undefined\}\s+kuendigen=\{app\.privatApp && einzelKasseFuer\(app\.id\)\?\.live \? `\$\{app\.landingUrl\}\/kuendigen\.html` : undefined\}\s*\/>/.test(login));
   check('Kopfzeile: kein Knopf „Alle Dashboards“ bei privatApp', /\{!app\.privatApp && \(\s*<Link\s+className="btn ghost small all-dash"/.test(area));
   check('App-Symbol vorhanden (public/icons/wechselzeit.png)', statSync(path.resolve(import.meta.dirname, '../public/icons/wechselzeit.png')).size > 1000);
   check('Bereich in App.tsx eingetragen', /wechselzeit: lazy\(\(\) =>\s*import\('\.\/wechselzeit\/WechselzeitArea'\)/.test(quelle('src/App.tsx')));

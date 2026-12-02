@@ -5,6 +5,7 @@ import { appIcon } from '../apps/registry';
 import { useAppAuth } from './AppAuthContext';
 import { CONFIRM_TEXT } from './confirmReturn';
 import { LegalLinks } from '../components/LegalLinks';
+import { einzelKasseFuer } from '../lib/einzelKasse';
 import { WEB_ONBOARDING } from '../lib/webOnboarding';
 
 type Mode = 'login' | 'signup' | 'reset-request' | 'reset-code';
@@ -351,7 +352,11 @@ export function LoginScreen({ returnTo }: {
       </p>
       {/* Verbraucher-Apps (Wechselzeit, Mietzeuge): kein Hinweis auf die Dexware-Übersicht, Rechtstexte der App-Website */}
       {!app.privatApp && <SuiteHint />}
-      <LegalLinks base={app.privatApp ? app.landingUrl : undefined} />
+      {/* Verbraucher-App mit Kauf im Browser (Wechselzeit, Runde 2): Kündigungsseite der App-Website, sobald die Kasse live ist */}
+      <LegalLinks
+        base={app.privatApp ? app.landingUrl : undefined}
+        kuendigen={app.privatApp && einzelKasseFuer(app.id)?.live ? `${app.landingUrl}/kuendigen.html` : undefined}
+      />
     </div>
   );
 }
