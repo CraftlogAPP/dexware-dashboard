@@ -113,7 +113,8 @@ export function Overview() {
     members.forEach((m, i) => {
       const relevant = role === 'worker' ? m.user_id === me.user_id : m.active && (m.role === 'worker' || jobs.some((j) => j.assignee_id === m.user_id));
       if (!relevant) return;
-      const mine = sortJobs(jobs.filter((j) => j.assignee_id === m.user_id));
+      // Monteur-Sicht: auch Aufträge, bei denen er Helfer ist (wie die App, isMine) — Chef/Büro: beim Hauptmonteur (Fund 2)
+      const mine = sortJobs(jobs.filter((j) => (role === 'worker' ? isMine(j, m.user_id) : j.assignee_id === m.user_id)));
       const running = mine.find((j) => j.status === 'running') ?? null;
       const paused = mine.find((j) => j.status === 'paused') ?? null;
       const open = mine.filter((j) => j.status === 'new' || j.status === 'seen');
