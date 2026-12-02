@@ -6,7 +6,7 @@
 // Paddle.js holt das SDK seinerseits erst beim Klick auf einen Tarif von cdn.paddle.com. Preise kommen aus dem RevenueCat-
 // Angebot. Rechtliches: Paddle ist Verkäufer (Merchant of Record) und zeigt im Bestellfenster seine Kaufbedingungen samt
 // Widerrufsbelehrung; hier stehen die Pflicht-Hinweise vor dem Klick (Preis, Laufzeit, Verlängerung, Kündigung, Händler).
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, CreditCard, Loader2, Smartphone } from 'lucide-react';
 import type { WebPlan } from '../apps/registry';
@@ -31,6 +31,10 @@ export interface GekauftInfo {
   /** RevenueCat hat Pro sofort nach dem Kauf bestätigt */
   proBestaetigt: boolean;
   sandbox: boolean;
+  /** Was gekauft wurde, für die Danke-Ansicht (Standard „<App> Pro“) — z. B. „Ganzjahres-Paket“ (28.11.2026) */
+  produkt?: string;
+  /** Satz nach der Bestätigung (Standard: Pro für den Betrieb in dieser App) — Prüf-Paket: alle 9 Prüf-Apps (02.12.2026) */
+  okText?: string;
 }
 
 const PADDLE_KAUFBEDINGUNGEN = 'https://www.paddle.com/legal/checkout-buyer-terms';
@@ -44,6 +48,13 @@ export function PaddleKasse({
   email,
   onGekauft,
   lade = ladeRevenueCat,
+  gruppe,
+  produkt,
+  nurPakete,
+  hinweis,
+  berechtigung = 'pro',
+  intro,
+  okText,
 }: {
   appName: string;
   lead: string;
@@ -55,6 +66,20 @@ export function PaddleKasse({
   onGekauft: (info: GekauftInfo) => void;
   /** Nur Vorschau/Test: anderer SDK-Lader */
   lade?: RcLader;
+  /** Überschrift der Tarif-Gruppe (Standard „<App> Pro“) — Ganzjahres-Paket/Kombi (28.11.2026) */
+  gruppe?: string;
+  /** Produktname für die Danke-Ansicht (Standard „<App> Pro“) */
+  produkt?: string;
+  /** Nur diese Paket-Kennungen des Angebots zeigen (z. B. Kombi Pro ODER Kombi Team, wie der Server erlaubt) */
+  nurPakete?: string[];
+  /** Zusatz-Hinweis über den Tarifen (z. B. Kombi-Bedingung) */
+  hinweis?: string;
+  /** RevenueCat-Berechtigung des Kaufs (Standard 'pro'; Prüf-Paket im Browser: 'pruefpaket', 02.12.2026) */
+  berechtigung?: string;
+  /** Satz unter „Direkt hier kaufen“ (Standard: Tarif gilt für Konto und Betrieb, im Browser und in der App) */
+  intro?: ReactNode;
+  /** Satz nach der Bestätigung in der Danke-Ansicht (siehe GekauftInfo.okText) */
+  okText?: string;
 }) {
   const [phase, setPhase] = useState<'laden' | 'bereit' | 'ladefehler' | 'kauf'>('laden');
   const [pakete, setPakete] = useState<KassenPaket[]>([]);
@@ -85,7 +110,9 @@ export function PaddleKasse({
       })
       .then((p) => {
         if (!aktuell) return;
-        setPakete(p);
+        const gefiltert = nurPakete ? p.filter((x) => nurPakete.includes(x.pkg)) : p;
+        if (gefiltert.length === 0) throw new AngebotFehltError(konf.offering);
+        setPakete(gefiltert);
         setPhase('bereit');
       })
       .catch((e: unknown) => {
@@ -98,7 +125,7 @@ export function PaddleKasse({
     };
     // plaene kommen aus der registry (fest) — nicht als Abhängigkeit, sonst lädt jede Darstellung neu
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lade, konf.rcKey, konf.offering, dexId, ladeVersuch]);
+  }, [lade, konf.rcKey, konf.offering, dexId, ladeVersuch, (nurPakete ?? []).join(',')]);
 
   const kauf = useCallback(
     async (p: KassenPaket) => {
@@ -109,8 +136,8 @@ export function PaddleKasse({
       setAktivPkg(p.pkg);
       setMeldung(null);
       const gekauft = (proBestaetigt: boolean) =>
-        onGekauft({ paket: { pkg: p.pkg, titel: p.titel, preis: p.preis, per: p.per }, proBestaetigt, sandbox });
-      const r = await kaufen(i, p, email);
+        onGekauft({ paket: { pkg: p.pkg, titel: p.titel, preis: p.preis, per: p.per }, proBestaetigt, sandbox, produkt, okText });
+      const r = await kaufen(i, p, email, { berechtigung });
       if (!lebt.current) {
         if (r.art === 'erfolg') gekauft(r.proBestaetigt);
         return;
@@ -128,7 +155,7 @@ export function PaddleKasse({
       setMeldung({ art: 'abbruch', text: 'Bestellfenster geschlossen. Du kannst den Kauf jederzeit neu starten.' });
       // Sicherheitsnetz: Wurde das Fenster erst NACH der Zahlung geschlossen, meldet RevenueCat Pro ein paar Sekunden
       // später — dann doch die Danke-Ansicht zeigen (nie einem Zahlenden „abgebrochen“ stehen lassen).
-      const spaeter = await warteAufPro(async () => proInKundenInfo(await i.getCustomerInfo()), {
+      const spaeter = await warteAufPro(async () => proInKundenInfo(await i.getCustomerInfo(), berechtigung), {
         versuche: 3,
         pauseMs: 6000,
         abbrechen: () => !lebt.current || lauf !== kaufLauf.current,
@@ -138,7 +165,7 @@ export function PaddleKasse({
         gekauft(true);
       }
     },
-    [email, onGekauft, phase, sandbox],
+    [email, onGekauft, phase, sandbox, produkt, okText, berechtigung],
   );
 
   return (
@@ -147,8 +174,12 @@ export function PaddleKasse({
         Direkt hier kaufen {sandbox && <span className="badge amber">Sandbox · Testkauf</span>}
       </h3>
       <p className="muted" style={{ marginTop: 4 }}>
-        Ohne App-Store — zum Beispiel am iPhone. Der Tarif gilt für dein Konto <b>{email}</b> und damit für deinen Betrieb,
-        im Browser und in der App.
+        {intro ?? (
+          <>
+            Ohne App-Store — zum Beispiel am iPhone. Der Tarif gilt für dein Konto <b>{email}</b> und damit für deinen Betrieb,
+            im Browser und in der App.
+          </>
+        )}
       </p>
       {sandbox && (
         <div className="info-box">
@@ -158,9 +189,10 @@ export function PaddleKasse({
       )}
       <section className="buy-group">
         <div className="buy-head">
-          <b>{appName} Pro</b>
+          <b>{gruppe ?? `${appName} Pro`}</b>
           <span className="muted small">{lead}</span>
         </div>
+        {hinweis && <p className="muted small" style={{ margin: '4px 0 8px' }}>{hinweis}</p>}
         {phase === 'laden' && (
           <p className="muted kasse-laden" role="status">
             <Loader2 className="i kasse-spin" aria-hidden /> Preise werden geladen …
@@ -259,7 +291,7 @@ export function KaufDanke({
     <div className="card kasse-danke" role="status">
       <div className="row" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <CheckCircle2 className="i kasse-danke-i" aria-hidden />
-        <h3 style={{ margin: 0 }}>Danke! {appName} Pro ist gekauft.</h3>
+        <h3 style={{ margin: 0 }}>Danke! {info.produkt ?? `${appName} Pro`} ist gekauft.</h3>
         {info.sandbox && <span className="badge amber">Sandbox · Testkauf</span>}
       </div>
       <p style={{ marginBottom: 6 }}>
@@ -274,7 +306,7 @@ export function KaufDanke({
           </>
         )}
         {status === 'ok' && (
-          <>Pro ist für deinen Betrieb freigeschaltet — im Browser und in der {appName}-App (dort die App einmal neu öffnen).</>
+          <>{info.okText ?? `Pro ist für deinen Betrieb freigeschaltet — im Browser und in der ${appName}-App (dort die App einmal neu öffnen).`}</>
         )}
         {status === 'spaeter' && (
           <>

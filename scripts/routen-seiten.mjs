@@ -34,6 +34,9 @@ const UNTERSEITEN = {
 // Zweitname → App-ID. App.tsx muss die Weiterleitung wirklich haben, sonst Abbruch (keine 200-Seite ohne Inhalt).
 const ALIASE = { laufzettel: { id: 'pinndex', merkmal: /path="\/app\/laufzettel\/\*"/ } };
 
+// Einzelseiten (Adresse → Merkmal in App.tsx): /pruefpaket = Einstieg „Prüf-Paket im Browser kaufen“ (02.12.2026, dexware.app)
+const EINZELSEITEN = { pruefpaket: /path="\/pruefpaket"/ };
+
 /** App-IDs mit status 'dashboard' aus der Registry (Reihenfolge wie dort). */
 export function dashboardApps(root = ROOT) {
   const src = readFileSync(path.join(root, 'src/apps/registry.ts'), 'utf8');
@@ -71,6 +74,8 @@ export function routen(root = ROOT) {
     if (!merkmal.test(app)) throw new Error(`App.tsx: Weiterleitung /app/${name}/… fehlt`);
     for (const r of list.filter((x) => x === `app/${id}` || x.startsWith(`app/${id}/`))) list.push(r.replace(`app/${id}`, `app/${name}`));
   }
+  // Einzelseiten außerhalb der App-Bereiche, auf die Webseiten zeigen (nur, wenn App.tsx die Route wirklich hat)
+  for (const [route, merkmal] of Object.entries(EINZELSEITEN)) if (merkmal.test(app)) list.push(route);
   return list;
 }
 

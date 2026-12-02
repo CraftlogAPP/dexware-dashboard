@@ -13,7 +13,9 @@ import {
 import { LoadGuard, useAsync } from './ui';
 import { WebBuy, type WebBuyGroup } from './WebBuy';
 import { WEB_OFFERS } from '../apps/webOffers';
-import { inSuite } from '../apps/registry';
+import { getApp, inSuite } from '../apps/registry';
+import { KaufwegApp, PruefpaketKaufweg, PruefpaketWebHinweis } from './PruefpaketKaufweg';
+import { ladePruefpaketWebKauf } from '../lib/pruefpaketStand';
 import { aboAnzeige, fmtAboDatum as fmtDate, suiteLead } from '../lib/aboAnzeige';
 import { useOrgOptional } from './OrgContext';
 import { KaufDanke, PaddleKasse, type GekauftInfo } from './PaddleKasse';
@@ -89,7 +91,9 @@ export function AboPage({ embedded = false }: { embedded?: boolean } = {}) {
               /* Funktion fehlt/gestört: die Prüfung unten fragt trotzdem */
             }
             if (orgCtx) return orgProStand(client, app.id, true);
-            return (await loadAboInfo(app, session!)).pro?.active ?? null;
+            // Ohne Betrieb: eigenes Pro — oder (Prüf-Paket im Browser, 02.12.2026) die Suite laut Suite-Server
+            const i = await loadAboInfo(app, session!);
+            return !!(i.pro?.active || i.suite?.active || i.suiteBackendActive);
           },
           { versuche: 8, pauseMs: 5000 },
         );
@@ -173,6 +177,18 @@ function AboContent({
     bonusUntil,
     kasseAn: !!kasse && !!proOffer && !notOwner,
   });
+  // Prüf-Paket im Browser gekauft (02.12.2026)? Nur in Prüf-Apps mit Suite vom Suite-Server (nicht aus dem eigenen Projekt):
+  // Details aus dem RevenueCat-Projekt winterdex (dort hängt Paddle) — für den Hinweis und „Abo bei Paddle verwalten“.
+  const suiteVonAussen = inSuite(app) && suiteActive && !info.suite?.active;
+  const webKauf = useAsync(
+    async () => (suiteVonAussen && dexId ? ladePruefpaketWebKauf(dexId, getApp('winterdex')?.revenueCat) : null),
+    [suiteVonAussen, dexId],
+  ).data;
+  const webPaket = webKauf?.aktiv ? webKauf : null;
+  const paddleUrl =
+    verwalten === 'paddle' ? (info.managementUrl ?? 'https://paddle.net') : webPaket ? (webPaket.verwaltenUrl ?? 'https://paddle.net') : null;
+  // Vorbereitete Web-Tarife ohne Kauf-Link (z. B. KfzDex, SpielDex): statt ausgegrauter Preis-Kacheln der Weg in der App
+  const nurPreise = groups.length > 0 && !groups.some((g) => g.offer.link.startsWith('https://'));
 
   return (
     <div className="abo-stack">
@@ -228,13 +244,20 @@ function AboContent({
               lade die Seite später neu, bevor du ein Abo abschließt.
             </div>
           )
+        ) : inSuite(app) ? (
+          // Prüf-Apps (02.12.2026): Prüf-Paket im Browser (Schalter, Server, kein Doppelkauf) + Weg über Google Play/Rechnung
+          <PruefpaketKaufweg app={app} offer={proOffer} dexId={dexId} email={email} onGekauft={onGekauft} />
+        ) : nurPreise ? (
+          <KaufwegApp app={app} offer={proOffer} />
         ) : (
           <WebBuy groups={groups} dexId={dexId} email={email} />
         ))}
 
       {current && <EntitlementDetails info={current} />}
 
-      {suiteActive && !info.suite?.active && (
+      {suiteVonAussen && webPaket && <PruefpaketWebHinweis kauf={webPaket} />}
+
+      {suiteActive && !info.suite?.active && !webPaket && (
         <div className="info-box">
           Dein Suite-Abo wurde in einer <b>anderen Dexware-App</b> abgeschlossen
           {info.suiteBackendExpires && (
@@ -248,14 +271,14 @@ function AboContent({
         </div>
       )}
 
-      {verwalten === 'paddle' ? (
+      {paddleUrl ? (
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Abo verwalten oder kündigen</h3>
           <p className="muted">
             Dieses Abo hast du <b>im Browser</b> gekauft; Verkäufer ist unser Zahlungspartner <b>Paddle</b>. Kündigen oder
             die Zahlungsart ändern kannst du über den Link in der Kaufbestätigung (E-Mail von Paddle) oder hier:
           </p>
-          <a className="btn" href={info.managementUrl ?? 'https://paddle.net'} target="_blank" rel="noreferrer">
+          <a className="btn" href={paddleUrl} target="_blank" rel="noreferrer">
             Abo bei Paddle verwalten ↗
           </a>
           <p className="muted small" style={{ marginBottom: 0, marginTop: 10 }}>

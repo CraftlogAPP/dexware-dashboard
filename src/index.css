@@ -5321,3 +5321,128 @@ input {
     font-size: 16px;
   }
 }
+
+/* Kaufwege statt ausgegrauter Preis-Kacheln + Einstieg Prüf-Paket (02.12.2026, components/PruefpaketKaufweg.tsx,
+   pages/PruefpaketKaufen.tsx) — nur Tokens, hell/dunkel wie der Rest */
+.kaufweg-tarife {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.kaufweg-tarife li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+}
+.kaufweg-knoepfe {
+  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.kaufweg-knoepfe .btn .i {
+  width: 16px;
+  height: 16px;
+}
+.pp-kaufen .hero h1 em {
+  font-style: normal;
+  color: var(--accent-text);
+}
+.pp-schritt {
+  margin-top: 8px;
+}
+.pp-schritt h2 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+.pp-kaufen .pp-apps {
+  margin: 16px 0 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+.pp-kaufen .pp-app {
+  --c: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--text);
+  font-weight: 600;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.pp-kaufen .pp-app:hover {
+  text-decoration: none;
+  border-color: var(--c);
+  transform: translateY(-1px);
+}
+.pp-kaufen .pp-app:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pp-kaufen .pp-app img {
+  flex: none;
+  border-radius: 9px;
+}
+.pp-kaufen .pp-app span {
+  flex: 1;
+  min-width: 0;
+}
+.pp-kaufen .pp-app .i {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.pp-wege {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.pp-wege h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.pp-wege h3 .i {
+  width: 18px;
+  height: 18px;
+  color: var(--accent-text);
+}
+.pp-play {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pp-play a {
+  display: inline-flex;
+  border-radius: 9px;
+}
+.pp-play a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pp-play img {
+  border-radius: 8px;
+}
+@media (max-width: 520px) {
+  .pp-kaufen .pp-apps {
+    grid-template-columns: 1fr 1fr;
+  }
+  .kaufweg-knoepfe .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

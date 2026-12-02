@@ -10,10 +10,12 @@ import { WebBuy } from '../components/WebBuy';
 import { KaufDanke, PaddleKasse, type GekauftInfo } from '../components/PaddleKasse';
 import type { KasseKonfig, RcAngebot, RcLader, RcPurchases } from '../lib/paddleKasse';
 import { WEB_OFFERS } from '../apps/webOffers';
-import { APPS } from '../apps/registry';
+import { APPS, SUITE_APPS, suiteAppNamen } from '../apps/registry';
 import { aboAnzeige, suiteLead } from '../lib/aboAnzeige';
 import type { AboInfo } from '../lib/abo';
 import { VerwaltenNeutral } from '../components/AboPage';
+import { KaufwegApp, PruefpaketWebHinweis } from '../components/PruefpaketKaufweg';
+import { PRUEFPAKET_BERECHTIGUNG, PRUEFPAKET_PLAENE, pruefpaketWebAngebot } from '../lib/pruefpaket';
 
 /** Konto ohne Tarif (Free) — für Tarif-Karte und Verwalten-Hinweis der Vorschau */
 const FREE: AboInfo = {
@@ -128,7 +130,101 @@ function KasseVorschau({ fall }: { fall: string }) {
   );
 }
 
+
+// ---------------------------------------------------------------------------- Prüf-Paket (02.12.2026)
+// /vorschau-kauf?pruefpaket=<prüf-app>[&pp=kasse|abo|web] — Abo-Seite einer Prüf-App ohne Tarif: Weg in der App (Schalter aus),
+// mit Kasse (Beispiel-Angebot web_pruefpaket_live, Vorschau-SDK), mit Doppelkauf-Hinweis, bzw. Prüf-Paket schon im Browser gekauft.
+const PP_ANGEBOT: RcAngebot = {
+  identifier: 'web_pruefpaket_live',
+  availablePackages: [
+    { identifier: '$rc_monthly', product: { identifier: 'pri_pp_monat', price: { amountMicros: 24_990_000, currency: 'EUR' }, period: { number: 1, unit: 'month' } } },
+    { identifier: '$rc_annual', product: { identifier: 'pri_pp_jahr', price: { amountMicros: 199_990_000, currency: 'EUR' }, period: { number: 1, unit: 'year' } } },
+  ],
+};
+function ppLader(): RcLader {
+  let gekauft = false;
+  const info = () => ({ entitlements: { active: gekauft ? { pruefpaket: {} } : {} } });
+  const inst: RcPurchases = {
+    async getOfferings() {
+      await new Promise((r) => setTimeout(r, 400));
+      return { all: { web_pruefpaket_live: PP_ANGEBOT }, current: null };
+    },
+    async purchase() {
+      await new Promise((r) => setTimeout(r, 1000));
+      gekauft = true;
+      return { customerInfo: info() };
+    },
+    async getCustomerInfo() {
+      return info();
+    },
+    async changeUser() {
+      return info();
+    },
+    getAppUserId: () => 'vorschau-0000',
+  };
+  return async () => ({ Purchases: { configure: () => inst } });
+}
+function PruefpaketVorschau({ appId, fall }: { appId: string; fall: string }) {
+  const app = APPS.find((a) => a.id === appId) ?? APPS.find((a) => a.id === 'leiterdex')!;
+  const style = { '--accent': app.theme.accent, '--on-accent': app.theme.onAccent, '--bg': app.theme.bg } as React.CSSProperties;
+  const [konf] = useState<KasseKonfig>(() => ({ modus: 'live', rcKey: `pdl_vorschau_pp_${Date.now()}`, offering: 'web_pruefpaket_live' }));
+  const [lade] = useState(() => ppLader());
+  const [kauf, setKauf] = useState<GekauftInfo | null>(null);
+  const anz = aboAnzeige(app, FREE, { orgPro: false, bonusUntil: null });
+  const email = 'beispiel@betrieb.at';
+  const abo = pruefpaketWebAngebot({ serverBereit: true, suiteAktiv: false, aboIn: ['LeiterDex'], unklar: false });
+  const n = SUITE_APPS.length;
+  return (
+    <div className="app-scope" style={style}>
+      <div style={{ maxWidth: 760, margin: '0 auto', padding: '24px 16px', display: 'grid', gap: 16 }}>
+        {kauf ? (
+          <KaufDanke appName={app.name} info={kauf} email={email} status="ok" weiter="/vorschau-kauf" />
+        ) : (
+          <div className="card">
+            <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+              <h3 style={{ margin: 0 }}>{fall === 'web' ? 'Dexware Suite' : anz.planName}</h3>
+              <span className={`badge${fall === 'web' ? ' green' : ''}`}>{fall === 'web' ? 'aktiv' : 'kostenlose Version'}</span>
+            </div>
+            <p className="muted" style={{ marginBottom: 0 }}>
+              {fall === 'web' ? `Das Suite-Abo schaltet Pro in allen ${n} Apps der Dexware Suite frei — auch in dieser.` : anz.text}
+            </p>
+          </div>
+        )}
+        {fall === 'kasse' && !kauf && (
+          <PaddleKasse
+            appName={app.name}
+            gruppe={`Prüf-Paket (Dexware Suite): alle ${n} Prüf-Apps`}
+            lead={suiteAppNamen()}
+            plaene={PRUEFPAKET_PLAENE}
+            konf={konf}
+            dexId="vorschau-0000"
+            email={email}
+            lade={lade}
+            berechtigung={PRUEFPAKET_BERECHTIGUNG}
+            produkt="Das Prüf-Paket (Dexware Suite)"
+            okText={`Das Prüf-Paket ist freigeschaltet — in allen ${n} Prüf-Apps mit deinem Konto ${email}, im Browser und in den Apps (dort die App einmal neu öffnen).`}
+            intro={
+              <>
+                Ohne App-Store — zum Beispiel am iPhone. Das Prüf-Paket gilt für dein Konto <b>{email}</b> in allen {n} Prüf-Apps
+                (überall dieselbe E-Mail-Adresse), im Browser und in den Apps. Ein {app.name}-Pro-Abo brauchst du daneben nicht.
+              </>
+            }
+            onGekauft={setKauf}
+          />
+        )}
+        {fall === 'abo' && !abo.zeigen && abo.text && <div className="info-box">{abo.text}</div>}
+        {fall === 'web' && (
+          <PruefpaketWebHinweis kauf={{ aktiv: true, bis: '2027-12-02T12:00:00Z', gekuendigt: false, verwaltenUrl: null, sandbox: false }} />
+        )}
+        {fall !== 'web' && !kauf && <KaufwegApp app={app} offer={WEB_OFFERS[app.id]?.pro} pruefApp />}
+      </div>
+    </div>
+  );
+}
+
 export default function KaufVorschau() {
+  const pp = new URLSearchParams(location.search).get('pruefpaket');
+  if (pp) return <PruefpaketVorschau appId={pp} fall={new URLSearchParams(location.search).get('pp') ?? ''} />;
   const kasse = new URLSearchParams(location.search).get('kasse');
   if (kasse) return <KasseVorschau fall={kasse} />;
   const bald = new URLSearchParams(location.search).get('bald');
