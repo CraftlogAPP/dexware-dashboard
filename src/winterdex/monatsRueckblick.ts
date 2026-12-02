@@ -287,13 +287,17 @@ export interface Kachel {
   wert: string;
   text: string;
 }
-/** Bis zu 4 Kacheln unter der großen Zahl — was es im Monat gab, in fester Reihenfolge */
+/**
+ * Bis zu 4 Kacheln unter der großen Zahl — was es im Monat gab, in fester Reihenfolge. Keine Null-Kacheln. „Einsatztage“
+ * nur, wenn sie sich von den Nächten unterscheiden (team-lead 02.12.: „14 Nächte“ neben „14 Einsatztage“ wirkte doppelt) —
+ * sonst rückt der früheste Start nach.
+ */
 export function kacheln(r: Rueckblick): Kachel[] {
   const k: Kachel[] = [];
   if (r.objekte > 0) k.push({ wert: zahlText(r.objekte), text: r.objekte === 1 ? 'Objekt betreut' : 'Objekte betreut' });
   if (r.km > 0) k.push({ wert: kmText(r.km), text: 'Strecken gefahren' });
-  k.push({ wert: zahlText(r.naechte), text: r.naechte === 1 ? 'Nacht im Einsatz' : 'Nächte im Einsatz' });
-  k.push({ wert: zahlText(r.tage), text: r.tage === 1 ? 'Einsatztag' : 'Einsatztage' });
+  if (r.naechte > 0) k.push({ wert: zahlText(r.naechte), text: r.naechte === 1 ? 'Nacht im Einsatz' : 'Nächte im Einsatz' });
+  if (r.tage > 0 && r.tage !== r.naechte) k.push({ wert: zahlText(r.tage), text: r.tage === 1 ? 'Einsatztag' : 'Einsatztage' });
   if (r.fruehester) k.push({ wert: `${r.fruehester} Uhr`, text: 'frühester Start' });
   if (r.fahrten > 0 && r.km <= 0) k.push({ wert: zahlText(r.fahrten), text: r.fahrten === 1 ? 'Strecken-Fahrt' : 'Strecken-Fahrten' });
   return k.slice(0, 4);
@@ -431,12 +435,14 @@ export function rueckblickSvg(r: Rueckblick, o: SvgOptionen = {}): string {
           : `<rect x="${X + 22}" y="724" width="20" height="5" rx="2.5" fill="#7DD3FC"/>`;
     teile.push(pfeil, t(X + 54, 738, 28, '#E0F2FE', v.text, ' font-weight="600"'));
   }
-  // Kacheln 2 × 2
+  // Kacheln 2 × 2 (ungerade Zahl: die letzte über die ganze Breite — keine leere Lücke)
   const kw = (W - 2 * X - 24) / 2;
-  kacheln(r).forEach((k, i) => {
+  const ks = kacheln(r);
+  ks.forEach((k, i) => {
     const kx = X + (i % 2) * (kw + 24);
     const ky = 784 + Math.floor(i / 2) * 140;
-    teile.push(`<rect x="${kx}" y="${ky}" width="${kw}" height="120" rx="24" fill="#FFFFFF" fill-opacity="0.09"/>`);
+    const breit = i === ks.length - 1 && i % 2 === 0;
+    teile.push(`<rect x="${kx}" y="${ky}" width="${breit ? W - 2 * X : kw}" height="120" rx="24" fill="#FFFFFF" fill-opacity="0.09"/>`);
     teile.push(t(kx + 28, ky + 62, 50, '#FFFFFF', k.wert, ' font-weight="800"'));
     teile.push(t(kx + 28, ky + 100, 26, '#BAE6FD', k.text));
   });

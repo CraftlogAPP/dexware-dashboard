@@ -238,6 +238,14 @@ console.log('\n[8] Quelltext-Wächter');
     check(`${f}: kein toISOString().slice(0, 10)`, !/toISOString\(\)\s*\.slice\(\s*0\s*,\s*10\s*\)/.test(ohneKommentar(lies(f))));
   const rb = lies('src/winterdex/pages/Rueckblick.tsx');
   check('Bild als <img> mit kodierter SVG-Adresse, kein dangerouslySetInnerHTML', /encodeURIComponent\(rueckblickSvg/.test(rb) && !/dangerouslySetInnerHTML/.test(rb + lies('src/winterdex/MorgenKopf.tsx') + lies('src/winterdex/RueckblickHinweis.tsx')));
+  const mk = lies('src/winterdex/MorgenKopf.tsx');
+  const knopfTeil = mk.slice(mk.indexOf("{knopf === 'aussendienst'"), mk.indexOf('</details>'));
+  check('nur EINE Wetteraussage: Knöpfe ohne Wetter (kein Lage-Satz, keine Glätte-Wörter)', knopfTeil.length > 200 && !/lage\.|satz|Glätte|°C/.test(knopfTeil));
+  const r = R.rueckblickRechnen({ j: 2026, m: 11 }, [], []);
+  check('Rückblick: Nächte = Einsatztage → frühester Start statt Einsatztage', (() => {
+    const t = R.kacheln({ ...r, objekte: 3, naechte: 5, tage: 5, fruehester: '03:10' }).map((k) => k.text);
+    return !t.includes('Einsatztage') && t.includes('frühester Start');
+  })());
   check('Kopf: kein eigener Takt unter 60 s', !/useLiveRefresh\(\[[^\]]*\],\s*(\d{1,4}|[1-5]\d_?000)\)/.test(lies('src/winterdex/MorgenKopf.tsx')));
 }
 
