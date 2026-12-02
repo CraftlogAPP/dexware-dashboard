@@ -470,6 +470,9 @@ table.od-sollist td {
   padding-top: 6px;
   margin-top: 2px;
 }
+.od-re-summe > .od-re-darin {
+  font-size: 13px;
+}
 .od-re-warn {
   border-radius: var(--radius-sm);
   padding: 9px 12px;

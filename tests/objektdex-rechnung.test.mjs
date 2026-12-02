@@ -139,7 +139,7 @@ check(
 );
 const groß = [{ ...basis.positionen[0], menge: 10, einzelpreis_cent: 4000 }];
 const eHinweis = (o) => K.rechnungPruefen(K.rechnungBauen({ ...basis, positionen: groß, ...o })).hinweise.filter((h) => h.includes('E-Rechnung'));
-check('DE E-Rechnung: Rechnung 2026 ohne Hinweis, Leistung 2026 + Rechnung 2027 mit Hinweis', eHinweis({}).length === 0 && eHinweis({ datum: '2027-01-04' }).length === 1);
+check('DE E-Rechnung ist v2: kein Hinweis im UI (2026, 2027, 2028)', eHinweis({}).length === 0 && eHinweis({ datum: '2027-01-04' }).length === 0 && eHinweis({ datum: '2028-02-01' }).length === 0);
 
 // ---------------------------------------------------------------------------- 4. Vorlage: Pflichtangaben + Anlage
 teil('[4] Vorlage: Pflichtangaben je Land, Anlage, Vorschau');
@@ -159,7 +159,10 @@ for (const [name, t] of [
   ['Einsatz in der Anlage', 'Treppenhausreinigung'],
   ['A4-Seite', 'A4'],
 ]) check(`DE: ${name}`, enthaelt(t), t);
-check('DE: Hinweis Aufbewahrung (§ 14b) bei Leistungen am Grundstück', html.includes('14b'));
+check('DE: ohne „Privatperson / WEG“ kein Hinweis zur Aufbewahrung (§ 14b)', !html.includes('14b'));
+const privatHtml = V.rechnungHtml(K.rechnungBauen({ ...basis, empfaenger: { ...basis.empfaenger, privat: true } }));
+check('DE: Empfänger Privatperson / WEG → Hinweis Aufbewahrung (§ 14b)', privatHtml.includes(K.HINWEIS_AUFBEWAHRUNG_DE));
+check('DE § 35a: Positionen gekennzeichnet + „Darin enthaltene Arbeitskosten (§ 35a EStG):“ unter den Summen', html.includes('>Arbeitskosten</div>') && html.includes('Darin enthaltene Arbeitskosten (§ 35a EStG):</td>'));
 check('kein „Vorschau“-Wasserzeichen in der echten Rechnung', !/class="wasserzeichen"|VORSCHAU/.test(html));
 const vorschau = V.rechnungHtml(d1, { vorschau: true });
 check('Vorschau trägt Wasserzeichen', /Vorschau|VORSCHAU/.test(vorschau));
@@ -168,6 +171,8 @@ check('Kleinunternehmer-Satz DE (§ 19 UStG)', kuHtml.includes('§ 19 UStG'));
 const atKu = V.rechnungHtml(K.rechnungBauen({ ...basis, land: 'AT', einrichtung: { ...basis.einrichtung, kleinunternehmer: true } }));
 check('Kleinunternehmer-Satz AT (§ 6 Abs. 1 Z 27 UStG)', atKu.includes('§ 6 Abs. 1 Z 27 UStG'));
 check('CH: MWST-Nummer und CHF', V.rechnungHtml(ch).includes('CHE-123.456.789 MWST') && V.rechnungHtml(ch).includes('CHF'));
+const chKu = V.rechnungHtml(K.rechnungBauen({ ...basis, land: 'CH', einrichtung: { ...basis.einrichtung, steuernummer: '', uid: '', kleinunternehmer: true, iban: 'CH9300762011623852957' } }));
+check('CH nicht MWST-pflichtig: keine Steuer, kein Steuerhinweis', !/MWST|ehrwertsteuer|zzgl\.|class="hinweis"/.test(chKu));
 const boese = V.rechnungHtml({ ...d1, empfaenger: { ...d1.empfaenger, name: '<img src=x onerror=alert(1)>' } });
 check('Eingaben werden escaped (kein HTML aus Daten)', !boese.includes('<img src=x'));
 const viele = K.rechnungBauen({ ...basis, positionen: Array.from({ length: 120 }, (_, i) => ({ text: `Position ${i + 1} ${'sehr lange Bezeichnung '.repeat(4)}`, detail: '', menge: 1, einheit: 'pauschal', einzelpreis_cent: 100, art: 'arbeit' })) });

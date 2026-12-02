@@ -152,7 +152,11 @@ export function RechnungEinrichtungSeite() {
                 {land === 'CH' ? 'Nicht MWST-pflichtig' : 'Kleinunternehmer'}
               </button>
             </div>
-            {d.kleinunternehmer && <p className="small muted">Auf der Rechnung steht dann: „{regeln.kleinText}“</p>}
+            {d.kleinunternehmer && (
+              <p className="small muted">
+                {regeln.kleinText ? `Auf der Rechnung steht dann: „${regeln.kleinText}“` : `Auf der Rechnung wird dann keine ${regeln.steuerKurz} ausgewiesen.`}
+              </p>
+            )}
             {land !== 'CH' && (
               <label className="field">
                 {land === 'AT' ? 'Steuernummer (optional)' : 'Steuernummer'}
@@ -254,7 +258,7 @@ export function RechnungEinrichtungSeite() {
             </p>
             {land === 'DE' && (
               <>
-                <b className="small">Arbeitskosten für Privatkunden (§ 35a EStG)</b>
+                <b className="small">Arbeitskosten (§ 35a EStG)</b>
                 <div className="od-chips">
                   <button type="button" className={`od-chip ${d.arbeitskosten ? 'on' : ''}`} onClick={() => set('arbeitskosten', true)}>
                     Ausweisen
@@ -263,7 +267,10 @@ export function RechnungEinrichtungSeite() {
                     Nicht ausweisen
                   </button>
                 </div>
-                <p className="small muted">Weist den Arbeitsanteil (ohne Material) aus — Eigentümer können ihn als haushaltsnahe Dienstleistung angeben.</p>
+                <p className="small muted">
+                  Jede Position wird als Arbeitskosten oder Material/Sonstiges gekennzeichnet, die enthaltenen Arbeitskosten stehen unter den Summen — die
+                  Hausverwaltung braucht sie für die Nebenkostenabrechnung.
+                </p>
               </>
             )}
           </section>

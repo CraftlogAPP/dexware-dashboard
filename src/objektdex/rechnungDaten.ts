@@ -122,7 +122,7 @@ export function rechnungDemo(orgName: string, land: 'DE' | 'AT' | 'CH' = 'DE'): 
     objekt: async (id) =>
       objekte.get(id) ?? {
         gespeichert: false,
-        empfaenger: { name: 'Hausverwaltung Sonnig GmbH', anschrift: 'Marienplatz 1\n80331 München', uid: '' },
+        empfaenger: { name: 'Hausverwaltung Sonnig GmbH', anschrift: 'Marienplatz 1\n80331 München', uid: '', privat: false },
         preise: { objekt: { art: 'stunde', cent: 3850 }, leistungen: {} },
         modus: 'je_leistung',
         objekt: { name: '', anschrift: '', auftraggeber: '', kontakt: '' },

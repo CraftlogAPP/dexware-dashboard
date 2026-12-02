@@ -11,6 +11,8 @@ import { useOd } from '../context';
 import { einsatzInfo, hintVon } from '../rechnungDaten';
 import {
   anlageAus,
+  ARBEITSKOSTEN_TEXT,
+  ART_TEXT,
   centAlsEingabe,
   centAusText,
   dauerText,
@@ -46,6 +48,8 @@ import { todayBerlin } from '../turnus';
 
 interface Extra {
   key: string;
+  /** Material, Anfahrt, Sonstiges, Nachlass */
+  titel: string;
   text: string;
   menge: string;
   einheit: string;
@@ -85,7 +89,7 @@ export function RechnungSeite() {
 
   const [g, setG] = useState<Geladen | null>(null);
   const [ladeFehler, setLadeFehler] = useState<unknown>(null);
-  const [empf, setEmpf] = useState<Empfaenger>({ name: '', anschrift: '', uid: '' });
+  const [empf, setEmpf] = useState<Empfaenger>({ name: '', anschrift: '', uid: '', privat: false });
   const [preise, setPreise] = useState<PreisListe>({ objekt: { art: 'stunde', cent: 0 }, leistungen: {} });
   const [preisText, setPreisText] = useState<Record<string, string>>({});
   const [modus, setModus] = useState<Modus>('je_leistung');
@@ -346,6 +350,8 @@ export function RechnungSeite() {
 
   const w = daten.waehrung;
   const regeln = LAND[land];
+  // DE § 35a: Positionen als Arbeitskosten oder Material/Sonstiges kennzeichnen (Firmendaten: „Ausweisen“)
+  const kennzeichnen = land === 'DE' && einr.arbeitskosten;
   const kannErstellen = pruefung.fehler.length === 0 && extrasUnvollstaendig === 0 && schritt < 0 && positionen.length > 0;
   const proNein = g.pro === false;
 
@@ -382,6 +388,21 @@ export function RechnungSeite() {
               />
               <span className="field-hint">{g.property?.customer_contact ? `Kontakt laut Objekt: ${g.property.customer_contact}` : 'Wird für dieses Objekt gemerkt.'}</span>
             </label>
+            {land === 'DE' && (
+              <>
+                <div className="od-chips">
+                  <button type="button" className={`od-chip ${!empf.privat ? 'on' : ''}`} onClick={() => setEmpf((x) => ({ ...x, privat: false }))}>
+                    Unternehmen
+                  </button>
+                  <button type="button" className={`od-chip ${empf.privat ? 'on' : ''}`} onClick={() => setEmpf((x) => ({ ...x, privat: true }))}>
+                    Privatperson / WEG ohne Unternehmereigenschaft
+                  </button>
+                </div>
+                {empf.privat && !einr.kleinunternehmer && (
+                  <p className="small muted">Auf die Rechnung kommt der Hinweis zur zweijährigen Aufbewahrungspflicht des Empfängers (§ 14b UStG).</p>
+                )}
+              </>
+            )}
             <label className="field">
               {regeln.uidLabel} des Empfängers (optional)
               <input value={empf.uid} onChange={(ev) => setEmpf((x) => ({ ...x, uid: ev.target.value }))} maxLength={40} placeholder="nur bei Firmenkunden, wenn gewünscht" />
@@ -522,7 +543,7 @@ export function RechnungSeite() {
                   <b>{p.text}</b>
                   <div className="small muted">
                     {String(p.menge).replace('.', ',')} {p.einheit} × {geld(p.einzelpreis_cent, w)}
-                    {p.art === 'material' ? ' · Material' : ''}
+                    {kennzeichnen ? ` · ${ART_TEXT[p.art]}` : ''}
                   </div>
                   {p.detail && <div className="small muted">{p.detail}</div>}
                 </div>
@@ -533,7 +554,7 @@ export function RechnungSeite() {
             {extras.map((x) => (
               <div key={x.key} className="od-re-extra">
                 <div className="row" style={{ justifyContent: 'space-between' }}>
-                  <b>{x.abzug ? 'Nachlass' : x.art === 'material' ? 'Material' : 'Weitere Position'}</b>
+                  <b>{x.titel}</b>
                   <button type="button" className="btn ghost small od-danger" onClick={() => setExtras((l) => l.filter((y) => y.key !== x.key))} aria-label="Position entfernen">
                     <Trash2 className="i" aria-hidden />
                   </button>
@@ -556,22 +577,31 @@ export function RechnungSeite() {
                     <input value={x.preis} onChange={(ev) => extraAendern(x.key, { preis: ev.target.value })} inputMode="decimal" placeholder="0,00" maxLength={12} />
                   </label>
                 </div>
+                {kennzeichnen && (
+                  <div className="od-chips">
+                    {(['arbeit', 'material'] as const).map((a) => (
+                      <button key={a} type="button" className={`od-chip ${x.art === a ? 'on' : ''}`} onClick={() => extraAendern(x.key, { art: a })}>
+                        {ART_TEXT[a]}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {x.text.trim() && (mengeAusText(x.menge) == null || centAusText(x.preis) == null) && (
                   <div className="error-box">Menge (z. B. 2 oder 1,5) und Preis (z. B. 12,95) prüfen.</div>
                 )}
               </div>
             ))}
             <div className="od-chips">
-              <button type="button" className="od-chip" onClick={() => extraNeu({ text: '', menge: '1', einheit: 'Stück', preis: '', art: 'material' })}>
+              <button type="button" className="od-chip" onClick={() => extraNeu({ titel: 'Material', text: '', menge: '1', einheit: 'Stück', preis: '', art: 'material' })}>
                 + Material
               </button>
-              <button type="button" className="od-chip" onClick={() => extraNeu({ text: 'Anfahrtspauschale', menge: '1', einheit: 'pauschal', preis: '', art: 'arbeit' })}>
+              <button type="button" className="od-chip" onClick={() => extraNeu({ titel: 'Anfahrt', text: 'Anfahrtspauschale', menge: '1', einheit: 'pauschal', preis: '', art: 'arbeit' })}>
                 + Anfahrt
               </button>
-              <button type="button" className="od-chip" onClick={() => extraNeu({ text: '', menge: '1', einheit: 'pauschal', preis: '', art: 'arbeit' })}>
+              <button type="button" className="od-chip" onClick={() => extraNeu({ titel: 'Sonstiges', text: '', menge: '1', einheit: 'pauschal', preis: '', art: 'material' })}>
                 + Sonstiges
               </button>
-              <button type="button" className="od-chip" onClick={() => extraNeu({ text: 'Nachlass', menge: '1', einheit: 'pauschal', preis: '', art: 'arbeit', abzug: true })}>
+              <button type="button" className="od-chip" onClick={() => extraNeu({ titel: 'Nachlass', text: 'Nachlass', menge: '1', einheit: 'pauschal', preis: '', art: 'arbeit', abzug: true })}>
                 − Nachlass
               </button>
             </div>
@@ -595,7 +625,13 @@ export function RechnungSeite() {
                 <span>{daten.kleinunternehmer ? 'Rechnungsbetrag' : 'Rechnungsbetrag (brutto)'}</span>
                 <span>{geld(daten.summen.brutto_cent, w)}</span>
               </div>
-              {daten.kleinunternehmer && <div className="small muted">{regeln.kleinText}</div>}
+              {daten.arbeitskosten_cent != null && (
+                <div className="od-re-darin">
+                  <span>{ARBEITSKOSTEN_TEXT}:</span>
+                  <span>{geld(daten.arbeitskosten_cent, w)}</span>
+                </div>
+              )}
+              {daten.kleinunternehmer && regeln.kleinText && <div className="small muted">{regeln.kleinText}</div>}
             </div>
 
             {pruefung.fehler.map((f) => (

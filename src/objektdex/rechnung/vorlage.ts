@@ -5,7 +5,7 @@
 // Texte auf der Rechnung in Sie-Form (Geschäftsbrief an den Auftraggeber); keine Versprechen wie „rechtssicher“.
 import { epcText } from './kern';
 import type { AnlageEinsatz, RechnungDaten } from './kern';
-import { dauerText, geld, ibanText, HINWEIS_AUFBEWAHRUNG_DE, LAND, rundungText, tagText, zahl } from './kern';
+import { ARBEITSKOSTEN_TEXT, ART_TEXT, dauerText, geld, ibanText, HINWEIS_AUFBEWAHRUNG_DE, LAND, rundungText, tagText, zahl } from './kern';
 import { qrSvg } from './qr';
 
 export const esc = (v: unknown): string =>
@@ -132,11 +132,13 @@ export function rechnungHtml(d: RechnungDaten, o: VorlageOptionen = {}): string 
   const kontakt = [a.telefon ? `Tel. ${esc(a.telefon)}` : '', a.email ? esc(a.email) : ''].filter(Boolean);
   const metaZeile = (k: string, v: string) => (v ? `<tr><td>${k}</td><td>${v}</td></tr>` : '');
 
+  // DE § 35a: jede Position als Arbeitskosten oder Material/Sonstiges kennzeichnen, Summe darunter
+  const kennzeichnen = d.arbeitskosten_cent != null;
   const positionen = d.positionen
     .map(
       (p) => `<tr>
       <td class="nw muted">${p.nr}</td>
-      <td><div class="ptext">${esc(p.text)}</div>${p.detail ? `<div class="klein muted">${esc(p.detail)}</div>` : ''}${p.art === 'material' ? '<div class="klein muted">Material</div>' : ''}</td>
+      <td><div class="ptext">${esc(p.text)}</div>${p.detail ? `<div class="klein muted">${esc(p.detail)}</div>` : ''}${kennzeichnen ? `<div class="klein muted">${esc(ART_TEXT[p.art === 'material' ? 'material' : 'arbeit'])}</div>` : ''}</td>
       <td class="r nw">${zahl(p.menge)} ${esc(einheitText(p.menge, p.einheit))}</td>
       <td class="r nw">${esc(geld(p.einzelpreis_cent, w))}</td>
       <td class="r nw">${esc(geld(p.betrag_cent, w))}</td>
@@ -179,6 +181,7 @@ export function rechnungHtml(d: RechnungDaten, o: VorlageOptionen = {}): string 
   .summen { margin: 8px 0 0 auto; min-width: 300px; }
   .summen td { padding: 3px 6px; }
   .summen .gesamt td { border-top: 2px solid ${akzent}; font-weight: 800; font-size: 12pt; padding-top: 6px; }
+  .summen .darin td { font-size: 9pt; color: #374151; padding-top: 4px; }
   .block { margin-top: 14px; page-break-inside: avoid; break-inside: avoid; }
   .zahlung { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-top: 16px; page-break-inside: avoid; break-inside: avoid; }
   .zahltext p { margin: 0 0 6px; }
@@ -235,12 +238,12 @@ ${
   ${d.kleinunternehmer ? '' : `<tr><td>Nettobetrag</td><td class="r">${esc(geld(d.summen.netto_cent, w))}</td></tr>`}
   ${steuerZeile}
   <tr class="gesamt"><td>${storno ? 'Stornobetrag' : 'Rechnungsbetrag'}${d.kleinunternehmer ? '' : ' (brutto)'}</td><td class="r">${esc(geld(d.summen.brutto_cent, w))}</td></tr>
+  ${kennzeichnen ? `<tr class="darin"><td>${esc(ARBEITSKOSTEN_TEXT)}:</td><td class="r">${esc(geld(d.arbeitskosten_cent ?? 0, w))}</td></tr>` : ''}
 </table>
 
 <div class="block">
-  ${d.kleinunternehmer ? `<p class="hinweis">${esc(regeln.kleinText)}</p>` : ''}
-  ${d.arbeitskosten_cent != null ? `<p class="hinweis">Im Rechnungsbetrag enthaltene Arbeits- und Fahrtkosten (§ 35a EStG): ${esc(geld(d.arbeitskosten_cent, w))}${d.kleinunternehmer ? '' : ' inkl. USt.'} — die Steuerermäßigung gibt es nur bei Zahlung per Überweisung.</p>` : ''}
-  ${d.land === 'DE' && !d.kleinunternehmer && !storno ? `<p class="hinweis">${esc(HINWEIS_AUFBEWAHRUNG_DE)}</p>` : ''}
+  ${d.kleinunternehmer && regeln.kleinText ? `<p class="hinweis">${esc(regeln.kleinText)}</p>` : ''}
+  ${d.land === 'DE' && d.empfaenger.privat === true && !d.kleinunternehmer && !storno ? `<p class="hinweis">${esc(HINWEIS_AUFBEWAHRUNG_DE)}</p>` : ''}
   ${d.bemerkung ? `<p>${zeilen(d.bemerkung)}</p>` : ''}
 </div>
 
