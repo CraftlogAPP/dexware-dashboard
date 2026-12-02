@@ -75,7 +75,23 @@ const NUR_PRO = (kuerzel: string, lead: string): EinzelKasse => ({ kuerzel, live
  *   Runde 2 (Team):  gurtdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
  * Rückweg: Eintrag entfernen — bestehende Web-Käufe laufen weiter und schalten weiter frei.
  */
-export const SCHALTER: Record<string, { live: string[]; nachtragOk: boolean }> = {};
+export const SCHALTER: Record<string, { live: string[]; nachtragOk: boolean }> = {
+  // Runde 1 (Alex-Go 02.12.2026): Pro der 14 Apps ohne App-DB-Nachtrag
+  gurtdex: { live: ['pro'], nachtragOk: false },
+  toredex: { live: ['pro'], nachtragOk: false },
+  geruestdex: { live: ['pro'], nachtragOk: false },
+  feuerdex: { live: ['pro'], nachtragOk: false },
+  leiterdex: { live: ['pro'], nachtragOk: false },
+  regaldex: { live: ['pro'], nachtragOk: false },
+  hebedex: { live: ['pro'], nachtragOk: false },
+  pruefdex: { live: ['pro'], nachtragOk: false },
+  spieldex: { live: ['pro'], nachtragOk: false },
+  kfzdex: { live: ['pro'], nachtragOk: false },
+  schutzdex: { live: ['pro'], nachtragOk: false },
+  tourdex: { live: ['pro'], nachtragOk: false },
+  craftdex: { live: ['pro'], nachtragOk: false },
+  dokudex: { live: ['pro'], nachtragOk: false },
+};
 
 /**
  * Einzel-Kassen je App (Schlüssel = id in registry.ts). NICHT hier: WinterDex (eigene Kasse, registry paddleKasse), BaumDex

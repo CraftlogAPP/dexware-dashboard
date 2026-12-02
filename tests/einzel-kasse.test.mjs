@@ -68,6 +68,10 @@ const ERWARTET = {
   pinndex: ['laufzettel', ['team5', 'team15', 'team40']],
   wechselzeit: ['wechselzeit', ['pro']],
 };
+/** Runde 1 (Alex-Go 02.12.2026): Pro dieser 14 Apps live, ohne App-DB-Nachtrag */
+const RUNDE1 = ['gurtdex', 'toredex', 'geruestdex', 'feuerdex', 'leiterdex', 'regaldex', 'hebedex', 'pruefdex', 'spieldex', 'kfzdex', 'schutzdex', 'tourdex', 'craftdex', 'dokudex'];
+/** Alle Kassen aus (Grundtabelle ohne Schalter) — Ausgangslage der Schalter-Prüfungen */
+const AUS = E.mitSchaltern(E.EINZEL_KASSEN, {});
 
 // ============================================================================ [1] Tabelle
 teil('1 Tabelle: Kürzel, Stufen, Berechtigungen, Schalter im Repo');
@@ -82,21 +86,32 @@ const alleBer = Object.values(E.EINZEL_KASSEN).flatMap((k) => k.stufen.map((s) =
 check('Berechtigungen nie pro/suite/team…/familie_pro/pruefpaket/baumdex_pro/winterdex_…',
   alleBer.every((b) => !['pro', 'suite', 'familie_pro', 'pruefpaket', 'baumdex_pro'].includes(b) && !/^team/.test(b) && !/^winterdex_/.test(b)), alleBer);
 check('Berechtigungen eindeutig', new Set(alleBer).size === alleBer.length);
-check('Stand im Repo: SCHALTER leer → alle Kassen AUS (live false, jede Stufe live false, nachtragOk false)',
-  Object.keys(E.SCHALTER).length === 0 && Object.values(E.EINZEL_KASSEN).every((k) => !k.live && !k.nachtragOk && k.stufen.every((s) => !s.live)));
+check('Stand im Repo (Runde 1): SCHALTER = genau die 14 Apps, je { live: [\'pro\'], nachtragOk: false }',
+  Object.keys(E.SCHALTER).sort().join() === [...RUNDE1].sort().join() &&
+    Object.values(E.SCHALTER).every((s) => s.live.join() === 'pro' && s.nachtragOk === false), E.SCHALTER);
+check('Stand im Repo (Runde 1): nur Pro live, nie eine Team-Stufe, nirgends nachtragOk; AngebotDex/Laufzettel/Wechselzeit ganz aus',
+  Object.entries(E.EINZEL_KASSEN).every(([id, k]) => !k.nachtragOk && (RUNDE1.includes(id)
+    ? k.live && k.stufen.every((s) => s.live === (s.stufe === 'pro'))
+    : !k.live && k.stufen.every((s) => !s.live))));
+check('AUS (ohne Schalter): alle Kassen aus', Object.values(AUS).every((k) => !k.live && !k.nachtragOk && k.stufen.every((s) => !s.live)));
 {
-  const m = E.mitSchaltern(E.EINZEL_KASSEN, { gurtdex: { live: ['pro', 'teamxl', 'gibtsnicht'], nachtragOk: true } });
+  const m = E.mitSchaltern(AUS, { gurtdex: { live: ['pro', 'teamxl', 'gibtsnicht'], nachtragOk: true } });
   check('mitSchaltern: Stufen aus der Liste live, App live, nachtragOk; andere Apps unberührt; unbekannte Stufe ignoriert',
     m.gurtdex.live && m.gurtdex.nachtragOk && m.gurtdex.stufen.map((s) => s.live).join() === 'true,false,true' && !m.toredex.live &&
-      m.gurtdex.stufen.length === 3 && !E.EINZEL_KASSEN.gurtdex.live, m.gurtdex);
-  const leer = E.mitSchaltern(E.EINZEL_KASSEN, { gurtdex: { live: [], nachtragOk: true } });
+      m.gurtdex.stufen.length === 3 && !AUS.gurtdex.live, m.gurtdex);
+  const leer = E.mitSchaltern(AUS, { gurtdex: { live: [], nachtragOk: true } });
   check('mitSchaltern: leere Liste → App aus', !leer.gurtdex.live);
   check('Runde 1 (gurtdex: pro) → Live-Kasse; Runde-2-Stufen ohne nachtragOk bleiben draußen',
-    E.einzelKonfig('gurtdex', { env: {}, search: '' }, E.mitSchaltern(E.EINZEL_KASSEN, { gurtdex: { live: ['pro', 'team'], nachtragOk: false } }))?.modus === 'live' &&
-      E.stufenZumVerkauf(E.mitSchaltern(E.EINZEL_KASSEN, { gurtdex: { live: ['pro', 'team'], nachtragOk: false } }).gurtdex, 'live').map((s) => s.stufe).join() === 'pro');
+    E.einzelKonfig('gurtdex', { env: {}, search: '' }, E.mitSchaltern(AUS, { gurtdex: { live: ['pro', 'team'], nachtragOk: false } }))?.modus === 'live' &&
+      E.stufenZumVerkauf(E.mitSchaltern(AUS, { gurtdex: { live: ['pro', 'team'], nachtragOk: false } }).gurtdex, 'live').map((s) => s.stufe).join() === 'pro');
 }
 for (const id of Object.keys(ERWARTET)) {
-  check(`Stand im Repo: ${id} ohne Bau-Variablen → keine Kasse`, E.einzelKonfig(id, { env: {}, search: '' }) === null);
+  const kf = E.einzelKonfig(id, { env: {}, search: '' });
+  if (RUNDE1.includes(id)) {
+    check(`Stand im Repo (Runde 1): ${id} → Live-Kasse, Angebot web_${E.EINZEL_KASSEN[id].kuerzel}_live, verkauft nur Pro`,
+      kf?.modus === 'live' && kf.offering === `web_${E.EINZEL_KASSEN[id].kuerzel}_live` && /^pdl_/.test(kf.rcKey) &&
+        E.stufenZumVerkauf(E.EINZEL_KASSEN[id], 'live').map((s) => s.stufe).join() === 'pro', kf);
+  } else check(`Stand im Repo (Runde 1): ${id} → keine Kasse (Runde 2, App-DB-Nachtrag)`, kf === null);
 }
 const nachtrag = (id, stufe) => E.EINZEL_KASSEN[id].stufen.find((s) => s.stufe === stufe).nachtrag;
 check('Prüf-Apps, SpielDex, KfzDex: Pro ohne Nachtrag, Team/Team XL nur mit Nachtrag (Plätze über sync_seat_limit)',
@@ -108,7 +123,7 @@ check('einzelKasseFuer: unbekannt/WinterDex/Prototyp → null', E.einzelKasseFue
 
 // ============================================================================ [2] Schalter
 teil('2 Schalter: Kasse nur mit Schaltern bzw. ausdrücklicher Sandbox');
-const an = (id, aend) => { const k = kopie(E.EINZEL_KASSEN); aend(k[id]); return k; };
+const an = (id, aend) => { const k = kopie(AUS); aend(k[id]); return k; };
 const nurPro = an('gurtdex', (k) => { k.live = true; k.stufen[0].live = true; });
 const live = E.einzelKonfig('gurtdex', { env: {}, search: '' }, nurPro);
 check('App-Schalter + Pro live → Live-Kasse mit dem Schlüssel von „winterdex (Paddle Live)“, Angebot web_gurtdex_live',
@@ -133,7 +148,7 @@ check('Sandbox-Probe (Schalter aus): ?kasse=sandbox + Sandbox-Schlüssel → Ang
 check('Sandbox: alle Stufen zum Testen', E.stufenZumVerkauf(E.EINZEL_KASSEN.gurtdex, 'sandbox').length === 3);
 check('Laufzettel-Sandbox: Angebot web_laufzettel (Kürzel, nicht registry-id pinndex)',
   E.einzelKonfig('pinndex', { env: { VITE_RC_PADDLE_SANDBOX_KEY: SAND }, search: '?kasse=sandbox' })?.offering === 'web_laufzettel');
-check('Sandbox-Schlüssel allein (ohne ?kasse=sandbox) schaltet nichts ein', E.einzelKonfig('gurtdex', { env: { VITE_RC_PADDLE_SANDBOX_KEY: SAND }, search: '' }) === null);
+check('Sandbox-Schlüssel allein (ohne ?kasse=sandbox) schaltet nichts ein', E.einzelKonfig('gurtdex', { env: { VITE_RC_PADDLE_SANDBOX_KEY: SAND }, search: '' }, AUS) === null);
 check('GEHEIMER Paddle-Schlüssel als Bau-Variable → keine Kasse',
   E.einzelKonfig('gurtdex', { env: { VITE_RC_PADDLE_KEY: 'pdl_live_apikey_01abc' }, search: '' }, nurPro) === null);
 const einst = E.einzelEinstellung({ kuerzel: 'kfzdex' });
