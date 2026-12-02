@@ -1,6 +1,7 @@
 # Paddle-Kasse im Dashboard (WinterDex Pro)
 
-> **Prüf-Paket im Browser (02.12.2026, Zweig feat/pruefpaket-kauf, NICHT live):** Kasse für das Prüf-Paket (Dexware Suite) auf
+> **Prüf-Paket im Browser — LIVE seit 02.12.2026 (Alex-Go; `PRUEFPAKET_WEB_LIVE = true`, Paddle-Produkt
+> pro_01m8vjs10zxgn8jn99wcvvmnp7, Angebot `web_pruefpaket_live`, Sandbox-Probekauf bestanden):** Kasse für das Prüf-Paket (Dexware Suite) auf
 > der Abo-Seite jeder der 9 Prüf-Apps, Einstieg `/pruefpaket` (Knopf auf dexware.app). Gleiches RevenueCat-Projekt und gleicher
 > pdl_-Schlüssel wie WinterDex (registry → winterdex.paddleKasse), eigene Angebote `web_pruefpaket_live` / `web_pruefpaket`,
 > eigene Berechtigung `pruefpaket` (nie `suite`/`pro` — die gelten im Projekt winterdex als WinterDex Pro). Schalter

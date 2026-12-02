@@ -18,8 +18,13 @@
 import { APPS, type AppConfig, type WebPlan } from '../apps/registry';
 import { kasseKonfig, type KasseKonfig, type PaddleKasseEinstellung } from './paddleKasse';
 
-/** Kauf des Prüf-Pakets im Browser freigeschaltet? (Live-Kasse) */
-export const PRUEFPAKET_WEB_LIVE = false;
+/**
+ * Kauf des Prüf-Pakets im Browser freigeschaltet? (Live-Kasse) — LIVE seit 02.12.2026 (Alex-Go): Paddle-Produkt + Preise
+ * (199,99 €/Jahr, 24,99 €/Monat), RevenueCat-Berechtigung pruefpaket + Angebot web_pruefpaket_live, Suite-Server
+ * (suite-status, revenuecat-webhook) ausgerollt, Sandbox-Probekauf bestanden.
+ * Rückweg: false — bestehende Web-Abos laufen weiter und schalten weiter frei.
+ */
+export const PRUEFPAKET_WEB_LIVE = true;
 
 /** RevenueCat-Berechtigung des Prüf-Pakets im Projekt winterdex (Webhook: PRUEFPAKET_ENTITLEMENT) */
 export const PRUEFPAKET_BERECHTIGUNG = 'pruefpaket';

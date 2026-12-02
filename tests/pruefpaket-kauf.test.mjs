@@ -46,12 +46,18 @@ const WD = R.getApp('winterdex');
 
 // ============================================================================ [1] Schalter
 teil('1 Schalter: Kasse nur mit Schalter bzw. ausdrücklicher Sandbox');
-check('Stand im Repo: PRUEFPAKET_WEB_LIVE = false (nichts live)', P.PRUEFPAKET_WEB_LIVE === false);
-check('Schalter aus → keine Kasse', P.pruefpaketKonfig({ env: {}, search: '' }) === null);
-check('Schalter aus, ?kasse=sandbox ohne Sandbox-Schlüssel → keine Kasse (nie stillschweigend Live)', P.pruefpaketKonfig({ env: {}, search: '?kasse=sandbox' }) === null);
-const sb = P.pruefpaketKonfig({ env: { VITE_RC_PADDLE_SANDBOX_KEY: SAND }, search: '?kasse=sandbox' });
+check('Stand im Repo: PRUEFPAKET_WEB_LIVE = true (live seit 02.12.2026)', P.PRUEFPAKET_WEB_LIVE === true);
+const standard = P.pruefpaketKonfig({ env: {}, search: '' });
+check('Stand im Repo (ohne Bau-Variablen) → Live-Kasse mit dem Schlüssel von „winterdex (Paddle Live)“ und Angebot web_pruefpaket_live',
+  standard?.modus === 'live' && standard.rcKey === WD?.paddleKasse?.live?.rcKey && /^pdl_LqRQ/.test(standard.rcKey) && standard.offering === 'web_pruefpaket_live', standard);
+check('Schalter aus → keine Kasse', P.pruefpaketKonfig({ env: {}, search: '' }, false) === null);
+check('Schalter aus, ?kasse=sandbox ohne Sandbox-Schlüssel → keine Kasse (nie stillschweigend Live)', P.pruefpaketKonfig({ env: {}, search: '?kasse=sandbox' }, false) === null);
+check('Schalter an, ?kasse=sandbox ohne Sandbox-Schlüssel → keine Kasse (nie stillschweigend Live)', P.pruefpaketKonfig({ env: {}, search: '?kasse=sandbox' }, true) === null);
+const sb = P.pruefpaketKonfig({ env: { VITE_RC_PADDLE_SANDBOX_KEY: SAND }, search: '?kasse=sandbox' }, false);
 check('Sandbox-Probe (Schalter aus): ?kasse=sandbox + Sandbox-Schlüssel → Angebot web_pruefpaket', sb?.modus === 'sandbox' && sb.rcKey === SAND && sb.offering === 'web_pruefpaket', sb);
-check('Sandbox-Schlüssel allein (ohne ?kasse=sandbox) schaltet nichts ein', P.pruefpaketKonfig({ env: { VITE_RC_PADDLE_SANDBOX_KEY: SAND }, search: '' }) === null);
+check('Sandbox-Schlüssel allein (ohne ?kasse=sandbox) schaltet nichts ein', P.pruefpaketKonfig({ env: { VITE_RC_PADDLE_SANDBOX_KEY: SAND }, search: '' }, false) === null);
+const sbLive = P.pruefpaketKonfig({ env: { VITE_RC_PADDLE_SANDBOX_KEY: SAND }, search: '' }, true);
+check('Schalter an + Sandbox-Schlüssel ohne ?kasse=sandbox → Live (der Sandbox-Schlüssel wird nie zur Live-Kasse)', sbLive?.modus === 'live' && sbLive.rcKey !== SAND, sbLive);
 const live = P.pruefpaketKonfig({ env: {}, search: '' }, true);
 check('Schalter an → Live mit dem Schlüssel von „winterdex (Paddle Live)“ (registry, eine Stelle) und Angebot web_pruefpaket_live',
   live?.modus === 'live' && live.rcKey === WD?.paddleKasse?.live?.rcKey && /^pdl_/.test(live.rcKey) && live.offering === 'web_pruefpaket_live', live);
