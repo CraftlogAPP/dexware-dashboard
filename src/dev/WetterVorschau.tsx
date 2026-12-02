@@ -60,10 +60,10 @@ function stufe2(zustand: string): { d: HeuteNacht; jetzt: number; ops: HnOp[] | 
     d.glaette = {
       ...d.glaette!,
       g: 'f',
-      titel: 'Trockener Frost',
+      titel: 'Frost ohne Niederschlag',
       umfang: 'stellenweise',
       satz: 'Glatt vor allem an nassen Stellen wie Rinnen, Schatten, Brücken und Tropfstellen.',
-      phasen: [phase(d.stunden[0].ts, d.stunden[12].ts, 'f', 'Trockener Frost', 'stellenweise', '−12 bis −8 °C · Luft trocken (Taupunkt-Abstand ca. 4 K) · klar · windstill')],
+      phasen: [phase(d.stunden[0].ts, d.stunden[12].ts, 'f', 'Frost ohne Niederschlag', 'stellenweise', '−12 bis −8 °C · Luft trocken (Taupunkt-Abstand ca. 4 K) · klar · windstill')],
     };
     d.lage = { ...d.lage, satz: trockenSatz(d) };
     d.morgen = { ...d.morgen, erwartet: null, grund: null, gesendet_at: '2026-12-02T01:45:00Z' };
@@ -92,13 +92,13 @@ function stufe2(zustand: string): { d: HeuteNacht; jetzt: number; ops: HnOp[] | 
     d.glaette = {
       ...d.glaette!,
       g: 'f',
-      titel: 'Trockener Frost',
+      titel: 'Frost ohne Niederschlag',
       umfang: 'stellenweise',
       satz: 'Ab ca. 19:00 – glatt vor allem an nassen Stellen wie Rinnen, Schatten, Brücken und Tropfstellen.',
       streu: null,
       phasen: [
         phase(d.stunden[0].ts, d.stunden[4].ts, 'b', 'Plusgrade', null, '+1 bis +2 °C · Luft feucht (Taupunkt-Abstand ca. 2 K) · teils bewölkt · windstill'),
-        phase(d.stunden[4].ts, d.stunden[12].ts, 'f', 'Trockener Frost', 'stellenweise', '−3 bis 0 °C · Luft feucht (Taupunkt-Abstand ca. 2 K) · klar · windstill'),
+        phase(d.stunden[4].ts, d.stunden[12].ts, 'f', 'Frost ohne Niederschlag', 'stellenweise', '−3 bis 0 °C · Luft feucht (Taupunkt-Abstand ca. 2 K) · klar · windstill'),
       ],
     };
     d.lage = { ...d.lage, satz: trockenSatz(d) };
@@ -137,9 +137,9 @@ function stufe2(zustand: string): { d: HeuteNacht; jetzt: number; ops: HnOp[] | 
       satz: 'Ab ca. 23:00 – glatt auf allen ungeräumten Flächen.',
       streu: null,
       phasen: [
-        phase(d.stunden[0].ts, d.stunden[2].ts, 'f', 'Trockener Frost', 'stellenweise', 'ca. −1 °C · Luft feucht (Taupunkt-Abstand ca. 1 K) · bewölkt · windstill'),
+        phase(d.stunden[0].ts, d.stunden[2].ts, 'f', 'Frost ohne Niederschlag', 'stellenweise', 'ca. −1 °C · Luft feucht (Taupunkt-Abstand ca. 1 K) · bewölkt · windstill'),
         phase(d.stunden[2].ts, d.stunden[10].ts, 's', 'Schneeglätte', 'verbreitet', '−3 bis −2 °C · Luft sehr feucht (Taupunkt-Abstand unter 1 K) · bewölkt · Wind bis ca. 15 km/h'),
-        phase(d.stunden[10].ts, d.stunden[12].ts, 'f', 'Trockener Frost', 'stellenweise', 'ca. −1 °C · Luft feucht (Taupunkt-Abstand ca. 2 K) · bewölkt · windstill'),
+        phase(d.stunden[10].ts, d.stunden[12].ts, 'f', 'Frost ohne Niederschlag', 'stellenweise', 'ca. −1 °C · Luft feucht (Taupunkt-Abstand ca. 2 K) · bewölkt · windstill'),
       ],
     };
     d.lage = { ...d.lage, satz: `Schneefall ab ca. ${uhrzeit(Date.parse(d.stunden[2].ts), TZ)}, bis ${uhrzeit(Date.parse(d.stunden[10].ts), TZ)} ca. 3–6 cm.` };

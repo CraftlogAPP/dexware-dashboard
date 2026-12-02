@@ -160,7 +160,12 @@ console.log('\n[5] Kontroll-Status (Ortstag Wien)');
   const ze = HN.kontrollZeile(HN.kontrollStand(eins, [op(0, '2026-12-02T05:00:00Z', 'checked_no_action')], JETZT, TZ));
   check('ein betroffenes Objekt + Strecke: „Das betroffene Objekt ist heute erledigt ✓ · 1 Strecke betroffen“', ze.zeile === 'Das betroffene Objekt ist heute erledigt ✓ · 1 Strecke betroffen' && ze.unter === '1 kontrolliert ohne Maßnahme', ze);
   check('noch keiner erledigt → keine Zeile (Karte sagt wie bisher „Betroffen: …“)', HN.kontrollZeile(HN.kontrollStand(d, [], JETZT, TZ)) === null);
-  check('abends (16:00 Wien) bzw. ohne Einsätze → kein Kontroll-Status', HN.kontrollStand(d, ops, Date.parse('2026-12-02T15:00:00Z'), TZ) === null && HN.kontrollStand(d, null, JETZT, TZ) === null);
+  // rund um die Uhr wie die App (heute = ab 00:00 Wien): abends 16:00 und nachts 23:50 dieselbe Zählung, nach Mitternacht neu
+  const abends = HN.kontrollStand(d, ops, Date.parse('2026-12-02T15:00:00Z'), TZ);
+  const spaet = HN.kontrollStand(d, ops, Date.parse('2026-12-02T22:50:00Z'), TZ);
+  const morgen = HN.kontrollStand(d, ops, Date.parse('2026-12-02T23:10:00Z'), TZ); // 00:10 Wien am 03.12.
+  check('rund um die Uhr wie die App: 16:00 und 23:50 Wien dieselbe Zählung wie morgens, 00:10 am Folgetag 0 erledigt', JSON.stringify(abends) === JSON.stringify(st) && JSON.stringify(spaet) === JSON.stringify(st) && morgen?.erledigt === 0, [abends, spaet, morgen]);
+  check('ohne Einsätze → kein Kontroll-Status', HN.kontrollStand(d, null, JETZT, TZ) === null);
   check('ohne betroffene Objekte → kein Kontroll-Status', HN.kontrollStand({ ...d, je_ort: d.je_ort.map((o) => ({ ...o, ampel: 0 })) }, ops, JETZT, TZ) === null);
   check('Einsatz ohne Maßnahme (ältere Daten) zählt als erledigt, aber in keinem Teil', (() => {
     const s = HN.kontrollStand(d, [{ property_id: ids[0], started_at: '2026-12-02T05:00:00Z', canceled: false }], JETZT, TZ);

@@ -1891,7 +1891,7 @@ export const HN_PROBE_FROST: unknown = {
         "von": "2026-12-01T18:00:00Z",
         "bis": "2026-12-01T19:00:00Z",
         "g": "f",
-        "titel": "Trockener Frost",
+        "titel": "Frost ohne Niederschlag",
         "umfang": "stellenweise",
         "werte": "ca. −5 °C · Luft trocken (Taupunkt-Abstand ca. 4 K) · klar · windstill"
       },
@@ -1928,7 +1928,7 @@ export const HN_PROBE_FROST: unknown = {
         "umfang": null
       },
       "f": {
-        "titel": "Trockener Frost",
+        "titel": "Frost ohne Niederschlag",
         "umfang": "stellenweise"
       },
       "k": {

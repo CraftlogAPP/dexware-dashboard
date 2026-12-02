@@ -1216,12 +1216,12 @@ export interface HnKontrollStand {
 }
 
 /**
- * Kontroll-Status der betroffenen Objekte (Ortstag des Betriebs, nie toISOString; nur tagsüber 04:00–14:59 wie erledigtHeute —
- * abends gilt die Lage der Nacht). Je Objekt zählt der LETZTE Einsatz heute. null = nichts zu sagen (keine Einsätze geladen,
- * abends, keine betroffenen Objekte).
+ * Kontroll-Status der betroffenen Objekte: heute = Ortstag des Betriebs ab 00:00 (nie toISOString), rund um die Uhr — gleich wie
+ * die App (Team-Lead 02.12.: beide zeigen dasselbe; die frühere Tagesgrenze 04:00–14:59 von erledigtHeute gilt hier nicht). Je
+ * Objekt zählt der LETZTE Einsatz heute. null = nichts zu sagen (keine Einsätze geladen, keine betroffenen Objekte).
  */
 export function kontrollStand(d: HeuteNacht, ops: ReadonlyArray<HnOp> | null | undefined, jetzt: number, tz: string): HnKontrollStand | null {
-  if (!ops || !erledigtHeute(ops, jetzt, tz)) return null;
+  if (!ops) return null;
   const b = betroffen(d);
   if (!b.objekte.length) return null;
   const ziel = new Set(b.objekte);
