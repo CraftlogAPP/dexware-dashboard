@@ -2,7 +2,7 @@
 //   • Lader-Haken: relative Importe ohne Endung bekommen „.ts“ (wie in tests/abo.test.mjs)
 //   • check()/ende(): Ausgabe „ok/FEHL“ und Rückgabewert für den Prozess
 //   • fakeClient(): kleiner Nachbau des supabase-js-Abfrage-Bausteins im Speicher (NIE ein echter Server) — kann
-//     from().select().eq()/neq()/in()/is()/order()/limit()/single()/maybeSingle(), insert/update/upsert/delete (auch mit
+//     from().select().eq()/neq()/in()/is()/gte()/gt()/lte()/lt()/order()/limit()/single()/maybeSingle(), insert/update/upsert/delete (auch mit
 //     .select() danach, dann kommen die betroffenen Zeilen zurück) und rpc(). Spalten mit „->“ (JSON-Pfade) werden beim
 //     Filtern aufgelöst (data->>x, data->x). Mit `darfSchreiben(tabelle, zeile)` lässt sich eine RLS-Regel nachbauen:
 //     verbotene Zeilen werden wie bei PostgREST still übergangen (0 Zeilen, kein Fehler).
@@ -46,6 +46,14 @@ function wert(zeile, spalte) {
   return v;
 }
 
+function vergleich(a, b) {
+  if (a == null) return NaN; // null erfüllt keinen Vergleich (wie SQL)
+  const ta = typeof a === 'string' ? Date.parse(a) : NaN;
+  const tb = typeof b === 'string' ? Date.parse(b) : NaN;
+  if (!Number.isNaN(ta) && !Number.isNaN(tb) && /\d{4}-\d\d-\d\dT/.test(a)) return ta - tb;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 export function fakeClient(tabellen, { darfSchreiben = () => true, rpc = {} } = {}) {
   const calls = [];
   function builder(tabelle) {
@@ -66,6 +74,11 @@ export function fakeClient(tabellen, { darfSchreiben = () => true, rpc = {} } = 
       },
       eq(c, v) { filter.push((z) => wert(z, c) === v); return b; },
       neq(c, v) { filter.push((z) => wert(z, c) !== v); return b; },
+      // Vergleiche für Zeitstempel/Zahlen (ISO-Zeitstempel als Zeitpunkt, sonst wie gespeichert)
+      gte(c, v) { filter.push((z) => vergleich(wert(z, c), v) >= 0); return b; },
+      gt(c, v) { filter.push((z) => vergleich(wert(z, c), v) > 0); return b; },
+      lte(c, v) { filter.push((z) => vergleich(wert(z, c), v) <= 0); return b; },
+      lt(c, v) { filter.push((z) => vergleich(wert(z, c), v) < 0); return b; },
       in(c, l) { filter.push((z) => l.includes(wert(z, c))); return b; },
       is(c, v) { filter.push((z) => (wert(z, c) ?? null) === v); return b; },
       // ilike ohne Platzhalter (maskierte \% \_ \\) = exakter Vergleich ohne Groß/klein — mehr braucht kein Test

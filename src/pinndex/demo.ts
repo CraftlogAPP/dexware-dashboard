@@ -415,7 +415,7 @@ export function createDemoStore(): DemoStore {
             const t = Date.parse(j.finished_at);
             return t >= from.getTime() && t < to.getTime();
           }
-          return (j.status === 'running' || j.status === 'paused') && !!j.started_at && Date.parse(j.started_at) < to.getTime();
+          return (j.status === 'running' || j.status === 'paused') && !!j.started_at && Date.parse(j.started_at) >= from.getTime() && Date.parse(j.started_at) < to.getTime();
         }),
       ),
     job: async (id) => {

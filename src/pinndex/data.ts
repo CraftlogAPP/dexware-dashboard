@@ -248,7 +248,9 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
           'Zeiten konnten nicht geladen werden',
         ),
         all<Job>(
-          (f, t) => jobs().in('status', ['running', 'paused']).lt('started_at', to.toISOString()).order('started_at').order('id').range(f, t),
+          // nur mit Beginn im Zeitraum (zählt wie workDay am Starttag) — ohne Untergrenze stand ein laufender/pausierter
+          // Auftrag in JEDER späteren Woche/jedem Monat und doppelt in Summen und Lohn-CSV (Prüfbericht 02.12.2026, Fund 6)
+          (f, t) => jobs().in('status', ['running', 'paused']).gte('started_at', from.toISOString()).lt('started_at', to.toISOString()).order('started_at').order('id').range(f, t),
           'Laufende Aufträge konnten nicht geladen werden',
         ),
       ]);
