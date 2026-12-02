@@ -189,7 +189,7 @@ console.log('\n[7 Registry]');
 {
   const reg = quelle('src/apps/registry.ts');
   const eintrag = /id: 'mietzeuge',[\s\S]*?\n  \},/.exec(reg)?.[0] ?? '';
-  check('Mietzeuge: unlisted, notInSuite, eigeneMarke, privatApp', /unlisted: true/.test(eintrag) && /notInSuite: true/.test(eintrag) && /eigeneMarke: true/.test(eintrag) && /privatApp: true/.test(eintrag) && /supabase: MIETZEUGE_SUPABASE/.test(eintrag));
+  check('Mietzeuge: auf der Startseite (seit 02.12.2026), notInSuite, eigeneMarke, privatApp', /unlisted: false/.test(eintrag) && /notInSuite: true/.test(eintrag) && /eigeneMarke: true/.test(eintrag) && /privatApp: true/.test(eintrag) && /supabase: MIETZEUGE_SUPABASE/.test(eintrag));
   const key = /MIETZEUGE_SUPABASE[\s\S]*?anonKey:\s*'([^']+)'/.exec(reg)?.[1] ?? '';
   const claim = JSON.parse(Buffer.from(key.split('.')[1] ?? '', 'base64url').toString() || '{}');
   check('nur der öffentliche anon-Schlüssel des Projekts zvdhyrsoxsgskuvclfjw', claim.role === 'anon' && claim.ref === 'zvdhyrsoxsgskuvclfjw');

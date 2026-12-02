@@ -533,8 +533,8 @@ export const APPS: AppConfig[] = [
     name: 'Laufzettel',
     tagline: 'Der digitale Laufzettel für dein Team — Aufträge verteilen, Status live sehen',
     status: 'dashboard',
-    // Eigenständige Marke, noch nicht gestartet → nicht auf der Startseite (nur /app/pinndex bzw. /app/laufzettel)
-    unlisted: true,
+    // Eigenständige Marke, seit 02.12.2026 bei Google Play öffentlich → auf der Startseite
+    unlisted: false,
     // nicht im Suite-Abo (eigene Marke seit 11.11.2026, wie NOT_IN_SUITE in suite-status) — zählt nicht zu SUITE_APPS
     notInSuite: true,
     eigeneMarke: true,
@@ -549,8 +549,8 @@ export const APPS: AppConfig[] = [
     name: 'Wechselzeit',
     tagline: 'Der Kalender für getrennte Eltern — Plan, Tausch, Nachrichten und Ausgaben',
     status: 'dashboard',
-    // Web-Ansicht gebaut 02.12.2026, noch nicht freigegeben → nur per Direktadresse /app/wechselzeit
-    unlisted: true,
+    // Web-Ansicht seit 02.12.2026 live und auf der Startseite (Alex)
+    unlisted: false,
     // eigene Marke, eigenes Abo (Familie Pro), nicht im Suite-Abo
     notInSuite: true,
     eigeneMarke: true,
@@ -568,8 +568,8 @@ export const APPS: AppConfig[] = [
     name: 'Mietzeuge',
     tagline: 'Übergabeprotokoll mit Fotos und Prüfcode — Einzug, Auszug, Mängel und Kaution',
     status: 'dashboard',
-    // Web-Ansicht gebaut 02.12.2026, noch nicht freigegeben → nur per Direktadresse /app/mietzeuge
-    unlisted: true,
+    // Web-Ansicht seit 02.12.2026 live und auf der Startseite (Alex)
+    unlisted: false,
     // eigene Marke, Wohnungs-Paket je Wohnung (einmalig, Freischaltung nur am Server), nicht im Suite-Abo
     notInSuite: true,
     eigeneMarke: true,

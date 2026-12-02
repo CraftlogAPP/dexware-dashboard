@@ -164,7 +164,7 @@ console.log('\n[7 Registry und Anmeldung]');
 {
   const reg = quelle('src/apps/registry.ts');
   const eintrag = /id: 'wechselzeit',[\s\S]*?\n  \},/.exec(reg)?.[0] ?? '';
-  check('Wechselzeit: unlisted, notInSuite, eigeneMarke, privatApp, Projekt trhiwxgjelpurkpmhpft', /unlisted: true/.test(eintrag) && /notInSuite: true/.test(eintrag) && /eigeneMarke: true/.test(eintrag) && /privatApp: true/.test(eintrag) && /supabase: WECHSELZEIT_SUPABASE/.test(eintrag) && /trhiwxgjelpurkpmhpft\.supabase\.co/.test(reg));
+  check('Wechselzeit: auf der Startseite (seit 02.12.2026), notInSuite, eigeneMarke, privatApp, Projekt trhiwxgjelpurkpmhpft', /unlisted: false/.test(eintrag) && /notInSuite: true/.test(eintrag) && /eigeneMarke: true/.test(eintrag) && /privatApp: true/.test(eintrag) && /supabase: WECHSELZEIT_SUPABASE/.test(eintrag) && /trhiwxgjelpurkpmhpft\.supabase\.co/.test(reg));
   const key = /WECHSELZEIT_SUPABASE[\s\S]*?anonKey:\s*'([^']+)'/.exec(reg)?.[1] ?? '';
   const claim = JSON.parse(Buffer.from(key.split('.')[1] ?? '', 'base64url').toString() || '{}');
   check('nur der öffentliche anon-Schlüssel (nie service_role)', claim.role === 'anon' && claim.ref === 'trhiwxgjelpurkpmhpft');
