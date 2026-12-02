@@ -42,6 +42,8 @@ type SheetState = { kind: 'detail'; id: string } | { kind: 'form'; job: Job | nu
 interface SheetApi {
   openJob: (id: string) => void;
   newJob: (preset?: JobPreset) => void;
+  /** Direkt das Bearbeiten-Formular (Wochen-Pinnwand: Menü „Bearbeiten“) */
+  editJob: (job: Job) => void;
 }
 
 const SheetCtx = createContext<SheetApi | null>(null);
@@ -60,6 +62,7 @@ export function JobSheetHost({ children }: { children: ReactNode }) {
     () => ({
       openJob: (id) => setState({ kind: 'detail', id }),
       newJob: (preset) => setState({ kind: 'form', job: null, preset }),
+      editJob: (job) => setState({ kind: 'form', job }),
     }),
     [],
   );

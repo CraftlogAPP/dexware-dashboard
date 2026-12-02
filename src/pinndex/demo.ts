@@ -202,6 +202,14 @@ function seed(): Store {
   job({ title: 'Gastherme Jahreswartung', ...forCustomer(0), scheduled_at: at(2, 14, 0), duration_min: 90, assignee_id: 'u-tom' });
   job({ title: 'Rohbau-Begehung', ...forCustomer(6), scheduled_at: at(3, 8, 30), duration_min: 60 });
   job({ title: 'Boiler entkalken', ...forCustomer(4), scheduled_at: at(3, 11, 0), duration_min: 120, assignee_id: 'u-lena' });
+  // Wochen-Pinnwand (02.12.2026): Ablage „Noch nicht eingeplant“, eine liegen gebliebene Karte, nächste Woche
+  job({ title: 'Heizkörper Kinderzimmer tauschen', ...forCustomer(2), duration_min: 120, note: 'Heizkörper ist bestellt, kommt Anfang der Woche.' });
+  job({ title: 'Angebot Badsanierung: besichtigen', ...forCustomer(6), lat: null, lng: null, duration_min: 60 });
+  job({ title: 'Rückruf: Heizung pfeift', ...forCustomer(7), urgent: true });
+  const liegen = job({ title: 'Dichtung Küchenarmatur', ...forCustomer(1), scheduled_at: at(-8, 9, 0), duration_min: 45, assignee_id: 'u-lena', status: 'seen' });
+  liegen.seen_at = at(-9, 16, 20);
+  job({ title: 'Wartung Gasheizung', ...forCustomer(5), scheduled_at: at(6, 8, 0), duration_min: 90, assignee_id: 'u-murat' });
+  job({ title: 'Druckprobe Neubau', ...forCustomer(6), scheduled_at: at(7, 10, 0), duration_min: 180, assignee_id: 'u-jonas', helper_ids: ['u-tom'] });
 
   // ---------- erledigt: die letzten 6 Wochen ----------
   const titles = ['Heizung entlüftet', 'Wasserhahn getauscht', 'Wartung Gasheizung', 'Abfluss frei gemacht', 'Thermostat ersetzt', 'Spülkasten repariert', 'Druck nachgefüllt', 'Pumpe getauscht', 'Siphon erneuert', 'Rauchmelder montiert'];
