@@ -5446,3 +5446,315 @@ input {
     justify-content: center;
   }
 }
+
+/* ---------- WinterDex Morgen-Übersicht + Monatsrückblick (02.12.2026) ----------
+   Kopf der Übersicht: eine Zeile Lage (Datum, Temperatur, Glätte-Wort mit Stufen-Punkt wie die Karte „Heute Nacht“), eine
+   Zeile Fortschritt mit Balken, ein Knopf. Breit (Karte ≥ 720 px) Lage links, Tag rechts. Stufen-Farben = App/Karte.
+   Monatsrückblick: feste Markenfarben (Nacht → Eisblau) wie das Bild — in hell und dunkel gleich. */
+.wd-morgen {
+  --mk-0: #22c55e;
+  --mk-1: #fbbf24;
+  --mk-2: #fb923c;
+  --mk-3: #f87171;
+  --mk-frost: #7dd3fc;
+  container: wdm / inline-size;
+  margin: 0 0 18px;
+  padding: 18px 20px;
+  background: linear-gradient(135deg, color-mix(in oklab, #38bdf8 13%, transparent), transparent 58%), var(--card);
+}
+[data-theme='light'] .wd-morgen {
+  --mk-0: #16a34a;
+  --mk-1: #d97706;
+  --mk-2: #ea580c;
+  --mk-3: #dc2626;
+  --mk-frost: #075985;
+}
+.wd-morgen-innen {
+  display: grid;
+  gap: 14px;
+}
+@container wdm (min-width: 720px) {
+  .wd-morgen-innen {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 32px;
+  }
+}
+.wd-morgen-gruss {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.wd-morgen-gruss .i {
+  width: 16px;
+  height: 16px;
+}
+.wd-morgen-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 2px;
+}
+.wd-morgen-datum {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--text);
+}
+.wd-morgen-temp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 14.5px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.wd-morgen-temp.frost {
+  color: var(--mk-frost);
+}
+.wd-morgen-temp .i {
+  width: 15px;
+  height: 15px;
+}
+.wd-morgen-lage {
+  --mk-c: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 6px;
+  font-size: 15.5px;
+  font-weight: 750;
+  color: var(--mk-c);
+}
+.wd-morgen-lage.hn-a0 { --mk-c: var(--mk-0); }
+.wd-morgen-lage.hn-a1 { --mk-c: var(--mk-1); }
+.wd-morgen-lage.hn-a2 { --mk-c: var(--mk-2); }
+.wd-morgen-lage.hn-a3 { --mk-c: var(--mk-3); }
+/* Stufen-Farben auf Weiß zu schwach für Text → hell in Textfarbe, nur der Punkt färbt (wie die Karte) */
+[data-theme='light'] .wd-morgen-lage {
+  color: var(--text);
+}
+.wd-morgen-punkt {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mk-c);
+}
+.wd-morgen-art {
+  font-weight: 600;
+  color: var(--muted);
+}
+.wd-morgen-fort {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.wd-morgen-fort.fertig {
+  color: var(--green);
+}
+.wd-morgen-heute {
+  color: var(--muted);
+}
+.wd-morgen-balken {
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+.wd-morgen-balken i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--green);
+  transition: width 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wd-morgen-balken i {
+    transition: none;
+  }
+}
+.wd-morgen-eigene {
+  margin-top: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+.wd-morgen-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.wd-morgen-team .i {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.wd-morgen-knopf {
+  margin-top: 12px;
+}
+.wd-morgen-offen > summary {
+  list-style: none;
+}
+.wd-morgen-offen > summary::-webkit-details-marker {
+  display: none;
+}
+.wd-morgen-offen ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wd-morgen-offen li a {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+  text-decoration: none;
+  color: var(--text);
+}
+.wd-morgen-offen li a:hover {
+  border-color: var(--border-strong);
+}
+
+/* Monatsrückblick: Karte auf der Übersicht (1.–7.) */
+.wd-rb-hinweis-karte {
+  margin: 0 0 18px;
+  padding: 16px 20px 18px;
+  border-radius: var(--radius);
+  color: #fff;
+  background: linear-gradient(135deg, #06182b, #0a2d50 60%, #0369a1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.wd-rb-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #7dd3fc;
+}
+.wd-rb-kicker .i {
+  width: 15px;
+  height: 15px;
+}
+.wd-rb-zu {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -8px -10px -8px auto;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #bae6fd;
+  cursor: pointer;
+}
+.wd-rb-zu:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.wd-rb-zu .i {
+  width: 18px;
+  height: 18px;
+}
+.wd-rb-hinweis-karte h2 {
+  margin: 6px 0 2px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+}
+.wd-rb-hinweis-karte p {
+  margin: 0;
+  font-weight: 600;
+  color: #e0f2fe;
+}
+.wd-rb-los {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0a2d50;
+  font-weight: 800;
+  text-decoration: none;
+}
+.wd-rb-los .i {
+  width: 18px;
+  height: 18px;
+}
+/* Seite „Monatsrückblick“ */
+.wd-rb-monate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+.wd-rb-monate h2 {
+  margin: 0;
+  min-width: 170px;
+  text-align: center;
+  font-size: 18px;
+}
+.wd-rb {
+  display: grid;
+  grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+@media (max-width: 820px) {
+  .wd-rb {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.wd-rb-bild {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+.wd-rb-seite {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.wd-rb-seite .btn {
+  justify-self: start;
+}
+.wd-rb-hinweis {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+.wd-rb-hinweis .i {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+}

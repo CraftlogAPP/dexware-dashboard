@@ -21,6 +21,7 @@ import { Report } from './pages/Report';
 import { Routes as RoutesPage } from './pages/Routes';
 import { RouteDetail } from './pages/RouteDetail';
 import { RunDetail } from './pages/RunDetail';
+import { Rueckblick } from './pages/Rueckblick';
 import { Aussendienst, EinsatzRedirect } from './aussendienst/Aussendienst';
 import { Onboarding } from './Onboarding';
 import { supabaseBackend } from './einsatz/backend';
@@ -121,6 +122,8 @@ export function WinterdexArea({ app }: { app: AppConfig }) {
                 <Route path="strecken/:id" element={<RouteDetail />} />
                 <Route path="team" element={<TeamPage />} />
                 <Route path="bericht" element={<Report />} />
+                {/* Monatsrückblick (02.12.2026): Bild je Monat, PNG zum Herunterladen — Link auf der Übersicht */}
+                <Route path="rueckblick" element={<Rueckblick />} />
                 {/* eine Mitteilung öffnet sich als Box über der Seite (MitteilungsCenter.tsx) — keine eigene Detail-Adresse */}
                 <Route path="mitteilungen" element={<MitteilungenSeite />} />
                 <Route path="abo" element={<AboPage />} />

@@ -37,6 +37,13 @@ export function Vorschau() {
         <WetterVorschau params={params} />
       </Suspense>
     );
+  // WinterDex Morgen-Übersicht (Kopf der Übersicht) und Monatsrückblick: …&seite=morgen|rueckblick[&zeit=…][&daten=…][&rolle=…][&hell=1]
+  if (params.get('app') === 'winterdex' && (params.get('seite') === 'morgen' || params.get('seite') === 'rueckblick'))
+    return (
+      <Suspense fallback={null}>
+        <MorgenVorschau params={params} />
+      </Suspense>
+    );
   // WinterDex Mitteilungs-Center (Glocke, Liste, Detail): …&seite=mitteilungen[&id=41][&zustand=leer|gestoert][&teil=glocke]
   if (params.get('app') === 'winterdex' && params.get('seite') === 'mitteilungen')
     return (
@@ -54,6 +61,7 @@ export function Vorschau() {
 
 const NachDemWinterInhalt = lazy(() => import('../winterdex/pages/NachDemWinter').then((m) => ({ default: m.NachDemWinterInhalt })));
 const WetterVorschau = lazy(() => import('./WetterVorschau').then((m) => ({ default: m.WetterVorschau })));
+const MorgenVorschau = lazy(() => import('./MorgenVorschau').then((m) => ({ default: m.MorgenVorschau })));
 const MitteilungenVorschau = lazy(() => import('./MitteilungenVorschau').then((m) => ({ default: m.MitteilungenVorschau })));
 const TYP_BEISPIEL: Record<string, { name: string; email: string }> = {
   gemeinde: { name: 'Marktgemeinde Musterdorf', email: 'bauhof@musterdorf.gv.at' },
