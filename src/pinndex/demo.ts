@@ -4,7 +4,7 @@
 
 import type { PinnData, StatusExtra } from './data';
 import { addDays, canGetJobs, isMine, isOpen, newId, officeRuleMessage, startOfDay, umhaengenGesperrt, UMHAENGEN_TEXT } from './logic';
-import type { Customer, Job, JobEvent, JobStatus, PinnMember, PinnOrg, PinnRole, ZeitAenderung, ZeitArt, ZeitBlock } from './types';
+import type { Customer, Job, JobEvent, JobInput, JobStatus, PinnMember, PinnOrg, PinnRole, ZeitAenderung, ZeitArt, ZeitBlock } from './types';
 import { seedZeit } from './zeit/demoZeit';
 import { grundOk } from './zeit/logic';
 
@@ -442,7 +442,7 @@ export function createDemoStore(): DemoStore {
       }
       const now = new Date().toISOString();
       const j: Job = {
-        ...input,
+        ...(input as JobInput), // Anlegen: immer alle Felder
         id: newId(),
         org_id: ORG_ID,
         status: 'new',

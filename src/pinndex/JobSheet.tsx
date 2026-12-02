@@ -17,6 +17,7 @@ import {
   fmtClock,
   fmtDuration,
   fmtWork,
+  geaenderteFelder,
   hhmm,
   isMine,
   isOpen,
@@ -834,7 +835,9 @@ function JobForm({
         lat: pos?.lat ?? null,
         lng: pos?.lng ?? null,
       };
-      const saved = await data.saveJob(input, job?.id);
+      // Bearbeiten: nur geänderte Felder senden — sonst überschrieb das Formular eine inzwischen in der App geänderte
+      // Zuweisung/Übernahme mit dem alten Stand (Fund 7)
+      const saved = await data.saveJob(job ? geaenderteFelder(job, input) : input, job?.id);
       bump();
       if (next && !job) {
         // nächster Auftrag: Tag und Monteur bleiben, der Rest wird leer

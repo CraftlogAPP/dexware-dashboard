@@ -1,7 +1,7 @@
 // PinnDex — reine Logik (keine Abfragen): Kalendertage, Arbeitszeit, Sortierung, Zeiten-Summen.
 // Suite-Datumsregel: Kalendertage immer LOKAL (dayKey), nie über toISOString().slice(0, 10).
 
-import { OPEN_STATUSES, type Job, type JobStatus, type PinnMember } from './types';
+import { OPEN_STATUSES, type Job, type JobInput, type JobStatus, type PinnMember } from './types';
 
 export const WD_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 export const WD_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
@@ -209,6 +209,27 @@ export function scheduledIso(day: string, time: string): string | null {
   const [h, m] = (time || '00:00').split(':').map(Number);
   d.setHours(h || 0, m || 0, 0, 0);
   return d.toISOString();
+}
+
+/**
+ * Bearbeiten: nur die Felder, die sich gegenüber dem Stand beim Öffnen des Formulars geändert haben (Fund 7) — gleiche
+ * Zeitpunkte in anderer Schreibweise und Helfer in anderer Reihenfolge zählen als gleich.
+ */
+export function geaenderteFelder(alt: Job, neu: JobInput): Partial<JobInput> {
+  const out: Partial<JobInput> = {};
+  const gleich = (a: unknown, b: unknown) => (a ?? null) === (b ?? null);
+  const set = <K extends keyof JobInput>(k: K) => {
+    (out as Record<string, unknown>)[k] = neu[k];
+  };
+  for (const k of ['title', 'customer_id', 'customer_name', 'customer_phone', 'address', 'note', 'duration_min', 'urgent', 'assignee_id', 'lat', 'lng'] as const) {
+    if (!gleich(alt[k], neu[k])) set(k);
+  }
+  const ta = alt.scheduled_at ? Date.parse(alt.scheduled_at) : null;
+  const tn = neu.scheduled_at ? Date.parse(neu.scheduled_at) : null;
+  if (ta !== tn) set('scheduled_at');
+  const h = (l: string[] | null | undefined) => [...(l ?? [])].sort().join(',');
+  if (h(alt.helper_ids) !== h(neu.helper_ids)) set('helper_ids');
+  return out;
 }
 
 /** Termin auf einen anderen Kalendertag legen, Uhrzeit bleibt (beim Ziehen in der Wochenansicht). */

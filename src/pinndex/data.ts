@@ -120,8 +120,8 @@ export interface PinnData {
   events(jobId: string): Promise<JobEvent[]>;
   /** Ereignisse mehrerer Karten bestimmter Arten (z. B. letzte Starts, Korrekturen). */
   eventsOf(jobIds: string[], kinds: JobEvent['kind'][]): Promise<JobEvent[]>;
-  /** Anlegen (ohne id) oder Stammdaten ändern (mit id). */
-  saveJob(input: JobInput, id?: string): Promise<Job>;
+  /** Anlegen (ohne id, alle Felder) oder Stammdaten ändern (mit id — nur die geänderten Felder, Fund 7). */
+  saveJob(input: JobInput | Partial<JobInput>, id?: string): Promise<Job>;
   /** Ziehen auf der Pinnwand: Monteur und/oder Tag ändern. */
   moveJob(id: string, patch: { assignee_id?: string | null; scheduled_at?: string | null }): Promise<void>;
   setStatus(id: string, to: JobStatus, extra?: StatusExtra): Promise<void>;
@@ -321,6 +321,12 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
     async saveJob(input, id) {
       if (id) await umhaengenPruefen(id, input.assignee_id);
       if (id) {
+        // nichts geändert → nichts schreiben (kein leerer Verlauf, keine Mitteilung)
+        if (!Object.keys(input).length) {
+          const { data, error } = await jobs().eq('id', id).single();
+          if (error) fail('Auftrag konnte nicht geladen werden', error);
+          return data as Job;
+        }
         const { data, error } = await sb.from('job').update(input).eq('id', id).eq('org_id', orgId).select(JOB_COLS).single();
         officeRule(error);
         if (error) fail('Auftrag konnte nicht gespeichert werden', error);
