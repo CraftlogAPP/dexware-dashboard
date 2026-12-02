@@ -227,6 +227,40 @@ export function eigeneZeile(b: TagesBilanz, rolle: Rolle): string | null {
   return !istChef(rolle) && b.vonMir > 0 && b.erledigt < b.gesamt ? `${b.vonMir} davon von dir` : null;
 }
 
+/**
+ * Wie viele der heute erledigten aktiven Objekte zuletzt NUR kontrolliert wurden: LETZTER nicht stornierter Einsatz heute
+ * (Ortstag des Betriebs ab 00:00, nie toISOString) = „Kontrolliert – keine Maßnahme nötig“. Offene (auch wieder fällige)
+ * Objekte und unbekannte Maßnahmen zählen nicht. Gleiche Zählweise wie die App (lib/kontrollStand kontrollJe +
+ * morgenUebersicht.nurKontrolliert) und wie der Kontroll-Status der Karte „Heute Nacht“ (heuteNachtDaten.kontrollStand).
+ */
+export function nurKontrolliert(
+  b: TagesBilanz,
+  aktive: readonly string[],
+  ops: ReadonlyArray<{ property_id: string; started_at: string; canceled: boolean; action?: string | null }> | null | undefined,
+  jetzt: number,
+  tz: string,
+): number {
+  if (!ops || !b.erledigt) return 0;
+  const offen = new Set(b.offeneIds);
+  const ziel = new Set(aktive.filter((id) => !offen.has(id)));
+  const letzter = new Map<string, { at: number; aktion: string | null }>();
+  for (const o of ops) {
+    if (o.canceled || !ziel.has(o.property_id)) continue;
+    const t = Date.parse(o.started_at);
+    if (!Number.isFinite(t) || t > jetzt + 60_000 || !gleicherTag(t, jetzt, tz)) continue;
+    const alt = letzter.get(o.property_id);
+    if (!alt || alt.at < t) letzter.set(o.property_id, { at: t, aktion: typeof o.action === 'string' ? o.action : null });
+  }
+  let n = 0;
+  for (const x of letzter.values()) if (x.aktion === 'checked_no_action') n++;
+  return n;
+}
+
+/** „davon 2 nur kontrolliert“ unter dem Fortschritt (wie die App) — n = 0: keine Zeile */
+export function kontrolliertZeile(n: number): string | null {
+  return n > 0 ? `davon ${n} nur kontrolliert` : null;
+}
+
 /** „Unterwegs: M. Huber, K. Maier +1“ / „Gerade niemand unterwegs“ — nur Inhaber/Verwalter eines Teams */
 export function teamZeile(b: TagesBilanz, rolle: Rolle, mitglieder: number): string | null {
   if (!istChef(rolle) || mitglieder === 1 || b.quelle !== 'server') return null;

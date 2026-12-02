@@ -146,6 +146,23 @@ console.log('\n[4] Bilanz');
   check('Einzelbetrieb: keine Team-Zeile; Team ohne Leute: „Gerade niemand unterwegs“', M.teamZeile(b, 'owner', 1) === null && M.teamZeile({ ...b, unterwegs: [] }, 'owner', 4) === 'Gerade niemand unterwegs');
   check('alles erledigt / nichts erledigt', M.fortschrittText({ ...b, erledigt: 6, offen: 0 }) === 'Alle 6 Objekte erledigt ✓' && M.fortschrittText({ ...b, erledigt: 0 }) === '6 Objekte offen');
   check('Knopf: Mitarbeiter → Außendienst, Chef → offene Objekte, fertig → keiner', M.knopfArt(b, 'worker') === 'aussendienst' && M.knopfArt(b, 'owner') === 'offene' && M.knopfArt({ ...b, offen: 0 }, 'owner') === null);
+  // „davon n nur kontrolliert“ (team-lead 02.12.): letzter Einsatz heute (Wien) = checked_no_action, nur erledigte aktive Objekte
+  const kops = [
+    { property_id: 'A', started_at: '2026-12-02T05:00:00Z', canceled: false, action: 'gritted' },
+    { property_id: 'A', started_at: '2026-12-02T06:00:00Z', canceled: false, action: 'checked_no_action' }, // letzter → zählt
+    { property_id: 'B', started_at: '2026-12-02T06:10:00Z', canceled: false, action: 'checked_no_action' },
+    { property_id: 'B', started_at: '2026-12-02T06:20:00Z', canceled: false, action: 'cleared' }, // letzter = geräumt → nicht
+    { property_id: 'C', started_at: '2026-12-02T06:30:00Z', canceled: true, action: 'checked_no_action' }, // Storno
+    { property_id: 'C', started_at: '2026-12-01T22:30:00Z', canceled: false, action: 'checked_no_action' }, // gestern (Wien)
+    { property_id: 'D', started_at: '2026-12-02T06:40:00Z', canceled: false, action: 'checked_no_action' }, // D ist offen
+    { property_id: 'X', started_at: '2026-12-02T06:40:00Z', canceled: false, action: 'checked_no_action' }, // nicht aktiv
+  ];
+  const nk = M.nurKontrolliert(b, ['A', 'B', 'C', 'D', 'E', 'F'], kops, jetzt, TZ);
+  check('nur kontrolliert: A zählt (letzter Einsatz), B nicht (danach geräumt), Storno/gestern/offen/fremd nicht → 1', nk === 1, nk);
+  check('Zeile „davon 1 nur kontrolliert“; 0 → keine Zeile; ohne Einsätze → 0', M.kontrolliertZeile(nk) === 'davon 1 nur kontrolliert' && M.kontrolliertZeile(0) === null && M.nurKontrolliert(b, ['A'], null, jetzt, TZ) === 0);
+  const nk2 = M.nurKontrolliert(b, ['A', 'B', 'C'], [...kops, { property_id: 'C', started_at: '2026-12-01T23:10:00Z', canceled: false, action: 'checked_no_action' }], jetzt, TZ);
+  check('00:10 Wien (UTC noch 1.12.) zählt als heute → 2', nk2 === 2, nk2);
+  check('Kopf zeigt die Zeile (kontrolliert über nurKontrolliert/kontrolliertZeile)', /nurKontrolliert\(bilanz/.test(lies('src/winterdex/MorgenKopf.tsx')) && /wd-morgen-kontrolliert/.test(lies('src/winterdex/MorgenKopf.tsx')));
 }
 
 // ---------------------------------------------------------------- [6]

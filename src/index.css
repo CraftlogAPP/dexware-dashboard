@@ -5593,6 +5593,13 @@ input {
   font-weight: 700;
   color: var(--accent-text);
 }
+/* „davon 2 nur kontrolliert“ (letzter Einsatz heute ohne Maßnahme) — ruhig, unter dem Balken */
+.wd-morgen-kontrolliert {
+  margin-top: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
 .wd-morgen-team {
   display: flex;
   align-items: center;

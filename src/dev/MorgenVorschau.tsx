@@ -9,7 +9,7 @@ import { HeuteNachtKarte } from '../winterdex/HeuteNacht';
 import { heuteNachtLesen, type HeuteNacht } from '../winterdex/heuteNachtDaten';
 import { HN_PROBE_FROST } from '../winterdex/wetterDemo';
 import { MorgenKopfKarte } from '../winterdex/MorgenKopf';
-import { kopfLage, tagesBilanz, teamZeile, type TeamStand } from '../winterdex/morgenDaten';
+import { kontrolliertZeile, kopfLage, tagesBilanz, teamZeile, type TeamStand } from '../winterdex/morgenDaten';
 import { RueckblickHinweisKarte } from '../winterdex/RueckblickHinweis';
 import { RueckblickAnsicht } from '../winterdex/pages/Rueckblick';
 import { rueckblickRechnen, type RbEinsatz, type RbFahrt, type Rueckblick } from '../winterdex/monatsRueckblick';
@@ -138,6 +138,7 @@ export function MorgenVorschau({ params }: { params: URLSearchParams }) {
         tz={TZ}
         lage={lage}
         bilanz={bilanz}
+        kontrolliert={daten === 'voll' && bilanz?.erledigt ? kontrolliertZeile(Math.min(2, bilanz.erledigt)) : null}
         team={team}
         rolle={rolle}
         namen={new Map(objekte.map((o) => [o.id, o.name]))}

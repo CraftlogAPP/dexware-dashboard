@@ -14,8 +14,10 @@ import {
   eigeneZeile,
   fortschrittText,
   knopfArt,
+  kontrolliertZeile,
   kopfLage,
   ladeTeamStand,
+  nurKontrolliert,
   tagesBilanz,
   tagesPhase,
   teamZeile,
@@ -33,6 +35,7 @@ export function MorgenKopfKarte({
   lage,
   bilanz,
   team,
+  kontrolliert = null,
   rolle,
   namen,
   links,
@@ -42,6 +45,8 @@ export function MorgenKopfKarte({
   lage: KopfLage;
   bilanz: TagesBilanz | null;
   team: string | null;
+  /** „davon 2 nur kontrolliert“ (nurKontrolliert/kontrolliertZeile) — null = keine Zeile */
+  kontrolliert?: string | null;
   rolle: Rolle;
   /** Objekt-Kennung → Name (für die aufgeklappten offenen Objekte) */
   namen: ReadonlyMap<string, string>;
@@ -93,6 +98,7 @@ export function MorgenKopfKarte({
           <div className="wd-morgen-balken" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={anteil} aria-label={`Heute erledigt: ${anteil} Prozent`}>
             <i style={{ width: `${anteil}%` }} />
           </div>
+          {kontrolliert && <div className="wd-morgen-kontrolliert">{kontrolliert}</div>}
           {eigene && <div className="wd-morgen-eigene">{eigene}</div>}
           {team && (
             <div className="wd-morgen-team">
@@ -143,7 +149,7 @@ export function MorgenKopf({
   rolle: Rolle;
   /** aktive Objekte (null = noch nicht geladen) */
   objekte: ReadonlyArray<{ id: string; name: string }> | null;
-  ops: ReadonlyArray<{ property_id: string; started_at: string; canceled: boolean }> | null | undefined;
+  ops: ReadonlyArray<{ property_id: string; started_at: string; canceled: boolean; action?: string | null }> | null | undefined;
   links: { aussendienst: string; objekt: (id: string) => string };
 }) {
   const hn = useAsync(() => ladeHeuteNachtGeteilt(client, orgId), [client, orgId]);
@@ -158,6 +164,8 @@ export function MorgenKopf({
   const lage = kopfLage(d, jetzt, tz, abgerufen);
   const bilanz = objekte && !stand.loading ? tagesBilanz(objekte.map((o) => o.id), stand.data, ops, jetzt, tz) : null;
   const team = bilanz ? teamZeile(bilanz, rolle, stand.data?.mitglieder ?? 0) : null;
+  // „davon n nur kontrolliert“ (team-lead 02.12.): letzter Einsatz heute = keine Maßnahme nötig — nur zeigen, wenn n > 0
+  const kontrolliert = bilanz && objekte ? kontrolliertZeile(nurKontrolliert(bilanz, objekte.map((o) => o.id), ops, jetzt, tz)) : null;
   const namen = new Map((objekte ?? []).map((o) => [o.id, o.name]));
-  return <MorgenKopfKarte jetzt={jetzt} tz={tz} lage={lage} bilanz={bilanz} team={team} rolle={rolle} namen={namen} links={links} />;
+  return <MorgenKopfKarte jetzt={jetzt} tz={tz} lage={lage} bilanz={bilanz} team={team} kontrolliert={kontrolliert} rolle={rolle} namen={namen} links={links} />;
 }
