@@ -138,8 +138,11 @@ check(
   K.rechnungPruefen(K.rechnungBauen({ ...basis, einrichtung: { ...basis.einrichtung, steuernummer: '', kleinunternehmer: true } })).fehler.some((f) => f.includes('34a')),
 );
 const groß = [{ ...basis.positionen[0], menge: 10, einzelpreis_cent: 4000 }];
-const eHinweis = (o) => K.rechnungPruefen(K.rechnungBauen({ ...basis, positionen: groß, ...o })).hinweise.filter((h) => h.includes('E-Rechnung'));
-check('DE E-Rechnung ist v2: kein Hinweis im UI (2026, 2027, 2028)', eHinweis({}).length === 0 && eHinweis({ datum: '2027-01-04' }).length === 0 && eHinweis({ datum: '2028-02-01' }).length === 0);
+const eHinweis = (o) => K.rechnungPruefen(K.rechnungBauen({ ...basis, positionen: groß, ...o })).hinweise.filter((h) => /E-Rechnung|800\.000|PDF|27 Abs\. 38/.test(h));
+check('DE E-Rechnung ist v2: kein Hinweis 2026 und für Leistungen ab 2027', eHinweis({}).length === 0 && eHinweis({ von: '2027-01-01', bis: '2027-01-31', datum: '2027-02-04' }).length === 0 && eHinweis({ von: '2028-01-01', bis: '2028-01-31', datum: '2028-02-01' }).length === 0);
+const dez = (o = {}) => K.rechnungPruefen(K.rechnungBauen({ ...basis, von: '2026-12-01', bis: '2026-12-31', datum: '2027-01-04', ...o })).hinweise.filter((h) => h === K.HINWEIS_E_RECHNUNG_2026).length;
+check('Dezember-Lücke (§ 27 Abs. 38 UStG): Leistung 2026, Rechnung 2027 an Unternehmen → genau ein Hinweis, kein Fehler', dez() === 1 && K.rechnungPruefen(K.rechnungBauen({ ...basis, von: '2026-12-01', bis: '2026-12-31', datum: '2027-01-04' })).fehler.length === 0);
+check('Dezember-Lücke aus: Privatperson/WEG, Kleinunternehmer, Datum 2026', dez({ empfaenger: { ...basis.empfaenger, privat: true } }) === 0 && dez({ einrichtung: { ...basis.einrichtung, kleinunternehmer: true } }) === 0 && dez({ datum: '2026-12-31' }) === 0);
 
 // ---------------------------------------------------------------------------- 4. Vorlage: Pflichtangaben + Anlage
 teil('[4] Vorlage: Pflichtangaben je Land, Anlage, Vorschau');
