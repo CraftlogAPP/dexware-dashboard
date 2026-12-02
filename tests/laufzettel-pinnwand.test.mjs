@@ -122,6 +122,15 @@ console.log('Zeitzone:', Intl.DateTimeFormat().resolvedOptions().timeZone);
   check('Unsinn als Tag wird nicht geschrieben', W.verschiebePatch(mi, { tag: '2026-1-5', person: '' }) === null && W.verschiebePatch(mi, { tag: 'morgen', person: '' }) === null);
 }
 
+// ---------- Formular: Termin ohne Uhrzeit = 08:00 wie die App (vorher 00:00) ----------
+{
+  const s = new Date(L.scheduledIso('2026-12-03', ''));
+  check('Formular: Tag ohne Uhrzeit → 08:00 Ortszeit', L.dayKey(s) === '2026-12-03' && s.getHours() === 8 && s.getMinutes() === 0, s.toString());
+  const t = new Date(L.scheduledIso('2026-10-25', '07:15'));
+  check('Formular: Uhrzeit am Tag der Zeitumstellung bleibt 07:15', L.dayKey(t) === '2026-10-25' && t.getHours() === 7 && t.getMinutes() === 15);
+  check('Formular: ohne Tag kein Termin', L.scheduledIso('', '10:00') === null);
+}
+
 // ---------- Sperren + Rechte ----------
 {
   check('Monteur darf nicht einteilen', !!W.ziehSperre({ status: 'new' }, false));

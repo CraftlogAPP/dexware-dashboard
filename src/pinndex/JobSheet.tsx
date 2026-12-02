@@ -945,7 +945,7 @@ function JobForm({
             </label>
             <label className="field">
               Uhrzeit
-              <input type="time" value={f.time} step={900} onChange={(e) => set('time', e.target.value)} disabled={!f.day} />
+              <input type="time" value={f.time} step={900} onChange={(e) => set('time', e.target.value)} disabled={!f.day} title="Leer lassen = 08:00 (wie in der App)" />
             </label>
             <label className="field">
               Dauer

@@ -160,11 +160,12 @@ export function officeRuleMessage(msg: string | undefined): string | null {
   return null;
 }
 
-/** Lokales Datum + Uhrzeit (Eingabefelder) → ISO mit Zeitzone. Leerer Tag = kein Termin. */
+/** Lokales Datum + Uhrzeit (Eingabefelder) → ISO mit Zeitzone. Leerer Tag = kein Termin. Leere Uhrzeit = 08:00 wie die App
+ *  (JobFormScreen: „ohne Uhrzeit“ → 08:00) — vorher 00:00, das stand in der App dann als „00:00“ ganz oben am Tag. */
 export function scheduledIso(day: string, time: string): string | null {
   if (!day) return null;
   const d = parseDay(day);
-  const [h, m] = (time || '00:00').split(':').map(Number);
+  const [h, m] = (time || '08:00').split(':').map(Number);
   d.setHours(h || 0, m || 0, 0, 0);
   return d.toISOString();
 }
