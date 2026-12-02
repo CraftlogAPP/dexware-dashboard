@@ -183,8 +183,13 @@ console.log('Zeitzone:', Intl.DateTimeFormat().resolvedOptions().timeZone);
     fehler = e.message;
   }
   check('A1: laufenden Auftrag nicht umhängen (Server-Stand geprüft)', fehler === L.UMHAENGEN_TEXT && tabellen.job[1].assignee_id === 'u-tom', fehler);
-  await data.moveJob('j-c', { scheduled_at: lokal(2026, 12, 3, 8) });
-  check('fremder Betrieb bleibt unberührt (Filter org_id)', tabellen.job[2].scheduled_at === null);
+  let fremd = '';
+  try {
+    await data.moveJob('j-c', { scheduled_at: lokal(2026, 12, 3, 8) });
+  } catch (e) {
+    fremd = e.message;
+  }
+  check('fremder Betrieb bleibt unberührt (Filter org_id) und meldet „nichts gespeichert“', tabellen.job[2].scheduled_at === null && fremd.includes(L.NICHTS_GEAENDERT), fremd);
 }
 
 // ---------- Datumsregel im Quelltext ----------

@@ -1,7 +1,7 @@
 // PinnDex — reine Logik (keine Abfragen): Kalendertage, Arbeitszeit, Sortierung, Zeiten-Summen.
 // Suite-Datumsregel: Kalendertage immer LOKAL (dayKey), nie über toISOString().slice(0, 10).
 
-import { OPEN_STATUSES, type Job, type JobStatus, type PinnMember } from './types';
+import { OPEN_STATUSES, type Job, type JobInput, type JobStatus, type PinnMember } from './types';
 
 export const WD_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 export const WD_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
@@ -160,6 +160,48 @@ export function officeRuleMessage(msg: string | undefined): string | null {
   return null;
 }
 
+/**
+ * Server-Meldungen der Laufzettel-Datenbank (englische Codes aus schema.sql + Nachträgen) auf Deutsch — gleiche Sätze
+ * wie die App (mobile/src/lib/jobLogic.ts serverMessage), ergänzt um die Web-Fälle (Prüfbericht 02.12.2026, Fund 4).
+ * null = unbekannt → der Aufrufer zeigt die allgemeine Meldung.
+ */
+export function serverText(error: { message?: string; code?: string; hint?: string | null } | null | undefined): string | null {
+  if (!error) return null;
+  const m = error.message ?? '';
+  const office = officeRuleMessage(m);
+  if (office) return office;
+  if (error.hint === 'platz_nur_lesen') return 'Nur lesen: Dein Betrieb hat gerade mehr Mitarbeiter als Plätze – der Chef wählt in der App, wer bleibt.';
+  if (/transition not allowed/i.test(m)) return 'Der Auftrag hat sich inzwischen geändert (z. B. abgesagt oder schon erledigt). Bitte neu laden.';
+  if (/not your job/i.test(m)) return 'Dieser Auftrag ist nicht (mehr) dir zugewiesen.';
+  if (/job not found/i.test(m)) return 'Den Auftrag gibt es nicht mehr.';
+  if (/assignee not in team|helper not in team|member not active|member not found/i.test(m)) return 'Diese Person ist nicht (mehr) im Team. Bitte die Seite neu laden.';
+  if (/office cannot start work/i.test(m)) return 'Das Büro startet keine Arbeit – das macht der Monteur bzw. der Chef. Pausieren, Fertig melden und Absagen geht weiterhin.';
+  if (/team full/i.test(m)) return 'Alle Monteur-Plätze sind belegt – mehr Plätze gibt es über das Abo in der App.';
+  if (/office full/i.test(m)) return 'Alle Büro-Plätze sind belegt.';
+  if (/bad role/i.test(m)) return 'Diese Rolle gibt es nicht.';
+  if (/bad seconds/i.test(m)) return 'Die Auftragszeit muss zwischen 0 und 168 Stunden liegen.';
+  if (/bad outcome/i.test(m)) return 'Unbekanntes Ergebnis beim Fertigmelden.';
+  if (/too many photos/i.test(m)) return 'Es sind schon 6 Fotos am Auftrag – mehr gehen nicht.';
+  if (/bad photo path/i.test(m)) return 'Das Foto gehört nicht zu diesem Auftrag.';
+  if (/only owners can remove admins/i.test(m)) return 'Einen Verwalter kann nur der Chef entfernen.';
+  if (/cannot remove yourself/i.test(m)) return 'Dich selbst kannst du nicht entfernen.';
+  if (/only owners can create invites/i.test(m)) return 'Den Team-Code sehen nur der Chef und Verwalter.';
+  if (/owner cannot be changed/i.test(m)) return 'Den Chef kann man nicht ändern oder entfernen.';
+  if (/only chef or dispatcher/i.test(m)) return 'Das dürfen nur der Chef und das Büro.';
+  if (/only owners|only chef/i.test(m)) return 'Das darf nur der Chef.';
+  if (/not a member/i.test(m)) return 'Du bist nicht (mehr) in diesem Betrieb. Bitte die Seite neu laden.';
+  if (/already taken/i.test(m)) return 'Den Auftrag hat schon jemand anderes übernommen.';
+  if (/open pool disabled|job not open/i.test(m)) return 'Der Auftrag ist nicht mehr offen.';
+  if (error.code === 'PGRST202' || /could not find the function/i.test(m)) return 'Das wird gerade freigeschaltet. Bitte später noch einmal versuchen.';
+  // .single() nach einem Update ohne Treffer: Zeile weg oder (nach Rollenwechsel) keine Rechte mehr
+  if (error.code === 'PGRST116') return 'Der Eintrag ist nicht mehr da oder du darfst ihn (inzwischen) nicht mehr ändern. Bitte die Seite neu laden.';
+  if (error.code === '23514' || /violates check constraint/i.test(m)) return 'Eine Eingabe ist zu lang oder ungültig. Bitte kürzen und erneut speichern.';
+  return null;
+}
+
+/** Update ohne getroffene Zeile (RLS lässt still nichts ändern, z. B. nach Rollenwechsel oder gelöschtem Auftrag). */
+export const NICHTS_GEAENDERT = 'Es wurde nichts gespeichert – der Eintrag ist nicht mehr da oder du darfst ihn (inzwischen) nicht mehr ändern. Bitte die Seite neu laden.';
+
 /** Lokales Datum + Uhrzeit (Eingabefelder) → ISO mit Zeitzone. Leerer Tag = kein Termin. Leere Uhrzeit = 08:00 wie die App
  *  (JobFormScreen: „ohne Uhrzeit“ → 08:00) — vorher 00:00, das stand in der App dann als „00:00“ ganz oben am Tag. */
 export function scheduledIso(day: string, time: string): string | null {
@@ -168,6 +210,27 @@ export function scheduledIso(day: string, time: string): string | null {
   const [h, m] = (time || '08:00').split(':').map(Number);
   d.setHours(h || 0, m || 0, 0, 0);
   return d.toISOString();
+}
+
+/**
+ * Bearbeiten: nur die Felder, die sich gegenüber dem Stand beim Öffnen des Formulars geändert haben (Fund 7) — gleiche
+ * Zeitpunkte in anderer Schreibweise und Helfer in anderer Reihenfolge zählen als gleich.
+ */
+export function geaenderteFelder(alt: Job, neu: JobInput): Partial<JobInput> {
+  const out: Partial<JobInput> = {};
+  const gleich = (a: unknown, b: unknown) => (a ?? null) === (b ?? null);
+  const set = <K extends keyof JobInput>(k: K) => {
+    (out as Record<string, unknown>)[k] = neu[k];
+  };
+  for (const k of ['title', 'customer_id', 'customer_name', 'customer_phone', 'address', 'note', 'duration_min', 'urgent', 'assignee_id', 'lat', 'lng'] as const) {
+    if (!gleich(alt[k], neu[k])) set(k);
+  }
+  const ta = alt.scheduled_at ? Date.parse(alt.scheduled_at) : null;
+  const tn = neu.scheduled_at ? Date.parse(neu.scheduled_at) : null;
+  if (ta !== tn) set('scheduled_at');
+  const h = (l: string[] | null | undefined) => [...(l ?? [])].sort().join(',');
+  if (h(alt.helper_ids) !== h(neu.helper_ids)) set('helper_ids');
+  return out;
 }
 
 /** Termin auf einen anderen Kalendertag legen, Uhrzeit bleibt (beim Ziehen in der Wochenansicht). */

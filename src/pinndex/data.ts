@@ -7,9 +7,9 @@
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import { fetchAllOf } from '../lib/completeQueries';
 import { fetchAllRows } from '../lib/fetchAll';
-import { fail } from '../lib/orgApi';
+import { fail as failRoh } from '../lib/orgApi';
 import { geocodeAddress, type GeoPoint } from './geocode';
-import { newId, officeRuleMessage, umhaengenGesperrt, UMHAENGEN_TEXT } from './logic';
+import { NICHTS_GEAENDERT, newId, officeRuleMessage, serverText, umhaengenGesperrt, UMHAENGEN_TEXT } from './logic';
 import type {
   Customer,
   CustomerInput,
@@ -72,11 +72,32 @@ const ZEIT_COLS =
 const ZEIT_AENDERUNG_COLS = 'id, zeit_id, org_id, actor_id, actor_name, actor_rolle, at, art, vorher, nachher, grund';
 /** Tabelle/Spalte der Zeiterfassung fehlt (Nachtrag nicht eingespielt) → Bereich zeigt die bisherige Ansicht. */
 const zeitFehlt = (e: { code?: string; message?: string } | null) =>
-  !!e && (e.code === '42P01' || e.code === 'PGRST205' || e.code === '42703' || /relation .*zeit.* does not exist|could not find the table/i.test(e.message ?? ''));
+  !!e &&
+  (e.code === '42P01' ||
+    e.code === 'PGRST205' ||
+    e.code === '42703' ||
+    /relation .*zeit.* does not exist|could not find the table/i.test(e.message ?? '') ||
+    // Rücksprung mit Daten: org.zeit_an bleibt, das Leserecht auf zeit ist weg (Prüfbericht 02.12.2026, Fund 5)
+    ((e.code === '42501' || /permission denied/i.test(e.message ?? '')) && /zeit/i.test(e.message ?? '')));
 /** Ablehnungen der Zeit-RPCs sind schon deutsch und verständlich (hint zeit_* bzw. platz_nur_lesen) → so anzeigen. */
 function zeitFail(msg: string, error: { message: string; code?: string; hint?: string | null } | null): never {
   if (error && /^(zeit_|platz_nur_lesen)/.test(error.hint ?? '')) throw new Error(error.message);
   fail(msg, error);
+}
+
+/** Wie lib/orgApi fail, aber bekannte Laufzettel-Server-Meldungen zuerst auf Deutsch (Prüfbericht 02.12.2026, Fund 4). */
+function fail(msg: string, error: { message: string; code?: string; hint?: string | null } | null): never {
+  const text = serverText(error);
+  if (text) {
+    console.error(`${msg}:`, error);
+    throw new Error(`${msg}: ${text}`);
+  }
+  failRoh(msg, error);
+}
+
+/** Update ohne Treffer: RLS ändert still nichts (z. B. Rolle inzwischen „Monteur“, Auftrag gelöscht) — sonst käme trotzdem „gespeichert“. */
+function getroffen(rows: unknown[] | null, msg: string) {
+  if (!rows || rows.length === 0) throw new Error(`${msg}: ${NICHTS_GEAENDERT}`);
 }
 
 export interface PinnContextData {
@@ -105,8 +126,8 @@ export interface PinnData {
   events(jobId: string): Promise<JobEvent[]>;
   /** Ereignisse mehrerer Karten bestimmter Arten (z. B. letzte Starts, Korrekturen). */
   eventsOf(jobIds: string[], kinds: JobEvent['kind'][]): Promise<JobEvent[]>;
-  /** Anlegen (ohne id) oder Stammdaten ändern (mit id). */
-  saveJob(input: JobInput, id?: string): Promise<Job>;
+  /** Anlegen (ohne id, alle Felder) oder Stammdaten ändern (mit id — nur die geänderten Felder, Fund 7). */
+  saveJob(input: JobInput | Partial<JobInput>, id?: string): Promise<Job>;
   /** Ziehen auf der Pinnwand: Monteur und/oder Tag ändern. */
   moveJob(id: string, patch: { assignee_id?: string | null; scheduled_at?: string | null }): Promise<void>;
   setStatus(id: string, to: JobStatus, extra?: StatusExtra): Promise<void>;
@@ -138,6 +159,11 @@ export interface PinnData {
   zeitVerlauf(zeitIds: string[]): Promise<ZeitAenderung[]>;
   /** Chef/Büro: Block korrigieren oder für eine Person nachtragen (RPC zeit_korrigieren, Grund Pflicht). */
   zeitKorrigieren(k: ZeitKorrektur): Promise<ZeitBlock>;
+  /**
+   * Eigene Blöcke speichern (RPC zeit_speichern wie die App: voller Stand je Block, gleiche ID = gleicher Block) — der Reihe
+   * nach (erst schließen, dann neu). Für das Stempeln beim Start/Fertig eines eigenen Auftrags im Web (zeit/stempeln.ts).
+   */
+  zeitSpeichern(blocks: ZeitBlock[]): Promise<void>;
   /** Block streichen (RPC zeit_streichen) — Chef/Büro mit Grund. */
   zeitStreichen(id: string, grund: string): Promise<ZeitBlock>;
   /** Chef: Zeiterfassung an/aus, Land, Normalarbeitszeit. */
@@ -248,7 +274,9 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
           'Zeiten konnten nicht geladen werden',
         ),
         all<Job>(
-          (f, t) => jobs().in('status', ['running', 'paused']).lt('started_at', to.toISOString()).order('started_at').order('id').range(f, t),
+          // nur mit Beginn im Zeitraum (zählt wie workDay am Starttag) — ohne Untergrenze stand ein laufender/pausierter
+          // Auftrag in JEDER späteren Woche/jedem Monat und doppelt in Summen und Lohn-CSV (Prüfbericht 02.12.2026, Fund 6)
+          (f, t) => jobs().in('status', ['running', 'paused']).gte('started_at', from.toISOString()).lt('started_at', to.toISOString()).order('started_at').order('id').range(f, t),
           'Laufende Aufträge konnten nicht geladen werden',
         ),
       ]);
@@ -299,6 +327,12 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
     async saveJob(input, id) {
       if (id) await umhaengenPruefen(id, input.assignee_id);
       if (id) {
+        // nichts geändert → nichts schreiben (kein leerer Verlauf, keine Mitteilung)
+        if (!Object.keys(input).length) {
+          const { data, error } = await jobs().eq('id', id).single();
+          if (error) fail('Auftrag konnte nicht geladen werden', error);
+          return data as Job;
+        }
         const { data, error } = await sb.from('job').update(input).eq('id', id).eq('org_id', orgId).select(JOB_COLS).single();
         officeRule(error);
         if (error) fail('Auftrag konnte nicht gespeichert werden', error);
@@ -314,9 +348,10 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
 
     async moveJob(id, patch) {
       if ('assignee_id' in patch) await umhaengenPruefen(id, patch.assignee_id);
-      const { error } = await sb.from('job').update(patch).eq('id', id).eq('org_id', orgId);
+      const { data, error } = await sb.from('job').update(patch).eq('id', id).eq('org_id', orgId).select('id');
       officeRule(error);
       if (error) fail('Auftrag konnte nicht verschoben werden', error);
+      getroffen(data, 'Auftrag konnte nicht verschoben werden');
     },
 
     async setStatus(id, to, extra) {
@@ -348,8 +383,9 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
     },
 
     async deleteCustomer(id) {
-      const { error } = await sb.from('customer').update({ deleted_at: new Date().toISOString() }).eq('id', id).eq('org_id', orgId);
+      const { data, error } = await sb.from('customer').update({ deleted_at: new Date().toISOString() }).eq('id', id).eq('org_id', orgId).select('id');
       if (error) fail('Kunde konnte nicht gelöscht werden', error);
+      getroffen(data, 'Kunde konnte nicht gelöscht werden');
     },
 
     async teamCode(renew) {
@@ -387,24 +423,28 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
     },
 
     async renameOrg(name) {
-      const { error } = await sb.from('org').update({ name }).eq('id', orgId);
+      const { data, error } = await sb.from('org').update({ name }).eq('id', orgId).select('id');
       if (error) fail('Betrieb konnte nicht gespeichert werden', error);
+      getroffen(data, 'Betrieb konnte nicht gespeichert werden');
     },
 
     async setShareLocation(on) {
-      const { error } = await sb.from('org').update({ share_location: on }).eq('id', orgId);
+      const { data, error } = await sb.from('org').update({ share_location: on }).eq('id', orgId).select('id');
       if (error) fail('Einstellung konnte nicht gespeichert werden', error);
+      getroffen(data, 'Einstellung konnte nicht gespeichert werden');
     },
 
     async setOpenPool(on) {
-      const { error } = await sb.from('org').update({ allow_open_pool: on }).eq('id', orgId);
+      const { data, error } = await sb.from('org').update({ allow_open_pool: on }).eq('id', orgId).select('id');
       if (error) fail('Einstellung konnte nicht gespeichert werden', error);
+      getroffen(data, 'Einstellung konnte nicht gespeichert werden');
     },
 
     async deleteJob(id) {
-      const { error } = await sb.from('job').update({ deleted_at: new Date().toISOString() }).eq('id', id).eq('org_id', orgId);
+      const { data, error } = await sb.from('job').update({ deleted_at: new Date().toISOString() }).eq('id', id).eq('org_id', orgId).select('id');
       officeRule(error);
       if (error) fail('Auftrag konnte nicht gelöscht werden', error);
+      getroffen(data, 'Auftrag konnte nicht gelöscht werden');
     },
 
     async addJobPhotos(id, files) {
@@ -422,8 +462,9 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
         neu.push(path);
       }
       const photos = [...vorhanden, ...neu].slice(0, 6);
-      const { error: e2 } = await sb.from('job').update({ photos }).eq('id', id).eq('org_id', orgId);
+      const { data: d2, error: e2 } = await sb.from('job').update({ photos }).eq('id', id).eq('org_id', orgId).select('id');
       if (e2) fail('Fotos konnten nicht gespeichert werden', e2);
+      getroffen(d2, 'Fotos konnten nicht gespeichert werden');
       return photos;
     },
 
@@ -468,6 +509,22 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
       return data as ZeitBlock;
     },
 
+    async zeitSpeichern(blocks) {
+      for (const b of blocks) {
+        const { error } = await sb.rpc('zeit_speichern', {
+          p_id: b.id,
+          p_org: orgId,
+          p_art: b.art,
+          p_beginn: b.beginn,
+          p_ende: b.ende,
+          p_job: b.art === 'auftrag' ? b.job_id : null,
+          p_notiz: b.notiz ?? null,
+          p_nachgetragen: !!b.nachgetragen,
+        });
+        if (error) zeitFail('Arbeitszeit konnte nicht gespeichert werden', error);
+      }
+    },
+
     async zeitStreichen(id, grund) {
       const { data, error } = await sb.rpc('zeit_streichen', { p_id: id, p_grund: grund });
       if (error) zeitFail('Zeitblock konnte nicht gestrichen werden', error);
@@ -475,13 +532,15 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
     },
 
     async setZeitEinstellungen(p) {
-      const { error } = await sb.from('org').update(p).eq('id', orgId);
+      const { data, error } = await sb.from('org').update(p).eq('id', orgId).select('id');
       if (error) fail('Einstellung konnte nicht gespeichert werden', error);
+      getroffen(data, 'Einstellung konnte nicht gespeichert werden');
     },
 
     async setJobPos(id, pos) {
-      const { error } = await sb.from('job').update({ lat: pos?.lat ?? null, lng: pos?.lng ?? null }).eq('id', id).eq('org_id', orgId);
+      const { data, error } = await sb.from('job').update({ lat: pos?.lat ?? null, lng: pos?.lng ?? null }).eq('id', id).eq('org_id', orgId).select('id');
       if (error) fail('Pin konnte nicht gespeichert werden', error);
+      getroffen(data, 'Pin konnte nicht gespeichert werden');
     },
 
     geocode: (address, retry) => geocodeAddress(address, { retry }),

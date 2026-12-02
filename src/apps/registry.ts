@@ -112,6 +112,12 @@ export interface AppConfig {
    */
   eigeneMarke?: boolean;
   /**
+   * Verbraucher-App mit eigener Marke (Wechselzeit, Mietzeuge — 02.12.2026): Familien bzw. Mieter, kein Betrieb. Im
+   * Bereich steht weder „Dashboard“ noch ein Hinweis auf die Dexware-Übersicht (Knopf „Alle Dashboards“ und der
+   * Übersichts-Hinweis unter der Anmeldung fallen weg); Impressum/Datenschutz/AGB kommen von der App-Website (landingUrl).
+   */
+  privatApp?: boolean;
+  /**
    * Team-Plätze, wenn die App andere Stufen hat als der Standard (Team bis 50 / Team XL bis 100, Ersatzwert 20).
    * Ohne Angabe bleibt die Team-Seite wie bisher — nur Apps mit eigenem Modell setzen das (InstallateurDex: Team 3/5/10).
    */
@@ -141,6 +147,23 @@ const OBJEKTDEX_SUPABASE: SupabaseConfig = {
   url: 'https://yugakdpkrbcenyqkzkad.supabase.co',
   anonKey:
     'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl1Z2FrZHBrcmJjZW55cWt6a2FkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ0OTYyMzcsImV4cCI6MjExMDA3MjIzN30.qIYvan-DkXiIfFR4wYaldlJ1svgKPzV86XJjZqMlQ9M',
+};
+
+// Wechselzeit (Kalender für getrennte Eltern, eigene Marke): Supabase-Projekt trhiwxgjelpurkpmhpft (Frankfurt), Schema
+// Wechselplan/supabase/schema.sql + Nachträge. Werte wie Wechselplan/mobile/.env (Anon-Key ist öffentlich, RLS schützt; alle
+// Tabellen nur für Mitglieder der eigenen Familie).
+const WECHSELZEIT_SUPABASE: SupabaseConfig = {
+  url: 'https://trhiwxgjelpurkpmhpft.supabase.co',
+  anonKey:
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRyaGl3eGdqZWxwdXJrcG1ocGZ0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ1MDczMzAsImV4cCI6MjExMDA4MzMzMH0.s02Ua3xI58Gc-uNcbBarznTFj3XWb7jmEu_ng87bxxQ',
+};
+
+// Mietzeuge (Übergabeprotokolle für Mieter, eigene Marke): Supabase-Projekt zvdhyrsoxsgskuvclfjw (Frankfurt), Schema
+// Mietzeuge/supabase/schema.sql + Nachträge. Werte wie Mietzeuge/mobile/.env (Anon-Key ist öffentlich, RLS schützt).
+const MIETZEUGE_SUPABASE: SupabaseConfig = {
+  url: 'https://zvdhyrsoxsgskuvclfjw.supabase.co',
+  anonKey:
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp2ZGh5cnNveHNnc2t1dmNsZmp3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4ODY1ODUsImV4cCI6MjEwOTQ2MjU4NX0.gq5vokI8Vclx1h5uRwYsKmiQMWbaOxFdHldlH9FRZTI',
 };
 
 // Laufzettel (intern PinnDex, Live-Pinnwand für Aufträge): Supabase-Projekt otdixdconynnzngwkotx (Frankfurt, seit 12.11.2026),
@@ -520,6 +543,43 @@ export const APPS: AppConfig[] = [
     theme: { accent: '#F5B544', onAccent: '#1A1305', bg: '#121315' },
     landingUrl: 'https://laufzettel.dexware.app',
     supabase: PINNDEX_SUPABASE.url && PINNDEX_SUPABASE.anonKey ? PINNDEX_SUPABASE : undefined,
+  },
+  {
+    id: 'wechselzeit',
+    name: 'Wechselzeit',
+    tagline: 'Der Kalender für getrennte Eltern — Plan, Tausch, Nachrichten und Ausgaben',
+    status: 'dashboard',
+    // Web-Ansicht gebaut 02.12.2026, noch nicht freigegeben → nur per Direktadresse /app/wechselzeit
+    unlisted: true,
+    // eigene Marke, eigenes Abo (Familie Pro), nicht im Suite-Abo
+    notInSuite: true,
+    eigeneMarke: true,
+    privatApp: true,
+    emoji: '📅',
+    // Farben wie die App (Wechselplan/mobile/src/design/tokens.ts): Tinte auf Papier, Elternfarben Petrol/Bernstein —
+    // der Bereich setzt sein helles Papier-Design selbst (wechselzeit.css), bg gilt nur bis dahin.
+    theme: { accent: '#2B2620', onAccent: '#FFFCF5', bg: '#1A1714' },
+    landingUrl: 'https://wechselzeit.dexware.app',
+    playId: 'com.wechselzeit.app',
+    supabase: WECHSELZEIT_SUPABASE,
+  },
+  {
+    id: 'mietzeuge',
+    name: 'Mietzeuge',
+    tagline: 'Übergabeprotokoll mit Fotos und Prüfcode — Einzug, Auszug, Mängel und Kaution',
+    status: 'dashboard',
+    // Web-Ansicht gebaut 02.12.2026, noch nicht freigegeben → nur per Direktadresse /app/mietzeuge
+    unlisted: true,
+    // eigene Marke, Wohnungs-Paket je Wohnung (einmalig, Freischaltung nur am Server), nicht im Suite-Abo
+    notInSuite: true,
+    eigeneMarke: true,
+    privatApp: true,
+    emoji: '🔑',
+    // Farben wie die App/Website (Mietzeuge/mobile/src/theme.ts, mietzeuge-web/site.css): Petrol + Siegel-Gold
+    theme: { accent: '#0F766E', onAccent: '#FFFFFF', bg: '#061416' },
+    landingUrl: 'https://mietzeuge.dexware.app',
+    playId: 'com.mietzeuge.app',
+    supabase: MIETZEUGE_SUPABASE,
   },
   // TurnDex bleibt bewusst draußen: auf Eis gelegt (kein freies Supabase-Projekt
   // verfügbar), darf in keiner öffentlichen Fläche auftauchen.

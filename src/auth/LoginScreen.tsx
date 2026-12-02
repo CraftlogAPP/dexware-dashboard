@@ -162,7 +162,7 @@ export function LoginScreen({ returnTo }: {
         <div className="auth-logo">
           <img src={appIcon(app.id)} alt={`${app.name}-Icon`} />
         </div>
-        <h2>{mode === 'signup' ? `${app.name}-Konto anlegen` : `${app.name} Dashboard`}</h2>
+        <h2>{mode === 'signup' ? `${app.name}-Konto anlegen` : app.privatApp ? `${app.name} im Browser` : `${app.name} Dashboard`}</h2>
         <p className="auth-sub">
           {mode === 'signup'
             ? <>Kostenlos registrieren — danach legst du deinen Betrieb an{WEB_ONBOARDING[app.id] && !WEB_ONBOARDING[app.id].join ? '' : ' oder trittst mit einem Einladungscode dem Team deines Betriebs bei'}. Dasselbe Konto gilt auch in der {app.name}-App.</>
@@ -343,11 +343,15 @@ export function LoginScreen({ returnTo }: {
         )}
       </div>
       <p className="muted small" style={{ textAlign: 'center', marginTop: 14 }}>
-        Deine Daten bleiben in deinem {app.name}-Konto — das Dashboard ist nur eine
-        weitere Ansicht darauf.
+        {app.privatApp ? (
+          <>Deine Daten bleiben in deinem {app.name}-Konto — im Browser siehst du dieselben Daten wie in der App.</>
+        ) : (
+          <>Deine Daten bleiben in deinem {app.name}-Konto — das Dashboard ist nur eine weitere Ansicht darauf.</>
+        )}
       </p>
-      <SuiteHint />
-      <LegalLinks />
+      {/* Verbraucher-Apps (Wechselzeit, Mietzeuge): kein Hinweis auf die Dexware-Übersicht, Rechtstexte der App-Website */}
+      {!app.privatApp && <SuiteHint />}
+      <LegalLinks base={app.privatApp ? app.landingUrl : undefined} />
     </div>
   );
 }

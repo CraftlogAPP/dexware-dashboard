@@ -62,6 +62,12 @@ const AREAS: Record<string, ComponentType<{ app: AppConfig }>> = {
   pinndex: lazy(() =>
     import('./pinndex/PinndexArea').then((m) => ({ default: m.PinndexArea })),
   ),
+  wechselzeit: lazy(() =>
+    import('./wechselzeit/WechselzeitArea').then((m) => ({ default: m.WechselzeitArea })),
+  ),
+  mietzeuge: lazy(() =>
+    import('./mietzeuge/MietzeugeArea').then((m) => ({ default: m.MietzeugeArea })),
+  ),
 };
 
 // Design-Vorschau mit Beispieldaten — nur im Dev-Server, fehlt im Produktions-Build.

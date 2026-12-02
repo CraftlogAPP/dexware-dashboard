@@ -260,7 +260,7 @@ function spaltenAus(repo) {
     const sql = readFileSync(f, 'utf8').replace(/--[^\n]*/g, '');
     for (const m of sql.matchAll(/create table (?:if not exists )?(?:public\.)?(\w+)\s*\(([\s\S]*?)\n\);/gi)) {
       for (const z of m[2].split('\n')) {
-        const c = /^\s*([a-z_][a-z0-9_]*)\s+(uuid|text|boolean|double|integer|int|bigint|smallint|numeric|real|timestamptz|timestamp|date|jsonb|json)\b/i.exec(z);
+        const c = /^\s*([a-z_][a-z0-9_]*)\s+(uuid|text|boolean|double|integer|int|bigint|smallint|numeric|real|timestamptz|timestamp|time|date|jsonb|json)\b/i.exec(z); // time: Wechselzeit plan_pattern.handover_time
         if (c) add(m[1], c[1]);
       }
     }
@@ -276,6 +276,8 @@ const APPS = [
   ['feuerdex', 'FeuerDex'], ['spieldex', 'SpielDex'], ['regaldex', 'RegalDex'], ['geruestdex', 'GeruestDex'],
   ['toredex', 'ToreDex'], ['leiterdex', 'LeiterDex'], ['gurtdex', 'GurtDex'], ['hebedex', 'HebeDex'], ['pruefdex', 'PruefDex'],
   ['schutzdex', 'SchutzDex'], ['kfzdex', 'KfzDex'], ['tourdex', 'TourDex'], ['craftdex', 'CraftDex'], ['dokudex', 'DokuDex'],
+  // Verbraucher-Apps mit eigener Marke (02.12.2026) — Repo-Ordner Wechselplan (App Wechselzeit) und Mietzeuge
+  ['wechselzeit', 'Wechselplan'], ['mietzeuge', 'Mietzeuge'],
 ];
 for (const [app, repoName] of APPS) {
   const repo = process.env[`${repoName.toUpperCase()}_REPO`] ?? path.join(DESKTOP, repoName);

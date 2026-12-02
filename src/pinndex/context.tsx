@@ -2,9 +2,9 @@
 // Rechte wie die Datenbank-Regeln (KONZEPT.md Abschnitt 2/6): Chef alles, Büro (dispatcher) Karten + Kunden (kein Team/Abo),
 // Monteur nur eigene Karten und nur Zustand (keine Stammdaten). Der Server prüft das ohnehin selbst (RLS + RPCs).
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AppConfig } from '../apps/registry';
-import { useAsync } from '../components/ui';
+import { useAsync, useLiveRefresh } from '../components/ui';
 import type { PinnData } from './data';
 import type { PinnMember, PinnOrg, PinnRole } from './types';
 
@@ -87,6 +87,18 @@ export function PinnProvider({
       off();
     };
   }, [data, bump]);
+
+  // Mitglieder aktuell halten (Fund 3): neu beigetretene Monteure erscheinen sonst erst nach dem Neuladen der Seite.
+  // Alle 60 s und beim Zurückkehren in den Tab, außerdem nach Änderungen an Karten (höchstens alle 15 s).
+  useLiveRefresh([members.refresh], 60000);
+  const membersAt = useRef(Date.now());
+  const firstVersion = useRef(version);
+  useEffect(() => {
+    if (version === firstVersion.current || Date.now() - membersAt.current < 15000) return;
+    membersAt.current = Date.now();
+    members.refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version]);
 
   const role = me.role;
   const value = useMemo<PinnCtx | null>(

@@ -63,7 +63,8 @@ export function Overview() {
     const ids = jobs.filter((j) => j.status === 'running' || j.status === 'paused' || j.status === 'done').map((j) => j.id);
     const ev = ids.length ? await data.eventsOf(ids, ['start', 'resume']) : [];
     // Stempel ab gestern (Nachtschicht, offener Block von gestern) — nur mit eingeschalteter Zeiterfassung
-    const zeit = mitZeit ? await data.zeit(addDays(today, -1), addDays(today, 1)) : null;
+    // Fehler beim Lesen der Zeiten (z. B. Rechte weg) darf die Startseite nie ganz ausfallen lassen (Fund 5)
+    const zeit = mitZeit ? await data.zeit(addDays(today, -1), addDays(today, 1)).catch(() => null) : null;
     // A3: Probleme der letzten 7 Tage (Chef/Büro) — ein erledigter Auftrag mit „Problem“ verschwand sonst von der Pinnwand
     const probleme = canManage ? problemeDerWoche(await data.doneJobs(addDays(today, -PROBLEM_TAGE), addDays(today, 1), false).catch(() => [])) : [];
     return { jobs, ev, zeit, probleme };
@@ -112,7 +113,8 @@ export function Overview() {
     members.forEach((m, i) => {
       const relevant = role === 'worker' ? m.user_id === me.user_id : m.active && (m.role === 'worker' || jobs.some((j) => j.assignee_id === m.user_id));
       if (!relevant) return;
-      const mine = sortJobs(jobs.filter((j) => j.assignee_id === m.user_id));
+      // Monteur-Sicht: auch Aufträge, bei denen er Helfer ist (wie die App, isMine) — Chef/Büro: beim Hauptmonteur (Fund 2)
+      const mine = sortJobs(jobs.filter((j) => (role === 'worker' ? isMine(j, m.user_id) : j.assignee_id === m.user_id)));
       const running = mine.find((j) => j.status === 'running') ?? null;
       const paused = mine.find((j) => j.status === 'paused') ?? null;
       const open = mine.filter((j) => j.status === 'new' || j.status === 'seen');

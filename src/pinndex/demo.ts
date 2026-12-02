@@ -4,7 +4,7 @@
 
 import type { PinnData, StatusExtra } from './data';
 import { addDays, canGetJobs, isMine, isOpen, newId, officeRuleMessage, startOfDay, umhaengenGesperrt, UMHAENGEN_TEXT } from './logic';
-import type { Customer, Job, JobEvent, JobStatus, PinnMember, PinnOrg, PinnRole, ZeitAenderung, ZeitArt, ZeitBlock } from './types';
+import type { Customer, Job, JobEvent, JobInput, JobStatus, PinnMember, PinnOrg, PinnRole, ZeitAenderung, ZeitArt, ZeitBlock } from './types';
 import { seedZeit } from './zeit/demoZeit';
 import { grundOk } from './zeit/logic';
 
@@ -423,7 +423,7 @@ export function createDemoStore(): DemoStore {
             const t = Date.parse(j.finished_at);
             return t >= from.getTime() && t < to.getTime();
           }
-          return (j.status === 'running' || j.status === 'paused') && !!j.started_at && Date.parse(j.started_at) < to.getTime();
+          return (j.status === 'running' || j.status === 'paused') && !!j.started_at && Date.parse(j.started_at) >= from.getTime() && Date.parse(j.started_at) < to.getTime();
         }),
       ),
     job: async (id) => {
@@ -450,7 +450,7 @@ export function createDemoStore(): DemoStore {
       }
       const now = new Date().toISOString();
       const j: Job = {
-        ...input,
+        ...(input as JobInput), // Anlegen: immer alle Felder
         id: newId(),
         org_id: ORG_ID,
         status: 'new',
@@ -658,6 +658,22 @@ export function createDemoStore(): DemoStore {
       }
       emit();
       return delay(b, 200);
+    },
+    async zeitSpeichern(blocks) {
+      // wie zeit_speichern am Server: nur eigene Blöcke, Büro nur mit Team-Abo
+      const person = s.members.find((m) => m.user_id === viewer.uid);
+      if (person?.role === 'dispatcher' && !teamAbo()) throw new Error('Arbeitszeit fürs Büro gibt es ab Team 5. Bitte den Chef, ein Team-Abo zu buchen.');
+      for (const b of blocks) {
+        const alt = s.zeit.find((x) => x.id === b.id);
+        if (alt && alt.user_id !== viewer.uid) throw new Error('Fremde Zeitblöcke ändert nur Chef oder Büro (mit Grund).');
+        const j = b.art === 'auftrag' && b.job_id ? s.jobs.find((x) => x.id === b.job_id) : undefined;
+        const kunde = j ? (j.customer_name || j.address || j.title) : null;
+        const jetzt = new Date().toISOString();
+        if (alt) Object.assign(alt, { art: b.art, beginn: b.beginn, ende: b.ende, job_id: b.art === 'auftrag' ? b.job_id : null, kunde: b.art === 'auftrag' ? kunde : null, updated_at: jetzt });
+        else s.zeit.push({ ...b, org_id: ORG_ID, user_id: viewer.uid, user_name: viewerName(), kunde: b.art === 'auftrag' ? kunde : null, created_at: jetzt, updated_at: jetzt });
+      }
+      emit();
+      await delay(null, 150);
     },
     async zeitStreichen(id, grund) {
       if (!canManage()) throw new Error('Eigene Zeiten streicht der Chef oder das Büro.');

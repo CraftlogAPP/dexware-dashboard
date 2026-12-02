@@ -107,7 +107,8 @@ export function Board() {
     merke(MODUS_KEY, m);
   };
   const schmal = useSchmal();
-  const modus: WochenModus = schmal ? 'tage' : modusWahl;
+  // Monteure (nur eigene Karten) und Handy: immer nach Tagen
+  const modus: WochenModus = schmal || role === 'worker' ? 'tage' : modusWahl;
   const [wochenendeAuf, setWeState] = useState(() => gemerkt(WE_KEY) === '1');
   const setWochenendeAuf = (v: boolean) => {
     setWeState(v);
@@ -408,7 +409,8 @@ export function Board() {
           ) : (
             <div ref={boardRef} className={`pinn-board view-day${drag ? ' dragging' : ''}`} style={{ '--lanes': shownLanes.length } as React.CSSProperties}>
               {shownLanes.map((lane) => {
-                const laneJobs = jobs.filter((j) => (lane.id === NIEMAND ? !j.assignee_id : j.assignee_id === lane.id));
+                // Eigene Spalte des Monteurs: auch Helfer-Aufträge (wie die App, isMine — Fund 2)
+                const laneJobs = jobs.filter((j) => (lane.id === NIEMAND ? !j.assignee_id : role === 'worker' && lane.id === me.user_id ? isMine(j, me.user_id) : j.assignee_id === lane.id));
                 const runningJob = laneJobs.find((j) => j.status === 'running');
                 const open = laneJobs.filter((j) => isOpen(j.status)).length;
                 const undatedOrOld = sortJobs(laneJobs.filter((j) => isOpen(j.status) && (!j.scheduled_at || Date.parse(j.scheduled_at) < from.getTime())));
