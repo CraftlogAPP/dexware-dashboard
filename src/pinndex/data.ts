@@ -72,7 +72,13 @@ const ZEIT_COLS =
 const ZEIT_AENDERUNG_COLS = 'id, zeit_id, org_id, actor_id, actor_name, actor_rolle, at, art, vorher, nachher, grund';
 /** Tabelle/Spalte der Zeiterfassung fehlt (Nachtrag nicht eingespielt) → Bereich zeigt die bisherige Ansicht. */
 const zeitFehlt = (e: { code?: string; message?: string } | null) =>
-  !!e && (e.code === '42P01' || e.code === 'PGRST205' || e.code === '42703' || /relation .*zeit.* does not exist|could not find the table/i.test(e.message ?? ''));
+  !!e &&
+  (e.code === '42P01' ||
+    e.code === 'PGRST205' ||
+    e.code === '42703' ||
+    /relation .*zeit.* does not exist|could not find the table/i.test(e.message ?? '') ||
+    // Rücksprung mit Daten: org.zeit_an bleibt, das Leserecht auf zeit ist weg (Prüfbericht 02.12.2026, Fund 5)
+    ((e.code === '42501' || /permission denied/i.test(e.message ?? '')) && /zeit/i.test(e.message ?? '')));
 /** Ablehnungen der Zeit-RPCs sind schon deutsch und verständlich (hint zeit_* bzw. platz_nur_lesen) → so anzeigen. */
 function zeitFail(msg: string, error: { message: string; code?: string; hint?: string | null } | null): never {
   if (error && /^(zeit_|platz_nur_lesen)/.test(error.hint ?? '')) throw new Error(error.message);
