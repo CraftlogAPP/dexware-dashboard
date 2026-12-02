@@ -30,12 +30,14 @@ import {
   Droplets,
   Hourglass,
   Info as InfoKreis,
+  Layers,
   MapPin,
   Megaphone,
   MessagesSquare,
   Signpost,
   Smartphone,
   Snowflake,
+  Sparkles,
   Thermometer,
   TriangleAlert,
   WifiOff,
@@ -63,7 +65,10 @@ import {
   hnZustand,
   istJetzt,
   kartenKopf,
+  kontrollStand,
+  kontrollZeile,
   ladeHeuteNacht,
+  lageArtZeile,
   LEGENDE_STUFEN,
   mengeText,
   mitGefahr,
@@ -73,9 +78,13 @@ import {
   standText,
   streifen,
   streifenLeer,
+  streuVorschlag,
   STUFE_WORT_KURZ,
   stundenTipp,
+  szeneArt,
+  szeneLaeuft,
   temperaturKurve,
+  tiefsterPunkt,
   uhrzeit,
   umfangErklaerung,
   verlauf,
@@ -84,11 +93,16 @@ import {
   type HeuteNacht as HnDaten,
   type HnArt,
   type HnGlaette,
+  type HnKontrollStand,
+  type HnLaCode,
+  type HnOp,
   type HnSpalte,
   type HnStunde,
+  type HnSzene,
 } from './heuteNachtDaten';
 import { ladeGeraete, type GuideGeraete } from './wetterGuide';
 import { KARTE_ANKER } from './mitteilungenDaten';
+import { useStreumittelAus } from './einsatz/useStreumittel';
 
 export interface HnLinks {
   objekte: string;
@@ -116,8 +130,8 @@ export function HeuteNacht({
   land: string | null | undefined;
   rolle: string | null | undefined;
   tz: string;
-  /** Einsätze (Metadaten) für „noch 8 von 14 betroffenen offen“ — optional */
-  ops?: ReadonlyArray<{ property_id: string; started_at: string; canceled: boolean }> | null;
+  /** Einsätze (Metadaten, mit Maßnahme/Streumittel) für „7 von 12 betroffenen Objekten heute erledigt …“ — optional */
+  ops?: ReadonlyArray<HnOp> | null;
   links: HnLinks;
   /** immer eingeklappt starten (Außendienst) */
   eingeklappt?: boolean;
@@ -135,6 +149,8 @@ export function HeuteNacht({
   // Geräte-Zeile nur für Inhaber/Verwalter eines Pro-Betriebs (Server prüft Rolle und Pro selbst)
   const mitGeraeten = !!d && d.karte_live && d.morgen.pro && darf;
   const geraete = useAsync(async () => (mitGeraeten ? ladeGeraete(client, orgId) : null), [client, orgId, mitGeraeten]);
+  // Streumittel des Betriebs (Team-Einstellung „Streumittel ausblenden“) für den Vorschlag unter dem Streumittel-Hinweis
+  const streumittelAus = useStreumittelAus();
   if (!ladung || ladung.art === 'aus') return null;
   const jetzt = Date.now();
   if (ladung.art === 'fehler' && !ladung.alt) {
@@ -156,6 +172,8 @@ export function HeuteNacht({
         land={land}
         rolle={rolle}
         erledigt={erledigtHeute(ops, jetzt, tz)}
+        kontrolle={kontrollStand(d, ops, jetzt, tz)}
+        streumittelAus={streumittelAus}
         offlineSeit={offline}
         geraete={geraete.data ?? null}
         links={links}
@@ -495,6 +513,127 @@ function Info({ icon: I, ton, children }: { icon: typeof Snowflake; ton?: 'ok' |
   );
 }
 
+/** Symbol der Lage-Art: bestehend = Schichten (Altschnee/Eis), neu = Funkeln, Schmelzwasser = Tropfen. */
+const LA_SYMBOL: Record<HnLaCode, typeof Snowflake> = { b: Layers, bn: Layers, n: Sparkles, t: Droplets };
+
+// ---------------------------------------------------------------------------------------------- Szenen-Streifen (Stufe 2)
+// Alex 02.12. („lebendigere Karte, unbedingt“): ein schmaler Streifen oben in der Karte mit dem Temperaturverlauf der nächsten
+// 12 Std. (Sparkline, 0-°C-Linie, tiefster Punkt) und einer dezenten Szene je Lage (fallender Schnee, Reif-Glitzern,
+// Frost-Kristalle, Sterne, Tropfen, die zu Eis werden). Rein dekorativ (aria-hidden, keine Schrift). Akku/CPU: nur transform/
+// opacity, 3 Durchläufe à 4 s, dann Ruhe im Endbild; läuft nur im Bild und bei sichtbarem Tab, nie bei „Bewegung
+// reduzieren“ (szeneLaeuft + @media prefers-reduced-motion). Positionen fest (kein Zufall → Bilder und Tests gleich).
+const SZ_B = 1000;
+const SZ_H = 44;
+type Teil = { x: number; y: number; v: number; s?: number };
+const TEILE: Record<Exclude<HnSzene, 'ruhig'>, { klasse: string; teile: Teil[] }> = {
+  schnee: {
+    klasse: 'hn-flocke',
+    teile: [6, 17, 28, 39, 51, 62, 73, 84, 94].map((x, i) => ({ x, y: [30, 22, 34, 26, 31, 20, 33, 25, 29][i], v: [0, 1.3, 0.6, 2.1, 0.9, 1.7, 0.3, 2.5, 1.1][i], s: [4, 5, 4, 6, 4, 5, 4, 6, 4][i] })),
+  },
+  reif: { klasse: 'hn-glanz', teile: [12, 30, 46, 61, 77, 90].map((x, i) => ({ x, y: [10, 22, 6, 20, 12, 25][i], v: i * 0.7 })) },
+  sterne: { klasse: 'hn-stern', teile: [8, 19, 33, 44, 58, 69, 81, 92].map((x, i) => ({ x, y: [7, 21, 12, 28, 6, 18, 10, 24][i], v: [0, 1.6, 0.8, 2.4, 0.4, 2, 1.2, 2.8][i] })) },
+  frost: { klasse: 'hn-kristall', teile: [{ x: 0, y: 0, v: 0 }, { x: 100, y: 0, v: 1.2 }] },
+  naesse: { klasse: 'hn-tropfen', teile: [10, 24, 37, 52, 66, 79, 91].map((x, i) => ({ x, y: [32, 28, 33, 29, 31, 27, 32][i], v: [0, 1.1, 2.2, 0.5, 1.6, 2.7, 0.8][i] })) },
+};
+
+/** Eiskristall (Ecke des Streifens): sechs Arme mit kleinen Seitenästen — Striche, keine Fläche. */
+function Kristall() {
+  const arme = [0, 60, 120, 180, 240, 300];
+  return (
+    <svg viewBox="-20 -20 40 40" focusable="false">
+      {arme.map((w) => (
+        <g key={w} transform={`rotate(${w})`}>
+          <line x1="0" y1="0" x2="0" y2="-17" />
+          <line x1="0" y1="-9" x2="-4" y2="-13" />
+          <line x1="0" y1="-9" x2="4" y2="-13" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function SzenenStreifen({ szene, werte, mitKurve }: { szene: HnSzene; werte: (number | null)[]; mitKurve: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // > 0 = Animation läuft; ein neuer Wert baut die Teilchen neu auf und startet die (endliche) Animation von vorn
+  const [lauf, setLauf] = useState(0);
+  const zaehler = useRef(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || szene === 'ruhig') return;
+    const mq = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    let sichtbar = typeof IntersectionObserver !== 'function';
+    let an = false;
+    const pruefen = () => {
+      const soll = szeneLaeuft({ sichtbar, tabSichtbar: document.visibilityState === 'visible', reduziert: !!mq?.matches });
+      if (soll && !an) setLauf(++zaehler.current);
+      if (!soll && an) setLauf(0);
+      an = soll;
+    };
+    const io =
+      typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver((e) => {
+            sichtbar = e.some((x) => x.isIntersecting);
+            pruefen();
+          })
+        : null;
+    io?.observe(el);
+    document.addEventListener('visibilitychange', pruefen);
+    mq?.addEventListener?.('change', pruefen);
+    pruefen();
+    return () => {
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', pruefen);
+      mq?.removeEventListener?.('change', pruefen);
+    };
+  }, [szene]);
+  const k = useMemo(() => (mitKurve ? temperaturKurve(werte, SZ_B, SZ_H, 7) : null), [werte, mitKurve]);
+  const tief = useMemo(() => (k ? tiefsterPunkt(werte, SZ_B, SZ_H, 7) : null), [werte, k]);
+  const id = useId().replace(/:/g, '');
+  const def = szene === 'ruhig' ? null : TEILE[szene];
+  return (
+    <div ref={ref} className={`hn-szene hn-szene-${szene}${lauf > 0 ? ' hn-szene-an' : ''}`} aria-hidden="true">
+      {k && (
+        <div className="hn-sz-kurve">
+          <svg viewBox={`0 0 ${SZ_B} ${SZ_H}`} preserveAspectRatio="none" focusable="false">
+            <defs>
+              <clipPath id={`${id}o`}>
+                <rect x="0" y="0" width={SZ_B} height={k.nullY} />
+              </clipPath>
+              <clipPath id={`${id}u`}>
+                <rect x="0" y={k.nullY} width={SZ_B} height={SZ_H - k.nullY} />
+              </clipPath>
+            </defs>
+            {k.flaechen.map((d, i) => (
+              <path key={i} d={d} className="hn-sz-flaeche" clipPath={`url(#${id}u)`} />
+            ))}
+            <line x1="0" x2={SZ_B} y1={k.nullY} y2={k.nullY} className="hn-sz-null" vectorEffect="non-scaling-stroke" />
+            {k.linien.map((d, i) => (
+              <g key={i}>
+                <path d={d} className="hn-kurve-linie-plus" clipPath={`url(#${id}o)`} vectorEffect="non-scaling-stroke" />
+                <path d={d} className="hn-kurve-linie" clipPath={`url(#${id}u)`} vectorEffect="non-scaling-stroke" />
+              </g>
+            ))}
+          </svg>
+          {tief && <i className={`hn-sz-tief${tief.t > 0 ? ' hn-sz-tief-plus' : ''}`} style={{ left: `${(tief.x / SZ_B) * 100}%`, top: tief.y }} />}
+        </div>
+      )}
+      {def && (
+        <div key={lauf} className="hn-sz-teile">
+          {def.teile.map((t, i) => (
+            <span
+              key={i}
+              className={`hn-sz-p ${def.klasse}${szene === 'frost' && i === 1 ? ' hn-rechts' : ''}`}
+              style={{ '--x': `${t.x}%`, '--y': `${t.y}px`, '--v': `${t.v}s`, ...(t.s ? { '--s': `${t.s}px` } : null) } as React.CSSProperties}
+            >
+              {szene === 'frost' ? <Kristall /> : null}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Die Karte selbst — rein, ohne Server (auch für die Vorschau). */
 export function HeuteNachtKarte({
   d,
@@ -503,6 +642,8 @@ export function HeuteNachtKarte({
   land,
   rolle,
   erledigt = null,
+  kontrolle = null,
+  streumittelAus = null,
   offlineSeit = null,
   geraete = null,
   links,
@@ -515,6 +656,10 @@ export function HeuteNachtKarte({
   land: string | null | undefined;
   rolle: string | null | undefined;
   erledigt?: ReadonlySet<string> | null;
+  /** Stufe 2: heute erledigt/kontrolliert unter den betroffenen Objekten (kontrollStand) — null = wie bisher „Betroffen: …“ */
+  kontrolle?: HnKontrollStand | null;
+  /** ausgeblendete Streumittel des Betriebs (org.streumittel_aus); null = unbekannt */
+  streumittelAus?: readonly string[] | null;
   /** gezeigter Stand ist der letzte gemerkte (offline), abgerufen um … */
   offlineSeit?: number | null;
   geraete?: GuideGeraete | null;
@@ -545,6 +690,12 @@ export function HeuteNachtKarte({
   const geraeteZeileSichtbar = auf && darf && !!geraete && geraete.gesamt > 0;
   const handyHinweis = geraeteZeileSichtbar ? null : morgenHandyHinweis(d, m);
   const betr = betroffenZeile(d, erledigt);
+  // Stufe 2: „7 von 12 betroffenen Objekten heute erledigt oder kontrolliert“ + „4 gestreut · …“ statt „noch 5 … offen“
+  const kz = kontrolle ? kontrollZeile(kontrolle) : null;
+  // Szenen-Streifen: Szene + Temperaturen der nächsten 12 Std. (dieselben Werte wie die Kurve der Zeitleiste)
+  const szene = useMemo(() => szeneArt(d, jetzt, tz), [d, jetzt, tz]);
+  const szWerte = useMemo(() => d.stunden.slice(0, 12).map((s) => s.t), [d.stunden]);
+  const szKurve = szWerte.filter((t) => t !== null && Number.isFinite(t)).length >= 2;
   // Übersicht nur mit Aktuellem (27.11.): abgelaufene amtliche Warnungen und alte Ereignisse stehen nur noch unter
   // „Alle Mitteilungen“ (heuteNachtDaten.ts amtlichAktuell / aktuelleEreignisse)
   const amtlich = amtlichAktuell(d.amtlich, jetzt) ?? [];
@@ -574,7 +725,12 @@ export function HeuteNachtKarte({
     .slice(0, 3);
   const amtStufe = amtlichZeilen[0]?.stufe ?? amtlich[0]?.stufe ?? 1;
   // Wetter-Detail: Art-Zeile (immer sichtbar), Verlauf/Streumittel/Grenze (aufgeklappt) — nur mit Server-Detail
-  const az = offlineSeit !== null && jetzt - offlineSeit > 12 * 3_600_000 ? null : artZeile(d);
+  const zuAlt = offlineSeit !== null && jetzt - offlineSeit > 12 * 3_600_000;
+  const az = zuAlt ? null : artZeile(d);
+  // Stufe 2: Lage-Art (bestehende/neue Glätte, Schmelzwasser) — eingeklappt Titel + Satz, aufgeklappt Grundlage + „vor Ort“
+  const la = lageArtZeile(d, zuAlt);
+  const LaI = la ? LA_SYMBOL[la.k] : null;
+  const vorschlag = streuVorschlag(!!d.glaette && !!d.glaette.streu, streumittelAus);
   const vl = verlauf(d, jetzt, tz);
   const erkl = az ? umfangErklaerung(d) : null;
   const ereignisZeilen = auf && d.ereignisse && d.ereignisse.length > 0 ? ev.zeigen.slice(0, 3) : [];
@@ -599,6 +755,11 @@ export function HeuteNachtKarte({
           </button>
         )}
       </div>
+
+      {/* Stufe 2: Szenen-Streifen (Temperaturverlauf + dezente Szene); aufgeklappt ohne Kurve — die steht dann in der Zeitleiste */}
+      {zustand === 'karte' && !zuAlt && (szKurve || szene !== 'ruhig') && (
+        <SzenenStreifen szene={szene} werte={szWerte} mitKurve={szKurve && !(auf && !leer)} />
+      )}
 
       {/* Zustand klein und freundlich (Alex 30.11.): eine Zeile mit Symbol statt Kasten */}
       {gestoert !== null && (
@@ -633,6 +794,19 @@ export function HeuteNachtKarte({
         <div className={`hn-koerper${auf ? ' hn-mit-zeit' : ''}`}>
           <div className="hn-text">
             {d.lage.satz && <p className="hn-lage">{d.lage.satz}</p>}
+            {la && LaI && (
+              <div className={`hn-la hn-la-${la.k}`}>
+                <LaI className="i hn-la-i" aria-hidden />
+                <div>
+                  <p className="hn-la-titel">
+                    <b>{la.titel}</b>
+                  </p>
+                  {la.satz && <p className="hn-la-satz">{la.satz}</p>}
+                  {auf && la.grundlage && <p className="hn-la-grund">{la.grundlage}</p>}
+                  {auf && la.vor_ort && <p className="hn-la-grund">{la.vor_ort}</p>}
+                </div>
+              </div>
+            )}
             {az && (
               <div className="hn-art">
                 <ArtSymbol g={d.glaette?.g ?? null} />
@@ -671,10 +845,18 @@ export function HeuteNachtKarte({
                   {handyHinweis && <span className="muted"> · {handyHinweis}</span>}
                 </Info>
               )}
-              {auf && betr && (
-                <Info icon={/erledigt/.test(betr) ? CircleCheck : /^Betroffen: \d+ Strecken?$/.test(betr) ? Signpost : Building2} ton={/erledigt/.test(betr) ? 'ok' : null}>
-                  {betr.replace(/\s*✓/, '')}
+              {auf && kz ? (
+                <Info icon={kz.alle ? CircleCheck : Building2} ton={kz.alle ? 'ok' : null}>
+                  {kz.zeile.replace(/\s*✓/, '')}
+                  {kz.unter && <span className="hn-info-unter">{kz.unter}</span>}
                 </Info>
+              ) : (
+                auf &&
+                betr && (
+                  <Info icon={/erledigt/.test(betr) ? CircleCheck : /^Betroffen: \d+ Strecken?$/.test(betr) ? Signpost : Building2} ton={/erledigt/.test(betr) ? 'ok' : null}>
+                    {betr.replace(/\s*✓/, '')}
+                  </Info>
+                )
               )}
               {auf && d.ohne_standort_n > 0 && (
                 <Info icon={MapPin} ton="warn">
@@ -731,7 +913,11 @@ export function HeuteNachtKarte({
               {d.glaette?.streu && (
                 <p className="hn-streu">
                   <CircleAlert className="i" aria-hidden />
-                  <span>{d.glaette.streu}</span>
+                  <span>
+                    {d.glaette.streu}
+                    {/* Stufe 2: Vorschlag mit Bezug auf die Streumittel des Betriebs */}
+                    {vorschlag && <span className="hn-streu-vorschlag">{vorschlag}</span>}
+                  </span>
                 </p>
               )}
               {d.glaette?.grenze && <p className="hn-grenze">{d.glaette.grenze}</p>}

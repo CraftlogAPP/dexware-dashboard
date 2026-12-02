@@ -114,6 +114,9 @@ export interface OpMeta {
   property_id: string;
   started_at: string;
   canceled: boolean;
+  /** Maßnahme und Streumittel — für den Kontroll-Status der Karte „Heute Nacht“ (gestreut/geräumt/kontrolliert) */
+  action: string;
+  grit_material: string | null;
 }
 
 export async function fetchOperationMeta(sb: SupabaseClient): Promise<OpMeta[]> {
@@ -122,7 +125,7 @@ export async function fetchOperationMeta(sb: SupabaseClient): Promise<OpMeta[]> 
   const { data, error } = await fetchLatestWindow<OpMeta>({
     sb,
     table: 'operation',
-    cols: 'id, property_id, started_at, canceled',
+    cols: 'id, property_id, started_at, canceled, action, grit_material',
     dateCol: 'started_at',
     unitCol: 'property_id',
     units: { table: 'property' },

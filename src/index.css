@@ -5321,3 +5321,243 @@ input {
     font-size: 16px;
   }
 }
+
+/* ---------- Heute Nacht Stufe 2 (02.12.2026, Alex: „lebendigere Karte“, bestehende/neue Glätte, Kontroll-Status) ----------
+   Lage-Art unter dem Lage-Satz (Titel + Satz, aufgeklappt Grundlage und „Kontrolle vor Ort“). Szenen-Streifen oben in der Karte:
+   Temperaturverlauf der nächsten 12 Std. als Sparkline (0-°C-Linie gestrichelt, tiefster Punkt) und eine dezente Szene je Lage.
+   Akku/CPU: nur transform/opacity, je Teilchen 3 Durchläufe à 4 s (endlich), danach steht das Endbild (= Grundstellung, kein
+   Sprung). Die Klasse hn-szene-an setzt die Karte nur im Bild und bei sichtbarem Tab; „Bewegung reduzieren“ → keine Animation. */
+.hn-la {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 10px 0 0;
+}
+.hn-la-i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--hn-frost-text);
+}
+.hn-la-n .hn-la-i,
+.hn-la-bn .hn-la-i {
+  color: var(--hn-1);
+}
+.hn-la-titel {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.hn-la-satz {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.hn-la-grund {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.hn-info-unter {
+  display: block;
+  margin-top: 1px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.hn-streu-vorschlag {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.hn-szene {
+  --sz-teil: rgba(241, 245, 249, 0.9);
+  --sz-glanz: #e0f2fe;
+  --sz-eis: #bae6fd;
+  position: relative;
+  height: 44px;
+  margin: 12px 0 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--hn-frost) 12%, transparent), color-mix(in oklab, var(--hn-frost) 3%, transparent));
+}
+.hn-szene-sterne {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.7), rgba(30, 41, 59, 0.35));
+}
+/* Frost: Raureif-Schimmer an beiden Rändern (ruhig, ohne Bewegung) */
+.hn-szene-frost {
+  background:
+    linear-gradient(90deg, color-mix(in oklab, var(--sz-eis) 26%, transparent), transparent 18%, transparent 82%, color-mix(in oklab, var(--sz-eis) 26%, transparent)),
+    linear-gradient(180deg, color-mix(in oklab, var(--hn-frost) 12%, transparent), color-mix(in oklab, var(--hn-frost) 3%, transparent));
+}
+.hn-szene-ruhig {
+  background: var(--hn-flaeche);
+}
+.hn-sz-kurve,
+.hn-sz-teile {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hn-sz-kurve svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hn-sz-flaeche {
+  fill: var(--hn-frost);
+  opacity: 0.13;
+}
+.hn-sz-null {
+  stroke: var(--hn-plus);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  opacity: 0.55;
+}
+.hn-sz-tief {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--hn-frost);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.hn-sz-tief-plus {
+  background: var(--hn-plus);
+}
+.hn-sz-p {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+/* Schnee: Flocken liegen in Ruhe verteilt; beim Abspielen fallen sie von oben genau dorthin */
+.hn-flocke {
+  width: var(--s, 4px);
+  height: var(--s, 4px);
+  border-radius: 50%;
+  background: var(--sz-teil);
+  box-shadow: 0 0 4px color-mix(in oklab, var(--sz-teil) 60%, transparent);
+  opacity: 0.85;
+}
+.hn-szene-an .hn-flocke {
+  animation: hn-fallen 4s cubic-bezier(0.4, 0, 0.6, 1) var(--v) 3 backwards;
+}
+@keyframes hn-fallen {
+  from { transform: translate3d(6px, -46px, 0); opacity: 0; }
+  20% { opacity: 0.9; }
+  to { transform: translate3d(0, 0, 0); opacity: 0.85; }
+}
+/* Reif: vierstrahlige Glanzpunkte, die nacheinander aufblitzen */
+.hn-glanz,
+.hn-stern {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  opacity: 0.6;
+  transform: scale(0.75);
+}
+.hn-glanz::before,
+.hn-glanz::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: var(--sz-glanz);
+  border-radius: 1px;
+  transform: translate(-50%, -50%);
+}
+.hn-glanz::before { width: 1.5px; height: 10px; }
+.hn-glanz::after { width: 10px; height: 1.5px; }
+.hn-szene-an .hn-glanz {
+  animation: hn-funkeln 4s ease-in-out var(--v) 3 both;
+}
+@keyframes hn-funkeln {
+  0%, 100% { opacity: 0.6; transform: scale(0.75) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+}
+/* Sterne: kleine Punkte, die ruhig funkeln */
+.hn-stern::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--sz-glanz);
+  transform: translate(-50%, -50%);
+}
+.hn-szene-an .hn-stern {
+  animation: hn-stern 4s ease-in-out var(--v) 3 both;
+}
+@keyframes hn-stern {
+  0%, 100% { opacity: 0.6; transform: scale(0.75); }
+  50% { opacity: 1; transform: scale(1); }
+}
+/* Frost: Eiskristalle an den Rändern, leichtes Schimmern */
+.hn-kristall {
+  top: 50%;
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  opacity: 0.5;
+}
+.hn-kristall svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: var(--sz-eis);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  fill: none;
+}
+.hn-kristall.hn-rechts {
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+}
+.hn-szene-an .hn-kristall {
+  animation: hn-schimmer 4s ease-in-out var(--v) 3 both;
+}
+@keyframes hn-schimmer {
+  0%, 100% { opacity: 0.5; transform: rotate(0deg); }
+  50% { opacity: 0.9; transform: rotate(8deg); }
+}
+/* Nässe: schräge Tropfen, die unten zu flachen Eispunkten werden (Grundstellung = Eispunkt) */
+.hn-tropfen {
+  width: 2px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--sz-eis);
+  opacity: 0.85;
+  transform: scale(1.6, 0.4);
+}
+.hn-szene-an .hn-tropfen {
+  animation: hn-tropfen 4s ease-in var(--v) 3 backwards;
+}
+@keyframes hn-tropfen {
+  from { transform: translate3d(10px, -40px, 0) rotate(18deg) scale(1, 1); opacity: 0; }
+  15% { opacity: 0.9; }
+  70% { transform: translate3d(0, 0, 0) rotate(18deg) scale(1, 1); }
+  to { transform: translate3d(0, 0, 0) rotate(0deg) scale(1.6, 0.4); opacity: 0.85; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hn-szene .hn-sz-p {
+    animation: none !important;
+  }
+}
+[data-theme='light'] .hn-szene {
+  --sz-teil: #64748b;
+  --sz-glanz: #0284c7;
+  --sz-eis: #0369a1;
+}
+[data-theme='light'] .hn-szene-sterne {
+  --sz-glanz: #334155;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.12), rgba(30, 41, 59, 0.04));
+}
