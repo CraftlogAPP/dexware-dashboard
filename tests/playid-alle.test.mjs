@@ -28,8 +28,8 @@ function check(name, ok, info) {
   if (!ok) fehler++;
 }
 
-// Öffentlich bei Google Play (Stand 02.12.2026). AngebotDex und ObjektDex sind noch nicht öffentlich → bewusst ohne playId,
-// beim Start eintragen (ObjektDex: Go-Live-Liste). BaumDex läuft über das eigene Portal (status external).
+// Öffentlich bei Google Play (Stand 02.12.2026; AngebotDex seit Bau-Runde D 28.11.). ObjektDex ist noch nicht öffentlich →
+// bewusst ohne playId, beim Start eintragen (Go-Live-Liste). BaumDex läuft über das eigene Portal (status external).
 const SOLL = {
   craftdex: 'com.craftlog.app',
   dokudex: 'com.archio.app',
@@ -49,13 +49,14 @@ const SOLL = {
   pinndex: 'com.laufzettel.app',
   wechselzeit: 'com.wechselzeit.app',
   mietzeuge: 'com.mietzeuge.app',
+  installateurdex: 'com.installateurdex.app',
 };
 for (const [id, pk] of Object.entries(SOLL)) {
   check(`${id}: playId = ${pk}`, R.getApp(id)?.playId === pk, R.getApp(id)?.playId ?? null);
 }
 
 // Jede sichtbare Dashboard-App (nicht unlisted, nicht extern) steht in SOLL — oder ist ausdrücklich als „noch nicht bei Play“ bekannt
-const NOCH_NICHT_BEI_PLAY = new Set(['installateurdex', 'objektdex']);
+const NOCH_NICHT_BEI_PLAY = new Set(['objektdex']);
 const ohne = R.APPS.filter((a) => a.status !== 'external' && a.unlisted !== true && !a.playId && !NOCH_NICHT_BEI_PLAY.has(a.id)).map((a) => a.id);
 check('keine sichtbare App ohne playId (außer noch nicht bei Play)', ohne.length === 0, ohne);
 

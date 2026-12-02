@@ -504,6 +504,7 @@ export const APPS: AppConfig[] = [
     notInSuite: true,
     theme: { accent: '#D9822B', onAccent: '#14181D', bg: '#0F1216' },
     landingUrl: 'https://installateurdex.dexware.app',
+    playId: 'com.installateurdex.app', // seit Bau-Runde D (28.11.2026) öffentlich bei Google Play
     revenueCat: 'goog_DOFgenvUDvWqRvosCnrBsaEkUcG',
     supabase: INSTALLATEURDEX_SUPABASE,
     // Wie die App (TeamScreen + tarif-abgleich.sql): Pro = nur Inhaber, Team 3/5/10 = 2/4/9 weitere Monteure
