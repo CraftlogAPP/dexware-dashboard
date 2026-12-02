@@ -138,6 +138,11 @@ export interface PinnData {
   zeitVerlauf(zeitIds: string[]): Promise<ZeitAenderung[]>;
   /** Chef/Büro: Block korrigieren oder für eine Person nachtragen (RPC zeit_korrigieren, Grund Pflicht). */
   zeitKorrigieren(k: ZeitKorrektur): Promise<ZeitBlock>;
+  /**
+   * Eigene Blöcke speichern (RPC zeit_speichern wie die App: voller Stand je Block, gleiche ID = gleicher Block) — der Reihe
+   * nach (erst schließen, dann neu). Für das Stempeln beim Start/Fertig eines eigenen Auftrags im Web (zeit/stempeln.ts).
+   */
+  zeitSpeichern(blocks: ZeitBlock[]): Promise<void>;
   /** Block streichen (RPC zeit_streichen) — Chef/Büro mit Grund. */
   zeitStreichen(id: string, grund: string): Promise<ZeitBlock>;
   /** Chef: Zeiterfassung an/aus, Land, Normalarbeitszeit. */
@@ -468,6 +473,22 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
       });
       if (error) zeitFail('Arbeitszeit konnte nicht gespeichert werden', error);
       return data as ZeitBlock;
+    },
+
+    async zeitSpeichern(blocks) {
+      for (const b of blocks) {
+        const { error } = await sb.rpc('zeit_speichern', {
+          p_id: b.id,
+          p_org: orgId,
+          p_art: b.art,
+          p_beginn: b.beginn,
+          p_ende: b.ende,
+          p_job: b.art === 'auftrag' ? b.job_id : null,
+          p_notiz: b.notiz ?? null,
+          p_nachgetragen: !!b.nachgetragen,
+        });
+        if (error) zeitFail('Arbeitszeit konnte nicht gespeichert werden', error);
+      }
     },
 
     async zeitStreichen(id, grund) {

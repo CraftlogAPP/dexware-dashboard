@@ -8,6 +8,7 @@ import { useSearchParams } from 'react-router-dom';
 import { LoadGuard, useAsync } from '../components/ui';
 import type { GeoPoint } from './geocode';
 import { usePinn } from './context';
+import { darfStempeln, zeitNachAuftrag } from './zeit/stempeln';
 import {
   addDays,
   canGetJobs,
@@ -204,13 +205,32 @@ function DetailBody({
     }
   }
 
-  const setStatus = (to: JobStatus, extra?: { note?: string | null; outcome?: JobOutcome | null }) => run(() => data.setStatus(job.id, to, extra));
+  // Eigener Auftrag + Zeiterfassung an: Start/Weiter/Pause/Fertig/Absagen stempeln die Arbeitszeit wie in der App
+  // (zeit/stempeln.ts). Klappt das nicht, bleibt der Auftrag geändert und ein Hinweis sagt, was nachzutragen ist.
+  const [zeitHinweis, setZeitHinweis] = useState<string | null>(null);
+  const stempelt = darfStempeln(org, me) && isMine(job, me.user_id);
+  async function zeitStempeln(to: JobStatus): Promise<boolean> {
+    try {
+      await zeitNachAuftrag(data, org, me, job, to);
+      return true;
+    } catch (e) {
+      setZeitHinweis(`Der Auftrag ist geändert, deine Arbeitszeit aber nicht: ${e instanceof Error ? e.message : String(e)} Bitte unter „Arbeitszeit“ prüfen.`);
+      return false;
+    }
+  }
+  const setStatus = (to: JobStatus, extra?: { note?: string | null; outcome?: JobOutcome | null }) =>
+    run(async () => {
+      setZeitHinweis(null);
+      await data.setStatus(job.id, to, extra);
+      await zeitStempeln(to);
+    });
 
   function cancelJob() {
     if (!window.confirm(`„${job.title}“ wirklich absagen? Der Monteur bekommt eine Mitteilung. Absagen lässt sich nicht rückgängig machen.`)) return;
     void run(async () => {
+      setZeitHinweis(null);
       await data.setStatus(job.id, 'canceled');
-      onClose();
+      if (await zeitStempeln('canceled')) onClose();
     });
   }
 
@@ -270,6 +290,7 @@ function DetailBody({
       </div>
 
       {error && <div className="error-box">{error}</div>}
+      {zeitHinweis && <div className="info-box">{zeitHinweis}</div>}
 
       {/* Große Knöpfe je Zustand (wie in der App): Monteur für eigene Karten, Chef/Büro für alle (Büro ohne Starten) */}
       {canWork && isOpen(job.status) && !finishing && (job.status === 'running' || job.status === 'paused' || canStart) && (
@@ -295,6 +316,12 @@ function DetailBody({
             </button>
           )}
         </div>
+      )}
+      {stempelt && isOpen(job.status) && !finishing && (job.status === 'running' || job.status === 'paused' || canStart) && (
+        <p className="muted small">
+          Start, Pause und Fertig stempeln auch deine Arbeitszeit – wie in der App. „Pause“ heißt hier: Auftrag unterbrochen
+          (weiter mit Fahrt &amp; Sonstiges); eine echte Pause stempelst du in der App.
+        </p>
       )}
       {fuerAndere && zeitAn && (job.status === 'running' || job.status === 'paused') && !finishing && (
         <p className="muted small">
@@ -721,7 +748,7 @@ function JobForm({
   onClose: () => void;
   onSaved: (job: Job, pinMissing: boolean) => void;
 }) {
-  const { data, members, bump } = usePinn();
+  const { data, members, bump, org, me } = usePinn();
   const customers = useAsync(() => data.customers(), [data]);
   const [start] = useState(() => initialForm(job, preset));
   const [f, setF] = useState<FormState>(start);
@@ -834,6 +861,13 @@ function JobForm({
     try {
       await data.setStatus(job.id, 'canceled');
       bump();
+      // eigener Auftrag: Kundenzeit endet wie in der App (zeit/stempeln.ts)
+      try {
+        await zeitNachAuftrag(data, org, me, job, 'canceled');
+      } catch (err) {
+        setError(`Abgesagt – deine Arbeitszeit konnte aber nicht gestempelt werden: ${err instanceof Error ? err.message : String(err)} Bitte unter „Arbeitszeit“ prüfen.`);
+        return;
+      }
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
