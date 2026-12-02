@@ -101,19 +101,19 @@ const RUNDE1: Record<string, Schalter> = {
  * tests/einzel-kasse.test.mjs [1] prüft jede Zeile (auch die auskommentierten) auf genau diese Form.
  */
 const RUNDE2: Record<string, Schalter> = {
-  // gurtdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
-  // toredex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
-  // geruestdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
-  // feuerdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
-  // leiterdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
-  // regaldex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
-  // hebedex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
-  // pruefdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
-  // spieldex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
-  // kfzdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
-  // installateurdex: { live: ['pro', 'team3', 'team5', 'team10'], nachtragOk: true },
-  // pinndex: { live: ['team5', 'team15', 'team40'], nachtragOk: true },
-  // wechselzeit: { live: ['pro'], nachtragOk: true },
+  gurtdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  toredex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  geruestdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  feuerdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  leiterdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  regaldex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  hebedex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  pruefdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  spieldex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  kfzdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  installateurdex: { live: ['pro', 'team3', 'team5', 'team10'], nachtragOk: true },
+  pinndex: { live: ['team5', 'team15', 'team40'], nachtragOk: true },
+  wechselzeit: { live: ['pro'], nachtragOk: true },
 };
 
 export const SCHALTER: Record<string, Schalter> = { ...RUNDE1, ...RUNDE2 };
