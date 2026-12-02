@@ -82,6 +82,8 @@ export interface PruefpaketStand {
   suiteAktiv: boolean;
   /** Prüf-Apps, in denen an diesem Konto ein Abo läuft (RevenueCat: pro, team…, suite) — Google Play rechnet nichts an */
   aboIn: string[];
+  /** Prüf-Apps, deren Pro/Team im Browser gekauft wurde (Paddle, Einzel-Kasse seit 02.12.2026) — Paddle rechnet nichts an */
+  webIn?: string[];
   /** Eine der Abfragen ist gescheitert → nichts verkaufen */
   unklar: boolean;
 }
@@ -115,6 +117,14 @@ export function pruefpaketWebAngebot(stand: PruefpaketStand | null | undefined):
       zeigen: false,
       grund: 'abo',
       text: `An deinem Konto läuft schon ein Abo für ${n} (Google Play). Damit du nicht doppelt zahlst, gibt es das Prüf-Paket im Browser nur ohne laufendes Abo. So wechselst du: Kündige dein Abo bei Google Play (Play Store → Profilbild → Zahlungen & Abos → Abos) – sobald es abgelaufen ist, kannst du das Prüf-Paket hier kaufen. Oder wähle das Prüf-Paket gleich in der App (Reiter „Mehr“ → Kaufseite) und kündige danach dein bisheriges Abo bei Google Play. Fragen dazu: support@dexware.app.`,
+    };
+  }
+  if (stand.webIn && stand.webIn.length > 0) {
+    const n = aufzaehlen(stand.webIn);
+    return {
+      zeigen: false,
+      grund: 'abo',
+      text: `An deinem Konto läuft schon ein im Browser gekauftes Abo für ${n} (Paddle). Damit du nicht doppelt zahlst, gibt es das Prüf-Paket im Browser nur ohne laufendes Abo. So wechselst du: Kündige das Abo auf der Abo-Seite von ${n} („Abo bei Paddle verwalten“) oder über den Link in der Kaufbestätigung – sobald es abgelaufen ist, kannst du das Prüf-Paket hier kaufen. Fragen dazu: support@dexware.app.`,
     };
   }
   if (!stand.serverBereit) return { zeigen: false, grund: 'server', text: null };

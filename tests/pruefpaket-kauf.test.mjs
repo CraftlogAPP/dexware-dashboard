@@ -177,12 +177,15 @@ teil('6 Einbau: Abo-Seite, Einstiegsseite, Route');
 const abo = lies('src/components/AboPage.tsx');
 const weg = lies('src/components/PruefpaketKaufweg.tsx');
 const karte = lies('src/components/PaddleKasse.tsx');
-check('Abo-Seite: Prüf-Apps bekommen PruefpaketKaufweg statt der ausgegrauten Kacheln', /inSuite\(app\) \? \(\s*\/\/[^\n]*\n\s*<PruefpaketKaufweg /.test(abo), abo.slice(abo.indexOf('inSuite(app) ?'), abo.indexOf('inSuite(app) ?') + 200));
+// seit 02.12.2026 steht davor (nur wenn eingeschaltet) die Einzel-Kasse der App (EinzelKasse, lib/einzelKasse.ts)
+check('Abo-Seite: Prüf-Apps bekommen PruefpaketKaufweg statt der ausgegrauten Kacheln', /inSuite\(app\) \? \(\s*(\/\/[^\n]*\n\s*)+<>\s*\{einzel && einzelKonf && onGekauft && \(\s*<EinzelKasse [^\n]*\n\s*\)\}\s*<PruefpaketKaufweg /.test(abo), abo.slice(abo.indexOf('inSuite(app) ?'), abo.indexOf('inSuite(app) ?') + 200));
 check('Abo-Seite: vorbereitete Tarife ohne Kauf-Link (KfzDex, SpielDex) → Weg in der App statt „In Kürze“', /nurPreise \? \(\s*<KaufwegApp/.test(abo));
 check('Kauf-Karte nur nach darfKaufen (bestehende Tarife, Teammitglieder, gestörter Suite-Server: nie)', abo.indexOf('darfKaufen({') > 0 && abo.indexOf('darfKaufen({') < abo.indexOf('<PruefpaketKaufweg'));
 check('Kasse im Kaufweg nur mit Konfiguration UND Freigabe (konf && e?.zeigen)', /\{konf && e\?\.zeigen && onGekauft && \(\s*<PaddleKasse/.test(weg));
-check('Kasse kauft die Berechtigung pruefpaket', /berechtigung=\{PRUEFPAKET_BERECHTIGUNG\}/.test(weg) && /kaufen\(i, p, email, \{ berechtigung \}\)/.test(karte));
-check('Lage wird nur bei eingeschalteter Kasse geladen (keine RevenueCat-Abfragen bei Schalter aus)', /konf \? ladePruefpaketStand\(dexId, SUITE_APPS\) : null/.test(weg));
+// berechtigungFuer gibt nur die Einzel-Kasse mit (je Stufe); das Prüf-Paket kauft weiter genau seine Berechtigung
+check('Kasse kauft die Berechtigung pruefpaket', /berechtigung=\{PRUEFPAKET_BERECHTIGUNG\}/.test(weg) && !/berechtigungFuer/.test(weg) &&
+  /const ber = berechtigungFuer\?\.\(p\.pkg\) \?\? berechtigung;\s*const r = await kaufen\(i, p, email, \{ berechtigung: ber \}\)/.test(karte));
+check('Lage wird nur bei eingeschalteter Kasse geladen (keine RevenueCat-Abfragen bei Schalter aus)', /konf \? ladePruefpaketStand\(dexId, SUITE_APPS, \{ web: einzelWebPruefung\(\) \}\) : null/.test(weg));
 check('Browser-Kauf: Hinweis + „Abo bei Paddle verwalten“ statt „andere App … Google Play“', /suiteVonAussen && webPaket && <PruefpaketWebHinweis/.test(abo) && /!info\.suite\?\.active && !webPaket/.test(abo) && /paddleUrl \?/.test(abo));
 check('nach dem Kauf ohne Betrieb: Suite zählt als „freigeschaltet“', /i\.pro\?\.active \|\| i\.suite\?\.active \|\| i\.suiteBackendActive/.test(abo));
 check('Route /pruefpaket in App.tsx (lazy) und als statische Seite (routen-seiten)', /path="\/pruefpaket"/.test(lies('src/App.tsx')) && /pruefpaket: \/path="\\\/pruefpaket"\//.test(lies('scripts/routen-seiten.mjs')));

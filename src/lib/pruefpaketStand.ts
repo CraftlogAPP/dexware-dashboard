@@ -4,7 +4,8 @@
 //  · RevenueCat je Prüf-App (öffentliche App-Schlüssel aus der registry, wie die Abo-Anzeige): läuft dort ein Abo (pro,
 //    team…, suite)? Google Play rechnet ein laufendes Abo nicht auf Paddle an → dann kein Kauf im Browser (kein Doppelkauf).
 //  · RevenueCat Projekt winterdex (Schlüssel der WinterDex-Abo-Anzeige): Details eines im Browser gekauften Prüf-Pakets
-//    (Ablauf, gekündigt, Verwalten-Link von Paddle) für die Abo-Seite.
+//    (Ablauf, gekündigt, Verwalten-Link von Paddle) für die Abo-Seite — und (seit 02.12.2026, opt.web) ob dort Pro/Team einer
+//    Prüf-App im Browser läuft (Berechtigungen <kürzel>_<stufe>, lib/einzelKasse.ts): auch dann kein Prüf-Paket obendrauf.
 // Jede gescheiterte Abfrage macht die Lage „unklar“ → die Abo-Seite verkauft dann nichts.
 import { SUITE_ANON, SUITE_URL } from './abo';
 import { PRUEFPAKET_BERECHTIGUNG, type PruefpaketStand } from './pruefpaket';
@@ -42,7 +43,12 @@ async function rcKunde(holen: Holer, key: string, id: string): Promise<RcKunde |
 export async function ladePruefpaketStand(
   dexId: string,
   apps: { name: string; revenueCat?: string }[],
-  opt: { holen?: Holer; jetzt?: number } = {},
+  opt: {
+    holen?: Holer;
+    jetzt?: number;
+    /** Einzel-Käufe im Browser (Projekt winterdex): Schlüssel + je Prüf-App Name und Berechtigungen */
+    web?: { key: string; apps: { name: string; berechtigungen: string[] }[] };
+  } = {},
 ): Promise<PruefpaketStand> {
   const holen: Holer = opt.holen ?? ((u, i) => fetch(u, i));
   const jetzt = opt.jetzt ?? Date.now();
@@ -73,11 +79,23 @@ export async function ladePruefpaketStand(
       unklar = true;
     }
   });
-  await Promise.all([server, ...rc]);
+  const webIn: string[] = [];
+  const web = (async () => {
+    if (!opt.web) return;
+    try {
+      const k = await rcKunde(holen, opt.web.key, dexId);
+      for (const a of opt.web.apps) {
+        if (a.berechtigungen.some((b) => { const e = k?.entitlements?.[b]; return !!e && laeuft(e, jetzt); })) webIn.push(a.name);
+      }
+    } catch {
+      unklar = true;
+    }
+  })();
+  await Promise.all([server, web, ...rc]);
   // Reihenfolge wie in der Liste (die Abfragen kommen in beliebiger Reihenfolge zurück)
   const ordnung = apps.map((a) => a.name);
   aboIn.sort((x, y) => ordnung.indexOf(x) - ordnung.indexOf(y));
-  return { serverBereit, suiteAktiv, aboIn, unklar };
+  return { serverBereit, suiteAktiv, aboIn, unklar, ...(opt.web ? { webIn } : {}) };
 }
 
 /** Im Browser gekauftes Prüf-Paket (RevenueCat-Projekt winterdex, Berechtigung pruefpaket) — für Anzeige und Verwalten */
