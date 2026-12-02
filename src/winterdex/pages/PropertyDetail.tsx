@@ -10,6 +10,7 @@ import { gritLabel, quelleFuer, weatherLabel } from '../labels';
 import { PropertyDialog } from '../dialogs';
 import type { Operation, Property } from '../types';
 import { dutyLabel } from './Properties';
+import { KundenLinkKarte } from '../KundenLinkKarte';
 
 interface Data {
   property: Property | null;
@@ -90,6 +91,9 @@ export function PropertyDetail() {
             </div>
 
             <Standort property={property} owner={owner} onSaved={state.reload} />
+
+            {/* Kunden-Link für den Auftraggeber (nur Inhaber/Verwalter; Karte blendet sich sonst selbst aus) */}
+            <KundenLinkKarte property={property} />
 
             <div className="section-head">
               <h2>

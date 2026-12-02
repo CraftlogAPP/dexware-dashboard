@@ -16,7 +16,7 @@
 // canonical bleibt https://dashboard.dexware.app/.
 //   node scripts/routen-seiten.mjs            (läuft als postbuild nach vite build)
 //   node scripts/routen-seiten.mjs --liste    (nur die Adressen ausgeben, nichts schreiben)
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -74,6 +74,25 @@ export function routen(root = ROOT) {
   return list;
 }
 
+/**
+ * Kunden-Link (02.12.2026): /nachweis (öffentliche Nachweis-Seite für Auftraggeber, Schlüssel hinter „#“) bekommt eine
+ * EIGENE Kopie: nicht indexieren, nie einen Referrer senden, kein canonical auf die Startseite, eigener Titel (Vorschau in
+ * WhatsApp/Mail zeigt „Winterdienst-Nachweis“ statt „Dexware Dashboard“). Ändert sich index.html so, dass eine Ersetzung
+ * nicht mehr greift, bricht der Bau ab (lieber kein Deploy als eine Nachweis-Seite ohne noindex/no-referrer).
+ */
+export function nachweisSeite(indexHtml) {
+  let html = indexHtml;
+  const ersetze = (alt, neu, was) => {
+    if (!alt.test(html)) throw new Error(`routen-seiten: index.html — ${was} nicht gefunden (nachweis.html)`);
+    html = html.replace(alt, neu);
+  };
+  ersetze(/<meta charset="UTF-8" \/>/i, '<meta charset="UTF-8" />\n    <meta name="robots" content="noindex, nofollow, noarchive" />\n    <meta name="referrer" content="no-referrer" />', 'meta charset');
+  ersetze(/\s*<link rel="canonical"[^>]*>/i, '', 'canonical');
+  ersetze(/<title>[^<]*<\/title>/i, '<title>Winterdienst-Nachweis</title>', 'title');
+  ersetze(/(<meta\s+name="description"\s+content=")[^"]*(")/i, '$1Nachweis der dokumentierten Winterdienst-Einsätze eines Objekts — erstellt mit WinterDex.$2', 'description');
+  return html;
+}
+
 /** Ziel-Dateien in dist/ je Adresse. */
 export function dateien(route) {
   const tiefe = route.split('/').length;
@@ -96,5 +115,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       n++;
     }
     console.log(`routen-seiten: ${n} Kopien von index.html für ${list.length} Adressen (Status 200 statt 404 auf GitHub Pages)`);
+    writeFileSync(path.join(dist, 'nachweis.html'), nachweisSeite(readFileSync(index, 'utf8')));
+    console.log('routen-seiten: nachweis.html (Kunden-Link, noindex + no-referrer)');
   }
 }

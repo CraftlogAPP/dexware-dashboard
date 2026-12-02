@@ -44,6 +44,13 @@ export function Vorschau() {
         <MitteilungenVorschau params={params} />
       </Suspense>
     );
+  // WinterDex Kunden-Link (Karte der Objekt-Seite, Übersicht): …&seite=kunden-link[&zustand=aktiv|neu|gratis|ruht|freischaltung][&teil=liste][&hell=1]
+  if (params.get('app') === 'winterdex' && params.get('seite') === 'kunden-link')
+    return (
+      <Suspense fallback={null}>
+        <KundenLinkVorschau params={params} />
+      </Suspense>
+    );
   // Laufzettel (intern pinndex) hat einen eigenen Beispieldaten-Bereich (Pinnwand live, alle Seiten bedienbar)
   if (params.get('app') === 'pinndex' || params.get('app') === 'laufzettel') {
     const rolle = params.get('rolle');
@@ -55,6 +62,7 @@ export function Vorschau() {
 const NachDemWinterInhalt = lazy(() => import('../winterdex/pages/NachDemWinter').then((m) => ({ default: m.NachDemWinterInhalt })));
 const WetterVorschau = lazy(() => import('./WetterVorschau').then((m) => ({ default: m.WetterVorschau })));
 const MitteilungenVorschau = lazy(() => import('./MitteilungenVorschau').then((m) => ({ default: m.MitteilungenVorschau })));
+const KundenLinkVorschau = lazy(() => import('./KundenLinkVorschau').then((m) => ({ default: m.KundenLinkVorschau })));
 const TYP_BEISPIEL: Record<string, { name: string; email: string }> = {
   gemeinde: { name: 'Marktgemeinde Musterdorf', email: 'bauhof@musterdorf.gv.at' },
   galabau: { name: 'Huber Garten- und Landschaftsbau', email: 'office@huber-garten.example' },
