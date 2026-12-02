@@ -239,8 +239,8 @@ ${
 
 <div class="block">
   ${d.kleinunternehmer ? `<p class="hinweis">${esc(regeln.kleinText)}</p>` : ''}
-  ${d.arbeitskosten_cent != null ? `<p class="hinweis">Im Rechnungsbetrag enthaltene Arbeitskosten (§ 35a EStG): ${esc(geld(d.arbeitskosten_cent, w))}${d.kleinunternehmer ? '' : ' inkl. USt.'}</p>` : ''}
-  ${d.land === 'DE' ? `<p class="hinweis">${esc(HINWEIS_AUFBEWAHRUNG_DE)}</p>` : ''}
+  ${d.arbeitskosten_cent != null ? `<p class="hinweis">Im Rechnungsbetrag enthaltene Arbeits- und Fahrtkosten (§ 35a EStG): ${esc(geld(d.arbeitskosten_cent, w))}${d.kleinunternehmer ? '' : ' inkl. USt.'} — die Steuerermäßigung gibt es nur bei Zahlung per Überweisung.</p>` : ''}
+  ${d.land === 'DE' && !d.kleinunternehmer && !storno ? `<p class="hinweis">${esc(HINWEIS_AUFBEWAHRUNG_DE)}</p>` : ''}
   ${d.bemerkung ? `<p>${zeilen(d.bemerkung)}</p>` : ''}
 </div>
 

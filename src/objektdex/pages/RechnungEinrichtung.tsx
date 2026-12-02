@@ -86,7 +86,8 @@ export function RechnungEinrichtungSeite() {
         return typeof r === 'string' ? r : null;
       })()
     : null;
-  const steuerFehlt = !d.kleinunternehmer && ((land === 'DE' && !d.steuernummer.trim() && !d.uid.trim()) || (land === 'CH' && !d.uid.trim()));
+  // DE: Steuernummer/USt-IdNr. auch für Kleinunternehmer (§ 34a UStDV); CH: MWST-Nummer nur wenn MWST-pflichtig
+  const steuerFehlt = (land === 'DE' && !d.steuernummer.trim() && !d.uid.trim()) || (land === 'CH' && !d.kleinunternehmer && !d.uid.trim());
 
   async function speichern() {
     if (busy || !d) return;

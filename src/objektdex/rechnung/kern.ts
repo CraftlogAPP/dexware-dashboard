@@ -77,9 +77,13 @@ export const LAND: Record<Land, LandRegeln> = {
 };
 export const landOf = (x: unknown): Land => (x === 'AT' || x === 'CH' ? x : 'DE');
 
-/** DE § 14 Abs. 4 Satz 1 Nr. 9 UStG: Leistung im Zusammenhang mit einem Grundstück — Hinweis für Privatkunden. */
+/**
+ * DE § 14 Abs. 4 Satz 1 Nr. 9 UStG: steuerpflichtige Leistung im Zusammenhang mit einem Grundstück an Privatkunden —
+ * Hinweis auf deren Aufbewahrungspflicht (§ 14b Abs. 1 Satz 5). Kein amtlicher Wortlaut; gedruckt bei jeder DE-Rechnung mit
+ * Umsatzsteuer (ob der Empfänger privat ist, weiß die App nicht), nicht bei Kleinunternehmern (steuerfrei → keine Pflicht).
+ */
 export const HINWEIS_AUFBEWAHRUNG_DE =
-  'Hinweis für Privatkunden: Sie sind gesetzlich verpflichtet, diese Rechnung zwei Jahre aufzubewahren (§ 14b Abs. 1 Satz 5 UStG).';
+  'Hinweis für Privatkunden: Sie sind gesetzlich verpflichtet, diese Rechnung, einen Zahlungsbeleg oder eine andere beweiskräftige Unterlage zwei Jahre aufzubewahren, gerechnet ab dem Ende des Jahres der Rechnungsausstellung (§ 14b Abs. 1 Satz 5 UStG).';
 
 // ---------------------------------------------------------------------------- Daten der Rechnung (Schnappschuss)
 
@@ -693,15 +697,29 @@ export function rechnungPruefen(d: RechnungDaten): Pruefung {
   if (d.positionen.some((p) => !p.text)) fehler.push('Jede Position braucht eine Bezeichnung.');
   if (d.art === 'rechnung' && d.summen.brutto_cent <= 0) fehler.push('Der Rechnungsbetrag muss größer als 0 sein.');
   if (!d.leistung_von || !d.leistung_bis) fehler.push('Leistungszeitraum fehlt.');
-  if (d.land === 'DE' && !d.kleinunternehmer && !a.steuernummer && !a.uid)
-    fehler.push('Steuernummer oder USt-IdNr. fehlt (Pflicht nach § 14 Abs. 4 UStG).');
-  if (d.land === 'DE' && d.kleinunternehmer && !a.steuernummer && !a.uid)
-    hinweise.push('Tipp: Steuernummer oder USt-IdNr. in den Firmendaten ergänzen.');
+  if (d.land === 'DE' && !a.steuernummer && !a.uid)
+    fehler.push(
+      d.kleinunternehmer
+        ? 'Steuernummer oder USt-IdNr. fehlt (auch für Kleinunternehmer Pflicht, § 34a UStDV).'
+        : 'Steuernummer oder USt-IdNr. fehlt (Pflicht nach § 14 Abs. 4 UStG).',
+    );
   if (d.land === 'AT' && !d.kleinunternehmer && !a.uid && d.summen.brutto_cent > 40000)
     fehler.push('UID-Nummer deines Betriebs fehlt (Pflicht über 400 € brutto, § 11 Abs. 1 Z 3 lit. i UStG).');
   if (d.land === 'AT' && d.summen.brutto_cent > 1000000 && !d.empfaenger.uid)
     hinweise.push('Über 10.000 € brutto: Ist der Empfänger ein Unternehmen, gehört seine UID-Nummer auf die Rechnung.');
   if (d.land === 'CH' && !d.kleinunternehmer && !a.uid) fehler.push('MWST-Nummer deines Betriebs fehlt (Art. 26 Abs. 2 lit. a MWSTG).');
+  // DE E-Rechnung (§ 14 Abs. 2, § 27 Abs. 38 UStG; nicht für Kleinunternehmer und bis 250 € brutto, § 33/§ 34a UStDV)
+  if (d.land === 'DE' && !d.kleinunternehmer && d.art === 'rechnung' && d.summen.brutto_cent > 25000 && d.datum >= '2027-01-01') {
+    if (d.leistung_von < '2027-01-01')
+      hinweise.push(
+        'Leistung aus 2026, Rechnung ab 2027: An Unternehmen (auch WEG) verlangt der Gesetzeswortlaut dafür eine E-Rechnung — die Übergangsregel für 2026 endete am 31.12.2026. Dieses PDF ist keine E-Rechnung.',
+      );
+    else if (d.datum < '2028-01-01')
+      hinweise.push(
+        'An Unternehmen (auch WEG) ist ein PDF 2027 nur erlaubt, wenn dein Umsatz 2026 höchstens 800.000 € war — sonst ist eine E-Rechnung nötig. Für Privatkunden reicht das PDF.',
+      );
+    else hinweise.push('Seit 2028 brauchen Rechnungen an Unternehmen (auch WEG) das E-Rechnungs-Format. Dieses PDF ist keine E-Rechnung — für Privatkunden reicht es.');
+  }
   if (d.positionen.some((p) => p.einzelpreis_cent === 0)) hinweise.push('Mindestens eine Position hat noch keinen Preis (0,00).');
   if (!a.iban) hinweise.push('Ohne IBAN steht keine Bankverbindung auf der Rechnung.');
   else if (!ibanGueltig(a.iban)) fehler.push('Die IBAN in den Firmendaten ist ungültig (Prüfziffer passt nicht).');

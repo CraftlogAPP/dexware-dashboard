@@ -133,6 +133,13 @@ check('Nummer 2026-0042 → Präfix {JAHR}-, 4 Stellen, weiter bei 42', typeof n
 check('Nummer ohne Ziffern am Ende → Hinweis', typeof K.nummerLesen('RE-', 2026) === 'string');
 check('IBAN-Prüfziffer', K.ibanGueltig('DE89 3704 0044 0532 0130 00') && !K.ibanGueltig('DE89 3704 0044 0532 0130 01'));
 check('Betrag „1.234,56“ → 123456 Cent', K.centAusText('1.234,56') === 123456, K.centAusText('1.234,56'));
+check(
+  'DE Kleinunternehmer ohne Steuernummer → Fehler (§ 34a UStDV)',
+  K.rechnungPruefen(K.rechnungBauen({ ...basis, einrichtung: { ...basis.einrichtung, steuernummer: '', kleinunternehmer: true } })).fehler.some((f) => f.includes('34a')),
+);
+const groß = [{ ...basis.positionen[0], menge: 10, einzelpreis_cent: 4000 }];
+const eHinweis = (o) => K.rechnungPruefen(K.rechnungBauen({ ...basis, positionen: groß, ...o })).hinweise.filter((h) => h.includes('E-Rechnung'));
+check('DE E-Rechnung: Rechnung 2026 ohne Hinweis, Leistung 2026 + Rechnung 2027 mit Hinweis', eHinweis({}).length === 0 && eHinweis({ datum: '2027-01-04' }).length === 1);
 
 // ---------------------------------------------------------------------------- 4. Vorlage: Pflichtangaben + Anlage
 teil('[4] Vorlage: Pflichtangaben je Land, Anlage, Vorschau');
