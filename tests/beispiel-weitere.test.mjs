@@ -91,7 +91,12 @@ console.log('\n[TourDex]');
   const gesch = aktiv.filter((t) => t.category === 'business').reduce((s, t) => s + t.distance_km, 0);
   check('Anteil geschäftlich 60–75 %', gesch / km > 0.6 && gesch / km < 0.75, (gesch / km).toFixed(3));
   const offen = trips.filter((t) => !t.confirmed);
-  check('3 unbestätigte Fahrten, davon 2 vom letzten Werktag', offen.length === 3, offen.length);
+  // Wie viele Fahrten der letzte Werktag ab Mittag hat, hängt vom Wochentag ab (dienstags z. B. zwei private Abendfahrten) —
+  // fest ist: alle offenen bis auf genau eine liegen gebliebene stammen vom letzten Werktag, und das sind mindestens 2.
+  const tagVon = (t) => new Date(t.start_time).toLocaleDateString('sv-SE', { timeZone: 'Europe/Vienna' });
+  const letzterTag = offen.map(tagVon).sort().pop();
+  const vomLetzten = offen.filter((t) => tagVon(t) === letzterTag).length;
+  check('unbestätigt: Nachmittag des letzten Werktags (mind. 2) + genau 1 liegen gebliebene', vomLetzten >= 2 && offen.length - vomLetzten === 1, { offen: offen.length, vomLetzten });
   check('1 stornierte Fahrt mit Grund', trips.filter((t) => t.canceled && t.cancel_reason).length === 1);
   check('2 Fahrzeuge (Standard zuerst), 9 Orte', vehicles.length === 2 && vehicles[0].isDefault && places.length === 9);
   const r = await api.fetchTripsForReport(sb, vehicles[0].id, new Date(Date.now() - 30 * 86_400_000), new Date());

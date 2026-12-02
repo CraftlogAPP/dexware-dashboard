@@ -199,7 +199,10 @@ async function gegenApp() {
     liesApp('screens/MembersScreen.tsx').includes('if (isPro || activeCount < FREE_LIMITS.members) return false;') && withinFreeMembers(1) && !withinFreeMembers(2) &&
       liesWeb('src/schutzdex/pro.ts').includes(`.eq('aktiv', true)`));
   check('Das Durchführen selbst ist in der App nie gesperrt — im Browser auch nicht',
-    !/FREE_LIMITS|isPro/.test(screen) && !/memberGate|FREE_LIMITS/.test(liesWeb('src/schutzdex/vorOrt/Durchfuehren.tsx')));
+    // isPro steht seit dem Aktivierungs-Paket (SchutzDex 07100ec) im Bildschirm, aber nur fürs Nachweis-PDF (gratis mit Wasserzeichen)
+    !/FREE_LIMITS/.test(screen) &&
+      screen.split('\n').filter((l) => /\bisPro\b/.test(l)).every((l) => /const \{ isPro \} = useSubscription\(\)|rundeNachweiseTeilen\(/.test(l)) &&
+      !/memberGate|FREE_LIMITS/.test(liesWeb('src/schutzdex/vorOrt/Durchfuehren.tsx')));
   return voll;
 }
 
