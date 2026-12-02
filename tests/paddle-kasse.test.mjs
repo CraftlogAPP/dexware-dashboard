@@ -328,9 +328,10 @@ check('Suite-App ohne Kasse (GurtDex): Weg in der App (Prüf-Paket statt „Suit
 a = ANZ.aboAnzeige(gurt, leer, { orgPro: false, bonusUntil: null, pruefpaketImBrowser: true });
 check('Suite-App mit Prüf-Paket-Kasse: Text nennt den Browser fürs Prüf-Paket', a.text.includes('das Prüf-Paket auch hier im Browser') && a.verwalten === 'play', a.text);
 const seite = lies('src/components/AboPage.tsx');
-check('Abo-Seite: kasseAn nur mit Kasse, Pro-Angebot und nicht als Teammitglied', /kasseAn: !!kasse && !!proOffer && !notOwner/.test(seite));
+// seit 02.12.2026 zusätzlich die Einzel-Kasse der App (lib/einzelKasse.ts) — weiter nie als Teammitglied
+check('Abo-Seite: kasseAn nur mit Kasse (WinterDex: mit Pro-Angebot; oder Einzel-Kasse) und nicht als Teammitglied', /kasseAn: \(\(!!kasse && !!proOffer\) \|\| !!einzelKonf\) && !notOwner/.test(seite));
 check('Abo-Seite: Verwalten-Block folgt aboAnzeige (paddle / neutral / Google Play)',
-  /verwalten === 'paddle' \?/.test(seite) && /verwalten === 'neutral' \?\s*\(\s*<VerwaltenNeutral/.test(seite) && /Abos bei Google Play öffnen/.test(seite));
+  /verwalten === 'paddle'\s*\?/.test(seite) && /verwalten === 'neutral' \?\s*\(\s*<VerwaltenNeutral/.test(seite) && /Abos bei Google Play öffnen/.test(seite));
 const neutral = /export function VerwaltenNeutral[\s\S]*?\n}\n/.exec(seite.replace(/\r\n/g, '\n'))?.[0] ?? '';
 check('neutraler Hinweis: kein „Abos laufen über“, nennt Kauf hier und Google-Play-Konto', !!neutral && !/Abos laufen über/.test(neutral) && /hier im Browser gekauftes Abo/.test(neutral) && /Google-Play-Konto/.test(neutral), neutral);
 

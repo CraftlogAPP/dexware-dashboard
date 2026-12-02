@@ -6,7 +6,8 @@
 // Entscheidungen: src/lib/pruefpaket.ts (Test tests/pruefpaket-kauf.test.mjs).
 import { useLocation } from 'react-router-dom';
 import { ExternalLink, Mail, Smartphone } from 'lucide-react';
-import { SUITE_APPS, suiteAppNamen, type AppConfig, type WebOffer } from '../apps/registry';
+import { SUITE_APPS, getApp, suiteAppNamen, type AppConfig, type WebOffer } from '../apps/registry';
+import { berechtigung, einzelKasseFuer } from '../lib/einzelKasse';
 import { fmtAboDatum } from '../lib/aboAnzeige';
 import {
   PRUEFPAKET_BERECHTIGUNG,
@@ -81,6 +82,17 @@ export function KaufwegApp({ app, offer, pruefApp = false }: { app: AppConfig; o
   );
 }
 
+/** Berechtigungen der Einzel-Käufe im Browser je Prüf-App (Projekt winterdex) — ohne WinterDex-Schlüssel: keine Prüfung */
+function einzelWebPruefung(): { key: string; apps: { name: string; berechtigungen: string[] }[] } | undefined {
+  const key = getApp('winterdex')?.revenueCat;
+  if (!key) return undefined;
+  const apps = SUITE_APPS.flatMap((a) => {
+    const k = einzelKasseFuer(a.id);
+    return k ? [{ name: a.name, berechtigungen: k.stufen.map((s) => berechtigung(k, s.stufe)) }] : [];
+  });
+  return { key, apps };
+}
+
 /** Abo-Seite einer Prüf-App für ein Konto ohne Tarif: Prüf-Paket im Browser (wenn erlaubt) + Weg in der App */
 export function PruefpaketKaufweg({
   app,
@@ -98,7 +110,11 @@ export function PruefpaketKaufweg({
   const { search } = useLocation();
   const konf = pruefpaketKonfig({ env: import.meta.env, search });
   // Lage nur laden, wenn die Kasse überhaupt an ist (sonst keine Abfragen bei RevenueCat)
-  const stand = useAsync(async () => (konf ? ladePruefpaketStand(dexId, SUITE_APPS) : null), [dexId, !!konf]);
+  // Auch Pro/Team einer Prüf-App aus dem Browser (Projekt winterdex, lib/einzelKasse.ts) zählt als laufendes Abo
+  const stand = useAsync(
+    async () => (konf ? ladePruefpaketStand(dexId, SUITE_APPS, { web: einzelWebPruefung() }) : null),
+    [dexId, !!konf],
+  );
   const e = konf ? pruefpaketWebAngebot(stand.data) : null;
   const n = SUITE_APPS.length;
   return (

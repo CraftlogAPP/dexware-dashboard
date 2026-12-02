@@ -8,6 +8,10 @@
 // Paddle-Kasse live (WinterDex, 26.11.2026): Kann der Nutzer hier im Browser kaufen (kasseAn), sagt der Free-Text das und
 // der Block „Abo verwalten oder kündigen“ behauptet nicht mehr „Abos laufen über Google Play“ (verwalten = 'neutral').
 // Ohne Kasse: Texte wie bisher. Geprüft in tests/paddle-kasse.test.mjs [7c].
+//
+// Einzel-Apps im Browser (02.12.2026, lib/einzelKasse.ts): Ein im Browser gekauftes Pro/Team dieser App (Suite-Server
+// app_web) zählt als eigenes Pro — Name der Stufe, „im Browser gekauft“, verwalten bei Paddle. Geprüft in
+// tests/einzel-kasse.test.mjs.
 import { inSuite, SUITE_APPS, SUITE_STICHTAG, suiteAppNamen, type AppConfig } from '../apps/registry';
 import type { AboInfo, EntitlementInfo } from './abo';
 
@@ -57,13 +61,17 @@ export function aboAnzeige(
     kasseAn?: boolean;
     /** Prüf-Paket kann hier im Browser gekauft werden (Prüf-Apps, lib/pruefpaket.ts) — Free-Text nennt das (02.12.2026) */
     pruefpaketImBrowser?: boolean;
+    /** Pro/Team dieser App im Browser gekauft (Suite-Server app_web, lib/einzelKasse.ts): Name der Stufe und Ablauf */
+    webPro?: { name: string; bis: string | null } | null;
   },
   jetzt: number = Date.now(),
 ): AboAnzeige {
   const suiteActive = !!info.suite?.active || info.suiteBackendActive;
   // Pro dieser App aus der Sammel-App „Dexware“ bzw. per Dankeschön-Code (Suite-Server, nur bei Apps mit suiteNurBestand bekannt)
-  const appProServer = !info.pro?.active ? info.appProBackend : null;
-  const proActive = !!info.pro?.active || !!appProServer;
+  // Im Browser gekauft (Paddle) geht vor: suite-status meldet es mit &app auch als app_pro (sonst stünde „Dexware-App“ da)
+  const webPro = !info.pro?.active && org.webPro ? org.webPro : null;
+  const appProServer = !info.pro?.active && !webPro ? info.appProBackend : null;
+  const proActive = !!info.pro?.active || !!webPro || !!appProServer;
   const bestand = suiteActive && !!app.suiteNurBestand;
   const bonusActive = !!org.bonusUntil && Date.parse(org.bonusUntil) > jetzt;
 
@@ -75,7 +83,9 @@ export function aboAnzeige(
       ? 'Dexware Suite (Bestandsschutz)'
       : 'Prüf-Paket (Dexware Suite)'
     : proActive
-      ? `${app.name} Pro`
+      ? webPro
+        ? webPro.name
+        : `${app.name} Pro`
       : viaOrg
         ? `${app.name} Pro (für deinen Betrieb)`
         : 'Free';
@@ -87,7 +97,9 @@ export function aboAnzeige(
     : viaOrg
       ? `Pro gilt für deinen Betrieb — freigeschaltet über das Abo des Inhabers, auf Rechnung, eine Kommunal-Lizenz oder einen Bonus${bonusActive ? ` (Freischaltung/Bonus bis ${fmtAboDatum(org.bonusUntil!)})` : ''}. Ein eigenes Abo ist nicht nötig.`
       : proActive
-        ? appProServer
+        ? webPro
+          ? `${webPro.name} hast du im Browser gekauft (Zahlungspartner Paddle)${webPro.bis ? ` — gilt bis ${fmtAboDatum(webPro.bis)}` : ''}.`
+          : appProServer
           ? `${app.name} Pro ist für dein Konto freigeschaltet — ${appProServer === 'gutschein' ? 'mit einem eingelösten Dankeschön-Code' : 'über die Dexware-App'}${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.`
           : `Dein Pro-Abo für ${app.name} ist aktiv.`
         : !inSuite(app)
@@ -98,7 +110,8 @@ export function aboAnzeige(
             ? `Du nutzt ${app.name} im Free-Tarif. Pro schließt du hier im Browser oder in der ${app.name}-App (Android) ab, das Prüf-Paket in der ${app.name}-App am Handy (Google Play)${org.pruefpaketImBrowser ? ' oder ebenfalls hier im Browser' : ''}.`
             : `Du nutzt ${app.name} im Free-Tarif. Pro oder das Prüf-Paket schließt du in der ${app.name}-App am Handy ab (Google Play)${org.pruefpaketImBrowser ? ', das Prüf-Paket auch hier im Browser' : ''}.`;
   const free = !suiteActive && !proActive && !viaOrg;
-  const verwalten: AboAnzeige['verwalten'] = current?.store === 'paddle' ? 'paddle' : free && org.kasseAn ? 'neutral' : 'play';
+  const verwalten: AboAnzeige['verwalten'] =
+    current?.store === 'paddle' || (webPro && !current) ? 'paddle' : free && org.kasseAn ? 'neutral' : 'play';
 
   const suiteNichtHierText =
     !suiteActive && info.suiteNichtHier
