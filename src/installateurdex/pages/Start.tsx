@@ -108,7 +108,7 @@ export function Start() {
 
   return (
     <>
-      <h1>Start</h1>
+      <h1>Anlagen &amp; Wartung</h1>
       <p className="muted" style={{ marginTop: -6 }}>
         {org.name} · was heute zu tun ist und welche Wartungen anstehen — live aus der App.
       </p>

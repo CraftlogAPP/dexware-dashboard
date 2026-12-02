@@ -18,7 +18,7 @@ interface Schritt {
 const d = (s: number) => ({ '--d': `${s}s` }) as CSSProperties;
 
 export function Einfuehrung({ onClose }: { onClose: () => void }) {
-  const { isOwner } = useInst();
+  const { isOwner, app } = useInst();
   const [step, setStep] = useState(0);
   const dialog = useRef<HTMLDivElement>(null);
   const primary = useRef<HTMLButtonElement>(null);
@@ -26,7 +26,7 @@ export function Einfuehrung({ onClose }: { onClose: () => void }) {
   const steps: Schritt[] = [
     {
       title: 'Dein Büro am PC',
-      text: 'Das Betriebsportal zeigt dieselben Daten wie die InstallateurDex-App – live. Was dein Team am Handy speichert, siehst du hier sofort.',
+      text: `Das Betriebsportal zeigt dieselben Daten wie die ${app.name}-App – live. Was dein Team am Handy speichert, siehst du hier sofort.`,
       art: <ArtSync />,
     },
     {
@@ -43,7 +43,7 @@ export function Einfuehrung({ onClose }: { onClose: () => void }) {
     },
     {
       title: 'Fällige Wartungen im Blick',
-      text: 'Die Liste zeigt, welche Anlagen überfällig oder bald fällig sind – die dringendsten zuerst. Auf Wunsch erinnert InstallateurDex deine Kunden rechtzeitig per E-Mail.',
+      text: `Die Liste zeigt, welche Anlagen überfällig oder bald fällig sind – die dringendsten zuerst. Auf Wunsch erinnert ${app.name} deine Kunden rechtzeitig per E-Mail.`,
       art: <ArtDue />,
     },
     isOwner

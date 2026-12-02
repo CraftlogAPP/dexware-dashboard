@@ -29,14 +29,16 @@ import {
   Snowflake,
   Store,
   Users,
+  Wrench,
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { ModusProvider, useModus } from './modus';
 import { useAsync, useLiveRefresh } from '../components/ui';
 import { useInst } from './context';
 import type { Perm } from './rechte';
 import { Einfuehrung } from './Einfuehrung';
-import { merkVerfuegbar, readMerk, writeMerk } from './merk';
+import { readMerk, writeMerk } from './merk';
 import { Start } from './pages/Start';
 import { Requests } from './pages/Requests';
 import { RequestDetail } from './pages/RequestDetail';
@@ -61,9 +63,11 @@ import { Pruefpunkte } from './pruefpunkte/Pruefpunkte';
 export function PortalRoutes() {
   const { base } = useInst();
   return (
+    <ModusProvider>
     <Routes>
       <Route element={<Shell />}>
-        <Route index element={<Start />} />
+        <Route index element={<StartJeModus />} />
+        <Route path="werkstatt" element={<Start />} />
         <Route path="anfragen" element={<Requests />} />
         <Route path="anfragen/:id" element={<RequestDetail />} />
         <Route path="wartung" element={<Maintenance />} />
@@ -86,7 +90,26 @@ export function PortalRoutes() {
         <Route path="*" element={<Navigate to={base} replace />} />
       </Route>
     </Routes>
+    </ModusProvider>
   );
+}
+
+/**
+ * Start (Stufe B, Team-Lead/Alex 01.12.2026: eine Oberfläche für alle): Angebote & Rechnungen wie die App (Start =
+ * Angebote). Ohne Recht dafür: die Werkstatt-Übersicht (falls „Anlagen & Wartung“ sichtbar), sonst die Kunden.
+ * Die bisherige Werkstatt-Startseite liegt unter /werkstatt („Anlagen & Wartung → Übersicht“).
+ */
+function StartJeModus() {
+  const { base, can } = useInst();
+  const { modus, bereit } = useModus();
+  if (!bereit)
+    return (
+      <div className="empty">
+        <span className="spinner" />
+      </div>
+    );
+  if (can('rechnungen')) return <Navigate to={`${base}/rechnungen`} replace />;
+  return <Navigate to={`${base}/${modus === 'werkstatt' ? 'werkstatt' : 'kunden'}`} replace />;
 }
 
 type Icon = LucideIcon;
@@ -110,58 +133,75 @@ interface NavGroup {
   collapsible?: boolean;
 }
 
-const START: NavItem = { to: '', label: 'Start', icon: LayoutDashboard };
 const ANFRAGEN: NavItem = { to: 'anfragen', label: 'Anfragen', icon: Inbox, count: true };
 const PLANTAFEL: NavItem = { to: 'plantafel', label: 'Plantafel', icon: CalendarDays };
 const WARTUNG: NavItem = { to: 'wartung', label: 'Fällige Wartungen', short: 'Wartung', icon: CalendarClock };
-const KUNDEN: NavItem = { to: 'kunden', label: 'Kunden & Anlagen', short: 'Kunden', icon: Building2, also: ['anlagen'] };
-const ZEITEN: NavItem = { to: 'zeiten', label: 'Zeiten', icon: Clock };
-const EINST_ITEMS = ['einstellungen', 'pruefpunkte', 'team', 'profil', 'import', 'abo'];
+// Stempeluhr gibt es nicht mehr (Alex 01.12.2026): vorhandene Zeiten bleiben lesbar und exportierbar — nur wenn es welche gibt
+const ZEITEN: NavItem = { to: 'zeiten', label: 'Zeiten (alt)', icon: Clock };
+const ANGEBOTE: NavItem = { to: 'rechnungen', label: 'Angebote & Rechnungen', short: 'Angebote', icon: Receipt };
+const KUNDEN: NavItem = { to: 'kunden', label: 'Kunden', icon: Building2, also: ['anlagen'] };
+const PREISLISTE: NavItem = { to: 'material', label: 'Preisliste', icon: Package };
+const TEAM: NavItem = { to: 'team', label: 'Team', icon: Users };
+
+/** Seiten je einklappbarer Gruppe — auf einer dieser Seiten ist die Gruppe von selbst offen. */
+const GRUPPEN_SEITEN: Record<string, string[]> = {
+  werkstatt: ['werkstatt', 'anfragen', 'wartung', 'plantafel', 'auswertungen', 'pruefpunkte', 'profil'],
+  einst: ['einstellungen', 'team', 'import', 'abo', 'rechnungen/firmendaten'],
+};
 
 /**
- * Menü je Rolle. Monteure: kein Büro, von den Berichten nur „Garantie in Gefahr“ (wie die App). Mit Team-Rechten
- * (Stellvertreter/Einzelrechte, NACHTRAG-TEAMRECHTE) kommen „Rechnungen & Angebote“, „Zeiten“ (alle) und „Import“ dazu.
+ * Stufe B „AngebotDex schlank“ (Team-Lead/Alex 01.12.2026): EINE Oberfläche für alle, wie die App — Angebote & Rechnungen,
+ * Kunden, Preisliste (+ Zeiten (alt)). Alles aus der Werkstatt (Anfragen, Wartungen, Plantafel, Berichte, Prüfpunkte,
+ * Preis je Wartung, Helfer) ist ein einklappbarer Zusatz „Anlagen & Wartung“ — sichtbar für Betriebe mit Werkstatt-Daten
+ * (oder per Umschalter), nichts wird gelöscht oder unzugänglich, alle alten Adressen funktionieren.
+ * Rechte wie bisher: Monteure sehen von den Berichten nur „Garantie in Gefahr“; Angebote & Rechnungen nur mit Recht.
  */
-function groupsFor(isOwner: boolean, can: (p: Perm) => boolean): NavGroup[] {
-  const buero: NavItem[] = [
-    ...(can('rechnungen') ? [{ to: 'rechnungen', label: 'Rechnungen & Angebote', icon: Receipt }] : []),
-    ...(isOwner ? [{ to: 'material', label: 'Material & Preise', icon: Package }] : []),
-    ...(can('zeiten') ? [ZEITEN] : []),
-  ];
+function groupsFor(isOwner: boolean, can: (p: Perm) => boolean, werkstatt: boolean, zeitenAlt: boolean): NavGroup[] {
   return [
-    { id: 'start', title: null, items: [START] },
     {
-      id: 'tag',
-      title: 'Tagesgeschäft',
-      // Monteure sehen ihre eigenen Zeiten weiterhin — ohne die Gruppe „Büro“ hier.
-      items: [ANFRAGEN, PLANTAFEL, WARTUNG, KUNDEN, ...(can('zeiten') ? [] : [ZEITEN])],
+      id: 'haupt',
+      title: null,
+      items: [...(can('rechnungen') ? [ANGEBOTE] : []), KUNDEN, ...(isOwner ? [PREISLISTE] : []), ...(zeitenAlt ? [ZEITEN] : [])],
     },
-    ...(buero.length ? [{ id: 'buero', title: 'Büro', items: buero }] : []),
-    {
-      id: 'berichte',
-      title: 'Berichte',
-      items: [
-        { to: 'auswertungen/garantie', label: 'Garantie in Gefahr', icon: ShieldAlert },
-        ...(isOwner
-          ? [
-              { to: 'auswertungen/cockpit', label: 'Cockpit', icon: Gauge },
-              { to: 'auswertungen/heizungstausch', label: 'Tausch-Chancen', icon: Flame },
-              { to: 'auswertungen/kaeltemittel', label: 'Kältemittel-Jahresbericht', icon: Snowflake },
-              { to: 'auswertungen/woche', label: 'Wochenbericht', icon: BarChart3 },
-            ]
-          : []),
-      ],
-    },
+    ...(werkstatt
+      ? [
+          {
+            id: 'werkstatt',
+            title: 'Anlagen & Wartung',
+            collapsible: true,
+            items: [
+              { to: 'werkstatt', label: 'Übersicht', icon: LayoutDashboard },
+              ANFRAGEN,
+              WARTUNG,
+              PLANTAFEL,
+              { to: 'auswertungen/garantie', label: 'Garantie in Gefahr', icon: ShieldAlert },
+              ...(isOwner
+                ? [
+                    { to: 'auswertungen/cockpit', label: 'Cockpit', icon: Gauge },
+                    { to: 'auswertungen/heizungstausch', label: 'Tausch-Chancen', icon: Flame },
+                    { to: 'auswertungen/kaeltemittel', label: 'Kältemittel-Jahresbericht', icon: Snowflake },
+                    { to: 'auswertungen/woche', label: 'Wochenbericht', icon: BarChart3 },
+                  ]
+                : []),
+              { to: 'pruefpunkte', label: 'Prüfpunkte', icon: ListChecks },
+              ...(isOwner
+                ? [
+                    { to: 'einstellungen#preise', label: 'Preis je Wartung', icon: Euro },
+                    { to: 'profil', label: 'Neue Kunden über den Helfer', icon: Globe },
+                  ]
+                : []),
+            ],
+          },
+        ]
+      : []),
     {
       id: 'einst',
       title: 'Einstellungen',
       collapsible: true,
       items: [
-        { to: 'einstellungen', label: 'Betrieb & Land', icon: Store },
-        ...(isOwner ? [{ to: 'einstellungen#preise', label: 'Preis je Wartung', icon: Euro }] : []),
-        { to: 'pruefpunkte', label: 'Prüfpunkte', icon: ListChecks },
-        { to: 'team', label: 'Team', icon: Users },
-        ...(isOwner ? [{ to: 'profil', label: 'Neue Kunden über den Helfer', icon: Globe }] : []),
+        ...(isOwner ? [{ to: 'rechnungen/firmendaten', label: 'Firmendaten', icon: Store }] : []),
+        { to: 'einstellungen', label: 'Betrieb & Land', icon: Globe },
+        TEAM,
         ...(can('kunden') ? [{ to: 'import', label: 'Import', icon: FileUp }] : []),
         { to: 'abo', label: 'Abo', icon: CreditCard },
       ],
@@ -169,21 +209,31 @@ function groupsFor(isOwner: boolean, can: (p: Perm) => boolean): NavGroup[] {
   ];
 }
 
-/** Die fünf festen Knöpfe der Handy-Leiste (der Rest steckt unter „Mehr“). */
-const MOBILE: NavItem[] = [START, ANFRAGEN, PLANTAFEL, WARTUNG, KUNDEN];
+/** Handy-Leiste (der Rest steckt unter „Mehr“): für alle gleich, mit Werkstatt-Daten statt Team die Anfragen (Zähler). */
+const mobileFor = (werkstatt: boolean, isOwner: boolean, can: (p: Perm) => boolean): NavItem[] => [
+  ...(can('rechnungen') ? [ANGEBOTE] : []),
+  KUNDEN,
+  ...(werkstatt ? [ANFRAGEN] : []),
+  ...(isOwner ? [PREISLISTE] : []),
+  ...(werkstatt ? [] : [TEAM]),
+];
 
 function Shell() {
   const { base, org, role, data, requestsVersion, isOwner, userKey, can, deputy } = useInst();
+  const { modus, zeitenAlt, setWerkstatt, bereit } = useModus();
+  const werkstatt = modus === 'werkstatt';
   const location = useLocation();
-  // Neue Anfragen in der Navigation — still alle 60 s und beim Zurückwechseln in den Tab.
-  const count = useAsync(() => data.newRequestCount(), [data, requestsVersion]);
+  // Neue Anfragen in der Navigation — still alle 60 s und beim Zurückwechseln in den Tab (nur Werkstatt-Modus).
+  const count = useAsync(() => (werkstatt ? data.newRequestCount() : Promise.resolve(0)), [data, requestsVersion, werkstatt]);
   useLiveRefresh([count.refresh], 60000);
   const n = count.data ?? 0;
 
   const rel = location.pathname.startsWith(base) ? location.pathname.slice(base.length).replace(/^\/+|\/+$/g, '') : '';
+  const groups = groupsFor(isOwner, can, werkstatt, zeitenAlt);
+  const alle = groups.flatMap((g) => g.items);
 
-  /** Ist der Eintrag die aktuelle Seite? Anker (#preise) zählen mit, damit nur einer der beiden Einstellungs-Einträge leuchtet. */
-  const isActive = (item: NavItem) => {
+  /** Trifft der Eintrag die aktuelle Seite? Anker (#preise) zählen mit, damit nur einer der beiden Einstellungs-Einträge leuchtet. */
+  const trifft = (item: NavItem) => {
     const [path, hash] = item.to.split('#');
     if (path === '') return rel === '';
     const hit = [path, ...(item.also ?? [])].some((p) => rel === p || rel.startsWith(`${p}/`));
@@ -191,18 +241,32 @@ function Shell() {
     if (path === 'einstellungen') return hash ? location.hash === `#${hash}` : location.hash !== '#preise' || !isOwner;
     return true;
   };
+  /** Aktiv ist nur der genaueste Treffer („Firmendaten“ unter rechnungen/firmendaten, nicht zusätzlich „Angebote“). */
+  const isActive = (item: NavItem) => {
+    if (!trifft(item)) return false;
+    const len = item.to.split('#')[0].length;
+    return !alle.some((o) => o !== item && o.to.split('#')[0].length > len && trifft(o));
+  };
 
-  // Einstellungen: eingeklappt, Zustand gemerkt; auf einer Einstellungs-Seite automatisch offen.
-  const einstKey = `idx-nav-einst:${userKey}`;
-  const [einstOpen, setEinstOpen] = useState(() => readMerk(einstKey) === '1');
-  const onEinstPage = EINST_ITEMS.some((p) => rel === p || rel.startsWith(`${p}/`));
+  // Einklappbare Gruppen („Anlagen & Wartung“, „Einstellungen“): Zustand je Nutzer gemerkt; auf einer ihrer Seiten
+  // automatisch offen. Ohne Merker: Einstellungen zu, „Anlagen & Wartung“ offen (Bestand findet seine Werkstatt sofort).
+  const gruppeKey = (id: string) => `idx-nav-${id}:${userKey}`;
+  const [offen, setOffen] = useState<Record<string, boolean>>(() => ({
+    einst: readMerk(gruppeKey('einst')) === '1',
+    werkstatt: readMerk(gruppeKey('werkstatt')) !== '0',
+  }));
+  const aufSeiteVon = (id: string) => (GRUPPEN_SEITEN[id] ?? []).some((p) => rel === p || rel.startsWith(`${p}/`)) || (id === 'werkstatt' && location.hash === '#preise');
+  const aufWerkstatt = aufSeiteVon('werkstatt');
+  const aufEinst = aufSeiteVon('einst');
   useEffect(() => {
-    if (onEinstPage) setEinstOpen(true);
-  }, [onEinstPage]);
-  const toggleEinst = () =>
-    setEinstOpen((o) => {
-      writeMerk(einstKey, o ? '0' : '1');
-      return !o;
+    if (aufWerkstatt) setOffen((o) => (o.werkstatt ? o : { ...o, werkstatt: true }));
+    if (aufEinst) setOffen((o) => (o.einst ? o : { ...o, einst: true }));
+  }, [aufWerkstatt, aufEinst]);
+  const toggleGruppe = (id: string) =>
+    setOffen((o) => {
+      const neu = !o[id];
+      writeMerk(gruppeKey(id), neu ? '1' : '0');
+      return { ...o, [id]: neu };
     });
 
   // Handy: „Mehr“-Tafel. Schließt bei Seitenwechsel, Esc und Klick daneben.
@@ -225,10 +289,10 @@ function Shell() {
     return () => window.removeEventListener('keydown', onKey);
   }, [moreOpen]);
 
-  // Einführung: einmal je Nutzer beim ersten Besuch, später über „Einführung“ im Menü.
+  // Einführung: erklärt das Werkstatt-Portal (Anfragen, Wartungen) — seit Stufe B nur noch über „Einführung ansehen“
+  // im Zusatz „Anlagen & Wartung“, nicht mehr von selbst (Start ist für alle die Angebotsliste).
   const introKey = `idx-intro-v1:${userKey}`;
-  // Ohne Browser-Speicher nicht bei jedem Laden aufdrängen — dann nur über den Menüeintrag.
-  const [introOpen, setIntroOpen] = useState(() => merkVerfuegbar() && readMerk(introKey) === null);
+  const [introOpen, setIntroOpen] = useState(false);
   const closeIntro = () => {
     writeMerk(introKey, new Date().toISOString());
     setIntroOpen(false);
@@ -266,14 +330,14 @@ function Shell() {
     );
   };
 
-  const groups = groupsFor(isOwner, can);
-  const mobileActive = MOBILE.some(isActive);
+  const mobile = bereit ? mobileFor(werkstatt, isOwner, can) : [];
+  const mobileActive = mobile.some(isActive);
 
   return (
     <div className="app-shell idx-scope">
-      {/* Handy: 5 feste Einträge + „Mehr“ (statt einer langen Scroll-Leiste) */}
+      {/* Handy: feste Einträge + „Mehr“ (statt einer langen Scroll-Leiste) */}
       <nav ref={mbar} className="idx-mbar" aria-label="Schnellmenü">
-        {MOBILE.map((item) => {
+        {mobile.map((item) => {
           const active = isActive(item);
           const Ico = item.icon;
           return (
@@ -309,7 +373,7 @@ function Shell() {
         aria-label="Hauptmenü"
         style={moreOpen ? ({ '--idx-panel-top': `${panelTop}px` } as CSSProperties) : undefined}
       >
-        {groups.map((g) => {
+        {(bereit ? groups : []).map((g) => {
           if (g.items.length === 0) return null;
           if (!g.collapsible) {
             return (
@@ -324,28 +388,50 @@ function Shell() {
             );
           }
           const listId = `${navId}-${g.id}`;
+          const auf = !!offen[g.id];
           return (
             <div key={g.id} className="idx-nav-group">
               <button
                 type="button"
                 className="idx-nav-title idx-nav-toggle"
-                aria-expanded={einstOpen}
+                aria-expanded={auf}
                 aria-controls={listId}
-                onClick={toggleEinst}
+                onClick={() => toggleGruppe(g.id)}
               >
                 {g.title}
-                <ChevronDown className={`i idx-nav-chev${einstOpen ? ' up' : ''}`} aria-hidden />
+                {!auf && g.items.some((i) => i.count) && n > 0 && (
+                  <span className="idx-nav-count" title={`${n} neue Anfragen`}>
+                    {n}
+                  </span>
+                )}
+                <ChevronDown className={`i idx-nav-chev${auf ? ' up' : ''}`} aria-hidden />
               </button>
-              <div id={listId} className="idx-nav-sub" hidden={!einstOpen}>
+              <div id={listId} className="idx-nav-sub" hidden={!auf}>
                 {g.items.map(link)}
+                {g.id === 'werkstatt' && (
+                  <button type="button" className="idx-nav-help" onClick={openIntro}>
+                    <CircleHelp className="i" aria-hidden /> Einführung ansehen
+                  </button>
+                )}
               </div>
             </div>
           );
         })}
         <div className="idx-nav-spacer" aria-hidden />
-        <button type="button" className="idx-nav-help" onClick={openIntro}>
-          <CircleHelp className="i" aria-hidden /> Einführung ansehen
-        </button>
+        {bereit && (
+          // Wie „Anlagen & Wartung“ unter Mehr in der App: je Browser gemerkt, nichts geht verloren, alle Adressen bleiben
+          <button
+            type="button"
+            className="idx-nav-help idx-nav-modus"
+            onClick={() => {
+              setMoreOpen(false);
+              setWerkstatt(!werkstatt);
+            }}
+            title={werkstatt ? 'Den Zusatz „Anlagen & Wartung“ im Menü ausblenden (nichts wird gelöscht)' : 'Anlagen, Wartungen, Anfragen, Plantafel und Berichte im Menü zeigen'}
+          >
+            <Wrench className="i" aria-hidden /> {werkstatt ? 'Anlagen & Wartung ausblenden' : 'Anlagen & Wartung einblenden'}
+          </button>
+        )}
         <div className="nav-footer">
           <b>{org.name}</b>
           <br />
