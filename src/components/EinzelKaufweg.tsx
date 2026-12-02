@@ -9,10 +9,10 @@ import { fmtAboDatum } from '../lib/aboAnzeige';
 import {
   berechtigung,
   einzelWebAngebot,
+  stufenName,
   plaeneDerStufe,
   paketeDerStufe,
   stufeDesPakets,
-  stufeInfo,
   stufenZumVerkauf,
   type EinzelKasse as EinzelKasseDaten,
 } from '../lib/einzelKasse';
@@ -20,12 +20,6 @@ import { ladeEinzelStand, type EinzelWebKauf } from '../lib/einzelKasseStand';
 import type { KasseKonfig } from '../lib/paddleKasse';
 import { PaddleKasse, type GekauftInfo } from './PaddleKasse';
 import { useAsync } from './ui';
-
-/** Name einer Stufe für Texte: „GurtDex Pro“, „GurtDex Team XL“, „Wechselzeit Familie Pro“ */
-export function stufenName(app: Pick<AppConfig, 'name'>, kasse: EinzelKasseDaten, stufe: string | null | undefined): string {
-  const s = stufeInfo(kasse, stufe);
-  return `${app.name} ${s?.titel ?? 'Pro'}`;
-}
 
 /** Kauf-Karte der Einzel-App (nur, wenn die Kasse an ist und dieses Konto hier kaufen darf) — sonst Hinweis oder nichts */
 export function EinzelKasse({

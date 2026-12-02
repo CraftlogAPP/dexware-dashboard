@@ -191,6 +191,11 @@ export function stufeInfo(k: EinzelKasse, stufe: string | null | undefined): Ein
   return k.stufen.find((s) => s.stufe === stufe) ?? null;
 }
 
+/** Name einer Stufe für Texte: „GurtDex Pro“, „GurtDex Team XL“, „Wechselzeit Familie Pro“ (unbekannt → Pro) */
+export function stufenName(app: { name: string }, kasse: EinzelKasse, stufe: string | null | undefined): string {
+  return `${app.name} ${stufeInfo(kasse, stufe)?.titel ?? 'Pro'}`;
+}
+
 // ---------------------------------------------------------------------------- Lage des Kontos
 
 /** Was die Abo-Seite über das Konto wissen muss, bevor sie die App im Browser verkauft (lib/einzelKasseStand.ts) */
