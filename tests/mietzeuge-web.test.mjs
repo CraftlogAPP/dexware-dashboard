@@ -117,7 +117,7 @@ console.log('\n[5 PDF wie die App]');
   check('Prüfcode, Server-Zeitstempel, Prüfsumme und Link zur Prüfseite', html.includes('Prüfcode K7Q2-M9XA-4TPC') && html.includes('Server-Zeitstempel') && html.includes(p.chain_hash) && html.includes('https://mietzeuge.dexware.app/verify/?c=K7Q2-M9XA-4TPC'));
   check('QR-Code zur Prüfseite (SVG)', /<div class="qr"><svg[\s\S]*?<\/svg><\/div>/.test(html));
   check('Fotos eingebettet mit Prüfsumme, Galerie-Foto gekennzeichnet, Markierung als Ebene', (html.match(/<figure/g) ?? []).length >= 9 && html.includes('aus der Galerie – nicht in der App aufgenommen') && html.includes('rot markiert (Original unverändert)') && /#[0-9a-f]{16}/.test(html));
-  check('Räume mit Namen vom Abschluss, Zähler, Schlüssel, Unterschriften', html.includes('<h2>Wohnzimmer</h2>') && html.includes('Zählerstände') && html.includes('18342,6') && html.includes('Wohnungsschlüssel') && (html.match(/<svg viewBox="0 0 300 120"/g) ?? []).length === 2);
+  check('Räume mit Namen vom Abschluss, Zähler, Schlüssel, Unterschriften', /<h2>Wohnzimmer <span class="muted"[^>]*>· \d+ Prüfpunkte/.test(html) && html.includes('Zählerstände') && html.includes('18342,6') && html.includes('Wohnungsschlüssel') && (html.match(/<svg viewBox="0 0 300 120"/g) ?? []).length === 2);
   // Gegenproben: fremde Bildquelle, Skript im Text, kaputte Unterschrift
   const a2 = structuredClone(akte);
   const it = a2.items.find((i) => i.protocol_id === p.id && i.files?.length);
@@ -133,6 +133,24 @@ console.log('\n[5 PDF wie die App]');
   check('Vergleichsbericht: Kennzahlen + beide Prüfcodes', /Schon beim Einzug<b>1<\/b>/.test(cmp) && /Neu seit Einzug<b>1<\/b>/.test(cmp) && cmp.includes('T6LB-Q4ZM-9XRA') && cmp.includes('P2WF-7CJN-5KUS'));
   const p3 = akte.protocols.find((x) => x.kind === 'interim');
   check('ohne Prüfcode: ehrlicher Hinweis „Prüfsumme ohne Server-Zeitstempel“', PDF.protocolHtml(akte, p3, urls).includes('Prüfsumme ohne Server-Zeitstempel'));
+  // Angleichung an die App (fix/pdf-schnell 02.12.2026)
+  check('A4 und Seitenfuß „Seite x von y“ (@page)', /@page \{ size: A4;/.test(html) && /counter\(page\) " von " counter\(pages\)/.test(html));
+  check('Fotos ganz, ohne Zuschnitt (kein object-fit: cover, Rahmen mit max-width/max-height)', !/object-fit:\s*cover/.test(PDF.PDF_CSS) && /\.photos img \{ display: block; max-width: 118pt; max-height: 118pt; width: auto; height: auto; \}/.test(PDF.PDF_CSS) && (html.match(/<div class="rahmen"><(img|div class="mk")/g) ?? []).length >= 9);
+  check('Markierung in Bildgröße (Breite UND Höhe, kein Verzerren)', /<div class="mk" style="width:[\d.]+pt;height:[\d.]+pt">/.test(html));
+  check('„PDF erstellt am …“ und Tabellenkopf auf jeder Seite', /PDF erstellt am \d\d\.\d\d\.\d{4}, \d\d:\d\d Uhr/.test(html) && /thead \{ display: table-header-group; \}/.test(html) && /<thead><tr><th>Prüfpunkt<\/th>/.test(html));
+  check('immer hell (color-scheme light, weißer Grund)', /color-scheme: light only/.test(html) && /html, body \{ background: #FFFFFF; \}/.test(html));
+  check('Unterschrift über der Linie (border-bottom), Linie nicht mehr oben', /\.sig svg, \.sig \.leer \{[^}]*border-bottom/.test(PDF.PDF_CSS) && !/\.sig div \{[^}]*border-top/.test(PDF.PDF_CSS));
+  const mitMangel = akte.protocols.map((x) => PDF.protocolHtml(akte, x, urls)).find((h) => /<span class="pill red">/.test(h));
+  check('Mängel im Überblick, wenn Mängel da sind', !!mitMangel && mitMangel.includes('<h2>Mängel im Überblick</h2>'));
+  const ohneHash = { ...p3, chain_hash: null, seal_code: null, status: 'signed' };
+  check('abgeschlossen ohne Prüfsumme → „Abgeschlossen am …“, nicht „Entwurf“', /<b>Abgeschlossen am \d{1,2}\.\d{1,2}\.\d{4}<\/b>/.test(PDF.protocolHtml(akte, ohneHash, urls)) && !PDF.protocolHtml(akte, ohneHash, urls).includes('<b>Entwurf</b>'));
+  check('Entwurf bleibt „Entwurf“', PDF.protocolHtml(akte, { ...ohneHash, status: 'draft', signed_at: null }, urls).includes('<b>Entwurf</b>'));
+  const fz = A.flatsSorted(akte.flats).find((x) => akte.protocols.some((q) => q.flat_id === x.id && q.kind === 'interim'));
+  const zw = fz && akte.protocols.find((q) => q.flat_id === fz.id && q.kind === 'interim');
+  const ein = fz && A.moveInOf(akte, fz.id);
+  const cmpZw = zw && ein ? PDF.compareHtml(akte, ein, zw, urls) : '';
+  check('Vergleich mit Zwischenstand heißt auch so (nicht „Auszug“)', !!cmpZw && cmpZw.includes('Vergleich Einzug ↔ Zwischenstand') && !cmpZw.includes('<b>Auszug '));
+  check('Seitenfuß-Text: Anführungszeichen/Backslash aus Daten werden entfernt (CSS bleibt heil)', PDF.pageCss('Auszug "x" \\ y').includes('content: "Mietzeuge · Auszug x  y";'));
 }
 
 console.log('\n[6 Kaution]');
