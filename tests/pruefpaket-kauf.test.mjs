@@ -189,6 +189,8 @@ check('Route /pruefpaket in App.tsx (lazy) und als statische Seite (routen-seite
 const seite = lies('src/pages/PruefpaketKaufen.tsx');
 check('Einstiegsseite: Anmeldung über die Abo-Seite jeder Prüf-App, Sandbox wird weitergereicht', /to=\{`\/app\/\$\{a\.id\}\/abo\$\{zusatz\}`\}/.test(seite) && /modus === 'sandbox' \? '\?kasse=sandbox'/.test(seite));
 check('kein Play-Link mit Herkunft im Dashboard (UTM nur auf den Webseiten)', !/referrer=/.test(weg + seite));
+const ohnePlay = R.SUITE_APPS.filter((a) => !P.playAdresse(a)).map((a) => a.name);
+check('jede der 9 Prüf-Apps hat einen Play-Link (Einstiegsseite + Abo-Seite; SchutzDex = com.safedex.app)', ohnePlay.length === 0 && R.getApp('schutzdex')?.playId === 'com.safedex.app', ohnePlay);
 // Preise wie live (Landing-Baukasten, wenn vorhanden)
 const suiteJs = 'C:/Users/2easy/Desktop/dexware-suite/landing-system/suite.js';
 if (existsSync(suiteJs)) {

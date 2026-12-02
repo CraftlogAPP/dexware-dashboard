@@ -5438,12 +5438,36 @@ input {
   border-radius: 8px;
 }
 @media (max-width: 520px) {
+  /* minmax(0, 1fr): sonst setzt der Inhalt (Symbol + Name + Pfeil) die Spaltenbreite, und die rechte Spalte ragt am Handy über die
+     Karte hinaus (390 px). Pfeil weg, Symbol kleiner — die ganze Kachel ist ohnehin der Link. */
   .pp-kaufen .pp-apps {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pp-kaufen .pp-app {
+    gap: 8px;
+    padding: 10px;
+  }
+  .pp-kaufen .pp-app img {
+    width: 30px;
+    height: 30px;
+  }
+  .pp-kaufen .pp-app span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pp-kaufen .pp-app .i {
+    display: none;
   }
   .kaufweg-knoepfe .btn {
     width: 100%;
     justify-content: center;
+  }
+}
+@media (max-width: 359px) {
+  .pp-kaufen .pp-apps {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

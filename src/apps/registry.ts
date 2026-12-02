@@ -245,6 +245,7 @@ export const APPS: AppConfig[] = [
     emoji: '🦺',
     theme: { accent: '#3B82F6', onAccent: '#ffffff', bg: '#090e1a' },
     landingUrl: 'https://schutzdex.dexware.app',
+    playId: 'com.safedex.app', // Paketname aus der Zeit vor der Umbenennung (wie Landing apps/schutzdex.js)
     revenueCat: 'goog_bFUROrBgFYMKMKDFIJYmvCSMcrT',
     webSignup: true,
     supabase: {
