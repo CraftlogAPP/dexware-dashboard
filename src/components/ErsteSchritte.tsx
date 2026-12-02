@@ -40,7 +40,10 @@ export function ErsteSchritte({ adapter, stock, first }: { adapter: ErsteSchritt
   const inVorOrt = useContext(PruefCtx) !== null;
   const orgId = orgCtx?.org.id ?? '';
   const owner = orgCtx?.role === 'owner' && !inVorOrt;
-  const [hidden, setHidden] = useState(() => readHidden(localStore(), app.id, orgId));
+  // Bei jedem Rendern neu lesen: beim ersten Rendern ist der Betrieb oft noch nicht geladen (orgId leer) – ein nur
+  // einmal gelesener Wert blieb dann „nicht ausgeblendet“, und die Karte kam trotz „Ausblenden“ immer wieder.
+  const [hiddenNow, setHidden] = useState(false);
+  const hidden = hiddenNow || (orgId !== '' && readHidden(localStore(), app.id, orgId));
   const newOrg = isNewOrg(orgCtx?.org.created_at);
   const team = adapter.teamTo !== null;
   const need = needsMembers({ owner, hidden, team, stock, first, newOrg });
