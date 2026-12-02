@@ -39,12 +39,12 @@ function verschoben(d: HeuteNacht, ms: number): HeuteNacht {
     glaette: d.glaette ? { ...d.glaette, phasen: d.glaette.phasen.map((p) => ({ ...p, von: s(p.von), bis: s(p.bis) })) } : null,
   };
 }
-/** Lage-Satz wie der Server („Trocken, Tiefstwert ca. −12 °C gegen 05:00.“) aus den ersten 12 Stunden. */
+/** Lage-Satz wie der Server („Kein Niederschlag, Tiefstwert ca. −12 °C gegen 05:00.“) aus den ersten 12 Stunden. */
 function trockenSatz(d: HeuteNacht, zusatz = ''): string {
   const z = d.stunden.slice(0, 12).filter((x) => x.t !== null);
   const m = z.reduce((a, b) => ((b.t as number) < (a.t as number) ? b : a), z[0]);
   const t = Math.round(m.t as number);
-  return `Trocken, Tiefstwert ca. ${t < 0 ? '−' : ''}${Math.abs(t)} °C gegen ${uhrzeit(Date.parse(m.ts), TZ)}${zusatz}.`;
+  return `Kein Niederschlag, Tiefstwert ca. ${t < 0 ? '−' : ''}${Math.abs(t)} °C gegen ${uhrzeit(Date.parse(m.ts), TZ)}${zusatz}.`;
 }
 /** Stufe 2: Probe + Lage-Art + Änderungen je Zustand (bestand, tauen, neuschnee, reif-klar, plus) */
 function stufe2(zustand: string): { d: HeuteNacht; jetzt: number; ops: HnOp[] | null } {
@@ -213,7 +213,7 @@ function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: numbe
     case 'gruen':
       d.stunden = d.stunden.map((s) => ({ ...s, ampel: 0, art: 'trocken', mm: 0, schnee_cm: null, t: (s.t ?? 0) + 4 }));
       d.ampel_gesamt = 0;
-      d.lage = { satz: 'Trocken, Tiefstwert ca. 2 °C gegen 06:00.', betroffen_orte: '0 von 3' };
+      d.lage = { satz: 'Kein Niederschlag, Tiefstwert ca. 2 °C gegen 06:00.', betroffen_orte: '0 von 3' };
       d.je_ort = d.je_ort.map((o) => ({ ...o, ampel: 0 }));
       d.amtlich = [];
       d.morgen = { ...d.morgen, erwartet: 'nein', grund: null };
@@ -256,7 +256,7 @@ function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: numbe
       d.stand_at = '2026-11-26T15:57:00Z';
       d.stunden = d.stunden.map((s, i) => (i < 12 ? { ...s, ampel: 0, art: 'trocken', mm: 0, schnee_cm: null } : s));
       d.ampel_gesamt = 0;
-      d.lage = { satz: 'Trocken, Tiefstwert ca. −1 °C gegen 04:00.', betroffen_orte: '0 von 3' };
+      d.lage = { satz: 'Kein Niederschlag, Tiefstwert ca. −1 °C gegen 04:00.', betroffen_orte: '0 von 3' };
       d.je_ort = d.je_ort.map((o) => ({ ...o, ampel: 0 }));
       d.amtlich = [];
       d.morgen = { ...d.morgen, erwartet: 'ja', grund: 'Schneefall ab ca. 06:00, bis 10:00 ca. 1–3 cm' };
@@ -330,7 +330,7 @@ function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: numbe
         grund: null,
       }));
       d.ampel_gesamt = 1;
-      d.lage = { satz: 'Trocken, Tiefstwert ca. −2 °C gegen 21:00 – Reif möglich.', betroffen_orte: null };
+      d.lage = { satz: 'Kein Niederschlag, Tiefstwert ca. −2 °C gegen 21:00 – Reif möglich.', betroffen_orte: null };
       d.gebiet = { ...d.gebiet, spanne_km: 4 };
       d.je_ort = [1, 2, 3, 4].map((n) => ({ art: 'objekt', ref_id: `d0000000-0000-4000-8000-00000000000${n}`, ampel: 1, grund: null }));
       d.amtlich = [];

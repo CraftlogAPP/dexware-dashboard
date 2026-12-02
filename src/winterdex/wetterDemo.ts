@@ -354,7 +354,7 @@ export const HN_PROBE: unknown = {
 export const HN_PROBE_DE: unknown = {
  "v": 1,
  "lage": {
-  "satz": "Trocken, Tiefstwert ca. −4 °C gegen 22:00 – Reif möglich.",
+  "satz": "Kein Niederschlag, Tiefstwert ca. −4 °C gegen 22:00 – Reif möglich.",
   "betroffen_orte": "1 von 1"
  },
  "gebiet": {
@@ -1835,7 +1835,7 @@ export const HN_PROBE_FROST: unknown = {
   ],
   "ampel_gesamt": 1,
   "lage": {
-    "satz": "Trocken, Tiefstwert ca. −12 °C gegen 05:00 – Reif möglich.",
+    "satz": "Kein Niederschlag, Tiefstwert ca. −12 °C gegen 05:00 – Reif möglich.",
     "betroffen_orte": "4 von 4"
   },
   "morgen": {
@@ -2184,7 +2184,7 @@ export const HN_PROBE_FROST_VORHER: unknown = {
   ],
   "ampel_gesamt": 1,
   "lage": {
-    "satz": "Trocken, Tiefstwert ca. −12 °C gegen 05:00 – Reif möglich.",
+    "satz": "Kein Niederschlag, Tiefstwert ca. −12 °C gegen 05:00 – Reif möglich.",
     "betroffen_orte": "4 von 4"
   },
   "morgen": {

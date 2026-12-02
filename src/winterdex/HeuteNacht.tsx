@@ -444,7 +444,7 @@ function Spalten({ spalten, stunden, tz, art, jetzt, kern, glaette }: { spalten:
   const raster = { gridTemplateColumns: `repeat(${spalten.length}, minmax(0, 1fr))` };
   return (
     <div className={`hn-zeit hn-${art}`} aria-hidden="true">
-      <p className="hn-zeit-titel">{`Nächste ${n} Std.${trocken ? ' trocken' : ''}`}</p>
+      <p className="hn-zeit-titel">{`Nächste ${n} Std.${trocken ? ' ohne Niederschlag' : ''}`}</p>
       <div className="hn-raster" onPointerLeave={(e) => e.pointerType === 'mouse' && setTipp(null)}>
         <div className="hn-streifen" style={raster}>
           {spalten.map((s, i) => {
