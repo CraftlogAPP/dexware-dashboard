@@ -52,7 +52,12 @@ const TOKEN_RE = /^[A-Za-z0-9_-]{32}$/;
 
 /** Schlüssel aus dem Adress-Anhang („#Ab3…“, auch „#k=Ab3…“). null = fehlt/kaputt. */
 export function tokenAusHash(hash: string): string | null {
-  const roh = decodeURIComponent((hash ?? '').replace(/^#/, '').trim()).replace(/^k=/, '');
+  let roh: string;
+  try {
+    roh = decodeURIComponent((hash ?? '').replace(/^#/, '').trim()).replace(/^k=/, '');
+  } catch {
+    return null; // kaputtes „%“ (abgeschnittener Link) → „Link unvollständig“ statt Fehlerseite
+  }
   return TOKEN_RE.test(roh) ? roh : null;
 }
 
@@ -106,6 +111,8 @@ export async function ladeNachweis(
       referrerPolicy: 'no-referrer',
       cache: 'no-store',
       credentials: 'omit',
+      // hängendes Netz: nach 20 s „Fehler, erneut versuchen“ statt endlos „Nachweise werden geladen …“
+      signal: typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(20_000) : undefined,
     });
     const body = await r.json().catch(() => null);
     return antwortLesen(r.status, body);
