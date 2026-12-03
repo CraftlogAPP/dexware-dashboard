@@ -26,6 +26,7 @@ import { AusgabenPage } from './pages/Ausgaben';
 import { VerlaufPage } from './pages/Verlauf';
 import { AboPage } from './pages/Abo';
 import { einzelKonfig } from '../lib/einzelKasse';
+import { LegalLinks } from '../components/LegalLinks';
 import './wechselzeit.css';
 
 /** Hell/Dunkel wie das Gerät (die App macht es genauso) — ohne Umschalter, damit es einfach bleibt. */
@@ -255,6 +256,9 @@ function Shell() {
       </nav>
       <main className="app-main wz-main">
         <Outlet />
+        {/* Kauf im Browser: „Verträge hier kündigen“ (§ 312k BGB) unter jeder Seite des Bereichs – auch am Handy, wo die
+            Navi-Fußzeile ausgeblendet ist. Ziel ist die Bestätigungsseite der App-Website. */}
+        {kaufen && <LegalLinks base={app.landingUrl} kuendigen={`${app.landingUrl}/kuendigen.html`} />}
       </main>
     </div>
   );

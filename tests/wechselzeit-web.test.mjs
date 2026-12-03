@@ -117,6 +117,9 @@ console.log('\n[4 Familie Pro]');
     /<Route path="abo" element=\{<NurEltern><AboPage \/><\/NurEltern>\} \/>/.test(bereich) && /const kaufen = !!einzelKonfig\(app\.id, \{ env: import\.meta\.env, search \}\);/.test(bereich) && /\{kaufen && \(\s*<NavLink to=\{`\$\{base\}\/abo`\}>/.test(bereich));
   check('Familie Pro im Browser: keine Kasse, wenn Familie Pro schon läuft (egal welcher Elternteil) oder nicht prüfbar; Rechtstexte + Kündigungsseite der App-Website',
     /sperre=\{\s*pro === true \?/.test(abo) && /: pro === null \?/.test(abo) && /recht=\{\{ agb: `\$\{app\.landingUrl\}\/agb\.html`/.test(abo) && /kuendigen=\{`\$\{app\.landingUrl\}\/kuendigen\.html`\}/.test(abo) && /fuer="eure Familie"/.test(abo));
+  check('Kauf im Browser: „Verträge hier kündigen“ (§ 312k) unter jeder Seite des Bereichs, nur mit Schalter, Ziel kuendigen.html der App-Website',
+    /\{kaufen && <LegalLinks base=\{app\.landingUrl\} kuendigen=\{`\$\{app\.landingUrl\}\/kuendigen\.html`\} \/>\}\s*<\/main>/.test(bereich) && /<Outlet \/>/.test(bereich));
+  check('Kündigungs-Link im Gesetzeswortlaut „Verträge hier kündigen“', /Verträge hier kündigen/.test(quelle('src/components/LegalLinks.tsx')) && /Verträge hier kündigen/.test(quelle('src/components/EinzelKaufseite.tsx')) && !/Vertrag hier kündigen/.test(quelle('src/components/LegalLinks.tsx') + quelle('src/components/EinzelKaufseite.tsx')));
 }
 
 console.log('\n[5 Server-Wege wie die App]');
