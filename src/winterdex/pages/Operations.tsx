@@ -23,7 +23,7 @@ import {
 } from '../../components/form';
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { gritLabel, propertyNameMap, quelleFuer, weatherLabel } from '../labels';
-import { ACTION_LABELS, AUSFUEHRUNG_LABELS, AUSFUEHRUNGEN, ausfuehrungText, leseAusfuehrung, type Operation, type OperationAction } from '../types';
+import { ACTION_LABELS, AUSFUEHRUNG_HILFE, AUSFUEHRUNG_LABELS, AUSFUEHRUNGEN, ausfuehrungText, leseAusfuehrung, type Operation, type OperationAction } from '../types';
 import { nachtragBeispiel } from '../streumittel';
 import { useStreumittelAus } from '../einsatz/useStreumittel';
 
@@ -119,7 +119,7 @@ export function Operations() {
     };
   }
 
-  /** Excel-Liste zum Abrechnen: Einzelliste, Summen je Objekt (Stunden je Maßnahme, Hand/Maschine), Streumittel, Stornos getrennt. */
+  /** Excel-Liste zum Abrechnen: Einzelliste, Summen je Objekt (Objekteinsätze, Stunden je Maßnahme, Hand/Gerät/Fahrzeug), je Mitarbeiter, Streumittel, Stornos getrennt. */
   async function exportExcel() {
     const { input, name } = await exportDaten();
     await saveSheets(name, `WinterDex Einsatzliste ${periodLabel(input.period)}`, operationSheets(input));
@@ -210,7 +210,7 @@ export function Operations() {
                     label: 'Ausführung',
                     kind: 'select' as const,
                     options: AUSFUEHRUNGEN.map((a) => ({ value: a, label: AUSFUEHRUNG_LABELS[a] })),
-                    hint: 'Beides gemacht? Dann zwei Einsätze nachtragen – einen für Hand, einen für Maschine.',
+                    hint: AUSFUEHRUNG_HILFE,
                   },
                 ]
               : []),

@@ -49,7 +49,7 @@ export interface OperationRow {
   performed_by: string;
   performer_name: string | null;
   created_at: string;
-  /** Hand/Maschine (optional, NACHTRAG-AUSFUEHRUNG-2026-12-03) — nur gesendet, wenn angegeben; ältere Sicherungen ohne */
+  /** Hand/Gerät/Fahrzeug (optional, NACHTRAG-AUSFUEHRUNG-2026-12-03) — nur gesendet, wenn angegeben; ältere Sicherungen ohne */
   ausfuehrung?: Ausfuehrung | null;
 }
 
@@ -225,7 +225,7 @@ export function supabaseBackend(
     async insertOperation(row, photoUrls) {
       const full: Record<string, unknown> = { ...row, photo_urls: photoUrls };
       const ins = (r: Record<string, unknown>) => withTimeout(sb.from('operation').insert(r), 30000);
-      // Hand/Maschine: Datenbank ohne die Spalte → ohne sie erneut, Angabe in der Notiz (api.ts insertMitAusfuehrung)
+      // Hand/Gerät/Fahrzeug: Datenbank ohne die Spalte → ohne sie erneut, Angabe in der Notiz (api.ts insertMitAusfuehrung)
       let { error } = await insertMitAusfuehrung(ins, full);
       // Datenbank noch ohne GPS-Prüfnachweis-Spalten: ohne sie speichern (Nachweis nie blockieren) — wie die App.
       if (error && missingColumn(error)) {

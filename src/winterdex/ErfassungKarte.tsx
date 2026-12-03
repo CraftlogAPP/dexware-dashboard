@@ -1,5 +1,5 @@
 // Karte „Erfassung beim Einsatz“ (WinterDex, Team-Seite unter „Betrieb“, auch im Außendienst unter Mehr → Team): Inhaber und
-// Verwalter schalten „Hand / Maschine abfragen“ für den ganzen Betrieb an (Standard aus, 03.12.2026). Regeln und Texte:
+// Verwalter schalten „Hand / Gerät / Fahrzeug abfragen“ für den ganzen Betrieb an (Standard aus, 03.12.2026). Regeln und Texte:
 // erfassung.ts. Gleiche Bauart wie StreumittelKarte.tsx.
 // Ohne Server-Update (Spalte org.ausfuehrung_abfragen bzw. RPC set_ausfuehrung_abfragen fehlt): Karte mit Hinweis statt
 // Fehler, beim Erfassen wird nicht gefragt. Mitarbeiter sehen die Karte nicht (sie ändern nichts).
@@ -54,11 +54,11 @@ export function ErfassungKarte({ client, orgId, darf }: { client: SupabaseClient
           className={`ez-chip sm-chip${an ? ' on' : ' sm-aus'}`}
           aria-pressed={an}
           disabled={busy || ohneServer}
-          title={an ? 'Nicht mehr nach Hand / Maschine fragen' : 'Beim Erfassen nach Hand / Maschine fragen'}
+          title={an ? 'Nicht mehr nach Hand / Gerät / Fahrzeug fragen' : 'Beim Erfassen nach Hand / Gerät / Fahrzeug fragen'}
           onClick={() => void umschalten()}
         >
           {an && <Check className="i" aria-hidden />}
-          Hand / Maschine abfragen
+          Hand / Gerät / Fahrzeug abfragen
         </button>
       </div>
       {ohneServer ? (

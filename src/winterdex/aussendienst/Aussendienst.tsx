@@ -44,7 +44,7 @@ export function Aussendienst() {
   // ausgeblendete Streumittel (Team-Seite) beim Zurückkehren in den Tab still nachladen — das Handy-Fenster bleibt oft lange offen
   const nachladeClient = useAppAuthOptional()?.client ?? null;
   useStreumittelNachladen(nachladeClient, orgId);
-  // genauso „Hand / Maschine abfragen“ (Team-Seite → Erfassung beim Einsatz)
+  // genauso „Hand / Gerät / Fahrzeug abfragen“ (Team-Seite → Erfassung beim Einsatz)
   useAusfuehrungAbfragenNachladen(nachladeClient, orgId);
   const { pathname } = useLocation();
   const rest = pathname.slice(base.length);

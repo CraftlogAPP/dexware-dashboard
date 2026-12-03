@@ -1,5 +1,5 @@
-// Betriebs-Einstellung „Erfassung beim Einsatz“ (03.12.2026): „Hand oder Maschine?“ beim Erfassen fragen — für Betriebe,
-// die nach Stunden mit Gerätezuschlag abrechnen. Standard aus: alle anderen sehen das Einsatz-Formular wie bisher.
+// Betriebs-Einstellung „Erfassung beim Einsatz“ (03.12.2026): „Hand, Gerät oder Fahrzeug?“ beim Erfassen fragen — für
+// Betriebe, die nach Stunden mit Zuschlag je Arbeitsmittel abrechnen. Standard aus: alle anderen sehen das Einsatz-Formular wie bisher.
 // Gilt für den ganzen Betrieb; Inhaber und Verwalter schalten auf der Team-Seite um (ErfassungKarte.tsx), App, Dashboard
 // und Außendienst fragen nur dann. Gespeicherte Angaben bleiben überall sichtbar, auch wenn die Frage wieder aus ist.
 // Server (NACHTRAG-AUSFUEHRUNG-2026-12-03.sql im WinterDex-Repo): Spalte org.ausfuehrung_abfragen boolean (Standard false),
@@ -33,14 +33,14 @@ export type ErfassungErgebnis =
   | { art: 'fehler'; text: string };
 
 export const TEXT_ERFASSUNG_ERKLAERUNG =
-  'Für die Abrechnung nach Gerät: Beim Erfassen eines Einsatzes wird gefragt, ob von Hand oder mit Maschine gearbeitet wurde – für alle im Team, in der App und im Browser. Die Excel-Liste summiert dann die Stunden Hand und Maschine je Objekt.';
+  'Für die Abrechnung nach Arbeitsmittel: Beim Erfassen eines Einsatzes wird gefragt, ob von Hand, mit einem Gerät (z. B. Schneefräse) oder mit einem Fahrzeug (z. B. Räumschild) gearbeitet wurde – für alle im Team, in der App und im Browser. Die Excel-Liste summiert dann die Stunden je Objekt und je Mitarbeiter.';
 export const TEXT_ERFASSUNG_SERVER_UPDATE =
-  '„Hand / Maschine abfragen“ kommt mit dem nächsten Server-Update. Bis dahin wird beim Erfassen nicht gefragt.';
+  '„Hand / Gerät / Fahrzeug abfragen“ kommt mit dem nächsten Server-Update. Bis dahin wird beim Erfassen nicht gefragt.';
 export const TEXT_ERFASSUNG_KEINE_RECHTE = 'Nur Inhaber oder Verwalter können das ändern.';
 
 /** Stand in einem Satz (unter dem Schalter) */
 export function erfassungStand(an: boolean): string {
-  return an ? 'An – beim Erfassen erscheint „Hand / Maschine“.' : 'Aus – beim Erfassen wird nicht gefragt.';
+  return an ? 'An – beim Erfassen erscheint „Hand / Gerät / Fahrzeug“.' : 'Aus – beim Erfassen wird nicht gefragt.';
 }
 
 /** Antwort von set_ausfuehrung_abfragen auswerten (Fehler des Aufrufs oder {ok, an} / {fehler}). */

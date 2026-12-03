@@ -29,7 +29,7 @@ export interface FormValues {
   unitTouched: boolean;
   performerName: string;
   notes: string;
-  /** Hand/Maschine — nur beim Objekt-Einsatz (nicht bei Fahrten); ältere Entwürfe ohne = nicht angegeben */
+  /** Hand/Gerät/Fahrzeug — nur beim Objekt-Einsatz (nicht bei Fahrten); ältere Entwürfe ohne = nicht angegeben */
   ausfuehrung?: Ausfuehrung | null;
 }
 

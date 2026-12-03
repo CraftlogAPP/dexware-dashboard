@@ -17,7 +17,7 @@ let gpsProof: boolean | null = null;
 // Kennzeichen „nachgetragen“ vom Server (NACHTRAG-PRUEFUNG-2026-11-21.sql: kein GPS-Beginn und Eingang mehr als 15 Min.
 // nach dem Ende). Nur mitladen, wenn die Datenbank die Spalte schon hat — sonst schlüge jede Abfrage fehl.
 let nachtragCol: boolean | null = null;
-// Ausführung Hand/Maschine (NACHTRAG-AUSFUEHRUNG-2026-12-03.sql) — wie „nachgetragen“ nur mitladen, wenn die Spalte da ist
+// Ausführung Hand/Gerät/Fahrzeug (NACHTRAG-AUSFUEHRUNG-2026-12-03.sql) — wie „nachgetragen“ nur mitladen, wenn die Spalte da ist
 let ausfCol: boolean | null = null;
 async function opCols(sb: SupabaseClient): Promise<string> {
   const [proof, nachtrag, ausf] = await Promise.all([
@@ -45,7 +45,7 @@ export const ausfuehrungFehlt = (e: { code?: string; message?: string } | null |
   !!e && (e.code === '42703' || e.code === 'PGRST204' || /does not exist|could not find/i.test(e.message ?? '')) && /ausfuehrung/.test(e.message ?? '');
 
 /**
- * Einsatz-Zeile einfügen; mit Angabe Hand/Maschine und Datenbank ohne die Spalte: ohne sie erneut, Angabe in die Notiz
+ * Einsatz-Zeile einfügen; mit Angabe Hand/Gerät/Fahrzeug und Datenbank ohne die Spalte: ohne sie erneut, Angabe in die Notiz
  * (der Einsatz ist danach unveränderlich — so geht sie nicht verloren). Gibt den Fehler des letzten Versuchs zurück.
  */
 export async function insertMitAusfuehrung(
@@ -291,7 +291,7 @@ export interface OperationInput {
   grit_amount: string | null;
   notes: string | null;
   performer_name: string | null;
-  /** Hand/Maschine (optional); nur gesendet, wenn angegeben */
+  /** Hand/Gerät/Fahrzeug (optional); nur gesendet, wenn angegeben */
   ausfuehrung?: Ausfuehrung | null;
   /** feste Kennung je Formular (Regel 1 zu Fund 45): ein zweites „Speichern“ nach verlorener Antwort legt nichts doppelt an */
   id?: string;

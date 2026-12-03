@@ -1,4 +1,4 @@
-// „Hand / Maschine abfragen“ des Betriebs für die Erfassung (erfassung.ts) — gleiche Bauart wie useStreumittel.ts:
+// „Hand / Gerät / Fahrzeug abfragen“ des Betriebs für die Erfassung (erfassung.ts) — gleiche Bauart wie useStreumittel.ts:
 // Grundlage ist die org-Abfrage des Betriebs-Kontexts (select('*') liest ausfuehrung_abfragen mit, sobald die Spalte da ist);
 // ohne Betrieb (Beispieldaten) oder ohne Server-Update: null → nicht fragen.
 // Neuer als der Betriebs-Kontext ist der Stand hier im Speicher: nach dem Speichern auf der Team-Seite
@@ -29,7 +29,7 @@ export function merkeAusfuehrungAbfragen(orgId: string, an: boolean): void {
   hoerer.forEach((f) => f());
 }
 
-/** Fragt der eigene Betrieb „Hand / Maschine“? null = Server-Update fehlt bzw. kein Betrieb (dann nie fragen). */
+/** Fragt der eigene Betrieb „Hand / Gerät / Fahrzeug“? null = Server-Update fehlt bzw. kein Betrieb (dann nie fragen). */
 export function useAusfuehrungAbfragen(): boolean | null {
   const org = useOrgOptional()?.data?.org;
   useSyncExternalStore(abonnieren, lesen, lesen);

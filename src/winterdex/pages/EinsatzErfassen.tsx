@@ -8,7 +8,7 @@ import { useUnsavedGuard } from '../../components/ui';
 import { Modal } from '../../components/form';
 import { fmtDateTime, fmtTime } from '../../lib/format';
 import { quelleFuer, weatherLabel } from '../labels';
-import { ACTION_LABELS, AUSFUEHRUNG_LABELS, AUSFUEHRUNGEN, leseAusfuehrung, type Property, type WeatherSnapshot } from '../types';
+import { ACTION_LABELS, AUSFUEHRUNG_HILFE, AUSFUEHRUNG_LABELS, AUSFUEHRUNGEN, leseAusfuehrung, type Property, type WeatherSnapshot } from '../types';
 import {
   ACTIONS,
   GRIT_UNITS,
@@ -71,7 +71,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
   const streumittelAus = useStreumittelAus();
   const [form, setForm] = useState<FormValues>(() => initialForm(getPerformerName(userId), startStreumittel(streumittelAus)));
   const [photos, setPhotos] = useState<string[]>([]);
-  // Ausführung Hand/Maschine (03.12.2026): nur wenn der Betrieb die Frage eingeschaltet hat (Team-Seite → Erfassung beim
+  // Ausführung Hand/Gerät/Fahrzeug (03.12.2026): nur wenn der Betrieb die Frage eingeschaltet hat (Team-Seite → Erfassung beim
   // Einsatz, Standard aus — alle anderen sehen das Formular wie bisher) UND die Datenbank die Spalte nicht sicher NICHT hat
   // (undefined = Abfrage läuft → noch nicht zeigen; null = unklar/offline → zeigen, Speichern hat einen Rückfall)
   const ausfAbfragen = useAusfuehrungAbfragen();
@@ -539,7 +539,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
             ))}
           </div>
           <p className="muted small" style={{ marginTop: 6 }}>
-            Beides gemacht? Dann zwei Einsätze anlegen – einen für Hand, einen für Maschine.
+            {AUSFUEHRUNG_HILFE}
           </p>
         </>
       )}
