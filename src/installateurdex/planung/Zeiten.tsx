@@ -81,7 +81,7 @@ interface Edit {
 const whereOf = (e: TimeEntry) => (e.site_id ? `site:${e.site_id}` : parseNote(e.note).place ? `place:${parseNote(e.note).place}` : '');
 
 export function Zeiten() {
-  const { data, ext, org, can, role } = useInst();
+  const { data, ext, org, can, role, app } = useInst();
   // „Zeiten aller“: Inhaber, Stellvertreter oder Recht „zeiten“ (NACHTRAG-TEAMRECHTE) — sonst nur die eigenen
   const allTimes = can('zeiten');
   const [month, setMonth] = useState(() => {
@@ -118,13 +118,19 @@ export function Zeiten() {
   return (
     <>
       <div className="idx-head">
-        <h1>Zeiten</h1>
+        <h1>Zeiten (alt)</h1>
+      </div>
+      {/* Alex 01.12.2026: AngebotDex wird schlanker — die Stempeluhr gibt es nicht mehr. Vorhandene Zeiten bleiben lesbar,
+          korrigierbar und exportierbar (Bestand nie verlieren). */}
+      <div className="info-box">
+        Die Stempeluhr ist nicht mehr Teil von {app.name}. Hier findest du die bisher erfassten Zeiten – ansehen, korrigieren und als
+        Datei exportieren geht weiter, neue Zeiten kommen nicht mehr dazu.
       </div>
       <p className="muted" style={{ marginTop: 6 }}>
         Das Zeitbuch aus der App: je Block Kunde oder Ort, Tätigkeit und Pause. Arbeitszeit = Dauer ohne Pausen, die Fahrt zum Kunden zählt mit.{' '}
         {allTimes
           ? 'Du siehst alle im Betrieb und kannst Einträge korrigieren — jede Korrektur wird vermerkt.'
-          : 'Du siehst deine eigenen Zeiten. Stempeln und korrigieren (bis 7 Tage zurück) geht in der App; ältere Einträge korrigiert der Inhaber.'}{' '}
+          : 'Du siehst deine eigenen Zeiten; korrigieren kann sie der Inhaber.'}{' '}
         {/* NACHTRAG-ZEIT-NACHREICHEN (Runde 2): Mitarbeiter reichen höchstens 60 Tage zurück nach; ältere werden nicht übertragen */}
         {`Zu spät übertragene Zeiten nimmt der Server bis ${NACHREICHEN_MAX_TAGE} Tage nach Beginn an und kennzeichnet sie mit „nachgereicht am …“; Zeiten ${ZU_ALT_NACHREICHEN_TEXT}`}
       </p>

@@ -21,7 +21,7 @@ import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { fetchOperationsBetween } from '../../winterdex/api';
 import { fetchOrgPro } from '../../winterdex/pro';
 import { useOd } from '../context';
-import { dayOf } from '../turnus';
+import { maengelImZeitraum } from '../nachweisRegeln';
 import {
   heute,
   passendesWinterdexObjekt,
@@ -189,9 +189,11 @@ function Formular({ wd }: { wd: WdZustand }) {
           winter ? winter.quelle.einsaetze(winter.objekt.id, abIso, bisVorIso, mitFotos) : Promise.resolve(null),
           winter ? winter.quelle.pro() : Promise.resolve(true),
         ]);
-        // Mängel wie im Nachweis-PDF von ObjektDex: offene + im Zeitraum gemeldete
-        const ds = defects.filter(
-          (d) => d.property_id === prop.id && (d.status === 'open' || (dayOf(d.created_at) >= per.from && dayOf(d.created_at) <= per.to)),
+        // Mängel wie im PDF-Nachweis der App (ReportScreen): offen und bis zum Ende gemeldet, oder im Zeitraum gemeldet/erledigt
+        const ds = maengelImZeitraum(
+          defects.filter((d) => d.property_id === prop.id),
+          per.from,
+          per.to,
         );
         const [opPhotos, defectPhotos] = mitFotos
           ? await Promise.all([

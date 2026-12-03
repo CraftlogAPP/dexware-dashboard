@@ -124,7 +124,9 @@ console.log('\n[4] Kauf im Browser (Paddle): Paket + Kombi');
   check('bisherige Einstellung (nur Pro) unverändert', JSON.stringify(KASSE.kasseKonfig({ live: { rcKey: 'pdl_x', offering: 'web_pro_live' } }, {})) === JSON.stringify({ modus: 'live', rcKey: 'pdl_x', offering: 'web_pro_live' }));
   // Abo-Seite
   const abo = liesWeb('src/components/AboPage.tsx');
-  check('Abo-Seite: bisherige Pro-Kasse nur mit Pro-Angebot (ObjektDex zeigt dort weiter die Kacheln)', /\(kasse\?\.offering && proOffer && onGekauft \?/.test(abo) && /kasseAn: !!kasse\?\.offering/.test(abo));
+  check('Abo-Seite: bisherige Pro-Kasse nur mit Pro-Angebot (ObjektDex zeigt dort weiter die Kacheln)', /\(kasse\?\.offering && proOffer && onGekauft \?/.test(abo) && /kasseAn: \(\(!!kasse\?\.offering && !!proOffer\)/.test(abo));
+  check('Kauf-Bestätigung je Kasse über die passende Berechtigung (Paket ganzjahr, Kombi kombi bzw. kombi_objektdex — nie pro)',
+    /berechtigung="ganzjahr"/.test(liesWeb('src/components/GanzjahrKasse.tsx')) && /berechtigung=\{appId === 'objektdex' \? 'kombi_objektdex' : 'kombi'\}/.test(liesWeb('src/components/GanzjahrKasse.tsx')));
   check('Abo-Seite: Paket/Kombi nur mit darfKaufen + Betrieb ohne Pro klar + nicht direkt nach einem Kauf', /!kaufFertig && kasse && \(kasse\.paket \|\| kasse\.kombi\) && onGekauft && dexId && email && kasseBetriebKlar &&\s*darfKaufen\(/.test(abo));
   const gk = liesWeb('src/components/GanzjahrKasse.tsx');
   check('Karte: Kombi zeigt nur das vom Server erlaubte Paket (nurPakete), Danke-Text nennt das Produkt', /nurPakete=\{\[KOMBI_WEB_PAKET\[a\.kombi\]\]\}/.test(gk) && /produkt=/.test(gk));

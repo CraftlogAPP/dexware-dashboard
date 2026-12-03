@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDate, fmtDateTime } from '../../lib/format';
+import { datenBild, oeffneDatenBild } from '../../lib/datenBild';
 import { deleteDocument, fetchDocument, fetchProjects } from '../api';
 import { DocumentDialog } from '../dialogs';
 import { TypeBadge } from '../badges';
@@ -36,7 +37,7 @@ export function DocumentDetail() {
           ? projects.find((p) => p.id === d.projectId)
           : undefined;
         const imageSrc = d.imageBase64
-          ? `data:image/jpeg;base64,${d.imageBase64}`
+          ? datenBild(d.imageBase64)
           : null;
 
         return (
@@ -137,15 +138,6 @@ export function DocumentDetail() {
               </>
             )}
 
-            {a?.recommendation && (
-              <>
-                <div className="section-head">
-                  <h2>Empfehlung</h2>
-                </div>
-                <div className="card">{a.recommendation}</div>
-              </>
-            )}
-
             {d.notes && (
               <>
                 <div className="section-head">
@@ -159,7 +151,7 @@ export function DocumentDetail() {
               <h2>Dokument-Scan</h2>
             </div>
             {imageSrc ? (
-              <a href={imageSrc} target="_blank" rel="noreferrer">
+              <a href={imageSrc} target="_blank" rel="noreferrer" onClick={(e) => oeffneDatenBild(e, imageSrc)}>
                 <img
                   src={imageSrc}
                   alt={d.title}

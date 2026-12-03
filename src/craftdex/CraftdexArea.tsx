@@ -1,5 +1,5 @@
 import { NavLink, Outlet, Route, Routes } from 'react-router-dom';
-import { CreditCard, Hammer, LayoutDashboard } from 'lucide-react';
+import { CreditCard, Hammer, LayoutDashboard, MessageSquare } from 'lucide-react';
 import type { AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
 import { useAppAuth } from '../auth/AppAuthContext';
@@ -7,6 +7,8 @@ import { AboPage } from '../components/AboPage';
 import { Overview } from './pages/Overview';
 import { Projects } from './pages/Projects';
 import { ProjectDetail } from './pages/ProjectDetail';
+import { FeedbackForm } from '../components/FeedbackForm';
+import { ZENTRAL_FEEDBACK_FREI, zentralImMenue } from '../lib/feedbackZentral';
 
 // CraftDex ist Single-User (kein Betrieb/Team/OrgGate): nach dem Login
 // hängen alle Projekte direkt am Konto.
@@ -19,6 +21,8 @@ export function CraftdexArea({ app }: { app: AppConfig }) {
           <Route path="auftraege" element={<Projects />} />
           <Route path="auftraege/:id" element={<ProjectDetail />} />
           <Route path="abo" element={<AboPage />} />
+          {/* „Fehler melden“ über app-feedback: vorbereitet — Seite nur im Dev-Server, bis ZENTRAL_FEEDBACK_FREI (lib/feedbackZentral.ts) */}
+          {(ZENTRAL_FEEDBACK_FREI || import.meta.env.DEV) && <Route path="rueckmeldung" element={<FeedbackForm zentral />} />}
         </Route>
       </Routes>
     </AppArea>
@@ -37,8 +41,11 @@ function Shell() {
         <NavLink to={base} end>
           <LayoutDashboard className="i" aria-hidden /> Übersicht
         </NavLink>
-        <NavLink to={`${base}/auftraege`}><Hammer className="i" aria-hidden /> Aufträge</NavLink>
+        <NavLink to={`${base}/auftraege`}><Hammer className="i" aria-hidden /> Projekte</NavLink>
         <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
+        {zentralImMenue(app.id) && (
+          <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden /> Fehler melden</NavLink>
+        )}
         <div className="nav-footer">
           {session && (
             <>

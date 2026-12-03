@@ -61,7 +61,14 @@ export function SollIst() {
         </LoadGuard>
       </div>
       <LoadGuard state={state}>
-        {({ chosen, rows, services }) => (
+        {({ chosen, rows, services }) =>
+          chosen.length === 0 ? (
+            // Leerzustand mit Weg statt leerer Seite (Qualitätsrunde 01.12.2026)
+            <div className="card empty">
+              Noch keine aktiven Objekte – Soll/Ist entsteht aus den Leistungen je Objekt.{' '}
+              <Link to={`${base}/objekte`}>Zu den Objekten</Link>
+            </div>
+          ) : (
           <div className="od-sollist-grid">
             {chosen.map((p, i) => {
               const r = rows[i] ?? [];
@@ -103,7 +110,8 @@ export function SollIst() {
               );
             })}
           </div>
-        )}
+          )
+        }
       </LoadGuard>
     </>
   );

@@ -1,0 +1,117 @@
+// KOPIE aus Mietzeuge/mobile/src/lib/deposit.ts (Stand 02.12.2026, Mietzeuge e10a499) — gleiche Regeln/Texte wie die App, nur dort ändern und hierher kopieren.
+// Mietzeuge — Kaution: Länderregeln (Richtwerte, keine Rechtsberatung), Zeitplan nach dem Auszug, Status.
+// Quellen (Stand 11/2026):
+//  DE: § 551 BGB (höchstens 3 Nettokaltmieten, Zahlung in 3 Raten möglich, getrennt + verzinst anzulegen).
+//      Rückgabe nach Rechtsprechung „nach angemessener Prüffrist“ — häufig 3 bis 6 Monate; ein Teil darf bis
+//      zur nächsten Betriebskostenabrechnung einbehalten werden.
+//  AT: § 16b MRG (im Anwendungsbereich des MRG): Kaution fruchtbringend anzulegen, nach Ende des Mietverhältnisses
+//      „unverzüglich“ samt Zinsen zurückzustellen, soweit nicht berechtigt zur Tilgung von Forderungen verwendet.
+//  CH: Art. 257e OR: Kaution auf Sperrkonto auf den Namen des Mieters, höchstens 3 Monatszinse (Wohnräume);
+//      macht der Vermieter innert 1 Jahr nach Mietende keinen Anspruch rechtlich geltend, kann der Mieter die
+//      Rückerstattung von der Bank verlangen.
+import type { Flat, Land } from '../types';
+import { addMonths, daysUntil, localDay, type Tone } from './util'; // (type-Import: Web-Build mit verbatimModuleSyntax)
+
+export interface DepositRule {
+  max: string;
+  returns: string;
+  /** Erinnerungen nach dem Auszug (Monate, Text) */
+  steps: { months: number; title: string; text: string }[];
+  source: string;
+}
+
+export function depositRule(land: Land): DepositRule {
+  if (land === 'AT') {
+    return {
+      max: 'Eine gesetzliche Obergrenze gibt es nicht; üblich sind bis zu 6 Monatsmieten.',
+      returns: 'Die Kaution ist nach dem Ende des Mietverhältnisses unverzüglich samt Zinsen zurückzuzahlen — abzüglich berechtigter Forderungen.',
+      steps: [
+        { months: 1, title: 'Kaution nachfragen', text: 'Ein Monat seit Auszug: freundlich nach der Rückzahlung fragen.' },
+        { months: 2, title: 'Kaution schriftlich zurückfordern', text: 'Zwei Monate seit Auszug: schriftlich mit Frist zurückfordern. Bei Streit hilft die Schlichtungsstelle bzw. Mieterberatung.' },
+      ],
+      source: '§ 16b MRG (Richtwert, keine Rechtsberatung)',
+    };
+  }
+  if (land === 'CH') {
+    return {
+      max: 'Höchstens drei Monatsmieten; die Kaution muss auf einem Sperrkonto auf deinen Namen liegen.',
+      returns: 'Die Bank zahlt mit Zustimmung beider aus. Macht der Vermieter innert eines Jahres nach Mietende keinen Anspruch geltend, kannst du die Auszahlung direkt bei der Bank verlangen.',
+      steps: [
+        { months: 1, title: 'Freigabe der Kaution erfragen', text: 'Ein Monat seit Auszug: Vermieter um die Freigabe des Sperrkontos bitten.' },
+        { months: 12, title: 'Auszahlung bei der Bank verlangen', text: 'Ein Jahr seit Mietende: Ohne rechtliche Geltendmachung des Vermieters kannst du die Kaution bei der Bank verlangen.' },
+      ],
+      source: 'Art. 257e OR (Richtwert, keine Rechtsberatung)',
+    };
+  }
+  return {
+    max: 'Höchstens drei Nettokaltmieten, zahlbar in drei Raten.',
+    returns: 'Nach dem Auszug darf der Vermieter prüfen, ob noch Forderungen bestehen — in der Praxis meist 3 bis 6 Monate. Einen Teil darf er bis zur nächsten Nebenkostenabrechnung einbehalten.',
+    steps: [
+      { months: 3, title: 'Kaution nachfragen', text: 'Drei Monate seit Auszug: Rückzahlung bzw. Abrechnung erfragen.' },
+      { months: 6, title: 'Kaution schriftlich zurückfordern', text: 'Sechs Monate seit Auszug: schriftlich mit Frist zurückfordern; für einen offenen Nebenkosten-Rest nur einen angemessenen Einbehalt akzeptieren.' },
+    ],
+    source: '§ 551 BGB + Rechtsprechung (Richtwert, keine Rechtsberatung)',
+  };
+}
+
+export type DepositState = 'none' | 'running' | 'waiting' | 'due' | 'overdue' | 'returned';
+
+export interface DepositStatus {
+  state: DepositState;
+  tone: Tone;
+  title: string;
+  text: string;
+  /** offener Betrag (Kaution − zurückgezahlt) */
+  open: number | null;
+  next?: { day: string; title: string; text: string; days: number | null } | null;
+  timeline: { day: string; title: string; text: string; done: boolean }[];
+}
+
+export function depositStatus(f: Flat, land: Land, now = new Date()): DepositStatus {
+  const amount = f.deposit_amount ?? null;
+  const back = f.deposit_returned_amount ?? null;
+  const open = amount !== null ? Math.max(0, amount - (back ?? 0)) : null;
+  const rule = depositRule(land);
+  if (!amount || f.deposit_kind === 'none') {
+    return { state: 'none', tone: 'muted', title: 'Keine Kaution hinterlegt', text: 'Trag Betrag und Art ein — dann behältst du die Rückzahlung im Blick.', open: null, timeline: [] };
+  }
+  if (f.deposit_returned_on && (open ?? 0) <= 0) {
+    return { state: 'returned', tone: 'green', title: 'Kaution zurück', text: 'Die Kaution wurde vollständig zurückgezahlt.', open: 0, timeline: [] };
+  }
+  // Auszug noch nicht eingetragen oder erst geplant → die Kaution „läuft“ noch, es gibt nichts zurückzufordern
+  if (!f.move_out || f.move_out > localDay(now)) {
+    // Geplanter Auszug: Zeitplan schon mitgeben, damit die Erinnerungen auch kommen, wenn die App danach zu bleibt
+    const planned = f.move_out ? rule.steps.map((s) => ({ day: addMonths(f.move_out as string, s.months), title: s.title, text: s.text, done: false })) : [];
+    return { state: 'running', tone: 'green', title: 'Kaution hinterlegt', text: 'Alles gut — zur Rückzahlung wird es beim Auszug spannend. Dokumentiere jetzt den Zustand.', open, timeline: planned };
+  }
+  const today = localDay(now);
+  const timeline = rule.steps.map((s) => {
+    const day = addMonths(f.move_out as string, s.months);
+    return { day, title: s.title, text: s.text, done: day <= today };
+  });
+  const upcoming = timeline.find((t) => !t.done) ?? null;
+  const last = timeline[timeline.length - 1];
+  const overdue = last && last.day <= today;
+  const next = upcoming ? { ...upcoming, days: daysUntil(upcoming.day, now) } : null;
+  if (overdue) {
+    return {
+      state: 'overdue',
+      tone: 'red',
+      title: back ? 'Kaution nur teilweise zurück' : 'Kaution überfällig',
+      text: 'Der übliche Zeitraum ist vorbei. Jetzt schriftlich mit Frist zurückfordern — Mietzeuge schreibt den Brief mit deinen Protokollen als Beleg.',
+      open,
+      next: null,
+      timeline,
+    };
+  }
+  const anyDone = timeline.some((t) => t.done);
+  return {
+    state: anyDone ? 'due' : 'waiting',
+    tone: anyDone ? 'amber' : 'green',
+    title: anyDone ? 'Jetzt nachfragen' : 'Warten auf Rückzahlung',
+    text: rule.returns,
+    open,
+    next,
+    timeline,
+  };
+}

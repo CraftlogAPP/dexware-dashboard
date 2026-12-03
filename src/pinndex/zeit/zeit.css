@@ -1,0 +1,427 @@
+/* Laufzettel — Zeiterfassung: Tagesband, Arbeitszeitbuch, Tag-Blatt. Nur Tokens (index.css / .pinn-scope), hell + dunkel. */
+.pinn-scope {
+  --zb-kunde: var(--st-running);
+  --zb-fahrt: var(--amber);
+  --zb-sonst: color-mix(in oklab, var(--st-done) 70%, transparent);
+  --zb-pause: color-mix(in oklab, var(--muted) 45%, transparent);
+  --zb-plan: var(--st-new);
+  --zb-now: var(--red);
+  --zb-track: var(--lane-bg);
+}
+
+/* ---------- Band ---------- */
+.pinn-scope .zb-band {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--zb-track);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  min-width: 120px;
+}
+.pinn-scope .zb-band.mid {
+  height: 26px;
+  border-radius: 9px;
+}
+.pinn-scope .zb-band.big {
+  height: 38px;
+  border-radius: 11px;
+  overflow: visible;
+}
+.pinn-scope .zb-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--on-running);
+  cursor: default;
+}
+.pinn-scope button.zb-seg {
+  cursor: pointer;
+}
+.pinn-scope .zb-band.big .zb-seg:first-child,
+.pinn-scope .zb-band .zb-seg {
+  border-radius: 0;
+}
+.pinn-scope .zb-seg span {
+  padding: 0 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pinn-scope .zb-seg.a-auftrag {
+  background: var(--zb-kunde);
+}
+.pinn-scope .zb-seg.a-fahrt {
+  background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--zb-fahrt) 75%, transparent) 0 6px, color-mix(in oklab, var(--zb-fahrt) 45%, transparent) 6px 12px);
+  color: var(--text);
+}
+.pinn-scope .zb-seg.a-sonst {
+  background: var(--zb-sonst);
+  color: var(--text);
+}
+.pinn-scope .zb-seg.a-pause {
+  background: repeating-linear-gradient(90deg, var(--zb-pause) 0 3px, transparent 3px 6px);
+  color: var(--text);
+}
+.pinn-scope .zb-seg.offen {
+  animation: zb-puls 1.8s ease-in-out infinite;
+}
+@keyframes zb-puls {
+  50% {
+    filter: brightness(1.18);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pinn-scope .zb-seg.offen {
+    animation: none;
+  }
+}
+.pinn-scope .zb-plan {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border: 2px dashed var(--zb-plan);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--zb-plan) 9%, transparent);
+  color: var(--zb-plan);
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.pinn-scope .zb-plan span {
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pinn-scope .zb-now {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--zb-now);
+  border-radius: 1px;
+  pointer-events: none;
+}
+.pinn-scope .zb-band.mini .zb-now,
+.pinn-scope .zb-band.mid .zb-now {
+  top: 0;
+  bottom: 0;
+}
+
+/* ---------- Bahnen (Übersicht) ---------- */
+.pinn-scope .zb-lanes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.pinn-scope .zb-axis,
+.pinn-scope .zb-lane {
+  display: grid;
+  grid-template-columns: minmax(200px, 270px) 1fr;
+  gap: 14px;
+  align-items: center;
+}
+.pinn-scope .zb-axis-scale {
+  position: relative;
+  height: 18px;
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pinn-scope .zb-axis-scale span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.pinn-scope .zb-lane {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.pinn-scope .zb-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  padding: 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  min-width: 0;
+}
+.pinn-scope .zb-who:hover {
+  background: var(--hover);
+}
+.pinn-scope .zb-who-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pinn-scope .zb-who-main b {
+  font-size: 15px;
+}
+.pinn-scope .zb-state {
+  font-size: 13px;
+  font-weight: 600;
+}
+.pinn-scope .zb-lane.k-kunde .zb-state {
+  color: var(--st-running);
+}
+.pinn-scope .zb-lane.k-zwischen .zb-state {
+  color: var(--accent-text);
+}
+.pinn-scope .zb-lane.k-pause .zb-state,
+.pinn-scope .zb-lane.k-feierabend .zb-state,
+.pinn-scope .zb-lane.k-nicht .zb-state {
+  color: var(--muted);
+}
+.pinn-scope .zb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pinn-scope .zb-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pinn-scope .zb-legend i {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 10px;
+  border-radius: 3px;
+  top: auto;
+  bottom: auto;
+}
+.pinn-scope .zb-legend i.zb-plan {
+  border-width: 2px;
+}
+.pinn-scope .zb-legend i.zb-now-i {
+  width: 3px;
+  background: var(--zb-now);
+}
+.pinn-scope .zb-view-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+@media (max-width: 760px) {
+  .pinn-scope .zb-axis {
+    display: none;
+  }
+  .pinn-scope .zb-lane {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+/* ---------- Arbeitszeitbuch ---------- */
+.pinn-scope .zt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+.pinn-scope .zt-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pinn-scope .zt-people button {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.pinn-scope .zt-people button.on {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+.pinn-scope .zt-people button .muted {
+  font-weight: 500;
+}
+.pinn-scope .zt-table td.zt-band {
+  width: 26%;
+  min-width: 140px;
+}
+.pinn-scope .zt-table tr.frei td {
+  color: var(--muted);
+}
+.pinn-scope .zt-table tr.we td {
+  background: var(--lane-bg);
+}
+.pinn-scope .zt-table tr.zt-row {
+  cursor: pointer;
+}
+.pinn-scope .zt-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pinn-scope .zt-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--hover);
+  color: var(--muted);
+}
+.pinn-scope .zt-tag.k {
+  background: color-mix(in oklab, var(--st-new) 16%, transparent);
+  color: var(--st-new);
+}
+.pinn-scope .zt-tag.n {
+  background: color-mix(in oklab, var(--amber) 18%, transparent);
+  color: var(--accent-text);
+}
+.pinn-scope .zt-tag.w {
+  background: color-mix(in oklab, var(--st-paused) 16%, transparent);
+  color: var(--st-paused);
+}
+.pinn-scope .zt-saldo.plus {
+  color: var(--st-running);
+}
+.pinn-scope .zt-saldo.minus {
+  color: var(--st-paused);
+}
+.pinn-scope .zt-card {
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.pinn-scope .zt-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.pinn-scope .zt-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pinn-scope .zt-days button {
+  min-width: 40px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pinn-scope .zt-days button.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.pinn-scope .zt-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 20px;
+  align-items: end;
+}
+
+/* ---------- Tag-Blatt ---------- */
+.pinn-scope .zt-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+.pinn-scope .zt-block {
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--zb-sonst);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.pinn-scope .zt-block.a-auftrag {
+  border-left-color: var(--zb-kunde);
+}
+.pinn-scope .zt-block.a-fahrt {
+  border-left-color: var(--zb-fahrt);
+}
+.pinn-scope .zt-block.a-pause {
+  border-left-color: var(--zb-pause);
+}
+.pinn-scope .zt-block.gestrichen {
+  opacity: 0.6;
+}
+.pinn-scope .zt-block.gestrichen .zt-block-top b {
+  text-decoration: line-through;
+}
+.pinn-scope .zt-block-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.pinn-scope .zt-block-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.pinn-scope .zt-block-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.pinn-scope .zt-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--lane-bg);
+}
+.pinn-scope .zt-form .zt-wide {
+  grid-column: 1 / -1;
+}
+.pinn-scope .zt-audit {
+  border-left: 3px solid var(--amber);
+  padding: 6px 10px;
+  margin: 6px 0;
+  font-size: 13px;
+  background: color-mix(in oklab, var(--amber) 7%, transparent);
+  border-radius: 0 8px 8px 0;
+}
+.pinn-scope .zt-audit.selbst {
+  border-left-color: var(--st-done);
+  background: var(--lane-bg);
+}
+.pinn-scope .zb-who-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}

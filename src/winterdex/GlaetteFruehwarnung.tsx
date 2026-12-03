@@ -20,6 +20,8 @@ import {
   ARTEN_HINWEIS,
   GERAET_WORT,
   GERAETE_HINWEIS,
+  NACHTS_HINWEIS,
+  nachtsWort,
   HAFTUNG,
   guideFreigegeben,
   ladeWetterGuide,
@@ -135,10 +137,16 @@ export function WetterGuideTeil({ g, darf, inhaber, tz, betrieb, anschrift }: { 
                 <span className="wg-name">{m.name}</span>
                 <span className="muted small">{roleLabel(m.rolle)}</span>
                 <span className={GERAET_KLASSE[m.status]}>{GERAET_WORT[m.status]}</span>
+                {m.status !== 'bekommt_keine' && nachtsWort(m.nachts) ? (
+                  <span className={m.nachts ? 'badge' : 'badge amber'} title={m.nachts ? undefined : NACHTS_HINWEIS}>
+                    {nachtsWort(m.nachts)}
+                  </span>
+                ) : null}
               </li>
             ))}
           </ul>
           <p className="small muted wg-absatz">{GERAETE_HINWEIS}</p>
+          {ger.mitglieder.some((m) => m.status !== 'bekommt_keine' && m.nachts === false) && <p className="small muted wg-absatz">{NACHTS_HINWEIS}</p>}
         </>
       )}
 

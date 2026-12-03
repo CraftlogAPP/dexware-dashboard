@@ -5,6 +5,7 @@ import { appIcon } from '../apps/registry';
 import { useAppAuth } from './AppAuthContext';
 import { CONFIRM_TEXT } from './confirmReturn';
 import { LegalLinks } from '../components/LegalLinks';
+import { einzelKasseFuer } from '../lib/einzelKasse';
 import { WEB_ONBOARDING } from '../lib/webOnboarding';
 
 type Mode = 'login' | 'signup' | 'reset-request' | 'reset-code';
@@ -134,10 +135,10 @@ export function LoginScreen({ returnTo }: {
   function onResetRequest(e: FormEvent) {
     e.preventDefault();
     void run(async () => {
-      const { error: err } = await client.auth.resetPasswordForEmail(email);
-      if (err) throw new Error(err.message);
+      const { error: err } = await client.auth.resetPasswordForEmail(email.trim());
+      if (err) throw new Error(resetErrorText(err.message));
       setMode('reset-code');
-      setInfo(`Wir haben dir einen 6-stelligen Code an ${email} geschickt.`);
+      setInfo(`Wir haben dir einen 6-stelligen Code an ${email.trim()} geschickt.`);
     });
   }
 
@@ -145,13 +146,13 @@ export function LoginScreen({ returnTo }: {
     e.preventDefault();
     void run(async () => {
       const { error: vErr } = await client.auth.verifyOtp({
-        email,
+        email: email.trim(),
         token: code.trim(),
         type: 'recovery',
       });
       if (vErr) throw new Error('Code ungültig oder abgelaufen. Bitte neu anfordern.');
       const { error: uErr } = await client.auth.updateUser({ password: newPassword });
-      if (uErr) throw new Error(uErr.message);
+      if (uErr) throw new Error(resetErrorText(uErr.message));
       // Session besteht nach verifyOtp — der Provider leitet automatisch ins Dashboard.
     });
   }
@@ -162,7 +163,7 @@ export function LoginScreen({ returnTo }: {
         <div className="auth-logo">
           <img src={appIcon(app.id)} alt={`${app.name}-Icon`} />
         </div>
-        <h2>{mode === 'signup' ? `${app.name}-Konto anlegen` : `${app.name} Dashboard`}</h2>
+        <h2>{mode === 'signup' ? `${app.name}-Konto anlegen` : app.privatApp ? `${app.name} im Browser` : `${app.name} Dashboard`}</h2>
         <p className="auth-sub">
           {mode === 'signup'
             ? <>Kostenlos registrieren — danach legst du deinen Betrieb an{WEB_ONBOARDING[app.id] && !WEB_ONBOARDING[app.id].join ? '' : ' oder trittst mit einem Einladungscode dem Team deines Betriebs bei'}. Dasselbe Konto gilt auch in der {app.name}-App.</>
@@ -343,11 +344,19 @@ export function LoginScreen({ returnTo }: {
         )}
       </div>
       <p className="muted small" style={{ textAlign: 'center', marginTop: 14 }}>
-        Deine Daten bleiben in deinem {app.name}-Konto — das Dashboard ist nur eine
-        weitere Ansicht darauf.
+        {app.privatApp ? (
+          <>Deine Daten bleiben in deinem {app.name}-Konto — im Browser siehst du dieselben Daten wie in der App.</>
+        ) : (
+          <>Deine Daten bleiben in deinem {app.name}-Konto — das Dashboard ist nur eine weitere Ansicht darauf.</>
+        )}
       </p>
-      <SuiteHint />
-      <LegalLinks />
+      {/* Verbraucher-Apps (Wechselzeit, Mietzeuge): kein Hinweis auf die Dexware-Übersicht, Rechtstexte der App-Website */}
+      {!app.privatApp && <SuiteHint />}
+      {/* Verbraucher-App mit Kauf im Browser (Wechselzeit, Runde 2): Kündigungsseite der App-Website, sobald die Kasse live ist */}
+      <LegalLinks
+        base={app.privatApp ? app.landingUrl : undefined}
+        kuendigen={app.privatApp && einzelKasseFuer(app.id)?.live ? `${app.landingUrl}/kuendigen.html` : undefined}
+      />
     </div>
   );
 }
@@ -397,7 +406,19 @@ function loginErrorText(raw: string): string {
   if (/email not confirmed/i.test(raw)) {
     return 'E-Mail-Adresse noch nicht bestätigt — bitte zuerst den Bestätigungslink aus der Registrierungs-Mail öffnen.';
   }
-  return raw;
+  // Netz weg, zu viele Versuche, ungültige Adresse: dieselben deutschen Texte wie bei der Registrierung statt Rohtext
+  return signupErrorText(raw);
+}
+
+/** Passwort vergessen (Code anfordern / neues Passwort setzen) — Supabase antwortet englisch, hier auf Deutsch. */
+function resetErrorText(raw: string): string {
+  if (/different from the old password|same.*password/i.test(raw)) {
+    return 'Das neue Passwort muss sich vom bisherigen unterscheiden.';
+  }
+  if (/password should be at least|password.*(too short|at least)/i.test(raw)) {
+    return 'Das neue Passwort ist zu kurz — bitte mindestens 6 Zeichen wählen.';
+  }
+  return signupErrorText(raw);
 }
 
 function signupErrorText(raw: string): string {

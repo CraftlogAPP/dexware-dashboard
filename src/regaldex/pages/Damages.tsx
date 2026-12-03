@@ -151,7 +151,7 @@ export function Damages() {
                       <th>Schaden</th>
                       <th>Ort / Regalzeile</th>
                       <th>Gefährdung</th>
-                      <th>Status</th>
+                      <th className="st">Status</th>
                       <th></th>
                     </tr>
                   </thead>

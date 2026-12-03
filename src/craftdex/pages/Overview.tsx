@@ -18,7 +18,7 @@ export function Overview() {
     <>
       <h1>Übersicht</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Deine Aufträge und Projekte — live aus der CraftDex-App.
+        Deine Projekte — live aus der CraftDex-App.
       </p>
 
       <LoadGuard state={state}>
@@ -44,7 +44,7 @@ export function Overview() {
                 <div className="kpi">
                   <div className="kpi-label">In Arbeit</div>
                   <div className="kpi-value">{inProgress.length}</div>
-                  <div className="kpi-sub">{projects.length} Aufträge insgesamt</div>
+                  <div className="kpi-sub">{projects.length} Projekte insgesamt</div>
                 </div>
                 <div className="kpi">
                   <div className="kpi-label">Offene Angebote</div>
@@ -59,26 +59,26 @@ export function Overview() {
                 <div className="kpi">
                   <div className="kpi-label">Erfasste Stunden</div>
                   <div className="kpi-value">{fmtNum(hours)}</div>
-                  <div className="kpi-sub">über alle Aufträge</div>
+                  <div className="kpi-sub">über alle Projekte</div>
                 </div>
               </div>
 
               {withDeadline.length > 0 && (
                 <>
                   <div className="section-head">
-                    <h2>Anstehende Termine</h2>
+                    <h2>Anstehende Fristen</h2>
                     <Link to="auftraege" className="small">
-                      Alle Aufträge →
+                      Alle Projekte →
                     </Link>
                   </div>
                   <div className="table-wrap">
                     <table>
                       <thead>
                         <tr>
-                          <th>Auftrag</th>
+                          <th>Projekt</th>
                           <th>Kunde</th>
-                          <th>Status</th>
-                          <th>Termin</th>
+                          <th className="st">Status</th>
+                          <th>Frist</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -108,22 +108,22 @@ export function Overview() {
               <div className="section-head">
                 <h2>Zuletzt bearbeitet</h2>
                 <Link to="auftraege" className="small">
-                  Alle Aufträge →
+                  Alle Projekte →
                 </Link>
               </div>
               {recent.length === 0 ? (
                 <div className="card empty">
-                  Noch keine Aufträge. Lege unter „Aufträge“ den ersten an — oder melde dich in der
-                  CraftDex-App mit diesem Konto an, dann erscheinen deine Aufträge hier live.
+                  Noch keine Projekte. Lege unter „Projekte“ das erste an — oder melde dich in der
+                  CraftDex-App mit diesem Konto an, dann erscheinen deine Projekte hier live.
                 </div>
               ) : (
                 <div className="table-wrap">
                   <table>
                     <thead>
                       <tr>
-                        <th>Auftrag</th>
+                        <th>Projekt</th>
                         <th>Kunde</th>
-                        <th>Status</th>
+                        <th className="st">Status</th>
                         <th>Stunden</th>
                         <th>Aktualisiert</th>
                       </tr>

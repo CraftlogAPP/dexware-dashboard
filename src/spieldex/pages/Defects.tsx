@@ -153,7 +153,7 @@ export function Defects() {
                       <th>Mangel</th>
                       <th>Ort / Gerät</th>
                       <th>Schweregrad</th>
-                      <th>Status</th>
+                      <th className="st">Status</th>
                       <th></th>
                     </tr>
                   </thead>

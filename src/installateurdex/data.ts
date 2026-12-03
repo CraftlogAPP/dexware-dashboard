@@ -74,6 +74,11 @@ export interface InstData {
   request(id: string): Promise<ServiceRequest | null>;
   /** Anzahl neuer Anfragen (Navigation). */
   newRequestCount(): Promise<number>;
+  /**
+   * Hat der Betrieb Werkstatt-Daten (echte Anlagen oder Einsätze, Beispieldaten zählen nicht — wie die App, lib/werkstatt.ts)
+   * und schon Zeiten aus der früheren Stempeluhr? null = nicht prüfbar (dann zeigt das Portal alles, nichts verschwindet).
+   */
+  werkstattSpuren(): Promise<{ werkstatt: boolean; zeiten: boolean } | null>;
   setRequestStatus(id: string, status: RequestStatus, note: string): Promise<void>;
   /** 1–3 Zeitfenster vorschlagen (RPC propose_slots) → Schlüssel für den Kunden-Link. */
   proposeSlots(id: string, slots: Slot[]): Promise<string>;
@@ -463,6 +468,29 @@ export function supabaseData(sb: SupabaseClient): InstData {
       const { data, error } = await sb.from('service_request').select('*').eq('id', id).maybeSingle();
       if (error) fail('Anfrage konnte nicht geladen werden', error);
       return data ? (await withRequestPhotos([data as ServiceRequest]))[0] : null;
+    },
+
+    async werkstattSpuren() {
+      try {
+        // Beispiel-Objekte ausnehmen (deren Anlagen/Einsätze zählen nicht) — wie hasWerkstattData() der App
+        const demo = await sb.from('site').select('id').eq('is_demo', true).limit(200);
+        if (demo.error) return null;
+        const ohneDemo = (demo.data ?? []).map((r) => (r as { id: string }).id);
+        const liste = ohneDemo.length ? `(${ohneDemo.join(',')})` : null;
+        let a = sb.from('asset').select('id', { count: 'exact', head: true }).eq('is_demo', false);
+        let i = sb.from('inspection').select('id', { count: 'exact', head: true });
+        if (liste) {
+          a = a.not('site_id', 'in', liste);
+          i = i.not('site_id', 'in', liste);
+        }
+        const z = sb.from('time_entry').select('id', { count: 'exact', head: true });
+        const [ra, ri, rz] = await Promise.all([a, i, z]);
+        if (ra.error || ri.error) return null;
+        // Zeiten: Fehler (z. B. Tabelle fehlt) = keine alten Zeiten anzeigen — der Menüpunkt ist nur Komfort
+        return { werkstatt: (ra.count ?? 0) > 0 || (ri.count ?? 0) > 0, zeiten: !rz.error && (rz.count ?? 0) > 0 };
+      } catch {
+        return null;
+      }
     },
 
     async newRequestCount() {

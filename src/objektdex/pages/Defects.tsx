@@ -1,6 +1,6 @@
 // Mängel: offen / erledigt. „Erledigt“ einmalig per resolve_defect (jedes Mitglied), Meldung bleibt unverändert.
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { FormDialog, s, type FormValues } from '../../components/form';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { useOd } from '../context';
@@ -12,6 +12,9 @@ export function Defects() {
   const { data, base } = useOd();
   const [tab, setTab] = useState<'open' | 'done'>('open');
   const [resolving, setResolving] = useState<OdDefect | null>(null);
+  // ?objekt=<id> (aus dem Objekt „Alle →“): nur die Mängel dieses Objekts
+  const [params] = useSearchParams();
+  const objekt = params.get('objekt');
   const state = useAsync(async () => {
     const [defects, props] = await Promise.all([data.listDefects(), data.listProperties()]);
     return { defects, names: new Map(props.map((p) => [p.id, p.name])) };
@@ -32,12 +35,19 @@ export function Defects() {
         Gemeldet in der App mit Foto und Text — offen, bis jemand sie als erledigt markiert.
       </p>
       <LoadGuard state={state}>
-        {({ defects, names }) => {
+        {({ defects: alle, names }) => {
+          const nurObjekt = objekt && names.has(objekt) ? objekt : null;
+          const defects = nurObjekt ? alle.filter((d) => d.property_id === nurObjekt) : alle;
           const open = defects.filter((d) => d.status === 'open');
           const done = defects.filter((d) => d.status === 'done');
           const list = tab === 'open' ? open : done;
           return (
             <>
+              {nurObjekt && (
+                <p className="small" style={{ marginTop: -4 }}>
+                  Nur <b>{names.get(nurObjekt)}</b> · <Link to={`${base}/maengel`}>alle Objekte zeigen</Link>
+                </p>
+              )}
               <div className="od-seg" role="tablist">
                 <button role="tab" aria-selected={tab === 'open'} className={tab === 'open' ? 'on' : ''} onClick={() => setTab('open')}>
                   Offen ({open.length})

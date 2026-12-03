@@ -636,6 +636,8 @@ export function createDemoStore(onOrgChange: (org: InstOrg) => void): DemoStore 
       ),
     request: (id) => wait(requests.find((r) => r.id === id) ?? null),
     newRequestCount: () => wait(requests.filter((r) => r.status === 'new').length, 60),
+    // Beispielbetrieb hat Anlagen, Einsätze und alte Stempeluhr-Zeiten (Werkstatt-Modus ist umschaltbar)
+    werkstattSpuren: () => wait({ werkstatt: true, zeiten: true }, 60),
     setRequestStatus: async (id, status, note) => {
       const r = requests.find((x) => x.id === id);
       if (!r) throw new Error('Anfrage konnte nicht gespeichert werden: not found');

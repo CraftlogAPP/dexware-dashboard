@@ -54,7 +54,7 @@ export function Drivers() {
           {/* dieselbe Datei wie auf der Fahrzeuge-Seite (ein Fuhrpark, ein Knopf) */}
           <ExcelButton
             onExport={() => exportFleet(client, org?.org)}
-            title="Ganzer Fuhrpark als Excel-Datei: Fahrzeuge und Fahrer mit Fristen, UVV- und Kontroll-Historie"
+            title="Ganzer Fuhrpark als Excel-Datei: Fahrzeuge und Fahrer mit Fristen, Prüf- und Kontroll-Historie"
           />
           {!inVorOrt && (
             <Link className="btn ghost" to="import" title="Fahrer aus einer Excel- oder CSV-Liste übernehmen">
@@ -104,7 +104,7 @@ export function Drivers() {
                     <th>Letzte Kontrolle</th>
                     <th>Fällig</th>
                     <th>Kontrolle</th>
-                    <th>Status</th>
+                    <th className="st">Status</th>
                     <th></th>
                   </tr>
                 </thead>

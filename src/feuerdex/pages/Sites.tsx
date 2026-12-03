@@ -19,6 +19,7 @@ import { savePruefbuch } from '../exportLists';
 import { lastInspectionBySite } from '../labels';
 import { SiteDialog } from '../dialogs';
 import type { Defect, Extinguisher, Site } from '../types';
+import { OrteLeer } from '../../pruefen/Leer';
 
 interface Data {
   sites: Site[];
@@ -90,7 +91,7 @@ export function Sites() {
       <LoadGuard state={state}>
         {({ sites, extinguishers, lastBySite, openDefects }) =>
           sites.length === 0 ? (
-            <div className="card empty">Noch keine Standorte angelegt.</div>
+            <OrteLeer plural="Standorte" ersten="den ersten" knopf="＋ Standort anlegen" importKnopf="Feuerlöscher importieren" appName="FeuerDex" isOwner={isOwner} kannImport={canImport} />
           ) : (
             <div className="table-wrap">
               <table>
@@ -102,7 +103,7 @@ export function Sites() {
                     <th>Löscher</th>
                     <th>Letzte Prüfung</th>
                     <th>Offene Mängel</th>
-                    <th>Status</th>
+                    <th className="st">Status</th>
                     <th></th>
                   </tr>
                 </thead>

@@ -34,6 +34,8 @@ export function RouteDetail() {
   });
   const [to, setTo] = useState(() => toInputDate(new Date()));
   const [printErr, setPrintErr] = useState<string | null>(null);
+  // Doppelklick-Sperre: jeder Klick öffnete ein neues Fenster und lud bis zu 100 Spuren + Kartenkacheln neu
+  const [druckt, setDruckt] = useState(false);
 
   const state = useAsync<{ route: Route; last: Run | null; lastStrassen: StrassenStand | null }>(async () => {
     const route = await fetchRoute(client, id!);
@@ -67,21 +69,27 @@ export function RouteDetail() {
   // Fahrtenbuch mit den Fahrten im Einzelnen (Straßenverlauf + kompaktes Kartenbild je Fahrt, seit 25.11.2026):
   // Fenster sofort im Klick öffnen, Details mit Fristen nachladen — das PDF entsteht immer.
   function printLog(route: Route) {
+    if (druckt) return;
     setPrintErr(null);
     if (!org) return setPrintErr('Betrieb nicht geladen.');
     if (!from || !to) return setPrintErr('Bitte Von- und Bis-Datum wählen.');
+    setDruckt(true);
     const runs = [...(runsState.data ?? [])].reverse(); // chronologisch
     const period = `${fmtDate(parseLocalDate(from).toISOString())} – ${fmtDate(parseLocalDate(to).toISOString())}`;
     const lader: FahrtenLader = { spuren: (ids) => fetchRunTracks(client, ids), strassen: (ids) => fetchStrassenViele(client, ids) };
     openReportWindowAfter(async () => {
       // Wetterverlauf je Fahrt (Kurzsatz, nur Pro — der Server entscheidet); höchstens 15 s, das PDF entsteht immer
       const wetter = wetterMap(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id)));
-      return withWatermark(await buildRouteLogHtmlMitDetails(org.org, route, runs, period, lader, { wetter }), proState.data ?? true);
+      // Pro noch nicht geladen → jetzt klären (Fenster ist schon offen; 5-Min.-Zwischenspeicher) statt pauschal „Pro“
+      // (sonst bekam ein Gratis-Betrieb beim schnellen Klick das Fahrtenbuch ohne Wasserzeichen)
+      const pro = proState.data ?? (await fetchOrgPro(client).catch(() => true));
+      return withWatermark(await buildRouteLogHtmlMitDetails(org.org, route, runs, period, lader, { wetter }), pro);
     })
       .then((ok) => {
         if (!ok) setPrintErr('Das Druckfenster wurde blockiert — bitte Pop-ups für dieses Dashboard erlauben.');
       })
-      .catch((e) => setPrintErr(`Fahrtenbuch konnte nicht erstellt werden: ${String((e as Error)?.message ?? e)}`));
+      .catch((e) => setPrintErr(`Fahrtenbuch konnte nicht erstellt werden: ${String((e as Error)?.message ?? e)}`))
+      .finally(() => setDruckt(false));
   }
 
   /** Fahrten dieser Strecke im Zeitraum als Excel (frisch geladen, vollständig). */
@@ -153,8 +161,8 @@ export function RouteDetail() {
                 Bis
                 <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
               </label>
-              <button className="btn" onClick={() => printLog(route)} disabled={runsState.loading || !!runsState.error}>
-                <FileDown className="i" aria-hidden /> Fahrtenbuch als PDF
+              <button className="btn" onClick={() => printLog(route)} disabled={druckt || runsState.loading || !!runsState.error}>
+                <FileDown className="i" aria-hidden /> {druckt ? 'Fahrtenbuch wird erstellt …' : 'Fahrtenbuch als PDF'}
               </button>
               {/* jüngste Fahrt noch ohne Straßenverlauf → kurzer Hinweis (das PDF entsteht trotzdem, mit Vermerk je Fahrt) */}
               {last && strassenOffen(lastStr, last) && (last.track?.length ?? 0) >= 2 && (

@@ -3,7 +3,7 @@
 // Ohne Supabase-Eintrag (Projekt noch nicht angelegt): im Dev-Server Beispieldaten, im Produktions-Build „noch nicht verbunden“.
 import { lazy, Suspense, useMemo, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { Building2, CheckCheck, FileDown, LayoutDashboard, Link2, ListChecks, TriangleAlert, Users, CreditCard } from 'lucide-react';
+import { Building2, CalendarRange, CheckCheck, FileDown, LayoutDashboard, Link2, ListChecks, TriangleAlert, Users, CreditCard } from 'lucide-react';
 import { appIcon, type AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
 import { ErrorBoundary } from '../components/ErrorBoundary';
@@ -183,7 +183,10 @@ function Shell() {
         <NavLink to={`${base}/einsaetze`}><CheckCheck className="i" aria-hidden /> Einsätze</NavLink>
         <NavLink to={`${base}/maengel`}><TriangleAlert className="i" aria-hidden /> Mängel</NavLink>
         <NavLink to={`${base}/soll-ist`}><ListChecks className="i" aria-hidden /> Soll/Ist</NavLink>
-        <NavLink to={`${base}/nachweis`}><FileDown className="i" aria-hidden /> Nachweis-PDF</NavLink>
+        <NavLink to={`${base}/nachweis`}><FileDown className="i" aria-hidden /> PDF-Nachweis</NavLink>
+        {(role === 'owner' || role === 'admin') && (
+          <NavLink to={`${base}/jahresnachweis`}><CalendarRange className="i" aria-hidden /> Ganzjahres-Nachweis</NavLink>
+        )}
         {role === 'owner' && <NavLink to={`${base}/links`}><Link2 className="i" aria-hidden /> Auftraggeber-Links</NavLink>}
         <NavLink to={`${base}/team`}><Users className="i" aria-hidden /> Team</NavLink>
         <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>

@@ -28,7 +28,7 @@ const d2 = sb.tabellen.projects[0].data;
 check('Termin verschoben: neues Datum, keine alte notificationId', d2.deadline?.date === minute + 86400000 && !('notificationId' in d2.deadline), d2.deadline);
 
 const dlg = quelle('src/craftdex/dialogs.tsx');
-check('Termin-Feld mit Uhrzeit', /key: 'deadline', label: 'Termin', kind: 'datetime'/.test(dlg));
+check('Frist-Feld mit Uhrzeit (App-Wort „Frist“)', /key: 'deadline', label: 'Frist', kind: 'datetime'/.test(dlg));
 check('Status-Feld nicht Pflicht, Option „— kein Status —“', /key: 'status',[\s\S]{0,140}options: \[\s*\{ value: '', label: '— kein Status —' \}/.test(dlg) && !/key: 'status',[^}]*required: true/.test(dlg));
 check('Neuer Auftrag ohne Status-Vorgabe (wie App)', dlg.includes("{ category: 'handwerk', status: '' }"));
 

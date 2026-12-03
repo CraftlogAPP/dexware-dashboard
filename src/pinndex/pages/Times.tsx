@@ -12,7 +12,8 @@ import { Segmented, useNow } from '../parts';
 import { buildTimesHtml } from '../timesPrint';
 import { OUTCOME_LABEL, STATUS_LABEL } from '../types';
 
-export function Times() {
+/** titel = false: eingebettet als Reiter „Je Auftrag“ der Seite „Arbeitszeit“ (Zeiterfassung). */
+export function Times({ titel = true }: { titel?: boolean } = {}) {
   const { data, members, org, role, me, version } = usePinn();
   const sheet = useJobSheet();
   const [kind, setKind] = useState<Period>('week');
@@ -86,7 +87,7 @@ export function Times() {
 
   return (
     <>
-      <h1>Zeiten</h1>
+      {titel ? <h1>Zeiten</h1> : <p className="muted small">Auftragszeit je Monteur aus „Start“/„Fertig“ der Karten (für die Abrechnung) — die Arbeitszeit je Person steht unter „Je Person“.</p>}
       <div className="pinn-toolbar">
         <Segmented<Period>
           label="Zeitraum"

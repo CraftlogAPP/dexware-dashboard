@@ -187,7 +187,7 @@ export function Trips() {
                           <th>Kategorie</th>
                           <th>Zweck</th>
                           <th>km</th>
-                          <th>Status</th>
+                          <th className="st">Status</th>
                           <th></th>
                         </tr>
                       </thead>

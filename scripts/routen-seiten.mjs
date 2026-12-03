@@ -9,14 +9,14 @@
 //   app/<id>.html           → /app/<id>           (GitHub Pages hängt .html selbst an)
 //   app/<id>/index.html     → /app/<id>/          (mit Schrägstrich, und falls Pages den Ordner der .html-Datei vorzieht)
 //   app/<id>/<unter>.html   → /app/<id>/<unter>   für die Unterseiten, auf die Landings und Startbildschirm-Symbole zeigen:
-//                             vor-ort, abo, aussendienst, pinnwand (Laufzettel), aus-winterdex (ObjektDex) — nur, wenn der
+//                             vor-ort, abo, aussendienst, pinnwand + tarif (Laufzettel), aus-winterdex (ObjektDex) — nur, wenn der
 //                             Bereich die Route wirklich hat (Quelltext-Prüfung)
 // Sprechende Zweitnamen (App.tsx leitet weiter, z. B. /app/laufzettel/… → /app/pinndex/…) bekommen dieselben Adressen.
 // Alle anderen Adressen bleiben beim bisherigen Weg über 404.html. robots.txt sperrt /app/ weiter für Suchmaschinen,
 // canonical bleibt https://dashboard.dexware.app/.
 //   node scripts/routen-seiten.mjs            (läuft als postbuild nach vite build)
 //   node scripts/routen-seiten.mjs --liste    (nur die Adressen ausgeben, nichts schreiben)
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,10 +29,14 @@ const UNTERSEITEN = {
   aussendienst: /path="aussendienst\/\*"/, // WinterDex-Außendienst
   pinnwand: /path="pinnwand"/, // Laufzettel (intern pinndex): Live-Pinnwand
   'aus-winterdex': /path="aus-winterdex"/, // ObjektDex: Übernahme aus WinterDex
+  tarif: /path="tarif"/, // Laufzettel: Kaufseite „Tarif“ (Hub und Landing verlinken /app/laufzettel/tarif, Runde 2 03.12.2026)
 };
 
 // Zweitname → App-ID. App.tsx muss die Weiterleitung wirklich haben, sonst Abbruch (keine 200-Seite ohne Inhalt).
 const ALIASE = { laufzettel: { id: 'pinndex', merkmal: /path="\/app\/laufzettel\/\*"/ } };
+
+// Einzelseiten (Adresse → Merkmal in App.tsx): /pruefpaket = Einstieg „Prüf-Paket im Browser kaufen“ (02.12.2026, dexware.app)
+const EINZELSEITEN = { pruefpaket: /path="\/pruefpaket"/ };
 
 /** App-IDs mit status 'dashboard' aus der Registry (Reihenfolge wie dort). */
 export function dashboardApps(root = ROOT) {
@@ -71,7 +75,28 @@ export function routen(root = ROOT) {
     if (!merkmal.test(app)) throw new Error(`App.tsx: Weiterleitung /app/${name}/… fehlt`);
     for (const r of list.filter((x) => x === `app/${id}` || x.startsWith(`app/${id}/`))) list.push(r.replace(`app/${id}`, `app/${name}`));
   }
+  // Einzelseiten außerhalb der App-Bereiche, auf die Webseiten zeigen (nur, wenn App.tsx die Route wirklich hat)
+  for (const [route, merkmal] of Object.entries(EINZELSEITEN)) if (merkmal.test(app)) list.push(route);
   return list;
+}
+
+/**
+ * Kunden-Link (02.12.2026): /nachweis (öffentliche Nachweis-Seite für Auftraggeber, Schlüssel hinter „#“) bekommt eine
+ * EIGENE Kopie: nicht indexieren, nie einen Referrer senden, kein canonical auf die Startseite, eigener Titel (Vorschau in
+ * WhatsApp/Mail zeigt „Winterdienst-Nachweis“ statt „Dexware Dashboard“). Ändert sich index.html so, dass eine Ersetzung
+ * nicht mehr greift, bricht der Bau ab (lieber kein Deploy als eine Nachweis-Seite ohne noindex/no-referrer).
+ */
+export function nachweisSeite(indexHtml) {
+  let html = indexHtml;
+  const ersetze = (alt, neu, was) => {
+    if (!alt.test(html)) throw new Error(`routen-seiten: index.html — ${was} nicht gefunden (nachweis.html)`);
+    html = html.replace(alt, neu);
+  };
+  ersetze(/<meta charset="UTF-8" \/>/i, '<meta charset="UTF-8" />\n    <meta name="robots" content="noindex, nofollow, noarchive" />\n    <meta name="referrer" content="no-referrer" />', 'meta charset');
+  ersetze(/\s*<link rel="canonical"[^>]*>/i, '', 'canonical');
+  ersetze(/<title>[^<]*<\/title>/i, '<title>Winterdienst-Nachweis</title>', 'title');
+  ersetze(/(<meta\s+name="description"\s+content=")[^"]*(")/i, '$1Nachweis der dokumentierten Winterdienst-Einsätze eines Objekts — erstellt mit WinterDex.$2', 'description');
+  return html;
 }
 
 /** Ziel-Dateien in dist/ je Adresse. */
@@ -96,5 +121,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       n++;
     }
     console.log(`routen-seiten: ${n} Kopien von index.html für ${list.length} Adressen (Status 200 statt 404 auf GitHub Pages)`);
+    writeFileSync(path.join(dist, 'nachweis.html'), nachweisSeite(readFileSync(index, 'utf8')));
+    console.log('routen-seiten: nachweis.html (Kunden-Link, noindex + no-referrer)');
   }
 }

@@ -432,10 +432,13 @@ export async function kassePakete(inst: RcPurchases, konf: KasseKonfig, plaene: 
   return pakete;
 }
 
-/** Hat der Kunde laut RevenueCat jetzt Pro? */
-export function proInKundenInfo(ci: RcKundenInfo | null | undefined): boolean {
+/**
+ * Hat der Kunde laut RevenueCat jetzt die gekaufte Berechtigung? Standard 'pro' (WinterDex Pro); das Prüf-Paket im Browser
+ * (02.12.2026) hat die eigene Berechtigung 'pruefpaket' — ein vorhandenes WinterDex Pro darf den Kauf nicht „bestätigen“.
+ */
+export function proInKundenInfo(ci: RcKundenInfo | null | undefined, berechtigung = 'pro'): boolean {
   const active = ci?.entitlements?.active;
-  return !!active && typeof active === 'object' && Object.prototype.hasOwnProperty.call(active, 'pro');
+  return !!active && typeof active === 'object' && Object.prototype.hasOwnProperty.call(active, berechtigung);
 }
 
 export type KaufErgebnis =
@@ -456,9 +459,10 @@ export async function kaufen(
   inst: RcPurchases,
   paket: KassenPaket,
   email: string,
-  opt: { nachpruefen?: number; pauseMs?: number; warte?: (ms: number) => Promise<void> } = {},
+  opt: { nachpruefen?: number; pauseMs?: number; warte?: (ms: number) => Promise<void>; berechtigung?: string } = {},
 ): Promise<KaufErgebnis> {
   const warte = opt.warte ?? schlafen;
+  const ber = opt.berechtigung ?? 'pro';
   try {
     const r = await inst.purchase({
       rcPackage: paket.rcPackage,
@@ -468,7 +472,7 @@ export async function kaufen(
       skipSuccessPage: true,
       metadata: { quelle: 'dashboard' },
     });
-    return { art: 'erfolg', proBestaetigt: proInKundenInfo(r?.customerInfo) };
+    return { art: 'erfolg', proBestaetigt: proInKundenInfo(r?.customerInfo, ber) };
   } catch (e) {
     const d = fehlerDeutung(e);
     if (d.art === 'abbruch' || d.vielleichtBezahlt) {
@@ -476,7 +480,7 @@ export async function kaufen(
       for (let i = 0; i < versuche; i += 1) {
         if (i > 0) await warte(opt.pauseMs ?? 4000);
         try {
-          if (proInKundenInfo(await inst.getCustomerInfo())) return { art: 'erfolg', proBestaetigt: true };
+          if (proInKundenInfo(await inst.getCustomerInfo(), ber)) return { art: 'erfolg', proBestaetigt: true };
         } catch {
           /* Nachfrage gestört: bei der Deutung bleiben */
         }

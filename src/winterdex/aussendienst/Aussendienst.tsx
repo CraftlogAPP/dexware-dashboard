@@ -31,6 +31,7 @@ const loadKarte = () => import('./Karte');
 const Karte = lazy(loadKarte);
 import { useEinsatz } from '../einsatz/context';
 import { useStreumittelNachladen } from '../einsatz/useStreumittel';
+import { useAusfuehrungAbfragenNachladen } from '../einsatz/useAusfuehrungAbfragen';
 import { Einsatz } from '../pages/Einsatz';
 import { EinsatzErfassen } from '../pages/EinsatzErfassen';
 import { Strecken } from './Strecken';
@@ -41,7 +42,10 @@ import { StreckeDetail } from './StreckeDetail';
 export function Aussendienst() {
   const { base, orgId } = useEinsatz();
   // ausgeblendete Streumittel (Team-Seite) beim Zurückkehren in den Tab still nachladen — das Handy-Fenster bleibt oft lange offen
-  useStreumittelNachladen(useAppAuthOptional()?.client ?? null, orgId);
+  const nachladeClient = useAppAuthOptional()?.client ?? null;
+  useStreumittelNachladen(nachladeClient, orgId);
+  // genauso „Hand / Gerät / Fahrzeug abfragen“ (Team-Seite → Erfassung beim Einsatz)
+  useAusfuehrungAbfragenNachladen(nachladeClient, orgId);
   const { pathname } = useLocation();
   const rest = pathname.slice(base.length);
   const tab = rest.startsWith('/strecken') ? 'strecken' : rest.startsWith('/einsaetze') ? 'einsaetze' : rest.startsWith('/karte') ? 'karte'

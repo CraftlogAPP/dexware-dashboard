@@ -5,6 +5,7 @@ import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
 import { fmtDate, fmtDateTime } from '../../lib/format';
 import {
+  countAssignments,
   deleteMember,
   fetchBriefings,
   fetchCompletions,
@@ -67,9 +68,11 @@ export function Members() {
   }
 
   async function onDelete(m: Member) {
+    // Zuweisungen (Büro-Planung) nur erwähnen, wenn es für diese Person welche gibt
+    const zuw = await countAssignments(client, { memberId: m.id });
     if (
       !window.confirm(
-        `Mitarbeiter „${m.name}" wirklich löschen? Bereits erbrachte Nachweise bleiben mit erfasstem Namen erhalten; offene Zuweisungen werden entfernt.`,
+        `Mitarbeiter „${m.name}" wirklich löschen? Bereits erbrachte Nachweise bleiben mit erfasstem Namen erhalten${zuw ? '; ihre Zuweisungen werden entfernt' : ''}.`,
       )
     )
       return;
@@ -98,7 +101,9 @@ export function Members() {
       <LoadGuard state={state}>
         {({ members, briefings, completions }) =>
           members.length === 0 ? (
-            <div className="card empty">Noch keine Mitarbeiter angelegt.</div>
+            <div className="card empty">
+              Noch keine Mitarbeiter. Leg oben mit „＋ Mitarbeiter anlegen“ den ersten an — oder in der SchutzDex-App.
+            </div>
           ) : (
             <div className="table-wrap">
               <table>
@@ -109,7 +114,7 @@ export function Members() {
                     <th>Eintritt</th>
                     <th>Unterweisungen</th>
                     <th>Letzter Nachweis</th>
-                    <th>Status</th>
+                    <th className="st">Status</th>
                     <th></th>
                   </tr>
                 </thead>

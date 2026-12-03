@@ -152,19 +152,45 @@ export function Team() {
             aria-checked={!!org.share_location}
             className={`pinn-switch plain${org.share_location ? ' on' : ''}`}
             disabled={busy === 'loc'}
-            onClick={() =>
+            onClick={() => {
+              // Einschalten nur mit klarem Hinweis (Alex 01.12., E5): Standort bei Arbeitsbeginn kann eine Kontrollmaßnahme sein
+              if (
+                !org.share_location &&
+                !window.confirm(
+                  'Standort beim Starten/Beenden einschalten?\n\nBitte dein Team vorher informieren bzw. die Zustimmung einholen (AT: § 10 AVRAG, mit Betriebsrat § 96 ArbVG; DE: § 87 Abs. 1 Nr. 6 BetrVG). Die Zeiterfassung selbst nutzt nie einen Standort.',
+                )
+              )
+                return;
               void act('loc', async () => {
                 await data.setShareLocation(!org.share_location);
+                refreshOrg();
+              });
+            }}
+          >
+            <span className="pinn-switch-knob" aria-hidden />
+            <MapPin className="i" aria-hidden /> Standort beim Starten/Beenden mitschicken
+          </button>
+          {/* Web-Parität (01.12.): offene Aufträge zum Übernehmen — wie „Offene Aufträge“ in der App */}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={!!org.allow_open_pool}
+            className={`pinn-switch plain${org.allow_open_pool ? ' on' : ''}`}
+            disabled={busy === 'pool'}
+            onClick={() =>
+              void act('pool', async () => {
+                await data.setOpenPool(!org.allow_open_pool);
                 refreshOrg();
               })
             }
           >
             <span className="pinn-switch-knob" aria-hidden />
-            <MapPin className="i" aria-hidden /> Standort beim Starten/Beenden mitschicken
+            Monteure dürfen nicht zugewiesene Aufträge selbst übernehmen
           </button>
           <p className="muted small">
             Die App schickt nur in diesem Moment <b>einmal</b> den Standort mit — so steht der Pin auf der Übersicht dort, wo die Arbeit begonnen hat
-            („angekommen 08:03“). Keine Dauer-Ortung, kein Bewegungsprofil. Sag deinem Team Bescheid, wenn du es einschaltest.
+            („angekommen 08:03“). Keine Dauer-Ortung, kein Bewegungsprofil. Vor dem Einschalten das Team informieren bzw. die Zustimmung einholen
+            (AT: § 10 AVRAG, mit Betriebsrat § 96 ArbVG; DE: § 87 Abs. 1 Nr. 6 BetrVG). Die Arbeitszeit-Stempel speichern nie einen Standort.
           </p>
         </div>
       )}

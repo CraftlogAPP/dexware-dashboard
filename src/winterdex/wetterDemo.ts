@@ -354,7 +354,7 @@ export const HN_PROBE: unknown = {
 export const HN_PROBE_DE: unknown = {
  "v": 1,
  "lage": {
-  "satz": "Trocken, Tiefstwert ca. −4 °C gegen 22:00 – Reif möglich.",
+  "satz": "Kein Niederschlag, Tiefstwert ca. −4 °C gegen 22:00 – Reif möglich.",
   "betroffen_orte": "1 von 1"
  },
  "gebiet": {
@@ -1592,3 +1592,642 @@ export const BELEGE_PROBE: unknown[] = [
   "land": "AT"
  }
 ];
+
+/**
+ * Wetter-Detail (01.12.2026, Alex: „−6 bis −10 °C, die Karte zeigt nur möglich“): ECHTE Vorhersage von heute Abend (Lauf
+ * 18:27 UTC, GeoSphere-Nowcast + NWP mit Bewölkung/Wind) einer Zelle in Österreich, gerechnet mit dem Worker-Code GD1
+ * (feat/wetter-detail) bzw. dem vorherigen (release/bau-e) — Ort anonym („Musterhausen“), keine Koordinaten, keine Namen.
+ * Vorschau: zustand=frost (neu) und zustand=frost-vorher (ohne Glätte-Art, wie bisher).
+ */
+export const HN_PROBE_FROST: unknown = {
+  "v": 1,
+  "karte_live": true,
+  "stand_at": "2026-12-01T18:27:24+00:00",
+  "quelle": null,
+  "quellen": [
+    "geosphere"
+  ],
+  "quelle_text": "Datenquelle: GeoSphere Austria",
+  "gebiet": {
+    "name": "Musterhausen",
+    "zellen": 1,
+    "objekte": 4,
+    "strecken": 0,
+    "spanne_km": 1
+  },
+  "stunden": [
+    {
+      "ts": "2026-12-01T18:00:00Z",
+      "t": -5.3,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 0,
+      "grund": "f"
+    },
+    {
+      "ts": "2026-12-01T19:00:00Z",
+      "t": -6.5,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "k"
+    },
+    {
+      "ts": "2026-12-01T20:00:00Z",
+      "t": -7.2,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "k"
+    },
+    {
+      "ts": "2026-12-01T21:00:00Z",
+      "t": -8.6,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "k"
+    },
+    {
+      "ts": "2026-12-01T22:00:00Z",
+      "t": -9.3,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-01T23:00:00Z",
+      "t": -9.9,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T00:00:00Z",
+      "t": -10.4,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T01:00:00Z",
+      "t": -11.1,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T02:00:00Z",
+      "t": -12.3,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T03:00:00Z",
+      "t": -12.3,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T04:00:00Z",
+      "t": -12.5,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T05:00:00Z",
+      "t": -12.5,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T06:00:00Z",
+      "t": -12.5,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T07:00:00Z",
+      "t": -12.2,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T08:00:00Z",
+      "t": -10.4,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T09:00:00Z",
+      "t": -8,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T10:00:00Z",
+      "t": -7,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T11:00:00Z",
+      "t": -6,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T12:00:00Z",
+      "t": -5.3,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T13:00:00Z",
+      "t": -4.6,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 0,
+      "grund": "f"
+    },
+    {
+      "ts": "2026-12-02T14:00:00Z",
+      "t": -5.7,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T15:00:00Z",
+      "t": -7.1,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T16:00:00Z",
+      "t": -8.7,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    },
+    {
+      "ts": "2026-12-02T17:00:00Z",
+      "t": -9.5,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1,
+      "grund": "m"
+    }
+  ],
+  "ampel_gesamt": 1,
+  "lage": {
+    "satz": "Kein Niederschlag, Tiefstwert ca. −12 °C gegen 05:00 – Reif möglich.",
+    "betroffen_orte": "4 von 4"
+  },
+  "morgen": {
+    "zeit": "02:45",
+    "erwartet": "ja",
+    "grund": "Frost bei hoher Luftfeuchte – Reifglätte möglich",
+    "gesendet_at": null,
+    "geprueft_at": null,
+    "pro": true
+  },
+  "je_ort": [
+    {
+      "art": "objekt",
+      "ref_id": "d0000000-0000-4000-8000-000000000001",
+      "ampel": 1,
+      "grund": null
+    },
+    {
+      "art": "objekt",
+      "ref_id": "d0000000-0000-4000-8000-000000000002",
+      "ampel": 1,
+      "grund": null
+    },
+    {
+      "art": "objekt",
+      "ref_id": "d0000000-0000-4000-8000-000000000003",
+      "ampel": 1,
+      "grund": null
+    },
+    {
+      "art": "objekt",
+      "ref_id": "d0000000-0000-4000-8000-000000000004",
+      "ampel": 1,
+      "grund": null
+    }
+  ],
+  "amtlich": [],
+  "ohne_standort_n": 0,
+  "guide_live_arten": [
+    "K1",
+    "K2"
+  ],
+  "guide_gestoert_seit": null,
+  "letzte_mitteilung": null,
+  "ereignisse": [],
+  "glaette": {
+    "g": "m",
+    "titel": "Reif, Luft feucht",
+    "umfang": "stellenweise",
+    "satz": "Ab ca. 23:00 – glatt vor allem auf Brücken, Gehwegen und freien Flächen.",
+    "phasen": [
+      {
+        "von": "2026-12-01T18:00:00Z",
+        "bis": "2026-12-01T19:00:00Z",
+        "g": "f",
+        "titel": "Frost ohne Niederschlag",
+        "umfang": "stellenweise",
+        "werte": "ca. −5 °C · Luft trocken (Taupunkt-Abstand ca. 4 K) · klar · windstill"
+      },
+      {
+        "von": "2026-12-01T19:00:00Z",
+        "bis": "2026-12-01T22:00:00Z",
+        "g": "k",
+        "titel": "Reif bei klarer Nacht",
+        "umfang": "stellenweise",
+        "werte": "−9 bis −6 °C · Luft feucht (Taupunkt-Abstand ca. 2 K) · klar · windstill"
+      },
+      {
+        "von": "2026-12-01T22:00:00Z",
+        "bis": "2026-12-02T06:00:00Z",
+        "g": "m",
+        "titel": "Reif, Luft feucht",
+        "umfang": "stellenweise",
+        "werte": "−12 bis −9 °C · Luft sehr feucht (Taupunkt-Abstand unter 1 K) · klar · windstill"
+      }
+    ],
+    "streu": "Unter etwa −8 bis −10 °C taut Streusalz kaum noch, Sole schon ab ca. −6 °C nicht mehr. Splitt oder Sand tauen nicht, machen aber griffiger.",
+    "grenze": "Gerechnet mit der Lufttemperatur in 2 m Höhe – die Fahrbahn kann kälter oder wärmer sein.",
+    "umfang_text": {
+      "stellenweise": "an einzelnen Stellen wie Brücken, Schatten und Senken",
+      "verbreitet": "auf allen ungestreuten Flächen"
+    },
+    "arten": {
+      "b": {
+        "titel": "Plusgrade",
+        "umfang": null
+      },
+      "c": {
+        "titel": "Regen bei Plusgraden",
+        "umfang": null
+      },
+      "f": {
+        "titel": "Frost ohne Niederschlag",
+        "umfang": "stellenweise"
+      },
+      "k": {
+        "titel": "Reif bei klarer Nacht",
+        "umfang": "stellenweise"
+      },
+      "m": {
+        "titel": "Reif, Luft feucht",
+        "umfang": "stellenweise"
+      },
+      "n": {
+        "titel": "Nasser Schnee",
+        "umfang": "stellenweise"
+      },
+      "p": {
+        "titel": "Niederschlag um 0 °C",
+        "umfang": "stellenweise"
+      },
+      "q": {
+        "titel": "Gefrierender Sprühregen",
+        "umfang": "stellenweise"
+      },
+      "r": {
+        "titel": "Überfrierende Nässe",
+        "umfang": "stellenweise"
+      },
+      "s": {
+        "titel": "Schneeglätte",
+        "umfang": "verbreitet"
+      },
+      "u": {
+        "titel": "Regen bei Frost",
+        "umfang": "verbreitet"
+      },
+      "w": {
+        "titel": "Gefrierender Regen",
+        "umfang": "verbreitet"
+      }
+    }
+  }
+};
+
+/** derselbe Lauf mit dem bisherigen Worker (ohne Glätte-Art, ohne Regel „klare Nacht“) */
+export const HN_PROBE_FROST_VORHER: unknown = {
+  "v": 1,
+  "karte_live": true,
+  "stand_at": "2026-12-01T18:27:24+00:00",
+  "quelle": null,
+  "quellen": [
+    "geosphere"
+  ],
+  "quelle_text": "Datenquelle: GeoSphere Austria",
+  "gebiet": {
+    "name": "Musterhausen",
+    "zellen": 1,
+    "objekte": 4,
+    "strecken": 0,
+    "spanne_km": 1
+  },
+  "stunden": [
+    {
+      "ts": "2026-12-01T18:00:00Z",
+      "t": -5.3,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 0
+    },
+    {
+      "ts": "2026-12-01T19:00:00Z",
+      "t": -6.5,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 0
+    },
+    {
+      "ts": "2026-12-01T20:00:00Z",
+      "t": -7.2,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 0
+    },
+    {
+      "ts": "2026-12-01T21:00:00Z",
+      "t": -8.6,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 0
+    },
+    {
+      "ts": "2026-12-01T22:00:00Z",
+      "t": -9.3,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-01T23:00:00Z",
+      "t": -9.9,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T00:00:00Z",
+      "t": -10.4,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T01:00:00Z",
+      "t": -11.1,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T02:00:00Z",
+      "t": -12.3,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T03:00:00Z",
+      "t": -12.3,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T04:00:00Z",
+      "t": -12.5,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T05:00:00Z",
+      "t": -12.5,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T06:00:00Z",
+      "t": -12.5,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T07:00:00Z",
+      "t": -12.2,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T08:00:00Z",
+      "t": -10.4,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T09:00:00Z",
+      "t": -8,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T10:00:00Z",
+      "t": -7,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T11:00:00Z",
+      "t": -6,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T12:00:00Z",
+      "t": -5.3,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T13:00:00Z",
+      "t": -4.6,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 0
+    },
+    {
+      "ts": "2026-12-02T14:00:00Z",
+      "t": -5.7,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T15:00:00Z",
+      "t": -7.1,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T16:00:00Z",
+      "t": -8.7,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    },
+    {
+      "ts": "2026-12-02T17:00:00Z",
+      "t": -9.5,
+      "mm": 0,
+      "schnee_cm": null,
+      "art": "trocken",
+      "ampel": 1
+    }
+  ],
+  "ampel_gesamt": 1,
+  "lage": {
+    "satz": "Kein Niederschlag, Tiefstwert ca. −12 °C gegen 05:00 – Reif möglich.",
+    "betroffen_orte": "4 von 4"
+  },
+  "morgen": {
+    "zeit": "02:45",
+    "erwartet": "ja",
+    "grund": "Frost bei hoher Luftfeuchte – Reifglätte möglich",
+    "gesendet_at": null,
+    "geprueft_at": null,
+    "pro": true
+  },
+  "je_ort": [
+    {
+      "art": "objekt",
+      "ref_id": "d0000000-0000-4000-8000-000000000001",
+      "ampel": 1,
+      "grund": null
+    },
+    {
+      "art": "objekt",
+      "ref_id": "d0000000-0000-4000-8000-000000000002",
+      "ampel": 1,
+      "grund": null
+    },
+    {
+      "art": "objekt",
+      "ref_id": "d0000000-0000-4000-8000-000000000003",
+      "ampel": 1,
+      "grund": null
+    },
+    {
+      "art": "objekt",
+      "ref_id": "d0000000-0000-4000-8000-000000000004",
+      "ampel": 1,
+      "grund": null
+    }
+  ],
+  "amtlich": [],
+  "ohne_standort_n": 0,
+  "guide_live_arten": [
+    "K1",
+    "K2"
+  ],
+  "guide_gestoert_seit": null,
+  "letzte_mitteilung": null,
+  "ereignisse": []
+};

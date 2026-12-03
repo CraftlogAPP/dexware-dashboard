@@ -143,7 +143,7 @@ export function InspectionDetail() {
                   <thead>
                     <tr>
                       <th>Prüfpunkt</th>
-                      <th>Ergebnis</th>
+                      <th className="st">Ergebnis</th>
                     </tr>
                   </thead>
                   <tbody>

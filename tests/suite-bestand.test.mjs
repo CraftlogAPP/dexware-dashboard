@@ -260,20 +260,20 @@ let a = anz('winterdex', { suiteBackendActive: true });
 check('WinterDex mit Bestands-Suite: „Dexware Suite (Bestandsschutz)“, Text „gilt hier weiter“ mit Stichtag',
   a.planName === 'Dexware Suite (Bestandsschutz)' && a.suiteActive && a.text.includes('gilt hier weiter') && a.text.includes('26.11.2026') && a.text.includes('ohne Unterbrechung'), a);
 a = anz('winterdex', {});
-check('WinterDex ohne Abo: Free, „nicht Teil des Dexware-Suite-Abos – … eigenes Abo“, kein Suite-Kauf-Hinweis',
-  a.planName === 'Free' && a.text.includes('nicht Teil des Dexware-Suite-Abos') && a.text.includes('eigenes Abo') && !/Suite-Abo schließt/.test(a.text), a);
+check('WinterDex ohne Abo: Free, „gehört nicht zum Prüf-Paket (Dexware Suite) – … eigenes Abo“ (02.12.2026), kein Paket-Kauf-Hinweis',
+  a.planName === 'Free' && a.text.includes('gehört nicht zum Prüf-Paket (Dexware Suite)') && a.text.includes('eigenes Abo') && !/(Suite-Abo|Prüf-Paket) schließt/.test(a.text), a);
 a = anz('spieldex', { suiteNichtHier: true });
 check('SpielDex mit neuer Suite: Free + Hinweis „gilt aber nicht für SpielDex“ mit den 9 Suite-Apps',
   a.planName === 'Free' && !!a.suiteNichtHierText && a.suiteNichtHierText.includes('nicht für SpielDex') && a.suiteNichtHierText.includes(R.suiteAppNamen()), a);
 a = anz('spieldex', { suiteBackendActive: true, suiteNichtHier: true });
 check('Hinweis „gilt hier nicht“ erscheint nie, wenn die Suite hier zählt', a.suiteNichtHierText === null, a);
 a = anz('gurtdex', { suiteBackendActive: true });
-check('GurtDex mit Suite: „Dexware Suite“, Text nennt 9 Apps mit Namen, kein Bestandsschutz-Text',
-  a.planName === 'Dexware Suite' && a.text.includes(`allen ${R.SUITE_APPS.length} Apps der Dexware Suite`) && a.text.includes('GurtDex') && !a.text.includes('Bestandsschutz'), a);
+check('GurtDex mit Suite: „Prüf-Paket (Dexware Suite)“, Text nennt 9 Prüf-Apps mit Namen, kein Bestandsschutz-Text',
+  a.planName === 'Prüf-Paket (Dexware Suite)' && a.text.includes(`allen ${R.SUITE_APPS.length} Prüf-Apps`) && a.text.includes('GurtDex') && !a.text.includes('Bestandsschutz'), a);
 a = anz('gurtdex', {});
-check('GurtDex ohne Abo: Pro oder das Suite-Abo in der App', a.text.includes('Pro oder das Suite-Abo') && !a.text.includes('nicht Teil'), a);
+check('GurtDex ohne Abo: Pro oder das Prüf-Paket in der App (02.12.2026 statt „Suite-Abo“)', a.text.includes('Pro oder das Prüf-Paket') && !a.text.includes('Suite-Abo') && !a.text.includes('gehört nicht'), a);
 a = anz('installateurdex', {});
-check('InstallateurDex ohne Abo: „nicht Teil des Dexware-Suite-Abos“', a.text.includes('nicht Teil des Dexware-Suite-Abos'), a);
+check('InstallateurDex ohne Abo: „gehört nicht zum Prüf-Paket (Dexware Suite)“', a.text.includes('gehört nicht zum Prüf-Paket (Dexware Suite)'), a);
 a = anz('tourdex', { appProBackend: 'sammelapp', appProBackendExpires: '2027-01-15T10:00:00Z' });
 check('TourDex Pro aus der Sammel-App: „TourDex Pro“, aktiv, „über die Dexware-App (bis 15.01.2027)“',
   a.planName === 'TourDex Pro' && a.proActive && a.text.includes('über die Dexware-App') && a.text.includes('15.01.2027'), a);
@@ -297,7 +297,7 @@ check('kein Hinweis „nicht prüfen“, wenn ein Tarif aktiv ist oder die App n
 // seit 26.11.2026 (Paddle-Kasse) entscheidet darfKaufen() in src/lib/paddleKasse.ts für Kacheln UND Kasse — geprüft auch in tests/paddle-kasse.test.mjs
 check('Abo-Seite: keine Kauf-Kacheln, solange der Suite-Stand unklar ist', /darfKaufen\(\{[^}]*suiteUnklar: !!suiteUnklarText/.test(liesWeb('src/components/AboPage.tsx')) &&
   /!s\.suiteUnklar/.test(liesWeb('src/lib/paddleKasse.ts')));
-check('Web-Kauf-Zeile der Suite nennt die Anzahl aus der registry', ANZ.suiteLead() === `Pro in allen ${R.SUITE_APPS.length} Apps der Dexware Suite mit einem Abo`, ANZ.suiteLead());
+check('Web-Kauf-Zeile der Suite nennt die Anzahl aus der registry', ANZ.suiteLead() === `Pro in allen ${R.SUITE_APPS.length} Prüf-Apps mit einem Abo`, ANZ.suiteLead());
 
 // ============================================================================ [7] Quelltext
 teil('7 Quelltext: keine Suite-Werbung in den 8 Apps, kein „alle Dex-Apps“');
@@ -316,7 +316,7 @@ const treffer = (re) => dateien.filter((p) => re.test(text(p))).map((p) => path.
 check('nirgends „alle(n) Dex-Apps“ / „anderen Dex-App“ / „Suite-Bundle“', treffer(/alle[n]? Dex-Apps|anderen Dex-App|Suite-Bundle/).length === 0, treffer(/alle[n]? Dex-Apps|anderen Dex-App|Suite-Bundle/));
 check('CraftDex/TourDex: kein „oder du nutzt die Dexware Suite“', treffer(/oder du nutzt die Dexware Suite/).length === 0, treffer(/oder du nutzt die Dexware Suite/));
 check('ObjektDex: kein „mit einem Dexware-Suite-Abo ist es schon dabei“', !['src/objektdex/grenze.ts', 'src/objektdex/importObjekte.ts', 'src/objektdex/pages/AusWinterdex.tsx', 'src/objektdex/pages/Team.tsx'].some((f) => /Dexware-Suite-Abo ist es schon dabei/.test(liesWeb(f))));
-check('Team-Seite: Suite-Hinweis nur in Suite-Apps (inSuite)', /inSuite\(app\) \? ' \(mit einem Dexware-Suite-Abo ist es schon dabei\)'/.test(liesWeb('src/components/TeamPage.tsx')));
+check('Team-Seite: Prüf-Paket-Hinweis nur in Suite-Apps (inSuite)', /: inSuite\(app\)\s*\? `Pro oder das Prüf-Paket schließt du[^`]*mit dem Prüf-Paket ist es in allen Prüf-Apps dabei/.test(liesWeb('src/components/TeamPage.tsx')));
 check('Abo-Seite: Suite-Kauf nur in Suite-Apps (inSuite), Text aus aboAnzeige', /webCheckout\?\.suite && inSuite\(app\)/.test(liesWeb('src/components/AboPage.tsx')) && /aboAnzeige\(app, info/.test(liesWeb('src/components/AboPage.tsx')));
 check('Startseite: „Dexware-Web-Dashboard“ statt „Web-Dashboard zur Dexware-Suite“', !/Web-Dashboard zur Dexware-Suite/.test(liesWeb('src/pages/Home.tsx')));
 const webOffers = liesWeb('src/apps/webOffers.ts');

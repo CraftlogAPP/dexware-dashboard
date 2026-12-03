@@ -97,7 +97,7 @@ export function MitteilungenVorschau({ params }: { params: URLSearchParams }) {
       // wie WetterVorschau zustand=gruen: trocken, Ampel grün → Karte startet eingeklappt
       d.stunden = d.stunden.map((s) => ({ ...s, ampel: 0, art: 'trocken', mm: 0, schnee_cm: null, t: (s.t ?? 0) + 4 }));
       d.ampel_gesamt = 0;
-      d.lage = { satz: 'Trocken, Tiefstwert ca. 2 °C gegen 06:00.', betroffen_orte: '0 von 3' };
+      d.lage = { satz: 'Kein Niederschlag, Tiefstwert ca. 2 °C gegen 06:00.', betroffen_orte: '0 von 3' };
       d.je_ort = d.je_ort.map((o) => ({ ...o, ampel: 0 }));
       d.amtlich = [];
       d.morgen = { ...d.morgen, erwartet: 'nein', grund: null };

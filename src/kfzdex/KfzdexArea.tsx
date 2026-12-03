@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { NavLink, Outlet, Route, Routes } from 'react-router-dom';
-import { CreditCard, IdCard, LayoutDashboard, Truck, Users } from 'lucide-react';
+import { CreditCard, IdCard, LayoutDashboard, Truck, Users, MessageSquare } from 'lucide-react';
 import type { AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
 import { useAppAuth } from '../auth/AppAuthContext';
@@ -19,6 +19,8 @@ import { VorOrtSwitch } from '../pruefen/ModeSwitch';
 import { useHomeScreenIcon } from '../pruefen/homeScreen';
 import { KfzVorOrtScope } from './vorOrt/Scope';
 import { KfzVorOrt, type KfzVorOrtPages } from './vorOrt/KfzVorOrt';
+import { FeedbackForm } from '../components/FeedbackForm';
+import { ZENTRAL_FEEDBACK_FREI, zentralImMenue } from '../lib/feedbackZentral';
 
 // Import ist Schreibtischarbeit: eigene Seiten, erst beim Öffnen geladen (nicht in „Vor Ort“)
 const VehicleImport = lazy(() => import('./pages/FleetImport').then((m) => ({ default: m.VehicleImport })));
@@ -90,6 +92,8 @@ export function KfzdexArea({ app }: { app: AppConfig }) {
               <Route path="fahrer/:id" element={<DriverDetail />} />
               <Route path="team" element={<Team />} />
               <Route path="abo" element={<AboPage />} />
+              {/* „Fehler melden“ über app-feedback: vorbereitet — Seite nur im Dev-Server, bis ZENTRAL_FEEDBACK_FREI (lib/feedbackZentral.ts) */}
+              {(ZENTRAL_FEEDBACK_FREI || import.meta.env.DEV) && <Route path="rueckmeldung" element={<FeedbackForm zentral />} />}
             </Route>
           </Routes>
         </OrgGate>
@@ -115,12 +119,15 @@ function Shell() {
         <NavLink to={`${base}/fahrer`}><IdCard className="i" aria-hidden /> Fahrer</NavLink>
         <NavLink to={`${base}/team`}><Users className="i" aria-hidden /> Team</NavLink>
         <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
+        {zentralImMenue(app.id) && (
+          <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden /> Fehler melden</NavLink>
+        )}
         <div className="nav-footer">
           {data && (
             <>
               <b>{data.org.name}</b>
               <br />
-              Rolle: {data.role === 'owner' ? 'Inhaber' : 'Mitarbeiter'}
+              Rolle: {data.role === 'owner' ? 'Inhaber' : 'Mitglied'}
             </>
           )}
         </div>

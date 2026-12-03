@@ -51,6 +51,9 @@ export function GanzjahrKasse({
           produkt={`${appName} ${a.kombi === 'team' ? 'Team' : 'Pro'} zum Kombi-Preis`}
           plaene={[]}
           nurPakete={[KOMBI_WEB_PAKET[a.kombi]]}
+          // Kauf-Bestätigung über die Kombi-Berechtigung im Projekt winterdex (hängt NIE an pro): WinterDex-Kombi `kombi`,
+          // ObjektDex-Kombi `kombi_objektdex` (je Pro und Team) — mit „pro“ käme nach dem Kauf nie die Bestätigung
+          berechtigung={appId === 'objektdex' ? 'kombi_objektdex' : 'kombi'}
           konf={{ ...konf, offering: konf.kombi }}
           dexId={dexId}
           email={email}
@@ -65,6 +68,7 @@ export function GanzjahrKasse({
           hinweis="Gilt für dein Konto mit derselben E-Mail-Adresse in WinterDex und ObjektDex – im Browser und in beiden Apps."
           produkt="Das Ganzjahres-Paket (WinterDex + ObjektDex)"
           plaene={PAKET_PLAENE}
+          berechtigung="ganzjahr"
           konf={{ ...konf, offering: konf.paket }}
           dexId={dexId}
           email={email}

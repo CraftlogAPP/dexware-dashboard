@@ -144,7 +144,7 @@ export function WarehouseDetail() {
                       <th>Hersteller</th>
                       <th>Baujahr</th>
                       <th>Traglasten</th>
-                      <th>Status</th>
+                      <th className="st">Status</th>
                       <th></th>
                     </tr>
                   </thead>
@@ -234,7 +234,7 @@ export function WarehouseDetail() {
                         <th>Schaden</th>
                         <th>Ort / Regalzeile</th>
                         <th>Gefährdung</th>
-                        <th>Status</th>
+                        <th className="st">Status</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -279,7 +279,7 @@ export function WarehouseDetail() {
                     <tr>
                       <th>Zeitpunkt</th>
                       <th>Inspektionsart</th>
-                      <th>Ergebnis</th>
+                      <th className="st">Ergebnis</th>
                       <th>GPS</th>
                       <th>Kontrolliert von</th>
                     </tr>

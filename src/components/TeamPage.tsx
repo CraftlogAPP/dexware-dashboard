@@ -1,6 +1,7 @@
 import { PRO_HOW } from '../winterdex/pro';
 import { GlaetteFruehwarnung } from '../winterdex/GlaetteFruehwarnung';
 import { StreumittelKarte } from '../winterdex/StreumittelKarte';
+import { ErfassungKarte } from '../winterdex/ErfassungKarte';
 import { PRO_UNKLAR, orgProStand } from '../lib/proStand';
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
@@ -12,6 +13,9 @@ import {
   fetchSeats,
   fetchTeamCode,
   removeMember,
+  setMemberRole,
+  VERWALTER_APPS,
+  verwalterFrage,
   updateOrg,
   type Member,
   type Org,
@@ -22,13 +26,27 @@ import { LoadGuard, useAsync } from './ui';
 import { FormDialog, s, type FieldDef, type FormValues } from './form';
 import { fmtDate } from '../lib/format';
 import { inSuite } from '../apps/registry';
+import { prueffristAusEingabe, prueffristText } from '../lib/prueffrist';
+
+/** Was beim Inhaber bleibt, wenn er einen Verwalter ernennt (Rückfrage wie die App) */
+const BESTAND: Record<string, string> = {
+  leiterdex: 'Standorte und Leitern',
+  feuerdex: 'Standorte und Feuerlöscher',
+  gurtdex: 'Standorte und PSA-Artikel',
+  hebedex: 'Standorte und Teile',
+  toredex: 'Objekte und Tore',
+  geruestdex: 'Baustellen und Gerüste',
+  regaldex: 'Lager und Regale',
+  spieldex: 'Spielplätze und Geräte',
+  winterdex: 'Objekte und Stornos',
+};
 
 /** Team-Seite — Mitgliederliste + Beitrittscode; identisch in allen Dex-Apps. */
 export function TeamPage() {
   const { app, client, session } = useAppAuth();
   const { data: orgCtx, reload: reloadOrg } = useOrg();
   const isOwner = orgCtx?.role === 'owner';
-  // Verwalter (Rolle „admin“, bisher nur WinterDex) dürfen am Server den Team-Code sehen/erneuern und Mitarbeiter entfernen.
+  // Verwalter (Rolle „admin“, Apps in VERWALTER_APPS) dürfen am Server den Team-Code sehen/erneuern und Mitarbeiter entfernen.
   const isAdmin = orgCtx?.role === 'admin';
   const canTeam = isOwner || isAdmin;
 
@@ -58,6 +76,9 @@ export function TeamPage() {
   // PrüfDex: Mitarbeiter heißen „Prüfer“; Betriebe ohne Land-Spalte (PrüfDex) nur mit Namen bearbeiten.
   const workerLabel = app.id === 'pruefdex' ? 'Prüfer' : 'Mitarbeiter';
   const hasLand = !!orgCtx && 'land' in orgCtx.org && !!orgCtx.org.land;
+  // LeiterDex: Prüffrist der regelmäßigen Prüfung je Betrieb (wie die App, nur Inhaber; nur wenn die Spalte da ist)
+  const hatPrueffrist = app.id === 'leiterdex' && !!orgCtx && 'expert_interval_days' in orgCtx.org;
+  const prueffrist = hatPrueffrist ? (orgCtx!.org as unknown as { expert_interval_days?: number }).expert_interval_days : undefined;
 
   async function onRenew() {
     if (
@@ -88,8 +109,26 @@ export function TeamPage() {
     await updateOrg(client, orgCtx.org.id, {
       name: s(v.name),
       ...(hasLand ? { land: s(v.land) as Org['land'] } : {}),
+      ...(hatPrueffrist ? { expert_interval_days: prueffristAusEingabe(v.expert_interval_days) } : {}),
     });
     reloadOrg();
+  }
+
+  // Verwalter ernennen / zurückstufen — wie die App, nur Inhaber, nur Apps mit Verwalter-Rolle am Server
+  const kannRollen = isOwner && VERWALTER_APPS.has(app.id);
+  const [rolleBusy, setRolleBusy] = useState<string | null>(null);
+  async function onRolle(m: Member) {
+    const befoerdern = m.role !== 'admin';
+    if (!window.confirm(verwalterFrage(m.email, befoerdern, workerLabel, BESTAND[app.id] ?? 'der Bestand'))) return;
+    setRolleBusy(m.user_id);
+    try {
+      await setMemberRole(client, m.user_id, befoerdern ? 'admin' : 'worker');
+      state.reload();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : String(err));
+    } finally {
+      setRolleBusy(null);
+    }
   }
 
   async function onRemove(m: Member) {
@@ -152,6 +191,12 @@ export function TeamPage() {
             {hasLand && <span className="muted"> · {orgCtx.org.land}</span>}
             {orgCtx.org.address && <span className="muted"> · {orgCtx.org.address}</span>}
           </p>
+          {hatPrueffrist && (
+            <p className="muted small" style={{ marginBottom: 0 }}>
+              Prüffrist der regelmäßigen Prüfung: <b>{prueffristText(prueffrist)}</b> — gilt für alle Fälligkeiten in App und
+              Dashboard.
+            </p>
+          )}
         </div>
       )}
 
@@ -160,6 +205,9 @@ export function TeamPage() {
 
       {/* WinterDex: Streumittel ausblenden, die der Betrieb nicht verwendet (nur Inhaber + Verwalter; ohne Server-Update mit Hinweis) */}
       {app.id === 'winterdex' && orgCtx && <StreumittelKarte client={client} orgId={orgCtx.org.id} darf={canTeam} />}
+
+      {/* WinterDex: beim Erfassen „Hand / Gerät / Fahrzeug“ fragen (Standard aus; nur Inhaber + Verwalter; ohne Server-Update mit Hinweis) */}
+      {app.id === 'winterdex' && orgCtx && <ErfassungKarte client={client} orgId={orgCtx.org.id} darf={canTeam} />}
 
       {canTeam && team.data?.needsPro && (
         <div className="card" style={{ marginBottom: 18 }}>
@@ -170,7 +218,9 @@ export function TeamPage() {
             Einladen ist Teil von {app.name} Pro — das Gratis-Paket ist das Solo-Paket.{' '}
             {app.id === 'winterdex'
               ? PRO_HOW
-              : `Pro schließt du in der ${app.name}-App unter „Abo“ ab${inSuite(app) ? ' (mit einem Dexware-Suite-Abo ist es schon dabei)' : ''}.`}
+              : inSuite(app)
+                ? `Pro oder das Prüf-Paket schließt du in der ${app.name}-App unter „Mehr“ ab (mit dem Prüf-Paket ist es in allen Prüf-Apps dabei).`
+                : `Pro schließt du in der ${app.name}-App unter „Abo“ ab.`}
           </p>
         </div>
       )}
@@ -324,6 +374,16 @@ export function TeamPage() {
                     {canTeam && (
                       <td>
                         {/* Sich selbst entfernen wäre ein Aussperren — nicht anbieten. Verwalter entfernen nur Mitarbeiter (Server-Regel). */}
+                        {kannRollen && m.user_id !== session?.user.id && (m.role === 'admin' || m.role === 'worker') && (
+                          <button
+                            className="btn ghost small"
+                            disabled={rolleBusy !== null}
+                            onClick={() => void onRolle(m)}
+                            style={{ marginRight: 8 }}
+                          >
+                            {rolleBusy === m.user_id ? 'Einen Moment…' : m.role === 'admin' ? 'Verwalter-Rechte entziehen' : 'Zum Verwalter machen'}
+                          </button>
+                        )}
                         {m.user_id !== session?.user.id && m.role !== 'owner' && (isOwner || m.role === 'worker') && (
                           <button
                             className="btn ghost small"
@@ -360,8 +420,19 @@ export function TeamPage() {
                 { value: 'CH', label: 'Schweiz' },
               ],
             } as FieldDef] : []),
+            ...(hatPrueffrist
+              ? [
+                  {
+                    key: 'expert_interval_days',
+                    label: 'Prüffrist der regelmäßigen Prüfung (Tage)',
+                    kind: 'number',
+                    required: true,
+                    hint: 'Standard 365 = 12 Monate gemäß DGUV — kürzer, wenn deine Gefährdungsbeurteilung das vorsieht: 183 = 6 Monate, 92 = 3 Monate. Gilt für alle Fälligkeiten in App und Dashboard.',
+                  } as FieldDef,
+                ]
+              : []),
           ]}
-          initial={{ name: orgCtx.org.name, land: orgCtx.org.land }}
+          initial={{ name: orgCtx.org.name, land: orgCtx.org.land, expert_interval_days: String(prueffrist ?? 365) }}
         />
       )}
     </>

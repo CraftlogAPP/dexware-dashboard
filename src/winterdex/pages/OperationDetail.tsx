@@ -8,7 +8,7 @@ import { useOrg } from '../../components/OrgContext';
 import { nachweisZone } from '../nachweisZeit';
 import { isSafeImgSrc } from '../../lib/imgSrc';
 import { gritLabel, quelleFuer } from '../labels';
-import type { OperationWithPhotos, Property } from '../types';
+import { ausfuehrungText, type OperationWithPhotos, type Property } from '../types';
 import { WetterVerlauf } from '../WetterZeitleiste';
 import { useWetterNachladen } from '../wetterNachladen';
 
@@ -73,6 +73,12 @@ export function OperationDetail() {
                 <div className="kpi-label">Streumittel</div>
                 <div>{gritLabel(op.grit_material, op.grit_amount)}</div>
               </div>
+              {ausfuehrungText(op.ausfuehrung) && (
+                <div className="card">
+                  <div className="kpi-label">Ausführung</div>
+                  <div>{ausfuehrungText(op.ausfuehrung)}</div>
+                </div>
+              )}
               <div className="card">
                 <div className="kpi-label">GPS-Stempel</div>
                 <div className="mono small">

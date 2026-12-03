@@ -18,6 +18,7 @@ import { checklistSummary, itemNameMap, itemMetaLabel } from '../labels';
 import { SiteDialog } from '../dialogs';
 import { gateText, mitGrenzText, unitGate, zeigeGrenzFehler } from '../../pruefen/pro';
 import { GURTDEX_VOR_ORT } from '../vorOrt';
+import { artikelDaten } from '../formRegeln';
 import {
   ITEM_CATEGORIES,
   lifespanWarning,
@@ -77,6 +78,7 @@ export function SiteDetail() {
     const backInUse = editingItem !== 'new' && editingItem?.retired === true && v.retired !== true;
     // Neu anlegen zählt wie Wieder-in-Betrieb-Nehmen — beim Speichern erneut geprüft (Dialog lange offen, zweiter Tab),
     // seit NACHTRAG-PAYWALL-2026-11-25 lehnt auch der Server ab (dann derselbe Hinweis).
+    const daten = artikelDaten(v);
     const isNew = editingItem === 'new' && v.retired !== true;
     if ((isNew || backInUse) && !(await unitGate(client, GURTDEX_VOR_ORT)).allowed) throw new Error(gateText(GURTDEX_VOR_ORT));
     await mitGrenzText(
@@ -90,9 +92,8 @@ export function SiteDetail() {
           manufacturer: orNull(v.manufacturer),
           model: orNull(v.model),
           serial_no: orNull(v.serial_no),
-          manufacture_date: orNull(v.manufacture_date),
-          first_use_date: orNull(v.first_use_date),
-          max_life_years: orNull(v.max_life_years),
+          // wie die App: Monate als „JJJJ-MM“, Gebrauchsdauer als ganze Jahre — sonst klare Meldung statt stiller Lücke
+          ...daten,
           wearer_name: orNull(v.wearer_name),
           notes: orNull(v.notes),
           retired: v.retired === true,
@@ -184,7 +185,7 @@ export function SiteDetail() {
                       <th>Hersteller / Modell</th>
                       <th>Stammdaten</th>
                       <th>Ablegereife</th>
-                      <th>Status</th>
+                      <th className="st">Status</th>
                       <th></th>
                     </tr>
                   </thead>
@@ -313,7 +314,7 @@ export function SiteDetail() {
                         <th>Mangel</th>
                         <th>Artikel</th>
                         <th>Einstufung</th>
-                        <th>Status</th>
+                        <th className="st">Status</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -357,7 +358,7 @@ export function SiteDetail() {
                       <th>Zeitpunkt</th>
                       <th>Artikel</th>
                       <th>Prüfart</th>
-                      <th>Ergebnis</th>
+                      <th className="st">Ergebnis</th>
                       <th>GPS</th>
                       <th>Geprüft von</th>
                     </tr>

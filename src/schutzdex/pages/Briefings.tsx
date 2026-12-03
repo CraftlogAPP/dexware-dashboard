@@ -34,7 +34,9 @@ export function Briefings() {
           : '';
       if (
         !window.confirm(
-          `Unterweisung „${b.titel}" wirklich löschen? ${note}Zugehörige Zuweisungen werden mitgelöscht.`,
+          `Unterweisung „${b.titel}" wirklich löschen? ${note}${
+            (state.data?.assignments ?? []).some((a) => a.briefing_id === b.id) ? 'Zugehörige Zuweisungen werden mitgelöscht.' : ''
+          }`.trim(),
         )
       )
         return;
@@ -54,9 +56,14 @@ export function Briefings() {
       </p>
 
       <LoadGuard state={state}>
-        {({ briefings, assignments }) =>
-          briefings.length === 0 ? (
-            <div className="card empty">Noch keine Unterweisungen erstellt.</div>
+        {({ briefings, assignments }) => {
+          // Spalte „Zuweisungen“ nur, wenn der Betrieb welche hat (Büro-Planung, die App nutzt sie nicht)
+          const mitZuweisungen = assignments.length > 0;
+          return briefings.length === 0 ? (
+            <div className="card empty">
+              Noch keine Unterweisungen. Du erstellst sie in der SchutzDex-App (mit KI oder selbst geschrieben) — danach
+              stehen sie hier mit Version und Stand.
+            </div>
           ) : (
             <div className="table-wrap">
               <table>
@@ -67,7 +74,7 @@ export function Briefings() {
                     <th>Tätigkeit</th>
                     <th>Version</th>
                     <th>Quelle</th>
-                    <th>Zuweisungen</th>
+                    {mitZuweisungen && <th>Zuweisungen</th>}
                     <th>Erstellt</th>
                     <th></th>
                   </tr>
@@ -93,7 +100,7 @@ export function Briefings() {
                             <span className="badge">manuell</span>
                           )}
                         </td>
-                        <td>
+                        {mitZuweisungen && <td>
                           {assigned.length === 0 ? (
                             <span className="muted">—</span>
                           ) : (
@@ -104,7 +111,7 @@ export function Briefings() {
                               )}
                             </>
                           )}
-                        </td>
+                        </td>}
                         <td className="muted">{fmtDate(b.created_at)}</td>
                         <td>
                           <button className="btn ghost small" onClick={() => onDelete(b)}>
@@ -117,8 +124,8 @@ export function Briefings() {
                 </tbody>
               </table>
             </div>
-          )
-        }
+          );
+        }}
       </LoadGuard>
     </>
   );

@@ -22,6 +22,7 @@ import { savePruefbuch } from '../exportLists';
 import { lastInspectionByPlayground } from '../labels';
 import { PlaygroundDialog } from '../dialogs';
 import type { Defect, Playground } from '../types';
+import { OrteLeer } from '../../pruefen/Leer';
 
 interface Data {
   playgrounds: Playground[];
@@ -107,7 +108,7 @@ export function Playgrounds() {
       <LoadGuard state={state}>
         {({ playgrounds, lastByPg, openDefects }) =>
           playgrounds.length === 0 ? (
-            <div className="card empty">Noch keine Spielplätze angelegt.</div>
+            <OrteLeer plural="Spielplätze" ersten="den ersten" knopf="＋ Spielplatz anlegen" importKnopf="Spielplätze importieren" appName="SpielDex" isOwner={isOwner} kannImport={canImport} />
           ) : (
             <div className="table-wrap">
               <table>
@@ -118,7 +119,7 @@ export function Playgrounds() {
                     <th>Betreiber</th>
                     <th>Letzte Kontrolle</th>
                     <th>Offene Mängel</th>
-                    <th>Status</th>
+                    <th className="st">Status</th>
                     <th></th>
                   </tr>
                 </thead>

@@ -10,6 +10,7 @@ import { Download, FilePlus2, FileText, Landmark, MessageSquareText, Settings2 }
 import { Modal } from '../../components/form';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { useInst } from '../context';
+import { useModus } from '../modus';
 import { openCents, type StoredInvoice } from './api';
 import { Beleg } from './Beleg';
 import { Nachfassen } from './Nachfassen';
@@ -116,9 +117,13 @@ const euroWhole = (c: number) => euro(c).replace(/,\d\d/, ''); // Kacheln wie in
 
 function Liste() {
   const { ext, base } = useInst();
+  // Stufe B (eine Oberfläche für alle, wie die App): alle Belege zuerst, „Neues Angebot“ als Hauptknopf. Nur der
+  // Leerzustand nennt mit Werkstatt-Daten zusätzlich den Weg „Einsatz → Rechnung“.
+  const werkstatt = useModus().modus === 'werkstatt';
+  const defFilter: Filter = 'all';
   const geld = ext.geld;
   const [params, setParams] = useSearchParams();
-  const filter = (FILTERS.some((f) => f.id === params.get('f')) ? params.get('f') : 'open') as Filter;
+  const filter = (FILTERS.some((f) => f.id === params.get('f')) ? params.get('f') : defFilter) as Filter;
   const zeitraum = (ZEITRAUM.some((z) => z.id === params.get('z')) ? params.get('z') : 'latest') as Zeitraum;
   const [query, setQuery] = useState('');
   const [exportOpen, setExportOpen] = useState(false);
@@ -184,7 +189,7 @@ function Liste() {
   const bookedVat = booked.reduce((s, x) => s + x.vatCents, 0);
 
   const tile = (label: string, cents: number, count: number, f: Filter, tone: string) => (
-    <button type="button" className={`kpi idx-geld-tile ${tone} ${filter === f ? 'on' : ''}`} onClick={() => setParam('f', f, 'open')} aria-pressed={filter === f}>
+    <button type="button" className={`kpi idx-geld-tile ${tone} ${filter === f ? 'on' : ''}`} onClick={() => setParam('f', f, defFilter)} aria-pressed={filter === f}>
       <div className="kpi-label">{label}</div>
       <div className="kpi-value">{euroWhole(cents)}</div>
       <div className="kpi-sub">{count === 1 ? '1 Beleg' : `${count} Belege`}</div>
@@ -194,13 +199,13 @@ function Liste() {
   return (
     <>
       <div className="idx-head">
-        <h1>Rechnungen &amp; Angebote</h1>
+        <h1>Angebote &amp; Rechnungen</h1>
         <div className="row">
-          <Link className="btn small" to={`${base}/rechnungen/neu`}>
-            <FilePlus2 className="i" aria-hidden /> Neue Rechnung
-          </Link>
-          <Link className="btn ghost small" to={`${base}/rechnungen/neu?art=angebot`}>
+          <Link className="btn small" to={`${base}/rechnungen/neu?art=angebot`}>
             <FileText className="i" aria-hidden /> Neues Angebot
+          </Link>
+          <Link className="btn ghost small" to={`${base}/rechnungen/neu`}>
+            <FilePlus2 className="i" aria-hidden /> Neue Rechnung
           </Link>
           <Link className={`btn small ${quoteDue ? '' : 'ghost'}`} to={`${base}/rechnungen/nachfassen`}>
             <MessageSquareText className="i" aria-hidden /> Angebote nachfassen{quoteDue ? ` (${quoteDue})` : ''}
@@ -232,7 +237,7 @@ function Liste() {
 
             <div className="idx-tabs" role="tablist" aria-label="Status">
               {FILTERS.map((f) => (
-                <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} className={filter === f.id ? 'on' : ''} onClick={() => setParam('f', f.id, 'open')}>
+                <button key={f.id} type="button" role="tab" aria-selected={filter === f.id} className={filter === f.id ? 'on' : ''} onClick={() => setParam('f', f.id, defFilter)}>
                   {f.label} <span className="n">{rows.filter((x) => matches(x, f.id)).length}</span>
                 </button>
               ))}
@@ -272,8 +277,16 @@ function Liste() {
                 shown.length === 0 ? (
                   <div className="card empty">
                     {all.length === 0
-                      ? 'Noch keine Belege. Tipp: In der App nach einem Einsatz beim Objekt auf „🧾 Rechnung“ — Arbeitszeit, Anfahrt und Material sind schon drin. Oder hier oben „Neue Rechnung“.'
-                      : 'Hier ist gerade nichts.'}
+                      ? !werkstatt
+                        ? 'Noch keine Angebote. Oben „Neues Angebot“ – oder in der App einfach erzählen, tippen oder fotografieren: die KI schreibt den Entwurf mit deinen Preisen. Aus dem Angebot wird später mit einem Klick die Rechnung.'
+                        : 'Noch keine Belege. Tipp: In der App nach einem Einsatz beim Objekt auf „🧾 Rechnung“ — Arbeitszeit, Anfahrt und Material sind schon drin. Oder hier oben „Neue Rechnung“.'
+                      : filter === 'quotes'
+                        ? 'Noch kein verschicktes Angebot. Entwürfe findest du unter „Entwürfe“.'
+                        : filter === 'drafts'
+                          ? 'Keine Entwürfe – alles ist verschickt oder ausgestellt.'
+                          : filter === 'overdue'
+                            ? 'Nichts überfällig.'
+                            : 'Hier ist gerade nichts.'}
                   </div>
                 ) : (
                   <>

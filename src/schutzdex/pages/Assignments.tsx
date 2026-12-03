@@ -154,7 +154,7 @@ export function Assignments() {
                       <th>Unterweisung</th>
                       <th>Fällig am</th>
                       <th>Wiederholung</th>
-                      <th>Status</th>
+                      <th className="st">Status</th>
                     </tr>
                   </thead>
                   <tbody>

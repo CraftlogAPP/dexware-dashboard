@@ -145,6 +145,14 @@ h3 {
   color: var(--muted);
   font-weight: 500;
 }
+/* Eigenständige Marke (Laufzettel): App-Name groß, „von Dexware“ klein */
+.brand.brand-eigen {
+  font-weight: 800;
+}
+.brand.brand-eigen .brand-sub {
+  font-size: 12.5px;
+  margin-left: -4px;
+}
 .site-header .spacer {
   flex: 1;
 }
@@ -806,6 +814,30 @@ tbody tr:hover {
 }
 tbody tr:last-child td {
   border-bottom: none;
+}
+/* Handy (C1 #2, Qualitätsrunde 01.12.2026): Die Status-Spalte einer breiten Tabelle (th.st) bleibt am rechten Rand
+   stehen, statt erst nach seitlichem Wischen sichtbar zu werden (390 px: PrüfDex „Fällige Prüfungen“ u. a.). :has()
+   überträgt die Markierung des Kopfes auf alle Zellen derselben Spalte; die übrigen Spalten gleiten beim Wischen
+   darunter durch. Passt die Tabelle ganz auf den Schirm, ändert sich nichts. */
+@media (max-width: 640px) {
+  .table-wrap table:has(> thead > tr > th.st:nth-child(2)) tr > :nth-child(2),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(3)) tr > :nth-child(3),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(4)) tr > :nth-child(4),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(5)) tr > :nth-child(5),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(6)) tr > :nth-child(6),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(7)) tr > :nth-child(7),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(8)) tr > :nth-child(8),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(9)) tr > :nth-child(9),
+  .table-wrap table:has(> thead > tr > th.st:nth-child(10)) tr > :nth-child(10) {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--surface2);
+    box-shadow: -12px 0 12px -12px rgba(0, 0, 0, 0.55);
+    /* höchstens gut die halbe Breite, Text bricht um — links bleibt der Name lesbar */
+    max-width: 52vw;
+    white-space: normal;
+  }
 }
 
 /* ---------- Formulare, Knöpfe ---------- */
@@ -4807,6 +4839,154 @@ input {
 [data-theme='light'] .hn-info-ok b { color: #166534; }
 [data-theme='light'] .hn-m.hn-eis { color: #b91c1c; }
 
+/* ---------- Wetter-Detail (01.12.2026, Alex: „genauer werden“): Glätte-Art, stellenweise/verbreitet, Verlauf, Streumittel ----
+   Art-Zeile unter dem Lage-Satz (immer sichtbar), Verlauf als Tabelle über die ganze Breite (aufgeklappt), schmal als Liste.
+   Umfang als ruhige Marke: stellenweise Rahmen, verbreitet bernsteinfarben hinterlegt (Wort steht immer dabei). */
+.hn-art {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 10px 0 0;
+}
+.hn-art-i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--text);
+}
+.hn-art-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.hn-art-satz {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.hn-umfang {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.6;
+  color: var(--text);
+  white-space: nowrap;
+}
+.hn-umfang-verbreitet {
+  border-color: transparent;
+  background: color-mix(in oklab, var(--hn-1) 22%, transparent);
+}
+.hn-verlauf {
+  margin: 14px 0 2px;
+  padding: 10px 12px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--hn-flaeche);
+  min-width: 0;
+}
+.hn-verlauf-titel {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.hn-verlauf table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.hn-verlauf th {
+  padding: 2px 10px 6px 0;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.hn-verlauf td {
+  padding: 6px 10px 6px 0;
+  vertical-align: top;
+  border-top: 1px solid var(--border);
+  border-bottom: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.hn-v-zeit {
+  width: 8.5em;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hn-v-art {
+  width: 34%;
+}
+.hn-v-art .hn-umfang {
+  margin-left: 8px;
+}
+.hn-v-werte {
+  color: var(--muted);
+}
+.hn-verlauf tr.hn-ruhig .hn-v-art b {
+  font-weight: 600;
+  color: var(--muted);
+}
+.hn-verlauf .hn-zustand {
+  margin-top: 8px;
+}
+.hn-streu {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--hn-1) 14%, transparent);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.hn-streu .i {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+.hn-grenze {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.hn-tipp-art {
+  color: var(--text);
+  font-weight: 600;
+}
+/* Erklärung des Umfangs nur schmal — breit steht sie in der vollen Legende (Zeile „Glätte-Art“) */
+@container hn (min-width: 561px) {
+  .hn-verlauf .hn-erkl { display: none; }
+}
+/* breit: Verlauf unter Text und Zeitleiste über die ganze Breite */
+@container hn (min-width: 1000px) {
+  .hn-mit-zeit > .hn-verlauf { grid-column: 1 / -1; grid-row: 3; }
+}
+/* schmal: Tabelle als Liste (Zeit über Art, Werte darunter) */
+@container hn (max-width: 560px) {
+  .hn-verlauf table,
+  .hn-verlauf tbody { display: block; width: 100%; }
+  .hn-verlauf thead { display: none; }
+  .hn-verlauf tr { display: block; padding: 6px 0; border-top: 1px solid var(--border); }
+  .hn-verlauf tr:first-child { border-top: 0; }
+  .hn-verlauf td { display: block; padding: 0; border-top: 0; width: auto; }
+  .hn-v-zeit { white-space: normal; }
+}
+
 /* ---------- WinterDex Mitteilungs-Center (26.11.2026): Glocke in der Kopfzeile (mt-), Klappfenster, Seite, Box ----------
    Glocke und Fenster nutzen die Klassen der Fälligkeiten-Glocke (due-bell, due-pop) — gleiche Optik, gleiches Handy-Verhalten
    (≤ 520 px spannt sich das Fenster unter der Kopfzeile über die Breite). Symbol immer mit Wort (Titel/Art), nie nur Farbe. */
@@ -5140,4 +5320,712 @@ input {
   html .pinn-scope .pinn-member-actions select {
     font-size: 16px;
   }
+}
+
+/* Kaufwege statt ausgegrauter Preis-Kacheln + Einstieg Prüf-Paket (02.12.2026, components/PruefpaketKaufweg.tsx,
+   pages/PruefpaketKaufen.tsx) — nur Tokens, hell/dunkel wie der Rest */
+.kaufweg-tarife {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.kaufweg-tarife li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+}
+.kaufweg-knoepfe {
+  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.kaufweg-knoepfe .btn .i {
+  width: 16px;
+  height: 16px;
+}
+.pp-kaufen .hero h1 em {
+  font-style: normal;
+  color: var(--accent-text);
+}
+.pp-schritt {
+  margin-top: 8px;
+}
+.pp-schritt h2 {
+  margin: 0 0 6px;
+  font-size: 19px;
+}
+.pp-kaufen .pp-apps {
+  margin: 16px 0 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+.pp-kaufen .pp-app {
+  --c: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--text);
+  font-weight: 600;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.pp-kaufen .pp-app:hover {
+  text-decoration: none;
+  border-color: var(--c);
+  transform: translateY(-1px);
+}
+.pp-kaufen .pp-app:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pp-kaufen .pp-app img {
+  flex: none;
+  border-radius: 9px;
+}
+.pp-kaufen .pp-app span {
+  flex: 1;
+  min-width: 0;
+}
+.pp-kaufen .pp-app .i {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.pp-wege {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.pp-wege h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.pp-wege h3 .i {
+  width: 18px;
+  height: 18px;
+  color: var(--accent-text);
+}
+.pp-play {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pp-play a {
+  display: inline-flex;
+  border-radius: 9px;
+}
+.pp-play a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.pp-play img {
+  border-radius: 8px;
+}
+@media (max-width: 520px) {
+  /* minmax(0, 1fr): sonst setzt der Inhalt (Symbol + Name + Pfeil) die Spaltenbreite, und die rechte Spalte ragt am Handy über die
+     Karte hinaus (390 px). Pfeil weg, Symbol kleiner — die ganze Kachel ist ohnehin der Link. */
+  .pp-kaufen .pp-apps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pp-kaufen .pp-app {
+    gap: 8px;
+    padding: 10px;
+  }
+  .pp-kaufen .pp-app img {
+    width: 30px;
+    height: 30px;
+  }
+  .pp-kaufen .pp-app span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pp-kaufen .pp-app .i {
+    display: none;
+  }
+  .kaufweg-knoepfe .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (max-width: 359px) {
+  .pp-kaufen .pp-apps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- WinterDex Morgen-Übersicht + Monatsrückblick (02.12.2026) ----------
+   Kopf der Übersicht: eine Zeile Lage (Datum, Temperatur, Glätte-Wort mit Stufen-Punkt wie die Karte „Heute Nacht“), eine
+   Zeile Fortschritt mit Balken, ein Knopf. Breit (Karte ≥ 720 px) Lage links, Tag rechts. Stufen-Farben = App/Karte.
+   Monatsrückblick: feste Markenfarben (Nacht → Eisblau) wie das Bild — in hell und dunkel gleich. */
+.wd-morgen {
+  --mk-0: #22c55e;
+  --mk-1: #fbbf24;
+  --mk-2: #fb923c;
+  --mk-3: #f87171;
+  --mk-frost: #7dd3fc;
+  container: wdm / inline-size;
+  margin: 0 0 18px;
+  padding: 18px 20px;
+  background: linear-gradient(135deg, color-mix(in oklab, #38bdf8 13%, transparent), transparent 58%), var(--card);
+}
+[data-theme='light'] .wd-morgen {
+  --mk-0: #16a34a;
+  --mk-1: #d97706;
+  --mk-2: #ea580c;
+  --mk-3: #dc2626;
+  --mk-frost: #075985;
+}
+.wd-morgen-innen {
+  display: grid;
+  gap: 14px;
+}
+@container wdm (min-width: 720px) {
+  .wd-morgen-innen {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 32px;
+  }
+}
+.wd-morgen-gruss {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.wd-morgen-gruss .i {
+  width: 16px;
+  height: 16px;
+}
+.wd-morgen-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 2px;
+}
+.wd-morgen-datum {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--text);
+}
+.wd-morgen-temp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 14.5px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.wd-morgen-temp.frost {
+  color: var(--mk-frost);
+}
+.wd-morgen-temp .i {
+  width: 15px;
+  height: 15px;
+}
+.wd-morgen-lage {
+  --mk-c: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 6px;
+  font-size: 15.5px;
+  font-weight: 750;
+  color: var(--mk-c);
+}
+.wd-morgen-lage.hn-a0 { --mk-c: var(--mk-0); }
+.wd-morgen-lage.hn-a1 { --mk-c: var(--mk-1); }
+.wd-morgen-lage.hn-a2 { --mk-c: var(--mk-2); }
+.wd-morgen-lage.hn-a3 { --mk-c: var(--mk-3); }
+/* Stufen-Farben auf Weiß zu schwach für Text → hell in Textfarbe, nur der Punkt färbt (wie die Karte) */
+[data-theme='light'] .wd-morgen-lage {
+  color: var(--text);
+}
+.wd-morgen-punkt {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mk-c);
+}
+.wd-morgen-art {
+  font-weight: 600;
+  color: var(--muted);
+}
+.wd-morgen-fort {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.wd-morgen-fort.fertig {
+  color: var(--green);
+}
+.wd-morgen-heute {
+  color: var(--muted);
+}
+.wd-morgen-balken {
+  height: 6px;
+  margin-top: 8px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+.wd-morgen-balken i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--green);
+  transition: width 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wd-morgen-balken i {
+    transition: none;
+  }
+}
+.wd-morgen-eigene {
+  margin-top: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+/* „davon 2 nur kontrolliert“ (letzter Einsatz heute ohne Maßnahme) — ruhig, unter dem Balken */
+.wd-morgen-kontrolliert {
+  margin-top: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.wd-morgen-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.wd-morgen-team .i {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.wd-morgen-knopf {
+  margin-top: 12px;
+}
+.wd-morgen-offen > summary {
+  list-style: none;
+}
+.wd-morgen-offen > summary::-webkit-details-marker {
+  display: none;
+}
+.wd-morgen-offen ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.wd-morgen-offen li a {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+  text-decoration: none;
+  color: var(--text);
+}
+.wd-morgen-offen li a:hover {
+  border-color: var(--border-strong);
+}
+
+/* Monatsrückblick: Karte auf der Übersicht (1.–7.) */
+.wd-rb-hinweis-karte {
+  margin: 0 0 18px;
+  padding: 16px 20px 18px;
+  border-radius: var(--radius);
+  color: #fff;
+  background: linear-gradient(135deg, #06182b, #0a2d50 60%, #0369a1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.wd-rb-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #7dd3fc;
+}
+.wd-rb-kicker .i {
+  width: 15px;
+  height: 15px;
+}
+.wd-rb-zu {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -8px -10px -8px auto;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #bae6fd;
+  cursor: pointer;
+}
+.wd-rb-zu:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.wd-rb-zu .i {
+  width: 18px;
+  height: 18px;
+}
+.wd-rb-hinweis-karte h2 {
+  margin: 6px 0 2px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+}
+.wd-rb-hinweis-karte p {
+  margin: 0;
+  font-weight: 600;
+  color: #e0f2fe;
+}
+.wd-rb-los {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: #0a2d50;
+  font-weight: 800;
+  text-decoration: none;
+}
+.wd-rb-los .i {
+  width: 18px;
+  height: 18px;
+}
+/* Seite „Monatsrückblick“ */
+.wd-rb-monate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+.wd-rb-monate h2 {
+  margin: 0;
+  min-width: 170px;
+  text-align: center;
+  font-size: 18px;
+}
+.wd-rb {
+  display: grid;
+  grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+@media (max-width: 820px) {
+  .wd-rb {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.wd-rb-bild {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+.wd-rb-seite {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.wd-rb-seite .btn {
+  justify-self: start;
+}
+.wd-rb-hinweis {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+.wd-rb-hinweis .i {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+}
+
+/* ---------- Heute Nacht Stufe 2 (02.12.2026, Alex: „lebendigere Karte“, bestehende/neue Glätte, Kontroll-Status) ----------
+   Lage-Art unter dem Lage-Satz (Titel + Satz, aufgeklappt Grundlage und „Kontrolle vor Ort“). Szenen-Streifen oben in der Karte:
+   Temperaturverlauf der nächsten 12 Std. als Sparkline (0-°C-Linie gestrichelt, tiefster Punkt) und eine dezente Szene je Lage.
+   Akku/CPU: nur transform/opacity, je Teilchen 3 Durchläufe à 4 s (endlich), danach steht das Endbild (= Grundstellung, kein
+   Sprung). Die Klasse hn-szene-an setzt die Karte nur im Bild und bei sichtbarem Tab; „Bewegung reduzieren“ → keine Animation. */
+.hn-la {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 10px 0 0;
+}
+.hn-la-i {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--hn-frost-text);
+}
+.hn-la-n .hn-la-i,
+.hn-la-bn .hn-la-i {
+  color: var(--hn-1);
+}
+.hn-la-titel {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.hn-la-satz {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.hn-la-grund {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.hn-info-unter {
+  display: block;
+  margin-top: 1px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.hn-streu-vorschlag {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.hn-szene {
+  --sz-teil: rgba(241, 245, 249, 0.9);
+  --sz-glanz: #e0f2fe;
+  --sz-eis: #bae6fd;
+  position: relative;
+  height: 44px;
+  margin: 12px 0 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--hn-frost) 12%, transparent), color-mix(in oklab, var(--hn-frost) 3%, transparent));
+}
+.hn-szene-sterne {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.7), rgba(30, 41, 59, 0.35));
+}
+/* Frost: Raureif-Schimmer an beiden Rändern (ruhig, ohne Bewegung) */
+.hn-szene-frost {
+  background:
+    linear-gradient(90deg, color-mix(in oklab, var(--sz-eis) 26%, transparent), transparent 18%, transparent 82%, color-mix(in oklab, var(--sz-eis) 26%, transparent)),
+    linear-gradient(180deg, color-mix(in oklab, var(--hn-frost) 12%, transparent), color-mix(in oklab, var(--hn-frost) 3%, transparent));
+}
+.hn-szene-ruhig {
+  background: var(--hn-flaeche);
+}
+.hn-sz-kurve,
+.hn-sz-teile {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hn-sz-kurve svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.hn-sz-flaeche {
+  fill: var(--hn-frost);
+  opacity: 0.13;
+}
+.hn-sz-null {
+  stroke: var(--hn-plus);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  opacity: 0.55;
+}
+.hn-sz-tief {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--hn-frost);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.hn-sz-tief-plus {
+  background: var(--hn-plus);
+}
+.hn-sz-p {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+/* Schnee: Flocken liegen in Ruhe verteilt; beim Abspielen fallen sie von oben genau dorthin */
+.hn-flocke {
+  width: var(--s, 4px);
+  height: var(--s, 4px);
+  border-radius: 50%;
+  background: var(--sz-teil);
+  box-shadow: 0 0 4px color-mix(in oklab, var(--sz-teil) 60%, transparent);
+  opacity: 0.85;
+}
+.hn-szene-an .hn-flocke {
+  animation: hn-fallen 4s cubic-bezier(0.4, 0, 0.6, 1) var(--v) 3 backwards;
+}
+@keyframes hn-fallen {
+  from { transform: translate3d(6px, -46px, 0); opacity: 0; }
+  20% { opacity: 0.9; }
+  to { transform: translate3d(0, 0, 0); opacity: 0.85; }
+}
+/* Reif: vierstrahlige Glanzpunkte, die nacheinander aufblitzen */
+.hn-glanz,
+.hn-stern {
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  opacity: 0.6;
+  transform: scale(0.75);
+}
+.hn-glanz::before,
+.hn-glanz::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: var(--sz-glanz);
+  border-radius: 1px;
+  transform: translate(-50%, -50%);
+}
+.hn-glanz::before { width: 1.5px; height: 10px; }
+.hn-glanz::after { width: 10px; height: 1.5px; }
+.hn-szene-an .hn-glanz {
+  animation: hn-funkeln 4s ease-in-out var(--v) 3 both;
+}
+@keyframes hn-funkeln {
+  0%, 100% { opacity: 0.6; transform: scale(0.75) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+}
+/* Sterne: kleine Punkte, die ruhig funkeln */
+.hn-stern::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--sz-glanz);
+  transform: translate(-50%, -50%);
+}
+.hn-szene-an .hn-stern {
+  animation: hn-stern 4s ease-in-out var(--v) 3 both;
+}
+@keyframes hn-stern {
+  0%, 100% { opacity: 0.6; transform: scale(0.75); }
+  50% { opacity: 1; transform: scale(1); }
+}
+/* Frost: Eiskristalle an den Rändern, leichtes Schimmern */
+.hn-kristall {
+  top: 50%;
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  opacity: 0.5;
+}
+.hn-kristall svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: var(--sz-eis);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  fill: none;
+}
+.hn-kristall.hn-rechts {
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+}
+.hn-szene-an .hn-kristall {
+  animation: hn-schimmer 4s ease-in-out var(--v) 3 both;
+}
+@keyframes hn-schimmer {
+  0%, 100% { opacity: 0.5; transform: rotate(0deg); }
+  50% { opacity: 0.9; transform: rotate(8deg); }
+}
+/* Nässe: schräge Tropfen, die unten zu flachen Eispunkten werden (Grundstellung = Eispunkt) */
+.hn-tropfen {
+  width: 2px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--sz-eis);
+  opacity: 0.85;
+  transform: scale(1.6, 0.4);
+}
+.hn-szene-an .hn-tropfen {
+  animation: hn-tropfen 4s ease-in var(--v) 3 backwards;
+}
+@keyframes hn-tropfen {
+  from { transform: translate3d(10px, -40px, 0) rotate(18deg) scale(1, 1); opacity: 0; }
+  15% { opacity: 0.9; }
+  70% { transform: translate3d(0, 0, 0) rotate(18deg) scale(1, 1); }
+  to { transform: translate3d(0, 0, 0) rotate(0deg) scale(1.6, 0.4); opacity: 0.85; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hn-szene .hn-sz-p {
+    animation: none !important;
+  }
+}
+[data-theme='light'] .hn-szene {
+  --sz-teil: #64748b;
+  --sz-glanz: #0284c7;
+  --sz-eis: #0369a1;
+}
+[data-theme='light'] .hn-szene-sterne {
+  --sz-glanz: #334155;
+  background: linear-gradient(180deg, rgba(30, 41, 59, 0.12), rgba(30, 41, 59, 0.04));
 }

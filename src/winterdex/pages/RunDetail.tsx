@@ -51,6 +51,7 @@ export function RunDetail() {
           strassen={strassen}
           org={org?.org ?? null}
           pro={proState.data ?? true}
+          ladePro={() => fetchOrgPro(client)}
           ladeStrassen={() => fetchStrassen(client, id!)}
           canCancel={!run.canceled && org?.role === 'owner'}
           onCancel={async (reason) => {
@@ -71,6 +72,7 @@ export function RunView({
   strassen = null,
   org,
   pro,
+  ladePro,
   ladeStrassen,
   canCancel,
   onCancel,
@@ -83,6 +85,9 @@ export function RunView({
   strassen?: StrassenStand | null;
   org: Org | null;
   pro: boolean;
+  /** Pro fürs Wasserzeichen im PDF-Knopf frisch klären (5-Min.-Zwischenspeicher) — sonst bekam ein Gratis-Betrieb,
+   *  solange `pro` noch lud (Rückfall true), das PDF ohne Wasserzeichen. Ohne: der übergebene Wert. */
+  ladePro?: () => Promise<boolean>;
   /** Straßenverlauf frisch vom Server (PDF-Knopf) — ohne: nur der übergebene Stand */
   ladeStrassen?: () => Promise<StrassenStand | null>;
   canCancel: boolean;
@@ -123,7 +128,8 @@ export function RunView({
           setFrisch({ id: run.id, stand: neu });
         }
       }
-      return withWatermark(await buildRunHtmlMitKarte(org, run, str, { timeZone: tz, wetter }), pro);
+      const istPro = ladePro ? await ladePro().catch(() => pro) : pro;
+      return withWatermark(await buildRunHtmlMitKarte(org, run, str, { timeZone: tz, wetter }), istPro);
     })
       .then((ok) => {
         if (!ok) setPrintErr('Das Druckfenster wurde blockiert — bitte Pop-ups für dieses Dashboard erlauben.');

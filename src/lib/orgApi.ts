@@ -131,11 +131,43 @@ export async function removeMember(
   if (error) fail('Mitglied konnte nicht entfernt werden', error);
 }
 
-/** Betriebsdaten ändern — Name + Land, wie app-seitiges saveSettings. */
+/**
+ * Apps, deren Server Verwalter kennt (NACHTRAG-VERWALTER-2026-11-13: set_member_role, Rolle „admin“). KfzDex und
+ * PrüfDex führen Verwalter als is_admin (set_member_admin) — KfzDex auf der eigenen Team-Seite.
+ */
+export const VERWALTER_APPS = new Set(['leiterdex', 'feuerdex', 'gurtdex', 'toredex', 'hebedex', 'geruestdex', 'regaldex', 'spieldex', 'winterdex']);
+
+/** Server kennt die Verwalter-Rolle noch nicht (Nachtrag fehlt) — wortgleich mit verwalterUnavailable der Apps */
+export function verwalterNichtBereit(e: { code?: string; message?: string } | null | undefined): boolean {
+  return (
+    e?.code === 'PGRST202' ||
+    e?.code === '42883' ||
+    e?.code === '23514' ||
+    /could not find the function|function .* does not exist|violates check constraint/i.test(e?.message ?? '')
+  );
+}
+export const VERWALTER_NICHT_BEREIT = 'Verwalter werden für diese App gerade freigeschaltet. Bitte versuche es später noch einmal.';
+
+/** Verwalter ernennen (admin) oder zurückstufen (worker) — nur der Inhaber, der Server prüft selbst (set_member_role). */
+export async function setMemberRole(sb: SupabaseClient, userId: string, role: 'admin' | 'worker'): Promise<void> {
+  const { error } = await sb.rpc('set_member_role', { p_user: userId, p_role: role });
+  if (error && verwalterNichtBereit(error)) throw new Error(VERWALTER_NICHT_BEREIT);
+  if (error) fail('Rolle konnte nicht geändert werden', error);
+}
+
+/** Text der Rückfrage wie in den Apps (TeamScreen onSetRole); `bestand` z. B. „Standorte und Leitern“. */
+export function verwalterFrage(email: string, befoerdern: boolean, workerLabel: string, bestand: string): string {
+  return befoerdern
+    ? `Zum Verwalter machen? ${email} darf dann das Team sehen, den Team-Code teilen und erneuern und ${workerLabel} entfernen. ` +
+        `Abo, Betriebsdaten und ${bestand} bleiben bei dir. Du kannst die Rechte jederzeit wieder entziehen.`
+    : `Verwalter-Rechte entziehen? ${email} bleibt als ${workerLabel === 'Prüfer' ? 'Prüfer' : 'Mitarbeiter'} im Team und dokumentiert weiter — verwaltet aber das Team nicht mehr.`;
+}
+
+/** Betriebsdaten ändern — Name + Land (+ LeiterDex-Prüffrist), wie app-seitiges saveSettings. */
 export async function updateOrg(
   sb: SupabaseClient,
   orgId: string,
-  input: { name: string; land?: Org['land'] },
+  input: { name: string; land?: Org['land']; expert_interval_days?: number },
 ): Promise<void> {
   const { error } = await sb.from('org').update(input).eq('id', orgId);
   if (error) fail('Betrieb konnte nicht gespeichert werden', error);

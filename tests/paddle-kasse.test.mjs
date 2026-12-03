@@ -313,7 +313,7 @@ const anz = (x = {}, org = {}) => ANZ.aboAnzeige(wd, { ...leer, ...x }, { orgPro
 let a = anz({}, { kasseAn: true });
 check('Kasse an, Free: „Pro schließt du hier im Browser oder in der WinterDex-App (Android) ab“, kein „am Handy ab (Google Play)“',
   a.planName === 'Free' && a.text.includes('Pro schließt du hier im Browser oder in der WinterDex-App (Android) ab') && !a.text.includes('Google Play'), a.text);
-check('Kasse an, Free: Suite-Satz bleibt („nicht Teil des Dexware-Suite-Abos“)', a.text.includes('nicht Teil des Dexware-Suite-Abos'), a.text);
+check('Kasse an, Free: Paket-Satz bleibt („gehört nicht zum Prüf-Paket (Dexware Suite)“)', a.text.includes('gehört nicht zum Prüf-Paket (Dexware Suite)'), a.text);
 check('Kasse an, Free: Verwalten-Block neutral (nicht „Abos laufen über Google Play“)', a.verwalten === 'neutral', a.verwalten);
 a = anz({});
 check('Kasse aus, Free: Text und Verwalten-Block wie bisher (Google Play)', a.text.includes('am Handy ab (Google Play)') && !a.text.includes('Browser') && a.verwalten === 'play', a);
@@ -328,11 +328,15 @@ a = anz({ suiteBackendActive: true }, { kasseAn: true });
 check('Suite-Bestand: Bestandsschutz-Text unverändert, kein Verkaufstext', a.planName === 'Dexware Suite (Bestandsschutz)' && !a.text.includes('Browser') && a.verwalten === 'play', a);
 const gurt = R.getApp('gurtdex');
 a = ANZ.aboAnzeige(gurt, leer, { orgPro: false, bonusUntil: null });
-check('Suite-App ohne Kasse (GurtDex): Text wie bisher', a.text.includes('Pro oder das Suite-Abo schließt du in der GurtDex-App am Handy ab (Google Play)') && a.verwalten === 'play', a.text);
+check('Suite-App ohne Kasse (GurtDex): Weg in der App (Prüf-Paket statt „Suite-Abo“, 02.12.2026)', a.text.includes('Pro oder das Prüf-Paket schließt du in der GurtDex-App am Handy ab (Google Play).') && !a.text.includes('Browser') && a.verwalten === 'play', a.text);
+a = ANZ.aboAnzeige(gurt, leer, { orgPro: false, bonusUntil: null, pruefpaketImBrowser: true });
+check('Suite-App mit Prüf-Paket-Kasse: Text nennt den Browser fürs Prüf-Paket', a.text.includes('das Prüf-Paket auch hier im Browser') && a.verwalten === 'play', a.text);
 const seite = lies('src/components/AboPage.tsx');
-check('Abo-Seite: kasseAn nur mit Kasse samt Pro-Angebot, Pro-Kachel und nicht als Teammitglied', /kasseAn: !!kasse\?\.offering && !!proOffer && !notOwner/.test(seite));
+// seit 02.12.2026 zusätzlich die Einzel-Kasse der App (lib/einzelKasse.ts) — weiter nie als Teammitglied; Kasse nur mit
+// Pro-Angebot (ObjektDex hat im Browser nur Paket/Kombi, Ganzjahres-Paket 28.11.2026)
+check('Abo-Seite: kasseAn nur mit Kasse samt Pro-Angebot (WinterDex) oder Einzel-Kasse und nicht als Teammitglied', /kasseAn: \(\(!!kasse\?\.offering && !!proOffer\) \|\| !!einzelKonf\) && !notOwner/.test(seite));
 check('Abo-Seite: Verwalten-Block folgt aboAnzeige (paddle / neutral / Google Play)',
-  /verwalten === 'paddle' \?/.test(seite) && /verwalten === 'neutral' \?\s*\(\s*<VerwaltenNeutral/.test(seite) && /Abos bei Google Play öffnen/.test(seite));
+  /verwalten === 'paddle'\s*\?/.test(seite) && /verwalten === 'neutral' \?\s*\(\s*<VerwaltenNeutral/.test(seite) && /Abos bei Google Play öffnen/.test(seite));
 const neutral = /export function VerwaltenNeutral[\s\S]*?\n}\n/.exec(seite.replace(/\r\n/g, '\n'))?.[0] ?? '';
 check('neutraler Hinweis: kein „Abos laufen über“, nennt Kauf hier und Google-Play-Konto', !!neutral && !/Abos laufen über/.test(neutral) && /hier im Browser gekauftes Abo/.test(neutral) && /Google-Play-Konto/.test(neutral), neutral);
 

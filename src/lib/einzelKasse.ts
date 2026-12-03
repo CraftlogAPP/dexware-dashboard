@@ -1,0 +1,316 @@
+// Pro (und Team-Stufen) der Einzel-Apps im Browser kaufen — Paddle über RevenueCat (Alex-Go 02.12.2026: „Paddle für alle
+// Einzel-Apps“, zusätzlich zu Google Play).
+//
+// Wie es läuft (Server: dexware-suite supabase/functions/_shared/web-einzel.ts, docs/paddle-einzel-2026-12-02.md):
+//  · Paddle hängt nur im RevenueCat-Projekt winterdex (dieselben öffentlichen pdl_-Schlüssel wie die WinterDex-Kasse und das
+//    Prüf-Paket). Jede App und jede Stufe hat dort eine EIGENE Berechtigung `<kürzel>_<stufe>` (gurtdex_pro, gurtdex_team,
+//    laufzettel_team15 …) — nie pro/suite/team…/familie_pro (die schalten im Projekt winterdex WinterDex frei).
+//  · Angebot je App: Live `web_<kürzel>_live`, Sandbox `web_<kürzel>`. Pakete: Pro `$rc_annual`/`$rc_monthly`, jede andere
+//    Stufe s `<s>_annual`/`<s>_monthly`. Preise kommen IMMER aus dem Angebot.
+//  · Gekauft wird unter der Dexware-ID (sha256 der E-Mail). Der Webhook schreibt eine eigene Zeile je App und Stufe;
+//    suite-status (&app=<kürzel>) rechnet sie in `active`/`app_pro` ein und meldet `app_web` (true/false — dass das Feld da
+//    ist, heißt: der Server kennt den Web-Kauf) und `app_web_stufe`.
+//
+// SCHALTER — EINE Stelle: Objekte RUNDE1 (live seit 02.12.2026) und RUNDE2 (Zeilen auskommentiert, je App einkommentieren) unten.
+//  · <app>: { live: [Stufen, die live verkauft werden], nachtragOk } — daraus ergeben sich EINZEL_KASSEN[<app>].live und
+//    stufen[].live.
+//  · nachtragOk — App-DB-Nachtrag NACHTRAG-WEB-KAUF-2026-12-02.sql im Projekt der App eingespielt (Kontrollzeile
+//    web_kauf_ok = true). Stufen mit `nachtrag: true` (Team-Plätze, AngebotDex, Laufzettel, Wechselzeit) werden live NUR mit
+//    nachtragOk verkauft — sonst käme der Kauf am App-Server nicht an.
+//  · Sandbox-Probe geht auch mit Schaltern aus: Adresse …/abo?kasse=sandbox UND Sandbox-Schlüssel (VITE_RC_PADDLE_SANDBOX_KEY in
+//    .env.local oder winterdex.paddleKasse.sandbox.rcKey) — dann alle Stufen (kein echtes Geld; der Webhook übernimmt
+//    Testkäufe nur für freigegebene Testkonten).
+//  · Zusätzlich verkauft die Abo-Seite nur, wenn der Suite-Server den Web-Kauf kennt (Feld app_web) — nie, bevor ein Kauf
+//    auch freischaltet.
+//
+// Kein Doppelkauf (Paddle kann ein Google-Play-Abo nicht verrechnen): läuft für die App schon ein Abo (Play, Sammel-App,
+// Suite bzw. Prüf-Paket, Bestand, Browser) oder Pro über den Betrieb → keine Kasse. Unklare Lage → keine Kasse.
+//
+// Laufzeit-Imports nur registry.ts und paddleKasse.ts (beide ohne weitere): tests/einzel-kasse.test.mjs lädt die Datei direkt.
+import { APPS, type WebPlan } from '../apps/registry';
+import { kasseKonfig, type KasseKonfig, type PaddleKasseEinstellung } from './paddleKasse';
+
+export interface EinzelStufe {
+  /** Stufe wie im App-eigenen RevenueCat-Projekt bzw. bei Google Play (pro, team, teamxl, team3 …) */
+  stufe: string;
+  /** Anzeige, z. B. „Pro“, „Team“, „Team 5“ */
+  titel: string;
+  /** Eine Zeile unter dem Titel (was die Stufe bringt) */
+  lead: string;
+  /** Verkauf dieser Stufe freigeschaltet (Live) */
+  live: boolean;
+  /** Kommt erst mit dem App-DB-Nachtrag am App-Server an (Team-Plätze, Tarif, Familie) */
+  nachtrag: boolean;
+}
+
+export interface EinzelKasse {
+  /** Kürzel bei suite-status (&app=…) und Teil der Berechtigungen/Angebote */
+  kuerzel: string;
+  /** Live-Kasse dieser App */
+  live: boolean;
+  /** App-DB-Nachtrag (NACHTRAG-WEB-KAUF-2026-12-02.sql) im Projekt der App eingespielt, Kontrollzeile web_kauf_ok = true */
+  nachtragOk: boolean;
+  /** Stufen in aufsteigender Reihenfolge (wie _shared/web-einzel.ts im Suite-Repo) */
+  stufen: EinzelStufe[];
+}
+
+const ST = (stufe: string, titel: string, lead: string, nachtrag: boolean): EinzelStufe => ({ stufe, titel, lead, live: false, nachtrag });
+/** Prüf-Apps, SpielDex, KfzDex: Pro bis 20 · Team bis 50 · Team XL bis 100 Mitarbeiter (Plätze über sync_seat_limit) */
+const PRUEF = (kuerzel: string, proLead: string): EinzelKasse => ({
+  kuerzel,
+  live: false,
+  nachtragOk: false,
+  stufen: [
+    ST('pro', 'Pro', proLead, false),
+    ST('team', 'Team', 'Alles aus Pro, Team bis 50 Mitarbeiter', true),
+    ST('teamxl', 'Team XL', 'Alles aus Pro, Team bis 100 Mitarbeiter', true),
+  ],
+});
+const NUR_PRO = (kuerzel: string, lead: string): EinzelKasse => ({ kuerzel, live: false, nachtragOk: false, stufen: [ST('pro', 'Pro', lead, false)] });
+
+/** Schalter einer App: `live` = Stufen, die live verkauft werden; `nachtragOk` = App-DB-Nachtrag eingespielt (web_kauf_ok = true) */
+export type Schalter = { live: string[]; nachtragOk: boolean };
+
+/**
+ * SCHALTER — HIER umlegen (Klickliste, Einrichtungs-Sitzung). Je App (registry-id) eine Zeile; fehlt die App = alles aus.
+ * Rückweg: Zeile entfernen bzw. wieder auskommentieren — bestehende Web-Käufe laufen weiter und schalten weiter frei.
+ * Runde 1 (Alex-Go 02.12.2026, live seit 02.12.2026 abends): Pro der 14 Apps ohne App-DB-Nachtrag.
+ */
+const RUNDE1: Record<string, Schalter> = {
+  gurtdex: { live: ['pro'], nachtragOk: false },
+  toredex: { live: ['pro'], nachtragOk: false },
+  geruestdex: { live: ['pro'], nachtragOk: false },
+  feuerdex: { live: ['pro'], nachtragOk: false },
+  leiterdex: { live: ['pro'], nachtragOk: false },
+  regaldex: { live: ['pro'], nachtragOk: false },
+  hebedex: { live: ['pro'], nachtragOk: false },
+  pruefdex: { live: ['pro'], nachtragOk: false },
+  spieldex: { live: ['pro'], nachtragOk: false },
+  kfzdex: { live: ['pro'], nachtragOk: false },
+  schutzdex: { live: ['pro'], nachtragOk: false },
+  tourdex: { live: ['pro'], nachtragOk: false },
+  craftdex: { live: ['pro'], nachtragOk: false },
+  dokudex: { live: ['pro'], nachtragOk: false },
+};
+
+/**
+ * Runde 2 (Alex-Go 02.12.2026 22:00): Team-Stufen der 10 Apps mit Team, AngebotDex, Laufzettel, Wechselzeit. Je App ERST
+ * einkommentieren, wenn im Projekt der App die Kontrollzeile des Nachtrags `web_kauf_ok = true` war (NACHTRAEGE-JE-KONTO)
+ * und Paddle/RevenueCat die Pakete der Stufen haben — die Zeile ersetzt dann die Zeile aus Runde 1. Laufzettel und
+ * Wechselzeit: Kaufseite „Tarif“ bzw. „Familie Pro“ im Bereich der App (erscheint erst mit der Zeile).
+ * tests/einzel-kasse.test.mjs [1] prüft jede Zeile (auch die auskommentierten) auf genau diese Form.
+ */
+const RUNDE2: Record<string, Schalter> = {
+  gurtdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  toredex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  geruestdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  feuerdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  leiterdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  regaldex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  hebedex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  pruefdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  spieldex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  kfzdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
+  installateurdex: { live: ['pro', 'team3', 'team5', 'team10'], nachtragOk: true },
+  pinndex: { live: ['team5', 'team15', 'team40'], nachtragOk: true },
+  wechselzeit: { live: ['pro'], nachtragOk: true },
+};
+
+export const SCHALTER: Record<string, Schalter> = { ...RUNDE1, ...RUNDE2 };
+
+/**
+ * Einzel-Kassen je App (Schlüssel = id in registry.ts). NICHT hier: WinterDex (eigene Kasse, registry paddleKasse), BaumDex
+ * (eigenes Portal), ObjektDex/Ganzjahres-Paket (eigene Runde), Mietzeuge (Einmalkauf je Wohnung, eigener Weg).
+ * HausDex hat keinen Bereich im Dashboard — der Server kennt hausdex_pro schon, eine Kasse braucht erst einen Kaufort.
+ */
+const BASIS: Record<string, EinzelKasse> = {
+  gurtdex: PRUEF('gurtdex', 'Alle Pro-Funktionen von GurtDex, Team bis 20 Mitarbeiter'),
+  toredex: PRUEF('toredex', 'Alle Pro-Funktionen von ToreDex, Team bis 20 Mitarbeiter'),
+  geruestdex: PRUEF('geruestdex', 'Alle Pro-Funktionen von GerüstDex, Team bis 20 Mitarbeiter'),
+  feuerdex: PRUEF('feuerdex', 'Alle Pro-Funktionen von FeuerDex, Team bis 20 Mitarbeiter'),
+  leiterdex: PRUEF('leiterdex', 'Unbegrenzt Leitern und Tritte, PDF ohne Wasserzeichen, Team bis 20 Mitarbeiter'),
+  regaldex: PRUEF('regaldex', 'Alle Pro-Funktionen von RegalDex, Team bis 20 Mitarbeiter'),
+  hebedex: PRUEF('hebedex', 'Alle Pro-Funktionen von HebeDex, Team bis 20 Mitarbeiter'),
+  pruefdex: PRUEF('pruefdex', 'Unbegrenzt Geräte und Prüfungen, eigenes Branding im Protokoll, Team bis 20 Mitarbeiter'),
+  spieldex: PRUEF('spieldex', 'Alle Pro-Funktionen von SpielDex, Team bis 20 Mitarbeiter'),
+  kfzdex: PRUEF('kfzdex', 'Unbegrenzt Fahrzeuge und Fahrer, Team bis 20 Mitarbeiter'),
+  schutzdex: NUR_PRO('schutzdex', 'Alle Pro-Funktionen von SchutzDex — für dein Konto, im Browser und in der App'),
+  tourdex: NUR_PRO('tourdex', 'Alle Pro-Funktionen von TourDex — für dein Konto, im Browser und in der App'),
+  craftdex: NUR_PRO('craftdex', 'Alle Pro-Funktionen von CraftDex — für dein Konto, im Browser und in der App'),
+  dokudex: NUR_PRO('dokudex', 'Alle Pro-Funktionen von DokuDex — für dein Konto, im Browser und in der App'),
+  // AngebotDex (id installateurdex): Tarif am Server über org.plan (sync_seat_limit) → jede Stufe erst mit dem Nachtrag
+  installateurdex: {
+    kuerzel: 'installateurdex',
+    live: false,
+    nachtragOk: false,
+    stufen: [
+      ST('pro', 'Pro', 'Alle Pro-Funktionen für dich allein', true),
+      ST('team3', 'Team 3', 'Alles aus Pro, bis 3 Monteure (2 weitere)', true),
+      ST('team5', 'Team 5', 'Alles aus Pro, bis 5 Monteure (4 weitere)', true),
+      ST('team10', 'Team 10', 'Alles aus Pro, bis 10 Monteure (9 weitere)', true),
+    ],
+  },
+  // Laufzettel (id pinndex): nur Team-Stufen, Plätze über sync_seat_limit — erst mit dem Nachtrag. Bereich ohne Abo-Seite.
+  pinndex: {
+    kuerzel: 'laufzettel',
+    live: false,
+    nachtragOk: false,
+    stufen: [
+      ST('team5', 'Team 5', 'Bis 5 Monteure', true),
+      ST('team15', 'Team 15', 'Bis 15 Monteure', true),
+      ST('team40', 'Team 40', 'Bis 40 Monteure', true),
+    ],
+  },
+  // Wechselzeit: Familie Pro (family_pro_active) — erst mit dem Nachtrag. Verbraucher-App, Bereich ohne Abo-Seite.
+  wechselzeit: {
+    kuerzel: 'wechselzeit',
+    live: false,
+    nachtragOk: false,
+    stufen: [ST('pro', 'Familie Pro', 'Für beide Eltern der Familie', true)],
+  },
+};
+
+/** Schalter auf die Grundtabelle anwenden (rein, für Tests auch mit eigenen Schaltern) */
+export function mitSchaltern(
+  basis: Record<string, EinzelKasse>,
+  schalter: Record<string, Schalter>,
+): Record<string, EinzelKasse> {
+  return Object.fromEntries(
+    Object.entries(basis).map(([id, k]) => {
+      const s = Object.prototype.hasOwnProperty.call(schalter, id) ? schalter[id] : null;
+      const an = new Set(s?.live ?? []);
+      const stufen = k.stufen.map((x) => ({ ...x, live: an.has(x.stufe) }));
+      return [id, { ...k, live: stufen.some((x) => x.live), nachtragOk: !!s?.nachtragOk, stufen }];
+    }),
+  );
+}
+
+/** Einzel-Kassen mit den Schaltern oben */
+export const EINZEL_KASSEN: Record<string, EinzelKasse> = mitSchaltern(BASIS, SCHALTER);
+
+/** Einzel-Kasse der App (registry-id) oder null */
+export function einzelKasseFuer(appId: string): EinzelKasse | null {
+  return Object.prototype.hasOwnProperty.call(EINZEL_KASSEN, appId) ? EINZEL_KASSEN[appId] : null;
+}
+
+/** RevenueCat-Berechtigung einer Stufe im Projekt winterdex */
+export function berechtigung(k: Pick<EinzelKasse, 'kuerzel'>, stufe: string): string {
+  return `${k.kuerzel}_${stufe}`;
+}
+
+/** Paket-Kennungen einer Stufe im Angebot (Jahr, Monat) */
+export function paketeDerStufe(stufe: string): [string, string] {
+  return stufe === 'pro' ? ['$rc_annual', '$rc_monthly'] : [`${stufe}_annual`, `${stufe}_monthly`];
+}
+
+/** Stufe zu einer Paket-Kennung (null = gehört zu keiner Stufe) */
+export function stufeDesPakets(pkg: string): string | null {
+  if (pkg === '$rc_annual' || pkg === '$rc_monthly') return 'pro';
+  const m = /^([a-z0-9]+)_(annual|monthly)$/.exec(pkg);
+  return m && m[1] !== 'pro' ? m[1] : null;
+}
+
+/** Tarif-Texte je Stufe (Titel, Hinweis, Reihenfolge) — die Preise zeigt die Kasse IMMER aus dem RevenueCat-Angebot */
+export function plaeneDerStufe(stufe: string): WebPlan[] {
+  const [jahr, monat] = paketeDerStufe(stufe);
+  return [
+    { pkg: jahr, title: 'Jährlich', price: '', per: 'pro Jahr', note: 'ein Jahr lang, verlängert sich jährlich', best: true, tag: 'Meist gewählt' },
+    { pkg: monat, title: 'Monatlich', price: '', per: 'pro Monat', note: 'monatlich kündbar' },
+  ];
+}
+
+/** Paddle-Einträge: dieselben öffentlichen Schlüssel wie die WinterDex-Kasse (registry winterdex.paddleKasse, eine Stelle) */
+export function einzelEinstellung(k: Pick<EinzelKasse, 'kuerzel'>): PaddleKasseEinstellung {
+  const wd = APPS.find((a) => a.id === 'winterdex')?.paddleKasse;
+  return {
+    live: { rcKey: wd?.live?.rcKey ?? '', offering: `web_${k.kuerzel}_live` },
+    sandbox: { rcKey: wd?.sandbox?.rcKey ?? '', offering: `web_${k.kuerzel}` },
+  };
+}
+
+/**
+ * Kasse der App an — und womit? null = aus.
+ *  · ?kasse=sandbox: nur mit Sandbox-Schlüssel (auch bei Schalter aus — für den Probekauf vor dem Start), nie Live.
+ *  · sonst Live nur mit Schalter an, mindestens einer verkaufbaren Stufe UND gültigem pdl_-Schlüssel.
+ */
+export function einzelKonfig(
+  appId: string,
+  opt: { env?: Record<string, unknown>; search?: string } = {},
+  kassen: Record<string, EinzelKasse> = EINZEL_KASSEN,
+): KasseKonfig | null {
+  const k = Object.prototype.hasOwnProperty.call(kassen, appId) ? kassen[appId] : null;
+  if (!k) return null;
+  const sandbox = new URLSearchParams(opt.search ?? '').get('kasse') === 'sandbox';
+  if (!sandbox && (!k.live || stufenZumVerkauf(k, 'live').length === 0)) return null;
+  return kasseKonfig(einzelEinstellung(k), opt);
+}
+
+/**
+ * Welche Stufen werden verkauft? Live: Stufe live UND (kein Nachtrag nötig ODER Nachtrag eingespielt). Sandbox: alle
+ * (Probekauf ohne echtes Geld).
+ */
+export function stufenZumVerkauf(k: EinzelKasse, modus: KasseKonfig['modus']): EinzelStufe[] {
+  if (modus === 'sandbox') return k.stufen;
+  return k.live ? k.stufen.filter((s) => s.live && (!s.nachtrag || k.nachtragOk)) : [];
+}
+
+/** Stufe zur Berechtigung bzw. zur Server-Stufe (app_web_stufe) */
+export function stufeInfo(k: EinzelKasse, stufe: string | null | undefined): EinzelStufe | null {
+  return k.stufen.find((s) => s.stufe === stufe) ?? null;
+}
+
+/** Name einer Stufe für Texte: „GurtDex Pro“, „GurtDex Team XL“, „Wechselzeit Familie Pro“ (unbekannt → Pro) */
+export function stufenName(app: { name: string }, kasse: EinzelKasse, stufe: string | null | undefined): string {
+  return `${app.name} ${stufeInfo(kasse, stufe)?.titel ?? 'Pro'}`;
+}
+
+// ---------------------------------------------------------------------------- Lage des Kontos
+
+/** Was die Abo-Seite über das Konto wissen muss, bevor sie die App im Browser verkauft (lib/einzelKasseStand.ts) */
+export interface EinzelStand {
+  /** suite-status kennt den Web-Kauf (Feld app_web vorhanden) — sonst würde ein Kauf nichts freischalten */
+  serverBereit: boolean;
+  /** Im Browser gekauft und laufend (Suite-Server, app_web) */
+  webAktiv: boolean;
+  /** Höchste laufende Web-Stufe laut Suite-Server */
+  webStufe: string | null;
+  /** Ablauf laut Suite-Server (bei Web-Kauf der spätere Termin aller Quellen) */
+  bis: string | null;
+  /** Pro dieser App läuft schon (Suite-Server `active` mit &app: Play-Abo, Sammel-App, Suite/Prüf-Paket, Bestand, Gutschein) */
+  aktivHier: boolean;
+  /** Im RevenueCat-Projekt der App läuft ein Abo (pro, team…, suite) — Google Play rechnet nichts an */
+  playAbo: boolean;
+  /** Eine der Abfragen ist gescheitert → nichts verkaufen */
+  unklar: boolean;
+}
+
+export type EinzelEntscheid =
+  | { zeigen: true }
+  | { zeigen: false; grund: 'laden' | 'unklar' | 'web' | 'aktiv' | 'abo' | 'server'; text: string | null };
+
+/**
+ * Darf die App hier im Browser verkauft werden? Kein Doppelkauf: läuft schon ein Abo (auch im Browser) oder Pro aus einer
+ * anderen Quelle, gibt es keine Kasse. Laufendes Google-Play-Abo → Hinweis, wie man wechselt. Unklar → keine Kasse (mit
+ * Text). Server ohne Web-Kauf → keine Kasse (ohne Text).
+ */
+export function einzelWebAngebot(appName: string, stand: EinzelStand | null | undefined): EinzelEntscheid {
+  if (!stand) return { zeigen: false, grund: 'laden', text: null };
+  if (stand.unklar) {
+    return {
+      zeigen: false,
+      grund: 'unklar',
+      text: `Ob an deinem Konto schon ein Abo für ${appName} läuft, konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du im Browser kaufst.`,
+    };
+  }
+  if (stand.webAktiv) return { zeigen: false, grund: 'web', text: null };
+  if (stand.playAbo) {
+    return {
+      zeigen: false,
+      grund: 'abo',
+      text: `An deinem Konto läuft schon ein Abo für ${appName} (Google Play). Damit du nicht doppelt zahlst, gibt es den Kauf im Browser nur ohne laufendes Abo. So wechselst du: Kündige dein Abo bei Google Play (Play Store → Profilbild → Zahlungen & Abos → Abos) – sobald es abgelaufen ist, kannst du hier kaufen. Fragen dazu: support@dexware.app.`,
+    };
+  }
+  if (stand.aktivHier) return { zeigen: false, grund: 'aktiv', text: null };
+  if (!stand.serverBereit) return { zeigen: false, grund: 'server', text: null };
+  return { zeigen: true };
+}

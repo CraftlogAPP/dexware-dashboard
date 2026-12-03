@@ -1,0 +1,541 @@
+/* Öffentliche Nachweis-Seite (Kunden-Link) — eigener, schlichter WinterDex-Look, hell/dunkel nach Gerät, druckfreundlich.
+   Nur aktiv, solange die Seite offen ist (Klasse kl-seite an <html>, setzt NachweisSeite.tsx). */
+html.kl-seite {
+  color-scheme: light;
+  --kl-bg: #f3f7fa;
+  --kl-card: #ffffff;
+  --kl-text: #0f1b26;
+  --kl-muted: #556677;
+  --kl-line: #dbe5ee;
+  --kl-accent: #0369a1;
+  --kl-accent-hell: #0ea5e9;
+  --kl-accent-soft: #e0f2fe;
+  --kl-ok: #15803d;
+  --kl-ok-soft: #dcfce7;
+  --kl-warn: #a16207;
+  --kl-warn-soft: #fef3c7;
+  --kl-red: #b91c1c;
+  --kl-shadow: 0 1px 2px rgba(15, 27, 38, 0.06), 0 8px 24px -14px rgba(15, 27, 38, 0.22);
+}
+@media (prefers-color-scheme: dark) {
+  html.kl-seite {
+    color-scheme: dark;
+    --kl-bg: #08111a;
+    --kl-card: #0e1b27;
+    --kl-text: #e7f0f7;
+    --kl-muted: #93a7b8;
+    --kl-line: #1d2d3c;
+    --kl-accent: #38bdf8;
+    --kl-accent-hell: #38bdf8;
+    --kl-accent-soft: #0b2a3e;
+    --kl-ok: #4ade80;
+    --kl-ok-soft: #0e2c1b;
+    --kl-warn: #fbbf24;
+    --kl-warn-soft: #2d2409;
+    --kl-red: #f87171;
+    --kl-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -14px rgba(0, 0, 0, 0.6);
+  }
+}
+html.kl-seite,
+html.kl-seite body {
+  background: var(--kl-bg);
+  color: var(--kl-text);
+}
+html.kl-seite .bg-decor {
+  display: none;
+}
+
+.kl {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+  color: var(--kl-text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+@media (min-width: 720px) {
+  .kl {
+    padding: 36px 32px 56px;
+  }
+}
+.kl a {
+  color: var(--kl-accent);
+}
+.kl-klein {
+  color: var(--kl-muted);
+  font-size: 13px;
+}
+
+/* Kopf */
+.kl-kopf {
+  background: var(--kl-card);
+  border: 1px solid var(--kl-line);
+  border-top: 4px solid var(--kl-farbe, var(--kl-accent-hell));
+  border-radius: 16px;
+  padding: 18px 18px 16px;
+  box-shadow: var(--kl-shadow);
+}
+.kl-kopf-zeile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.kl-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: contain;
+  background: #fff;
+  border: 1px solid var(--kl-line);
+  flex: none;
+}
+.kl-logo-leer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--kl-accent-soft);
+  color: var(--kl-accent);
+  font-weight: 800;
+  font-size: 18px;
+}
+.kl-betrieb {
+  font-weight: 700;
+  font-size: 15px;
+}
+.kl-kopf h1 {
+  margin: 16px 0 2px;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.kl-objekt {
+  font-size: 16px;
+}
+.kl-objekt b {
+  font-weight: 700;
+}
+.kl-objekt span {
+  color: var(--kl-muted);
+}
+
+/* Leiste: Zeitraum + PDF */
+.kl-leiste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+.kl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1 1 auto;
+}
+.kl-chip {
+  border: 1px solid var(--kl-line);
+  background: var(--kl-card);
+  color: var(--kl-text);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.kl-chip[aria-checked='true'] {
+  background: var(--kl-accent-soft);
+  border-color: var(--kl-accent);
+  color: var(--kl-accent);
+  font-weight: 600;
+}
+.kl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--kl-line);
+  background: var(--kl-card);
+  color: var(--kl-text);
+}
+.kl-btn-haupt {
+  background: var(--kl-accent);
+  border-color: var(--kl-accent);
+  color: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  html.kl-seite .kl-btn-haupt {
+    color: #03202f;
+  }
+}
+.kl-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.kl-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.kl-eigen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.kl-eigen input {
+  width: auto;
+  margin: 0 0 0 4px;
+  font: inherit;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--kl-line);
+  background: var(--kl-card);
+  color: var(--kl-text);
+}
+.kl-druckhinweis {
+  margin: 0 0 14px;
+  color: var(--kl-muted);
+  font-size: 12.5px;
+  text-align: right;
+}
+
+/* Kennzahlen */
+.kl-zahlen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0 6px;
+}
+@media (min-width: 720px) {
+  .kl-zahlen {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.kl-zahl {
+  background: var(--kl-card);
+  border: 1px solid var(--kl-line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.kl-zahl b {
+  display: block;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.kl-zahl span {
+  color: var(--kl-muted);
+  font-size: 13px;
+}
+.kl-zeitraum {
+  color: var(--kl-muted);
+  font-size: 13.5px;
+  margin: 6px 0 18px;
+}
+.kl-hinweis {
+  background: var(--kl-warn-soft);
+  color: var(--kl-text);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+
+/* Tage + Einsätze */
+.kl-tag {
+  margin: 0 0 18px;
+}
+.kl-tag h2 {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kl-muted);
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+.kl-einsatz {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 12px;
+  background: var(--kl-card);
+  border: 1px solid var(--kl-line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 0 0 8px;
+  break-inside: avoid;
+}
+@media (max-width: 480px) {
+  .kl-einsatz {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+.kl-zeit {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kl-massnahme {
+  font-weight: 700;
+  font-size: 16px;
+}
+.kl-mittel {
+  font-weight: 400;
+  color: var(--kl-muted);
+}
+.kl-merkmale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.kl-merk {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  border-radius: 999px;
+  padding: 3px 10px;
+  background: var(--kl-bg);
+  border: 1px solid var(--kl-line);
+  color: var(--kl-text);
+}
+.kl-merk svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.kl-merk.ok {
+  background: var(--kl-ok-soft);
+  border-color: transparent;
+  color: var(--kl-ok);
+  font-weight: 600;
+}
+.kl-merk.warn {
+  background: var(--kl-warn-soft);
+  border-color: transparent;
+  color: var(--kl-warn);
+  font-weight: 600;
+}
+.kl-fotos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.kl-foto {
+  width: 96px;
+  height: 96px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--kl-line);
+  padding: 0;
+  background: var(--kl-bg);
+  cursor: zoom-in;
+}
+.kl-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.kl-pruef {
+  margin-top: 8px;
+  color: var(--kl-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.kl-einsatz.storniert {
+  opacity: 0.7;
+}
+.kl-einsatz.storniert .kl-massnahme {
+  text-decoration: line-through;
+}
+.kl-storno {
+  color: var(--kl-red);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.kl-leer {
+  background: var(--kl-card);
+  border: 1px dashed var(--kl-line);
+  border-radius: 14px;
+  padding: 26px 18px;
+  text-align: center;
+  color: var(--kl-muted);
+}
+
+/* Zustände ohne Daten */
+.kl-zustand {
+  background: var(--kl-card);
+  border: 1px solid var(--kl-line);
+  border-radius: 16px;
+  padding: 28px 22px;
+  margin-top: 18px;
+  box-shadow: var(--kl-shadow);
+}
+.kl-zustand h1 {
+  font-size: 22px;
+  margin: 0 0 8px;
+}
+.kl-zustand p {
+  margin: 0 0 8px;
+  color: var(--kl-muted);
+}
+.kl-laden {
+  text-align: center;
+  color: var(--kl-muted);
+  padding: 60px 0;
+}
+
+/* Fuß */
+.kl-fuss {
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid var(--kl-line);
+  color: var(--kl-muted);
+  font-size: 12.5px;
+}
+.kl-fuss p {
+  margin: 0 0 8px;
+}
+.kl-marke {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--kl-muted) !important;
+  font-size: 13px;
+  text-decoration: none;
+}
+.kl-recht {
+  margin: 10px 0 0;
+  font-size: 12px;
+}
+.kl-recht a {
+  color: var(--kl-muted);
+}
+.kl-marke b {
+  color: var(--kl-accent);
+}
+.kl-marke svg {
+  width: 15px;
+  height: 15px;
+  color: var(--kl-accent-hell);
+}
+
+/* Foto groß */
+.kl-gross {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 8, 13, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px;
+  cursor: zoom-out;
+}
+.kl-gross img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 8px;
+}
+.kl-nur-druck {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  html.kl-seite {
+    color-scheme: light;
+    --kl-bg: #ffffff;
+    --kl-card: #ffffff;
+    --kl-text: #111c26;
+    --kl-muted: #4c5d6d;
+    --kl-line: #b9c6d2;
+    --kl-accent: #075985;
+    --kl-accent-soft: #eef6fb;
+    --kl-ok: #166534;
+    --kl-ok-soft: #ffffff;
+    --kl-warn: #92400e;
+    --kl-warn-soft: #ffffff;
+    --kl-shadow: none;
+  }
+  html.kl-seite body {
+    background: #fff;
+  }
+  .kl {
+    max-width: none;
+    padding: 0;
+    font-size: 11.5px;
+  }
+  .kl-leiste,
+  .kl-druckhinweis,
+  .kl-gross,
+  .kl-nicht-druck {
+    display: none !important;
+  }
+  .kl-nur-druck {
+    display: block;
+  }
+  .kl-kopf {
+    border-radius: 0;
+    border: none;
+    border-bottom: 2px solid var(--kl-farbe, #0284c7);
+    padding: 0 0 8px;
+  }
+  .kl-kopf h1 {
+    font-size: 19px;
+    margin-top: 8px;
+  }
+  .kl-zahlen {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 10px;
+  }
+  .kl-zahl {
+    padding: 6px 8px;
+  }
+  .kl-zahl b {
+    font-size: 15px;
+  }
+  .kl-tag h2 {
+    margin-top: 6px;
+    break-after: avoid;
+  }
+  .kl-einsatz {
+    grid-template-columns: 96px minmax(0, 1fr);
+    border-radius: 6px;
+    padding: 7px 9px;
+    margin-bottom: 5px;
+  }
+  .kl-merk {
+    border: 1px solid var(--kl-line);
+    padding: 1px 7px;
+    font-size: 10.5px;
+  }
+  .kl-merk.ok,
+  .kl-merk.warn {
+    border: 1px solid currentColor;
+  }
+  .kl-foto {
+    width: 30mm;
+    height: 30mm;
+    border-radius: 3px;
+    background: #ffffff;
+  }
+  /* Beweisfotos im PDF ganz zeigen (am Bildschirm bleibt das Vorschau-Quadrat mit Zuschnitt, Antippen = groß) */
+  .kl-foto img {
+    object-fit: contain;
+  }
+  .kl-marke {
+    color: #4c5d6d !important;
+  }
+}

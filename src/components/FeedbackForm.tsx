@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useAsync } from './ui';
 import { fmtDate } from '../lib/format';
+import { zentralMeine, zentralNichtDa, zentralSenden } from '../lib/feedbackZentral';
 
 /**
  * „Fehler melden“ / „Verbesserung vorschlagen“ im Browser — dasselbe wie in der App (Einstellungen → Support).
@@ -52,7 +53,8 @@ function errorText(message: string): string {
   return 'Die Meldung konnte gerade nicht gesendet werden (kein Netz?). Dein Text bleibt stehen — bitte gleich noch einmal senden.';
 }
 
-export function FeedbackForm() {
+/** `zentral`: Apps ohne eigenen Nachtrag (KfzDex, SchutzDex, CraftDex, DokuDex, TourDex) — gemeinsame Funktion app-feedback, ohne Pro-Tage */
+export function FeedbackForm({ zentral = false }: { zentral?: boolean } = {}) {
   const { app, client, session } = useAppAuth();
   const draftKey = `dex-feedback-${app.id}-${session?.user.id ?? ''}`;
   const [kind, setKind] = useState<Kind>('fehler');
@@ -66,7 +68,7 @@ export function FeedbackForm() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const mine = useAsync<Mine[] | 'fehlt'>(() => fetchMine(client), [client]);
+  const mine = useAsync<Mine[] | 'fehlt'>(() => (zentral ? zentralMeine(client, app.id) : fetchMine(client)), [client, zentral, app.id]);
   const mailOnly = mine.data === 'fehlt';
 
   // Entwurf auf diesem Gerät merken (Seite verlassen, Handy gesperrt)
@@ -87,6 +89,19 @@ export function FeedbackForm() {
     if (busy || tooShort) return;
     setBusy(true);
     setError(null);
+    if (zentral) {
+      try {
+        await zentralSenden(client, app.id, kind, trimmed);
+        setSent(true);
+        setText('');
+        mine.refresh();
+      } catch (e) {
+        setError(zentralNichtDa(e) ? `Bitte schreib uns per E-Mail an ${SUPPORT}.` : errorText(e instanceof Error ? e.message : ''));
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     try {
       const { error: e } = await client.rpc('send_feedback', {
         p_kind: kind,
@@ -113,14 +128,20 @@ export function FeedbackForm() {
     <div className="feedback-form">
       <h1>Rückmeldung</h1>
       <p className="muted">
-        Wir lesen jede Meldung selbst. Für hilfreiche Hinweise bedanken wir uns mit 3 Tagen Pro für deinen Betrieb.
+        {zentral
+          ? 'Wir lesen jede Meldung selbst und antworten hier unter „Deine Meldungen“.'
+          : 'Wir lesen jede Meldung selbst. Für hilfreiche Hinweise bedanken wir uns mit 3 Tagen Pro für deinen Betrieb.'}
       </p>
 
       {sent ? (
         <div className="card feedback-done">
           <Check className="i" aria-hidden />
           <b>Danke — ist angekommen!</b>
-          <p className="muted">Ob wir uns mit Pro-Tagen bedanken, siehst du unten bei „Deine Meldungen“.</p>
+          <p className="muted">
+            {zentral
+              ? 'Unsere Antwort siehst du unten bei „Deine Meldungen“.'
+              : 'Ob wir uns mit Pro-Tagen bedanken, siehst du unten bei „Deine Meldungen“.'}
+          </p>
           <button className="btn ghost small" onClick={() => setSent(false)}>
             Noch etwas melden
           </button>

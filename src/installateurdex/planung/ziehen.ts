@@ -28,6 +28,15 @@ export function spotAt(x: number, y: number): DropSpot | null {
   return spot;
 }
 
+/** Vorschau rechts unter dem Zeiger — am rechten/unteren Fensterrand links bzw. oberhalb, damit sie sichtbar bleibt. */
+function ghostAt(g: HTMLElement, x: number, y: number): string {
+  const w = g.offsetWidth;
+  const h = g.offsetHeight;
+  const gx = x + 14 + w > window.innerWidth - 8 ? x - 14 - w : x + 14;
+  const gy = y + 10 + h > window.innerHeight - 8 ? y - 10 - h : y + 10;
+  return `translate(${Math.round(Math.max(8, gx))}px, ${Math.round(Math.max(8, gy))}px)`;
+}
+
 const sameSpot = (a: DropSpot | null, b: DropSpot | null) => a?.day === b?.day && a?.lane === b?.lane && a?.minute === b?.minute;
 
 export interface DragHandlers<T> {
@@ -67,7 +76,7 @@ export function usePointerDrag<T>(handlers: DragHandlers<T>) {
 
   const placeGhost = (x: number, y: number) => {
     const g = ghost.current;
-    if (g) g.style.transform = `translate(${Math.round(x + 14)}px, ${Math.round(y + 10)}px)`;
+    if (g) g.style.transform = ghostAt(g, x, y);
   };
 
   const track = () => {
@@ -228,7 +237,7 @@ export function usePointerDrag<T>(handlers: DragHandlers<T>) {
   const ghostRef = useCallback((el: HTMLDivElement | null) => {
     ghost.current = el;
     const p = press.current;
-    if (el && p) el.style.transform = `translate(${Math.round(p.x + 14)}px, ${Math.round(p.y + 10)}px)`;
+    if (el && p) el.style.transform = ghostAt(el, p.x, p.y);
   }, []);
 
   return {

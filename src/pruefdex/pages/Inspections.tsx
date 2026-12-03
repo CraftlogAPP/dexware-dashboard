@@ -157,7 +157,7 @@ export function Inspections() {
                     <tr>
                       <th>Datum</th>
                       <th>Gerät</th>
-                      <th>Ergebnis</th>
+                      <th className="st">Ergebnis</th>
                       <th>Nächste Fälligkeit</th>
                       <th>Geprüft von</th>
                       <th></th>

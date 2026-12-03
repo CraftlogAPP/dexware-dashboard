@@ -32,7 +32,7 @@ export function Mehr() {
     <>
       <h1>Mehr</h1>
       <p className="muted" style={{ marginTop: 4 }}>
-        {orgName} · {owner ? 'Inhaber' : 'Mitarbeiter'}
+        {orgName} · {owner ? 'Inhaber' : 'Mitglied'}
         {email ? ` · ${email}` : ''}
       </p>
 
@@ -57,7 +57,7 @@ export function Mehr() {
           <Users className="i" aria-hidden />
           <span>
             <b>Team</b>
-            <small>Mitarbeiter einladen, Team-Code</small>
+            <small>Mitglieder einladen, Einladungscode</small>
           </span>
           <ChevronRight className="i go" aria-hidden />
         </Link>

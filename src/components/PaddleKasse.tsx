@@ -6,7 +6,7 @@
 // Paddle.js holt das SDK seinerseits erst beim Klick auf einen Tarif von cdn.paddle.com. Preise kommen aus dem RevenueCat-
 // Angebot. Rechtliches: Paddle ist Verkäufer (Merchant of Record) und zeigt im Bestellfenster seine Kaufbedingungen samt
 // Widerrufsbelehrung; hier stehen die Pflicht-Hinweise vor dem Klick (Preis, Laufzeit, Verlängerung, Kündigung, Händler).
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, CreditCard, Loader2, Smartphone } from 'lucide-react';
 import type { WebPlan } from '../apps/registry';
@@ -33,9 +33,28 @@ export interface GekauftInfo {
   sandbox: boolean;
   /** Was gekauft wurde, für die Danke-Ansicht (Standard „<App> Pro“) — z. B. „Ganzjahres-Paket“ (28.11.2026) */
   produkt?: string;
+  /** Satz nach der Bestätigung (Standard: Pro für den Betrieb in dieser App) — Prüf-Paket: alle 9 Prüf-Apps (02.12.2026) */
+  okText?: string;
+  /**
+   * Einzel-App im Browser (02.12.2026): Kürzel bei suite-status — die Abo-Seite bestätigt die Freischaltung dann über den
+   * Web-Kauf dieser App (app_web) statt nur über Pro des Betriebs.
+   */
+  webKuerzel?: string;
 }
 
 const PADDLE_KAUFBEDINGUNGEN = 'https://www.paddle.com/legal/checkout-buyer-terms';
+
+/** Rechtstexte unter der Kasse: Standard dexware.app; Apps mit eigener Marke (Laufzettel, Wechselzeit) ihre eigene Website */
+export interface KasseRecht {
+  agb: string;
+  datenschutz: string;
+  erstattung: string;
+}
+const RECHT_DEXWARE: KasseRecht = {
+  agb: 'https://dexware.app/agb.html',
+  datenschutz: 'https://dexware.app/datenschutz.html',
+  erstattung: 'https://dexware.app/erstattung.html',
+};
 
 export function PaddleKasse({
   appName,
@@ -50,6 +69,12 @@ export function PaddleKasse({
   produkt,
   nurPakete,
   hinweis,
+  berechtigung = 'pro',
+  intro,
+  okText,
+  gruppen,
+  berechtigungFuer,
+  recht = RECHT_DEXWARE,
 }: {
   appName: string;
   lead: string;
@@ -69,6 +94,21 @@ export function PaddleKasse({
   nurPakete?: string[];
   /** Zusatz-Hinweis über den Tarifen (z. B. Kombi-Bedingung) */
   hinweis?: string;
+  /** RevenueCat-Berechtigung des Kaufs (Standard 'pro'; Prüf-Paket im Browser: 'pruefpaket', 02.12.2026) */
+  berechtigung?: string;
+  /** Satz unter „Direkt hier kaufen“ (Standard: Tarif gilt für Konto und Betrieb, im Browser und in der App) */
+  intro?: ReactNode;
+  /** Satz nach der Bestätigung in der Danke-Ansicht (siehe GekauftInfo.okText) */
+  okText?: string;
+  /**
+   * Mehrere Tarif-Gruppen aus EINEM Angebot (Einzel-Apps im Browser, 02.12.2026: Pro, Team, Team XL …): je Gruppe Titel,
+   * Zeile und die Paket-Kennungen. Ersetzt gruppe/lead/nurPakete; Gruppen ohne Paket im Angebot entfallen.
+   */
+  gruppen?: { titel: string; lead: string; pakete: string[] }[];
+  /** Berechtigung je Paket (Einzel-Apps: jede Stufe hat ihre eigene) — sonst gilt `berechtigung` */
+  berechtigungFuer?: (pkg: string) => string;
+  /** Links unter der Kasse (Standard dexware.app) */
+  recht?: KasseRecht;
 }) {
   const [phase, setPhase] = useState<'laden' | 'bereit' | 'ladefehler' | 'kauf'>('laden');
   const [pakete, setPakete] = useState<KassenPaket[]>([]);
@@ -80,6 +120,7 @@ export function PaddleKasse({
   /** Nummer des laufenden Kaufs — eine Nachfrage im Hintergrund gilt nur, solange kein neuer Kauf gestartet wurde */
   const kaufLauf = useRef(0);
   const sandbox = konf.modus === 'sandbox';
+  const filter = gruppen ? gruppen.flatMap((g) => g.pakete) : nurPakete;
 
   useEffect(() => {
     lebt.current = true;
@@ -99,7 +140,7 @@ export function PaddleKasse({
       })
       .then((p) => {
         if (!aktuell) return;
-        const gefiltert = nurPakete ? p.filter((x) => nurPakete.includes(x.pkg)) : p;
+        const gefiltert = filter ? p.filter((x) => filter.includes(x.pkg)) : p;
         if (gefiltert.length === 0) throw new AngebotFehltError(konf.offering);
         setPakete(gefiltert);
         setPhase('bereit');
@@ -114,7 +155,7 @@ export function PaddleKasse({
     };
     // plaene kommen aus der registry (fest) — nicht als Abhängigkeit, sonst lädt jede Darstellung neu
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lade, konf.rcKey, konf.offering, dexId, ladeVersuch, (nurPakete ?? []).join(',')]);
+  }, [lade, konf.rcKey, konf.offering, dexId, ladeVersuch, (filter ?? []).join(',')]);
 
   const kauf = useCallback(
     async (p: KassenPaket) => {
@@ -125,8 +166,9 @@ export function PaddleKasse({
       setAktivPkg(p.pkg);
       setMeldung(null);
       const gekauft = (proBestaetigt: boolean) =>
-        onGekauft({ paket: { pkg: p.pkg, titel: p.titel, preis: p.preis, per: p.per }, proBestaetigt, sandbox, produkt });
-      const r = await kaufen(i, p, email);
+        onGekauft({ paket: { pkg: p.pkg, titel: p.titel, preis: p.preis, per: p.per }, proBestaetigt, sandbox, produkt, okText });
+      const ber = berechtigungFuer?.(p.pkg) ?? berechtigung;
+      const r = await kaufen(i, p, email, { berechtigung: ber });
       if (!lebt.current) {
         if (r.art === 'erfolg') gekauft(r.proBestaetigt);
         return;
@@ -144,7 +186,7 @@ export function PaddleKasse({
       setMeldung({ art: 'abbruch', text: 'Bestellfenster geschlossen. Du kannst den Kauf jederzeit neu starten.' });
       // Sicherheitsnetz: Wurde das Fenster erst NACH der Zahlung geschlossen, meldet RevenueCat Pro ein paar Sekunden
       // später — dann doch die Danke-Ansicht zeigen (nie einem Zahlenden „abgebrochen“ stehen lassen).
-      const spaeter = await warteAufPro(async () => proInKundenInfo(await i.getCustomerInfo()), {
+      const spaeter = await warteAufPro(async () => proInKundenInfo(await i.getCustomerInfo(), ber), {
         versuche: 3,
         pauseMs: 6000,
         abbrechen: () => !lebt.current || lauf !== kaufLauf.current,
@@ -154,7 +196,7 @@ export function PaddleKasse({
         gekauft(true);
       }
     },
-    [email, onGekauft, phase, sandbox, produkt],
+    [email, onGekauft, phase, sandbox, produkt, okText, berechtigung, berechtigungFuer],
   );
 
   return (
@@ -163,8 +205,12 @@ export function PaddleKasse({
         Direkt hier kaufen {sandbox && <span className="badge amber">Sandbox · Testkauf</span>}
       </h3>
       <p className="muted" style={{ marginTop: 4 }}>
-        Ohne App-Store — zum Beispiel am iPhone. Der Tarif gilt für dein Konto <b>{email}</b> und damit für deinen Betrieb,
-        im Browser und in der App.
+        {intro ?? (
+          <>
+            Ohne App-Store — zum Beispiel am iPhone. Der Tarif gilt für dein Konto <b>{email}</b> und damit für deinen Betrieb,
+            im Browser und in der App.
+          </>
+        )}
       </p>
       {sandbox && (
         <div className="info-box">
@@ -172,49 +218,54 @@ export function PaddleKasse({
           CVC 100) — es fließt kein echtes Geld. Freigeschaltet wird nur bei freigegebenen Testkonten.
         </div>
       )}
-      <section className="buy-group">
-        <div className="buy-head">
-          <b>{gruppe ?? `${appName} Pro`}</b>
-          <span className="muted small">{lead}</span>
-        </div>
-        {hinweis && <p className="muted small" style={{ margin: '4px 0 8px' }}>{hinweis}</p>}
-        {phase === 'laden' && (
-          <p className="muted kasse-laden" role="status">
-            <Loader2 className="i kasse-spin" aria-hidden /> Preise werden geladen …
-          </p>
-        )}
-        {phase === 'ladefehler' && (
-          <div className="info-box" role="status">
-            Die Tarife lassen sich gerade nicht laden — der Zahlungsdienst antwortet nicht. Bitte versuch es gleich noch
-            einmal.{' '}
-            <button type="button" className="btn ghost small" onClick={() => setLadeVersuch((n) => n + 1)}>
-              Erneut versuchen
-            </button>
+      {(gruppen && (phase === 'bereit' || phase === 'kauf')
+        ? gruppen.map((g) => ({ ...g, liste: pakete.filter((p) => g.pakete.includes(p.pkg)) })).filter((g) => g.liste.length > 0)
+        : [{ titel: gruppe ?? `${appName} Pro`, lead, pakete: [] as string[], liste: pakete }]
+      ).map((g) => (
+        <section className="buy-group" key={g.titel}>
+          <div className="buy-head">
+            <b>{g.titel}</b>
+            <span className="muted small">{g.lead}</span>
           </div>
-        )}
-        {(phase === 'bereit' || phase === 'kauf') && (
-          <div className="buy-grid">
-            {pakete.map((p) => (
-              <button
-                key={p.pkg}
-                type="button"
-                className={`buy-plan kasse-plan${p.best ? ' best' : ''}`}
-                disabled={phase === 'kauf'}
-                aria-busy={phase === 'kauf' && aktivPkg === p.pkg}
-                onClick={() => void kauf(p)}
-              >
-                {p.best && <span className="buy-tag">{p.tag ?? 'Beliebt'}</span>}
-                <span className="buy-title">{p.titel}</span>
-                <span className="buy-price">
-                  {p.preis} {p.per && <small>{p.per}</small>}
-                </span>
-                {p.hinweis ? <span className="buy-note">{p.hinweis}</span> : <span className="buy-note" />}
-                <span className="btn buy-btn">{phase === 'kauf' && aktivPkg === p.pkg ? 'Kasse öffnet …' : 'Weiter zur Kasse'}</span>
+          {hinweis && <p className="muted small" style={{ margin: '4px 0 8px' }}>{hinweis}</p>}
+          {phase === 'laden' && (
+            <p className="muted kasse-laden" role="status">
+              <Loader2 className="i kasse-spin" aria-hidden /> Preise werden geladen …
+            </p>
+          )}
+          {phase === 'ladefehler' && (
+            <div className="info-box" role="status">
+              Die Tarife lassen sich gerade nicht laden — der Zahlungsdienst antwortet nicht. Bitte versuch es gleich noch
+              einmal.{' '}
+              <button type="button" className="btn ghost small" onClick={() => setLadeVersuch((n) => n + 1)}>
+                Erneut versuchen
               </button>
-            ))}
-          </div>
-        )}
-      </section>
+            </div>
+          )}
+          {(phase === 'bereit' || phase === 'kauf') && (
+            <div className="buy-grid">
+              {g.liste.map((p) => (
+                <button
+                  key={p.pkg}
+                  type="button"
+                  className={`buy-plan kasse-plan${p.best ? ' best' : ''}`}
+                  disabled={phase === 'kauf'}
+                  aria-busy={phase === 'kauf' && aktivPkg === p.pkg}
+                  onClick={() => void kauf(p)}
+                >
+                  {p.best && <span className="buy-tag">{p.tag ?? 'Beliebt'}</span>}
+                  <span className="buy-title">{p.titel}</span>
+                  <span className="buy-price">
+                    {p.preis} {p.per && <small>{p.per}</small>}
+                  </span>
+                  {p.hinweis ? <span className="buy-note">{p.hinweis}</span> : <span className="buy-note" />}
+                  <span className="btn buy-btn">{phase === 'kauf' && aktivPkg === p.pkg ? 'Kasse öffnet …' : 'Weiter zur Kasse'}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      ))}
       {meldung && (
         <div className={meldung.art === 'fehler' ? 'info-box' : 'muted small kasse-abbruch'} role="status">
           {meldung.text}
@@ -237,15 +288,15 @@ export function PaddleKasse({
         Kaufbedingungen von Paddle.
       </p>
       <p className="muted small" style={{ marginBottom: 0, marginTop: 8 }}>
-        <a href="https://dexware.app/agb.html" target="_blank" rel="noreferrer">
+        <a href={recht.agb} target="_blank" rel="noreferrer">
           AGB
         </a>
         {' · '}
-        <a href="https://dexware.app/erstattung.html" target="_blank" rel="noreferrer">
+        <a href={recht.erstattung} target="_blank" rel="noreferrer">
           Widerruf &amp; Erstattung
         </a>
         {' · '}
-        <a href="https://dexware.app/datenschutz.html" target="_blank" rel="noreferrer">
+        <a href={recht.datenschutz} target="_blank" rel="noreferrer">
           Datenschutz
         </a>
         {' · '}
@@ -264,6 +315,7 @@ export function KaufDanke({
   email,
   status,
   weiter,
+  fuer = 'deinen Betrieb',
 }: {
   appName: string;
   info: GekauftInfo;
@@ -271,6 +323,8 @@ export function KaufDanke({
   status: 'pruefe' | 'ok' | 'spaeter';
   /** Adresse „Zur Übersicht“ */
   weiter: string;
+  /** Wem der Tarif gilt (Standard „deinen Betrieb“; Wechselzeit: „eure Familie“) */
+  fuer?: string;
 }) {
   return (
     <div className="card kasse-danke" role="status">
@@ -287,15 +341,15 @@ export function KaufDanke({
         {status === 'pruefe' && (
           <>
             <Loader2 className="i kasse-spin" aria-hidden style={{ width: 15, height: 15, verticalAlign: '-2px' }} /> Freischaltung
-            für deinen Betrieb wird bestätigt …
+            für {fuer} wird bestätigt …
           </>
         )}
         {status === 'ok' && (
-          <>Pro ist für deinen Betrieb freigeschaltet — im Browser und in der {appName}-App (dort die App einmal neu öffnen).</>
+          <>{info.okText ?? `Pro ist für ${fuer} freigeschaltet — im Browser und in der ${appName}-App (dort die App einmal neu öffnen).`}</>
         )}
         {status === 'spaeter' && (
           <>
-            Die Freischaltung für deinen Betrieb kann noch ein, zwei Minuten dauern. Lade die Seite dann neu — du musst nichts
+            Die Freischaltung für {fuer} kann noch ein, zwei Minuten dauern. Lade die Seite dann neu — du musst nichts
             weiter tun. Hilfe: support@dexware.app
           </>
         )}

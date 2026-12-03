@@ -11,6 +11,7 @@ import {
 import { fmtDate, fmtTime } from '../lib/format';
 import { insertTrip, updateTripFull } from './api';
 import { useAppAuth } from '../auth/AppAuthContext';
+import { standHinweis, standVorSpeichern, useStand, type StandOrt } from '../lib/zuletztGeaendert';
 import { istGratisGrenze } from '../lib/proStand';
 import { TRIP_GATE_TEXT, monatVon, tourdexProStand, tripGate } from './pro';
 import { CATEGORY_LABELS, type TripCategory, type Vehicle } from './types';
@@ -57,6 +58,9 @@ export function TripDialog({
   onSaved: () => void;
 }) {
   const { app, session } = useAppAuth();
+  // Stand beim Öffnen: frisch geändert → Hinweis; beim Speichern inzwischen geändert → Rückfrage (die App gewinnt sonst)
+  const ort: StandOrt | null = existing ? { tabelle: 'sync_items', filter: { collection: 'trips', item_id: existing.id } } : null;
+  const stand = useStand(client, ort);
   const categoryOptions = (Object.keys(CATEGORY_LABELS) as TripCategory[]).map((c) => ({
     value: c,
     label: CATEGORY_LABELS[c],
@@ -114,6 +118,7 @@ export function TripDialog({
     if (zaehlt && !(await tripGate(client, () => tourdexProStand(app, session), startTime, existing?.id)).allowed) {
       throw new Error(TRIP_GATE_TEXT);
     }
+    await standVorSpeichern(client, ort, stand, 'Diese Fahrt');
     try {
       if (existing) {
         await updateTripFull(client, existing.id, { ...input, confirmed: existing.confirmed || v.confirmed === true });
@@ -137,6 +142,7 @@ export function TripDialog({
       onClose={onClose}
       onSave={onSave}
       fields={fields}
+      hinweis={standHinweis(stand, 'diese Fahrt', 'die ganze Fahrt', true)}
       initial={{
         vehicleId: existing?.vehicleId ?? '',
         startAddress: existing?.startAddress ?? '',

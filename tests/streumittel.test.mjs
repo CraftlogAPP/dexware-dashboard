@@ -160,7 +160,7 @@ console.log('\n[8] Quelltext-Wächter');
   check('kein refresh() des Betriebs-Kontexts (ohne Netz → „Betrieb anlegen“ mitten im Funkloch)', !/\.refresh\(|refresh\?\.\(/.test(us) && !/\.refresh\(|refresh\?\.\(/.test(k));
   check('stilles Nachladen nur der einen Spalte, Fehler/Netz weg → alter Stand',
     /select\('streumittel_aus'\)/.test(us) && /if \(error \|\| !data\) return;/.test(us) && /navigator\.onLine === false/.test(us));
-  check('Außendienst lädt beim Zurückkehren in den Tab nach', /useStreumittelNachladen\(useAppAuthOptional\(\)\?\.client \?\? null, orgId\);/.test(lies('src/winterdex/aussendienst/Aussendienst.tsx')));
+  check('Außendienst lädt beim Zurückkehren in den Tab nach', /const nachladeClient = useAppAuthOptional\(\)\?\.client \?\? null;\s+useStreumittelNachladen\(nachladeClient, orgId\);/.test(lies('src/winterdex/aussendienst/Aussendienst.tsx')));
   check('Lesen über die vorhandene org-Abfrage (select(\'*\') bringt streumittel_aus mit)', /\.from\('org'\)\s*\.select\('\*'\)/.test(lies('src/lib/orgApi.ts')));
   // gespeicherte Einsätze: Anzeige unverändert (Liste, Detail, PDF) — kein Filter auf die Streumittel-Einstellung
   const anzeige = ['src/winterdex/labels.ts', 'src/winterdex/pages/OperationDetail.tsx', 'src/winterdex/pages/Operations.tsx', 'src/winterdex/report.ts', 'src/winterdex/routeReport.ts', 'src/winterdex/pages/RunDetail.tsx', 'src/winterdex/exportLists.ts'];

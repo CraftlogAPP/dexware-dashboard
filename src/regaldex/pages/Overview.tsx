@@ -25,6 +25,7 @@ import {
   type Inspection,
   type Warehouse,
 } from '../types';
+import { NichtsFaellig } from '../../pruefen/Leer';
 
 interface OverviewData {
   warehouses: Warehouse[];
@@ -101,6 +102,7 @@ export function Overview() {
                 </div>
               </div>
 
+              {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
               {due.list.length > 0 && (
                 <>
                   <div className="section-head">
@@ -131,7 +133,7 @@ export function Overview() {
                         <th>Zeitpunkt</th>
                         <th>Lager</th>
                         <th>Inspektionsart</th>
-                        <th>Ergebnis</th>
+                        <th className="st">Ergebnis</th>
                         <th>Kontrolliert von</th>
                       </tr>
                     </thead>

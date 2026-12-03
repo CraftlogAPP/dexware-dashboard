@@ -4,6 +4,7 @@ import { insertProject, updateProjectHead, type ProjectHeadInput } from './api';
 import { statusAusFormular } from './kopfRegeln';
 import { CATEGORY_LABELS, STATUS_LABELS, type ProjectStatus } from './types';
 import { useAppAuth } from '../auth/AppAuthContext';
+import { standHinweis, standVorSpeichern, useStand, type StandOrt } from '../lib/zuletztGeaendert';
 import { istGratisGrenze } from '../lib/proStand';
 import { PROJECT_GATE_TEXT, craftProStand, projectGate } from './pro';
 
@@ -28,10 +29,10 @@ export interface ProjectHead {
 }
 
 const FIELDS = [
-  { key: 'title', label: 'Auftrag', required: true },
+  { key: 'title', label: 'Projekt', required: true },
   {
     key: 'category',
-    label: 'Kategorie',
+    label: 'Bereich',
     kind: 'select' as const,
     required: true,
     options: Object.entries(CATEGORY_LABELS).map(([id, label]) => ({ value: id, label })),
@@ -53,7 +54,7 @@ const FIELDS = [
   { key: 'estimatedHours', label: 'Geschätzte Stunden', kind: 'number' as const },
   { key: 'budget', label: 'Budget (€)', kind: 'number' as const },
   // Datum + Uhrzeit wie in der App; ein unveränderter Termin behält seine Erinnerung (kopfRegeln.ts)
-  { key: 'deadline', label: 'Termin', kind: 'datetime' as const },
+  { key: 'deadline', label: 'Frist', kind: 'datetime' as const },
   { key: 'description', label: 'Beschreibung', kind: 'textarea' as const },
 ];
 
@@ -72,6 +73,9 @@ export function ProjectDialog({
   onSaved: () => void;
 }) {
   const { app, session } = useAppAuth();
+  // Stand beim Öffnen: frisch geändert → Hinweis; beim Speichern inzwischen geändert → Rückfrage
+  const ort: StandOrt | null = editing === 'new' ? null : { tabelle: 'projects', filter: { id: editing.id } };
+  const stand = useStand(client, ort);
   async function onSave(v: FormValues) {
     const deadline = isoFromLocal(v.deadline);
     const input: ProjectHeadInput = {
@@ -96,6 +100,7 @@ export function ProjectDialog({
         throw e;
       }
     } else {
+      await standVorSpeichern(client, ort, stand, 'Dieses Projekt');
       await updateProjectHead(client, editing.id, input);
     }
     onSaved();
@@ -105,12 +110,13 @@ export function ProjectDialog({
     <FormDialog
       title={
         editing === 'new'
-          ? 'Auftrag anlegen'
-          : `${editing.title || 'Auftrag'} bearbeiten`
+          ? 'Neues Projekt'
+          : `${editing.title || 'Projekt'} bearbeiten`
       }
       onClose={onClose}
       onSave={onSave}
       fields={FIELDS}
+      hinweis={standHinweis(stand, 'dieses Projekt', 'das ganze Projekt', false)}
       initial={
         editing === 'new'
           ? { category: 'handwerk', status: '' }

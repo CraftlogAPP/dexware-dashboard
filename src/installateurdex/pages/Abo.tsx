@@ -5,6 +5,8 @@ import { fmtDate } from '../../lib/format';
 import { fetchSeats } from '../../lib/orgApi';
 import { useInst } from '../context';
 import { isProOrg } from '../types';
+import { useModus } from '../modus';
+import { aboTexte } from '../modusRegel';
 
 /**
  * Maßgeblich ist der Tarif des BETRIEBS (org.plan/plan_until) — den gleicht der Server mit dem Abo des
@@ -48,6 +50,7 @@ function PlanInfo() {
   const pro = isProOrg(org);
   const seats = typeof org.seat_limit === 'number' ? org.seat_limit : null;
   const expired = org.plan === 'pro' && !pro;
+  const texte = aboTexte(useModus().modus, app.name);
   return (
     <>
       <h1>Abo &amp; Tarif</h1>
@@ -59,10 +62,11 @@ function PlanInfo() {
             {expired && <span className="badge amber">abgelaufen</span>}
           </div>
           <p className="muted" style={{ marginBottom: 0 }}>
+            {/* gleiche Aussagen wie die Kaufseite der App (modusRegel.aboTexte) — Angebote gehen ohne Pro bis 2 im Monat */}
             {pro
-              ? 'Pro ist für deinen Betrieb aktiv: unbegrenzt Anlagen, PDFs ohne Wasserzeichen und im Firmen-Look, Rechnungen und Angebote ausstellen, Erinnerungsmails an Kunden, eigene Prüfpunkte, Messwerte und Pflichtfelder je Einsatzart sowie das Diktier-Kontingent — für alle im Team.'
-              : `Im Gratis-Tarif sind 3 Anlagen enthalten, PDFs tragen ein Wasserzeichen, Rechnungen und Angebote bleiben Entwürfe (Ausstellen ist Pro), Erinnerungsmails werden nicht verschickt und eigene Prüfpunkte gibt es mit Pro. ${
-                  isOwner ? `Pro schließt du in der ${app.name}-App am Handy ab.` : 'Das Abo schließt der Inhaber des Betriebs in der App ab.'
+              ? texte.pro
+              : `${texte.gratis} ${
+                  isOwner ? `Pro schließt du in der ${app.name}-App am Handy unter „Abo & Pro“ ab.` : 'Das Abo schließt der Inhaber des Betriebs in der App ab.'
                 }`}
           </p>
           {pro && (

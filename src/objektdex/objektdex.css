@@ -332,3 +332,64 @@ table.od-sollist td {
     display: none;
   }
 }
+
+/* Heute: „Heute nichts fällig“ als ruhige, aufklappbare Zeile (Qualitätsrunde 01.12.2026) */
+.od-none-fold {
+  margin: 18px 0 8px;
+}
+.od-none-fold > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 700;
+  list-style: none;
+  padding: 4px 0;
+}
+.od-none-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.od-none-fold > summary::after {
+  content: "›";
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+.od-none-fold[open] > summary::after {
+  transform: rotate(90deg);
+}
+.od-none-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.od-none-list .od-chip {
+  text-decoration: none;
+  font-weight: 600;
+}
+.od-empty-wege {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .od-none-fold > summary::after {
+    transition: none;
+  }
+}
+
+/* Einsätze: Stornieren als leiser Text-Knopf (die Tabelle zeigt ihn in jeder Zeile) */
+.btn.od-storno {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+.btn.od-storno:hover,
+.btn.od-storno:focus-visible {
+  color: var(--red);
+  border-color: color-mix(in oklab, var(--red) 45%, transparent);
+}

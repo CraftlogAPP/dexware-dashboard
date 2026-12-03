@@ -13,6 +13,8 @@ import type { ErsteSchritteAdapter } from '../../lib/ersteSchritte';
 import { fmtDateTime } from '../../lib/format';
 import { lastOpByProperty, propertyNameMap, quelleFuer, weatherLabel } from '../labels';
 import { HeuteNacht } from '../HeuteNacht';
+import { MorgenKopf } from '../MorgenKopf';
+import { RueckblickHinweis } from '../RueckblickHinweis';
 import { NeuHinweis } from '../MitteilungsCenter';
 import { KARTE_ANKER, weckerFrei } from '../mitteilungenDaten';
 import { useMitteilungen } from '../mitteilungenKontext';
@@ -47,6 +49,9 @@ export function Overview() {
   const zurKarte = hash === `#${KARTE_ANKER}` ? key : null;
   // „Alle Mitteilungen ›“ in der Karte nur, wenn der Server Mitteilungen anbietet (sonst zeigt die Seite nur „noch nicht verfügbar“)
   const mt = useMitteilungen();
+  // Monatsrückblick (Alex 02.12.2026): Karte am Monatsanfang und Link nur für Inhaber/Verwalter (Betriebszahlen; in der App
+  // sehen Außendienst-Mitarbeiter ihn gar nicht mehr)
+  const chef = orgCtx?.role === 'owner' || orgCtx?.role === 'admin';
 
   const state = useAsync<OverviewData>(async () => {
     const [properties, meta, recentOps] = await Promise.all([
@@ -64,9 +69,23 @@ export function Overview() {
       <h1>Übersicht</h1>
       {orgCtx && (
         <p className="muted" style={{ marginTop: -6 }}>
-          {orgCtx.org.name} · Saison im Blick — live aus der WinterDex-App.
+          {orgCtx.org.name} · Saison im Blick — live aus der WinterDex-App.{chef && <> <Link to="rueckblick">Monatsrückblick</Link></>}
         </p>
       )}
+      {/* Morgen-Übersicht (Alex 02.12.2026): der Tag auf einen Blick — Lage, Fortschritt, EIN Knopf (gleich wie die App) */}
+      {orgCtx && (
+        <MorgenKopf
+          client={client}
+          orgId={orgCtx.org.id}
+          tz={nachweisZone(orgCtx.org.land)}
+          rolle={orgCtx.role}
+          objekte={state.data ? state.data.properties.filter((p) => p.active) : null}
+          ops={state.data?.meta}
+          links={{ aussendienst: 'aussendienst', objekt: (id) => `objekte/${id}` }}
+        />
+      )}
+      {/* Monatsrückblick „Dein November“ — nur vom 1. bis 7. des Folgemonats, nur Inhaber/Verwalter */}
+      {orgCtx && chef && <RueckblickHinweis client={client} orgId={orgCtx.org.id} tz={nachweisZone(orgCtx.org.land)} rolle={orgCtx.role} />}
       {/* Wetter-Guide: Karte „Heute Nacht“ über den Kennzahlen — nur wenn der Server sie für den Betrieb freigibt;
           darüber EINMAL der Hinweis „Neu: Heute Nacht und Mitteilungen“ (nur Bestand, nur wenn die Karte zu sehen ist) */}
       {orgCtx && (

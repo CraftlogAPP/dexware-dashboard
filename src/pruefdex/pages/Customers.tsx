@@ -72,7 +72,10 @@ export function Customers() {
       <LoadGuard state={state}>
         {({ customers, devices }) =>
           customers.length === 0 ? (
-            <div className="card empty">Noch keine Kunden angelegt.</div>
+            <div className="card empty">
+              Noch keine Kunden. Leg oben mit „＋ Kunde anlegen“ den ersten an — Geräte ordnest du danach dem Kunden zu
+              (auch in der PrüfDex-App).
+            </div>
           ) : (
             <div className="table-wrap">
               <table>

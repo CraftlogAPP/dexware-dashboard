@@ -13,11 +13,17 @@ import {
 import { LoadGuard, useAsync } from './ui';
 import { WebBuy, type WebBuyGroup } from './WebBuy';
 import { WEB_OFFERS } from '../apps/webOffers';
-import { inSuite } from '../apps/registry';
+import { getApp, inSuite } from '../apps/registry';
+import { KaufwegApp, PruefpaketKaufweg, PruefpaketWebHinweis } from './PruefpaketKaufweg';
+import { ladePruefpaketWebKauf } from '../lib/pruefpaketStand';
 import { aboAnzeige, fmtAboDatum as fmtDate, suiteLead } from '../lib/aboAnzeige';
 import { useOrgOptional } from './OrgContext';
 import { KaufDanke, PaddleKasse, type GekauftInfo } from './PaddleKasse';
 import { betriebOhneProKlar, darfKaufen, kasseKonfig, warteAufPro, type KasseKonfig } from '../lib/paddleKasse';
+import { pruefpaketKonfig } from '../lib/pruefpaket';
+import { einzelKasseFuer, einzelKonfig, stufenName } from '../lib/einzelKasse';
+import { ladeEinzelServer, ladeEinzelWebKauf } from '../lib/einzelKasseStand';
+import { EinzelKasse, EinzelWebHinweis } from './EinzelKaufweg';
 import { orgProStand } from '../lib/proStand';
 import { meldeGratisAenderung } from '../winterdex/gratisLage';
 import { paketInfoText } from '../lib/ganzjahr';
@@ -44,7 +50,8 @@ async function fetchOrgProStrict(sb: SupabaseClient): Promise<boolean | null> {
  * (Free / Pro / Suite), Ablauf-/Verlängerungsdatum und der Weg zur
  * Kündigung. Store-Abos laufen über Google Play — das Dashboard zeigt an und
  * verlinkt dorthin. WinterDex (seit 26.11.2026): Kauf auch direkt hier über die
- * Paddle-Kasse; solche Abos verwaltet der Kunde bei Paddle.
+ * Paddle-Kasse; solche Abos verwaltet der Kunde bei Paddle. Einzel-Apps (seit 02.12.2026, hinter Schaltern):
+ * Pro/Team der App ebenfalls hier im Browser (lib/einzelKasse.ts, components/EinzelKaufweg.tsx).
  *
  * Suite-Umstellung 26.11.2026: Das Suite-Abo umfasst nur noch die Apps aus SUITE_APPS (registry). In Apps mit
  * suiteNurBestand gilt eine Suite nur noch als Bestand (Abo vom Stichtag, ohne Unterbrechung) — die Seite sagt das so,
@@ -61,6 +68,8 @@ export function AboPage({ embedded = false }: { embedded?: boolean } = {}) {
   // ?kasse=sandbox und eigenem Sandbox-Schlüssel.
   const { search } = useLocation();
   const kasse = embedded ? null : kasseKonfig(app.paddleKasse, { env: import.meta.env, search });
+  // Einzel-App im Browser (02.12.2026): Schalter je App/Stufe, Sandbox nur mit ?kasse=sandbox — auch eingebettet (AngebotDex)
+  const einzelKonf = einzelKonfig(app.id, { env: import.meta.env, search });
   const [kauf, setKauf] = useState<{ info: GekauftInfo; status: 'pruefe' | 'ok' | 'spaeter' } | null>(null);
   const [kaufNr, setKaufNr] = useState(0);
   const { refresh } = state;
@@ -90,8 +99,15 @@ export function AboPage({ embedded = false }: { embedded?: boolean } = {}) {
             } catch {
               /* Funktion fehlt/gestört: die Prüfung unten fragt trotzdem */
             }
+            // Einzel-App im Browser: der Suite-Server kennt den Kauf (app_web) — Pro des Betriebs folgt beim nächsten Abgleich
+            if (info.webKuerzel && session?.user.email) {
+              const s = await ladeEinzelServer(await dexwareId(session.user.email), { kuerzel: info.webKuerzel });
+              if (s?.webAktiv) return true;
+            }
             if (orgCtx) return orgProStand(client, app.id, true);
-            return (await loadAboInfo(app, session!)).pro?.active ?? null;
+            // Ohne Betrieb: eigenes Pro — oder (Prüf-Paket im Browser, 02.12.2026) die Suite laut Suite-Server
+            const i = await loadAboInfo(app, session!);
+            return !!(i.pro?.active || i.suite?.active || i.suiteBackendActive);
           },
           { versuche: 8, pauseMs: 5000 },
         );
@@ -122,7 +138,9 @@ export function AboPage({ embedded = false }: { embedded?: boolean } = {}) {
         <KaufDanke appName={app.name} info={kauf.info} email={session.user.email} status={kauf.status} weiter={`/app/${app.id}`} />
       )}
       <LoadGuard state={state}>
-        {(info) => <AboContent info={info} kasse={kasse} kaufNr={kaufNr} kaufFertig={!!kauf} onGekauft={gekauft} />}
+        {(info) => (
+          <AboContent info={info} kasse={kasse} einzelKonf={einzelKonf} kaufNr={kaufNr} kaufFertig={!!kauf} onGekauft={gekauft} />
+        )}
       </LoadGuard>
     </>
   );
@@ -131,6 +149,7 @@ export function AboPage({ embedded = false }: { embedded?: boolean } = {}) {
 function AboContent({
   info,
   kasse = null,
+  einzelKonf = null,
   kaufNr = 0,
   kaufFertig = false,
   onGekauft,
@@ -138,6 +157,8 @@ function AboContent({
   info: AboInfo;
   /** Paddle-Kasse eingeschaltet (sonst null → Kacheln wie bisher) */
   kasse?: KasseKonfig | null;
+  /** Einzel-App im Browser eingeschaltet (lib/einzelKasse.ts), sonst null */
+  einzelKonf?: KasseKonfig | null;
   /** Zähler nach einem Kauf → Pro des Betriebs neu fragen */
   kaufNr?: number;
   /** Gerade hier gekauft (Danke-Ansicht oben) → keine Kauf-Karte mehr, auch bevor die Anzeige nachgeladen ist */
@@ -145,6 +166,7 @@ function AboContent({
   onGekauft?: (info: GekauftInfo) => void;
 }) {
   const { app, session } = useAppAuth();
+  const { search: suche } = useLocation();
   // Kauf im Browser (nur wenn für die App eingerichtet): Adressen vorab bauen, damit der Knopf ein echter Link ist.
   const email = session?.user.email;
   // Pro gilt für den Betrieb und hängt am Konto des INHABERS (Server: org_pro_active). Ein Kauf mit dem Konto eines
@@ -160,22 +182,62 @@ function AboContent({
   const kasseBetriebKlar = betriebOhneProKlar(!!orgCtx, orgProState.data);
   const bonusUntil = (orgCtx?.org as { pro_bonus_until?: string | null } | undefined)?.pro_bonus_until ?? null;
   const dexId = useAsync(async () => (email ? dexwareId(email) : null), [email]).data;
+  // Einzel-App im Browser gekauft? (02.12.2026) Suite-Server mit &app=<kürzel> (app_web) — auch bei ausgeschalteter Kasse,
+  // damit ein Käufer seinen Tarif sieht. Details (Stufe, gekündigt, Verwalten-Link) aus dem RevenueCat-Projekt winterdex.
+  const einzel = einzelKasseFuer(app.id);
+  const einzelServerState = useAsync(
+    async () => (einzel && dexId ? ladeEinzelServer(dexId, einzel) : null),
+    [einzel?.kuerzel, dexId, kaufNr],
+  );
+  const einzelServer = einzelServerState.data;
+  const einzelWebAktiv = !!einzelServer?.webAktiv;
+  const einzelKauf = useAsync(
+    async () => (einzel && einzelWebAktiv && dexId ? ladeEinzelWebKauf(dexId, getApp('winterdex')?.revenueCat, einzel) : null),
+    [einzel?.kuerzel, einzelWebAktiv, dexId, kaufNr],
+  ).data;
+  const webPro =
+    einzel && einzelWebAktiv
+      ? { name: stufenName(app, einzel, einzelKauf?.stufe ?? einzelServer?.webStufe), bis: einzelKauf?.bis ?? einzelServer?.bis ?? null }
+      : null;
+  // Solange offen ist, ob schon im Browser gekauft wurde: keine Kauf-Karte (kein kurzes Aufblitzen einer Kasse)
+  const einzelLaedt = !!einzel && !!dexId && einzelServerState.loading;
   const groups: WebBuyGroup[] = [];
   // Angebot aus der registry (WinterDex) oder aus den vorbereiteten Angeboten (webOffers); ohne Kauf-Link ausgegraut.
   const prepared = WEB_OFFERS[app.id];
   const proOffer = app.webCheckout?.pro ?? prepared?.pro;
   if (proOffer) groups.push({ title: `${app.name} Pro`, lead: app.webCheckoutLead ?? prepared?.lead ?? 'Alle Pro-Funktionen dieser App', offer: proOffer });
   // Die Suite wird nur in Apps des Suite-Abos angeboten (nicht bei notInSuite/suiteNurBestand).
-  if (app.webCheckout?.suite && inSuite(app)) groups.push({ title: 'Dexware Suite', lead: suiteLead(), offer: app.webCheckout.suite });
+  if (app.webCheckout?.suite && inSuite(app)) groups.push({ title: 'Prüf-Paket (Dexware Suite)', lead: suiteLead(), offer: app.webCheckout.suite });
   // Tarif, Text und Suite-Hinweis (Entscheidung in src/lib/aboAnzeige.ts, geprüft in tests/suite-bestand.test.mjs und
   // tests/paddle-kasse.test.mjs). kasseAn: Kasse eingeschaltet und dieses Konto darf dort kaufen (nicht als Teammitglied) —
   // dann nennt der Free-Text den Kauf hier im Browser und der Verwalten-Block bleibt neutral.
   const { suiteActive, proActive, viaOrg, current, planName, text, suiteNichtHierText, suiteUnklarText, verwalten } = aboAnzeige(app, info, {
     orgPro,
     bonusUntil,
-    // nur mit Pro-Angebot dieser App (ObjektDex hat im Browser nur Paket/Kombi, kein eigenes Pro)
-    kasseAn: !!kasse?.offering && !!proOffer && !notOwner,
+    // Kasse nur mit Pro-Angebot dieser App (ObjektDex hat im Browser nur Paket/Kombi, kein eigenes Pro) oder Einzel-Kasse
+    kasseAn: ((!!kasse?.offering && !!proOffer) || !!einzelKonf) && !notOwner,
+    // Prüf-Apps: Prüf-Paket auch hier im Browser (Schalter bzw. Sandbox, lib/pruefpaket.ts) — nur für Konten, die kaufen dürfen
+    pruefpaketImBrowser: inSuite(app) && !notOwner && !!pruefpaketKonfig({ env: import.meta.env, search: suche }),
+    webPro,
   });
+  // Prüf-Paket im Browser gekauft (02.12.2026)? Nur in Prüf-Apps mit Suite vom Suite-Server (nicht aus dem eigenen Projekt):
+  // Details aus dem RevenueCat-Projekt winterdex (dort hängt Paddle) — für den Hinweis und „Abo bei Paddle verwalten“.
+  const suiteVonAussen = inSuite(app) && suiteActive && !info.suite?.active;
+  const webKauf = useAsync(
+    async () => (suiteVonAussen && dexId ? ladePruefpaketWebKauf(dexId, getApp('winterdex')?.revenueCat) : null),
+    [suiteVonAussen, dexId],
+  ).data;
+  const webPaket = webKauf?.aktiv ? webKauf : null;
+  const paddleUrl =
+    verwalten === 'paddle'
+      ? current?.store === 'paddle'
+        ? (info.managementUrl ?? 'https://paddle.net')
+        : (einzelKauf?.verwaltenUrl ?? 'https://paddle.net')
+      : webPaket
+        ? (webPaket.verwaltenUrl ?? 'https://paddle.net')
+        : null;
+  // Vorbereitete Web-Tarife ohne Kauf-Link (z. B. KfzDex, SpielDex): statt ausgegrauter Preis-Kacheln der Weg in der App
+  const nurPreise = groups.length > 0 && !groups.some((g) => g.offer.link.startsWith('https://'));
   // Paket/Kombi im Browser (GanzjahrKasse) möglich? Dieselbe Bedingung steuert die Kasse unten und den Info-Text
   // („… oder hier im Browser“, 01.12.2026) — sonst nennt der Text nur die Apps.
   const paketImBrowser = !!(
@@ -221,6 +283,7 @@ function AboContent({
       {/* Kauf-Karte: dieselbe Regel wie bisher (darfKaufen) — bestehende Tarife sehen nie eine. Kasse an → Paddle-Fenster
           direkt hier (nur das Pro der App; Preise aus RevenueCat), sonst die Kacheln wie bisher. */}
       {!kaufFertig &&
+        !einzelLaedt &&
         darfKaufen({ notOwner, suiteActive, proActive, viaOrg, suiteUnklar: !!suiteUnklarText, dexId, email }) &&
         dexId &&
         email &&
@@ -242,6 +305,31 @@ function AboContent({
               lade die Seite später neu, bevor du ein Abo abschließt.
             </div>
           )
+        ) : einzel && einzelKonf && onGekauft && !kasseBetriebKlar ? (
+          orgProState.loading ? null : (
+            // Server-Antwort zum Pro des Betriebs unklar: lieber nicht verkaufen (wie oben)
+            <div className="info-box">
+              Ob für deinen Betrieb schon Pro freigeschaltet ist (z. B. auf Rechnung), konnten wir gerade nicht prüfen. Bitte
+              lade die Seite später neu, bevor du ein Abo abschließt.
+            </div>
+          )
+        ) : inSuite(app) ? (
+          // Prüf-Apps (02.12.2026): Pro der App im Browser (Einzel-Kasse, wenn an) + Prüf-Paket im Browser (Schalter, Server,
+          // kein Doppelkauf) + Weg über Google Play/Rechnung
+          <>
+            {einzel && einzelKonf && onGekauft && (
+              <EinzelKasse app={app} kasse={einzel} konf={einzelKonf} dexId={dexId} email={email} onGekauft={onGekauft} />
+            )}
+            <PruefpaketKaufweg app={app} offer={proOffer} dexId={dexId} email={email} onGekauft={onGekauft} />
+          </>
+        ) : einzel && einzelKonf && onGekauft ? (
+          // Einzel-Apps außerhalb der Suite (02.12.2026): Kasse der App + Weg in der App über Google Play
+          <>
+            <EinzelKasse app={app} kasse={einzel} konf={einzelKonf} dexId={dexId} email={email} onGekauft={onGekauft} />
+            {proOffer && <KaufwegApp app={app} offer={proOffer} />}
+          </>
+        ) : nurPreise ? (
+          <KaufwegApp app={app} offer={proOffer} />
         ) : (
           <WebBuy groups={groups} dexId={dexId} email={email} />
         ))}
@@ -254,9 +342,29 @@ function AboContent({
 
       {current && <EntitlementDetails info={current} />}
 
-      {suiteActive && !info.suite?.active && (
+      {suiteVonAussen && webPaket && <PruefpaketWebHinweis kauf={webPaket} />}
+
+      {einzel && einzelWebAktiv && !suiteActive && !info.pro?.active && (
+        <EinzelWebHinweis
+          app={app}
+          kasse={einzel}
+          kauf={einzelKauf ?? null}
+          stufe={einzelServer?.webStufe ?? null}
+          bis={einzelServer?.bis ?? null}
+        />
+      )}
+
+      {suiteActive && !info.suite?.active && !webPaket && (
         <div className="info-box">
-          Dein Suite-Abo wurde in einer <b>anderen Dexware-App</b> abgeschlossen
+          {inSuite(app) ? (
+            <>
+              Dein Prüf-Paket (Dexware Suite) wurde in einer <b>anderen Prüf-App</b> abgeschlossen
+            </>
+          ) : (
+            <>
+              Dein Suite-Abo wurde in einer <b>anderen Dexware-App</b> abgeschlossen
+            </>
+          )}
           {info.suiteBackendExpires && (
             <>
               {' '}
@@ -268,14 +376,14 @@ function AboContent({
         </div>
       )}
 
-      {verwalten === 'paddle' ? (
+      {paddleUrl ? (
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Abo verwalten oder kündigen</h3>
           <p className="muted">
             Dieses Abo hast du <b>im Browser</b> gekauft; Verkäufer ist unser Zahlungspartner <b>Paddle</b>. Kündigen oder
             die Zahlungsart ändern kannst du über den Link in der Kaufbestätigung (E-Mail von Paddle) oder hier:
           </p>
-          <a className="btn" href={info.managementUrl ?? 'https://paddle.net'} target="_blank" rel="noreferrer">
+          <a className="btn" href={paddleUrl} target="_blank" rel="noreferrer">
             Abo bei Paddle verwalten ↗
           </a>
           <p className="muted small" style={{ marginBottom: 0, marginTop: 10 }}>

@@ -10,7 +10,8 @@ import { fetchRoute, fetchRoutes, fetchRun, fetchRuns } from '../routes';
 import { fetchStrassen, type StrassenStand } from '../strassen';
 import { orgProFuerGrenze } from '../pro';
 import { nachTour } from '../tour';
-import type { OperationAction, Property, WeatherSnapshot } from '../types';
+import type { Ausfuehrung, OperationAction, Property, WeatherSnapshot } from '../types';
+import { ausfuehrungSpalte, insertMitAusfuehrung } from '../api';
 import type { LatLng, Route, Run, RunMeta, Track } from '../routes';
 
 /** Merkmal „quellen“ im Wetter-Snapshot (M5, wie App vc48 `WETTER_QUELLEN`): Server-Schwelle QUELLEN_STAATLICH_AB = 1. */
@@ -48,6 +49,8 @@ export interface OperationRow {
   performed_by: string;
   performer_name: string | null;
   created_at: string;
+  /** Hand/Gerät/Fahrzeug (optional, NACHTRAG-AUSFUEHRUNG-2026-12-03) — nur gesendet, wenn angegeben; ältere Sicherungen ohne */
+  ausfuehrung?: Ausfuehrung | null;
 }
 
 export interface WeatherResult {
@@ -114,6 +117,8 @@ export interface EinsatzBackend {
   uploadPhoto(path: string, blob: Blob): Promise<void>;
   /** Einsatz anlegen; „ID gibt es schon“ (Wiederholung) zählt als Erfolg. */
   insertOperation(row: OperationRow, photoUrls: string[]): Promise<void>;
+  /** Kennt die Datenbank operation.ausfuehrung? null = unklar (offline) — dann Feld zeigen, Speichern hat einen Rückfall */
+  ausfuehrungDa?(): Promise<boolean | null>;
   weather(lat: number, lng: number, timeoutMs?: number): Promise<WeatherResult>;
 }
 
@@ -219,16 +224,19 @@ export function supabaseBackend(
 
     async insertOperation(row, photoUrls) {
       const full: Record<string, unknown> = { ...row, photo_urls: photoUrls };
-      let { error } = await withTimeout(sb.from('operation').insert(full), 30000);
+      const ins = (r: Record<string, unknown>) => withTimeout(sb.from('operation').insert(r), 30000);
+      // Hand/Gerät/Fahrzeug: Datenbank ohne die Spalte → ohne sie erneut, Angabe in der Notiz (api.ts insertMitAusfuehrung)
+      let { error } = await insertMitAusfuehrung(ins, full);
       // Datenbank noch ohne GPS-Prüfnachweis-Spalten: ohne sie speichern (Nachweis nie blockieren) — wie die App.
       if (error && missingColumn(error)) {
         for (const k of GPS_PROOF_COLS) delete full[k];
-        ({ error } = await withTimeout(sb.from('operation').insert(full), 30000));
+        ({ error } = await insertMitAusfuehrung(ins, full));
       }
       if (error && error.code !== '23505') throw error; // 23505 = ID schon vorhanden (Wiederholung)
     },
 
     weather: (lat, lng, timeoutMs) => requestWeather(weatherCfg, lat, lng, timeoutMs),
+    ausfuehrungDa: () => ausfuehrungSpalte(sb).catch(() => null),
 
     listRoutes: () => fetchRoutes(sb),
     getRoute: (id) => fetchRoute(sb, id),

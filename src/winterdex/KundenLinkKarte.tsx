@@ -1,0 +1,199 @@
+// Karte „Kunden-Link“ auf der Objekt-Seite: Link für den Auftraggeber erzeugen, kopieren, per E-Mail senden, einstellen
+// (Mitarbeiternamen, gültig bis), neu erzeugen, widerrufen. Nur Inhaber und Verwalter (Mitarbeiter sehen die Karte nicht;
+// der Server lehnt sie ohnehin ab). Erzeugen nur mit Pro (Server prüft; Gratis sieht die Karte mit Hinweis).
+// Logik + Texte: kundenLink.ts (wortgleich mit der App). Übersicht aller Links: pages/KundenLinks.tsx.
+
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Copy, ExternalLink, Link2, Mail, RefreshCw, XCircle } from 'lucide-react';
+import { useAppAuth } from '../auth/AppAuthContext';
+import { useOrg } from '../components/OrgContext';
+import { useAsync } from '../components/ui';
+import { fetchOrgPro } from './pro';
+import type { Property } from './types';
+import {
+  NAMEN_TEXT,
+  KundenLinkFehler,
+  abrufText,
+  datumText,
+  kundenLinkApi,
+  kundenLinkKurz,
+  kundenLinkMailto,
+  kundenLinkUrl,
+  kopieren,
+  saisonEnde,
+  type KundenLink,
+  type KundenLinkApi,
+  type KundenLinkNamen,
+} from './kundenLink';
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function KundenLinkKarte({ property }: { property: Property }) {
+  const { client } = useAppAuth();
+  const org = useOrg().data;
+  const darf = org?.role === 'owner' || org?.role === 'admin';
+  const api = useMemo<KundenLinkApi>(() => ({ ...kundenLinkApi(client), pro: () => fetchOrgPro(client) }), [client]);
+  if (!darf) return null;
+  return <KundenLinkKarteInhalt property={property} betrieb={org?.org.name ?? ''} api={api} />;
+}
+
+/** Inhalt ohne Anmeldung/Betrieb aus dem Kontext — auch für die Vorschau mit Beispieldaten (src/dev/KundenLinkVorschau.tsx). */
+export function KundenLinkKarteInhalt({ property, betrieb, api }: { property: Pick<Property, 'id' | 'name' | 'customer_contact'>; betrieb: string; api: KundenLinkApi }) {
+  const state = useAsync<{ link: KundenLink | null; pro: boolean; fehler: KundenLinkFehler | null }>(async () => {
+    const pro = await api.pro().catch(() => true);
+    try {
+      return { link: await api.stand(property.id), pro, fehler: null };
+    } catch (e) {
+      return { link: null, pro, fehler: e instanceof KundenLinkFehler ? e : new KundenLinkFehler('sonst', String(e)) };
+    }
+  }, [api, property.id]);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: 'error' | 'info'; text: string } | null>(null);
+  const [form, setForm] = useState<{ namen: KundenLinkNamen; bis: string } | null>(null);
+
+  const link = state.data?.link ?? null;
+  const pro = state.data?.pro ?? true;
+  const ladeFehler = state.data?.fehler ?? null;
+
+  const tun = async (fn: () => Promise<string | null>) => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const text = await fn();
+      if (text) setMsg({ tone: 'info', text });
+      state.reload();
+    } catch (e) {
+      setMsg({ tone: e instanceof KundenLinkFehler && e.art === 'pro' ? 'info' : 'error', text: e instanceof Error ? e.message : String(e) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const kopiereLink = async (l: KundenLink) =>
+    setMsg((await kopieren(kundenLinkUrl(l.token))) ? { tone: 'info', text: 'Link kopiert — jetzt z. B. in eine E-Mail an den Auftraggeber einfügen.' } : { tone: 'error', text: 'Kopieren ging nicht — bitte den Link aus „Vorschau“ übernehmen.' });
+
+  const an = property.customer_contact && EMAIL.test(property.customer_contact.trim()) ? property.customer_contact.trim() : '';
+
+  return (
+    <div className="card" style={{ margin: '16px 0' }} data-kunden-link>
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <div className="kpi-label">
+          <Link2 className="i" aria-hidden /> Kunden-Link für den Auftraggeber
+        </div>
+        {!pro && <span className="badge amber">Pro</span>}
+      </div>
+      <p className="muted small" style={{ margin: '6px 0 10px' }}>
+        Dein Auftraggeber (z. B. die Hausverwaltung) sieht über diesen Link ohne Konto alle dokumentierten Einsätze dieses
+        Objekts — Datum, Uhrzeit, Maßnahme, Streumittel, Wetterlage, „vor Ort per GPS bestätigt“ und Fotos — und kann den
+        Nachweis als PDF speichern. Keine GPS-Spur, keine Notizen; Mitarbeiternamen nur, wenn du sie einschaltest.
+      </p>
+
+      {state.loading && !state.data ? (
+        <div className="muted small">Wird geladen …</div>
+      ) : ladeFehler?.art === 'freischaltung' ? (
+        <div className="info-box">{ladeFehler.message}</div>
+      ) : ladeFehler ? (
+        <div className="error-box">{ladeFehler.message}</div>
+      ) : !link ? (
+        pro ? (
+          <button className="btn small" disabled={busy} onClick={() => void tun(async () => (await api.erzeugen(property.id, false), 'Kunden-Link erstellt.'))}>
+            <Link2 className="i" aria-hidden /> Kunden-Link erstellen
+          </button>
+        ) : (
+          <div className="info-box">
+            Den Kunden-Link gibt es mit WinterDex Pro. <Link to="../abo">Zu Pro</Link>
+          </div>
+        )
+      ) : (
+        <>
+          <div className="row" style={{ gap: 8 }}>
+            <code className="mono small" title="Der vollständige Link wird beim Kopieren übernommen">{kundenLinkKurz(link.token)}</code>
+            {link.abgelaufen ? <span className="badge red">abgelaufen</span> : !pro ? <span className="badge amber">ruht (ohne Pro)</span> : <span className="badge green">aktiv</span>}
+          </div>
+          <div className="muted small" style={{ margin: '4px 0 10px' }}>
+            {abrufText(link)} · Mitarbeiternamen: {NAMEN_TEXT[link.namen]} · {link.gueltigBis ? `gültig bis ${datumText(link.gueltigBis)}` : 'ohne Ablauf'}
+          </div>
+          {!pro && (
+            <div className="info-box" style={{ marginBottom: 10 }}>
+              Ohne Pro sieht dein Auftraggeber statt der Nachweise „Nachweise ruhen derzeit“. <Link to="../abo">Pro verlängern</Link>
+            </div>
+          )}
+          <div className="row" style={{ gap: 8 }}>
+            <button className="btn small" disabled={busy} onClick={() => void kopiereLink(link)}>
+              <Copy className="i" aria-hidden /> Link kopieren
+            </button>
+            <a className="btn ghost small" href={kundenLinkMailto(property.name, betrieb, link.token, an)}>
+              <Mail className="i" aria-hidden /> Per E-Mail senden
+            </a>
+            <a className="btn ghost small" href={kundenLinkUrl(link.token)} target="_blank" rel="noopener noreferrer" title="Öffnet die Seite so, wie der Auftraggeber sie sieht (zählt als Abruf)">
+              <ExternalLink className="i" aria-hidden /> Vorschau
+            </a>
+            <button className="btn ghost small" disabled={busy} onClick={() => setForm(form ? null : { namen: link.namen, bis: link.gueltigBis ?? '' })}>
+              Einstellungen
+            </button>
+          </div>
+          {form && (
+            <form
+              className="row"
+              style={{ gap: 12, marginTop: 12, alignItems: 'flex-end' }}
+              onSubmit={(ev) => {
+                ev.preventDefault();
+                void tun(async () => (await api.einstellen(property.id, form.namen, form.bis || null), setForm(null), 'Gespeichert.'));
+              }}
+            >
+              <label className="field" style={{ margin: 0, minWidth: 180 }}>
+                Mitarbeiternamen zeigen
+                <select value={form.namen} onChange={(ev) => setForm({ ...form, namen: ev.target.value as KundenLinkNamen })}>
+                  {(Object.keys(NAMEN_TEXT) as KundenLinkNamen[]).map((k) => (
+                    <option key={k} value={k}>
+                      {NAMEN_TEXT[k]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field" style={{ margin: 0, minWidth: 170 }}>
+                Gültig bis (leer = ohne Ablauf)
+                <input type="date" value={form.bis} onChange={(ev) => setForm({ ...form, bis: ev.target.value })} />
+              </label>
+              <button type="button" className="btn ghost small" onClick={() => setForm({ ...form, bis: saisonEnde() })}>
+                Saisonende ({datumText(saisonEnde())})
+              </button>
+              <button type="submit" className="btn small" disabled={busy}>
+                Speichern
+              </button>
+            </form>
+          )}
+          <div className="row" style={{ gap: 8, marginTop: 12 }}>
+            <button
+              className="btn ghost small"
+              disabled={busy}
+              onClick={() => {
+                if (window.confirm('Neuen Link erzeugen? Der bisherige Link hört sofort auf zu funktionieren.'))
+                  void tun(async () => (await api.erzeugen(property.id, true), 'Neuer Link erstellt — der alte gilt nicht mehr. Bitte den neuen Link weitergeben.'));
+              }}
+            >
+              <RefreshCw className="i" aria-hidden /> Neuen Link erzeugen
+            </button>
+            <button
+              className="btn ghost small"
+              style={{ color: 'var(--st-canceled, #dc2626)' }}
+              disabled={busy}
+              onClick={() => {
+                if (window.confirm('Kunden-Link widerrufen? Dein Auftraggeber sieht die Nachweise dann nicht mehr.'))
+                  void tun(async () => (await api.widerrufen(property.id), 'Link widerrufen — er funktioniert ab sofort nicht mehr.'));
+              }}
+            >
+              <XCircle className="i" aria-hidden /> Widerrufen
+            </button>
+          </div>
+        </>
+      )}
+      {msg && (
+        <div className={msg.tone === 'error' ? 'error-box' : 'info-box'} style={{ marginTop: 10 }}>
+          {msg.text}
+        </div>
+      )}
+    </div>
+  );
+}

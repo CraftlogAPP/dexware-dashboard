@@ -364,7 +364,8 @@ async function pruefe(id) {
   }
 
   // ---- derselbe Server-Weg wie die Android-App
-  const quelle = readFileSync(path.join(app.repo, app.quelle), 'utf8');
+  // Zeilenenden wie im Repo (LF) — die Windows-Arbeitskopie hat je nach core.autocrlf CRLF, dann fände indexOf nichts
+  const quelle = readFileSync(path.join(app.repo, app.quelle), 'utf8').replace(/\r\n/g, '\n');
   const rpcs = [...new Map(log.filter((l) => l.art === 'rpc').map((l) => [l.fn, l])).values()];
   for (const r of rpcs) {
     const stelle = quelle.indexOf(`rpc('${r.fn}'`);

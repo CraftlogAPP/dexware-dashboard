@@ -2,15 +2,20 @@
 // aktuelle + nächste Karte, „2 von 5 erledigt“), rechts die Live-Karte mit einem Pin je heutigem Auftrag.
 // Klick auf einen Pin öffnet das Karten-Detail, Klick auf einen Monteur zoomt auf seine Pins (nochmal = alle).
 // Live wie die Pinnwand: Realtime-Version + Rückfall alle 20 s + beim Zurückkehren in den Tab.
+// Mit Zeiterfassung (Laufzettel NACHTRAG-ZEITERFASSUNG, org.zeit_an) ist „Tagesband“ die Standard-Ansicht: je Person eine
+// Bahn mit den echten Stempeln (beim Kunden, Fahrt & Sonstiges, Pause) und den geplanten Terminen — „Karte“ zeigt die
+// bisherige Liste mit Live-Karte. Ohne Nachtrag oder bei ausgeschalteter Zeiterfassung: alles wie bisher.
 
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Inbox, MapPinOff, Pause, Play, Plus, Siren, SquareKanban } from 'lucide-react';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { usePinn } from '../context';
 import { useJobSheet } from '../JobSheet';
-import { MONTHS, WD_LONG, addDays, dayKey, fmtClock, hhmm, isMine, isOpen, jobDay, memberColor, memberName, sortJobs, startOfDay, workSecondsNow } from '../logic';
-import { Avatar, LiveDot, useNow } from '../parts';
+import { MONTHS, PROBLEM_TAGE, WD_LONG, addDays, dayKey, fmtClock, hhmm, isMine, isOpen, jobDay, memberColor, memberName, problemeDerWoche, sortJobs, startOfDay, workSecondsNow } from '../logic';
+import { Avatar, LiveDot, Segmented, useNow } from '../parts';
+import { bandAchse, bandSegmente, fmtStd, jetztText, jetztVon, uhr, zeitAktiv, type JetztArt } from '../zeit/logic';
+import { BandLegende, Bahnen, type Bahn } from '../zeit/Tagesband';
 import type { MapPin } from '../LiveMap';
 import type { Job, JobEvent, PinnMember } from '../types';
 
@@ -34,19 +39,47 @@ interface Row {
 
 const KIND_LABEL: Record<Kind, string> = { working: 'arbeitet', paused: 'Pause', free: 'frei' };
 
+type Ansicht = 'band' | 'karte';
+const ANSICHT_KEY = 'pinn-uebersicht-ansicht';
+function leseAnsicht(): Ansicht {
+  try {
+    return localStorage.getItem(ANSICHT_KEY) === 'karte' ? 'karte' : 'band';
+  } catch {
+    return 'band';
+  }
+}
+const JETZT_RANG: Record<JetztArt, number> = { kunde: 0, zwischen: 1, arbeit: 2, pause: 3, nicht: 4, feierabend: 5 };
+
 export function Overview() {
   const { data, members, me, role, org, version, live, changedAt, canManage, base } = usePinn();
   const sheet = useJobSheet();
   const today = startOfDay(new Date());
   const todayKey = dayKey(today);
 
+  const mitZeit = zeitAktiv(org);
   const state = useAsync(async () => {
     const jobs = await data.boardJobs(today, addDays(today, 1));
     // Standort beim Start (einmalig von der App, wenn der Chef es erlaubt) + Laufzeit-Start für ältere Zeilen
     const ids = jobs.filter((j) => j.status === 'running' || j.status === 'paused' || j.status === 'done').map((j) => j.id);
     const ev = ids.length ? await data.eventsOf(ids, ['start', 'resume']) : [];
-    return { jobs, ev };
-  }, [data, todayKey]);
+    // Stempel ab gestern (Nachtschicht, offener Block von gestern) — nur mit eingeschalteter Zeiterfassung
+    // Fehler beim Lesen der Zeiten (z. B. Rechte weg) darf die Startseite nie ganz ausfallen lassen (Fund 5)
+    const zeit = mitZeit ? await data.zeit(addDays(today, -1), addDays(today, 1)).catch(() => null) : null;
+    // A3: Probleme der letzten 7 Tage (Chef/Büro) — ein erledigter Auftrag mit „Problem“ verschwand sonst von der Pinnwand
+    const probleme = canManage ? problemeDerWoche(await data.doneJobs(addDays(today, -PROBLEM_TAGE), addDays(today, 1), false).catch(() => [])) : [];
+    return { jobs, ev, zeit, probleme };
+  }, [data, todayKey, mitZeit]);
+  const [ansicht, setAnsichtState] = useState<Ansicht>(leseAnsicht);
+  const setAnsicht = (a: Ansicht) => {
+    setAnsichtState(a);
+    try {
+      localStorage.setItem(ANSICHT_KEY, a);
+    } catch {
+      /* privates Fenster */
+    }
+  };
+  const navigate = useNavigate();
+  const zeigBand = mitZeit && ansicht === 'band' && !!state.data?.zeit;
   const firstVersion = useRef(version);
   useEffect(() => {
     if (version !== firstVersion.current) state.refresh();
@@ -80,7 +113,8 @@ export function Overview() {
     members.forEach((m, i) => {
       const relevant = role === 'worker' ? m.user_id === me.user_id : m.active && (m.role === 'worker' || jobs.some((j) => j.assignee_id === m.user_id));
       if (!relevant) return;
-      const mine = sortJobs(jobs.filter((j) => j.assignee_id === m.user_id));
+      // Monteur-Sicht: auch Aufträge, bei denen er Helfer ist (wie die App, isMine) — Chef/Büro: beim Hauptmonteur (Fund 2)
+      const mine = sortJobs(jobs.filter((j) => (role === 'worker' ? isMine(j, m.user_id) : j.assignee_id === m.user_id)));
       const running = mine.find((j) => j.status === 'running') ?? null;
       const paused = mine.find((j) => j.status === 'paused') ?? null;
       const open = mine.filter((j) => j.status === 'new' || j.status === 'seen');
@@ -121,6 +155,36 @@ export function Overview() {
     });
   }, [jobs, unplanned, todayKey, arrival, nameOf, colorOf]);
   const noPin = useMemo(() => jobs.filter((j) => j.address && (j.lat == null || j.lng == null) && !(j.status === 'running' && arrival[j.id])), [jobs, arrival]);
+  // Pins nachsuchen (Qualitäts-Fund P1, 01.12.2026): Aufträge aus älteren App-Versionen haben nie Koordinaten bekommen —
+  // „Adresse nicht gefunden“ stimmte dann nicht. Chef/Büro suchen fehlende Pins einmal je Sitzung selbst (gleiche
+  // Warteschlange ≥ 1,1 s und Zwischenspeicher wie beim Speichern, höchstens 15 auf einmal) und speichern sie.
+  const [pinGesucht, setPinGesucht] = useState<Set<string>>(() => new Set());
+  const [pinSuche, setPinSuche] = useState(false);
+  const noPinKey = noPin.map((j) => j.id).join(',');
+  useEffect(() => {
+    if (!canManage) return;
+    const offen = noPin.filter((j) => !pinGesucht.has(j.id)).slice(0, 15);
+    if (!offen.length) return;
+    let aus = false;
+    setPinSuche(true);
+    void (async () => {
+      for (const j of offen) {
+        if (aus) break;
+        const p = await data.geocode(j.address!).catch(() => null);
+        if (p && !aus) await data.setJobPos(j.id, p).catch(() => {});
+        if (!aus) setPinGesucht((s) => new Set(s).add(j.id));
+      }
+      if (!aus) {
+        setPinSuche(false);
+        state.refresh();
+      }
+    })();
+    return () => {
+      aus = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [noPinKey, canManage]);
+  const noPinGesucht = noPin.filter((j) => pinGesucht.has(j.id));
   const focusPins = useMemo(() => (focusId ? pins.filter((p) => (focusId === 'none' ? !jobs.find((j) => j.id === p.id)?.assignee_id : jobs.find((j) => j.id === p.id)?.assignee_id === focusId)) : null), [focusId, pins, jobs]);
 
   const totals = useMemo(() => {
@@ -135,6 +199,46 @@ export function Overview() {
   }, [jobs]);
 
   const toggleFocus = (id: string) => setFocusId((f) => (f === id ? null : id));
+
+  // Tagesband: je Person (mit Stempeln oder Aufträgen heute) eine Bahn — Zustand nur aus den eigenen Stempeln
+  const band = useMemo(() => {
+    const zeit = state.data?.zeit;
+    if (!zeit) return null;
+    const t0 = today.getTime();
+    const t1 = addDays(today, 1).getTime();
+    const bahnen: (Bahn & { rang: number })[] = [];
+    members.forEach((m, i) => {
+      if (!m.active || (role === 'worker' && m.user_id !== me.user_id)) return;
+      const blocks = zeit.filter((b) => b.user_id === m.user_id);
+      const segs = bandSegmente(blocks, t0, t1, now);
+      // geplant = noch nicht begonnene Termine von heute (laufende/pausierte stehen schon als echte Zeit im Band)
+      const offeneJobs = sortJobs(jobs.filter((j) => isMine(j, m.user_id) && j.scheduled_at && jobDay(j) === todayKey && (j.status === 'new' || j.status === 'seen')));
+      if (!segs.length && !offeneJobs.length && !jobs.some((j) => isMine(j, m.user_id))) return;
+      const plan = offeneJobs.map((j) => {
+        const von = Date.parse(j.scheduled_at!);
+        return { id: j.id, von, bis: von + (j.duration_min || 60) * 60000, titel: j.customer_name || j.title };
+      });
+      const jetzt = jetztVon(blocks, now);
+      const next = offeneJobs.find((j) => Date.parse(j.scheduled_at!) >= now - 30 * 60000) ?? offeneJobs[0] ?? null;
+      const ueberfaellig = jetzt.art === 'nicht' && plan.length > 0 && plan[0].von < now;
+      bahnen.push({
+        id: m.user_id,
+        name: memberName(m),
+        color: memberColor(m, i),
+        // offener Block vom letzten Arbeitstag, heute noch nichts: das sagen statt „noch nicht begonnen“
+        zustand: jetzt.endeFehlt && jetzt.art === 'nicht' ? 'Ende fehlt vom letzten Arbeitstag' : jetztText(jetzt),
+        extra: ueberfaellig ? `erster Termin ${uhr(plan[0].von)} überfällig` : next?.scheduled_at ? `als Nächstes ${hhmm(next.scheduled_at)} · ${next.customer_name || next.title}` : null,
+        art: jetzt.art,
+        segs,
+        plan,
+        heute: jetzt.heute > 0 ? fmtStd(jetzt.heute) : null,
+        rang: JETZT_RANG[jetzt.art],
+      });
+    });
+    bahnen.sort((a, b) => a.rang - b.rang || a.name.localeCompare(b.name, 'de'));
+    const achse = bandAchse([...bahnen.flatMap((b) => b.segs), ...bahnen.flatMap((b) => b.plan), { von: now, bis: now }], today);
+    return { bahnen, von: t0 + achse.von * 3_600_000, bis: t0 + achse.bis * 3_600_000 };
+  }, [state.data, members, role, me.user_id, jobs, todayKey, now, today]);
 
   return (
     <div className="pinn-overview-page">
@@ -154,6 +258,32 @@ export function Overview() {
           </button>
         )}
       </div>
+
+      {(state.data?.probleme.length ?? 0) > 0 && (
+        <div className="pinn-probleme" role="region" aria-label="Probleme der letzten 7 Tage">
+          <div className="pinn-probleme-kopf">
+            <Siren className="i" aria-hidden />
+            <b>
+              {state.data!.probleme.length === 1 ? 'Ein Problem' : `${state.data!.probleme.length} Probleme`} der letzten {PROBLEM_TAGE} Tage
+            </b>
+          </div>
+          <ul>
+            {state.data!.probleme.slice(0, 6).map((j) => (
+              <li key={j.id}>
+                <button type="button" className="pinn-linkbtn" onClick={() => sheet.openJob(j.id)}>
+                  {j.title}
+                </button>
+                <span className="muted small">
+                  {' '}
+                  · {memberName(members.find((m) => m.user_id === j.assignee_id))} · {j.finished_at ? `${new Date(j.finished_at).getDate()}.${new Date(j.finished_at).getMonth() + 1}. ${hhmm(j.finished_at)}` : ''}
+                  {j.customer_name ? ` · ${j.customer_name}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {state.data!.probleme.length > 6 && <div className="muted small">+ {state.data!.probleme.length - 6} weitere unter „Erledigt“</div>}
+        </div>
+      )}
 
       <div className="pinn-today-strip" aria-label="Heute in Zahlen">
         <span>
@@ -175,8 +305,40 @@ export function Overview() {
         )}
       </div>
 
+      {mitZeit && state.data?.zeit && (
+        <div className="zb-view-head">
+          <Segmented<Ansicht>
+            label="Ansicht"
+            value={ansicht}
+            onChange={setAnsicht}
+            options={[
+              { value: 'band', label: 'Tagesband' },
+              { value: 'karte', label: 'Karte' },
+            ]}
+          />
+          <span className="muted small">Wer ist wann wo — nur aus den Stempeln der App, keine Ortung.</span>
+        </div>
+      )}
+
       <LoadGuard state={state}>
-        {() => (
+        {() =>
+          zeigBand && band ? (
+            <div className="card zt-card">
+              {band.bahnen.length ? (
+                <Bahnen
+                  bahnen={band.bahnen}
+                  von={band.von}
+                  bis={band.bis}
+                  now={now}
+                  onJob={(id) => sheet.openJob(id)}
+                  onPerson={(id) => navigate(`${base}/zeiten?person=${encodeURIComponent(id)}`)}
+                />
+              ) : (
+                <div className="empty">Heute hat noch niemand gestempelt und es sind keine Aufträge geplant.</div>
+              )}
+              <BandLegende plan />
+            </div>
+          ) : (
           <div className="pinn-overview">
             <div className="pinn-who-list">
               {rows.map((r) => (
@@ -223,12 +385,13 @@ export function Overview() {
                 <span className="st-paused">Pause</span>
                 <span className="st-done">Erledigt</span>
               </div>
-              {noPin.length > 0 && (
+              {pinSuche && <div className="pinn-nopin">Pins werden gesucht …</div>}
+              {!pinSuche && noPinGesucht.length > 0 && (
                 <div className="pinn-nopin">
                   <MapPinOff className="i" aria-hidden />
                   <span>
-                    {noPin.length === 1 ? '1 Auftrag' : `${noPin.length} Aufträge`} ohne Pin (Adresse nicht gefunden):{' '}
-                    {noPin.map((j, i) => (
+                    {noPinGesucht.length === 1 ? '1 Auftrag' : `${noPinGesucht.length} Aufträge`} ohne Pin (Adresse nicht gefunden):{' '}
+                    {noPinGesucht.map((j, i) => (
                       <span key={j.id}>
                         {i > 0 ? ', ' : ''}
                         <button type="button" className="pinn-linkbtn" onClick={() => sheet.openJob(j.id)}>
@@ -241,7 +404,8 @@ export function Overview() {
               )}
             </div>
           </div>
-        )}
+          )
+        }
       </LoadGuard>
     </div>
   );

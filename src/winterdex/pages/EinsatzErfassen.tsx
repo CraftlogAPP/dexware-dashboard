@@ -8,7 +8,7 @@ import { useUnsavedGuard } from '../../components/ui';
 import { Modal } from '../../components/form';
 import { fmtDateTime, fmtTime } from '../../lib/format';
 import { quelleFuer, weatherLabel } from '../labels';
-import { ACTION_LABELS, type Property, type WeatherSnapshot } from '../types';
+import { ACTION_LABELS, AUSFUEHRUNG_HILFE, AUSFUEHRUNG_LABELS, AUSFUEHRUNGEN, leseAusfuehrung, type Property, type WeatherSnapshot } from '../types';
 import {
   ACTIONS,
   GRIT_UNITS,
@@ -32,6 +32,8 @@ import { gratisArt } from '../gratisLage';
 import { nachTour } from '../tour';
 import { startStreumittel, streumittelZurAuswahl } from '../streumittel';
 import { useStreumittelAus } from '../einsatz/useStreumittel';
+import { useAusfuehrungAbfragen } from '../einsatz/useAusfuehrungAbfragen';
+import { ausfuehrungFragen } from '../erfassung';
 import {
   deleteDraft,
   draftKey,
@@ -69,6 +71,19 @@ function Erfassen({ propertyId }: { propertyId: string }) {
   const streumittelAus = useStreumittelAus();
   const [form, setForm] = useState<FormValues>(() => initialForm(getPerformerName(userId), startStreumittel(streumittelAus)));
   const [photos, setPhotos] = useState<string[]>([]);
+  // Ausführung Hand/Gerät/Fahrzeug (03.12.2026): nur wenn der Betrieb die Frage eingeschaltet hat (Team-Seite → Erfassung beim
+  // Einsatz, Standard aus — alle anderen sehen das Formular wie bisher) UND die Datenbank die Spalte nicht sicher NICHT hat
+  // (undefined = Abfrage läuft → noch nicht zeigen; null = unklar/offline → zeigen, Speichern hat einen Rückfall)
+  const ausfAbfragen = useAusfuehrungAbfragen();
+  const [ausfDa, setAusfDa] = useState<boolean | null | undefined>(be.ausfuehrungDa ? undefined : false);
+  useEffect(() => {
+    let alive = true;
+    void be.ausfuehrungDa?.().then((v) => alive && setAusfDa(v));
+    return () => {
+      alive = false;
+    };
+  }, [be]);
+  const ausfZeigen = ausfuehrungFragen(ausfAbfragen, ausfDa) && ausfDa !== undefined;
   const [weather, setWeather] = useState<WeatherSnapshot | null>(null);
   const weatherRef = useRef<WeatherSnapshot | null>(null);
   const weatherPromiseRef = useRef<Promise<unknown> | null>(null);
@@ -288,6 +303,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
         weather: weatherRef.current,
         performed_by: userId,
         created_at: now,
+        ausfuehrung: ausfZeigen ? leseAusfuehrung(form.ausfuehrung) : null,
       };
       finishedRef.current = true;
       const res = await submit(be, {
@@ -502,6 +518,29 @@ function Erfassen({ propertyId }: { propertyId: string }) {
               ))}
             </div>
           </div>
+        </>
+      )}
+
+      {ausfZeigen && (
+        <>
+          <h2 className="ez-section">Ausführung (optional)</h2>
+          <div className="ez-chips" role="group" aria-label="Ausführung">
+            {AUSFUEHRUNGEN.map((a) => (
+              <button
+                key={a}
+                type="button"
+                className={`ez-chip${form.ausfuehrung === a ? ' on' : ''}`}
+                aria-pressed={form.ausfuehrung === a}
+                // nochmal antippen = keine Angabe
+                onClick={() => set({ ausfuehrung: form.ausfuehrung === a ? null : a })}
+              >
+                {AUSFUEHRUNG_LABELS[a]}
+              </button>
+            ))}
+          </div>
+          <p className="muted small" style={{ marginTop: 6 }}>
+            {AUSFUEHRUNG_HILFE}
+          </p>
         </>
       )}
 

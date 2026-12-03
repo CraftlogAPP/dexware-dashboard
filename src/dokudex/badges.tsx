@@ -2,11 +2,12 @@
 
 import { TYPE_LABELS, type DocType } from './types';
 
+// Farben wie die App (DokuDex utils/helpers.js DOC_TYPES): Vertrag blau, Rechnung grün, Arztbrief rot, Behörde orange
 const TYPE_BADGE_CLASS: Record<DocType, string> = {
   contract: 'badge external',
-  invoice: 'badge amber',
-  doctor: 'badge green',
-  authority: 'badge red',
+  invoice: 'badge green',
+  doctor: 'badge red',
+  authority: 'badge amber',
   other: 'badge',
 };
 

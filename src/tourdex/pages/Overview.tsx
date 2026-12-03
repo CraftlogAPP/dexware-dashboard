@@ -3,6 +3,7 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDate, fmtNum, fmtTime } from '../../lib/format';
 import { fetchTripSummaries, fetchVehicles } from '../api';
+import { fahrtKennzahlen } from '../kennzahlen';
 import { CategoryBadge, ConfirmedBadge } from '../badges';
 import type { TripSummary, Vehicle } from '../types';
 
@@ -31,12 +32,11 @@ export function Overview() {
         {({ trips, vehicles }) => {
           const vehicleName = (id: string | null) =>
             vehicles.find((v) => v.id === id)?.name ?? '—';
-          const active = trips.filter((t) => !t.canceled);
-          const totalKm = active.reduce((sum, t) => sum + (t.distance_km ?? 0), 0);
-          const businessKm = active
-            .filter((t) => t.category === 'business')
-            .reduce((sum, t) => sum + (t.distance_km ?? 0), 0);
-          const unconfirmed = trips.filter((t) => !t.confirmed);
+          // Zählung wie die App: „geschäftlich“ = Geschäftlich + Arbeitsweg, stornierte Fahrten zählen nirgends
+          const k = fahrtKennzahlen(trips);
+          const totalKm = k.totalKm;
+          const businessKm = k.geschaeftlichKm;
+          const unconfirmed = k.unbestaetigt;
           const recent = trips.slice(0, 8);
 
           return (
@@ -52,7 +52,7 @@ export function Overview() {
                 <div className="kpi">
                   <div className="kpi-label">Gefahrene km</div>
                   <div className="kpi-value">{fmtNum(totalKm)}</div>
-                  <div className="kpi-sub">über alle Fahrten</div>
+                  <div className="kpi-sub">über alle Fahrten · diesen Monat {fmtNum(k.monatTotalKm)}</div>
                 </div>
                 <div className="kpi">
                   <div className="kpi-label">Geschäftlich</div>
@@ -62,6 +62,8 @@ export function Overview() {
                     {totalKm > 0
                       ? ` · ${fmtNum((businessKm / totalKm) * 100)} % Anteil`
                       : ''}
+                    {k.arbeitswegKm > 0 ? ` · inkl. ${fmtNum(k.arbeitswegKm)} km Arbeitsweg` : ''}
+                    {` · diesen Monat ${fmtNum(k.monatGeschaeftlichKm)}`}
                   </div>
                 </div>
                 <div className="kpi">
@@ -137,7 +139,7 @@ export function Overview() {
                         <th>Fahrzeug</th>
                         <th>Kategorie</th>
                         <th>km</th>
-                        <th>Status</th>
+                        <th className="st">Status</th>
                       </tr>
                     </thead>
                     <tbody>

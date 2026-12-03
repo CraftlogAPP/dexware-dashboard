@@ -22,6 +22,7 @@ import { savePruefbuch } from '../exportLists';
 import { lastInspectionByWarehouse } from '../labels';
 import { WarehouseDialog } from '../dialogs';
 import type { Damage, Warehouse } from '../types';
+import { OrteLeer } from '../../pruefen/Leer';
 
 interface Data {
   warehouses: Warehouse[];
@@ -107,7 +108,7 @@ export function Warehouses() {
       <LoadGuard state={state}>
         {({ warehouses, lastByWh, openDamages }) =>
           warehouses.length === 0 ? (
-            <div className="card empty">Noch keine Lager angelegt.</div>
+            <OrteLeer plural="Lager" ersten="das erste" knopf="＋ Lager anlegen" importKnopf="Lager importieren" appName="RegalDex" isOwner={isOwner} kannImport={canImport} />
           ) : (
             <div className="table-wrap">
               <table>
@@ -118,7 +119,7 @@ export function Warehouses() {
                     <th>Betreiber</th>
                     <th>Letzte Inspektion</th>
                     <th>Offene Schäden</th>
-                    <th>Status</th>
+                    <th className="st">Status</th>
                     <th></th>
                   </tr>
                 </thead>

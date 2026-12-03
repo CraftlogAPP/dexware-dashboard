@@ -414,9 +414,9 @@ export function createDemoStore(opts: { pro?: boolean; wdPro?: boolean } = {}): 
   const data: OdData = {
     listProperties: () => wait([...properties].sort((a, b) => a.name.localeCompare(b.name, 'de'))),
     async saveProperty(p) {
-      const { neu_id, ...rest } = p;
+      const { neu_id, kartenpunkt_leeren, ...rest } = p;
       const vorhanden = properties.find((q) => q.id === (p.id ?? neu_id));
-      if (vorhanden) Object.assign(vorhanden, rest, { id: vorhanden.id });
+      if (vorhanden) Object.assign(vorhanden, rest, { id: vorhanden.id }, kartenpunkt_leeren && p.id ? { lat: null, lng: null } : {});
       else if (!p.id) properties.push({ ...rest, id: neu_id ?? crypto.randomUUID(), org_id: ORG, lat: null, lng: null, active: true, created_at: new Date().toISOString() });
       await wait(null);
     },

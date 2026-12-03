@@ -142,7 +142,7 @@ export function Overview() {
                           <th>Fahrzeug</th>
                           <th>Letzte UVV</th>
                           <th>Fällig</th>
-                          <th>Status</th>
+                          <th className="st">Status</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -183,7 +183,7 @@ export function Overview() {
                           <th>Intervall</th>
                           <th>Letzte Kontrolle</th>
                           <th>Fällig</th>
-                          <th>Status</th>
+                          <th className="st">Status</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -222,7 +222,7 @@ export function Overview() {
                         <th>Datum</th>
                         <th>Fahrzeug</th>
                         <th>Prüfer</th>
-                        <th>Ergebnis</th>
+                        <th className="st">Ergebnis</th>
                       </tr>
                     </thead>
                     <tbody>

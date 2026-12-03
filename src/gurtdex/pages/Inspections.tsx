@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
@@ -28,12 +28,14 @@ import { checklistSummary, itemNameMap, siteNameMap } from '../labels';
 import {
   CHECKLIST,
   INSPECTION_LABELS,
+  lifespanExpired,
   type CheckResult,
   type Inspection,
   type InspectionType,
 } from '../types';
 import { mangelNachfrage, meldenPfad, pruefeZeitpunkt } from '../../pruefen/bueroPruefung';
 import { GURTDEX_VOR_ORT } from '../vorOrt';
+import { ablegereifVorbelegung } from '../formRegeln';
 
 const CHECK_OPTIONS: { value: CheckResult; label: string }[] = [
   { value: 'ok', label: 'In Ordnung' },
@@ -46,6 +48,8 @@ export function Inspections() {
   const navigate = useNavigate();
   const { data: org } = useOrg();
   const [adding, setAdding] = useState(false);
+  // Ablegereife wie die App: je Artikel einmal „Ablegereife & Gebrauchsdauer“ auf Mangel vorbelegen
+  const lifetimePrefill = useRef<string | null>(null);
   const [canceling, setCanceling] = useState<Inspection | null>(null);
   const [siteId, setSiteId] = useState('');
   const [type, setType] = useState('');
@@ -142,7 +146,13 @@ export function Inspections() {
       <div className="section-head">
         <h1 style={{ margin: 0 }}>Prüfungen</h1>
         <div className="spacer" />
-        <button className="btn" onClick={() => setAdding(true)}>
+        <button
+          className="btn"
+          onClick={() => {
+            lifetimePrefill.current = null;
+            setAdding(true);
+          }}
+        >
           ＋ Prüfung erfassen
         </button>
       </div>
@@ -157,6 +167,14 @@ export function Inspections() {
           submitLabel="Prüfung speichern"
           onClose={() => setAdding(false)}
           onSave={onAdd}
+          ableiten={(key, werte) => {
+            if (key !== 'item_id') return null;
+            const itemId = typeof werte.item_id === 'string' && werte.item_id ? werte.item_id : null;
+            const gewaehlt = items.find((e) => e.id === itemId);
+            const r = ablegereifVorbelegung(lifetimePrefill.current, itemId, !!gewaehlt && lifespanExpired(gewaehlt), String(werte.chk_lifetime ?? ''));
+            lifetimePrefill.current = r.prefillId;
+            return r.lifetime ? { chk_lifetime: r.lifetime } : null;
+          }}
           fields={[
             {
               key: 'item_id',
@@ -168,7 +186,8 @@ export function Inspections() {
                 .filter((e) => !e.retired)
                 .map((e) => {
                   const site = sites.find((st) => st.id === e.site_id);
-                  return { value: e.id, label: `${site?.name ?? '?'} — ${e.name}` };
+                  const ablegereif = lifespanExpired(e) ? ' — ablegereif' : '';
+                  return { value: e.id, label: `${site?.name ?? '?'} — ${e.name}${ablegereif}` };
                 }),
             },
             {
@@ -260,7 +279,7 @@ export function Inspections() {
                       <th>Standort</th>
                       <th>Artikel</th>
                       <th>Prüfart</th>
-                      <th>Ergebnis</th>
+                      <th className="st">Ergebnis</th>
                       <th>Geprüft von</th>
                       <th></th>
                     </tr>

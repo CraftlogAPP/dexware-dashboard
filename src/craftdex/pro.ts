@@ -13,7 +13,7 @@ import { GRENZE_UNKLAR, ProUnklarError, proFuerGrenze } from '../lib/proStand';
 
 export const FREE_PROJECT_LIMIT = 2;
 
-export const PROJECT_GATE_TEXT = `Im Gratis-Paket sind ${FREE_PROJECT_LIMIT} Aufträge möglich (Beispiel-Aufträge zählen nicht) — unbegrenzt viele gibt es mit CraftDex Pro. Pro schließt du in der CraftDex-App ab.`;
+export const PROJECT_GATE_TEXT = `Im Gratis-Paket sind ${FREE_PROJECT_LIMIT} Projekte möglich (Beispiel-Projekte zählen nicht) — unbegrenzt viele gibt es mit CraftDex Pro. Pro schließt du in der CraftDex-App ab.`;
 
 /** Pro-Stand dieses Kontos: true/false, null = nicht feststellbar und kein letzter sicherer Stand. */
 export function craftProStand(app: AppConfig, session: Session | null, sb: SupabaseClient): Promise<boolean | null> {

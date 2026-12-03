@@ -22,6 +22,7 @@ import { savePruefbuch } from '../exportLists';
 import { lastInspectionBySite } from '../labels';
 import { SiteDialog } from '../dialogs';
 import type { Damage, Scaffold, Site } from '../types';
+import { OrteLeer } from '../../pruefen/Leer';
 
 interface Data {
   sites: Site[];
@@ -109,7 +110,7 @@ export function Sites() {
       <LoadGuard state={state}>
         {({ sites, scaffolds, lastBySite, openDamages }) =>
           sites.length === 0 ? (
-            <div className="card empty">Noch keine Baustellen angelegt.</div>
+            <OrteLeer plural="Baustellen" ersten="die erste" knopf="＋ Baustelle anlegen" importKnopf="Baustellen importieren" appName="GerüstDex" isOwner={isOwner} kannImport={canImport} />
           ) : (
             <div className="table-wrap">
               <table>
@@ -121,7 +122,7 @@ export function Sites() {
                     <th>Gerüste</th>
                     <th>Letzte Prüfung</th>
                     <th>Offene Mängel</th>
-                    <th>Status</th>
+                    <th className="st">Status</th>
                     <th></th>
                   </tr>
                 </thead>

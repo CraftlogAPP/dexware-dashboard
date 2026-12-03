@@ -298,7 +298,7 @@ console.log('\n[3] Streifen');
     [...saetze.map((s) => s[1]), tip1, tip2, tip3, tip4].map((x) => (typeof x === 'string' ? x : JSON.stringify(x ?? ''))).every((t) => !/%|prozent/i.test(t) && !VERBOTEN.test(t)));
   const code = (t) => t.split('\n').filter((z) => !/^\s*(\/\/|\*|\/\*|\{\/\*)/.test(z)).join('\n');
   check('Karte (Wächter): volle Legende nur breit, schmal kompakt; Tooltip aus stundenTipp; Kernsatz aus den Stunden (breit)',
-    /<Legende spalten=\{spalten\} mitKurve=\{mitKurve\} voll=\{art === 'breit'\} \/>/.test(hnk) && /LEGENDE_STUFEN\.map\(/.test(hnk) && /const t = stundenTipp\(s, tz\);/.test(hnk) &&
+    /<Legende spalten=\{spalten\} mitKurve=\{mitKurve\} voll=\{art === 'breit'\} glaette=\{glaette\} \/>/.test(hnk) && /LEGENDE_STUFEN\.map\(/.test(hnk) && /const t = stundenTipp\(s, tz, arten\);/.test(hnk) &&
       /const kern = useMemo\(\(\) => bandKernsatz\(breit, jetzt, tz\), \[breit, jetzt, tz\]\);/.test(hnk) && /Glättegefahr je Stunde/.test(hnk));
   check('Karte (Wächter): keine Wahrscheinlichkeit in Prozent in Karte und Rechnung',
     // (CSS-Prozente für die Lage des Tooltips zählen nicht — gesucht sind Prozent-Angaben in Texten)
@@ -609,6 +609,17 @@ console.log('\n[9] Team-Karte Wetter-Guide');
   const g = WG.geraeteLesen({ v: 1, pro: true, aktiv: 1, gesamt: 2, mitglieder: [{ name: 'a@x', rolle: 'owner', status: 'aktiv' }, { name: 'b@x', rolle: 'worker', status: 'quatsch' }] });
   check('Geräte lesen: unbekannter Status → „bekommt keine“ (nie fälschlich aktiv)', g.aktiv === 1 && g.mitglieder[1].status === 'bekommt_keine');
   check('kaputt → null', WG.geraeteLesen(null) === null && WG.geraeteLesen({}) === null);
+  // „Nachts wecken“ (NACHTRAG-NACHTS-WECKEN 03.12.2026): je Mitglied nachts true/false/null; älterer Server ohne Feld → null
+  const gn = WG.geraeteLesen({ v: 1, pro: true, aktiv: 2, gesamt: 4, mitglieder: [
+    { name: 'a@x', rolle: 'owner', status: 'aktiv', nachts: true },
+    { name: 'b@x', rolle: 'worker', status: 'aktiv', nachts: false },
+    { name: 'c@x', rolle: 'worker', status: 'bekommt_keine', nachts: null },
+    { name: 'd@x', rolle: 'worker', status: 'aktiv', nachts: 'ja' },
+  ] });
+  check('Nachts wecken: true/false übernommen, null/ungültig/fehlend → null (keine Angabe)',
+    gn.mitglieder.map((m) => m.nachts).join() === 'true,false,,' && g.mitglieder.every((m) => m.nachts === null), gn.mitglieder);
+  check('Nachts wecken: Wort ja/nein, null → nichts; Hinweis erklärt „nein“ (still, anrufen)',
+    WG.nachtsWort(true) === 'weckt nachts: ja' && WG.nachtsWort(false) === 'weckt nachts: nein' && WG.nachtsWort(null) === null && /still/.test(WG.NACHTS_HINWEIS) && /anrufen/.test(WG.NACHTS_HINWEIS));
   let a = attrappe();
   let s = await WG.ladeWetterGuide(a, 'o', true);
   check('Nachtrag fehlt (Tabelle fehlt) → live false (Karte wie bisher, nur Uhrzeit)', s.live === false);

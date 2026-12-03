@@ -19,6 +19,7 @@ import { InspectionBadge } from '../badges';
 import { LEITERDEX_EXPORT } from '../exportLists';
 import { checklistSummary, ladderNameMap, siteNameMap } from '../labels';
 import type { Defect, Inspection, Ladder, Site } from '../types';
+import { NichtsFaellig } from '../../pruefen/Leer';
 
 interface OverviewData {
   sites: Site[];
@@ -102,6 +103,7 @@ export function Overview() {
                 </div>
               </div>
 
+              {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
               {due.list.length > 0 && (
                 <>
                   <div className="section-head">
@@ -133,7 +135,7 @@ export function Overview() {
                         <th>Standort</th>
                         <th>Leiter</th>
                         <th>Prüfart</th>
-                        <th>Ergebnis</th>
+                        <th className="st">Ergebnis</th>
                         <th>Geprüft von</th>
                       </tr>
                     </thead>

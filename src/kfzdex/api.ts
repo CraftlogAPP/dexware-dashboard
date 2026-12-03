@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { fail, type OrgContextData } from '../lib/orgApi';
+import { fail, type OrgContextData, VERWALTER_NICHT_BEREIT, verwalterNichtBereit } from '../lib/orgApi';
 import { fetchAllOf } from '../lib/completeQueries';
 import type {
   Driver,
@@ -68,6 +68,22 @@ export async function renewKfzTeamCode(sb: SupabaseClient): Promise<string> {
   const { data, error } = await sb.rpc('renew_invite_code');
   if (error) fail('Neuer Einladungscode konnte nicht erzeugt werden', error);
   return data as string;
+}
+
+/** Verwalter ernennen / Rechte entziehen (nur Inhaber; der Server prüft selbst) — wie setMemberAdmin der App. */
+export async function setKfzMemberAdmin(sb: SupabaseClient, memberId: string, admin: boolean): Promise<void> {
+  const { error } = await sb.rpc('set_member_admin', { p_member: memberId, p_admin: admin });
+  if (error && verwalterNichtBereit(error)) throw new Error(VERWALTER_NICHT_BEREIT);
+  if (error) fail('Rolle konnte nicht geändert werden', error);
+}
+
+/** Rückfrage wie die App (SettingsScreen) */
+export function kfzVerwalterFrage(wer: string, befoerdern: boolean): string {
+  return befoerdern
+    ? `Zum Verwalter machen? ${wer} darf dann den Einladungscode sehen, teilen und erneuern und Mitglieder entfernen. ` +
+        'Abo, mehr Plätze, Betriebsdaten und das Löschen von Fahrzeugen/Fahrern bleiben bei dir. Ein Verwalter belegt weiter ' +
+        'einen Platz. Du kannst die Rechte jederzeit wieder entziehen.'
+    : `Verwalter-Rechte entziehen? ${wer} bleibt als Mitglied im Team und pflegt weiter den Fuhrpark — verwaltet aber das Team nicht mehr.`;
 }
 
 export async function fetchOrgMembers(sb: SupabaseClient): Promise<OrgMember[]> {

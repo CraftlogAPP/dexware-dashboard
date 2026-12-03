@@ -66,7 +66,7 @@ export function Projects() {
   async function onDelete(p: ProjectSummary) {
     if (
       !window.confirm(
-        `Auftrag „${p.title ?? 'ohne Titel'}" wirklich löschen? Der Auftrag wird auch in der App gelöscht.`,
+        `Projekt „${p.title ?? 'ohne Titel'}" wirklich löschen? Das Projekt wird auch in der App gelöscht.`,
       )
     )
       return;
@@ -81,14 +81,14 @@ export function Projects() {
   return (
     <>
       <div className="section-head">
-        <h1 style={{ margin: 0 }}>Aufträge</h1>
+        <h1 style={{ margin: 0 }}>Projekte</h1>
         <div className="spacer" />
         <button className="btn" disabled={checking} onClick={() => void onAdd()}>
-          ＋ Auftrag anlegen
+          ＋ Neues Projekt
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Alle Aufträge und Projekte mit Status, Stunden und Budget — Schritte,
+        Alle Projekte mit Status, Stunden und Budget — Schritte,
         Material und Fotos pflegt die App.
       </p>
 
@@ -109,9 +109,9 @@ export function Projects() {
             </select>
           </label>
           <label className="field" style={{ flex: 1, minWidth: 180, marginBottom: 0 }}>
-            Kategorie
+            Bereich
             <select value={category} onChange={(e) => setCategory(e.target.value)}>
-              <option value="">Alle Kategorien</option>
+              <option value="">Alle Bereiche</option>
               {Object.entries(CATEGORY_LABELS).map(([id, label]) => (
                 <option key={id} value={id}>
                   {label}
@@ -130,21 +130,21 @@ export function Projects() {
               (!category || p.category === category),
           );
           return projects.length === 0 ? (
-            <div className="card empty">Keine Aufträge mit den gewählten Filtern.</div>
+            <div className="card empty">Keine Projekte mit den gewählten Filtern.</div>
           ) : (
             <>
-              <p className="muted small">{projects.length} Aufträge</p>
+              <p className="muted small">{projects.length} Projekte</p>
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Auftrag</th>
-                      <th>Kategorie</th>
+                      <th>Projekt</th>
+                      <th>Bereich</th>
                       <th>Kunde</th>
-                      <th>Status</th>
+                      <th className="st">Status</th>
                       <th>Stunden</th>
                       <th>Budget</th>
-                      <th>Termin</th>
+                      <th>Frist</th>
                       <th></th>
                     </tr>
                   </thead>

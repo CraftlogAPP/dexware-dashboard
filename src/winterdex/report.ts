@@ -9,6 +9,7 @@ import { nachweisZone, zonenHinweis } from './nachweisZeit';
 import { WETTER_PDF_STYLE, wetterAnhangHtml, wetterZelleHtml, type WetterBeleg, type WetterInfo } from './wetterBeleg';
 import {
   ACTION_LABELS,
+  ausfuehrungText,
   LEGAL_BASIS,
   type OperationWithPhotos,
   type Property,
@@ -91,8 +92,10 @@ export function einsatzTabelle(ops: OperationWithPhotos[], ohneFotoAnhang = fals
           }`
         : esc(ACTION_LABELS[op.action]);
       const grit = esc(gritLabel(op.grit_material, op.grit_amount));
+      // Über Mitternacht (23:50 – 00:20) das Ende mit Datum, sonst sähe es aus wie ein Einsatz rückwärts (Check 03.12.2026)
+      const endeAndererTag = !!op.ended_at && fmtDate(op.ended_at, timeZone) !== fmtDate(op.started_at, timeZone);
       const time = `${fmtDate(op.started_at, timeZone)}<br>${fmtTime(op.started_at, timeZone)}${
-        op.ended_at ? ` – ${fmtTime(op.ended_at, timeZone)}` : ''
+        op.ended_at ? ` – ${endeAndererTag ? `${fmtDate(op.ended_at, timeZone)}, ` : ''}${fmtTime(op.ended_at, timeZone)}` : ''
       }`;
       const proof =
         (op.entry_hash
@@ -100,7 +103,7 @@ export function einsatzTabelle(ops: OperationWithPhotos[], ohneFotoAnhang = fals
           : '') + (op.nachgetragen ? '<div style="color:#B91C1C;font-weight:700">Nachgetragen*</div>' : '');
       return `<tr class="${op.canceled ? 'canceled' : ''}">
         <td>${time}${proof}</td>
-        <td>${action}${op.notes?.trim() ? `<div style="font-size:10px">Notiz: ${esc(op.notes.trim())}</div>` : ''}</td>
+        <td>${action}${ausfuehrungText(op.ausfuehrung) ? `<div style="font-size:10px">Ausführung: ${esc(ausfuehrungText(op.ausfuehrung))}</div>` : ''}${op.notes?.trim() ? `<div style="font-size:10px">Notiz: ${esc(op.notes.trim())}</div>` : ''}</td>
         <td>${grit}</td>
         <td>${wetterZelleHtml(wetter?.get(op.id), 'operation', op.weather, { canceled: op.canceled, tz: timeZone }) ?? esc(weatherLabel(op.weather))}</td>
         <td class="small">${gpsProofCell(op, timeZone)}</td>
@@ -177,7 +180,8 @@ export function buildReportHtml(
   .photos img { width: 180px; border: 1.5px solid #9CA5AD; border-radius: 4px; }
   .photo-group { break-inside: avoid; }
   .footer { margin-top: 26px; padding-top: 10px; border-top: 1.5px solid #9CA5AD; color: #51606f; font-size: 10.5px; display: flex; justify-content: space-between; }
-  @media print { body { margin: 12mm; } }
+  @page { size: A4 portrait; margin: 12mm; }
+  @media print { body { margin: 0; } }
 ${WETTER_PDF_STYLE}
 </style>
 </head>

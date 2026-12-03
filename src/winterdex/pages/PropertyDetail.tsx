@@ -8,8 +8,9 @@ import { ActionBadge, LoadGuard, StatusBadge, useAsync } from '../../components/
 import { fmtDateTime, gpsLabel } from '../../lib/format';
 import { gritLabel, quelleFuer, weatherLabel } from '../labels';
 import { PropertyDialog } from '../dialogs';
-import type { Operation, Property } from '../types';
+import { ausfuehrungText, type Operation, type Property } from '../types';
 import { dutyLabel } from './Properties';
+import { KundenLinkKarte } from '../KundenLinkKarte';
 
 interface Data {
   property: Property | null;
@@ -91,6 +92,9 @@ export function PropertyDetail() {
 
             <Standort property={property} owner={owner} onSaved={state.reload} />
 
+            {/* Kunden-Link für den Auftraggeber (nur Inhaber/Verwalter; Karte blendet sich sonst selbst aus) */}
+            <KundenLinkKarte property={property} />
+
             <div className="section-head">
               <h2>
                 Einsatz-Historie ({ops.length >= HISTORY_LIMIT ? `neueste ${HISTORY_LIMIT}` : ops.length})
@@ -132,6 +136,7 @@ export function PropertyDetail() {
                         </td>
                         <td>
                           <ActionBadge action={op.action} canceled={op.canceled} />
+                          {ausfuehrungText(op.ausfuehrung) && <div className="muted small">{ausfuehrungText(op.ausfuehrung)}</div>}
                         </td>
                         <td className="muted">
                           {gritLabel(op.grit_material, op.grit_amount)}

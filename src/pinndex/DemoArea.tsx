@@ -37,16 +37,11 @@ export function DemoArea({ app }: { app: AppConfig }) {
     <ThemeScope>
       <div className="app-scope" style={style}>
         <header className="site-header">
-          <Link className="brand" to="/" aria-label="Dexware Dashboard – alle Apps">
-            <img src="/dexware.webp" alt="" width="28" height="28" />
-            <span className="wm">
-              Dex<span>ware</span>
-            </span>
-          </Link>
-          <span className="header-sep" aria-hidden />
-          <span className="app-chip">
-            <img src={appIcon(app.id)} alt="" width="24" height="24" />
-            {app.name} <span className="hide-sm">Dashboard</span>
+          {/* Eigenständige Marke (A2) — wie AppArea */}
+          <span className="brand brand-eigen">
+            <img src={appIcon(app.id)} alt="" width="28" height="28" />
+            <span>{app.name}</span>
+            <span className="brand-sub hide-sm">von Dexware</span>
           </span>
           <div className="spacer" />
           <Link className="btn ghost small" to="/" title="Haupteinstieg: alle Dexware-Dashboards">
