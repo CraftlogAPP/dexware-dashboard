@@ -124,7 +124,8 @@ function Einsatz({ e, tz, onFoto }: { e: NachweisEinsatz; tz: string; onFoto: (u
     <article className={`kl-einsatz${e.storniert ? ' storniert' : ''}`}>
       <div className="kl-zeit">
         {fmtTime(e.beginn, tz).replace(' Uhr', '')}
-        {e.ende ? `–${fmtTime(e.ende, tz)}` : ' Uhr'}
+        {/* über Mitternacht das Ende mit Datum (sonst „23:50–00:20“ wie rückwärts) */}
+        {e.ende ? `–${fmtDate(e.ende, tz) !== fmtDate(e.beginn, tz) ? `${fmtDate(e.ende, tz)}, ` : ''}${fmtTime(e.ende, tz)}` : ' Uhr'}
       </div>
       <div>
         <div className="kl-massnahme">

@@ -451,6 +451,7 @@ html.kl-seite .bg-decor {
 
 @media print {
   @page {
+    size: A4 portrait;
     margin: 12mm;
   }
   html.kl-seite {
@@ -528,6 +529,11 @@ html.kl-seite .bg-decor {
     width: 30mm;
     height: 30mm;
     border-radius: 3px;
+    background: #ffffff;
+  }
+  /* Beweisfotos im PDF ganz zeigen (am Bildschirm bleibt das Vorschau-Quadrat mit Zuschnitt, Antippen = groß) */
+  .kl-foto img {
+    object-fit: contain;
   }
   .kl-marke {
     color: #4c5d6d !important;
