@@ -1,7 +1,8 @@
 // Impressum + Datenschutz auf jeder öffentlich erreichbaren Seite (§ 5 ECG:
 // „leicht und unmittelbar zugänglich“). Die Texte liegen zentral auf dexware.app — bei Verbraucher-Apps mit eigener
 // Marke (registry privatApp: Wechselzeit, Mietzeuge) auf deren Website (`base`, z. B. https://wechselzeit.dexware.app).
-// Verbraucher-Apps mit Kauf im Browser (Wechselzeit, seit Runde 2): zusätzlich „Verträge hier kündigen“ (§ 312k BGB).
+// Verbraucher-Apps mit Kauf im Browser (Wechselzeit, DokuDex, TourDex, CraftDex — lib/einzelKasse.ts kuendigenUrl): zusätzlich
+// „Verträge hier kündigen“ (§ 312k BGB).
 export function LegalLinks({ base = 'https://dexware.app', kuendigen }: { base?: string; kuendigen?: string } = {}) {
   return (
     <p className="muted small" style={{ textAlign: 'center', margin: '18px 0 8px' }}>

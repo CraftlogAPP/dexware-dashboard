@@ -415,5 +415,29 @@ else {
   check('Kürzel = Server (WEB_ALIAS pinndex → laufzettel)', W.webStufenFuer('pinndex').every((s) => s.app === E.EINZEL_KASSEN.pinndex.kuerzel));
 }
 
+// ============================================================================ [11] „Verträge hier kündigen“ (§ 312k BGB)
+teil('11 Verträge hier kündigen: Link nur mit Kündigungsseite und live verkaufter Kasse');
+{
+  check('Apps mit Kündigungsseite: Wechselzeit, DokuDex, TourDex, CraftDex', E.KUENDIGUNG_SEITE.join() === 'wechselzeit,dokudex,tourdex,craftdex', E.KUENDIGUNG_SEITE);
+  for (const id of ['dokudex', 'tourdex', 'craftdex', 'wechselzeit']) {
+    const app = R.getApp(id);
+    const live = !!E.einzelKasseFuer(id)?.live;
+    check(`${id}: Ziel ${app.landingUrl}/kuendigen.html, solange die Kasse live ist (live: ${live})`,
+      E.kuendigenUrl(app) === (live ? `${app.landingUrl}/kuendigen.html` : undefined), E.kuendigenUrl(app));
+  }
+  check('DokuDex/TourDex/CraftDex: Kasse live (Runde 1) → Link erscheint', ['dokudex', 'tourdex', 'craftdex'].every((id) => !!E.kuendigenUrl(R.getApp(id))));
+  check('Apps ohne Kündigungsseite (GurtDex, WinterDex, AngebotDex, Laufzettel) → kein Link',
+    ['gurtdex', 'winterdex', 'installateurdex', 'pinndex'].every((id) => E.kuendigenUrl(R.getApp(id)) === undefined));
+  for (const [datei, name] of [['src/dokudex/DokudexArea.tsx', 'DokuDex'], ['src/tourdex/TourdexArea.tsx', 'TourDex'], ['src/craftdex/CraftdexArea.tsx', 'CraftDex']]) {
+    const q = lies(datei);
+    check(`${name}: Link unter jeder Seite des Bereichs (nach <Outlet />, Rechtstexte der App-Website)`,
+      /const kuendigen = kuendigenUrl\(app\);/.test(q) && /<Outlet \/>\s*\{kuendigen && <LegalLinks base=\{app\.landingUrl\} kuendigen=\{kuendigen\} \/>\}\s*<\/main>/.test(q));
+  }
+  check('Anmeldeseite: LegalLinks mit kuendigenUrl(app) (ohne Anmeldung erreichbar)',
+    /<LegalLinks base=\{app\.privatApp \? app\.landingUrl : undefined\} kuendigen=\{kuendigenUrl\(app\)\} \/>/.test(lies('src/auth/LoginScreen.tsx')));
+  check('Abo-Seite: „Verträge hier kündigen“ in der Karte zum Kauf im Browser',
+    /\{kuendigenUrl\(app\) && \(\s*<>\s*<a href=\{kuendigenUrl\(app\)\} target="_blank" rel="noreferrer">\s*Verträge hier kündigen\s*<\/a>/.test(abo));
+}
+
 console.log(`\n${bad === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${bad} Fehler`);
 process.exit(bad ? 1 : 0);

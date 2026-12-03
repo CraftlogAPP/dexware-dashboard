@@ -193,6 +193,18 @@ export function einzelKasseFuer(appId: string): EinzelKasse | null {
   return Object.prototype.hasOwnProperty.call(EINZEL_KASSEN, appId) ? EINZEL_KASSEN[appId] : null;
 }
 
+/**
+ * „Verträge hier kündigen“ (§ 312k BGB): Apps, deren Website eine Kündigungsseite kuendigen.html hat (Funktion
+ * vertrag-kuendigen im Suite-Repo, Tabelle APPS). Wechselzeit seit 03.12.2026; DokuDex, TourDex, CraftDex seit 04.12.2026
+ * (Pro im Browser seit 02.12.2026, Verbraucher können kaufen). Weitere App = Kündigungsseite auf ihrer Website + Eintrag hier.
+ */
+export const KUENDIGUNG_SEITE: readonly string[] = ['wechselzeit', 'dokudex', 'tourdex', 'craftdex'];
+
+/** Ziel des Links „Verträge hier kündigen“ — nur, solange die App im Browser verkauft wird (Kasse live), sonst undefined */
+export function kuendigenUrl(app: { id: string; landingUrl: string }): string | undefined {
+  return KUENDIGUNG_SEITE.includes(app.id) && einzelKasseFuer(app.id)?.live ? `${app.landingUrl}/kuendigen.html` : undefined;
+}
+
 /** RevenueCat-Berechtigung einer Stufe im Projekt winterdex */
 export function berechtigung(k: Pick<EinzelKasse, 'kuerzel'>, stufe: string): string {
   return `${k.kuerzel}_${stufe}`;

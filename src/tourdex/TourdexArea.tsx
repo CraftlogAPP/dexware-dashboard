@@ -4,6 +4,8 @@ import type { AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { AboPage } from '../components/AboPage';
+import { LegalLinks } from '../components/LegalLinks';
+import { kuendigenUrl } from '../lib/einzelKasse';
 import { Overview } from './pages/Overview';
 import { Trips } from './pages/Trips';
 import { TripDetail } from './pages/TripDetail';
@@ -40,6 +42,8 @@ function Shell() {
   // Absolute Pfade: Die Shell rendert in einer pathless Layout-Route unter einer
   // Splat-Route — relative NavLinks würden sich dort an die aktuelle URL anhängen.
   const base = `/app/${app.id}`;
+  // Pro im Browser (Paddle) an Verbraucher: „Verträge hier kündigen“ (§ 312k BGB) unter jeder Seite, solange die Kasse live ist
+  const kuendigen = kuendigenUrl(app);
 
   return (
     <div className="app-shell">
@@ -67,6 +71,7 @@ function Shell() {
       </nav>
       <main className="app-main">
         <Outlet />
+        {kuendigen && <LegalLinks base={app.landingUrl} kuendigen={kuendigen} />}
       </main>
     </div>
   );

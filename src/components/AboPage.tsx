@@ -21,7 +21,7 @@ import { useOrgOptional } from './OrgContext';
 import { KaufDanke, PaddleKasse, type GekauftInfo } from './PaddleKasse';
 import { betriebOhneProKlar, darfKaufen, kasseKonfig, warteAufPro, type KasseKonfig } from '../lib/paddleKasse';
 import { pruefpaketKonfig } from '../lib/pruefpaket';
-import { einzelKasseFuer, einzelKonfig, stufenName } from '../lib/einzelKasse';
+import { einzelKasseFuer, einzelKonfig, kuendigenUrl, stufenName } from '../lib/einzelKasse';
 import { ladeEinzelServer, ladeEinzelWebKauf } from '../lib/einzelKasseStand';
 import { EinzelKasse, EinzelWebHinweis } from './EinzelKaufweg';
 import { orgProStand } from '../lib/proStand';
@@ -370,6 +370,15 @@ function AboContent({
             Nach einer Kündigung bleibt der Tarif bis zum Ende des bezahlten Zeitraums aktiv. Widerruf und Erstattung
             laufen über Paddle (Link in der Kaufbestätigung) nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen
             von Paddle; Hilfe: support@dexware.app.{' '}
+            {/* Verbraucher-Apps mit Kündigungsseite (DokuDex, TourDex, CraftDex; § 312k BGB) */}
+            {kuendigenUrl(app) && (
+              <>
+                <a href={kuendigenUrl(app)} target="_blank" rel="noreferrer">
+                  Verträge hier kündigen
+                </a>
+                {' · '}
+              </>
+            )}
             <a href="https://dexware.app/erstattung.html" target="_blank" rel="noreferrer">Widerruf &amp; Erstattung</a>
             {' · '}
             <a href="https://dexware.app/agb.html" target="_blank" rel="noreferrer">AGB</a>

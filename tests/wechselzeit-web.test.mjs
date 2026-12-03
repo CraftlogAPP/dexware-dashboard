@@ -183,7 +183,8 @@ console.log('\n[7 Registry und Anmeldung]');
     !/webCheckout|paddleKasse/.test(eintrag) && /revenueCat: 'goog_[A-Za-z0-9]+',/.test(eintrag));
   const login = quelle('src/auth/LoginScreen.tsx');
   const area = quelle('src/components/AppArea.tsx');
-  check('Anmeldung: ohne Dexware-Übersicht, „im Browser“ statt „Dashboard“, Rechtstexte der App-Website', /\{!app\.privatApp && <SuiteHint \/>\}/.test(login) && /app\.privatApp \? `\$\{app\.name\} im Browser`/.test(login) && /<LegalLinks\s+base=\{app\.privatApp \? app\.landingUrl : undefined\}\s+kuendigen=\{app\.privatApp && einzelKasseFuer\(app\.id\)\?\.live \? `\$\{app\.landingUrl\}\/kuendigen\.html` : undefined\}\s*\/>/.test(login));
+  check('Anmeldung: ohne Dexware-Übersicht, „im Browser“ statt „Dashboard“, Rechtstexte der App-Website', /\{!app\.privatApp && <SuiteHint \/>\}/.test(login) && /app\.privatApp \? `\$\{app\.name\} im Browser`/.test(login) && /<LegalLinks\s+base=\{app\.privatApp \? app\.landingUrl : undefined\}\s+kuendigen=\{kuendigenUrl\(app\)\}\s*\/>/.test(login) &&
+    /export const KUENDIGUNG_SEITE: readonly string\[\] = \['wechselzeit'/.test(quelle('src/lib/einzelKasse.ts')));
   check('Kopfzeile: kein Knopf „Alle Dashboards“ bei privatApp', /\{!app\.privatApp && \(\s*<Link\s+className="btn ghost small all-dash"/.test(area));
   check('App-Symbol vorhanden (public/icons/wechselzeit.png)', statSync(path.resolve(import.meta.dirname, '../public/icons/wechselzeit.png')).size > 1000);
   check('Bereich in App.tsx eingetragen', /wechselzeit: lazy\(\(\) =>\s*import\('\.\/wechselzeit\/WechselzeitArea'\)/.test(quelle('src/App.tsx')));
