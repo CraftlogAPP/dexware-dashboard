@@ -113,7 +113,7 @@ const RUNDE2: Record<string, Schalter> = {
   kfzdex: { live: ['pro', 'team', 'teamxl'], nachtragOk: true },
   installateurdex: { live: ['pro', 'team3', 'team5', 'team10'], nachtragOk: true },
   pinndex: { live: ['team5', 'team15', 'team40'], nachtragOk: true },
-  // wechselzeit: { live: ['pro'], nachtragOk: true },
+  wechselzeit: { live: ['pro'], nachtragOk: true },
 };
 
 export const SCHALTER: Record<string, Schalter> = { ...RUNDE1, ...RUNDE2 };
