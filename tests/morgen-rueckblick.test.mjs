@@ -270,5 +270,76 @@ console.log('\n[8] Quelltext-Wächter');
   check('Kopf: kein eigener Takt unter 60 s', !/useLiveRefresh\(\[[^\]]*\],\s*(\d{1,4}|[1-5]\d_?000)\)/.test(lies('src/winterdex/MorgenKopf.tsx')));
 }
 
+// ---------------------------------------------------------------- [9]
+console.log('\n[9] Streumenge im Rückblick (gleiche Lese-Regeln wie streumenge.ts)');
+{
+  const SM = await web('src/winterdex/streumenge.ts');
+  // dieselben Beispiele für beide Leser (Kopie in monatsRueckblick.ts muss genau wie streumenge.ts lesen)
+  const beispiele = [
+    '12,5 kg', '1500 kg', '1.500 kg', '1.500,5 kg', '12.5 kg', 'ca. 10 kg', 'Ca 10 kg', 'circa 3 kg', '~ 4 kg', 'rund 7 kg', 'ungefähr 2 kg',
+    '10kg', '  10   KG ', '10 Kilo', '3 Kilogramm', '0,5 t', '1 Tonne', '2 to', '250 g', '250 Gramm', '30 l', '20 Liter', '15 ltr', '500 ml',
+    '20 g/m²', '15 g/m2', '12 g/qm', '10 gr/m²', '0.125 kg', '12 kg.', '0 kg', '1.000.000 kg',
+    'eine Schaufel', '120', '10-15 kg', '10–15 kg', '2 Eimer', '10 kg Salz', '1,500,5 kg', '1.50.0 kg', '', '   ', null, undefined, '-5 kg', 'kg',
+  ];
+  const abweichend = beispiele.filter((b) => JSON.stringify(R.rbLeseStreumenge(b)) !== JSON.stringify(SM.leseStreumenge(b)));
+  check(`beide Leser gleich (${beispiele.length} Beispiele)`, abweichend.length === 0, abweichend);
+  const zahlen = ['12,5', '1.500', '1.500,5', '12.5', '0.125', '1,500,5', '1.50.0', '007', ' 3 ', 'x'];
+  check('beide Zahl-Leser gleich', zahlen.every((z) => R.rbLeseZahl(z) === SM.leseZahl(z)), zahlen.map((z) => [z, R.rbLeseZahl(z), SM.leseZahl(z)]));
+  // Quelltext: gleiche Einheiten-Tabelle (Kopie vollständig)
+  const tabelle = (t, name) => t.slice(t.indexOf(`const ${name}`), t.indexOf('};', t.indexOf(`const ${name}`)));
+  const e1 = tabelle(lies('src/winterdex/streumenge.ts'), 'EINHEITEN').replace(/^.*?\{/s, '');
+  const e2 = tabelle(lies('src/winterdex/monatsRueckblick.ts'), 'RB_EINHEITEN').replace(/^.*?\{/s, '');
+  check('Einheiten-Tabelle Zeichen für Zeichen gleich', e1.length > 200 && e1 === e2);
+  check('monatsRueckblick.ts weiter ohne Importe', !/^\s*import\s/m.test(lies('src/winterdex/monatsRueckblick.ts')));
+
+  const NOV = { j: 2026, m: 11 };
+  const e = (t, action, grit_amount, x = {}) => ({ started_at: t, action, grit_material: 'Salz', grit_amount, property_id: 'A', ...x });
+  const ops = [
+    e('2026-11-03T05:00:00Z', 'gritted', '1.200 kg'),
+    e('2026-11-04T05:00:00Z', 'cleared_gritted', '600,5 kg'),
+    e('2026-11-05T05:00:00Z', 'cleared_gritted', '0,1 t'),
+    e('2026-11-06T05:00:00Z', 'gritted', '30 g/m²'), // je Fläche → nie summiert
+    e('2026-11-07T05:00:00Z', 'gritted', 'eine Schaufel'), // nicht lesbar → gezählt
+    e('2026-11-08T05:00:00Z', 'gritted', '500 kg', { canceled: true }), // Storno
+    e('2026-11-09T05:00:00Z', 'cleared', '99 kg'), // nur geräumt → keine Streumenge
+    e('2026-11-10T05:00:00Z', 'checked_no_action', '99 kg'),
+    e('2026-11-30T23:30:00Z', 'gritted', '400 kg'), // 1.12. Wien → Dezember
+    e('2026-11-11T05:00:00Z', 'gritted', '   '), // leer → weder Menge noch „nicht lesbar“
+  ];
+  const fahrten = [
+    { started_at: '2026-11-12T03:00:00Z', action: 'cleared_gritted', grit_material: 'Sole', grit_amount: '240 l', track_length_m: 5000 },
+    { started_at: '2026-11-13T03:00:00Z', action: 'gritted', grit_material: 'Salz', grit_amount: '50 kg', canceled: true, track_length_m: 5000 },
+  ];
+  const r = R.rueckblickRechnen(NOV, ops, fahrten);
+  check('kg: 1.200 + 600,5 + 100 = 1.900,5 (Storno, nur geräumt, kontrolliert, Dezember, g/m² nicht)', r.streumenge && r.streumenge.kg === 1900.5, r.streumenge);
+  check('Liter getrennt: 240 (Fahrt), Storno-Fahrt nicht', r.streumenge && r.streumenge.l === 240, r.streumenge);
+  check('nicht lesbar gezählt: 1 (leer zählt nicht)', r.streumenge && r.streumenge.nichtLesbar === 1, r.streumenge);
+  check('Text: „1,9 t + 240 l“', R.streumengeText(r) === '1,9 t + 240 l', R.streumengeText(r));
+  check('kg-Text: 640 kg · 12,5 kg · 999 kg · ab gerundet 1.000 kg in t (1 t · 1,8 t · 12,5 t · 150 t)', [640, 12.5, 999.4, 999.6, 1849, 12500, 150000].map(R.kgText).join(' | ') === '640 kg | 12,5 kg | 999 kg | 1 t | 1,8 t | 12,5 t | 150 t', [640, 12.5, 999.4, 999.6, 1849, 12500, 150000].map(R.kgText));
+  const nurG = R.rueckblickRechnen(NOV, [e('2026-11-03T05:00:00Z', 'gritted', '20 g/m²'), e('2026-11-04T05:00:00Z', 'gritted', 'viel')], []);
+  check('nur g/m² und nicht Lesbares → keine Menge (keine Zeile, nie „0 kg“)', nurG.streumenge === null && R.streumengeText(nurG) === null);
+  const nullKg = R.rueckblickRechnen(NOV, [e('2026-11-03T05:00:00Z', 'gritted', '0 kg'), e('2026-11-03T06:00:00Z', 'gritted', '10 g')], []);
+  check('0 kg bzw. 10 g (0,01 kg) → keine Zeile', nullKg.streumenge === null, nullKg.streumenge);
+  const nurL = R.rueckblickRechnen(NOV, [e('2026-11-03T05:00:00Z', 'gritted', '1500 l')], []);
+  check('nur Liter: „1.500 l“ (kein „0 kg“)', R.streumengeText(nurL) === '1.500 l', R.streumengeText(nurL));
+  check('alter Zwischenspeicher ohne Feld: kein Fehler, keine Zeile', R.streumengeText({}) === null && !R.rueckblickSvg({ ...r, streumenge: undefined }).includes('Gestreut · meist'));
+
+  const svg = R.rueckblickSvg(r);
+  check('Bild: rechte Spalte „Gestreut · meist Salz“ über der Menge', svg.includes('text-anchor="end">Gestreut · meist Salz<') && svg.includes('font-weight="700" text-anchor="end">1,9 t + 240 l<'));
+  check('Bild ohne Menge: wie bisher „meist …“ unten rechts', (() => {
+    const s = R.rueckblickSvg({ ...r, streumenge: null });
+    return s.includes('>meist Salz<') && !s.includes('Gestreut · meist');
+  })());
+  check('Bild: keine Objekt-Kennungen, kein NaN/undefined', !/>A<|NaN|undefined/.test(svg));
+  // Platz: Mengen-Schrift wird kleiner, wenn Maßnahme und Menge sonst zusammenstoßen
+  const lang = R.rueckblickSvg({ ...r, massnahme: { action: 'cleared_gritted', prozent: 100 }, streumenge: { kg: 999.4, l: 123456, nichtLesbar: 0 } });
+  const gr = Number(/font-size="(\d+)" fill="#FFFFFF" font-weight="700" text-anchor="end">999 kg \+ 123\.456 l</.exec(lang)?.[1]);
+  check('lange Menge neben langer Maßnahme: kleinere Schrift (22–35)', gr >= 22 && gr < 36, String(gr));
+  const kurz = Number(/font-size="(\d+)" fill="#FFFFFF" font-weight="700" text-anchor="end">1,9 t \+ 240 l</.exec(svg)?.[1]);
+  check('übliche Menge: volle Größe 36', kurz === 36, String(kurz));
+  check('Satz nennt die Menge', R.rueckblickSatz(r).includes('1,9 t + 240 l gestreut, meist Salz'), R.rueckblickSatz(r));
+  check('Laden: grit_amount in beiden Abfragen (Dashboard)', /'id, property_id, started_at, action, grit_material, grit_amount, canceled'/.test(lies('src/winterdex/rueckblickDaten.ts')) && /'id, started_at, action, grit_material, grit_amount, canceled, track_length_m'/.test(lies('src/winterdex/rueckblickDaten.ts')));
+}
+
 console.log(`\n${ok} ok, ${fail} Fehler`);
 process.exit(fail ? 1 : 0);

@@ -82,6 +82,8 @@ export function rueckblickBeispiel(daten: string): Rueckblick {
         started_at: new Date(Date.UTC(2026, 10, t, h - 1, (n * 7) % 60)).toISOString(),
         action: n % 5 === 0 ? 'checked_no_action' : n % 3 === 0 ? 'cleared' : 'cleared_gritted',
         grit_material: n % 4 === 0 ? 'Salz' : 'Splitt',
+        // Mengen wie in der App („12,5 kg“), dazu ein Freitext und eine g/m²-Angabe (nie summiert)
+        grit_amount: n % 11 === 0 ? 'eine Schaufel' : n % 7 === 0 ? '20 g/m²' : `${10 + (n % 6) * 2},5 kg`,
         property_id: `o${(n % 12) + 1}`,
         canceled: n % 29 === 0,
       });

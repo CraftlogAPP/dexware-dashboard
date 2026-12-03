@@ -10,6 +10,10 @@
 //  - Im Bild NUR Betriebszahlen: keine Namen, keine Adressen, keine Objektnamen, kein GPS (Datenschutz). Dezent das
 //    WinterDex-Zeichen und „winterdex.dexware.app“ (Werbung ohne Anzeigen).
 //  - Leerer Monat → kein Bild (die Seiten zeigen dann einen ruhigen Satz).
+//  - Streumenge (Alex 03.12.2026): grit_amount ist freier Text — gelesen mit DENSELBEN Regeln wie der Monatsbericht im
+//    Dashboard (src/winterdex/streumenge.ts). Nur nicht stornierte Einsätze/Fahrten mit „gestreut“ (gritted,
+//    cleared_gritted). Im Bild nur kg (ab 1.000 kg als t) und getrennt Liter; g/m² nie summiert; nicht Lesbares nur
+//    gezählt, nie geraten. Keine lesbare Menge → keine Zeile (nie „0 kg“).
 
 export const RB_ZONE = 'Europe/Vienna';
 export const RB_BREITE = 1080;
@@ -21,6 +25,8 @@ export interface RbEinsatz {
   started_at: string;
   action?: string | null;
   grit_material?: string | null;
+  /** Menge als freier Text („12,5 kg“, „ca. 10 kg“, „30 l“, „20 g/m²“) */
+  grit_amount?: string | null;
   canceled?: boolean | null;
   property_id?: string | null;
 }
@@ -29,6 +35,7 @@ export interface RbFahrt {
   started_at: string;
   action?: string | null;
   grit_material?: string | null;
+  grit_amount?: string | null;
   canceled?: boolean | null;
   track_length_m?: number | null;
 }
@@ -108,6 +115,65 @@ export function rueckblickFaellig(jetzt: number, tz: string = RB_ZONE): RbMonat 
   return p.t <= 7 ? monatPlus({ j: p.j, m: p.m }, -1) : null;
 }
 
+// ------------------------------------------------------------------------------------------------ Streumenge lesen
+// Kleine Kopie der Lese-Logik aus dem Dashboard (src/winterdex/streumenge.ts: EINHEITEN, leseZahl, leseStreumenge) —
+// gleiche Regeln wie streumenge.ts. Diese Datei darf keine Importe haben; tests/morgen-rueckblick.test.mjs (Dashboard)
+// und scripts/test-rueckblick.js (App, mit Dashboard-Pfad) prüfen beide Leser mit denselben Beispielen.
+
+export type RbStreuEinheit = 'kg' | 'l' | 'g/m²';
+
+/** Einheiten-Schreibweisen → Einheit + Faktor (alles klein, Punkt am Ende entfernt) */
+const RB_EINHEITEN: Record<string, [RbStreuEinheit, number]> = {
+  kg: ['kg', 1],
+  kilo: ['kg', 1],
+  kilos: ['kg', 1],
+  kilogramm: ['kg', 1],
+  t: ['kg', 1000],
+  to: ['kg', 1000],
+  tonne: ['kg', 1000],
+  tonnen: ['kg', 1000],
+  g: ['kg', 0.001],
+  gramm: ['kg', 0.001],
+  l: ['l', 1],
+  ltr: ['l', 1],
+  liter: ['l', 1],
+  ml: ['l', 0.001],
+  'g/m²': ['g/m²', 1],
+  'g/m2': ['g/m²', 1],
+  'g/qm': ['g/m²', 1],
+  'g/m^2': ['g/m²', 1],
+  'gr/m²': ['g/m²', 1],
+  'gr/m2': ['g/m²', 1],
+};
+
+/** Zahl deutsch oder versehentlich englisch: „12,5“ · „1.500“ · „1.500,5“ · „12.5“ · „0.125“; sonst null */
+export function rbLeseZahl(s: string): number | null {
+  const t = s.trim();
+  let n: number;
+  if (/^\d+(,\d+)?$/.test(t)) n = Number(t.replace(',', '.'));
+  else if (/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(t)) n = Number(t.replace(/\./g, '').replace(',', '.'));
+  else if (/^\d+\.\d{1,2}$/.test(t)) n = Number(t); // „12.5“: Punkt als Komma (1–2 Stellen danach)
+  else if (/^0\.\d+$/.test(t)) n = Number(t); // „0.125“
+  else return null;
+  return Number.isFinite(n) ? n : null;
+}
+
+/** „12,5 kg“ → { menge: 12.5, einheit: 'kg' }; leer oder nicht eindeutig lesbar → null */
+export function rbLeseStreumenge(text: string | null | undefined): { menge: number; einheit: RbStreuEinheit } | null {
+  if (typeof text !== 'string') return null;
+  let t = text.trim().replace(/\s+/g, ' ');
+  if (!t) return null;
+  // „ca.“, „circa“, „etwa“, „~“, „rund“ vorne erlaubt
+  t = t.replace(/^(ca\.?|circa|etwa|rund|ungefähr|~)\s*/i, '');
+  const m = /^(\d[\d.,]*)\s*([a-zA-Zäöü²^/0-9.]+)$/.exec(t);
+  if (!m) return null;
+  const zahl = rbLeseZahl(m[1]);
+  if (zahl === null || zahl < 0) return null;
+  const e = RB_EINHEITEN[m[2].toLowerCase().replace(/\.$/, '')];
+  if (!e) return null;
+  return { menge: Math.round(zahl * e[1] * 1000) / 1000, einheit: e[0] };
+}
+
 // ------------------------------------------------------------------------------------------------ Rechnung
 
 export interface Rueckblick {
@@ -129,6 +195,12 @@ export interface Rueckblick {
   massnahme: { action: string; prozent: number } | null;
   /** häufigstes Streumittel (nur bei gestreut), z. B. „Splitt“ */
   streumittel: string | null;
+  /**
+   * Gestreute Menge (nur gestreut, ohne Stornos): kg und Liter getrennt summiert (auf 0,1 gerundet), g/m² nie;
+   * nichtLesbar = Angaben, die sich nicht eindeutig lesen ließen (nicht summiert). null = keine lesbare Menge.
+   * (Im App-Zwischenspeicher von vor dem 03.12.2026 fehlt das Feld — Leser prüfen daher nur auf „vorhanden“.)
+   */
+  streumenge: { kg: number; l: number; nichtLesbar: number } | null;
   /** Einsätze im Vormonat (null = unbekannt) */
   vormonat: number | null;
   /** Einsätze je Kalendertag (Index 0 = der 1.) — für den kleinen Monatsverlauf im Bild */
@@ -185,13 +257,16 @@ export function rueckblickRechnen(
   const naechte = new Set<string>();
   const massnahmen = new Map<string, number>();
   const streu = new Map<string, number>();
+  let kg = 0;
+  let liter = 0;
+  let nichtLesbar = 0;
   let einsaetze = 0;
   let anzFahrten = 0;
   let meter = 0;
   let frueh: number | null = null;
   const tageImMonat = Math.round((bis - von) / 86_400_000);
   const jeTag: number[] = Array.from({ length: Math.max(28, Math.min(31, tageImMonat)) }, () => 0);
-  const zaehle = (x: { started_at: string; canceled?: boolean | null; action?: string | null; grit_material?: string | null }): number | null => {
+  const zaehle = (x: { started_at: string; canceled?: boolean | null; action?: string | null; grit_material?: string | null; grit_amount?: string | null }): number | null => {
     if (x.canceled) return null;
     const t = zeitVon(x.started_at);
     if (t == null || t < von || t >= bis) return null;
@@ -213,6 +288,13 @@ export function rueckblickRechnen(
     if (a) massnahmen.set(a, (massnahmen.get(a) ?? 0) + 1);
     const g = typeof x.grit_material === 'string' ? x.grit_material.trim() : '';
     if (g && a !== 'cleared' && a !== 'checked_no_action') streu.set(g, (streu.get(g) ?? 0) + 1);
+    // Menge nur bei „gestreut“; g/m² ist eine Angabe je Fläche und wird nie summiert
+    if ((a === 'gritted' || a === 'cleared_gritted') && typeof x.grit_amount === 'string' && x.grit_amount.trim()) {
+      const menge = rbLeseStreumenge(x.grit_amount);
+      if (!menge) nichtLesbar++;
+      else if (menge.einheit === 'kg') kg += menge.menge;
+      else if (menge.einheit === 'l') liter += menge.menge;
+    }
     return t;
   };
   for (const o of ops) {
@@ -232,6 +314,8 @@ export function rueckblickRechnen(
   }
   const streuBest = [...streu.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
   const f = frueh as number | null;
+  const kgR = Math.round(kg * 10) / 10;
+  const lR = Math.round(liter * 10) / 10;
   return {
     monat: { j: mo.j, m: mo.m },
     einsaetze,
@@ -243,6 +327,7 @@ export function rueckblickRechnen(
     fruehester: f == null ? null : `${zwei(Math.floor(f / 60))}:${zwei(f % 60)}`,
     massnahme,
     streumittel: streuBest ? streumittelSauber(streuBest[0]) : null,
+    streumenge: kgR > 0 || lR > 0 ? { kg: kgR, l: lR, nichtLesbar } : null,
     vormonat: opts.vormonat ?? null,
     jeTag,
     bisTag: laufend ? rbTeile(Math.max(von, opts.stand as number), tz).t : null,
@@ -262,6 +347,22 @@ export function zahlText(n: number, nachkomma = 0): string {
   return `${neg ? '−' : ''}${z}${r}`;
 }
 export const kmText = (km: number): string => `${zahlText(km, 1)} km`;
+
+/** „640 kg“ · „12,5 kg“ · ab 1.000 kg „1,8 t“ (ab 100 t ohne Komma) */
+export function kgText(kg: number): string {
+  // gerundet entscheiden: 999,6 kg stünde sonst als „1.000 kg“ da
+  return Math.round(kg) >= 1000 ? `${zahlText(kg / 1000, 1)} t` : `${zahlText(kg, 1)} kg`;
+}
+
+/** Gestreute Menge: „1,8 t“ · „640 kg + 240 l“ · „240 l“; keine lesbare Menge → null (nie „0 kg“) */
+export function streumengeText(r: Pick<Rueckblick, 'streumenge'>): string | null {
+  const s = r.streumenge;
+  if (!s) return null;
+  const teile: string[] = [];
+  if (s.kg > 0) teile.push(kgText(s.kg));
+  if (s.l > 0) teile.push(`${zahlText(s.l, 1)} l`);
+  return teile.length ? teile.join(' + ') : null;
+}
 
 /** „Dein November“ (Inhaber/Verwalter) bzw. „Euer November“ (Mitarbeiter — es sind die Zahlen des Betriebs) */
 export function rbTitel(mo: RbMonat, wir = false): string {
@@ -316,6 +417,8 @@ export function rueckblickSatz(r: Rueckblick, wir = false): string {
   ];
   const ma = massnahmeText(r);
   if (ma) teile.push(`am häufigsten ${ma.replace(' · ', ', ')}`);
+  const menge = streumengeText(r);
+  if (menge) teile.push(`${menge} gestreut${r.streumittel ? `, meist ${r.streumittel}` : ''}`);
   const v = vergleichText(r);
   if (v) teile.push(v.text.charAt(0).toLowerCase() + v.text.slice(1));
   return `${teile.join(', ')}.`;
@@ -452,7 +555,15 @@ export function rueckblickSvg(r: Rueckblick, o: SvgOptionen = {}): string {
     teile.push(`<rect x="${X}" y="1064" width="${W - 2 * X}" height="104" rx="24" fill="#FFFFFF" fill-opacity="0.09"/>`);
     teile.push(t(X + 28, 1102, 24, '#BAE6FD', 'Am häufigsten'));
     teile.push(t(X + 28, 1146, 36, '#FFFFFF', ma, ' font-weight="700"'));
-    if (r.streumittel) teile.push(t(W - X - 28, 1146, 26, '#BAE6FD', `meist ${r.streumittel}`, ' text-anchor="end"'));
+    const menge = streumengeText(r);
+    if (menge) {
+      // rechte Spalte: „Gestreut · meist Splitt“ über „1,8 t“. Die Mengen-Schrift wird kleiner, wenn sie sonst in die
+      // Maßnahme liefe (Breite grob geschätzt: 0,56 × Schriftgröße je Zeichen, fett; 32 Abstand).
+      const frei = W - 2 * X - 56 - 32 - ma.length * 0.56 * 36;
+      const groesse = Math.max(22, Math.min(36, Math.floor(frei / (menge.length * 0.56))));
+      teile.push(t(W - X - 28, 1102, 24, '#BAE6FD', r.streumittel ? `Gestreut · meist ${r.streumittel}` : 'Gestreut', ' text-anchor="end"'));
+      teile.push(t(W - X - 28, 1146, groesse, '#FFFFFF', menge, ' font-weight="700" text-anchor="end"'));
+    } else if (r.streumittel) teile.push(t(W - X - 28, 1146, 26, '#BAE6FD', `meist ${r.streumittel}`, ' text-anchor="end"'));
   }
   // Fuß: dezenter Hinweis auf WinterDex
   teile.push(`<rect x="${X}" y="1214" width="${W - 2 * X}" height="2" fill="#FFFFFF" fill-opacity="0.18"/>`);

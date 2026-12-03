@@ -62,8 +62,8 @@ export async function ladeRueckblick(sb: SupabaseClient, orgId: string, mo: RbMo
   const von = monatsGrenzen(monatPlus(mo, -1)).von;
   const bis = monatsGrenzen(mo).bis;
   const [ops, fahrten] = await Promise.all([
-    alleZeilen<RbEinsatz>(sb, 'operation', 'id, property_id, started_at, action, grit_material, canceled', orgId, von, bis),
-    alleZeilen<RbFahrt>(sb, 'route_run', 'id, started_at, action, grit_material, canceled, track_length_m', orgId, von, bis).catch((e) => {
+    alleZeilen<RbEinsatz>(sb, 'operation', 'id, property_id, started_at, action, grit_material, grit_amount, canceled', orgId, von, bis),
+    alleZeilen<RbFahrt>(sb, 'route_run', 'id, started_at, action, grit_material, grit_amount, canceled, track_length_m', orgId, von, bis).catch((e) => {
       if (tabelleFehlt(e)) return [] as RbFahrt[];
       throw e;
     }),
