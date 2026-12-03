@@ -4,6 +4,7 @@ import { GratisFehler } from '../GratisHinweise';
 import { gratisArt, type GratisArt } from '../gratisLage';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { useAusfuehrungAbfragen } from '../einsatz/useAusfuehrungAbfragen';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { addOperation, ausfuehrungSpalte, cancelOperation, fetchOperations, fetchOperationsAll, fetchProperties } from '../api';
 import { ExcelButton } from '../../components/ExcelButton';
@@ -52,7 +53,9 @@ export function Operations() {
 
   // Objektliste ändert sich durch Filter nicht — einmal laden, nicht pro Filterwechsel.
   const propsState = useAsync(() => fetchProperties(client), [client]);
-  // Feld „Ausführung“ beim Nachtragen nur, wenn die Datenbank die Spalte hat (NACHTRAG-AUSFUEHRUNG-2026-12-03)
+  // Feld „Ausführung“ beim Nachtragen nur, wenn der Betrieb danach fragt (Team-Seite → Erfassung beim Einsatz) und die
+  // Datenbank die Spalte hat (NACHTRAG-AUSFUEHRUNG-2026-12-03)
+  const ausfAbfragen = useAusfuehrungAbfragen();
   const ausfState = useAsync(() => ausfuehrungSpalte(client), [client]);
 
   const opsState = useAsync<Operation[]>(
@@ -200,7 +203,7 @@ export function Operations() {
             },
             { key: 'grit_material', label: 'Streumittel', placeholder: nachtragBeispiel(streumittelAus) },
             { key: 'grit_amount', label: 'Streumenge', placeholder: 'z. B. 20 kg' },
-            ...(ausfState.data === true
+            ...(ausfAbfragen === true && ausfState.data === true
               ? [
                   {
                     key: 'ausfuehrung',
@@ -244,8 +247,8 @@ export function Operations() {
             title="Alle Einsätze im gewählten Zeitraum als Excel-Datei: zum Abrechnen, mit Summen je Objekt (Pro)"
           />
           <ExcelButton
+            art="csv"
             onExport={exportCsv}
-            label="CSV"
             title="Dieselbe Einsatzliste als CSV-Datei (Semikolon, Dezimalkomma) — zum Einlesen in Lohn- oder Rechnungsprogramme (Pro)"
           />
         </div>

@@ -8,9 +8,13 @@
 //   3. „Storniert“ mit Grund (nur wenn es Stornos gibt) — append-only bleibt nachvollziehbar
 //   4. „Info“: Betrieb, Filter, Zeitraum, Stand, Hinweis „kein Nachweis“
 // Stunden: je Zeile auf 2 Stellen gerundet, Summen aus den gerundeten Zeilen (Excel-Summe = Summe im Blatt).
-// Monatsbericht (Kundenwunsch 03.12.2026): „Je Objekt“ zusätzlich Stunden je Maßnahme und — sobald im Zeitraum angegeben —
-// Stunden Hand / Maschine / ohne Angabe; eigenes Blatt „Streumittel“ (Summen je Objekt und Sorte, nur gleiche Einheiten,
-// g/m² nie summiert, nicht lesbare Mengen gezählt, streumenge.ts); Einzelliste mit Spalte „Ausführung“ — auch als CSV.
+// Monatsbericht (Kundenwunsch 03.12.2026) — Neues erscheint nur, wenn es im Zeitraum Werte dafür gibt (wie die Wetter-
+// Spalten); Betriebe ohne Hand/Maschine und ohne Streumengen bekommen die Liste wie bisher:
+//   • sobald ein gültiger Einsatz „Hand“ oder „Maschine“ hat: Einzelliste mit Spalte „Ausführung“, „Je Objekt“ mit Stunden
+//     je Maßnahme (nur Maßnahmen mit Stunden) und Stunden Hand / Maschine (/ ohne Angabe, falls es solche gibt)
+//   • sobald ein gültiger Einsatz eine Streumenge hat: eigenes Blatt „Streumittel“ (Summen je Objekt und Sorte, nur gleiche
+//     Einheiten, g/m² nie summiert, nicht lesbare Mengen gezählt, streumenge.ts) und „Streumittel gesamt“ im Info-Blatt
+// Die Einzelliste gibt es auch als CSV (operationCsv).
 
 import { excelSerial, type XlsxCell, type XlsxSheet, type XlsxValue } from '../lib/xlsx';
 import { fmtDateTime } from '../lib/format';
@@ -21,7 +25,7 @@ import { excelWetter, herkunftText, quellenTexte, wetterImBericht, type WetterBe
 import type { RunMeta } from './routes';
 import { ACTION_LABELS, ausfuehrungText, leseAusfuehrung, type Operation, type OperationAction, type Property } from './types';
 import { STREUMITTEL } from './streumittel';
-import { streuGesamt, streuHinweis, streuKurz, streuSummen } from './streumenge';
+import { istLeer, streuGesamt, streuHinweis, streuKurz, streuSummen } from './streumenge';
 import { sheetToCsv } from '../lib/csv';
 
 export const EXPORT_TZ = 'Europe/Berlin';
@@ -118,6 +122,8 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
   const canceled = ops.filter((o) => o.canceled);
   const gone = '(Objekt nicht mehr vorhanden)';
   const mitWetter = hatWetter(input.wetter, valid);
+  // Hand/Maschine nur, wenn im Zeitraum mindestens ein gültiger Einsatz eine Angabe hat (sonst Liste wie bisher)
+  const mitAusf = valid.some((o) => leseAusfuehrung(o.ausfuehrung));
 
   const rows = valid.map((op) => {
     const p = props.get(op.property_id);
@@ -130,7 +136,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       p?.address ?? null,
       p?.customer_name ?? null,
       ACTION_LABELS[op.action] ?? op.action,
-      ausfuehrungText(op.ausfuehrung) || null,
+      ...(mitAusf ? [ausfuehrungText(op.ausfuehrung) || null] : []),
       op.grit_material,
       op.grit_amount,
       op.performer_name,
@@ -204,8 +210,16 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
     s.last = op.started_at;
   }
   for (const op of canceled) sumOf(op.property_id).canceled++;
-  // Spalten Hand/Maschine nur, wenn im Zeitraum mindestens ein Einsatz eine Angabe hat (sonst Liste wie bisher)
-  const mitAusf = ops.some((o) => leseAusfuehrung(o.ausfuehrung));
+  // Stunden je Maßnahme: nur mit Hand/Maschine und nur Maßnahmen, die im Zeitraum Stunden haben
+  const ALLE_MASSNAHMEN: OperationAction[] = ['cleared', 'gritted', 'cleared_gritted', 'checked_no_action'];
+  const STD_TITEL: Record<OperationAction, string> = {
+    cleared: 'Std. Geräumt',
+    gritted: 'Std. Gestreut',
+    cleared_gritted: 'Std. Geräumt + gestreut',
+    checked_no_action: 'Std. Kontrolliert',
+  };
+  const massnahmen = mitAusf ? ALLE_MASSNAHMEN.filter((a) => [...sums.values()].some((s) => s.hoursBy[a] > 0)) : [];
+  const mitOhne = mitAusf && [...sums.values()].some((s) => s.hoursOhne > 0);
   const sumSorted = [...sums.values()]
     .map((s) => ({ s, p: props.get(s.id) }))
     .sort(
@@ -225,11 +239,9 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       s.by.cleared_gritted,
       s.by.checked_no_action,
       s.hours,
-      s.hoursBy.cleared,
-      s.hoursBy.gritted,
-      s.hoursBy.cleared_gritted,
-      s.hoursBy.checked_no_action,
-      ...(mitAusf ? [s.hoursHand, s.hoursMaschine, s.hoursOhne] : []),
+      ...massnahmen.map((a) => s.hoursBy[a]),
+      ...(mitAusf ? [s.hoursHand, s.hoursMaschine] : []),
+      ...(mitOhne ? [s.hoursOhne] : []),
       s.noEnd,
       s.first,
       s.last,
@@ -241,7 +253,9 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
     round2(valid.filter(pred).reduce((a, o) => a + (hoursBetween(o.started_at, o.ended_at) ?? 0), 0));
 
   // Streumittel je Objekt und Sorte (Stornos nie) — Objekte in derselben Reihenfolge wie „Je Objekt“
-  const streu = streuSummen(valid, sumSorted.map(({ s }) => s.id), STREUMITTEL);
+  // Blatt „Streumittel“ nur, wenn im Zeitraum mindestens ein gültiger Einsatz eine Streumenge hat
+  const mitStreu = valid.some((o) => !istLeer(o.grit_amount));
+  const streu = mitStreu ? streuSummen(valid, sumSorted.map(({ s }) => s.id), STREUMITTEL) : [];
   const streuAlle = streuGesamt(streu, STREUMITTEL);
 
   const sheets: XlsxSheet[] = [
@@ -256,7 +270,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
         { header: 'Adresse' },
         { header: 'Auftraggeber' },
         { header: 'Maßnahme' },
-        { header: 'Ausführung' },
+        ...(mitAusf ? [{ header: 'Ausführung' }] : []),
         { header: 'Streumittel' },
         { header: 'Streumenge' },
         { header: 'Durchgeführt von' },
@@ -280,17 +294,14 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
         { header: 'Geräumt + gestreut', kind: 'int' },
         { header: 'Kontrolliert, keine Maßnahme', kind: 'int' },
         { header: 'Stunden', kind: 'dec2' },
-        { header: 'Std. Geräumt', kind: 'dec2' },
-        { header: 'Std. Gestreut', kind: 'dec2' },
-        { header: 'Std. Geräumt + gestreut', kind: 'dec2' },
-        { header: 'Std. Kontrolliert', kind: 'dec2' },
+        ...massnahmen.map((a) => ({ header: STD_TITEL[a], kind: 'dec2' as const })),
         ...(mitAusf
           ? ([
               { header: 'Std. Hand', kind: 'dec2' },
               { header: 'Std. Maschine', kind: 'dec2' },
-              { header: 'Std. ohne Angabe (Hand/Maschine)', kind: 'dec2' },
             ] as const)
           : []),
+        ...(mitOhne ? ([{ header: 'Std. ohne Angabe (Hand/Maschine)', kind: 'dec2' }] as const) : []),
         { header: 'Ohne Ende (ohne Stunden)', kind: 'int' },
         { header: 'Erster Einsatz', kind: 'datetime' },
         { header: 'Letzter Einsatz', kind: 'datetime' },
@@ -299,7 +310,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       rows: sumRows,
     },
   ];
-  if (streu.length) {
+  if (mitStreu && streu.length) {
     sheets.push({
       name: 'Streumittel',
       columns: [
@@ -364,7 +375,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
         ? ([
             ['Stunden Hand', { v: hoursOf((o) => leseAusfuehrung(o.ausfuehrung) === 'hand'), kind: 'dec2' }],
             ['Stunden Maschine', { v: hoursOf((o) => leseAusfuehrung(o.ausfuehrung) === 'maschine'), kind: 'dec2' }],
-            ['Stunden ohne Angabe', { v: hoursOf((o) => !leseAusfuehrung(o.ausfuehrung)), kind: 'dec2' }],
+            ...(mitOhne ? ([['Stunden ohne Angabe', { v: hoursOf((o) => !leseAusfuehrung(o.ausfuehrung)), kind: 'dec2' }]] as [string, XlsxCell][]) : []),
           ] as [string, XlsxCell][])
         : []),
       ['Storniert', canceled.length ? `${canceled.length} (eigenes Blatt „Storniert“, nicht in den Summen)` : 'keine'],

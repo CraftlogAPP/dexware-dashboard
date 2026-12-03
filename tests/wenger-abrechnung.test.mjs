@@ -3,12 +3,15 @@
 //   [2] Streumittel-Summen je Objekt + Sorte: nur gleiche Einheiten, g/m² nie summiert, nicht lesbar/ohne Menge gezählt,
 //       Stornos nie; Gesamt je Sorte
 //   [3] Excel „Je Objekt“: Stunden je Maßnahme und Hand/Maschine/ohne Angabe — Summen aus den gerundeten Zeilen, ergeben
-//       zusammen die Stunden; Spalten Hand/Maschine nur, wenn im Zeitraum angegeben; Einzelliste mit „Ausführung“
+//       zusammen die Stunden; Einzelliste mit „Ausführung“. Alles Neue nur, wenn im Zeitraum Werte da sind: ohne
+//       Hand/Maschine und ohne Streumengen exakt die Spalten und Blätter wie bisher (Stand vor dem 03.12.)
 //   [4] Blatt „Streumittel“ + Info-Blatt (Gesamt je Sorte, Hinweise)
 //   [5] CSV: BOM, Semikolon, CRLF, Dezimalkomma, TT.MM.JJJJ, Ortszeit (Winter/Sommer), Quoting, Formel-Schutz, gleiche
 //       Zeilen wie die Excel-Einzelliste
 //   [6] Speichern mit Angabe, Datenbank ohne Spalte: Rückfall ohne Feld + Angabe in der Notiz (api.ts insertMitAusfuehrung)
 //   [7] Quelltext-Wächter: CSV-Knopf neben Excel (Pro-Sperre gemeinsam), Formulare, Anzeige, Spaltenliste
+//   [8] Betriebs-Einstellung „Hand / Maschine abfragen“ (erfassung.ts): Standard aus, Server-Antworten, Formulare fragen
+//       nur bei an; CSV-Baustein für alle Bereiche (lib/csvDownload.ts, ExcelButton art="csv")
 //
 //   Aufruf:  node tests/wenger-abrechnung.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
 import { readFileSync } from 'node:fs';
@@ -180,15 +183,38 @@ console.log('\n[3] Excel „Je Objekt“ und Einzelliste');
   const dauer = ein.rows.reduce((a, r) => a + (r[spalte(ein, 'Dauer (Std.)')] ?? 0), 0);
   const summe = jo.rows.reduce((a, r) => a + r[spalte(jo, 'Stunden')], 0);
   check('Summe „Je Objekt“ = Summe der Dauer-Spalte der Einzelliste', r2(dauer) === r2(summe) && r2(summe) === 4.45, `${dauer} / ${summe}`);
-  // ohne jede Angabe im Zeitraum: keine Hand/Maschine-Spalten (Liste wie bisher), Stunden je Maßnahme bleiben
-  const ohneA = XL.operationSheets({ org, properties: props, ops: ops.map((o) => ({ ...o, ausfuehrung: null })), period, propertyId: null });
-  const jo2 = ohneA.find((s) => s.name === 'Je Objekt');
-  check('ohne Angaben im Zeitraum: keine Spalten Hand/Maschine, Stunden je Maßnahme da', spalte(jo2, 'Std. Hand') === -1 && spalte(jo2, 'Std. Geräumt') > 0 && jo2.rows.every((r) => r.length === jo2.columns.length));
-  check('ältere Datenbank (Feld fehlt ganz): Einzelliste „Ausführung“ leer, nichts bricht', (() => {
-    const s = XL.operationSheets({ org, properties: props, ops: ops.map(({ ausfuehrung, ...o }) => o), period, propertyId: null });
-    const e = s.find((x) => x.name === 'Einsätze');
-    return e.rows.every((r) => r[spalte(e, 'Ausführung')] === null) && !s.find((x) => x.name === 'Je Objekt').columns.some((c) => c.header === 'Std. Hand');
-  })());
+  // Betriebe ohne Hand/Maschine und ohne Streumengen: Liste exakt wie bisher (Spalten und Blätter vor dem 03.12.2026)
+  const ALT_EINSAETZE = ['Datum', 'Beginn', 'Ende', 'Dauer (Std.)', 'Objekt', 'Adresse', 'Auftraggeber', 'Maßnahme', 'Streumittel', 'Streumenge', 'Durchgeführt von', 'Wetter (archiviert)', 'GPS-Stempel', 'Notiz', 'Prüfcode'];
+  const ALT_JE_OBJEKT = ['Objekt', 'Adresse', 'Auftraggeber', 'Einsätze', 'Geräumt', 'Gestreut', 'Geräumt + gestreut', 'Kontrolliert, keine Maßnahme', 'Stunden', 'Ohne Ende (ohne Stunden)', 'Erster Einsatz', 'Letzter Einsatz', 'Storniert'];
+  const kopf = (s, n) => s.find((x) => x.name === n)?.columns.map((c) => c.header);
+  const infoKeys = (s) => s.find((x) => x.name === 'Info').rows.map((r) => (r[0] && typeof r[0] === 'object' ? r[0].v : r[0]));
+  const wieBisher = (s) =>
+    gleich(kopf(s, 'Einsätze'), ALT_EINSAETZE) &&
+    gleich(kopf(s, 'Je Objekt'), ALT_JE_OBJEKT) &&
+    !s.some((x) => x.name === 'Streumittel') &&
+    !infoKeys(s).some((k) => ['Stunden Hand', 'Stunden Maschine', 'Stunden ohne Angabe', 'Streumittel gesamt', 'Hand / Maschine', 'Streumittel'].includes(k)) &&
+    s.every((x) => x.table === false || x.rows.every((r) => r.length === x.columns.length));
+  const ohneAlles = ops.map((o) => ({ ...o, ausfuehrung: null, grit_amount: null }));
+  const alt = XL.operationSheets({ org, properties: props, ops: ohneAlles, period, propertyId: null });
+  check('ohne Hand/Maschine und ohne Streumengen: Spalten, Blätter und Info exakt wie bisher', wieBisher(alt), JSON.stringify([kopf(alt, 'Einsätze'), kopf(alt, 'Je Objekt'), alt.map((x) => x.name)]));
+  check('ältere Datenbank (Feld fehlt ganz, Streumenge leer/Leerzeichen): wie bisher, nichts bricht',
+    wieBisher(XL.operationSheets({ org, properties: props, ops: ops.map(({ ausfuehrung, ...o }) => ({ ...o, grit_amount: o.grit_amount ? ' ' : o.grit_amount })), period, propertyId: null })));
+  check('Angabe nur bei einem STORNIERTEN Einsatz: keine Hand/Maschine-Spalten',
+    wieBisher(XL.operationSheets({ org, properties: props, ops: ohneAlles.map((o) => (o.canceled ? { ...o, ausfuehrung: 'hand', grit_amount: '5 kg' } : o)), period, propertyId: null })));
+  // nur Streumengen, keine Hand/Maschine: Spalten wie bisher, aber Blatt „Streumittel“
+  const nurStreu = XL.operationSheets({ org, properties: props, ops: ops.map((o) => ({ ...o, ausfuehrung: null })), period, propertyId: null });
+  check('nur Streumengen: Einzelliste und „Je Objekt“ wie bisher, Blatt „Streumittel“ + Info-Summen da',
+    gleich(kopf(nurStreu, 'Einsätze'), ALT_EINSAETZE) && gleich(kopf(nurStreu, 'Je Objekt'), ALT_JE_OBJEKT) && nurStreu.some((x) => x.name === 'Streumittel') &&
+      infoKeys(nurStreu).includes('Streumittel gesamt') && !infoKeys(nurStreu).includes('Stunden Hand'));
+  // nur Hand/Maschine (jeder gültige Einsatz mit Angabe, nur zwei Maßnahmen): keine Spalte „ohne Angabe“, nur Maßnahmen mit Stunden
+  const voll = ops.filter((o) => !o.canceled && o.ended_at).map((o, i) => ({ ...o, action: i % 2 ? 'cleared' : 'gritted', ausfuehrung: i % 3 ? 'maschine' : 'hand', grit_amount: null }));
+  const vs = XL.operationSheets({ org, properties: props, ops: voll, period, propertyId: null });
+  const joV = kopf(vs, 'Je Objekt');
+  check('alle mit Angabe: Std. Geräumt / Gestreut / Hand / Maschine — ohne „ohne Angabe“, ohne Maßnahmen ohne Stunden, kein Streumittel-Blatt',
+    gleich(joV.slice(joV.indexOf('Stunden'), joV.indexOf('Ohne Ende (ohne Stunden)')), ['Stunden', 'Std. Geräumt', 'Std. Gestreut', 'Std. Hand', 'Std. Maschine']) &&
+      !vs.some((x) => x.name === 'Streumittel') && !infoKeys(vs).includes('Stunden ohne Angabe') &&
+      vs.find((x) => x.name === 'Je Objekt').rows.every((r) => r.length === joV.length),
+    JSON.stringify(joV));
   check('alle Blätter: Zeilenlänge = Spaltenzahl (Tabellen)', sheets.filter((s) => s.table !== false).every((s) => s.rows.every((r) => r.length === s.columns.length)));
   check('Blatt-Reihenfolge: Einsätze, Je Objekt, Streumittel, Storniert, Info', gleich(sheets.map((s) => s.name), ['Einsätze', 'Je Objekt', 'Streumittel', 'Storniert', 'Info']), sheets.map((s) => s.name));
 }
@@ -290,18 +316,44 @@ console.log('\n[6] Speichern ohne Spalte (Rückfall)');
 console.log('\n[7] Quelltext-Wächter');
 {
   const opsSeite = lies('src/winterdex/pages/Operations.tsx');
-  check('CSV-Knopf neben dem Excel-Knopf', /<ExcelButton\s+onExport=\{exportExcel\}[\s\S]{0,200}\/>\s*<ExcelButton\s+onExport=\{exportCsv\}\s+label="CSV"/.test(opsSeite));
+  check('CSV-Knopf (klein, art="csv") direkt neben dem Excel-Knopf', /<ExcelButton\s+onExport=\{exportExcel\}[\s\S]{0,200}\/>\s*<ExcelButton\s+art="csv"\s+onExport=\{exportCsv\}/.test(opsSeite));
   check('CSV und Excel laden über exportDaten (Pro-Sperre requirePro gemeinsam)', /async function exportDaten[\s\S]{0,300}await requirePro\(client\);/.test(opsSeite) && /async function exportCsv\(\) \{\s+const \{ input, name \} = await exportDaten\(\);/.test(opsSeite) && /async function exportExcel\(\) \{\s+const \{ input, name \} = await exportDaten\(\);/.test(opsSeite));
-  check('Nachtragen: Feld „Ausführung“ nur bei vorhandener Spalte', opsSeite.includes('...(ausfState.data === true') && opsSeite.includes('ausfuehrung: leseAusfuehrung(v.ausfuehrung),'));
+  check('Nachtragen: Feld „Ausführung“ nur, wenn der Betrieb fragt UND die Spalte da ist', opsSeite.includes('...(ausfAbfragen === true && ausfState.data === true') && opsSeite.includes('const ausfAbfragen = useAusfuehrungAbfragen();') && opsSeite.includes('ausfuehrung: leseAusfuehrung(v.ausfuehrung),'));
   const erf = lies('src/winterdex/pages/EinsatzErfassen.tsx');
   check('Außendienst: Abschnitt „Ausführung (optional)“, abwählbar, Hinweis zwei Einsätze', erf.includes('Ausführung (optional)') && erf.includes("set({ ausfuehrung: form.ausfuehrung === a ? null : a })") && erf.includes('Beides gemacht? Dann zwei Einsätze anlegen – einen für Hand, einen für Maschine.'));
-  check('Außendienst: nur wenn die Spalte nicht sicher fehlt', erf.includes('const ausfZeigen = ausfDa === true || ausfDa === null;') && erf.includes('ausfuehrung: ausfZeigen ? leseAusfuehrung(form.ausfuehrung) : null,'));
+  check('Außendienst: nur wenn der Betrieb fragt und die Spalte nicht sicher fehlt (Prüfung abgeschlossen)', erf.includes('const ausfZeigen = ausfuehrungFragen(ausfAbfragen, ausfDa) && ausfDa !== undefined;') && erf.includes('const ausfAbfragen = useAusfuehrungAbfragen();') && erf.includes('ausfuehrung: ausfZeigen ? leseAusfuehrung(form.ausfuehrung) : null,'));
   check('Fahrten bleiben ohne Ausführung (formToRecord unverändert, route_run kennt die Spalte nicht)', !lies('src/winterdex/einsatz/amount.ts').includes('ausfuehrung') && !lies('src/winterdex/aussendienst/StreckeFahren.tsx').includes('ausfuehrung'));
   const be = lies('src/winterdex/einsatz/backend.ts');
   check('Außendienst-Senden: Rückfall Ausführung + GPS-Spalten', be.includes('let { error } = await insertMitAusfuehrung(ins, full);') && be.includes('({ error } = await insertMitAusfuehrung(ins, full));'));
   const api = lies('src/winterdex/api.ts');
   check('Listen laden ausfuehrung nur, wenn die Spalte da ist', api.includes("${ausf ? ', ausfuehrung' : ''}") && api.includes("columnExists(sb, 'operation', 'ausfuehrung')"));
   check('Anzeige: Einsatzliste, Objekt, Detail, PDF', ['src/winterdex/pages/Operations.tsx', 'src/winterdex/pages/PropertyDetail.tsx', 'src/winterdex/pages/OperationDetail.tsx', 'src/winterdex/report.ts'].every((f) => lies(f).includes('ausfuehrungText(op.ausfuehrung)')));
+}
+
+console.log('\n[8] Betriebs-Einstellung „Hand / Maschine abfragen“ + CSV-Baustein');
+{
+  const E = await web('src/winterdex/erfassung.ts');
+  check('Spalte fehlt / kein Betrieb → null (nie fragen)', E.ausfuehrungAbfragenVon(null) === null && E.ausfuehrungAbfragenVon({ id: 'o', name: 'x' }) === null);
+  check('Standard aus, nur echtes true = an', E.ausfuehrungAbfragenVon({ ausfuehrung_abfragen: false }) === false && E.ausfuehrungAbfragenVon({ ausfuehrung_abfragen: null }) === false && E.ausfuehrungAbfragenVon({ ausfuehrung_abfragen: 'true' }) === false && E.ausfuehrungAbfragenVon({ ausfuehrung_abfragen: true }) === true);
+  check('fragen nur bei an und Spalte nicht sicher fehlend',
+    E.ausfuehrungFragen(true, true) && E.ausfuehrungFragen(true, null) && !E.ausfuehrungFragen(true, false) && !E.ausfuehrungFragen(false, true) && !E.ausfuehrungFragen(null, true) && !E.ausfuehrungFragen(undefined, true));
+  check('Antwort {ok, an}', gleich(E.erfassungAntwort({ ok: true, an: true }, null), { art: 'ok', an: true }) && gleich(E.erfassungAntwort([{ ok: true, an: false }], null), { art: 'ok', an: false }));
+  check('Antwort keine_rechte → Text „Inhaber oder Verwalter“', E.erfassungAntwort({ fehler: 'keine_rechte' }, null).text === E.TEXT_ERFASSUNG_KEINE_RECHTE && /Inhaber oder Verwalter/.test(E.TEXT_ERFASSUNG_KEINE_RECHTE));
+  check('RPC fehlt (PGRST202 / 42883) → „fehlt“ (Hinweis Server-Update statt Fehler)', E.erfassungAntwort(null, { code: 'PGRST202', message: 'Could not find the function' }).art === 'fehlt' && E.erfassungAntwort(null, { code: '42883', message: 'x' }).art === 'fehlt');
+  check('Netz weg → Netz-Text; unerwartet → Fehler', /Verbindung/.test(E.erfassungAntwort(null, { message: 'Failed to fetch' }).text) && E.erfassungAntwort({ ok: true }, null).art === 'fehler');
+  check('Stand-Texte an/aus', /^An/.test(E.erfassungStand(true)) && /^Aus/.test(E.erfassungStand(false)) && /Server-Update/.test(E.TEXT_ERFASSUNG_SERVER_UPDATE));
+  const karte = lies('src/winterdex/ErfassungKarte.tsx');
+  check('Karte: nur Inhaber/Verwalter (darf), RPC set_ausfuehrung_abfragen, ohne Server gesperrt + Hinweis',
+    karte.includes('if (!darf) return null;') && karte.includes("client.rpc('set_ausfuehrung_abfragen', { p_org: orgId, p_an: !an })") && karte.includes('disabled={busy || ohneServer}') && karte.includes('{TEXT_ERFASSUNG_SERVER_UPDATE}') && karte.includes('merkeAusfuehrungAbfragen(orgId, r.an)'));
+  const team = lies('src/components/TeamPage.tsx');
+  check('Team-Seite: Karte direkt unter „Streumittel“, nur WinterDex, darf = canTeam', /<StreumittelKarte [^\n]*\/>\}\n\n\s*\{\/\*[^\n]*\*\/\}\n\s*\{app\.id === 'winterdex' && orgCtx && <ErfassungKarte client=\{client\} orgId=\{orgCtx\.org\.id\} darf=\{canTeam\} \/>\}/.test(team));
+  check('Außendienst lädt die Einstellung beim Zurückkehren still nach', lies('src/winterdex/aussendienst/Aussendienst.tsx').includes('useAusfuehrungAbfragenNachladen(nachladeClient, orgId);'));
+  const dl = lies('src/lib/csvDownload.ts');
+  check('CSV-Baustein: downloadCsv(name, blatt) = eine Zeile für jede Excel-Liste', /export function downloadCsv\(fileName: string, sheet: XlsxSheet, opts: \{ timeZone\?: string \} = \{\}\): void \{\n\s+saveCsvText\(fileName, sheetToCsv\(sheet, opts\)\);/.test(dl));
+  const btn = lies('src/components/ExcelButton.tsx');
+  check('ExcelButton art="csv": Text „CSV“, kleiner Knopf, eigenes Symbol, eigener Fehlertext',
+    btn.includes("label = art === 'csv' ? 'CSV' : 'Excel-Liste'") && btn.includes("className = art === 'csv' ? 'btn ghost small' : 'btn ghost'") && btn.includes('<FileText className="i" aria-hidden />') && btn.includes('Die CSV-Datei konnte nicht erstellt werden.'));
+  check('WinterDex speichert CSV über den Baustein', lies('src/winterdex/exportActions.ts').includes('saveCsvText(fileName, csv);'));
 }
 
 console.log(`\n${fail === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${fail} Fehler`);

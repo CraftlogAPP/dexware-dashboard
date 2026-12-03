@@ -1,6 +1,7 @@
 import { PRO_HOW } from '../winterdex/pro';
 import { GlaetteFruehwarnung } from '../winterdex/GlaetteFruehwarnung';
 import { StreumittelKarte } from '../winterdex/StreumittelKarte';
+import { ErfassungKarte } from '../winterdex/ErfassungKarte';
 import { PRO_UNKLAR, orgProStand } from '../lib/proStand';
 import { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
@@ -204,6 +205,9 @@ export function TeamPage() {
 
       {/* WinterDex: Streumittel ausblenden, die der Betrieb nicht verwendet (nur Inhaber + Verwalter; ohne Server-Update mit Hinweis) */}
       {app.id === 'winterdex' && orgCtx && <StreumittelKarte client={client} orgId={orgCtx.org.id} darf={canTeam} />}
+
+      {/* WinterDex: beim Erfassen „Hand / Maschine“ fragen (Standard aus; nur Inhaber + Verwalter; ohne Server-Update mit Hinweis) */}
+      {app.id === 'winterdex' && orgCtx && <ErfassungKarte client={client} orgId={orgCtx.org.id} darf={canTeam} />}
 
       {canTeam && team.data?.needsPro && (
         <div className="card" style={{ marginBottom: 18 }}>

@@ -1,20 +1,25 @@
 // Knopf „Excel-Liste“ — Baustein für alle App-Bereiche (Datei bauen: src/lib/xlsx.ts).
 // Kümmert sich um Warten, Doppelklick und Meldungen; die Seite liefert nur `onExport` (Daten laden + downloadXlsx).
 // Hinweise statt Fehler (z. B. „gehört zu Pro“, „Zeitraum wählen“): `throw new ExportNotice('…')` — erscheint blau.
+// CSV daneben (für Lohn-/Rechnungsprogramme): <ExcelButton art="csv" onExport={…} /> — kleiner, unauffälliger Knopf
+// „CSV“ mit derselben Logik; Datei mit einer Zeile über downloadCsv (lib/csvDownload.ts).
 
 import { useRef, useState, type ReactNode } from 'react';
-import { FileSpreadsheet } from 'lucide-react';
+import { FileSpreadsheet, FileText } from 'lucide-react';
 import { ExportNotice } from '../lib/xlsx';
 
 export function ExcelButton({
   onExport,
-  label = 'Excel-Liste',
+  art = 'excel',
+  label = art === 'csv' ? 'CSV' : 'Excel-Liste',
   title,
   disabled,
-  className = 'btn ghost',
+  className = art === 'csv' ? 'btn ghost small' : 'btn ghost',
   children,
 }: {
   onExport: () => Promise<void>;
+  /** „csv“: kleiner Zweitknopf neben der Excel-Liste (eigenes Symbol, Text „CSV“) */
+  art?: 'excel' | 'csv';
   label?: string;
   title?: string;
   disabled?: boolean;
@@ -35,7 +40,11 @@ export function ExcelButton({
       await onExport();
     } catch (e) {
       if (e instanceof ExportNotice) setMsg({ notice: true, text: e.message, link: e.link });
-      else setMsg({ notice: false, text: e instanceof Error ? e.message : 'Die Excel-Liste konnte nicht erstellt werden.' });
+      else
+        setMsg({
+          notice: false,
+          text: e instanceof Error ? e.message : art === 'csv' ? 'Die CSV-Datei konnte nicht erstellt werden.' : 'Die Excel-Liste konnte nicht erstellt werden.',
+        });
     } finally {
       running.current = false;
       setBusy(false);
@@ -45,7 +54,8 @@ export function ExcelButton({
   return (
     <>
       <button type="button" className={className} onClick={() => void run()} disabled={busy || disabled} title={title} aria-busy={busy}>
-        <FileSpreadsheet className="i" aria-hidden /> {busy ? 'Wird erstellt …' : label}
+        {art === 'csv' ? <FileText className="i" aria-hidden /> : <FileSpreadsheet className="i" aria-hidden />}{' '}
+        {busy ? 'Wird erstellt …' : label}
         {children}
       </button>
       {msg && (

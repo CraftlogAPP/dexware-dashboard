@@ -32,6 +32,8 @@ import { gratisArt } from '../gratisLage';
 import { nachTour } from '../tour';
 import { startStreumittel, streumittelZurAuswahl } from '../streumittel';
 import { useStreumittelAus } from '../einsatz/useStreumittel';
+import { useAusfuehrungAbfragen } from '../einsatz/useAusfuehrungAbfragen';
+import { ausfuehrungFragen } from '../erfassung';
 import {
   deleteDraft,
   draftKey,
@@ -69,8 +71,10 @@ function Erfassen({ propertyId }: { propertyId: string }) {
   const streumittelAus = useStreumittelAus();
   const [form, setForm] = useState<FormValues>(() => initialForm(getPerformerName(userId), startStreumittel(streumittelAus)));
   const [photos, setPhotos] = useState<string[]>([]);
-  // Ausführung Hand/Maschine (03.12.2026): nur zeigen, wenn die Datenbank die Spalte nicht sicher NICHT hat
+  // Ausführung Hand/Maschine (03.12.2026): nur wenn der Betrieb die Frage eingeschaltet hat (Team-Seite → Erfassung beim
+  // Einsatz, Standard aus — alle anderen sehen das Formular wie bisher) UND die Datenbank die Spalte nicht sicher NICHT hat
   // (undefined = Abfrage läuft → noch nicht zeigen; null = unklar/offline → zeigen, Speichern hat einen Rückfall)
+  const ausfAbfragen = useAusfuehrungAbfragen();
   const [ausfDa, setAusfDa] = useState<boolean | null | undefined>(be.ausfuehrungDa ? undefined : false);
   useEffect(() => {
     let alive = true;
@@ -79,7 +83,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
       alive = false;
     };
   }, [be]);
-  const ausfZeigen = ausfDa === true || ausfDa === null;
+  const ausfZeigen = ausfuehrungFragen(ausfAbfragen, ausfDa) && ausfDa !== undefined;
   const [weather, setWeather] = useState<WeatherSnapshot | null>(null);
   const weatherRef = useRef<WeatherSnapshot | null>(null);
   const weatherPromiseRef = useRef<Promise<unknown> | null>(null);
