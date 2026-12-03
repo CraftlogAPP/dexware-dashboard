@@ -106,7 +106,7 @@ export function EinzelKaufseite({
               {kuendigen && (
                 <>
                   <a href={kuendigen} target="_blank" rel="noreferrer">
-                    Vertrag hier kündigen
+                    Verträge hier kündigen
                   </a>
                   {' · '}
                 </>
