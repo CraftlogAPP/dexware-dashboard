@@ -349,11 +349,11 @@ const GUIDE_DEMO: GuideStand = {
     aktiv: 3,
     gesamt: 5,
     mitglieder: [
-      { name: 'inhaber@musterbetrieb.example', rolle: 'owner', status: 'aktiv' },
-      { name: 'verwaltung@musterbetrieb.example', rolle: 'admin', status: 'aktiv' },
-      { name: 'fahrer1@musterbetrieb.example', rolle: 'worker', status: 'aktiv' },
-      { name: 'fahrer2@musterbetrieb.example', rolle: 'worker', status: 'bekommt_keine' },
-      { name: 'fahrer3@musterbetrieb.example', rolle: 'worker', status: 'zustellung_fehlgeschlagen' },
+      { name: 'inhaber@musterbetrieb.example', rolle: 'owner', status: 'aktiv', nachts: true },
+      { name: 'verwaltung@musterbetrieb.example', rolle: 'admin', status: 'aktiv', nachts: true },
+      { name: 'fahrer1@musterbetrieb.example', rolle: 'worker', status: 'aktiv', nachts: false },
+      { name: 'fahrer2@musterbetrieb.example', rolle: 'worker', status: 'bekommt_keine', nachts: null },
+      { name: 'fahrer3@musterbetrieb.example', rolle: 'worker', status: 'zustellung_fehlgeschlagen', nachts: true },
     ],
   },
   mitteilungen: [

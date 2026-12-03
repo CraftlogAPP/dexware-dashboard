@@ -6,7 +6,9 @@
 // Je Betrieb gibt es nur die Uhrzeit der Frühwarnung (org.glaette_morgen_zeit, glaetteZeit.ts). Deshalb ruft das Dashboard
 // set_push_arten bewusst NICHT auf, sondern zeigt:
 //   · wetter_guide_geraete(p_org) — nur Inhaber/Verwalter: je Mitglied aktiv | bekommt_keine | zustellung_fehlgeschlagen
-//     (keine Uhrzeiten, keine Plattform, keine Tokens; „ausgeschaltet“ und „kein Handy“ werden nicht unterschieden)
+//     (keine Uhrzeiten, keine Plattform, keine Tokens; „ausgeschaltet“ und „kein Handy“ werden nicht unterschieden),
+//     seit NACHTRAG-NACHTS-WECKEN (03.12.2026) je Mitglied „nachts“: weckt WinterDex diese Person nachts? (Schalter
+//     „Nachts wecken“ in der App; true/false, null = kein Handy) — fehlt das Feld (älterer Server), steht nichts da
 //   · die letzten 10 Mitteilungen aus wetter_push — nur die freigegebenen Spalten (select('*') scheitert absichtlich)
 // Fehlt der Nachtrag (NACHTRAG-WETTER-GUIDE), bleibt die Karte wie bisher (nur Uhrzeit).
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -17,7 +19,8 @@ export interface GuideGeraete {
   pro: boolean;
   aktiv: number;
   gesamt: number;
-  mitglieder: Array<{ name: string; rolle: string; status: GeraetStatus }>;
+  /** nachts: weckt WinterDex diese Person nachts („Nachts wecken“)? null = kein Handy bzw. älterer Server (dann keine Angabe) */
+  mitglieder: Array<{ name: string; rolle: string; status: GeraetStatus; nachts: boolean | null }>;
 }
 export interface GuideMitteilung {
   id: number;
@@ -58,6 +61,7 @@ export function geraeteLesen(x: unknown): GuideGeraete | null {
         name: typeof m.name === 'string' ? m.name : '—',
         rolle: typeof m.rolle === 'string' ? m.rolle : 'worker',
         status: (GERAET_STATUS as readonly unknown[]).includes(m.status) ? (m.status as GeraetStatus) : 'bekommt_keine',
+        nachts: typeof m.nachts === 'boolean' ? m.nachts : null,
       })),
   };
 }
@@ -162,6 +166,12 @@ export const ARTEN_HINWEIS =
 /** „Bekommt keine“ unterscheidet bewusst nicht zwischen „kein Handy“ und „ausgeschaltet“ */
 export const GERAETE_HINWEIS =
   '„Bekommt keine“ heißt: kein Handy angemeldet oder Mitteilungen auf dem Handy ausgeschaltet. Mehr zeigt WinterDex bewusst nicht (keine Uhrzeiten, kein „gelesen“).';
+
+/** „Nachts wecken“ (03.12.2026): was „weckt nachts: nein“ bedeutet — die Person stellt das selbst in der App ein */
+export const NACHTS_HINWEIS =
+  '„Weckt nachts: nein“ heißt: Die Person hat in der App „Nachts wecken“ ausgeschaltet. Glätte-Warnungen kommen bei ihr nachts still und sind am Morgen da – im Ernstfall bitte anrufen.';
+/** Wort je Mitglied; null → nichts anzeigen */
+export const nachtsWort = (n: boolean | null): string | null => (n === null ? null : n ? 'weckt nachts: ja' : 'weckt nachts: nein');
 
 export type Bewertung = 'nicht' | 'betriebsvereinbarung';
 
