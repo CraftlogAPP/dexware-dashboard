@@ -5,11 +5,11 @@ import { gratisArt, type GratisArt } from '../gratisLage';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
-import { addOperation, cancelOperation, fetchOperations, fetchOperationsAll, fetchProperties } from '../api';
+import { addOperation, ausfuehrungSpalte, cancelOperation, fetchOperations, fetchOperationsAll, fetchProperties } from '../api';
 import { ExcelButton } from '../../components/ExcelButton';
 import { ExportNotice } from '../../lib/xlsx';
-import { checkPeriod, requirePro, saveSheets } from '../exportActions';
-import { operationSheets, periodLabel } from '../exportLists';
+import { checkPeriod, requirePro, saveCsv, saveSheets } from '../exportActions';
+import { operationCsv, operationSheets, periodLabel, type OperationExportInput } from '../exportLists';
 import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
 import { ActionBadge, LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import {
@@ -22,7 +22,7 @@ import {
 } from '../../components/form';
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { gritLabel, propertyNameMap, quelleFuer, weatherLabel } from '../labels';
-import { ACTION_LABELS, type Operation, type OperationAction } from '../types';
+import { ACTION_LABELS, AUSFUEHRUNG_LABELS, AUSFUEHRUNGEN, ausfuehrungText, leseAusfuehrung, type Operation, type OperationAction } from '../types';
 import { nachtragBeispiel } from '../streumittel';
 import { useStreumittelAus } from '../einsatz/useStreumittel';
 
@@ -52,6 +52,8 @@ export function Operations() {
 
   // Objektliste ändert sich durch Filter nicht — einmal laden, nicht pro Filterwechsel.
   const propsState = useAsync(() => fetchProperties(client), [client]);
+  // Feld „Ausführung“ beim Nachtragen nur, wenn die Datenbank die Spalte hat (NACHTRAG-AUSFUEHRUNG-2026-12-03)
+  const ausfState = useAsync(() => ausfuehrungSpalte(client), [client]);
 
   const opsState = useAsync<Operation[]>(
     () =>
@@ -82,6 +84,7 @@ export function Operations() {
         grit_amount: orNull(v.grit_amount),
         notes: orNull(v.notes),
         performer_name: orNull(v.performer_name),
+        ausfuehrung: leseAusfuehrung(v.ausfuehrung),
         id: neuId ?? undefined,
       });
     } catch (e) {
@@ -94,8 +97,8 @@ export function Operations() {
     opsState.reload();
   }
 
-  /** Excel-Liste zum Abrechnen: alle Einsätze im gewählten Zeitraum (auch über 500), Summen je Objekt, Stornos getrennt. */
-  async function exportExcel() {
+  /** Daten für Excel und CSV: alle Einsätze im gewählten Zeitraum (auch über 500) — Pro wie bisher (Server-Auskunft). */
+  async function exportDaten(): Promise<{ input: OperationExportInput; name: string }> {
     if (!org) throw new Error('Betrieb nicht geladen.');
     const period = checkPeriod(from, to);
     await requirePro(client);
@@ -107,11 +110,22 @@ export function Operations() {
     const one = propertyId ? properties.find((p) => p.id === propertyId)?.name : undefined;
     // Wetterverlauf je Einsatz (Kurzsatz + Wetter-Prüfcode), höchstens 20 s — die Liste entsteht immer
     const wetter = wetterMap(await ladeWetterMitFrist(client, 'operation', ops.map((o) => o.id), 20000));
-    await saveSheets(
-      `WinterDex_Einsaetze_${one ? `${one}_` : ''}${period.from}_bis_${period.to}`,
-      `WinterDex Einsatzliste ${periodLabel(period)}`,
-      operationSheets({ org: org.org, properties, ops, period, propertyId: propertyId || null, wetter }),
-    );
+    return {
+      input: { org: org.org, properties, ops, period, propertyId: propertyId || null, wetter },
+      name: `WinterDex_Einsaetze_${one ? `${one}_` : ''}${period.from}_bis_${period.to}`,
+    };
+  }
+
+  /** Excel-Liste zum Abrechnen: Einzelliste, Summen je Objekt (Stunden je Maßnahme, Hand/Maschine), Streumittel, Stornos getrennt. */
+  async function exportExcel() {
+    const { input, name } = await exportDaten();
+    await saveSheets(name, `WinterDex Einsatzliste ${periodLabel(input.period)}`, operationSheets(input));
+  }
+
+  /** Dieselbe Einzelliste als CSV (Semikolon, Dezimalkomma, UTF-8) — für Lohn- und Rechnungsprogramme. */
+  async function exportCsv() {
+    const { input, name } = await exportDaten();
+    saveCsv(name, operationCsv(input));
   }
 
   async function onCancel(v: FormValues) {
@@ -186,6 +200,17 @@ export function Operations() {
             },
             { key: 'grit_material', label: 'Streumittel', placeholder: nachtragBeispiel(streumittelAus) },
             { key: 'grit_amount', label: 'Streumenge', placeholder: 'z. B. 20 kg' },
+            ...(ausfState.data === true
+              ? [
+                  {
+                    key: 'ausfuehrung',
+                    label: 'Ausführung',
+                    kind: 'select' as const,
+                    options: AUSFUEHRUNGEN.map((a) => ({ value: a, label: AUSFUEHRUNG_LABELS[a] })),
+                    hint: 'Beides gemacht? Dann zwei Einsätze nachtragen – einen für Hand, einen für Maschine.',
+                  },
+                ]
+              : []),
             { key: 'performer_name', label: 'Durchgeführt von' },
             { key: 'notes', label: 'Notizen', kind: 'textarea' },
           ]}
@@ -217,6 +242,11 @@ export function Operations() {
           <ExcelButton
             onExport={exportExcel}
             title="Alle Einsätze im gewählten Zeitraum als Excel-Datei: zum Abrechnen, mit Summen je Objekt (Pro)"
+          />
+          <ExcelButton
+            onExport={exportCsv}
+            label="CSV"
+            title="Dieselbe Einsatzliste als CSV-Datei (Semikolon, Dezimalkomma) — zum Einlesen in Lohn- oder Rechnungsprogramme (Pro)"
           />
         </div>
       </div>
@@ -263,6 +293,7 @@ export function Operations() {
                         <td className="wrap">{names.get(op.property_id) ?? '—'}</td>
                         <td>
                           <ActionBadge action={op.action} canceled={op.canceled} />
+                          {ausfuehrungText(op.ausfuehrung) && <div className="muted small">{ausfuehrungText(op.ausfuehrung)}</div>}
                         </td>
                         <td className="muted">
                           {gritLabel(op.grit_material, op.grit_amount)}

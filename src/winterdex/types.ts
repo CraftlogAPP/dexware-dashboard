@@ -91,6 +91,8 @@ export interface Operation {
   entry_hash?: string | null;
   /** vom Server gesetzt (seit 21.11.2026): kein GPS-Beginn und Eingang mehr als 15 Min. nach dem Ende; fehlt in älteren Datenbanken */
   nachgetragen?: boolean | null;
+  /** Hand oder Maschine (NACHTRAG-AUSFUEHRUNG-2026-12-03, seit 03.12.2026); null = nicht angegeben; fehlt in älteren Datenbanken */
+  ausfuehrung?: Ausfuehrung | null;
   action: OperationAction;
   grit_material: string | null;
   grit_amount: string | null;
@@ -109,6 +111,20 @@ export interface OperationWithPhotos extends Operation {
   /** Zahl der gespeicherten Fotos (vor dem Signieren) — im Bericht wird die WIRKLICHE Zahl genannt, auch wenn ein Foto fehlt */
   photo_total?: number;
 }
+
+/** Ausführung eines Objekt-Einsatzes — für die Abrechnung mit Gerätezuschlag (eine Auswahl je Einsatz, optional). */
+export type Ausfuehrung = 'hand' | 'maschine';
+export const AUSFUEHRUNGEN: Ausfuehrung[] = ['hand', 'maschine'];
+export const AUSFUEHRUNG_LABELS: Record<Ausfuehrung, string> = { hand: 'Hand', maschine: 'Maschine' };
+/** Nur die zwei bekannten Werte — alles andere = nicht angegeben. */
+export const leseAusfuehrung = (v: unknown): Ausfuehrung | null => (v === 'hand' || v === 'maschine' ? v : null);
+/** „Hand“ / „Maschine“ / '' */
+export const ausfuehrungText = (v: unknown): string => {
+  const a = leseAusfuehrung(v);
+  return a ? AUSFUEHRUNG_LABELS[a] : '';
+};
+/** Kennt die Datenbank die Spalte nicht, geht die Angabe in die Notiz (wie die App). */
+export const ausfuehrungNotiz = (a: Ausfuehrung) => `[Ausführung: ${AUSFUEHRUNG_LABELS[a]}]`;
 
 export const ACTION_LABELS: Record<OperationAction, string> = {
   cleared: 'Geräumt',

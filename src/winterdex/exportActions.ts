@@ -1,6 +1,7 @@
 // WinterDex — gemeinsame Schritte der Excel-Knöpfe (Einsätze, Strecken, Strecke, Objekte).
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { downloadXlsx, ExportNotice, type XlsxSheet } from '../lib/xlsx';
+import { downloadBytes, downloadXlsx, ExportNotice, safeFileName, type XlsxSheet } from '../lib/xlsx';
+import { CSV_MIME } from '../lib/csv';
 import { EXPORT_TZ, type ExportPeriod } from './exportLists';
 import { fetchOrgPro, PRO_HOW, PRO_MAILTO } from './pro';
 
@@ -18,6 +19,11 @@ export async function requirePro(sb: SupabaseClient): Promise<void> {
     href: PRO_MAILTO,
     label: 'E-Mail schreiben',
   });
+}
+
+/** CSV-Datei speichern (Text mit BOM aus lib/csv) — Name ohne Endung. */
+export function saveCsv(fileName: string, csv: string): void {
+  downloadBytes(`${safeFileName(fileName)}.csv`, new TextEncoder().encode(csv), CSV_MIME);
 }
 
 /** Datei speichern — Name ohne Endung, z. B. „WinterDex_Einsaetze_2026-11-01_bis_2026-11-22“. */

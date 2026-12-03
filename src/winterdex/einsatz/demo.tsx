@@ -89,6 +89,7 @@ function createBackend(netz: () => Netz, log: (line: string) => void): EinsatzBa
       await gate();
       log(`Foto ${path} (${Math.round(blob.size / 1024)} KB, ${blob.type})`);
     },
+    ausfuehrungDa: async () => true,
     async insertOperation(row, photoUrls) {
       await gate();
       if (netz() === 'nein') throw Object.assign(new Error('new row violates row-level security policy for table "operation"'), { code: '42501' });

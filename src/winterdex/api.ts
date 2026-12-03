@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { signPhotos } from '../lib/photos';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import { readableDbError } from '../lib/orgApi';
-import type { DutyTimes, Operation, OperationWithPhotos, Property } from './types';
+import { ausfuehrungNotiz, type Ausfuehrung, type DutyTimes, type Operation, type OperationWithPhotos, type Property } from './types';
 import { aktivNachTour } from './tour';
 
 // Spaltenliste für Einsätze OHNE photo_urls (Base64-Fotos, nur im Detail laden!)
@@ -17,14 +17,51 @@ let gpsProof: boolean | null = null;
 // Kennzeichen „nachgetragen“ vom Server (NACHTRAG-PRUEFUNG-2026-11-21.sql: kein GPS-Beginn und Eingang mehr als 15 Min.
 // nach dem Ende). Nur mitladen, wenn die Datenbank die Spalte schon hat — sonst schlüge jede Abfrage fehl.
 let nachtragCol: boolean | null = null;
+// Ausführung Hand/Maschine (NACHTRAG-AUSFUEHRUNG-2026-12-03.sql) — wie „nachgetragen“ nur mitladen, wenn die Spalte da ist
+let ausfCol: boolean | null = null;
 async function opCols(sb: SupabaseClient): Promise<string> {
-  const [proof, nachtrag] = await Promise.all([
+  const [proof, nachtrag, ausf] = await Promise.all([
     gpsProof === null ? columnExists(sb, 'operation', 'entry_hash') : gpsProof,
     nachtragCol === null ? columnExists(sb, 'operation', 'nachgetragen') : nachtragCol,
+    ausfuehrungSpalte(sb),
   ]);
   if (gpsProof === null) gpsProof = proof !== false; // wie bisher: nur „Spalte fehlt“ schaltet ab
   nachtragCol = nachtrag; // unklar (Netz) → diesmal ohne, beim nächsten Mal erneut fragen
-  return `${gpsProof ? `${OPERATION_COLS}, ${GPS_PROOF_COLS}` : OPERATION_COLS}${nachtrag ? ', nachgetragen' : ''}`;
+  return `${gpsProof ? `${OPERATION_COLS}, ${GPS_PROOF_COLS}` : OPERATION_COLS}${nachtrag ? ', nachgetragen' : ''}${ausf ? ', ausfuehrung' : ''}`;
+}
+
+/**
+ * Kennt die Datenbank operation.ausfuehrung? true/false je Sitzung gemerkt; null = unklar (Netz) → beim nächsten Mal
+ * erneut fragen. Formulare zeigen das Feld nur bei true.
+ */
+export async function ausfuehrungSpalte(sb: SupabaseClient): Promise<boolean | null> {
+  if (ausfCol !== null) return ausfCol;
+  const da = await columnExists(sb, 'operation', 'ausfuehrung');
+  ausfCol = da;
+  return da;
+}
+/** Einsatz mit Angabe gescheitert, weil die Spalte fehlt (PostgREST PGRST204 / Postgres 42703)? */
+export const ausfuehrungFehlt = (e: { code?: string; message?: string } | null | undefined): boolean =>
+  !!e && (e.code === '42703' || e.code === 'PGRST204' || /does not exist|could not find/i.test(e.message ?? '')) && /ausfuehrung/.test(e.message ?? '');
+
+/**
+ * Einsatz-Zeile einfügen; mit Angabe Hand/Maschine und Datenbank ohne die Spalte: ohne sie erneut, Angabe in die Notiz
+ * (der Einsatz ist danach unveränderlich — so geht sie nicht verloren). Gibt den Fehler des letzten Versuchs zurück.
+ */
+export async function insertMitAusfuehrung(
+  insert: (row: Record<string, unknown>) => PromiseLike<{ error: { code?: string; message: string } | null }>,
+  row: Record<string, unknown>,
+): Promise<{ error: { code?: string; message: string } | null; row: Record<string, unknown> }> {
+  const a = row.ausfuehrung as Ausfuehrung | null | undefined;
+  if (!a) delete row.ausfuehrung; // ohne Angabe: Zeile genau wie bisher
+  let { error } = await insert(row);
+  if (a && ausfuehrungFehlt(error)) {
+    ausfCol = false;
+    delete row.ausfuehrung;
+    row.notes = [row.notes, ausfuehrungNotiz(a)].filter(Boolean).join(' ');
+    ({ error } = await insert(row));
+  } else if (a && !error) ausfCol = true;
+  return { error, row };
 }
 
 /** Hat die Datenbank diese Spalte? null = unklar (z. B. kein Netz). */
@@ -254,6 +291,8 @@ export interface OperationInput {
   grit_amount: string | null;
   notes: string | null;
   performer_name: string | null;
+  /** Hand/Maschine (optional); nur gesendet, wenn angegeben */
+  ausfuehrung?: Ausfuehrung | null;
   /** feste Kennung je Formular (Regel 1 zu Fund 45): ein zweites „Speichern“ nach verlorener Antwort legt nichts doppelt an */
   id?: string;
 }
@@ -265,7 +304,7 @@ export async function addOperation(
   userId: string,
   input: OperationInput,
 ): Promise<void> {
-  const { error } = await sb.from('operation').insert({
+  const { error } = await insertMitAusfuehrung((row) => sb.from('operation').insert(row), {
     id: input.id ?? crypto.randomUUID(),
     org_id: orgId,
     property_id: input.property_id,
@@ -283,6 +322,7 @@ export async function addOperation(
     performed_by: userId,
     performer_name: input.performer_name,
     created_at: new Date().toISOString(),
+    ausfuehrung: input.ausfuehrung ?? null,
   });
   // 23505 mit fester Kennung = der erste Versuch ist schon angekommen (nur die Antwort ging verloren) → gespeichert
   if (error && !(input.id && error.code === '23505')) fail('Einsatz konnte nicht gespeichert werden', error);

@@ -8,6 +8,9 @@
 //   3. „Storniert“ mit Grund (nur wenn es Stornos gibt) — append-only bleibt nachvollziehbar
 //   4. „Info“: Betrieb, Filter, Zeitraum, Stand, Hinweis „kein Nachweis“
 // Stunden: je Zeile auf 2 Stellen gerundet, Summen aus den gerundeten Zeilen (Excel-Summe = Summe im Blatt).
+// Monatsbericht (Kundenwunsch 03.12.2026): „Je Objekt“ zusätzlich Stunden je Maßnahme und — sobald im Zeitraum angegeben —
+// Stunden Hand / Maschine / ohne Angabe; eigenes Blatt „Streumittel“ (Summen je Objekt und Sorte, nur gleiche Einheiten,
+// g/m² nie summiert, nicht lesbare Mengen gezählt, streumenge.ts); Einzelliste mit Spalte „Ausführung“ — auch als CSV.
 
 import { excelSerial, type XlsxCell, type XlsxSheet, type XlsxValue } from '../lib/xlsx';
 import { fmtDateTime } from '../lib/format';
@@ -16,7 +19,10 @@ import { GPS_WEAK_M } from './einsatz/gps';
 import { quelleFuer, weatherLabel } from './labels';
 import { excelWetter, herkunftText, quellenTexte, wetterImBericht, type WetterBeleg, type WetterInfo } from './wetterBeleg';
 import type { RunMeta } from './routes';
-import { ACTION_LABELS, type Operation, type OperationAction, type Property } from './types';
+import { ACTION_LABELS, ausfuehrungText, leseAusfuehrung, type Operation, type OperationAction, type Property } from './types';
+import { STREUMITTEL } from './streumittel';
+import { streuGesamt, streuHinweis, streuKurz, streuSummen } from './streumenge';
+import { sheetToCsv } from '../lib/csv';
 
 export const EXPORT_TZ = 'Europe/Berlin';
 
@@ -124,6 +130,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       p?.address ?? null,
       p?.customer_name ?? null,
       ACTION_LABELS[op.action] ?? op.action,
+      ausfuehrungText(op.ausfuehrung) || null,
       op.grit_material,
       op.grit_amount,
       op.performer_name,
@@ -141,6 +148,12 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
     count: number;
     by: Record<OperationAction, number>;
     hours: number;
+    /** Stunden je Maßnahme (aus den gerundeten Zeilen) */
+    hoursBy: Record<OperationAction, number>;
+    /** Stunden je Ausführung (aus den gerundeten Zeilen) */
+    hoursHand: number;
+    hoursMaschine: number;
+    hoursOhne: number;
     noEnd: number;
     first: string | null;
     last: string | null;
@@ -150,7 +163,20 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
   const sumOf = (id: string) => {
     let s = sums.get(id);
     if (!s) {
-      s = { id, count: 0, by: { cleared: 0, gritted: 0, cleared_gritted: 0, checked_no_action: 0 }, hours: 0, noEnd: 0, first: null, last: null, canceled: 0 };
+      s = {
+        id,
+        count: 0,
+        by: { cleared: 0, gritted: 0, cleared_gritted: 0, checked_no_action: 0 },
+        hours: 0,
+        hoursBy: { cleared: 0, gritted: 0, cleared_gritted: 0, checked_no_action: 0 },
+        hoursHand: 0,
+        hoursMaschine: 0,
+        hoursOhne: 0,
+        noEnd: 0,
+        first: null,
+        last: null,
+        canceled: 0,
+      };
       sums.set(id, s);
     }
     return s;
@@ -166,12 +192,21 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
     if (op.action in s.by) s.by[op.action]++;
     const h = hoursBetween(op.started_at, op.ended_at);
     if (h === null) s.noEnd++;
-    else s.hours = round2(s.hours + h);
+    else {
+      s.hours = round2(s.hours + h);
+      if (op.action in s.hoursBy) s.hoursBy[op.action] = round2(s.hoursBy[op.action] + h);
+      const a = leseAusfuehrung(op.ausfuehrung);
+      if (a === 'hand') s.hoursHand = round2(s.hoursHand + h);
+      else if (a === 'maschine') s.hoursMaschine = round2(s.hoursMaschine + h);
+      else s.hoursOhne = round2(s.hoursOhne + h);
+    }
     s.first ??= op.started_at;
     s.last = op.started_at;
   }
   for (const op of canceled) sumOf(op.property_id).canceled++;
-  const sumRows = [...sums.values()]
+  // Spalten Hand/Maschine nur, wenn im Zeitraum mindestens ein Einsatz eine Angabe hat (sonst Liste wie bisher)
+  const mitAusf = ops.some((o) => leseAusfuehrung(o.ausfuehrung));
+  const sumSorted = [...sums.values()]
     .map((s) => ({ s, p: props.get(s.id) }))
     .sort(
       (a, b) =>
@@ -179,8 +214,8 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
         Number(!a.p?.customer_name) - Number(!b.p?.customer_name) ||
         cmpText(a.p?.customer_name ?? '', b.p?.customer_name ?? '') ||
         cmpText(a.p?.name ?? gone, b.p?.name ?? gone),
-    )
-    .map(({ s, p }) => [
+    );
+  const sumRows = sumSorted.map(({ s, p }) => [
       p?.name ?? gone,
       p?.address ?? null,
       p?.customer_name ?? null,
@@ -190,6 +225,11 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       s.by.cleared_gritted,
       s.by.checked_no_action,
       s.hours,
+      s.hoursBy.cleared,
+      s.hoursBy.gritted,
+      s.hoursBy.cleared_gritted,
+      s.hoursBy.checked_no_action,
+      ...(mitAusf ? [s.hoursHand, s.hoursMaschine, s.hoursOhne] : []),
       s.noEnd,
       s.first,
       s.last,
@@ -197,6 +237,13 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
     ]);
 
   const totalHours = round2(valid.reduce((a, o) => a + (hoursBetween(o.started_at, o.ended_at) ?? 0), 0));
+  const hoursOf = (pred: (o: Operation) => boolean) =>
+    round2(valid.filter(pred).reduce((a, o) => a + (hoursBetween(o.started_at, o.ended_at) ?? 0), 0));
+
+  // Streumittel je Objekt und Sorte (Stornos nie) — Objekte in derselben Reihenfolge wie „Je Objekt“
+  const streu = streuSummen(valid, sumSorted.map(({ s }) => s.id), STREUMITTEL);
+  const streuAlle = streuGesamt(streu, STREUMITTEL);
+
   const sheets: XlsxSheet[] = [
     {
       name: 'Einsätze',
@@ -209,6 +256,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
         { header: 'Adresse' },
         { header: 'Auftraggeber' },
         { header: 'Maßnahme' },
+        { header: 'Ausführung' },
         { header: 'Streumittel' },
         { header: 'Streumenge' },
         { header: 'Durchgeführt von' },
@@ -232,6 +280,17 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
         { header: 'Geräumt + gestreut', kind: 'int' },
         { header: 'Kontrolliert, keine Maßnahme', kind: 'int' },
         { header: 'Stunden', kind: 'dec2' },
+        { header: 'Std. Geräumt', kind: 'dec2' },
+        { header: 'Std. Gestreut', kind: 'dec2' },
+        { header: 'Std. Geräumt + gestreut', kind: 'dec2' },
+        { header: 'Std. Kontrolliert', kind: 'dec2' },
+        ...(mitAusf
+          ? ([
+              { header: 'Std. Hand', kind: 'dec2' },
+              { header: 'Std. Maschine', kind: 'dec2' },
+              { header: 'Std. ohne Angabe (Hand/Maschine)', kind: 'dec2' },
+            ] as const)
+          : []),
         { header: 'Ohne Ende (ohne Stunden)', kind: 'int' },
         { header: 'Erster Einsatz', kind: 'datetime' },
         { header: 'Letzter Einsatz', kind: 'datetime' },
@@ -240,6 +299,34 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       rows: sumRows,
     },
   ];
+  if (streu.length) {
+    sheets.push({
+      name: 'Streumittel',
+      columns: [
+        { header: 'Objekt' },
+        { header: 'Adresse' },
+        { header: 'Auftraggeber' },
+        { header: 'Streumittel' },
+        { header: 'Menge', kind: 'num' },
+        { header: 'Einheit' },
+        { header: 'Einsätze', kind: 'int' },
+        { header: 'Hinweis', width: 60 },
+      ],
+      rows: streu.map((s) => {
+        const p = props.get(s.propertyId);
+        return [
+          p?.name ?? gone,
+          p?.address ?? null,
+          p?.customer_name ?? null,
+          s.material,
+          s.menge,
+          s.art === 'kg' ? 'kg' : s.art === 'l' ? 'Liter' : s.art === 'g/m²' ? 'g/m²' : null,
+          s.einsaetze,
+          streuHinweis(s) || null,
+        ];
+      }),
+    });
+  }
   if (canceled.length) {
     sheets.push({
       name: 'Storniert',
@@ -273,15 +360,38 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       ['Erstellt', created()],
       ['Einsätze', { v: valid.length, kind: 'int' }],
       ['Stunden gesamt', { v: totalHours, kind: 'dec2' }],
+      ...(mitAusf
+        ? ([
+            ['Stunden Hand', { v: hoursOf((o) => leseAusfuehrung(o.ausfuehrung) === 'hand'), kind: 'dec2' }],
+            ['Stunden Maschine', { v: hoursOf((o) => leseAusfuehrung(o.ausfuehrung) === 'maschine'), kind: 'dec2' }],
+            ['Stunden ohne Angabe', { v: hoursOf((o) => !leseAusfuehrung(o.ausfuehrung)), kind: 'dec2' }],
+          ] as [string, XlsxCell][])
+        : []),
       ['Storniert', canceled.length ? `${canceled.length} (eigenes Blatt „Storniert“, nicht in den Summen)` : 'keine'],
+      ...streuAlle.map((s, i): [string, XlsxValue] => [i === 0 ? 'Streumittel gesamt' : ' ', `${s.material}: ${streuKurz(s)}`]),
       ['', null],
       ['Hinweis', EXPORT_NOTE],
       ['Zeiten', TIME_NOTE],
+      ...(mitAusf ? ([['Hand / Maschine', AUSF_NOTE]] as [string, XlsxValue][]) : []),
+      ...(streu.length ? ([['Streumittel', STREU_NOTE]] as [string, XlsxValue][]) : []),
       ['Wetter', quelleFuer(ops.map((o) => o.weather))],
       ...wetterInfo(input.wetter, valid),
     ]),
   );
   return sheets;
+}
+
+const AUSF_NOTE =
+  'Stunden Hand / Maschine / ohne Angabe nach der Angabe „Ausführung“ je Einsatz (wer beides macht, legt zwei Einsätze an). Zusammen ergeben sie die Stunden des Objekts.';
+const STREU_NOTE =
+  'Blatt „Streumittel“: Mengen je Objekt und Sorte, summiert nur bei gleicher Einheit (kg, Liter; t und g in kg umgerechnet). Angaben je m² (g/m²) werden nicht summiert. Nicht lesbare Mengen und Einsätze ohne Menge sind gezählt und ausgewiesen.';
+
+/**
+ * Einzelliste (Blatt „Einsätze“) als CSV: Semikolon, UTF-8 mit BOM, Dezimalkomma, Datum TT.MM.JJJJ, Zeiten in Ortszeit
+ * (EXPORT_TZ) — gleiche Zeilen und Spalten wie in Excel, Stornos nicht enthalten.
+ */
+export function operationCsv(input: OperationExportInput): string {
+  return sheetToCsv(operationSheets(input)[0], { timeZone: EXPORT_TZ });
 }
 
 // ---------------------------------------------------------------------------- Strecken-Fahrten

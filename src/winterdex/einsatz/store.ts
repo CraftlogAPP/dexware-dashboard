@@ -8,7 +8,7 @@
 // Anzeigen und das minütliche Nachsenden laden damit keine Fotos mehr — die kommen erst beim Hochladen, Eintrag für
 // Eintrag. Ältere Einträge mit eingebetteten Fotos werden weiter gelesen und beim nächsten Speichern umgezogen.
 
-import type { OperationAction, WeatherSnapshot } from '../types';
+import type { Ausfuehrung, OperationAction, WeatherSnapshot } from '../types';
 import type { OperationRow } from './backend';
 import type { RejectInfo } from '../../lib/retryLater';
 
@@ -29,6 +29,8 @@ export interface FormValues {
   unitTouched: boolean;
   performerName: string;
   notes: string;
+  /** Hand/Maschine — nur beim Objekt-Einsatz (nicht bei Fahrten); ältere Entwürfe ohne = nicht angegeben */
+  ausfuehrung?: Ausfuehrung | null;
 }
 
 /** Angefangener Einsatz an einem Objekt. */

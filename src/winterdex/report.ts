@@ -9,6 +9,7 @@ import { nachweisZone, zonenHinweis } from './nachweisZeit';
 import { WETTER_PDF_STYLE, wetterAnhangHtml, wetterZelleHtml, type WetterBeleg, type WetterInfo } from './wetterBeleg';
 import {
   ACTION_LABELS,
+  ausfuehrungText,
   LEGAL_BASIS,
   type OperationWithPhotos,
   type Property,
@@ -102,7 +103,7 @@ export function einsatzTabelle(ops: OperationWithPhotos[], ohneFotoAnhang = fals
           : '') + (op.nachgetragen ? '<div style="color:#B91C1C;font-weight:700">Nachgetragen*</div>' : '');
       return `<tr class="${op.canceled ? 'canceled' : ''}">
         <td>${time}${proof}</td>
-        <td>${action}${op.notes?.trim() ? `<div style="font-size:10px">Notiz: ${esc(op.notes.trim())}</div>` : ''}</td>
+        <td>${action}${ausfuehrungText(op.ausfuehrung) ? `<div style="font-size:10px">Ausführung: ${esc(ausfuehrungText(op.ausfuehrung))}</div>` : ''}${op.notes?.trim() ? `<div style="font-size:10px">Notiz: ${esc(op.notes.trim())}</div>` : ''}</td>
         <td>${grit}</td>
         <td>${wetterZelleHtml(wetter?.get(op.id), 'operation', op.weather, { canceled: op.canceled, tz: timeZone }) ?? esc(weatherLabel(op.weather))}</td>
         <td class="small">${gpsProofCell(op, timeZone)}</td>

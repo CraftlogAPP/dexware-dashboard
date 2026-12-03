@@ -8,7 +8,7 @@ import { ActionBadge, LoadGuard, StatusBadge, useAsync } from '../../components/
 import { fmtDateTime, gpsLabel } from '../../lib/format';
 import { gritLabel, quelleFuer, weatherLabel } from '../labels';
 import { PropertyDialog } from '../dialogs';
-import type { Operation, Property } from '../types';
+import { ausfuehrungText, type Operation, type Property } from '../types';
 import { dutyLabel } from './Properties';
 import { KundenLinkKarte } from '../KundenLinkKarte';
 
@@ -136,6 +136,7 @@ export function PropertyDetail() {
                         </td>
                         <td>
                           <ActionBadge action={op.action} canceled={op.canceled} />
+                          {ausfuehrungText(op.ausfuehrung) && <div className="muted small">{ausfuehrungText(op.ausfuehrung)}</div>}
                         </td>
                         <td className="muted">
                           {gritLabel(op.grit_material, op.grit_amount)}
