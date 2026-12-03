@@ -4,6 +4,7 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, num, orNull, s } from '../../components/form';
 import { fmtDate, fmtNum } from '../../lib/format';
+import { datenBild, oeffneDatenBild } from '../../lib/datenBild';
 import {
   addCost,
   addMaterial,
@@ -60,9 +61,10 @@ export function ProjectDetail() {
         const costSum = p.costs.reduce((sum, c) => sum + (c.price ?? 0), 0);
         const overBudget = p.budget != null && costSum > p.budget;
         const photos: { label: string; src: string }[] = [];
-        if (p.photoBase64) photos.push({ label: 'Projekt', src: p.photoBase64 });
+        // Die App speichert reines Base64 ohne „data:“-Kopf (CraftDex storage/photos.ts photoToBase64)
+        if (p.photoBase64) photos.push({ label: 'Projekt', src: datenBild(p.photoBase64) });
         for (const st of p.steps) {
-          if (st.photoBase64) photos.push({ label: st.title, src: st.photoBase64 });
+          if (st.photoBase64) photos.push({ label: st.title, src: datenBild(st.photoBase64) });
         }
 
         return (
@@ -272,7 +274,7 @@ export function ProjectDetail() {
             ) : (
               <div className="row" style={{ alignItems: 'flex-start' }}>
                 {photos.map((ph, n) => (
-                  <a key={n} href={ph.src} target="_blank" rel="noreferrer">
+                  <a key={n} href={ph.src} target="_blank" rel="noreferrer" onClick={(e) => oeffneDatenBild(e, ph.src)}>
                     <img
                       src={ph.src}
                       alt={ph.label}

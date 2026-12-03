@@ -135,10 +135,10 @@ export function LoginScreen({ returnTo }: {
   function onResetRequest(e: FormEvent) {
     e.preventDefault();
     void run(async () => {
-      const { error: err } = await client.auth.resetPasswordForEmail(email);
-      if (err) throw new Error(err.message);
+      const { error: err } = await client.auth.resetPasswordForEmail(email.trim());
+      if (err) throw new Error(resetErrorText(err.message));
       setMode('reset-code');
-      setInfo(`Wir haben dir einen 6-stelligen Code an ${email} geschickt.`);
+      setInfo(`Wir haben dir einen 6-stelligen Code an ${email.trim()} geschickt.`);
     });
   }
 
@@ -146,13 +146,13 @@ export function LoginScreen({ returnTo }: {
     e.preventDefault();
     void run(async () => {
       const { error: vErr } = await client.auth.verifyOtp({
-        email,
+        email: email.trim(),
         token: code.trim(),
         type: 'recovery',
       });
       if (vErr) throw new Error('Code ungültig oder abgelaufen. Bitte neu anfordern.');
       const { error: uErr } = await client.auth.updateUser({ password: newPassword });
-      if (uErr) throw new Error(uErr.message);
+      if (uErr) throw new Error(resetErrorText(uErr.message));
       // Session besteht nach verifyOtp — der Provider leitet automatisch ins Dashboard.
     });
   }
@@ -406,7 +406,19 @@ function loginErrorText(raw: string): string {
   if (/email not confirmed/i.test(raw)) {
     return 'E-Mail-Adresse noch nicht bestätigt — bitte zuerst den Bestätigungslink aus der Registrierungs-Mail öffnen.';
   }
-  return raw;
+  // Netz weg, zu viele Versuche, ungültige Adresse: dieselben deutschen Texte wie bei der Registrierung statt Rohtext
+  return signupErrorText(raw);
+}
+
+/** Passwort vergessen (Code anfordern / neues Passwort setzen) — Supabase antwortet englisch, hier auf Deutsch. */
+function resetErrorText(raw: string): string {
+  if (/different from the old password|same.*password/i.test(raw)) {
+    return 'Das neue Passwort muss sich vom bisherigen unterscheiden.';
+  }
+  if (/password should be at least|password.*(too short|at least)/i.test(raw)) {
+    return 'Das neue Passwort ist zu kurz — bitte mindestens 6 Zeichen wählen.';
+  }
+  return signupErrorText(raw);
 }
 
 function signupErrorText(raw: string): string {

@@ -24,7 +24,7 @@ t('Links der Landings (Stand 28.11.2026) sind abgedeckt', () => {
     assert.ok(list.includes(r), r);
 });
 t('Links hinter Schaltern (Laufzettel-Dashboard-Block, ObjektDex öffentlich) und Zweitname laufzettel', () => {
-  for (const r of ['app/laufzettel', 'app/laufzettel/pinnwand', 'app/pinndex/pinnwand', 'app/objektdex/aus-winterdex'])
+  for (const r of ['app/laufzettel', 'app/laufzettel/pinnwand', 'app/pinndex/pinnwand', 'app/objektdex/aus-winterdex', 'app/laufzettel/tarif', 'app/pinndex/tarif'])
     assert.ok(list.includes(r), r);
   assert.ok(!list.includes('app/laufzettel/vor-ort'));
   assert.equal(new Set(list).size, list.length, 'keine Adresse doppelt');

@@ -9,7 +9,7 @@
 //   app/<id>.html           → /app/<id>           (GitHub Pages hängt .html selbst an)
 //   app/<id>/index.html     → /app/<id>/          (mit Schrägstrich, und falls Pages den Ordner der .html-Datei vorzieht)
 //   app/<id>/<unter>.html   → /app/<id>/<unter>   für die Unterseiten, auf die Landings und Startbildschirm-Symbole zeigen:
-//                             vor-ort, abo, aussendienst, pinnwand (Laufzettel), aus-winterdex (ObjektDex) — nur, wenn der
+//                             vor-ort, abo, aussendienst, pinnwand + tarif (Laufzettel), aus-winterdex (ObjektDex) — nur, wenn der
 //                             Bereich die Route wirklich hat (Quelltext-Prüfung)
 // Sprechende Zweitnamen (App.tsx leitet weiter, z. B. /app/laufzettel/… → /app/pinndex/…) bekommen dieselben Adressen.
 // Alle anderen Adressen bleiben beim bisherigen Weg über 404.html. robots.txt sperrt /app/ weiter für Suchmaschinen,
@@ -29,6 +29,7 @@ const UNTERSEITEN = {
   aussendienst: /path="aussendienst\/\*"/, // WinterDex-Außendienst
   pinnwand: /path="pinnwand"/, // Laufzettel (intern pinndex): Live-Pinnwand
   'aus-winterdex': /path="aus-winterdex"/, // ObjektDex: Übernahme aus WinterDex
+  tarif: /path="tarif"/, // Laufzettel: Kaufseite „Tarif“ (Hub und Landing verlinken /app/laufzettel/tarif, Runde 2 03.12.2026)
 };
 
 // Zweitname → App-ID. App.tsx muss die Weiterleitung wirklich haben, sonst Abbruch (keine 200-Seite ohne Inhalt).
