@@ -420,6 +420,10 @@ function resetErrorText(raw: string): string {
 }
 
 function signupErrorText(raw: string): string {
+  // 04.12.2026 (BaumDex-Registrierung zeigte nur „{}“): auth-js meldet bei 502/503/504 JSON.stringify(Response) bzw. leer
+  if (!raw.trim() || raw.trim() === '{}' || raw.trim() === '[object Object]') {
+    return 'Der Anmeldedienst antwortet gerade nicht. Bitte in einer Minute erneut versuchen.';
+  }
   if (/already (been )?registered|user already exists/i.test(raw)) {
     return 'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden — oder über „Passwort vergessen?“ ein neues Passwort festlegen.';
   }
