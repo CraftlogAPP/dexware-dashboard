@@ -111,5 +111,19 @@ check('Einstieg: Anmeldung nur bei Kasse (sonst Rechnung), Sandbox wird durchger
 const verboten = /rechtssicher|gerichtsfest|garantiert/i;
 check('keine verbotenen Wörter in Texten', ![abo, kw, ein, lies('src/lib/aussenPaket.ts')].some((t) => verboten.test(t)));
 
+console.log('\n[Probe 04.12.] Abo-Seite nach dem Paketkauf: Herkunft und Verwalten');
+const AA = await import(pathToFileURL(path.join(root, 'src/lib/aboAnzeige.ts')).href);
+const info0 = { pro: null, suite: null, suiteBackendActive: false, suiteBackendExpires: null, suiteBackendUnknown: false, appProBackend: null, appProBackendExpires: null, suiteNichtHier: false, suiteAppParam: null, managementUrl: null };
+const sdApp = { name: 'SpielDex', notInSuite: true, suiteNurBestand: true };
+const mitPaket = AA.aboAnzeige(sdApp, { ...info0, appProBackend: 'sammelapp', appProBackendExpires: '2027-01-04T21:02:18+00:00' }, { orgPro: false, bonusUntil: null, aussenPaket: 'team' });
+check('Paket Team: Name „SpielDex Team (Außenanlagen-Paket)“', mitPaket.planName === 'SpielDex Team (Außenanlagen-Paket)', mitPaket.planName);
+check('Paket Team: Text „über das Außenanlagen-Paket“, nicht „Dexware-App“', /über das Außenanlagen-Paket/.test(mitPaket.text) && !/Dexware-App/.test(mitPaket.text) && /04\.01\.2027/.test(mitPaket.text), mitPaket.text);
+check('Paket ohne eigenes Store-Abo: Verwalten = paket (Play und Paddle), nicht nur Google Play', mitPaket.verwalten === 'paket', mitPaket.verwalten);
+const ohnePaket = AA.aboAnzeige(sdApp, { ...info0, appProBackend: 'sammelapp' }, { orgPro: false, bonusUntil: null, aussenPaket: null });
+check('ohne Paket bleibt es bei „über die Dexware-App“ und play', /Dexware-App/.test(ohnePaket.text) && ohnePaket.verwalten === 'play', ohnePaket);
+const playEigen = AA.aboAnzeige(sdApp, { ...info0, pro: { active: true, store: 'play_store', productId: 'spieldex_pro_monat' } }, { orgPro: false, bonusUntil: null, aussenPaket: 'pro' });
+check('eigenes Play-Abo in der App geht vor (verwalten play)', playEigen.verwalten === 'play', playEigen.verwalten);
+check('Abo-Seite reicht das Paket an aboAnzeige und hat den Block verwalten === paket', /aussenPaket: aussenApp \? \(aussenStand\?\.spieldex\?\.paket \?\? null\) : null/.test(abo) && abo.includes("verwalten === 'paket'"));
+
 console.log(`\n${bad ? 'FEHLER' : 'ALLES GRÜN'}: ${ok} ok, ${bad} Fehler`);
 process.exit(bad ? 1 : 0);

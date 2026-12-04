@@ -228,6 +228,8 @@ function AboContent({
     // Prüf-Apps: Prüf-Paket auch hier im Browser (Schalter bzw. Sandbox, lib/pruefpaket.ts) — nur für Konten, die kaufen dürfen
     pruefpaketImBrowser: inSuite(app) && !notOwner && !!pruefpaketKonfig({ env: import.meta.env, search: suche }),
     webPro,
+    // Außenanlagen-Paket (SpielDex): Herkunft „über das Paket“ statt „über die Dexware-App“, Verwalten nennt Play und Paddle
+    aussenPaket: aussenApp ? (aussenStand?.spieldex?.paket ?? null) : null,
   });
   // Prüf-Paket im Browser gekauft (02.12.2026)? Nur in Prüf-Apps mit Suite vom Suite-Server (nicht aus dem eigenen Projekt):
   // Details aus dem RevenueCat-Projekt winterdex (dort hängt Paddle) — für den Hinweis und „Abo bei Paddle verwalten“.
@@ -401,6 +403,31 @@ function AboContent({
         </div>
       ) : verwalten === 'neutral' ? (
         <VerwaltenNeutral appName={app.name} />
+      ) : verwalten === 'paket' ? (
+        <div className="card">
+          <h3 style={{ marginTop: 0 }}>Abo verwalten oder kündigen</h3>
+          <p className="muted">
+            Das Außenanlagen-Paket verwaltest und kündigst du dort, wo du es abgeschlossen hast: <b>im Browser</b> gekauft
+            über unseren Zahlungspartner <b>Paddle</b> (Link in der Kaufbestätigung per E-Mail oder hier), in der SpielDex- oder
+            BaumDex-App gekauft in deinem <b>Google-Play-Konto</b>.
+          </p>
+          <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
+            <a className="btn" href="https://paddle.net" target="_blank" rel="noreferrer">
+              Abo bei Paddle verwalten ↗
+            </a>
+            <a className="btn ghost" href={PLAY_SUBSCRIPTIONS_URL} target="_blank" rel="noreferrer">
+              Abos bei Google Play öffnen ↗
+            </a>
+          </div>
+          <p className="muted small" style={{ marginBottom: 0, marginTop: 10 }}>
+            Nach einer Kündigung bleibt das Paket bis zum Ende des bezahlten Zeitraums aktiv. Widerruf und Erstattung bei einem
+            Kauf im Browser laufen über Paddle nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle; Hilfe:
+            support@dexware.app.{' '}
+            <a href="https://dexware.app/erstattung.html" target="_blank" rel="noreferrer">Widerruf &amp; Erstattung</a>
+            {' · '}
+            <a href="https://dexware.app/agb.html" target="_blank" rel="noreferrer">AGB</a>
+          </p>
+        </div>
       ) : (
         <div className="card">
           <h3 style={{ marginTop: 0 }}>Abo verwalten oder kündigen</h3>

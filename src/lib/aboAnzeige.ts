@@ -36,9 +36,10 @@ export interface AboAnzeige {
   suiteUnklarText: string | null;
   /**
    * Inhalt des Blocks „Abo verwalten oder kündigen“: 'paddle' = im Browser gekauftes Abo (Paddle), 'neutral' = Free ohne
-   * Tarif bei eingeschalteter Kasse (kein „Abos laufen über Google Play“ neben „Direkt hier kaufen“), sonst 'play' wie bisher.
+   * Tarif bei eingeschalteter Kasse (kein „Abos laufen über Google Play“ neben „Direkt hier kaufen“), 'paket' = Pro kommt aus
+   * dem Außenanlagen-Paket (Google Play oder Paddle, hier nicht unterscheidbar: beide Wege nennen), sonst 'play' wie bisher.
    */
-  verwalten: 'paddle' | 'play' | 'neutral';
+  verwalten: 'paddle' | 'play' | 'neutral' | 'paket';
 }
 
 /** Datum wie überall auf der Abo-Seite: TT.MM.JJJJ */
@@ -63,6 +64,8 @@ export function aboAnzeige(
     pruefpaketImBrowser?: boolean;
     /** Pro/Team dieser App im Browser gekauft (Suite-Server app_web, lib/einzelKasse.ts): Name der Stufe und Ablauf */
     webPro?: { name: string; bis: string | null } | null;
+    /** Außenanlagen-Paket läuft (Suite-Server, nur SpielDex): Pro/Team kommt dann daraus, nicht aus der Dexware-App */
+    aussenPaket?: 'pro' | 'team' | null;
   },
   jetzt: number = Date.now(),
 ): AboAnzeige {
@@ -85,7 +88,9 @@ export function aboAnzeige(
     : proActive
       ? webPro
         ? webPro.name
-        : `${app.name} Pro`
+        : appProServer && org.aussenPaket
+          ? `${app.name} ${org.aussenPaket === 'team' ? 'Team' : 'Pro'} (Außenanlagen-Paket)`
+          : `${app.name} Pro`
       : viaOrg
         ? `${app.name} Pro (für deinen Betrieb)`
         : 'Free';
@@ -99,6 +104,8 @@ export function aboAnzeige(
       : proActive
         ? webPro
           ? `${webPro.name} hast du im Browser gekauft (Zahlungspartner Paddle)${webPro.bis ? ` — gilt bis ${fmtAboDatum(webPro.bis)}` : ''}.`
+          : appProServer && org.aussenPaket
+          ? `${app.name} ${org.aussenPaket === 'team' ? 'Team' : 'Pro'} ist für dein Konto freigeschaltet — über das Außenanlagen-Paket${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.`
           : appProServer
           ? `${app.name} Pro ist für dein Konto freigeschaltet — ${appProServer === 'gutschein' ? 'mit einem eingelösten Dankeschön-Code' : 'über die Dexware-App'}${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.`
           : `Dein Pro-Abo für ${app.name} ist aktiv.`
@@ -111,7 +118,13 @@ export function aboAnzeige(
             : `Du nutzt ${app.name} im Free-Tarif. Pro oder das Prüf-Paket schließt du in der ${app.name}-App am Handy ab (Google Play)${org.pruefpaketImBrowser ? ', das Prüf-Paket auch hier im Browser' : ''}.`;
   const free = !suiteActive && !proActive && !viaOrg;
   const verwalten: AboAnzeige['verwalten'] =
-    current?.store === 'paddle' || (webPro && !current) ? 'paddle' : free && org.kasseAn ? 'neutral' : 'play';
+    current?.store === 'paddle' || (webPro && !current)
+      ? 'paddle'
+      : appProServer && org.aussenPaket && !current
+        ? 'paket'
+        : free && org.kasseAn
+          ? 'neutral'
+          : 'play';
 
   const suiteNichtHierText =
     !suiteActive && info.suiteNichtHier
