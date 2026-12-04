@@ -72,6 +72,7 @@ const AREAS: Record<string, ComponentType<{ app: AppConfig }>> = {
 
 // Einstieg „Prüf-Paket im Browser kaufen“ (02.12.2026, Knopf auf dexware.app) — eigene Datei, nur beim Aufruf geladen
 const PruefpaketKaufen = lazy(() => import('./pages/PruefpaketKaufen'));
+const AussenanlagenKaufen = lazy(() => import('./pages/AussenanlagenKaufen'));
 // Kunden-Link (02.12.2026): öffentliche Nachweis-Seite für Auftraggeber eines WinterDex-Betriebs — ohne Konto, Schlüssel
 // hinter „#“ (src/kunden/NachweisSeite.tsx). Eigener Baustein: lädt weder Anmeldung noch App-Bereiche.
 const NachweisSeite = lazy(() => import('./kunden/NachweisSeite'));
@@ -126,6 +127,7 @@ export default function App() {
             {/* Laufzettel (intern pinndex): sprechende Adresse /app/laufzettel/… leitet weiter */}
             <Route path="/app/laufzettel/*" element={<LaufzettelRedirect />} />
             <Route path="/pruefpaket" element={<PruefpaketKaufen />} />
+            <Route path="/aussenanlagen" element={<AussenanlagenKaufen />} />
             <Route path="/nachweis" element={<NachweisSeite />} />
             {Vorschau && <Route path="/vorschau" element={<Vorschau />} />}
             {KaufVorschau && <Route path="/vorschau-kauf" element={<KaufVorschau />} />}

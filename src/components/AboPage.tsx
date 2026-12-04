@@ -9,6 +9,8 @@ import {
   type AboInfo,
   type EntitlementInfo,
   periodLabel,
+  SUITE_ANON,
+  SUITE_URL,
 } from '../lib/abo';
 import { LoadGuard, useAsync } from './ui';
 import { WebBuy, type WebBuyGroup } from './WebBuy';
@@ -24,6 +26,8 @@ import { pruefpaketKonfig } from '../lib/pruefpaket';
 import { einzelKasseFuer, einzelKonfig, kuendigenUrl, stufenName } from '../lib/einzelKasse';
 import { ladeEinzelServer, ladeEinzelWebKauf } from '../lib/einzelKasseStand';
 import { EinzelKasse, EinzelWebHinweis } from './EinzelKaufweg';
+import { AUSSEN_ABO_APPS, aussenKonfig, ladeAussenStand } from '../lib/aussenPaket';
+import { AussenPaketHinweis, AussenPaketKasse } from './AussenPaketKaufweg';
 import { orgProStand } from '../lib/proStand';
 import { meldeGratisAenderung } from '../winterdex/gratisLage';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -197,6 +201,14 @@ function AboContent({
     einzel && einzelWebAktiv
       ? { name: stufenName(app, einzel, einzelKauf?.stufe ?? einzelServer?.webStufe), bis: einzelKauf?.bis ?? einzelServer?.bis ?? null }
       : null;
+  // Außenanlagen-Paket (04.12.2026, nur SpielDex-Abo-Seite): Lage beim Suite-Server (SpielDex + BaumDex) — für den Hinweis
+  // „Paket läuft“ immer, für die Kasse nur mit Schalter bzw. Sandbox (lib/aussenPaket.ts)
+  const aussenApp = AUSSEN_ABO_APPS.includes(app.id);
+  const aussenKonf = aussenApp ? aussenKonfig({ env: import.meta.env, search: suche }) : null;
+  const aussenStand = useAsync(
+    async () => (aussenApp && dexId ? ladeAussenStand(dexId, { url: SUITE_URL, anon: SUITE_ANON }) : null),
+    [aussenApp, dexId, kaufNr],
+  ).data;
   // Solange offen ist, ob schon im Browser gekauft wurde: keine Kauf-Karte (kein kurzes Aufblitzen einer Kasse)
   const einzelLaedt = !!einzel && !!dexId && einzelServerState.loading;
   const groups: WebBuyGroup[] = [];
@@ -312,6 +324,7 @@ function AboContent({
           // Einzel-Apps außerhalb der Suite (02.12.2026): Kasse der App + Weg in der App über Google Play
           <>
             <EinzelKasse app={app} kasse={einzel} konf={einzelKonf} dexId={dexId} email={email} onGekauft={onGekauft} />
+            {aussenApp && <AussenPaketKasse konf={aussenKonf} stand={aussenStand} dexId={dexId} email={email} onGekauft={onGekauft} />}
             {proOffer && <KaufwegApp app={app} offer={proOffer} />}
           </>
         ) : nurPreise ? (
@@ -323,6 +336,8 @@ function AboContent({
       {current && <EntitlementDetails info={current} />}
 
       {suiteVonAussen && webPaket && <PruefpaketWebHinweis kauf={webPaket} />}
+
+      {aussenApp && <AussenPaketHinweis stand={aussenStand} />}
 
       {einzel && einzelWebAktiv && !suiteActive && !info.pro?.active && (
         <EinzelWebHinweis
