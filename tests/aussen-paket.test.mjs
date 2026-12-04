@@ -36,8 +36,10 @@ function check(name, cond, detail) {
 const SAND = 'pdl_sdbx_TESTschluessel123';
 
 console.log('\n[1] Schalter und Schlüssel');
-check('Schalter AUSSEN_PAKET_WEB_LIVE steht auf false (Start erst nach Sandbox-Probe)', A.AUSSEN_PAKET_WEB_LIVE === false);
-check('Schalter aus → keine Kasse', A.aussenKonfig({ env: {}, search: '' }) === null);
+check('Schalter AUSSEN_PAKET_WEB_LIVE steht auf true (Start 04.12.2026 nach Sandbox-Probe)', A.AUSSEN_PAKET_WEB_LIVE === true);
+const std = A.aussenKonfig({ env: {}, search: '' });
+check('Schalter an → Live-Kasse mit Angebot web_aussen_live (Schlüssel aus der registry, pdl_)', std?.modus === 'live' && std?.offering === 'web_aussen_live' && /^pdl_/.test(std?.rcKey ?? ''), std && { modus: std.modus, offering: std.offering });
+check('Schalter aus → keine Kasse', A.aussenKonfig({ env: {}, search: '' }, false) === null);
 check('Schalter aus, ?kasse=sandbox ohne Sandbox-Schlüssel → keine Kasse', A.aussenKonfig({ env: {}, search: '?kasse=sandbox' }, false) === null);
 const sb = A.aussenKonfig({ env: { VITE_RC_PADDLE_SANDBOX_KEY: SAND }, search: '?kasse=sandbox' }, false);
 check('Sandbox mit Schlüssel → Angebot web_aussen (nie Live)', sb?.modus === 'sandbox' && sb?.offering === 'web_aussen', sb);

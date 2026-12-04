@@ -20,8 +20,8 @@ import type { WebPlan } from '../apps/registry';
 import { APPS } from '../apps/registry';
 import { kasseKonfig, type KasseKonfig, type PaddleKasseEinstellung } from './paddleKasse';
 
-/** Kauf des Außenanlagen-Pakets im Browser freigeschaltet? (Live-Kasse) — AUS bis zum Go nach Sandbox-Probekauf. */
-export const AUSSEN_PAKET_WEB_LIVE = false;
+/** Kauf des Außenanlagen-Pakets im Browser freigeschaltet? (Live-Kasse) — AN seit 04.12.2026 (Sandbox-Probekauf Team Monat bestanden). */
+export const AUSSEN_PAKET_WEB_LIVE = true;
 
 /** Apps, auf deren Abo-Seite das Paket angeboten wird (Konten des Dashboards; BaumDex hat sein eigenes Portal) */
 export const AUSSEN_ABO_APPS = ['spieldex'];
