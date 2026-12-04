@@ -108,6 +108,7 @@ const kw = lies('src/components/AussenPaketKaufweg.tsx');
 check('Kasse bestätigt über berechtigungFuer (aussen/aussen_team), Entscheid aussenWebAngebot', kw.includes('berechtigungFuer={aussenBerechtigungFuer}') && kw.includes('aussenWebAngebot(stand)'));
 check('ohne Konfiguration keine Kasse (if (!konf) return null)', /if \(!konf\) return null;/.test(kw));
 check('Einstiegsseite + Route /aussenanlagen', existsSync(path.join(root, 'src/pages/AussenanlagenKaufen.tsx')) && lies('src/App.tsx').includes('path="/aussenanlagen"'));
+check('/aussenanlagen auch als statische Seite (routen-seiten, Status 200 statt 404 auf GitHub Pages)', /aussenanlagen: \/path="\\\/aussenanlagen"\//.test(lies('scripts/routen-seiten.mjs')));
 const ein = lies('src/pages/AussenanlagenKaufen.tsx');
 check('Einstieg: Anmeldung nur bei Kasse (sonst Rechnung), Sandbox wird durchgereicht', /\{konf && sd && \(/.test(ein) && ein.includes("konf?.modus === 'sandbox' ? '?kasse=sandbox'"));
 const verboten = /rechtssicher|gerichtsfest|garantiert/i;

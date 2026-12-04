@@ -35,8 +35,9 @@ const UNTERSEITEN = {
 // Zweitname → App-ID. App.tsx muss die Weiterleitung wirklich haben, sonst Abbruch (keine 200-Seite ohne Inhalt).
 const ALIASE = { laufzettel: { id: 'pinndex', merkmal: /path="\/app\/laufzettel\/\*"/ } };
 
-// Einzelseiten (Adresse → Merkmal in App.tsx): /pruefpaket = Einstieg „Prüf-Paket im Browser kaufen“ (02.12.2026, dexware.app)
-const EINZELSEITEN = { pruefpaket: /path="\/pruefpaket"/ };
+// Einzelseiten (Adresse → Merkmal in App.tsx): /pruefpaket = Einstieg „Prüf-Paket im Browser kaufen“ (02.12.2026, dexware.app),
+// /aussenanlagen = Einstieg „Außenanlagen-Paket im Browser kaufen“ (04.12.2026, Hub, SpielDex, BaumDex-Portal)
+const EINZELSEITEN = { pruefpaket: /path="\/pruefpaket"/, aussenanlagen: /path="\/aussenanlagen"/ };
 
 /** App-IDs mit status 'dashboard' aus der Registry (Reihenfolge wie dort). */
 export function dashboardApps(root = ROOT) {
