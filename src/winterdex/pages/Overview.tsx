@@ -82,6 +82,7 @@ export function Overview() {
           objekte={state.data ? state.data.properties.filter((p) => p.active) : null}
           ops={state.data?.meta}
           links={{ aussendienst: 'aussendienst', objekt: (id) => `objekte/${id}` }}
+          onObjekteNeu={state.refresh}
         />
       )}
       {/* Monatsrückblick „Dein November“ — nur vom 1. bis 7. des Folgemonats, nur Inhaber/Verwalter */}

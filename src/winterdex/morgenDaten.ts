@@ -6,6 +6,8 @@
 //     (Nachtrag nicht eingespielt, Fehler), zählt jedes Objekt mit nicht storniertem Einsatz seit Mitternacht (Ortszeit).
 //   · Lage-Wörter nur aus der Karte „Heute Nacht“ (kartenKopf, gleiche Wörter wie die Karte); unbekannt → keine Wörter.
 //   · Namen („Unterwegs: M. Huber“) nur für Inhaber/Verwalter, nie für Mitarbeiter, nie in Bildern.
+//   · Einsatz-Steuerung (06.12.2026): Objekte ohne angeordneten Einsatz (team_stand r, Schalter „nur auf Anweisung“) zählen
+//     weder offen noch erledigt — Zeile „Kein Einsatz angeordnet …“ wie die App (ruhigZeile).
 // Reine Rechnung bis auf ladeTeamStand — getestet in tests/morgen-rueckblick.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { artZeile, kartenKopf, ortsTeile, type HeuteNacht } from './heuteNachtDaten';
@@ -76,10 +78,18 @@ export interface StandObjekt {
   l: { s: string; n: string | null; ich: boolean } | null;
   /** gerade dort (andere) */
   d: { n: string | null; seit: string }[];
+  /** Einsatz-Steuerung: kein Einsatz angeordnet (Schalter „nur auf Anweisung“) — weder offen noch erledigt */
+  ruhig: boolean;
 }
 export interface TeamStand {
   mitglieder: number;
   o: StandObjekt[];
+  /** Schalter „nur auf Anweisung“ des Betriebs (ältere Server: false) */
+  fm: boolean;
+  /** laufende Anweisungen (nur Kennung + Beginn; Inhalt über einsatz_lage) */
+  ea: { id: number; ab: string }[];
+  /** der Server erkennt für den Betrieb Neuschnee (wetter 'an' bzw. 'gestoert') */
+  neuschnee: boolean;
 }
 
 const zeit = (v: unknown): string | null => (typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : null);
@@ -108,9 +118,22 @@ export function leseTeamStand(raw: unknown): TeamStand | null {
         .map((y) => (y && typeof y === 'object' ? (y as Record<string, unknown>) : {}))
         .filter((y) => y.ich !== true && !!zeit(y.seit))
         .map((y) => ({ n: name(y.n), seit: y.seit as string })),
+      ruhig: q.r === true,
     });
   }
-  return { mitglieder: typeof r.mitglieder === 'number' && Number.isFinite(r.mitglieder) ? Math.max(0, Math.floor(r.mitglieder)) : 0, o };
+  const ea: { id: number; ab: string }[] = [];
+  for (const x of Array.isArray(r.ea) ? r.ea : []) {
+    const e = x && typeof x === 'object' ? (x as Record<string, unknown>) : null;
+    const ab = e ? zeit(e.ab) : null;
+    if (e && typeof e.id === 'number' && Number.isInteger(e.id) && e.id > 0 && ab) ea.push({ id: e.id, ab });
+  }
+  return {
+    mitglieder: typeof r.mitglieder === 'number' && Number.isFinite(r.mitglieder) ? Math.max(0, Math.floor(r.mitglieder)) : 0,
+    o,
+    fm: r.fm === true,
+    ea,
+    neuschnee: r.wetter === 'an' || r.wetter === 'gestoert',
+  };
 }
 
 /** team_stand laden (ein Abruf je Anzeige). Wirft nie; null = RPC fehlt/Fehler → Rückfall auf die Einsätze. */
@@ -138,6 +161,8 @@ export interface TagesBilanz {
   offeneIds: string[];
   /** woher „erledigt“ kommt: Server-Stand oder Einsätze seit Mitternacht */
   quelle: 'server' | 'einsaetze';
+  /** Einsatz-Steuerung: aktive Objekte ohne angeordneten Einsatz (nicht in gesamt/offen/erledigt) */
+  ruhig: number;
 }
 
 /** „Max Huber“ → „M. Huber“ (wie die App); E-Mail/leer → null */
@@ -176,11 +201,16 @@ export function tagesBilanz(
   let erledigt = 0;
   let wieder = 0;
   let vonMir = 0;
+  let ruhig = 0;
   const offeneIds: string[] = [];
   if (stand) {
     const je = new Map(stand.o.map((o) => [o.id, o]));
     for (const id of aktive) {
       const s = je.get(id);
+      if (s?.ruhig) {
+        ruhig++;
+        continue;
+      }
       if (s && !s.offen) {
         erledigt++;
         if (s.l?.ich) vonMir++;
@@ -208,7 +238,15 @@ export function tagesBilanz(
     }
   }
   const unterwegs = [...leute.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([n]) => n);
-  return { gesamt: aktive.length, erledigt, offen: aktive.length - erledigt, wiederFaellig: wieder, vonMir, unterwegs, offeneIds, quelle: stand ? 'server' : 'einsaetze' };
+  const gesamt = aktive.length - ruhig;
+  return { gesamt, erledigt, offen: gesamt - erledigt, wiederFaellig: wieder, vonMir, unterwegs, offeneIds, quelle: stand ? 'server' : 'einsaetze', ruhig };
+}
+
+/** Schalter „nur auf Anweisung“: „Kein Einsatz angeordnet – …“ bzw. „4 weitere Objekte ohne angeordneten Einsatz“ (wie die App) */
+export function ruhigZeile(b: Pick<TagesBilanz, 'gesamt' | 'ruhig'>): string | null {
+  if (!b.ruhig) return null;
+  if (!b.gesamt) return 'Kein Einsatz angeordnet – die Betriebsleitung gibt die Objekte frei.';
+  return `${b.ruhig} ${b.ruhig === 1 ? 'weiteres Objekt' : 'weitere Objekte'} ohne angeordneten Einsatz`;
 }
 
 export type Rolle = string | null | undefined;

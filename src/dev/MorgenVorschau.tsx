@@ -1,6 +1,7 @@
 // Nur Entwicklung: Morgen-Übersicht und Monatsrückblick mit Beispieldaten (kein Server, kein Login, keine Kundendaten).
 //   /vorschau?app=winterdex&seite=morgen[&zeit=morgen|mittag|abend|nacht][&daten=voll|fertig|start|leer|ohne-wetter]
 //            [&rolle=owner|admin|worker][&hell=1][&rb=1 (Karte „Dein November“ darunter)][&karte=1 (Karte „Heute Nacht“ darunter)]
+//            [&einsatz=1|leer|fm (Einsatz-Steuerung darunter: laufende Anweisung | ohne Anweisung | „nur auf Anweisung“)]
 //   /vorschau?app=winterdex&seite=rueckblick[&daten=voll|wenig|leer|laufend|gross][&rolle=owner|worker][&hell=1]
 // Wetter = echte Vorhersage einer AT-Zelle (src/winterdex/wetterDemo.ts HN_PROBE_FROST, −12 °C, klar), auf die gewählte
 // Uhrzeit verschoben. Namen sind erfunden.
@@ -9,6 +10,8 @@ import { HeuteNachtKarte } from '../winterdex/HeuteNacht';
 import { heuteNachtLesen, type HeuteNacht } from '../winterdex/heuteNachtDaten';
 import { HN_PROBE_FROST } from '../winterdex/wetterDemo';
 import { MorgenKopfKarte } from '../winterdex/MorgenKopf';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { EinsatzSteuerung } from '../winterdex/EinsatzSteuerung';
 import { kontrolliertZeile, kopfLage, tagesBilanz, teamZeile, type TeamStand } from '../winterdex/morgenDaten';
 import { RueckblickHinweisKarte } from '../winterdex/RueckblickHinweis';
 import { RueckblickAnsicht } from '../winterdex/pages/Rueckblick';
@@ -49,7 +52,11 @@ function standFuer(daten: string, jetzt: number): TeamStand | null {
       wieder: daten === 'voll' && i === 9,
       l: i < erledigtBis ? { s: vor(15 + i * 9), n: ['Max Huber', 'Karin Maier', 'Ich'][i % 3], ich: i % 3 === 2 } : daten === 'voll' && i === 9 ? { s: vor(180), n: 'Max Huber', ich: false } : null,
       d: daten === 'voll' && i === 8 ? [{ n: 'Eva Berger', seit: vor(4) }] : [],
+      ruhig: false,
     })),
+    fm: false,
+    ea: [],
+    neuschnee: false,
   };
 }
 
@@ -125,7 +132,17 @@ export function MorgenVorschau({ params }: { params: URLSearchParams }) {
   const d = daten === 'ohne-wetter' ? null : wetterUm(jetzt);
   const lage = kopfLage(d, jetzt, TZ);
   const objekte = daten === 'leer' ? [] : OBJEKTE;
-  const stand = standFuer(daten, jetzt);
+  const einsatz = params.get('einsatz');
+  const stand0 = standFuer(daten, jetzt);
+  const stand =
+    stand0 && einsatz
+      ? {
+          ...stand0,
+          fm: einsatz === 'fm',
+          ea: einsatz === '1' ? [{ id: 7, ab: new Date(jetzt + 8 * 3_600_000).toISOString() }] : [],
+          o: einsatz === 'fm' ? stand0.o.map((o, i) => (i >= 4 ? { ...o, ruhig: true } : o)) : stand0.o,
+        }
+      : stand0;
   const bilanz = daten === 'leer' ? null : tagesBilanz(objekte.map((o) => o.id), stand, [], jetzt, TZ);
   const team = bilanz ? teamZeile(bilanz, rolle, stand?.mitglieder ?? 0) : null;
   const rb = rueckblickBeispiel('voll');
@@ -146,6 +163,19 @@ export function MorgenVorschau({ params }: { params: URLSearchParams }) {
         namen={new Map(objekte.map((o) => [o.id, o.name]))}
         links={{ aussendienst: '#', objekt: () => '#' }}
       />
+      {einsatz && (
+        <EinsatzSteuerung
+          client={einsatzClient(jetzt, rolle)}
+          orgId="vorschau"
+          tz={TZ}
+          rolle={rolle}
+          stand={stand}
+          neuschnee
+          objekte={objekte.map((o, i) => ({ ...o, zustaendig: i < 5 ? ['u2'] : i < 8 ? ['u3', 'u4'] : [] }))}
+          onStandNeu={() => {}}
+          onObjekteNeu={() => {}}
+        />
+      )}
       {params.get('rb') === '1' && <RueckblickHinweisKarte r={rb} wir={rolle === 'worker'} ziel="/vorschau?app=winterdex&seite=rueckblick" weg={() => {}} />}
       {params.get('karte') === '1' && d && (
         <HeuteNachtKarte
@@ -162,4 +192,56 @@ export function MorgenVorschau({ params }: { params: URLSearchParams }) {
       )}
     </Huelle>
   );
+}
+
+/** Attrappe für die Einsatz-Steuerung (erfundene Namen, kein Server) */
+function einsatzClient(jetzt: number, rolle: string): SupabaseClient {
+  const chef = rolle === 'owner' || rolle === 'admin';
+  const iso = (ms: number) => new Date(ms).toISOString();
+  const antwort: Record<string, unknown> = {
+    einsatz_lage: {
+      v: 1,
+      jetzt: iso(jetzt),
+      verw: chef,
+      a: [
+        {
+          id: 7,
+          ab: iso(jetzt + 8 * 3_600_000),
+          erstellt_at: iso(jetzt - 12 * 60_000),
+          von: 'Eva Gruber',
+          ich_von: chef,
+          text: 'Eingänge und Rampen zuerst, Salz statt Splitt.',
+          alle: false,
+          objekte: OBJEKTE.slice(0, 8).map((o) => o.id),
+          an: 'zustaendig',
+          empfaenger: 3,
+          ich_empf: !chef,
+          ich_ok: null,
+          push: 'gesendet',
+          geraete: 4,
+          q: chef
+            ? [
+                { u: 'u2', n: 'Max Huber', at: iso(jetzt - 9 * 60_000) },
+                { u: 'u3', n: 'Karin Maier', at: iso(jetzt - 4 * 60_000) },
+                { u: 'u4', n: null, at: null },
+              ]
+            : null,
+        },
+      ],
+    },
+    team_namen: {
+      ok: true,
+      m: [
+        { u: 'u1', n: 'Eva Gruber', rolle: 'owner' },
+        { u: 'u2', n: 'Max Huber', rolle: 'worker' },
+        { u: 'u3', n: 'Karin Maier', rolle: 'worker' },
+        { u: 'u4', n: null, rolle: 'worker' },
+      ],
+    },
+    list_members: [{ user_id: 'u4', email: 'neu@musterbetrieb.at' }],
+  };
+  return {
+    rpc: async (name: string) => ({ data: antwort[name] ?? { ok: true }, error: null }),
+    from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { einsatz_freigabe: false }, error: null }) }) }) }),
+  } as unknown as SupabaseClient;
 }
