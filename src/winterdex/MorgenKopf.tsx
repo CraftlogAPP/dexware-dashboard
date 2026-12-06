@@ -3,11 +3,13 @@
 // und klappen die offenen Objekte auf; Mitarbeiter springen in den Außendienst. Gleiche Regeln wie der Kopf der App.
 // Daten: heute_nacht (geteilt mit der Karte darunter — ein Abruf) und team_stand (wie die App; fehlt er, zählen die
 // Einsätze seit Mitternacht). MorgenKopfKarte ist rein (Vorschau /vorschau?app=winterdex&seite=morgen).
+// Darunter die Einsatz-Steuerung (06.12.2026) — sie nutzt denselben Team-Stand (laufende Anweisungen, Schalter).
 import { Link } from 'react-router-dom';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Coffee, Moon, Snowflake, Sun, Thermometer, Users } from 'lucide-react';
 import { useAsync, useLiveRefresh } from '../components/ui';
 import { ladeHeuteNachtGeteilt } from './heuteNachtDaten';
+import { EinsatzSteuerung, type SteuerObjekt } from './EinsatzSteuerung';
 import {
   KOPF_GRUSS,
   datumText,
@@ -18,6 +20,7 @@ import {
   kopfLage,
   ladeTeamStand,
   nurKontrolliert,
+  ruhigZeile,
   tagesBilanz,
   tagesPhase,
   teamZeile,
@@ -59,6 +62,7 @@ export function MorgenKopfKarte({
   const knopf = bilanz ? knopfArt(bilanz, rolle) : null;
   const anteil = bilanz && bilanz.gesamt ? Math.round((bilanz.erledigt / bilanz.gesamt) * 100) : 0;
   const fertig = !!bilanz && bilanz.gesamt > 0 && bilanz.erledigt >= bilanz.gesamt;
+  const ruhig = bilanz ? ruhigZeile(bilanz) : null;
   return (
     <section className="card wd-morgen" aria-label="Der Tag auf einen Blick">
       <div className="wd-morgen-innen">
@@ -84,8 +88,10 @@ export function MorgenKopfKarte({
           </div>
         )}
       </div>
-      {bilanz && bilanz.gesamt > 0 && (
+      {bilanz && (bilanz.gesamt > 0 || bilanz.ruhig > 0) && (
         <div className="wd-morgen-tag-teil">
+          {bilanz.gesamt > 0 && (
+          <>
           <div className={`wd-morgen-fort${fertig ? ' fertig' : ''}`}>
             {fertig ? (
               fort
@@ -98,8 +104,11 @@ export function MorgenKopfKarte({
           <div className="wd-morgen-balken" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={anteil} aria-label={`Heute erledigt: ${anteil} Prozent`}>
             <i style={{ width: `${anteil}%` }} />
           </div>
+          </>
+          )}
           {kontrolliert && <div className="wd-morgen-kontrolliert">{kontrolliert}</div>}
           {eigene && <div className="wd-morgen-eigene">{eigene}</div>}
+          {ruhig && <div className="wd-morgen-kontrolliert">{ruhig}</div>}
           {team && (
             <div className="wd-morgen-team">
               <Users className="i" aria-hidden />
@@ -142,13 +151,16 @@ export function MorgenKopf({
   objekte,
   ops,
   links,
+  onObjekteNeu,
 }: {
   client: SupabaseClient;
   orgId: string;
   tz: string;
   rolle: Rolle;
   /** aktive Objekte (null = noch nicht geladen) */
-  objekte: ReadonlyArray<{ id: string; name: string }> | null;
+  objekte: ReadonlyArray<SteuerObjekt> | null;
+  /** Zuständigkeit geändert → Objekte neu laden */
+  onObjekteNeu?: () => void;
   ops: ReadonlyArray<{ property_id: string; started_at: string; canceled: boolean; action?: string | null }> | null | undefined;
   links: { aussendienst: string; objekt: (id: string) => string };
 }) {
@@ -167,5 +179,20 @@ export function MorgenKopf({
   // „davon n nur kontrolliert“ (team-lead 02.12.): letzter Einsatz heute = keine Maßnahme nötig — nur zeigen, wenn n > 0
   const kontrolliert = bilanz && objekte ? kontrolliertZeile(nurKontrolliert(bilanz, objekte.map((o) => o.id), ops, jetzt, tz)) : null;
   const namen = new Map((objekte ?? []).map((o) => [o.id, o.name]));
-  return <MorgenKopfKarte jetzt={jetzt} tz={tz} lage={lage} bilanz={bilanz} team={team} kontrolliert={kontrolliert} rolle={rolle} namen={namen} links={links} />;
+  return (
+    <>
+      <MorgenKopfKarte jetzt={jetzt} tz={tz} lage={lage} bilanz={bilanz} team={team} kontrolliert={kontrolliert} rolle={rolle} namen={namen} links={links} />
+      <EinsatzSteuerung
+        client={client}
+        orgId={orgId}
+        tz={tz}
+        rolle={rolle}
+        stand={stand.data}
+        neuschnee={!!stand.data?.neuschnee}
+        objekte={objekte}
+        onStandNeu={stand.refresh}
+        onObjekteNeu={onObjekteNeu ?? (() => {})}
+      />
+    </>
+  );
 }

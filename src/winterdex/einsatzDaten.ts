@@ -1,0 +1,346 @@
+// Einsatz-Steuerung im Dashboard (Kundenwunsch Gebäudereinigung mit Winterdienst, 06.12.2026) — gleiche Regeln und Sätze wie
+// die App (WinterDex mobile/src/lib/einsatz.ts), Server: NACHTRAG-EINSATZ-STEUERUNG-2026-12-06.sql.
+//   · Inhaber/Verwalter ordnen einen Einsatz an (alle Objekte oder Auswahl, jetzt oder ab Uhrzeit, Notiz) und sehen, wer mit
+//     „Gesehen“ bestätigt hat und ob die Benachrichtigung zugestellt wurde. Mitarbeiter bestätigen.
+//   · Schalter „Nur auf Anweisung freigeben“ (org.einsatz_freigabe) und Zuständigkeit je Objekt (property.zustaendig, nur
+//     über RPCs änderbar).
+//   · Uhrzeiten und „heute/morgen“ in der Ortszeit des Betriebs (nachweisZone), nie per toISOString-Datum.
+// Alle Abrufe werfen nie; fehlt der Nachtrag am Server, melden sie 'fehlt' und die Oberfläche blendet die Karte aus.
+// Reine Teile getestet in tests/einsatz-steuerung.test.mjs.
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { ortsTeile } from './heuteNachtDaten';
+import { kurzName } from './morgenDaten';
+
+// ---------------------------------------------------------------------------------------------- Vertrag einsatz_lage v1
+
+export interface Quittung {
+  u: string;
+  n: string | null;
+  at: string | null;
+}
+export type PushStand = 'offen' | 'sende' | 'gesendet' | 'keine' | 'fehler' | 'verpasst';
+export interface Anweisung {
+  id: number;
+  ab: string;
+  erstelltAt: string;
+  von: string | null;
+  ichVon: boolean;
+  text: string | null;
+  alle: boolean;
+  objekte: string[];
+  an: 'zustaendig' | 'alle';
+  empfaenger: number;
+  ichEmpf: boolean;
+  ichOk: string | null;
+  push: PushStand;
+  geraete: number | null;
+  /** nur für Inhaber/Verwalter: wer (Empfänger) wann bestätigt hat */
+  q: Quittung[] | null;
+}
+export interface EinsatzLage {
+  jetzt: string;
+  verw: boolean;
+  a: Anweisung[];
+}
+
+const zeit = (v: unknown): string | null => (typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : null);
+const text = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
+const PUSH: readonly PushStand[] = ['offen', 'sende', 'gesendet', 'keine', 'fehler', 'verpasst'];
+
+function leseQuittung(v: unknown): Quittung | null {
+  const r = v && typeof v === 'object' ? (v as Record<string, unknown>) : null;
+  if (!r || typeof r.u !== 'string' || !r.u) return null;
+  return { u: r.u, n: text(r.n), at: r.at == null ? null : zeit(r.at) };
+}
+function leseAnweisung(v: unknown): Anweisung | null {
+  const r = v && typeof v === 'object' ? (v as Record<string, unknown>) : null;
+  if (!r || typeof r.id !== 'number' || !Number.isInteger(r.id)) return null;
+  const ab = zeit(r.ab);
+  const erstelltAt = zeit(r.erstellt_at) ?? ab;
+  if (!ab || !erstelltAt || !Array.isArray(r.objekte)) return null;
+  return {
+    id: r.id,
+    ab,
+    erstelltAt,
+    von: text(r.von),
+    ichVon: r.ich_von === true,
+    text: text(r.text),
+    alle: r.alle === true,
+    objekte: r.objekte.filter((x): x is string => typeof x === 'string' && !!x),
+    an: r.an === 'alle' ? 'alle' : 'zustaendig',
+    empfaenger: typeof r.empfaenger === 'number' && Number.isFinite(r.empfaenger) ? Math.max(0, Math.floor(r.empfaenger)) : 0,
+    ichEmpf: r.ich_empf === true,
+    ichOk: r.ich_ok == null ? null : zeit(r.ich_ok),
+    push: PUSH.includes(r.push as PushStand) ? (r.push as PushStand) : 'offen',
+    geraete: typeof r.geraete === 'number' && Number.isFinite(r.geraete) ? r.geraete : null,
+    q: Array.isArray(r.q) ? r.q.map(leseQuittung).filter((x): x is Quittung => !!x) : null,
+  };
+}
+/** Antwort von einsatz_lage lesen. null = Nicht-Mitglied bzw. unbekannter Vertrag. */
+export function leseEinsatzLage(raw: unknown): EinsatzLage | null {
+  const r = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
+  const jetzt = zeit(r?.jetzt);
+  if (!r || r.v !== 1 || !jetzt || !Array.isArray(r.a)) return null;
+  return { jetzt, verw: r.verw === true, a: r.a.map(leseAnweisung).filter((x): x is Anweisung => !!x) };
+}
+
+// ---------------------------------------------------------------------------------------------- Abrufe
+
+export type Fehler = 'fehlt' | 'netz' | 'keine_rechte' | 'zeit' | 'keine_objekte' | 'zu_viele' | 'vorbei' | 'kein_mitglied' | 'server';
+export type Ergebnis<T> = { ok: true; wert: T } | { ok: false; fehler: Fehler };
+const BEKANNT: readonly Fehler[] = ['keine_rechte', 'zeit', 'keine_objekte', 'zu_viele', 'vorbei', 'kein_mitglied'];
+
+const rpcFehlt = (e: { code?: string; message?: string } | null | undefined, status?: number): boolean =>
+  !!e && (e.code === 'PGRST202' || status === 404 || /could not find the function/i.test(e.message ?? ''));
+const netzFehler = (e: unknown): boolean => /fetch|network|timeout|load failed/i.test(String((e as { message?: string })?.message ?? e));
+
+async function rpc(sb: SupabaseClient, name: string, args: Record<string, unknown>): Promise<Ergebnis<Record<string, unknown> | null>> {
+  try {
+    const res = await sb.rpc(name, args);
+    if (res.error) {
+      if (rpcFehlt(res.error, res.status)) return { ok: false, fehler: 'fehlt' };
+      return { ok: false, fehler: netzFehler(res.error) ? 'netz' : 'server' };
+    }
+    const d = res.data as Record<string, unknown> | null;
+    if (d && typeof d === 'object' && typeof d.fehler === 'string') {
+      const f = d.fehler as Fehler;
+      return { ok: false, fehler: BEKANNT.includes(f) ? f : 'server' };
+    }
+    return { ok: true, wert: d };
+  } catch (e) {
+    return { ok: false, fehler: netzFehler(e) ? 'netz' : 'server' };
+  }
+}
+
+/** Fehler als kurzer Satz — gleiche Sätze wie die App */
+export function fehlerText(f: Fehler): string {
+  switch (f) {
+    case 'fehlt':
+      return 'Die Einsatz-Steuerung ist für deinen Betrieb noch nicht eingerichtet. Bitte später erneut versuchen.';
+    case 'netz':
+      return 'Keine Verbindung. Bitte prüfe das Netz und versuche es erneut.';
+    case 'keine_rechte':
+      return 'Das dürfen nur Inhaber und Verwalter des Betriebs.';
+    case 'zeit':
+      return 'Der Beginn darf höchstens 24 Stunden in der Zukunft liegen.';
+    case 'keine_objekte':
+      return 'Bitte mindestens ein aktives Objekt wählen.';
+    case 'zu_viele':
+      return 'Heute wurden schon sehr viele Einsätze angeordnet. Bitte später erneut versuchen.';
+    case 'vorbei':
+      return 'Dieser Einsatz ist schon beendet.';
+    case 'kein_mitglied':
+      return 'Diese Person ist nicht mehr in deinem Betrieb.';
+    default:
+      return 'Das hat nicht geklappt. Bitte versuche es erneut.';
+  }
+}
+
+/** Laufende Anweisungen. 'fehlt' = Server ohne Nachtrag; null = nicht lesbar (Netz, Nicht-Mitglied). */
+export async function ladeEinsatzLage(sb: SupabaseClient, org: string): Promise<EinsatzLage | 'fehlt' | null> {
+  const r = await rpc(sb, 'einsatz_lage', { p_org: org });
+  if (!r.ok) return r.fehler === 'fehlt' ? 'fehlt' : null;
+  return leseEinsatzLage(r.wert);
+}
+
+export interface Angeordnet {
+  id: number;
+  empfaenger: number;
+  ohneZustaendige: number;
+}
+export async function einsatzAnordnen(
+  sb: SupabaseClient,
+  org: string,
+  a: { objekte: string[] | null; ab: number | null; text: string; an: 'zustaendig' | 'alle' },
+): Promise<Ergebnis<Angeordnet>> {
+  const r = await rpc(sb, 'einsatz_anordnen', {
+    p_org: org,
+    p_objekte: a.objekte,
+    p_ab: a.ab == null ? null : new Date(a.ab).toISOString(),
+    p_text: a.text.trim().slice(0, 300) || null,
+    p_an: a.an,
+    p_name: null,
+  });
+  if (!r.ok) return r;
+  const w = r.wert ?? {};
+  return { ok: true, wert: { id: Number(w.id), empfaenger: Number(w.empfaenger) || 0, ohneZustaendige: Number(w.ohne_zustaendige) || 0 } };
+}
+export async function einsatzBestaetigen(sb: SupabaseClient, id: number): Promise<Ergebnis<true>> {
+  const r = await rpc(sb, 'einsatz_bestaetigen', { p_id: id, p_name: null });
+  return r.ok ? { ok: true, wert: true } : r;
+}
+export async function einsatzBeenden(sb: SupabaseClient, id: number): Promise<Ergebnis<true>> {
+  const r = await rpc(sb, 'einsatz_beenden', { p_id: id });
+  return r.ok ? { ok: true, wert: true } : r;
+}
+export async function setzeFreigabe(sb: SupabaseClient, org: string, an: boolean): Promise<Ergebnis<boolean>> {
+  const r = await rpc(sb, 'set_einsatz_freigabe', { p_org: org, p_an: an });
+  return r.ok ? { ok: true, wert: r.wert?.an === true } : r;
+}
+/** Schalter des Betriebs. null = unbekannt/Spalte fehlt. */
+export async function ladeFreigabe(sb: SupabaseClient, org: string): Promise<boolean | null> {
+  try {
+    const { data, error } = await sb.from('org').select('einsatz_freigabe').eq('id', org).maybeSingle();
+    if (error || !data) return null;
+    const v = (data as { einsatz_freigabe?: unknown }).einsatz_freigabe;
+    return typeof v === 'boolean' ? v : null;
+  } catch {
+    return null;
+  }
+}
+export async function zustaendigSetzen(sb: SupabaseClient, propertyId: string, users: string[]): Promise<Ergebnis<string[]>> {
+  const r = await rpc(sb, 'zustaendig_setzen', { p_property: propertyId, p_users: users });
+  if (!r.ok) return r;
+  const z = Array.isArray(r.wert?.zustaendig) ? (r.wert!.zustaendig as unknown[]).filter((x): x is string => typeof x === 'string') : users;
+  return { ok: true, wert: z };
+}
+
+export interface Mitglied {
+  u: string;
+  /** Anzeige: „M. Huber“ (Name aus Einsätzen), sonst E-Mail, sonst „Mitarbeiter 3“ */
+  name: string;
+  rolle: 'owner' | 'admin' | 'worker';
+}
+const ROLLE_NAME: Record<Mitglied['rolle'], string> = { owner: 'Inhaber', admin: 'Verwalter', worker: 'Mitarbeiter' };
+/** Mitglieder mit Anzeigenamen (team_namen + E-Mail aus list_members, nur Inhaber/Verwalter) */
+export async function teamMitglieder(sb: SupabaseClient, org: string): Promise<Ergebnis<Mitglied[]>> {
+  const r = await rpc(sb, 'team_namen', { p_org: org });
+  if (!r.ok) return r;
+  let mails = new Map<string, string>();
+  try {
+    const { data } = await sb.rpc('list_members');
+    mails = new Map(((data ?? []) as { user_id?: string; email?: string }[]).filter((m) => m.user_id && m.email).map((m) => [m.user_id!, m.email!]));
+  } catch {
+    // ohne E-Mails: Name bzw. Rolle
+  }
+  return { ok: true, wert: mitgliederAus(r.wert?.m, mails) };
+}
+/** rein: team_namen-Liste + E-Mails → Anzeige */
+export function mitgliederAus(m: unknown, mails: ReadonlyMap<string, string>): Mitglied[] {
+  const out: Mitglied[] = [];
+  for (const x of Array.isArray(m) ? m : []) {
+    const o = x && typeof x === 'object' ? (x as Record<string, unknown>) : null;
+    if (!o || typeof o.u !== 'string' || !o.u) continue;
+    const rolle: Mitglied['rolle'] = o.rolle === 'owner' || o.rolle === 'admin' ? o.rolle : 'worker';
+    out.push({ u: o.u, rolle, name: kurzName(text(o.n)) ?? mails.get(o.u) ?? `${ROLLE_NAME[rolle]} ${out.length + 1}` });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------- Zeit (Ortszeit des Betriebs)
+
+const zwei = (n: number) => String(n).padStart(2, '0');
+/** „02:30“ in der Ortszeit des Betriebs */
+export function uhr(v: string | number, tz: string): string {
+  const z = ortsTeile(typeof v === 'number' ? v : Date.parse(v), tz);
+  return `${zwei(z.h)}:${zwei(z.mi)}`;
+}
+const tagNr = (ms: number, tz: string) => {
+  const z = ortsTeile(ms, tz);
+  return Date.UTC(z.j, z.mo - 1, z.t) / 86_400_000;
+};
+/** Zeitpunkt einer Wanduhrzeit (Jahr, Monat 1–12, Tag, Stunde, Minute) in der Zone tz — auch über die Zeitumstellung */
+export function ortsZeit(j: number, mo: number, t: number, h: number, mi: number, tz: string): number {
+  const wand = Date.UTC(j, mo - 1, t, h, mi);
+  let ms = wand;
+  for (let i = 0; i < 3; i++) {
+    const z = ortsTeile(ms, tz);
+    const ist = Date.UTC(z.j, z.mo - 1, z.t, z.h, z.mi);
+    ms += wand - ist;
+  }
+  return ms;
+}
+
+/** „ab sofort“ · „ab 21:00 Uhr“ · „morgen ab 02:30 Uhr“ · „seit 02:30 Uhr“ */
+export function beginnText(abIso: string, jetzt: number, tz: string): string {
+  const ab = Date.parse(abIso);
+  if (!Number.isFinite(ab)) return 'ab sofort';
+  if (ab <= jetzt) return jetzt - ab < 2 * 60_000 ? 'ab sofort' : `seit ${uhr(ab, tz)} Uhr`;
+  if (ab <= jetzt + 2 * 60_000) return 'ab sofort';
+  return `${tagNr(ab, tz) === tagNr(jetzt, tz) ? '' : 'morgen '}ab ${uhr(ab, tz)} Uhr`;
+}
+/** Zeitwahl: „Jetzt“, die nächsten 3 vollen Stunden und typische Zeiten (02:30, 03:00 … 06:00) bis 24 Std. voraus */
+export function beginnVorschlaege(jetzt: number, tz: string): { label: string; ab: number | null }[] {
+  const out: { label: string; ab: number | null }[] = [{ label: 'Jetzt', ab: null }];
+  const z = ortsTeile(jetzt, tz);
+  const kand: number[] = [];
+  for (const [h, m] of [
+    [2, 30],
+    [3, 0],
+    [4, 0],
+    [5, 0],
+    [6, 0],
+  ] as const) {
+    let t = ortsZeit(z.j, z.mo, z.t, h, m, tz);
+    if (t <= jetzt + 10 * 60_000) {
+      const morgen = ortsTeile(ortsZeit(z.j, z.mo, z.t, 12, 0, tz) + 86_400_000, tz);
+      t = ortsZeit(morgen.j, morgen.mo, morgen.t, h, m, tz);
+    }
+    kand.push(t);
+  }
+  const volle = ortsZeit(z.j, z.mo, z.t, z.h, 0, tz);
+  for (let i = 1; i <= 3; i++) kand.push(volle + i * 3_600_000);
+  const gesehen = new Set<number>();
+  for (const t of kand.sort((a, b) => a - b)) {
+    if (t - jetzt > 24 * 3_600_000 - 60_000 || gesehen.has(t)) continue;
+    gesehen.add(t);
+    out.push({ label: `${tagNr(t, tz) === tagNr(jetzt, tz) ? '' : 'morgen '}${uhr(t, tz)}`, ab: t });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------- Texte (wie die App)
+
+/** „Alle Objekte“ · „5 Objekte“ · „5 Objekte · 2 davon deine“ */
+export function objekteText(a: Pick<Anweisung, 'alle' | 'objekte'>, meine?: ReadonlySet<string> | null): string {
+  const n = a.objekte.length;
+  const basis = a.alle ? 'Alle Objekte' : n === 1 ? '1 Objekt' : `${n} Objekte`;
+  if (!meine || !meine.size) return basis;
+  const d = a.objekte.filter((id) => meine.has(id)).length;
+  return d ? `${basis} · ${d === n ? (n === 1 ? 'deins' : 'alle deine') : `${d} davon deine`}` : basis;
+}
+/** „3 von 5 haben bestätigt“ (null = keine Liste) */
+export function quittungZeile(a: Pick<Anweisung, 'q' | 'empfaenger'>): string | null {
+  if (!a.q) return null;
+  const n = a.q.length;
+  if (!n) return a.empfaenger ? null : 'Niemand zu benachrichtigen';
+  const ok = a.q.filter((x) => !!x.at).length;
+  return ok === n ? (n === 1 ? 'Bestätigt ✓' : `Alle ${n} haben bestätigt ✓`) : `${ok} von ${n} haben bestätigt`;
+}
+export function pushZeile(a: Pick<Anweisung, 'push' | 'geraete' | 'empfaenger'>): string | null {
+  switch (a.push) {
+    case 'offen':
+    case 'sende':
+      return 'Benachrichtigung wird gesendet …';
+    case 'gesendet':
+      return a.geraete ? `Benachrichtigung an ${a.geraete} ${a.geraete === 1 ? 'Gerät' : 'Geräte'} gesendet` : 'Benachrichtigung gesendet';
+    case 'keine':
+      return a.empfaenger ? 'Kein Gerät mit Mitteilungen – bitte direkt Bescheid geben' : null;
+    case 'fehler':
+    case 'verpasst':
+      return 'Benachrichtigung nicht zugestellt – bitte direkt Bescheid geben';
+    default:
+      return null;
+  }
+}
+export const pushWarnung = (a: Pick<Anweisung, 'push' | 'empfaenger'>): boolean =>
+  a.push === 'fehler' || a.push === 'verpasst' || (a.push === 'keine' && a.empfaenger > 0);
+export const quittungName = (q: Quittung): string => kurzName(q.n) ?? 'Mitarbeiter';
+export const quittungStand = (q: Quittung, tz: string): string => (q.at ? `✓ ${uhr(q.at, tz)}` : 'noch nicht gesehen');
+export const offenZuBestaetigen = (a: Pick<Anweisung, 'ichEmpf' | 'ichOk'>): boolean => a.ichEmpf && !a.ichOk;
+
+/** „So entsteht ‚offen‘“ — gleiche Sätze wie die Team-Seite der App */
+export function offenErklaerung(o: { freigabe: boolean; neuschnee: boolean }): string[] {
+  if (o.freigabe)
+    return [
+      'Objekte sind nur offen, wenn du oder ein Verwalter den Einsatz angeordnet habt – ab der gewählten Uhrzeit, für 24 Stunden.',
+      'Ohne Anweisung steht „Kein Einsatz angeordnet“: Das Objekt zählt weder als offen noch als erledigt und kommt in keine Tour.',
+      'Wer trotzdem räumt, dokumentiert ganz normal – der Einsatz steht im Nachweis.',
+    ];
+  return [
+    'Jeden Tag um 0:00 Uhr gelten alle aktiven Objekte als offen – bis jemand im Team dort einen Einsatz dokumentiert.',
+    'Startet die Leitung „Runde 2“, sind alle Objekte ab dann wieder offen.',
+    ...(o.neuschnee ? ['Fällt nach dem letzten Einsatz Neuschnee, wird das Objekt von selbst wieder offen („Neuschnee seit …“).'] : []),
+    'Mit „Nur auf Anweisung“ gibst stattdessen du die Objekte frei.',
+  ];
+}

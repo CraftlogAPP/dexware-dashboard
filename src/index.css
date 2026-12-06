@@ -5668,6 +5668,158 @@ input {
   border-color: var(--border-strong);
 }
 
+/* Einsatz-Steuerung (06.12.2026): Karte unter dem Tageskopf — laufende Anweisungen, anordnen, Zuständigkeit, Schalter */
+.wd-einsatz {
+  margin: -6px 0 18px;
+  padding: 16px 20px;
+}
+.wd-einsatz-titel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 750;
+}
+.wd-einsatz-titel .i,
+.wd-einsatz .btn .i,
+.wd-einsatz-quittung .i,
+.wd-einsatz-push .i {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.wd-einsatz-anw {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+  background: color-mix(in oklab, var(--accent) 8%, transparent);
+}
+.wd-einsatz-anw.muss {
+  border-color: var(--amber);
+  background: color-mix(in oklab, var(--amber) 12%, transparent);
+}
+.wd-einsatz-kopf {
+  font-size: 15px;
+}
+.wd-einsatz-notiz {
+  margin: 6px 0 0;
+  font-style: italic;
+}
+.wd-einsatz-anw .muted.small {
+  margin: 4px 0 0;
+}
+.wd-einsatz-anw .btn {
+  margin-top: 10px;
+}
+.wd-einsatz-ok {
+  margin: 8px 0 0;
+  font-weight: 700;
+  color: var(--green);
+}
+.wd-einsatz-quittung {
+  margin-top: 8px;
+}
+.wd-einsatz-quittung > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.wd-einsatz-quittung ul {
+  margin: 6px 0 0;
+  padding: 0 0 0 24px;
+  list-style: none;
+}
+.wd-einsatz-quittung li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 360px;
+  padding: 2px 0;
+}
+.wd-einsatz-quittung li .ok {
+  color: var(--green);
+  font-weight: 650;
+}
+.wd-einsatz-push {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+.wd-einsatz-push.warn {
+  color: var(--amber);
+  font-weight: 700;
+}
+.wd-einsatz-anw .row {
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.wd-einsatz-meldung {
+  margin: 4px 0 8px;
+  font-weight: 650;
+  color: var(--green);
+}
+.wd-einsatz-meldung.fehler {
+  color: var(--red);
+}
+.wd-einsatz-teil {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.wd-einsatz-teil > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.wd-einsatz-teil[open] > summary {
+  margin-bottom: 8px;
+}
+.wd-einsatz-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.wd-einsatz-form .field {
+  flex: 1 1 220px;
+}
+.wd-einsatz-teil > .checkbox-field {
+  display: block;
+  margin: 8px 0 12px;
+}
+.wd-einsatz-auswahl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 4px 16px;
+  margin: 6px 0 10px;
+  max-height: 260px;
+  overflow: auto;
+}
+.wd-einsatz-erklaerung {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  color: var(--muted);
+}
+.wd-einsatz-erklaerung li {
+  margin: 3px 0;
+}
+.wd-einsatz-matrix th[scope='col'] {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.wd-einsatz-matrix td {
+  text-align: center;
+}
+.wd-einsatz-matrix input {
+  width: auto;
+  box-shadow: none;
+  accent-color: var(--accent);
+}
+
 /* Monatsrückblick: Karte auf der Übersicht (1.–7.) */
 .wd-rb-hinweis-karte {
   margin: 0 0 18px;

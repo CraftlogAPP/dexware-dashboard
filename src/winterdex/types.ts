@@ -41,6 +41,8 @@ export interface Property {
   created_at: string;
   /** Tour-Reihenfolge (teamweit); fehlt, solange NACHTRAG-GRATIS-NACH-ABLAUF nicht eingespielt ist */
   tour_pos?: number | null;
+  /** Einsatz-Steuerung: zuständige Mitglieder (nur über RPC zustaendig_setzen änderbar; fehlt ohne Nachtrag) */
+  zustaendig?: string[] | null;
 }
 
 export type OperationAction =
