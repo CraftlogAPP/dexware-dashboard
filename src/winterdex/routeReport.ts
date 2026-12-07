@@ -163,7 +163,7 @@ const PROOF_NOTE = `<div class="proof"><b>Prüffester Strecken-Nachweis.</b> Die
   und GPS-Sprünge werden ausgelassen). Gefahrene Länge, Abdeckung der Strecken-Vorlage und den Server-Eingang berechnet der Server
   selbst — unabhängig von Handy-Uhr und App. Abdeckung: Die Vorlage wird alle 10 m geprüft; ein Abschnitt gilt als befahren, wenn die
   aufgezeichnete Fahrt höchstens 25 m entfernt verlief. Kurze Signal-Abrisse (höchstens 45 Sekunden und 400 m, z. B. Unterführung)
-  werden geradlinig überbrückt und zählen als befahren. Unterbrechungen der Aufzeichnung (Pause, App bzw. Seite verlassen oder länger
+  werden geradlinig überbrückt und zählen als befahren. Die Linie in der Karte ist zur besseren Lesbarkeit leicht geglättet (höchstens 5 m Abweichung); Länge, Abdeckung und Prüfcode beruhen auf den unveränderten GPS-Punkten. Unterbrechungen der Aufzeichnung (Pause, App bzw. Seite verlassen oder länger
   als 45 Sekunden keine brauchbare Position) werden mit Uhrzeit vermerkt und nicht als gefahren gewertet. Jede Fahrt erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder); eine spätere Änderung ist
   technisch gesperrt.</div>`;
 

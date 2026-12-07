@@ -6,7 +6,7 @@
 //   [3] Zeitmarken: Abstand 5/10/15/30/60, 6–12 Stück, Europe/Vienna inkl. Zeitumstellung, Stillstand zusammengefasst
 //   [4] Ort → Uhrzeit: nächster Punkt (= Brute Force), Vorbeifahrten („Hier auch“), Tempo bei 28.000+ Punkten
 //   [5] Zeitleiste (Tabelle)
-//   [6] Vereinfachen (Douglas-Peucker): Endpunkte, Abweichung ≤ Toleranz, spart bei langen Fahrten
+//   [6] Vereinfachen (geglättet + Douglas-Peucker + runde Ecken): Endpunkte, Abweichung, spart bei langen Fahrten
 //   [7] Kaputte/alte Daten: nie ein Absturz, Skizze und PDF entstehen immer
 //   [8] PDF: Zeitmarken in der Skizze + Zeit-Tabelle; alte Fahrt ohne Sekunden wie bisher
 //   [9] Quelltext: Karte in Fahrt/Strecke, Skizze als Rückfall, gleiche Kacheln wie Außendienst, Hinweis freie Fahrt
@@ -224,8 +224,10 @@ console.log('\n[6] Vereinfachen');
   const F = Z.fahrtDaten(frei.track, frei.started_at, frei.ended_at, frei.gaps);
   const st = Z.spurStuecke(F, 2);
   check('je Stück erster und letzter Punkt bleiben', st.every((s, k) => s[0][0] === F.lat[F.stuecke[k][0]] && s.at(-1)[0] === F.lat[F.stuecke[k][1]]));
-  // jeder Originalpunkt liegt höchstens ~2 m von der vereinfachten Linie entfernt
+  // Seit 07.12.2026 wird geglättet gezeichnet (glaetteBereich, höchstens GLATT_MAX_M verschoben): jeder GEGLÄTTETE Punkt liegt
+  // höchstens Toleranz/2 + Bogen (≤ 1,8 m) von der Linie, jeder Originalpunkt höchstens GLATT_MAX_M mehr
   let maxAbw = 0;
+  let maxGl = 0;
   F.stuecke.forEach(([a, b], k) => {
     const line = st[k].map(([la, ln]) => [(ln - F.lng0) * F.kx * 111195, (la - F.lat0) * 111195]);
     for (let i = a; i <= b; i++) {
@@ -241,9 +243,21 @@ console.log('\n[6] Vereinfachen');
       }
       if (line.length === 1) best = Math.hypot(line[0][0] - F.x[i], line[0][1] - F.y[i]);
       maxAbw = Math.max(maxAbw, best);
+      let bg = Infinity;
+      for (let j = 1; j < line.length; j++) {
+        const [x1, y1] = line[j - 1];
+        const [x2, y2] = line[j];
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const l2 = dx * dx + dy * dy;
+        const u = l2 ? Math.max(0, Math.min(1, ((F.gx[i] - x1) * dx + (F.gy[i] - y1) * dy) / l2)) : 0;
+        bg = Math.min(bg, Math.hypot(x1 + u * dx - F.gx[i], y1 + u * dy - F.gy[i]));
+      }
+      if (line.length > 1) maxGl = Math.max(maxGl, bg);
     }
   });
-  check(`größte Abweichung ${maxAbw.toFixed(2)} m ≤ 2 m`, maxAbw <= 2.0001);
+  check(`geglättete Punkte: größte Abweichung zur Linie ${maxGl.toFixed(2)} m ≤ 2,8 m`, maxGl <= 2.8);
+  check(`Originalpunkte: größte Abweichung ${maxAbw.toFixed(2)} m ≤ ${Z.GLATT_MAX_M} + 2,8 m`, maxAbw <= Z.GLATT_MAX_M + 2.8);
   const lang = D.demoRun('demo-lang');
   const FL = Z.fahrtDaten(lang.track, lang.started_at, lang.ended_at, lang.gaps);
   const t = performance.now();

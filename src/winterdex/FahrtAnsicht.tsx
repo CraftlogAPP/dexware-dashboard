@@ -10,11 +10,11 @@ import {
   fmtKm,
   fmtSpanne,
   fmtUhr,
+  glatteLinie,
   infoZuPunkt,
   infoZuZeit,
   spurStuecke,
   startEndeLabels,
-  vereinfacheLinie,
   waehleSchritt,
   zeitleiste,
   zeitMarken,
@@ -111,9 +111,10 @@ function Ansicht(props: FahrtAnsichtProps) {
       schritt,
       marken: zeitAn ? zeitMarken(F, { schrittMin: schritt, timeZone: tz }) : [],
       zeilen: zeitAn ? zeitleiste(F, { schrittMin: schritt }) : [],
-      plan: vereinfacheLinie(plan),
+      // glatt mit runden Ecken wie die Spur (seit 07.12.2026 — nur Zeichnung)
+      plan: glatteLinie(plan),
       stuecke: spurStuecke(F),
-      missed: (Array.isArray(missed) ? missed : []).map((s) => vereinfacheLinie(s)).filter((s) => s.length >= 2),
+      missed: (Array.isArray(missed) ? missed : []).map((s) => glatteLinie(s)).filter((s) => s.length >= 2),
     };
   }, [F, zeitAn, plan, missed, tz]);
 
@@ -143,7 +144,7 @@ function Ansicht(props: FahrtAnsichtProps) {
 
   const info = useMemo(() => {
     if (zeitAn && t != null) return infoZuZeit(F, t, tz);
-    if (punkt != null && punkt < F.n) return { lat: F.lat[punkt], lng: F.lng[punkt], ...infoZuPunkt(F, punkt, false, tz) };
+    if (punkt != null && punkt < F.n) return { lat: F.glat[punkt], lng: F.glng[punkt], ...infoZuPunkt(F, punkt, false, tz) };
     return null;
   }, [F, zeitAn, t, punkt, tz]);
   const cursor = useMemo<KartenCursor | null>(

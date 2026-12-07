@@ -14,7 +14,7 @@
 // kartenPlan (reine Rechnung: Zoom, Ausschnitte, Kacheln) ist ohne Browser getestet (tests/strassen-verlauf.test.mjs),
 // das Zeichnen im Klick-Test (tests/browser/fahrt-pdf-karte.mjs).
 import { ROUTE_COLORS, type LatLng } from './routes';
-import { fmtUhr, spurStuecke, startEndeLabels, vereinfacheLinie, type FahrtDaten, type ZeitMarke } from './fahrtZeit';
+import { fmtUhr, glatteLinie, spurStuecke, startEndeLabels, type FahrtDaten, type ZeitMarke } from './fahrtZeit';
 
 // gleich wie FahrtKarte / aussendienst/Karte
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -629,7 +629,7 @@ export async function kartenBilder(
   try {
     if (typeof document === 'undefined' || (typeof navigator !== 'undefined' && navigator.onLine === false)) return null;
     const bis = Date.now() + (opts.zeitlimitMs ?? 8000);
-    const plan = vereinfacheLinie(inhalt.plan, 1);
+    const plan = glatteLinie(inhalt.plan, 0.5);
     const kp = kartenPlan(F, plan);
     if (!kp || kp.uebersicht.kacheln.length > MAX_KACHELN_UEBERSICHT) return null;
     const ausschnitte = kp.ausschnitte.filter((a) => a.kacheln.length <= MAX_KACHELN_AUSSCHNITT);
@@ -637,7 +637,7 @@ export async function kartenBilder(
       F,
       stuecke: spurStuecke(F, 1), // „volle Genauigkeit“: höchstens 1 m vereinfacht
       plan,
-      missed: (inhalt.missed ?? []).map((s) => vereinfacheLinie(s, 1)).filter((s) => s.length >= 2),
+      missed: (inhalt.missed ?? []).map((s) => glatteLinie(s, 0.5)).filter((s) => s.length >= 2),
       marken: inhalt.marken,
       startLabel: inhalt.startLabel,
       endeLabel: inhalt.endeLabel,
@@ -705,7 +705,7 @@ export async function kartenBilderSammel(
   const leer = fahrten.map(() => null);
   try {
     if (typeof document === 'undefined' || (typeof navigator !== 'undefined' && navigator.onLine === false)) return leer;
-    const plan = vereinfacheLinie(opts.plan, 2);
+    const plan = glatteLinie(opts.plan, 1);
     const f = sammelFenster(
       fahrten.map((x) => x.F),
       plan,
@@ -722,7 +722,7 @@ export async function kartenBilderSammel(
             F,
             stuecke: spurStuecke(F, 1),
             plan,
-            missed: (missed ?? []).map((s) => vereinfacheLinie(s, 2)).filter((s) => s.length >= 2),
+            missed: (missed ?? []).map((s) => glatteLinie(s, 1)).filter((s) => s.length >= 2),
             marken: [],
             // gleiche Regel wie Einzel-PDF und Fahrt-Detail: Uhrzeit des ersten/letzten GPS-Punkts
             ...startEndeLabels(F, opts.timeZone),

@@ -50,6 +50,16 @@ export interface FahrtDaten {
   /** lokale Meter (abstandstreu um den ersten Punkt) — für Vereinfachung und Suche */
   x: Float64Array;
   y: Float64Array;
+  /** GPS-Genauigkeit je Punkt in m (NaN = nicht gespeichert) */
+  acc: Float64Array;
+  /**
+   * Geglätteter Ort je Punkt — NUR fürs Zeichnen (Linie, Zeitmarken, Stelle „wann war er wo“), siehe glaetteBereich.
+   * Länge, Zeiten, Stillstände, Suche und alles Gespeicherte rechnen mit den unveränderten Punkten (lat/lng/x/y).
+   */
+  gx: Float64Array;
+  gy: Float64Array;
+  glat: Float64Array;
+  glng: Float64Array;
   /** Zeitpunkt je Punkt in ms seit 1970 (NaN = unbekannt) */
   t: Float64Array;
   /** gefahrene Meter seit Start — Summe je Teilstück, Lücken zwischen Teilstücken zählen nicht (wie der Server) */
@@ -203,6 +213,7 @@ export function fahrtDaten(
   const y = new Float64Array(n);
   const t = new Float64Array(n);
   const d = new Float64Array(n);
+  const acc = new Float64Array(n);
   const startMs = parseMs(startedAt);
   const endMs = parseMs(endedAt);
   const segAnfang: boolean[] = new Array(n).fill(false);
@@ -215,6 +226,7 @@ export function fahrtDaten(
       if (!gueltig(p)) continue;
       lat[i] = p[0];
       lng[i] = p[1];
+      acc[i] = typeof p[3] === 'number' && Number.isFinite(p[3]) ? p[3] : NaN;
       const sek = p[2];
       if (Number.isFinite(startMs) && typeof sek === 'number' && Number.isFinite(sek)) t[i] = startMs + sek * 1000;
       else {
@@ -272,6 +284,17 @@ export function fahrtDaten(
       if (k > von) stuecke.push([von, k - 1]);
       von = k;
     }
+  }
+
+  // Geglätteter Ort je Punkt (nur Anzeige) — je Stück, Anfang und Ende jedes Stücks bleiben exakt
+  const gx = new Float64Array(n);
+  const gy = new Float64Array(n);
+  for (const [a, b] of stuecke) glaetteBereich(x, y, acc, a, b, gx, gy);
+  const glat = new Float64Array(n);
+  const glng = new Float64Array(n);
+  for (let k = 0; k < n; k++) {
+    glat[k] = lat0 + gy[k] / M_PRO_GRAD;
+    glng[k] = kx > 0 ? lng0 + gx[k] / (kx * M_PRO_GRAD) : lng[k];
   }
 
   // Unterbrechungen: zwischen den Stücken (Zeiten aus der vermerkten Unterbrechung, sonst aus den Punkten)
@@ -350,7 +373,7 @@ export function fahrtDaten(
     }
   }
 
-  return { n, lat, lng, x, y, t, d, stuecke, unterbrechungen, stillstaende, mitZeit, startMs, endMs, lat0, lng0, kx, raster };
+  return { n, lat, lng, x, y, acc, gx, gy, glat, glng, t, d, stuecke, unterbrechungen, stillstaende, mitZeit, startMs, endMs, lat0, lng0, kx, raster };
 }
 
 const STILL_M = 30;
@@ -403,7 +426,8 @@ function stueckVon(F: FahrtDaten, i: number): number {
 /** Wo war das Fahrzeug um `ms`? Zwischen zwei Punkten linear eingepasst; in einer Unterbrechung die letzte Position davor. */
 export function positionZu(F: FahrtDaten, ms: number): Position | null {
   if (!F.mitZeit || F.n === 0 || !Number.isFinite(ms)) return null;
-  const { t, lat, lng, d } = F;
+  // Ort auf der gezeichneten (geglätteten) Linie — sonst läge die Stelle bzw. Zeitmarke neben der Linie
+  const { t, glat: lat, glng: lng, d } = F;
   const u = F.unterbrechungen.find((g) => ms >= g.von && ms <= g.bis);
   if (u) {
     const i = Math.max(0, letzterBis(t, F.n, u.von));
@@ -618,8 +642,8 @@ export function zeitMarken(F: FahrtDaten, opts: { schrittMin?: number; timeZone?
   const stillMarken = stillGruppen(F, still).map((g): ZeitMarke => ({
     t: g[0].von,
     bis: g[g.length - 1].bis,
-    lat: F.lat[g[0].i],
-    lng: F.lng[g[0].i],
+    lat: F.glat[g[0].i],
+    lng: F.glng[g[0].i],
     dM: g[0].dM,
     label: stillLabel(g, tz),
   }));
@@ -756,9 +780,244 @@ function dp(x: ArrayLike<number>, y: ArrayLike<number>, a: number, b: number, to
   return out;
 }
 
-/** Zeichen-Stücke der Spur, vereinfacht (Standard 2 m — auf der Karte nicht zu sehen, spart bei langen Fahrten >90 %). */
+/**
+ * Zeichen-Stücke der Spur: geglättet (glaetteBereich), vereinfacht (Douglas-Peucker mit halber Toleranz — Standard 2 m →
+ * 1 m) und mit runden Ecken (rundeEcken). Anfang und Ende jedes Stücks bleiben exakt.
+ */
 export function spurStuecke(F: FahrtDaten, tolM = 2): LatLng[][] {
-  return F.stuecke.map(([a, b]) => dp(F.x, F.y, a, b, tolM).map((k) => [F.lat[k], F.lng[k]] as LatLng));
+  return F.stuecke.map(([a, b]) => {
+    const keep = dp(F.gx, F.gy, a, b, tolM / 2);
+    const out = rundeEcken(
+      keep.map((k) => F.gx[k]),
+      keep.map((k) => F.gy[k]),
+    ).map(([px, py]) => zuLatLng(F.lat0, F.lng0, F.kx, px, py));
+    out[0] = [F.lat[a], F.lng[a]];
+    out[out.length - 1] = [F.lat[b], F.lng[b]];
+    return out;
+  });
+}
+
+// ---------------------------------------------------------------- Glatte Linie (nur Anzeige, seit 07.12.2026)
+//
+// Alex 07.12.2026: „die Linie so richtig clean, smooth, nicht so abgehackt“. Gespeichert, gerechnet (Länge, Abdeckung,
+// Straßenverlauf, Stillstände) und im Prüfcode bleibt die UNVERÄNDERTE GPS-Spur (Beweiswert). Nur gezeichnet wird geglättet:
+//  1. jeder Punkt wird mit seinen Nachbarn ENTLANG DES WEGS gemittelt (Gauß, ±3·GLATT_SIGMA_M; genaue Punkte zählen mehr —
+//     Bahnen auf dem Parkplatz verschmelzen so nicht), höchstens um seine GPS-Genauigkeit (mind. 2,5 m) und nie mehr als
+//     GLATT_MAX_M verschoben; an Wendestellen (Sackgasse) höchstens WENDE_MAX_M — das Ende wird nicht abgekürzt;
+//  2. Douglas-Peucker;  3. jede Ecke wird ein Bogen (Bezier, Schnitt ≤ RUND_MAX_M) → keine Knicke mehr.
+// Anfang und Ende jedes Stücks bleiben exakt. Simulation (zu Fuß ±6 m, Auto ±4 m, Parkplatz in Bahnen): Richtungswechsel
+// −75…85 %, Abstand zur echten Straße im Mittel gleich oder kleiner als bei den rohen Punkten.
+// Gleiche Rechnung in App (WinterDex mobile/src/lib/fahrtZeit.ts) und Dashboard (src/winterdex/fahrtZeit.ts).
+
+export const GLATT_SIGMA_M = 8;
+/** höchste Verschiebung eines Punkts durch das Glätten (m) */
+export const GLATT_MAX_M = 5;
+const GLATT_MIN_M = 2.5;
+/** an einer Wende (Sackgasse) höchstens so weit verschieben … */
+const WENDE_MAX_M = 0.75;
+/** … und den Bogen der Wende so klein halten (Spitze höchstens ~0,5 m kürzer) */
+const WENDE_RUND_M = 1;
+const RUND_MAX_M = 4;
+
+function zuLatLng(lat0: number, lng0: number, kx: number, px: number, py: number): LatLng {
+  return [lat0 + py / M_PRO_GRAD, kx > 0 ? lng0 + px / (kx * M_PRO_GRAD) : lng0];
+}
+
+/** GPS-Genauigkeit eines Punkts in m (fehlt/kaputt → 8 m; besser als 3 m zählt wie 3 m) */
+function genauM(acc: ArrayLike<number> | null, i: number): number {
+  const v = acc ? acc[i] : NaN;
+  return Number.isFinite(v) && v > 0 ? Math.max(3, v) : 8;
+}
+
+/**
+ * Punkte [a..b] (Meter) glätten, Ergebnis in gx/gy. Mehrere Punkte am selben Ort hintereinander (Stillstand) zählen
+ * einmal. Rechenaufwand: je Punkt nur die Nachbarn im Fenster (lange Fahrten mit 45.000 Punkten bleiben schnell).
+ */
+function glaetteBereich(
+  x: ArrayLike<number>,
+  y: ArrayLike<number>,
+  acc: ArrayLike<number> | null,
+  a: number,
+  b: number,
+  gx: Float64Array,
+  gy: Float64Array,
+): void {
+  for (let k = a; k <= b; k++) {
+    gx[k] = x[k];
+    gy[k] = y[k];
+  }
+  const idx: number[] = [];
+  for (let k = a; k <= b; k++) {
+    const j = idx.length ? idx[idx.length - 1] : -1;
+    if (j >= 0 && Math.abs(x[k] - x[j]) < 0.05 && Math.abs(y[k] - y[j]) < 0.05) continue;
+    idx.push(k);
+  }
+  const u = idx.length;
+  if (u < 3) return;
+  const s = new Float64Array(u);
+  for (let m = 1; m < u; m++) s[m] = s[m - 1] + Math.hypot(x[idx[m]] - x[idx[m - 1]], y[idx[m]] - y[idx[m - 1]]);
+  const R = 3 * GLATT_SIGMA_M;
+  const z = 2 * GLATT_SIGMA_M * GLATT_SIGMA_M;
+  const ux = new Float64Array(u);
+  const uy = new Float64Array(u);
+  ux[0] = x[idx[0]];
+  uy[0] = y[idx[0]];
+  ux[u - 1] = x[idx[u - 1]];
+  uy[u - 1] = y[idx[u - 1]];
+  let lo = 0;
+  let hi = 0;
+  for (let m = 1; m < u - 1; m++) {
+    while (s[m] - s[lo] > R) lo++;
+    if (hi < m) hi = m;
+    while (hi + 1 < u && s[hi + 1] - s[m] <= R) hi++;
+    let sw = 0;
+    let sx = 0;
+    let sy = 0;
+    for (let q = lo; q <= hi; q++) {
+      const ds = s[q] - s[m];
+      const g = genauM(acc, idx[q]);
+      const w = Math.exp(-(ds * ds) / z) / (g * g);
+      sw += w;
+      sx += w * x[idx[q]];
+      sy += w * y[idx[q]];
+    }
+    const k = idx[m];
+    let nx = sw > 0 ? sx / sw : x[k];
+    let ny = sw > 0 ? sy / sw : y[k];
+    // Wende (Sackgasse, Umkehr): Weg davor und danach fast entgegengesetzt → kaum verschieben
+    const ax = x[k] - x[idx[lo]];
+    const ay = y[k] - y[idx[lo]];
+    const bx = x[idx[hi]] - x[k];
+    const by = y[idx[hi]] - y[k];
+    const la = Math.hypot(ax, ay);
+    const lb = Math.hypot(bx, by);
+    let lim = Math.min(GLATT_MAX_M, Math.max(GLATT_MIN_M, genauM(acc, k)));
+    if (la > 1 && lb > 1 && (ax * bx + ay * by) / (la * lb) < -0.5) lim = Math.min(lim, WENDE_MAX_M);
+    const ox = nx - x[k];
+    const oy = ny - y[k];
+    const off = Math.hypot(ox, oy);
+    if (off > lim) {
+      nx = x[k] + (ox * lim) / off;
+      ny = y[k] + (oy * lim) / off;
+    }
+    ux[m] = nx;
+    uy[m] = ny;
+  }
+  // zurück auf alle Punkte: Wiederholungen am selben Ort bekommen den Ort ihres ersten Punkts
+  let m = 0;
+  for (let k = a; k <= b; k++) {
+    if (m + 1 < u && idx[m + 1] === k) m++;
+    gx[k] = ux[m];
+    gy[k] = uy[m];
+  }
+  gx[a] = x[a];
+  gy[a] = y[a];
+  gx[b] = x[b];
+  gy[b] = y[b];
+}
+
+/**
+ * Ecken einer Linie (Meter) runden: an jedem Knick ab 6° ein Bogen (Bezier zweiten Grades mit dem Knick als Stützpunkt)
+ * von c vor bis c nach dem Knick, c ≤ 45 % der Nachbarstrecken und ≤ RUND_MAX_M (Wende über 120°: ≤ WENDE_RUND_M). Der
+ * Bogen berührt beide Strecken in ihrer Richtung → die Linie hat keinen Knick mehr. Endpunkte bleiben.
+ */
+function rundeEcken(px: readonly number[], py: readonly number[]): [number, number][] {
+  const n = px.length;
+  const out: [number, number][] = [];
+  if (!n) return out;
+  out.push([px[0], py[0]]);
+  for (let k = 1; k < n - 1; k++) {
+    const ux = px[k] - px[k - 1];
+    const uy = py[k] - py[k - 1];
+    const vx = px[k + 1] - px[k];
+    const vy = py[k + 1] - py[k];
+    const l1 = Math.hypot(ux, uy);
+    const l2 = Math.hypot(vx, vy);
+    if (!(l1 > 1e-6) || !(l2 > 1e-6)) {
+      out.push([px[k], py[k]]);
+      continue;
+    }
+    const th = Math.acos(Math.max(-1, Math.min(1, (ux * vx + uy * vy) / (l1 * l2))));
+    if (th < (6 * Math.PI) / 180) {
+      out.push([px[k], py[k]]);
+      continue;
+    }
+    let c = Math.min(0.45 * l1, 0.45 * l2, RUND_MAX_M);
+    if (th > (120 * Math.PI) / 180) c = Math.min(c, WENDE_RUND_M);
+    const Ax = px[k] - (ux / l1) * c;
+    const Ay = py[k] - (uy / l1) * c;
+    const Bx = px[k] + (vx / l2) * c;
+    const By = py[k] + (vy / l2) * c;
+    const teile = Math.max(2, Math.min(8, Math.ceil(th / ((12 * Math.PI) / 180))));
+    for (let j = 0; j <= teile; j++) {
+      const t = j / teile;
+      const r = 1 - t;
+      out.push([r * r * Ax + 2 * r * t * px[k] + t * t * Bx, r * r * Ay + 2 * r * t * py[k] + t * t * By]);
+    }
+  }
+  if (n > 1) out.push([px[n - 1], py[n - 1]]);
+  return out;
+}
+
+/**
+ * Beliebige Linie glatt zeichnen (Live-Fahrt, Vorlage, nicht befahrene Abschnitte, Skizze): Punkte [lat, lng, sek?,
+ * genauigkeit?] wie in route_run.track oder [lat, lng]. Gleiche Rechnung wie spurStuecke; kaputte Punkte fallen weg.
+ * Anfang und Ende bleiben exakt.
+ */
+export function glatteLinie(roh: readonly (readonly number[])[] | null | undefined, tolM = 1): LatLng[] {
+  const p = (Array.isArray(roh) ? roh : []).filter(gueltig) as number[][];
+  return glatteLinieAusschnitt(p, 0, p.length - 1, 0, p.length - 1, tolM);
+}
+
+/**
+ * Glatte Linie für die Punkte [von..bis], geglättet mit den Nachbarn [c0..c1] (c0 ≤ von ≤ bis ≤ c1) — für die Live-Fahrt,
+ * die in Stücken gezeichnet wird (lib/kartenAnzeige zeichenStuecke): Liegen um eine Stück-Grenze auf beiden Seiten genug
+ * Punkte, bekommt der Grenzpunkt in beiden Stücken denselben geglätteten Ort → die Linie läuft ohne Knick weiter.
+ * Echte Anfangs-/Endpunkte (von = c0 bzw. bis = c1) bleiben exakt. Kaputte Punkte im Bereich → nur [von..bis] einzeln.
+ */
+export function glatteLinieAusschnitt(
+  pts: readonly (readonly number[])[],
+  c0: number,
+  c1: number,
+  von: number,
+  bis: number,
+  tolM = 1,
+): LatLng[] {
+  if (!Array.isArray(pts) || !(c0 <= von && von <= bis && bis <= c1) || c0 < 0 || c1 >= pts.length) return [];
+  // glatteLinie filtert kaputte Punkte vorher heraus → kein zweiter Durchlauf hierher
+  for (let k = c0; k <= c1; k++) if (!gueltig(pts[k])) return glatteLinie(pts.slice(von, bis + 1));
+  const n = c1 - c0 + 1;
+  if (bis - von < 2) {
+    const out: LatLng[] = [];
+    for (let k = von; k <= bis; k++) out.push([pts[k][0], pts[k][1]]);
+    if (n < 3 || (von === c0 && bis === c1)) return out;
+  }
+  const lat0 = pts[c0][0];
+  const lng0 = pts[c0][1];
+  const kx = Math.cos((lat0 * Math.PI) / 180);
+  const x = new Float64Array(n);
+  const y = new Float64Array(n);
+  const acc = new Float64Array(n);
+  for (let k = 0; k < n; k++) {
+    const q = pts[c0 + k];
+    x[k] = (q[1] - lng0) * kx * M_PRO_GRAD;
+    y[k] = (q[0] - lat0) * M_PRO_GRAD;
+    acc[k] = typeof q[3] === 'number' && Number.isFinite(q[3]) ? q[3] : NaN;
+  }
+  const gx = new Float64Array(n);
+  const gy = new Float64Array(n);
+  glaetteBereich(x, y, acc, 0, n - 1, gx, gy);
+  const a = von - c0;
+  const b = bis - c0;
+  const keep = dp(gx, gy, a, b, tolM);
+  const out = rundeEcken(
+    keep.map((k) => gx[k]),
+    keep.map((k) => gy[k]),
+  ).map(([qx, qy]) => zuLatLng(lat0, lng0, kx, qx, qy));
+  // echte Anfangs-/Endpunkte exakt (keine Rundungsfehler aus der Rückrechnung)
+  if (von === c0) out[0] = [pts[von][0], pts[von][1]];
+  if (bis === c1) out[out.length - 1] = [pts[bis][0], pts[bis][1]];
+  return out;
 }
 
 /** Beliebige Linie [[lat,lng],…] vereinfachen (Strecken-Vorlage, nicht befahrene Abschnitte). */

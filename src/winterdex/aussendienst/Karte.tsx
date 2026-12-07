@@ -21,6 +21,7 @@ import { loadEinsatzData } from '../einsatz/data';
 import { isToday } from '../einsatz/amount';
 import type { Property } from '../types';
 import type { Route, RunMeta } from '../routes';
+import { glatteLinie } from '../fahrtZeit';
 import {
   LAND_BOX,
   STADTTEIL_ZOOM,
@@ -222,7 +223,8 @@ function MapView({ data, base }: { data: MapData; base: string }) {
     if (!g) return;
     g.clearLayers();
     for (const r of data.routes) {
-      const pts = (r.path ?? []).map(([lat, lng]) => [lat, lng] as L.LatLngTuple);
+      // glatt mit runden Ecken wie Fahrt-Karte und PDF (seit 07.12.2026 — nur Zeichnung)
+      const pts = glatteLinie(r.path ?? []).map(([lat, lng]) => [lat, lng] as L.LatLngTuple);
       const done = data.drivenRouteIds.has(r.id);
       const leise = filter !== 'alle' && (filter === 'erledigt') !== done;
       const line = L.polyline(pts, { color: done ? GREEN : ORANGE, weight: 5, opacity: leise ? LEISE : 0.85 });

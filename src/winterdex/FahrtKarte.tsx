@@ -236,7 +236,7 @@ export default function FahrtKarte(p: FahrtKarteProps) {
         return;
       }
       const info = infoZuPunkt(F, i, zeitAn, timeZone);
-      hv.setLatLng([F.lat[i], F.lng[i]]);
+      hv.setLatLng([F.glat[i], F.glng[i]]); // auf der gezeichneten (geglätteten) Linie
       hv.setTooltipContent(tipInhalt(info.titel, info.zusatz));
       if (!m.hasLayer(hv)) hv.addTo(m);
       el.current?.classList.add('fk-zeiger');

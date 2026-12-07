@@ -9,6 +9,7 @@ import { signPhotos } from '../lib/photos';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import type { OperationAction, WeatherSnapshot } from './types';
 import { columnExists } from './api';
+import { glatteLinie } from './fahrtZeit';
 
 export type LatLng = [number, number];
 /** Teilstücke: [[[lat, lng, sekunde, genauigkeit], …], …] */
@@ -324,7 +325,8 @@ export function buildSketch(
   const Y = (la: number) => oy + (maxLat - la) * scale;
   const thin = <T,>(p: readonly T[], max = 1500) =>
     p.length <= max ? p : p.filter((_, i) => i % Math.ceil(p.length / max) === 0 || i === p.length - 1);
-  const line = (p: readonly (readonly number[])[]) => thin(p).map((q) => `${X(q[1]).toFixed(1)},${Y(q[0]).toFixed(1)}`).join(' ');
+  // glatt mit runden Ecken wie Karte und PDF (seit 07.12.2026 — nur Zeichnung, höchstens 5 m verschoben)
+  const line = (p: readonly (readonly number[])[]) => thin(glatteLinie(p)).map((q) => `${X(q[1]).toFixed(1)},${Y(q[0]).toFixed(1)}`).join(' ');
 
   const metersPerPx = 111195 / scale; // 1° Breite ≈ 111,2 km; Y-Achse nutzt `scale` direkt
   const target = (w / 4) * metersPerPx;
