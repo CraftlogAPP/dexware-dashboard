@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import { NavLink, Outlet, Route, Routes } from 'react-router-dom';
-import { BookOpenCheck, CreditCard, LayoutDashboard, ListChecks, PenLine, Users, MessageSquare } from 'lucide-react';
+import { BookOpenCheck, CreditCard, LayoutDashboard, ListChecks, PenLine, ShieldAlert, Users, MessageSquare } from 'lucide-react';
 import type { AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
 import { useAppAuth } from '../auth/AppAuthContext';
@@ -15,6 +15,7 @@ import { Members } from './pages/Members';
 import { Briefings } from './pages/Briefings';
 import { Assignments } from './pages/Assignments';
 import { Completions } from './pages/Completions';
+import { BeurteilungDetail, BeurteilungListe, BeurteilungNeu } from './pages/Beurteilungen';
 import { VOR_ORT_PATH } from '../pruefen/Scope';
 import { VorOrtSwitch } from '../pruefen/ModeSwitch';
 import { useHomeScreenIcon } from '../pruefen/homeScreen';
@@ -69,6 +70,9 @@ export function SchutzdexArea({ app }: { app: AppConfig }) {
               <Route path="unterweisungen" element={<Briefings />} />
               <Route path="zuweisungen" element={<Assignments />} />
               <Route path="nachweise" element={<Completions />} />
+              <Route path="gefaehrdungsbeurteilung" element={<BeurteilungListe />} />
+              <Route path="gefaehrdungsbeurteilung/neu" element={<BeurteilungNeu />} />
+              <Route path="gefaehrdungsbeurteilung/:id" element={<BeurteilungDetail />} />
               <Route path="abo" element={<AboPage />} />
               {/* „Fehler melden“ über app-feedback: vorbereitet — Seite nur im Dev-Server, bis ZENTRAL_FEEDBACK_FREI (lib/feedbackZentral.ts) */}
               {(ZENTRAL_FEEDBACK_FREI || import.meta.env.DEV) && <Route path="rueckmeldung" element={<FeedbackForm zentral />} />}
@@ -101,6 +105,7 @@ function Shell() {
           <NavLink to={`${base}/zuweisungen`}><ListChecks className="i" aria-hidden /> Zuweisungen</NavLink>
         )}
         <NavLink to={`${base}/nachweise`}><PenLine className="i" aria-hidden /> Nachweise</NavLink>
+        <NavLink to={`${base}/gefaehrdungsbeurteilung`}><ShieldAlert className="i" aria-hidden /> Gefährdungsbeurteilung</NavLink>
         <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
         {zentralImMenue(app.id) && (
           <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden /> Fehler melden</NavLink>
