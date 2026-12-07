@@ -96,24 +96,29 @@ function kiFehler(status: number, code: string): string {
   if (status === 429 && code === 'quota_exceeded') return 'Das Tageskontingent für KI-Entwürfe ist erreicht. Bitte morgen erneut versuchen.';
   if (status === 429) return 'Zu viele Anfragen in kurzer Zeit. Bitte eine Minute warten und erneut versuchen.';
   if (status === 402)
-    return 'Die Gefährdungsbeurteilung gehört zu SchutzDex Pro. Wurde Pro gerade erst gekauft, bitte eine Minute warten und erneut versuchen.';
+    return 'Diese KI-Funktion gehört zu SchutzDex Pro. Wurde Pro gerade erst gekauft, bitte eine Minute warten und erneut versuchen.';
   if (status === 401) return 'Die Anmeldung konnte nicht geprüft werden. Bitte ab- und wieder anmelden und erneut versuchen.';
   if (status === 502) return 'Die KI hat eine unvollständige Antwort geliefert. Bitte erneut versuchen.';
   if (status === 503) return 'Die KI ist gerade nicht verfügbar. Bitte später erneut versuchen.';
   return `Die KI ist gerade nicht erreichbar (Status ${status}). Bitte erneut versuchen.`;
 }
 
-export async function kiEntwurf(
+export function kiEntwurf(
   session: Session | null,
   input: { land: Land; branche: string; taetigkeit?: string },
 ): Promise<Entwurf> {
+  return kiPost(session, '/generate-assessment', input, pruefeEntwurf);
+}
+
+/** Aufruf am KI-Worker mit dem Anmelde-Token; die Antwort wird mit `pruefe` geprüft, bevor sie angezeigt wird. */
+export async function kiPost<T>(session: Session | null, pfad: string, input: unknown, pruefe: (raw: unknown) => T): Promise<T> {
   const token = session?.access_token;
   if (!token) throw new Error('Bitte neu anmelden — die Anmeldung ist abgelaufen.');
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), KI_TIMEOUT_MS);
   let res: Response;
   try {
-    res = await fetch(`${KI_URL}/generate-assessment`, {
+    res = await fetch(`${KI_URL}${pfad}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify(input),
@@ -136,7 +141,7 @@ export async function kiEntwurf(
     throw new Error(kiFehler(res.status, code));
   }
   try {
-    return pruefeEntwurf(await res.json());
+    return pruefe(await res.json());
   } catch (e) {
     throw new Error(`Die KI hat eine unvollständige Antwort geliefert (${e instanceof Error ? e.message : e}). Bitte erneut versuchen.`);
   }

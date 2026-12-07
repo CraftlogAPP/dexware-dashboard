@@ -30,7 +30,7 @@ const leer = quelle('src/pruefen/Leer.tsx');
 check('Mitglieder: „legt der Inhaber an“', leer.includes('legt der Inhaber an — in der {appName}-App oder hier im Dashboard.'));
 check('Nichts fällig nennt die 30-Tage-Grenze aus due.ts', leer.includes('in den nächsten {DUE_SOON_DAYS} Tagen'));
 check('PrüfDex-Kunden: Weg', quelle('src/pruefdex/pages/Customers.tsx').includes('Noch keine Kunden. Leg oben mit „＋ Kunde anlegen“ den ersten an'));
-check('SchutzDex-Unterweisungen: entstehen in der App', quelle('src/schutzdex/pages/Briefings.tsx').includes('Du erstellst sie in der SchutzDex-App'));
+check('SchutzDex-Unterweisungen: Leerzustand nennt Browser + App', quelle('src/schutzdex/pages/Briefings.tsx').includes('Du erstellst sie oben mit „Neue Unterweisung (KI)“ oder in der SchutzDex-App'));
 const comp = quelle('src/schutzdex/pages/Completions.tsx');
 check('SchutzDex-Nachweise: mit Filter eigener Text, ohne Filter der Weg', comp.includes("'Für diesen Mitarbeiter gibt es noch keine Nachweise.'") && comp.includes('Ein Nachweis entsteht, wenn ein Mitarbeiter eine Unterweisung'));
 check('SchutzDex-Mitarbeiter: Weg', quelle('src/schutzdex/pages/Members.tsx').includes('Leg oben mit „＋ Mitarbeiter anlegen“ den ersten an'));

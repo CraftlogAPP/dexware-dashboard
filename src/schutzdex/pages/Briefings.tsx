@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDate } from '../../lib/format';
@@ -15,7 +16,7 @@ interface Data {
 }
 
 export function Briefings() {
-  const { client } = useAppAuth();
+  const { app, client } = useAppAuth();
 
   const state = useAsync<Data>(async () => {
     const [briefings, assignments] = await Promise.all([
@@ -49,10 +50,13 @@ export function Briefings() {
 
   return (
     <>
-      <h1>Unterweisungen</h1>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+        <h1 style={{ marginRight: 'auto' }}>Unterweisungen</h1>
+        <Link className="btn" to={`/app/${app.id}/unterweisungen/neu`}>＋ Neue Unterweisung (KI)</Link>
+      </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Erstellte Unterweisungs-Themen mit Verständnis-Check — Inhalte werden in
-        der App erstellt (KI-generiert oder manuell) und dort durchgeführt.
+        Unterweisungs-Themen mit Verständnis-Check — erstellt hier im Browser oder in der App, durchgeführt und unterschrieben
+        in der App oder unter „Vor Ort“.
       </p>
 
       <LoadGuard state={state}>
@@ -61,8 +65,8 @@ export function Briefings() {
           const mitZuweisungen = assignments.length > 0;
           return briefings.length === 0 ? (
             <div className="card empty">
-              Noch keine Unterweisungen. Du erstellst sie in der SchutzDex-App (mit KI oder selbst geschrieben) — danach
-              stehen sie hier mit Version und Stand.
+              Noch keine Unterweisungen. Du erstellst sie oben mit „Neue Unterweisung (KI)“ oder in der SchutzDex-App —
+              danach stehen sie hier mit Version und Stand.
             </div>
           ) : (
             <div className="table-wrap">

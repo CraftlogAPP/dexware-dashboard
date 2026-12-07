@@ -93,7 +93,7 @@ export function BeurteilungListe() {
                     <th>Titel</th>
                     <th>Bereich</th>
                     <th>Gefährdungen</th>
-                    <th>Status</th>
+                    <th className="st">Status</th>
                     <th>Selbsterklärung</th>
                     <th>Erstellt</th>
                   </tr>
