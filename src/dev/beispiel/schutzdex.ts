@@ -215,8 +215,57 @@ zuweisung({ m: 13, u: 7, faellig: -38, angelegt: 15 });
 nachweis({ m: 6, u: 1, tage: 1, uhr: [15, 5], version: 2 });
 nachweis({ m: 14, u: 1, tage: 1, uhr: [15, 18], score: 80, version: 2 });
 
+// Gefährdungsbeurteilungen (src/schutzdex/pages/Beurteilungen.tsx, 07.12.2026): eine erklärte für die Abbundhalle, ein
+// Entwurf für Dacharbeiten (noch ohne Selbsterklärung).
+const G = (bereich: string, gefaehrdung: string, risiko: string, ...massnahmen: string[]) => ({ bereich, gefaehrdung, risiko, massnahmen });
+const assessment: Zeile[] = [
+  {
+    id: bsp(9, 1),
+    org_id: ORG,
+    titel: 'Gefährdungsbeurteilung Abbundhalle',
+    branche: 'Holzbau / Zimmerei',
+    taetigkeit: 'Abbund und Maschinenarbeit',
+    land: 'DE',
+    content: [
+      G('Abbundhalle', 'Schnittverletzungen an der Formatkreissäge', 'hoch', 'Spaltkeil und Schutzhaube immer montiert', 'Schiebestock benutzen', 'Unterweisung vor der ersten Nutzung und jährlich'),
+      G('Abbundhalle', 'Holzstaub (Hartholz) — Atemwege, Krebsrisiko bei Eiche/Buche', 'hoch', 'Absaugung an allen Maschinen, jährlich geprüft', 'Kehren verboten — nur saugen (Staubklasse M)', 'FFP2 bei Schleifarbeiten'),
+      G('Abbundhalle', 'Lärm über 85 dB(A) an Hobel und Säge', 'mittel', 'Gehörschutz in gekennzeichneten Bereichen', 'Angebotsvorsorge Lärm (G 20) anbieten'),
+      G('Lager / Transport', 'Quetschen beim Stapeln und Transport von Balken', 'mittel', 'Stapelhöhe max. 1,5 m, Zwischenlagen', 'Sicherheitsschuhe S3, Handschuhe'),
+      G('Gesamter Betrieb', 'Zeitdruck vor Montageterminen (psychische Belastung)', 'mittel', 'Wochenplanung mit Puffer', 'Kurzbesprechung montags'),
+    ],
+    status: 'aktiv',
+    generiert_von: 'ki',
+    version: 1,
+    erklaert_am: vor(40, 16, 10),
+    erklaert_von: 'T. Muster',
+    vor_ort_geprueft_am: vor(40, 16, 10),
+    created_at: vor(42, 9, 5),
+    updated_at: vor(40, 16, 10),
+  },
+  {
+    id: bsp(9, 2),
+    org_id: ORG,
+    titel: 'Gefährdungsbeurteilung Dacharbeiten',
+    branche: 'Holzbau / Zimmerei',
+    taetigkeit: 'Montage auf der Baustelle',
+    land: 'DE',
+    content: [
+      G('Baustelle Dach', 'Absturz von Dachkanten und durch Öffnungen', 'hoch', 'Seitenschutz bzw. Fanggerüst vor Arbeitsbeginn', 'Öffnungen durchtrittsicher abdecken', 'PSA gegen Absturz nur, wo kollektiver Schutz nicht geht'),
+      G('Baustelle Dach', 'Herabfallende Teile', 'mittel', 'Absperrung unten, Schutzhelm'),
+      G('Baustelle', 'Arbeiten bei Glätte, Wind und Hitze', 'mittel', 'Wetter vor Beginn prüfen, Abbruchkriterien festlegen', 'Sonnenschutz und Trinkwasser im Sommer'),
+    ],
+    status: 'entwurf',
+    generiert_von: 'ki',
+    version: 1,
+    erklaert_am: null,
+    erklaert_von: null,
+    created_at: vor(3, 10, 40),
+    updated_at: vor(3, 10, 40),
+  },
+];
+
 export const daten: BeispielDaten = {
   app: 'schutzdex',
   nutzer: { id: INHABER, email: 'inhaber@muster-holzbau.example' },
-  tabellen: { org, member, briefing, assignment, completion },
+  tabellen: { org, member, briefing, assignment, completion, assessment },
 };
