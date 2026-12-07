@@ -57,7 +57,7 @@ export function Mehr() {
       </div>
       <p className="muted small" style={{ marginTop: 12 }}>
         Neue Unterweisungen (KI) und die Gefährdungsbeurteilung erstellst du auch im Browser — im Büro-Dashboard unter
-        „Unterweisungen“ bzw. „Gefährdungsbeurteilung“. Das Nachweis-PDF gibt es in der SchutzDex-App.
+        „Unterweisungen“ bzw. „Gefährdungsbeurteilung“, das Nachweis-PDF mit Unterschrift unter „Nachweise“.
       </p>
 
       <button className="btn ghost" style={{ marginTop: 18, width: '100%' }} onClick={signOut}>

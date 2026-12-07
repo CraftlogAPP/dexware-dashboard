@@ -1,19 +1,55 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { ExcelButton } from '../../components/ExcelButton';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDateTime } from '../../lib/format';
+import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
+import { proFuerGrenze } from '../../lib/proStand';
 import { fetchBriefings, fetchCompletions, fetchMembers } from '../api';
 import { CheckBadge } from '../badges';
 import { exportBriefings } from '../exportActions';
 import { briefingTitleMap, nameMap } from '../labels';
+import { MAX_NACHWEISE_JE_DRUCK, ladeNachweise, nachweiseHtml } from '../nachweisPdf';
+import { schutzProStand } from '../pro';
 import type { Completion } from '../types';
 
 export function Completions() {
-  const { client } = useAppAuth();
+  const { app, client, session } = useAppAuth();
   const { data: org } = useOrg();
   const [memberId, setMemberId] = useState('');
+  const [fehler, setFehler] = useState('');
+  const [hinweis, setHinweis] = useState('');
+  const lock = useRef(false);
+
+  /** Nachweis-PDF wie in der App: Gratis mit Wasserzeichen, Pro ohne; Pro unklar → „gleich nochmal“. */
+  async function drucken(ids: string[]) {
+    if (lock.current || ids.length === 0) return;
+    lock.current = true;
+    setFehler('');
+    setHinweis('');
+    try {
+      const offen = await openReportWindowAfter(async () => {
+        const [pro, zeilen] = await Promise.all([
+          schutzProStand(app, session ?? null).then(proFuerGrenze),
+          ladeNachweise(client, ids),
+        ]);
+        const o = org?.org as unknown as { name?: string; land?: string | null; branche?: string | null } | undefined;
+        return nachweiseHtml(
+          zeilen,
+          { orgName: o?.name ?? '—', land: o?.land ?? null, branche: o?.branche ?? null },
+          { mitarbeiter: nameMap(baseState.data?.members ?? []), unterweisungen: briefingTitleMap(baseState.data?.briefings ?? []) },
+          { pro },
+        );
+      });
+      if (!offen) setFehler('Der Browser hat das Druckfenster blockiert. Bitte Pop-ups für dashboard.dexware.app erlauben und erneut versuchen.');
+      else setHinweis(pdfSaveHint());
+    } catch (e) {
+      setFehler(e instanceof Error ? e.message : String(e));
+    } finally {
+      lock.current = false;
+    }
+  }
 
   // Stammdaten für Namens-Auflösung — einmal laden, nicht pro Filterwechsel.
   const baseState = useAsync(async () => {
@@ -44,8 +80,10 @@ export function Completions() {
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
         Prüffeste Unterweisungs-Nachweise mit Verständnis-Check, Klarname und Geräteinfo — einmal gespeichert,
-        lassen sie sich nicht mehr ändern. Die Unterschrift gehört zum Nachweis, wird in dieser Liste aber nicht geladen.
+        lassen sie sich nicht mehr ändern. Die Unterschrift steht im PDF des Nachweises (Knopf „PDF“), nicht in dieser Liste.
       </p>
+      {fehler && <div className="error-box">{fehler}</div>}
+      {hinweis && <div className="info-box">{hinweis}</div>}
 
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="row">
@@ -75,7 +113,19 @@ export function Completions() {
             </div>
           ) : (
             <>
-              <p className="muted small">{completions.length} Nachweise</p>
+              <div className="row" style={{ alignItems: 'center', marginBottom: 8 }}>
+                <span className="muted small">{completions.length} Nachweise</span>
+                <div className="spacer" />
+                {completions.length > 1 && completions.length <= MAX_NACHWEISE_JE_DRUCK && (
+                  <button
+                    className="btn ghost small"
+                    onClick={() => drucken(completions.map((c) => c.id))}
+                    title="Alle angezeigten Nachweise in einem PDF — je Nachweis eine Seite (z. B. nach dem Mitarbeiter gefiltert als Unterweisungsakte)"
+                  >
+                    Alle angezeigten als PDF
+                  </button>
+                )}
+              </div>
               <div className="table-wrap">
                 <table>
                   <thead>
@@ -86,6 +136,7 @@ export function Completions() {
                       <th>Verständnis-Check</th>
                       <th>Unterschrieben als</th>
                       <th>Gerät</th>
+                      <th></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -110,6 +161,11 @@ export function Completions() {
                         </td>
                         <td className="muted">{c.signed_name ?? '—'}</td>
                         <td className="muted small wrap">{c.device_info ?? '—'}</td>
+                        <td>
+                          <button className="btn ghost small" onClick={() => drucken([c.id])} title="Nachweis mit Unterschrift drucken oder als PDF speichern">
+                            PDF
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
