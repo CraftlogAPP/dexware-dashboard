@@ -104,7 +104,7 @@ export const SPIELDEX_VOR_ORT: PruefConfig = {
   })),
   defaultSeverity: 'medium',
   freeSites: FREE_PLAYGROUNDS,
-  proHow: 'Pro schließt du in der SpielDex-App unter „Abo“ ab. Fragen dazu? Schreib uns an support@dexware.app.',
+  proHow: 'Pro schließt du hier im Browser unter „Abo“ ab oder in der SpielDex-App. Fragen dazu? Schreib uns an support@dexware.app.',
   photoFolders: { inspection: 'inspection', defect: 'defect' },
 };
 

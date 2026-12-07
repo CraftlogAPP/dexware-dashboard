@@ -84,7 +84,7 @@ export function Report() {
     const period = checkPeriod(from, to);
     if (pdfErlaubt === false) {
       throw new ExportNotice(
-        'Die Excel-Liste gehört zu TourDex Pro — genau wie das Fahrtenbuch-PDF. Pro schließt du in der TourDex-App unter „Mehr“ ab.',
+        'Die Excel-Liste gehört zu TourDex Pro — genau wie das Fahrtenbuch-PDF. Pro schließt du hier im Browser unter „Abo“ ab oder in der TourDex-App unter „Mehr“.',
         { href: pathname.replace(/\/bericht\/?$/, '/abo'), label: 'Zum Abo' },
       );
     }
@@ -130,7 +130,7 @@ export function Report() {
               <Crown className="i" aria-hidden /> <strong>Das Fahrtenbuch-PDF gehört zu TourDex Pro</strong> — genau wie in der App.
             </p>
             <p className="muted">
-              Pro schließt du in der TourDex-App unter „Mehr“ ab. Danach stehen der Bericht und die Excel-Liste hier sofort
+              Pro schließt du hier im Browser unter „Abo“ ab oder in der TourDex-App unter „Mehr“. Danach stehen der Bericht und die Excel-Liste hier sofort
               bereit. Deine Fahrten siehst und bearbeitest du weiterhin kostenlos.
             </p>
             <Link className="btn" to={pathname.replace(/\/bericht\/?$/, '/abo')}>Zum Abo</Link>

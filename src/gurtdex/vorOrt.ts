@@ -102,7 +102,7 @@ export const GURTDEX_VOR_ORT: PruefConfig = {
   })),
   defaultSeverity: 'amber',
   freeUnits: FREE_ITEMS,
-  proHow: 'Pro oder das Prüf-Paket schließt du in der GurtDex-App unter „Mehr“ ab. Fragen dazu? Schreib uns an support@dexware.app.',
+  proHow: 'Pro schließt du hier im Browser unter „Abo“ ab — Pro oder das Prüf-Paket auch in der GurtDex-App unter „Mehr“. Fragen dazu? Schreib uns an support@dexware.app.',
   photoFolders: { inspection: 'inspection', defect: 'defect' },
 };
 

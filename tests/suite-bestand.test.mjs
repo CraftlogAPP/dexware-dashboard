@@ -316,7 +316,7 @@ const treffer = (re) => dateien.filter((p) => re.test(text(p))).map((p) => path.
 check('nirgends „alle(n) Dex-Apps“ / „anderen Dex-App“ / „Suite-Bundle“', treffer(/alle[n]? Dex-Apps|anderen Dex-App|Suite-Bundle/).length === 0, treffer(/alle[n]? Dex-Apps|anderen Dex-App|Suite-Bundle/));
 check('CraftDex/TourDex: kein „oder du nutzt die Dexware Suite“', treffer(/oder du nutzt die Dexware Suite/).length === 0, treffer(/oder du nutzt die Dexware Suite/));
 check('ObjektDex: kein „mit einem Dexware-Suite-Abo ist es schon dabei“', !['src/objektdex/grenze.ts', 'src/objektdex/importObjekte.ts', 'src/objektdex/pages/AusWinterdex.tsx', 'src/objektdex/pages/Team.tsx'].some((f) => /Dexware-Suite-Abo ist es schon dabei/.test(liesWeb(f))));
-check('Team-Seite: Prüf-Paket-Hinweis nur in Suite-Apps (inSuite)', /: inSuite\(app\)\s*\? `Pro oder das Prüf-Paket schließt du[^`]*mit dem Prüf-Paket ist es in allen Prüf-Apps dabei/.test(liesWeb('src/components/TeamPage.tsx')));
+check('Team-Seite: Prüf-Paket-Hinweis nur in Suite-Apps (inSuite)', /: inSuite\(app\)\s*\? `Pro schließt du hier im Browser unter „Abo“ ab — Pro oder das Prüf-Paket[^`]*mit dem Prüf-Paket ist es in allen Prüf-Apps dabei/.test(liesWeb('src/components/TeamPage.tsx')));
 check('Abo-Seite: Suite-Kauf nur in Suite-Apps (inSuite), Text aus aboAnzeige', /webCheckout\?\.suite && inSuite\(app\)/.test(liesWeb('src/components/AboPage.tsx')) && /aboAnzeige\(app, info/.test(liesWeb('src/components/AboPage.tsx')));
 check('Startseite: „Dexware-Web-Dashboard“ statt „Web-Dashboard zur Dexware-Suite“', !/Web-Dashboard zur Dexware-Suite/.test(liesWeb('src/pages/Home.tsx')));
 const webOffers = liesWeb('src/apps/webOffers.ts');

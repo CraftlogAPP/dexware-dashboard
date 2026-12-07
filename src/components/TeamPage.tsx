@@ -219,7 +219,7 @@ export function TeamPage() {
             {app.id === 'winterdex'
               ? PRO_HOW
               : inSuite(app)
-                ? `Pro oder das Prüf-Paket schließt du in der ${app.name}-App unter „Mehr“ ab (mit dem Prüf-Paket ist es in allen Prüf-Apps dabei).`
+                ? `Pro schließt du hier im Browser unter „Abo“ ab — Pro oder das Prüf-Paket auch in der ${app.name}-App unter „Mehr“ (mit dem Prüf-Paket ist es in allen Prüf-Apps dabei).`
                 : `Pro schließt du in der ${app.name}-App unter „Abo“ ab.`}
           </p>
         </div>

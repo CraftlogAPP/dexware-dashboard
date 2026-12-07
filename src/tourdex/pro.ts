@@ -25,7 +25,7 @@ export async function tourdexPdfAllowed(app: AppConfig, session: Session): Promi
 /** Gratis-Grenze wie FREE_TRIP_LIMIT der App (src/types/index.ts): 10 Fahrten je Kalendermonat, stornierte zählen nicht. */
 export const FREE_TRIP_LIMIT = 10;
 
-export const TRIP_GATE_TEXT = `Im Gratis-Paket sind ${FREE_TRIP_LIMIT} Fahrten pro Monat möglich (stornierte zählen nicht) — unbegrenzt viele gibt es mit TourDex Pro. Pro schließt du in der TourDex-App unter „Mehr“ ab.`;
+export const TRIP_GATE_TEXT = `Im Gratis-Paket sind ${FREE_TRIP_LIMIT} Fahrten pro Monat möglich (stornierte zählen nicht) — unbegrenzt viele gibt es mit TourDex Pro. Pro schließt du hier im Browser unter „Abo“ ab oder in der TourDex-App unter „Mehr“.`;
 
 /** Monat einer Fahrt wie monthKey() der App: Ortszeit des Geräts (hier: des Browsers). */
 export function monatVon(iso: string): { start: string; ende: string; key: string } {

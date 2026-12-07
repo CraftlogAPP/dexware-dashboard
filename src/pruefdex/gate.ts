@@ -39,7 +39,7 @@ export async function inspectionGate(sb: SupabaseClient, waiting = 0): Promise<G
   return decide(sb, error || count === null ? null : count + waiting, FREE_LIMITS.inspections);
 }
 
-const PRO_HOW = 'Pro oder das Prüf-Paket schließt du in der PrüfDex-App unter „Mehr“ ab (hier unter „Abo“ siehst du, wie). Fragen dazu? Schreib uns an support@dexware.app.';
+const PRO_HOW = 'Pro schließt du hier im Browser unter „Abo“ ab — Pro oder das Prüf-Paket auch in der PrüfDex-App unter „Mehr“. Fragen dazu? Schreib uns an support@dexware.app.';
 
 export const GATE_TEXT = {
   devices: `Kostenlos sind bis zu ${FREE_LIMITS.devices} Geräte drin (ausgesonderte zählen nicht). Mit PrüfDex Pro prüfst du unbegrenzt viele Geräte. ${PRO_HOW}`,

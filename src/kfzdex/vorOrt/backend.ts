@@ -134,7 +134,7 @@ export async function fleetGate(sb: SupabaseClient, table: 'vehicle' | 'driver',
 
 export const GATE_TEXT = {
   vehicle:
-    'Kostenlos ist 1 Fahrzeug drin. Mit KfzDex Pro ist dein ganzer Fuhrpark dabei — ein Preis für den ganzen Betrieb. Pro schließt du in der KfzDex-App unter „Abo“ ab. Fragen dazu? Schreib uns an support@dexware.app.',
+    'Kostenlos ist 1 Fahrzeug drin. Mit KfzDex Pro ist dein ganzer Fuhrpark dabei — ein Preis für den ganzen Betrieb. Pro schließt du hier im Browser unter „Abo“ ab oder in der KfzDex-App. Fragen dazu? Schreib uns an support@dexware.app.',
   driver:
-    'Kostenlos sind bis zu 2 Fahrer drin. Mit KfzDex Pro ist dein ganzes Team dabei — ein Preis für den ganzen Betrieb. Pro schließt du in der KfzDex-App unter „Abo“ ab. Fragen dazu? Schreib uns an support@dexware.app.',
+    'Kostenlos sind bis zu 2 Fahrer drin. Mit KfzDex Pro ist dein ganzes Team dabei — ein Preis für den ganzen Betrieb. Pro schließt du hier im Browser unter „Abo“ ab oder in der KfzDex-App. Fragen dazu? Schreib uns an support@dexware.app.',
 } as const;
