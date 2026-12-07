@@ -384,5 +384,30 @@ teil('7 Quelltext: keine Grenze fällt mehr auf „im Zweifel erlauben“ zurüc
   check('Importe fragen Pro wie eine Grenze (PrüfDex, KfzDex, Prüf-Apps)', /orgProFuerGrenze\(sb, 'pruefdex'\)/.test(liesWeb('src/pruefdex/importDevices.ts')) && (liesWeb('src/kfzdex/importFleet.ts').match(/orgProFuerGrenze\(sb, 'kfzdex'\)/g) ?? []).length === 2 && /importPro\(sb, cfg\)/.test(liesWeb('src/pruefen/importUnits.ts')));
 }
 
+teil('8 Pro des Betriebs je App: SchutzDex fragt schutz_pro_active (org_pro_active fehlt dort, 07.12.2026)');
+{
+  check('orgProRpc: SchutzDex → schutz_pro_active, alle anderen → org_pro_active', P.orgProRpc('schutzdex') === 'schutz_pro_active' && ['winterdex', 'kfzdex', 'gurtdex', 'objektdex', 'pruefdex'].every((a) => P.orgProRpc(a) === 'org_pro_active'));
+  const schutz = (antwort) => {
+    const c = { namen: [] };
+    c.auth = { getSession: async () => ({ data: { session: { user: { id: `s${++nr}` } } } }) };
+    c.rpc = async (name) => {
+      c.namen.push(name);
+      if (name === 'schutz_pro_active') return antwort();
+      return { data: null, error: { code: 'PGRST202', message: 'function not found' } };
+    };
+    return c;
+  };
+  const frei = schutz(() => ({ data: false, error: null }));
+  check('SchutzDex ohne Pro: klares „nein“ (Kasse darf erscheinen)', (await P.orgProStand(frei, 'schutzdex', true)) === false && frei.namen.length > 0 && frei.namen.every((n) => n === 'schutz_pro_active'));
+  const pro = schutz(() => ({ data: true, error: null }));
+  check('SchutzDex mit Pro (z. B. auf Rechnung über app_metadata.pro): „ja“ (keine Kasse)', (await P.orgProStand(pro, 'schutzdex', true)) === true);
+  const gestoert = schutz(() => ({ data: null, error: null }));
+  check('SchutzDex Server unklar: bleibt unklar (Kasse bleibt zu)', (await P.orgProStand(gestoert, 'schutzdex', true)) === null);
+  check('andere Apps fragen weiter org_pro_active', (await P.orgProStand(sb({ rpc: () => ({ data: false, error: null }) }), 'gurtdex', true)) === false);
+  const abo = liesWeb('src/components/AboPage.tsx');
+  check('AboPage: Kassen-Sperre fragt die RPC der App (nicht fest org_pro_active)', /sb\.rpc\(orgProRpc\(appId\)\)/.test(abo) && /fetchOrgProStrict\(client, app\.id\)/.test(abo) && !/sb\.rpc\('org_pro_active'\)/.test(abo));
+  check('SchutzDex ist live im Browser verkäuflich (Schalter Runde 1)', /schutzdex: \{ live: \['pro'\]/.test(liesWeb('src/lib/einzelKasse.ts')));
+}
+
 console.log(`\n${bad === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${bad} Fehler`);
 process.exit(bad === 0 ? 0 : 1);

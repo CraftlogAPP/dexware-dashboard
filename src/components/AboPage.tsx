@@ -28,7 +28,7 @@ import { ladeEinzelServer, ladeEinzelWebKauf } from '../lib/einzelKasseStand';
 import { EinzelKasse, EinzelWebHinweis } from './EinzelKaufweg';
 import { AUSSEN_ABO_APPS, aussenKonfig, ladeAussenStand } from '../lib/aussenPaket';
 import { AussenPaketHinweis, AussenPaketKasse } from './AussenPaketKaufweg';
-import { orgProStand } from '../lib/proStand';
+import { orgProRpc, orgProStand } from '../lib/proStand';
 import { meldeGratisAenderung } from '../winterdex/gratisLage';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -37,9 +37,9 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  * Rechnung, Empfehlungs-/Dank-Bonus). Streng: nur ein klares Ja zählt; fehlt die Funktion (App ohne Betriebs-Pro) oder ist
  * die Antwort unklar → null (dann zeigt die Seite wie bisher nur das eigene Store-Abo).
  */
-async function fetchOrgProStrict(sb: SupabaseClient): Promise<boolean | null> {
+async function fetchOrgProStrict(sb: SupabaseClient, appId: string): Promise<boolean | null> {
   try {
-    const { data, error } = await sb.rpc('org_pro_active');
+    const { data, error } = await sb.rpc(orgProRpc(appId));
     if (error) return null;
     return data === true ? true : data === false ? false : null;
   } catch {
@@ -178,7 +178,7 @@ function AboContent({
   const notOwner = !!role && role !== 'owner';
   const { client } = useAppAuth();
   // Ein Betrieb mit Pro auf Rechnung/Kommunal-Lizenz/Bonus sah hier bisher „Free“ und Kauf-Kacheln (21.11.2026).
-  const orgProState = useAsync(async () => (orgCtx ? fetchOrgProStrict(client) : null), [client, orgCtx?.org.id, kaufNr]);
+  const orgProState = useAsync(async () => (orgCtx ? fetchOrgProStrict(client, app.id) : null), [client, app.id, orgCtx?.org.id, kaufNr]);
   const orgPro = orgProState.data === true;
   // Nur für die Kasse (echter Kauf): erst nach einem klaren „kein Pro über den Betrieb“ vom Server (paddleKasse.ts)
   const kasseBetriebKlar = betriebOhneProKlar(!!orgCtx, orgProState.data);

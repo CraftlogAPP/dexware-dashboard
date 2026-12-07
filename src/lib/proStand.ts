@@ -115,17 +115,28 @@ async function nutzerId(sb: SupabaseClient): Promise<string | null> {
   }
 }
 
-/** Quelle RPC org_pro_active (Abo des Inhabers, Team-Stufen, Suite, Sonderlizenz, Bonus …): true/false, sonst null. */
-export function orgProQuelle(sb: SupabaseClient): ProQuelle {
+/**
+ * Server-Auskunft „Pro des Betriebs“ je App. Fast alle Apps haben org_pro_active. SchutzDex hat sie NICHT (Betrieb = Konto
+ * des Inhabers): dort antwortet schutz_pro_active (Freischaltung app_metadata.pro, RevenueCat pro/suite, Suite-Server
+ * &app=schutzdex inkl. Browser-Kauf). Ohne diese Zuordnung war die Antwort immer „unklar“ und die Abo-Seite sperrte die
+ * Kasse für jeden SchutzDex-Betrieb (07.12.2026).
+ */
+const ORG_PRO_RPC: Record<string, string> = { schutzdex: 'schutz_pro_active' };
+export function orgProRpc(app: string): string {
+  return ORG_PRO_RPC[app] ?? 'org_pro_active';
+}
+
+/** Quelle RPC org_pro_active bzw. App-Ersatz (Abo des Inhabers, Team-Stufen, Suite, Sonderlizenz, Bonus …): true/false, sonst null. */
+export function orgProQuelle(sb: SupabaseClient, rpc = 'org_pro_active'): ProQuelle {
   return async () => {
-    const { data, error } = await sb.rpc('org_pro_active');
+    const { data, error } = await sb.rpc(rpc);
     return !error && typeof data === 'boolean' ? data : null;
   };
 }
 
 /** Pro des Betriebs (RPC org_pro_active) mit letztem sicherem Stand: true/false, null = nicht feststellbar. */
 export async function orgProStand(sb: SupabaseClient, app: string, fresh = false): Promise<boolean | null> {
-  return proStand(app, await nutzerId(sb), orgProQuelle(sb), fresh);
+  return proStand(app, await nutzerId(sb), orgProQuelle(sb, orgProRpc(app)), fresh);
 }
 
 /** Für ANZEIGE (Wasserzeichen, Excel-Liste, Hinweise): letzter sicherer Stand, sonst Pro. */
