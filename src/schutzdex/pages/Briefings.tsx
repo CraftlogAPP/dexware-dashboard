@@ -52,6 +52,7 @@ export function Briefings() {
     <>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
         <h1 style={{ marginRight: 'auto' }}>Unterweisungen</h1>
+        <Link className="btn ghost" to={`/app/${app.id}/unterweisungen/vorschlaege`}>Welche Unterweisungen brauche ich?</Link>
         <Link className="btn" to={`/app/${app.id}/unterweisungen/neu`}>＋ Neue Unterweisung (KI)</Link>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>

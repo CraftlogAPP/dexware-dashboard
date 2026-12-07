@@ -3,7 +3,7 @@
 // (generiert_von 'manuell', z. B. eigene Checkliste). Gratis 1 Unterweisung, mehr mit Pro — vor dem KI-Aufruf UND vor dem
 // Speichern geprüft; der Server-Auslöser briefing_gratis_grenze lehnt ebenso ab.
 import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { useUnsavedGuard } from '../../components/ui';
@@ -31,7 +31,9 @@ export function UnterweisungNeu() {
   const liste = `/app/${app.id}/unterweisungen`;
 
   const [taetigkeit, setTaetigkeit] = useState('');
-  const [themen, setThemen] = useState('');
+  // „Erstellen“ aus den Empfehlungen bringt das Thema mit (wie prefillThema der App)
+  const [suche] = useSearchParams();
+  const [themen, setThemen] = useState(() => (suche.get('thema') ?? '').slice(0, 500));
   const [entwurf, setEntwurf] = useState<Entwurf | null>(null);
   const [herkunft, setHerkunft] = useState<'ki' | 'manuell'>('ki');
   const [bearbeiten, setBearbeiten] = useState(false);
