@@ -3,7 +3,8 @@
 //   Prüfung     = SchutzDex src/lib/aiValidate.ts validateBriefing — bitte gleich halten
 //   Speichern   = SchutzDex src/lib/queries.ts createBriefing (generiert_von 'ki', version 1)
 //   Gratis-Grenze = 1 Unterweisung ohne Pro (FREE_LIMITS.briefings; Server-Auslöser briefing_gratis_grenze prüft ebenso).
-// Inhalte sind wie in der App nach dem Speichern NICHT editierbar (nur der Titel vor dem Speichern).
+// Bearbeiten wie die App vc47: KI-Entwurf vor dem Speichern, „Selbst schreiben“ (manuell) und später als neue Version
+// (aktualisiereUnterweisung; Formular-Logik in unterweisungEditor.ts).
 
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { fail } from '../lib/orgApi';
@@ -88,7 +89,16 @@ export async function unterweisungFrei(sb: SupabaseClient, proStand: () => Promi
 
 export async function speichereUnterweisung(
   sb: SupabaseClient,
-  input: { orgId: string; entwurf: UnterweisungEntwurf; land: Land; branche: string | null; taetigkeit: string | null; thema: string | null },
+  input: {
+    orgId: string;
+    entwurf: UnterweisungEntwurf;
+    land: Land;
+    branche: string | null;
+    taetigkeit: string | null;
+    thema: string | null;
+    /** 'manuell' = selbst geschrieben; ein vor dem Speichern bearbeiteter KI-Entwurf bleibt 'ki' (wie die App) */
+    generiertVon?: 'ki' | 'manuell';
+  },
 ): Promise<void> {
   const { error } = await sb.from('briefing').insert({
     org_id: input.orgId,
@@ -99,10 +109,43 @@ export async function speichereUnterweisung(
     taetigkeit: input.taetigkeit,
     content: input.entwurf.content,
     questions: input.entwurf.questions,
-    generiert_von: 'ki',
+    generiert_von: input.generiertVon ?? 'ki',
     version: 1,
   });
   if (error) fail('Speichern fehlgeschlagen', error);
+}
+
+/** Gespeicherte Unterweisung mit Inhalt (die Liste lädt nur die Kopfdaten). null = nicht (mehr) vorhanden. */
+export interface UnterweisungVoll extends UnterweisungEntwurf {
+  id: string;
+  version: number;
+  generiert_von: string;
+  thema: string | null;
+  taetigkeit: string | null;
+  created_at: string;
+}
+export async function ladeUnterweisung(sb: SupabaseClient, id: string): Promise<UnterweisungVoll | null> {
+  const { data, error } = await sb.from('briefing').select('*').eq('id', id).maybeSingle();
+  if (error) fail('Unterweisung laden fehlgeschlagen', error);
+  return (data as UnterweisungVoll | null) ?? null;
+}
+
+/**
+ * Gespeicherte Unterweisung ändern (wie updateBriefing der App, vc47): Titel, Abschnitte, Fragen; Version + 1 — nur wenn
+ * die geladene Version noch aktuell ist (sonst hat inzwischen jemand anderes geändert, z. B. in der App). Bisherige
+ * Nachweise behalten ihre Version und die Prüfsumme des Inhalts, den der Mitarbeiter gesehen hat (completion append-only).
+ */
+export async function aktualisiereUnterweisung(sb: SupabaseClient, id: string, alteVersion: number, neu: UnterweisungEntwurf): Promise<number> {
+  const { data, error } = await sb
+    .from('briefing')
+    .update({ titel: neu.titel, content: neu.content, questions: neu.questions, version: alteVersion + 1 })
+    .eq('id', id)
+    .eq('version', alteVersion)
+    .select('id');
+  if (error) fail('Speichern fehlgeschlagen', error);
+  if (!(data as unknown[] | null)?.length)
+    throw new Error('Die Unterweisung wurde inzwischen geändert oder gelöscht (z. B. in der App). Bitte neu laden und noch einmal ändern.');
+  return alteVersion + 1;
 }
 
 export const UNTERWEISUNG_GRENZE_TEXT = `Ohne Pro ist ${FREE_LIMITS.briefings} Unterweisung möglich. Mit SchutzDex Pro legst du beliebig viele an — Pro kannst du hier im Browser unter „Abo“ abschließen.`;

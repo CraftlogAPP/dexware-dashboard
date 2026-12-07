@@ -55,8 +55,8 @@ export function Briefings() {
         <Link className="btn" to={`/app/${app.id}/unterweisungen/neu`}>＋ Neue Unterweisung (KI)</Link>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Unterweisungs-Themen mit Verständnis-Check — erstellt hier im Browser oder in der App, durchgeführt und unterschrieben
-        in der App oder unter „Vor Ort“.
+        Unterweisungen und Checklisten — mit KI oder selbst geschrieben, hier im Browser oder in der App; Titel anklicken zum
+        Ansehen und Bearbeiten (neue Version). Durchgeführt und unterschrieben wird in der App oder unter „Vor Ort“.
       </p>
 
       <LoadGuard state={state}>
@@ -93,7 +93,7 @@ export function Briefings() {
                     ).length;
                     return (
                       <tr key={b.id}>
-                        <td className="wrap">{b.titel}</td>
+                        <td className="wrap"><Link to={`/app/${app.id}/unterweisungen/${b.id}`}>{b.titel}</Link></td>
                         <td className="wrap muted">{b.thema ?? '—'}</td>
                         <td className="muted">{b.taetigkeit ?? '—'}</td>
                         <td className="muted">v{b.version}</td>

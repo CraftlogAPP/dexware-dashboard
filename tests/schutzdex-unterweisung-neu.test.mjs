@@ -64,7 +64,7 @@ check('Route unterweisungen/neu', /path="unterweisungen\/neu" element=\{<Unterwe
 const liste = quelle('src/schutzdex/pages/Briefings.tsx');
 check('Liste: Knopf „Neue Unterweisung (KI)“', /unterweisungen\/neu`\}>＋ Neue Unterweisung \(KI\)/.test(liste));
 const seite = quelle('src/schutzdex/pages/UnterweisungNeu.tsx');
-check('Grenze vor KI-Aufruf UND vor dem Speichern', (seite.match(/await frei\(\)/g) ?? []).length === 2);
+check('Grenze vor KI-Aufruf, vor „Selbst schreiben“ UND vor dem Speichern', (seite.match(/await frei\(\)/g) ?? []).length === 3);
 check('Server-Ablehnung „Gratis-Grenze“ → Pro-Hinweis', /istGratisGrenze\(e\)\) setKeinPro\(true\)/.test(seite));
 check('Pro-Hinweis verlinkt die Abo-Seite im Browser', /\/abo`\}>SchutzDex Pro im Browser ansehen/.test(seite) && /im Browser unter „Abo“/.test(U.UNTERWEISUNG_GRENZE_TEXT));
 check('KI-Entwurf wird vor dem Speichern zur Prüfung angezeigt (Hinweis)', /KI-Entwurf: Bitte vor dem Einsatz fachlich prüfen/.test(seite));

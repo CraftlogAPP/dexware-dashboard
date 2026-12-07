@@ -16,6 +16,7 @@ import { Briefings } from './pages/Briefings';
 import { Assignments } from './pages/Assignments';
 import { Completions } from './pages/Completions';
 import { BeurteilungDetail, BeurteilungListe, BeurteilungNeu } from './pages/Beurteilungen';
+import { UnterweisungDetail } from './pages/UnterweisungDetail';
 import { UnterweisungNeu } from './pages/UnterweisungNeu';
 import { VOR_ORT_PATH } from '../pruefen/Scope';
 import { VorOrtSwitch } from '../pruefen/ModeSwitch';
@@ -70,6 +71,7 @@ export function SchutzdexArea({ app }: { app: AppConfig }) {
               <Route path="mitarbeiter" element={<Members />} />
               <Route path="unterweisungen" element={<Briefings />} />
               <Route path="unterweisungen/neu" element={<UnterweisungNeu />} />
+              <Route path="unterweisungen/:id" element={<UnterweisungDetail />} />
               <Route path="zuweisungen" element={<Assignments />} />
               <Route path="nachweise" element={<Completions />} />
               <Route path="gefaehrdungsbeurteilung" element={<BeurteilungListe />} />
