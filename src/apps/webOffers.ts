@@ -6,7 +6,8 @@
 // Anleitung: dexware-suite/vertrieb/web-checkout/README.md
 //
 // Preise = die Play-Preise der App (Quelle: dexware-suite/landing-system/apps/<app>.js → pricing.pro). Ein Tarif ohne
-// belegten Preis wird nicht angeboten (SpielDex/SchutzDex: Jahrespreis steht auf der Landing nicht → nur monatlich).
+// belegten Preis wird nicht angeboten. SpielDex/SchutzDex: Jahrespreis seit 28.11.2026 auch auf der Landing (Play-API
+// spieldex_pro_yearly 79,99 €, schutzheld_pro_yearly 119,99 €) → hier wie bei den anderen Apps Jahr + Monat.
 // WinterDex steht in registry.ts (eigener Saison-Tarif).
 // Ein Suite-Angebot (webCheckout.suite) zeigt die Abo-Seite seit 26.11.2026 nur in Apps des Suite-Abos (registry: inSuite) —
 // SpielDex, KfzDex & Co. bekommen hier nur ihr eigenes Pro.
@@ -34,7 +35,7 @@ export const WEB_OFFERS: Record<string, { lead: string; pro: WebOffer }> = {
   geruestdex: { lead: 'Alle Pro-Funktionen von GerüstDex — für dein Konto, im Browser und in der App', pro: std() },
   regaldex: { lead: 'Alle Pro-Funktionen von RegalDex — für dein Konto, im Browser und in der App', pro: std() },
   kfzdex: { lead: 'Unbegrenzt Fahrzeuge und Fahrer, Team bis 20 Mitarbeiter', pro: std() },
-  spieldex: { lead: 'Alle Pro-Funktionen von SpielDex — für dein Konto, im Browser und in der App', pro: { link: '', plans: [monthly('9,99 €')] } },
+  spieldex: { lead: 'Alle Pro-Funktionen von SpielDex — für dein Konto, im Browser und in der App', pro: std() },
   pruefdex: { lead: 'Unbegrenzt Geräte und Prüfungen, eigenes Branding im Protokoll', pro: { link: '', plans: [yearly('119,99 €', '10,00 €'), monthly('14,99 €')] } },
-  schutzdex: { lead: 'Alle Pro-Funktionen von SchutzDex — für dein Konto, im Browser und in der App', pro: { link: '', plans: [monthly('14,99 €')] } },
+  schutzdex: { lead: 'Alle Pro-Funktionen von SchutzDex — für dein Konto, im Browser und in der App', pro: { link: '', plans: [yearly('119,99 €', '10,00 €'), monthly('14,99 €')] } },
 };
