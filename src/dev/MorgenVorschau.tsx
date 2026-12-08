@@ -2,6 +2,7 @@
 //   /vorschau?app=winterdex&seite=morgen[&zeit=morgen|mittag|abend|nacht][&daten=voll|fertig|start|leer|ohne-wetter]
 //            [&rolle=owner|admin|worker][&hell=1][&rb=1 (Karte „Dein November“ darunter)][&karte=1 (Karte „Heute Nacht“ darunter)]
 //            [&einsatz=1|leer|fm (Einsatz-Steuerung darunter: laufende Anweisung | ohne Anweisung | „nur auf Anweisung“)]
+//            [&glaette=morgen|vorbei (mit &karte=1: Schneeglätte erst in der kommenden Nacht | nur im Rückblick)]
 //   /vorschau?app=winterdex&seite=rueckblick[&daten=voll|wenig|leer|laufend|gross][&rolle=owner|worker][&hell=1]
 // Wetter = echte Vorhersage einer AT-Zelle (src/winterdex/wetterDemo.ts HN_PROBE_FROST, −12 °C, klar), auf die gewählte
 // Uhrzeit verschoben. Namen sind erfunden.
@@ -130,6 +131,24 @@ export function MorgenVorschau({ params }: { params: URLSearchParams }) {
   const daten = params.get('daten') ?? 'voll';
   const jetzt = Date.parse(ZEITEN[zeit] ?? ZEITEN.morgen);
   const d = daten === 'ohne-wetter' ? null : wetterUm(jetzt);
+  // &glaette=morgen (08.12.2026): mittags Regen bei Plusgraden, die Schneeglätte erst am nächsten Morgen (Frühwarnungs-Fenster)
+  // → Karte mit Abschnitten „Heute bis … Uhr“ / „Nacht auf …“; &glaette=vorbei: Art nur im Rückblick → keine Art-Zeile
+  const gl = params.get('glaette');
+  if (d?.glaette && (gl === 'morgen' || gl === 'vorbei')) {
+    const h0 = Math.floor(jetzt / 3_600_000) * 3_600_000;
+    d.glaette = {
+      ...d.glaette,
+      g: 's',
+      titel: 'Schneeglätte',
+      umfang: 'verbreitet',
+      satz: gl === 'morgen' ? 'Ab ca. Do 05:00 – glatt auf allen ungeräumten Flächen.' : 'Seit ca. Di 22:00 – glatt auf allen ungeräumten Flächen.',
+      phasen: [{ von: new Date(h0).toISOString(), bis: new Date(h0 + 12 * 3_600_000).toISOString(), g: 'c', titel: 'Regen bei Plusgraden', umfang: null, werte: 'ca. 2 bis 3 °C · Regen' }],
+    };
+    d.stunden = d.stunden.map((s, i) => (i < 12 ? { ...s, t: 2.5, art: i >= 2 ? 'regen' : 'trocken', mm: i >= 2 ? 0.4 : 0, ampel: 0 } : s));
+    d.ampel_gesamt = 0;
+    d.lage = { ...d.lage, satz: 'Regen ab ca. 14:00, Tiefstwert ca. 2 °C.' };
+    d.morgen = { ...d.morgen, erwartet: 'ja', grund: 'Schnee ab ca. 04:00, 2–4 cm' };
+  }
   const lage = kopfLage(d, jetzt, TZ);
   const objekte = daten === 'leer' ? [] : OBJEKTE;
   const einsatz = params.get('einsatz');

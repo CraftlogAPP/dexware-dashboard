@@ -183,11 +183,11 @@ console.log('\n[6] Sparkline + Quelltext-Wächter');
   check('weniger als zwei Werte → kein Punkt', HN.tiefsterPunkt([null, 3, null], 1000, 44, 7) === null);
   const hn = lies('src/winterdex/HeuteNacht.tsx').replace(/^\s*\/\/.*$/gm, '');
   check('Lage-Art im Text-Block zwischen Lage-Satz und Art-Zeile; Grundlage/vor Ort nur aufgeklappt',
-    hn.indexOf('{la && LaI && (') > hn.indexOf('hn-lage') && hn.indexOf('{la && LaI && (') < hn.indexOf('{az && (') && /\{auf && la\.grundlage && /.test(hn) && /\{auf && la\.vor_ort && /.test(hn));
+    hn.indexOf('{la && LaI && (') > hn.indexOf('hn-lage') && hn.indexOf('{la && LaI && (') < hn.indexOf('{az && !ab && artBlock}') && /\{auf && la\.grundlage && /.test(hn) && /\{auf && la\.vor_ort && /.test(hn));
   check('Kontroll-Zeile ersetzt „Betroffen“ nur, wenn es sie gibt; Vorschlag im Streumittel-Hinweis',
     /\{auf && kz \? \(/.test(hn) && hn.indexOf('hn-streu-vorschlag') > hn.indexOf('className="hn-streu"'));
-  check('Streifen nur bei Karte mit Werten, aufgeklappt ohne Kurve (die steht dann in der Zeitleiste)',
-    /zustand === 'karte' && !zuAlt && \(szKurve \|\| szene !== 'ruhig'\)/.test(hn) && /mitKurve=\{szKurve && !\(auf && !leer\)\}/.test(hn));
+  check('Streifen nur bei Karte mit Werten, aufgeklappt ohne Kurve (die steht dann in der Zeitleiste) — ohne Kurve und ohne Szene kein leerer Kasten',
+    /zustand === 'karte' && !zuAlt && \(\(szKurve && !\(auf && !leer\)\) \|\| szene !== 'ruhig'\)/.test(hn) && /mitKurve=\{szKurve && !\(auf && !leer\)\}/.test(hn));
   check('Demo-Daten nicht in der Karte (nur Vorschau)', !/wetterDemo/.test(lies('src/winterdex/HeuteNacht.tsx')) && !/wetterDemo/.test(lies('src/winterdex/heuteNachtDaten.ts')));
 }
 

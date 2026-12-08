@@ -4885,6 +4885,25 @@ input {
   border-color: transparent;
   background: color-mix(in oklab, var(--hn-1) 22%, transparent);
 }
+/* Zeitabschnitte (08.12.2026): tagsüber die Glätte-Art der kommenden Nacht als eigener Abschnitt unter einer Haarlinie */
+.hn-abschnitt {
+  margin: 4px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.hn-abschnitt-titel {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: var(--muted);
+}
+.hn-abschnitt .hn-art {
+  margin-top: 6px;
+}
+.hn-abschnitt-oben {
+  margin: 14px 0 -4px;
+}
 .hn-verlauf {
   margin: 14px 0 2px;
   padding: 10px 12px 10px;

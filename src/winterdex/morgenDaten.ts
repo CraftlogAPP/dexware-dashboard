@@ -10,7 +10,7 @@
 //     weder offen noch erledigt — Zeile „Kein Einsatz angeordnet …“ wie die App (ruhigZeile).
 // Reine Rechnung bis auf ladeTeamStand — getestet in tests/morgen-rueckblick.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { artZeile, kartenKopf, ortsTeile, type HeuteNacht } from './heuteNachtDaten';
+import { abschnitte, artZeile, kartenKopf, ortsTeile, type HeuteNacht } from './heuteNachtDaten';
 
 export type Phase = 'morgen' | 'tag' | 'abend' | 'nacht';
 
@@ -59,12 +59,14 @@ export function kopfLage(d: HeuteNacht | null | undefined, jetzt: number, tz: st
   const t = s && Date.parse(s.ts) < h0 + 3_600_000 ? s.t : null;
   const k = kartenKopf(d, jetzt, tz, abgerufen);
   const bekannt = k.amp.klasse !== 'hn-au';
+  // Art nur, wenn sie zur Lage von jetzt gehört — tagsüber steht die der kommenden Nacht in der Karte unter „Nacht auf …“
+  const az = artZeile(d, jetzt);
   return {
     temp: gradText(t),
     frost: t != null && Number.isFinite(t) && Math.round(t) <= 0,
     klasse: bekannt ? k.amp.klasse : null,
     wort: bekannt ? k.amp.wort : null,
-    art: bekannt && k.gefahr ? (artZeile(d)?.titel ?? null) : null,
+    art: bekannt && k.gefahr && az && !abschnitte(az, jetzt, tz) ? az.titel : null,
   };
 }
 

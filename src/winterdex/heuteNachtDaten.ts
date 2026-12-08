@@ -751,10 +751,74 @@ export function stundenTipp(s: HnSpalte, tz: string, arten: HnGlaette['arten'] |
 // Alex 01.12.: „genauer werden“ — gleiche Regeln wie die App (heuteNacht.ts artZeile/verlauf/umfangErklaerung): Art-Zeile
 // immer sichtbar, Verlauf/Streumittel/Grenze aufgeklappt. Sätze fertig vom Server; hier nur Auswahl und Uhrzeiten.
 
-/** Art-Zeile (Titel, Umfang, Satz) — null ohne Glätte-Art bzw. ohne Server-Detail. */
-export function artZeile(d: Pick<HeuteNacht, 'glaette'>): { titel: string; umfang: HnUmfang | null; satz: string | null } | null {
+// Zeitabschnitte (Alex 08.12.2026, wie App heuteNacht.ts artZeit/abschnitte): Mittags stand „Schneeglätte · Ab ca. 05:00“
+// unter „Heute“ — gemeint war der NÄCHSTE Morgen (die Art kann aus dem Fenster der Frühwarnung bzw. des Vorabends stammen, das
+// hinter den 12 Std. liegt). Die Karte gliedert darum nach Zeit: oben die 12 Std., darunter „Nacht auf Mittwoch“. Vorbei ist
+// vorbei: stammt die Art nur aus dem Rückblick (schon vorüber), zeigt die Karte sie nicht mehr.
+
+/** Wann die Glätte-Art gilt: in den 12 Std. der Karte · in der kommenden Nacht (eigener Abschnitt) · schon vorbei. */
+export type HnArtZeit = 'jetzt' | 'spaeter' | 'vorbei';
+
+/**
+ * Wann gilt die Glätte-Art? Die Phasen decken die 12 Std. ab (Server risiko.ts glaetteLage):
+ *   Code in einer Phase, die noch läuft → „jetzt“ · nur in Phasen, die vorbei sind (älterer Stand) → „vorbei“ ·
+ *   in keiner Phase: der Server beginnt den Satz mit „Ab ca.“, wenn die Art noch kommt („spaeter“), mit „Seit ca.“, wenn sie
+ *   nur davor lag („vorbei“). Ohne Phasen bzw. ohne Satz (ältere Server-Fassung) wie bisher „jetzt“.
+ */
+export function artZeit(d: Pick<HeuteNacht, 'glaette'>, jetzt: number): HnArtZeit {
   const g = d.glaette;
-  return g && g.g && g.titel ? { titel: g.titel, umfang: g.umfang, satz: g.satz } : null;
+  const ph = g?.phasen ?? [];
+  if (!g?.g || !ph.length) return 'jetzt';
+  const mitArt = ph.filter((p) => p.g === g.g);
+  if (mitArt.some((p) => Date.parse(p.bis) > jetzt)) return 'jetzt';
+  if (mitArt.length) return 'vorbei';
+  if (/^Ab ca\./.test(g.satz ?? '')) return 'spaeter';
+  if (/^Seit ca\./.test(g.satz ?? '')) return 'vorbei';
+  return 'jetzt';
+}
+
+/** Unter „Nacht auf Mittwoch“ steht der Tag schon in der Überschrift: „Ab ca. Mi 05:00 – …“ → „Ab ca. 05:00 – …“. */
+export const ohneWochentag = (s: string): string => s.replace(/^((?:Ab|Seit) ca\.) (?:Mo|Di|Mi|Do|Fr|Sa|So) (\d\d:\d\d)/, '$1 $2');
+
+/** Art-Zeile (Titel, Umfang, Satz, wann) — null ohne Glätte-Art, ohne Server-Detail oder (mit `jetzt`) schon vorbei. */
+export function artZeile(
+  d: Pick<HeuteNacht, 'glaette'>,
+  jetzt?: number
+): { titel: string; umfang: HnUmfang | null; satz: string | null; wann: 'jetzt' | 'spaeter' } | null {
+  const g = d.glaette;
+  if (!g || !g.g || !g.titel) return null;
+  const wann = jetzt === undefined ? 'jetzt' : artZeit(d, jetzt);
+  return wann === 'vorbei' ? null : { titel: g.titel, umfang: g.umfang, satz: g.satz, wann };
+}
+
+const WOCHENTAG_LANG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+/**
+ * Zwei Abschnitte, wenn tagsüber (Titel „Heute“, 04:00–14:59) die Glätte-Art erst in der kommenden Nacht gilt:
+ *   oben     die 12 Std. der Zeitleiste — „Heute bis 24 Uhr“, „Heute bis 22 Uhr“ bzw. „Bis morgen 2 Uhr“ (statt „Heute“)
+ *   spaeter  „Nacht auf Mittwoch“ (Wochentag des nächsten Tages in der Zone des Betriebs)
+ * Abends (Titel „Heute Nacht“) gehört die Nacht schon zur Karte: keine Abschnitte, der Satz nennt den Tag. null = keine.
+ */
+export function abschnitte(az: { wann: 'jetzt' | 'spaeter' } | null | undefined, jetzt: number, tz: string): { oben: string; spaeter: string } | null {
+  if (az?.wann !== 'spaeter' || hnTitel(jetzt, tz) !== 'Heute') return null;
+  const j = ortsTeile(jetzt, tz);
+  const morgen = new Date(Date.UTC(j.j, j.mo - 1, j.t + 1));
+  // Ende der Zeitleiste: laufende Stunde + 12 Std. (Minuten der Zone abziehen — auch bei Zonen mit halben Stunden richtig)
+  const e = ortsTeile(jetzt - j.mi * 60_000 + 12 * STUNDE_MS, tz);
+  const heute = e.j === j.j && e.mo === j.mo && e.t === j.t;
+  const oben = heute ? `Heute bis ${e.h} Uhr` : e.h === 0 ? 'Heute bis 24 Uhr' : `Bis morgen ${e.h} Uhr`;
+  return { oben, spaeter: `Nacht auf ${WOCHENTAG_LANG[morgen.getUTCDay()]}` };
+}
+
+/**
+ * Kopf der Karte mit Abschnitten (Entwurf Alex 08.12.2026: „Glätte möglich – Nacht auf Mittwoch“ — der Kopf sagt, wann es
+ * ernst wird; wie App abschnittKopf). In den 12 Std. ruhig (Stufe < 1 bzw. unbekannt) und nur die Nacht glatt: Kopf „Nacht auf
+ * Mittwoch“ mit mindestens „Glätte möglich“, der heutige Teil bekommt die kleine Überschrift „Heute bis 24 Uhr“. Schon heute
+ * glatt: Kopf „Heute bis 24 Uhr“ mit der Stufe der 12 Std. Ohne Abschnitte: unverändert (titel null = hnTitel, Ampel wie bisher).
+ */
+export function abschnittKopf(ab: { oben: string; spaeter: string } | null, a12: Ampel | null, a: Ampel | null): { titel: string | null; ampel: Ampel | null; heute: string | null } {
+  if (!ab) return { titel: null, ampel: a, heute: null };
+  if (a12 != null && a12 >= 1) return { titel: ab.oben, ampel: a12, heute: null };
+  return { titel: ab.spaeter, ampel: a != null && a >= 1 ? a : 1, heute: ab.oben };
 }
 
 /** „Stellenweise: an einzelnen Stellen wie Brücken, Schatten und Senken.“ */
@@ -898,10 +962,23 @@ export function kartenAmpel(d: HeuteNacht, m: MorgenSatz | null): Ampel | null {
 }
 
 /** Kopf der Karte aus EINER Rechnung (Karte, Bildschirmleser): Morgen-Satz, Ampel-Anzeige, aufgeklappt ab gelb. */
-export function kartenKopf(d: HeuteNacht, jetzt: number, tz: string, abgerufen = jetzt): { m: MorgenSatz | null; amp: AmpelAnzeige; gefahr: boolean } {
+export function kartenKopf(
+  d: HeuteNacht,
+  jetzt: number,
+  tz: string,
+  abgerufen = jetzt
+): { m: MorgenSatz | null; amp: AmpelAnzeige; gefahr: boolean; kopf: { titel: string | null; heute: string | null } } {
   const m = morgenSatz(d, jetzt, tz, abgerufen);
   const a = kartenAmpel(d, m);
-  return { m, amp: ampelAnzeige(a, { eisregen: eisregenInSicht(d), jetztLage: glaetteJetzt(d, jetzt, tz) }), gefahr: (a ?? 0) >= 1 };
+  // Zeitabschnitte (08.12.2026): tagsüber steht die kommende Nacht als eigener Abschnitt unter der Karte (Glätte-Art, darunter
+  // die Frühwarnung); der Kopf sagt, wann es ernst wird (abschnittKopf)
+  const k = abschnittKopf(abschnitte(artZeile(d, jetzt), jetzt, tz), d.ampel_gesamt, a);
+  return {
+    m,
+    amp: ampelAnzeige(k.ampel, { eisregen: eisregenInSicht(d), jetztLage: glaetteJetzt(d, jetzt, tz) }),
+    gefahr: (k.ampel ?? 0) >= 1,
+    kopf: { titel: k.titel, heute: k.heute },
+  };
 }
 
 /**
@@ -1016,12 +1093,12 @@ export function glaetteJetzt(d: HeuteNacht, jetzt: number, tz: string): boolean 
 
 /** Ein Satz für Bildschirmleser (5.3): Titel, Lage, Tiefstwert, Ampel, Morgen-Satz */
 export function vorleseSatz(d: HeuteNacht, jetzt: number, tz: string, abgerufen = jetzt): string {
-  const titel = hnTitel(jetzt, tz);
-  const { m, amp } = kartenKopf(d, jetzt, tz, abgerufen);
+  const { m, amp, kopf } = kartenKopf(d, jetzt, tz, abgerufen);
+  const titel = kopf.titel ?? hnTitel(jetzt, tz);
   const ts = d.stunden.slice(0, 12).map((s) => s.t).filter((t): t is number => t !== null);
   const tmin = ts.length ? Math.round(Math.min(...ts)) : null;
   const teile = [
-    `${titel}: ${d.lage.satz ? d.lage.satz.replace(/\.$/, '') : 'Wetterlage'}.`,
+    `${titel}: ${kopf.heute && d.lage.satz ? `${kopf.heute}: ` : ''}${d.lage.satz ? d.lage.satz.replace(/\.$/, '') : 'Wetterlage'}.`,
     tmin !== null ? `Tiefste Temperatur ${tmin < 0 ? 'minus ' : ''}${Math.abs(tmin)} Grad.` : '',
     `${amp.wort}.`,
     m ? `${m.satz.replace(' ✓', '')}.` : '',
@@ -1146,8 +1223,13 @@ export function erledigtHeute(ops: ReadonlyArray<{ property_id: string; started_
 // Regeln wie die App (WinterDex mobile/src/lib/heuteNacht.ts).
 
 /** Lage-Art der Karte — null ohne Server-Detail bzw. bei zu altem Stand (offline > 12 Std., wie die Art-Zeile). */
-export function lageArtZeile(d: Pick<HeuteNacht, 'lage_art'>, zuAlt = false): HnLageArt | null {
-  return zuAlt ? null : d.lage_art;
+export function lageArtZeile(d: Pick<HeuteNacht, 'lage_art'>, zuAlt = false, artDa = false): HnLageArt | null {
+  if (zuAlt || !d.lage_art) return null;
+  // Alex 08.12.2026 („verständlicher“): „Neue Glätte“ sagt dasselbe wie die Art-Zeile (Schnee, Reif, Nässe …) und hat meist
+  // keinen eigenen Satz — dann stand nur „Ob dort noch Eis liegt …“ (gehört zu altem Eis) darunter. Nur noch mit eigenem Satz
+  // und ohne Art-Zeile; bestehende Glätte und Schmelzwasser bleiben (eigene Lage). Wie App lageArtZeile.
+  if (d.lage_art.k === 'n' && (artDa || !d.lage_art.satz)) return null;
+  return d.lage_art;
 }
 
 /** Szene des Streifens (dekorativ): was heute Nacht das Wetter prägt. */
@@ -1163,7 +1245,8 @@ const SZ_NASS: ReadonlySet<string> = new Set(['w', 'u', 'q', 'r', 'p']);
  * Nacht = Ortszeit des Betriebs (istNacht, wie das Trocken-Symbol der Spalten).
  */
 export function szeneArt(d: Pick<HeuteNacht, 'glaette' | 'lage_art' | 'stunden'>, jetzt: number, tz: string): HnSzene {
-  const g = d.glaette?.g ?? null;
+  // nur eine Art, die in den 12 Std. gilt (08.12.2026: mittags Regen, die Schneeglätte erst morgen früh → kein Schneefall jetzt)
+  const g = artZeit(d, jetzt) === 'jetzt' ? (d.glaette?.g ?? null) : null;
   const naechste = d.stunden
     .filter((s) => {
       const t = Date.parse(s.ts);

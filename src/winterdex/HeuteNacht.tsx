@@ -51,6 +51,7 @@ import {
   amtlichArt,
   amtlichHinweis,
   amtlichZeile,
+  abschnitte,
   artZeile,
   balkenHoehe,
   bandKernsatz,
@@ -69,6 +70,7 @@ import {
   kontrollStand,
   kontrollZeile,
   lageArtZeile,
+  ohneWochentag,
   LEGENDE_STUFEN,
   mengeText,
   mitGefahr,
@@ -672,7 +674,7 @@ export function HeuteNachtKarte({
   const darf = rolle === 'owner' || rolle === 'admin';
   const zustand = hnZustand(d);
   // Ampel + Morgen-Satz aus einer Rechnung: erwartet die Frühwarnung (bis 10:00) „ja“/„knapp“, nie grün und aufgeklappt
-  const { m, amp, gefahr } = kartenKopf(d, jetzt, tz, offlineSeit ?? jetzt);
+  const { m, amp, gefahr, kopf } = kartenKopf(d, jetzt, tz, offlineSeit ?? jetzt);
   // Grün/unbekannt eingeklappt, ab gelb offen; der Knopf merkt sich die Wahl nur bis zum Neuladen.
   // Kommt man über „Zur Karte“, ist sie offen (wie am Handy: Tab Objekte mit aufgeklappter Karte „Heute Nacht“).
   const [offen, setOffen] = useState<boolean | null>(null);
@@ -727,13 +729,30 @@ export function HeuteNachtKarte({
   const amtStufe = amtlichZeilen[0]?.stufe ?? amtlich[0]?.stufe ?? 1;
   // Wetter-Detail: Art-Zeile (immer sichtbar), Verlauf/Streumittel/Grenze (aufgeklappt) — nur mit Server-Detail
   const zuAlt = offlineSeit !== null && jetzt - offlineSeit > 12 * 3_600_000;
-  const az = zuAlt ? null : artZeile(d);
+  // Zeitabschnitte (Alex 08.12.2026): vorbei → keine Art-Zeile; tagsüber für die kommende Nacht → eigener Abschnitt
+  const az = zuAlt ? null : artZeile(d, jetzt);
+  const ab = abschnitte(az, jetzt, tz);
   // Stufe 2: Lage-Art (bestehende/neue Glätte, Schmelzwasser) — eingeklappt Titel + Satz, aufgeklappt Grundlage + „vor Ort“
-  const la = lageArtZeile(d, zuAlt);
+  const la = lageArtZeile(d, zuAlt, !!az);
   const LaI = la ? LA_SYMBOL[la.k] : null;
   const vorschlag = streuVorschlag(!!d.glaette && !!d.glaette.streu, streumittelAus);
   const vl = verlauf(d, jetzt, tz);
   const erkl = az ? umfangErklaerung(d) : null;
+  // Art-Zeile: Titel + Umfang, darunter wo es glatt wird; im Abschnitt „Nacht auf …“ ohne Wochentag (steht in der Überschrift)
+  // und aufgeklappt mit der Erklärung des Umfangs (der Verlauf gilt nur für die 12 Std.)
+  const artBlock = az ? (
+    <div className="hn-art">
+      <ArtSymbol g={d.glaette?.g ?? null} />
+      <div>
+        <p className="hn-art-kopf">
+          <b>{az.titel}</b>
+          {az.umfang && <span className={`hn-umfang hn-umfang-${az.umfang}`}>{az.umfang}</span>}
+        </p>
+        {az.satz && <p className="hn-art-satz">{ab ? ohneWochentag(az.satz) : az.satz}</p>}
+        {ab && auf && erkl && <p className="hn-la-grund">{erkl}</p>}
+      </div>
+    </div>
+  ) : null;
   const ereignisZeilen = auf && d.ereignisse && d.ereignisse.length > 0 ? ev.zeigen.slice(0, 3) : [];
   // „Alle Mitteilungen ›“ nur aufgeklappt, nur wenn der Server Ereignisse schickt (Pro) und es die Seite gibt (links.mitteilungen)
   const mitMitteilungen = auf && !!d.ereignisse && d.ereignisse.length > 0;
@@ -743,7 +762,7 @@ export function HeuteNachtKarte({
       <div className="hn-kopf">
         <Plakette klasse={amp.klasse} />
         <div className="hn-kopf-text">
-          <h2 id="hn-titel">{titel}</h2>
+          <h2 id="hn-titel">{kopf.titel ?? titel}</h2>
           <p className={`hn-stufe ${amp.klasse}`}>
             <span>{amp.wort}</span>
             <Pegel klasse={amp.klasse} />
@@ -758,7 +777,7 @@ export function HeuteNachtKarte({
       </div>
 
       {/* Stufe 2: Szenen-Streifen (Temperaturverlauf + dezente Szene); aufgeklappt ohne Kurve — die steht dann in der Zeitleiste */}
-      {zustand === 'karte' && !zuAlt && (szKurve || szene !== 'ruhig') && (
+      {zustand === 'karte' && !zuAlt && ((szKurve && !(auf && !leer)) || szene !== 'ruhig') && (
         <SzenenStreifen szene={szene} werte={szWerte} mitKurve={szKurve && !(auf && !leer)} />
       )}
 
@@ -794,6 +813,8 @@ export function HeuteNachtKarte({
         // Reihenfolge schmal: Lage · Amtlich · Zeitleiste · Info-Zeilen (wie App); breit: Text links, Zeitleiste rechts
         <div className={`hn-koerper${auf ? ' hn-mit-zeit' : ''}`}>
           <div className="hn-text">
+            {/* Kopf „Nacht auf …“ (heute ruhig): der heutige Teil bekommt die kleine Überschrift „Heute bis 24 Uhr“ */}
+            {kopf.heute && d.lage.satz && <h3 className="hn-abschnitt-titel hn-abschnitt-oben">{kopf.heute}</h3>}
             {d.lage.satz && <p className="hn-lage">{d.lage.satz}</p>}
             {la && LaI && (
               <div className={`hn-la hn-la-${la.k}`}>
@@ -808,18 +829,7 @@ export function HeuteNachtKarte({
                 </div>
               </div>
             )}
-            {az && (
-              <div className="hn-art">
-                <ArtSymbol g={d.glaette?.g ?? null} />
-                <div>
-                  <p className="hn-art-kopf">
-                    <b>{az.titel}</b>
-                    {az.umfang && <span className={`hn-umfang hn-umfang-${az.umfang}`}>{az.umfang}</span>}
-                  </p>
-                  {az.satz && <p className="hn-art-satz">{az.satz}</p>}
-                </div>
-              </div>
-            )}
+            {az && !ab && artBlock}
             {auf && amtlichZeilen.length > 0 && (
               <div className={`hn-amtlich hn-a${Math.min(3, Math.max(1, amtStufe))}`}>
                 <Megaphone className="i" aria-hidden />
@@ -839,6 +849,14 @@ export function HeuteNachtKarte({
             </div>
           )}
           <ul className="hn-infos">
+              {/* Abschnitt „Nacht auf Mittwoch“: die Glätte-Art, die erst nach den 12 Std. kommt, direkt über der Frühwarnung
+                  derselben Nacht — schmal unter der Zeitleiste der 12 Std., breit links unter dem Text */}
+              {ab && az && (
+                <li className="hn-abschnitt" aria-label={ab.spaeter}>
+                  <h3 className="hn-abschnitt-titel">{ab.spaeter}</h3>
+                  {artBlock}
+                </li>
+              )}
               {m && (
                 <Info icon={m.ton === 'gesendet' ? CircleCheck : Bell} ton={m.ton === 'gesendet' ? 'ok' : m.ton === 'ja' || m.ton === 'knapp' ? m.ton : null}>
                   <b>{m.satz.replace(/\s*✓\s*$/, '')}</b>
@@ -905,7 +923,7 @@ export function HeuteNachtKarte({
                   ))}
                 </tbody>
               </table>
-              {erkl && (
+              {erkl && !ab && (
                 <p className="hn-zustand hn-erkl">
                   <Info16 />
                   <span>{erkl}</span>
