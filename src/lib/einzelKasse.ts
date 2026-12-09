@@ -196,13 +196,36 @@ export function einzelKasseFuer(appId: string): EinzelKasse | null {
 /**
  * „Verträge hier kündigen“ (§ 312k BGB): Apps, deren Website eine Kündigungsseite kuendigen.html hat (Funktion
  * vertrag-kuendigen im Suite-Repo, Tabelle APPS). Wechselzeit seit 03.12.2026; DokuDex, TourDex, CraftDex seit 04.12.2026
- * (Pro im Browser seit 02.12.2026, Verbraucher können kaufen). Weitere App = Kündigungsseite auf ihrer Website + Eintrag hier.
+ * (Pro im Browser seit 02.12.2026, Verbraucher können kaufen).
+ * Seit 09.12.2026: alle übrigen Apps mit Kauf im Browser (und die WinterDex-Kasse) über die zentrale Seite
+ * dexware.app/kuendigen.html?app=<kürzel> (vertrag-kuendigen, zentralApp; Liste ZENTRAL in landing-system/kuendigung.js).
  */
 export const KUENDIGUNG_SEITE: readonly string[] = ['wechselzeit', 'dokudex', 'tourdex', 'craftdex'];
 
+/** Zentrale Seiten auf dexware.app (09.12.2026): Kündigung (§ 312k BGB) und Widerruf (§ 356a BGB, § 13a FAGG) */
+export const ZENTRAL_KUENDIGEN = 'https://dexware.app/kuendigen.html';
+export const ZENTRAL_WIDERRUFEN = 'https://dexware.app/widerrufen.html';
+
+/** Kürzel der App für die zentralen Seiten (= Schlüssel in vertrag-kuendigen APPS), solange sie im Browser verkauft wird */
+function browserKuerzel(appId: string): string | undefined {
+  const k = einzelKasseFuer(appId);
+  if (k?.live) return k.kuerzel;
+  // WinterDex: eigene Kasse (registry winterdex.paddleKasse), nicht in EINZEL_KASSEN
+  if (appId === 'winterdex' && kasseKonfig(APPS.find((a) => a.id === 'winterdex')?.paddleKasse)) return 'winterdex';
+  return undefined;
+}
+
 /** Ziel des Links „Verträge hier kündigen“ — nur, solange die App im Browser verkauft wird (Kasse live), sonst undefined */
 export function kuendigenUrl(app: { id: string; landingUrl: string }): string | undefined {
-  return KUENDIGUNG_SEITE.includes(app.id) && einzelKasseFuer(app.id)?.live ? `${app.landingUrl}/kuendigen.html` : undefined;
+  const kuerzel = browserKuerzel(app.id);
+  if (!kuerzel) return undefined;
+  return KUENDIGUNG_SEITE.includes(app.id) ? `${app.landingUrl}/kuendigen.html` : `${ZENTRAL_KUENDIGEN}?app=${kuerzel}`;
+}
+
+/** Ziel des Links „Vertrag widerrufen“ (zentrale Seite, App vorgewählt) — nur mit Kauf im Browser, sonst undefined */
+export function widerrufenUrl(app: { id: string }): string | undefined {
+  const kuerzel = browserKuerzel(app.id);
+  return kuerzel ? `${ZENTRAL_WIDERRUFEN}?app=${kuerzel}` : undefined;
 }
 
 /** RevenueCat-Berechtigung einer Stufe im Projekt winterdex */
@@ -226,8 +249,8 @@ export function stufeDesPakets(pkg: string): string | null {
 export function plaeneDerStufe(stufe: string): WebPlan[] {
   const [jahr, monat] = paketeDerStufe(stufe);
   return [
-    { pkg: jahr, title: 'Jährlich', price: '', per: 'pro Jahr', note: 'ein Jahr lang, verlängert sich jährlich', best: true, tag: 'Meist gewählt' },
-    { pkg: monat, title: 'Monatlich', price: '', per: 'pro Monat', note: 'monatlich kündbar' },
+    { pkg: jahr, title: 'Jährlich', price: '', per: 'pro Jahr', note: 'verlängert sich automatisch um ein Jahr, zum Ende der Laufzeit kündbar', best: true, tag: 'Meist gewählt' },
+    { pkg: monat, title: 'Monatlich', price: '', per: 'pro Monat', note: 'verlängert sich monatlich, zum Ende des Abomonats kündbar' },
   ];
 }
 

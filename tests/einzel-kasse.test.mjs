@@ -426,8 +426,18 @@ teil('11 Verträge hier kündigen: Link nur mit Kündigungsseite und live verkau
       E.kuendigenUrl(app) === (live ? `${app.landingUrl}/kuendigen.html` : undefined), E.kuendigenUrl(app));
   }
   check('DokuDex/TourDex/CraftDex: Kasse live (Runde 1) → Link erscheint', ['dokudex', 'tourdex', 'craftdex'].every((id) => !!E.kuendigenUrl(R.getApp(id))));
-  check('Apps ohne Kündigungsseite (GurtDex, WinterDex, AngebotDex, Laufzettel) → kein Link',
-    ['gurtdex', 'winterdex', 'installateurdex', 'pinndex'].every((id) => E.kuendigenUrl(R.getApp(id)) === undefined));
+  // Seit 09.12.2026: übrige Apps mit Kauf im Browser → zentrale Seite dexware.app/kuendigen.html?app=<kürzel>
+  check('GurtDex (Kasse live, keine eigene Seite) → zentrale Kündigung + zentraler Widerruf mit Kürzel',
+    E.kuendigenUrl(R.getApp('gurtdex')) === 'https://dexware.app/kuendigen.html?app=gurtdex' && E.widerrufenUrl(R.getApp('gurtdex')) === 'https://dexware.app/widerrufen.html?app=gurtdex',
+    [E.kuendigenUrl(R.getApp('gurtdex')), E.widerrufenUrl(R.getApp('gurtdex'))]);
+  for (const id of ['installateurdex', 'pinndex']) {
+    const k = E.einzelKasseFuer(id);
+    check(`${id}: zentral (Kürzel ${k.kuerzel}), solange die Kasse live ist (live: ${k.live})`,
+      E.kuendigenUrl(R.getApp(id)) === (k.live ? `https://dexware.app/kuendigen.html?app=${k.kuerzel}` : undefined) &&
+      E.widerrufenUrl(R.getApp(id)) === (k.live ? `https://dexware.app/widerrufen.html?app=${k.kuerzel}` : undefined), E.kuendigenUrl(R.getApp(id)));
+  }
+  check('Eigene Kündigungsseite: Widerruf trotzdem zentral (DokuDex)', E.widerrufenUrl(R.getApp('dokudex')) === 'https://dexware.app/widerrufen.html?app=dokudex', E.widerrufenUrl(R.getApp('dokudex')));
+  check('Ohne Kauf im Browser (ObjektDex) → keine Links', E.kuendigenUrl(R.getApp('objektdex')) === undefined && E.widerrufenUrl(R.getApp('objektdex')) === undefined);
   for (const [datei, name] of [['src/dokudex/DokudexArea.tsx', 'DokuDex'], ['src/tourdex/TourdexArea.tsx', 'TourDex'], ['src/craftdex/CraftdexArea.tsx', 'CraftDex']]) {
     const q = lies(datei);
     check(`${name}: Link unter jeder Seite des Bereichs (nach <Outlet />, Rechtstexte der App-Website)`,
