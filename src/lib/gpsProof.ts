@@ -85,7 +85,7 @@ export function proofStampHtml(r: GpsProofFields, fmt: (iso: string) => string):
 export function gpsProofNote(rows: GpsProofFields[], place = 'Standort'): string {
   if (!rows.some((r) => r.entry_hash)) return '';
   return `<p class="small" style="border:1.5px solid #AFC1D2;border-radius:8px;padding:8px 12px;page-break-inside:avoid">
-  <b>Prüffester GPS-Nachweis.</b> Jede Prüfung trägt GPS-Stempel (Beginn und Speichern) mit Uhrzeit der Ortung und Genauigkeit.
+  <b>GPS- und Zeitnachweis.</b> Jede Prüfung trägt GPS-Stempel (Beginn und Speichern) mit Uhrzeit der Ortung und Genauigkeit.
   Abstand zum hinterlegten ${place} und Server-Eingang berechnet der Server selbst — unabhängig von Handy-Uhr und App.
   Jede Prüfung erhält beim Eingang einen Prüfcode (SHA-256 über alle Felder); eine spätere Änderung ist technisch gesperrt.
   Hinweise in Rot: Ortung ungenauer als ±${GPS_WEAK_M} m, mehr als 100 m vom ${place} entfernt oder Fake-GPS gemeldet.

@@ -50,7 +50,7 @@ function gpsProofCell(op: OperationWithPhotos, timeZone?: string): string {
         : '');
 }
 export const PROOF_NOTE = `<p class="small" style="border:1.5px solid #AFC1D2;border-radius:8px;padding:8px 12px;page-break-inside:avoid">
-  <b>Prüffester GPS-Nachweis.</b> Jeder Einsatz trägt einen GPS-Stempel zu Beginn und — wenn beim Speichern eine höchstens 2 Minuten
+  <b>GPS-Nachweis mit Zeitstempel.</b> Jeder Einsatz trägt einen GPS-Stempel zu Beginn und — wenn beim Speichern eine höchstens 2 Minuten
   alte Position vorlag — einen zweiten beim Speichern, jeweils mit Uhrzeit der Ortung und Genauigkeit; fehlt ein Stempel, steht das beim Einsatz.
   Abstand zum hinterlegten Objekt-Standort und Server-Eingang berechnet der Server selbst — unabhängig von Handy-Uhr und App.
   Jeder Eintrag erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder); eine spätere Änderung ist technisch gesperrt.

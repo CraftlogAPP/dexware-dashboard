@@ -1,5 +1,5 @@
 // Mietzeuge — PDF im Browser: Übergabeprotokoll (Einzug/Zwischenstand/Auszug) und Vergleich Einzug ↔ Auszug. Aufbau und
-// Texte wie die App (Mietzeuge/mobile/src/pdf/protocol.ts + common.ts, Stand 02.12.2026): Prüfcode-Kasten mit QR zur
+// Texte wie die App (Mietzeuge/mobile/src/pdf/protocol.ts + common.ts, Stand 02.12.2026; Prüfcode-Satz 09.12.2026, Rechts-Check H5): Prüfcode-Kasten mit QR zur
 // Prüfseite, Kennzahlen, Beteiligte, Räume mit Prüfpunkten/Zustand/Notiz/Fotos (Prüfsumme, „aus der Galerie“), Zähler,
 // Schlüssel, Unterschriften. Fotos kommen als signierte Links aus dem Speicher (nur Supabase-Links, lib/imgSrc).
 // Ausgabe über das Druckfenster (lib/print.ts → „Als PDF speichern“). Reine Funktionen — tests/mietzeuge-web.test.mjs.
@@ -151,7 +151,7 @@ function sealBox(p: Protocol): string {
     const url = verifyUrl(p.seal_code);
     const qr = qrSvg(url);
     return `<div class="seal avoid"><div class="qr">${qr}</div><div><b>Prüfcode ${esc(p.seal_code)}</b><br/>
-      Änderungen nach dem Server-Zeitstempel sind auf der Prüfseite erkennbar.<br/>
+      Auf der Prüfseite lässt sich prüfen, ob Original-Fotos und Prüfsumme zum Prüfcode passen.<br/>
       Server-Zeitstempel: ${esc(p.sealed_at ? new Date(p.sealed_at).toLocaleString('de-DE') : '–')}<br/>
       Prüfen: ${esc(url)}<br/><code>Prüfsumme (SHA-256): ${esc(p.chain_hash ?? '')}</code></div></div>`;
   }

@@ -10,7 +10,7 @@ export function KautionPage() {
   const { flat, land, app } = useMz();
   if (!flat) return <p className="muted">Noch keine Wohnung — leg sie in der {app.name}-App an.</p>;
   const st = depositStatus(flat, land);
-  const rule = depositRule(land);
+  const rule = depositRule(land, flat.deposit_kind);
   return (
     <div className="mz-page mz-narrow">
       <header className="mz-head">

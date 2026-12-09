@@ -58,7 +58,7 @@ export function periodLabel(p: ExportPeriod): string {
 
 /** Hinweis im Info-Blatt jeder Liste. */
 export function exportNote(appName: string): string {
-  return `Arbeitsliste zum Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; rechtssicherer Nachweis ist das Prüfprotokoll (PDF) aus ${appName}.`;
+  return `Arbeitsliste zum Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; als Nachweis gedacht ist das Prüfprotokoll (PDF) aus ${appName}.`;
 }
 
 const TIME_NOTE = 'Alle Daten und Zeiten in Ortszeit (Mitteleuropa).';

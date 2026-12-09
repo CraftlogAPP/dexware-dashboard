@@ -85,7 +85,7 @@ export function Report() {
     <>
       <h1>Nachweis-PDF</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Kontrollbuch je Objekt und Zeitraum — mit Rechtsgrundlage, archivierter
+        Kontrollbuch je Objekt und Zeitraum — mit Hinweis zum rechtlichen Rahmen, archivierter
         Wetterlage, GPS-Stempeln und Foto-Anhang. {pdfSaveHint()}
       </p>
 

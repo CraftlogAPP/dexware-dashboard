@@ -256,7 +256,7 @@ export function RunView({
           {run.weather && <div className="muted small">{quelleFuer(run.weather)}</div>}
         </div>
         <div className="card">
-          <div className="kpi-label">Prüffester Nachweis</div>
+          <div className="kpi-label">Server-Eingang &amp; Prüfcode</div>
           {run.entry_hash ? (
             <>
               <div className="muted small">

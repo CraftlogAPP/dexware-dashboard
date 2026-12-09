@@ -529,7 +529,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         </p>
         {sketch}
         {stats}
-        {plan && <p className="muted small">Die Abdeckung wird beim Übertragen vom Server bestätigt (prüffest).</p>}
+        {plan && <p className="muted small">Die Abdeckung wird beim Übertragen vom Server berechnet und bestätigt.</p>}
         {rec.data.gaps.length > 0 && <p className="ez-warn small">{gapLine}</p>}
         <Felder form={form} photos={photos} onForm={setForm} onPhotos={setPhotos} onBusy={setPhotoBusy} />
         {saveError && <div className="error-box">Fahrt nicht gespeichert: {saveError}</div>}

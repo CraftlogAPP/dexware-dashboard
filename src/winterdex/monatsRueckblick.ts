@@ -426,7 +426,7 @@ export function rueckblickSatz(r: Rueckblick, wir = false): string {
 
 /** Begleittext beim Teilen (Bild + Text) */
 export function teilenText(r: Rueckblick): string {
-  return `Mein ${monatsName(r.monat)} im Winterdienst: ${zahlText(r.einsaetze)} ${r.einsaetze === 1 ? 'Einsatz' : 'Einsätze'} lückenlos dokumentiert – mit WinterDex. ${RB_ADRESSE}`;
+  return `Mein ${monatsName(r.monat)} im Winterdienst: ${zahlText(r.einsaetze)} ${r.einsaetze === 1 ? 'Einsatz' : 'Einsätze'} dokumentiert – mit WinterDex. ${RB_ADRESSE}`;
 }
 
 /** Dateiname des Bilds: „winterdex-rueckblick-2026-11.png“ */

@@ -79,7 +79,7 @@ export function Completions() {
         </div>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Prüffeste Unterweisungs-Nachweise mit Verständnis-Check, Klarname und Geräteinfo — einmal gespeichert,
+        Unterweisungs-Nachweise mit Verständnis-Check, Klarname und Geräteinfo — einmal gespeichert,
         lassen sie sich nicht mehr ändern. Die Unterschrift steht im PDF des Nachweises (Knopf „PDF“), nicht in dieser Liste.
       </p>
       {fehler && <div className="error-box">{fehler}</div>}

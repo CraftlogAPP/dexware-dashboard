@@ -24,7 +24,7 @@ import {
 export const EXPORT_TZ = 'Europe/Berlin';
 
 export const EXPORT_NOTE =
-  'Arbeitsliste zum Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; rechtssicherer Nachweis sind die Prüfprotokolle und Kontrollnachweise in KfzDex.';
+  'Arbeitsliste zum Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; als Nachweis gedacht sind die Prüfprotokolle und Kontrollnachweise in KfzDex.';
 
 const DUE_NOTE =
   `UVV-Prüfung alle ${UVV_INTERVAL_MONTHS} Monate ab der letzten BESTANDENEN Prüfung (DGUV Vorschrift 70) — Prüfungen mit Mängeln oder „nicht bestanden“ verlängern die Frist nicht. ` +

@@ -231,7 +231,7 @@ export const APPS: AppConfig[] = [
   {
     id: 'baumdex',
     name: 'BaumDex',
-    tagline: 'Baumkataster & Verkehrssicherung — Kontrollen lückenlos dokumentiert',
+    tagline: 'Baumkataster & Verkehrssicherung — Kontrollen nachvollziehbar dokumentiert',
     status: 'external',
     // seit 26.11.2026 nicht mehr im Suite-Abo (eigenes Abo); Suite-Abos vom Stichtag gelten weiter (Bestandsschutz)
     suiteNurBestand: true,
@@ -243,7 +243,7 @@ export const APPS: AppConfig[] = [
   {
     id: 'schutzdex',
     name: 'SchutzDex',
-    tagline: 'Arbeitsschutz-Unterweisung mit prüffestem Nachweis',
+    tagline: 'Arbeitsschutz-Unterweisung mit nachvollziehbarem Nachweis',
     status: 'dashboard',
     emoji: '🦺',
     theme: { accent: '#3B82F6', onAccent: '#ffffff', bg: '#090e1a' },
@@ -260,7 +260,7 @@ export const APPS: AppConfig[] = [
   {
     id: 'pruefdex',
     name: 'PrüfDex',
-    tagline: 'DGUV-V3-Geräteprüfung mobil & prüffest',
+    tagline: 'DGUV-V3-Geräteprüfung mobil dokumentieren',
     status: 'dashboard',
     emoji: '🔌',
     theme: { accent: '#2F6BF2', onAccent: '#ffffff', bg: '#090e1c' },
@@ -277,7 +277,7 @@ export const APPS: AppConfig[] = [
   {
     id: 'winterdex',
     name: 'WinterDex',
-    tagline: 'Räum- & Streupflicht lückenlos dokumentiert',
+    tagline: 'Räum- & Streueinsätze nachvollziehbar dokumentiert',
     status: 'dashboard',
     // seit 26.11.2026 nicht mehr im Suite-Abo (eigenes Abo); Suite-Abos vom Stichtag gelten weiter (Bestandsschutz)
     suiteNurBestand: true,

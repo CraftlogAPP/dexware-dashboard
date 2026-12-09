@@ -719,9 +719,9 @@ function Formular({ deviceId }: { deviceId: string }) {
         >
           <p>
             {gpsOk
-              ? `Der Ort ist erst auf ±${gpsAcc} m genau (kein Satellitenempfang?). Für einen prüffesten Nachweis kurz unter freiem Himmel bzw. am Fenster warten.`
+              ? `Der Ort ist erst auf ±${gpsAcc} m genau (kein Satellitenempfang?). Für einen genauen Ortsnachweis kurz unter freiem Himmel bzw. am Fenster warten.`
               : gps.status === 'loading'
-                ? 'Der Ort wird noch ermittelt. Für einen prüffesten Nachweis kurz unter freiem Himmel bzw. am Fenster warten.'
+                ? 'Der Ort wird noch ermittelt. Für einen genauen Ortsnachweis kurz unter freiem Himmel bzw. am Fenster warten.'
                 : 'Der Standort ist nicht erlaubt oder nicht verfügbar (siehe Hinweis im Feld „GPS-Stempel“).'}
           </p>
           <p className="muted">Trotzdem speichern? Im Protokoll steht dann {gpsOk ? 'die ungenaue Ortung' : 'keine Ortsangabe'}.</p>
