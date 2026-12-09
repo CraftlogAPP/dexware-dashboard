@@ -63,7 +63,7 @@ export function Report() {
       <p className="muted" style={{ marginTop: -6 }}>
         Geräteliste mit Prüfstatus je Kunde/Standort — QR-Kennzeichnung,
         Schutzklasse, letzte Prüfung und Fälligkeit auf einen Blick. Die
-        prüffesten Einzelprotokolle je Prüfung erzeugt die App. {pdfSaveHint()}
+        Einzelprotokolle je Prüfung erzeugt die App. {pdfSaveHint()}
       </p>
 
       <LoadGuard state={custState}>

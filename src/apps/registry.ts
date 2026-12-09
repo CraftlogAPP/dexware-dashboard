@@ -243,7 +243,7 @@ export const APPS: AppConfig[] = [
   {
     id: 'schutzdex',
     name: 'SchutzDex',
-    tagline: 'Arbeitsschutz-Unterweisung mit prüffestem Nachweis',
+    tagline: 'Arbeitsschutz-Unterweisung mit nachvollziehbarem Nachweis',
     status: 'dashboard',
     emoji: '🦺',
     theme: { accent: '#3B82F6', onAccent: '#ffffff', bg: '#090e1a' },
@@ -260,7 +260,7 @@ export const APPS: AppConfig[] = [
   {
     id: 'pruefdex',
     name: 'PrüfDex',
-    tagline: 'DGUV-V3-Geräteprüfung mobil & prüffest',
+    tagline: 'DGUV-V3-Geräteprüfung mobil dokumentieren',
     status: 'dashboard',
     emoji: '🔌',
     theme: { accent: '#2F6BF2', onAccent: '#ffffff', bg: '#090e1c' },

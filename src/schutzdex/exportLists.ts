@@ -287,7 +287,7 @@ export function briefingSheets(input: BriefingExportInput): XlsxSheet[] {
       ...(input.assignments.length
         ? ([['Status Zuweisungen', 'Status wie auf der Seite „Zuweisungen“: offen mit überschrittenem Fälligkeitsdatum = überfällig. Zuweisungen legt nur das Dashboard an — die Fälligkeit in der Übersicht folgt der App.']] as [string, string][])
         : []),
-      ['Unterschriften', 'Unterschriften sind nicht Teil der Liste — sie liegen prüffest in SchutzDex.'],
+      ['Unterschriften', 'Unterschriften sind nicht Teil der Liste — sie liegen mit Zeitstempel in SchutzDex.'],
     ]),
   );
   return sheets;
