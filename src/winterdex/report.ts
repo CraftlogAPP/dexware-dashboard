@@ -7,6 +7,7 @@ import { isSafeImgSrc } from '../lib/imgSrc';
 import { gritLabel, quelleFuerHtml, weatherLabel } from './labels';
 import { nachweisZone, zonenHinweis } from './nachweisZeit';
 import { WETTER_PDF_STYLE, wetterAnhangHtml, wetterZelleHtml, type WetterBeleg, type WetterInfo } from './wetterBeleg';
+import { aufEinenBlickHtml } from './aufEinenBlick';
 import {
   ACTION_LABELS,
   ausfuehrungText,
@@ -158,6 +159,20 @@ export function buildReportHtml(
   const tz = nachweisZone(org.land);
   const photoBlocks = fotoAnhang(ops, tz);
   const belege = ops.map((o) => wetter?.get(o.id)?.beleg).filter((b): b is WetterBeleg => !!b);
+  // „Auf einen Blick“ über der Tabelle wie im PDF der App (aufEinenBlick.ts, zeichengleich) — zählt wie „Einsätze“ oben,
+  // Tage und Uhrzeit in der Ortszeit des Betriebs wie die Tabelle (Optik-Schliff 09.12.2026)
+  const blick = aufEinenBlickHtml(
+    ops.map((o) => ({
+      beginn: o.started_at,
+      zaehlt: !o.canceled,
+      stempel: [
+        { lat: o.lat, abstandM: o.distance_m, genauM: o.gps_accuracy_m, fake: o.gps_mocked },
+        { lat: o.end_lat, abstandM: o.end_distance_m, genauM: o.end_accuracy_m, fake: o.end_mocked },
+      ],
+    })),
+    { tag: (iso) => fmtDate(iso, tz), zeit: (iso) => fmtDateTime(iso, tz) },
+    '#0284C7',
+  );
 
   return `<!doctype html>
 <html lang="de">
@@ -199,6 +214,7 @@ ${WETTER_PDF_STYLE}
   }</div>
   <div class="meta">${esc(zonenHinweis(tz, org.land, ops.map((o) => Date.parse(o.started_at))))}</div>
   <div class="legal">${esc(LEGAL_BASIS[org.land])}</div>
+  ${blick}
 
   ${einsatzTabelle(ops, false, tz, wetter)}
 
