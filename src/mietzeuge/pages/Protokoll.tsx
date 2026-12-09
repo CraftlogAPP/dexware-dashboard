@@ -102,7 +102,7 @@ export function ProtokollPage() {
               Prüfcode <b className="mono">{p.seal_code}</b>
             </div>
             <div>Server-Zeitstempel: {p.sealed_at ? new Date(p.sealed_at).toLocaleString('de-DE') : '–'}</div>
-            <div className="small">Änderungen nach dem Server-Zeitstempel sind auf der Prüfseite erkennbar.</div>
+            <div className="small">Auf der Prüfseite lässt sich prüfen, ob Original-Fotos und Prüfsumme zum Prüfcode passen.</div>
             {p.chain_hash && <code className="mz-code">Prüfsumme (SHA-256): {p.chain_hash}</code>}
             <a className="btn ghost small mz-verify" href={verifyUrl(p.seal_code!)} target="_blank" rel="noreferrer">
               <ExternalLink className="i" aria-hidden /> Auf der Prüfseite ansehen
