@@ -18,7 +18,7 @@
 //       über Mitternacht, Kette, „mit Streuen“, Nummern je Objekt
 //   [10] Blatt „Je Mitarbeiter“: Einsätze, Objekte, Stunden, Hand/Gerät/Fahrzeug/ohne, ohne Namen, Stornos nicht
 //
-//   Aufruf:  node tests/wenger-abrechnung.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
+//   Aufruf:  node tests/einsatz-abrechnung.test.mjs       (Node ab 22.18, liest die .ts-Dateien direkt)
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';

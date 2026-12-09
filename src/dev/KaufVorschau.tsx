@@ -233,7 +233,7 @@ export default function KaufVorschau() {
     const name = APPS.find((a) => a.id === bald)?.name ?? bald;
     return (
       <div style={{ maxWidth: 760, margin: '0 auto', padding: '24px 16px' }}>
-        <WebBuy email="beispiel@betrieb.at" dexId="claude-sichttest-0000" groups={[{ title: `${name} Pro`, lead: prepared.lead, offer: prepared.pro }]} />
+        <WebBuy email="beispiel@betrieb.at" dexId="sichttest-0000" groups={[{ title: `${name} Pro`, lead: prepared.lead, offer: prepared.pro }]} />
       </div>
     );
   }
@@ -243,7 +243,7 @@ export default function KaufVorschau() {
     <div style={{ maxWidth: 760, margin: '0 auto', padding: '24px 16px' }}>
       <WebBuy
         email="beispiel@betrieb.at"
-        dexId="claude-sichttest-0000"
+        dexId="sichttest-0000"
         groups={[
           {
             title: 'WinterDex Pro',
@@ -260,7 +260,7 @@ export default function KaufVorschau() {
       />
       <WebBuy
         email="beispiel@betrieb.at"
-        dexId="claude-sichttest-0000"
+        dexId="sichttest-0000"
         groups={[
           { title: 'LeiterDex Pro', lead: WEB_OFFERS.leiterdex.lead, offer: { ...WEB_OFFERS.leiterdex.pro, link: TEST } },
           {
