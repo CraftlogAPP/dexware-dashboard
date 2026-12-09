@@ -44,7 +44,7 @@ import { sheetToCsv } from '../lib/csv';
 export const EXPORT_TZ = 'Europe/Berlin';
 
 export const EXPORT_NOTE =
-  'Arbeitsliste zum Abrechnen und Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; rechtssicherer Nachweis ist das Nachweis-PDF aus WinterDex (GPS-Stempel, Wetter, Prüfcode).';
+  'Arbeitsliste zum Abrechnen und Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; als Nachweis gedacht ist das Nachweis-PDF aus WinterDex (GPS-Stempel, Wetter, Prüfcode).';
 
 const TIME_NOTE =
   'Alle Zeiten in Ortszeit (Mitteleuropa). Dauer = Ende − Beginn in Stunden, auf 2 Stellen gerundet; Einträge ohne Ende zählen ohne Stunden.';

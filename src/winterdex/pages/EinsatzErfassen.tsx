@@ -610,9 +610,9 @@ function Erfassen({ propertyId }: { propertyId: string }) {
         >
           <p>
             {gpsOk
-              ? `Die Position ist erst auf ±${gpsAcc} m genau (kein Satellitenempfang?). Für einen prüffesten Nachweis kurz unter freiem Himmel warten.`
+              ? `Die Position ist erst auf ±${gpsAcc} m genau (kein Satellitenempfang?). Für einen genauen GPS-Stempel kurz unter freiem Himmel warten.`
               : gps.status === 'loading'
-                ? 'Die Position wird noch ermittelt. Für einen prüffesten Nachweis kurz unter freiem Himmel warten.'
+                ? 'Die Position wird noch ermittelt. Für einen genauen GPS-Stempel kurz unter freiem Himmel warten.'
                 : 'Der Standort ist nicht erlaubt oder nicht verfügbar (siehe Hinweis im Feld „GPS-Stempel“).'}
           </p>
           <p className="muted">

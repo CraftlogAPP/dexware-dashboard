@@ -17,7 +17,7 @@ const LANDS: Land[] = ['DE', 'AT', 'CH'];
 
 const DUTY_HINTS: Record<Land, string> = {
   DE: 'Deutschland: Verkehrssicherungspflicht nach § 823 BGB, die Zeiten regelt die Satzung der Gemeinde.',
-  AT: 'Österreich: § 93 StVO — Räum- und Streupflicht von 6 bis 22 Uhr.',
+  AT: 'Österreich: § 93 StVO — Gehsteige und Gehwege im Ortsgebiet von 6 bis 22 Uhr; andere Flächen laut Vertrag bzw. § 1319a ABGB.',
   CH: 'Schweiz: Werkeigentümerhaftung (Art. 58 OR), dazu kantonale und kommunale Vorgaben.',
 };
 

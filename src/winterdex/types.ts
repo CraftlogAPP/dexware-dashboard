@@ -21,7 +21,7 @@ export const DUTY_DEFAULTS: Record<Land, Required<DutyTimes>> = {
 /** Hinweis zur Vorbelegung — wie DUTY_HINTS in der App. */
 export const DUTY_HINTS: Record<Land, string> = {
   DE: 'Richtwert — die genauen Zeiten stehen in der Ortssatzung der Gemeinde.',
-  AT: 'Gesetzlicher Rahmen: § 93 StVO (Anrainerpflicht, 6–22 Uhr).',
+  AT: '§ 93 StVO: Gehsteige im Ortsgebiet 6–22 Uhr; andere Flächen laut Vertrag.',
   CH: 'Kantonal bzw. kommunal geregelt — Zeiten mit der Gemeinde abgleichen.',
 };
 
@@ -148,8 +148,10 @@ export const LAND_LABELS: Record<Org['land'], string> = {
   CH: 'Schweiz',
 };
 
+// Rechtlicher Rahmen je Land (Rechts-Check 09.12.2026 H3/H4) — wortgleich mit der App (mobile/src/pdf/report.ts LEGAL_BASIS).
+// Allgemeiner Hinweis, passt auf jede Fläche; keine Aussage zur Beweislast.
 export const LEGAL_BASIS: Record<Org['land'], string> = {
-  DE: 'Rechtsgrundlage: Verkehrssicherungspflicht gem. § 823 BGB i. V. m. kommunaler Satzung; Beweislast im Schadensfall beim Pflichtigen.',
-  AT: 'Rechtsgrundlage: § 93 StVO (Anrainerpflichten) — Räum- und Streupflicht 6–22 Uhr; Haftung nach ABGB.',
-  CH: 'Rechtsgrundlage: Werkeigentümerhaftung Art. 58 OR i. V. m. kommunalen Vorschriften.',
+  DE: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Verkehrssicherungspflicht (§ 823 BGB); Einzelheiten regeln Landesrecht, Satzung der Gemeinde und Verträge. Maßgeblich ist der Einzelfall.',
+  AT: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Für Gehsteige und Gehwege im Ortsgebiet gilt § 93 StVO (6–22 Uhr, Einschränkung durch Verordnung möglich); für andere Flächen Vertrag bzw. § 1319a ABGB. Maßgeblich ist der Einzelfall.',
+  CH: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Werkeigentümerhaftung (Art. 58 OR) bzw. Art. 41 OR, kantonale und kommunale Vorschriften, Verträge. Maßgeblich ist der Einzelfall.',
 };
