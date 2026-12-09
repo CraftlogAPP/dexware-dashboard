@@ -231,7 +231,7 @@ export const APPS: AppConfig[] = [
   {
     id: 'baumdex',
     name: 'BaumDex',
-    tagline: 'Baumkataster & Verkehrssicherung — Kontrollen lückenlos dokumentiert',
+    tagline: 'Baumkataster & Verkehrssicherung — Kontrollen nachvollziehbar dokumentiert',
     status: 'external',
     // seit 26.11.2026 nicht mehr im Suite-Abo (eigenes Abo); Suite-Abos vom Stichtag gelten weiter (Bestandsschutz)
     suiteNurBestand: true,
@@ -277,7 +277,7 @@ export const APPS: AppConfig[] = [
   {
     id: 'winterdex',
     name: 'WinterDex',
-    tagline: 'Räum- & Streupflicht lückenlos dokumentiert',
+    tagline: 'Räum- & Streueinsätze nachvollziehbar dokumentiert',
     status: 'dashboard',
     // seit 26.11.2026 nicht mehr im Suite-Abo (eigenes Abo); Suite-Abos vom Stichtag gelten weiter (Bestandsschutz)
     suiteNurBestand: true,
