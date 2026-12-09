@@ -412,6 +412,13 @@ html.kl-seite .bg-decor {
   font-size: 13px;
   text-decoration: none;
 }
+.kl-fuss .kl-mehr {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+.kl-mehr a {
+  color: var(--kl-muted);
+}
 .kl-recht {
   margin: 10px 0 0;
   font-size: 12px;
@@ -423,6 +430,7 @@ html.kl-seite .bg-decor {
   color: var(--kl-accent);
 }
 .kl-marke svg {
+  flex: none;
   width: 15px;
   height: 15px;
   color: var(--kl-accent-hell);

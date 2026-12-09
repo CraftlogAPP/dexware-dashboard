@@ -202,6 +202,8 @@ console.log('\n[6] Quelltext-Wächter');
   check('Fotos/Logo nur über isSafeImgSrc, Fotos ohne Referrer', /e\.fotos\.filter\(isSafeImgSrc\)/.test(seite) && (seite.match(/referrerPolicy="no-referrer"/g) ?? []).length >= 2 && /isSafeImgSrc\(d\.betrieb\.logo\)/.test(seite));
   check('Fuß: Datenschutz (#kunden-link) und Impressum verlinkt', /href={DATENSCHUTZ_LINK}/.test(seite) && /href={IMPRESSUM_LINK}/.test(seite) && ND.DATENSCHUTZ_LINK.endsWith('datenschutz.html#kunden-link'));
   check('externer Link mit noopener noreferrer', /href={WINTERDEX_LINK} target="_blank" rel="noopener noreferrer"/.test(seite));
+  check('Fuß nennt die Adresse ausgeschrieben (auch im gedruckten PDF lesbar)', /die App für den Winterdienst · winterdex\.dexware\.app/.test(seite));
+  check('Hinweis auf weitere Apps: dexware.app mit Herkunft, ohne Referrer', /^https:\/\/dexware\.app\/\?utm_source=kunden-link&utm_medium=nachweis&/.test(ND.DEXWARE_LINK) && /href={DEXWARE_LINK} target="_blank" rel="noopener noreferrer"/.test(seite));
   check('Beispieldaten nur im Dev-Server', /const demoLaden = import\.meta\.env\.DEV \? \(\) => import\('\.\/nachweisDemo'\) : null;/.test(seite));
   check('kein console.* in Seite/Daten', !/console\./.test(seite + daten));
   check('Mitarbeiter nur, wenn der Server sie liefert (kein eigener Name-Text)', /e\.mitarbeiter &&/.test(seite) && !/performer/.test(seite + daten));

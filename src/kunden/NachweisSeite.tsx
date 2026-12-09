@@ -16,6 +16,7 @@ import { nachweisZone, zonenHinweis } from '../winterdex/nachweisZeit';
 import {
   GPS_TEXT,
   DATENSCHUTZ_LINK,
+  DEXWARE_LINK,
   IMPRESSUM_LINK,
   WINTERDEX_LINK,
   kennzahlen,
@@ -88,9 +89,19 @@ function Fuss({ d }: { d?: NachweisDaten }) {
           </p>
         </>
       )}
+      {/* Dezenter Hinweis für Auftraggeber: Adresse ausgeschrieben, damit sie auch im gedruckten PDF lesbar ist. */}
       <a className="kl-marke" href={WINTERDEX_LINK} target="_blank" rel="noopener noreferrer">
-        <Snowflake aria-hidden /> Nachweis erstellt mit <b>WinterDex</b>
+        <Snowflake aria-hidden />
+        <span>
+          Nachweis erstellt mit <b>WinterDex</b> – die App für den Winterdienst · winterdex.dexware.app
+        </span>
       </a>
+      <p className="kl-mehr">
+        Weitere Apps für Objektbetreuung und Prüfpflichten:{' '}
+        <a href={DEXWARE_LINK} target="_blank" rel="noopener noreferrer">
+          dexware.app
+        </a>
+      </p>
       <p className="kl-recht">
         <a href={DATENSCHUTZ_LINK} target="_blank" rel="noopener noreferrer">
           Datenschutz

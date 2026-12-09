@@ -219,6 +219,9 @@ export function kennzahlen(einsaetze: NachweisEinsatz[], timeZone: string): Kenn
 /** Herkunft der Seite für den Werbe-Link „Nachweis erstellt mit WinterDex“ (Auswertung wie die übrigen UTM-Links). */
 export const WINTERDEX_LINK = 'https://winterdex.dexware.app/?utm_source=kunden-link&utm_medium=nachweis&utm_campaign=auftraggeber';
 
+/** Zweite, kleinere Zeile für Auftraggeber mit eigenen Prüfpflichten: Übersicht aller Dexware-Apps (gleiche Herkunft). */
+export const DEXWARE_LINK = 'https://dexware.app/?utm_source=kunden-link&utm_medium=nachweis&utm_campaign=auftraggeber';
+
 /** Datenschutz (Abschnitt „k) Kunden-Link“) und Impressum der WinterDex-Seite — Pflichtangaben für Aufrufende ohne Konto. */
 export const DATENSCHUTZ_LINK = 'https://winterdex.dexware.app/datenschutz.html#kunden-link';
 export const IMPRESSUM_LINK = 'https://winterdex.dexware.app/impressum.html';
