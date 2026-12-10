@@ -143,8 +143,13 @@ function Uhrzeit({ wert, darf, busy, aendern }: { wert: number; darf: boolean; b
   );
 }
 
-/** Einleitung über der Auswahl (nur Dashboard; die Texte der Stufen sind dieselben wie in der App) */
-const WECK_FRAGE = 'Wann die Glätte-Frühwarnung nachts das Handy klingeln lässt:';
+/**
+ * Einleitung über der Auswahl (nur Dashboard; die Texte der Stufen sind dieselben wie in der App). „Wecken bei“ ist EINE Wahl
+ * je Betrieb: nur Inhaber/Verwalter, in der App am selben Ort wie die Uhrzeit (Einstellungen → Mitteilungen einstellen,
+ * Abschnitt Glätte-Frühwarnung); Mitarbeiter sehen sie nur („Eingestellt von der Leitung“).
+ */
+const WECK_FRAGE =
+  'Eine Wahl für den ganzen Betrieb: wann die Glätte-Frühwarnung nachts das Handy klingeln lässt. Ändern können nur Inhaber und Verwalter – hier oder in der App unter Einstellungen → Mitteilungen einstellen. Die Mitarbeiter sehen die Wahl nur.';
 
 /**
  * „Wecken bei“: Inhaber/Verwalter wählen (3 Knöpfe wie die Chips der App) und sehen unter JEDER Stufe gleich, was sie

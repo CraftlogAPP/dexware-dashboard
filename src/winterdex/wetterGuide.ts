@@ -163,7 +163,7 @@ export const QUELLEN_ZEILE =
 
 /** Wie die Arten je Handy eingestellt werden (G8) — Dashboard schaltet nichts */
 export const ARTEN_HINWEIS =
-  'Welche Mitteilungen ein Handy bekommt, stellt jede Person in der WinterDex-App unter „Einstellungen“ selbst ein. Inhaber und Verwalter legen hier nur die Uhrzeit der Frühwarnung und „Wecken bei“ fest. Mitteilungen gibt es nur mit Pro – den Versand prüft der Server.';
+  'Welche Mitteilungen ein Handy bekommt, stellt jede Person in der WinterDex-App unter Einstellungen → Mitteilungen einstellen selbst ein. Uhrzeit der Frühwarnung und „Wecken bei“ gelten für den ganzen Betrieb – die legen nur Inhaber und Verwalter fest. Mitteilungen gibt es nur mit Pro – den Versand prüft der Server.';
 
 /** „Bekommt keine“ unterscheidet bewusst nicht zwischen „kein Handy“ und „ausgeschaltet“ */
 export const GERAETE_HINWEIS =
@@ -190,6 +190,6 @@ export function mitarbeiterInfo(betrieb: string, anschrift: string | null, bewer
     'Objekt (z. B. Ende des Schneefalls). Zweck: Nachweis der Räum- und Streupflicht gegenüber Auftraggebern, Behörden und ' +
     `Versicherungen. Verantwortlich: ${wer || '…'}. Eine Leistungsbewertung einzelner Personen anhand dieser Daten erfolgt ${bew}. ` +
     // Seite heißt ab App 0.7.15 (vc47) „Mitteilungen“ — eine veröffentlichte App mit „Einstellungen → Wetter-Guide“ gab es nie
-    'Wetter-Hinweise auf Ihrem Gerät schalten Sie in der App unter Einstellungen → Mitteilungen selbst ein oder aus.'
+    'Wetter-Hinweise auf Ihrem Gerät schalten Sie in der App unter Einstellungen → Mitteilungen einstellen selbst ein oder aus.'
   );
 }

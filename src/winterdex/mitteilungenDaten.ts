@@ -330,7 +330,7 @@ export function neuWeckerMerken(uid: string | null | undefined): void {
 // ---------------------------------------------------------------------------------------------- feste Texte
 
 /** Wo man die Mitteilungen ein- und ausschaltet (je Handy, Vertrag 7) — das Dashboard schaltet nichts (G8). */
-export const EINSTELLEN_HINWEIS = 'Ein- und ausschalten je Handy: WinterDex-App → Einstellungen → Mitteilungen.';
+export const EINSTELLEN_HINWEIS = 'Ein- und ausschalten je Handy: WinterDex-App → Einstellungen → Mitteilungen einstellen.';
 /** Leere Liste mit Pro (bzw. Pro-Stand unklar — nie zu Unrecht „Pro“ zeigen) */
 export const LEER_PRO = 'Noch keine Mitteilungen in den letzten 30 Tagen.';
 /** Leere Liste ohne Pro: ruhig, ohne Kauf-Knopf */
@@ -373,7 +373,7 @@ export const ERKLAER_PUNKTE: ReadonlyArray<ErklaerPunkt> = [
   {
     art: 'handy',
     titel: 'Mitteilungen aufs Handy',
-    text: 'Welche Mitteilungen dein Handy bekommt – etwa die Glätte-Frühwarnung –, stellst du in der WinterDex-App ein: Einstellungen → Mitteilungen.',
+    text: 'Welche Mitteilungen dein Handy bekommt – etwa die Glätte-Frühwarnung –, stellst du in der WinterDex-App ein: Einstellungen → Mitteilungen einstellen.',
   },
 ];
 /** Pflicht-Hinweis zum Schnee-Wecker (G) */
@@ -400,7 +400,7 @@ export const ERKLAER_PUNKTE_AUSSENDIENST: ReadonlyArray<ErklaerPunkt> = [
   {
     art: 'handy',
     titel: 'Mitteilungen aufs Handy',
-    text: 'Mitteilungen direkt aufs Handy – etwa die Glätte-Frühwarnung – kommen über die WinterDex-App: Einstellungen → Mitteilungen. Hier im Browser stehen sie unter der Glocke.',
+    text: 'Mitteilungen direkt aufs Handy – etwa die Glätte-Frühwarnung – kommen über die WinterDex-App: Einstellungen → Mitteilungen einstellen. Hier im Browser stehen sie unter der Glocke.',
   },
 ];
 /** Schnee-Wecker im Außendienst: weckt nur die App, nicht der Browser */

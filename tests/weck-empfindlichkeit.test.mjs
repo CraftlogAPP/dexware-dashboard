@@ -91,6 +91,9 @@ console.log('\n[4] Hilfe');
   check('Navigation: „Einführung (PDF)“ vor „Fehler melden“, neuer Tab ohne Opener', /<a href=\{EINFUEHRUNG_URL\} target="_blank" rel="noopener noreferrer"[^>]*>\s*<BookOpen className="i" aria-hidden \/> Einführung \(PDF\)\s*<\/a>\s*<NavLink to=\{`\$\{base\}\/rueckmeldung`\}>/.test(area));
   check('Hinweis „Neu: Einsatz-Wecker“ nur für Inhaber/Verwalter auf der Übersicht', /\{orgCtx && chef && <NeuWeckerHinweis team="team" \/>\}/.test(uebersicht));
   check('Hinweis: einmal (Merker beim Zeigen), „Alles klar“, Weg zu „Wecken bei“ und zur Einführung', /neuWeckerFaellig\(uid, angelegt, Date\.now\(\)\)/.test(neu) && /if \(stand === 'offen'\) neuWeckerMerken\(uid\);/.test(neu) && /Alles klar/.test(neu) && /<Link className="btn ghost" to=\{team\}>/.test(neu) && /href=\{EINFUEHRUNG_URL\}/.test(neu));
+  const karte = lies('src/winterdex/GlaetteFruehwarnung.tsx');
+  const guide = lies('src/winterdex/wetterGuide.ts');
+  check('„Wecken bei“ = eine Wahl je Betrieb, nur Inhaber und Verwalter, Menüweg wie in der App (Einstellungen → Mitteilungen einstellen)', /Eine Wahl für den ganzen Betrieb: .*Ändern können nur Inhaber und Verwalter – hier oder in der App unter Einstellungen → Mitteilungen einstellen\. Die Mitarbeiter sehen die Wahl nur\./.test(karte) && /„Wecken bei“ gelten für den ganzen Betrieb – die legen nur Inhaber und Verwalter fest\./.test(guide) && /Inhaber und Verwalter legen für den ganzen Betrieb fest/.test(neu) && /Einstellungen → Mitteilungen einstellen/.test(neu));
   check('Einsatz anordnen: Einleitung sagt, wann das Handy klingelt', /Unter „Handy klingelt“ legst du fest, ob das Handy sofort, erst zur Einsatzzeit oder gar nicht wie ein\s+Wecker klingelt\./.test(steuerung));
 }
 

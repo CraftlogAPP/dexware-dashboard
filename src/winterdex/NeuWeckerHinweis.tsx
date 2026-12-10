@@ -25,9 +25,10 @@ export function NeuWeckerHinweisKarte({ team, onZu }: { team: string; onZu: () =
           nur bei bestimmten Mitarbeitern.
         </li>
         <li>
-          <b>{WECK_TITEL}</b> (Seite Team, Karte „Wetter-Guide“): Du legst für den ganzen Betrieb fest, wann die
-          Glätte-Frühwarnung nachts weckt. Empfohlen ist „Automatisch“ – Reif allein bleibt still, wenn die
-          Wetterdaten sicher nur Reif zeigen.
+          <b>{WECK_TITEL}</b> (Seite Team, Karte „Wetter-Guide“ – in der App unter Einstellungen → Mitteilungen einstellen):
+          Inhaber und Verwalter legen für den ganzen Betrieb fest, wann die Glätte-Frühwarnung nachts weckt; die
+          Mitarbeiter sehen die Wahl nur. Empfohlen ist „Automatisch“ – Reif allein bleibt still, wenn die Wetterdaten
+          sicher nur Reif zeigen.
         </li>
       </ul>
       <div className="mt-neu-knoepfe">
