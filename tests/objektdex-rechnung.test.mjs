@@ -174,7 +174,7 @@ check('kein „Vorschau“-Wasserzeichen in der echten Rechnung', !/class="wasse
 const vorschau = V.rechnungHtml(d1, { vorschau: true });
 check('Vorschau trägt Wasserzeichen', /Vorschau|VORSCHAU/.test(vorschau));
 const kuHtml = V.rechnungHtml(ku);
-check('Kleinunternehmer-Satz DE (§ 19 UStG)', kuHtml.includes('§ 19 UStG'));
+check('Kleinunternehmer-Satz DE: Steuerbefreiung nach § 19 Abs. 1 UStG (§ 34a Satz 1 Nr. 5 UStDV)', kuHtml.includes('Steuerfreie Leistung – Steuerbefreiung für Kleinunternehmer nach § 19 Abs. 1 UStG.') && !kuHtml.includes('wird keine Umsatzsteuer berechnet'));
 const atKu = V.rechnungHtml(K.rechnungBauen({ ...basis, land: 'AT', einrichtung: { ...basis.einrichtung, kleinunternehmer: true } }));
 check('Kleinunternehmer-Satz AT (§ 6 Abs. 1 Z 27 UStG)', atKu.includes('§ 6 Abs. 1 Z 27 UStG'));
 check('CH: MWST-Nummer und CHF', V.rechnungHtml(ch).includes('CHE-123.456.789 MWST') && V.rechnungHtml(ch).includes('CHF'));

@@ -59,7 +59,8 @@ export const LAND: Record<Land, LandRegeln> = {
     steuerKurz: 'USt.',
     uidLabel: 'USt-IdNr.',
     kleinLabel: 'Kleinunternehmer (§ 19 UStG)',
-    kleinText: 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.',
+    // § 34a Satz 1 Nr. 5 UStDV: Hinweis auf die Steuerbefreiung (seit 2025 ist § 19 UStG eine Befreiung)
+    kleinText: 'Steuerfreie Leistung – Steuerbefreiung für Kleinunternehmer nach § 19 Abs. 1 UStG.',
   },
   AT: {
     satzBp: 2000,
@@ -98,6 +99,14 @@ export const HINWEIS_AUFBEWAHRUNG_DE =
  */
 export const HINWEIS_E_RECHNUNG_2026 =
   'Leistungen aus 2026 an Unternehmen dürfen ab 2027 nach dem Gesetzeswortlaut nicht mehr als PDF abgerechnet werden (§ 27 Abs. 38 UStG). Bitte mit deiner Steuerberatung klären.';
+
+/**
+ * DE Reverse Charge bei Gebäudereinigung (§ 13b Abs. 2 Nr. 8, Abs. 5 UStG): Erbringt der Empfänger selbst nachhaltig
+ * Gebäudereinigung, schuldet ER die Steuer — nicht bei Kleinunternehmern (§ 13b Abs. 5 UStG, letzter Satz).
+ * v1 hat dafür keinen eigenen Modus: nur dieser Hinweis in der App (DE, Empfänger Unternehmen, kein Kleinunternehmer).
+ */
+export const HINWEIS_REVERSE_CHARGE_DE =
+  'Reverse Charge: Bietet dein Auftraggeber selbst Gebäudereinigung an (z. B. du arbeitest als Subunternehmer für einen Reinigungsbetrieb), schuldet er die Umsatzsteuer (§ 13b Abs. 2 Nr. 8 UStG). Dann gehört keine USt. auf die Rechnung, sondern der Hinweis „Steuerschuldnerschaft des Leistungsempfängers“ – das kann die Rechnung hier noch nicht. Bitte mit deiner Steuerberatung klären.';
 
 // ---------------------------------------------------------------------------- Daten der Rechnung (Schnappschuss)
 
