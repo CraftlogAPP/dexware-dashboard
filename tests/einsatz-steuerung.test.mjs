@@ -5,6 +5,10 @@
 //   [5] Texte wie die App   [6] Quelltext-Wächter
 //   [7] Einsatz-Wecker (10.12.2026): wecken/wecker/auswahl lesen, Aufruf ohne neue Felder = bisheriger Aufruf, Standard
 //       „zur Einsatzzeit“ ab 15 Min. Vorlauf, Wecker-Sätze in Wiener Zeit (Gerät auf UTC), Formular (Handy klingelt, Bestimmte)
+//   [8] Härtefälle (unabhängige Prüfung): H1 Sommerzeit-Grenzen bei ab (Wanduhrzeit → Zeitpunkt wie die App: Lücke nach
+//       vorne, doppelte Stunde = frühere; Zeitwahl in beiden Nächten; Standard nach echter Dauer; 2-/15-Min.-Grenze),
+//       H2 Doppelklick legt nur eine Anweisung an, H3 Rücknahme, H4 Empfänger ohne Gerät (Warnung), H6 Dashboard ↔ alter
+//       Server (neue Wahl ohne Nachtrag → klarer Satz). H5 Sammel-App betrifft nur Worker/App (dort getestet).
 //
 //   Aufruf:  node tests/einsatz-steuerung.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
 import { readFileSync } from 'node:fs';
@@ -159,6 +163,62 @@ console.log('\n[7] Einsatz-Wecker');
   check('Formular: „Handy klingelt“ (Zur Einsatzzeit nur mit späterem Beginn, Sofort, Nicht wecken), „Bestimmte Mitarbeiter“ ohne sich selbst',
     /Handy klingelt/.test(st) && /zeit\.ab != null && <option value="einsatzzeit">/.test(st) && /<option value="nie">Nicht wecken<\/option>/.test(st) && /<option value="auswahl">Bestimmte Mitarbeiter<\/option>/.test(st) && /m\.u !== uid/.test(st));
   check('Karte: Wecker-Zeile (Leitung) und Hinweis (Empfänger)', /weckerZeile\(a, jetzt, tz\)/.test(st) && /weckerHinweis\(a, jetzt, tz\)/.test(st));
+}
+
+console.log('\n[8] Härtefälle');
+{
+  const Z = (t) => Date.parse(t);
+  const I = (ms) => new Date(ms).toISOString().slice(0, 16) + 'Z';
+  console.log('  H1 Sommerzeit-Grenzen bei ab');
+  for (const zone of ['Europe/Vienna', 'Europe/Berlin', 'Europe/Zurich']) {
+    check(`${zone}: Frühjahr 29.03. 02:30 (gibt es nicht) → 03:30 MESZ (01:30Z), 03:00 → 01:00Z; Herbst 25.10. 02:30 (doppelt) → frühere (00:30Z), 03:00 → 02:00Z`,
+      I(E.ortsZeit(2026, 3, 29, 2, 30, zone)) === '2026-03-29T01:30Z' && I(E.ortsZeit(2026, 3, 29, 3, 0, zone)) === '2026-03-29T01:00Z' &&
+      I(E.ortsZeit(2026, 10, 25, 2, 30, zone)) === '2026-10-25T00:30Z' && I(E.ortsZeit(2026, 10, 25, 3, 0, zone)) === '2026-10-25T02:00Z' &&
+      I(E.ortsZeit(2026, 12, 7, 2, 30, zone)) === '2026-12-07T01:30Z' && I(E.ortsZeit(2026, 7, 1, 2, 30, zone)) === '2026-07-01T00:30Z');
+  }
+  check('dieselbe Regel in anderer Zone (New York: 08.03. 02:30 → 03:30 EDT, 01.11. 01:30 → frühere EDT)', I(E.ortsZeit(2026, 3, 8, 2, 30, 'America/New_York')) === '2026-03-08T07:30Z' && I(E.ortsZeit(2026, 11, 1, 1, 30, 'America/New_York')) === '2026-11-01T05:30Z');
+  const passt = (v, jetzt) =>
+    v[0].ab === null &&
+    v.slice(1).every((x, i, l) => x.label === `${E.beginnText(new Date(x.ab).toISOString(), jetzt, TZ).startsWith('morgen') ? 'morgen ' : ''}${E.uhr(x.ab, TZ)}` && x.ab > jetzt && x.ab - jetzt < 24 * 3_600_000 && (i === 0 || l[i - 1].ab < x.ab)) &&
+    new Set(v.map((x) => x.label)).size === v.length;
+  const fj = Z('2026-03-28T19:00:00Z');
+  const vf = E.beginnVorschlaege(fj, TZ);
+  check('Frühjahr (28.03. 20:00 Wien): Zeitwahl = echte Uhrzeit, aufsteigend, < 24 Std., nie „02:xx“; 03:30 = 01:30Z wie die App', passt(vf, fj) && !vf.some((x) => /morgen 02:/.test(x.label)) && vf.some((x) => x.label === 'morgen 03:30' && I(x.ab) === '2026-03-29T01:30Z'), vf.map((x) => x.label).join('|'));
+  const hb = Z('2026-10-24T18:00:00Z');
+  const vh = E.beginnVorschlaege(hb, TZ);
+  check('Herbst (24.10. 20:00 Wien): „morgen 02:30“ genau einmal = 00:30Z wie die App', passt(vh, hb) && vh.filter((x) => x.label === 'morgen 02:30').length === 1 && I(vh.find((x) => x.label === 'morgen 02:30').ab) === '2026-10-25T00:30Z', vh.map((x) => x.label).join('|'));
+  for (const [name, jetzt] of [['02:50 Sommerzeit (00:50Z)', Z('2026-10-25T00:50:00Z')], ['02:50 Winterzeit (01:50Z)', Z('2026-10-25T01:50:00Z')], ['01:55 vor der Lücke (00:55Z)', Z('2026-03-29T00:55:00Z')]]) {
+    const v = E.beginnVorschlaege(jetzt, TZ);
+    check(`in der Umstellungsnacht (${name}): nur Zeiten nach jetzt, aufsteigend, Beschriftung = echte Uhrzeit`, passt(v, jetzt), v.map((x) => x.label + '=' + (x.ab ? I(x.ab) : '-')).join(' '));
+  }
+  const hn = Z('2026-10-25T00:50:00Z');
+  check('Standard nach echter Dauer: jetzt 02:50 MESZ, Beginn 02:10 MEZ (+20 Min.) → zur Einsatzzeit; 03:05 MESZ nach 01:55 MEZ (+10 Min.) → sofort',
+    E.weckenStandard(Z('2026-10-25T01:10:00Z'), hn) === 'einsatzzeit' && E.beginnText('2026-10-25T01:10:00Z', hn, TZ) === 'ab 02:10 Uhr' && E.weckenStandard(Z('2026-03-29T01:05:00Z'), Z('2026-03-29T00:55:00Z')) === 'sofort');
+  check('Sätze in Wiener Zeit (Gerät auf UTC): 03:30 nach der Lücke, 02:30 in der doppelten Stunde',
+    E.weckenErklaerung('einsatzzeit', Z('2026-03-29T01:30:00Z'), TZ).includes('um 03:30 Uhr') && E.weckerHinweis({ ichEmpf: true, wecken: 'einsatzzeit', wecker: 'offen', ab: '2026-10-25T00:30:00Z' }, hb, TZ) === 'Dein Handy klingelt um 02:30 Uhr.' && E.weckerHinweis({ ichEmpf: true, wecken: 'einsatzzeit', wecker: 'offen', ab: '2026-10-25T01:30:00Z' }, hb, TZ) === 'Dein Handy klingelt um 02:30 Uhr.');
+  check('15-Min.-Grenze (genau → sofort, +1 ms → zur Einsatzzeit) und 2-Min.-Grenze wie der Server',
+    E.weckenStandard(JETZT + 15 * 60_000, JETZT) === 'sofort' && E.weckenStandard(JETZT + 15 * 60_000 + 1, JETZT) === 'einsatzzeit' && E.weckenWirksam('einsatzzeit', JETZT + 120_000, JETZT) === 'sofort' && E.weckenWirksam('einsatzzeit', JETZT + 120_001, JETZT) === 'einsatzzeit');
+
+  console.log('  H2 Doppelklick');
+  const st = lies('src/winterdex/EinsatzSteuerung.tsx');
+  check('Anordnen: Sperre über useRef (greift sofort), wird nach dem Aufruf immer gelöst',
+    /const laeuft = useRef\(false\)/.test(st) && /if \(laeuft\.current\) return;/.test(st) && /laeuft\.current = true;\s*\n\s*setSendet\(true\);/.test(st) && /\.finally\(\(\) => \{\s*\n\s*laeuft\.current = false;/.test(st));
+
+  console.log('  H3 Rücknahme');
+  const zur = { wecken: 'einsatzzeit', wecker: 'entfallen', weckerGeraete: null, empfaenger: 2, ab: iso(JETZT + 3_600_000), ichEmpf: true };
+  check('zurückgenommen: keine Wecker-Zeile, keine Warnung, kein Hinweis', E.weckerZeile(zur, JETZT, TZ) === null && !E.weckerWarnung(zur) && E.weckerHinweis(zur, JETZT, TZ) === null);
+
+  console.log('  H4 Empfänger ohne Gerät');
+  const kg = { wecken: 'einsatzzeit', wecker: 'keine', weckerGeraete: 0, empfaenger: 2, ab: iso(JETZT - 60_000) };
+  check('Wecker ohne Gerät: Leitung sieht „bitte direkt Bescheid geben“ als Warnung', /bitte direkt Bescheid geben/.test(E.weckerZeile(kg, JETZT, TZ) ?? '') && E.weckerWarnung(kg) && !E.weckerWarnung({ ...kg, empfaenger: 0 }));
+
+  console.log('  H6 Dashboard ↔ alter Server');
+  const alt = { einsatz_anordnen: { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.einsatz_anordnen(p_ab, p_an, p_name, p_objekte, p_org, p_text, p_wecken)' }, status: 404 } };
+  const rv = await E.einsatzAnordnen(sb(alt), 'o1', { objekte: null, ab: JETZT + 5 * 3_600_000, text: '', an: 'alle', wecken: 'einsatzzeit' });
+  const rb = await E.einsatzAnordnen(sb(alt), 'o1', { objekte: null, ab: null, text: '', an: 'auswahl', empfaenger: ['u2'] });
+  const rs = await E.einsatzAnordnen(sb(alt), 'o1', { objekte: null, ab: null, text: '', an: 'alle', wecken: 'sofort' });
+  check('neue Wahl (Wecker/Bestimmte) an Server ohne Nachtrag → „veraltet“ mit Ausweg; ohne neue Wahl weiter „fehlt“',
+    !rv.ok && rv.fehler === 'veraltet' && !rb.ok && rb.fehler === 'veraltet' && !rs.ok && rs.fehler === 'fehlt' && /Bitte vorerst „Sofort“/.test(E.fehlerText('veraltet')), JSON.stringify([rv, rb, rs]));
 }
 
 console.log(`\n${fail === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${fail} Fehler`);
