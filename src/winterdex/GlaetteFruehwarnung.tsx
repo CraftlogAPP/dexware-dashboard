@@ -1,5 +1,6 @@
 // Karte „Wetter-Guide“ (WinterDex, Team-Seite unter „Betrieb“; Bauplan P4-Teil, G8, 5.4). Früher nur „Glätte-Frühwarnung
-// morgens um …“ — die Uhrzeit bleibt das Einzige, was je BETRIEB eingestellt wird (org.glaette_morgen_zeit). Mitteilungsarten
+// morgens um …“ — je BETRIEB eingestellt werden nur die Uhrzeit (org.glaette_morgen_zeit) und seit 10.12.2026 „Wecken bei“
+// (org.weck_empfindlichkeit, weckEmpfindlichkeit.ts — wie in der App unter „Mitteilungen einstellen“). Mitteilungsarten
 // gibt es nur JE GERÄT in der App (set_push_arten mit dem eigenen Push-Token) — der Browser hat keinen und Inhaber können
 // Mitarbeitern keine Arten vorgeben; deshalb hier nur Anzeige: „Aktiv auf X von Y Handys“ (nur Inhaber/Verwalter, Server
 // prüft die Rolle), die letzten Mitteilungen, Haftung + Quellen und die Vorlage „Mitarbeiter-Info“.
@@ -13,6 +14,7 @@ import { useOrgOptional } from '../components/OrgContext';
 import { fmtDateTime } from '../lib/format';
 import { roleLabel } from '../lib/orgApi';
 import { GLAETTE_ERKLAERUNG, GLAETTE_STANDARD, glaetteZeitOptionen, hhmm, ladeGlaetteZeit, speichereGlaetteZeit } from './glaetteZeit';
+import { ladeWeckStufe, speichereWeckStufe, WECK_GILT, WECK_HILFE, WECK_LEITUNG, WECK_NAME, WECK_STUFEN, WECK_TITEL, type WeckStufe } from './weckEmpfindlichkeit';
 import { nachweisZone } from './nachweisZeit';
 import { PRO_HOW } from './pro';
 import {
@@ -41,10 +43,16 @@ export function GlaetteFruehwarnung({ client, orgId, darf }: { client: SupabaseC
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
+  // „Wecken bei“ (je Betrieb; ohne NACHTRAG-WECK-EMPFINDLICHKEIT null → unsichtbar)
+  const weckState = useAsync(() => ladeWeckStufe(client, orgId), [client, orgId]);
+  const [weckBusy, setWeckBusy] = useState(false);
+  const [weckErr, setWeckErr] = useState<string | null>(null);
+  const [weckOk, setWeckOk] = useState<WeckStufe | null>(null);
   const wert = state.data;
+  const weck = weckState.data;
   const live = !!guide.data?.live && frei.data === true;
   // lädt noch, Spalte fehlt oder nicht lesbar — und (noch) kein Wetter-Guide: unsichtbar wie bisher
-  if (wert == null && !live) return null;
+  if (wert == null && weck == null && !live) return null;
 
   async function aendern(m: number) {
     setErr(null);
@@ -61,6 +69,20 @@ export function GlaetteFruehwarnung({ client, orgId, darf }: { client: SupabaseC
     }
   }
 
+  async function weckAendern(s: WeckStufe) {
+    setWeckErr(null);
+    setWeckOk(null);
+    setWeckBusy(true);
+    try {
+      setWeckOk(await speichereWeckStufe(client, orgId, s));
+      weckState.refresh();
+    } catch (e) {
+      setWeckErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setWeckBusy(false);
+    }
+  }
+
   return (
     <div className="card wg" style={{ marginBottom: 18 }}>
       <div className="section-head" style={{ margin: 0 }}>
@@ -73,6 +95,13 @@ export function GlaetteFruehwarnung({ client, orgId, darf }: { client: SupabaseC
         </p>
       )}
       {err && <div className="error-box" style={{ marginTop: 8 }}>{err}</div>}
+      {weck != null && <WeckWahl wert={weck} darf={darf} busy={weckBusy} aendern={weckAendern} />}
+      {weckOk && !weckErr && (
+        <p className="small" role="status" style={{ marginBottom: 0 }}>
+          Gespeichert — {WECK_TITEL}: {WECK_NAME[weckOk]}.
+        </p>
+      )}
+      {weckErr && <div className="error-box" style={{ marginTop: 8 }}>{weckErr}</div>}
       {live && guide.data && (
         <WetterGuideTeil
           g={guide.data}
@@ -111,6 +140,36 @@ function Uhrzeit({ wert, darf, busy, aendern }: { wert: number; darf: boolean; b
         {GLAETTE_ERKLAERUNG}
       </p>
     </>
+  );
+}
+
+/** „Wecken bei“: Inhaber/Verwalter wählen (3 Knöpfe wie die Chips der App), Mitarbeiter sehen die Wahl nur. */
+function WeckWahl({ wert, darf, busy, aendern }: { wert: WeckStufe; darf: boolean; busy: boolean; aendern: (s: WeckStufe) => void }) {
+  const hilfe = (
+    <p className="muted small" id="wg-weck-hilfe" style={{ margin: '4px 0 0' }}>
+      {WECK_HILFE[wert]} {WECK_GILT}
+    </p>
+  );
+  if (!darf)
+    return (
+      <>
+        <p className="wg-weck-zeile">
+          {WECK_TITEL}: <b>{WECK_NAME[wert]}</b> — {WECK_LEITUNG}.
+        </p>
+        {hilfe}
+      </>
+    );
+  return (
+    <fieldset className="wg-weck" disabled={busy} aria-describedby="wg-weck-hilfe">
+      <legend>{WECK_TITEL}</legend>
+      {WECK_STUFEN.map((s) => (
+        <label key={s}>
+          <input type="radio" name="wg-weck" value={s} checked={wert === s} onChange={() => void aendern(s)} />
+          {WECK_NAME[s]}
+        </label>
+      ))}
+      {hilfe}
+    </fieldset>
   );
 }
 

@@ -1,0 +1,82 @@
+// WinterDex: „Wecken bei“ (Weck-Empfindlichkeit je Betrieb, 10.12.2026) im Dashboard — ohne Browser und ohne Netz.
+//   [1] Werte und Texte (gleich wie die App: WinterDex mobile/src/lib/weckEmpfindlichkeit.ts)
+//   [2] Laden: Spalte fehlt (Nachtrag noch nicht eingespielt) → null (Wahl unsichtbar); Speichern über weck_empfindlichkeit_setzen
+//   [3] Quelltext: Wahl in der Karte Wetter-Guide/Glätte-Frühwarnung, nur Inhaber + Verwalter ändern, Mitarbeiter sehen sie
+//
+//   Aufruf:  node tests/weck-empfindlichkeit.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
+import { readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+registerHooks({
+  resolve(spec, ctx, next) {
+    try {
+      return next(spec, ctx);
+    } catch (e) {
+      if (/^\.\.?\//.test(spec) && !/\.[a-z]+$/i.test(spec)) return next(`${spec}.ts`, ctx);
+      throw e;
+    }
+  },
+});
+const lies = (f) => readFileSync(path.join(here, '..', f), 'utf8').replace(/\r\n/g, '\n');
+const W = await import(pathToFileURL(path.join(here, '..', 'src/winterdex/weckEmpfindlichkeit.ts')).href);
+
+let ok = 0;
+let fail = 0;
+const check = (name, cond, extra = '') => {
+  if (cond) ok++;
+  else fail++;
+  console.log(`${cond ? '  ok  ' : 'FEHLER'}  ${name}${cond || !extra ? '' : '  → ' + extra}`);
+};
+const fehlerVon = async (fn) => {
+  try {
+    await fn();
+    return null;
+  } catch (e) {
+    return e.message;
+  }
+};
+
+console.log('\n[1] Werte und Texte');
+{
+  check('drei Stufen: auto · jede · eis_schnee', JSON.stringify(W.WECK_STUFEN) === '["auto","jede","eis_schnee"]');
+  check('Beschriftung wie in der App', W.WECK_TITEL === 'Wecken bei' && W.WECK_NAME.auto === 'Automatisch (empfohlen)' && W.WECK_NAME.jede === 'Jeder Glättegefahr (auch Reif)' && W.WECK_NAME.eis_schnee === 'Nur Eis und Schnee');
+  check('Mitarbeiter: „Eingestellt von der Leitung“', W.WECK_LEITUNG === 'Eingestellt von der Leitung');
+  check('leer/unbekannt → Automatisch (wie der Worker)', W.weckStufeAus(null) === 'auto' && W.weckStufeAus('x') === 'auto' && W.weckStufeAus('jede') === 'jede' && W.weckStufeAus('eis_schnee') === 'eis_schnee');
+  check('Erklärung je Stufe, nie „verpasst nichts“/„garantiert“', Object.keys(W.WECK_HILFE).join() === 'auto,jede,eis_schnee' && !/verpasst|garantier/i.test(Object.values(W.WECK_HILFE).join(' ') + W.WECK_GILT));
+}
+
+console.log('\n[2] Laden und Speichern (Supabase-Attrappe)');
+{
+  const leser = (antwort) => ({ from: () => ({ select: (c) => ({ eq: () => ({ maybeSingle: async () => (c === 'weck_empfindlichkeit' ? antwort : { data: null, error: { message: 'falsche Spalte ' + c } }) }) }) }) });
+  check('Spalte fehlt (42703) → null = Wahl unsichtbar', (await W.ladeWeckStufe(leser({ data: null, error: { code: '42703', message: 'column org.weck_empfindlichkeit does not exist' } }), 'o')) === null);
+  check('Netz weg (wirft) → null', (await W.ladeWeckStufe({ from: () => { throw new TypeError('fetch failed'); } }, 'o')) === null);
+  check('leer → Automatisch', (await W.ladeWeckStufe(leser({ data: { weck_empfindlichkeit: null }, error: null }), 'o')) === 'auto');
+  check('eis_schnee → eis_schnee', (await W.ladeWeckStufe(leser({ data: { weck_empfindlichkeit: 'eis_schnee' }, error: null }), 'o')) === 'eis_schnee');
+  let gerufen = null;
+  const rpc = (antwort) => ({ rpc: async (f, args) => ((gerufen = { f, args }), antwort) });
+  check('Speichern ruft weck_empfindlichkeit_setzen(p_org, p_stufe)', (await W.speichereWeckStufe(rpc({ data: 'jede', error: null }), 'org-1', 'jede')) === 'jede' && gerufen.f === 'weck_empfindlichkeit_setzen' && gerufen.args.p_org === 'org-1' && gerufen.args.p_stufe === 'jede', JSON.stringify(gerufen));
+  check('„auto“ → Antwort auto (Server speichert leer)', (await W.speichereWeckStufe(rpc({ data: 'auto', error: null }), 'o', 'auto')) === 'auto');
+  gerufen = null;
+  check('unbekannte Auswahl → Fehler ohne Server-Aufruf', (await fehlerVon(() => W.speichereWeckStufe(rpc({ data: null, error: null }), 'o', 'laut'))) === 'Unbekannte Auswahl.' && gerufen === null);
+  check('Server lehnt ab (Mitarbeiter) → verständliche Meldung', (await fehlerVon(() => W.speichereWeckStufe(rpc({ data: null, error: { code: '42501', message: 'nur Inhaber' } }), 'o', 'jede'))) === 'Nur Inhaber oder Verwalter können das ändern.');
+  check('Serverfehler → „Nicht gespeichert: …“', (await fehlerVon(() => W.speichereWeckStufe(rpc({ data: null, error: { code: 'XX000', message: 'internal' } }), 'o', 'jede'))) === 'Nicht gespeichert: internal');
+}
+
+console.log('\n[3] Quelltext');
+{
+  const team = lies('src/components/TeamPage.tsx');
+  const karte = lies('src/winterdex/GlaetteFruehwarnung.tsx');
+  check('Team-Seite: Karte nur bei WinterDex, Inhaber + Verwalter (canTeam) dürfen ändern', /app\.id === 'winterdex' && orgCtx && <GlaetteFruehwarnung client=\{client\} orgId=\{orgCtx\.org\.id\} darf=\{canTeam\} \/>/.test(team));
+  check('Wahl wird je Betrieb geladen und nur gezeigt, wenn die Spalte da ist', /useAsync\(\(\) => ladeWeckStufe\(client, orgId\), \[client, orgId\]\)/.test(karte) && /\{weck != null && <WeckWahl wert=\{weck\} darf=\{darf\} busy=\{weckBusy\} aendern=\{weckAendern\} \/>\}/.test(karte));
+  check('Karte bleibt unsichtbar ohne Uhrzeit, ohne Wahl und ohne Wetter-Guide', /if \(wert == null && weck == null && !live\) return null;/.test(karte));
+  check('Inhaber/Verwalter: drei Auswahlknöpfe (WECK_STUFEN), gesperrt während des Speicherns', /<fieldset className="wg-weck" disabled=\{busy\}/.test(karte) && /\{WECK_STUFEN\.map\(\(s\) => \(\s*<label key=\{s\}>\s*<input type="radio" name="wg-weck" value=\{s\} checked=\{wert === s\} onChange=\{\(\) => void aendern\(s\)\} \/>/.test(karte));
+  check('Mitarbeiter: nur Anzeige + „Eingestellt von der Leitung“', /if \(!darf\)\s*return \(/.test(karte) && /\{WECK_TITEL\}: <b>\{WECK_NAME\[wert\]\}<\/b> — \{WECK_LEITUNG\}\./.test(karte));
+  check('Erklärung zur gewählten Stufe + „gilt für den ganzen Betrieb“', /\{WECK_HILFE\[wert\]\} \{WECK_GILT\}/.test(karte));
+  check('Speichern über speichereWeckStufe, Meldung „Gespeichert — Wecken bei: …“, Fehler sichtbar', /speichereWeckStufe\(client, orgId, s\)/.test(karte) && /Gespeichert — \{WECK_TITEL\}: \{WECK_NAME\[weckOk\]\}\./.test(karte) && /\{weckErr && <div className="error-box"/.test(karte));
+}
+
+console.log(`\n${fail === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${fail} Fehler`);
+process.exit(fail === 0 ? 0 : 1);
