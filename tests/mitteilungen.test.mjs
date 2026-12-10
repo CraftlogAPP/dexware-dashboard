@@ -391,6 +391,26 @@ console.log('\n[11] Hinweis „Neu: Heute Nacht und Mitteilungen“ (Bestand, nu
   check('Speicher gesperrt: wirft nie, kein Hinweis (lieber zu selten als bei jedem Besuch)', !wirft && r === false);
   globalThis.localStorage = normalerSpeicher;
 
+  // zweiter Hinweis „Neu: Einsatz-Wecker und „Wecken bei““ (10.12.2026): eigener Merker, erst nach dem ersten
+  speicher.clear();
+  check('Wecker-Hinweis: eigener Schlüssel je Konto', MT.NEU_WECKER_KEY('u-1') === 'winterdex.hinweis.neu-wecker.u-1');
+  check('Wecker-Hinweis: nicht, solange der erste Hinweis offen ist (nie zwei übereinander)', MT.neuWeckerFaellig('u-1', alt, JETZT) === false);
+  MT.neuHinweisMerken('u-1');
+  check('… erster gesehen → Wecker-Hinweis fällig', MT.neuWeckerFaellig('u-1', alt, JETZT) === true);
+  check('… ohne Konto / Neuanlage → nie', MT.neuWeckerFaellig(null, alt, JETZT) === false && MT.neuWeckerFaellig('u-1', new Date(JETZT - 86_400_000).toISOString(), JETZT) === false);
+  MT.neuWeckerMerken('u-1');
+  check('… einmal gezeigt → gemerkt (nur „1“), danach nie wieder; erster Merker bleibt', speicher.get(MT.NEU_WECKER_KEY('u-1')) === '1' && MT.neuWeckerFaellig('u-1', alt, JETZT) === false && speicher.get(MT.NEU_HINWEIS_KEY('u-1')) === '1');
+  globalThis.localStorage = { getItem() { throw new Error('gesperrt'); }, setItem() { throw new Error('gesperrt'); }, removeItem() {} };
+  wirft = false;
+  try {
+    r = MT.neuWeckerFaellig('u-9', alt, JETZT);
+    MT.neuWeckerMerken('u-9');
+  } catch {
+    wirft = true;
+  }
+  check('… Speicher gesperrt: wirft nie, kein Hinweis', !wirft && r === false);
+  globalThis.localStorage = normalerSpeicher;
+
   const center = lies('src/winterdex/MitteilungsCenter.tsx');
   const ob = lies('src/winterdex/Onboarding.tsx');
   const ov = lies('src/winterdex/pages/Overview.tsx');

@@ -12,11 +12,13 @@
 //             kontrolliert) | tauen (15:32, Schmelzwasser) | neuschnee (21:32, Schnee + Altschnee) | reif-klar (19:32, nur
 //             Reif, klare Nacht) | plus (11:00, Plusgrade, ruhig); &streu=salz (Standard: nur Salz/Sole) | splitt | unbekannt
 import { APPS } from '../apps/registry';
+import { useState } from 'react';
 import { WifiOff } from 'lucide-react';
 import { HeuteNachtKarte, KarteOhneWerte } from '../winterdex/HeuteNacht';
 import { heuteNachtLesen, kontrollStand, uhrzeit, type HeuteNacht, type HnKontrollStand, type HnLageArt, type HnOp } from '../winterdex/heuteNachtDaten';
 import { WetterVerlauf } from '../winterdex/WetterZeitleiste';
-import { WetterGuideTeil } from '../winterdex/GlaetteFruehwarnung';
+import { WeckWahl, WetterGuideTeil } from '../winterdex/GlaetteFruehwarnung';
+import { WECK_STUFEN, type WeckStufe } from '../winterdex/weckEmpfindlichkeit';
 import { belegLesen, type WetterBeleg } from '../winterdex/wetterBeleg';
 import { BELEGE_PROBE, HN_PROBE, HN_PROBE_DE, HN_PROBE_FROST, HN_PROBE_FROST_VORHER } from '../winterdex/wetterDemo';
 import type { GuideStand } from '../winterdex/wetterGuide';
@@ -474,6 +476,8 @@ export function WetterVorschau({ params }: { params: URLSearchParams }) {
             <p style={{ marginBottom: 6 }}>
               Glätte-Frühwarnung morgens um <b>02:45 Uhr</b> (Standard)
             </p>
+            {/* „Wecken bei“ (&weck=auto|jede|eis_schnee): Inhaber/Verwalter wählen, Mitarbeiter sehen die Wahl */}
+            <WeckVorschau start={params.get('weck')} darf={rolle !== 'worker'} />
             <WetterGuideTeil
               g={rolle === 'worker' ? { ...GUIDE_DEMO, geraete: null } : GUIDE_DEMO}
               darf={rolle !== 'worker'}
@@ -488,4 +492,10 @@ export function WetterVorschau({ params }: { params: URLSearchParams }) {
     </div>
     </div>
   );
+}
+
+/** „Wecken bei“ ohne Server: die Wahl bleibt nur auf der Seite */
+function WeckVorschau({ start, darf }: { start: string | null; darf: boolean }) {
+  const [wert, setWert] = useState<WeckStufe>(WECK_STUFEN.find((s) => s === start) ?? 'auto');
+  return <WeckWahl wert={wert} darf={darf} busy={false} aendern={setWert} />;
 }

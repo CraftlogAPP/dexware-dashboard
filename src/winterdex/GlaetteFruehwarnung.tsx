@@ -143,32 +143,41 @@ function Uhrzeit({ wert, darf, busy, aendern }: { wert: number; darf: boolean; b
   );
 }
 
-/** „Wecken bei“: Inhaber/Verwalter wählen (3 Knöpfe wie die Chips der App), Mitarbeiter sehen die Wahl nur. */
-function WeckWahl({ wert, darf, busy, aendern }: { wert: WeckStufe; darf: boolean; busy: boolean; aendern: (s: WeckStufe) => void }) {
-  const hilfe = (
-    <p className="muted small" id="wg-weck-hilfe" style={{ margin: '4px 0 0' }}>
-      {WECK_HILFE[wert]} {WECK_GILT}
-    </p>
-  );
+/** Einleitung über der Auswahl (nur Dashboard; die Texte der Stufen sind dieselben wie in der App) */
+const WECK_FRAGE = 'Wann die Glätte-Frühwarnung nachts das Handy klingeln lässt:';
+
+/**
+ * „Wecken bei“: Inhaber/Verwalter wählen (3 Knöpfe wie die Chips der App) und sehen unter JEDER Stufe gleich, was sie
+ * bedeutet; Mitarbeiter sehen die Wahl nur, mit der Erklärung zur gewählten Stufe.
+ */
+export function WeckWahl({ wert, darf, busy, aendern }: { wert: WeckStufe; darf: boolean; busy: boolean; aendern: (s: WeckStufe) => void }) {
   if (!darf)
     return (
       <>
         <p className="wg-weck-zeile">
           {WECK_TITEL}: <b>{WECK_NAME[wert]}</b> — {WECK_LEITUNG}.
         </p>
-        {hilfe}
+        <p className="muted small" style={{ margin: '4px 0 0' }}>
+          {WECK_HILFE[wert]} {WECK_GILT}
+        </p>
       </>
     );
   return (
     <fieldset className="wg-weck" disabled={busy} aria-describedby="wg-weck-hilfe">
       <legend>{WECK_TITEL}</legend>
+      <p className="muted small wg-weck-frage">{WECK_FRAGE}</p>
       {WECK_STUFEN.map((s) => (
         <label key={s}>
           <input type="radio" name="wg-weck" value={s} checked={wert === s} onChange={() => void aendern(s)} />
-          {WECK_NAME[s]}
+          <span>
+            <span className="wg-weck-name">{WECK_NAME[s]}</span>
+            <span className="muted small wg-weck-text">{WECK_HILFE[s]}</span>
+          </span>
         </label>
       ))}
-      {hilfe}
+      <p className="muted small" id="wg-weck-hilfe" style={{ margin: '6px 0 0' }}>
+        {WECK_GILT}
+      </p>
     </fieldset>
   );
 }

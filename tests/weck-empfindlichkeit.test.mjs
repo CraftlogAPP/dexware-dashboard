@@ -2,6 +2,7 @@
 //   [1] Werte und Texte (gleich wie die App: WinterDex mobile/src/lib/weckEmpfindlichkeit.ts)
 //   [2] Laden: Spalte fehlt (Nachtrag noch nicht eingespielt) → null (Wahl unsichtbar); Speichern über weck_empfindlichkeit_setzen
 //   [3] Quelltext: Wahl in der Karte Wetter-Guide/Glätte-Frühwarnung, nur Inhaber + Verwalter ändern, Mitarbeiter sehen sie
+//   [4] Hilfe: Erklärung unter jeder Stufe, Hinweis „Neu: Einsatz-Wecker“, Einführung (PDF) in der Navigation
 //
 //   Aufruf:  node tests/weck-empfindlichkeit.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
 import { readFileSync } from 'node:fs';
@@ -74,8 +75,23 @@ console.log('\n[3] Quelltext');
   check('Karte bleibt unsichtbar ohne Uhrzeit, ohne Wahl und ohne Wetter-Guide', /if \(wert == null && weck == null && !live\) return null;/.test(karte));
   check('Inhaber/Verwalter: drei Auswahlknöpfe (WECK_STUFEN), gesperrt während des Speicherns', /<fieldset className="wg-weck" disabled=\{busy\}/.test(karte) && /\{WECK_STUFEN\.map\(\(s\) => \(\s*<label key=\{s\}>\s*<input type="radio" name="wg-weck" value=\{s\} checked=\{wert === s\} onChange=\{\(\) => void aendern\(s\)\} \/>/.test(karte));
   check('Mitarbeiter: nur Anzeige + „Eingestellt von der Leitung“', /if \(!darf\)\s*return \(/.test(karte) && /\{WECK_TITEL\}: <b>\{WECK_NAME\[wert\]\}<\/b> — \{WECK_LEITUNG\}\./.test(karte));
-  check('Erklärung zur gewählten Stufe + „gilt für den ganzen Betrieb“', /\{WECK_HILFE\[wert\]\} \{WECK_GILT\}/.test(karte));
+  check('Mitarbeiter: Erklärung zur gewählten Stufe + „gilt für den ganzen Betrieb“', /\{WECK_HILFE\[wert\]\} \{WECK_GILT\}/.test(karte));
+  check('Inhaber/Verwalter: unter JEDER Stufe ihre Erklärung, darunter „gilt für den ganzen Betrieb“', /<span className="wg-weck-name">\{WECK_NAME\[s\]\}<\/span>\s*<span className="muted small wg-weck-text">\{WECK_HILFE\[s\]\}<\/span>/.test(karte) && /id="wg-weck-hilfe"[^>]*>\s*\{WECK_GILT\}\s*<\/p>\s*<\/fieldset>/.test(karte));
   check('Speichern über speichereWeckStufe, Meldung „Gespeichert — Wecken bei: …“, Fehler sichtbar', /speichereWeckStufe\(client, orgId, s\)/.test(karte) && /Gespeichert — \{WECK_TITEL\}: \{WECK_NAME\[weckOk\]\}\./.test(karte) && /\{weckErr && <div className="error-box"/.test(karte));
+}
+
+console.log('\n[4] Hilfe');
+{
+  const area = lies('src/winterdex/WinterdexArea.tsx');
+  const links = lies('src/winterdex/hilfeLinks.ts');
+  const neu = lies('src/winterdex/NeuWeckerHinweis.tsx');
+  const uebersicht = lies('src/winterdex/pages/Overview.tsx');
+  const steuerung = lies('src/winterdex/EinsatzSteuerung.tsx');
+  check('Einführung (PDF): feste Adresse auf winterdex.dexware.app', /EINFUEHRUNG_URL = 'https:\/\/winterdex\.dexware\.app\/assets\/einfuehrung\.pdf'/.test(links));
+  check('Navigation: „Einführung (PDF)“ vor „Fehler melden“, neuer Tab ohne Opener', /<a href=\{EINFUEHRUNG_URL\} target="_blank" rel="noopener noreferrer"[^>]*>\s*<BookOpen className="i" aria-hidden \/> Einführung \(PDF\)\s*<\/a>\s*<NavLink to=\{`\$\{base\}\/rueckmeldung`\}>/.test(area));
+  check('Hinweis „Neu: Einsatz-Wecker“ nur für Inhaber/Verwalter auf der Übersicht', /\{orgCtx && chef && <NeuWeckerHinweis team="team" \/>\}/.test(uebersicht));
+  check('Hinweis: einmal (Merker beim Zeigen), „Alles klar“, Weg zu „Wecken bei“ und zur Einführung', /neuWeckerFaellig\(uid, angelegt, Date\.now\(\)\)/.test(neu) && /if \(stand === 'offen'\) neuWeckerMerken\(uid\);/.test(neu) && /Alles klar/.test(neu) && /<Link className="btn ghost" to=\{team\}>/.test(neu) && /href=\{EINFUEHRUNG_URL\}/.test(neu));
+  check('Einsatz anordnen: Einleitung sagt, wann das Handy klingelt', /Unter „Handy klingelt“ legst du fest, ob das Handy sofort, erst zur Einsatzzeit oder gar nicht wie ein\s+Wecker klingelt\./.test(steuerung));
 }
 
 console.log(`\n${fail === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${fail} Fehler`);

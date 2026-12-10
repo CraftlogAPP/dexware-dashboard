@@ -163,7 +163,7 @@ export const QUELLEN_ZEILE =
 
 /** Wie die Arten je Handy eingestellt werden (G8) — Dashboard schaltet nichts */
 export const ARTEN_HINWEIS =
-  'Welche Mitteilungen ein Handy bekommt, stellt jede Person in der WinterDex-App unter „Einstellungen“ selbst ein. Inhaber und Verwalter legen hier nur die Uhrzeit der Frühwarnung fest. Mitteilungen gibt es nur mit Pro – den Versand prüft der Server.';
+  'Welche Mitteilungen ein Handy bekommt, stellt jede Person in der WinterDex-App unter „Einstellungen“ selbst ein. Inhaber und Verwalter legen hier nur die Uhrzeit der Frühwarnung und „Wecken bei“ fest. Mitteilungen gibt es nur mit Pro – den Versand prüft der Server.';
 
 /** „Bekommt keine“ unterscheidet bewusst nicht zwischen „kein Handy“ und „ausgeschaltet“ */
 export const GERAETE_HINWEIS =

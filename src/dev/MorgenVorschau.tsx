@@ -3,6 +3,7 @@
 //            [&rolle=owner|admin|worker][&hell=1][&rb=1 (Karte „Dein November“ darunter)][&karte=1 (Karte „Heute Nacht“ darunter)]
 //            [&einsatz=1|leer|fm (Einsatz-Steuerung darunter: laufende Anweisung | ohne Anweisung | „nur auf Anweisung“)]
 //            [&glaette=morgen|vorbei (mit &karte=1: Schneeglätte erst in der kommenden Nacht | nur im Rückblick)]
+//            [&neu=1 (Hinweis „Neu: Einsatz-Wecker und „Wecken bei““ unter der Einsatz-Steuerung)]
 //   /vorschau?app=winterdex&seite=rueckblick[&daten=voll|wenig|leer|laufend|gross][&rolle=owner|worker][&hell=1]
 // Wetter = echte Vorhersage einer AT-Zelle (src/winterdex/wetterDemo.ts HN_PROBE_FROST, −12 °C, klar), auf die gewählte
 // Uhrzeit verschoben. Namen sind erfunden.
@@ -15,6 +16,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { EinsatzSteuerung } from '../winterdex/EinsatzSteuerung';
 import { kontrolliertZeile, kopfLage, tagesBilanz, teamZeile, type TeamStand } from '../winterdex/morgenDaten';
 import { RueckblickHinweisKarte } from '../winterdex/RueckblickHinweis';
+import { NeuWeckerHinweisKarte } from '../winterdex/NeuWeckerHinweis';
 import { RueckblickAnsicht } from '../winterdex/pages/Rueckblick';
 import { rueckblickRechnen, type RbEinsatz, type RbFahrt, type Rueckblick } from '../winterdex/monatsRueckblick';
 import { rueckblickHerunterladen } from '../winterdex/rueckblickDaten';
@@ -195,6 +197,7 @@ export function MorgenVorschau({ params }: { params: URLSearchParams }) {
           onObjekteNeu={() => {}}
         />
       )}
+      {params.get('neu') === '1' && <NeuWeckerHinweisKarte team="/vorschau?app=winterdex&seite=wetter&teil=team" onZu={() => {}} />}
       {params.get('rb') === '1' && <RueckblickHinweisKarte r={rb} wir={rolle === 'worker'} ziel="/vorschau?app=winterdex&seite=rueckblick" weg={() => {}} />}
       {params.get('karte') === '1' && d && (
         <HeuteNachtKarte

@@ -298,6 +298,35 @@ export function neuHinweisMerken(uid: string | null | undefined): void {
   }
 }
 
+/**
+ * Zweiter Hinweis „Neu: Einsatz-Wecker und „Wecken bei““ (10.12.2026) für Inhaber/Verwalter — gleiche Regeln wie oben,
+ * eigener Merker. Erst fällig, wenn der erste Hinweis schon gesehen ist: so stehen nie zwei Hinweise „Neu“ übereinander
+ * (wer beide offen hat, sieht beim nächsten Besuch den zweiten).
+ */
+export const NEU_WECKER_KEY = (uid: string) => `winterdex.hinweis.neu-wecker.${uid}`;
+
+/** Hinweis „Neu: Einsatz-Wecker“ fällig? Wirft nie. */
+export function neuWeckerFaellig(uid: string | null | undefined, orgAngelegt: string | null | undefined, jetzt: number): boolean {
+  if (!uid) return false;
+  const angelegt = typeof orgAngelegt === 'string' ? Date.parse(orgAngelegt) : NaN;
+  if (Number.isFinite(angelegt) && jetzt - angelegt < NEU_ANLAGE_MS) return false;
+  try {
+    return localStorage.getItem(NEU_HINWEIS_KEY(uid)) !== null && localStorage.getItem(NEU_WECKER_KEY(uid)) === null;
+  } catch {
+    return false;
+  }
+}
+
+/** Hinweis „Neu: Einsatz-Wecker“ gesehen. Wirft nie. */
+export function neuWeckerMerken(uid: string | null | undefined): void {
+  if (!uid) return;
+  try {
+    localStorage.setItem(NEU_WECKER_KEY(uid), '1');
+  } catch {
+    /* privater Modus / voll — dann eben ohne Merker */
+  }
+}
+
 // ---------------------------------------------------------------------------------------------- feste Texte
 
 /** Wo man die Mitteilungen ein- und ausschaltet (je Handy, Vertrag 7) — das Dashboard schaltet nichts (G8). */

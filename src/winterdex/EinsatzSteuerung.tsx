@@ -342,7 +342,8 @@ function Anordnen({
       <summary>Einsatz anordnen</summary>
       <p className="muted small">
         Dein Team bekommt eine Mitteilung aufs Handy („Einsatz angeordnet · 5 Objekte · ab 02:30 Uhr“) und bestätigt mit
-        „Gesehen“. Namen, Notiz und Objekte stehen nur in der App.
+        „Gesehen“. Unter „Handy klingelt“ legst du fest, ob das Handy sofort, erst zur Einsatzzeit oder gar nicht wie ein
+        Wecker klingelt. Namen, Notiz und Objekte stehen nur in der App.
       </p>
       <div className="wd-einsatz-form">
         <label className="field">

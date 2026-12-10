@@ -16,6 +16,7 @@ import { HeuteNacht } from '../HeuteNacht';
 import { MorgenKopf } from '../MorgenKopf';
 import { RueckblickHinweis } from '../RueckblickHinweis';
 import { NeuHinweis } from '../MitteilungsCenter';
+import { NeuWeckerHinweis } from '../NeuWeckerHinweis';
 import { KARTE_ANKER, weckerFrei } from '../mitteilungenDaten';
 import { useMitteilungen } from '../mitteilungenKontext';
 import { nachweisZone } from '../nachweisZeit';
@@ -87,6 +88,8 @@ export function Overview() {
       )}
       {/* Monatsrückblick „Dein November“ — nur vom 1. bis 7. des Folgemonats, nur Inhaber/Verwalter */}
       {orgCtx && chef && <RueckblickHinweis client={client} orgId={orgCtx.org.id} tz={nachweisZone(orgCtx.org.land)} rolle={orgCtx.role} />}
+      {/* EINMAL „Neu: Einsatz-Wecker und „Wecken bei““ — nur Inhaber/Verwalter, erst nach dem Hinweis „Neu: Heute Nacht“ */}
+      {orgCtx && chef && <NeuWeckerHinweis team="team" />}
       {/* Wetter-Guide: Karte „Heute Nacht“ über den Kennzahlen — nur wenn der Server sie für den Betrieb freigibt;
           darüber EINMAL der Hinweis „Neu: Heute Nacht und Mitteilungen“ (nur Bestand, nur wenn die Karte zu sehen ist) */}
       {orgCtx && (
