@@ -16,6 +16,7 @@
 //   [10] Quelltext-Wächter (kein set_push_arten im Browser, kein select('*'), keine Bewertungs-Wörter, Dateinamen)
 //
 //   Aufruf:  node tests/wetter-dashboard.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -255,9 +256,17 @@ console.log('\n[3] Streifen');
   check('volle Legende: alle Stufen in Bandreihenfolge, Wörter wie App, rot „stark / Eisregen“, unbekannt zuletzt',
     JSON.stringify(HN.LEGENDE_STUFEN) === JSON.stringify([{ ampel: 0, wort: 'keine' }, { ampel: 1, wort: 'möglich' }, { ampel: 2, wort: 'wahrscheinlich' }, { ampel: 3, wort: 'stark / Eisregen' }, { ampel: null, wort: 'unbekannt' }]) &&
       JSON.stringify(HN.STUFE_WORT_KURZ) === JSON.stringify(['keine', 'möglich', 'wahrscheinlich', 'stark']), HN.LEGENDE_STUFEN);
+  // Stand 10.12.: zuerst die App aus origin/master (veröffentlichter Stand) — die Arbeitskopie Desktop/WinterDex ist oft älter
+  const appStreifenMaster = (() => {
+    try {
+      return execFileSync('git', ['-C', path.join(here, '..', '..', 'WinterDex'), 'show', 'origin/master:mobile/src/components/WetterStreifen.tsx'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    } catch {
+      return null;
+    }
+  })();
   const appStreifen = [path.join(here, '..', '..', 'WinterDex', 'mobile', 'src', 'components', 'WetterStreifen.tsx')].find((p) => existsSync(p));
-  if (appStreifen) {
-    const m = /const STUFE_KURZ = \[([^\]]*)\]/.exec(readFileSync(appStreifen, 'utf8'));
+  if (appStreifenMaster || appStreifen) {
+    const m = /const STUFE_KURZ = \[([^\]]*)\]/.exec(appStreifenMaster ?? readFileSync(appStreifen, 'utf8'));
     // ältere Arbeitskopie (vor der App-Optik 01.12.) hat noch keine STUFE_KURZ — dann nur ein Hinweis
     if (!m) console.log('  (übersprungen: WinterDex-Arbeitskopie ohne STUFE_KURZ)');
     else check('… kurze Stufen-Wörter gleich wie in der App (WetterStreifen.tsx STUFE_KURZ)', !!m && JSON.stringify(m[1].split(',').map((x) => x.trim().replace(/^'|'$/g, ''))) === JSON.stringify(HN.STUFE_WORT_KURZ), m?.[1]);
@@ -671,8 +680,19 @@ console.log('\n[9] Team-Karte Wetter-Guide');
   check('… die Team-Karte zeigt alle Quellen (QUELLEN.map)', /\{QUELLEN\.map\(\(q\) => \(/.test(lies('src/winterdex/GlaetteFruehwarnung.tsx')));
   // Gegenprobe Wortlaut mit dem Impressum (Copernicus = Stufe A0, live; DWD/MeteoSchweiz/Open-Meteo = Fassung B1), falls da
   const nurText = (s) => s.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-  const impTexte = ['C:/Users/2easy/Desktop/winterdex-web-wt-recht-b1/impressum.html', 'C:/Users/2easy/Desktop/winterdex-web/impressum.html']
-    .filter(existsSync).map((f) => nurText(readFileSync(f, 'utf8')));
+  // Stand 10.12.: zuerst das veröffentlichte Impressum (origin/main von winterdex-web, wie live) — die Arbeitskopien hängen oft
+  // hinter main (lokales main 15f2965 ohne die B1-Klammern, live a4a9ac3 mit); sie zählen nur noch als Rückfall
+  const impMain = (() => {
+    try {
+      return execFileSync('git', ['-C', 'C:/Users/2easy/Desktop/winterdex-web', 'show', 'origin/main:impressum.html'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    } catch {
+      return null;
+    }
+  })();
+  if (!impMain) console.log('  --    (Impressum aus origin/main nicht lesbar — Gegenprobe gegen Arbeitskopien, die veraltet sein können)');
+  const impRoh = [impMain, ...['C:/Users/2easy/Desktop/winterdex-web-wt-recht-b1/impressum.html', 'C:/Users/2easy/Desktop/winterdex-web/impressum.html']
+    .filter(existsSync).map((f) => readFileSync(f, 'utf8'))].filter(Boolean);
+  const impTexte = impRoh.map(nurText);
   const impCop = impTexte.find((s) => s.includes('Copernicus WorldDEM-30'));
   if (impCop) check('… Copernicus-Vermerk wortgleich mit dem Impressum (A0)', impCop.includes(WG.QUELLEN[5].replace(/ \(Copernicus-Höhenmodell[^)]*\)$/, '')));
   else console.log('  --    (Gegenprobe Copernicus übersprungen: keine winterdex-web-Arbeitskopie mit dem Vermerk gefunden)');
@@ -686,8 +706,8 @@ console.log('\n[9] Team-Karte Wetter-Guide');
   if (impBkg) check('… Gemeindegrenzen wortgleich mit dem Impressum', impBkg.includes(WG.QUELLEN[2]));
   else console.log('  --    (Gegenprobe Gemeindegrenzen übersprungen: keine winterdex-web-Arbeitskopie mit dem BKG-Vermerk gefunden)');
   // Gegenprobe mit dem Impressum (falls die Arbeitskopie mit dem Quellenverzeichnis da ist)
-  const imp = ['C:/Users/2easy/Desktop/winterdex-web-wt-dse-wetter/impressum.html', 'C:/Users/2easy/Desktop/winterdex-web/impressum.html']
-    .filter(existsSync).map((f) => readFileSync(f, 'utf8')).find((s) => s.includes('Datenbasis: Deutscher Wetterdienst'));
+  const imp = [...impRoh, ...['C:/Users/2easy/Desktop/winterdex-web-wt-dse-wetter/impressum.html'].filter(existsSync).map((f) => readFileSync(f, 'utf8'))]
+    .find((s) => s.includes('Datenbasis: Deutscher Wetterdienst'));
   if (imp)
     check('… Wortlaut wie im WinterDex-Impressum (Datenbasis: DWD, Quelle: MeteoSchweiz)', imp.includes('Datenbasis: Deutscher Wetterdienst, eigene Berechnungen') && imp.includes('Quelle: MeteoSchweiz'));
   else console.log('  --    (Gegenprobe Impressum übersprungen: keine winterdex-web-Arbeitskopie mit dem Quellenverzeichnis gefunden)');
