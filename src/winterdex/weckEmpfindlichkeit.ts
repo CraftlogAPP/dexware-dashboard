@@ -18,9 +18,9 @@ export const WECK_NAME: Record<WeckStufe, string> = {
   eis_schnee: 'Nur Eis und Schnee',
 };
 export const WECK_HILFE: Record<WeckStufe, string> = {
-  auto: 'Geweckt wird nur bei klarer Lage: gefrierender Regen oder Niederschlag bei Frost, bestätigt durch Wetter-Analyse oder amtliche Warnung, Schnee ab 2 cm oder eine amtliche Warnung ab Orange. Reif und unsichere Lagen kommen still und sind am Morgen da.',
+  auto: 'Geweckt wird nur bei klarer Lage: bestätigter gefrierender Regen oder Niederschlag bei Frost, Schnee ab 2 cm, amtliche Warnung ab Orange. Reif und unsichere Lagen kommen still und sind am Morgen da.',
   jede: 'Jede Glättegefahr weckt, auch Reif und unsichere Lagen. Ihr werdet deutlich öfter geweckt.',
-  eis_schnee: 'Noch strenger: geweckt wird nur bei bestätigtem gefrierendem Regen, Schnee ab 2 cm oder einer amtlichen Glatteis- bzw. Schneewarnung ab Orange. Alles andere kommt still und ist am Morgen da.',
+  eis_schnee: 'Noch strenger: geweckt wird nur bei bestätigtem gefrierendem Regen, Schnee ab 2 cm oder amtlicher Glatteis- bzw. Schneewarnung ab Orange. Alles andere kommt still.',
 };
 export const WECK_GILT = 'Gilt für den ganzen Betrieb, auf allen Handys mit „Nachts wecken“. Im Zweifel weckt WinterDex nicht – die Leitung kann jederzeit selbst alle wecken (Einsatz anordnen).';
 export const WECK_LEITUNG = 'Eingestellt von der Leitung';
