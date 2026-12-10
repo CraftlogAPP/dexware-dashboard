@@ -238,6 +238,10 @@ function einsatzClient(jetzt: number, rolle: string): SupabaseClient {
           ich_ok: null,
           push: 'gesendet',
           geraete: 4,
+          // Einsatz-Wecker (10.12.2026): jetzt still, zur Einsatzzeit klingelt das Handy
+          wecken: 'einsatzzeit',
+          wecker: 'offen',
+          wecker_geraete: null,
           q: chef
             ? [
                 { u: 'u2', n: 'Max Huber', at: iso(jetzt - 9 * 60_000) },
