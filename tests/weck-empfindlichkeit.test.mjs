@@ -46,6 +46,9 @@ console.log('\n[1] Werte und Texte');
   check('Beschriftung wie in der App', W.WECK_TITEL === 'Wecken bei' && W.WECK_NAME.auto === 'Automatisch (empfohlen)' && W.WECK_NAME.jede === 'Jeder Glättegefahr (auch Reif)' && W.WECK_NAME.eis_schnee === 'Nur Eis und Schnee');
   check('Mitarbeiter: „Eingestellt von der Leitung“', W.WECK_LEITUNG === 'Eingestellt von der Leitung');
   check('leer/unbekannt → Automatisch (wie der Worker)', W.weckStufeAus(null) === 'auto' && W.weckStufeAus('x') === 'auto' && W.weckStufeAus('jede') === 'jede' && W.weckStufeAus('eis_schnee') === 'eis_schnee');
+  check('streng (Worker 0.9.22): Automatisch nennt die klaren Lagen, Reif + Unsicheres still; Leitung kann selbst wecken',
+    /^Geweckt wird nur bei klarer Lage: .*Schnee ab 2 cm.*ab Orange\. Reif und unsichere Lagen kommen still/.test(W.WECK_HILFE.auto) && /^Noch strenger: /.test(W.WECK_HILFE.eis_schnee) &&
+      /Im Zweifel weckt WinterDex nicht – die Leitung kann jederzeit selbst alle wecken \(Einsatz anordnen\)\.$/.test(W.WECK_GILT) && !/Schnee, Eisregen und überfrierende Nässe wecken immer|fehlen diese Daten/.test(Object.values(W.WECK_HILFE).join(' ') + W.WECK_GILT));
   check('Erklärung je Stufe, nie „verpasst nichts“/„garantiert“', Object.keys(W.WECK_HILFE).join() === 'auto,jede,eis_schnee' && !/verpasst|garantier/i.test(Object.values(W.WECK_HILFE).join(' ') + W.WECK_GILT));
 }
 
@@ -94,6 +97,7 @@ console.log('\n[4] Hilfe');
   const karte = lies('src/winterdex/GlaetteFruehwarnung.tsx');
   const guide = lies('src/winterdex/wetterGuide.ts');
   check('„Wecken bei“ = eine Wahl je Betrieb, nur Inhaber und Verwalter, Menüweg wie in der App (Einstellungen → Mitteilungen einstellen)', /Eine Wahl für den ganzen Betrieb: .*Ändern können nur Inhaber und Verwalter – hier oder in der App unter Einstellungen → Mitteilungen einstellen\. Die Mitarbeiter sehen die Wahl nur\./.test(karte) && /„Wecken bei“ gelten für den ganzen Betrieb – die legen nur Inhaber und Verwalter fest\./.test(guide) && /Inhaber und Verwalter legen für den ganzen Betrieb fest/.test(neu) && /Einstellungen → Mitteilungen einstellen/.test(neu));
+  check('Hinweis „Neu“: Automatisch = nur klare Lage, Leitung kann selbst alle wecken', /geweckt wird nur bei klarer Lage, Reif und\s+unsichere Lagen kommen still\. Im Zweifel weckt WinterDex nicht – die Leitung kann jederzeit selbst alle wecken\s+\(Einsatz anordnen\)\./.test(neu) && !/wenn die Wetterdaten\s+sicher nur Reif zeigen/.test(neu));
   check('Einsatz anordnen: Einleitung sagt, wann das Handy klingelt', /Unter „Handy klingelt“ legst du fest, ob das Handy sofort, erst zur Einsatzzeit oder gar nicht wie ein\s+Wecker klingelt\./.test(steuerung));
 }
 

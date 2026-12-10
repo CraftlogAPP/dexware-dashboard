@@ -27,8 +27,9 @@ export function NeuWeckerHinweisKarte({ team, onZu }: { team: string; onZu: () =
         <li>
           <b>{WECK_TITEL}</b> (Seite Team, Karte „Wetter-Guide“ – in der App unter Einstellungen → Mitteilungen einstellen):
           Inhaber und Verwalter legen für den ganzen Betrieb fest, wann die Glätte-Frühwarnung nachts weckt; die
-          Mitarbeiter sehen die Wahl nur. Empfohlen ist „Automatisch“ – Reif allein bleibt still, wenn die Wetterdaten
-          sicher nur Reif zeigen.
+          Mitarbeiter sehen die Wahl nur. Empfohlen ist „Automatisch“ – geweckt wird nur bei klarer Lage, Reif und
+          unsichere Lagen kommen still. Im Zweifel weckt WinterDex nicht – die Leitung kann jederzeit selbst alle wecken
+          (Einsatz anordnen).
         </li>
       </ul>
       <div className="mt-neu-knoepfe">
