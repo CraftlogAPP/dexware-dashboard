@@ -9,7 +9,7 @@
 //     „Bestimmte Mitarbeiter“; die Leitung sieht den Stand des Weckers, Empfänger „Dein Handy klingelt um 02:30 Uhr.“
 // einsatz_lage wird nur geladen, wenn der Team-Stand laufende Anweisungen meldet (ea) — sonst kein Abruf. Fehlt der
 // Server-Nachtrag, zeigt die Karte nichts.
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { CircleCheck, Megaphone, TriangleAlert, Users } from 'lucide-react';
 import { useAppAuthOptional } from '../auth/AppAuthContext';
@@ -284,6 +284,9 @@ function Anordnen({
   const [auswahl, setAuswahl] = useState<Set<string>>(new Set());
   const [notiz, setNotiz] = useState('');
   const [sendet, setSendet] = useState(false);
+  // Sperre gegen Doppelklick: „sendet“ sperrt den Knopf erst nach dem nächsten Zeichnen — zwei schnelle Klicks ergäben
+  // sonst zwei Anweisungen (und zwei Wecker)
+  const laeuft = useRef(false);
   const [fehler, setFehler] = useState<string | null>(null);
   const gewaehlt = alle ? objekte : objekte.filter((o) => wahl.has(o.id));
   const ohneZust = gewaehlt.filter((o) => !(o.zustaendig?.length ?? 0)).length;
@@ -295,8 +298,10 @@ function Anordnen({
   const anText = empfaengerText({ an: anSenden, zust: zustGenutzt, ohneZust, auswahl: empfaenger.length });
 
   const senden = async () => {
+    if (laeuft.current) return;
     if (!gewaehlt.length) return setFehler('Bitte mindestens ein Objekt wählen.');
     if (anSenden === 'auswahl' && !empfaenger.length) return setFehler(fehlerText('keine_empfaenger'));
+    laeuft.current = true;
     setSendet(true);
     setFehler(null);
     const r = await einsatzAnordnen(client, orgId, {
@@ -306,6 +311,8 @@ function Anordnen({
       an: anSenden,
       empfaenger: anSenden === 'auswahl' ? empfaenger : null,
       wecken,
+    }).finally(() => {
+      laeuft.current = false;
     });
     setSendet(false);
     if (!r.ok) return setFehler(fehlerText(r.fehler));

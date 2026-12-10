@@ -115,6 +115,8 @@ export type Fehler =
   | 'vorbei'
   | 'kein_mitglied'
   | 'keine_empfaenger'
+  /** neue Wahl (Wecker/Bestimmte) an einen Server ohne NACHTRAG-EINSATZ-WECKER */
+  | 'veraltet'
   | 'server';
 export type Ergebnis<T> = { ok: true; wert: T } | { ok: false; fehler: Fehler };
 const BEKANNT: readonly Fehler[] = ['keine_rechte', 'zeit', 'keine_objekte', 'zu_viele', 'vorbei', 'kein_mitglied', 'keine_empfaenger'];
@@ -162,6 +164,8 @@ export function fehlerText(f: Fehler): string {
       return 'Diese Person ist nicht mehr in deinem Betrieb.';
     case 'keine_empfaenger':
       return 'Bitte mindestens eine Person aus dem Team wählen.';
+    case 'veraltet':
+      return '„Zur Einsatzzeit“, „Nicht wecken“ und „Bestimmte Mitarbeiter“ sind für deinen Betrieb noch nicht freigeschaltet. Bitte vorerst „Sofort“ an die Zuständigen oder das ganze Team wählen.';
     default:
       return 'Das hat nicht geklappt. Bitte versuche es erneut.';
   }
@@ -187,6 +191,7 @@ export async function einsatzAnordnen(
   a: { objekte: string[] | null; ab: number | null; text: string; an: An; empfaenger?: string[] | null; wecken?: Wecken },
 ): Promise<Ergebnis<Angeordnet>> {
   // Neue Felder nur, wenn gewählt — sonst genau der bisherige Aufruf (klappt auch auf Servern ohne den Nachtrag)
+  const neu = (!!a.wecken && a.wecken !== 'sofort') || a.an === 'auswahl';
   const r = await rpc(sb, 'einsatz_anordnen', {
     p_org: org,
     p_objekte: a.objekte,
@@ -197,7 +202,8 @@ export async function einsatzAnordnen(
     ...(a.wecken && a.wecken !== 'sofort' ? { p_wecken: a.wecken } : {}),
     ...(a.an === 'auswahl' ? { p_empfaenger: [...new Set(a.empfaenger ?? [])] } : {}),
   });
-  if (!r.ok) return r;
+  // Server ohne den Nachtrag kennt die neuen Felder nicht (Funktion „nicht gefunden“) — nicht „nicht eingerichtet“ melden
+  if (!r.ok) return r.fehler === 'fehlt' && neu ? { ok: false, fehler: 'veraltet' } : r;
   const w = r.wert ?? {};
   return {
     ok: true,
@@ -284,16 +290,24 @@ const tagNr = (ms: number, tz: string) => {
   const z = ortsTeile(ms, tz);
   return Date.UTC(z.j, z.mo - 1, z.t) / 86_400_000;
 };
-/** Zeitpunkt einer Wanduhrzeit (Jahr, Monat 1–12, Tag, Stunde, Minute) in der Zone tz — auch über die Zeitumstellung */
+/**
+ * Zeitpunkt einer Wanduhrzeit (Jahr, Monat 1–12, Tag, Stunde, Minute) in der Zone tz — auch über die Zeitumstellung, nach
+ * derselben Regel wie die App (JavaScript-Date bzw. Temporal „compatible“): eine Uhrzeit, die es nicht gibt (Frühjahr,
+ * 02:30), rückt um die Lücke nach vorne (→ 03:30); eine doppelte Uhrzeit (Herbst, 02:30) ist die frühere (noch Sommerzeit).
+ */
 export function ortsZeit(j: number, mo: number, t: number, h: number, mi: number, tz: string): number {
   const wand = Date.UTC(j, mo - 1, t, h, mi);
-  let ms = wand;
-  for (let i = 0; i < 3; i++) {
+  const wandVon = (ms: number) => {
     const z = ortsTeile(ms, tz);
-    const ist = Date.UTC(z.j, z.mo - 1, z.t, z.h, z.mi);
-    ms += wand - ist;
-  }
-  return ms;
+    return Date.UTC(z.j, z.mo - 1, z.t, z.h, z.mi);
+  };
+  // Versatz einen Tag vorher/nachher (Umstellungen liegen Monate auseinander): die zwei möglichen Zeitpunkte
+  const vorher = wandVon(wand - 86_400_000) - (wand - 86_400_000);
+  const nachher = wandVon(wand + 86_400_000) - (wand + 86_400_000);
+  const passend = [wand - vorher, wand - nachher].filter((ms) => wandVon(ms) === wand);
+  if (passend.length) return Math.min(...passend);
+  // Lücke (Frühjahr): mit dem Versatz von vorher rechnen = um die Lücke später
+  return wand - vorher;
 }
 
 /** „ab sofort“ · „ab 21:00 Uhr“ · „morgen ab 02:30 Uhr“ · „seit 02:30 Uhr“ */
@@ -323,7 +337,8 @@ export function beginnVorschlaege(jetzt: number, tz: string): { label: string; a
     }
     kand.push(t);
   }
-  const volle = ortsZeit(z.j, z.mo, z.t, z.h, 0, tz);
+  // letzte volle Stunde direkt aus „jetzt“ (Minuten der Ortszeit abziehen) — eindeutig auch in der doppelten Herbst-Stunde
+  const volle = jetzt - (jetzt % 60_000) - z.mi * 60_000;
   for (let i = 1; i <= 3; i++) kand.push(volle + i * 3_600_000);
   const gesehen = new Set<number>();
   for (const t of kand.sort((a, b) => a - b)) {
