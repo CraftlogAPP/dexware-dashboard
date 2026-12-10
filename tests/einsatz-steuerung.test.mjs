@@ -3,6 +3,8 @@
 //   [1] team_stand: fm/ea/r/wetter lesen (ältere Server: aus)   [2] Tagesbilanz ohne angeordneten Einsatz, Zeile wie die App
 //   [3] einsatz_lage lesen, Abrufe mit Attrappe (fehlt/Fehlercodes/Argumente)   [4] Zeit in Ortszeit (Sommer/Winter), Zeitwahl
 //   [5] Texte wie die App   [6] Quelltext-Wächter
+//   [7] Einsatz-Wecker (10.12.2026): wecken/wecker/auswahl lesen, Aufruf ohne neue Felder = bisheriger Aufruf, Standard
+//       „zur Einsatzzeit“ ab 15 Min. Vorlauf, Wecker-Sätze in Wiener Zeit (Gerät auf UTC), Formular (Handy klingelt, Bestimmte)
 //
 //   Aufruf:  node tests/einsatz-steuerung.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
 import { readFileSync } from 'node:fs';
@@ -129,6 +131,35 @@ check('Zuständigkeit nur über RPC (kein direktes Schreiben)', !/from\('propert
 check('kein Kalendertag per toISOString().slice(0, 10)', ![st, ed].some((t) => /toISOString\(\)\s*\.\s*(slice|substring)\(\s*0\s*,\s*10\s*\)/.test(t)));
 check('Notiz begrenzt (300)', /maxLength=\{300\}/.test(st) && /slice\(0, 300\)/.test(ed));
 check('Übersicht lädt die Objekte nach Zuständigkeits-Änderung neu', /onObjekteNeu=\{state\.refresh\}/.test(lies('src/winterdex/pages/Overview.tsx')));
+
+console.log('\n[7] Einsatz-Wecker');
+{
+  const lw = E.leseEinsatzLage({ v: 1, jetzt: iso(JETZT), verw: true, a: [anw({ an: 'auswahl', wecken: 'einsatzzeit', wecker: 'offen' }), anw({ id: 8, wecken: 'laut', wecker: 'x' }), anw({ id: 9, wecken: 'nie', wecker: 'gesendet', wecker_geraete: 2 })] });
+  const [w1, w2, w3] = lw.a;
+  check('Lage: an auswahl, wecken einsatzzeit, wecker offen; Unbekanntes → sofort/kein Wecker', w1.an === 'auswahl' && w1.wecken === 'einsatzzeit' && w1.wecker === 'offen' && w2.wecken === 'sofort' && w2.wecker === null && w3.weckerGeraete === 2);
+  check('älterer Server (Felder fehlen) → sofort, kein Wecker', l.a[0].wecken === 'sofort' && l.a[0].wecker === null);
+  const r0 = await E.einsatzAnordnen(sb({ einsatz_anordnen: { data: { ok: true, id: 10, empfaenger: 2 }, error: null } }), 'o1', { objekte: null, ab: null, text: '', an: 'zustaendig', wecken: 'sofort' });
+  check('sofort + Zuständige: genau der bisherige Aufruf (6 Felder); Antwort ohne wecken → sofort', r0.ok && r0.wert.wecken === 'sofort' && Object.keys(aufrufe.at(-1)[1]).sort().join() === 'p_ab,p_an,p_name,p_objekte,p_org,p_text', Object.keys(aufrufe.at(-1)[1]).join());
+  const rw = await E.einsatzAnordnen(sb({ einsatz_anordnen: { data: { ok: true, id: 11, ab: iso(wien(7, 2, 30)), empfaenger: 2, wecken: 'einsatzzeit' }, error: null } }), 'o1', { objekte: null, ab: wien(7, 2, 30), text: '', an: 'auswahl', empfaenger: ['u2', 'u3', 'u2'], wecken: 'einsatzzeit' });
+  const aw = aufrufe.at(-1)[1];
+  check('zur Einsatzzeit + Bestimmte: p_wecken, p_empfaenger ohne Doppelte; Ergebnis wecken + ab', aw.p_wecken === 'einsatzzeit' && aw.p_empfaenger.join() === 'u2,u3' && aw.p_an === 'auswahl' && rw.ok && rw.wert.wecken === 'einsatzzeit' && rw.wert.ab === iso(wien(7, 2, 30)));
+  const rk = await E.einsatzAnordnen(sb({ einsatz_anordnen: { data: { fehler: 'keine_empfaenger' }, error: null } }), 'o1', { objekte: null, ab: null, text: '', an: 'auswahl', empfaenger: [] });
+  check('keine_empfaenger → Satz wie die App', !rk.ok && E.fehlerText(rk.fehler) === 'Bitte mindestens eine Person aus dem Team wählen.');
+  check('Standard: jetzt/+10 Min. sofort, +16 Min./morgen 02:30 zur Einsatzzeit', E.weckenStandard(null, JETZT) === 'sofort' && E.weckenStandard(JETZT + 10 * 60_000, JETZT) === 'sofort' && E.weckenStandard(JETZT + 16 * 60_000, JETZT) === 'einsatzzeit' && E.weckenStandard(wien(7, 2, 30), JETZT) === 'einsatzzeit');
+  check('Wirksam: eigene Wahl; zur Einsatzzeit bei jetzt → sofort', E.weckenWirksam('sofort', wien(7, 2, 30), JETZT) === 'sofort' && E.weckenWirksam('einsatzzeit', null, JETZT) === 'sofort' && E.weckenWirksam(null, wien(7, 2, 30), JETZT) === 'einsatzzeit' && E.weckenWirksam('nie', null, JETZT) === 'nie');
+  check('Erklärung in Wiener Zeit: „… um 02:30 Uhr klingelt das Handy wie ein Wecker, auch nach „Gesehen“.“', E.weckenErklaerung('einsatzzeit', wien(7, 2, 30), TZ) === 'Jetzt eine stille Mitteilung – um 02:30 Uhr klingelt das Handy wie ein Wecker, auch nach „Gesehen“.');
+  const wz = (x) => E.weckerZeile({ wecken: 'einsatzzeit', wecker: 'offen', weckerGeraete: null, empfaenger: 2, ab: iso(wien(7, 2, 30)), ...x }, JETZT, TZ);
+  check('Leitung: geplant 02:30 / an 3 Geräte gesendet / nicht zugestellt (Warnung) / entfallen → nichts',
+    wz({}) === 'Wecker um 02:30 Uhr geplant' && wz({ wecker: 'gesendet', weckerGeraete: 3 }) === 'Wecker an 3 Geräte gesendet' && /bitte direkt Bescheid geben/.test(wz({ wecker: 'verpasst' })) && wz({ wecker: 'entfallen' }) === null && E.weckerWarnung({ wecken: 'einsatzzeit', wecker: 'fehler', empfaenger: 1 }));
+  check('Empfänger: „Dein Handy klingelt um 02:30 Uhr.“ (nur Empfänger, nur vor Beginn)',
+    E.weckerHinweis({ ichEmpf: true, wecken: 'einsatzzeit', wecker: 'offen', ab: iso(wien(7, 2, 30)) }, JETZT, TZ) === 'Dein Handy klingelt um 02:30 Uhr.' && E.weckerHinweis({ ichEmpf: false, wecken: 'einsatzzeit', wecker: 'offen', ab: iso(wien(7, 2, 30)) }, JETZT, TZ) === null && E.weckerHinweis({ ichEmpf: true, wecken: 'einsatzzeit', wecker: 'offen', ab: iso(wien(6, 17)) }, JETZT, TZ) === null);
+  check('Benachrichtigung bei zur Einsatzzeit: „Stille Mitteilung an 3 Geräte gesendet“', E.pushZeile(w1) === 'Stille Mitteilung an 3 Geräte gesendet' && E.pushZeile(l.a[0]) === 'Benachrichtigung an 3 Geräte gesendet');
+  check('Empfänger-Vorschau wie die App', E.empfaengerText({ an: 'auswahl', zust: true, ohneZust: 0, auswahl: 2 }) === 'An 2 ausgewählte Personen' && E.empfaengerText({ an: 'auswahl', zust: true, ohneZust: 0, auswahl: 0 }) === 'Bitte mindestens eine Person wählen' && E.empfaengerText({ an: 'zustaendig', zust: false, ohneZust: 0, auswahl: 0 }) === 'An alle im Team');
+  const st = lies('src/winterdex/EinsatzSteuerung.tsx');
+  check('Formular: „Handy klingelt“ (Zur Einsatzzeit nur mit späterem Beginn, Sofort, Nicht wecken), „Bestimmte Mitarbeiter“ ohne sich selbst',
+    /Handy klingelt/.test(st) && /zeit\.ab != null && <option value="einsatzzeit">/.test(st) && /<option value="nie">Nicht wecken<\/option>/.test(st) && /<option value="auswahl">Bestimmte Mitarbeiter<\/option>/.test(st) && /m\.u !== uid/.test(st));
+  check('Karte: Wecker-Zeile (Leitung) und Hinweis (Empfänger)', /weckerZeile\(a, jetzt, tz\)/.test(st) && /weckerHinweis\(a, jetzt, tz\)/.test(st));
+}
 
 console.log(`\n${fail === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${fail} Fehler`);
 process.exit(fail === 0 ? 0 : 1);
