@@ -61,8 +61,10 @@ export interface AboInfo {
   /**
    * Pro DIESER App laut Suite-Server — nur bekannt, wenn mit &app gefragt wurde (Apps mit suiteNurBestand): gekauft in der
    * Sammel-App „Dexware“ ('sammelapp') oder per eingelöstem Dankeschön-Code ('gutschein'); null = nein bzw. unbekannt.
+   * Seit 28.11.2026 (WinterDex/ObjektDex): Ganzjahres-Paket ('paket', in einer der beiden Apps gekauft) bzw. Kombi-Preis
+   * ('kombi', in beiden Apps für Jahreskunden der jeweils anderen) — beides entscheidet der Server (paket_lage).
    */
-  appProBackend: 'sammelapp' | 'gutschein' | null;
+  appProBackend: 'sammelapp' | 'gutschein' | 'paket' | 'kombi' | null;
   appProBackendExpires: string | null;
   /** Ein Suite-Abo besteht, gilt aber NICHT für diese App (nach dem Stichtag abgeschlossen, kein Bestand) */
   suiteNichtHier: boolean;
@@ -180,14 +182,20 @@ export interface SuiteStatusAntwort {
   gutschein?: unknown;
   /** Kennung steht in der Stichtags-Liste suite_bestand (Suite-Umstellung 26.11.2026) */
   bestand?: unknown;
+  /** Ganzjahres-Paket WinterDex + ObjektDex läuft: 'pro' | 'team' | null — nur mit &app=winterdex|objektdex (28.11.2026) */
+  paket?: unknown;
+  /** Kombi-Preis DIESER App zählt (WinterDex: für ObjektDex-Jahreskunden, ObjektDex: für WinterDex-Jahreskunden) */
+  kombi?: unknown;
+  /** Stufe des Kombi-Preises: 'pro' | 'team' (28.11.2026) */
+  kombi_stufe?: unknown;
 }
 
 export interface SuiteStand {
   /** Die Suite zählt für DIESE App */
   aktiv: boolean;
   ablauf: string | null;
-  /** Pro dieser App aus der Sammel-App bzw. per Dankeschön-Code (nur mit &app bekannt) */
-  appPro: 'sammelapp' | 'gutschein' | null;
+  /** Pro dieser App aus der Sammel-App, per Dankeschön-Code, Ganzjahres-Paket oder Kombi-Preis (nur mit &app bekannt) */
+  appPro: 'sammelapp' | 'gutschein' | 'paket' | 'kombi' | null;
   appProAblauf: string | null;
   /** Ein Suite-Abo besteht, gilt aber nicht für diese App */
   nichtHier: boolean;
@@ -204,13 +212,19 @@ export function suiteStand(r: SuiteStatusAntwort | null | undefined, mitApp: boo
   const active = r.active === true;
   const ablauf = typeof r.expires_at === 'string' ? r.expires_at : null;
   if (!mitApp) return { ...nein, aktiv: active, ablauf };
+  // Paket vor Sammel-App: Ein Paket aus DIESER App schreibt auch die Pro-Zeile der App (app_pro) — das Paket ist die
+  // genauere Auskunft. Kombi: der Server meldet nur den Kombi DIESER App.
   const appPro: SuiteStand['appPro'] = !active
     ? null
-    : r.app_pro === true
-      ? 'sammelapp'
-      : r.bonus === true || r.gutschein === true
-        ? 'gutschein'
-        : null;
+    : r.paket === 'pro' || r.paket === 'team'
+      ? 'paket'
+      : r.kombi === true
+        ? 'kombi'
+        : r.app_pro === true
+          ? 'sammelapp'
+          : r.bonus === true || r.gutschein === true
+            ? 'gutschein'
+            : null;
   // active nur wegen Pro dieser App/Gutschein? Dann zählt die Suite nur, wenn der Server den Bestand ausdrücklich meldet —
   // oder der heutige Server (noch ohne Feld `bestand`) eine Suite meldet: der zählt sie in diesen Apps noch überall mit.
   const alterServer = r.bestand === undefined;

@@ -81,16 +81,24 @@ export function aboAnzeige(
   // Suite deckt Pro mit ab — angezeigt werden die Details des höchsten Tarifs.
   const current = suiteActive ? (info.suite?.active ? info.suite : null) : info.pro?.active ? info.pro : null;
   const viaOrg = !suiteActive && !proActive && org.orgPro;
+  // Ganzjahres-Paket WinterDex + ObjektDex (28.11.2026): in DIESER App gekauft (Store-Produkt *_ganzjahr_*) oder in der
+  // anderen App (Suite-Server 'paket'); Kombi-Preis nur ObjektDex (Suite-Server 'kombi')
+  const paketHier = !!info.pro?.active && /(^|_)ganzjahr(_|:|$)/i.test(info.pro.productId ?? '');
+  const paket = paketHier || appProServer === 'paket';
   const planName = suiteActive
     ? bestand
       ? 'Dexware Suite (Bestandsschutz)'
       : 'Prüf-Paket (Dexware Suite)'
     : proActive
-      ? webPro
-        ? webPro.name
-        : appProServer && org.aussenPaket
-          ? `${app.name} ${org.aussenPaket === 'team' ? 'Team' : 'Pro'} (Außenanlagen-Paket)`
-          : `${app.name} Pro`
+      ? paket
+        ? 'Ganzjahres-Paket (WinterDex + ObjektDex)'
+        : appProServer === 'kombi'
+          ? `${app.name} Pro (Kombi-Preis)`
+          : webPro
+            ? webPro.name
+            : appProServer && org.aussenPaket
+              ? `${app.name} ${org.aussenPaket === 'team' ? 'Team' : 'Pro'} (Außenanlagen-Paket)`
+              : `${app.name} Pro`
       : viaOrg
         ? `${app.name} Pro (für deinen Betrieb)`
         : 'Free';
@@ -102,13 +110,19 @@ export function aboAnzeige(
     : viaOrg
       ? `Pro gilt für deinen Betrieb — freigeschaltet über das Abo des Inhabers, auf Rechnung, eine Kommunal-Lizenz oder einen Bonus${bonusActive ? ` (Freischaltung/Bonus bis ${fmtAboDatum(org.bonusUntil!)})` : ''}. Ein eigenes Abo ist nicht nötig.`
       : proActive
-        ? webPro
-          ? `${webPro.name} hast du im Browser gekauft (Zahlungspartner Paddle)${webPro.bis ? ` — gilt bis ${fmtAboDatum(webPro.bis)}` : ''}.`
-          : appProServer && org.aussenPaket
-          ? `${app.name} ${org.aussenPaket === 'team' ? 'Team' : 'Pro'} ist für dein Konto freigeschaltet — über das Außenanlagen-Paket${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.`
-          : appProServer
-          ? `${app.name} Pro ist für dein Konto freigeschaltet — ${appProServer === 'gutschein' ? 'mit einem eingelösten Dankeschön-Code' : 'über die Dexware-App'}${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.`
-          : `Dein Pro-Abo für ${app.name} ist aktiv.`
+        ? paket
+          ? `Dein Ganzjahres-Paket ist aktiv — Pro in WinterDex und ObjektDex für dein Konto mit derselben E-Mail-Adresse${
+              !paketHier && info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.${
+              paketHier ? '' : ' Verwalten und kündigen kannst du es dort, wo du es gekauft hast: in Google Play unter der App, in der du es abgeschlossen hast, bzw. bei einem Kauf im Browser über den Link in der Bestätigungs-Mail von Paddle.'}`
+          : appProServer === 'kombi'
+            ? `${app.name} läuft zum Kombi-Preis — solange dein ${app.name === 'WinterDex' ? 'ObjektDex' : 'WinterDex'}-Jahresabo läuft${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}. Verwalten und kündigen: in Google Play bzw. bei einem Kauf im Browser über den Link in der Bestätigungs-Mail von Paddle.`
+            : webPro
+              ? `${webPro.name} hast du im Browser gekauft (Zahlungspartner Paddle)${webPro.bis ? ` — gilt bis ${fmtAboDatum(webPro.bis)}` : ''}.`
+              : appProServer && org.aussenPaket
+                ? `${app.name} ${org.aussenPaket === 'team' ? 'Team' : 'Pro'} ist für dein Konto freigeschaltet — über das Außenanlagen-Paket${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.`
+                : appProServer
+                  ? `${app.name} Pro ist für dein Konto freigeschaltet — ${appProServer === 'gutschein' ? 'mit einem eingelösten Dankeschön-Code' : 'über die Dexware-App'}${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.`
+                  : `Dein Pro-Abo für ${app.name} ist aktiv.`
         : !inSuite(app)
           ? org.kasseAn
             ? `Du nutzt ${app.name} im Free-Tarif. Pro schließt du hier im Browser oder in der ${app.name}-App (Android) ab. ${app.name} gehört nicht zum Prüf-Paket (Dexware Suite) – ${app.name} hat ein eigenes Abo.`

@@ -80,7 +80,11 @@ check('Live-Eintrag ohne Angebot → aus', K.kasseKonfig({ live: { rcKey: LIVE, 
 teil('1b registry: nur WinterDex, Angebote getrennt, Schlüssel leer (= aus) oder gültig (= live)');
 check('WinterDex hat paddleKasse', !!wd?.paddleKasse);
 check('Live-Angebot web_pro_live, Sandbox-Angebot web_pro (getrennt)', wd?.paddleKasse?.live?.offering === 'web_pro_live' && wd?.paddleKasse?.sandbox?.offering === 'web_pro');
-check('keine andere App hat eine Paddle-Kasse (Suite wird im Web nicht verkauft)', R.APPS.filter((a) => a.paddleKasse).map((a) => a.id).join() === 'winterdex');
+// Seit 28.11.2026 hat ObjektDex einen Eintrag — nur für Ganzjahres-Paket/Kombi (Projekt winterdex), KEIN eigenes Pro und keine Suite
+check('Paddle-Kasse nur WinterDex (Pro) + ObjektDex (nur Paket/Kombi, kein Pro-Angebot; Suite wird im Web nicht verkauft)',
+  R.APPS.filter((a) => a.paddleKasse).map((a) => a.id).sort().join() === 'objektdex,winterdex'
+  && R.getApp('objektdex').paddleKasse.live.offering === '' && R.getApp('objektdex').paddleKasse.sandbox.offering === ''
+  && !JSON.stringify(R.APPS.map((a) => a.paddleKasse ?? null)).includes('suite'));
 const regLive = wd?.paddleKasse?.live?.rcKey ?? '';
 if (regLive === '') {
   check('registry ohne Live-Schlüssel → Kasse aus (Abo-Seite wie bisher)', K.kasseKonfig(wd.paddleKasse, { env: {}, search: '' }) === null);
@@ -265,7 +269,7 @@ teil('7 Einbau: Abo-Seite, Rechtliches, Nachladen');
 const abo = lies('src/components/AboPage.tsx');
 const karte = lies('src/components/PaddleKasse.tsx');
 check('Abo-Seite fragt den Schalter (kasseKonfig) — eingebettet (InstallateurDex) nie', /embedded \? null : kasseKonfig\(app\.paddleKasse/.test(abo));
-check('Kauf-Karte nur nach darfKaufen(); Kasse aus → WebBuy wie bisher', /darfKaufen\(\{[^}]*\}\)/.test(abo) && /kasse && proOffer && onGekauft \?[\s\S]*<PaddleKasse[\s\S]*:\s*\(\s*<WebBuy/.test(abo));
+check('Kauf-Karte nur nach darfKaufen(); Kasse aus → WebBuy wie bisher', /darfKaufen\(\{[^}]*\}\)/.test(abo) && /kasse\?\.offering && proOffer && onGekauft \?[\s\S]*<PaddleKasse[\s\S]*:\s*\(\s*<WebBuy/.test(abo));
 check('nach dem Kauf: Pro-Prüfung des Betriebs frisch (orgProStand …, true) + pro_status_auffrischen + Gratis-Banner neu', /orgProStand\(client, app\.id, true\)/.test(abo) && /pro_status_auffrischen/.test(abo) && /meldeGratisAenderung\(\)/.test(abo));
 check('Danke-Ansicht oben auf der Abo-Seite', /<KaufDanke/.test(abo));
 check('Kasse nur nach klarer Server-Antwort zum Pro des Betriebs (nicht während des Ladens, nicht bei unklarer Antwort)',
@@ -328,8 +332,9 @@ check('Suite-App ohne Kasse (GurtDex): Weg in der App (Prüf-Paket statt „Suit
 a = ANZ.aboAnzeige(gurt, leer, { orgPro: false, bonusUntil: null, pruefpaketImBrowser: true });
 check('Suite-App mit Prüf-Paket-Kasse: Text nennt den Browser fürs Prüf-Paket', a.text.includes('das Prüf-Paket auch hier im Browser') && a.verwalten === 'play', a.text);
 const seite = lies('src/components/AboPage.tsx');
-// seit 02.12.2026 zusätzlich die Einzel-Kasse der App (lib/einzelKasse.ts) — weiter nie als Teammitglied
-check('Abo-Seite: kasseAn nur mit Kasse (WinterDex: mit Pro-Angebot; oder Einzel-Kasse) und nicht als Teammitglied', /kasseAn: \(\(!!kasse && !!proOffer\) \|\| !!einzelKonf\) && !notOwner/.test(seite));
+// seit 02.12.2026 zusätzlich die Einzel-Kasse der App (lib/einzelKasse.ts) — weiter nie als Teammitglied; Kasse nur mit
+// Pro-Angebot (ObjektDex hat im Browser nur Paket/Kombi, Ganzjahres-Paket 28.11.2026)
+check('Abo-Seite: kasseAn nur mit Kasse samt Pro-Angebot (WinterDex) oder Einzel-Kasse und nicht als Teammitglied', /kasseAn: \(\(!!kasse\?\.offering && !!proOffer\) \|\| !!einzelKonf\) && !notOwner/.test(seite));
 check('Abo-Seite: Verwalten-Block folgt aboAnzeige (paddle / neutral / Google Play)',
   /verwalten === 'paddle'\s*\?/.test(seite) && /verwalten === 'neutral' \?\s*\(\s*<VerwaltenNeutral/.test(seite) && /Abos bei Google Play öffnen/.test(seite));
 const neutral = /export function VerwaltenNeutral[\s\S]*?\n}\n/.exec(seite.replace(/\r\n/g, '\n'))?.[0] ?? '';

@@ -30,6 +30,8 @@ import { AUSSEN_ABO_APPS, aussenKonfig, ladeAussenStand } from '../lib/aussenPak
 import { AussenPaketHinweis, AussenPaketKasse } from './AussenPaketKaufweg';
 import { orgProRpc, orgProStand } from '../lib/proStand';
 import { meldeGratisAenderung } from '../winterdex/gratisLage';
+import { paketInfoText } from '../lib/ganzjahr';
+import { GanzjahrKasse } from './GanzjahrKasse';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
@@ -224,7 +226,8 @@ function AboContent({
   const { suiteActive, proActive, viaOrg, current, planName, text, suiteNichtHierText, suiteUnklarText, verwalten } = aboAnzeige(app, info, {
     orgPro,
     bonusUntil,
-    kasseAn: ((!!kasse && !!proOffer) || !!einzelKonf) && !notOwner,
+    // Kasse nur mit Pro-Angebot dieser App (ObjektDex hat im Browser nur Paket/Kombi, kein eigenes Pro) oder Einzel-Kasse
+    kasseAn: ((!!kasse?.offering && !!proOffer) || !!einzelKonf) && !notOwner,
     // Prüf-Apps: Prüf-Paket auch hier im Browser (Schalter bzw. Sandbox, lib/pruefpaket.ts) — nur für Konten, die kaufen dürfen
     pruefpaketImBrowser: inSuite(app) && !notOwner && !!pruefpaketKonfig({ env: import.meta.env, search: suche }),
     webPro,
@@ -249,6 +252,13 @@ function AboContent({
         : null;
   // Vorbereitete Web-Tarife ohne Kauf-Link (z. B. KfzDex, SpielDex): statt ausgegrauter Preis-Kacheln der Weg in der App
   const nurPreise = groups.length > 0 && !groups.some((g) => g.offer.link.startsWith('https://'));
+  // Paket/Kombi im Browser (GanzjahrKasse) möglich? Dieselbe Bedingung steuert die Kasse unten und den Info-Text
+  // („… oder hier im Browser“, 01.12.2026) — sonst nennt der Text nur die Apps.
+  const paketImBrowser = !!(
+    !kaufFertig && kasse && (kasse.paket || kasse.kombi) && onGekauft && dexId && email && kasseBetriebKlar &&
+    darfKaufen({ notOwner, suiteActive, proActive, viaOrg, suiteUnklar: !!suiteUnklarText, dexId, email })
+  );
+  const paketInfo = paketInfoText(app.id, { suiteActive, proActive, viaOrg }, undefined, paketImBrowser);
 
   return (
     <div className="abo-stack">
@@ -269,6 +279,10 @@ function AboContent({
 
       {suiteNichtHierText && <div className="info-box">{suiteNichtHierText}</div>}
 
+      {/* Ganzjahres-Paket WinterDex + ObjektDex (28.11.2026) — erst mit GANZJAHR_PAKET_LIVE + OBJEKTDEX_OEFFENTLICH
+          (src/lib/ganzjahr.ts); Kauf in den Apps (Google Play) und, mit eingetragenem Angebot, unten im Browser (Paddle) */}
+      {paketInfo && <div className="info-box">{paketInfo}</div>}
+
       {/* Suite-Server gestört: „Free“ ist nur geraten — Hinweis statt Kauf-Kacheln (Bestandskunden nicht zum Neukauf drängen) */}
       {suiteUnklarText && <div className="info-box">{suiteUnklarText}</div>}
 
@@ -287,7 +301,7 @@ function AboContent({
         darfKaufen({ notOwner, suiteActive, proActive, viaOrg, suiteUnklar: !!suiteUnklarText, dexId, email }) &&
         dexId &&
         email &&
-        (kasse && proOffer && onGekauft ? (
+        (kasse?.offering && proOffer && onGekauft ? (
           kasseBetriebKlar ? (
             <PaddleKasse
               appName={app.name}
@@ -334,6 +348,12 @@ function AboContent({
         ) : (
           <WebBuy groups={groups} dexId={dexId} email={email} />
         ))}
+
+      {/* Ganzjahres-Paket / Kombi im Browser (28.11.2026): gleiche Grundregel wie oben (darfKaufen, Betrieb ohne Pro klar),
+          dazu entscheidet die Suite-Funktion paket, was für DIESES Konto passt — sonst nichts (src/lib/ganzjahr.ts). */}
+      {paketImBrowser && kasse && onGekauft && dexId && email && (
+          <GanzjahrKasse appId={app.id} appName={app.name} konf={kasse} dexId={dexId} email={email} session={session} onGekauft={onGekauft} />
+        )}
 
       {current && <EntitlementDetails info={current} />}
 

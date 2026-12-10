@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // Teile, die der WinterDex-Außendienst ohne Netz braucht (Einstieg kommt automatisch dazu) — samt allen statisch
@@ -68,7 +68,38 @@ function serviceWorker(): Plugin {
   }
 }
 
+/** Schalter in src/lib/ganzjahr.ts, die der Probekauf vor dem Start braucht (Quelltext bleibt unverändert auf false). */
+const GANZJAHR_PROBE_SCHALTER = [
+  ['export const GANZJAHR_PAKET_LIVE = false;', 'export const GANZJAHR_PAKET_LIVE = true;'],
+  ['export const OBJEKTDEX_OEFFENTLICH = false;', 'export const OBJEKTDEX_OEFFENTLICH = true;'],
+] as const
+
+/**
+ * NUR Dev-Server (npm run dev auf localhost): Sandbox-Probekauf Ganzjahres-Paket/Kombi VOR dem Start.
+ * Mit VITE_GANZJAHR_PROBE=1 in .env.local (von git ignoriert, *.local) liefert der Dev-Server src/lib/ganzjahr.ts mit
+ * GANZJAHR_PAKET_LIVE und OBJEKTDEX_OEFFENTLICH auf true aus — die Datei auf der Platte bleibt, wie sie ist. In jedem
+ * Bau (npm run build, Deploy) wirkt das nie (apply: 'serve'). Ablauf: docs/paddle-kasse.md „Probekauf Ganzjahres-Paket“.
+ */
+function ganzjahrProbe(an: boolean): Plugin {
+  return {
+    name: 'dex-ganzjahr-probe',
+    apply: 'serve',
+    configureServer() {
+      if (an) console.warn('\n  Ganzjahr-Probe AN (VITE_GANZJAHR_PROBE=1): Paket-/Kombi-Kasse sichtbar, nur hier im Dev-Server.\n')
+    },
+    transform(code, id) {
+      if (!an || !id.replace(/\\/g, '/').split('?')[0].endsWith('/src/lib/ganzjahr.ts')) return null
+      let neu = code
+      for (const [alt, ein] of GANZJAHR_PROBE_SCHALTER) {
+        if (!neu.includes(alt)) this.error(`Ganzjahr-Probe: „${alt}“ nicht gefunden (Schalter schon umgelegt?)`)
+        neu = neu.replace(alt, ein)
+      }
+      return { code: neu, map: null }
+    },
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), serviceWorker()],
-})
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), serviceWorker(), ganzjahrProbe(loadEnv(mode, process.cwd(), 'VITE_').VITE_GANZJAHR_PROBE === '1')],
+}))
