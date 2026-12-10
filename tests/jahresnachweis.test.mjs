@@ -181,7 +181,7 @@ teil('Quelltext: Einbindung, Wortwahl, Regeln');
   const wdArea = lies('src/winterdex/WinterdexArea.tsx');
   check('„Nach dem Winter“ hängt weiter an OBJEKTDEX_OEFFENTLICH', /OBJEKTDEX_OEFFENTLICH && \(\s*<Route\s+path="nach-dem-winter"/.test(wdArea));
   const gj = lies('src/lib/ganzjahr.ts');
-  check('Schalter OBJEKTDEX_OEFFENTLICH unverändert aus', /export const OBJEKTDEX_OEFFENTLICH = false;/.test(gj));
+  check('Schalter OBJEKTDEX_OEFFENTLICH ab dem Start an', /export const OBJEKTDEX_OEFFENTLICH = true;/.test(gj));
   check('JAHRESNACHWEIS_PFAD = /app/objektdex/jahresnachweis', /JAHRESNACHWEIS_PFAD = '\/app\/objektdex\/jahresnachweis'/.test(gj));
 
   const seite = lies('src/objektdex/pages/Jahresnachweis.tsx');

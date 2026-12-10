@@ -10,7 +10,7 @@
  *                  entfernen und ObjektDex in suite.js (unter `extern`, eigenes Abo — seit 26.11.2026 nicht im
  *                  Suite-Abo) und apps.json aufnehmen.
  */
-export const OBJEKTDEX_OEFFENTLICH = false;
+export const OBJEKTDEX_OEFFENTLICH = true;
 
 /** Übernahme WinterDex → ObjektDex im Dashboard (Stufe 1, Plan 5.6) */
 export const UEBERNAHME_PFAD = '/app/objektdex/aus-winterdex';
@@ -82,7 +82,7 @@ export const KOMMUNAL_LINK = `https://dexware.app/kommunal/?${UTM}`;
  * Kauf im Browser (GanzjahrKasse, Paddle) nur mit eingetragenem Angebot (registry paddleKasse.paket/kombi); dann nennt der
  * Info-Text auch „hier im Browser“ (Parameter imBrowser, 01.12.2026), sonst nur die Apps (Google Play).
  */
-export const GANZJAHR_PAKET_LIVE = false;
+export const GANZJAHR_PAKET_LIVE = true;
 
 /** Preise laut Play (inkl. MwSt., Stand 28.11.2026) — nur für den Info-Text; in den Apps kommen sie aus dem Store. */
 export const PAKET_PREISE = {

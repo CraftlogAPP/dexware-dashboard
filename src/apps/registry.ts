@@ -299,7 +299,8 @@ export const APPS: AppConfig[] = [
     paddleKasse: {
       // paket/kombi: Ganzjahres-Paket + WinterDex-Kombi (28.11.2026) — sichtbar erst mit GANZJAHR_PAKET_LIVE (src/lib/ganzjahr.ts)
       // und wenn die Angebote in RevenueCat bestehen (siehe Startplan, Paddle-Teil)
-      live: { rcKey: 'pdl_LqRQjzmmVdwVmLcGUcYpTvZkcDdL', offering: 'web_pro_live', paket: 'web_paket_live', kombi: 'web_kombi_live' },
+      // kombi leer: Kombi im Browser erst nach der Sandbox-Probe der Bestellnummer (sub_/txn_) und mit PADDLE_API_KEY (kombi-lauf)
+      live: { rcKey: 'pdl_LqRQjzmmVdwVmLcGUcYpTvZkcDdL', offering: 'web_pro_live', paket: 'web_paket_live', kombi: '' },
       sandbox: { rcKey: '', offering: 'web_pro', paket: 'web_paket', kombi: 'web_kombi' }, // Sandbox-Probekauf 26.11.2026 bestanden; Schlüssel für weitere Tests: docs/paddle-kasse.md
     },
     webCheckout: {
@@ -524,8 +525,7 @@ export const APPS: AppConfig[] = [
     status: 'dashboard',
     // seit 26.11.2026 nicht mehr im Suite-Abo (eigenes Abo); Suite-Abos vom Stichtag gelten weiter (Bestandsschutz)
     suiteNurBestand: true,
-    // noch nicht gestartet (geschlossener Test) → nicht auf der Startseite; die App verlinkt direkt /app/objektdex
-    unlisted: true,
+    // öffentlich seit dem Start (ObjektDex bei Google Play, Ganzjahres-Paket) → auf der Startseite
     emoji: '🏠',
     // Farben wie die App (frisches Grün/Petrol auf dunklem Grund, ObjektDex/mobile/src/theme.ts)
     theme: { accent: '#34D8A6', onAccent: '#04261D', bg: '#0A1615' },
@@ -536,7 +536,8 @@ export const APPS: AppConfig[] = [
     // Ganzjahres-Paket + ObjektDex-Kombi im Browser (28.11.2026): Paddle hängt nur im RevenueCat-Projekt winterdex → derselbe
     // öffentliche Schlüssel; KEIN ObjektDex Pro im Browser (offering leer). Sichtbar erst mit GANZJAHR_PAKET_LIVE.
     paddleKasse: {
-      live: { rcKey: 'pdl_LqRQjzmmVdwVmLcGUcYpTvZkcDdL', offering: '', paket: 'web_paket_live', kombi: 'web_kombi_od_live' },
+      // kombi leer wie bei WinterDex (Kombi im Browser erst nach Sandbox-Probe + PADDLE_API_KEY)
+      live: { rcKey: 'pdl_LqRQjzmmVdwVmLcGUcYpTvZkcDdL', offering: '', paket: 'web_paket_live', kombi: '' },
       sandbox: { rcKey: '', offering: '', paket: 'web_paket', kombi: 'web_kombi_od' },
     },
   },

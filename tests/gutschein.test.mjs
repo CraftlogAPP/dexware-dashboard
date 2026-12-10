@@ -140,7 +140,7 @@ console.log('\n[4] Einbau');
   const od = lies('src/objektdex/ObjektdexArea.tsx');
   const sd = lies('src/spieldex/SpieldexArea.tsx');
   check('ObjektDex + SpielDex: Route code-einloesen', /path="code-einloesen"/.test(od) && /path="code-einloesen"/.test(sd));
-  check('ObjektDex-Bereich bleibt unlisted (Go-Live-Schalter unverändert)', /id: 'objektdex',[\s\S]{0,500}unlisted: true/.test(lies('src/apps/registry.ts')));
+  check('ObjektDex-Bereich ab dem Start gelistet (Go-Live-Schalter umgelegt)', !/id: 'objektdex',[\s\S]{0,500}unlisted: true/.test(lies('src/apps/registry.ts')));
   check('Abo-Seite: Hinweis „Code einlösen“ nur bei ObjektDex/SpielDex', /\(app\.id === 'objektdex' \|\| app\.id === 'spieldex'\)[\s\S]{0,400}code-einloesen/.test(lies('src/components/AboPage.tsx')));
   const css = lies('src/components/gutschein.css');
   const ruhig = /@media \(prefers-reduced-motion: reduce\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
