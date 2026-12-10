@@ -3,6 +3,7 @@ import type { OdData } from './data';
 import type { OdRole } from './types';
 import type { WdQuelle } from './uebernahme';
 import type { WdNachweisQuelle } from './jahresnachweis';
+import type { OdRechnungApi } from './rechnungDaten';
 
 export interface OdContextValue {
   data: OdData;
@@ -17,6 +18,8 @@ export interface OdContextValue {
   winterdexDemo?: WdQuelle;
   /** Nur Beispieldaten: WinterDex-Betrieb mit Einsätzen für den Ganzjahres-Nachweis (echt: Anmeldung bei WinterDex) */
   winterdexNachweisDemo?: WdNachweisQuelle;
+  /** Rechnungen aus dem Leistungsnachweis (Pro, Inhaber/Verwalter) — echt: Server-Funktionen, Beispieldaten: nur Vorschau */
+  rechnung?: OdRechnungApi;
 }
 
 const Ctx = createContext<OdContextValue | null>(null);

@@ -1,7 +1,7 @@
 // PDF-Nachweis je Objekt und Zeitraum (Monat oder frei) — Druckansicht im Browser („Als PDF speichern“).
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { FileDown } from 'lucide-react';
+import { FileDown, Receipt } from 'lucide-react';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
@@ -9,6 +9,29 @@ import { useOd } from '../context';
 import { buildReportHtml } from '../report';
 import { addMonths, daysBetween, firstOfMonth, formatDay, lastOfMonth, parseGermanDay, todayBerlin } from '../turnus';
 import { maengelImZeitraum, monatsZeitraum, startZeitraum } from '../nachweisRegeln';
+
+/** Nächster Schritt nach dem Nachweis: „Als Rechnung abrechnen“ (nur Inhaber/Verwalter) — dezent, mit Pro-Hinweis. */
+function RechnungEintrag({ base, propertyId, per, pro }: { base: string; propertyId: string; per: { from: string; to: string } | null; pro: boolean | null }) {
+  const ziel = pro === false ? `${base}/abo` : propertyId && per ? `${base}/rechnung?objekt=${propertyId}&von=${per.from}&bis=${per.to}` : null;
+  return (
+    <div className="od-re-weiter">
+      {ziel ? (
+        <Link className="btn ghost" to={ziel}>
+          <Receipt className="i" aria-hidden /> Als Rechnung abrechnen
+        </Link>
+      ) : (
+        <button type="button" className="btn ghost" disabled>
+          <Receipt className="i" aria-hidden /> Als Rechnung abrechnen
+        </button>
+      )}
+      {pro === false && <span className="badge amber">Pro</span>}
+      <span className="small muted">Nächster Schritt: Positionen aus diesem Zeitraum vorausgefüllt, Nachweis als Anlage.</span>
+      <Link className="small" to={`${base}/rechnungen${propertyId ? `?objekt=${propertyId}` : ''}`}>
+        Erstellte Rechnungen
+      </Link>
+    </div>
+  );
+}
 
 export function Report() {
   const { data, orgName, role, base } = useOd();
@@ -22,6 +45,8 @@ export function Report() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const propsState = useAsync(() => data.listProperties(), [data]);
+  // Rechnung aus dem Nachweis (Pro): ohne Pro führt der Eintrag zur Abo-Seite (wie die App zur Kaufseite)
+  const proState = useAsync(() => (isOwnerOrAdmin(role) ? data.proStatus().catch(() => null) : Promise.resolve(null)), [data, role]);
   // Start-Zeitraum wie in der App: Vormonat — außer der ist für dieses Objekt leer, der laufende Monat aber nicht (neues
   // Objekt: sonst begann der erste Nachweis mit „0 Einsätze“). Gilt nur, bis jemand den Zeitraum selbst wählt.
   const scopeGewaehlt = useRef(false);
@@ -152,6 +177,9 @@ export function Report() {
             <button className="btn" disabled={busy || !propertyId} onClick={() => void onGenerate()}>
               {busy ? 'Lade Einsätze & Fotos …' : <><FileDown className="i" aria-hidden /> Nachweis erstellen</>}
             </button>
+            {isOwnerOrAdmin(role) && (
+              <RechnungEintrag base={base} propertyId={propertyId} per={period()} pro={proState.data ?? null} />
+            )}
           </div>
         )}
       </LoadGuard>
