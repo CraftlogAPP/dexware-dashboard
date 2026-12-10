@@ -2,8 +2,9 @@
 // (WinterDex mobile/src/lib/weckEmpfindlichkeit.ts, gleiche Texte und Werte; Vergleich: mobile/scripts/test-weck-empfindlichkeit.js
 // <Pfad zu diesem Checkout>). Server: org.weck_empfindlichkeit, leer = Automatisch, 'jede', 'eis_schnee'
 // (WinterDex/supabase/NACHTRAG-WECK-EMPFINDLICHKEIT-2026-12-10.sql). Setzen über weck_empfindlichkeit_setzen (Inhaber +
-// Verwalter; Mitarbeiter sehen die Wahl nur, „Eingestellt von der Leitung“). Wirkung im Worker: betrifft NUR Frühwarnungen
-// wegen Reif/Frost an Handys mit „Nachts wecken“. Reine Rechnung bis auf laden/speichern — getestet in
+// Verwalter; Mitarbeiter sehen die Wahl nur, „Eingestellt von der Leitung“). Wirkung im Worker (ab 0.9.22 „im Zweifel nicht
+// wecken“): betrifft die Glätte-Frühwarnung an Handys mit „Nachts wecken“ — Automatisch und Nur Eis und Schnee wecken nur
+// bei klarer Lage (Worker k2StrengLaut), Jeder Glättegefahr bei allem. Reine Rechnung bis auf laden/speichern — getestet in
 // tests/weck-empfindlichkeit.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -17,11 +18,11 @@ export const WECK_NAME: Record<WeckStufe, string> = {
   eis_schnee: 'Nur Eis und Schnee',
 };
 export const WECK_HILFE: Record<WeckStufe, string> = {
-  auto: 'Reif allein weckt nicht, wenn die Wetterdaten sicher nur Reif zeigen. Gibt es Anzeichen für Eis – oder fehlen diese Daten für euren Ort –, wird geweckt.',
-  jede: 'Jede Glättegefahr weckt, auch Reif allein. Ihr werdet öfter geweckt.',
-  eis_schnee: 'Reif allein kommt immer still und ist am Morgen da. Geweckt wird nur bei Anzeichen für Eis und bei Schnee.',
+  auto: 'Geweckt wird nur bei klarer Lage: bestätigter gefrierender Regen oder Niederschlag bei Frost, Schnee ab 2 cm, amtliche Warnung ab Orange. Reif und unsichere Lagen kommen still und sind am Morgen da.',
+  jede: 'Jede Glättegefahr weckt, auch Reif und unsichere Lagen. Ihr werdet deutlich öfter geweckt.',
+  eis_schnee: 'Noch strenger: geweckt wird nur bei bestätigtem gefrierendem Regen, Schnee ab 2 cm oder amtlicher Glatteis- bzw. Schneewarnung ab Orange. Alles andere kommt still.',
 };
-export const WECK_GILT = 'Gilt für den ganzen Betrieb, auf allen Handys mit „Nachts wecken“. Schnee, Eisregen und überfrierende Nässe wecken immer.';
+export const WECK_GILT = 'Gilt für den ganzen Betrieb, auf allen Handys mit „Nachts wecken“. Im Zweifel weckt WinterDex nicht – die Leitung kann jederzeit selbst alle wecken (Einsatz anordnen).';
 export const WECK_LEITUNG = 'Eingestellt von der Leitung';
 
 /** Wert aus der Datenbank → Stufe (leer/unbekannt = Automatisch, wie der Worker). */
