@@ -142,7 +142,7 @@ export const HAFTUNG =
 /**
  * Namensnennung CC BY 4.0, wortgleich mit dem Quellenverzeichnis im WinterDex-Impressum (winterdex-web, Fassung B1 vom
  * 27.11.2026, veröffentlicht mit dem Umschalten [G-U1]): Vorhersagen für Orte in Deutschland und der Schweiz aus dem
- * DWD-Modell ICON-D2, Messwerte und Schnee-Wecker in Deutschland vom DWD, Messwerte in der Schweiz von MeteoSchweiz,
+ * DWD-Modell ICON-D2, Messwerte, Straßenwetter (SWSMOS), amtliche Warnungen und Schnee-Wecker in Deutschland vom DWD, Messwerte in der Schweiz von MeteoSchweiz,
  * Österreich GeoSphere Austria; Open-Meteo nur noch für Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen.
  * Letzte Zeile: Copernicus-Vermerk für die Höhen (WorldDEM-30/GLO-30), wortgleich mit dem Impressum (Stufe A0) — mit der
  * Höhenkorrektur hk1 rechnet die Bewertung ab [G-U1] mit diesen Höhen. Die Karte „Heute Nacht“ nennt ihre Quelle in der
@@ -151,7 +151,7 @@ export const HAFTUNG =
  */
 export const QUELLEN = [
   'Datenquelle: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0)',
-  'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen – opendata.dwd.de (CC BY 4.0; Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte und Schnee-Wecker in Deutschland)',
+  'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen – opendata.dwd.de (CC BY 4.0; Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte, Straßenwetter, amtliche Warnungen und Schnee-Wecker in Deutschland)',
   'Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) – Zuordnung von Orten in Deutschland zu ihrer Gemeinde',
   'Quelle: MeteoSchweiz – opendatadocs.meteoswiss.ch (CC BY 4.0; Messwerte für Orte in der Schweiz)',
   'Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)',
@@ -159,7 +159,7 @@ export const QUELLEN = [
 ];
 /** Eine Zeile unter der Mitteilungsliste (die Mitteilungen des Schnee-Weckers stammen auch vom DWD bzw. von MeteoSchweiz) */
 export const QUELLEN_ZEILE =
-  'Datenquellen: GeoSphere Austria · Datenbasis: Deutscher Wetterdienst, eigene Berechnungen · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.';
+  'Datenquellen: GeoSphere Austria · Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.';
 
 /** Wie die Arten je Handy eingestellt werden (G8) — Dashboard schaltet nichts */
 export const ARTEN_HINWEIS =

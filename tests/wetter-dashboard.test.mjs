@@ -657,9 +657,9 @@ console.log('\n[9] Team-Karte Wetter-Guide');
       WG.QUELLEN[5].startsWith('Höhenangaben für die Wetterberechnung: produced using Copernicus WorldDEM-30'), WG.QUELLEN);
   check('… Gemeindegrenzen: Vermerk „© GeoBasis-DE / BKG 2021 (Daten modifiziert)“ in der Liste und in der Quellenzeile der Mitteilungen',
     WG.QUELLEN[2] === 'Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) – Zuordnung von Orten in Deutschland zu ihrer Gemeinde' &&
-      WG.QUELLEN_ZEILE.includes('Datenbasis: Deutscher Wetterdienst, eigene Berechnungen · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · Quelle: MeteoSchweiz'), [WG.QUELLEN[2], WG.QUELLEN_ZEILE]);
-  check('… DWD: Vorhersage Modell ICON-D2 für Deutschland UND die Schweiz, Messwerte und Schnee-Wecker in Deutschland',
-    WG.QUELLEN[1].endsWith('(CC BY 4.0; Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte und Schnee-Wecker in Deutschland)'), WG.QUELLEN[1]);
+      WG.QUELLEN_ZEILE.includes('Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · Quelle: MeteoSchweiz'), [WG.QUELLEN[2], WG.QUELLEN_ZEILE]);
+  check('… DWD: Vorhersage Modell ICON-D2 für Deutschland UND die Schweiz, Messwerte, Straßenwetter, amtliche Warnungen und Schnee-Wecker in Deutschland',
+    WG.QUELLEN[1].endsWith('(CC BY 4.0; Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte, Straßenwetter, amtliche Warnungen und Schnee-Wecker in Deutschland)'), WG.QUELLEN[1]);
   check('… MeteoSchweiz: Messwerte für Orte in der Schweiz (nicht mehr „nur Schnee-Wecker“)',
     WG.QUELLEN[3].endsWith('(CC BY 4.0; Messwerte für Orte in der Schweiz)') && !WG.QUELLEN.some((q) => q.includes('Schnee-Wecker für Orte') || q.includes('für den Schnee-Wecker')), WG.QUELLEN[3]);
   check('… Open-Meteo: „Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen“ (nicht „nur ersatzweise“ vor [G-U2])',
@@ -679,7 +679,7 @@ console.log('\n[9] Team-Karte Wetter-Guide');
   const impB1 = impTexte.find((s) => s.includes('Vorhersage Modell ICON-D2'));
   if (impB1)
     check('… Klammern DWD/MeteoSchweiz/Open-Meteo wortgleich mit dem Impressum B1',
-      ['(Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte und Schnee-Wecker in Deutschland)', '(Messwerte für Orte in der Schweiz)',
+      ['(Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte, Straßenwetter, amtliche Warnungen und Schnee-Wecker in Deutschland)', '(Messwerte für Orte in der Schweiz)',
         '(Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)'].every((w) => impB1.includes(w)));
   else console.log('  --    (Gegenprobe Impressum B1 übersprungen: keine winterdex-web-Arbeitskopie mit Fassung B1 gefunden)');
   const impBkg = impTexte.find((s) => s.includes('GeoBasis-DE'));
