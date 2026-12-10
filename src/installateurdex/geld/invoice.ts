@@ -429,7 +429,9 @@ export function legalNotes(d: InvoiceDraft, p: InvoiceProfile): string[] {
     out.push(`Stornorechnung zu Rechnung ${d.cancels ?? ''}${d.cancelReason ? ` (Grund: ${d.cancelReason})` : ''}. Die Beträge werden gutgeschrieben.`.replace('Rechnung  ', 'Rechnung '));
   }
   if (d.vatMode === 'kleinunternehmer') {
-    out.push(at ? 'Umsatzsteuerbefreit – Kleinunternehmer gemäß § 6 Abs. 1 Z 27 UStG.' : 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.');
+    // DE: § 34a Satz 1 Nr. 5 UStDV verlangt den Hinweis auf die Steuerbefreiung (seit 2025 ist § 19 UStG eine Befreiung);
+    // gleicher Wortlaut wie ObjektDex (rechnung/kern.ts) und vertragLogik.kleinunternehmerHinweis.
+    out.push(at ? 'Umsatzsteuerbefreit – Kleinunternehmer gemäß § 6 Abs. 1 Z 27 UStG.' : 'Steuerfreie Leistung – Steuerbefreiung für Kleinunternehmer nach § 19 Abs. 1 UStG.');
   }
   if (d.vatMode === 'reverseCharge') {
     out.push(at ? 'Übergang der Steuerschuld auf den Leistungsempfänger gemäß § 19 Abs. 1a UStG (Bauleistungen).' : 'Steuerschuldnerschaft des Leistungsempfängers (§ 13b UStG).');

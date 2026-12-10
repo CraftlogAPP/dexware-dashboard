@@ -24,7 +24,8 @@
 //  - Kündigung: Standard „unbefristet, Kündigung mit einem Monat Frist zum Ende des Vertragsjahres“ (DE: § 309 Nr. 9
 //    BGB — keine Laufzeit über zwei Jahre, Kündigungsfrist höchstens ein Monat; AT Verbraucher: § 15 KSchG bleibt
 //    unberührt, deshalb der Satz „gesetzliche Kündigungsrechte bleiben unberührt“). Keine stillschweigende Verlängerung.
-//  - Kleinunternehmer-Hinweis: gleicher Wortlaut wie lib/invoice.ts legalNotes (AT § 6 Abs. 1 Z 27 UStG, DE § 19 UStG).
+//  - Kleinunternehmer-Hinweis: gleicher Wortlaut wie lib/invoice.ts legalNotes (AT § 6 Abs. 1 Z 27 UStG, DE § 19 Abs. 1 UStG
+//    als Steuerbefreiung, § 34a Satz 1 Nr. 5 UStDV).
 //  - Unternehmer-Kunde: kein Widerrufsrecht. CH: kein Widerrufstext (Land wird in der App nicht angeboten).
 import type { Land } from '../geld/invoice';
 import { checklistFor, type CustomChecks } from '../pruefpunkte/logic';
@@ -130,7 +131,7 @@ export function summen(pos: Position[], o: { rabattPct?: number; vatRate: number
 
 /** Kleinunternehmer-Hinweis (gleicher Wortlaut wie auf der Rechnung, lib/invoice.ts). */
 export function kleinunternehmerHinweis(land: Land): string {
-  return land === 'DE' ? 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.' : 'Umsatzsteuerbefreit – Kleinunternehmer gemäß § 6 Abs. 1 Z 27 UStG.';
+  return land === 'DE' ? 'Steuerfreie Leistung – Steuerbefreiung für Kleinunternehmer nach § 19 Abs. 1 UStG.' : 'Umsatzsteuerbefreit – Kleinunternehmer gemäß § 6 Abs. 1 Z 27 UStG.';
 }
 
 export function zahlweiseText(z: Zahlweise, bruttoJahr: number, mitUst: boolean): string {
