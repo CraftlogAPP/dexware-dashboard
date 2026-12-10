@@ -5,6 +5,9 @@
 //   · Schalter „Nur auf Anweisung freigeben“ (org.einsatz_freigabe) und Zuständigkeit je Objekt (property.zustaendig, nur
 //     über RPCs änderbar).
 //   · Uhrzeiten und „heute/morgen“ in der Ortszeit des Betriebs (nachweisZone), nie per toISOString-Datum.
+//   · Einsatz-Wecker (10.12.2026, NACHTRAG-EINSATZ-WECKER-2026-12-10): „Handy klingelt“ zur Einsatzzeit (jetzt still, zur
+//     Uhrzeit der Wecker; Standard ab 15 Min. Vorlauf), sofort (wie bisher) oder nicht; Empfänger zusätzlich „Bestimmte
+//     Mitarbeiter“. Ohne die neuen Felder ruft das Dashboard den Server genau wie bisher.
 // Alle Abrufe werfen nie; fehlt der Nachtrag am Server, melden sie 'fehlt' und die Oberfläche blendet die Karte aus.
 // Reine Teile getestet in tests/einsatz-steuerung.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -19,6 +22,12 @@ export interface Quittung {
   at: string | null;
 }
 export type PushStand = 'offen' | 'sende' | 'gesendet' | 'keine' | 'fehler' | 'verpasst';
+/** Stand des Weckers zur Einsatzzeit (entfallen = vorher beendet) */
+export type WeckerStand = PushStand | 'entfallen';
+/** „Handy klingelt“: zur Einsatzzeit (jetzt still, dann Wecker) · sofort (wie bisher) · nie (nur still) */
+export type Wecken = 'einsatzzeit' | 'sofort' | 'nie';
+/** Empfänger: Zuständige der Objekte · ganzes Team · bestimmte Mitglieder */
+export type An = 'zustaendig' | 'alle' | 'auswahl';
 export interface Anweisung {
   id: number;
   ab: string;
@@ -28,12 +37,17 @@ export interface Anweisung {
   text: string | null;
   alle: boolean;
   objekte: string[];
-  an: 'zustaendig' | 'alle';
+  an: An;
   empfaenger: number;
   ichEmpf: boolean;
   ichOk: string | null;
   push: PushStand;
   geraete: number | null;
+  /** „Handy klingelt“ (älterer Server: sofort) */
+  wecken: Wecken;
+  /** Wecker zur Einsatzzeit (null = keiner) */
+  wecker: WeckerStand | null;
+  weckerGeraete: number | null;
   /** nur für Inhaber/Verwalter: wer (Empfänger) wann bestätigt hat */
   q: Quittung[] | null;
 }
@@ -46,6 +60,8 @@ export interface EinsatzLage {
 const zeit = (v: unknown): string | null => (typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : null);
 const text = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
 const PUSH: readonly PushStand[] = ['offen', 'sende', 'gesendet', 'keine', 'fehler', 'verpasst'];
+const WECKER: readonly WeckerStand[] = [...PUSH, 'entfallen'];
+const zahl = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 function leseQuittung(v: unknown): Quittung | null {
   const r = v && typeof v === 'object' ? (v as Record<string, unknown>) : null;
@@ -67,12 +83,15 @@ function leseAnweisung(v: unknown): Anweisung | null {
     text: text(r.text),
     alle: r.alle === true,
     objekte: r.objekte.filter((x): x is string => typeof x === 'string' && !!x),
-    an: r.an === 'alle' ? 'alle' : 'zustaendig',
+    an: r.an === 'alle' || r.an === 'auswahl' ? r.an : 'zustaendig',
     empfaenger: typeof r.empfaenger === 'number' && Number.isFinite(r.empfaenger) ? Math.max(0, Math.floor(r.empfaenger)) : 0,
     ichEmpf: r.ich_empf === true,
     ichOk: r.ich_ok == null ? null : zeit(r.ich_ok),
     push: PUSH.includes(r.push as PushStand) ? (r.push as PushStand) : 'offen',
-    geraete: typeof r.geraete === 'number' && Number.isFinite(r.geraete) ? r.geraete : null,
+    geraete: zahl(r.geraete),
+    wecken: r.wecken === 'einsatzzeit' || r.wecken === 'nie' ? r.wecken : 'sofort',
+    wecker: WECKER.includes(r.wecker as WeckerStand) ? (r.wecker as WeckerStand) : null,
+    weckerGeraete: zahl(r.wecker_geraete),
     q: Array.isArray(r.q) ? r.q.map(leseQuittung).filter((x): x is Quittung => !!x) : null,
   };
 }
@@ -86,9 +105,19 @@ export function leseEinsatzLage(raw: unknown): EinsatzLage | null {
 
 // ---------------------------------------------------------------------------------------------- Abrufe
 
-export type Fehler = 'fehlt' | 'netz' | 'keine_rechte' | 'zeit' | 'keine_objekte' | 'zu_viele' | 'vorbei' | 'kein_mitglied' | 'server';
+export type Fehler =
+  | 'fehlt'
+  | 'netz'
+  | 'keine_rechte'
+  | 'zeit'
+  | 'keine_objekte'
+  | 'zu_viele'
+  | 'vorbei'
+  | 'kein_mitglied'
+  | 'keine_empfaenger'
+  | 'server';
 export type Ergebnis<T> = { ok: true; wert: T } | { ok: false; fehler: Fehler };
-const BEKANNT: readonly Fehler[] = ['keine_rechte', 'zeit', 'keine_objekte', 'zu_viele', 'vorbei', 'kein_mitglied'];
+const BEKANNT: readonly Fehler[] = ['keine_rechte', 'zeit', 'keine_objekte', 'zu_viele', 'vorbei', 'kein_mitglied', 'keine_empfaenger'];
 
 const rpcFehlt = (e: { code?: string; message?: string } | null | undefined, status?: number): boolean =>
   !!e && (e.code === 'PGRST202' || status === 404 || /could not find the function/i.test(e.message ?? ''));
@@ -131,6 +160,8 @@ export function fehlerText(f: Fehler): string {
       return 'Dieser Einsatz ist schon beendet.';
     case 'kein_mitglied':
       return 'Diese Person ist nicht mehr in deinem Betrieb.';
+    case 'keine_empfaenger':
+      return 'Bitte mindestens eine Person aus dem Team wählen.';
     default:
       return 'Das hat nicht geklappt. Bitte versuche es erneut.';
   }
@@ -145,14 +176,17 @@ export async function ladeEinsatzLage(sb: SupabaseClient, org: string): Promise<
 
 export interface Angeordnet {
   id: number;
+  ab: string | null;
   empfaenger: number;
   ohneZustaendige: number;
+  wecken: Wecken;
 }
 export async function einsatzAnordnen(
   sb: SupabaseClient,
   org: string,
-  a: { objekte: string[] | null; ab: number | null; text: string; an: 'zustaendig' | 'alle' },
+  a: { objekte: string[] | null; ab: number | null; text: string; an: An; empfaenger?: string[] | null; wecken?: Wecken },
 ): Promise<Ergebnis<Angeordnet>> {
+  // Neue Felder nur, wenn gewählt — sonst genau der bisherige Aufruf (klappt auch auf Servern ohne den Nachtrag)
   const r = await rpc(sb, 'einsatz_anordnen', {
     p_org: org,
     p_objekte: a.objekte,
@@ -160,10 +194,21 @@ export async function einsatzAnordnen(
     p_text: a.text.trim().slice(0, 300) || null,
     p_an: a.an,
     p_name: null,
+    ...(a.wecken && a.wecken !== 'sofort' ? { p_wecken: a.wecken } : {}),
+    ...(a.an === 'auswahl' ? { p_empfaenger: [...new Set(a.empfaenger ?? [])] } : {}),
   });
   if (!r.ok) return r;
   const w = r.wert ?? {};
-  return { ok: true, wert: { id: Number(w.id), empfaenger: Number(w.empfaenger) || 0, ohneZustaendige: Number(w.ohne_zustaendige) || 0 } };
+  return {
+    ok: true,
+    wert: {
+      id: Number(w.id),
+      ab: zeit(w.ab),
+      empfaenger: Number(w.empfaenger) || 0,
+      ohneZustaendige: Number(w.ohne_zustaendige) || 0,
+      wecken: w.wecken === 'einsatzzeit' || w.wecken === 'nie' ? w.wecken : 'sofort',
+    },
+  };
 }
 export async function einsatzBestaetigen(sb: SupabaseClient, id: number): Promise<Ergebnis<true>> {
   const r = await rpc(sb, 'einsatz_bestaetigen', { p_id: id, p_name: null });
@@ -307,13 +352,14 @@ export function quittungZeile(a: Pick<Anweisung, 'q' | 'empfaenger'>): string | 
   const ok = a.q.filter((x) => !!x.at).length;
   return ok === n ? (n === 1 ? 'Bestätigt ✓' : `Alle ${n} haben bestätigt ✓`) : `${ok} von ${n} haben bestätigt`;
 }
-export function pushZeile(a: Pick<Anweisung, 'push' | 'geraete' | 'empfaenger'>): string | null {
+export function pushZeile(a: Pick<Anweisung, 'push' | 'geraete' | 'empfaenger'> & { wecken?: Wecken }): string | null {
+  const was = a.wecken && a.wecken !== 'sofort' ? 'Stille Mitteilung' : 'Benachrichtigung';
   switch (a.push) {
     case 'offen':
     case 'sende':
-      return 'Benachrichtigung wird gesendet …';
+      return `${was} wird gesendet …`;
     case 'gesendet':
-      return a.geraete ? `Benachrichtigung an ${a.geraete} ${a.geraete === 1 ? 'Gerät' : 'Geräte'} gesendet` : 'Benachrichtigung gesendet';
+      return a.geraete ? `${was} an ${a.geraete} ${a.geraete === 1 ? 'Gerät' : 'Geräte'} gesendet` : `${was} gesendet`;
     case 'keine':
       return a.empfaenger ? 'Kein Gerät mit Mitteilungen – bitte direkt Bescheid geben' : null;
     case 'fehler':
@@ -328,6 +374,61 @@ export const pushWarnung = (a: Pick<Anweisung, 'push' | 'empfaenger'>): boolean 
 export const quittungName = (q: Quittung): string => kurzName(q.n) ?? 'Mitarbeiter';
 export const quittungStand = (q: Quittung, tz: string): string => (q.at ? `✓ ${uhr(q.at, tz)}` : 'noch nicht gesehen');
 export const offenZuBestaetigen = (a: Pick<Anweisung, 'ichEmpf' | 'ichOk'>): boolean => a.ichEmpf && !a.ichOk;
+
+// ---------------------------------------------------------------------------------------------- Einsatz-Wecker (wie die App)
+
+/** Leitung: Stand des Weckers zur Einsatzzeit (null = kein Wecker gewählt bzw. entfallen) */
+export function weckerZeile(
+  a: Pick<Anweisung, 'wecken' | 'wecker' | 'weckerGeraete' | 'empfaenger' | 'ab'>,
+  jetzt: number,
+  tz: string,
+): string | null {
+  if (a.wecken !== 'einsatzzeit' || !a.wecker) return null;
+  switch (a.wecker) {
+    case 'offen':
+      return Date.parse(a.ab) > jetzt ? `Wecker um ${uhr(a.ab, tz)} Uhr geplant` : 'Wecker wird gesendet …';
+    case 'sende':
+      return 'Wecker wird gesendet …';
+    case 'gesendet':
+      return a.weckerGeraete ? `Wecker an ${a.weckerGeraete} ${a.weckerGeraete === 1 ? 'Gerät' : 'Geräte'} gesendet` : 'Wecker gesendet';
+    case 'keine':
+      return a.empfaenger ? 'Kein Gerät für den Wecker – bitte direkt Bescheid geben' : null;
+    case 'fehler':
+    case 'verpasst':
+      return 'Wecker nicht zugestellt – bitte direkt Bescheid geben';
+    default:
+      return null;
+  }
+}
+export const weckerWarnung = (a: Pick<Anweisung, 'wecken' | 'wecker' | 'empfaenger'>): boolean =>
+  a.wecken === 'einsatzzeit' && (a.wecker === 'fehler' || a.wecker === 'verpasst' || (a.wecker === 'keine' && a.empfaenger > 0));
+/** Empfänger: „Dein Handy klingelt um 02:30 Uhr.“ (nur solange der Wecker noch kommt) */
+export function weckerHinweis(a: Pick<Anweisung, 'ichEmpf' | 'wecken' | 'wecker' | 'ab'>, jetzt: number, tz: string): string | null {
+  if (!a.ichEmpf || a.wecken !== 'einsatzzeit' || a.wecker !== 'offen' || Date.parse(a.ab) <= jetzt) return null;
+  return `Dein Handy klingelt um ${uhr(a.ab, tz)} Uhr.`;
+}
+/** Ab so viel Vorlauf ist „Zur Einsatzzeit wecken“ der Standard */
+export const WECKEN_VORLAUF_MS = 15 * 60_000;
+export const weckenStandard = (ab: number | null, jetzt: number): Wecken => (ab != null && ab - jetzt > WECKEN_VORLAUF_MS ? 'einsatzzeit' : 'sofort');
+/** Eigene Wahl (null = Standard); „zur Einsatzzeit“ bei Beginn jetzt (≤ 2 Min.) = sofort (wie der Server) */
+export function weckenWirksam(wahl: Wecken | null, ab: number | null, jetzt: number): Wecken {
+  const w = wahl ?? weckenStandard(ab, jetzt);
+  return w === 'einsatzzeit' && (ab == null || ab <= jetzt + 2 * 60_000) ? 'sofort' : w;
+}
+export function weckenErklaerung(w: Wecken, ab: number | null, tz: string): string {
+  if (w === 'einsatzzeit' && ab != null) return `Jetzt eine stille Mitteilung – um ${uhr(ab, tz)} Uhr klingelt das Handy wie ein Wecker, auch nach „Gesehen“.`;
+  if (w === 'nie') return 'Nur eine stille Mitteilung – das Handy klingelt nicht.';
+  return 'Das Handy klingelt sofort wie ein Wecker.';
+}
+/** Vorschau der Empfänger (der Server rechnet verbindlich) */
+export function empfaengerText(o: { an: An; zust: boolean; ohneZust: number; auswahl: number }): string {
+  if (o.an === 'auswahl')
+    return o.auswahl ? `An ${o.auswahl} ${o.auswahl === 1 ? 'ausgewählte Person' : 'ausgewählte Personen'}` : 'Bitte mindestens eine Person wählen';
+  if (o.an === 'alle' || !o.zust) return 'An alle im Team';
+  return o.ohneZust > 0
+    ? `An alle im Team – ${o.ohneZust} ${o.ohneZust === 1 ? 'Objekt hat' : 'Objekte haben'} keine Zuständigen`
+    : 'An die Zuständigen der gewählten Objekte';
+}
 
 /** „So entsteht ‚offen‘“ — gleiche Sätze wie die Team-Seite der App */
 export function offenErklaerung(o: { freigabe: boolean; neuschnee: boolean }): string[] {

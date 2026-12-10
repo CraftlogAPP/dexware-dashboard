@@ -5,6 +5,8 @@
 //   · Inhaber/Verwalter: „Einsatz anordnen“ (alle oder Auswahl, jetzt oder ab Uhrzeit, an Zuständige/alle, Notiz),
 //     „Zuständigkeit“ (Tabelle Objekte × Mitglieder, Häkchen speichert sofort) und „So entsteht offen“ mit dem Schalter
 //     „Nur auf Anweisung freigeben“.
+//   · Einsatz-Wecker (10.12.2026): „Handy klingelt“ (zur Einsatzzeit / sofort / nicht wecken) und „An wen?“ zusätzlich
+//     „Bestimmte Mitarbeiter“; die Leitung sieht den Stand des Weckers, Empfänger „Dein Handy klingelt um 02:30 Uhr.“
 // einsatz_lage wird nur geladen, wenn der Team-Stand laufende Anweisungen meldet (ea) — sonst kein Abruf. Fehlt der
 // Server-Nachtrag, zeigt die Karte nichts.
 import { useMemo, useState } from 'react';
@@ -18,6 +20,7 @@ import {
   einsatzAnordnen,
   einsatzBeenden,
   einsatzBestaetigen,
+  empfaengerText,
   fehlerText,
   ladeEinsatzLage,
   ladeFreigabe,
@@ -32,8 +35,16 @@ import {
   setzeFreigabe,
   teamMitglieder,
   uhr,
+  weckenErklaerung,
+  weckenWirksam,
+  weckerHinweis,
+  weckerWarnung,
+  weckerZeile,
   zustaendigSetzen,
+  type An,
   type Anweisung,
+  type Mitglied,
+  type Wecken,
 } from './einsatzDaten';
 import { kurzName, type Rolle, type TeamStand } from './morgenDaten';
 
@@ -124,6 +135,8 @@ export function EinsatzSteuerung({
         const muss = offenZuBestaetigen(a);
         const q = chef ? quittungZeile(a) : null;
         const p = chef ? pushZeile(a) : null;
+        const w = chef ? weckerZeile(a, jetzt, tz) : null;
+        const wHinweis = weckerHinweis(a, jetzt, tz);
         const von = a.ichVon ? 'von dir' : kurzName(a.von) ? `von ${kurzName(a.von)}` : null;
         return (
           <div key={a.id} className={`wd-einsatz-anw${muss ? ' muss' : ''}`}>
@@ -140,6 +153,7 @@ export function EinsatzSteuerung({
                 Angeordnet {von} um {uhr(a.erstelltAt, tz)} Uhr
               </p>
             )}
+            {wHinweis && <p className="small wd-einsatz-push">{wHinweis}</p>}
             {muss ? (
               <button className="btn" onClick={() => void gesehen(a)} disabled={laeuft === `ok${a.id}`}>
                 <CircleCheck className="i" aria-hidden />
@@ -170,6 +184,12 @@ export function EinsatzSteuerung({
                 {p}
               </p>
             )}
+            {w && (
+              <p className={`small wd-einsatz-push${weckerWarnung(a) ? ' warn' : ''}`}>
+                {weckerWarnung(a) && <TriangleAlert className="i" aria-hidden />}
+                {w}
+              </p>
+            )}
             {chef && (
               <div className="row">
                 <button className="btn ghost small" onClick={() => void beenden(a)} disabled={laeuft === `ende${a.id}`}>
@@ -188,6 +208,7 @@ export function EinsatzSteuerung({
             tz={tz}
             objekte={objekte}
             zustGenutzt={objekte.some((o) => (o.zustaendig?.length ?? 0) > 0)}
+            mitglieder={(mitglieder ?? []).filter((m) => m.u !== uid)}
             fertig={(text) => {
               melde(text);
               onStandNeu();
@@ -240,6 +261,7 @@ function Anordnen({
   tz,
   objekte,
   zustGenutzt,
+  mitglieder,
   fertig,
 }: {
   client: SupabaseClient;
@@ -247,6 +269,8 @@ function Anordnen({
   tz: string;
   objekte: ReadonlyArray<SteuerObjekt>;
   zustGenutzt: boolean;
+  /** Mitglieder zur Auswahl „Bestimmte Mitarbeiter“ (ohne die eigene Person) */
+  mitglieder: ReadonlyArray<Mitglied>;
   fertig: (text: string) => void;
 }) {
   const [offen, setOffen] = useState(false);
@@ -254,32 +278,43 @@ function Anordnen({
   const [wahl, setWahl] = useState<Set<string>>(new Set());
   const [zeiten, setZeiten] = useState(() => beginnVorschlaege(Date.now(), tz));
   const [zeitIdx, setZeitIdx] = useState(0);
-  const [an, setAn] = useState<'zustaendig' | 'alle'>('zustaendig');
+  // null = Standard (zur Einsatzzeit, wenn der Beginn mehr als 15 Min. voraus liegt, sonst sofort)
+  const [weckenWahl, setWeckenWahl] = useState<Wecken | null>(null);
+  const [an, setAn] = useState<An>('zustaendig');
+  const [auswahl, setAuswahl] = useState<Set<string>>(new Set());
   const [notiz, setNotiz] = useState('');
   const [sendet, setSendet] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
   const gewaehlt = alle ? objekte : objekte.filter((o) => wahl.has(o.id));
   const ohneZust = gewaehlt.filter((o) => !(o.zustaendig?.length ?? 0)).length;
   const zeit = zeiten[zeitIdx] ?? zeiten[0];
-  const anText =
-    an === 'alle' || !zustGenutzt
-      ? 'An alle im Team'
-      : ohneZust > 0
-        ? `An alle im Team – ${ohneZust} ${ohneZust === 1 ? 'Objekt hat' : 'Objekte haben'} keine Zuständigen`
-        : 'An die Zuständigen der gewählten Objekte';
+  const wecken = weckenWirksam(weckenWahl, zeit.ab, Date.now());
+  // gesendet wird: Bestimmte · Zuständige (nur wenn im Betrieb jemand zugewiesen ist) · sonst alle
+  const anSenden: An = an === 'auswahl' ? 'auswahl' : zustGenutzt ? an : 'alle';
+  const empfaenger = mitglieder.filter((m) => auswahl.has(m.u)).map((m) => m.u);
+  const anText = empfaengerText({ an: anSenden, zust: zustGenutzt, ohneZust, auswahl: empfaenger.length });
 
   const senden = async () => {
     if (!gewaehlt.length) return setFehler('Bitte mindestens ein Objekt wählen.');
+    if (anSenden === 'auswahl' && !empfaenger.length) return setFehler(fehlerText('keine_empfaenger'));
     setSendet(true);
     setFehler(null);
-    const r = await einsatzAnordnen(client, orgId, { objekte: alle ? null : gewaehlt.map((o) => o.id), ab: zeit.ab, text: notiz, an: zustGenutzt ? an : 'alle' });
+    const r = await einsatzAnordnen(client, orgId, {
+      objekte: alle ? null : gewaehlt.map((o) => o.id),
+      ab: zeit.ab,
+      text: notiz,
+      an: anSenden,
+      empfaenger: anSenden === 'auswahl' ? empfaenger : null,
+      wecken,
+    });
     setSendet(false);
     if (!r.ok) return setFehler(fehlerText(r.fehler));
     setNotiz('');
     setOffen(false);
+    const weckt = r.wert.wecken === 'einsatzzeit' && r.wert.ab ? ` Wecker um ${uhr(r.wert.ab, tz)} Uhr.` : '';
     fertig(
       r.wert.empfaenger
-        ? `Angeordnet – ${r.wert.empfaenger} ${r.wert.empfaenger === 1 ? 'Person wird' : 'Personen werden'} benachrichtigt.`
+        ? `Angeordnet – ${r.wert.empfaenger} ${r.wert.empfaenger === 1 ? 'Person wird' : 'Personen werden'} benachrichtigt.${weckt}`
         : 'Angeordnet – im Team ist niemand sonst zu benachrichtigen.',
     );
   };
@@ -299,7 +334,7 @@ function Anordnen({
     >
       <summary>Einsatz anordnen</summary>
       <p className="muted small">
-        Dein Team bekommt sofort eine Mitteilung aufs Handy („Einsatz angeordnet · 5 Objekte · ab 02:30 Uhr“) und bestätigt mit
+        Dein Team bekommt eine Mitteilung aufs Handy („Einsatz angeordnet · 5 Objekte · ab 02:30 Uhr“) und bestätigt mit
         „Gesehen“. Namen, Notiz und Objekte stehen nur in der App.
       </p>
       <div className="wd-einsatz-form">
@@ -313,16 +348,49 @@ function Anordnen({
             ))}
           </select>
         </label>
-        {zustGenutzt && (
-          <label className="field">
-            An wen?
-            <select value={an} onChange={(e) => setAn(e.target.value === 'alle' ? 'alle' : 'zustaendig')}>
-              <option value="zustaendig">Zuständige der Objekte</option>
-              <option value="alle">Ganzes Team</option>
-            </select>
-          </label>
-        )}
+        <label className="field">
+          Handy klingelt
+          <select value={wecken} onChange={(e) => setWeckenWahl(e.target.value === 'einsatzzeit' || e.target.value === 'nie' ? e.target.value : 'sofort')}>
+            {zeit.ab != null && <option value="einsatzzeit">Zur Einsatzzeit ({uhr(zeit.ab, tz)} Uhr)</option>}
+            <option value="sofort">Sofort</option>
+            <option value="nie">Nicht wecken</option>
+          </select>
+        </label>
+        <label className="field">
+          An wen?
+          <select value={anSenden} onChange={(e) => setAn(e.target.value === 'alle' || e.target.value === 'auswahl' ? e.target.value : 'zustaendig')}>
+            {zustGenutzt && <option value="zustaendig">Zuständige der Objekte</option>}
+            <option value="alle">Ganzes Team</option>
+            <option value="auswahl">Bestimmte Mitarbeiter</option>
+          </select>
+        </label>
       </div>
+      <p className="muted small">{weckenErklaerung(wecken, zeit.ab, tz)}</p>
+      {anSenden === 'auswahl' && (
+        <div className="wd-einsatz-auswahl">
+          {mitglieder.length ? (
+            mitglieder.map((m) => (
+              <label key={m.u} className="checkbox-field">
+                <input
+                  type="checkbox"
+                  checked={auswahl.has(m.u)}
+                  onChange={() =>
+                    setAuswahl((w) => {
+                      const n = new Set(w);
+                      if (n.has(m.u)) n.delete(m.u);
+                      else n.add(m.u);
+                      return n;
+                    })
+                  }
+                />
+                {m.name}
+              </label>
+            ))
+          ) : (
+            <p className="muted small">Im Team ist sonst noch niemand.</p>
+          )}
+        </div>
+      )}
       <p className="muted small">{anText}</p>
       <label className="checkbox-field">
         <input type="checkbox" checked={alle} onChange={(e) => setAlle(e.target.checked)} />
@@ -354,7 +422,7 @@ function Anordnen({
         <textarea value={notiz} maxLength={300} rows={2} onChange={(e) => setNotiz(e.target.value.slice(0, 300))} placeholder="z. B. Eingänge zuerst, Salz statt Splitt" />
       </label>
       {fehler && <p className="wd-einsatz-meldung fehler">{fehler}</p>}
-      <button className="btn" onClick={() => void senden()} disabled={sendet || !gewaehlt.length}>
+      <button className="btn" onClick={() => void senden()} disabled={sendet || !gewaehlt.length || (anSenden === 'auswahl' && !empfaenger.length)}>
         <Megaphone className="i" aria-hidden />
         {sendet ? 'Wird angeordnet …' : `Anordnen · ${gewaehlt.length} ${gewaehlt.length === 1 ? 'Objekt' : 'Objekte'} · ${zeit.ab == null ? 'jetzt' : `ab ${zeit.label}`}`}
       </button>
