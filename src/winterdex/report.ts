@@ -12,6 +12,8 @@ import {
   ACTION_LABELS,
   ausfuehrungText,
   LEGAL_BASIS,
+  PRUEF_SEITE,
+  zustandText,
   type OperationWithPhotos,
   type Property,
 } from './types';
@@ -56,7 +58,10 @@ export const PROOF_NOTE = `<p class="small" style="border:1.5px solid #AFC1D2;bo
   Abstand zum hinterlegten Objekt-Standort und Server-Eingang berechnet der Server selbst — unabhängig von Handy-Uhr und App.
   Jeder Eintrag erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder); eine spätere Änderung ist technisch gesperrt.
   Hinweise in Rot: Ortung ungenauer als ±${GPS_WEAK_M} m, mehr als 100 m vom Objekt entfernt oder Fake-GPS gemeldet.
-  Einträge ohne Prüfcode wurden vor Einführung des Prüfcodes erfasst.</p>`;
+  Einträge ohne Prüfcode wurden vor Einführung des Prüfcodes erfasst. Bei neueren Einträgen steht zusätzlich die Prüfsumme (SHA-256) jedes Fotos
+  im Prüfcode. „Zustand vor Ort“ ist die Beobachtung der ausführenden Person auf der Fläche (freiwillige Angabe).
+  <br><b>Unabhängig prüfen, ohne Anmeldung:</b> auf <b>${PRUEF_SEITE}</b> den Prüfcode eines Eintrags eingeben (12 Zeichen genügen).
+  Die Seite zeigt, ob der Eintrag seit der Online-Sicherung unverändert ist.</p>`;
 
 // Kennzeichen „nachgetragen“ setzt der Server beim Eingang (NACHTRAG-PRUEFUNG-2026-11-21.sql), nicht änderbar
 export const NACHTRAG_NOTE = `<p class="small" style="page-break-inside:avoid"><b style="color:#B91C1C">* Nachgetragen:</b> Der Einsatz hat
@@ -127,7 +132,7 @@ export function einsatzTabelle(
           : '') + (op.nachgetragen ? '<div style="color:#B91C1C;font-weight:700">Nachgetragen*</div>' : '');
       return `<tr class="${op.canceled ? 'canceled' : ''}">
         <td>${time}${proof}</td>
-        <td>${action}${ausfuehrungText(op.ausfuehrung) ? `<div style="font-size:10px">Ausführung: ${esc(ausfuehrungText(op.ausfuehrung))}</div>` : ''}${op.notes?.trim() ? `<div style="font-size:10px">Notiz: ${esc(op.notes.trim())}</div>` : ''}</td>
+        <td>${action}${ausfuehrungText(op.ausfuehrung) ? `<div style="font-size:10px">Ausführung: ${esc(ausfuehrungText(op.ausfuehrung))}</div>` : ''}${zustandText(op.zustand) ? `<div style="font-size:10px">Zustand vor Ort: ${esc(zustandText(op.zustand))}</div>` : ''}${op.notes?.trim() ? `<div style="font-size:10px">Notiz: ${esc(op.notes.trim())}</div>` : ''}</td>
         <td>${grit}</td>
         <td>${wetterZelleHtml(wetter?.get(op.id), 'operation', op.weather, { canceled: op.canceled, tz: timeZone }) ?? esc(weatherLabel(op.weather))}</td>
         <td class="small">${gpsProofCell(op, timeZone)}</td>

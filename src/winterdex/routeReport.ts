@@ -5,7 +5,8 @@ import { fmtDate, fmtDateTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { gritLabel, quelleFuerHtml, weatherLabel } from './labels';
-import { ACTION_LABELS, LEGAL_BASIS } from './types';
+import { ACTION_LABELS, LEGAL_BASIS, PRUEF_SEITE, zustandText } from './types';
+import { PRUEF_CSS, pruefEintragAbschnitt } from './pruefen';
 import { buildSketch, cleanGaps, fmtDistance, fmtDuration, fmtPct, fmtTimeSpan, pathLengthM, ROUTE_COLORS, sketchSvg, type Route, type Run, type RunMeta } from './routes';
 import {
   fahrtDaten,
@@ -164,8 +165,8 @@ const PROOF_NOTE = `<div class="proof"><b>Strecken-Nachweis mit GPS und Zeitstem
   selbst — unabhängig von Handy-Uhr und App. Abdeckung: Die Vorlage wird alle 10 m geprüft; ein Abschnitt gilt als befahren, wenn die
   aufgezeichnete Fahrt höchstens 25 m entfernt verlief. Kurze Signal-Abrisse (höchstens 45 Sekunden und 400 m, z. B. Unterführung)
   werden geradlinig überbrückt und zählen als befahren. Die Linie in der Karte ist zur besseren Lesbarkeit leicht geglättet (höchstens 5 m Abweichung); Länge, Abdeckung und Prüfcode beruhen auf den unveränderten GPS-Punkten. Unterbrechungen der Aufzeichnung (Pause, App bzw. Seite verlassen oder länger
-  als 45 Sekunden keine brauchbare Position) werden mit Uhrzeit vermerkt und nicht als gefahren gewertet. Jede Fahrt erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder); eine spätere Änderung ist
-  technisch gesperrt.</div>`;
+  als 45 Sekunden keine brauchbare Position) werden mit Uhrzeit vermerkt und nicht als gefahren gewertet. Jede Fahrt erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder, bei neueren Fahrten auch über die Prüfsumme jedes Fotos); eine spätere Änderung ist
+  technisch gesperrt. <b>Unabhängig prüfen, ohne Anmeldung:</b> auf <b>${PRUEF_SEITE}</b> den Prüfcode eingeben (12 Zeichen genügen).</div>`;
 
 function legend(plan: boolean, track: boolean, missed: boolean, marks = false, karte = false, ausschnitte = false): string {
   const c = ROUTE_COLORS;
@@ -214,7 +215,7 @@ function page(title: string, body: string, momente: readonly unknown[], osm = fa
   tr.canceled td { color: #8a97a3; background: #fafbfc; }
   .storno { color: #DC2626; font-weight: 700; font-size: 10.5px; }
   .small { font-size: 10.5px; } .muted { color: #51606f; }
-  .mono { font-family: Consolas, monospace; font-size: 10.5px; word-break: break-all; }
+  .mono { font-family: Consolas, monospace; font-size: 10.5px; word-break: break-all; }${PRUEF_CSS}
   .proof { margin-top: 14px; border: 1.5px solid #AFC1D2; border-radius: 8px; padding: 8px 12px; font-size: 10.5px; page-break-inside: avoid; }
   .photos { display: flex; flex-wrap: wrap; gap: 8px; }
   .photos img { width: 180px; border: 1.5px solid #9CA5AD; border-radius: 4px; }
@@ -321,6 +322,7 @@ export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBe
   <div class="box">
     <div><b>Strecke:</b> ${esc(run.route_name ?? 'freie Fahrt (ohne Vorlage)')}${plan ? ` (Vorlage ${fmtDistance(pathLengthM(plan))})` : ''}</div>
     <div><b>Maßnahme:</b> ${esc(ACTION_LABELS[run.action])} · Streumittel: ${esc(gritLabel(run.grit_material, run.grit_amount))}</div>
+    ${zustandText(run.zustand) ? `<div><b>Zustand vor Ort:</b> ${esc(zustandText(run.zustand))} <span class="small">(Beobachtung der ausführenden Person, freiwillige Angabe)</span></div>` : ''}
     <div><b>Wetterlage (archiviert):</b> ${esc(weatherLabel(run.weather))}</div>
     <div><b>Dokumentiert von:</b> ${esc(run.performer_name ?? '—')}</div>
     ${run.notes ? `<div><b>Notiz:</b> ${esc(run.notes)}</div>` : ''}
@@ -335,7 +337,7 @@ export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBe
   ${photoNote(run)}
   ${PROOF_NOTE}
   ${wetterAnhangHtml(extra.wetter?.beleg ? [extra.wetter.beleg] : [])}
-  ${run.entry_hash ? `<p class="small"><b>Prüfcode:</b> <span class="mono">${esc(run.entry_hash)}</span><br><b>Server-Eingang:</b> ${fmtDateTime(run.received_at ?? run.created_at, tz)}</p>` : ''}`;
+  ${run.entry_hash ? `<p class="small"><b>Prüfcode:</b> <span class="mono">${esc(run.entry_hash)}</span><br><b>Server-Eingang:</b> ${fmtDateTime(run.received_at ?? run.created_at, tz)}</p>${pruefEintragAbschnitt(run.entry_hash)}` : ''}`;
   return page(`Strecken-Nachweis — ${name}`, body, [run.weather], !!karte || str?.art === 'tabelle', tz);
 }
 
@@ -415,7 +417,7 @@ export function buildRouteLogHtml(
         <td>${fmtDate(r.started_at, tz)}<br>${fmtTimeSpan(r.started_at, r.ended_at, tz)} · ${fmtDuration(dur)}</td>
         <td>${fmtDistance(r.track_length_m)}</td>
         <td>${fmtPct(r.coverage_pct)}${r.missed_m ? `<br><span class="small warn">${fmtDistance(r.missed_m)} nicht befahren</span>` : ''}</td>
-        <td>${esc(ACTION_LABELS[r.action])}<br><span class="small">${esc(gritLabel(r.grit_material, r.grit_amount))}</span></td>
+        <td>${esc(ACTION_LABELS[r.action])}<br><span class="small">${esc(gritLabel(r.grit_material, r.grit_amount))}</span>${zustandText(r.zustand) ? `<br><span class="small">Zustand vor Ort: ${esc(zustandText(r.zustand))}</span>` : ''}</td>
         <td class="small">${wetterZelleHtml(extra.wetter?.get(r.id), 'run', r.weather, { canceled: r.canceled, kompakt: true, tz }) ?? esc(weatherLabel(r.weather))}</td>
         <td>${esc(r.performer_name ?? '—')}${r.gaps?.length ? `<br><span class="small warn">${r.gaps.length}× Unterbrechung</span>` : ''}${r.gps_mocked ? '<br><span class="small warn">Fake-GPS gemeldet</span>' : ''}${r.nachgetragen ? '<br><span class="small warn">nachgemeldet ohne Fahrtpunkte</span>' : ''}</td>
         <td class="mono">${r.entry_hash ? esc(r.entry_hash.slice(0, 12)) : '—'}${r.canceled ? `<br><span class="storno">Storno: ${esc(r.cancel_reason ?? '')}</span>` : ''}</td>
