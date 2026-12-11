@@ -94,6 +94,7 @@ console.log('\n[3] Prüfseite: Link und QR-Code');
   check('QR-Code als SVG ohne feste Größe', svg.startsWith('<svg') && /viewBox/.test(svg));
   const a = P.pruefEintragAbschnitt(h);
   check('Abschnitt mit QR-Code + Hinweis', a.includes('<svg') && a.includes('Unabhängig prüfen, ohne Anmeldung') && a.includes('ohne Namen und Adresse'));
+  check('sichtbarer Prüf-Text ohne „Server“ (Einfach-Prüfung 11.12.)', !/server/i.test(a.replace(/<svg[\s\S]*<\/svg>/, '')));
   check('ohne / ungültiger Prüfcode → nichts', P.pruefEintragAbschnitt(null) === '' && P.pruefEintragAbschnitt('xyz') === '' && P.pruefEintragAbschnitt('A'.repeat(64)) === '');
 }
 

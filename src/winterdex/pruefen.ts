@@ -34,7 +34,7 @@ export function pruefEintragAbschnitt(entryHash: string | null | undefined): str
   return `<div class="pruef">
       ${svg ? `<div class="pruef-qr">${svg}</div>` : ''}
       <div class="pruef-text small"><b>Unabhängig prüfen, ohne Anmeldung:</b> QR-Code scannen oder auf <b>${PRUEF_SEITE}</b> den
-      Prüfcode eingeben. Die Seite zeigt, ob der Eintrag unverändert beim Server liegt (mit Datum, Uhrzeit, Maßnahme,
+      Prüfcode eingeben. Die Seite zeigt, ob der Eintrag seit der Online-Sicherung unverändert ist (mit Datum, Uhrzeit, Maßnahme,
       ohne Namen und Adresse).</div>
     </div>`;
 }

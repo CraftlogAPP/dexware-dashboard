@@ -61,7 +61,7 @@ export const PROOF_NOTE = `<p class="small" style="border:1.5px solid #AFC1D2;bo
   Einträge ohne Prüfcode wurden vor Einführung des Prüfcodes erfasst. Bei neueren Einträgen steht zusätzlich die Prüfsumme (SHA-256) jedes Fotos
   im Prüfcode. „Zustand vor Ort“ ist die Beobachtung der ausführenden Person auf der Fläche (freiwillige Angabe).
   <br><b>Unabhängig prüfen, ohne Anmeldung:</b> auf <b>${PRUEF_SEITE}</b> den Prüfcode eines Eintrags eingeben (12 Zeichen genügen).
-  Die Seite zeigt, ob der Eintrag unverändert beim Server liegt.</p>`;
+  Die Seite zeigt, ob der Eintrag seit der Online-Sicherung unverändert ist.</p>`;
 
 // Kennzeichen „nachgetragen“ setzt der Server beim Eingang (NACHTRAG-PRUEFUNG-2026-11-21.sql), nicht änderbar
 export const NACHTRAG_NOTE = `<p class="small" style="page-break-inside:avoid"><b style="color:#B91C1C">* Nachgetragen:</b> Der Einsatz hat
