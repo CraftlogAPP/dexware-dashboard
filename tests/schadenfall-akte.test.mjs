@@ -32,6 +32,7 @@ const lies = (f) => readFileSync(path.join(here, '..', f), 'utf8').replace(/\r\n
 
 const A = await web('src/winterdex/schadenfallAkte.ts');
 const P = await web('src/winterdex/winterdienstPlan.ts');
+const R = await web('src/winterdex/report.ts');
 const B = await web('src/dev/akteBeispiel.ts');
 const { LEGAL_BASIS } = await web('src/winterdex/types.ts');
 const { withWatermark } = await web('src/winterdex/pro.ts');
@@ -214,6 +215,37 @@ teil('[6] PDF Winterdienst-Plan');
   const fremd = nurText(P.buildPlanHtml({ ...B.planBeispiel(), objekte: [{ ...B.BEISPIEL_OBJEKT, zustaendig: ['weg'] }] }));
   check('6m Zuständige ohne Mitgliedschaft: „ehemaliges Mitglied“, nie eine Kennung', /ehemaliges Mitglied/.test(fremd) && !/\bweg\b/.test(fremd));
   check('6n Plan querformatig A4', html.includes('@page { size: A4 landscape;'));
+}
+
+// ------------------------------------------------------------------------------------------------------------------
+teil('[6r] Rechtlicher Rahmen je Land des Betriebs (Akte, Plan, Nachweis)');
+{
+  // allgemeiner Hinweis, keine Rechtsauskunft — AT: § 93 StVO / § 1319a ABGB; DE: § 823 BGB + Satzung der Gemeinde; CH: Art. 58 OR + kantonal/kommunal
+  const pdfs = (land) => {
+    const org = { ...B.BEISPIEL_ORG, land };
+    return [
+      A.buildAkteHtml({ ...B.akteBeispiel('voll'), org }),
+      P.buildPlanHtml({ ...B.planBeispiel(), org }),
+      R.buildReportHtml(org, B.BEISPIEL_OBJEKT, B.BEISPIEL_EINSAETZE, '01.12.2026 – 04.12.2026', null, null),
+    ];
+  };
+  const kasten = (html) => html.match(/<div class="legal">([^<]*)<\/div>/)?.[1] ?? '';
+  const AT_WORTE = /§ 93 StVO|ABGB|Anrainer|Ortsgebiet/;   // „Gehsteig“ ist auch in DE/CH ein Objektname
+  for (const land of ['AT', 'DE', 'CH']) {
+    const k = pdfs(land).map(kasten);
+    check(`6r-${land} alle drei PDFs zeigen den Kasten des Betriebslandes`, k.every((x) => x !== '' && x === k[0]) && k[0] === LEGAL_BASIS[land], k);
+  }
+  const de = LEGAL_BASIS.DE;
+  const ch = LEGAL_BASIS.CH;
+  check('6r-DE Verkehrssicherungspflicht (§ 823 BGB) + Satzung der Gemeinde, nichts aus Österreich',
+    /Verkehrssicherungspflicht \(§ 823 BGB\)/.test(de) && /Satzung der Gemeinde/.test(de) && !AT_WORTE.test(de) && pdfs('DE').every((h) => !AT_WORTE.test(h)));
+  check('6r-CH Werkeigentümerhaftung (Art. 58 OR) + kantonale und kommunale Vorschriften, nichts aus Österreich',
+    /Werkeigentümerhaftung \(Art\. 58 OR\)/.test(ch) && /kantonale und kommunale Vorschriften/.test(ch) && !AT_WORTE.test(ch) && pdfs('CH').every((h) => !AT_WORTE.test(h)));
+  check('6r-AT § 93 StVO + § 1319a ABGB', /§ 93 StVO/.test(LEGAL_BASIS.AT) && /§ 1319a ABGB/.test(LEGAL_BASIS.AT));
+  check('6r alle: „allgemeiner Hinweis, keine Rechtsauskunft“ + „Maßgeblich ist der Einzelfall“, kein Garantie-Wort',
+    ['AT', 'DE', 'CH'].every((l) => /^Rechtlicher Rahmen \(allgemeiner Hinweis, keine Rechtsauskunft\): /.test(LEGAL_BASIS[l]) && /Maßgeblich ist der Einzelfall\.$/.test(LEGAL_BASIS[l]) && !VERBOTEN.test(LEGAL_BASIS[l])));
+  check('6r Kasten kommt aus LEGAL_BASIS[land] (kein fester Text in Akte/Plan/Nachweis)',
+    ['src/winterdex/schadenfallAkte.ts', 'src/winterdex/winterdienstPlan.ts', 'src/winterdex/report.ts'].every((f) => /<div class="legal">\$\{esc\(LEGAL_BASIS\[(e\.)?org\.land\]\)\}<\/div>/.test(lies(f)) && !/StVO|ABGB|§ 823|Art\. 58/.test(lies(f))));
 }
 
 // ------------------------------------------------------------------------------------------------------------------

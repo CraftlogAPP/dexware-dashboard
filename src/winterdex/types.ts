@@ -148,7 +148,8 @@ export const LAND_LABELS: Record<Org['land'], string> = {
   CH: 'Schweiz',
 };
 
-// Rechtlicher Rahmen je Land (Rechts-Check 09.12.2026 H3/H4) — wortgleich mit der App (mobile/src/pdf/report.ts LEGAL_BASIS).
+// Rechtlicher Rahmen je Land (Rechts-Check 09.12.2026 H3/H4) — wortgleich mit der App (mobile/src/pdf/report.ts LEGAL_BASIS,
+// Zweig fix/recht-2026-12-09). Nachweis, Schadenfall-Akte und Winterdienst-Plan nehmen immer das Land des Betriebs.
 // Allgemeiner Hinweis, passt auf jede Fläche; keine Aussage zur Beweislast.
 export const LEGAL_BASIS: Record<Org['land'], string> = {
   DE: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Verkehrssicherungspflicht (§ 823 BGB); Einzelheiten regeln Landesrecht, Satzung der Gemeinde und Verträge. Maßgeblich ist der Einzelfall.',
