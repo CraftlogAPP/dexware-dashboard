@@ -5837,6 +5837,47 @@ input {
 .wd-einsatz-meldung.fehler {
   color: var(--red);
 }
+/* „Heute kein Einsatz nötig“ (11.12.2026) — eine Zeile: Text, Notiz, Knopf */
+.wd-kein {
+  margin: -6px 0 18px;
+  padding: 12px 20px;
+}
+.wd-kein-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+.wd-kein-text {
+  flex: 1 1 280px;
+}
+.wd-kein-text strong {
+  display: block;
+}
+.wd-kein-notiz {
+  flex: 1 1 200px;
+  max-width: 320px;
+}
+.wd-kein .btn .i,
+.wd-kein-ok .i {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.wd-kein-ok,
+.wd-kein-fehler {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-weight: 650;
+}
+.wd-kein-ok {
+  color: var(--green);
+}
+.wd-kein-fehler {
+  color: var(--red);
+}
 .wd-einsatz-teil {
   margin-top: 10px;
   padding-top: 10px;

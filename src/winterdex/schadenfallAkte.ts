@@ -17,7 +17,7 @@ import { ortsTeile, uhrzeit, wochentag } from './heuteNachtDaten';
 import { ortsZeit } from './einsatzDaten';
 import { gritLabel, quelleFuerHtml } from './labels';
 import { nachweisZone, zonenHinweis } from './nachweisZeit';
-import { einsatzTabelle, fotoAnhang, NACHTRAG_NOTE, PROOF_NOTE } from './report';
+import { einsatzTabelle, fotoAnhang, LAGE_FEHLER, LAGE_NOTE, LAGE_STYLE, NACHTRAG_NOTE, PROOF_NOTE, type LageZeile } from './report';
 import { ACTION_LABELS, LEGAL_BASIS, type OperationAction, type OperationWithPhotos, type Property } from './types';
 import { WETTER_PDF_STYLE, wetterAnhangHtml, type WetterBeleg, type WetterInfo } from './wetterBeleg';
 import { ART_NAME } from './wetterGuide';
@@ -324,6 +324,8 @@ export interface AkteEingabe {
   /** Wetter-Beleg je Einsatz (wie im Nachweis) */
   wetterJe: Map<string, WetterInfo> | null;
   server: AkteServerStand;
+  /** „Heute kein Einsatz nötig“ der Leitung im Zeitraum (graue Zeilen, keinEinsatz.ts) — null/fehlt: Server ohne Teil 2 */
+  lagen?: LageZeile[] | 'fehler' | null;
   /** Erstellt am (ms) */
   erstellt: number;
 }
@@ -368,6 +370,16 @@ export function akteKern(e: AkteEingabe): { satz: string; punkte: string[] } {
     const vorbei = fahrten.filter((f) => f.naehe && Date.parse(f.naehe.at) <= Z).sort((a, b) => Date.parse(a.naehe!.at) - Date.parse(b.naehe!.at)).at(-1);
     punkte.push(
       `Fahrten mit Bezug zum Objekt im Zeitraum: ${fahrten.length}${vorbei?.naehe ? `; zuletzt vor dem Zeitpunkt am Objekt vorbei: ${zeitKurz(Date.parse(vorbei.naehe.at), tz)} Uhr (${vorbei.route_name ?? 'freie Fahrt'}, nächster Punkt ca. ${vorbei.naehe.m} m)` : ''}.`,
+    );
+  }
+  // Einschätzung der Leitung „kein Einsatz nötig“ (kein Besuch vor Ort) — die letzte davor, sonst die erste danach
+  const lagen = Array.isArray(e.lagen) ? [...e.lagen].sort((a, b) => a.ms - b.ms) : [];
+  const lVor = lagen.filter((l) => l.ms <= Z).at(-1);
+  const lNach = lagen.find((l) => l.ms > Z);
+  if (lVor || lNach) {
+    const l = (lVor ?? lNach)!;
+    punkte.push(
+      `Einschätzung der Leitung „kein Einsatz nötig“ ${lVor ? 'vor' : 'nach'} dem Zeitpunkt: ${zeitKurz(l.ms, tz)} Uhr (${l.wer}) – ${dauerText(Math.abs(Z - l.ms))} ${lVor ? 'vorher' : 'danach'}; kein Besuch vor Ort.`,
     );
   }
   const rz = raeumzeitAm(e.objekt.duty_times, Z, tz);
@@ -687,8 +699,9 @@ export function buildAkteHtml(e: AkteEingabe): string {
   const fahrten = e.fahrten ?? [];
   const belege = ops.map((o) => e.wetterJe?.get(o.id)?.beleg).filter((b): b is WetterBeleg => !!b);
   const fotos = fotoAnhang(ops, tz);
-  const opTabelle = (liste: OperationWithPhotos[]) =>
-    liste.length ? einsatzTabelle(liste, false, tz, e.wetterJe) : '<p class="ak-leer">Kein Einsatz dokumentiert.</p>';
+  const lagen = Array.isArray(e.lagen) ? e.lagen : [];
+  const opTabelle = (liste: OperationWithPhotos[], lz: LageZeile[]) =>
+    liste.length || lz.length ? einsatzTabelle(liste, false, tz, e.wetterJe, lz) : '<p class="ak-leer">Kein Einsatz dokumentiert.</p>';
 
   return `<!doctype html>
 <html lang="de">
@@ -729,6 +742,7 @@ export function buildAkteHtml(e: AkteEingabe): string {
   tr.ak-z td { background: #FEF2F2; font-weight: 700; }
   .ak-liste { margin: 0; padding-left: 18px; }
   .ak-liste li { margin: 2px 0; }
+  ${LAGE_STYLE}
   @page { size: A4 portrait; margin: 12mm; }
   @media print { body { margin: 0; } }
 ${WETTER_PDF_STYLE}
@@ -756,11 +770,13 @@ ${WETTER_PDF_STYLE}
 
   <h2>Einsätze am Objekt</h2>
   <h3>Vor dem Zeitpunkt (${esc(zeitKurz(Z - FENSTER_MS, tz))} bis ${esc(zeitKurz(Z, tz))} Uhr)</h3>
-  ${opTabelle(vor)}
+  ${opTabelle(vor, lagen.filter((l) => l.ms <= Z))}
   <h3>Nach dem Zeitpunkt (bis ${esc(zeitKurz(Z + FENSTER_MS, tz))} Uhr)</h3>
-  ${opTabelle(nach)}
+  ${opTabelle(nach, lagen.filter((l) => l.ms > Z))}
+  ${e.lagen === 'fehler' ? LAGE_FEHLER : ''}
   ${ops.some((o) => !!o.entry_hash) ? PROOF_NOTE : ''}
   ${ops.some((o) => o.nachgetragen) ? NACHTRAG_NOTE : ''}
+  ${lagen.length ? LAGE_NOTE : ''}
 
   ${fahrten.length ? `<h2>Fahrten mit Bezug zum Objekt</h2>${fahrtenTabelle(fahrten, tz)}<p class="small">Fahrten einer Strecke, zu der das Objekt gehört, oder deren aufgezeichnete Spur bis ${FAHRT_NAEHE_M} m an das Objekt heranreichte. „Nächster Punkt“ = kürzester Abstand der Spur zum hinterlegten Objekt-Standort.</p>` : ''}
 

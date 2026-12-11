@@ -7,6 +7,8 @@ import { fetchOperationsBetween, fetchProperties } from './api';
 import { teamMitglieder } from './einsatzDaten';
 import { ladeGlaetteZeit } from './glaetteZeit';
 import { rpcFehlt } from './heuteNachtDaten';
+import { ladeKeinEinsatz, lageZeilenAus } from './keinEinsatz';
+import { nachweisZone } from './nachweisZeit';
 import { fetchOrgPro, withWatermark } from './pro';
 import { fetchRoutes, fetchRuns, fetchRunTracks } from './routes';
 import { akteLesen, buildAkteHtml, FENSTER_MS, fahrtNaehe, fahrtZumObjekt, type AkteFahrt, type AkteServerStand } from './schadenfallAkte';
@@ -69,15 +71,18 @@ export async function ladeAkteFahrten(sb: SupabaseClient, objekt: Property, von:
 export async function erstelleAkteHtml(sb: SupabaseClient, org: Org, objekt: Property, zeitpunkt: number): Promise<string> {
   const von = zeitpunkt - FENSTER_MS;
   const bis = zeitpunkt + FENSTER_MS;
-  const [ops, fahrten, server, pro] = await Promise.all([
+  const [ops, fahrten, server, pro, lage] = await Promise.all([
     fetchOperationsBetween(sb, objekt.id, new Date(von).toISOString(), new Date(bis + 1).toISOString(), true),
     ladeAkteFahrten(sb, objekt, von, bis),
     ladeAkteServer(sb, objekt.id, zeitpunkt),
     fetchOrgPro(sb),
+    // „Heute kein Einsatz nötig“ der Leitung (graue Zeilen) — wirft nie
+    ladeKeinEinsatz(sb, org.id, von, bis),
   ]);
+  const lagen = lageZeilenAus(lage, objekt.id, nachweisZone(org.land));
   // Wetter-Beleg je Einsatz wie im Nachweis (nur Pro — der Server entscheidet je Einsatz); höchstens 15 s
   const wetterJe = wetterMap(await ladeWetterMitFrist(sb, 'operation', ops.map((o) => o.id)));
-  return withWatermark(buildAkteHtml({ org, objekt, zeitpunkt, ops, fahrten, wetterJe, server, erstellt: Date.now() }), pro);
+  return withWatermark(buildAkteHtml({ org, objekt, zeitpunkt, ops, fahrten, wetterJe, server, lagen, erstellt: Date.now() }), pro);
 }
 
 /** Der Winterdienst-Plan als HTML (mit Wasserzeichen ohne Pro). Wirft, wenn die Objekte nicht ladbar sind. */

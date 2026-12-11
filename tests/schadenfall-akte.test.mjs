@@ -156,7 +156,12 @@ const vollText = nurText(voll);
   check('5o Fuß wie Nachweis', /Erstellt mit WinterDex — winterdex\.dexware\.app/.test(vollText) && /Erstellt am 11\.12\.2026, 09:15 Uhr/.test(vollText));
 
   const leer = nurText(A.buildAkteHtml(B.akteBeispiel('leer')));
-  check('5p Tag ohne Einsatz: zweimal „Kein Einsatz dokumentiert.“, Wetter + Mitteilungen trotzdem', (leer.match(/Kein Einsatz dokumentiert\./g) ?? []).length === 2 && /Wetterzelle/.test(leer) && /Glätte gemessen/.test(leer) && !/Fahrten mit Bezug/.test(leer));
+  // davor steht die Einschätzung der Leitung (02.12. 08:10, graue Zeile) → dort die Tabelle „Keine Einsätze im Zeitraum.“, danach leer
+  check('5p Tag ohne Einsatz: „Kein Einsatz dokumentiert.“ bzw. „Keine Einsätze im Zeitraum.“ + graue Zeile, Wetter + Mitteilungen trotzdem',
+    (leer.match(/Kein Einsatz dokumentiert\./g) ?? []).length === 1 && /Keine Einsätze im Zeitraum\./.test(leer) && /Lage geprüft – kein Einsatz angeordnet\./.test(leer)
+      && /Wetterzelle/.test(leer) && /Glätte gemessen/.test(leer) && !/Fahrten mit Bezug/.test(leer));
+  const ganzLeer = nurText(A.buildAkteHtml({ ...B.akteBeispiel('leer'), lagen: [] }));
+  check('5p2 ganz ohne Eintrag: zweimal „Kein Einsatz dokumentiert.“', (ganzLeer.match(/Kein Einsatz dokumentiert\./g) ?? []).length === 2 && !/Lage geprüft/.test(ganzLeer));
 
   const gratisHtml = withWatermark(A.buildAkteHtml(B.akteBeispiel('gratis')), false);
   const gratis = nurText(gratisHtml);
@@ -247,7 +252,7 @@ teil('[8] Quelltext-Wächter');
   check('8g Akte + Plan mit Wasserzeichen ohne Pro', (daten.match(/withWatermark\(/g) ?? []).length === 2);
   check('8h Fahrten/Server-Teil scheitern nie das ganze PDF', /catch \{\s*return null;\s*\}/.test(daten) && /catch \{\s*return \{ art: 'fehler' \};\s*\}/.test(daten));
   const vor = lies('src/dev/Vorschau.tsx');
-  check('8i Vorschau-Seiten schadenfall-akte + winterdienst-plan', /params\.get\('seite'\) === 'schadenfall-akte' \|\| params\.get\('seite'\) === 'winterdienst-plan'/.test(vor));
+  check('8i Vorschau-Seiten schadenfall-akte + winterdienst-plan (+ kein-einsatz)', /\['schadenfall-akte', 'winterdienst-plan', 'kein-einsatz'\]\.includes\(params\.get\('seite'\)/.test(vor));
   check('8j keine neuen Einstellungen (Seite: nur Objekt, Datum, Uhrzeit)', (seite.match(/<(select|input)\b/g) ?? []).length === 3);
 }
 

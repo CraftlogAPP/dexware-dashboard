@@ -59,7 +59,8 @@ export function Vorschau() {
       </Suspense>
     );
   // WinterDex Schadenfall-Akte + Winterdienst-Plan (PDF): …&seite=schadenfall-akte[&zustand=voll|leer|gratis|fehlt][&teil=pdf] · …&seite=winterdienst-plan
-  if (params.get('app') === 'winterdex' && (params.get('seite') === 'schadenfall-akte' || params.get('seite') === 'winterdienst-plan'))
+  // · …&seite=kein-einsatz[&teil=pdf] („Heute kein Einsatz nötig“)
+  if (params.get('app') === 'winterdex' && ['schadenfall-akte', 'winterdienst-plan', 'kein-einsatz'].includes(params.get('seite') ?? ''))
     return (
       <Suspense fallback={null}>
         <AkteVorschau params={params} />
