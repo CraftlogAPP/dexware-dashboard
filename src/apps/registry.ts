@@ -299,10 +299,10 @@ export const APPS: AppConfig[] = [
     paddleKasse: {
       // paket/kombi: Ganzjahres-Paket + WinterDex-Kombi (28.11.2026) — sichtbar erst mit GANZJAHR_PAKET_LIVE (src/lib/ganzjahr.ts)
       // und wenn die Angebote in RevenueCat bestehen (siehe Startplan, Paddle-Teil)
-      // paket/kombi leer: im Browser erst, wenn die Angebote web_paket_live/web_kombi_live in RevenueCat stehen (sonst zeigt die
-      // Abo-Seite „oder hier im Browser“ und eine Kasse ohne Tarife); Kombi zusätzlich erst nach der Sandbox-Probe der
-      // Bestellnummer (sub_/txn_) und mit PADDLE_API_KEY (kombi-lauf). Einschalten: hier eintragen + Suite ganzjahrPaketWeb.
-      live: { rcKey: 'pdl_LqRQjzmmVdwVmLcGUcYpTvZkcDdL', offering: 'web_pro_live', paket: '', kombi: '' },
+      // paket: Angebot web_paket_live steht seit 11.12.2026 im RevenueCat-Projekt winterdex ($rc_annual/$rc_monthly/team_annual/
+      // team_monthly, Paddle Live). kombi leer: Kombi im Browser erst nach der Sandbox-Probe der Bestellnummer (sub_/txn_) und mit
+      // PADDLE_API_KEY (kombi-lauf); web_kombi_live/web_kombi_od_live stehen schon, bleiben hier aber aus.
+      live: { rcKey: 'pdl_LqRQjzmmVdwVmLcGUcYpTvZkcDdL', offering: 'web_pro_live', paket: 'web_paket_live', kombi: '' },
       sandbox: { rcKey: '', offering: 'web_pro', paket: 'web_paket', kombi: 'web_kombi' }, // Sandbox-Probekauf 26.11.2026 bestanden; Schlüssel für weitere Tests: docs/paddle-kasse.md
     },
     webCheckout: {
@@ -538,8 +538,8 @@ export const APPS: AppConfig[] = [
     // Ganzjahres-Paket + ObjektDex-Kombi im Browser (28.11.2026): Paddle hängt nur im RevenueCat-Projekt winterdex → derselbe
     // öffentliche Schlüssel; KEIN ObjektDex Pro im Browser (offering leer). Sichtbar erst mit GANZJAHR_PAKET_LIVE.
     paddleKasse: {
-      // paket/kombi leer wie bei WinterDex (im Browser erst mit Angeboten in RevenueCat; Kombi erst nach Sandbox-Probe + PADDLE_API_KEY)
-      live: { rcKey: 'pdl_LqRQjzmmVdwVmLcGUcYpTvZkcDdL', offering: '', paket: '', kombi: '' },
+      // paket wie bei WinterDex (web_paket_live, 11.12.2026); kombi leer wie dort (erst nach Sandbox-Probe + PADDLE_API_KEY)
+      live: { rcKey: 'pdl_LqRQjzmmVdwVmLcGUcYpTvZkcDdL', offering: '', paket: 'web_paket_live', kombi: '' },
       sandbox: { rcKey: '', offering: '', paket: 'web_paket', kombi: 'web_kombi_od' },
     },
   },

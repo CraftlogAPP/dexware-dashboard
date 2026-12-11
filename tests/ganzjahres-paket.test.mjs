@@ -118,11 +118,11 @@ console.log('\n[4] Kauf im Browser (Paddle): Paket + Kombi');
   const od = R.getApp('objektdex').paddleKasse;
   const kw = KASSE.kasseKonfig(wd, { env: {}, search: '' });
   const ko = KASSE.kasseKonfig(od, { env: {}, search: '' });
-  // Start: Paket und Kombi im Browser noch aus (live leer) — erst mit den Angeboten in RevenueCat; Kombi zusätzlich erst nach
+  // Start 11.12.2026: Paket im Browser an (Angebot web_paket_live in RevenueCat); Kombi noch aus (live kombi leer) — erst nach
 // der Sandbox-Probe der Bestellnummer und mit PADDLE_API_KEY
-check('WinterDex: nur Pro im Paddle-Eintrag, Paket + Kombi im Browser zum Start aus', kw?.offering === 'web_pro_live' && kw?.paket === undefined && kw?.kombi === undefined, kw);
-  check('ObjektDex: KEIN ObjektDex Pro im Browser, Paket + Kombi zum Start aus → keine Kasse', ko === null, ko);
-check('Sandbox-Einträge behalten das Paket-Angebot (für die Probe vor dem Einschalten)', wd.sandbox.paket === 'web_paket' && od.sandbox.paket === 'web_paket');
+check('WinterDex: Pro + Paket im selben Paddle-Eintrag, Kombi im Browser zum Start aus', kw?.offering === 'web_pro_live' && kw?.paket === 'web_paket_live' && kw?.kombi === undefined, kw);
+  check('ObjektDex: KEIN ObjektDex Pro im Browser, nur Paket (Kombi zum Start aus), Schlüssel des Projekts winterdex', ko?.offering === '' && ko?.paket === 'web_paket_live' && ko?.kombi === undefined && ko?.rcKey === kw?.rcKey, ko);
+check('Sandbox-Einträge behalten das Paket-Angebot', wd.sandbox.paket === 'web_paket' && od.sandbox.paket === 'web_paket');
 check('Sandbox-Einträge behalten die Kombi-Angebote (für die Probe vor dem Einschalten)', wd.sandbox.kombi === 'web_kombi' && od.sandbox.kombi === 'web_kombi_od');
   check('Sandbox ohne Sandbox-Schlüssel bleibt aus (auch mit Paket)', KASSE.kasseKonfig(od, { env: {}, search: '?kasse=sandbox' }) === null);
   check('Eintrag ohne Pro, Paket und Kombi → aus', KASSE.kasseKonfig({ live: { rcKey: 'pdl_x', offering: '' } }, {}) === null);
