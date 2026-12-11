@@ -2,7 +2,7 @@
 // die in der Datenbank vorkommen: lange freie Fahrt mit Stillstand, Pause (neues Teilstück) und GPS-Loch im selben
 // Teilstück, Fahrt mit Vorlage + nicht befahrenem Abschnitt, alte Fahrt ohne Sekunden, nachgemeldet ohne Punkte,
 // ein einzelner Punkt, sehr lange Fahrt (40.000 Punkte), kaputte Daten, stornierte Fahrt.
-import type { LatLng, Run, Track } from '../routes';
+import type { Gap, LatLng, Run, Track } from '../routes';
 import type { StrassenStand } from '../strassen';
 
 const LAT0 = 47.0705;
@@ -188,6 +188,10 @@ export const DEMO_FAHRTEN: { id: string; titel: string }[] = [
     id: 'demo-bauhof',
     titel: 'Rundfahrt ab Bauhof zurück zum Bauhof (Ausschnitte A–C, erster GPS-Punkt spät, Aufzeichnung endet nach dem letzten Punkt, kurze Lücke, Straßen Verfahren 3)',
   },
+  {
+    id: 'demo-gesperrt',
+    titel: 'Gehsteig zu Fuß mit Vorlage, im Browser 4 Min. Handy gesperrt (Lücke mit Grund, entlang der Vorlage ergänzt, nicht gemessen)',
+  },
 ];
 
 /** Gefahrene Meter der Spur zwischen zwei Sekunden-Marken (wie der Server: Summe der Punktabstände je Teilstück) */
@@ -352,6 +356,30 @@ export function demoRun(id: string): Run | null {
     const f = simuliere(start, [0, 0], ORT_SCHRITTE.slice(0, 6), 13);
     ABSCHNITTE.set(id, f.abschnitte);
     return { ...BASIS, id, started_at: start, ended_at: f.endedAt, track: f.track, gaps: f.gaps, track_length_m: laenge(f.track) };
+  }
+  if (id === 'demo-gesperrt') {
+    // Gehsteig-Runde zu Fuß (5 km/h) im Browser am iPhone: nach 700 m Handy 4 Min. gesperrt — in der Zeit 100 m weiter
+    // um die Ecke gegangen. Lücke mit Grund 'hidden'; der Server wertet den Abschnitt als nicht befahren.
+    const start = '2026-12-11T06:30:00.000Z'; // 07:30 Uhr in Wien
+    const f = simuliere(start, [0, 0], [{ zu: [600, 0], kmh: 5 }, { zu: [600, 100], kmh: 5 }, { pause: 4 * 60, versatz: [-100, 200] }, { zu: [0, 300], kmh: 5 }], 23);
+    ABSCHNITTE.set(id, f.abschnitte);
+    const plan: LatLng[] = [[0, 0], [600, 0], [600, 300], [0, 300]].map(([x, y]) => ll(x, y));
+    const missed: LatLng[][] = [[[600, 100], [600, 300], [500, 300]].map(([x, y]) => ll(x, y))];
+    return {
+      ...BASIS,
+      id,
+      route_id: '00000000-0000-4000-8000-0000000000c1',
+      route_name: 'Gehsteig Ortskern',
+      started_at: start,
+      ended_at: f.endedAt,
+      track: f.track,
+      gaps: f.gaps.map(([a, b]): Gap => [a, b, 'hidden']),
+      planned_path: plan,
+      missed,
+      coverage_pct: 80,
+      missed_m: 300,
+      track_length_m: laenge(f.track),
+    };
   }
   return null;
 }

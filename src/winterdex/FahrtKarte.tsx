@@ -7,7 +7,8 @@ import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { ROUTE_COLORS, type LatLng } from './routes';
-import { fmtSpanne, infoZuPunkt, naechsterPunkt, type FahrtDaten, type ZeitMarke } from './fahrtZeit';
+import { fmtSpanne, grundText, infoZuPunkt, naechsterPunkt, type FahrtDaten, type ZeitMarke } from './fahrtZeit';
+import type { ErgaenzterWeg } from './lueckenWeg';
 
 // gleich wie aussendienst/Karte.tsx
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -30,6 +31,8 @@ export interface FahrtKarteProps {
   plan: LatLng[];
   stuecke: LatLng[][];
   missed: LatLng[][];
+  /** je Unterbrechung (Reihenfolge wie F.unterbrechungen) der Weg entlang der Vorlage — ergänzt, nicht gemessen */
+  wege?: (ErgaenzterWeg | null)[];
   marken: ZeitMarke[];
   zeitAn: boolean;
   startLabel: string | null;
@@ -44,6 +47,8 @@ export interface FahrtKarteProps {
 }
 
 type Box = [number, number, number, number];
+/** „350 m“ / „1,2 km“ (ergänzter Weg, auf 10 m gerundet — ist ohnehin nur ungefähr) */
+const fmtM = (m: number) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 const ueberlappt = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
 /** Meter je Bildschirm-Pixel an dieser Stelle */
@@ -76,7 +81,7 @@ export default function FahrtKarte(p: FahrtKarteProps) {
   // Karte + alle Linien einmal je Fahrt anlegen (die Eingaben sind in der FahrtAnsicht vorberechnet und gemerkt)
   useEffect(() => {
     if (!el.current) return;
-    const { F, plan, stuecke, missed, marken, zeitAn, startLabel, endeLabel, timeZone } = props.current;
+    const { F, plan, stuecke, missed, wege, marken, zeitAn, startLabel, endeLabel, timeZone } = props.current;
     const m = L.map(el.current, { zoomControl: true, attributionControl: true, scrollWheelZoom: false });
     map.current = m;
     // Mausrad erst nach Klick in die Karte — sonst bleibt beim Scrollen der Seite die Karte „hängen“
@@ -118,11 +123,17 @@ export default function FahrtKarte(p: FahrtKarteProps) {
       if (s.length >= 2) L.polyline(s, { color: ROUTE_COLORS.missed, weight: 5, dashArray: '8 6', interactive: false }).addTo(m);
     }
 
-    // Unterbrechungen: gelb gepunktete Verbindung + Pausen-Zeichen (Antippen/Maus: Uhrzeit)
-    for (const u of F.unterbrechungen) {
+    // Unterbrechungen: gelb gepunktete Verbindung + Pausen-Zeichen (Antippen/Maus: Uhrzeit). Mit Vorlage, wenn es passt,
+    // entlang der Vorlage (wahrscheinlicher Weg, ergänzt, nicht gemessen — lueckenWeg.ts), sonst gerade wie bisher.
+    F.unterbrechungen.forEach((u, k) => {
       const zeit = zeitAn && Number.isFinite(u.von) && Number.isFinite(u.bis) ? fmtSpanne(u.von, u.bis, timeZone) : '';
-      const text = `Unterbrechung${zeit ? ` ${zeit} Uhr` : ''} — Pause oder kein GPS, nicht als gefahren gewertet`;
-      if (u.ab && u.an) L.polyline([u.ab, u.an], { color: PAUSE, weight: 3, dashArray: '2 7', opacity: 0.95, interactive: false }).addTo(m);
+      const weg = wege?.[k] ?? null;
+      const warum = u.grund ? `nicht aufgezeichnet (${grundText(u.grund)})` : 'Pause oder kein GPS';
+      const text = `Unterbrechung${zeit ? ` ${zeit} Uhr` : ''} — ${warum}, nicht als gefahren gewertet${
+        weg ? `. Gepunktet entlang der Vorlage (ca. ${fmtM(weg.m)}): wahrscheinlicher Weg, ergänzt, nicht gemessen` : ''
+      }`;
+      if (weg) L.polyline(weg.punkte, { color: PAUSE, weight: 3.5, dashArray: '2 7', opacity: 0.95, interactive: false }).addTo(m);
+      else if (u.ab && u.an) L.polyline([u.ab, u.an], { color: PAUSE, weight: 3, dashArray: '2 7', opacity: 0.95, interactive: false }).addTo(m);
       const at = u.ab ?? u.an;
       if (at) {
         L.marker(at, {
@@ -133,7 +144,7 @@ export default function FahrtKarte(p: FahrtKarteProps) {
           .bindTooltip(text, { direction: 'top', offset: [0, -10], className: 'fk-tip' })
           .addTo(m);
       }
-    }
+    });
 
     // Start / Ende — mit Uhrzeit als feste Beschriftung
     const first = stuecke.find((s) => s.length)?.[0] ?? (plan.length ? plan[0] : null);
@@ -274,7 +285,7 @@ export default function FahrtKarte(p: FahrtKarteProps) {
       hover.current = null;
       cur.current = null;
     };
-  }, [p.F, p.plan, p.stuecke, p.missed, p.marken, p.zeitAn, p.startLabel, p.endeLabel, p.timeZone]);
+  }, [p.F, p.plan, p.stuecke, p.missed, p.wege, p.marken, p.zeitAn, p.startLabel, p.endeLabel, p.timeZone]);
 
   // Punkt des Zeit-Reglers (bzw. der angetippten Stelle)
   useEffect(() => {

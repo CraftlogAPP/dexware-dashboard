@@ -58,6 +58,14 @@ export function Vorschau() {
         <KundenLinkVorschau params={params} />
       </Suspense>
     );
+  // WinterDex Schadenfall-Akte + Winterdienst-Plan (PDF): …&seite=schadenfall-akte[&zustand=voll|leer|gratis|fehlt][&teil=pdf] · …&seite=winterdienst-plan
+  // · …&seite=kein-einsatz[&teil=pdf] („Heute kein Einsatz nötig“)
+  if (params.get('app') === 'winterdex' && ['schadenfall-akte', 'winterdienst-plan', 'kein-einsatz'].includes(params.get('seite') ?? ''))
+    return (
+      <Suspense fallback={null}>
+        <AkteVorschau params={params} />
+      </Suspense>
+    );
   // Laufzettel (intern pinndex) hat einen eigenen Beispieldaten-Bereich (Pinnwand live, alle Seiten bedienbar)
   if (params.get('app') === 'pinndex' || params.get('app') === 'laufzettel') {
     const rolle = params.get('rolle');
@@ -71,6 +79,7 @@ const WetterVorschau = lazy(() => import('./WetterVorschau').then((m) => ({ defa
 const MorgenVorschau = lazy(() => import('./MorgenVorschau').then((m) => ({ default: m.MorgenVorschau })));
 const MitteilungenVorschau = lazy(() => import('./MitteilungenVorschau').then((m) => ({ default: m.MitteilungenVorschau })));
 const KundenLinkVorschau = lazy(() => import('./KundenLinkVorschau').then((m) => ({ default: m.KundenLinkVorschau })));
+const AkteVorschau = lazy(() => import('./AkteVorschau').then((m) => ({ default: m.AkteVorschau })));
 const TYP_BEISPIEL: Record<string, { name: string; email: string }> = {
   gemeinde: { name: 'Marktgemeinde Musterdorf', email: 'bauhof@musterdorf.gv.at' },
   galabau: { name: 'Huber Garten- und Landschaftsbau', email: 'office@huber-garten.example' },

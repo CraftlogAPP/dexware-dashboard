@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { BookOpen, Building2, CreditCard, FileDown, Gift, LayoutDashboard, Link2, MessageSquare, Monitor, Route as RouteIcon, Snowflake, Sprout, Truck, Users } from 'lucide-react';
+import { BookOpen, Building2, CreditCard, FileDown, FileSearch, Gift, LayoutDashboard, Link2, MessageSquare, Monitor, Route as RouteIcon, Snowflake, Sprout, Truck, Users } from 'lucide-react';
 import type { AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
 import { ErrorBoundary } from '../components/ErrorBoundary';
@@ -38,6 +38,7 @@ import { GratisBanner } from './GratisHinweise';
 import { MitteilungenProvider, MitteilungsGlocke } from './MitteilungsCenter';
 import { MitteilungenSeite } from './pages/Mitteilungen';
 import { KundenLinks } from './pages/KundenLinks';
+import { SchadenfallAkte } from './pages/SchadenfallAkte';
 
 // Abmelde-Rückfrage auf ALLEN WinterDex-Seiten (auch im Dashboard), nicht nur im Außendienst: wartende Einsätze und
 // Fahrten, angefangene Einsätze und eine unterbrochene Aufzeichnung liegen nur auf diesem Gerät.
@@ -127,6 +128,8 @@ export function WinterdexArea({ app }: { app: AppConfig }) {
                 {/* Monatsrückblick (02.12.2026): Bild je Monat, PNG zum Herunterladen — Link auf der Übersicht */}
                 <Route path="rueckblick" element={<Rueckblick />} />
                 <Route path="kunden-links" element={<KundenLinks />} />
+                {/* Schadenfall-Akte (Dezember 2026): alles zu einem Zeitpunkt an einem Objekt als PDF — Inhaber/Verwalter */}
+                <Route path="schadenfall-akte" element={<SchadenfallAkte />} />
                 {/* eine Mitteilung öffnet sich als Box über der Seite (MitteilungsCenter.tsx) — keine eigene Detail-Adresse */}
                 <Route path="mitteilungen" element={<MitteilungenSeite />} />
                 <Route path="abo" element={<AboPage />} />
@@ -292,6 +295,9 @@ function Shell() {
         <NavLink to={`${base}/bericht`}><FileDown className="i" aria-hidden /> Nachweis-PDF</NavLink>
         {(data?.role === 'owner' || data?.role === 'admin') && (
           <NavLink to={`${base}/kunden-links`}><Link2 className="i" aria-hidden /> Kunden-Links</NavLink>
+        )}
+        {(data?.role === 'owner' || data?.role === 'admin') && (
+          <NavLink to={`${base}/schadenfall-akte`}><FileSearch className="i" aria-hidden /> Schadenfall-Akte</NavLink>
         )}
         <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
         {(dank.data === true || pathname.startsWith(`${base}/dankeschoen`)) && (

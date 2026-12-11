@@ -9,7 +9,7 @@
 // nutzen dieselben Werte. Einmal je Fahrt vorbereiten (fahrtDaten), danach sind alle Abfragen billig:
 // Position zu einer Uhrzeit = Binärsuche, nächster Punkt = Raster-Suche. Getestet: tests/fahrt-zeit.test.mjs.
 
-import type { LatLng, Track } from './routes';
+import type { GapGrund, LatLng, Track } from './routes';
 
 /** Meter je Grad Breite (gleiche Näherung wie die Kartenskizze). */
 const M_PRO_GRAD = 111195;
@@ -32,6 +32,16 @@ export interface Unterbrechung {
   dM: number;
   /** aus einer vermerkten Unterbrechung (route_run.gaps) — nicht nur ein Wechsel des Teilstücks */
   vermerkt: boolean;
+  /** Grund aus dem 3. Feld der vermerkten Unterbrechung (nur Browser-Fahrten ab 12/2026), sonst undefined */
+  grund?: GapGrund;
+}
+
+/**
+ * Grund einer Unterbrechung als Text (Zeitleiste, Karte, PDF, Fahrt-Detail). Ohne vermerkten Grund (App-Fahrten, ältere
+ * Fahrten) bleibt es beim bisherigen „Pause oder kein GPS“.
+ */
+export function grundText(grund: GapGrund | undefined): string {
+  return grund === 'hidden' ? 'Handy gesperrt oder WinterDex nicht im Vordergrund' : grund === 'gps' ? 'kein GPS-Empfang' : 'Pause oder kein GPS';
 }
 
 export interface Stillstand {
@@ -110,6 +120,8 @@ export interface ZeitZeile {
   dM: number;
   art: 'start' | 'erste' | 'fahrt' | 'steht' | 'letzte' | 'luecke' | 'ende';
   text: string;
+  /** nur art 'luecke': vermerkter Grund (Browser ab 12/2026) */
+  grund?: GapGrund;
 }
 
 // ---------------------------------------------------------------- Anzeige
@@ -201,7 +213,7 @@ export function fahrtDaten(
   track: Track | null | undefined,
   startedAt: string | null | undefined,
   endedAt?: string | null,
-  gaps?: readonly (readonly [string, string])[] | null,
+  gaps?: readonly (readonly [string, string, GapGrund?])[] | null,
 ): FahrtDaten {
   // Daten aus der Datenbank nie blind trauen: kaputte Teilstücke/Punkte überspringen statt abzustürzen
   const segs = (Array.isArray(track) ? track : []).filter((s) => Array.isArray(s));
@@ -258,7 +270,7 @@ export function fahrtDaten(
   // vermerkte Unterbrechungen (ms), sortiert; ungültige/verdrehte weglassen
   const luecken = (Array.isArray(gaps) ? gaps : [])
     .filter((g) => Array.isArray(g))
-    .map((g) => [parseMs(g[0]), parseMs(g[1])] as [number, number])
+    .map((g) => [parseMs(g[0]), parseMs(g[1]), g[2] === 'hidden' || g[2] === 'gps' ? g[2] : undefined] as [number, number, GapGrund | undefined])
     .filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b) && b > a)
     .sort((p, q) => p[0] - q[0]);
 
@@ -307,15 +319,19 @@ export function fahrtDaten(
     let uv = t[e];
     let ub = t[a];
     let vermerkt = false;
+    // Grund nur, wenn alle passenden vermerkten Unterbrechungen denselben nennen (sonst allgemeiner Text)
+    let grund: GapGrund | undefined;
     if (mitZeit) {
       // Zeiten der passenden vermerkten Unterbrechung(en): frühester Beginn, spätestes Ende
       let pv = Infinity;
       let pb = -Infinity;
-      luecken.forEach(([ga, gb], gi) => {
+      let gruende = 0;
+      luecken.forEach(([ga, gb, gg], gi) => {
         if (ga < t[a] && gb > t[e]) {
           benutzt.add(gi);
           pv = Math.min(pv, ga);
           pb = Math.max(pb, gb);
+          grund = gruende++ === 0 || grund === gg ? gg : undefined;
         }
       });
       if (pv < pb) {
@@ -332,10 +348,10 @@ export function fahrtDaten(
         vermerkt = true;
       }
     }
-    unterbrechungen.push({ von: uv, bis: ub, vermerkt, ab: [lat[e], lng[e]], an: [lat[a], lng[a]], dM: d[e] });
+    unterbrechungen.push({ von: uv, bis: ub, vermerkt, ab: [lat[e], lng[e]], an: [lat[a], lng[a]], dM: d[e], ...(vermerkt && grund ? { grund } : {}) });
   }
   if (mitZeit) {
-    luecken.forEach(([ga, gb], gi) => {
+    luecken.forEach(([ga, gb, gg], gi) => {
       if (benutzt.has(gi)) return;
       // Position davor (letzter Punkt bis ga) und danach (erster ab gb)
       const vor = letzterBis(t, n, ga);
@@ -347,6 +363,7 @@ export function fahrtDaten(
         an: nach >= 0 ? [lat[nach], lng[nach]] : null,
         dM: vor >= 0 ? d[vor] : 0,
         vermerkt: true,
+        ...(gg ? { grund: gg } : {}),
       });
     });
   }
@@ -705,7 +722,11 @@ export function zeitleiste(F: FahrtDaten, opts: { schrittMin?: number } = {}): Z
       bis: u.bis,
       dM: u.dM,
       art: 'luecke',
-      text: 'Unterbrechung (Pause oder kein GPS) – nicht als gefahren gewertet',
+      // mit vermerktem Grund (Browser): „Nicht aufgezeichnet (Handy gesperrt …)“, sonst wie bisher
+      text: u.grund
+        ? `Nicht aufgezeichnet (${grundText(u.grund)}) – nicht als gefahren gewertet`
+        : 'Unterbrechung (Pause oder kein GPS) – nicht als gefahren gewertet',
+      ...(u.grund ? { grund: u.grund } : {}),
     });
   }
   zeilen.push({ t: ende, dM: gesamt, art: 'ende', text: 'Ende' });
@@ -728,12 +749,17 @@ const rang = (a: ZeitZeile['art']) => ['start', 'erste', 'fahrt', 'steht', 'letz
 /**
  * Vermerkte Unterbrechungen mit denselben (auf die Punkte begrenzten) Grenzen wie die Zeitleiste — für die Zeile
  * „Unterbrechungen der Aufzeichnung“ (App und PDF). null = ohne Punkt-Zeiten (dann die rohen gaps nehmen).
+ * Ein vermerkter Grund kommt als 3. Feld mit (sonst nur [von, bis] wie bisher).
  */
-export function unterbrechungsSpannen(F: FahrtDaten | null | undefined): [string, string][] | null {
+export function unterbrechungsSpannen(F: FahrtDaten | null | undefined): [string, string, GapGrund?][] | null {
   if (!F || !F.mitZeit) return null;
   return F.unterbrechungen
     .filter((u) => u.vermerkt && Number.isFinite(u.von) && Number.isFinite(u.bis) && u.bis > u.von)
-    .map((u) => [new Date(u.von).toISOString(), new Date(u.bis).toISOString()] as [string, string]);
+    .map((u): [string, string, GapGrund?] =>
+      u.grund
+        ? [new Date(u.von).toISOString(), new Date(u.bis).toISOString(), u.grund]
+        : [new Date(u.von).toISOString(), new Date(u.bis).toISOString()],
+    );
 }
 
 // ---------------------------------------------------------------- Vereinfachen fürs Zeichnen
@@ -1084,7 +1110,8 @@ export function infoZuZeit(F: FahrtDaten, ms: number, timeZone?: string): (Info 
   if (p.art === 'luecke') {
     const u = p.luecke;
     const span = u && Number.isFinite(u.von) && Number.isFinite(u.bis) ? `${fmtSpanne(u.von, u.bis, timeZone)} Uhr: ` : '';
-    return { ...ort, titel: `${uhr} · Unterbrechung`, zusatz: `${span}Pause oder kein GPS — nicht als gefahren gewertet` };
+    const warum = u?.grund ? `nicht aufgezeichnet (${grundText(u.grund)})` : 'Pause oder kein GPS';
+    return { ...ort, titel: `${uhr} · Unterbrechung`, zusatz: `${span}${warum} — nicht als gefahren gewertet` };
   }
   if (p.art === 'vorher') return { ...ort, titel: `${uhr} · noch keine genaue GPS-Position` };
   return { ...ort, titel: `${uhr} · Aufzeichnung beendet`, zusatz: `${fmtKm(p.dM)} gefahren` };

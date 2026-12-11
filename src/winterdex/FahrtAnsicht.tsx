@@ -4,7 +4,8 @@
 // nie eine leere Seite. Alle Rechnungen einmal je Fahrt (useMemo), nicht bei jedem Render.
 import { Component, lazy, Suspense, useCallback, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { RouteSketch } from './RouteSketch';
-import { ROUTE_COLORS, type LatLng, type Track } from './routes';
+import { ROUTE_COLORS, type Gap, type LatLng, type Track } from './routes';
+import { ergaenzteWege } from './lueckenWeg';
 import {
   fahrtDaten,
   fmtKm,
@@ -41,7 +42,7 @@ export interface FahrtAnsichtProps {
   plan?: LatLng[] | null;
   track?: Track | null;
   missed?: LatLng[][] | null;
-  gaps?: [string, string][] | null;
+  gaps?: Gap[] | null;
   startedAt?: string | null;
   endedAt?: string | null;
   label: string;
@@ -115,6 +116,8 @@ function Ansicht(props: FahrtAnsichtProps) {
       plan: glatteLinie(plan),
       stuecke: spurStuecke(F),
       missed: (Array.isArray(missed) ? missed : []).map((s) => glatteLinie(s)).filter((s) => s.length >= 2),
+      // Unterbrechungen entlang der Vorlage (wahrscheinlicher Weg, ergänzt, nicht gemessen — lueckenWeg.ts)
+      wege: Array.isArray(plan) ? ergaenzteWege(F, plan) : F.unterbrechungen.map(() => null),
     };
   }, [F, zeitAn, plan, missed, tz]);
 
@@ -209,6 +212,7 @@ function Ansicht(props: FahrtAnsichtProps) {
               plan={d.plan}
               stuecke={d.stuecke}
               missed={d.missed}
+              wege={d.wege}
               marken={d.marken}
               zeitAn={zeitAn}
               startLabel={startLabel}
@@ -239,6 +243,7 @@ function Ansicht(props: FahrtAnsichtProps) {
             {F.unterbrechungen.length > 0 && (
               <span>
                 <i className="fk-leg-punkte" /> Unterbrechung
+                {d.wege.some(Boolean) ? ' (entlang der Vorlage: wahrscheinlicher Weg, ergänzt, nicht gemessen)' : ''}
               </span>
             )}
             {d.marken.length > 0 && <span>● 09:45 = Uhrzeit dort</span>}

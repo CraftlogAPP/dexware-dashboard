@@ -9,7 +9,7 @@
 // heute_nacht liefert keine Wahrscheinlichkeit, nur die Stufe je Stunde (Regeln im Worker risiko.ts ampelStunde).
 // Daten und Regeln: heuteNachtDaten.ts (Sichtbarkeit entscheidet der Server über karte_live; Pro-Teile nur, wenn der Server sie
 // schickt). HeuteNachtKarte ist rein (Beispieldaten-Vorschau /vorschau?app=winterdex&seite=wetter).
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Link } from 'react-router-dom';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
@@ -105,6 +105,21 @@ import {
 import { ladeGeraete, type GuideGeraete } from './wetterGuide';
 import { KARTE_ANKER } from './mitteilungenDaten';
 import { useStreumittelAus } from './einsatz/useStreumittel';
+import { useAppAuthOptional } from '../auth/AppAuthContext';
+import {
+  browserUmgebung,
+  ladeStandortWetter,
+  standortAnzeige,
+  standortErsatz,
+  STANDORT_FEHLER,
+  STANDORT_FRAGE,
+  STANDORT_KEINE_POSITION,
+  STANDORT_KNOPF,
+  STANDORT_NICHT_DA,
+  STANDORT_TITEL,
+  STANDORT_VERWEIGERT,
+  type StandortWetterStand,
+} from './standortWetterDaten';
 
 export interface HnLinks {
   objekte: string;
@@ -162,7 +177,9 @@ export function HeuteNacht({
   }
   if (!d) return null;
   const offline = ladung.art === 'fehler' && ladung.alt ? ladung.alt.abgerufen : null;
-  if (!hnSichtbar(d, jetzt, tz, darf, offline ?? jetzt)) return null;
+  if (!hnSichtbar(d, jetzt, tz, darf, offline ?? jetzt))
+    // Wetter ohne Objekt (Alex 11.12.2026): kennt der Server noch keinen Ort, das Wetter am Standort dieses Geräts statt nichts
+    return standortErsatz(d, jetzt, tz, darf) ? <StandortWetterKarte tz={tz} /> : null;
   return (
     <>
       {davor?.(d)}
@@ -234,6 +251,97 @@ const OHNE_EINSCHAETZUNG = 'Noch keine Glätte-Einschätzung – Wetterlage bitt
  * Karte ohne Werte (Abruf gescheitert, erster Wetter-Lauf steht aus, nur Objekte ohne Standort): gleicher Kopf wie sonst
  * („?“ + „Glätte unbekannt“, Pegel gestrichelt), darunter eine ruhige Zeile mit Symbol — nie eine leere oder halbe Karte.
  */
+/**
+ * „Wetter an deinem Standort“ (11.12.2026) — an Stelle der Karte, solange der Server noch keinen Ort des Betriebs kennt.
+ * Fragt die Ortung nur nach Klick; mit schon erteilter Erlaubnis lädt sie selbst (beim Öffnen, alle 10 Min. und beim
+ * Zurückkehren in den Tab; Ergebnis 30 Min. gemerkt). Ohne Wetter-Dienst (Beispieldaten): nichts.
+ */
+function StandortWetterKarte({ tz }: { tz: string }) {
+  const cfg = useAppAuthOptional()?.app.backend;
+  const [stand, setStand] = useState<StandortWetterStand | null>(null);
+  const [laeuft, setLaeuft] = useState(false);
+  const lauf = useRef(0);
+  const laden = useCallback(
+    (opts: { fragen?: boolean; frisch?: boolean } = {}) => {
+      const nr = ++lauf.current;
+      setLaeuft(true);
+      void ladeStandortWetter(browserUmgebung(cfg), opts)
+        .catch((): StandortWetterStand => ({ art: 'fehler' }))
+        .then((s) => {
+          if (nr !== lauf.current) return; // ein späterer Klick hat schon neu geladen
+          setStand(s);
+          setLaeuft(false);
+        });
+    },
+    [cfg],
+  );
+  const still = useCallback(() => laden(), [laden]);
+  useEffect(still, [still]);
+  useLiveRefresh([still], 10 * 60_000);
+  if (!stand || stand.art === 'aus') return null;
+  if (stand.art === 'daten') {
+    const a = standortAnzeige(stand.d, stand.alt, tz);
+    const amp = ampelAnzeige(a.ampel);
+    return (
+      <section id={KARTE_ANKER} className={`card hn ${amp.klasse}`} aria-label={`${STANDORT_TITEL}: ${a.wort}`}>
+        <div className="hn-kopf">
+          <Plakette klasse={amp.klasse} />
+          <div className="hn-kopf-text">
+            <h2>{STANDORT_TITEL}</h2>
+            <p className={`hn-stufe ${amp.klasse}`}>
+              <span>{a.wort}</span>
+              <Pegel klasse={amp.klasse} />
+            </p>
+          </div>
+        </div>
+        {a.zustand && (
+          <p className="hn-zustand" role="status">
+            <WifiOff className="i" aria-hidden />
+            <span>{a.zustand}</span>
+          </p>
+        )}
+        {a.grund && <p className="hn-lage">{a.grund}</p>}
+        {a.werte && (
+          <ul className="hn-infos">
+            <Info icon={Thermometer}>{a.werte}</Info>
+          </ul>
+        )}
+        <p className="hn-fuss">{a.fuss}</p>
+      </section>
+    );
+  }
+  const satz = {
+    frage: STANDORT_FRAGE,
+    verweigert: STANDORT_VERWEIGERT,
+    nicht_da: STANDORT_NICHT_DA,
+    keine_position: STANDORT_KEINE_POSITION,
+    fehler: STANDORT_FEHLER,
+  }[stand.art];
+  const knopf =
+    stand.art === 'frage'
+      ? { text: STANDORT_KNOPF, opts: { fragen: true } }
+      : stand.art === 'keine_position' || stand.art === 'fehler'
+        ? { text: 'Erneut versuchen', opts: { frisch: true } }
+        : null;
+  return (
+    <KarteOhneWerte
+      titel={STANDORT_TITEL}
+      icon={MapPin}
+      text={satz}
+      kinder={
+        knopf && (
+          <p style={{ margin: '10px 0 0' }}>
+            <button type="button" className="btn small" disabled={laeuft} onClick={() => laden(knopf.opts)}>
+              <MapPin className="i" aria-hidden />
+              {laeuft ? 'Wird geladen …' : knopf.text}
+            </button>
+          </p>
+        )
+      }
+    />
+  );
+}
+
 export function KarteOhneWerte({
   titel,
   icon: I,

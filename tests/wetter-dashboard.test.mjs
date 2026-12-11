@@ -731,7 +731,9 @@ console.log('\n[10] Quelltext-Wächter');
     kundenOrte('Fahrt nach Testdorf (Ortsteil)', new Set([pruefsumme('Testdorf')])).join() === 'testdorf' && kundenOrte('Musterhausen, Beispielstadt, Musterstadt').length === 0);
   const karte = lies('src/winterdex/HeuteNacht.tsx');
   check('Karte: Ereignisse nur, wenn der Server sie schickt (Pro)', /d\.ereignisse && d\.ereignisse\.length > 0/.test(karte));
-  check('Karte: Sichtbarkeit nur über hnSichtbar (karte_live vom Server)', /if \(!hnSichtbar\(d, jetzt, tz, darf, offline \?\? jetzt\)\) return null;/.test(karte));
+  // Wetter ohne Objekt (11.12.2026): wo die Karte nicht sichtbar ist, höchstens das Wetter am Standort (tests/standort-wetter)
+  check('Karte: Sichtbarkeit nur über hnSichtbar (karte_live vom Server)',
+    /if \(!hnSichtbar\(d, jetzt, tz, darf, offline \?\? jetzt\)\)\s*(\/\/[^\n]*\n\s*)?return standortErsatz\(d, jetzt, tz, darf\) \? <StandortWetterKarte tz=\{tz\} \/> : null;/.test(karte));
   // Ausnahme (Mitteilungen 26.11., Vertrag v2): „Zur Karte“ aus der Box einer Mitteilung öffnet die Karte immer
   check('Karte: Ampel, Aufklappen und Morgen-Satz aus EINER Rechnung (kartenKopf) — kein eigenes ampel_gesamt im Kopf; aufgeklappt sonst nur über „Zur Karte“',
     /const \{ m, amp, gefahr, kopf \} = kartenKopf\(d, jetzt, tz, offlineSeit \?\? jetzt\);/.test(karte) && /const auf = offen \?\? \(aufklappen \? true : gefahr && !eingeklappt\);/.test(karte) && !/ampelAnzeige\(d\.ampel_gesamt/.test(karte));

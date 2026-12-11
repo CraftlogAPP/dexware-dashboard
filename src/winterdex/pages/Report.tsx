@@ -8,6 +8,8 @@ import { LoadGuard, useAsync } from '../../components/ui';
 import { addMonthsLocalISO, fmtDate, parseLocalDate, todayLocalISO, toInputDate } from '../../lib/format';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { buildReportHtml } from '../report';
+import { ladeKeinEinsatz, lageZeilenAus } from '../keinEinsatz';
+import { nachweisZone } from '../nachweisZeit';
 import { fetchOrgPro, withWatermark } from '../pro';
 import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
 import type { Property } from '../types';
@@ -53,14 +55,20 @@ export function Report() {
       const toDate = parseLocalDate(to);
       // Fenster sofort öffnen (im Klick), Daten danach laden — sonst blockt der Browser das Pop-up
       const opened = await openReportWindowAfter(async () => {
-        const [ops, pro] = await Promise.all([
+        // Zeitraum wie die Einsätze (fetchOperationsForReport: bis Tagesende)
+        const bisEnde = new Date(toDate);
+        bisEnde.setHours(23, 59, 59, 999);
+        const [ops, pro, lage] = await Promise.all([
           fetchOperationsForReport(client, propertyId, fromDate, toDate),
           fetchOrgPro(client),
+          // „Heute kein Einsatz nötig“ der Leitung (graue Zeilen) — wirft nie; ohne Server-Teil 2 nichts
+          ladeKeinEinsatz(client, orgCtx.org.id, fromDate.getTime(), bisEnde.getTime()),
         ]);
         // Wetterverlauf je Einsatz (nur Pro — der Server entscheidet je Einsatz); höchstens 15 s, das PDF entsteht immer
         const wetter = wetterMap(await ladeWetterMitFrist(client, 'operation', ops.map((o) => o.id)));
         const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;
-        return withWatermark(buildReportHtml(orgCtx.org, property, ops, periodLabel, wetter), pro);
+        const lagen = lageZeilenAus(lage, property.id, nachweisZone(orgCtx.org.land));
+        return withWatermark(buildReportHtml(orgCtx.org, property, ops, periodLabel, wetter, lagen), pro);
       });
       if (!opened) {
         setError(

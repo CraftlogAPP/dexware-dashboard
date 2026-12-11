@@ -19,15 +19,19 @@ let gpsProof: boolean | null = null;
 let nachtragCol: boolean | null = null;
 // Ausführung Hand/Gerät/Fahrzeug (NACHTRAG-AUSFUEHRUNG-2026-12-03.sql) — wie „nachgetragen“ nur mitladen, wenn die Spalte da ist
 let ausfCol: boolean | null = null;
+// Zustand vor Ort (NACHTRAG-BEWEISKRAFT-2026-12-11) — ebenso nur mitladen, wenn die Spalte da ist
+let zustandCol: boolean | null = null;
 async function opCols(sb: SupabaseClient): Promise<string> {
-  const [proof, nachtrag, ausf] = await Promise.all([
+  const [proof, nachtrag, ausf, zustand] = await Promise.all([
     gpsProof === null ? columnExists(sb, 'operation', 'entry_hash') : gpsProof,
     nachtragCol === null ? columnExists(sb, 'operation', 'nachgetragen') : nachtragCol,
     ausfuehrungSpalte(sb),
+    zustandCol === null ? columnExists(sb, 'operation', 'zustand') : zustandCol,
   ]);
   if (gpsProof === null) gpsProof = proof !== false; // wie bisher: nur „Spalte fehlt“ schaltet ab
   nachtragCol = nachtrag; // unklar (Netz) → diesmal ohne, beim nächsten Mal erneut fragen
-  return `${gpsProof ? `${OPERATION_COLS}, ${GPS_PROOF_COLS}` : OPERATION_COLS}${nachtrag ? ', nachgetragen' : ''}${ausf ? ', ausfuehrung' : ''}`;
+  zustandCol = zustand;
+  return `${gpsProof ? `${OPERATION_COLS}, ${GPS_PROOF_COLS}` : OPERATION_COLS}${nachtrag ? ', nachgetragen' : ''}${ausf ? ', ausfuehrung' : ''}${zustand ? ', zustand' : ''}`;
 }
 
 /**

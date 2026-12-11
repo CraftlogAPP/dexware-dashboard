@@ -515,7 +515,7 @@ export const APPS: AppConfig[] = [
     // Wie die App (TeamScreen + tarif-abgleich.sql): Pro = nur Inhaber, Team 3/5/10 = 2/4/9 weitere Monteure
     teamSeats: {
       tiers: 'Team 3, Team 5 oder Team 10 (2, 4 bzw. 9 weitere Monteure)',
-      solo: 'Pro gilt für dich allein — jeder weitere Monteur höchstens 4,99 € im Monat',
+      solo: 'Pro gilt für dich allein — jeder weitere Monteur höchstens 2,50 € im Monat',
       seatsWord: 'Plätzen für weitere Monteure',
       fallbackLimit: 0,
     },

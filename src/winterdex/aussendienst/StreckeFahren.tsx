@@ -8,7 +8,7 @@
 //   …?weiter=1                          unterbrochene Aufzeichnung fortsetzen/abschließen
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, CloudOff, MapPinOff, Play, Square, SunMedium, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, Check, CirclePause, CloudOff, MapPinOff, Play, Square, SunMedium, TriangleAlert } from 'lucide-react';
 import { useUnsavedGuard } from '../../components/ui';
 import { Modal } from '../../components/form';
 import { fmtTime } from '../../lib/format';
@@ -514,10 +514,19 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
             : g.state === 'unsupported'
               ? { tone: 'bad', dot: 'red', text: 'Dieser Browser kann keinen Standort ermitteln.' }
               : { tone: '', dot: 'amber', text: 'Warte auf GPS-Signal … (unter freiem Himmel geht es schneller)' };
-  const gapText = rec.data.gaps.map(([a, b]) => `${fmtTime(a).replace(' Uhr', '')}–${fmtTime(b).replace(' Uhr', '')}`).join(', ');
-  // Pause (Seite verlassen/gesperrt) oder GPS-Loch über 45 s — beides steht so im Nachweis (wie in der App)
+  // „07:38–07:42“; liegt beides in derselben Minute, nur „07:38“ (nicht „07:38–07:38“)
+  const spanne = (a: string, b: string) => {
+    const [von, bis] = [fmtTime(a).replace(' Uhr', ''), fmtTime(b).replace(' Uhr', '')];
+    return von === bis ? von : `${von}–${bis}`;
+  };
+  // Pause (Seite verlassen/gesperrt) oder GPS-Loch über 45 s — beides steht so im Nachweis (wie in der App), seit
+  // 12/2026 mit Grund (ältere, auf dem Gerät gesicherte Aufzeichnungen ohne Grund: wie bisher „Pause oder kein GPS“)
   const gapsN = rec.data.gaps.length;
-  const gapLine = `${gapsN === 1 ? '1 Unterbrechung' : `${gapsN} Unterbrechungen`} der Aufzeichnung (Pause oder kein GPS: ${gapText}) — wird im Nachweis vermerkt und nicht als gefahren gewertet.`;
+  const mitGrund = rec.data.gaps.some((g) => g[2]);
+  const gapText = rec.data.gaps
+    .map(([a, b, grund]) => `${spanne(a, b)}${grund === 'hidden' ? ' Bildschirm aus oder andere App' : grund === 'gps' ? ' kein GPS' : ''}`)
+    .join(', ');
+  const gapLine = `${gapsN === 1 ? '1 Unterbrechung' : `${gapsN} Unterbrechungen`} der Aufzeichnung (${mitGrund ? '' : 'Pause oder kein GPS: '}${gapText}) — wird im Nachweis vermerkt und nicht als gefahren gewertet.`;
 
   if (phase === 'finish') {
     return (
@@ -626,6 +635,27 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   );
 
   if (recording) {
+    // Zurück nach einer Pause (Handy gesperrt, andere App, Seite neu geladen): deutlich sagen, dass und wie lange
+    // nichts aufgezeichnet wurde — bleibt stehen, bis „Verstanden“ (der Tipp holt gleich die Wachhalte-Sperre zurück).
+    const p = rec.pause;
+    const pauseHinweis = p && (
+      <div className="sr-alert sr-pause" role="alert">
+        <b>
+          <CirclePause className="i" aria-hidden /> Aufzeichnung war {fmtDur(Date.parse(p.bis) - Date.parse(p.von))} unterbrochen
+        </b>
+        <p>
+          {spanne(p.von, p.bis)} Uhr: Bildschirm aus oder andere App. In dieser Zeit wurde nichts aufgezeichnet — im
+          Nachweis steht sie als „nicht aufgezeichnet“, nicht als gefahren. Jetzt läuft die Aufzeichnung wieder.
+        </p>
+        <p>
+          {plan ? 'Rot markierte Abschnitte zählen noch nicht — bei Bedarf noch einmal abfahren. ' : ''}Bitte während der
+          Strecke nicht sperren und WinterDex offen lassen.
+        </p>
+        <button type="button" className="btn ez-big" onClick={rec.pauseGesehen}>
+          Verstanden
+        </button>
+      </div>
+    );
     // Fahrt-Ansicht (Handy in der Halterung): Kennzahlen oben, Skizze in der Höhe begrenzt, GPS-Status und
     // „Fahrt beenden“ in einer festen Leiste unten — hochkant auch unter Safaris Leisten, quer zweispaltig (index.css).
     return (
@@ -633,9 +663,15 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         <div className="sr-rec-head">
           <h1>{title}</h1>
           <p className="muted">Aufzeichnung läuft · seit {fmtTime(rec.data.startedAt)}</p>
+          {rec.awake === true && (
+            <p className="sr-wach">
+              <SunMedium className="i" aria-hidden /> Bildschirm bleibt während der Strecke an – bitte nicht sperren.
+            </p>
+          )}
         </div>
         <div className="sr-rec-map">{sketch}</div>
         <div className="sr-rec-side">
+          {pauseHinweis}
           {stats}
           {rec.awake === false && (
             <div className="sr-alert" role="alert">
@@ -668,9 +704,8 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
             Seite offen und Bildschirm an lassen (Handy in die Halterung) — der Browser kann im Hintergrund nicht
             aufzeichnen. Verlassen oder Sperren wird als Pause im Nachweis vermerkt.
             {rec.awake === true &&
-              (ios
-                ? ' Der Bildschirm sollte von selbst an bleiben; geht er trotzdem aus, die automatische Sperre auf „Nie“ stellen.'
-                : ' Der Bildschirm bleibt von selbst an.')}
+              ios &&
+              ' Geht der Bildschirm trotzdem aus, für die Fahrt die automatische Sperre auf „Nie“ stellen (Einstellungen → Anzeige & Helligkeit).'}
           </p>
         </div>
         {dialogs}

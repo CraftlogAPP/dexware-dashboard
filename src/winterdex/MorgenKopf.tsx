@@ -3,13 +3,15 @@
 // und klappen die offenen Objekte auf; Mitarbeiter springen in den Außendienst. Gleiche Regeln wie der Kopf der App.
 // Daten: heute_nacht (geteilt mit der Karte darunter — ein Abruf) und team_stand (wie die App; fehlt er, zählen die
 // Einsätze seit Mitternacht). MorgenKopfKarte ist rein (Vorschau /vorschau?app=winterdex&seite=morgen).
-// Darunter die Einsatz-Steuerung (06.12.2026) — sie nutzt denselben Team-Stand (laufende Anweisungen, Schalter).
+// Darunter die Einsatz-Steuerung (06.12.2026) — sie nutzt denselben Team-Stand (laufende Anweisungen, Schalter) — und für
+// Inhaber/Verwalter „Heute kein Einsatz nötig“ (11.12.2026, nur ohne angeordneten Einsatz).
 import { Link } from 'react-router-dom';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Coffee, Moon, Snowflake, Sun, Thermometer, Users } from 'lucide-react';
 import { useAsync, useLiveRefresh } from '../components/ui';
 import { ladeHeuteNachtGeteilt } from './heuteNachtDaten';
 import { EinsatzSteuerung, type SteuerObjekt } from './EinsatzSteuerung';
+import { KeinEinsatzKnopf } from './KeinEinsatzKnopf';
 import {
   KOPF_GRUSS,
   datumText,
@@ -193,6 +195,7 @@ export function MorgenKopf({
         onStandNeu={stand.refresh}
         onObjekteNeu={onObjekteNeu ?? (() => {})}
       />
+      <KeinEinsatzKnopf client={client} orgId={orgId} tz={tz} rolle={rolle} angeordnet={stand.loading || (stand.data?.ea?.length ?? 0) > 0} />
     </>
   );
 }
