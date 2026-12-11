@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDownUp, FileUp } from 'lucide-react';
+import { ArrowDownUp, FileDown, FileUp } from 'lucide-react';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import {
   fetchOperationMeta,
@@ -22,6 +22,9 @@ import type { DutyTimes, Property } from '../types';
 import { TourReihenfolge } from '../GratisHinweise';
 import { aufGratisAenderung } from '../gratisLage';
 import { hatTourSpalte } from '../tour';
+import { erstellePlanHtml } from '../akteDaten';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
+import { openReportWindowAfter } from '../../lib/print';
 
 interface Data {
   properties: Property[];
@@ -58,6 +61,23 @@ export function Properties() {
     await saveSheets(`WinterDex_Objekte_${todayLocalISO()}`, 'WinterDex Objektliste', propertySheets(org.org, properties));
   }
 
+  // Winterdienst-Plan (PDF): was hinterlegt ist, Stand heute — Inhaber und Verwalter (Team-Namen liest der Server nur für sie)
+  const [planBusy, setPlanBusy] = useState(false);
+  const [planFehler, setPlanFehler] = useState<string | null>(null);
+  async function planErstellen() {
+    if (!org) return;
+    setPlanBusy(true);
+    setPlanFehler(null);
+    try {
+      const ok = await openReportWindowAfter(() => erstellePlanHtml(client, org.org));
+      if (!ok) setPlanFehler('Der Browser hat das Berichtsfenster blockiert. Bitte Pop-ups für diese Seite erlauben und erneut versuchen.');
+    } catch (e) {
+      setPlanFehler(e instanceof Error ? e.message : String(e));
+    } finally {
+      setPlanBusy(false);
+    }
+  }
+
   return (
     <>
       <div className="section-head">
@@ -71,6 +91,16 @@ export function Properties() {
             onExport={exportExcel}
             title="Alle Objekte als Excel-Datei — lässt sich unter „Objekte importieren“ wieder einlesen"
           />
+          {isOwnerOrAdmin(org?.role) && (
+            <button
+              className="btn ghost"
+              disabled={planBusy}
+              onClick={() => void planErstellen()}
+              title="Objekte, Räumzeiten, Reihenfolge, Zuständige, Strecken, Team und Streumittel als PDF — Stand heute"
+            >
+              <FileDown className="i" aria-hidden /> {planBusy ? 'Plan wird erstellt …' : 'Winterdienst-Plan (PDF)'}
+            </button>
+          )}
           {tourMoeglich && (
             <button className="btn ghost" onClick={() => setTour(true)} title="Reihenfolge der Tour festlegen — gilt für das ganze Team">
               <ArrowDownUp className="i" aria-hidden /> Reihenfolge ändern
@@ -107,6 +137,7 @@ export function Properties() {
         Alle Liegenschaften mit Pflichtzeiten und letztem Einsatz.
         {!owner && ' Objekte anlegen und ändern kann nur der Inhaber des Betriebs.'}
       </p>
+      {planFehler && <div className="error-box">{planFehler}</div>}
 
       <LoadGuard state={state}>
         {({ properties, lastByProp }) =>
