@@ -220,7 +220,7 @@ teil('[6] PDF Winterdienst-Plan');
 // ------------------------------------------------------------------------------------------------------------------
 teil('[6r] Rechtlicher Rahmen je Land des Betriebs (Akte, Plan, Nachweis)');
 {
-  // allgemeiner Hinweis, keine Rechtsauskunft — AT: § 93 StVO / § 1319a ABGB; DE: § 823 BGB + Satzung der Gemeinde; CH: Art. 58 OR + kantonal/kommunal
+  // allgemeiner Hinweis, keine Rechtsauskunft — AT: § 93 StVO / § 1319a ABGB; DE: § 823 BGB + Straßenreinigungssatzung; CH: Art. 58 OR + kantonal/kommunal
   const pdfs = (land) => {
     const org = { ...B.BEISPIEL_ORG, land };
     return [
@@ -237,11 +237,11 @@ teil('[6r] Rechtlicher Rahmen je Land des Betriebs (Akte, Plan, Nachweis)');
   }
   const de = LEGAL_BASIS.DE;
   const ch = LEGAL_BASIS.CH;
-  check('6r-DE Verkehrssicherungspflicht (§ 823 BGB) + Satzung der Gemeinde, nichts aus Österreich',
-    /Verkehrssicherungspflicht \(§ 823 BGB\)/.test(de) && /Satzung der Gemeinde/.test(de) && !AT_WORTE.test(de) && pdfs('DE').every((h) => !AT_WORTE.test(h)));
-  check('6r-CH Werkeigentümerhaftung (Art. 58 OR) + kantonale und kommunale Vorschriften, nichts aus Österreich',
-    /Werkeigentümerhaftung \(Art\. 58 OR\)/.test(ch) && /kantonale und kommunale Vorschriften/.test(ch) && !AT_WORTE.test(ch) && pdfs('CH').every((h) => !AT_WORTE.test(h)));
-  check('6r-AT § 93 StVO + § 1319a ABGB', /§ 93 StVO/.test(LEGAL_BASIS.AT) && /§ 1319a ABGB/.test(LEGAL_BASIS.AT));
+  check('6r-DE allgemeine Verkehrssicherungspflicht (§ 823 BGB) + Straßenreinigungssatzung der Gemeinde, nichts aus Österreich',
+    /Allgemeine Verkehrssicherungspflicht \(§ 823 BGB\)/.test(de) && /Straßenreinigungssatzung der Gemeinde/.test(de) && !AT_WORTE.test(de) && pdfs('DE').every((h) => !AT_WORTE.test(h)));
+  check('6r-CH Werkeigentümerhaftung (Art. 58 OR) + kantonale und kommunale Vorschriften, nichts aus Österreich oder Deutschland',
+    /Werkeigentümerhaftung \(Art\. 58 OR\)/.test(ch) && /kantonale und kommunale Vorschriften/.test(ch) && !/BGB|Satzung/.test(ch) && !AT_WORTE.test(ch) && pdfs('CH').every((h) => !AT_WORTE.test(h)));
+  check('6r-AT wie bisher: § 93 StVO + § 1319a ABGB', LEGAL_BASIS.AT === 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Für Gehsteige und Gehwege im Ortsgebiet gilt § 93 StVO (6–22 Uhr, Einschränkung durch Verordnung möglich); für andere Flächen Vertrag bzw. § 1319a ABGB. Maßgeblich ist der Einzelfall.');
   check('6r alle: „allgemeiner Hinweis, keine Rechtsauskunft“ + „Maßgeblich ist der Einzelfall“, kein Garantie-Wort',
     ['AT', 'DE', 'CH'].every((l) => /^Rechtlicher Rahmen \(allgemeiner Hinweis, keine Rechtsauskunft\): /.test(LEGAL_BASIS[l]) && /Maßgeblich ist der Einzelfall\.$/.test(LEGAL_BASIS[l]) && !VERBOTEN.test(LEGAL_BASIS[l])));
   check('6r Kasten kommt aus LEGAL_BASIS[land] (kein fester Text in Akte/Plan/Nachweis)',

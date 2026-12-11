@@ -148,11 +148,12 @@ export const LAND_LABELS: Record<Org['land'], string> = {
   CH: 'Schweiz',
 };
 
-// Rechtlicher Rahmen je Land (Rechts-Check 09.12.2026 H3/H4) — wortgleich mit der App (mobile/src/pdf/report.ts LEGAL_BASIS,
-// Zweig fix/recht-2026-12-09). Nachweis, Schadenfall-Akte und Winterdienst-Plan nehmen immer das Land des Betriebs.
+// Rechtlicher Rahmen je Land (Rechts-Check 09.12.2026 H3/H4; DE am 11.12. um die Straßenreinigungssatzung ergänzt) —
+// App (mobile/src/pdf/report.ts LEGAL_BASIS) beim nächsten Bau angleichen. Nachweis, Schadenfall-Akte und
+// Winterdienst-Plan nehmen immer das Land des Betriebs.
 // Allgemeiner Hinweis, passt auf jede Fläche; keine Aussage zur Beweislast.
 export const LEGAL_BASIS: Record<Org['land'], string> = {
-  DE: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Verkehrssicherungspflicht (§ 823 BGB); Einzelheiten regeln Landesrecht, Satzung der Gemeinde und Verträge. Maßgeblich ist der Einzelfall.',
+  DE: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Allgemeine Verkehrssicherungspflicht (§ 823 BGB); Einzelheiten regeln die Straßenreinigungssatzung der Gemeinde (in manchen Ländern Verordnung oder Landesgesetz) und Verträge. Maßgeblich ist der Einzelfall.',
   AT: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Für Gehsteige und Gehwege im Ortsgebiet gilt § 93 StVO (6–22 Uhr, Einschränkung durch Verordnung möglich); für andere Flächen Vertrag bzw. § 1319a ABGB. Maßgeblich ist der Einzelfall.',
   CH: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Werkeigentümerhaftung (Art. 58 OR) bzw. Art. 41 OR, kantonale und kommunale Vorschriften, Verträge. Maßgeblich ist der Einzelfall.',
 };
