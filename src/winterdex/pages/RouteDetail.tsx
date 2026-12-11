@@ -1,6 +1,6 @@
 // Eine Strecke: Skizze (Vorlage + letzte Fahrt), Fahrtenbuch als PDF, Fahrten im Zeitraum.
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { FileDown } from 'lucide-react';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
@@ -20,11 +20,15 @@ import { useStrassenNachladen } from '../strassenNachladen';
 import { nachweisZone } from '../nachweisZeit';
 import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
 import { RunTable } from './Routes';
+import { STRECKE_LOESCHEN_KNOPF, streckeEntfernenWeb, streckeLoeschenRpc } from '../streckeLoeschen';
 
 export function RouteDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
   const { data: org } = useOrg();
+  const owner = org?.role === 'owner';
+  const navigate = useNavigate();
+  const [loescht, setLoescht] = useState(false);
   // Uhrzeiten der Fahrt in der Zone des Betriebs (wie Fahrt-Detail und PDF), nie in der des Geräts
   const tz = nachweisZone(org?.org.land);
   const [from, setFrom] = useState(() => {
@@ -178,6 +182,45 @@ export function RouteDetail() {
             {printErr && <div className="error-box" style={{ marginTop: 10 }}>{printErr}</div>}
           </div>
           <LoadGuard state={runsState}>{(runs) => <RunTable runs={runs} linkPrefix="../strecken/fahrten/" showRoute={false} />}</LoadGuard>
+
+          {/* Strecke löschen (nur Inhaber): ohne Fahrten wirklich, mit Fahrten (auch stornierten) nur pausieren — der Server prüft */}
+          {owner && (
+            <p style={{ marginTop: 24 }}>
+              <button
+                type="button"
+                className="btn ghost small"
+                style={{ color: 'var(--red)' }}
+                disabled={loescht}
+                onClick={async () => {
+                  setLoescht(true);
+                  try {
+                    await streckeEntfernenWeb(
+                      { id: route.id, name: route.name, active: route.active },
+                      {
+                        pruefen: (rid) => streckeLoeschenRpc(client, rid, true),
+                        loeschen: (rid) => streckeLoeschenRpc(client, rid, false),
+                        pausieren: async (rid) => {
+                          const { data, error } = await client.from('route').update({ active: false }).eq('id', rid).select('id');
+                          if (error || !data?.length) {
+                            window.alert('Nicht gespeichert – bitte später noch einmal versuchen.');
+                            return false;
+                          }
+                          return true;
+                        },
+                        bestaetigen: (t) => window.confirm(t),
+                        melden: (t) => window.alert(t),
+                        fertig: (art) => (art === 'pausiert' ? state.reload() : navigate('../strecken')),
+                      },
+                    );
+                  } finally {
+                    setLoescht(false);
+                  }
+                }}
+              >
+                {loescht ? 'Wird geprüft …' : STRECKE_LOESCHEN_KNOPF}
+              </button>
+            </p>
+          )}
         </>
       )}
     </LoadGuard>

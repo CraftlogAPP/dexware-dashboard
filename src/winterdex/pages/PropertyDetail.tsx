@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { FileDown, MapPin } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { fetchOperations, fetchProperty, savePropertyLocation } from '../api';
@@ -13,6 +13,7 @@ import { dutyLabel } from './Properties';
 import { KundenLinkKarte } from '../KundenLinkKarte';
 import { KeinEinsatzKnopf } from '../KeinEinsatzKnopf';
 import { nachweisZone } from '../nachweisZeit';
+import { LOESCHEN_KNOPF, objektEntfernenWeb, objektLoeschenRpc } from '../objektLoeschen';
 
 interface Data {
   property: Property | null;
@@ -29,6 +30,9 @@ export function PropertyDetail() {
   const org = useOrg().data;
   const owner = org?.role === 'owner';
   const [editing, setEditing] = useState(false);
+  // Objekt löschen (11.12.2026): nur ohne Einsätze — sonst „bleibt als Nachweis erhalten“ + Deaktivieren (Server entscheidet)
+  const navigate = useNavigate();
+  const [loescht, setLoescht] = useState(false);
 
   const state = useAsync<Data>(async () => {
     const [property, ops] = await Promise.all([
@@ -160,6 +164,44 @@ export function PropertyDetail() {
                 </table>
                 <p className="table-source muted small">{quelleFuer(ops.map((op) => op.weather))}</p>
               </div>
+            )}
+
+            {owner && (
+              <p style={{ marginTop: 24 }}>
+                <button
+                  type="button"
+                  className="btn ghost small"
+                  style={{ color: 'var(--red)' }}
+                  disabled={loescht}
+                  onClick={async () => {
+                    setLoescht(true);
+                    try {
+                      await objektEntfernenWeb(
+                        { id: property.id, name: property.name, active: property.active },
+                        {
+                          pruefen: (pid) => objektLoeschenRpc(client, pid, true),
+                          loeschen: (pid) => objektLoeschenRpc(client, pid, false),
+                          deaktivieren: async (pid) => {
+                            const { data, error } = await client.from('property').update({ active: false }).eq('id', pid).select('id');
+                            if (error || !data?.length) {
+                              window.alert('Nicht gespeichert – bitte später noch einmal versuchen.');
+                              return false;
+                            }
+                            return true;
+                          },
+                          bestaetigen: (t) => window.confirm(t),
+                          melden: (t) => window.alert(t),
+                          fertig: (art) => (art === 'deaktiviert' ? state.reload() : navigate('../objekte')),
+                        },
+                      );
+                    } finally {
+                      setLoescht(false);
+                    }
+                  }}
+                >
+                  {loescht ? 'Wird geprüft …' : LOESCHEN_KNOPF}
+                </button>
+              </p>
             )}
           </>
         );
