@@ -53,6 +53,8 @@ export interface RunMeta {
   entry_hash: string | null;
   /** vom Server gesetzt (seit 21.11.2026): keine Fahrtpunkte und Eingang mehr als 15 Min. nach dem Ende */
   nachgetragen?: boolean | null;
+  /** Zustand vor Ort (NACHTRAG-BEWEISKRAFT-2026-12-11), optional; fehlt in älteren Datenbanken */
+  zustand?: string | null;
 }
 
 export interface Run extends RunMeta {
@@ -113,10 +115,13 @@ export const RUNS_LIST_LIMIT = 500;
 
 // Kennzeichen „nachgetragen“ (NACHTRAG-PRUEFUNG-2026-11-21.sql) nur mitladen, wenn die Datenbank die Spalte hat.
 let runNachtragCol: boolean | null = null;
+// Zustand vor Ort (NACHTRAG-BEWEISKRAFT-2026-12-11) ebenso nur mit Spalte
+let runZustandCol: boolean | null = null;
 
 export async function fetchRuns(sb: SupabaseClient, f: RunFilter = {}): Promise<RunMeta[]> {
   if (runNachtragCol === null) runNachtragCol = await columnExists(sb, 'route_run', 'nachgetragen');
-  const cols = runNachtragCol ? `${RUN_META_COLS}, nachgetragen` : RUN_META_COLS;
+  if (runZustandCol === null) runZustandCol = await columnExists(sb, 'route_run', 'zustand');
+  const cols = `${runNachtragCol ? `${RUN_META_COLS}, nachgetragen` : RUN_META_COLS}${runZustandCol ? ', zustand' : ''}`;
   const build = () => {
     let q = sb.from('route_run').select(cols);
     if (f.routeId) q = q.eq('route_id', f.routeId);

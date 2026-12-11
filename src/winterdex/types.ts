@@ -95,6 +95,8 @@ export interface Operation {
   nachgetragen?: boolean | null;
   /** Hand, Gerät oder Fahrzeug (NACHTRAG-AUSFUEHRUNG-2026-12-03, seit 03.12.2026); null = nicht angegeben; fehlt in älteren Datenbanken */
   ausfuehrung?: Ausfuehrung | null;
+  /** Zustand vor Ort (NACHTRAG-BEWEISKRAFT-2026-12-11): ein Tipp in der App, optional; null = nicht angegeben; fehlt in älteren Datenbanken */
+  zustand?: Zustand | null;
   action: OperationAction;
   grit_material: string | null;
   grit_amount: string | null;
@@ -134,6 +136,24 @@ export const ausfuehrungText = (v: unknown): string => {
 };
 /** Kennt die Datenbank die Spalte nicht, geht die Angabe in die Notiz (wie die App). */
 export const ausfuehrungNotiz = (a: Ausfuehrung) => `[Ausführung: ${AUSFUEHRUNG_LABELS[a]}]`;
+
+/**
+ * Zustand vor Ort (operation.zustand / route_run.zustand, NACHTRAG-BEWEISKRAFT-2026-12-11): Beobachtung der ausführenden
+ * Person auf der Fläche, ein Tipp in der App, optional. Werte wie in der App (mobile/src/types.ts) und der Prüfregel
+ * operation_beweis_check; ab Prüfcode-Schema 2 Teil des Prüfcodes.
+ */
+export type Zustand = 'trocken' | 'nass' | 'glaette' | 'schnee' | 'eisregen';
+export const ZUSTAENDE: Zustand[] = ['trocken', 'nass', 'glaette', 'schnee', 'eisregen'];
+export const ZUSTAND_LABELS: Record<Zustand, string> = { trocken: 'Trocken', nass: 'Nass', glaette: 'Reif/Glätte', schnee: 'Schnee', eisregen: 'Eisregen' };
+export const leseZustand = (v: unknown): Zustand | null =>
+  typeof v === 'string' && (ZUSTAENDE as string[]).includes(v) ? (v as Zustand) : null;
+/** „Schnee“ / … / '' (nicht angegeben) */
+export const zustandText = (v: unknown): string => {
+  const z = leseZustand(v);
+  return z ? ZUSTAND_LABELS[z] : '';
+};
+/** Öffentliche Prüfseite (ohne Anmeldung, nur Ja/Nein + Eckdaten, ohne Namen und Adresse) */
+export const PRUEF_SEITE = 'winterdex.dexware.app/pruefen';
 
 export const ACTION_LABELS: Record<OperationAction, string> = {
   cleared: 'Geräumt',

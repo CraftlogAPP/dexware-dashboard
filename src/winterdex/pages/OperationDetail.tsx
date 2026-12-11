@@ -8,7 +8,7 @@ import { useOrg } from '../../components/OrgContext';
 import { nachweisZone } from '../nachweisZeit';
 import { isSafeImgSrc } from '../../lib/imgSrc';
 import { gritLabel, quelleFuer } from '../labels';
-import { ausfuehrungText, type OperationWithPhotos, type Property } from '../types';
+import { ausfuehrungText, zustandText, type OperationWithPhotos, type Property } from '../types';
 import { WetterVerlauf } from '../WetterZeitleiste';
 import { useWetterNachladen } from '../wetterNachladen';
 
@@ -77,6 +77,12 @@ export function OperationDetail() {
                 <div className="card">
                   <div className="kpi-label">Ausführung</div>
                   <div>{ausfuehrungText(op.ausfuehrung)}</div>
+                </div>
+              )}
+              {zustandText(op.zustand) && (
+                <div className="card">
+                  <div className="kpi-label">Zustand vor Ort</div>
+                  <div>{zustandText(op.zustand)}</div>
                 </div>
               )}
               <div className="card">
