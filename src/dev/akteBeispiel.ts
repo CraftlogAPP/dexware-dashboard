@@ -177,15 +177,20 @@ export function beispielServer(zustand: 'voll' | 'gratis' | 'fehlt' = 'voll'): A
   return { art: 'ok', d };
 }
 
-/** „Heute kein Einsatz nötig“ der Leitung (Schnappschuss wie vom Server): 01.12. früh trocken, 02.12. vormittags vor dem Regen */
-function lage(pro: boolean, t: number, gemessenUm: number, q: string, art12: number, mm12: number): KeLage {
+/**
+ * „Heute kein Einsatz nötig“ der Leitung (Schnappschuss wie vom Server): 01.12. früh trocken für alle Objekte (Übersicht),
+ * 02.12. vormittags vor dem Regen nur für p1 (Objekt-Seite) — dann stehen im Schnappschuss nur dieses Objekt + seine Zelle.
+ */
+function lage(pro: boolean, t: number, gemessenUm: number, q: string, art12: number, mm12: number, nurP1 = false): KeLage {
+  const alle: Record<string, string | null> = { p0: 'z4864_1054', p1: 'z4864_1054', p2: 'z4864_1055', p3: null };
+  const objekte = nurP1 ? { p1: alle.p1 } : alle;
   return {
     pro,
-    objekte: pro ? { p0: 'z4864_1054', p1: 'z4864_1054', p2: 'z4864_1055', p3: null } : { p0: null, p1: null, p2: null, p3: null },
+    objekte: pro ? objekte : Object.fromEntries(Object.keys(objekte).map((k) => [k, null])),
     zellen: pro
       ? [
           { z: 'z4864_1054', land: 'AT', gemeinde: 'Musterhausen', prognose: { stand: iso(gemessenUm + 5 * 60_000), q: 'geosphere', t, a12: 0, u12: 0, art12, mm12 }, gemessen: { ts: gemessenUm / 1000, t, mm: 0, q } },
-          { z: 'z4864_1055', land: 'AT', gemeinde: 'Musterhausen', prognose: null, gemessen: { ts: gemessenUm / 1000, t: t - 0.3, mm: 0, q } },
+          ...(nurP1 ? [] : [{ z: 'z4864_1055', land: 'AT', gemeinde: 'Musterhausen', prognose: null, gemessen: { ts: gemessenUm / 1000, t: t - 0.3, mm: 0, q } }]),
         ]
       : [],
     warnungen: [],
@@ -193,8 +198,8 @@ function lage(pro: boolean, t: number, gemessenUm: number, q: string, art12: num
 }
 export function beispielKeinEinsatz(pro = true): KeinEinsatz[] {
   return [
-    { id: 'k1', at: iso(um(1, 6, 20)), user_id: 'u1', name: 'Anna Muster', rolle: 'owner', notiz: 'Straßen trocken, Plusgrade.', entry_hash: '5e1f0c9a7b2d4e6f8a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f', lage: lage(pro, 3.4, um(1, 6, 0), 'a', 0, 0) },
-    { id: 'k2', at: iso(um(2, 8, 10)), user_id: 'u2', name: 'Markus Berger', rolle: 'admin', notiz: 'Trocken, Plusgrade. Abends neu prüfen — Regen angesagt.', entry_hash: 'a3c9e81f04d2b7c6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2', lage: lage(pro, 1.5, um(2, 8, 0), 'a', 1, 1.3) },
+    { id: 'k1', at: iso(um(1, 6, 20)), user_id: 'u1', name: 'Anna Muster', rolle: 'owner', objekt_id: null, notiz: 'Straßen trocken, Plusgrade.', entry_hash: '5e1f0c9a7b2d4e6f8a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f', lage: lage(pro, 3.4, um(1, 6, 0), 'a', 0, 0) },
+    { id: 'k2', at: iso(um(2, 8, 10)), user_id: 'u2', name: 'Markus Berger', rolle: 'admin', objekt_id: 'p1', notiz: 'Trocken, Plusgrade. Abends neu prüfen — Regen angesagt.', entry_hash: 'a3c9e81f04d2b7c6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2', lage: lage(pro, 1.5, um(2, 8, 0), 'a', 1, 1.3, true) },
   ];
 }
 

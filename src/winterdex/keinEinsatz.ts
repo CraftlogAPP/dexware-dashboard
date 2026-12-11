@@ -1,8 +1,9 @@
 // „Heute kein Einsatz nötig“ (Recherche Lücke 13, 11.12.2026): Die Leitung hält fest, dass sie die Lage geprüft hat und
 // heute kein Einsatz nötig ist. Der Server speichert Zeit, Person, Notiz, die Wetterlage der Zellen und die amtlichen
 // Warnungen in diesem Moment, dazu einen Prüfcode (NACHTRAG-SCHADENFALL-AKTE Teil 2: Tabelle kein_einsatz, nur anhängbar,
-// Funktion kein_einsatz_festhalten). Im Nachweis und in der Schadenfall-Akte steht der Eintrag als GRAUE Zeile bei jedem
-// Objekt, das in diesem Moment aktiv war. Er behauptet KEINEN Besuch vor Ort.
+// Funktion kein_einsatz_festhalten). Übersicht: für alle aktiven Objekte; Objekt-Seite: nur für dieses Objekt. Im Nachweis
+// und in der Schadenfall-Akte steht der Eintrag als GRAUE Zeile bei jedem Objekt, für das er galt. Er behauptet KEINEN
+// Besuch vor Ort und ist unveränderbar (nur ein neuer Eintrag).
 // Hier: Lesen und Festhalten (werfen nie) und die reinen Bausteine (Texte, Tabellenzeile). Der Knopf: KeinEinsatzKnopf.tsx.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fmtDate, fmtTime } from '../lib/format';
@@ -58,6 +59,8 @@ export interface KeinEinsatz {
   user_id: string;
   name: string | null;
   rolle: 'owner' | 'admin';
+  /** null = für alle aktiven Objekte festgehalten (Übersicht), sonst nur dieses Objekt (Objekt-Seite) */
+  objekt_id: string | null;
   notiz: string | null;
   entry_hash: string;
   /** null = nicht mitgeladen (Übersicht) oder unlesbar */
@@ -115,6 +118,7 @@ export function keinEinsatzLesen(raw: unknown): KeinEinsatz | null {
     user_id: text(r.user_id) ?? '',
     name: text(r.name),
     rolle: r.rolle === 'admin' ? 'admin' : 'owner',
+    objekt_id: text(r.objekt_id),
     notiz: text(r.notiz),
     entry_hash: r.entry_hash as string,
     lage: 'lage' in r ? lageLesen(r.lage) : null,
@@ -131,7 +135,7 @@ export async function ladeKeinEinsatz(sb: SupabaseClient, orgId: string, von: nu
   try {
     const { data, error } = await sb
       .from('kein_einsatz')
-      .select(`id, at, user_id, name, rolle, notiz, entry_hash${mitLage ? ', lage' : ''}`)
+      .select(`id, at, user_id, name, rolle, objekt_id, notiz, entry_hash${mitLage ? ', lage' : ''}`)
       .eq('org_id', orgId)
       .gte('at', new Date(von).toISOString())
       .lte('at', new Date(bis).toISOString())
@@ -144,17 +148,17 @@ export async function ladeKeinEinsatz(sb: SupabaseClient, orgId: string, von: nu
   }
 }
 
-export type FesthaltenFehler = 'fehlt' | 'keine_rechte' | 'zu_viele' | 'netz' | 'server';
+export type FesthaltenFehler = 'fehlt' | 'keine_rechte' | 'kein_objekt' | 'zu_viele' | 'netz' | 'server';
 export type FesthaltenErgebnis = { ok: true; doppelt: boolean; at: string; entry_hash: string } | { ok: false; fehler: FesthaltenFehler };
 
-/** Festhalten (Server: Inhaber/Verwalter, Zeit + Wetterlage + Prüfcode). Wirft nie. */
-export async function keinEinsatzFesthalten(sb: SupabaseClient, orgId: string, notiz: string): Promise<FesthaltenErgebnis> {
+/** Festhalten (Server: Inhaber/Verwalter, Zeit + Wetterlage + Prüfcode). objektId null = alle aktiven Objekte. Wirft nie. */
+export async function keinEinsatzFesthalten(sb: SupabaseClient, orgId: string, notiz: string, objektId: string | null = null): Promise<FesthaltenErgebnis> {
   try {
-    const res = await sb.rpc('kein_einsatz_festhalten', { p_org: orgId, p_notiz: notiz.trim() || null, p_name: null });
+    const res = await sb.rpc('kein_einsatz_festhalten', { p_org: orgId, p_notiz: notiz.trim() || null, p_name: null, p_objekt: objektId });
     if (res.error) return { ok: false, fehler: rpcFehlt(res.error) ? 'fehlt' : netz(res.error) ? 'netz' : 'server' };
     const d = obj(res.data);
     if (d && typeof d.fehler === 'string') {
-      return { ok: false, fehler: d.fehler === 'keine_rechte' || d.fehler === 'zu_viele' ? d.fehler : 'server' };
+      return { ok: false, fehler: d.fehler === 'keine_rechte' || d.fehler === 'kein_objekt' || d.fehler === 'zu_viele' ? d.fehler : 'server' };
     }
     if (!d || d.ok !== true || !text(d.at) || !text(d.entry_hash)) return { ok: false, fehler: 'server' };
     return { ok: true, doppelt: d.doppelt === true, at: d.at as string, entry_hash: d.entry_hash as string };
@@ -167,6 +171,8 @@ export function festhaltenFehlerText(f: FesthaltenFehler): string {
   switch (f) {
     case 'keine_rechte':
       return 'Das können nur Inhaber und Verwalter festhalten.';
+    case 'kein_objekt':
+      return 'Dieses Objekt ist pausiert oder nicht mehr vorhanden.';
     case 'zu_viele':
       return 'In den letzten 24 Stunden wurde das schon 20-mal festgehalten – mehr nimmt der Server nicht an.';
     case 'netz':
@@ -193,13 +199,21 @@ export function werText(k: Pick<KeinEinsatz, 'name' | 'rolle'>): string {
   return k.name ? `${k.name}, ${ROLLE_WORT[k.rolle]}` : ROLLE_WORT[k.rolle];
 }
 
-/** Zeile der Übersicht: „Heute festgehalten um 05:42 Uhr von dir.“ (letzter Eintrag des Tages) — null = heute keiner */
-export function heuteZeile(liste: readonly KeinEinsatz[], jetzt: number, tz: string, ichId: string | null): string | null {
+/**
+ * „Heute festgehalten um 05:42 Uhr von dir.“ (letzter passender Eintrag des Tages) — null = heute keiner.
+ * Übersicht (objektId null): nur Einträge für alle Objekte. Objekt-Seite: Einträge für dieses Objekt oder für alle.
+ */
+export function heuteZeile(liste: readonly KeinEinsatz[], jetzt: number, tz: string, ichId: string | null, objektId: string | null = null): string | null {
   const ab = tagesBeginn(jetzt, tz);
-  const k = [...liste].filter((x) => Date.parse(x.at) >= ab && Date.parse(x.at) <= jetzt + 60_000).sort((a, b) => Date.parse(a.at) - Date.parse(b.at)).at(-1);
+  const k = [...liste]
+    .filter((x) => Date.parse(x.at) >= ab && Date.parse(x.at) <= jetzt + 60_000)
+    .filter((x) => (objektId ? x.objekt_id === objektId || x.objekt_id === null : x.objekt_id === null))
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+    .at(-1);
   if (!k) return null;
   const von = ichId && k.user_id === ichId ? 'von dir' : k.name ? `von ${k.name}` : k.rolle === 'owner' ? 'vom Inhaber' : 'von einem Verwalter';
-  return `Heute festgehalten um ${uhrzeit(Date.parse(k.at), tz)} Uhr ${von}.`;
+  const fuer = objektId && k.objekt_id === null ? ' für alle Objekte' : '';
+  return `Heute${fuer} festgehalten um ${uhrzeit(Date.parse(k.at), tz)} Uhr ${von}.`;
 }
 
 // ---- Nachweis / Akte: graue Zeile ----------------------------------------------------------------------------------
@@ -265,6 +279,7 @@ export function lageSaetze(lage: KeLage | null, propertyId: string, tz: string):
 
 /** Gilt der Eintrag für dieses Objekt? (aktiv im Moment des Festhaltens; ohne lesbaren Schnappschuss: ja) */
 export function giltFuer(k: KeinEinsatz, propertyId: string): boolean {
+  if (k.objekt_id) return k.objekt_id === propertyId; // nur für ein Objekt festgehalten (Objekt-Seite)
   return !k.lage || propertyId in k.lage.objekte;
 }
 
@@ -273,7 +288,7 @@ export function lageZeileHtml(k: KeinEinsatz, propertyId: string, tz: string): s
   const wetter = lageSaetze(k.lage, propertyId, tz);
   return `<tr class="lage">
         <td>${fmtDate(k.at, tz)}<br>${fmtTime(k.at, tz)}<br><span class="small">Serverzeit</span><br><span class="small mono">Prüfcode ${esc(k.entry_hash.slice(0, 12))}</span></td>
-        <td colspan="6"><b>Lage geprüft – kein Einsatz angeordnet.</b> Einschätzung der Leitung (${esc(werText(k))}), kein Besuch vor Ort.${
+        <td colspan="6"><b>Kein Einsatz nötig</b> – Einschätzung der Leitung (${esc(werText(k))}) für ${k.objekt_id ? 'dieses Objekt' : 'alle Objekte'}, kein Besuch vor Ort.${
           k.notiz ? `<div class="small">Notiz: „${esc(k.notiz)}“</div>` : ''
         }${wetter.length ? `<div class="small">Im selben Moment vom Server gespeichert: ${esc(wetter.join(' '))}</div>` : ''}</td>
       </tr>`;

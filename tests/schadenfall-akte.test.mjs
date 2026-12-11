@@ -158,10 +158,10 @@ const vollText = nurText(voll);
   const leer = nurText(A.buildAkteHtml(B.akteBeispiel('leer')));
   // davor steht die Einschätzung der Leitung (02.12. 08:10, graue Zeile) → dort die Tabelle „Keine Einsätze im Zeitraum.“, danach leer
   check('5p Tag ohne Einsatz: „Kein Einsatz dokumentiert.“ bzw. „Keine Einsätze im Zeitraum.“ + graue Zeile, Wetter + Mitteilungen trotzdem',
-    (leer.match(/Kein Einsatz dokumentiert\./g) ?? []).length === 1 && /Keine Einsätze im Zeitraum\./.test(leer) && /Lage geprüft – kein Einsatz angeordnet\./.test(leer)
+    (leer.match(/Kein Einsatz dokumentiert\./g) ?? []).length === 1 && /Keine Einsätze im Zeitraum\./.test(leer) && /Kein Einsatz nötig – Einschätzung der Leitung \(Markus Berger, Verwalter\) für dieses Objekt, kein Besuch vor Ort\./.test(leer)
       && /Wetterzelle/.test(leer) && /Glätte gemessen/.test(leer) && !/Fahrten mit Bezug/.test(leer));
   const ganzLeer = nurText(A.buildAkteHtml({ ...B.akteBeispiel('leer'), lagen: [] }));
-  check('5p2 ganz ohne Eintrag: zweimal „Kein Einsatz dokumentiert.“', (ganzLeer.match(/Kein Einsatz dokumentiert\./g) ?? []).length === 2 && !/Lage geprüft/.test(ganzLeer));
+  check('5p2 ganz ohne Eintrag: zweimal „Kein Einsatz dokumentiert.“', (ganzLeer.match(/Kein Einsatz dokumentiert\./g) ?? []).length === 2 && !/Kein Einsatz nötig/.test(ganzLeer));
 
   const gratisHtml = withWatermark(A.buildAkteHtml(B.akteBeispiel('gratis')), false);
   const gratis = nurText(gratisHtml);

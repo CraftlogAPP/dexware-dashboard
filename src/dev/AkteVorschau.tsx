@@ -41,6 +41,9 @@ function KeinEinsatzVorschau({ params, style }: { params: URLSearchParams; style
         <KeinEinsatzKarte zeile="Heute festgehalten um 05:42 Uhr von Markus Berger." meldung={null} laeuft={false} onFesthalten={ok} />
         <h2>Fehler</h2>
         <KeinEinsatzKarte zeile={null} meldung={{ text: 'Keine Verbindung. Bitte erneut versuchen.', fehler: true }} laeuft={false} onFesthalten={ok} />
+        <h2>Objekt-Seite — nur dieses Objekt</h2>
+        <KeinEinsatzKarte einObjekt zeile={null} meldung={null} laeuft={false} onFesthalten={ok} />
+        <KeinEinsatzKarte einObjekt zeile="Heute für alle Objekte festgehalten um 05:42 Uhr von Anna Muster." meldung={null} laeuft={false} onFesthalten={ok} />
         <h2 style={{ marginTop: 28 }}>Nachweis (Beispiel: WEG Lindenweg 4, 01.–04.12.2026)</h2>
         {rahmen}
       </main>

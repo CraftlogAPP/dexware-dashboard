@@ -63,7 +63,7 @@ export const NACHTRAG_NOTE = `<p class="small" style="page-break-inside:avoid"><
   keinen GPS-Stempel und ist erst mehr als 15 Minuten nach seinem Ende beim Server eingegangen — im Dashboard nachgetragen
   oder ohne Ortung erfasst und später übertragen. Das Kennzeichen setzt der Server beim Eingang; es ist nicht änderbar.</p>`;
 
-/** Graue Zeile „Lage geprüft – kein Einsatz angeordnet“ (keinEinsatz.ts lageZeilen): Zeitpunkt, fertige Zeile, wer. */
+/** Graue Zeile „Kein Einsatz nötig“ (keinEinsatz.ts lageZeilen): Zeitpunkt, fertige Zeile, wer. */
 export interface LageZeile {
   ms: number;
   html: string;
@@ -72,7 +72,7 @@ export interface LageZeile {
 }
 export const LAGE_STYLE = 'tr.lage td { color: #3f4a55; background: #eef0f2; }';
 // „Heute kein Einsatz nötig“ (Einschätzung der Leitung) — ehrlich als Einschätzung, ohne Besuch vor Ort
-export const LAGE_NOTE = `<p class="small" style="page-break-inside:avoid"><b>Graue Zeilen — „Lage geprüft, kein Einsatz angeordnet“:</b>
+export const LAGE_NOTE = `<p class="small" style="page-break-inside:avoid"><b>Graue Zeilen — „Kein Einsatz nötig“:</b>
   Einschätzung der Leitung (Inhaber oder Verwalter) ohne Besuch vor Ort. Zeit = Serverzeit. Die Wetterlage und die amtlichen
   Warnungen hat der Server im selben Moment selbst gespeichert. Jeder Eintrag hat einen Prüfcode (SHA-256 über alle Felder)
   und ist nicht änderbar.</p>`;

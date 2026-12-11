@@ -118,7 +118,9 @@ teil('[3] Graue Zeile');
   const z = K.lageZeileHtml(e, 'p1', TZ);
   check('3a Klasse lage, Zeit Wien (05:10 trotz New York), Serverzeit, Prüfcode 12 Zeichen', /<tr class="lage">/.test(z) && /03\.12\.2026<br>05:10/.test(z) && /Serverzeit/.test(z) && /Prüfcode a3c9e81f04d2</.test(z), z.slice(0, 260));
   check('3b sechs Spalten zusammengefasst (Tabelle bleibt 7 Spalten)', /<td colspan="6">/.test(z));
-  check('3c Text: Einschätzung der Leitung, kein Besuch vor Ort', /Lage geprüft – kein Einsatz angeordnet\.<\/b> Einschätzung der Leitung \(M&lt;script&gt;, Verwalter\), kein Besuch vor Ort\./.test(z), z);
+  check('3c Text: „Kein Einsatz nötig“ – Einschätzung der Leitung (wer) für alle Objekte, kein Besuch vor Ort', /<b>Kein Einsatz nötig<\/b> – Einschätzung der Leitung \(M&lt;script&gt;, Verwalter\) für alle Objekte, kein Besuch vor Ort\./.test(z), z);
+  const nurEins = K.lageZeileHtml(K.keinEinsatzLesen(eintrag({ objekt_id: 'p1' })), 'p1', TZ);
+  check('3c2 nur für ein Objekt festgehalten: „für dieses Objekt“', /Einschätzung der Leitung \(Markus Berger, Verwalter\) für dieses Objekt, kein Besuch vor Ort\./.test(nurEins), nurEins);
   check('3d Notiz und Name entschärft', /Notiz: „&lt;b&gt;Achtung&lt;\/b&gt; &amp; &quot;x&quot;“/.test(z) && !/<script>|<b>Achtung/.test(z));
   check('3e Wetter „im selben Moment vom Server gespeichert“', /Im selben Moment vom Server gespeichert: Musterhausen: Letzter Stundenwert/.test(z));
   const inhaber = K.lageZeileHtml(K.keinEinsatzLesen(eintrag({ name: null, rolle: 'owner', notiz: null })), 'p1', TZ);
@@ -162,7 +164,7 @@ teil('[5] Nachweis');
   const fehler = nurText(R.buildReportHtml(...args, 'fehler'));
   check('5e Ladefehler: roter Satz statt stiller Lücke', /Einschätzungen der Leitung \(„kein Einsatz nötig“\) konnten für diesen Bericht nicht geladen werden/.test(fehler));
   const gratis = nurText(withWatermark(R.buildReportHtml(...args, K.lageZeilen(B.beispielKeinEinsatz(false), 'p1', TZ)), false));
-  check('5f Free: graue Zeilen ohne Wetter, KEINE Pro-Werbung', /Lage geprüft – kein Einsatz angeordnet/.test(gratis) && !/Letzter Stundenwert/.test(gratis) && !/\bPro\b|upgrade|freischalten|kaufen/i.test(gratis.replace('WinterDex Free', '')));
+  check('5f Free: graue Zeilen ohne Wetter, KEINE Pro-Werbung', /Kein Einsatz nötig – Einschätzung der Leitung/.test(gratis) && !/Letzter Stundenwert/.test(gratis) && !/\bPro\b|upgrade|freischalten|kaufen/i.test(gratis.replace('WinterDex Free', '')));
 }
 
 // ------------------------------------------------------------------------------------------------------------------
@@ -173,7 +175,7 @@ teil('[6] Schadenfall-Akte');
   check('6a Kasten: Einschätzung vor dem Zeitpunkt mit Abstand, ohne Besuch', /Einschätzung der Leitung „kein Einsatz nötig“ vor dem Zeitpunkt: Mi 02\.12\., 08:10 Uhr \(Markus Berger, Verwalter\) – 23 Std\. 30 Min\. vorher; kein Besuch vor Ort\./.test(txt), txt.match(/Einschätzung der Leitung „kein.{0,160}/)?.[0]);
   const vorTeil = voll.slice(voll.indexOf('Vor dem Zeitpunkt'), voll.indexOf('Nach dem Zeitpunkt'));
   check('6b graue Zeile im Teil „Vor dem Zeitpunkt“ (nur die im Zeitraum ± 24 Std.)', (vorTeil.match(/class="lage"/g) ?? []).length === 1 && /08:10/.test(vorTeil) && !/06:20/.test(nurText(vorTeil)));
-  check('6c Hinweis „Graue Zeilen“ + Stil', /Graue Zeilen — „Lage geprüft, kein Einsatz angeordnet“/.test(txt) && voll.includes(R.LAGE_STYLE));
+  check('6c Hinweis „Graue Zeilen“ + Stil', /Graue Zeilen — „Kein Einsatz nötig“/.test(txt) && voll.includes(R.LAGE_STYLE));
   const nach = A.akteKern({ ...B.akteBeispiel('leer'), lagen: [{ ms: B.BEISPIEL_ZEITPUNKT + 3_600_000, html: '', wer: 'Inhaber' }] });
   check('6d nur danach: „nach dem Zeitpunkt … danach“', nach.punkte.some((p) => /Einschätzung der Leitung „kein Einsatz nötig“ nach dem Zeitpunkt: Do 03\.12\., 08:40 Uhr \(Inhaber\) – 1 Std\. danach; kein Besuch vor Ort\./.test(p)), nach.punkte);
   const fehler = nurText(A.buildAkteHtml({ ...B.akteBeispiel('voll'), lagen: 'fehler' }));
@@ -196,6 +198,16 @@ teil('[7] Übersicht: heute');
     K.heuteZeile([K.keinEinsatzLesen(eintrag({ at: iso(um(11, 6)), name: null, rolle: 'owner' }))], jetzt, TZ, null) === 'Heute festgehalten um 06:00 Uhr vom Inhaber.'
       && K.heuteZeile([K.keinEinsatzLesen(eintrag({ at: iso(um(11, 6)), name: null, rolle: 'admin' }))], jetzt, TZ, null) === 'Heute festgehalten um 06:00 Uhr von einem Verwalter.');
   check('7d gestern zählt nicht (Mitternacht Ortszeit)', K.heuteZeile([liste[0]], jetzt, TZ, null) === null);
+  const nurP1 = K.keinEinsatzLesen(eintrag({ id: 'o1', at: iso(um(11, 6, 5)), user_id: 'u1', objekt_id: 'p1' }));
+  check('7d2 Übersicht zählt nur Einträge für alle Objekte (nicht den für ein Objekt)', K.heuteZeile([liste[1], nurP1], jetzt, TZ, 'u1') === 'Heute festgehalten um 05:42 Uhr von dir.'
+    && K.heuteZeile([nurP1], jetzt, TZ, 'u1') === null);
+  check('7d3 Objekt-Seite: eigener Eintrag des Objekts bzw. „für alle Objekte“, fremdes Objekt zählt nicht',
+    K.heuteZeile([liste[1], nurP1], jetzt, TZ, 'u1', 'p1') === 'Heute festgehalten um 06:05 Uhr von dir.'
+      && K.heuteZeile([liste[1]], jetzt, TZ, 'u2', 'p1') === 'Heute für alle Objekte festgehalten um 05:42 Uhr von Anna Muster.'
+      && K.heuteZeile([nurP1], jetzt, TZ, 'u1', 'p2') === null);
+  check('7d4 gilt für: Eintrag für ein Objekt nur bei diesem Objekt (auch ohne Schnappschuss)',
+    K.giltFuer(nurP1, 'p1') && !K.giltFuer(nurP1, 'p2') && !K.giltFuer({ ...nurP1, lage: null }, 'p2') && K.giltFuer({ ...nurP1, lage: null }, 'p1')
+      && K.keinEinsatzLesen(eintrag()).objekt_id === null);
   check('7e Tagesbeginn Wien, auch am Tag der Zeitumstellung', K.tagesBeginn(jetzt, TZ) === um(11, 0, 0) && K.tagesBeginn(um(29, 12, 0, 3), TZ) === Date.parse('2026-03-28T23:00:00Z') && K.tagesBeginn(um(25, 12, 0, 10), TZ) === Date.parse('2026-10-24T22:00:00Z'));
   check('7f Text nach dem Klick (neu / Doppelklick)', K.festgehaltenText(iso(um(11, 5, 42)), 'a3c9e81f04d2b7c6', false, TZ) === 'Festgehalten um 05:42 Uhr · Prüfcode a3c9e81f04d2 — steht grau im Nachweis.'
     && /^Schon festgehalten um 05:42 Uhr/.test(K.festgehaltenText(iso(um(11, 5, 42)), 'a3c9e81f04d2', true, TZ)));
@@ -218,20 +230,24 @@ teil('[8] Festhalten und Laden (Fake-Client, wirft nie)');
   const gut = rpcSb({ data: { v: 1, ok: true, doppelt: false, id: 'x', at: '2026-12-11T04:42:00Z', entry_hash: 'f'.repeat(64) }, error: null });
   const r = await K.keinEinsatzFesthalten(gut, 'o1', '  ');
   check('8a Erfolg; leere Notiz → null, Name null (Server nimmt den Namen aus dem Nachweis)', r.ok && r.doppelt === false && r.entry_hash === 'f'.repeat(64)
-    && gleich(gut.aufrufe, [{ name: 'kein_einsatz_festhalten', args: { p_org: 'o1', p_notiz: null, p_name: null } }]), [r, gut.aufrufe]);
+    && gleich(gut.aufrufe, [{ name: 'kein_einsatz_festhalten', args: { p_org: 'o1', p_notiz: null, p_name: null, p_objekt: null } }]), [r, gut.aufrufe]);
+  const einObj = rpcSb({ data: { v: 1, ok: true, doppelt: false, id: 'x', at: '2026-12-11T04:42:00Z', entry_hash: 'f'.repeat(64) }, error: null });
+  await K.keinEinsatzFesthalten(einObj, 'o1', '', 'p1');
+  check('8a2 Objekt-Seite: p_objekt = Objekt', einObj.aufrufe[0]?.args.p_objekt === 'p1', einObj.aufrufe);
   const notiz = rpcSb({ data: { v: 1, ok: true, doppelt: true, id: 'x', at: '2026-12-11T04:42:00Z', entry_hash: 'f'.repeat(64) }, error: null });
   const r2 = await K.keinEinsatzFesthalten(notiz, 'o1', '  Straßen trocken ');
   check('8b Notiz getrimmt, Doppelklick gemeldet', r2.ok && r2.doppelt === true && notiz.aufrufe[0].args.p_notiz === 'Straßen trocken');
   const abs = await Promise.all([
     K.keinEinsatzFesthalten(rpcSb({ data: { v: 1, fehler: 'keine_rechte' }, error: null }), 'o1', ''),
     K.keinEinsatzFesthalten(rpcSb({ data: { v: 1, fehler: 'zu_viele' }, error: null }), 'o1', ''),
+    K.keinEinsatzFesthalten(rpcSb({ data: { v: 1, fehler: 'kein_objekt' }, error: null }), 'o1', '', 'p9'),
     K.keinEinsatzFesthalten(rpcSb({ data: { v: 1, fehler: 'nicht_angemeldet' }, error: null }), 'o1', ''),
     K.keinEinsatzFesthalten(rpcSb({ data: null, error: { code: 'PGRST202', message: 'Could not find the function' } }), 'o1', ''),
     K.keinEinsatzFesthalten(rpcSb(new TypeError('Failed to fetch')), 'o1', ''),
     K.keinEinsatzFesthalten(rpcSb({ data: { v: 1, ok: true }, error: null }), 'o1', ''),
   ]);
-  check('8c Absagen: keine_rechte, zu_viele, unbekannt → server, fehlt, netz, unvollständig → server',
-    gleich(abs.map((x) => x.fehler), ['keine_rechte', 'zu_viele', 'server', 'fehlt', 'netz', 'server']), abs);
+  check('8c Absagen: keine_rechte, zu_viele, kein_objekt, unbekannt → server, fehlt, netz, unvollständig → server',
+    gleich(abs.map((x) => x.fehler), ['keine_rechte', 'zu_viele', 'kein_objekt', 'server', 'fehlt', 'netz', 'server']), abs);
   check('8d Fehlertexte kurz und ohne Technik', abs.every((x) => !/PGRST|rpc|null|undefined/i.test(K.festhaltenFehlerText(x.fehler))) && /Inhaber und Verwalter/.test(K.festhaltenFehlerText('keine_rechte')));
 
   const tabSb = (antwort) => {
@@ -305,17 +321,20 @@ teil('[10] Quelltext-Wächter');
   const sqlPfad = ['WinterDex', 'WinterDex-wt-akte'].map((d) => path.join(here, '..', '..', d, 'supabase', 'NACHTRAG-SCHADENFALL-AKTE-2026-12-11.sql')).find((p) => existsSync(p));
   const sql = sqlPfad ? readFileSync(sqlPfad, 'utf8').replace(/\r\n/g, '\n') : null;
   const sqlTeil2 = sql && sql.includes('kein_einsatz_festhalten') ? sql : null;
-  check('10f RPC-Aufruf passt zum SQL-Vertrag (kein_einsatz_festhalten: p_org, p_notiz, p_name)',
-    /sb\.rpc\('kein_einsatz_festhalten', \{ p_org: orgId, p_notiz: notiz\.trim\(\) \|\| null, p_name: null \}\)/.test(quelle)
-      && (sqlTeil2 === null || /function public\.kein_einsatz_festhalten\(p_org uuid, p_notiz text default null, p_name text default null\)/.test(sqlTeil2)),
+  check('10f RPC-Aufruf passt zum SQL-Vertrag (kein_einsatz_festhalten: p_org, p_notiz, p_name, p_objekt)',
+    /sb\.rpc\('kein_einsatz_festhalten', \{ p_org: orgId, p_notiz: notiz\.trim\(\) \|\| null, p_name: null, p_objekt: objektId \}\)/.test(quelle)
+      && (sqlTeil2 === null || /function public\.kein_einsatz_festhalten\(p_org uuid, p_notiz text default null, p_name text default null,\s+p_objekt uuid default null\)/.test(sqlTeil2)),
     sqlTeil2 === null ? 'SQL-Datei mit Teil 2 nicht neben dem Dashboard (nur Aufruf geprüft)' : '');
   const spalten = quelle.match(/select\(`([^`$]+)/)?.[1].split(',').map((s) => s.trim()).filter(Boolean) ?? [];
-  check('10g gelesene Spalten gibt es in der Tabelle (+ lage)', spalten.length === 7 && (sqlTeil2 === null || [...spalten, 'lage'].every((c) => new RegExp(`\\n  ${c}\\s+(uuid|text|timestamptz|jsonb)`).test(sqlTeil2.slice(sqlTeil2.indexOf('create table if not exists public.kein_einsatz'))))), spalten);
+  check('10g gelesene Spalten gibt es in der Tabelle (+ lage)', spalten.length === 8 && (sqlTeil2 === null || [...spalten, 'lage'].every((c) => new RegExp(`\\n  ${c}\\s+(uuid|text|timestamptz|jsonb)`).test(sqlTeil2.slice(sqlTeil2.indexOf('create table if not exists public.kein_einsatz'))))), spalten);
   check('10h Schnappschuss-Schlüssel wie im SQL (objekte, zellen, warnungen, prognose, gemessen, a12, u12, art12, mm12)',
     sqlTeil2 === null || ["'objekte'", "'zellen'", "'warnungen'", "'prognose'", "'gemessen'", "'a12'", "'u12'", "'art12'", "'mm12'"].every((k) => sqlTeil2.includes(k)));
   const vor = lies('src/dev/AkteVorschau.tsx');
   check('10i Vorschau-Seite kein-einsatz', /params\.get\('seite'\) === 'kein-einsatz'/.test(vor) && /'kein-einsatz'\]\.includes/.test(lies('src/dev/Vorschau.tsx')));
-  check('10j keine Beispieldaten im Betrieb (nur src/dev importiert akteBeispiel)', !/akteBeispiel/.test(knopf + quelle + rep + daten + morgen));
+  const detail = lies('src/winterdex/pages/PropertyDetail.tsx');
+  check('10i2 Objekt-Seite: derselbe Knopf nur für dieses Objekt, nur bei aktivem Objekt',
+    /\{org && property\.active && \(\s*<KeinEinsatzKnopf client=\{client\} orgId=\{org\.org\.id\} tz=\{nachweisZone\(org\.org\.land\)\} rolle=\{org\.role\} angeordnet=\{false\} objektId=\{property\.id\} \/>/.test(detail));
+  check('10j keine Beispieldaten im Betrieb (nur src/dev importiert akteBeispiel)', !/akteBeispiel/.test(knopf + quelle + rep + daten + morgen + detail));
 }
 
 console.log(`\n${fail ? 'FEHLER' : 'ALLES GRÜN'} — ${ok} ok, ${fail} Fehler`);

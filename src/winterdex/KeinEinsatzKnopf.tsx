@@ -2,6 +2,7 @@
 // nur für Inhaber/Verwalter — optional eine Notiz, ein Knopf, sonst nichts. Der Server hält Zeit, Person, Wetterlage der
 // Zellen, amtliche Warnungen und Prüfcode fest (keinEinsatz.ts); im Nachweis steht es als graue Zeile ohne Besuch vor Ort.
 // Nicht sichtbar, solange ein Einsatz angeordnet ist, und nicht, solange der Server den Teil noch nicht hat.
+// Übersicht: für alle aktiven Objekte; Objekt-Seite (objektId): nur für dieses Objekt — derselbe Knopf.
 // KeinEinsatzKarte ist rein (Vorschau /vorschau?app=winterdex&seite=kein-einsatz).
 import { useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -21,6 +22,7 @@ export function KeinEinsatzKarte({
   meldung,
   laeuft,
   onFesthalten,
+  einObjekt = false,
 }: {
   /** „Heute festgehalten um 05:42 Uhr von dir.“ — null = heute noch nicht */
   zeile: string | null;
@@ -28,14 +30,18 @@ export function KeinEinsatzKarte({
   laeuft: boolean;
   /** true = festgehalten (Notiz wird geleert) */
   onFesthalten: (notiz: string) => Promise<boolean>;
+  /** Objekt-Seite: nur für dieses Objekt */
+  einObjekt?: boolean;
 }) {
   const [notiz, setNotiz] = useState('');
   return (
     <section className="card wd-kein" aria-label="Heute kein Einsatz nötig">
       <div className="wd-kein-zeile">
         <div className="wd-kein-text">
-          <strong>Lage geprüft, heute kein Einsatz nötig?</strong>
-          <span className="muted small">Hält Zeit, Wetterlage und Warnungen mit Prüfcode fest — als Einschätzung, ohne Besuch vor Ort.</span>
+          <strong>{einObjekt ? 'Heute an diesem Objekt kein Einsatz nötig?' : 'Lage geprüft, heute kein Einsatz nötig?'}</strong>
+          <span className="muted small">
+            Hält Zeit, Wetterlage und Warnungen mit Prüfcode fest{einObjekt ? '' : ' — für alle aktiven Objekte'}. Eine Einschätzung, ohne Besuch vor Ort.
+          </span>
         </div>
         <input
           className="wd-kein-notiz"
@@ -80,6 +86,7 @@ export function KeinEinsatzKnopf({
   tz,
   rolle,
   angeordnet,
+  objektId = null,
 }: {
   client: SupabaseClient;
   orgId: string;
@@ -87,6 +94,8 @@ export function KeinEinsatzKnopf({
   rolle: Rolle;
   /** ein Einsatz ist angeordnet/angekündigt (oder der Stand lädt noch) → Karte aus */
   angeordnet: boolean;
+  /** Objekt-Seite: nur für dieses Objekt (null = Übersicht, alle aktiven Objekte) */
+  objektId?: string | null;
 }) {
   const chef = rolle === 'owner' || rolle === 'admin';
   const ich = useAppAuthOptional()?.session?.user.id ?? null;
@@ -97,11 +106,11 @@ export function KeinEinsatzKnopf({
   const [laeuft, setLaeuft] = useState(false);
   const [meldung, setMeldung] = useState<KeinEinsatzMeldung | null>(null);
   if (!chef || angeordnet || !heute.data || heute.data.art === 'fehlt') return null;
-  const zeile = heute.data.art === 'ok' ? heuteZeile(heute.data.liste, Date.now(), tz, ich) : null;
+  const zeile = heute.data.art === 'ok' ? heuteZeile(heute.data.liste, Date.now(), tz, ich, objektId) : null;
 
   const festhalten = async (notiz: string): Promise<boolean> => {
     setLaeuft(true);
-    const r = await keinEinsatzFesthalten(client, orgId, notiz);
+    const r = await keinEinsatzFesthalten(client, orgId, notiz, objektId);
     setLaeuft(false);
     if (!r.ok) {
       setMeldung({ text: festhaltenFehlerText(r.fehler), fehler: true });
@@ -111,5 +120,5 @@ export function KeinEinsatzKnopf({
     heute.refresh();
     return true;
   };
-  return <KeinEinsatzKarte zeile={zeile} meldung={meldung} laeuft={laeuft} onFesthalten={festhalten} />;
+  return <KeinEinsatzKarte zeile={zeile} meldung={meldung} laeuft={laeuft} onFesthalten={festhalten} einObjekt={!!objektId} />;
 }
