@@ -14,6 +14,15 @@ import { glatteLinie } from './fahrtZeit';
 export type LatLng = [number, number];
 /** Teilstücke: [[[lat, lng, sekunde, genauigkeit], …], …] */
 export type Track = number[][][];
+/**
+ * Grund einer Unterbrechung — optionales 3. Feld in route_run.gaps (seit 12/2026 aus dem Browser; App-Fahrten und
+ * ältere Fahrten haben keins). 'hidden' = die Seite lief nicht (Handy gesperrt, Bildschirm aus, Browser im
+ * Hintergrund), 'gps' = die Seite lief, aber über 45 s kam keine brauchbare Position. Ältere Leser (App, frühere
+ * Dashboard-Stände) lesen nur die ersten zwei Felder und zeigen dann den allgemeinen Text „Pause oder kein GPS“.
+ */
+export type GapGrund = 'hidden' | 'gps';
+/** Unterbrechung der Aufzeichnung [von_iso, bis_iso] bzw. [von_iso, bis_iso, grund] */
+export type Gap = [von: string, bis: string, grund?: GapGrund];
 
 export interface Route {
   id: string;
@@ -34,7 +43,7 @@ export interface RunMeta {
   route_name: string | null;
   started_at: string;
   ended_at: string;
-  gaps: [string, string][];
+  gaps: Gap[];
   gps_mocked: boolean | null;
   action: OperationAction;
   grit_material: string | null;
@@ -283,13 +292,18 @@ export function cleanTrack(track: unknown): Track {
   if (!Array.isArray(track)) return [];
   return track.filter((s) => Array.isArray(s)).map((s: unknown[]) => s.filter(okPt));
 }
-/** Nur Unterbrechungen [von_iso, bis_iso] mit lesbaren Zeiten — eine ungültige Zeit ließe die Uhrzeit-Anzeige abstürzen. */
-export function cleanGaps(g: unknown): [string, string][] {
+/**
+ * Nur Unterbrechungen [von_iso, bis_iso(, grund)] mit lesbaren Zeiten — eine ungültige Zeit ließe die Uhrzeit-Anzeige
+ * abstürzen. Ein unbekannter Grund fällt weg (dann gilt der allgemeine Text „Pause oder kein GPS“).
+ */
+export function cleanGaps(g: unknown): Gap[] {
   if (!Array.isArray(g)) return [];
-  return g.filter(
-    (x): x is [string, string] =>
-      Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string' && Number.isFinite(Date.parse(x[0])) && Number.isFinite(Date.parse(x[1])),
-  );
+  return g
+    .filter(
+      (x): x is [string, string, unknown?] =>
+        Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string' && Number.isFinite(Date.parse(x[0])) && Number.isFinite(Date.parse(x[1])),
+    )
+    .map((x): Gap => (x[2] === 'hidden' || x[2] === 'gps' ? [x[0], x[1], x[2]] : [x[0], x[1]]));
 }
 function cleanLine(p: unknown): LatLng[] {
   return Array.isArray(p) ? p.filter(okPt).map((q) => [q[0], q[1]] as LatLng) : [];

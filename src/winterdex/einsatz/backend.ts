@@ -12,7 +12,7 @@ import { orgProFuerGrenze } from '../pro';
 import { nachTour } from '../tour';
 import type { Ausfuehrung, OperationAction, Property, WeatherSnapshot } from '../types';
 import { ausfuehrungSpalte, insertMitAusfuehrung } from '../api';
-import type { LatLng, Route, Run, RunMeta, Track } from '../routes';
+import type { Gap, LatLng, Route, Run, RunMeta, Track } from '../routes';
 
 /** Merkmal „quellen“ im Wetter-Snapshot (M5, wie App vc48 `WETTER_QUELLEN`): Server-Schwelle QUELLEN_STAATLICH_AB = 1. */
 export const WETTER_QUELLEN = 1;
@@ -79,7 +79,7 @@ export interface RunRow {
   started_at: string;
   ended_at: string;
   track: Track;
-  gaps: [string, string][];
+  gaps: Gap[];
   gps_mocked: true | null;
   action: OperationAction;
   grit_material: string | null;

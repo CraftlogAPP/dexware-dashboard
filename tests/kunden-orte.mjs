@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
-const KUNDEN_ORTE = new Set(['badb6f30e1eceeb2', '3b04675609b15770', '3a64f2c7f0ef6473', 'da83859962a40675']);
+const KUNDEN_ORTE = new Set(['badb6f30e1eceeb2', '3b04675609b15770', '3a64f2c7f0ef6473', 'da83859962a40675', '032f92af177bd515']);
 
 /** Prüfsumme eines Worts (wie in KUNDEN_ORTE). */
 export const pruefsumme = (wort) => createHash('sha256').update(String(wort).toLowerCase()).digest('hex').slice(0, 16);

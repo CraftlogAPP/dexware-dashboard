@@ -7,12 +7,14 @@ import { isSafeImgSrc } from '../lib/imgSrc';
 import { gritLabel, quelleFuerHtml, weatherLabel } from './labels';
 import { ACTION_LABELS, LEGAL_BASIS, PRUEF_SEITE, zustandText } from './types';
 import { PRUEF_CSS, pruefEintragAbschnitt } from './pruefen';
-import { buildSketch, cleanGaps, fmtDistance, fmtDuration, fmtPct, fmtTimeSpan, pathLengthM, ROUTE_COLORS, sketchSvg, type Route, type Run, type RunMeta } from './routes';
+import { buildSketch, cleanGaps, fmtDistance, fmtDuration, fmtPct, fmtTimeSpan, pathLengthM, ROUTE_COLORS, sketchSvg, type GapGrund, type Route, type Run, type RunMeta } from './routes';
+import { ergaenzteWege } from './lueckenWeg';
 import {
   fahrtDaten,
   fmtKm,
   fmtSpanne,
   fmtUhr,
+  grundText,
   startEndeLabels,
   waehleSchritt,
   zeitleiste,
@@ -45,16 +47,28 @@ const LEER_F = fahrtDaten([], null);
  * Zeile „Unterbrechungen der Aufzeichnung“: dieselben, auf die Punkte begrenzten Grenzen wie die Zeitleiste (Tagescheck
  * 25.11.2026 Fund 16, Regel 1 aus der App: mobile/src/pdf/routeReport.ts unterbrechungenText) — ohne Punkt-Zeiten die rohen gaps.
  */
-export function unterbrechungenFuer(run: Pick<Run, 'gaps'>, F: FahrtDaten | null | undefined): [string, string][] {
+export function unterbrechungenFuer(run: Pick<Run, 'gaps'>, F: FahrtDaten | null | undefined): [string, string, GapGrund?][] {
   const roh = cleanGaps(run.gaps);
   if (!roh.length) return [];
-  let spannen: [string, string][] | null = null;
+  let spannen: [string, string, GapGrund?][] | null = null;
   try {
     spannen = unterbrechungsSpannen(F);
   } catch {
     spannen = null;
   }
   return spannen && spannen.length ? spannen : roh;
+}
+
+/**
+ * Text „Unterbrechungen der Aufzeichnung …“ (PDF und Fahrt-Detail). Ohne vermerkten Grund (App-Fahrten, ältere Fahrten)
+ * genau wie bisher „(Pause oder kein GPS): 09:12–09:18, …“; mit Grund (Browser ab 12/2026) je Zeitraum, z. B.
+ * „09:12–09:18 nicht aufgezeichnet (Handy gesperrt oder WinterDex nicht im Vordergrund)“.
+ */
+export function unterbrechungenZeile(liste: readonly (readonly [string, string, GapGrund?])[], spanne: (a: string, b: string) => string): string {
+  if (!liste.some((g) => g[2])) return `Unterbrechungen der Aufzeichnung (Pause oder kein GPS): ${liste.map(([a, b]) => spanne(a, b)).join(', ')}`;
+  return `Unterbrechungen der Aufzeichnung: ${liste
+    .map(([a, b, g]) => `${spanne(a, b)} ${g ? `nicht aufgezeichnet (${grundText(g)})` : '(Pause oder kein GPS)'}`)
+    .join(', ')}`;
 }
 
 /**
@@ -89,7 +103,9 @@ function zeitTabelle(zeilen: ZeitZeile[], schritt: number, timeZone?: string, st
   const row = (z: ZeitZeile) =>
     `<tr class="${z.art === 'luecke' ? 'warn' : ''}"><td>${z.bis ? fmtSpanne(z.t, z.bis, timeZone) : fmtUhr(z.t, timeZone)}</td><td>${fmtKm(z.dM)}</td>${
       st && z.art === 'luecke' ? '<td>—</td>' : strasse(z)
-    }<td>${esc(z.art === 'luecke' ? 'Unterbrechung (Pause/kein GPS), nicht gewertet' : z.text)}</td></tr>`;
+    }<td>${esc(
+      z.art !== 'luecke' ? z.text : z.grund ? `Nicht aufgezeichnet (${grundText(z.grund)}), nicht gewertet` : 'Unterbrechung (Pause/kein GPS), nicht gewertet',
+    )}</td></tr>`;
   const table = (zs: ZeitZeile[]) =>
     `<table class="zt"><thead><tr><th>Uhrzeit</th><th>km seit Start</th>${st ? '<th>Straße</th>' : ''}<th>Abschnitt</th></tr></thead><tbody>${zs.map(row).join('')}</tbody></table>`;
   const half = Math.ceil(zeilen.length / 2);
@@ -165,15 +181,37 @@ const PROOF_NOTE = `<div class="proof"><b>Strecken-Nachweis mit GPS und Zeitstem
   selbst — unabhängig von Handy-Uhr und App. Abdeckung: Die Vorlage wird alle 10 m geprüft; ein Abschnitt gilt als befahren, wenn die
   aufgezeichnete Fahrt höchstens 25 m entfernt verlief. Kurze Signal-Abrisse (höchstens 45 Sekunden und 400 m, z. B. Unterführung)
   werden geradlinig überbrückt und zählen als befahren. Die Linie in der Karte ist zur besseren Lesbarkeit leicht geglättet (höchstens 5 m Abweichung); Länge, Abdeckung und Prüfcode beruhen auf den unveränderten GPS-Punkten. Unterbrechungen der Aufzeichnung (Pause, App bzw. Seite verlassen oder länger
-  als 45 Sekunden keine brauchbare Position) werden mit Uhrzeit vermerkt und nicht als gefahren gewertet. Jede Fahrt erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder, bei neueren Fahrten auch über die Prüfsumme jedes Fotos); eine spätere Änderung ist
+  als 45 Sekunden keine brauchbare Position) werden mit Uhrzeit vermerkt und nicht als gefahren gewertet; im Kartenbild sind sie gelb gepunktet. Im Kartenbild einer einzelnen Fahrt folgt die Punktlinie der Strecken-Vorlage, wenn es zu Ort und Dauer passt: Das ist der wahrscheinliche Weg, ergänzt und nicht gemessen — er zählt weder zur Länge noch zur Abdeckung. Jede Fahrt erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder, bei neueren Fahrten auch über die Prüfsumme jedes Fotos); eine spätere Änderung ist
   technisch gesperrt. <b>Unabhängig prüfen, ohne Anmeldung:</b> auf <b>${PRUEF_SEITE}</b> den Prüfcode eingeben (12 Zeichen genügen).</div>`;
 
-function legend(plan: boolean, track: boolean, missed: boolean, marks = false, karte = false, ausschnitte = false): string {
+/** Legenden-Eintrag für Unterbrechungen — nur mit Kartenbild (die Skizze zeichnet keine), wie kartenBilder rechnet */
+function lueckeLegende(karte: KartenBilder | null, F: FahrtDaten, plan: Run['planned_path']): false | 'gerade' | 'ergaenzt' {
+  if (!karte || !F.unterbrechungen.some((u) => u.ab && u.an)) return false;
+  try {
+    return plan && ergaenzteWege(F, plan).some(Boolean) ? 'ergaenzt' : 'gerade';
+  } catch {
+    return 'gerade';
+  }
+}
+
+/** luecke: Unterbrechungen im Kartenbild — 'gerade' (gepunktete Verbindung) bzw. 'ergaenzt' (mind. eine entlang der Vorlage) */
+function legend(
+  plan: boolean,
+  track: boolean,
+  missed: boolean,
+  marks = false,
+  karte = false,
+  ausschnitte = false,
+  luecke: false | 'gerade' | 'ergaenzt' = false,
+): string {
   const c = ROUTE_COLORS;
   return `<div class="legend">${[
     plan ? `<span style="color:${karte ? c.planMap : c.plan}">■</span> Strecken-Vorlage` : '',
     track ? `<span style="color:${c.track}">■</span> gefahrene Strecke (GPS)` : '',
     missed ? `<span style="color:${c.missed}">■</span> nicht befahren` : '',
+    luecke
+      ? `<span style="color:#D97706">┈</span> Unterbrechung, nicht aufgezeichnet${luecke === 'ergaenzt' ? ' (entlang der Vorlage: wahrscheinlicher Weg, ergänzt, nicht gemessen)' : ''}`
+      : '',
     '● Start (grün) / Ende (dunkel)',
     marks ? '● 09:45 = Uhrzeit an dieser Stelle' : '',
     ausschnitte ? '<span style="color:#1D4ED8">▭</span> A/B/C = Ausschnitt unten' : '',
@@ -315,7 +353,7 @@ export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBe
   </div>
   ${wetterKastenHtml(extra.wetter, 'run', tz, run.canceled)}
   ${karteHtml(karte, sketchSvg(buildSketch(plan, run.track, missed, 640, 360, zt.marken)))}
-  ${legend(!!plan, hatSpur, missed.some((s) => Array.isArray(s) && s.length >= 2), zt.marken.length > 0, !!karte, !!karte?.ausschnitte.length)}
+  ${legend(!!plan, hatSpur, missed.some((s) => Array.isArray(s) && s.length >= 2), zt.marken.length > 0, !!karte, !!karte?.ausschnitte.length, lueckeLegende(karte, zt.F, plan))}
   ${strassenTabelle(str, tz)}
   ${ausschnitteHtml(karte)}
   ${zeitTabelle(zt.zeilen, zt.schritt, tz, str)}
@@ -327,7 +365,7 @@ export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBe
     <div><b>Dokumentiert von:</b> ${esc(run.performer_name ?? '—')}</div>
     ${run.notes ? `<div><b>Notiz:</b> ${esc(run.notes)}</div>` : ''}
     ${missed.length ? `<div class="warn">Nicht befahren: ${missed.length} ${missed.length === 1 ? 'Abschnitt' : 'Abschnitte'}, zusammen ${fmtDistance(run.missed_m ?? 0)} (rot in der Skizze)</div>` : ''}
-    ${unterbrechungenFuer(run, zt.F).length ? `<div class="warn">Unterbrechungen der Aufzeichnung (Pause oder kein GPS): ${unterbrechungenFuer(run, zt.F).map(([a, b]) => fmtTimeSpan(a, b, tz)).join(', ')}</div>` : ''}
+    ${unterbrechungenFuer(run, zt.F).length ? `<div class="warn">${esc(unterbrechungenZeile(unterbrechungenFuer(run, zt.F), (a, b) => fmtTimeSpan(a, b, tz)))}</div>` : ''}
     ${run.gps_mocked ? '<div class="warn">Achtung: Das Gerät hat Fake-GPS gemeldet (Android).</div>' : ''}
     ${run.nachgetragen ? '<div class="warn">Nachgemeldet: ohne Fahrtpunkte und erst mehr als 15 Minuten nach dem Ende beim Server eingegangen (Kennzeichen vom Server, nicht änderbar).</div>' : ''}
     ${run.canceled ? `<div class="storno">STORNIERT am ${fmtDateTime(run.canceled_at, tz)}: ${esc(run.cancel_reason ?? '')}</div>` : ''}

@@ -2,7 +2,7 @@
 // versehentliches Schließen, leeren Akku) und fertige Fahrten, die noch nicht gesendet sind.
 // Gleicher Speicher wie die Einsätze (einsatz/store.ts). Senden: wie einsatz/send.ts, nur für route_run.
 
-import type { LatLng, Track } from '../routes';
+import type { Gap, LatLng, Track } from '../routes';
 import type { WeatherSnapshot } from '../types';
 import { isNetworkError, type EinsatzBackend, type RunRow } from '../einsatz/backend';
 import { isRetryLater, missingPhotoNote, uploadPhotosOnce } from '../einsatz/send';
@@ -42,7 +42,7 @@ export interface ActiveRun {
   /** gesetzt = Fahrt beendet, Abschlussformular offen */
   stoppedAt: string | null;
   track: Track;
-  gaps: [string, string][];
+  gaps: Gap[];
   lengthM: number;
   weather: WeatherSnapshot | null;
   form: FormValues | null;

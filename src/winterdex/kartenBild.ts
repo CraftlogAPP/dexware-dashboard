@@ -15,6 +15,7 @@
 // das Zeichnen im Klick-Test (tests/browser/fahrt-pdf-karte.mjs).
 import { ROUTE_COLORS, type LatLng } from './routes';
 import { fmtUhr, glatteLinie, spurStuecke, startEndeLabels, type FahrtDaten, type ZeitMarke } from './fahrtZeit';
+import { ergaenzteWege, type ErgaenzterWeg } from './lueckenWeg';
 
 // gleich wie FahrtKarte / aussendienst/Karte
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -395,6 +396,8 @@ interface Inhalt {
   stuecke: LatLng[][];
   plan: LatLng[];
   missed: LatLng[][];
+  /** je Unterbrechung der Weg entlang der Vorlage (ergänzt, nicht gemessen) oder null = gerade Verbindung */
+  wege?: (ErgaenzterWeg | null)[];
   marken: ZeitMarke[];
   startLabel: string | null;
   endeLabel: string | null;
@@ -491,15 +494,18 @@ function zeichne(f: Fenster, bilder: HTMLImageElement[], inhalt: Inhalt, rahmen:
     ctx.stroke();
     ctx.setLineDash([]);
   }
-  for (const u of inhalt.F.unterbrechungen) {
-    if (!u.ab || !u.an) continue;
-    linie([u.ab, u.an]);
+  // Unterbrechungen gelb gepunktet — entlang der Vorlage, wenn der Weg dazu passt (ergänzt, nicht gemessen), sonst gerade
+  inhalt.F.unterbrechungen.forEach((u, k) => {
+    const weg = inhalt.wege?.[k] ?? null;
+    if (weg) linie(weg.punkte);
+    else if (u.ab && u.an) linie([u.ab, u.an]);
+    else return;
     ctx.setLineDash([2, 6]);
     ctx.strokeStyle = PAUSE;
-    ctx.lineWidth = 3;
+    ctx.lineWidth = weg ? 3.5 : 3;
     ctx.stroke();
     ctx.setLineDash([]);
-  }
+  });
 
   // Maßstab und Quellenangabe vorab messen: ihre Flächen hält die Beschriftung frei
   const mitte = f.cy;
@@ -638,6 +644,7 @@ export async function kartenBilder(
       stuecke: spurStuecke(F, 1), // „volle Genauigkeit“: höchstens 1 m vereinfacht
       plan,
       missed: (inhalt.missed ?? []).map((s) => glatteLinie(s, 0.5)).filter((s) => s.length >= 2),
+      wege: ergaenzteWege(F, inhalt.plan),
       marken: inhalt.marken,
       startLabel: inhalt.startLabel,
       endeLabel: inhalt.endeLabel,
@@ -723,6 +730,7 @@ export async function kartenBilderSammel(
             stuecke: spurStuecke(F, 1),
             plan,
             missed: (missed ?? []).map((s) => glatteLinie(s, 1)).filter((s) => s.length >= 2),
+            // ohne ergänzte Wege: opts.plan ist die AKTUELLE Vorlage, nicht die der einzelnen Fahrt
             marken: [],
             // gleiche Regel wie Einzel-PDF und Fahrt-Detail: Uhrzeit des ersten/letzten GPS-Punkts
             ...startEndeLabels(F, opts.timeZone),

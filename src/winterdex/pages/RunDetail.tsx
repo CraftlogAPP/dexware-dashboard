@@ -16,7 +16,7 @@ import { openReportWindowAfter } from '../../lib/print';
 import { gritLabel, quelleFuer, weatherLabel } from '../labels';
 import { CoverageBadge } from '../RouteSketch';
 import { FahrtAnsicht } from '../FahrtAnsicht';
-import { buildRunHtmlMitKarte, unterbrechungenFuer } from '../routeReport';
+import { buildRunHtmlMitKarte, unterbrechungenFuer, unterbrechungenZeile } from '../routeReport';
 import { fahrtDaten } from '../fahrtZeit';
 import { fetchOrgPro, withWatermark } from '../pro';
 import { cancelRun, fetchRun, fmtDistance, fmtDuration, fmtTimeSpan, type Run } from '../routes';
@@ -230,11 +230,10 @@ export function RunView({
           )}
           {gaps.length > 0 && (
             <div className="gps-warn" style={{ color: '#B91C1C', fontWeight: 700 }}>
-              Unterbrechungen der Aufzeichnung (Pause oder kein GPS):{' '}
-              {gaps
-                .filter((g) => Array.isArray(g))
-                .map(([a, b]) => fmtTimeSpan(a, b, tz))
-                .join(', ')}{' '}
+              {unterbrechungenZeile(
+                gaps.filter((g) => Array.isArray(g)),
+                (a, b) => fmtTimeSpan(a, b, tz),
+              )}{' '}
               — nicht als gefahren gewertet
             </div>
           )}
