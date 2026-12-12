@@ -23,7 +23,7 @@ export function SiteDialog({
     // Gratis-Grenze wie in der App (1 aktive Baustelle): Anlegen und Wieder-Aktivieren zählen — sonst ließe sich die
     // Grenze per Stilllegen → neu anlegen → wieder aktivieren umgehen. Pro laut Server; unklar → letzter sicherer Stand, sonst „gleich nochmal“.
     const becomesActive = v.active === true && (site === 'new' || !site.active);
-    if (becomesActive && !(await siteGate(client, GERUESTDEX_VOR_ORT)).allowed) throw new Error(siteGateText(GERUESTDEX_VOR_ORT));
+    if (becomesActive && !(await siteGate(client, GERUESTDEX_VOR_ORT)).allowed) throw new Error(siteGateText(GERUESTDEX_VOR_ORT, org.role === 'owner'));
     // Lehnt der Server ab (NACHTRAG-PAYWALL-2026-11-25, z. B. zweiter Tab), kommt derselbe Hinweis.
     await mitGrenzText(
       saveSite(
@@ -39,7 +39,7 @@ export function SiteDialog({
         },
         site === 'new' ? undefined : site,
       ),
-      siteGateText(GERUESTDEX_VOR_ORT),
+      siteGateText(GERUESTDEX_VOR_ORT, org.role === 'owner'),
     );
     onSaved();
   }

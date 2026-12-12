@@ -23,7 +23,7 @@ export function PlaygroundDialog({
     // Gratis-Grenze wie in der App (1 aktiver Spielplatz): Anlegen und Wieder-Aktivieren zählen — sonst ließe sich die
     // Grenze per Stilllegen → neu anlegen → wieder aktivieren umgehen. Pro laut Server; unklar → letzter sicherer Stand, sonst „gleich nochmal“.
     const becomesActive = v.active === true && (playground === 'new' || !playground.active);
-    if (becomesActive && !(await siteGate(client, SPIELDEX_VOR_ORT)).allowed) throw new Error(siteGateText(SPIELDEX_VOR_ORT));
+    if (becomesActive && !(await siteGate(client, SPIELDEX_VOR_ORT)).allowed) throw new Error(siteGateText(SPIELDEX_VOR_ORT, org.role === 'owner'));
     // Lehnt der Server ab (NACHTRAG-PAYWALL-2026-11-25, z. B. zweiter Tab), kommt derselbe Hinweis.
     await mitGrenzText(
       savePlayground(
@@ -39,7 +39,7 @@ export function PlaygroundDialog({
         },
         playground === 'new' ? undefined : playground,
       ),
-      siteGateText(SPIELDEX_VOR_ORT),
+      siteGateText(SPIELDEX_VOR_ORT, org.role === 'owner'),
     );
     onSaved();
   }

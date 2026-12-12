@@ -8,6 +8,7 @@ import type { PruefConfig } from './config';
 import { PruefCtx, type PruefCtxValue } from './context';
 import { listDrafts, listPending } from './store';
 import { registerLogoutCount } from '../lib/logoutGuard';
+import { isOwnerOrAdmin } from '../lib/orgApi';
 
 // Abmelde-Rückfrage auf allen Seiten der Prüf-Apps (nicht nur, solange „Vor Ort“ offen ist)
 registerLogoutCount('pruefen-vor-ort', null, async (userId, appId) => (await listPending(appId, userId)).length + (await listDrafts(appId, userId)).length);
@@ -35,6 +36,7 @@ export function VorOrtScope({ cfg, children }: { cfg: PruefConfig; children: Rea
       orgName: org.name,
       email,
       owner: role === 'owner',
+      verwaltet: isOwnerOrAdmin(role),
       intervalDays,
       ...(dueDate ? { dueDate: (last: Date) => dueDate(last, orgRow) } : {}),
       base: `/app/${app.id}/${VOR_ORT_PATH}`,

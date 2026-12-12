@@ -88,7 +88,7 @@ function ortsStand(cfg: PruefConfig, meta: InspMeta[], pending: Pending[], openD
 }
 
 export function Orte() {
-  const { cfg, base, owner, intervalDays } = usePruef();
+  const { cfg, base, verwaltet, intervalDays } = usePruef();
   const { state, pending, sending, sendNow, draftSites, waitingSites } = useOrtsDaten();
   const [query, setQuery] = useState('');
   const U = cfg.labels.unit;
@@ -112,13 +112,13 @@ export function Orte() {
             return (
               <div className="card empty">
                 Noch keine aktiven {S.many}.{' '}
-                {owner ? (
+                {verwaltet ? (
                   <>
                     Lege zuerst unter <Link to={`${base}/${sitesPathOf(cfg)}`}>{S.many} verwalten</Link> {S.many} und {U.many} an
                     — danach kannst du hier dokumentieren.
                   </>
                 ) : (
-                  <>Bitte den Inhaber bitten, {S.many} und {U.many} anzulegen.</>
+                  <>Bitte den Inhaber oder einen Verwalter bitten, {S.many} und {U.many} anzulegen.</>
                 )}
               </div>
             );
@@ -215,7 +215,7 @@ export function Orte() {
 
 export function Ort() {
   const { id } = useParams();
-  const { cfg, base, owner, intervalDays } = usePruef();
+  const { cfg, base, verwaltet, intervalDays } = usePruef();
   const { state, pending, sending, sendNow, draftSites, waitingSites } = useOrtsDaten();
   const U = cfg.labels.unit;
   const S = cfg.labels.site;
@@ -270,7 +270,7 @@ export function Ort() {
               {!site.active ? (
                 <div className="info-box">
                   „{site.name}“ ist nicht mehr aktiv — hier lässt sich keine {W.insp.one} dokumentieren.
-                  {owner && (
+                  {verwaltet && (
                     <>
                       {' '}
                       <Link to={`${base}/${sitesPathOf(cfg)}`}>{S.many} verwalten</Link>
@@ -322,10 +322,10 @@ export function Ort() {
                 <div className="card empty">
                   Hier sind noch keine {U.many} erfasst. Dokumentieren geht trotzdem — ein {D.one} lässt sich dann nur „
                   {cfg.labels.general ?? `${S.one} allgemein`}“ zuordnen.{' '}
-                  {owner ? (
+                  {verwaltet ? (
                     <Link to={`${base}/${sitesPathOf(cfg)}/${site.id}`}>{U.one} anlegen</Link>
                   ) : (
-                    <>Bitte den Inhaber bitten, die {U.many} anzulegen.</>
+                    <>Bitte den Inhaber oder einen Verwalter bitten, die {U.many} anzulegen.</>
                   )}
                 </div>
               ) : (
@@ -366,10 +366,10 @@ export function Ort() {
                 {hereDefects.length > 0 && (
                   <>
                     <Link to={`${base}/${defectsPathOf(cfg)}`}>Offene {D.many} ansehen</Link>
-                    {owner ? ' · ' : ''}
+                    {verwaltet ? ' · ' : ''}
                   </>
                 )}
-                {owner && <Link to={`${base}/${sitesPathOf(cfg)}/${site.id}`}>{U.many} verwalten (anlegen, bearbeiten)</Link>}
+                {verwaltet && <Link to={`${base}/${sitesPathOf(cfg)}/${site.id}`}>{U.many} verwalten (anlegen, bearbeiten)</Link>}
               </p>
             </>
           );

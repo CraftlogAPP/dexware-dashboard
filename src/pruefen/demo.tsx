@@ -225,6 +225,7 @@ export function VorOrtDemoArea({ app, cfg, rows = NO_ROWS }: { app: AppConfig; c
       orgName: 'Beispielbetrieb',
       email: 'beispiel@example.com',
       owner: new URLSearchParams(window.location.search).get('rolle') !== 'mitarbeiter',
+      verwaltet: new URLSearchParams(window.location.search).get('rolle') !== 'mitarbeiter',
       intervalDays: cfg.dueIntervalDays({}),
       ...(cfg.dueDate ? { dueDate: (last: Date) => cfg.dueDate!(last, {}) } : {}),
       base: `${base}/${VOR_ORT_PATH}`,
