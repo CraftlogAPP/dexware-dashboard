@@ -1,4 +1,4 @@
-// ObjektDex — Objekte aus einer Excel-/CSV-Liste übernehmen (Dashboard, nur Inhaber). Reine Logik ohne React; Oberfläche
+// ObjektDex — Objekte aus einer Excel-/CSV-Liste übernehmen (Dashboard, Inhaber und Verwalter seit 12.12.2026). Reine Logik ohne React; Oberfläche
 // components/ImportWizard.tsx, Lesen der Liste lib/tableImport.ts.
 //
 // Muster und Zeilen-Plan wie der WinterDex-Import (winterdex/importObjects.ts → buildPlan): Adresse ist Pflicht (komplett oder
@@ -31,6 +31,7 @@ import { downloadXlsx, type XlsxSheet } from '../lib/xlsx';
 import type { OdData } from './data';
 import type { OdProperty } from './types';
 import { GRATIS_OBJEKTE, gratisRahmen, koordinaten, notizMitFlaechen, type OdObjektNeu } from './uebernahme';
+import { proWeg } from './grenze';
 
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString('de-DE')} ${n === 1 ? one : many}`;
 const STRIP = /^[^:]+ konnten nicht angelegt werden: /;
@@ -136,15 +137,16 @@ export async function ladeObjektImport(data: OdData): Promise<ObjektImportDaten>
   return { existing, pro, aktiv, allowance: gratisRahmen(pro, aktiv).objekte };
 }
 
-const PRO_TEXT = `Ohne ObjektDex Pro sind ${GRATIS_OBJEKTE} aktive Objekte möglich. Pro schließt du in der ObjektDex-App unter „Abo“ ab.`;
+const proText = (inhaber: boolean) => `Ohne ObjektDex Pro sind ${GRATIS_OBJEKTE} aktive Objekte möglich. ${proWeg(inhaber)}`;
 
-export function limitText(d: Pick<ObjektImportDaten, 'pro' | 'aktiv'>, allowance: number): string {
+/** inhaber = false (Verwalter): statt des Kaufwegs „Pro bucht der Inhaber des Betriebs.“ */
+export function limitText(d: Pick<ObjektImportDaten, 'pro' | 'aktiv'>, allowance: number, inhaber = true): string {
   const unklar = d.pro === null ? 'Ob dein Betrieb Pro hat, ließ sich gerade nicht prüfen — bis dahin gilt die Gratis-Grenze. ' : '';
   const satz =
     allowance === 0
       ? `Dein Betrieb hat die Gratis-Grenze schon erreicht (${plural(d.aktiv, 'aktives Objekt', 'aktive Objekte')}) — angelegt wird jetzt nichts.`
       : `Angelegt ${allowance === 1 ? 'wird' : 'werden'} jetzt nur ${allowance === 1 ? 'das erste' : `die ersten ${allowance}`} der Auswahl.`;
-  return `${unklar}${satz} ${PRO_TEXT}`;
+  return `${unklar}${satz} ${proText(inhaber)}`;
 }
 
 /** Gibt es das Objekt (gleicher Name + gleiche Adresse) inzwischen schon? */
@@ -175,7 +177,7 @@ export function endAuswahl(
   return { rows, already, overLimit: wanted.length - rows.length };
 }
 
-export function objektImportAdapter(data: OdData, d: ObjektImportDaten): ImportAdapter<OdImportZeile> {
+export function objektImportAdapter(data: OdData, d: ObjektImportDaten, inhaber = true): ImportAdapter<OdImportZeile> {
   return {
     noun: { one: 'Objekt', many: 'Objekte' },
     fields: OD_FIELDS,
@@ -186,7 +188,7 @@ export function objektImportAdapter(data: OdData, d: ObjektImportDaten): ImportA
       'Pflicht ist die Adresse. Flächen kommen in die Notiz („Flächen: …“). Alle Objekte werden aktiv angelegt — Objekte, die du im Sommer nicht betreust, einfach abwählen. Leistungen mit Turnus legst du danach unter „Leistungen für mehrere Objekte“ an.',
     plan: ({ table, hasHeader, mapping }) => planObjekte({ table, hasHeader, mapping, existing: d.existing }),
     allowance: d.allowance,
-    limitText: (allowance) => limitText(d, allowance),
+    limitText: (allowance) => limitText(d, allowance, inhaber),
     template: () => downloadXlsx('ObjektDex_Objekte_Vorlage', vorlageSheets(), { title: 'ObjektDex Vorlage Objekte', creator: 'Dexware ObjektDex' }),
     async write(plan, selected, _choice, progress) {
       progress({ label: 'Objekte werden geprüft …', done: 0, total: 0 });

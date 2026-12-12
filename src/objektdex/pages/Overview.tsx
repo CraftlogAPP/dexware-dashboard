@@ -1,5 +1,6 @@
 // Heute: welche Objekte sind heute fällig — grün erledigt, orange offen, rot überfällig (Datenbank: today_overview).
 import { Link } from 'react-router-dom';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { useOd } from '../context';
 import { DayBadge, fmtDayLong, fmtTimeB } from '../parts';
@@ -70,7 +71,8 @@ export function Overview() {
               {rows.length === 0 ? (
                 <div className="card empty">
                   Noch keine aktiven Objekte.
-                  {role === 'owner' ? (
+                  {/* Anlegen: Inhaber und Verwalter (seit 12.12.2026); Übernahme aus WinterDex: nur der Inhaber */}
+                  {isOwnerOrAdmin(role) ? (
                     <div className="od-empty-wege">
                       <Link className="btn small" to={`${base}/objekte`}>
                         Objekt anlegen
@@ -78,12 +80,14 @@ export function Overview() {
                       <Link className="btn ghost small" to={`${base}/objekte/import`}>
                         Aus einer Excel-Liste
                       </Link>
-                      <Link className="btn ghost small" to={`${base}/aus-winterdex`}>
-                        Aus WinterDex übernehmen
-                      </Link>
+                      {role === 'owner' && (
+                        <Link className="btn ghost small" to={`${base}/aus-winterdex`}>
+                          Aus WinterDex übernehmen
+                        </Link>
+                      )}
                     </div>
                   ) : (
-                    ' Der Inhaber legt sie in der App oder hier unter „Objekte“ an.'
+                    ' Der Inhaber oder ein Verwalter legt sie in der App oder hier unter „Objekte“ an.'
                   )}
                 </div>
               ) : (

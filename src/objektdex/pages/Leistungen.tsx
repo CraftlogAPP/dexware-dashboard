@@ -2,10 +2,11 @@
 // Als eigene Seite (Objektliste → …/objekte/leistungen) und nach der Übernahme aus WinterDex (mit den neuen Objekten
 // vorgewählt). Objekte wählen, Vorlagen-Chips mit Turnus (Vorlagen und Turnus-Modell wie die App: types.ts
 // SERVICE_TEMPLATES, service.cadence/weekdays/month_day), anlegen. Läuft die Leistung am Objekt schon (gleiche Vorlage
-// oder gleicher Name), wird sie übersprungen. Nur der Inhaber (RLS service_insert). Pausierte Objekte stehen nicht zur
+// oder gleicher Name), wird sie übersprungen. Inhaber und Verwalter (RLS service_insert, seit 12.12.2026). Pausierte Objekte stehen nicht zur
 // Wahl (eine Objekt-Pause beendet seine Leistungen).
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { CheckCircle2, Upload } from 'lucide-react';
 import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { insertInChunks, type InsertFailure } from '../../lib/tableImport';
@@ -47,7 +48,7 @@ export function LeistungenSammel({ vorauswahl }: { vorauswahl?: readonly string[
     const [props, services] = await Promise.all([data.listProperties(), data.listServices()]);
     return { props: props.filter((p) => p.active), services };
   }, [data]);
-  if (role !== 'owner') return <div className="info-box">Leistungen legt in ObjektDex nur der Inhaber an.</div>;
+  if (!isOwnerOrAdmin(role)) return <div className="info-box">Leistungen legen in ObjektDex der Inhaber und die Verwalter an.</div>;
   return (
     <>
       <p className="muted" style={{ marginTop: -6 }}>

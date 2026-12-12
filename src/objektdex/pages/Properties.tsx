@@ -1,7 +1,8 @@
-// Objekte: Liste mit Tagesstatus, Zahl der Leistungen und offenen Mängeln; Inhaber legt an.
+// Objekte: Liste mit Tagesstatus, Zahl der Leistungen und offenen Mängeln; Inhaber und Verwalter legen an (seit 12.12.2026).
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LoadGuard, useAsync } from '../../components/ui';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { useOd } from '../context';
 import { DayBadge } from '../parts';
 import { todayBerlin } from '../turnus';
@@ -12,6 +13,9 @@ export function Properties() {
   const nav = useNavigate();
   const [adding, setAdding] = useState(false);
   const [showPaused, setShowPaused] = useState(false);
+  // Objekte und Leistungen verwalten Inhaber und Verwalter (NACHTRAG-VERWALTER-OBJEKTE-2026-12-12); die Übernahme aus
+  // WinterDex bleibt beim Inhaber (sie kann auch den Betrieb anlegen und verlangt den WinterDex-Inhaber).
+  const verwaltet = isOwnerOrAdmin(role);
   const state = useAsync(async () => {
     const [props, services, defects, today] = await Promise.all([data.listProperties(), data.listServices(), data.listDefects(), data.todayOverview(todayBerlin())]);
     return { props, services, defects, today: new Map(today.map((t) => [t.property_id, t])) };
@@ -22,7 +26,7 @@ export function Properties() {
       <div className="section-head">
         <h1 style={{ margin: 0 }}>Objekte</h1>
         <div className="spacer" />
-        {role === 'owner' && (
+        {verwaltet && (
           <div className="row" style={{ gap: 8 }}>
             <Link className="btn ghost" to={`${base}/objekte/leistungen`}>
               Leistungen für mehrere Objekte
@@ -36,9 +40,14 @@ export function Properties() {
       <p className="muted" style={{ marginTop: -6 }}>
         Je Objekt die Leistungen mit Turnus — daraus entstehen „Heute“ und Soll/Ist.
       </p>
-      {role === 'owner' && (
+      {verwaltet && (
         <p className="small" style={{ marginTop: -4 }}>
-          Objekte übernehmen: <Link to={`${base}/aus-winterdex`}>aus WinterDex</Link> ·{' '}
+          Objekte übernehmen:{' '}
+          {role === 'owner' && (
+            <>
+              <Link to={`${base}/aus-winterdex`}>aus WinterDex</Link> ·{' '}
+            </>
+          )}
           <Link to={`${base}/objekte/import`}>aus einer Excel-Liste</Link>
         </p>
       )}

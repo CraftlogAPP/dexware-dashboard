@@ -103,7 +103,7 @@ export interface OdSollIstRow {
   last_done: string | null;
 }
 
-/** owner = Inhaber · admin = Verwalter (Mitarbeiter + Team-Verwaltung, seit 13.11.2026) · worker = Mitarbeiter */
+/** owner = Inhaber · admin = Verwalter (Mitarbeiter + Team-Verwaltung seit 13.11.2026, + Objekte/Leistungen seit 12.12.2026) · worker = Mitarbeiter */
 export type OdRole = 'owner' | 'admin' | 'worker';
 
 /** Unbekannte Rollen (künftige Server-Stände) immer wie Mitarbeiter behandeln — nie mehr Rechte zeigen als sicher. */

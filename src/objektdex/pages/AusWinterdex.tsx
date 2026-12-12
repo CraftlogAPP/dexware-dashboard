@@ -292,7 +292,11 @@ function Uebernahme({ quelle, onAbmelden }: { quelle: WdQuelle; onAbmelden: (() 
       {problem ? (
         <div className="info-box">{problem}</div>
       ) : role !== 'owner' ? (
-        <div className="info-box">Objekte und Strecken legt in ObjektDex nur der Inhaber an. Bitte mit dem Konto des Inhabers anmelden.</div>
+        // Verwalter legen Objekte an (12.12.2026), die Übernahme aus WinterDex bleibt aber beim Inhaber
+        <div className="info-box">
+          Die Übernahme aus WinterDex macht der Inhaber. Bitte mit dem Konto des Inhabers anmelden.
+          {role === 'admin' && <> Als Verwalter legst du Objekte unter <Link to={`${base}/objekte`}>Objekte</Link> an — einzeln oder aus einer Excel-Liste.</>}
+        </div>
       ) : !quelle.objekte.length && !quelle.strecken.length ? (
         <div className="info-box">Im WinterDex-Betrieb gibt es noch keine Objekte und Strecken — hier gibt es nichts zu übernehmen.</div>
       ) : (

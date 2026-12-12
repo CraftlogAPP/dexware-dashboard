@@ -8,7 +8,7 @@ import type { OdRechnungApi } from './rechnungDaten';
 export interface OdContextValue {
   data: OdData;
   orgName: string;
-  /** owner = Inhaber · admin = Verwalter (Team-Code, Mitarbeiter entfernen) · worker = Mitarbeiter */
+  /** owner = Inhaber · admin = Verwalter (Team-Code, Mitarbeiter entfernen, seit 12.12.2026 auch Objekte/Leistungen) · worker = Mitarbeiter */
   role: OdRole;
   /** Beispieldaten (Dev-Vorschau) — nichts wird gespeichert */
   demo: boolean;

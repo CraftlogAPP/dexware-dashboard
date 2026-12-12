@@ -53,7 +53,8 @@ export interface OdData {
    */
   proStatus(): Promise<boolean | null>;
   /**
-   * Übernahme/Import: Objekte, Runden (Strecken) bzw. Leistungen mit festen ids anlegen — nur der Inhaber (RLS).
+   * Übernahme/Import: Objekte, Runden (Strecken) bzw. Leistungen mit festen ids anlegen — Inhaber und Verwalter (RLS, seit
+   * NACHTRAG-VERWALTER-OBJEKTE-2026-12-12; die Übernahme-Seite selbst bleibt beim Inhaber).
    * Bei EINER Zeile zählt „gibt es schon“ (23505, Antwort beim ersten Versuch verloren) als angelegt (insertInChunks).
    */
   createProperties(rows: OdObjektNeu[]): Promise<void>;
@@ -129,12 +130,12 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
           : sb.from('property').insert({ ...row, org_id: orgId }).select('id');
       const { data, error } = await q;
       if (error) fail('Objekt nicht gespeichert', error);
-      if (!data?.length) throw new Error('Objekt nicht gespeichert: Objekte verwaltet nur der Inhaber.');
+      if (!data?.length) throw new Error('Objekt nicht gespeichert: Objekte verwalten nur Inhaber und Verwalter.');
     },
     async setPropertyActive(id, active) {
       const { data, error } = await sb.from('property').update({ active }).eq('id', id).select('id');
       if (error) fail('Objekt nicht geändert', error);
-      if (!data?.length) throw new Error('Nicht geändert: nur der Inhaber kann Objekte pausieren.');
+      if (!data?.length) throw new Error('Nicht geändert: nur Inhaber und Verwalter können Objekte pausieren.');
     },
     async listServices() {
       const { data, error } = await fetchAllRows<OdService>((a, b) => sb.from('service').select('*').order('sort').order('name').order('id').range(a, b));
@@ -155,12 +156,12 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
         : sb.from('service').insert({ ...row, org_id: orgId, property_id: s.property_id, template_key: s.template_key ?? null }).select('id');
       const { data, error } = await q;
       if (error) fail('Leistung nicht gespeichert', error);
-      if (!data?.length) throw new Error('Leistung nicht gespeichert: Leistungen verwaltet nur der Inhaber.');
+      if (!data?.length) throw new Error('Leistung nicht gespeichert: Leistungen verwalten nur Inhaber und Verwalter.');
     },
     async setServiceActive(id, active) {
       const { data, error } = await sb.from('service').update({ active }).eq('id', id).select('id');
       if (error) fail('Leistung nicht geändert', error);
-      if (!data?.length) throw new Error('Nicht geändert: Leistungen verwaltet nur der Inhaber.');
+      if (!data?.length) throw new Error('Nicht geändert: Leistungen verwalten nur Inhaber und Verwalter.');
     },
     async listOperations({ from, to, propertyId }) {
       const fromIso = berlinStartIso(from);

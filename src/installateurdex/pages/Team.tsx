@@ -9,9 +9,12 @@ import { useInst } from '../context';
 import {
   ALL_PERMS,
   fetchTeamPerms,
+  KUNDEN_BEIM_VERWALTER,
+  kundenDurchVerwalter,
   OWNER_ONLY_HINT,
   PERMS,
   PERMS_LATER_MSG,
+  permsBadge,
   permsLabel,
   saveMemberPerms,
   type MemberPerms,
@@ -84,7 +87,7 @@ function RechteKarte({
       </div>
       <p className="muted small">
         {editable
-          ? 'Mach einen Mitarbeiter zum Stellvertreter (alle Rechte unten) oder gib einzelne Rechte — z. B. nur „Zeiten aller“ für die Lohnverrechnung. '
+          ? 'Mach einen Mitarbeiter zum Stellvertreter (alle Rechte unten), zum Verwalter (legt Kunden und Anlagen an, teilt den Team-Code) oder gib einzelne Rechte — z. B. nur „Zeiten aller“ für die Lohnverrechnung. '
           : 'Wer was darf, legt der Inhaber fest. '}
         {OWNER_ONLY_HINT}
       </p>
@@ -168,7 +171,7 @@ function RechteZeile({
             <span className="badge live">Stellvertreter</span>
           ) : row.perms.length ? (
             <span className="badge amber" title={permsLabel(row)}>
-              {row.perms.length === 1 ? permsLabel(row) : `${row.perms.length} Rechte`}
+              {permsBadge(row)}
             </span>
           ) : (
             <span className="muted">nur eigene Arbeit</span>
@@ -202,20 +205,24 @@ function RechteZeile({
                   <span className="muted small"> — darf alles unten, auch künftige Rechte. {OWNER_ONLY_HINT}</span>
                 </span>
               </label>
-              {PERMS.map((p) => (
-                <label key={p.key} className="row" style={{ gap: 8, alignItems: 'flex-start', marginBottom: 6, opacity: deputy ? 0.6 : 1 }}>
-                  <input
-                    type="checkbox"
-                    checked={deputy || sel.includes(p.key)}
-                    disabled={deputy}
-                    onChange={(e) => setSel((x) => (e.target.checked ? [...x, p.key] : x.filter((k) => k !== p.key)))}
-                  />
-                  <span>
-                    <b>{p.label}</b>
-                    <span className="muted small"> — {p.hint}</span>
-                  </span>
-                </label>
-              ))}
+              {PERMS.map((p) => {
+                // Verwalter legt Kunden und Anlagen an → dieser Haken ist dann fest gesetzt (gespeichert wird nur „team“)
+                const mitVerwalter = p.key === 'kunden' && kundenDurchVerwalter(deputy, sel);
+                return (
+                  <label key={p.key} className="row" style={{ gap: 8, alignItems: 'flex-start', marginBottom: 6, opacity: deputy || mitVerwalter ? 0.6 : 1 }}>
+                    <input
+                      type="checkbox"
+                      checked={deputy || mitVerwalter || sel.includes(p.key)}
+                      disabled={deputy || mitVerwalter}
+                      onChange={(e) => setSel((x) => (e.target.checked ? [...x, p.key] : x.filter((k) => k !== p.key)))}
+                    />
+                    <span>
+                      <b>{p.label}</b>
+                      <span className="muted small"> — {mitVerwalter ? KUNDEN_BEIM_VERWALTER : p.hint}</span>
+                    </span>
+                  </label>
+                );
+              })}
               <div className="row" style={{ gap: 8, marginTop: 10 }}>
                 <button type="button" className="btn small" onClick={() => void save()} disabled={!changed || busy}>
                   {busy ? 'Speichert …' : 'Rechte speichern'}
@@ -238,6 +245,7 @@ function RechteZeile({
  */
 function TeamHelfer({ members, perms, onChanged }: { members: Member[]; perms: PermRow[]; onChanged: () => void }) {
   const { client, session } = useAppAuth();
+  const { can } = useInst();
   const code = useAsync(() => fetchTeamCode(client), [client]);
   const [copied, setCopied] = useState(false);
   const me = session?.user.id;
@@ -259,7 +267,10 @@ function TeamHelfer({ members, perms, onChanged }: { members: Member[]; perms: P
       <div className="section-head" style={{ margin: 0 }}>
         <h2>Mitarbeiter einladen und entfernen</h2>
       </div>
-      <p className="muted small">Du hast das Recht dazu vom Inhaber. Mitarbeiter mit eigenen Rechten entfernt nur der Inhaber.</p>
+      <p className="muted small">
+        Du hast das Recht dazu vom Inhaber. Mitarbeiter mit eigenen Rechten entfernt nur der Inhaber.
+        {can('kunden') ? ' Kunden und Anlagen legst du unter „Kunden“ an oder holst sie unter „Import“ aus einer Datei.' : ''}
+      </p>
       <LoadGuard state={code}>
         {(c) =>
           c ? (
