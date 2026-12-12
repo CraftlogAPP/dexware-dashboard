@@ -240,7 +240,7 @@ export function RunView({
           </div>
           <div className="small muted">
             ✓ gefahren (mind. 80 % der Straße) · ◐ teilweise · ✗ nicht gefahren · – als „nicht geräumt“ vermerkt · grau ↔ = Anfahrt
-            zwischen den Straßen, zählt nicht zur Abdeckung. + = zusätzliche Straße, vom Fahrer markiert. Straßennamen aus der Tour: per
+            zwischen den Straßen, zählt nicht zur Abdeckung. + = zusätzliche Straße, vom Fahrer markiert. Straßennamen aus der Straßen-Tour: per
             GPS ermittelt oder vom Betrieb vergeben. Gerechnet und versiegelt vom Server.
           </div>
         </div>
@@ -265,7 +265,7 @@ export function RunView({
           <Info className="i" aria-hidden />
           <span>
             Freie Fahrt reicht als Nachweis. Mit einer Strecken-Vorlage siehst du zusätzlich, wie viel der geplanten Strecke
-            abgedeckt ist — Vorlage einmal anlegen unter <Link to="../strecken">Strecken</Link> („Neue Strecke“ in der App bzw.
+            abgedeckt ist — Vorlage einmal anlegen unter <Link to="../strecken">Fahrten</Link> („Neue Straßen-Tour anlegen“ in der App bzw.
             im Außendienst).
           </span>
         </p>

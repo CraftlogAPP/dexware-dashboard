@@ -122,7 +122,7 @@ console.log('\n[5] Bericht');
     ],
   };
   const h = RR.buildRunHtml(orgAT, run, W);
-  check('Tour-Nachweis: Titel, „1 von 2 Straßen gefahren“, Abdeckung der Straßen', h.includes('<h1>Tour-Nachweis Winterdienst</h1>') && h.includes('<b>1 von 2</b><span>Straßen gefahren') && (!basis.planned_path || h.includes('der Straßen abgedeckt')));
+  check('Straßen-Tour – Nachweis: Titel, „1 von 2 Straßen gefahren“, Abdeckung der Straßen', h.includes('<h1>Straßen-Tour – Nachweis Winterdienst</h1>') && h.includes('<b>1 von 2</b><span>Straßen gefahren') && (!basis.planned_path || h.includes('der Straßen abgedeckt')));
   check('… Anfahrt grau mit Uhrzeit vor der Hauptstraße', /<tr class="grau"><td>\d\d:\d\d–\d\d:\d\d<\/td><td>↔<\/td><td>Anfahrt<\/td><td>zählt nicht · 450 m/.test(h) && h.indexOf('>Anfahrt<') < h.indexOf('>Hauptstraße<'));
   check('… nicht gefahren rot, ohne Zeit, Name escaped', /<tr class="warn"><td>—<\/td><td>✗<\/td><td>Schulgasse &lt;b&gt;<\/td><td>nicht gefahren/.test(h));
   const alt = RR.buildRunHtml(orgAT, basis, W);
@@ -140,7 +140,7 @@ console.log('\n[5] Bericht');
   const route = { id: 'r', org_id: 'o', name: 'Morgenrunde Nord', notes: null, length_m: 2400, source: 'recorded', property_ids: [], active: true, created_at: basis.started_at, path: null,
     abschnitte: [{ name: 'Hauptstraße', von: 0, bis: 3 }, { name: 'Schulgasse', von: 5, bis: 9 }] };
   const log = RR.buildRouteLogHtml(orgAT, route, [run, basis], 'Dezember 2026', { timeZone: W });
-  check('Fahrtenbuch: „— Tour“, Straßen genannt, g/n je Fahrt, alte Fahrt nur %', log.includes('Fahrtenbuch Winterdienst — Tour') && log.includes('2 Straßen (Hauptstraße, Schulgasse)') &&
+  check('Fahrtenbuch: „— Straßen-Tour“, Straßen genannt, g/n je Fahrt, alte Fahrt nur %', log.includes('Fahrtenbuch Winterdienst — Straßen-Tour') && log.includes('2 Straßen (Hauptstraße, Schulgasse)') &&
     log.includes('<b>1/2 Straßen</b>'));
 }
 

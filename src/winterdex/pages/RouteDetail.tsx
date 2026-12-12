@@ -127,7 +127,7 @@ export function RouteDetail() {
             {route.active ? <span className="badge green">aktiv</span> : <span className="badge">pausiert</span>}
           </div>
           <p className="muted">
-            {(route.abschnitte?.length ?? 0) > 1 ? `Tour · ${strassenWort(route.abschnitte!.length)} · ` : ''}
+            {(route.abschnitte?.length ?? 0) > 1 ? `Straßen-Tour · ${strassenWort(route.abschnitte!.length)} · ` : ''}
             {fmtDistance(route.length_m)} · {route.source === 'objects' ? 'aus Objekten verbunden' : 'eigene Strecke (abgefahren)'}
             {route.notes ? ` · ${route.notes}` : ''}
           </p>
@@ -170,7 +170,7 @@ export function RouteDetail() {
               </ol>
               <div className="small muted" style={{ marginTop: 6 }}>
                 Die Fahrt zwischen den Straßen ist Anfahrt und zählt nicht zur Abdeckung. Straßennamen ändern: in der App unter
-                „Tour bearbeiten“.
+                „Straßen-Tour bearbeiten“.
               </div>
             </div>
           )}

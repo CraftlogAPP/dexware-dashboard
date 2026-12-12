@@ -290,7 +290,7 @@ function Shell() {
         </NavLink>
         <NavLink to={`${base}/objekte`}><Building2 className="i" aria-hidden /> Objekte</NavLink>
         <NavLink to={`${base}/einsaetze`}><Snowflake className="i" aria-hidden /> Einsätze</NavLink>
-        <NavLink to={`${base}/strecken`}><RouteIcon className="i" aria-hidden /> Strecken</NavLink>
+        <NavLink to={`${base}/strecken`}><RouteIcon className="i" aria-hidden /> Fahrten</NavLink>
         <NavLink to={`${base}/team`}><Users className="i" aria-hidden /> Team</NavLink>
         <NavLink to={`${base}/bericht`}><FileDown className="i" aria-hidden /> Nachweis-PDF</NavLink>
         {(data?.role === 'owner' || data?.role === 'admin') && (

@@ -469,7 +469,7 @@ function Zustaendigkeit({
     <details className="wd-einsatz-teil">
       <summary>Zuständigkeit</summary>
       <p className="muted small">
-        Zuständige sehen ihre Objekte in der App unter „Meine“ zuerst, starten „Meine Tour“ und bekommen angeordnete Einsätze.
+        Zuständige sehen ihre Objekte in der App unter „Meine“ zuerst, starten „Meine Objekt-Tour“ und bekommen angeordnete Einsätze.
         Mehrere je Objekt sind möglich; Vertretung geht jederzeit – alle sehen und dokumentieren weiterhin alle Objekte.
       </p>
       {fehler && <p className="wd-einsatz-meldung fehler">{fehler}</p>}

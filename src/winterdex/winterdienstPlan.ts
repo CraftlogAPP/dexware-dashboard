@@ -148,7 +148,7 @@ export function buildPlanHtml(e: PlanEingabe): string {
   <div class="legal">${esc(LEGAL_BASIS[e.org.land])}</div>
 
   <h2>Objekte (${aktiv.length})</h2>
-  <p class="small">${tour ? 'Reihenfolge: hinterlegte Tour-Reihenfolge.' : `Reihenfolge: alphabetisch (Tour-Reihenfolge ${NICHT}).`} Räumzeiten wie beim Objekt hinterlegt.</p>
+  <p class="small">${tour ? 'Reihenfolge: hinterlegte Reihenfolge der Objekt-Tour.' : `Reihenfolge: alphabetisch (Reihenfolge der Objekt-Tour ${NICHT}).`} Räumzeiten wie beim Objekt hinterlegt.</p>
   <table>
     <thead><tr><th>#</th><th>Objekt / Adresse</th><th>Auftraggeber</th><th>Flächen</th><th>Räumzeiten</th><th>Zuständig</th><th>Kartenpunkt</th></tr></thead>
     <tbody>${objektZeilen || `<tr><td colspan="7"><span class="pl-nicht">Kein aktives Objekt hinterlegt.</span></td></tr>`}</tbody>

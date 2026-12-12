@@ -82,7 +82,7 @@ export function Routes() {
   if (base.error === ROUTES_MISSING || runsState.error === ROUTES_MISSING) {
     return (
       <>
-        <h1>Strecken</h1>
+        <h1>Fahrten</h1>
         <div className="info-box">
           Der Strecken-Nachweis ist in deinem WinterDex noch nicht eingerichtet. Sobald die App aktualisiert ist und die erste
           Strecke angelegt wurde, erscheint hier alles live.
@@ -93,7 +93,7 @@ export function Routes() {
 
   return (
     <>
-      <h1>Strecken</h1>
+      <h1>Fahrten</h1>
       <p className="muted" style={{ marginTop: -6 }}>
         Gehwege, Straßen und Radwege, die per GPS abgefahren werden. Länge und Abdeckung berechnet der Server — unveränderlich
         mit Prüfcode, Stornos sind gekennzeichnet.
@@ -127,7 +127,7 @@ export function Routes() {
                   {laufend.map((l) => (
                     <div key={l.id} className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
                       <span>
-                        <b>{l.art === 'frei' ? 'Freie Fahrt' : (tourName(l.routeId) ?? 'Tour')}</b> · {laufText(l, tz)}
+                        <b>{l.art === 'frei' ? 'Freie Fahrt' : (tourName(l.routeId) ?? 'Straßen-Tour')}</b> · {laufText(l, tz)}
                       </span>
                       {l.status === 'unterbrochen' ? (
                         <span className="badge amber">unterbrochen</span>
@@ -171,7 +171,7 @@ export function Routes() {
               </div>
               {routes.length === 0 ? (
                 <div className="card empty">
-                  Noch keine Touren. In der App unter „Fahrten“ → „Neue Tour anlegen“ einmal abfahren und je Straße „Straße starten / Straße fertig“ tippen.
+                  Noch keine Straßen-Touren. In der App unter „Fahrten“ → „Neue Straßen-Tour anlegen“ einmal abfahren, je Straße „Straße starten / Straße fertig“ tippen und am Ende einen Namen geben.
                 </div>
               ) : (
                 <div className="table-wrap">
@@ -198,7 +198,7 @@ export function Routes() {
                             <td className="wrap">
                               <Link to={r.id}>{r.name}</Link>
                               <div className="small muted">
-                                {strassen > 1 ? `Tour · ${strassenWort(strassen)}` : r.source === 'objects' ? 'aus Objekten verbunden' : 'eigene Strecke'}
+                                {strassen > 1 ? `Straßen-Tour · ${strassenWort(strassen)}` : r.source === 'objects' ? 'aus Objekten verbunden' : 'eigene Strecke'}
                               </div>
                             </td>
                             <td>{fmtDistance(r.length_m)}</td>

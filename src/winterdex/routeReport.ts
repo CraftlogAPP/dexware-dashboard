@@ -352,7 +352,7 @@ export function tourBlock(abschnitte: readonly TourEintrag[] | null | undefined,
     })
     .join('');
   return `${kompakt ? `<div class="small"><b>${titel}</b></div>` : `<h2>${titel}</h2>`}<table class="zt tour"><thead><tr><th>Uhrzeit</th><th></th><th>Straße</th><th>Ergebnis</th></tr></thead><tbody>${body}</tbody></table>
-  <div class="small muted" style="margin:4px 0 12px">✓ gefahren (mind. 80 % der Straße) · ◐ teilweise · ✗ nicht gefahren · – als „nicht geräumt“ vermerkt · grau ↔ = Anfahrt zwischen den Straßen, zählt nicht zur Abdeckung. + = zusätzliche Straße, vom Fahrer markiert. Straßennamen aus der Tour: per GPS ermittelt oder vom Betrieb vergeben.</div>`;
+  <div class="small muted" style="margin:4px 0 12px">✓ gefahren (mind. 80 % der Straße) · ◐ teilweise · ✗ nicht gefahren · – als „nicht geräumt“ vermerkt · grau ↔ = Anfahrt zwischen den Straßen, zählt nicht zur Abdeckung. + = zusätzliche Straße, vom Fahrer markiert. Straßennamen aus der Straßen-Tour: per GPS ermittelt oder vom Betrieb vergeben.</div>`;
 }
 
 export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBerichtExtra = {}): string {
@@ -370,9 +370,9 @@ export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBe
   // Karte/Skizze: Straßen als Vorlage, Anfahrt grau gestrichelt (von/bis vom Server; ohne → ganze Linie wie bisher)
   const teile = tourTeileAusNachweis(plan, run.abschnitte);
   const body = `
-  <h1>${tour ? 'Tour-Nachweis' : 'Strecken-Nachweis'} Winterdienst</h1>
+  <h1>${tour ? 'Straßen-Tour – Nachweis' : 'Strecken-Nachweis'} Winterdienst</h1>
   <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
-  <div class="meta">${tour ? 'Tour' : 'Strecke'}: <b>${esc(name)}</b> · ${fmtDate(run.started_at, tz)}, ${fmtTimeSpan(run.started_at, run.ended_at, tz)}</div>
+  <div class="meta">${tour ? 'Straßen-Tour' : 'Strecke'}: <b>${esc(name)}</b> · ${fmtDate(run.started_at, tz)}, ${fmtTimeSpan(run.started_at, run.ended_at, tz)}</div>
   <div class="zone">${esc(zonenHinweis(tz, org.land, [Date.parse(run.started_at), Date.parse(run.ended_at)]))}</div>
   <div class="kpis">
     <div class="kpi"><b>${fmtDistance(run.track_length_m)}</b><span>gefahren (GPS)</span></div>
@@ -388,7 +388,7 @@ export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBe
   ${ausschnitteHtml(karte)}
   ${zeitTabelle(zt.zeilen, zt.schritt, tz, str)}
   <div class="box">
-    <div><b>${tour ? 'Tour' : 'Strecke'}:</b> ${esc(run.route_name ?? 'freie Fahrt (ohne Vorlage)')}${plan ? ` (${tour ? `${strassenWort(tour.gesamt)}, ` : 'Vorlage '}${fmtDistance(pathLengthM(plan))}${tour ? ' mit Anfahrt' : ''})` : ''}</div>
+    <div><b>${tour ? 'Straßen-Tour' : 'Strecke'}:</b> ${esc(run.route_name ?? 'freie Fahrt (ohne Vorlage)')}${plan ? ` (${tour ? `${strassenWort(tour.gesamt)}, ` : 'Vorlage '}${fmtDistance(pathLengthM(plan))}${tour ? ' mit Anfahrt' : ''})` : ''}</div>
     <div><b>Maßnahme:</b> ${esc(ACTION_LABELS[run.action])} · Streumittel: ${esc(gritLabel(run.grit_material, run.grit_amount))}</div>
     ${zustandText(run.zustand) ? `<div><b>Zustand vor Ort:</b> ${esc(zustandText(run.zustand))} <span class="small">(Beobachtung der ausführenden Person, freiwillige Angabe)</span></div>` : ''}
     <div><b>Wetterlage (archiviert):</b> ${esc(weatherLabel(run.weather))}</div>
@@ -406,7 +406,7 @@ export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBe
   ${PROOF_NOTE}
   ${wetterAnhangHtml(extra.wetter?.beleg ? [extra.wetter.beleg] : [])}
   ${run.entry_hash ? `<p class="small"><b>Prüfcode:</b> <span class="mono">${esc(run.entry_hash)}</span><br><b>Server-Eingang:</b> ${fmtDateTime(run.received_at ?? run.created_at, tz)}</p>${pruefEintragAbschnitt(run.entry_hash)}` : ''}`;
-  return page(`${tour ? 'Tour-Nachweis' : 'Strecken-Nachweis'} — ${name}`, body, [run.weather], !!karte || str?.art === 'tabelle', tz);
+  return page(`${tour ? 'Straßen-Tour – Nachweis' : 'Strecken-Nachweis'} — ${name}`, body, [run.weather], !!karte || str?.art === 'tabelle', tz);
 }
 
 /**
@@ -500,9 +500,9 @@ export function buildRouteLogHtml(
   // Tour: Übersicht mit Straßen als Vorlage und Anfahrt grau gestrichelt (alte Strecke: wie bisher)
   const vorlageTeile = plan && route.abschnitte?.length ? { plans: route.abschnitte.map((a) => abschnittPfad(plan, a)), anfahrt: anfahrtPfade(plan, route.abschnitte) } : null;
   const body = `
-  <h1>Fahrtenbuch Winterdienst — ${(route.abschnitte?.length ?? 0) > 0 ? 'Tour' : 'Strecke'}</h1>
+  <h1>Fahrtenbuch Winterdienst — ${(route.abschnitte?.length ?? 0) > 0 ? 'Straßen-Tour' : 'Strecke'}</h1>
   <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
-  <div class="meta">${(route.abschnitte?.length ?? 0) > 0 ? 'Tour' : 'Strecke'}: <b>${esc(route.name)}</b> · ${(route.abschnitte?.length ?? 0) > 1 ? `${strassenWort(route.abschnitte!.length)} (${route.abschnitte!.map((a) => esc(a.name)).join(', ')}) · ` : ''}${fmtDistance(route.length_m)}</div>
+  <div class="meta">${(route.abschnitte?.length ?? 0) > 0 ? 'Straßen-Tour' : 'Strecke'}: <b>${esc(route.name)}</b> · ${(route.abschnitte?.length ?? 0) > 1 ? `${strassenWort(route.abschnitte!.length)} (${route.abschnitte!.map((a) => esc(a.name)).join(', ')}) · ` : ''}${fmtDistance(route.length_m)}</div>
   <div class="meta">Zeitraum: ${esc(periodLabel)} · Fahrten: ${active.length}${runs.length > active.length ? ` (zzgl. ${runs.length - active.length} stornierte, gekennzeichnet)` : ''}</div>
   <div class="zone">${esc(zonenHinweis(tz, org.land, runs.flatMap((r) => [Date.parse(r.started_at), Date.parse(r.ended_at)])))}</div>
   ${plan ? sketchSvg(buildSketch(plan, null, null, 640, 360, [], vorlageTeile)) + legend(true, false, false, false, false, false, false, !!vorlageTeile) : ''}

@@ -330,10 +330,10 @@ export function TourReihenfolge({ objekte, onClose, onSaved }: { objekte: Proper
   }
 
   return (
-    <Modal title="Reihenfolge der Tour" onClose={onClose} dirty={geaendert}>
+    <Modal title="Reihenfolge der Objekt-Tour" onClose={onClose} dirty={geaendert}>
       <p className="muted">
         In dieser Reihenfolge erscheinen die Objekte im ganzen Team — in der Objektliste, im Außendienst und in der App
-        (Tour-Modus). Pausierte Objekte stehen nicht in der Tour.
+        (Tour-Modus). Pausierte Objekte stehen nicht in der Objekt-Tour.
       </p>
       <ol className="wd-tour">
         {reihe.map((p, i) => (

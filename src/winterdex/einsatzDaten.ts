@@ -450,7 +450,7 @@ export function offenErklaerung(o: { freigabe: boolean; neuschnee: boolean }): s
   if (o.freigabe)
     return [
       'Objekte sind nur offen, wenn du oder ein Verwalter den Einsatz angeordnet habt – ab der gewählten Uhrzeit, für 24 Stunden.',
-      'Ohne Anweisung steht „Kein Einsatz angeordnet“: Das Objekt zählt weder als offen noch als erledigt und kommt in keine Tour.',
+      'Ohne Anweisung steht „Kein Einsatz angeordnet“: Das Objekt zählt weder als offen noch als erledigt und kommt in keine Objekt-Tour.',
       'Wer trotzdem räumt, dokumentiert ganz normal – der Einsatz steht im Nachweis.',
     ];
   return [
