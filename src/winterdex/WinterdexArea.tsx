@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { BookOpen, Building2, CreditCard, FileDown, FileSearch, Gift, LayoutDashboard, Link2, MessageSquare, Monitor, Route as RouteIcon, Snowflake, Sprout, Truck, Users } from 'lucide-react';
+import { BookOpen, Building2, Car, CreditCard, FileDown, FileSearch, Gift, LayoutDashboard, Link2, MessageSquare, Monitor, Route as RouteIcon, Snowflake, Sprout, Truck, Users } from 'lucide-react';
 import type { AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
 import { ErrorBoundary } from '../components/ErrorBoundary';
@@ -24,7 +24,7 @@ import { RunDetail } from './pages/RunDetail';
 import { Rueckblick } from './pages/Rueckblick';
 import { Aussendienst, EinsatzRedirect } from './aussendienst/Aussendienst';
 import { Onboarding } from './Onboarding';
-import { EINFUEHRUNG_URL } from './hilfeLinks';
+import { EINFUEHRUNG_URL, FAHRER_URL } from './hilfeLinks';
 import { supabaseBackend } from './einsatz/backend';
 import { EinsatzCtx } from './einsatz/context';
 import { listDraftPropertyIds, listPending } from './einsatz/store';
@@ -309,6 +309,10 @@ function Shell() {
         {/* Hilfe: die Einführung als PDF (alle Funktionen mit Bildern), öffnet sich in einem neuen Tab */}
         <a href={EINFUEHRUNG_URL} target="_blank" rel="noopener noreferrer" title="WinterDex-Einführung als PDF (öffnet in einem neuen Tab)">
           <BookOpen className="i" aria-hidden /> Einführung (PDF)
+        </a>
+        {/* Anleitung für Fahrer (Du-Form, zum Ausdrucken fürs Fahrzeug), ebenfalls als PDF in einem neuen Tab */}
+        <a href={FAHRER_URL} target="_blank" rel="noopener noreferrer" title="Anleitung für Fahrer als PDF – zum Ausdrucken fürs Fahrzeug (öffnet in einem neuen Tab)">
+          <Car className="i" aria-hidden /> Anleitung für Fahrer (PDF)
         </a>
         <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden /> Fehler melden</NavLink>
         {admin.data === true && (
