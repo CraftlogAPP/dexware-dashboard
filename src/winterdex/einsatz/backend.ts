@@ -96,7 +96,7 @@ export interface EinsatzBackend {
   listRoutes(): Promise<Route[]>;
   /** Eine Strecke mit Linie. */
   getRoute(id: string): Promise<Route | null>;
-  /** Strecke anlegen/ändern (nur Inhaber) — Upsert wie die App. */
+  /** Strecke anlegen/ändern (Inhaber und Verwalter) — Upsert wie die App. */
   saveRoute(row: RouteRow): Promise<void>;
   /** Fahrten seit lokaler Mitternacht (für „heute gefahren“). */
   listTodayRuns(): Promise<RunMeta[]>;

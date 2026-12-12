@@ -15,16 +15,19 @@ import { newId } from '../einsatz/data';
 import { emitPendingChanged, onPendingChanged } from '../einsatz/store';
 import { pathLengthM, round6 } from './geo';
 import { nextTryLabel as nextLabel } from '../../lib/retryLater';
-import { FREE_ROUTES, PRO_HOW, PRO_UNKLAR, ProUnklarError, istGratisGrenze } from '../pro';
+import { FREE_ROUTES, PRO_UNKLAR, ProUnklarError, istGratisGrenze, proWeg } from '../pro';
 import { deleteActiveRun, deletePendingRun, getActiveRun, listPendingRuns, type ActiveRun, type PendingRun } from './runStore';
 import { GratisFehler } from '../GratisHinweise';
 import { aufGratisAenderung, gratisArt } from '../gratisLage';
 
 export { FREE_ROUTES };
-export const FREE_ROUTES_TEXT = `Im Gratis-Paket ist 1 aktive Strecke möglich — mehr Strecken (Gehwege, Straßen, Radwege) gibt es mit Pro. ${PRO_HOW}`;
+/** inhaber = false (Verwalter): statt des Kaufwegs „Pro bucht der Inhaber des Betriebs.“ */
+export const freeRoutesText = (inhaber = true) =>
+  `Im Gratis-Paket ist 1 aktive Strecke möglich — mehr Strecken (Gehwege, Straßen, Radwege) gibt es mit Pro. ${proWeg(inhaber)}`;
+export const FREE_ROUTES_TEXT = freeRoutesText(true);
 
 export function Strecken() {
-  const { be, userId, base, owner } = useEinsatz();
+  const { be, userId, base, owner, verwaltet } = useEinsatz();
   const navigate = useNavigate();
   const list = `${base}/strecken`;
   const state = useAsync(async () => {
@@ -193,7 +196,7 @@ export function Strecken() {
                   </span>
                   <Play className="i" aria-hidden />
                 </Link>
-                {owner && (
+                {verwaltet && (
                   <button type="button" className="sr-route" style={{ font: 'inherit', textAlign: 'left', cursor: 'pointer' }} onClick={() => void newRoute(routes)}>
                     <span className="ez-prop-text">
                       <b>Neue Strecke</b>
@@ -222,7 +225,7 @@ export function Strecken() {
                 <div className="card empty">
                   Noch keine gespeicherte Strecke. Die Strecke wird einmal abgefahren und gespeichert — danach weist du
                   jede Räumfahrt mit Karte, Uhrzeit und gefahrenen Metern nach.
-                  {!owner && ' Sobald dein Betrieb Strecken angelegt hat, siehst du sie hier.'}
+                  {!verwaltet && ' Sobald dein Betrieb Strecken angelegt hat, siehst du sie hier.'}
                   {freeToday > 0 && ` Heute ${freeToday === 1 ? '1 freie Fahrt' : `${freeToday} freie Fahrten`} dokumentiert.`}
                 </div>
               )}
@@ -267,7 +270,7 @@ export function Strecken() {
               </ul>
               {q && shown.length === 0 && <div className="card empty">Keine Strecke gefunden für „{query.trim()}“.</div>}
 
-              {owner && paused.length > 0 && (
+              {verwaltet && paused.length > 0 && (
                 <details className="ez-home">
                   <summary>Pausierte Strecken ({paused.length})</summary>
                   <ul className="ez-list" style={{ marginTop: 10 }}>
@@ -294,7 +297,7 @@ export function Strecken() {
 
       {gate && (
         <Modal title={gate === 'unklar' ? 'Pro-Status wird geprüft' : 'Mehr Strecken mit Pro'} onClose={() => setGate(false)} dirty={false}>
-          <p>{gate === 'unklar' ? PRO_UNKLAR : FREE_ROUTES_TEXT}</p>
+          <p>{gate === 'unklar' ? PRO_UNKLAR : freeRoutesText(owner)}</p>
           <div className="ez-actions">
             <button type="button" className="btn ez-big" onClick={() => setGate(false)}>
               Verstanden
@@ -333,7 +336,7 @@ export function Strecken() {
 
 /** Neue Strecke: Name + Hinweis, dann „Einmal abfahren“ (empfohlen) oder „Aus Objekten verbinden“. */
 function NeueStrecke({ onClose, onSaved }: { onClose: () => void; onSaved: (id: string) => void }) {
-  const { be, userId, orgId, base } = useEinsatz();
+  const { be, userId, orgId, base, owner } = useEinsatz();
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [notes, setNotes] = useState('');
@@ -373,7 +376,7 @@ function NeueStrecke({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
         isNetworkError(e)
           ? 'Zum Speichern einer Strecke braucht es kurz Internet. Bitte bei Empfang erneut versuchen.'
           : istGratisGrenze(e) // Server-Grenze (zweites Gerät hat inzwischen eine Strecke aktiv)
-            ? FREE_ROUTES_TEXT
+            ? freeRoutesText(owner)
             : `Nicht gespeichert: ${e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e)}`,
       );
     } finally {

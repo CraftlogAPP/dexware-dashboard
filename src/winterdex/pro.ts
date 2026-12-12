@@ -44,6 +44,13 @@ export function proHowText(kasseAn: boolean): string {
 const viteEnv = (import.meta as { env?: Record<string, unknown> }).env ?? {};
 export const PRO_HOW = proHowText(kasseKonfig(getApp('winterdex')?.paddleKasse, { env: viteEnv }) !== null);
 export const PRO_MAILTO = 'mailto:support@dexware.app?subject=WinterDex%20Pro%20auf%20Rechnung';
+/**
+ * Weg zu Pro je Rolle: der Inhaber bekommt den Kaufweg, Verwalter (legen seit 12.12.2026 Objekte und Strecken an) und
+ * Mitarbeiter den Hinweis auf den Inhaber — das Abo gehört dem Betrieb, ein eigenes würde ihn nicht freischalten.
+ */
+export function proWeg(inhaber: boolean): string {
+  return inhaber ? PRO_HOW : 'Pro bucht der Inhaber des Betriebs.';
+}
 
 const APP = 'winterdex';
 

@@ -3,7 +3,7 @@
 // Länge, Abdeckung und Prüfcode rechnet der Server beim Eingang.
 //   …/strecken/frei                     Freie Fahrt (ohne Vorlage)
 //   …/strecken/<id>/fahren              Fahrt auf einer gespeicherten Strecke (Abdeckung in %)
-//   …/strecken/frei?plan=1&name=…       Strecke einmal abfahren → wird als Vorlage gespeichert (nur Inhaber)
+//   …/strecken/frei?plan=1&name=…       Strecke einmal abfahren → wird als Vorlage gespeichert (Inhaber, Verwalter)
 //   …/strecken/frei?plan=1&replace=<id> Linie einer Strecke neu aufnehmen
 //   …?weiter=1                          unterbrochene Aufzeichnung fortsetzen/abschließen
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -24,7 +24,7 @@ import { useEinsatz } from '../einsatz/context';
 import { getPerformerName, newId, setPerformerName } from '../einsatz/data';
 import type { FormValues } from '../einsatz/store';
 import { Felder } from './Felder';
-import { FREE_ROUTES, PRO_HOW, istGratisGrenze } from '../pro';
+import { FREE_ROUTES, istGratisGrenze, proWeg } from '../pro';
 import { GratisFehler } from '../GratisHinweise';
 import { gratisArt } from '../gratisLage';
 import { coverage, flatTrack, fmtDur, simplify, thinTrack, type Coverage } from './geo';
@@ -56,7 +56,7 @@ const SAVE_EVERY_MS = 10000;
 const COARSE_HINT_MS = 20000; // so lange nur sehr ungenaue Ortung (> ±100 m) → Anleitung „Genauer Standort“
 
 function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) {
-  const { be, userId, orgId, base, owner } = useEinsatz();
+  const { be, userId, orgId, base, owner, verwaltet } = useEinsatz();
   const navigate = useNavigate();
   const list = `${base}/strecken`;
 
@@ -129,7 +129,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         if (!alive) return;
         if (!route) return setLoadError('Diese Strecke gibt es nicht (mehr) in deinem Betrieb.');
       }
-      if (planMode && !owner) return setLoadError('Strecken anlegen und ändern kann nur der Inhaber des Betriebs.');
+      if (planMode && !verwaltet) return setLoadError('Strecken anlegen und ändern können nur Inhaber und Verwalter des Betriebs.');
       setSess({
         id: newId(),
         mode: planMode ? 'plan' : 'run',
@@ -247,7 +247,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
           const routes = await be.listRoutes();
           if (routes.filter((r) => r.active && r.id !== s.id).length >= FREE_ROUTES && !(await be.isPro())) {
             throw new Error(
-              `Im Gratis-Paket ist 1 aktive Strecke möglich. Die Aufnahme bleibt gesichert — mit Pro hier unter „Strecken“ fortsetzen und speichern. ${PRO_HOW}`,
+              `Im Gratis-Paket ist 1 aktive Strecke möglich. Die Aufnahme bleibt gesichert — mit Pro hier unter „Strecken“ fortsetzen und speichern. ${proWeg(owner)}`,
             );
           }
         }
@@ -265,9 +265,9 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
           isNetworkError(e)
             ? 'Zum Speichern einer Strecke braucht es kurz Internet. Die Aufnahme bleibt gesichert — bitte bei Empfang erneut auf „Strecke speichern“ tippen.'
             : /row-level security|permission denied/i.test(String((e as Error)?.message))
-              ? 'Strecken anlegen und ändern kann nur der Inhaber des Betriebs.'
+              ? 'Strecken anlegen und ändern können nur Inhaber und Verwalter des Betriebs.'
               : istGratisGrenze(e) // Server-Grenze — Aufnahme bleibt gesichert
-                ? `Im Gratis-Paket ist 1 aktive Strecke möglich. Die Aufnahme bleibt gesichert — mit Pro hier unter „Strecken“ fortsetzen und speichern. ${PRO_HOW}`
+                ? `Im Gratis-Paket ist 1 aktive Strecke möglich. Die Aufnahme bleibt gesichert — mit Pro hier unter „Strecken“ fortsetzen und speichern. ${proWeg(owner)}`
                 : e instanceof Error
                 ? e.message
                 : String(e),

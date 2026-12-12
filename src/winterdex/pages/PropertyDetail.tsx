@@ -3,6 +3,7 @@ import { FileDown, MapPin } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { fetchOperations, fetchProperty, savePropertyLocation } from '../api';
 import { ActionBadge, LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { fmtDateTime, gpsLabel } from '../../lib/format';
@@ -26,9 +27,10 @@ const HISTORY_LIMIT = 300;
 export function PropertyDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
-  // Objekte ändern darf am Server nur der Inhaber — für alle anderen keine Knöpfe, die dann scheitern.
+  // Objekte ändern dürfen am Server Inhaber und Verwalter (seit NACHTRAG-VERWALTER-OBJEKTE-2026-12-12) — für Mitarbeiter
+  // keine Knöpfe, die dann scheitern.
   const org = useOrg().data;
-  const owner = org?.role === 'owner';
+  const verwaltet = isOwnerOrAdmin(org?.role);
   const [editing, setEditing] = useState(false);
   // Objekt löschen (11.12.2026): nur ohne Einsätze — sonst „bleibt als Nachweis erhalten“ + Deaktivieren (Server entscheidet)
   const navigate = useNavigate();
@@ -56,7 +58,7 @@ export function PropertyDetail() {
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                 <h1 style={{ marginBottom: 0 }}>{property.name}</h1>
-                {owner && (
+                {verwaltet && (
                   <button className="btn ghost small" onClick={() => setEditing(true)}>
                     Bearbeiten
                   </button>
@@ -97,7 +99,7 @@ export function PropertyDetail() {
               </div>
             </div>
 
-            <Standort property={property} owner={owner} onSaved={state.reload} />
+            <Standort property={property} verwaltet={verwaltet} onSaved={state.reload} />
 
             {/* Kunden-Link für den Auftraggeber (nur Inhaber/Verwalter; Karte blendet sich sonst selbst aus) */}
             <KundenLinkKarte property={property} />
@@ -166,7 +168,7 @@ export function PropertyDetail() {
               </div>
             )}
 
-            {owner && (
+            {verwaltet && (
               <p style={{ marginTop: 24 }}>
                 <button
                   type="button"
@@ -219,7 +221,7 @@ const LOC_WAIT_MS = 20000;
  * Im Browser angelegte Objekte hatten bisher keinen (die App ermittelt ihn aus der Adresse oder per „Hier stehe ich“).
  * Hier wie in der App: vor Ort stehen, Position ermitteln (bis ±10 m oder 20 s), dann übernehmen.
  */
-function Standort({ property, owner, onSaved }: { property: Property; owner: boolean; onSaved: () => void }) {
+function Standort({ property, verwaltet, onSaved }: { property: Property; verwaltet: boolean; onSaved: () => void }) {
   const { client } = useAppAuth();
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ tone: 'error' | 'info'; text: string } | null>(null);
@@ -294,10 +296,10 @@ function Standort({ property, owner, onSaved }: { property: Property; owner: boo
       ) : (
         <div className="small">
           Noch kein Standort — im Nachweis fehlt dann „… m vom Objekt“.
-          {!owner && ' Den Standort setzt der Inhaber des Betriebs.'}
+          {!verwaltet && ' Den Standort setzen der Inhaber oder ein Verwalter des Betriebs.'}
         </div>
       )}
-      {owner && (
+      {verwaltet && (
         <>
           <p className="muted small" style={{ margin: '6px 0' }}>
             Am Objekt stehen (am besten am Eingang bzw. der zu räumenden Fläche) und die Position übernehmen — wie „Hier

@@ -3,7 +3,7 @@
 // (WinterDex supabase/NACHTRAG-OBJEKT-LOESCHEN-2026-12-11.sql).
 //   [1] Antwort lesen + RPC (Name/Parameter, fehlt/netz/server, wirft nie)
 //   [2] Ablauf: prüfen → Rückfrage → löschen; mit Einsätzen „bleibt erhalten“ + Deaktivieren; Abbrechen; schon weg
-//   [3] Quelltext: Knopf nur für den Inhaber, nach dem Löschen zur Objektliste, kein direktes delete auf property
+//   [3] Quelltext: Knopf nur für Inhaber und Verwalter, nach dem Löschen zur Objektliste, kein direktes delete auf property
 //
 //   Aufruf:  node tests/objekt-loeschen.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
 import { readFileSync } from 'node:fs';
@@ -92,7 +92,7 @@ console.log('\n[2] Ablauf');
   T = bau({ pruefen: { ok: false, fehler: 'kein_objekt' } });
   await L.objektEntfernenWeb(O, T.w);
   check('schon gelöscht: Meldung + zur Liste', J(T.log.slice(1)) === J([['meldung', 'Dieses Objekt gibt es nicht mehr.'], ['fertig', 'weg']]));
-  for (const [f, satz] of [['gerade_dort', /gerade bei diesem Objekt angemeldet/], ['keine_rechte', /Nur der Inhaber/], ['netz', /Internetverbindung/], ['server', /nicht geklappt/]]) {
+  for (const [f, satz] of [['gerade_dort', /gerade bei diesem Objekt angemeldet/], ['keine_rechte', /nur Inhaber und Verwalter/], ['netz', /Internetverbindung/], ['server', /nicht geklappt/]]) {
     T = bau({ pruefen: { ok: false, fehler: f } });
     await L.objektEntfernenWeb(O, T.w);
     check(`${f}: nur Meldung, nichts geändert`, T.log[1][0] === 'meldung' && satz.test(T.log[1][1]) && T.log.length === 2);
@@ -107,8 +107,8 @@ console.log('\n[2] Ablauf');
 console.log('\n[3] Quelltext');
 {
   const pd = lies('src/winterdex/pages/PropertyDetail.tsx');
-  check('Objektseite: Knopf „Objekt löschen“ nur für den Inhaber, Ablauf über objektEntfernenWeb mit Prüfen + Löschen über den Server',
-    /\{owner && \(\s*<p style=\{\{ marginTop: 24 \}\}>/.test(pd) && /objektLoeschenRpc\(client, pid, true\)/.test(pd) && /objektLoeschenRpc\(client, pid, false\)/.test(pd) && /LOESCHEN_KNOPF/.test(pd));
+  check('Objektseite: Knopf „Objekt löschen“ nur für Inhaber und Verwalter, Ablauf über objektEntfernenWeb mit Prüfen + Löschen über den Server',
+    /const verwaltet = isOwnerOrAdmin\(org\?\.role\);/.test(pd) && /\{verwaltet && \(\s*<p style=\{\{ marginTop: 24 \}\}>/.test(pd) && /objektLoeschenRpc\(client, pid, true\)/.test(pd) && /objektLoeschenRpc\(client, pid, false\)/.test(pd) && /LOESCHEN_KNOPF/.test(pd));
   check('nach dem Löschen zur Objektliste, nach dem Deaktivieren neu laden', /fertig: \(art\) => \(art === 'deaktiviert' \? state\.reload\(\) : navigate\('\.\.\/objekte'\)\)/.test(pd));
   const alle = ['src/winterdex/pages/PropertyDetail.tsx', 'src/winterdex/api.ts', 'src/winterdex/objektLoeschen.ts', 'src/winterdex/dialogs.tsx'].map(lies).join('\n');
   check('nirgends ein direktes delete auf property', !/from\('property'\)\s*\.delete\(/.test(alle));

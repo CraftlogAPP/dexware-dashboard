@@ -19,7 +19,7 @@ import { nachTour } from '../tour';
 const HOME_HINT_KEY = 'wd-home-hinweis-weg';
 
 export function Einsatz() {
-  const { be, userId, orgId, base, owner } = useEinsatz();
+  const { be, userId, orgId, base, verwaltet } = useEinsatz();
   const state = useAsync(() => loadEinsatzData(be, userId, orgId), [be, userId, orgId]);
   useLiveRefresh([state.refresh]);
   // Nach „Objekte wählen“ (Gratis nach Ablauf von Pro) sind Objekte stillgelegt → Liste auffrischen
@@ -177,13 +177,13 @@ export function Einsatz() {
           if (active.length === 0) {
             return (
               <div className="card empty">
-                {owner ? (
+                {verwaltet ? (
                   <>
                     Noch keine aktiven Objekte. Lege zuerst unter <Link to={`${base}/objekte`}>Objekte</Link> ein Objekt
                     an — danach kannst du hier Einsätze erfassen.
                   </>
                 ) : (
-                  'Noch keine aktiven Objekte. Objekte legt der Inhaber deines Betriebs an — danach erscheinen sie hier.'
+                  'Noch keine aktiven Objekte. Objekte legen der Inhaber oder ein Verwalter deines Betriebs an — danach erscheinen sie hier.'
                 )}
               </div>
             );

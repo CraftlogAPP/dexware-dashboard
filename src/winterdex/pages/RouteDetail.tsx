@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { FileDown } from 'lucide-react';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { ExcelButton } from '../../components/ExcelButton';
 import { ExportNotice } from '../../lib/xlsx';
@@ -26,7 +27,8 @@ export function RouteDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
   const { data: org } = useOrg();
-  const owner = org?.role === 'owner';
+  // Strecken verwalten Inhaber und Verwalter (Server seit NACHTRAG-VERWALTER-OBJEKTE-2026-12-12)
+  const verwaltet = isOwnerOrAdmin(org?.role);
   const navigate = useNavigate();
   const [loescht, setLoescht] = useState(false);
   // Uhrzeiten der Fahrt in der Zone des Betriebs (wie Fahrt-Detail und PDF), nie in der des Geräts
@@ -183,8 +185,8 @@ export function RouteDetail() {
           </div>
           <LoadGuard state={runsState}>{(runs) => <RunTable runs={runs} linkPrefix="../strecken/fahrten/" showRoute={false} />}</LoadGuard>
 
-          {/* Strecke löschen (nur Inhaber): ohne Fahrten wirklich, mit Fahrten (auch stornierten) nur pausieren — der Server prüft */}
-          {owner && (
+          {/* Strecke löschen (Inhaber, Verwalter): ohne Fahrten wirklich, mit Fahrten (auch stornierten) nur pausieren — der Server prüft */}
+          {verwaltet && (
             <p style={{ marginTop: 24 }}>
               <button
                 type="button"

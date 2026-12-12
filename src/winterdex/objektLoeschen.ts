@@ -65,7 +65,7 @@ export function absageText(fehler: Exclude<ObjektLoeschenFehler, 'hat_nachweise'
     case 'gerade_dort':
       return 'Jemand aus deinem Team ist gerade bei diesem Objekt angemeldet. Versuch es später noch einmal.';
     case 'keine_rechte':
-      return 'Nur der Inhaber kann Objekte löschen.';
+      return 'Objekte löschen können nur Inhaber und Verwalter.';
     case 'kein_objekt':
       return 'Dieses Objekt gibt es nicht mehr.';
     case 'fehlt':

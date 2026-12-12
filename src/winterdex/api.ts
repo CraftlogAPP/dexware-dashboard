@@ -266,7 +266,7 @@ export async function insertProperties(sb: SupabaseClient, rows: Property[]): Pr
   if (error && !(rows.length === 1 && error.code === '23505')) fail('Objekte konnten nicht angelegt werden', error);
 }
 
-/** Wie die App „Hier stehe ich“: Standort eines Objekts setzen (nur Inhaber — Server-Regel). */
+/** Wie die App „Hier stehe ich“: Standort eines Objekts setzen (Inhaber und Verwalter — Server-Regel). */
 export async function savePropertyLocation(sb: SupabaseClient, p: Property, lat: number, lng: number): Promise<void> {
   await saveProperty(
     sb,

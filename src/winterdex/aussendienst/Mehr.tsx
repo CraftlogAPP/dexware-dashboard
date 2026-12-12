@@ -11,7 +11,7 @@ import { useEinsatz } from '../einsatz/context';
 import { getPerformerName, setPerformerName } from '../einsatz/data';
 
 export function Mehr() {
-  const { base, dashboardUrl, userId, owner } = useEinsatz();
+  const { base, dashboardUrl, userId, verwaltet } = useEinsatz();
   const { session, signOut } = useAppAuth();
   const { data } = useOrg();
   const [name, setName] = useState(() => getPerformerName(userId));
@@ -45,8 +45,8 @@ export function Mehr() {
         <Link to={`${base}/objekte`}>
           <Building2 className="i" aria-hidden />
           <span>
-            <b>{owner ? 'Objekte verwalten' : 'Objekte'}</b>
-            <small>{owner ? 'Anlegen, bearbeiten, pausieren, Standort setzen' : 'Adressen, Pflichtzeiten, Einsatz-Historie'}</small>
+            <b>{verwaltet ? 'Objekte verwalten' : 'Objekte'}</b>
+            <small>{verwaltet ? 'Anlegen, bearbeiten, pausieren, Standort setzen' : 'Adressen, Pflichtzeiten, Einsatz-Historie'}</small>
           </span>
           <ChevronRight className="i go" aria-hidden />
         </Link>
@@ -54,7 +54,7 @@ export function Mehr() {
           <Users className="i" aria-hidden />
           <span>
             <b>Team</b>
-            <small>{owner || data?.role === 'admin' ? 'Mitarbeiter einladen, Team-Code' : 'Wer gehört zum Betrieb'}</small>
+            <small>{verwaltet ? 'Mitarbeiter einladen, Team-Code' : 'Wer gehört zum Betrieb'}</small>
           </span>
           <ChevronRight className="i go" aria-hidden />
         </Link>

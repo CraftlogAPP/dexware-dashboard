@@ -14,8 +14,13 @@ export interface EinsatzCtxValue {
   propertiesUrl: string;
   /** Adresse des Dashboards, z. B. /app/winterdex (Nachweise mit Karte und PDF) */
   dashboardUrl: string;
-  /** Inhaber des Betriebs? Nur er darf Objekte und Strecken anlegen und ändern (wie in der App, Server-Regel). */
+  /** Inhaber des Betriebs? Nur er bucht Pro (Abo gehört dem Betrieb). */
   owner: boolean;
+  /**
+   * Inhaber oder Verwalter? Sie legen Objekte und Strecken an und ändern sie (wie in der App; Server-Regel seit
+   * NACHTRAG-VERWALTER-OBJEKTE-2026-12-12, vorher nur der Inhaber).
+   */
+  verwaltet: boolean;
 }
 
 export const EinsatzCtx = createContext<EinsatzCtxValue | null>(null);

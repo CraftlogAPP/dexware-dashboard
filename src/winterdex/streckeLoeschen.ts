@@ -59,7 +59,7 @@ export function streckeBleibtText(fahrten: number, aktiv: boolean): string {
 export function streckeAbsageText(fehler: Exclude<StreckeLoeschenFehler, 'hat_nachweise'>): string {
   switch (fehler) {
     case 'keine_rechte':
-      return 'Nur der Inhaber kann Strecken löschen.';
+      return 'Strecken löschen können nur Inhaber und Verwalter.';
     case 'keine_strecke':
       return 'Diese Strecke gibt es nicht mehr.';
     case 'fehlt':

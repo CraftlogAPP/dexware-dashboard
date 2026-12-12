@@ -1,5 +1,5 @@
 // Eine gespeicherte Strecke im Außendienst — wie RouteDetailScreen/RouteFormScreen der App:
-// Karte, „Strecke fahren“, letzte Fahrten; Inhaber: umbenennen, Linie neu aufnehmen, pausieren/aktivieren.
+// Karte, „Strecke fahren“, letzte Fahrten; Inhaber und Verwalter: umbenennen, Linie neu aufnehmen, pausieren/aktivieren.
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Play } from 'lucide-react';
@@ -14,14 +14,14 @@ import { isToday } from '../einsatz/amount';
 import { isNetworkError } from '../einsatz/backend';
 import { useEinsatz } from '../einsatz/context';
 import { fmtDur } from './geo';
-import { FREE_ROUTES, FREE_ROUTES_TEXT } from './Strecken';
+import { FREE_ROUTES, freeRoutesText } from './Strecken';
 import { ProUnklarError, istGratisGrenze } from '../pro';
 import { useOrgOptional } from '../../components/OrgContext';
 import { nachweisZone } from '../nachweisZeit';
 
 export function StreckeDetail() {
   const { id = '' } = useParams();
-  const { be, base, owner } = useEinsatz();
+  const { be, base, owner, verwaltet } = useEinsatz();
   // Uhrzeiten der letzten Fahrt in der Zone des Betriebs (wie Nachweis/PDF), nie in der des Geräts
   const tz = nachweisZone(useOrgOptional()?.data?.org.land);
   const navigate = useNavigate();
@@ -74,7 +74,7 @@ export function StreckeDetail() {
         isNetworkError(e)
           ? 'Zum Speichern einer Strecke braucht es kurz Internet. Bitte bei Empfang erneut versuchen.'
           : /row-level security|permission denied/i.test(m)
-            ? 'Strecken ändern kann nur der Inhaber des Betriebs.'
+            ? 'Strecken ändern können nur Inhaber und Verwalter des Betriebs.'
             : `Nicht gespeichert: ${m}`,
       );
     } finally {
@@ -163,7 +163,7 @@ export function StreckeDetail() {
               )}
 
               {error && <div className="error-box">{error}</div>}
-              {owner && (
+              {verwaltet && (
                 <div className="ez-actions" style={{ marginTop: 6 }}>
                   <button
                     type="button"
@@ -261,7 +261,7 @@ export function StreckeDetail() {
               )}
               {ask === 'gate' && (
                 <Modal title="Mehr Strecken mit Pro" onClose={() => setAsk(null)} dirty={false}>
-                  <p>{FREE_ROUTES_TEXT}</p>
+                  <p>{freeRoutesText(owner)}</p>
                   <div className="ez-actions">
                     <button type="button" className="btn ez-big" onClick={() => setAsk(null)}>
                       Verstanden

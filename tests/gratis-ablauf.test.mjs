@@ -138,7 +138,7 @@ console.log('\n[6] Quelltext');
     check(`Ablehnung → Auswahl/Pro statt rohem Fehler: ${path.basename(f)}`, /gratisArt\(/.test(lies(f)) && /<GratisFehler/.test(lies(f)));
   }
   const props = lies('src/winterdex/pages/Properties.tsx');
-  check('„Reihenfolge ändern“ nur mit Spalte und nur für Inhaber', /tourMoeglich = owner && hatTourSpalte\(props\)/.test(props));
+  check('„Reihenfolge ändern“ nur mit Spalte und nur für Inhaber und Verwalter', /tourMoeglich = verwaltet && hatTourSpalte\(props\)/.test(props) && /const verwaltet = isOwnerOrAdmin\(rolle\);/.test(props));
   const ui = lies('src/winterdex/GratisHinweise.tsx');
   check('Auswahl: erst stilllegen, dann aktivieren', ui.indexOf("update({ active: false })") > 0 && ui.indexOf("update({ active: false })") < ui.indexOf("update({ active: true })"));
   check('nichts wird gelöscht (kein delete im Gratis-Baustein)', !/\.delete\(/.test(ui));

@@ -1,4 +1,4 @@
-// WinterDex — Objekte aus einer Excel- oder CSV-Liste übernehmen (Dashboard, nur Inhaber). Reine Logik ohne React:
+// WinterDex — Objekte aus einer Excel- oder CSV-Liste übernehmen (Dashboard, Inhaber und Verwalter). Reine Logik ohne React:
 //   Datei (.xlsx/.csv) oder eingefügte Tabelle → Zeilen → Spalten erkennen → Plan (was angelegt wird, was nicht, warum).
 // Regeln:
 //  - Pflicht je Zeile ist die Adresse (Straße bzw. komplette Adresse); ohne sie wird die Zeile übersprungen.

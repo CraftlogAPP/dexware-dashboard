@@ -17,7 +17,7 @@ import { lastOpByProperty } from '../labels';
 import { PropertyDialog } from '../dialogs';
 import { Modal } from '../../components/form';
 import { useOrg } from '../../components/OrgContext';
-import { FREE_PROPERTIES, PRO_HOW, PRO_MAILTO, PRO_UNKLAR, ProUnklarError, orgProFuerGrenze } from '../pro';
+import { FREE_PROPERTIES, PRO_MAILTO, PRO_UNKLAR, ProUnklarError, orgProFuerGrenze, proWeg } from '../pro';
 import type { DutyTimes, Property } from '../types';
 import { TourReihenfolge } from '../GratisHinweise';
 import { aufGratisAenderung } from '../gratisLage';
@@ -33,8 +33,11 @@ interface Data {
 
 export function Properties() {
   const { client } = useAppAuth();
-  // Objekte anlegen/ändern darf am Server nur der Inhaber (property_insert/update) — sonst kämen nur Fehlermeldungen.
-  const owner = useOrg().data?.role === 'owner';
+  // Objekte anlegen/ändern dürfen am Server Inhaber und Verwalter (property_insert/update, seit NACHTRAG-VERWALTER-OBJEKTE-
+  // 2026-12-12; vorher nur der Inhaber) — Mitarbeiter bekommen keine Knöpfe, die nur scheitern würden. Pro bucht der Inhaber.
+  const rolle = useOrg().data?.role;
+  const verwaltet = isOwnerOrAdmin(rolle);
+  const inhaber = rolle === 'owner';
   const [editing, setEditing] = useState<Property | 'new' | null>(null);
   const [gate, setGate] = useState<false | 'grenze' | 'unklar'>(false);
   const [tour, setTour] = useState(false);
@@ -50,7 +53,7 @@ export function Properties() {
   useEffect(() => aufGratisAenderung(state.refresh), [state.refresh]);
   // „Reihenfolge ändern“ nur, wenn die Datenbank die Spalte schon kennt (sonst gar nicht anbieten) und es etwas zu sortieren gibt
   const props = state.data?.properties ?? [];
-  const tourMoeglich = owner && hatTourSpalte(props) && props.filter((p) => p.active).length >= 2;
+  const tourMoeglich = verwaltet && hatTourSpalte(props) && props.filter((p) => p.active).length >= 2;
 
   const { data: org } = useOrg();
   /** Objektliste als Excel — frisch geladen, damit gerade Angelegtes dabei ist. */
@@ -106,7 +109,7 @@ export function Properties() {
               <ArrowDownUp className="i" aria-hidden /> Reihenfolge ändern
             </button>
           )}
-          {owner && (
+          {verwaltet && (
             <>
               <Link className="btn ghost" to="import" title="Objekte aus einer Excel- oder CSV-Liste übernehmen">
                 <FileUp className="i" aria-hidden /> Objekte importieren
@@ -135,7 +138,7 @@ export function Properties() {
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
         Alle Liegenschaften mit Pflichtzeiten und letztem Einsatz.
-        {!owner && ' Objekte anlegen und ändern kann nur der Inhaber des Betriebs.'}
+        {!verwaltet && ' Objekte anlegen und ändern können der Inhaber und die Verwalter des Betriebs.'}
       </p>
       {planFehler && <div className="error-box">{planFehler}</div>}
 
@@ -144,7 +147,7 @@ export function Properties() {
           properties.length === 0 ? (
             <div className="card empty">
               Noch keine Objekte angelegt.
-              {owner && (
+              {verwaltet && (
                 <>
                   {' '}
                   Du hast eine Liste in Excel? <Link to="import">Objekte importieren</Link>
@@ -181,7 +184,7 @@ export function Properties() {
                           <StatusBadge active={p.active} />
                         </td>
                         <td>
-                          {owner && (
+                          {verwaltet && (
                             <button className="btn ghost small" onClick={() => setEditing(p)}>
                               Bearbeiten
                             </button>
@@ -203,8 +206,13 @@ export function Properties() {
             <p>{PRO_UNKLAR}</p>
           ) : (
             <p>
-              Im Gratis-Paket sind {FREE_PROPERTIES} aktive Objekte möglich — unbegrenzt viele gibt es mit Pro. {PRO_HOW}{' '}
-              <a href={PRO_MAILTO}>E-Mail schreiben</a>
+              Im Gratis-Paket sind {FREE_PROPERTIES} aktive Objekte möglich — unbegrenzt viele gibt es mit Pro. {proWeg(inhaber)}
+              {inhaber && (
+                <>
+                  {' '}
+                  <a href={PRO_MAILTO}>E-Mail schreiben</a>
+                </>
+              )}
             </p>
           )}
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>

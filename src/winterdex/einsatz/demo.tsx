@@ -168,7 +168,7 @@ export function EinsatzDemoArea({ app }: { app: AppConfig }) {
   );
   const base = `/app/${app.id}`;
   const value = useMemo(
-    () => ({ be, userId: USER, orgId: ORG, base: `${base}/aussendienst`, propertiesUrl: `${base}/objekte`, dashboardUrl: base, owner: new URLSearchParams(window.location.search).get('rolle') !== 'mitarbeiter' }),
+    () => ({ be, userId: USER, orgId: ORG, base: `${base}/aussendienst`, propertiesUrl: `${base}/objekte`, dashboardUrl: base, owner: new URLSearchParams(window.location.search).get('rolle') !== 'mitarbeiter', verwaltet: new URLSearchParams(window.location.search).get('rolle') !== 'mitarbeiter' }),
     [be, base],
   );
   const style = { '--accent': app.theme.accent, '--on-accent': app.theme.onAccent, '--bg': app.theme.bg } as React.CSSProperties;

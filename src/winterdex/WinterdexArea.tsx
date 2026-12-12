@@ -228,6 +228,7 @@ function EinsatzScope({ children }: { children: ReactNode }) {
             propertiesUrl: `/app/${app.id}/objekte`,
             dashboardUrl: `/app/${app.id}`,
             owner: data?.role === 'owner',
+            verwaltet: data?.role === 'owner' || data?.role === 'admin',
           }
         : null,
     [client, app, userId, orgId, data?.role],

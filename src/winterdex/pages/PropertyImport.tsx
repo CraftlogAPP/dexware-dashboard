@@ -25,10 +25,11 @@ import {
   type PlanRow,
   type Table,
 } from '../importObjects';
-import { FREE_PROPERTIES, GRENZE_OBJEKTE, PRO_HOW, PRO_MAILTO, PRO_UNKLAR, fetchOrgPro, istGratisGrenze, orgProFuerGrenze, orgProStand } from '../pro';
+import { FREE_PROPERTIES, GRENZE_OBJEKTE, PRO_MAILTO, PRO_UNKLAR, fetchOrgPro, istGratisGrenze, orgProFuerGrenze, orgProStand, proWeg } from '../pro';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { DUTY_DEFAULTS, DUTY_HINTS, LAND_LABELS, type DutyTimes, type Land, type Property } from '../types';
 
-// Objekte aus einer Excel-/CSV-Liste anlegen (nur Inhaber). Logik in ../importObjects.ts, hier nur die drei Schritte:
+// Objekte aus einer Excel-/CSV-Liste anlegen (Inhaber und Verwalter, Server seit NACHTRAG-VERWALTER-OBJEKTE-2026-12-12). Logik in ../importObjects.ts, hier nur die drei Schritte:
 // 1. Liste wählen oder einfügen · 2. Vorschau prüfen · 3. Objekte anlegen (mit Standort aus der Adresse).
 
 /** Paketgröße beim Anlegen */
@@ -46,12 +47,13 @@ const plural = (n: number, one: string, many: string) => `${n.toLocaleString('de
 export function PropertyImport() {
   const { client } = useAppAuth();
   const { data: org } = useOrg();
-  const owner = org?.role === 'owner';
+  const verwaltet = isOwnerOrAdmin(org?.role);
+  const inhaber = org?.role === 'owner';
   const state = useAsync(async () => {
-    if (!owner) return null;
+    if (!verwaltet) return null;
     const [properties, pro] = await Promise.all([fetchProperties(client), fetchOrgPro(client, true)]);
     return { properties, pro };
-  }, [client, owner]);
+  }, [client, verwaltet]);
   // Zurück in den Tab (z. B. nach dem Pro-Kauf in der App am Handy): Objektliste + Pro frisch holen — vorher blieb
   // „Anlegen“ bis zum Neuladen der Seite gesperrt (Tagescheck 26.11.2026, Fund 22)
   const refresh = state.refresh;
@@ -79,12 +81,14 @@ export function PropertyImport() {
       <p className="muted" style={{ marginTop: -6 }}>
         Deine Objektliste aus Excel übernehmen — statt jedes Objekt einzeln anzulegen.
       </p>
-      {!owner || !org ? (
-        <div className="info-box">Objekte importieren kann nur der Inhaber des Betriebs.</div>
+      {!verwaltet || !org ? (
+        <div className="info-box">Objekte importieren können nur der Inhaber und die Verwalter des Betriebs.</div>
       ) : (
         <LoadGuard state={state}>
           {(d) =>
-            d && <ImportFlow orgId={org.org.id} orgLand={org.org.land} properties={d.properties} pro={d.pro} onSaved={state.refresh} />
+            d && (
+              <ImportFlow orgId={org.org.id} orgLand={org.org.land} properties={d.properties} pro={d.pro} inhaber={inhaber} onSaved={state.refresh} />
+            )
           }
         </LoadGuard>
       )}
@@ -121,12 +125,15 @@ function ImportFlow({
   orgLand,
   properties,
   pro,
+  inhaber,
   onSaved,
 }: {
   orgId: string;
   orgLand: Land;
   properties: Property[];
   pro: boolean;
+  /** Inhaber: Kaufweg zu Pro; Verwalter: „Pro bucht der Inhaber des Betriebs.“ */
+  inhaber: boolean;
   onSaved: () => void;
 }) {
   const { client } = useAppAuth();
@@ -601,7 +608,7 @@ function ImportFlow({
                 {allowance === 0
                   ? ` — dein Betrieb hat schon ${activeCount}. `
                   : ` — angelegt ${allowance === 1 ? 'wird' : 'werden'} jetzt nur ${allowance === 1 ? 'das erste' : `die ersten ${allowance}`} der Auswahl. `}
-                Unbegrenzt viele gibt es mit Pro. {PRO_HOW} <a href={PRO_MAILTO}>E-Mail schreiben</a>
+                Unbegrenzt viele gibt es mit Pro. {proWeg(inhaber)} {inhaber && <a href={PRO_MAILTO}>E-Mail schreiben</a>}
                 <div className="row" style={{ marginTop: 8, alignItems: 'center' }}>
                   <button type="button" className="btn ghost small" onClick={() => void proNeuPruefen()} disabled={!!phase || proPruefung === 'prueft'}>
                     {proPruefung === 'prueft' ? 'Wird geprüft …' : 'Pro schon abgeschlossen? Neu prüfen'}

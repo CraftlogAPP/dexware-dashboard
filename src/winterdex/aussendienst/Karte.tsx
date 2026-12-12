@@ -370,7 +370,7 @@ function MapView({ data, base }: { data: MapData; base: string }) {
       {unplaced > 0 && (
         <p className="muted small">
           {unplaced === 1 ? '1 Objekt hat' : `${unplaced} Objekte haben`} noch keinen Standort und{' '}
-          {unplaced === 1 ? 'fehlt' : 'fehlen'} auf der Karte. Den Standort setzt der Inhaber vor Ort unter „Mehr →
+          {unplaced === 1 ? 'fehlt' : 'fehlen'} auf der Karte. Den Standort setzen der Inhaber oder ein Verwalter vor Ort unter „Mehr →
           Objekte“ → Objekt öffnen → „Hier stehe ich“ (oder in der App).
         </p>
       )}

@@ -98,7 +98,7 @@ console.log('\n[2] Ablauf');
   T = bau({ pruefen: { ok: false, fehler: 'keine_strecke' } });
   await L.streckeEntfernenWeb(S, T.w);
   check('schon gelöscht: Meldung + zur Liste', J(T.log.slice(1)) === J([['meldung', 'Diese Strecke gibt es nicht mehr.'], ['fertig', 'weg']]));
-  for (const [f, satz] of [['keine_rechte', /Nur der Inhaber kann Strecken löschen/], ['netz', /Internetverbindung/], ['server', /nicht geklappt/]]) {
+  for (const [f, satz] of [['keine_rechte', /Strecken löschen können nur Inhaber und Verwalter/], ['netz', /Internetverbindung/], ['server', /nicht geklappt/]]) {
     T = bau({ pruefen: { ok: false, fehler: f } });
     await L.streckeEntfernenWeb(S, T.w);
     check(`${f}: nur Meldung, nichts geändert`, T.log[1][0] === 'meldung' && satz.test(T.log[1][1]) && T.log.length === 2);
@@ -114,8 +114,8 @@ console.log('\n[2] Ablauf');
 console.log('\n[3] Quelltext');
 {
   const rd = lies('src/winterdex/pages/RouteDetail.tsx');
-  check('Streckenseite: Knopf „Strecke löschen“ nur für den Inhaber, Ablauf über streckeEntfernenWeb mit Prüfen + Löschen über den Server',
-    /const owner = org\?\.role === 'owner';/.test(rd) && /\{owner && \(\s*<p style=\{\{ marginTop: 24 \}\}>/.test(rd) &&
+  check('Streckenseite: Knopf „Strecke löschen“ nur für Inhaber und Verwalter, Ablauf über streckeEntfernenWeb mit Prüfen + Löschen über den Server',
+    /const verwaltet = isOwnerOrAdmin\(org\?\.role\);/.test(rd) && /\{verwaltet && \(\s*<p style=\{\{ marginTop: 24 \}\}>/.test(rd) &&
       /streckeLoeschenRpc\(client, rid, true\)/.test(rd) && /streckeLoeschenRpc\(client, rid, false\)/.test(rd) && /STRECKE_LOESCHEN_KNOPF/.test(rd));
   check('Pausieren nur über das Ändern von active (Regel route_update), nach dem Löschen zur Streckenliste, nach dem Pausieren neu laden',
     /client\.from\('route'\)\.update\(\{ active: false \}\)\.eq\('id', rid\)\.select\('id'\)/.test(rd) &&

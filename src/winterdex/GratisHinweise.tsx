@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowUp, Clock, TriangleAlert } from 'lucide-react';
 import { useAppAuth, useAppAuthOptional } from '../auth/AppAuthContext';
 import { useOrgOptional } from '../components/OrgContext';
+import { isOwnerOrAdmin } from '../lib/orgApi';
 import { Modal } from '../components/form';
 import { useAsync, useLiveRefresh } from '../components/ui';
 import { fmtDateTime } from '../lib/format';
@@ -33,7 +34,10 @@ type Art = 'objekte' | 'strecken';
 export function GratisBanner({ aboUrl }: { aboUrl: string }) {
   // ohne Anmeldung/Betrieb (Beispieldaten im Dev-Server) gibt es keine Lage → kein Banner
   const client = useAppAuthOptional()?.client ?? null;
-  const owner = useOrgOptional()?.data?.role === 'owner';
+  // Wählen (= stilllegen/aktivieren): Inhaber und Verwalter (seit 12.12.2026); Pro holen: nur der Inhaber
+  const rolle = useOrgOptional()?.data?.role;
+  const verwaltet = isOwnerOrAdmin(rolle);
+  const owner = rolle === 'owner';
   const lage = useAsync(() => (client ? fetchGratisLage(client) : Promise.resolve(null)), [client]);
   useEffect(() => aufGratisAenderung(lage.refresh), [lage.refresh]);
   // selten nachfragen: über der Grenze fragt der Server bei jedem Aufruf ggf. RevenueCat
@@ -50,7 +54,7 @@ export function GratisBanner({ aboUrl }: { aboUrl: string }) {
             <b>{inhalt.titel}</b> {inhalt.text}
           </p>
           <div className="wd-gratis-actions">
-            {owner ? (
+            {verwaltet ? (
               <>
                 {inhalt.objekteWaehlen && (
                   <button type="button" className="btn small" onClick={() => setDialog('objekte')}>
@@ -62,12 +66,16 @@ export function GratisBanner({ aboUrl }: { aboUrl: string }) {
                     Strecke wählen
                   </button>
                 )}
-                <Link className="btn small ghost" to={aboUrl}>
-                  Pro holen
-                </Link>
+                {owner ? (
+                  <Link className="btn small ghost" to={aboUrl}>
+                    Pro holen
+                  </Link>
+                ) : (
+                  <span className="small">Pro bucht der Inhaber des Betriebs.</span>
+                )}
               </>
             ) : (
-              <span className="small">Die Auswahl trifft der Inhaber deines Betriebs — oder er holt WinterDex Pro.</span>
+              <span className="small">Die Auswahl treffen der Inhaber oder ein Verwalter deines Betriebs — oder der Inhaber holt WinterDex Pro.</span>
             )}
           </div>
         </div>
@@ -79,7 +87,7 @@ export function GratisBanner({ aboUrl }: { aboUrl: string }) {
 
 /**
  * Hinweis an der Stelle, an der der Server einen Einsatz/eine Fahrt abgelehnt hat (statt des rohen Fehlers):
- * Inhaber wählen bzw. tauschen direkt hier oder holen Pro; Mitarbeiter bekommen den Hinweis auf den Inhaber.
+ * Inhaber und Verwalter wählen bzw. tauschen direkt hier, der Inhaber holt Pro; Mitarbeiter bekommen den Hinweis.
  */
 export function GratisFehler({
   art,
@@ -97,9 +105,11 @@ export function GratisFehler({
   /** nach der Auswahl (z. B. Wartendes sofort erneut senden) */
   onGewaehlt?: () => void;
 }) {
-  // Auswahl nur mit Anmeldung (Server-Zugriff) und nur für den Inhaber (Server-Regel property_update/route_update)
+  // Auswahl nur mit Anmeldung (Server-Zugriff) und nur für Inhaber und Verwalter (Server-Regel property_update/
+  // route_update seit NACHTRAG-VERWALTER-OBJEKTE-2026-12-12); Pro holen nur der Inhaber
   const angemeldet = useAppAuthOptional() !== null;
   const rolle = useOrgOptional()?.data?.role;
+  const verwaltet = angemeldet && isOwnerOrAdmin(rolle);
   const owner = angemeldet && rolle === 'owner';
   const [offen, setOffen] = useState(false);
   const objekte = istObjektArt(art);
@@ -113,17 +123,21 @@ export function GratisFehler({
         </p>
         {zusatz && <p className="small">{zusatz}</p>}
         <div className="wd-gratis-actions">
-          {owner ? (
+          {verwaltet ? (
             <>
               <button type="button" className="btn small" onClick={() => setOffen(true)}>
                 {tausch ? (objekte ? 'Objekt tauschen' : 'Strecke tauschen') : objekte ? 'Objekte wählen' : 'Strecke wählen'}
               </button>
-              <Link className="btn small ghost" to={aboUrl}>
-                Pro holen
-              </Link>
+              {owner ? (
+                <Link className="btn small ghost" to={aboUrl}>
+                  Pro holen
+                </Link>
+              ) : (
+                <span className="small">Pro bucht der Inhaber des Betriebs.</span>
+              )}
             </>
           ) : (
-            <span className="small">Die Auswahl trifft der Inhaber deines Betriebs — oder er holt WinterDex Pro.</span>
+            <span className="small">Die Auswahl treffen der Inhaber oder ein Verwalter deines Betriebs — oder der Inhaber holt WinterDex Pro.</span>
           )}
         </div>
       </div>
@@ -225,12 +239,12 @@ export function GratisAuswahl({
         const teil = stilllegen.slice(i, i + TEIL);
         const { data, error } = await client.from(tabelle).update({ active: false }).in('id', teil).select('id');
         if (error) throw new Error(error.message);
-        if ((data ?? []).length !== teil.length) throw new Error('Stilllegen kann nur der Inhaber des Betriebs.');
+        if ((data ?? []).length !== teil.length) throw new Error('Stilllegen können nur der Inhaber und die Verwalter des Betriebs.');
       }
       for (const id of aktivieren) {
         const { data, error } = await client.from(tabelle).update({ active: true }).eq('id', id).select('id');
         if (error) throw new Error(error.message.replace(/^Gratis-Grenze:\s*/, ''));
-        if ((data ?? []).length !== 1) throw new Error('Aktivieren kann nur der Inhaber des Betriebs.');
+        if ((data ?? []).length !== 1) throw new Error('Aktivieren können nur der Inhaber und die Verwalter des Betriebs.');
       }
       meldeGratisAenderung();
       onDone();
@@ -294,7 +308,8 @@ export function GratisAuswahl({
 
 /**
  * „Reihenfolge ändern“ (Tour-Modus, teamweit): aktive Objekte mit ↑/↓ sortieren; speichert property.tour_pos.
- * Nur Inhaber (Server-Regel property_update) und nur, wenn die Datenbank die Spalte kennt (sonst gar nicht angeboten).
+ * Nur Inhaber und Verwalter (Server-Regel property_update) und nur, wenn die Datenbank die Spalte kennt (sonst gar nicht
+ * angeboten).
  */
 export function TourReihenfolge({ objekte, onClose, onSaved }: { objekte: Property[]; onClose: () => void; onSaved: () => void }) {
   const { client } = useAppAuth();
@@ -319,7 +334,7 @@ export function TourReihenfolge({ objekte, onClose, onSaved }: { objekte: Proper
         );
         const err = res.find((r) => r.error)?.error;
         if (err) throw new Error(err.message);
-        if (res.some((r) => (r.data ?? []).length !== 1)) throw new Error('Die Reihenfolge ändern kann nur der Inhaber des Betriebs.');
+        if (res.some((r) => (r.data ?? []).length !== 1)) throw new Error('Die Reihenfolge ändern können nur der Inhaber und die Verwalter des Betriebs.');
       }
       onSaved();
     } catch (e) {
