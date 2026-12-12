@@ -1,4 +1,4 @@
-// Eine Strecke: Skizze (Vorlage + letzte Fahrt), Fahrtenbuch als PDF, Fahrten im Zeitraum.
+// Eine Strecke/Tour: Skizze (Vorlage + letzte Fahrt), Straßen der Tour (12.12.2026), Fahrtenbuch als PDF, Fahrten im Zeitraum.
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { FileDown } from 'lucide-react';
@@ -21,6 +21,8 @@ import { nachweisZone } from '../nachweisZeit';
 import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
 import { RunTable } from './Routes';
 import { STRECKE_LOESCHEN_KNOPF, streckeEntfernenWeb, streckeLoeschenRpc } from '../streckeLoeschen';
+import { abschnittPfad, strassenWort } from '../strassenTour';
+import { pathLengthM } from '../routes';
 
 export function RouteDetail() {
   const { id } = useParams<{ id: string }>();
@@ -123,6 +125,7 @@ export function RouteDetail() {
             {route.active ? <span className="badge green">aktiv</span> : <span className="badge">pausiert</span>}
           </div>
           <p className="muted">
+            {(route.abschnitte?.length ?? 0) > 1 ? `Tour · ${strassenWort(route.abschnitte!.length)} · ` : ''}
             {fmtDistance(route.length_m)} · {route.source === 'objects' ? 'aus Objekten verbunden' : 'eigene Strecke (abgefahren)'}
             {route.notes ? ` · ${route.notes}` : ''}
           </p>
@@ -152,6 +155,23 @@ export function RouteDetail() {
             )}
           </p>
 
+          {/* Straßen der Tour in Fahr-Reihenfolge; dazwischen = Anfahrt (zählt nicht). Namen ändern: in der App */}
+          {route.abschnitte && route.abschnitte.length > 1 && route.path && (
+            <div className="card" style={{ marginBottom: 16 }}>
+              <h2 style={{ marginTop: 0 }}>Straßen der Tour</h2>
+              <ol style={{ margin: 0, paddingLeft: 22 }}>
+                {route.abschnitte.map((a, i) => (
+                  <li key={i}>
+                    <b>{a.name}</b> <span className="muted">· {fmtDistance(pathLengthM(abschnittPfad(route.path!, a)))}</span>
+                  </li>
+                ))}
+              </ol>
+              <div className="small muted" style={{ marginTop: 6 }}>
+                Die Fahrt zwischen den Straßen ist Anfahrt und zählt nicht zur Abdeckung. Straßennamen ändern: in der App unter
+                „Tour bearbeiten“.
+              </div>
+            </div>
+          )}
           <div className="section-head">
             <h2>Fahrten & Fahrtenbuch</h2>
           </div>

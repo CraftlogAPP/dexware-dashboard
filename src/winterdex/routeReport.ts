@@ -9,6 +9,7 @@ import { ACTION_LABELS, LEGAL_BASIS, PRUEF_SEITE, zustandText } from './types';
 import { PRUEF_CSS, pruefEintragAbschnitt } from './pruefen';
 import { buildSketch, cleanGaps, fmtDistance, fmtDuration, fmtPct, fmtTimeSpan, pathLengthM, ROUTE_COLORS, sketchSvg, type GapGrund, type Route, type Run, type RunMeta } from './routes';
 import { ergaenzteWege } from './lueckenWeg';
+import { nachweisZahlen, nachweisZeilen, STATUS_ZEICHEN, strassenWort, uhrIn, type TourEintrag } from './strassenTour';
 import {
   fahrtDaten,
   fmtKm,
@@ -263,6 +264,7 @@ function page(title: string, body: string, momente: readonly unknown[], osm = fa
   table.zt { margin-bottom: 4px; }
   table.zt th, table.zt td { padding: 3px 6px; font-size: 10.5px; }
   table.zt tr.warn td { color: #B91C1C; }
+  table.zt tr.grau td { color: #64748B; background: #F1F5F9; } table.tour td:nth-child(2) { width: 14px; text-align: center; font-weight: 700; }
   table.zt td:first-child { white-space: nowrap; }
   .footer { margin-top: 26px; padding-top: 10px; border-top: 1.5px solid #9CA5AD; color: #51606f; font-size: 10.5px; display: flex; justify-content: space-between; gap: 12px; }
   figure.karte { margin: 0 0 4px; border: 1.5px solid #AFC1D2; border-radius: 8px; overflow: hidden; page-break-inside: avoid; break-inside: avoid; }
@@ -331,6 +333,26 @@ function strassenFuer(run: Run, F: FahrtDaten, stand: StrassenStand | null | und
  * Ausschnitte, Zeitleiste, Angaben, Fotos, Prüfcode. Alle Uhrzeiten in der Zone des Betriebs (Land → nachweisZeit.ts),
  * nie in der des Geräts; timeZone überschreibt das (Tests).
  */
+/**
+ * Tour (WinterDex 12.12.2026): EINE Liste je Fahrt — jede Straße gefahren mit Zeitraum oder nicht gefahren, zusätzliche
+ * Straßen, Anfahrt grau mit Uhrzeit (zählt nicht). Wie das App-PDF (mobile/src/pdf/routeReport.ts tourBlock).
+ */
+export function tourBlock(abschnitte: readonly TourEintrag[] | null | undefined, timeZone?: string, kompakt = false): string {
+  const zeilen = nachweisZeilen(abschnitte);
+  const zahl = nachweisZahlen(abschnitte);
+  if (!zeilen.length || !zahl) return '';
+  const titel = zahl.gesamt > 1 ? `Straßen der Tour — ${zahl.gefahren} von ${zahl.gesamt} gefahren` : 'Straße der Tour';
+  const body = zeilen
+    .map((z) => {
+      const zeichen = z.art === 'anfahrt' ? '↔' : z.art === 'zusatz' ? '+' : STATUS_ZEICHEN[z.status ?? 'offen'];
+      const klasse = z.grau ? 'grau' : z.status === 'offen' ? 'warn' : '';
+      return `<tr${klasse ? ` class="${klasse}"` : ''}><td>${z.beginn && z.ende ? `${uhrIn(z.beginn, timeZone)}–${uhrIn(z.ende, timeZone)}` : '—'}</td><td>${zeichen}</td><td>${esc(z.titel)}</td><td>${esc(z.text)}${z.pct != null ? ` (${fmtPct(z.pct)})` : ''}</td></tr>`;
+    })
+    .join('');
+  return `${kompakt ? `<div class="small"><b>${titel}</b></div>` : `<h2>${titel}</h2>`}<table class="zt tour"><thead><tr><th>Uhrzeit</th><th></th><th>Straße</th><th>Ergebnis</th></tr></thead><tbody>${body}</tbody></table>
+  <div class="small muted" style="margin:4px 0 12px">✓ gefahren (mind. 80 % der Straße) · ◐ teilweise · ✗ nicht gefahren · – als „nicht geräumt“ vermerkt · grau ↔ = Anfahrt zwischen den Straßen, zählt nicht zur Abdeckung. Straßennamen aus der Tour.</div>`;
+}
+
 export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBerichtExtra = {}): string {
   const tz = timeZone ?? nachweisZone(org.land);
   const plan = run.planned_path && run.planned_path.length >= 2 ? run.planned_path : null;
@@ -341,16 +363,20 @@ export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBe
   const str = strassenFuer(run, zt.F, extra.strassen);
   const karte = extra.karte ?? null;
   const hatSpur = (Array.isArray(run.track) ? run.track : []).some((s) => Array.isArray(s) && s.length >= 2);
+  // Tour-Fahrt: Straßenliste, „Tour-Nachweis“, Abdeckung nur der Straßen (Anfahrt zählt nicht)
+  const tour = nachweisZahlen(run.abschnitte);
   const body = `
-  <h1>Strecken-Nachweis Winterdienst</h1>
+  <h1>${tour ? 'Tour-Nachweis' : 'Strecken-Nachweis'} Winterdienst</h1>
   <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
-  <div class="meta">Strecke: <b>${esc(name)}</b> · ${fmtDate(run.started_at, tz)}, ${fmtTimeSpan(run.started_at, run.ended_at, tz)}</div>
+  <div class="meta">${tour ? 'Tour' : 'Strecke'}: <b>${esc(name)}</b> · ${fmtDate(run.started_at, tz)}, ${fmtTimeSpan(run.started_at, run.ended_at, tz)}</div>
   <div class="zone">${esc(zonenHinweis(tz, org.land, [Date.parse(run.started_at), Date.parse(run.ended_at)]))}</div>
   <div class="kpis">
     <div class="kpi"><b>${fmtDistance(run.track_length_m)}</b><span>gefahren (GPS)</span></div>
     <div class="kpi"><b>${fmtDuration(dur)}</b><span>${fmtTimeSpan(run.started_at, run.ended_at, tz)}</span></div>
-    ${plan ? `<div class="kpi"><b>${fmtPct(run.coverage_pct)}</b><span>der Strecke abgedeckt</span></div>` : ''}
+    ${tour && tour.gesamt > 1 ? `<div class="kpi"><b>${tour.gefahren} von ${tour.gesamt}</b><span>Straßen gefahren</span></div>` : ''}
+    ${plan ? `<div class="kpi"><b>${fmtPct(run.coverage_pct)}</b><span>${tour ? 'der Straßen' : 'der Strecke'} abgedeckt</span></div>` : ''}
   </div>
+  ${tourBlock(run.abschnitte, tz)}
   ${wetterKastenHtml(extra.wetter, 'run', tz, run.canceled)}
   ${karteHtml(karte, sketchSvg(buildSketch(plan, run.track, missed, 640, 360, zt.marken)))}
   ${legend(!!plan, hatSpur, missed.some((s) => Array.isArray(s) && s.length >= 2), zt.marken.length > 0, !!karte, !!karte?.ausschnitte.length, lueckeLegende(karte, zt.F, plan))}
@@ -358,7 +384,7 @@ export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBe
   ${ausschnitteHtml(karte)}
   ${zeitTabelle(zt.zeilen, zt.schritt, tz, str)}
   <div class="box">
-    <div><b>Strecke:</b> ${esc(run.route_name ?? 'freie Fahrt (ohne Vorlage)')}${plan ? ` (Vorlage ${fmtDistance(pathLengthM(plan))})` : ''}</div>
+    <div><b>${tour ? 'Tour' : 'Strecke'}:</b> ${esc(run.route_name ?? 'freie Fahrt (ohne Vorlage)')}${plan ? ` (${tour ? `${strassenWort(tour.gesamt)}, ` : 'Vorlage '}${fmtDistance(pathLengthM(plan))}${tour ? ' mit Anfahrt' : ''})` : ''}</div>
     <div><b>Maßnahme:</b> ${esc(ACTION_LABELS[run.action])} · Streumittel: ${esc(gritLabel(run.grit_material, run.grit_amount))}</div>
     ${zustandText(run.zustand) ? `<div><b>Zustand vor Ort:</b> ${esc(zustandText(run.zustand))} <span class="small">(Beobachtung der ausführenden Person, freiwillige Angabe)</span></div>` : ''}
     <div><b>Wetterlage (archiviert):</b> ${esc(weatherLabel(run.weather))}</div>
@@ -376,7 +402,7 @@ export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBe
   ${PROOF_NOTE}
   ${wetterAnhangHtml(extra.wetter?.beleg ? [extra.wetter.beleg] : [])}
   ${run.entry_hash ? `<p class="small"><b>Prüfcode:</b> <span class="mono">${esc(run.entry_hash)}</span><br><b>Server-Eingang:</b> ${fmtDateTime(run.received_at ?? run.created_at, tz)}</p>${pruefEintragAbschnitt(run.entry_hash)}` : ''}`;
-  return page(`Strecken-Nachweis — ${name}`, body, [run.weather], !!karte || str?.art === 'tabelle', tz);
+  return page(`${tour ? 'Tour-Nachweis' : 'Strecken-Nachweis'} — ${name}`, body, [run.weather], !!karte || str?.art === 'tabelle', tz);
 }
 
 /**
@@ -421,14 +447,15 @@ function fahrtenImEinzelnen(runs: RunMeta[], details: Map<string, FahrtDetail>, 
     .filter((r) => !r.canceled)
     .map((r) => {
       const d = details.get(r.id);
-      if (!d || (!d.str && !d.bild)) return '';
+      const tb = tourBlock(r.abschnitte, timeZone, true);
+      if ((!d || (!d.str && !d.bild)) && !tb) return '';
       const dur = Date.parse(r.ended_at) - Date.parse(r.started_at);
       const kopf = `${fmtDate(r.started_at, timeZone)} · ${fmtTimeSpan(r.started_at, r.ended_at, timeZone)} (${fmtDuration(dur)}) · ${fmtDistance(r.track_length_m)}${
         r.coverage_pct != null ? ` · ${fmtPct(r.coverage_pct)} abgedeckt` : ''
       } · ${esc(r.performer_name ?? '—')}`;
       return `<div class="fahrt"><h3>${kopf}</h3><div class="fahrt-inhalt">${
-        d.bild ? `<figure class="karte klein"><img src="${d.bild.src}" width="${d.bild.w}" height="${d.bild.h}" alt="Karte der Fahrt" style="width:100%;height:auto;display:block"></figure>` : ''
-      }<div class="fahrt-str">${d.str ? strassenTabelle(d.str, timeZone, true) : '<div class="small muted">Straßenverlauf nicht verfügbar.</div>'}</div></div></div>`;
+        d?.bild ? `<figure class="karte klein"><img src="${d.bild.src}" width="${d.bild.w}" height="${d.bild.h}" alt="Karte der Fahrt" style="width:100%;height:auto;display:block"></figure>` : ''
+      }<div class="fahrt-str">${tb}${d?.str ? strassenTabelle(d.str, timeZone, true) : '<div class="small muted">Straßenverlauf nicht verfügbar.</div>'}</div></div></div>`;
     })
     .filter(Boolean);
   if (!bloecke.length && !hinweis) return '';
@@ -454,7 +481,10 @@ export function buildRouteLogHtml(
       return `<tr class="${r.canceled ? 'canceled' : ''}">
         <td>${fmtDate(r.started_at, tz)}<br>${fmtTimeSpan(r.started_at, r.ended_at, tz)} · ${fmtDuration(dur)}</td>
         <td>${fmtDistance(r.track_length_m)}</td>
-        <td>${fmtPct(r.coverage_pct)}${r.missed_m ? `<br><span class="small warn">${fmtDistance(r.missed_m)} nicht befahren</span>` : ''}</td>
+        <td>${(() => {
+          const z = nachweisZahlen(r.abschnitte);
+          return z && z.gesamt > 1 ? `<b>${z.gefahren}/${z.gesamt} Straßen</b><br><span class="small">${fmtPct(r.coverage_pct)}</span>` : fmtPct(r.coverage_pct);
+        })()}${r.missed_m ? `<br><span class="small warn">${fmtDistance(r.missed_m)} nicht befahren</span>` : ''}</td>
         <td>${esc(ACTION_LABELS[r.action])}<br><span class="small">${esc(gritLabel(r.grit_material, r.grit_amount))}</span>${zustandText(r.zustand) ? `<br><span class="small">Zustand vor Ort: ${esc(zustandText(r.zustand))}</span>` : ''}</td>
         <td class="small">${wetterZelleHtml(extra.wetter?.get(r.id), 'run', r.weather, { canceled: r.canceled, kompakt: true, tz }) ?? esc(weatherLabel(r.weather))}</td>
         <td>${esc(r.performer_name ?? '—')}${r.gaps?.length ? `<br><span class="small warn">${r.gaps.length}× Unterbrechung</span>` : ''}${r.gps_mocked ? '<br><span class="small warn">Fake-GPS gemeldet</span>' : ''}${r.nachgetragen ? '<br><span class="small warn">nachgemeldet ohne Fahrtpunkte</span>' : ''}</td>
@@ -464,9 +494,9 @@ export function buildRouteLogHtml(
     .join('');
   const plan = route.path && route.path.length >= 2 ? route.path : null;
   const body = `
-  <h1>Fahrtenbuch Winterdienst — Strecke</h1>
+  <h1>Fahrtenbuch Winterdienst — ${(route.abschnitte?.length ?? 0) > 1 ? 'Tour' : 'Strecke'}</h1>
   <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
-  <div class="meta">Strecke: <b>${esc(route.name)}</b> · ${fmtDistance(route.length_m)}</div>
+  <div class="meta">${(route.abschnitte?.length ?? 0) > 1 ? 'Tour' : 'Strecke'}: <b>${esc(route.name)}</b> · ${(route.abschnitte?.length ?? 0) > 1 ? `${strassenWort(route.abschnitte!.length)} (${route.abschnitte!.map((a) => esc(a.name)).join(', ')}) · ` : ''}${fmtDistance(route.length_m)}</div>
   <div class="meta">Zeitraum: ${esc(periodLabel)} · Fahrten: ${active.length}${runs.length > active.length ? ` (zzgl. ${runs.length - active.length} stornierte, gekennzeichnet)` : ''}</div>
   <div class="zone">${esc(zonenHinweis(tz, org.land, runs.flatMap((r) => [Date.parse(r.started_at), Date.parse(r.ended_at)])))}</div>
   ${plan ? sketchSvg(buildSketch(plan, null, null)) + legend(true, false, false) : ''}

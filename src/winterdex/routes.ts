@@ -10,6 +10,7 @@ import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import type { OperationAction, WeatherSnapshot } from './types';
 import { columnExists } from './api';
 import { glatteLinie } from './fahrtZeit';
+import { leseAbschnitte, leseNachweisAbschnitte, leseTourLaeufe, type TourAbschnitt, type TourEintrag, type TourLauf } from './strassenTour';
 
 export type LatLng = [number, number];
 /** Teilstücke: [[[lat, lng, sekunde, genauigkeit], …], …] */
@@ -35,6 +36,8 @@ export interface Route {
   property_ids: string[];
   active: boolean;
   created_at: string;
+  /** Tour (WinterDex 12.12.2026): Straßen als Abschnitte von path — fehlt/null = alte Strecke (eine Straße) */
+  abschnitte?: TourAbschnitt[] | null;
 }
 
 export interface RunMeta {
@@ -64,6 +67,8 @@ export interface RunMeta {
   nachgetragen?: boolean | null;
   /** Zustand vor Ort (NACHTRAG-BEWEISKRAFT-2026-12-11), optional; fehlt in älteren Datenbanken */
   zustand?: string | null;
+  /** Tour-Nachweis: Straßenliste (NACHTRAG-TOUREN-2026-12-12, vom Server gerechnet) — fehlt/null = alte Fahrt */
+  abschnitte?: TourEintrag[] | null;
 }
 
 export interface Run extends RunMeta {
@@ -95,16 +100,44 @@ function fail(msg: string, error: { code?: string; message: string } | null): ne
   throw new Error(`${msg}${error ? `: ${error.message}` : ''}`);
 }
 
+// Touren (NACHTRAG-TOUREN-2026-12-12): Spalte route.abschnitte / route_run.abschnitte nur mitladen, wenn es sie gibt
+let routeTourCol: boolean | null = null;
+let runTourCol: boolean | null = null;
+
+/** Straßen einer Vorlage aus der Zeile lesen (ohne path: nur Zahl/Namen glaubwürdig, Indizes ungeprüft) */
+function mitAbschnitten(r: Route & { abschnitte?: unknown }): Route {
+  if (!Array.isArray(r.abschnitte) || !r.abschnitte.length) return { ...r, abschnitte: null };
+  const punkte = Array.isArray(r.path) ? r.path.length : Number.MAX_SAFE_INTEGER;
+  return { ...r, abschnitte: leseAbschnitte(r.abschnitte, punkte) };
+}
+
 export async function fetchRoutes(sb: SupabaseClient): Promise<Route[]> {
-  const { data, error } = await fetchAllOf(() => sb.from('route').select(ROUTE_LIST_COLS), [['active', false], ['name']]);
+  if (routeTourCol === null) routeTourCol = await columnExists(sb, 'route', 'abschnitte');
+  const cols = routeTourCol ? `${ROUTE_LIST_COLS}, abschnitte` : ROUTE_LIST_COLS;
+  const { data, error } = await fetchAllOf(() => sb.from('route').select(cols), [['active', false], ['name']]);
   if (error) fail('Strecken konnten nicht geladen werden', error);
-  return (data ?? []) as Route[];
+  return ((data ?? []) as unknown as Route[]).map(mitAbschnitten);
 }
 
 export async function fetchRoute(sb: SupabaseClient, id: string): Promise<Route | null> {
-  const { data, error } = await sb.from('route').select(`${ROUTE_LIST_COLS}, path`).eq('id', id).maybeSingle();
+  if (routeTourCol === null) routeTourCol = await columnExists(sb, 'route', 'abschnitte');
+  const { data, error } = await sb.from('route').select(`${ROUTE_LIST_COLS}, path${routeTourCol ? ', abschnitte' : ''}`).eq('id', id).maybeSingle();
   if (error) fail('Strecke konnte nicht geladen werden', error);
-  return data as Route | null;
+  return data ? mitAbschnitten(data as unknown as Route) : null;
+}
+
+/**
+ * „Läuft gerade“ / „heute gefahren“ des Betriebs (RPC tour_lauf_stand: laufende + in den letzten 30 h gestartete Fahrten;
+ * keine Orte, keine Spur). Ohne Nachtrag, Netz oder Rechte → leer, nie ein Fehler.
+ */
+export async function fetchTourLaeufe(sb: SupabaseClient, org: string | null | undefined): Promise<TourLauf[]> {
+  if (!org) return [];
+  try {
+    const res = await sb.rpc('tour_lauf_stand', { p_org: org });
+    return res.error ? [] : leseTourLaeufe(res.data);
+  } catch {
+    return [];
+  }
 }
 
 export interface RunFilter {
@@ -130,7 +163,8 @@ let runZustandCol: boolean | null = null;
 export async function fetchRuns(sb: SupabaseClient, f: RunFilter = {}): Promise<RunMeta[]> {
   if (runNachtragCol === null) runNachtragCol = await columnExists(sb, 'route_run', 'nachgetragen');
   if (runZustandCol === null) runZustandCol = await columnExists(sb, 'route_run', 'zustand');
-  const cols = `${runNachtragCol ? `${RUN_META_COLS}, nachgetragen` : RUN_META_COLS}${runZustandCol ? ', zustand' : ''}`;
+  if (runTourCol === null) runTourCol = await columnExists(sb, 'route_run', 'abschnitte');
+  const cols = `${runNachtragCol ? `${RUN_META_COLS}, nachgetragen` : RUN_META_COLS}${runZustandCol ? ', zustand' : ''}${runTourCol ? ', abschnitte' : ''}`;
   const build = () => {
     let q = sb.from('route_run').select(cols);
     if (f.routeId) q = q.eq('route_id', f.routeId);
@@ -152,7 +186,7 @@ export async function fetchRuns(sb: SupabaseClient, f: RunFilter = {}): Promise<
         .order('id', { ascending: false })
         .limit(f.limit ?? RUNS_LIST_LIMIT);
   if (error) fail('Fahrten konnten nicht geladen werden', error);
-  return (data ?? []) as unknown as RunMeta[];
+  return ((data ?? []) as unknown as RunMeta[]).map((r) => ({ ...r, abschnitte: leseNachweisAbschnitte(r.abschnitte) }));
 }
 
 /**
@@ -160,10 +194,11 @@ export async function fetchRuns(sb: SupabaseClient, f: RunFilter = {}): Promise<
  * (Kennzahlen „heute gefahren“ / „Fahrten 7 Tage“ / „letzte Fahrt“) — wie mit kompletter Historie.
  */
 export async function fetchRecentRuns(sb: SupabaseClient, routeIds: string[]): Promise<RunMeta[]> {
+  if (runTourCol === null) runTourCol = await columnExists(sb, 'route_run', 'abschnitte');
   const { data, error } = await fetchLatestWindow<RunMeta>({
     sb,
     table: 'route_run',
-    cols: RUN_META_COLS,
+    cols: runTourCol ? `${RUN_META_COLS}, abschnitte` : RUN_META_COLS,
     dateCol: 'started_at',
     unitCol: 'route_id',
     units: routeIds,
@@ -171,7 +206,7 @@ export async function fetchRecentRuns(sb: SupabaseClient, routeIds: string[]): P
     canceled: true,
   });
   if (error) fail('Fahrten konnten nicht geladen werden', error);
-  return data;
+  return data.map((r) => ({ ...r, abschnitte: leseNachweisAbschnitte(r.abschnitte) }));
 }
 
 export async function fetchRun(sb: SupabaseClient, id: string): Promise<Run> {
@@ -181,7 +216,7 @@ export async function fetchRun(sb: SupabaseClient, id: string): Promise<Run> {
   const photo_total = Array.isArray(data.photo_urls) ? data.photo_urls.length : 0;
   const run = (await signPhotos(sb, data)) as Run;
   // Spur/Unterbrechungen einmal säubern (alte/kaputte Zeilen): Karte, Skizze und PDF dürfen nie daran scheitern
-  return { ...run, track: cleanTrack(run.track), gaps: cleanGaps(run.gaps), photo_urls: run.photo_urls ?? [], photo_total };
+  return { ...run, track: cleanTrack(run.track), gaps: cleanGaps(run.gaps), photo_urls: run.photo_urls ?? [], photo_total, abschnitte: leseNachweisAbschnitte(run.abschnitte) };
 }
 
 /**

@@ -1,4 +1,5 @@
-// Strecken: Tagesstand je Strecke + alle Fahrten mit Abdeckung (Server-Werte).
+// Strecken/Touren: „Läuft gerade“ (Touren 12.12.2026, tour_lauf_stand), Tagesstand je Tour (Straßen gefahren/gesamt) +
+// alle Fahrten mit Abdeckung (Server-Werte).
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
@@ -11,7 +12,9 @@ import { periodLabel, runSheets } from '../exportLists';
 import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { CoverageBadge } from '../RouteSketch';
-import { fetchRecentRuns, fetchRoutes, fetchRuns, fmtDistance, RUNS_LIST_LIMIT, fmtPct, localDay, ROUTES_MISSING, type Route, type RunMeta } from '../routes';
+import { fetchRecentRuns, fetchRoutes, fetchRuns, fetchTourLaeufe, fmtDistance, RUNS_LIST_LIMIT, fmtPct, localDay, ROUTES_MISSING, type Route, type RunMeta } from '../routes';
+import { laufText, nachweisZahlen, strassenWort } from '../strassenTour';
+import { nachweisZone } from '../nachweisZeit';
 
 const FREE = '__free';
 
@@ -44,10 +47,12 @@ export function Routes() {
     [client, routeId, from, to],
   );
 
-  // Live: neue Fahrten erscheinen ohne Neuladen (alle 30 s + beim Zurückwechseln in den Tab).
-  useLiveRefresh([base.refresh, runsState.refresh]);
-
   const { data: org } = useOrg();
+  // „Läuft gerade“: winzige Antwort ohne Orte; leer ohne Nachtrag/Netz (nie ein Fehler)
+  const laeufe = useAsync(() => fetchTourLaeufe(client, org?.org?.id), [client, org?.org?.id]);
+  // Live: neue Fahrten erscheinen ohne Neuladen (alle 30 s + beim Zurückwechseln in den Tab).
+  useLiveRefresh([base.refresh, runsState.refresh, laeufe.refresh]);
+  const tz = nachweisZone(org?.org?.land);
   /** Excel-Liste der Fahrten im Filter — vollständig (auch über 500), Summen je Strecke, Stornos getrennt. */
   async function exportExcel(routes: Route[]) {
     if (!org) throw new Error('Betrieb nicht geladen.');
@@ -106,9 +111,26 @@ export function Routes() {
           const withCov = week.filter((r) => r.coverage_pct != null);
           const avgCov = withCov.length ? withCov.reduce((a, r) => a + (r.coverage_pct ?? 0), 0) / withCov.length : null;
           const incomplete = withCov.filter((r) => (r.coverage_pct ?? 0) < 95).length;
+          // Läuft gerade / unterbrochen (Touren und freie Fahrten) — fertige stehen in der Tabelle unter „Heute“
+          const laufend = (laeufe.data ?? []).filter((l) => l.status === 'laeuft' || l.status === 'unterbrochen');
+          const tourName = (id: string | null) => (id ? routes.find((r) => r.id === id)?.name : null);
 
           return (
             <>
+              {laufend.length > 0 && (
+                <div className="card" style={{ marginBottom: 16 }} aria-live="polite">
+                  <h2 style={{ marginTop: 0 }}>Läuft gerade</h2>
+                  {laufend.map((l) => (
+                    <div key={l.id} className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
+                      <span>
+                        <b>{l.art === 'frei' ? 'Freie Fahrt' : (tourName(l.routeId) ?? 'Tour')}</b> · {laufText(l, tz)}
+                      </span>
+                      {l.status === 'unterbrochen' ? <span className="badge amber">unterbrochen</span> : <span className="badge green">läuft</span>}
+                    </div>
+                  ))}
+                  <div className="small muted">„Unterbrochen“ = seit 45 Min. keine Meldung (Funkloch, Handy aus oder Fahrt ohne Netz beendet).</div>
+                </div>
+              )}
               <div className="kpi-grid">
                 <div className="kpi">
                   <div className="kpi-label">Heute gefahren</div>
@@ -139,7 +161,7 @@ export function Routes() {
               </div>
               {routes.length === 0 ? (
                 <div className="card empty">
-                  Noch keine Strecken. In der App unter „Strecken" → „Neue Strecke" einmal abfahren oder aus Objekten verbinden.
+                  Noch keine Touren. In der App unter „Fahrten“ → „Neue Tour anlegen“ einmal abfahren und je Straße „Straße starten / Straße fertig“ tippen.
                 </div>
               ) : (
                 <div className="table-wrap">
@@ -157,16 +179,26 @@ export function Routes() {
                       {routes.map((r) => {
                         const last = lastByRoute.get(r.id);
                         const done = last && localDay(last.started_at) === today;
+                        // Tour: Straßen der heutigen Fahrt (g/n) — nicht alle gefahren → gelb statt grün
+                        const zahl = done ? nachweisZahlen(last.abschnitte) : null;
+                        const teil = !!zahl && zahl.gefahren < zahl.gesamt;
+                        const strassen = r.abschnitte?.length ?? 0;
                         return (
                           <tr key={r.id}>
                             <td className="wrap">
                               <Link to={r.id}>{r.name}</Link>
-                              <div className="small muted">{r.source === 'objects' ? 'aus Objekten verbunden' : 'eigene Strecke'}</div>
+                              <div className="small muted">
+                                {strassen > 1 ? `Tour · ${strassenWort(strassen)}` : r.source === 'objects' ? 'aus Objekten verbunden' : 'eigene Strecke'}
+                              </div>
                             </td>
                             <td>{fmtDistance(r.length_m)}</td>
                             <td>
                               {!r.active ? (
                                 <span className="badge">pausiert</span>
+                              ) : done && teil ? (
+                                <span className="badge amber">
+                                  {zahl!.gefahren} von {strassenWort(zahl!.gesamt)}
+                                </span>
                               ) : done ? (
                                 <span className="badge green">gefahren ✓</span>
                               ) : (

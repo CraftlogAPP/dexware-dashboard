@@ -20,6 +20,7 @@ import { buildRunHtmlMitKarte, unterbrechungenFuer, unterbrechungenZeile } from 
 import { fahrtDaten } from '../fahrtZeit';
 import { fetchOrgPro, withWatermark } from '../pro';
 import { cancelRun, fetchRun, fmtDistance, fmtDuration, fmtTimeSpan, type Run } from '../routes';
+import { nachweisZahlen, nachweisZeilen, STATUS_ZEICHEN, strassenWort, uhrIn } from '../strassenTour';
 import { fetchStrassen, STRASSEN_PDF_HINWEIS, strassenFrisch, strassenOffen, type StrassenStand } from '../strassen';
 import { useStrassenNachladen } from '../strassenNachladen';
 import { nachweisZone } from '../nachweisZeit';
@@ -143,6 +144,9 @@ export function RunView({
   const name = run.route_name ?? 'Freie Fahrt';
   // nie mit Vorlage gefahren (Fahrten einer später gelöschten Strecke behalten route_name)
   const frei = !run.route_id && !run.route_name;
+  // Tour-Nachweis (12.12.2026): Straßenliste — gefahren mit Zeitraum / nicht gefahren, Anfahrt grau (zählt nicht)
+  const zeilen = nachweisZeilen(run.abschnitte);
+  const zahl = nachweisZahlen(run.abschnitte);
   return (
     <>
       <p className="small" style={{ marginBottom: 4 }}>
@@ -175,13 +179,22 @@ export function RunView({
           <div className="kpi-value">{fmtDuration(Date.parse(run.ended_at) - Date.parse(run.started_at))}</div>
           <div className="kpi-sub">{fmtTimeSpan(run.started_at, run.ended_at, tz)}</div>
         </div>
+        {zahl && zahl.gesamt > 1 && (
+          <div className="kpi">
+            <div className="kpi-label">Straßen gefahren</div>
+            <div className="kpi-value">
+              {zahl.gefahren} / {zahl.gesamt}
+            </div>
+            <div className="kpi-sub">ab 80 % einer Straße</div>
+          </div>
+        )}
         {hasPlan && (
           <div className="kpi">
             <div className="kpi-label">Abgedeckt</div>
             <div className="kpi-value">
               <CoverageBadge pct={run.coverage_pct} />
             </div>
-            <div className="kpi-sub">Korridor 25 m um die Vorlage</div>
+            <div className="kpi-sub">{zahl ? 'Korridor 25 m um die Straßen (Anfahrt zählt nicht)' : 'Korridor 25 m um die Vorlage'}</div>
           </div>
         )}
         {hasPlan && (
@@ -194,6 +207,43 @@ export function RunView({
           </div>
         )}
       </div>
+
+      {zeilen.length > 0 && zahl && (
+        <div className="card" style={{ marginBottom: 16 }}>
+          <h2 style={{ marginTop: 0 }}>{zahl.gesamt > 1 ? `Straßen der Tour — ${zahl.gefahren} von ${strassenWort(zahl.gesamt)} gefahren` : 'Straße der Tour'}</h2>
+          <div className="table-wrap">
+            <table className="tour-strassen">
+              <thead>
+                <tr>
+                  <th>Uhrzeit</th>
+                  <th aria-label="Ergebnis-Zeichen" />
+                  <th>Straße</th>
+                  <th className="st">Ergebnis</th>
+                </tr>
+              </thead>
+              <tbody>
+                {zeilen.map((z, i) => (
+                  <tr key={`${z.art}-${i}`} style={z.grau ? { color: '#64748B', background: '#F1F5F9' } : z.status === 'offen' ? { color: '#B91C1C' } : undefined}>
+                    <td style={{ whiteSpace: 'nowrap' }}>{z.beginn && z.ende ? `${uhrIn(z.beginn, tz)}–${uhrIn(z.ende, tz)}` : '—'}</td>
+                    <td aria-hidden style={{ fontWeight: 700, textAlign: 'center' }}>
+                      {z.art === 'anfahrt' ? '↔' : z.art === 'zusatz' ? '+' : STATUS_ZEICHEN[z.status ?? 'offen']}
+                    </td>
+                    <td className="wrap" style={{ fontWeight: z.grau ? 400 : 600 }}>{z.titel}</td>
+                    <td>
+                      {z.text}
+                      {z.pct != null ? ` (${z.pct.toLocaleString('de-DE')} %)` : ''}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="small muted">
+            ✓ gefahren (mind. 80 % der Straße) · ◐ teilweise · ✗ nicht gefahren · – als „nicht geräumt“ vermerkt · grau ↔ = Anfahrt
+            zwischen den Straßen, zählt nicht zur Abdeckung. Gerechnet und versiegelt vom Server.
+          </div>
+        </div>
+      )}
 
       <FahrtAnsicht
         plan={run.planned_path}

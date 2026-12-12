@@ -1,0 +1,243 @@
+// Touren (WinterDex 12.12.2026, Straßen-Touren — nicht die Objekt-Tour in ./tour.ts) — Lese-Seite fürs Dashboard. Eine Tour ist eine Strecke mit markierten Straßen
+// (route.abschnitte = [{ name, von, bis }], Indizes in route.path); alles dazwischen ist Anfahrt und zählt nicht.
+// Eine Fahrt einer Tour ist EIN Nachweis (route_run) mit Straßenliste route_run.abschnitte — gerechnet und versiegelt vom
+// Server (WinterDex supabase/NACHTRAG-TOUREN-2026-12-12.sql), hier nur gelesen und angezeigt.
+// „Läuft gerade“: RPC tour_lauf_stand (keine Orte, keine Spur). Gleiche Regeln wie die App (mobile/src/lib/strassenTour.ts).
+// Rein (ohne Browser/Supabase) — getestet in tests/touren.test.mjs.
+import type { LatLng } from './routes';
+
+export const TOUR_NAME_MAX = 80;
+export const TOUR_MAX_ABSCHNITTE = 200;
+/** ab so viel % einer Straße gilt sie als gefahren (Server: tour_gefahren_pct) */
+export const TOUR_GEFAHREN_PCT = 80;
+
+export interface TourAbschnitt {
+  name: string;
+  von: number;
+  bis: number;
+}
+
+export type StrassenStatus = 'gefahren' | 'teilweise' | 'offen' | 'ausgelassen';
+
+export interface TourStrasseErgebnis {
+  art: 'strasse';
+  nr: number;
+  name: string;
+  status: StrassenStatus;
+  beginn?: string;
+  ende?: string;
+  pct: number;
+  befahrungen: number;
+  ausgelassen?: boolean;
+}
+export interface TourZusatzErgebnis {
+  art: 'zusatz';
+  name: string;
+  beginn: string;
+  ende: string;
+  m: number;
+}
+export interface TourAnfahrtErgebnis {
+  art: 'anfahrt';
+  beginn: string;
+  ende: string;
+  m: number;
+}
+export type TourEintrag = TourStrasseErgebnis | TourZusatzErgebnis | TourAnfahrtErgebnis;
+
+const isoOk = (v: unknown): v is string => typeof v === 'string' && Number.isFinite(Date.parse(v));
+const zahl = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+
+/** Name säubern: Leerraum zusammenfassen, Steuerzeichen weg, höchstens TOUR_NAME_MAX Zeichen */
+export function abschnittName(raw: unknown, ersatz: string): string {
+  const s = typeof raw === 'string' ? raw.replace(/[\s\p{Cc}]+/gu, ' ').trim().slice(0, TOUR_NAME_MAX).trim() : '';
+  return s || ersatz;
+}
+
+/** Straßen einer Vorlage lesen; ungültig oder leer → null (= alte Strecke = eine Straße). Regeln wie der Server. */
+export function leseAbschnitte(raw: unknown, punkte: number): TourAbschnitt[] | null {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > TOUR_MAX_ABSCHNITTE) return null;
+  const out: TourAbschnitt[] = [];
+  let vorBis = -1;
+  for (let i = 0; i < raw.length; i++) {
+    const a = raw[i] as Record<string, unknown> | null;
+    if (!a || typeof a !== 'object') return null;
+    const von = a.von;
+    const bis = a.bis;
+    if (!Number.isInteger(von) || !Number.isInteger(bis)) return null;
+    const v = von as number;
+    const b = bis as number;
+    if (v < 0 || b >= punkte || b <= v || v < vorBis) return null;
+    out.push({ name: abschnittName(a.name, `Straße ${i + 1}`), von: v, bis: b });
+    vorBis = b;
+  }
+  return out;
+}
+
+export const abschnittPfad = (path: readonly LatLng[], a: TourAbschnitt): LatLng[] => path.slice(a.von, a.bis + 1) as LatLng[];
+
+/** Anfahrt-Stücke der Vorlage (Karte: grau gestrichelt) = alles zwischen den Straßen */
+export function anfahrtPfade(path: readonly LatLng[], abschnitte: readonly TourAbschnitt[] | null | undefined): LatLng[][] {
+  if (!abschnitte?.length) return [];
+  const out: LatLng[][] = [];
+  let ab = 0;
+  for (const a of abschnitte) {
+    if (a.von > ab) out.push(path.slice(ab, a.von + 1) as LatLng[]);
+    ab = a.bis;
+  }
+  if (ab < path.length - 1) out.push(path.slice(ab) as LatLng[]);
+  return out.filter((s) => s.length >= 2);
+}
+
+const statusVon = (pct: number, befahrungen: number): StrassenStatus =>
+  pct >= TOUR_GEFAHREN_PCT ? 'gefahren' : befahrungen > 0 ? 'teilweise' : 'offen';
+
+/** Straßenliste eines Nachweises lesen — Unbrauchbares fällt weg; nichts → null (alte Fahrt) */
+export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
+  if (!Array.isArray(raw) || !raw.length) return null;
+  const out: TourEintrag[] = [];
+  for (const x of raw) {
+    if (!x || typeof x !== 'object') continue;
+    const a = x as Record<string, unknown>;
+    if (a.art === 'strasse' && Number.isInteger(a.nr)) {
+      const nr = a.nr as number;
+      const status: StrassenStatus = ['gefahren', 'teilweise', 'offen', 'ausgelassen'].includes(a.status as string)
+        ? (a.status as StrassenStatus)
+        : statusVon(zahl(a.pct), zahl(a.befahrungen));
+      out.push({
+        art: 'strasse',
+        nr,
+        name: abschnittName(a.name, `Straße ${nr + 1}`),
+        status,
+        ...(isoOk(a.beginn) && isoOk(a.ende) ? { beginn: a.beginn, ende: a.ende } : {}),
+        pct: zahl(a.pct),
+        befahrungen: zahl(a.befahrungen),
+        ...(a.ausgelassen === true ? { ausgelassen: true } : {}),
+      });
+    } else if ((a.art === 'zusatz' || a.art === 'anfahrt') && isoOk(a.beginn) && isoOk(a.ende)) {
+      if (a.art === 'zusatz') out.push({ art: 'zusatz', name: abschnittName(a.name, 'Zusätzliche Straße'), beginn: a.beginn, ende: a.ende, m: zahl(a.m) });
+      else out.push({ art: 'anfahrt', beginn: a.beginn, ende: a.ende, m: zahl(a.m) });
+    }
+  }
+  return out.length ? out : null;
+}
+
+// ------------------------------------------------------------------------------------------------ Texte (wie die App)
+export const STATUS_TEXT: Record<StrassenStatus, string> = {
+  gefahren: 'gefahren',
+  teilweise: 'teilweise gefahren',
+  offen: 'nicht gefahren',
+  ausgelassen: 'nicht geräumt (Angabe Fahrer)',
+};
+export const STATUS_ZEICHEN: Record<StrassenStatus, string> = { gefahren: '✓', teilweise: '◐', offen: '✗', ausgelassen: '–' };
+
+export const strassenWort = (n: number) => `${n} ${n === 1 ? 'Straße' : 'Straßen'}`;
+
+/** Straßen gefahren/gesamt eines Nachweises (null = alte Fahrt ohne Liste) */
+export function nachweisZahlen(abschnitte: readonly TourEintrag[] | null | undefined): { gefahren: number; gesamt: number } | null {
+  const s = (abschnitte ?? []).filter((x): x is TourStrasseErgebnis => x.art === 'strasse');
+  return s.length ? { gefahren: s.filter((x) => x.status === 'gefahren').length, gesamt: s.length } : null;
+}
+
+export interface NachweisZeile {
+  art: 'strasse' | 'zusatz' | 'anfahrt';
+  titel: string;
+  beginn?: string;
+  ende?: string;
+  text: string;
+  status?: StrassenStatus;
+  /** grau darstellen (Anfahrt) */
+  grau: boolean;
+  pct?: number;
+}
+
+const meterText = (m: number) => (m >= 1000 ? `${(Math.round(m / 100) / 10).toLocaleString('de-DE')} km` : `${Math.round(m)} m`);
+
+/**
+ * Straßenliste als Zeilen: alles mit Uhrzeit chronologisch (Straßen, zusätzliche Straßen, Anfahrt grau), danach die nicht
+ * gefahrenen Straßen in Tour-Reihenfolge — wie App und App-PDF.
+ */
+export function nachweisZeilen(abschnitte: readonly TourEintrag[] | null | undefined): NachweisZeile[] {
+  if (!abschnitte?.length) return [];
+  const mitZeit: NachweisZeile[] = [];
+  const ohneZeit: NachweisZeile[] = [];
+  for (const a of abschnitte) {
+    if (a.art === 'strasse') {
+      const z: NachweisZeile = {
+        art: 'strasse',
+        titel: a.name,
+        text: STATUS_TEXT[a.status],
+        status: a.status,
+        grau: false,
+        ...(a.status === 'teilweise' ? { pct: a.pct } : {}),
+        ...(a.beginn && a.ende && a.status !== 'offen' && a.status !== 'ausgelassen' ? { beginn: a.beginn, ende: a.ende } : {}),
+      };
+      (z.beginn ? mitZeit : ohneZeit).push(z);
+    } else if (a.art === 'zusatz') {
+      mitZeit.push({ art: 'zusatz', titel: a.name, beginn: a.beginn, ende: a.ende, text: `zusätzlich · ${meterText(a.m)}`, grau: false });
+    } else {
+      mitZeit.push({ art: 'anfahrt', titel: 'Anfahrt', beginn: a.beginn, ende: a.ende, text: `zählt nicht · ${meterText(a.m)}`, grau: true });
+    }
+  }
+  mitZeit.sort((x, y) => Date.parse(x.beginn!) - Date.parse(y.beginn!) || (x.art === 'anfahrt' ? -1 : 1));
+  return [...mitZeit, ...ohneZeit];
+}
+
+// ------------------------------------------------------------------------------------------------ Team: „läuft gerade“
+export type TourLaufStatus = 'laeuft' | 'unterbrochen' | 'fertig' | 'abgebrochen';
+
+export interface TourLauf {
+  id: string;
+  routeId: string | null;
+  ich: boolean;
+  name: string | null;
+  art: 'tour' | 'frei';
+  gestartet: string;
+  herzschlag: string;
+  fertig: number;
+  gesamt: number;
+  status: TourLaufStatus;
+  beendet: string | null;
+}
+
+const LAUF_STATI: TourLaufStatus[] = ['laeuft', 'unterbrochen', 'fertig', 'abgebrochen'];
+
+/** Antwort von tour_lauf_stand lesen — Unbrauchbares fällt weg */
+export function leseTourLaeufe(raw: unknown): TourLauf[] {
+  if (!Array.isArray(raw)) return [];
+  const out: TourLauf[] = [];
+  for (const x of raw) {
+    if (!x || typeof x !== 'object') continue;
+    const a = x as Record<string, unknown>;
+    if (typeof a.id !== 'string' || typeof a.gestartet !== 'string' || !Number.isFinite(Date.parse(a.gestartet))) continue;
+    out.push({
+      id: a.id,
+      routeId: typeof a.route_id === 'string' ? a.route_id : null,
+      ich: a.ich === true,
+      name: typeof a.name === 'string' && a.name.trim() ? a.name.trim() : null,
+      art: a.art === 'frei' ? 'frei' : 'tour',
+      gestartet: a.gestartet,
+      herzschlag: typeof a.herzschlag === 'string' && Number.isFinite(Date.parse(a.herzschlag)) ? a.herzschlag : a.gestartet,
+      fertig: typeof a.fertig === 'number' && Number.isFinite(a.fertig) ? a.fertig : 0,
+      gesamt: typeof a.gesamt === 'number' && Number.isFinite(a.gesamt) ? a.gesamt : 0,
+      status: LAUF_STATI.includes(a.status as TourLaufStatus) ? (a.status as TourLaufStatus) : 'laeuft',
+      beendet: typeof a.beendet === 'string' ? a.beendet : null,
+    });
+  }
+  return out;
+}
+
+/** Uhrzeit „05:34“ in der Zeitzone des Betriebs */
+export const uhrIn = (iso: string, timeZone?: string) =>
+  new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', ...(timeZone ? { timeZone } : {}) });
+
+/** „Läuft gerade – Mathias seit 05:34 Uhr, 3 von 7 Straßen“ (Dashboard: nie „Du“, immer der Name) */
+export function laufText(l: TourLauf, timeZone?: string): string {
+  const wer = l.name || (l.ich ? 'Du' : 'Jemand aus dem Team');
+  const uhr = (iso: string) => uhrIn(iso, timeZone);
+  const strassen = l.art === 'tour' && l.gesamt > 0 ? `, ${l.fertig} von ${strassenWort(l.gesamt)}` : '';
+  if (l.status === 'unterbrochen') return `Unterbrochen – ${wer}, zuletzt ${uhr(l.herzschlag)} Uhr${strassen}`;
+  if (l.status === 'fertig') return `Fertig – ${wer}, ${uhr(l.gestartet)}–${uhr(l.beendet ?? l.herzschlag)} Uhr${strassen}`;
+  if (l.status === 'abgebrochen') return `Abgebrochen – ${wer}, ${uhr(l.gestartet)} Uhr`;
+  return `${l.art === 'frei' ? 'Freie Fahrt läuft' : 'Läuft gerade'} – ${wer} seit ${uhr(l.gestartet)} Uhr${strassen}`;
+}
