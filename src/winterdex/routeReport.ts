@@ -264,7 +264,7 @@ function page(title: string, body: string, momente: readonly unknown[], osm = fa
   table.zt { margin-bottom: 4px; }
   table.zt th, table.zt td { padding: 3px 6px; font-size: 10.5px; }
   table.zt tr.warn td { color: #B91C1C; }
-  table.zt tr.grau td { color: #64748B; background: #F1F5F9; } table.tour td:nth-child(2) { width: 14px; text-align: center; font-weight: 700; }
+  table.zt tr.grau td { color: #64748B; background: #F1F5F9; } table.tour th:nth-child(1) { width: 92px; } table.tour th:nth-child(2) { width: 16px; } table.tour th:nth-child(3) { width: 42%; } table.tour td:nth-child(2) { text-align: center; font-weight: 700; }
   table.zt td:first-child { white-space: nowrap; }
   .footer { margin-top: 26px; padding-top: 10px; border-top: 1.5px solid #9CA5AD; color: #51606f; font-size: 10.5px; display: flex; justify-content: space-between; gap: 12px; }
   figure.karte { margin: 0 0 4px; border: 1.5px solid #AFC1D2; border-radius: 8px; overflow: hidden; page-break-inside: avoid; break-inside: avoid; }
