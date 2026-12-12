@@ -132,15 +132,15 @@ export function bannerInhalt(l: GratisLage | null, fristText: (iso: string) => s
   const str = l.aktive_strecken > l.limit_strecken;
   if (!obj && !str) return null;
   const nObj = `${l.limit_objekte} ${l.limit_objekte === 1 ? 'Objekt' : 'Objekte'}`;
-  const nStr = `${l.limit_strecken} ${l.limit_strecken === 1 ? 'Strecke' : 'Strecken'}`;
+  const nStr = `${l.limit_strecken} ${l.limit_strecken === 1 ? 'Straßen-Tour' : 'Straßen-Touren'}`;
   const gesperrt = (obj && l.gesperrt_objekte) || (str && l.gesperrt_strecken);
   if (gesperrt) {
     const beides = obj && l.gesperrt_objekte && str && l.gesperrt_strecken;
     const titel = beides
-      ? `Wähle deine ${nObj} und deine Strecke`
+      ? `Wähle deine ${nObj} und deine Straßen-Tour`
       : obj && l.gesperrt_objekte
         ? `Wähle deine ${nObj}`
-        : 'Wähle deine Strecke';
+        : 'Wähle deine Straßen-Tour';
     const was = beides ? `${nObj} und ${nStr}` : obj && l.gesperrt_objekte ? nObj : nStr;
     return {
       stufe: 'gesperrt',
@@ -150,7 +150,7 @@ export function bannerInhalt(l: GratisLage | null, fristText: (iso: string) => s
       streckeWaehlen: str && l.gesperrt_strecken,
     };
   }
-  const alle = obj && str ? 'alle Objekte und Strecken' : obj ? 'alle Objekte' : 'alle Strecken';
+  const alle = obj && str ? 'alle Objekte und Straßen-Touren' : obj ? 'alle Objekte' : 'alle Straßen-Touren';
   const danach = obj && str ? `${nObj} und ${nStr}` : obj ? nObj : nStr;
   return {
     stufe: 'frist',

@@ -1016,10 +1016,10 @@ export function betroffenZeile(d: HeuteNacht, erledigt: ReadonlySet<string> | nu
   const b = betroffen(d);
   const n = b.objekte.length;
   if (!n && !b.strecken) return null;
-  const teile = [n ? `${n} ${n === 1 ? 'Objekt' : 'Objekte'}` : '', b.strecken ? `${b.strecken} ${b.strecken === 1 ? 'Strecke' : 'Strecken'}` : ''].filter(Boolean).join(' · ');
+  const teile = [n ? `${n} ${n === 1 ? 'Objekt' : 'Objekte'}` : '', b.strecken ? `${b.strecken} ${b.strecken === 1 ? 'Straßen-Tour' : 'Straßen-Touren'}` : ''].filter(Boolean).join(' · ');
   if (erledigt && n) {
     const offen = b.objekte.filter((id) => !erledigt.has(id)).length;
-    if (offen === 0) return `alle betroffenen Objekte erledigt ✓${b.strecken ? ` · ${b.strecken} ${b.strecken === 1 ? 'Strecke' : 'Strecken'} betroffen` : ''}`;
+    if (offen === 0) return `alle betroffenen Objekte erledigt ✓${b.strecken ? ` · ${b.strecken} ${b.strecken === 1 ? 'Straßen-Tour' : 'Straßen-Touren'} betroffen` : ''}`;
     if (offen < n) return `noch ${offen} von ${n} betroffenen offen`;
   }
   return `Betroffen: ${teile}`;
@@ -1353,7 +1353,7 @@ export function kontrollStand(d: HeuteNacht, ops: ReadonlyArray<HnOp> | null | u
 export function kontrollZeile(st: HnKontrollStand): { zeile: string; unter: string | null; alle: boolean } | null {
   if (!st.erledigt || !st.betroffen) return null;
   const alle = st.erledigt >= st.betroffen;
-  const str = st.strecken ? ` · ${st.strecken} ${st.strecken === 1 ? 'Strecke' : 'Strecken'} betroffen` : '';
+  const str = st.strecken ? ` · ${st.strecken} ${st.strecken === 1 ? 'Straßen-Tour' : 'Straßen-Touren'} betroffen` : '';
   const zeile = alle
     ? st.betroffen === 1
       ? `Das betroffene Objekt ist heute erledigt ✓${str}`

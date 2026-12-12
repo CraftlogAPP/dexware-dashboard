@@ -158,7 +158,7 @@ console.log('\n[5] Kontroll-Status (Ortstag Wien)');
   check('alle: „Alle 4 betroffenen Objekte heute erledigt ✓“; geräumt + gestreut zählt als gestreut', za.zeile === 'Alle 4 betroffenen Objekte heute erledigt ✓' && za.unter === '1 gestreut · 3 geräumt' && za.alle, za);
   const eins = { ...d, je_ort: [d.je_ort[0], ...d.je_ort.slice(1).map((o) => ({ ...o, ampel: 0 })), { art: 'strecke', ref_id: 's1', ampel: 2, grund: null }] };
   const ze = HN.kontrollZeile(HN.kontrollStand(eins, [op(0, '2026-12-02T05:00:00Z', 'checked_no_action')], JETZT, TZ));
-  check('ein betroffenes Objekt + Strecke: „Das betroffene Objekt ist heute erledigt ✓ · 1 Strecke betroffen“', ze.zeile === 'Das betroffene Objekt ist heute erledigt ✓ · 1 Strecke betroffen' && ze.unter === '1 kontrolliert ohne Maßnahme', ze);
+  check('ein betroffenes Objekt + Strecke: „Das betroffene Objekt ist heute erledigt ✓ · 1 Straßen-Tour betroffen“', ze.zeile === 'Das betroffene Objekt ist heute erledigt ✓ · 1 Straßen-Tour betroffen' && ze.unter === '1 kontrolliert ohne Maßnahme', ze);
   check('noch keiner erledigt → keine Zeile (Karte sagt wie bisher „Betroffen: …“)', HN.kontrollZeile(HN.kontrollStand(d, [], JETZT, TZ)) === null);
   // rund um die Uhr wie die App (heute = ab 00:00 Wien): abends 16:00 und nachts 23:50 dieselbe Zählung, nach Mitternacht neu
   const abends = HN.kontrollStand(d, ops, Date.parse('2026-12-02T15:00:00Z'), TZ);
