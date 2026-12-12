@@ -10,7 +10,7 @@ import { getPrefs, setPrefs } from '../data';
 import { Unterschrift } from '../Unterschrift';
 
 export function Mehr() {
-  const { cfg, base, dashboardUrl, userId, owner, orgName, email, signOut } = usePruef();
+  const { cfg, base, dashboardUrl, userId, owner, verwaltet, orgName, email, signOut } = usePruef();
   const [prefs, setLocal] = useState(() => getPrefs(cfg.appId, userId));
   const [saved, setSaved] = useState(false);
   const S = cfg.labels.site;
@@ -29,7 +29,8 @@ export function Mehr() {
     <>
       <h1>Mehr</h1>
       <p className="muted" style={{ marginTop: 4 }}>
-        {orgName} · {owner ? 'Inhaber' : 'Mitarbeiter'}
+        {/* Rolle wie in der App: Verwalter = verwaltet, aber nicht Inhaber */}
+        {orgName} · {owner ? 'Inhaber' : verwaltet ? 'Verwalter' : 'Mitarbeiter'}
         {email ? ` · ${email}` : ''}
       </p>
 

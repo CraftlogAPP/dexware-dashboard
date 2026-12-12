@@ -50,6 +50,7 @@ check('Import-Adapter: Grenz-Texte mit inhaber', iu.includes('${gateText(cfg, in
 
 // „Vor Ort“ (Handy-Ansicht im Browser): verwalten = Inhaber oder Verwalter
 check('Vor Ort: Kontext hat verwaltet = isOwnerOrAdmin(role)', /verwaltet: isOwnerOrAdmin\(role\),/.test(quelle('src/pruefen/Scope.tsx')) && /verwaltet: boolean;/.test(quelle('src/pruefen/context.tsx')));
+check('Vor Ort → Mehr: Rolle „Inhaber“ / „Verwalter“ / „Mitarbeiter“', quelle('src/pruefen/pages/Mehr.tsx').includes("{owner ? 'Inhaber' : verwaltet ? 'Verwalter' : 'Mitarbeiter'}"));
 for (const p of ['Orte', 'Standort', 'Standorte']) {
   const q = quelle(`src/pruefen/pages/${p}.tsx`);
   check(`Vor Ort ${p}: Verwalten-Wege über verwaltet, Mitarbeiter fragen Inhaber oder Verwalter`, /\bverwaltet\b/.test(q) && !/\bowner\b/.test(q) && !/Bitte den Inhaber bitten/.test(q));
