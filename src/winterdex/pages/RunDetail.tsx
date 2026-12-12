@@ -240,7 +240,8 @@ export function RunView({
           </div>
           <div className="small muted">
             ✓ gefahren (mind. 80 % der Straße) · ◐ teilweise · ✗ nicht gefahren · – als „nicht geräumt“ vermerkt · grau ↔ = Anfahrt
-            zwischen den Straßen, zählt nicht zur Abdeckung. Gerechnet und versiegelt vom Server.
+            zwischen den Straßen, zählt nicht zur Abdeckung. + = zusätzliche Straße, vom Fahrer markiert. Straßennamen aus der Tour: per
+            GPS ermittelt oder vom Betrieb vergeben. Gerechnet und versiegelt vom Server.
           </div>
         </div>
       )}

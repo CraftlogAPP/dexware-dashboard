@@ -334,6 +334,10 @@ export interface Sketch {
   w: number;
   h: number;
   plan: string | null;
+  /** Tour (12.12.2026): nur die Straßen als Vorlage (statt `plan`) … */
+  plans?: string[];
+  /** … und die Anfahrt dazwischen dünn grau gestrichelt */
+  anfahrt?: string[];
   track: string[];
   missed: string[];
   start: [number, number] | null;
@@ -377,6 +381,8 @@ export function buildSketch(
   w = 640,
   h = 360,
   marksIn: readonly { lat: number; lng: number; label: string }[] = [],
+  /** Tour: Straßen als Vorlage, Anfahrt grau gestrichelt (aus von/bis der Straßenliste; sonst die ganze Linie) */
+  teile: { plans: LatLng[][]; anfahrt: LatLng[][] } | null = null,
 ): Sketch | null {
   const plan = planIn == null ? planIn : cleanLine(planIn);
   const track = cleanTrack(trackIn);
@@ -448,6 +454,12 @@ export function buildSketch(
     w,
     h,
     plan: plan && plan.length >= 2 ? line(plan) : null,
+    ...(teile
+      ? {
+          plans: teile.plans.map(cleanLine).filter((s) => s.length >= 2).map(line),
+          anfahrt: teile.anfahrt.map(cleanLine).filter((s) => s.length >= 2).map(line),
+        }
+      : {}),
     track: track.filter((s) => s.length >= 2).map(line),
     missed: missed.filter((s) => s.length >= 2).map(line),
     start,
@@ -497,7 +509,13 @@ export function sketchSvg(s: Sketch | null): string {
   if (!s) return '<div class="muted">Keine Kartenskizze (keine Positionen aufgezeichnet).</div>';
   const c = ROUTE_COLORS;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 ${s.w} ${s.h}" style="border:1.5px solid #AFC1D2;border-radius:8px;background:#F8FAFC">
-    ${s.plan ? `<polyline points="${s.plan}" fill="none" stroke="${c.plan}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+    ${
+      s.plans
+        ? `${s.plans.map((p) => `<polyline points="${p}" fill="none" stroke="${c.plan}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}${(s.anfahrt ?? []).map((p) => `<polyline points="${p}" fill="none" stroke="${c.plan}" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>`).join('')}`
+        : s.plan
+          ? `<polyline points="${s.plan}" fill="none" stroke="${c.plan}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`
+          : ''
+    }
     ${s.track.map((p) => `<polyline points="${p}" fill="none" stroke="${c.track}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}
     ${s.missed.map((p) => `<polyline points="${p}" fill="none" stroke="${c.missed}" stroke-width="5" stroke-dasharray="8 6"/>`).join('')}
     ${s.start ? `<circle cx="${s.start[0].toFixed(1)}" cy="${s.start[1].toFixed(1)}" r="7" fill="${c.track}" stroke="#fff" stroke-width="3"/>` : ''}

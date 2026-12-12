@@ -395,6 +395,8 @@ interface Inhalt {
   F: FahrtDaten;
   stuecke: LatLng[][];
   plan: LatLng[];
+  /** Tour (12.12.2026): nur die Straßen als Vorlage zeichnen (statt `plan`), Anfahrt dünn grau gestrichelt */
+  teile?: { plans: LatLng[][]; anfahrt: LatLng[][] } | null;
   missed: LatLng[][];
   /** je Unterbrechung der Weg entlang der Vorlage (ergänzt, nicht gemessen) oder null = gerade Verbindung */
   wege?: (ErgaenzterWeg | null)[];
@@ -467,14 +469,26 @@ function zeichne(f: Fenster, bilder: HTMLImageElement[], inhalt: Inhalt, rahmen:
   // leichter Schleier: Spur und Beschriftungen heben sich besser ab, Straßennamen der Kacheln bleiben lesbar
   ctx.fillStyle = 'rgba(255,255,255,0.18)';
   ctx.fillRect(0, 0, f.w, f.h);
-  if (inhalt.plan.length >= 2) {
-    linie(inhalt.plan);
+  const vorlage = (p: readonly LatLng[]) => {
+    linie(p);
     ctx.strokeStyle = c.planMap;
     ctx.globalAlpha = 0.45;
     ctx.lineWidth = 9;
     ctx.stroke();
     ctx.globalAlpha = 1;
-  }
+  };
+  if (inhalt.teile?.plans.length) {
+    for (const p of inhalt.teile.plans) if (p.length >= 2) vorlage(p);
+    ctx.setLineDash([6, 6]);
+    for (const p of inhalt.teile.anfahrt) {
+      if (p.length < 2) continue;
+      linie(p);
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  } else if (inhalt.plan.length >= 2) vorlage(inhalt.plan);
   for (const s of inhalt.stuecke) {
     if (s.length < 2) continue;
     linie(s);
@@ -629,7 +643,15 @@ function zeichne(f: Fenster, bilder: HTMLImageElement[], inhalt: Inhalt, rahmen:
  */
 export async function kartenBilder(
   F: FahrtDaten,
-  inhalt: { plan?: LatLng[] | null; missed?: LatLng[][] | null; marken: ZeitMarke[]; startLabel: string | null; endeLabel: string | null },
+  inhalt: {
+    plan?: LatLng[] | null;
+    /** Tour: Straßen + Anfahrt (routeReport tourTeileAusNachweis) */
+    teile?: { plans: LatLng[][]; anfahrt: LatLng[][] } | null;
+    missed?: LatLng[][] | null;
+    marken: ZeitMarke[];
+    startLabel: string | null;
+    endeLabel: string | null;
+  },
   opts: { zeitlimitMs?: number; timeZone?: string } = {},
 ): Promise<KartenBilder | null> {
   try {
@@ -643,6 +665,7 @@ export async function kartenBilder(
       F,
       stuecke: spurStuecke(F, 1), // „volle Genauigkeit“: höchstens 1 m vereinfacht
       plan,
+      teile: inhalt.teile ? { plans: inhalt.teile.plans.map((p) => glatteLinie(p, 0.5)), anfahrt: inhalt.teile.anfahrt } : null,
       missed: (inhalt.missed ?? []).map((s) => glatteLinie(s, 0.5)).filter((s) => s.length >= 2),
       wege: ergaenzteWege(F, inhalt.plan),
       marken: inhalt.marken,
@@ -707,7 +730,7 @@ export function sammelFenster(fahrten: readonly FahrtDaten[], plan: readonly Lat
  */
 export async function kartenBilderSammel(
   fahrten: readonly { F: FahrtDaten; missed?: LatLng[][] | null }[],
-  opts: { plan?: LatLng[] | null; zeitlimitMs?: number; timeZone?: string } = {},
+  opts: { plan?: LatLng[] | null; teile?: { plans: LatLng[][]; anfahrt: LatLng[][] } | null; zeitlimitMs?: number; timeZone?: string } = {},
 ): Promise<(KartenBild | null)[]> {
   const leer = fahrten.map(() => null);
   try {
@@ -729,6 +752,7 @@ export async function kartenBilderSammel(
             F,
             stuecke: spurStuecke(F, 1),
             plan,
+            teile: opts.teile ? { plans: opts.teile.plans.map((p) => glatteLinie(p, 1)), anfahrt: opts.teile.anfahrt } : null,
             missed: (missed ?? []).map((s) => glatteLinie(s, 1)).filter((s) => s.length >= 2),
             // ohne ergänzte Wege: opts.plan ist die AKTUELLE Vorlage, nicht die der einzelnen Fahrt
             marken: [],

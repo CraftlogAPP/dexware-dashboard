@@ -89,7 +89,7 @@ console.log('\n[3] Zeilen');
     J(z.map((x) => x.titel)) === J(['Anfahrt', 'Hauptstraße', 'Anfahrt', 'Gewerbestraße', 'Feldweg', 'Schulgasse']), z.map((x) => x.titel));
   check('Anfahrt grau mit Länge', z[0].grau && z[0].text === 'zählt nicht · 1,3 km' && z[2].text === 'zählt nicht · 90 m', z[0]);
   check('teilweise mit %, nicht gefahren ohne Zeit', z[4].pct === 55.5 && !z[5].beginn && z[5].text === 'nicht gefahren');
-  check('zusätzlich mit Länge', z[3].text === 'zusätzlich · 320 m' && !z[3].grau);
+  check('zusätzlich: „vom Fahrer markiert“ mit Länge (wie die App)', z[3].text === 'zusätzlich, vom Fahrer markiert · 320 m' && !z[3].grau);
 }
 
 console.log('\n[4] Läuft gerade');
@@ -103,6 +103,8 @@ console.log('\n[4] Läuft gerade');
   check('Unbrauchbares fällt weg', l.length === 2 && T.leseTourLaeufe('x').length === 0);
   check('„Läuft gerade – Mathias seit 05:34 Uhr, 3 von 7 Straßen“ (Zone Wien)', T.laufText(l[0], W) === 'Läuft gerade – Mathias seit 05:34 Uhr, 3 von 7 Straßen', T.laufText(l[0], W));
   check('unterbrochen, ohne Namen', T.laufText(l[1], W) === 'Unterbrochen – Jemand aus dem Team, zuletzt 06:00 Uhr', T.laufText(l[1], W));
+  const bo = T.leseTourLaeufe([{ id: 'c', route_id: 'r', name: 'Mathias', art: 'tour', gestartet: '2026-12-12T04:34:00Z', beendet: '2026-12-12T05:20:00Z', fertig: 3, gesamt: 7, status: 'beendet_offen' }])[0];
+  check('automatisch beendet, nicht gespeichert → „Beendet (nicht gespeichert) – Mathias, 05:34–06:20 Uhr, 3 von 7 Straßen“', T.laufText(bo, W) === 'Beendet (nicht gespeichert) – Mathias, 05:34–06:20 Uhr, 3 von 7 Straßen', T.laufText(bo, W));
 }
 
 console.log('\n[5] Bericht');
@@ -125,6 +127,16 @@ console.log('\n[5] Bericht');
   check('… nicht gefahren rot, ohne Zeit, Name escaped', /<tr class="warn"><td>—<\/td><td>✗<\/td><td>Schulgasse &lt;b&gt;<\/td><td>nicht gefahren/.test(h));
   const alt = RR.buildRunHtml(orgAT, basis, W);
   check('alte Fahrt: „Strecken-Nachweis“ ohne Straßenliste', alt.includes('<h1>Strecken-Nachweis Winterdienst</h1>') && !alt.includes('Straßen der Tour'));
+  // Prüfbericht 12.12. Punkt 11: Fußnote + Skizze (Straßen als Vorlage, Anfahrt gestrichelt; von/bis vom Server)
+  check('… Fußnote: „per GPS ermittelt oder vom Betrieb vergeben“, „+ = zusätzliche Straße, vom Fahrer markiert“', h.includes('per GPS ermittelt oder vom Betrieb vergeben') && h.includes('+ = zusätzliche Straße, vom Fahrer markiert'));
+  const bv = D.demoRun('demo-vorlage');
+  const nP = bv?.planned_path?.length ?? 0;
+  const tourV = { ...bv, abschnitte: run.abschnitte };
+  const mitBereich = { ...tourV, abschnitte: run.abschnitte.map((a) => (a.art !== 'strasse' ? a : a.nr === 0 ? { ...a, von: 0, bis: Math.floor(nP / 3) } : { ...a, von: Math.floor((2 * nP) / 3), bis: nP - 1 })) };
+  const sk = RR.buildRunHtml(orgAT, mitBereich, W);
+  const ohne = RR.buildRunHtml(orgAT, tourV, W);
+  check('Skizze einer Tour: 2 Straßen breit, Anfahrt gestrichelt, Legende „Straßen der Tour“ + „Anfahrt (zählt nicht)“', nP >= 6 && (sk.match(/stroke-width="10"/g) || []).length === 2 && /stroke-width="3" stroke-dasharray="6 6"/.test(sk) && sk.includes('■</span> Straßen der Tour') && sk.includes('┄</span> Anfahrt (zählt nicht)'), nP);
+  check('… ohne Bereich (alte Angabe) → ganze Linie als Vorlage wie bisher', (ohne.match(/stroke-width="10"/g) || []).length === 1 && ohne.includes('■</span> Strecken-Vorlage'));
   const route = { id: 'r', org_id: 'o', name: 'Morgenrunde Nord', notes: null, length_m: 2400, source: 'recorded', property_ids: [], active: true, created_at: basis.started_at, path: null,
     abschnitte: [{ name: 'Hauptstraße', von: 0, bis: 3 }, { name: 'Schulgasse', von: 5, bis: 9 }] };
   const log = RR.buildRouteLogHtml(orgAT, route, [run, basis], 'Dezember 2026', { timeZone: W });
@@ -148,6 +160,10 @@ console.log('\n[6] Quelltext');
   const rd = lies('src/winterdex/pages/RunDetail.tsx');
   check('Fahrt-Seite: Straßenliste mit Anfahrt grau', /nachweisZeilen\(run\.abschnitte\)/.test(rd) && /Straßen der Tour/.test(rd) && /z\.grau/.test(rd));
   check('Tour-Seite: Straßen in Reihenfolge', /Straßen der Tour/.test(lies('src/winterdex/pages/RouteDetail.tsx')));
+  check('Strecken-Seite: automatisch beendet, nicht gespeichert, steht mit Hinweis dabei', /l\.status === 'beendet_offen'\)/.test(rs) && /nicht gespeichert<\/span>/.test(rs));
+  const kb = lies('src/winterdex/kartenBild.ts');
+  check('Kartenbild (Einzel + Fahrtenbuch): Straßen als Vorlage, Anfahrt gestrichelt', /inhalt\.teile\?\.plans\.length/.test(kb) && /ctx\.setLineDash\(\[6, 6\]\)/.test(kb) && /ctx\.setLineDash\(\[\]\)/.test(kb) &&
+    /teile: tourTeileAusNachweis\(run\.planned_path, run\.abschnitte\)/.test(lies('src/winterdex/routeReport.ts')) && /teile: route\.path && route\.path\.length >= 2 && route\.abschnitte\?\.length/.test(lies('src/winterdex/routeReport.ts')));
   check('Objekt-Tour (tour.ts) unangetastet getrennt', /export function nachTour|export const nachTour/.test(lies('src/winterdex/tour.ts')) && !/strassenTour/.test(lies('src/winterdex/tour.ts')));
 }
 

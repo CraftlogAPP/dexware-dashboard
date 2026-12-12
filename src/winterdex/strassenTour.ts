@@ -29,6 +29,9 @@ export interface TourStrasseErgebnis {
   pct: number;
   befahrungen: number;
   ausgelassen?: boolean;
+  /** Bereich in der eingefrorenen Linie (vom Server, NACHTRAG-TOUREN) — für Karte/PDF: Straßen vs. Anfahrt */
+  von?: number;
+  bis?: number;
 }
 export interface TourZusatzErgebnis {
   art: 'zusatz';
@@ -89,6 +92,28 @@ export function anfahrtPfade(path: readonly LatLng[], abschnitte: readonly TourA
   return out.filter((s) => s.length >= 2);
 }
 
+/**
+ * Karte/PDF eines Tour-Nachweises (wie die App): Straßen (Vorlage) und Anfahrt dazwischen aus von/bis der Straßenliste des
+ * Nachweises und der eingefrorenen Linie. Passt etwas nicht → null (dann wie bisher die ganze Linie als Vorlage).
+ */
+export function tourTeileAusNachweis(
+  path: readonly LatLng[] | null | undefined,
+  abschnitte: readonly TourEintrag[] | null | undefined
+): { plans: LatLng[][]; anfahrt: LatLng[][] } | null {
+  if (!path || path.length < 2 || !abschnitte?.length) return null;
+  const str = abschnitte.filter((a): a is TourStrasseErgebnis => a.art === 'strasse').sort((a, b) => a.nr - b.nr);
+  if (!str.length) return null;
+  const ab: TourAbschnitt[] = [];
+  let vorBis = -1;
+  for (const s of str) {
+    const { von, bis } = s;
+    if (!Number.isInteger(von) || !Number.isInteger(bis) || von! < 0 || bis! >= path.length || bis! <= von! || von! < vorBis) return null;
+    ab.push({ name: s.name, von: von!, bis: bis! });
+    vorBis = bis!;
+  }
+  return { plans: ab.map((a) => abschnittPfad(path, a)), anfahrt: anfahrtPfade(path, ab) };
+}
+
 const statusVon = (pct: number, befahrungen: number): StrassenStatus =>
   pct >= TOUR_GEFAHREN_PCT ? 'gefahren' : befahrungen > 0 ? 'teilweise' : 'offen';
 
@@ -113,6 +138,7 @@ export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
         pct: zahl(a.pct),
         befahrungen: zahl(a.befahrungen),
         ...(a.ausgelassen === true ? { ausgelassen: true } : {}),
+        ...(Number.isInteger(a.von) && Number.isInteger(a.bis) ? { von: a.von as number, bis: a.bis as number } : {}),
       });
     } else if ((a.art === 'zusatz' || a.art === 'anfahrt') && isoOk(a.beginn) && isoOk(a.ende)) {
       if (a.art === 'zusatz') out.push({ art: 'zusatz', name: abschnittName(a.name, 'Zusätzliche Straße'), beginn: a.beginn, ende: a.ende, m: zahl(a.m) });
@@ -174,7 +200,8 @@ export function nachweisZeilen(abschnitte: readonly TourEintrag[] | null | undef
       };
       (z.beginn ? mitZeit : ohneZeit).push(z);
     } else if (a.art === 'zusatz') {
-      mitZeit.push({ art: 'zusatz', titel: a.name, beginn: a.beginn, ende: a.ende, text: `zusätzlich · ${meterText(a.m)}`, grau: false });
+      // vom Fahrer selbst markiert (nicht Teil der Tour) — Meter rechnet der Server aus der Spur (NACHTRAG-TOUREN)
+      mitZeit.push({ art: 'zusatz', titel: a.name, beginn: a.beginn, ende: a.ende, text: `zusätzlich, vom Fahrer markiert · ${meterText(a.m)}`, grau: false });
     } else {
       mitZeit.push({ art: 'anfahrt', titel: 'Anfahrt', beginn: a.beginn, ende: a.ende, text: `zählt nicht · ${meterText(a.m)}`, grau: true });
     }
@@ -184,7 +211,8 @@ export function nachweisZeilen(abschnitte: readonly TourEintrag[] | null | undef
 }
 
 // ------------------------------------------------------------------------------------------------ Team: „läuft gerade“
-export type TourLaufStatus = 'laeuft' | 'unterbrochen' | 'fertig' | 'abgebrochen';
+/** beendet_offen = automatisch beendet (Stillstand/Dauer), Nachweis noch nicht gespeichert */
+export type TourLaufStatus = 'laeuft' | 'unterbrochen' | 'fertig' | 'abgebrochen' | 'beendet_offen';
 
 export interface TourLauf {
   id: string;
@@ -200,7 +228,7 @@ export interface TourLauf {
   beendet: string | null;
 }
 
-const LAUF_STATI: TourLaufStatus[] = ['laeuft', 'unterbrochen', 'fertig', 'abgebrochen'];
+const LAUF_STATI: TourLaufStatus[] = ['laeuft', 'unterbrochen', 'fertig', 'abgebrochen', 'beendet_offen'];
 
 /** Antwort von tour_lauf_stand lesen — Unbrauchbares fällt weg */
 export function leseTourLaeufe(raw: unknown): TourLauf[] {
@@ -239,5 +267,6 @@ export function laufText(l: TourLauf, timeZone?: string): string {
   if (l.status === 'unterbrochen') return `Unterbrochen – ${wer}, zuletzt ${uhr(l.herzschlag)} Uhr${strassen}`;
   if (l.status === 'fertig') return `Fertig – ${wer}, ${uhr(l.gestartet)}–${uhr(l.beendet ?? l.herzschlag)} Uhr${strassen}`;
   if (l.status === 'abgebrochen') return `Abgebrochen – ${wer}, ${uhr(l.gestartet)} Uhr`;
+  if (l.status === 'beendet_offen') return `Beendet (nicht gespeichert) – ${wer}, ${uhr(l.gestartet)}–${uhr(l.beendet ?? l.herzschlag)} Uhr${strassen}`;
   return `${l.art === 'frei' ? 'Freie Fahrt läuft' : 'Läuft gerade'} – ${wer} seit ${uhr(l.gestartet)} Uhr${strassen}`;
 }

@@ -114,8 +114,9 @@ export function Routes() {
           const withCov = week.filter((r) => r.coverage_pct != null);
           const avgCov = withCov.length ? withCov.reduce((a, r) => a + (r.coverage_pct ?? 0), 0) / withCov.length : null;
           const incomplete = withCov.filter((r) => (r.coverage_pct ?? 0) < 95).length;
-          // Läuft gerade / unterbrochen (Touren und freie Fahrten) — fertige stehen in der Tabelle unter „Heute“
-          const laufend = (laeufe.data ?? []).filter((l) => l.status === 'laeuft' || l.status === 'unterbrochen');
+          // Läuft gerade / unterbrochen / automatisch beendet, aber noch nicht gespeichert (Touren und freie Fahrten) —
+          // fertige stehen in der Tabelle unter „Heute“
+          const laufend = (laeufe.data ?? []).filter((l) => l.status === 'laeuft' || l.status === 'unterbrochen' || l.status === 'beendet_offen');
           const tourName = (id: string | null) => (id ? routes.find((r) => r.id === id)?.name : null);
 
           return (
@@ -128,7 +129,13 @@ export function Routes() {
                       <span>
                         <b>{l.art === 'frei' ? 'Freie Fahrt' : (tourName(l.routeId) ?? 'Tour')}</b> · {laufText(l, tz)}
                       </span>
-                      {l.status === 'unterbrochen' ? <span className="badge amber">unterbrochen</span> : <span className="badge green">läuft</span>}
+                      {l.status === 'unterbrochen' ? (
+                        <span className="badge amber">unterbrochen</span>
+                      ) : l.status === 'beendet_offen' ? (
+                        <span className="badge amber">nicht gespeichert</span>
+                      ) : (
+                        <span className="badge green">läuft</span>
+                      )}
                     </div>
                   ))}
                   <div className="small muted">„Unterbrochen“ = seit 45 Min. keine Meldung (Funkloch, Handy aus oder Fahrt ohne Netz beendet).</div>
