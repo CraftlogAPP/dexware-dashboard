@@ -14,7 +14,7 @@ import { openReportWindowAfter } from '../../lib/print';
 import { FahrtAnsicht } from '../FahrtAnsicht';
 import { buildRouteLogHtmlMitDetails, type FahrtenLader } from '../routeReport';
 import { fetchOrgPro, withWatermark } from '../pro';
-import { fetchRoute, fetchRun, fetchRunTracks, fetchRuns, fmtDistance, type Route, type Run } from '../routes';
+import { fetchRoute, fetchRun, fetchRunAbschnitte, fetchRunTracks, fetchRuns, fmtDistance, mitStrassenliste, type Route, type Run } from '../routes';
 import { fetchStrassen, fetchStrassenViele, STRASSEN_PDF_HINWEIS, strassenOffen, type StrassenStand } from '../strassen';
 import { useStrassenNachladen } from '../strassenNachladen';
 import { nachweisZone } from '../nachweisZeit';
@@ -89,7 +89,9 @@ export function RouteDetail() {
       // Pro noch nicht geladen → jetzt klären (Fenster ist schon offen; 5-Min.-Zwischenspeicher) statt pauschal „Pro“
       // (sonst bekam ein Gratis-Betrieb beim schnellen Klick das Fahrtenbuch ohne Wasserzeichen)
       const pro = proState.data ?? (await fetchOrgPro(client).catch(() => true));
-      return withWatermark(await buildRouteLogHtmlMitDetails(org.org, route, runs, period, lader, { wetter }), pro);
+      // Tour: Straßenliste je Fahrt erst jetzt laden (nicht in der Liste, die alle 30 s neu lädt)
+      const mitStrassen = (route.abschnitte?.length ?? 0) > 0 ? mitStrassenliste(runs, await fetchRunAbschnitte(client, runs.map((r) => r.id)).catch(() => new Map())) : runs;
+      return withWatermark(await buildRouteLogHtmlMitDetails(org.org, route, mitStrassen, period, lader, { wetter }), pro);
     })
       .then((ok) => {
         if (!ok) setPrintErr('Das Druckfenster wurde blockiert — bitte Pop-ups für dieses Dashboard erlauben.');

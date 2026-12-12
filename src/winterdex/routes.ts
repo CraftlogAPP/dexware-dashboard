@@ -163,8 +163,7 @@ let runZustandCol: boolean | null = null;
 export async function fetchRuns(sb: SupabaseClient, f: RunFilter = {}): Promise<RunMeta[]> {
   if (runNachtragCol === null) runNachtragCol = await columnExists(sb, 'route_run', 'nachgetragen');
   if (runZustandCol === null) runZustandCol = await columnExists(sb, 'route_run', 'zustand');
-  if (runTourCol === null) runTourCol = await columnExists(sb, 'route_run', 'abschnitte');
-  const cols = `${runNachtragCol ? `${RUN_META_COLS}, nachgetragen` : RUN_META_COLS}${runZustandCol ? ', zustand' : ''}${runTourCol ? ', abschnitte' : ''}`;
+  const cols = `${runNachtragCol ? `${RUN_META_COLS}, nachgetragen` : RUN_META_COLS}${runZustandCol ? ', zustand' : ''}`;
   const build = () => {
     let q = sb.from('route_run').select(cols);
     if (f.routeId) q = q.eq('route_id', f.routeId);
@@ -186,19 +185,43 @@ export async function fetchRuns(sb: SupabaseClient, f: RunFilter = {}): Promise<
         .order('id', { ascending: false })
         .limit(f.limit ?? RUNS_LIST_LIMIT);
   if (error) fail('Fahrten konnten nicht geladen werden', error);
-  return ((data ?? []) as unknown as RunMeta[]).map((r) => ({ ...r, abschnitte: leseNachweisAbschnitte(r.abschnitte) }));
+  return (data ?? []) as unknown as RunMeta[];
 }
+
+/**
+ * Straßenlisten (Tour-Nachweis) nur für bestimmte Fahrten nachladen — NICHT in den Listen, die alle 30 s neu laden
+ * (eine Tour mit 7 Straßen sind ~1,7 KB je Fahrt; Supabase-Datenverkehr). Gebraucht für „heute g/n“ (nur heutige Fahrten)
+ * und das Fahrtenbuch-PDF (einmal beim Erstellen). Ohne Nachtrag/Netz → leere Map (dann wie bisher ohne Straßen).
+ */
+export async function fetchRunAbschnitte(sb: SupabaseClient, ids: readonly string[]): Promise<Map<string, TourEintrag[]>> {
+  const out = new Map<string, TourEintrag[]>();
+  if (!ids.length) return out;
+  if (runTourCol === null) runTourCol = await columnExists(sb, 'route_run', 'abschnitte');
+  if (!runTourCol) return out;
+  for (let i = 0; i < ids.length; i += 100) {
+    const { data, error } = await sb.from('route_run').select('id, abschnitte').in('id', ids.slice(i, i + 100)).not('abschnitte', 'is', null);
+    if (error) continue;
+    for (const r of (data ?? []) as { id: string; abschnitte: unknown }[]) {
+      const a = leseNachweisAbschnitte(r.abschnitte);
+      if (a) out.set(r.id, a);
+    }
+  }
+  return out;
+}
+
+/** Fahrten mit ihrer Straßenliste ergänzen (Fahrten ohne bleiben unverändert) */
+export const mitStrassenliste = <T extends RunMeta>(runs: readonly T[], m: ReadonlyMap<string, TourEintrag[]>): T[] =>
+  runs.map((r) => (m.has(r.id) ? { ...r, abschnitte: m.get(r.id)! } : r));
 
 /**
  * Fahrten der letzten 7 Tage vollständig + je Strecke ohne Fahrt darin die jüngste ältere
  * (Kennzahlen „heute gefahren“ / „Fahrten 7 Tage“ / „letzte Fahrt“) — wie mit kompletter Historie.
  */
 export async function fetchRecentRuns(sb: SupabaseClient, routeIds: string[]): Promise<RunMeta[]> {
-  if (runTourCol === null) runTourCol = await columnExists(sb, 'route_run', 'abschnitte');
   const { data, error } = await fetchLatestWindow<RunMeta>({
     sb,
     table: 'route_run',
-    cols: runTourCol ? `${RUN_META_COLS}, abschnitte` : RUN_META_COLS,
+    cols: RUN_META_COLS,
     dateCol: 'started_at',
     unitCol: 'route_id',
     units: routeIds,
@@ -206,7 +229,7 @@ export async function fetchRecentRuns(sb: SupabaseClient, routeIds: string[]): P
     canceled: true,
   });
   if (error) fail('Fahrten konnten nicht geladen werden', error);
-  return data.map((r) => ({ ...r, abschnitte: leseNachweisAbschnitte(r.abschnitte) }));
+  return data;
 }
 
 export async function fetchRun(sb: SupabaseClient, id: string): Promise<Run> {

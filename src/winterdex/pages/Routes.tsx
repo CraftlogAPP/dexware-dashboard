@@ -12,7 +12,7 @@ import { periodLabel, runSheets } from '../exportLists';
 import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { CoverageBadge } from '../RouteSketch';
-import { fetchRecentRuns, fetchRoutes, fetchRuns, fetchTourLaeufe, fmtDistance, RUNS_LIST_LIMIT, fmtPct, localDay, ROUTES_MISSING, type Route, type RunMeta } from '../routes';
+import { fetchRecentRuns, fetchRoutes, fetchRunAbschnitte, fetchRuns, fetchTourLaeufe, fmtDistance, mitStrassenliste, RUNS_LIST_LIMIT, fmtPct, localDay, ROUTES_MISSING, type Route, type RunMeta } from '../routes';
 import { laufText, nachweisZahlen, strassenWort } from '../strassenTour';
 import { nachweisZone } from '../nachweisZeit';
 
@@ -33,7 +33,10 @@ export function Routes() {
     // Vollständig: Fahrten der letzten 7 Tage + letzte Fahrt je Strecke (auch über 1.000 Fahrten).
     const routes = await fetchRoutes(client);
     const recent = await fetchRecentRuns(client, routes.map((r) => r.id));
-    return { routes, recent };
+    // Straßenliste nur der heutigen Tour-Fahrten (für „heute g/n“) — klein, auch beim 30-s-Nachladen
+    const heute = localDay(new Date());
+    const heuteIds = recent.filter((r) => !r.canceled && r.route_id && localDay(r.started_at) === heute).map((r) => r.id);
+    return { routes, recent: mitStrassenliste(recent, await fetchRunAbschnitte(client, heuteIds)) };
   }, [client]);
 
   const runsState = useAsync<RunMeta[]>(

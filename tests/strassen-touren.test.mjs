@@ -138,6 +138,11 @@ console.log('\n[6] Quelltext');
   check('Spalten „abschnitte“ nur, wenn es sie gibt (ohne Nachtrag alles wie bisher)', /columnExists\(sb, 'route', 'abschnitte'\)/.test(r) && /columnExists\(sb, 'route_run', 'abschnitte'\)/.test(r));
   check('„Läuft gerade“: RPC tour_lauf_stand, nie ein Fehler', /sb\.rpc\('tour_lauf_stand', \{ p_org: org \}\)/.test(r) && /return res\.error \? \[\] : leseTourLaeufe/.test(r));
   check('route_run nie update/upsert', !/from\('route_run'\)\s*\.(update|upsert|insert)/.test(r));
+  // Datenverkehr: Straßenlisten nie in den Listen, die alle 30 s neu laden — nur heutige Fahrten bzw. beim Fahrtenbuch-PDF
+  const listen = r.slice(r.indexOf('export async function fetchRuns'), r.indexOf('export async function fetchRun('));
+  check('Listen (fetchRuns/fetchRecentRuns) laden keine Straßenlisten', !/abschnitte'/.test(listen.replace(/export async function fetchRunAbschnitte[\s\S]*?\n}\n/, '')), listen.length);
+  check('Straßenlisten nur gezielt: heute (Strecken-Seite) und beim Fahrtenbuch-PDF', /fetchRunAbschnitte\(client, heuteIds\)/.test(lies('src/winterdex/pages/Routes.tsx')) &&
+    /fetchRunAbschnitte\(client, runs\.map/.test(lies('src/winterdex/pages/RouteDetail.tsx')));
   const rs = lies('src/winterdex/pages/Routes.tsx');
   check('Strecken-Seite: „Läuft gerade“ + Tour mit Straßenzahl + heute g/n', /Läuft gerade/.test(rs) && /laufText\(l, tz\)/.test(rs) && /Tour · \$\{strassenWort\(strassen\)\}/.test(rs) && /zahl!\.gefahren/.test(rs));
   const rd = lies('src/winterdex/pages/RunDetail.tsx');
