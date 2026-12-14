@@ -683,6 +683,60 @@ interface Besuch {
 }
 
 /**
+ * Zu welcher Straße gehört ein Punkt im Korridor MEHRERER Straßen (Ecke, Kreuzung)? Die mit dem kleinsten Abstand zur
+ * Linie. -1 = Punkt liegt nur bei einer (oder keiner) Straße, -2 = gleich nah (≤ 1 m) — beides zählt für jede Straße.
+ * Nur für die Uhrzeiten (Beginn/Ende) — die Abdeckung rechnet weiter jeden Punkt im Korridor (wie der Server).
+ */
+function heimStrassen(R: TourRechner, pts: readonly FlachPunkt[], paare: readonly number[][]): Int32Array {
+  const heim = new Int32Array(pts.length).fill(-1);
+  // Wie viele verschiedene Straßen trifft jeder Punkt? (paare je Straße der Reihe nach → zuletzt = schon gezählt)
+  const anzahl = new Uint8Array(pts.length);
+  const zuletzt = new Int32Array(pts.length).fill(-1);
+  paare.forEach((pr, si) => {
+    for (let k = 0; k < pr.length; k += 2) {
+      const i = pr[k];
+      if (zuletzt[i] === si) continue;
+      zuletzt[i] = si;
+      if (anzahl[i] < 255) anzahl[i]++;
+    }
+  });
+  const xy = (p: LatLng): [number, number] => [(p[1] - R.lng0) * R.kx * M_GRAD, (p[0] - R.lat0) * M_GRAD];
+  const linien = new Map<number, [number, number][]>();
+  const linie = (si: number) => {
+    let l = linien.get(si);
+    if (!l) linien.set(si, (l = R.strassen[si].path.map(xy)));
+    return l;
+  };
+  const abstand = (si: number, x: number, y: number) => {
+    const l = linie(si);
+    let best = Infinity;
+    for (let k = 0; k < l.length; k++) {
+      const [ax, ay] = l[k];
+      const [bx, by] = k + 1 < l.length ? l[k + 1] : l[k];
+      const dx = bx - ax;
+      const dy = by - ay;
+      const q = dx * dx + dy * dy;
+      const u = q ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / q)) : 0;
+      const ex = ax + u * dx - x;
+      const ey = ay + u * dy - y;
+      best = Math.min(best, ex * ex + ey * ey);
+    }
+    return Math.sqrt(best);
+  };
+  for (let i = 0; i < pts.length; i++) {
+    if (anzahl[i] < 2) continue;
+    const [x, y] = xy(pts[i].p);
+    const naehe: [number, number][] = [];
+    treffer(R, pts[i].p[0], pts[i].p[1], (si) => {
+      if (!naehe.some((n) => n[0] === si)) naehe.push([si, abstand(si, x, y)]);
+    });
+    naehe.sort((a, b) => a[1] - b[1]);
+    heim[i] = naehe.length >= 2 && naehe[1][1] - naehe[0][1] <= 1 ? -2 : naehe[0][0];
+  }
+  return heim;
+}
+
+/**
  * Tour auswerten: je Straße Status, Zeitraum, Abdeckung (wie der Server: lib/geo coverage auf der ganzen Spur); dazu
  * Zusatz-Straßen (manuell „Straße starten/fertig“) und Anfahrt-Stücke mit Uhrzeit. ausgelassen = vom Fahrer als „nicht
  * geräumt“ markierte Straßen (zählen 0 %).
@@ -707,6 +761,7 @@ export function tourAuswerten(
       })
     )
       drin[i] = 1;
+  const heim = heimStrassen(R, pts, paare);
 
   // Abdeckung je Straße wie der Server (lib/geo coverage = wd_route_coverage auf der ganzen Spur)
   const covs = R.strassen.map((s) => (s.path.length >= 2 && pts.length ? coverage(s.path, track) : null));
@@ -747,8 +802,20 @@ export function tourAuswerten(
       befahrungen = echte.length;
       const basis = echte.length ? echte : pctRoh >= TOUR_GEFAHREN_PCT ? besuche : [];
       if (basis.length) {
-        beginn = iso(pts[basis[0].von].t);
-        ende = iso(pts[basis[basis.length - 1].bis].t);
+        // An Ecken liegt ein Punkt im Korridor zweier Straßen: für Beginn/Ende zählt er nur zur näheren (sonst überlappen
+        // die Uhrzeiten benachbarter Straßen um einige Sekunden). Abdeckung und Befahrungen bleiben unverändert.
+        const a = basis[0];
+        const z = basis[basis.length - 1];
+        let ib = a.von;
+        while (ib < a.bis && heim[ib] >= 0 && heim[ib] !== si) ib++;
+        let ie = z.bis;
+        while (ie > z.von && heim[ie] >= 0 && heim[ie] !== si) ie--;
+        if (basis.length === 1 && ib > ie) {
+          ib = a.von;
+          ie = z.bis;
+        }
+        beginn = iso(pts[ib].t);
+        ende = iso(pts[ie].t);
       }
     }
     // „nicht geräumt“ gilt nur für befahrene Straßen (gefahren/teilweise) — eine nicht gefahrene bleibt „nicht gefahren“
