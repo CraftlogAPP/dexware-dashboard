@@ -35,7 +35,7 @@ export function RueckblickAnsicht({ r, chef, beimLaden }: { r: RbDaten; chef: bo
   if (r.einsaetze === 0)
     return (
       <div className="card empty">
-        Im {monatsName(r.monat)} wurde nichts dokumentiert. Sobald Einsätze oder Strecken-Fahrten da sind, entsteht hier dein Rückblick
+        Im {monatsName(r.monat)} wurde nichts dokumentiert. Sobald Einsätze oder Fahrten da sind, entsteht hier dein Rückblick
         als Bild.
       </div>
     );
@@ -94,7 +94,7 @@ export function Rueckblick() {
     <>
       <h1>Monatsrückblick</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Einsätze, Objekte und Strecken eines Monats auf einen Blick – als Bild zum Teilen.
+        Einsätze, Objekte und Fahrten eines Monats auf einen Blick – als Bild zum Teilen.
       </p>
       <div className="wd-rb-monate">
         <button type="button" className="btn ghost small" disabled={!darfZurueck} onClick={() => geh(frueher)} aria-label={`Vorheriger Monat: ${monatsName(frueher)}`}>

@@ -396,11 +396,12 @@ export interface Kachel {
 export function kacheln(r: Rueckblick): Kachel[] {
   const k: Kachel[] = [];
   if (r.objekte > 0) k.push({ wert: zahlText(r.objekte), text: r.objekte === 1 ? 'Objekt betreut' : 'Objekte betreut' });
-  if (r.km > 0) k.push({ wert: kmText(r.km), text: 'Strecken gefahren' });
+  // „gefahren“ statt „Strecken gefahren“ (seit 1.0.6 heißen die Vorlagen Straßen-Touren; die km zählen alle Fahrten)
+  if (r.km > 0) k.push({ wert: kmText(r.km), text: 'gefahren' });
   if (r.naechte > 0) k.push({ wert: zahlText(r.naechte), text: r.naechte === 1 ? 'Nacht im Einsatz' : 'Nächte im Einsatz' });
   if (r.tage > 0 && r.tage !== r.naechte) k.push({ wert: zahlText(r.tage), text: r.tage === 1 ? 'Einsatztag' : 'Einsatztage' });
   if (r.fruehester) k.push({ wert: `${r.fruehester} Uhr`, text: 'frühester Start' });
-  if (r.fahrten > 0 && r.km <= 0) k.push({ wert: zahlText(r.fahrten), text: r.fahrten === 1 ? 'Strecken-Fahrt' : 'Strecken-Fahrten' });
+  if (r.fahrten > 0 && r.km <= 0) k.push({ wert: zahlText(r.fahrten), text: r.fahrten === 1 ? 'Fahrt' : 'Fahrten' });
   return k.slice(0, 4);
 }
 
@@ -507,7 +508,7 @@ export function rueckblickSvg(r: Rueckblick, o: SvgOptionen = {}): string {
   teile.push(t(X - 6, 572, gross.length > 3 ? 140 : 190, '#FFFFFF', gross, ' font-weight="800"'));
   teile.push(t(X, 632, 38, '#E0F2FE', r.einsaetze === 1 ? 'Einsatz dokumentiert' : 'Einsätze dokumentiert', ' font-weight="700"'));
   if (r.fahrten > 0 && r.fahrten < r.einsaetze)
-    teile.push(t(X, 676, 28, '#93C5E8', `davon ${zahlText(r.fahrten)} ${r.fahrten === 1 ? 'Strecken-Fahrt' : 'Strecken-Fahrten'}`));
+    teile.push(t(X, 676, 28, '#93C5E8', `davon ${zahlText(r.fahrten)} ${r.fahrten === 1 ? 'Fahrt' : 'Fahrten'}`));
   // Monatsverlauf rechts neben der großen Zahl: ein Balken je Tag (ab 3 Einsätzen; nur Zahlen, keine Orte)
   if (r.einsaetze >= 3 && r.jeTag.length) {
     const max = Math.max(...r.jeTag, 1);
