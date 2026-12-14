@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
+import { Plus } from 'lucide-react';
 import { ExcelButton } from '../../components/ExcelButton';
 import { ExportNotice } from '../../lib/xlsx';
 import { ActionBadge, LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
@@ -147,7 +149,7 @@ export function Routes() {
                   <div className="kpi-value">
                     {doneToday.length} / {active.length}
                   </div>
-                  <div className="kpi-sub">aktive Strecken</div>
+                  <div className="kpi-sub">aktive Straßen-Touren</div>
                 </div>
                 <div className="kpi">
                   <div className="kpi-label">Fahrten 7 Tage</div>
@@ -167,18 +169,32 @@ export function Routes() {
               </div>
 
               <div className="section-head">
-                <h2>Strecken ({routes.length})</h2>
+                <h2>Straßen-Touren ({routes.length})</h2>
+                {/* im Büro auf der Karte anlegen (14.12.2026) — nur Inhaber/Verwalter (Server-Regel route_insert) */}
+                {isOwnerOrAdmin(org?.role) && (
+                  <Link className="btn small" to="neu">
+                    <Plus className="i" aria-hidden /> Neue Straßen-Tour
+                  </Link>
+                )}
               </div>
               {routes.length === 0 ? (
                 <div className="card empty">
-                  Noch keine Straßen-Touren. In der App unter „Fahrten“ → „Neue Straßen-Tour anlegen“ einmal abfahren, je Straße „Straße starten / Straße fertig“ tippen und am Ende einen Namen geben.
+                  Noch keine Straßen-Touren.{' '}
+                  {isOwnerOrAdmin(org?.role) ? (
+                    <>
+                      Hier im Büro auf der Karte anlegen: <Link to="neu">Neue Straßen-Tour</Link> — je Straße Anfang und Ende anklicken. Oder in
+                      der App unter „Fahrten“ → „Neue Straßen-Tour anlegen“ einmal abfahren.
+                    </>
+                  ) : (
+                    'Inhaber und Verwalter legen sie hier im Büro auf der Karte oder in der App unter „Fahrten“ an.'
+                  )}
                 </div>
               ) : (
                 <div className="table-wrap">
                   <table>
                     <thead>
                       <tr>
-                        <th>Strecke</th>
+                        <th>Straßen-Tour</th>
                         <th>Länge</th>
                         <th>Heute</th>
                         <th>Letzte Fahrt</th>
@@ -198,7 +214,7 @@ export function Routes() {
                             <td className="wrap">
                               <Link to={r.id}>{r.name}</Link>
                               <div className="small muted">
-                                {strassen > 1 ? `Straßen-Tour · ${strassenWort(strassen)}` : r.source === 'objects' ? 'aus Objekten verbunden' : 'eigene Strecke'}
+                                {strassen > 1 ? `Straßen-Tour · ${strassenWort(strassen)}` : r.source === 'objects' ? 'aus Objekten verbunden' : '1 Straße'}
                               </div>
                             </td>
                             <td>{fmtDistance(r.length_m)}</td>

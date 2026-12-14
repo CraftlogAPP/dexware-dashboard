@@ -66,6 +66,20 @@ const NachDemWinter = lazy(() => import('./pages/NachDemWinter').then((m) => ({ 
 // „Dein Dankeschön“ (Jahresabo-Dankeschön, 25.11.2026): Adresse immer erreichbar, Eintrag links nur für Berechtigte.
 const Dankeschoen = lazy(() => import('./pages/Dankeschoen').then((m) => ({ default: m.Dankeschoen })));
 
+// Straßen-Tour im Büro auf der Karte anlegen/bearbeiten (14.12.2026) — Leaflet + Wegenetz erst beim Öffnen laden.
+const TourEditor = lazy(() => import('./pages/TourEditor').then((m) => ({ default: m.TourEditor })));
+const tourEditorSeite = (
+  <Suspense
+    fallback={
+      <div className="empty">
+        <span className="spinner" />
+      </div>
+    }
+  >
+    <TourEditor />
+  </Suspense>
+);
+
 function demoWanted(): boolean {
   try {
     if (new URLSearchParams(window.location.search).has('demo')) sessionStorage.setItem('wd-einsatz-demo', '1');
@@ -121,6 +135,8 @@ export function WinterdexArea({ app }: { app: AppConfig }) {
                 <Route path="einsaetze" element={<Operations />} />
                 <Route path="einsaetze/:id" element={<OperationDetail />} />
                 <Route path="strecken" element={<RoutesPage />} />
+                <Route path="strecken/neu" element={tourEditorSeite} />
+                <Route path="strecken/:id/bearbeiten" element={tourEditorSeite} />
                 <Route path="strecken/fahrten/:id" element={<RunDetail />} />
                 <Route path="strecken/:id" element={<RouteDetail />} />
                 <Route path="team" element={<TeamPage />} />

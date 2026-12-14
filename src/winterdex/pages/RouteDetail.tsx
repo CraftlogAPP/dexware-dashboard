@@ -1,7 +1,8 @@
 // Eine Strecke/Tour: Skizze (Vorlage + letzte Fahrt), Straßen der Tour (12.12.2026), Fahrtenbuch als PDF, Fahrten im Zeitraum.
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { FileDown } from 'lucide-react';
+import { FileDown, Pencil } from 'lucide-react';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
@@ -124,11 +125,20 @@ export function RouteDetail() {
           </p>
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <h1 style={{ marginBottom: 0 }}>{route.name}</h1>
-            {route.active ? <span className="badge green">aktiv</span> : <span className="badge">pausiert</span>}
+            <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+              {route.active ? <span className="badge green">aktiv</span> : <span className="badge">pausiert</span>}
+              {/* im Büro auf der Karte ändern (14.12.2026): Straßen, Namen, Reihenfolge — nur Inhaber/Verwalter */}
+              {isOwnerOrAdmin(org?.role) && route.source !== 'objects' && (route.path?.length ?? 0) >= 2 && (
+                <Link className="btn small ghost" to={`../strecken/${route.id}/bearbeiten`}>
+                  <Pencil className="i" aria-hidden /> Straßen-Tour bearbeiten
+                </Link>
+              )}
+            </div>
           </div>
           <p className="muted">
-            {(route.abschnitte?.length ?? 0) > 1 ? `Straßen-Tour · ${strassenWort(route.abschnitte!.length)} · ` : ''}
-            {fmtDistance(route.length_m)} · {route.source === 'objects' ? 'aus Objekten verbunden' : 'eigene Strecke (abgefahren)'}
+            {route.abschnitte?.length ? `Straßen-Tour · ${strassenWort(route.abschnitte.length)} · ` : ''}
+            {fmtDistance(route.length_m)}
+            {route.source === 'objects' ? ' · aus Objekten verbunden' : route.abschnitte?.length ? '' : ' · eigene Strecke (abgefahren)'}
             {route.notes ? ` · ${route.notes}` : ''}
           </p>
 
@@ -169,8 +179,8 @@ export function RouteDetail() {
                 ))}
               </ol>
               <div className="small muted" style={{ marginTop: 6 }}>
-                Die Fahrt zwischen den Straßen ist Anfahrt und zählt nicht zur Abdeckung. Straßennamen ändern: in der App unter
-                „Straßen-Tour bearbeiten“.
+                Die Fahrt zwischen den Straßen ist Anfahrt und zählt nicht zur Abdeckung. Straßen, Namen und Reihenfolge ändern:
+                „Straßen-Tour bearbeiten“ (hier oder in der App).
               </div>
             </div>
           )}

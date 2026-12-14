@@ -18,6 +18,7 @@ import type { EinsatzBackend, OperationRow, RouteRow, RunRow, TodayOp } from './
 import type { Route, RunMeta } from '../routes';
 import { Aussendienst } from '../aussendienst/Aussendienst';
 import { EinsatzCtx } from './context';
+import { TourZeichnen, type TourDaten } from '../pages/TourEditor';
 
 type Netz = 'an' | 'aus' | 'nein';
 
@@ -219,6 +220,9 @@ export function EinsatzDemoArea({ app }: { app: AppConfig }) {
           <RouterRoute path="aussendienst/strecken/fahrten/:id" element={<div className="ad"><main className="ad-main"><DemoFahrt /></main></div>} />
           <RouterRoute path="fahrten-demo" element={<DemoFahrtenListe base={base} />} />
           <RouterRoute path="fahrten-demo/:id" element={<div className="app-shell"><main className="app-main"><DemoFahrt /></main></div>} />
+          {/* Straßen-Tour im Büro zeichnen (14.12.2026) — echte Karte und echtes Wegenetz, Speichern nur hier im Browser */}
+          <RouterRoute path="tour-zeichnen-demo" element={<div className="app-shell"><main className="app-main"><DemoTourZeichnen /></main></div>} />
+          <RouterRoute path="tour-zeichnen-demo/:id" element={<div className="app-shell"><main className="app-main"><DemoTourZeichnen /></main></div>} />
           <RouterRoute path="aussendienst/*" element={<Aussendienst />} />
           <RouterRoute path="*" element={<div className="page"><Link className="btn" to={`${base}/aussendienst`}>Zum Außendienst (Beispieldaten)</Link></div>} />
         </Routes>
@@ -227,6 +231,60 @@ export function EinsatzDemoArea({ app }: { app: AppConfig }) {
         {log.join('\n')}
       </pre>
     </div>
+  );
+}
+
+/** Straßen-Tour zeichnen mit Beispieldaten: ?pro=nein|unklar, ?aktiv=1 (Gratis hat schon eine), ?speichern=fehler */
+const DEMO_TOUR: Route = {
+  id: '00000000-0000-4000-8000-0000000000c2',
+  org_id: ORG,
+  name: 'Straßen-Tour Musterstadt',
+  notes: null,
+  path: [
+    [47.0712, 15.4412], [47.0712, 15.4422], [47.0712, 15.4432], [47.0712, 15.4442], [47.0717, 15.4442], [47.0722, 15.4442],
+    [47.0729, 15.4442], [47.0736, 15.4442], [47.0736, 15.4452], [47.0736, 15.4462], [47.0736, 15.4472],
+  ],
+  length_m: 930,
+  source: 'recorded',
+  property_ids: [],
+  active: true,
+  created_at: '2026-12-12T06:00:00.000Z',
+  abschnitte: [
+    { name: 'Hauptstraße', von: 0, bis: 3 },
+    { name: 'Schulgasse', von: 5, bis: 7 },
+    { name: 'Kirchweg', von: 7, bis: 10 },
+  ],
+};
+
+function DemoTourZeichnen() {
+  const { id } = useParams();
+  const q = new URLSearchParams(window.location.search);
+  const pro = q.get('pro') === 'nein' ? false : q.get('pro') === 'unklar' ? null : true;
+  const [gespeichert, setGespeichert] = useState<{ id: string; t: TourDaten } | null>(null);
+  return (
+    <>
+      <TourZeichnen
+        key={id ?? 'neu'}
+        route={id ? DEMO_TOUR : null}
+        objektPunkte={PROPS.map((p) => [p.lat!, p.lng!] as [number, number])}
+        aktiveAndere={Number(q.get('aktiv') ?? 0)}
+        land="AT"
+        pro={pro}
+        speichern={async (t) => {
+          await new Promise((r) => setTimeout(r, 300));
+          if (q.get('speichern') === 'fehler') throw { message: 'Gratis-Grenze: Gratis: bis zu 3 Straßen je Tour. Mit Pro beliebig viele.', hint: 'gratis_tour_strassen' };
+          const rid = id ?? 'demo-neu';
+          setGespeichert({ id: rid, t });
+          return rid;
+        }}
+        fertig={() => undefined}
+      />
+      {gespeichert && (
+        <pre data-testid="tour-gespeichert" className="small" style={{ whiteSpace: 'pre-wrap' }}>
+          {JSON.stringify({ id: gespeichert.id, name: gespeichert.t.name, punkte: gespeichert.t.path.length, abschnitte: gespeichert.t.abschnitte })}
+        </pre>
+      )}
+    </>
   );
 }
 

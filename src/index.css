@@ -6435,3 +6435,160 @@ input {
   padding: 6px 12px;
   font-size: 13px;
 }
+
+/* ---------------------------------------------------------------- Straßen-Tour im Büro zeichnen (14.12.2026) */
+.te-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+  align-items: start;
+  margin-top: 12px;
+}
+@media (max-width: 980px) {
+  .te-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.te-karte {
+  min-width: 0;
+}
+.te-leiste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-bottom: 8px;
+}
+.te-status {
+  flex: 1 1 220px;
+  font-size: 14px;
+}
+.te-einrasten {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.te-map {
+  height: min(68vh, 640px);
+  min-height: 380px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.te-map.leaflet-container,
+.te-map .leaflet-grab {
+  cursor: crosshair;
+}
+.te-map.leaflet-dragging .leaflet-grab {
+  cursor: grabbing;
+}
+.te-netz {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 6px;
+  min-height: 1.5em;
+}
+.te-hinweis {
+  color: var(--amber, #d97706);
+  font-weight: 600;
+}
+.te-quelle {
+  margin-left: auto;
+}
+.te-seite {
+  position: sticky;
+  top: 12px;
+}
+.te-kopf {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+.te-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(48vh, 460px);
+  overflow-y: auto;
+}
+.te-liste li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 6px;
+}
+.te-liste li.sel {
+  background: rgba(234, 88, 12, 0.1);
+}
+.te-nr-knopf {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 0;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.te-liste li.sel .te-nr-knopf {
+  background: #ea580c;
+}
+.te-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.te-name input {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  font-size: 14px;
+}
+.te-unter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.te-knoepfe {
+  display: flex;
+  gap: 0;
+  flex: 0 0 auto;
+}
+.te-knoepfe .btn.small {
+  padding: 4px 6px;
+}
+.te-nr-icon {
+  background: none;
+  border: 0;
+}
+.te-nr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #fff;
+  font: 700 12px/1 system-ui, sans-serif;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.te-nr.sel {
+  background: #ea580c;
+}
