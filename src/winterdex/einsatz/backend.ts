@@ -13,6 +13,7 @@ import { nachTour } from '../tour';
 import type { Ausfuehrung, OperationAction, Property, WeatherSnapshot } from '../types';
 import { ausfuehrungSpalte, insertMitAusfuehrung } from '../api';
 import type { Gap, LatLng, Route, Run, RunMeta, Track } from '../routes';
+import { tourNotizKurz, type TourEintrag } from '../aussendienst/tour/strassenTour';
 
 /** Merkmal „quellen“ im Wetter-Snapshot (M5, wie App vc48 `WETTER_QUELLEN`): Server-Schwelle QUELLEN_STAATLICH_AB = 1. */
 export const WETTER_QUELLEN = 1;
@@ -89,6 +90,8 @@ export interface RunRow {
   performed_by: string;
   performer_name: string | null;
   created_at: string;
+  /** Straßen-Tour: Straßenliste (NACHTRAG-TOUREN — der Server rechnet die Straßen-% nach und nimmt sie in den Prüfcode) */
+  abschnitte?: TourEintrag[];
 }
 
 export interface EinsatzBackend {
@@ -257,7 +260,17 @@ export function supabaseBackend(
     getStrassen: (id) => fetchStrassen(sb, id),
 
     async insertRun(row, photoUrls) {
-      const { error } = await withTimeout(sb.from('route_run').insert({ ...row, photo_urls: photoUrls }), 30000);
+      const full: Record<string, unknown> = { ...row, photo_urls: photoUrls };
+      if (!row.abschnitte?.length) delete full.abschnitte;
+      const ins = () => withTimeout(sb.from('route_run').insert(full), 30000);
+      let { error } = await ins();
+      // Datenbank noch ohne Touren: Kurzfassung in die Notiz, ohne Liste nochmal (Nachweis nie blockieren) — wie die App
+      if (error && 'abschnitte' in full && missingColumn(error)) {
+        const kurz = tourNotizKurz(row.abschnitte ?? []);
+        delete full.abschnitte;
+        if (kurz) full.notes = [row.notes, kurz].filter(Boolean).join(' ');
+        ({ error } = await ins());
+      }
       if (error && error.code !== '23505') throw error; // 23505 = ID schon vorhanden (Wiederholung)
     },
 

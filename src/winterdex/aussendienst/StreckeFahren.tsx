@@ -31,6 +31,34 @@ import { coverage, flatTrack, fmtDur, simplify, thinTrack, type Coverage } from 
 import { useRecorder } from './recorder';
 import { isIOS } from '../../lib/pwa';
 import { deleteActiveRun, getActiveRun, saveActiveRun, submitRun, type ActiveRun, type RunMode, type RunResult } from './runStore';
+// Straßen-Tour: dieselbe Rechnung wie die App (Kopie von mobile/src/lib/strassenTour.ts + geo.ts, tests/tour-gleich prüft)
+import type { Track as TourTrack } from './tour/geo';
+import {
+  STATUS_TEXT,
+  abschnitteFuerNachweis,
+  durchfahreneStrassen,
+  fortschrittText,
+  leseMarken,
+  leseOhne,
+  leseStreuModus,
+  ohneBeenden,
+  ohneStarten,
+  tourAuswerten,
+  tourBild,
+  tourLiveNeu,
+  tourLiveWeiter,
+  tourPct,
+  tourRechner,
+  zusatzAusStreuZeit,
+  zusatzEntfernen,
+  type OhneMarke,
+  type StreuModus,
+  type TourAbschnitt,
+  type TourBild,
+  type TourLive,
+  type TourMarke,
+  type TourRechner,
+} from './tour/strassenTour';
 
 export function StreckeFahren() {
   const { id } = useParams();
@@ -47,7 +75,18 @@ interface Sess {
   planName?: string;
   planNotes?: string;
   replaceRouteId?: string;
+  /** Straßen-Tour: Straßen der Vorlage (nur Modus run) */
+  abschnitte?: TourAbschnitt[] | null;
 }
+
+/** Streu-Schalter (App: RouteRunScreen STREU_FELDER) — die eigene Angabe geht der Automatik vor */
+const STREU_FELDER: { m: StreuModus; titel: string }[] = [
+  { m: 'auto', titel: 'Automatisch' },
+  { m: 'an', titel: 'Ja, ich streue' },
+  { m: 'aus', titel: 'Nur durchfahren' },
+];
+/** Zeichen je Straßen-Status (wie die Fahrt-Ansicht im Büro, strassenTour.ts STATUS_ZEICHEN) */
+const ZEICHEN = { gefahren: '✓', teilweise: '◐', offen: '✗', ausgelassen: '–' } as const;
 
 type Phase = 'loading' | 'old' | 'ready' | 'recording' | 'finish' | 'plansave' | 'done';
 type Ask = null | 'stop' | 'empty' | 'discard';
@@ -76,9 +115,18 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   const [ask, setAsk] = useState<Ask>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [result, setResult] = useState<{ result: RunResult; onDevice: boolean; lengthM: number } | null>(null);
+  const [result, setResult] = useState<{ result: RunResult; onDevice: boolean; lengthM: number; tour?: string | null } | null>(null);
   const [savedRouteId, setSavedRouteId] = useState<string | null>(null);
   const ios = useMemo(() => isIOS(), []); // Anleitungen mit den Wegen am iPhone bzw. an Android
+  // Straßen-Tour (wie die App): Streu-Schalter, Zeiträume, zusätzliche Straßen, „nicht geräumt“
+  const [streuModus, setStreuModus] = useState<StreuModus>('auto');
+  const [ohne, setOhne] = useState<OhneMarke[]>([]);
+  const [an, setAn] = useState<OhneMarke[]>([]);
+  const [marken, setMarken] = useState<TourMarke[]>([]);
+  const [ausgelassen, setAusgelassen] = useState<number[]>([]);
+  const [vorbelegt, setVorbelegt] = useState(false);
+  const [bild, setBild] = useState<TourBild | null>(null);
+  const [zusatzFrage, setZusatzFrage] = useState<{ von: number; name: string } | null>(null);
 
   const rec = useRecorder((lat, lng) => {
     if (weatherRef.current) return;
@@ -93,7 +141,16 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   // --- Laden: Strecke (Vorlage) + evtl. unterbrochene Aufzeichnung ---------------------------
   const adopt = useCallback(
     (a: ActiveRun, cont: boolean) => {
-      setSess({ id: a.id, mode: a.mode, routeId: a.routeId, routeName: a.routeName, plan: a.plan, planName: a.planName, planNotes: a.planNotes, replaceRouteId: a.replaceRouteId });
+      setSess({ id: a.id, mode: a.mode, routeId: a.routeId, routeName: a.routeName, plan: a.plan, planName: a.planName, planNotes: a.planNotes, replaceRouteId: a.replaceRouteId, abschnitte: a.abschnitte ?? null });
+      // Straßen-Tour: Schalter und Angaben zurück (ältere Sicherungen haben nichts davon)
+      const t = a.tour;
+      setStreuModus(leseStreuModus(t?.streuModus));
+      setOhne(leseOhne(t?.ohne));
+      setAn(leseOhne(t?.an));
+      setMarken(leseMarken(t?.marken));
+      const ag: unknown = t?.ausgelassen;
+      setAusgelassen(Array.isArray(ag) ? ag.filter((n): n is number => Number.isInteger(n) && n >= 0) : []);
+      setVorbelegt(t?.vorbelegt === true);
       weatherRef.current = a.weather;
       setWeather(a.weather);
       if (a.form) setForm(a.form);
@@ -130,6 +187,9 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         if (!route) return setLoadError('Diese Strecke gibt es nicht (mehr) in deinem Betrieb.');
       }
       if (planMode && !owner) return setLoadError('Strecken anlegen und ändern kann nur der Inhaber des Betriebs.');
+      // Straßen-Tour neu aufnehmen ohne Straßen-Marken nähme ihr die Straßen (Server: route_tour_bi) → nur in der App
+      if (planMode && replace && route?.abschnitte?.length)
+        return setLoadError('Die Linie einer Straßen-Tour nimmst du in der App neu auf („Straßen-Tour bearbeiten“) — dort markierst du dabei jede Straße wieder.');
       setSess({
         id: newId(),
         mode: planMode ? 'plan' : 'run',
@@ -139,6 +199,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         planName: planMode ? (replace ? route?.name : q.get('name') ?? undefined) : undefined,
         planNotes: planMode ? (q.get('notes') ?? undefined) : undefined,
         replaceRouteId: planMode ? replace : undefined,
+        abschnitte: planMode ? null : (route?.abschnitte ?? null),
       });
       if (active) {
         setOld(active);
@@ -170,6 +231,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       weather: weatherRef.current,
       form: phase === 'finish' ? form : null,
       photos: phase === 'finish' ? photos : [],
+      ...(sess.mode === 'run' && sess.abschnitte?.length ? { tour: { streuModus, ohne, an, marken, ausgelassen, vorbelegt } } : {}),
     });
   };
   useEffect(() => {
@@ -198,12 +260,43 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
     if (phase !== 'finish' && phase !== 'plansave') return;
     const t = setTimeout(() => snap.current(), 800);
     return () => clearTimeout(t);
-  }, [phase, form, photos, stoppedAt]);
+  }, [phase, form, photos, stoppedAt, marken, ausgelassen, vorbelegt, an]);
+  // Streu-Schalter sofort sichern (kein Takt nötig — es sind nur Zeitmarken)
+  useEffect(() => {
+    if (phase === 'recording') snap.current();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [streuModus]);
 
   // --- Live-Abdeckung gegen die Vorlage (nur Vorschau, maßgeblich ist der Server) -----------------
   const plan = sess?.plan && sess.plan.length >= 2 ? sess.plan : null;
+  // Straßen-Tour (Vorlage mit Straßen): die App-Rechnung hakt jede Straße ab, alles dazwischen ist Anfahrt
+  const strassen = sess?.mode === 'run' && plan && sess.abschnitte?.length ? sess.abschnitte : null;
+  const rechner = useMemo<TourRechner | null>(() => (plan && strassen ? tourRechner(plan, strassen) : null), [plan, strassen]);
+  const mehrereStrassen = (strassen?.length ?? 0) > 1;
+  const recRef = useRef(rec);
+  recRef.current = rec;
+  const spur = () => recRef.current.data.track.filter((s) => s.length) as unknown as TourTrack;
+  const sekSeitStart = (ms = Date.now()) => Math.max(0, Math.round((ms - Date.parse(recRef.current.data.startedAt)) / 1000));
+  // Live-Stand: je Straße nur die neuen Punkte (tourLiveWeiter) — „3 von 7 Straßen“, „Als Nächstes“, Karte
+  const liveRef = useRef<{ R: TourRechner; L: TourLive } | null>(null);
+  const tourNachziehen = useCallback((): TourBild | null => {
+    if (!rechner) return null;
+    const alt = liveRef.current;
+    const L = tourLiveWeiter(rechner, alt && alt.R === rechner ? alt.L : tourLiveNeu(rechner), recRef.current.data.track as unknown as TourTrack);
+    liveRef.current = { R: rechner, L };
+    const b = tourBild(rechner, L);
+    setBild((x) => (x && x.schluessel === b.schluessel ? x : b));
+    return b;
+  }, [rechner]);
   useEffect(() => {
-    if (!plan || (phase !== 'recording' && phase !== 'finish')) return;
+    if (!rechner || (phase !== 'ready' && phase !== 'recording')) return;
+    tourNachziehen(); // Bereit: „Als Nächstes“ = erste Straße; Fortsetzen: Stand der Spur
+    if (phase !== 'recording') return;
+    const t = setInterval(tourNachziehen, 4000);
+    return () => clearInterval(t);
+  }, [rechner, phase, tourNachziehen]);
+  useEffect(() => {
+    if (!plan || rechner || (phase !== 'recording' && phase !== 'finish')) return;
     const calc = () => setCov(coverage(plan, rec.data.track));
     calc();
     if (phase !== 'recording') return;
@@ -211,6 +304,48 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plan, phase]);
+
+  // --- Straßen-Tour: Abschluss (wie App RouteRunScreen) ------------------------------------------
+  // „Ja, ich streue“ → zusätzliche Straßen aus den Punkten abseits der Tour (einmal; danach stehen sie als Marken in der
+  // Sicherung). „Nur durchfahren“ → betroffene Straßen einmal als „nicht geräumt“ vorbelegen — danach entscheidet der Fahrer.
+  useEffect(() => {
+    if (phase !== 'finish' || !rechner || !rec.data.startedAt) return;
+    if (an.length) {
+      const neu = zusatzAusStreuZeit(rechner, spur(), an, marken);
+      setAn([]);
+      if (neu.length) setMarken(leseMarken([...marken, ...neu]));
+    }
+    if (vorbelegt) return;
+    setVorbelegt(true);
+    if (!ohne.length) return;
+    const d = durchfahreneStrassen(rechner, spur(), ohne);
+    if (d.length) setAusgelassen((a) => [...new Set([...a, ...d])].sort((x, y) => x - y));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, rechner]);
+  /** Je Straße Status, Zeitraum, Abdeckung; zusätzliche Straßen; Anfahrt — wie der Server es nachrechnet */
+  const tourErgebnis = useMemo(
+    () => (phase === 'finish' && rechner && rec.data.startedAt ? tourAuswerten(rechner, spur(), rec.data.startedAt, marken, new Set(ausgelassen)) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [phase, rechner, marken, ausgelassen, rec.data, rec.points],
+  );
+  /** Streu-Schalter: nur Zeitmarken (Sekunden ab Start), sofort gesichert */
+  const streuWaehlen = (neu: StreuModus) => {
+    if (neu === streuModus || phase !== 'recording' || !rec.data.startedAt) return;
+    const t = sekSeitStart();
+    let o = ohne;
+    let a = an;
+    if (streuModus === 'an') a = ohneBeenden(a, t);
+    if (streuModus === 'aus') o = ohneBeenden(o, t);
+    if (neu === 'an') a = ohneStarten(a, t);
+    if (neu === 'aus') o = ohneStarten(o, t);
+    setAn(a);
+    setOhne(o);
+    setStreuModus(neu);
+  };
+  /** „nicht geräumt“ umschalten (z. B. nur durchgefahren) — zählt dann 0 %, steht so im Nachweis */
+  const ausgelassenUmschalten = (nr: number) =>
+    setAusgelassen((a) => (a.includes(nr) ? a.filter((x) => x !== nr) : [...a, nr].sort((x, y) => x - y)));
+  const uhrAb = (sek: number) => fmtTime(new Date(Date.parse(rec.data.startedAt) + sek * 1000).toISOString()).replace(' Uhr', '');
 
   useUnsavedGuard(
     phase === 'recording',
@@ -221,7 +356,36 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   const start = () => {
     rec.start();
     setStoppedAt(null);
+    // Straßen-Tour: frisch (Schalter auf Automatisch, keine Marken, Live-Stand von vorn)
+    setStreuModus('auto');
+    setOhne([]);
+    setAn([]);
+    setMarken([]);
+    setAusgelassen([]);
+    setVorbelegt(false);
+    liveRef.current = null;
     setPhase('recording');
+  };
+
+  /** „Fahrt beenden“: bei einer Straßen-Tour den Stand jetzt (nicht den vom letzten Takt) in der Frage nennen */
+  const [stopText, setStopText] = useState('');
+  const beendenFragen = () => {
+    if (rec.points < 2) return setAsk('empty');
+    const tb = rechner ? tourNachziehen() : null;
+    if (rechner && tb) {
+      // „Nur durchfahren“: diese Straßen nicht als gefahren melden
+      const durch = ohne.length ? new Set(durchfahreneStrassen(rechner, spur(), ohne)) : null;
+      const durchN = durch ? tb.strassen.filter((x) => x.gefahren && durch.has(x.nr)).length : 0;
+      const pct = durch && durchN ? tourPct(tb.strassen.map((x) => (durch.has(x.nr) ? 0 : x.pct)), rechner.strassen.map((x) => x.laengeM)) : tb.pct;
+      const offen = tb.strassen.filter((s) => !s.gefahren).map((s) => s.name);
+      setStopText(
+        `${fortschrittText(tb.gefahren - durchN, tb.gesamt, pct)} gefahren.` +
+          (durchN ? `\n${durchN === 1 ? '1 Straße' : `${durchN} Straßen`} nur durchgefahren – im nächsten Schritt als „nicht geräumt“ markiert.` : '') +
+          (offen.length && tb.gesamt > 1 ? `\nNoch nicht gefahren: ${offen.slice(0, 5).join(', ')}${offen.length > 5 ? ' …' : ''}.` : '') +
+          '\n\nDanach siehst du jede Straße und trägst Maßnahme und Fotos ein.',
+      );
+    } else setStopText('');
+    setAsk('stop');
   };
 
   const discard = async () => {
@@ -285,6 +449,12 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
     setStoppedAt(new Date(stopAt).toISOString());
     // GPS-Loch bis zum Beenden als Unterbrechung — nur bei Fahrten (eine aufgenommene Strecke hat keinen Nachweis)
     rec.stop(sess.mode === 'run' ? stopAt : undefined);
+    // Straßen-Tour: laufende Streu-Zeiträume enden mit der Fahrt
+    if (rechner) {
+      const t = sekSeitStart(stopAt);
+      setAn((x) => ohneBeenden(x, t));
+      setOhne((x) => ohneBeenden(x, t));
+    }
     setAsk(null);
     if (sess.mode === 'plan') {
       setPhase('plansave');
@@ -320,13 +490,15 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         weather: weatherRef.current,
         performed_by: userId,
         created_at: now,
+        // Straßen-Tour: Straßenliste wie aus der App (Server rechnet die Straßen-% nach; ohne Spalte → Kurzfassung in der Notiz)
+        ...(tourErgebnis ? { abschnitte: abschnitteFuerNachweis(tourErgebnis) } : {}),
       };
       finishedRef.current = true;
       const res = await submitRun(be, { userId, routeName: sess.routeName, row, photos });
       setPerformerName(userId, form.performerName.trim());
       // Aufzeichnung erst weg, wenn die fertige Fahrt sicher ist (Server oder dauerhaft auf dem Gerät) — sonst bleibt sie als letzte Sicherung.
       if (res.result === 'synced' || res.onDevice) await deleteActiveRun(userId);
-      setResult({ ...res, lengthM: rec.data.lengthM });
+      setResult({ ...res, lengthM: rec.data.lengthM, tour: tourErgebnis ? fortschrittText(tourErgebnis.gefahren, tourErgebnis.gesamt, tourErgebnis.pct) : null });
       setPhase('done');
       window.scrollTo({ top: 0 });
     } catch (e) {
@@ -338,20 +510,22 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   };
 
   // --- Anzeige ----------------------------------------------------------------------------------
+  // Straßen-Tour: rot = offene Stücke angefangener Straßen (bzw. ganze „nicht geräumt“-Straßen im Abschluss)
+  const tourMissed = rechner ? (tourErgebnis?.missed ?? bild?.missed ?? null) : null;
   const sketch = useMemo(
     () => (
       <div className="sr-map">
         <RouteSketch
           plan={plan}
           track={rec.data.track}
-          missed={cov && cov.pct > 0 ? cov.missed : null}
-          label="Gefahrene Strecke"
+          missed={rechner ? (tourMissed?.length ? tourMissed : null) : cov && cov.pct > 0 ? cov.missed : null}
+          label={rechner ? 'Gefahrene Straßen-Tour' : 'Gefahrene Strecke'}
           mapLink={phase !== 'recording'}
         />
       </div>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [plan, phase === 'recording' ? Math.floor(Date.now() / 3000) : rec.points, cov, phase],
+    [plan, phase === 'recording' ? Math.floor(Date.now() / 3000) : rec.points, cov, phase, tourMissed],
   );
 
   const back = (
@@ -459,7 +633,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         ) : (
           <p>
             {fmtDistance(result?.lengthM)}
-            {cov ? ` · ${String(cov.pct).replace('.', ',')} % der Strecke` : ''} · Prüfcode vergeben
+            {result?.tour ? ` · ${result.tour} gefahren` : cov ? ` · ${String(cov.pct).replace('.', ',')} % der Strecke` : ''} · Prüfcode vergeben
           </p>
         )}
         <div className="ez-actions">
@@ -487,14 +661,75 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         <b>{fmtDur(elapsed)}</b>
         <span>Zeit</span>
       </div>
-      {plan && (
+      {rechner ? (
         <div className="sr-stat">
-          <b>{cov ? `${String(cov.pct).replace('.', ',')} %` : '—'}</b>
-          <span>Abgedeckt</span>
+          <b>
+            {tourErgebnis ? `${tourErgebnis.gefahren}/${tourErgebnis.gesamt}` : bild ? `${bild.gefahren}/${bild.gesamt}` : `0/${strassen?.length ?? 0}`}
+          </b>
+          <span>Straßen gefahren</span>
         </div>
+      ) : (
+        plan && (
+          <div className="sr-stat">
+            <b>{cov ? `${String(cov.pct).replace('.', ',')} %` : '—'}</b>
+            <span>Abgedeckt</span>
+          </div>
+        )
       )}
     </div>
   );
+  // Straßen-Tour: wo bin ich, was kommt als Nächstes (Bildschirmleser sagt es bei Änderung an)
+  const strassenName = (nr: number) => strassen?.[nr]?.name ?? `Straße ${nr + 1}`;
+  const naechsteZeile =
+    mehrereStrassen && bild && phase !== 'finish'
+      ? [
+          bild.jetzt != null ? `Jetzt: ${strassenName(bild.jetzt)}` : null,
+          bild.naechste != null
+            ? `Als Nächstes: ${strassenName(bild.naechste)}`
+            : bild.gefahren === bild.gesamt
+              ? ohne.length
+                ? 'Alle Straßen befahren'
+                : 'Alle Straßen gefahren ✓'
+              : null,
+        ]
+          .filter(Boolean)
+          .join('  ·  ')
+      : '';
+  const naechste = naechsteZeile ? (
+    <p className="sr-naechste" aria-live="polite">
+      {naechsteZeile}
+    </p>
+  ) : null;
+  // Streu-Schalter (App: „immer live“, fest über „Tour beenden“) — ersetzt beim Fahren „▶ Straße starten / ■ Straße fertig“
+  const offenSeit = (o: OhneMarke[]) => (o.length && o[o.length - 1].bis == null ? o[o.length - 1].von : null);
+  const streuSchalter = rechner ? (
+    <div className="sr-streu">
+      <p className="sr-streu-frage" id="sr-streu-frage">
+        Streust oder räumst du gerade?
+      </p>
+      <div className="sr-streu-felder" role="radiogroup" aria-labelledby="sr-streu-frage">
+        {STREU_FELDER.map((x) => (
+          <button
+            key={x.m}
+            type="button"
+            role="radio"
+            aria-checked={streuModus === x.m}
+            className={`ez-chip${streuModus === x.m ? ` on ${x.m === 'aus' ? 'amber' : x.m === 'an' ? 'green' : ''}` : ''}`}
+            onClick={() => streuWaehlen(x.m)}
+          >
+            {x.titel}
+          </button>
+        ))}
+      </div>
+      <p className="sr-streu-satz" aria-live="polite">
+        {streuModus === 'aus'
+          ? `${offenSeit(ohne) != null ? `Seit ${uhrAb(offenSeit(ohne)!)} Uhr nur` : 'Nur'} durchfahren: Straßen der Straßen-Tour zählen als „nicht geräumt“ (z. B. kein Schnee, kein Eis).`
+          : streuModus === 'an'
+            ? `${offenSeit(an) != null ? `Seit ${uhrAb(offenSeit(an)!)} Uhr: alles` : 'Alles'} zählt – auch abseits der Straßen-Tour (als zusätzliche Straße).`
+            : 'Die App hakt die Straßen deiner Straßen-Tour selbst ab, alles andere ist Anfahrt.'}
+      </p>
+    </div>
+  ) : null;
   const g = rec.gps;
   const gpsLine =
     g.state === 'ok'
@@ -538,13 +773,101 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         </p>
         {sketch}
         {stats}
-        {plan && <p className="muted small">Die Abdeckung wird beim Übertragen vom Server berechnet und bestätigt.</p>}
+        {plan && <p className="muted small">{rechner ? 'Beim Übertragen rechnet der Server jede Straße nach und vergibt den Prüfcode.' : 'Die Abdeckung wird beim Übertragen vom Server berechnet und bestätigt.'}</p>}
         {rec.data.gaps.length > 0 && <p className="ez-warn small">{gapLine}</p>}
+        {/* Straßen-Tour: jede Straße mit Uhrzeit bzw. „nicht gefahren“ — so steht es im Nachweis; „nicht geräumt“ für nur Durchgefahrenes */}
+        {tourErgebnis && (tourErgebnis.gesamt > 1 || tourErgebnis.zusatz.length > 0) && (
+          <div className="card sr-tour">
+            <b>{fortschrittText(tourErgebnis.gefahren, tourErgebnis.gesamt, tourErgebnis.pct)}</b>
+            <ul className="sr-strassen">
+              {tourErgebnis.strassen.map((s) => {
+                const aus = ausgelassen.includes(s.nr);
+                return (
+                  <li key={`s${s.nr}`} className={`sr-strasse ${s.status}`}>
+                    <span className="sr-strasse-zeichen" aria-hidden>
+                      {ZEICHEN[s.status]}
+                    </span>
+                    <span className="sr-strasse-text">
+                      <b>{s.name}</b>
+                      <span>
+                        {s.beginn && s.ende && !aus ? `${spanne(s.beginn, s.ende)} Uhr · ` : ''}
+                        {STATUS_TEXT[s.status]}
+                        {s.status === 'teilweise' ? ` (${s.pct.toLocaleString('de-DE')} %)` : ''}
+                      </span>
+                    </span>
+                    {/* nur befahrene Straßen: eine nicht gefahrene bleibt „nicht gefahren“ (wie die App, Prüfbericht Punkt 8) */}
+                    {s.status !== 'offen' && (
+                      <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={aus}
+                        aria-label={`${s.name} nicht geräumt`}
+                        className={`ez-chip${aus ? ' on' : ''}`}
+                        onClick={() => ausgelassenUmschalten(s.nr)}
+                      >
+                        nicht geräumt
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+              {tourErgebnis.zusatz.map((z, i) => (
+                <li key={`z${i}`} className="sr-strasse zusatz">
+                  <span className="sr-strasse-zeichen" aria-hidden>
+                    +
+                  </span>
+                  <span className="sr-strasse-text">
+                    <b>{z.name}</b>
+                    <span>{`${spanne(z.beginn, z.ende)} Uhr · zusätzlich · ${fmtDistance(z.m)}`}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className="ez-chip"
+                    aria-label={`${z.name} entfernen`}
+                    onClick={() => setZusatzFrage({ von: tourErgebnis.zusatzMarke[i], name: z.name })}
+                  >
+                    entfernen
+                  </button>
+                </li>
+              ))}
+            </ul>
+            {tourErgebnis.anfahrt.length > 0 && (
+              <p className="muted small">
+                {`Anfahrt (zählt nicht): ${fmtDistance(tourErgebnis.anfahrtM)} in ${tourErgebnis.anfahrt.length === 1 ? '1 Stück' : `${tourErgebnis.anfahrt.length} Stücken`}`}
+              </p>
+            )}
+            <p className="muted small">
+              {ohne.length
+                ? 'Straßen, die du mit „Nur durchfahren“ gefahren bist, sind schon als „nicht geräumt“ markiert – antippen ändert es.'
+                : 'Nur durchgefahren, nicht geräumt? Dann „nicht geräumt“ antippen – die Straße zählt dann nicht.'}
+            </p>
+          </div>
+        )}
         <Felder form={form} photos={photos} onForm={setForm} onPhotos={setPhotos} onBusy={setPhotoBusy} />
         {saveError && <div className="error-box">Fahrt nicht gespeichert: {saveError}</div>}
         <button type="button" className="btn ez-save" onClick={() => void saveRun()} disabled={saving || photoBusy}>
-          <Check className="i" aria-hidden /> {saving ? 'Speichern …' : 'Fahrt speichern'}
+          <Check className="i" aria-hidden /> {saving ? 'Speichern …' : rechner ? 'Tour speichern' : 'Fahrt speichern'}
         </button>
+        {zusatzFrage && (
+          <Modal title="Zusätzliche Straße entfernen?" onClose={() => setZusatzFrage(null)} dirty={false}>
+            <p>„{zusatzFrage.name}“ steht dann nicht im Nachweis. Die Fahrt dort gilt dann als Anfahrt.</p>
+            <div className="ez-actions">
+              <button type="button" className="btn ghost ez-big" onClick={() => setZusatzFrage(null)}>
+                Abbrechen
+              </button>
+              <button
+                type="button"
+                className="btn ez-big ez-danger"
+                onClick={() => {
+                  setMarken((m) => zusatzEntfernen(m, zusatzFrage.von));
+                  setZusatzFrage(null);
+                }}
+              >
+                Entfernen
+              </button>
+            </div>
+          </Modal>
+        )}
         <p className="muted small">
           Hinweis: Fahrten sind nach dem Speichern nicht mehr änderbar (Beweiskette) — nur Storno mit Begründung ist
           möglich.
@@ -601,9 +924,11 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   const dialogs = (
     <>
       {ask === 'stop' && (
-        <Modal title={isPlan ? 'Strecke fertig abgefahren?' : 'Fahrt beenden?'} onClose={() => setAsk(null)} dirty={false}>
-          <p>
-            {plan && cov
+        <Modal title={isPlan ? 'Strecke fertig abgefahren?' : rechner ? 'Straßen-Tour beenden?' : 'Fahrt beenden?'} onClose={() => setAsk(null)} dirty={false}>
+          <p style={{ whiteSpace: 'pre-line' }}>
+            {rechner && stopText
+              ? stopText
+              : plan && cov
               ? `${String(cov.pct).replace('.', ',')} % der Strecke abgedeckt${cov.missed.length ? ` — ${cov.missed.length} ${cov.missed.length === 1 ? 'Abschnitt' : 'Abschnitte'} noch nicht befahren (rot auf der Karte).` : '.'}`
               : `${fmtDistance(rec.data.lengthM)} aufgezeichnet.${isPlan ? '' : ' Danach trägst du Maßnahme und Fotos ein.'}`}
           </p>
@@ -673,6 +998,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         <div className="sr-rec-side">
           {pauseHinweis}
           {stats}
+          {naechste}
           {rec.awake === false && (
             <div className="sr-alert" role="alert">
               <b>
@@ -693,8 +1019,9 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
           {gapsN > 0 && <p className="ez-warn small sr-gaps">{gapLine}</p>}
           <div className="sr-dock">
             {status}
-            <button type="button" className="btn ez-big sr-stop" onClick={() => setAsk(rec.points < 2 ? 'empty' : 'stop')}>
-              <Square className="i" aria-hidden /> {isPlan ? 'Strecke fertig' : 'Fahrt beenden'}
+            {streuSchalter}
+            <button type="button" className="btn ez-big sr-stop" onClick={beendenFragen}>
+              <Square className="i" aria-hidden /> {isPlan ? 'Strecke fertig' : rechner ? 'Tour beenden' : 'Fahrt beenden'}
             </button>
           </div>
           <button type="button" className="btn ghost small sr-discard" onClick={() => setAsk('discard')}>
@@ -721,6 +1048,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         Bereit
       </p>
       {stats}
+      {naechste}
       {sketch}
       {status}
       {coarse}
@@ -733,7 +1061,9 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       <p className="muted">
         {isPlan
           ? 'Fahre die Strecke einmal komplett ab. Daraus wird die Vorlage für alle künftigen Fahrten. Tipp: Erst starten, wenn du am Anfang der Strecke stehst.'
-          : 'Tippe auf Start, sobald du losfährst. Die gefahrene Strecke wird live eingezeichnet.'}
+          : rechner
+            ? 'Tippe auf Start, sobald du losfährst – die Anfahrt zählt nicht. Die App hakt jede Straße deiner Straßen-Tour selbst ab. Nur durchfahren oder auch abseits der Tour streuen? Nach dem Start unten bei „Streust oder räumst du gerade?“ umstellen.'
+            : 'Tippe auf Start, sobald du losfährst. Die gefahrene Strecke wird live eingezeichnet.'}
       </p>
       <button type="button" className="btn ez-save" onClick={start} disabled={g.state === 'denied' || g.state === 'unsupported'}>
         <Play className="i" aria-hidden /> Start

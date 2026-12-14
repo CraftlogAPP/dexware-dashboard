@@ -7,6 +7,7 @@ import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { Modal } from '../../components/form';
 import { fmtDateTime, fmtTime } from '../../lib/format';
 import { fmtDistance, RoutesMissingError, type LatLng, type Route, type RunMeta } from '../routes';
+import { strassenWort } from '../strassenTour';
 import type { Property } from '../types';
 import { isToday } from '../einsatz/amount';
 import { isNetworkError } from '../einsatz/backend';
@@ -242,7 +243,11 @@ export function Strecken() {
                           <b>{r.name}</b>
                           <span className="muted">
                             {fmtDistance(r.length_m)}
-                            {r.source === 'objects' ? ` · Objekt-Tour (${r.property_ids?.length ?? 0} Objekte)` : ' · eigene Strecke'}
+                            {(r.abschnitte?.length ?? 0) > 1
+                              ? ` · Straßen-Tour · ${strassenWort(r.abschnitte!.length)}`
+                              : r.source === 'objects'
+                                ? ` · Objekt-Tour (${r.property_ids?.length ?? 0} Objekte)`
+                                : ' · eigene Strecke'}
                           </span>
                         </span>
                         <span className="ez-prop-side">

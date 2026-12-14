@@ -69,6 +69,27 @@ function createBackend(netz: () => Netz, log: (line: string) => void): EinsatzBa
       active: new URLSearchParams(window.location.search).get('strecke') !== 'pausiert',
       created_at: '2026-11-01T06:00:00.000Z',
     },
+    // Straßen-Tour (12/2026): drei Straßen als Abschnitte der Linie, dazwischen Anfahrt — Tour fahren mit Streu-Schalter
+    {
+      id: '00000000-0000-4000-8000-0000000000c2',
+      org_id: ORG,
+      name: 'Straßen-Tour Musterstadt',
+      notes: null,
+      path: [
+        [47.0712, 15.4412], [47.0712, 15.4422], [47.0712, 15.4432], [47.0712, 15.4442], [47.0717, 15.4442], [47.0722, 15.4442],
+        [47.0729, 15.4442], [47.0736, 15.4442], [47.0736, 15.4452], [47.0736, 15.4462], [47.0736, 15.4472],
+      ],
+      length_m: 930,
+      source: 'recorded',
+      property_ids: [],
+      active: true,
+      created_at: '2026-12-12T06:00:00.000Z',
+      abschnitte: [
+        { name: 'Hauptstraße', von: 0, bis: 3 },
+        { name: 'Schulgasse', von: 5, bis: 7 },
+        { name: 'Kirchweg', von: 7, bis: 10 },
+      ],
+    },
   ];
   const runs: RunMeta[] = [];
   const pro = () => new URLSearchParams(window.location.search).get('pro') !== '0' && sessionStorage.getItem('wd-demo-pro') !== '0';

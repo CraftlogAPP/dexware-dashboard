@@ -4,6 +4,7 @@
 
 import type { Gap, LatLng, Track } from '../routes';
 import type { WeatherSnapshot } from '../types';
+import type { OhneMarke, StreuModus, TourAbschnitt, TourMarke } from './tour/strassenTour';
 import { isNetworkError, type EinsatzBackend, type RunRow } from '../einsatz/backend';
 import { isRetryLater, missingPhotoNote, uploadPhotosOnce } from '../einsatz/send';
 import { markRejected, retryDue, type RejectInfo } from '../../lib/retryLater';
@@ -38,6 +39,10 @@ export interface ActiveRun {
   planName?: string;
   planNotes?: string;
   replaceRouteId?: string;
+  /** Straßen-Tour: Straßen der Vorlage (fehlt/null = Strecke ohne Straßen oder Freie Fahrt) */
+  abschnitte?: TourAbschnitt[] | null;
+  /** Straßen-Tour: Streu-Schalter, zusätzliche Straßen, „nicht geräumt“ (seit 12/2026; ältere Sicherungen ohne) */
+  tour?: TourSicherung;
   startedAt: string;
   /** gesetzt = Fahrt beendet, Abschlussformular offen */
   stoppedAt: string | null;
@@ -48,6 +53,20 @@ export interface ActiveRun {
   form: FormValues | null;
   photos: string[];
   savedAt: string;
+}
+
+/** Stand einer Straßen-Tour in der Sicherung — wie in der App (RouteRunScreen, Sicherung „tour“) */
+export interface TourSicherung {
+  streuModus: StreuModus;
+  /** „Nur durchfahren“-Zeiträume (Sekunden ab Start) */
+  ohne: OhneMarke[];
+  /** „Ja, ich streue“-Zeiträume — werden beim Abschluss zu zusätzlichen Straßen (marken) */
+  an: OhneMarke[];
+  marken: TourMarke[];
+  /** als „nicht geräumt“ markierte Straßen (Nummern) */
+  ausgelassen: number[];
+  /** „Nur durchfahren“ schon als „nicht geräumt“ übernommen (danach entscheidet der Fahrer) */
+  vorbelegt: boolean;
 }
 
 /** Fertige Fahrt, die noch nicht auf dem Server ist. Fotos liegen in einem eigenen Eintrag (siehe einsatz/store.ts). */

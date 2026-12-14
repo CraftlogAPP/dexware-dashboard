@@ -9,6 +9,7 @@ import { fmtDateTime } from '../../lib/format';
 import { FahrtAnsicht } from '../FahrtAnsicht';
 import { useStrassenNachladen } from '../strassenNachladen';
 import { fmtDistance, fmtPct, type Route } from '../routes';
+import { strassenWort } from '../strassenTour';
 import { ACTION_LABELS } from '../types';
 import { isToday } from '../einsatz/amount';
 import { isNetworkError } from '../einsatz/backend';
@@ -114,10 +115,13 @@ export function StreckeDetail() {
           if (!route) return <div className="error-box">Diese Strecke gibt es nicht (mehr) in deinem Betrieb.</div>;
           const valid = runs.filter((r) => !r.canceled);
           const today = valid.find((r) => isToday(r.started_at));
+          // Straßen-Tour (Straßen als Abschnitte der Linie, App 12/2026): fahren wie in der App, Linie neu nur in der App
+          const tour = (route.abschnitte?.length ?? 0) > 0;
           return (
             <>
               <h1>{route.name}</h1>
               <p className="muted" style={{ marginTop: -6 }}>
+                {(route.abschnitte?.length ?? 0) > 1 ? `Straßen-Tour · ${strassenWort(route.abschnitte!.length)} · ` : ''}
                 {fmtDistance(route.length_m)}
                 {route.source === 'objects' ? ' · aus Objekten (Luftlinie)' : ''}
                 {!route.active ? ' · pausiert' : ''}{' '}
@@ -158,7 +162,7 @@ export function StreckeDetail() {
 
               {route.active && (
                 <Link to={`${list}/${route.id}/fahren`} className="btn ez-save">
-                  <Play className="i" aria-hidden /> Strecke fahren
+                  <Play className="i" aria-hidden /> {tour ? 'Tour fahren' : 'Strecke fahren'}
                 </Link>
               )}
 
@@ -176,9 +180,17 @@ export function StreckeDetail() {
                   >
                     Name / Hinweis ändern
                   </button>
-                  <button type="button" className="btn ghost ez-big" onClick={() => setAsk('reline')}>
-                    Linie neu aufnehmen (abfahren)
-                  </button>
+                  {tour ? (
+                    // Neu aufnehmen ohne „▶ Straße starten / ■ Straße fertig“ nähme der Tour ihre Straßen (Server: route_tour_bi)
+                    <p className="muted small" style={{ margin: 0 }}>
+                      Linie einer Straßen-Tour neu aufnehmen: in der App unter „Straßen-Tour bearbeiten“ — dort markierst du
+                      dabei jede Straße wieder.
+                    </p>
+                  ) : (
+                    <button type="button" className="btn ghost ez-big" onClick={() => setAsk('reline')}>
+                      Linie neu aufnehmen (abfahren)
+                    </button>
+                  )}
                   <button type="button" className="btn ghost ez-big" disabled={busy} onClick={() => void toggleActive(route)}>
                     {route.active ? 'Strecke pausieren (z. B. Saisonende)' : 'Strecke wieder aktivieren'}
                   </button>
