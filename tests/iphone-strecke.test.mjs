@@ -207,7 +207,7 @@ console.log('\n[6] Quelltext: Aufzeichnung, Hinweise, Karte, PDF');
   check('nach einer Pause neues Teilstück (Lücke nie als Linie verbunden)', /const p = addPause\(d0\.gaps, from, to\);[\s\S]{0,80}if \(d0\.track\[d0\.track\.length - 1\]\?\.length\) d0\.track\.push\(\[\]\);/.test(rec));
   check('Wachhalte-Sperre: bei Ablehnung neuer Versuch beim nächsten Antippen', /addEventListener\('pointerdown', nochmal, true\)/.test(rec) && /'wakeLock' in navigator/.test(rec));
   const sf = lies('src/winterdex/aussendienst/StreckeFahren.tsx');
-  check('Hinweis beim Start: „Bildschirm bleibt während der Strecke an – bitte nicht sperren.“', sf.includes('Bildschirm bleibt während der Strecke an – bitte nicht sperren.') && /rec\.awake === true && \(\s*<p className="sr-wach">/.test(sf));
+  check('Hinweis beim Start: „Bildschirm bleibt während der Fahrt an – bitte nicht sperren.“', sf.includes('Bildschirm bleibt während der Fahrt an – bitte nicht sperren.') && /rec\.awake === true && \(\s*<p className="sr-wach">/.test(sf));
   check('Rückkehr-Hinweis „Aufzeichnung war … unterbrechen“ mit „Verstanden“', /Aufzeichnung war \{fmtDur\(Date\.parse\(p\.bis\) - Date\.parse\(p\.von\)\)\} unterbrochen/.test(sf) && /onClick=\{rec\.pauseGesehen\}/.test(sf) && sf.includes('nicht aufgezeichnet'));
   const fk = lies('src/winterdex/FahrtKarte.tsx');
   check('Karte: Lücke entlang des ergänzten Wegs, sonst gerade wie bisher', /const weg = wege\?\.\[k\] \?\? null;/.test(fk) && /if \(weg\) L\.polyline\(weg\.punkte/.test(fk) && /else if \(u\.ab && u\.an\) L\.polyline\(\[u\.ab, u\.an\]/.test(fk) && fk.includes('wahrscheinlicher Weg, ergänzt, nicht gemessen'));

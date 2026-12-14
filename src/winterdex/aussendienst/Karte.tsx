@@ -324,7 +324,7 @@ function MapView({ data, base }: { data: MapData; base: string }) {
           {chip('erledigt', erledigtePunkte.length)}
         </div>
         <div className="ad-map-tools">
-          <button type="button" className="btn ghost small" onClick={() => waehle('alle')} disabled={!allBox} title="Alle Objekte und Strecken zeigen">
+          <button type="button" className="btn ghost small" onClick={() => waehle('alle')} disabled={!allBox} title="Alle Objekte und Straßen-Touren zeigen">
             <Scan className="i" aria-hidden /> Alle Objekte
           </button>
           <button type="button" className="btn ghost small" onClick={() => void zuMir()} disabled={sucht} title="Karte auf meinen Standort">
@@ -364,7 +364,7 @@ function MapView({ data, base }: { data: MapData; base: string }) {
           <div className="small" style={{ margin: '6px 0 12px' }}>
             {data.drivenRouteIds.has(selRoute.id) ? '✓ Heute gefahren' : 'Heute noch nicht gefahren'}
           </div>
-          <Link className="btn" to={`${base}/strecken/${selRoute.id}`}>Strecke öffnen</Link>
+          <Link className="btn" to={`${base}/strecken/${selRoute.id}`}>Straßen-Tour öffnen</Link>
         </div>
       )}
       {unplaced > 0 && (

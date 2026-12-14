@@ -116,7 +116,7 @@ export function Aussendienst() {
           </NavLink>
           <NavLink to={`${base}/strecken`} className={() => (tab === 'strecken' ? 'active' : '')}>
             <RouteIcon className="i" aria-hidden />
-            Strecken
+            Fahrten
           </NavLink>
           <NavLink to={`${base}/karte`} className={() => (tab === 'karte' ? 'active' : '')}>
             <MapIcon className="i" aria-hidden />

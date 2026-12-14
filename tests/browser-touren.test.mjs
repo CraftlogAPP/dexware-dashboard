@@ -189,6 +189,8 @@ console.log('\n[4] Quelltext');
   check('Tour-Frage beim Beenden', f.includes("'Straßen-Tour beenden?'") && f.includes('Noch nicht gefahren: '));
   check('Linie einer Straßen-Tour neu aufnehmen: nur in der App (sonst verlöre sie ihre Straßen)', /if \(planMode && replace && route\?\.abschnitte\?\.length\)/.test(f) && lies('src/winterdex/aussendienst/StreckeDetail.tsx').includes('Linie einer Straßen-Tour neu aufnehmen: in der App'));
   check('Liste: Straßen-Tour mit Straßenzahl', lies('src/winterdex/aussendienst/Strecken.tsx').includes('Straßen-Tour · ${strassenWort(r.abschnitte!.length)}'));
+  const ad = lies('src/winterdex/aussendienst/Aussendienst.tsx'); const li = lies('src/winterdex/aussendienst/Strecken.tsx');
+  check('Wörter wie die App: Reiter „Fahrten“, „Neue Straßen-Tour“, „Pausierte Straßen-Touren“', /<RouteIcon className="i" aria-hidden \/>\s*Fahrten/.test(ad) && li.includes('<b>Neue Straßen-Tour</b>') && li.includes('Pausierte Straßen-Touren (') && !/>\s*Strecken\s*</.test(ad + li));
   const rs = lies('src/winterdex/aussendienst/runStore.ts');
   check('runStore: abschnitte + tour in der Sicherung', /abschnitte\?: TourAbschnitt\[\] \| null;/.test(rs) && /tour\?: TourSicherung;/.test(rs));
 }

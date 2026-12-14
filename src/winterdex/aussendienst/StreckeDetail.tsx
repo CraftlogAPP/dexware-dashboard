@@ -73,9 +73,9 @@ export function StreckeDetail() {
       const m = String((e as { message?: string })?.message ?? e);
       setError(
         isNetworkError(e)
-          ? 'Zum Speichern einer Strecke braucht es kurz Internet. Bitte bei Empfang erneut versuchen.'
+          ? 'Zum Speichern einer Straßen-Tour braucht es kurz Internet. Bitte bei Empfang erneut versuchen.'
           : /row-level security|permission denied/i.test(m)
-            ? 'Strecken ändern kann nur der Inhaber des Betriebs.'
+            ? 'Straßen-Touren ändern kann nur der Inhaber des Betriebs.'
             : `Nicht gespeichert: ${m}`,
       );
     } finally {
@@ -95,7 +95,7 @@ export function StreckeDetail() {
         // ohne diese Meldung passierte beim Tippen ohne Netz einfach nichts
         return setError(
           isNetworkError(e)
-            ? 'Zum Ändern einer Strecke braucht es kurz Internet. Bitte bei Empfang erneut versuchen.'
+            ? 'Zum Ändern einer Straßen-Tour braucht es kurz Internet. Bitte bei Empfang erneut versuchen.'
             : e instanceof ProUnklarError
               ? e.message
               : `Nicht gespeichert: ${String((e as Error)?.message ?? e)}`,
@@ -108,11 +108,11 @@ export function StreckeDetail() {
   return (
     <div className="ez">
       <Link to={list} className="ez-back">
-        <ArrowLeft className="i" aria-hidden /> Strecken
+        <ArrowLeft className="i" aria-hidden /> Fahrten
       </Link>
       <LoadGuard state={state}>
         {({ route, runs }) => {
-          if (!route) return <div className="error-box">Diese Strecke gibt es nicht (mehr) in deinem Betrieb.</div>;
+          if (!route) return <div className="error-box">Diese Straßen-Tour gibt es nicht (mehr) in deinem Betrieb.</div>;
           const valid = runs.filter((r) => !r.canceled);
           const today = valid.find((r) => isToday(r.started_at));
           // Straßen-Tour (Straßen als Abschnitte der Linie, App 12/2026): fahren wie in der App, Linie neu nur in der App
@@ -150,7 +150,7 @@ export function StreckeDetail() {
                 canceled={last?.run.canceled}
                 timeZone={tz}
                 gefahrenM={last?.run.track_length_m}
-                label={`Karte der Strecke ${route.name}${last ? ` mit der letzten Fahrt vom ${fmtDateTime(last.run.started_at, tz)}` : ''}`}
+                label={`Karte der Straßen-Tour ${route.name}${last ? ` mit der letzten Fahrt vom ${fmtDateTime(last.run.started_at, tz)}` : ''}`}
               />
               {last && (
                 <p className="small muted" style={{ marginTop: -8 }}>
@@ -162,7 +162,7 @@ export function StreckeDetail() {
 
               {route.active && (
                 <Link to={`${list}/${route.id}/fahren`} className="btn ez-save">
-                  <Play className="i" aria-hidden /> {tour ? 'Tour fahren' : 'Strecke fahren'}
+                  <Play className="i" aria-hidden /> Tour fahren
                 </Link>
               )}
 
@@ -192,10 +192,10 @@ export function StreckeDetail() {
                     </button>
                   )}
                   <button type="button" className="btn ghost ez-big" disabled={busy} onClick={() => void toggleActive(route)}>
-                    {route.active ? 'Strecke pausieren (z. B. Saisonende)' : 'Strecke wieder aktivieren'}
+                    {route.active ? 'Straßen-Tour pausieren (z. B. Saisonende)' : 'Straßen-Tour wieder aktivieren'}
                   </button>
                   <p className="muted small" style={{ margin: 0 }}>
-                    Pausierte Strecken stehen in der Liste unten unter „Pausierte Strecken“; ihre Fahrten und Nachweise
+                    Pausierte Straßen-Touren stehen in der Liste unten unter „Pausierte Straßen-Touren“; ihre Fahrten und Nachweise
                     bleiben erhalten.
                   </p>
                 </div>
@@ -203,7 +203,7 @@ export function StreckeDetail() {
 
               <h2 className="ez-section">Fahrten ({runs.length}{runs.length === 20 ? '+' : ''})</h2>
               {runs.length === 0 ? (
-                <div className="card empty">Noch keine Fahrten auf dieser Strecke.</div>
+                <div className="card empty">Noch keine Fahrten auf dieser Straßen-Tour.</div>
               ) : (
                 <ul className="ez-list">
                   {runs.map((r) => (
@@ -231,10 +231,10 @@ export function StreckeDetail() {
               <p className="muted small">Antippen öffnet den Nachweis mit Karte und PDF.</p>
 
               {editing && (
-                <Modal title="Strecke bearbeiten" onClose={() => setEditing(false)}>
+                <Modal title="Straßen-Tour bearbeiten" onClose={() => setEditing(false)}>
                   <div className="ez">
                     <label className="field">
-                      Name der Strecke *
+                      Name der Straßen-Tour *
                       <input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />
                     </label>
                     <label className="field">
@@ -247,7 +247,7 @@ export function StreckeDetail() {
                         type="button"
                         className="btn ez-big"
                         disabled={busy}
-                        onClick={() => (name.trim() ? void save(route, { name, notes }) : setError('Bitte der Strecke einen Namen geben, z. B. „Gehweg Hauptstraße“.'))}
+                        onClick={() => (name.trim() ? void save(route, { name, notes }) : setError('Bitte der Straßen-Tour einen Namen geben, z. B. „Gehweg Hauptstraße“.'))}
                       >
                         {busy ? 'Speichern …' : 'Speichern'}
                       </button>
@@ -258,7 +258,7 @@ export function StreckeDetail() {
               {ask === 'reline' && (
                 <Modal title="Linie neu aufnehmen?" onClose={() => setAsk(null)} dirty={false}>
                   <p>
-                    Du fährst die Strecke einmal ab, danach ersetzt die neue Linie die alte. Bisherige Nachweise bleiben
+                    Du fährst die Tour einmal ab, danach ersetzt die neue Linie die alte. Bisherige Nachweise bleiben
                     unverändert.
                   </p>
                   <div className="ez-actions">
@@ -272,7 +272,7 @@ export function StreckeDetail() {
                 </Modal>
               )}
               {ask === 'gate' && (
-                <Modal title="Mehr Strecken mit Pro" onClose={() => setAsk(null)} dirty={false}>
+                <Modal title="Mehr Straßen-Touren mit Pro" onClose={() => setAsk(null)} dirty={false}>
                   <p>{FREE_ROUTES_TEXT}</p>
                   <div className="ez-actions">
                     <button type="button" className="btn ez-big" onClick={() => setAsk(null)}>

@@ -22,7 +22,7 @@ import { GratisFehler } from '../GratisHinweise';
 import { aufGratisAenderung, gratisArt } from '../gratisLage';
 
 export { FREE_ROUTES };
-export const FREE_ROUTES_TEXT = `Im Gratis-Paket ist 1 aktive Strecke möglich — mehr Strecken (Gehwege, Straßen, Radwege) gibt es mit Pro. ${PRO_HOW}`;
+export const FREE_ROUTES_TEXT = `Im Gratis-Paket ist 1 aktive Straßen-Tour möglich — mehr Straßen-Touren (Gehwege, Straßen, Radwege) gibt es mit Pro. ${PRO_HOW}`;
 
 export function Strecken() {
   const { be, userId, base, owner } = useEinsatz();
@@ -84,7 +84,7 @@ export function Strecken() {
 
   return (
     <div className="ez">
-      <h1>Strecken</h1>
+      <h1>Fahrten</h1>
       <p className="muted" style={{ marginTop: -6 }}>
         Für Gehwege, Straßen und Radwege: jede Räumfahrt mit Karte, Uhrzeit und gefahrenen Metern nachweisen.
       </p>
@@ -96,7 +96,7 @@ export function Strecken() {
             <b>{active.stoppedAt ? 'Fahrt noch nicht gespeichert' : 'Unterbrochene Aufzeichnung'}</b>
           </div>
           <p className="small">
-            {active.mode === 'plan' ? `Neue Strecke: ${active.planName ?? ''}` : (active.routeName ?? 'Freie Fahrt')} · Beginn{' '}
+            {active.mode === 'plan' ? `Neue Straßen-Tour: ${active.planName ?? ''}` : (active.routeName ?? 'Freie Fahrt')} · Beginn{' '}
             {fmtDateTime(active.startedAt)} · {fmtDistance(active.lengthM)}
           </p>
           <div className="ez-actions" style={{ marginTop: 8 }}>
@@ -197,7 +197,7 @@ export function Strecken() {
                 {owner && (
                   <button type="button" className="sr-route" style={{ font: 'inherit', textAlign: 'left', cursor: 'pointer' }} onClick={() => void newRoute(routes)}>
                     <span className="ez-prop-text">
-                      <b>Neue Strecke</b>
+                      <b>Neue Straßen-Tour</b>
                       <span className="muted">Bleibt als Vorlage – immer wieder fahren, Abdeckung in %</span>
                     </span>
                     <Plus className="i" aria-hidden />
@@ -209,7 +209,7 @@ export function Strecken() {
                 <div className="ez-day">
                   {doneCount === act.length ? (
                     <span className="ez-day-done">
-                      <Check className="i" aria-hidden /> Alle Strecken gefahren
+                      <Check className="i" aria-hidden /> Alle Straßen-Touren gefahren
                     </span>
                   ) : (
                     <span>
@@ -221,16 +221,16 @@ export function Strecken() {
               )}
               {act.length === 0 && (
                 <div className="card empty">
-                  Noch keine gespeicherte Strecke. Die Strecke wird einmal abgefahren und gespeichert — danach weist du
+                  Noch keine Straßen-Tour. Die Tour wird einmal abgefahren und gespeichert — danach weist du
                   jede Räumfahrt mit Karte, Uhrzeit und gefahrenen Metern nach.
-                  {!owner && ' Sobald dein Betrieb Strecken angelegt hat, siehst du sie hier.'}
+                  {!owner && ' Sobald dein Betrieb Straßen-Touren angelegt hat, siehst du sie hier.'}
                   {freeToday > 0 && ` Heute ${freeToday === 1 ? '1 freie Fahrt' : `${freeToday} freie Fahrten`} dokumentiert.`}
                 </div>
               )}
 
               {act.length >= 6 && (
                 <label className="ez-search">
-                  <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Strecke suchen" aria-label="Strecke suchen" style={{ paddingLeft: 14 }} />
+                  <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Straßen-Tour suchen" aria-label="Straßen-Tour suchen" style={{ paddingLeft: 14 }} />
                 </label>
               )}
               <ul className="ez-list">
@@ -247,7 +247,7 @@ export function Strecken() {
                               ? ` · Straßen-Tour · ${strassenWort(r.abschnitte!.length)}`
                               : r.source === 'objects'
                                 ? ` · Objekt-Tour (${r.property_ids?.length ?? 0} Objekte)`
-                                : ' · eigene Strecke'}
+                                : ' · 1 Straße'}
                           </span>
                         </span>
                         <span className="ez-prop-side">
@@ -270,11 +270,11 @@ export function Strecken() {
                   );
                 })}
               </ul>
-              {q && shown.length === 0 && <div className="card empty">Keine Strecke gefunden für „{query.trim()}“.</div>}
+              {q && shown.length === 0 && <div className="card empty">Keine Straßen-Tour gefunden für „{query.trim()}“.</div>}
 
               {owner && paused.length > 0 && (
                 <details className="ez-home">
-                  <summary>Pausierte Strecken ({paused.length})</summary>
+                  <summary>Pausierte Straßen-Touren ({paused.length})</summary>
                   <ul className="ez-list" style={{ marginTop: 10 }}>
                     {paused.map((r) => (
                       <li key={r.id}>
@@ -298,7 +298,7 @@ export function Strecken() {
       </LoadGuard>
 
       {gate && (
-        <Modal title={gate === 'unklar' ? 'Pro-Status wird geprüft' : 'Mehr Strecken mit Pro'} onClose={() => setGate(false)} dirty={false}>
+        <Modal title={gate === 'unklar' ? 'Pro-Status wird geprüft' : 'Mehr Straßen-Touren mit Pro'} onClose={() => setGate(false)} dirty={false}>
           <p>{gate === 'unklar' ? PRO_UNKLAR : FREE_ROUTES_TEXT}</p>
           <div className="ez-actions">
             <button type="button" className="btn ez-big" onClick={() => setGate(false)}>
@@ -362,13 +362,13 @@ function NeueStrecke({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
 
   const go = async () => {
     setError(null);
-    if (!name.trim()) return setError('Bitte der Strecke einen Namen geben, z. B. „Gehweg Hauptstraße“.');
+    if (!name.trim()) return setError('Bitte der Straßen-Tour einen Namen geben, z. B. „Gehweg Hauptstraße“.');
     if (how === 'drive') {
       const q = new URLSearchParams({ plan: '1', name: name.trim() });
       if (notes.trim()) q.set('notes', notes.trim());
       return navigate(`${base}/strecken/frei?${q.toString()}`);
     }
-    if (picked.length < 2) return setError('Bitte mindestens zwei Objekte in der Reihenfolge antippen, in der die Strecke gefahren wird.');
+    if (picked.length < 2) return setError('Bitte mindestens zwei Objekte in der Reihenfolge antippen, in der die Tour gefahren wird.');
     setBusy(true);
     try {
       await be.saveRoute({ id, org_id: orgId, name: name.trim(), notes: notes.trim() || null, path, source: 'objects', property_ids: picked, active: true });
@@ -376,7 +376,7 @@ function NeueStrecke({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
     } catch (e) {
       setError(
         isNetworkError(e)
-          ? 'Zum Speichern einer Strecke braucht es kurz Internet. Bitte bei Empfang erneut versuchen.'
+          ? 'Zum Speichern einer Straßen-Tour braucht es kurz Internet. Bitte bei Empfang erneut versuchen.'
           : istGratisGrenze(e) // Server-Grenze (zweites Gerät hat inzwischen eine Strecke aktiv)
             ? FREE_ROUTES_TEXT
             : `Nicht gespeichert: ${e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e)}`,
@@ -387,17 +387,17 @@ function NeueStrecke({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
   };
 
   return (
-    <Modal title="Neue Strecke" onClose={onClose}>
+    <Modal title="Neue Straßen-Tour" onClose={onClose}>
       <div className="ez">
         <label className="field">
-          Name der Strecke *
+          Name der Straßen-Tour *
           <input value={name} maxLength={120} placeholder="z. B. Gehweg Hauptstraße" onChange={(e) => setName(e.target.value)} />
         </label>
         <label className="field">
           Hinweis (optional)
           <input value={notes} maxLength={300} placeholder="z. B. beidseitig, inkl. Bushaltestelle" onChange={(e) => setNotes(e.target.value)} />
         </label>
-        <h2 className="ez-section" style={{ marginTop: 6 }}>Wie soll die Strecke angelegt werden?</h2>
+        <h2 className="ez-section" style={{ marginTop: 6 }}>Wie soll die Straßen-Tour angelegt werden?</h2>
         <div className="ez-chips" role="group" aria-label="Art">
           <button type="button" className={`ez-chip${how === 'drive' ? ' on' : ''}`} aria-pressed={how === 'drive'} onClick={() => setHow('drive')}>
             Einmal abfahren (empfohlen)
@@ -407,7 +407,7 @@ function NeueStrecke({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
           </button>
         </div>
         {how === 'drive' ? (
-          <p className="muted small">Du fährst die Strecke einmal ab — sie wird dabei genau aufgezeichnet. Tipp: Erst losfahren, wenn du am Anfang der Strecke stehst.</p>
+          <p className="muted small">Du fährst die Tour einmal ab — sie wird dabei genau aufgezeichnet. Tipp: Erst losfahren, wenn du am Anfang stehst. Im Browser zählt die ganze Fahrt als eine Straße; mehrere Straßen einzeln markieren („▶ Straße starten“) geht in der App.</p>
         ) : (
           <>
             <p className="muted small">Objekte in Fahrreihenfolge antippen. Die Linie verbindet sie zunächst gerade.</p>
@@ -444,7 +444,7 @@ function NeueStrecke({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
         {error && <div className="error-box">{error}</div>}
         <div className="ez-actions">
           <button type="button" className="btn ez-big" onClick={() => void go()} disabled={busy}>
-            {how === 'drive' ? 'Weiter zur Aufzeichnung' : busy ? 'Speichern …' : 'Strecke speichern'}
+            {how === 'drive' ? 'Weiter zur Aufzeichnung' : busy ? 'Speichern …' : 'Straßen-Tour speichern'}
           </button>
         </div>
       </div>

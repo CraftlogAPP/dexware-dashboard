@@ -113,7 +113,7 @@ function errorText(e: unknown): string {
   const m = String((e as { message?: string } | null)?.message ?? e ?? 'unbekannter Fehler');
   if (/row-level security|permission denied/i.test(m)) return 'Keine Berechtigung für diesen Betrieb (Mitgliedschaft entfernt?).';
   if (/track too long/i.test(m)) return 'Die Fahrt hat zu viele Punkte für den Server.';
-  if (/route not found/i.test(m)) return 'Die Strecke gibt es in diesem Betrieb nicht mehr.';
+  if (/route not found/i.test(m)) return 'Die Straßen-Tour gibt es in diesem Betrieb nicht mehr.';
   return m;
 }
 
