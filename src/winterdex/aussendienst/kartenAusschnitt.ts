@@ -97,3 +97,33 @@ export function meinStandort(): Promise<{ lat: number; lng: number } | 'verweige
     );
   });
 }
+
+/** Straßen-Touren zählen für den Ausschnitt nur so nah an den Objekten (km vom Median der Objekte) — wie die App. */
+export const TOUR_NAH_KM = 15;
+
+/**
+ * Punkte, die die Karte beim Öffnen zeigen soll (wie die App, lib/mapRegion kartenPunkte, 14.12.2026): Gibt es Objekte
+ * mit Standort, zählen nur sie und die Teile der Straßen-Touren in ihrer Nähe — eine Probe-Tour in einer anderen Stadt
+ * zieht die Karte nicht mehr weit heraus. Ohne Objekte zählen die Touren allein.
+ */
+export function kartenPunkte(
+  objekte: readonly (readonly [number, number])[],
+  touren: readonly (readonly [number, number])[],
+  nahKm = TOUR_NAH_KM,
+): (readonly [number, number])[] {
+  if (!objekte.length) return [...touren];
+  const median = (xs: number[]) => {
+    const a = xs.slice().sort((x, y) => x - y);
+    const m = a.length >> 1;
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  };
+  const mLat = median(objekte.map((p) => p[0]));
+  const mLng = median(objekte.map((p) => p[1]));
+  const kx = Math.cos((mLat * Math.PI) / 180);
+  const nah = touren.filter(([lat, lng]) => {
+    const dy = (lat - mLat) * 111.32;
+    const dx = (lng - mLng) * 111.32 * kx;
+    return dx * dx + dy * dy <= nahKm * nahKm;
+  });
+  return [...objekte, ...nah];
+}

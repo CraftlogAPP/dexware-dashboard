@@ -368,5 +368,18 @@ console.log('\n[6] Quelltext');
   check('Quellenangabe OpenStreetMap', /© OpenStreetMap-Mitwirkende \(ODbL\)/.test(ed));
 }
 
+{
+  console.log('\n[7] Außendienst-Karte: Ausschnitt nach Objekten, Touren nur in ihrer Nähe (wie die App, 14.12.)');
+  const K = await web('src/winterdex/aussendienst/kartenAusschnitt.ts');
+  const horn = [[48.6604, 15.65], [48.6612, 15.6541], [48.6598, 15.6577]];
+  const imOrt = [[48.662, 15.651], [48.665, 15.66]];
+  const graz = [[47.07, 15.44], [47.071, 15.445]];
+  const kp = K.kartenPunkte(horn, [...imOrt, ...graz]);
+  check('Probe-Tour in Graz zählt nicht, Tour im Ort schon', kp.length === 5 && !kp.some((p) => p[0] < 48), kp);
+  check('ohne Objekte: Touren allein', K.kartenPunkte([], graz).length === 2);
+  const karte = lies('src/winterdex/aussendienst/Karte.tsx');
+  check('Karte nimmt kartenPunkte für „Alle“', /const allBox = boxOf\(\s*kartenPunkte\(/.test(karte));
+}
+
 console.log(`\n${ok} ok, ${fail} Fehler`);
 process.exit(fail ? 1 : 0);

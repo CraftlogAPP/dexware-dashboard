@@ -28,6 +28,7 @@ import {
   STRASSE_ZOOM,
   boxKey,
   boxOf,
+  kartenPunkte,
   landAusZeitzone,
   meinStandort,
   naechsterFilter,
@@ -118,10 +119,13 @@ function MapView({ data, base }: { data: MapData; base: string }) {
   const offenePunkte = placed.filter((p) => !data.doneAt.has(p.id));
   const erledigtePunkte = placed.filter((p) => data.doneAt.has(p.id));
 
-  const allBox = boxOf([
-    ...placed.map((p) => [p.lat, p.lng] as const),
-    ...data.routes.flatMap((r) => (r.path ?? []).map(([lat, lng]) => [lat, lng] as const)),
-  ]);
+  // Objekte zuerst, Straßen-Touren nur in ihrer Nähe (wie die App, kartenAusschnitt kartenPunkte)
+  const allBox = boxOf(
+    kartenPunkte(
+      placed.map((p) => [p.lat, p.lng] as const),
+      data.routes.flatMap((r) => (r.path ?? []).map(([lat, lng]) => [lat, lng] as const)),
+    ),
+  );
   const boxFuer = (f: KartenFilter): Box | null =>
     f === 'offen' ? boxOf(offenePunkte.map((p) => [p.lat, p.lng] as const)) : f === 'erledigt' ? boxOf(erledigtePunkte.map((p) => [p.lat, p.lng] as const)) : allBox;
   const keyFuer = (f: KartenFilter) => `${f}|${boxKey(boxFuer(f) ?? allBox)}|${start ? 'start' : ''}`;
