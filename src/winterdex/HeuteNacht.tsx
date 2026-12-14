@@ -545,7 +545,7 @@ function Tipp({ s, tz, i, n, arten }: { s: HnSpalte; tz: string; i: number; n: n
  * mit Kernsatz und das Glätte-Band (Farbe + Höhe je Stunde), zuletzt die Legende (breit voll, schmal kompakt). Maus über
  * einer Spalte (bzw. Tippen) zeigt deren Werte; die ganze Spalte ist dabei leicht hinterlegt.
  */
-function Spalten({ spalten, stunden, tz, art, jetzt, kern, glaette }: { spalten: HnSpalte[]; stunden: HnStunde[]; tz: string; art: 'breit' | 'schmal'; jetzt: number; kern: string | null; glaette: HnGlaette | null }) {
+function Spalten({ spalten, stunden, tz, art, jetzt, kern, glaette, unguenstig }: { spalten: HnSpalte[]; stunden: HnStunde[]; tz: string; art: 'breit' | 'schmal'; jetzt: number; kern: string | null; glaette: HnGlaette | null; unguenstig: boolean }) {
   const trocken = alleTrocken(spalten);
   const menge = mitMenge(spalten);
   const n = spalten.reduce((a, s) => a + s.dauer, 0);
@@ -555,7 +555,9 @@ function Spalten({ spalten, stunden, tz, art, jetzt, kern, glaette }: { spalten:
   const raster = { gridTemplateColumns: `repeat(${spalten.length}, minmax(0, 1fr))` };
   return (
     <div className={`hn-zeit hn-${art}`} aria-hidden="true">
-      <p className="hn-zeit-titel">{`Nächste ${n} Std.${trocken ? ' ohne Niederschlag' : ''}`}</p>
+      {/* Wie die App (lib/heuteNacht streifenAnsicht): bei mehreren Orten zeigt die Leiste den ungünstigsten (14.12.2026: sonst
+          wirkt der Wert neben der Wetter-App am Handy-Standort „falsch“) */}
+      <p className="hn-zeit-titel">{`Nächste ${n} Std.${trocken ? ' ohne Niederschlag' : ''}${unguenstig ? ' · ungünstigster Ort' : ''}`}</p>
       <div className="hn-raster" onPointerLeave={(e) => e.pointerType === 'mouse' && setTipp(null)}>
         <div className="hn-streifen" style={raster}>
           {spalten.map((s, i) => {
@@ -952,8 +954,8 @@ export function HeuteNachtKarte({
           {/* alles unbekannt → keine Zeitleiste (nie „? ? ? ?“), der Rest der Karte bleibt */}
           {auf && !leer && (
             <div className="hn-streifen-rahmen" role="img" aria-label={`${vorleseSatz(d, jetzt, tz, offlineSeit ?? jetzt)}${kern ? ` ${kern}.` : ''}`}>
-              <Spalten spalten={breit} stunden={d.stunden} tz={tz} art="breit" jetzt={jetzt} kern={kern} glaette={d.glaette} />
-              <Spalten spalten={schmal} stunden={d.stunden} tz={tz} art="schmal" jetzt={jetzt} kern={kern} glaette={d.glaette} />
+              <Spalten spalten={breit} stunden={d.stunden} tz={tz} art="breit" jetzt={jetzt} kern={kern} glaette={d.glaette} unguenstig={!!d.lage.betroffen_orte && (d.gebiet.spanne_km ?? 0) >= 10} />
+              <Spalten spalten={schmal} stunden={d.stunden} tz={tz} art="schmal" jetzt={jetzt} kern={kern} glaette={d.glaette} unguenstig={!!d.lage.betroffen_orte && (d.gebiet.spanne_km ?? 0) >= 10} />
             </div>
           )}
           <ul className="hn-infos">

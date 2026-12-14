@@ -45,7 +45,7 @@ export function RouteSketch({
   const c = ROUTE_COLORS;
   const p = firstPoint(plan, track);
   const items: ReactNode[] = [];
-  if (s.plan) items.push(<span key="p"><i style={{ background: c.plan }} /> Strecken-Vorlage</span>);
+  if (s.plan) items.push(<span key="p"><i style={{ background: c.plan }} /> Tour-Vorlage</span>);
   if (s.track.length) items.push(<span key="t"><i style={{ background: c.track }} /> gefahren (GPS)</span>);
   if (s.missed.length) items.push(<span key="m"><i style={{ background: c.missed }} /> nicht befahren</span>);
   if (s.marks.length) items.push(<span key="z">● 09:45 = Uhrzeit dort</span>);

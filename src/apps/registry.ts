@@ -290,7 +290,7 @@ export const APPS: AppConfig[] = [
     teamNeedsPro: true,
     // Web-Kauf (Paddle über RevenueCat-Kauf-Link). link leer = Kacheln bleiben unsichtbar. Erst den LIVE-Link eintragen
     // (nie den Test-Link) — Anleitung: dexware-suite/vertrieb/web-checkout/README.md
-    webCheckoutLead: 'Unbegrenzt Objekte und Strecken, PDF ohne Wasserzeichen, Team bis 20 Mitarbeiter',
+    webCheckoutLead: 'Unbegrenzt Objekte und Straßen-Touren, PDF ohne Wasserzeichen, Team bis 20 Mitarbeiter',
     // Kauf direkt im Dashboard (Weg A): LIVE seit 26.11.2026 (Alex-Go). rcKey leer = AUS (Kacheln oben ausgegraut wie früher;
     // Rückweg: docs/paddle-kasse.md). live: öffentlicher RevenueCat-Schlüssel (pdl_…) von „winterdex (Paddle Live)“
     // appfab6fe9468, Angebot web_pro_live (Neukundenpreise 19,99 € / Monat, 69,99 € / Jahr).

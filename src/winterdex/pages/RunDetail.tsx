@@ -150,7 +150,7 @@ export function RunView({
   return (
     <>
       <p className="small" style={{ marginBottom: 4 }}>
-        {run.route_id ? <Link to={`../strecken/${run.route_id}`}>← {name}</Link> : <Link to="../strecken">← Alle Strecken</Link>}
+        {run.route_id ? <Link to={`../strecken/${run.route_id}`}>← {name}</Link> : <Link to="../strecken">← Alle Fahrten</Link>}
       </p>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <h1 style={{ marginBottom: 0 }}>
@@ -172,7 +172,7 @@ export function RunView({
         <div className="kpi">
           <div className="kpi-label">Gefahren (GPS)</div>
           <div className="kpi-value">{fmtDistance(run.track_length_m)}</div>
-          <div className="kpi-sub">vom Server berechnet</div>
+          <div className="kpi-sub">von WinterDex berechnet</div>
         </div>
         <div className="kpi">
           <div className="kpi-label">Dauer</div>

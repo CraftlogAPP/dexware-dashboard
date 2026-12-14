@@ -13,7 +13,7 @@ import { betriebstyp, JAHRESNACHWEIS_PFAD, kacheln, KOMMUNAL_LINK, UEBERNAHME_PF
 const KACHEL: Record<BrueckenApp, { titel: string; text: string; zusatz?: string }> = {
   objektdex: {
     titel: 'Hausbetreuung, Grünpflege, Reinigung',
-    text: 'Leistungen mit Turnus abhaken, Fotos, Mängel, PDF mit Soll/Ist für den Auftraggeber. Kehr- und Mährunden funktionieren wie deine Strecken.',
+    text: 'Leistungen mit Turnus abhaken, Fotos, Mängel, PDF mit Soll/Ist für den Auftraggeber. Kehr- und Mährunden funktionieren wie deine Straßen-Touren.',
   },
   spieldex: {
     titel: 'Spielplätze kontrollieren',
@@ -85,7 +85,7 @@ export function NachDemWinterInhalt({
               </p>
               {id === 'objektdex' && inhaber && (
                 <p className="small" style={{ flex: 'none' }}>
-                  Deine Objekte und Strecken übernimmst du danach mit einem Klick: <Link to={UEBERNAHME_PFAD}>Aus WinterDex übernehmen</Link>
+                  Deine Objekte und Straßen-Touren übernimmst du danach mit einem Klick: <Link to={UEBERNAHME_PFAD}>Aus WinterDex übernehmen</Link>
                 </p>
               )}
               {id === 'objektdex' && (inhaber || verwalter) && (
@@ -103,7 +103,7 @@ export function NachDemWinterInhalt({
         })}
       </div>
       <p className="muted small" style={{ marginTop: 18, maxWidth: 760 }}>
-        Tipp: Objekte und Strecken, die du im Sommer nicht brauchst, pausieren — im Herbst mit einem Klick wieder aktiv.
+        Tipp: Objekte und Straßen-Touren, die du im Sommer nicht brauchst, pausieren — im Herbst mit einem Klick wieder aktiv.
       </p>
       {typ === 'gemeinde' && (
         <div className="info-box" style={{ maxWidth: 760 }}>

@@ -96,7 +96,7 @@ export function Properties() {
               className="btn ghost"
               disabled={planBusy}
               onClick={() => void planErstellen()}
-              title="Objekte, Räumzeiten, Reihenfolge, Zuständige, Strecken, Team und Streumittel als PDF — Stand heute"
+              title="Objekte, Räumzeiten, Reihenfolge, Zuständige, Straßen-Touren, Team und Streumittel als PDF — Stand heute"
             >
               <FileDown className="i" aria-hidden /> {planBusy ? 'Plan wird erstellt …' : 'Winterdienst-Plan (PDF)'}
             </button>

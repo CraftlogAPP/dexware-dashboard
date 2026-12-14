@@ -59,7 +59,7 @@ export function GratisBanner({ aboUrl }: { aboUrl: string }) {
                 )}
                 {inhalt.streckeWaehlen && (
                   <button type="button" className={`btn small${inhalt.objekteWaehlen ? ' ghost' : ''}`} onClick={() => setDialog('strecken')}>
-                    Strecke wählen
+                    Straßen-Tour wählen
                   </button>
                 )}
                 <Link className="btn small ghost" to={aboUrl}>
@@ -116,7 +116,7 @@ export function GratisFehler({
           {owner ? (
             <>
               <button type="button" className="btn small" onClick={() => setOffen(true)}>
-                {tausch ? (objekte ? 'Objekt tauschen' : 'Strecke tauschen') : objekte ? 'Objekte wählen' : 'Strecke wählen'}
+                {tausch ? (objekte ? 'Objekt tauschen' : 'Straßen-Tour tauschen') : objekte ? 'Objekte wählen' : 'Straßen-Tour wählen'}
               </button>
               <Link className="btn small ghost" to={aboUrl}>
                 Pro holen
@@ -242,7 +242,7 @@ export function GratisAuswahl({
     }
   }
 
-  const wort = art === 'objekte' ? { titel: 'Deine 2 Objekte wählen', n: '2 Objekte', rest: 'übrigen Objekte' } : { titel: 'Deine Strecke wählen', n: '1 Strecke', rest: 'übrigen Strecken' };
+  const wort = art === 'objekte' ? { titel: 'Deine 2 Objekte wählen', n: '2 Objekte', rest: 'übrigen Objekte' } : { titel: 'Deine Straßen-Tour wählen', n: '1 Straßen-Tour', rest: 'übrigen Straßen-Touren' };
   return (
     <Modal title={wort.titel} onClose={onClose} dirty={false}>
       <p>

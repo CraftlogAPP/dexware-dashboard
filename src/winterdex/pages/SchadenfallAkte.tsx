@@ -109,7 +109,7 @@ export function SchadenfallAkteInhalt({ org, api, jetzt = Date.now() }: { org: P
               {busy ? 'Lade Daten & Fotos …' : <><FileDown className="i" aria-hidden /> Akte erstellen (PDF)</>}
             </button>
             <p className="muted small" style={{ marginTop: 10 }}>
-              Uhrzeit in Ortszeit des Betriebs ({tz}). Stundenwerte des Wetters bewahrt der Server 35 Tage auf, Tageswerte und
+              Uhrzeit in Ortszeit des Betriebs ({tz}). Stundenwerte des Wetters bewahrt WinterDex 35 Tage auf, Tageswerte und
               Warnungen vier Winter, Mitteilungen 13 Monate.
             </p>
           </div>

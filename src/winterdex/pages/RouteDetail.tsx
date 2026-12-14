@@ -46,7 +46,7 @@ export function RouteDetail() {
 
   const state = useAsync<{ route: Route; last: Run | null; lastStrassen: StrassenStand | null }>(async () => {
     const route = await fetchRoute(client, id!);
-    if (!route) throw new Error('Diese Strecke wurde nicht gefunden.');
+    if (!route) throw new Error('Diese Straßen-Tour wurde nicht gefunden.');
     // Letzte gültige Fahrt mit Spur für die Karte (grün über grau) — mit Uhrzeiten und Straßenverlauf wie im Fahrt-Detail.
     const recent = await fetchRuns(client, { routeId: route.id, limit: 20 });
     const lastMeta = recent.find((r) => !r.canceled);
@@ -107,7 +107,7 @@ export function RouteDetail() {
     const period = checkPeriod(from, to);
     await requirePro(client);
     const runs = await fetchRuns(client, { all: true, routeId: route.id, from: parseLocalDate(from), to: parseLocalDate(to) });
-    if (runs.length === 0) throw new ExportNotice('Im gewählten Zeitraum gibt es keine Fahrten auf dieser Strecke.');
+    if (runs.length === 0) throw new ExportNotice('Im gewählten Zeitraum gibt es keine Fahrten dieser Straßen-Tour.');
     const wetter = wetterMap(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id), 20000));
     await saveSheets(
       `WinterDex_Fahrten_${route.name}_${period.from}_bis_${period.to}`,
@@ -121,7 +121,7 @@ export function RouteDetail() {
       {({ route, last }) => (
         <>
           <p className="small" style={{ marginBottom: 4 }}>
-            <Link to="../strecken">← Alle Strecken</Link>
+            <Link to="../strecken">← Alle Fahrten</Link>
           </p>
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <h1 style={{ marginBottom: 0 }}>{route.name}</h1>
@@ -163,7 +163,7 @@ export function RouteDetail() {
                 Grün = letzte Fahrt (<Link to={`../strecken/fahrten/${last.id}`}>{fmtDateTime(last.started_at, tz)}</Link>), rot = dabei nicht befahren.
               </>
             ) : (
-              'Noch keine Fahrt auf dieser Strecke.'
+              'Noch keine Fahrt dieser Straßen-Tour.'
             )}
           </p>
 
@@ -208,7 +208,7 @@ export function RouteDetail() {
               )}
               <ExcelButton
                 onExport={() => exportExcel(route)}
-                title="Fahrten dieser Strecke im Zeitraum als Excel-Datei: Kilometer, Stunden, Abdeckung (Pro)"
+                title="Fahrten dieser Straßen-Tour im Zeitraum als Excel-Datei: Kilometer, Stunden, Abdeckung (Pro)"
               />
             </div>
             {printErr && <div className="error-box" style={{ marginTop: 10 }}>{printErr}</div>}

@@ -203,7 +203,7 @@ function ModeSwitch() {
       <Monitor className="i" aria-hidden /> Dashboard
     </Link>
   ) : (
-    <Link className="btn small mode-field" to={`/app/${app.id}/aussendienst`} title="Handy-Ansicht: Einsatz erfassen und Strecke fahren">
+    <Link className="btn small mode-field" to={`/app/${app.id}/aussendienst`} title="Handy-Ansicht: Einsatz erfassen und Straßen-Tour fahren">
       <Truck className="i" aria-hidden /> Außendienst
     </Link>
   );

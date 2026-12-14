@@ -86,8 +86,8 @@ export function Routes() {
       <>
         <h1>Fahrten</h1>
         <div className="info-box">
-          Der Strecken-Nachweis ist in deinem WinterDex noch nicht eingerichtet. Sobald die App aktualisiert ist und die erste
-          Strecke angelegt wurde, erscheint hier alles live.
+          Der Fahrten-Nachweis ist in deinem WinterDex noch nicht eingerichtet. Sobald die App aktualisiert ist und die erste
+          Straßen-Tour angelegt wurde, erscheint hier alles live.
         </div>
       </>
     );
@@ -97,7 +97,7 @@ export function Routes() {
     <>
       <h1>Fahrten</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Gehwege, Straßen und Radwege, die per GPS abgefahren werden. Länge und Abdeckung berechnet der Server — unveränderlich
+        Gehwege, Straßen und Radwege, die per GPS abgefahren werden. Länge und Abdeckung berechnet WinterDex selbst — unveränderlich
         mit Prüfcode, Stornos sind gekennzeichnet.
       </p>
 
@@ -247,7 +247,7 @@ export function Routes() {
               <div className="card" style={{ marginBottom: 16 }}>
                 <div className="row" style={{ alignItems: 'flex-end' }}>
                   <label className="field" style={{ flex: 2, minWidth: 200, marginBottom: 0 }}>
-                    Strecke
+                    Straßen-Tour
                     <select value={routeId} onChange={(e) => setRouteId(e.target.value)}>
                       <option value="">Alle Fahrten</option>
                       {routes.map((r) => (
@@ -268,7 +268,7 @@ export function Routes() {
                   </label>
                   <ExcelButton
                     onExport={() => exportExcel(routes)}
-                    title="Alle Fahrten der Auswahl als Excel-Datei: Kilometer, Stunden und Abdeckung, mit Summen je Strecke (Pro)"
+                    title="Alle Fahrten der Auswahl als Excel-Datei: Kilometer, Stunden und Abdeckung, mit Summen je Straßen-Tour (Pro)"
                   />
                 </div>
               </div>
@@ -296,7 +296,7 @@ export function RunTable({ runs, linkPrefix, showRoute = true, limit }: { runs: 
           <thead>
             <tr>
               <th>Zeitpunkt</th>
-              {showRoute && <th>Strecke</th>}
+              {showRoute && <th>Straßen-Tour</th>}
               <th>Gefahren</th>
               <th>Abdeckung</th>
               <th>Maßnahme</th>
