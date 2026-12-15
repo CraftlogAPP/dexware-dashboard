@@ -12,7 +12,7 @@ import { listDrafts, type Draft } from '../store';
 import { Wartend } from './Wartend';
 
 export function Standorte() {
-  const { be, cfg, userId, base, owner, intervalDays, dueDate } = usePruef();
+  const { be, cfg, userId, base, verwaltet, intervalDays, dueDate } = usePruef();
   const state = useAsync(() => loadPruefData(be, cfg.appId, userId), [be, cfg.appId, userId]);
   useLiveRefresh([state.refresh], 60000);
   const { pending, sending, sendNow } = usePendingSync();
@@ -59,13 +59,13 @@ export function Standorte() {
             return (
               <div className="card empty">
                 Noch keine aktiven {S.many}.{' '}
-                {owner ? (
+                {verwaltet ? (
                   <>
                     Lege zuerst unter <Link to={`${base}/${sitesPathOf(cfg)}`}>{S.many} verwalten</Link> {S.many} und {U.many} an —
                     danach kannst du hier prüfen.
                   </>
                 ) : (
-                  <>Bitte den Inhaber bitten, {S.many} und {U.many} anzulegen.</>
+                  <>Bitte den Inhaber oder einen Verwalter bitten, {S.many} und {U.many} anzulegen.</>
                 )}
               </div>
             );

@@ -4,14 +4,14 @@
 // grünen Bereich ist. Getestet in tests/leerzustaende.test.mjs.
 import { DUE_SOON_DAYS } from './due';
 
-/** Leere Orts-Liste (Standorte, Baustellen, Lager, Spielplätze, Objekte) — Inhaber bekommt den Weg, Mitglieder wissen, wer anlegt. */
+/** Leere Orts-Liste (Standorte, Baustellen, Lager, Spielplätze, Objekte) — Inhaber und Verwalter bekommen den Weg, Mitarbeiter wissen, wer anlegt. */
 export function OrteLeer({
   plural,
   ersten,
   knopf,
   importKnopf,
   appName,
-  isOwner,
+  verwaltet,
   kannImport,
 }: {
   /** „Standorte“ */
@@ -23,18 +23,19 @@ export function OrteLeer({
   /** Text des Import-Knopfs, z. B. „Leitern importieren“ */
   importKnopf?: string;
   appName: string;
-  isOwner: boolean;
+  /** Inhaber oder Verwalter (legen Orte und Einheiten an) */
+  verwaltet: boolean;
   kannImport?: boolean;
 }) {
   return (
     <div className="card empty">
-      {isOwner ? (
+      {verwaltet ? (
         <>
           Noch keine {plural}. Leg {ersten} oben mit „{knopf}“ an — oder in der {appName}-App.
           {kannImport && importKnopf ? <> Schon eine Liste? „{importKnopf}“ übernimmt sie aus Excel oder CSV.</> : null}
         </>
       ) : (
-        <>Noch keine {plural}. {plural} legt der Inhaber an — in der {appName}-App oder hier im Dashboard.</>
+        <>Noch keine {plural}. {plural} legen der Inhaber und die Verwalter an — in der {appName}-App oder hier im Dashboard.</>
       )}
     </div>
   );

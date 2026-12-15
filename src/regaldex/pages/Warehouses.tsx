@@ -4,6 +4,7 @@ import { FileUp } from 'lucide-react';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { ExcelButton } from '../../components/ExcelButton';
 import { useOrg } from '../../components/OrgContext';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { Modal } from '../../components/form';
 import { fmtDateTime } from '../../lib/format';
@@ -60,11 +61,13 @@ export function Warehouses() {
   }, [client]);
 
   const { data: org } = useOrg();
-  // Orte und Einheiten anlegen/ändern darf nur der Inhaber (RLS user_owner_org_ids — auch nicht der Verwalter)
-  const isOwner = org?.role === 'owner';
-  // Import nur für den Inhaber (Server-Regel: Orte und Bestand legt nur er an) und nicht in „Vor Ort“ (Handy)
+  // Orte und Einheiten anlegen/ändern dürfen Inhaber und Verwalter (RLS über user_manager_org_ids, seit
+  // NACHTRAG-VERWALTER-OBJEKTE-2026-12-12); Pro holen nur der Inhaber — Verwalter lesen „Pro bucht der Inhaber“
+  const verwaltet = isOwnerOrAdmin(org?.role);
+  const inhaber = org?.role === 'owner';
+  // Import für Inhaber und Verwalter (Server-Regel: Orte und Bestand legen nur sie an) und nicht in „Vor Ort“ (Handy)
   const inVorOrt = useContext(PruefCtx) !== null;
-  const canImport = org?.role === 'owner' && !inVorOrt;
+  const canImport = verwaltet && !inVorOrt;
   /** Prüfbuch-Übersicht als Excel — frisch und vollständig geladen (alle Orte, Bestand, letzte Inspektionen, offene Schäden). */
   async function exportExcel() {
     if (!org) throw new Error('Betrieb nicht geladen.');
@@ -94,7 +97,7 @@ export function Warehouses() {
               <FileUp className="i" aria-hidden /> Lager importieren
             </Link>
           )}
-          {isOwner && (
+          {verwaltet && (
             <button className="btn" onClick={() => void onAdd()} disabled={checking}>
               ＋ Lager anlegen
             </button>
@@ -108,7 +111,7 @@ export function Warehouses() {
       <LoadGuard state={state}>
         {({ warehouses, lastByWh, openDamages }) =>
           warehouses.length === 0 ? (
-            <OrteLeer plural="Lager" ersten="das erste" knopf="＋ Lager anlegen" importKnopf="Lager importieren" appName="RegalDex" isOwner={isOwner} kannImport={canImport} />
+            <OrteLeer plural="Lager" ersten="das erste" knopf="＋ Lager anlegen" importKnopf="Lager importieren" appName="RegalDex" verwaltet={verwaltet} kannImport={canImport} />
           ) : (
             <div className="table-wrap">
               <table>
@@ -150,7 +153,7 @@ export function Warehouses() {
                           <StatusBadge active={w.active} inaktiv="stillgelegt" />
                         </td>
                         <td>
-                          {isOwner && (
+                          {verwaltet && (
                             <button className="btn ghost small" onClick={() => setEditing(w)}>
                               Bearbeiten
                             </button>
@@ -168,11 +171,13 @@ export function Warehouses() {
 
       {gate && (
         <Modal title="Mehr Lager mit Pro" onClose={() => setGate(false)} dirty={false}>
-          <p>{siteGateText(REGALDEX_VOR_ORT)}</p>
+          <p>{siteGateText(REGALDEX_VOR_ORT, inhaber)}</p>
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
-            <Link className="btn ghost" to="../abo">
-              Abo ansehen
-            </Link>
+            {inhaber && (
+              <Link className="btn ghost" to="../abo">
+                Abo ansehen
+              </Link>
+            )}
             <button type="button" className="btn" onClick={() => setGate(false)}>
               Verstanden
             </button>

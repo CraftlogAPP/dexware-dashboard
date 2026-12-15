@@ -81,15 +81,21 @@ export function zeigeGrenzFehler(e: unknown): void {
   window.alert(e instanceof Error ? e.message : String(e));
 }
 
-/** Hinweistext an der Gratis-Grenze der Orte, z. B. „Im Gratis-Paket ist 1 aktives Lager möglich …“. */
-export function siteGateText(cfg: PruefConfig): string {
+/** Wer nicht Inhaber ist (Verwalter), liest statt des Kauf-Wegs diesen Satz — Pro bucht nur der Inhaber (12.12.2026). */
+export const PRO_BUCHT_INHABER = 'Pro bucht der Inhaber des Betriebs.';
+
+/**
+ * Hinweistext an der Gratis-Grenze der Orte, z. B. „Im Gratis-Paket ist 1 aktives Lager möglich …“. `inhaber` = false
+ * (Verwalter): statt „Pro schließt du hier … ab“ der Satz „Pro bucht der Inhaber des Betriebs.“
+ */
+export function siteGateText(cfg: PruefConfig, inhaber = true): string {
   const n = cfg.freeSites ?? 1;
   const S = cfg.labels.site;
   const w = cfg.labels.freeSites ?? { one: `${S.one} (aktiv)`, many: `${S.many} (aktiv)`, inactive: 'stillgelegte' };
-  return `Im Gratis-Paket ${n === 1 ? `ist 1 ${w.one}` : `sind ${n} ${w.many}`} möglich (${w.inactive} zählen nicht) — unbegrenzt viele gibt es mit Pro. ${cfg.proHow}`;
+  return `Im Gratis-Paket ${n === 1 ? `ist 1 ${w.one}` : `sind ${n} ${w.many}`} möglich (${w.inactive} zählen nicht) — unbegrenzt viele gibt es mit Pro. ${inhaber ? cfg.proHow : PRO_BUCHT_INHABER}`;
 }
 
-/** Hinweistext an der Gratis-Grenze. */
-export function gateText(cfg: PruefConfig): string {
-  return `Im Gratis-Paket sind ${cfg.freeUnits} ${cfg.labels.unit.many} im Bestand möglich (${cfg.labels.freeUnitsNote ?? 'außer Betrieb genommene zählen nicht'}) — unbegrenzt viele gibt es mit Pro. ${cfg.proHow}`;
+/** Hinweistext an der Gratis-Grenze (`inhaber` wie bei siteGateText). */
+export function gateText(cfg: PruefConfig, inhaber = true): string {
+  return `Im Gratis-Paket sind ${cfg.freeUnits} ${cfg.labels.unit.many} im Bestand möglich (${cfg.labels.freeUnitsNote ?? 'außer Betrieb genommene zählen nicht'}) — unbegrenzt viele gibt es mit Pro. ${inhaber ? cfg.proHow : PRO_BUCHT_INHABER}`;
 }

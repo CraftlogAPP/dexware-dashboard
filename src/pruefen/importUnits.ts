@@ -668,6 +668,8 @@ export function unitImportAdapter<U extends { id: string; name: string }, S exte
   sb: SupabaseClient,
   org: Org,
   data: UnitImportData<U>,
+  /** false = Verwalter: Grenz-Texte nennen statt des Kauf-Wegs „Pro bucht der Inhaber des Betriebs.“ */
+  inhaber = true,
 ): ImportAdapter<UnitPayload<I>> {
   const { spec, api } = def;
   const { cfg } = spec;
@@ -713,7 +715,7 @@ export function unitImportAdapter<U extends { id: string; name: string }, S exte
         allowance === 0
           ? `Dein Betrieb hat die Gratis-Grenze schon erreicht (${plural(data.count, U.one, U.many)}) — angelegt wird jetzt nichts.`
           : `Angelegt ${allowance === 1 ? 'wird' : 'werden'} jetzt nur ${allowance === 1 ? 'die erste' : `die ersten ${allowance}`} der Auswahl.`
-      } ${gateText(cfg)}`,
+      } ${gateText(cfg, inhaber)}`,
     // Orts-Apps: die Grenze gilt für neue aktive Orte, nicht für Zeilen — Einheiten-Apps: allowance/limitText
     limitFor: !siteMode
       ? undefined
@@ -730,7 +732,7 @@ export function unitImportAdapter<U extends { id: string; name: string }, S exte
                     fin.units.some((u) => !u.row.payload!.onlySite && !u.newSite) ? ` ${U.many} an vorhandenen ${dativePlural(S.many)} werden angelegt.` : ''
                   }`
                 : `Angelegt ${sa === 1 ? 'wird' : 'werden'} jetzt nur ${sa === 1 ? `${G.erste} ${S.one}` : `die ersten ${sa} neuen ${S.many}`} mit ${sa === 1 ? G.sein : 'ihren'} ${dativePlural(U.many)}.`
-            } ${plural(fin.overLimit, noun.one, noun.many)} ${fin.overLimit === 1 ? 'entfällt' : 'entfallen'}. ${siteGateText(cfg)}`,
+            } ${plural(fin.overLimit, noun.one, noun.many)} ${fin.overLimit === 1 ? 'entfällt' : 'entfallen'}. ${siteGateText(cfg, inhaber)}`,
           };
         },
     template: () =>

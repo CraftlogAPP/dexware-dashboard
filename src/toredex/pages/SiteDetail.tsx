@@ -3,6 +3,7 @@ import { FileDown } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { FormDialog, Modal, orNull, s, type FormValues } from '../../components/form';
 import { fmtDateTime, gpsLabel } from '../../lib/format';
@@ -38,8 +39,10 @@ export function SiteDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
   const { data: org } = useOrg();
-  // Orte und Einheiten anlegen/ändern darf nur der Inhaber (RLS user_owner_org_ids — auch nicht der Verwalter)
-  const isOwner = org?.role === 'owner';
+  // Orte und Einheiten anlegen/ändern dürfen Inhaber und Verwalter (RLS über user_manager_org_ids, seit
+  // NACHTRAG-VERWALTER-OBJEKTE-2026-12-12); Pro holen nur der Inhaber — Verwalter lesen „Pro bucht der Inhaber“
+  const verwaltet = isOwnerOrAdmin(org?.role);
+  const inhaber = org?.role === 'owner';
   const [editingGate, setEditingGate] = useState<
     Gate | 'new' | null
   >(null);
@@ -78,7 +81,7 @@ export function SiteDetail() {
     // Neu anlegen zählt wie Wieder-in-Betrieb-Nehmen — beim Speichern erneut geprüft (Dialog lange offen, zweiter Tab),
     // seit NACHTRAG-PAYWALL-2026-11-25 lehnt auch der Server ab (dann derselbe Hinweis).
     const isNew = editingGate === 'new' && v.retired !== true;
-    if ((isNew || backInUse) && !(await unitGate(client, TOREDEX_VOR_ORT)).allowed) throw new Error(gateText(TOREDEX_VOR_ORT));
+    if ((isNew || backInUse) && !(await unitGate(client, TOREDEX_VOR_ORT)).allowed) throw new Error(gateText(TOREDEX_VOR_ORT, inhaber));
     await mitGrenzText(
       saveGate(
         client,
@@ -97,7 +100,7 @@ export function SiteDetail() {
         },
         editingGate === 'new' ? undefined : (editingGate ?? undefined),
       ),
-      gateText(TOREDEX_VOR_ORT),
+      gateText(TOREDEX_VOR_ORT, inhaber),
     );
     state.reload();
   }
@@ -118,7 +121,7 @@ export function SiteDetail() {
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                 <h1 style={{ marginBottom: 0 }}>{site.name}</h1>
-                {isOwner && (
+                {verwaltet && (
                   <button
                     className="btn ghost small"
                     onClick={() => setEditingSite(true)}
@@ -164,7 +167,7 @@ export function SiteDetail() {
 
             <div className="section-head">
               <h2>Tore ({gates.length})</h2>
-              {isOwner && (
+              {verwaltet && (
                 <button className="btn small" onClick={() => void onAddGate()} disabled={checking}>
                   ＋ Tor anlegen
                 </button>
@@ -204,7 +207,7 @@ export function SiteDetail() {
                           )}
                         </td>
                         <td>
-                          {isOwner && (
+                          {verwaltet && (
                             <button
                               className="btn ghost small"
                               onClick={() => setEditingGate(e)}
@@ -222,11 +225,13 @@ export function SiteDetail() {
 
             {gate && (
               <Modal title="Mehr Tore mit Pro" onClose={() => setGate(false)} dirty={false}>
-                <p>{gateText(TOREDEX_VOR_ORT)}</p>
+                <p>{gateText(TOREDEX_VOR_ORT, inhaber)}</p>
                 <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
-                  <Link className="btn ghost" to="../abo">
-                    Abo ansehen
-                  </Link>
+                  {inhaber && (
+                    <Link className="btn ghost" to="../abo">
+                      Abo ansehen
+                    </Link>
+                  )}
                   <button type="button" className="btn" onClick={() => setGate(false)}>
                     Verstanden
                   </button>

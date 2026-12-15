@@ -21,7 +21,7 @@ const BADGE: Record<UnitState, { cls: string; label: string }> = {
 
 export function Standort() {
   const { id } = useParams();
-  const { be, cfg, userId, base, owner, intervalDays, dueDate } = usePruef();
+  const { be, cfg, userId, base, verwaltet, intervalDays, dueDate } = usePruef();
   const state = useAsync(() => loadPruefData(be, cfg.appId, userId), [be, cfg.appId, userId]);
   useLiveRefresh([state.refresh], 60000);
   const { pending, sending, sendNow } = usePendingSync();
@@ -115,10 +115,10 @@ export function Standort() {
               {here.length === 0 ? (
                 <div className="card empty">
                   Hier sind noch keine {U.many} erfasst — geprüft wird immer je {U.full}.{' '}
-                  {owner ? (
+                  {verwaltet ? (
                     <Link to={`${base}/${sitesPathOf(cfg)}/${site.id}`}>{U.one} anlegen</Link>
                   ) : (
-                    <>Bitte den Inhaber bitten, die {U.many} anzulegen.</>
+                    <>Bitte den Inhaber oder einen Verwalter bitten, die {U.many} anzulegen.</>
                   )}
                 </div>
               ) : (
@@ -173,7 +173,7 @@ export function Standort() {
                       })}
                     </ul>
                   )}
-                  {owner && (
+                  {verwaltet && (
                     <p className="small" style={{ marginTop: 16 }}>
                       <Link to={`${base}/${sitesPathOf(cfg)}/${site.id}`}>{U.many} verwalten (anlegen, bearbeiten)</Link>
                     </p>

@@ -3,6 +3,7 @@ import { FileDown } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
 import { fmtDateTime, gpsLabel } from '../../lib/format';
@@ -37,8 +38,9 @@ export function SiteDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
   const { data: org } = useOrg();
-  // Orte und Einheiten anlegen/ändern darf nur der Inhaber (RLS user_owner_org_ids — auch nicht der Verwalter)
-  const isOwner = org?.role === 'owner';
+  // Orte und Einheiten anlegen/ändern dürfen Inhaber und Verwalter (RLS über user_manager_org_ids, seit
+  // NACHTRAG-VERWALTER-OBJEKTE-2026-12-12); Pro holen nur der Inhaber
+  const verwaltet = isOwnerOrAdmin(org?.role);
   const [editingScaffold, setEditingScaffold] = useState<Scaffold | 'new' | null>(null);
   const [editingSite, setEditingSite] = useState(false);
 
@@ -90,7 +92,7 @@ export function SiteDetail() {
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                 <h1 style={{ marginBottom: 0 }}>{site.name}</h1>
-                {isOwner && (
+                {verwaltet && (
                   <button
                     className="btn ghost small"
                     onClick={() => setEditingSite(true)}
@@ -136,7 +138,7 @@ export function SiteDetail() {
 
             <div className="section-head">
               <h2>Gerüste ({scaffolds.length})</h2>
-              {isOwner && (
+              {verwaltet && (
                 <button className="btn small" onClick={() => setEditingScaffold('new')}>
                   ＋ Gerüst anlegen
                 </button>
@@ -178,7 +180,7 @@ export function SiteDetail() {
                           )}
                         </td>
                         <td>
-                          {isOwner && (
+                          {verwaltet && (
                             <button
                               className="btn ghost small"
                               onClick={() => setEditingScaffold(sc)}

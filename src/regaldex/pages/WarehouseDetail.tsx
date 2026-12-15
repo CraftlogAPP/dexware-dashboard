@@ -3,6 +3,7 @@ import { FileDown } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
 import { fmtDateTime, gpsLabel } from '../../lib/format';
@@ -29,8 +30,9 @@ export function WarehouseDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
   const { data: org } = useOrg();
-  // Orte und Einheiten anlegen/ändern darf nur der Inhaber (RLS user_owner_org_ids — auch nicht der Verwalter)
-  const isOwner = org?.role === 'owner';
+  // Orte und Einheiten anlegen/ändern dürfen Inhaber und Verwalter (RLS über user_manager_org_ids, seit
+  // NACHTRAG-VERWALTER-OBJEKTE-2026-12-12); Pro holen nur der Inhaber
+  const verwaltet = isOwnerOrAdmin(org?.role);
   const [editingRack, setEditingRack] = useState<Rack | 'new' | null>(null);
   const [editingWh, setEditingWh] = useState(false);
 
@@ -81,7 +83,7 @@ export function WarehouseDetail() {
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                 <h1 style={{ marginBottom: 0 }}>{warehouse.name}</h1>
-                {isOwner && (
+                {verwaltet && (
                   <button className="btn ghost small" onClick={() => setEditingWh(true)}>
                     Lager bearbeiten
                   </button>
@@ -126,7 +128,7 @@ export function WarehouseDetail() {
 
             <div className="section-head">
               <h2>Regal-Inventar ({racks.length})</h2>
-              {isOwner && (
+              {verwaltet && (
                 <button className="btn small" onClick={() => setEditingRack('new')}>
                   ＋ Regalzeile anlegen
                 </button>
@@ -166,7 +168,7 @@ export function WarehouseDetail() {
                           )}
                         </td>
                         <td>
-                          {isOwner && (
+                          {verwaltet && (
                             <button
                               className="btn ghost small"
                               onClick={() => setEditingRack(r)}

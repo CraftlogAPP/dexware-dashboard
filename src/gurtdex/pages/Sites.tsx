@@ -4,6 +4,7 @@ import { FileUp } from 'lucide-react';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { ExcelButton } from '../../components/ExcelButton';
 import { useOrg } from '../../components/OrgContext';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { fmtDateTime } from '../../lib/format';
 import { PruefCtx } from '../../pruefen/context';
@@ -43,11 +44,12 @@ export function Sites() {
   }, [client]);
 
   const { data: org } = useOrg();
-  // Orte und Einheiten anlegen/ändern darf nur der Inhaber (RLS user_owner_org_ids — auch nicht der Verwalter)
-  const isOwner = org?.role === 'owner';
-  // Import nur für den Inhaber (Server-Regel: Standorte und Bestand legt nur er an) und nicht in „Vor Ort“ (Handy)
+  // Orte und Einheiten anlegen/ändern dürfen Inhaber und Verwalter (RLS über user_manager_org_ids, seit
+  // NACHTRAG-VERWALTER-OBJEKTE-2026-12-12); Pro holen nur der Inhaber
+  const verwaltet = isOwnerOrAdmin(org?.role);
+  // Import für Inhaber und Verwalter (Server-Regel: Standorte und Bestand legen nur sie an) und nicht in „Vor Ort“ (Handy)
   const inVorOrt = useContext(PruefCtx) !== null;
-  const canImport = org?.role === 'owner' && !inVorOrt;
+  const canImport = verwaltet && !inVorOrt;
   /** Prüfbuch-Übersicht als Excel — frisch und vollständig geladen (ganzer Bestand, letzte Prüfungen, offene Mängel). */
   async function exportExcel() {
     if (!org) throw new Error('Betrieb nicht geladen.');
@@ -77,7 +79,7 @@ export function Sites() {
               <FileUp className="i" aria-hidden /> PSA-Artikel importieren
             </Link>
           )}
-          {isOwner && (
+          {verwaltet && (
             <button className="btn" onClick={() => setEditing('new')}>
               ＋ Standort anlegen
             </button>
@@ -91,7 +93,7 @@ export function Sites() {
       <LoadGuard state={state}>
         {({ sites, items, lastBySite, openDefects }) =>
           sites.length === 0 ? (
-            <OrteLeer plural="Standorte" ersten="den ersten" knopf="＋ Standort anlegen" importKnopf="PSA-Artikel importieren" appName="GurtDex" isOwner={isOwner} kannImport={canImport} />
+            <OrteLeer plural="Standorte" ersten="den ersten" knopf="＋ Standort anlegen" importKnopf="PSA-Artikel importieren" appName="GurtDex" verwaltet={verwaltet} kannImport={canImport} />
           ) : (
             <div className="table-wrap">
               <table>
@@ -138,7 +140,7 @@ export function Sites() {
                           <StatusBadge active={s.active} inaktiv="stillgelegt" />
                         </td>
                         <td>
-                          {isOwner && (
+                          {verwaltet && (
                             <button
                               className="btn ghost small"
                               onClick={() => setEditing(s)}

@@ -28,8 +28,10 @@ export interface PruefCtxValue {
   orgId: string;
   orgName: string;
   email: string | null;
-  /** Inhaber des Betriebs? Nur er darf Standorte und Einheiten anlegen (wie in der App). */
+  /** Inhaber des Betriebs? (Anzeige) */
   owner: boolean;
+  /** Inhaber oder Verwalter: dürfen Standorte und Einheiten anlegen (wie in der App, seit 12.12.2026) */
+  verwaltet: boolean;
   /** Frist der Fälligkeits-Prüfart dieses Betriebs in Tagen */
   intervalDays: number;
   /** Nur Apps mit eigener Frist-Regel (cfg.dueDate, HebeDex): Fälligkeitstag für diesen Betrieb. Sonst undefined. */
