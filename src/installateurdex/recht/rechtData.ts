@@ -1072,7 +1072,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "tolerance": null,
     "installerRole": "nur_hinweis",
     "prereq": null,
-    "duty": "Warmwasser beim Verlassen des Wassererwärmers mindestens 60 °C; im gesamten Warmwasser-/Zirkulationssystem nicht unter 55 °C; Zirkulationsrücklauf zum Speicher ≥ 55 °C; Abkühlung in Leitungen ≤ 5 K.",
+    "duty": "Warmwasser beim Verlassen des Wassererwärmers mindestens 60 °C; im gesamten Warmwasser-/Zirkulationssystem nicht unter 55 °C (bei 60 °C ab Speicher also höchstens 5 K Abkühlung bis zur Entnahmestelle); Zirkulationsrücklauf zum Speicher ≥ 55 °C.",
     "appHint": "Bei dhw_tank im Wartungsprotokoll Felder „Speicheraustritt °C“ und „Zirkulationsrücklauf °C“ mit Warnung unter 60/55 °C.",
     "legalRef": "ÖNORM B 5019 (2007; aktuell 2020-03-01) – zitiert nach EU-OSHA-Fallstudie Legionella AT",
     "sourceUrl": "https://osha.europa.eu/sites/default/files/Legionella-CS-AT-FINAL.pdf",
