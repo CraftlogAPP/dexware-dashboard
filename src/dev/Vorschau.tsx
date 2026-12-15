@@ -52,6 +52,7 @@ export function Vorschau() {
       </Suspense>
     );
   // WinterDex Kunden-Link (Karte der Objekt-Seite, Übersicht): …&seite=kunden-link[&zustand=aktiv|neu|gratis|ruht|freischaltung][&teil=liste][&hell=1]
+  //   + „Nachweis automatisch per Mail“: [&bericht=aus|aktiv|ruecklauf|ruecklauf3|abgemeldet|ohne-link|freischaltung|fehler][&einsaetze=0]
   if (params.get('app') === 'winterdex' && params.get('seite') === 'kunden-link')
     return (
       <Suspense fallback={null}>

@@ -2,6 +2,8 @@
 // (Mitarbeiternamen, gültig bis), neu erzeugen, widerrufen. Nur Inhaber und Verwalter (Mitarbeiter sehen die Karte nicht;
 // der Server lehnt sie ohnehin ab). Erzeugen nur mit Pro (Server prüft; Gratis sieht die Karte mit Hinweis).
 // Logik + Texte: kundenLink.ts (wortgleich mit der App). Übersicht aller Links: pages/KundenLinks.tsx.
+// Darunter (seit 15.12.2026): „Nachweis automatisch per Mail“ (AuftraggeberBerichtTeil.tsx) — dieselbe Einstellung wie in
+// der App, damit das Büro sie ohne App-Bau nutzen kann.
 
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -11,6 +13,9 @@ import { useOrg } from '../components/OrgContext';
 import { useAsync } from '../components/ui';
 import { fetchOrgPro } from './pro';
 import type { Property } from './types';
+import { AuftraggeberBerichtTeil } from './AuftraggeberBerichtTeil';
+import { berichtApi, type BerichtApi, type VorschauEinsatz } from './auftraggeberBericht';
+import { nachweisZone } from './nachweisZeit';
 import {
   NAMEN_TEXT,
   KundenLinkFehler,
@@ -29,17 +34,29 @@ import {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function KundenLinkKarte({ property }: { property: Property }) {
+export function KundenLinkKarte({ property, ops }: { property: Property; ops?: readonly VorschauEinsatz[] }) {
   const { client } = useAppAuth();
   const org = useOrg().data;
   const darf = org?.role === 'owner' || org?.role === 'admin';
   const api = useMemo<KundenLinkApi>(() => ({ ...kundenLinkApi(client), pro: () => fetchOrgPro(client) }), [client]);
+  const bApi = useMemo(() => berichtApi(client), [client]);
   if (!darf) return null;
-  return <KundenLinkKarteInhalt property={property} betrieb={org?.org.name ?? ''} api={api} />;
+  return <KundenLinkKarteInhalt property={property} betrieb={org?.org.name ?? ''} api={api} bericht={{ api: bApi, ops, zone: nachweisZone(org?.org.land) }} />;
 }
 
 /** Inhalt ohne Anmeldung/Betrieb aus dem Kontext — auch für die Vorschau mit Beispieldaten (src/dev/KundenLinkVorschau.tsx). */
-export function KundenLinkKarteInhalt({ property, betrieb, api }: { property: Pick<Property, 'id' | 'name' | 'customer_contact'>; betrieb: string; api: KundenLinkApi }) {
+export function KundenLinkKarteInhalt({
+  property,
+  betrieb,
+  api,
+  bericht,
+}: {
+  property: Pick<Property, 'id' | 'name' | 'customer_contact'> & { address?: string | null };
+  betrieb: string;
+  api: KundenLinkApi;
+  /** „Nachweis automatisch per Mail“ (Server-Aufrufe, Einsätze für die Vorschau, Zeitzone des Betriebs) */
+  bericht?: { api: BerichtApi; ops?: readonly VorschauEinsatz[]; zone: string };
+}) {
   const state = useAsync<{ link: KundenLink | null; pro: boolean; fehler: KundenLinkFehler | null }>(async () => {
     const pro = await api.pro().catch(() => true);
     try {
@@ -192,6 +209,22 @@ export function KundenLinkKarteInhalt({ property, betrieb, api }: { property: Pi
       {msg && (
         <div className={msg.tone === 'error' ? 'error-box' : 'info-box'} style={{ marginTop: 10 }}>
           {msg.text}
+        </div>
+      )}
+      {bericht && state.data && (
+        <div style={{ borderTop: '1px solid var(--border)', marginTop: 16, paddingTop: 14 }}>
+          <AuftraggeberBerichtTeil
+            propertyId={property.id}
+            objektName={property.name}
+            objektAdresse={property.address ?? null}
+            betrieb={betrieb}
+            zone={bericht.zone}
+            pro={pro}
+            api={bericht.api}
+            ops={bericht.ops}
+            neuLaden={link ? `${link.token}|${link.gueltigBis ?? ''}|${link.abgelaufen}` : 'kein'}
+            onLinkGeaendert={state.reload}
+          />
         </div>
       )}
     </div>

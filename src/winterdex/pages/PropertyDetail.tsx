@@ -99,8 +99,9 @@ export function PropertyDetail() {
 
             <Standort property={property} owner={owner} onSaved={state.reload} />
 
-            {/* Kunden-Link für den Auftraggeber (nur Inhaber/Verwalter; Karte blendet sich sonst selbst aus) */}
-            <KundenLinkKarte property={property} />
+            {/* Kunden-Link für den Auftraggeber (nur Inhaber/Verwalter; Karte blendet sich sonst selbst aus) — darin
+                „Nachweis automatisch per Mail“; die Einsätze dienen der Vorschau (letzter Einsatztag) */}
+            <KundenLinkKarte property={property} ops={ops} />
 
             {/* „Heute kein Einsatz nötig“ nur für dieses Objekt (Inhaber/Verwalter; Karte blendet sich sonst selbst aus) */}
             {org && property.active && (
