@@ -56,7 +56,7 @@ export function Import() {
         Kostenlos. Danach stehen sie sofort in der App und im Portal.
       </p>
       {!isOwner ? (
-        <div className="info-box">Importieren kann der Inhaber des Betriebs (oder wer das Recht „Kunden & Anlagen“ hat).</div>
+        <div className="info-box">Importieren kann der Inhaber des Betriebs (oder ein Verwalter bzw. wer das Recht „Kunden & Anlagen“ hat).</div>
       ) : (
         <LoadGuard state={existing}>
           {(ex) => <ImportFlow sites={ex.sites} assets={ex.assets} onImported={existing.refresh} />}
@@ -67,7 +67,7 @@ export function Import() {
 }
 
 function ImportFlow({ sites, assets, onImported }: { sites: Site[]; assets: Asset[]; onImported: () => void }) {
-  const { data, org, base } = useInst();
+  const { data, org, base, isOwner } = useInst();
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<Loaded | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -372,8 +372,12 @@ function ImportFlow({ sites, assets, onImported }: { sites: Site[]; assets: Asse
             <div className="error-box">
               Im Gratis-Tarif sind höchstens {plan.overLimit.limit} Anlagen möglich. Dein Betrieb hat schon{' '}
               {plan.overLimit.existing}, die Datei enthält {plan.overLimit.adding} neue. Mit <b>Pro</b> gibt es keine Grenze
-              (in der App unter Abo) — oder du importierst jetzt nur Kunden &amp; Objekte und legst die Anlagen später an.
+              {isOwner ? ' (in der App unter Abo)' : ' — Pro bucht nur der Inhaber'} — oder du importierst jetzt nur Kunden &amp; Objekte und legst die Anlagen später an.
             </div>
+          )}
+          {/* Wartungsvertrag + Vertragspreis setzt nur der Inhaber (Server-Auslöser asset_contract_owner_only setzt sie sonst still zurück) */}
+          {!isOwner && mapping.contract !== undefined && (
+            <div className="info-box">Die Spalte „Vertrag“ übernimmt nur der Inhaber. Wenn du importierst, bleiben Wartungsvertrag und Vertragspreis leer.</div>
           )}
           <div className="filter-bar">
             {kinds.length > 0 && (

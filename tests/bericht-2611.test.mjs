@@ -292,7 +292,7 @@ console.log('\n[45] Eine Kennung je Formular (Regel 1 zu App 737a926)');
   check('ObjektDex: zweimal speichern mit derselben Kennung → ein Objekt', (await store.data.listProperties()).length === vorher + 1);
   const odData = lies('src/objektdex/data.ts');
   const odDlg = lies('src/objektdex/pages/PropertyDetail.tsx');
-  check('ObjektDex: Upsert mit fester Kennung, Grenze ohne eigene Kennung', /upsert\(\{ \.\.\.row, org_id: orgId, id: p\.neu_id \}\)/.test(odData) && /grenzePruefen\(data, neuId\)/.test(odDlg) && /p\.id !== eigeneId/.test(odDlg));
+  check('ObjektDex: Upsert mit fester Kennung, Grenze ohne eigene Kennung', /upsert\(\{ \.\.\.row, org_id: orgId, id: p\.neu_id \}\)/.test(odData) && /grenzePruefen\(data, inhaber, neuId\)/.test(odDlg) && /p\.id !== eigeneId/.test(odDlg));
 }
 
 console.log('\n[16] Zeile „Unterbrechungen der Aufzeichnung“ = Grenzen der Zeitleiste (App-Rechnung, Regel 1)');

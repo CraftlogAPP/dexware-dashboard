@@ -1,7 +1,7 @@
 // Team: Mitglieder, Team-Code (ein Code für alle, 30 Tage), Mitglieder entfernen, Verwalter ernennen.
 // Rechte wie in der App (ObjektDex/mobile/src/screens/TeamScreen.tsx) — der Server prüft jede Aktion selbst:
 //   Inhaber  — Team-Code, Mitarbeiter UND Verwalter entfernen, Verwalter ernennen/zurückstufen
-//   Verwalter — Team-Code, nur Mitarbeiter entfernen
+//   Verwalter — Team-Code, nur Mitarbeiter entfernen; seit 12.12.2026 auch Objekte und Leistungen (eigene Seiten)
 //   Mitarbeiter — nur die Liste sehen
 import { useState } from 'react';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -58,9 +58,9 @@ export function Team() {
     <>
       <h1>Team</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Der Inhaber verwaltet Objekte und Leistungen, Mitarbeiter dokumentieren in der App. Verwalter (vom Inhaber ernannt) teilen
-        zusätzlich den Team-Code und entfernen Mitarbeiter. Team-Stufen: Pro 20 · Team 50 · Team XL 100 Plätze (Verwalter belegen
-        einen Platz).
+        Der Inhaber und die Verwalter (vom Inhaber ernannt) verwalten Objekte und Leistungen, Mitarbeiter dokumentieren in der App.
+        Verwalter teilen außerdem den Team-Code und entfernen Mitarbeiter. Abo, Plätze und Auftraggeber-Links bleiben beim Inhaber.
+        Team-Stufen: Pro 20 · Team 50 · Team XL 100 Plätze (Verwalter belegen einen Platz).
       </p>
       <LoadGuard state={state}>
         {({ members, code, ohnePro, proUnklar }) => {
@@ -131,7 +131,7 @@ export function Team() {
                                   onClick={() =>
                                     void act(
                                       () => data.setMemberRole(m.user_id, 'admin'),
-                                      `${m.email} zum Verwalter machen?\n\nVerwalter dürfen zusätzlich den Team-Code teilen und erneuern und Mitarbeiter entfernen. Objekte, Leistungen, Stornos, Auftraggeber-Links und das Abo bleiben bei dir.`,
+                                      `${m.email} zum Verwalter machen?\n\nVerwalter dürfen zusätzlich Objekte und Leistungen anlegen und verwalten, den Team-Code teilen und erneuern und Mitarbeiter entfernen. Stornos, Auftraggeber-Links und das Abo bleiben bei dir.`,
                                     )
                                   }
                                 >

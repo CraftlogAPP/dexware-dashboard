@@ -1,9 +1,11 @@
 // Objekt im Detail: Stammdaten, Leistungen mit Turnus (anlegen, ändern, beenden — nie löschen), Soll/Ist dieser Monat,
-// offene Mängel, letzte Einsätze. Ändern darf nur der Inhaber (RLS prüft zusätzlich).
+// offene Mängel, letzte Einsätze. Ändern dürfen Inhaber und Verwalter (seit 12.12.2026, RLS prüft zusätzlich);
+// der Auftraggeber-Link bleibt beim Inhaber.
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FormDialog, Modal, orNull, s, type FormValues } from '../../components/form';
 import { LoadGuard, useAsync } from '../../components/ui';
+import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { useOd } from '../context';
 import { DayBadge, fmtDateTimeB, SollIstBadge } from '../parts';
 import {
@@ -22,7 +24,7 @@ import {
 } from '../turnus';
 import { SERVICE_TEMPLATES, type OdProperty, type OdService } from '../types';
 import type { OdData } from '../data';
-import { OBJEKT_GRENZE_SERVER, objektGrenzeText } from '../grenze';
+import { objektGrenzeServer, objektGrenzeText } from '../grenze';
 import { istGratisGrenze } from '../../lib/proStand';
 import { adresseGeaendertMitPunkt, kartenpunktLeeren } from '../nachweisRegeln';
 
@@ -52,6 +54,8 @@ export function PropertyDetail() {
     };
   }, [data, id, today]);
   const owner = role === 'owner';
+  // Objekt bearbeiten, pausieren/aktivieren und Leistungen: Inhaber und Verwalter (NACHTRAG-VERWALTER-OBJEKTE-2026-12-12)
+  const verwaltet = isOwnerOrAdmin(role);
 
   async function toggle(fn: () => Promise<void>, ask: string) {
     if (!window.confirm(ask)) return;
@@ -104,10 +108,12 @@ export function PropertyDetail() {
                 </Link>
               )}
               {owner && (
+                <Link className="btn ghost small" to={`${base}/links?objekt=${p.id}`}>
+                  Auftraggeber-Link
+                </Link>
+              )}
+              {verwaltet && (
                 <>
-                  <Link className="btn ghost small" to={`${base}/links?objekt=${p.id}`}>
-                    Auftraggeber-Link
-                  </Link>
                   <button className="btn ghost small" onClick={() => setEditing(true)}>
                     Objekt bearbeiten
                   </button>
@@ -117,8 +123,8 @@ export function PropertyDetail() {
                     onClick={() =>
                       void toggle(
                         async () => {
-                          if (!p.active) await grenzePruefen(data);
-                          await mitGrenzText(data.setPropertyActive(p.id, !p.active));
+                          if (!p.active) await grenzePruefen(data, owner);
+                          await mitGrenzText(data.setPropertyActive(p.id, !p.active), owner);
                         },
                         p.active ? 'Objekt pausieren? Es erscheint dann nicht mehr unter „Heute“. Nachweise bleiben erhalten.' : 'Objekt wieder aktivieren?',
                       )
@@ -133,7 +139,7 @@ export function PropertyDetail() {
             <div className="section-head">
               <h2>Leistungen · Soll/Ist {monthName(today)}</h2>
               <div className="spacer" />
-              {owner && (
+              {verwaltet && (
                 <button className="btn small" onClick={() => setSvcEdit('new')}>
                   ＋ Leistung
                 </button>
@@ -150,7 +156,7 @@ export function PropertyDetail() {
                       <th>Turnus</th>
                       <th>Nächster Termin</th>
                       <th>Soll/Ist</th>
-                      {owner && <th></th>}
+                      {verwaltet && <th></th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -169,7 +175,7 @@ export function PropertyDetail() {
                             <td className="wrap muted">{cadenceText(spec)}</td>
                             <td className="muted">{nd ? formatDay(nd) : '—'}</td>
                             <td>{r ? <SollIstBadge soll={r.soll} ist={r.ist} /> : '—'}</td>
-                            {owner && (
+                            {verwaltet && (
                               <td className="od-actions">
                                 {sv.active ? (
                                   <>
@@ -294,32 +300,36 @@ function Fact({ k, v }: { k: string; v: string | null }) {
   );
 }
 
-/** Gratis-Grenze vor einem weiteren aktiven Objekt (neu anlegen oder wieder aktivieren) — wie propertyGate der App */
-async function grenzePruefen(data: OdData, eigeneId?: string): Promise<void> {
+/**
+ * Gratis-Grenze vor einem weiteren aktiven Objekt (neu anlegen oder wieder aktivieren) — wie propertyGate der App.
+ * inhaber = false (Verwalter): Hinweis „Pro bucht der Inhaber des Betriebs.“ statt des Kaufwegs.
+ */
+async function grenzePruefen(data: OdData, inhaber: boolean, eigeneId?: string): Promise<void> {
   const [props, pro] = await Promise.all([data.listProperties(), data.proStatus()]);
   // eigene (schon beim ersten Versuch angekommene) Kennung nie mitzählen
-  const text = objektGrenzeText(pro, props.filter((p) => p.active && p.id !== eigeneId).length);
+  const text = objektGrenzeText(pro, props.filter((p) => p.active && p.id !== eigeneId).length, inhaber);
   if (text) throw new Error(text);
 }
 
 /** Lehnt der Server wegen der Gratis-Grenze ab (NACHTRAG-GRATIS-GRENZE-2026-11-25, z. B. zweiter Tab): derselbe Hinweis. */
-async function mitGrenzText<T>(arbeit: Promise<T>): Promise<T> {
+async function mitGrenzText<T>(arbeit: Promise<T>, inhaber: boolean): Promise<T> {
   try {
     return await arbeit;
   } catch (e) {
-    if (istGratisGrenze(e)) throw new Error(OBJEKT_GRENZE_SERVER);
+    if (istGratisGrenze(e)) throw new Error(objektGrenzeServer(inhaber));
     throw e;
   }
 }
 
-/** Objekt anlegen/bearbeiten (Inhaber) */
+/** Objekt anlegen/bearbeiten (Inhaber und Verwalter) */
 export function PropertyDialog({ property, onClose, onSaved }: { property?: OdProperty; onClose: () => void; onSaved: () => void }) {
-  const { data } = useOd();
+  const { data, role } = useOd();
+  const inhaber = role === 'owner';
   // neues Objekt: Kennung EINMAL je Dialog (nicht je Speicherversuch) — Wiederholen nach verlorener Antwort legt nichts
   // doppelt an und scheitert nicht fälschlich an der Gratis-Grenze (Tagescheck WinterDex 26.11.2026, Regel 1)
   const [neuId] = useState(() => crypto.randomUUID());
   async function onSave(v: FormValues) {
-    if (!property) await grenzePruefen(data, neuId);
+    if (!property) await grenzePruefen(data, inhaber, neuId);
     await mitGrenzText(data.saveProperty({
       id: property?.id,
       neu_id: property ? undefined : neuId,
@@ -330,7 +340,7 @@ export function PropertyDialog({ property, onClose, onSaved }: { property?: OdPr
       contact_person: orNull(v.contact_person),
       notes: orNull(v.notes),
       kartenpunkt_leeren: kartenpunktLeeren(property, s(v.address), v.kartenpunkt_neu === true),
-    }));
+    }), inhaber);
     onSaved();
   }
   // Adresse geändert, Objekt hat schon einen Kartenpunkt → wie in der App fragen (vorgewählt: neu bestimmen)
