@@ -1,15 +1,12 @@
-// Abmelde-Seite der Nachweis-Mails (WinterDex Auftraggeber-Bericht): dashboard.dexware.app/abmelden#<Schlüssel> — ohne
-// Konto. Abgemeldet wird erst mit dem Knopf (nicht beim Öffnen: Link-Prüfer öffnen Links). Danach „Doch wieder anmelden“.
+// Abmelde-Seite der Nachweis-Mails (Auftraggeber-Bericht): dashboard.dexware.app/abmelden#<Schlüssel> (WinterDex) bzw.
+// #o=<Schlüssel> (ObjektDex) — ohne Konto. Abgemeldet wird erst mit dem Knopf (nicht beim Öffnen: Link-Prüfer öffnen Links). Danach „Doch wieder anmelden“.
 // Schlicht im Look der Nachweis-Seite (nachweis.css), noindex + no-referrer (auch als statische Seite abmelden.html).
 // Daten + Abruf: abmeldenDaten.ts. Die Seite nennt den Betrieb und die Adresse nur maskiert („v…@firma.at“).
 
 import { useEffect, useMemo, useState } from 'react';
 import { getApp } from '../apps/registry';
-import { DATENSCHUTZ_LINK, IMPRESSUM_LINK, tokenAusHash } from './nachweisDaten';
-import { abmeldenSenden, type AbmeldenAntwort } from './abmeldenDaten';
+import { ABMELDEN_TEXT, abmeldenSenden, abmeldenZiel, type AbmeldenAntwort, type AbmeldenApp } from './abmeldenDaten';
 import './nachweis.css';
-
-export const DATENSCHUTZ_BERICHT_LINK = DATENSCHUTZ_LINK.replace(/#.*$/, '#auftraggeber-bericht');
 
 function useSeitenRahmen() {
   useEffect(() => {
@@ -38,16 +35,17 @@ function useSeitenRahmen() {
   }, []);
 }
 
-function Fuss() {
+function Fuss({ app }: { app: AbmeldenApp }) {
+  const t = ABMELDEN_TEXT[app];
   return (
     <footer className="kl-fuss">
-      <p>Nachweis erstellt mit WinterDex</p>
+      <p>{t.marke}</p>
       <p className="kl-recht">
-        <a href={DATENSCHUTZ_BERICHT_LINK} target="_blank" rel="noopener noreferrer">
+        <a href={t.datenschutz} target="_blank" rel="noopener noreferrer">
           Datenschutz
         </a>
         {' · '}
-        <a href={IMPRESSUM_LINK} target="_blank" rel="noopener noreferrer">
+        <a href={t.impressum} target="_blank" rel="noopener noreferrer">
           Impressum
         </a>
       </p>
@@ -59,8 +57,12 @@ const vonBetrieb = (b: string) => (b ? ` von ${b}` : '');
 
 export default function AbmeldenSeite() {
   useSeitenRahmen();
-  const token = useMemo(() => tokenAusHash(window.location.hash), []);
-  const app = getApp('winterdex');
+  const ziel = useMemo(() => abmeldenZiel(window.location.hash), []);
+  const token = ziel?.token ?? null;
+  // ohne gültigen Anhang: WinterDex-Fuß (wie bisher)
+  const appId: AbmeldenApp = ziel?.app ?? 'winterdex';
+  const app = getApp(appId);
+  const text = ABMELDEN_TEXT[appId];
   const [antwort, setAntwort] = useState<AbmeldenAntwort | null>(null);
   const [laeuft, setLaeuft] = useState(false);
 
@@ -83,7 +85,7 @@ export default function AbmeldenSeite() {
     inhalt = (
       <>
         <h1>Nachweis-Mails abbestellen</h1>
-        <p>Sie bekommen nach Tagen mit Winterdienst-Einsatz automatisch einen Nachweis per Mail. Möchten Sie diese Mails nicht mehr bekommen?</p>
+        <p>{text.frage}</p>
         <button type="button" className="kl-btn kl-btn-haupt" onClick={() => void senden(false)} disabled={laeuft}>
           {laeuft ? 'Einen Moment …' : 'Abbestellen'}
         </button>
@@ -106,7 +108,9 @@ export default function AbmeldenSeite() {
     inhalt = (
       <>
         <h1>Wieder angemeldet</h1>
-        <p>Sie bekommen die Nachweis-Mails{vonBetrieb(antwort.betrieb)} wieder – nach jedem Tag mit Einsatz eine Mail.</p>
+        <p>
+          Sie bekommen die Nachweis-Mails{vonBetrieb(antwort.betrieb)} wieder{text.wieder}
+        </p>
       </>
     );
   } else if (antwort.status === 'gesperrt') {
@@ -140,7 +144,7 @@ export default function AbmeldenSeite() {
       <div className="kl-zustand" role="status" aria-live="polite">
         {inhalt}
       </div>
-      <Fuss />
+      <Fuss app={appId} />
     </div>
   );
 }

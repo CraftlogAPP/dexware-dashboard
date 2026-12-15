@@ -1,16 +1,56 @@
-// Abmelde-Seite der Nachweis-Mails (WinterDex Auftraggeber-Bericht, 15.12.2026): dashboard.dexware.app/abmelden#<Schlüssel>.
-// Der Auftraggeber eines WinterDex-Betriebs bekommt nach Tagen mit Einsatz automatisch einen Nachweis per Mail; unten in
-// jeder Mail steht „Keine Nachweis-Mails mehr? Hier abmelden“ → diese Seite. Abgemeldet wird erst mit dem Knopf (Link-
-// Prüfer in Mail-Programmen öffnen Links, sollen aber nichts abbestellen). Abruf NUR über die Edge Function
-// „auftraggeber-bericht“ des WinterDex-Projekts; der Schlüssel steht hinter „#“ und geht nur im Rumpf der POST-Anfrage raus.
+// Abmelde-Seite der Nachweis-Mails (Auftraggeber-Bericht, 15.12.2026): dashboard.dexware.app/abmelden#<Schlüssel>.
+// Der Auftraggeber eines Betriebs bekommt automatisch einen Nachweis per Mail; unten in jeder Mail steht „Keine
+// Nachweis-Mails mehr? Hier abmelden“ → diese Seite. Abgemeldet wird erst mit dem Knopf (Link-Prüfer in Mail-Programmen
+// öffnen Links, sollen aber nichts abbestellen). Abruf NUR über die Edge Function „auftraggeber-bericht“ des jeweiligen
+// App-Projekts; der Schlüssel steht hinter „#“ und geht nur im Rumpf der POST-Anfrage raus.
+// App-Kennung im Anhang (16.12.2026): „#<32 Zeichen>“ = WinterDex (wie bisher), „#o=<64 hex>“ = ObjektDex.
 // Getestet in tests/auftraggeber-abmelden.test.mjs.
+import { tokenAusHash } from './nachweisDaten';
 
 export type AbmeldenAntwort =
   | { status: 'abgemeldet' | 'aktiv' | 'gesperrt'; betrieb: string; email: string }
   | { status: 'ungueltig' }
   | { status: 'fehler' };
 
-/** Adresse der Edge Function aus der Supabase-Adresse des WinterDex-Projekts. */
+export type AbmeldenApp = 'winterdex' | 'objektdex';
+
+const OBJEKTDEX_RE = /^[0-9a-f]{64}$/;
+
+/** App + Schlüssel aus dem #-Anhang; null = unvollständig/kaputt. */
+export function abmeldenZiel(hash: string): { app: AbmeldenApp; token: string } | null {
+  let roh: string;
+  try {
+    roh = decodeURIComponent((hash ?? '').replace(/^#/, '').trim());
+  } catch {
+    return null; // kaputtes „%“ (abgeschnittener Link) → „Link unvollständig“
+  }
+  if (roh.startsWith('o=')) {
+    const t = roh.slice(2).toLowerCase();
+    return OBJEKTDEX_RE.test(t) ? { app: 'objektdex', token: t } : null;
+  }
+  const t = tokenAusHash(hash);
+  return t ? { app: 'winterdex', token: t } : null;
+}
+
+/** Texte je App (Sie-Form, ohne Werbung). */
+export const ABMELDEN_TEXT: Record<AbmeldenApp, { frage: string; wieder: string; marke: string; datenschutz: string; impressum: string }> = {
+  winterdex: {
+    frage: 'Sie bekommen nach Tagen mit Winterdienst-Einsatz automatisch einen Nachweis per Mail. Möchten Sie diese Mails nicht mehr bekommen?',
+    wieder: ' – nach jedem Tag mit Einsatz eine Mail.',
+    marke: 'Nachweis erstellt mit WinterDex',
+    datenschutz: 'https://winterdex.dexware.app/datenschutz.html#auftraggeber-bericht',
+    impressum: 'https://winterdex.dexware.app/impressum.html',
+  },
+  objektdex: {
+    frage: 'Sie bekommen den Leistungsnachweis für ein Objekt automatisch per Mail. Möchten Sie diese Mails nicht mehr bekommen?',
+    wieder: '.',
+    marke: 'Nachweis erstellt mit ObjektDex',
+    datenschutz: 'https://objektdex.dexware.app/datenschutz.html#auftraggeber-bericht',
+    impressum: 'https://objektdex.dexware.app/impressum.html',
+  },
+};
+
+/** Adresse der Edge Function aus der Supabase-Adresse des App-Projekts. */
 export function abmeldeAdresse(supabaseUrl: string): string {
   return `${supabaseUrl.replace(/\/+$/, '')}/functions/v1/auftraggeber-bericht`;
 }

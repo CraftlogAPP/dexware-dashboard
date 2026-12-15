@@ -1,9 +1,10 @@
-// Abmelde-Seite der Nachweis-Mails (WinterDex Auftraggeber-Bericht, 15.12.2026): /abmelden#<Schlüssel>.
+// Abmelde-Seite der Nachweis-Mails (Auftraggeber-Bericht, 15.12.2026): /abmelden#<Schlüssel> (WinterDex), #o=<Schlüssel> (ObjektDex).
 // Ohne Browser, ohne Netz (fetch ist eine Attrappe), erfundene Daten.
 //   [1] Abruf: POST an die Edge Function „auftraggeber-bericht“, Schlüssel nur im Rumpf, ohne Referrer/Cookies
 //   [2] Antwort lesen: abgemeldet / aktiv / gesperrt / ungueltig / fehler
 //   [3] Statische Seite abmelden.html (noindex, no-referrer, kein canonical), robots.txt, Route
 //   [4] Quelltext-Wächter: abmelden erst mit dem Knopf (nicht beim Öffnen), keine Anmeldung/Supabase-Client, keine Werbung
+//   [5] App-Kennung (16.12.2026): #o=<64 hex> → ObjektDex-Projekt + ObjektDex-Texte, sonst WinterDex wie bisher
 //   Aufruf:  node tests/auftraggeber-abmelden.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -34,6 +35,7 @@ const check = (name, cond, extra = '') => {
 const J = (x) => JSON.stringify(x);
 
 const AD = await web('src/kunden/abmeldenDaten.ts');
+const ND = await web('src/kunden/nachweisDaten.ts');
 const RS = await import(pathToFileURL(path.join(here, '..', 'scripts/routen-seiten.mjs')).href);
 const TOKEN = 'Ab3dEf6hIj9kLm2nOp5qRs8tUv1wXy4z';
 const URL_WD = 'https://nppmhxpnynziuavvqmvd.supabase.co/';
@@ -71,7 +73,7 @@ console.log('\n[3] Statische Seite, robots.txt, Route');
   const index = lies('index.html');
   const a = RS.abmeldeSeite(index);
   check('abmelden.html: noindex + no-referrer gleich nach charset', /<meta charset="UTF-8" \/>\s*<meta name="robots" content="noindex, nofollow, noarchive" \/>\s*<meta name="referrer" content="no-referrer" \/>/.test(a));
-  check('abmelden.html: kein canonical, eigener Titel + Beschreibung', !/rel="canonical"/.test(a) && a.includes('<title>Nachweis-Mails abbestellen</title>') && /content="Automatische Winterdienst-Nachweise per Mail abbestellen/.test(a));
+  check('abmelden.html: kein canonical, eigener Titel + Beschreibung (beide Apps)', !/rel="canonical"/.test(a) && a.includes('<title>Nachweis-Mails abbestellen</title>') && /content="Automatische Nachweis-Mails abbestellen — WinterDex, ObjektDex\."/.test(a));
   check('nachweis.html unverändert (Titel Winterdienst-Nachweis)', RS.nachweisSeite(index).includes('<title>Winterdienst-Nachweis</title>'));
   check('Bau schreibt abmelden.html', /writeFileSync\(path\.join\(dist, 'abmelden\.html'\), abmeldeSeite\(/.test(lies('scripts/routen-seiten.mjs')));
   check('robots.txt sperrt /abmelden', /^Disallow: \/abmelden$/m.test(lies('public/robots.txt')));
@@ -84,12 +86,37 @@ console.log('\n[4] Quelltext-Wächter');
   const seite = lies('src/kunden/AbmeldenSeite.tsx');
   const daten = lies('src/kunden/abmeldenDaten.ts');
   check('abgemeldet wird erst mit dem Knopf (kein Senden beim Öffnen)', !/useEffect\([^)]*senden/.test(seite) && /onClick=\{\(\) => void senden\(false\)\}/.test(seite) && /onClick=\{\(\) => void senden\(true\)\}/.test(seite) && (seite.match(/[^a-zA-Z]senden\(/g) ?? []).length === 2);
-  check('Schlüssel nur aus dem #-Anhang', /tokenAusHash\(window\.location\.hash\)/.test(seite) && !/location\.search/.test(seite));
+  check('Schlüssel nur aus dem #-Anhang', /abmeldenZiel\(window\.location\.hash\)/.test(seite) && !/location\.search/.test(seite));
   check('noindex + no-referrer, solange die Seite offen ist', /'robots', 'noindex, nofollow, noarchive'/.test(seite) && /'referrer', 'no-referrer'/.test(seite));
   check('keine Anmeldung, kein Supabase-Client, kein Speicher', !/supabase-js|createClient|useAuth|localStorage|sessionStorage/.test(seite + daten));
-  check('keine Werbung (nur „Nachweis erstellt mit WinterDex“, Datenschutz, Impressum)', !/utm_|dexware\.app\/\?|Pro\b|Abo|kostenlos/.test(seite) && /Nachweis erstellt mit WinterDex/.test(seite));
-  check('Datenschutz-Link auf den Abschnitt auftraggeber-bericht', /DATENSCHUTZ_LINK\.replace\(\/#\.\*\$\/, '#auftraggeber-bericht'\)/.test(seite));
+  check('keine Werbung (nur „Nachweis erstellt mit …“, Datenschutz, Impressum)', !/utm_|dexware\.app\/\?|Pro\b|Abo|kostenlos/.test(seite + J(AD.ABMELDEN_TEXT)) && /<p>\{t\.marke\}<\/p>/.test(seite)
+    && AD.ABMELDEN_TEXT.winterdex.marke === 'Nachweis erstellt mit WinterDex' && AD.ABMELDEN_TEXT.objektdex.marke === 'Nachweis erstellt mit ObjektDex');
+  check('Datenschutz-Link auf den Abschnitt auftraggeber-bericht (WinterDex wie Nachweis-Seite, ObjektDex eigene Seite)',
+    AD.ABMELDEN_TEXT.winterdex.datenschutz === ND.DATENSCHUTZ_LINK.replace(/#.*$/, '#auftraggeber-bericht') && AD.ABMELDEN_TEXT.winterdex.impressum === ND.IMPRESSUM_LINK
+      && AD.ABMELDEN_TEXT.objektdex.datenschutz === 'https://objektdex.dexware.app/datenschutz.html#auftraggeber-bericht' && AD.ABMELDEN_TEXT.objektdex.impressum === 'https://objektdex.dexware.app/impressum.html');
   check('kein console.*', !/console\.(log|warn|error|info)/.test(seite + daten));
+}
+
+console.log('\n[5] App-Kennung (#o= → ObjektDex)');
+{
+  const OD = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
+  check('#<32 Zeichen> → WinterDex wie bisher (auch #k=)', J(AD.abmeldenZiel('#' + TOKEN)) === J({ app: 'winterdex', token: TOKEN }) && J(AD.abmeldenZiel('#k=' + TOKEN)) === J({ app: 'winterdex', token: TOKEN }));
+  check('#o=<64 hex> → ObjektDex (Großbuchstaben → klein)', J(AD.abmeldenZiel('#o=' + OD)) === J({ app: 'objektdex', token: OD }) && AD.abmeldenZiel('#o=' + OD.toUpperCase())?.token === OD);
+  check('kaputt/unvollständig → null (o= zu kurz, kein hex, leer, kaputtes %, WinterDex-Schlüssel hinter o=)',
+    [ '#o=' + OD.slice(0, 63), '#o=' + OD.slice(0, 63) + 'g', '#o=', '', '#', '#%E0%A4%A', '#o=' + TOKEN, '#' + OD ].every((h) => AD.abmeldenZiel(h) === null));
+  const rufe = [];
+  const f = async (url, init) => {
+    rufe.push({ url, body: JSON.parse(init.body) });
+    return new Response(J({ status: 'abgemeldet', betrieb: 'Hausbetreuung Huber', email: 'h…@hv-muster.de' }), { status: 200 });
+  };
+  const URL_OD = 'https://yugakdpkrbcenyqkzkad.supabase.co';
+  const a = await AD.abmeldenSenden({ supabaseUrl: URL_OD, anonKey: 'anon', token: OD, wieder: false }, f);
+  check('ObjektDex: POST an das ObjektDex-Projekt, Schlüssel nur im Rumpf', rufe[0].url === URL_OD + '/functions/v1/auftraggeber-bericht' && J(rufe[0].body) === J({ abmelden: OD }) && a.status === 'abgemeldet');
+  const seite = lies('src/kunden/AbmeldenSeite.tsx');
+  check('Seite nimmt Projekt + Texte aus der App-Kennung', /getApp\(appId\)/.test(seite) && /ABMELDEN_TEXT\[appId\]/.test(seite) && /<Fuss app=\{appId\} \/>/.test(seite) && !/getApp\('winterdex'\)/.test(seite));
+  check('ObjektDex-Texte ohne Winterdienst, Sie-Form', !/Winter/.test(J(AD.ABMELDEN_TEXT.objektdex)) && /Sie bekommen/.test(AD.ABMELDEN_TEXT.objektdex.frage) && !/\b(du|dein)\b/i.test(J(AD.ABMELDEN_TEXT)));
+  const reg = lies('src/apps/registry.ts');
+  check('Registry: ObjektDex-Projekt = yugakdpkrbcenyqkzkad (wie ABMELDE_SEITE der ObjektDex-Funktion)', /const OBJEKTDEX_SUPABASE: SupabaseConfig = \{\s*url: 'https:\/\/yugakdpkrbcenyqkzkad\.supabase\.co'/.test(reg));
 }
 
 console.log(`\n${fail === 0 ? '✔' : '✘'} auftraggeber-abmelden: ${ok} ok, ${fail} Fehler`);
