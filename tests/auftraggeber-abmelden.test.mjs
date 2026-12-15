@@ -4,7 +4,7 @@
 //   [2] Antwort lesen: abgemeldet / aktiv / gesperrt / ungueltig / fehler
 //   [3] Statische Seite abmelden.html (noindex, no-referrer, kein canonical), robots.txt, Route
 //   [4] Quelltext-Wächter: abmelden erst mit dem Knopf (nicht beim Öffnen), keine Anmeldung/Supabase-Client, keine Werbung
-//   [5] App-Kennung (16.12.2026): #o=<64 hex> → ObjektDex-Projekt + ObjektDex-Texte, sonst WinterDex wie bisher
+//   [5] App-Kennung (16.12.2026): #o=<32 Zeichen> → ObjektDex-Projekt + ObjektDex-Texte, sonst WinterDex wie bisher
 //   Aufruf:  node tests/auftraggeber-abmelden.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -99,11 +99,14 @@ console.log('\n[4] Quelltext-Wächter');
 
 console.log('\n[5] App-Kennung (#o= → ObjektDex)');
 {
-  const OD = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
+  // Abmelde-Schlüssel wie im ObjektDex-SQL (auftraggeber_empfaenger.token ~ '^[A-Za-z0-9_-]{32}$')
+  const OD = 'Qr7s-u0vWx3y_a6bCd9eFg2hIj5kLm8n';
+  const HEX64 = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
   check('#<32 Zeichen> → WinterDex wie bisher (auch #k=)', J(AD.abmeldenZiel('#' + TOKEN)) === J({ app: 'winterdex', token: TOKEN }) && J(AD.abmeldenZiel('#k=' + TOKEN)) === J({ app: 'winterdex', token: TOKEN }));
-  check('#o=<64 hex> → ObjektDex (Großbuchstaben → klein)', J(AD.abmeldenZiel('#o=' + OD)) === J({ app: 'objektdex', token: OD }) && AD.abmeldenZiel('#o=' + OD.toUpperCase())?.token === OD);
-  check('kaputt/unvollständig → null (o= zu kurz, kein hex, leer, kaputtes %, WinterDex-Schlüssel hinter o=)',
-    [ '#o=' + OD.slice(0, 63), '#o=' + OD.slice(0, 63) + 'g', '#o=', '', '#', '#%E0%A4%A', '#o=' + TOKEN, '#' + OD ].every((h) => AD.abmeldenZiel(h) === null));
+  check('#o=<32 Zeichen> → ObjektDex, Groß-/Kleinschreibung und „-“/„_“ bleiben', J(AD.abmeldenZiel('#o=' + OD)) === J({ app: 'objektdex', token: OD }) && J(AD.abmeldenZiel('#o=' + TOKEN)) === J({ app: 'objektdex', token: TOKEN }));
+  check('ohne „o=“ bleibt derselbe Schlüssel WinterDex', AD.abmeldenZiel('#' + OD)?.app === 'winterdex');
+  check('kaputt/unvollständig → null (o= zu kurz/zu lang, falsche Zeichen, leer, kaputtes %, 64 hex)',
+    [ '#o=' + OD.slice(0, 31), '#o=' + OD + 'x', '#o=' + OD.slice(0, 31) + '.', '#o=', '', '#', '#%E0%A4%A', '#o=' + HEX64, '#' + HEX64 ].every((h) => AD.abmeldenZiel(h) === null));
   const rufe = [];
   const f = async (url, init) => {
     rufe.push({ url, body: JSON.parse(init.body) });

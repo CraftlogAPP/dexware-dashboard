@@ -3,7 +3,8 @@
 // Nachweis-Mails mehr? Hier abmelden“ → diese Seite. Abgemeldet wird erst mit dem Knopf (Link-Prüfer in Mail-Programmen
 // öffnen Links, sollen aber nichts abbestellen). Abruf NUR über die Edge Function „auftraggeber-bericht“ des jeweiligen
 // App-Projekts; der Schlüssel steht hinter „#“ und geht nur im Rumpf der POST-Anfrage raus.
-// App-Kennung im Anhang (16.12.2026): „#<32 Zeichen>“ = WinterDex (wie bisher), „#o=<64 hex>“ = ObjektDex.
+// App-Kennung im Anhang (16.12.2026): „#<32 Zeichen>“ = WinterDex (wie bisher), „#o=<32 Zeichen>“ = ObjektDex
+// (gleiches Format wie WinterDex: A–Z, a–z, 0–9, „-“, „_“; Groß-/Kleinschreibung zählt).
 // Getestet in tests/auftraggeber-abmelden.test.mjs.
 import { tokenAusHash } from './nachweisDaten';
 
@@ -14,7 +15,7 @@ export type AbmeldenAntwort =
 
 export type AbmeldenApp = 'winterdex' | 'objektdex';
 
-const OBJEKTDEX_RE = /^[0-9a-f]{64}$/;
+const OBJEKTDEX_RE = /^[A-Za-z0-9_-]{32}$/;
 
 /** App + Schlüssel aus dem #-Anhang; null = unvollständig/kaputt. */
 export function abmeldenZiel(hash: string): { app: AbmeldenApp; token: string } | null {
@@ -25,7 +26,7 @@ export function abmeldenZiel(hash: string): { app: AbmeldenApp; token: string } 
     return null; // kaputtes „%“ (abgeschnittener Link) → „Link unvollständig“
   }
   if (roh.startsWith('o=')) {
-    const t = roh.slice(2).toLowerCase();
+    const t = roh.slice(2);
     return OBJEKTDEX_RE.test(t) ? { app: 'objektdex', token: t } : null;
   }
   const t = tokenAusHash(hash);
