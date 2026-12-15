@@ -2583,6 +2583,389 @@ tr.fk-z-luecke td.wrap {
 .sr-route.off .ez-prop-text {
   opacity: 0.6;
 }
+
+/* Fahrten im Außendienst wie in der App (Rundgang 15.12.2026): Kachel „Tour starten“, farbige Karten je Fahrtart */
+.fa-start {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 14px 0 14px;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  /* feste Markenfarben (hell und dunkel gleich), weiße Schrift bleibt lesbar — wie TourStartKnopf der App */
+  background: linear-gradient(135deg, #075985, #0284c7);
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 6px 18px -8px rgba(2, 132, 199, 0.7);
+  transition: transform 0.12s ease;
+}
+.fa-start.weiter {
+  background: linear-gradient(135deg, #15803d, #16a34a);
+  box-shadow: 0 6px 18px -8px rgba(22, 163, 74, 0.7);
+}
+.fa-start:active {
+  transform: scale(0.985);
+}
+.fa-start:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+}
+.fa-start-zier {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 112px;
+  height: 56px;
+  pointer-events: none;
+}
+.fa-start-zier path {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.3;
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+  stroke-linecap: round;
+}
+.fa-start-zier circle {
+  fill: #fff;
+  fill-opacity: 0.4;
+}
+.fa-start-scheibe {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff;
+  color: #075985;
+}
+.fa-start.weiter .fa-start-scheibe {
+  color: #15803d;
+}
+.fa-start-scheibe svg {
+  width: 26px;
+  height: 26px;
+  fill: currentColor;
+  margin-left: 3px;
+}
+.fa-start.weiter .fa-start-scheibe svg {
+  margin-left: 0;
+}
+.fa-start-text {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fa-start-text > b {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.2px;
+}
+.fa-start-text > span {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.92;
+}
+.fa-start-arten {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  opacity: 1 !important;
+}
+.fa-start-arten > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 12px;
+  font-weight: 700;
+}
+.fa-start-arten svg {
+  width: 13px;
+  height: 13px;
+}
+.fa-start-pfeil {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+.fa-start-pfeil svg {
+  width: 20px;
+  height: 20px;
+}
+.card.fa-karte {
+  padding: 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.card.fa-karte p {
+  margin: 0;
+}
+.card.fa-blau {
+  border: 1.5px solid #0284c7;
+}
+.card.fa-orange {
+  border: 1.5px solid #ea580c;
+}
+.fa-hilfe-kopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fa-hilfe-kopf b {
+  flex: 1;
+  font-size: 18px;
+}
+.fa-zu {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.fa-zu:hover {
+  background: var(--accent-soft);
+}
+.fa-zu svg {
+  width: 20px;
+  height: 20px;
+}
+.fa-faust {
+  font-weight: 600;
+  line-height: 1.6;
+}
+.fa-klapp summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  font-weight: 700;
+  padding: 4px 0;
+}
+.fa-klapp p,
+.fa-klapp ol {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+.fa-klapp ol {
+  padding-left: 20px;
+}
+.fa-klapp li + li {
+  margin-top: 4px;
+}
+.fa-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fa-karte .fa-link {
+  margin-bottom: 0;
+}
+.fa-link svg {
+  width: 18px;
+  height: 18px;
+}
+.fa-kopf {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.fa-kopf > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fa-kopf b {
+  font-size: 19px;
+}
+.fa-kachel {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(2, 132, 199, 0.16);
+  color: #38bdf8;
+}
+.fa-kachel svg {
+  width: 22px;
+  height: 22px;
+}
+.fa-orange .fa-kachel,
+.fa-frei .fa-kachel {
+  background: rgba(234, 88, 12, 0.16);
+  color: #fb923c;
+}
+/* Orange Start-Knöpfe wie in der App; #c2410c: weiße Schrift 5,2 : 1 */
+.btn.fa-los {
+  background: #c2410c;
+  color: #fff;
+  box-shadow: 0 6px 16px -8px rgba(234, 88, 12, 0.8);
+}
+.btn.fa-los:hover {
+  background: #9a3412;
+}
+/* volles ▶ wie in der App (lucide zeichnet nur den Umriss) */
+.btn.fa-los svg {
+  fill: currentColor;
+}
+.fa-hinweis {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 10px 2px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.fa-hinweis svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.fa-titel {
+  margin: 18px 0 10px;
+  font-size: 20px;
+}
+.card.fa-fortschritt {
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.fa-fortschritt > div:first-child {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.fa-fortschritt b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-size: 22px;
+}
+.fa-fortschritt small {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+.fa-balken {
+  height: 6px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+.fa-balken i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--green);
+  transition: width 0.4s ease;
+}
+.fa-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card.fa-tour {
+  padding: 14px 16px;
+}
+.fa-tour-kopf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+}
+.fa-tour-kopf:hover {
+  text-decoration: none;
+}
+.fa-tour-kopf:hover b {
+  text-decoration: underline;
+}
+.fa-tour-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.fa-tour-text b {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.fa-status {
+  margin: 8px 0 0;
+}
+.fa-tour .btn.fa-los {
+  margin-top: 10px;
+}
+.fa-wahl {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fa-wahl-zeile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fa-wahl-zeile:hover {
+  border-color: var(--border-strong);
+}
+.fa-wahl-zeile > .i {
+  flex: none;
+  color: var(--muted);
+}
 .sr-stats {
   display: grid;
   /* so viele gleich breite Kacheln wie da sind (Freie Fahrt: 2, mit Vorlage: 3) — keine leere Spalte rechts */

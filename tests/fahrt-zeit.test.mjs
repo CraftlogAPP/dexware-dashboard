@@ -338,7 +338,7 @@ console.log('\n[9] Quelltext');
   const fk = lies('src/winterdex/FahrtKarte.tsx');
   const karte = lies('src/winterdex/aussendienst/Karte.tsx');
   check('Fahrt-Detail zeigt die FahrtAnsicht mit Zeiten und Lücken', /<FahrtAnsicht[\s\S]*?gaps=\{gaps\}[\s\S]*?startedAt=\{run\.started_at\}/.test(rd));
-  check('Hinweis bei freier Fahrt (Vorlage optional)', rd.includes('Freie Fahrt reicht als Nachweis. Mit einer Strecken-Vorlage siehst du zusätzlich, wie viel der geplanten Strecke'));
+  check('Hinweis bei freier Fahrt (Straßen-Tour optional)', rd.includes('Freie Fahrt reicht als Nachweis. Mit einer Straßen-Tour siehst du zusätzlich, wie viel der geplanten Straßen'));
   check('Strecke im Außendienst + Dashboard: echte Karte', /<FahrtAnsicht/.test(lies('src/winterdex/aussendienst/StreckeDetail.tsx')) && /<FahrtAnsicht/.test(lies('src/winterdex/pages/RouteDetail.tsx')));
   check('Skizze als Rückfall: Fehlergrenze, ohne Netz, Kachel-Fehler', /class Rueckfall/.test(fa) && /navigator\.onLine === false/.test(fa) && /onKachelFehler/.test(fa) && /<RouteSketch/.test(fa));
   check('Karte lazy (eigener Chunk)', /lazy\(\(\) => import\('\.\/FahrtKarte'\)\)/.test(fa));

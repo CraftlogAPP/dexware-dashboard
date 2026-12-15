@@ -227,7 +227,7 @@ function Ansicht(props: FahrtAnsichtProps) {
           <figcaption className="route-legend small muted">
             {d.plan.length >= 2 && (
               <span>
-                <i style={{ background: c.planMap, opacity: 0.6 }} /> Tour-Vorlage
+                <i style={{ background: c.planMap, opacity: 0.6 }} /> Straßen der Tour
               </span>
             )}
             {F.n >= 2 && (

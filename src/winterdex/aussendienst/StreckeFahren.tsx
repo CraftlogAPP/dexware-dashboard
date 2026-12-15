@@ -605,7 +605,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         <h1>{isPlan ? 'Straßen-Tour gespeichert' : queued ? 'Auf dem Gerät gesichert' : 'Fahrt gesichert'}</h1>
         <p className="muted">{title}</p>
         {isPlan ? (
-          <p>Die Straßen-Tour steht jetzt als Vorlage bereit — jede Fahrt darauf wird mit Abdeckung in % nachgewiesen.</p>
+          <p>Die Straßen-Tour ist gespeichert — ab jetzt unter „Fahrten“ mit „▶ Jetzt fahren“ starten; jede Fahrt darauf wird mit Abdeckung in % nachgewiesen.</p>
         ) : rejected && gratisArt(rejected) ? (
           // Gratis nach Ablauf von Pro: Strecke wählen/tauschen bzw. Pro statt des rohen Server-Texts
           <div style={{ textAlign: 'left' }}>
@@ -1060,7 +1060,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       )}
       <p className="muted">
         {isPlan
-          ? 'Fahre die Tour einmal komplett ab. Daraus wird die Vorlage für alle künftigen Fahrten. Tipp: Erst starten, wenn du am Anfang stehst. Im Browser zählt die ganze Fahrt als eine Straße – mehrere Straßen einzeln markieren geht in der App.'
+          ? 'Fahre die Tour einmal komplett ab. Daraus wird die Straßen-Tour für alle künftigen Fahrten. Tipp: Erst starten, wenn du am Anfang stehst. Im Browser zählt die ganze Fahrt als eine Straße – mehrere Straßen einzeln markieren geht in der App.'
           : rechner
             ? 'Tippe auf Start, sobald du losfährst – die Anfahrt zählt nicht. Die App hakt jede Straße deiner Straßen-Tour selbst ab. Nur durchfahren oder auch abseits der Tour streuen? Nach dem Start unten bei „Streust oder räumst du gerade?“ umstellen.'
             : 'Tippe auf Start, sobald du losfährst. Die gefahrene Strecke wird live eingezeichnet.'}

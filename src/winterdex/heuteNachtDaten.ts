@@ -942,7 +942,9 @@ export function morgenSatz(d: HeuteNacht, jetzt: number, tz: string, abgerufen =
   // nach der Weckzeit (+ Wiederholungen 30/60 min) bis 10:00: die Prüfung ist gelaufen
   if (jetztMin >= weck + 75 && jetztMin < K2_ENDE_MIN) return d.morgen.pro ? { satz: `Um ${z} keine Frühwarnung gesendet.`, grund: null, ton: 'keine' } : null;
   if (jetztMin >= weck && jetztMin < weck + 75) return null; // läuft gerade
-  const vor = d.morgen.pro ? `Frühwarnung ${z}:` : 'Glätte bis 10:00:';
+  // ab 10:00 gilt die Erwartung schon für den nächsten Morgen → „morgen“ (Rundgang 15.12.2026: mittags las sich
+  // „Glätte bis 10:00: voraussichtlich ja“ wie eine Aussage über den schon vergangenen Vormittag)
+  const vor = d.morgen.pro ? `Frühwarnung ${z}:` : jetztMin >= K2_ENDE_MIN ? 'Glätte morgen bis 10:00:' : 'Glätte bis 10:00:';
   if (d.morgen.erwartet === 'ja') return { satz: `${vor} voraussichtlich ja`, grund: d.morgen.grund, ton: 'ja' };
   if (d.morgen.erwartet === 'knapp') return { satz: `${vor} knapp – kann kommen`, grund: d.morgen.grund, ton: 'knapp' };
   if (d.morgen.erwartet === 'nein') return { satz: `${vor} voraussichtlich nein`, grund: null, ton: 'nein' };

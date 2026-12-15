@@ -314,9 +314,14 @@ console.log('\n[4] Morgen-Satz');
   const free = (m, extra = {}) => mit({ ...m, pro: false }, extra);
   check('Pro: voraussichtlich ja (+ Grund)', HN.morgenSatz(mit({ erwartet: 'ja', grund: 'Eisregen' }), ABEND, TZ)?.satz === 'Frühwarnung 02:45: voraussichtlich ja' && HN.morgenSatz(mit({ erwartet: 'ja', grund: 'Eisregen' }), ABEND, TZ).grund === 'Eisregen');
   check('Pro: voraussichtlich nein / knapp – kann kommen', HN.morgenSatz(mit({ erwartet: 'nein' }), ABEND, TZ)?.satz === 'Frühwarnung 02:45: voraussichtlich nein' && HN.morgenSatz(mit({ erwartet: 'knapp' }), ABEND, TZ)?.satz === 'Frühwarnung 02:45: knapp – kann kommen');
-  check('Free: keine Ankündigung einer Frühwarnung, die nie kommt → „Glätte bis 10:00: voraussichtlich ja / knapp – kann kommen / voraussichtlich nein“',
-    HN.morgenSatz(free({ erwartet: 'ja' }), ABEND, TZ)?.satz === 'Glätte bis 10:00: voraussichtlich ja' && HN.morgenSatz(free({ erwartet: 'knapp' }), ABEND, TZ)?.satz === 'Glätte bis 10:00: knapp – kann kommen' &&
-      HN.morgenSatz(free({ erwartet: 'nein' }), ABEND, TZ)?.satz === 'Glätte bis 10:00: voraussichtlich nein' && !/Frühwarnung/.test(HN.vorleseSatz(free({ erwartet: 'ja' }), ABEND, TZ)));
+  check('Free: keine Ankündigung einer Frühwarnung, die nie kommt → abends „Glätte morgen bis 10:00: voraussichtlich ja / knapp – kann kommen / voraussichtlich nein“',
+    HN.morgenSatz(free({ erwartet: 'ja' }), ABEND, TZ)?.satz === 'Glätte morgen bis 10:00: voraussichtlich ja' && HN.morgenSatz(free({ erwartet: 'knapp' }), ABEND, TZ)?.satz === 'Glätte morgen bis 10:00: knapp – kann kommen' &&
+      HN.morgenSatz(free({ erwartet: 'nein' }), ABEND, TZ)?.satz === 'Glätte morgen bis 10:00: voraussichtlich nein' && !/Frühwarnung/.test(HN.vorleseSatz(free({ erwartet: 'ja' }), ABEND, TZ)));
+  // nach Mitternacht, vor der Weckzeit: es geht um DIESEN Morgen → ohne „morgen“ (Rundgang 15.12.2026)
+  const NACHT = Date.parse('2026-11-26T00:30:00Z'); // 01:30 Wien
+  check('Free nach Mitternacht (vor 02:45): „Glätte bis 10:00: voraussichtlich ja“ ohne „morgen“',
+    HN.morgenSatz(free({ erwartet: 'ja' }, { stand_at: '2026-11-26T00:20:00Z' }), NACHT, TZ)?.satz === 'Glätte bis 10:00: voraussichtlich ja',
+    HN.morgenSatz(free({ erwartet: 'ja' }, { stand_at: '2026-11-26T00:20:00Z' }), NACHT, TZ));
   check('Hinweis „kommt nur über die WinterDex-App aufs Handy“: nur Pro und nur bei ja/knapp',
     HN.morgenHandyHinweis(mit({ erwartet: 'ja' }), HN.morgenSatz(mit({ erwartet: 'ja' }), ABEND, TZ)) === 'kommt nur über die WinterDex-App aufs Handy' &&
       !!HN.morgenHandyHinweis(mit({ erwartet: 'knapp' }), HN.morgenSatz(mit({ erwartet: 'knapp' }), ABEND, TZ)) &&

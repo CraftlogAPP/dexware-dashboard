@@ -72,7 +72,7 @@ export function Routes() {
     });
     if (runs.length === 0) throw new ExportNotice('Im gewählten Zeitraum gibt es keine Fahrten.');
     const one = routeId && routeId !== FREE ? routes.find((r) => r.id === routeId)?.name : undefined;
-    const filterLabel = routeId === FREE ? 'Nur freie Fahrten (ohne Vorlage)' : (one ?? 'Alle Fahrten');
+    const filterLabel = routeId === FREE ? 'Nur freie Fahrten' : (one ?? 'Alle Fahrten');
     const wetter = wetterMap(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id), 20000));
     await saveSheets(
       `WinterDex_Fahrten_${one ? `${one}_` : routeId === FREE ? 'frei_' : ''}${period.from}_bis_${period.to}`,
@@ -159,7 +159,7 @@ export function Routes() {
                 <div className="kpi">
                   <div className="kpi-label">Ø Abdeckung 7 Tage</div>
                   <div className="kpi-value">{fmtPct(avgCov == null ? null : Math.round(avgCov * 10) / 10)}</div>
-                  <div className="kpi-sub">{withCov.length} Fahrten mit Vorlage</div>
+                  <div className="kpi-sub">{withCov.length} Fahrten auf Straßen-Touren</div>
                 </div>
                 <div className="kpi">
                   <div className="kpi-label">Unvollständig 7 Tage</div>
@@ -255,7 +255,7 @@ export function Routes() {
                           {r.name}
                         </option>
                       ))}
-                      <option value={FREE}>Nur freie Fahrten (ohne Vorlage)</option>
+                      <option value={FREE}>Nur freie Fahrten</option>
                     </select>
                   </label>
                   <label className="field" style={{ flex: 1, minWidth: 150, marginBottom: 0 }}>

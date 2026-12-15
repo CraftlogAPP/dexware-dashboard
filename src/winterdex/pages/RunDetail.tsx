@@ -194,7 +194,7 @@ export function RunView({
             <div className="kpi-value">
               <CoverageBadge pct={run.coverage_pct} />
             </div>
-            <div className="kpi-sub">{zahl ? 'Korridor 25 m um die Straßen (Anfahrt zählt nicht)' : 'Korridor 25 m um die Vorlage'}</div>
+            <div className="kpi-sub">{zahl ? 'Korridor 25 m um die Straßen (Anfahrt zählt nicht)' : 'Korridor 25 m um die Straße'}</div>
           </div>
         )}
         {hasPlan && (
@@ -264,8 +264,8 @@ export function RunView({
         <p className="small muted fk-frei-hinweis">
           <Info className="i" aria-hidden />
           <span>
-            Freie Fahrt reicht als Nachweis. Mit einer Strecken-Vorlage siehst du zusätzlich, wie viel der geplanten Strecke
-            abgedeckt ist — Vorlage einmal anlegen unter <Link to="../strecken">Fahrten</Link> („Neue Straßen-Tour anlegen“ in der App bzw.
+            Freie Fahrt reicht als Nachweis. Mit einer Straßen-Tour siehst du zusätzlich, wie viel der geplanten Straßen
+            abgedeckt ist — Straßen-Tour einmal anlegen unter <Link to="../strecken">Fahrten</Link> („Neue Straßen-Tour anlegen“ in der App bzw.
             im Außendienst).
           </span>
         </p>
