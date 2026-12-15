@@ -47,7 +47,7 @@ const W = 'Europe/Vienna';
 
 /** Fingerabdruck der App-Quelle (WinterDex mobile/src/lib/auftraggeberMail.ts, Zeilenenden LF). Ändert sich die Quelle dort,
  * die Datei hierher kopieren und die neue sha hier und im App-Test (scripts/test-auftraggeber-bericht.js) eintragen. */
-const MAIL_SHA = 'db92e654f2a6871a6ec00bb4c0b94f1a643746e621dfa3fe0d7b959136f3fd56';
+const MAIL_SHA = '7f53453895d2556ad8cfc5fa0151c7cd7e891f512d2010fe3f49d74c9cde4df3';
 
 console.log('\n[1] Mail-Quelle');
 {
@@ -155,6 +155,7 @@ console.log('\n[5] Vorschau');
     op('c', '2026-12-15T07:00:00Z', { canceled: true }),
     op('d', '2026-12-15T06:00:00Z', { distance_m: 400, end_lat: 48.2, end_distance_m: 50, end_accuracy_m: 5, end_mocked: true }),
   ];
+  check('Absender wie die Edge Function: „{Betrieb} über WinterDex“ <support@dexware.app>', M.absenderAnzeige('Muster GmbH') === 'Muster GmbH über WinterDex <support@dexware.app>' && M.absenderName('') === 'Dexware Support', M.absenderAnzeige('Muster GmbH'));
   const r = B.vorschauDaten({ betrieb: 'Muster GmbH', objekt: 'WEG Lindenweg 4', adresse: 'Lindenweg 4', zone: W, ops, fotos: { b: 1, d: 3 } });
   const e = r.daten.objekte[0].einsaetze;
   check('letzter Einsatztag in Wiener Zeit (15.12.), Storno nicht drin', r.tag === '2026-12-15' && J(e.map((x) => x.id)) === J(['b', 'd']) && J(r.ids) === J(['b', 'd']) && !r.beispiel, { tag: r.tag, ids: r.ids });
@@ -213,9 +214,10 @@ if (mobil && existsSync(path.join(mobil, 'src/lib/auftraggeberMail.ts'))) {
     saetze.push(B.zustandText({ email: 'a@b.at', an: true, ...st }).text);
   const fehlt = saetze.filter((s) => !text.includes(s.replace('18 Uhr', '${MAIL_UHRZEIT}')) && !text.includes(s));
   check('Zustands-Sätze wortgleich mit der App', fehlt.length === 0, fehlt);
-  const feste = [B.TEXT_BERICHT_PRO, B.TEXT_BERICHT_FREISCHALTUNG, B.TEXT_BERICHT_ROLLE, B.ABSENDER_ANZEIGE, B.TEXT_ADRESSE_AUFTRAGGEBER, B.TEXT_ADRESSE, B.TEXT_ADRESSE_ANTWORT];
+  const feste = [B.TEXT_BERICHT_PRO, B.TEXT_BERICHT_FREISCHALTUNG, B.TEXT_BERICHT_ROLLE, B.TEXT_ADRESSE_AUFTRAGGEBER, B.TEXT_ADRESSE, B.TEXT_ADRESSE_ANTWORT];
   const fehltFest = feste.filter((s) => !text.includes(s) && !karteApp.includes(s));
-  check('feste Sätze (Pro, freischalten, Rolle, Absender, Adresse) wortgleich mit der App', fehltFest.length === 0, fehltFest);
+  check('feste Sätze (Pro, freischalten, Rolle, Adresse) wortgleich mit der App', fehltFest.length === 0, fehltFest);
+  check('Absender in beiden Vorschauen aus dem Mail-Modul', /\{absenderAnzeige\(modell\.betrieb\)\}/.test(app('src/components/AuftraggeberMailVorschau.tsx')) && /\{absenderAnzeige\(vorschau\.modell\.betrieb\)\}/.test(lies('src/winterdex/AuftraggeberBerichtTeil.tsx')));
   const rueck = B.einschaltFrage('${a}', '').split('\n\n');
   check('Rückfrage wortgleich mit der App (Titel + Text)', karteApp.includes(`'${rueck[0]}'`) && karteApp.includes(`Frühere Einsätze werden nicht geschickt.`) && karteApp.includes(rueck[2]));
   for (const s of ['Gemeinsame Mail mit', 'Ohne WinterDex Pro gehen keine Mails raus, bis Pro wieder aktiv ist.', 'Aus „Kontakt“ des Objekts übernommen – bitte prüfen.', 'Die Mail kommt von Dexware im Namen deines Betriebs. Dein Auftraggeber kann sie mit einem Klick abbestellen – dann kannst du sie nicht wieder einschalten.', 'nach jedem Tag mit Einsatz gegen 18 Uhr den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.', 'Beispiel – sobald es an diesem Objekt Einsätze gibt, zeigt die Vorschau die echten des letzten Einsatztags.'])

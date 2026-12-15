@@ -39,8 +39,8 @@ export interface BerichtStand {
 export const MAX_RUECKLAUF = 3;
 /** Ungefähre Uhrzeit der Mail (Ortszeit) — Server: pg_cron 17:00/17:30 UTC. */
 export const MAIL_UHRZEIT = '18 Uhr';
-/** Absender, wie ihn die Edge Function standardmäßig setzt (Secrets BERICHT_ABSENDER/_NAME) — nur für die Vorschau. */
-export const ABSENDER_ANZEIGE = 'Dexware Support <support@dexware.app>';
+// Absender der Mail („{Betrieb} über WinterDex“ <support@dexware.app>): absenderAnzeige() in auftraggeberMail.ts — dieselbe
+// Funktion setzt die Edge Function, damit die Vorschau genau den Absender zeigt.
 /** Platzhalter in der Vorschau (die echte Mail hat die Adressen mit Schlüssel) */
 export const VORSCHAU_LINK = 'https://dashboard.dexware.app/nachweis#…';
 export const VORSCHAU_ABMELDEN = 'https://dashboard.dexware.app/abmelden#…';

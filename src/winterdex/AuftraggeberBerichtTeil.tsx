@@ -11,9 +11,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, Mail } from 'lucide-react';
 import { Modal } from '../components/form';
-import { berichtHtml, berichtModell, tagLang, type BerichtModell } from './auftraggeberMail';
+import { absenderAnzeige, berichtHtml, berichtModell, tagLang, type BerichtModell } from './auftraggeberMail';
 import {
-  ABSENDER_ANZEIGE,
   MAX_RUECKLAUF,
   TEXT_ADRESSE,
   TEXT_ADRESSE_ANTWORT,
@@ -358,7 +357,7 @@ export function AuftraggeberBerichtTeil({
             <div className="small" style={{ display: 'grid', gap: 2, marginBottom: 10 }}>
               <div>
                 <span className="muted">Von: </span>
-                {ABSENDER_ANZEIGE}
+                {absenderAnzeige(vorschau.modell.betrieb)}
               </div>
               <div>
                 <span className="muted">An: </span>

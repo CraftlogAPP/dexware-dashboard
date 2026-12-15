@@ -125,6 +125,36 @@ export interface BerichtModell {
 
 export const MARKE = 'Nachweis erstellt mit WinterDex';
 export const STANDARD_FARBE = '#1d4ed8';
+
+// Absender (Entscheidung 15.12.2026): Name „{Betrieb} über WinterDex“, Adresse support@dexware.app; Antworten gehen per
+// Reply-To an den Betrieb. Hier, damit Server und Vorschau (App, Dashboard) denselben Namen zeigen.
+export const ABSENDER_ADRESSE = 'support@dexware.app';
+export const ABSENDER_VORLAGE = '{betrieb} über WinterDex';
+/** Ohne Betriebsnamen (oder wenn er nur aus gesperrten Zeichen besteht). */
+export const ABSENDER_ERSATZ = 'Dexware Support';
+export const ABSENDER_MAX = 70;
+
+function kopfSauber(s: string): string {
+  return s.replace(/["<>\r\n\t\\]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+/** Name im Absender: „{betrieb}“ wird ersetzt; ohne Anführungszeichen, spitze Klammern, Zeilenumbrüche (Kopfzeilen-Schutz).
+ *  Zu lang → der Betriebsname wird gekürzt, „über WinterDex“ bleibt stehen. */
+export function absenderName(betrieb: string | null | undefined, vorlage?: string | null): string {
+  const v = kopfSauber(vorlage ?? '') || ABSENDER_VORLAGE;
+  const teile = v.split('{betrieb}');
+  if (teile.length === 1) return v.length > ABSENDER_MAX ? v.slice(0, ABSENDER_MAX - 1).trimEnd() + '…' : v;
+  const b = kopfSauber(betrieb ?? '');
+  if (!b) return ABSENDER_ERSATZ;
+  const platz = Math.max(8, Math.floor((ABSENDER_MAX - teile.join('').length) / (teile.length - 1)));
+  const kurz = b.length <= platz ? b : b.slice(0, platz - 1).trimEnd() + '…';
+  return kopfSauber(teile.join(kurz));
+}
+
+/** „Von:“ wie im Postfach des Auftraggebers. */
+export function absenderAnzeige(betrieb: string | null | undefined, vorlage?: string | null, adresse: string = ABSENDER_ADRESSE): string {
+  return `${absenderName(betrieb, vorlage)} <${adresse}>`;
+}
 /** Höchstens so viele Einsätze je Mail (Rest im nächsten Bericht; der Link zeigt immer alle). */
 export const MAX_EINSAETZE_JE_MAIL = 300;
 
