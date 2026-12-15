@@ -883,7 +883,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     ],
     "minKw": 0,
     "maxKwExclusive": 50.01,
-    "conditions": "Gesamtleistung der Wärmebereitstellung ≤ 50 kW (Grenzen 50/200 kW gehören zum unteren Band, daher .01) und spezifischer Wasserinhalt < 50 l/kW. Bei ≥ 50 l/kW gilt für alle Leistungen ≤ 0,1 mmol/l. Quelle ist eine Herstellerbroschüre (05/2022) mit Bezug auf ÖNORM H 5195-1 – vermutlich Ausgabe 2016; die aktuelle Ausgabe 2024-01-01 wurde nicht eingesehen. Herstellervorgaben gehen vor.",
+    "conditions": "Gesamtleistung der Wärmebereitstellung ≤ 50 kW (Grenzen 50/200 kW gehören zum unteren Band, daher .01) und spezifischer Wasserinhalt < 50 l/kW. Bei ≥ 50 l/kW gilt für alle Leistungen ≤ 0,1 mmol/l. Werte aus der Tabelle Gesamthärte der ÖNORM H 5195-1, zitiert nach einer Herstellerbroschüre (JUDO, 05/2022; seit 12/2026 nicht mehr online) – vermutlich Ausgabe 2016; die aktuelle Ausgabe 2024-01-01 (Abschnitt 5.2 Gesamthärte) wurde nicht eingesehen. Der Link führt zur Norm bei Austrian Standards. Herstellervorgaben gehen vor.",
     "intervalMonths": null,
     "firstMonths": null,
     "minUnits": null,
@@ -897,8 +897,8 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "prereq": null,
     "duty": "Füll- und Ergänzungswasser geschlossener Heizanlagen: Summe Erdalkalien (Gesamthärte) höchstens 1,0 mmol/l (5,6 °dH); sonst enthärten/entsalzen. Bei Aluminium-/Eisenwerkstoffen, > 60 °C Kontakttemperatur oder Chlorid > 30 mg/l erhöhte Korrosionsgefahr.",
     "appHint": "Im Inbetriebnahme-Protokoll Feld „Gesamthärte Füllwasser (mmol/l)“ gegen diesen Wert prüfen und Wasserinhalt pro kW abfragen.",
-    "legalRef": "ÖNORM H 5195-1 (Tabelle Gesamthärte) – zitiert nach JUDO „Heizungsschutz-Werkzeuge ÖNORM“ 05/2022",
-    "sourceUrl": "https://judo.eu/app/downloads/files/de/8060080/brochures/1931110.pdf",
+    "legalRef": "ÖNORM H 5195-1 (Tabelle Gesamthärte)",
+    "sourceUrl": "https://www.austrian-standards.at/de/shop/onorm-h-5195-1-2024-01-01~p2896634",
     "verified": "sekundaer"
    },
    {
@@ -919,7 +919,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     ],
     "minKw": 50.01,
     "maxKwExclusive": 200.01,
-    "conditions": "Gesamtleistung der Wärmebereitstellung > 50 bis ≤ 200 kW (Grenzen 50/200 kW gehören zum unteren Band, daher .01) und spezifischer Wasserinhalt < 50 l/kW. Bei ≥ 50 l/kW gilt für alle Leistungen ≤ 0,1 mmol/l. Quelle ist eine Herstellerbroschüre (05/2022) mit Bezug auf ÖNORM H 5195-1 – vermutlich Ausgabe 2016; die aktuelle Ausgabe 2024-01-01 wurde nicht eingesehen. Herstellervorgaben gehen vor.",
+    "conditions": "Gesamtleistung der Wärmebereitstellung > 50 bis ≤ 200 kW (Grenzen 50/200 kW gehören zum unteren Band, daher .01) und spezifischer Wasserinhalt < 50 l/kW. Bei ≥ 50 l/kW gilt für alle Leistungen ≤ 0,1 mmol/l. Werte aus der Tabelle Gesamthärte der ÖNORM H 5195-1, zitiert nach einer Herstellerbroschüre (JUDO, 05/2022; seit 12/2026 nicht mehr online) – vermutlich Ausgabe 2016; die aktuelle Ausgabe 2024-01-01 (Abschnitt 5.2 Gesamthärte) wurde nicht eingesehen. Der Link führt zur Norm bei Austrian Standards. Herstellervorgaben gehen vor.",
     "intervalMonths": null,
     "firstMonths": null,
     "minUnits": null,
@@ -933,8 +933,8 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "prereq": null,
     "duty": "Füll- und Ergänzungswasser geschlossener Heizanlagen: Summe Erdalkalien (Gesamthärte) höchstens 0,5 mmol/l (2,8 °dH); sonst enthärten/entsalzen. Bei Aluminium-/Eisenwerkstoffen, > 60 °C Kontakttemperatur oder Chlorid > 30 mg/l erhöhte Korrosionsgefahr.",
     "appHint": "Im Inbetriebnahme-Protokoll Feld „Gesamthärte Füllwasser (mmol/l)“ gegen diesen Wert prüfen und Wasserinhalt pro kW abfragen.",
-    "legalRef": "ÖNORM H 5195-1 (Tabelle Gesamthärte) – zitiert nach JUDO „Heizungsschutz-Werkzeuge ÖNORM“ 05/2022",
-    "sourceUrl": "https://judo.eu/app/downloads/files/de/8060080/brochures/1931110.pdf",
+    "legalRef": "ÖNORM H 5195-1 (Tabelle Gesamthärte)",
+    "sourceUrl": "https://www.austrian-standards.at/de/shop/onorm-h-5195-1-2024-01-01~p2896634",
     "verified": "sekundaer"
    },
    {
@@ -955,7 +955,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     ],
     "minKw": 200.01,
     "maxKwExclusive": null,
-    "conditions": "Gesamtleistung der Wärmebereitstellung > 200 kW (Grenzen 50/200 kW gehören zum unteren Band, daher .01) und spezifischer Wasserinhalt < 50 l/kW. Bei ≥ 50 l/kW gilt für alle Leistungen ≤ 0,1 mmol/l. Quelle ist eine Herstellerbroschüre (05/2022) mit Bezug auf ÖNORM H 5195-1 – vermutlich Ausgabe 2016; die aktuelle Ausgabe 2024-01-01 wurde nicht eingesehen. Herstellervorgaben gehen vor.",
+    "conditions": "Gesamtleistung der Wärmebereitstellung > 200 kW (Grenzen 50/200 kW gehören zum unteren Band, daher .01) und spezifischer Wasserinhalt < 50 l/kW. Bei ≥ 50 l/kW gilt für alle Leistungen ≤ 0,1 mmol/l. Werte aus der Tabelle Gesamthärte der ÖNORM H 5195-1, zitiert nach einer Herstellerbroschüre (JUDO, 05/2022; seit 12/2026 nicht mehr online) – vermutlich Ausgabe 2016; die aktuelle Ausgabe 2024-01-01 (Abschnitt 5.2 Gesamthärte) wurde nicht eingesehen. Der Link führt zur Norm bei Austrian Standards. Herstellervorgaben gehen vor.",
     "intervalMonths": null,
     "firstMonths": null,
     "minUnits": null,
@@ -969,8 +969,8 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "prereq": null,
     "duty": "Füll- und Ergänzungswasser geschlossener Heizanlagen: Summe Erdalkalien (Gesamthärte) höchstens 0,1 mmol/l (0,6 °dH); sonst enthärten/entsalzen. Bei Aluminium-/Eisenwerkstoffen, > 60 °C Kontakttemperatur oder Chlorid > 30 mg/l erhöhte Korrosionsgefahr.",
     "appHint": "Im Inbetriebnahme-Protokoll Feld „Gesamthärte Füllwasser (mmol/l)“ gegen diesen Wert prüfen und Wasserinhalt pro kW abfragen.",
-    "legalRef": "ÖNORM H 5195-1 (Tabelle Gesamthärte) – zitiert nach JUDO „Heizungsschutz-Werkzeuge ÖNORM“ 05/2022",
-    "sourceUrl": "https://judo.eu/app/downloads/files/de/8060080/brochures/1931110.pdf",
+    "legalRef": "ÖNORM H 5195-1 (Tabelle Gesamthärte)",
+    "sourceUrl": "https://www.austrian-standards.at/de/shop/onorm-h-5195-1-2024-01-01~p2896634",
     "verified": "sekundaer"
    },
    {
@@ -11615,7 +11615,7 @@ export const RECHT: { AT: LegalDataset; DE: LegalDataset } = {
     "duty": "Wer für den Eigentümer eine Heizung einbaut oder tauscht, muss auf die EWärmeG-Pflicht hinweisen; die Übergabe des Merkblatts des Umweltministeriums genügt.",
     "appHint": "In BW das EWärmeG-Merkblatt automatisch an Angebote für Heizungstausch anhängen.",
     "legalRef": "§ 21 Abs. 1 EWärmeG BW",
-    "sourceUrl": "https://um.baden-wuerttemberg.de/fileadmin/redaktion/m-um/intern/Dateien/Dokumente/5_Energie/Energieeffizienz/EWaermeG_BW/Merkblatt-EWaermeG-2024.pdf",
+    "sourceUrl": "https://um.baden-wuerttemberg.de/fileadmin/redaktion/m-um/intern/Dateien/Dokumente/5_Energie/Energieeffizienz/EWaermeG_BW/Merkblatt-EWaermeG-2026.pdf",
     "verified": "sekundaer"
    },
    {
