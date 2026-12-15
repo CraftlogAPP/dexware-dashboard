@@ -88,15 +88,27 @@ export function routen(root = ROOT) {
  * nicht mehr greift, bricht der Bau ab (lieber kein Deploy als eine Nachweis-Seite ohne noindex/no-referrer).
  */
 export function nachweisSeite(indexHtml) {
+  return geheimeSeite(indexHtml, 'nachweis.html', 'Winterdienst-Nachweis', 'Nachweis der dokumentierten Winterdienst-Einsätze eines Objekts — erstellt mit WinterDex.');
+}
+
+/**
+ * Auftraggeber-Bericht (15.12.2026): /abmelden (Abmelde-Seite der automatischen Nachweis-Mails, Schlüssel hinter „#“) — wie
+ * nachweis.html: noindex, no-referrer, kein canonical, eigener Titel.
+ */
+export function abmeldeSeite(indexHtml) {
+  return geheimeSeite(indexHtml, 'abmelden.html', 'Nachweis-Mails abbestellen', 'Automatische Winterdienst-Nachweise per Mail abbestellen — WinterDex.');
+}
+
+function geheimeSeite(indexHtml, datei, titel, beschreibung) {
   let html = indexHtml;
   const ersetze = (alt, neu, was) => {
-    if (!alt.test(html)) throw new Error(`routen-seiten: index.html — ${was} nicht gefunden (nachweis.html)`);
+    if (!alt.test(html)) throw new Error(`routen-seiten: index.html — ${was} nicht gefunden (${datei})`);
     html = html.replace(alt, neu);
   };
   ersetze(/<meta charset="UTF-8" \/>/i, '<meta charset="UTF-8" />\n    <meta name="robots" content="noindex, nofollow, noarchive" />\n    <meta name="referrer" content="no-referrer" />', 'meta charset');
   ersetze(/\s*<link rel="canonical"[^>]*>/i, '', 'canonical');
-  ersetze(/<title>[^<]*<\/title>/i, '<title>Winterdienst-Nachweis</title>', 'title');
-  ersetze(/(<meta\s+name="description"\s+content=")[^"]*(")/i, '$1Nachweis der dokumentierten Winterdienst-Einsätze eines Objekts — erstellt mit WinterDex.$2', 'description');
+  ersetze(/<title>[^<]*<\/title>/i, `<title>${titel}</title>`, 'title');
+  ersetze(/(<meta\s+name="description"\s+content=")[^"]*(")/i, `$1${beschreibung}$2`, 'description');
   return html;
 }
 
@@ -124,5 +136,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(`routen-seiten: ${n} Kopien von index.html für ${list.length} Adressen (Status 200 statt 404 auf GitHub Pages)`);
     writeFileSync(path.join(dist, 'nachweis.html'), nachweisSeite(readFileSync(index, 'utf8')));
     console.log('routen-seiten: nachweis.html (Kunden-Link, noindex + no-referrer)');
+    writeFileSync(path.join(dist, 'abmelden.html'), abmeldeSeite(readFileSync(index, 'utf8')));
+    console.log('routen-seiten: abmelden.html (Nachweis-Mails abbestellen, noindex + no-referrer)');
   }
 }

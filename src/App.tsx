@@ -76,6 +76,9 @@ const AussenanlagenKaufen = lazy(() => import('./pages/AussenanlagenKaufen'));
 // Kunden-Link (02.12.2026): öffentliche Nachweis-Seite für Auftraggeber eines WinterDex-Betriebs — ohne Konto, Schlüssel
 // hinter „#“ (src/kunden/NachweisSeite.tsx). Eigener Baustein: lädt weder Anmeldung noch App-Bereiche.
 const NachweisSeite = lazy(() => import('./kunden/NachweisSeite'));
+// Auftraggeber-Bericht (15.12.2026): Abmelde-Seite der automatischen Nachweis-Mails — ohne Konto, Schlüssel hinter „#“
+// (src/kunden/AbmeldenSeite.tsx), abgemeldet wird erst mit dem Knopf.
+const AbmeldenSeite = lazy(() => import('./kunden/AbmeldenSeite'));
 
 // Design-Vorschau mit Beispieldaten — nur im Dev-Server, fehlt im Produktions-Build.
 const KaufVorschau = import.meta.env.DEV ? lazy(() => import('./dev/KaufVorschau')) : null;
@@ -129,6 +132,7 @@ export default function App() {
             <Route path="/pruefpaket" element={<PruefpaketKaufen />} />
             <Route path="/aussenanlagen" element={<AussenanlagenKaufen />} />
             <Route path="/nachweis" element={<NachweisSeite />} />
+            <Route path="/abmelden" element={<AbmeldenSeite />} />
             {Vorschau && <Route path="/vorschau" element={<Vorschau />} />}
             {KaufVorschau && <Route path="/vorschau-kauf" element={<KaufVorschau />} />}
             <Route path="*" element={<Navigate to="/" replace />} />

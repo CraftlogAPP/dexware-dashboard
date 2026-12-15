@@ -1,6 +1,7 @@
 User-agent: *
 Disallow: /app/
 Disallow: /nachweis
+Disallow: /abmelden
 Allow: /
 
 Sitemap: https://dashboard.dexware.app/sitemap.xml
