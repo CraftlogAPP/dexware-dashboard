@@ -7,6 +7,12 @@
 // Gesendet wird NUR das Kartenrechteck (Kacheln wie der Server, ≈ 550 × 550 m), keine Namen, keine Kennungen; der Dienst
 // sieht dabei die IP-Adresse des Browsers (Datenschutzerklärung WinterDex, Buchstabe j). Rücksicht: höchstens eine Abfrage
 // gleichzeitig, jede Kachel nur einmal je Seite, nach einer Störung 30 s Pause; „duplicate_query“ (gleiche Abfrage läuft von dieser IP schon) wird abgewartet.
+//
+// Seit 15.12.2026 ZUERST aus dem gemeinsamen Speicher des Servers (strassen_netz, RPC strassen_netz_buero — WinterDex
+// NACHTRAG-STRASSEN-NETZ-BUERO-2026-12-15): Kacheln, die der Server schon kennt (aus Fahrten oder früherem Zeichnen),
+// kommen ohne Overpass — auch wenn Overpass gestört ist. Fehlende merkt der Server vor und holt sie selbst (Worker,
+// src/strassen/wunsch.ts); dieses eine Mal lädt sie der Browser wie bisher bei Overpass. Ohne den Nachtrag (Funktion
+// fehlt) oder bei einem Fehler: für diese Seite nur noch Overpass wie bisher.
 import type { LatLng } from '../routes';
 
 export type LL = LatLng;
@@ -108,6 +114,77 @@ export function leseOverpass(json: unknown): NetzWeg[] | null {
     out.push({ id: el.id, name, nodes: ids, geom });
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------- Kacheln aus dem Server-Speicher
+
+/** Format eines Kachel-Datensatzes in strassen_netz.wege (Server netz.ts NETZ_FORMAT) */
+export const NETZ_FORMAT = 1;
+/** Kennung eines Weg-Stücks aus dem Speicher: negativ (nie gleich einer OSM-Kennung aus Overpass), je Weg und erstem Knoten */
+export const speicherWegId = (osmId: number, erster: number) => -(osmId * 2048 + erster) - 1;
+
+/**
+ * Antwort von strassen_netz_buero ([{ zelle, wege: { v, w: [[osmId, art, name, ref, extra, i0, knoten[], koordinaten[]]] } }])
+ * → gelieferte Kacheln + Wege. Der Server speichert je Kachel nur den Ausschnitt eines Wegs (i0 = Index des ersten Knotens
+ * im ganzen Weg); Ausschnitte desselben Wegs aus mehreren Kacheln werden über i0 wieder zusammengesetzt (überlappende
+ * Knoten nur einmal). Wie die eigene Overpass-Abfrage: keine Parkplätze und keine Flächen (extra „a“) — außer Fußgänger-
+ * zonen/Plätzen (highway=pedestrian, geschlossen): die liefert auch Overpass, solange sie nicht area=yes haben (Vergleich
+ * 15.12. mit echten Kacheln: sonst fehlte z. B. ein „Marktplatz“). Kacheln in einem
+ * anderen Format (ältere Fassung) oder kaputt zählen als NICHT geliefert — die holt der Browser dann bei Overpass.
+ */
+export function wegeAusSpeicher(daten: unknown): { zellen: string[]; wege: NetzWeg[] } {
+  const zellen: string[] = [];
+  const jeWeg = new Map<number, { name: string | null; knoten: Map<number, [number, LL]> }>();
+  for (const k of Array.isArray(daten) ? daten : []) {
+    const z = (k as { zelle?: unknown })?.zelle;
+    const w = (k as { wege?: unknown })?.wege as { v?: unknown; w?: unknown } | null | undefined;
+    if (typeof z !== 'string' || !/^-?\d{1,6}:-?\d{1,6}$/.test(z) || !w || w.v !== NETZ_FORMAT || !Array.isArray(w.w)) continue;
+    const gut: { id: number; name: string | null; i0: number; kn: number[]; ko: number[] }[] = [];
+    let kaputt = false;
+    for (const e of w.w as unknown[]) {
+      if (!Array.isArray(e) || e.length !== 8) {
+        kaputt = true;
+        break;
+      }
+      const [id, art, name, , extra, i0, kn, ko] = e as unknown[];
+      if (typeof id !== 'number' || typeof art !== 'string' || typeof extra !== 'string' || typeof i0 !== 'number' || !Array.isArray(kn) || !Array.isArray(ko) || ko.length !== kn.length * 2) {
+        kaputt = true;
+        break;
+      }
+      if (art === 'parking' || (extra.includes('a') && art !== 'pedestrian') || kn.length < 1) continue;
+      if (!kn.every((x) => typeof x === 'number') || !ko.every((x) => typeof x === 'number')) {
+        kaputt = true;
+        break;
+      }
+      gut.push({ id, name: typeof name === 'string' && name.trim() ? name.trim() : null, i0, kn: kn as number[], ko: ko as number[] });
+    }
+    if (kaputt) continue;
+    zellen.push(z);
+    for (const g of gut) {
+      let x = jeWeg.get(g.id);
+      if (!x) jeWeg.set(g.id, (x = { name: g.name, knoten: new Map() }));
+      for (let i = 0; i < g.kn.length; i++) if (!x.knoten.has(g.i0 + i)) x.knoten.set(g.i0 + i, [g.kn[i], [g.ko[2 * i] / 1e6, g.ko[2 * i + 1] / 1e6]]);
+    }
+  }
+  const wege: NetzWeg[] = [];
+  for (const [id, x] of jeWeg) {
+    const idx = [...x.knoten.keys()].sort((a, b) => a - b);
+    let von = 0;
+    for (let i = 1; i <= idx.length; i++) {
+      if (i < idx.length && idx[i] === idx[i - 1] + 1) continue;
+      const lauf = idx.slice(von, i);
+      if (lauf.length >= 2) {
+        wege.push({
+          id: speicherWegId(id, lauf[0]),
+          name: x.name,
+          nodes: lauf.map((j) => x.knoten.get(j)![0]),
+          geom: lauf.map((j) => x.knoten.get(j)![1]),
+        });
+      }
+      von = i;
+    }
+  }
+  return { zellen, wege };
 }
 
 // ---------------------------------------------------------------------------- Graph, Einrasten, Verbinden
@@ -528,10 +605,20 @@ export class NetzLader {
 
   private readonly laden: (abfrage: string) => Promise<NetzWeg[]>;
   private readonly jetzt: () => number;
+  /** Server-Speicher (RPC strassen_netz_buero) — wirft bei Fehler; danach für diese Seite nur noch Overpass */
+  private readonly speicher: ((zellen: string[]) => Promise<unknown>) | null;
+  private speicherAus = false;
+  /** Kacheln aus dem Server-Speicher bzw. von Overpass (für Tests und die Entwickler-Konsole) */
+  readonly herkunft = { speicher: 0, overpass: 0 };
 
-  constructor(laden: (abfrage: string) => Promise<NetzWeg[]> = (q) => ladeWege(q), jetzt: () => number = Date.now) {
+  constructor(
+    laden: (abfrage: string) => Promise<NetzWeg[]> = (q) => ladeWege(q),
+    jetzt: () => number = Date.now,
+    speicher: ((zellen: string[]) => Promise<unknown>) | null = null,
+  ) {
     this.laden = laden;
     this.jetzt = jetzt;
+    this.speicher = speicher;
   }
 
   hat(zelle: string) {
@@ -591,14 +678,33 @@ export class NetzLader {
       for (;;) {
         const paket = this.schlange.shift();
         if (!paket) break;
-        const offen = paket.filter((z) => this.zellen.get(z) === 'warte');
+        let offen = paket.filter((z) => this.zellen.get(z) === 'warte');
         if (!offen.length) continue;
         for (const z of offen) this.zellen.set(z, 'laedt');
         this.melden('laedt');
+        // zuerst der Server-Speicher; was er nicht hat, kommt wie bisher von Overpass
+        if (this.speicher && !this.speicherAus) {
+          try {
+            const { zellen, wege } = wegeAusSpeicher(await this.speicher(offen));
+            const da = new Set(zellen.filter((z) => offen.includes(z)));
+            if (wege.length) this.netz.hinzu(wege);
+            for (const z of da) this.zellen.set(z, 'da');
+            this.herkunft.speicher += da.size;
+            offen = offen.filter((z) => !da.has(z));
+          } catch {
+            this.speicherAus = true; // Nachtrag fehlt, keine Rechte oder Störung → nur noch Overpass
+          }
+          if (!offen.length) {
+            this.pruefeWarter();
+            this.melden(this.schlange.length ? 'laedt' : 'da');
+            continue;
+          }
+        }
         try {
           const wege = await this.laden(overpassAbfrage(offen));
           this.netz.hinzu(wege);
           for (const z of offen) this.zellen.set(z, 'da');
+          this.herkunft.overpass += offen.length;
         } catch {
           // Störung: dieses Paket und alles Eingereihte verwerfen, 30 s Pause (Rücksicht auf den Dienst)
           for (const z of offen) this.zellen.delete(z);

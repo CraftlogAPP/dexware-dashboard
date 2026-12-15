@@ -162,6 +162,7 @@ console.log('\n[3] Abfrage und Laden');
     check('FOOTWAY_AUS gleich dem Server', wert(srv, 'FOOTWAY_AUS') && wert(srv, 'FOOTWAY_AUS') === wert(meins, 'FOOTWAY_AUS'));
     const zs = srv.match(/export const ZELLE = (\{[^}]+\})/)?.[1].replace(/\s/g, '');
     check('Kacheln gleich dem Server', zs && zs === JSON.stringify(N.NETZ_ZELLE).replace(/"/g, ''), zs);
+    check('NETZ_FORMAT gleich dem Server', srv.match(/export const NETZ_FORMAT = (\d+);/)?.[1] === String(N.NETZ_FORMAT));
     check('Dienste wie der Server (dresel, dann private.coffee)', anb.includes(N.OVERPASS_DIENSTE[0]) && anb.includes(N.OVERPASS_DIENSTE[1]) && N.OVERPASS_DIENSTE.length === 2);
   }
 
@@ -250,6 +251,70 @@ console.log('\n[3] Abfrage und Laden');
   const box = (a, b) => [a * 0.005 - 0.0008, b * 0.0075 - 0.0012].map((x) => (Math.round(x * 1e6) / 1e6).toString()).join(',');
   check('… das erste Paket enthält die Kartenmitte', erstesPaket.includes(box(ma, mb)));
   check('… der Klick wartet nicht auf das ganze Vorladen (sein Paket kommt als zweites)', l3.hat(klickZ) && erstesPaket && !erstesPaket.includes(box(ka, kb)));
+}
+
+// ---------------------------------------------------------------------------------------------- [3b] Server-Speicher
+const J = (x) => JSON.stringify(x);
+console.log('\n[3b] Wegenetz zuerst aus dem Server-Speicher (strassen_netz_buero), fehlende Kacheln von Overpass');
+{
+  // zwei Kacheln mit je einem Ausschnitt desselben Wegs 77 (Knoten 0–2 und 2–4, überlappend am Knoten 2) + Parkplatz + Fläche
+  const za = N.zelleVon(48.0010, 14.0010);
+  const zb = N.zelleVon(48.0060, 14.0010);
+  const ko = (pts) => pts.flatMap(([a, b]) => [Math.round(a * 1e6), Math.round(b * 1e6)]);
+  const P = [[48.001, 14.001], [48.003, 14.001], [48.005, 14.001], [48.007, 14.001], [48.009, 14.001]];
+  const kachel = (z, w, v = 1) => ({ zelle: z, wege: { v, w } });
+  const antwort = [
+    kachel(za, [
+      [77, 'residential', 'Lindenweg', null, '', 0, [1, 2, 3], ko(P.slice(0, 3))],
+      [88, 'parking', null, null, 'a', 0, [9, 10, 11, 9], ko([P[0], P[1], [48.002, 14.002], P[0]])],
+      [99, 'pedestrian', 'Platz', null, 'a', 0, [20, 21, 22, 20], ko([P[0], P[1], [48.002, 14.0], P[0]])],
+      [98, 'service', 'Hof', null, 'a', 0, [30, 31, 32, 30], ko([P[0], P[1], [48.002, 14.0], P[0]])],
+    ]),
+    kachel(zb, [[77, 'residential', 'Lindenweg', null, '', 2, [3, 4, 5], ko(P.slice(2, 5))]]),
+    kachel('1:1', [[5, 'residential', null, null, '', 0, [1, 2], ko(P.slice(0, 2))]], 0), // altes Format → nicht geliefert
+    kachel('2:2', [[5, 'residential', null, null, '', 0, [1, 2], [1, 2, 3]]]), // kaputt (Koordinaten passen nicht) → nicht geliefert
+  ];
+  const { zellen, wege: ws } = N.wegeAusSpeicher(antwort);
+  check('Format wie der Server (NETZ_FORMAT 1)', N.NETZ_FORMAT === 1);
+  check('gelieferte Kacheln: nur die beiden gültigen (altes Format/kaputt → Overpass)', zellen.length === 2 && zellen.includes(za) && zellen.includes(zb), zellen);
+  const linde = ws.filter((w) => w.name === 'Lindenweg');
+  check('Ausschnitte desselben Wegs wieder ein Weg (Knoten 1–5, überlappender Knoten einmal)', linde.length === 1 && J(linde[0].nodes) === J([1, 2, 3, 4, 5]), ws);
+  check('… Koordinaten zurück in Grad', Math.abs(linde[0].geom[4][0] - 48.009) < 1e-9 && Math.abs(linde[0].geom[4][1] - 14.001) < 1e-9);
+  check('… Kennung negativ (nie gleich einer OSM-Kennung aus Overpass)', linde[0].id < 0 && linde[0].id === N.speicherWegId(77, 0));
+  check('Parkplätze und Flächen fallen weg, Fußgängerzone/Platz bleibt (wie Overpass ohne area=yes)', ws.length === 2 && ws.some((w) => w.name === 'Platz') && !ws.some((w) => w.name === 'Hof'), ws.map((w) => w.name));
+  check('Lücke im Weg (fehlende Kachel dazwischen) → zwei Stücke', N.wegeAusSpeicher([kachel(za, [[7, 'residential', 'A', null, '', 0, [1, 2], ko(P.slice(0, 2))], [7, 'residential', 'A', null, '', 5, [6, 7], ko(P.slice(3, 5))]])]).wege.length === 2);
+  check('Unsinn → nichts geliefert', N.wegeAusSpeicher(null).zellen.length === 0 && N.wegeAusSpeicher([{ zelle: 'x', wege: {} }]).zellen.length === 0);
+
+  // Lader: Speicher zuerst, Rest Overpass
+  const zz = [za, zb, N.zelleVon(48.0010, 14.0090)];
+  let overpassAbfragen = [];
+  let speicherAbfragen = [];
+  const l = new N.NetzLader(async (q) => {
+    overpassAbfragen.push((q.match(/\(\d+\.\d+,\d+\.\d+,\d+\.\d+,\d+\.\d+\)/g) ?? []).length);
+    return [];
+  }, Date.now, async (z) => {
+    speicherAbfragen.push(z.slice());
+    return antwort;
+  });
+  check('Lader: alle 3 Kacheln da', await l.sichern(zz));
+  check('… 2 aus dem Speicher, nur die fehlende von Overpass (1 Abfrage, 1 Rechteck)', l.herkunft.speicher === 2 && l.herkunft.overpass === 1 && J(overpassAbfragen) === J([1]) && speicherAbfragen.length === 1, { h: l.herkunft, overpassAbfragen });
+  check('… Wege aus dem Speicher im Netz (Einrasten am Lindenweg)', l.netz.fangen([48.005, 14.0011], 20)?.abstand < 10);
+  // alles im Speicher → gar keine Overpass-Abfrage, auch wenn Overpass gestört ist
+  overpassAbfragen = [];
+  const l2 = new N.NetzLader(async () => {
+    throw new Error('Overpass gestört');
+  }, Date.now, async () => antwort);
+  check('Overpass gestört, Kacheln im Speicher → trotzdem da, keine Störung', (await l2.sichern([za, zb])) && l2.zustand === 'da');
+  // Speicher-Fehler (Nachtrag fehlt / keine Rechte) → für diese Seite nur noch Overpass, Zeichnen geht weiter
+  let sp = 0;
+  const l3 = new N.NetzLader(async () => [], Date.now, async () => {
+    sp++;
+    throw new Error('PGRST202');
+  });
+  const ok1 = await l3.sichern([za]);
+  const ok2 = await l3.sichern([zb]);
+  check('Speicher-Fehler → Overpass wie bisher, Speicher nur einmal gefragt', ok1 && ok2 && sp === 1 && l3.herkunft.overpass === 2, { sp, h: l3.herkunft });
+  check('ohne Speicher (Beispieldaten) → nur Overpass', (await new N.NetzLader(async () => []).sichern([za])) === true);
 }
 
 // ---------------------------------------------------------------------------------------------- [4] neue Tour
@@ -366,6 +431,8 @@ console.log('\n[6] Quelltext');
   check('Tour-Seite: „Straßen-Tour bearbeiten“ nur für Inhaber/Verwalter', /isOwnerOrAdmin\(org\?\.role\) && route\.source !== 'objects'[\s\S]{0,120}\/bearbeiten/.test(det));
   check('nur die Dienste wie der Server (nie overpass-api.de/nominatim aus dem Browser)', !/overpass-api\.de|nominatim/.test(netzQ.replace(/^\/\/.*$/gm, '')));
   check('Quellenangabe OpenStreetMap', /© OpenStreetMap-Mitwirkende \(ODbL\)/.test(ed));
+  check('Wegenetz zuerst aus dem Server-Speicher (rpc strassen_netz_buero), Lader bekommt ihn', /client\.rpc\('strassen_netz_buero', \{ p_zellen: zellen \}\)/.test(ed) && /new NetzLader\(undefined, undefined, netzSpeicher \?\? null\)/.test(ed) && /netzSpeicher=\{netzSpeicher\}/.test(ed));
+  check('Browser schreibt NIE in den Speicher (nur der Server)', !/strassen_netz_speichern|strassen_netz_wuensche/.test(ed + netzQ));
 }
 
 {

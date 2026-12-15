@@ -176,7 +176,16 @@ export function Properties() {
                         <td className="wrap muted">{p.address}</td>
                         <td className="wrap muted">{p.customer_name ?? '—'}</td>
                         <td className="muted small">{dutyLabel(p.duty_times)}</td>
-                        <td>{last ? fmtDateTime(last.started_at) : '—'}</td>
+                        <td>
+                          {/* wie die Übersicht: aktives Objekt ohne Einsatz = „noch nie“ (gelb), inaktives nur grau */}
+                          {last ? (
+                            fmtDateTime(last.started_at)
+                          ) : p.active ? (
+                            <span className="badge amber">noch nie</span>
+                          ) : (
+                            <span className="muted">noch nie</span>
+                          )}
+                        </td>
                         <td>
                           <StatusBadge active={p.active} />
                         </td>

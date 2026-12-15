@@ -61,6 +61,16 @@ export function TourEditor() {
   const { id } = useParams<{ id?: string }>();
   const { client } = useAppAuth();
   const { data: org } = useOrg();
+  // Wegenetz-Kacheln aus dem gemeinsamen Server-Speicher (WinterDex NACHTRAG-STRASSEN-NETZ-BUERO-2026-12-15) — Fehler
+  // (Nachtrag fehlt, keine Rechte, Netz) → der Lader nimmt für diese Seite nur noch Overpass
+  const netzSpeicher = useCallback(
+    async (zellen: string[]) => {
+      const { data, error } = await client.rpc('strassen_netz_buero', { p_zellen: zellen });
+      if (error) throw error;
+      return data as unknown;
+    },
+    [client],
+  );
   const navigate = useNavigate();
   const [pro, setPro] = useState<boolean | null>(null);
   useEffect(() => {
@@ -103,6 +113,7 @@ export function TourEditor() {
           aktiveAndere={d.aktiveAndere}
           land={org?.org.land ?? 'AT'}
           pro={pro}
+          netzSpeicher={netzSpeicher}
           speichern={async (t) => {
             if (d.route) {
               const { data, error } = await client.from('route').update({ name: t.name, path: t.path, abschnitte: t.abschnitte }).eq('id', d.route.id).select('id');
@@ -156,6 +167,7 @@ export function TourZeichnen({
   pro,
   speichern: speichernDb,
   fertig: nachSpeichern,
+  netzSpeicher,
 }: {
   route: Route | null;
   objektPunkte: LL[];
@@ -166,6 +178,8 @@ export function TourZeichnen({
   /** speichert und liefert die Kennung der Tour */
   speichern: (t: TourDaten) => Promise<string>;
   fertig: (id: string) => void;
+  /** Kacheln aus dem Server-Speicher (RPC strassen_netz_buero); fehlt → nur Overpass (Beispieldaten im Dev-Server) */
+  netzSpeicher?: (zellen: string[]) => Promise<unknown>;
 }) {
   const vorlage = useMemo(() => (route ? vorlageLesen(route.path, route.abschnitte) : null), [route]);
   const [name, setName] = useState(route?.name ?? '');
@@ -181,7 +195,8 @@ export function TourZeichnen({
   const [dirty, setDirty] = useState(false);
   useUnsavedGuard(dirty || teile.length > 0);
 
-  const lader = useMemo(() => new NetzLader(), []);
+  // Wegenetz zuerst aus dem Server-Speicher (netzSpeicher), fehlende Kacheln von Overpass — siehe strassenNetz.ts
+  const lader = useMemo(() => new NetzLader(undefined, undefined, netzSpeicher ?? null), [netzSpeicher]);
   // nur im Dev-Server: Netz für Klick-Tests erreichbar (fehlt im Produktions-Build)
   if (import.meta.env.DEV) (window as unknown as { __tourNetz?: NetzLader }).__tourNetz = lader;
   useEffect(() => {

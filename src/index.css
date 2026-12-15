@@ -2092,9 +2092,9 @@ tr.fk-z-luecke td.wrap {
   align-items: center;
   gap: 6px;
 }
+/* ausgeschaltet: grau wie ein nicht gewählter Chip in der App (Einstellungen → Streumittel), nicht durchgestrichen */
 .sm-chip.sm-aus {
   color: var(--muted);
-  text-decoration: line-through;
 }
 .sm-chip:disabled,
 .sm-chip.sm-fest {
