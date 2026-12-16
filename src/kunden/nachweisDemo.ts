@@ -1,6 +1,7 @@
 // Beispieldaten der Nachweis-Seite — NUR im Dev-Server (NachweisSeite lädt die Datei nur mit import.meta.env.DEV).
 // Erfundener Betrieb und erfundenes Objekt, keine Kundendaten. Fotos werden im Browser gezeichnet (Daten-URI, PNG).
 //   /nachweis?demo=ok | leer | namen | ruht | ungueltig | gedrosselt | fehler | kein_link
+//   Englisch: demo=us (USA, New York, °F) | demo=fi (Finnland, Helsinki) — oder jede Ansicht mit „&l=en“
 
 import type { NachweisAntwort, NachweisEinsatz } from './nachweisDaten';
 
@@ -74,8 +75,16 @@ function einsaetze(namen: boolean): NachweisEinsatz[] {
 }
 
 export function demoAntwort(art: string, von: string | null, bis: string | null): NachweisAntwort {
-  const betrieb = { name: 'Muster Hausbetreuung GmbH', adresse: 'Gewerbestraße 3, 1234 Musterhausen', land: 'AT' };
-  const objekt = { name: 'WEG Lindenweg 4', adresse: 'Lindenweg 4, 1234 Musterhausen', flaechen: 'Gehsteig 40 m, Hauszugang, Zufahrt Tiefgarage' };
+  const englisch = art === 'us' || art === 'fi';
+  const betrieb =
+    art === 'us'
+      ? { name: 'Sample Property Services LLC', adresse: '1 Main St, Burlington, VT 05401', land: 'US', sprache: 'en', zone: 'America/New_York' }
+      : art === 'fi'
+        ? { name: 'Esimerkki Huolto Oy', adresse: 'Teollisuuskatu 3, 00510 Helsinki', land: 'FI', sprache: 'en', zone: 'Europe/Helsinki' }
+        : { name: 'Muster Hausbetreuung GmbH', adresse: 'Gewerbestraße 3, 1234 Musterhausen', land: 'AT' };
+  const objekt = englisch
+    ? { name: 'Maple Court', adresse: '4 Maple St', flaechen: 'Sidewalk, entrance, garage driveway' }
+    : { name: 'WEG Lindenweg 4', adresse: 'Lindenweg 4, 1234 Musterhausen', flaechen: 'Gehsteig 40 m, Hauszugang, Zufahrt Tiefgarage' };
   switch (art) {
     case 'ruht':
       return { status: 'ruht', betrieb: { name: betrieb.name }, objekt: { name: objekt.name } };
@@ -91,10 +100,13 @@ export function demoAntwort(art: string, von: string | null, bis: string | null)
   const alle = art === 'leer' ? [] : einsaetze(art === 'namen');
   const v = von ?? '2026-10-01';
   const b = bis ?? '2026-12-02';
-  const liste = alle.filter((e) => {
-    const tag = e.beginn.slice(0, 10);
-    return tag >= v && tag <= b;
-  });
+  const liste = alle
+    .filter((e) => {
+      const tag = e.beginn.slice(0, 10);
+      return tag >= v && tag <= b;
+    })
+    // freie Mengen-Eingaben der Beispiel-Betriebe ohne deutsches „ca.“
+    .map((e) => (englisch && e.menge ? { ...e, menge: e.menge.replace(/^ca\. /, '') } : e));
   return {
     status: 'ok',
     betrieb,

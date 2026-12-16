@@ -202,7 +202,9 @@ console.log('\n[6] Quelltext-Wächter');
   check('Fotos/Logo nur über isSafeImgSrc, Fotos ohne Referrer', /e\.fotos\.filter\(isSafeImgSrc\)/.test(seite) && (seite.match(/referrerPolicy="no-referrer"/g) ?? []).length >= 2 && /isSafeImgSrc\(d\.betrieb\.logo\)/.test(seite));
   check('Fuß: Datenschutz (#kunden-link) und Impressum verlinkt', /href={DATENSCHUTZ_LINK}/.test(seite) && /href={IMPRESSUM_LINK}/.test(seite) && ND.DATENSCHUTZ_LINK.endsWith('datenschutz.html#kunden-link'));
   check('externer Link mit noopener noreferrer', /href={WINTERDEX_LINK} target="_blank" rel="noopener noreferrer"/.test(seite));
-  check('Fuß nennt die Adresse ausgeschrieben (auch im gedruckten PDF lesbar)', /die App für den Winterdienst · winterdex\.dexware\.app/.test(seite));
+  // Texte seit 16.12.2026 in kundenTexte.ts (Deutsch/Englisch, tests/kunden-sprache.test.mjs)
+  const tabelle = lies('src/kunden/kundenTexte.ts');
+  check('Fuß nennt die Adresse ausgeschrieben (auch im gedruckten PDF lesbar)', /'fuss\.marke': 'Nachweis erstellt mit \{\{winterdex\}\} – die App für den Winterdienst · winterdex\.dexware\.app'/.test(tabelle) && /'fuss\.marke': '[^']*· winterdex\.dexware\.app'/.test(tabelle.slice(tabelle.indexOf('const en'))) && /f\.t\('fuss\.marke'\)/.test(seite));
   check('Hinweis auf weitere Apps: dexware.app mit Herkunft, ohne Referrer', /^https:\/\/dexware\.app\/\?utm_source=kunden-link&utm_medium=nachweis&/.test(ND.DEXWARE_LINK) && /href={DEXWARE_LINK} target="_blank" rel="noopener noreferrer"/.test(seite));
   check('Beispieldaten nur im Dev-Server', /const demoLaden = import\.meta\.env\.DEV \? \(\) => import\('\.\/nachweisDemo'\) : null;/.test(seite));
   check('kein console.* in Seite/Daten', !/console\./.test(seite + daten));
@@ -210,9 +212,9 @@ console.log('\n[6] Quelltext-Wächter');
   check('Karte nur für Inhaber/Verwalter, Mitarbeiter sehen nichts', /const darf = org\?\.role === 'owner' \|\| org\?\.role === 'admin';/.test(karte) && /if \(!darf\) return null;/.test(karte));
   check('Übersicht/Navigation nur für Inhaber/Verwalter', /role === 'owner' \|\| role === 'admin'/.test(liste) && /\(data\?\.role === 'owner' \|\| data\?\.role === 'admin'\) && \(\s*<NavLink to={`\$\{base\}\/kunden-links`}>/.test(area));
   check('Widerrufen + neu erzeugen nur mit Rückfrage', (karte.match(/window\.confirm\(/g) ?? []).length === 2 && /window\.confirm\(/.test(liste));
-  const texte = seite + daten + karte + liste + lies('src/winterdex/kundenLink.ts');
-  check('keine Rechtsversprechen (rechtssicher/gerichtsfest/beweissicher)', !/rechtssicher|gerichtsfest|beweissicher|garantiert/i.test(texte));
-  check('ehrlicher Wortlaut „Nachweis der dokumentierten Einsätze“', /Nachweis der dokumentierten Einsätze/.test(seite));
+  const texte = seite + daten + karte + liste + lies('src/winterdex/kundenLink.ts') + tabelle;
+  check('keine Rechtsversprechen (rechtssicher/gerichtsfest/beweissicher, auch englisch)', !/rechtssicher|gerichtsfest|beweissicher|garantiert|court-proof|legally (compliant|binding)|tamper-proof|guarantee/i.test(texte));
+  check('ehrlicher Wortlaut „Nachweis der dokumentierten Einsätze“', /'fuss\.titel': 'Nachweis der dokumentierten Einsätze\.'/.test(tabelle) && /f\.t\('fuss\.titel'\)/.test(seite));
 }
 
 console.log(`\n${fail === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${fail} Fehler`);

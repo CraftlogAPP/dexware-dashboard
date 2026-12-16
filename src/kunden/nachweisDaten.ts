@@ -29,7 +29,8 @@ export interface NachweisEinsatz {
 
 export interface NachweisDaten {
   status: 'ok';
-  betrieb: { name: string; adresse?: string; land?: string; logo?: string; farbe?: string };
+  /** sprache (ISO 639-1) und zone (IANA): Berichtssprache/Zeitzone des Betriebs — fehlen bei älteren Servern (dann aus dem Land, kundenSprache.ts) */
+  betrieb: { name: string; adresse?: string; land?: string; sprache?: string; zone?: string; logo?: string; farbe?: string };
   objekt: { name: string; adresse?: string; flaechen?: string };
   zeitraum: { von: string; bis: string };
   link: { gueltig_bis?: string; namen?: string };
@@ -42,7 +43,7 @@ export interface NachweisDaten {
 
 export type NachweisAntwort =
   | NachweisDaten
-  | { status: 'ruht'; betrieb: { name: string }; objekt: { name: string } }
+  | { status: 'ruht'; betrieb: { name: string; sprache?: string; land?: string }; objekt: { name: string } }
   | { status: 'ungueltig' }
   | { status: 'gedrosselt'; warten_s: number }
   | { status: 'fehler' }
@@ -79,7 +80,11 @@ export function antwortLesen(httpStatus: number, body: unknown): NachweisAntwort
   }
   if (s === 'ruht') {
     const name = (x: unknown) => (x && typeof x === 'object' && typeof (x as { name?: unknown }).name === 'string' ? (x as { name: string }).name : '');
-    return { status: 'ruht', betrieb: { name: name(b.betrieb) }, objekt: { name: name(b.objekt) } };
+    // Sprache/Land nur, wenn der Server sie mitschickt (für die Sprache der Seite) — sonst genau wie bisher nur Namen
+    const kurz = (x: unknown, k: string) => (x && typeof x === 'object' && typeof (x as Record<string, unknown>)[k] === 'string' ? ((x as Record<string, unknown>)[k] as string).slice(0, 35) : undefined);
+    const sprache = kurz(b.betrieb, 'sprache');
+    const land = kurz(b.betrieb, 'land');
+    return { status: 'ruht', betrieb: { name: name(b.betrieb), ...(sprache ? { sprache } : {}), ...(land ? { land } : {}) }, objekt: { name: name(b.objekt) } };
   }
   if (s === 'ok' && Array.isArray(b.einsaetze) && b.objekt && b.betrieb && b.zeitraum) {
     const einsaetze = (b.einsaetze as unknown[])

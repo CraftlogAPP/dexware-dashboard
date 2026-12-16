@@ -84,10 +84,13 @@ console.log('\n[4] Quelltext-Wächter');
   const seite = lies('src/kunden/AbmeldenSeite.tsx');
   const daten = lies('src/kunden/abmeldenDaten.ts');
   check('abgemeldet wird erst mit dem Knopf (kein Senden beim Öffnen)', !/useEffect\([^)]*senden/.test(seite) && /onClick=\{\(\) => void senden\(false\)\}/.test(seite) && /onClick=\{\(\) => void senden\(true\)\}/.test(seite) && (seite.match(/[^a-zA-Z]senden\(/g) ?? []).length === 2);
-  check('Schlüssel nur aus dem #-Anhang', /tokenAusHash\(window\.location\.hash\)/.test(seite) && !/location\.search/.test(seite));
+  // seit 16.12.2026: der Teil hinter „?“ trägt nur die Sprache (/abmelden?l=en#<Schlüssel>), nie den Schlüssel
+  check('Schlüssel nur aus dem #-Anhang, „?“ nur für die Sprache', /tokenAusHash\(window\.location\.hash\)/.test(seite) && (seite.match(/location\.search/g) ?? []).length === 1 && /spracheAusLink\(window\.location\.search\) \?\? 'de'/.test(seite));
   check('noindex + no-referrer, solange die Seite offen ist', /'robots', 'noindex, nofollow, noarchive'/.test(seite) && /'referrer', 'no-referrer'/.test(seite));
   check('keine Anmeldung, kein Supabase-Client, kein Speicher', !/supabase-js|createClient|useAuth|localStorage|sessionStorage/.test(seite + daten));
-  check('keine Werbung (nur „Nachweis erstellt mit WinterDex“, Datenschutz, Impressum)', !/utm_|dexware\.app\/\?|Pro\b|Abo|kostenlos/.test(seite) && /Nachweis erstellt mit WinterDex/.test(seite));
+  // Texte seit 16.12.2026 in kundenTexte.ts (Schlüssel abm.*, Deutsch/Englisch)
+  const abmTexte = (lies('src/kunden/kundenTexte.ts').match(/^ {2}'(abm\.[^']+|fuss\.(datenschutz|impressum))': '.*',$/gm) ?? []).join('\n');
+  check('keine Werbung (nur „Nachweis erstellt mit WinterDex“, Datenschutz, Impressum)', !/utm_|dexware\.app\/\?|Pro\b|Abo|kostenlos|free|subscription plan/.test(seite + abmTexte) && /'abm\.fuss': 'Nachweis erstellt mit WinterDex'/.test(abmTexte) && /'abm\.fuss': 'Record created with WinterDex'/.test(abmTexte) && /t\('abm\.fuss'\)/.test(seite));
   check('Datenschutz-Link auf den Abschnitt auftraggeber-bericht', /DATENSCHUTZ_LINK\.replace\(\/#\.\*\$\/, '#auftraggeber-bericht'\)/.test(seite));
   check('kein console.*', !/console\.(log|warn|error|info)/.test(seite + daten));
 }

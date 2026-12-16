@@ -4,27 +4,26 @@
 // Datenschutz: keine Koordinaten, keine Notizen, Mitarbeiternamen nur, wenn der Betrieb sie eingeschaltet hat (Server).
 // Sicherheit: Schlüssel nur hinter „#“, Seite mit noindex + no-referrer (auch als statische Seite, scripts/routen-seiten.mjs),
 // Fotos als 15 Minuten gültige Links ohne Referrer. Ehrliche Texte: „Nachweis der dokumentierten Einsätze“.
+// Sprache (16.12.2026): Deutsch oder Englisch nach Berichtssprache/Land des Betriebs, „?l=de|en“ im Link erzwingt; Zeiten in
+// der Zeitzone des Betriebs (kundenSprache.ts). Texte in kundenTexte.ts — Deutsch Zeichen für Zeichen wie bisher.
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CalendarDays, FileDown, ImageOff, MapPin, Snowflake, Thermometer, User } from 'lucide-react';
 import { getApp } from '../apps/registry';
-import { fmtDate, fmtDateTime, fmtTime, todayLocalISO } from '../lib/format';
+import { todayLocalISO } from '../lib/format';
 import { pdfSaveHint } from '../lib/print';
+import { isIOS } from '../lib/pwa';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { quelleFuer, weatherLabel, gritLabel } from '../winterdex/labels';
-import { nachweisZone, zonenHinweis } from '../winterdex/nachweisZeit';
+import { nachweisZone } from '../winterdex/nachweisZeit';
+import { kundenFormat, kundenSprache, kundenZone, type KundenFormat, type Sprache } from './kundenSprache';
 import {
-  GPS_TEXT,
   DATENSCHUTZ_LINK,
   DEXWARE_LINK,
   IMPRESSUM_LINK,
   WINTERDEX_LINK,
   kennzahlen,
   ladeNachweis,
-  massnahmeText,
   nachTagen,
-  tagText,
-  tagUeberschrift,
   tokenAusHash,
   zeitraumWahl,
   type NachweisAntwort,
@@ -34,8 +33,8 @@ import {
 } from './nachweisDaten';
 import './nachweis.css';
 
-/** noindex + kein Referrer + eigener Titel, solange die Seite offen ist (auch wenn sie über 404.html kam). */
-function useSeitenRahmen(titel: string) {
+/** noindex + kein Referrer + eigener Titel + Sprache (lang), solange die Seite offen ist (auch wenn sie über 404.html kam). */
+function useSeitenRahmen(titel: string, sprache: Sprache) {
   useEffect(() => {
     const html = document.documentElement;
     html.classList.add('kl-seite');
@@ -64,91 +63,114 @@ function useSeitenRahmen(titel: string) {
       document.title = vorher;
     };
   }, [titel]);
+  useEffect(() => {
+    const html = document.documentElement;
+    const vorher = html.getAttribute('lang');
+    if (vorher === sprache) return;
+    html.setAttribute('lang', sprache);
+    return () => {
+      if (vorher === null) html.removeAttribute('lang');
+      else html.setAttribute('lang', vorher);
+    };
+  }, [sprache]);
 }
 
-function Fuss({ d }: { d?: NachweisDaten }) {
-  const tz = nachweisZone(d?.betrieb.land);
+/** Text mit einem fett gedruckten Platzhalter („… für <b>{{objekt}}</b> …“). */
+function mitFett(vorlage: string, platzhalter: string, fett: ReactNode): ReactNode {
+  const marke = `{{${platzhalter}}}`;
+  const i = vorlage.indexOf(marke);
+  if (i < 0) return vorlage;
+  return (
+    <>
+      {vorlage.slice(0, i)}
+      <b>{fett}</b>
+      {vorlage.slice(i + marke.length)}
+    </>
+  );
+}
+
+/** Hinweis zum Speichern als PDF: Deutsch wie bisher (pdfSaveHint), sonst dieselbe Unterscheidung übersetzt. */
+function pdfHinweis(f: KundenFormat): string {
+  if (f.sprache === 'de') return pdfSaveHint();
+  if (isIOS()) return f.t('pdf.ios');
+  if (/Android/i.test(navigator.userAgent)) return f.t('pdf.android');
+  return f.t('pdf.sonst');
+}
+
+function Fuss({ d, f }: { d?: NachweisDaten; f: KundenFormat }) {
   return (
     <footer className="kl-fuss">
       {d && (
         <>
           <p>
-            <b>Nachweis der dokumentierten Einsätze.</b> Die Angaben stammen aus der Einsatz-Dokumentation von {d.betrieb.name}.
-            Server-Eingang und den Abgleich des GPS-Stempels mit dem Objekt-Standort hält der Server beim Eingang fest; jeder
-            Eintrag trägt einen Prüfcode und lässt sich danach nicht mehr ändern — stornierte Einträge bleiben gekennzeichnet
-            sichtbar. Die Wetterlage wurde zum Einsatzzeitpunkt automatisch abgerufen.
-            {' '}GPS-Koordinaten{d.link.namen === 'aus' || !d.link.namen ? ' und Namen der Mitarbeitenden' : ''} werden hier nicht gezeigt.
+            <b>{f.t('fuss.titel')}</b> {f.t('fuss.text', { betrieb: d.betrieb.name })}{' '}
+            {f.t(d.link.namen === 'aus' || !d.link.namen ? 'fuss.ohneGpsNamen' : 'fuss.ohneGps')}
           </p>
           <p>
-            {zonenHinweis(tz, d.betrieb.land, d.einsaetze.map((e) => Date.parse(e.beginn)))}
-            {d.einsaetze.some((e) => e.wetter) ? ` · ${quelleFuer(d.einsaetze.map((e) => e.wetter))}` : ''}
+            {f.zonenHinweis(d.betrieb.land, d.einsaetze.map((e) => Date.parse(e.beginn)))}
+            {d.einsaetze.some((e) => e.wetter) ? ` · ${f.quelle(d.einsaetze.map((e) => e.wetter))}` : ''}
           </p>
           <p>
-            Stand: {fmtDateTime(d.stand, tz)}
-            {d.link.gueltig_bis ? ` · Dieser Link ist gültig bis ${tagText(d.link.gueltig_bis)}.` : ''}
+            {f.t('fuss.stand', { zeit: f.datumZeit(d.stand) })}
+            {d.link.gueltig_bis ? ` · ${f.t('fuss.gueltigBis', { tag: f.tag(d.link.gueltig_bis) })}` : ''}
           </p>
         </>
       )}
       {/* Dezenter Hinweis für Auftraggeber: Adresse ausgeschrieben, damit sie auch im gedruckten PDF lesbar ist. */}
       <a className="kl-marke" href={WINTERDEX_LINK} target="_blank" rel="noopener noreferrer">
         <Snowflake aria-hidden />
-        <span>
-          Nachweis erstellt mit <b>WinterDex</b> – die App für den Winterdienst · winterdex.dexware.app
-        </span>
+        <span>{mitFett(f.t('fuss.marke'), 'winterdex', 'WinterDex')}</span>
       </a>
       <p className="kl-mehr">
-        Weitere Apps für Objektbetreuung und Prüfpflichten:{' '}
+        {f.t('fuss.mehr')}{' '}
         <a href={DEXWARE_LINK} target="_blank" rel="noopener noreferrer">
           dexware.app
         </a>
       </p>
       <p className="kl-recht">
         <a href={DATENSCHUTZ_LINK} target="_blank" rel="noopener noreferrer">
-          Datenschutz
+          {f.t('fuss.datenschutz')}
         </a>
         {' · '}
         <a href={IMPRESSUM_LINK} target="_blank" rel="noopener noreferrer">
-          Impressum
+          {f.t('fuss.impressum')}
         </a>
       </p>
     </footer>
   );
 }
 
-function Zustand({ titel, children }: { titel: string; children: ReactNode }) {
+function Zustand({ titel, f, children }: { titel: string; f: KundenFormat; children: ReactNode }) {
   return (
     <div className="kl">
       <div className="kl-zustand" role="status">
         <h1>{titel}</h1>
         {children}
       </div>
-      <Fuss />
+      <Fuss f={f} />
     </div>
   );
 }
 
-function Einsatz({ e, tz, onFoto }: { e: NachweisEinsatz; tz: string; onFoto: (u: string) => void }) {
-  const wetter = e.wetter ? weatherLabel(e.wetter) : '—';
+function Einsatz({ e, f, onFoto }: { e: NachweisEinsatz; f: KundenFormat; onFoto: (u: string) => void }) {
+  const wetter = e.wetter ? f.wetter(e.wetter) : '—';
   const fotos = e.storniert ? [] : e.fotos.filter(isSafeImgSrc);
   const fehlen = e.storniert ? 0 : Math.max(0, e.fotos_gesamt - fotos.length);
   return (
     <article className={`kl-einsatz${e.storniert ? ' storniert' : ''}`}>
-      <div className="kl-zeit">
-        {fmtTime(e.beginn, tz).replace(' Uhr', '')}
-        {/* über Mitternacht das Ende mit Datum (sonst „23:50–00:20“ wie rückwärts) */}
-        {e.ende ? `–${fmtDate(e.ende, tz) !== fmtDate(e.beginn, tz) ? `${fmtDate(e.ende, tz)}, ` : ''}${fmtTime(e.ende, tz)}` : ' Uhr'}
-      </div>
+      {/* über Mitternacht das Ende mit Datum (sonst „23:50–00:20“ wie rückwärts) — kundenSprache.ts spanne */}
+      <div className="kl-zeit">{f.spanne(e.beginn, e.ende)}</div>
       <div>
         <div className="kl-massnahme">
-          {massnahmeText(e.massnahme)}
-          {e.streumittel ? <span className="kl-mittel"> · {gritLabel(e.streumittel, e.menge ?? null)}</span> : null}
+          {f.massnahme(e.massnahme)}
+          {e.streumittel ? <span className="kl-mittel"> · {f.streumittel(e.streumittel, e.menge ?? null)}</span> : null}
         </div>
         {e.storniert ? (
-          <div className="kl-storno">Storniert — vom Betrieb zurückgenommen, zählt nicht als Einsatz</div>
+          <div className="kl-storno">{f.t('einsatz.storniert')}</div>
         ) : (
           <div className="kl-merkmale">
             <span className={`kl-merk${e.gps === 'vor_ort' ? ' ok' : ''}`}>
-              <MapPin aria-hidden /> {GPS_TEXT[e.gps]}
+              <MapPin aria-hidden /> {f.gps(e.gps)}
             </span>
             {wetter !== '—' && (
               <span className="kl-merk">
@@ -160,28 +182,28 @@ function Einsatz({ e, tz, onFoto }: { e: NachweisEinsatz; tz: string; onFoto: (u
                 <User aria-hidden /> {e.mitarbeiter}
               </span>
             )}
-            {e.nachgetragen && <span className="kl-merk warn">Nachgetragen</span>}
+            {e.nachgetragen && <span className="kl-merk warn">{f.t('einsatz.nachgetragen')}</span>}
           </div>
         )}
         {fotos.length > 0 && (
           <div className="kl-fotos">
             {fotos.map((u, i) => (
-              <button key={u} type="button" className="kl-foto" onClick={() => onFoto(u)} aria-label={`Foto ${i + 1} groß anzeigen`}>
-                <img src={u} alt={`Foto ${i + 1} zum Einsatz`} loading="lazy" referrerPolicy="no-referrer" />
+              <button key={u} type="button" className="kl-foto" onClick={() => onFoto(u)} aria-label={f.t('einsatz.fotoAria', { n: i + 1 })}>
+                <img src={u} alt={f.t('einsatz.fotoAlt', { n: i + 1 })} loading="lazy" referrerPolicy="no-referrer" />
               </button>
             ))}
           </div>
         )}
         {fehlen > 0 && (
           <div className="kl-klein" style={{ marginTop: 6 }}>
-            <ImageOff size={13} aria-hidden style={{ verticalAlign: '-2px' }} /> {fehlen} {fehlen === 1 ? 'weiteres Foto liegt' : 'weitere Fotos liegen'} beim Betrieb vor
+            <ImageOff size={13} aria-hidden style={{ verticalAlign: '-2px' }} /> {f.t(fehlen === 1 ? 'einsatz.weitereFoto1' : 'einsatz.weitereFotoN', { n: fehlen })}
           </div>
         )}
         {(e.pruefcode || e.eingang) && (
           <div className="kl-pruef">
-            {e.pruefcode ? `Prüfcode ${e.pruefcode}` : ''}
+            {e.pruefcode ? f.t('einsatz.pruefcode', { code: e.pruefcode }) : ''}
             {e.pruefcode && e.eingang ? ' · ' : ''}
-            {e.eingang ? `Server-Eingang ${fmtDateTime(e.eingang, tz)}` : ''}
+            {e.eingang ? f.t('einsatz.eingang', { zeit: f.datumZeit(e.eingang) }) : ''}
           </div>
         )}
       </div>
@@ -191,6 +213,8 @@ function Einsatz({ e, tz, onFoto }: { e: NachweisEinsatz; tz: string; onFoto: (u
 
 function Daten({
   d,
+  f,
+  heute,
   wahl,
   wahlId,
   setWahl,
@@ -198,14 +222,17 @@ function Daten({
   drucken,
 }: {
   d: NachweisDaten;
+  f: KundenFormat;
+  heute: string;
   wahl: ZeitraumWahl[];
   wahlId: ZeitraumWahl['id'];
   setWahl: (w: ZeitraumWahl, von?: string, bis?: string) => void;
   laedt: boolean;
   drucken: () => void;
 }) {
-  const tz = nachweisZone(d.betrieb.land);
+  const tz = f.zone;
   const tage = useMemo(() => nachTagen(d.einsaetze, tz), [d.einsaetze, tz]);
+  const wahlText = useMemo(() => new Map(f.zeitraumWahl(heute).map((w) => [w.id, w.label])), [f, heute]);
   const k = useMemo(() => kennzahlen(d.einsaetze, tz), [d.einsaetze, tz]);
   const [gross, setGross] = useState<string | null>(null);
   const [eigenVon, setEigenVon] = useState(d.zeitraum.von);
@@ -233,16 +260,16 @@ function Daten({
             {d.betrieb.adresse && <div className="kl-klein">{d.betrieb.adresse}</div>}
           </div>
         </div>
-        <h1>Winterdienst-Nachweis</h1>
+        <h1>{f.t('nachweis.titel')}</h1>
         <div className="kl-objekt">
           <b>{d.objekt.name}</b>
           {d.objekt.adresse ? <span> · {d.objekt.adresse}</span> : null}
         </div>
-        {d.objekt.flaechen && <div className="kl-klein">Flächen: {d.objekt.flaechen}</div>}
+        {d.objekt.flaechen && <div className="kl-klein">{f.t('nachweis.flaechen', { flaechen: d.objekt.flaechen })}</div>}
       </header>
 
       <div className="kl-leiste">
-        <div className="kl-chips" role="radiogroup" aria-label="Zeitraum">
+        <div className="kl-chips" role="radiogroup" aria-label={f.t('nachweis.zeitraumAria')}>
           {wahl.map((w) => (
             <button
               key={w.id}
@@ -253,12 +280,12 @@ function Daten({
               disabled={laedt}
               onClick={() => (w.id === 'eigen' ? setWahl(w, eigenVon, eigenBis) : setWahl(w))}
             >
-              {w.label}
+              {wahlText.get(w.id) ?? w.label}
             </button>
           ))}
         </div>
         <button type="button" className="kl-btn kl-btn-haupt" onClick={drucken} disabled={laedt}>
-          <FileDown aria-hidden /> Als PDF speichern
+          <FileDown aria-hidden /> {f.t('nachweis.pdf')}
         </button>
         {wahlId === 'eigen' && (
           <form
@@ -270,68 +297,71 @@ function Daten({
           >
             <CalendarDays size={18} aria-hidden />
             <label className="kl-klein">
-              von <input type="date" value={eigenVon} max={eigenBis} onChange={(ev) => setEigenVon(ev.target.value)} required />
+              {f.t('nachweis.von')} <input type="date" value={eigenVon} max={eigenBis} onChange={(ev) => setEigenVon(ev.target.value)} required />
             </label>
             <label className="kl-klein">
-              bis <input type="date" value={eigenBis} min={eigenVon} onChange={(ev) => setEigenBis(ev.target.value)} required />
+              {f.t('nachweis.bis')} <input type="date" value={eigenBis} min={eigenVon} onChange={(ev) => setEigenBis(ev.target.value)} required />
             </label>
             <button type="submit" className="kl-btn" disabled={laedt}>
-              Anzeigen
+              {f.t('nachweis.anzeigen')}
             </button>
           </form>
         )}
       </div>
-      <p className="kl-druckhinweis">{pdfSaveHint()}</p>
+      <p className="kl-druckhinweis">{pdfHinweis(f)}</p>
 
       <div className="kl-zahlen">
         <div className="kl-zahl">
           <b>{k.einsaetze}</b>
-          <span>{k.einsaetze === 1 ? 'Einsatz' : 'Einsätze'}</span>
+          <span>{f.t(k.einsaetze === 1 ? 'nachweis.zahl.einsatz' : 'nachweis.zahl.einsaetze')}</span>
         </div>
         <div className="kl-zahl">
           <b>{k.tage}</b>
-          <span>{k.tage === 1 ? 'Tag mit Einsatz' : 'Tage mit Einsatz'}</span>
+          <span>{f.t(k.tage === 1 ? 'nachweis.zahl.tag' : 'nachweis.zahl.tage')}</span>
         </div>
         <div className="kl-zahl">
-          <b>
-            {k.vorOrt} von {k.einsaetze}
-          </b>
-          <span>vor Ort per GPS bestätigt</span>
+          <b>{f.t('nachweis.zahl.vonGesamt', { n: k.vorOrt, gesamt: k.einsaetze })}</b>
+          <span>{f.t('nachweis.zahl.vorOrt')}</span>
         </div>
         <div className="kl-zahl">
-          <b>{k.letzter ? `${fmtDate(k.letzter, tz).slice(0, 6)}, ${fmtTime(k.letzter, tz)}` : '—'}</b>
-          <span>letzter Einsatz</span>
+          <b>{k.letzter ? f.letzter(k.letzter) : '—'}</b>
+          <span>{f.t('nachweis.zahl.letzter')}</span>
         </div>
       </div>
       <div className="kl-zeitraum">
-        Zeitraum: {tagText(d.zeitraum.von)} – {tagText(d.zeitraum.bis)}
-        {k.storniert > 0 ? ` · zzgl. ${k.storniert} ${k.storniert === 1 ? 'stornierter Eintrag' : 'stornierte Einträge'} (gekennzeichnet)` : ''}
-        {laedt ? ' · wird geladen …' : ''}
+        {f.t('nachweis.zeitraum', { von: f.tag(d.zeitraum.von), bis: f.tag(d.zeitraum.bis) })}
+        {k.storniert > 0 ? ` · ${f.t(k.storniert === 1 ? 'nachweis.zeitraum.storniert1' : 'nachweis.zeitraum.storniertN', { n: k.storniert })}` : ''}
+        {laedt ? ` · ${f.t('nachweis.zeitraum.laedt')}` : ''}
       </div>
-      {d.gekuerzt && <div className="kl-hinweis">Gezeigt werden die neuesten 1.000 Einsätze dieses Zeitraums — für ältere bitte einen kürzeren Zeitraum wählen.</div>}
-      {d.fotos_gekuerzt && <div className="kl-hinweis">Fotos älterer Einsätze dieses Zeitraums sind hier nicht enthalten (höchstens 300 Fotos je Abruf) — bitte einen kürzeren Zeitraum wählen.</div>}
+      {d.gekuerzt && <div className="kl-hinweis">{f.t('nachweis.gekuerzt')}</div>}
+      {d.fotos_gekuerzt && <div className="kl-hinweis">{f.t('nachweis.fotosGekuerzt')}</div>}
 
       {tage.length === 0 ? (
-        <div className="kl-leer">Im gewählten Zeitraum sind keine Einsätze dokumentiert.</div>
+        <div className="kl-leer">{f.t('nachweis.leer')}</div>
       ) : (
         tage.map((t) => (
           <section key={t.tag} className="kl-tag">
-            <h2>{tagUeberschrift(t.tag)}</h2>
+            <h2>{f.tagUeberschrift(t.tag)}</h2>
             {t.einsaetze.map((e) => (
-              <Einsatz key={e.id} e={e} tz={tz} onFoto={setGross} />
+              <Einsatz key={e.id} e={e} f={f} onFoto={setGross} />
             ))}
           </section>
         ))
       )}
 
-      <Fuss d={d} />
+      <Fuss d={d} f={f} />
       {gross && (
-        <div className="kl-gross" role="dialog" aria-label="Foto" onClick={() => setGross(null)}>
-          <img src={gross} alt="Foto zum Einsatz" referrerPolicy="no-referrer" />
+        <div className="kl-gross" role="dialog" aria-label={f.t('nachweis.fotoDialog')} onClick={() => setGross(null)}>
+          <img src={gross} alt={f.t('nachweis.fotoGross')} referrerPolicy="no-referrer" />
         </div>
       )}
     </div>
   );
+}
+
+function wartenText(f: KundenFormat, wartenS: number): string {
+  const n = Math.max(1, Math.round(wartenS / 60));
+  return f.t(n === 1 ? 'gedrosselt.text1' : 'gedrosselt.textN', { n });
 }
 
 /** Beispieldaten für die Vorschau (nur Dev-Server): /nachweis?demo=ok|leer|ruht|ungueltig|gedrosselt|fehler */
@@ -340,7 +370,10 @@ const demoLaden = import.meta.env.DEV ? () => import('./nachweisDemo') : null;
 export default function NachweisSeite() {
   const token = useMemo(() => tokenAusHash(window.location.hash), []);
   const demo = demoLaden ? new URLSearchParams(window.location.search).get('demo') : null;
-  const wahl = useMemo(() => zeitraumWahl(todayLocalISO()), []);
+  const heute = useMemo(() => todayLocalISO(), []);
+  const wahl = useMemo(() => zeitraumWahl(heute), [heute]);
+  // „?l=de|en“ (Sprache aus dem Link) — der Schlüssel steht weiter nur hinter „#“
+  const suche = useMemo(() => window.location.search, []);
   const [wahlId, setWahlId] = useState<ZeitraumWahl['id']>('saison');
   const [antwort, setAntwort] = useState<NachweisAntwort | null>(null);
   const [laedt, setLaedt] = useState(true);
@@ -378,7 +411,12 @@ export default function NachweisSeite() {
   }, []);
 
   const d = antwort?.status === 'ok' ? antwort : undefined;
-  useSeitenRahmen(d ? `Winterdienst-Nachweis – ${d.objekt.name}` : 'Winterdienst-Nachweis');
+  const betrieb = antwort?.status === 'ok' || antwort?.status === 'ruht' ? antwort.betrieb : undefined;
+  const sprache = kundenSprache(betrieb, suche);
+  const tz = d ? kundenZone(d.betrieb) : nachweisZone(undefined);
+  const land = betrieb?.land;
+  const f = useMemo(() => kundenFormat(sprache, land, tz), [sprache, land, tz]);
+  useSeitenRahmen(d ? f.t('nachweis.titelObjekt', { objekt: d.objekt.name }) : f.t('nachweis.titel'), sprache);
 
   const setWahl = (w: ZeitraumWahl, von?: string, bis?: string) => {
     setWahlId(w.id);
@@ -403,48 +441,46 @@ export default function NachweisSeite() {
     return (
       <div className="kl">
         <div className="kl-laden" role="status">
-          Nachweise werden geladen …
+          {f.t('nachweis.laden')}
         </div>
       </div>
     );
   }
   switch (antwort.status) {
     case 'ok':
-      return <Daten d={antwort} wahl={wahl} wahlId={wahlId} setWahl={setWahl} laedt={laedt} drucken={() => void drucken()} />;
+      return <Daten d={antwort} f={f} heute={heute} wahl={wahl} wahlId={wahlId} setWahl={setWahl} laedt={laedt} drucken={() => void drucken()} />;
     case 'ruht':
       return (
-        <Zustand titel="Nachweise ruhen derzeit">
-          <p>
-            Die Online-Nachweise für <b>{antwort.objekt.name || 'dieses Objekt'}</b> sind im Moment nicht freigeschaltet.
-          </p>
-          <p>Bitte wenden Sie sich für Nachweise direkt an {antwort.betrieb.name || 'Ihren Winterdienst-Betrieb'}.</p>
+        <Zustand titel={f.t('ruht.titel')} f={f}>
+          <p>{mitFett(f.t('ruht.text'), 'objekt', antwort.objekt.name || f.t('ruht.objektLeer'))}</p>
+          <p>{f.t('ruht.kontakt', { betrieb: antwort.betrieb.name || f.t('ruht.betriebLeer') })}</p>
         </Zustand>
       );
     case 'ungueltig':
       return (
-        <Zustand titel="Dieser Link ist nicht gültig">
-          <p>Der Link wurde möglicherweise vom Winterdienst-Betrieb zurückgezogen, ist abgelaufen oder unvollständig kopiert.</p>
-          <p>Bitte fragen Sie beim Betrieb nach einem aktuellen Link.</p>
+        <Zustand titel={f.t('ungueltig.titel')} f={f}>
+          <p>{f.t('ungueltig.text')}</p>
+          <p>{f.t('ungueltig.tipp')}</p>
         </Zustand>
       );
     case 'kein_link':
       return (
-        <Zustand titel="Link unvollständig">
-          <p>Bitte öffnen Sie den vollständigen Link aus der Nachricht Ihres Winterdienst-Betriebs — er endet mit einer langen Zeichenfolge nach „#“.</p>
+        <Zustand titel={f.t('keinLink.titel')} f={f}>
+          <p>{f.t('keinLink.text')}</p>
         </Zustand>
       );
     case 'gedrosselt':
       return (
-        <Zustand titel="Bitte kurz warten">
-          <p>Von diesem Anschluss kamen sehr viele Abrufe in kurzer Zeit. Bitte versuchen Sie es in etwa {Math.max(1, Math.round(antwort.warten_s / 60))} Minuten erneut.</p>
+        <Zustand titel={f.t('gedrosselt.titel')} f={f}>
+          <p>{wartenText(f, antwort.warten_s)}</p>
         </Zustand>
       );
     default:
       return (
-        <Zustand titel="Gerade nicht erreichbar">
-          <p>Die Nachweise können im Moment nicht geladen werden. Bitte versuchen Sie es in einigen Minuten erneut.</p>
+        <Zustand titel={f.t('fehler.titel')} f={f}>
+          <p>{f.t('fehler.text')}</p>
           <button type="button" className="kl-btn" onClick={() => void laden(zeitraum.current.von, zeitraum.current.bis)}>
-            Erneut versuchen
+            {f.t('fehler.knopf')}
           </button>
         </Zustand>
       );
