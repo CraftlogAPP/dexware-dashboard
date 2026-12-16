@@ -165,7 +165,7 @@ export const ausfuehrungNotiz = (a: Ausfuehrung) => $deutsch(() => $t('wd.types.
  */
 export type Zustand = 'trocken' | 'nass' | 'glaette' | 'schnee' | 'eisregen';
 export const ZUSTAENDE: Zustand[] = ['trocken', 'nass', 'glaette', 'schnee', 'eisregen'];
-export const ZUSTAND_LABELS: Record<Zustand, string> = { get trocken() { return $t('wd.types.trocken'); }, get nass() { return $t('wd.types.nass'); }, glaette: 'Reif/Glätte', get schnee() { return $t('wd.types.schnee'); }, get eisregen() { return $t('wd.types.eisregen'); } };
+export const ZUSTAND_LABELS: Record<Zustand, string> = { get trocken() { return $t('wd.types.trocken'); }, get nass() { return $t('wd.types.nass'); }, get glaette() { return $t('wd.types.reifGlaette'); }, get schnee() { return $t('wd.types.schnee'); }, get eisregen() { return $t('wd.types.eisregen'); } };
 export const leseZustand = (v: unknown): Zustand | null =>
   typeof v === 'string' && (ZUSTAENDE as string[]).includes(v) ? (v as Zustand) : null;
 /** „Schnee“ / … / '' (nicht angegeben) */

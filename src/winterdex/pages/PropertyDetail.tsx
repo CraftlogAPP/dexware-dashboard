@@ -112,7 +112,7 @@ export function PropertyDetail() {
 
             <div className="section-head">
               <h2>
-                {$t('wd.pages.PropertyDetail.einsatzHistorie')}{ops.length >= HISTORY_LIMIT ? `neueste ${HISTORY_LIMIT}` : ops.length})
+                {$t('wd.pages.PropertyDetail.einsatzHistorie')}{ops.length >= HISTORY_LIMIT ? $t('wd.pages.PropertyDetail.neueste', { HISTORY_LIMIT }) : ops.length})
               </h2>
               <Link className="btn small" to={`../bericht?objekt=${property.id}`}>
                 <FileDown className="i" aria-hidden />{$t('wd.pages.PropertyDetail.nachweisPdfErstellen')}

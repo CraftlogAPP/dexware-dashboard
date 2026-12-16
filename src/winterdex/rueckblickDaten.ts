@@ -92,7 +92,8 @@ export async function rueckblickPng(r: Rueckblick, opts: { wir?: boolean } = {})
     const ctx = c.getContext('2d');
     if (!ctx) throw new Error($t('wd.rueckblickDaten.bildKonnteNichtErstellt'));
     ctx.drawImage(bild, 0, 0, RB_BREITE, RB_HOEHE);
-    return await new Promise<Blob>((ok, fehler) => c.toBlob((b) => (b ? ok(b) : fehler(new Error('Bild konnte nicht erstellt werden.'))), 'image/png'));
+    const fehlerText = $t('wd.rueckblickDaten.bildKonnteNichtErstellt');
+    return await new Promise<Blob>((ok, fehler) => c.toBlob((b) => (b ? ok(b) : fehler(new Error(fehlerText))), 'image/png'));
   } finally {
     URL.revokeObjectURL(url);
   }

@@ -174,11 +174,11 @@
     "src/winterdex/winterdienstPlan.ts"
   ],
   "teile": {
-    "rahmen": 763,
-    "wd": 1610,
-    "wd-aussendienst": 435,
+    "rahmen": 767,
+    "wd": 1649,
+    "wd-aussendienst": 439,
     "wd-einsatz": 13,
-    "wd-pages": 715,
+    "wd-pages": 719,
     "wd-tourEditor": 9
   },
   "jsxZeichen": {
@@ -322,6 +322,7 @@
     "rahmen.lib.paddleKasse.fuerTage",
     "rahmen.lib.paddleKasse.fuerWochen",
     "rahmen.lib.paddleKasse.proJahr",
+    "rahmen.lib.pruefpaket.und",
     "wd.AuftraggeberBerichtTeil.weiterenObjekten",
     "wd.EinsatzSteuerung.objekte",
     "wd.EinsatzSteuerung.personenWerden",
@@ -386,6 +387,7 @@
     "wd.streckeLoeschen.fahrten",
     "wd.streumenge.einsaetze",
     "wd.streumenge.einsaetzen",
+    "wd.streumittel.und",
     "wd.wetterQuelle.datenquellen"
   ],
   "neu": [

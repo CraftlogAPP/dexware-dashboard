@@ -1,3 +1,11 @@
 {
- "wd.tourEditor.tourBau.strasse": "Rue {{w}}"
+ "wd.tourEditor.strassenNetz.antwortUnbrauchbar": "Réponse inutilisable",
+ "wd.tourEditor.strassenNetz.strassennetzNichtErreichbar": "Réseau routier inaccessible",
+ "wd.tourEditor.tourBau.strasse": "Rue {{w}}",
+ "wd.tourEditor.tourBau.bitteGibDerStrassen": "Veuillez donner un nom à la tournée de rues.",
+ "wd.tourEditor.tourBau.zeichneMindestensEineStrasse": "Tracez au moins une rue sur la carte.",
+ "wd.tourEditor.tourBau.hoechstensStrassenJeTour": "{{TOUR_MAX_ABSCHNITTE}} rues au maximum par tournée.",
+ "wd.tourEditor.tourBau.strasseIstKuerzerAls": "La rue {{w}} fait moins de {{STRASSE_MIN_M}} m – veuillez la retirer ou la retracer.",
+ "wd.tourEditor.tourBau.dieTourIstZu": "La tournée est trop longue pour une ligne. Veuillez la répartir sur deux tournées de rues.",
+ "wd.tourEditor.tourBau.dieStrassenPassenNicht": "Les rues ne correspondent pas à la ligne. Veuillez recharger la page et réessayer."
 }

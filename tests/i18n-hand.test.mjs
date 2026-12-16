@@ -256,5 +256,49 @@ console.log('\n[A] Gespeicherte Werte immer Deutsch');
   check('Ausnahmen „speichern“: jede Datei mit Grund', Object.values(sp.dateien).every((v) => v._warum && v.speichern.length));
 }
 
+// ---------------------------------------------------------------------------------------------------------------- [Reste]
+console.log('\n[Reste] Deutsche Reste in der Oberfläche (Volltext 17.12.)');
+{
+  const MT = await web('src/winterdex/mitteilungenDaten.ts');
+  const HN = await web('src/winterdex/heuteNachtDaten.ts');
+  const KL = await web('src/winterdex/kundenLink.ts');
+  const AK = await web('src/winterdex/schadenfallAkte.ts');
+  const F = await web('src/lib/format.ts');
+  const T = await web('src/winterdex/types.ts');
+  auf('de');
+  // Kennzeichen bleiben Deutsch (Vergleiche, Tests); Anzeige-Texte daneben
+  check('Mitteilungen: Gruppe bleibt Kennzeichen, GRUPPE_TEXT Deutsch = Kennzeichen', ['Heute', 'Gestern', 'Älter'].every((g) => MT.GRUPPE_TEXT[g] === g));
+  const nacht = Date.parse('2026-11-26T21:32:00Z');
+  const tag = Date.parse('2026-11-26T09:00:00Z');
+  check('Heute Nacht: hnTitel bleibt Kennzeichen, hnTitelText Deutsch gleich', HN.hnTitel(nacht, 'Europe/Vienna') === 'Heute Nacht' && HN.hnTitelText(nacht, 'Europe/Vienna') === 'Heute Nacht' && HN.hnTitel(tag, 'Europe/Vienna') === 'Heute' && HN.hnTitelText(tag, 'Europe/Vienna') === 'Heute');
+  check('Stufen-Wörter: STUFE_WORT_KURZ unverändert (wie die App), Anzeige Deutsch gleich, Legende gleich',
+    JSON.stringify(HN.STUFE_WORT_KURZ) === JSON.stringify(['keine', 'möglich', 'wahrscheinlich', 'stark']) && [0, 1, 2, 3].every((i) => HN.STUFE_WORT_ANZEIGE[i] === HN.STUFE_WORT_KURZ[i]) &&
+      JSON.stringify(HN.LEGENDE_STUFEN) === JSON.stringify([{ ampel: 0, wort: 'keine' }, { ampel: 1, wort: 'möglich' }, { ampel: 2, wort: 'wahrscheinlich' }, { ampel: 3, wort: 'stark / Eisregen' }, { ampel: null, wort: 'unbekannt' }]), HN.LEGENDE_STUFEN);
+  const links = [{ abrufe: 0, zuletztAbgerufenAt: null }, { abrufe: 7, zuletztAbgerufenAt: '2026-12-02T07:41:00Z' }, { abrufe: 1, zuletztAbgerufenAt: 'kaputt' }];
+  check('Kunden-Links: abrufKurz = abrufText ohne „Zuletzt geöffnet: “ (Deutsch)', links.every((l) => KL.abrufKurz(l) === KL.abrufText(l).replace('Zuletzt geöffnet: ', '')), links.map((l) => [KL.abrufKurz(l), KL.abrufText(l)]));
+  check('Kunden-Links: Namens-Einstellung „Name“ Deutsch gleich', KL.NAMEN_TEXT.name === 'Name');
+  const isos = ['2026-12-02T07:41:00Z', '2026-12-02T23:05:00Z', '2026-06-30T12:00:00Z'];
+  check('Strecke fahren: fmtUhrzeit = fmtTime ohne „ Uhr“ (Deutsch)', isos.every((i) => F.fmtUhrzeit(i) === F.fmtTime(i).replace(' Uhr', '')), isos.map((i) => [F.fmtUhrzeit(i), F.fmtTime(i)]));
+  const herkunftDe = {
+    n: 'GeoSphere Austria, Wettermodell (berechnet, 1-km-Raster)', a: 'GeoSphere Austria, Kurzfrist-Analyse (berechnet, 1-km-Raster)',
+    m: 'Deutscher Wetterdienst, Stationsvorhersage MOSMIX (berechnet)', p: 'Deutscher Wetterdienst, Stationsmeldung (gemessen an einer Station in der Umgebung)',
+    r: 'Deutscher Wetterdienst, Radar-Niederschlag RADOLAN (gemessen per Radar)', c: 'MeteoSchweiz, Messnetz SwissMetNet (gemessen an einer Station in der Umgebung)',
+  };
+  check('Akte: Herkunft der Wetterwerte Deutsch Wort für Wort wie bisher', Object.entries(herkunftDe).every(([q, t]) => AK.HERKUNFT[q].lang === t));
+  check('Zustand „Reif/Glätte“ Deutsch gleich', T.ZUSTAND_LABELS.glaette === 'Reif/Glätte');
+  // in jeder anderen Sprache: kein deutsches Wort mehr
+  const werte = () => JSON.stringify({
+    gruppe: ['Heute', 'Gestern', 'Älter'].map((g) => MT.GRUPPE_TEXT[g]), titel: [HN.hnTitelText(nacht, 'Europe/Vienna'), HN.hnTitelText(tag, 'Europe/Vienna')],
+    stufen: HN.LEGENDE_STUFEN.map((x) => x.wort), kurz: KL.abrufKurz(links[1]), name: KL.NAMEN_TEXT.name, herkunft: Object.keys(herkunftDe).map((q) => AK.HERKUNFT[q].lang), zustand: T.ZUSTAND_LABELS.glaette,
+  });
+  const r = inJeder(werte);
+  const deutschDrin = /\b(Heute|Gestern|Älter|Nacht|keine|möglich|wahrscheinlich|unbekannt|Eisregen|abgerufen|Wettermodell|Kurzfrist|Stationsmeldung|gemessen|berechnet|Reif|Glätte)\b/;
+  const reste = Object.entries(r).filter(([s, v]) => s !== 'de' && deutschDrin.test(v)).map(([s, v]) => `${s}: ${v.match(deutschDrin)[0]}`);
+  check(`in ${SPRACHEN.length} anderen Sprachen kein deutsches Wort in Gruppen, Titel, Stufen, Kunden-Link-Spalte, Akte-Herkunft, Zustand`, reste.length === 0, reste);
+  const quelle = (f) => lies(f);
+  check('Quelle: keine Ersetzung deutscher Teilstücke mehr (Uhr, Zuletzt geöffnet)', !/\.replace\(' Uhr', ''\)/.test(quelle('src/winterdex/aussendienst/StreckeFahren.tsx')) && !quelle('src/winterdex/pages/KundenLinks.tsx').includes("replace('Zuletzt geöffnet: '"));
+  auf('de');
+}
+
 console.log(`\n${fail ? 'FEHLER' : 'ALLES GRÜN'}: ${ok} ok, ${fail} Fehler`);
 process.exit(fail ? 1 : 0);

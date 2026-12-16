@@ -1,3 +1,11 @@
 {
- "wd.tourEditor.tourBau.strasse": "Vej {{w}}"
+ "wd.tourEditor.strassenNetz.antwortUnbrauchbar": "Svaret kan ikke bruges",
+ "wd.tourEditor.strassenNetz.strassennetzNichtErreichbar": "Vejnettet kan ikke nås",
+ "wd.tourEditor.tourBau.strasse": "Vej {{w}}",
+ "wd.tourEditor.tourBau.bitteGibDerStrassen": "Giv vejruten et navn.",
+ "wd.tourEditor.tourBau.zeichneMindestensEineStrasse": "Tegn mindst én vej på kortet.",
+ "wd.tourEditor.tourBau.hoechstensStrassenJeTour": "Højst {{TOUR_MAX_ABSCHNITTE}} veje pr. rute.",
+ "wd.tourEditor.tourBau.strasseIstKuerzerAls": "Vej {{w}} er kortere end {{STRASSE_MIN_M}} m – fjern den, eller tegn den igen.",
+ "wd.tourEditor.tourBau.dieTourIstZu": "Ruten er for lang til én linje. Del den op i to vejruter.",
+ "wd.tourEditor.tourBau.dieStrassenPassenNicht": "Vejene passer ikke til linjen. Genindlæs siden, og prøv igen."
 }

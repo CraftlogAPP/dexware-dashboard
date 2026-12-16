@@ -139,7 +139,7 @@ export function EinsatzSteuerung({
         const p = chef ? pushZeile(a) : null;
         const w = chef ? weckerZeile(a, jetzt, tz) : null;
         const wHinweis = weckerHinweis(a, jetzt, tz);
-        const von = a.ichVon ? $t('wd.EinsatzSteuerung.vonDir') : kurzName(a.von) ? `von ${kurzName(a.von)}` : null;
+        const von = a.ichVon ? $t('wd.EinsatzSteuerung.vonDir') : kurzName(a.von) ? $t('wd.EinsatzSteuerung.von', { kurzName: kurzName(a.von) }) : null;
         return (
           <div key={a.id} className={`wd-einsatz-anw${muss ? ' muss' : ''}`}>
             <div className="wd-einsatz-kopf">

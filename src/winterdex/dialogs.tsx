@@ -69,7 +69,7 @@ export function PropertyDialog({
 
   return (
     <FormDialog
-      title={property === 'new' ? $t('wd.dialogs.objektAnlegen') : `${property.name} bearbeiten`}
+      title={property === 'new' ? $t('wd.dialogs.objektAnlegen') : $t('wd.dialogs.bearbeiten', { name: property.name })}
       onClose={onClose}
       onSave={onSave}
       fields={[

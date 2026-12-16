@@ -1,3 +1,15 @@
 {
- "wd.einsatz.amount.liter": "Литра"
+ "wd.einsatz.amount.liter": "Литра",
+ "wd.einsatz.backend.timeoutZeitueberschreitung": "timeout (превишено време)",
+ "wd.einsatz.context.useeinsatzAusserhalbDesEinsatz": "useEinsatz извън областта за обслужвания",
+ "wd.einsatz.data.keineVerbindungZumServer": "Няма връзка със сървъра. Моля, проверете интернета и опитайте отново.",
+ "wd.einsatz.photo.bildNichtLesbar": "Изображението не може да се прочете",
+ "wd.einsatz.photo.bildNichtVerarbeitbar": "Изображението не може да се обработи",
+ "wd.einsatz.send.unbekannterFehler": "неизвестна грешка",
+ "wd.einsatz.send.keineBerechtigungFuerDiesen": "Няма права за тази фирма или този обект (членството е премахнато?).",
+ "wd.einsatz.send.hinweisAufDemGeraet": "[Бележка: {{w}} в протокола.]",
+ "wd.einsatz.send.t1FotoWar": "1 снимка вече не беше четима на устройството и липсва",
+ "wd.einsatz.send.fotosWaren": "{{missing}} снимки вече не бяха четими на устройството и липсват",
+ "wd.einsatz.store.keinIndexeddb": "няма IndexedDB",
+ "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB е прекъснат"
 }

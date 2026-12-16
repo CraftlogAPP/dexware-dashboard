@@ -168,7 +168,7 @@ function WahlKarte({
       <div className="tile-foot">
         <button type="button" className="btn small" onClick={onWaehlen} disabled={gesperrt || aktiv} aria-busy={busy}>
           {busy ? <span className="spinner small" /> : aktiv ? <Check className="i" aria-hidden /> : null}
-          {aktiv ? $t('wd.pages.Dankeschoen.gewaehlt') : `${APP_NAME[id]} wählen`}
+          {aktiv ? $t('wd.pages.Dankeschoen.gewaehlt') : $t('wd.pages.Dankeschoen.waehlen', { w: APP_NAME[id] })}
         </button>
         <a className="tile-open" href={websiteLink(id)} target="_blank" rel="noopener noreferrer">
           {$t('wd.pages.Dankeschoen.ansehen')}<ArrowUpRight className="i" aria-hidden style={{ width: 15, height: 15, verticalAlign: '-2px' }} />

@@ -1,3 +1,11 @@
 {
- "wd.tourEditor.tourBau.strasse": "Straat {{w}}"
+ "wd.tourEditor.strassenNetz.antwortUnbrauchbar": "Antwoord onbruikbaar",
+ "wd.tourEditor.strassenNetz.strassennetzNichtErreichbar": "Wegennet niet bereikbaar",
+ "wd.tourEditor.tourBau.strasse": "Straat {{w}}",
+ "wd.tourEditor.tourBau.bitteGibDerStrassen": "Geef de straatroute een naam.",
+ "wd.tourEditor.tourBau.zeichneMindestensEineStrasse": "Teken minstens één straat op de kaart.",
+ "wd.tourEditor.tourBau.hoechstensStrassenJeTour": "Hoogstens {{TOUR_MAX_ABSCHNITTE}} straten per route.",
+ "wd.tourEditor.tourBau.strasseIstKuerzerAls": "Straat {{w}} is korter dan {{STRASSE_MIN_M}} m – verwijder hem of teken hem opnieuw.",
+ "wd.tourEditor.tourBau.dieTourIstZu": "De route is te lang voor één lijn. Verdeel hem over twee straatroutes.",
+ "wd.tourEditor.tourBau.dieStrassenPassenNicht": "De straten passen niet bij de lijn. Laad de pagina opnieuw en probeer het nog een keer."
 }

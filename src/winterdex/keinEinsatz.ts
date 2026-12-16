@@ -213,7 +213,7 @@ export function heuteZeile(liste: readonly KeinEinsatz[], jetzt: number, tz: str
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
     .at(-1);
   if (!k) return null;
-  const von = ichId && k.user_id === ichId ? $t('wd.keinEinsatz.vonDir') : k.name ? `von ${k.name}` : k.rolle === 'owner' ? $t('wd.keinEinsatz.vomInhaber') : $t('wd.keinEinsatz.vonEinemVerwalter');
+  const von = ichId && k.user_id === ichId ? $t('wd.keinEinsatz.vonDir') : k.name ? $t('wd.keinEinsatz.von', { name: k.name }) : k.rolle === 'owner' ? $t('wd.keinEinsatz.vomInhaber') : $t('wd.keinEinsatz.vonEinemVerwalter');
   const fuer = objektId && k.objekt_id === null ? $t('wd.keinEinsatz.fuerAlleObjekte') : '';
   return $t('wd.keinEinsatz.heuteFestgehaltenUmUhr', { fuer, uhrzeit: uhrzeit(Date.parse(k.at), tz), von });
 }
@@ -237,7 +237,7 @@ function tagUhr(ms: number, tz: string): string {
 function vorhersageQuelle(q: string | null): string {
   if (q === 'geosphere') return ANBIETER.geosphere.kurz;
   if (q === 'open-meteo') return ANBIETER['open-meteo'].kurz;
-  return q === 'gemischt' ? `${ANBIETER.geosphere.kurz} und ${ANBIETER['open-meteo'].kurz}` : $t('wd.keinEinsatz.quelleUnbekannt');
+  return q === 'gemischt' ? $t('wd.keinEinsatz.und', { kurz: ANBIETER.geosphere.kurz, kurz2: ANBIETER['open-meteo'].kurz }) : $t('wd.keinEinsatz.quelleUnbekannt');
 }
 
 /**

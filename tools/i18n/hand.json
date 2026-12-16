@@ -1281,6 +1281,185 @@
           "  const state = useAsync(async () => (mo && !weg ? ladeRueckblick(client, orgId, mo, Date.now(), tz).catch(() => null) : null), [client, orgId, mo ? monatSchluessel(mo) : '', weg, tz]);"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/mitteilungenDaten.ts",
+      "grund": "Volltext: deutsche Reste in der Oberfläche — Anzeige-Text getrennt vom Kennzeichen (bleibt deutsch, Tests/Vergleiche), Textteil statt Ersetzen eines deutschen Teilstücks; Deutsch gleich",
+      "test": "tests/i18n-hand.test.mjs [Reste]",
+      "ersetzen": [
+        [
+          "export type MtGruppe = 'Heute' | 'Gestern' | 'Älter';",
+          "export type MtGruppe = 'Heute' | 'Gestern' | 'Älter';\n/** Überschrift einer Gruppe in der Sprache der Oberfläche (MtGruppe bleibt Kennzeichen) */\nexport const GRUPPE_TEXT: Readonly<Record<MtGruppe, string>> = { Heute: 'Heute', Gestern: 'Gestern', Älter: 'Älter' };"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/MitteilungsCenter.tsx",
+      "grund": "Volltext: deutsche Reste in der Oberfläche — Anzeige-Text getrennt vom Kennzeichen (bleibt deutsch, Tests/Vergleiche), Textteil statt Ersetzen eines deutschen Teilstücks; Deutsch gleich",
+      "test": "tests/i18n-hand.test.mjs [Reste]",
+      "ersetzen": [
+        [
+          "                  <div className=\"mt-gruppe-kopf\">{g.gruppe}</div>",
+          "                  <div className=\"mt-gruppe-kopf\">{GRUPPE_TEXT[g.gruppe]}</div>"
+        ],
+        [
+          "} from './mitteilungenDaten';",
+          "  GRUPPE_TEXT,\n} from './mitteilungenDaten';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/heuteNachtDaten.ts",
+      "grund": "Volltext: deutsche Reste in der Oberfläche — Anzeige-Text getrennt vom Kennzeichen (bleibt deutsch, Tests/Vergleiche), Textteil statt Ersetzen eines deutschen Teilstücks; Deutsch gleich",
+      "test": "tests/i18n-hand.test.mjs [Reste]",
+      "ersetzen": [
+        [
+          "export function hnTitel(jetzt: number, tz: string): 'Heute Nacht' | 'Heute' {",
+          "/** Titel der Karte in der Sprache der Oberfläche (hnTitel bleibt Kennzeichen) */\nexport function hnTitelText(jetzt: number, tz: string): string {\n  return hnTitel(jetzt, tz) === 'Heute' ? 'Heute' : 'Heute Nacht';\n}\n\nexport function hnTitel(jetzt: number, tz: string): 'Heute Nacht' | 'Heute' {"
+        ],
+        [
+          "  const titel = kopf.titel ?? hnTitel(jetzt, tz);",
+          "  const titel = kopf.titel ?? hnTitelText(jetzt, tz);"
+        ],
+        [
+          "export const STUFE_WORT_KURZ: readonly string[] = ['keine', 'möglich', 'wahrscheinlich', 'stark'];",
+          "export const STUFE_WORT_KURZ: readonly string[] = ['keine', 'möglich', 'wahrscheinlich', 'stark'];\n/** STUFE_WORT_KURZ in der Sprache der Oberfläche (Anzeige; die Liste selbst bleibt wie in der App) */\nexport const STUFE_WORT_ANZEIGE: Readonly<Record<number, string>> = { 0: 'keine', 1: 'möglich', 2: 'wahrscheinlich', 3: 'stark' };"
+        ],
+        [
+          "  { ampel: 0, wort: STUFE_WORT_KURZ[0] },\n  { ampel: 1, wort: STUFE_WORT_KURZ[1] },\n  { ampel: 2, wort: STUFE_WORT_KURZ[2] },\n  { ampel: 3, wort: `${STUFE_WORT_KURZ[3]} / Eisregen` },",
+          "  { ampel: 0, get wort() { return STUFE_WORT_ANZEIGE[0]; } },\n  { ampel: 1, get wort() { return STUFE_WORT_ANZEIGE[1]; } },\n  { ampel: 2, get wort() { return STUFE_WORT_ANZEIGE[2]; } },\n  { ampel: 3, wort: `${STUFE_WORT_ANZEIGE[3]} / Eisregen` },"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/HeuteNacht.tsx",
+      "grund": "Volltext: deutsche Reste in der Oberfläche — Anzeige-Text getrennt vom Kennzeichen (bleibt deutsch, Tests/Vergleiche), Textteil statt Ersetzen eines deutschen Teilstücks; Deutsch gleich",
+      "test": "tests/i18n-hand.test.mjs [Reste]",
+      "ersetzen": [
+        [
+          "    return <KarteOhneWerte titel={hnTitel(jetzt, tz)} icon={WifiOff}",
+          "    return <KarteOhneWerte titel={hnTitelText(jetzt, tz)} icon={WifiOff}"
+        ],
+        [
+          "  const titel = hnTitel(jetzt, tz);",
+          "  const titel = hnTitelText(jetzt, tz);"
+        ],
+        [
+          "          {STUFE_WORT_KURZ[a]}",
+          "          {STUFE_WORT_ANZEIGE[a]}"
+        ],
+        [
+          "  hnTitel,\n",
+          "  hnTitelText,\n"
+        ],
+        [
+          "  STUFE_WORT_KURZ,\n",
+          "  STUFE_WORT_ANZEIGE,\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/aussendienst/StreckeFahren.tsx",
+      "grund": "Volltext: deutsche Reste in der Oberfläche — Anzeige-Text getrennt vom Kennzeichen (bleibt deutsch, Tests/Vergleiche), Textteil statt Ersetzen eines deutschen Teilstücks; Deutsch gleich (Uhrzeit ohne Zusatz: fmtUhrzeit statt fmtTime ohne „ Uhr“ — andere Sprachen haben „kl.“/„klo“ davor)",
+      "test": "tests/i18n-hand.test.mjs [Reste]",
+      "ersetzen": [
+        [
+          "import { fmtTime } from '../../lib/format';",
+          "import { fmtTime, fmtUhrzeit } from '../../lib/format';"
+        ],
+        [
+          "fmtTime(new Date(Date.parse(rec.data.startedAt) + sek * 1000).toISOString()).replace(' Uhr', '')",
+          "fmtUhrzeit(new Date(Date.parse(rec.data.startedAt) + sek * 1000).toISOString())"
+        ],
+        [
+          "    const [von, bis] = [fmtTime(a).replace(' Uhr', ''), fmtTime(b).replace(' Uhr', '')];",
+          "    const [von, bis] = [fmtUhrzeit(a), fmtUhrzeit(b)];"
+        ],
+        [
+          "{fmtTime(rec.data.startedAt).replace(' Uhr', '')}–{fmtTime(stoppedAt)}",
+          "{fmtUhrzeit(rec.data.startedAt)}–{fmtTime(stoppedAt)}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/kundenLink.ts",
+      "grund": "Volltext: deutsche Reste in der Oberfläche — Anzeige-Text getrennt vom Kennzeichen (bleibt deutsch, Tests/Vergleiche), Textteil statt Ersetzen eines deutschen Teilstücks; Deutsch gleich",
+      "test": "tests/i18n-hand.test.mjs [Reste]",
+      "ersetzen": [
+        [
+          "/** In die Zwischenablage",
+          "/** abrufText ohne „Zuletzt geöffnet: “ — Spalte „Geöffnet“ der Übersicht (KundenLinks) */\nexport function abrufKurz(l: Pick<KundenLink, 'abrufe' | 'zuletztAbgerufenAt'>): string {\n  if (!l.zuletztAbgerufenAt || l.abrufe <= 0) return 'Noch nie geöffnet';\n  const d = new Date(l.zuletztAbgerufenAt);\n  if (!Number.isFinite(d.getTime())) return 'Noch nie geöffnet';\n  return `${zwei(d.getDate())}.${zwei(d.getMonth() + 1)}.${d.getFullYear()}, ${zwei(d.getHours())}:${zwei(d.getMinutes())} Uhr · ${l.abrufe}× abgerufen`;\n}\n\n/** In die Zwischenablage"
+        ],
+        [
+          "export const NAMEN_TEXT",
+          "/** Anzeige „Name“ (die Eigenschaft „name“ gilt dem Umbau als technisch) */\nconst nameWort = (): string => 'Name';\n\nexport const NAMEN_TEXT"
+        ],
+        [
+          "  name: 'Name',",
+          "  get name() { return nameWort(); },"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/KundenLinks.tsx",
+      "grund": "Volltext: deutsche Reste in der Oberfläche — Anzeige-Text getrennt vom Kennzeichen (bleibt deutsch, Tests/Vergleiche), Textteil statt Ersetzen eines deutschen Teilstücks; Deutsch gleich",
+      "test": "tests/i18n-hand.test.mjs [Reste]",
+      "ersetzen": [
+        [
+          "{abrufText(z).replace('Zuletzt geöffnet: ', '')}",
+          "{abrufKurz(z)}"
+        ],
+        [
+          "  abrufText,\n",
+          "  abrufKurz,\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/rueckblickDaten.ts",
+      "grund": "Volltext: deutsche Reste in der Oberfläche — Anzeige-Text getrennt vom Kennzeichen (bleibt deutsch, Tests/Vergleiche), Textteil statt Ersetzen eines deutschen Teilstücks; Deutsch gleich (Fehlertext steht auf der Seite)",
+      "test": "tests/i18n-hand.test.mjs [Reste]",
+      "ersetzen": [
+        [
+          "    return await new Promise<Blob>((ok, fehler) => c.toBlob((b) => (b ? ok(b) : fehler(new Error('Bild konnte nicht erstellt werden.'))), 'image/png'));",
+          "    const fehlerText = 'Bild konnte nicht erstellt werden.';\n    return await new Promise<Blob>((ok, fehler) => c.toBlob((b) => (b ? ok(b) : fehler(new Error(fehlerText))), 'image/png'));"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/schadenfallAkte.ts",
+      "grund": "Volltext: deutsche Reste in der Oberfläche — Anzeige-Text getrennt vom Kennzeichen (bleibt deutsch, Tests/Vergleiche), Textteil statt Ersetzen eines deutschen Teilstücks; Deutsch gleich (Herkunft der Wetterwerte in der Akte: „lang“ gilt dem Umbau als technische Eigenschaft → eigene Tabelle HERKUNFT_LANG)",
+      "test": "tests/i18n-hand.test.mjs [Reste]",
+      "ersetzen": [
+        [
+          "/** Herkunft je Stunde (wetter_stunde.q)",
+          "/** Herkunft ausgeschrieben (Wortlaut nach WinterDex backend/src/wetter/beleg.ts ARCHIV_QUELLE; andere Sprachen übersetzt) */\nconst HERKUNFT_LANG: Readonly<Record<string, string>> = {\n  n: 'GeoSphere Austria, Wettermodell (berechnet, 1-km-Raster)',\n  a: 'GeoSphere Austria, Kurzfrist-Analyse (berechnet, 1-km-Raster)',\n  m: 'Deutscher Wetterdienst, Stationsvorhersage MOSMIX (berechnet)',\n  p: 'Deutscher Wetterdienst, Stationsmeldung (gemessen an einer Station in der Umgebung)',\n  r: 'Deutscher Wetterdienst, Radar-Niederschlag RADOLAN (gemessen per Radar)',\n  c: 'MeteoSchweiz, Messnetz SwissMetNet (gemessen an einer Station in der Umgebung)',\n};\n\n/** Herkunft je Stunde (wetter_stunde.q)"
+        ],
+        [
+          "lang: 'GeoSphere Austria, Wettermodell (berechnet, 1-km-Raster)',",
+          "get lang() { return HERKUNFT_LANG.n; },"
+        ],
+        [
+          "lang: 'GeoSphere Austria, Kurzfrist-Analyse (berechnet, 1-km-Raster)',",
+          "get lang() { return HERKUNFT_LANG.a; },"
+        ],
+        [
+          "lang: 'Deutscher Wetterdienst, Stationsvorhersage MOSMIX (berechnet)',",
+          "get lang() { return HERKUNFT_LANG.m; },"
+        ],
+        [
+          "lang: 'Deutscher Wetterdienst, Stationsmeldung (gemessen an einer Station in der Umgebung)',",
+          "get lang() { return HERKUNFT_LANG.p; },"
+        ],
+        [
+          "lang: 'Deutscher Wetterdienst, Radar-Niederschlag RADOLAN (gemessen per Radar)',",
+          "get lang() { return HERKUNFT_LANG.r; },"
+        ],
+        [
+          "lang: 'MeteoSchweiz, Messnetz SwissMetNet (gemessen an einer Station in der Umgebung)',",
+          "get lang() { return HERKUNFT_LANG.c; },"
+        ]
+      ]
     }
   ]
 }

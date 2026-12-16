@@ -11,7 +11,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Check, CirclePause, CloudOff, MapPinOff, Play, Square, SunMedium, TriangleAlert } from 'lucide-react';
 import { useUnsavedGuard } from '../../components/ui';
 import { Modal } from '../../components/form';
-import { fmtTime } from '../../lib/format';
+import { fmtTime, fmtUhrzeit } from '../../lib/format';
 import { RouteSketch } from '../RouteSketch';
 import { fmtDistance, type LatLng, type Route } from '../routes';
 import { weatherLabel } from '../labels';
@@ -347,7 +347,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   /** „nicht geräumt“ umschalten (z. B. nur durchgefahren) — zählt dann 0 %, steht so im Nachweis */
   const ausgelassenUmschalten = (nr: number) =>
     setAusgelassen((a) => (a.includes(nr) ? a.filter((x) => x !== nr) : [...a, nr].sort((x, y) => x - y)));
-  const uhrAb = (sek: number) => fmtTime(new Date(Date.parse(rec.data.startedAt) + sek * 1000).toISOString()).replace(' Uhr', '');
+  const uhrAb = (sek: number) => fmtUhrzeit(new Date(Date.parse(rec.data.startedAt) + sek * 1000).toISOString());
 
   useUnsavedGuard(
     phase === 'recording',
@@ -381,7 +381,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       const pct = durch && durchN ? tourPct(tb.strassen.map((x) => (durch.has(x.nr) ? 0 : x.pct)), rechner.strassen.map((x) => x.laengeM)) : tb.pct;
       const offen = tb.strassen.filter((s) => !s.gefahren).map((s) => s.name);
       setStopText(
-        `${fortschrittText(tb.gefahren - durchN, tb.gesamt, pct)} gefahren.` +
+        $t('wd.aussendienst.StreckeFahren.gefahren', { fortschrittText: fortschrittText(tb.gefahren - durchN, tb.gesamt, pct) }) +
           (durchN ? $t('wd.aussendienst.StreckeFahren.nurDurchgefahrenImNaechsten', { w: durchN === 1 ? $t('wd.aussendienst.StreckeFahren.t1Strasse') : $t('wd.aussendienst.StreckeFahren.strassen', { durchN, '#': durchN }) }) : '') +
           (offen.length && tb.gesamt > 1 ? $t('wd.aussendienst.StreckeFahren.nochNichtGefahren', { join: offen.slice(0, 5).join(', '), w: offen.length > 5 ? ' …' : '' }) : '') +
           $t('wd.aussendienst.StreckeFahren.danachSiehstDuJede'),
@@ -632,7 +632,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         ) : (
           <p>
             {fmtDistance(result?.lengthM)}
-            {result?.tour ? $t('wd.aussendienst.StreckeFahren.gefahren', { tour: result.tour }) : cov ? $t('wd.aussendienst.StreckeFahren.derStrecke', { replace: String(cov.pct).replace('.', ',') }) : ''}{$t('wd.aussendienst.StreckeFahren.pruefcodeVergeben')}
+            {result?.tour ? $t('wd.aussendienst.StreckeFahren.gefahren2', { tour: result.tour }) : cov ? $t('wd.aussendienst.StreckeFahren.derStrecke', { replace: String(cov.pct).replace('.', ',') }) : ''}{$t('wd.aussendienst.StreckeFahren.pruefcodeVergeben')}
           </p>
         )}
         <div className="ez-actions">
@@ -748,7 +748,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
               : { tone: '', dot: 'amber', text: $t('wd.aussendienst.StreckeFahren.warteAufGpsSignal') };
   // „07:38–07:42“; liegt beides in derselben Minute, nur „07:38“ (nicht „07:38–07:38“)
   const spanne = (a: string, b: string) => {
-    const [von, bis] = [fmtTime(a).replace(' Uhr', ''), fmtTime(b).replace(' Uhr', '')];
+    const [von, bis] = [fmtUhrzeit(a), fmtUhrzeit(b)];
     return von === bis ? von : `${von}–${bis}`;
   };
   // Pause (Seite verlassen/gesperrt) oder GPS-Loch über 45 s — beides steht so im Nachweis (wie in der App), seit
@@ -765,7 +765,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       <div className="ez">
         <h1>{$t('wd.aussendienst.StreckeFahren.fahrtAbschliessen')}</h1>
         <p className="muted" style={{ marginTop: -6 }}>
-          {title} · {fmtTime(rec.data.startedAt).replace(' Uhr', '')}–{fmtTime(stoppedAt)}
+          {title} · {fmtUhrzeit(rec.data.startedAt)}–{fmtTime(stoppedAt)}
           {weather && weatherLabel(weather) !== '—' ? ` · ${weatherLabel(weather)}` : ''}
         </p>
         {sketch}
@@ -820,7 +820,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
                   <button
                     type="button"
                     className="ez-chip"
-                    aria-label={`${z.name} entfernen`}
+                    aria-label={$t('wd.aussendienst.StreckeFahren.entfernen2', { name: z.name })}
                     onClick={() => setZusatzFrage({ von: tourErgebnis.zusatzMarke[i], name: z.name })}
                   >
                     {$t('wd.aussendienst.StreckeFahren.entfernen')}
@@ -860,7 +860,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
                   setZusatzFrage(null);
                 }}
               >
-                {$t('wd.aussendienst.StreckeFahren.entfernen2')}
+                {$t('wd.aussendienst.StreckeFahren.entfernen3')}
               </button>
             </div>
           </Modal>
@@ -926,7 +926,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
               ? stopText
               : plan && cov
               ? $t('wd.aussendienst.StreckeFahren.derStreckeAbgedeckt', { replace: String(cov.pct).replace('.', ','), w: cov.missed.length ? $t('wd.aussendienst.StreckeFahren.nochNichtBefahrenRot', { length: cov.missed.length, w: cov.missed.length === 1 ? $t('wd.aussendienst.StreckeFahren.abschnitt') : $t('wd.aussendienst.StreckeFahren.abschnitte', { '#': cov.missed.length }) }) : '.' })
-              : `${fmtDistance(rec.data.lengthM)} aufgezeichnet.${isPlan ? '' : $t('wd.aussendienst.StreckeFahren.danachTraegstDuMassnahme')}`}
+              : $t('wd.aussendienst.StreckeFahren.aufgezeichnet', { fmtDistance: fmtDistance(rec.data.lengthM), w: isPlan ? '' : $t('wd.aussendienst.StreckeFahren.danachTraegstDuMassnahme') })}
           </p>
           <div className="ez-actions">
             <button type="button" className="btn ghost ez-big" onClick={() => setAsk(null)}>

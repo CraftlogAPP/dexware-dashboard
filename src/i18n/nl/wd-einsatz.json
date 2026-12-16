@@ -1,3 +1,15 @@
 {
- "wd.einsatz.amount.liter": "Liter"
+ "wd.einsatz.amount.liter": "Liter",
+ "wd.einsatz.backend.timeoutZeitueberschreitung": "timeout (tijdslimiet overschreden)",
+ "wd.einsatz.context.useeinsatzAusserhalbDesEinsatz": "useEinsatz buiten het inzetbereik",
+ "wd.einsatz.data.keineVerbindungZumServer": "Geen verbinding met de server. Controleer je internetverbinding en probeer het opnieuw.",
+ "wd.einsatz.photo.bildNichtLesbar": "Afbeelding niet leesbaar",
+ "wd.einsatz.photo.bildNichtVerarbeitbar": "Afbeelding niet te verwerken",
+ "wd.einsatz.send.unbekannterFehler": "onbekende fout",
+ "wd.einsatz.send.keineBerechtigungFuerDiesen": "Geen toegang tot dit bedrijf of dit object (lidmaatschap verwijderd?).",
+ "wd.einsatz.send.hinweisAufDemGeraet": "[Opmerking: {{w}} op het toestel niet meer leesbaar en daarom niet in het verslag.]",
+ "wd.einsatz.send.t1FotoWar": "1 foto was",
+ "wd.einsatz.send.fotosWaren": "{{missing}} foto’s waren",
+ "wd.einsatz.store.keinIndexeddb": "geen IndexedDB",
+ "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB afgebroken"
 }

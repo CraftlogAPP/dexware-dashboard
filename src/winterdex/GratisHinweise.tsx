@@ -269,7 +269,7 @@ export function GratisAuswahl({
                     <b>{e.name}</b>
                     <span className="muted small">
                       {e.sub ? `${e.sub} · ` : ''}
-                      {zuletzt ? `zuletzt ${fmtDateTime(zuletzt)}` : $t('wd.GratisHinweise.nochNieDokumentiert')}
+                      {zuletzt ? $t('wd.GratisHinweise.zuletzt', { fmtDateTime: fmtDateTime(zuletzt) }) : $t('wd.GratisHinweise.nochNieDokumentiert')}
                       {!e.active ? $t('wd.GratisHinweise.stillgelegt') : ''}
                     </span>
                   </span>

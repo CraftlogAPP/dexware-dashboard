@@ -143,7 +143,7 @@ export function bannerInhalt(l: GratisLage | null, fristText: (iso: string) => s
       : obj && l.gesperrt_objekte
         ? $t('wd.gratisLage.waehleDeine', { nObj })
         : $t('wd.gratisLage.waehleDeineStrassenTour');
-    const was = beides ? `${nObj} und ${nStr}` : obj && l.gesperrt_objekte ? nObj : nStr;
+    const was = beides ? $t('wd.gratisLage.und', { nObj, nStr }) : obj && l.gesperrt_objekte ? nObj : nStr;
     return {
       stufe: 'gesperrt',
       titel,
@@ -153,7 +153,7 @@ export function bannerInhalt(l: GratisLage | null, fristText: (iso: string) => s
     };
   }
   const alle = obj && str ? $t('wd.gratisLage.alleObjekteUndStrassen') : obj ? $t('wd.gratisLage.alleObjekte') : $t('wd.gratisLage.alleStrassenTouren');
-  const danach = obj && str ? `${nObj} und ${nStr}` : obj ? nObj : nStr;
+  const danach = obj && str ? $t('wd.gratisLage.und', { nObj, nStr }) : obj ? nObj : nStr;
   return {
     stufe: 'frist',
     titel: $t('wd.gratisLage.proIstBeendet'),

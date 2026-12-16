@@ -92,10 +92,13 @@ export function kundenLinkMailto(objektName: string, betriebName: string, token:
   return `mailto:${encodeURIComponent(an.trim())}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(begleittext(objektName, betriebName, kundenLinkUrl(token)))}`;
 }
 
+/** Anzeige „Name“ (die Eigenschaft „name“ gilt dem Umbau als technisch) */
+const nameWort = (): string => $t('wd.kundenLink.name');
+
 export const NAMEN_TEXT: Record<KundenLinkNamen, string> = {
   get aus() { return $t('wd.kundenLink.aus'); },
   get kuerzel() { return $t('wd.kundenLink.kuerzelMM'); },
-  name: 'Name',
+  get name() { return nameWort(); },
 };
 
 // ---------------------------------------------------------------------------------------------------- Fehler
@@ -229,6 +232,14 @@ export function abrufText(l: Pick<KundenLink, 'abrufe' | 'zuletztAbgerufenAt'>):
   const d = new Date(l.zuletztAbgerufenAt);
   if (!Number.isFinite(d.getTime())) return $t('wd.kundenLink.nochNieGeoeffnet');
   return $t('wd.kundenLink.zuletztGeoeffnetUhrAbgerufen', { zwei: zwei(d.getDate()), zwei2: zwei(d.getMonth() + 1), getFullYear: d.getFullYear(), zwei3: zwei(d.getHours()), zwei4: zwei(d.getMinutes()), abrufe: l.abrufe });
+}
+
+/** abrufText ohne „Zuletzt geöffnet: “ — Spalte „Geöffnet“ der Übersicht (KundenLinks) */
+export function abrufKurz(l: Pick<KundenLink, 'abrufe' | 'zuletztAbgerufenAt'>): string {
+  if (!l.zuletztAbgerufenAt || l.abrufe <= 0) return $t('wd.kundenLink.nochNieGeoeffnet');
+  const d = new Date(l.zuletztAbgerufenAt);
+  if (!Number.isFinite(d.getTime())) return $t('wd.kundenLink.nochNieGeoeffnet');
+  return $t('wd.kundenLink.uhrAbgerufen', { zwei: zwei(d.getDate()), zwei2: zwei(d.getMonth() + 1), getFullYear: d.getFullYear(), zwei3: zwei(d.getHours()), zwei4: zwei(d.getMinutes()), abrufe: l.abrufe });
 }
 
 /** In die Zwischenablage — mit Rückfall für Browser ohne Clipboard-API (http, alte Safari). */

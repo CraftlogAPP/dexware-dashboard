@@ -420,6 +420,11 @@ export function inSaison(jetzt: number, tz: string): boolean {
 }
 
 /** Titel: 15:00–03:59 „Heute Nacht“, sonst „Heute“ (Bauplan 5.3). */
+/** Titel der Karte in der Sprache der Oberfläche (hnTitel bleibt Kennzeichen) */
+export function hnTitelText(jetzt: number, tz: string): string {
+  return hnTitel(jetzt, tz) === 'Heute' ? $t('wd.heuteNachtDaten.heute') : $t('wd.heuteNachtDaten.heuteNacht');
+}
+
 export function hnTitel(jetzt: number, tz: string): 'Heute Nacht' | 'Heute' {
   const { h } = ortsTeile(jetzt, tz);
   return h >= 15 || h < 4 ? 'Heute Nacht' : 'Heute';
@@ -698,17 +703,19 @@ export function istJetzt(s: Pick<HnSpalte, 'von' | 'dauer'>, jetzt: number): boo
 
 /** Kurze Stufen-Wörter wie die App (WetterStreifen.tsx STUFE_KURZ) — kompakte Legende (schmal). */
 export const STUFE_WORT_KURZ: readonly string[] = ['keine', 'möglich', 'wahrscheinlich', 'stark'];
+/** STUFE_WORT_KURZ in der Sprache der Oberfläche (Anzeige; die Liste selbst bleibt wie in der App) */
+export const STUFE_WORT_ANZEIGE: Readonly<Record<number, string>> = { get 0() { return $t('wd.heuteNachtDaten.keine'); }, get 1() { return $t('wd.heuteNachtDaten.moeglich'); }, get 2() { return $t('wd.heuteNachtDaten.wahrscheinlich'); }, get 3() { return $t('wd.heuteNachtDaten.stark'); } };
 
 /**
  * Volle Legende (Web, breit): alle Stufen in der Reihenfolge des Bands, Höhe wie im Band (balkenHoehe). Rot heißt im Kopf
  * „Starke Glätte“ bzw. „Eisregen-Gefahr“ — darum „stark / Eisregen“; unbekannt gestrichelt (nie grün).
  */
 export const LEGENDE_STUFEN: ReadonlyArray<{ ampel: Ampel | null; wort: string }> = [
-  { ampel: 0, wort: STUFE_WORT_KURZ[0] },
-  { ampel: 1, wort: STUFE_WORT_KURZ[1] },
-  { ampel: 2, wort: STUFE_WORT_KURZ[2] },
-  { ampel: 3, wort: `${STUFE_WORT_KURZ[3]} / Eisregen` },
-  { ampel: null, wort: 'unbekannt' },
+  { ampel: 0, get wort() { return STUFE_WORT_ANZEIGE[0]; } },
+  { ampel: 1, get wort() { return STUFE_WORT_ANZEIGE[1]; } },
+  { ampel: 2, get wort() { return STUFE_WORT_ANZEIGE[2]; } },
+  { ampel: 3, get wort() { return $t('wd.heuteNachtDaten.eisregen', { w: STUFE_WORT_ANZEIGE[3] }); } },
+  { ampel: null, get wort() { return $t('wd.heuteNachtDaten.unbekannt'); } },
 ];
 
 const STUNDE_MS = 3_600_000;
@@ -745,7 +752,7 @@ export interface StundenTipp {
 export function stundenTipp(s: HnSpalte, tz: string, arten: HnGlaette['arten'] | null = null): StundenTipp {
   const amp = ampelAnzeige(s.ampel, { eisregen: s.art === 'gefrierend' });
   const t = temperaturGenau(s.t);
-  const temp = t === null ? $t('wd.heuteNachtDaten.temperaturUnbekannt') : s.dauer === 2 ? `tiefste ${t}` : t;
+  const temp = t === null ? $t('wd.heuteNachtDaten.temperaturUnbekannt') : s.dauer === 2 ? $t('wd.heuteNachtDaten.tiefste', { t }) : t;
   const nieder = s.art === null ? $t('wd.heuteNachtDaten.niederschlagUnbekannt') : s.art === 'trocken' ? 'trocken' : [ART_WORT[s.art], mengeText(s)].filter(Boolean).join(' ');
   const a = s.grund && arten ? arten[s.grund] : null;
   return {
@@ -857,7 +864,7 @@ export function verlauf(d: Pick<HeuteNacht, 'glaette'>, jetzt: number, tz: strin
     const von = Date.parse(p.von);
     const laeuft = von <= jetzt;
     const letzte = i === ph.length - 1;
-    const zeit = laeuft && letzte ? $t('wd.heuteNachtDaten.naechsteStunden') : laeuft ? `bis ${uhrzeit(Date.parse(p.bis), tz)}` : letzte ? `ab ${uhrzeit(von, tz)}` : `${uhrzeit(von, tz)}–${uhrzeit(Date.parse(p.bis), tz)}`;
+    const zeit = laeuft && letzte ? $t('wd.heuteNachtDaten.naechsteStunden') : laeuft ? $t('wd.heuteNachtDaten.bis', { uhrzeit: uhrzeit(Date.parse(p.bis), tz) }) : letzte ? $t('wd.heuteNachtDaten.ab', { uhrzeit: uhrzeit(von, tz) }) : `${uhrzeit(von, tz)}–${uhrzeit(Date.parse(p.bis), tz)}`;
     return { zeit, g: p.g, titel: p.titel, umfang: p.umfang, werte: p.werte, ruhig: p.g === '-' || p.umfang === null };
   });
 }
@@ -890,7 +897,7 @@ export function bandKernsatz(sp: ReadonlyArray<Pick<HnSpalte, 'von' | 'dauer' | 
   const l = gef[gef.length - 1];
   const a0 = sp[f].ampel as Ampel;
   const max = Math.max(...gef.map((i) => sp[i].ampel as number));
-  const ab = f === 0 && istJetzt(sp[0], jetzt) ? $t('wd.heuteNachtDaten.abJetzt') : `ab ${uhrzeit(sp[f].von, tz)}`;
+  const ab = f === 0 && istJetzt(sp[0], jetzt) ? $t('wd.heuteNachtDaten.abJetzt') : $t('wd.heuteNachtDaten.ab', { uhrzeit: uhrzeit(sp[f].von, tz) });
   const bis = l === n - 1 ? $t('wd.heuteNachtDaten.bisMindestens', { ende: ende(l) }) : $t('wd.heuteNachtDaten.bisCa', { ende: ende(l) });
   // Läufe der stärksten Stufe (zusammenhängende Stunden)
   const laeufe: [number, number][] = [];
@@ -1012,7 +1019,7 @@ export function amtlichArt(a: Pick<HnAmtlich, 'stufe' | 'typ'>): string {
 export function amtlichZeile(a: HnAmtlich, tz: string): string {
   const art = amtlichArt(a);
   const bisMs = a.bis ? Date.parse(a.bis) : NaN;
-  const bis = Number.isFinite(bisMs) ? ` bis ${wochentag(bisMs, tz)} ${uhrzeit(bisMs, tz)}` : '';
+  const bis = Number.isFinite(bisMs) ? $t('wd.heuteNachtDaten.bis2', { wochentag: wochentag(bisMs, tz), uhrzeit: uhrzeit(bisMs, tz) }) : '';
   return $t('wd.heuteNachtDaten.amtlichGeosphereAustria', { art, bis, w: a.gemeinde ? ` – ${a.gemeinde}` : '' });
 }
 
@@ -1067,7 +1074,7 @@ export function fussZeile(
         : d.quelle === 'gemischt'
           ? $t('wd.heuteNachtDaten.datenquellenGeosphereAustriaUnd')
           : karteQuelleText(d.quellen) ?? '');
-  return [`Vorhersage, ${stand}`, quelle, $t('wd.heuteNachtDaten.ohneGewaehr')].filter(Boolean).join(' · ');
+  return [$t('wd.heuteNachtDaten.vorhersage', { stand }), quelle, $t('wd.heuteNachtDaten.ohneGewaehr')].filter(Boolean).join(' · ');
 }
 
 /** Amtliche Warnungen nicht angebunden (G7: nur Österreich) */
@@ -1114,7 +1121,7 @@ export function glaetteJetzt(d: HeuteNacht, jetzt: number, tz: string): boolean 
 /** Ein Satz für Bildschirmleser (5.3): Titel, Lage, Tiefstwert, Ampel, Morgen-Satz */
 export function vorleseSatz(d: HeuteNacht, jetzt: number, tz: string, abgerufen = jetzt): string {
   const { m, amp, kopf } = kartenKopf(d, jetzt, tz, abgerufen);
-  const titel = kopf.titel ?? hnTitel(jetzt, tz);
+  const titel = kopf.titel ?? hnTitelText(jetzt, tz);
   const ts = d.stunden.slice(0, 12).map((s) => s.t).filter((t): t is number => t !== null);
   const tmin = ts.length ? Math.round(Math.min(...ts)) : null;
   const teile = [
@@ -1384,8 +1391,8 @@ export function kontrollZeile(st: HnKontrollStand): { zeile: string; unter: stri
       : $t('wd.heuteNachtDaten.alleBetroffenenObjekteHeute', { betroffen: st.betroffen, str, '#': st.betroffen })
     : $t('wd.heuteNachtDaten.vonBetroffenenObjektenHeute', { erledigt: st.erledigt, betroffen: st.betroffen });
   const teile = [
-    st.gestreut ? `${st.gestreut} gestreut` : '',
-    st.geraeumt ? `${st.geraeumt} geräumt` : '',
+    st.gestreut ? $t('wd.heuteNachtDaten.gestreut', { gestreut: st.gestreut }) : '',
+    st.geraeumt ? $t('wd.heuteNachtDaten.geraeumt', { geraeumt: st.geraeumt }) : '',
     st.kontrolliert ? $t('wd.heuteNachtDaten.kontrolliertOhneMassnahme', { kontrolliert: st.kontrolliert }) : '',
   ].filter(Boolean);
   return { zeile, unter: teile.length ? teile.join(' · ') : null, alle };

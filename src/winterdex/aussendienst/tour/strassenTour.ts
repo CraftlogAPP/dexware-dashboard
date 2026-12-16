@@ -1259,13 +1259,13 @@ export const laeuftBeiAnderen = (laeufe: readonly TourLauf[], routeId: string): 
   laeufe.find((l) => l.routeId === routeId && l.status === 'laeuft' && !l.ich) ?? null;
 
 export const doppelstartText = (l: TourLauf) =>
-  $t('wd.aussendienst.tour.strassenTour.faehrtDieseStrassenTour', { w: l.name || $t('wd.aussendienst.tour.strassenTour.jemandAusDemTeam'), uhr: uhr(l.gestartet), w2: l.gesamt ? `, ${l.fertig} von ${strassenWort(l.gesamt)}` : '' });
+  $t('wd.aussendienst.tour.strassenTour.faehrtDieseStrassenTour', { w: l.name || $t('wd.aussendienst.tour.strassenTour.jemandAusDemTeam'), uhr: uhr(l.gestartet), w2: l.gesamt ? $t('wd.aussendienst.tour.strassenTour.von2', { fertig: l.fertig, strassenWort: strassenWort(l.gesamt) }) : '' });
 
 /** Heute gefahren: aus dem Nachweis — „Mathias, 05:34–06:10, 7 von 7 Straßen ✓“ (alte Strecke ohne Liste: ohne Straßen) */
 export function heuteText(r: { performerName?: string; startedAt: string; endedAt: string; abschnitte?: readonly TourEintrag[] | null }): string {
   const s = (r.abschnitte ?? []).filter((x): x is TourStrasseErgebnis => x.art === 'strasse');
   const g = s.filter((x) => x.status === 'gefahren').length;
-  const teile = [r.performerName?.trim() || null, $t('wd.aussendienst.tour.strassenTour.uhr', { uhr: uhr(r.startedAt), uhr2: uhr(r.endedAt) }), s.length ? `${g} von ${strassenWort(s.length)}${g === s.length ? ' ✓' : ''}` : null];
+  const teile = [r.performerName?.trim() || null, $t('wd.aussendienst.tour.strassenTour.uhr', { uhr: uhr(r.startedAt), uhr2: uhr(r.endedAt) }), s.length ? $t('wd.aussendienst.tour.strassenTour.von3', { g, strassenWort: strassenWort(s.length), w: g === s.length ? ' ✓' : '' }) : null];
   return teile.filter(Boolean).join(', ');
 }
 

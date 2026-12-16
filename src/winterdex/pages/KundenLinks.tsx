@@ -9,7 +9,7 @@ import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import {
   NAMEN_TEXT,
-  abrufText,
+  abrufKurz,
   datumText,
   kundenLinkKurz,
   kundenLinkApi,
@@ -98,7 +98,7 @@ export function KundenLinksInhalt({ darf, api }: { darf: boolean; api: KundenLin
                           )}
                         </div>
                       </td>
-                      <td className="small">{abrufText(z).replace('Zuletzt geöffnet: ', '')}</td>
+                      <td className="small">{abrufKurz(z)}</td>
                       <td className="small">
                         {$tj('wd.pages.KundenLinks.namen', { w: NAMEN_TEXT[z.namen] })}
                         <div className="muted">{z.gueltigBis ? $t('wd.pages.KundenLinks.gueltigBis', { datumText: datumText(z.gueltigBis) }) : $t('wd.pages.KundenLinks.ohneAblauf')}</div>

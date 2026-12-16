@@ -52,6 +52,7 @@ import {
   type ErklaerPunkt,
   type Mitteilung,
   type MtSymbol,
+  GRUPPE_TEXT,
 } from './mitteilungenDaten';
 import { standText } from './heuteNachtDaten';
 import { boxVerlauf, type BoxVerlauf } from './boxVerlauf';
@@ -216,7 +217,7 @@ function Glocke({ st }: { st: MtStand }) {
             <div className="mt-liste">
               {gruppen.map((g) => (
                 <div className="mt-gruppe" key={g.gruppe}>
-                  <div className="mt-gruppe-kopf">{g.gruppe}</div>
+                  <div className="mt-gruppe-kopf">{GRUPPE_TEXT[g.gruppe]}</div>
                   {g.eintraege.map((m) => (
                     // Knopf, kein Link: der Eintrag öffnet nur die Box (die Seite bleibt, wo sie ist — auch mitten im
                     // Außendienst). Erst „Zur Karte“ in der Box wechselt die Seite, und das ist ein Link (Rückfrage

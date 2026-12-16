@@ -161,14 +161,24 @@ export function akteLesen(x: unknown): AkteServer | null {
 
 // ---------------------------------------------------------------------------------------------- Wörter
 
+/** Herkunft ausgeschrieben (Wortlaut nach WinterDex backend/src/wetter/beleg.ts ARCHIV_QUELLE; andere Sprachen übersetzt) */
+const HERKUNFT_LANG: Readonly<Record<string, string>> = {
+  get n() { return $t('wd.schadenfallAkte.geosphereAustriaWettermodellBere'); },
+  get a() { return $t('wd.schadenfallAkte.geosphereAustriaKurzfristAnalyse'); },
+  get m() { return $t('wd.schadenfallAkte.deutscherWetterdienstStationsvor'); },
+  get p() { return $t('wd.schadenfallAkte.deutscherWetterdienstStationsmel'); },
+  get r() { return $t('wd.schadenfallAkte.deutscherWetterdienstRadarNieder'); },
+  get c() { return $t('wd.schadenfallAkte.meteoschweizMessnetzSwissmetnetG'); },
+};
+
 /** Herkunft je Stunde (wetter_stunde.q) — Wortlaut nach WinterDex backend/src/wetter/beleg.ts ARCHIV_QUELLE */
 export const HERKUNFT: Readonly<Record<string, { kurz: string; lang: string; gemessen: boolean; anbieter: WetterAnbieter }>> = {
-  n: { kurz: 'GS-Modell', lang: 'GeoSphere Austria, Wettermodell (berechnet, 1-km-Raster)', gemessen: false, anbieter: 'geosphere' },
-  a: { kurz: 'GS-Analyse', lang: 'GeoSphere Austria, Kurzfrist-Analyse (berechnet, 1-km-Raster)', gemessen: false, anbieter: 'geosphere' },
-  m: { kurz: 'DWD-Modell', lang: 'Deutscher Wetterdienst, Stationsvorhersage MOSMIX (berechnet)', gemessen: false, anbieter: 'dwd' },
-  p: { kurz: 'DWD-Station', lang: 'Deutscher Wetterdienst, Stationsmeldung (gemessen an einer Station in der Umgebung)', gemessen: true, anbieter: 'dwd' },
-  r: { kurz: 'DWD-Radar', lang: 'Deutscher Wetterdienst, Radar-Niederschlag RADOLAN (gemessen per Radar)', gemessen: true, anbieter: 'dwd' },
-  c: { kurz: 'MCH-Station', lang: 'MeteoSchweiz, Messnetz SwissMetNet (gemessen an einer Station in der Umgebung)', gemessen: true, anbieter: 'meteoschweiz' },
+  n: { kurz: 'GS-Modell', get lang() { return HERKUNFT_LANG.n; }, gemessen: false, anbieter: 'geosphere' },
+  a: { kurz: 'GS-Analyse', get lang() { return HERKUNFT_LANG.a; }, gemessen: false, anbieter: 'geosphere' },
+  m: { kurz: 'DWD-Modell', get lang() { return HERKUNFT_LANG.m; }, gemessen: false, anbieter: 'dwd' },
+  p: { kurz: 'DWD-Station', get lang() { return HERKUNFT_LANG.p; }, gemessen: true, anbieter: 'dwd' },
+  r: { kurz: 'DWD-Radar', get lang() { return HERKUNFT_LANG.r; }, gemessen: true, anbieter: 'dwd' },
+  c: { kurz: 'MCH-Station', get lang() { return HERKUNFT_LANG.c; }, gemessen: true, anbieter: 'meteoschweiz' },
 };
 
 /** Niederschlagsart nach GeoSphere-Code (WinterDex backend/src/wetter/codes.ts) */

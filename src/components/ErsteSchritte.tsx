@@ -82,8 +82,8 @@ export function ErsteSchritte({ adapter, stock, first }: { adapter: ErsteSchritt
       <ol style={{ listStyle: 'none', padding: 0, margin: '14px 0 0', display: 'grid', gap: 14 }}>
         <Step
           done={doneOf('bestand')}
-          title={`${adapter.stock.what} anlegen`}
-          doneText={`${stock.toLocaleString($gebiet('de-DE'))} angelegt`}
+          title={$t('rahmen.components.ErsteSchritte.anlegen', { what: adapter.stock.what })}
+          doneText={$t('rahmen.components.ErsteSchritte.angelegt', { toLocaleString: stock.toLocaleString($gebiet('de-DE')) })}
           text={$t('rahmen.components.ErsteSchritte.amSchnellstenMitDeiner', { w: adapter.stock.hint ? ` — ${adapter.stock.hint}` : '' })}
         >
           <Link className={btn('bestand')} to={adapter.stock.importTo}>

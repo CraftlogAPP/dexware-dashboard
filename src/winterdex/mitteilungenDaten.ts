@@ -136,6 +136,8 @@ export async function ladeMitteilungen(sb: SupabaseClient, orgId: string, jetzt 
 // ---------------------------------------------------------------------------------------------- Gruppen (Ortszeit)
 
 export type MtGruppe = 'Heute' | 'Gestern' | 'Älter';
+/** Überschrift einer Gruppe in der Sprache der Oberfläche (MtGruppe bleibt Kennzeichen) */
+export const GRUPPE_TEXT: Readonly<Record<MtGruppe, string>> = { get Heute() { return $t('wd.mitteilungenDaten.heute'); }, get Gestern() { return $t('wd.mitteilungenDaten.gestern'); }, get Älter() { return $t('wd.mitteilungenDaten.aelter'); } };
 
 /** Kalendertag in der Zone als fortlaufende Zahl (Tage seit 1970) — sommerzeitfest */
 function tagNr(ms: number, tz: string): number {

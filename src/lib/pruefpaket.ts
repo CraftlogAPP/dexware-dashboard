@@ -95,7 +95,7 @@ export type PruefpaketEntscheid =
   | { zeigen: false; grund: 'laden' | 'server' | 'suite' | 'abo' | 'unklar'; text: string | null };
 
 function aufzaehlen(namen: string[]): string {
-  return namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}` : (namen[0] ?? '');
+  return namen.length > 1 ? $t('rahmen.lib.pruefpaket.und', { join: namen.slice(0, -1).join(', '), w: namen[namen.length - 1], '#': namen.length }) : (namen[0] ?? '');
 }
 
 /**

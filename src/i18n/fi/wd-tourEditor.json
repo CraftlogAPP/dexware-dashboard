@@ -1,3 +1,11 @@
 {
- "wd.tourEditor.tourBau.strasse": "Katu {{w}}"
+ "wd.tourEditor.strassenNetz.antwortUnbrauchbar": "Vastaus käyttökelvoton",
+ "wd.tourEditor.strassenNetz.strassennetzNichtErreichbar": "Katuverkko ei saatavilla",
+ "wd.tourEditor.tourBau.strasse": "Katu {{w}}",
+ "wd.tourEditor.tourBau.bitteGibDerStrassen": "Anna katureitille nimi.",
+ "wd.tourEditor.tourBau.zeichneMindestensEineStrasse": "Piirrä kartalle vähintään yksi katu.",
+ "wd.tourEditor.tourBau.hoechstensStrassenJeTour": "Enintään {{TOUR_MAX_ABSCHNITTE}} katua reittiä kohden.",
+ "wd.tourEditor.tourBau.strasseIstKuerzerAls": "Katu {{w}} on lyhyempi kuin {{STRASSE_MIN_M}} m – poista se tai piirrä uudelleen.",
+ "wd.tourEditor.tourBau.dieTourIstZu": "Reitti on liian pitkä yhdelle viivalle. Jaa se kahdeksi katureitiksi.",
+ "wd.tourEditor.tourBau.dieStrassenPassenNicht": "Kadut eivät sovi viivaan. Lataa sivu uudelleen ja yritä uudelleen."
 }

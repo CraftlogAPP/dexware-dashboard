@@ -76,7 +76,7 @@ export function StreumittelKarte({ client, orgId, darf }: { client: SupabaseClie
               className={`ez-chip sm-chip${an ? ' on' : ' sm-aus'}`}
               aria-pressed={an}
               disabled={busy || ohneServer}
-              title={an ? `${m} ausblenden` : $t('wd.StreumittelKarte.wiederAnzeigen', { m })}
+              title={an ? $t('wd.StreumittelKarte.ausblenden', { m }) : $t('wd.StreumittelKarte.wiederAnzeigen', { m })}
               onClick={() => void umschalten(m)}
             >
               {an && <Check className="i" aria-hidden />}

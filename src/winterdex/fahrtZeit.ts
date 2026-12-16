@@ -1122,5 +1122,5 @@ export function infoZuZeit(F: FahrtDaten, ms: number, timeZone?: string): (Info 
     return { ...ort, titel: $t('wd.fahrtZeit.unterbrechung', { uhr }), zusatz: $t('wd.fahrtZeit.nichtAlsGefahrenGewertet', { span, warum }) };
   }
   if (p.art === 'vorher') return { ...ort, titel: $t('wd.fahrtZeit.nochKeineGenaueGps', { uhr }) };
-  return { ...ort, titel: $t('wd.fahrtZeit.aufzeichnungBeendet', { uhr }), zusatz: `${fmtKm(p.dM)} gefahren` };
+  return { ...ort, titel: $t('wd.fahrtZeit.aufzeichnungBeendet', { uhr }), zusatz: $t('wd.fahrtZeit.gefahren2', { fmtKm: fmtKm(p.dM) }) };
 }

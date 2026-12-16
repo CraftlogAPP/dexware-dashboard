@@ -1,6 +1,8 @@
 // Weitere Sprachen des Büro-Dashboards aus den Wörterbüchern der WinterDex-App (Mehrsprachigkeit, 16.12.2026).
-// Übernommen wird nur, was die App wortgleich schon hat (gleicher deutscher Text, Platzhalter-Namen egal) — so heißen die
-// Dinge im Büro wie am Handy. Alles andere zeigt das Dashboard in diesen Sprachen auf Englisch (src/i18n/en/*.json).
+// Zuerst, was die App wortgleich schon hat (gleicher deutscher Text, Platzhalter-Namen egal) — so heißen die Dinge im Büro
+// wie am Handy. Danach die eigenen Übersetzungen aus tools/i18n/uebersetzt/<sprache>.json ({ schlüssel: { de, t } }; gilt nur,
+// solange „de“ dem heutigen deutschen Text gleicht — geänderte Texte fallen so von selbst heraus). Was dann noch fehlt, zeigt
+// das Dashboard auf Englisch (src/i18n/en/*.json). Prüfung der eigenen Übersetzungen: tools/i18n/abnahme.mjs.
 //   node tools/i18n/sprachen.mjs --app <Pfad zu WinterDex mobile/src/i18n>      → schreibt src/i18n/<sprache>/<teil>.json
 //   node tools/i18n/sprachen.mjs --app <…> --pruefen                             → schreibt nichts, meldet nur Abdeckung und
 //                                                                                   englische Texte, die von der App abweichen
@@ -34,6 +36,49 @@ const FORMEN = Object.fromEntries(sprachen.map((s) => [s, noetigeFormen(s)]));
 /** Form für eine Zahl ohne Zähl-Ternär (z. B. immer „{{n}} Objekte“): die von 5 (Polnisch „many“, Rumänisch „few“) */
 const platzhalter = (t) => [...t.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort().join(',');
 const FUENF = Object.fromEntries(sprachen.map((s) => [s, new Intl.PluralRules(s).select(5)]));
+/** eigene Übersetzungen je Sprache (Volltext 16.12.): { schlüssel | schlüssel#form: { de, t } } */
+const UEB = Object.fromEntries(
+  sprachen.map((s) => {
+    try {
+      return [s, JSON.parse(readFileSync(path.join(HIER, 'uebersetzt', `${s}.json`), 'utf8'))];
+    } catch {
+      return [s, {}];
+    }
+  }),
+);
+// Speicher aufräumen: Der Umbau nummeriert Schlüssel neu, wenn in einer Datei Texte dazukommen („gefahren“ → „gefahren2“).
+// Ein Eintrag, dessen Deutsch nicht mehr zum Schlüssel passt, zieht auf den Schlüssel derselben Datei mit genau diesem Text um
+// (wenn es genau einen gibt und dort nichts steht); sonst fällt er weg — der Text geht dann neu durch die Übersetzung.
+{
+  const DE_ALLE = deutschLaden(teile.map((t) => path.join(DE_ORDNER, `${t}.ts`)));
+  const datei = (k) => k.replace(/\.[^.]+$/, '');
+  for (const s of sprachen) {
+    const st = UEB[s];
+    let um = 0;
+    let weg = 0;
+    for (const [k, e] of Object.entries(st)) {
+      const [b, form] = k.split('#');
+      if (DE_ALLE[b] === e.de) continue;
+      const ziele = Object.keys(DE_ALLE).filter((x) => datei(x) === datei(b) && DE_ALLE[x] === e.de);
+      const ziel = ziele.length === 1 ? (form ? `${ziele[0]}#${form}` : ziele[0]) : null;
+      delete st[k];
+      if (ziel && !st[ziel]) {
+        st[ziel] = e;
+        um++;
+      } else weg++;
+    }
+    if ((um || weg) && !nurPruefen) {
+      const sortiert = Object.fromEntries(Object.entries(st).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0)));
+      writeFileSync(path.join(HIER, 'uebersetzt', `${s}.json`), JSON.stringify(sortiert, null, 1) + '\n');
+      console.log(`  ${s}: eigene Übersetzungen — ${um} auf neuen Schlüssel umgezogen, ${weg} entfallen (Text geändert)`);
+    }
+  }
+}
+/** eigene Übersetzung, wenn sie zum heutigen deutschen Text gehört */
+const eigen = (s, k, de) => (UEB[s][k] && UEB[s][k].de === de ? UEB[s][k].t : undefined);
+/** „vorrang“: eigene Übersetzung schlägt die App — dort, wo der App-Text hier nicht passt (Wort nach einer Zahl, Satzteil
+ *  in einem zusammengesetzten Satz; Durchsicht 17.12.) */
+const vorrang = (s, k, de) => (UEB[s][k]?.vorrang ? eigen(s, k, de) : undefined);
 
 const zeilen = [];
 let gesamt = 0;
@@ -44,18 +89,41 @@ for (const teil of teile) {
   for (const s of sprachen) {
     const out = {};
     for (const [k, v] of Object.entries(DE)) {
+      // fehlende Mehrzahl-Formen aus dem eigenen Speicher; „vorrang“-Formen ersetzen auch App-Formen
+      const formenDazu = () => {
+        if (!MEHRZAHL.has(k) || out[k] === undefined) return;
+        for (const c of FORMEN[s]) {
+          const f = `${k}#${c}`;
+          if (vorrang(s, f, v) !== undefined || (out[f] === undefined && eigen(s, f, v) !== undefined)) out[f] = eigen(s, f, v);
+        }
+      };
+      if (vorrang(s, k, v) !== undefined) {
+        out[k] = vorrang(s, k, v);
+        formenDazu();
+        continue;
+      }
       const r = ausAppMitFormen(v, idx, app[s]);
-      if (r === null) continue;
+      if (r === null) {
+        const t = eigen(s, k, v);
+        if (t === undefined) continue;
+        out[k] = t;
+        formenDazu();
+        continue;
+      }
       const formen = Object.keys(r.formen);
       if (!formen.length) {
         out[k] = r.text;
+        formenDazu();
         continue;
       }
       // Treffer auf „<stamm>_other“ der App
       if (MEHRZAHL.has(k)) {
         out[k] = r.text;
         // nur Formen mit denselben Platzhaltern (App-„one“ ohne Zahl ist für 1 gedacht — im Mehrzahl-Zweig z. B. Französisch 0)
-        for (const c of FORMEN[s]) if (r.formen[c] !== undefined && platzhalter(r.formen[c]) === platzhalter(r.text)) out[`${k}#${c}`] = r.formen[c];
+        for (const c of FORMEN[s]) {
+          if (r.formen[c] !== undefined && platzhalter(r.formen[c]) === platzhalter(r.text)) out[`${k}#${c}`] = r.formen[c];
+        }
+        formenDazu(); // Form fehlt in der App
       } else out[k] = FUENF[s] !== 'other' && r.formen[FUENF[s]] !== undefined ? r.formen[FUENF[s]] : r.text;
     }
     abdeckung[s] += Object.keys(out).filter((k) => !k.includes('#')).length;
@@ -72,5 +140,5 @@ for (const teil of teile) {
   }
 }
 console.log(`${gesamt} deutsche Texte; aus der App übernommen je Sprache:`);
-for (const s of sprachen) console.log(`  ${s}: ${abdeckung[s]} (${((100 * abdeckung[s]) / gesamt).toFixed(1)} %) — Rest englisch`);
+for (const s of sprachen) console.log(`  ${s}: ${abdeckung[s]} (${((100 * abdeckung[s]) / gesamt).toFixed(1)} %) aus App + eigener Übersetzung — Rest englisch`);
 if (zeilen.length) console.log(zeilen.join('\n'));

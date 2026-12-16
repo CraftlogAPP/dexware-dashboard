@@ -376,7 +376,7 @@ export function pushZeile(a: Pick<Anweisung, 'push' | 'geraete' | 'empfaenger'> 
     case 'sende':
       return $t('wd.einsatzDaten.wirdGesendet', { was });
     case 'gesendet':
-      return a.geraete ? $t('wd.einsatzDaten.anGesendet', { was, geraete: a.geraete, w: a.geraete === 1 ? $t('wd.einsatzDaten.geraet') : $t('wd.einsatzDaten.geraete', { '#': a.geraete }) }) : `${was} gesendet`;
+      return a.geraete ? $t('wd.einsatzDaten.anGesendet', { was, geraete: a.geraete, w: a.geraete === 1 ? $t('wd.einsatzDaten.geraet') : $t('wd.einsatzDaten.geraete', { '#': a.geraete }) }) : $t('wd.einsatzDaten.gesendet', { was });
     case 'keine':
       return a.empfaenger ? $t('wd.einsatzDaten.keinGeraetMitMitteilungen') : null;
     case 'fehler':

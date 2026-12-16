@@ -62,7 +62,7 @@ import {
   fussZeile,
   gradText,
   hnSichtbar,
-  hnTitel,
+  hnTitelText,
   hnZustand,
   istJetzt,
   kartenKopf,
@@ -81,7 +81,7 @@ import {
   streifen,
   streifenLeer,
   streuVorschlag,
-  STUFE_WORT_KURZ,
+  STUFE_WORT_ANZEIGE,
   stundenTipp,
   szeneArt,
   szeneLaeuft,
@@ -175,7 +175,7 @@ export function HeuteNacht({
   const jetzt = Date.now();
   if (ladung.art === 'fehler' && !ladung.alt) {
     if (!ladung.warLive) return null;
-    return <KarteOhneWerte titel={hnTitel(jetzt, tz)} icon={WifiOff} text={$t('wd.HeuteNacht.wetterGeradeNichtAbrufbar')} />;
+    return <KarteOhneWerte titel={hnTitelText(jetzt, tz)} icon={WifiOff} text={$t('wd.HeuteNacht.wetterGeradeNichtAbrufbar')} />;
   }
   if (!d) return null;
   const offline = ladung.art === 'fehler' && ladung.alt ? ladung.alt.abgerufen : null;
@@ -511,7 +511,7 @@ function Legende({ spalten, mitKurve, voll, glaette }: { spalten: HnSpalte[]; mi
       {stufen.map((a) => (
         <span key={a} className="hn-lg">
           <StufenMuster ampel={a} />
-          {STUFE_WORT_KURZ[a]}
+          {STUFE_WORT_ANZEIGE[a]}
         </span>
       ))}
       {/* 0-°C-Linie in der Legende statt im Bild — dort läge die Beschriftung je nach Verlauf auf der Kurve */}
@@ -802,7 +802,7 @@ export function HeuteNachtKarte({
   const leer = streifenLeer(breit);
   // Kernsatz zum Band immer aus den Stunden (auch schmal, wo das Band 2-Std.-Spalten zeigt)
   const kern = useMemo(() => bandKernsatz(breit, jetzt, tz), [breit, jetzt, tz]);
-  const titel = hnTitel(jetzt, tz);
+  const titel = hnTitelText(jetzt, tz);
   // „kommt nur über die App aufs Handy“, solange die Geräte-Zeile es nicht schon sagt (eingeklappt, Außendienst, Mitarbeiter)
   const geraeteZeileSichtbar = auf && darf && !!geraete && geraete.gesamt > 0;
   const handyHinweis = geraeteZeileSichtbar ? null : morgenHandyHinweis(d, m);

@@ -264,7 +264,7 @@ const istChef = (r: Rolle) => r === 'owner' || r === 'admin';
 export function fortschrittText(b: TagesBilanz): string | null {
   if (!b.gesamt) return null;
   if (b.erledigt >= b.gesamt) return b.gesamt === 1 ? $t('wd.morgenDaten.objektHeuteErledigt') : $t('wd.morgenDaten.alleObjekteErledigt', { gesamt: b.gesamt, '#': b.gesamt });
-  if (b.erledigt === 0) return `${b.gesamt} ${b.gesamt === 1 ? $t('wd.morgenDaten.objekt') : $t('wd.morgenDaten.objekte', { '#': b.gesamt })} offen`;
+  if (b.erledigt === 0) return $t('wd.morgenDaten.offen', { gesamt: b.gesamt, w: b.gesamt === 1 ? $t('wd.morgenDaten.objekt') : $t('wd.morgenDaten.objekte', { '#': b.gesamt }) });
   return $t('wd.morgenDaten.vonObjektenErledigt', { erledigt: b.erledigt, gesamt: b.gesamt });
 }
 

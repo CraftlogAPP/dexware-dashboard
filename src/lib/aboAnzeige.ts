@@ -99,7 +99,7 @@ export function aboAnzeige(
           : webPro
             ? webPro.name
             : appProServer && org.aussenPaket
-              ? `${app.name} ${org.aussenPaket === 'team' ? $t('rahmen.lib.aboAnzeige.team') : $t('rahmen.lib.aboAnzeige.pro')} (Außenanlagen-Paket)`
+              ? $t('rahmen.lib.aboAnzeige.aussenanlagenPaket', { name: app.name, w: org.aussenPaket === 'team' ? $t('rahmen.lib.aboAnzeige.team') : $t('rahmen.lib.aboAnzeige.pro') })
               : $t('rahmen.lib.aboAnzeige.pro2', { name: app.name })
       : viaOrg
         ? $t('rahmen.lib.aboAnzeige.proFuerDeinenBetrieb', { name: app.name })

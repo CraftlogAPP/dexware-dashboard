@@ -1,3 +1,15 @@
 {
- "wd.einsatz.amount.liter": "Litra"
+ "wd.einsatz.amount.liter": "Litra",
+ "wd.einsatz.backend.timeoutZeitueberschreitung": "timeout (aikakatkaisu)",
+ "wd.einsatz.context.useeinsatzAusserhalbDesEinsatz": "useEinsatz käytetty käyntialueen ulkopuolella",
+ "wd.einsatz.data.keineVerbindungZumServer": "Ei yhteyttä palvelimeen. Tarkista internetyhteys ja yritä uudelleen.",
+ "wd.einsatz.photo.bildNichtLesbar": "Kuvaa ei voi lukea",
+ "wd.einsatz.photo.bildNichtVerarbeitbar": "Kuvaa ei voi käsitellä",
+ "wd.einsatz.send.unbekannterFehler": "tuntematon virhe",
+ "wd.einsatz.send.keineBerechtigungFuerDiesen": "Ei oikeutta tähän yritykseen tai kohteeseen (jäsenyys poistettu?).",
+ "wd.einsatz.send.hinweisAufDemGeraet": "[Huomautus: {{w}} enää luettavissa laitteella ja puuttuu raportista.]",
+ "wd.einsatz.send.t1FotoWar": "1 kuva ei ollut",
+ "wd.einsatz.send.fotosWaren": "{{missing}} kuvaa ei ollut",
+ "wd.einsatz.store.keinIndexeddb": "ei IndexedDB:tä",
+ "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB keskeytyi"
 }

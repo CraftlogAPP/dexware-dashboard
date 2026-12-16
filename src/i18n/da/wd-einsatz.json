@@ -1,3 +1,15 @@
 {
- "wd.einsatz.amount.liter": "Liter"
+ "wd.einsatz.amount.liter": "Liter",
+ "wd.einsatz.backend.timeoutZeitueberschreitung": "timeout (tidsoverskridelse)",
+ "wd.einsatz.context.useeinsatzAusserhalbDesEinsatz": "useEinsatz uden for opgaveområdet",
+ "wd.einsatz.data.keineVerbindungZumServer": "Ingen forbindelse til serveren. Tjek internetforbindelsen, og prøv igen.",
+ "wd.einsatz.photo.bildNichtLesbar": "Billedet kan ikke læses",
+ "wd.einsatz.photo.bildNichtVerarbeitbar": "Billedet kan ikke behandles",
+ "wd.einsatz.send.unbekannterFehler": "ukendt fejl",
+ "wd.einsatz.send.keineBerechtigungFuerDiesen": "Ingen tilladelse til denne virksomhed eller denne ejendom (medlemskab fjernet?).",
+ "wd.einsatz.send.hinweisAufDemGeraet": "[Bemærk: {{w}} ikke længere til at læse på enheden og mangler i dokumentationen.]",
+ "wd.einsatz.send.t1FotoWar": "1 foto var",
+ "wd.einsatz.send.fotosWaren": "{{missing}} fotos var",
+ "wd.einsatz.store.keinIndexeddb": "ingen IndexedDB",
+ "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB afbrudt"
 }

@@ -127,7 +127,7 @@ export function streumittelAntwort(data: unknown, error: { code?: string; messag
 /** „Gespeichert – beim Erfassen stehen jetzt: Salz, Sole und Sonstiges.“ */
 export function gespeichertText(aus: readonly string[]): string {
   const an = streumittelZurAuswahl(aus);
-  const liste = an.length > 1 ? `${an.slice(0, -1).join(', ')} und ${an[an.length - 1]}` : an.join('');
+  const liste = an.length > 1 ? $t('wd.streumittel.und', { join: an.slice(0, -1).join(', '), w: an[an.length - 1], '#': an.length }) : an.join('');
   return $t('wd.streumittel.gespeichertBeimErfassenStehen', { liste });
 }
 

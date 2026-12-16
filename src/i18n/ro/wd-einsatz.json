@@ -1,3 +1,16 @@
 {
- "wd.einsatz.amount.liter": "Litri"
+ "wd.einsatz.amount.liter": "Litri",
+ "wd.einsatz.backend.timeoutZeitueberschreitung": "timeout (timp depășit)",
+ "wd.einsatz.context.useeinsatzAusserhalbDesEinsatz": "useEinsatz în afara zonei de intervenții",
+ "wd.einsatz.data.keineVerbindungZumServer": "Nicio conexiune la server. Verificați conexiunea la internet și reîncercați.",
+ "wd.einsatz.photo.bildNichtLesbar": "Imagine ilizibilă",
+ "wd.einsatz.photo.bildNichtVerarbeitbar": "Imaginea nu poate fi procesată",
+ "wd.einsatz.send.unbekannterFehler": "eroare necunoscută",
+ "wd.einsatz.send.keineBerechtigungFuerDiesen": "Nicio permisiune pentru această firmă sau acest obiectiv (apartenență eliminată?).",
+ "wd.einsatz.send.hinweisAufDemGeraet": "[Notă: {{w}} pe dispozitiv; lipsă din dovadă.]",
+ "wd.einsatz.send.t1FotoWar": "1 fotografie nu mai era lizibilă",
+ "wd.einsatz.send.fotosWaren": "{{missing}} de fotografii nu mai erau lizibile",
+ "wd.einsatz.store.keinIndexeddb": "IndexedDB indisponibil",
+ "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB întrerupt",
+ "wd.einsatz.send.fotosWaren#few": "{{missing}} fotografii nu mai erau lizibile"
 }

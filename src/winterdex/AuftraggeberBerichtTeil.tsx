@@ -222,7 +222,7 @@ export function AuftraggeberBerichtTeil({
     <div className="wd-bericht" data-bericht={an ? 'an' : 'aus'}>
       {kopf}
       <p className="muted small" style={{ margin: '6px 0 10px' }}>
-        {s.auftraggeber ? `${s.auftraggeber} bekommt` : $t('wd.AuftraggeberBerichtTeil.deinAuftraggeberBekommt')}{$t('wd.AuftraggeberBerichtTeil.nachJedemTagMit')}
+        {s.auftraggeber ? $t('wd.AuftraggeberBerichtTeil.bekommt', { auftraggeber: s.auftraggeber }) : $t('wd.AuftraggeberBerichtTeil.deinAuftraggeberBekommt')}{$t('wd.AuftraggeberBerichtTeil.nachJedemTagMit')}
       </p>
 
       {ohnePro && !an ? (

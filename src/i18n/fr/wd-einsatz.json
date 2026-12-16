@@ -1,3 +1,16 @@
 {
- "wd.einsatz.amount.liter": "Litres"
+ "wd.einsatz.amount.liter": "Litres",
+ "wd.einsatz.backend.timeoutZeitueberschreitung": "timeout (délai dépassé)",
+ "wd.einsatz.context.useeinsatzAusserhalbDesEinsatz": "useEinsatz en dehors de la zone Intervention",
+ "wd.einsatz.data.keineVerbindungZumServer": "Pas de connexion au serveur. Veuillez vérifier votre connexion Internet et réessayer.",
+ "wd.einsatz.photo.bildNichtLesbar": "Image illisible",
+ "wd.einsatz.photo.bildNichtVerarbeitbar": "Image impossible à traiter",
+ "wd.einsatz.send.unbekannterFehler": "erreur inconnue",
+ "wd.einsatz.send.keineBerechtigungFuerDiesen": "Pas d’autorisation pour cette entreprise ou ce site (adhésion retirée ?).",
+ "wd.einsatz.send.hinweisAufDemGeraet": "[Remarque : {{w}} plus lisible(s) sur l’appareil et absente(s) du justificatif.]",
+ "wd.einsatz.send.t1FotoWar": "1 photo n’était",
+ "wd.einsatz.send.fotosWaren": "{{missing}} photos n’étaient",
+ "wd.einsatz.store.keinIndexeddb": "pas d’IndexedDB",
+ "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB interrompu",
+ "wd.einsatz.send.fotosWaren#one": "{{missing}} photo n’était"
 }

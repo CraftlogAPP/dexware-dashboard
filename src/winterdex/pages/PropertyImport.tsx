@@ -651,7 +651,7 @@ function ImportFlow({
                 {/* Gratis-Rahmen 0: trotzdem klickbar — run() fragt Pro frisch (Kauf in der App) und legt dann alles an */}
                 <button type="button" className="btn" onClick={() => void run()} disabled={!!phase || selectedCount === 0}>
                   <Upload className="i" aria-hidden />{' '}
-                  {limited && allowance === 0 ? $t('wd.pages.PropertyImport.proPruefenUndAnlegen', { plural: plural(selectedCount, $t('wd.pages.PropertyImport.objekt'), $t('wd.pages.PropertyImport.objekte')) }) : `${plural(toCreate, $t('wd.pages.PropertyImport.objekt'), $t('wd.pages.PropertyImport.objekte'))} anlegen`}
+                  {limited && allowance === 0 ? $t('wd.pages.PropertyImport.proPruefenUndAnlegen', { plural: plural(selectedCount, $t('wd.pages.PropertyImport.objekt'), $t('wd.pages.PropertyImport.objekte')) }) : $t('wd.pages.PropertyImport.anlegen', { plural: plural(toCreate, $t('wd.pages.PropertyImport.objekt'), $t('wd.pages.PropertyImport.objekte')) })}
                 </button>
                 {!phase && selectedCount === 0 && !result && <span className="small muted">{$t('wd.pages.PropertyImport.nichtsAngehakt')}</span>}
               </div>
@@ -675,7 +675,7 @@ function ImportFlow({
 }
 
 function dutyText(d: DutyTimes): string {
-  if (d.mo_fr && d.mo_fr === d.sa && d.sa === d.so) return `täglich ${d.mo_fr}`;
+  if (d.mo_fr && d.mo_fr === d.sa && d.sa === d.so) return $t('wd.pages.PropertyImport.taeglich', { mo_fr: d.mo_fr });
   return [d.mo_fr && `Mo–Fr ${d.mo_fr}`, d.sa && $t('wd.pages.PropertyImport.sa', { sa: d.sa }), d.so && $t('wd.pages.PropertyImport.so', { so: d.so })].filter(Boolean).join(' · ') || '—';
 }
 
