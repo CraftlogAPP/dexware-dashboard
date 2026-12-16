@@ -2,8 +2,9 @@
 // Konto. Abgemeldet wird erst mit dem Knopf (nicht beim Öffnen: Link-Prüfer öffnen Links). Danach „Doch wieder anmelden“.
 // Schlicht im Look der Nachweis-Seite (nachweis.css), noindex + no-referrer (auch als statische Seite abmelden.html).
 // Daten + Abruf: abmeldenDaten.ts. Die Seite nennt den Betrieb und die Adresse nur maskiert („v…@firma.at“).
-// Sprache (16.12.2026): /abmelden?l=en#<Schlüssel> → Englisch; ohne „?l=“ (oder ?l=de) Deutsch wie bisher. Der Schlüssel steht
-// weiter nur hinter „#“; der Teil hinter „?“ trägt nur die Sprache. Texte in kundenTexte.ts (Deutsch Zeichen für Zeichen gleich).
+// Sprache (16.12.2026): /abmelden?l=<code>#<Schlüssel> mit einer der 14 Sprachen (de, en, fr, it, nl, fi, sv, nb, da, pl, hu,
+// cs, ro, bg); ohne „?l=“ (oder unbekannter Code) Deutsch wie bisher. Der Schlüssel steht weiter nur hinter „#“; der Teil
+// hinter „?“ trägt nur die Sprache. Texte in kundenTexte.ts und texte/<code>.ts (Deutsch Zeichen für Zeichen gleich).
 
 import { useEffect, useMemo, useState } from 'react';
 import { getApp } from '../apps/registry';

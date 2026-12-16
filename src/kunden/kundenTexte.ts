@@ -1,12 +1,32 @@
-// Texte der öffentlichen Kunden-Seiten (/nachweis, /abmelden) auf Deutsch und Englisch — kleine Text-Tabelle ohne
-// Zusatzpaket: flache Schlüssel, Platzhalter {{name}} wie in der App (WinterDex mobile/src/i18n). Deutsch ist Zeichen für
-// Zeichen der bisherige Wortlaut der Seiten (geprüft in tests/kunden-sprache.test.mjs); Englisch nach dem Glossar der App
-// (Nachweis = record, Einsatz = job, Objekt = property, Betrieb = business, Prüfcode = verification code).
+// Texte der öffentlichen Kunden-Seiten (/nachweis, /abmelden) in 14 Sprachen — kleine Text-Tabelle ohne Zusatzpaket: flache
+// Schlüssel, Platzhalter {{name}} wie in der App (WinterDex mobile/src/i18n). Deutsch ist Zeichen für Zeichen der bisherige
+// Wortlaut der Seiten (geprüft in tests/kunden-sprache.test.mjs); Englisch nach dem Glossar der App (Nachweis = record,
+// Einsatz = job, Objekt = property, Betrieb = business, Prüfcode = verification code), unverändert seit der Zweisprachigkeit
+// (Momentaufnahme in tests/kunden-sprachen.test.mjs). Die übrigen Sprachen stehen je in texte/<code>.ts.
+// Mehrzahl: Sprachen mit mehr als zwei Formen (pl, cs, ro) führen zusätzlich „<Schlüssel>#few|many“ — kundenText wählt die
+// Form nach Intl.PluralRules, sobald eine Zahl dabei ist (werte.n bzw. kundenTextNebenZahl); sonst gilt der Schlüssel selbst.
 // Keine Rechtsaussagen und keine Werbeversprechen — die Seiten zeigen nur, was dokumentiert ist.
 
 import { ACTION_LABELS } from '../winterdex/types';
+import type { WetterAnbieter } from '../winterdex/wetterQuelle';
+import * as bg from './texte/bg';
+import * as cs from './texte/cs';
+import * as da from './texte/da';
+import * as fi from './texte/fi';
+import * as fr from './texte/fr';
+import * as hu from './texte/hu';
+import * as it from './texte/it';
+import * as nb from './texte/nb';
+import * as nl from './texte/nl';
+import * as pl from './texte/pl';
+import * as ro from './texte/ro';
+import * as sv from './texte/sv';
 
-export type Sprache = 'de' | 'en';
+/** Sprachen der Kunden-Seiten (ISO 639-1; Norwegisch = Bokmål „nb“). */
+export const SPRACHEN = ['de', 'en', 'fr', 'it', 'nl', 'fi', 'sv', 'nb', 'da', 'pl', 'hu', 'cs', 'ro', 'bg'] as const;
+export type Sprache = (typeof SPRACHEN)[number];
+/** Sprachen mit eigener Datei in texte/ (alle außer Deutsch und Englisch). */
+export type WeitereSprache = Exclude<Sprache, 'de' | 'en'>;
 
 const de = {
   // ---------------------------------------------------------------- Nachweis-Seite
@@ -250,13 +270,97 @@ const en: Record<TextSchluessel, string> = {
   'abm.fuss': 'Record created with WinterDex',
 };
 
-export const KUNDEN_TEXTE: Readonly<Record<Sprache, Readonly<Record<TextSchluessel, string>>>> = { de, en };
+/** Mehrzahl-Formen nach Intl.PluralRules, die eine Sprache zusätzlich zum Schlüssel führen kann („other“ = der Schlüssel selbst). */
+export type MehrzahlForm = Exclude<Intl.LDMLPluralRule, 'other'>;
 
-/** Text nachschlagen und {{platzhalter}} füllen. Platzhalter ohne Wert bleiben stehen (für Fettdruck in der Seite). */
+/** Texte einer Sprache: jeder Schlüssel (Pflicht) plus wahlweise Mehrzahl-Formen „<Schlüssel>#few“ usw. */
+export type KundenTexte = Readonly<Record<TextSchluessel, string>> & Readonly<Partial<Record<`${TextSchluessel}#${MehrzahlForm}`, string>>>;
+
+/** Quellenvermerke der Wetterdaten einer Sprache (Wortlaut der App); Deutsch/Englisch in winterdex/labels.ts bzw. kundenSprache.ts. */
+export type WetterVermerke = Readonly<Record<WetterAnbieter | 'nichtBeteiligt', string>>;
+
+export const KUNDEN_TEXTE: Readonly<Record<Sprache, KundenTexte>> = {
+  de,
+  en,
+  fr: fr.texte,
+  it: it.texte,
+  nl: nl.texte,
+  fi: fi.texte,
+  sv: sv.texte,
+  nb: nb.texte,
+  da: da.texte,
+  pl: pl.texte,
+  hu: hu.texte,
+  cs: cs.texte,
+  ro: ro.texte,
+  bg: bg.texte,
+};
+
+export const WETTER_VERMERKE: Readonly<Record<WeitereSprache, WetterVermerke>> = {
+  fr: fr.wetterVermerke,
+  it: it.wetterVermerke,
+  nl: nl.wetterVermerke,
+  fi: fi.wetterVermerke,
+  sv: sv.wetterVermerke,
+  nb: nb.wetterVermerke,
+  da: da.wetterVermerke,
+  pl: pl.wetterVermerke,
+  hu: hu.wetterVermerke,
+  cs: cs.wetterVermerke,
+  ro: ro.wetterVermerke,
+  bg: bg.wetterVermerke,
+};
+
+const pluralRegeln = new Map<Sprache, Intl.PluralRules>();
+
+/** Mehrzahl-Form einer Zahl in einer Sprache (Polnisch: 22 → „few“, 25 → „many“); null, wenn nicht bestimmbar. */
+export function mehrzahlForm(sprache: Sprache, zahl: number): Intl.LDMLPluralRule | null {
+  if (!Number.isFinite(zahl)) return null;
+  try {
+    let regel = pluralRegeln.get(sprache);
+    if (!regel) {
+      regel = new Intl.PluralRules(sprache);
+      pluralRegeln.set(sprache, regel);
+    }
+    return regel.select(zahl);
+  } catch {
+    return null;
+  }
+}
+
+/** Vorlage eines Schlüssels — mit Zahl die passende Mehrzahl-Form, falls die Sprache eine eigene führt. */
+function vorlage(sprache: Sprache, schluessel: TextSchluessel, zahl: number | null): string {
+  const tabelle = KUNDEN_TEXTE[sprache];
+  if (zahl !== null) {
+    const form = mehrzahlForm(sprache, zahl);
+    const eigen = form && form !== 'other' ? tabelle[`${schluessel}#${form}`] : undefined;
+    if (typeof eigen === 'string') return eigen;
+  }
+  return tabelle[schluessel] ?? KUNDEN_TEXTE.de[schluessel];
+}
+
+function fuellen(text: string, werte?: Readonly<Record<string, string | number>>): string {
+  if (!werte) return text;
+  return text.replace(/\{\{(\w+)\}\}/g, (ganz, k: string) => (k in werte ? String(werte[k]) : ganz));
+}
+
+/**
+ * Text nachschlagen und {{platzhalter}} füllen. Platzhalter ohne Wert bleiben stehen (für Fettdruck in der Seite).
+ * Steht eine Zahl in werte.n, gilt deren Mehrzahl-Form („oraz 22 anulowane wpisy“).
+ */
 export function kundenText(sprache: Sprache, schluessel: TextSchluessel, werte?: Readonly<Record<string, string | number>>): string {
-  const vorlage = KUNDEN_TEXTE[sprache][schluessel] ?? KUNDEN_TEXTE.de[schluessel];
-  if (!werte) return vorlage;
-  return vorlage.replace(/\{\{(\w+)\}\}/g, (ganz, k: string) => (k in werte ? String(werte[k]) : ganz));
+  const n = werte?.n;
+  return fuellen(vorlage(sprache, schluessel, typeof n === 'number' ? n : null), werte);
+}
+
+/** Text, der NEBEN einer Zahl steht (Kennzahl „22“ + „zlecenia“): Mehrzahl-Form nach dieser Zahl, die Zahl selbst steht nicht im Text. */
+export function kundenTextNebenZahl(
+  sprache: Sprache,
+  schluessel: TextSchluessel,
+  zahl: number,
+  werte?: Readonly<Record<string, string | number>>,
+): string {
+  return fuellen(vorlage(sprache, schluessel, zahl), werte);
 }
 
 /** Kurzform für eine Seite: const t = texteIn(sprache); t('nachweis.titel'). */

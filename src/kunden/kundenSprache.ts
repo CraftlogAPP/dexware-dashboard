@@ -4,21 +4,35 @@
 // fmtDateTime, tagText, tagUeberschrift, zeitraumWahl, weatherLabel, gritLabel, quelleFuer, zonenHinweis) — unabhängig vom
 // Land. Für Betriebe in DE/AT/CH (und ohne Land) bleiben Sprache UND Zeitzone wie bisher (Wien/Berlin/Zürich).
 //
-// Sprache: ?l=de|en in der Adresse erzwingt; sonst betrieb.sprache (ISO 639-1, „de…“ → Deutsch, alles andere → Englisch);
-// sonst aus dem Land (DE/AT/CH/LI oder unbekannt → Deutsch, sonst Englisch).
+// Sprache (14: de, en, fr, it, nl, fi, sv, nb, da, pl, hu, cs, ro, bg): ?l=<code> in der Adresse erzwingt; sonst
+// betrieb.sprache (ISO 639-1 vom Server: Berichtssprache, sonst Landessprache; „fr-CH“ → fr, „no“/„nn“ → nb; unbekannte
+// Sprache → Englisch); sonst aus dem Land (DE/AT/CH/LI oder unbekannt → Deutsch, sonst Englisch).
 // Zeitzone: betrieb.zone (IANA, wenn der Browser sie kennt); sonst aus dem Land (Tabelle unten); DE/AT/CH bzw. ohne Land wie
 // bisher (nachweisZone); USA/Kanada/unbekanntes Land ohne Zone → UTC (ehrlich benannt statt einer geratenen Ortszeit).
 // Englisch: Datums-/Uhrzeitform nach dem Land des Betriebs (wie die App im Nachweis: en-US/en-CA/en-GB/en-IE …, sonst
 // en-GB), Maße imperial nur für Betriebe in den USA (°F, in, mph). Außerhalb der MEZ-Zonen steht das Zonen-Kürzel an jeder
 // Uhrzeit (EST, EET, GMT …).
-// Getestet in tests/kunden-sprache.test.mjs.
+// Weitere Sprachen: Gebietsschema <sprache>-<LAND> des Betriebs, wenn Intl es kennt (fr-CH, fr-BE, fr-CA, nl-BE, sv-FI,
+// it-CH …), sonst das übliche der Sprache (fr-FR, nb-NO, …); immer 24-Stunden-Uhr und metrisch. Zonen-Kürzel wie Englisch
+// (außerhalb der MEZ-Zonen an jeder Uhrzeit) — als Buchstaben-Kürzel, wenn die Sprache eines kennt (CET, EET), sonst „UTC+2“.
+// Getestet in tests/kunden-sprache.test.mjs (Deutsch) und tests/kunden-sprachen.test.mjs (Englisch unverändert, 12 weitere).
 
 import { fmtDate, fmtDateTime, fmtTime } from '../lib/format';
 import { gritLabel, quelleFuer, weatherLabel } from '../winterdex/labels';
 import { NACHWEIS_TZ, nachweisZone, utcVersatzMin, zonenHinweis } from '../winterdex/nachweisZeit';
 import type { OperationAction, WeatherSnapshot } from '../winterdex/types';
 import { anbieterAus, ANBIETER_REIHE, nurOpenMeteo, type WetterAnbieter } from '../winterdex/wetterQuelle';
-import { KUNDEN_TEXTE, kundenText, type Sprache, type TextSchluessel } from './kundenTexte';
+import {
+  KUNDEN_TEXTE,
+  SPRACHEN,
+  WETTER_VERMERKE,
+  kundenText,
+  kundenTextNebenZahl,
+  type Sprache,
+  type TextSchluessel,
+  type WeitereSprache,
+  type WetterVermerke,
+} from './kundenTexte';
 import { tagIn, tagText, tagUeberschrift, zeitraumWahl, type GpsStand, type ZeitraumWahl } from './nachweisDaten';
 
 export type { Sprache } from './kundenTexte';
@@ -73,22 +87,29 @@ const EN_REGIONEN = new Set(['US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'ZA', 'IN', 'SG
 
 const landVon = (land: unknown): string | null => (typeof land === 'string' && /^[A-Za-z]{2}$/.test(land.trim()) ? land.trim().toUpperCase() : null);
 
-/** „?l=en“ / „?l=de“ aus dem Adress-Teil hinter „?“ — null, wenn nicht (gültig) angegeben. */
+/** Sprache aus einem Sprach-Code („fr“, „FR“, „fr-CH“, „pl_PL“; „no“/„nn“ → Norwegisch Bokmål) — null, wenn keine der 14. */
+export function spracheAusCode(code: unknown): Sprache | null {
+  if (typeof code !== 'string') return null;
+  const haupt = code.trim().toLowerCase().split(/[-_]/)[0];
+  const s = haupt === 'no' || haupt === 'nn' ? 'nb' : haupt;
+  return (SPRACHEN as readonly string[]).includes(s) ? (s as Sprache) : null;
+}
+
+/** „?l=<code>“ (eine der 14 Sprachen) aus dem Adress-Teil hinter „?“ — null, wenn nicht (gültig) angegeben. */
 export function spracheAusLink(search: string | null | undefined): Sprache | null {
   try {
-    const l = new URLSearchParams(search ?? '').get('l')?.trim().toLowerCase();
-    return l === 'de' || l === 'en' ? l : null;
+    return spracheAusCode(new URLSearchParams(search ?? '').get('l'));
   } catch {
     return null;
   }
 }
 
-/** Sprache der Nachweis-Seite: Link (?l=) → Berichtssprache des Betriebs → Land des Betriebs → Deutsch. */
+/** Sprache der Nachweis-Seite: Link (?l=) → Berichtssprache des Betriebs (unbekannt → Englisch) → Land des Betriebs → Deutsch. */
 export function kundenSprache(betrieb: { sprache?: unknown; land?: unknown } | null | undefined, search?: string | null): Sprache {
   const perLink = spracheAusLink(search);
   if (perLink) return perLink;
-  const s = typeof betrieb?.sprache === 'string' ? betrieb.sprache.trim().toLowerCase() : '';
-  if (s) return s === 'de' || s.startsWith('de-') ? 'de' : 'en';
+  const s = typeof betrieb?.sprache === 'string' ? betrieb.sprache.trim() : '';
+  if (s) return spracheAusCode(s) ?? 'en';
   const land = landVon(betrieb?.land);
   return !land || DEUTSCH_LAENDER.has(land) ? 'de' : 'en';
 }
@@ -123,27 +144,59 @@ export function kundenZone(betrieb: { zone?: unknown; land?: unknown } | null | 
   return LAND_ZONE[land] ?? 'UTC';
 }
 
-/** Gebietsschema für Intl: Deutsch immer de-DE (wie bisher); Englisch nach Land des Betriebs, ohne Land nach der Zone. */
+/** Übliches Gebietsschema je Sprache, wenn Intl <sprache>-<LAND> des Betriebs nicht kennt (oder kein Land da ist). */
+const SPRACH_GEBIET: Readonly<Record<WeitereSprache, string>> = {
+  fr: 'fr-FR',
+  it: 'it-IT',
+  nl: 'nl-NL',
+  fi: 'fi-FI',
+  sv: 'sv-SE',
+  nb: 'nb-NO',
+  da: 'da-DK',
+  pl: 'pl-PL',
+  hu: 'hu-HU',
+  cs: 'cs-CZ',
+  ro: 'ro-RO',
+  bg: 'bg-BG',
+};
+
+/** Kennt Intl dieses Gebietsschema selbst (fr-CH ja; fr-AT nein — dafür hätte es nur „fr“)? */
+function intlKennt(tag: string): boolean {
+  try {
+    return new Intl.DateTimeFormat(tag).resolvedOptions().locale === tag;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Gebietsschema für Intl: Deutsch immer de-DE (wie bisher); Englisch nach Land des Betriebs, ohne Land nach der Zone;
+ * weitere Sprachen <sprache>-<LAND>, wenn Intl es kennt, sonst das übliche der Sprache (SPRACH_GEBIET).
+ */
 export function kundenLocale(sprache: Sprache, land: unknown, zone: string): string {
   if (sprache === 'de') return 'de-DE';
   const l = landVon(land);
-  if (l) return EN_REGIONEN.has(l) ? `en-${l}` : 'en-GB';
-  return zone.startsWith('America/') ? 'en-US' : 'en-GB';
+  if (sprache === 'en') {
+    if (l) return EN_REGIONEN.has(l) ? `en-${l}` : 'en-GB';
+    return zone.startsWith('America/') ? 'en-US' : 'en-GB';
+  }
+  return l && intlKennt(`${sprache}-${l}`) ? `${sprache}-${l}` : SPRACH_GEBIET[sprache];
 }
 
-// ---------------------------------------------------------------------------------------------------- Wetter (Englisch)
+// ---------------------------------------------------------------------------------------------------- Wetter-Quellen
 const CC = 'CC BY 4.0';
-/** Quellenvermerke auf Englisch — Wortlaut wie die App (WinterDex mobile/src/i18n/en/wetter.ts). */
-const VERMERK_EN: Readonly<Record<WetterAnbieter, string>> = {
+/** Quellenvermerke auf Englisch — Wortlaut wie die App (WinterDex mobile/src/i18n/en/wetter.ts). Weitere Sprachen: texte/<code>.ts. */
+const VERMERK_EN: WetterVermerke = {
   geosphere: `Data source: GeoSphere Austria – data.hub.geosphere.at (${CC})`,
   dwd: `Data basis: Deutscher Wetterdienst, own calculations (${CC})`,
   meteoschweiz: `Source: MeteoSwiss (${CC})`,
   'open-meteo': `Weather data: Open-Meteo.com (${CC})`,
+  nichtBeteiligt: 'Evaluated by WinterDex; the organizations named are not involved.',
 };
-const NICHT_BETEILIGT_EN = 'Evaluated by WinterDex; the organizations named are not involved.';
 
-function quelleEn(ws: readonly unknown[]): string {
-  if (nurOpenMeteo(ws)) return VERMERK_EN['open-meteo'];
+/** Quellen-Zeile im Fuß (alle Sprachen außer Deutsch, das quelleFuer aus labels.ts nutzt). */
+function quelleText(vermerk: WetterVermerke, ws: readonly unknown[]): string {
+  if (nurOpenMeteo(ws)) return vermerk['open-meteo'];
   const da = new Set<WetterAnbieter>();
   const extra: string[] = [];
   for (const w of ws) {
@@ -154,8 +207,8 @@ function quelleEn(ws: readonly unknown[]): string {
       if (!extra.includes(sv)) extra.push(sv); // Vermerk des Servers: unverändert (fester Wortlaut der Quelle)
     } else for (const a of anbieterAus((w as { source?: unknown }).source)) da.add(a);
   }
-  const fest = ANBIETER_REIHE.filter((a) => da.has(a)).map((a) => VERMERK_EN[a]);
-  return `${[...fest, ...extra.filter((e) => !fest.includes(e))].join(' · ')}. ${NICHT_BETEILIGT_EN}`;
+  const fest = ANBIETER_REIHE.filter((a) => da.has(a)).map((a) => vermerk[a]);
+  return `${[...fest, ...extra.filter((e) => !fest.includes(e))].join(' · ')}. ${vermerk.nichtBeteiligt}`;
 }
 
 const runde = (x: number, stellen: number) => Math.round(x * 10 ** stellen) / 10 ** stellen;
@@ -169,8 +222,10 @@ export interface KundenFormat {
   zone: string;
   locale: string;
   imperial: boolean;
-  /** Text aus der Tabelle */
+  /** Text aus der Tabelle (mit werte.n in der Mehrzahl-Form dieser Zahl) */
   t: (schluessel: TextSchluessel, werte?: Readonly<Record<string, string | number>>) => string;
+  /** Text neben einer Zahl, die selbst nicht im Text steht (Kennzahl „22“ + „zlecenia“) — Mehrzahl-Form nach dieser Zahl */
+  tNebenZahl: (schluessel: TextSchluessel, zahl: number, werte?: Readonly<Record<string, string | number>>) => string;
   /** Datum eines Zeitpunkts („02.12.2026“ / „2 Dec 2026“) */
   datum: (iso: string) => string;
   /** Datum + Uhrzeit („02.12.2026, 05:10 Uhr“ / „2 Dec 2026, 05:10 EET“) */
@@ -214,28 +269,43 @@ export function zonenKuerzel(zone: string, locale: string, ms: number): string {
   }
 }
 
-function versatzEn(zone: string, locale: string, ms: number): string {
+/** Abstand zu UTC als Text („UTC+2“, „UTC−3:30“) — leer, wenn nicht bestimmbar. */
+function utcText(zone: string, ms: number): string {
   const min = utcVersatzMin(zone, ms);
   if (!Number.isFinite(min)) return '';
   const h = Math.trunc(Math.abs(min) / 60);
   const m = Math.abs(min) % 60;
-  const utc = `UTC${min < 0 ? '−' : '+'}${h}${m ? `:${String(m).padStart(2, '0')}` : ''}`;
+  return `UTC${min < 0 ? '−' : '+'}${h}${m ? `:${String(m).padStart(2, '0')}` : ''}`;
+}
+
+/** Buchstaben-Kürzel einer Zone („EET“; weitere Sprachen auch „SEČ“) — nicht „GMT+2“, „UTC+2“ oder „Гринуич+2“. */
+const istKuerzel = (k: string, en: boolean) => (en ? /^[A-Z]{2,5}$/.test(k) : /^\p{Lu}{2,5}$/u.test(k));
+
+/** Zonen-Angabe im Hinweis („EET = UTC+2“, ohne Buchstaben-Kürzel der Sprache nur „UTC+2“) — alle Sprachen außer Deutsch. */
+function versatzText(zone: string, locale: string, ms: number, en: boolean): string {
+  const utc = utcText(zone, ms);
+  if (!utc) return '';
   let kurz = '';
   try {
     kurz = dtf(locale, { timeZone: zone, timeZoneName: 'short' }).formatToParts(new Date(ms)).find((p) => p.type === 'timeZoneName')?.value ?? '';
   } catch {
     /* ohne Kürzel */
   }
-  return /^[A-Z]{2,5}$/.test(kurz) && kurz !== 'UTC' ? `${kurz} = ${utc}` : utc;
+  return istKuerzel(kurz, en) && kurz !== 'UTC' ? `${kurz} = ${utc}` : utc;
 }
 
-/** Formate und Texte einer Seite. Deutsch = bisherige Helfer, unverändert. */
+/** Formate und Texte einer Seite. Deutsch = bisherige Helfer, unverändert; Englisch wie seit der Zweisprachigkeit. */
 export function kundenFormat(sprache: Sprache, land: unknown, zone: string): KundenFormat {
   const t = (s: TextSchluessel, w?: Readonly<Record<string, string | number>>) => kundenText(sprache, s, w);
+  const tNebenZahl = (s: TextSchluessel, n: number, w?: Readonly<Record<string, string | number>>) => kundenTextNebenZahl(sprache, s, n, w);
   const locale = kundenLocale(sprache, land, zone);
-  const imperial = sprache !== 'de' && landVon(land) === 'US';
+  const en = sprache === 'en';
+  const imperial = en && landVon(land) === 'US';
   const kuerzel = (iso: string) => {
-    const k = zonenKuerzel(zone, locale, Date.parse(iso));
+    const ms = Date.parse(iso);
+    let k = zonenKuerzel(zone, locale, ms);
+    // weitere Sprachen: Buchstaben-Kürzel (CET, EET, SEČ) oder „UTC+2“ statt „GMT+2“ / „Гринуич+2“
+    if (k && !en && sprache !== 'de' && !istKuerzel(k, false)) k = utcText(zone, ms) || k;
     return k ? ` ${k}` : '';
   };
   const massnahme = (a: OperationAction) => {
@@ -254,6 +324,7 @@ export function kundenFormat(sprache: Sprache, land: unknown, zone: string): Kun
       locale,
       imperial: false,
       t,
+      tNebenZahl,
       datum: (iso) => fmtDate(iso, zone),
       datumZeit: (iso) => `${fmtDateTime(iso, zone)}${kuerzel(iso)}`,
       tag: tagText,
@@ -276,35 +347,47 @@ export function kundenFormat(sprache: Sprache, land: unknown, zone: string): Kun
 
   const zahl = (n: number, stellen = 1) => new Intl.NumberFormat(locale, { maximumFractionDigits: stellen }).format(n);
   const datum = (iso: string) => dtf(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: zone }).format(new Date(iso));
-  // 12-Stunden-Länder „5:10 AM“, sonst „05:10“
-  const zwoelf = /^h1[12]$/.test(dtf(locale, { hour: 'numeric', timeZone: 'UTC' }).resolvedOptions().hourCycle ?? '');
-  const zeit = (iso: string) => dtf(locale, { hour: zwoelf ? 'numeric' : '2-digit', minute: '2-digit', timeZone: zone }).format(new Date(iso));
+  // Englisch: 12-Stunden-Länder „5:10 AM“, sonst „05:10“; weitere Sprachen immer 24 Stunden („05:10“, „05.10“, „05 h 10“)
+  const zwoelf = en && /^h1[12]$/.test(dtf(locale, { hour: 'numeric', timeZone: 'UTC' }).resolvedOptions().hourCycle ?? '');
+  const uhr: Intl.DateTimeFormatOptions = en ? { hour: zwoelf ? 'numeric' : '2-digit', minute: '2-digit' } : { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+  const zeit = (iso: string) => dtf(locale, { ...uhr, timeZone: zone }).format(new Date(iso));
   const kalender = (tag: string, o: Intl.DateTimeFormatOptions) => {
     const x = tag.match(/^(\d{4})-(\d{2})-(\d{2})/);
     return x ? dtf(locale, { ...o, timeZone: 'UTC' }).format(new Date(Date.UTC(+x[1], +x[2] - 1, +x[3], 12))) : tag;
   };
-  const monat = (y: number, m: number) => dtf(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 15, 12)));
+  // Überschriften/Monats-Knöpfe beginnen groß („Mercredi 2 décembre 2026“, „Grudzień 2026“) — Englisch ist es schon
+  const gross = (s: string) => (en ? s : s.charAt(0).toLocaleUpperCase(locale) + s.slice(1));
+  const monat = (y: number, m: number) =>
+    gross(dtf(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 15, 12))));
   const landName = (l: unknown) => {
     const x = landVon(l);
-    return x && LAND_NAME_EN[x] ? LAND_NAME_EN[x] : null;
+    if (!x || !LAND_NAME_EN[x]) return null;
+    if (en) return LAND_NAME_EN[x];
+    try {
+      return new Intl.DisplayNames([locale], { type: 'region' }).of(x) ?? null; // „Finlande“, „Suomi“, „Финландия“
+    } catch {
+      return null;
+    }
   };
+  const vermerk = sprache === 'en' ? VERMERK_EN : WETTER_VERMERKE[sprache];
   return {
     sprache,
     zone,
     locale,
     imperial,
     t,
+    tNebenZahl,
     datum,
     datumZeit: (iso) => `${datum(iso)}, ${zeit(iso)}${kuerzel(iso)}`,
     tag: (tag) => kalender(tag, { day: 'numeric', month: 'short', year: 'numeric' }),
-    tagUeberschrift: (tag) => kalender(tag, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+    tagUeberschrift: (tag) => gross(kalender(tag, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })),
     spanne: (beginn, ende) =>
       `${zeit(beginn)}${ende ? `–${tagIn(ende, zone) !== tagIn(beginn, zone) ? `${datum(ende)}, ` : ''}${zeit(ende)}` : ''}${kuerzel(ende ?? beginn)}`,
     letzter: (iso) => `${dtf(locale, { day: 'numeric', month: 'short', timeZone: zone }).format(new Date(iso))}, ${zeit(iso)}${kuerzel(iso)}`,
     zonenHinweis: (l, zeitpunkte) => {
       if (zone === 'UTC') return t('zeit.alleUtc');
       const name = landName(l);
-      const versatz = [...new Set(zeitpunkte.filter(Number.isFinite).map((ms) => versatzEn(zone, locale, ms)))].filter(Boolean);
+      const versatz = [...new Set(zeitpunkte.filter(Number.isFinite).map((ms) => versatzText(zone, locale, ms, en)))].filter(Boolean);
       return t('zeit.alleOrtszeit', { land: name ? `, ${name}` : '', zone, versatz: versatz.length ? `, ${versatz.join(' / ')}` : '' });
     },
     massnahme,
@@ -329,7 +412,7 @@ export function kundenFormat(sprache: Sprache, land: unknown, zone: string): Kun
       }
       return teile.length ? teile.join(' · ') : '—';
     },
-    quelle: (ws) => quelleEn(Array.isArray(ws) ? ws : [ws]),
+    quelle: (ws) => quelleText(vermerk, Array.isArray(ws) ? ws : [ws]),
     zeitraumWahl: (heute) => {
       const [y, m] = heute.split('-').map(Number);
       const sy = m >= 10 ? y : y - 1;

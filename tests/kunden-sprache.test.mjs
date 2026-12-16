@@ -1,6 +1,7 @@
 // Kunden-Seiten zweisprachig (16.12.2026) — /nachweis und /abmelden auf Deutsch und Englisch (src/kunden/kundenTexte.ts,
 // src/kunden/kundenSprache.ts). Ohne Browser, ohne Netz, erfundene Daten.
 //   [1] Sprache: ?l=de|en erzwingt, sonst Berichtssprache des Betriebs (betrieb.sprache), sonst Land (DE/AT/CH/LI → Deutsch)
+//       (seit den 14 Sprachen gelten auch fr, it, nl, fi, sv, nb, da, pl, hu, cs, ro, bg — tests/kunden-sprachen.test.mjs)
 //   [2] Zeitzone: betrieb.zone, sonst Land; DE/AT/CH und ohne Land genau wie bisher (nachweisZone); USA/Kanada ohne Zone → UTC
 //   [3] DEUTSCH UNVERÄNDERT: Text-Tabelle = eingefrorener bisheriger Wortlaut; jedes Format bei „de“ = bisheriger Helfer
 //   [4] ENGLISCH VOLLSTÄNDIG: gleiche Schlüssel, gleiche Platzhalter, keine deutschen Reste; Formate (12/24 h, Zone, °F)
@@ -48,13 +49,13 @@ const TY = await web('src/winterdex/types.ts');
 console.log('\n[1] Sprache');
 {
   check('?l=en / ?l=de / ?l=EN', KS.spracheAusLink('?l=en') === 'en' && KS.spracheAusLink('?l=de') === 'de' && KS.spracheAusLink('?demo=ok&l=EN') === 'en');
-  check('ohne / fremde Sprache im Link → null', KS.spracheAusLink('') === null && KS.spracheAusLink('?l=fr') === null && KS.spracheAusLink(null) === null);
+  check('ohne / fremde Sprache im Link → null', KS.spracheAusLink('') === null && KS.spracheAusLink('?l=es') === null && KS.spracheAusLink(null) === null);
   const S = (b, q) => KS.kundenSprache(b, q);
   check('ohne Betrieb / ohne Land → Deutsch (wie bisher)', S(undefined) === 'de' && S({}) === 'de' && S({ land: '' }) === 'de');
   check('AT/DE/CH/LI → Deutsch', ['AT', 'DE', 'CH', 'LI'].every((l) => S({ land: l }) === 'de'));
   check('FI/SE/GB/US/CA → Englisch', ['FI', 'SE', 'GB', 'US', 'CA'].every((l) => S({ land: l }) === 'en'));
   check('Berichtssprache schlägt Land (sprache en in AT → Englisch, de in US → Deutsch)', S({ land: 'AT', sprache: 'en' }) === 'en' && S({ land: 'US', sprache: 'de' }) === 'de' && S({ land: 'AT', sprache: 'de-AT' }) === 'de');
-  check('andere Berichtssprache (fi, sv) → Englisch', S({ land: 'FI', sprache: 'fi' }) === 'en' && S({ land: 'SE', sprache: 'sv' }) === 'en');
+  check('andere Berichtssprache (es, et) → Englisch', S({ land: 'ES', sprache: 'es' }) === 'en' && S({ land: 'EE', sprache: 'et' }) === 'en');
   check('?l= im Link schlägt alles', S({ land: 'AT', sprache: 'de' }, '?l=en') === 'en' && S({ land: 'US', sprache: 'en' }, '?l=de') === 'de' && S(undefined, '?l=en') === 'en');
 }
 

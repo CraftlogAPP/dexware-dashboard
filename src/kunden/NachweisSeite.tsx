@@ -4,8 +4,9 @@
 // Datenschutz: keine Koordinaten, keine Notizen, Mitarbeiternamen nur, wenn der Betrieb sie eingeschaltet hat (Server).
 // Sicherheit: Schlüssel nur hinter „#“, Seite mit noindex + no-referrer (auch als statische Seite, scripts/routen-seiten.mjs),
 // Fotos als 15 Minuten gültige Links ohne Referrer. Ehrliche Texte: „Nachweis der dokumentierten Einsätze“.
-// Sprache (16.12.2026): Deutsch oder Englisch nach Berichtssprache/Land des Betriebs, „?l=de|en“ im Link erzwingt; Zeiten in
-// der Zeitzone des Betriebs (kundenSprache.ts). Texte in kundenTexte.ts — Deutsch Zeichen für Zeichen wie bisher.
+// Sprache (16.12.2026): 14 Sprachen nach Berichtssprache/Land des Betriebs, „?l=<code>“ im Link erzwingt; Zeiten in der
+// Zeitzone des Betriebs (kundenSprache.ts). Texte in kundenTexte.ts und texte/<code>.ts — Deutsch Zeichen für Zeichen wie
+// bisher. Beschriftungen neben einer Zahl über f.tNebenZahl (Mehrzahl-Formen wie im Polnischen: 2 zlecenia, 5 zleceń).
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CalendarDays, FileDown, ImageOff, MapPin, Snowflake, Thermometer, User } from 'lucide-react';
@@ -313,11 +314,11 @@ function Daten({
       <div className="kl-zahlen">
         <div className="kl-zahl">
           <b>{k.einsaetze}</b>
-          <span>{f.t(k.einsaetze === 1 ? 'nachweis.zahl.einsatz' : 'nachweis.zahl.einsaetze')}</span>
+          <span>{f.tNebenZahl(k.einsaetze === 1 ? 'nachweis.zahl.einsatz' : 'nachweis.zahl.einsaetze', k.einsaetze)}</span>
         </div>
         <div className="kl-zahl">
           <b>{k.tage}</b>
-          <span>{f.t(k.tage === 1 ? 'nachweis.zahl.tag' : 'nachweis.zahl.tage')}</span>
+          <span>{f.tNebenZahl(k.tage === 1 ? 'nachweis.zahl.tag' : 'nachweis.zahl.tage', k.tage)}</span>
         </div>
         <div className="kl-zahl">
           <b>{f.t('nachweis.zahl.vonGesamt', { n: k.vorOrt, gesamt: k.einsaetze })}</b>
@@ -372,7 +373,7 @@ export default function NachweisSeite() {
   const demo = demoLaden ? new URLSearchParams(window.location.search).get('demo') : null;
   const heute = useMemo(() => todayLocalISO(), []);
   const wahl = useMemo(() => zeitraumWahl(heute), [heute]);
-  // „?l=de|en“ (Sprache aus dem Link) — der Schlüssel steht weiter nur hinter „#“
+  // „?l=<code>“ (Sprache aus dem Link, eine der 14) — der Schlüssel steht weiter nur hinter „#“
   const suche = useMemo(() => window.location.search, []);
   const [wahlId, setWahlId] = useState<ZeitraumWahl['id']>('saison');
   const [antwort, setAntwort] = useState<NachweisAntwort | null>(null);
