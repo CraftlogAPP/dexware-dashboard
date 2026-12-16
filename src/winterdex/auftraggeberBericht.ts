@@ -123,7 +123,7 @@ export function mailZeile(s: Pick<BerichtStand, 'mails' | 'letzteMailAt'>, zone?
   if (!s.mails || !s.letzteMailAt) return '';
   const x = zeitTeile(s.letzteMailAt, zone);
   if (!x) return '';
-  return $t('wd.auftraggeberBericht.bisherZuletztUhr', { w: s.mails === 1 ? $t('wd.auftraggeberBericht.t1Mail') : $t('wd.auftraggeberBericht.mails', { mails: s.mails }), zwei: zwei(x.t), zwei2: zwei(x.m), j: x.j, zwei3: zwei(x.h), zwei4: zwei(x.min) });
+  return $t('wd.auftraggeberBericht.bisherZuletztUhr', { w: s.mails === 1 ? $t('wd.auftraggeberBericht.t1Mail') : $t('wd.auftraggeberBericht.mails', { mails: s.mails, '#': s.mails }), zwei: zwei(x.t), zwei2: zwei(x.m), j: x.j, zwei3: zwei(x.h), zwei4: zwei(x.min) });
 }
 
 /** Rückfrage vor dem Einschalten (Titel + Text wie der Dialog der App). */

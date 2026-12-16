@@ -365,7 +365,7 @@ export function akteKern(e: AkteEingabe): { satz: string; punkte: string[] } {
   const punkte: string[] = [];
   const storno = e.ops.length - gueltig.length;
   punkte.push(
-    $t('wd.schadenfallAkte.einsaetzeImZeitraumDavor', { length: gueltig.length, length2: vor.length, length3: nach.length, w: storno ? $t('wd.schadenfallAkte.zusaetzlichStornierteGekennzeich', { storno, w: storno === 1 ? $t('wd.schadenfallAkte.rEintrag') : $t('wd.schadenfallAkte.eintraege') }) : '' }),
+    $t('wd.schadenfallAkte.einsaetzeImZeitraumDavor', { length: gueltig.length, length2: vor.length, length3: nach.length, w: storno ? $t('wd.schadenfallAkte.zusaetzlichStornierteGekennzeich', { storno, w: storno === 1 ? $t('wd.schadenfallAkte.rEintrag') : $t('wd.schadenfallAkte.eintraege', { '#': storno }) }) : '' }),
   );
   if (erster) punkte.push($t('wd.schadenfallAkte.ersterDokumentierterEinsatzNach', { opZeile: opZeile(erster, tz), dauerText: dauerText(Date.parse(erster.started_at) - Z) }));
   const fahrten = (e.fahrten ?? []).filter((f) => !f.canceled);
@@ -414,7 +414,7 @@ export function akteKern(e: AkteEingabe): { satz: string; punkte: string[] } {
       const z = w.amtlich.filter((a) => Date.parse(a.beginn) <= Z && Z < Date.parse(a.ende));
       punkte.push(
         z.length
-          ? $t('wd.schadenfallAkte.zumZeitpunktGueltigeAmtliche', { w: z.length > 1 ? 'en' : '', join: z.map((a) => $t('wd.schadenfallAkte.quelle', { warnungWort: warnungWort(a), dienstName: dienstName(a.quelle) })).join('; ') })
+          ? `${z.length > 1 ? $t('wd.schadenfallAkte.zumZeitpunktGueltigeAmtliche', { '#': z.length }) : $t('wd.schadenfallAkte.zumZeitpunktGueltigeAmtliche2')}: ${z.map((a) => $t('wd.schadenfallAkte.quelle', { warnungWort: warnungWort(a), dienstName: dienstName(a.quelle) })).join('; ')}.`
           : $t('wd.schadenfallAkte.zumZeitpunktWarKeine'),
       );
     }

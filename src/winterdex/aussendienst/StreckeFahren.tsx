@@ -382,7 +382,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       const offen = tb.strassen.filter((s) => !s.gefahren).map((s) => s.name);
       setStopText(
         `${fortschrittText(tb.gefahren - durchN, tb.gesamt, pct)} gefahren.` +
-          (durchN ? $t('wd.aussendienst.StreckeFahren.nurDurchgefahrenImNaechsten', { w: durchN === 1 ? $t('wd.aussendienst.StreckeFahren.t1Strasse') : $t('wd.aussendienst.StreckeFahren.strassen', { durchN }) }) : '') +
+          (durchN ? $t('wd.aussendienst.StreckeFahren.nurDurchgefahrenImNaechsten', { w: durchN === 1 ? $t('wd.aussendienst.StreckeFahren.t1Strasse') : $t('wd.aussendienst.StreckeFahren.strassen', { durchN, '#': durchN }) }) : '') +
           (offen.length && tb.gesamt > 1 ? $t('wd.aussendienst.StreckeFahren.nochNichtGefahren', { join: offen.slice(0, 5).join(', '), w: offen.length > 5 ? ' …' : '' }) : '') +
           $t('wd.aussendienst.StreckeFahren.danachSiehstDuJede'),
       );
@@ -758,7 +758,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   const gapText = rec.data.gaps
     .map(([a, b, grund]) => `${spanne(a, b)}${grund === 'hidden' ? $t('wd.aussendienst.StreckeFahren.bildschirmAusOderAndere') : grund === 'gps' ? $t('wd.aussendienst.StreckeFahren.keinGps') : ''}`)
     .join(', ');
-  const gapLine = $t('wd.aussendienst.StreckeFahren.derAufzeichnungWirdIm', { w: gapsN === 1 ? $t('wd.aussendienst.StreckeFahren.t1Unterbrechung') : $t('wd.aussendienst.StreckeFahren.unterbrechungen', { gapsN }), w2: mitGrund ? '' : $t('wd.aussendienst.StreckeFahren.pauseOderKeinGps'), gapText });
+  const gapLine = $t('wd.aussendienst.StreckeFahren.derAufzeichnungWirdIm', { w: gapsN === 1 ? $t('wd.aussendienst.StreckeFahren.t1Unterbrechung') : $t('wd.aussendienst.StreckeFahren.unterbrechungen', { gapsN, '#': gapsN }), w2: mitGrund ? '' : $t('wd.aussendienst.StreckeFahren.pauseOderKeinGps'), gapText });
 
   if (phase === 'finish') {
     return (
@@ -830,7 +830,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
             </ul>
             {tourErgebnis.anfahrt.length > 0 && (
               <p className="muted small">
-                {$t('wd.aussendienst.StreckeFahren.anfahrtZaehltNichtIn', { fmtDistance: fmtDistance(tourErgebnis.anfahrtM), w: tourErgebnis.anfahrt.length === 1 ? $t('wd.aussendienst.StreckeFahren.t1Stueck') : $t('wd.aussendienst.StreckeFahren.stuecken', { length: tourErgebnis.anfahrt.length }) })}
+                {$t('wd.aussendienst.StreckeFahren.anfahrtZaehltNichtIn', { fmtDistance: fmtDistance(tourErgebnis.anfahrtM), w: tourErgebnis.anfahrt.length === 1 ? $t('wd.aussendienst.StreckeFahren.t1Stueck') : $t('wd.aussendienst.StreckeFahren.stuecken', { length: tourErgebnis.anfahrt.length, '#': tourErgebnis.anfahrt.length }) })}
               </p>
             )}
             <p className="muted small">
@@ -925,7 +925,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
             {rechner && stopText
               ? stopText
               : plan && cov
-              ? $t('wd.aussendienst.StreckeFahren.derStreckeAbgedeckt', { replace: String(cov.pct).replace('.', ','), w: cov.missed.length ? $t('wd.aussendienst.StreckeFahren.nochNichtBefahrenRot', { length: cov.missed.length, w: cov.missed.length === 1 ? $t('wd.aussendienst.StreckeFahren.abschnitt') : $t('wd.aussendienst.StreckeFahren.abschnitte') }) : '.' })
+              ? $t('wd.aussendienst.StreckeFahren.derStreckeAbgedeckt', { replace: String(cov.pct).replace('.', ','), w: cov.missed.length ? $t('wd.aussendienst.StreckeFahren.nochNichtBefahrenRot', { length: cov.missed.length, w: cov.missed.length === 1 ? $t('wd.aussendienst.StreckeFahren.abschnitt') : $t('wd.aussendienst.StreckeFahren.abschnitte', { '#': cov.missed.length }) }) : '.' })
               : `${fmtDistance(rec.data.lengthM)} aufgezeichnet.${isPlan ? '' : $t('wd.aussendienst.StreckeFahren.danachTraegstDuMassnahme')}`}
           </p>
           <div className="ez-actions">

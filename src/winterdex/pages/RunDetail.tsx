@@ -204,7 +204,7 @@ export function RunView({
             <div className="kpi-label">{$t('wd.pages.RunDetail.nichtBefahren')}</div>
             <div className="kpi-value">{fmtDistance(run.missed_m ?? 0)}</div>
             <div className="kpi-sub">
-              {missed.length} {missed.length === 1 ? $t('wd.pages.RunDetail.abschnitt') : $t('wd.pages.RunDetail.abschnitte')}
+              {missed.length} {missed.length === 1 ? $t('wd.pages.RunDetail.abschnitt') : $t('wd.pages.RunDetail.abschnitte', { '#': missed.length })}
             </div>
           </div>
         )}
@@ -212,7 +212,7 @@ export function RunView({
 
       {zeilen.length > 0 && zahl && (
         <div className="card" style={{ marginBottom: 16 }}>
-          <h2 style={{ marginTop: 0 }}>{zahl.gesamt > 1 ? $t('wd.pages.RunDetail.strassenDerTourVon', { gefahren: zahl.gefahren, strassenWort: strassenWort(zahl.gesamt) }) : $t('wd.pages.RunDetail.strasseDerTour')}</h2>
+          <h2 style={{ marginTop: 0 }}>{zahl.gesamt > 1 ? $t('wd.pages.RunDetail.strassenDerTourVon', { gefahren: zahl.gefahren, strassenWort: strassenWort(zahl.gesamt), '#': zahl.gesamt }) : $t('wd.pages.RunDetail.strasseDerTour')}</h2>
           <div className="table-wrap">
             <table className="tour-strassen">
               <thead>

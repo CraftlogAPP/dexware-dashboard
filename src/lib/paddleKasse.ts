@@ -236,13 +236,13 @@ export function laufzeitText(p: RcPeriode | null): string {
   const n = p.number;
   switch (p.unit) {
     case 'year':
-      return n === 1 ? $t('rahmen.lib.paddleKasse.proJahr') : $t('rahmen.lib.paddleKasse.fuerJahre', { n });
+      return n === 1 ? $t('rahmen.lib.paddleKasse.proJahr') : $t('rahmen.lib.paddleKasse.fuerJahre', { n, '#': n });
     case 'month':
-      return n === 1 ? $t('rahmen.lib.paddleKasse.proMonat') : n === 12 ? $t('rahmen.lib.paddleKasse.proJahr') : $t('rahmen.lib.paddleKasse.fuerMonate', { n });
+      return n === 1 ? $t('rahmen.lib.paddleKasse.proMonat') : n === 12 ? $t('rahmen.lib.paddleKasse.proJahr', { '#': n }) : $t('rahmen.lib.paddleKasse.fuerMonate', { n, '#': n });
     case 'week':
-      return n === 1 ? $t('rahmen.lib.paddleKasse.proWoche') : $t('rahmen.lib.paddleKasse.fuerWochen', { n });
+      return n === 1 ? $t('rahmen.lib.paddleKasse.proWoche') : $t('rahmen.lib.paddleKasse.fuerWochen', { n, '#': n });
     case 'day':
-      return n === 1 ? $t('rahmen.lib.paddleKasse.proTag') : $t('rahmen.lib.paddleKasse.fuerTage', { n });
+      return n === 1 ? $t('rahmen.lib.paddleKasse.proTag') : $t('rahmen.lib.paddleKasse.fuerTage', { n, '#': n });
     default:
       return '';
   }

@@ -94,7 +94,7 @@ export function Einsatz() {
           </ol>
           <p className={pending.length > 0 ? 'ez-warn small' : 'muted small'}>
             {$t('wd.pages.Einsatz.vorherHierAllesWartende')}
-            {pending.length > 0 ? $t('wd.pages.Einsatz.gerade', { w: pending.length === 1 ? $t('wd.pages.Einsatz.wartet1Einsatz') : $t('wd.pages.Einsatz.wartenEinsaetze', { length: pending.length }) }) : ''}{$t('wd.pages.Einsatz.wasInSafariWartet')}
+            {pending.length > 0 ? $t('wd.pages.Einsatz.gerade', { w: pending.length === 1 ? $t('wd.pages.Einsatz.wartet1Einsatz') : $t('wd.pages.Einsatz.wartenEinsaetze', { length: pending.length, '#': pending.length }) }) : ''}{$t('wd.pages.Einsatz.wasInSafariWartet')}
           </p>
           <button type="button" className="btn ghost small" onClick={hideHomeHint}>
             {$t('wd.pages.Einsatz.verstanden')}
@@ -107,7 +107,7 @@ export function Einsatz() {
           <div className="ez-pending-head">
             <CloudOff className="i" aria-hidden />
             <b>
-              {pending.length === 1 ? $t('wd.pages.Einsatz.t1EinsatzWartet') : $t('wd.pages.Einsatz.einsaetzeWarten', { length: pending.length })}{$t('wd.pages.Einsatz.aufDieUebertragung')}
+              {pending.length === 1 ? $t('wd.pages.Einsatz.t1EinsatzWartet') : $t('wd.pages.Einsatz.einsaetzeWarten', { length: pending.length, '#': pending.length })}{$t('wd.pages.Einsatz.aufDieUebertragung')}
             </b>
           </div>
           <p className="small">

@@ -214,7 +214,7 @@ export function Routes() {
                             <td className="wrap">
                               <Link to={r.id}>{r.name}</Link>
                               <div className="small muted">
-                                {strassen > 1 ? $t('wd.pages.Routes.strassenTour2', { strassenWort: strassenWort(strassen) }) : r.source === 'objects' ? $t('wd.pages.Routes.ausObjektenVerbunden') : $t('wd.pages.Routes.t1Strasse')}
+                                {strassen > 1 ? $t('wd.pages.Routes.strassenTour2', { strassenWort: strassenWort(strassen), '#': strassen }) : r.source === 'objects' ? $t('wd.pages.Routes.ausObjektenVerbunden') : $t('wd.pages.Routes.t1Strasse')}
                               </div>
                             </td>
                             <td>{fmtDistance(r.length_m)}</td>

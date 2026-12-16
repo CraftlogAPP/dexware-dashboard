@@ -22,9 +22,9 @@ function weggeklickt(org: string, mo: RbMonat): boolean {
 
 /** „48 Einsätze · 12 Objekte · 7 Nächte im Einsatz“ — nur Zahlen (gleich wie die App-Karte) */
 export function kurzZeile(r: Rueckblick): string {
-  const teile = [`${zahlText(r.einsaetze)} ${r.einsaetze === 1 ? $t('wd.RueckblickHinweis.einsatz') : $t('wd.RueckblickHinweis.einsaetze')}`];
-  if (r.objekte > 0) teile.push(`${zahlText(r.objekte)} ${r.objekte === 1 ? $t('wd.RueckblickHinweis.objekt') : $t('wd.RueckblickHinweis.objekte')}`);
-  if (r.naechte > 0) teile.push($t('wd.RueckblickHinweis.imEinsatz', { zahlText: zahlText(r.naechte), w: r.naechte === 1 ? $t('wd.RueckblickHinweis.nacht') : $t('wd.RueckblickHinweis.naechte') }));
+  const teile = [`${zahlText(r.einsaetze)} ${r.einsaetze === 1 ? $t('wd.RueckblickHinweis.einsatz') : $t('wd.RueckblickHinweis.einsaetze', { '#': r.einsaetze })}`];
+  if (r.objekte > 0) teile.push(`${zahlText(r.objekte)} ${r.objekte === 1 ? $t('wd.RueckblickHinweis.objekt') : $t('wd.RueckblickHinweis.objekte', { '#': r.objekte })}`);
+  if (r.naechte > 0) teile.push($t('wd.RueckblickHinweis.imEinsatz', { zahlText: zahlText(r.naechte), w: r.naechte === 1 ? $t('wd.RueckblickHinweis.nacht') : $t('wd.RueckblickHinweis.naechte', { '#': r.naechte }) }));
   return teile.join(' · ');
 }
 

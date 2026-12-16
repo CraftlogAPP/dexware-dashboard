@@ -133,8 +133,8 @@ export function bannerInhalt(l: GratisLage | null, fristText: (iso: string) => s
   const obj = l.aktive_objekte > l.limit_objekte;
   const str = l.aktive_strecken > l.limit_strecken;
   if (!obj && !str) return null;
-  const nObj = `${l.limit_objekte} ${l.limit_objekte === 1 ? $t('wd.gratisLage.objekt') : $t('wd.gratisLage.objekte')}`;
-  const nStr = `${l.limit_strecken} ${l.limit_strecken === 1 ? $t('wd.gratisLage.strassenTour') : $t('wd.gratisLage.strassenTouren')}`;
+  const nObj = `${l.limit_objekte} ${l.limit_objekte === 1 ? $t('wd.gratisLage.objekt') : $t('wd.gratisLage.objekte', { '#': l.limit_objekte })}`;
+  const nStr = `${l.limit_strecken} ${l.limit_strecken === 1 ? $t('wd.gratisLage.strassenTour') : $t('wd.gratisLage.strassenTouren', { '#': l.limit_strecken })}`;
   const gesperrt = (obj && l.gesperrt_objekte) || (str && l.gesperrt_strecken);
   if (gesperrt) {
     const beides = obj && l.gesperrt_objekte && str && l.gesperrt_strecken;

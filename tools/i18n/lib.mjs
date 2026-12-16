@@ -825,6 +825,81 @@ export function importeEinfuegen(text, rel, benutzt) {
   return text.slice(0, pos) + nl + zeilen.join(nl) + text.slice(pos);
 }
 
+// ================================================================================================ MEHRZAHL
+// Deutsch kennt eins/sonst; Polnisch, Tschechisch, Rumänisch (2–4, 5+, 0) und Französisch (0 = eins) mehr. Die Zähl-Ternäre
+// im Quelltext (n === 1 ? 'Objekt' : 'Objekte') bleiben, wie sie sind; der Mehrzahl-Zweig bekommt den Zählwert als '#' mit —
+// t() nimmt dann in einer anderen Sprache die Form „<schlüssel>#few|many|one“ nach Intl.PluralRules (wie die App), sonst den
+// Schlüssel selbst. Auf Deutsch ohne jede Wirkung (kein {{#}} im Text; der Rückbau lässt ungenutzte Werte weg).
+const MEHRZAHL_AUFRUF = new Set(['$t', '$tj']);
+/** Zählwert ohne Nebenwirkung: Name, Eigenschaft (auch ?.), .length, x! — keine Aufrufe */
+function einfacherZaehler(n) {
+  if (ts.isParenthesizedExpression(n) || ts.isNonNullExpression(n)) return einfacherZaehler(n.expression);
+  if (ts.isIdentifier(n)) return true;
+  if (ts.isPropertyAccessExpression(n)) return einfacherZaehler(n.expression);
+  if (ts.isElementAccessExpression(n)) return einfacherZaehler(n.expression) && (ts.isStringLiteral(n.argumentExpression) || ts.isNumericLiteral(n.argumentExpression));
+  return false;
+}
+const ohneKlammern = (n) => (ts.isParenthesizedExpression(n) ? ohneKlammern(n.expression) : n);
+/** Bedingung „x === 1“ (Mehrzahl im Sonst-Zweig) bzw. „x !== 1“, „x > 1“, „x >= 2“ (Mehrzahl im Dann-Zweig) */
+function zaehlBedingung(cond) {
+  const c = ohneKlammern(cond);
+  if (!ts.isBinaryExpression(c) || !ts.isNumericLiteral(c.right) || !einfacherZaehler(c.left)) return null;
+  const k = ts.SyntaxKind;
+  const op = c.operatorToken.kind;
+  const v = c.right.text;
+  if (v === '1' && (op === k.EqualsEqualsEqualsToken || op === k.EqualsEqualsToken || op === k.LessThanEqualsToken)) return { x: c.left, mehr: 'sonst' };
+  if (v === '1' && (op === k.ExclamationEqualsEqualsToken || op === k.ExclamationEqualsToken || op === k.GreaterThanToken)) return { x: c.left, mehr: 'dann' };
+  if (v === '2' && op === k.GreaterThanEqualsToken) return { x: c.left, mehr: 'dann' };
+  if (v === '2' && op === k.LessThanToken) return { x: c.left, mehr: 'sonst' };
+  return null;
+}
+
+/**
+ * Zählwert '#' an die Mehrzahl-Zweige der Zähl-Ternäre setzen (nach dem Umbau, vor dem Schreiben). Liefert den Text und die
+ * Schlüssel samt Zählausdruck (für umbau.json „mehrzahl“ — die Übersetzer brauchen dort die Formen few/many/one).
+ */
+export function mehrzahlMarkieren(text, rel) {
+  const sf = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, /x$/.test(rel) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const edits = [];
+  const schluessel = [];
+  const markieren = (zweig, x, xText) => {
+    const n = ohneKlammern(zweig);
+    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && MEHRZAHL_AUFRUF.has(n.expression.text) && n.arguments.length >= 1 && ts.isStringLiteral(n.arguments[0])) {
+      const obj = n.arguments[1];
+      if (obj && !ts.isObjectLiteralExpression(obj)) return;
+      if (obj && obj.properties.some((p) => p.name && p.name.getText(sf) === "'#'")) return;
+      if (obj) {
+        const letzte = obj.properties[obj.properties.length - 1];
+        if (letzte) edits.push({ pos: letzte.getEnd(), neu: `, '#': ${xText}` });
+        else edits.push({ pos: obj.getStart(sf) + 1, neu: ` '#': ${xText} ` });
+      } else edits.push({ pos: n.arguments[0].getEnd(), neu: `, { '#': ${xText} }` });
+      schluessel.push({ key: n.arguments[0].text, zaehler: xText });
+      return;
+    }
+    // Markup-Zweig `<div …>${$t(…)}</div>` → die Texte darin
+    if (ts.isTemplateExpression(n)) {
+      for (const sp of n.templateSpans) markieren(sp.expression, x, xText);
+      return;
+    }
+    // verschachtelt über denselben Zähler (n === 1 ? A : n === 12 ? B : C) → beide Zweige
+    if (ts.isConditionalExpression(n) && new RegExp(`(^|[^\\w$.])${xText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w$])`).test(n.condition.getText(sf)) && !zaehlBedingung(n.condition)) {
+      markieren(n.whenTrue, x, xText);
+      markieren(n.whenFalse, x, xText);
+    }
+  };
+  const lauf = (node) => {
+    if (ts.isConditionalExpression(node)) {
+      const b = zaehlBedingung(node.condition);
+      if (b) markieren(b.mehr === 'sonst' ? node.whenFalse : node.whenTrue, b.x, b.x.getText(sf));
+    }
+    ts.forEachChild(node, lauf);
+  };
+  lauf(sf);
+  let out = text;
+  for (const e of edits.sort((a, b) => b.pos - a.pos)) out = out.slice(0, e.pos) + e.neu + out.slice(e.pos);
+  return { text: out, schluessel };
+}
+
 // ================================================================================================ RÜCKBAU
 const I18N_IMPORT = /(^|\/)i18n\/(index|SprachWahl|SprachWaechter|de\/[\w-]+)\.tsx?$/;
 /** Zusätze aus tools/i18n/zusaetze.json — der Rückbau nimmt diese Elemente wieder heraus */

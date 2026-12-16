@@ -127,7 +127,7 @@ export function MorgenKopfKarte({
           {knopf === 'offene' && (
             <details className="wd-morgen-offen">
               <summary className="btn ghost wd-morgen-knopf">
-                {bilanz.offen === 1 ? $t('wd.MorgenKopf.t1OffenesObjektAnzeigen') : $t('wd.MorgenKopf.offeneObjekteAnzeigen', { offen: bilanz.offen })}
+                {bilanz.offen === 1 ? $t('wd.MorgenKopf.t1OffenesObjektAnzeigen') : $t('wd.MorgenKopf.offeneObjekteAnzeigen', { offen: bilanz.offen, '#': bilanz.offen })}
               </summary>
               <ul>
                 {bilanz.offeneIds.slice(0, 30).map((id) => (

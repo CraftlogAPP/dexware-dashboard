@@ -206,6 +206,6 @@ export function streuHinweis(s: StreuSumme): string {
 /** Kurztext fürs Info-Blatt, z. B. „1.250,5 kg in 42 Einsätzen“ */
 export function streuKurz(s: StreuSumme): string {
   if (s.art === 'kg' || s.art === 'l')
-    return `${zahlDe(s.menge ?? 0)} ${s.art === 'l' ? $t('wd.streumenge.liter') : 'kg'} in ${s.einsaetze} ${s.einsaetze === 1 ? $t('wd.streumenge.einsatz') : $t('wd.streumenge.einsaetzen')}`;
-  return `${streuHinweis(s)} – ${s.einsaetze} ${s.einsaetze === 1 ? $t('wd.streumenge.einsatz') : $t('wd.streumenge.einsaetze')}`;
+    return `${zahlDe(s.menge ?? 0)} ${s.art === 'l' ? $t('wd.streumenge.liter') : 'kg'} in ${s.einsaetze} ${s.einsaetze === 1 ? $t('wd.streumenge.einsatz') : $t('wd.streumenge.einsaetzen', { '#': s.einsaetze })}`;
+  return `${streuHinweis(s)} – ${s.einsaetze} ${s.einsaetze === 1 ? $t('wd.streumenge.einsatz') : $t('wd.streumenge.einsaetze', { '#': s.einsaetze })}`;
 }

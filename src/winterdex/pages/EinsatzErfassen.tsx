@@ -373,7 +373,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
             {$t('wd.pages.EinsatzErfassen.fuerDiesesObjektLiegt')}
             <br />
             <b>{$t('wd.pages.EinsatzErfassen.beginn')}{fmtDateTime(found.openedAt)}</b>
-            {found.photos.length > 0 && ` · ${found.photos.length} ${found.photos.length === 1 ? $t('wd.pages.EinsatzErfassen.foto') : $t('wd.pages.EinsatzErfassen.fotos')}`}
+            {found.photos.length > 0 && ` · ${found.photos.length} ${found.photos.length === 1 ? $t('wd.pages.EinsatzErfassen.foto') : $t('wd.pages.EinsatzErfassen.fotos', { '#': found.photos.length })}`}
           </p>
           <div className="ez-actions">
             <button type="button" className="btn ez-big" onClick={() => resume(found)}>
@@ -766,7 +766,7 @@ function Done({
       {open.length > 0 ? (
         <div className="card ez-next">
           <span className="muted small">
-            {$t('wd.pages.EinsatzErfassen.naechstesOffenesObjekt')}{open.length > 1 ? $t('wd.pages.EinsatzErfassen.heuteNochOffen', { length: open.length }) : ''}
+            {$t('wd.pages.EinsatzErfassen.naechstesOffenesObjekt')}{open.length > 1 ? $t('wd.pages.EinsatzErfassen.heuteNochOffen', { length: open.length, '#': open.length }) : ''}
           </span>
           <b>{open[0].name}</b>
           <div className="ez-actions">

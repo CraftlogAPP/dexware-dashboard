@@ -12,7 +12,7 @@
 //   [4] Sprache: außerhalb von /app/winterdex immer Deutsch; im DACH-Raum (Zeitzone) Deutsch auch bei englischem Browser.
 //   node tests/i18n-deutsch-unveraendert.test.mjs        (braucht git mit dem Ausgangs-Commit, sonst „übersprungen“)
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { abweichung, deutschLaden, rueckbauen, semantik } from '../tools/i18n/lib.mjs';
@@ -84,9 +84,11 @@ console.log(`\n[1] Rückbau = Ausgangsstand ${manifest.basis.slice(0, 7)} (${man
   // nicht umgebaute Dateien sind unverändert (außer dem Kern selbst und den Wörterbüchern)
   const geaendert = git('diff', '--name-only', manifest.basis, '--', 'src').split('\n').filter(Boolean);
   // Kopien der App-Quelle (z. B. Auftraggeber-Mail) prüft ihr eigener Test (Fingerabdruck = App-Stand)
-  const erlaubt = new Set([...PRUEF, ...(manifest.kopien ?? []).map((k) => k.datei)]);
+  // neue Dateien (umbau.json „neu“: Grund + Test) gab es im Ausgangsstand nicht — sie erreicht nur eine geprüfte Handänderung
+  const neu = (manifest.neu ?? []).filter((k) => k.grund && k.pruefung && existsSync(path.join(W, k.pruefung.split(' ')[0])) && !git('ls-tree', '--name-only', manifest.basis, '--', k.datei).trim());
+  const erlaubt = new Set([...PRUEF, ...(manifest.kopien ?? []).map((k) => k.datei), ...neu.map((k) => k.datei)]);
   const fremd = geaendert.filter((f) => !erlaubt.has(f) && !f.startsWith('src/i18n/') && existsInWork(f));
-  check('sonst keine Datei unter src/ geändert (außer src/i18n/, den Zusätzen aus tools/i18n/zusaetze.json und den App-Kopien)', fremd.length === 0, fremd);
+  check('sonst keine Datei unter src/ geändert (außer src/i18n/, den Zusätzen aus tools/i18n/zusaetze.json, den App-Kopien und neuen Dateien mit Grund + Test)', fremd.length === 0, fremd);
 }
 function existsInWork(f) {
   try {

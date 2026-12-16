@@ -285,7 +285,7 @@ export function AuftraggeberBerichtTeil({
           {zeile && <div className="muted small" style={{ marginTop: 6 }}>{zeile}</div>}
           {an && s.weitereObjekte > 0 && (
             <div className="muted small" style={{ marginTop: 4 }}>
-              {$t('wd.AuftraggeberBerichtTeil.gemeinsameMailMit')}{s.weitereObjekte === 1 ? $t('wd.AuftraggeberBerichtTeil.t1WeiterenObjekt') : $t('wd.AuftraggeberBerichtTeil.weiterenObjekten', { weitereObjekte: s.weitereObjekte })}{$t('wd.AuftraggeberBerichtTeil.anDieseAdresse')}
+              {$t('wd.AuftraggeberBerichtTeil.gemeinsameMailMit')}{s.weitereObjekte === 1 ? $t('wd.AuftraggeberBerichtTeil.t1WeiterenObjekt') : $t('wd.AuftraggeberBerichtTeil.weiterenObjekten', { weitereObjekte: s.weitereObjekte, '#': s.weitereObjekte })}{$t('wd.AuftraggeberBerichtTeil.anDieseAdresse')}
             </div>
           )}
         </>

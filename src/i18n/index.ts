@@ -161,8 +161,38 @@ export function seitenSprache(): Sprache {
 const einsetzen = (s: string, werte?: Readonly<Record<string, unknown>>): string =>
   werte ? s.replace(/\{\{(\w+)\}\}/g, (m, name: string) => (Object.prototype.hasOwnProperty.call(werte, name) ? String(werte[name]) : m)) : s;
 
-/** Text zum Schlüssel in der eingestellten Sprache (fehlt er dort: Deutsch; fehlt er ganz: der Schlüssel). */
+const pluralRegeln = new Map<string, Intl.PluralRules>();
+
+/**
+ * Mehrzahl-Form einer Zahl in Sprache s nach Intl.PluralRules (CLDR, wie die App): Polnisch 2 → „few“, 5 → „many“,
+ * Tschechisch 3 → „few“, Rumänisch 0/2–19 → „few“, Französisch 0 → „one“; null, wenn nicht bestimmbar.
+ */
+export function mehrzahlForm(s: string, zahl: number): Intl.LDMLPluralRule | null {
+  if (!Number.isFinite(zahl)) return null;
+  try {
+    let r = pluralRegeln.get(s);
+    if (!r) {
+      r = new Intl.PluralRules(s);
+      pluralRegeln.set(s, r);
+    }
+    return r.select(zahl);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Text zum Schlüssel in der eingestellten Sprache (fehlt er dort: Deutsch; fehlt er ganz: der Schlüssel).
+ * MEHRZAHL: werte['#'] = Zählwert (setzt der Umbau an den Mehrzahl-Zweig der Zähl-Ternäre, tools/i18n/lib.mjs
+ * mehrzahlMarkieren). In einer anderen Sprache gilt dann „<schlüssel>#<form>“, wenn das Wörterbuch der Sprache diese Form
+ * führt (Polnisch „…#few“/„…#many“), sonst der Schlüssel selbst. Deutsch: ohne Wirkung (eins/sonst steht schon im Code).
+ */
 export function t(key: string, werte?: Readonly<Record<string, unknown>>): string {
+  if (FREMD !== null && werte && typeof werte['#'] === 'number') {
+    const form = mehrzahlForm(aktiv, werte['#']);
+    const eigen = form ? FREMD[`${key}#${form}`] : undefined;
+    if (eigen !== undefined) return einsetzen(eigen, werte);
+  }
   const s = (FREMD !== null ? FREMD[key] : undefined) ?? DE[key];
   return s === undefined ? key : einsetzen(s, werte);
 }
@@ -173,7 +203,6 @@ export function tDe(key: string, werte?: Readonly<Record<string, unknown>>): str
   return s === undefined ? key : einsetzen(s, werte);
 }
 
-/** Gebietsschema für toLocale…/Intl: auf Deutsch genau das bisherige („de-DE“, „de-AT“), sonst das der Sprache. */
 /** Englisch-Varianten mit eigenen Formaten (wie die App, i18n/format.ts EN_REGIONEN); andere Länder → britisches Englisch */
 const EN_REGIONEN: ReadonlySet<string> = new Set(['US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'ZA', 'IN', 'SG']);
 
@@ -205,6 +234,7 @@ export function mitRegion<T>(land: string | null | undefined, baue: () => T): T 
   }
 }
 
+/** Gebietsschema für toLocale…/Intl: auf Deutsch genau das bisherige („de-DE“, „de-AT“), sonst das der Sprache. */
 export function gebiet(deutsch: string): string {
   if (aktiv === 'de') return deutsch;
   if (region) {

@@ -1036,10 +1036,10 @@ export function betroffenZeile(d: HeuteNacht, erledigt: ReadonlySet<string> | nu
   const b = betroffen(d);
   const n = b.objekte.length;
   if (!n && !b.strecken) return null;
-  const teile = [n ? `${n} ${n === 1 ? $t('wd.heuteNachtDaten.objekt') : $t('wd.heuteNachtDaten.objekte')}` : '', b.strecken ? `${b.strecken} ${b.strecken === 1 ? $t('wd.heuteNachtDaten.strassenTour') : $t('wd.heuteNachtDaten.strassenTouren')}` : ''].filter(Boolean).join(' · ');
+  const teile = [n ? `${n} ${n === 1 ? $t('wd.heuteNachtDaten.objekt') : $t('wd.heuteNachtDaten.objekte', { '#': n })}` : '', b.strecken ? `${b.strecken} ${b.strecken === 1 ? $t('wd.heuteNachtDaten.strassenTour') : $t('wd.heuteNachtDaten.strassenTouren', { '#': b.strecken })}` : ''].filter(Boolean).join(' · ');
   if (erledigt && n) {
     const offen = b.objekte.filter((id) => !erledigt.has(id)).length;
-    if (offen === 0) return $t('wd.heuteNachtDaten.alleBetroffenenObjekteErledigt', { w: b.strecken ? $t('wd.heuteNachtDaten.betroffen', { strecken: b.strecken, w: b.strecken === 1 ? $t('wd.heuteNachtDaten.strassenTour') : $t('wd.heuteNachtDaten.strassenTouren') }) : '' });
+    if (offen === 0) return $t('wd.heuteNachtDaten.alleBetroffenenObjekteErledigt', { w: b.strecken ? $t('wd.heuteNachtDaten.betroffen', { strecken: b.strecken, w: b.strecken === 1 ? $t('wd.heuteNachtDaten.strassenTour') : $t('wd.heuteNachtDaten.strassenTouren', { '#': b.strecken }) }) : '' });
     if (offen < n) return $t('wd.heuteNachtDaten.nochVonBetroffenenOffen', { offen, n });
   }
   return $t('wd.heuteNachtDaten.betroffen2', { teile });
@@ -1218,7 +1218,7 @@ export function ereignisZeile(e: HnEreignis, jetzt: number, tz: string): string 
   const von = beginn !== null && beginn < jetzt && !gleicherTag(beginn, jetzt, tz) ? null : t(e.beginn);
   const bis = t(e.ende);
   const menge = e.menge_klasse !== null && MENGE_KLASSE[e.menge_klasse] ? `ca. ${MENGE_KLASSE[e.menge_klasse]}` : '';
-  const orte = e.objekte ? `${e.objekte} ${e.objekte === 1 ? $t('wd.heuteNachtDaten.objekt') : $t('wd.heuteNachtDaten.objekte')}${e.gemeinde ? ` (${e.gemeinde})` : ''}` : e.gemeinde ?? '';
+  const orte = e.objekte ? `${e.objekte} ${e.objekte === 1 ? $t('wd.heuteNachtDaten.objekt') : $t('wd.heuteNachtDaten.objekte', { '#': e.objekte })}${e.gemeinde ? ` (${e.gemeinde})` : ''}` : e.gemeinde ?? '';
   return [EREIGNIS_WORT[e.art] ?? $t('wd.heuteNachtDaten.wetterereignis'), von ? $t('wd.heuteNachtDaten.abCa', { von }) : '', bis ? $t('wd.heuteNachtDaten.bisCa2', { bis }) : '', menge, orte].filter(Boolean).join(' · ');
 }
 
@@ -1377,11 +1377,11 @@ export function kontrollStand(d: HeuteNacht, ops: ReadonlyArray<HnOp> | null | u
 export function kontrollZeile(st: HnKontrollStand): { zeile: string; unter: string | null; alle: boolean } | null {
   if (!st.erledigt || !st.betroffen) return null;
   const alle = st.erledigt >= st.betroffen;
-  const str = st.strecken ? $t('wd.heuteNachtDaten.betroffen', { strecken: st.strecken, w: st.strecken === 1 ? $t('wd.heuteNachtDaten.strassenTour') : $t('wd.heuteNachtDaten.strassenTouren') }) : '';
+  const str = st.strecken ? $t('wd.heuteNachtDaten.betroffen', { strecken: st.strecken, w: st.strecken === 1 ? $t('wd.heuteNachtDaten.strassenTour') : $t('wd.heuteNachtDaten.strassenTouren', { '#': st.strecken }) }) : '';
   const zeile = alle
     ? st.betroffen === 1
       ? $t('wd.heuteNachtDaten.dasBetroffeneObjektIst', { str })
-      : $t('wd.heuteNachtDaten.alleBetroffenenObjekteHeute', { betroffen: st.betroffen, str })
+      : $t('wd.heuteNachtDaten.alleBetroffenenObjekteHeute', { betroffen: st.betroffen, str, '#': st.betroffen })
     : $t('wd.heuteNachtDaten.vonBetroffenenObjektenHeute', { erledigt: st.erledigt, betroffen: st.betroffen });
   const teile = [
     st.gestreut ? `${st.gestreut} gestreut` : '',

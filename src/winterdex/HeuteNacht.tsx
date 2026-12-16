@@ -995,7 +995,7 @@ export function HeuteNachtKarte({
               {auf && d.ohne_standort_n > 0 && (
                 <Info icon={MapPin} ton="warn">
                   <Link to={links.objekte}>
-                    {d.ohne_standort_n} {d.ohne_standort_n === 1 ? $t('wd.HeuteNacht.objekt') : $t('wd.HeuteNacht.objekte')}{$t('wd.HeuteNacht.ohneStandortNichtUeberwacht')}
+                    {d.ohne_standort_n} {d.ohne_standort_n === 1 ? $t('wd.HeuteNacht.objekt') : $t('wd.HeuteNacht.objekte', { '#': d.ohne_standort_n })}{$t('wd.HeuteNacht.ohneStandortNichtUeberwacht')}
                   </Link>
                 </Info>
               )}

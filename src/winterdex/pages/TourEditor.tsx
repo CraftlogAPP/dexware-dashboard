@@ -557,7 +557,7 @@ export function TourZeichnen({
             {teile.length ? (
               <>
                 <span className="te-status">
-                  <b>{$t('wd.pages.TourEditor.strasse')}{strassen.length + 1}</b> · {teile.length === 1 ? $t('wd.pages.TourEditor.anfangGesetztJetztDas') : $t('wd.pages.TourEditor.punkte', { length: teile.length, fmtDistance: fmtDistance(neuLaenge) })}
+                  <b>{$t('wd.pages.TourEditor.strasse')}{strassen.length + 1}</b> · {teile.length === 1 ? $t('wd.pages.TourEditor.anfangGesetztJetztDas') : $t('wd.pages.TourEditor.punkte', { length: teile.length, fmtDistance: fmtDistance(neuLaenge), '#': teile.length })}
                 </span>
                 <button type="button" className="btn ghost small" onClick={zurueck} title={$t('wd.pages.TourEditor.letztenPunktZurueckRuecktaste')}>
                   <Undo2 className="i" aria-hidden />{$t('wd.pages.TourEditor.zurueck')}

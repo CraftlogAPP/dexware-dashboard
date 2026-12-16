@@ -272,9 +272,9 @@ export function lageSaetze(lage: KeLage | null, propertyId: string, tz: string):
   const ws = lage.warnungen.filter((w) => w.zellen.includes(c.z));
   if (ws.length) {
     s.push(
-      $t('wd.keinEinsatz.amtlicheWarnung', { w: ws.length > 1 ? 'en' : '', join: ws
+      `${ws.length > 1 ? $t('wd.keinEinsatz.amtlicheWarnungen', { '#': ws.length }) : $t('wd.keinEinsatz.amtlicheWarnung')}: ${ws
         .map((w) => $t('wd.keinEinsatz.uhrQuelle', { warnungWort: warnungWort(w), tagUhr: tagUhr(Date.parse(w.beginn), tz), tagUhr2: tagUhr(Date.parse(w.ende), tz), dienstName: dienstName(w.quelle) }))
-        .join('; ') }),
+        .join('; ')}.`,
     );
   } else if (c.land === 'AT' && c.gemeinde) {
     s.push($t('wd.keinEinsatz.keineAmtlicheWarnungGespeichert', { kurz: ANBIETER.geosphere.kurz }));

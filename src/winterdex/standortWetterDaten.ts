@@ -113,7 +113,7 @@ export interface StandortAnzeige {
 export function standortAnzeige(d: StandortWetterDaten, alt: boolean, tz: string): StandortAnzeige {
   const r = d.risk;
   const ampel: 0 | 1 | null = r ? (r.risk ? 1 : 0) : null;
-  const wort = ampel === 1 ? $t('wd.standortWetterDaten.glaetteMoeglich') : ampel === 0 ? $t('wd.standortWetterDaten.glaetteUnwahrscheinlich') : $t('wd.standortWetterDaten.glaetteUnbekannt');
+  const wort = ampel === 1 ? $t('wd.standortWetterDaten.glaetteMoeglich') : ampel === 0 ? $t('wd.standortWetterDaten.glaetteUnwahrscheinlich', { '#': ampel }) : $t('wd.standortWetterDaten.glaetteUnbekannt', { '#': ampel });
   const grund = r?.risk && r.reason ? r.reason.trim() : null;
   const jetzt = zahl(d.moment?.temp_c);
   const tief = zahl(r?.min_c) ?? zahl(d.moment?.today_min_c);

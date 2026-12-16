@@ -323,7 +323,7 @@ function Anordnen({
     const weckt = r.wert.wecken === 'einsatzzeit' && r.wert.ab ? $t('wd.EinsatzSteuerung.weckerUmUhr', { uhr: uhr(r.wert.ab, tz) }) : '';
     fertig(
       r.wert.empfaenger
-        ? $t('wd.EinsatzSteuerung.angeordnetBenachrichtigt', { empfaenger: r.wert.empfaenger, w: r.wert.empfaenger === 1 ? $t('wd.EinsatzSteuerung.personWird') : $t('wd.EinsatzSteuerung.personenWerden'), weckt })
+        ? $t('wd.EinsatzSteuerung.angeordnetBenachrichtigt', { empfaenger: r.wert.empfaenger, w: r.wert.empfaenger === 1 ? $t('wd.EinsatzSteuerung.personWird') : $t('wd.EinsatzSteuerung.personenWerden', { '#': r.wert.empfaenger }), weckt })
         : $t('wd.EinsatzSteuerung.angeordnetImTeamIst'),
     );
   };
@@ -432,7 +432,7 @@ function Anordnen({
       {fehler && <p className="wd-einsatz-meldung fehler">{fehler}</p>}
       <button className="btn" onClick={() => void senden()} disabled={sendet || !gewaehlt.length || (anSenden === 'auswahl' && !empfaenger.length)}>
         <Megaphone className="i" aria-hidden />
-        {sendet ? $t('wd.EinsatzSteuerung.wirdAngeordnet') : $t('wd.EinsatzSteuerung.anordnen', { length: gewaehlt.length, w: gewaehlt.length === 1 ? $t('wd.EinsatzSteuerung.objekt') : $t('wd.EinsatzSteuerung.objekte'), w2: zeit.ab == null ? $t('wd.EinsatzSteuerung.jetzt2') : $t('wd.EinsatzSteuerung.ab', { label: zeit.label }) })}
+        {sendet ? $t('wd.EinsatzSteuerung.wirdAngeordnet') : $t('wd.EinsatzSteuerung.anordnen', { length: gewaehlt.length, w: gewaehlt.length === 1 ? $t('wd.EinsatzSteuerung.objekt') : $t('wd.EinsatzSteuerung.objekte', { '#': gewaehlt.length }), w2: zeit.ab == null ? $t('wd.EinsatzSteuerung.jetzt2') : $t('wd.EinsatzSteuerung.ab', { label: zeit.label }) })}
       </button>
     </details>
   );

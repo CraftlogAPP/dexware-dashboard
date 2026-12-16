@@ -159,7 +159,7 @@ export const STATUS_TEXT: Record<StrassenStatus, string> = {
 };
 export const STATUS_ZEICHEN: Record<StrassenStatus, string> = { gefahren: '✓', teilweise: '◐', offen: '✗', ausgelassen: '–' };
 
-export const strassenWort = (n: number) => `${n} ${n === 1 ? $t('wd.strassenTour.strasse2') : $t('wd.strassenTour.strassen')}`;
+export const strassenWort = (n: number) => `${n} ${n === 1 ? $t('wd.strassenTour.strasse2') : $t('wd.strassenTour.strassen', { '#': n })}`;
 
 /** Straßen gefahren/gesamt eines Nachweises (null = alte Fahrt ohne Liste) */
 export function nachweisZahlen(abschnitte: readonly TourEintrag[] | null | undefined): { gefahren: number; gesamt: number } | null {

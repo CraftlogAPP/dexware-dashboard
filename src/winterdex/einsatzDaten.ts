@@ -356,10 +356,10 @@ export function beginnVorschlaege(jetzt: number, tz: string): { label: string; a
 /** „Alle Objekte“ · „5 Objekte“ · „5 Objekte · 2 davon deine“ */
 export function objekteText(a: Pick<Anweisung, 'alle' | 'objekte'>, meine?: ReadonlySet<string> | null): string {
   const n = a.objekte.length;
-  const basis = a.alle ? $t('wd.einsatzDaten.alleObjekte') : n === 1 ? $t('wd.einsatzDaten.t1Objekt') : $t('wd.einsatzDaten.objekte', { n });
+  const basis = a.alle ? $t('wd.einsatzDaten.alleObjekte') : n === 1 ? $t('wd.einsatzDaten.t1Objekt') : $t('wd.einsatzDaten.objekte', { n, '#': n });
   if (!meine || !meine.size) return basis;
   const d = a.objekte.filter((id) => meine.has(id)).length;
-  return d ? `${basis} · ${d === n ? (n === 1 ? 'deins' : $t('wd.einsatzDaten.alleDeine')) : $t('wd.einsatzDaten.davonDeine', { d })}` : basis;
+  return d ? `${basis} · ${d === n ? (n === 1 ? 'deins' : $t('wd.einsatzDaten.alleDeine', { '#': n })) : $t('wd.einsatzDaten.davonDeine', { d })}` : basis;
 }
 /** „3 von 5 haben bestätigt“ (null = keine Liste) */
 export function quittungZeile(a: Pick<Anweisung, 'q' | 'empfaenger'>): string | null {
@@ -367,7 +367,7 @@ export function quittungZeile(a: Pick<Anweisung, 'q' | 'empfaenger'>): string | 
   const n = a.q.length;
   if (!n) return a.empfaenger ? null : $t('wd.einsatzDaten.niemandZuBenachrichtigen');
   const ok = a.q.filter((x) => !!x.at).length;
-  return ok === n ? (n === 1 ? $t('wd.einsatzDaten.bestaetigt') : $t('wd.einsatzDaten.alleHabenBestaetigt', { n })) : $t('wd.einsatzDaten.vonHabenBestaetigt', { ok, n });
+  return ok === n ? (n === 1 ? $t('wd.einsatzDaten.bestaetigt') : $t('wd.einsatzDaten.alleHabenBestaetigt', { n, '#': n })) : $t('wd.einsatzDaten.vonHabenBestaetigt', { ok, n });
 }
 export function pushZeile(a: Pick<Anweisung, 'push' | 'geraete' | 'empfaenger'> & { wecken?: Wecken }): string | null {
   const was = a.wecken && a.wecken !== 'sofort' ? $t('wd.einsatzDaten.stilleMitteilung') : $t('wd.einsatzDaten.benachrichtigung');
@@ -376,7 +376,7 @@ export function pushZeile(a: Pick<Anweisung, 'push' | 'geraete' | 'empfaenger'> 
     case 'sende':
       return $t('wd.einsatzDaten.wirdGesendet', { was });
     case 'gesendet':
-      return a.geraete ? $t('wd.einsatzDaten.anGesendet', { was, geraete: a.geraete, w: a.geraete === 1 ? $t('wd.einsatzDaten.geraet') : $t('wd.einsatzDaten.geraete') }) : `${was} gesendet`;
+      return a.geraete ? $t('wd.einsatzDaten.anGesendet', { was, geraete: a.geraete, w: a.geraete === 1 ? $t('wd.einsatzDaten.geraet') : $t('wd.einsatzDaten.geraete', { '#': a.geraete }) }) : `${was} gesendet`;
     case 'keine':
       return a.empfaenger ? $t('wd.einsatzDaten.keinGeraetMitMitteilungen') : null;
     case 'fehler':
@@ -407,7 +407,7 @@ export function weckerZeile(
     case 'sende':
       return $t('wd.einsatzDaten.weckerWirdGesendet');
     case 'gesendet':
-      return a.weckerGeraete ? $t('wd.einsatzDaten.weckerAnGesendet', { weckerGeraete: a.weckerGeraete, w: a.weckerGeraete === 1 ? $t('wd.einsatzDaten.geraet') : $t('wd.einsatzDaten.geraete') }) : $t('wd.einsatzDaten.weckerGesendet');
+      return a.weckerGeraete ? $t('wd.einsatzDaten.weckerAnGesendet', { weckerGeraete: a.weckerGeraete, w: a.weckerGeraete === 1 ? $t('wd.einsatzDaten.geraet') : $t('wd.einsatzDaten.geraete', { '#': a.weckerGeraete }) }) : $t('wd.einsatzDaten.weckerGesendet');
     case 'keine':
       return a.empfaenger ? $t('wd.einsatzDaten.keinGeraetFuerDen') : null;
     case 'fehler':
@@ -440,10 +440,10 @@ export function weckenErklaerung(w: Wecken, ab: number | null, tz: string): stri
 /** Vorschau der Empfänger (der Server rechnet verbindlich) */
 export function empfaengerText(o: { an: An; zust: boolean; ohneZust: number; auswahl: number }): string {
   if (o.an === 'auswahl')
-    return o.auswahl ? $t('wd.einsatzDaten.an', { auswahl: o.auswahl, w: o.auswahl === 1 ? $t('wd.einsatzDaten.ausgewaehltePerson') : $t('wd.einsatzDaten.ausgewaehltePersonen') }) : $t('wd.einsatzDaten.bitteMindestensEinePerson2');
+    return o.auswahl ? $t('wd.einsatzDaten.an', { auswahl: o.auswahl, w: o.auswahl === 1 ? $t('wd.einsatzDaten.ausgewaehltePerson') : $t('wd.einsatzDaten.ausgewaehltePersonen', { '#': o.auswahl }) }) : $t('wd.einsatzDaten.bitteMindestensEinePerson2');
   if (o.an === 'alle' || !o.zust) return $t('wd.einsatzDaten.anAlleImTeam');
   return o.ohneZust > 0
-    ? $t('wd.einsatzDaten.anAlleImTeam2', { ohneZust: o.ohneZust, w: o.ohneZust === 1 ? $t('wd.einsatzDaten.objektHat') : $t('wd.einsatzDaten.objekteHaben') })
+    ? $t('wd.einsatzDaten.anAlleImTeam2', { ohneZust: o.ohneZust, w: o.ohneZust === 1 ? $t('wd.einsatzDaten.objektHat') : $t('wd.einsatzDaten.objekteHaben', { '#': o.ohneZust }) })
     : $t('wd.einsatzDaten.anDieZustaendigenDer');
 }
 

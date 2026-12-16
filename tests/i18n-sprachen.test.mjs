@@ -45,11 +45,13 @@ const TECHNIK = /<\/?[a-zA-Z][^<>]*>|<!|\blang=|Bearer |<\?xml|font-size|text-an
 }
 for (const s of sprachen) {
   const L = lies(s);
-  const fremd = Object.keys(L).filter((k) => !(k in DE));
+  // Mehrzahl-Formen „k#few“ usw. gehören zum deutschen Schlüssel k (tests/i18n-mehrzahl.test.mjs prüft sie genauer)
+  const basisVon = (k) => /^(.+)#(zero|one|two|few|many)$/.exec(k)?.[1] ?? k;
+  const fremd = Object.keys(L).filter((k) => !(basisVon(k) in DE));
   const fehler = [];
   for (const [k, v] of Object.entries(L)) {
-    if (!(k in DE)) continue;
-    const d = DE[k];
+    if (!(basisVon(k) in DE)) continue;
+    const d = DE[basisVon(k)];
     const pd = new Set(ph(d));
     if (ph(v).some((x) => !pd.has(x))) fehler.push(`${k}: fremder Platzhalter`);
     if (tags(d) !== tags(v)) fehler.push(`${k}: Markup anders`);

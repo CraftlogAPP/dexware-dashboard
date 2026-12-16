@@ -68,7 +68,7 @@ export function karteQuelleText(quellen: readonly unknown[] | null | undefined):
   const da = new Set((quellen ?? []).filter((q): q is string => typeof q === 'string'));
   const a = ANBIETER_REIHE.filter((x) => da.has(x));
   if (!a.length) return null;
-  return a.length === 1 ? ANBIETER[a[0]].karte : $t('wd.wetterQuelle.datenquellen', { join: a.map((x) => ANBIETER[x].karteName).join(', ') });
+  return a.length === 1 ? ANBIETER[a[0]].karte : $t('wd.wetterQuelle.datenquellen', { join: a.map((x) => ANBIETER[x].karteName).join(', '), '#': a.length });
 }
 
 /** Zusatz, sobald ein staatlicher Dienst genannt wird (kein Anschein einer Billigung; Wortlaut wie QUELLEN_ZEILE). */

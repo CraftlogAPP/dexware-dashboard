@@ -377,7 +377,7 @@ function MapView({ data, base }: { data: MapData; base: string }) {
       )}
       {unplaced > 0 && (
         <p className="muted small">
-          {unplaced === 1 ? $t('wd.aussendienst.Karte.t1ObjektHat') : $t('wd.aussendienst.Karte.objekteHaben', { unplaced })}{$tj('wd.aussendienst.Karte.nochKeinenStandortUnd', { w: ' ', w2: unplaced === 1 ? $t('wd.aussendienst.Karte.fehlt') : $t('wd.aussendienst.Karte.fehlen') })}
+          {unplaced === 1 ? $t('wd.aussendienst.Karte.t1ObjektHat') : $t('wd.aussendienst.Karte.objekteHaben', { unplaced, '#': unplaced })}{$tj('wd.aussendienst.Karte.nochKeinenStandortUnd', { w: ' ', w2: unplaced === 1 ? $t('wd.aussendienst.Karte.fehlt') : $t('wd.aussendienst.Karte.fehlen', { '#': unplaced }) })}
         </p>
       )}
     </>

@@ -238,7 +238,7 @@ export function WetterGuideTeil({ g, darf, inhaber, tz, betrieb, anschrift }: { 
               <div className="small muted">
                 {fmtDateTime(m.gesendet_at ?? m.erstellt_at, tz)}
                 {m.titel ? '' : ` · ${ART_NAME[m.kart] ?? m.kart}`}
-                {typeof m.geraete === 'number' ? ` · an ${m.geraete} ${m.geraete === 1 ? $t('wd.GlaetteFruehwarnung.handy') : $t('wd.GlaetteFruehwarnung.handys')}` : ''} · {STATUS_WORT[m.status] ?? m.status}
+                {typeof m.geraete === 'number' ? ` · an ${m.geraete} ${m.geraete === 1 ? $t('wd.GlaetteFruehwarnung.handy') : $t('wd.GlaetteFruehwarnung.handys', { '#': m.geraete })}` : ''} · {STATUS_WORT[m.status] ?? m.status}
               </div>
               <div>
                 {m.titel && <b>{m.titel}: </b>}

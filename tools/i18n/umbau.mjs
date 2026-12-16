@@ -9,7 +9,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { WURZEL, importeEinfuegen, namensraum, teilVon, ts, umbauen } from './lib.mjs';
+import { WURZEL, importeEinfuegen, mehrzahlMarkieren, namensraum, teilVon, ts, umbauen } from './lib.mjs';
 import { handAnwenden, handDateien, handLaden } from './hand.mjs';
 
 const HIER = path.join(WURZEL, 'tools', 'i18n');
@@ -114,6 +114,7 @@ const teile = new Map(); // teil → [{key, de, datei}]
 const zahlen = [];
 const jsxZeichen = {};
 const alleFaelle = [];
+const mehrzahl = []; // {key, zaehler, datei} — Mehrzahl-Zweige (lib.mjs mehrzahlMarkieren)
 for (const rel of dateien) {
   const sf = programm.getSourceFile(abs(rel));
   if (!sf) throw new Error(`nicht im Programm: ${rel}`);
@@ -129,7 +130,12 @@ for (const rel of dateien) {
   if (!teile.has(teil)) teile.set(teil, []);
   for (const e of r.neu) teile.get(teil).push({ ...e, datei: rel });
   Object.assign(jsxZeichen, r.jsxZeichen);
-  if (!liste) ausgaben.set(rel, importeEinfuegen(r.text, rel, r.benutzt));
+  if (!liste) {
+    // Mehrzahl-Zweige der Zähl-Ternäre bekommen den Zählwert '#' (lib.mjs mehrzahlMarkieren)
+    const m = mehrzahlMarkieren(importeEinfuegen(r.text, rel, r.benutzt), rel);
+    for (const s of m.schluessel) mehrzahl.push({ ...s, datei: rel });
+    ausgaben.set(rel, m.text);
+  }
 }
 const vonHand = [];
 if (!liste) {
@@ -191,5 +197,8 @@ manifest.dateien = zahlen.filter(([, n, , b]) => n || b).map(([f]) => f);
 manifest.teile = Object.fromEntries([...teile].map(([t, e]) => [t, e.length]));
 manifest.jsxZeichen = Object.fromEntries(Object.entries(jsxZeichen).sort(([a], [b]) => (a < b ? -1 : 1)));
 manifest.vonHand = vonHand;
+// Schlüssel im Mehrzahl-Zweig eines Zähl-Ternärs: Polnisch/Tschechisch/Rumänisch brauchen dazu „<schlüssel>#few“ (pl auch #many),
+// Französisch für 0 „#one“ (tests/i18n-mehrzahl.test.mjs)
+manifest.mehrzahl = [...new Set(mehrzahl.map((m) => m.key))].sort();
 writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + '\n');
 console.log(`umgebaut: ${manifest.dateien.length} Dateien, ${[...teile.values()].reduce((a, e) => a + e.length, 0)} Texte in ${teile.size} Teilen`);

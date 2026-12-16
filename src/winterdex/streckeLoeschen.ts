@@ -59,7 +59,7 @@ export let STRECKE_BLEIBT_TITEL = $STRECKE_BLEIBT_TITEL();
 $modulText(() => (STRECKE_BLEIBT_TITEL = $STRECKE_BLEIBT_TITEL()));
 export function streckeBleibtText(fahrten: number, aktiv: boolean): string {
   const satz = $t('wd.streckeLoeschen.streckenMitFahrtenBleiben', { w: aktiv ? $t('wd.streckeLoeschen.duKannstSiePausieren') : $t('wd.streckeLoeschen.sieIstSchonPausiert') });
-  if (fahrten > 0) return $t('wd.streckeLoeschen.aufDieserStreckeGibt', { w: fahrten === 1 ? $t('wd.streckeLoeschen.eineFahrt') : $t('wd.streckeLoeschen.fahrten', { fahrten }), satz });
+  if (fahrten > 0) return $t('wd.streckeLoeschen.aufDieserStreckeGibt', { w: fahrten === 1 ? $t('wd.streckeLoeschen.eineFahrt') : $t('wd.streckeLoeschen.fahrten', { fahrten, '#': fahrten }), satz });
   return $t('wd.streckeLoeschen.aufDieserStreckeGibt2', { satz });
 }
 export function streckeAbsageText(fehler: Exclude<StreckeLoeschenFehler, 'hat_nachweise'>): string {

@@ -254,7 +254,7 @@ export function tagesBilanz(
 export function ruhigZeile(b: Pick<TagesBilanz, 'gesamt' | 'ruhig'>): string | null {
   if (!b.ruhig) return null;
   if (!b.gesamt) return $t('wd.morgenDaten.keinEinsatzAngeordnetDie');
-  return $t('wd.morgenDaten.ohneAngeordnetenEinsatz', { ruhig: b.ruhig, w: b.ruhig === 1 ? $t('wd.morgenDaten.weiteresObjekt') : $t('wd.morgenDaten.weitereObjekte') });
+  return $t('wd.morgenDaten.ohneAngeordnetenEinsatz', { ruhig: b.ruhig, w: b.ruhig === 1 ? $t('wd.morgenDaten.weiteresObjekt') : $t('wd.morgenDaten.weitereObjekte', { '#': b.ruhig }) });
 }
 
 export type Rolle = string | null | undefined;
@@ -263,8 +263,8 @@ const istChef = (r: Rolle) => r === 'owner' || r === 'admin';
 /** „7 von 12 Objekten erledigt“ · „12 Objekte offen“ · „Alle 12 Objekte erledigt ✓“ */
 export function fortschrittText(b: TagesBilanz): string | null {
   if (!b.gesamt) return null;
-  if (b.erledigt >= b.gesamt) return b.gesamt === 1 ? $t('wd.morgenDaten.objektHeuteErledigt') : $t('wd.morgenDaten.alleObjekteErledigt', { gesamt: b.gesamt });
-  if (b.erledigt === 0) return `${b.gesamt} ${b.gesamt === 1 ? $t('wd.morgenDaten.objekt') : $t('wd.morgenDaten.objekte')} offen`;
+  if (b.erledigt >= b.gesamt) return b.gesamt === 1 ? $t('wd.morgenDaten.objektHeuteErledigt') : $t('wd.morgenDaten.alleObjekteErledigt', { gesamt: b.gesamt, '#': b.gesamt });
+  if (b.erledigt === 0) return `${b.gesamt} ${b.gesamt === 1 ? $t('wd.morgenDaten.objekt') : $t('wd.morgenDaten.objekte', { '#': b.gesamt })} offen`;
   return $t('wd.morgenDaten.vonObjektenErledigt', { erledigt: b.erledigt, gesamt: b.gesamt });
 }
 
@@ -314,7 +314,7 @@ export function teamZeile(b: TagesBilanz, rolle: Rolle, mitglieder: number): str
     const n = b.unterwegs.length;
     return $t('wd.morgenDaten.unterwegs', { join: b.unterwegs.slice(0, 3).join(', '), w: n > 3 ? ` +${n - 3}` : '' });
   }
-  return mitglieder > 1 ? $t('wd.morgenDaten.geradeNiemandUnterwegs') : null;
+  return mitglieder > 1 ? $t('wd.morgenDaten.geradeNiemandUnterwegs', { '#': mitglieder }) : null;
 }
 
 /**

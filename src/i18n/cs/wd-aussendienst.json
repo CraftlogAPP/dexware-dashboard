@@ -44,6 +44,7 @@
  "wd.aussendienst.StreckeFahren.automatisch": "Automaticky",
  "wd.aussendienst.StreckeFahren.jaIchStreue": "Ano, sypu",
  "wd.aussendienst.StreckeFahren.nurDurchfahren": "Jen projíždím",
+ "wd.aussendienst.StreckeFahren.strassen": "{{durchN}} ulic",
  "wd.aussendienst.StreckeFahren.neueStrassenTour": "Nová trasa ulic",
  "wd.aussendienst.StreckeFahren.neueStrassenTour2": "Nová trasa ulic: {{w}}",
  "wd.aussendienst.StreckeFahren.freieFahrt": "Volná jízda",
@@ -152,6 +153,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "Ulice {{w}}",
  "wd.aussendienst.tour.strassenTour.strasse2": "Ulice {{nr}}",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "Ulice navíc {{w}}",
+ "wd.aussendienst.tour.strassenTour.strassen": "{{length}} ulic",
  "wd.aussendienst.tour.strassenTour.gefahren": "ujeto",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "částečně projeto",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "neprojeto",
@@ -169,5 +171,7 @@
  "wd.aussendienst.tour.strassenTour.zusaetzlichVomFahrerMarkiert": "navíc, označeno řidičem · {{meterText}}",
  "wd.aussendienst.tour.strassenTour.anfahrt": "Příjezd",
  "wd.aussendienst.tour.strassenTour.zaehltNicht": "nepočítá se · {{meterText}}",
- "wd.aussendienst.tour.tourGratis.gratisBisZuStrassen": "Zdarma: až {{max}} ulic na trasu. S Pro neomezeně."
+ "wd.aussendienst.tour.tourGratis.gratisBisZuStrassen": "Zdarma: až {{max}} ulic na trasu. S Pro neomezeně.",
+ "wd.aussendienst.StreckeFahren.strassen#few": "{{durchN}} ulice",
+ "wd.aussendienst.tour.strassenTour.strassen#few": "{{length}} ulice"
 }

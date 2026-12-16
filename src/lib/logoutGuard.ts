@@ -46,7 +46,7 @@ export async function confirmLogout(appId: string, userId: string | null | undef
   const n = await countOnDevice(appId, userId);
   if (n === 0) return true;
   return window.confirm(
-    $t('rahmen.lib.logoutGuard.aufDiesemGeraetNicht', { w: n === 1 ? $t('rahmen.lib.logoutGuard.liegtNoch1Eintrag') : $t('rahmen.lib.logoutGuard.liegenNochEintraegeDie', { n }), w2: n === 1 ? $t('rahmen.lib.logoutGuard.ist') : $t('rahmen.lib.logoutGuard.sind') }) +
+    $t('rahmen.lib.logoutGuard.aufDiesemGeraetNicht', { w: n === 1 ? $t('rahmen.lib.logoutGuard.liegtNoch1Eintrag') : $t('rahmen.lib.logoutGuard.liegenNochEintraegeDie', { n, '#': n }), w2: n === 1 ? $t('rahmen.lib.logoutGuard.ist') : $t('rahmen.lib.logoutGuard.sind', { '#': n }) }) +
       $t('rahmen.lib.logoutGuard.sieBleibenHierGespeichert'),
   );
 }

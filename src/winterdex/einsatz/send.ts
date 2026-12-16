@@ -91,7 +91,7 @@ export async function uploadPhotosOnce(
 
 export function missingPhotoNote(notes: string | null, missing: number): string | null {
   if (!missing) return notes;
-  const note = $deutsch(() => $t('wd.einsatz.send.hinweisAufDemGeraet', { w: missing === 1 ? $t('wd.einsatz.send.t1FotoWar') : $t('wd.einsatz.send.fotosWaren', { missing }) }));
+  const note = $deutsch(() => $t('wd.einsatz.send.hinweisAufDemGeraet', { w: missing === 1 ? $t('wd.einsatz.send.t1FotoWar') : $t('wd.einsatz.send.fotosWaren', { missing, '#': missing }) }));
   return notes ? `${notes}\n${note}` : note;
 }
 

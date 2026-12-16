@@ -167,7 +167,7 @@ export function Strecken() {
         <div className="ez-pending" role="status">
           <div className="ez-pending-head">
             <CloudOff className="i" aria-hidden />
-            <b>{pending.length === 1 ? $t('wd.aussendienst.Strecken.t1FahrtWartet') : $t('wd.aussendienst.Strecken.fahrtenWarten', { length: pending.length })}{$t('wd.aussendienst.Strecken.aufDieUebertragung')}</b>
+            <b>{pending.length === 1 ? $t('wd.aussendienst.Strecken.t1FahrtWartet') : $t('wd.aussendienst.Strecken.fahrtenWarten', { length: pending.length, '#': pending.length })}{$t('wd.aussendienst.Strecken.aufDieUebertragung')}</b>
           </div>
           <p className="small">{$t('wd.aussendienst.Strecken.sicherAufDiesemGeraet')}</p>
           <ul>
@@ -392,7 +392,7 @@ export function Strecken() {
                   </ol>
                 </details>
                 {freeToday > 0 && (
-                  <p className="muted small">{$t('wd.aussendienst.Strecken.heute')}{freeToday === 1 ? $t('wd.aussendienst.Strecken.t1FreieFahrt') : $t('wd.aussendienst.Strecken.freieFahrten', { freeToday })}{$t('wd.aussendienst.Strecken.zuFindenUnterEinsaetze')}</p>
+                  <p className="muted small">{$t('wd.aussendienst.Strecken.heute')}{freeToday === 1 ? $t('wd.aussendienst.Strecken.t1FreieFahrt') : $t('wd.aussendienst.Strecken.freieFahrten', { freeToday, '#': freeToday })}{$t('wd.aussendienst.Strecken.zuFindenUnterEinsaetze')}</p>
                 )}
               </div>
 

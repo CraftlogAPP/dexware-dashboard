@@ -1019,6 +1019,50 @@
           "import { periodLabel, runSheets, exportZone } from '../exportLists';"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/report.ts",
+      "grund": "Mehrzahl: deutsche Endung als Platzhalter ({{w}} = „s“/„en“) → ganze Wörter je Zahl (andere Sprachen: eigene Mehrzahl-Form nach Intl.PluralRules); Deutsch gleich",
+      "test": "tests/i18n-mehrzahl.test.mjs [Endungen]",
+      "ersetzen": [
+        [
+          "  if (drin === gesamt || ohneAnhang) return `${gesamt} Foto${gesamt === 1 ? '' : 's'}`;\n  return `${gesamt} Foto${gesamt === 1 ? '' : 's'}<div",
+          "  const fotos = gesamt === 1 ? `${gesamt} Foto` : `${gesamt} Fotos`;\n  if (drin === gesamt || ohneAnhang) return fotos;\n  return `${fotos}<div"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/routeReport.ts",
+      "grund": "Mehrzahl: deutsche Endung als Platzhalter ({{w}} = „s“/„en“) → ganze Wörter je Zahl (andere Sprachen: eigene Mehrzahl-Form nach Intl.PluralRules); Deutsch gleich",
+      "test": "tests/i18n-mehrzahl.test.mjs [Endungen]",
+      "ersetzen": [
+        [
+          "  return `<div class=\"warn small\">${gesamt} Foto${gesamt === 1 ? '' : 's'} zu dieser Fahrt gespeichert, davon ${drin} in diesem Bericht — die übrigen sind weiterhin bei der Fahrt gespeichert (App/Dashboard).</div>`;",
+          "  return gesamt === 1\n    ? `<div class=\"warn small\">${gesamt} Foto zu dieser Fahrt gespeichert, davon ${drin} in diesem Bericht — die übrigen sind weiterhin bei der Fahrt gespeichert (App/Dashboard).</div>`\n    : `<div class=\"warn small\">${gesamt} Fotos zu dieser Fahrt gespeichert, davon ${drin} in diesem Bericht — die übrigen sind weiterhin bei der Fahrt gespeichert (App/Dashboard).</div>`;"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/keinEinsatz.ts",
+      "grund": "Mehrzahl: deutsche Endung als Platzhalter ({{w}} = „s“/„en“) → ganze Wörter je Zahl (andere Sprachen: eigene Mehrzahl-Form nach Intl.PluralRules); Deutsch gleich",
+      "test": "tests/i18n-mehrzahl.test.mjs [Endungen]",
+      "ersetzen": [
+        [
+          "      `Amtliche Warnung${ws.length > 1 ? 'en' : ''}: ${ws",
+          "      `${ws.length > 1 ? 'Amtliche Warnungen' : 'Amtliche Warnung'}: ${ws"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/schadenfallAkte.ts",
+      "grund": "Mehrzahl: deutsche Endung als Platzhalter ({{w}} = „s“/„en“) → ganze Wörter je Zahl (andere Sprachen: eigene Mehrzahl-Form nach Intl.PluralRules); Deutsch gleich",
+      "test": "tests/i18n-mehrzahl.test.mjs [Endungen]",
+      "ersetzen": [
+        [
+          "          ? `Zum Zeitpunkt gültige amtliche Warnung${z.length > 1 ? 'en' : ''}: ${z.map(",
+          "          ? `${z.length > 1 ? 'Zum Zeitpunkt gültige amtliche Warnungen' : 'Zum Zeitpunkt gültige amtliche Warnung'}: ${z.map("
+        ]
+      ]
     }
   ]
 }

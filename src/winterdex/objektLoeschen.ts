@@ -63,7 +63,7 @@ $modulText(() => (BLEIBT_TITEL = $BLEIBT_TITEL()));
 export function bleibtText(einsaetze: number, aktiv: boolean): string {
   const rest = aktiv ? $t('wd.objektLoeschen.duKannstEsDeaktivieren') : $t('wd.objektLoeschen.esIstSchonDeaktiviert');
   if (einsaetze > 0)
-    return $t('wd.objektLoeschen.fuerDiesesObjektGibt', { w: einsaetze === 1 ? $t('wd.objektLoeschen.einenEinsatz') : $t('wd.objektLoeschen.einsaetze', { einsaetze }), rest });
+    return $t('wd.objektLoeschen.fuerDiesesObjektGibt', { w: einsaetze === 1 ? $t('wd.objektLoeschen.einenEinsatz') : $t('wd.objektLoeschen.einsaetze', { einsaetze, '#': einsaetze }), rest });
   return $t('wd.objektLoeschen.fuerDiesesObjektGibt2', { rest });
 }
 export function absageText(fehler: Exclude<ObjektLoeschenFehler, 'hat_nachweise'>): string {

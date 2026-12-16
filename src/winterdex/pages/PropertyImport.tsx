@@ -449,7 +449,7 @@ function ImportFlow({
             )}
             {loaded.skipped > 0 && (
               <p className="small muted" style={{ margin: '0 0 6px' }}>
-                {loaded.skipped === 1 ? $t('wd.pages.PropertyImport.dieZeile') : $t('wd.pages.PropertyImport.zeilen2', { skipped: loaded.skipped })}{$tj('wd.pages.PropertyImport.ueberDenUeberschriftenNicht', { w: ' ', w2: loaded.skipped === 1 ? $t('wd.pages.PropertyImport.wird') : $t('wd.pages.PropertyImport.werden') })}
+                {loaded.skipped === 1 ? $t('wd.pages.PropertyImport.dieZeile') : $t('wd.pages.PropertyImport.zeilen2', { skipped: loaded.skipped, '#': loaded.skipped })}{$tj('wd.pages.PropertyImport.ueberDenUeberschriftenNicht', { w: ' ', w2: loaded.skipped === 1 ? $t('wd.pages.PropertyImport.wird') : $t('wd.pages.PropertyImport.werden', { '#': loaded.skipped }) })}
               </p>
             )}
             {table.ansi && <div className="info-box">{$t('wd.pages.PropertyImport.bitteKurzPruefenOb')}</div>}
@@ -474,7 +474,7 @@ function ImportFlow({
           </div>
           <p className="wd-imp-summary">
             {plural(plan.count.ok, $t('wd.pages.PropertyImport.neuesObjekt'), $t('wd.pages.PropertyImport.neueObjekte'))}{$t('wd.pages.PropertyImport.erkannt')}
-            {plan.count.missing > 0 && $t('wd.pages.PropertyImport.ohneAdresseUebersprungen', { plural: plural(plan.count.missing, $t('wd.pages.PropertyImport.zeile'), $t('wd.pages.PropertyImport.zeilen')), w: plan.count.missing === 1 ? $t('wd.pages.PropertyImport.wird') : $t('wd.pages.PropertyImport.werden') })}
+            {plan.count.missing > 0 && $t('wd.pages.PropertyImport.ohneAdresseUebersprungen', { plural: plural(plan.count.missing, $t('wd.pages.PropertyImport.zeile'), $t('wd.pages.PropertyImport.zeilen')), w: plan.count.missing === 1 ? $t('wd.pages.PropertyImport.wird') : $t('wd.pages.PropertyImport.werden', { '#': plan.count.missing }) })}
             {plan.count.exists > 0 && $t('wd.pages.PropertyImport.esSchonNichtAngehakt', { plural: plural(plan.count.exists, $t('wd.pages.PropertyImport.objektGibt'), $t('wd.pages.PropertyImport.objekteGibt')) })}
             {plan.count.dup > 0 && $t('wd.pages.PropertyImport.doppeltInDerListe', { plural: plural(plan.count.dup, $t('wd.pages.PropertyImport.zeileSteht'), $t('wd.pages.PropertyImport.zeilenStehen')) })}
           </p>
@@ -605,7 +605,7 @@ function ImportFlow({
                 {$tj('wd.pages.PropertyImport.imGratisPaketSind', { FREE_PROPERTIES })}
                 {allowance === 0
                   ? $t('wd.pages.PropertyImport.deinBetriebHatSchon', { activeCount })
-                  : $t('wd.pages.PropertyImport.angelegtJetztNurDer', { w: allowance === 1 ? $t('wd.pages.PropertyImport.wird') : $t('wd.pages.PropertyImport.werden'), w2: allowance === 1 ? $t('wd.pages.PropertyImport.dasErste') : $t('wd.pages.PropertyImport.dieErsten', { allowance }) })}
+                  : $t('wd.pages.PropertyImport.angelegtJetztNurDer', { w: allowance === 1 ? $t('wd.pages.PropertyImport.wird') : $t('wd.pages.PropertyImport.werden', { '#': allowance }), w2: allowance === 1 ? $t('wd.pages.PropertyImport.dasErste') : $t('wd.pages.PropertyImport.dieErsten', { allowance, '#': allowance }) })}
                 {$tj('wd.pages.PropertyImport.unbegrenztVieleGibtEs', { PRO_HOW })}<a href={PRO_MAILTO}>{$t('wd.pages.PropertyImport.eMailSchreiben')}</a>
                 <div className="row" style={{ marginTop: 8, alignItems: 'center' }}>
                   <button type="button" className="btn ghost small" onClick={() => void proNeuPruefen()} disabled={!!phase || proPruefung === 'prueft'}>
@@ -740,7 +740,7 @@ function ResultBox({ result }: { result: Result }) {
       )}
       {result.already > 0 && (
         <p className="small muted">
-          {plural(result.already, $t('wd.pages.PropertyImport.objektWar'), $t('wd.pages.PropertyImport.objekteWaren'))}{$tj('wd.pages.PropertyImport.inzwischenSchonVorhandenUnd', { w: result.already === 1 ? $t('wd.pages.PropertyImport.wurde') : $t('wd.pages.PropertyImport.wurden') })}
+          {plural(result.already, $t('wd.pages.PropertyImport.objektWar'), $t('wd.pages.PropertyImport.objekteWaren'))}{$tj('wd.pages.PropertyImport.inzwischenSchonVorhandenUnd', { w: result.already === 1 ? $t('wd.pages.PropertyImport.wurde') : $t('wd.pages.PropertyImport.wurden', { '#': result.already }) })}
         </p>
       )}
       {result.overLimit > 0 && (

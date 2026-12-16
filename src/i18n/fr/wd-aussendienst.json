@@ -44,6 +44,7 @@
  "wd.aussendienst.StreckeFahren.automatisch": "Automatique",
  "wd.aussendienst.StreckeFahren.jaIchStreue": "Oui, je sale",
  "wd.aussendienst.StreckeFahren.nurDurchfahren": "Simple passage",
+ "wd.aussendienst.StreckeFahren.strassen": "{{durchN}} rues",
  "wd.aussendienst.StreckeFahren.neueStrassenTour": "Nouvelle tournée de rues",
  "wd.aussendienst.StreckeFahren.neueStrassenTour2": "Nouvelle tournée de rues : {{w}}",
  "wd.aussendienst.StreckeFahren.freieFahrt": "Trajet libre",
@@ -152,6 +153,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "Rue {{w}}",
  "wd.aussendienst.tour.strassenTour.strasse2": "Rue {{nr}}",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "Rue supplémentaire {{w}}",
+ "wd.aussendienst.tour.strassenTour.strassen": "{{length}} rues",
  "wd.aussendienst.tour.strassenTour.gefahren": "parcouru",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "partiellement parcourue",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "non parcourue",
@@ -169,5 +171,7 @@
  "wd.aussendienst.tour.strassenTour.zusaetzlichVomFahrerMarkiert": "supplémentaire, marquée par le conducteur · {{meterText}}",
  "wd.aussendienst.tour.strassenTour.anfahrt": "Approche",
  "wd.aussendienst.tour.strassenTour.zaehltNicht": "non comptée · {{meterText}}",
- "wd.aussendienst.tour.tourGratis.gratisBisZuStrassen": "Gratuit : jusqu’à {{max}} rues par tournée. Illimité avec Pro."
+ "wd.aussendienst.tour.tourGratis.gratisBisZuStrassen": "Gratuit : jusqu’à {{max}} rues par tournée. Illimité avec Pro.",
+ "wd.aussendienst.StreckeFahren.strassen#one": "{{durchN}} rue",
+ "wd.aussendienst.tour.strassenTour.strassen#one": "{{length}} rue"
 }

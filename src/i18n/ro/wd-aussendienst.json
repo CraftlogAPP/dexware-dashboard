@@ -44,6 +44,7 @@
  "wd.aussendienst.StreckeFahren.automatisch": "Automat",
  "wd.aussendienst.StreckeFahren.jaIchStreue": "Da, lucrez",
  "wd.aussendienst.StreckeFahren.nurDurchfahren": "Doar traversez",
+ "wd.aussendienst.StreckeFahren.strassen": "{{durchN}} de străzi",
  "wd.aussendienst.StreckeFahren.neueStrassenTour": "Traseu de străzi nou",
  "wd.aussendienst.StreckeFahren.neueStrassenTour2": "Traseu de străzi nou: {{w}}",
  "wd.aussendienst.StreckeFahren.freieFahrt": "Cursă liberă",
@@ -152,6 +153,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "Strada {{w}}",
  "wd.aussendienst.tour.strassenTour.strasse2": "Strada {{nr}}",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "Stradă suplimentară {{w}}",
+ "wd.aussendienst.tour.strassenTour.strassen": "{{length}} de străzi",
  "wd.aussendienst.tour.strassenTour.gefahren": "parcurs",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "parcurs parțial",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "neparcurs",
@@ -169,5 +171,7 @@
  "wd.aussendienst.tour.strassenTour.zusaetzlichVomFahrerMarkiert": "suplimentar, marcat de șofer · {{meterText}}",
  "wd.aussendienst.tour.strassenTour.anfahrt": "Deplasare",
  "wd.aussendienst.tour.strassenTour.zaehltNicht": "nu contează · {{meterText}}",
- "wd.aussendienst.tour.tourGratis.gratisBisZuStrassen": "Gratuit: numărul de străzi pe traseu este limitat la {{max}}. Cu Pro, nelimitat."
+ "wd.aussendienst.tour.tourGratis.gratisBisZuStrassen": "Gratuit: numărul de străzi pe traseu este limitat la {{max}}. Cu Pro, nelimitat.",
+ "wd.aussendienst.StreckeFahren.strassen#few": "{{durchN}} străzi",
+ "wd.aussendienst.tour.strassenTour.strassen#few": "{{length}} străzi"
 }

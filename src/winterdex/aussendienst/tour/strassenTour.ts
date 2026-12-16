@@ -1063,8 +1063,8 @@ export function tourAbweichung(e: TourErgebnis | null | undefined): TourAbweichu
 export function abweichungSatz(a: TourAbweichung): string {
   const liste = (n: string[]) => (n.length ? ` (${n.slice(0, 3).join(', ')}${n.length > 3 ? ' …' : ''})` : '');
   const teile: string[] = [];
-  if (a.zusatz.length) teile.push(`${a.zusatz.length === 1 ? $t('wd.aussendienst.tour.strassenTour.t1ZusaetzlicheStrasse') : $t('wd.aussendienst.tour.strassenTour.zusaetzlicheStrassen', { length: a.zusatz.length })}${liste(a.zusatz)}`);
-  if (a.fehlend.length) teile.push($t('wd.aussendienst.tour.strassenTour.nichtGefahren', { w: a.fehlend.length === 1 ? $t('wd.aussendienst.tour.strassenTour.t1Strasse') : $t('wd.aussendienst.tour.strassenTour.strassen', { length: a.fehlend.length }), liste: liste(a.fehlend) }));
+  if (a.zusatz.length) teile.push(`${a.zusatz.length === 1 ? $t('wd.aussendienst.tour.strassenTour.t1ZusaetzlicheStrasse') : $t('wd.aussendienst.tour.strassenTour.zusaetzlicheStrassen', { length: a.zusatz.length, '#': a.zusatz.length })}${liste(a.zusatz)}`);
+  if (a.fehlend.length) teile.push($t('wd.aussendienst.tour.strassenTour.nichtGefahren', { w: a.fehlend.length === 1 ? $t('wd.aussendienst.tour.strassenTour.t1Strasse') : $t('wd.aussendienst.tour.strassenTour.strassen', { length: a.fehlend.length, '#': a.fehlend.length }), liste: liste(a.fehlend) }));
   return teile.join(', ');
 }
 

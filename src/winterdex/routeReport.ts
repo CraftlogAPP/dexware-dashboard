@@ -305,7 +305,9 @@ function photoNote(run: Run): string {
   const drin = run.photo_urls.filter(isSafeImgSrc).length;
   const gesamt = Math.max(drin, run.photo_total ?? 0);
   if (gesamt <= drin) return '';
-  return `<div class="warn small">${$t('wd.routeReport.fotoZuDieserFahrt', { gesamt, w: gesamt === 1 ? '' : 's', drin })}</div>`;
+  return gesamt === 1
+    ? `<div class="warn small">${$t('wd.routeReport.fotoZuDieserFahrt', { gesamt, drin })}</div>`
+    : `<div class="warn small">${$t('wd.routeReport.fotosZuDieserFahrt', { gesamt, drin, '#': gesamt })}</div>`;
 }
 
 export interface RunBerichtExtra {
@@ -340,7 +342,7 @@ export function tourBlock(abschnitte: readonly TourEintrag[] | null | undefined,
   const zeilen = nachweisZeilen(abschnitte);
   const zahl = nachweisZahlen(abschnitte);
   if (!zeilen.length || !zahl) return '';
-  const titel = zahl.gesamt > 1 ? $t('wd.routeReport.strassenDerTourVon', { gefahren: zahl.gefahren, gesamt: zahl.gesamt }) : $t('wd.routeReport.strasseDerTour');
+  const titel = zahl.gesamt > 1 ? $t('wd.routeReport.strassenDerTourVon', { gefahren: zahl.gefahren, gesamt: zahl.gesamt, '#': zahl.gesamt }) : $t('wd.routeReport.strasseDerTour');
   const body = zeilen
     .map((z) => {
       const zeichen = z.art === 'anfahrt' ? '↔' : z.art === 'zusatz' ? '+' : STATUS_ZEICHEN[z.status ?? 'offen'];
@@ -394,7 +396,7 @@ function runHtmlBauen(org: Org, run: Run, timeZone?: string, extra: RunBerichtEx
     <div><b>${$t('wd.routeReport.wetterlageArchiviert')}</b> ${esc(weatherLabel(run.weather))}</div>
     <div><b>${$t('wd.routeReport.dokumentiertVon')}</b> ${esc(run.performer_name ?? '—')}</div>
     ${run.notes ? `<div><b>${$t('wd.routeReport.notiz')}</b> ${esc(run.notes)}</div>` : ''}
-    ${missed.length ? `<div class="warn">${$t('wd.routeReport.nichtBefahrenZusammenRot', { length: missed.length, w: missed.length === 1 ? $t('wd.routeReport.abschnitt') : $t('wd.routeReport.abschnitte'), fmtDistance: fmtDistance(run.missed_m ?? 0) })}</div>` : ''}
+    ${missed.length ? `<div class="warn">${$t('wd.routeReport.nichtBefahrenZusammenRot', { length: missed.length, w: missed.length === 1 ? $t('wd.routeReport.abschnitt') : $t('wd.routeReport.abschnitte', { '#': missed.length }), fmtDistance: fmtDistance(run.missed_m ?? 0) })}</div>` : ''}
     ${unterbrechungenFuer(run, zt.F).length ? `<div class="warn">${esc(unterbrechungenZeile(unterbrechungenFuer(run, zt.F), (a, b) => fmtTimeSpan(a, b, tz)))}</div>` : ''}
     ${run.gps_mocked ? `<div class="warn">${$t('wd.routeReport.achtungDasGeraetHat')}</div>` : ''}
     ${run.nachgetragen ? `<div class="warn">${$t('wd.routeReport.nachgemeldetOhneFahrtpunkteUnd')}</div>` : ''}

@@ -175,7 +175,7 @@
   ],
   "teile": {
     "rahmen": 763,
-    "wd": 1604,
+    "wd": 1608,
     "wd-aussendienst": 435,
     "wd-einsatz": 13,
     "wd-pages": 714,
@@ -282,6 +282,122 @@
       "datei": "src/winterdex/auftraggeberMail.ts",
       "quelle": "WinterDex mobile/src/lib/auftraggeberMail.ts (feat/international fb5ce0e, Mail in 14 Sprachen)",
       "pruefung": "tests/auftraggeber-bericht-karte.test.mjs: Fingerabdruck MAIL_SHA + [7] byte-gleich mit der App; Deutsch Zeichen für Zeichen: App-Test DE_SHA"
+    },
+    {
+      "datei": "src/winterdex/appRecht/lib/recht.ts",
+      "quelle": "WinterDex mobile/src/lib/recht.ts (feat/international 603feca, Rechtstexte/Grenzen je Land)",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
+    },
+    {
+      "datei": "src/winterdex/appRecht/lib/rechtLaender.ts",
+      "quelle": "WinterDex mobile/src/lib/rechtLaender.ts (feat/international 603feca, Rechtstexte/Grenzen je Land)",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
+    },
+    {
+      "datei": "src/winterdex/appRecht/lib/laender.ts",
+      "quelle": "WinterDex mobile/src/lib/laender.ts (feat/international 603feca, Rechtstexte/Grenzen je Land)",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
+    },
+    {
+      "datei": "src/winterdex/appRecht/lib/regionen.ts",
+      "quelle": "WinterDex mobile/src/lib/regionen.ts (feat/international 603feca, Rechtstexte/Grenzen je Land)",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
+    },
+    {
+      "datei": "src/winterdex/appRecht/data/laenderGrenzen.ts",
+      "quelle": "WinterDex mobile/src/data/laenderGrenzen.ts (feat/international 603feca, Rechtstexte/Grenzen je Land)",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
+    },
+    {
+      "datei": "src/winterdex/appRecht/data/regionenGrenzen.ts",
+      "quelle": "WinterDex mobile/src/data/regionenGrenzen.ts (feat/international 603feca, Rechtstexte/Grenzen je Land)",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
+    }
+  ],
+  "mehrzahl": [
+    "rahmen.lib.logoutGuard.liegenNochEintraegeDie",
+    "rahmen.lib.logoutGuard.sind",
+    "rahmen.lib.paddleKasse.fuerJahre",
+    "rahmen.lib.paddleKasse.fuerMonate",
+    "rahmen.lib.paddleKasse.fuerTage",
+    "rahmen.lib.paddleKasse.fuerWochen",
+    "rahmen.lib.paddleKasse.proJahr",
+    "wd.AuftraggeberBerichtTeil.weiterenObjekten",
+    "wd.EinsatzSteuerung.objekte",
+    "wd.EinsatzSteuerung.personenWerden",
+    "wd.GlaetteFruehwarnung.handys",
+    "wd.HeuteNacht.objekte",
+    "wd.MorgenKopf.offeneObjekteAnzeigen",
+    "wd.RueckblickHinweis.einsaetze",
+    "wd.RueckblickHinweis.naechte",
+    "wd.RueckblickHinweis.objekte",
+    "wd.auftraggeberBericht.mails",
+    "wd.aussendienst.Karte.fehlen",
+    "wd.aussendienst.Karte.objekteHaben",
+    "wd.aussendienst.StreckeFahren.abschnitte",
+    "wd.aussendienst.StreckeFahren.strassen",
+    "wd.aussendienst.StreckeFahren.stuecken",
+    "wd.aussendienst.StreckeFahren.unterbrechungen",
+    "wd.aussendienst.Strecken.fahrtenWarten",
+    "wd.aussendienst.Strecken.freieFahrten",
+    "wd.aussendienst.tour.strassenTour.strassen",
+    "wd.aussendienst.tour.strassenTour.zusaetzlicheStrassen",
+    "wd.einsatz.send.fotosWaren",
+    "wd.einsatzDaten.alleDeine",
+    "wd.einsatzDaten.alleHabenBestaetigt",
+    "wd.einsatzDaten.ausgewaehltePersonen",
+    "wd.einsatzDaten.geraete",
+    "wd.einsatzDaten.objekte",
+    "wd.einsatzDaten.objekteHaben",
+    "wd.gratisLage.objekte",
+    "wd.gratisLage.strassenTouren",
+    "wd.heuteNachtDaten.alleBetroffenenObjekteHeute",
+    "wd.heuteNachtDaten.objekte",
+    "wd.heuteNachtDaten.strassenTouren",
+    "wd.keinEinsatz.amtlicheWarnungen",
+    "wd.morgenDaten.alleObjekteErledigt",
+    "wd.morgenDaten.geradeNiemandUnterwegs",
+    "wd.morgenDaten.objekte",
+    "wd.morgenDaten.weitereObjekte",
+    "wd.objektLoeschen.einsaetze",
+    "wd.pages.Einsatz.einsaetzeWarten",
+    "wd.pages.Einsatz.wartenEinsaetze",
+    "wd.pages.EinsatzErfassen.fotos",
+    "wd.pages.EinsatzErfassen.heuteNochOffen",
+    "wd.pages.PropertyImport.dieErsten",
+    "wd.pages.PropertyImport.werden",
+    "wd.pages.PropertyImport.wurden",
+    "wd.pages.PropertyImport.zeilen2",
+    "wd.pages.Routes.strassenTour2",
+    "wd.pages.RunDetail.abschnitte",
+    "wd.pages.RunDetail.strassenDerTourVon",
+    "wd.pages.TourEditor.punkte",
+    "wd.report.einsaetze",
+    "wd.report.fotos",
+    "wd.report.tageMitEinsatz",
+    "wd.routeReport.abschnitte",
+    "wd.routeReport.fotosZuDieserFahrt",
+    "wd.routeReport.strassenDerTourVon",
+    "wd.schadenfallAkte.eintraege",
+    "wd.schadenfallAkte.zumZeitpunktGueltigeAmtliche",
+    "wd.standortWetterDaten.glaetteUnbekannt",
+    "wd.standortWetterDaten.glaetteUnwahrscheinlich",
+    "wd.strassenTour.strassen",
+    "wd.streckeLoeschen.fahrten",
+    "wd.streumenge.einsaetze",
+    "wd.streumenge.einsaetzen",
+    "wd.wetterQuelle.datenquellen"
+  ],
+  "neu": [
+    {
+      "datei": "src/winterdex/appRecht/types.ts",
+      "grund": "Ersatz für mobile/src/types.ts (nur DutyTimes), damit die App-Kopien unverändert bleiben",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]"
+    },
+    {
+      "datei": "src/winterdex/rechtBetrieb.ts",
+      "grund": "Rechtstext für Betriebe außerhalb DE/AT/CH (lädt appRecht bei Bedarf); nur über rechtsBasis (types.ts, Handänderung) erreichbar — DE/AT/CH nehmen weiter LEGAL_BASIS",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]"
     }
   ]
 }

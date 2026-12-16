@@ -44,6 +44,7 @@
  "wd.aussendienst.StreckeFahren.automatisch": "Automatycznie",
  "wd.aussendienst.StreckeFahren.jaIchStreue": "Tak, posypuję",
  "wd.aussendienst.StreckeFahren.nurDurchfahren": "Tylko przejazd",
+ "wd.aussendienst.StreckeFahren.strassen": "{{durchN}} ulicy",
  "wd.aussendienst.StreckeFahren.neueStrassenTour": "Nowa trasa uliczna",
  "wd.aussendienst.StreckeFahren.neueStrassenTour2": "Nowa trasa uliczna: {{w}}",
  "wd.aussendienst.StreckeFahren.freieFahrt": "Swobodny przejazd",
@@ -152,6 +153,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "Ulica {{w}}",
  "wd.aussendienst.tour.strassenTour.strasse2": "Ulica {{nr}}",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "Dodatkowa ulica {{w}}",
+ "wd.aussendienst.tour.strassenTour.strassen": "{{length}} ulicy",
  "wd.aussendienst.tour.strassenTour.gefahren": "przejechano",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "przejechana częściowo",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "nieprzejechana",
@@ -169,5 +171,9 @@
  "wd.aussendienst.tour.strassenTour.zusaetzlichVomFahrerMarkiert": "dodatkowa, oznaczona przez kierowcę · {{meterText}}",
  "wd.aussendienst.tour.strassenTour.anfahrt": "Dojazd",
  "wd.aussendienst.tour.strassenTour.zaehltNicht": "nie liczy się · {{meterText}}",
- "wd.aussendienst.tour.tourGratis.gratisBisZuStrassen": "Bezpłatnie: do {{max}} ulic na trasę. Z Pro bez ograniczeń."
+ "wd.aussendienst.tour.tourGratis.gratisBisZuStrassen": "Bezpłatnie: do {{max}} ulic na trasę. Z Pro bez ograniczeń.",
+ "wd.aussendienst.StreckeFahren.strassen#few": "{{durchN}} ulice",
+ "wd.aussendienst.StreckeFahren.strassen#many": "{{durchN}} ulic",
+ "wd.aussendienst.tour.strassenTour.strassen#few": "{{length}} ulice",
+ "wd.aussendienst.tour.strassenTour.strassen#many": "{{length}} ulic"
 }

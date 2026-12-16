@@ -88,8 +88,9 @@ function fotoZelle(op: OperationWithPhotos, ohneAnhang = false): string {
   const gesamt = Math.max(drin, op.photo_total ?? 0);
   if (gesamt === 0) return '—';
   // Bericht bewusst ohne Foto-Anhang (z. B. Ganzjahres-Nachweis „ohne Fotos“): nur die Zahl, kein Warnhinweis
-  if (drin === gesamt || ohneAnhang) return $t('wd.report.foto', { gesamt, w: gesamt === 1 ? '' : 's' });
-  return `${$t('wd.report.foto', { gesamt, w: gesamt === 1 ? '' : 's' })}<div style="font-size:10px;color:#B91C1C;font-weight:700">${$t('wd.report.weiterhinBeimEinsatzGespeichert', { w2: drin === 0 ? $t('wd.report.inDiesemBerichtNicht') : $t('wd.report.davonInDiesemBericht', { drin }) })}</div>`;
+  const fotos = gesamt === 1 ? $t('wd.report.foto', { gesamt }) : $t('wd.report.fotos', { gesamt, '#': gesamt });
+  if (drin === gesamt || ohneAnhang) return fotos;
+  return `${fotos}<div style="font-size:10px;color:#B91C1C;font-weight:700">${$t('wd.report.weiterhinBeimEinsatzGespeichert', { w: drin === 0 ? $t('wd.report.inDiesemBerichtNicht') : $t('wd.report.davonInDiesemBericht', { drin }) })}</div>`;
 }
 
 /**
@@ -155,7 +156,7 @@ export function einsatzTabelle(
         <th>${mitWetter ? $t('wd.report.wetter') : $t('wd.report.wetterlageArchiviert')}</th>
         <th>${$t('wd.report.gpsStempel')}</th>
         <th>${$t('wd.report.dokumentiertVon')}</th>
-        <th>${$t('wd.report.fotos')}</th>
+        <th>${$t('wd.report.fotos2')}</th>
       </tr>
     </thead>
     <tbody>${rows || `<tr><td colspan="7">${$t('wd.report.keineEinsaetzeImZeitraum')}</td></tr>`}</tbody>
@@ -195,8 +196,8 @@ function blickHtml(ops: BlickEinsatz[], fmt: { tag: (iso: string) => string; zei
     '<div style="margin:0 0 14px;page-break-inside:avoid;break-inside:avoid">' +
     `<div style="font-size:10px;font-weight:700;color:#4A5F73;margin-bottom:4px">${$t('wd.report.aufEinenBlick')}</div>` +
     '<div style="display:flex;gap:8px">' +
-    kachel(String(z.einsaetze), z.einsaetze === 1 ? $t('wd.report.einsatz') : $t('wd.report.einsaetze')) +
-    kachel(String(z.tage), z.tage === 1 ? $t('wd.report.tagMitEinsatz') : $t('wd.report.tageMitEinsatz')) +
+    kachel(String(z.einsaetze), z.einsaetze === 1 ? $t('wd.report.einsatz') : $t('wd.report.einsaetze', { '#': z.einsaetze })) +
+    kachel(String(z.tage), z.tage === 1 ? $t('wd.report.tagMitEinsatz') : $t('wd.report.tageMitEinsatz', { '#': z.tage })) +
     kachel($t('wd.report.von', { vorOrt: z.vorOrt, einsaetze: z.einsaetze }), $t('wd.report.vorOrtPerGps')) +
     kachel(z.letzter ? fmt.zeit(z.letzter) : '—', $t('wd.report.letzterEinsatz'), 1.5) +
     '</div></div>'
