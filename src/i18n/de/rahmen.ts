@@ -695,8 +695,7 @@ registrieren({
   'rahmen.lib.print.alsPdfImDruckfenster': 'Als PDF: im Druckfenster oben auf das Teilen-Symbol tippen → „In Dateien sichern“ (oder direkt per Mail/WhatsApp senden).',
   'rahmen.lib.print.alsPdfImDruckdialog': 'Als PDF: im Druckdialog oben als Drucker „Als PDF speichern“ wählen.',
   'rahmen.lib.print.imDruckdialogAlsPdf': 'Im Druckdialog „Als PDF speichern“ wählen.',
-  'rahmen.lib.print.doctypeHtmlHtmlLang': '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Bericht wird erstellt …</title></head>',
-  'rahmen.lib.print.bodyStyleFont16px': '<body style="font:16px -apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:32px;color:#16202b">Bericht wird erstellt …</body></html>',
+  'rahmen.lib.print.berichtWirdErstellt': 'Bericht wird erstellt …',
   // src/lib/proStand.ts
   'rahmen.lib.proStand.derProStatusDeines': 'Der Pro-Status deines Betriebs lässt sich gerade nicht prüfen (der Abo-Dienst antwortet nicht). Bitte in einer Minute noch einmal versuchen.',
   'rahmen.lib.proStand.dieGratisGrenzeLaesst': 'Die Gratis-Grenze lässt sich gerade nicht prüfen (der Server antwortet nicht). Bitte in einer Minute noch einmal versuchen.',
@@ -807,6 +806,6 @@ registrieren({
   'rahmen.lib.webOnboarding.dieDinEn1176': 'Die DIN EN 1176 gilt in der gesamten DACH-Region als anerkannte Regel der Technik.',
   // src/lib/xlsx.ts
   'rahmen.lib.xlsx.blatt': 'Blatt {{w}}',
-  'rahmen.lib.xlsx.headerfooterOddfooterAmpL': '<headerFooter><oddFooter>&amp;L&amp;A&amp;RSeite &amp;P von &amp;N</oddFooter></headerFooter>',
   'rahmen.lib.xlsx.keineTabelleZumExportieren': 'Keine Tabelle zum Exportieren.',
+  'rahmen.lib.xlsx.seiteVon': 'Seite {{tag1}} von',
 });

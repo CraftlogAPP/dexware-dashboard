@@ -26,6 +26,7 @@ import {
   type Table,
 } from '../importObjects';
 import { FREE_PROPERTIES, GRENZE_OBJEKTE, PRO_HOW, PRO_MAILTO, PRO_UNKLAR, fetchOrgPro, istGratisGrenze, orgProFuerGrenze, orgProStand } from '../pro';
+import { DbFehler } from '../../lib/orgApi';
 import { DUTY_DEFAULTS, DUTY_HINTS, LAND_LABELS, type DutyTimes, type Land, type Property } from '../types';
 import { $t, $tj, $gebiet } from '../../i18n/index.ts';
 import '../../i18n/de/wd-pages.ts';
@@ -42,6 +43,9 @@ const CHUNK = 50;
 const GEO_MAX = 200;
 /** Fehler, bei denen jede weitere Zeile genauso scheitert — dann nicht Zeile für Zeile weiterprobieren */
 const FATAL = /keine Verbindung|fehlt dir die Berechtigung|Anmeldung ist abgelaufen|Im Gratis-Paket/;
+/** Kennzeichen statt Text (Meldungen sind übersetzt): Art am Fehler, Gratis-Grenze; FATAL nur noch für Server-Text */
+const istFatal = (e: unknown): boolean =>
+  istGratisGrenze(e) || (e instanceof DbFehler ? e.art !== null || FATAL.test(e.roh) : FATAL.test(e instanceof Error ? e.message : String(e)));
 
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString($gebiet('de-DE'))} ${n === 1 ? one : many}`;
 
@@ -316,7 +320,7 @@ function ImportFlow({
             created += part.length;
             continue;
           } catch (e) {
-            if (FATAL.test(why(e))) fatal = why(e);
+            if (istFatal(e)) fatal = why(e);
           }
         }
         for (const it of part) {
@@ -330,7 +334,7 @@ function ImportFlow({
             created++;
           } catch (e) {
             const reason = why(e);
-            if (FATAL.test(reason)) fatal = reason;
+            if (istFatal(e)) fatal = reason;
             failed.push({ line: it.r.line, name: it.r.name, reason });
           }
         }
@@ -676,7 +680,7 @@ function StatusBadge({ row }: { row: PlanRow }) {
       return (
         <>
           <span className="badge amber">{$t('wd.pages.PropertyImport.doppelt')}</span>
-          <span className="wd-imp-sub">{row.reason.replace(/^doppelt in der Liste /, '')}</span>
+          <span className="wd-imp-sub">{row.dupOf !== undefined ? $t('wd.pages.PropertyImport.wieZeile', { dupOf: row.dupOf }) : row.reason}</span>
         </>
       );
   }

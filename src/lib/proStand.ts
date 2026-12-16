@@ -14,16 +14,18 @@
 // Bewusst ohne Laufzeit-Imports (nur Typen): Node-Tests laden die Datei direkt (tests/pro-stand.test.mjs).
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
 /** Meldung, wenn der Pro-Status gerade nicht sicher feststellbar ist (statt still zu erlauben oder falsch zu sperren). */
-export const PRO_UNKLAR =
-  $t('rahmen.lib.proStand.derProStatusDeines');
+const $PRO_UNKLAR = () => $t('rahmen.lib.proStand.derProStatusDeines');
+export let PRO_UNKLAR = $PRO_UNKLAR();
+$modulText(() => (PRO_UNKLAR = $PRO_UNKLAR()));
 
 /** Meldung, wenn der Bestand für die Gratis-Grenze gerade nicht gezählt werden kann (Server antwortet nicht). */
-export const GRENZE_UNKLAR =
-  $t('rahmen.lib.proStand.dieGratisGrenzeLaesst');
+const $GRENZE_UNKLAR = () => $t('rahmen.lib.proStand.dieGratisGrenzeLaesst');
+export let GRENZE_UNKLAR = $GRENZE_UNKLAR();
+$modulText(() => (GRENZE_UNKLAR = $GRENZE_UNKLAR()));
 
 export class ProUnklarError extends Error {
   constructor(message: string = PRO_UNKLAR) {

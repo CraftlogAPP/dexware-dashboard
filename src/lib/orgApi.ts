@@ -2,7 +2,7 @@
 // list_members/create_invite-RPCs) ist in allen Dex-Apps identisch.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
 export interface Org {
@@ -43,18 +43,40 @@ export interface Member {
  * Häufige Server-/Netzfehler verständlich auf Deutsch (alle Dashboards). Unbekannte Meldungen bleiben wie sie sind —
  * Aufrufer, die z. B. auf fehlende Spalten prüfen, sehen weiter den Originaltext.
  */
+/** Art eines häufigen Server-/Netzfehlers — Kennzeichen statt Text (der Text ist im WinterDex-Bereich übersetzt). */
+export type DbFehlerArt = 'netz' | 'recht' | 'anmeldung';
+export function dbFehlerArt(error: { message?: string; code?: string }): DbFehlerArt | null {
+  const m = error.message ?? '';
+  if (/failed to fetch|networkerror|network request failed|load failed|fetch failed|timeout/i.test(m)) return 'netz';
+  if (error.code === '42501' || /row-level security|permission denied/i.test(m)) return 'recht';
+  if (error.code === 'PGRST301' || error.code === 'PGRST303' || /jwt expired|invalid jwt|not authenticated/i.test(m)) return 'anmeldung';
+  return null;
+}
+
 export function readableDbError(error: { message: string; code?: string }): string {
   const m = error.message ?? '';
-  if (/failed to fetch|networkerror|network request failed|load failed|fetch failed|timeout/i.test(m)) {
+  const art = dbFehlerArt(error);
+  if (art === 'netz') {
     return $t('rahmen.lib.orgApi.keineVerbindungZumServer');
   }
-  if (error.code === '42501' || /row-level security|permission denied/i.test(m)) {
+  if (art === 'recht') {
     return $t('rahmen.lib.orgApi.dafuerFehltDirDie');
   }
-  if (error.code === 'PGRST301' || error.code === 'PGRST303' || /jwt expired|invalid jwt|not authenticated/i.test(m)) {
+  if (art === 'anmeldung') {
     return $t('rahmen.lib.orgApi.deineAnmeldungIstAbgelaufen');
   }
   return m;
+}
+
+/** Fehler aus fail(): Meldung wie bisher, dazu die Art (dbFehlerArt) und die Originalmeldung des Servers. */
+export class DbFehler extends Error {
+  art: DbFehlerArt | null;
+  roh: string;
+  constructor(message: string, art: DbFehlerArt | null, roh: string) {
+    super(message);
+    this.art = art;
+    this.roh = roh;
+  }
 }
 
 export function fail(msg: string, error: { message: string; code?: string } | null): never {
@@ -62,7 +84,7 @@ export function fail(msg: string, error: { message: string; code?: string } | nu
   const text = readableDbError(error);
   // Originalmeldung für die Fehlersuche in der Konsole, auf der Seite nur der verständliche Text
   if (text !== error.message) console.error(`${msg}:`, error);
-  throw new Error(`${msg}: ${text}`);
+  throw new DbFehler(`${msg}: ${text}`, dbFehlerArt(error), error.message ?? '');
 }
 
 /**
@@ -148,7 +170,9 @@ export function verwalterNichtBereit(e: { code?: string; message?: string } | nu
     /could not find the function|function .* does not exist|violates check constraint/i.test(e?.message ?? '')
   );
 }
-export const VERWALTER_NICHT_BEREIT = $t('rahmen.lib.orgApi.verwalterWerdenFuerDiese');
+const $VERWALTER_NICHT_BEREIT = () => $t('rahmen.lib.orgApi.verwalterWerdenFuerDiese');
+export let VERWALTER_NICHT_BEREIT = $VERWALTER_NICHT_BEREIT();
+$modulText(() => (VERWALTER_NICHT_BEREIT = $VERWALTER_NICHT_BEREIT()));
 
 /** Verwalter ernennen (admin) oder zurückstufen (worker) — nur der Inhaber, der Server prüft selbst (set_member_role). */
 export async function setMemberRole(sb: SupabaseClient, userId: string, role: 'admin' | 'worker'): Promise<void> {

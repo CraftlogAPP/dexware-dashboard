@@ -33,5 +33,8 @@ export const PRUEF_CSS = `
 export function pruefEintragAbschnitt(entryHash: string | null | undefined): string {
   if (!entryHash || !/^[0-9a-f]{64}$/.test(entryHash)) return '';
   const svg = qrSvg(pruefLink(entryHash));
-  return $t('wd.pruefen.divClassPruefDiv', { w: svg ? `<div class="pruef-qr">${svg}</div>` : '', PRUEF_SEITE });
+  return `<div class="pruef">
+      ${svg ? `<div class="pruef-qr">${svg}</div>` : ''}
+      <div class="pruef-text small"><b>${$t('wd.pruefen.unabhaengigPruefenOhneAnmeldung', { tag1: '</b>', tag2: '<b>', PRUEF_SEITE, tag3: '</b>' })}</div>
+    </div>`;
 }

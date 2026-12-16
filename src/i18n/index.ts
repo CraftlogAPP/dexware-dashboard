@@ -11,6 +11,11 @@
 //
 // SPRACHE: steht pro Seitenaufruf fest (src/i18n/wahl.ts, Entscheidung im Inline-Skript von index.html vor dem App-Code;
 // das Wörterbuch einer anderen Sprache lädt dort als Skript). Ohne Wörterbuch (z. B. offline nicht abgelegt) → Deutsch.
+// VORÜBERGEHEND ANDERE SPRACHE (synchron, danach wieder die eingestellte):
+//  - $deutsch(() => …): gespeicherte Werte — alles darin Deutsch (auch Getter-Tabellen und verschachtelte Texte)
+//  - inSprache(s, () => …): Nachweise/Kundentexte in der Berichtssprache des Betriebs (src/i18n/bericht.ts); das
+//    Wörterbuch von s vorher mit spracheLaden(s) holen — fehlt es, bleibt die eingestellte Sprache (nie ein halbes Gemisch
+//    aus zwei Fremdsprachen).
 
 import { SPRACH_SPEICHER } from './wahl.ts';
 
@@ -59,13 +64,82 @@ let aktiv: Sprache = 'de';
 
 const istSprache = (s: unknown): s is Sprache => typeof s === 'string' && (SPRACHEN as readonly string[]).includes(s);
 
+type Fenster = { __dexwareSprache?: unknown; __dexwareWoerter?: unknown; __dexwareWb?: Record<string, unknown>; __dexwareSprachDateien?: Record<string, string> };
+const G = globalThis as Fenster;
+
 // Browser: Entscheidung und Wörterbuch kommen aus index.html (vor dem App-Code geladen)
-{
-  const g = globalThis as { __dexwareSprache?: unknown; __dexwareWoerter?: unknown };
-  if (istSprache(g.__dexwareSprache) && g.__dexwareSprache !== 'de' && g.__dexwareWoerter && typeof g.__dexwareWoerter === 'object') {
-    aktiv = g.__dexwareSprache;
-    FREMD = g.__dexwareWoerter as Tabelle;
+if (istSprache(G.__dexwareSprache) && G.__dexwareSprache !== 'de' && G.__dexwareWoerter && typeof G.__dexwareWoerter === 'object') {
+  aktiv = G.__dexwareSprache;
+  FREMD = G.__dexwareWoerter as Tabelle;
+}
+/** eingestellte Sprache des Seitenaufrufs (inSprache/$deutsch ändern nur vorübergehend) */
+const seite: { s: Sprache; w: Readonly<Tabelle> | null } = { s: aktiv, w: FREMD };
+
+/** Wörterbuch einer Sprache, falls geladen (Seiten-Sprache oder nachgeladen per spracheLaden) */
+function woerterbuch(s: Sprache): Readonly<Tabelle> | null {
+  if (s === 'de') return null;
+  if (s === seite.s) return seite.w;
+  const w = G.__dexwareWb?.[s];
+  return w && typeof w === 'object' ? (w as Tabelle) : null;
+}
+
+/** Ist die Sprache sofort benutzbar (Deutsch, Seiten-Sprache oder schon nachgeladen)? */
+export function spracheBereit(s: Sprache): boolean {
+  return s === 'de' || woerterbuch(s) !== null;
+}
+
+/**
+ * Wörterbuch einer weiteren Sprache nachladen (Nachweise in der Berichtssprache). true = bereit. Ohne Browser, ohne
+ * Datei (Entwicklung ohne Wörterbuch) oder offline ohne abgelegte Datei: false — inSprache bleibt dann bei der Seite.
+ */
+export async function spracheLaden(s: Sprache): Promise<boolean> {
+  if (spracheBereit(s)) return true;
+  const url = G.__dexwareSprachDateien?.[s];
+  if (!url || typeof document === 'undefined') return false;
+  await new Promise<void>((fertig) => {
+    const el = document.createElement('script');
+    el.src = url;
+    el.onload = () => fertig();
+    el.onerror = () => fertig();
+    document.head.appendChild(el);
+  });
+  return spracheBereit(s);
+}
+
+/** Text-Konstanten auf Modulebene (vom Umbau erzeugt, tools/i18n/lib.mjs modulTexteBauen) — bei jedem Sprachwechsel neu */
+const MODUL_TEXTE: Array<() => unknown> = [];
+export function modulText(neu: () => unknown): void {
+  MODUL_TEXTE.push(neu);
+}
+function modulTexteNeu(): void {
+  for (const neu of MODUL_TEXTE) neu();
+}
+
+/**
+ * `baue` vorübergehend in Sprache s ausführen (synchron!) — Texte, Getter-Tabellen, Text-Konstanten der Module und gebiet() folgen s. Ist das
+ * Wörterbuch von s nicht geladen, gilt weiter die eingestellte Sprache. Nicht für async-Funktionen (die Sprache gälte nur
+ * bis zum ersten await) — der Typ verbietet ein Promise als Ergebnis.
+ */
+export function inSprache<T>(s: Sprache, baue: () => T): T extends PromiseLike<unknown> ? never : T {
+  type R = T extends PromiseLike<unknown> ? never : T;
+  const ziel: Sprache = istSprache(s) && spracheBereit(s) ? s : aktiv;
+  if (ziel === aktiv) return baue() as R;
+  const alt = { s: aktiv, w: FREMD };
+  aktiv = ziel;
+  FREMD = woerterbuch(ziel);
+  modulTexteNeu();
+  try {
+    return baue() as R;
+  } finally {
+    aktiv = alt.s;
+    FREMD = alt.w;
+    modulTexteNeu();
   }
+}
+
+/** Gespeicherte Werte: alles darin Deutsch (Platzhalter-Teile, Getter-Tabellen) — auf Deutsch ohne Wirkung. */
+export function deutsch<T>(baue: () => T): T extends PromiseLike<unknown> ? never : T {
+  return inSprache('de', baue);
 }
 
 /** Deutsche Texte eines Teils anmelden (src/i18n/de/<teil>.ts ruft das beim Laden auf). */
@@ -73,9 +147,14 @@ export function registrieren(teil: Readonly<Tabelle>): void {
   for (const k of Object.keys(teil)) DE[k] = teil[k];
 }
 
-/** Eingestellte Sprache (außerhalb von WinterDex und in Node-Tests immer Deutsch). */
+/** Eingestellte Sprache (außerhalb von WinterDex und in Node-Tests immer Deutsch); in inSprache/$deutsch die dortige. */
 export function sprache(): Sprache {
   return aktiv;
+}
+
+/** Sprache des Seitenaufrufs (Oberfläche) — auch innerhalb von inSprache. */
+export function seitenSprache(): Sprache {
+  return seite.s;
 }
 
 const einsetzen = (s: string, werte?: Readonly<Record<string, unknown>>): string =>
@@ -112,7 +191,7 @@ const speicher = (): Storage | null => {
 export function spracheWaehlen(s: Sprache): void {
   if (!istSprache(s)) return;
   speicher()?.setItem(SPRACH_SPEICHER, s);
-  if (s !== aktiv && typeof location !== 'undefined') location.reload();
+  if (s !== seite.s && typeof location !== 'undefined') location.reload();
 }
 
 /**
@@ -128,9 +207,9 @@ export function kontoSprache(meta: unknown): void {
   const alt = sp.getItem(SPRACH_SPEICHER);
   if (alt && !alt.startsWith('konto:')) return; // selbst gewählt hat Vorrang
   if (alt === `konto:${c}`) return;
-  if (!alt && c === aktiv) return; // nichts zu merken (z. B. Deutsch wie bisher)
+  if (!alt && c === seite.s) return; // nichts zu merken (z. B. Deutsch wie bisher)
   sp.setItem(SPRACH_SPEICHER, `konto:${c}`);
-  if (c !== aktiv && typeof location !== 'undefined') location.reload();
+  if (c !== seite.s && typeof location !== 'undefined') location.reload();
 }
 
 /** Namen im umgebauten Code (tools/i18n/umbau.mjs): „t“ ist dort oft schon eine eigene Variable (touren.map((t) => …)). */
@@ -139,11 +218,17 @@ export const $t = t;
 export const $tj = t;
 export const $tDe = tDe;
 export const $gebiet = gebiet;
+export const $deutsch = deutsch;
+export const $sprache = sprache;
+export const $modulText = modulText;
 
 /** Nur für Tests: Sprache und Wörterbuch setzen (im Browser entscheidet index.html). */
 export function spracheFuerTest(s: Sprache, woerter: Readonly<Tabelle> | null): void {
   aktiv = s;
   FREMD = s === 'de' ? null : woerter;
+  seite.s = aktiv;
+  seite.w = FREMD;
+  modulTexteNeu();
 }
 
 /** Alle deutschen Texte (Prüfskripte). */

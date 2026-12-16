@@ -1,3 +1,4 @@
+import { imBericht } from '../../i18n/bericht.ts';
 import { useState } from 'react';
 import { FileDown } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
@@ -68,9 +69,11 @@ export function Report() {
         ]);
         // Wetterverlauf je Einsatz (nur Pro — der Server entscheidet je Einsatz); höchstens 15 s, das PDF entsteht immer
         const wetter = wetterMap(await ladeWetterMitFrist(client, 'operation', ops.map((o) => o.id)));
-        const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;
-        const lagen = lageZeilenAus(lage, property.id, nachweisZone(orgCtx.org.land));
-        return withWatermark(buildReportHtml(orgCtx.org, property, ops, periodLabel, wetter, lagen), pro);
+        return imBericht(orgCtx.org, () => {
+          const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;
+          const lagen = lageZeilenAus(lage, property.id, nachweisZone(orgCtx.org.land));
+          return withWatermark(buildReportHtml(orgCtx.org, property, ops, periodLabel, wetter, lagen), pro);
+        });
       });
       if (!opened) {
         setError(

@@ -4,7 +4,7 @@
 // entscheidet (RPC objekt_loeschen, NACHTRAG-OBJEKT-LOESCHEN-2026-12-11): erst prüfen (ändert nichts), nach der Rückfrage
 // löschen — dabei prüft er unter Sperre noch einmal. Getestet in tests/objekt-loeschen.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export type ObjektLoeschenFehler = 'nicht_angemeldet' | 'kein_objekt' | 'keine_rechte' | 'hat_nachweise' | 'gerade_dort' | 'fehlt' | 'netz' | 'server';
@@ -52,10 +52,14 @@ export async function objektLoeschenRpc(sb: Pick<SupabaseClient, 'rpc'>, id: str
 }
 
 // ------------------------------------------------------------------------------------------------------------ Texte
-export const LOESCHEN_KNOPF = $t('wd.objektLoeschen.objektLoeschen');
+const $LOESCHEN_KNOPF = () => $t('wd.objektLoeschen.objektLoeschen');
+export let LOESCHEN_KNOPF = $LOESCHEN_KNOPF();
+$modulText(() => (LOESCHEN_KNOPF = $LOESCHEN_KNOPF()));
 export const frageText = (name: string) =>
   $t('wd.objektLoeschen.loeschenDasObjektWird', { w: name.trim() || $t('wd.objektLoeschen.objekt') });
-export const BLEIBT_TITEL = $t('wd.objektLoeschen.objektBleibtErhalten');
+const $BLEIBT_TITEL = () => $t('wd.objektLoeschen.objektBleibtErhalten');
+export let BLEIBT_TITEL = $BLEIBT_TITEL();
+$modulText(() => (BLEIBT_TITEL = $BLEIBT_TITEL()));
 export function bleibtText(einsaetze: number, aktiv: boolean): string {
   const rest = aktiv ? $t('wd.objektLoeschen.duKannstEsDeaktivieren') : $t('wd.objektLoeschen.esIstSchonDeaktiviert');
   if (einsaetze > 0)

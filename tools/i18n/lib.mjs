@@ -9,7 +9,17 @@
 //    D  JSX  Text {x} mehr  (x: string/number) → {t('k', { x })}     (nur wenn der Typ-Prüfer string/number sagt)
 //    E  attr="Text"                            → attr={t('k')}
 //    F  'de-DE' als Gebietsschema               → gebiet('de-DE')
+//    M  Markup (HTML/SVG/XML) mit Text          → `<p class="x">${$t('k', { tag1: '<b>' })}</p>` — Tags bleiben im Code
+//       (Literale), ins Wörterbuch kommt nur der Text; Inline-Tags mitten im Satz als Platzhalter {{tagN}};
+//       lang="de" → lang="${$sprache()}" (Sprache des Dokuments = Sprache, in der es gebaut wird)
 //   Gespeicherte Werte (insert/update/upsert/rpc) und technische Zeichenketten bleiben, wie sie sind.
+//   Auf Modulebene: Objekt-Eigenschaft = Text → Getter (get x() { return $t('k'); }) — wird erst beim Lesen übersetzt, so
+//   folgen auch Tabellen wie STATUS_TEXT einer vorübergehend anderen Sprache (inSprache: Nachweise in der Berichtssprache,
+//   $deutsch: gespeicherte Werte immer Deutsch).
+//   Modulebene: const X = <reiner Text mit $t> → const $X = () => …; let X = $X(); $modulText(() => (X = $X())) — der Kern
+//   berechnet solche Konstanten bei jedem Sprachwechsel neu (Importe sehen den neuen Wert).
+//   „speichern“ (Ausnahmen-Datei): ohne Platzhalter $tDe('k'), mit Platzhaltern $deutsch(() => $t('k', {…})) — so sind
+//   auch Teile in den Platzhaltern (Getter, verschachtelte Texte) Deutsch.
 // RÜCKBAU: jeden Aufruf t/tDe('k', …) und gebiet('…') wieder durch den deutschen Text ersetzen; das Ergebnis muss
 //   semantisch (Syntaxbaum: Knotenarten, Namen, Werte) GLEICH dem Stand vor dem Umbau sein → Deutsch zur Laufzeit gleich.
 import { createRequire } from 'node:module';
@@ -118,6 +128,88 @@ export function siehtNachTextAus(s, jsx = false, mitMuster = true) {
     const rein = w.replace(/^[^A-Za-zÄÖÜäöüß]+|[^A-Za-zÄÖÜäöüß]+$/g, '');
     return rein.length >= 2 && (WOERTER.has(rein.toLowerCase()) || UMLAUT.test(rein) || /^[A-ZÄÖÜ][a-zäöüß]+$/.test(rein));
   });
+}
+
+// ------------------------------------------------------------------------------------------------ Markup zerlegen (Form M)
+/** Tags, die mitten im Satz stehen dürfen — im Text als Platzhalter {{tagN}}; alle anderen (auch <br>) trennen Abschnitte. */
+const INLINE_TAGS = new Set(['b', 'strong', 'i', 'em', 'u', 's', 'small', 'sup', 'sub', 'span', 'a', 'code', 'mark', 'abbr', 'q', 'kbd', 'var', 'wbr']);
+/** Enthält der Text Markup (Tags)? */
+export const hatMarkup = (s) => /<[a-zA-Z!/][^<>]*>/.test(s);
+/**
+ * Markup-Text (mit {{platzhaltern}}) in Literal-Teile und Text-Teile zerlegen. Ergebnis: [{ literal }] | [{ text, tags }]
+ * — text mit {{tagN}} für Inline-Tags mitten im Satz, tags = [[name, '<b>'], …]. Leerraum am Rand eines Texts bleibt im
+ * Literal (Übersetzer müssen ihn nicht mitführen). Wird auch auf vorhandene Übersetzungen angewandt (gleiche Zerlegung →
+ * gleiche Teile), deshalb rein und ohne Typ-Prüfer. Excel-Kopf/Fußzeile (<headerFooter>): &amp;P, &amp;N … sind Codes.
+ */
+export function markupZerlegen(de) {
+  const excel = /<(headerFooter|oddFooter|oddHeader)>/.test(de);
+  const re = excel
+    ? /<!--[\s\S]*?-->|<style\b[\s\S]*?<\/style\s*>|<script\b[\s\S]*?<\/script\s*>|<![^<>]*>|<\/?[a-zA-Z][^<>]*>|\{\{\w+\}\}|&amp;[A-Z]/g
+    : /<!--[\s\S]*?-->|<style\b[\s\S]*?<\/style\s*>|<script\b[\s\S]*?<\/script\s*>|<![^<>]*>|<\/?[a-zA-Z][^<>]*>|\{\{\w+\}\}/g;
+  const tok = [];
+  let pos = 0;
+  let m;
+  while ((m = re.exec(de))) {
+    if (m.index > pos) tok.push({ art: 'text', s: de.slice(pos, m.index) });
+    const s = m[0];
+    if (s.startsWith('{{')) tok.push({ art: 'ph', s });
+    else if (s.startsWith('&amp;')) tok.push({ art: 'tag', s, inline: true });
+    else {
+      const n = /^<\/?([a-zA-Z][\w:-]*)/.exec(s)?.[1]?.toLowerCase();
+      tok.push({ art: 'tag', s, inline: !!n && INLINE_TAGS.has(n) });
+    }
+    pos = m.index + s.length;
+  }
+  if (pos < de.length) tok.push({ art: 'text', s: de.slice(pos) });
+  const out = [];
+  const lit = (s) => {
+    if (!s) return;
+    const l = out[out.length - 1];
+    if (l && l.literal !== undefined) l.literal += s;
+    else out.push({ literal: s });
+  };
+  // Abschnitte: getrennt durch Block-Tags (alles außer INLINE_TAGS)
+  let lauf = [];
+  const abschnitt = () => {
+    const r = lauf;
+    lauf = [];
+    const textig = (t) => t.art === 'text' && BUCHSTABE.test(t.s.replace(/&(#\d+|#x[\da-f]+|[a-z]+);/gi, ' '));
+    let a = r.findIndex(textig);
+    let b = r.length - 1 - [...r].reverse().findIndex(textig);
+    if (a < 0) return r.forEach((t) => lit(t.s));
+    while (a > 0 && r[a - 1].art !== 'tag') a--;
+    while (b < r.length - 1 && r[b + 1].art !== 'tag') b++;
+    const teil = r.slice(a, b + 1);
+    let text = '';
+    const tags = [];
+    for (const t of teil) {
+      if (t.art === 'tag') {
+        const n = `tag${tags.length + 1}`;
+        tags.push([n, t.s]);
+        text += `{{${n}}}`;
+      } else text += t.s;
+    }
+    const vorne = /^\s*/.exec(text)[0];
+    const hinten = /\s*$/.exec(text.slice(vorne.length))[0];
+    const kern = text.slice(vorne.length, text.length - hinten.length);
+    const nurText = kern.replace(/\{\{\w+\}\}/g, ' ');
+    r.slice(0, a).forEach((t) => lit(t.s));
+    // zwischen Tags ist Text mit einem Wort (≥ 4 Buchstaben oder großgeschrieben) sichtbarer Text; „km“, „GPS“ bleiben stehen
+    if (siehtNachTextAus(nurText, false, false) || deutschesWortImWert(nurText) || /[A-Za-zÄÖÜäöüß]{4,}|(^|[^A-Za-zÄÖÜäöüß])[A-ZÄÖÜ][a-zäöüß]/.test(nurText)) {
+      lit(vorne);
+      out.push({ text: kern, tags });
+      lit(hinten);
+    } else teil.forEach((t) => lit(t.s));
+    r.slice(b + 1).forEach((t) => lit(t.s));
+  };
+  for (const t of tok) {
+    if (t.art === 'tag' && !t.inline) {
+      abschnitt();
+      lit(t.s);
+    } else lauf.push(t);
+  }
+  abschnitt();
+  return out;
 }
 
 // ------------------------------------------------------------------------------------------------ Zusammenhang (technisch?)
@@ -314,11 +406,6 @@ export function umbauen(sf, opt) {
     neu.push({ key: k, de });
     return k;
   };
-  const fn = (de) => {
-    const f = opt.speichern?.has(de) || opt.speichern?.has(de.trim()) ? '$tDe' : '$t';
-    benutzt.add(f);
-    return f;
-  };
   const ausgenommen = (de) => {
     keyFuer(de);
     return opt.ausnahmen?.has(de) || opt.ausnahmen?.has(de.trim());
@@ -363,17 +450,90 @@ export function umbauen(sf, opt) {
     }
     return out + quelle.slice(pos, b);
   };
+  /** werte: [[name, Ausdruck]] oder [[name, { code }]] (fester Code, z. B. ein Tag als Literal) */
   const aufruf = (de, werte, jsxGruppe = false) => {
     const k = keyFuer(de);
     verwendet.add(k);
-    let f = fn(de);
+    // gespeichert → Deutsch: ohne Platzhalter $tDe, mit Platzhaltern $deutsch(() => $t(…)) (auch die Platzhalter-Teile)
+    const deutsch = !!(opt.speichern?.has(de) || opt.speichern?.has(de.trim()));
+    let f = deutsch && !werte.length ? '$tDe' : '$t';
+    benutzt.add(f);
     // JSX-Text mit Platzhaltern (Form D) heißt $tj — der Rückbau macht daraus wieder Text {Ausdruck} Text
     if (jsxGruppe && werte.length) {
       f = '$tj';
       benutzt.add(f);
     }
-    if (!werte.length) return `${f}('${k}')`;
-    return `${f}('${k}', { ${werte.map(([n, ex]) => (ts.isIdentifier(ex) && ex.text === n ? n : `${n}: ${textMit(ex)}`)).join(', ')} })`;
+    const wert = (n, ex) => (ex && ex.code !== undefined ? `${n}: ${ex.code}` : ts.isIdentifier(ex) && ex.text === n ? n : `${n}: ${textMit(ex)}`);
+    const call = !werte.length ? `${f}('${k}')` : `${f}('${k}', { ${werte.map(([n, ex]) => wert(n, ex)).join(', ')} })`;
+    if (deutsch && werte.length) {
+      benutzt.add('$deutsch');
+      return `$deutsch(() => ${call})`;
+    }
+    return call;
+  };
+
+  // „uebersetzen“: Text (oder {text, in: Name der umgebenden Deklaration}) — erzwingen nur dort
+  const erzwingenHier = (node, text) => {
+    if (!opt.erzwingen?.has(text)) return false;
+    const nur = opt.erzwingen.get(text);
+    if (!nur) return true;
+    for (let a = node.parent; a && !ts.isSourceFile(a); a = a.parent) if (ts.isVariableDeclaration(a) && ts.isIdentifier(a.name) && nur.has(a.name.text)) return true;
+    return false;
+  };
+
+  // Modulebene: Objekt-Eigenschaft = Text → Getter (übersetzt erst beim Lesen; folgt inSprache/$deutsch)
+  const modulEigenschaft = (node) => {
+    const p = node.parent;
+    if (!p || !ts.isPropertyAssignment(p) || p.initializer !== node || !ts.isObjectLiteralExpression(p.parent)) return null;
+    for (let a = p.parent; a && !ts.isSourceFile(a); a = a.parent) if (ts.isFunctionLike(a) || ts.isClassLike(a)) return null;
+    return p;
+  };
+  const einsetzen = (node, bauen) => {
+    const p = modulEigenschaft(node);
+    if (p) edits.push({ start: p.getStart(sf), end: p.getEnd(), bauen: () => `get ${p.name.getText(sf)}() { return ${bauen()}; }` });
+    else edits.push({ start: node.getStart(sf), end: node.getEnd(), bauen });
+  };
+
+  // Form M: Markup (HTML/SVG/XML) — Tags bleiben Literale im Code, nur der Text geht ins Wörterbuch
+  const tplRoh = (s) => s.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${').replace(/\r/g, '\\r').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+  const imTagNamen = (de) => new Set([...de.matchAll(/<[^<>]*>/g)].flatMap((m) => [...m[0].matchAll(/\{\{(\w+)\}\}/g)].map((x) => x[1])));
+  const markupBauen = (de, werte) => {
+    const teile = markupZerlegen(de);
+    const frei = (x) => x.text !== undefined && !(opt.ausnahmen?.has(x.text) || opt.ausnahmen?.has(x.text.trim()));
+    if (!teile.some(frei)) return null;
+    const ex = new Map(werte);
+    const mitTags = (x) => x.tags.reduce((s, [n, tag]) => s.split(`{{${n}}}`).join(tag), x.text);
+    const literal = (s) =>
+      s
+        .split(/(\{\{\w+\}\}|\blang="de")/)
+        .map((teil) => {
+          const m = /^\{\{(\w+)\}\}$/.exec(teil);
+          if (m && ex.has(m[1])) return `\${${textMit(ex.get(m[1]))}}`;
+          if (teil === 'lang="de"') {
+            benutzt.add('$sprache');
+            return 'lang="${$sprache()}"';
+          }
+          return tplRoh(teil);
+        })
+        .join('');
+    const tagCode = (tag) => (/\{\{\w+\}\}/.test(tag) ? `\`${literal(tag)}\`` : jsStr(tag));
+    return () =>
+      '`' +
+      teile
+        .map((x) => {
+          if (x.literal !== undefined) return literal(x.literal);
+          if (!frei(x)) return literal(mitTags(x));
+          const tags = new Map(x.tags);
+          const w = [];
+          for (const m of x.text.matchAll(/\{\{(\w+)\}\}/g)) {
+            if (w.some(([n]) => n === m[1])) continue;
+            if (tags.has(m[1])) w.push([m[1], { code: tagCode(tags.get(m[1])) }]);
+            else if (ex.has(m[1])) w.push([m[1], ex.get(m[1])]);
+          }
+          return `\${${aufruf(x.text, w)}}`;
+        })
+        .join('') +
+      '`';
   };
 
   // --- B/D: JSX-Kinder in Gruppen
@@ -477,11 +637,22 @@ export function umbauen(sf, opt) {
 
     // A: 'Text'
     if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && !(node.parent && (ts.isJsxAttribute(node.parent) || ts.isImportDeclaration(node.parent)))) {
-      const textig = locker.has(node) ? deutschesWortImWert(node.text) : siehtNachTextAus(node.text);
+      // Markup: Text ist, was markupZerlegen als Text erkennt (Wörter zwischen Tags), nicht der ganze String mit Tags
+      // „uebersetzen“ (Ausnahmen-Datei): Text, den die Erkennung nicht als Text sieht (ein Wort wie „Strecken-Nachweis“)
+      const erzwungen = erzwingenHier(node, node.text);
+      const textig = erzwungen || (hatMarkup(node.text) ? markupZerlegen(node.text).some((x) => x.text !== undefined) : locker.has(node) ? deutschesWortImWert(node.text) : siehtNachTextAus(node.text));
       if (textig && !technischerZusammenhang(node) && !/\{\{|\}\}/.test(node.text) && !literalVerlangt(node) && !ausgenommen(node.text)) {
         const de = node.text;
-        edits.push({ start: node.getStart(sf), end: node.getEnd(), bauen: () => aufruf(de, []) });
-        faelle.push({ art: 'A', text: de, zeile: zeileVon(node) });
+        if (hatMarkup(de)) {
+          const bau = markupBauen(de, []);
+          if (bau) {
+            einsetzen(node, bau);
+            faelle.push({ art: 'M', text: de, zeile: zeileVon(node) });
+          }
+        } else {
+          einsetzen(node, () => aufruf(de, []));
+          faelle.push({ art: 'A', text: de, zeile: zeileVon(node) });
+        }
       }
       return;
     }
@@ -492,8 +663,10 @@ export function umbauen(sf, opt) {
       const nurText = statisch.join(' ');
       // technische Muster am ganzen Text mit Platzhaltern prüfen („{{COLS}}, abschnitte“), nicht an den Bruchstücken
       const mitPh = node.head.text + node.templateSpans.map((s) => '{{x}}' + s.literal.text).join('');
-      const textig = locker.has(node) ? deutschesWortImWert(nurText) : siehtNachTextAus(nurText, false, false);
-      if (textig && !technischesMuster(mitPh) && !technischerZusammenhang(node) && !/\{\{|\}\}/.test(nurText)) {
+      // „uebersetzen“: auch Templates, geschrieben mit {{x}} je Platzhalter („{{x}} von {{x}}“)
+      const erzwungen = erzwingenHier(node, mitPh);
+      const textig = erzwungen || (hatMarkup(mitPh) ? markupZerlegen(mitPh).some((x) => x.text !== undefined) : locker.has(node) ? deutschesWortImWert(nurText) : siehtNachTextAus(nurText, false, false));
+      if (textig && (erzwungen || !technischesMuster(mitPh)) && !technischerZusammenhang(node) && !/\{\{|\}\}/.test(nurText)) {
         const namen = new Set();
         const werte = [];
         let de = node.head.text;
@@ -503,15 +676,25 @@ export function umbauen(sf, opt) {
           de += `{{${n}}}${s.literal.text}`;
         }
         if (!literalVerlangt(node) && !ausgenommen(de)) {
-          const vorTexte = [];
-          let bisher = node.head.text;
-          for (const s of node.templateSpans) {
-            vorTexte.push(bisher);
-            bisher += 'x' + s.literal.text;
+          if (hatMarkup(de)) {
+            const bau = markupBauen(de, werte);
+            if (bau) {
+              const imTag = imTagNamen(de);
+              lockerMerken(werte.filter(([n]) => !imTag.has(n)), null);
+              einsetzen(node, bau);
+              faelle.push({ art: 'M', text: de, zeile: zeileVon(node) });
+            }
+          } else {
+            const vorTexte = [];
+            let bisher = node.head.text;
+            for (const s of node.templateSpans) {
+              vorTexte.push(bisher);
+              bisher += 'x' + s.literal.text;
+            }
+            lockerMerken(werte, vorTexte);
+            einsetzen(node, () => aufruf(de, werte));
+            faelle.push({ art: 'C', text: de, zeile: zeileVon(node) });
           }
-          lockerMerken(werte, vorTexte);
-          edits.push({ start: node.getStart(sf), end: node.getEnd(), bauen: () => aufruf(de, werte) });
-          faelle.push({ art: 'C', text: de, zeile: zeileVon(node) });
         }
       }
       // Ausdrücke darin weiter durchsuchen (innere Texte)
@@ -537,14 +720,94 @@ export function umbauen(sf, opt) {
     pos = e.end;
   }
   out += quelle.slice(pos);
-  return { text: out, neu: fertig(), benutzt, faelle, jsxZeichen: jsxZeichen() };
+  const m = modulTexteBauen(out, opt.rel);
+  if (m.n) benutzt.add('$modulText');
+  return { text: m.text, neu: fertig(), benutzt, faelle, jsxZeichen: jsxZeichen() };
+}
+
+// ------------------------------------------------------------------------------------------------ Modul-Texte
+const I18N_TEXT_AUFRUF = new Set(['$t', '$tj', '$gebiet']);
+const REINE_METHODE = new Set(['join', 'trim', 'replace', 'toLowerCase', 'toUpperCase', 'slice', 'concat', 'toFixed', 'toString']);
+/** Reiner Text-Ausdruck mit Übersetzung (ohne Funktionen, new, JSX, fremde Aufrufe) — gefahrlos neu zu berechnen */
+function nurTextAusdruck(init) {
+  let uebersetzt = false;
+  let rein = true;
+  const lauf = (x) => {
+    if (!rein) return;
+    if (ts.isFunctionLike(x) || ts.isNewExpression(x) || ts.isJsxElement(x) || ts.isJsxSelfClosingElement(x) || ts.isJsxFragment(x) || ts.isClassLike(x)) {
+      rein = false;
+      return;
+    }
+    if (ts.isCallExpression(x)) {
+      if (ts.isIdentifier(x.expression) && I18N_TEXT_AUFRUF.has(x.expression.text)) uebersetzt = true;
+      else if (!(ts.isIdentifier(x.expression) && x.expression.text === '$tDe') && !(ts.isPropertyAccessExpression(x.expression) && REINE_METHODE.has(x.expression.name.text))) {
+        rein = false;
+        return;
+      }
+    }
+    ts.forEachChild(x, lauf);
+  };
+  lauf(init);
+  return rein && uebersetzt;
+}
+/**
+ * Modulebene: `const X = <Text mit $t>` wird beim Laden EINMAL berechnet — Nachweise in der Berichtssprache (inSprache)
+ * und gespeicherte Werte ($deutsch) brauchen ihn aber in einer anderen Sprache. Daraus wird
+ *   const $X = (): T => <Text>;  export let X: T = $X();  $modulText(() => (X = $X()));
+ * — der Kern berechnet X bei jedem Sprachwechsel neu (Importe sehen den neuen Wert: ESM-Bindungen sind lebendig).
+ */
+function modulTexteBauen(text, rel) {
+  const sf = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, /x$/.test(rel) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const nl = text.includes('\r\n') ? '\r\n' : '\n';
+  const edits = [];
+  for (const st of sf.statements) {
+    if (!ts.isVariableStatement(st) || !(st.declarationList.flags & ts.NodeFlags.Const) || st.declarationList.declarations.length !== 1) continue;
+    const d = st.declarationList.declarations[0];
+    if (!ts.isIdentifier(d.name) || !d.initializer || !nurTextAusdruck(d.initializer)) continue;
+    const mods = (st.modifiers ?? []).map((m) => m.getText(sf));
+    if (mods.some((m) => m !== 'export')) continue;
+    const x = d.name.text;
+    const typ = d.type ? `: ${d.type.getText(sf)}` : '';
+    const init = d.initializer.getText(sf);
+    const body = ts.isObjectLiteralExpression(d.initializer) ? `(${init})` : init;
+    const exp = mods.length ? 'export ' : '';
+    edits.push({ start: st.getStart(sf), end: st.getEnd(), neu: `const $${x} = ()${typ} => ${body};${nl}${exp}let ${x}${typ} = $${x}();${nl}$modulText(() => (${x} = $${x}()));` });
+  }
+  let out = text;
+  for (const e of edits.reverse()) out = out.slice(0, e.start) + e.neu + out.slice(e.end);
+  return { text: out, n: edits.length };
+}
+/** Rückbau von modulTexteBauen: die drei Anweisungen wieder zu `const X: T = <Text>;` */
+function modulTexteZurueck(text, rel) {
+  if (!text.includes('$modulText(')) return text;
+  const sf = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, /x$/.test(rel) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const st = sf.statements;
+  const edits = [];
+  for (let i = 0; i + 2 < st.length; i++) {
+    const [a, b, c] = [st[i], st[i + 1], st[i + 2]];
+    if (!ts.isVariableStatement(a) || !ts.isVariableStatement(b) || !ts.isExpressionStatement(c)) continue;
+    const da = a.declarationList.declarations[0];
+    const db = b.declarationList.declarations[0];
+    if (!da || !db || !ts.isIdentifier(da.name) || !ts.isIdentifier(db.name) || da.name.text !== '$' + db.name.text) continue;
+    if (!da.initializer || !ts.isArrowFunction(da.initializer) || ts.isBlock(da.initializer.body)) continue;
+    if (!ts.isCallExpression(c.expression) || !ts.isIdentifier(c.expression.expression) || c.expression.expression.text !== '$modulText') continue;
+    let body = da.initializer.body;
+    if (ts.isParenthesizedExpression(body) && ts.isObjectLiteralExpression(body.expression)) body = body.expression;
+    const typ = db.type ? `: ${db.type.getText(sf)}` : '';
+    const exp = (b.modifiers ?? []).some((m) => m.getText(sf) === 'export') ? 'export ' : '';
+    edits.push({ start: a.getStart(sf), end: c.getEnd(), neu: `${exp}const ${db.name.text}${typ} = ${body.getText(sf)};` });
+    i += 2;
+  }
+  let out = text;
+  for (const e of edits.reverse()) out = out.slice(0, e.start) + e.neu + out.slice(e.end);
+  return out;
 }
 
 /** Import-Zeilen für den Kern und den deutschen Teil nach dem letzten Import einfügen */
 export function importeEinfuegen(text, rel, benutzt) {
   const tiefe = rel.replace(/\\/g, '/').split('/').length - 2; // src/x.ts → 0, src/winterdex/x.ts → 1
   const zu = tiefe === 0 ? './i18n/' : '../'.repeat(tiefe) + 'i18n/';
-  const namen = ['$t', '$tj', '$tDe', '$gebiet'].filter((n) => benutzt.has(n));
+  const namen = ['$t', '$tj', '$tDe', '$gebiet', '$deutsch', '$sprache', '$modulText'].filter((n) => benutzt.has(n));
   const zeilen = [];
   if (namen.length) zeilen.push(`import { ${namen.join(', ')} } from '${zu}index.ts';`);
   if (benutzt.has('$t') || benutzt.has('$tj') || benutzt.has('$tDe')) zeilen.push(`import '${zu}de/${teilVon(rel)}.ts';`);
@@ -584,7 +847,22 @@ function zeichenkette(s) {
   return q + esc + q;
 }
 
+const tplRohR = (s) => s.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${').replace(/\r/g, '\\r').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+const I18N_AUFRUF = new Set(['$t', '$tj', '$tDe', '$deutsch', '$sprache']);
+/** Steckt ein Aufruf des Kerns im Ausdruck (erkennt die vom Umbau gebauten Getter)? */
+function enthaeltI18n(n) {
+  let ja = false;
+  const lauf = (x) => {
+    if (ja) return;
+    if (ts.isCallExpression(x) && ts.isIdentifier(x.expression) && I18N_AUFRUF.has(x.expression.text)) ja = true;
+    else ts.forEachChild(x, lauf);
+  };
+  lauf(n);
+  return ja;
+}
+
 export function rueckbauen(text, rel, de, { jsxNatuerlich = false, importeWeg = true, jsxZeichen = {} } = {}) {
+  text = modulTexteZurueck(text, rel);
   const sf = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, /x$/.test(rel) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const edits = [];
   const fehlt = [];
@@ -604,6 +882,26 @@ export function rueckbauen(text, rel, de, { jsxNatuerlich = false, importeWeg = 
       if (text[b] === '\r') b++;
       if (text[b] === '\n') b++;
       edits.push({ start: a, end: b, bauen: () => '' });
+      return;
+    }
+    // $deutsch(() => X) → X (gespeicherte Werte immer Deutsch — auf Deutsch ohne Wirkung)
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === '$deutsch' && node.arguments.length === 1 && ts.isArrowFunction(node.arguments[0]) && !ts.isBlock(node.arguments[0].body)) {
+      const body = node.arguments[0].body;
+      lauf(body);
+      edits.push({ start: node.getStart(sf), end: node.getEnd(), bauen: () => innenText(body) });
+      return;
+    }
+    // $sprache() → 'de' (lang="${$sprache()}" im Markup)
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === '$sprache' && node.arguments.length === 0) {
+      if (imSpan(node)) edits.push({ start: node.getStart(sf) - 2, end: node.getEnd() + 1, bauen: () => 'de' });
+      else edits.push({ start: node.getStart(sf), end: node.getEnd(), bauen: () => "'de'" });
+      return;
+    }
+    // get x() { return $t('k'); } (Modulebene) → x: 'Text'
+    if (ts.isGetAccessorDeclaration(node) && ts.isObjectLiteralExpression(node.parent) && node.body && node.body.statements.length === 1 && ts.isReturnStatement(node.body.statements[0]) && node.body.statements[0].expression && enthaeltI18n(node.body.statements[0].expression)) {
+      const ex = node.body.statements[0].expression;
+      lauf(ex);
+      edits.push({ start: node.getStart(sf), end: node.getEnd(), bauen: () => `${node.name.getText(sf)}: ${innenText(ex)}` });
       return;
     }
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && ['$t', '$tj', '$tDe', '$gebiet'].includes(node.expression.text) && node.arguments.length >= 1 && ts.isStringLiteral(node.arguments[0])) {
@@ -663,6 +961,23 @@ export function rueckbauen(text, rel, de, { jsxNatuerlich = false, importeWeg = 
         });
         return;
       }
+      // in einem Template-Literal (Form M): `…${$t('k', { tag1: '<b>' })}…` → Text direkt ins Template (wie vor dem Umbau)
+      if (imSpan(node)) {
+        edits.push({
+          start: node.getStart(sf) - 2,
+          end: node.getEnd() + 1,
+          bauen: () =>
+            stuecke
+              .map((s) => {
+                if (!s.expr) return tplRohR(s.text);
+                if (ts.isStringLiteral(s.expr) || ts.isNoSubstitutionTemplateLiteral(s.expr)) return tplRohR(s.expr.text);
+                if (ts.isTemplateExpression(s.expr)) return innenText(s.expr).slice(1, -1);
+                return `\${${innenText(s.expr)}}`;
+              })
+              .join(''),
+        });
+        return;
+      }
       // Attribut ohne Platzhalter: attr={$t('k')} → attr="Text" (natürlich, für Quelltext-Tests)
       const attrJsx = node.parent && ts.isJsxExpression(node.parent) && node.parent.parent && ts.isJsxAttribute(node.parent.parent);
       const reinText = stuecke.map((s) => s.text ?? '').join('');
@@ -681,6 +996,12 @@ export function rueckbauen(text, rel, de, { jsxNatuerlich = false, importeWeg = 
       return;
     }
     ts.forEachChild(node, lauf);
+  };
+  /** Ausdruck steht allein in ${…} eines Template-Literals (so schreibt der Umbau Form M) */
+  const imSpan = (node) => {
+    const p = node.parent;
+    if (!p || !ts.isTemplateSpan(p) || p.expression !== node) return false;
+    return text.slice(node.getStart(sf) - 2, node.getStart(sf)) === '${' && text[node.getEnd()] === '}';
   };
   const innenText = (node) => {
     const a = node.getStart(sf);
@@ -730,11 +1051,26 @@ export function semantik(text, rel) {
       return;
     }
     if (ts.isTemplateExpression(node)) {
-      out.push(`TPL${JSON.stringify(node.head.text)}`);
-      for (const sp of node.templateSpans) {
-        s(sp.expression);
-        out.push(`TPL${JSON.stringify(sp.literal.text)}`);
+      // flach: ${'x'} und ${`a${y}b`} gehören zum Text (Form M setzt Text als ${…} ins Template)
+      const teile = [{ text: '' }];
+      const text = (t) => (teile[teile.length - 1].text !== undefined ? (teile[teile.length - 1].text += t) : teile.push({ text: t }));
+      const flach = (tpl) => {
+        text(tpl.head.text);
+        for (const sp of tpl.templateSpans) {
+          const e = sp.expression;
+          if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e)) text(e.text);
+          else if (ts.isTemplateExpression(e)) flach(e);
+          else teile.push({ expr: e });
+          text(sp.literal.text);
+        }
+      };
+      flach(node);
+      if (!teile.some((t) => t.expr)) {
+        out.push(`S${JSON.stringify(teile.map((t) => t.text).join(''))}`);
+        return;
       }
+      for (const t of teile) if (t.expr) s(t.expr);
+      else out.push(`TPL${JSON.stringify(t.text)}`);
       out.push('/TPL');
       return;
     }

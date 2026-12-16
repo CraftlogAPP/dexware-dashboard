@@ -152,6 +152,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "Ulica {{w}}",
  "wd.aussendienst.tour.strassenTour.strasse2": "Ulica {{nr}}",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "Dodatkowa ulica {{w}}",
+ "wd.aussendienst.tour.strassenTour.gefahren": "przejechano",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "przejechana częściowo",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "nieprzejechana",
  "wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer": "nie odśnieżono (wg kierowcy)",

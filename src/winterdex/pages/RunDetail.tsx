@@ -132,7 +132,7 @@ export function RunView({
         }
       }
       const istPro = ladePro ? await ladePro().catch(() => pro) : pro;
-      return withWatermark(await buildRunHtmlMitKarte(org, run, str, { timeZone: tz, wetter }), istPro);
+      return withWatermark(await buildRunHtmlMitKarte(org, run, str, { timeZone: tz, wetter }), istPro, org);
     })
       .then((ok) => {
         if (!ok) setPrintErr($t('wd.pages.RunDetail.dasDruckfensterWurdeBlockiert'));

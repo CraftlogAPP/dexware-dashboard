@@ -152,6 +152,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "Strada {{w}}",
  "wd.aussendienst.tour.strassenTour.strasse2": "Strada {{nr}}",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "Stradă suplimentară {{w}}",
+ "wd.aussendienst.tour.strassenTour.gefahren": "parcurs",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "parcurs parțial",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "neparcurs",
  "wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer": "nedeszăpezit (conform șoferului)",

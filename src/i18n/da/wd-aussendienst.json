@@ -152,6 +152,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "Vej {{w}}",
  "wd.aussendienst.tour.strassenTour.strasse2": "Vej {{nr}}",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "Ekstra vej {{w}}",
+ "wd.aussendienst.tour.strassenTour.gefahren": "kørt",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "delvist kørt",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "ikke kørt",
  "wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer": "ikke ryddet (ifølge chauffør)",

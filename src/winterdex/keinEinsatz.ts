@@ -12,7 +12,7 @@ import { ortsTeile, rpcFehlt, uhrzeit } from './heuteNachtDaten';
 import type { LageZeile } from './report';
 import { dienstName, gradText, HERKUNFT, mmText, warnungWort } from './schadenfallAkte';
 import { ANBIETER } from './wetterQuelle';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export interface KePrognose {
@@ -195,7 +195,7 @@ export function tagesBeginn(jetzt: number, tz: string): number {
   return ortsZeit(z.j, z.mo, z.t, 0, 0, tz);
 }
 
-export const ROLLE_WORT: Record<KeinEinsatz['rolle'], string> = { owner: $t('wd.keinEinsatz.inhaber'), admin: $t('wd.keinEinsatz.verwalter') };
+export const ROLLE_WORT: Record<KeinEinsatz['rolle'], string> = { get owner() { return $t('wd.keinEinsatz.inhaber'); }, get admin() { return $t('wd.keinEinsatz.verwalter'); } };
 /** „M. Berger, Inhaber“ bzw. „Inhaber“ ohne Namen */
 export function werText(k: Pick<KeinEinsatz, 'name' | 'rolle'>): string {
   return k.name ? `${k.name}, ${ROLLE_WORT[k.rolle]}` : ROLLE_WORT[k.rolle];
@@ -219,8 +219,12 @@ export function heuteZeile(liste: readonly KeinEinsatz[], jetzt: number, tz: str
 }
 
 // ---- Nachweis / Akte: graue Zeile ----------------------------------------------------------------------------------
-const GLAETTE: readonly string[] = [$t('wd.keinEinsatz.keineGlaetteVorhergesagt'), $t('wd.keinEinsatz.glaetteMoeglich'), $t('wd.keinEinsatz.glaetteWahrscheinlich'), $t('wd.keinEinsatz.starkeGlaetteEisregen')];
-const ART: readonly string[] = ['trocken', $t('wd.keinEinsatz.regen'), $t('wd.keinEinsatz.schneeregen'), $t('wd.keinEinsatz.schnee'), $t('wd.keinEinsatz.gefrierenderRegen')];
+const $GLAETTE = (): readonly string[] => [$t('wd.keinEinsatz.keineGlaetteVorhergesagt'), $t('wd.keinEinsatz.glaetteMoeglich'), $t('wd.keinEinsatz.glaetteWahrscheinlich'), $t('wd.keinEinsatz.starkeGlaetteEisregen')];
+let GLAETTE: readonly string[] = $GLAETTE();
+$modulText(() => (GLAETTE = $GLAETTE()));
+const $ART = (): readonly string[] => ['trocken', $t('wd.keinEinsatz.regen'), $t('wd.keinEinsatz.schneeregen'), $t('wd.keinEinsatz.schnee'), $t('wd.keinEinsatz.gefrierenderRegen')];
+let ART: readonly string[] = $ART();
+$modulText(() => (ART = $ART()));
 
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -288,7 +292,10 @@ export function giltFuer(k: KeinEinsatz, propertyId: string): boolean {
 /** Graue Tabellenzeile (7 Spalten wie die Einsatz-Tabelle) */
 export function lageZeileHtml(k: KeinEinsatz, propertyId: string, tz: string): string {
   const wetter = lageSaetze(k.lage, propertyId, tz);
-  return $t('wd.keinEinsatz.trClassLageTd', { fmtDate: fmtDate(k.at, tz), fmtTime: fmtTime(k.at, tz), esc: esc(k.entry_hash.slice(0, 12)), esc2: esc(werText(k)), w: k.objekt_id ? $t('wd.keinEinsatz.diesesObjekt') : $t('wd.keinEinsatz.alleObjekte'), w2: k.notiz ? `<div class="small">Notiz: „${esc(k.notiz)}“</div>` : '', w3: wetter.length ? $t('wd.keinEinsatz.divClassSmallIm', { esc: esc(wetter.join(' ')) }) : '' });
+  return `<tr class="lage">
+        <td>${fmtDate(k.at, tz)}<br>${fmtTime(k.at, tz)}<br><span class="small">${$t('wd.keinEinsatz.serverzeit')}</span><br><span class="small mono">${$t('wd.keinEinsatz.pruefcode', { esc: esc(k.entry_hash.slice(0, 12)) })}</span></td>
+        <td colspan="6"><b>${$t('wd.keinEinsatz.keinEinsatzNoetigEinschaetzung', { tag1: '</b>', esc2: esc(werText(k)), w: k.objekt_id ? $t('wd.keinEinsatz.diesesObjekt') : $t('wd.keinEinsatz.alleObjekte'), w2: k.notiz ? `<div class="small">${$t('wd.keinEinsatz.notiz', { esc: esc(k.notiz) })}</div>` : '', w3: wetter.length ? `<div class="small">${$t('wd.keinEinsatz.imSelbenMomentVom', { esc: esc(wetter.join(' ')) })}</div>` : '' })}</td>
+      </tr>`;
 }
 
 /** Zeilen für die Einsatz-Tabelle eines Objekts (nur Einträge, die für das Objekt gelten), älteste zuerst */

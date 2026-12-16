@@ -60,11 +60,10 @@ export function cleanConfirmUrl(): void {
 }
 
 export const CONFIRM_TEXT = {
-  okSignedIn: $t('rahmen.auth.confirmReturn.eMailBestaetigtDu'),
-  okSignIn: $t('rahmen.auth.confirmReturn.eMailBestaetigtMelde'),
+  get okSignedIn() { return $t('rahmen.auth.confirmReturn.eMailBestaetigtDu'); },
+  get okSignIn() { return $t('rahmen.auth.confirmReturn.eMailBestaetigtMelde'); },
   // Im Dashboard gibt es (anders als in den Apps) den Knopf „Bestätigungs-Mail erneut senden“ — er erscheint, sobald
   // die Anmeldung an der noch unbestätigten Adresse scheitert.
-  error:
-    $t('rahmen.auth.confirmReturn.linkAbgelaufenOderSchon'),
-  errorSignedIn: $t('rahmen.auth.confirmReturn.dieserBestaetigungslinkWarAbgela'),
+  get error() { return $t('rahmen.auth.confirmReturn.linkAbgelaufenOderSchon'); },
+  get errorSignedIn() { return $t('rahmen.auth.confirmReturn.dieserBestaetigungslinkWarAbgela'); },
 } as const;

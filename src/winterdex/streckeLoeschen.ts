@@ -5,7 +5,7 @@
 // prüft er unter Sperre noch einmal. Getestet in tests/strecke-loeschen.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { netzFehler, rpcFehlt } from './objektLoeschen';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export type StreckeLoeschenFehler = 'nicht_angemeldet' | 'keine_strecke' | 'keine_rechte' | 'hat_nachweise' | 'fehlt' | 'netz' | 'server';
@@ -49,10 +49,14 @@ export async function streckeLoeschenRpc(sb: Pick<SupabaseClient, 'rpc'>, id: st
 }
 
 // ------------------------------------------------------------------------------------------------------------ Texte
-export const STRECKE_LOESCHEN_KNOPF = $t('wd.streckeLoeschen.streckeLoeschen');
+const $STRECKE_LOESCHEN_KNOPF = () => $t('wd.streckeLoeschen.streckeLoeschen');
+export let STRECKE_LOESCHEN_KNOPF = $STRECKE_LOESCHEN_KNOPF();
+$modulText(() => (STRECKE_LOESCHEN_KNOPF = $STRECKE_LOESCHEN_KNOPF()));
 export const streckeFrageText = (name: string) =>
   $t('wd.streckeLoeschen.loeschenDieStreckeWird', { w: name.trim() || $t('wd.streckeLoeschen.strecke') });
-export const STRECKE_BLEIBT_TITEL = $t('wd.streckeLoeschen.streckeBleibtErhalten');
+const $STRECKE_BLEIBT_TITEL = () => $t('wd.streckeLoeschen.streckeBleibtErhalten');
+export let STRECKE_BLEIBT_TITEL = $STRECKE_BLEIBT_TITEL();
+$modulText(() => (STRECKE_BLEIBT_TITEL = $STRECKE_BLEIBT_TITEL()));
 export function streckeBleibtText(fahrten: number, aktiv: boolean): string {
   const satz = $t('wd.streckeLoeschen.streckenMitFahrtenBleiben', { w: aktiv ? $t('wd.streckeLoeschen.duKannstSiePausieren') : $t('wd.streckeLoeschen.sieIstSchonPausiert') });
   if (fahrten > 0) return $t('wd.streckeLoeschen.aufDieserStreckeGibt', { w: fahrten === 1 ? $t('wd.streckeLoeschen.eineFahrt') : $t('wd.streckeLoeschen.fahrten', { fahrten }), satz });

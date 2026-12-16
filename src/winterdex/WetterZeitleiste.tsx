@@ -22,11 +22,11 @@ import '../i18n/de/wd.ts';
 
 const ART_TEXT: Record<string, string> = {
   trocken: 'trocken',
-  regen: $t('wd.WetterZeitleiste.regen'),
-  schnee: $t('wd.WetterZeitleiste.schnee'),
-  schneeregen: $t('wd.WetterZeitleiste.schneeregen'),
-  eisregen: $t('wd.WetterZeitleiste.gefrierenderRegen'),
-  gefrierend: $t('wd.WetterZeitleiste.gefrierenderRegen'),
+  get regen() { return $t('wd.WetterZeitleiste.regen'); },
+  get schnee() { return $t('wd.WetterZeitleiste.schnee'); },
+  get schneeregen() { return $t('wd.WetterZeitleiste.schneeregen'); },
+  get eisregen() { return $t('wd.WetterZeitleiste.gefrierenderRegen'); },
+  get gefrierend() { return $t('wd.WetterZeitleiste.gefrierenderRegen'); },
 };
 const zahl = (n: number | null | undefined, e = '') => (typeof n === 'number' && Number.isFinite(n) ? `${String(Math.round(n * 10) / 10).replace('.', ',').replace('-', '−')}${e}` : '—');
 
@@ -88,7 +88,7 @@ export function WetterVerlauf({
             <div className="wv-zeitleiste" dangerouslySetInnerHTML={{ __html: zeitleisteSvg(b, tz) }} />
             {belegVermerk(b) && <p className="small muted">{belegVermerk(b)}</p>}
             <p className="small muted">
-              {$tj('wd.WetterZeitleiste.pruefcode', { replace: archivVermerk(b, tz).replace(/ · Prüfcode .*$/, '') })}<span className="mono">{b.entry_hash.slice(0, 12)}</span>
+              {$tj('wd.WetterZeitleiste.pruefcode', { archivVermerk: archivVermerk(b, tz, false) })}<span className="mono">{b.entry_hash.slice(0, 12)}</span>
             </p>
             {pruefen && <VerifyProof id={String(b.id)} hash={b.entry_hash} rpc="verify_wetter_beleg" />}
             <details className="wv-werte">

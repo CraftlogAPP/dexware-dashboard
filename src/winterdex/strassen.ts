@@ -11,7 +11,7 @@
 // bzw. „wird ermittelt“. Reine Rechnung bis auf fetchStrassen — getestet in tests/strassen-verlauf.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { positionZu, type FahrtDaten } from './fahrtZeit';
-import { $t, $gebiet } from '../i18n/index.ts';
+import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export interface StrassenAbschnitt {
@@ -123,9 +123,13 @@ export function strassenFrisch(laden: () => Promise<StrassenStand | null>, ms = 
 // Seit 25.11.2026 ermittelt der Worker JEDE Minute (vorher alle 10 min) → eine neue Fahrt hat ihre Straßen nach 1–3 min.
 // Die Ansicht fragt solange selbst nach (useStrassenNachladen, alle 20 s, höchstens 10 min) — kein Neuladen nötig.
 // Dieselben Texte bekommt die App (WinterDex-App-Runde).
-export const STRASSEN_ERMITTELT = $t('wd.strassen.strassenverlaufWirdErmitteltMeis');
+const $STRASSEN_ERMITTELT = () => $t('wd.strassen.strassenverlaufWirdErmitteltMeis');
+export let STRASSEN_ERMITTELT = $STRASSEN_ERMITTELT();
+$modulText(() => (STRASSEN_ERMITTELT = $STRASSEN_ERMITTELT()));
 /** Neben dem PDF-Knopf, solange der Straßenverlauf noch fehlt (das PDF entsteht trotzdem). */
-export const STRASSEN_PDF_HINWEIS = $t('wd.strassen.strassenverlaufKommtInWenigen');
+const $STRASSEN_PDF_HINWEIS = () => $t('wd.strassen.strassenverlaufKommtInWenigen');
+export let STRASSEN_PDF_HINWEIS = $STRASSEN_PDF_HINWEIS();
+$modulText(() => (STRASSEN_PDF_HINWEIS = $STRASSEN_PDF_HINWEIS()));
 /** Nachfragen, solange „wird ermittelt“: alle 20 s, höchstens 10 Minuten lang. */
 export const STRASSEN_NACHLADEN_MS = 20_000;
 export const STRASSEN_NACHLADEN_MAX_MS = 10 * 60_000;

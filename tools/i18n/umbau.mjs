@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { WURZEL, importeEinfuegen, namensraum, teilVon, ts, umbauen } from './lib.mjs';
+import { handAnwenden, handDateien, handLaden } from './hand.mjs';
 
 const HIER = path.join(WURZEL, 'tools', 'i18n');
 const MANIFEST = path.join(HIER, 'umbau.json');
@@ -21,7 +22,9 @@ const liste = process.argv.includes('--liste');
 const AUS = new Set(manifest.ausgenommen.map((x) => x.datei));
 
 const git = (...a) => execFileSync('git', ['-C', WURZEL, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-const basisText = (rel) => git('show', `${BASIS}:${rel}`);
+// Ausgangsstand + Handänderungen (tools/i18n/hand.json) — davon geht alles aus
+const HAND = handLaden(WURZEL);
+const basisText = (rel) => handAnwenden(rel, git('show', `${BASIS}:${rel}`), HAND);
 
 // --- Dateien: alles unter src/winterdex + was davon (transitiv) aus src/components, src/auth, src/lib geladen wird
 const alleBasis = git('ls-tree', '-r', '--name-only', BASIS, '--', 'src').split('\n').filter((f) => /\.(ts|tsx)$/.test(f) && !/\.d\.ts$/.test(f));
@@ -83,7 +86,7 @@ host.getSourceFile = (p, lang, onErr, neu) => {
 const programm = ts.createProgram(dateien.map(abs), cfg.options, host);
 const checker = programm.getTypeChecker();
 
-// Ausnahmen: tools/i18n/ausnahmen/*.json — { "text": [...], "speichern": [...], "dateien": { "<datei>": { "technisch": [...], "speichern": [...] } } }
+// Ausnahmen: tools/i18n/ausnahmen/*.json — { "text": [...], "speichern": [...], "dateien": { "<datei>": { "technisch": [...], "speichern": [...], "uebersetzen": [...] } } }
 const AUSN_ORDNER = path.join(HIER, 'ausnahmen');
 const ausnDateien = existsSync(AUSN_ORDNER) ? readdirSync(AUSN_ORDNER).filter((f) => f.endsWith('.json')).sort() : [];
 const global = { text: new Set(), speichern: new Set() };
@@ -93,7 +96,9 @@ for (const f of ausnDateien) {
   for (const x of a.text ?? []) global.text.add(x);
   for (const x of a.speichern ?? []) global.speichern.add(x);
   for (const [d, v] of Object.entries(a.dateien ?? {})) {
-    if (!jeDatei.has(d)) jeDatei.set(d, { technisch: new Set(), speichern: new Set() });
+    if (!jeDatei.has(d)) jeDatei.set(d, { technisch: new Set(), speichern: new Set(), uebersetzen: new Map() });
+    // uebersetzen: "Text" (überall in der Datei) oder { "text": "…", "in": ["NAME"] } (nur in dieser Deklaration)
+    for (const x of v.uebersetzen ?? []) jeDatei.get(d).uebersetzen.set(typeof x === 'string' ? x : x.text, typeof x === 'string' ? null : new Set(x.in));
     for (const x of v.technisch ?? []) jeDatei.get(d).technisch.add(x);
     for (const x of v.speichern ?? []) jeDatei.get(d).speichern.add(x);
   }
@@ -116,7 +121,7 @@ for (const rel of dateien) {
   const eigen = jeDatei.get(rel);
   const ausnahmen = new Set([...global.text, ...(eigen?.technisch ?? [])]);
   const speichern = new Set([...global.speichern, ...(eigen?.speichern ?? [])]);
-  const r = umbauen(sf, { rel, checker, ausnahmen, speichern });
+  const r = umbauen(sf, { rel, checker, ausnahmen, speichern, erzwingen: eigen?.uebersetzen });
   zahlen.push([rel, r.neu.length, r.faelle.length, r.benutzt.size]);
   for (const f of r.faelle) alleFaelle.push({ datei: rel, ...f });
   if (!r.neu.length && !r.benutzt.size) continue;
@@ -130,7 +135,7 @@ const vonHand = [];
 if (!liste) {
   for (const z of ZUSAETZE) {
     if (!ausgaben.has(z.datei)) {
-      ausgaben.set(z.datei, git('show', `${BASIS}:${z.datei}`));
+      ausgaben.set(z.datei, basisText(z.datei));
       vonHand.push(z.datei);
     }
     let txt = ausgaben.get(z.datei);
@@ -144,6 +149,12 @@ if (!liste) {
     const pos = letzte ? letzte.getEnd() : 0;
     txt = txt.slice(0, pos) + nl + z.import + txt.slice(pos);
     ausgaben.set(z.datei, txt);
+  }
+  // Handänderungen in Dateien ohne Text: geänderter Ausgangsstand
+  for (const d of handDateien(HAND)) {
+    if (ausgaben.has(d)) continue;
+    ausgaben.set(d, basisText(d));
+    vonHand.push(d);
   }
   for (const [rel, txt] of ausgaben) writeFileSync(path.join(WURZEL, rel), txt);
 }

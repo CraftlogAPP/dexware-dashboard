@@ -455,6 +455,7 @@
  "wd.pages.PropertyImport.uebersprungen": "skipped",
  "wd.pages.PropertyImport.schonVorhanden": "already exists",
  "wd.pages.PropertyImport.doppelt": "duplicate",
+ "wd.pages.PropertyImport.wieZeile": "(same as row {{dupOf}})",
  "wd.pages.PropertyImport.objektlisteWirdGeprueft": " Checking property list …",
  "wd.pages.PropertyImport.standortVonWirdBestimmt": "Determining location {{w}} of {{total}} … ",
  "wd.pages.PropertyImport.nochEtwaS": "about {{left}} s left",
@@ -710,5 +711,6 @@
  "wd.pages.TourEditor.strassenTourSpeichern": "Save street route",
  "wd.pages.TourEditor.abbrechen": "Cancel",
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "Existing drives and proofs stay unchanged — they keep the line as it was then.",
- "wd.pages.TourEditor.gefahrenWirdDieTour": "The route is driven in the app or in the field service browser under “Drives”."
+ "wd.pages.TourEditor.gefahrenWirdDieTour": "The route is driven in the app or in the field service browser under “Drives”.",
+ "wd.pages.TourEditor.openstreetmap": "OpenStreetMap"
 }

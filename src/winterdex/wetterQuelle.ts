@@ -11,7 +11,7 @@
 // Österreich bleibt 'geosphere'. Modellnamen (ICON-D2, ICON-EU, MOSMIX) schickt der Server nie als source (Vertrag
 // WinterDex backend/src/wetter/quelle.ts: nur diese vier Namen). Im Endzustand gibt es Open-Meteo nur noch in alten Datensätzen.
 
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 function esc(s: string): string {
@@ -30,31 +30,31 @@ const CC = '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
  */
 export const ANBIETER: Readonly<Record<WetterAnbieter, { kurz: string; vermerk: string; html: string; karte: string; karteName: string }>> = {
   geosphere: {
-    kurz: $t('wd.wetterQuelle.geosphereAustria'),
-    vermerk: $t('wd.wetterQuelle.datenquelleGeosphereAustriaData'),
-    html: $t('wd.wetterQuelle.datenquelleGeosphereAustriaA', { CC }),
-    karte: $t('wd.wetterQuelle.datenquelleGeosphereAustria'),
-    karteName: $t('wd.wetterQuelle.geosphereAustria'),
+    get kurz() { return $t('wd.wetterQuelle.geosphereAustria'); },
+    get vermerk() { return $t('wd.wetterQuelle.datenquelleGeosphereAustriaData'); },
+    get html() { return `${$t('wd.wetterQuelle.datenquelleGeosphereAustriaData2', { tag1: '<a href="https://data.hub.geosphere.at/">' })}</a> (${CC})`; },
+    get karte() { return $t('wd.wetterQuelle.datenquelleGeosphereAustria'); },
+    get karteName() { return $t('wd.wetterQuelle.geosphereAustria'); },
   },
   dwd: {
-    kurz: $t('wd.wetterQuelle.deutscherWetterdienst'),
-    vermerk: $t('wd.wetterQuelle.datenbasisDeutscherWetterdienstE'),
-    html: $t('wd.wetterQuelle.datenbasisAHrefHttps', { CC }),
-    karte: $t('wd.wetterQuelle.datenbasisDeutscherWetterdienstE2'),
-    karteName: $t('wd.wetterQuelle.deutscherWetterdienstEigeneBerec'),
+    get kurz() { return $t('wd.wetterQuelle.deutscherWetterdienst'); },
+    get vermerk() { return $t('wd.wetterQuelle.datenbasisDeutscherWetterdienstE'); },
+    get html() { return `${$t('wd.wetterQuelle.datenbasisDeutscherWetterdienstE3', { tag1: '<a href="https://opendata.dwd.de/">', tag2: '</a>', CC })}`; },
+    get karte() { return $t('wd.wetterQuelle.datenbasisDeutscherWetterdienstE2'); },
+    get karteName() { return $t('wd.wetterQuelle.deutscherWetterdienstEigeneBerec'); },
   },
   meteoschweiz: {
     kurz: 'MeteoSchweiz',
-    vermerk: $t('wd.wetterQuelle.quelleMeteoschweizCcBy'),
-    html: $t('wd.wetterQuelle.quelleAHrefHttps', { CC }),
-    karte: $t('wd.wetterQuelle.quelleMeteoschweiz'),
+    get vermerk() { return $t('wd.wetterQuelle.quelleMeteoschweizCcBy'); },
+    get html() { return `${$t('wd.wetterQuelle.quelleMeteoschweiz2', { tag1: '<a href="https://opendatadocs.meteoswiss.ch/">' })}</a> (${CC})`; },
+    get karte() { return $t('wd.wetterQuelle.quelleMeteoschweiz'); },
     karteName: 'MeteoSchweiz',
   },
   'open-meteo': {
-    kurz: $t('wd.wetterQuelle.openMeteo'),
-    vermerk: $t('wd.wetterQuelle.wetterdatenOpenMeteoCom'),
-    html: $t('wd.wetterQuelle.wetterdatenAHrefHttps', { CC }),
-    karte: $t('wd.wetterQuelle.wetterdatenOpenMeteoCom2'),
+    get kurz() { return $t('wd.wetterQuelle.openMeteo'); },
+    get vermerk() { return $t('wd.wetterQuelle.wetterdatenOpenMeteoCom'); },
+    get html() { return `${$t('wd.wetterQuelle.wetterdatenOpenMeteoCom3', { tag1: '<a href="https://open-meteo.com/">' })}</a> (${CC})`; },
+    get karte() { return $t('wd.wetterQuelle.wetterdatenOpenMeteoCom2'); },
     karteName: 'Open-Meteo.com',
   },
 };
@@ -72,7 +72,9 @@ export function karteQuelleText(quellen: readonly unknown[] | null | undefined):
 }
 
 /** Zusatz, sobald ein staatlicher Dienst genannt wird (kein Anschein einer Billigung; Wortlaut wie QUELLEN_ZEILE). */
-export const NICHT_BETEILIGT = $t('wd.wetterQuelle.ausgewertetVonWinterdexDie');
+const $NICHT_BETEILIGT = () => $t('wd.wetterQuelle.ausgewertetVonWinterdexDie');
+export let NICHT_BETEILIGT = $NICHT_BETEILIGT();
+$modulText(() => (NICHT_BETEILIGT = $NICHT_BETEILIGT()));
 
 const NAMEN: Readonly<Record<string, WetterAnbieter>> = {
   geosphere: 'geosphere',

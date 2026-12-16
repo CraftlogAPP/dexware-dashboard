@@ -152,6 +152,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "Straat {{w}}",
  "wd.aussendienst.tour.strassenTour.strasse2": "Straat {{nr}}",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "Extra straat {{w}}",
+ "wd.aussendienst.tour.strassenTour.gefahren": "gereden",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "gedeeltelijk gereden",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "niet gereden",
  "wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer": "niet geruimd (volgens bestuurder)",

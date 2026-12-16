@@ -152,6 +152,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "Strada {{w}}",
  "wd.aussendienst.tour.strassenTour.strasse2": "Strada {{nr}}",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "Strada aggiuntiva {{w}}",
+ "wd.aussendienst.tour.strassenTour.gefahren": "percorsi",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "percorsa in parte",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "non percorsa",
  "wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer": "non sgomberata (secondo il conducente)",

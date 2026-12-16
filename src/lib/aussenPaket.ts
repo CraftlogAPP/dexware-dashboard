@@ -54,15 +54,15 @@ export const AUSSEN_PREISE = {
 
 /** Tarif-Texte; die Preise zeigt die Kasse IMMER aus dem RevenueCat-Angebot */
 export const AUSSEN_PLAENE: WebPlan[] = [
-  { pkg: AUSSEN_PAKETE.proJahr, title: $t('rahmen.lib.aussenPaket.jaehrlich'), price: '', per: $t('rahmen.lib.aussenPaket.proJahr'), note: $t('rahmen.lib.aussenPaket.spieldexProBaumdexEin'), best: true, tag: $t('rahmen.lib.aussenPaket.meistGewaehlt') },
-  { pkg: AUSSEN_PAKETE.proMonat, title: $t('rahmen.lib.aussenPaket.monatlich'), price: '', per: $t('rahmen.lib.aussenPaket.proMonat'), note: $t('rahmen.lib.aussenPaket.monatlichKuendbar') },
-  { pkg: AUSSEN_PAKETE.teamJahr, title: $t('rahmen.lib.aussenPaket.jaehrlich'), price: '', per: $t('rahmen.lib.aussenPaket.proJahr'), note: $t('rahmen.lib.aussenPaket.spieldexBis50Mitarbeiter'), best: true },
-  { pkg: AUSSEN_PAKETE.teamMonat, title: $t('rahmen.lib.aussenPaket.monatlich'), price: '', per: $t('rahmen.lib.aussenPaket.proMonat'), note: $t('rahmen.lib.aussenPaket.monatlichKuendbar') },
+  { pkg: AUSSEN_PAKETE.proJahr, get title() { return $t('rahmen.lib.aussenPaket.jaehrlich'); }, price: '', get per() { return $t('rahmen.lib.aussenPaket.proJahr'); }, get note() { return $t('rahmen.lib.aussenPaket.spieldexProBaumdexEin'); }, best: true, get tag() { return $t('rahmen.lib.aussenPaket.meistGewaehlt'); } },
+  { pkg: AUSSEN_PAKETE.proMonat, get title() { return $t('rahmen.lib.aussenPaket.monatlich'); }, price: '', get per() { return $t('rahmen.lib.aussenPaket.proMonat'); }, get note() { return $t('rahmen.lib.aussenPaket.monatlichKuendbar'); } },
+  { pkg: AUSSEN_PAKETE.teamJahr, get title() { return $t('rahmen.lib.aussenPaket.jaehrlich'); }, price: '', get per() { return $t('rahmen.lib.aussenPaket.proJahr'); }, get note() { return $t('rahmen.lib.aussenPaket.spieldexBis50Mitarbeiter'); }, best: true },
+  { pkg: AUSSEN_PAKETE.teamMonat, get title() { return $t('rahmen.lib.aussenPaket.monatlich'); }, price: '', get per() { return $t('rahmen.lib.aussenPaket.proMonat'); }, get note() { return $t('rahmen.lib.aussenPaket.monatlichKuendbar'); } },
 ];
 
 export const AUSSEN_GRUPPEN = [
-  { titel: $t('rahmen.lib.aussenPaket.aussenanlagenPaketPro'), lead: $t('rahmen.lib.aussenPaket.spieldexProBis20'), pakete: [AUSSEN_PAKETE.proJahr, AUSSEN_PAKETE.proMonat] },
-  { titel: $t('rahmen.lib.aussenPaket.aussenanlagenPaketTeam'), lead: $t('rahmen.lib.aussenPaket.spieldexTeamBis50'), pakete: [AUSSEN_PAKETE.teamJahr, AUSSEN_PAKETE.teamMonat] },
+  { get titel() { return $t('rahmen.lib.aussenPaket.aussenanlagenPaketPro'); }, get lead() { return $t('rahmen.lib.aussenPaket.spieldexProBis20'); }, pakete: [AUSSEN_PAKETE.proJahr, AUSSEN_PAKETE.proMonat] },
+  { get titel() { return $t('rahmen.lib.aussenPaket.aussenanlagenPaketTeam'); }, get lead() { return $t('rahmen.lib.aussenPaket.spieldexTeamBis50'); }, pakete: [AUSSEN_PAKETE.teamJahr, AUSSEN_PAKETE.teamMonat] },
 ];
 
 /** Berechtigung, die ein Paket-Kauf freischalten muss (Bestätigung nach dem Kauf) */

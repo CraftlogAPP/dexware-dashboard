@@ -29,12 +29,14 @@ import {
   vorlageLesen,
   type BueroStrasse,
 } from '../tourEditor/tourBau';
-import { $t, $tj } from '../../i18n/index.ts';
+import { $t, $tj, $modulText } from '../../i18n/index.ts';
 import '../../i18n/de/wd-pages.ts';
 
 // gleich wie aussendienst/Karte.tsx und FahrtKarte.tsx
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
+const $ATTRIBUTION = () => `© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">${$t('wd.pages.TourEditor.openstreetmap')}</a>`;
+let ATTRIBUTION = $ATTRIBUTION();
+$modulText(() => (ATTRIBUTION = $ATTRIBUTION()));
 const LAND_MITTE: Record<string, { c: LL; z: number }> = {
   AT: { c: [47.6, 13.8], z: 7 },
   DE: { c: [51.1, 10.4], z: 6 },

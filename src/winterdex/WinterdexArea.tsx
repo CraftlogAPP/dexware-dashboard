@@ -1,3 +1,5 @@
+import { berichtsSpracheVon } from '../i18n/bericht.ts';
+import { spracheLaden } from '../i18n/index.ts';
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { BookOpen, Building2, Car, CreditCard, FileDown, FileSearch, Gift, LayoutDashboard, Link2, MessageSquare, Monitor, Route as RouteIcon, Snowflake, Sprout, Truck, Users } from 'lucide-react';
@@ -108,6 +110,7 @@ export function WinterdexArea({ app }: { app: AppConfig }) {
       }
     >
       <OrgProvider>
+        <BerichtsspracheLaden />
         <OrgGate noOrg={<Onboarding />}>
           {/* Mitteilungs-Center: ein Abruf (meine_mitteilungen) für Glocke, Liste und Box; ohne Nachtrag keine Glocke */}
           <MitteilungenProvider base={`/app/${app.id}`}>
@@ -279,6 +282,16 @@ function useHomeScreenIcon() {
       document.title = beforeTitle;
     };
   }, []);
+}
+
+/** Wörterbuch der Berichtssprache des Betriebs vorab laden — Nachweise entstehen beim Klick synchron (inSprache) */
+function BerichtsspracheLaden() {
+  const { data } = useOrg();
+  const s = data ? berichtsSpracheVon(data.org) : 'de';
+  useEffect(() => {
+    void spracheLaden(s);
+  }, [s]);
+  return null;
 }
 
 function Shell() {

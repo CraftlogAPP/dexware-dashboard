@@ -152,6 +152,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "Rue {{w}}",
  "wd.aussendienst.tour.strassenTour.strasse2": "Rue {{nr}}",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "Rue supplémentaire {{w}}",
+ "wd.aussendienst.tour.strassenTour.gefahren": "parcouru",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "partiellement parcourue",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "non parcourue",
  "wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer": "non déneigée (selon le conducteur)",

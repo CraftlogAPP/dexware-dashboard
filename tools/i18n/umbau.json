@@ -174,11 +174,11 @@
     "src/winterdex/winterdienstPlan.ts"
   ],
   "teile": {
-    "rahmen": 764,
-    "wd": 1447,
-    "wd-aussendienst": 433,
-    "wd-einsatz": 14,
-    "wd-pages": 712,
+    "rahmen": 763,
+    "wd": 1598,
+    "wd-aussendienst": 435,
+    "wd-einsatz": 13,
+    "wd-pages": 714,
     "wd-tourEditor": 9
   },
   "jsxZeichen": {
@@ -274,7 +274,8 @@
     ]
   },
   "vonHand": [
-    "src/App.tsx"
+    "src/App.tsx",
+    "src/winterdex/akteDaten.ts"
   ],
   "kopien": [
     {

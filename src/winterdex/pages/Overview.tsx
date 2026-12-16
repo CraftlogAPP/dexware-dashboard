@@ -34,12 +34,12 @@ interface OverviewData {
 
 /** „Erste Schritte“ für neue Betriebe: Objekte einlesen, App, Team, erster Einsatz */
 const START: ErsteSchritteAdapter = {
-  stock: { what: $t('wd.pages.Overview.objekte'), importTo: 'objekte/import', listTo: 'objekte' },
+  stock: { get what() { return $t('wd.pages.Overview.objekte'); }, importTo: 'objekte/import', listTo: 'objekte' },
   first: {
-    title: $t('wd.pages.Overview.ersterEinsatz'),
-    text: $t('wd.pages.Overview.raeumenUndStreuenIn'),
+    get title() { return $t('wd.pages.Overview.ersterEinsatz'); },
+    get text() { return $t('wd.pages.Overview.raeumenUndStreuenIn'); },
     fieldTo: 'aussendienst',
-    fieldLabel: $t('wd.pages.Overview.aussendienst'),
+    get fieldLabel() { return $t('wd.pages.Overview.aussendienst'); },
   },
   teamTo: 'team',
 };

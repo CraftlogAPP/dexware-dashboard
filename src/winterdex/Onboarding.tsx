@@ -18,9 +18,9 @@ type Land = 'DE' | 'AT' | 'CH';
 const LANDS: Land[] = ['DE', 'AT', 'CH'];
 
 const DUTY_HINTS: Record<Land, string> = {
-  DE: $t('wd.Onboarding.deutschlandVerkehrssicherungspfl'),
-  AT: $t('wd.Onboarding.oesterreich93StvoGehsteige'),
-  CH: $t('wd.Onboarding.schweizWerkeigentuemerhaftungArt'),
+  get DE() { return $t('wd.Onboarding.deutschlandVerkehrssicherungspfl'); },
+  get AT() { return $t('wd.Onboarding.oesterreich93StvoGehsteige'); },
+  get CH() { return $t('wd.Onboarding.schweizWerkeigentuemerhaftungArt'); },
 };
 
 function netText(m: string): string | null {

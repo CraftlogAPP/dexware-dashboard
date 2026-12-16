@@ -20,7 +20,7 @@ import '../i18n/de/rahmen.ts';
 
 export type OnbLand = 'DE' | 'AT' | 'CH';
 
-export const ONB_LAND_LABELS: Record<OnbLand, string> = { DE: $t('rahmen.lib.webOnboarding.deutschland'), AT: $t('rahmen.lib.webOnboarding.oesterreich'), CH: $t('rahmen.lib.webOnboarding.schweiz') };
+export const ONB_LAND_LABELS: Record<OnbLand, string> = { get DE() { return $t('rahmen.lib.webOnboarding.deutschland'); }, get AT() { return $t('rahmen.lib.webOnboarding.oesterreich'); }, get CH() { return $t('rahmen.lib.webOnboarding.schweiz'); } };
 
 export interface OnbField {
   key: string;
@@ -125,14 +125,14 @@ function standard(i: StandardInput): OnbSpec {
 
 const PRUEFDEX: OnbSpec = {
   modes: [$t('rahmen.lib.webOnboarding.eigenerBetrieb'), $t('rahmen.lib.webOnboarding.ichHabeEinenTeam')],
-  intro: $t('rahmen.lib.webOnboarding.legeEinmaligDeinenPruefbetrieb'),
+  get intro() { return $t('rahmen.lib.webOnboarding.legeEinmaligDeinenPruefbetrieb'); },
   fields: [
-    { key: 'name', label: $t('rahmen.lib.webOnboarding.betriebsname'), placeholder: $t('rahmen.lib.webOnboarding.zBElektroMueller'), required: true, maxLength: 120, autoComplete: 'organization' },
-    { key: 'inspector', label: $t('rahmen.lib.webOnboarding.prueferName'), placeholder: $t('rahmen.lib.webOnboarding.vorUndNachname'), maxLength: 120, autoComplete: 'name' },
-    { key: 'qualification', label: $t('rahmen.lib.webOnboarding.qualifikation'), initial: $t('rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3'), maxLength: 160 },
-    { key: 'address', label: $t('rahmen.lib.webOnboarding.adresse'), placeholder: $t('rahmen.lib.webOnboarding.strassePlzOrt'), maxLength: 200, autoComplete: 'street-address' },
+    { key: 'name', get label() { return $t('rahmen.lib.webOnboarding.betriebsname'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.zBElektroMueller'); }, required: true, maxLength: 120, autoComplete: 'organization' },
+    { key: 'inspector', get label() { return $t('rahmen.lib.webOnboarding.prueferName'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.vorUndNachname'); }, maxLength: 120, autoComplete: 'name' },
+    { key: 'qualification', get label() { return $t('rahmen.lib.webOnboarding.qualifikation'); }, get initial() { return $t('rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3'); }, maxLength: 160 },
+    { key: 'address', get label() { return $t('rahmen.lib.webOnboarding.adresse'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.strassePlzOrt'); }, maxLength: 200, autoComplete: 'street-address' },
   ],
-  createButton: $t('rahmen.lib.webOnboarding.betriebAnlegenLoslegen'),
+  get createButton() { return $t('rahmen.lib.webOnboarding.betriebAnlegenLoslegen'); },
   create: (sb, v) =>
     rpc(sb, 'create_org_with_owner', {
       p_name: text(v, 'name'),
@@ -141,10 +141,10 @@ const PRUEFDEX: OnbSpec = {
       p_address: text(v, 'address'),
     }),
   join: {
-    hint: $t('rahmen.lib.webOnboarding.deinBetriebNutztPruefdex'),
+    get hint() { return $t('rahmen.lib.webOnboarding.deinBetriebNutztPruefdex'); },
     label: 'Team-Code *',
     placeholder: 'PD-XXXX-XXXX',
-    button: $t('rahmen.lib.webOnboarding.teamBeitreten'),
+    get button() { return $t('rahmen.lib.webOnboarding.teamBeitreten'); },
     minLength: 6,
     run: redeemInvite,
     errorText: inviteErrorText($t('rahmen.lib.webOnboarding.denInhaber'), $t('rahmen.lib.webOnboarding.unterMehrTeam'), $t('rahmen.lib.webOnboarding.bitteBeimInhaberEinen')),
@@ -154,15 +154,15 @@ const PRUEFDEX: OnbSpec = {
 // ---------------------------------------------------------------- KfzDex (org_member, Einladungscode am Betrieb)
 const KFZDEX: OnbSpec = {
   modes: [$t('rahmen.lib.webOnboarding.neuAnlegen'), $t('rahmen.lib.webOnboarding.mitCodeBeitreten')],
-  intro: $t('rahmen.lib.webOnboarding.legeDeinenBetriebAn'),
-  fields: [{ key: 'name', label: $t('rahmen.lib.webOnboarding.nameDesBetriebs'), placeholder: $t('rahmen.lib.webOnboarding.zBMusterInstallationen'), required: true, maxLength: 120, autoComplete: 'organization' }],
-  createButton: $t('rahmen.lib.webOnboarding.betriebAnlegen'),
+  get intro() { return $t('rahmen.lib.webOnboarding.legeDeinenBetriebAn'); },
+  fields: [{ key: 'name', get label() { return $t('rahmen.lib.webOnboarding.nameDesBetriebs'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.zBMusterInstallationen'); }, required: true, maxLength: 120, autoComplete: 'organization' }],
+  get createButton() { return $t('rahmen.lib.webOnboarding.betriebAnlegen'); },
   create: (sb, v) => rpc(sb, 'create_org_with_membership', { p_name: text(v, 'name') }),
   join: {
-    hint: $t('rahmen.lib.webOnboarding.denCodeFindetDer'),
-    label: $t('rahmen.lib.webOnboarding.einladungscode'),
+    get hint() { return $t('rahmen.lib.webOnboarding.denCodeFindetDer'); },
+    get label() { return $t('rahmen.lib.webOnboarding.einladungscode'); },
     placeholder: 'z. B. K7F3-X2M9-PQ4R',
-    button: $t('rahmen.lib.webOnboarding.beitreten'),
+    get button() { return $t('rahmen.lib.webOnboarding.beitreten'); },
     // Der Server räumt den Code selbst auf (Großschreibung, Bindestriche) und meldet „Ungültiger Einladungscode.“ /
     // „Zu viele Fehlversuche …“ schon auf Deutsch.
     run: (sb, code) => rpc(sb, 'join_org', { p_invite_code: code.trim() }),
@@ -184,15 +184,15 @@ export function parseStaffCount(raw: string): number | null {
 
 const SCHUTZDEX: OnbSpec = {
   modes: [$t('rahmen.lib.webOnboarding.betriebAnlegen'), ''],
-  intro: $t('rahmen.lib.webOnboarding.einmaligDanachKannstDu'),
+  get intro() { return $t('rahmen.lib.webOnboarding.einmaligDanachKannstDu'); },
   fields: [
-    { key: 'name', label: $t('rahmen.lib.webOnboarding.betriebsname'), placeholder: $t('rahmen.lib.webOnboarding.zBMustermannGmbh'), required: true, maxLength: 120, autoComplete: 'organization' },
-    { key: 'branche', label: $t('rahmen.lib.webOnboarding.brancheOptional'), placeholder: $t('rahmen.lib.webOnboarding.zBSanitaerHeizung'), maxLength: 120 },
-    { key: 'count', label: $t('rahmen.lib.webOnboarding.anzahlMitarbeiterOptional'), placeholder: 'z. B. 8', maxLength: 9, numeric: true },
+    { key: 'name', get label() { return $t('rahmen.lib.webOnboarding.betriebsname'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.zBMustermannGmbh'); }, required: true, maxLength: 120, autoComplete: 'organization' },
+    { key: 'branche', get label() { return $t('rahmen.lib.webOnboarding.brancheOptional'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.zBSanitaerHeizung'); }, maxLength: 120 },
+    { key: 'count', get label() { return $t('rahmen.lib.webOnboarding.anzahlMitarbeiterOptional'); }, placeholder: 'z. B. 8', maxLength: 9, numeric: true },
   ],
   lands: ['DE', 'AT', 'CH'],
-  landLabel: $t('rahmen.lib.webOnboarding.land'),
-  createButton: $t('rahmen.lib.webOnboarding.betriebAnlegen'),
+  get landLabel() { return $t('rahmen.lib.webOnboarding.land'); },
+  get createButton() { return $t('rahmen.lib.webOnboarding.betriebAnlegen'); },
   create: async (sb, v, land) => {
     const { data: auth } = await sb.auth.getUser();
     const uid = auth.user?.id;
@@ -213,56 +213,52 @@ const SCHUTZDEX: OnbSpec = {
 export const WEB_ONBOARDING: Record<string, OnbSpec> = {
   leiterdex: standard({
     prefix: 'LD',
-    docs: $t('rahmen.lib.webOnboarding.pruefungen'),
-    namePlaceholder: $t('rahmen.lib.webOnboarding.zBGebaeudeserviceMueller'),
-    landHint: $t('rahmen.lib.webOnboarding.dieDinEn131'),
+    get docs() { return $t('rahmen.lib.webOnboarding.pruefungen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBGebaeudeserviceMueller'); },
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieDinEn131'); },
   }),
   feuerdex: standard({
     prefix: 'FD',
-    docs: $t('rahmen.lib.webOnboarding.pruefungen'),
-    namePlaceholder: $t('rahmen.lib.webOnboarding.zBGebaeudeserviceMueller'),
-    landHint:
-      $t('rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage'),
+    get docs() { return $t('rahmen.lib.webOnboarding.pruefungen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBGebaeudeserviceMueller'); },
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage'); },
   }),
   toredex: standard({
     prefix: 'TD',
-    docs: $t('rahmen.lib.webOnboarding.pruefungen'),
-    namePlaceholder: $t('rahmen.lib.webOnboarding.zBGebaeudeserviceMueller'),
-    landHint:
-      $t('rahmen.lib.webOnboarding.dieWahlSteuertDie'),
+    get docs() { return $t('rahmen.lib.webOnboarding.pruefungen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBGebaeudeserviceMueller'); },
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieWahlSteuertDie'); },
   }),
   gurtdex: standard({
     prefix: 'GD',
-    docs: $t('rahmen.lib.webOnboarding.pruefungen'),
-    namePlaceholder: $t('rahmen.lib.webOnboarding.zBDachdeckereiMueller'),
-    landHint:
-      $t('rahmen.lib.webOnboarding.dieWahlSteuertDie2'),
+    get docs() { return $t('rahmen.lib.webOnboarding.pruefungen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBDachdeckereiMueller'); },
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieWahlSteuertDie2'); },
   }),
   hebedex: standard({
     prefix: 'HD',
-    docs: $t('rahmen.lib.webOnboarding.pruefungen'),
-    namePlaceholder: $t('rahmen.lib.webOnboarding.zBMetallbauMueller'),
+    get docs() { return $t('rahmen.lib.webOnboarding.pruefungen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBMetallbauMueller'); },
     lands: ['DE', 'AT'], // CH bietet die App nicht an (erst nach eigener Rechtsprüfung)
-    landHint:
-      $t('rahmen.lib.webOnboarding.dieWahlSteuertFristen'),
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieWahlSteuertFristen'); },
   }),
   geruestdex: standard({
     prefix: 'GD',
-    docs: $t('rahmen.lib.webOnboarding.pruefungen'),
-    namePlaceholder: $t('rahmen.lib.webOnboarding.zBGeruestbauMueller'),
-    landHint: $t('rahmen.lib.webOnboarding.dieTrbs21211'),
+    get docs() { return $t('rahmen.lib.webOnboarding.pruefungen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBGeruestbauMueller'); },
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieTrbs21211'); },
   }),
   regaldex: standard({
     prefix: 'RD',
-    docs: $t('rahmen.lib.webOnboarding.inspektionen'),
-    namePlaceholder: $t('rahmen.lib.webOnboarding.zBLogistikMueller'),
-    landHint: $t('rahmen.lib.webOnboarding.dieDinEn15635'),
+    get docs() { return $t('rahmen.lib.webOnboarding.inspektionen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBLogistikMueller'); },
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieDinEn15635'); },
   }),
   spieldex: standard({
     prefix: 'SD',
-    docs: $t('rahmen.lib.webOnboarding.kontrollen'),
-    namePlaceholder: $t('rahmen.lib.webOnboarding.zBHausmeisterserviceHuber'),
-    landHint: $t('rahmen.lib.webOnboarding.dieDinEn1176'),
+    get docs() { return $t('rahmen.lib.webOnboarding.kontrollen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBHausmeisterserviceHuber'); },
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieDinEn1176'); },
   }),
   pruefdex: PRUEFDEX,
   kfzdex: KFZDEX,

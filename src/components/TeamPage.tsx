@@ -32,15 +32,15 @@ import '../i18n/de/rahmen.ts';
 
 /** Was beim Inhaber bleibt, wenn er einen Verwalter ernennt (Rückfrage wie die App) */
 const BESTAND: Record<string, string> = {
-  leiterdex: $t('rahmen.components.TeamPage.standorteUndLeitern'),
-  feuerdex: $t('rahmen.components.TeamPage.standorteUndFeuerloescher'),
-  gurtdex: $t('rahmen.components.TeamPage.standorteUndPsaArtikel'),
-  hebedex: $t('rahmen.components.TeamPage.standorteUndTeile'),
-  toredex: $t('rahmen.components.TeamPage.objekteUndTore'),
-  geruestdex: $t('rahmen.components.TeamPage.baustellenUndGerueste'),
-  regaldex: $t('rahmen.components.TeamPage.lagerUndRegale'),
-  spieldex: $t('rahmen.components.TeamPage.spielplaetzeUndGeraete'),
-  winterdex: $t('rahmen.components.TeamPage.objekteUndStornos'),
+  get leiterdex() { return $t('rahmen.components.TeamPage.standorteUndLeitern'); },
+  get feuerdex() { return $t('rahmen.components.TeamPage.standorteUndFeuerloescher'); },
+  get gurtdex() { return $t('rahmen.components.TeamPage.standorteUndPsaArtikel'); },
+  get hebedex() { return $t('rahmen.components.TeamPage.standorteUndTeile'); },
+  get toredex() { return $t('rahmen.components.TeamPage.objekteUndTore'); },
+  get geruestdex() { return $t('rahmen.components.TeamPage.baustellenUndGerueste'); },
+  get regaldex() { return $t('rahmen.components.TeamPage.lagerUndRegale'); },
+  get spieldex() { return $t('rahmen.components.TeamPage.spielplaetzeUndGeraete'); },
+  get winterdex() { return $t('rahmen.components.TeamPage.objekteUndStornos'); },
 };
 
 /** Team-Seite — Mitgliederliste + Beitrittscode; identisch in allen Dex-Apps. */

@@ -9,7 +9,7 @@
 //   • Bereiche („10–15 kg“), mehrere Zahlen, Zahl ohne Einheit, unbekannte Einheit („2 Eimer“) → nicht lesbar.
 // Bewusst ohne Laufzeit-Imports: Node-Tests laden die Datei direkt.
 
-import { $t, $gebiet } from '../i18n/index.ts';
+import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export type StreuEinheit = 'kg' | 'l' | 'g/m²';
@@ -95,7 +95,9 @@ export interface StreuSumme {
   texte: string[];
 }
 
-export const OHNE_STREUMITTEL = $t('wd.streumenge.streumittelNichtAngegeben');
+const $OHNE_STREUMITTEL = () => $t('wd.streumenge.streumittelNichtAngegeben');
+export let OHNE_STREUMITTEL = $OHNE_STREUMITTEL();
+$modulText(() => (OHNE_STREUMITTEL = $OHNE_STREUMITTEL()));
 
 const ART_REIHE: StreuSumme['art'][] = ['kg', 'l', 'g/m²', 'unlesbar', 'ohne'];
 

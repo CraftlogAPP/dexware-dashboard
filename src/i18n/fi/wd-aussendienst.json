@@ -152,6 +152,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "Katu {{w}}",
  "wd.aussendienst.tour.strassenTour.strasse2": "Katu {{nr}}",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "Lisäkatu {{w}}",
+ "wd.aussendienst.tour.strassenTour.gefahren": "ajettu",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "osittain ajettu",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "ajamatta",
  "wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer": "ei aurattu (kuljettajan mukaan)",

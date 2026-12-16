@@ -40,16 +40,18 @@ import { OBJEKTEINSATZ_REGEL, objekteinsaetze, objekteinsatzZahlen } from './obj
 import { STREUMITTEL } from './streumittel';
 import { istLeer, streuGesamt, streuHinweis, streuKurz, streuSummen } from './streumenge';
 import { sheetToCsv } from '../lib/csv';
-import { $t, $gebiet } from '../i18n/index.ts';
+import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export const EXPORT_TZ = 'Europe/Berlin';
 
-export const EXPORT_NOTE =
-  $t('wd.exportLists.arbeitslisteZumAbrechnenUnd');
+const $EXPORT_NOTE = () => $t('wd.exportLists.arbeitslisteZumAbrechnenUnd');
+export let EXPORT_NOTE = $EXPORT_NOTE();
+$modulText(() => (EXPORT_NOTE = $EXPORT_NOTE()));
 
-const TIME_NOTE =
-  $t('wd.exportLists.alleZeitenInOrtszeit');
+const $TIME_NOTE = () => $t('wd.exportLists.alleZeitenInOrtszeit');
+let TIME_NOTE = $TIME_NOTE();
+$modulText(() => (TIME_NOTE = $TIME_NOTE()));
 
 export interface ExportPeriod {
   /** yyyy-mm-dd aus dem Filter (lokale Kalendertage) */
@@ -302,8 +304,8 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
         { header: $t('wd.exportLists.dauerStd'), kind: 'dec2' },
         { header: $t('wd.exportLists.dauerMin'), kind: 'int' },
         { header: $t('wd.exportLists.objekt') },
-        { header: 'Adresse' },
-        { header: 'Auftraggeber' },
+        { header: $t('wd.exportLists.adresse') },
+        { header: $t('wd.exportLists.auftraggeber') },
         { header: $t('wd.exportLists.objekteinsatzNr'), kind: 'int' },
         { header: $t('wd.exportLists.massnahme') },
         ...(mitAusf ? [{ header: $t('wd.exportLists.ausfuehrung') }] : []),
@@ -322,8 +324,8 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       name: 'Je Objekt',
       columns: [
         { header: $t('wd.exportLists.objekt') },
-        { header: 'Adresse' },
-        { header: 'Auftraggeber' },
+        { header: $t('wd.exportLists.adresse') },
+        { header: $t('wd.exportLists.auftraggeber') },
         { header: $t('wd.exportLists.einsaetze'), kind: 'int' },
         { header: $t('wd.exportLists.objekteinsaetze'), kind: 'int' },
         { header: $t('wd.exportLists.davonMitStreuen'), kind: 'int' },
@@ -360,8 +362,8 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       name: 'Streumittel',
       columns: [
         { header: $t('wd.exportLists.objekt') },
-        { header: 'Adresse' },
-        { header: 'Auftraggeber' },
+        { header: $t('wd.exportLists.adresse') },
+        { header: $t('wd.exportLists.auftraggeber') },
         { header: $t('wd.exportLists.streumittel') },
         { header: $t('wd.exportLists.menge'), kind: 'num' },
         { header: $t('wd.exportLists.einheit') },
@@ -443,15 +445,15 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
 // „Je Mitarbeiter“, Summen aus den gerundeten Zeilen; zusammen ergeben sie immer die Stunden der Zeile.
 const ALLE_MASSNAHMEN: OperationAction[] = ['cleared', 'gritted', 'cleared_gritted', 'checked_no_action'];
 const STD_TITEL: Record<OperationAction, string> = {
-  cleared: $t('wd.exportLists.stdGeraeumt'),
-  gritted: $t('wd.exportLists.stdGestreut'),
-  cleared_gritted: $t('wd.exportLists.stdGeraeumtGestreut'),
-  checked_no_action: $t('wd.exportLists.stdKontrolliert'),
+  get cleared() { return $t('wd.exportLists.stdGeraeumt'); },
+  get gritted() { return $t('wd.exportLists.stdGestreut'); },
+  get cleared_gritted() { return $t('wd.exportLists.stdGeraeumtGestreut'); },
+  get checked_no_action() { return $t('wd.exportLists.stdKontrolliert'); },
 };
 type AusfSchluessel = Ausfuehrung | 'ohne';
 type AusfStunden = Record<AusfSchluessel, number>;
 const AUSF_REIHE: AusfSchluessel[] = [...AUSFUEHRUNGEN, 'ohne'];
-const AUSF_TITEL: Record<AusfSchluessel, string> = { ...AUSFUEHRUNG_LABELS, ohne: $t('wd.exportLists.ohneAngabe') };
+const AUSF_TITEL: Record<AusfSchluessel, string> = { ...AUSFUEHRUNG_LABELS, get ohne() { return $t('wd.exportLists.ohneAngabe'); } };
 const AUSF_SPALTEN = AUSF_REIHE.map((a) => ({ header: $t('wd.exportLists.std', { w: AUSF_TITEL[a] }), kind: 'dec2' as const }));
 const ausfStundenLeer = (): AusfStunden => ({ hand: 0, geraet: 0, fahrzeug: 0, ohne: 0 });
 function ausfStundenPlus(s: AusfStunden, ausf: unknown, h: number): void {
@@ -459,16 +461,22 @@ function ausfStundenPlus(s: AusfStunden, ausf: unknown, h: number): void {
   s[k] = round2(s[k] + h);
 }
 const ausfStundenZeile = (s: AusfStunden) => AUSF_REIHE.map((a) => s[a]);
-const OHNE_NAMEN = $t('wd.exportLists.ohneNamen');
+const $OHNE_NAMEN = () => $t('wd.exportLists.ohneNamen');
+let OHNE_NAMEN = $OHNE_NAMEN();
+$modulText(() => (OHNE_NAMEN = $OHNE_NAMEN()));
 
-const AUSF_NOTE =
-  $t('wd.exportLists.stundenHandGeraetFahrzeug');
-const OP_TIME_NOTE =
-  $t('wd.exportLists.alleZeitenInOrtszeit2');
-const AUFRUNDEN_NOTE =
-  $t('wd.exportLists.aufrundenAufAngefangene5');
-const STREU_NOTE =
-  $t('wd.exportLists.blattStreumittelMengenJe');
+const $AUSF_NOTE = () => $t('wd.exportLists.stundenHandGeraetFahrzeug');
+let AUSF_NOTE = $AUSF_NOTE();
+$modulText(() => (AUSF_NOTE = $AUSF_NOTE()));
+const $OP_TIME_NOTE = () => $t('wd.exportLists.alleZeitenInOrtszeit2');
+let OP_TIME_NOTE = $OP_TIME_NOTE();
+$modulText(() => (OP_TIME_NOTE = $OP_TIME_NOTE()));
+const $AUFRUNDEN_NOTE = () => $t('wd.exportLists.aufrundenAufAngefangene5');
+let AUFRUNDEN_NOTE = $AUFRUNDEN_NOTE();
+$modulText(() => (AUFRUNDEN_NOTE = $AUFRUNDEN_NOTE()));
+const $STREU_NOTE = () => $t('wd.exportLists.blattStreumittelMengenJe');
+let STREU_NOTE = $STREU_NOTE();
+$modulText(() => (STREU_NOTE = $STREU_NOTE()));
 
 /**
  * Einzelliste (Blatt „Einsätze“) als CSV: Semikolon, UTF-8 mit BOM, Dezimalkomma, Datum TT.MM.JJJJ, Zeiten in Ortszeit
@@ -491,7 +499,9 @@ export interface RunExportInput {
   wetter?: Map<string, WetterInfo> | null;
 }
 
-const FREE_RUN = $t('wd.exportLists.freieFahrtOhneVorlage');
+const $FREE_RUN = () => $t('wd.exportLists.freieFahrtOhneVorlage');
+let FREE_RUN = $FREE_RUN();
+$modulText(() => (FREE_RUN = $FREE_RUN()));
 const km = (m: number | null | undefined) => (m == null || !Number.isFinite(m) ? null : Math.round(m / 10) / 100);
 
 function runFlags(r: RunMeta): string | null {
@@ -668,19 +678,19 @@ export function propertySheets(org: Org, properties: Property[]): XlsxSheet[] {
     {
       name: 'Objekte',
       columns: [
-        { header: 'Name' },
-        { header: 'Adresse' },
-        { header: 'Auftraggeber' },
-        { header: 'Kontakt' },
-        { header: 'Flächen' },
-        { header: 'Notizen' },
-        { header: 'Pflichtzeiten Mo–Fr' },
-        { header: 'Pflichtzeiten Sa' },
-        { header: 'Pflichtzeiten So/Feiertag' },
-        { header: 'Status' },
-        { header: 'Breitengrad', width: 12 },
-        { header: 'Längengrad', width: 12 },
-        { header: 'Angelegt am', kind: 'date' },
+        { header: $t('wd.exportLists.name') },
+        { header: $t('wd.exportLists.adresse') },
+        { header: $t('wd.exportLists.auftraggeber') },
+        { header: $t('wd.exportLists.kontakt') },
+        { header: $t('wd.exportLists.flaechen') },
+        { header: $t('wd.exportLists.notizen') },
+        { header: $t('wd.exportLists.pflichtzeitenMoFr') },
+        { header: $t('wd.exportLists.pflichtzeitenSa') },
+        { header: $t('wd.exportLists.pflichtzeitenSoFeiertag') },
+        { header: $t('wd.exportLists.status') },
+        { header: $t('wd.exportLists.breitengrad'), width: 12 },
+        { header: $t('wd.exportLists.laengengrad'), width: 12 },
+        { header: $t('wd.exportLists.angelegtAm'), kind: 'date' },
       ],
       rows: list.map((p) => [
         p.name,

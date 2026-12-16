@@ -5,6 +5,7 @@
 // Darunter (seit 15.12.2026): „Nachweis automatisch per Mail“ (AuftraggeberBerichtTeil.tsx) — dieselbe Einstellung wie in
 // der App, damit das Büro sie ohne App-Bau nutzen kann.
 
+import { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Copy, ExternalLink, Link2, Mail, RefreshCw, XCircle } from 'lucide-react';
@@ -43,18 +44,21 @@ export function KundenLinkKarte({ property, ops }: { property: Property; ops?: r
   const api = useMemo<KundenLinkApi>(() => ({ ...kundenLinkApi(client), pro: () => fetchOrgPro(client) }), [client]);
   const bApi = useMemo(() => berichtApi(client), [client]);
   if (!darf) return null;
-  return <KundenLinkKarteInhalt property={property} betrieb={org?.org.name ?? ''} api={api} bericht={{ api: bApi, ops, zone: nachweisZone(org?.org.land) }} />;
+  return <KundenLinkKarteInhalt property={property} betrieb={org?.org.name ?? ''} betriebOrg={org?.org ?? null} api={api} bericht={{ api: bApi, ops, zone: nachweisZone(org?.org.land) }} />;
 }
 
 /** Inhalt ohne Anmeldung/Betrieb aus dem Kontext — auch für die Vorschau mit Beispieldaten (src/dev/KundenLinkVorschau.tsx). */
 export function KundenLinkKarteInhalt({
   property,
   betrieb,
+  betriebOrg = null,
   api,
   bericht,
 }: {
   property: Pick<Property, 'id' | 'name' | 'customer_contact'> & { address?: string | null };
   betrieb: string;
+  /** Land/Berichtssprache des Betriebs: Begleittext in dieser Sprache (ohne: Deutsch wie bisher) */
+  betriebOrg?: BerichtsBetrieb | null;
   api: KundenLinkApi;
   /** „Nachweis automatisch per Mail“ (Server-Aufrufe, Einsätze für die Vorschau, Zeitzone des Betriebs) */
   bericht?: { api: BerichtApi; ops?: readonly VorschauEinsatz[]; zone: string };
@@ -140,7 +144,7 @@ export function KundenLinkKarteInhalt({
             <button className="btn small" disabled={busy} onClick={() => void kopiereLink(link)}>
               <Copy className="i" aria-hidden />{$t('wd.KundenLinkKarte.linkKopieren')}
             </button>
-            <a className="btn ghost small" href={kundenLinkMailto(property.name, betrieb, link.token, an)}>
+            <a className="btn ghost small" href={imBericht(betriebOrg, () => kundenLinkMailto(property.name, betrieb, link.token, an))}>
               <Mail className="i" aria-hidden />{$t('wd.KundenLinkKarte.perEMailSenden')}
             </a>
             <a className="btn ghost small" href={kundenLinkUrl(link.token)} target="_blank" rel="noopener noreferrer" title={$t('wd.KundenLinkKarte.oeffnetDieSeiteSo')}>

@@ -152,6 +152,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "Ulice {{w}}",
  "wd.aussendienst.tour.strassenTour.strasse2": "Ulice {{nr}}",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "Ulice navíc {{w}}",
+ "wd.aussendienst.tour.strassenTour.gefahren": "ujeto",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "částečně projeto",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "neprojeto",
  "wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer": "neodklizeno (podle řidiče)",

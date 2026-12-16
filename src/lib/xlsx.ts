@@ -211,7 +211,7 @@ function sheetXml(sh: XlsxSheet, first: boolean, timeZone: string): string {
     (table && sh.columns.length ? `<autoFilter ref="A1:${colName(sh.columns.length - 1)}${Math.max(1, lastRow)}"/>` : '') +
     '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>' +
     `<pageSetup paperSize="9" orientation="${landscape ? 'landscape' : 'portrait'}" fitToWidth="1" fitToHeight="0"/>` +
-    $t('rahmen.lib.xlsx.headerfooterOddfooterAmpL') +
+    `<headerFooter><oddFooter>&amp;L&amp;A&amp;R${$t('rahmen.lib.xlsx.seiteVon', { tag1: '&amp;P' })} &amp;N</oddFooter></headerFooter>` +
     '</worksheet>'
   );
 }

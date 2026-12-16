@@ -5,7 +5,6 @@ import { registrieren } from '../index.ts';
 registrieren({
   // src/winterdex/einsatz/amount.ts
   'wd.einsatz.amount.liter': 'Liter',
-  'wd.einsatz.amount.splitt': 'Splitt',
   // src/winterdex/einsatz/backend.ts
   'wd.einsatz.backend.timeoutZeitueberschreitung': 'timeout (Zeitüberschreitung)',
   // src/winterdex/einsatz/context.tsx

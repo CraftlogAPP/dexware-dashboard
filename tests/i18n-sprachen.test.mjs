@@ -1,5 +1,6 @@
 // SPRACHEN im WinterDex-Bereich des Dashboards (Mehrsprachigkeit, 16.12.2026). Ohne Browser und ohne Netz.
-//   [1] Wörterbücher: Englisch hat GENAU die deutschen Schlüssel; die übrigen Sprachen nur deutsche Schlüssel (Rest englisch).
+//   [1] Wörterbücher: Englisch hat GENAU die deutschen Schlüssel; die übrigen Sprachen nur deutsche Schlüssel (Rest englisch);
+//       kein Markup/keine Technik darin (Tags als {{tagN}}, lang="…" aus der Sprache).
 //       Je Text: keine fremden Platzhalter, Markup (Tags + Platzhalter darin) gleich, Leerraum am Rand gleich, keine
 //       stärkeren Aussagen als im Deutschen („guaranteed“, „legally binding“ …).
 //   [2] index.html-Skript (vite.config.ts „dex-sprache“): Deutsch lädt nichts; WinterDex mit englischem Browser in New York
@@ -35,6 +36,13 @@ const ANSPRUCH = /legally binding|court-?proof|guarantee(?!s? not)|certified|com
 const ANSPRUCH_DE = /rechtssicher|gerichtsfest|garant|gewähr|zertifiz|manipulationssicher|rechtskonform/i;
 const EN = lies('en');
 check('Englisch: genau die deutschen Schlüssel', Object.keys(EN).length === Object.keys(DE).length && Object.keys(DE).every((k) => typeof EN[k] === 'string'), Object.keys(DE).filter((k) => typeof EN[k] !== 'string').slice(0, 10));
+// Prüfbericht B/E: Markup, Sprach-Attribut, Kopfzeilen und Spaltenlisten stehen im Code (Tags als {{tagN}}), nie im Wörterbuch
+const TECHNIK = /<\/?[a-zA-Z][^<>]*>|<!|\blang=|Bearer |<\?xml|font-size|text-anchor|\bselect\(/;
+{
+  const treffer = [];
+  for (const s of ['de', ...sprachen]) for (const [k, v] of Object.entries(s === 'de' ? DE : lies(s))) if (TECHNIK.test(v)) treffer.push(`${s} ${k}: ${v.slice(0, 80)}`);
+  check('kein Markup/Technik in den Wörterbüchern (Tags als {{tagN}}, lang aus der Sprache)', treffer.length === 0, treffer.slice(0, 8));
+}
 for (const s of sprachen) {
   const L = lies(s);
   const fremd = Object.keys(L).filter((k) => !(k in DE));
@@ -70,7 +78,7 @@ console.log('\n[2] index.html: Sprache entscheiden, Wörterbuch laden');
     const win = { location: { pathname: pfad, search: suche }, navigator: { languages: browser, language: browser[0] }, localStorage: { getItem: () => gespeichert }, document: doc };
     const ctx = vm.createContext({ ...win, window: win, Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: zone }) }) } });
     vm.runInContext(skript, ctx);
-    return { gewollt: win.__dexwareSpracheGewollt, geschrieben, lang: doc.documentElement.lang };
+    return { gewollt: win.__dexwareSpracheGewollt, geschrieben, lang: doc.documentElement.lang, datei: win.__dexwareSprachDateien };
   };
   const de = lauf({ pfad: '/app/winterdex', browser: ['de-AT', 'de'], zone: 'Europe/Vienna' });
   check('Deutsch (Wien, deutscher Browser): nichts geladen, lang bleibt de', de.gewollt === 'de' && de.geschrieben.length === 0 && de.lang === 'de');
@@ -86,11 +94,16 @@ console.log('\n[2] index.html: Sprache entscheiden, Wörterbuch laden');
   const wahl = lauf({ pfad: '/app/winterdex', gespeichert: 'de', browser: ['en-US'], zone: 'America/New_York' });
   check('selbst gewählt Deutsch: nichts geladen', wahl.gewollt === 'de' && wahl.geschrieben.length === 0);
   // Wörterbuch-Datei ausführen
-  const fenster = {};
+  const fenster = { __dexwareSpracheGewollt: 'en' };
   vm.runInContext(dateien.get(enDatei), vm.createContext({ window: fenster }));
-  check('Wörterbuch-Datei setzt Sprache und alle Schlüssel', fenster.__dexwareSprache === 'en' && Object.keys(fenster.__dexwareWoerter).length === Object.keys(DE).length);
+  check('Wörterbuch-Datei setzt Sprache und alle Schlüssel', fenster.__dexwareSprache === 'en' && Object.keys(fenster.__dexwareWoerter).length === Object.keys(DE).length && fenster.__dexwareWb.en === fenster.__dexwareWoerter);
+  check('Skript nennt die Wörterbuch-Dateien (Nachladen für die Berichtssprache)', en.datei?.en === enDatei && Object.keys(en.datei ?? {}).length === sprachen.length);
+  // nachgeladen für Nachweise in der Berichtssprache (Seite deutsch): meldet sich nur an, Sprache der Seite bleibt
+  const nach = { __dexwareSpracheGewollt: 'de' };
+  vm.runInContext(dateien.get(enDatei), vm.createContext({ window: nach }));
+  check('nachgeladen (Seite deutsch): nur angemeldet, Seite bleibt deutsch', nach.__dexwareSprache === undefined && nach.__dexwareWoerter === undefined && Object.keys(nach.__dexwareWb.en).length === Object.keys(DE).length);
   const fiDatei = [...dateien.keys()].find((f) => f.includes('/sprache-fi-'));
-  const fiF = {};
+  const fiF = { __dexwareSpracheGewollt: 'fi' };
   vm.runInContext(dateien.get(fiDatei), vm.createContext({ window: fiF }));
   const FI = lies('fi');
   const beispiel = Object.keys(FI)[0];

@@ -254,7 +254,7 @@ export interface Mitglied {
   name: string;
   rolle: 'owner' | 'admin' | 'worker';
 }
-const ROLLE_NAME: Record<Mitglied['rolle'], string> = { owner: $t('wd.einsatzDaten.inhaber'), admin: $t('wd.einsatzDaten.verwalter'), worker: $t('wd.einsatzDaten.mitarbeiter') };
+const ROLLE_NAME: Record<Mitglied['rolle'], string> = { get owner() { return $t('wd.einsatzDaten.inhaber'); }, get admin() { return $t('wd.einsatzDaten.verwalter'); }, get worker() { return $t('wd.einsatzDaten.mitarbeiter'); } };
 /** Mitglieder mit Anzeigenamen (team_namen + E-Mail aus list_members, nur Inhaber/Verwalter) */
 export async function teamMitglieder(sb: SupabaseClient, org: string): Promise<Ergebnis<Mitglied[]>> {
   const r = await rpc(sb, 'team_namen', { p_org: org });

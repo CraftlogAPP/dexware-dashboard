@@ -1,0 +1,94 @@
+// Spaltenköpfe aller Sprachen → deutscher Spaltenkopf (Mehrsprachigkeit Dashboard, Prüfbericht C13). Vorlage und Export
+// der Objektliste tragen die Überschriften in der Sprache der Oberfläche; der Import erkennt sie über diese Tabelle in
+// jeder Sprache wieder. Quelle: die Überschriften der Vorlage (TEMPLATE_HEADER), des Objektlisten-Exports (propertySheets)
+// und die Feldnamen der Zuordnung (FIELDS) — deutsch gelesen, dazu ihre Übersetzungen aus den Wörterbüchern (Teile
+// wd.importObjects.* / wd.exportLists.*); nur, was die deutsche Erkennung (guessMapping) einem Feld zuordnet. Sprachen ohne
+// eigene Übersetzung zeigen Englisch.
+//   node tools/i18n/spalten.mjs            → schreibt src/i18n/spalten-tabelle.ts
+//   node tools/i18n/spalten.mjs --pruefen  → schreibt nichts, Ausgang 1, wenn die Tabelle nicht aktuell ist
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { deutschLaden } from './lib.mjs';
+
+const HIER = path.dirname(fileURLToPath(import.meta.url));
+const W = path.join(HIER, '..', '..');
+const I18N = path.join(W, 'src/i18n');
+const ZIEL = path.join(I18N, 'spalten-tabelle.ts');
+
+registerHooks({
+  resolve(spec, ctx, next) {
+    try {
+      return next(spec, ctx);
+    } catch (e) {
+      if (/^\.\.?\//.test(spec) && !/\.[a-z]+$/i.test(spec)) return next(`${spec}.ts`, ctx);
+      throw e;
+    }
+  },
+});
+globalThis.window = globalThis.window ?? { addEventListener() {}, removeEventListener() {}, dispatchEvent() {} };
+
+const teile = readdirSync(path.join(I18N, 'de')).filter((f) => f.endsWith('.ts')).map((f) => f.replace(/\.ts$/, ''));
+const DE = deutschLaden(teile.map((t) => path.join(I18N, 'de', `${t}.ts`)));
+const lies = (s) =>
+  Object.assign(
+    {},
+    ...teile.map((t) => {
+      try {
+        return JSON.parse(readFileSync(path.join(I18N, s, `${t}.json`), 'utf8'));
+      } catch {
+        return {};
+      }
+    }),
+  );
+const sprachen = readdirSync(I18N, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && /^[a-z]{2}$/.test(d.name) && d.name !== 'de')
+  .map((d) => d.name)
+  .sort();
+// Erkennung NUR deutsch: die bisherige Tabelle leeren (sonst erkennt sie sich selbst)
+const { SPALTEN_AUF_DEUTSCH } = await import(pathToFileURL(path.join(I18N, 'spalten-tabelle.ts')).href);
+for (const k of Object.keys(SPALTEN_AUF_DEUTSCH)) delete SPALTEN_AUF_DEUTSCH[k];
+const { guessMapping, TEMPLATE_HEADER, FIELDS } = await import(pathToFileURL(path.join(W, 'src/winterdex/importObjects.ts')).href);
+const { propertySheets } = await import(pathToFileURL(path.join(W, 'src/winterdex/exportLists.ts')).href);
+const { kopfForm } = await import(pathToFileURL(path.join(I18N, 'spalten.ts')).href);
+
+/** Feld, dem die deutsche Erkennung die Überschrift zuordnet (oder null) */
+const feldVon = (kopf) => Object.keys(guessMapping([kopf]))[0] ?? null;
+
+const EN = lies('en');
+const tabelle = new Map(); // Form → { de, feld }
+const streit = new Set();
+const koepfe = new Set([...TEMPLATE_HEADER, ...propertySheets({}, [])[0].columns.map((c) => c.header), ...FIELDS.map((f) => f.label)]);
+const quellen = Object.keys(DE).filter((k) => /^wd\.(importObjects|exportLists)\./.test(k) && koepfe.has(DE[k]));
+let kopfZahl = 0;
+for (const k of quellen) {
+  const de = DE[k];
+  const feld = feldVon(de);
+  if (!feld) continue;
+  kopfZahl++;
+  for (const s of sprachen) {
+    const t = lies(s)[k] ?? EN[k];
+    if (typeof t !== 'string') continue;
+    const f = kopfForm(t);
+    if (!f || feldVon(t) === feld) continue; // erkennt die deutsche Erkennung schon richtig
+    const da = tabelle.get(f);
+    if (da && da.feld !== feld) streit.add(f);
+    else if (!da) tabelle.set(f, { de, feld });
+  }
+}
+for (const f of streit) tabelle.delete(f);
+const eintraege = [...tabelle.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+const text =
+  `// ERZEUGT von tools/i18n/spalten.mjs — NICHT VON HAND ÄNDERN.\n` +
+  `// Spaltenkopf (Vergleichsform kopfForm, alle Sprachen) → deutscher Spaltenkopf; ${kopfZahl} deutsche Überschriften, ${sprachen.length} Sprachen.\n` +
+  `export const SPALTEN_AUF_DEUTSCH: Readonly<Record<string, string>> = {\n` +
+  eintraege.map(([f, { de }]) => `  ${JSON.stringify(f)}: ${JSON.stringify(de)},\n`).join('') +
+  `};\n`;
+if (process.argv.includes('--pruefen')) {
+  const alt = readFileSync(ZIEL, 'utf8').replace(/\r\n/g, '\n');
+  console.log(alt === text ? 'spalten-tabelle.ts aktuell' : 'spalten-tabelle.ts VERALTET — node tools/i18n/spalten.mjs');
+  process.exit(alt === text ? 0 : 1);
+}
+writeFileSync(ZIEL, text);
+console.log(`${eintraege.length} Spaltenköpfe (${kopfZahl} deutsche, ${sprachen.length} Sprachen)${streit.size ? `; mehrdeutig, weggelassen: ${[...streit].join(', ')}` : ''}`);

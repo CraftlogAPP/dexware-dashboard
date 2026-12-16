@@ -14,17 +14,17 @@ import '../../i18n/de/wd-pages.ts';
 
 const KACHEL: Record<BrueckenApp, { titel: string; text: string; zusatz?: string }> = {
   objektdex: {
-    titel: $t('wd.pages.NachDemWinter.hausbetreuungGruenpflegeReinigun'),
-    text: $t('wd.pages.NachDemWinter.leistungenMitTurnusAbhaken'),
+    get titel() { return $t('wd.pages.NachDemWinter.hausbetreuungGruenpflegeReinigun'); },
+    get text() { return $t('wd.pages.NachDemWinter.leistungenMitTurnusAbhaken'); },
   },
   spieldex: {
-    titel: $t('wd.pages.NachDemWinter.spielplaetzeKontrollieren'),
-    text: $t('wd.pages.NachDemWinter.sichtFunktionsUndJahreskontrolle'),
+    get titel() { return $t('wd.pages.NachDemWinter.spielplaetzeKontrollieren'); },
+    get text() { return $t('wd.pages.NachDemWinter.sichtFunktionsUndJahreskontrolle'); },
   },
   baumdex: {
-    titel: $t('wd.pages.NachDemWinter.baeumeKontrollieren'),
-    text: $t('wd.pages.NachDemWinter.baumkatasterMitKarteFristen'),
-    zusatz: $t('wd.pages.NachDemWinter.t14TageKostenlosTesten'),
+    get titel() { return $t('wd.pages.NachDemWinter.baeumeKontrollieren'); },
+    get text() { return $t('wd.pages.NachDemWinter.baumkatasterMitKarteFristen'); },
+    get zusatz() { return $t('wd.pages.NachDemWinter.t14TageKostenlosTesten'); },
   },
 };
 

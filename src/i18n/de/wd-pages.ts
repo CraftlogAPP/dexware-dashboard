@@ -471,6 +471,7 @@ registrieren({
   'wd.pages.PropertyImport.uebersprungen': 'übersprungen',
   'wd.pages.PropertyImport.schonVorhanden': 'schon vorhanden',
   'wd.pages.PropertyImport.doppelt': 'doppelt',
+  'wd.pages.PropertyImport.wieZeile': '(wie Zeile {{dupOf}})',
   'wd.pages.PropertyImport.objektlisteWirdGeprueft': ' Objektliste wird geprüft …',
   'wd.pages.PropertyImport.standortVonWirdBestimmt': 'Standort {{w}} von {{total}} wird bestimmt … ',
   'wd.pages.PropertyImport.nochEtwaS': 'noch etwa {{left}} s',
@@ -734,4 +735,5 @@ registrieren({
   'wd.pages.TourEditor.abbrechen': 'Abbrechen',
   'wd.pages.TourEditor.bisherigeFahrtenUndNachweise': 'Bisherige Fahrten und Nachweise bleiben unverändert — sie behalten die Linie von damals.',
   'wd.pages.TourEditor.gefahrenWirdDieTour': 'Gefahren wird die Tour in der App oder im Außendienst-Browser unter „Fahrten“.',
+  'wd.pages.TourEditor.openstreetmap': 'OpenStreetMap',
 });

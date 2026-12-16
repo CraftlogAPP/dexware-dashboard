@@ -4,7 +4,7 @@
 // Reine Logik ohne React. Der Leser (Tabelle aus Datei/Einfügen) stammt unverändert aus dem WinterDex-Import.
 
 import { decodeCsv, norm, parseCsv } from '../installateurdex/importer';
-import { $t, $gebiet } from '../i18n/index.ts';
+import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
 export const MAX_BYTES = 5 * 1024 * 1024;
@@ -16,7 +16,9 @@ const MAX_COLS = 60;
  * Eine Liste mit 2.000 Zeilen hat meist 1–3 MB XML.
  */
 const MAX_XML_BYTES = 40 * 1024 * 1024;
-const TOO_BIG_XLSX = $t('rahmen.lib.tableImport.dieExcelDateiIst');
+const $TOO_BIG_XLSX = () => $t('rahmen.lib.tableImport.dieExcelDateiIst');
+let TOO_BIG_XLSX = $TOO_BIG_XLSX();
+$modulText(() => (TOO_BIG_XLSX = $TOO_BIG_XLSX()));
 
 // ---------------------------------------------------------------------------
 // Liste lesen
@@ -37,11 +39,15 @@ export interface Table {
   sheetIndex?: number;
 }
 
-const OLD_XLS =
-  $t('rahmen.lib.tableImport.dasIstDasAlte');
-const UNREADABLE =
-  $t('rahmen.lib.tableImport.dieDateiLaesstSich');
-const NO_DATA = $t('rahmen.lib.tableImport.inDerListeStehen');
+const $OLD_XLS = () => $t('rahmen.lib.tableImport.dasIstDasAlte');
+let OLD_XLS = $OLD_XLS();
+$modulText(() => (OLD_XLS = $OLD_XLS()));
+const $UNREADABLE = () => $t('rahmen.lib.tableImport.dieDateiLaesstSich');
+let UNREADABLE = $UNREADABLE();
+$modulText(() => (UNREADABLE = $UNREADABLE()));
+const $NO_DATA = () => $t('rahmen.lib.tableImport.inDerListeStehen');
+let NO_DATA = $NO_DATA();
+$modulText(() => (NO_DATA = $NO_DATA()));
 const TOO_MANY = $t('rahmen.lib.tableImport.dieListeHatMehr', { toLocaleString: MAX_ROWS.toLocaleString($gebiet('de-DE')) });
 
 /** `sheet`: Excel-Blatt (Index unter den sichtbaren Blättern), Standard das erste */

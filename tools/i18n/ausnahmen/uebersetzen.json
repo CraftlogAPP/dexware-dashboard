@@ -1,0 +1,28 @@
+{
+  "_zweck": "Texte, die die Erkennung nicht als Text sieht (ein einzelnes Wort mit Bindestrich, „x von y“), die aber in Nachweisen/Oberfläche stehen → trotzdem übersetzen. Templates mit {{x}} je Platzhalter. Geprüft 16.12.2026.",
+  "dateien": {
+    "src/winterdex/routeReport.ts": {
+      "uebersetzen": [
+        "Strecken-Nachweis"
+      ],
+      "_warum": "Überschrift und Titel des Fahrt-Nachweises (neben „Straßen-Tour – Nachweis“)"
+    },
+    "src/winterdex/report.ts": {
+      "uebersetzen": [
+        "{{x}} von {{x}}"
+      ],
+      "_warum": "Kachel „0 von 2 vor Ort per GPS bestätigt“ (Auf einen Blick, andere Sprachen)"
+    },
+    "src/winterdex/aussendienst/tour/strassenTour.ts": {
+      "uebersetzen": [
+        {
+          "text": "gefahren",
+          "in": [
+            "STATUS_TEXT"
+          ]
+        }
+      ],
+      "_warum": "Status-Wort der Straßen-Tour (Anzeige STATUS_TEXT.gefahren) — der Status-Wert „gefahren“ selbst (Vergleiche, Prüf-Liste) bleibt"
+    }
+  }
+}

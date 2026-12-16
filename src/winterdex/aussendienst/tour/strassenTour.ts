@@ -15,8 +15,9 @@
 // ~10–15 %; darunter, aber echt befahren: „teilweise“; sonst „nicht gefahren“. Der Fahrer kann eine erkannte Straße beim
 // Abschluss als „nicht geräumt“ markieren (nur durchgefahren) — sie zählt dann 0 % (nie mehr, nur weniger).
 
+import { deutsch } from '../../../i18n/index.ts';
 import { CORRIDOR_M, coverage, distM, flatTrack, type LatLng, pathLengthM, samplePath, simplify, type Track, type TrackPoint } from './geo';
-import { $t, $gebiet } from '../../../i18n/index.ts';
+import { $t, $tDe, $gebiet, $deutsch, $modulText } from '../../../i18n/index.ts';
 import '../../../i18n/de/wd-aussendienst.ts';
 
 // ------------------------------------------------------------------------------------------------ Grenzwerte
@@ -60,9 +61,11 @@ export function abschnittName(raw: unknown, ersatz: string): string {
 /** Name einer Straßen-Tour: höchstens so viele Zeichen (wie das Namensfeld) */
 export const TOUR_TITEL_MAX = 120;
 /** Beispiel im leeren Namensfeld (Alex 12.12.2026) */
-export const TOUR_NAME_BEISPIEL = $t('wd.aussendienst.tour.strassenTour.zBOberesGemeindeviertel');
+const $TOUR_NAME_BEISPIEL = () => $t('wd.aussendienst.tour.strassenTour.zBOberesGemeindeviertel');
+export let TOUR_NAME_BEISPIEL = $TOUR_NAME_BEISPIEL();
+$modulText(() => (TOUR_NAME_BEISPIEL = $TOUR_NAME_BEISPIEL()));
 /** Ersatzname, falls trotzdem nichts eingegeben ist (z. B. Fortsetzen einer alten Aufnahme) */
-export const TOUR_NAME_ERSATZ = $t('wd.aussendienst.tour.strassenTour.neueStrassenTour');
+export const TOUR_NAME_ERSATZ = $tDe('wd.aussendienst.tour.strassenTour.neueStrassenTour');
 /** Nur Platzhalter, kein echter Name („Straße 3“, „Zusätzliche Straße 2“) */
 const platzhalterName = (n: string) => /^(Zusätzliche )?Straße( \d+)?$/.test(n);
 
@@ -101,7 +104,7 @@ export function leseAbschnitte(raw: unknown, punkte: number): TourAbschnitt[] | 
     const von = a.von;
     const bis = a.bis;
     if (!Number.isInteger(von) || !Number.isInteger(bis) || von < 0 || bis >= punkte || bis <= von || von < vorBis) return null;
-    out.push({ name: abschnittName(a.name, $t('wd.aussendienst.tour.strassenTour.strasse', { w: i + 1 })), von, bis });
+    out.push({ name: abschnittName(a.name, $deutsch(() => $t('wd.aussendienst.tour.strassenTour.strasse', { w: i + 1 }))), von, bis });
     vorBis = bis;
   }
   return out;
@@ -852,7 +855,7 @@ export function tourAuswerten(
     for (let i = 1; i < sel.length; i++) if (sel[i].seg === sel[i - 1].seg) mm += distM(sel[i - 1].p[0], sel[i - 1].p[1], sel[i].p[0], sel[i].p[1]);
     // Streu-Schalter „Ja“: an Kreuzungen kurz außerhalb der Tour-Straße → keine „zusätzliche Straße“ von ein paar Metern
     if (m.auto && mm < ZUSATZ_AUTO_MIN_M) return;
-    zusatz.push({ art: 'zusatz', name: abschnittName(m.name, $t('wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse', { w: k + 1 })), beginn: iso(sel[0].t), ende: iso(sel[sel.length - 1].t), m: Math.round(mm) });
+    zusatz.push({ art: 'zusatz', name: abschnittName(m.name, $deutsch(() => $t('wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse', { w: k + 1 }))), beginn: iso(sel[0].t), ende: iso(sel[sel.length - 1].t), m: Math.round(mm) });
     zusatzPfade.push(sel.map((x) => x.p));
     zusatzMarke.push(m.von);
   });
@@ -1133,7 +1136,7 @@ export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
       out.push({
         art: 'strasse',
         nr: a.nr,
-        name: abschnittName(a.name, $t('wd.aussendienst.tour.strassenTour.strasse', { w: a.nr + 1 })),
+        name: abschnittName(a.name, $deutsch(() => $t('wd.aussendienst.tour.strassenTour.strasse', { w: a.nr + 1 }))),
         ...(Number.isInteger(a.von) && Number.isInteger(a.bis) ? { von: a.von, bis: a.bis } : {}),
         status,
         ...(isoOk(a.beginn) && isoOk(a.ende) ? { beginn: a.beginn, ende: a.ende } : {}),
@@ -1142,7 +1145,7 @@ export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
         ...(a.ausgelassen === true ? { ausgelassen: true } : {}),
       });
     } else if ((a.art === 'zusatz' || a.art === 'anfahrt') && isoOk(a.beginn) && isoOk(a.ende)) {
-      if (a.art === 'zusatz') out.push({ art: 'zusatz', name: abschnittName(a.name, $t('wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse2')), beginn: a.beginn, ende: a.ende, m: zahl(a.m) });
+      if (a.art === 'zusatz') out.push({ art: 'zusatz', name: abschnittName(a.name, $tDe('wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse2')), beginn: a.beginn, ende: a.ende, m: zahl(a.m) });
       else out.push({ art: 'anfahrt', beginn: a.beginn, ende: a.ende, m: zahl(a.m) });
     }
   }
@@ -1151,10 +1154,10 @@ export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
 
 // ------------------------------------------------------------------------------------------------ Texte (einfache Sprache)
 export const STATUS_TEXT: Record<StrassenStatus, string> = {
-  gefahren: 'gefahren',
-  teilweise: $t('wd.aussendienst.tour.strassenTour.teilweiseGefahren'),
-  offen: $t('wd.aussendienst.tour.strassenTour.nichtGefahren2'),
-  ausgelassen: $t('wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer'),
+  get gefahren() { return $t('wd.aussendienst.tour.strassenTour.gefahren'); },
+  get teilweise() { return $t('wd.aussendienst.tour.strassenTour.teilweiseGefahren'); },
+  get offen() { return $t('wd.aussendienst.tour.strassenTour.nichtGefahren2'); },
+  get ausgelassen() { return $t('wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer'); },
 };
 
 const wort = (n: number, eins: string, viele: string) => `${n} ${n === 1 ? eins : viele}`;
@@ -1169,6 +1172,9 @@ export const tourKurz = (strassen: number, laenge: string) => `${strassenWort(st
 
 /** Kurzfassung für die Notiz (Server noch ohne Touren): „Tour: 6 von 7 Straßen gefahren; Schulgasse (nicht gefahren).“ */
 export function tourNotizKurz(e: readonly TourEintrag[]): string {
+  return deutsch(() => tourNotizKurzDe(e));
+}
+function tourNotizKurzDe(e: readonly TourEintrag[]): string {
   const s = e.filter((x): x is TourStrasseErgebnis => x.art === 'strasse');
   if (!s.length) return '';
   const g = s.filter((x) => x.status === 'gefahren').length;

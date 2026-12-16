@@ -8,7 +8,7 @@
 //
 // Bewusst ohne Laufzeit-Imports außer streumittel.ts (selbst ohne Imports): Node-Tests laden die Datei direkt.
 import { serverFehlt, TEXT_NETZ } from './streumittel';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 /**
@@ -34,11 +34,15 @@ export type ErfassungErgebnis =
   | { art: 'fehlt' }
   | { art: 'fehler'; text: string };
 
-export const TEXT_ERFASSUNG_ERKLAERUNG =
-  $t('wd.erfassung.fuerDieAbrechnungNach');
-export const TEXT_ERFASSUNG_SERVER_UPDATE =
-  $t('wd.erfassung.handGeraetFahrzeugAbfragen');
-export const TEXT_ERFASSUNG_KEINE_RECHTE = $t('wd.erfassung.nurInhaberOderVerwalter');
+const $TEXT_ERFASSUNG_ERKLAERUNG = () => $t('wd.erfassung.fuerDieAbrechnungNach');
+export let TEXT_ERFASSUNG_ERKLAERUNG = $TEXT_ERFASSUNG_ERKLAERUNG();
+$modulText(() => (TEXT_ERFASSUNG_ERKLAERUNG = $TEXT_ERFASSUNG_ERKLAERUNG()));
+const $TEXT_ERFASSUNG_SERVER_UPDATE = () => $t('wd.erfassung.handGeraetFahrzeugAbfragen');
+export let TEXT_ERFASSUNG_SERVER_UPDATE = $TEXT_ERFASSUNG_SERVER_UPDATE();
+$modulText(() => (TEXT_ERFASSUNG_SERVER_UPDATE = $TEXT_ERFASSUNG_SERVER_UPDATE()));
+const $TEXT_ERFASSUNG_KEINE_RECHTE = () => $t('wd.erfassung.nurInhaberOderVerwalter');
+export let TEXT_ERFASSUNG_KEINE_RECHTE = $TEXT_ERFASSUNG_KEINE_RECHTE();
+$modulText(() => (TEXT_ERFASSUNG_KEINE_RECHTE = $TEXT_ERFASSUNG_KEINE_RECHTE()));
 
 /** Stand in einem Satz (unter dem Schalter) */
 export function erfassungStand(an: boolean): string {

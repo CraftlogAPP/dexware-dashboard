@@ -1,7 +1,7 @@
 // App-neutraler Druck-Helfer: Bericht-HTML in neuem Fenster öffnen und den
 // Browser-Druckdialog starten (dort „Als PDF speichern").
 import { isIOS } from './pwa';
-import { $t } from '../i18n/index.ts';
+import { $t, $sprache } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
 /**
@@ -57,8 +57,8 @@ export async function openReportWindowAfter(build: () => Promise<string>): Promi
   if (!win) return false;
   try {
     win.document.write(
-      $t('rahmen.lib.print.doctypeHtmlHtmlLang') +
-        $t('rahmen.lib.print.bodyStyleFont16px'),
+      `<!doctype html><html lang="${$sprache()}"><head><meta charset="utf-8"><title>${$t('rahmen.lib.print.berichtWirdErstellt')}</title></head>` +
+        `<body style="font:16px -apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:32px;color:#16202b">${$t('rahmen.lib.print.berichtWirdErstellt')}</body></html>`,
     );
     win.document.close();
   } catch {

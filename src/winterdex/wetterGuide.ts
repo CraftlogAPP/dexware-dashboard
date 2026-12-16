@@ -13,7 +13,7 @@
 // Fehlt der Nachtrag (NACHTRAG-WETTER-GUIDE), bleibt die Karte wie bisher (nur Uhrzeit).
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ladeHeuteNacht, rpcFehlt } from './heuteNachtDaten';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export type GeraetStatus = 'aktiv' | 'bekommt_keine' | 'zustellung_fehlgeschlagen';
@@ -116,31 +116,32 @@ export async function ladeGeraete(sb: SupabaseClient, orgId: string): Promise<Gu
 
 /** Begriffe (G10): Wetter-Guide = Oberbegriff; K2 Glätte-Frühwarnung; K1 Vorabend-Lage */
 export const ART_NAME: Record<string, string> = {
-  K1: $t('wd.wetterGuide.vorabendLage'),
-  K2: $t('wd.wetterGuide.glaetteFruehwarnung'),
-  K4: $t('wd.wetterGuide.schneeKommt'),
-  K5: $t('wd.wetterGuide.achtungGlatteis'),
-  K7: $t('wd.wetterGuide.schneefallVorbei'),
-  K8: $t('wd.wetterGuide.updateSchneefall'),
-  K9: $t('wd.wetterGuide.amtlicheWarnung'),
-  K10: $t('wd.wetterGuide.schneeWecker'),
-  TEST: $t('wd.wetterGuide.test'),
+  get K1() { return $t('wd.wetterGuide.vorabendLage'); },
+  get K2() { return $t('wd.wetterGuide.glaetteFruehwarnung'); },
+  get K4() { return $t('wd.wetterGuide.schneeKommt'); },
+  get K5() { return $t('wd.wetterGuide.achtungGlatteis'); },
+  get K7() { return $t('wd.wetterGuide.schneefallVorbei'); },
+  get K8() { return $t('wd.wetterGuide.updateSchneefall'); },
+  get K9() { return $t('wd.wetterGuide.amtlicheWarnung'); },
+  get K10() { return $t('wd.wetterGuide.schneeWecker'); },
+  get TEST() { return $t('wd.wetterGuide.test'); },
 };
 export const STATUS_WORT: Record<string, string> = {
   gesendet: 'gesendet',
-  vorgemerkt: $t('wd.wetterGuide.wirdGesendet'),
-  fehler: $t('wd.wetterGuide.nichtGesendetFehler'),
-  keine_geraete: $t('wd.wetterGuide.keinHandyAngemeldet'),
+  get vorgemerkt() { return $t('wd.wetterGuide.wirdGesendet'); },
+  get fehler() { return $t('wd.wetterGuide.nichtGesendetFehler'); },
+  get keine_geraete() { return $t('wd.wetterGuide.keinHandyAngemeldet'); },
 };
 export const GERAET_WORT: Record<GeraetStatus, string> = {
   aktiv: 'aktiv',
-  bekommt_keine: $t('wd.wetterGuide.bekommtKeine'),
-  zustellung_fehlgeschlagen: $t('wd.wetterGuide.zustellungFehlgeschlagen'),
+  get bekommt_keine() { return $t('wd.wetterGuide.bekommtKeine'); },
+  get zustellung_fehlgeschlagen() { return $t('wd.wetterGuide.zustellungFehlgeschlagen'); },
 };
 
 /** Haftung (Bauplan 5.4, wortgleich mit der App) */
-export const HAFTUNG =
-  $t('wd.wetterGuide.derWetterGuideIst');
+const $HAFTUNG = () => $t('wd.wetterGuide.derWetterGuideIst');
+export let HAFTUNG = $HAFTUNG();
+$modulText(() => (HAFTUNG = $HAFTUNG()));
 /**
  * Namensnennung CC BY 4.0, wortgleich mit dem Quellenverzeichnis im WinterDex-Impressum (winterdex-web, Fassung B1 vom
  * 27.11.2026, veröffentlicht mit dem Umschalten [G-U1]): Vorhersagen für Orte in Deutschland und der Schweiz aus dem
@@ -151,7 +152,7 @@ export const HAFTUNG =
  * eigenen Fußzeile (Server quelle_text, sonst quelle — heuteNachtDaten.ts fussZeile). Gemeindegrenzen (BKG, über den DWD):
  * Pflicht-Vermerk für die Gemeinde-Zuordnung der Orte in Deutschland (Schnee-Wecker), wortgleich mit dem Impressum.
  */
-export const QUELLEN = [
+const $QUELLEN = () => [
   $t('wd.wetterGuide.datenquelleGeosphereAustriaData'),
   $t('wd.wetterGuide.datenbasisDeutscherWetterdienstE'),
   $t('wd.wetterGuide.gemeindegrenzenGeobasisDeBkg'),
@@ -159,21 +160,27 @@ export const QUELLEN = [
   $t('wd.wetterGuide.wetterdatenOpenMeteoCom'),
   $t('wd.wetterGuide.hoehenangabenFuerDieWetterberech'),
 ];
+export let QUELLEN = $QUELLEN();
+$modulText(() => (QUELLEN = $QUELLEN()));
 /** Eine Zeile unter der Mitteilungsliste (die Mitteilungen des Schnee-Weckers stammen auch vom DWD bzw. von MeteoSchweiz) */
-export const QUELLEN_ZEILE =
-  $t('wd.wetterGuide.datenquellenGeosphereAustriaDate');
+const $QUELLEN_ZEILE = () => $t('wd.wetterGuide.datenquellenGeosphereAustriaDate');
+export let QUELLEN_ZEILE = $QUELLEN_ZEILE();
+$modulText(() => (QUELLEN_ZEILE = $QUELLEN_ZEILE()));
 
 /** Wie die Arten je Handy eingestellt werden (G8) — Dashboard schaltet nichts */
-export const ARTEN_HINWEIS =
-  $t('wd.wetterGuide.welcheMitteilungenEinHandy');
+const $ARTEN_HINWEIS = () => $t('wd.wetterGuide.welcheMitteilungenEinHandy');
+export let ARTEN_HINWEIS = $ARTEN_HINWEIS();
+$modulText(() => (ARTEN_HINWEIS = $ARTEN_HINWEIS()));
 
 /** „Bekommt keine“ unterscheidet bewusst nicht zwischen „kein Handy“ und „ausgeschaltet“ */
-export const GERAETE_HINWEIS =
-  $t('wd.wetterGuide.bekommtKeineHeisstKein');
+const $GERAETE_HINWEIS = () => $t('wd.wetterGuide.bekommtKeineHeisstKein');
+export let GERAETE_HINWEIS = $GERAETE_HINWEIS();
+$modulText(() => (GERAETE_HINWEIS = $GERAETE_HINWEIS()));
 
 /** „Nachts wecken“ (03.12.2026): was „weckt nachts: nein“ bedeutet — die Person stellt das selbst in der App ein */
-export const NACHTS_HINWEIS =
-  $t('wd.wetterGuide.wecktNachtsNeinHeisst');
+const $NACHTS_HINWEIS = () => $t('wd.wetterGuide.wecktNachtsNeinHeisst');
+export let NACHTS_HINWEIS = $NACHTS_HINWEIS();
+$modulText(() => (NACHTS_HINWEIS = $NACHTS_HINWEIS()));
 /** Wort je Mitglied; null → nichts anzeigen */
 export const nachtsWort = (n: boolean | null): string | null => (n === null ? null : n ? $t('wd.wetterGuide.wecktNachtsJa') : $t('wd.wetterGuide.wecktNachtsNein'));
 

@@ -9,9 +9,10 @@
 //     stehen nur die festen Sätze aus Bauplan 5.3 (Ampel-Wörter, Morgen-Satz, Zustände, Fußzeile).
 //   · Uhrzeiten in der Ortszeit des Betriebs (nachweisZone), nie per toISOString (Datums-Regeln).
 // Getestet in tests/wetter-dashboard.test.mjs (Fixture = echte Antwort der PGlite-Probe aus WinterDex wetter-karte.test).
+import { sprache } from '../i18n/index.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { karteQuelleText } from './wetterQuelle';
-import { $t, $gebiet } from '../i18n/index.ts';
+import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export type Ampel = 0 | 1 | 2 | 3;
@@ -374,10 +375,12 @@ export function ladeHeuteNachtGeteilt(sb: SupabaseClient, orgId: string, jetzt =
 
 const fmtCache = new Map<string, Intl.DateTimeFormat>();
 function fmt(tz: string, o: Intl.DateTimeFormatOptions, key: string): Intl.DateTimeFormat {
-  const k = `${tz}|${key}`;
+  // Gebietsschema im Schlüssel: Nachweise in der Berichtssprache formatieren anders als die Oberfläche
+  const loc = $gebiet('de-DE');
+  const k = `${loc}|${tz}|${key}`;
   let f = fmtCache.get(k);
   if (!f) {
-    f = new Intl.DateTimeFormat($gebiet('de-DE'), { timeZone: tz, ...o });
+    f = new Intl.DateTimeFormat(loc, { timeZone: tz, ...o });
     fmtCache.set(k, f);
   }
   return f;
@@ -392,6 +395,11 @@ export function ortsTeile(ms: number, tz: string): { j: number; mo: number; t: n
   for (const x of fmt(tz, { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }, 'teile').formatToParts(new Date(ms)))
     if (x.type !== 'literal') p[x.type] = Number(x.value);
   return { j: p.year, mo: p.month, t: p.day, h: p.hour % 24, mi: p.minute };
+}
+/** Wochentag als Zahl in der Zone (0 = Sonntag … 6 = Samstag) — für Vergleiche (der Name hängt an der Sprache) */
+export function wochentagNr(ms: number, tz: string): number {
+  const z = ortsTeile(ms, tz);
+  return new Date(Date.UTC(z.j, z.mo - 1, z.t)).getUTCDay();
 }
 /** „Do“ (ohne Punkt) */
 export function wochentag(ms: number, tz: string): string {
@@ -442,10 +450,10 @@ export function ampelAnzeige(a: Ampel | null, opts: { eisregen?: boolean; jetztL
 const ART_RANG: Record<HnArt, number> = { trocken: 0, regen: 1, schneeregen: 2, schnee: 3, gefrierend: 4 };
 export const ART_WORT: Record<HnArt, string> = {
   trocken: 'trocken',
-  regen: $t('wd.heuteNachtDaten.regen'),
-  schneeregen: $t('wd.heuteNachtDaten.schneeregen'),
-  schnee: $t('wd.heuteNachtDaten.schnee'),
-  gefrierend: $t('wd.heuteNachtDaten.gefrierenderRegen'),
+  get regen() { return $t('wd.heuteNachtDaten.regen'); },
+  get schneeregen() { return $t('wd.heuteNachtDaten.schneeregen'); },
+  get schnee() { return $t('wd.heuteNachtDaten.schnee'); },
+  get gefrierend() { return $t('wd.heuteNachtDaten.gefrierenderRegen'); },
 };
 
 // ---------------------------------------------------------------------------------------------- Streifen
@@ -793,7 +801,9 @@ export function artZeile(
   return wann === 'vorbei' ? null : { titel: g.titel, umfang: g.umfang, satz: g.satz, wann };
 }
 
-const WOCHENTAG_LANG = [$t('wd.heuteNachtDaten.sonntag'), $t('wd.heuteNachtDaten.montag'), $t('wd.heuteNachtDaten.dienstag'), $t('wd.heuteNachtDaten.mittwoch'), $t('wd.heuteNachtDaten.donnerstag'), $t('wd.heuteNachtDaten.freitag'), $t('wd.heuteNachtDaten.samstag')];
+const $WOCHENTAG_LANG = () => [$t('wd.heuteNachtDaten.sonntag'), $t('wd.heuteNachtDaten.montag'), $t('wd.heuteNachtDaten.dienstag'), $t('wd.heuteNachtDaten.mittwoch'), $t('wd.heuteNachtDaten.donnerstag'), $t('wd.heuteNachtDaten.freitag'), $t('wd.heuteNachtDaten.samstag')];
+let WOCHENTAG_LANG = $WOCHENTAG_LANG();
+$modulText(() => (WOCHENTAG_LANG = $WOCHENTAG_LANG()));
 /**
  * Zwei Abschnitte, wenn tagsüber (Titel „Heute“, 04:00–14:59) die Glätte-Art erst in der kommenden Nacht gilt:
  *   oben     die 12 Std. der Zeitleiste — „Heute bis 24 Uhr“, „Heute bis 22 Uhr“ bzw. „Bis morgen 2 Uhr“ (statt „Heute“)
@@ -875,7 +885,7 @@ export function bandKernsatz(sp: ReadonlyArray<Pick<HnSpalte, 'von' | 'dauer' | 
     return offen && offen < sp.reduce((a, s) => a + s.dauer, 0) ? $t('wd.heuteNachtDaten.stdOhneEinschaetzung', { offen }) : null;
   }
   const wort = (i: number) => spaltenStufe(sp[i]);
-  const klein = (w: string) => w.replace(/^Starke /, 'starke ');
+  const klein = (w: string) => (sprache() === 'de' ? w.replace(/^Starke /, 'starke ') : w.charAt(0).toLowerCase() + w.slice(1));
   const f = gef[0];
   const l = gef[gef.length - 1];
   const a0 = sp[f].ampel as Ampel;
@@ -993,8 +1003,8 @@ export function morgenHandyHinweis(d: HeuteNacht, m: MorgenSatz | null): string 
   return d.morgen.pro && warnt(m) ? $t('wd.heuteNachtDaten.kommtNurUeberDie') : null;
 }
 
-const STUFE_WORT: Record<number, string> = { 1: $t('wd.heuteNachtDaten.gelbe'), 2: $t('wd.heuteNachtDaten.orange'), 3: $t('wd.heuteNachtDaten.rote') };
-const TYP_WORT: Record<number, string> = { 3: $t('wd.heuteNachtDaten.schneewarnung'), 4: $t('wd.heuteNachtDaten.glatteiswarnung') };
+const STUFE_WORT: Record<number, string> = { get 1() { return $t('wd.heuteNachtDaten.gelbe'); }, get 2() { return $t('wd.heuteNachtDaten.orange'); }, get 3() { return $t('wd.heuteNachtDaten.rote'); } };
+const TYP_WORT: Record<number, string> = { get 3() { return $t('wd.heuteNachtDaten.schneewarnung'); }, get 4() { return $t('wd.heuteNachtDaten.glatteiswarnung'); } };
 /** „Amtlich: Gelbe Glatteiswarnung bis Do 09:00 – Graz (GeoSphere Austria)“ — Stufe immer als Wort */
 export function amtlichArt(a: Pick<HnAmtlich, 'stufe' | 'typ'>): string {
   return `${STUFE_WORT[a.stufe] ?? ''} ${TYP_WORT[a.typ] ?? $t('wd.heuteNachtDaten.wetterwarnung')}`.trim();
@@ -1016,6 +1026,12 @@ export function betroffen(d: HeuteNacht): { objekte: string[]; strecken: number 
  * Zeile „Betroffen: 14 Objekte · 2 Strecken“ → „noch 8 von 14 betroffenen offen“ → „alle betroffenen Objekte erledigt ✓“.
  * `erledigt` = Objekte mit (nicht storniertem) Einsatz heute; nur tagsüber gezählt (abends gilt die Lage der Nacht).
  */
+/** Alle betroffenen Objekte heute erledigt (betroffenZeile „alle betroffenen Objekte erledigt ✓“) — Kennzeichen statt Text */
+export function betroffenAllesErledigt(d: HeuteNacht, erledigt: ReadonlySet<string> | null): boolean {
+  const b = betroffen(d);
+  return !!erledigt && b.objekte.length > 0 && b.objekte.every((id) => erledigt.has(id));
+}
+
 export function betroffenZeile(d: HeuteNacht, erledigt: ReadonlySet<string> | null): string | null {
   const b = betroffen(d);
   const n = b.objekte.length;
@@ -1111,12 +1127,14 @@ export function vorleseSatz(d: HeuteNacht, jetzt: number, tz: string, abgerufen 
 }
 
 const EREIGNIS_WORT: Record<string, string> = {
-  schnee: $t('wd.heuteNachtDaten.schneefall'),
-  eisregen: $t('wd.heuteNachtDaten.gefrierenderRegen2'),
-  schnee_ende: $t('wd.heuteNachtDaten.schneefallVorbei'),
-  amtlich: $t('wd.heuteNachtDaten.amtlicheWarnung'),
+  get schnee() { return $t('wd.heuteNachtDaten.schneefall'); },
+  get eisregen() { return $t('wd.heuteNachtDaten.gefrierenderRegen2'); },
+  get schnee_ende() { return $t('wd.heuteNachtDaten.schneefallVorbei'); },
+  get amtlich() { return $t('wd.heuteNachtDaten.amtlicheWarnung'); },
 };
-const MENGE_KLASSE = ['0–1 cm', '1–3 cm', '3–5 cm', '5–10 cm', $t('wd.heuteNachtDaten.ueber10Cm')];
+const $MENGE_KLASSE = () => ['0–1 cm', '1–3 cm', '3–5 cm', '5–10 cm', $t('wd.heuteNachtDaten.ueber10Cm')];
+let MENGE_KLASSE = $MENGE_KLASSE();
+$modulText(() => (MENGE_KLASSE = $MENGE_KLASSE()));
 
 // ---------------------------------------------------------------------------------------------- Nur Aktuelles (27.11.)
 // Alex 27.11.: Auf der Übersicht stand am Freitag noch die amtliche Warnung vom Donnerstag („Gelbe Schneewarnung von Do,
@@ -1279,7 +1297,9 @@ export function szeneLaeuft(z: { sichtbar: boolean; tabSichtbar: boolean; reduzi
 
 const ABSTUMPFEND = ['Splitt', 'Granulat'] as const;
 const TAUEND = ['Salz', 'Sole'] as const;
-const VORGABEN = $t('wd.heuteNachtDaten.oertlicheVorgabenZuStreumitteln');
+const $VORGABEN = () => $t('wd.heuteNachtDaten.oertlicheVorgabenZuStreumitteln');
+let VORGABEN = $VORGABEN();
+$modulText(() => (VORGABEN = $VORGABEN()));
 /**
  * Vorschlag unter dem Streumittel-Hinweis des Servers (nur wenn er da ist, d. h. Tiefstwert ≤ −8 °C): Bezug auf die
  * Streumittel, die der Betrieb hinterlegt hat (org.streumittel_aus = ausgeblendete; null = unbekannt). Abstumpfend = Splitt,

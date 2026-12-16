@@ -134,10 +134,11 @@ const uhrFmt = new Map<string, Intl.DateTimeFormat>();
  * (nachweisZeit.ts, nie die des Geräts); ohne timeZone Ortszeit des Geräts (übriges Dashboard).
  */
 export function fmtUhr(ms: number, timeZone?: string): string {
-  const k = timeZone ?? '';
+  const loc = $gebiet('de-DE');
+  const k = `${loc}|${timeZone ?? ''}`;
   let f = uhrFmt.get(k);
   if (!f) {
-    f = new Intl.DateTimeFormat($gebiet('de-DE'), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...(timeZone ? { timeZone } : {}) });
+    f = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...(timeZone ? { timeZone } : {}) });
     uhrFmt.set(k, f);
   }
   return f.format(new Date(ms));

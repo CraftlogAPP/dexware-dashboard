@@ -152,6 +152,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "Gata {{w}}",
  "wd.aussendienst.tour.strassenTour.strasse2": "Gata {{nr}}",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "Extra gata {{w}}",
+ "wd.aussendienst.tour.strassenTour.gefahren": "kört",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "delvis körd",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "inte körd",
  "wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer": "inte röjd (enligt föraren)",

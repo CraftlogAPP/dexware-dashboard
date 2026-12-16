@@ -7,9 +7,9 @@ import { $t } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
 export const PRUEFFRIST_VORGABEN: { days: number; label: string }[] = [
-  { days: 365, label: $t('rahmen.lib.prueffrist.t12Monate') },
-  { days: 183, label: $t('rahmen.lib.prueffrist.t6Monate') },
-  { days: 92, label: $t('rahmen.lib.prueffrist.t3Monate') },
+  { days: 365, get label() { return $t('rahmen.lib.prueffrist.t12Monate'); } },
+  { days: 183, get label() { return $t('rahmen.lib.prueffrist.t6Monate'); } },
+  { days: 92, get label() { return $t('rahmen.lib.prueffrist.t3Monate'); } },
 ];
 export const PRUEFFRIST_MIN = 1;
 export const PRUEFFRIST_MAX = 3650;

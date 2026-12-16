@@ -3,7 +3,7 @@
 import { fmtNum } from '../lib/format';
 import type { WeatherSnapshot } from './types';
 import { wetterQuelle, wetterQuelleHtml } from './wetterQuelle';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 /**
@@ -11,10 +11,13 @@ import '../i18n/de/wd.ts';
  * Seit „Wetter staatlich“ (P8) gilt sie nur noch für alte bzw. Open-Meteo-Datensätze: Die Stellen unten nehmen
  * quelleFuer/quelleFuerHtml mit den gezeigten Momentwerten (nur alte Datensätze → genau dieser Text).
  */
-export const WEATHER_SOURCE = $t('wd.labels.wetterdatenOpenMeteoCom');
+const $WEATHER_SOURCE = () => $t('wd.labels.wetterdatenOpenMeteoCom');
+export let WEATHER_SOURCE = $WEATHER_SOURCE();
+$modulText(() => (WEATHER_SOURCE = $WEATHER_SOURCE()));
 /** Dasselbe als HTML mit Links (für die Druck-/PDF-Ansichten). */
-export const WEATHER_SOURCE_HTML =
-  $t('wd.labels.wetterdatenAHrefHttps');
+const $WEATHER_SOURCE_HTML = () => `${$t('wd.labels.wetterdatenOpenMeteoCom2', { tag1: '<a href="https://open-meteo.com/">', tag2: '</a>', tag3: '<a href="https://creativecommons.org/licenses/by/4.0/">' })}</a>)`;
+export let WEATHER_SOURCE_HTML = $WEATHER_SOURCE_HTML();
+$modulText(() => (WEATHER_SOURCE_HTML = $WEATHER_SOURCE_HTML()));
 
 /** Quellenzeile für die GEZEIGTEN Momentwerte (Herkunft je Datensatz aus weather.source, wetterQuelle.ts) */
 export const quelleFuer = (ws: readonly unknown[] | unknown, zusatz = true): string => wetterQuelle(ws, WEATHER_SOURCE, zusatz);

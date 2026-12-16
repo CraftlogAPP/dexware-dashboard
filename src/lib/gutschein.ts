@@ -54,16 +54,16 @@ export const APP_NAME: Record<GutscheinApp, string> = { objektdex: 'ObjektDex', 
 /** Kurz-Nutzen je App für die Auswahl-Karten (ruhig, ohne Werbesprache). */
 export const APP_NUTZEN: Record<GutscheinApp, { titel: string; text: string }> = {
   objektdex: {
-    titel: $t('rahmen.lib.gutschein.hausbetreuungGruenpflegeReinigun'),
-    text: $t('rahmen.lib.gutschein.leistungenMitTurnusAbhaken'),
+    get titel() { return $t('rahmen.lib.gutschein.hausbetreuungGruenpflegeReinigun'); },
+    get text() { return $t('rahmen.lib.gutschein.leistungenMitTurnusAbhaken'); },
   },
   spieldex: {
-    titel: $t('rahmen.lib.gutschein.spielplaetzeKontrollieren'),
-    text: $t('rahmen.lib.gutschein.sichtFunktionsUndJahreskontrolle'),
+    get titel() { return $t('rahmen.lib.gutschein.spielplaetzeKontrollieren'); },
+    get text() { return $t('rahmen.lib.gutschein.sichtFunktionsUndJahreskontrolle'); },
   },
   baumdex: {
-    titel: $t('rahmen.lib.gutschein.baeumeKontrollieren'),
-    text: $t('rahmen.lib.gutschein.baumkatasterMitKarteKontroll'),
+    get titel() { return $t('rahmen.lib.gutschein.baeumeKontrollieren'); },
+    get text() { return $t('rahmen.lib.gutschein.baumkatasterMitKarteKontroll'); },
   },
 };
 

@@ -65,6 +65,7 @@ registrieren({
   'wd.aussendienst.Karte.objekteHaben': '{{unplaced}} Objekte haben',
   'wd.aussendienst.Karte.fehlt': 'fehlt',
   'wd.aussendienst.Karte.fehlen': 'fehlen',
+  'wd.aussendienst.Karte.openstreetmap': 'OpenStreetMap',
   // src/winterdex/aussendienst/Mehr.tsx
   'wd.aussendienst.Mehr.mehr': 'Mehr',
   'wd.aussendienst.Mehr.nachweisPdf': 'Nachweis-PDF',
@@ -424,6 +425,7 @@ registrieren({
   'wd.aussendienst.tour.strassenTour.t1Strasse': '1 Straße',
   'wd.aussendienst.tour.strassenTour.strassen': '{{length}} Straßen',
   'wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse2': 'Zusätzliche Straße',
+  'wd.aussendienst.tour.strassenTour.gefahren': 'gefahren',
   'wd.aussendienst.tour.strassenTour.teilweiseGefahren': 'teilweise gefahren',
   'wd.aussendienst.tour.strassenTour.nichtGefahren2': 'nicht gefahren',
   'wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer': 'nicht geräumt (Angabe Fahrer)',

@@ -7,7 +7,7 @@
 // beiden Straßen gehören), höchstens 200 Straßen, Linie höchstens 20.000 Punkte.
 import { abstandM, glatt, type LL } from './strassenNetz';
 import { TOUR_MAX_ABSCHNITTE, abschnittName, type TourAbschnitt } from '../strassenTour';
-import { $t } from '../../i18n/index.ts';
+import { $t, $deutsch } from '../../i18n/index.ts';
 import '../../i18n/de/wd-tourEditor.ts';
 
 export const STRASSE_MIN_M = 10;
@@ -106,7 +106,7 @@ export function tourBauen(
         path.push(...pts);
       }
     }
-    abschnitte.push({ name: abschnittName(s.name, $t('wd.tourEditor.tourBau.strasse', { w: i + 1 })), von, bis: path.length - 1 });
+    abschnitte.push({ name: abschnittName(s.name, $deutsch(() => $t('wd.tourEditor.tourBau.strasse', { w: i + 1 }))), von, bis: path.length - 1 });
   });
   const letzte = strassen[strassen.length - 1];
   if (vorlage && va && letzte && letzte.orig === va.length - 1 && va[letzte.orig].bis < vorlage.path.length - 1) {

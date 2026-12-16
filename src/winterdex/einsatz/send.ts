@@ -20,7 +20,7 @@ import {
   type Pending,
   type WithPhotos,
 } from './store';
-import { $t } from '../../i18n/index.ts';
+import { $t, $deutsch } from '../../i18n/index.ts';
 import '../../i18n/de/wd-einsatz.ts';
 
 /** Wetter nur nachtragen, solange es noch zur Einsatzzeit passt (≤ 1 h) — wie die App. */
@@ -91,7 +91,7 @@ export async function uploadPhotosOnce(
 
 export function missingPhotoNote(notes: string | null, missing: number): string | null {
   if (!missing) return notes;
-  const note = $t('wd.einsatz.send.hinweisAufDemGeraet', { w: missing === 1 ? $t('wd.einsatz.send.t1FotoWar') : $t('wd.einsatz.send.fotosWaren', { missing }) });
+  const note = $deutsch(() => $t('wd.einsatz.send.hinweisAufDemGeraet', { w: missing === 1 ? $t('wd.einsatz.send.t1FotoWar') : $t('wd.einsatz.send.fotosWaren', { missing }) }));
   return notes ? `${notes}\n${note}` : note;
 }
 

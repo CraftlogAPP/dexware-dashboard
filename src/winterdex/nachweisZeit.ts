@@ -17,7 +17,7 @@ export const NACHWEIS_TZ: Record<NachweisLand, string> = {
 /** Ohne bekanntes Land (Betrieb noch nicht geladen, Beispieldaten): Wien — gleiche Regeln wie Berlin/Zürich. */
 export const STANDARD_TZ = 'Europe/Vienna';
 
-const LAND_NAME: Record<NachweisLand, string> = { AT: $t('wd.nachweisZeit.oesterreich'), DE: $t('wd.nachweisZeit.deutschland'), CH: $t('wd.nachweisZeit.schweiz') };
+const LAND_NAME: Record<NachweisLand, string> = { get AT() { return $t('wd.nachweisZeit.oesterreich'); }, get DE() { return $t('wd.nachweisZeit.deutschland'); }, get CH() { return $t('wd.nachweisZeit.schweiz'); } };
 
 /** Zeitzone für Nachweise eines Betriebs (Land AT/DE/CH), sonst Wien. */
 export function nachweisZone(land?: string | null): string {

@@ -4,14 +4,14 @@
 // Länge, Abdeckung, nicht befahrene Abschnitte und Prüfcode rechnet der SERVER beim Eingang.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { fmtTime } from '../lib/format';
+import { fmtTime, fmtUhrzeit } from '../lib/format';
 import { signPhotos } from '../lib/photos';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import type { OperationAction, WeatherSnapshot } from './types';
 import { columnExists } from './api';
 import { glatteLinie } from './fahrtZeit';
 import { leseAbschnitte, leseNachweisAbschnitte, leseTourLaeufe, type TourAbschnitt, type TourEintrag, type TourLauf } from './strassenTour';
-import { $t, $gebiet } from '../i18n/index.ts';
+import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export type LatLng = [number, number];
@@ -88,7 +88,9 @@ const RUN_META_COLS =
   'id, route_id, route_name, started_at, ended_at, gaps, gps_mocked, action, grit_material, grit_amount, weather, notes, performer_name, canceled, cancel_reason, canceled_at, created_at, received_at, track_length_m, coverage_pct, missed_m, entry_hash';
 
 /** Datenbank hat die Strecken-Tabellen noch nicht (strecken.sql nicht eingespielt). */
-export const ROUTES_MISSING = $t('wd.routes.derStreckenNachweisIst');
+const $ROUTES_MISSING = () => $t('wd.routes.derStreckenNachweisIst');
+export let ROUTES_MISSING = $ROUTES_MISSING();
+$modulText(() => (ROUTES_MISSING = $ROUTES_MISSING()));
 export class RoutesMissingError extends Error {
   constructor() {
     super(ROUTES_MISSING);
@@ -298,7 +300,7 @@ export function fmtTimeSpan(a: string, b: string, timeZone?: string): string {
     return sek > 0 ? `${fmtTime(a, timeZone)} (${sek} s)` : fmtTime(a, timeZone);
   }
   const end = gleicherTag ? fmtTime(b, timeZone) : `${day(b)}, ${fmtTime(b, timeZone)}`;
-  return `${fmtTime(a, timeZone).replace(/ Uhr$/, '')}–${end}`;
+  return `${fmtUhrzeit(a, timeZone)}–${end}`;
 }
 /** Lokales Datum (yyyy-mm-dd) — „heute gefahren" nach Ortszeit, nicht UTC. */
 export function localDay(iso: string | Date): string {
@@ -508,7 +510,7 @@ export const ROUTE_COLORS = { plan: '#94A3B8', planMap: '#475569', track: '#16A3
 
 /** Skizze als SVG-Text (für den Druck/PDF). */
 export function sketchSvg(s: Sketch | null): string {
-  if (!s) return $t('wd.routes.divClassMutedKeine');
+  if (!s) return `<div class="muted">${$t('wd.routes.keineKartenskizzeKeinePositionen')}</div>`;
   const c = ROUTE_COLORS;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 ${s.w} ${s.h}" style="border:1.5px solid #AFC1D2;border-radius:8px;background:#F8FAFC">
     ${

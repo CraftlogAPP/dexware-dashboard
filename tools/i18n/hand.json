@@ -1,0 +1,471 @@
+{
+  "_zweck": "Handänderungen am Ausgangsstand (umbau.json „basis“) für Stellen, die mehr brauchen als Text → $t(): Vergleiche per Kennzeichen statt Text, Wochentag als Zahl, Nachweise in der Berichtssprache. Jeder Ausschnitt kommt genau einmal vor; Umbau und Beweis „Deutsch unverändert“ gehen vom so geänderten Stand aus. Dass jede Änderung auf Deutsch nichts ändert, prüft der unter „test“ genannte Test.",
+  "aenderungen": [
+    {
+      "datei": "src/winterdex/heuteNachtDaten.ts",
+      "grund": "C14 Wochentag als Zahl statt Name (Räumzeit am Wochenende); Gebietsschema im Zwischenspeicher-Schlüssel (Nachweise in der Berichtssprache)",
+      "test": "tests/i18n-hand.test.mjs [C14]",
+      "ersetzen": [
+        [
+          "function fmt(tz: string, o: Intl.DateTimeFormatOptions, key: string): Intl.DateTimeFormat {\n  const k = `${tz}|${key}`;\n  let f = fmtCache.get(k);\n  if (!f) {\n    f = new Intl.DateTimeFormat('de-DE', { timeZone: tz, ...o });",
+          "function fmt(tz: string, o: Intl.DateTimeFormatOptions, key: string): Intl.DateTimeFormat {\n  // Gebietsschema im Schlüssel: Nachweise in der Berichtssprache formatieren anders als die Oberfläche\n  const loc = 'de-DE';\n  const k = `${loc}|${tz}|${key}`;\n  let f = fmtCache.get(k);\n  if (!f) {\n    f = new Intl.DateTimeFormat(loc, { timeZone: tz, ...o });"
+        ],
+        [
+          "/** „Do“ (ohne Punkt) */\nexport function wochentag(ms: number, tz: string): string {",
+          "/** Wochentag als Zahl in der Zone (0 = Sonntag … 6 = Samstag) — für Vergleiche (der Name hängt an der Sprache) */\nexport function wochentagNr(ms: number, tz: string): number {\n  const z = ortsTeile(ms, tz);\n  return new Date(Date.UTC(z.j, z.mo - 1, z.t)).getUTCDay();\n}\n/** „Do“ (ohne Punkt) */\nexport function wochentag(ms: number, tz: string): string {"
+        ],
+        [
+          "  const klein = (w: string) => w.replace(/^Starke /, 'starke ');",
+          "  const klein = (w: string) => (sprache() === 'de' ? w.replace(/^Starke /, 'starke ') : w.charAt(0).toLowerCase() + w.slice(1));"
+        ],
+        [
+          "export function betroffenZeile(d: HeuteNacht, erledigt: ReadonlySet<string> | null): string | null {",
+          "/** Alle betroffenen Objekte heute erledigt (betroffenZeile „alle betroffenen Objekte erledigt ✓“) — Kennzeichen statt Text */\nexport function betroffenAllesErledigt(d: HeuteNacht, erledigt: ReadonlySet<string> | null): boolean {\n  const b = betroffen(d);\n  return !!erledigt && b.objekte.length > 0 && b.objekte.every((id) => erledigt.has(id));\n}\n\nexport function betroffenZeile(d: HeuteNacht, erledigt: ReadonlySet<string> | null): string | null {"
+        ],
+        [
+          "import type { SupabaseClient } from '@supabase/supabase-js';",
+          "import { sprache } from '../i18n/index.ts';\nimport type { SupabaseClient } from '@supabase/supabase-js';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/schadenfallAkte.ts",
+      "grund": "C14 Räumzeit am Wochenende: Wochentag als Zahl vergleichen (vorher Name „Sa“/„So“ — in anderen Sprachen immer Mo–Fr)",
+      "test": "tests/i18n-hand.test.mjs [C14]",
+      "ersetzen": [
+        [
+          "import { ortsTeile, uhrzeit, wochentag } from './heuteNachtDaten';",
+          "import { ortsTeile, uhrzeit, wochentag, wochentagNr } from './heuteNachtDaten';"
+        ],
+        [
+          "  const wt = wochentag(ms, tz);\n  const k = wt === 'Sa' ? 'sa' : wt === 'So' ? 'so' : 'mo_fr';",
+          "  const wt = wochentagNr(ms, tz);\n  const k = wt === 6 ? 'sa' : wt === 0 ? 'so' : 'mo_fr';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/lib/format.ts",
+      "grund": "Gebietsschema im Zwischenspeicher-Schlüssel und Zahlformat je Gebietsschema (Nachweise in der Berichtssprache); fmtUhrzeit = Uhrzeit ohne „Uhr“ (C17 routes.ts)",
+      "test": "tests/i18n-hand.test.mjs [Format]",
+      "ersetzen": [
+        [
+          "function fmtFuer(art: 'datum' | 'zeit', timeZone?: string): Intl.DateTimeFormat {\n  const k = `${art}|${timeZone ?? ''}`;",
+          "function fmtFuer(art: 'datum' | 'zeit', timeZone?: string): Intl.DateTimeFormat {\n  const loc = 'de-DE';\n  const k = `${loc}|${art}|${timeZone ?? ''}`;"
+        ],
+        [
+          "        ? new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', ...tz })\n        : new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...tz });",
+          "        ? new Intl.DateTimeFormat(loc, { day: '2-digit', month: '2-digit', year: 'numeric', ...tz })\n        : new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...tz });"
+        ],
+        [
+          "export function fmtTime(iso: string | null | undefined, timeZone?: string): string {\n  if (!iso) return '—';\n  return `${fmtFuer('zeit', timeZone).format(new Date(iso))} Uhr`;\n}\n\nconst num = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });\n\n/** Zahl im de-DE-Format, max. 1 Nachkommastelle — überall dieselbe Rundung. */\nexport function fmtNum(n: number | null | undefined): string {\n  return typeof n === 'number' ? num.format(n) : '—';\n}",
+          "export function fmtTime(iso: string | null | undefined, timeZone?: string): string {\n  if (!iso) return '—';\n  return `${fmtFuer('zeit', timeZone).format(new Date(iso))} Uhr`;\n}\n\n/** Uhrzeit ohne Zusatz („07:05“) — für Spannen „07:05–07:40 Uhr“ */\nexport function fmtUhrzeit(iso: string | null | undefined, timeZone?: string): string {\n  if (!iso) return '—';\n  return fmtFuer('zeit', timeZone).format(new Date(iso));\n}\n\nconst numCache = new Map<string, Intl.NumberFormat>();\n\n/** Zahl im de-DE-Format, max. 1 Nachkommastelle — überall dieselbe Rundung. */\nexport function fmtNum(n: number | null | undefined): string {\n  if (typeof n !== 'number') return '—';\n  const loc = 'de-DE';\n  let f = numCache.get(loc);\n  if (!f) {\n    f = new Intl.NumberFormat(loc, { maximumFractionDigits: 1 });\n    numCache.set(loc, f);\n  }\n  return f.format(n);\n}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/fahrtZeit.ts",
+      "grund": "Gebietsschema im Zwischenspeicher-Schlüssel (Nachweise in der Berichtssprache)",
+      "test": "tests/i18n-hand.test.mjs [Format]",
+      "ersetzen": [
+        [
+          "  const k = timeZone ?? '';\n  let f = uhrFmt.get(k);\n  if (!f) {\n    f = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...(timeZone ? { timeZone } : {}) });",
+          "  const loc = 'de-DE';\n  const k = `${loc}|${timeZone ?? ''}`;\n  let f = uhrFmt.get(k);\n  if (!f) {\n    f = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...(timeZone ? { timeZone } : {}) });"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/routes.ts",
+      "grund": "C17 Zeitspanne ohne Textvergleich (vorher fmtTime(…).replace(/ Uhr$/, \"\"))",
+      "test": "tests/i18n-hand.test.mjs [Format]",
+      "ersetzen": [
+        [
+          "import { fmtTime } from '../lib/format';",
+          "import { fmtTime, fmtUhrzeit } from '../lib/format';"
+        ],
+        [
+          "  return `${fmtTime(a, timeZone).replace(/ Uhr$/, '')}–${end}`;",
+          "  return `${fmtUhrzeit(a, timeZone)}–${end}`;"
+        ]
+      ]
+    },
+    {
+      "datei": "src/lib/orgApi.ts",
+      "grund": "C15 Fehlerart (Netz/Berechtigung/Anmeldung) als Kennzeichen am Fehler — Meldung unverändert",
+      "test": "tests/i18n-hand.test.mjs [C15]",
+      "ersetzen": [
+        [
+          "export function readableDbError(error: { message: string; code?: string }): string {\n  const m = error.message ?? '';\n  if (/failed to fetch|networkerror|network request failed|load failed|fetch failed|timeout/i.test(m)) {\n    return 'keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.';\n  }\n  if (error.code === '42501' || /row-level security|permission denied/i.test(m)) {\n    return 'dafür fehlt dir die Berechtigung (meist nur der Inhaber).';\n  }\n  if (error.code === 'PGRST301' || error.code === 'PGRST303' || /jwt expired|invalid jwt|not authenticated/i.test(m)) {\n    return 'deine Anmeldung ist abgelaufen. Bitte die Seite neu laden bzw. neu anmelden.';\n  }\n  return m;\n}\n\nexport function fail(msg: string, error: { message: string; code?: string } | null): never {\n  if (!error) throw new Error(msg);\n  const text = readableDbError(error);\n  // Originalmeldung für die Fehlersuche in der Konsole, auf der Seite nur der verständliche Text\n  if (text !== error.message) console.error(`${msg}:`, error);\n  throw new Error(`${msg}: ${text}`);\n}",
+          "/** Art eines häufigen Server-/Netzfehlers — Kennzeichen statt Text (der Text ist im WinterDex-Bereich übersetzt). */\nexport type DbFehlerArt = 'netz' | 'recht' | 'anmeldung';\nexport function dbFehlerArt(error: { message?: string; code?: string }): DbFehlerArt | null {\n  const m = error.message ?? '';\n  if (/failed to fetch|networkerror|network request failed|load failed|fetch failed|timeout/i.test(m)) return 'netz';\n  if (error.code === '42501' || /row-level security|permission denied/i.test(m)) return 'recht';\n  if (error.code === 'PGRST301' || error.code === 'PGRST303' || /jwt expired|invalid jwt|not authenticated/i.test(m)) return 'anmeldung';\n  return null;\n}\n\nexport function readableDbError(error: { message: string; code?: string }): string {\n  const m = error.message ?? '';\n  const art = dbFehlerArt(error);\n  if (art === 'netz') {\n    return 'keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.';\n  }\n  if (art === 'recht') {\n    return 'dafür fehlt dir die Berechtigung (meist nur der Inhaber).';\n  }\n  if (art === 'anmeldung') {\n    return 'deine Anmeldung ist abgelaufen. Bitte die Seite neu laden bzw. neu anmelden.';\n  }\n  return m;\n}\n\n/** Fehler aus fail(): Meldung wie bisher, dazu die Art (dbFehlerArt) und die Originalmeldung des Servers. */\nexport class DbFehler extends Error {\n  art: DbFehlerArt | null;\n  roh: string;\n  constructor(message: string, art: DbFehlerArt | null, roh: string) {\n    super(message);\n    this.art = art;\n    this.roh = roh;\n  }\n}\n\nexport function fail(msg: string, error: { message: string; code?: string } | null): never {\n  if (!error) throw new Error(msg);\n  const text = readableDbError(error);\n  // Originalmeldung für die Fehlersuche in der Konsole, auf der Seite nur der verständliche Text\n  if (text !== error.message) console.error(`${msg}:`, error);\n  throw new DbFehler(`${msg}: ${text}`, dbFehlerArt(error), error.message ?? '');\n}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/PropertyImport.tsx",
+      "grund": "C15 „Rest scheitert genauso“ per Kennzeichen (DbFehler.art, Gratis-Grenze) statt Textvergleich; C17 „doppelt in der Liste“ ohne Textvergleich",
+      "test": "tests/i18n-hand.test.mjs [C15]",
+      "ersetzen": [
+        [
+          "import { FREE_PROPERTIES, GRENZE_OBJEKTE, PRO_HOW, PRO_MAILTO, PRO_UNKLAR, fetchOrgPro, istGratisGrenze, orgProFuerGrenze, orgProStand } from '../pro';",
+          "import { FREE_PROPERTIES, GRENZE_OBJEKTE, PRO_HOW, PRO_MAILTO, PRO_UNKLAR, fetchOrgPro, istGratisGrenze, orgProFuerGrenze, orgProStand } from '../pro';\nimport { DbFehler } from '../../lib/orgApi';"
+        ],
+        [
+          "const FATAL = /keine Verbindung|fehlt dir die Berechtigung|Anmeldung ist abgelaufen|Im Gratis-Paket/;",
+          "const FATAL = /keine Verbindung|fehlt dir die Berechtigung|Anmeldung ist abgelaufen|Im Gratis-Paket/;\n/** Kennzeichen statt Text (Meldungen sind übersetzt): Art am Fehler, Gratis-Grenze; FATAL nur noch für Server-Text */\nconst istFatal = (e: unknown): boolean =>\n  istGratisGrenze(e) || (e instanceof DbFehler ? e.art !== null || FATAL.test(e.roh) : FATAL.test(e instanceof Error ? e.message : String(e)));"
+        ],
+        [
+          "            if (FATAL.test(why(e))) fatal = why(e);",
+          "            if (istFatal(e)) fatal = why(e);"
+        ],
+        [
+          "            if (FATAL.test(reason)) fatal = reason;",
+          "            if (istFatal(e)) fatal = reason;"
+        ],
+        [
+          "          <span className=\"wd-imp-sub\">{row.reason.replace(/^doppelt in der Liste /, '')}</span>",
+          "          <span className=\"wd-imp-sub\">{row.dupOf !== undefined ? `(wie Zeile ${row.dupOf})` : row.reason}</span>"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/importObjects.ts",
+      "grund": "C17 Zeile der Doppelung als Zahl (Anzeige ohne Textvergleich); C13 Import erkennt übersetzte Spaltenköpfe (Vorlage/Export in der Sprache der Oberfläche)",
+      "test": "tests/i18n-hand.test.mjs [C13]",
+      "ersetzen": [
+        [
+          "  reason: string;\n",
+          "  reason: string;\n  /** doppelt: Zeile des ersten Vorkommens (Anzeige ohne Textvergleich) */\n  dupOf?: number;\n"
+        ],
+        [
+          "      row.reason = `doppelt in der Liste (wie Zeile ${inFile.get(key)})`;",
+          "      row.reason = `doppelt in der Liste (wie Zeile ${inFile.get(key)})`;\n      row.dupOf = inFile.get(key);"
+        ],
+        [
+          "/** Spalten anhand der Überschriften zuordnen (jede Spalte höchstens einmal). */\nexport function guessMapping(header: string[]): Mapping {\n  const keys = header.map(headerKey);",
+          "/** Kennt die deutsche Erkennung die Überschrift (genau, Anfang, unsicher, Pflichtzeiten, „Nr.“)? */\nconst deutschBekannt = (k: string): boolean =>\n  FIELDS.some((f) => f.exact.includes(k) || !!f.prefix?.some((p) => k.startsWith(p)) || !!f.weak?.includes(k)) || dutyField(k) !== null || ['nr', 'nummer'].includes(k);\n\n/** Spalten anhand der Überschriften zuordnen (jede Spalte höchstens einmal). */\nexport function guessMapping(header: string[]): Mapping {\n  // Übersetzte Überschriften (Vorlage/Export in einer anderen Sprache) → deutsche; deutsch erkannte bleiben, wie sie sind\n  const keys = header.map((h) => {\n    const k = headerKey(h);\n    return deutschBekannt(k) ? k : headerKey(kopfAufDeutsch(h));\n  });"
+        ],
+        [
+          "import { norm } from '../installateurdex/importer';",
+          "import { kopfAufDeutsch } from '../i18n/spalten.ts';\nimport { norm } from '../installateurdex/importer';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/auftraggeberBericht.ts",
+      "grund": "C16 Server-Meldung (immer Deutsch) mit festem deutschem Anfang vergleichen, nicht mit dem übersetzten TEXT_BERICHT_PRO",
+      "test": "tests/i18n-hand.test.mjs [C16]",
+      "ersetzen": [
+        [
+          "  if (hint === 'bericht_pro' || t.startsWith(TEXT_BERICHT_PRO.slice(0, 40))) return 'pro';",
+          "  if (hint === 'bericht_pro' || /^Den Nachweis automatisch per Mail gibt e/.test(t)) return 'pro';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/HeuteNacht.tsx",
+      "grund": "C17 Symbol der Betroffen-Zeile per Kennzeichen (betroffenAllesErledigt) statt Text; der Zweig „Betroffen: N Strecken“ kam im Text nie vor (dort steht „Straßen-Tour“)",
+      "test": "tests/i18n-hand.test.mjs [C17]",
+      "ersetzen": [
+        [
+          "  Signpost,\n",
+          ""
+        ],
+        [
+          "  betroffenZeile,\n",
+          "  betroffenAllesErledigt,\n  betroffenZeile,\n"
+        ],
+        [
+          "  const betr = betroffenZeile(d, erledigt);",
+          "  const betr = betroffenZeile(d, erledigt);\n  const betrErledigt = betroffenAllesErledigt(d, erledigt);"
+        ],
+        [
+          "                  <Info icon={/erledigt/.test(betr) ? CircleCheck : /^Betroffen: \\d+ Strecken?$/.test(betr) ? Signpost : Building2} ton={/erledigt/.test(betr) ? 'ok' : null}>",
+          "                  <Info icon={betrErledigt ? CircleCheck : Building2} ton={betrErledigt ? 'ok' : null}>"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/aussendienst/Strecken.tsx",
+      "grund": "C17 Symbol je Fahrt-Art per Stelle (Freie Fahrt steht immer zuletzt) statt Textvergleich",
+      "test": "tests/i18n-hand.test.mjs [C17]",
+      "ersetzen": [
+        [
+          "                      {arten.map((a) => (\n                        <span key={a}>\n                          {a === 'Freie Fahrt' ? <Car /> : <MapIcon />} {a}",
+          "                      {arten.map((a, i) => (\n                        <span key={a}>\n                          {i === arten.length - 1 ? <Car /> : <MapIcon />} {a}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/WetterZeitleiste.tsx",
+      "grund": "C17 Archivvermerk ohne Prüfcode direkt bauen statt Text abschneiden",
+      "test": "tests/i18n-hand.test.mjs [C17]",
+      "ersetzen": [
+        [
+          "              {archivVermerk(b, tz).replace(/ · Prüfcode .*$/, '')} · Prüfcode <span className=\"mono\">{b.entry_hash.slice(0, 12)}</span>",
+          "              {archivVermerk(b, tz, false)} · Prüfcode <span className=\"mono\">{b.entry_hash.slice(0, 12)}</span>"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/wetterBeleg.ts",
+      "grund": "C17 archivVermerk(b, tz, mitPruefcode = true): ohne Prüfcode für die Zeitleiste (vorher dort per Text abgeschnitten)",
+      "test": "tests/i18n-hand.test.mjs [C17]",
+      "ersetzen": [
+        [
+          "export function archivVermerk(b: WetterBeleg, tz: string): string {\n  const ms = Date.parse(b.erstellt_at);\n  const am = Number.isFinite(ms) ? ` am ${fmtDatum(ms, tz)}, ${uhrzeit(ms, tz)}` : '';\n  return `Wetterverlauf gespeichert${am} · Prüfcode ${pruefcode(b.entry_hash)}`;\n}",
+          "export function archivVermerk(b: WetterBeleg, tz: string, mitPruefcode = true): string {\n  const ms = Date.parse(b.erstellt_at);\n  const am = Number.isFinite(ms) ? ` am ${fmtDatum(ms, tz)}, ${uhrzeit(ms, tz)}` : '';\n  return mitPruefcode ? `Wetterverlauf gespeichert${am} · Prüfcode ${pruefcode(b.entry_hash)}` : `Wetterverlauf gespeichert${am}`;\n}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/report.ts",
+      "grund": "22 buildReportHtml: in der Berichtssprache des Betriebs (src/i18n/bericht.ts)",
+      "test": "tests/i18n-bericht.test.mjs",
+      "ersetzen": [
+        [
+          "export function buildReportHtml(\n  org: Org,",
+          "export function buildReportHtml(...a: Parameters<typeof reportHtmlBauen>): string {\n  return imBericht(a[0], () => reportHtmlBauen(...a));\n}\nfunction reportHtmlBauen(\n  org: Org,"
+        ],
+        [
+          "import { fmtDate, fmtDateTime, fmtTime } from '../lib/format';",
+          "import { imBericht } from '../i18n/bericht.ts';\nimport { fmtDate, fmtDateTime, fmtTime } from '../lib/format';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/winterdienstPlan.ts",
+      "grund": "22 buildPlanHtml: in der Berichtssprache des Betriebs (src/i18n/bericht.ts)",
+      "test": "tests/i18n-bericht.test.mjs",
+      "ersetzen": [
+        [
+          "export function buildPlanHtml(e: PlanEingabe): string {",
+          "export function buildPlanHtml(...a: Parameters<typeof planHtmlBauen>): string {\n  return imBericht(a[0].org, () => planHtmlBauen(...a));\n}\nfunction planHtmlBauen(e: PlanEingabe): string {"
+        ],
+        [
+          "import { fmtDateTime, fmtNum } from '../lib/format';",
+          "import { imBericht } from '../i18n/bericht.ts';\nimport { fmtDateTime, fmtNum } from '../lib/format';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/schadenfallAkte.ts",
+      "grund": "22 buildAkteHtml: in der Berichtssprache des Betriebs (src/i18n/bericht.ts)",
+      "test": "tests/i18n-bericht.test.mjs",
+      "ersetzen": [
+        [
+          "export function buildAkteHtml(e: AkteEingabe): string {",
+          "export function buildAkteHtml(...a: Parameters<typeof akteHtmlBauen>): string {\n  return imBericht(a[0].org, () => akteHtmlBauen(...a));\n}\nfunction akteHtmlBauen(e: AkteEingabe): string {"
+        ],
+        [
+          "import { fmtDate, fmtDateTime, fmtNum } from '../lib/format';",
+          "import { imBericht } from '../i18n/bericht.ts';\nimport { fmtDate, fmtDateTime, fmtNum } from '../lib/format';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/routeReport.ts",
+      "grund": "22 buildRunHtml/buildRouteLogHtml (auch Kartenbeschriftung Start/Ende, Hinweise und Straßenverlauf der Fahrten im Einzelnen): in der Berichtssprache des Betriebs (src/i18n/bericht.ts)",
+      "test": "tests/i18n-bericht.test.mjs",
+      "ersetzen": [
+        [
+          "export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBerichtExtra = {}): string {",
+          "export function buildRunHtml(...a: Parameters<typeof runHtmlBauen>): string {\n  return imBericht(a[0], () => runHtmlBauen(...a));\n}\nfunction runHtmlBauen(org: Org, run: Run, timeZone?: string, extra: RunBerichtExtra = {}): string {"
+        ],
+        [
+          "export function buildRouteLogHtml(\n  org: Org,",
+          "export function buildRouteLogHtml(...a: Parameters<typeof routeLogHtmlBauen>): string {\n  return imBericht(a[0], () => routeLogHtmlBauen(...a));\n}\nfunction routeLogHtmlBauen(\n  org: Org,"
+        ],
+        [
+          "...startEndeLabels(F, tz) },",
+          "...imBericht(org, () => startEndeLabels(F, tz)) },"
+        ],
+        [
+          "    if (!mitBildern) hinweise.push(`Kartenbilder",
+          "    if (!mitBildern) hinweise.push(imBericht(org, () => `Kartenbilder"
+        ],
+        [
+          "oder den Einzelnachweis der Fahrt öffnen.`);",
+          "oder den Einzelnachweis der Fahrt öffnen.`));"
+        ],
+        [
+          "hinweise.push('Nicht alle Spuren ließen sich laden — diese Fahrten ohne Kartenbild.');",
+          "hinweise.push(imBericht(org, () => 'Nicht alle Spuren ließen sich laden — diese Fahrten ohne Kartenbild.'));"
+        ],
+        [
+          "hinweise.push('Kartenbilder ließen sich gerade nicht laden (kein Internet?) — Straßenverlauf und Fahrtenliste sind vollständig.');",
+          "hinweise.push(imBericht(org, () => 'Kartenbilder ließen sich gerade nicht laden (kein Internet?) — Straßenverlauf und Fahrtenliste sind vollständig.'));"
+        ],
+        [
+          "details.set(r.id, { str: strassenAnzeige(stand, r, mitZeit, { F: f, gefahrenM: r.track_length_m }), bild",
+          "details.set(r.id, { str: imBericht(org, () => strassenAnzeige(stand, r, mitZeit, { F: f, gefahrenM: r.track_length_m })), bild"
+        ],
+        [
+          "    hinweise.push('Die Fahrten im Einzelnen ließen sich gerade nicht zusammenstellen — die Fahrtenliste oben ist vollständig.');",
+          "    hinweise.push(imBericht(org, () => 'Die Fahrten im Einzelnen ließen sich gerade nicht zusammenstellen — die Fahrtenliste oben ist vollständig.'));"
+        ],
+        [
+          "import { fmtDate, fmtDateTime } from '../lib/format';",
+          "import { imBericht } from '../i18n/bericht.ts';\nimport { fmtDate, fmtDateTime } from '../lib/format';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Report.tsx",
+      "grund": "22 Zeitraum und Wasserzeichen des Nachweises in der Berichtssprache",
+      "test": "tests/i18n-bericht.test.mjs",
+      "ersetzen": [
+        [
+          "        const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;\n        const lagen = lageZeilenAus(lage, property.id, nachweisZone(orgCtx.org.land));\n        return withWatermark(buildReportHtml(orgCtx.org, property, ops, periodLabel, wetter, lagen), pro);",
+          "        return imBericht(orgCtx.org, () => {\n          const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;\n          const lagen = lageZeilenAus(lage, property.id, nachweisZone(orgCtx.org.land));\n          return withWatermark(buildReportHtml(orgCtx.org, property, ops, periodLabel, wetter, lagen), pro);\n        });"
+        ],
+        [
+          "import { useState } from 'react';",
+          "import { imBericht } from '../../i18n/bericht.ts';\nimport { useState } from 'react';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/RouteDetail.tsx",
+      "grund": "22 Zeitraum und Wasserzeichen des Fahrtenbuchs in der Berichtssprache",
+      "test": "tests/i18n-bericht.test.mjs",
+      "ersetzen": [
+        [
+          "    const period = `${fmtDate(parseLocalDate(from).toISOString())} – ${fmtDate(parseLocalDate(to).toISOString())}`;",
+          "    const period = imBericht(org.org, () => `${fmtDate(parseLocalDate(from).toISOString())} – ${fmtDate(parseLocalDate(to).toISOString())}`);"
+        ],
+        [
+          "      return withWatermark(await buildRouteLogHtmlMitDetails(org.org, route, mitStrassen, period, lader, { wetter }), pro);",
+          "      return withWatermark(await buildRouteLogHtmlMitDetails(org.org, route, mitStrassen, period, lader, { wetter }), pro, org.org);"
+        ],
+        [
+          "import { useState } from 'react';",
+          "import { imBericht } from '../../i18n/bericht.ts';\nimport { useState } from 'react';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/RunDetail.tsx",
+      "grund": "22 Wasserzeichen des Fahrt-Nachweises in der Berichtssprache",
+      "test": "tests/i18n-bericht.test.mjs",
+      "ersetzen": [
+        [
+          "      return withWatermark(await buildRunHtmlMitKarte(org, run, str, { timeZone: tz, wetter }), istPro);",
+          "      return withWatermark(await buildRunHtmlMitKarte(org, run, str, { timeZone: tz, wetter }), istPro, org);"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pro.ts",
+      "grund": "22 Wasserzeichen in der Berichtssprache, wenn der Betrieb mitgegeben wird (Fahrt-Nachweis, Fahrtenbuch)",
+      "test": "tests/i18n-bericht.test.mjs",
+      "ersetzen": [
+        [
+          "export function withWatermark(html: string, pro: boolean): string {\n  if (pro) return html;\n",
+          "export function withWatermark(html: string, pro: boolean, betrieb?: BerichtsBetrieb): string {\n  if (pro) return html;\n  if (betrieb) return imBericht(betrieb, () => withWatermark(html, pro));\n"
+        ],
+        [
+          "import type { SupabaseClient }",
+          "import { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';\nimport type { SupabaseClient }"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/akteDaten.ts",
+      "grund": "22 Graue Zeilen und Wasserzeichen von Schadenfall-Akte und Winterdienst-Plan in der Berichtssprache",
+      "test": "tests/i18n-bericht.test.mjs",
+      "ersetzen": [
+        [
+          "  const lagen = lageZeilenAus(lage, objekt.id, nachweisZone(org.land));\n",
+          ""
+        ],
+        [
+          "  return withWatermark(buildAkteHtml({ org, objekt, zeitpunkt, ops, fahrten, wetterJe, server, lagen, erstellt: Date.now() }), pro);",
+          "  return imBericht(org, () => {\n    // graue Zeilen (Text) in der Berichtssprache\n    const lagen = lageZeilenAus(lage, objekt.id, nachweisZone(org.land));\n    return withWatermark(buildAkteHtml({ org, objekt, zeitpunkt, ops, fahrten, wetterJe, server, lagen, erstellt: Date.now() }), pro);\n  });"
+        ],
+        [
+          "  return withWatermark(\n    buildPlanHtml({ org, objekte, strecken, team: team?.ok ? team.wert : null, geraete, glaetteZeit, weckStufe, streumittelAus: streu ?? null, stand: Date.now() }),\n    pro,\n  );",
+          "  return imBericht(org, () =>\n    withWatermark(\n      buildPlanHtml({ org, objekte, strecken, team: team?.ok ? team.wert : null, geraete, glaetteZeit, weckStufe, streumittelAus: streu ?? null, stand: Date.now() }),\n      pro,\n    ),\n  );"
+        ],
+        [
+          "import type { SupabaseClient } from '@supabase/supabase-js';",
+          "import { imBericht } from '../i18n/bericht.ts';\nimport type { SupabaseClient } from '@supabase/supabase-js';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/KundenLinkKarte.tsx",
+      "grund": "22 Begleittext (mailto) an den Auftraggeber in der Berichtssprache des Betriebs",
+      "test": "tests/i18n-bericht.test.mjs",
+      "ersetzen": [
+        [
+          "  return <KundenLinkKarteInhalt property={property} betrieb={org?.org.name ?? ''} api={api} bericht={{ api: bApi, ops, zone: nachweisZone(org?.org.land) }} />;",
+          "  return <KundenLinkKarteInhalt property={property} betrieb={org?.org.name ?? ''} betriebOrg={org?.org ?? null} api={api} bericht={{ api: bApi, ops, zone: nachweisZone(org?.org.land) }} />;"
+        ],
+        [
+          "  property,\n  betrieb,\n  api,\n  bericht,\n}: {\n  property: Pick<Property, 'id' | 'name' | 'customer_contact'> & { address?: string | null };\n  betrieb: string;",
+          "  property,\n  betrieb,\n  betriebOrg = null,\n  api,\n  bericht,\n}: {\n  property: Pick<Property, 'id' | 'name' | 'customer_contact'> & { address?: string | null };\n  betrieb: string;\n  /** Land/Berichtssprache des Betriebs: Begleittext in dieser Sprache (ohne: Deutsch wie bisher) */\n  betriebOrg?: BerichtsBetrieb | null;"
+        ],
+        [
+          "            <a className=\"btn ghost small\" href={kundenLinkMailto(property.name, betrieb, link.token, an)}>",
+          "            <a className=\"btn ghost small\" href={imBericht(betriebOrg, () => kundenLinkMailto(property.name, betrieb, link.token, an))}>"
+        ],
+        [
+          "import { useMemo, useState } from 'react';",
+          "import { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';\nimport { useMemo, useState } from 'react';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/WinterdexArea.tsx",
+      "grund": "22 Wörterbuch der Berichtssprache vorab laden (Nachweise/Begleittext entstehen synchron)",
+      "test": "tests/i18n-bericht.test.mjs",
+      "ersetzen": [
+        [
+          "function Shell() {",
+          "/** Wörterbuch der Berichtssprache des Betriebs vorab laden — Nachweise entstehen beim Klick synchron (inSprache) */\nfunction BerichtsspracheLaden() {\n  const { data } = useOrg();\n  const s = data ? berichtsSpracheVon(data.org) : 'de';\n  useEffect(() => {\n    void spracheLaden(s);\n  }, [s]);\n  return null;\n}\n\nfunction Shell() {"
+        ],
+        [
+          "      <OrgProvider>\n        <OrgGate noOrg={<Onboarding />}>",
+          "      <OrgProvider>\n        <BerichtsspracheLaden />\n        <OrgGate noOrg={<Onboarding />}>"
+        ],
+        [
+          "import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';",
+          "import { berichtsSpracheVon } from '../i18n/bericht.ts';\nimport { spracheLaden } from '../i18n/index.ts';\nimport { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/strassenTour.ts",
+      "grund": "A3 Tour-Notiz wird gespeichert (route_run.notes) → ganz Deutsch, auch Status-Wörter und „Straßen“ (Grundsatz Phase 1)",
+      "test": "tests/i18n-hand.test.mjs [A]",
+      "ersetzen": [
+        [
+          "export function tourNotizKurz(e: readonly TourEintrag[]): string {",
+          "export function tourNotizKurz(e: readonly TourEintrag[]): string {\n  return deutsch(() => tourNotizKurzDe(e));\n}\nfunction tourNotizKurzDe(e: readonly TourEintrag[]): string {"
+        ],
+        [
+          "import { CORRIDOR_M, coverage, distM, flatTrack, type LatLng, pathLengthM, samplePath, simplify, type Track, type TrackPoint } from './geo';",
+          "import { deutsch } from '../../../i18n/index.ts';\nimport { CORRIDOR_M, coverage, distM, flatTrack, type LatLng, pathLengthM, samplePath, simplify, type Track, type TrackPoint } from './geo';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/report.ts",
+      "grund": "22 „Auf einen Blick“ in anderen Sprachen: dieselbe Zeile mit denselben Zahlen und übersetzten Texten (wie die App pdf/report.ts blickHtml); Deutsch weiter über die zeichengleiche Kopie aufEinenBlick.ts",
+      "test": "tests/i18n-bericht.test.mjs",
+      "ersetzen": [
+        [
+          "import { aufEinenBlickHtml } from './aufEinenBlick';",
+          "import { aufEinenBlickHtml, blickZahlen, type BlickEinsatz } from './aufEinenBlick';\nimport { sprache } from '../i18n/index.ts';"
+        ],
+        [
+          "export function buildReportHtml(...a: Parameters<typeof reportHtmlBauen>): string {",
+          "/**\n * „Auf einen Blick“: Deutsch über aufEinenBlickHtml() (Kopie der App-Datei, zeichengleich, bleibt unverändert); andere\n * Sprachen dieselbe Zeile mit denselben Zahlen (blickZahlen) und übersetzten Texten — wie die App (pdf/report.ts blickHtml).\n */\nfunction blickHtml(ops: BlickEinsatz[], fmt: { tag: (iso: string) => string; zeit: (iso: string) => string }, farbe: string): string {\n  if (sprache() === 'de') return aufEinenBlickHtml(ops, fmt, farbe);\n  const z = blickZahlen(ops, fmt.tag);\n  if (z.einsaetze === 0) return '';\n  const kachel = (zahl: string, text: string, breite = 1) =>\n    `<div style=\"flex:${breite};border:1.5px solid #AFC1D2;border-top:3px solid ${farbe};border-radius:8px;padding:6px 10px\">` +\n    `<div style=\"font-size:15px;font-weight:800;color:#0C1B2A\">${zahl}</div>` +\n    `<div style=\"font-size:10px;color:#4A5F73\">${text}</div></div>`;\n  return (\n    '<div style=\"margin:0 0 14px;page-break-inside:avoid;break-inside:avoid\">' +\n    '<div style=\"font-size:10px;font-weight:700;color:#4A5F73;margin-bottom:4px\">Auf einen Blick</div>' +\n    '<div style=\"display:flex;gap:8px\">' +\n    kachel(String(z.einsaetze), z.einsaetze === 1 ? 'Einsatz' : 'Einsätze') +\n    kachel(String(z.tage), z.tage === 1 ? 'Tag mit Einsatz' : 'Tage mit Einsatz') +\n    kachel(`${z.vorOrt} von ${z.einsaetze}`, 'vor Ort per GPS bestätigt') +\n    kachel(z.letzter ? fmt.zeit(z.letzter) : '—', 'letzter Einsatz', 1.5) +\n    '</div></div>'\n  );\n}\n\nexport function buildReportHtml(...a: Parameters<typeof reportHtmlBauen>): string {"
+        ],
+        [
+          "  const blick = aufEinenBlickHtml(\n",
+          "  const blick = blickHtml(\n"
+        ]
+      ]
+    }
+  ]
+}

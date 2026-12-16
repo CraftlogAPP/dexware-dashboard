@@ -88,7 +88,10 @@ function woerterbuecher(): Map<string, string> {
   return new Map(
     codes.map((c) => {
       const w = c === 'en' ? en : { ...en, ...lies(c) }
-      return [c, `window.__dexwareSprache=${JSON.stringify(c)};window.__dexwareWoerter=${JSON.stringify(w)};\n`] as const
+      // meldet sich unter seiner Sprache an (__dexwareWb, auch nachgeladen für Nachweise in der Berichtssprache); als
+      // Sprache der Seite nur, wenn das Inline-Skript genau diese gewollt hat
+      const C = JSON.stringify(c)
+      return [c, `(function(w){var g=window;(g.__dexwareWb=g.__dexwareWb||{})[${C}]=w;if(g.__dexwareSpracheGewollt===${C}&&!g.__dexwareWoerter){g.__dexwareSprache=${C};g.__dexwareWoerter=w}})(${JSON.stringify(w)});\n`] as const
     }),
   )
 }
@@ -105,7 +108,7 @@ function wahlSkript(dateien: Record<string, string>): string {
     `var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}` +
     `var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];` +
     `var s=spracheErmitteln({pfad:location.pathname,suche:location.search,gespeichert:g,browser:n,zone:z});` +
-    `window.__dexwareSpracheGewollt=s;if(s!=='de'&&D[s]){document.documentElement.lang=s;document.write('<script src="'+D[s]+'"><\\/script>')}` +
+    `window.__dexwareSpracheGewollt=s;window.__dexwareSprachDateien=D;if(s!=='de'&&D[s]){document.documentElement.lang=s;document.write('<script src="'+D[s]+'"><\\/script>')}` +
     `}catch(e){}})();`
   )
 }

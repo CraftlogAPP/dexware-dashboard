@@ -43,45 +43,23 @@
       ],
       "_warum": "Schriftname im SVG"
     },
-    "src/winterdex/importObjects.ts": {
-      "technisch": [
-        "Name",
-        "Straße",
-        "Hausnummer",
-        "Ort",
-        "Auftraggeber",
-        "Kontakt",
-        "Flächen",
-        "Notizen",
-        "Pflichtzeiten Mo–Fr",
-        "Pflichtzeiten Sa",
-        "Pflichtzeiten So/Feiertag"
-      ],
-      "_warum": "Spalten der Import-Vorlage: die Erkennung (guessMapping) kennt nur die deutschen Überschriften"
-    },
-    "src/winterdex/exportLists.ts": {
-      "technisch": [
-        "Name",
-        "Adresse",
-        "Auftraggeber",
-        "Kontakt",
-        "Flächen",
-        "Notizen",
-        "Pflichtzeiten Mo–Fr",
-        "Pflichtzeiten Sa",
-        "Pflichtzeiten So/Feiertag",
-        "Status",
-        "Breitengrad",
-        "Längengrad",
-        "Angelegt am"
-      ],
-      "_warum": "Objektliste: Spalten so benannt, dass „Objekte importieren“ sie wieder erkennt (nur deutsch)"
-    },
     "src/lib/einzelKasse.ts": {
       "technisch": [
         "web_{{kuerzel}}_live"
       ],
       "_warum": "RevenueCat-Angebotskennung"
+    },
+    "src/winterdex/einsatz/amount.ts": {
+      "technisch": [
+        "Splitt"
+      ],
+      "_warum": "Streumittel-Wert (wird gespeichert, Literal-Typ-Wert wie STREUMITTEL)"
+    },
+    "src/winterdex/auftraggeberBericht.ts": {
+      "technisch": [
+        "Splitt"
+      ],
+      "_warum": "Streumittel-Wert der Beispiel-Einsätze (das Mail-Modul übersetzt ihn selbst)"
     }
   }
 }

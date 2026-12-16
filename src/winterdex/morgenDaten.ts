@@ -11,7 +11,7 @@
 // Reine Rechnung bis auf ladeTeamStand — getestet in tests/morgen-rueckblick.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { abschnitte, artZeile, kartenKopf, ortsTeile, type HeuteNacht } from './heuteNachtDaten';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export type Phase = 'morgen' | 'tag' | 'abend' | 'nacht';
@@ -21,10 +21,14 @@ export function tagesPhase(ms: number, tz: string): Phase {
   const h = ortsTeile(ms, tz).h;
   return h >= 4 && h < 11 ? 'morgen' : h >= 11 && h < 17 ? 'tag' : h >= 17 && h < 22 ? 'abend' : 'nacht';
 }
-export const KOPF_GRUSS: Record<Phase, string> = { morgen: $t('wd.morgenDaten.gutenMorgen'), tag: $t('wd.morgenDaten.gutenTag'), abend: $t('wd.morgenDaten.gutenAbend'), nacht: $t('wd.morgenDaten.heuteNacht') };
+export const KOPF_GRUSS: Record<Phase, string> = { get morgen() { return $t('wd.morgenDaten.gutenMorgen'); }, get tag() { return $t('wd.morgenDaten.gutenTag'); }, get abend() { return $t('wd.morgenDaten.gutenAbend'); }, get nacht() { return $t('wd.morgenDaten.heuteNacht'); } };
 
-const WOCHENTAG = [$t('wd.morgenDaten.sonntag'), $t('wd.morgenDaten.montag'), $t('wd.morgenDaten.dienstag'), $t('wd.morgenDaten.mittwoch'), $t('wd.morgenDaten.donnerstag'), $t('wd.morgenDaten.freitag'), $t('wd.morgenDaten.samstag')];
-const MONAT_KURZ = [$t('wd.morgenDaten.jan'), $t('wd.morgenDaten.feb'), $t('wd.morgenDaten.maerz'), $t('wd.morgenDaten.apr'), $t('wd.morgenDaten.mai'), $t('wd.morgenDaten.juni'), $t('wd.morgenDaten.juli'), $t('wd.morgenDaten.aug'), $t('wd.morgenDaten.sept'), $t('wd.morgenDaten.okt'), $t('wd.morgenDaten.nov'), $t('wd.morgenDaten.dez')];
+const $WOCHENTAG = () => [$t('wd.morgenDaten.sonntag'), $t('wd.morgenDaten.montag'), $t('wd.morgenDaten.dienstag'), $t('wd.morgenDaten.mittwoch'), $t('wd.morgenDaten.donnerstag'), $t('wd.morgenDaten.freitag'), $t('wd.morgenDaten.samstag')];
+let WOCHENTAG = $WOCHENTAG();
+$modulText(() => (WOCHENTAG = $WOCHENTAG()));
+const $MONAT_KURZ = () => [$t('wd.morgenDaten.jan'), $t('wd.morgenDaten.feb'), $t('wd.morgenDaten.maerz'), $t('wd.morgenDaten.apr'), $t('wd.morgenDaten.mai'), $t('wd.morgenDaten.juni'), $t('wd.morgenDaten.juli'), $t('wd.morgenDaten.aug'), $t('wd.morgenDaten.sept'), $t('wd.morgenDaten.okt'), $t('wd.morgenDaten.nov'), $t('wd.morgenDaten.dez')];
+let MONAT_KURZ = $MONAT_KURZ();
+$modulText(() => (MONAT_KURZ = $MONAT_KURZ()));
 
 /** „Mittwoch, 2. Dez.“ — Kalendertag des Betriebs; Tag und Monat mit geschütztem Leerzeichen (bleiben zusammen) */
 export function datumText(ms: number, tz: string): string {

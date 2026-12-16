@@ -15,7 +15,7 @@
 // SDK (~1,3 MB) wird erst auf der Abo-Seite nachgeladen (Loader von außen, siehe components/PaddleKasse.tsx).
 
 import type { WebPlan } from '../apps/registry';
-import { $t, $gebiet } from '../i18n/index.ts';
+import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
 // ---------------------------------------------------------------------------- Schalter
@@ -314,7 +314,9 @@ export const RC_FEHLER = {
   InvalidEmailError: 38,
 } as const;
 
-export const KASSE_HILFE = $t('rahmen.lib.paddleKasse.hilfeBekommstDuUnter');
+const $KASSE_HILFE = () => $t('rahmen.lib.paddleKasse.hilfeBekommstDuUnter');
+export let KASSE_HILFE = $KASSE_HILFE();
+$modulText(() => (KASSE_HILFE = $KASSE_HILFE()));
 
 export type FehlerDeutung =
   | { art: 'abbruch' }

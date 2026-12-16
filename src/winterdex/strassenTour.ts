@@ -5,7 +5,7 @@
 // „Läuft gerade“: RPC tour_lauf_stand (keine Orte, keine Spur). Gleiche Regeln wie die App (mobile/src/lib/strassenTour.ts).
 // Rein (ohne Browser/Supabase) — getestet in tests/touren.test.mjs.
 import type { LatLng } from './routes';
-import { $t, $gebiet } from '../i18n/index.ts';
+import { $t, $tDe, $gebiet, $deutsch } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export const TOUR_NAME_MAX = 80;
@@ -73,7 +73,7 @@ export function leseAbschnitte(raw: unknown, punkte: number): TourAbschnitt[] | 
     const v = von as number;
     const b = bis as number;
     if (v < 0 || b >= punkte || b <= v || v < vorBis) return null;
-    out.push({ name: abschnittName(a.name, $t('wd.strassenTour.strasse', { w: i + 1 })), von: v, bis: b });
+    out.push({ name: abschnittName(a.name, $deutsch(() => $t('wd.strassenTour.strasse', { w: i + 1 }))), von: v, bis: b });
     vorBis = b;
   }
   return out;
@@ -134,7 +134,7 @@ export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
       out.push({
         art: 'strasse',
         nr,
-        name: abschnittName(a.name, $t('wd.strassenTour.strasse', { w: nr + 1 })),
+        name: abschnittName(a.name, $deutsch(() => $t('wd.strassenTour.strasse', { w: nr + 1 }))),
         status,
         ...(isoOk(a.beginn) && isoOk(a.ende) ? { beginn: a.beginn, ende: a.ende } : {}),
         pct: zahl(a.pct),
@@ -143,7 +143,7 @@ export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
         ...(Number.isInteger(a.von) && Number.isInteger(a.bis) ? { von: a.von as number, bis: a.bis as number } : {}),
       });
     } else if ((a.art === 'zusatz' || a.art === 'anfahrt') && isoOk(a.beginn) && isoOk(a.ende)) {
-      if (a.art === 'zusatz') out.push({ art: 'zusatz', name: abschnittName(a.name, $t('wd.strassenTour.zusaetzlicheStrasse')), beginn: a.beginn, ende: a.ende, m: zahl(a.m) });
+      if (a.art === 'zusatz') out.push({ art: 'zusatz', name: abschnittName(a.name, $tDe('wd.strassenTour.zusaetzlicheStrasse')), beginn: a.beginn, ende: a.ende, m: zahl(a.m) });
       else out.push({ art: 'anfahrt', beginn: a.beginn, ende: a.ende, m: zahl(a.m) });
     }
   }
@@ -153,9 +153,9 @@ export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
 // ------------------------------------------------------------------------------------------------ Texte (wie die App)
 export const STATUS_TEXT: Record<StrassenStatus, string> = {
   gefahren: 'gefahren',
-  teilweise: $t('wd.strassenTour.teilweiseGefahren'),
-  offen: $t('wd.strassenTour.nichtGefahren'),
-  ausgelassen: $t('wd.strassenTour.nichtGeraeumtAngabeFahrer'),
+  get teilweise() { return $t('wd.strassenTour.teilweiseGefahren'); },
+  get offen() { return $t('wd.strassenTour.nichtGefahren'); },
+  get ausgelassen() { return $t('wd.strassenTour.nichtGeraeumtAngabeFahrer'); },
 };
 export const STATUS_ZEICHEN: Record<StrassenStatus, string> = { gefahren: '✓', teilweise: '◐', offen: '✗', ausgelassen: '–' };
 

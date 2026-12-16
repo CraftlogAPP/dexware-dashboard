@@ -10,6 +10,7 @@
 // .xlsx wird ohne Zusatz-Bibliothek gelesen (ZIP + XML des ersten Tabellenblatts), .csv mit dem Leser des InstallateurDex-Imports —
 // beides im gemeinsamen Baustein lib/tableImport.ts (auch für den Geräte-Import der Prüf-Apps).
 
+import { kopfAufDeutsch } from '../i18n/spalten.ts';
 import { norm } from '../installateurdex/importer';
 import { toCsv } from '../installateurdex/csv';
 import type { PropertyInput } from './api';
@@ -18,7 +19,7 @@ import { DUTY_DEFAULTS, type Land, type Property } from './types';
 
 // Liste lesen (Datei / Einfügen → Tabelle) — gemeinsamer Baustein, unverändert aus diesem Import dorthin verschoben
 import { cmpKey, dataRows, type Table } from '../lib/tableImport';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 export {
   MAX_BYTES,
@@ -75,15 +76,15 @@ export interface FieldDef {
 export const FIELDS: FieldDef[] = [
   {
     key: 'name',
-    label: $t('wd.importObjects.nameDesObjekts'),
-    hint: $t('wd.importObjects.leerStrasseUndHausnummer'),
+    get label() { return $t('wd.importObjects.nameDesObjekts'); },
+    get hint() { return $t('wd.importObjects.leerStrasseUndHausnummer'); },
     exact: ['name', 'objekt', 'objektname', 'objektbezeichnung', 'bezeichnung', 'liegenschaft', 'liegenschaftsname', 'gebaeude', 'objektbez'],
     prefix: ['objektbezeichnung', 'liegenschaftsbezeichnung'],
   },
   {
     key: 'address',
-    label: $t('wd.importObjects.adresseKomplett'),
-    hint: $t('wd.importObjects.zBHauptplatz1'),
+    get label() { return $t('wd.importObjects.adresseKomplett'); },
+    get hint() { return $t('wd.importObjects.zBHauptplatz1'); },
     exact: ['adresse', 'anschrift', 'objektadresse', 'objektanschrift', 'liegenschaftsadresse', 'vollstaendigeadresse'],
     prefix: ['adresse', 'anschrift'],
     weak: ['standort', 'postanschrift'],
@@ -91,57 +92,57 @@ export const FIELDS: FieldDef[] = [
   },
   {
     key: 'street',
-    label: 'Straße',
+    get label() { return $t('wd.importObjects.strasse'); },
     exact: ['strasse', 'str', 'strassenname', 'strassehausnummer', 'strasseundhausnummer', 'strassenr', 'strassehnr', 'gasse', 'strassegasse'],
     prefix: ['strasse'],
   },
-  { key: 'houseNo', label: 'Hausnummer', exact: ['hausnummer', 'hausnr', 'hnr', 'hsnr'], prefix: ['hausn'] },
+  { key: 'houseNo', get label() { return $t('wd.importObjects.hausnummer'); }, exact: ['hausnummer', 'hausnr', 'hnr', 'hsnr'], prefix: ['hausn'] },
   { key: 'zip', label: 'PLZ', exact: ['plz', 'postleitzahl', 'postlz'] },
-  { key: 'city', label: 'Ort', exact: ['ort', 'stadt', 'gemeinde', 'wohnort', 'ortschaft', 'plzort', 'ortsname', 'stadtgemeinde'] },
+  { key: 'city', get label() { return $t('wd.importObjects.ort'); }, exact: ['ort', 'stadt', 'gemeinde', 'wohnort', 'ortschaft', 'plzort', 'ortsname', 'stadtgemeinde'] },
   {
     key: 'customer',
-    label: 'Auftraggeber',
+    get label() { return $t('wd.importObjects.auftraggeber'); },
     exact: ['auftraggeber', 'auftraggeberin', 'kunde', 'kundin', 'kundenname', 'kunden', 'eigentuemer', 'eigentuemerin', 'besitzer', 'hausverwaltung', 'verwaltung', 'hausverwalter', 'vermieter'],
     prefix: ['auftraggeber', 'eigentuemer', 'hausverwaltung', 'kundenname'],
   },
   {
     key: 'contact',
-    label: 'Kontakt',
-    hint: $t('wd.importObjects.zBAnsprechpartnerTelefon'),
+    get label() { return $t('wd.importObjects.kontakt'); },
+    get hint() { return $t('wd.importObjects.zBAnsprechpartnerTelefon'); },
     exact: ['kontakt', 'ansprechpartner', 'ansprechpartnerin', 'ansprechperson', 'kontaktperson', 'auftraggeberkontakt', 'kontaktdaten'],
     prefix: ['ansprechp', 'kontakt'],
   },
   {
     key: 'phone',
-    label: $t('wd.importObjects.telefon'),
+    get label() { return $t('wd.importObjects.telefon'); },
     exact: ['telefon', 'tel', 'telefonnummer', 'telnr', 'telefonnr', 'handy', 'mobil', 'mobilnummer', 'handynummer', 'phone'],
     prefix: ['telefon'],
   },
   { key: 'email', label: 'E-Mail', exact: ['email', 'mail', 'emailadresse', 'mailadresse'], prefix: ['email'] },
   {
     key: 'areas',
-    label: 'Flächen',
-    hint: $t('wd.importObjects.zBGehwegParkplatz'),
+    get label() { return $t('wd.importObjects.flaechen'); },
+    get hint() { return $t('wd.importObjects.zBGehwegParkplatz'); },
     exact: ['flaeche', 'flaechen', 'bereich', 'bereiche', 'raeumflaeche', 'raeumflaechen', 'streuflaeche', 'streuflaechen', 'flaechenbeschreibung', 'leistungsumfang', 'umfang', 'leistung', 'leistungen'],
     prefix: ['flaeche', 'bereich', 'raeumflaeche', 'streuflaeche'],
   },
   {
     key: 'notes',
-    label: 'Notizen',
+    get label() { return $t('wd.importObjects.notizen'); },
     exact: ['notiz', 'notizen', 'bemerkung', 'bemerkungen', 'hinweis', 'hinweise', 'anmerkung', 'anmerkungen', 'info', 'infos', 'kommentar', 'beschreibung', 'sonstiges'],
     prefix: ['bemerkung', 'notiz', 'hinweis', 'anmerkung'],
   },
   {
     key: 'dutyAll',
-    label: $t('wd.importObjects.pflichtzeitenAlleTage'),
-    hint: $t('wd.importObjects.giltFuerJedenTag'),
+    get label() { return $t('wd.importObjects.pflichtzeitenAlleTage'); },
+    get hint() { return $t('wd.importObjects.giltFuerJedenTag'); },
     exact: ['pflichtzeit', 'pflichtzeiten', 'raeumzeit', 'raeumzeiten', 'streuzeit', 'streuzeiten', 'raeumpflicht', 'zeiten', 'einsatzzeiten'],
   },
-  { key: 'dutyMoFr', label: 'Pflichtzeiten Mo–Fr', exact: ['mofr', 'montagbisfreitag', 'montagfreitag', 'werktag', 'werktags', 'werktage'] },
-  { key: 'dutySa', label: $t('wd.importObjects.pflichtzeitenSamstag'), exact: ['sa', 'samstag', 'samstags'] },
+  { key: 'dutyMoFr', get label() { return $t('wd.importObjects.pflichtzeitenMoFr'); }, exact: ['mofr', 'montagbisfreitag', 'montagfreitag', 'werktag', 'werktags', 'werktage'] },
+  { key: 'dutySa', get label() { return $t('wd.importObjects.pflichtzeitenSamstag'); }, exact: ['sa', 'samstag', 'samstags'] },
   {
     key: 'dutySo',
-    label: $t('wd.importObjects.pflichtzeitenSonnFeiertag'),
+    get label() { return $t('wd.importObjects.pflichtzeitenSonnFeiertag'); },
     exact: ['so', 'sonntag', 'sonntags', 'feiertag', 'feiertage', 'sofeiertag', 'sonnundfeiertag', 'sonnundfeiertage', 'sonnfeiertag'],
   },
 ];
@@ -158,9 +159,17 @@ function dutyField(k: string): FieldKey | null {
   return null;
 }
 
+/** Kennt die deutsche Erkennung die Überschrift (genau, Anfang, unsicher, Pflichtzeiten, „Nr.“)? */
+const deutschBekannt = (k: string): boolean =>
+  FIELDS.some((f) => f.exact.includes(k) || !!f.prefix?.some((p) => k.startsWith(p)) || !!f.weak?.includes(k)) || dutyField(k) !== null || ['nr', 'nummer'].includes(k);
+
 /** Spalten anhand der Überschriften zuordnen (jede Spalte höchstens einmal). */
 export function guessMapping(header: string[]): Mapping {
-  const keys = header.map(headerKey);
+  // Übersetzte Überschriften (Vorlage/Export in einer anderen Sprache) → deutsche; deutsch erkannte bleiben, wie sie sind
+  const keys = header.map((h) => {
+    const k = headerKey(h);
+    return deutschBekannt(k) ? k : headerKey(kopfAufDeutsch(h));
+  });
   const used = new Set<number>();
   const m: Mapping = {};
   const take = (f: FieldKey, i: number) => {
@@ -351,6 +360,8 @@ export interface PlanRow {
   status: RowStatus;
   /** Grund in Worten (leer bei ok) */
   reason: string;
+  /** doppelt: Zeile des ersten Vorkommens (Anzeige ohne Textvergleich) */
+  dupOf?: number;
   name: string;
   address: string;
   customer: string;
@@ -470,6 +481,7 @@ export function buildPlan(input: PlanInput): Plan {
     } else if (inFile.has(key)) {
       row.status = 'dup';
       row.reason = $t('wd.importObjects.doppeltInDerListe', { get: inFile.get(key) });
+      row.dupOf = inFile.get(key);
     } else {
       inFile.set(key, line);
     }
@@ -536,20 +548,22 @@ function alreadyThere(rows: PlanRow[], existing: Pick<Property, 'name' | 'addres
 }
 
 /** Vorlage zum Ausfüllen (Semikolon, UTF-8 mit BOM — öffnet in Excel direkt richtig). */
-export const TEMPLATE_HEADER = [
-  'Name',
-  'Straße',
-  'Hausnummer',
+const $TEMPLATE_HEADER = () => [
+  $t('wd.importObjects.name'),
+  $t('wd.importObjects.strasse'),
+  $t('wd.importObjects.hausnummer'),
   'PLZ',
-  'Ort',
-  'Auftraggeber',
-  'Kontakt',
-  'Flächen',
-  'Notizen',
-  'Pflichtzeiten Mo–Fr',
-  'Pflichtzeiten Sa',
-  'Pflichtzeiten So/Feiertag',
+  $t('wd.importObjects.ort'),
+  $t('wd.importObjects.auftraggeber'),
+  $t('wd.importObjects.kontakt'),
+  $t('wd.importObjects.flaechen'),
+  $t('wd.importObjects.notizen'),
+  $t('wd.importObjects.pflichtzeitenMoFr'),
+  $t('wd.importObjects.pflichtzeitenSa'),
+  $t('wd.importObjects.pflichtzeitenSoFeiertag'),
 ];
+export let TEMPLATE_HEADER = $TEMPLATE_HEADER();
+$modulText(() => (TEMPLATE_HEADER = $TEMPLATE_HEADER()));
 
 export function templateCsv(): string {
   return toCsv(TEMPLATE_HEADER, [

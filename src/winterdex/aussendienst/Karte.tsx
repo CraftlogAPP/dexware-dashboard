@@ -36,11 +36,13 @@ import {
   type Box,
   type KartenFilter,
 } from './kartenAusschnitt';
-import { $t, $tj, $gebiet } from '../../i18n/index.ts';
+import { $t, $tj, $gebiet, $modulText } from '../../i18n/index.ts';
 import '../../i18n/de/wd-aussendienst.ts';
 
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
+const $ATTRIBUTION = () => `© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">${$t('wd.aussendienst.Karte.openstreetmap')}</a>`;
+let ATTRIBUTION = $ATTRIBUTION();
+$modulText(() => (ATTRIBUTION = $ATTRIBUTION()));
 const GREEN = '#22c55e';
 const ORANGE = '#f59e0b';
 const BLUE = '#3b82f6';

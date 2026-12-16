@@ -152,6 +152,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "{{w}}. utca",
  "wd.aussendienst.tour.strassenTour.strasse2": "{{nr}}. utca",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "{{w}}. kiegészítő utca",
+ "wd.aussendienst.tour.strassenTour.gefahren": "megtéve",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "részben bejárva",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "nincs bejárva",
  "wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer": "nem lett eltakarítva (a sofőr szerint)",

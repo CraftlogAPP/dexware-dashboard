@@ -2,7 +2,7 @@
 // Org/Role/Member sind suite-weit identisch und leben in src/lib/orgApi.ts.
 
 import type { Org } from '../lib/orgApi';
-import { $t } from '../i18n/index.ts';
+import { $t, $deutsch, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export interface DutyTimes {
@@ -22,9 +22,9 @@ export const DUTY_DEFAULTS: Record<Land, Required<DutyTimes>> = {
 
 /** Hinweis zur Vorbelegung — wie DUTY_HINTS in der App. */
 export const DUTY_HINTS: Record<Land, string> = {
-  DE: $t('wd.types.richtwertDieGenauenZeiten'),
-  AT: $t('wd.types.t93StvoGehsteigeIm'),
-  CH: $t('wd.types.kantonalBzwKommunalGeregelt'),
+  get DE() { return $t('wd.types.richtwertDieGenauenZeiten'); },
+  get AT() { return $t('wd.types.t93StvoGehsteigeIm'); },
+  get CH() { return $t('wd.types.kantonalBzwKommunalGeregelt'); },
 };
 
 export interface Property {
@@ -125,9 +125,11 @@ export interface OperationWithPhotos extends Operation {
  */
 export type Ausfuehrung = 'hand' | 'geraet' | 'fahrzeug';
 export const AUSFUEHRUNGEN: Ausfuehrung[] = ['hand', 'geraet', 'fahrzeug'];
-export const AUSFUEHRUNG_LABELS: Record<Ausfuehrung, string> = { hand: $t('wd.types.hand'), geraet: $t('wd.types.geraet'), fahrzeug: $t('wd.types.fahrzeug') };
+export const AUSFUEHRUNG_LABELS: Record<Ausfuehrung, string> = { get hand() { return $t('wd.types.hand'); }, get geraet() { return $t('wd.types.geraet'); }, get fahrzeug() { return $t('wd.types.fahrzeug'); } };
 /** Hilfszeile unter der Auswahl (gleicher Text wie in der App) */
-export const AUSFUEHRUNG_HILFE = $t('wd.types.geraetZBSchneefraese');
+const $AUSFUEHRUNG_HILFE = () => $t('wd.types.geraetZBSchneefraese');
+export let AUSFUEHRUNG_HILFE = $AUSFUEHRUNG_HILFE();
+$modulText(() => (AUSFUEHRUNG_HILFE = $AUSFUEHRUNG_HILFE()));
 /** Nur die drei bekannten Werte — alles andere = nicht angegeben. */
 export const leseAusfuehrung = (v: unknown): Ausfuehrung | null =>
   typeof v === 'string' && (AUSFUEHRUNGEN as string[]).includes(v) ? (v as Ausfuehrung) : null;
@@ -137,7 +139,7 @@ export const ausfuehrungText = (v: unknown): string => {
   return a ? AUSFUEHRUNG_LABELS[a] : '';
 };
 /** Kennt die Datenbank die Spalte nicht, geht die Angabe in die Notiz (wie die App). */
-export const ausfuehrungNotiz = (a: Ausfuehrung) => $t('wd.types.ausfuehrung', { w: AUSFUEHRUNG_LABELS[a] });
+export const ausfuehrungNotiz = (a: Ausfuehrung) => $deutsch(() => $t('wd.types.ausfuehrung', { w: AUSFUEHRUNG_LABELS[a] }));
 
 /**
  * Zustand vor Ort (operation.zustand / route_run.zustand, NACHTRAG-BEWEISKRAFT-2026-12-11): Beobachtung der ausführenden
@@ -146,7 +148,7 @@ export const ausfuehrungNotiz = (a: Ausfuehrung) => $t('wd.types.ausfuehrung', {
  */
 export type Zustand = 'trocken' | 'nass' | 'glaette' | 'schnee' | 'eisregen';
 export const ZUSTAENDE: Zustand[] = ['trocken', 'nass', 'glaette', 'schnee', 'eisregen'];
-export const ZUSTAND_LABELS: Record<Zustand, string> = { trocken: $t('wd.types.trocken'), nass: $t('wd.types.nass'), glaette: 'Reif/Glätte', schnee: $t('wd.types.schnee'), eisregen: $t('wd.types.eisregen') };
+export const ZUSTAND_LABELS: Record<Zustand, string> = { get trocken() { return $t('wd.types.trocken'); }, get nass() { return $t('wd.types.nass'); }, glaette: 'Reif/Glätte', get schnee() { return $t('wd.types.schnee'); }, get eisregen() { return $t('wd.types.eisregen'); } };
 export const leseZustand = (v: unknown): Zustand | null =>
   typeof v === 'string' && (ZUSTAENDE as string[]).includes(v) ? (v as Zustand) : null;
 /** „Schnee“ / … / '' (nicht angegeben) */
@@ -158,23 +160,23 @@ export const zustandText = (v: unknown): string => {
 export const PRUEF_SEITE = 'winterdex.dexware.app/pruefen';
 
 export const ACTION_LABELS: Record<OperationAction, string> = {
-  cleared: $t('wd.types.geraeumt'),
-  gritted: $t('wd.types.gestreut'),
-  cleared_gritted: $t('wd.types.geraeumtGestreut'),
-  checked_no_action: $t('wd.types.kontrolliertKeineMassnahmeNoetig'),
+  get cleared() { return $t('wd.types.geraeumt'); },
+  get gritted() { return $t('wd.types.gestreut'); },
+  get cleared_gritted() { return $t('wd.types.geraeumtGestreut'); },
+  get checked_no_action() { return $t('wd.types.kontrolliertKeineMassnahmeNoetig'); },
 };
 
 export const LAND_LABELS: Record<Org['land'], string> = {
-  DE: $t('wd.types.deutschland'),
-  AT: $t('wd.types.oesterreich'),
-  CH: $t('wd.types.schweiz'),
+  get DE() { return $t('wd.types.deutschland'); },
+  get AT() { return $t('wd.types.oesterreich'); },
+  get CH() { return $t('wd.types.schweiz'); },
 };
 
 // Rechtlicher Rahmen je Land (Rechts-Check 09.12.2026 H3/H4) — wortgleich mit der App (mobile/src/pdf/report.ts LEGAL_BASIS,
 // Zweig fix/recht-2026-12-09). Nachweis, Schadenfall-Akte und Winterdienst-Plan nehmen immer das Land des Betriebs.
 // Allgemeiner Hinweis, passt auf jede Fläche; keine Aussage zur Beweislast.
 export const LEGAL_BASIS: Record<Org['land'], string> = {
-  DE: $t('wd.types.rechtlicherRahmenAllgemeinerHinw'),
-  AT: $t('wd.types.rechtlicherRahmenAllgemeinerHinw2'),
-  CH: $t('wd.types.rechtlicherRahmenAllgemeinerHinw3'),
+  get DE() { return $t('wd.types.rechtlicherRahmenAllgemeinerHinw'); },
+  get AT() { return $t('wd.types.rechtlicherRahmenAllgemeinerHinw2'); },
+  get CH() { return $t('wd.types.rechtlicherRahmenAllgemeinerHinw3'); },
 };

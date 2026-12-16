@@ -44,8 +44,8 @@ export const PRUEFPAKET_KASSE: PaddleKasseEinstellung = {
 
 /** Tarif-Texte (Titel, Hinweis, Reihenfolge) — die Preise zeigt die Kasse IMMER aus dem RevenueCat-Angebot */
 export const PRUEFPAKET_PLAENE: WebPlan[] = [
-  { pkg: '$rc_annual', title: $t('rahmen.lib.pruefpaket.jaehrlich'), price: '', per: $t('rahmen.lib.pruefpaket.proJahr'), note: $t('rahmen.lib.pruefpaket.allePruefAppsEin'), best: true, tag: $t('rahmen.lib.pruefpaket.meistGewaehlt') },
-  { pkg: '$rc_monthly', title: $t('rahmen.lib.pruefpaket.monatlich'), price: '', per: $t('rahmen.lib.pruefpaket.proMonat'), note: $t('rahmen.lib.pruefpaket.monatlichKuendbar') },
+  { pkg: '$rc_annual', get title() { return $t('rahmen.lib.pruefpaket.jaehrlich'); }, price: '', get per() { return $t('rahmen.lib.pruefpaket.proJahr'); }, get note() { return $t('rahmen.lib.pruefpaket.allePruefAppsEin'); }, best: true, get tag() { return $t('rahmen.lib.pruefpaket.meistGewaehlt'); } },
+  { pkg: '$rc_monthly', get title() { return $t('rahmen.lib.pruefpaket.monatlich'); }, price: '', get per() { return $t('rahmen.lib.pruefpaket.proMonat'); }, get note() { return $t('rahmen.lib.pruefpaket.monatlichKuendbar'); } },
 ];
 
 /**

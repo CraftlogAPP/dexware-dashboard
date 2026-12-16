@@ -12,7 +12,7 @@
 //
 // Bewusst ohne Laufzeit-Imports: Node-Tests laden die Datei direkt.
 
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export const STREUMITTEL = ['Splitt', 'Salz', 'Sole', 'Granulat', 'Sonstiges'] as const;
@@ -74,15 +74,27 @@ export type StreumittelErgebnis =
   | { art: 'fehlt' }
   | { art: 'fehler'; text: string };
 
-export const TEXT_SERVER_UPDATE =
-  $t('wd.streumittel.streumittelAusblendenKommtMit');
-export const TEXT_KEINE_RECHTE = $t('wd.streumittel.nurInhaberOderVerwalter');
-export const TEXT_ALLE_AUS = $t('wd.streumittel.mindestensEinStreumittelAusser');
-export const TEXT_UNBEKANNT = $t('wd.streumittel.unbekanntesStreumittelBitteDie');
-export const TEXT_NETZ = $t('wd.streumittel.keineVerbindungZumServer');
-export const TEXT_ERKLAERUNG =
-  $t('wd.streumittel.wasIhrNichtVerwendet');
-export const TEXT_SONSTIGES = $t('wd.streumittel.sonstigesBleibtImmerIn');
+const $TEXT_SERVER_UPDATE = () => $t('wd.streumittel.streumittelAusblendenKommtMit');
+export let TEXT_SERVER_UPDATE = $TEXT_SERVER_UPDATE();
+$modulText(() => (TEXT_SERVER_UPDATE = $TEXT_SERVER_UPDATE()));
+const $TEXT_KEINE_RECHTE = () => $t('wd.streumittel.nurInhaberOderVerwalter');
+export let TEXT_KEINE_RECHTE = $TEXT_KEINE_RECHTE();
+$modulText(() => (TEXT_KEINE_RECHTE = $TEXT_KEINE_RECHTE()));
+const $TEXT_ALLE_AUS = () => $t('wd.streumittel.mindestensEinStreumittelAusser');
+export let TEXT_ALLE_AUS = $TEXT_ALLE_AUS();
+$modulText(() => (TEXT_ALLE_AUS = $TEXT_ALLE_AUS()));
+const $TEXT_UNBEKANNT = () => $t('wd.streumittel.unbekanntesStreumittelBitteDie');
+export let TEXT_UNBEKANNT = $TEXT_UNBEKANNT();
+$modulText(() => (TEXT_UNBEKANNT = $TEXT_UNBEKANNT()));
+const $TEXT_NETZ = () => $t('wd.streumittel.keineVerbindungZumServer');
+export let TEXT_NETZ = $TEXT_NETZ();
+$modulText(() => (TEXT_NETZ = $TEXT_NETZ()));
+const $TEXT_ERKLAERUNG = () => $t('wd.streumittel.wasIhrNichtVerwendet');
+export let TEXT_ERKLAERUNG = $TEXT_ERKLAERUNG();
+$modulText(() => (TEXT_ERKLAERUNG = $TEXT_ERKLAERUNG()));
+const $TEXT_SONSTIGES = () => $t('wd.streumittel.sonstigesBleibtImmerIn');
+export let TEXT_SONSTIGES = $TEXT_SONSTIGES();
+$modulText(() => (TEXT_SONSTIGES = $TEXT_SONSTIGES()));
 
 /** RPC oder Spalte fehlt am Server (Nachtrag noch nicht eingespielt). */
 export function serverFehlt(e: { code?: string; message?: string } | null | undefined): boolean {

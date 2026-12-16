@@ -13,7 +13,7 @@
 // Reine Rechnung + Laden mit übergebener Umgebung (Browser-Teile austauschbar) — getestet in tests/standort-wetter.test.mjs.
 import { inSaison, ortsTeile, type HeuteNacht } from './heuteNachtDaten';
 import { momentQuelleKurz } from './wetterQuelle';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export const STANDORT_FRISCH_MS = 30 * 60_000;
@@ -24,13 +24,27 @@ export const ORTUNG_ZEITGRENZE_MS = 12_000;
 export const ORTUNG_ZEITGRENZE_FRAGE_MS = 45_000;
 const SPEICHER = 'winterdex.standortWetter.v1';
 
-export const STANDORT_TITEL = $t('wd.standortWetterDaten.wetterAnDeinemStandort');
-export const STANDORT_FRAGE = $t('wd.standortWetterDaten.zeigtGlaetteUndTemperatur');
-export const STANDORT_KNOPF = $t('wd.standortWetterDaten.wetterFuerMeinenStandort');
-export const STANDORT_VERWEIGERT = $t('wd.standortWetterDaten.dieOrtungIstFuer');
-export const STANDORT_NICHT_DA = $t('wd.standortWetterDaten.dieserBrowserKannDen');
-export const STANDORT_KEINE_POSITION = $t('wd.standortWetterDaten.deinStandortLiessSich');
-export const STANDORT_FEHLER = $t('wd.standortWetterDaten.wetterGeradeNichtAbrufbar');
+const $STANDORT_TITEL = () => $t('wd.standortWetterDaten.wetterAnDeinemStandort');
+export let STANDORT_TITEL = $STANDORT_TITEL();
+$modulText(() => (STANDORT_TITEL = $STANDORT_TITEL()));
+const $STANDORT_FRAGE = () => $t('wd.standortWetterDaten.zeigtGlaetteUndTemperatur');
+export let STANDORT_FRAGE = $STANDORT_FRAGE();
+$modulText(() => (STANDORT_FRAGE = $STANDORT_FRAGE()));
+const $STANDORT_KNOPF = () => $t('wd.standortWetterDaten.wetterFuerMeinenStandort');
+export let STANDORT_KNOPF = $STANDORT_KNOPF();
+$modulText(() => (STANDORT_KNOPF = $STANDORT_KNOPF()));
+const $STANDORT_VERWEIGERT = () => $t('wd.standortWetterDaten.dieOrtungIstFuer');
+export let STANDORT_VERWEIGERT = $STANDORT_VERWEIGERT();
+$modulText(() => (STANDORT_VERWEIGERT = $STANDORT_VERWEIGERT()));
+const $STANDORT_NICHT_DA = () => $t('wd.standortWetterDaten.dieserBrowserKannDen');
+export let STANDORT_NICHT_DA = $STANDORT_NICHT_DA();
+$modulText(() => (STANDORT_NICHT_DA = $STANDORT_NICHT_DA()));
+const $STANDORT_KEINE_POSITION = () => $t('wd.standortWetterDaten.deinStandortLiessSich');
+export let STANDORT_KEINE_POSITION = $STANDORT_KEINE_POSITION();
+$modulText(() => (STANDORT_KEINE_POSITION = $STANDORT_KEINE_POSITION()));
+const $STANDORT_FEHLER = () => $t('wd.standortWetterDaten.wetterGeradeNichtAbrufbar');
+export let STANDORT_FEHLER = $STANDORT_FEHLER();
+$modulText(() => (STANDORT_FEHLER = $STANDORT_FEHLER()));
 
 /** Glätte heute (/weather/risk, wie die App) */
 export interface StandortRisiko {

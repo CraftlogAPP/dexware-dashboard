@@ -14,7 +14,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ortsTeile, rpcFehlt, uhrzeit, wochentag } from './heuteNachtDaten';
 import { ART_NAME } from './wetterGuide';
-import { $t, $gebiet } from '../i18n/index.ts';
+import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export interface Mitteilung {
@@ -332,16 +332,24 @@ export function neuWeckerMerken(uid: string | null | undefined): void {
 // ---------------------------------------------------------------------------------------------- feste Texte
 
 /** Wo man die Mitteilungen ein- und ausschaltet (je Handy, Vertrag 7) — das Dashboard schaltet nichts (G8). */
-export const EINSTELLEN_HINWEIS = $t('wd.mitteilungenDaten.einUndAusschaltenJe');
+const $EINSTELLEN_HINWEIS = () => $t('wd.mitteilungenDaten.einUndAusschaltenJe');
+export let EINSTELLEN_HINWEIS = $EINSTELLEN_HINWEIS();
+$modulText(() => (EINSTELLEN_HINWEIS = $EINSTELLEN_HINWEIS()));
 /** Leere Liste mit Pro (bzw. Pro-Stand unklar — nie zu Unrecht „Pro“ zeigen) */
-export const LEER_PRO = $t('wd.mitteilungenDaten.nochKeineMitteilungenIn');
+const $LEER_PRO = () => $t('wd.mitteilungenDaten.nochKeineMitteilungenIn');
+export let LEER_PRO = $LEER_PRO();
+$modulText(() => (LEER_PRO = $LEER_PRO()));
 /** Leere Liste ohne Pro: ruhig, ohne Kauf-Knopf */
-export const LEER_FREE = $t('wd.mitteilungenDaten.hierErscheinenGlaetteFruehwarnun');
+const $LEER_FREE = () => $t('wd.mitteilungenDaten.hierErscheinenGlaetteFruehwarnun');
+export let LEER_FREE = $LEER_FREE();
+$modulText(() => (LEER_FREE = $LEER_FREE()));
 /** Text bei leerer Liste: nur bei SICHER kein Pro (false) der Pro-Hinweis */
 export function leerText(pro: boolean | null | undefined): string {
   return pro === false ? LEER_FREE : LEER_PRO;
 }
-export const SEITE_TEXT = $t('wd.mitteilungenDaten.dieselbenMitteilungenWieAm');
+const $SEITE_TEXT = () => $t('wd.mitteilungenDaten.dieselbenMitteilungenWieAm');
+export let SEITE_TEXT = $SEITE_TEXT();
+$modulText(() => (SEITE_TEXT = $SEITE_TEXT()));
 
 /**
  * Kurz erklärt — Onboarding-Schritt „Wetter-Guide & Mitteilungen“ (neue Betriebe im Browser) und einmaliger Hinweis
@@ -364,51 +372,53 @@ export interface ErklaerPunkt {
 export const ERKLAER_PUNKTE: ReadonlyArray<ErklaerPunkt> = [
   {
     art: 'karte',
-    titel: $t('wd.mitteilungenDaten.heuteNacht'),
-    text: $t('wd.mitteilungenDaten.dieKarteAufDer'),
+    get titel() { return $t('wd.mitteilungenDaten.heuteNacht'); },
+    get text() { return $t('wd.mitteilungenDaten.dieKarteAufDer'); },
   },
   {
     art: 'glocke',
-    titel: $t('wd.mitteilungenDaten.glockeObenRechts'),
-    text: $t('wd.mitteilungenDaten.dortStehenDieMitteilungen'),
+    get titel() { return $t('wd.mitteilungenDaten.glockeObenRechts'); },
+    get text() { return $t('wd.mitteilungenDaten.dortStehenDieMitteilungen'); },
   },
   {
     art: 'handy',
-    titel: $t('wd.mitteilungenDaten.mitteilungenAufsHandy'),
-    text: $t('wd.mitteilungenDaten.welcheMitteilungenDeinHandy'),
+    get titel() { return $t('wd.mitteilungenDaten.mitteilungenAufsHandy'); },
+    get text() { return $t('wd.mitteilungenDaten.welcheMitteilungenDeinHandy'); },
   },
 ];
 /** Pflicht-Hinweis zum Schnee-Wecker (G) */
-export const WECKER_HINWEIS = $t('wd.mitteilungenDaten.derSchneeWeckerErsetzt');
+const $WECKER_HINWEIS = () => $t('wd.mitteilungenDaten.derSchneeWeckerErsetzt');
+export let WECKER_HINWEIS = $WECKER_HINWEIS();
+$modulText(() => (WECKER_HINWEIS = $WECKER_HINWEIS()));
 /** Schnee-Wecker (Pro) — wortgleich mit der App (NEU_0715_WECKER), dazu der Pflicht-Hinweis */
 export const WECKER_PUNKT: ErklaerPunkt = {
   art: 'wecker',
-  titel: $t('wd.mitteilungenDaten.schneeWecker'),
-  text: $t('wd.mitteilungenDaten.wecktDichWennBei', { WECKER_HINWEIS }),
+  get titel() { return $t('wd.mitteilungenDaten.schneeWecker'); },
+  get text() { return $t('wd.mitteilungenDaten.wecktDichWennBei', { WECKER_HINWEIS }); },
   pro: true,
 };
 /** Dieselben Punkte im Außendienst — gleiche Titel, Texte passend zur Handy-Ansicht im Browser */
 export const ERKLAER_PUNKTE_AUSSENDIENST: ReadonlyArray<ErklaerPunkt> = [
   {
     art: 'karte',
-    titel: $t('wd.mitteilungenDaten.heuteNacht'),
-    text: $t('wd.mitteilungenDaten.dieKarteUeberDeinen'),
+    get titel() { return $t('wd.mitteilungenDaten.heuteNacht'); },
+    get text() { return $t('wd.mitteilungenDaten.dieKarteUeberDeinen'); },
   },
   {
     art: 'glocke',
-    titel: $t('wd.mitteilungenDaten.glockeObenRechts'),
-    text: $t('wd.mitteilungenDaten.dortStehenDieMitteilungen2'),
+    get titel() { return $t('wd.mitteilungenDaten.glockeObenRechts'); },
+    get text() { return $t('wd.mitteilungenDaten.dortStehenDieMitteilungen2'); },
   },
   {
     art: 'handy',
-    titel: $t('wd.mitteilungenDaten.mitteilungenAufsHandy'),
-    text: $t('wd.mitteilungenDaten.mitteilungenDirektAufsHandy'),
+    get titel() { return $t('wd.mitteilungenDaten.mitteilungenAufsHandy'); },
+    get text() { return $t('wd.mitteilungenDaten.mitteilungenDirektAufsHandy'); },
   },
 ];
 /** Schnee-Wecker im Außendienst: weckt nur die App, nicht der Browser */
 export const WECKER_PUNKT_AUSSENDIENST: ErklaerPunkt = {
   ...WECKER_PUNKT,
-  text: $t('wd.mitteilungenDaten.inDerWinterdexApp', { WECKER_HINWEIS }),
+  get text() { return $t('wd.mitteilungenDaten.inDerWinterdexApp', { WECKER_HINWEIS }); },
 };
 /** Punkte für Onboarding-Schritt und Hinweis „Neu“; den Schnee-Wecker nur, wenn er am Server freigegeben ist */
 export function erklaerPunkte(wecker: boolean, ort: ErklaerOrt = 'dashboard'): ReadonlyArray<ErklaerPunkt> {
@@ -420,4 +430,6 @@ export function weckerFrei(liveArten: readonly string[] | null | undefined): boo
   return Array.isArray(liveArten) && liveArten.includes('K10');
 }
 /** Pro-Hinweis ohne Kauf-Druck (Inhaber im Onboarding; Hinweis „Neu“ nur bei sicher kein Pro) */
-export const PRO_HINWEIS = $t('wd.mitteilungenDaten.mitteilungenAufsHandyGibt');
+const $PRO_HINWEIS = () => $t('wd.mitteilungenDaten.mitteilungenAufsHandyGibt');
+export let PRO_HINWEIS = $PRO_HINWEIS();
+$modulText(() => (PRO_HINWEIS = $PRO_HINWEIS()));

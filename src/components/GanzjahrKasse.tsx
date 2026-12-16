@@ -16,10 +16,10 @@ import '../i18n/de/rahmen.ts';
 
 /** Tarif-Texte (Titel/Reihenfolge) — Preise kommen aus dem RevenueCat-Angebot */
 const PAKET_PLAENE: WebPlan[] = [
-  { pkg: '$rc_annual', title: $t('rahmen.components.GanzjahrKasse.paketProJahr'), price: PAKET_PREISE.jahr, per: $t('rahmen.components.GanzjahrKasse.proJahr'), note: $t('rahmen.components.GanzjahrKasse.winterdexProObjektdexPro'), best: true, tag: $t('rahmen.components.GanzjahrKasse.ganzesJahr') },
-  { pkg: '$rc_monthly', title: $t('rahmen.components.GanzjahrKasse.paketProMonat'), price: PAKET_PREISE.monat, per: $t('rahmen.components.GanzjahrKasse.proMonat'), note: $t('rahmen.components.GanzjahrKasse.monatlichKuendbar') },
-  { pkg: 'team_annual', title: $t('rahmen.components.GanzjahrKasse.paketTeamJahr'), price: PAKET_PREISE.teamJahr, per: $t('rahmen.components.GanzjahrKasse.proJahr'), note: $t('rahmen.components.GanzjahrKasse.bis50MitarbeiterJe') },
-  { pkg: 'team_monthly', title: $t('rahmen.components.GanzjahrKasse.paketTeamMonat'), price: PAKET_PREISE.teamMonat, per: $t('rahmen.components.GanzjahrKasse.proMonat'), note: $t('rahmen.components.GanzjahrKasse.bis50MitarbeiterJe') },
+  { pkg: '$rc_annual', get title() { return $t('rahmen.components.GanzjahrKasse.paketProJahr'); }, price: PAKET_PREISE.jahr, get per() { return $t('rahmen.components.GanzjahrKasse.proJahr'); }, get note() { return $t('rahmen.components.GanzjahrKasse.winterdexProObjektdexPro'); }, best: true, get tag() { return $t('rahmen.components.GanzjahrKasse.ganzesJahr'); } },
+  { pkg: '$rc_monthly', get title() { return $t('rahmen.components.GanzjahrKasse.paketProMonat'); }, price: PAKET_PREISE.monat, get per() { return $t('rahmen.components.GanzjahrKasse.proMonat'); }, get note() { return $t('rahmen.components.GanzjahrKasse.monatlichKuendbar'); } },
+  { pkg: 'team_annual', get title() { return $t('rahmen.components.GanzjahrKasse.paketTeamJahr'); }, price: PAKET_PREISE.teamJahr, get per() { return $t('rahmen.components.GanzjahrKasse.proJahr'); }, get note() { return $t('rahmen.components.GanzjahrKasse.bis50MitarbeiterJe'); } },
+  { pkg: 'team_monthly', get title() { return $t('rahmen.components.GanzjahrKasse.paketTeamMonat'); }, price: PAKET_PREISE.teamMonat, get per() { return $t('rahmen.components.GanzjahrKasse.proMonat'); }, get note() { return $t('rahmen.components.GanzjahrKasse.bis50MitarbeiterJe'); } },
 ];
 
 export function GanzjahrKasse({

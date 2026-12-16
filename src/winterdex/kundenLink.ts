@@ -7,7 +7,7 @@
 // (WinterDex mobile/src/lib/kundenLinkText.ts). Getestet in tests/kunden-link.test.mjs.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export const KUNDEN_LINK_BASIS = 'https://dashboard.dexware.app/nachweis';
@@ -93,17 +93,23 @@ export function kundenLinkMailto(objektName: string, betriebName: string, token:
 }
 
 export const NAMEN_TEXT: Record<KundenLinkNamen, string> = {
-  aus: $t('wd.kundenLink.aus'),
-  kuerzel: $t('wd.kundenLink.kuerzelMM'),
+  get aus() { return $t('wd.kundenLink.aus'); },
+  get kuerzel() { return $t('wd.kundenLink.kuerzelMM'); },
   name: 'Name',
 };
 
 // ---------------------------------------------------------------------------------------------------- Fehler
 export type KundenLinkFehlerArt = 'pro' | 'freischaltung' | 'rolle' | 'objekt' | 'eingabe' | 'fehlt' | 'sonst';
 
-export const TEXT_FREISCHALTUNG = $t('wd.kundenLink.derKundenLinkWird');
-export const TEXT_PRO = $t('wd.kundenLink.denKundenLinkGibt');
-export const TEXT_ROLLE = $t('wd.kundenLink.denKundenLinkVerwalten');
+const $TEXT_FREISCHALTUNG = () => $t('wd.kundenLink.derKundenLinkWird');
+export let TEXT_FREISCHALTUNG = $TEXT_FREISCHALTUNG();
+$modulText(() => (TEXT_FREISCHALTUNG = $TEXT_FREISCHALTUNG()));
+const $TEXT_PRO = () => $t('wd.kundenLink.denKundenLinkGibt');
+export let TEXT_PRO = $TEXT_PRO();
+$modulText(() => (TEXT_PRO = $TEXT_PRO()));
+const $TEXT_ROLLE = () => $t('wd.kundenLink.denKundenLinkVerwalten');
+export let TEXT_ROLLE = $TEXT_ROLLE();
+$modulText(() => (TEXT_ROLLE = $TEXT_ROLLE()));
 
 interface DbFehler {
   message?: string;

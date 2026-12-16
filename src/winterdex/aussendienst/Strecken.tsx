@@ -23,11 +23,13 @@ import { FREE_ROUTES, PRO_HOW, PRO_UNKLAR, ProUnklarError, istGratisGrenze } fro
 import { deleteActiveRun, deletePendingRun, getActiveRun, listPendingRuns, type ActiveRun, type PendingRun } from './runStore';
 import { GratisFehler } from '../GratisHinweise';
 import { aufGratisAenderung, gratisArt } from '../gratisLage';
-import { $t, $tj, $gebiet } from '../../i18n/index.ts';
+import { $t, $tj, $gebiet, $modulText } from '../../i18n/index.ts';
 import '../../i18n/de/wd-aussendienst.ts';
 
 export { FREE_ROUTES };
-export const FREE_ROUTES_TEXT = $t('wd.aussendienst.Strecken.imGratisPaketIst', { PRO_HOW });
+const $FREE_ROUTES_TEXT = () => $t('wd.aussendienst.Strecken.imGratisPaketIst', { PRO_HOW });
+export let FREE_ROUTES_TEXT = $FREE_ROUTES_TEXT();
+$modulText(() => (FREE_ROUTES_TEXT = $FREE_ROUTES_TEXT()));
 
 /** „Was passt für dich?“ ausgeblendet (je Gerät/Browser, wie in der App) */
 const HILFE_KEY = 'wd-fahrten-hilfe-zu';
@@ -40,8 +42,12 @@ const hilfeGelesen = () => {
 };
 
 /** Sätze wie in der App (lib/startAuswahl.ts) — eine Sprache in App und Browser */
-const STRASSEN_TOUR_SATZ = $t('wd.aussendienst.Strecken.deineFestenStrassenWinterdex');
-const FREIE_FAHRT_SATZ = $t('wd.aussendienst.Strecken.einfachLosfahrenFuerEinmalige');
+const $STRASSEN_TOUR_SATZ = () => $t('wd.aussendienst.Strecken.deineFestenStrassenWinterdex');
+let STRASSEN_TOUR_SATZ = $STRASSEN_TOUR_SATZ();
+$modulText(() => (STRASSEN_TOUR_SATZ = $STRASSEN_TOUR_SATZ()));
+const $FREIE_FAHRT_SATZ = () => $t('wd.aussendienst.Strecken.einfachLosfahrenFuerEinmalige');
+let FREIE_FAHRT_SATZ = $FREIE_FAHRT_SATZ();
+$modulText(() => (FREIE_FAHRT_SATZ = $FREIE_FAHRT_SATZ()));
 
 /** Art einer Straßen-Tour wie in der App-Liste: „7 Straßen“ · „aus 4 Objekten“ · alte Aufzeichnung „eigene Strecke“ */
 const tourArt = (r: Route) =>
@@ -273,9 +279,9 @@ export function Strecken() {
                   <span>{active ? $t('wd.aussendienst.Strecken.weitermachenOderAbschliessen') : $t('wd.aussendienst.Strecken.waehleWasDuFahren')}</span>
                   {!active && (
                     <span className="fa-start-arten" aria-hidden>
-                      {arten.map((a) => (
+                      {arten.map((a, i) => (
                         <span key={a}>
-                          {a === 'Freie Fahrt' ? <Car /> : <MapIcon />} {a}
+                          {i === arten.length - 1 ? <Car /> : <MapIcon />} {a}
                         </span>
                       ))}
                     </span>

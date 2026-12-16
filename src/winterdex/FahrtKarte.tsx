@@ -9,12 +9,14 @@ import 'leaflet/dist/leaflet.css';
 import { ROUTE_COLORS, type LatLng } from './routes';
 import { fmtSpanne, grundText, infoZuPunkt, naechsterPunkt, type FahrtDaten, type ZeitMarke } from './fahrtZeit';
 import type { ErgaenzterWeg } from './lueckenWeg';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 // gleich wie aussendienst/Karte.tsx
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
+const $ATTRIBUTION = () => `© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">${$t('wd.FahrtKarte.openstreetmap')}</a>`;
+let ATTRIBUTION = $ATTRIBUTION();
+$modulText(() => (ATTRIBUTION = $ATTRIBUTION()));
 const PAUSE = '#D97706';
 const CURSOR = '#2563EB';
 /** So nah (Bildschirm-Pixel) muss die Maus/der Finger an der Spur sein */

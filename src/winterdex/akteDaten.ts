@@ -1,6 +1,7 @@
 // Laden für Schadenfall-Akte und Winterdienst-Plan (PDF). Die Bausteine (HTML) sind rein: schadenfallAkte.ts,
 // winterdienstPlan.ts. Hier nur die Abfragen — jede Teil-Abfrage, die scheitert, macht ihren Teil „nicht enthalten“ bzw.
 // „nicht hinterlegt“; das PDF entsteht immer (Ausnahme: Einsätze/Objekte nicht ladbar → Fehlermeldung auf der Seite).
+import { imBericht } from '../i18n/bericht.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Org } from '../lib/orgApi';
 import { fetchOperationsBetween, fetchProperties } from './api';
@@ -79,10 +80,13 @@ export async function erstelleAkteHtml(sb: SupabaseClient, org: Org, objekt: Pro
     // „Heute kein Einsatz nötig“ der Leitung (graue Zeilen) — wirft nie
     ladeKeinEinsatz(sb, org.id, von, bis),
   ]);
-  const lagen = lageZeilenAus(lage, objekt.id, nachweisZone(org.land));
   // Wetter-Beleg je Einsatz wie im Nachweis (nur Pro — der Server entscheidet je Einsatz); höchstens 15 s
   const wetterJe = wetterMap(await ladeWetterMitFrist(sb, 'operation', ops.map((o) => o.id)));
-  return withWatermark(buildAkteHtml({ org, objekt, zeitpunkt, ops, fahrten, wetterJe, server, lagen, erstellt: Date.now() }), pro);
+  return imBericht(org, () => {
+    // graue Zeilen (Text) in der Berichtssprache
+    const lagen = lageZeilenAus(lage, objekt.id, nachweisZone(org.land));
+    return withWatermark(buildAkteHtml({ org, objekt, zeitpunkt, ops, fahrten, wetterJe, server, lagen, erstellt: Date.now() }), pro);
+  });
 }
 
 /** Der Winterdienst-Plan als HTML (mit Wasserzeichen ohne Pro). Wirft, wenn die Objekte nicht ladbar sind. */
@@ -98,8 +102,10 @@ export async function erstellePlanHtml(sb: SupabaseClient, org: Org): Promise<st
     leise(Promise.resolve(sb.from('org').select('streumittel_aus').eq('id', org.id).maybeSingle()).then(({ data, error }) => (error ? null : streumittelAusVon(data)))),
     fetchOrgPro(sb),
   ]);
-  return withWatermark(
-    buildPlanHtml({ org, objekte, strecken, team: team?.ok ? team.wert : null, geraete, glaetteZeit, weckStufe, streumittelAus: streu ?? null, stand: Date.now() }),
-    pro,
+  return imBericht(org, () =>
+    withWatermark(
+      buildPlanHtml({ org, objekte, strecken, team: team?.ok ? team.wert : null, geraete, glaetteZeit, weckStufe, streumittelAus: streu ?? null, stand: Date.now() }),
+      pro,
+    ),
   );
 }

@@ -13,7 +13,7 @@
 // Bewusst ohne Laufzeit-Imports: Node-Tests laden die Datei direkt.
 
 /** Höchstens so viele Minuten Pause zwischen zwei Einsätzen am selben Objekt → derselbe Objekteinsatz. Einzige Stelle. */
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export const OBJEKTEINSATZ_LUECKE_MIN = 30;
@@ -93,4 +93,6 @@ export function objekteinsatzZahlen(gruppen: readonly Objekteinsatz[]): Map<stri
   return m;
 }
 
-export const OBJEKTEINSATZ_REGEL = $t('wd.objekteinsaetze.einsaetzeAmSelbenObjekt', { OBJEKTEINSATZ_LUECKE_MIN });
+const $OBJEKTEINSATZ_REGEL = () => $t('wd.objekteinsaetze.einsaetzeAmSelbenObjekt', { OBJEKTEINSATZ_LUECKE_MIN });
+export let OBJEKTEINSATZ_REGEL = $OBJEKTEINSATZ_REGEL();
+$modulText(() => (OBJEKTEINSATZ_REGEL = $OBJEKTEINSATZ_REGEL()));

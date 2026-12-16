@@ -33,7 +33,7 @@ import {
   type Bewertung,
   type GuideStand,
 } from './wetterGuide';
-import { $t, $tj } from '../i18n/index.ts';
+import { $t, $tj, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export function GlaetteFruehwarnung({ client, orgId, darf }: { client: SupabaseClient; orgId: string; darf: boolean }) {
@@ -150,8 +150,9 @@ function Uhrzeit({ wert, darf, busy, aendern }: { wert: number; darf: boolean; b
  * je Betrieb: nur Inhaber/Verwalter, in der App am selben Ort wie die Uhrzeit (Einstellungen → Mitteilungen einstellen,
  * Abschnitt Glätte-Frühwarnung); Mitarbeiter sehen sie nur („Eingestellt von der Leitung“).
  */
-const WECK_FRAGE =
-  $t('wd.GlaetteFruehwarnung.eineWahlFuerDen');
+const $WECK_FRAGE = () => $t('wd.GlaetteFruehwarnung.eineWahlFuerDen');
+let WECK_FRAGE = $WECK_FRAGE();
+$modulText(() => (WECK_FRAGE = $WECK_FRAGE()));
 
 /**
  * „Wecken bei“: Inhaber/Verwalter wählen (3 Knöpfe wie die Chips der App) und sehen unter JEDER Stufe gleich, was sie

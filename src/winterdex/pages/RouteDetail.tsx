@@ -1,4 +1,5 @@
 // Eine Strecke/Tour: Skizze (Vorlage + letzte Fahrt), Straßen der Tour (12.12.2026), Fahrtenbuch als PDF, Fahrten im Zeitraum.
+import { imBericht } from '../../i18n/bericht.ts';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { FileDown, Pencil } from 'lucide-react';
@@ -84,7 +85,7 @@ export function RouteDetail() {
     if (!from || !to) return setPrintErr($t('wd.pages.RouteDetail.bitteVonUndBis'));
     setDruckt(true);
     const runs = [...(runsState.data ?? [])].reverse(); // chronologisch
-    const period = `${fmtDate(parseLocalDate(from).toISOString())} – ${fmtDate(parseLocalDate(to).toISOString())}`;
+    const period = imBericht(org.org, () => `${fmtDate(parseLocalDate(from).toISOString())} – ${fmtDate(parseLocalDate(to).toISOString())}`);
     const lader: FahrtenLader = { spuren: (ids) => fetchRunTracks(client, ids), strassen: (ids) => fetchStrassenViele(client, ids) };
     openReportWindowAfter(async () => {
       // Wetterverlauf je Fahrt (Kurzsatz, nur Pro — der Server entscheidet); höchstens 15 s, das PDF entsteht immer
@@ -94,7 +95,7 @@ export function RouteDetail() {
       const pro = proState.data ?? (await fetchOrgPro(client).catch(() => true));
       // Tour: Straßenliste je Fahrt erst jetzt laden (nicht in der Liste, die alle 30 s neu lädt)
       const mitStrassen = (route.abschnitte?.length ?? 0) > 0 ? mitStrassenliste(runs, await fetchRunAbschnitte(client, runs.map((r) => r.id)).catch(() => new Map())) : runs;
-      return withWatermark(await buildRouteLogHtmlMitDetails(org.org, route, mitStrassen, period, lader, { wetter }), pro);
+      return withWatermark(await buildRouteLogHtmlMitDetails(org.org, route, mitStrassen, period, lader, { wetter }), pro, org.org);
     })
       .then((ok) => {
         if (!ok) setPrintErr($t('wd.pages.RouteDetail.dasDruckfensterWurdeBlockiert'));

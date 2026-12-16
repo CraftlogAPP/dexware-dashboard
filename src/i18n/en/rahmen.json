@@ -657,8 +657,7 @@
  "rahmen.lib.print.alsPdfImDruckfenster": "As PDF: in the print window, tap the share icon at the top → “Save to Files” (or send it directly by email/WhatsApp).",
  "rahmen.lib.print.alsPdfImDruckdialog": "As PDF: at the top of the print dialog, choose “Save as PDF” as the printer.",
  "rahmen.lib.print.imDruckdialogAlsPdf": "In the print dialog, choose “Save as PDF”.",
- "rahmen.lib.print.doctypeHtmlHtmlLang": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Creating report …</title></head>",
- "rahmen.lib.print.bodyStyleFont16px": "<body style=\"font:16px -apple-system,Segoe UI,Roboto,Arial,sans-serif;margin:32px;color:#16202b\">Creating report …</body></html>",
+ "rahmen.lib.print.berichtWirdErstellt": "Creating report …",
  "rahmen.lib.proStand.derProStatusDeines": "Your business’s Pro status can’t be checked right now (the subscription service isn’t responding). Please try again in a minute.",
  "rahmen.lib.proStand.dieGratisGrenzeLaesst": "The Free plan limit can’t be checked right now (the server isn’t responding). Please try again in a minute.",
  "rahmen.lib.prueffrist.t12Monate": "12 months",
@@ -761,6 +760,6 @@
  "rahmen.lib.webOnboarding.zBHausmeisterserviceHuber": "e.g. Smith Property Services",
  "rahmen.lib.webOnboarding.dieDinEn1176": "DIN EN 1176 is a recognized code of practice throughout Germany, Austria and Switzerland.",
  "rahmen.lib.xlsx.blatt": "Sheet {{w}}",
- "rahmen.lib.xlsx.headerfooterOddfooterAmpL": "<headerFooter><oddFooter>&amp;L&amp;A&amp;RPage &amp;P of &amp;N</oddFooter></headerFooter>",
- "rahmen.lib.xlsx.keineTabelleZumExportieren": "No table to export."
+ "rahmen.lib.xlsx.keineTabelleZumExportieren": "No table to export.",
+ "rahmen.lib.xlsx.seiteVon": "Page {{tag1}} of"
 }

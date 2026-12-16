@@ -7,6 +7,8 @@
 //   [2] Kern: $t() gibt auf Deutsch genau den Text zurück; Platzhalter wie im Template-Literal (String(wert), auch null,
 //       undefined, 0, Objekte); $gebiet('de-DE') = 'de-DE'; $tDe() immer Deutsch, auch wenn eine andere Sprache aktiv ist.
 //   [3] Wörterbuch: jeder benutzte Schlüssel steht in src/i18n/de/*.ts; die Teile melden zur Laufzeit genau diese Texte an.
+//   [0] Handänderungen (tools/i18n/hand.json): jede mit Grund und Test, jeder Ausschnitt genau einmal im Ausgangsstand —
+//       Umbau und Rückbau-Vergleich gehen vom so geänderten Stand aus (eigene Tests zeigen: auf Deutsch gleich).
 //   [4] Sprache: außerhalb von /app/winterdex immer Deutsch; im DACH-Raum (Zeitzone) Deutsch auch bei englischem Browser.
 //   node tests/i18n-deutsch-unveraendert.test.mjs        (braucht git mit dem Ausgangs-Commit, sonst „übersprungen“)
 import { execFileSync } from 'node:child_process';
@@ -14,6 +16,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { abweichung, deutschLaden, rueckbauen, semantik } from '../tools/i18n/lib.mjs';
+import { handAnwenden, handDateien, handLaden } from '../tools/i18n/hand.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const W = path.join(here, '..');
@@ -36,6 +39,25 @@ const deOrdner = path.join(W, 'src/i18n/de');
 const deDateien = readdirSync(deOrdner).filter((f) => f.endsWith('.ts')).map((f) => path.join(deOrdner, f));
 const DE = deutschLaden(deDateien);
 
+const HAND = handLaden(W);
+const basisVon = (rel) => handAnwenden(rel, git('show', `${manifest.basis}:${rel}`), HAND);
+console.log(`\n[0] Handänderungen am Ausgangsstand: ${HAND.length} in ${handDateien(HAND).length} Dateien`);
+{
+  check('jede mit Grund und Test', HAND.every((a) => a.grund && a.test && a.ersetzen.length), HAND.filter((a) => !a.grund || !a.test).map((a) => a.datei));
+  let ok1 = true;
+  for (const d of handDateien(HAND)) {
+    try {
+      basisVon(d);
+    } catch (e) {
+      ok1 = false;
+      console.log('   ', e.message.split('\n')[0]);
+    }
+  }
+  check('jeder Ausschnitt genau einmal im Ausgangsstand', ok1);
+  const fehlen = handDateien(HAND).filter((d) => !manifest.dateien.includes(d) && !(manifest.vonHand ?? []).includes(d));
+  check('jede geänderte Datei wird geprüft (umgebaut oder vonHand)', fehlen.length === 0, fehlen);
+}
+
 const PRUEF = [...manifest.dateien, ...(manifest.vonHand ?? [])];
 console.log(`\n[1] Rückbau = Ausgangsstand ${manifest.basis.slice(0, 7)} (${manifest.dateien.length} umgebaute Dateien + ${(manifest.vonHand ?? []).length} mit Zusatz, ${Object.keys(DE).length} Texte)`);
 {
@@ -50,7 +72,7 @@ console.log(`\n[1] Rückbau = Ausgangsstand ${manifest.basis.slice(0, 7)} (${man
       falsch.push(`${rel}: Schlüssel fehlen ${r.fehlt.slice(0, 3).join(', ')}`);
       continue;
     }
-    const a = semantik(git('show', `${manifest.basis}:${rel}`), rel);
+    const a = semantik(basisVon(rel), rel);
     // beide Rückbau-Arten: streng (Beweis) und „natürlich“ (das sehen die Quelltext-Tests über tests/i18n-quelle.mjs)
     const d = abweichung(a, semantik(r.text, rel)) ?? abweichung(a, semantik(rueckbauen(jetzt, rel, DE, { jsxNatuerlich: true, jsxZeichen: manifest.jsxZeichen ?? {} }).text, rel));
     if (d) falsch.push(`${rel} @${d.i}\n      vorher:  ${d.vorher}\n      nachher: ${d.nachher}`);

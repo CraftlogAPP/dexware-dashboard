@@ -8,7 +8,7 @@ import {
 } from 'react';
 import type { OperationAction } from '../winterdex/types';
 import { ACTION_LABELS } from '../winterdex/types';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
 export interface AsyncState<T> {
@@ -89,7 +89,9 @@ export function useLiveRefresh(refreshers: Array<() => void>, ms = 30000) {
   }, [ms, ...refreshers]);
 }
 
-const LEAVE_TEXT = $t('rahmen.components.ui.esGibtUngespeicherteAenderungen');
+const $LEAVE_TEXT = () => $t('rahmen.components.ui.esGibtUngespeicherteAenderungen');
+let LEAVE_TEXT = $LEAVE_TEXT();
+$modulText(() => (LEAVE_TEXT = $LEAVE_TEXT()));
 
 /**
  * Schutz vor Datenverlust, solange `dirty` gilt:

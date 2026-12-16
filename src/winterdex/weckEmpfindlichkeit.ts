@@ -7,25 +7,31 @@
 // bei klarer Lage (Worker k2StrengLaut), Jeder Glättegefahr bei allem. Reine Rechnung bis auf laden/speichern — getestet in
 // tests/weck-empfindlichkeit.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export type WeckStufe = 'auto' | 'jede' | 'eis_schnee';
 export const WECK_STUFEN: readonly WeckStufe[] = ['auto', 'jede', 'eis_schnee'];
 
-export const WECK_TITEL = $t('wd.weckEmpfindlichkeit.weckenBei');
+const $WECK_TITEL = () => $t('wd.weckEmpfindlichkeit.weckenBei');
+export let WECK_TITEL = $WECK_TITEL();
+$modulText(() => (WECK_TITEL = $WECK_TITEL()));
 export const WECK_NAME: Record<WeckStufe, string> = {
-  auto: $t('wd.weckEmpfindlichkeit.automatischEmpfohlen'),
-  jede: $t('wd.weckEmpfindlichkeit.jederGlaettegefahrAuchReif'),
-  eis_schnee: $t('wd.weckEmpfindlichkeit.nurEisUndSchnee'),
+  get auto() { return $t('wd.weckEmpfindlichkeit.automatischEmpfohlen'); },
+  get jede() { return $t('wd.weckEmpfindlichkeit.jederGlaettegefahrAuchReif'); },
+  get eis_schnee() { return $t('wd.weckEmpfindlichkeit.nurEisUndSchnee'); },
 };
 export const WECK_HILFE: Record<WeckStufe, string> = {
-  auto: $t('wd.weckEmpfindlichkeit.gewecktWirdNurBei'),
-  jede: $t('wd.weckEmpfindlichkeit.jedeGlaettegefahrWecktAuch'),
-  eis_schnee: $t('wd.weckEmpfindlichkeit.nochStrengerGewecktWird'),
+  get auto() { return $t('wd.weckEmpfindlichkeit.gewecktWirdNurBei'); },
+  get jede() { return $t('wd.weckEmpfindlichkeit.jedeGlaettegefahrWecktAuch'); },
+  get eis_schnee() { return $t('wd.weckEmpfindlichkeit.nochStrengerGewecktWird'); },
 };
-export const WECK_GILT = $t('wd.weckEmpfindlichkeit.giltFuerDenGanzen');
-export const WECK_LEITUNG = $t('wd.weckEmpfindlichkeit.eingestelltVonDerLeitung');
+const $WECK_GILT = () => $t('wd.weckEmpfindlichkeit.giltFuerDenGanzen');
+export let WECK_GILT = $WECK_GILT();
+$modulText(() => (WECK_GILT = $WECK_GILT()));
+const $WECK_LEITUNG = () => $t('wd.weckEmpfindlichkeit.eingestelltVonDerLeitung');
+export let WECK_LEITUNG = $WECK_LEITUNG();
+$modulText(() => (WECK_LEITUNG = $WECK_LEITUNG()));
 
 /** Wert aus der Datenbank → Stufe (leer/unbekannt = Automatisch, wie der Worker). */
 export function weckStufeAus(v: unknown): WeckStufe {

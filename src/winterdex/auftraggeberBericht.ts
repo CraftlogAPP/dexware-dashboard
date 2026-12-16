@@ -10,7 +10,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { zeitTeile, type BerichtDaten, type BerichtEinsatz, type BerichtGps } from './auftraggeberMail';
 import { utcVersatzMin } from './nachweisZeit';
 import type { Operation } from './types';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export type BerichtStatus = 'aktiv' | 'abgemeldet' | 'ruecklauf' | 'beschwerde';
@@ -40,7 +40,9 @@ export interface BerichtStand {
 /** Höchstens so oft darf der Betrieb eine Adresse nach Rücklauf wieder freigeben (Server: 3). */
 export const MAX_RUECKLAUF = 3;
 /** Ungefähre Uhrzeit der Mail (Ortszeit) — Server: pg_cron 17:00/17:30 UTC. */
-export const MAIL_UHRZEIT = $t('wd.auftraggeberBericht.t18Uhr');
+const $MAIL_UHRZEIT = () => $t('wd.auftraggeberBericht.t18Uhr');
+export let MAIL_UHRZEIT = $MAIL_UHRZEIT();
+$modulText(() => (MAIL_UHRZEIT = $MAIL_UHRZEIT()));
 // Absender der Mail („{Betrieb} über WinterDex“ <support@dexware.app>): absenderAnzeige() in auftraggeberMail.ts — dieselbe
 // Funktion setzt die Edge Function, damit die Vorschau genau den Absender zeigt.
 /** Platzhalter in der Vorschau (die echte Mail hat die Adressen mit Schlüssel) */
@@ -133,16 +135,28 @@ export function einschaltFrage(adresse: string, objektName: string): string {
   );
 }
 
-export const TEXT_ADRESSE_AUFTRAGGEBER = $t('wd.auftraggeberBericht.bitteDieMailadresseDeines');
-export const TEXT_ADRESSE = $t('wd.auftraggeberBericht.bitteEineGueltigeMailadresse');
-export const TEXT_ADRESSE_ANTWORT = $t('wd.auftraggeberBericht.bitteEineGueltigeMailadresse2');
+const $TEXT_ADRESSE_AUFTRAGGEBER = () => $t('wd.auftraggeberBericht.bitteDieMailadresseDeines');
+export let TEXT_ADRESSE_AUFTRAGGEBER = $TEXT_ADRESSE_AUFTRAGGEBER();
+$modulText(() => (TEXT_ADRESSE_AUFTRAGGEBER = $TEXT_ADRESSE_AUFTRAGGEBER()));
+const $TEXT_ADRESSE = () => $t('wd.auftraggeberBericht.bitteEineGueltigeMailadresse');
+export let TEXT_ADRESSE = $TEXT_ADRESSE();
+$modulText(() => (TEXT_ADRESSE = $TEXT_ADRESSE()));
+const $TEXT_ADRESSE_ANTWORT = () => $t('wd.auftraggeberBericht.bitteEineGueltigeMailadresse2');
+export let TEXT_ADRESSE_ANTWORT = $TEXT_ADRESSE_ANTWORT();
+$modulText(() => (TEXT_ADRESSE_ANTWORT = $TEXT_ADRESSE_ANTWORT()));
 
 // ---------------------------------------------------------------------------------------------------- Fehler
 export type BerichtFehlerArt = 'pro' | 'freischaltung' | 'rolle' | 'adresse' | 'link_abgelaufen' | 'abgemeldet' | 'ruecklauf' | 'objekt' | 'sonst';
 
-export const TEXT_BERICHT_PRO = $t('wd.auftraggeberBericht.denNachweisAutomatischPer');
-export const TEXT_BERICHT_FREISCHALTUNG = $t('wd.auftraggeberBericht.derNachweisPerMail');
-export const TEXT_BERICHT_ROLLE = $t('wd.auftraggeberBericht.denNachweisPerMail');
+const $TEXT_BERICHT_PRO = () => $t('wd.auftraggeberBericht.denNachweisAutomatischPer');
+export let TEXT_BERICHT_PRO = $TEXT_BERICHT_PRO();
+$modulText(() => (TEXT_BERICHT_PRO = $TEXT_BERICHT_PRO()));
+const $TEXT_BERICHT_FREISCHALTUNG = () => $t('wd.auftraggeberBericht.derNachweisPerMail');
+export let TEXT_BERICHT_FREISCHALTUNG = $TEXT_BERICHT_FREISCHALTUNG();
+$modulText(() => (TEXT_BERICHT_FREISCHALTUNG = $TEXT_BERICHT_FREISCHALTUNG()));
+const $TEXT_BERICHT_ROLLE = () => $t('wd.auftraggeberBericht.denNachweisPerMail');
+export let TEXT_BERICHT_ROLLE = $TEXT_BERICHT_ROLLE();
+$modulText(() => (TEXT_BERICHT_ROLLE = $TEXT_BERICHT_ROLLE()));
 
 interface DbFehler {
   message?: string;
@@ -156,7 +170,7 @@ export function berichtFehlerArt(e: unknown): BerichtFehlerArt {
   const hint = typeof err.hint === 'string' ? err.hint : '';
   const code = typeof err.code === 'string' ? err.code : '';
   const t = typeof err.message === 'string' ? err.message : String(e ?? '');
-  if (hint === 'bericht_pro' || t.startsWith(TEXT_BERICHT_PRO.slice(0, 40))) return 'pro';
+  if (hint === 'bericht_pro' || /^Den Nachweis automatisch per Mail gibt e/.test(t)) return 'pro';
   if (code === 'PGRST202' || code === '42883' || /could not find the function|function .*auftraggeber_bericht.* does not exist/i.test(t)) return 'freischaltung';
   if (hint === 'kunden_link_rolle') return 'rolle';
   if (hint === 'kunden_link_objekt') return 'objekt';
@@ -325,7 +339,7 @@ export function vorschauDaten(o: {
         beginn,
         ende: new Date(Date.parse(beginn) + 26 * 60e3).toISOString(),
         massnahme: 'cleared_gritted',
-        streumittel: $t('wd.auftraggeberBericht.splitt'),
+        streumittel: 'Splitt',
         menge: 'ca. 10 kg',
         gps: 'vor_ort',
         pruefcode: '3f9a1c0be47d',

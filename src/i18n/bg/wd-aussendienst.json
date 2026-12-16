@@ -152,6 +152,7 @@
  "wd.aussendienst.tour.strassenTour.strasse": "Улица {{w}}",
  "wd.aussendienst.tour.strassenTour.strasse2": "Улица {{nr}}",
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse": "Допълнителна улица {{w}}",
+ "wd.aussendienst.tour.strassenTour.gefahren": "изминати",
  "wd.aussendienst.tour.strassenTour.teilweiseGefahren": "частично измината",
  "wd.aussendienst.tour.strassenTour.nichtGefahren2": "неизмината",
  "wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer": "непочистена (по данни на водача)",

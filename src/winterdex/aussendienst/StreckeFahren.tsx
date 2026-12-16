@@ -59,7 +59,7 @@ import {
   type TourMarke,
   type TourRechner,
 } from './tour/strassenTour';
-import { $t, $tj, $gebiet } from '../../i18n/index.ts';
+import { $t, $tj, $tDe, $gebiet } from '../../i18n/index.ts';
 import '../../i18n/de/wd-aussendienst.ts';
 
 export function StreckeFahren() {
@@ -83,9 +83,9 @@ interface Sess {
 
 /** Streu-Schalter (App: RouteRunScreen STREU_FELDER) — die eigene Angabe geht der Automatik vor */
 const STREU_FELDER: { m: StreuModus; titel: string }[] = [
-  { m: 'auto', titel: $t('wd.aussendienst.StreckeFahren.automatisch') },
-  { m: 'an', titel: $t('wd.aussendienst.StreckeFahren.jaIchStreue') },
-  { m: 'aus', titel: $t('wd.aussendienst.StreckeFahren.nurDurchfahren') },
+  { m: 'auto', get titel() { return $t('wd.aussendienst.StreckeFahren.automatisch'); } },
+  { m: 'an', get titel() { return $t('wd.aussendienst.StreckeFahren.jaIchStreue'); } },
+  { m: 'aus', get titel() { return $t('wd.aussendienst.StreckeFahren.nurDurchfahren'); } },
 ];
 /** Zeichen je Straßen-Status (wie die Fahrt-Ansicht im Büro, strassenTour.ts STATUS_ZEICHEN) */
 const ZEICHEN = { gefahren: '✓', teilweise: '◐', offen: '✗', ausgelassen: '–' } as const;
@@ -420,7 +420,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         await be.saveRoute(
           existing
             ? { id: existing.id, org_id: existing.org_id, name: existing.name.trim(), notes: existing.notes?.trim() || null, path, source: 'recorded', property_ids: existing.property_ids ?? [], active: existing.active }
-            : { id: s.id, org_id: orgId, name: s.planName?.trim() || $t('wd.aussendienst.StreckeFahren.neueStrassenTour'), notes: s.planNotes?.trim() || null, path, source: 'recorded', property_ids: [], active: true },
+            : { id: s.id, org_id: orgId, name: s.planName?.trim() || $tDe('wd.aussendienst.StreckeFahren.neueStrassenTour'), notes: s.planNotes?.trim() || null, path, source: 'recorded', property_ids: [], active: true },
         );
         finishedRef.current = true;
         await deleteActiveRun(userId);
@@ -552,7 +552,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   }
 
   const isPlan = sess.mode === 'plan';
-  const title = isPlan ? $t('wd.aussendienst.StreckeFahren.neueStrassenTour2', { w: sess.planName?.trim() || $t('wd.aussendienst.StreckeFahren.neueStrassenTour') }) : (sess.routeName ?? $t('wd.aussendienst.StreckeFahren.freieFahrt'));
+  const title = isPlan ? $t('wd.aussendienst.StreckeFahren.neueStrassenTour2', { w: sess.planName?.trim() || $tDe('wd.aussendienst.StreckeFahren.neueStrassenTour') }) : (sess.routeName ?? $t('wd.aussendienst.StreckeFahren.freieFahrt'));
 
   if (phase === 'old' && old) {
     return (

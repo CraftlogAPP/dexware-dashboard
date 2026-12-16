@@ -8,14 +8,15 @@ import '../i18n/de/rahmen.ts';
 
 const fmtCache = new Map<string, Intl.DateTimeFormat>();
 function fmtFuer(art: 'datum' | 'zeit', timeZone?: string): Intl.DateTimeFormat {
-  const k = `${art}|${timeZone ?? ''}`;
+  const loc = $gebiet('de-DE');
+  const k = `${loc}|${art}|${timeZone ?? ''}`;
   let f = fmtCache.get(k);
   if (!f) {
     const tz = timeZone ? { timeZone } : {};
     f =
       art === 'datum'
-        ? new Intl.DateTimeFormat($gebiet('de-DE'), { day: '2-digit', month: '2-digit', year: 'numeric', ...tz })
-        : new Intl.DateTimeFormat($gebiet('de-DE'), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...tz });
+        ? new Intl.DateTimeFormat(loc, { day: '2-digit', month: '2-digit', year: 'numeric', ...tz })
+        : new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...tz });
     fmtCache.set(k, f);
   }
   return f;
@@ -37,11 +38,24 @@ export function fmtTime(iso: string | null | undefined, timeZone?: string): stri
   return $t('rahmen.lib.format.uhr2', { format: fmtFuer('zeit', timeZone).format(new Date(iso)) });
 }
 
-const num = new Intl.NumberFormat($gebiet('de-DE'), { maximumFractionDigits: 1 });
+/** Uhrzeit ohne Zusatz („07:05“) — für Spannen „07:05–07:40 Uhr“ */
+export function fmtUhrzeit(iso: string | null | undefined, timeZone?: string): string {
+  if (!iso) return '—';
+  return fmtFuer('zeit', timeZone).format(new Date(iso));
+}
+
+const numCache = new Map<string, Intl.NumberFormat>();
 
 /** Zahl im de-DE-Format, max. 1 Nachkommastelle — überall dieselbe Rundung. */
 export function fmtNum(n: number | null | undefined): string {
-  return typeof n === 'number' ? num.format(n) : '—';
+  if (typeof n !== 'number') return '—';
+  const loc = $gebiet('de-DE');
+  let f = numCache.get(loc);
+  if (!f) {
+    f = new Intl.NumberFormat(loc, { maximumFractionDigits: 1 });
+    numCache.set(loc, f);
+  }
+  return f.format(n);
 }
 
 export function gpsLabel(

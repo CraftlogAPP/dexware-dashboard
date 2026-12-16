@@ -1,6 +1,7 @@
 // Strecken-Nachweis zum Drucken/als PDF — gleicher Aufbau wie in der App (mobile/src/pdf/routeReport.ts),
 // gleicher Druckstil wie das Kontrollbuch (report.ts). Ausgabe über openReportWindow.
 
+import { imBericht } from '../i18n/bericht.ts';
 import { fmtDate, fmtDateTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
 import { isSafeImgSrc } from '../lib/imgSrc';
@@ -41,7 +42,7 @@ import {
 import { nachweisZone, zonenHinweis } from './nachweisZeit';
 import { KARTE_QUELLE, kartenBilder, kartenBilderSammel, MAX_SAMMEL_BILDER, type KartenBild, type KartenBilder } from './kartenBild';
 import { WETTER_PDF_STYLE, wetterAnhangHtml, wetterKastenHtml, wetterZelleHtml, type WetterBeleg, type WetterInfo } from './wetterBeleg';
-import { $t } from '../i18n/index.ts';
+import { $t, $sprache, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 const LEER_F = fahrtDaten([], null);
@@ -110,10 +111,11 @@ function zeitTabelle(zeilen: ZeitZeile[], schritt: number, timeZone?: string, st
       z.art !== 'luecke' ? z.text : z.grund ? $t('wd.routeReport.nichtAufgezeichnetNichtGewertet', { grundText: grundText(z.grund) }) : $t('wd.routeReport.unterbrechungPauseKeinGps'),
     )}</td></tr>`;
   const table = (zs: ZeitZeile[]) =>
-    $t('wd.routeReport.tableClassZtThead', { w: st ? $t('wd.routeReport.thStrasseTh') : '', join: zs.map(row).join('') });
+    `<table class="zt"><thead><tr><th>${$t('wd.routeReport.uhrzeit')}</th><th>${$t('wd.routeReport.kmSeitStart')}</th>${st ? `<th>${$t('wd.routeReport.strasse')}</th>` : ''}<th>${$t('wd.routeReport.abschnitt')}</th></tr></thead><tbody>${zs.map(row).join('')}</tbody></table>`;
   const half = Math.ceil(zeilen.length / 2);
   const body = zeilen.length >= 9 && !st ? `<div class="zt-2">${table(zeilen.slice(0, half))}${table(zeilen.slice(half))}</div>` : table(zeilen);
-  return $t('wd.routeReport.h2ZeitleisteWannWar', { schritt, body, w: st ? $t('wd.routeReport.strassennamen', { STRASSEN_QUELLE }) : '' });
+  return `<h2>${$t('wd.routeReport.zeitleisteWannWarDas', { schritt })}</h2>${body}
+  <div class="small muted" style="margin:4px 0 12px">${$t('wd.routeReport.uhrzeitenAusDenGps', { w: st ? $t('wd.routeReport.strassennamen', { STRASSEN_QUELLE }) : '' })}</div>`;
 }
 
 /**
@@ -132,7 +134,7 @@ function strassenFussnote(quellen: readonly (string | null)[]): string {
 function strassenTabelle(str: StrassenAnzeige | null, timeZone?: string, kompakt = false): string {
   if (!str) return '';
   if (str.art === 'ermittelt')
-    return `${kompakt ? '' : '<h2>Straßenverlauf</h2>'}<div class="hinweis">${esc(strassenPdfNochOffen(Date.now(), timeZone))}</div>`;
+    return `${kompakt ? '' : `<h2>${$t('wd.routeReport.strassenverlauf')}</h2>`}<div class="hinweis">${esc(strassenPdfNochOffen(Date.now(), timeZone))}</div>`;
   const rows = str.zeilen
     .map((z) => {
       const von = fmtUhr(z.von, timeZone);
@@ -143,14 +145,16 @@ function strassenTabelle(str: StrassenAnzeige | null, timeZone?: string, kompakt
   // Summenzeile: jeder Prüfer sieht, dass die Spalte die gefahrenen Meter ergibt (bzw. warum nicht — Hinweis darunter)
   const fuss =
     str.summeM != null
-      ? `<tfoot><tr class="summe"><td colspan="3">zusammen${str.gesamtM != null ? $t('wd.routeReport.gefahrenLautGps', { fmtStrecke: fmtStrecke(str.gesamtM) }) : ''}</td><td class="r">${fmtStrecke(str.summeM)}</td></tr></tfoot>`
+      ? `<tfoot><tr class="summe"><td colspan="3">${$t('wd.routeReport.zusammen', { w: str.gesamtM != null ? $t('wd.routeReport.gefahrenLautGps', { fmtStrecke: fmtStrecke(str.gesamtM) }) : '' })}</td><td class="r">${fmtStrecke(str.summeM)}</td></tr></tfoot>`
       : '';
   const meter = strassenMeterHinweis(str);
-  return $t('wd.routeReport.tableClassSvThead', { w: kompakt ? '' : $t('wd.routeReport.h2StrassenverlaufWannAuf'), rows, fuss, w2: kompakt
+  return `${kompakt ? '' : `<h2>${$t('wd.routeReport.strassenverlaufWannAufWelcher')}</h2>`}
+  <table class="sv"><thead><tr><th>${$t('wd.routeReport.uhrzeit')}</th><th>${$t('wd.routeReport.strasse')}</th><th>${$t('wd.routeReport.ort')}</th><th class="r">${$t('wd.routeReport.strecke')}</th></tr></thead><tbody>${rows}</tbody>${fuss}</table>
+  ${kompakt
       ? meter
         ? `<div class="small muted">${esc(meter)}</div>`
         : ''
-      : `<div class="small muted" style="margin:4px 0 12px">${strassenFussnote([str.quelle])}${meter ? ` ${esc(meter)}` : ''}</div>` });
+      : `<div class="small muted" style="margin:4px 0 12px">${strassenFussnote([str.quelle])}${meter ? ` ${esc(meter)}` : ''}</div>`}`;
 }
 
 /** Karte: echtes Kartenbild (Übersicht + Ausschnitte) oder — Rückfall — die Skizze. */
@@ -162,19 +166,21 @@ function karteHtml(karte: KartenBilder | null | undefined, skizze: string): stri
 }
 function ausschnitteHtml(karte: KartenBilder | null | undefined): string {
   if (!karte?.ausschnitte.length) return '';
-  return $t('wd.routeReport.h2AusschnitteInStrassen', { join: karte.ausschnitte
+  return `<h2>${$t('wd.routeReport.ausschnitteInStrassenZoom')}</h2><div class="ausschnitte">${karte.ausschnitte
     .map(
       (a) =>
-        `<figure class="karte"><img src="${a.src}" width="${a.w}" height="${a.h}" alt="Ausschnitt ${esc(a.buchstabe ?? '')}" style="width:100%;height:auto;display:block"><figcaption><b>Ausschnitt ${esc(a.buchstabe ?? '')}</b>${a.zeiten ? $t('wd.routeReport.dort', { esc: esc(a.zeiten) }) : ''}</figcaption></figure>`,
+        `<figure class="karte"><img src="${a.src}" width="${a.w}" height="${a.h}" alt="Ausschnitt ${esc(a.buchstabe ?? '')}" style="width:100%;height:auto;display:block"><figcaption><b>${$t('wd.routeReport.ausschnitt', { esc2: esc(a.buchstabe ?? '') })}</b>${a.zeiten ? $t('wd.routeReport.dort', { esc: esc(a.zeiten) }) : ''}</figcaption></figure>`,
     )
-    .join('') });
+    .join('')}</div>`;
 }
 
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-const PROOF_NOTE = $t('wd.routeReport.divClassProofB', { PRUEF_SEITE });
+const $PROOF_NOTE = () => `<div class="proof"><b>${$t('wd.routeReport.streckenNachweisMitGps', { tag1: '</b>', tag2: '<b>', tag3: '</b>', tag4: '<b>', PRUEF_SEITE, tag5: '</b>' })}</div>`;
+let PROOF_NOTE = $PROOF_NOTE();
+$modulText(() => (PROOF_NOTE = $PROOF_NOTE()));
 
 /** Legenden-Eintrag für Unterbrechungen — nur mit Kartenbild (die Skizze zeichnet keine), wie kartenBilder rechnet */
 function lueckeLegende(karte: KartenBilder | null, F: FahrtDaten, plan: Run['planned_path']): false | 'gerade' | 'ergaenzt' {
@@ -200,15 +206,15 @@ function legend(
   const c = ROUTE_COLORS;
   return `<div class="legend">${[
     plan ? `<span style="color:${karte ? c.planMap : c.plan}">■</span> ${tour ? $t('wd.routeReport.strassenDerTour') : $t('wd.routeReport.streckenVorlage')}` : '',
-    plan && tour ? $t('wd.routeReport.spanStyleColorSpan', { w: karte ? '#64748B' : c.plan }) : '',
-    track ? $t('wd.routeReport.spanStyleColorSpan2', { track: c.track }) : '',
-    missed ? $t('wd.routeReport.spanStyleColorSpan3', { missed: c.missed }) : '',
+    plan && tour ? `<span style="color:${karte ? '#64748B' : c.plan}">┄</span> ${$t('wd.routeReport.anfahrtZaehltNicht')}` : '',
+    track ? `<span style="color:${c.track}">■</span> ${$t('wd.routeReport.gefahreneStreckeGps')}` : '',
+    missed ? `<span style="color:${c.missed}">■</span> ${$t('wd.routeReport.nichtBefahren')}` : '',
     luecke
-      ? $t('wd.routeReport.spanStyleColorD97706', { w: luecke === 'ergaenzt' ? $t('wd.routeReport.entlangDerVorlageWahrscheinliche') : '' })
+      ? `<span style="color:#D97706">┈</span> ${$t('wd.routeReport.unterbrechungNichtAufgezeichnet', { w: luecke === 'ergaenzt' ? $t('wd.routeReport.entlangDerVorlageWahrscheinliche') : '' })}`
       : '',
     $t('wd.routeReport.startGruenEndeDunkel'),
     marks ? $t('wd.routeReport.t0945UhrzeitAn') : '',
-    ausschnitte ? $t('wd.routeReport.spanStyleColor1d4ed8') : '',
+    ausschnitte ? `<span style="color:#1D4ED8">▭</span> ${$t('wd.routeReport.aBCAusschnitt')}` : '',
     karte ? $t('wd.routeReport.karteOpenstreetmapOrgCopyright', { KARTE_QUELLE }) : '',
   ]
     .filter(Boolean)
@@ -222,7 +228,75 @@ function legend(
  */
 function page(title: string, body: string, momente: readonly unknown[], osm = false, timeZone?: string): string {
   const weather = momente.some(Boolean);
-  return $t('wd.routeReport.doctypeHtmlHtmlLang', { esc: esc(title), PRUEF_CSS, WETTER_PDF_STYLE, body, w: weather ? ` · ${quelleFuerHtml(momente)}` : '', w2: osm ? $t('wd.routeReport.karteUndStrassennamenA', { KARTE_QUELLE }) : '', fmtDateTime: fmtDateTime(new Date().toISOString(), timeZone) });
+  return `<!doctype html>
+<html lang="${$sprache()}">
+<head>
+<meta charset="utf-8">
+<title>${esc(title)}</title>
+<style>thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}
+  html { color-scheme: light; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #16202b; background: #fff; margin: 32px; font-size: 12px; }
+  h1 { font-size: 20px; margin: 0 0 2px; color: #075985; }
+  h2 { font-size: 14px; margin: 22px 0 8px; }
+  .meta { color: #51606f; margin-bottom: 4px; }
+  .legal { margin: 10px 0 14px; padding: 8px 12px; background: #f0f7fc; border-left: 3px solid #0284c7; font-size: 11px; }
+  .kpis { display: flex; gap: 8px; margin: 12px 0; page-break-inside: avoid; }
+  .kpi { flex: 1; border: 1.5px solid #AFC1D2; border-radius: 8px; padding: 8px; text-align: center; }
+  .kpi b { display: block; font-size: 18px; } .kpi span { font-size: 10px; color: #4A5F73; }
+  .legend { font-size: 10px; color: #4A5F73; margin: 4px 0 12px; }
+  .box { border: 1.5px solid #AFC1D2; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; page-break-inside: avoid; }
+  .box div { margin: 2px 0; }
+  .warn { color: #B91C1C; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1.5px solid #9CA5AD; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eaf2f8; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; }
+  tr.canceled td { color: #8a97a3; background: #fafbfc; }
+  .storno { color: #DC2626; font-weight: 700; font-size: 10.5px; }
+  .small { font-size: 10.5px; } .muted { color: #51606f; }
+  .mono { font-family: Consolas, monospace; font-size: 10.5px; word-break: break-all; }${PRUEF_CSS}
+  .proof { margin-top: 14px; border: 1.5px solid #AFC1D2; border-radius: 8px; padding: 8px 12px; font-size: 10.5px; page-break-inside: avoid; }
+  .photos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .photos img { width: 180px; border: 1.5px solid #9CA5AD; border-radius: 4px; }
+  svg { page-break-inside: avoid; }
+  .zt-2 { display: flex; gap: 10px; align-items: flex-start; }
+  .zt-2 .zt { flex: 1; }
+  table.zt { margin-bottom: 4px; }
+  table.zt th, table.zt td { padding: 3px 6px; font-size: 10.5px; }
+  table.zt tr.warn td { color: #B91C1C; }
+  table.zt tr.grau td { color: #64748B; background: #F1F5F9; } table.tour th:nth-child(1) { width: 92px; } table.tour th:nth-child(2) { width: 16px; } table.tour th:nth-child(3) { width: 42%; } table.tour td:nth-child(2) { text-align: center; font-weight: 700; }
+  table.zt td:first-child { white-space: nowrap; }
+  .footer { margin-top: 26px; padding-top: 10px; border-top: 1.5px solid #9CA5AD; color: #51606f; font-size: 10.5px; display: flex; justify-content: space-between; gap: 12px; }
+  figure.karte { margin: 0 0 4px; border: 1.5px solid #AFC1D2; border-radius: 8px; overflow: hidden; page-break-inside: avoid; break-inside: avoid; }
+  figure.karte figcaption { padding: 4px 8px; font-size: 10.5px; background: #f6f9fc; border-top: 1px solid #dbe4ec; }
+  .ausschnitte { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  table.sv { margin-bottom: 4px; }
+  table.sv th, table.sv td { padding: 3px 6px; font-size: 10.5px; }
+  table.sv td:first-child { white-space: nowrap; }
+  table.sv tfoot { display: table-row-group; }
+  table.sv tr.summe td { font-weight: 700; background: #f6f9fc; }
+  table.sv tr.summe td:first-child { white-space: normal; }
+  .zone { color: #51606f; font-size: 10.5px; margin-bottom: 4px; }
+  td.r, th.r { text-align: right; white-space: nowrap; }
+  .hinweis { margin: 0 0 12px; padding: 8px 12px; border: 1.5px dashed #AFC1D2; border-radius: 8px; color: #51606f; }
+  h3 { font-size: 12px; margin: 14px 0 6px; }
+${WETTER_PDF_STYLE}
+  .fahrt { margin: 0 0 12px; padding-top: 6px; border-top: 1px solid #dbe4ec; }
+  .fahrt h3 { break-after: avoid; page-break-after: avoid; }
+  .fahrt-inhalt { display: flex; gap: 10px; align-items: flex-start; }
+  .fahrt-inhalt figure.karte.klein { flex: 0 0 48%; margin: 0; }
+  .fahrt-str { flex: 1; min-width: 0; }
+  .fahrt-str .hinweis { margin: 0; }
+  h2 { break-after: avoid; page-break-after: avoid; }
+  @page { size: A4 portrait; margin: 12mm; }
+  @media print { body { margin: 0; } }
+</style>
+</head>
+<body>${body}
+  <div class="footer">
+    <span>${$t('wd.routeReport.erstelltMitWinterdexWinterdex', { w: weather ? ` · ${quelleFuerHtml(momente)}` : '', w2: osm ? ` ${$t('wd.routeReport.karteUndStrassennamen')} <a href="https://www.openstreetmap.org/copyright">${KARTE_QUELLE}</a>` : '', tag1: '</span>', tag2: '<span>', fmtDateTime: fmtDateTime(new Date().toISOString(), timeZone) })}</span>
+  </div>
+</body>
+</html>`;
 }
 
 /** Nicht alle gespeicherten Fotos im Bericht (nicht ladbar, unsichere Quelle): ehrlich zählen — wie die App. */
@@ -230,7 +304,7 @@ function photoNote(run: Run): string {
   const drin = run.photo_urls.filter(isSafeImgSrc).length;
   const gesamt = Math.max(drin, run.photo_total ?? 0);
   if (gesamt <= drin) return '';
-  return $t('wd.routeReport.divClassWarnSmall', { gesamt, w: gesamt === 1 ? '' : 's', drin });
+  return `<div class="warn small">${$t('wd.routeReport.fotoZuDieserFahrt', { gesamt, w: gesamt === 1 ? '' : 's', drin })}</div>`;
 }
 
 export interface RunBerichtExtra {
@@ -273,10 +347,14 @@ export function tourBlock(abschnitte: readonly TourEintrag[] | null | undefined,
       return `<tr${klasse ? ` class="${klasse}"` : ''}><td>${z.beginn && z.ende ? `${uhrIn(z.beginn, timeZone)}–${uhrIn(z.ende, timeZone)}` : '—'}</td><td>${zeichen}</td><td>${esc(z.titel)}</td><td>${esc(z.text)}${z.pct != null ? ` (${fmtPct(z.pct)})` : ''}</td></tr>`;
     })
     .join('');
-  return $t('wd.routeReport.tableClassZtTour', { w: kompakt ? `<div class="small"><b>${titel}</b></div>` : `<h2>${titel}</h2>`, body });
+  return `${kompakt ? `<div class="small"><b>${titel}</b></div>` : `<h2>${titel}</h2>`}<table class="zt tour"><thead><tr><th>${$t('wd.routeReport.uhrzeit')}</th><th></th><th>${$t('wd.routeReport.strasse')}</th><th>${$t('wd.routeReport.ergebnis')}</th></tr></thead><tbody>${body}</tbody></table>
+  <div class="small muted" style="margin:4px 0 12px">${$t('wd.routeReport.gefahrenMind80Der')}</div>`;
 }
 
-export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBerichtExtra = {}): string {
+export function buildRunHtml(...a: Parameters<typeof runHtmlBauen>): string {
+  return imBericht(a[0], () => runHtmlBauen(...a));
+}
+function runHtmlBauen(org: Org, run: Run, timeZone?: string, extra: RunBerichtExtra = {}): string {
   const tz = timeZone ?? nachweisZone(org.land);
   const plan = run.planned_path && run.planned_path.length >= 2 ? run.planned_path : null;
   const missed = run.missed ?? [];
@@ -290,7 +368,43 @@ export function buildRunHtml(org: Org, run: Run, timeZone?: string, extra: RunBe
   const tour = nachweisZahlen(run.abschnitte);
   // Karte/Skizze: Straßen als Vorlage, Anfahrt grau gestrichelt (von/bis vom Server; ohne → ganze Linie wie bisher)
   const teile = tourTeileAusNachweis(plan, run.abschnitte);
-  const body = $t('wd.routeReport.h1WinterdienstH1Div', { w: tour ? $t('wd.routeReport.strassenTourNachweis') : 'Strecken-Nachweis', esc: esc(org.name), w2: org.address ? ` · ${esc(org.address)}` : '', w3: tour ? $t('wd.routeReport.strassenTour') : $t('wd.routeReport.strecke'), esc2: esc(name), fmtDate: fmtDate(run.started_at, tz), fmtTimeSpan: fmtTimeSpan(run.started_at, run.ended_at, tz), esc3: esc(zonenHinweis(tz, org.land, [Date.parse(run.started_at), Date.parse(run.ended_at)])), fmtDistance: fmtDistance(run.track_length_m), fmtDuration: fmtDuration(dur), fmtTimeSpan2: fmtTimeSpan(run.started_at, run.ended_at, tz), w4: tour && tour.gesamt > 1 ? $t('wd.routeReport.divClassKpiB', { gefahren: tour.gefahren, gesamt: tour.gesamt }) : '', w5: plan ? `<div class="kpi"><b>${fmtPct(run.coverage_pct)}</b><span>${tour ? $t('wd.routeReport.derStrassen') : $t('wd.routeReport.derStrecke')} abgedeckt</span></div>` : '', tourBlock: tourBlock(run.abschnitte, tz), wetterKastenHtml: wetterKastenHtml(extra.wetter, 'run', tz, run.canceled), karteHtml: karteHtml(karte, sketchSvg(buildSketch(plan, run.track, missed, 640, 360, zt.marken, teile))), legend: legend(!!plan, hatSpur, missed.some((s) => Array.isArray(s) && s.length >= 2), zt.marken.length > 0, !!karte, !!karte?.ausschnitte.length, lueckeLegende(karte, zt.F, plan), !!teile), strassenTabelle: strassenTabelle(str, tz), ausschnitteHtml: ausschnitteHtml(karte), zeitTabelle: zeitTabelle(zt.zeilen, zt.schritt, tz, str), w6: tour ? $t('wd.routeReport.strassenTour') : $t('wd.routeReport.strecke'), esc4: esc(run.route_name ?? $t('wd.routeReport.freieFahrtOhneVorlage')), w7: plan ? ` (${tour ? `${strassenWort(tour.gesamt)}, ` : $t('wd.routeReport.vorlage')}${fmtDistance(pathLengthM(plan))}${tour ? $t('wd.routeReport.mitAnfahrt') : ''})` : '', esc5: esc(ACTION_LABELS[run.action]), esc6: esc(gritLabel(run.grit_material, run.grit_amount)), w8: zustandText(run.zustand) ? $t('wd.routeReport.divBZustandVor', { esc: esc(zustandText(run.zustand)) }) : '', esc7: esc(weatherLabel(run.weather)), esc8: esc(run.performer_name ?? '—'), w9: run.notes ? `<div><b>Notiz:</b> ${esc(run.notes)}</div>` : '', w10: missed.length ? $t('wd.routeReport.divClassWarnNicht', { length: missed.length, w: missed.length === 1 ? $t('wd.routeReport.abschnitt') : $t('wd.routeReport.abschnitte'), fmtDistance: fmtDistance(run.missed_m ?? 0) }) : '', w11: unterbrechungenFuer(run, zt.F).length ? `<div class="warn">${esc(unterbrechungenZeile(unterbrechungenFuer(run, zt.F), (a, b) => fmtTimeSpan(a, b, tz)))}</div>` : '', w12: run.gps_mocked ? $t('wd.routeReport.divClassWarnAchtung') : '', w13: run.nachgetragen ? $t('wd.routeReport.divClassWarnNachgemeldet') : '', w14: run.canceled ? $t('wd.routeReport.divClassStornoStorniert', { fmtDateTime: fmtDateTime(run.canceled_at, tz), esc: esc(run.cancel_reason ?? '') }) : '', esc9: esc(LEGAL_BASIS[org.land]), w15: run.photo_urls.some(isSafeImgSrc) ? `<h2>Beweisfotos</h2><div class="photos">${run.photo_urls.filter(isSafeImgSrc).map((src, i) => `<img src="${esc(src)}" alt="Beweisfoto ${i + 1}">`).join('')}</div>` : '', photoNote: photoNote(run), PROOF_NOTE, wetterAnhangHtml: wetterAnhangHtml(extra.wetter?.beleg ? [extra.wetter.beleg] : []), w16: run.entry_hash ? $t('wd.routeReport.pClassSmallB', { esc: esc(run.entry_hash), fmtDateTime: fmtDateTime(run.received_at ?? run.created_at, tz), pruefEintragAbschnitt: pruefEintragAbschnitt(run.entry_hash) }) : '' });
+  const body = `
+  <h1>${$t('wd.routeReport.winterdienst', { w: tour ? $t('wd.routeReport.strassenTourNachweis') : $t('wd.routeReport.streckenNachweis') })}</h1>
+  <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
+  <div class="meta">${tour ? $t('wd.routeReport.strassenTour') : $t('wd.routeReport.strecke')}: <b>${esc(name)}</b> · ${fmtDate(run.started_at, tz)}, ${fmtTimeSpan(run.started_at, run.ended_at, tz)}</div>
+  <div class="zone">${esc(zonenHinweis(tz, org.land, [Date.parse(run.started_at), Date.parse(run.ended_at)]))}</div>
+  <div class="kpis">
+    <div class="kpi"><b>${fmtDistance(run.track_length_m)}</b><span>${$t('wd.routeReport.gefahrenGps')}</span></div>
+    <div class="kpi"><b>${fmtDuration(dur)}</b><span>${fmtTimeSpan(run.started_at, run.ended_at, tz)}</span></div>
+    ${tour && tour.gesamt > 1 ? `<div class="kpi"><b>${$t('wd.routeReport.vonStrassenGefahren', { gefahren: tour.gefahren, gesamt: tour.gesamt, tag1: '</b>', tag2: '<span>' })}</span></div>` : ''}
+    ${plan ? `<div class="kpi"><b>${fmtPct(run.coverage_pct)}</b><span>${$t('wd.routeReport.abgedeckt2', { w: tour ? $t('wd.routeReport.derStrassen') : $t('wd.routeReport.derStrecke') })}</span></div>` : ''}
+  </div>
+  ${tourBlock(run.abschnitte, tz)}
+  ${wetterKastenHtml(extra.wetter, 'run', tz, run.canceled)}
+  ${karteHtml(karte, sketchSvg(buildSketch(plan, run.track, missed, 640, 360, zt.marken, teile)))}
+  ${legend(!!plan, hatSpur, missed.some((s) => Array.isArray(s) && s.length >= 2), zt.marken.length > 0, !!karte, !!karte?.ausschnitte.length, lueckeLegende(karte, zt.F, plan), !!teile)}
+  ${strassenTabelle(str, tz)}
+  ${ausschnitteHtml(karte)}
+  ${zeitTabelle(zt.zeilen, zt.schritt, tz, str)}
+  <div class="box">
+    <div><b>${tour ? $t('wd.routeReport.strassenTour') : $t('wd.routeReport.strecke')}:</b> ${esc(run.route_name ?? $t('wd.routeReport.freieFahrtOhneVorlage'))}${plan ? ` (${tour ? `${strassenWort(tour.gesamt)}, ` : $t('wd.routeReport.vorlage')}${fmtDistance(pathLengthM(plan))}${tour ? $t('wd.routeReport.mitAnfahrt') : ''})` : ''}</div>
+    <div><b>${$t('wd.routeReport.massnahmeStreumittel', { tag1: '</b>', esc5: esc(ACTION_LABELS[run.action]), esc6: esc(gritLabel(run.grit_material, run.grit_amount)) })}</div>
+    ${zustandText(run.zustand) ? `<div><b>${$t('wd.routeReport.zustandVorOrtBeobachtung', { tag1: '</b>', esc: esc(zustandText(run.zustand)), tag2: '<span class="small">' })}</span></div>` : ''}
+    <div><b>${$t('wd.routeReport.wetterlageArchiviert')}</b> ${esc(weatherLabel(run.weather))}</div>
+    <div><b>${$t('wd.routeReport.dokumentiertVon')}</b> ${esc(run.performer_name ?? '—')}</div>
+    ${run.notes ? `<div><b>${$t('wd.routeReport.notiz')}</b> ${esc(run.notes)}</div>` : ''}
+    ${missed.length ? `<div class="warn">${$t('wd.routeReport.nichtBefahrenZusammenRot', { length: missed.length, w: missed.length === 1 ? $t('wd.routeReport.abschnitt') : $t('wd.routeReport.abschnitte'), fmtDistance: fmtDistance(run.missed_m ?? 0) })}</div>` : ''}
+    ${unterbrechungenFuer(run, zt.F).length ? `<div class="warn">${esc(unterbrechungenZeile(unterbrechungenFuer(run, zt.F), (a, b) => fmtTimeSpan(a, b, tz)))}</div>` : ''}
+    ${run.gps_mocked ? `<div class="warn">${$t('wd.routeReport.achtungDasGeraetHat')}</div>` : ''}
+    ${run.nachgetragen ? `<div class="warn">${$t('wd.routeReport.nachgemeldetOhneFahrtpunkteUnd')}</div>` : ''}
+    ${run.canceled ? `<div class="storno">${$t('wd.routeReport.storniertAm', { fmtDateTime: fmtDateTime(run.canceled_at, tz), esc: esc(run.cancel_reason ?? '') })}</div>` : ''}
+  </div>
+  <div class="legal">${esc(LEGAL_BASIS[org.land])}</div>
+  ${run.photo_urls.some(isSafeImgSrc) ? `<h2>${$t('wd.routeReport.beweisfotos')}</h2><div class="photos">${run.photo_urls.filter(isSafeImgSrc).map((src, i) => `<img src="${esc(src)}" alt="Beweisfoto ${i + 1}">`).join('')}</div>` : ''}
+  ${photoNote(run)}
+  ${PROOF_NOTE}
+  ${wetterAnhangHtml(extra.wetter?.beleg ? [extra.wetter.beleg] : [])}
+  ${run.entry_hash ? `<p class="small"><b>${$t('wd.routeReport.pruefcode')}</b> <span class="mono">${esc(run.entry_hash)}</span><br><b>${$t('wd.routeReport.serverEingang')}</b> ${fmtDateTime(run.received_at ?? run.created_at, tz)}</p>${pruefEintragAbschnitt(run.entry_hash)}` : ''}`;
   return page(`${tour ? $t('wd.routeReport.strassenTourNachweis') : $t('wd.routeReport.streckenNachweis')} — ${name}`, body, [run.weather], !!karte || str?.art === 'tabelle', tz);
 }
 
@@ -312,7 +426,7 @@ export async function buildRunHtmlMitKarte(
     if (F.n > 0 || (run.planned_path?.length ?? 0) >= 2) {
       karte = await kartenBilder(
         F,
-        { plan: run.planned_path, teile: tourTeileAusNachweis(run.planned_path, run.abschnitte), missed: run.missed, marken: zt.marken, ...startEndeLabels(F, tz) },
+        { plan: run.planned_path, teile: tourTeileAusNachweis(run.planned_path, run.abschnitte), missed: run.missed, marken: zt.marken, ...imBericht(org, () => startEndeLabels(F, tz)) },
         { zeitlimitMs: opts.zeitlimitMs, timeZone: tz },
       );
     }
@@ -344,15 +458,21 @@ function fahrtenImEinzelnen(runs: RunMeta[], details: Map<string, FahrtDetail>, 
       } · ${esc(r.performer_name ?? '—')}`;
       return `<div class="fahrt"><h3>${kopf}</h3><div class="fahrt-inhalt">${
         d?.bild ? `<figure class="karte klein"><img src="${d.bild.src}" width="${d.bild.w}" height="${d.bild.h}" alt="Karte der Fahrt" style="width:100%;height:auto;display:block"></figure>` : ''
-      }<div class="fahrt-str">${tb}${d?.str ? strassenTabelle(d.str, timeZone, true) : $t('wd.routeReport.divClassSmallMuted')}</div></div></div>`;
+      }<div class="fahrt-str">${tb}${d?.str ? strassenTabelle(d.str, timeZone, true) : `<div class="small muted">${$t('wd.routeReport.strassenverlaufNichtVerfuegbar')}</div>`}</div></div></div>`;
     })
     .filter(Boolean);
   if (!bloecke.length && !hinweis) return '';
   const quellen = runs.map((r) => details.get(r.id)?.str).flatMap((s) => (s?.art === 'tabelle' ? [s.quelle] : []));
-  return $t('wd.routeReport.h2DieFahrtenIm', { w: hinweis ? `<div class="hinweis">${esc(hinweis)}</div>` : '', join: bloecke.join(''), strassenFussnote: strassenFussnote(quellen), KARTE_QUELLE });
+  return `<h2>${$t('wd.routeReport.dieFahrtenImEinzelnen2')}</h2>
+  ${hinweis ? `<div class="hinweis">${esc(hinweis)}</div>` : ''}
+  ${bloecke.join('')}
+  <div class="small muted" style="margin:4px 0 12px">${$t('wd.routeReport.kartenbilderDieGenaueKarte', { strassenFussnote: strassenFussnote(quellen), KARTE_QUELLE })}</div>`;
 }
 
-export function buildRouteLogHtml(
+export function buildRouteLogHtml(...a: Parameters<typeof routeLogHtmlBauen>): string {
+  return imBericht(a[0], () => routeLogHtmlBauen(...a));
+}
+function routeLogHtmlBauen(
   org: Org,
   route: Route,
   runs: RunMeta[],
@@ -369,19 +489,33 @@ export function buildRouteLogHtml(
         <td>${fmtDistance(r.track_length_m)}</td>
         <td>${(() => {
           const z = nachweisZahlen(r.abschnitte);
-          return z && z.gesamt > 1 ? $t('wd.routeReport.bStrassenBBr', { gefahren: z.gefahren, gesamt: z.gesamt, fmtPct: fmtPct(r.coverage_pct) }) : fmtPct(r.coverage_pct);
-        })()}${r.missed_m ? $t('wd.routeReport.brSpanClassSmall', { fmtDistance: fmtDistance(r.missed_m) }) : ''}</td>
-        <td>${esc(ACTION_LABELS[r.action])}<br><span class="small">${esc(gritLabel(r.grit_material, r.grit_amount))}</span>${zustandText(r.zustand) ? $t('wd.routeReport.brSpanClassSmall2', { esc: esc(zustandText(r.zustand)) }) : ''}</td>
+          return z && z.gesamt > 1 ? `<b>${$t('wd.routeReport.strassen', { gefahren: z.gefahren, gesamt: z.gesamt })}</b><br><span class="small">${fmtPct(r.coverage_pct)}</span>` : fmtPct(r.coverage_pct);
+        })()}${r.missed_m ? `<br><span class="small warn">${$t('wd.routeReport.nichtBefahren2', { fmtDistance: fmtDistance(r.missed_m) })}</span>` : ''}</td>
+        <td>${esc(ACTION_LABELS[r.action])}<br><span class="small">${esc(gritLabel(r.grit_material, r.grit_amount))}</span>${zustandText(r.zustand) ? `<br><span class="small">${$t('wd.routeReport.zustandVorOrt', { esc: esc(zustandText(r.zustand)) })}</span>` : ''}</td>
         <td class="small">${wetterZelleHtml(extra.wetter?.get(r.id), 'run', r.weather, { canceled: r.canceled, kompakt: true, tz }) ?? esc(weatherLabel(r.weather))}</td>
-        <td>${esc(r.performer_name ?? '—')}${r.gaps?.length ? `<br><span class="small warn">${r.gaps.length}× Unterbrechung</span>` : ''}${r.gps_mocked ? '<br><span class="small warn">Fake-GPS gemeldet</span>' : ''}${r.nachgetragen ? $t('wd.routeReport.brSpanClassSmall3') : ''}</td>
-        <td class="mono">${r.entry_hash ? esc(r.entry_hash.slice(0, 12)) : '—'}${r.canceled ? `<br><span class="storno">Storno: ${esc(r.cancel_reason ?? '')}</span>` : ''}</td>
+        <td>${esc(r.performer_name ?? '—')}${r.gaps?.length ? `<br><span class="small warn">${$t('wd.routeReport.unterbrechung', { length: r.gaps.length })}</span>` : ''}${r.gps_mocked ? `<br><span class="small warn">${$t('wd.routeReport.fakeGpsGemeldet')}</span>` : ''}${r.nachgetragen ? `<br><span class="small warn">${$t('wd.routeReport.nachgemeldetOhneFahrtpunkte')}</span>` : ''}</td>
+        <td class="mono">${r.entry_hash ? esc(r.entry_hash.slice(0, 12)) : '—'}${r.canceled ? `<br><span class="storno">${$t('wd.routeReport.storno', { esc: esc(r.cancel_reason ?? '') })}</span>` : ''}</td>
       </tr>`;
     })
     .join('');
   const plan = route.path && route.path.length >= 2 ? route.path : null;
   // Tour: Übersicht mit Straßen als Vorlage und Anfahrt grau gestrichelt (alte Strecke: wie bisher)
   const vorlageTeile = plan && route.abschnitte?.length ? { plans: route.abschnitte.map((a) => abschnittPfad(plan, a)), anfahrt: anfahrtPfade(plan, route.abschnitte) } : null;
-  const body = $t('wd.routeReport.h1FahrtenbuchWinterdienstH1', { w: (route.abschnitte?.length ?? 0) > 0 ? $t('wd.routeReport.strassenTour') : $t('wd.routeReport.strecke'), esc: esc(org.name), w2: org.address ? ` · ${esc(org.address)}` : '', w3: (route.abschnitte?.length ?? 0) > 0 ? $t('wd.routeReport.strassenTour') : $t('wd.routeReport.strecke'), esc2: esc(route.name), w4: (route.abschnitte?.length ?? 0) > 1 ? `${strassenWort(route.abschnitte!.length)} (${route.abschnitte!.map((a) => esc(a.name)).join(', ')}) · ` : '', fmtDistance: fmtDistance(route.length_m), esc3: esc(periodLabel), length: active.length, w5: runs.length > active.length ? $t('wd.routeReport.zzglStornierteGekennzeichnet', { w: runs.length - active.length }) : '', esc4: esc(zonenHinweis(tz, org.land, runs.flatMap((r) => [Date.parse(r.started_at), Date.parse(r.ended_at)]))), w6: plan ? sketchSvg(buildSketch(plan, null, null, 640, 360, [], vorlageTeile)) + legend(true, false, false, false, false, false, false, !!vorlageTeile) : '', esc5: esc(LEGAL_BASIS[org.land]), w7: rows || $t('wd.routeReport.trTdColspan7'), w8: extra.details ? fahrtenImEinzelnen(runs, extra.details, extra.hinweis ?? null, tz) : '', PROOF_NOTE, wetterAnhangHtml: wetterAnhangHtml(runs.map((r) => extra.wetter?.get(r.id)?.beleg).filter((b): b is WetterBeleg => !!b)) });
+  const body = `
+  <h1>${$t('wd.routeReport.fahrtenbuchWinterdienst', { w: (route.abschnitte?.length ?? 0) > 0 ? $t('wd.routeReport.strassenTour') : $t('wd.routeReport.strecke') })}</h1>
+  <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
+  <div class="meta">${(route.abschnitte?.length ?? 0) > 0 ? $t('wd.routeReport.strassenTour') : $t('wd.routeReport.strecke')}: <b>${esc(route.name)}</b> · ${(route.abschnitte?.length ?? 0) > 1 ? `${strassenWort(route.abschnitte!.length)} (${route.abschnitte!.map((a) => esc(a.name)).join(', ')}) · ` : ''}${fmtDistance(route.length_m)}</div>
+  <div class="meta">${$t('wd.routeReport.zeitraumFahrten', { esc3: esc(periodLabel), length: active.length, w5: runs.length > active.length ? $t('wd.routeReport.zzglStornierteGekennzeichnet', { w: runs.length - active.length }) : '' })}</div>
+  <div class="zone">${esc(zonenHinweis(tz, org.land, runs.flatMap((r) => [Date.parse(r.started_at), Date.parse(r.ended_at)])))}</div>
+  ${plan ? sketchSvg(buildSketch(plan, null, null, 640, 360, [], vorlageTeile)) + legend(true, false, false, false, false, false, false, !!vorlageTeile) : ''}
+  <div class="legal">${esc(LEGAL_BASIS[org.land])}</div>
+  <table>
+    <thead><tr><th>${$t('wd.routeReport.datumZeit')}</th><th>${$t('wd.routeReport.gefahren')}</th><th>${$t('wd.routeReport.abdeckung')}</th><th>${$t('wd.routeReport.massnahme')}</th><th>${$t('wd.routeReport.wetter')}</th><th>${$t('wd.routeReport.dokumentiertVon2')}</th><th>${$t('wd.routeReport.pruefcode2')}</th></tr></thead>
+    <tbody>${rows || `<tr><td colspan="7">${$t('wd.routeReport.keineFahrtenImZeitraum')}</td></tr>`}</tbody>
+  </table>
+  ${extra.details ? fahrtenImEinzelnen(runs, extra.details, extra.hinweis ?? null, tz) : ''}
+  ${PROOF_NOTE}
+  ${wetterAnhangHtml(runs.map((r) => extra.wetter?.get(r.id)?.beleg).filter((b): b is WetterBeleg => !!b))}`;
   const osm = !!extra.details && [...extra.details.values()].some((d) => d.bild || d.str?.art === 'tabelle');
   return page($t('wd.routeReport.fahrtenbuch', { name: route.name }), body, runs.map((r) => r.weather), osm, tz);
 }
@@ -430,12 +564,12 @@ export async function buildRouteLogHtmlMitDetails(
   const details = new Map<string, FahrtDetail>();
   try {
     const mitBildern = aktiv.length <= MAX_SAMMEL_BILDER;
-    if (!mitBildern) hinweise.push($t('wd.routeReport.kartenbilderNurBisFahrten', { MAX_SAMMEL_BILDER }));
+    if (!mitBildern) hinweise.push(imBericht(org, () => $t('wd.routeReport.kartenbilderNurBisFahrten', { MAX_SAMMEL_BILDER })));
     const [strMap, spuren] = await Promise.all([
       mitFrist(lader.strassen(ids), 20000, null),
       mitBildern ? mitFrist(lader.spuren(ids), 30000, new Map<string, Pick<Run, 'track' | 'gaps' | 'missed'>>()) : Promise.resolve(new Map<string, Pick<Run, 'track' | 'gaps' | 'missed'>>()),
     ]);
-    if (mitBildern && ids.length && spuren.size < ids.length) hinweise.push($t('wd.routeReport.nichtAlleSpurenLiessen'));
+    if (mitBildern && ids.length && spuren.size < ids.length) hinweise.push(imBericht(org, () => $t('wd.routeReport.nichtAlleSpurenLiessen')));
     const F = new Map<string, FahrtDaten>();
     for (const r of aktiv) {
       const s = spuren.get(r.id);
@@ -453,18 +587,18 @@ export async function buildRouteLogHtmlMitDetails(
           },
         )
       : [];
-    if (mitSpur.length && bilder.every((b) => !b)) hinweise.push($t('wd.routeReport.kartenbilderLiessenSichGerade'));
+    if (mitSpur.length && bilder.every((b) => !b)) hinweise.push(imBericht(org, () => $t('wd.routeReport.kartenbilderLiessenSichGerade')));
     const bildVon = new Map(mitSpur.map((r, i) => [r.id, bilder[i] ?? null]));
     for (const r of aktiv) {
       const f = F.get(r.id);
       // ohne geladene Spur: Punkt-Zeiten unbekannt → nach dem Straßenverlauf entscheiden
       const mitZeit = f ? f.mitZeit && f.n >= 2 : (r.track_length_m ?? 0) > 0;
       const stand = strMap ? (strMap.get(r.id) ?? { status: 'in_arbeit' as const, abschnitte: [], quelle: null }) : null;
-      details.set(r.id, { str: strassenAnzeige(stand, r, mitZeit, { F: f, gefahrenM: r.track_length_m }), bild: bildVon.get(r.id) ?? null });
+      details.set(r.id, { str: imBericht(org, () => strassenAnzeige(stand, r, mitZeit, { F: f, gefahrenM: r.track_length_m })), bild: bildVon.get(r.id) ?? null });
     }
   } catch (e) {
     console.error('Fahrten im Einzelnen ausgelassen:', e);
-    hinweise.push($t('wd.routeReport.dieFahrtenImEinzelnen'));
+    hinweise.push(imBericht(org, () => $t('wd.routeReport.dieFahrtenImEinzelnen')));
   }
   return buildRouteLogHtml(org, route, runs, periodLabel, { details, hinweis: hinweise.join(' ') || null, timeZone: tz, wetter: opts.wetter ?? null });
 }

@@ -32,7 +32,7 @@ interface Row {
 }
 const NAMEN: Record<string, string> = {
   kfzdex: 'KfzDex', schutzdex: 'SchutzDex', craftdex: 'CraftDex', dokudex: 'DokuDex', tourdex: 'TourDex', baumdex: 'BaumDex',
-  hausdex: 'HausDex', installateurdex: 'AngebotDex', mietzeuge: $t('rahmen.components.FeedbackZentral.mietzeuge'), objektdex: 'ObjektDex', laufzettel: $t('rahmen.components.FeedbackZentral.laufzettel'), wechselzeit: $t('rahmen.components.FeedbackZentral.wechselzeit'),
+  hausdex: 'HausDex', installateurdex: 'AngebotDex', get mietzeuge() { return $t('rahmen.components.FeedbackZentral.mietzeuge'); }, objektdex: 'ObjektDex', get laufzettel() { return $t('rahmen.components.FeedbackZentral.laufzettel'); }, get wechselzeit() { return $t('rahmen.components.FeedbackZentral.wechselzeit'); },
 };
 type Filter = 'offen' | 'umsetzen' | 'alle';
 /** Funktion noch nicht ausgerollt oder Konto nicht freigeschaltet → Block bleibt unsichtbar. */

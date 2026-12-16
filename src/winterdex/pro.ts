@@ -14,6 +14,7 @@
 // Zusätzlich prüft der Server selbst (NACHTRAG-GRATIS-GRENZE-2026-11-25, Auslöser auf property/route) — seine Ablehnung
 // erkennt istGratisGrenze().
 
+import { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   fetchOrgPro as fetchOrgProApp,
@@ -22,7 +23,7 @@ import {
 } from '../lib/proStand.ts';
 import { getApp } from '../apps/registry.ts';
 import { kasseKonfig } from '../lib/paddleKasse.ts';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 // Gemeinsamer Baustein aller App-Bereiche (src/lib/proStand.ts) — gleicher Speicher-Schlüssel wie bisher
@@ -71,12 +72,15 @@ export function orgProFuerGrenze(sb: SupabaseClient): Promise<boolean> {
 }
 
 /** Text an der Objekt-Grenze (Dialog, Import, Server-Ablehnung). */
-export const GRENZE_OBJEKTE = $t('wd.pro.imGratisPaketSind', { FREE_PROPERTIES, PRO_HOW });
+const $GRENZE_OBJEKTE = () => $t('wd.pro.imGratisPaketSind', { FREE_PROPERTIES, PRO_HOW });
+export let GRENZE_OBJEKTE = $GRENZE_OBJEKTE();
+$modulText(() => (GRENZE_OBJEKTE = $GRENZE_OBJEKTE()));
 
 /** Wasserzeichen wie im PDF der App („Erstellt mit WinterDex Free“) — nur ohne Pro. */
-export function withWatermark(html: string, pro: boolean): string {
+export function withWatermark(html: string, pro: boolean, betrieb?: BerichtsBetrieb): string {
   if (pro) return html;
+  if (betrieb) return imBericht(betrieb, () => withWatermark(html, pro));
   const mark =
-    $t('wd.pro.divStylePositionFixed');
+    `<div style="position:fixed;top:45%;left:0;right:0;text-align:center;transform:rotate(-24deg);font-size:44px;font-weight:800;color:rgba(2,132,199,.10);pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact">${$t('wd.pro.erstelltMitWinterdexFree')}</div>`;
   return html.includes('</body>') ? html.replace('</body>', `${mark}</body>`) : html + mark;
 }

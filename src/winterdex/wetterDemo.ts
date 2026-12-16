@@ -13,8 +13,8 @@ import '../i18n/de/wd.ts';
 export const HN_PROBE: unknown = {
  "v": 1,
  "lage": {
-  "satz": $t('wd.wetterDemo.achtungGefrierenderRegenSeit'),
-  "betroffen_orte": $t('wd.wetterDemo.t3Von3')
+  get "satz"() { return $t('wd.wetterDemo.achtungGefrierenderRegenSeit'); },
+  get "betroffen_orte"() { return $t('wd.wetterDemo.t3Von3'); }
  },
  "gebiet": {
   "name": "Musterhausen",
@@ -56,25 +56,25 @@ export const HN_PROBE: unknown = {
    "bis": "2026-11-26T13:00:00+00:00",
    "typ": 3,
    "von": "2026-11-25T23:00:00+00:00",
-   "text": $t('wd.wetterDemo.gelbeSchneewarnungVonDo'),
+   get "text"() { return $t('wd.wetterDemo.gelbeSchneewarnungVonDo'); },
    "stufe": 1,
-   "gemeinde": $t('wd.wetterDemo.musterhausen')
+   get "gemeinde"() { return $t('wd.wetterDemo.musterhausen'); }
   },
   {
    "bis": "2026-11-26T23:00:00+00:00",
    "typ": 3,
    "von": "2026-11-25T23:00:00+00:00",
-   "text": $t('wd.wetterDemo.gelbeSchneewarnungVonDo2'),
+   get "text"() { return $t('wd.wetterDemo.gelbeSchneewarnungVonDo2'); },
    "stufe": 1,
-   "gemeinde": $t('wd.wetterDemo.beispielstadt')
+   get "gemeinde"() { return $t('wd.wetterDemo.beispielstadt'); }
   },
   {
    "bis": "2026-11-26T08:00:00+00:00",
    "typ": 4,
    "von": "2026-11-25T23:00:00+00:00",
-   "text": $t('wd.wetterDemo.gelbeGlatteiswarnungVonDo'),
+   get "text"() { return $t('wd.wetterDemo.gelbeGlatteiswarnungVonDo'); },
    "stufe": 1,
-   "gemeinde": $t('wd.wetterDemo.musterhausen')
+   get "gemeinde"() { return $t('wd.wetterDemo.musterhausen'); }
   }
  ],
  "stunden": [
@@ -357,8 +357,8 @@ export const HN_PROBE: unknown = {
 export const HN_PROBE_DE: unknown = {
  "v": 1,
  "lage": {
-  "satz": $t('wd.wetterDemo.keinNiederschlagTiefstwertCa'),
-  "betroffen_orte": $t('wd.wetterDemo.t1Von1')
+  get "satz"() { return $t('wd.wetterDemo.keinNiederschlagTiefstwertCa'); },
+  get "betroffen_orte"() { return $t('wd.wetterDemo.t1Von1'); }
  },
  "gebiet": {
   "name": null,
@@ -595,8 +595,8 @@ export const BELEGE_PROBE: unknown[] = [
   "operation_id": "e0000000-0000-4000-8000-000000000001",
   "run_id": null,
   "stufe": "verlauf",
-  "satz": $t('wd.wetterDemo.schneefallCa0115'),
-  "kurz": $t('wd.wetterDemo.schneefallEndeteCa05'),
+  get "satz"() { return $t('wd.wetterDemo.schneefallCa0115'); },
+  get "kurz"() { return $t('wd.wetterDemo.schneefallEndeteCa05'); },
   "fakten": {
    "v": 1,
    "regel": "wv1",
@@ -615,7 +615,7 @@ export const BELEGE_PROBE: unknown[] = [
     {
      "z": "z4707_1029",
      "land": "AT",
-     "gemeinde": $t('wd.wetterDemo.graz'),
+     get "gemeinde"() { return $t('wd.wetterDemo.graz'); },
      "abdeckung": 100,
      "analyse": true,
      "stunden": "analyse"
@@ -771,16 +771,16 @@ export const BELEGE_PROBE: unknown[] = [
      "beginn": 1795647600,
      "ende": 1795680000,
      "wortlaut": true,
-     "text": $t('wd.wetterDemo.gelbeGlatteiswarnungVonDo'),
-     "gemeinde": $t('wd.wetterDemo.graz'),
+     get "text"() { return $t('wd.wetterDemo.gelbeGlatteiswarnungVonDo'); },
+     get "gemeinde"() { return $t('wd.wetterDemo.graz'); },
      "gespeichert_at": 1795646520,
-     "satz": $t('wd.wetterDemo.amtlicheWarnungGeosphereAustria')
+     get "satz"() { return $t('wd.wetterDemo.amtlicheWarnungGeosphereAustria'); }
     }
    ],
    "amtlich_gespeichert": true,
    "pflicht_ab": null,
    "vermerk": null,
-   "fusszeile": $t('wd.wetterDemo.wetterangabenSindAnalyseUnd')
+   get "fusszeile"() { return $t('wd.wetterDemo.wetterangabenSindAnalyseUnd'); }
   },
   "quellen": [
    {
@@ -792,7 +792,7 @@ export const BELEGE_PROBE: unknown[] = [
      1795676400
     ],
     "lizenz": "CC BY 4.0",
-    "text": $t('wd.wetterDemo.wetterdatenGeosphereAustriaData')
+    get "text"() { return $t('wd.wetterDemo.wetterdatenGeosphereAustriaData'); }
    }
   ],
   "entry_hash": "3732045512bf3433bbf13425032e80f47c22ea92a68559fa342e9e76968a90fc",
@@ -806,8 +806,8 @@ export const BELEGE_PROBE: unknown[] = [
   "operation_id": "e0000000-0000-4000-8000-000000000002",
   "run_id": null,
   "stufe": "verlauf",
-  "satz": $t('wd.wetterDemo.schneefallCa01152'),
-  "kurz": $t('wd.wetterDemo.schneefallEndeteCa05'),
+  get "satz"() { return $t('wd.wetterDemo.schneefallCa01152'); },
+  get "kurz"() { return $t('wd.wetterDemo.schneefallEndeteCa05'); },
   "fakten": {
    "v": 1,
    "regel": "wv1",
@@ -826,7 +826,7 @@ export const BELEGE_PROBE: unknown[] = [
     {
      "z": "z4707_1029",
      "land": "AT",
-     "gemeinde": $t('wd.wetterDemo.graz'),
+     get "gemeinde"() { return $t('wd.wetterDemo.graz'); },
      "abdeckung": 100,
      "analyse": true,
      "stunden": "analyse"
@@ -976,7 +976,7 @@ export const BELEGE_PROBE: unknown[] = [
    "amtlich_gespeichert": true,
    "pflicht_ab": "07:00",
    "vermerk": null,
-   "fusszeile": $t('wd.wetterDemo.wetterangabenSindAnalyseUnd')
+   get "fusszeile"() { return $t('wd.wetterDemo.wetterangabenSindAnalyseUnd'); }
   },
   "quellen": [
    {
@@ -988,7 +988,7 @@ export const BELEGE_PROBE: unknown[] = [
      1795676400
     ],
     "lizenz": "CC BY 4.0",
-    "text": $t('wd.wetterDemo.wetterdatenGeosphereAustriaData')
+    get "text"() { return $t('wd.wetterDemo.wetterdatenGeosphereAustriaData'); }
    }
   ],
   "entry_hash": "ed3e062745371a1c9474658122afedd7a29ba7fece6513b85b5a2eab41fac49d",
@@ -1002,8 +1002,8 @@ export const BELEGE_PROBE: unknown[] = [
   "operation_id": "e0000000-0000-4000-8000-000000000003",
   "run_id": null,
   "stufe": "verlauf",
-  "satz": $t('wd.wetterDemo.gefrierenderRegenLautAnalyse'),
-  "kurz": $t('wd.wetterDemo.gefrierenderRegenEndeteCa'),
+  get "satz"() { return $t('wd.wetterDemo.gefrierenderRegenLautAnalyse'); },
+  get "kurz"() { return $t('wd.wetterDemo.gefrierenderRegenEndeteCa'); },
   "fakten": {
    "v": 1,
    "regel": "wv1",
@@ -1022,7 +1022,7 @@ export const BELEGE_PROBE: unknown[] = [
     {
      "z": "z4707_1029",
      "land": "AT",
-     "gemeinde": $t('wd.wetterDemo.graz'),
+     get "gemeinde"() { return $t('wd.wetterDemo.graz'); },
      "abdeckung": 100,
      "analyse": true,
      "stunden": "analyse"
@@ -1169,7 +1169,7 @@ export const BELEGE_PROBE: unknown[] = [
    "amtlich_gespeichert": true,
    "pflicht_ab": null,
    "vermerk": null,
-   "fusszeile": $t('wd.wetterDemo.wetterangabenSindAnalyseUnd')
+   get "fusszeile"() { return $t('wd.wetterDemo.wetterangabenSindAnalyseUnd'); }
   },
   "quellen": [
    {
@@ -1181,7 +1181,7 @@ export const BELEGE_PROBE: unknown[] = [
      1795674600
     ],
     "lizenz": "CC BY 4.0",
-    "text": $t('wd.wetterDemo.wetterdatenGeosphereAustriaData')
+    get "text"() { return $t('wd.wetterDemo.wetterdatenGeosphereAustriaData'); }
    }
   ],
   "entry_hash": "aa66f06ce8a250b6f11f8c4b0704dba13a5f8343ace059b2dd9f10313c8a4a8a",
@@ -1195,8 +1195,8 @@ export const BELEGE_PROBE: unknown[] = [
   "operation_id": "e0000000-0000-4000-8000-000000000004",
   "run_id": null,
   "stufe": "nachtrag",
-  "satz": $t('wd.wetterDemo.keinNiederschlagUnter0'),
-  "kurz": $t('wd.wetterDemo.keinNiederschlagLautStundenwerte'),
+  get "satz"() { return $t('wd.wetterDemo.keinNiederschlagUnter0'); },
+  get "kurz"() { return $t('wd.wetterDemo.keinNiederschlagLautStundenwerte'); },
   "fakten": {
    "v": 1,
    "regel": "wv1",
@@ -1350,17 +1350,17 @@ export const BELEGE_PROBE: unknown[] = [
    "amtlich": [],
    "amtlich_gespeichert": false,
    "pflicht_ab": null,
-   "vermerk": $t('wd.wetterDemo.ausStundenwertenNachtraeglichErm'),
-   "fusszeile": $t('wd.wetterDemo.wetterangabenSindAnalyseBzw')
+   get "vermerk"() { return $t('wd.wetterDemo.ausStundenwertenNachtraeglichErm'); },
+   get "fusszeile"() { return $t('wd.wetterDemo.wetterangabenSindAnalyseBzw'); }
   },
   "quellen": [
    {
     "code": "open-meteo",
-    "datensatz": $t('wd.wetterDemo.openMeteoForecastStuendlich'),
+    get "datensatz"() { return $t('wd.wetterDemo.openMeteoForecastStuendlich'); },
     "abfrage": "u",
     "abgerufen_at": 0,
     "lizenz": "CC BY 4.0",
-    "text": $t('wd.wetterDemo.wetterdatenOpenMeteoCom')
+    get "text"() { return $t('wd.wetterDemo.wetterdatenOpenMeteoCom'); }
    }
   ],
   "entry_hash": "75b3307981092db99df7d5fc150d78d0ab682b8534500f91da2889c42c1ab20d",
@@ -1374,8 +1374,8 @@ export const BELEGE_PROBE: unknown[] = [
   "operation_id": null,
   "run_id": "f0000000-0000-4000-8000-000000000001",
   "stufe": "verlauf",
-  "satz": $t('wd.wetterDemo.schneefallEndeteImStreckengebiet'),
-  "kurz": $t('wd.wetterDemo.schneefallEndeteImStreckengebiet2'),
+  get "satz"() { return $t('wd.wetterDemo.schneefallEndeteImStreckengebiet'); },
+  get "kurz"() { return $t('wd.wetterDemo.schneefallEndeteImStreckengebiet2'); },
   "fakten": {
    "v": 1,
    "regel": "wv1",
@@ -1394,7 +1394,7 @@ export const BELEGE_PROBE: unknown[] = [
     {
      "z": "z4707_1029",
      "land": "AT",
-     "gemeinde": $t('wd.wetterDemo.graz'),
+     get "gemeinde"() { return $t('wd.wetterDemo.graz'); },
      "abdeckung": 100,
      "analyse": true,
      "stunden": "analyse"
@@ -1402,7 +1402,7 @@ export const BELEGE_PROBE: unknown[] = [
     {
      "z": "z4709_1031",
      "land": "AT",
-     "gemeinde": $t('wd.wetterDemo.graz'),
+     get "gemeinde"() { return $t('wd.wetterDemo.graz'); },
      "abdeckung": 100,
      "analyse": true,
      "stunden": "analyse"
@@ -1573,7 +1573,7 @@ export const BELEGE_PROBE: unknown[] = [
    "amtlich_gespeichert": true,
    "pflicht_ab": null,
    "vermerk": null,
-   "fusszeile": $t('wd.wetterDemo.wetterangabenSindAnalyseUnd')
+   get "fusszeile"() { return $t('wd.wetterDemo.wetterangabenSindAnalyseUnd'); }
   },
   "quellen": [
    {
@@ -1585,7 +1585,7 @@ export const BELEGE_PROBE: unknown[] = [
      1795679100
     ],
     "lizenz": "CC BY 4.0",
-    "text": $t('wd.wetterDemo.wetterdatenGeosphereAustriaData')
+    get "text"() { return $t('wd.wetterDemo.wetterdatenGeosphereAustriaData'); }
    }
   ],
   "entry_hash": "c48667062f87c4314df0b91bd8c9b47c889ba4766530fa5b035561fb1227348c",
@@ -1610,7 +1610,7 @@ export const HN_PROBE_FROST: unknown = {
   "quellen": [
     "geosphere"
   ],
-  "quelle_text": $t('wd.wetterDemo.datenquelleGeosphereAustria'),
+  get "quelle_text"() { return $t('wd.wetterDemo.datenquelleGeosphereAustria'); },
   "gebiet": {
     "name": "Musterhausen",
     "zellen": 1,
@@ -1838,13 +1838,13 @@ export const HN_PROBE_FROST: unknown = {
   ],
   "ampel_gesamt": 1,
   "lage": {
-    "satz": $t('wd.wetterDemo.keinNiederschlagTiefstwertCa2'),
-    "betroffen_orte": $t('wd.wetterDemo.t4Von4')
+    get "satz"() { return $t('wd.wetterDemo.keinNiederschlagTiefstwertCa2'); },
+    get "betroffen_orte"() { return $t('wd.wetterDemo.t4Von4'); }
   },
   "morgen": {
     "zeit": "02:45",
     "erwartet": "ja",
-    "grund": $t('wd.wetterDemo.frostBeiHoherLuftfeuchte'),
+    get "grund"() { return $t('wd.wetterDemo.frostBeiHoherLuftfeuchte'); },
     "gesendet_at": null,
     "geprueft_at": null,
     "pro": true
@@ -1886,88 +1886,88 @@ export const HN_PROBE_FROST: unknown = {
   "ereignisse": [],
   "glaette": {
     "g": "m",
-    "titel": $t('wd.wetterDemo.reifLuftFeucht'),
+    get "titel"() { return $t('wd.wetterDemo.reifLuftFeucht'); },
     "umfang": "stellenweise",
-    "satz": $t('wd.wetterDemo.abCa2300'),
+    get "satz"() { return $t('wd.wetterDemo.abCa2300'); },
     "phasen": [
       {
         "von": "2026-12-01T18:00:00Z",
         "bis": "2026-12-01T19:00:00Z",
         "g": "f",
-        "titel": $t('wd.wetterDemo.frostOhneNiederschlag'),
+        get "titel"() { return $t('wd.wetterDemo.frostOhneNiederschlag'); },
         "umfang": "stellenweise",
-        "werte": $t('wd.wetterDemo.ca5CLuft')
+        get "werte"() { return $t('wd.wetterDemo.ca5CLuft'); }
       },
       {
         "von": "2026-12-01T19:00:00Z",
         "bis": "2026-12-01T22:00:00Z",
         "g": "k",
-        "titel": $t('wd.wetterDemo.reifBeiKlarerNacht'),
+        get "titel"() { return $t('wd.wetterDemo.reifBeiKlarerNacht'); },
         "umfang": "stellenweise",
-        "werte": $t('wd.wetterDemo.t9Bis6C')
+        get "werte"() { return $t('wd.wetterDemo.t9Bis6C'); }
       },
       {
         "von": "2026-12-01T22:00:00Z",
         "bis": "2026-12-02T06:00:00Z",
         "g": "m",
-        "titel": $t('wd.wetterDemo.reifLuftFeucht'),
+        get "titel"() { return $t('wd.wetterDemo.reifLuftFeucht'); },
         "umfang": "stellenweise",
-        "werte": $t('wd.wetterDemo.t12Bis9C')
+        get "werte"() { return $t('wd.wetterDemo.t12Bis9C'); }
       }
     ],
-    "streu": $t('wd.wetterDemo.unterEtwa8Bis'),
-    "grenze": $t('wd.wetterDemo.gerechnetMitDerLufttemperatur'),
+    get "streu"() { return $t('wd.wetterDemo.unterEtwa8Bis'); },
+    get "grenze"() { return $t('wd.wetterDemo.gerechnetMitDerLufttemperatur'); },
     "umfang_text": {
-      "stellenweise": $t('wd.wetterDemo.anEinzelnenStellenWie'),
-      "verbreitet": $t('wd.wetterDemo.aufAllenUngestreutenFlaechen')
+      get "stellenweise"() { return $t('wd.wetterDemo.anEinzelnenStellenWie'); },
+      get "verbreitet"() { return $t('wd.wetterDemo.aufAllenUngestreutenFlaechen'); }
     },
     "arten": {
       "b": {
-        "titel": $t('wd.wetterDemo.plusgrade'),
+        get "titel"() { return $t('wd.wetterDemo.plusgrade'); },
         "umfang": null
       },
       "c": {
-        "titel": $t('wd.wetterDemo.regenBeiPlusgraden'),
+        get "titel"() { return $t('wd.wetterDemo.regenBeiPlusgraden'); },
         "umfang": null
       },
       "f": {
-        "titel": $t('wd.wetterDemo.frostOhneNiederschlag'),
+        get "titel"() { return $t('wd.wetterDemo.frostOhneNiederschlag'); },
         "umfang": "stellenweise"
       },
       "k": {
-        "titel": $t('wd.wetterDemo.reifBeiKlarerNacht'),
+        get "titel"() { return $t('wd.wetterDemo.reifBeiKlarerNacht'); },
         "umfang": "stellenweise"
       },
       "m": {
-        "titel": $t('wd.wetterDemo.reifLuftFeucht'),
+        get "titel"() { return $t('wd.wetterDemo.reifLuftFeucht'); },
         "umfang": "stellenweise"
       },
       "n": {
-        "titel": $t('wd.wetterDemo.nasserSchnee'),
+        get "titel"() { return $t('wd.wetterDemo.nasserSchnee'); },
         "umfang": "stellenweise"
       },
       "p": {
-        "titel": $t('wd.wetterDemo.niederschlagUm0C'),
+        get "titel"() { return $t('wd.wetterDemo.niederschlagUm0C'); },
         "umfang": "stellenweise"
       },
       "q": {
-        "titel": $t('wd.wetterDemo.gefrierenderSpruehregen'),
+        get "titel"() { return $t('wd.wetterDemo.gefrierenderSpruehregen'); },
         "umfang": "stellenweise"
       },
       "r": {
-        "titel": $t('wd.wetterDemo.ueberfrierendeNaesse'),
+        get "titel"() { return $t('wd.wetterDemo.ueberfrierendeNaesse'); },
         "umfang": "stellenweise"
       },
       "s": {
-        "titel": $t('wd.wetterDemo.schneeglaette'),
+        get "titel"() { return $t('wd.wetterDemo.schneeglaette'); },
         "umfang": "verbreitet"
       },
       "u": {
-        "titel": $t('wd.wetterDemo.regenBeiFrost'),
+        get "titel"() { return $t('wd.wetterDemo.regenBeiFrost'); },
         "umfang": "verbreitet"
       },
       "w": {
-        "titel": $t('wd.wetterDemo.gefrierenderRegen'),
+        get "titel"() { return $t('wd.wetterDemo.gefrierenderRegen'); },
         "umfang": "verbreitet"
       }
     }
@@ -1983,7 +1983,7 @@ export const HN_PROBE_FROST_VORHER: unknown = {
   "quellen": [
     "geosphere"
   ],
-  "quelle_text": $t('wd.wetterDemo.datenquelleGeosphereAustria'),
+  get "quelle_text"() { return $t('wd.wetterDemo.datenquelleGeosphereAustria'); },
   "gebiet": {
     "name": "Musterhausen",
     "zellen": 1,
@@ -2187,13 +2187,13 @@ export const HN_PROBE_FROST_VORHER: unknown = {
   ],
   "ampel_gesamt": 1,
   "lage": {
-    "satz": $t('wd.wetterDemo.keinNiederschlagTiefstwertCa2'),
-    "betroffen_orte": $t('wd.wetterDemo.t4Von4')
+    get "satz"() { return $t('wd.wetterDemo.keinNiederschlagTiefstwertCa2'); },
+    get "betroffen_orte"() { return $t('wd.wetterDemo.t4Von4'); }
   },
   "morgen": {
     "zeit": "02:45",
     "erwartet": "ja",
-    "grund": $t('wd.wetterDemo.frostBeiHoherLuftfeuchte'),
+    get "grund"() { return $t('wd.wetterDemo.frostBeiHoherLuftfeuchte'); },
     "gesendet_at": null,
     "geprueft_at": null,
     "pro": true

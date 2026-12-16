@@ -34,7 +34,6 @@ import {
   MapPin,
   Megaphone,
   MessagesSquare,
-  Signpost,
   Smartphone,
   Snowflake,
   Sparkles,
@@ -55,6 +54,7 @@ import {
   artZeile,
   balkenHoehe,
   bandKernsatz,
+  betroffenAllesErledigt,
   betroffenZeile,
   ereignisZeile,
   erledigtHeute,
@@ -120,7 +120,7 @@ import {
   STANDORT_VERWEIGERT,
   type StandortWetterStand,
 } from './standortWetterDaten';
-import { $t, $tj } from '../i18n/index.ts';
+import { $t, $tj, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export interface HnLinks {
@@ -247,7 +247,9 @@ function Info16() {
 }
 
 /** Stufe unbekannt und kein Lage-Satz vom Server (gleicher Wortlaut wie App heuteNacht.ts OHNE_EINSCHAETZUNG) */
-const OHNE_EINSCHAETZUNG = $t('wd.HeuteNacht.nochKeineGlaetteEinschaetzung');
+const $OHNE_EINSCHAETZUNG = () => $t('wd.HeuteNacht.nochKeineGlaetteEinschaetzung');
+let OHNE_EINSCHAETZUNG = $OHNE_EINSCHAETZUNG();
+$modulText(() => (OHNE_EINSCHAETZUNG = $OHNE_EINSCHAETZUNG()));
 
 /**
  * Karte ohne Werte (Abruf gescheitert, erster Wetter-Lauf steht aus, nur Objekte ohne Standort): gleicher Kopf wie sonst
@@ -805,6 +807,7 @@ export function HeuteNachtKarte({
   const geraeteZeileSichtbar = auf && darf && !!geraete && geraete.gesamt > 0;
   const handyHinweis = geraeteZeileSichtbar ? null : morgenHandyHinweis(d, m);
   const betr = betroffenZeile(d, erledigt);
+  const betrErledigt = betroffenAllesErledigt(d, erledigt);
   // Stufe 2: „7 von 12 betroffenen Objekten heute erledigt oder kontrolliert“ + „4 gestreut · …“ statt „noch 5 … offen“
   const kz = kontrolle ? kontrollZeile(kontrolle) : null;
   // Szenen-Streifen: Szene + Temperaturen der nächsten 12 Std. (dieselben Werte wie die Kurve der Zeitleiste)
@@ -984,7 +987,7 @@ export function HeuteNachtKarte({
               ) : (
                 auf &&
                 betr && (
-                  <Info icon={/erledigt/.test(betr) ? CircleCheck : /^Betroffen: \d+ Strecken?$/.test(betr) ? Signpost : Building2} ton={/erledigt/.test(betr) ? 'ok' : null}>
+                  <Info icon={betrErledigt ? CircleCheck : Building2} ton={betrErledigt ? 'ok' : null}>
                     {betr.replace(/\s*✓/, '')}
                   </Info>
                 )

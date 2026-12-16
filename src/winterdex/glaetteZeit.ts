@@ -4,15 +4,16 @@
 // Der Worker (winterdex-backend ab 0.5.1) warnt jeden Betrieb zu seiner Uhrzeit, Wiederholung 30/60 min später, und
 // nur bei echter Glättegefahr. Reine Rechnung bis auf laden/speichern — getestet in tests/glaette-zeit.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { $t } from '../i18n/index.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export const GLAETTE_STANDARD = 2 * 60 + 45;
 export const GLAETTE_VON = 2 * 60;
 export const GLAETTE_BIS = 5 * 60 + 30;
 
-export const GLAETTE_ERKLAERUNG =
-  $t('wd.glaetteZeit.dieGlaetteFruehwarnungKommt');
+const $GLAETTE_ERKLAERUNG = () => $t('wd.glaetteZeit.dieGlaetteFruehwarnungKommt');
+export let GLAETTE_ERKLAERUNG = $GLAETTE_ERKLAERUNG();
+$modulText(() => (GLAETTE_ERKLAERUNG = $GLAETTE_ERKLAERUNG()));
 
 export function glaetteZeitGueltig(m: unknown): m is number {
   return typeof m === 'number' && Number.isInteger(m) && m >= GLAETTE_VON && m <= GLAETTE_BIS && m % 15 === 0;
