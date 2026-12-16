@@ -531,6 +531,7 @@
  "wd.types.richtwertDieGenauenZeiten": "Veiledende verdi – de nøyaktige tidene er fastsatt i kommunens lokale vedtekt.",
  "wd.types.t93StvoGehsteigeIm": "§ 93 StVO: fortau i tettbygde strøk 06:00–22:00; andre arealer i henhold til avtale.",
  "wd.types.kantonalBzwKommunalGeregelt": "Regulert av kanton eller kommune – sjekk tidene med kommunen din.",
+ "wd.types.vorschlagBitteDieZeiten": "Forslag – legg inn tidene som avtalen og lokale forskrifter krever.",
  "wd.types.hand": "For hånd",
  "wd.types.geraet": "Maskin",
  "wd.types.fahrzeug": "Kjøretøy",

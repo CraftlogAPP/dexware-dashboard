@@ -531,6 +531,7 @@
  "wd.types.richtwertDieGenauenZeiten": "Ориентировъчна стойност — точните часове са определени в местната наредба на вашата община.",
  "wd.types.t93StvoGehsteigeIm": "§ 93 StVO: тротоари в населени места 06:00–22:00; други площи – според договора.",
  "wd.types.kantonalBzwKommunalGeregelt": "Уредено от кантона или общината — уточнете часовете с вашата община.",
+ "wd.types.vorschlagBitteDieZeiten": "Предложение — моля, въведете часовете според договора и местните разпоредби.",
  "wd.types.hand": "Ръчно",
  "wd.types.geraet": "Машина",
  "wd.types.fahrzeug": "Возило",

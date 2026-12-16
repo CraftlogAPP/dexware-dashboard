@@ -531,6 +531,7 @@
  "wd.types.richtwertDieGenauenZeiten": "Valore indicativo — gli orari esatti sono stabiliti dal regolamento locale del tuo comune.",
  "wd.types.t93StvoGehsteigeIm": "§ 93 StVO: marciapiedi nei centri abitati 06:00–22:00; altre superfici secondo contratto.",
  "wd.types.kantonalBzwKommunalGeregelt": "Disciplinato a livello cantonale o comunale — verifica gli orari con il tuo comune.",
+ "wd.types.vorschlagBitteDieZeiten": "Proposta — inserisci gli orari previsti dal tuo contratto e dalle norme locali.",
  "wd.types.hand": "A mano",
  "wd.types.geraet": "Macchina",
  "wd.types.fahrzeug": "Mezzo",

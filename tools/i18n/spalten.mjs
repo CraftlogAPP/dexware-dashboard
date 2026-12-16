@@ -77,6 +77,39 @@ for (const k of quellen) {
     else if (!da) tabelle.set(f, { de, feld });
   }
 }
+// Übliche Spaltennamen je Sprache, die nicht wörtlich aus Vorlage/Export kommen (Listen aus anderen Programmen: „ZIP“,
+// „City“, „Postnummer“, „Kod pocztowy“ …) — Import außerhalb DE/AT/CH, 16.12. Nur eindeutige Wörter; was die deutsche
+// Erkennung schon einem Feld zuordnet, bleibt dort, Mehrdeutiges fällt weg (wie oben).
+const ZUSATZ = {
+  PLZ: ['ZIP', 'ZIP code', 'Postcode', 'Postal code', 'Post code', 'Postnummer', 'Postnr', 'Postinumero', 'Code postal', 'CAP', 'Irányítószám', 'Kod pocztowy', 'PSČ', 'Cod poștal', 'Пощенски код'],
+  Ort: ['City', 'Town', 'Postort', 'Stad', 'Poststed', 'Kaupunki', 'Paikkakunta', 'Postitoimipaikka', 'Plaats', 'Woonplaats', 'Ville', 'Localité', 'Città', 'Comune', 'Località', 'Város', 'Település', 'Miasto', 'Miejscowość', 'Město', 'Obec', 'Oraș', 'Localitate', 'Град', 'Населено място'],
+  Straße: ['Street', 'Street address', 'Address line 1', 'Address 1', 'Gatuadress', 'Gateadresse', 'Vejnavn', 'Gadenavn', 'Katuosoite', 'Straatnaam', 'Rue', 'Via', 'Utca', 'Ulica', 'Ulice', 'Strada', 'Stradă', 'Улица'],
+  Hausnummer: ['House number', 'House no', 'Husnummer', 'Husnr', 'Talonnumero', 'Huisnummer', 'Numero civico', 'Házszám', 'Nr domu', 'Numer domu', 'Číslo popisné', 'Číslo domu'],
+  Adresse: ['Address', 'Full address', 'Adress', 'Osoite', 'Adres', 'Indirizzo', 'Cím', 'Adresa', 'Adresă', 'Адрес'],
+  Name: ['Property name', 'Object name', 'Site name', 'Object', 'Objet', 'Objektnamn', 'Kohde', 'Obiekt', 'Obiect', 'Обект', 'Nazwa', 'Název', 'Denumire', 'Megnevezés', 'Nom'],
+  Auftraggeber: ['Customer', 'Client', 'Asiakas', 'Klant', 'Ügyfél', 'Objednatel', 'Zleceniodawca', 'Klient', 'Клиент', 'Kund'],
+  Kontakt: ['Contact', 'Contact person', 'Yhteyshenkilö', 'Contactpersoon', 'Personne de contact', 'Referente', 'Kapcsolattartó', 'Osoba kontaktowa', 'Kontaktní osoba', 'Persoană de contact', 'Лице за контакт'],
+  Telefon: ['Phone', 'Telephone', 'Phone number', 'Mobile', 'Puhelin', 'Puhelinnumero', 'Telefoon', 'Téléphone', 'Telefono', 'Telefonszám', 'Numer telefonu', 'Телефон'],
+  'E-Mail': ['Email address', 'E-post', 'Sähköposti', 'Courriel', 'Имейл'],
+  Notizen: ['Notes', 'Comments', 'Remarks', 'Anmärkningar', 'Merknader', 'Bemærkninger', 'Huomautukset', 'Opmerkingen', 'Remarques', 'Megjegyzés', 'Uwagi', 'Poznámka', 'Observații', 'Бележки'],
+};
+let zusatzZahl = 0;
+for (const [de, woerter] of Object.entries(ZUSATZ)) {
+  const feld = feldVon(de);
+  if (!feld) throw new Error(`ZUSATZ: „${de}“ erkennt die deutsche Erkennung nicht`);
+  for (const w of woerter) {
+    const f = kopfForm(w);
+    const deutsch = feldVon(w);
+    if (!f || deutsch === feld) continue; // erkennt die deutsche Erkennung schon richtig
+    if (deutsch) throw new Error(`ZUSATZ: „${w}“ ordnet die deutsche Erkennung ${deutsch} zu, nicht ${feld}`);
+    const da = tabelle.get(f);
+    if (da && da.feld !== feld) streit.add(f);
+    else if (!da) {
+      tabelle.set(f, { de, feld });
+      zusatzZahl++;
+    }
+  }
+}
 for (const f of streit) tabelle.delete(f);
 const eintraege = [...tabelle.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 const text =
@@ -91,4 +124,4 @@ if (process.argv.includes('--pruefen')) {
   process.exit(alt === text ? 0 : 1);
 }
 writeFileSync(ZIEL, text);
-console.log(`${eintraege.length} Spaltenköpfe (${kopfZahl} deutsche, ${sprachen.length} Sprachen)${streit.size ? `; mehrdeutig, weggelassen: ${[...streit].join(', ')}` : ''}`);
+console.log(`${eintraege.length} Spaltenköpfe (${kopfZahl} deutsche, ${sprachen.length} Sprachen, ${zusatzZahl} übliche dazu)${streit.size ? `; mehrdeutig, weggelassen: ${[...streit].join(', ')}` : ''}`);

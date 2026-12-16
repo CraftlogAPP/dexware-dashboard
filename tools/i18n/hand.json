@@ -1063,6 +1063,183 @@
           "          ? `${z.length > 1 ? 'Zum Zeitpunkt gültige amtliche Warnungen' : 'Zum Zeitpunkt gültige amtliche Warnung'}: ${z.map("
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/types.ts",
+      "grund": "Import außerhalb DE/AT/CH: Räumzeiten-Vorschlag und Hinweis wie die App (dutyDefaults/dutyHinweis: sonst neutral), Ländername über Intl, Vergleich mit Buchstaben aller Schriften, Land des Betriebs statt PLZ-Raten; DE/AT/CH wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Import]",
+      "ersetzen": [
+        [
+          "import { sprache } from '../i18n/index.ts';",
+          "import { gebiet, sprache } from '../i18n/index.ts';"
+        ],
+        [
+          "  CH: 'Kantonal bzw. kommunal geregelt — Zeiten mit der Gemeinde abgleichen.',\n};\n",
+          "  CH: 'Kantonal bzw. kommunal geregelt — Zeiten mit der Gemeinde abgleichen.',\n};\n\n/** Vorschlag für Länder ohne eigene Räumzeiten — wie DUTY_NEUTRAL in der App (kein Rechtsanspruch, nur ein Startwert). */\nexport const DUTY_NEUTRAL: Required<DutyTimes> = { mo_fr: '07:00-20:00', sa: '07:00-20:00', so: '08:00-20:00' };\n\nconst dachLand = (land: unknown): land is Land => land === 'DE' || land === 'AT' || land === 'CH';\n\n/** Räumzeiten-Vorschlag je Land wie die App (dutyDefaults): DE/AT/CH wie bisher, alle anderen der neutrale Vorschlag. */\nexport function dutyVorgabe(land: string | null | undefined): Required<DutyTimes> {\n  return dachLand(land) ? DUTY_DEFAULTS[land] : DUTY_NEUTRAL;\n}\n\n/** Hinweis zur Vorbelegung wie die App (dutyHinweis): DE/AT/CH wie bisher, sonst neutral ohne Paragrafen. */\nexport function dutyHinweis(land: string | null | undefined): string {\n  return dachLand(land) ? DUTY_HINTS[land] : 'Vorschlag — bitte die Zeiten laut Vertrag und örtlichen Vorschriften eintragen.';\n}\n"
+        ],
+        [
+          "export const LAND_LABELS: Record<Org['land'], string> = {\n  DE: 'Deutschland',\n  AT: 'Österreich',\n  CH: 'Schweiz',\n};\n",
+          "export const LAND_LABELS: Record<Org['land'], string> = {\n  DE: 'Deutschland',\n  AT: 'Österreich',\n  CH: 'Schweiz',\n};\n\n/** Name eines Landes: DE/AT/CH wie bisher (LAND_LABELS), andere über Intl in der Sprache der Oberfläche (sonst der Code). */\nexport function landLabel(land: string): string {\n  if (dachLand(land)) return LAND_LABELS[land];\n  try {\n    return new Intl.DisplayNames([gebiet('de-DE')], { type: 'region' }).of(land) ?? land;\n  } catch {\n    return land;\n  }\n}\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/importObjects.ts",
+      "grund": "Import außerhalb DE/AT/CH: Räumzeiten-Vorschlag und Hinweis wie die App (dutyDefaults/dutyHinweis: sonst neutral), Ländername über Intl, Vergleich mit Buchstaben aller Schriften, Land des Betriebs statt PLZ-Raten; DE/AT/CH wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Import]",
+      "ersetzen": [
+        [
+          "import { DUTY_DEFAULTS, type Land, type Property } from './types';",
+          "import { dutyVorgabe, type Land, type Property } from './types';"
+        ],
+        [
+          "import { cmpKey, dataRows, type Table } from '../lib/tableImport';",
+          "import { dataRows, type Table } from '../lib/tableImport';"
+        ],
+        [
+          "/**\n * Gleiches Objekt? Gleicher Name und gleiche Adresse (Vergleichsform aus cmpKey). Bei einer darf PLZ/Ort fehlen\n * („Hauptplatz 1“ = „Hauptplatz 1, 8200 Gleisdorf“) — eine andere Hausnummer („5/2“, „5-7“) ist aber ein anderes Objekt.\n */\nexport function sameAddress(a: string, b: string): boolean {\n  if (a === b) return true;\n  const [short, long] = a.length <= b.length ? [a, b] : [b, a];\n  if (!long.startsWith(short + ' ')) return false;\n  const rest = long.slice(short.length + 1);\n  return /^(?:(?:a|d|ch) )?\\d{4,5}(?: |$)/.test(rest) || /^[a-z]{3,}(?: [a-z]+)*$/.test(rest);\n}\n",
+          "/**\n * Vergleichsform für Namen und Adressen: wie cmpKey (lib/tableImport), aber Buchstaben aller Schriften bleiben (Łódź,\n * София — cmpKey ließ davon nur Ziffern übrig, „ул. Витоша 15“ wäre „15“) und Akzente zählen nicht (Genève = Geneve).\n * Texte nur aus a–z, Ziffern, Umlauten und ß ergeben genau dasselbe wie cmpKey.\n */\nexport function vergleichsForm(s: string): string {\n  return norm(s)\n    .normalize('NFD')\n    .replace(/\\p{M}+/gu, '')\n    .normalize('NFC')\n    .replace(/strasse/g, 'str')\n    .replace(/[^\\p{L}0-9]+/gu, ' ')\n    .trim();\n}\n\n/** PLZ-Formen (Vergleichsform: klein, „-“ als Leerzeichen): 4–6 Ziffern, „123 45“ (SE/CZ/SK), „00 950“ (PL), ZIP+4 (US),\n *  „sw1a 1aa“ (GB), „m5v 3l9“ (CA), „d02 x285“ (IE) */\nconst PLZ_FORMEN = '(?:\\\\d{5} \\\\d{4}|\\\\d{4,6}|\\\\d{3} \\\\d{2}|\\\\d{2} \\\\d{3}|[a-z]{1,2}\\\\d[a-z\\\\d]? \\\\d[a-z]{2}|[a-z]\\\\d[a-z] \\\\d[a-z]\\\\d|[a-z]\\\\d[\\\\da-z] [\\\\da-z]{4})';\nconst PLZ_VORN = new RegExp('^' + PLZ_FORMEN + '(?: |$)');\nconst ORT_PLZ = new RegExp('^\\\\p{L}{3,}(?: \\\\p{L}+)* ' + PLZ_FORMEN + '$', 'u');\n\n/**\n * Gleiches Objekt? Gleicher Name und gleiche Adresse (Vergleichsform aus vergleichsForm). Bei einer darf PLZ/Ort fehlen\n * („Hauptplatz 1“ = „Hauptplatz 1, 8200 Gleisdorf“) — eine andere Hausnummer („5/2“, „5-7“) ist aber ein anderes Objekt.\n * Außerhalb DE/AT/CH auch PLZ-Formen anderer Länder, vor oder hinter dem Ort („storgatan 5 123 45 goeteborg“,\n * „10 downing st london sw1a 2aa“, „123 main st springfield il 62701“).\n */\nexport function sameAddress(a: string, b: string): boolean {\n  if (a === b) return true;\n  const [short, long] = a.length <= b.length ? [a, b] : [b, a];\n  if (!long.startsWith(short + ' ')) return false;\n  const rest = long.slice(short.length + 1);\n  return /^(?:(?:a|d|ch) )?\\d{4,5}(?: |$)/.test(rest) || /^\\p{L}{3,}(?: \\p{L}+)*$/u.test(rest) || PLZ_VORN.test(rest) || ORT_PLZ.test(rest);\n}\n"
+        ],
+        [
+          "    const k = cmpKey(p.name);\n    byName.set(k, [...(byName.get(k) ?? []), cmpKey(p.address)]);",
+          "    const k = vergleichsForm(p.name);\n    byName.set(k, [...(byName.get(k) ?? []), vergleichsForm(p.address)]);",
+          2
+        ],
+        [
+          "  const defaults = DUTY_DEFAULTS[land];",
+          "  const defaults = dutyVorgabe(land);"
+        ],
+        [
+          "    const zipCity = zip && city.startsWith(zip) ? city : [zip, city].filter(Boolean).join(' ');",
+          "    // USA, Kanada, Großbritannien, Irland: PLZ nach dem Ort („Springfield 62701“, „London SW1A 2AA“); sonst wie bisher davor\n    const zipNachOrt = ['US', 'CA', 'GB', 'IE'].includes(land);\n    const zipCity = zipNachOrt\n      ? zip && (city.startsWith(zip) || city.endsWith(zip)) ? city : [city, zip].filter(Boolean).join(' ')\n      : zip && city.startsWith(zip) ? city : [zip, city].filter(Boolean).join(' ');"
+        ],
+        [
+          "    const words = ` ${cmpKey(base)} `;\n    const known = (part: string) => !!part && words.includes(` ${cmpKey(part)} `);",
+          "    const words = ` ${vergleichsForm(base)} `;\n    const known = (part: string) => !!part && words.includes(` ${vergleichsForm(part)} `);"
+        ],
+        [
+          "    const nk = cmpKey(name);\n    const ak = cmpKey(address);",
+          "    const nk = vergleichsForm(name);\n    const ak = vergleichsForm(address);"
+        ],
+        [
+          "/** Land für leere Pflichtzeiten: Mehrheit der PLZ (5-stellig = DE, 4-stellig = AT bzw. CH beim Schweizer Betrieb). */\nexport function guessLand(table: Pick<Table, 'rows' | 'lines'>, hasHeader: boolean, m: Mapping, fallback: Land): Land {\n",
+          "/**\n * Land für leere Pflichtzeiten: Mehrheit der PLZ (5-stellig = DE, 4-stellig = AT bzw. CH beim Schweizer Betrieb).\n * Betrieb außerhalb DE/AT/CH: sein Land (die PLZ-Regel gilt nur für DE/AT/CH — eine US-PLZ ist auch 5-stellig).\n */\nexport function guessLand(table: Pick<Table, 'rows' | 'lines'>, hasHeader: boolean, m: Mapping, fallback: Land): Land {\n  if (fallback !== 'DE' && fallback !== 'AT' && fallback !== 'CH') return fallback;\n"
+        ],
+        [
+          "    if ((byName.get(cmpKey(r.name)) ?? []).some((a) => sameAddress(a, cmpKey(r.address)))) out.add(r.i);",
+          "    if ((byName.get(vergleichsForm(r.name)) ?? []).some((a) => sameAddress(a, vergleichsForm(r.address)))) out.add(r.i);"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/PropertyImport.tsx",
+      "grund": "Import außerhalb DE/AT/CH: Räumzeiten-Vorschlag und Hinweis wie die App (dutyDefaults/dutyHinweis: sonst neutral), Ländername über Intl, Vergleich mit Buchstaben aller Schriften, Land des Betriebs statt PLZ-Raten; DE/AT/CH wie bisher; Standort-Suche nur für DE/AT/CH (sucht nur dort — außerhalb: in der App festlegen)",
+      "test": "tests/i18n-ausland.test.mjs [Import]",
+      "ersetzen": [
+        [
+          "import { DUTY_DEFAULTS, DUTY_HINTS, LAND_LABELS, type DutyTimes, type Land, type Property } from '../types';",
+          "import { LAND_LABELS, dutyHinweis, dutyVorgabe, landLabel, type DutyTimes, type Land, type Property } from '../types';"
+        ],
+        [
+          "  const [land, setLand] = useState<Land>(orgLand);",
+          "  const [land, setLand] = useState<Land>(orgLand);\n  // Betrieb außerhalb DE/AT/CH: nur sein Land (Vorschlag neutral wie in der App; danach richtet sich auch die Reihenfolge\n  // von PLZ und Ort); Standort-Suche gibt es nur für DE/AT/CH (geo.ts sucht nur dort)\n  const dachBetrieb = !orgLand || orgLand in LAND_LABELS;\n  const landWahl: Land[] = dachBetrieb ? (Object.keys(LAND_LABELS) as Land[]) : [orgLand];"
+        ],
+        [
+          "  const geoOn = geo && geoPossible;",
+          "  const geoOn = geo && geoPossible && dachBetrieb;"
+        ],
+        [
+          "      const geoNow = geo && rows.length <= GEO_MAX;",
+          "      const geoNow = geo && dachBetrieb && rows.length <= GEO_MAX;"
+        ],
+        [
+          "                {(Object.keys(LAND_LABELS) as Land[]).map((l) => (\n                  <option key={l} value={l}>\n                    {LAND_LABELS[l]}\n                  </option>\n                ))}",
+          "                {landWahl.map((l) => (\n                  <option key={l} value={l}>\n                    {landLabel(l)}\n                  </option>\n                ))}"
+        ],
+        [
+          "                Vorgabe: {dutyText(DUTY_DEFAULTS[land])}. {DUTY_HINTS[land]}",
+          "                Vorgabe: {dutyText(dutyVorgabe(land))}. {dutyHinweis(land)}"
+        ],
+        [
+          "<span className=\"wd-imp-sub\">Vorgabe {LAND_LABELS[land]}</span>",
+          "<span className=\"wd-imp-sub\">Vorgabe {landLabel(land)}</span>"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/PropertyImport.tsx",
+      "grund": "Import außerhalb DE/AT/CH: Standort-Suche (OpenStreetMap, nur DE/AT/CH-PLZ, „für Glätte-Frühwarnung“) nur für Betriebe in DE/AT/CH anbieten — sonst Hinweis, den Standort in der App festzulegen; DE/AT/CH wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Import]",
+      "ersetzen": [
+        [
+          "            <label className=\"wd-check\">\n              <input type=\"checkbox\" checked={geoOn} onChange={(e) => setGeo(e.target.checked)} disabled={!!phase || !geoPossible} />\n              Standort aus der Adresse bestimmen (für Glätte-Frühwarnung und GPS-Abstand)\n            </label>\n            <p className=\"small muted\" style={{ margin: '4px 0 0 26px' }}>\n              {geoPossible\n                ? 'Dazu werden die Adressen an OpenStreetMap (Nominatim) gesendet — etwa 1 Sekunde je Objekt.'\n                : `Bei mehr als ${GEO_MAX} Objekten auf einmal geht das nicht. Den Standort dann in der App vor Ort festlegen — oder die Liste aufteilen.`}\n              {geoOn && noPlaceCount > 0 && ` ${plural(noPlaceCount, 'Adresse hat', 'Adressen haben')} keine PLZ und keinen Ort — dafür wird kein Standort gesucht.`}\n            </p>\n",
+          "            {dachBetrieb ? (\n              <>\n                <label className=\"wd-check\">\n                  <input type=\"checkbox\" checked={geoOn} onChange={(e) => setGeo(e.target.checked)} disabled={!!phase || !geoPossible} />\n                  Standort aus der Adresse bestimmen (für Glätte-Frühwarnung und GPS-Abstand)\n                </label>\n                <p className=\"small muted\" style={{ margin: '4px 0 0 26px' }}>\n                  {geoPossible\n                    ? 'Dazu werden die Adressen an OpenStreetMap (Nominatim) gesendet — etwa 1 Sekunde je Objekt.'\n                    : `Bei mehr als ${GEO_MAX} Objekten auf einmal geht das nicht. Den Standort dann in der App vor Ort festlegen — oder die Liste aufteilen.`}\n                  {geoOn && noPlaceCount > 0 && ` ${plural(noPlaceCount, 'Adresse hat', 'Adressen haben')} keine PLZ und keinen Ort — dafür wird kein Standort gesucht.`}\n                </p>\n              </>\n            ) : (\n              <p className=\"small muted\">Den Standort legst du in der App vor Ort fest.</p>\n            )}\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/lib/tableImport.ts",
+      "grund": "Import außerhalb DE/AT/CH: CSV ohne UTF-8 in der Codepage des Landes lesen (Standard wie bisher windows-1252)",
+      "test": "tests/i18n-ausland.test.mjs [Import]",
+      "ersetzen": [
+        [
+          "export async function readImportFile(file: Blob & { name: string }, sheet = 0): Promise<Table> {",
+          "export async function readImportFile(file: Blob & { name: string }, sheet = 0, ansi = 'windows-1252'): Promise<Table> {"
+        ],
+        [
+          "  return tableFromBytes(new Uint8Array(await file.arrayBuffer()), file.name, sheet);",
+          "  return tableFromBytes(new Uint8Array(await file.arrayBuffer()), file.name, sheet, ansi);"
+        ],
+        [
+          "export async function tableFromBytes(buf: Uint8Array<ArrayBuffer>, fileName: string, sheet = 0): Promise<Table> {",
+          "/**\n * CSV-Text: UTF-8, sonst der Windows-Zeichensatz `ansi` (Standard windows-1252 wie decodeCsv; Betriebe in Polen, Tschechien,\n * Ungarn … windows-1250, Bulgarien windows-1251 — Excel speichert „CSV“ in der Codepage des Landes).\n */\nfunction csvText(buf: ArrayBuffer, ansi: string): { text: string; encoding: string } {\n  if (ansi === 'windows-1252') return decodeCsv(buf);\n  try {\n    return { text: new TextDecoder('utf-8', { fatal: true }).decode(buf), encoding: 'utf-8' };\n  } catch {\n    return { text: new TextDecoder(ansi).decode(buf), encoding: ansi };\n  }\n}\n\nexport async function tableFromBytes(buf: Uint8Array<ArrayBuffer>, fileName: string, sheet = 0, ansi = 'windows-1252'): Promise<Table> {"
+        ],
+        [
+          "  const { text, encoding } = decodeCsv(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));",
+          "  const { text, encoding } = csvText(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), ansi);"
+        ],
+        [
+          "ansi: encoding === 'windows-1252' });",
+          "ansi: encoding !== 'utf-8' });"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/importObjects.ts",
+      "grund": "Import außerhalb DE/AT/CH: Windows-Zeichensatz einer CSV nach dem Land des Betriebs",
+      "test": "tests/i18n-ausland.test.mjs [Import]",
+      "ersetzen": [
+        [
+          "/** Wie viele Objekte der Import anlegen darf: mit Pro unbegrenzt (null), gratis bis 2 aktive insgesamt. */",
+          "/** Windows-Zeichensatz einer CSV ohne UTF-8 nach dem Land des Betriebs (Excel „CSV“); DE/AT/CH und Westeuropa windows-1252. */\nexport function ansiKodierung(land: string | null | undefined): string {\n  if (land && ['PL', 'CZ', 'SK', 'HU', 'RO', 'HR', 'SI'].includes(land)) return 'windows-1250';\n  if (land === 'BG') return 'windows-1251';\n  if (land && ['EE', 'LV', 'LT'].includes(land)) return 'windows-1257';\n  return 'windows-1252';\n}\n\n/** Wie viele Objekte der Import anlegen darf: mit Pro unbegrenzt (null), gratis bis 2 aktive insgesamt. */"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/PropertyImport.tsx",
+      "grund": "Import außerhalb DE/AT/CH: CSV im Zeichensatz des Landes; Prüf-Hinweis nennt außerhalb DE/AT/CH keine Umlaute",
+      "test": "tests/i18n-ausland.test.mjs [Import]",
+      "ersetzen": [
+        [
+          "      applyTable(await readImportFile(f), f.name);",
+          "      applyTable(await readImportFile(f, 0, ansiKodierung(orgLand)), f.name);"
+        ],
+        [
+          "            {table.ansi && <div className=\"info-box\">Bitte kurz prüfen, ob die Umlaute (ä, ö, ü, ß) unten richtig aussehen.</div>}",
+          "            {table.ansi &&\n              (dachBetrieb ? (\n                <div className=\"info-box\">Bitte kurz prüfen, ob die Umlaute (ä, ö, ü, ß) unten richtig aussehen.</div>\n              ) : (\n                <div className=\"info-box\">Bitte kurz prüfen, ob die Sonderzeichen unten richtig aussehen.</div>\n              ))}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/PropertyImport.tsx",
+      "grund": "Import außerhalb DE/AT/CH: Zeichensatz-Funktion importieren",
+      "test": "tests/i18n-ausland.test.mjs [Import]",
+      "ersetzen": [
+        [
+          "import {\n  FIELDS,\n  buildPlan,",
+          "import {\n  FIELDS,\n  ansiKodierung,\n  buildPlan,"
+        ]
+      ]
     }
   ]
 }

@@ -8,6 +8,8 @@
 //   [Uhr]    12/24 h nach dem Land des Betriebs (en-US/en-CA 12 h, fr-CA/sv/pl/Deutsch 24 h); UTC-Kürzel, wenn angenommen
 //   [Bericht] USA, Kanada, Schweden, Polen, Finnland: Zone, Zonen-Hinweis, Recht — nichts von Wien/MEZ/„bzw.“
 //   [Excel]  Listen und CSV in der Zone des Betriebs; DE/AT/CH wie bisher Europe/Berlin
+//   [Import] Objekt-Import aus US/SE/PL/HU/CZ/BG-Listen (auch windows-1250/1251): kein Absturz, Sonderzeichen erhalten,
+//            Überschriften in Landessprache, Räumzeiten wie die App, Doppelte/Vorhandene auch in kyrillischer Schrift
 //   [DACH]   alle Nachweise und Listen für DE/AT/CH in drei Oberflächen-Sprachen gleich wie vor dem Umbau (Prüfsummen)
 //   node tests/i18n-ausland.test.mjs        (mit WINTERDEX_MOBILE=<…/mobile>: Abgleich der Kopie mit der App;
 //                                            mit WINTERDEX_SUPABASE=<…/supabase>: Abgleich der Zonen mit dem Server)
@@ -230,6 +232,108 @@ console.log('\n[Bericht] Nachweise außerhalb DE/AT/CH (je eigener Seitenaufruf)
   check('Schweden: CSV in Stockholmer Zeit', /^26\.11\.2026;05:50;/.test(zeile(bau('de', 'SE').csvEinsaetze)));
   const seiten = ['Operations', 'Properties', 'RouteDetail', 'Routes'].map((p) => lies(`src/winterdex/pages/${p}.tsx`));
   check('alle vier Excel-Knöpfe geben die Zone an saveSheets (Datei-Zeitstempel)', seiten.every((s) => /saveSheets\([\s\S]{0,400}?exportZone\(/.test(s)) && /timeZone: zone/.test(lies('src/winterdex/exportActions.ts')));
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [Import]
+console.log('\n[Import] Objekt-Import außerhalb DE/AT/CH (kein Absturz, Sonderzeichen, Doppelte, Räumzeiten wie die App)');
+{
+  const IO = await web('src/winterdex/importObjects.ts');
+  const TI = await web('src/lib/tableImport.ts');
+  const LA = await web('src/winterdex/appRecht/lib/laender.ts');
+  // Räumzeiten-Vorschlag wie die App (dutyDefaults: DE/AT/CH eigene, sonst raeumzeiten des Landes, sonst DUTY_NEUTRAL)
+  const abw = LA.LAENDER.filter((l) => JSON.stringify(T.dutyVorgabe(l.code)) !== JSON.stringify(LA.istDach(l.code) ? T.DUTY_DEFAULTS[l.code] : (l.raeumzeiten ?? T.DUTY_NEUTRAL))).map((l) => l.code);
+  check(`Räumzeiten-Vorschlag für alle ${LA.LAENDER.length} Länder der App wie dort (DE/AT/CH eigene, sonst neutral)`, abw.length === 0 && T.dutyVorgabe('XX') === T.DUTY_NEUTRAL && T.dutyVorgabe(null) === T.DUTY_NEUTRAL, abw);
+  check('DE/AT/CH unverändert (gleiche Vorgabe, gleicher Hinweis, gleicher Name)', ['DE', 'AT', 'CH'].every((l) => T.dutyVorgabe(l) === T.DUTY_DEFAULTS[l] && T.dutyHinweis(l) === T.DUTY_HINTS[l] && T.landLabel(l) === T.LAND_LABELS[l]) && T.landLabel('AT') === 'Österreich');
+  const mobile = process.env.WINTERDEX_MOBILE ?? [path.join(W, '../../../WinterDex-wt-intl/mobile'), path.join(W, '../../../WinterDex/mobile')].find((p) => existsSync(path.join(p, 'src/i18n/de/recht.ts')));
+  if (!mobile || !existsSync(path.join(mobile, 'src/i18n/de/recht.ts'))) console.log('  (übersprungen: App-Abgleich DUTY_NEUTRAL/Hinweis — WINTERDEX_MOBILE setzen)');
+  else {
+    const typen = readFileSync(path.join(mobile, 'src/types.ts'), 'utf8');
+    const neutral = /export const DUTY_NEUTRAL: DutyTimes = (\{[^}]*\});/.exec(typen)?.[1].replace(/([a-z_]+):/g, '"$1":').replace(/'/g, '"');
+    const hinweis = /'recht\.raeumzeiten\.neutral': '([^']*)'/.exec(readFileSync(path.join(mobile, 'src/i18n/de/recht.ts'), 'utf8'))?.[1];
+    check('… gegen die App: DUTY_NEUTRAL und Hinweis „recht.raeumzeiten.neutral“ wortgleich', !!neutral && JSON.stringify(JSON.parse(neutral)) === JSON.stringify(T.DUTY_NEUTRAL) && hinweis === T.dutyHinweis('SE'), { neutral, hinweis });
+  }
+  check('Ländername über Intl in der Sprache der Oberfläche', T.landLabel('SE') === 'Schweden' && K.inSprache('en', () => T.landLabel('SE')) === 'Sweden' && K.inSprache('pl', () => T.landLabel('SE')) === 'Szwecja', [T.landLabel('SE'), K.inSprache('pl', () => T.landLabel('SE'))]);
+  check('Vorlage: „PLZ“ übersetzt (Englisch „Postal code“), Deutsch wie bisher', IO.TEMPLATE_HEADER.includes('PLZ') && K.inSprache('en', () => IO.TEMPLATE_HEADER.includes('Postal code') && !IO.TEMPLATE_HEADER.includes('PLZ')));
+
+  // Excel „CSV“ speichert in der Codepage des Landes: Text → Bytes in windows-125x
+  const kodiere = (text, kod) => {
+    const tab = new Map();
+    const dec = new TextDecoder(kod);
+    for (let b = 0; b < 256; b++) tab.set(dec.decode(Uint8Array.of(b)), b);
+    return Uint8Array.from([...text].map((c) => {
+      if (!tab.has(c)) throw new Error(`${kod}: „${c}“ nicht darstellbar`);
+      return tab.get(c);
+    }));
+  };
+  const utf8 = (t) => new TextEncoder().encode(t);
+  const LISTEN = [
+    { land: 'US', kod: 'utf-8', ansi: 'windows-1252', csv: 'Name,Street Address,City,ZIP,Customer,Phone\nMain Office,123 Main St,Springfield,62701,Acme Corp,+1 217 555 0100\nWarehouse,45 Elm Ave,Springfield,62702,Acme Corp,\nMain Office,123 Main St,Springfield,62701,Acme Corp,\n',
+      adressen: ['123 Main St, Springfield 62701', '45 Elm Ave, Springfield 62702'], felder: ['name', 'street', 'city', 'zip', 'customer', 'phone'], dup: 1 },
+    { land: 'SE', kod: 'utf-8', ansi: 'windows-1252', csv: '\uFEFFNamn;Gatuadress;Postnummer;Ort;Kund;Anteckningar\nKontoret;Storgatan 5;123 45;Göteborg;Åsa Ström AB;Port på baksidan\nLagret;Ågatan 12;582 22;Linköping;Östgöta Fastigheter;\n',
+      adressen: ['Storgatan 5, 123 45 Göteborg', 'Ågatan 12, 582 22 Linköping'], felder: ['name', 'street', 'zip', 'city', 'customer', 'notes'], kunde: 'Åsa Ström AB' },
+    { land: 'PL', kod: 'windows-1250', csv: 'Nazwa;Ulica;Nr domu;Kod pocztowy;Miejscowość;Zleceniodawca\nBiuro Łódź;Łąkowa;7;90-001;Łódź;Spółdzielnia „Źródło”\nSklep;Żeromskiego;15;00-950;Warszawa;\n',
+      adressen: ['Łąkowa 7, 90-001 Łódź', 'Żeromskiego 15, 00-950 Warszawa'], felder: ['name', 'street', 'houseNo', 'zip', 'city', 'customer'], kunde: 'Spółdzielnia „Źródło”' },
+    { land: 'HU', kod: 'windows-1250', csv: 'Megnevezés;Cím;Ügyfél\nIroda;Fő utca 1, 9730 Kőszeg;Kőszegi Ingatlan Kft.\nRaktár;Árpád út 23, 1042 Budapest;\n',
+      adressen: ['Fő utca 1, 9730 Kőszeg', 'Árpád út 23, 1042 Budapest'], felder: ['name', 'address', 'customer'], kunde: 'Kőszegi Ingatlan Kft.' },
+    { land: 'CZ', kod: 'utf-8', ansi: 'windows-1250', csv: 'Název;Ulice;Číslo domu;PSČ;Obec\nKancelář;Náměstí Míru;1;250 88;Čelákovice\nSklad;Žižkova;12;110 00;Praha\n',
+      adressen: ['Náměstí Míru 1, 250 88 Čelákovice', 'Žižkova 12, 110 00 Praha'], felder: ['name', 'street', 'houseNo', 'zip', 'city'] },
+    { land: 'BG', kod: 'windows-1251', csv: 'Име;Улица;Пощенски код;Град\nОфис Витоша;ул. Витоша 15;1000;София\nСклад;ул. Граф Игнатиев 15;1000;София\n',
+      adressen: ['ул. Витоша 15, 1000 София', 'ул. Граф Игнатиев 15, 1000 София'], felder: ['name', 'street', 'zip', 'city'],
+      vorhanden: [{ name: 'Офис Витоша', address: 'ул. Витоша 15, 1000 София' }], schonDa: 1 },
+  ];
+  for (const L of LISTEN) {
+    let fehler = null;
+    let plan = null;
+    let land = null;
+    let layout = null;
+    try {
+      check(`${L.land}: Windows-Zeichensatz nach Land`, IO.ansiKodierung(L.land) === (L.ansi ?? L.kod), IO.ansiKodierung(L.land));
+      const bytes = L.kod === 'utf-8' ? utf8(L.csv) : kodiere(L.csv, L.kod);
+      const table = await TI.readImportFile(new File([bytes], 'liste.csv'), 0, IO.ansiKodierung(L.land));
+      layout = IO.detectLayout(table);
+      land = IO.guessLand(layout.table, layout.hasHeader, layout.mapping, L.land);
+      plan = IO.buildPlan({ table: layout.table, hasHeader: layout.hasHeader, mapping: layout.mapping, land, existing: L.vorhanden ?? [] });
+      K.inSprache('pl', () => IO.buildPlan({ table: layout.table, hasHeader: layout.hasHeader, mapping: layout.mapping, land, existing: [] }));
+    } catch (e) {
+      fehler = e.stack ?? String(e);
+    }
+    check(`${L.land}: Datei lesen, Spalten, Plan — ohne Absturz (${L.kod})`, !fehler && !!plan, fehler);
+    if (!plan) continue;
+    const felder = Object.keys(layout.mapping).sort();
+    check(`${L.land}: Überschriften in Landessprache erkannt`, JSON.stringify(felder) === JSON.stringify([...L.felder].sort()), layout.mapping);
+    check(`${L.land}: Land für leere Pflichtzeiten = Land des Betriebs (nicht aus der PLZ geraten)`, land === L.land, land);
+    const ok = plan.rows.filter((r) => r.input);
+    check(`${L.land}: Adressen Zeichen für Zeichen (Sonderzeichen erhalten)`, JSON.stringify([...new Set(ok.map((r) => r.address))]) === JSON.stringify(L.adressen), ok.map((r) => r.address));
+    if (L.kunde) check(`${L.land}: Auftraggeber Zeichen für Zeichen`, ok[0].input.customer_name === L.kunde, ok[0].input.customer_name);
+    check(`${L.land}: leere Pflichtzeiten = neutraler Vorschlag wie die App`, ok.every((r) => r.dutyDefault && JSON.stringify(r.input.duty_times) === JSON.stringify(T.DUTY_NEUTRAL)), ok.map((r) => r.input.duty_times));
+    const n = (s) => plan.rows.filter((r) => r.status === s).length;
+    check(`${L.land}: Doppelte/Vorhandene richtig (dup ${L.dup ?? 0}, schon da ${L.schonDa ?? 0}, Rest neu)`, n('dup') === (L.dup ?? 0) && n('exists') === (L.schonDa ?? 0) && n('ok') === plan.rows.length - (L.dup ?? 0) - (L.schonDa ?? 0), plan.rows.map((r) => `${r.status} ${r.name}`));
+  }
+
+  // Vergleichsform: deutsche Texte genau wie cmpKey; andere Schriften bleiben; Akzente zählen nicht
+  const DEUTSCH = ['Hauptstraße 5, 8010 Graz', 'Müller & Söhne GmbH', 'Gnas 52, 8342 Gnas', 'A-8200 Gleisdorf', 'Straße der Einheit 1/3', 'ÖBB Bahnhof', 'Grüne Gasse 7a', 'Weißenbach 12'];
+  check('vergleichsForm = cmpKey für deutsche Texte', DEUTSCH.every((s) => IO.vergleichsForm(s) === TI.cmpKey(s)), DEUTSCH.filter((s) => IO.vergleichsForm(s) !== TI.cmpKey(s)));
+  check('vergleichsForm: Kyrillisch/Polnisch bleiben, Akzente zählen nicht', IO.vergleichsForm('ул. Витоша 15') === 'ул витоша 15' && IO.vergleichsForm('Łódź') === 'łodz' && IO.vergleichsForm('Genève') === IO.vergleichsForm('Geneve'), [IO.vergleichsForm('ул. Витоша 15'), IO.vergleichsForm('Łódź')]);
+  const gleich = (a, b) => IO.sameAddress(IO.vergleichsForm(a), IO.vergleichsForm(b));
+  const PAARE = [
+    ['Storgatan 5', 'Storgatan 5, 123 45 Göteborg', true],
+    ['Łąkowa 7', 'Łąkowa 7, 90-001 Łódź', true],
+    ['10 Downing St', '10 Downing St, London SW1A 2AA', true],
+    ['123 Main St', '123 Main St, Springfield IL 62701', true],
+    ['123 Main St', '123 Main St, Springfield 62701-1234', true],
+    ['ул. Витоша 15', 'ул. Витоша 15, 1000 София', true],
+    ['Hauptplatz 1', 'Hauptplatz 1, 8200 Gleisdorf', true],
+    ['Hauptstraße 5', 'Hauptstraße 5/2', false],
+    ['Hauptstraße 5', 'Hauptstraße 5-7', false],
+    ['ул. Витоша 15', 'ул. Граф Игнатиев 15', false],
+    ['Storgatan 5', 'Storgatan 5 B', false],
+  ];
+  const falsch = PAARE.filter(([a, b, soll]) => gleich(a, b) !== soll);
+  check(`gleiche Adresse mit/ohne PLZ und Ort in ${PAARE.length} Fällen (SE, PL, GB, US, BG, AT; andere Hausnummer = anderes Objekt)`, falsch.length === 0, falsch);
+
+  const pi = lies('src/winterdex/pages/PropertyImport.tsx');
+  check('Import-Seite: keine Tabellen-Zugriffe mit dem Land des Betriebs mehr (DUTY_DEFAULTS[…], DUTY_HINTS[…], LAND_LABELS[land])', !/DUTY_DEFAULTS\[|DUTY_HINTS\[|LAND_LABELS\[land\]/.test(pi) && pi.includes('dutyVorgabe(land)') && pi.includes('dutyHinweis(land)') && pi.includes('landLabel(land)'));
+  check('Import-Seite: CSV im Zeichensatz des Landes; Standort-Suche nur für DE/AT/CH', pi.includes('readImportFile(f, 0, ansiKodierung(orgLand))') && pi.includes('const geoNow = geo && dachBetrieb && rows.length <= GEO_MAX;') && pi.includes('const geoOn = geo && geoPossible && dachBetrieb;'));
 }
 
 // ---------------------------------------------------------------------------------------------------------------- [DACH]

@@ -531,6 +531,7 @@
  "wd.types.richtwertDieGenauenZeiten": "Irányérték – a pontos időket az önkormányzat helyi rendelete határozza meg.",
  "wd.types.t93StvoGehsteigeIm": "§ 93 StVO: járdák lakott területen 06:00–22:00; más felületek a szerződés szerint.",
  "wd.types.kantonalBzwKommunalGeregelt": "Kantoni vagy önkormányzati szabályozás – egyeztesd az időket az önkormányzattal.",
+ "wd.types.vorschlagBitteDieZeiten": "Javaslat – add meg a szerződésed és a helyi előírások szerinti időket.",
  "wd.types.hand": "Kézzel",
  "wd.types.geraet": "Gép",
  "wd.types.fahrzeug": "Jármű",

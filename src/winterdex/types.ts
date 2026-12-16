@@ -2,7 +2,7 @@
 // Org/Role/Member sind suite-weit identisch und leben in src/lib/orgApi.ts.
 
 import type { Org } from '../lib/orgApi';
-import { sprache } from '../i18n/index.ts';
+import { gebiet, sprache } from '../i18n/index.ts';
 import { rechtsGebietFuer, rechtTextFuer, type RechtOrt } from './rechtBetrieb';
 import { $t, $deutsch, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
@@ -28,6 +28,21 @@ export const DUTY_HINTS: Record<Land, string> = {
   get AT() { return $t('wd.types.t93StvoGehsteigeIm'); },
   get CH() { return $t('wd.types.kantonalBzwKommunalGeregelt'); },
 };
+
+/** Vorschlag für Länder ohne eigene Räumzeiten — wie DUTY_NEUTRAL in der App (kein Rechtsanspruch, nur ein Startwert). */
+export const DUTY_NEUTRAL: Required<DutyTimes> = { mo_fr: '07:00-20:00', sa: '07:00-20:00', so: '08:00-20:00' };
+
+const dachLand = (land: unknown): land is Land => land === 'DE' || land === 'AT' || land === 'CH';
+
+/** Räumzeiten-Vorschlag je Land wie die App (dutyDefaults): DE/AT/CH wie bisher, alle anderen der neutrale Vorschlag. */
+export function dutyVorgabe(land: string | null | undefined): Required<DutyTimes> {
+  return dachLand(land) ? DUTY_DEFAULTS[land] : DUTY_NEUTRAL;
+}
+
+/** Hinweis zur Vorbelegung wie die App (dutyHinweis): DE/AT/CH wie bisher, sonst neutral ohne Paragrafen. */
+export function dutyHinweis(land: string | null | undefined): string {
+  return dachLand(land) ? DUTY_HINTS[land] : $t('wd.types.vorschlagBitteDieZeiten');
+}
 
 export interface Property {
   id: string;
@@ -173,6 +188,16 @@ export const LAND_LABELS: Record<Org['land'], string> = {
   get AT() { return $t('wd.types.oesterreich'); },
   get CH() { return $t('wd.types.schweiz'); },
 };
+
+/** Name eines Landes: DE/AT/CH wie bisher (LAND_LABELS), andere über Intl in der Sprache der Oberfläche (sonst der Code). */
+export function landLabel(land: string): string {
+  if (dachLand(land)) return LAND_LABELS[land];
+  try {
+    return new Intl.DisplayNames([gebiet('de-DE')], { type: 'region' }).of(land) ?? land;
+  } catch {
+    return land;
+  }
+}
 
 // Rechtlicher Rahmen je Land (Rechts-Check 09.12.2026 H3/H4) — wortgleich mit der App (mobile/src/pdf/report.ts LEGAL_BASIS,
 // Zweig fix/recht-2026-12-09). Nachweis, Schadenfall-Akte und Winterdienst-Plan nehmen immer das Land des Betriebs.

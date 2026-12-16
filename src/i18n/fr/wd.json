@@ -531,6 +531,7 @@
  "wd.types.richtwertDieGenauenZeiten": "Valeur indicative — les horaires exacts figurent dans le règlement local de votre commune.",
  "wd.types.t93StvoGehsteigeIm": "§ 93 StVO : trottoirs en agglomération 6 h–22 h ; autres surfaces selon le contrat.",
  "wd.types.kantonalBzwKommunalGeregelt": "Réglementé par le canton ou la commune — vérifiez les horaires auprès de votre commune.",
+ "wd.types.vorschlagBitteDieZeiten": "Suggestion — veuillez saisir les horaires prévus par votre contrat et la réglementation locale.",
  "wd.types.hand": "Manuel",
  "wd.types.geraet": "Machine",
  "wd.types.fahrzeug": "Véhicule",

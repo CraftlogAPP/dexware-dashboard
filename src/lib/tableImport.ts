@@ -51,12 +51,25 @@ $modulText(() => (NO_DATA = $NO_DATA()));
 const TOO_MANY = $t('rahmen.lib.tableImport.dieListeHatMehr', { toLocaleString: MAX_ROWS.toLocaleString($gebiet('de-DE')) });
 
 /** `sheet`: Excel-Blatt (Index unter den sichtbaren Blättern), Standard das erste */
-export async function readImportFile(file: Blob & { name: string }, sheet = 0): Promise<Table> {
+export async function readImportFile(file: Blob & { name: string }, sheet = 0, ansi = 'windows-1252'): Promise<Table> {
   if (file.size > MAX_BYTES) throw new Error($t('rahmen.lib.tableImport.dieDateiIstGroesser'));
-  return tableFromBytes(new Uint8Array(await file.arrayBuffer()), file.name, sheet);
+  return tableFromBytes(new Uint8Array(await file.arrayBuffer()), file.name, sheet, ansi);
 }
 
-export async function tableFromBytes(buf: Uint8Array<ArrayBuffer>, fileName: string, sheet = 0): Promise<Table> {
+/**
+ * CSV-Text: UTF-8, sonst der Windows-Zeichensatz `ansi` (Standard windows-1252 wie decodeCsv; Betriebe in Polen, Tschechien,
+ * Ungarn … windows-1250, Bulgarien windows-1251 — Excel speichert „CSV“ in der Codepage des Landes).
+ */
+function csvText(buf: ArrayBuffer, ansi: string): { text: string; encoding: string } {
+  if (ansi === 'windows-1252') return decodeCsv(buf);
+  try {
+    return { text: new TextDecoder('utf-8', { fatal: true }).decode(buf), encoding: 'utf-8' };
+  } catch {
+    return { text: new TextDecoder(ansi).decode(buf), encoding: ansi };
+  }
+}
+
+export async function tableFromBytes(buf: Uint8Array<ArrayBuffer>, fileName: string, sheet = 0, ansi = 'windows-1252'): Promise<Table> {
   if (buf.byteLength > MAX_BYTES) throw new Error($t('rahmen.lib.tableImport.dieDateiIstGroesser'));
   const ext = (/\.([a-z0-9]+)$/i.exec(fileName)?.[1] ?? '').toLowerCase();
   const sig = (...b: number[]) => b.every((v, i) => buf[i] === v);
@@ -66,7 +79,7 @@ export async function tableFromBytes(buf: Uint8Array<ArrayBuffer>, fileName: str
   }
   if (sig(0xd0, 0xcf, 0x11, 0xe0)) throw new Error(OLD_XLS);
   if (['xls', 'xlsb', 'ods', 'numbers', 'pdf', 'doc', 'docx'].includes(ext)) throw new Error(ext === 'xls' ? OLD_XLS : UNREADABLE);
-  const { text, encoding } = decodeCsv(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+  const { text, encoding } = csvText(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength), ansi);
   if (text.includes('\u0000')) throw new Error(UNREADABLE);
   let src = text.replace(/^﻿/, '');
   // „Excel 2003 XML“ oder als .xls gespeicherte Web-Seiten sind keine CSV
@@ -78,7 +91,7 @@ export async function tableFromBytes(buf: Uint8Array<ArrayBuffer>, fileName: str
   // (der CSV-Import lässt leere Zeilen weg und zählt dann falsch)
   const delimiter = sep ? sep[1] : parseCsv(src).delimiter;
   const records = parseDelimited(src, delimiter).map((r) => r.map(unprotect));
-  return checkTable({ ...numbered(records), kind: 'csv', ansi: encoding === 'windows-1252' });
+  return checkTable({ ...numbered(records), kind: 'csv', ansi: encoding !== 'utf-8' });
 }
 
 /** Ein von Excel bzw. dem Export vorangestelltes ' vor = + - @ entfernen (wie der CSV-Import). */

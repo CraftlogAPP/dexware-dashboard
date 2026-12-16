@@ -15,10 +15,10 @@ import { norm } from '../installateurdex/importer';
 import { toCsv } from '../installateurdex/csv';
 import type { PropertyInput } from './api';
 import { FREE_PROPERTIES } from './pro';
-import { DUTY_DEFAULTS, type Land, type Property } from './types';
+import { dutyVorgabe, type Land, type Property } from './types';
 
 // Liste lesen (Datei / Einfügen → Tabelle) — gemeinsamer Baustein, unverändert aus diesem Import dorthin verschoben
-import { cmpKey, dataRows, type Table } from '../lib/tableImport';
+import { dataRows, type Table } from '../lib/tableImport';
 import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 export {
@@ -97,7 +97,7 @@ export const FIELDS: FieldDef[] = [
     prefix: ['strasse'],
   },
   { key: 'houseNo', get label() { return $t('wd.importObjects.hausnummer'); }, exact: ['hausnummer', 'hausnr', 'hnr', 'hsnr'], prefix: ['hausn'] },
-  { key: 'zip', label: 'PLZ', exact: ['plz', 'postleitzahl', 'postlz'] },
+  { key: 'zip', get label() { return $t('wd.importObjects.plz'); }, exact: ['plz', 'postleitzahl', 'postlz'] },
   { key: 'city', get label() { return $t('wd.importObjects.ort'); }, exact: ['ort', 'stadt', 'gemeinde', 'wohnort', 'ortschaft', 'plzort', 'ortsname', 'stadtgemeinde'] },
   {
     key: 'customer',
@@ -387,15 +387,38 @@ export interface PlanInput {
 }
 
 /**
- * Gleiches Objekt? Gleicher Name und gleiche Adresse (Vergleichsform aus cmpKey). Bei einer darf PLZ/Ort fehlen
+ * Vergleichsform für Namen und Adressen: wie cmpKey (lib/tableImport), aber Buchstaben aller Schriften bleiben (Łódź,
+ * София — cmpKey ließ davon nur Ziffern übrig, „ул. Витоша 15“ wäre „15“) und Akzente zählen nicht (Genève = Geneve).
+ * Texte nur aus a–z, Ziffern, Umlauten und ß ergeben genau dasselbe wie cmpKey.
+ */
+export function vergleichsForm(s: string): string {
+  return norm(s)
+    .normalize('NFD')
+    .replace(/\p{M}+/gu, '')
+    .normalize('NFC')
+    .replace(/strasse/g, 'str')
+    .replace(/[^\p{L}0-9]+/gu, ' ')
+    .trim();
+}
+
+/** PLZ-Formen (Vergleichsform: klein, „-“ als Leerzeichen): 4–6 Ziffern, „123 45“ (SE/CZ/SK), „00 950“ (PL), ZIP+4 (US),
+ *  „sw1a 1aa“ (GB), „m5v 3l9“ (CA), „d02 x285“ (IE) */
+const PLZ_FORMEN = '(?:\\d{5} \\d{4}|\\d{4,6}|\\d{3} \\d{2}|\\d{2} \\d{3}|[a-z]{1,2}\\d[a-z\\d]? \\d[a-z]{2}|[a-z]\\d[a-z] \\d[a-z]\\d|[a-z]\\d[\\da-z] [\\da-z]{4})';
+const PLZ_VORN = new RegExp('^' + PLZ_FORMEN + '(?: |$)');
+const ORT_PLZ = new RegExp('^\\p{L}{3,}(?: \\p{L}+)* ' + PLZ_FORMEN + '$', 'u');
+
+/**
+ * Gleiches Objekt? Gleicher Name und gleiche Adresse (Vergleichsform aus vergleichsForm). Bei einer darf PLZ/Ort fehlen
  * („Hauptplatz 1“ = „Hauptplatz 1, 8200 Gleisdorf“) — eine andere Hausnummer („5/2“, „5-7“) ist aber ein anderes Objekt.
+ * Außerhalb DE/AT/CH auch PLZ-Formen anderer Länder, vor oder hinter dem Ort („storgatan 5 123 45 goeteborg“,
+ * „10 downing st london sw1a 2aa“, „123 main st springfield il 62701“).
  */
 export function sameAddress(a: string, b: string): boolean {
   if (a === b) return true;
   const [short, long] = a.length <= b.length ? [a, b] : [b, a];
   if (!long.startsWith(short + ' ')) return false;
   const rest = long.slice(short.length + 1);
-  return /^(?:(?:a|d|ch) )?\d{4,5}(?: |$)/.test(rest) || /^[a-z]{3,}(?: [a-z]+)*$/.test(rest);
+  return /^(?:(?:a|d|ch) )?\d{4,5}(?: |$)/.test(rest) || /^\p{L}{3,}(?: \p{L}+)*$/u.test(rest) || PLZ_VORN.test(rest) || ORT_PLZ.test(rest);
 }
 
 
@@ -403,12 +426,12 @@ export function buildPlan(input: PlanInput): Plan {
   const { mapping: m, land } = input;
   const byName = new Map<string, string[]>();
   for (const p of input.existing) {
-    const k = cmpKey(p.name);
-    byName.set(k, [...(byName.get(k) ?? []), cmpKey(p.address)]);
+    const k = vergleichsForm(p.name);
+    byName.set(k, [...(byName.get(k) ?? []), vergleichsForm(p.address)]);
   }
   const inFile = new Map<string, number>();
   const count: Record<RowStatus, number> = { ok: 0, missing: 0, exists: 0, dup: 0 };
-  const defaults = DUTY_DEFAULTS[land];
+  const defaults = dutyVorgabe(land);
 
   const rows = dataRows(input.table, input.hasHeader).map(({ cells, line }, i): PlanRow => {
     const get = (f: FieldKey) => {
@@ -420,9 +443,13 @@ export function buildPlan(input: PlanInput): Plan {
     const base = get('address').replace(/\s*[\r\n]+\s*/g, ', ').replace(/\s{2,}/g, ' ').replace(/,\s*,/g, ',').trim() || street;
     const zip = oneLine(get('zip'));
     const city = oneLine(get('city'));
-    const zipCity = zip && city.startsWith(zip) ? city : [zip, city].filter(Boolean).join(' ');
-    const words = ` ${cmpKey(base)} `;
-    const known = (part: string) => !!part && words.includes(` ${cmpKey(part)} `);
+    // USA, Kanada, Großbritannien, Irland: PLZ nach dem Ort („Springfield 62701“, „London SW1A 2AA“); sonst wie bisher davor
+    const zipNachOrt = ['US', 'CA', 'GB', 'IE'].includes(land);
+    const zipCity = zipNachOrt
+      ? zip && (city.startsWith(zip) || city.endsWith(zip)) ? city : [city, zip].filter(Boolean).join(' ')
+      : zip && city.startsWith(zip) ? city : [zip, city].filter(Boolean).join(' ');
+    const words = ` ${vergleichsForm(base)} `;
+    const known = (part: string) => !!part && words.includes(` ${vergleichsForm(part)} `);
     // PLZ und Ort getrennt prüfen: in „Gnas 52“ steht der Ort schon, die PLZ fehlt aber → „Gnas 52, 8342 Gnas“
     const extra = zip && !known(zip) ? zipCity : city && !known(city) ? city : '';
     const address = cap([base, extra].filter(Boolean).join(', '), 240);
@@ -472,8 +499,8 @@ export function buildPlan(input: PlanInput): Plan {
       notes: orNull(cap(get('notes'), 2000)),
       active: true,
     };
-    const nk = cmpKey(name);
-    const ak = cmpKey(address);
+    const nk = vergleichsForm(name);
+    const ak = vergleichsForm(address);
     const key = `${nk}|${ak}`;
     if ((byName.get(nk) ?? []).some((a) => sameAddress(a, ak))) {
       row.status = 'exists';
@@ -491,8 +518,12 @@ export function buildPlan(input: PlanInput): Plan {
   return { rows, count };
 }
 
-/** Land für leere Pflichtzeiten: Mehrheit der PLZ (5-stellig = DE, 4-stellig = AT bzw. CH beim Schweizer Betrieb). */
+/**
+ * Land für leere Pflichtzeiten: Mehrheit der PLZ (5-stellig = DE, 4-stellig = AT bzw. CH beim Schweizer Betrieb).
+ * Betrieb außerhalb DE/AT/CH: sein Land (die PLZ-Regel gilt nur für DE/AT/CH — eine US-PLZ ist auch 5-stellig).
+ */
 export function guessLand(table: Pick<Table, 'rows' | 'lines'>, hasHeader: boolean, m: Mapping, fallback: Land): Land {
+  if (fallback !== 'DE' && fallback !== 'AT' && fallback !== 'CH') return fallback;
   const n: Record<Land, number> = { DE: 0, AT: 0, CH: 0 };
   for (const { cells } of dataRows(table, hasHeader)) {
     const at = (f: FieldKey) => (m[f] === undefined ? '' : (cells[m[f]!] ?? ''));
@@ -506,6 +537,14 @@ export function guessLand(table: Pick<Table, 'rows' | 'lines'>, hasHeader: boole
   // Gleichstand: das Land des Betriebs, falls es dabei ist
   const top = (['DE', 'AT', 'CH'] as Land[]).filter((l) => n[l] === max);
   return top.includes(fallback) ? fallback : top[0];
+}
+
+/** Windows-Zeichensatz einer CSV ohne UTF-8 nach dem Land des Betriebs (Excel „CSV“); DE/AT/CH und Westeuropa windows-1252. */
+export function ansiKodierung(land: string | null | undefined): string {
+  if (land && ['PL', 'CZ', 'SK', 'HU', 'RO', 'HR', 'SI'].includes(land)) return 'windows-1250';
+  if (land === 'BG') return 'windows-1251';
+  if (land && ['EE', 'LV', 'LT'].includes(land)) return 'windows-1257';
+  return 'windows-1252';
 }
 
 /** Wie viele Objekte der Import anlegen darf: mit Pro unbegrenzt (null), gratis bis 2 aktive insgesamt. */
@@ -536,13 +575,13 @@ export function finalRows(
 function alreadyThere(rows: PlanRow[], existing: Pick<Property, 'name' | 'address'>[]): Set<number> {
   const byName = new Map<string, string[]>();
   for (const p of existing) {
-    const k = cmpKey(p.name);
-    byName.set(k, [...(byName.get(k) ?? []), cmpKey(p.address)]);
+    const k = vergleichsForm(p.name);
+    byName.set(k, [...(byName.get(k) ?? []), vergleichsForm(p.address)]);
   }
   const out = new Set<number>();
   for (const r of rows) {
     if (!r.input || r.status === 'exists') continue; // bewusst angehakt: dann anlegen
-    if ((byName.get(cmpKey(r.name)) ?? []).some((a) => sameAddress(a, cmpKey(r.address)))) out.add(r.i);
+    if ((byName.get(vergleichsForm(r.name)) ?? []).some((a) => sameAddress(a, vergleichsForm(r.address)))) out.add(r.i);
   }
   return out;
 }
@@ -552,7 +591,7 @@ const $TEMPLATE_HEADER = () => [
   $t('wd.importObjects.name'),
   $t('wd.importObjects.strasse'),
   $t('wd.importObjects.hausnummer'),
-  'PLZ',
+  $t('wd.importObjects.plz'),
   $t('wd.importObjects.ort'),
   $t('wd.importObjects.auftraggeber'),
   $t('wd.importObjects.kontakt'),

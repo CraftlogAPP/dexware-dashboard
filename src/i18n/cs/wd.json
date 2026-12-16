@@ -531,6 +531,7 @@
  "wd.types.richtwertDieGenauenZeiten": "Orientační hodnota – přesné časy stanoví místní vyhláška vaší obce.",
  "wd.types.t93StvoGehsteigeIm": "§ 93 StVO: chodníky v zastavěném území 06:00–22:00; ostatní plochy podle smlouvy.",
  "wd.types.kantonalBzwKommunalGeregelt": "Upraveno kantonem nebo obcí – časy si ověřte u své obce.",
+ "wd.types.vorschlagBitteDieZeiten": "Návrh – zadejte prosím časy podle smlouvy a místních předpisů.",
  "wd.types.hand": "Ručně",
  "wd.types.geraet": "Stroj",
  "wd.types.fahrzeug": "Vozidlo",

@@ -531,6 +531,7 @@
  "wd.types.richtwertDieGenauenZeiten": "Valoare orientativă – orele exacte sunt stabilite în regulamentul local al municipalității dumneavoastră.",
  "wd.types.t93StvoGehsteigeIm": "§ 93 StVO: trotuare în localități 06:00–22:00; alte suprafețe conform contractului.",
  "wd.types.kantonalBzwKommunalGeregelt": "Reglementat la nivel de canton sau municipalitate – verificați orele cu municipalitatea dumneavoastră.",
+ "wd.types.vorschlagBitteDieZeiten": "Sugestie – introduceți orele cerute de contract și de reglementările locale.",
  "wd.types.hand": "Manual",
  "wd.types.geraet": "Utilaj",
  "wd.types.fahrzeug": "Vehicul",

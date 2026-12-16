@@ -74,6 +74,9 @@ export function jsxTextWert(text) {
 // ------------------------------------------------------------------------------------------------ Erkennung „deutscher Text“
 const BUCHSTABE = /[A-Za-zÄÖÜäöüß]/;
 const UMLAUT = /[ÄÖÜäöüß]/;
+/** Angezeigte deutsche Abkürzungen in Großbuchstaben, die sonst wie Kennungen aussehen (Objekt-Import: Spalte „PLZ“ —
+ *  englische Vorlage zeigte „PLZ“, 16.12.) */
+const KURZWORT_TEXT = new Set(['PLZ']);
 /** Sieht die Zeichenkette nach angezeigtem Text aus (nicht nach Schlüssel, Klasse, Pfad, Format)? */
 /** Technische Zeichenketten, die nach Text aussehen können (16.12.: Prüfung der Übersetzer) */
 export function technischesMuster(s) {
@@ -119,6 +122,7 @@ export function siehtNachTextAus(s, jsx = false, mitMuster = true) {
     const w = teile[0];
     if (/^[A-ZÄÖÜ][a-zäöüß]+(-[A-ZÄÖÜa-zäöüß][a-zäöüß]+)*[.!?:…]?$/.test(w)) return true; // „Speichern“, „Glätte:“
     if (UMLAUT.test(w) && /^[A-Za-zÄÖÜäöüß-]+[.!?:…]?$/.test(w) && /^[A-ZÄÖÜ]/.test(w)) return true;
+    if (KURZWORT_TEXT.has(w)) return true; // „PLZ“ als Spaltenkopf (Vorlage, Zuordnung)
     return false;
   }
   // mehrere Wörter: mindestens ein deutsches Wort (Wortliste), großgeschriebenes Wort oder Umlaut; keine Klassenliste/CSS

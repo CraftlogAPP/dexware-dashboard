@@ -531,6 +531,7 @@
  "wd.types.richtwertDieGenauenZeiten": "Ohjearvo — tarkat ajat on määritelty kuntasi paikallisissa säännöissä.",
  "wd.types.t93StvoGehsteigeIm": "§ 93 StVO: taajama-alueen jalkakäytävät 06:00–22:00; muut alueet sopimuksen mukaan.",
  "wd.types.kantonalBzwKommunalGeregelt": "Kantonin tai kunnan säätelemä — tarkista ajat kunnastasi.",
+ "wd.types.vorschlagBitteDieZeiten": "Ehdotus — syötä ajat sopimuksesi ja paikallisten määräysten mukaan.",
  "wd.types.hand": "Käsin",
  "wd.types.geraet": "Kone",
  "wd.types.fahrzeug": "Ajoneuvo",

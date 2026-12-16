@@ -531,6 +531,7 @@
  "wd.types.richtwertDieGenauenZeiten": "Richtwaarde — de exacte tijden staan in de plaatselijke verordening van je gemeente.",
  "wd.types.t93StvoGehsteigeIm": "§ 93 StVO: trottoirs binnen de bebouwde kom 06:00–22:00; andere oppervlakken volgens contract.",
  "wd.types.kantonalBzwKommunalGeregelt": "Geregeld door kanton of gemeente — stem de tijden af met je gemeente.",
+ "wd.types.vorschlagBitteDieZeiten": "Voorstel — vul de tijden in die je contract en de plaatselijke voorschriften vereisen.",
  "wd.types.hand": "Handmatig",
  "wd.types.geraet": "Machine",
  "wd.types.fahrzeug": "Voertuig",

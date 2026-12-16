@@ -10,6 +10,7 @@ import { fetchProperties, insertProperties, propertyRow } from '../api';
 import { addressPlace, locateAddress } from '../geo';
 import {
   FIELDS,
+  ansiKodierung,
   buildPlan,
   colLetter,
   detectLayout,
@@ -27,7 +28,7 @@ import {
 } from '../importObjects';
 import { FREE_PROPERTIES, GRENZE_OBJEKTE, PRO_HOW, PRO_MAILTO, PRO_UNKLAR, fetchOrgPro, istGratisGrenze, orgProFuerGrenze, orgProStand } from '../pro';
 import { DbFehler } from '../../lib/orgApi';
-import { DUTY_DEFAULTS, DUTY_HINTS, LAND_LABELS, type DutyTimes, type Land, type Property } from '../types';
+import { LAND_LABELS, dutyHinweis, dutyVorgabe, landLabel, type DutyTimes, type Land, type Property } from '../types';
 import { $t, $tj, $gebiet } from '../../i18n/index.ts';
 import '../../i18n/de/wd-pages.ts';
 
@@ -148,6 +149,10 @@ function ImportFlow({
   const [mapping, setMapping] = useState<Mapping>({});
   const [mapOpen, setMapOpen] = useState(false);
   const [land, setLand] = useState<Land>(orgLand);
+  // Betrieb außerhalb DE/AT/CH: nur sein Land (Vorschlag neutral wie in der App; danach richtet sich auch die Reihenfolge
+  // von PLZ und Ort); Standort-Suche gibt es nur für DE/AT/CH (geo.ts sucht nur dort)
+  const dachBetrieb = !orgLand || orgLand in LAND_LABELS;
+  const landWahl: Land[] = dachBetrieb ? (Object.keys(LAND_LABELS) as Land[]) : [orgLand];
   /** vom Nutzer geänderte Häkchen (sonst gilt: nur „ok“-Zeilen) */
   const [toggled, setToggled] = useState<Map<number, boolean>>(new Map());
   const [geo, setGeo] = useState(true);
@@ -177,7 +182,7 @@ function ImportFlow({
   const usesDefaults = !!plan?.rows.some((r) => r.input && r.dutyDefault);
   // Standort: nur bis GEO_MAX Objekte, und nur Adressen mit PLZ und Ort (sonst eher ein falscher Ort als keiner)
   const geoPossible = toCreate <= GEO_MAX;
-  const geoOn = geo && geoPossible;
+  const geoOn = geo && geoPossible && dachBetrieb;
   const noPlaceCount = plan ? plan.rows.filter((r) => isSel(r) && !addressPlace(r.address)).length : 0;
 
   function applyTable(t: Table, source: string) {
@@ -199,7 +204,7 @@ function ImportFlow({
     setLoadError(null);
     setReading(true);
     try {
-      applyTable(await readImportFile(f), f.name);
+      applyTable(await readImportFile(f, 0, ansiKodierung(orgLand)), f.name);
       setPasteText('');
       setAppliedPaste('');
     } catch (e) {
@@ -293,7 +298,7 @@ function ImportFlow({
 
       // Standort aus der Adresse (OpenStreetMap, ≥ 1,1 s Abstand; nur mit PLZ und Ort) — abbrechbar, dann ohne Standort weiter
       const loc = new Map<number, GeoPoint>();
-      const geoNow = geo && rows.length <= GEO_MAX;
+      const geoNow = geo && dachBetrieb && rows.length <= GEO_MAX;
       const findable = geoNow ? rows.filter((r) => addressPlace(r.address)) : [];
       for (let k = 0; k < findable.length && !cancelGeo.current; k++) {
         setPhase({ step: 'geo', done: k, total: findable.length });
@@ -452,7 +457,12 @@ function ImportFlow({
                 {loaded.skipped === 1 ? $t('wd.pages.PropertyImport.dieZeile') : $t('wd.pages.PropertyImport.zeilen2', { skipped: loaded.skipped, '#': loaded.skipped })}{$tj('wd.pages.PropertyImport.ueberDenUeberschriftenNicht', { w: ' ', w2: loaded.skipped === 1 ? $t('wd.pages.PropertyImport.wird') : $t('wd.pages.PropertyImport.werden', { '#': loaded.skipped }) })}
               </p>
             )}
-            {table.ansi && <div className="info-box">{$t('wd.pages.PropertyImport.bitteKurzPruefenOb')}</div>}
+            {table.ansi &&
+              (dachBetrieb ? (
+                <div className="info-box">{$t('wd.pages.PropertyImport.bitteKurzPruefenOb')}</div>
+              ) : (
+                <div className="info-box">{$t('wd.pages.PropertyImport.bitteKurzPruefenOb2')}</div>
+              ))}
             <label className="wd-check">
               <input type="checkbox" checked={hasHeader} onChange={(e) => changeHeader(e.target.checked)} disabled={!!phase} />
               {$t('wd.pages.PropertyImport.ersteZeileEnthaeltUeberschriften')}
@@ -513,14 +523,14 @@ function ImportFlow({
             <label className="field wd-imp-land">
               {$t('wd.pages.PropertyImport.pflichtzeitenWoInDer')}
               <select value={land} onChange={(e) => setLand(e.target.value as Land)} disabled={!!phase}>
-                {(Object.keys(LAND_LABELS) as Land[]).map((l) => (
+                {landWahl.map((l) => (
                   <option key={l} value={l}>
-                    {LAND_LABELS[l]}
+                    {landLabel(l)}
                   </option>
                 ))}
               </select>
               <span className="muted small field-hint">
-                {$tj('wd.pages.PropertyImport.vorgabe', { dutyText: dutyText(DUTY_DEFAULTS[land]), w: DUTY_HINTS[land] })}
+                {$tj('wd.pages.PropertyImport.vorgabe', { dutyText: dutyText(dutyVorgabe(land)), dutyHinweis: dutyHinweis(land) })}
               </span>
             </label>
           )}
@@ -573,7 +583,7 @@ function ImportFlow({
                       <td className="wrap muted">{r.customer || '—'}</td>
                       <td className="muted small">
                         {r.input ? dutyText(r.input.duty_times) : '—'}
-                        {r.input && r.dutyDefault && <span className="wd-imp-sub">{$t('wd.pages.PropertyImport.vorgabe2')}{LAND_LABELS[land]}</span>}
+                        {r.input && r.dutyDefault && <span className="wd-imp-sub">{$t('wd.pages.PropertyImport.vorgabe2')}{landLabel(land)}</span>}
                       </td>
                       <td className="wd-imp-st">
                         <StatusBadge row={r} />
@@ -589,16 +599,22 @@ function ImportFlow({
             <h2>{$t('wd.pages.PropertyImport.t3Anlegen')}</h2>
           </div>
           <div className="card">
-            <label className="wd-check">
-              <input type="checkbox" checked={geoOn} onChange={(e) => setGeo(e.target.checked)} disabled={!!phase || !geoPossible} />
-              {$t('wd.pages.PropertyImport.standortAusDerAdresse')}
-            </label>
-            <p className="small muted" style={{ margin: '4px 0 0 26px' }}>
-              {geoPossible
-                ? $t('wd.pages.PropertyImport.dazuWerdenDieAdressen')
-                : $t('wd.pages.PropertyImport.beiMehrAlsObjekten', { GEO_MAX })}
-              {geoOn && noPlaceCount > 0 && $t('wd.pages.PropertyImport.keinePlzUndKeinen', { plural: plural(noPlaceCount, $t('wd.pages.PropertyImport.adresseHat'), $t('wd.pages.PropertyImport.adressenHaben')) })}
-            </p>
+            {dachBetrieb ? (
+              <>
+                <label className="wd-check">
+                  <input type="checkbox" checked={geoOn} onChange={(e) => setGeo(e.target.checked)} disabled={!!phase || !geoPossible} />
+                  {$t('wd.pages.PropertyImport.standortAusDerAdresse')}
+                </label>
+                <p className="small muted" style={{ margin: '4px 0 0 26px' }}>
+                  {geoPossible
+                    ? $t('wd.pages.PropertyImport.dazuWerdenDieAdressen')
+                    : $t('wd.pages.PropertyImport.beiMehrAlsObjekten', { GEO_MAX })}
+                  {geoOn && noPlaceCount > 0 && $t('wd.pages.PropertyImport.keinePlzUndKeinen', { plural: plural(noPlaceCount, $t('wd.pages.PropertyImport.adresseHat'), $t('wd.pages.PropertyImport.adressenHaben')) })}
+                </p>
+              </>
+            ) : (
+              <p className="small muted">{$t('wd.pages.PropertyImport.denStandortLegstDu')}</p>
+            )}
 
             {limited && (
               <div className="info-box">

@@ -531,6 +531,7 @@
  "wd.types.richtwertDieGenauenZeiten": "Riktvärde – de exakta tiderna anges i kommunens lokala föreskrifter.",
  "wd.types.t93StvoGehsteigeIm": "§ 93 StVO: trottoarer inom tätbebyggt område 06:00–22:00; andra ytor enligt avtal.",
  "wd.types.kantonalBzwKommunalGeregelt": "Regleras av kanton eller kommun – stäm av tiderna med din kommun.",
+ "wd.types.vorschlagBitteDieZeiten": "Förslag – ange de tider som ditt avtal och lokala föreskrifter kräver.",
  "wd.types.hand": "För hand",
  "wd.types.geraet": "Maskin",
  "wd.types.fahrzeug": "Fordon",

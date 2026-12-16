@@ -531,6 +531,7 @@
  "wd.types.richtwertDieGenauenZeiten": "Wartość orientacyjna — dokładne godziny określa lokalna uchwała twojej gminy.",
  "wd.types.t93StvoGehsteigeIm": "§ 93 StVO: chodniki na obszarze zabudowanym 06:00–22:00; inne powierzchnie zgodnie z umową.",
  "wd.types.kantonalBzwKommunalGeregelt": "Regulują kantony lub gminy — sprawdź godziny w swojej gminie.",
+ "wd.types.vorschlagBitteDieZeiten": "Propozycja — wpisz godziny wymagane przez umowę i przepisy lokalne.",
  "wd.types.hand": "Ręcznie",
  "wd.types.geraet": "Maszyna",
  "wd.types.fahrzeug": "Pojazd",

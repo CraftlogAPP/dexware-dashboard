@@ -531,6 +531,7 @@
  "wd.types.richtwertDieGenauenZeiten": "Vejledende værdi – de præcise tider står i din kommunes lokale vedtægt.",
  "wd.types.t93StvoGehsteigeIm": "§ 93 StVO: fortove i tættere bebyggede områder kl. 06:00–22:00; andre arealer ifølge kontrakt.",
  "wd.types.kantonalBzwKommunalGeregelt": "Reguleret af kanton eller kommune – afstem tiderne med din kommune.",
+ "wd.types.vorschlagBitteDieZeiten": "Forslag – indtast de tider, som din kontrakt og de lokale regler kræver.",
  "wd.types.hand": "Manuelt",
  "wd.types.geraet": "Maskine",
  "wd.types.fahrzeug": "Køretøj",
