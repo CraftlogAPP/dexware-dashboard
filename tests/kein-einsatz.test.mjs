@@ -104,6 +104,9 @@ teil('[2] Wetter-Sätze je Objekt');
     ruhig[1] === 'Vorhersage nächste 12 Std.: keine Glätte vorhergesagt, trocken, Niederschlag 0 mm – GeoSphere Austria.' && ruhig[2] === 'Keine amtliche Warnung gespeichert (Quelle: GeoSphere Austria).', ruhig);
   const de = K.lageSaetze(l, 'p2', TZ);
   check('2e Ausland (keine Gemeinde): Vorhersage ohne Wert, Open-Meteo, KEIN Satz zu Warnungen', gleich(de, ['Vorhersage nächste 12 Std.: Glätte ohne Wert (12 von 12 Std. ohne Wert) – Open-Meteo.']), de);
+  const dwd = K.lageSaetze(K.lageLesen(lageRoh({ warnungen: [], zellen: [zelleAT({ land: 'DE', gemeinde: null, prognose: { stand: null, q: 'dwd', t: -1, a12: 0, u12: 0, art12: 0, mm12: 0 } })] })), 'p1', TZ);
+  check('2e2 ICON-D2-Zelle (Deutschland): Quelle „Deutscher Wetterdienst“ statt „Quelle unbekannt“',
+    dwd.some((x) => x.includes('– Deutscher Wetterdienst.')) && !dwd.some((x) => x.includes('Quelle unbekannt')), dwd);
   check('2f Objekt ohne Standort: ehrlicher Satz', gleich(K.lageSaetze(l, 'p3', TZ), ['Wetterlage: für dieses Objekt war kein Standort hinterlegt.']));
   check('2g Zelle ohne gespeicherte Daten: ehrlicher Satz', gleich(K.lageSaetze(l, 'p4', TZ), ['Wetterlage: für diesen Ort waren am Server keine Wetterdaten gespeichert.']));
   check('2h Objekt war nicht aktiv (nicht im Schnappschuss): keine Sätze, Eintrag gilt nicht', K.lageSaetze(l, 'p9', TZ).length === 0 && !K.giltFuer(K.keinEinsatzLesen(eintrag()), 'p9') && K.giltFuer(K.keinEinsatzLesen(eintrag()), 'p1'));

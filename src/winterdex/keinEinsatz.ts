@@ -231,6 +231,9 @@ function tagUhr(ms: number, tz: string): string {
 function vorhersageQuelle(q: string | null): string {
   if (q === 'geosphere') return ANBIETER.geosphere.kurz;
   if (q === 'open-meteo') return ANBIETER['open-meteo'].kurz;
+  // ICON-D2-Zellen (Deutschland, Schweiz) tragen 'dwd' — vorher „Quelle unbekannt“ (16.12.2026)
+  if (q === 'dwd') return ANBIETER.dwd.kurz;
+  if (q === 'meteoschweiz') return ANBIETER.meteoschweiz.kurz;
   return q === 'gemischt' ? `${ANBIETER.geosphere.kurz} und ${ANBIETER['open-meteo'].kurz}` : 'Quelle unbekannt';
 }
 
