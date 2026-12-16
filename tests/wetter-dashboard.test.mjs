@@ -469,6 +469,19 @@ const nachtrag = belege.find((b) => b.stufe === 'nachtrag');
   check('Stand im Bericht: kurz, „nur_pro“/„aus“/„da“ → nichts (keine Pro-Werbung im Nachweis)', WB.standTextBericht('nur_pro', 'operation') === null && WB.standTextBericht('aus', 'run') === null && WB.standTextBericht('da', 'run') === null &&
     ['wird_ermittelt', 'quelle_fehlt', 'nicht_verfuegbar', 'ohne_standort'].every((s) => !!WB.standTextBericht(s, 'operation')));
   check('keine Bewertungs-Wörter (5.5) in allem, was der Wetterverlauf zeigt', alle.every((t) => !VERBOTEN.test(t)), alle.find((t) => VERBOTEN.test(t)));
+  // DWD-Verlauf (Worker 0.9.33): Belege in Deutschland mit fakten.grundlage „dwd-radar“
+  const dwd = { ...einsatz, id: 901, fakten: { ...einsatz.fakten, grundlage: 'dwd-radar' } };
+  const hDwd = WB.herkunftText([dwd]);
+  const hMix = WB.herkunftText([einsatz, dwd]);
+  const hAlle = WB.herkunftText([einsatz, dwd, nachtrag]);
+  check('DWD-Verlauf: Herkunft „Radar-Niederschlag des Deutschen Wetterdienstes (RADOLAN, Stundensummen alle 10 Minuten; …gerundet)“, keine 15-Min.-Analyse',
+    /^Je Nachweis einmal aus dem von WinterDex gespeicherten Radar-Niederschlag des Deutschen Wetterdienstes ermittelt \(RADOLAN, Stundensummen alle 10 Minuten; Uhrzeiten auf 15 Minuten gerundet\)\.$/.test(hDwd) && !/Analyse/.test(hDwd), hDwd);
+  check('… gemischt mit Österreich: beides genannt („bei Orten in Deutschland …“), mit Nachtrag zusätzlich der Nachtrag-Satz',
+    /15-Minuten-Analyse ermittelt .* – bei Orten in Deutschland aus dem von WinterDex gespeicherten Radar-Niederschlag/.test(hMix) && !/nachträglich/.test(hMix) && /bei Orten in Deutschland .* – bei Einträgen mit dem Vermerk „Aus Stundenwerten nachträglich ermittelt“/.test(hAlle), [hMix, hAlle]);
+  check('… ohne DWD-Belege Zeichen für Zeichen wie bisher', WB.herkunftText([einsatz]) === 'Je Nachweis einmal aus der zum Zeitpunkt des Nachweises gespeicherten 15-Minuten-Analyse ermittelt (Uhrzeiten auf 15 Minuten gerundet).'
+    && WB.herkunftText([einsatz, nachtrag]) === 'Je Nachweis einmal aus der zum Zeitpunkt des Nachweises gespeicherten 15-Minuten-Analyse ermittelt (Uhrzeiten auf 15 Minuten gerundet) – bei Einträgen mit dem Vermerk „Aus Stundenwerten nachträglich ermittelt“ nachträglich aus Stundenwerten ermittelt, die zum Zeitpunkt des Nachweises nicht gespeichert waren (Zeiten auf die Stunde genau).');
+  check('… Zeitleiste: Band „DWD-Radar“ statt „15-Min.-Analyse“; Österreich unverändert; keine Bewertungs-Wörter',
+    /Band = DWD-Radar · /.test(WB.zeitleisteSvg(dwd, TZ)) && /Band = 15-Min\.-Analyse · /.test(WB.zeitleisteSvg(einsatz, TZ)) && ![hDwd, hMix, hAlle].some((t) => VERBOTEN.test(t)));
 }
 
 // ---------------------------------------------------------------------------------------------------------------- [7]

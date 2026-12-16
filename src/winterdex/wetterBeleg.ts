@@ -384,16 +384,26 @@ export function wetterKastenHtml(info: WetterInfo | null | undefined, bezug: Bez
 /**
  * Woher die Zeiten stammen — nach den tatsächlich enthaltenen Stufen: „verlauf“ = zum Zeitpunkt des Nachweises gespeicherte
  * 15-Min.-Analyse (Uhrzeiten auf 15 Min. gerundet), „nachtrag“ = nachträglich abgerufene Stundenwerte (stundengenau).
+ * DWD-Verlauf (Worker 0.9.33, fakten.grundlage „dwd-radar“): Orte in Deutschland aus dem gespeicherten DWD-Radar (RADOLAN,
+ * Stundensummen alle 10 Min.). Ohne solche Belege Zeichen für Zeichen wie bisher.
  */
 export function herkunftText(belege: Iterable<WetterBeleg>): string {
   let verlauf = false;
   let nachtrag = false;
+  let radar = false;
   for (const b of belege) {
     if (b.stufe === 'nachtrag') nachtrag = true;
+    else if (b.fakten?.grundlage === 'dwd-radar') radar = true;
     else verlauf = true;
   }
   const ana = 'aus der zum Zeitpunkt des Nachweises gespeicherten 15-Minuten-Analyse ermittelt (Uhrzeiten auf 15 Minuten gerundet)';
   const std = 'nachträglich aus Stundenwerten ermittelt, die zum Zeitpunkt des Nachweises nicht gespeichert waren (Zeiten auf die Stunde genau)';
+  const rad = 'aus dem von WinterDex gespeicherten Radar-Niederschlag des Deutschen Wetterdienstes ermittelt (RADOLAN, Stundensummen alle 10 Minuten; Uhrzeiten auf 15 Minuten gerundet)';
+  const nachVermerk = ` – bei Einträgen mit dem Vermerk „Aus Stundenwerten nachträglich ermittelt“ ${std}`;
+  if (radar) {
+    const erst = verlauf ? `${ana} – bei Orten in Deutschland ${rad}` : rad;
+    return `Je Nachweis einmal ${erst}${nachtrag ? nachVermerk : ''}.`;
+  }
   if (verlauf && nachtrag) return `Je Nachweis einmal ${ana} – bei Einträgen mit dem Vermerk „Aus Stundenwerten nachträglich ermittelt“ ${std}.`;
   return `Je Nachweis einmal ${nachtrag ? std : ana}.`;
 }
@@ -520,7 +530,7 @@ export function zeitleisteSvg(b: WetterBeleg, tz: string, opts: { breite?: numbe
     `<rect x="${L + 52}" y="${H - 9}" width="9" height="7" fill="url(#wv-schraffur-${b.id})" stroke="#1D4ED8" stroke-width="0.6"/><text x="${L + 64}" y="${H - 3}" font-size="9" fill="#51606f">Regen</text>`,
     `<rect x="${L + 100}" y="${H - 9}" width="9" height="7" fill="url(#wv-schraffur-eis-${b.id})" stroke="#7C3AED" stroke-width="0.6"/><text x="${L + 112}" y="${H - 3}" font-size="9" fill="#51606f">gefrierender Regen</text>`,
     `<rect x="${L + 204}" y="${H - 9}" width="9" height="7" fill="#16A34A"/><text x="${L + 216}" y="${H - 3}" font-size="9" fill="#51606f">${f.nachweis?.art === 'fahrt' || b.run_id ? 'Fahrt' : 'Einsatz'}</text>`,
-    `<text x="${R}" y="${H - 3}" font-size="9" fill="#51606f" text-anchor="end">${esc(`Niederschlag je Stunde · Band = 15-Min.-Analyse · ${wochentag(von * 1000, tz)} ${uhrzeit(von * 1000, tz)} bis ${wochentag(bis * 1000, tz)} ${uhrzeit(bis * 1000, tz)}`)}</text>`,
+    `<text x="${R}" y="${H - 3}" font-size="9" fill="#51606f" text-anchor="end">${esc(`Niederschlag je Stunde · Band = ${f.grundlage === 'dwd-radar' ? 'DWD-Radar' : '15-Min.-Analyse'} · ${wochentag(von * 1000, tz)} ${uhrzeit(von * 1000, tz)} bis ${wochentag(bis * 1000, tz)} ${uhrzeit(bis * 1000, tz)}`)}</text>`,
   ];
   teile.push(...leg);
   const titel = `Zeitleiste Wetterverlauf: ${b.kurz}`;

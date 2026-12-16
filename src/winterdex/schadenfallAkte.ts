@@ -93,6 +93,8 @@ export interface AkteWetter {
   land: string | null;
   gemeinde: string | null;
   ortName: string | null;
+  /** Wetterzone der Zelle (AT, DE_S, DE_M, DE_N, CH_O, …) — nur gesetzt, wenn der Server sie liefert */
+  zone?: string | null;
   stunden: AkteStunde[];
   episoden: AkteEpisode[];
   tage: AkteTag[];
@@ -129,6 +131,7 @@ export function akteLesen(x: unknown): AkteServer | null {
       land: text(w.land),
       gemeinde: text(w.gemeinde),
       ortName: text(w.ort_name),
+      ...(text(w.zone) ? { zone: text(w.zone) } : {}),
       stunden: liste(w.stunden)
         .filter((s) => zahl(s.ts) !== null && typeof s.q === 'string')
         .map((s) => ({ ts: zahl(s.ts)!, t: zahl(s.t), td: zahl(s.td), rh: zahl(s.rh), mm: zahl(s.mm), sf: zahl(s.sf), pt: zahl(s.pt), ww: zahl(s.ww), q: String(s.q) }))
@@ -165,6 +168,8 @@ export const HERKUNFT: Readonly<Record<string, { kurz: string; lang: string; gem
   m: { kurz: 'DWD-Modell', lang: 'Deutscher Wetterdienst, Stationsvorhersage MOSMIX (berechnet)', gemessen: false, anbieter: 'dwd' },
   p: { kurz: 'DWD-Station', lang: 'Deutscher Wetterdienst, Stationsmeldung (gemessen an einer Station in der Umgebung)', gemessen: true, anbieter: 'dwd' },
   r: { kurz: 'DWD-Radar', lang: 'Deutscher Wetterdienst, Radar-Niederschlag RADOLAN (gemessen per Radar)', gemessen: true, anbieter: 'dwd' },
+  // DWD-Verlauf (Worker 0.9.33): Stunden in Deutschland aus ICON-D2 (Menge/Art/Temperatur der Stunde)
+  d: { kurz: 'DWD-ICON-D2', lang: 'Deutscher Wetterdienst, Wettermodell ICON-D2 (berechnet, ca. 2-km-Raster)', gemessen: false, anbieter: 'dwd' },
   c: { kurz: 'MCH-Station', lang: 'MeteoSchweiz, Messnetz SwissMetNet (gemessen an einer Station in der Umgebung)', gemessen: true, anbieter: 'meteoschweiz' },
 };
 
@@ -628,8 +633,10 @@ function wetterTeil(e: AkteEingabe, tz: string): string {
     );
   } else {
     const alt = e.erstellt - Z > STUNDEN_TAGE * 86_400_000;
+    // DWD-Verlauf (Server ab 16.12.2026): Orte in Deutschland nur mit DWD-Stundenwerten — ohne Tageswerte/Episoden der GeoSphere
+    const nurDwd = /^DE_/.test(w.zone ?? '') && !w.tage.length && !w.episoden.length;
     teile.push(
-      `<p class="small">Stundenwerte: ${alt ? `werden ${STUNDEN_TAGE} Tage aufbewahrt – für diesen Zeitpunkt nicht mehr vorhanden. Tageswerte, Episoden und Warnungen bleiben vier Winter gespeichert.` : 'für diesen Zeitraum nicht vorhanden.'}</p>`,
+      `<p class="small">Stundenwerte: ${alt ? `werden ${STUNDEN_TAGE} Tage aufbewahrt – für diesen Zeitpunkt nicht mehr vorhanden.${nurDwd ? ' Für Orte in Deutschland enthält die Akte nur Stundenwerte des Deutschen Wetterdienstes; die versiegelten Wetterverläufe der Einsätze bleiben unverändert erhalten.' : ' Tageswerte, Episoden und Warnungen bleiben vier Winter gespeichert.'}` : 'für diesen Zeitraum nicht vorhanden.'}</p>`,
     );
   }
   if (w.tage.length)

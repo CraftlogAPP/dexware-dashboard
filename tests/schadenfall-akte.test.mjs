@@ -185,6 +185,35 @@ const vollText = nurText(voll);
   os.server = { art: 'ok', d: { pro: true, mitteilungen: [], wetter: { zelle: null, ort: null, land: null, gemeinde: null, ortName: null, stunden: [], episoden: [], tage: [], amtlich: [] } } };
   check('5u Objekt ohne Standort: ehrlicher Satz', /kein Standort hinterlegt/.test(nurText(A.buildAkteHtml(os))));
 
+  // DWD-Verlauf (Server ab 16.12.2026): Deutschland nur DWD-Stunden — ICON-D2 „d“, Radar „r“, Station „p“, MOSMIX „m“
+  const dwd = B.akteBeispiel('voll');
+  const qDe = ['d', 'r', 'p', 'm'];
+  Object.assign(dwd.server.d.wetter, { land: 'XX', zone: 'DE_S', amtlich: [], gemeinde: null, episoden: [], tage: [],
+    stunden: dwd.server.d.wetter.stunden.map((s, i) => ({ ...s, q: qDe[i % 4], pt: null, ww: i % 4 === 0 ? 71 : null })) });
+  const dwdHtml = A.buildAkteHtml({ ...dwd, org: { ...dwd.org, land: 'DE' } });
+  const dwdText = nurText(dwdHtml);
+  check('5w Deutschland (DWD-Verlauf): Herkunft „DWD-ICON-D2 = Deutscher Wetterdienst, Wettermodell ICON-D2“, Radar, Station, MOSMIX; Quelle nur DWD',
+    /DWD-ICON-D2 = Deutscher Wetterdienst, Wettermodell ICON-D2 \(berechnet, ca\. 2-km-Raster\)/.test(dwdText) && /DWD-Radar = Deutscher Wetterdienst, Radar-Niederschlag RADOLAN/.test(dwdText)
+      && /<td>DWD-ICON-D2<\/td><\/tr>/.test(dwdHtml), dwdText.match(/Herkunft je Stunde[^.]*\./)?.[0]);
+  // Wetter-Teil (Zelle bis Warnungen): keine GeoSphere-Stunde, keine Tageswerte/Episoden; Quellen-Vermerk nur DWD.
+  // (Die Einsatz-Momentwerte und der „Kein Einsatz“-Schnappschuss des Beispiels gehören nicht zum Wetter-Teil.)
+  const wA = dwdHtml.indexOf('Wetterzelle');
+  const stdTeil = dwdHtml.slice(wA, dwdHtml.indexOf('Amtliche Warnungen', wA));
+  const qEnde = dwdHtml.indexOf('daran nicht beteiligt', wA);
+  const quellAbsatz = dwdHtml.slice(dwdHtml.lastIndexOf('<p class="small">', qEnde), qEnde);
+  check('5w2 Wetter-Teil Deutschland: Stunden ohne GeoSphere, keine Tageswerte/Episoden; Quellen-Vermerk nur DWD',
+    stdTeil.length > 100 && !/GeoSphere|GS-Modell|GS-Analyse|Tageswerte der Zelle|Niederschlags-Episoden/.test(stdTeil) && /opendata\.dwd\.de/.test(quellAbsatz) && !/geosphere/i.test(quellAbsatz), quellAbsatz);
+  check('5x ICON-D2-Stunde mit Wettercode 71 → Schnee (Modell-Tabelle wie MOSMIX)', A.stundenArt({ mm: 0.3, pt: null, ww: 71, q: 'd' }).gruppe === 'schnee' && A.HERKUNFT.d.gemessen === false && A.HERKUNFT.d.anbieter === 'dwd');
+  const dwdAlt = structuredClone(dwd);
+  dwdAlt.erstellt = dwdAlt.zeitpunkt + 60 * 86400e3;
+  dwdAlt.server.d.wetter.stunden = [];
+  const dwdAltText = nurText(A.buildAkteHtml({ ...dwdAlt, org: { ...dwdAlt.org, land: 'DE' } }));
+  check('5y Deutschland älter als 35 Tage: kein Versprechen „Tageswerte bleiben vier Winter“, Hinweis auf DWD-Stundenwerte und versiegelte Verläufe',
+    /für Orte in Deutschland enthält die Akte nur Stundenwerte des Deutschen Wetterdienstes/i.test(dwdAltText) && !/vier Winter/.test(dwdAltText), dwdAltText.match(/Stundenwerte: [^.]*\.[^.]*\./)?.[0]);
+  const lesen = A.akteLesen({ v: 1, pro: true, mitteilungen: [], wetter: { zelle: 'z4814_1158', ort: 'objekt', land: 'XX', zone: 'DE_S', stunden: [], episoden: [], tage: [], amtlich: [] } });
+  const ohneZone = A.akteLesen({ v: 1, pro: true, mitteilungen: [], wetter: { zelle: 'z4864_1054', ort: 'objekt', land: 'AT', stunden: [], episoden: [], tage: [], amtlich: [] } });
+  check('5z Zone wird gelesen (nur wenn geliefert — ältere Antworten unverändert)', lesen.wetter.zone === 'DE_S' && !('zone' in ohneZone.wetter));
+
   const boese = B.akteBeispiel('voll');
   boese.objekt = { ...boese.objekt, name: '<script>alert(1)</script>' };
   boese.server.d.mitteilungen = [{ id: 1, kart: 'K9', titel: '<b>x</b>', text: '<img src=x onerror=alert(1)>', zeit: new Date(boese.zeitpunkt - 3600e3).toISOString(), kritisch: false }];
