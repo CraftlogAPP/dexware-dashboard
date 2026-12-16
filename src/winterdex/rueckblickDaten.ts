@@ -6,6 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   RB_BREITE,
   RB_HOEHE,
+  RB_ZONE,
   einsaetzeIm,
   monatPlus,
   monatsGrenzen,
@@ -60,9 +61,9 @@ const tabelleFehlt = (e: unknown): boolean => {
 };
 
 /** Rückblick eines Monats (mit Vergleich zum Vormonat). Wirft bei Netz-/Serverfehlern (LoadGuard zeigt sie). */
-export async function ladeRueckblick(sb: SupabaseClient, orgId: string, mo: RbMonat, jetzt = Date.now()): Promise<Rueckblick> {
-  const von = monatsGrenzen(monatPlus(mo, -1)).von;
-  const bis = monatsGrenzen(mo).bis;
+export async function ladeRueckblick(sb: SupabaseClient, orgId: string, mo: RbMonat, jetzt = Date.now(), tz: string = RB_ZONE): Promise<Rueckblick> {
+  const von = monatsGrenzen(monatPlus(mo, -1), tz).von;
+  const bis = monatsGrenzen(mo, tz).bis;
   const [ops, fahrten] = await Promise.all([
     alleZeilen<RbEinsatz>(sb, 'operation', 'id, property_id, started_at, action, grit_material, grit_amount, canceled', orgId, von, bis),
     alleZeilen<RbFahrt>(sb, 'route_run', 'id, started_at, action, grit_material, grit_amount, canceled, track_length_m', orgId, von, bis).catch((e) => {
@@ -70,7 +71,7 @@ export async function ladeRueckblick(sb: SupabaseClient, orgId: string, mo: RbMo
       throw e;
     }),
   ]);
-  return rueckblickRechnen(mo, ops, fahrten, { vormonat: einsaetzeIm(monatPlus(mo, -1), ops, fahrten), stand: jetzt });
+  return rueckblickRechnen(mo, ops, fahrten, { vormonat: einsaetzeIm(monatPlus(mo, -1), ops, fahrten, tz), stand: jetzt, tz });
 }
 
 /** Das Bild als PNG (1080 × 1350) — SVG über ein Bild in eine Leinwand. Browser-Schrift statt Webfont (geht im SVG-Bild nicht). */

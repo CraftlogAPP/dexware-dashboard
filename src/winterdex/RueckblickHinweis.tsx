@@ -50,7 +50,7 @@ export function RueckblickHinweisKarte({ r, wir, ziel, weg }: { r: Rueckblick; w
 export function RueckblickHinweis({ client, orgId, tz, rolle }: { client: SupabaseClient; orgId: string; tz: string; rolle: string | null | undefined }) {
   const mo = rueckblickFaellig(Date.now(), tz);
   const [weg, setWeg] = useState(() => !!mo && weggeklickt(orgId, mo));
-  const state = useAsync(async () => (mo && !weg ? ladeRueckblick(client, orgId, mo).catch(() => null) : null), [client, orgId, mo ? monatSchluessel(mo) : '', weg]);
+  const state = useAsync(async () => (mo && !weg ? ladeRueckblick(client, orgId, mo, Date.now(), tz).catch(() => null) : null), [client, orgId, mo ? monatSchluessel(mo) : '', weg, tz]);
   const r = state.data;
   if (!mo || weg || !r || r.einsaetze === 0) return null;
   return (

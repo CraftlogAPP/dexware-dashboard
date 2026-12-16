@@ -84,7 +84,7 @@ export function Rueckblick() {
   const jetztMonat = monatVon(Date.now(), tz);
   const mo = monatAusAdresse(sp.get('monat'), jetztMonat) ?? rueckblickFaellig(Date.now(), tz) ?? jetztMonat;
   const orgId = orgCtx?.org.id ?? '';
-  const state = useAsync(() => ladeRueckblick(client, orgId, mo), [client, orgId, monatSchluessel(mo)]);
+  const state = useAsync(() => ladeRueckblick(client, orgId, mo, Date.now(), tz), [client, orgId, monatSchluessel(mo), tz]);
   const chef = orgCtx?.role === 'owner' || orgCtx?.role === 'admin';
   const frueher = monatPlus(mo, -1);
   const spaeter = monatPlus(mo, 1);

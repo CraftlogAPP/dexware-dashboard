@@ -1240,6 +1240,47 @@
           "import {\n  FIELDS,\n  ansiKodierung,\n  buildPlan,"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/rueckblickDaten.ts",
+      "grund": "Rückblick: Monatsgrenzen, Nächte und „bis Tag“ in der Zone des Betriebs (betriebsZone) statt fest Wien — App-Kopie monatsRueckblick.ts unverändert, Zone über ihre tz-Parameter; DE/AT/CH gleiche Zeiten wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Rückblick]",
+      "ersetzen": [
+        [
+          "import {\n  RB_BREITE,\n  RB_HOEHE,",
+          "import {\n  RB_BREITE,\n  RB_HOEHE,\n  RB_ZONE,"
+        ],
+        [
+          "export async function ladeRueckblick(sb: SupabaseClient, orgId: string, mo: RbMonat, jetzt = Date.now()): Promise<Rueckblick> {\n  const von = monatsGrenzen(monatPlus(mo, -1)).von;\n  const bis = monatsGrenzen(mo).bis;",
+          "export async function ladeRueckblick(sb: SupabaseClient, orgId: string, mo: RbMonat, jetzt = Date.now(), tz: string = RB_ZONE): Promise<Rueckblick> {\n  const von = monatsGrenzen(monatPlus(mo, -1), tz).von;\n  const bis = monatsGrenzen(mo, tz).bis;"
+        ],
+        [
+          "  return rueckblickRechnen(mo, ops, fahrten, { vormonat: einsaetzeIm(monatPlus(mo, -1), ops, fahrten), stand: jetzt });",
+          "  return rueckblickRechnen(mo, ops, fahrten, { vormonat: einsaetzeIm(monatPlus(mo, -1), ops, fahrten, tz), stand: jetzt, tz });"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Rueckblick.tsx",
+      "grund": "Rückblick: Monatsgrenzen, Nächte und „bis Tag“ in der Zone des Betriebs (betriebsZone) statt fest Wien — App-Kopie monatsRueckblick.ts unverändert, Zone über ihre tz-Parameter; DE/AT/CH gleiche Zeiten wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Rückblick]",
+      "ersetzen": [
+        [
+          "  const state = useAsync(() => ladeRueckblick(client, orgId, mo), [client, orgId, monatSchluessel(mo)]);",
+          "  const state = useAsync(() => ladeRueckblick(client, orgId, mo, Date.now(), tz), [client, orgId, monatSchluessel(mo), tz]);"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/RueckblickHinweis.tsx",
+      "grund": "Rückblick: Monatsgrenzen, Nächte und „bis Tag“ in der Zone des Betriebs (betriebsZone) statt fest Wien — App-Kopie monatsRueckblick.ts unverändert, Zone über ihre tz-Parameter; DE/AT/CH gleiche Zeiten wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Rückblick]",
+      "ersetzen": [
+        [
+          "  const state = useAsync(async () => (mo && !weg ? ladeRueckblick(client, orgId, mo).catch(() => null) : null), [client, orgId, mo ? monatSchluessel(mo) : '', weg]);",
+          "  const state = useAsync(async () => (mo && !weg ? ladeRueckblick(client, orgId, mo, Date.now(), tz).catch(() => null) : null), [client, orgId, mo ? monatSchluessel(mo) : '', weg, tz]);"
+        ]
+      ]
     }
   ]
 }

@@ -10,6 +10,7 @@
 //   [Excel]  Listen und CSV in der Zone des Betriebs; DE/AT/CH wie bisher Europe/Berlin
 //   [Import] Objekt-Import aus US/SE/PL/HU/CZ/BG-Listen (auch windows-1250/1251): kein Absturz, Sonderzeichen erhalten,
 //            Überschriften in Landessprache, Räumzeiten wie die App, Doppelte/Vorhandene auch in kyrillischer Schrift
+//   [Rückblick] Monatsrückblick in der Zone des Betriebs; DE/AT/CH gleiche Grenzen wie bisher
 //   [DACH]   alle Nachweise und Listen für DE/AT/CH in drei Oberflächen-Sprachen gleich wie vor dem Umbau (Prüfsummen)
 //   node tests/i18n-ausland.test.mjs        (mit WINTERDEX_MOBILE=<…/mobile>: Abgleich der Kopie mit der App;
 //                                            mit WINTERDEX_SUPABASE=<…/supabase>: Abgleich der Zonen mit dem Server)
@@ -334,6 +335,56 @@ console.log('\n[Import] Objekt-Import außerhalb DE/AT/CH (kein Absturz, Sonderz
   const pi = lies('src/winterdex/pages/PropertyImport.tsx');
   check('Import-Seite: keine Tabellen-Zugriffe mit dem Land des Betriebs mehr (DUTY_DEFAULTS[…], DUTY_HINTS[…], LAND_LABELS[land])', !/DUTY_DEFAULTS\[|DUTY_HINTS\[|LAND_LABELS\[land\]/.test(pi) && pi.includes('dutyVorgabe(land)') && pi.includes('dutyHinweis(land)') && pi.includes('landLabel(land)'));
   check('Import-Seite: CSV im Zeichensatz des Landes; Standort-Suche nur für DE/AT/CH', pi.includes('readImportFile(f, 0, ansiKodierung(orgLand))') && pi.includes('const geoNow = geo && dachBetrieb && rows.length <= GEO_MAX;') && pi.includes('const geoOn = geo && geoPossible && dachBetrieb;'));
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [Rückblick]
+console.log('\n[Rückblick] Monatsrückblick in der Zone des Betriebs (App-Kopie unverändert, Zone über tz)');
+{
+  const MR = await web('src/winterdex/monatsRueckblick.ts');
+  const RD = await web('src/winterdex/rueckblickDaten.ts');
+  // DE/AT/CH: Berlin/Wien/Zürich = gleiche Grenzen wie die feste Wiener Zone bisher (alle Monate 2020–2030)
+  const anders = [];
+  for (const land of ['DE', 'AT', 'CH']) {
+    const tz = NZ.betriebsZone({ land, zeitzone: 'America/Chicago' });
+    for (let j = 2020; j <= 2030; j++) for (let m = 1; m <= 12; m++) {
+      const a = MR.monatsGrenzen({ j, m }, tz);
+      const b = MR.monatsGrenzen({ j, m });
+      if (a.von !== b.von || a.bis !== b.bis) anders.push(`${land} ${j}-${m}`);
+    }
+  }
+  check('DE/AT/CH: Monatsgrenzen 2020–2030 gleich wie bisher (fest Wien)', anders.length === 0, anders.slice(0, 5));
+  // Betrieb in Finnland (UTC+2) und USA (Zone am Betrieb): Grenzen und Einsätze um Mitternacht im richtigen Monat
+  const fake = (zeilen) => {
+    const abfragen = [];
+    const sb = {
+      from(tabelle) {
+        const q = { tabelle, gte: null, lt: null };
+        abfragen.push(q);
+        const b = {
+          select: () => b, eq: () => b, order: () => b,
+          gte: (_c, v) => ((q.gte = v), b), lt: (_c, v) => ((q.lt = v), b),
+          range: async (von) => ({ data: tabelle === 'operation' && von === 0 ? zeilen.filter((z) => z.started_at >= q.gte && z.started_at < q.lt) : [], error: null }),
+        };
+        return b;
+      },
+    };
+    return { sb, abfragen };
+  };
+  const op = (id, iso) => ({ id, property_id: 'p' + id, started_at: iso, action: 'cleared', grit_material: null, grit_amount: null, canceled: false });
+  // 01.12.2026 00:30 in Helsinki = 30.11. 22:30 UTC (in Wien noch der 30.11. 23:30)
+  const zeilen = [op(1, '2026-11-30T22:30:00.000Z'), op(2, '2026-12-15T10:00:00.000Z'), op(3, '2026-12-31T22:30:00.000Z')];
+  const fi = fake(zeilen);
+  const rFi = await RD.ladeRueckblick(fi.sb, 'o', { j: 2026, m: 12 }, Date.parse('2027-01-05T10:00:00Z'), NZ.betriebsZone({ land: 'FI' }));
+  check('Finnland: Abfrage von Mitternacht Helsinki (1.11. = 31.10. 22:00 UTC) bis 1.1. Mitternacht', fi.abfragen[0].gte === '2026-10-31T22:00:00.000Z' && fi.abfragen[0].lt === '2026-12-31T22:00:00.000Z', fi.abfragen[0]);
+  check('Finnland: Einsatz 1.12. 00:30 Ortszeit zählt im Dezember, 1.1. 00:30 nicht', rFi.einsaetze === 2, rFi.einsaetze);
+  const wien = fake(zeilen.slice(0, 2)); // ohne den 1.1.-Einsatz: der fällt in Wien (31.12. 23:30) in den Dezember
+  const rWien = await RD.ladeRueckblick(wien.sb, 'o', { j: 2026, m: 12 }, Date.parse('2027-01-05T10:00:00Z'));
+  check('ohne Zone wie bisher Wien (der 1.12. 00:30 Helsinki ist dort noch November)', rWien.einsaetze === 1 && wien.abfragen[0].gte === '2026-10-31T23:00:00.000Z', [rWien.einsaetze, wien.abfragen[0]]);
+  const us = fake([op(4, '2026-12-01T05:30:00.000Z')]);
+  const rUs = await RD.ladeRueckblick(us.sb, 'o', { j: 2026, m: 11 }, Date.parse('2026-12-05T10:00:00Z'), NZ.betriebsZone({ land: 'US', zeitzone: 'America/Chicago' }));
+  check('USA (Zone am Betrieb Chicago): 30.11. 23:30 Ortszeit zählt im November', rUs.einsaetze === 1 && us.abfragen[0].lt === '2026-12-01T06:00:00.000Z', [rUs.einsaetze, us.abfragen[0]]);
+  check('Seite und Hinweis geben die Zone des Betriebs an ladeRueckblick', lies('src/winterdex/pages/Rueckblick.tsx').includes('ladeRueckblick(client, orgId, mo, Date.now(), tz)') && lies('src/winterdex/RueckblickHinweis.tsx').includes('ladeRueckblick(client, orgId, mo, Date.now(), tz)'));
+  check('App-Kopie monatsRueckblick.ts unverändert (Standard-Zone Wien)', lies('src/winterdex/monatsRueckblick.ts').includes("export const RB_ZONE = 'Europe/Vienna';") && !/betriebsZone|nachweisZeit/.test(lies('src/winterdex/monatsRueckblick.ts')));
 }
 
 // ---------------------------------------------------------------------------------------------------------------- [DACH]
