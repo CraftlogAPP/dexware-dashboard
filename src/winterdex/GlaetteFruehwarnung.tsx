@@ -28,7 +28,7 @@ import {
   guideFreigegeben,
   ladeWetterGuide,
   mitarbeiterInfo,
-  QUELLEN,
+  quellenFuer,
   STATUS_WORT,
   type Bewertung,
   type GuideStand,
@@ -110,6 +110,7 @@ export function GlaetteFruehwarnung({ client, orgId, darf }: { client: SupabaseC
           tz={nachweisZone(org?.org.land)}
           betrieb={org?.org.name ?? ''}
           anschrift={org?.org.address ?? null}
+          land={org?.org.land ?? null}
         />
       )}
     </div>
@@ -189,7 +190,7 @@ export function WeckWahl({ wert, darf, busy, aendern }: { wert: WeckStufe; darf:
 
 const GERAET_KLASSE = { aktiv: 'badge green', bekommt_keine: 'badge', zustellung_fehlgeschlagen: 'badge red' } as const;
 
-export function WetterGuideTeil({ g, darf, inhaber, tz, betrieb, anschrift }: { g: GuideStand; darf: boolean; inhaber: boolean; tz: string; betrieb: string; anschrift: string | null }) {
+export function WetterGuideTeil({ g, darf, inhaber, tz, betrieb, anschrift, land = null }: { g: GuideStand; darf: boolean; inhaber: boolean; tz: string; betrieb: string; anschrift: string | null; land?: string | null }) {
   const ger = g.geraete;
   return (
     <>
@@ -249,7 +250,8 @@ export function WetterGuideTeil({ g, darf, inhaber, tz, betrieb, anschrift }: { 
       <details className="wg-details">
         <summary>Hinweis und Datenquellen</summary>
         <p className="small">{HAFTUNG}</p>
-        {QUELLEN.map((q) => (
+        {/* Betriebe in Deutschland: Deutscher Wetterdienst zuerst (quellenFuer), alle anderen Länder wie bisher */}
+        {quellenFuer(land).map((q) => (
           <p key={q} className="small muted">
             {q}
           </p>

@@ -6,7 +6,8 @@ import { useMitteilungen } from '../mitteilungenKontext';
 import { EintragInhalt } from '../MitteilungsCenter';
 import { EINSTELLEN_HINWEIS, gruppieren, istNeu, leerText, SEITE_TEXT } from '../mitteilungenDaten';
 import { standText } from '../heuteNachtDaten';
-import { QUELLEN_ZEILE } from '../wetterGuide';
+import { quellenZeileFuer } from '../wetterGuide';
+import { useOrgOptional } from '../../components/OrgContext';
 
 function Laedt() {
   return (
@@ -22,6 +23,8 @@ function NichtDa() {
 
 export function MitteilungenSeite() {
   const st = useMitteilungen();
+  // Land des Betriebs: in Deutschland nennt die Quellenzeile den Deutschen Wetterdienst zuerst (wetterGuide.ts)
+  const land = useOrgOptional()?.data?.org.land ?? null;
   // Stand VOR dem Öffnen der Seite — die neuen Einträge bleiben markiert, der Zähler an der Glocke geht auf 0
   const [vorher] = useState(() => st?.gesehen ?? null);
   const alsGesehen = st?.alsGesehen;
@@ -62,7 +65,7 @@ export function MitteilungenSeite() {
         ))
       )}
       <p className="muted small">{EINSTELLEN_HINWEIS}</p>
-      <p className="muted small">{QUELLEN_ZEILE}</p>
+      <p className="muted small">{quellenZeileFuer(land)}</p>
     </div>
   );
 }

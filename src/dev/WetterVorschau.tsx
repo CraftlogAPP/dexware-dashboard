@@ -11,6 +11,7 @@
 //             Grundlage derselben echten Vorhersage, Zeiten verschoben): bestand (06:40, Dauerfrost, Altschnee, 3 von 4
 //             kontrolliert) | tauen (15:32, Schmelzwasser) | neuschnee (21:32, Schnee + Altschnee) | reif-klar (19:32, nur
 //             Reif, klare Nacht) | plus (11:00, Plusgrade, ruhig); &streu=salz (Standard: nur Salz/Sole) | splitt | unbekannt
+//   &land=DE: Team-Karte mit den Datenquellen eines Betriebs in Deutschland (Deutscher Wetterdienst zuerst)
 import { APPS } from '../apps/registry';
 import { useState } from 'react';
 import { WifiOff } from 'lucide-react';
@@ -485,6 +486,7 @@ export function WetterVorschau({ params }: { params: URLSearchParams }) {
               tz={TZ}
               betrieb="Musterbetrieb Winterdienst"
               anschrift="Hauptplatz 1, 8010 Graz"
+              land={params.get('land')}
             />
           </div>
         )}
