@@ -2,6 +2,8 @@
 // Org/Role/Member sind suite-weit identisch und leben in src/lib/orgApi.ts.
 
 import type { Org } from '../lib/orgApi';
+import { sprache } from '../i18n/index.ts';
+import { rechtsGebietFuer, rechtTextFuer, type RechtOrt } from './rechtBetrieb';
 import { $t, $deutsch, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
@@ -180,3 +182,16 @@ export const LEGAL_BASIS: Record<Org['land'], string> = {
   get AT() { return $t('wd.types.rechtlicherRahmenAllgemeinerHinw2'); },
   get CH() { return $t('wd.types.rechtlicherRahmenAllgemeinerHinw3'); },
 };
+
+/**
+ * Rechtlicher Rahmen im Nachweis (wie die App, pdf/report.ts rechtsBasis): Gebiet = Land des Betriebs (DE/AT/CH, wie
+ * bisher) bzw. Land/Region des Orts (Objekt, erster Punkt der Fahrt). DE/AT/CH ohne eigenen Text in der Sprache →
+ * LEGAL_BASIS, genau wie bisher; sonst „Rechtlicher Rahmen (…):“ + der Text der Recherche (Kopie der App in
+ * rechtBetrieb.ts/appRecht) bzw. der neutrale Satz. Nie erfundenes Recht.
+ */
+export function rechtsBasis(land: string | null | undefined, ort?: RechtOrt): string {
+  const gebiet = rechtsGebietFuer(String(land ?? '').toUpperCase(), ort);
+  const text = rechtTextFuer(gebiet, sprache());
+  if (text === null && (gebiet === 'DE' || gebiet === 'AT' || gebiet === 'CH')) return LEGAL_BASIS[gebiet];
+  return [$t('wd.types.rechtlicherRahmenAllgemeinerHinw4'), text ?? ''].join(' ');
+}

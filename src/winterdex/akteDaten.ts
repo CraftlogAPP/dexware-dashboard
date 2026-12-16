@@ -9,7 +9,7 @@ import { teamMitglieder } from './einsatzDaten';
 import { ladeGlaetteZeit } from './glaetteZeit';
 import { rpcFehlt } from './heuteNachtDaten';
 import { ladeKeinEinsatz, lageZeilenAus } from './keinEinsatz';
-import { nachweisZone } from './nachweisZeit';
+import { betriebsZone } from './nachweisZeit';
 import { fetchOrgPro, withWatermark } from './pro';
 import { fetchRoutes, fetchRuns, fetchRunTracks } from './routes';
 import { akteLesen, buildAkteHtml, FENSTER_MS, fahrtNaehe, fahrtZumObjekt, type AkteFahrt, type AkteServerStand } from './schadenfallAkte';
@@ -84,7 +84,7 @@ export async function erstelleAkteHtml(sb: SupabaseClient, org: Org, objekt: Pro
   const wetterJe = wetterMap(await ladeWetterMitFrist(sb, 'operation', ops.map((o) => o.id)));
   return imBericht(org, () => {
     // graue Zeilen (Text) in der Berichtssprache
-    const lagen = lageZeilenAus(lage, objekt.id, nachweisZone(org.land));
+    const lagen = lageZeilenAus(lage, objekt.id, betriebsZone(org));
     return withWatermark(buildAkteHtml({ org, objekt, zeitpunkt, ops, fahrten, wetterJe, server, lagen, erstellt: Date.now() }), pro);
   });
 }

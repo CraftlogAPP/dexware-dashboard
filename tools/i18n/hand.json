@@ -416,12 +416,12 @@
     },
     {
       "datei": "src/winterdex/WinterdexArea.tsx",
-      "grund": "22 Wörterbuch der Berichtssprache vorab laden (Nachweise/Begleittext entstehen synchron)",
+      "grund": "22 Wörterbuch der Berichtssprache vorab laden (Nachweise/Begleittext entstehen synchron); Ausland: Rechtstexte vorladen",
       "test": "tests/i18n-bericht.test.mjs",
       "ersetzen": [
         [
           "function Shell() {",
-          "/** Wörterbuch der Berichtssprache des Betriebs vorab laden — Nachweise entstehen beim Klick synchron (inSprache) */\nfunction BerichtsspracheLaden() {\n  const { data } = useOrg();\n  const s = data ? berichtsSpracheVon(data.org) : 'de';\n  useEffect(() => {\n    void spracheLaden(s);\n  }, [s]);\n  return null;\n}\n\nfunction Shell() {"
+          "/** Wörterbuch der Berichtssprache des Betriebs vorab laden — Nachweise entstehen beim Klick synchron (inSprache) */\nfunction BerichtsspracheLaden() {\n  const { data } = useOrg();\n  const s = data ? berichtsSpracheVon(data.org) : 'de';\n  useEffect(() => {\n    void spracheLaden(s);\n  }, [s]);\n  // Betrieb außerhalb DE/AT/CH: Rechtstexte der App (Land/Region) vorladen, Provinz-Angabe merken\n  const org = data?.org;\n  useEffect(() => {\n    rechtBetrieb(org);\n  }, [org]);\n  return null;\n}\n\nfunction Shell() {"
         ],
         [
           "      <OrgProvider>\n        <OrgGate noOrg={<Onboarding />}>",
@@ -429,7 +429,7 @@
         ],
         [
           "import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';",
-          "import { berichtsSpracheVon } from '../i18n/bericht.ts';\nimport { spracheLaden } from '../i18n/index.ts';\nimport { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';"
+          "import { berichtsSpracheVon } from '../i18n/bericht.ts';\nimport { spracheLaden } from '../i18n/index.ts';\nimport { rechtBetrieb } from './rechtBetrieb';\nimport { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';"
         ]
       ]
     },
@@ -464,6 +464,559 @@
         [
           "  const blick = aufEinenBlickHtml(\n",
           "  const blick = blickHtml(\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/nachweisZeit.ts",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher; Ländername für alle Länder (Intl), „MEZ/MESZ“ nur für die MEZ-Zonen auf Deutsch, „bzw.“ nur auf Deutsch, UTC ohne Zone ausgewiesen",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "export type NachweisLand = 'AT' | 'DE' | 'CH';",
+          "import { gebiet, sprache } from '../i18n/index.ts';\n\nexport type NachweisLand = 'AT' | 'DE' | 'CH';"
+        ],
+        [
+          "export function nachweisZone(land?: string | null): string {\n  return land && land in NACHWEIS_TZ ? NACHWEIS_TZ[land as NachweisLand] : STANDARD_TZ;\n}\n",
+          "export function nachweisZone(land?: string | null): string {\n  return land && land in NACHWEIS_TZ ? NACHWEIS_TZ[land as NachweisLand] : STANDARD_TZ;\n}\n\n/**\n * Zone je Land für Betriebe außerhalb DE/AT/CH ohne eigene Angabe: Länder mit EINER Zeitzone (wie der Server, land_zone).\n * USA/Kanada fehlen bewusst (mehrere Zonen) — ohne Angabe am Betrieb gilt dort UTC, im Nachweis ausgewiesen statt geraten.\n */\nexport const LAND_ZONE: Readonly<Record<string, string>> = {\n  LI: 'Europe/Vaduz',\n  FI: 'Europe/Helsinki',\n  SE: 'Europe/Stockholm',\n  NO: 'Europe/Oslo',\n  DK: 'Europe/Copenhagen',\n  PL: 'Europe/Warsaw',\n  HU: 'Europe/Budapest',\n  CZ: 'Europe/Prague',\n  RO: 'Europe/Bucharest',\n  BG: 'Europe/Sofia',\n  IT: 'Europe/Rome',\n  FR: 'Europe/Paris',\n  BE: 'Europe/Brussels',\n  LU: 'Europe/Luxembourg',\n  GB: 'Europe/London',\n  IE: 'Europe/Dublin',\n  EE: 'Europe/Tallinn',\n  LV: 'Europe/Riga',\n  LT: 'Europe/Vilnius',\n  NL: 'Europe/Amsterdam',\n  HR: 'Europe/Zagreb',\n  SI: 'Europe/Ljubljana',\n  SK: 'Europe/Bratislava',\n  IS: 'Atlantic/Reykjavik',\n};\n\n/** Zonen mit MEZ/MESZ wie DE/AT/CH/LI — nur dort heißt der Versatz auf Deutsch „MEZ“/„MESZ“. */\nexport const MEZ_ZONEN: ReadonlySet<string> = new Set(['Europe/Vienna', 'Europe/Berlin', 'Europe/Zurich', 'Europe/Vaduz']);\n\n/** Kennt der Browser diese IANA-Zeitzone? */\nexport function zoneGueltig(zone: unknown): zone is string {\n  if (typeof zone !== 'string' || !/^[A-Za-z][A-Za-z0-9_+\\-/]{1,63}$/.test(zone)) return false;\n  try {\n    new Intl.DateTimeFormat('en-US', { timeZone: zone });\n    return true;\n  } catch {\n    return false;\n  }\n}\n\n/**\n * Zeitzone eines Betriebs für Nachweise, Listen und Anzeigen. DE/AT/CH oder ohne Land: nachweisZone, genau wie bisher\n * (eine gespeicherte Zone gilt dort nicht — wie am Server betrieb_zone); Liechtenstein: Vaduz. Sonst die am Betrieb\n * gespeicherte Zone (org.zeitzone, von der App gesetzt), sonst die des Landes, sonst UTC (ausgewiesen, nie still Wien).\n */\nexport function betriebsZone(org: { land?: string | null; zeitzone?: unknown } | null | undefined): string {\n  const land = org?.land;\n  if (!land || land in NACHWEIS_TZ) return nachweisZone(land);\n  if (land === 'LI') return LAND_ZONE.LI;\n  const eigen = org?.zeitzone;\n  if (zoneGueltig(eigen)) return eigen;\n  return LAND_ZONE[land] ?? 'UTC';\n}\n\n/** Name eines Landes für den Zonen-Hinweis: DE/AT/CH aus dem Wörterbuch (wie bisher), andere über Intl in der Sprache. */\nfunction landName(land: string | null | undefined): string | null {\n  if (!land) return null;\n  if (land in LAND_NAME) return LAND_NAME[land as NachweisLand];\n  if (!/^[A-Z]{2}$/.test(land)) return null;\n  try {\n    return new Intl.DisplayNames([gebiet('de-DE')], { type: 'region' }).of(land) ?? null;\n  } catch {\n    return null;\n  }\n}\n"
+        ],
+        [
+          "function versatzText(min: number): string {\n  if (min === 60) return 'MEZ = UTC+1';\n  if (min === 120) return 'MESZ = UTC+2';",
+          "function versatzText(min: number, timeZone: string): string {\n  // „MEZ“/„MESZ“: deutsche Namen der mitteleuropäischen Zeit — nur dort und nur auf Deutsch (Helsinki UTC+2 ist keine MESZ)\n  const mez = sprache() === 'de' && MEZ_ZONEN.has(timeZone);\n  if (min === 60 && mez) return 'MEZ = UTC+1';\n  if (min === 120 && mez) return 'MESZ = UTC+2';"
+        ],
+        [
+          "  const name = land && land in LAND_NAME ? LAND_NAME[land as NachweisLand] : null;\n  const versatz = [...new Set(zeitpunkte.filter(Number.isFinite).map((ms) => versatzText(utcVersatzMin(timeZone, ms))))].filter(Boolean);\n  return `Alle Uhrzeiten in Ortszeit${name ? ` ${name}` : ''} (${timeZone}${versatz.length ? `, ${versatz.join(' bzw. ')}` : ''})`;",
+          "  // Betrieb außerhalb DE/AT/CH ohne Zone (betriebsZone → UTC): so ausweisen, nicht als Ortszeit\n  if (timeZone === 'UTC' && land && !(land in LAND_NAME)) return 'Alle Uhrzeiten in UTC (koordinierte Weltzeit)';\n  const name = landName(land);\n  const versatz = [...new Set(zeitpunkte.filter(Number.isFinite).map((ms) => versatzText(utcVersatzMin(timeZone, ms), timeZone)))].filter(Boolean);\n  return `Alle Uhrzeiten in Ortszeit${name ? ` ${name}` : ''} (${timeZone}${versatz.length ? `, ${versatz.join(sprache() === 'de' ? ' bzw. ' : ' / ')}` : ''})`;"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/GlaetteFruehwarnung.tsx",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(org?.org.land)",
+          "betriebsZone(org?.org)"
+        ],
+        [
+          "import { nachweisZone } from './nachweisZeit';",
+          "import { betriebsZone } from './nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/KundenLinkKarte.tsx",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(org?.org.land)",
+          "betriebsZone(org?.org)"
+        ],
+        [
+          "import { nachweisZone } from './nachweisZeit';",
+          "import { betriebsZone } from './nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/MitteilungsCenter.tsx",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(data.org.land)",
+          "betriebsZone(data.org)"
+        ],
+        [
+          "import { nachweisZone } from './nachweisZeit';",
+          "import { betriebsZone } from './nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/akteDaten.ts",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(org.land)",
+          "betriebsZone(org)"
+        ],
+        [
+          "import { nachweisZone } from './nachweisZeit';",
+          "import { betriebsZone } from './nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/aussendienst/Aussendienst.tsx",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(org.org.land)",
+          "betriebsZone(org.org)"
+        ],
+        [
+          "import { nachweisZone } from '../nachweisZeit';",
+          "import { betriebsZone } from '../nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/aussendienst/StreckeDetail.tsx",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(useOrgOptional()?.data?.org.land)",
+          "betriebsZone(useOrgOptional()?.data?.org)"
+        ],
+        [
+          "import { nachweisZone } from '../nachweisZeit';",
+          "import { betriebsZone } from '../nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/OperationDetail.tsx",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(orgData?.org?.land)",
+          "betriebsZone(orgData?.org)"
+        ],
+        [
+          "import { nachweisZone } from '../nachweisZeit';",
+          "import { betriebsZone } from '../nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Overview.tsx",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(orgCtx.org.land)",
+          "betriebsZone(orgCtx.org)",
+          3
+        ],
+        [
+          "import { nachweisZone } from '../nachweisZeit';",
+          "import { betriebsZone } from '../nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/PropertyDetail.tsx",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(org.org.land)",
+          "betriebsZone(org.org)"
+        ],
+        [
+          "import { nachweisZone } from '../nachweisZeit';",
+          "import { betriebsZone } from '../nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Report.tsx",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(orgCtx.org.land)",
+          "betriebsZone(orgCtx.org)"
+        ],
+        [
+          "import { nachweisZone } from '../nachweisZeit';",
+          "import { betriebsZone } from '../nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/RouteDetail.tsx",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(org?.org.land)",
+          "betriebsZone(org?.org)"
+        ],
+        [
+          "import { nachweisZone } from '../nachweisZeit';",
+          "import { betriebsZone } from '../nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Routes.tsx",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(org?.org?.land)",
+          "betriebsZone(org?.org)"
+        ],
+        [
+          "import { nachweisZone } from '../nachweisZeit';",
+          "import { betriebsZone } from '../nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Rueckblick.tsx",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(orgCtx?.org.land)",
+          "betriebsZone(orgCtx?.org)"
+        ],
+        [
+          "import { nachweisZone } from '../nachweisZeit';",
+          "import { betriebsZone } from '../nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/RunDetail.tsx",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(org?.land)",
+          "betriebsZone(org)"
+        ],
+        [
+          "import { nachweisZone } from '../nachweisZeit';",
+          "import { betriebsZone } from '../nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/SchadenfallAkte.tsx",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(org.land)",
+          "betriebsZone(org)"
+        ],
+        [
+          "import { nachweisZone } from '../nachweisZeit';",
+          "import { betriebsZone } from '../nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/report.ts",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(org.land)",
+          "betriebsZone(org)"
+        ],
+        [
+          "import { nachweisZone, zonenHinweis } from './nachweisZeit';",
+          "import { betriebsZone, zonenHinweis } from './nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/routeReport.ts",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(org.land)",
+          "betriebsZone(org)",
+          4
+        ],
+        [
+          "import { nachweisZone, zonenHinweis } from './nachweisZeit';",
+          "import { betriebsZone, zonenHinweis } from './nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/schadenfallAkte.ts",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(e.org.land)",
+          "betriebsZone(e.org)",
+          3
+        ],
+        [
+          "import { nachweisZone, zonenHinweis } from './nachweisZeit';",
+          "import { betriebsZone, zonenHinweis } from './nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/winterdienstPlan.ts",
+      "grund": "Ausland: Betriebe außerhalb DE/AT/CH — Zone des Betriebs (org.zeitzone, sonst Land, sonst UTC ausgewiesen) statt still Wien; DE/AT/CH wie bisher (nachweisZone(…land) → betriebsZone)",
+      "test": "tests/i18n-ausland.test.mjs [Zone]",
+      "ersetzen": [
+        [
+          "nachweisZone(e.org.land)",
+          "betriebsZone(e.org)"
+        ],
+        [
+          "import { nachweisZone } from './nachweisZeit';",
+          "import { betriebsZone } from './nachweisZeit';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/types.ts",
+      "grund": "Ausland: Rechtlicher Rahmen für Betriebe außerhalb DE/AT/CH wie die App (Recherche-Text des Landes/der Region, sonst neutraler Satz) statt Absturz; DE/AT/CH LEGAL_BASIS wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Recht]",
+      "ersetzen": [
+        [
+          "export const LEGAL_BASIS: Record<Org['land'], string> = {\n  DE: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Verkehrssicherungspflicht (§ 823 BGB); Einzelheiten regeln Landesrecht, Satzung der Gemeinde und Verträge. Maßgeblich ist der Einzelfall.',\n  AT: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Für Gehsteige und Gehwege im Ortsgebiet gilt § 93 StVO (6–22 Uhr, Einschränkung durch Verordnung möglich); für andere Flächen Vertrag bzw. § 1319a ABGB. Maßgeblich ist der Einzelfall.',\n  CH: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Werkeigentümerhaftung (Art. 58 OR) bzw. Art. 41 OR, kantonale und kommunale Vorschriften, Verträge. Maßgeblich ist der Einzelfall.',\n};\n",
+          "export const LEGAL_BASIS: Record<Org['land'], string> = {\n  DE: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Verkehrssicherungspflicht (§ 823 BGB); Einzelheiten regeln Landesrecht, Satzung der Gemeinde und Verträge. Maßgeblich ist der Einzelfall.',\n  AT: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Für Gehsteige und Gehwege im Ortsgebiet gilt § 93 StVO (6–22 Uhr, Einschränkung durch Verordnung möglich); für andere Flächen Vertrag bzw. § 1319a ABGB. Maßgeblich ist der Einzelfall.',\n  CH: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Werkeigentümerhaftung (Art. 58 OR) bzw. Art. 41 OR, kantonale und kommunale Vorschriften, Verträge. Maßgeblich ist der Einzelfall.',\n};\n\n/**\n * Rechtlicher Rahmen im Nachweis (wie die App, pdf/report.ts rechtsBasis): Gebiet = Land des Betriebs (DE/AT/CH, wie\n * bisher) bzw. Land/Region des Orts (Objekt, erster Punkt der Fahrt). DE/AT/CH ohne eigenen Text in der Sprache →\n * LEGAL_BASIS, genau wie bisher; sonst „Rechtlicher Rahmen (…):“ + der Text der Recherche (Kopie der App in\n * rechtBetrieb.ts/appRecht) bzw. der neutrale Satz. Nie erfundenes Recht.\n */\nexport function rechtsBasis(land: string | null | undefined, ort?: RechtOrt): string {\n  const gebiet = rechtsGebietFuer(String(land ?? '').toUpperCase(), ort);\n  const text = rechtTextFuer(gebiet, sprache());\n  if (text === null && (gebiet === 'DE' || gebiet === 'AT' || gebiet === 'CH')) return LEGAL_BASIS[gebiet];\n  return ['Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft):', text ?? ''].join(' ');\n}\n"
+        ],
+        [
+          "import type { Org } from '../lib/orgApi';",
+          "import type { Org } from '../lib/orgApi';\nimport { sprache } from '../i18n/index.ts';\nimport { rechtsGebietFuer, rechtTextFuer, type RechtOrt } from './rechtBetrieb';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/report.ts",
+      "grund": "Ausland: Rechtlicher Rahmen über rechtsBasis (Land/Region des Objekts)",
+      "test": "tests/i18n-ausland.test.mjs [Recht]",
+      "ersetzen": [
+        [
+          "  LEGAL_BASIS,\n",
+          "  rechtsBasis,\n"
+        ],
+        [
+          "<div class=\"legal\">${esc(LEGAL_BASIS[org.land])}</div>",
+          "<div class=\"legal\">${esc(rechtsBasis(org.land, property))}</div>"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/routeReport.ts",
+      "grund": "Ausland: Rechtlicher Rahmen über rechtsBasis (Land/Region am Anfang der Fahrt bzw. Strecke, wie die App)",
+      "test": "tests/i18n-ausland.test.mjs [Recht]",
+      "ersetzen": [
+        [
+          "import { ACTION_LABELS, LEGAL_BASIS, PRUEF_SEITE, zustandText } from './types';",
+          "import { ACTION_LABELS, PRUEF_SEITE, rechtsBasis, zustandText } from './types';\nimport { ersterOrt } from './rechtBetrieb';"
+        ],
+        [
+          "  </div>\n  <div class=\"legal\">${esc(LEGAL_BASIS[org.land])}</div>\n  ${run.photo_urls",
+          "  </div>\n  <div class=\"legal\">${esc(rechtsBasis(org.land, ersterOrt(...(Array.isArray(run.track) ? run.track : []), plan)))}</div>\n  ${run.photo_urls"
+        ],
+        [
+          "!!vorlageTeile) : ''}\n  <div class=\"legal\">${esc(LEGAL_BASIS[org.land])}</div>",
+          "!!vorlageTeile) : ''}\n  <div class=\"legal\">${esc(rechtsBasis(org.land, ersterOrt(route.path)))}</div>"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/schadenfallAkte.ts",
+      "grund": "Ausland: Rechtlicher Rahmen über rechtsBasis (Land/Region des Objekts)",
+      "test": "tests/i18n-ausland.test.mjs [Recht]",
+      "ersetzen": [
+        [
+          "import { ACTION_LABELS, LEGAL_BASIS, type OperationAction,",
+          "import { ACTION_LABELS, rechtsBasis, type OperationAction,"
+        ],
+        [
+          "<div class=\"legal\">${esc(LEGAL_BASIS[e.org.land])}</div>",
+          "<div class=\"legal\">${esc(rechtsBasis(e.org.land, 'lat' in e.objekt ? e.objekt : null))}</div>"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/winterdienstPlan.ts",
+      "grund": "Ausland: Rechtlicher Rahmen über rechtsBasis (Land/Provinz des Betriebs)",
+      "test": "tests/i18n-ausland.test.mjs [Recht]",
+      "ersetzen": [
+        [
+          "import { LEGAL_BASIS, type Property } from './types';",
+          "import { rechtsBasis, type Property } from './types';"
+        ],
+        [
+          "<div class=\"legal\">${esc(LEGAL_BASIS[e.org.land])}</div>",
+          "<div class=\"legal\">${esc(rechtsBasis(e.org.land, null))}</div>"
+        ]
+      ]
+    },
+    {
+      "datei": "src/lib/format.ts",
+      "grund": "Ausland: Uhrzeit in anderen Sprachen nach dem Gebietsschema (USA/Kanada 12 h, Deutsch wie bisher 24 h); „UTC“ hinter der Uhrzeit, wenn die Zone nur angenommen ist",
+      "test": "tests/i18n-ausland.test.mjs [Uhr]",
+      "ersetzen": [
+        [
+          "// App-neutrale Formatierungs-Helfer (keine Domain-Imports).\n",
+          "// App-neutrale Formatierungs-Helfer (keine Domain-Imports).\nimport { sprache } from '../i18n/index.ts';\n\n/** 24-Stunden-Uhr fest auf Deutsch (wie bisher); andere Sprachen nach dem Gebietsschema (en-US: 12 h) */\nconst uhr24 = (): Intl.DateTimeFormatOptions => (sprache() === 'de' ? { hourCycle: 'h23' } : {});\n/** Zone nur angenommen (UTC: Betrieb außerhalb DE/AT/CH ohne Zeitzone) → Kürzel hinter der Uhrzeit */\nconst zonenKuerzel = (timeZone?: string): string => (timeZone === 'UTC' ? ' UTC' : '');\n"
+        ],
+        [
+          ": new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...tz });",
+          ": new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', ...uhr24(), ...tz });"
+        ],
+        [
+          "  return `${fmtFuer('datum', timeZone).format(d)}, ${fmtFuer('zeit', timeZone).format(d)} Uhr`;",
+          "  return `${fmtFuer('datum', timeZone).format(d)}, ${fmtFuer('zeit', timeZone).format(d)} Uhr` + zonenKuerzel(timeZone);"
+        ],
+        [
+          "  return `${fmtFuer('zeit', timeZone).format(new Date(iso))} Uhr`;",
+          "  return `${fmtFuer('zeit', timeZone).format(new Date(iso))} Uhr` + zonenKuerzel(timeZone);"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/fahrtZeit.ts",
+      "grund": "Ausland: Uhrzeit in anderen Sprachen nach dem Gebietsschema (12 h in USA/Kanada); „UTC“ hinter der Spanne, wenn die Zone nur angenommen ist",
+      "test": "tests/i18n-ausland.test.mjs [Uhr]",
+      "ersetzen": [
+        [
+          "f = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...(timeZone ? { timeZone } : {}) });",
+          "f = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', ...(sprache() === 'de' ? { hourCycle: 'h23' as const } : {}), ...(timeZone ? { timeZone } : {}) });"
+        ],
+        [
+          "export function fmtSpanne(von: number, bis: number, timeZone?: string): string {",
+          "export function fmtSpanne(von: number, bis: number, timeZone?: string): string {\n  // Zone nur angenommen (UTC: Betrieb außerhalb DE/AT/CH ohne Zeitzone) → Kürzel dahinter\n  return spanneOhneKuerzel(von, bis, timeZone) + (timeZone === 'UTC' ? ' UTC' : '');\n}\nfunction spanneOhneKuerzel(von: number, bis: number, timeZone?: string): string {"
+        ],
+        [
+          "import type { GapGrund, LatLng, Track } from './routes';",
+          "import { sprache } from '../i18n/index.ts';\nimport type { GapGrund, LatLng, Track } from './routes';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/heuteNachtDaten.ts",
+      "grund": "Ausland: Uhrzeit in anderen Sprachen nach dem Gebietsschema (12 h in USA/Kanada), Deutsch wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Uhr]",
+      "ersetzen": [
+        [
+          "  return fmt(tz, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, 'hm').format(new Date(ms));",
+          "  return fmt(tz, { hour: '2-digit', minute: '2-digit', ...(sprache() === 'de' ? { hourCycle: 'h23' as const } : {}) }, sprache() === 'de' ? 'hm' : 'hm-ort').format(new Date(ms));"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/exportLists.ts",
+      "grund": "Ausland: Excel/CSV in der Zone des Betriebs (DE/AT/CH wie bisher Europe/Berlin), Zeit-Hinweis nennt sie",
+      "test": "tests/i18n-ausland.test.mjs [Excel]",
+      "ersetzen": [
+        [
+          "export const EXPORT_TZ = 'Europe/Berlin';\n",
+          "export const EXPORT_TZ = 'Europe/Berlin';\n\n/** Zone der Listen: DE/AT/CH und ohne Land wie bisher Europe/Berlin; sonst die des Betriebs (wie die Nachweise, ggf. UTC). */\nexport function exportZone(org: { land?: string | null; zeitzone?: unknown } | null | undefined): string {\n  const land = org?.land;\n  return !land || land === 'DE' || land === 'AT' || land === 'CH' ? EXPORT_TZ : betriebsZone(org);\n}\n\n/** Zeit-Hinweis im Info-Blatt: DE/AT/CH der bisherige Satz; sonst die Zone des Betriebs (UTC ausgewiesen) + Dauer-Satz. */\nfunction zeitHinweis(bisher: string, dauer: string, zone: string): string {\n  if (zone === EXPORT_TZ) return bisher;\n  return [zone === 'UTC' ? 'Alle Zeiten in UTC (koordinierte Weltzeit).' : `Alle Zeiten in Ortszeit (${zone}).`, dauer].join(' ');\n}\nconst DAUER_NOTE = 'Dauer = Ende − Beginn in Stunden, auf 2 Stellen gerundet; Einträge ohne Ende zählen ohne Stunden.';\nconst OP_DAUER_NOTE = 'Dauer = Ende − Beginn: in Stunden auf 2 Stellen und in ganzen Minuten gerundet; Einträge ohne Ende zählen ohne Stunden.';\n"
+        ],
+        [
+          "function endCell(start: string, end: string | null | undefined): XlsxValue | XlsxCell {\n  if (!end) return null;\n  return excelSerial(start, EXPORT_TZ, true) === excelSerial(end, EXPORT_TZ, true) ? end : { v: end, kind: 'datetime' };",
+          "function endCell(start: string, end: string | null | undefined, zone: string = EXPORT_TZ): XlsxValue | XlsxCell {\n  if (!end) return null;\n  return excelSerial(start, zone, true) === excelSerial(end, zone, true) ? end : { v: end, kind: 'datetime' };"
+        ],
+        [
+          "      endCell(op.started_at, op.ended_at),",
+          "      endCell(op.started_at, op.ended_at, exportZone(input.org)),"
+        ],
+        [
+          "    endCell(r.started_at, r.ended_at),",
+          "    endCell(r.started_at, r.ended_at, exportZone(input.org)),"
+        ],
+        [
+          "      ['Zeiten', OP_TIME_NOTE],",
+          "      ['Zeiten', zeitHinweis(OP_TIME_NOTE, OP_DAUER_NOTE, exportZone(input.org))],"
+        ],
+        [
+          "      ['Zeiten', TIME_NOTE],",
+          "      ['Zeiten', zeitHinweis(TIME_NOTE, DAUER_NOTE, exportZone(input.org))],"
+        ],
+        [
+          "  return sheetToCsv(operationSheets(input)[0], { timeZone: EXPORT_TZ });",
+          "  return sheetToCsv(operationSheets(input)[0], { timeZone: exportZone(input.org) });"
+        ],
+        [
+          "import { excelSerial, type XlsxCell, type XlsxSheet, type XlsxValue } from '../lib/xlsx';",
+          "import { betriebsZone } from './nachweisZeit';\nimport { excelSerial, type XlsxCell, type XlsxSheet, type XlsxValue } from '../lib/xlsx';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/exportActions.ts",
+      "grund": "Ausland: Excel-Datei in der Zone des Betriebs (Standard wie bisher Europe/Berlin)",
+      "test": "tests/i18n-ausland.test.mjs [Excel]",
+      "ersetzen": [
+        [
+          "export function saveSheets(fileName: string, title: string, sheets: XlsxSheet[]): Promise<void> {\n  return downloadXlsx(fileName, sheets, { title, creator: 'Dexware WinterDex', timeZone: EXPORT_TZ });",
+          "export function saveSheets(fileName: string, title: string, sheets: XlsxSheet[], zone: string = EXPORT_TZ): Promise<void> {\n  return downloadXlsx(fileName, sheets, { title, creator: 'Dexware WinterDex', timeZone: zone });"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Operations.tsx",
+      "grund": "Ausland: Excel-Datei in der Zone des Betriebs",
+      "test": "tests/i18n-ausland.test.mjs [Excel]",
+      "ersetzen": [
+        [
+          "operationSheets(input));",
+          "operationSheets(input), exportZone(input.org));"
+        ],
+        [
+          "import { operationCsv, operationSheets, periodLabel, type OperationExportInput } from '../exportLists';",
+          "import { operationCsv, operationSheets, periodLabel, type OperationExportInput, exportZone } from '../exportLists';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Properties.tsx",
+      "grund": "Ausland: Excel-Datei in der Zone des Betriebs",
+      "test": "tests/i18n-ausland.test.mjs [Excel]",
+      "ersetzen": [
+        [
+          "propertySheets(org.org, properties));",
+          "propertySheets(org.org, properties), exportZone(org.org));"
+        ],
+        [
+          "import { propertySheets } from '../exportLists';",
+          "import { propertySheets, exportZone } from '../exportLists';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/RouteDetail.tsx",
+      "grund": "Ausland: Excel-Datei in der Zone des Betriebs",
+      "test": "tests/i18n-ausland.test.mjs [Excel]",
+      "ersetzen": [
+        [
+          "      runSheets({ org: org.org, runs, period, filterLabel: route.name, wetter }),\n    );",
+          "      runSheets({ org: org.org, runs, period, filterLabel: route.name, wetter }),\n      exportZone(org.org),\n    );"
+        ],
+        [
+          "import { periodLabel, runSheets } from '../exportLists';",
+          "import { periodLabel, runSheets, exportZone } from '../exportLists';"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Routes.tsx",
+      "grund": "Ausland: Excel-Datei in der Zone des Betriebs",
+      "test": "tests/i18n-ausland.test.mjs [Excel]",
+      "ersetzen": [
+        [
+          "      runSheets({ org: org.org, runs, period, filterLabel, wetter }),\n    );",
+          "      runSheets({ org: org.org, runs, period, filterLabel, wetter }),\n      exportZone(org.org),\n    );"
+        ],
+        [
+          "import { periodLabel, runSheets } from '../exportLists';",
+          "import { periodLabel, runSheets, exportZone } from '../exportLists';"
         ]
       ]
     }

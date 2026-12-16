@@ -10,13 +10,13 @@ import { ExcelButton } from '../../components/ExcelButton';
 import { ExportNotice } from '../../lib/xlsx';
 import { ActionBadge, LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { checkPeriod, requirePro, saveSheets } from '../exportActions';
-import { periodLabel, runSheets } from '../exportLists';
+import { periodLabel, runSheets, exportZone } from '../exportLists';
 import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { CoverageBadge } from '../RouteSketch';
 import { fetchRecentRuns, fetchRoutes, fetchRunAbschnitte, fetchRuns, fetchTourLaeufe, fmtDistance, mitStrassenliste, RUNS_LIST_LIMIT, fmtPct, localDay, ROUTES_MISSING, type Route, type RunMeta } from '../routes';
 import { laufText, nachweisZahlen, strassenWort } from '../strassenTour';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/wd-pages.ts';
 
@@ -59,7 +59,7 @@ export function Routes() {
   const laeufe = useAsync(() => fetchTourLaeufe(client, org?.org?.id), [client, org?.org?.id]);
   // Live: neue Fahrten erscheinen ohne Neuladen (alle 30 s + beim Zurückwechseln in den Tab).
   useLiveRefresh([base.refresh, runsState.refresh, laeufe.refresh]);
-  const tz = nachweisZone(org?.org?.land);
+  const tz = betriebsZone(org?.org);
   /** Excel-Liste der Fahrten im Filter — vollständig (auch über 500), Summen je Strecke, Stornos getrennt. */
   async function exportExcel(routes: Route[]) {
     if (!org) throw new Error($t('wd.pages.Routes.betriebNichtGeladen'));
@@ -80,6 +80,7 @@ export function Routes() {
       $t('wd.pages.Routes.winterdexFahrtenBis', { w: one ? `${one}_` : routeId === FREE ? $t('wd.pages.Routes.frei') : '', from: period.from, to: period.to }),
       $t('wd.pages.Routes.winterdexFahrtenliste', { periodLabel: periodLabel(period) }),
       runSheets({ org: org.org, runs, period, filterLabel, wetter }),
+      exportZone(org.org),
     );
   }
 

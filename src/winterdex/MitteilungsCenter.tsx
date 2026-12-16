@@ -31,7 +31,7 @@ import {
 } from 'lucide-react';
 import { useAppAuth, useAppAuthOptional } from '../auth/AppAuthContext';
 import { useOrg, useOrgOptional } from '../components/OrgContext';
-import { nachweisZone } from './nachweisZeit';
+import { betriebsZone } from './nachweisZeit';
 import { MtKontext, useMitteilungen, useMitteilungenLaden, type MtStand } from './mitteilungenKontext';
 import {
   artSymbol,
@@ -67,7 +67,7 @@ export function MitteilungenProvider({ base, children }: { base: string; childre
   const { data } = useOrg();
   if (!data) return <>{children}</>;
   return (
-    <MitteilungenLaden client={client} orgId={data.org.id} tz={nachweisZone(data.org.land)} base={base}>
+    <MitteilungenLaden client={client} orgId={data.org.id} tz={betriebsZone(data.org)} base={base}>
       {children}
     </MitteilungenLaden>
   );

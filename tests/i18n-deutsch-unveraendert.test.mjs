@@ -53,7 +53,7 @@ console.log(`\n[0] Handänderungen am Ausgangsstand: ${HAND.length} in ${handDat
       console.log('   ', e.message.split('\n')[0]);
     }
   }
-  check('jeder Ausschnitt genau einmal im Ausgangsstand', ok1);
+  check('jeder Ausschnitt genau einmal (bzw. genau n-mal) im Ausgangsstand', ok1);
   const fehlen = handDateien(HAND).filter((d) => !manifest.dateien.includes(d) && !(manifest.vonHand ?? []).includes(d));
   check('jede geänderte Datei wird geprüft (umgebaut oder vonHand)', fehlen.length === 0, fehlen);
 }

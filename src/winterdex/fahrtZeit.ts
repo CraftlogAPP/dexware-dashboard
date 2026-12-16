@@ -9,6 +9,7 @@
 // nutzen dieselben Werte. Einmal je Fahrt vorbereiten (fahrtDaten), danach sind alle Abfragen billig:
 // Position zu einer Uhrzeit = Binärsuche, nächster Punkt = Raster-Suche. Getestet: tests/fahrt-zeit.test.mjs.
 
+import { sprache } from '../i18n/index.ts';
 import type { GapGrund, LatLng, Track } from './routes';
 import { $t, $gebiet } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
@@ -138,7 +139,7 @@ export function fmtUhr(ms: number, timeZone?: string): string {
   const k = `${loc}|${timeZone ?? ''}`;
   let f = uhrFmt.get(k);
   if (!f) {
-    f = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...(timeZone ? { timeZone } : {}) });
+    f = new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', ...(sprache() === 'de' ? { hourCycle: 'h23' as const } : {}), ...(timeZone ? { timeZone } : {}) });
     uhrFmt.set(k, f);
   }
   return f.format(new Date(ms));
@@ -149,6 +150,10 @@ export function fmtUhr(ms: number, timeZone?: string): string {
  * derselben Minute: „05:10 (46 s)“ statt „05:10–05:10“ (sah aus wie ein Rechenfehler; Tagescheck 26.11.2026).
  */
 export function fmtSpanne(von: number, bis: number, timeZone?: string): string {
+  // Zone nur angenommen (UTC: Betrieb außerhalb DE/AT/CH ohne Zeitzone) → Kürzel dahinter
+  return spanneOhneKuerzel(von, bis, timeZone) + (timeZone === 'UTC' ? ' UTC' : '');
+}
+function spanneOhneKuerzel(von: number, bis: number, timeZone?: string): string {
   const a = fmtUhr(von, timeZone);
   const b = fmtUhr(bis, timeZone);
   if (a !== b) return `${a}–${b}`;

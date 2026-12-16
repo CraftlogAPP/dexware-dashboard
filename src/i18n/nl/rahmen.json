@@ -80,7 +80,7 @@
  "rahmen.lib.einzelKasse.pro": "Pro",
  "rahmen.lib.einzelKasse.team": "Team",
  "rahmen.lib.format.uhr": "{{format}}, {{format2}}",
- "rahmen.lib.format.uhr2": "{{format}} uur",
+ "rahmen.lib.format.uhr2": "{{format}}",
  "rahmen.lib.gutschein.hausbetreuungGruenpflegeReinigun": "Objectbeheer, groenonderhoud, schoonmaak",
  "rahmen.lib.gutschein.spielplaetzeKontrollieren": "Speeltoestellen keuren",
  "rahmen.lib.gutschein.sichtFunktionsUndJahreskontrolle": "Visuele, operationele en jaarlijkse inspectie volgens EN 1176-7, punt voor punt, inspectieverslag als PDF.",

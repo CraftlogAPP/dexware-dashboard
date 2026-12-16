@@ -23,7 +23,7 @@ import { cancelRun, fetchRun, fmtDistance, fmtDuration, fmtTimeSpan, type Run } 
 import { nachweisZahlen, nachweisZeilen, STATUS_ZEICHEN, strassenWort, uhrIn } from '../strassenTour';
 import { fetchStrassen, STRASSEN_PDF_HINWEIS, strassenFrisch, strassenOffen, type StrassenStand } from '../strassen';
 import { useStrassenNachladen } from '../strassenNachladen';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
 import { WetterVerlauf } from '../WetterZeitleiste';
 import { useWetterNachladen } from '../wetterNachladen';
 import type { WetterInfo } from '../wetterBeleg';
@@ -103,7 +103,7 @@ export function RunView({
   const [frisch, setFrisch] = useState<{ id: string; stand: StrassenStand } | null>(null);
   const strAnzeige = frisch?.id === run.id && (frisch.stand.status !== 'in_arbeit' || !strassen) ? frisch.stand : strassen;
   // Uhrzeiten IMMER in der Zone des Betriebs (Land), nie in der des Geräts (Tagescheck 26.11.2026, Fund 31)
-  const tz = nachweisZone(org?.land);
+  const tz = betriebsZone(org);
   // „Unterbrechungen der Aufzeichnung“ mit denselben Grenzen wie die Zeitleiste (Fund 16, wie App + PDF)
   const gaps = useMemo(() => {
     let F = null;

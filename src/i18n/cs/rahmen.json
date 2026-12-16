@@ -80,7 +80,7 @@
  "rahmen.lib.einzelKasse.pro": "Pro",
  "rahmen.lib.einzelKasse.team": "Tým",
  "rahmen.lib.format.uhr": "{{format}}, {{format2}}",
- "rahmen.lib.format.uhr2": "{{format}}:00",
+ "rahmen.lib.format.uhr2": "{{format}}",
  "rahmen.lib.gutschein.hausbetreuungGruenpflegeReinigun": "Správa objektů, zeleň, úklid",
  "rahmen.lib.gutschein.spielplaetzeKontrollieren": "Kontrola dětských hřišť",
  "rahmen.lib.gutschein.sichtFunktionsUndJahreskontrolle": "Vizuální, provozní a roční kontrola podle EN 1176-7, prvek po prvku, kontrolní kniha jako PDF.",

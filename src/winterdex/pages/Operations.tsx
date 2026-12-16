@@ -10,7 +10,7 @@ import { addOperation, ausfuehrungSpalte, cancelOperation, fetchOperations, fetc
 import { ExcelButton } from '../../components/ExcelButton';
 import { ExportNotice } from '../../lib/xlsx';
 import { checkPeriod, requirePro, saveCsv, saveSheets } from '../exportActions';
-import { operationCsv, operationSheets, periodLabel, type OperationExportInput } from '../exportLists';
+import { operationCsv, operationSheets, periodLabel, type OperationExportInput, exportZone } from '../exportLists';
 import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
 import { ActionBadge, LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import {
@@ -124,7 +124,7 @@ export function Operations() {
   /** Excel-Liste zum Abrechnen: Einzelliste, Summen je Objekt (Objekteinsätze, Stunden je Maßnahme, Hand/Gerät/Fahrzeug), je Mitarbeiter, Streumittel, Stornos getrennt. */
   async function exportExcel() {
     const { input, name } = await exportDaten();
-    await saveSheets(name, $t('wd.pages.Operations.winterdexEinsatzliste', { periodLabel: periodLabel(input.period) }), operationSheets(input));
+    await saveSheets(name, $t('wd.pages.Operations.winterdexEinsatzliste', { periodLabel: periodLabel(input.period) }), operationSheets(input), exportZone(input.org));
   }
 
   /** Dieselbe Einzelliste als CSV (Semikolon, Dezimalkomma, UTF-8) — für Lohn- und Rechnungsprogramme. */

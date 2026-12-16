@@ -10,7 +10,7 @@ import { addMonthsLocalISO, fmtDate, parseLocalDate, todayLocalISO, toInputDate 
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { buildReportHtml } from '../report';
 import { ladeKeinEinsatz, lageZeilenAus } from '../keinEinsatz';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
 import { fetchOrgPro, withWatermark } from '../pro';
 import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
 import type { Property } from '../types';
@@ -71,7 +71,7 @@ export function Report() {
         const wetter = wetterMap(await ladeWetterMitFrist(client, 'operation', ops.map((o) => o.id)));
         return imBericht(orgCtx.org, () => {
           const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;
-          const lagen = lageZeilenAus(lage, property.id, nachweisZone(orgCtx.org.land));
+          const lagen = lageZeilenAus(lage, property.id, betriebsZone(orgCtx.org));
           return withWatermark(buildReportHtml(orgCtx.org, property, ops, periodLabel, wetter, lagen), pro);
         });
       });

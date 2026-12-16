@@ -7,7 +7,8 @@
 //  - t() gibt auf Deutsch GENAU den bisherigen Text zurück; Platzhalter werden wie in einem Template-Literal eingesetzt
 //    (String(wert), auch null/undefined) — `Noch ${n} Tage` und t('…', { n }) ergeben dasselbe.
 //  - tDe() = immer Deutsch: für alles, was gespeichert wird (Datenbank-Werte bleiben sprachneutral = deutscher Wortlaut).
-//  - gebiet('de-DE') = Gebietsschema für Datum/Zahl: auf Deutsch genau das übergebene, sonst das der Sprache.
+//  - gebiet('de-DE') = Gebietsschema für Datum/Zahl: auf Deutsch genau das übergebene, sonst das der Sprache — in einem
+//    Nachweis (mitRegion, src/i18n/bericht.ts) das der Sprache im Land des Betriebs (en-US, en-CA, fr-CA, sv-FI …).
 //
 // SPRACHE: steht pro Seitenaufruf fest (src/i18n/wahl.ts, Entscheidung im Inline-Skript von index.html vor dem App-Code;
 // das Wörterbuch einer anderen Sprache lädt dort als Skript). Ohne Wörterbuch (z. B. offline nicht abgelegt) → Deutsch.
@@ -173,8 +174,44 @@ export function tDe(key: string, werte?: Readonly<Record<string, unknown>>): str
 }
 
 /** Gebietsschema für toLocale…/Intl: auf Deutsch genau das bisherige („de-DE“, „de-AT“), sonst das der Sprache. */
+/** Englisch-Varianten mit eigenen Formaten (wie die App, i18n/format.ts EN_REGIONEN); andere Länder → britisches Englisch */
+const EN_REGIONEN: ReadonlySet<string> = new Set(['US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'ZA', 'IN', 'SG']);
+
+/** Land des Betriebs während eines Nachweises (mitRegion) — Formate wie im Land des Betriebs, nicht wie im Browser */
+let region: string | null = null;
+
+/** Kennt Intl dieses Gebietsschema selbst (fr-CA ja; fr-AT nein — dann das übliche der Sprache)? */
+function intlKennt(tag: string): boolean {
+  try {
+    return new Intl.DateTimeFormat(tag).resolvedOptions().locale === tag;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `baue` mit den Formaten des Landes `land` (Nachweise für Kunden: wie die App, Datum/12-24 h nach dem Land des Betriebs).
+ * Deutsch bleibt unverändert (gebiet gibt dort immer das übergebene zurück). Synchron wie inSprache.
+ */
+export function mitRegion<T>(land: string | null | undefined, baue: () => T): T extends PromiseLike<unknown> ? never : T {
+  type R = T extends PromiseLike<unknown> ? never : T;
+  const r = typeof land === 'string' && /^[A-Za-z]{2}$/.test(land) ? land.toUpperCase() : null;
+  const alt = region;
+  region = r;
+  try {
+    return baue() as R;
+  } finally {
+    region = alt;
+  }
+}
+
 export function gebiet(deutsch: string): string {
   if (aktiv === 'de') return deutsch;
+  if (region) {
+    if (aktiv === 'en') return EN_REGIONEN.has(region) ? `en-${region}` : 'en-GB';
+    const tag = `${aktiv}-${region}`;
+    return intlKennt(tag) ? tag : GEBIET[aktiv];
+  }
   const nav = typeof navigator !== 'undefined' && typeof navigator.language === 'string' ? navigator.language : '';
   return nav && nav.toLowerCase().split('-')[0] === aktiv ? nav : GEBIET[aktiv];
 }

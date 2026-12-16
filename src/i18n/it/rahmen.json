@@ -80,7 +80,7 @@
  "rahmen.lib.einzelKasse.pro": "Pro",
  "rahmen.lib.einzelKasse.team": "Team",
  "rahmen.lib.format.uhr": "{{format}}, ore {{format2}}",
- "rahmen.lib.format.uhr2": "{{format}}:00",
+ "rahmen.lib.format.uhr2": "{{format}}",
  "rahmen.lib.gutschein.hausbetreuungGruenpflegeReinigun": "Custodia immobili, verde, pulizie",
  "rahmen.lib.gutschein.spielplaetzeKontrollieren": "Controllo parchi gioco",
  "rahmen.lib.gutschein.sichtFunktionsUndJahreskontrolle": "Controllo visivo, funzionale e annuale secondo EN 1176-7, attrezzatura per attrezzatura, registro dei controlli in PDF.",

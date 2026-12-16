@@ -19,7 +19,7 @@ import { NeuHinweis } from '../MitteilungsCenter';
 import { NeuWeckerHinweis } from '../NeuWeckerHinweis';
 import { KARTE_ANKER, weckerFrei } from '../mitteilungenDaten';
 import { useMitteilungen } from '../mitteilungenKontext';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
 import type { Operation, Property } from '../types';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/wd-pages.ts';
@@ -80,7 +80,7 @@ export function Overview() {
         <MorgenKopf
           client={client}
           orgId={orgCtx.org.id}
-          tz={nachweisZone(orgCtx.org.land)}
+          tz={betriebsZone(orgCtx.org)}
           rolle={orgCtx.role}
           objekte={state.data ? state.data.properties.filter((p) => p.active) : null}
           ops={state.data?.meta}
@@ -89,7 +89,7 @@ export function Overview() {
         />
       )}
       {/* Monatsrückblick „Dein November“ — nur vom 1. bis 7. des Folgemonats, nur Inhaber/Verwalter */}
-      {orgCtx && chef && <RueckblickHinweis client={client} orgId={orgCtx.org.id} tz={nachweisZone(orgCtx.org.land)} rolle={orgCtx.role} />}
+      {orgCtx && chef && <RueckblickHinweis client={client} orgId={orgCtx.org.id} tz={betriebsZone(orgCtx.org)} rolle={orgCtx.role} />}
       {/* EINMAL „Neu: Einsatz-Wecker und „Wecken bei““ — nur Inhaber/Verwalter, erst nach dem Hinweis „Neu: Heute Nacht“ */}
       {orgCtx && chef && <NeuWeckerHinweis team="team" />}
       {/* Wetter-Guide: Karte „Heute Nacht“ über den Kennzahlen — nur wenn der Server sie für den Betrieb freigibt;
@@ -100,7 +100,7 @@ export function Overview() {
           orgId={orgCtx.org.id}
           land={orgCtx.org.land}
           rolle={orgCtx.role}
-          tz={nachweisZone(orgCtx.org.land)}
+          tz={betriebsZone(orgCtx.org)}
           ops={state.data?.meta}
           links={{ objekte: 'objekte', team: 'team', abo: 'abo', mitteilungen: mt?.da ? 'mitteilungen' : null }}
           aufklappen={zurKarte}

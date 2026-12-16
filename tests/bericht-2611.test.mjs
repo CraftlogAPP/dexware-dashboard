@@ -239,9 +239,9 @@ console.log('\n[31] Uhrzeiten in der Zone des Betriebs (Gerät hier auf UTC)');
   const buch = RR.buildRouteLogHtml({ ...orgAT, land: 'DE' }, { id: 'r', name: 'Runde', path: null, length_m: 1000 }, [D.demoRun('demo-frei')], 'Nov.');
   check('Fahrtenbuch: Zone des Betriebs (DE → Berlin) + Hinweis', buch.includes('24.11.2026<br>06:12–') && buch.includes('Ortszeit Deutschland (Europe/Berlin'));
   const rd = lies('src/winterdex/pages/RunDetail.tsx');
-  check('Fahrt-Detail: Zone an Karte, Kopf, Warnkasten, PDF', /const tz = nachweisZone\(org\?\.land\)/.test(rd) && /timeZone=\{tz\}/.test(rd) && /fmtTimeSpan\(a, b, tz\)/.test(rd) && /buildRunHtmlMitKarte\(org, run, str, \{ timeZone: tz(, wetter)? \}\)/.test(rd));
+  check('Fahrt-Detail: Zone an Karte, Kopf, Warnkasten, PDF', /const tz = betriebsZone\(org\)/.test(rd) && /timeZone=\{tz\}/.test(rd) && /fmtTimeSpan\(a, b, tz\)/.test(rd) && /buildRunHtmlMitKarte\(org, run, str, \{ timeZone: tz(, wetter)? \}\)/.test(rd));
   for (const f of ['src/winterdex/pages/RouteDetail.tsx', 'src/winterdex/aussendienst/StreckeDetail.tsx'])
-    check(`${path.basename(f)}: Karte mit Zone des Betriebs`, /timeZone=\{tz\}/.test(lies(f)) && /nachweisZone\(/.test(lies(f)));
+    check(`${path.basename(f)}: Karte mit Zone des Betriebs`, /timeZone=\{tz\}/.test(lies(f)) && /betriebsZone\(/.test(lies(f)));
   const fk = lies('src/winterdex/FahrtKarte.tsx');
   check('Karte: Tooltips mit Zone', /infoZuPunkt\(F, i, zeitAn, timeZone\)/.test(fk) && !/fmtUhr\(/.test(fk));
   const fa = lies('src/winterdex/FahrtAnsicht.tsx');
@@ -334,7 +334,7 @@ console.log('\n[31b] Objekt-Einsatz-Nachweis ebenfalls in der Zone des Betriebs 
   check('Gerät auf UTC: Einsatz 06:10–06:40 (Wien), GPS 06:10, Eingang 06:41 — nicht 05:10', /06:10/.test(html) && /06:40/.test(html) && /06:41/.test(html) && !/05:10/.test(html) && !/05:40/.test(html));
   check('Zone im Kopf genannt', /Alle Uhrzeiten in Ortszeit Österreich \(Europe\/Vienna/.test(html));
   const od = lies('src/winterdex/pages/OperationDetail.tsx');
-  check('Einsatz-Detail: alle Uhrzeiten mit tz (nachweisZone)', /nachweisZone\(orgData\?\.org\?\.land\)/.test(od) && !/fmt(DateTime|Time)\(op\.[a-z_]+\)/.test(od));
+  check('Einsatz-Detail: alle Uhrzeiten mit tz (betriebsZone)', /betriebsZone\(orgData\?\.org\)/.test(od) && !/fmt(DateTime|Time)\(op\.[a-z_]+\)/.test(od));
   check('Ganzjahres-Nachweis (ohne Zone) unverändert aufrufbar', typeof WR.einsatzTabelle([op]) === 'string');
 }
 

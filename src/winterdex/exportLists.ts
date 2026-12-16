@@ -18,6 +18,7 @@
 //     Einheiten, g/m² nie summiert, nicht lesbare Mengen gezählt, streumenge.ts) und „Streumittel gesamt“ im Info-Blatt
 // Die Einzelliste gibt es auch als CSV (operationCsv).
 
+import { betriebsZone } from './nachweisZeit';
 import { excelSerial, type XlsxCell, type XlsxSheet, type XlsxValue } from '../lib/xlsx';
 import { fmtDateTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
@@ -45,11 +46,29 @@ import '../i18n/de/wd.ts';
 
 export const EXPORT_TZ = 'Europe/Berlin';
 
+/** Zone der Listen: DE/AT/CH und ohne Land wie bisher Europe/Berlin; sonst die des Betriebs (wie die Nachweise, ggf. UTC). */
+export function exportZone(org: { land?: string | null; zeitzone?: unknown } | null | undefined): string {
+  const land = org?.land;
+  return !land || land === 'DE' || land === 'AT' || land === 'CH' ? EXPORT_TZ : betriebsZone(org);
+}
+
+/** Zeit-Hinweis im Info-Blatt: DE/AT/CH der bisherige Satz; sonst die Zone des Betriebs (UTC ausgewiesen) + Dauer-Satz. */
+function zeitHinweis(bisher: string, dauer: string, zone: string): string {
+  if (zone === EXPORT_TZ) return bisher;
+  return [zone === 'UTC' ? $t('wd.exportLists.alleZeitenInUtc') : $t('wd.exportLists.alleZeitenInOrtszeit', { zone }), dauer].join(' ');
+}
+const $DAUER_NOTE = () => $t('wd.exportLists.dauerEndeBeginnIn');
+let DAUER_NOTE = $DAUER_NOTE();
+$modulText(() => (DAUER_NOTE = $DAUER_NOTE()));
+const $OP_DAUER_NOTE = () => $t('wd.exportLists.dauerEndeBeginnIn2');
+let OP_DAUER_NOTE = $OP_DAUER_NOTE();
+$modulText(() => (OP_DAUER_NOTE = $OP_DAUER_NOTE()));
+
 const $EXPORT_NOTE = () => $t('wd.exportLists.arbeitslisteZumAbrechnenUnd');
 export let EXPORT_NOTE = $EXPORT_NOTE();
 $modulText(() => (EXPORT_NOTE = $EXPORT_NOTE()));
 
-const $TIME_NOTE = () => $t('wd.exportLists.alleZeitenInOrtszeit');
+const $TIME_NOTE = () => $t('wd.exportLists.alleZeitenInOrtszeit2');
 let TIME_NOTE = $TIME_NOTE();
 $modulText(() => (TIME_NOTE = $TIME_NOTE()));
 
@@ -84,9 +103,9 @@ export function minutesBetween(start: string, end: string | null | undefined): n
 }
 
 /** Ende als Uhrzeit — an einem anderen Kalendertag mit Datum (sonst wäre „00:20“ mehrdeutig). */
-function endCell(start: string, end: string | null | undefined): XlsxValue | XlsxCell {
+function endCell(start: string, end: string | null | undefined, zone: string = EXPORT_TZ): XlsxValue | XlsxCell {
   if (!end) return null;
-  return excelSerial(start, EXPORT_TZ, true) === excelSerial(end, EXPORT_TZ, true) ? end : { v: end, kind: 'datetime' };
+  return excelSerial(start, zone, true) === excelSerial(end, zone, true) ? end : { v: end, kind: 'datetime' };
 }
 
 function gpsCell(op: Operation): string {
@@ -160,7 +179,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
     return [
       op.started_at,
       op.started_at,
-      endCell(op.started_at, op.ended_at),
+      endCell(op.started_at, op.ended_at, exportZone(input.org)),
       hoursBetween(op.started_at, op.ended_at),
       minutesBetween(op.started_at, op.ended_at),
       p?.name ?? gone,
@@ -429,7 +448,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       ...streuAlle.map((s, i): [string, XlsxValue] => [i === 0 ? $t('wd.exportLists.streumittelGesamt') : ' ', `${s.material}: ${streuKurz(s)}`]),
       ['', null],
       [$t('wd.exportLists.hinweis'), EXPORT_NOTE],
-      [$t('wd.exportLists.zeiten'), OP_TIME_NOTE],
+      [$t('wd.exportLists.zeiten'), zeitHinweis(OP_TIME_NOTE, OP_DAUER_NOTE, exportZone(input.org))],
       [$t('wd.exportLists.aufrunden'), AUFRUNDEN_NOTE],
       [$t('wd.exportLists.objekteinsatz'), OBJEKTEINSATZ_REGEL],
       ...(mitAusf ? ([[$t('wd.exportLists.ausfuehrung'), AUSF_NOTE]] as [string, XlsxValue][]) : []),
@@ -468,7 +487,7 @@ $modulText(() => (OHNE_NAMEN = $OHNE_NAMEN()));
 const $AUSF_NOTE = () => $t('wd.exportLists.stundenHandGeraetFahrzeug');
 let AUSF_NOTE = $AUSF_NOTE();
 $modulText(() => (AUSF_NOTE = $AUSF_NOTE()));
-const $OP_TIME_NOTE = () => $t('wd.exportLists.alleZeitenInOrtszeit2');
+const $OP_TIME_NOTE = () => $t('wd.exportLists.alleZeitenInOrtszeit3');
 let OP_TIME_NOTE = $OP_TIME_NOTE();
 $modulText(() => (OP_TIME_NOTE = $OP_TIME_NOTE()));
 const $AUFRUNDEN_NOTE = () => $t('wd.exportLists.aufrundenAufAngefangene5');
@@ -483,7 +502,7 @@ $modulText(() => (STREU_NOTE = $STREU_NOTE()));
  * (EXPORT_TZ) — gleiche Zeilen und Spalten wie in Excel, Stornos nicht enthalten.
  */
 export function operationCsv(input: OperationExportInput): string {
-  return sheetToCsv(operationSheets(input)[0], { timeZone: EXPORT_TZ });
+  return sheetToCsv(operationSheets(input)[0], { timeZone: exportZone(input.org) });
 }
 
 // ---------------------------------------------------------------------------- Strecken-Fahrten
@@ -522,7 +541,7 @@ export function runSheets(input: RunExportInput): XlsxSheet[] {
   const rows = valid.map((r) => [
     r.started_at,
     r.started_at,
-    endCell(r.started_at, r.ended_at),
+    endCell(r.started_at, r.ended_at, exportZone(input.org)),
     hoursBetween(r.started_at, r.ended_at),
     routeName(r),
     km(r.track_length_m),
@@ -657,7 +676,7 @@ export function runSheets(input: RunExportInput): XlsxSheet[] {
       [$t('wd.exportLists.storniert'), canceled.length ? $t('wd.exportLists.eigenesBlattStorniertNicht', { length: canceled.length }) : 'keine'],
       ['', null],
       [$t('wd.exportLists.hinweis'), EXPORT_NOTE],
-      [$t('wd.exportLists.zeiten'), TIME_NOTE],
+      [$t('wd.exportLists.zeiten'), zeitHinweis(TIME_NOTE, DAUER_NOTE, exportZone(input.org))],
       [$t('wd.exportLists.abdeckung3'), $t('wd.exportLists.vomServerBeimEingang')],
       [$t('wd.exportLists.wetter'), quelleFuer(runs.map((r) => r.weather))],
       ...wetterInfo(input.wetter, valid),

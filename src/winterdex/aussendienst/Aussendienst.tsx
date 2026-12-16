@@ -23,7 +23,7 @@ import { useOrgOptional } from '../../components/OrgContext';
 import { HeuteNacht } from '../HeuteNacht';
 import { KARTE_ANKER, weckerFrei } from '../mitteilungenDaten';
 import { NeuHinweis } from '../MitteilungsCenter';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
 
 // Karte mit Leaflet: eigener Chunk, erst beim Öffnen des Reiters geladen — aber nach dem Start im Leerlauf schon
 // vorgeladen (solange Netz da ist): dann öffnet der Reiter später auch im Funkloch, selbst ohne Service Worker.
@@ -154,7 +154,7 @@ function AussendienstWetter({ base }: { base: string }) {
       orgId={org.org.id}
       land={org.org.land}
       rolle={org.role}
-      tz={nachweisZone(org.org.land)}
+      tz={betriebsZone(org.org)}
       links={{ objekte: `${base}/objekte`, team: `${base}/team`, abo: `${base}/abo` }}
       eingeklappt
       aufklappen={hash === `#${KARTE_ANKER}` ? key : null}

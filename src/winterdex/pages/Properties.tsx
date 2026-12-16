@@ -12,7 +12,7 @@ import { fmtDateTime, todayLocalISO } from '../../lib/format';
 import { ExcelButton } from '../../components/ExcelButton';
 import { ExportNotice } from '../../lib/xlsx';
 import { saveSheets } from '../exportActions';
-import { propertySheets } from '../exportLists';
+import { propertySheets, exportZone } from '../exportLists';
 import { lastOpByProperty } from '../labels';
 import { PropertyDialog } from '../dialogs';
 import { Modal } from '../../components/form';
@@ -60,7 +60,7 @@ export function Properties() {
     if (!org) throw new Error($t('wd.pages.Properties.betriebNichtGeladen'));
     const properties = await fetchProperties(client);
     if (properties.length === 0) throw new ExportNotice($t('wd.pages.Properties.nochKeineObjekteAngelegt'));
-    await saveSheets(`WinterDex_Objekte_${todayLocalISO()}`, $t('wd.pages.Properties.winterdexObjektliste'), propertySheets(org.org, properties));
+    await saveSheets(`WinterDex_Objekte_${todayLocalISO()}`, $t('wd.pages.Properties.winterdexObjektliste'), propertySheets(org.org, properties), exportZone(org.org));
   }
 
   // Winterdienst-Plan (PDF): was hinterlegt ist, Stand heute — Inhaber und Verwalter (Team-Namen liest der Server nur für sie)

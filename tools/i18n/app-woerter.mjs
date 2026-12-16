@@ -47,11 +47,18 @@ export async function appWoerterLaden(ordner, nur = null) {
 const PH = /\{\{(\w+)\}\}/g;
 const form = (t) => t.replace(PH, '{{#}}');
 
+/**
+ * App-Schlüssel mit gleichem deutschem Text, aber anderer Bedeutung als im Dashboard — nie übernehmen:
+ *  - „{{h}} Uhr“ = volle Stunde („6 Uhr“ → „6:00“); im Dashboard ist „{{…}} Uhr“ immer eine fertige Uhrzeit („05:50 Uhr“ →
+ *    „05:50“, nicht „05:50:00“) wie allg.uhr der App
+ */
+const ANDERE_BEDEUTUNG = new Set(['heuteNacht.sprich.uhr', 'team.stand.stundeVoll']);
+
 /** Index: deutsche Form (Platzhalter neutral) → [{key, namen}] */
 export function appIndex(appDe) {
   const idx = new Map();
   for (const [k, v] of Object.entries(appDe)) {
-    if (typeof v !== 'string' || /_(zero|one|two|few|many|other)$/.test(k)) continue;
+    if (typeof v !== 'string' || /_(zero|one|two|few|many|other)$/.test(k) || ANDERE_BEDEUTUNG.has(k)) continue;
     const f = form(v);
     if (!idx.has(f)) idx.set(f, []);
     idx.get(f).push({ key: k, namen: [...v.matchAll(PH)].map((m) => m[1]) });

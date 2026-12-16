@@ -536,6 +536,7 @@
  "wd.types.rechtlicherRahmenAllgemeinerHinw": "Rettslig ramme (generell merknad, ikke juridisk rådgivning): plikt til å holde området sikkert (Verkehrssicherungspflicht, § 823 BGB, den tyske sivilloven); detaljene reguleres av delstatslovgivning, kommunale vedtekter og avtaler. Det enkelte tilfellet er avgjørende.",
  "wd.types.rechtlicherRahmenAllgemeinerHinw2": "Rettslig ramme (generell merknad, ikke juridisk rådgivning): for fortau og gangveier i tettbygde strøk gjelder § 93 StVO (de østerrikske trafikkreglene) (06:00–22:00, kan begrenses ved forskrift); for andre arealer avtalen eller § 1319a ABGB (den østerrikske sivilloven). Det enkelte tilfellet er avgjørende.",
  "wd.types.rechtlicherRahmenAllgemeinerHinw3": "Rettslig ramme (generell merknad, ikke juridisk rådgivning): ansvar for eieren av et byggverk (Art. 58 CO, den sveitsiske obligasjonsloven) eller Art. 41 CO, kantonale og kommunale forskrifter, avtaler. Det enkelte tilfellet er avgjørende.",
+ "wd.types.rechtlicherRahmenAllgemeinerHinw4": "Rettslig ramme (generell merknad, ikke juridisk rådgivning):",
  "wd.weckEmpfindlichkeit.weckenBei": "Vekk meg ved",
  "wd.weckEmpfindlichkeit.automatischEmpfohlen": "Automatisk (anbefalt)",
  "wd.weckEmpfindlichkeit.jederGlaettegefahrAuchReif": "All glattefare (også rim)",

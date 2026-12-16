@@ -1,11 +1,16 @@
 // App-neutrale Formatierungs-Helfer (keine Domain-Imports).
+import { sprache } from '../i18n/index.ts';
+import { $t, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
+
+/** 24-Stunden-Uhr fest auf Deutsch (wie bisher); andere Sprachen nach dem Gebietsschema (en-US: 12 h) */
+const uhr24 = (): Intl.DateTimeFormatOptions => (sprache() === 'de' ? { hourCycle: 'h23' } : {});
+/** Zone nur angenommen (UTC: Betrieb außerhalb DE/AT/CH ohne Zeitzone) → Kürzel hinter der Uhrzeit */
+const zonenKuerzel = (timeZone?: string): string => (timeZone === 'UTC' ? ' UTC' : '');
 
 // Ohne timeZone: Ortszeit des Geräts (wie bisher überall im Dashboard). Nachweise (WinterDex-Fahrt, PDF) geben seit
 // 26.11.2026 die Zeitzone des Betriebs fest mit (winterdex/nachweisZeit.ts) — sonst verschöbe ein Laptop im Urlaub
 // oder ein PC auf UTC alle Uhrzeiten im Nachweis.
-import { $t, $gebiet } from '../i18n/index.ts';
-import '../i18n/de/rahmen.ts';
-
 const fmtCache = new Map<string, Intl.DateTimeFormat>();
 function fmtFuer(art: 'datum' | 'zeit', timeZone?: string): Intl.DateTimeFormat {
   const loc = $gebiet('de-DE');
@@ -16,7 +21,7 @@ function fmtFuer(art: 'datum' | 'zeit', timeZone?: string): Intl.DateTimeFormat 
     f =
       art === 'datum'
         ? new Intl.DateTimeFormat(loc, { day: '2-digit', month: '2-digit', year: 'numeric', ...tz })
-        : new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...tz });
+        : new Intl.DateTimeFormat(loc, { hour: '2-digit', minute: '2-digit', ...uhr24(), ...tz });
     fmtCache.set(k, f);
   }
   return f;
@@ -30,12 +35,12 @@ export function fmtDate(iso: string | null | undefined, timeZone?: string): stri
 export function fmtDateTime(iso: string | null | undefined, timeZone?: string): string {
   if (!iso) return '—';
   const d = new Date(iso);
-  return $t('rahmen.lib.format.uhr', { format: fmtFuer('datum', timeZone).format(d), format2: fmtFuer('zeit', timeZone).format(d) });
+  return $t('rahmen.lib.format.uhr', { format: fmtFuer('datum', timeZone).format(d), format2: fmtFuer('zeit', timeZone).format(d) }) + zonenKuerzel(timeZone);
 }
 
 export function fmtTime(iso: string | null | undefined, timeZone?: string): string {
   if (!iso) return '—';
-  return $t('rahmen.lib.format.uhr2', { format: fmtFuer('zeit', timeZone).format(new Date(iso)) });
+  return $t('rahmen.lib.format.uhr2', { format: fmtFuer('zeit', timeZone).format(new Date(iso)) }) + zonenKuerzel(timeZone);
 }
 
 /** Uhrzeit ohne Zusatz („07:05“) — für Spannen „07:05–07:40 Uhr“ */

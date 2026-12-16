@@ -387,7 +387,7 @@ function fmt(tz: string, o: Intl.DateTimeFormatOptions, key: string): Intl.DateT
 }
 /** Uhrzeit „19:05“ in der Zone des Betriebs */
 export function uhrzeit(ms: number, tz: string): string {
-  return fmt(tz, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, 'hm').format(new Date(ms));
+  return fmt(tz, { hour: '2-digit', minute: '2-digit', ...(sprache() === 'de' ? { hourCycle: 'h23' as const } : {}) }, sprache() === 'de' ? 'hm' : 'hm-ort').format(new Date(ms));
 }
 /** Teile in der Zone: Jahr, Monat, Tag, Stunde, Minute */
 export function ortsTeile(ms: number, tz: string): { j: number; mo: number; t: number; h: number; mi: number } {

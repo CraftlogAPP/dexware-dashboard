@@ -18,7 +18,7 @@ import { fmtDur } from './geo';
 import { FREE_ROUTES, FREE_ROUTES_TEXT } from './Strecken';
 import { ProUnklarError, istGratisGrenze } from '../pro';
 import { useOrgOptional } from '../../components/OrgContext';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/wd-aussendienst.ts';
 
@@ -26,7 +26,7 @@ export function StreckeDetail() {
   const { id = '' } = useParams();
   const { be, base, owner } = useEinsatz();
   // Uhrzeiten der letzten Fahrt in der Zone des Betriebs (wie Nachweis/PDF), nie in der des Geräts
-  const tz = nachweisZone(useOrgOptional()?.data?.org.land);
+  const tz = betriebsZone(useOrgOptional()?.data?.org);
   const navigate = useNavigate();
   const list = `${base}/strecken`;
   const state = useAsync(async () => {

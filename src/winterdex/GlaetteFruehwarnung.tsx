@@ -15,7 +15,7 @@ import { fmtDateTime } from '../lib/format';
 import { roleLabel } from '../lib/orgApi';
 import { GLAETTE_ERKLAERUNG, GLAETTE_STANDARD, glaetteZeitOptionen, hhmm, ladeGlaetteZeit, speichereGlaetteZeit } from './glaetteZeit';
 import { ladeWeckStufe, speichereWeckStufe, WECK_GILT, WECK_HILFE, WECK_LEITUNG, WECK_NAME, WECK_STUFEN, WECK_TITEL, type WeckStufe } from './weckEmpfindlichkeit';
-import { nachweisZone } from './nachweisZeit';
+import { betriebsZone } from './nachweisZeit';
 import { PRO_HOW } from './pro';
 import {
   ART_NAME,
@@ -109,7 +109,7 @@ export function GlaetteFruehwarnung({ client, orgId, darf }: { client: SupabaseC
           g={guide.data}
           darf={darf}
           inhaber={org?.role === 'owner'}
-          tz={nachweisZone(org?.org.land)}
+          tz={betriebsZone(org?.org)}
           betrieb={org?.org.name ?? ''}
           anschrift={org?.org.address ?? null}
         />

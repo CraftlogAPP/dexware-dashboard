@@ -17,9 +17,9 @@ import type { Org } from '../lib/orgApi';
 import { ortsTeile, uhrzeit, wochentag, wochentagNr } from './heuteNachtDaten';
 import { ortsZeit } from './einsatzDaten';
 import { gritLabel, quelleFuerHtml } from './labels';
-import { nachweisZone, zonenHinweis } from './nachweisZeit';
+import { betriebsZone, zonenHinweis } from './nachweisZeit';
 import { einsatzTabelle, fotoAnhang, LAGE_FEHLER, LAGE_NOTE, LAGE_STYLE, NACHTRAG_NOTE, PROOF_NOTE, type LageZeile } from './report';
-import { ACTION_LABELS, LEGAL_BASIS, type OperationAction, type OperationWithPhotos, type Property } from './types';
+import { ACTION_LABELS, rechtsBasis, type OperationAction, type OperationWithPhotos, type Property } from './types';
 import { WETTER_PDF_STYLE, wetterAnhangHtml, type WetterBeleg, type WetterInfo } from './wetterBeleg';
 import { ART_NAME } from './wetterGuide';
 import { ANBIETER, NICHT_BETEILIGT, type WetterAnbieter } from './wetterQuelle';
@@ -349,7 +349,7 @@ const opZeile = (o: OperationWithPhotos, tz: string) =>
  * das so da. Keine Bewertung, keine Schlussfolgerung.
  */
 export function akteKern(e: AkteEingabe): { satz: string; punkte: string[] } {
-  const tz = nachweisZone(e.org.land);
+  const tz = betriebsZone(e.org);
   const Z = e.zeitpunkt;
   const gueltig = e.ops.filter((o) => !o.canceled).sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at));
   const vor = gueltig.filter((o) => Date.parse(o.started_at) <= Z);
@@ -453,7 +453,7 @@ const STUFE_FARBE: Record<number, string> = { 1: '#FACC15', 2: '#F97316', 3: '#D
  * Einsätze (grün), Fahrten am Objekt (grün umrandet), Mitteilungen (orange), Zeitpunkt (rote Linie).
  */
 export function akteZeitleisteSvg(e: AkteEingabe): string {
-  const tz = nachweisZone(e.org.land);
+  const tz = betriebsZone(e.org);
   const von = e.zeitpunkt - FENSTER_MS;
   const bis = e.zeitpunkt + FENSTER_MS;
   const W = 720;
@@ -696,7 +696,7 @@ export function buildAkteHtml(...a: Parameters<typeof akteHtmlBauen>): string {
   return imBericht(a[0].org, () => akteHtmlBauen(...a));
 }
 function akteHtmlBauen(e: AkteEingabe): string {
-  const tz = nachweisZone(e.org.land);
+  const tz = betriebsZone(e.org);
   const Z = e.zeitpunkt;
   const ops = [...e.ops].sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at));
   const vor = ops.filter((o) => Date.parse(o.started_at) <= Z);
@@ -762,7 +762,7 @@ ${WETTER_PDF_STYLE}
   <div class="ak-zeitpunkt">${$t('wd.schadenfallAkte.zeitpunkt2')} <b>${esc(zeitText(Z, tz))}</b></div>
   <div class="meta">${$t('wd.schadenfallAkte.betrachteterZeitraumBis24', { esc7: esc(zeitText(Z - FENSTER_MS, tz)), esc8: esc(zeitText(Z + FENSTER_MS, tz)) })}</div>
   <div class="meta">${esc(zonenHinweis(tz, e.org.land, [Z - FENSTER_MS, Z, Z + FENSTER_MS]))}</div>
-  <div class="legal">${esc(LEGAL_BASIS[e.org.land])}</div>
+  <div class="legal">${esc(rechtsBasis(e.org.land, 'lat' in e.objekt ? e.objekt : null))}</div>
 
   <div class="ak-kern">
     <h2>${$t('wd.schadenfallAkte.wasDieDatenZeigen')}</h2>

@@ -6,8 +6,8 @@
 import { imBericht } from '../i18n/bericht.ts';
 import { fmtDateTime, fmtNum } from '../lib/format';
 import type { Org } from '../lib/orgApi';
-import { nachweisZone } from './nachweisZeit';
-import { LEGAL_BASIS, type Property } from './types';
+import { betriebsZone } from './nachweisZeit';
+import { rechtsBasis, type Property } from './types';
 import { hhmm } from './glaetteZeit';
 import { STREUMITTEL } from './streumittel';
 import { WECK_NAME, WECK_TITEL, type WeckStufe } from './weckEmpfindlichkeit';
@@ -79,7 +79,7 @@ export function buildPlanHtml(...a: Parameters<typeof planHtmlBauen>): string {
   return imBericht(a[0].org, () => planHtmlBauen(...a));
 }
 function planHtmlBauen(e: PlanEingabe): string {
-  const tz = nachweisZone(e.org.land);
+  const tz = betriebsZone(e.org);
   const stand = fmtDateTime(new Date(e.stand).toISOString(), tz);
   const { aktiv, inaktiv, tour } = planReihenfolge(e.objekte);
   const namen = new Map(e.objekte.map((p) => [p.id, p.name]));
@@ -153,7 +153,7 @@ function planHtmlBauen(e: PlanEingabe): string {
   <div class="meta"><b>${esc(e.org.name)}</b>${e.org.address ? ` · ${esc(e.org.address)}` : ''}</div>
   <div class="pl-stand">${$t('wd.winterdienstPlan.stand')} <b>${esc(stand)}</b></div>
   <div class="meta">${$t('wd.winterdienstPlan.zeigtWasInWinterdex', { NICHT })}</div>
-  <div class="legal">${esc(LEGAL_BASIS[e.org.land])}</div>
+  <div class="legal">${esc(rechtsBasis(e.org.land, null))}</div>
 
   <h2>${$t('wd.winterdienstPlan.objekte', { length: aktiv.length })}</h2>
   <p class="small">${$t('wd.winterdienstPlan.raeumzeitenWieBeimObjekt', { w2: tour ? $t('wd.winterdienstPlan.reihenfolgeHinterlegteReihenfolg') : $t('wd.winterdienstPlan.reihenfolgeAlphabetischReihenfol', { NICHT }) })}</p>

@@ -29,6 +29,6 @@ export function saveCsv(fileName: string, csv: string): void {
 }
 
 /** Datei speichern — Name ohne Endung, z. B. „WinterDex_Einsaetze_2026-11-01_bis_2026-11-22“. */
-export function saveSheets(fileName: string, title: string, sheets: XlsxSheet[]): Promise<void> {
-  return downloadXlsx(fileName, sheets, { title, creator: 'Dexware WinterDex', timeZone: EXPORT_TZ });
+export function saveSheets(fileName: string, title: string, sheets: XlsxSheet[], zone: string = EXPORT_TZ): Promise<void> {
+  return downloadXlsx(fileName, sheets, { title, creator: 'Dexware WinterDex', timeZone: zone });
 }

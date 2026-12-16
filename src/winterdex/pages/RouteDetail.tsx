@@ -10,7 +10,7 @@ import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { ExcelButton } from '../../components/ExcelButton';
 import { ExportNotice } from '../../lib/xlsx';
 import { checkPeriod, requirePro, saveSheets } from '../exportActions';
-import { periodLabel, runSheets } from '../exportLists';
+import { periodLabel, runSheets, exportZone } from '../exportLists';
 import { fmtDate, fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { openReportWindowAfter } from '../../lib/print';
 import { FahrtAnsicht } from '../FahrtAnsicht';
@@ -19,7 +19,7 @@ import { fetchOrgPro, withWatermark } from '../pro';
 import { fetchRoute, fetchRun, fetchRunAbschnitte, fetchRunTracks, fetchRuns, fmtDistance, mitStrassenliste, type Route, type Run } from '../routes';
 import { fetchStrassen, fetchStrassenViele, STRASSEN_PDF_HINWEIS, strassenOffen, type StrassenStand } from '../strassen';
 import { useStrassenNachladen } from '../strassenNachladen';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
 import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
 import { RunTable } from './Routes';
 import { STRECKE_LOESCHEN_KNOPF, streckeEntfernenWeb, streckeLoeschenRpc } from '../streckeLoeschen';
@@ -36,7 +36,7 @@ export function RouteDetail() {
   const navigate = useNavigate();
   const [loescht, setLoescht] = useState(false);
   // Uhrzeiten der Fahrt in der Zone des Betriebs (wie Fahrt-Detail und PDF), nie in der des Geräts
-  const tz = nachweisZone(org?.org.land);
+  const tz = betriebsZone(org?.org);
   const [from, setFrom] = useState(() => {
     const d = new Date();
     d.setDate(1);
@@ -116,6 +116,7 @@ export function RouteDetail() {
       $t('wd.pages.RouteDetail.winterdexFahrtenBis', { name: route.name, from: period.from, to: period.to }),
       $t('wd.pages.RouteDetail.winterdexFahrtenliste', { name: route.name, periodLabel: periodLabel(period) }),
       runSheets({ org: org.org, runs, period, filterLabel: route.name, wetter }),
+      exportZone(org.org),
     );
   }
 

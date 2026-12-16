@@ -536,6 +536,7 @@
  "wd.types.rechtlicherRahmenAllgemeinerHinw": "Cadre juridique (information générale, pas un conseil juridique) : obligation d’assurer la sécurité des lieux (Verkehrssicherungspflicht, § 823 BGB, Code civil allemand) ; les détails sont régis par le droit des Länder, les règlements municipaux et les contrats. Chaque cas est apprécié individuellement.",
  "wd.types.rechtlicherRahmenAllgemeinerHinw2": "Cadre juridique (information générale, pas un conseil juridique) : pour les trottoirs et chemins piétons en agglomération, le § 93 StVO (code de la route autrichien) s’applique (6 h–22 h, peut être restreint par ordonnance) ; pour les autres surfaces, le contrat ou le § 1319a ABGB (Code civil autrichien). Chaque cas est apprécié individuellement.",
  "wd.types.rechtlicherRahmenAllgemeinerHinw3": "Cadre juridique (information générale, pas un conseil juridique) : responsabilité du propriétaire d’un ouvrage (Art. 58 CO, Code des obligations suisse) ou Art. 41 CO, prescriptions cantonales et communales, contrats. Chaque cas est apprécié individuellement.",
+ "wd.types.rechtlicherRahmenAllgemeinerHinw4": "Cadre juridique (information générale, pas un conseil juridique) :",
  "wd.weckEmpfindlichkeit.weckenBei": "Réveiller pour",
  "wd.weckEmpfindlichkeit.automatischEmpfohlen": "Automatique (recommandé)",
  "wd.weckEmpfindlichkeit.jederGlaettegefahrAuchReif": "Tout risque de verglas (givre inclus)",

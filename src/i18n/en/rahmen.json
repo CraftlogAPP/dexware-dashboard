@@ -576,7 +576,7 @@
  "rahmen.lib.einzelKasse.obAnDeinemKonto": "We couldn’t check right now whether a subscription for {{appName}} is already active on your account. Please reload the page later before you buy in the browser.",
  "rahmen.lib.einzelKasse.anDeinemKontoLaeuft": "A subscription for {{appName}} (Google Play) is already active on your account. So that you don’t pay twice, buying in the browser is only possible without an active subscription. How to switch: cancel your subscription in Google Play (Play Store → profile picture → Payments & subscriptions → Subscriptions) – once it has expired, you can buy here. Questions: support@dexware.app.",
  "rahmen.lib.format.uhr": "{{format}}, {{format2}}",
- "rahmen.lib.format.uhr2": "{{format}}:00",
+ "rahmen.lib.format.uhr2": "{{format}}",
  "rahmen.lib.ganzjahr.schonObjektdexJahreskundeDann": "Already an ObjektDex annual subscriber? Then you get WinterDex Pro in the WinterDex app at the combo price of {{kombiWinterdex}} per year (Team: {{kombiWinterdexTeam}}).",
  "rahmen.lib.ganzjahr.schonWinterdexJahreskundeDann": "Already a WinterDex annual subscriber? Then you get ObjektDex Pro in the ObjektDex app at the combo price of {{kombiObjektdex}} per year (Team: {{kombiObjektdexTeam}}).",
  "rahmen.lib.ganzjahr.ganzjahresPaketWinterdexObjektde": "Year-round bundle: WinterDex + ObjektDex – Pro in both apps for {{jahr}} per year or {{monat}} per month (Team up to 50 team members: {{teamJahr}} per year or {{teamMonat}} per month). Subscribe in the WinterDex or ObjektDex app (Google Play){{w}}; it applies to your account with the same email address in both apps. {{kombi}}",

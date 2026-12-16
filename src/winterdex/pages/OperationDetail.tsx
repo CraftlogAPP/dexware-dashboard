@@ -5,7 +5,7 @@ import { ActionBadge, LoadGuard, useAsync } from '../../components/ui';
 import { fmtDateTime, fmtNum, fmtTime, gpsLabel } from '../../lib/format';
 import { VerifyProof } from '../../components/VerifyProof';
 import { useOrg } from '../../components/OrgContext';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
 import { isSafeImgSrc } from '../../lib/imgSrc';
 import { gritLabel, quelleFuer } from '../labels';
 import { ausfuehrungText, zustandText, type OperationWithPhotos, type Property } from '../types';
@@ -24,7 +24,7 @@ export function OperationDetail() {
   const { client } = useAppAuth();
   // Ortszeit des Betriebs wie im Nachweis-PDF (Regel 1 zu Fund 31), nicht die Zeitzone des Geräts
   const { data: orgData } = useOrg();
-  const tz = nachweisZone(orgData?.org?.land);
+  const tz = betriebsZone(orgData?.org);
 
   const state = useAsync<Data>(async () => {
     const op = await fetchOperationWithPhotos(client, id!);

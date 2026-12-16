@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, Download, ShieldCheck } from 'lucide-react';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
 import {
   monatGleich,
   monatPlus,
@@ -80,7 +80,7 @@ export function Rueckblick() {
   const { client } = useAppAuth();
   const { data: orgCtx } = useOrg();
   const [sp, setSp] = useSearchParams();
-  const tz = nachweisZone(orgCtx?.org.land);
+  const tz = betriebsZone(orgCtx?.org);
   const jetztMonat = monatVon(Date.now(), tz);
   const mo = monatAusAdresse(sp.get('monat'), jetztMonat) ?? rueckblickFaellig(Date.now(), tz) ?? jetztMonat;
   const orgId = orgCtx?.org.id ?? '';

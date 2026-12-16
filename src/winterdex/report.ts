@@ -6,14 +6,14 @@ import { fmtDate, fmtDateTime, fmtTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { gritLabel, quelleFuerHtml, weatherLabel } from './labels';
-import { nachweisZone, zonenHinweis } from './nachweisZeit';
+import { betriebsZone, zonenHinweis } from './nachweisZeit';
 import { WETTER_PDF_STYLE, wetterAnhangHtml, wetterZelleHtml, type WetterBeleg, type WetterInfo } from './wetterBeleg';
 import { aufEinenBlickHtml, blickZahlen, type BlickEinsatz } from './aufEinenBlick';
 import { sprache } from '../i18n/index.ts';
 import {
   ACTION_LABELS,
   ausfuehrungText,
-  LEGAL_BASIS,
+  rechtsBasis,
   PRUEF_SEITE,
   zustandText,
   type OperationWithPhotos,
@@ -219,7 +219,7 @@ function reportHtmlBauen(
   const lz = Array.isArray(lagen) ? lagen : [];
   const hasProof = ops.some((o) => !!o.entry_hash);
   // Uhrzeiten IMMER in der Ortszeit des Betriebs, nie in der des Geräts — wie der Fahrt-Nachweis (Regel 1 zu Fund 31)
-  const tz = nachweisZone(org.land);
+  const tz = betriebsZone(org);
   const photoBlocks = fotoAnhang(ops, tz);
   const belege = ops.map((o) => wetter?.get(o.id)?.beleg).filter((b): b is WetterBeleg => !!b);
   // „Auf einen Blick“ über der Tabelle wie im PDF der App (aufEinenBlick.ts, zeichengleich) — zählt wie „Einsätze“ oben,
@@ -273,7 +273,7 @@ ${WETTER_PDF_STYLE}
       ? $t('wd.report.zzglStornierteEintraegeGekennzei', { length: ops.filter((o) => o.canceled).length })
       : '', w4: lz.length ? $t('wd.report.einschaetzungenDerLeitungKein', { length: lz.length }) : '' })}</div>
   <div class="meta">${esc(zonenHinweis(tz, org.land, ops.map((o) => Date.parse(o.started_at))))}</div>
-  <div class="legal">${esc(LEGAL_BASIS[org.land])}</div>
+  <div class="legal">${esc(rechtsBasis(org.land, property))}</div>
   ${blick}
 
   ${einsatzTabelle(ops, false, tz, wetter, lz)}

@@ -536,6 +536,7 @@
  "wd.types.rechtlicherRahmenAllgemeinerHinw": "Cadru juridic (notă generală, nu constituie consultanță juridică): obligația de a menține spațiile în siguranță (Verkehrssicherungspflicht, § 823 BGB, Codul civil german); detaliile sunt reglementate de legislația landurilor, de regulamentele locale ale municipalităților și de contracte. Cazul concret este determinant.",
  "wd.types.rechtlicherRahmenAllgemeinerHinw2": "Cadru juridic (notă generală, nu constituie consultanță juridică): pentru trotuare și alei pietonale din localități se aplică § 93 StVO (Regulamentul austriac privind circulația rutieră) (06:00–22:00, poate fi restrâns prin ordonanță); pentru alte suprafețe, contractul sau § 1319a ABGB (Codul civil austriac). Cazul concret este determinant.",
  "wd.types.rechtlicherRahmenAllgemeinerHinw3": "Cadru juridic (notă generală, nu constituie consultanță juridică): răspunderea proprietarului unei construcții (Art. 58 CO, Codul elvețian al obligațiilor) sau Art. 41 CO, reglementări cantonale și municipale, contracte. Cazul concret este determinant.",
+ "wd.types.rechtlicherRahmenAllgemeinerHinw4": "Cadru juridic (notă generală, nu constituie consultanță juridică):",
  "wd.weckEmpfindlichkeit.weckenBei": "Trezire pentru",
  "wd.weckEmpfindlichkeit.automatischEmpfohlen": "Automat (recomandat)",
  "wd.weckEmpfindlichkeit.jederGlaettegefahrAuchReif": "Orice risc de polei (și brumă)",

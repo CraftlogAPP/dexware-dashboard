@@ -16,7 +16,7 @@ import { fetchOrgPro } from './pro';
 import type { Property } from './types';
 import { AuftraggeberBerichtTeil } from './AuftraggeberBerichtTeil';
 import { berichtApi, type BerichtApi, type VorschauEinsatz } from './auftraggeberBericht';
-import { nachweisZone } from './nachweisZeit';
+import { betriebsZone } from './nachweisZeit';
 import {
   NAMEN_TEXT,
   KundenLinkFehler,
@@ -44,7 +44,7 @@ export function KundenLinkKarte({ property, ops }: { property: Property; ops?: r
   const api = useMemo<KundenLinkApi>(() => ({ ...kundenLinkApi(client), pro: () => fetchOrgPro(client) }), [client]);
   const bApi = useMemo(() => berichtApi(client), [client]);
   if (!darf) return null;
-  return <KundenLinkKarteInhalt property={property} betrieb={org?.org.name ?? ''} betriebOrg={org?.org ?? null} api={api} bericht={{ api: bApi, ops, zone: nachweisZone(org?.org.land) }} />;
+  return <KundenLinkKarteInhalt property={property} betrieb={org?.org.name ?? ''} betriebOrg={org?.org ?? null} api={api} bericht={{ api: bApi, ops, zone: betriebsZone(org?.org) }} />;
 }
 
 /** Inhalt ohne Anmeldung/Betrieb aus dem Kontext — auch für die Vorschau mit Beispieldaten (src/dev/KundenLinkVorschau.tsx). */

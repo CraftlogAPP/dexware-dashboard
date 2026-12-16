@@ -6,7 +6,8 @@ import { fmtDate, fmtDateTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { gritLabel, quelleFuerHtml, weatherLabel } from './labels';
-import { ACTION_LABELS, LEGAL_BASIS, PRUEF_SEITE, zustandText } from './types';
+import { ACTION_LABELS, PRUEF_SEITE, rechtsBasis, zustandText } from './types';
+import { ersterOrt } from './rechtBetrieb';
 import { PRUEF_CSS, pruefEintragAbschnitt } from './pruefen';
 import { buildSketch, cleanGaps, fmtDistance, fmtDuration, fmtPct, fmtTimeSpan, pathLengthM, ROUTE_COLORS, sketchSvg, type GapGrund, type Route, type Run, type RunMeta } from './routes';
 import { ergaenzteWege } from './lueckenWeg';
@@ -39,7 +40,7 @@ import {
   type StrassenAnzeige,
   type StrassenStand,
 } from './strassen';
-import { nachweisZone, zonenHinweis } from './nachweisZeit';
+import { betriebsZone, zonenHinweis } from './nachweisZeit';
 import { KARTE_QUELLE, kartenBilder, kartenBilderSammel, MAX_SAMMEL_BILDER, type KartenBild, type KartenBilder } from './kartenBild';
 import { WETTER_PDF_STYLE, wetterAnhangHtml, wetterKastenHtml, wetterZelleHtml, type WetterBeleg, type WetterInfo } from './wetterBeleg';
 import { $t, $sprache, $modulText } from '../i18n/index.ts';
@@ -355,7 +356,7 @@ export function buildRunHtml(...a: Parameters<typeof runHtmlBauen>): string {
   return imBericht(a[0], () => runHtmlBauen(...a));
 }
 function runHtmlBauen(org: Org, run: Run, timeZone?: string, extra: RunBerichtExtra = {}): string {
-  const tz = timeZone ?? nachweisZone(org.land);
+  const tz = timeZone ?? betriebsZone(org);
   const plan = run.planned_path && run.planned_path.length >= 2 ? run.planned_path : null;
   const missed = run.missed ?? [];
   const dur = Date.parse(run.ended_at) - Date.parse(run.started_at);
@@ -399,7 +400,7 @@ function runHtmlBauen(org: Org, run: Run, timeZone?: string, extra: RunBerichtEx
     ${run.nachgetragen ? `<div class="warn">${$t('wd.routeReport.nachgemeldetOhneFahrtpunkteUnd')}</div>` : ''}
     ${run.canceled ? `<div class="storno">${$t('wd.routeReport.storniertAm', { fmtDateTime: fmtDateTime(run.canceled_at, tz), esc: esc(run.cancel_reason ?? '') })}</div>` : ''}
   </div>
-  <div class="legal">${esc(LEGAL_BASIS[org.land])}</div>
+  <div class="legal">${esc(rechtsBasis(org.land, ersterOrt(...(Array.isArray(run.track) ? run.track : []), plan)))}</div>
   ${run.photo_urls.some(isSafeImgSrc) ? `<h2>${$t('wd.routeReport.beweisfotos')}</h2><div class="photos">${run.photo_urls.filter(isSafeImgSrc).map((src, i) => `<img src="${esc(src)}" alt="Beweisfoto ${i + 1}">`).join('')}</div>` : ''}
   ${photoNote(run)}
   ${PROOF_NOTE}
@@ -418,7 +419,7 @@ export async function buildRunHtmlMitKarte(
   strassen: StrassenStand | null | undefined,
   opts: { zeitlimitMs?: number; timeZone?: string; wetter?: WetterInfo | null } = {},
 ): Promise<string> {
-  const tz = opts.timeZone ?? nachweisZone(org.land);
+  const tz = opts.timeZone ?? betriebsZone(org);
   let karte: KartenBilder | null = null;
   try {
     const zt = zeitTeile(run, tz);
@@ -479,7 +480,7 @@ function routeLogHtmlBauen(
   periodLabel: string,
   extra: { details?: Map<string, FahrtDetail>; hinweis?: string | null; timeZone?: string; wetter?: Map<string, WetterInfo> | null } = {},
 ): string {
-  const tz = extra.timeZone ?? nachweisZone(org.land);
+  const tz = extra.timeZone ?? betriebsZone(org);
   const active = runs.filter((r) => !r.canceled);
   const rows = runs
     .map((r) => {
@@ -508,7 +509,7 @@ function routeLogHtmlBauen(
   <div class="meta">${$t('wd.routeReport.zeitraumFahrten', { esc3: esc(periodLabel), length: active.length, w5: runs.length > active.length ? $t('wd.routeReport.zzglStornierteGekennzeichnet', { w: runs.length - active.length }) : '' })}</div>
   <div class="zone">${esc(zonenHinweis(tz, org.land, runs.flatMap((r) => [Date.parse(r.started_at), Date.parse(r.ended_at)])))}</div>
   ${plan ? sketchSvg(buildSketch(plan, null, null, 640, 360, [], vorlageTeile)) + legend(true, false, false, false, false, false, false, !!vorlageTeile) : ''}
-  <div class="legal">${esc(LEGAL_BASIS[org.land])}</div>
+  <div class="legal">${esc(rechtsBasis(org.land, ersterOrt(route.path)))}</div>
   <table>
     <thead><tr><th>${$t('wd.routeReport.datumZeit')}</th><th>${$t('wd.routeReport.gefahren')}</th><th>${$t('wd.routeReport.abdeckung')}</th><th>${$t('wd.routeReport.massnahme')}</th><th>${$t('wd.routeReport.wetter')}</th><th>${$t('wd.routeReport.dokumentiertVon2')}</th><th>${$t('wd.routeReport.pruefcode2')}</th></tr></thead>
     <tbody>${rows || `<tr><td colspan="7">${$t('wd.routeReport.keineFahrtenImZeitraum')}</td></tr>`}</tbody>
@@ -557,7 +558,7 @@ export async function buildRouteLogHtmlMitDetails(
   lader: FahrtenLader,
   opts: { timeZone?: string; zeitlimitMs?: number; wetter?: Map<string, WetterInfo> | null } = {},
 ): Promise<string> {
-  const tz = opts.timeZone ?? nachweisZone(org.land);
+  const tz = opts.timeZone ?? betriebsZone(org);
   const aktiv = runs.filter((r) => !r.canceled);
   const ids = aktiv.map((r) => r.id);
   const hinweise: string[] = [];

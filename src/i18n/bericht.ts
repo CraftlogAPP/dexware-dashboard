@@ -6,7 +6,7 @@
 // Sprache: org.berichtssprache (Wahl in der App, Server-Nachtrag NACHTRAG-BERICHTSSPRACHE; Spalte fehlt → nicht da),
 // sonst aus dem Land: DE/AT/CH/LI oder ohne Land → Deutsch, sonst die erste PDF-Sprache des Landes (Tabelle wie
 // mobile/src/lib/rechtLaender.ts), sonst Englisch. Auf Deutsch (DACH) ändert sich damit nichts.
-import { inSprache, SPRACHEN, type Sprache } from './index.ts';
+import { inSprache, mitRegion, SPRACHEN, type Sprache } from './index.ts';
 
 /** PDF-Sprachen je Land — gleich mit der App (mobile/src/lib/rechtLaender.ts, pdfSprachen); fehlt das Land: Englisch */
 const PDF_SPRACHEN: Readonly<Record<string, readonly string[]>> = {
@@ -66,9 +66,10 @@ export function berichtsSpracheVon(org: BerichtsBetrieb | null | undefined): Spr
 }
 
 /**
- * `baue` in der Berichtssprache des Betriebs (synchron). Das Wörterbuch lädt WinterdexArea vorab (spracheLaden); ist es
- * (noch) nicht da, bleibt die Sprache der Oberfläche — nie ein Gemisch zweier Fremdsprachen.
+ * `baue` in der Berichtssprache des Betriebs (synchron), Datums-/Uhrzeitform nach dem Land des Betriebs (en-US 12 h,
+ * en-GB, fr-CA …; Deutsch unverändert). Das Wörterbuch lädt WinterdexArea vorab (spracheLaden); ist es (noch) nicht da,
+ * bleibt die Sprache der Oberfläche — nie ein Gemisch zweier Fremdsprachen.
  */
 export function imBericht<T>(org: BerichtsBetrieb | null | undefined, baue: () => T): T extends PromiseLike<unknown> ? never : T {
-  return inSprache(berichtsSpracheVon(org), baue);
+  return inSprache(berichtsSpracheVon(org), () => mitRegion(org?.land, baue));
 }

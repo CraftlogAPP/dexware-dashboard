@@ -536,6 +536,7 @@
  "wd.types.rechtlicherRahmenAllgemeinerHinw": "Rättslig ram (allmän upplysning, ingen juridisk rådgivning): skyldighet att hålla området säkert (Verkehrssicherungspflicht, § 823 BGB, tyska civillagen); detaljer regleras av delstatlig lag, kommunala föreskrifter och avtal. Det enskilda fallet är avgörande.",
  "wd.types.rechtlicherRahmenAllgemeinerHinw2": "Rättslig ram (allmän upplysning, ingen juridisk rådgivning): för trottoarer och gångvägar inom tätbebyggt område gäller § 93 StVO (österrikiska vägtrafikförordningen) (06:00–22:00, kan begränsas genom förordning); för andra ytor avtalet eller § 1319a ABGB (österrikiska civillagen). Det enskilda fallet är avgörande.",
  "wd.types.rechtlicherRahmenAllgemeinerHinw3": "Rättslig ram (allmän upplysning, ingen juridisk rådgivning): ansvar för ägaren av ett byggnadsverk (Art. 58 CO, schweiziska obligationsrätten) eller Art. 41 CO, kantonala och kommunala föreskrifter, avtal. Det enskilda fallet är avgörande.",
+ "wd.types.rechtlicherRahmenAllgemeinerHinw4": "Rättslig ram (allmän upplysning, ingen juridisk rådgivning):",
  "wd.weckEmpfindlichkeit.weckenBei": "Väck vid",
  "wd.weckEmpfindlichkeit.automatischEmpfohlen": "Automatiskt (rekommenderas)",
  "wd.weckEmpfindlichkeit.jederGlaettegefahrAuchReif": "All halkrisk (även rimfrost)",

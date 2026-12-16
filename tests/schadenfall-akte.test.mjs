@@ -245,8 +245,10 @@ teil('[6r] Rechtlicher Rahmen je Land des Betriebs (Akte, Plan, Nachweis)');
   check('6r-AT § 93 StVO + § 1319a ABGB', /§ 93 StVO/.test(LEGAL_BASIS.AT) && /§ 1319a ABGB/.test(LEGAL_BASIS.AT));
   check('6r alle: „allgemeiner Hinweis, keine Rechtsauskunft“ + „Maßgeblich ist der Einzelfall“, kein Garantie-Wort',
     ['AT', 'DE', 'CH'].every((l) => /^Rechtlicher Rahmen \(allgemeiner Hinweis, keine Rechtsauskunft\): /.test(LEGAL_BASIS[l]) && /Maßgeblich ist der Einzelfall\.$/.test(LEGAL_BASIS[l]) && !VERBOTEN.test(LEGAL_BASIS[l])));
-  check('6r Kasten kommt aus LEGAL_BASIS[land] (kein fester Text in Akte/Plan/Nachweis)',
-    ['src/winterdex/schadenfallAkte.ts', 'src/winterdex/winterdienstPlan.ts', 'src/winterdex/report.ts'].every((f) => /<div class="legal">\$\{esc\(LEGAL_BASIS\[(e\.)?org\.land\]\)\}<\/div>/.test(lies(f)) && !/StVO|ABGB|§ 823|Art\. 58/.test(lies(f))));
+  // seit 16.12.2026 über rechtsBasis (types.ts): DE/AT/CH → LEGAL_BASIS[land] wie bisher, andere Länder Text der App
+  check('6r Kasten kommt aus rechtsBasis → LEGAL_BASIS[land] (kein fester Text in Akte/Plan/Nachweis)',
+    ['src/winterdex/schadenfallAkte.ts', 'src/winterdex/winterdienstPlan.ts', 'src/winterdex/report.ts'].every((f) => /<div class="legal">\$\{esc\(rechtsBasis\((e\.)?org\.land, [^\n]*\)\)\}<\/div>/.test(lies(f)) && !/StVO|ABGB|§ 823|Art\. 58/.test(lies(f))) &&
+      lies('src/winterdex/types.ts').includes("if (text === null && (gebiet === 'DE' || gebiet === 'AT' || gebiet === 'CH')) return LEGAL_BASIS[gebiet];"));
 }
 
 // ------------------------------------------------------------------------------------------------------------------

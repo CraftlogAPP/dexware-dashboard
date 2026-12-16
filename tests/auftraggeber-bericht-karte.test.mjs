@@ -188,7 +188,7 @@ console.log('\n[6] Quelltext-Wächter');
   const daten = lies('src/winterdex/auftraggeberBericht.ts');
   check('Karte nur für Inhaber/Verwalter (sonst nichts gezeigt)', /const darf = org\?\.role === 'owner' \|\| org\?\.role === 'admin';/.test(karte) && /if \(!darf\) return null;/.test(karte));
   check('Karte zeigt den Teil „Nachweis automatisch per Mail“ mit Pro der Karte, Zone des Betriebs, Neuladen nach Link-Änderung',
-    /<AuftraggeberBerichtTeil/.test(karte) && /pro=\{pro\}/.test(karte) && /zone: nachweisZone\(org\?\.org\.land\)/.test(karte) && /onLinkGeaendert=\{state\.reload\}/.test(karte) && /neuLaden=\{link \?/.test(karte));
+    /<AuftraggeberBerichtTeil/.test(karte) && /pro=\{pro\}/.test(karte) && /zone: betriebsZone\(org\?\.org\)/.test(karte) && /onLinkGeaendert=\{state\.reload\}/.test(karte) && /neuLaden=\{link \?/.test(karte));
   check('Teil lädt neu, wenn sich der Link ändert', /\}, \[laden, neuLaden\]\);/.test(teil));
   check('Objekt-Seite gibt die Einsätze für die Vorschau mit', /<KundenLinkKarte property=\{property\} ops=\{ops\} \/>/.test(seite));
   check('Einschalten: Adresse prüfen → Gratis-Hinweis → Rückfrage → Server',

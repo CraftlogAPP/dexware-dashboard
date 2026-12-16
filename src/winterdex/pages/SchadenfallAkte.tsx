@@ -10,7 +10,7 @@ import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { fetchProperties } from '../api';
 import { erstelleAkteHtml } from '../akteDaten';
 import { ortsTeile } from '../heuteNachtDaten';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
 import { akteZeitpunkt, zeitpunktFehler } from '../schadenfallAkte';
 import type { Property } from '../types';
 import { $t, $tj } from '../../i18n/index.ts';
@@ -45,7 +45,7 @@ export function SchadenfallAkte() {
 const zwei = (n: number) => String(n).padStart(2, '0');
 
 export function SchadenfallAkteInhalt({ org, api, jetzt = Date.now() }: { org: Pick<Org, 'land'>; api: AkteApi; jetzt?: number }) {
-  const tz = nachweisZone(org.land);
+  const tz = betriebsZone(org);
   const propsState = useAsync<Property[]>(() => api.objekte(), [api]);
   const [propertyId, setPropertyId] = useState('');
   const heute = ortsTeile(jetzt, tz);

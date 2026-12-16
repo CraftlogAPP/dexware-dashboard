@@ -569,8 +569,12 @@ registrieren({
   'wd.exportActions.dieExcelListeZum': 'Die Excel-Liste zum Abrechnen gehört zu WinterDex Pro. {{PRO_HOW}}',
   'wd.exportActions.eMailSchreiben': 'E-Mail schreiben',
   // src/winterdex/exportLists.ts
+  'wd.exportLists.alleZeitenInUtc': 'Alle Zeiten in UTC (koordinierte Weltzeit).',
+  'wd.exportLists.alleZeitenInOrtszeit': 'Alle Zeiten in Ortszeit ({{zone}}).',
+  'wd.exportLists.dauerEndeBeginnIn': 'Dauer = Ende − Beginn in Stunden, auf 2 Stellen gerundet; Einträge ohne Ende zählen ohne Stunden.',
+  'wd.exportLists.dauerEndeBeginnIn2': 'Dauer = Ende − Beginn: in Stunden auf 2 Stellen und in ganzen Minuten gerundet; Einträge ohne Ende zählen ohne Stunden.',
   'wd.exportLists.arbeitslisteZumAbrechnenUnd': 'Arbeitsliste zum Abrechnen und Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; als Nachweis gedacht ist das Nachweis-PDF aus WinterDex (GPS-Stempel, Wetter, Prüfcode).',
-  'wd.exportLists.alleZeitenInOrtszeit': 'Alle Zeiten in Ortszeit (Mitteleuropa). Dauer = Ende − Beginn in Stunden, auf 2 Stellen gerundet; Einträge ohne Ende zählen ohne Stunden.',
+  'wd.exportLists.alleZeitenInOrtszeit2': 'Alle Zeiten in Ortszeit (Mitteleuropa). Dauer = Ende − Beginn in Stunden, auf 2 Stellen gerundet; Einträge ohne Ende zählen ohne Stunden.',
   'wd.exportLists.fakeGpsGemeldet': 'Fake-GPS gemeldet',
   'wd.exportLists.neinNachgetragen': 'nein (nachgetragen)',
   'wd.exportLists.ungenauM': 'ungenau (±{{round}} m)',
@@ -637,7 +641,7 @@ registrieren({
   'wd.exportLists.std': 'Std. {{w}}',
   'wd.exportLists.ohneNamen': '(ohne Namen)',
   'wd.exportLists.stundenHandGeraetFahrzeug': 'Stunden Hand / Gerät / Fahrzeug / ohne Angabe nach der Angabe „Ausführung“ je Einsatz (Gerät z. B. Schneefräse, Fahrzeug z. B. Räumschild; wer nacheinander Verschiedenes macht, legt je einen Einsatz an). Zusammen ergeben sie die Stunden des Objekts bzw. des Mitarbeiters.',
-  'wd.exportLists.alleZeitenInOrtszeit2': 'Alle Zeiten in Ortszeit (Mitteleuropa). Dauer = Ende − Beginn: in Stunden auf 2 Stellen und in ganzen Minuten gerundet; Einträge ohne Ende zählen ohne Stunden.',
+  'wd.exportLists.alleZeitenInOrtszeit3': 'Alle Zeiten in Ortszeit (Mitteleuropa). Dauer = Ende − Beginn: in Stunden auf 2 Stellen und in ganzen Minuten gerundet; Einträge ohne Ende zählen ohne Stunden.',
   'wd.exportLists.aufrundenAufAngefangene5': 'Aufrunden auf angefangene 5 Minuten: =AUFRUNDEN(Zelle/5;0)*5 — z. B. in einer eigenen Spalte neben „Dauer (Min.)“ im Blatt „Einsätze“.',
   'wd.exportLists.blattStreumittelMengenJe': 'Blatt „Streumittel“: Mengen je Objekt und Sorte, summiert nur bei gleicher Einheit (kg, Liter; t und g in kg umgerechnet). Angaben je m² (g/m²) werden nicht summiert. Nicht lesbare Mengen und Einsätze ohne Menge sind gezählt und ausgewiesen.',
   'wd.exportLists.freieFahrtOhneVorlage': 'Freie Fahrt (ohne Vorlage)',
@@ -990,6 +994,7 @@ registrieren({
   'wd.nachweisZeit.oesterreich': 'Österreich',
   'wd.nachweisZeit.deutschland': 'Deutschland',
   'wd.nachweisZeit.schweiz': 'Schweiz',
+  'wd.nachweisZeit.alleUhrzeitenInUtc': 'Alle Uhrzeiten in UTC (koordinierte Weltzeit)',
   'wd.nachweisZeit.alleUhrzeitenInOrtszeit': 'Alle Uhrzeiten in Ortszeit{{w}} ({{timeZone}}{{w2}})',
   // src/winterdex/objektLoeschen.ts
   'wd.objektLoeschen.objektLoeschen': 'Objekt löschen',
@@ -1451,6 +1456,7 @@ registrieren({
   'wd.types.rechtlicherRahmenAllgemeinerHinw': 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Verkehrssicherungspflicht (§ 823 BGB); Einzelheiten regeln Landesrecht, Satzung der Gemeinde und Verträge. Maßgeblich ist der Einzelfall.',
   'wd.types.rechtlicherRahmenAllgemeinerHinw2': 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Für Gehsteige und Gehwege im Ortsgebiet gilt § 93 StVO (6–22 Uhr, Einschränkung durch Verordnung möglich); für andere Flächen Vertrag bzw. § 1319a ABGB. Maßgeblich ist der Einzelfall.',
   'wd.types.rechtlicherRahmenAllgemeinerHinw3': 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Werkeigentümerhaftung (Art. 58 OR) bzw. Art. 41 OR, kantonale und kommunale Vorschriften, Verträge. Maßgeblich ist der Einzelfall.',
+  'wd.types.rechtlicherRahmenAllgemeinerHinw4': 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft):',
   // src/winterdex/weckEmpfindlichkeit.ts
   'wd.weckEmpfindlichkeit.weckenBei': 'Wecken bei',
   'wd.weckEmpfindlichkeit.automatischEmpfohlen': 'Automatisch (empfohlen)',

@@ -12,7 +12,7 @@ import { ausfuehrungText, type Operation, type Property } from '../types';
 import { dutyLabel } from './Properties';
 import { KundenLinkKarte } from '../KundenLinkKarte';
 import { KeinEinsatzKnopf } from '../KeinEinsatzKnopf';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
 import { LOESCHEN_KNOPF, objektEntfernenWeb, objektLoeschenRpc } from '../objektLoeschen';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/wd-pages.ts';
@@ -107,7 +107,7 @@ export function PropertyDetail() {
 
             {/* „Heute kein Einsatz nötig“ nur für dieses Objekt (Inhaber/Verwalter; Karte blendet sich sonst selbst aus) */}
             {org && property.active && (
-              <KeinEinsatzKnopf client={client} orgId={org.org.id} tz={nachweisZone(org.org.land)} rolle={org.role} angeordnet={false} objektId={property.id} />
+              <KeinEinsatzKnopf client={client} orgId={org.org.id} tz={betriebsZone(org.org)} rolle={org.role} angeordnet={false} objektId={property.id} />
             )}
 
             <div className="section-head">

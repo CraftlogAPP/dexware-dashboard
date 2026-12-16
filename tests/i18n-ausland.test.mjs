@@ -1,0 +1,273 @@
+// BETRIEBE AUSSERHALB DE/AT/CH im Büro-Dashboard (Mehrsprachigkeit Phase 3, 16.12.2026): Nachweise, Fahrtenbuch, Plan,
+// Akte und Excel-Listen ohne Absturz, in der Zeit des Betriebs und mit dem Rechtstext seines Landes — Deutsch für DE/AT/CH
+// Zeichen für Zeichen wie bisher.
+//   [Recht]  Kopie der App (src/winterdex/appRecht = mobile/src/lib/recht*.ts, laender.ts, regionen.ts, data/*Grenzen.ts)
+//            unverändert; Rechtstext je Land/Region des Orts wie die App; DE/AT/CH immer LEGAL_BASIS wie bisher
+//   [Zone]   betriebsZone: DE/AT/CH wie bisher (gespeicherte Zone zählt dort nicht), sonst org.zeitzone, sonst Land,
+//            sonst UTC — gleiche Tabelle wie Server (land_zone) und Kunden-Seite
+//   [Uhr]    12/24 h nach dem Land des Betriebs (en-US/en-CA 12 h, fr-CA/sv/pl/Deutsch 24 h); UTC-Kürzel, wenn angenommen
+//   [Bericht] USA, Kanada, Schweden, Polen, Finnland: Zone, Zonen-Hinweis, Recht — nichts von Wien/MEZ/„bzw.“
+//   [Excel]  Listen und CSV in der Zone des Betriebs; DE/AT/CH wie bisher Europe/Berlin
+//   [DACH]   alle Nachweise und Listen für DE/AT/CH in drei Oberflächen-Sprachen gleich wie vor dem Umbau (Prüfsummen)
+//   node tests/i18n-ausland.test.mjs        (mit WINTERDEX_MOBILE=<…/mobile>: Abgleich der Kopie mit der App;
+//                                            mit WINTERDEX_SUPABASE=<…/supabase>: Abgleich der Zonen mit dem Server)
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const W = path.join(here, '..');
+registerHooks({
+  resolve(spec, ctx, next) {
+    try {
+      return next(spec, ctx);
+    } catch (e) {
+      if (/^\.\.?\//.test(spec) && !/\.[a-z]+$/i.test(spec)) return next(`${spec}.ts`, ctx);
+      throw e;
+    }
+  },
+});
+globalThis.window = globalThis.window ?? { addEventListener() {}, removeEventListener() {}, dispatchEvent() {} };
+let ok = 0;
+let fail = 0;
+const check = (name, cond, extra = '') => {
+  cond ? ok++ : fail++;
+  console.log(`${cond ? '  ok  ' : 'FEHLER'}  ${name}${cond || !extra ? '' : '  → ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1200)}`);
+};
+// Wörterbücher wie im Browser nachladbar (spracheLaden; übrige Sprachen = Englisch + eigene Texte)
+{
+  const I18N = path.join(W, 'src/i18n');
+  const teile = readdirSync(path.join(I18N, 'de')).filter((f) => f.endsWith('.ts')).map((f) => f.replace(/\.ts$/, ''));
+  const json = (s) => Object.assign({}, ...teile.map((t) => { try { return JSON.parse(readFileSync(path.join(I18N, s, `${t}.json`), 'utf8')); } catch { return {}; } }));
+  const sprachen = readdirSync(I18N, { withFileTypes: true }).filter((d) => d.isDirectory() && /^[a-z]{2}$/.test(d.name) && d.name !== 'de').map((d) => d.name);
+  const EN = json('en');
+  globalThis.__dexwareWb = Object.fromEntries(sprachen.map((s) => [s, s === 'en' ? EN : { ...EN, ...json(s) }]));
+}
+const web = (f) => import(pathToFileURL(path.join(W, f)).href);
+const lies = (f) => readFileSync(path.join(W, f), 'utf8').replace(/\r\n/g, '\n');
+const sha = (t) => createHash('sha256').update(t).digest('hex');
+const bau = (ui, land, wahl = '-', zone = '-', ort) =>
+  JSON.parse(execFileSync(process.execPath, [path.join(here, 'i18n-bericht-bau.mjs'), ui, land, wahl, zone, ...(ort ? [ort] : [])], { encoding: 'utf8', maxBuffer: 1e8, cwd: W }));
+const text = (html) => String(html ?? '').replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/&#39;|&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+/** alle Kunden-Nachweise eines Laufs als Text (ohne fahrt/fahrtFrei/fahrtenbuch — dort gibt der Bau Wien fest vor) */
+const NACHWEISE = ['nachweis', 'fahrtZone', 'fahrtenbuchZone', 'plan', 'akte', 'akteLeer'];
+const alle = (j, ks = NACHWEISE) => ks.map((k) => text(j[k])).join(' ¶ ');
+
+// ---------------------------------------------------------------------------------------------------------------- [Recht]
+console.log('\n[Recht] Kopie der App, Rechtstext je Land/Region');
+const KOPIE = {
+  'lib/recht.ts': 'ad838694fc4b295645301b0449dc73171a32cc57139d0ef5bad4193777e5aae8',
+  'lib/rechtLaender.ts': 'ade85a55e449b699905932af6ba32c8306b433f88dff8b310fe658400d3b3a53',
+  'lib/laender.ts': '1beb00d99908cc3a8dd2b46bf99729064b20c8ed3510246f8f17a6ccb8198f21',
+  'lib/regionen.ts': '64fadf4e46f852b7305b8fc057c85736ae8b87c319db46dede5f02b9bb6f195d',
+  'data/laenderGrenzen.ts': '5eeb655dfdfdbba96dc80c832355530d3e7062408f84dc711993568229647dd0',
+  'data/regionenGrenzen.ts': 'd713b3da77a858b5b1b275f30e066e5f2b252397bf1703ef1d79670901897343',
+};
+{
+  const abw = Object.entries(KOPIE).filter(([f, h]) => sha(lies(`src/winterdex/appRecht/${f}`)) !== h);
+  check('Kopie unverändert (Prüfsummen; Änderung nur als neue Kopie aus der App + neue Summen)', abw.length === 0, abw.map(([f]) => f));
+  const mobile = process.env.WINTERDEX_MOBILE ?? [path.join(W, '../../../WinterDex-wt-intl/mobile'), path.join(W, '../../../WinterDex/mobile')].find((p) => existsSync(path.join(p, 'src/lib/recht.ts')));
+  if (!mobile || !existsSync(path.join(mobile, 'src/lib/recht.ts'))) console.log('  (übersprungen: WinterDex-App mit lib/recht.ts nicht gefunden — WINTERDEX_MOBILE setzen)');
+  else {
+    const anders = Object.keys(KOPIE).filter((f) => readFileSync(path.join(mobile, 'src', f), 'utf8').replace(/\r\n/g, '\n') !== lies(`src/winterdex/appRecht/${f}`));
+    check(`Gleichstand mit der App (${mobile})`, anders.length === 0, `neu kopieren: ${anders.join(', ')}`);
+    const appTypen = readFileSync(path.join(mobile, 'src/types.ts'), 'utf8');
+    check('… DutyTimes der App wie im Ersatz appRecht/types.ts', /export interface DutyTimes \{\s*mo_fr: string;\s*sa: string;\s*so: string;\s*\}/.test(appTypen) && /export interface DutyTimes \{\s*mo_fr: string;\s*sa: string;\s*so: string;\s*\}/.test(lies('src/winterdex/appRecht/types.ts')));
+  }
+  const importe = lies('src/winterdex/rechtBetrieb.ts');
+  check('Grenzen laden erst bei Bedarf (rechtBetrieb: nur Typ-/dynamischer Import von recht.ts)', !/^import [^;]*from '\.\/appRecht\/lib\/recht';/m.test(importe) && importe.includes("import('./appRecht/lib/recht')"));
+}
+const K = await web('src/i18n/index.ts');
+const RB = await web('src/winterdex/rechtBetrieb.ts');
+const T = await web('src/winterdex/types.ts');
+const RL = await web('src/winterdex/appRecht/lib/rechtLaender.ts');
+{
+  const vorher = T.rechtsBasis('SE', { lat: 59.33, lng: 18.07 });
+  check('vor dem Laden: neutraler Satz (nie geratenes Recht)', vorher === `Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): ${RL.NEUTRAL.de}`, vorher);
+  RB.rechtBetrieb({ land: 'SE' });
+  check('rechtLaden lädt die Grenzen', (await RB.rechtLaden()) === true && RB.rechtGeladen());
+  const auf = (s, f) => K.inSprache(s, f);
+  for (const s of ['sv', 'pl', 'fr', 'en', 'fi']) await K.spracheLaden(s);
+  check('Deutscher Betrieb: LEGAL_BASIS DE — auch mit Objekt in Österreich und in jeder Sprache', T.rechtsBasis('DE', { lat: 47.07, lng: 15.44 }) === T.LEGAL_BASIS.DE && T.rechtsBasis('DE', null) === T.LEGAL_BASIS.DE);
+  check('Österreich/Schweiz ohne Ort und mit Ort: LEGAL_BASIS wie bisher', T.rechtsBasis('AT', { lat: 48.2, lng: 16.37 }) === T.LEGAL_BASIS.AT && T.rechtsBasis('CH', null) === T.LEGAL_BASIS.CH);
+  const se = auf('sv', () => T.rechtsBasis('SE', { lat: 59.33, lng: 18.07 }));
+  check('Schweden auf Schwedisch: Text der Recherche (lagen 1998:814)', se.includes(RL.RECHT.SE.text.sv), se);
+  const pl = auf('pl', () => T.rechtsBasis('PL', { lat: 52.23, lng: 21.01 }));
+  check('Polen auf Polnisch: art. 5 ust. 1 pkt 4', pl.includes(RL.RECHT.PL.text.pl), pl);
+  const on = auf('en', () => T.rechtsBasis('CA', { lat: 43.65, lng: -79.38 }));
+  const qc = auf('fr', () => T.rechtsBasis('CA', { lat: 45.5, lng: -73.57 }));
+  check('Kanada: Toronto → Ontario (Occupiers’ Liability Act), Montréal → Québec (französisch)', on.includes(RL.RECHT['CA-ON'].text.en) && qc.includes(RL.RECHT['CA-QC'].text.fr), [on, qc]);
+  const us = auf('en', () => T.rechtsBasis('US', { lat: 41.88, lng: -87.63 }));
+  check('USA auf Englisch: Rahmen übersetzt + Text der Recherche', us.startsWith('Legal framework (general note, not legal advice): ') && us.includes(RL.RECHT.US.text.en), us);
+  const usAt = auf('en', () => T.rechtsBasis('US', { lat: 47.07, lng: 15.44 }));
+  check('Betrieb in den USA, Objekt in Österreich: österreichischer Rahmen (wie die App)', usAt === auf('en', () => T.LEGAL_BASIS.AT), usAt);
+  const ohne = auf('en', () => T.rechtsBasis('EE', null));
+  check('Land ohne eigenen Text (Estland): neutraler Satz', ohne.endsWith(RL.NEUTRAL.en), ohne);
+  check('unbekanntes/fehlendes Land: kein Absturz, neutraler Satz', T.rechtsBasis('ZZ', null).endsWith(RL.NEUTRAL.de) && T.rechtsBasis(null, undefined).endsWith(RL.NEUTRAL.de));
+  check('Schweiz auf Französisch: Text der Quelle (wie die App); auf Deutsch LEGAL_BASIS', auf('fr', () => T.rechtsBasis('CH', null)).includes(RL.RECHT.CH.text.fr) && T.rechtsBasis('CH', null) === T.LEGAL_BASIS.CH);
+  const quelle = ['report.ts', 'routeReport.ts', 'schadenfallAkte.ts', 'winterdienstPlan.ts'].map((f) => lies(`src/winterdex/${f}`)).join('\n');
+  check('alle Nachweise nehmen rechtsBasis (kein LEGAL_BASIS[org.land] mehr, das außerhalb DE/AT/CH abstürzt)', !/LEGAL_BASIS\[/.test(quelle) && (quelle.match(/rechtsBasis\(/g) ?? []).length === 5);
+  check('WinterdexArea lädt die Rechtstexte für den Betrieb vor', /rechtBetrieb\(org\)/.test(lies('src/winterdex/WinterdexArea.tsx')));
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [Zone]
+console.log('\n[Zone] Zeitzone des Betriebs');
+const NZ = await web('src/winterdex/nachweisZeit.ts');
+const KS = await web('src/kunden/kundenSprache.ts');
+{
+  const z = NZ.betriebsZone;
+  check('DE/AT/CH/ohne Land: wie bisher (gespeicherte Zone zählt nicht)', z({ land: 'AT', zeitzone: 'America/Chicago' }) === 'Europe/Vienna' && z({ land: 'DE', zeitzone: 'Asia/Tokyo' }) === 'Europe/Berlin' && z({ land: 'CH' }) === 'Europe/Zurich' && z(null) === 'Europe/Vienna' && z({}) === 'Europe/Vienna');
+  check('… und genau nachweisZone(land)', ['AT', 'DE', 'CH', null, undefined, ''].every((l) => z({ land: l }) === NZ.nachweisZone(l)));
+  check('Liechtenstein: Vaduz (wie Server)', z({ land: 'LI', zeitzone: 'Asia/Tokyo' }) === 'Europe/Vaduz');
+  check('USA: gespeicherte Zone (Chicago); ohne → UTC (ausgewiesen)', z({ land: 'US', zeitzone: 'America/Chicago' }) === 'America/Chicago' && z({ land: 'US' }) === 'UTC' && z({ land: 'CA', zeitzone: 'America/Toronto' }) === 'America/Toronto' && z({ land: 'CA' }) === 'UTC');
+  check('Schweden/Polen/Finnland ohne Zone: die des Landes', z({ land: 'SE' }) === 'Europe/Stockholm' && z({ land: 'PL' }) === 'Europe/Warsaw' && z({ land: 'FI', zeitzone: null }) === 'Europe/Helsinki');
+  check('ungültige Zone → Land; unbekanntes Land → UTC', z({ land: 'SE', zeitzone: 'Mars/Olymp' }) === 'Europe/Stockholm' && z({ land: 'SE', zeitzone: "x'; drop" }) === 'Europe/Stockholm' && z({ land: 'JP' }) === 'UTC');
+  const kunden = { ...KS.LAND_ZONE };
+  const hier = { DE: 'Europe/Berlin', AT: 'Europe/Vienna', CH: 'Europe/Zurich', ...NZ.LAND_ZONE };
+  check('gleiche Länder-Tabelle wie die Kunden-Seite (src/kunden/kundenSprache.ts)', JSON.stringify(Object.entries(hier).sort()) === JSON.stringify(Object.entries(kunden).sort()));
+  const sql = process.env.WINTERDEX_SUPABASE ?? [path.join(W, '../../../WinterDex-wt-intl-server/supabase'), path.join(W, '../../../WinterDex/supabase')].find((p) => existsSync(path.join(p, 'NACHTRAG-PUSH-SPRACHE-ZEITZONE-2026-12-16.sql')));
+  if (!sql || !existsSync(path.join(sql, 'NACHTRAG-PUSH-SPRACHE-ZEITZONE-2026-12-16.sql'))) console.log('  (übersprungen: Server-Nachtrag land_zone nicht gefunden — WINTERDEX_SUPABASE setzen)');
+  else {
+    const q = readFileSync(path.join(sql, 'NACHTRAG-PUSH-SPRACHE-ZEITZONE-2026-12-16.sql'), 'utf8');
+    const a = q.indexOf('create or replace function public.land_zone(');
+    const body = q.slice(a, q.indexOf('$$;', a));
+    const server = Object.fromEntries([...body.matchAll(/when p_land = '([A-Z]{2})' then '([A-Za-z_/]+)'/g), ...body.matchAll(/\('([A-Z]{2})', '([A-Za-z_]+\/[A-Za-z_/]+)'\)/g)].map((m) => [m[1], m[2]]));
+    const ohneUsCa = Object.fromEntries(Object.entries(server).filter(([l]) => l !== 'US' && l !== 'CA'));
+    check(`gleiche Länder-Tabelle wie der Server (land_zone, ${Object.keys(server).length} Länder; USA/Kanada dort nur Vorgabe für Pushes)`, Object.keys(server).length >= 29 && JSON.stringify(Object.entries(ohneUsCa).sort()) === JSON.stringify(Object.entries(hier).sort()), { server: ohneUsCa, hier });
+  }
+  check('alle Stellen nehmen betriebsZone (kein nachweisZone(….land) mehr im WinterDex-Bereich)', !execFileSync('git', ['-C', W, 'grep', '-n', '-E', 'nachweisZone\\([^)]*\\.land\\)', '--', 'src/winterdex'], { encoding: 'utf8' }).split('\n').some((l) => l && !/^\s*(\*|\/\/)/.test(l.split(':').slice(2).join(':'))));
+  const hinweis = (s, tz, land) => K.inSprache(s, () => NZ.zonenHinweis(tz, land, [Date.parse('2026-01-15T12:00:00Z'), Date.parse('2026-07-15T12:00:00Z')]));
+  check('Hinweis Österreich auf Deutsch wie bisher (MEZ bzw. MESZ)', hinweis('de', 'Europe/Vienna', 'AT') === 'Alle Uhrzeiten in Ortszeit Österreich (Europe/Vienna, MEZ = UTC+1 bzw. MESZ = UTC+2)', hinweis('de', 'Europe/Vienna', 'AT'));
+  const fi = hinweis('de', 'Europe/Helsinki', 'FI');
+  check('Finnland auf Deutsch: Ländername, UTC+2/UTC+3 — keine „MESZ“', fi === 'Alle Uhrzeiten in Ortszeit Finnland (Europe/Helsinki, UTC+2 bzw. UTC+3)', fi);
+  const usEn = hinweis('en', 'America/Chicago', 'US');
+  check('USA auf Englisch: Name, Zone, UTC−6/UTC−5 — kein „MEZ“, kein „bzw.“', /United States/.test(usEn) && usEn.includes('America/Chicago') && /UTC−6 \/ UTC−5/.test(usEn) && !/MEZ|bzw\./.test(usEn), usEn);
+  check('ohne Zone (UTC): ausgewiesen, nicht „Ortszeit“', hinweis('de', 'UTC', 'US') === 'Alle Uhrzeiten in UTC (koordinierte Weltzeit)' && /^All times in UTC/.test(hinweis('en', 'UTC', 'CA')));
+  check('alle 31 Länder der App: Hinweis ohne Absturz, mit Ländernamen', ['DE', 'AT', 'CH', 'LI', 'FI', 'SE', 'NO', 'DK', 'PL', 'HU', 'CZ', 'RO', 'BG', 'IT', 'FR', 'BE', 'LU', 'GB', 'IE', 'EE', 'LV', 'LT', 'NL', 'HR', 'SI', 'SK', 'IS', 'US', 'CA', 'JP', 'KR'].every((l) => {
+    const tz = NZ.betriebsZone({ land: l, zeitzone: l === 'US' ? 'America/Denver' : l === 'CA' ? 'America/Vancouver' : null });
+    const h = hinweis('de', tz, l);
+    return typeof h === 'string' && (tz === 'UTC' ? /UTC/.test(h) : h.includes(tz) && !/Ortszeit \(/.test(h));
+  }));
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [Uhr]
+console.log('\n[Uhr] 12/24 h nach dem Land, UTC-Kürzel');
+const F = await web('src/lib/format.ts');
+const BE = await web('src/i18n/bericht.ts');
+{
+  const iso = '2026-11-26T04:50:00Z';
+  const im = (org, f) => BE.imBericht(org, f);
+  check('Deutsch: 24 h + „Uhr“ wie bisher (auch für Betriebe in den USA)', im({ land: 'US', berichtssprache: 'de' }, () => F.fmtTime(iso, 'America/Chicago')) === '22:50 Uhr' && im({ land: 'AT' }, () => F.fmtDateTime(iso, 'Europe/Vienna')) === '26.11.2026, 05:50 Uhr');
+  const usEn = im({ land: 'US' }, () => F.fmtTime(iso, 'America/Chicago'));
+  check('Englisch, Betrieb in den USA: 12 h (en-US)', /^10:50\s?PM/.test(usEn), usEn);
+  const gbEn = im({ land: 'GB' }, () => F.fmtTime(iso, 'Europe/London'));
+  check('Englisch, Betrieb in Großbritannien: 24 h (en-GB)', /^04:50/.test(gbEn), gbEn);
+  const caEn = im({ land: 'CA' }, () => F.fmtTime(iso, 'America/Toronto'));
+  const caFr = im({ land: 'CA', berichtssprache: 'fr' }, () => F.fmtTime(iso, 'America/Toronto'));
+  check('Kanada: Englisch 12 h (en-CA), Französisch 24 h (fr-CA)', /11:50\s?p\.?m\.?/i.test(caEn) && /^23\s?h\s?50|^23:50/.test(caFr), [caEn, caFr]);
+  const usFr = im({ land: 'US', berichtssprache: 'fr' }, () => F.fmtTime(iso, 'America/Chicago'));
+  check('Französisch in den USA: 24 h', /^22[:\sh]+50/.test(usFr) && !/PM/i.test(usFr), usFr);
+  const se = im({ land: 'SE' }, () => F.fmtDateTime(iso, 'Europe/Stockholm'));
+  const pl = im({ land: 'PL' }, () => F.fmtDateTime(iso, 'Europe/Warsaw'));
+  check('Schweden/Polen: 24 h, eigenes Datumsformat', /05:50/.test(se) && /2026-11-26|26\.11\.2026/.test(se) && /05:50/.test(pl) && /26\.11\.2026/.test(pl), [se, pl]);
+  check('UTC (Zone nur angenommen): Kürzel hinter der Uhrzeit', im({ land: 'US' }, () => F.fmtTime(iso, 'UTC')).endsWith(' UTC') && im({ land: 'US', berichtssprache: 'de' }, () => F.fmtDateTime(iso, 'UTC')) === '26.11.2026, 04:50 Uhr UTC');
+  check('andere Zonen: kein Kürzel (der Hinweis im Fuß nennt die Zone)', !/UTC/.test(im({ land: 'US' }, () => F.fmtTime(iso, 'America/Chicago'))) && F.fmtTime(iso, 'Europe/Vienna') === '05:50 Uhr');
+  const FZ = await web('src/winterdex/fahrtZeit.ts');
+  const ms = Date.parse(iso);
+  check('Fahrt-Spannen: 12 h in den USA, UTC-Kürzel, Deutsch wie bisher', /PM/.test(im({ land: 'US' }, () => FZ.fmtSpanne(ms, ms + 6e5, 'America/Chicago'))) && im({ land: 'US' }, () => FZ.fmtSpanne(ms, ms + 6e5, 'UTC')).endsWith(' UTC') && FZ.fmtSpanne(ms, ms + 6e5, 'Europe/Vienna') === im({ land: 'AT' }, () => FZ.fmtSpanne(ms, ms + 6e5, 'Europe/Vienna')) && !/UTC|M$/.test(FZ.fmtSpanne(ms, ms + 6e5, 'Europe/Vienna')));
+  check('Oberfläche außerhalb eines Nachweises: Gebietsschema wie bisher (Browser/Sprache, kein Land)', K.gebiet('de-DE') === 'de-DE' && K.inSprache('en', () => K.gebiet('de-DE')) === 'en-GB' && K.inSprache('en', () => K.mitRegion('US', () => K.gebiet('de-DE'))) === 'en-US' && K.inSprache('sv', () => K.mitRegion('FI', () => K.gebiet('de-DE'))) === 'sv-FI' && K.inSprache('fr', () => K.mitRegion('AT', () => K.gebiet('de-DE'))) === 'fr-FR');
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [Bericht]
+console.log('\n[Bericht] Nachweise außerhalb DE/AT/CH (je eigener Seitenaufruf)');
+{
+  // (GeoSphere Austria = Wetterquelle in den Beispiel-Daten der Akte)
+  const ohneWien = (t) => !/Europe\/Vienna|Österreich|(?<!GeoSphere )Austria|MEZ|MESZ| bzw\. /.test(t);
+  const us = bau('en', 'US', '-', 'America/Chicago');
+  const tUs = alle(us);
+  check('USA (Chicago), Englisch: läuft durch, Sprache en', us.sprache === 'en' && NACHWEISE.every((k) => typeof us[k] === 'string' && us[k].length > 500));
+  check('… Zone America/Chicago mit UTC−6 im Hinweis, nichts von Wien/MEZ', tUs.includes('America/Chicago, UTC−6') && ohneWien(tUs), tUs.match(/All times[^)]*\)/g));
+  check('… Uhrzeiten 12 h (PM/AM)', /\b\d{1,2}:\d\d\s?(AM|PM)\b/.test(tUs) && !/\b22:50\b/.test(tUs), tUs.match(/\d{1,2}:\d\d[^ ]*\s?\w*/g)?.slice(0, 6));
+  check('… Rechtstext USA (englisch)', tUs.includes(RL.RECHT.US.text.en));
+  const usDe = bau('en', 'US', 'de', 'America/Chicago');
+  const tUsDe = alle(usDe);
+  check('USA mit Berichtssprache Deutsch: 24 h „Uhr“, Zone, deutscher Rechtstext der Recherche', /\b22:50 Uhr\b/.test(tUsDe) && !/\b(AM|PM)\b/.test(tUsDe) && tUsDe.includes('Ortszeit Vereinigte Staaten (America/Chicago, UTC−6)') && tUsDe.includes(RL.RECHT.US.text.de) && !/Europe\/Vienna|Österreich|MEZ|MESZ/.test(tUsDe) && !/UTC−6 bzw\./.test(tUsDe), tUsDe.match(/Alle Uhrzeiten[^)]*\)/g));
+  const usFr = bau('de', 'US', 'fr', 'America/Chicago');
+  check('USA mit Berichtssprache Französisch: 24 h', /\b22[:h ]+50\b/.test(alle(usFr)) && !/\b(AM|PM)\b/.test(alle(usFr)));
+  const usOhne = bau('de', 'US');
+  const tUsOhne = alle(usOhne);
+  check('USA ohne Zone: „All times in UTC“ + Kürzel an den Uhrzeiten, nie still Wien', tUsOhne.includes('All times in UTC (Coordinated Universal Time)') && /\d\s?(AM|PM) UTC/.test(tUsOhne) && ohneWien(tUsOhne), tUsOhne.match(/\d\d?:\d\d[^¶]{0,12}/g)?.slice(0, 4));
+  const ca = bau('de', 'CA', '-', 'America/Toronto');
+  const tCa = alle(ca);
+  check('Kanada (Toronto), Englisch: en-CA 12 h, Zone Toronto, Ontario-Recht', ca.sprache === 'en' && /\d:\d\d\s?[ap]\.m\./i.test(tCa) && tCa.includes('America/Toronto') && tCa.includes(RL.RECHT['CA-ON'].text.en) && ohneWien(tCa), tCa.match(/\d\d?:\d\d[^¶]{0,8}/g)?.slice(0, 4));
+  const qc = bau('de', 'CA', 'fr', 'America/Toronto', '45.5,-73.57');
+  const tQc = alle(qc);
+  check('Kanada (Montréal), Französisch: fr-CA 24 h, Québec-Recht', qc.sprache === 'fr' && /\b23\s?h\s?50\b|\b23:50\b/.test(tQc) && !/[ap]\.m\./i.test(tQc) && tQc.includes(RL.RECHT['CA-QC'].text.fr) && ohneWien(tQc), tQc.match(/\d\d?\s?[h:]\s?\d\d/g)?.slice(0, 4));
+  const se = bau('de', 'SE');
+  const tSe = alle(se);
+  check('Schweden: Schwedisch, Europe/Stockholm (UTC+1), 24 h, schwedischer Rechtstext', se.sprache === 'sv' && tSe.includes('Europe/Stockholm, UTC+1') && /\b05:50\b/.test(tSe) && tSe.includes(RL.RECHT.SE.text.sv) && ohneWien(tSe), tSe.match(/Europe\/Stockholm[^)]*\)/g));
+  const pl = bau('en', 'PL');
+  const tPl = alle(pl);
+  check('Polen: Polnisch, Europe/Warsaw (UTC+1), 24 h, polnischer Rechtstext', pl.sprache === 'pl' && tPl.includes('Europe/Warsaw, UTC+1') && /\b05:50\b/.test(tPl) && tPl.includes(RL.RECHT.PL.text.pl) && ohneWien(tPl));
+  const fi = bau('fi', 'FI');
+  const tFi = alle(fi);
+  check('Finnland: Europe/Helsinki (UTC+2), keine „MESZ“', fi.sprache === 'fi' && tFi.includes('Europe/Helsinki, UTC+2') && /\b06[:.]50\b/.test(tFi) && ohneWien(tFi), tFi.match(/Europe\/Helsinki[^)]*\)/g));
+  check('Oberfläche bleibt in ihrer Sprache, Module danach zurück', [us, usDe, se, pl, fi].every((j) => j.zurueck === 'true'));
+
+  // ------------------------------------------------------------------------------------------------------------ [Excel]
+  console.log('\n[Excel] Listen und CSV in der Zone des Betriebs');
+  const XL = await web('src/winterdex/exportLists.ts');
+  check('exportZone: DE/AT/CH und ohne Land Europe/Berlin wie bisher, sonst betriebsZone', XL.exportZone({ land: 'AT' }) === 'Europe/Berlin' && XL.exportZone({ land: 'CH', zeitzone: 'Asia/Tokyo' }) === 'Europe/Berlin' && XL.exportZone(null) === 'Europe/Berlin' && XL.exportZone({ land: 'US', zeitzone: 'America/Chicago' }) === 'America/Chicago' && XL.exportZone({ land: 'US' }) === 'UTC' && XL.exportZone({ land: 'SE' }) === 'Europe/Stockholm');
+  const usDeUi = bau('de', 'US', '-', 'America/Chicago');
+  const zeile = (csv) => csv.split('\n')[1] ?? '';
+  check('CSV USA (Chicago): Beginn 22:50 am 25.11. (nicht 05:50 Wien)', /^25\.11\.2026;22:50;23:20;/.test(zeile(usDeUi.csvEinsaetze)), zeile(usDeUi.csvEinsaetze));
+  check('CSV USA ohne Zone: UTC 04:50', /^26\.11\.2026;04:50;05:20;/.test(zeile(usOhne.csvEinsaetze)), zeile(usOhne.csvEinsaetze));
+  const info = (j) => JSON.stringify([j.excelEinsaetze, j.excelFahrten]);
+  check('Info-Blatt nennt die Zone (Chicago bzw. UTC), nicht „Mitteleuropa“', info(usDeUi).includes('Alle Zeiten in Ortszeit (America/Chicago).') && info(usOhne).includes('Alle Zeiten in UTC (koordinierte Weltzeit).') && !/Mitteleuropa/.test(info(usDeUi) + info(usOhne)));
+  check('Schweden: CSV in Stockholmer Zeit', /^26\.11\.2026;05:50;/.test(zeile(bau('de', 'SE').csvEinsaetze)));
+  const seiten = ['Operations', 'Properties', 'RouteDetail', 'Routes'].map((p) => lies(`src/winterdex/pages/${p}.tsx`));
+  check('alle vier Excel-Knöpfe geben die Zone an saveSheets (Datei-Zeitstempel)', seiten.every((s) => /saveSheets\([\s\S]{0,400}?exportZone\(/.test(s)) && /timeZone: zone/.test(lies('src/winterdex/exportActions.ts')));
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [DACH]
+console.log('\n[DACH] DE/AT/CH Zeichen für Zeichen wie vor dem Umbau (Prüfsummen vom 16.12.2026)');
+{
+  // aufgenommen mit dem Stand vor diesem Umbau (Commit 1a0396f), je Oberflächen-Sprache × Land × gespeicherte Zone
+  const VORHER = {
+    'de|AT|-': { bericht: '1585b0a33c27b902f03c11fe643cce62', excel: '1a661b4fab35031651e6357bda279b31' },
+    'de|AT|America/Chicago': { bericht: '1585b0a33c27b902f03c11fe643cce62', excel: '1a661b4fab35031651e6357bda279b31' },
+    'de|DE|-': { bericht: '33736b7631850cd93059f575c78c56d4', excel: '1a661b4fab35031651e6357bda279b31' },
+    'de|DE|America/Chicago': { bericht: '33736b7631850cd93059f575c78c56d4', excel: '1a661b4fab35031651e6357bda279b31' },
+    'de|CH|-': { bericht: 'acc80129e24884d761ecd2a55e6542af', excel: '1a661b4fab35031651e6357bda279b31' },
+    'de|CH|America/Chicago': { bericht: 'acc80129e24884d761ecd2a55e6542af', excel: '1a661b4fab35031651e6357bda279b31' },
+    'en|AT|-': { bericht: '1585b0a33c27b902f03c11fe643cce62' },
+    'en|AT|America/Chicago': { bericht: '1585b0a33c27b902f03c11fe643cce62' },
+    'en|DE|-': { bericht: '33736b7631850cd93059f575c78c56d4' },
+    'en|DE|America/Chicago': { bericht: '33736b7631850cd93059f575c78c56d4' },
+    'en|CH|-': { bericht: 'acc80129e24884d761ecd2a55e6542af' },
+    'en|CH|America/Chicago': { bericht: 'acc80129e24884d761ecd2a55e6542af' },
+    'fi|AT|-': { bericht: '1585b0a33c27b902f03c11fe643cce62' },
+    'fi|AT|America/Chicago': { bericht: '1585b0a33c27b902f03c11fe643cce62' },
+    'fi|DE|-': { bericht: '33736b7631850cd93059f575c78c56d4' },
+    'fi|DE|America/Chicago': { bericht: '33736b7631850cd93059f575c78c56d4' },
+    'fi|CH|-': { bericht: 'acc80129e24884d761ecd2a55e6542af' },
+    'fi|CH|America/Chicago': { bericht: 'acc80129e24884d761ecd2a55e6542af' },
+  };
+  const BER = ['nachweis', 'fahrt', 'fahrtFrei', 'fahrtZone', 'fahrtenbuch', 'fahrtenbuchZone', 'plan', 'akte', 'akteLeer', 'wasserzeichen', 'kundenMail'];
+  const XLS = ['excelEinsaetze', 'csvEinsaetze', 'excelFahrten', 'excelObjekte'];
+  const h = (o, ks) => sha(JSON.stringify(ks.map((k) => o[k]))).slice(0, 32);
+  const anders = [];
+  for (const [k, soll] of Object.entries(VORHER)) {
+    const [ui, land, zone] = k.split('|');
+    const j = bau(ui, land, '-', zone);
+    const ist = { bericht: h(j, BER), ...(soll.excel ? { excel: h(j, XLS) } : {}) };
+    if (JSON.stringify(ist) !== JSON.stringify(soll)) anders.push(k);
+  }
+  check(`Nachweis, Fahrt, Fahrtenbuch, Plan, Akte, Wasserzeichen, Kunden-Mail, Excel/CSV: ${Object.keys(VORHER).length} Fälle gleich`, anders.length === 0, anders);
+}
+
+console.log(`\n${fail ? 'FEHLER' : 'ALLES GRÜN'}: ${ok} ok, ${fail} Fehler`);
+process.exit(fail ? 1 : 0);
