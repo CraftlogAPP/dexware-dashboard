@@ -59,6 +59,8 @@ export interface AkteEpisode {
   schnee_cm_lo: number | null;
   schnee_cm_hi: number | null;
   quelle: string | null;
+  /** DWD-Radar-Phase nur stundengenau (keine 10-Min.-Kante) — nur gesetzt, wenn wahr */
+  grob?: boolean;
 }
 export interface AkteTag {
   tag: string;
@@ -95,6 +97,8 @@ export interface AkteWetter {
   ortName: string | null;
   /** Wetterzone der Zelle (AT, DE_S, DE_M, DE_N, CH_O, …) — nur gesetzt, wenn der Server sie liefert */
   zone?: string | null;
+  /** Deutschland: ab hier (ISO-Zeit) stammen alle Wetterwerte vom DWD, davor die bis dahin gespeicherten — nur gesetzt, wenn geliefert */
+  dwdAb?: string;
   stunden: AkteStunde[];
   episoden: AkteEpisode[];
   tage: AkteTag[];
@@ -132,6 +136,7 @@ export function akteLesen(x: unknown): AkteServer | null {
       gemeinde: text(w.gemeinde),
       ortName: text(w.ort_name),
       ...(text(w.zone) ? { zone: text(w.zone) } : {}),
+      ...(zeitOk(w.dwd_ab) ? { dwdAb: w.dwd_ab } : {}),
       stunden: liste(w.stunden)
         .filter((s) => zahl(s.ts) !== null && typeof s.q === 'string')
         .map((s) => ({ ts: zahl(s.ts)!, t: zahl(s.t), td: zahl(s.td), rh: zahl(s.rh), mm: zahl(s.mm), sf: zahl(s.sf), pt: zahl(s.pt), ww: zahl(s.ww), q: String(s.q) }))
@@ -147,6 +152,7 @@ export function akteLesen(x: unknown): AkteServer | null {
           schnee_cm_lo: zahl(e.schnee_cm_lo),
           schnee_cm_hi: zahl(e.schnee_cm_hi),
           quelle: text(e.quelle),
+          ...(e.grob === true ? { grob: true } : {}),
         })),
       tage: liste(w.tage)
         .filter((t) => typeof t.tag === 'string')
@@ -623,6 +629,16 @@ function wetterTeil(e: AkteEingabe, tz: string): string {
   teile.push(
     `<p class="meta">Wetterzelle ${esc(w.zelle)}${ort ? ` (${esc(ort)})` : ''} · ermittelt aus ${w.ort === 'objekt' ? 'den Koordinaten des Objekts' : 'dem Warn-Ort des Objekts'} · Raster ca. 1 km. Werte gelten für die Zelle, nicht für eine einzelne Fläche.</p>`,
   );
+  // DWD-Verlauf (Server ab 16.12.2026): Orte in Deutschland ab dem DWD-Start der Zelle nur DWD, davor die bis dahin
+  // gespeicherten Werte mit ihrer Quelle — der Wechsel wird immer genannt, wenn das Fenster ihn berührt
+  const dwdAb = w.dwdAb ? Date.parse(w.dwdAb) : null;
+  const nurDwdZeit = dwdAb !== null && Z - 86_400_000 >= dwdAb;
+  if (dwdAb !== null)
+    teile.push(
+      nurDwdZeit
+        ? `<p class="small">Alle Wetterwerte dieser Akte stammen vom Deutschen Wetterdienst (Radar RADOLAN, Stationen, Modelle ICON-D2 und MOSMIX). WinterDex bewahrt sie für Orte in Deutschland vier Winter auf (Stundenwerte und Niederschlags-Phasen).</p>`
+        : `<p class="small">Quellenwechsel: Für diesen Ort stammen die Wetterwerte ab ${esc(zeitKurz(dwdAb, tz))} Uhr vom Deutschen Wetterdienst (Radar RADOLAN, Stationen, Modelle ICON-D2 und MOSMIX). Für die Zeit davor zeigt die Akte die bis dahin gespeicherten Werte mit ihrer jeweiligen Quelle (u. a. GeoSphere Austria; Stundenwerte ${STUNDEN_TAGE} Tage, Tageswerte und Episoden vier Winter).</p>`,
+    );
   if (w.stunden.length) {
     const vor = w.stunden.filter((x) => x.ts * 1000 + STUNDE_MS <= Z);
     const ab = w.stunden.filter((x) => x.ts * 1000 + STUNDE_MS > Z);
@@ -632,16 +648,14 @@ function wetterTeil(e: AkteEingabe, tz: string): string {
       `<p class="small">°C = tiefster Wert der Stunde. Herkunft je Stunde: ${qs.map((q) => `${esc(HERKUNFT[q].kurz)} = ${esc(HERKUNFT[q].lang)}`).join(' · ')}. Fehlt eine Stunde, liegt für sie kein Wert vor. Eine stündliche Glätte-Einschätzung speichert WinterDex nicht; gesendete Glätte-Hinweise (auch „Glätte gemessen“) stehen bei den Mitteilungen.</p>`,
     );
   } else {
-    const alt = e.erstellt - Z > STUNDEN_TAGE * 86_400_000;
-    // DWD-Verlauf (Server ab 16.12.2026): Orte in Deutschland nur mit DWD-Stundenwerten — ohne Tageswerte/Episoden der GeoSphere
-    const nurDwd = /^DE_/.test(w.zone ?? '') && !w.tage.length && !w.episoden.length;
+    const alt = !nurDwdZeit && e.erstellt - Z > STUNDEN_TAGE * 86_400_000;
     teile.push(
-      `<p class="small">Stundenwerte: ${alt ? `werden ${STUNDEN_TAGE} Tage aufbewahrt – für diesen Zeitpunkt nicht mehr vorhanden.${nurDwd ? ' Für Orte in Deutschland enthält die Akte nur Stundenwerte des Deutschen Wetterdienstes; die versiegelten Wetterverläufe der Einsätze bleiben unverändert erhalten.' : ' Tageswerte, Episoden und Warnungen bleiben vier Winter gespeichert.'}` : 'für diesen Zeitraum nicht vorhanden.'}</p>`,
+      `<p class="small">Stundenwerte: ${alt ? `werden ${STUNDEN_TAGE} Tage aufbewahrt – für diesen Zeitpunkt nicht mehr vorhanden. Tageswerte, Episoden und Warnungen bleiben vier Winter gespeichert.` : 'für diesen Zeitraum nicht vorhanden.'}</p>`,
     );
   }
   if (w.tage.length)
     teile.push(
-      `<h3>Tageswerte der Zelle</h3><table><thead><tr><th>Tag</th><th>tiefste / höchste Temp.</th><th>Niederschlag</th><th>Neuschnee (geschätzt)</th><th>Datenabdeckung</th></tr></thead><tbody>${w.tage
+      `<h3>Tageswerte der Zelle${dwdAb !== null ? ' (GeoSphere Austria, bis zum Quellenwechsel)' : ''}</h3><table><thead><tr><th>Tag</th><th>tiefste / höchste Temp.</th><th>Niederschlag</th><th>Neuschnee (geschätzt)</th><th>Datenabdeckung</th></tr></thead><tbody>${w.tage
         .map(
           (t) =>
             `<tr><td>${esc(t.tag.split('-').reverse().join('.'))}</td><td>${esc(gradText(t.tmin))} / ${esc(gradText(t.tmax))}</td><td>${esc(mmText(t.rr_summe))} mm</td><td>${t.schnee_cm_hi === null || t.schnee_cm_hi === 0 ? '—' : `${esc(fmtNum(t.schnee_cm_lo ?? 0))}–${esc(fmtNum(t.schnee_cm_hi))} cm`}</td><td>${t.abdeckung_pct === null ? '—' : `${Math.round(t.abdeckung_pct)} %`}</td></tr>`,
@@ -652,8 +666,12 @@ function wetterTeil(e: AkteEingabe, tz: string): string {
     teile.push(
       `<h3>Niederschlags-Episoden</h3><ul class="ak-liste">${w.episoden
         .map(
-          (p) =>
-            `<li><b>${esc(EPISODE_NAME[p.art] ?? p.art)}</b>: ${esc(zeitKurz(Date.parse(p.beginn), tz))} – ${p.ende ? `${esc(zeitKurz(Date.parse(p.ende), tz))} Uhr${p.ende_bestaetigt ? '' : ' (Ende nicht bestätigt)'}` : 'Ende nicht gespeichert'}${p.menge_mm !== null ? ` · ${esc(mmText(p.menge_mm))} mm` : ''}${p.schnee_cm_hi ? ` · ca. ${esc(fmtNum(p.schnee_cm_lo ?? 0))}–${esc(fmtNum(p.schnee_cm_hi))} cm Schnee (geschätzt)` : ''} · Quelle: ${esc(dienstName(p.quelle))}</li>`,
+          (p) => {
+            // DWD-Radar (RADOLAN, 10-Min.-Kanten): Uhrzeiten wie im Wetterverlauf auf 15 Min. gerundet und mit „ca.“
+            const radar = (p.quelle ?? '') === 'dwd-radolan';
+            const zt = (iso: string) => (radar ? `ca. ${zeitKurz(Math.round(Date.parse(iso) / 900_000) * 900_000, tz)}` : zeitKurz(Date.parse(iso), tz));
+            return `<li><b>${esc(EPISODE_NAME[p.art] ?? p.art)}</b>: ${esc(zt(p.beginn))} – ${p.ende ? `${esc(zt(p.ende))} Uhr${p.ende_bestaetigt ? '' : ' (Ende nicht bestätigt)'}` : 'Ende nicht gespeichert'}${p.menge_mm !== null ? ` · ${esc(mmText(p.menge_mm))} mm` : ''}${p.schnee_cm_hi ? ` · ca. ${esc(fmtNum(p.schnee_cm_lo ?? 0))}–${esc(fmtNum(p.schnee_cm_hi))} cm Schnee (geschätzt)` : ''} · Quelle: ${radar ? `Deutscher Wetterdienst, Radar RADOLAN${p.grob ? ' (nur stundengenau)' : ''}` : esc(dienstName(p.quelle))}</li>`;
+          },
         )
         .join('')}</ul>`,
     );
@@ -673,8 +691,9 @@ function wetterTeil(e: AkteEingabe, tz: string): string {
   const dienste = new Set<WetterAnbieter>();
   for (const x of w.stunden) if (HERKUNFT[x.q]) dienste.add(HERKUNFT[x.q].anbieter);
   for (const p of w.episoden) if ((p.quelle ?? '').startsWith('geosphere')) dienste.add('geosphere');
+  for (const p of w.episoden) if ((p.quelle ?? '').startsWith('dwd')) dienste.add('dwd');
   for (const a of w.amtlich) if (a.quelle.startsWith('geosphere')) dienste.add('geosphere');
-  if (w.tage.length && w.land === 'AT') dienste.add('geosphere');
+  if (w.tage.length && (w.land === 'AT' || w.zone === 'DE_S' || dwdAb !== null)) dienste.add('geosphere');
   if (dienste.size)
     teile.push(`<p class="small">${[...dienste].map((d) => ANBIETER[d].html).join(' · ')}. ${esc(NICHT_BETEILIGT)}</p>`);
   return teile.join('\n');
