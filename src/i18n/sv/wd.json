@@ -456,6 +456,7 @@
  "wd.dialogs.name": "Namn",
  "wd.dialogs.adresse": "Adress",
  "wd.dialogs.mitPlzUndOrt": "Med postnummer och ort (t.ex. ”Hauptplatz 1, 8200 Gleisdorf”) bestäms platsen när du sparar (via OpenStreetMap) – för halkförvarning och GPS-avstånd.",
+ "wd.dialogs.mitPlzUndOrt2": "Med postnummer och ort i adressen bestäms platsen när du sparar (via OpenStreetMap) – för kartan och GPS-avstånd.",
  "wd.dialogs.auftraggeber": "Kund",
  "wd.dialogs.auftraggeberKontakt": "Kundkontakt",
  "wd.dialogs.flaechen": "Ytor",

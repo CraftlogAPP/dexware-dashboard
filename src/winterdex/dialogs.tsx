@@ -3,7 +3,7 @@ import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
 import { FormDialog, orNull, s, type FormValues } from '../components/form';
 import { saveProperty, fetchProperties, neuesObjekt } from './api';
-import { locateAddress } from './geo';
+import { locateAddress, standortSucheMoeglich } from './geo';
 import { FREE_PROPERTIES, GRENZE_OBJEKTE, istGratisGrenze, orgProFuerGrenze } from './pro';
 import type { Property } from './types';
 import { $t } from '../i18n/index.ts';
@@ -20,6 +20,9 @@ export function PropertyDialog({
 }) {
   const { client } = useAppAuth();
   const { data: org } = useOrg();
+  // Land des Betriebs: außerhalb DE/AT/CH sucht geo.ts nur dort (geoFremd.ts) — und verspricht keine Glätte-Frühwarnung
+  const land = org?.org.land ?? null;
+  const dachLand = !land || land === 'DE' || land === 'AT' || land === 'CH';
   const noLocation = property === 'new' || property.lat == null || property.lng == null;
   // Neues Objekt: Kennung EINMAL je Dialog — „Speichern“ nach verlorener Antwort schreibt dieselbe Zeile (kein Doppel,
   // keine falsche Gratis-Grenze; wie App 737a926 propertyGate(eigeneId), Tagescheck 26.11.2026 Fund 45)
@@ -40,7 +43,7 @@ export function PropertyDialog({
     // GPS-Abstand im Nachweis). Nur mit PLZ und Ort (sonst eher ein falscher Ort als keiner — siehe geo.ts).
     // Best effort — klappt es nicht, wird trotzdem gespeichert.
     const address = s(v.address);
-    const location = noLocation ? ((await locateAddress(address)).point ?? undefined) : undefined;
+    const location = noLocation ? ((await locateAddress(address, land)).point ?? undefined) : undefined;
     // Der Server prüft die Grenze selbst (z. B. zweites Gerät hat inzwischen angelegt) — seine Ablehnung verständlich zeigen.
     try {
       await saveProperty(
@@ -78,9 +81,13 @@ export function PropertyDialog({
           key: 'address',
           label: $t('wd.dialogs.adresse'),
           required: true,
-          hint: noLocation
-            ? $t('wd.dialogs.mitPlzUndOrt')
-            : undefined,
+          hint: !noLocation
+            ? undefined
+            : dachLand
+              ? $t('wd.dialogs.mitPlzUndOrt')
+              : standortSucheMoeglich(land)
+                ? $t('wd.dialogs.mitPlzUndOrt2')
+                : undefined,
         },
         { key: 'customer_name', label: $t('wd.dialogs.auftraggeber') },
         { key: 'customer_contact', label: $t('wd.dialogs.auftraggeberKontakt') },

@@ -10153,5 +10153,13 @@
  "wd.winterdienstPlan.zeigtWasInWinterdex": {
   "de": "Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „{{NICHT}}“ gekennzeichnet.",
   "t": "Показва какво е зададено в WinterDex към тази дата. Липсващите данни са отбелязани като „{{NICHT}}“."
+ },
+ "wd.pages.PropertyImport.standortAusDerAdresse2": {
+  "de": "Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)",
+  "t": "Определяне на местоположението от адреса (за картата и GPS разстоянието)"
+ },
+ "wd.dialogs.mitPlzUndOrt2": {
+  "de": "Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.",
+  "t": "С пощенски код и населено място в адреса при запазване от него се определя местоположението (чрез OpenStreetMap) – за картата и GPS разстоянието."
  }
 }

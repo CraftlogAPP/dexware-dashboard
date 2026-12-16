@@ -434,6 +434,7 @@
  "wd.pages.PropertyImport.vorgabe2": "Domyślnie ",
  "wd.pages.PropertyImport.t3Anlegen": "3. Dodaj",
  "wd.pages.PropertyImport.standortAusDerAdresse": "Ustal lokalizację z adresu (do wczesnego ostrzeżenia przed śliskością i odległości GPS)",
+ "wd.pages.PropertyImport.standortAusDerAdresse2": "Ustal lokalizację z adresu (do mapy i odległości GPS)",
  "wd.pages.PropertyImport.dazuWerdenDieAdressen": "W tym celu adresy są wysyłane do OpenStreetMap (Nominatim) – ok. 1 sekunda na obiekt.",
  "wd.pages.PropertyImport.beiMehrAlsObjekten": "Przy więcej niż {{GEO_MAX}} obiektach naraz to nie działa. Ustal wtedy lokalizację w aplikacji na miejscu – lub podziel listę.",
  "wd.pages.PropertyImport.keinePlzUndKeinen": " {{plural}} kodu pocztowego ani miejscowości – lokalizacja nie będzie wtedy szukana.",

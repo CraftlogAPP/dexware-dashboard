@@ -456,6 +456,7 @@
  "wd.dialogs.name": "Nome",
  "wd.dialogs.adresse": "Indirizzo",
  "wd.dialogs.mitPlzUndOrt": "Con CAP e località (p. es. «Hauptplatz 1, 8200 Gleisdorf») al salvataggio viene determinata la posizione (tramite OpenStreetMap) – per la preallerta ghiaccio e la distanza GPS.",
+ "wd.dialogs.mitPlzUndOrt2": "Con CAP e località nell’indirizzo, al salvataggio viene determinata la posizione (tramite OpenStreetMap) – per la mappa e la distanza GPS.",
  "wd.dialogs.auftraggeber": "Cliente",
  "wd.dialogs.auftraggeberKontakt": "Contatto del cliente",
  "wd.dialogs.flaechen": "Superfici",

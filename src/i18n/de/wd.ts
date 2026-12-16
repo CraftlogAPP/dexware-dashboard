@@ -482,6 +482,7 @@ registrieren({
   'wd.dialogs.name': 'Name',
   'wd.dialogs.adresse': 'Adresse',
   'wd.dialogs.mitPlzUndOrt': 'Mit PLZ und Ort (z. B. „Hauptplatz 1, 8200 Gleisdorf“) wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Glätte-Frühwarnung und GPS-Abstand.',
+  'wd.dialogs.mitPlzUndOrt2': 'Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.',
   'wd.dialogs.auftraggeber': 'Auftraggeber',
   'wd.dialogs.auftraggeberKontakt': 'Auftraggeber-Kontakt',
   'wd.dialogs.flaechen': 'Flächen',

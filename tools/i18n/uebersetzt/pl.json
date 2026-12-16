@@ -10689,5 +10689,13 @@
  "wd.winterdienstPlan.zeigtWasInWinterdex": {
   "de": "Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „{{NICHT}}“ gekennzeichnet.",
   "t": "Pokazuje, co jest zapisane w WinterDex według tego stanu. Brakujące dane są oznaczone jako „{{NICHT}}”."
+ },
+ "wd.pages.PropertyImport.standortAusDerAdresse2": {
+  "de": "Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)",
+  "t": "Ustal lokalizację z adresu (do mapy i odległości GPS)"
+ },
+ "wd.dialogs.mitPlzUndOrt2": {
+  "de": "Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.",
+  "t": "Z kodem pocztowym i miejscowością w adresie przy zapisie zostanie z tego ustalona lokalizacja (przez OpenStreetMap) – na potrzeby mapy i odległości GPS."
  }
 }

@@ -456,6 +456,7 @@
  "wd.dialogs.name": "Jméno",
  "wd.dialogs.adresse": "Adresa",
  "wd.dialogs.mitPlzUndOrt": "S PSČ a obcí (např. „Hauptplatz 1, 8200 Gleisdorf“) se z toho při uložení určí poloha (přes OpenStreetMap) – pro včasné varování před náledím a vzdálenost GPS.",
+ "wd.dialogs.mitPlzUndOrt2": "S PSČ a obcí v adrese se z ní při uložení určí poloha (přes OpenStreetMap) – pro mapu a vzdálenost GPS.",
  "wd.dialogs.auftraggeber": "Zákazník",
  "wd.dialogs.auftraggeberKontakt": "Kontakt na zákazníka",
  "wd.dialogs.flaechen": "Plochy",

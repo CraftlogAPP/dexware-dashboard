@@ -7,7 +7,7 @@ import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { downloadCsv } from '../../installateurdex/csv';
 import type { GeoPoint } from '../../pinndex/geocode';
 import { fetchProperties, insertProperties, propertyRow } from '../api';
-import { addressPlace, locateAddress } from '../geo';
+import { hatOrt, locateAddress, standortSucheMoeglich } from '../geo';
 import {
   FIELDS,
   ansiKodierung,
@@ -150,9 +150,11 @@ function ImportFlow({
   const [mapOpen, setMapOpen] = useState(false);
   const [land, setLand] = useState<Land>(orgLand);
   // Betrieb außerhalb DE/AT/CH: nur sein Land (Vorschlag neutral wie in der App; danach richtet sich auch die Reihenfolge
-  // von PLZ und Ort); Standort-Suche gibt es nur für DE/AT/CH (geo.ts sucht nur dort)
+  // von PLZ und Ort)
   const dachBetrieb = !orgLand || orgLand in LAND_LABELS;
   const landWahl: Land[] = dachBetrieb ? (Object.keys(LAND_LABELS) as Land[]) : [orgLand];
+  // Standort-Suche: DE/AT/CH wie bisher; andere Länder nur im Land des Betriebs (geo.ts → geoFremd.ts), ohne Glätte-Frühwarnung
+  const sucheGeht = standortSucheMoeglich(orgLand);
   /** vom Nutzer geänderte Häkchen (sonst gilt: nur „ok“-Zeilen) */
   const [toggled, setToggled] = useState<Map<number, boolean>>(new Map());
   const [geo, setGeo] = useState(true);
@@ -182,8 +184,8 @@ function ImportFlow({
   const usesDefaults = !!plan?.rows.some((r) => r.input && r.dutyDefault);
   // Standort: nur bis GEO_MAX Objekte, und nur Adressen mit PLZ und Ort (sonst eher ein falscher Ort als keiner)
   const geoPossible = toCreate <= GEO_MAX;
-  const geoOn = geo && geoPossible && dachBetrieb;
-  const noPlaceCount = plan ? plan.rows.filter((r) => isSel(r) && !addressPlace(r.address)).length : 0;
+  const geoOn = geo && geoPossible && sucheGeht;
+  const noPlaceCount = plan ? plan.rows.filter((r) => isSel(r) && !hatOrt(r.address, orgLand)).length : 0;
 
   function applyTable(t: Table, source: string) {
     const layout = detectLayout(t);
@@ -298,11 +300,11 @@ function ImportFlow({
 
       // Standort aus der Adresse (OpenStreetMap, ≥ 1,1 s Abstand; nur mit PLZ und Ort) — abbrechbar, dann ohne Standort weiter
       const loc = new Map<number, GeoPoint>();
-      const geoNow = geo && dachBetrieb && rows.length <= GEO_MAX;
-      const findable = geoNow ? rows.filter((r) => addressPlace(r.address)) : [];
+      const geoNow = geo && sucheGeht && rows.length <= GEO_MAX;
+      const findable = geoNow ? rows.filter((r) => hatOrt(r.address, orgLand)) : [];
       for (let k = 0; k < findable.length && !cancelGeo.current; k++) {
         setPhase({ step: 'geo', done: k, total: findable.length });
-        const { point } = await locateAddress(findable[k].address);
+        const { point } = await locateAddress(findable[k].address, orgLand);
         if (point) loc.set(findable[k].i, point);
       }
 
@@ -348,7 +350,7 @@ function ImportFlow({
         created,
         failed,
         noLocation: rows.filter((r) => okIds.has(r.i) && !loc.has(r.i)).map((r) => r.name),
-        noPlace: rows.filter((r) => okIds.has(r.i) && !addressPlace(r.address)).length,
+        noPlace: rows.filter((r) => okIds.has(r.i) && !hatOrt(r.address, orgLand)).length,
         geo: geoNow,
         already,
         overLimit,
@@ -599,11 +601,13 @@ function ImportFlow({
             <h2>{$t('wd.pages.PropertyImport.t3Anlegen')}</h2>
           </div>
           <div className="card">
-            {dachBetrieb ? (
+            {sucheGeht ? (
               <>
                 <label className="wd-check">
                   <input type="checkbox" checked={geoOn} onChange={(e) => setGeo(e.target.checked)} disabled={!!phase || !geoPossible} />
-                  {$t('wd.pages.PropertyImport.standortAusDerAdresse')}
+                  {dachBetrieb
+                    ? $t('wd.pages.PropertyImport.standortAusDerAdresse')
+                    : $t('wd.pages.PropertyImport.standortAusDerAdresse2')}
                 </label>
                 <p className="small muted" style={{ margin: '4px 0 0 26px' }}>
                   {geoPossible

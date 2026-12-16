@@ -334,7 +334,7 @@ console.log('\n[Import] Objekt-Import außerhalb DE/AT/CH (kein Absturz, Sonderz
 
   const pi = lies('src/winterdex/pages/PropertyImport.tsx');
   check('Import-Seite: keine Tabellen-Zugriffe mit dem Land des Betriebs mehr (DUTY_DEFAULTS[…], DUTY_HINTS[…], LAND_LABELS[land])', !/DUTY_DEFAULTS\[|DUTY_HINTS\[|LAND_LABELS\[land\]/.test(pi) && pi.includes('dutyVorgabe(land)') && pi.includes('dutyHinweis(land)') && pi.includes('landLabel(land)'));
-  check('Import-Seite: CSV im Zeichensatz des Landes; Standort-Suche nur für DE/AT/CH', pi.includes('readImportFile(f, 0, ansiKodierung(orgLand))') && pi.includes('const geoNow = geo && dachBetrieb && rows.length <= GEO_MAX;') && pi.includes('const geoOn = geo && geoPossible && dachBetrieb;'));
+  check('Import-Seite: CSV im Zeichensatz des Landes; Standort-Suche im Land des Betriebs (17.12.: auch außerhalb DE/AT/CH, tests/geo-fremd.test.mjs)', pi.includes('readImportFile(f, 0, ansiKodierung(orgLand))') && pi.includes('const geoNow = geo && sucheGeht && rows.length <= GEO_MAX;') && pi.includes('const geoOn = geo && geoPossible && sucheGeht;') && pi.includes('const sucheGeht = standortSucheMoeglich(orgLand);'));
 }
 
 // ---------------------------------------------------------------------------------------------------------------- [Rückblick]

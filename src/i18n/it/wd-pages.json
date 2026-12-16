@@ -434,6 +434,7 @@
  "wd.pages.PropertyImport.vorgabe2": "Predefinito ",
  "wd.pages.PropertyImport.t3Anlegen": "3. Crea",
  "wd.pages.PropertyImport.standortAusDerAdresse": "Determina la posizione dall’indirizzo (per la preallerta ghiaccio e la distanza GPS)",
+ "wd.pages.PropertyImport.standortAusDerAdresse2": "Determina la posizione dall’indirizzo (per la mappa e la distanza GPS)",
  "wd.pages.PropertyImport.dazuWerdenDieAdressen": "Per farlo gli indirizzi vengono inviati a OpenStreetMap (Nominatim) – circa 1 secondo per immobile.",
  "wd.pages.PropertyImport.beiMehrAlsObjekten": "Con più di {{GEO_MAX}} immobili alla volta non è possibile. Imposta allora la posizione nell’app sul posto – o dividi la lista.",
  "wd.pages.PropertyImport.keinePlzUndKeinen": " {{plural}} né CAP né località – in questo caso non viene cercata nessuna posizione.",

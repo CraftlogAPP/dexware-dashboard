@@ -456,6 +456,7 @@
  "wd.dialogs.name": "Full name",
  "wd.dialogs.adresse": "Address",
  "wd.dialogs.mitPlzUndOrt": "With postcode and town (e.g. “Hauptplatz 1, 8200 Gleisdorf”), the location is determined from it when saving (via OpenStreetMap) — for the early ice warning and GPS distance.",
+ "wd.dialogs.mitPlzUndOrt2": "With postcode and town in the address, the location is determined from it when saving (via OpenStreetMap) — for the map and GPS distance.",
  "wd.dialogs.auftraggeber": "Client",
  "wd.dialogs.auftraggeberKontakt": "Client contact",
  "wd.dialogs.flaechen": "Areas",

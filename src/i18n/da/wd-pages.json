@@ -434,6 +434,7 @@
  "wd.pages.PropertyImport.vorgabe2": "Standard for ",
  "wd.pages.PropertyImport.t3Anlegen": "3. Opret",
  "wd.pages.PropertyImport.standortAusDerAdresse": "Bestem placering ud fra adressen (til glatføre-forvarsel og GPS-afstand)",
+ "wd.pages.PropertyImport.standortAusDerAdresse2": "Bestem placering ud fra adressen (til kort og GPS-afstand)",
  "wd.pages.PropertyImport.dazuWerdenDieAdressen": "Hertil sendes adresserne til OpenStreetMap (Nominatim) – ca. 1 sekund pr. ejendom.",
  "wd.pages.PropertyImport.beiMehrAlsObjekten": "Med mere end {{GEO_MAX}} ejendomme ad gangen er det ikke muligt. Angiv så placeringen i appen på stedet – eller del listen op.",
  "wd.pages.PropertyImport.keinePlzUndKeinen": " {{plural}} hverken postnummer eller by – derfor søges der ikke efter nogen placering.",

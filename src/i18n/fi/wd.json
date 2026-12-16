@@ -456,6 +456,7 @@
  "wd.dialogs.name": "Nimi",
  "wd.dialogs.adresse": "Osoite",
  "wd.dialogs.mitPlzUndOrt": "Kun osoitteessa on postinumero ja paikkakunta (esim. ”Keskuskatu 1, 00100 Helsinki”), sijainti määritetään tallennettaessa (OpenStreetMapin kautta) — liukkauden ennakkovaroitusta ja GPS-etäisyyttä varten.",
+ "wd.dialogs.mitPlzUndOrt2": "Kun osoitteessa on postinumero ja paikkakunta, sijainti määritetään tallennettaessa (OpenStreetMapin kautta) — karttaa ja GPS-etäisyyttä varten.",
  "wd.dialogs.auftraggeber": "Tilaaja",
  "wd.dialogs.auftraggeberKontakt": "Tilaajan yhteystiedot",
  "wd.dialogs.flaechen": "Alueet",

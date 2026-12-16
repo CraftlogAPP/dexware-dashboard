@@ -434,6 +434,7 @@
  "wd.pages.PropertyImport.vorgabe2": "Alapértelmezés: ",
  "wd.pages.PropertyImport.t3Anlegen": "3. Létrehozás",
  "wd.pages.PropertyImport.standortAusDerAdresse": "Helyadat meghatározása a címből (a korai síkosságriasztáshoz és a GPS-távolsághoz)",
+ "wd.pages.PropertyImport.standortAusDerAdresse2": "Helyadat meghatározása a címből (a térképhez és a GPS-távolsághoz)",
  "wd.pages.PropertyImport.dazuWerdenDieAdressen": "Ehhez a címeket elküldjük az OpenStreetMapnek (Nominatim) – ingatlanonként kb. 1 másodperc.",
  "wd.pages.PropertyImport.beiMehrAlsObjekten": "Egyszerre {{GEO_MAX}} ingatlannál többre ez nem működik. Ilyenkor a helyadatot az appban, a helyszínen állítsd be – vagy oszd fel a listát.",
  "wd.pages.PropertyImport.keinePlzUndKeinen": " {{plural}} nincs irányítószám és település – ilyenkor nem keresünk helyadatot.",

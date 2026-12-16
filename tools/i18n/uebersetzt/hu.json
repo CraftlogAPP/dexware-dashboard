@@ -10167,5 +10167,13 @@
  "wd.winterdienstPlan.zeigtWasInWinterdex": {
   "de": "Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „{{NICHT}}“ gekennzeichnet.",
   "t": "Azt mutatja, ami a WinterDexben ezen az állapoton meg van adva. A hiányzó adatok „{{NICHT}}” jelöléssel szerepelnek."
+ },
+ "wd.pages.PropertyImport.standortAusDerAdresse2": {
+  "de": "Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)",
+  "t": "Helyadat meghatározása a címből (a térképhez és a GPS-távolsághoz)"
+ },
+ "wd.dialogs.mitPlzUndOrt2": {
+  "de": "Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.",
+  "t": "Ha a címben van irányítószám és település, mentéskor ebből határozzuk meg a helyadatot (az OpenStreetMap segítségével) – a térképhez és a GPS-távolsághoz."
  }
 }

@@ -14,9 +14,13 @@
 //  - seit 26.11.2026 (Datenschutz, Regel 1 zum Server): an Nominatim geht NUR „Straße Hausnummer, PLZ Ort“ (suchText) —
 //    wie der Server (WinterDex backend/src/glaette-orte.ts). Vorher ging das ganze Adressfeld mit, also auch Zusätze
 //    davor wie „Fam. Müller, …“; die Datenschutzerklärung (Buchstaben d2 und j) beschreibt genau diese Form.
+//  - Betriebe außerhalb DE/AT/CH (17.12.2026): eigener Zweig in geoFremd.ts — nur im Land des Betriebs, PLZ-Form dieses
+//    Landes, gleiche Strenge (hausgenau und eindeutig). DE/AT/CH und Betriebe ohne Land laufen unverändert hier.
 // Bewusst ohne Abhängigkeit vom Import-Modul (das Formular soll den Excel-Leser nicht mitladen).
 
+import { seitenSprache } from '../i18n/index';
 import { throttledLookup, type GeoPoint } from '../pinndex/geocode';
+import { PLZ_FORM, fremdOrt, fremdPunkt, suchSprachen } from './geoFremd';
 import { hausgenauerPunkt, strasseVorPlz } from './hausGenau';
 
 export type LocateResult = { point: GeoPoint; why?: undefined } | { point: null; why: 'noPlace' | 'notFound' };
@@ -91,8 +95,25 @@ export function hitFits(hit: Hit, where: Pick<AddressPlace, 'zip' | 'place'>): b
 const TIMEOUT_MS = 8000;
 const memo = new Map<string, LocateResult>();
 
-/** Adresse → Standort. Ohne PLZ/Ort oder ohne passenden Treffer: kein Standort (dann in der App vor Ort festlegen). */
-export function locateAddress(address: string): Promise<LocateResult> {
+/** Betrieb in DE/AT/CH oder ohne Land: Suche wie bisher (Land aus der PLZ). */
+const dachSuche = (land: string | null | undefined) => !land || land === 'DE' || land === 'AT' || land === 'CH';
+
+/** Gibt es für Betriebe dieses Landes die Standort-Suche? DE/AT/CH immer; sonst nur Länder mit bekannter PLZ-Form. */
+export function standortSucheMoeglich(land: string | null | undefined): boolean {
+  return dachSuche(land) || !!PLZ_FORM[land!];
+}
+
+/** Hat die Adresse PLZ und Ort in der Form des Landes (sonst wird kein Standort gesucht)? DE/AT/CH wie addressPlace. */
+export function hatOrt(address: string, land?: string | null): boolean {
+  return dachSuche(land) ? !!addressPlace(address) : !!fremdOrt(address, land!);
+}
+
+/**
+ * Adresse → Standort. Ohne PLZ/Ort oder ohne passenden Treffer: kein Standort (dann in der App vor Ort festlegen).
+ * land = Land des Betriebs: DE/AT/CH oder ohne → wie bisher; sonst geoFremd.ts (nur in diesem Land).
+ */
+export function locateAddress(address: string, land?: string | null): Promise<LocateResult> {
+  if (!dachSuche(land)) return locateFremd(address, land!);
   const where = addressPlace(address);
   const q = suchText(address);
   if (!where || !q) return Promise.resolve({ point: null, why: 'noPlace' });
@@ -111,6 +132,35 @@ export function locateAddress(address: string): Promise<LocateResult> {
       const list = (await res.json()) as unknown;
       // nur hausgenau + eindeutig (sonst kein Standort — ein falscher stünde im versiegelten Nachweis)
       const punkt = hausgenauerPunkt(list, { zip: where.zip, place: where.place, ...strasseVorPlz(address) });
+      const out: LocateResult = punkt ? { point: { lat: punkt.lat, lng: punkt.lng } } : { point: null, why: 'notFound' };
+      memo.set(key, out);
+      return out;
+    } catch {
+      return { point: null, why: 'notFound' }; // offline, Zeitüberschreitung — nicht merken
+    } finally {
+      window.clearTimeout(t);
+    }
+  });
+}
+
+/** Betrieb außerhalb DE/AT/CH: gleiche Warteschlange und Strenge, gesucht nur im Land des Betriebs (geoFremd.ts). */
+function locateFremd(address: string, land: string): Promise<LocateResult> {
+  const ort = fremdOrt(address, land);
+  if (!ort) return Promise.resolve({ point: null, why: 'noPlace' });
+  const sprachen = suchSprachen(land, seitenSprache()).join(',');
+  const key = `${land}|${sprachen}|${ort.q}`;
+  const known = memo.get(key);
+  if (known) return Promise.resolve(known);
+  return throttledLookup(async (): Promise<LocateResult> => {
+    const url =
+      'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&addressdetails=1' +
+      `&accept-language=${encodeURIComponent(sprachen)}&countrycodes=${land.toLowerCase()}&q=${encodeURIComponent(ort.q)}`;
+    const ctrl = new AbortController();
+    const t = window.setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
+      if (!res.ok) return { point: null, why: 'notFound' }; // Dienst gestört: nicht merken
+      const punkt = fremdPunkt((await res.json()) as unknown, ort);
       const out: LocateResult = punkt ? { point: { lat: punkt.lat, lng: punkt.lng } } : { point: null, why: 'notFound' };
       memo.set(key, out);
       return out;

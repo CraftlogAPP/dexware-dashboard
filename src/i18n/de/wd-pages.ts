@@ -450,6 +450,7 @@ registrieren({
   'wd.pages.PropertyImport.vorgabe2': 'Vorgabe ',
   'wd.pages.PropertyImport.t3Anlegen': '3. Anlegen',
   'wd.pages.PropertyImport.standortAusDerAdresse': 'Standort aus der Adresse bestimmen (für Glätte-Frühwarnung und GPS-Abstand)',
+  'wd.pages.PropertyImport.standortAusDerAdresse2': 'Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)',
   'wd.pages.PropertyImport.dazuWerdenDieAdressen': 'Dazu werden die Adressen an OpenStreetMap (Nominatim) gesendet — etwa 1 Sekunde je Objekt.',
   'wd.pages.PropertyImport.beiMehrAlsObjekten': 'Bei mehr als {{GEO_MAX}} Objekten auf einmal geht das nicht. Den Standort dann in der App vor Ort festlegen — oder die Liste aufteilen.',
   'wd.pages.PropertyImport.keinePlzUndKeinen': ' {{plural}} keine PLZ und keinen Ort — dafür wird kein Standort gesucht.',

@@ -456,6 +456,7 @@
  "wd.dialogs.name": "Nume",
  "wd.dialogs.adresse": "Adresă",
  "wd.dialogs.mitPlzUndOrt": "Cu cod poștal și localitate (de ex. „Hauptplatz 1, 8200 Gleisdorf”), la salvare se determină din ea poziția (prin OpenStreetMap) – pentru avertizarea timpurie de polei și distanța GPS.",
+ "wd.dialogs.mitPlzUndOrt2": "Cu cod poștal și localitate în adresă, la salvare se determină din ea poziția (prin OpenStreetMap) – pentru hartă și distanța GPS.",
  "wd.dialogs.auftraggeber": "Client",
  "wd.dialogs.auftraggeberKontakt": "Contact client",
  "wd.dialogs.flaechen": "Suprafețe",

@@ -434,6 +434,7 @@
  "wd.pages.PropertyImport.vorgabe2": "Default for ",
  "wd.pages.PropertyImport.t3Anlegen": "3. Create",
  "wd.pages.PropertyImport.standortAusDerAdresse": "Determine location from the address (for early ice warning and GPS distance)",
+ "wd.pages.PropertyImport.standortAusDerAdresse2": "Determine location from the address (for the map and GPS distance)",
  "wd.pages.PropertyImport.dazuWerdenDieAdressen": "For this, the addresses are sent to OpenStreetMap (Nominatim) — about 1 second per property.",
  "wd.pages.PropertyImport.beiMehrAlsObjekten": "This isn’t possible for more than {{GEO_MAX}} properties at once. Then set the location on site in the app — or split the list.",
  "wd.pages.PropertyImport.keinePlzUndKeinen": " {{plural}} no postcode and no city — no location will be looked up for them.",

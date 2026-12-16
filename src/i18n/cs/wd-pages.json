@@ -434,6 +434,7 @@
  "wd.pages.PropertyImport.vorgabe2": "Výchozí ",
  "wd.pages.PropertyImport.t3Anlegen": "3. Založit",
  "wd.pages.PropertyImport.standortAusDerAdresse": "Určit polohu z adresy (pro včasné varování před náledím a vzdálenost GPS)",
+ "wd.pages.PropertyImport.standortAusDerAdresse2": "Určit polohu z adresy (pro mapu a vzdálenost GPS)",
  "wd.pages.PropertyImport.dazuWerdenDieAdressen": "K tomu se adresy odešlou do OpenStreetMap (Nominatim) – asi 1 sekunda na objekt.",
  "wd.pages.PropertyImport.beiMehrAlsObjekten": "U více než {{GEO_MAX}} objektů najednou to nejde. Polohu pak určete v aplikaci na místě – nebo seznam rozdělte.",
  "wd.pages.PropertyImport.keinePlzUndKeinen": " {{plural}} PSČ ani obec – poloha se proto hledat nebude.",

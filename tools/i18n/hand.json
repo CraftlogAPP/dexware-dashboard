@@ -1460,6 +1460,137 @@
           "get lang() { return HERKUNFT_LANG.c; },"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/hausGenau.ts",
+      "grund": "Standort aus der Adresse auch außerhalb DE/AT/CH (im Land des Betriebs, Text ohne Glätte-Frühwarnung); DE/AT/CH wie bisher — Hilfsfunktionen für geoFremd.ts nur exportiert",
+      "test": "tests/geo-fremd.test.mjs [3]",
+      "ersetzen": [
+        [
+          "function abstandM(a: HausPunkt, b: HausPunkt): number {",
+          "export function abstandM(a: HausPunkt, b: HausPunkt): number {"
+        ],
+        [
+          "const trefferPunkt = (h: Treffer): HausPunkt | null => {",
+          "export const trefferPunkt = (h: Treffer): HausPunkt | null => {"
+        ],
+        [
+          "const STRASSEN_KEYS = ['road',",
+          "export const STRASSEN_KEYS = ['road',"
+        ],
+        [
+          "const ORTSTEIL_KEYS = ['hamlet',",
+          "export const ORTSTEIL_KEYS = ['hamlet',"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/geo.ts",
+      "grund": "Standort aus der Adresse auch außerhalb DE/AT/CH (im Land des Betriebs, Text ohne Glätte-Frühwarnung); DE/AT/CH wie bisher",
+      "test": "tests/geo-fremd.test.mjs [3]",
+      "ersetzen": [
+        [
+          "// Bewusst ohne Abhängigkeit vom Import-Modul (das Formular soll den Excel-Leser nicht mitladen).\n\nimport { throttledLookup, type GeoPoint } from '../pinndex/geocode';\nimport { hausgenauerPunkt, strasseVorPlz } from './hausGenau';\n",
+          "//  - Betriebe außerhalb DE/AT/CH (17.12.2026): eigener Zweig in geoFremd.ts — nur im Land des Betriebs, PLZ-Form dieses\n//    Landes, gleiche Strenge (hausgenau und eindeutig). DE/AT/CH und Betriebe ohne Land laufen unverändert hier.\n// Bewusst ohne Abhängigkeit vom Import-Modul (das Formular soll den Excel-Leser nicht mitladen).\n\nimport { seitenSprache } from '../i18n/index';\nimport { throttledLookup, type GeoPoint } from '../pinndex/geocode';\nimport { PLZ_FORM, fremdOrt, fremdPunkt, suchSprachen } from './geoFremd';\nimport { hausgenauerPunkt, strasseVorPlz } from './hausGenau';\n"
+        ],
+        [
+          "/** Adresse → Standort. Ohne PLZ/Ort oder ohne passenden Treffer: kein Standort (dann in der App vor Ort festlegen). */\nexport function locateAddress(address: string): Promise<LocateResult> {\n",
+          "/** Betrieb in DE/AT/CH oder ohne Land: Suche wie bisher (Land aus der PLZ). */\nconst dachSuche = (land: string | null | undefined) => !land || land === 'DE' || land === 'AT' || land === 'CH';\n\n/** Gibt es für Betriebe dieses Landes die Standort-Suche? DE/AT/CH immer; sonst nur Länder mit bekannter PLZ-Form. */\nexport function standortSucheMoeglich(land: string | null | undefined): boolean {\n  return dachSuche(land) || !!PLZ_FORM[land!];\n}\n\n/** Hat die Adresse PLZ und Ort in der Form des Landes (sonst wird kein Standort gesucht)? DE/AT/CH wie addressPlace. */\nexport function hatOrt(address: string, land?: string | null): boolean {\n  return dachSuche(land) ? !!addressPlace(address) : !!fremdOrt(address, land!);\n}\n\n/**\n * Adresse → Standort. Ohne PLZ/Ort oder ohne passenden Treffer: kein Standort (dann in der App vor Ort festlegen).\n * land = Land des Betriebs: DE/AT/CH oder ohne → wie bisher; sonst geoFremd.ts (nur in diesem Land).\n */\nexport function locateAddress(address: string, land?: string | null): Promise<LocateResult> {\n  if (!dachSuche(land)) return locateFremd(address, land!);\n"
+        ],
+        [
+          "      window.clearTimeout(t);\n    }\n  });\n}\n",
+          "      window.clearTimeout(t);\n    }\n  });\n}\n\n/** Betrieb außerhalb DE/AT/CH: gleiche Warteschlange und Strenge, gesucht nur im Land des Betriebs (geoFremd.ts). */\nfunction locateFremd(address: string, land: string): Promise<LocateResult> {\n  const ort = fremdOrt(address, land);\n  if (!ort) return Promise.resolve({ point: null, why: 'noPlace' });\n  const sprachen = suchSprachen(land, seitenSprache()).join(',');\n  const key = `${land}|${sprachen}|${ort.q}`;\n  const known = memo.get(key);\n  if (known) return Promise.resolve(known);\n  return throttledLookup(async (): Promise<LocateResult> => {\n    const url =\n      'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&addressdetails=1' +\n      `&accept-language=${encodeURIComponent(sprachen)}&countrycodes=${land.toLowerCase()}&q=${encodeURIComponent(ort.q)}`;\n    const ctrl = new AbortController();\n    const t = window.setTimeout(() => ctrl.abort(), TIMEOUT_MS);\n    try {\n      const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } });\n      if (!res.ok) return { point: null, why: 'notFound' }; // Dienst gestört: nicht merken\n      const punkt = fremdPunkt((await res.json()) as unknown, ort);\n      const out: LocateResult = punkt ? { point: { lat: punkt.lat, lng: punkt.lng } } : { point: null, why: 'notFound' };\n      memo.set(key, out);\n      return out;\n    } catch {\n      return { point: null, why: 'notFound' }; // offline, Zeitüberschreitung — nicht merken\n    } finally {\n      window.clearTimeout(t);\n    }\n  });\n}\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/dialogs.tsx",
+      "grund": "Standort aus der Adresse auch außerhalb DE/AT/CH (im Land des Betriebs, Text ohne Glätte-Frühwarnung); DE/AT/CH wie bisher",
+      "test": "tests/geo-fremd.test.mjs [6]",
+      "ersetzen": [
+        [
+          "import { locateAddress } from './geo';",
+          "import { locateAddress, standortSucheMoeglich } from './geo';"
+        ],
+        [
+          "  const { data: org } = useOrg();\n",
+          "  const { data: org } = useOrg();\n  // Land des Betriebs: außerhalb DE/AT/CH sucht geo.ts nur dort (geoFremd.ts) — und verspricht keine Glätte-Frühwarnung\n  const land = org?.org.land ?? null;\n  const dachLand = !land || land === 'DE' || land === 'AT' || land === 'CH';\n"
+        ],
+        [
+          "((await locateAddress(address)).point ?? undefined)",
+          "((await locateAddress(address, land)).point ?? undefined)"
+        ],
+        [
+          "          hint: noLocation\n            ? 'Mit PLZ und Ort (z. B. „Hauptplatz 1, 8200 Gleisdorf“) wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Glätte-Frühwarnung und GPS-Abstand.'\n            : undefined,",
+          "          hint: !noLocation\n            ? undefined\n            : dachLand\n              ? 'Mit PLZ und Ort (z. B. „Hauptplatz 1, 8200 Gleisdorf“) wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Glätte-Frühwarnung und GPS-Abstand.'\n              : standortSucheMoeglich(land)\n                ? 'Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.'\n                : undefined,"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/PropertyImport.tsx",
+      "grund": "Standort aus der Adresse auch außerhalb DE/AT/CH (im Land des Betriebs, Text ohne Glätte-Frühwarnung); DE/AT/CH wie bisher",
+      "test": "tests/geo-fremd.test.mjs [6]",
+      "ersetzen": [
+        [
+          "import { addressPlace, locateAddress } from '../geo';",
+          "import { hatOrt, locateAddress, standortSucheMoeglich } from '../geo';"
+        ],
+        [
+          "  // von PLZ und Ort); Standort-Suche gibt es nur für DE/AT/CH (geo.ts sucht nur dort)\n",
+          "  // von PLZ und Ort)\n"
+        ],
+        [
+          "  const landWahl: Land[] = dachBetrieb ? (Object.keys(LAND_LABELS) as Land[]) : [orgLand];\n",
+          "  const landWahl: Land[] = dachBetrieb ? (Object.keys(LAND_LABELS) as Land[]) : [orgLand];\n  // Standort-Suche: DE/AT/CH wie bisher; andere Länder nur im Land des Betriebs (geo.ts → geoFremd.ts), ohne Glätte-Frühwarnung\n  const sucheGeht = standortSucheMoeglich(orgLand);\n"
+        ],
+        [
+          "  const geoOn = geo && geoPossible && dachBetrieb;",
+          "  const geoOn = geo && geoPossible && sucheGeht;"
+        ],
+        [
+          "isSel(r) && !addressPlace(r.address)).length : 0;",
+          "isSel(r) && !hatOrt(r.address, orgLand)).length : 0;"
+        ],
+        [
+          "      const geoNow = geo && dachBetrieb && rows.length <= GEO_MAX;\n      const findable = geoNow ? rows.filter((r) => addressPlace(r.address)) : [];",
+          "      const geoNow = geo && sucheGeht && rows.length <= GEO_MAX;\n      const findable = geoNow ? rows.filter((r) => hatOrt(r.address, orgLand)) : [];"
+        ],
+        [
+          "await locateAddress(findable[k].address);",
+          "await locateAddress(findable[k].address, orgLand);"
+        ],
+        [
+          "okIds.has(r.i) && !addressPlace(r.address)).length,",
+          "okIds.has(r.i) && !hatOrt(r.address, orgLand)).length,"
+        ],
+        [
+          "            {dachBetrieb ? (\n              <>\n                <label className=\"wd-check\">",
+          "            {sucheGeht ? (\n              <>\n                <label className=\"wd-check\">"
+        ],
+        [
+          "                  Standort aus der Adresse bestimmen (für Glätte-Frühwarnung und GPS-Abstand)\n",
+          "                  {dachBetrieb\n                    ? 'Standort aus der Adresse bestimmen (für Glätte-Frühwarnung und GPS-Abstand)'\n                    : 'Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)'}\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/importObjects.ts",
+      "grund": "Import außerhalb DE/AT/CH: Spalte Bundesstaat/Provinz zum Ort in die Adresszeile (ohne neues Feld); DE/AT/CH wie bisher",
+      "test": "tests/geo-fremd.test.mjs [7]",
+      "ersetzen": [
+        [
+          "export function buildPlan(input: PlanInput): Plan {\n",
+          "/**\n * PLZ und Ort für die Adresszeile. USA, Kanada, Großbritannien, Irland: PLZ nach dem Ort („Springfield 62701“, „London SW1A 2AA“);\n * sonst davor. Mit Bundesstaat/Provinz (nur Betriebe außerhalb DE/AT/CH, eigene Spalte): „Springfield, IL 62701“\n * (USA/Kanada), „00184 Roma RM“ (Italien mit Kürzel), sonst „00-950 Warszawa, mazowieckie“; Großbritannien und Irland ohne\n * (die PLZ reicht dort, eine Grafschaft vor der PLZ hielte die Standort-Suche für den Ort).\n */\nexport function ortZeile(land: string, zip: string, city: string, staat = ''): string {\n  const zipNachOrt = ['US', 'CA', 'GB', 'IE'].includes(land);\n  const imOrt = !!zip && (zipNachOrt ? city.startsWith(zip) || city.endsWith(zip) : city.startsWith(zip));\n  const ohne = zipNachOrt\n    ? imOrt ? city : [city, zip].filter(Boolean).join(' ')\n    : imOrt ? city : [zip, city].filter(Boolean).join(' ');\n  if (!staat || land === 'GB' || land === 'IE') return ohne;\n  if (land === 'US' || land === 'CA') return zip && !imOrt ? [city, `${staat} ${zip}`].filter(Boolean).join(', ') : [ohne, staat].filter(Boolean).join(', ');\n  return land === 'IT' && /^[A-Z]{2}$/.test(staat) ? `${ohne} ${staat}` : [ohne, staat].filter(Boolean).join(', ');\n}\n\n/** Überschriften einer Spalte Bundesstaat/Provinz (klein, ohne Akzente, nur Buchstaben/Ziffern). Bewusst ohne „Region“/„État“\n *  (oft Touren-Gebiet bzw. Zustand); „Kraj“ nur in Tschechien/Slowakei (polnisch „Land“), „Län“ nur in Schweden. */\nconst STAAT_KOEPFE = new Set([\n  'state', 'province', 'county', 'stateprovince', 'provincestate', 'stateorprovince', 'provinceorstate', 'provincia', 'prov',\n  'siglaprovincia', 'provincie', 'provinz', 'bundesstaat', 'bundesland', 'wojewodztwo', 'megye', 'judet', 'judetul', 'област',\n  'oblast', 'fylke', 'maakunta',\n]);\nconst staatKopf = (h: string) => h.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, '');\n\n/** Spalte Bundesstaat/Provinz (an der Überschrift, nicht schon zugeordnet); Betriebe in DE/AT/CH: nie (-1). */\nexport function staatSpalte(header: readonly string[], land: string, mapping: Mapping): number {\n  if (!land || land === 'DE' || land === 'AT' || land === 'CH') return -1;\n  const belegt = new Set(Object.values(mapping));\n  return header.findIndex((h, i) => {\n    if (belegt.has(i)) return false;\n    const k = staatKopf(h ?? '');\n    return STAAT_KOEPFE.has(k) || (k === 'kraj' && (land === 'CZ' || land === 'SK')) || (k === 'lan' && land === 'SE');\n  });\n}\n\nexport function buildPlan(input: PlanInput): Plan {\n"
+        ],
+        [
+          "  const defaults = dutyVorgabe(land);\n\n  const rows = dataRows(",
+          "  const defaults = dutyVorgabe(land);\n  // Betrieb außerhalb DE/AT/CH: Spalte Bundesstaat/Provinz kommt zum Ort (ortZeile); DE/AT/CH: keine (-1)\n  const staatIdx = input.hasHeader ? staatSpalte(input.table.rows[0] ?? [], land, m) : -1;\n\n  const rows = dataRows("
+        ],
+        [
+          "    const city = oneLine(get('city'));\n    // USA, Kanada, Großbritannien, Irland: PLZ nach dem Ort („Springfield 62701“, „London SW1A 2AA“); sonst wie bisher davor\n    const zipNachOrt = ['US', 'CA', 'GB', 'IE'].includes(land);\n    const zipCity = zipNachOrt\n      ? zip && (city.startsWith(zip) || city.endsWith(zip)) ? city : [city, zip].filter(Boolean).join(' ')\n      : zip && city.startsWith(zip) ? city : [zip, city].filter(Boolean).join(' ');\n    const words = ` ${vergleichsForm(base)} `;\n    const known = (part: string) => !!part && words.includes(` ${vergleichsForm(part)} `);\n    // PLZ und Ort getrennt prüfen: in „Gnas 52“ steht der Ort schon, die PLZ fehlt aber → „Gnas 52, 8342 Gnas“\n    const extra = zip && !known(zip) ? zipCity : city && !known(city) ? city : '';\n",
+          "    const city = oneLine(get('city'));\n    const words = ` ${vergleichsForm(base)} `;\n    const known = (part: string) => !!part && words.includes(` ${vergleichsForm(part)} `);\n    // Bundesstaat/Provinz (nur außerhalb DE/AT/CH), wenn er nicht schon in der Adresse steht\n    const staatWert = staatIdx >= 0 ? oneLine(cells[staatIdx] ?? '') : '';\n    const staat = staatWert && !known(staatWert) ? staatWert : '';\n    const zipCity = ortZeile(land, zip, city, staat);\n    // PLZ und Ort getrennt prüfen: in „Gnas 52“ steht der Ort schon, die PLZ fehlt aber → „Gnas 52, 8342 Gnas“\n    const extra = zip && !known(zip) ? zipCity : city && !known(city) ? ortZeile(land, '', city, staat) : '';\n"
+        ]
+      ]
     }
   ]
 }

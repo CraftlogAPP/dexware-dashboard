@@ -10458,5 +10458,13 @@
  "wd.winterdienstPlan.zeigtWasInWinterdex": {
   "de": "Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „{{NICHT}}“ gekennzeichnet.",
   "t": "Arată ce este stabilit în WinterDex la această dată. Informațiile lipsă sunt marcate cu „{{NICHT}}”."
+ },
+ "wd.pages.PropertyImport.standortAusDerAdresse2": {
+  "de": "Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)",
+  "t": "Determinați poziția din adresă (pentru hartă și distanța GPS)"
+ },
+ "wd.dialogs.mitPlzUndOrt2": {
+  "de": "Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.",
+  "t": "Cu cod poștal și localitate în adresă, la salvare se determină din ea poziția (prin OpenStreetMap) – pentru hartă și distanța GPS."
  }
 }

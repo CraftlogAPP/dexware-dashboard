@@ -456,6 +456,7 @@
  "wd.dialogs.name": "Nom complet",
  "wd.dialogs.adresse": "Adresse",
  "wd.dialogs.mitPlzUndOrt": "Avec le code postal et la ville (p. ex. « Hauptplatz 1, 8200 Gleisdorf »), la position est déterminée à l’enregistrement (via OpenStreetMap) — pour la préalerte verglas et la distance GPS.",
+ "wd.dialogs.mitPlzUndOrt2": "Avec le code postal et la ville dans l’adresse, la position est déterminée à l’enregistrement (via OpenStreetMap) — pour la carte et la distance GPS.",
  "wd.dialogs.auftraggeber": "Client",
  "wd.dialogs.auftraggeberKontakt": "Contact du client",
  "wd.dialogs.flaechen": "Surfaces",

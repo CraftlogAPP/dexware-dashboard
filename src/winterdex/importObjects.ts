@@ -422,6 +422,43 @@ export function sameAddress(a: string, b: string): boolean {
 }
 
 
+/**
+ * PLZ und Ort für die Adresszeile. USA, Kanada, Großbritannien, Irland: PLZ nach dem Ort („Springfield 62701“, „London SW1A 2AA“);
+ * sonst davor. Mit Bundesstaat/Provinz (nur Betriebe außerhalb DE/AT/CH, eigene Spalte): „Springfield, IL 62701“
+ * (USA/Kanada), „00184 Roma RM“ (Italien mit Kürzel), sonst „00-950 Warszawa, mazowieckie“; Großbritannien und Irland ohne
+ * (die PLZ reicht dort, eine Grafschaft vor der PLZ hielte die Standort-Suche für den Ort).
+ */
+export function ortZeile(land: string, zip: string, city: string, staat = ''): string {
+  const zipNachOrt = ['US', 'CA', 'GB', 'IE'].includes(land);
+  const imOrt = !!zip && (zipNachOrt ? city.startsWith(zip) || city.endsWith(zip) : city.startsWith(zip));
+  const ohne = zipNachOrt
+    ? imOrt ? city : [city, zip].filter(Boolean).join(' ')
+    : imOrt ? city : [zip, city].filter(Boolean).join(' ');
+  if (!staat || land === 'GB' || land === 'IE') return ohne;
+  if (land === 'US' || land === 'CA') return zip && !imOrt ? [city, `${staat} ${zip}`].filter(Boolean).join(', ') : [ohne, staat].filter(Boolean).join(', ');
+  return land === 'IT' && /^[A-Z]{2}$/.test(staat) ? `${ohne} ${staat}` : [ohne, staat].filter(Boolean).join(', ');
+}
+
+/** Überschriften einer Spalte Bundesstaat/Provinz (klein, ohne Akzente, nur Buchstaben/Ziffern). Bewusst ohne „Region“/„État“
+ *  (oft Touren-Gebiet bzw. Zustand); „Kraj“ nur in Tschechien/Slowakei (polnisch „Land“), „Län“ nur in Schweden. */
+const STAAT_KOEPFE = new Set([
+  'state', 'province', 'county', 'stateprovince', 'provincestate', 'stateorprovince', 'provinceorstate', 'provincia', 'prov',
+  'siglaprovincia', 'provincie', 'provinz', 'bundesstaat', 'bundesland', 'wojewodztwo', 'megye', 'judet', 'judetul', 'област',
+  'oblast', 'fylke', 'maakunta',
+]);
+const staatKopf = (h: string) => h.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+
+/** Spalte Bundesstaat/Provinz (an der Überschrift, nicht schon zugeordnet); Betriebe in DE/AT/CH: nie (-1). */
+export function staatSpalte(header: readonly string[], land: string, mapping: Mapping): number {
+  if (!land || land === 'DE' || land === 'AT' || land === 'CH') return -1;
+  const belegt = new Set(Object.values(mapping));
+  return header.findIndex((h, i) => {
+    if (belegt.has(i)) return false;
+    const k = staatKopf(h ?? '');
+    return STAAT_KOEPFE.has(k) || (k === 'kraj' && (land === 'CZ' || land === 'SK')) || (k === 'lan' && land === 'SE');
+  });
+}
+
 export function buildPlan(input: PlanInput): Plan {
   const { mapping: m, land } = input;
   const byName = new Map<string, string[]>();
@@ -432,6 +469,8 @@ export function buildPlan(input: PlanInput): Plan {
   const inFile = new Map<string, number>();
   const count: Record<RowStatus, number> = { ok: 0, missing: 0, exists: 0, dup: 0 };
   const defaults = dutyVorgabe(land);
+  // Betrieb außerhalb DE/AT/CH: Spalte Bundesstaat/Provinz kommt zum Ort (ortZeile); DE/AT/CH: keine (-1)
+  const staatIdx = input.hasHeader ? staatSpalte(input.table.rows[0] ?? [], land, m) : -1;
 
   const rows = dataRows(input.table, input.hasHeader).map(({ cells, line }, i): PlanRow => {
     const get = (f: FieldKey) => {
@@ -443,15 +482,14 @@ export function buildPlan(input: PlanInput): Plan {
     const base = get('address').replace(/\s*[\r\n]+\s*/g, ', ').replace(/\s{2,}/g, ' ').replace(/,\s*,/g, ',').trim() || street;
     const zip = oneLine(get('zip'));
     const city = oneLine(get('city'));
-    // USA, Kanada, Großbritannien, Irland: PLZ nach dem Ort („Springfield 62701“, „London SW1A 2AA“); sonst wie bisher davor
-    const zipNachOrt = ['US', 'CA', 'GB', 'IE'].includes(land);
-    const zipCity = zipNachOrt
-      ? zip && (city.startsWith(zip) || city.endsWith(zip)) ? city : [city, zip].filter(Boolean).join(' ')
-      : zip && city.startsWith(zip) ? city : [zip, city].filter(Boolean).join(' ');
     const words = ` ${vergleichsForm(base)} `;
     const known = (part: string) => !!part && words.includes(` ${vergleichsForm(part)} `);
+    // Bundesstaat/Provinz (nur außerhalb DE/AT/CH), wenn er nicht schon in der Adresse steht
+    const staatWert = staatIdx >= 0 ? oneLine(cells[staatIdx] ?? '') : '';
+    const staat = staatWert && !known(staatWert) ? staatWert : '';
+    const zipCity = ortZeile(land, zip, city, staat);
     // PLZ und Ort getrennt prüfen: in „Gnas 52“ steht der Ort schon, die PLZ fehlt aber → „Gnas 52, 8342 Gnas“
-    const extra = zip && !known(zip) ? zipCity : city && !known(city) ? city : '';
+    const extra = zip && !known(zip) ? zipCity : city && !known(city) ? ortZeile(land, '', city, staat) : '';
     const address = cap([base, extra].filter(Boolean).join(', '), 240);
 
     const ownName = oneLine(get('name'));

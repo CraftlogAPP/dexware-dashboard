@@ -434,6 +434,7 @@
  "wd.pages.PropertyImport.vorgabe2": "По подразбиране за ",
  "wd.pages.PropertyImport.t3Anlegen": "3. Създаване",
  "wd.pages.PropertyImport.standortAusDerAdresse": "Определяне на местоположението от адреса (за ранното предупреждение за заледяване и GPS разстоянието)",
+ "wd.pages.PropertyImport.standortAusDerAdresse2": "Определяне на местоположението от адреса (за картата и GPS разстоянието)",
  "wd.pages.PropertyImport.dazuWerdenDieAdressen": "За целта адресите се изпращат до OpenStreetMap (Nominatim) – около 1 секунда на обект.",
  "wd.pages.PropertyImport.beiMehrAlsObjekten": "При повече от {{GEO_MAX}} обекта наведнъж това не е възможно. Тогава задайте местоположението на място в приложението – или разделете списъка.",
  "wd.pages.PropertyImport.keinePlzUndKeinen": " {{plural}} пощенски код и населено място – без търсене на местоположение.",

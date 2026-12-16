@@ -434,6 +434,7 @@
  "wd.pages.PropertyImport.vorgabe2": "Standaard voor ",
  "wd.pages.PropertyImport.t3Anlegen": "3. Aanmaken",
  "wd.pages.PropertyImport.standortAusDerAdresse": "Locatie bepalen uit het adres (voor de vroege gladheidswaarschuwing en de GPS-afstand)",
+ "wd.pages.PropertyImport.standortAusDerAdresse2": "Locatie bepalen uit het adres (voor de kaart en de GPS-afstand)",
  "wd.pages.PropertyImport.dazuWerdenDieAdressen": "Daarvoor worden de adressen naar OpenStreetMap (Nominatim) gestuurd — ongeveer 1 seconde per object.",
  "wd.pages.PropertyImport.beiMehrAlsObjekten": "Bij meer dan {{GEO_MAX}} objecten tegelijk lukt dat niet. Leg de locatie dan ter plaatse in de app vast — of splits de lijst.",
  "wd.pages.PropertyImport.keinePlzUndKeinen": " {{plural}} geen postcode en geen plaats — daarvoor wordt geen locatie gezocht.",

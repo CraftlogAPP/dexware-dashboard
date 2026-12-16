@@ -175,10 +175,10 @@
   ],
   "teile": {
     "rahmen": 767,
-    "wd": 1649,
+    "wd": 1650,
     "wd-aussendienst": 439,
     "wd-einsatz": 13,
-    "wd-pages": 719,
+    "wd-pages": 720,
     "wd-tourEditor": 9
   },
   "jsxZeichen": {
@@ -275,7 +275,9 @@
   },
   "vonHand": [
     "src/App.tsx",
-    "src/winterdex/akteDaten.ts"
+    "src/winterdex/akteDaten.ts",
+    "src/winterdex/hausGenau.ts",
+    "src/winterdex/geo.ts"
   ],
   "kopien": [
     {
@@ -400,6 +402,11 @@
       "datei": "src/winterdex/rechtBetrieb.ts",
       "grund": "Rechtstext für Betriebe außerhalb DE/AT/CH (lädt appRecht bei Bedarf); nur über rechtsBasis (types.ts, Handänderung) erreichbar — DE/AT/CH nehmen weiter LEGAL_BASIS",
       "pruefung": "tests/i18n-ausland.test.mjs [Recht]"
+    },
+    {
+      "datei": "src/winterdex/geoFremd.ts",
+      "grund": "Standort aus der Adresse für Betriebe außerhalb DE/AT/CH (nur im Land des Betriebs, PLZ-Form des Landes, gleiche Strenge wie hausGenau.ts); nur über geo.ts locateAddress/hatOrt mit Land außerhalb DE/AT/CH erreichbar (Handänderung) — DE/AT/CH wie bisher",
+      "pruefung": "tests/geo-fremd.test.mjs [1]–[6]"
     }
   ]
 }

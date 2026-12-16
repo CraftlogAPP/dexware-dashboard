@@ -434,6 +434,7 @@
  "wd.pages.PropertyImport.vorgabe2": "Standard för ",
  "wd.pages.PropertyImport.t3Anlegen": "3. Lägg upp",
  "wd.pages.PropertyImport.standortAusDerAdresse": "Bestäm plats utifrån adressen (för halkförvarning och GPS-avstånd)",
+ "wd.pages.PropertyImport.standortAusDerAdresse2": "Bestäm plats utifrån adressen (för kartan och GPS-avstånd)",
  "wd.pages.PropertyImport.dazuWerdenDieAdressen": "För det skickas adresserna till OpenStreetMap (Nominatim) – ungefär 1 sekund per fastighet.",
  "wd.pages.PropertyImport.beiMehrAlsObjekten": "Med fler än {{GEO_MAX}} fastigheter på en gång fungerar det inte. Ange då platsen i appen på plats – eller dela upp listan.",
  "wd.pages.PropertyImport.keinePlzUndKeinen": " {{plural}} inget postnummer och ingen ort – därför söks ingen plats.",

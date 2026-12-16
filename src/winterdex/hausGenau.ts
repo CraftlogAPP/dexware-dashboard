@@ -31,7 +31,7 @@ export interface HausAdresse {
 export const HAUS_RADIUS_M = 150;
 
 const rad = (g: number) => (g * Math.PI) / 180;
-function abstandM(a: HausPunkt, b: HausPunkt): number {
+export function abstandM(a: HausPunkt, b: HausPunkt): number {
   const dLat = rad(b.lat - a.lat);
   const dLng = rad(b.lng - a.lng);
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
@@ -121,16 +121,16 @@ function trefferPasst(hit: Treffer, where: Pick<HausAdresse, 'zip' | 'place'>): 
   return ortPasst(hit, where.place);
 }
 
-const trefferPunkt = (h: Treffer): HausPunkt | null => {
+export const trefferPunkt = (h: Treffer): HausPunkt | null => {
   const lat = Number(h.lat);
   const lng = Number(h.lon);
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180 || (lat === 0 && lng === 0)) return null;
   return { lat, lng };
 };
 
-const STRASSEN_KEYS = ['road', 'pedestrian', 'footway', 'path', 'cycleway', 'square', 'place'];
+export const STRASSEN_KEYS = ['road', 'pedestrian', 'footway', 'path', 'cycleway', 'square', 'place'];
 /** Nur wenn der Treffer GAR KEIN Straßen-Feld hat (Adresse „Ortsteil Hausnummer“): der Ortsteil als Straßenname. */
-const ORTSTEIL_KEYS = ['hamlet', 'isolated_dwelling', 'village', 'locality', 'neighbourhood', 'suburb', 'quarter', 'farm'];
+export const ORTSTEIL_KEYS = ['hamlet', 'isolated_dwelling', 'village', 'locality', 'neighbourhood', 'suburb', 'quarter', 'farm'];
 
 /** Liegt der Treffer an der gesuchten Straße? (Nominatim lässt bei unpassenden Anfragen Teile der Adresse weg.) */
 export function strassePasst(hit: Treffer, name: string | null): boolean {

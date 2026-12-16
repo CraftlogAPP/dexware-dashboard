@@ -456,6 +456,7 @@
  "wd.dialogs.name": "Navn",
  "wd.dialogs.adresse": "Adresse",
  "wd.dialogs.mitPlzUndOrt": "Med postnummer og sted (f.eks. «Hauptplatz 1, 8200 Gleisdorf») bestemmes posisjonen ut fra dette når du lagrer (via OpenStreetMap) – for tidlig glattevarsel og GPS-avstand.",
+ "wd.dialogs.mitPlzUndOrt2": "Med postnummer og sted i adressen bestemmes posisjonen ut fra dette når du lagrer (via OpenStreetMap) – for kart og GPS-avstand.",
  "wd.dialogs.auftraggeber": "Kunde",
  "wd.dialogs.auftraggeberKontakt": "Kontakt hos oppdragsgiver",
  "wd.dialogs.flaechen": "Arealer",

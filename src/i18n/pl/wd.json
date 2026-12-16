@@ -456,6 +456,7 @@
  "wd.dialogs.name": "Nazwisko",
  "wd.dialogs.adresse": "Adres",
  "wd.dialogs.mitPlzUndOrt": "Z kodem pocztowym i miejscowością (np. „Hauptplatz 1, 8200 Gleisdorf”) przy zapisie zostanie z tego ustalona lokalizacja (przez OpenStreetMap) – na potrzeby wczesnego ostrzeżenia przed śliskością i odległości GPS.",
+ "wd.dialogs.mitPlzUndOrt2": "Z kodem pocztowym i miejscowością w adresie przy zapisie zostanie z tego ustalona lokalizacja (przez OpenStreetMap) – na potrzeby mapy i odległości GPS.",
  "wd.dialogs.auftraggeber": "Klient",
  "wd.dialogs.auftraggeberKontakt": "Kontakt do klienta",
  "wd.dialogs.flaechen": "Powierzchnie",

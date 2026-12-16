@@ -456,6 +456,7 @@
  "wd.dialogs.name": "Име",
  "wd.dialogs.adresse": "Адрес",
  "wd.dialogs.mitPlzUndOrt": "С пощенски код и населено място (напр. „Hauptplatz 1, 8200 Gleisdorf“) при запазване от него се определя местоположението (чрез OpenStreetMap) – за ранното предупреждение за заледяване и GPS разстоянието.",
+ "wd.dialogs.mitPlzUndOrt2": "С пощенски код и населено място в адреса при запазване от него се определя местоположението (чрез OpenStreetMap) – за картата и GPS разстоянието.",
  "wd.dialogs.auftraggeber": "Възложител",
  "wd.dialogs.auftraggeberKontakt": "Контакт на възложителя",
  "wd.dialogs.flaechen": "Площи",

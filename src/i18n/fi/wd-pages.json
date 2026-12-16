@@ -434,6 +434,7 @@
  "wd.pages.PropertyImport.vorgabe2": "Oletus: ",
  "wd.pages.PropertyImport.t3Anlegen": "3. Luo",
  "wd.pages.PropertyImport.standortAusDerAdresse": "Määritä sijainti osoitteesta (liukkauden ennakkovaroitusta ja GPS-etäisyyttä varten)",
+ "wd.pages.PropertyImport.standortAusDerAdresse2": "Määritä sijainti osoitteesta (karttaa ja GPS-etäisyyttä varten)",
  "wd.pages.PropertyImport.dazuWerdenDieAdressen": "Tätä varten osoitteet lähetetään OpenStreetMapille (Nominatim) — noin 1 sekunti kohdetta kohden.",
  "wd.pages.PropertyImport.beiMehrAlsObjekten": "Yli {{GEO_MAX}} kohteella kerralla tämä ei onnistu. Määritä sijainti silloin sovelluksessa paikan päällä — tai jaa luettelo osiin.",
  "wd.pages.PropertyImport.keinePlzUndKeinen": " {{plural}} ei ole postinumeroa eikä paikkakuntaa — sijaintia ei haeta.",

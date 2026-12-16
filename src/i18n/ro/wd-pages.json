@@ -434,6 +434,7 @@
  "wd.pages.PropertyImport.vorgabe2": "Implicit ",
  "wd.pages.PropertyImport.t3Anlegen": "3. Creați",
  "wd.pages.PropertyImport.standortAusDerAdresse": "Determinați poziția din adresă (pentru avertizarea timpurie de polei și distanța GPS)",
+ "wd.pages.PropertyImport.standortAusDerAdresse2": "Determinați poziția din adresă (pentru hartă și distanța GPS)",
  "wd.pages.PropertyImport.dazuWerdenDieAdressen": "Pentru aceasta, adresele sunt trimise la OpenStreetMap (Nominatim) – cca 1 secundă per obiectiv.",
  "wd.pages.PropertyImport.beiMehrAlsObjekten": "La mai mult de {{GEO_MAX}} obiective deodată, acest lucru nu este posibil. Stabiliți atunci poziția în aplicație, la fața locului – sau împărțiți lista.",
  "wd.pages.PropertyImport.keinePlzUndKeinen": " {{plural}} nici cod poștal, nici localitate – pentru acestea nu se caută nicio poziție.",

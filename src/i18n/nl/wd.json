@@ -456,6 +456,7 @@
  "wd.dialogs.name": "Naam",
  "wd.dialogs.adresse": "Adres",
  "wd.dialogs.mitPlzUndOrt": "Met postcode en plaats (bv. ‘Kerkstraat 1, 3500 Hasselt’) wordt bij het opslaan daaruit de locatie bepaald (via OpenStreetMap) — voor de vroege gladheidswaarschuwing en de GPS-afstand.",
+ "wd.dialogs.mitPlzUndOrt2": "Met postcode en plaats in het adres wordt bij het opslaan daaruit de locatie bepaald (via OpenStreetMap) — voor de kaart en de GPS-afstand.",
  "wd.dialogs.auftraggeber": "Opdrachtgever",
  "wd.dialogs.auftraggeberKontakt": "Contact opdrachtgever",
  "wd.dialogs.flaechen": "Zones",

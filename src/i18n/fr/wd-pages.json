@@ -434,6 +434,7 @@
  "wd.pages.PropertyImport.vorgabe2": "Par défaut ",
  "wd.pages.PropertyImport.t3Anlegen": "3. Créer",
  "wd.pages.PropertyImport.standortAusDerAdresse": "Déterminer la position à partir de l’adresse (pour la préalerte verglas et la distance GPS)",
+ "wd.pages.PropertyImport.standortAusDerAdresse2": "Déterminer la position à partir de l’adresse (pour la carte et la distance GPS)",
  "wd.pages.PropertyImport.dazuWerdenDieAdressen": "Pour cela, les adresses sont envoyées à OpenStreetMap (Nominatim) — environ 1 seconde par site.",
  "wd.pages.PropertyImport.beiMehrAlsObjekten": "Au-delà de {{GEO_MAX}} sites à la fois, ce n’est pas possible. Définissez alors la position sur place dans l’application — ou divisez la liste.",
  "wd.pages.PropertyImport.keinePlzUndKeinen": " {{plural}} ni code postal ni ville — aucune position n’est recherchée pour celles-ci.",
