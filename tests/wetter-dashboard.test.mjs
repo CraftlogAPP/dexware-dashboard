@@ -673,7 +673,36 @@ console.log('\n[9] Team-Karte Wetter-Guide');
     ['© DLR e.V. 2010-2014', '© Airbus Defence and Space GmbH 2014-2018', 'provided under COPERNICUS by the European Union and ESA; all rights reserved.',
       'The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.',
       'nicht beteiligt'].every((w) => WG.QUELLEN[5].includes(w)), WG.QUELLEN[5]);
-  check('… die Team-Karte zeigt alle Quellen (QUELLEN.map)', /\{QUELLEN\.map\(\(q\) => \(/.test(lies('src/winterdex/GlaetteFruehwarnung.tsx')));
+  check('… die Team-Karte zeigt alle Quellen je Land des Betriebs (quellenFuer(land).map, land aus org.land)',
+    /\{quellenFuer\(land\)\.map\(\(q\) => \(/.test(lies('src/winterdex/GlaetteFruehwarnung.tsx')) &&
+      /land=\{org\?\.org\.land \?\? null\}/.test(lies('src/winterdex/GlaetteFruehwarnung.tsx')) &&
+      !/\{QUELLEN\.map\(/.test(lies('src/winterdex/GlaetteFruehwarnung.tsx')));
+  // Betriebe in Deutschland (16.12.2026): Deutscher Wetterdienst zuerst, GeoSphere Austria nur mit Zusatz; alle anderen
+  // Länder Zeichen für Zeichen wie bisher (Wortlaut vor der Änderung hier fest eingetragen).
+  const QUELLE_GS_BISHER = 'Datenquelle: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0)';
+  const ZEILE_BISHER =
+    'Datenquellen: GeoSphere Austria · Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.';
+  check('Quellen AT/CH/unbekannt/ohne Land: genau die bisherige Liste und Zeile (Zeichen für Zeichen)',
+    WG.QUELLEN[0] === QUELLE_GS_BISHER && WG.QUELLEN_ZEILE === ZEILE_BISHER &&
+      ['AT', 'CH', 'IT', 'de', '', null, undefined].every((l) => WG.quellenFuer(l) === WG.QUELLEN && WG.quellenZeileFuer(l) === ZEILE_BISHER),
+    ['AT', 'CH', 'IT', 'de', '', null, undefined].filter((l) => WG.quellenFuer(l) !== WG.QUELLEN || WG.quellenZeileFuer(l) !== ZEILE_BISHER));
+  const qDe = WG.quellenFuer('DE');
+  check('Quellen DE: Deutscher Wetterdienst zuerst, dann Gemeindegrenzen (beide wortgleich wie bisher/Impressum)',
+    qDe.length === 6 && qDe[0] === WG.QUELLEN[1] && qDe[0].startsWith('Datenbasis: Deutscher Wetterdienst') && qDe[1] === WG.QUELLEN[2], qDe);
+  check('… GeoSphere Austria erst danach, mit Zusatz „für Orte in Österreich, in Deutschland nur ergänzend …“ (CC BY 4.0)',
+    qDe[2] === 'Datenquelle: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0; für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker und beim Pro-Wetterverlauf)' &&
+      !qDe.slice(0, 2).some((q) => q.includes('GeoSphere')), qDe[2]);
+  check('… MeteoSchweiz, Open-Meteo, Copernicus unverändert dahinter (keine Namensnennung fällt weg)',
+    qDe[3] === WG.QUELLEN[3] && qDe[4] === WG.QUELLEN[4] && qDe[5] === WG.QUELLEN[5] && WG.QUELLEN.slice(1).every((q) => qDe.includes(q)), qDe.slice(3));
+  const zDe = WG.quellenZeileFuer('DE');
+  check('Quellenzeile DE: beginnt mit „Datenbasis: Deutscher Wetterdienst, eigene Berechnungen“, GeoSphere Austria erst danach mit Zusatz',
+    zDe.startsWith('Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · ') &&
+      zDe.indexOf('GeoSphere Austria') > zDe.indexOf('Deutscher Wetterdienst') && zDe.includes('GeoSphere Austria (für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker)') &&
+      !zDe.startsWith('Datenquellen: GeoSphere'), zDe);
+  check('… dieselben Namensnennungen wie bisher (MeteoSchweiz, Open-Meteo.com, CC BY 4.0, „nicht beteiligt“), gleicher Schluss',
+    ['Quelle: MeteoSchweiz', 'Open-Meteo.com (jeweils CC BY 4.0).', 'Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.'].every((w) => zDe.includes(w)) &&
+      zDe.endsWith(ZEILE_BISHER.slice(ZEILE_BISHER.indexOf(' · Quelle: MeteoSchweiz'))), zDe);
+  check('… keine Bewertungs-Wörter in den neuen Texten', !VERBOTEN.test(qDe[2]) && !VERBOTEN.test(zDe));
   // Gegenprobe Wortlaut mit dem Impressum (Copernicus = Stufe A0, live; DWD/MeteoSchweiz/Open-Meteo = Fassung B1), falls da
   const nurText = (s) => s.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
   const impTexte = ['C:/Users/2easy/Desktop/winterdex-web-wt-recht-b1/impressum.html', 'C:/Users/2easy/Desktop/winterdex-web/impressum.html']

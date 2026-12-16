@@ -161,6 +161,28 @@ export const QUELLEN = [
 export const QUELLEN_ZEILE =
   'Datenquellen: GeoSphere Austria · Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.';
 
+/**
+ * Betriebe in Deutschland (org.land = 'DE', 16.12.2026): Vorhersage, Messwerte, Straßenwetter und amtliche Warnungen kommen
+ * dort vom Deutschen Wetterdienst — deshalb steht der DWD zuerst (samt Gemeindegrenzen), GeoSphere Austria danach mit dem
+ * Zusatz, wofür sie in Deutschland noch dient (Schnee-Wecker; Wetterverlauf mit Pro im GeoSphere-Gitter). Die
+ * Vermerke von DWD, BKG, MeteoSchweiz, Open-Meteo und Copernicus bleiben wortgleich mit dem Impressum. Alle anderen Länder
+ * (AT, CH, unbekannt) sehen Zeichen für Zeichen QUELLEN bzw. QUELLEN_ZEILE.
+ */
+const GEOSPHERE_DE =
+  'Datenquelle: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0; für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker und beim Pro-Wetterverlauf)';
+const QUELLEN_DE: readonly string[] = [QUELLEN[1], QUELLEN[2], GEOSPHERE_DE, QUELLEN[3], QUELLEN[4], QUELLEN[5]];
+const QUELLEN_ZEILE_DE =
+  'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · GeoSphere Austria (für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.';
+
+/** Quellen unter „Hinweis und Datenquellen“ je Land des Betriebs (org.land, ISO-Code): 'DE' → DWD zuerst, sonst QUELLEN. */
+export function quellenFuer(land: string | null | undefined): readonly string[] {
+  return land === 'DE' ? QUELLEN_DE : QUELLEN;
+}
+/** Quellenzeile unter der Mitteilungsliste je Land des Betriebs: 'DE' → DWD zuerst, sonst QUELLEN_ZEILE. */
+export function quellenZeileFuer(land: string | null | undefined): string {
+  return land === 'DE' ? QUELLEN_ZEILE_DE : QUELLEN_ZEILE;
+}
+
 /** Wie die Arten je Handy eingestellt werden (G8) — Dashboard schaltet nichts */
 export const ARTEN_HINWEIS =
   'Welche Mitteilungen ein Handy bekommt, stellt jede Person in der WinterDex-App unter Einstellungen → Mitteilungen einstellen selbst ein. Uhrzeit der Frühwarnung und „Wecken bei“ gelten für den ganzen Betrieb – die legen nur Inhaber und Verwalter fest. Mitteilungen gibt es nur mit Pro – den Versand prüft der Server.';
