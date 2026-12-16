@@ -7,6 +7,8 @@ import { EintragInhalt } from '../MitteilungsCenter';
 import { EINSTELLEN_HINWEIS, gruppieren, istNeu, leerText, SEITE_TEXT } from '../mitteilungenDaten';
 import { standText } from '../heuteNachtDaten';
 import { QUELLEN_ZEILE } from '../wetterGuide';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 function Laedt() {
   return (
@@ -17,7 +19,7 @@ function Laedt() {
 }
 
 function NichtDa() {
-  return <div className="info-box">Mitteilungen sind hier noch nicht verfügbar.</div>;
+  return <div className="info-box">{$t('wd.pages.Mitteilungen.mitteilungenSindHierNoch')}</div>;
 }
 
 export function MitteilungenSeite() {
@@ -36,13 +38,13 @@ export function MitteilungenSeite() {
   const gruppen = gruppieren(st.liste, jetzt, st.tz);
   return (
     <div className="mt-seite">
-      <h1>Mitteilungen</h1>
+      <h1>{$t('wd.pages.Mitteilungen.mitteilungen')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
         {SEITE_TEXT}
       </p>
       {st.gestoert && st.abgerufen !== null && (
         <p className="hn-warn" role="status">
-          Gerade nicht abrufbar – Stand {standText(st.abgerufen, Date.now(), st.tz)}.
+          {$tj('wd.pages.Mitteilungen.geradeNichtAbrufbarStand', { standText: standText(st.abgerufen, Date.now(), st.tz) })}
         </p>
       )}
       {gruppen.length === 0 ? (

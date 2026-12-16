@@ -23,6 +23,7 @@
 //   [14] Browser-Zurück schließt die offene Box zuerst (eigener Verlaufseintrag, Verlaufs-Attrappe; Router-Schutz unberührt)
 //
 //   Aufruf:  node tests/mitteilungen.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';

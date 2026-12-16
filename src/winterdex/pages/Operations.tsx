@@ -26,6 +26,8 @@ import { gritLabel, propertyNameMap, quelleFuer, weatherLabel } from '../labels'
 import { ACTION_LABELS, AUSFUEHRUNG_HILFE, AUSFUEHRUNG_LABELS, AUSFUEHRUNGEN, ausfuehrungText, leseAusfuehrung, type Operation, type OperationAction } from '../types';
 import { nachtragBeispiel } from '../streumittel';
 import { useStreumittelAus } from '../einsatz/useStreumittel';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 export function Operations() {
   const { client, session, app } = useAppAuth();
@@ -70,13 +72,13 @@ export function Operations() {
   useLiveRefresh([opsState.refresh]);
 
   async function onAdd(v: FormValues) {
-    if (!org || !session) throw new Error('Kein Betrieb geladen');
+    if (!org || !session) throw new Error($t('wd.pages.Operations.keinBetriebGeladen'));
     const started = isoFromLocal(v.started_at);
-    if (!started) throw new Error('Bitte einen gültigen Zeitpunkt angeben');
+    if (!started) throw new Error($t('wd.pages.Operations.bitteEinenGueltigenZeitpunkt'));
     // Einsätze sind danach unveränderlich — offensichtliche Tippfehler vorher abfangen
-    if (Date.parse(started) > Date.now() + 5 * 60 * 1000) throw new Error('Der Beginn liegt in der Zukunft. Nachgetragen werden nur erledigte Einsätze.');
+    if (Date.parse(started) > Date.now() + 5 * 60 * 1000) throw new Error($t('wd.pages.Operations.derBeginnLiegtIn'));
     const ended = isoFromLocal(v.ended_at);
-    if (ended && Date.parse(ended) < Date.parse(started)) throw new Error('Das Ende liegt vor dem Beginn — bitte die Zeiten prüfen.');
+    if (ended && Date.parse(ended) < Date.parse(started)) throw new Error($t('wd.pages.Operations.dasEndeLiegtVor'));
     try {
       await addOperation(client, org.org.id, session.user.id, {
         property_id: s(v.property_id),
@@ -102,14 +104,14 @@ export function Operations() {
 
   /** Daten für Excel und CSV: alle Einsätze im gewählten Zeitraum (auch über 500) — Pro wie bisher (Server-Auskunft). */
   async function exportDaten(): Promise<{ input: OperationExportInput; name: string }> {
-    if (!org) throw new Error('Betrieb nicht geladen.');
+    if (!org) throw new Error($t('wd.pages.Operations.betriebNichtGeladen'));
     const period = checkPeriod(from, to);
     await requirePro(client);
     const [ops, properties] = await Promise.all([
       fetchOperationsAll(client, { propertyId: propertyId || undefined, from: parseLocalDate(from), to: parseLocalDate(to) }),
       propsState.data ?? fetchProperties(client),
     ]);
-    if (ops.length === 0) throw new ExportNotice('Im gewählten Zeitraum gibt es keine Einsätze.');
+    if (ops.length === 0) throw new ExportNotice($t('wd.pages.Operations.imGewaehltenZeitraumGibt'));
     const one = propertyId ? properties.find((p) => p.id === propertyId)?.name : undefined;
     // Wetterverlauf je Einsatz (Kurzsatz + Wetter-Prüfcode), höchstens 20 s — die Liste entsteht immer
     const wetter = wetterMap(await ladeWetterMitFrist(client, 'operation', ops.map((o) => o.id), 20000));
@@ -122,7 +124,7 @@ export function Operations() {
   /** Excel-Liste zum Abrechnen: Einzelliste, Summen je Objekt (Objekteinsätze, Stunden je Maßnahme, Hand/Gerät/Fahrzeug), je Mitarbeiter, Streumittel, Stornos getrennt. */
   async function exportExcel() {
     const { input, name } = await exportDaten();
-    await saveSheets(name, `WinterDex Einsatzliste ${periodLabel(input.period)}`, operationSheets(input));
+    await saveSheets(name, $t('wd.pages.Operations.winterdexEinsatzliste', { periodLabel: periodLabel(input.period) }), operationSheets(input));
   }
 
   /** Dieselbe Einzelliste als CSV (Semikolon, Dezimalkomma, UTF-8) — für Lohn- und Rechnungsprogramme. */
@@ -132,7 +134,7 @@ export function Operations() {
   }
 
   async function onCancel(v: FormValues) {
-    if (!canceling) throw new Error('Kein Einsatz gewählt');
+    if (!canceling) throw new Error($t('wd.pages.Operations.keinEinsatzGewaehlt'));
     await cancelOperation(client, canceling.id, s(v.reason));
     opsState.reload();
   }
@@ -140,7 +142,7 @@ export function Operations() {
   return (
     <>
       <div className="section-head">
-        <h1 style={{ margin: 0 }}>Einsätze</h1>
+        <h1 style={{ margin: 0 }}>{$t('wd.pages.Operations.einsaetze')}</h1>
         <div className="spacer" />
         {canBackfill && (
           <button
@@ -150,13 +152,12 @@ export function Operations() {
               setAdding(true);
             }}
           >
-            ＋ Einsatz nachtragen
+            {$t('wd.pages.Operations.einsatzNachtragen')}
           </button>
         )}
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Protokoll — jeder Eintrag bleibt unveränderlich, Stornos sind
-        gekennzeichnet.
+        {$t('wd.pages.Operations.protokollJederEintragBleibt')}
       </p>
 
       {gratis && (
@@ -164,36 +165,36 @@ export function Operations() {
           art={gratis.art}
           zielId={gratis.propertyId}
           aboUrl={aboUrl}
-          zusatz="Der nachgetragene Einsatz wurde nicht gespeichert — nach der Auswahl (oder mit Pro) bitte erneut nachtragen."
+          zusatz={$t('wd.pages.Operations.derNachgetrageneEinsatzWurde')}
           onGewaehlt={() => setGratis(null)}
         />
       )}
 
       {adding && canBackfill && (
         <FormDialog
-          title="Einsatz nachtragen"
-          submitLabel="Einsatz speichern"
+          title={$t('wd.pages.Operations.einsatzNachtragen2')}
+          submitLabel={$t('wd.pages.Operations.einsatzSpeichern')}
           onClose={() => setAdding(false)}
           onSave={onAdd}
           fields={[
             {
               key: 'property_id',
-              label: 'Objekt',
+              label: $t('wd.pages.Operations.objekt'),
               kind: 'select',
               required: true,
               options: (propsState.data ?? []).map((p) => ({ value: p.id, label: p.name })),
             },
             {
               key: 'started_at',
-              label: 'Beginn',
+              label: $t('wd.pages.Operations.beginn'),
               kind: 'datetime',
               required: true,
-              hint: 'Nachgetragene Einsätze haben keinen GPS-Stempel, keine Fotos und kein Wetter — der Nachweis weist sie so aus.',
+              hint: $t('wd.pages.Operations.nachgetrageneEinsaetzeHabenKeine'),
             },
-            { key: 'ended_at', label: 'Ende', kind: 'datetime' },
+            { key: 'ended_at', label: $t('wd.pages.Operations.ende'), kind: 'datetime' },
             {
               key: 'action',
-              label: 'Maßnahme',
+              label: $t('wd.pages.Operations.massnahme'),
               kind: 'select',
               required: true,
               options: (Object.keys(ACTION_LABELS) as OperationAction[]).map((a) => ({
@@ -201,21 +202,21 @@ export function Operations() {
                 label: ACTION_LABELS[a],
               })),
             },
-            { key: 'grit_material', label: 'Streumittel', placeholder: nachtragBeispiel(streumittelAus) },
-            { key: 'grit_amount', label: 'Streumenge', placeholder: 'z. B. 20 kg' },
+            { key: 'grit_material', label: $t('wd.pages.Operations.streumittel'), placeholder: nachtragBeispiel(streumittelAus) },
+            { key: 'grit_amount', label: $t('wd.pages.Operations.streumenge'), placeholder: 'z. B. 20 kg' },
             ...(ausfAbfragen === true && ausfState.data === true
               ? [
                   {
                     key: 'ausfuehrung',
-                    label: 'Ausführung',
+                    label: $t('wd.pages.Operations.ausfuehrung'),
                     kind: 'select' as const,
                     options: AUSFUEHRUNGEN.map((a) => ({ value: a, label: AUSFUEHRUNG_LABELS[a] })),
                     hint: AUSFUEHRUNG_HILFE,
                   },
                 ]
               : []),
-            { key: 'performer_name', label: 'Durchgeführt von' },
-            { key: 'notes', label: 'Notizen', kind: 'textarea' },
+            { key: 'performer_name', label: $t('wd.pages.Operations.durchgefuehrtVon') },
+            { key: 'notes', label: $t('wd.pages.Operations.notizen'), kind: 'textarea' },
           ]}
           initial={{ started_at: localFromIso(new Date().toISOString()) }}
         />
@@ -224,9 +225,9 @@ export function Operations() {
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="row" style={{ alignItems: 'flex-end' }}>
           <label className="field" style={{ flex: 2, minWidth: 200, marginBottom: 0 }}>
-            Objekt
+            {$t('wd.pages.Operations.objekt')}
             <select value={propertyId} onChange={(e) => setPropertyId(e.target.value)}>
-              <option value="">Alle Objekte</option>
+              <option value="">{$t('wd.pages.Operations.alleObjekte')}</option>
               {(propsState.data ?? []).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}
@@ -235,21 +236,21 @@ export function Operations() {
             </select>
           </label>
           <label className="field" style={{ flex: 1, minWidth: 150, marginBottom: 0 }}>
-            Von
+            {$t('wd.pages.Operations.von')}
             <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
           </label>
           <label className="field" style={{ flex: 1, minWidth: 150, marginBottom: 0 }}>
-            Bis
+            {$t('wd.pages.Operations.bis')}
             <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
           </label>
           <ExcelButton
             onExport={exportExcel}
-            title="Alle Einsätze im gewählten Zeitraum als Excel-Datei: zum Abrechnen, mit Summen je Objekt (Pro)"
+            title={$t('wd.pages.Operations.alleEinsaetzeImGewaehlten')}
           />
           <ExcelButton
             art="csv"
             onExport={exportCsv}
-            title="Dieselbe Einsatzliste als CSV-Datei (Semikolon, Dezimalkomma) — zum Einlesen in Lohn- oder Rechnungsprogramme (Pro)"
+            title={$t('wd.pages.Operations.dieselbeEinsatzlisteAlsCsv')}
           />
         </div>
       </div>
@@ -258,24 +259,24 @@ export function Operations() {
         {(ops) => {
           const names = propertyNameMap(propsState.data ?? []);
           return ops.length === 0 ? (
-            <div className="card empty">Keine Einsätze im gewählten Zeitraum.</div>
+            <div className="card empty">{$t('wd.pages.Operations.keineEinsaetzeImGewaehlten')}</div>
           ) : (
             <>
               <p className="muted small">
-                {ops.length} Einsätze
+                {$tj('wd.pages.Operations.einsaetze2', { length: ops.length })}
                 {/* Liste lädt höchstens die neuesten 500 (fetch…-Standardlimit) — dann Hinweis statt still gekürzt. */}
-                {ops.length >= 500 ? ' — nur die neuesten 500 angezeigt, bitte den Zeitraum eingrenzen' : ''}
+                {ops.length >= 500 ? $t('wd.pages.Operations.nurDieNeuesten500') : ''}
               </p>
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Zeitpunkt</th>
-                      <th>Objekt</th>
-                      <th>Maßnahme</th>
-                      <th>Streumittel</th>
-                      <th>Wetter (archiviert)</th>
-                      <th>Dokumentiert von</th>
+                      <th>{$t('wd.pages.Operations.zeitpunkt')}</th>
+                      <th>{$t('wd.pages.Operations.objekt')}</th>
+                      <th>{$t('wd.pages.Operations.massnahme')}</th>
+                      <th>{$t('wd.pages.Operations.streumittel')}</th>
+                      <th>{$t('wd.pages.Operations.wetterArchiviert')}</th>
+                      <th>{$t('wd.pages.Operations.dokumentiertVon')}</th>
                       <th></th>
                     </tr>
                   </thead>
@@ -287,8 +288,8 @@ export function Operations() {
                           {op.nachgetragen && (
                             <>
                               {' '}
-                              <span className="badge amber" title="Ohne GPS-Stempel, mehr als 15 Minuten nach dem Ende beim Server eingegangen">
-                                nachgetragen
+                              <span className="badge amber" title={$t('wd.pages.Operations.ohneGpsStempelMehr')}>
+                                {$t('wd.pages.Operations.nachgetragen')}
                               </span>
                             </>
                           )}
@@ -309,7 +310,7 @@ export function Operations() {
                               className="btn ghost small"
                               onClick={() => setCanceling(op)}
                             >
-                              Stornieren
+                              {$t('wd.pages.Operations.stornieren')}
                             </button>
                           )}
                         </td>
@@ -326,17 +327,17 @@ export function Operations() {
 
       {canceling && (
         <FormDialog
-          title={`Einsatz stornieren — ${fmtDateTime(canceling.started_at)}`}
-          submitLabel="Stornieren"
+          title={$t('wd.pages.Operations.einsatzStornieren', { fmtDateTime: fmtDateTime(canceling.started_at) })}
+          submitLabel={$t('wd.pages.Operations.stornieren')}
           onClose={() => setCanceling(null)}
           onSave={onCancel}
           fields={[
             {
               key: 'reason',
-              label: 'Storno-Grund',
+              label: $t('wd.pages.Operations.stornoGrund'),
               kind: 'textarea',
               required: true,
-              hint: 'Der Einsatz bleibt im Protokoll sichtbar und wird nur gekennzeichnet',
+              hint: $t('wd.pages.Operations.derEinsatzBleibtIm'),
             },
           ]}
         />

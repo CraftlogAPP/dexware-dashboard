@@ -36,6 +36,8 @@ import {
   type Box,
   type KartenFilter,
 } from './kartenAusschnitt';
+import { $t, $tj, $gebiet } from '../../i18n/index.ts';
+import '../../i18n/de/wd-aussendienst.ts';
 
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
@@ -58,7 +60,7 @@ type Selection = { kind: 'property'; id: string } | { kind: 'route'; id: string 
 type Start = { center: L.LatLngTuple; zoom: number } | { box: Box };
 
 const hasPos = (p: Property): p is Property & { lat: number; lng: number } => p.lat != null && p.lng != null;
-const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+const fmtTime = (iso: string) => new Date(iso).toLocaleTimeString($gebiet('de-DE'), { hour: '2-digit', minute: '2-digit' });
 const bounds = (b: Box) => L.latLngBounds([b.minLat, b.minLng], [b.maxLat, b.maxLng]);
 
 export default function Karte() {
@@ -89,7 +91,7 @@ export default function Karte() {
 
   return (
     <>
-      <h1>Karte</h1>
+      <h1>{$t('wd.aussendienst.Karte.karte')}</h1>
       <LoadGuard state={state}>{(d) => <MapView data={d} base={base} />}</LoadGuard>
     </>
   );
@@ -277,11 +279,11 @@ function MapView({ data, base }: { data: MapData; base: string }) {
     const r = await meinStandort();
     setSucht(false);
     if (r === 'verweigert') {
-      setStandortHinweis('Standort nicht freigegeben — damit die Karte zeigt, wo du bist, den Standort in den Einstellungen des Browsers für diese Seite erlauben.');
+      setStandortHinweis($t('wd.aussendienst.Karte.standortNichtFreigegebenDamit'));
       return;
     }
     if (!r) {
-      setStandortHinweis('Standort gerade nicht gefunden. Bitte gleich noch einmal versuchen.');
+      setStandortHinweis($t('wd.aussendienst.Karte.standortGeradeNichtGefunden'));
       return;
     }
     const m = map.current;
@@ -301,9 +303,9 @@ function MapView({ data, base }: { data: MapData; base: string }) {
       aria-pressed={filter === f}
       disabled={n === 0}
       onClick={() => waehle(f)}
-      title={filter === f ? 'Nochmal tippen = wieder alle' : `Auf die ${f === 'offen' ? 'heute offenen' : 'heute erledigten'} Objekte zoomen`}
+      title={filter === f ? $t('wd.aussendienst.Karte.nochmalTippenWiederAlle') : $t('wd.aussendienst.Karte.aufDieObjekteZoomen', { w: f === 'offen' ? $t('wd.aussendienst.Karte.heuteOffenen') : $t('wd.aussendienst.Karte.heuteErledigten') })}
     >
-      <i style={{ background: f === 'offen' ? ORANGE : GREEN }} /> {f === 'offen' ? 'Offen' : 'Erledigt'} <b>{n}</b>
+      <i style={{ background: f === 'offen' ? ORANGE : GREEN }} /> {f === 'offen' ? $t('wd.aussendienst.Karte.offen') : $t('wd.aussendienst.Karte.erledigt')} <b>{n}</b>
     </button>
   );
 
@@ -311,44 +313,44 @@ function MapView({ data, base }: { data: MapData; base: string }) {
     <>
       <p className="muted" style={{ marginTop: 4 }}>
         {data.properties.length === 0
-          ? 'Noch keine aktiven Objekte.'
+          ? $t('wd.aussendienst.Karte.nochKeineAktivenObjekte')
           : open === 0
-            ? `Alle ${data.properties.length} Objekte heute dokumentiert.`
-            : `Heute noch offen: ${open} von ${data.properties.length}.`}
+            ? $t('wd.aussendienst.Karte.alleObjekteHeuteDokumentiert', { length: data.properties.length })
+            : $t('wd.aussendienst.Karte.heuteNochOffenVon', { open, length: data.properties.length })}
       </p>
       {data.offline && (
-        <div className="info-box">Keine Verbindung — die Karte braucht Internet. Erfassen geht weiter über „Objekte“.</div>
+        <div className="info-box">{$t('wd.aussendienst.Karte.keineVerbindungDieKarte')}</div>
       )}
       <div className="ad-map-bar">
-        <div className="ad-map-chips" role="group" aria-label="Objekte auf der Karte">
+        <div className="ad-map-chips" role="group" aria-label={$t('wd.aussendienst.Karte.objekteAufDerKarte')}>
           <button type="button" className={`ad-map-chip${filter === 'alle' ? ' an' : ''}`} aria-pressed={filter === 'alle'} onClick={() => waehle('alle')}>
-            Alle <b>{placed.length}</b>
+            {$t('wd.aussendienst.Karte.alle')}<b>{placed.length}</b>
           </button>
           {chip('offen', offenePunkte.length)}
           {chip('erledigt', erledigtePunkte.length)}
         </div>
         <div className="ad-map-tools">
-          <button type="button" className="btn ghost small" onClick={() => waehle('alle')} disabled={!allBox} title="Alle Objekte und Straßen-Touren zeigen">
-            <Scan className="i" aria-hidden /> Alle Objekte
+          <button type="button" className="btn ghost small" onClick={() => waehle('alle')} disabled={!allBox} title={$t('wd.aussendienst.Karte.alleObjekteUndStrassen')}>
+            <Scan className="i" aria-hidden />{$t('wd.aussendienst.Karte.alleObjekte')}
           </button>
-          <button type="button" className="btn ghost small" onClick={() => void zuMir()} disabled={sucht} title="Karte auf meinen Standort">
-            <LocateFixed className="i" aria-hidden /> {sucht ? 'Sucht …' : 'Mein Standort'}
+          <button type="button" className="btn ghost small" onClick={() => void zuMir()} disabled={sucht} title={$t('wd.aussendienst.Karte.karteAufMeinenStandort')}>
+            <LocateFixed className="i" aria-hidden /> {sucht ? $t('wd.aussendienst.Karte.sucht') : $t('wd.aussendienst.Karte.meinStandort')}
           </button>
         </div>
       </div>
       {standortHinweis && <div className="info-box">{standortHinweis}</div>}
       {/* Leaflet-Behälter ohne React-Kinder; bis der Start-Ausschnitt feststeht (≤ 2,5 s) nur die leere Fläche */}
-      <div className={`ad-map${bereit ? '' : ' wartet'}`} ref={el} aria-label="Karte der Objekte" aria-busy={!bereit} />
+      <div className={`ad-map${bereit ? '' : ' wartet'}`} ref={el} aria-label={$t('wd.aussendienst.Karte.karteDerObjekte')} aria-busy={!bereit} />
 
       {selProp && (
         <div className="card ad-map-card">
           <b>{selProp.name}</b>
           <div className="muted small">{selProp.address}</div>
           <div className="small" style={{ margin: '6px 0 12px' }}>
-            {data.doneAt.has(selProp.id) ? `✓ Heute dokumentiert um ${fmtTime(data.doneAt.get(selProp.id)!)} Uhr` : 'Heute noch offen'}
+            {data.doneAt.has(selProp.id) ? $t('wd.aussendienst.Karte.heuteDokumentiertUmUhr', { fmtTime: fmtTime(data.doneAt.get(selProp.id)!) }) : $t('wd.aussendienst.Karte.heuteNochOffen')}
           </div>
           <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
-            <Link className="btn" to={`${base}/objekt/${selProp.id}`}>Einsatz erfassen</Link>
+            <Link className="btn" to={`${base}/objekt/${selProp.id}`}>{$t('wd.aussendienst.Karte.einsatzErfassen')}</Link>
             {hasPos(selProp) && (
               <a
                 className="btn ghost"
@@ -356,7 +358,7 @@ function MapView({ data, base }: { data: MapData; base: string }) {
                 target="_blank"
                 rel="noreferrer"
               >
-                Navigation ↗
+                {$t('wd.aussendienst.Karte.navigation')}
               </a>
             )}
           </div>
@@ -366,16 +368,14 @@ function MapView({ data, base }: { data: MapData; base: string }) {
         <div className="card ad-map-card">
           <b>{selRoute.name}</b>
           <div className="small" style={{ margin: '6px 0 12px' }}>
-            {data.drivenRouteIds.has(selRoute.id) ? '✓ Heute gefahren' : 'Heute noch nicht gefahren'}
+            {data.drivenRouteIds.has(selRoute.id) ? $t('wd.aussendienst.Karte.heuteGefahren') : $t('wd.aussendienst.Karte.heuteNochNichtGefahren')}
           </div>
-          <Link className="btn" to={`${base}/strecken/${selRoute.id}`}>Straßen-Tour öffnen</Link>
+          <Link className="btn" to={`${base}/strecken/${selRoute.id}`}>{$t('wd.aussendienst.Karte.strassenTourOeffnen')}</Link>
         </div>
       )}
       {unplaced > 0 && (
         <p className="muted small">
-          {unplaced === 1 ? '1 Objekt hat' : `${unplaced} Objekte haben`} noch keinen Standort und{' '}
-          {unplaced === 1 ? 'fehlt' : 'fehlen'} auf der Karte. Den Standort setzt der Inhaber vor Ort unter „Mehr →
-          Objekte“ → Objekt öffnen → „Hier stehe ich“ (oder in der App).
+          {unplaced === 1 ? $t('wd.aussendienst.Karte.t1ObjektHat') : $t('wd.aussendienst.Karte.objekteHaben', { unplaced })}{$tj('wd.aussendienst.Karte.nochKeinenStandortUnd', { w: ' ', w2: unplaced === 1 ? $t('wd.aussendienst.Karte.fehlt') : $t('wd.aussendienst.Karte.fehlen') })}
         </p>
       )}
     </>

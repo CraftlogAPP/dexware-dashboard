@@ -14,6 +14,8 @@
 // tests/einzel-kasse.test.mjs.
 import { inSuite, SUITE_APPS, SUITE_STICHTAG, suiteAppNamen, type AppConfig } from '../apps/registry';
 import type { AboInfo, EntitlementInfo } from './abo';
+import { $t, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 export interface AboAnzeige {
   suiteActive: boolean;
@@ -44,12 +46,12 @@ export interface AboAnzeige {
 
 /** Datum wie überall auf der Abo-Seite: TT.MM.JJJJ */
 export function fmtAboDatum(iso: string): string {
-  return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return new Date(iso).toLocaleDateString($gebiet('de-DE'), { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 /** Eine Zeile unter „Prüf-Paket (Dexware Suite)“ im Web-Kauf (Anzahl aus der registry, seit 26.11.2026: 9 Apps). */
 export function suiteLead(): string {
-  return `Pro in allen ${SUITE_APPS.length} Prüf-Apps mit einem Abo`;
+  return $t('rahmen.lib.aboAnzeige.proInAllenPruef', { length: SUITE_APPS.length });
 }
 
 export function aboAnzeige(
@@ -87,49 +89,47 @@ export function aboAnzeige(
   const paket = paketHier || appProServer === 'paket';
   const planName = suiteActive
     ? bestand
-      ? 'Dexware Suite (Bestandsschutz)'
-      : 'Prüf-Paket (Dexware Suite)'
+      ? $t('rahmen.lib.aboAnzeige.dexwareSuiteBestandsschutz')
+      : $t('rahmen.lib.aboAnzeige.pruefPaketDexwareSuite')
     : proActive
       ? paket
-        ? 'Ganzjahres-Paket (WinterDex + ObjektDex)'
+        ? $t('rahmen.lib.aboAnzeige.ganzjahresPaketWinterdexObjektde')
         : appProServer === 'kombi'
-          ? `${app.name} Pro (Kombi-Preis)`
+          ? $t('rahmen.lib.aboAnzeige.proKombiPreis', { name: app.name })
           : webPro
             ? webPro.name
             : appProServer && org.aussenPaket
-              ? `${app.name} ${org.aussenPaket === 'team' ? 'Team' : 'Pro'} (Außenanlagen-Paket)`
-              : `${app.name} Pro`
+              ? `${app.name} ${org.aussenPaket === 'team' ? $t('rahmen.lib.aboAnzeige.team') : $t('rahmen.lib.aboAnzeige.pro')} (Außenanlagen-Paket)`
+              : $t('rahmen.lib.aboAnzeige.pro2', { name: app.name })
       : viaOrg
-        ? `${app.name} Pro (für deinen Betrieb)`
-        : 'Free';
+        ? $t('rahmen.lib.aboAnzeige.proFuerDeinenBetrieb', { name: app.name })
+        : $t('rahmen.lib.aboAnzeige.free');
 
   const text = suiteActive
     ? bestand
-      ? `Dein Suite-Abo aus der Zeit vor der Umstellung am ${SUITE_STICHTAG} gilt hier weiter (Bestandsschutz), solange es ohne Unterbrechung läuft. Das heutige Prüf-Paket (Dexware Suite) umfasst ${app.name} nicht mehr — ${app.name} hat seitdem ein eigenes Abo.`
-      : `Das Prüf-Paket (Dexware Suite) schaltet Pro in allen ${SUITE_APPS.length} Prüf-Apps frei (${suiteAppNamen()}) — auch in dieser.`
+      ? $t('rahmen.lib.aboAnzeige.deinSuiteAboAus', { SUITE_STICHTAG, name: app.name, name2: app.name })
+      : $t('rahmen.lib.aboAnzeige.dasPruefPaketDexware', { length: SUITE_APPS.length, suiteAppNamen: suiteAppNamen() })
     : viaOrg
-      ? `Pro gilt für deinen Betrieb — freigeschaltet über das Abo des Inhabers, auf Rechnung, eine Kommunal-Lizenz oder einen Bonus${bonusActive ? ` (Freischaltung/Bonus bis ${fmtAboDatum(org.bonusUntil!)})` : ''}. Ein eigenes Abo ist nicht nötig.`
+      ? $t('rahmen.lib.aboAnzeige.proGiltFuerDeinen', { w: bonusActive ? $t('rahmen.lib.aboAnzeige.freischaltungBonusBis', { fmtAboDatum: fmtAboDatum(org.bonusUntil!) }) : '' })
       : proActive
         ? paket
-          ? `Dein Ganzjahres-Paket ist aktiv — Pro in WinterDex und ObjektDex für dein Konto mit derselben E-Mail-Adresse${
-              !paketHier && info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.${
-              paketHier ? '' : ' Verwalten und kündigen kannst du es dort, wo du es gekauft hast: in Google Play unter der App, in der du es abgeschlossen hast, bzw. bei einem Kauf im Browser über den Link in der Bestätigungs-Mail von Paddle.'}`
+          ? $t('rahmen.lib.aboAnzeige.deinGanzjahresPaketIst', { w: !paketHier && info.appProBackendExpires ? $t('rahmen.lib.aboAnzeige.bis', { fmtAboDatum: fmtAboDatum(info.appProBackendExpires) }) : '', w2: paketHier ? '' : $t('rahmen.lib.aboAnzeige.verwaltenUndKuendigenKannst') })
           : appProServer === 'kombi'
-            ? `${app.name} läuft zum Kombi-Preis — solange dein ${app.name === 'WinterDex' ? 'ObjektDex' : 'WinterDex'}-Jahresabo läuft${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}. Verwalten und kündigen: in Google Play bzw. bei einem Kauf im Browser über den Link in der Bestätigungs-Mail von Paddle.`
+            ? $t('rahmen.lib.aboAnzeige.laeuftZumKombiPreis', { name: app.name, w: app.name === 'WinterDex' ? $t('rahmen.lib.aboAnzeige.objektdex') : $t('rahmen.lib.aboAnzeige.winterdex'), w2: info.appProBackendExpires ? $t('rahmen.lib.aboAnzeige.bis', { fmtAboDatum: fmtAboDatum(info.appProBackendExpires) }) : '' })
             : webPro
-              ? `${webPro.name} hast du im Browser gekauft (Zahlungspartner Paddle)${webPro.bis ? ` — gilt bis ${fmtAboDatum(webPro.bis)}` : ''}.`
+              ? $t('rahmen.lib.aboAnzeige.hastDuImBrowser', { name: webPro.name, w: webPro.bis ? $t('rahmen.lib.aboAnzeige.giltBis', { fmtAboDatum: fmtAboDatum(webPro.bis) }) : '' })
               : appProServer && org.aussenPaket
-                ? `${app.name} ${org.aussenPaket === 'team' ? 'Team' : 'Pro'} ist für dein Konto freigeschaltet — über das Außenanlagen-Paket${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.`
+                ? $t('rahmen.lib.aboAnzeige.istFuerDeinKonto', { name: app.name, w: org.aussenPaket === 'team' ? $t('rahmen.lib.aboAnzeige.team') : $t('rahmen.lib.aboAnzeige.pro'), w2: info.appProBackendExpires ? $t('rahmen.lib.aboAnzeige.bis', { fmtAboDatum: fmtAboDatum(info.appProBackendExpires) }) : '' })
                 : appProServer
-                  ? `${app.name} Pro ist für dein Konto freigeschaltet — ${appProServer === 'gutschein' ? 'mit einem eingelösten Dankeschön-Code' : 'über die Dexware-App'}${info.appProBackendExpires ? ` (bis ${fmtAboDatum(info.appProBackendExpires)})` : ''}.`
-                  : `Dein Pro-Abo für ${app.name} ist aktiv.`
+                  ? $t('rahmen.lib.aboAnzeige.proIstFuerDein', { name: app.name, w: appProServer === 'gutschein' ? $t('rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen') : $t('rahmen.lib.aboAnzeige.ueberDieDexwareApp'), w2: info.appProBackendExpires ? $t('rahmen.lib.aboAnzeige.bis', { fmtAboDatum: fmtAboDatum(info.appProBackendExpires) }) : '' })
+                  : $t('rahmen.lib.aboAnzeige.deinProAboFuer', { name: app.name })
         : !inSuite(app)
           ? org.kasseAn
-            ? `Du nutzt ${app.name} im Free-Tarif. Pro schließt du hier im Browser oder in der ${app.name}-App (Android) ab. ${app.name} gehört nicht zum Prüf-Paket (Dexware Suite) – ${app.name} hat ein eigenes Abo.`
-            : `Du nutzt ${app.name} im Free-Tarif. Pro schließt du in der ${app.name}-App am Handy ab (Google Play). ${app.name} gehört nicht zum Prüf-Paket (Dexware Suite) – ${app.name} hat ein eigenes Abo.`
+            ? $t('rahmen.lib.aboAnzeige.duNutztImFree', { name: app.name, name2: app.name, name3: app.name, name4: app.name })
+            : $t('rahmen.lib.aboAnzeige.duNutztImFree2', { name: app.name, name2: app.name, name3: app.name, name4: app.name })
           : org.kasseAn
-            ? `Du nutzt ${app.name} im Free-Tarif. Pro schließt du hier im Browser oder in der ${app.name}-App (Android) ab, das Prüf-Paket in der ${app.name}-App am Handy (Google Play)${org.pruefpaketImBrowser ? ' oder ebenfalls hier im Browser' : ''}.`
-            : `Du nutzt ${app.name} im Free-Tarif. Pro oder das Prüf-Paket schließt du in der ${app.name}-App am Handy ab (Google Play)${org.pruefpaketImBrowser ? ', das Prüf-Paket auch hier im Browser' : ''}.`;
+            ? $t('rahmen.lib.aboAnzeige.duNutztImFree3', { name: app.name, name2: app.name, name3: app.name, w: org.pruefpaketImBrowser ? $t('rahmen.lib.aboAnzeige.oderEbenfallsHierIm') : '' })
+            : $t('rahmen.lib.aboAnzeige.duNutztImFree4', { name: app.name, name2: app.name, w: org.pruefpaketImBrowser ? $t('rahmen.lib.aboAnzeige.dasPruefPaketAuch') : '' });
   const free = !suiteActive && !proActive && !viaOrg;
   const verwalten: AboAnzeige['verwalten'] =
     current?.store === 'paddle' || (webPro && !current)
@@ -142,16 +142,14 @@ export function aboAnzeige(
 
   const suiteNichtHierText =
     !suiteActive && info.suiteNichtHier
-      ? `Du hast das Prüf-Paket (Dexware Suite) — es gilt aber nicht für ${app.name}: Seit dem ${SUITE_STICHTAG} gehört ${app.name} nicht mehr dazu und hat ein eigenes Abo. Suite-Abos, die am ${SUITE_STICHTAG} schon bestanden, gelten hier weiter, solange sie ohne Unterbrechung laufen. Dein Prüf-Paket umfasst ${suiteAppNamen()}. Fragen dazu? Schreib uns an support@dexware.app.`
+      ? $t('rahmen.lib.aboAnzeige.duHastDasPruef', { name: app.name, SUITE_STICHTAG, name2: app.name, SUITE_STICHTAG2: SUITE_STICHTAG, suiteAppNamen: suiteAppNamen() })
       : null;
 
   const suiteUnklarText =
     !suiteActive && !proActive && !viaOrg && info.suiteBackendUnknown && !app.notInSuite
-      ? `Ob an deinem Konto ${app.suiteNurBestand ? 'ein Dexware-Suite-Abo' : 'ein Prüf-Paket (Dexware Suite)'} hängt, konnten wir gerade nicht prüfen (Suite-Server nicht erreichbar).${
-          app.suiteNurBestand
-            ? ` Ein Suite-Abo, das am ${SUITE_STICHTAG} schon bestand, gilt in ${app.name} weiter, solange es ohne Unterbrechung läuft.`
-            : ''
-        } Bitte lade die Seite später neu, bevor du ein Abo abschließt.`
+      ? $t('rahmen.lib.aboAnzeige.obAnDeinemKonto', { w: app.suiteNurBestand ? $t('rahmen.lib.aboAnzeige.einDexwareSuiteAbo') : $t('rahmen.lib.aboAnzeige.einPruefPaketDexware'), w2: app.suiteNurBestand
+            ? $t('rahmen.lib.aboAnzeige.einSuiteAboDas', { SUITE_STICHTAG, name: app.name })
+            : '' })
       : null;
 
   return { suiteActive, proActive, viaOrg, bestand, current, planName, text, suiteNichtHierText, suiteUnklarText, verwalten };

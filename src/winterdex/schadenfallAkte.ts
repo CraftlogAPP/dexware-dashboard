@@ -23,6 +23,8 @@ import { WETTER_PDF_STYLE, wetterAnhangHtml, type WetterBeleg, type WetterInfo }
 import { ART_NAME } from './wetterGuide';
 import { ANBIETER, NICHT_BETEILIGT, type WetterAnbieter } from './wetterQuelle';
 import type { Track } from './routes';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export const STUNDE_MS = 3_600_000;
 /** betrachteter Zeitraum: Zeitpunkt ± 24 Stunden */
@@ -170,16 +172,16 @@ export const HERKUNFT: Readonly<Record<string, { kurz: string; lang: string; gem
 
 /** Niederschlagsart nach GeoSphere-Code (WinterDex backend/src/wetter/codes.ts) */
 const PT_NAME: Readonly<Record<number, string>> = {
-  1: 'Regen', 3: 'gefrierender Regen', 5: 'Schnee (trocken)', 6: 'Schnee (nass)', 7: 'Schneeregen', 8: 'Eiskörner', 9: 'Graupel', 10: 'Hagel',
-  11: 'Niesel', 12: 'gefrierender Niesel', 193: 'Schnee (feucht)', 201: 'zeitweise Regen', 205: 'zeitweise Schnee', 206: 'zeitweise Schnee',
-  207: 'zeitweise Schneeregen', 213: 'zeitweise Schnee (nass)',
+  1: $t('wd.schadenfallAkte.regen'), 3: $t('wd.schadenfallAkte.gefrierenderRegen'), 5: $t('wd.schadenfallAkte.schneeTrocken'), 6: $t('wd.schadenfallAkte.schneeNass'), 7: $t('wd.schadenfallAkte.schneeregen'), 8: $t('wd.schadenfallAkte.eiskoerner'), 9: $t('wd.schadenfallAkte.graupel'), 10: $t('wd.schadenfallAkte.hagel'),
+  11: $t('wd.schadenfallAkte.niesel'), 12: $t('wd.schadenfallAkte.gefrierenderNiesel'), 193: $t('wd.schadenfallAkte.schneeFeucht'), 201: $t('wd.schadenfallAkte.zeitweiseRegen'), 205: $t('wd.schadenfallAkte.zeitweiseSchnee'), 206: $t('wd.schadenfallAkte.zeitweiseSchnee'),
+  207: $t('wd.schadenfallAkte.zeitweiseSchneeregen'), 213: $t('wd.schadenfallAkte.zeitweiseSchneeNass'),
 };
 const PT_GRUPPE: Readonly<Record<number, Gruppe>> = {
   1: 'regen', 3: 'gefrierend', 5: 'schnee', 6: 'schnee', 7: 'schneeregen', 8: 'graupel', 9: 'graupel', 10: 'graupel', 11: 'regen', 12: 'gefrierend',
   193: 'schnee', 201: 'regen', 205: 'schnee', 206: 'schnee', 207: 'schneeregen', 213: 'schnee',
 };
 type Gruppe = 'schnee' | 'schneeregen' | 'regen' | 'gefrierend' | 'graupel';
-const GRUPPE_NAME: Record<Gruppe, string> = { schnee: 'Schnee', schneeregen: 'Schneeregen', regen: 'Regen', gefrierend: 'gefrierender Niederschlag', graupel: 'Graupel' };
+const GRUPPE_NAME: Record<Gruppe, string> = { schnee: $t('wd.schadenfallAkte.schnee'), schneeregen: $t('wd.schadenfallAkte.schneeregen'), regen: $t('wd.schadenfallAkte.regen'), gefrierend: $t('wd.schadenfallAkte.gefrierenderNiederschlag'), graupel: $t('wd.schadenfallAkte.graupel') };
 
 /** Wettercode → Gruppe — dieselbe Zuordnung wie WinterDex backend/src/wetter/messung.ts wetterArt (Station 'p' eigene Tabelle) */
 function wwGruppe(q: string, ww: number | null): Gruppe | null {
@@ -204,12 +206,12 @@ export function stundenArt(s: Pick<AkteStunde, 'mm' | 'pt' | 'ww' | 'q'>): { wor
   if (s.pt !== null && PT_NAME[s.pt] && (s.mm ?? 0) > 0) return { wort: PT_NAME[s.pt], gruppe: PT_GRUPPE[s.pt] ?? null };
   const g = wwGruppe(s.q, s.ww);
   if (g && (s.mm === null || s.mm > 0)) return { wort: GRUPPE_NAME[g], gruppe: g };
-  if (s.mm !== null && s.mm > 0) return { wort: 'Niederschlag', gruppe: 'regen' };
+  if (s.mm !== null && s.mm > 0) return { wort: $t('wd.schadenfallAkte.niederschlag'), gruppe: 'regen' };
   if (s.mm === 0) return { wort: 'trocken', gruppe: null };
   return { wort: '—', gruppe: null };
 }
 
-const EPISODE_NAME: Record<string, string> = { schnee: 'Schnee', schneeregen: 'Schneeregen', eisregen: 'gefrierender Regen', regen: 'Regen' };
+const EPISODE_NAME: Record<string, string> = { schnee: $t('wd.schadenfallAkte.schnee'), schneeregen: $t('wd.schadenfallAkte.schneeregen'), eisregen: $t('wd.schadenfallAkte.gefrierenderRegen'), regen: $t('wd.schadenfallAkte.regen') };
 /** Name des Dienstes aus einer Quellen-Kennung ('geosphere', 'geosphere-nowcast', 'dwd', …) — Unbekanntes wörtlich */
 export function dienstName(q: string | null | undefined): string {
   const s = (q ?? '').toLowerCase();
@@ -218,13 +220,13 @@ export function dienstName(q: string | null | undefined): string {
   if (s.startsWith('meteoschweiz')) return ANBIETER.meteoschweiz.kurz;
   return q?.trim() || 'unbekannt';
 }
-const WARN_TYP: Record<number, string> = { 3: 'Schnee', 4: 'Glatteis' };
-const GS_STUFE: Record<number, string> = { 1: 'Gelb', 2: 'Orange', 3: 'Rot' };
+const WARN_TYP: Record<number, string> = { 3: $t('wd.schadenfallAkte.schnee'), 4: $t('wd.schadenfallAkte.glatteis') };
+const GS_STUFE: Record<number, string> = { 1: $t('wd.schadenfallAkte.gelb'), 2: $t('wd.schadenfallAkte.orange'), 3: $t('wd.schadenfallAkte.rot') };
 /** „Glatteis, Stufe Gelb“ — Farben nur bei GeoSphere (deren Stufen 1–3), sonst die Zahl */
 export function warnungWort(a: Pick<AkteAmtlich, 'quelle' | 'typ' | 'stufe'>): string {
-  const typ = WARN_TYP[a.typ] ?? `Warnung (Art ${a.typ})`;
+  const typ = WARN_TYP[a.typ] ?? $t('wd.schadenfallAkte.warnungArt', { typ: a.typ });
   const stufe = a.quelle.toLowerCase().startsWith('geosphere') && GS_STUFE[a.stufe] ? GS_STUFE[a.stufe] : String(a.stufe);
-  return `${typ}, Stufe ${stufe}`;
+  return $t('wd.schadenfallAkte.stufe', { typ, stufe });
 }
 const GLAETTE_GEMESSEN = /glätte gemessen/i;
 
@@ -234,7 +236,7 @@ const zwei = (n: number) => String(n).padStart(2, '0');
 /** „Do 03.12.2026, 07:40 Uhr“ in der Ortszeit des Betriebs */
 export function zeitText(ms: number, tz: string): string {
   const z = ortsTeile(ms, tz);
-  return `${wochentag(ms, tz)} ${zwei(z.t)}.${zwei(z.mo)}.${z.j}, ${uhrzeit(ms, tz)} Uhr`;
+  return $t('wd.schadenfallAkte.uhr', { wochentag: wochentag(ms, tz), zwei: zwei(z.t), zwei2: zwei(z.mo), j: z.j, uhrzeit: uhrzeit(ms, tz) });
 }
 /** „Do 03.12., 07:40“ (kurz) */
 function zeitKurz(ms: number, tz: string): string {
@@ -244,11 +246,11 @@ function zeitKurz(ms: number, tz: string): string {
 /** „1 Std. 48 Min.“ / „35 Min.“ / „2 Tage 3 Std.“ */
 export function dauerText(ms: number): string {
   const min = Math.round(Math.abs(ms) / 60_000);
-  if (min < 60) return `${min} Min.`;
+  if (min < 60) return $t('wd.schadenfallAkte.min', { min });
   const std = Math.floor(min / 60);
   const rest = min % 60;
-  if (std < 48) return rest ? `${std} Std. ${rest} Min.` : `${std} Std.`;
-  return `${Math.floor(std / 24)} Tage ${std % 24} Std.`;
+  if (std < 48) return rest ? $t('wd.schadenfallAkte.stdMin', { std, rest }) : $t('wd.schadenfallAkte.std', { std });
+  return $t('wd.schadenfallAkte.tageStd', { floor: Math.floor(std / 24), w: std % 24 });
 }
 /** Wanduhr-Zeitpunkt (Datum JJJJ-MM-TT + Uhrzeit HH:MM) in der Zone des Betriebs → ms; ungültig → null */
 export function akteZeitpunkt(datum: string, zeit: string, tz: string): number | null {
@@ -263,9 +265,9 @@ export function akteZeitpunkt(datum: string, zeit: string, tz: string): number |
 }
 /** Prüft den gewählten Zeitpunkt; Text für die Seite oder null */
 export function zeitpunktFehler(ms: number | null, jetzt: number): string | null {
-  if (ms === null) return 'Bitte Datum und Uhrzeit angeben.';
-  if (ms > jetzt + STUNDE_MS) return 'Der Zeitpunkt liegt in der Zukunft.';
-  if (ms < jetzt - 6 * 365 * 86_400_000) return 'Der Zeitpunkt liegt mehr als sechs Jahre zurück.';
+  if (ms === null) return $t('wd.schadenfallAkte.bitteDatumUndUhrzeit');
+  if (ms > jetzt + STUNDE_MS) return $t('wd.schadenfallAkte.derZeitpunktLiegtIn');
+  if (ms < jetzt - 6 * 365 * 86_400_000) return $t('wd.schadenfallAkte.derZeitpunktLiegtMehr');
   return null;
 }
 
@@ -339,7 +341,7 @@ export function raeumzeitAm(duty: Property['duty_times'] | null | undefined, ms:
 }
 
 const opZeile = (o: OperationWithPhotos, tz: string) =>
-  `${zeitKurz(Date.parse(o.started_at), tz)} Uhr (${ACTION_LABELS[o.action] ?? o.action}${o.grit_material ? `, ${gritLabel(o.grit_material, o.grit_amount)}` : ''}${o.performer_name ? `, ${o.performer_name}` : ''})`;
+  $t('wd.schadenfallAkte.uhr2', { zeitKurz: zeitKurz(Date.parse(o.started_at), tz), w: ACTION_LABELS[o.action] ?? o.action, w2: o.grit_material ? `, ${gritLabel(o.grit_material, o.grit_amount)}` : '', w3: o.performer_name ? `, ${o.performer_name}` : '' });
 
 /**
  * Der Kasten oben: ein Satz zu den Einsätzen + Tatsachen-Punkte mit Uhrzeit. Nur, was gespeichert ist — fehlt etwas, steht
@@ -354,22 +356,22 @@ export function akteKern(e: AkteEingabe): { satz: string; punkte: string[] } {
   const letzter = vor.at(-1);
   const erster = nach[0];
   let satz: string;
-  if (!gueltig.length) satz = 'Im Zeitraum ± 24 Stunden um den Zeitpunkt ist an diesem Objekt kein Einsatz dokumentiert.';
+  if (!gueltig.length) satz = $t('wd.schadenfallAkte.imZeitraum24Stunden');
   else if (letzter)
-    satz = `Letzter dokumentierter Einsatz vor dem Zeitpunkt: ${opZeile(letzter, tz)} – ${dauerText(Z - Date.parse(letzter.started_at))} vorher.`;
-  else satz = 'In den 24 Stunden vor dem Zeitpunkt ist an diesem Objekt kein Einsatz dokumentiert.';
+    satz = $t('wd.schadenfallAkte.letzterDokumentierterEinsatzVor', { opZeile: opZeile(letzter, tz), dauerText: dauerText(Z - Date.parse(letzter.started_at)) });
+  else satz = $t('wd.schadenfallAkte.inDen24Stunden');
 
   const punkte: string[] = [];
   const storno = e.ops.length - gueltig.length;
   punkte.push(
-    `Einsätze im Zeitraum: ${gueltig.length} (davor ${vor.length}, danach ${nach.length})${storno ? `; zusätzlich ${storno} stornierte${storno === 1 ? 'r Eintrag' : ' Einträge'}, gekennzeichnet` : ''}.`,
+    $t('wd.schadenfallAkte.einsaetzeImZeitraumDavor', { length: gueltig.length, length2: vor.length, length3: nach.length, w: storno ? $t('wd.schadenfallAkte.zusaetzlichStornierteGekennzeich', { storno, w: storno === 1 ? $t('wd.schadenfallAkte.rEintrag') : $t('wd.schadenfallAkte.eintraege') }) : '' }),
   );
-  if (erster) punkte.push(`Erster dokumentierter Einsatz nach dem Zeitpunkt: ${opZeile(erster, tz)} – ${dauerText(Date.parse(erster.started_at) - Z)} danach.`);
+  if (erster) punkte.push($t('wd.schadenfallAkte.ersterDokumentierterEinsatzNach', { opZeile: opZeile(erster, tz), dauerText: dauerText(Date.parse(erster.started_at) - Z) }));
   const fahrten = (e.fahrten ?? []).filter((f) => !f.canceled);
   if (fahrten.length) {
     const vorbei = fahrten.filter((f) => f.naehe && Date.parse(f.naehe.at) <= Z).sort((a, b) => Date.parse(a.naehe!.at) - Date.parse(b.naehe!.at)).at(-1);
     punkte.push(
-      `Fahrten mit Bezug zum Objekt im Zeitraum: ${fahrten.length}${vorbei?.naehe ? `; zuletzt vor dem Zeitpunkt am Objekt vorbei: ${zeitKurz(Date.parse(vorbei.naehe.at), tz)} Uhr (${vorbei.route_name ?? 'freie Fahrt'}, nächster Punkt ca. ${vorbei.naehe.m} m)` : ''}.`,
+      $t('wd.schadenfallAkte.fahrtenMitBezugZum', { length: fahrten.length, w: vorbei?.naehe ? $t('wd.schadenfallAkte.zuletztVorDemZeitpunkt', { zeitKurz: zeitKurz(Date.parse(vorbei.naehe.at), tz), w: vorbei.route_name ?? $t('wd.schadenfallAkte.freieFahrt'), m: vorbei.naehe.m }) : '' }),
     );
   }
   // Einschätzung der Leitung „kein Einsatz nötig“ (kein Besuch vor Ort) — die letzte davor, sonst die erste danach
@@ -379,11 +381,11 @@ export function akteKern(e: AkteEingabe): { satz: string; punkte: string[] } {
   if (lVor || lNach) {
     const l = (lVor ?? lNach)!;
     punkte.push(
-      `Einschätzung der Leitung „kein Einsatz nötig“ ${lVor ? 'vor' : 'nach'} dem Zeitpunkt: ${zeitKurz(l.ms, tz)} Uhr (${l.wer}) – ${dauerText(Math.abs(Z - l.ms))} ${lVor ? 'vorher' : 'danach'}; kein Besuch vor Ort.`,
+      $t('wd.schadenfallAkte.einschaetzungDerLeitungKein', { w: lVor ? $t('wd.schadenfallAkte.vor') : $t('wd.schadenfallAkte.nach'), zeitKurz: zeitKurz(l.ms, tz), wer: l.wer, dauerText: dauerText(Math.abs(Z - l.ms)), w2: lVor ? $t('wd.schadenfallAkte.vorher') : $t('wd.schadenfallAkte.danach') }),
     );
   }
   const rz = raeumzeitAm(e.objekt.duty_times, Z, tz);
-  punkte.push(rz ? `Hinterlegte Räumzeit für ${wochentag(Z, tz)}: ${rz} Uhr.` : `Räumzeit für ${wochentag(Z, tz)}: nicht hinterlegt.`);
+  punkte.push(rz ? $t('wd.schadenfallAkte.hinterlegteRaeumzeitFuerUhr', { wochentag: wochentag(Z, tz), rz }) : $t('wd.schadenfallAkte.raeumzeitFuerNichtHinterlegt', { wochentag: wochentag(Z, tz) }));
 
   if (e.server.art === 'ok') {
     const w = e.server.d.wetter;
@@ -392,27 +394,27 @@ export function akteKern(e: AkteEingabe): { satz: string; punkte: string[] } {
       if (h) {
         const her = HERKUNFT[h.q];
         punkte.push(
-          `Stunde des Zeitpunkts (${uhrzeit(h.ts * 1000, tz)}–${uhrzeit(h.ts * 1000 + STUNDE_MS, tz)} Uhr): tiefste Temperatur ${gradText(h.t)}, Taupunkt ${gradText(h.td)}, Niederschlag ${mmText(h.mm)} mm${her ? ` (${her.gemessen ? 'gemessen' : 'berechnet'}, ${her.kurz})` : ''}.`,
+          $t('wd.schadenfallAkte.stundeDesZeitpunktsUhr', { uhrzeit: uhrzeit(h.ts * 1000, tz), uhrzeit2: uhrzeit(h.ts * 1000 + STUNDE_MS, tz), gradText: gradText(h.t), gradText2: gradText(h.td), mmText: mmText(h.mm), w: her ? ` (${her.gemessen ? 'gemessen' : 'berechnet'}, ${her.kurz})` : '' }),
         );
       }
       const davor = w.stunden.filter((s) => s.ts * 1000 < Z && s.ts * 1000 >= Z - FENSTER_MS);
       const kalt = davor.filter((s) => s.t !== null).sort((a, b) => a.t! - b.t! || a.ts - b.ts)[0];
-      if (kalt) punkte.push(`Tiefste Temperatur in den 24 Stunden davor: ${gradText(kalt.t)} (${zeitKurz(kalt.ts * 1000, tz)} Uhr).`);
+      if (kalt) punkte.push($t('wd.schadenfallAkte.tiefsteTemperaturInDen', { gradText: gradText(kalt.t), zeitKurz: zeitKurz(kalt.ts * 1000, tz) }));
       const nass = davor.filter((s) => (s.mm ?? 0) > 0);
       if (nass.length) {
         const l = nass.at(-1)!;
         const summe = nass.reduce((t, s) => t + (s.mm ?? 0), 0);
         punkte.push(
-          `Niederschlag in den 24 Stunden davor: zusammen ${mmText(summe)} mm; letzte Stunde mit Niederschlag ${zeitKurz(l.ts * 1000, tz)}–${uhrzeit(l.ts * 1000 + STUNDE_MS, tz)} Uhr (${stundenArt(l).wort}).`,
+          $t('wd.schadenfallAkte.niederschlagInDen24', { mmText: mmText(summe), zeitKurz: zeitKurz(l.ts * 1000, tz), uhrzeit: uhrzeit(l.ts * 1000 + STUNDE_MS, tz), wort: stundenArt(l).wort }),
         );
-      } else if (davor.length) punkte.push('Niederschlag in den 24 Stunden davor: keiner verzeichnet.');
+      } else if (davor.length) punkte.push($t('wd.schadenfallAkte.niederschlagInDen242'));
     }
     if (w && w.zelle && (w.land === 'AT' || w.amtlich.length)) {
       const z = w.amtlich.filter((a) => Date.parse(a.beginn) <= Z && Z < Date.parse(a.ende));
       punkte.push(
         z.length
-          ? `Zum Zeitpunkt gültige amtliche Warnung${z.length > 1 ? 'en' : ''}: ${z.map((a) => `${warnungWort(a)} (Quelle: ${dienstName(a.quelle)})`).join('; ')}.`
-          : 'Zum Zeitpunkt war keine amtliche Warnung für die Gemeinde gespeichert.',
+          ? $t('wd.schadenfallAkte.zumZeitpunktGueltigeAmtliche', { w: z.length > 1 ? 'en' : '', join: z.map((a) => $t('wd.schadenfallAkte.quelle', { warnungWort: warnungWort(a), dienstName: dienstName(a.quelle) })).join('; ') })
+          : $t('wd.schadenfallAkte.zumZeitpunktWarKeine'),
       );
     }
     const m = e.server.d.mitteilungen;
@@ -420,8 +422,8 @@ export function akteKern(e: AkteEingabe): { satz: string; punkte: string[] } {
     const gem = mVor.filter((x) => GLAETTE_GEMESSEN.test(`${x.titel} ${x.text}`)).at(-1);
     punkte.push(
       m.length
-        ? `WinterDex-Mitteilungen an den Betrieb im Zeitraum: ${m.length}${mVor.length ? `; zuletzt vor dem Zeitpunkt ${zeitKurz(Date.parse(mVor.at(-1)!.zeit), tz)} Uhr „${artWort(mVor.at(-1)!.kart)}“` : ''}${gem ? `; „Glätte gemessen“ gemeldet um ${zeitKurz(Date.parse(gem.zeit), tz)} Uhr` : ''}.`
-        : 'WinterDex-Mitteilungen an den Betrieb im Zeitraum: keine gesendet.',
+        ? $t('wd.schadenfallAkte.winterdexMitteilungenAnDen', { length: m.length, w: mVor.length ? $t('wd.schadenfallAkte.zuletztVorDemZeitpunkt2', { zeitKurz: zeitKurz(Date.parse(mVor.at(-1)!.zeit), tz), artWort: artWort(mVor.at(-1)!.kart) }) : '', w2: gem ? $t('wd.schadenfallAkte.glaetteGemessenGemeldetUm', { zeitKurz: zeitKurz(Date.parse(gem.zeit), tz) }) : '' })
+        : $t('wd.schadenfallAkte.winterdexMitteilungenAnDen2'),
     );
   }
   return { satz, punkte };
@@ -468,7 +470,7 @@ export function akteZeitleisteSvg(e: AkteEingabe): string {
   teile.push(`<rect x="0" y="0" width="${W}" height="100%" fill="#ffffff"/>`);
   // Warn-Band
   const yW = 4;
-  teile.push(`<text x="${L - 4}" y="${yW + 8}" font-size="8.5" fill="#51606f" text-anchor="end">Warn.</text>`);
+  teile.push($t('wd.schadenfallAkte.textXYFont', { w: L - 4, w2: yW + 8 }));
   for (const a of w?.amtlich ?? []) {
     const a0 = x(Date.parse(a.beginn));
     const a1 = x(Date.parse(a.ende));
@@ -479,7 +481,7 @@ export function akteZeitleisteSvg(e: AkteEingabe): string {
   const yN0 = 20;
   const yN1 = 66;
   const maxMm = Math.max(1, ...stunden.map((s) => s.mm ?? 0));
-  teile.push(`<text x="${L - 4}" y="${yN0 + 8}" font-size="8.5" fill="#51606f" text-anchor="end">${esc(fmtNum(maxMm))} mm</text>`);
+  teile.push($t('wd.schadenfallAkte.textXYFont2', { w: L - 4, w2: yN0 + 8, esc: esc(fmtNum(maxMm)) }));
   teile.push(`<line x1="${L}" y1="${yN1}" x2="${R}" y2="${yN1}" stroke="#9CA5AD" stroke-width="1"/>`);
   for (const s of stunden) {
     if ((s.mm ?? 0) <= 0) continue;
@@ -519,11 +521,11 @@ export function akteZeitleisteSvg(e: AkteEingabe): string {
     }
     teile.push(`<path d="${pfad.trim()}" fill="none" stroke="#0C1B2A" stroke-width="1.6" stroke-linejoin="round"/>`);
   } else {
-    teile.push(`<text x="${(L + R) / 2}" y="${(yT0 + yT1) / 2}" font-size="10" fill="#8a97a3" text-anchor="middle">Temperatur: keine Stundenwerte in dieser Akte</text>`);
+    teile.push($t('wd.schadenfallAkte.textXYFont3', { w: (L + R) / 2, w2: (yT0 + yT1) / 2 }));
   }
   // Einsätze, Fahrten, Mitteilungen
   const yE = 136;
-  teile.push(`<text x="${L - 4}" y="${yE + 7}" font-size="8.5" fill="#51606f" text-anchor="end">Eins.</text>`);
+  teile.push($t('wd.schadenfallAkte.textXYFont4', { w: L - 4, w2: yE + 7 }));
   for (const o of e.ops) {
     const a0 = x(Date.parse(o.started_at));
     const a1 = o.ended_at ? x(Date.parse(o.ended_at)) : a0 + 3;
@@ -533,7 +535,7 @@ export function akteZeitleisteSvg(e: AkteEingabe): string {
     const a0 = x(Date.parse(f.started_at));
     const a1 = x(Date.parse(f.ended_at));
     teile.push(`<rect x="${a0.toFixed(1)}" y="${yE + 10}" width="${Math.max(3, a1 - a0).toFixed(1)}" height="6" rx="2" fill="#ffffff" stroke="#16A34A" stroke-width="1.2"/>`);
-    if (f.naehe) teile.push(`<circle cx="${x(Date.parse(f.naehe.at)).toFixed(1)}" cy="${yE + 13}" r="2.6" fill="#16A34A"><title>${esc(`${uhrzeit(Date.parse(f.naehe.at), tz)}: ca. ${f.naehe.m} m vom Objekt`)}</title></circle>`);
+    if (f.naehe) teile.push(`<circle cx="${x(Date.parse(f.naehe.at)).toFixed(1)}" cy="${yE + 13}" r="2.6" fill="#16A34A"><title>${esc($t('wd.schadenfallAkte.caMVomObjekt', { uhrzeit: uhrzeit(Date.parse(f.naehe.at), tz), m: f.naehe.m }))}</title></circle>`);
   }
   const yM = 156;
   for (const m of e.server.art === 'ok' ? e.server.d.mitteilungen : []) {
@@ -553,28 +555,28 @@ export function akteZeitleisteSvg(e: AkteEingabe): string {
   // Zeitpunkt
   const pz = x(e.zeitpunkt);
   teile.push(`<line x1="${pz.toFixed(1)}" y1="2" x2="${pz.toFixed(1)}" y2="${yA}" stroke="#DC2626" stroke-width="1.6"/>`);
-  teile.push(`<text x="${(pz + 3).toFixed(1)}" y="${yN0 + 4}" font-size="9" font-weight="700" fill="#DC2626">Zeitpunkt ${esc(uhrzeit(e.zeitpunkt, tz))}</text>`);
+  teile.push($t('wd.schadenfallAkte.textXYFont5', { toFixed: (pz + 3).toFixed(1), w: yN0 + 4, esc: esc(uhrzeit(e.zeitpunkt, tz)) }));
   // Legende
   const yL = 198;
   const leg = [
-    ['#1D4ED8', 'Schnee', false],
-    ['url(#ak-schraffur)', 'Regen', true],
+    ['#1D4ED8', $t('wd.schadenfallAkte.schnee'), false],
+    ['url(#ak-schraffur)', $t('wd.schadenfallAkte.regen'), true],
     ['url(#ak-schraffur-eis)', 'gefrierend', true],
-    ['#16A34A', 'Einsatz', false],
+    ['#16A34A', $t('wd.schadenfallAkte.einsatz'), false],
   ] as const;
   let lx = L;
   for (const [f, wort] of leg) {
     teile.push(`<rect x="${lx}" y="${yL - 7}" width="9" height="7" fill="${f}" stroke="#51606f" stroke-width="0.4"/><text x="${lx + 12}" y="${yL}" font-size="8.5" fill="#51606f">${wort}</text>`);
     lx += 14 + wort.length * 5.2 + 8;
   }
-  teile.push(`<rect x="${lx}" y="${yL - 6}" width="12" height="6" rx="2" fill="#fff" stroke="#16A34A" stroke-width="1.2"/><text x="${lx + 15}" y="${yL}" font-size="8.5" fill="#51606f">Fahrt (Punkt = am nächsten)</text>`);
+  teile.push($t('wd.schadenfallAkte.rectXYWidth', { lx, w: yL - 6, w2: lx + 15, yL }));
   lx += 150;
   teile.push(`<path d="M${lx + 4} ${yL - 7} l-3.5 6 h7 z" fill="#EA580C"/><text x="${lx + 11}" y="${yL}" font-size="8.5" fill="#51606f">Mitteilung</text>`);
   lx += 66;
   teile.push(`<rect x="${lx}" y="${yL - 7}" width="9" height="7" fill="#FACC15"/><text x="${lx + 12}" y="${yL}" font-size="8.5" fill="#51606f">amtl. Warnung</text>`);
-  if (mitTemp) teile.push(`<text x="${R}" y="${yL}" font-size="8.5" fill="#51606f" text-anchor="end">Linie: tiefste Temperatur je Stunde</text>`);
+  if (mitTemp) teile.push($t('wd.schadenfallAkte.textXYFont6', { R, yL }));
   const H = 204;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Zeitleiste 48 Stunden um den Zeitpunkt"><title>Zeitleiste 48 Stunden um den Zeitpunkt</title>${teile.join('')}</svg>`;
+  return $t('wd.schadenfallAkte.svgXmlnsHttpWww', { W, H, W2: W, H2: H, join: teile.join('') });
 }
 
 function stundenTabelle(stunden: AkteStunde[], Z: number, tz: string, kopf: string): string {
@@ -592,76 +594,70 @@ function stundenTabelle(stunden: AkteStunde[], Z: number, tz: string, kopf: stri
 function fahrtenTabelle(fahrten: AkteFahrt[], tz: string): string {
   const zeilen = fahrten
     .map(
-      (f) => `<tr class="${f.canceled ? 'canceled' : ''}"><td>${esc(zeitKurz(Date.parse(f.started_at), tz))} – ${esc(uhrzeit(Date.parse(f.ended_at), tz))} Uhr${f.entry_hash ? `<br><span class="small mono">Prüfcode ${esc(f.entry_hash.slice(0, 12))}</span>` : ''}</td>
-        <td>${esc(f.route_name ?? 'freie Fahrt')}${f.geplant ? '<div class="small">Objekt gehört zur Strecke</div>' : ''}</td>
-        <td>${f.canceled ? `<s>${esc(ACTION_LABELS[f.action] ?? '')}</s><br><b>STORNIERT</b>` : esc(ACTION_LABELS[f.action] ?? '')}</td>
-        <td>${esc(gritLabel(f.grit_material, f.grit_amount))}</td>
-        <td>${f.naehe ? `ca. ${f.naehe.m} m um ${esc(uhrzeit(Date.parse(f.naehe.at), tz))} Uhr` : 'keine Spur bzw. Objekt ohne Standort'}</td>
-        <td>${f.coverage_pct === null ? '—' : `${Math.round(f.coverage_pct)} %`}</td>
-        <td>${esc(f.performer_name ?? '—')}</td></tr>`,
+      (f) => $t('wd.schadenfallAkte.trClassTdUhr', { w: f.canceled ? 'canceled' : '', esc: esc(zeitKurz(Date.parse(f.started_at), tz)), esc2: esc(uhrzeit(Date.parse(f.ended_at), tz)), w2: f.entry_hash ? $t('wd.schadenfallAkte.brSpanClassSmall', { esc: esc(f.entry_hash.slice(0, 12)) }) : '', esc3: esc(f.route_name ?? $t('wd.schadenfallAkte.freieFahrt')), w3: f.geplant ? $t('wd.schadenfallAkte.divClassSmallObjekt') : '', w4: f.canceled ? `<s>${esc(ACTION_LABELS[f.action] ?? '')}</s><br><b>STORNIERT</b>` : esc(ACTION_LABELS[f.action] ?? ''), esc4: esc(gritLabel(f.grit_material, f.grit_amount)), w5: f.naehe ? $t('wd.schadenfallAkte.caMUmUhr', { m: f.naehe.m, esc: esc(uhrzeit(Date.parse(f.naehe.at), tz)) }) : $t('wd.schadenfallAkte.keineSpurBzwObjekt'), w6: f.coverage_pct === null ? '—' : `${Math.round(f.coverage_pct)} %`, esc5: esc(f.performer_name ?? '—') }),
     )
     .join('');
-  return `<table><thead><tr><th>Datum / Uhrzeit</th><th>Strecke</th><th>Maßnahme</th><th>Streumittel</th><th>Nächster Punkt zum Objekt</th><th>Strecke abgedeckt</th><th>Dokumentiert von</th></tr></thead><tbody>${zeilen}</tbody></table>`;
+  return $t('wd.schadenfallAkte.tableTheadTrTh', { zeilen });
 }
 
 /** Wetter-Teil der Akte (Zelle, Zeitleiste kommt separat): Stunden, Tage, Episoden, amtlich, Quellen — oder der ehrliche Grund */
 function wetterTeil(e: AkteEingabe, tz: string): string {
   const s = e.server;
   if (s.art === 'fehlt' || s.art === 'fehler' || s.art === 'abgelehnt')
-    return '<p class="small">Wetterverlauf der Zelle, amtliche Warnungen und WinterDex-Mitteilungen: in dieser Akte nicht enthalten (Abruf vom Server nicht möglich).</p>';
+    return $t('wd.schadenfallAkte.pClassSmallWetterverlauf');
   const w = s.d.wetter;
-  if (!w) return '<p class="small">Wetterverlauf der Zelle und amtliche Warnungen: in dieser Akte nicht enthalten.</p>';
-  if (!w.zelle) return '<p class="small">Für das Objekt ist kein Standort hinterlegt – ein Wetterverlauf der Zelle ist daher nicht verfügbar.</p>';
+  if (!w) return $t('wd.schadenfallAkte.pClassSmallWetterverlauf2');
+  if (!w.zelle) return $t('wd.schadenfallAkte.pClassSmallFuer');
   const Z = e.zeitpunkt;
   const teile: string[] = [];
   const ort = [w.gemeinde, w.ortName].filter(Boolean).join(', ');
   teile.push(
-    `<p class="meta">Wetterzelle ${esc(w.zelle)}${ort ? ` (${esc(ort)})` : ''} · ermittelt aus ${w.ort === 'objekt' ? 'den Koordinaten des Objekts' : 'dem Warn-Ort des Objekts'} · Raster ca. 1 km. Werte gelten für die Zelle, nicht für eine einzelne Fläche.</p>`,
+    $t('wd.schadenfallAkte.pClassMetaWetterzelle', { esc: esc(w.zelle), w: ort ? ` (${esc(ort)})` : '', w2: w.ort === 'objekt' ? $t('wd.schadenfallAkte.denKoordinatenDesObjekts') : $t('wd.schadenfallAkte.demWarnOrtDes') }),
   );
   if (w.stunden.length) {
     const vor = w.stunden.filter((x) => x.ts * 1000 + STUNDE_MS <= Z);
     const ab = w.stunden.filter((x) => x.ts * 1000 + STUNDE_MS > Z);
-    teile.push(`<div class="ak-zwei">${stundenTabelle(vor, Z, tz, '24 Stunden davor')}${stundenTabelle(ab, Z, tz, 'ab der Stunde des Zeitpunkts')}</div>`);
+    teile.push(`<div class="ak-zwei">${stundenTabelle(vor, Z, tz, $t('wd.schadenfallAkte.t24StundenDavor'))}${stundenTabelle(ab, Z, tz, $t('wd.schadenfallAkte.abDerStundeDes'))}</div>`);
     const qs = [...new Set(w.stunden.map((x) => x.q))].filter((q) => HERKUNFT[q]);
     teile.push(
-      `<p class="small">°C = tiefster Wert der Stunde. Herkunft je Stunde: ${qs.map((q) => `${esc(HERKUNFT[q].kurz)} = ${esc(HERKUNFT[q].lang)}`).join(' · ')}. Fehlt eine Stunde, liegt für sie kein Wert vor. Eine stündliche Glätte-Einschätzung speichert WinterDex nicht; gesendete Glätte-Hinweise (auch „Glätte gemessen“) stehen bei den Mitteilungen.</p>`,
+      $t('wd.schadenfallAkte.pClassSmallC', { join: qs.map((q) => `${esc(HERKUNFT[q].kurz)} = ${esc(HERKUNFT[q].lang)}`).join(' · ') }),
     );
   } else {
     const alt = e.erstellt - Z > STUNDEN_TAGE * 86_400_000;
     teile.push(
-      `<p class="small">Stundenwerte: ${alt ? `werden ${STUNDEN_TAGE} Tage aufbewahrt – für diesen Zeitpunkt nicht mehr vorhanden. Tageswerte, Episoden und Warnungen bleiben vier Winter gespeichert.` : 'für diesen Zeitraum nicht vorhanden.'}</p>`,
+      `<p class="small">Stundenwerte: ${alt ? $t('wd.schadenfallAkte.werdenTageAufbewahrtFuer', { STUNDEN_TAGE }) : $t('wd.schadenfallAkte.fuerDiesenZeitraumNicht')}</p>`,
     );
   }
   if (w.tage.length)
     teile.push(
-      `<h3>Tageswerte der Zelle</h3><table><thead><tr><th>Tag</th><th>tiefste / höchste Temp.</th><th>Niederschlag</th><th>Neuschnee (geschätzt)</th><th>Datenabdeckung</th></tr></thead><tbody>${w.tage
+      $t('wd.schadenfallAkte.h3TageswerteDerZelle', { join: w.tage
         .map(
           (t) =>
             `<tr><td>${esc(t.tag.split('-').reverse().join('.'))}</td><td>${esc(gradText(t.tmin))} / ${esc(gradText(t.tmax))}</td><td>${esc(mmText(t.rr_summe))} mm</td><td>${t.schnee_cm_hi === null || t.schnee_cm_hi === 0 ? '—' : `${esc(fmtNum(t.schnee_cm_lo ?? 0))}–${esc(fmtNum(t.schnee_cm_hi))} cm`}</td><td>${t.abdeckung_pct === null ? '—' : `${Math.round(t.abdeckung_pct)} %`}</td></tr>`,
         )
-        .join('')}</tbody></table>`,
+        .join('') }),
     );
   if (w.episoden.length)
     teile.push(
       `<h3>Niederschlags-Episoden</h3><ul class="ak-liste">${w.episoden
         .map(
           (p) =>
-            `<li><b>${esc(EPISODE_NAME[p.art] ?? p.art)}</b>: ${esc(zeitKurz(Date.parse(p.beginn), tz))} – ${p.ende ? `${esc(zeitKurz(Date.parse(p.ende), tz))} Uhr${p.ende_bestaetigt ? '' : ' (Ende nicht bestätigt)'}` : 'Ende nicht gespeichert'}${p.menge_mm !== null ? ` · ${esc(mmText(p.menge_mm))} mm` : ''}${p.schnee_cm_hi ? ` · ca. ${esc(fmtNum(p.schnee_cm_lo ?? 0))}–${esc(fmtNum(p.schnee_cm_hi))} cm Schnee (geschätzt)` : ''} · Quelle: ${esc(dienstName(p.quelle))}</li>`,
+            $t('wd.schadenfallAkte.liBBQuelle', { esc: esc(EPISODE_NAME[p.art] ?? p.art), esc2: esc(zeitKurz(Date.parse(p.beginn), tz)), w: p.ende ? $t('wd.schadenfallAkte.uhr3', { esc: esc(zeitKurz(Date.parse(p.ende), tz)), w: p.ende_bestaetigt ? '' : $t('wd.schadenfallAkte.endeNichtBestaetigt') }) : $t('wd.schadenfallAkte.endeNichtGespeichert'), w2: p.menge_mm !== null ? ` · ${esc(mmText(p.menge_mm))} mm` : '', w3: p.schnee_cm_hi ? $t('wd.schadenfallAkte.caCmSchneeGeschaetzt', { esc: esc(fmtNum(p.schnee_cm_lo ?? 0)), esc2: esc(fmtNum(p.schnee_cm_hi)) }) : '', esc3: esc(dienstName(p.quelle)) }),
         )
         .join('')}</ul>`,
     );
   teile.push('<h3>Amtliche Warnungen</h3>');
   if (w.amtlich.length)
     teile.push(
-      `<table><thead><tr><th>Quelle</th><th>Warnung</th><th>gültig</th><th>gespeichert seit</th><th>Wortlaut</th></tr></thead><tbody>${w.amtlich
+      $t('wd.schadenfallAkte.tableTheadTrTh2', { join: w.amtlich
         .map((a) => {
           const gilt = Date.parse(a.beginn) <= Z && Z < Date.parse(a.ende);
-          return `<tr${gilt ? ' class="ak-z"' : ''}><td><b>${esc(dienstName(a.quelle))}</b></td><td>${esc(warnungWort(a))}${gilt ? '<div class="small"><b>zum Zeitpunkt gültig</b></div>' : ''}</td><td>${esc(zeitKurz(Date.parse(a.beginn), tz))} – ${esc(zeitKurz(Date.parse(a.ende), tz))} Uhr</td><td>${a.erstmals_at ? esc(zeitKurz(Date.parse(a.erstmals_at), tz)) + ' Uhr' : '—'}</td><td class="small">${esc(a.text ?? '—')}</td></tr>`;
+          return `<tr${gilt ? ' class="ak-z"' : ''}><td><b>${esc(dienstName(a.quelle))}</b></td><td>${esc(warnungWort(a))}${gilt ? $t('wd.schadenfallAkte.divClassSmallB') : ''}</td><td>${esc(zeitKurz(Date.parse(a.beginn), tz))} – ${esc(zeitKurz(Date.parse(a.ende), tz))} Uhr</td><td>${a.erstmals_at ? esc(zeitKurz(Date.parse(a.erstmals_at), tz)) + $t('wd.schadenfallAkte.uhr4') : '—'}</td><td class="small">${esc(a.text ?? '—')}</td></tr>`;
         })
-        .join('')}</tbody></table>`,
+        .join('') }),
     );
-  else if (w.land === 'AT') teile.push('<p class="small">Für die Gemeinde der Zelle war im Zeitraum keine amtliche Warnung gespeichert.</p>');
-  else teile.push('<p class="small">Für diesen Standort speichert WinterDex keine amtlichen Warnungen (gespeichert werden derzeit nur Warnungen von GeoSphere Austria für österreichische Gemeinden).</p>');
+  else if (w.land === 'AT') teile.push($t('wd.schadenfallAkte.pClassSmallFuer2'));
+  else teile.push($t('wd.schadenfallAkte.pClassSmallFuer3'));
   // Quellen (Lizenz CC BY 4.0) — nur die enthaltenen Dienste
   const dienste = new Set<WetterAnbieter>();
   for (const x of w.stunden) if (HERKUNFT[x.q]) dienste.add(HERKUNFT[x.q].anbieter);
@@ -678,14 +674,14 @@ function mitteilungenTeil(e: AkteEingabe, tz: string): string {
   const m = e.server.d.mitteilungen;
   const alt = e.erstellt - e.zeitpunkt > MITTEILUNGEN_MONATE * 31 * 86_400_000;
   if (!m.length)
-    return `<p class="small">Im Zeitraum wurde keine WinterDex-Mitteilung an den Betrieb gesendet${alt ? ` (Mitteilungen werden ${MITTEILUNGEN_MONATE} Monate aufbewahrt)` : ''}.</p>`;
-  return `<table><thead><tr><th>Gesendet</th><th>Art</th><th>Mitteilung (Wortlaut)</th></tr></thead><tbody>${m
+    return $t('wd.schadenfallAkte.pClassSmallIm', { w: alt ? $t('wd.schadenfallAkte.mitteilungenWerdenMonateAufbewah', { MITTEILUNGEN_MONATE }) : '' });
+  return $t('wd.schadenfallAkte.tableTheadTrTh3', { join: m
     .map((x) => {
       const ms = Date.parse(x.zeit);
       const gem = GLAETTE_GEMESSEN.test(`${x.titel} ${x.text}`);
-      return `<tr${ms <= e.zeitpunkt && e.zeitpunkt - ms < STUNDE_MS ? ' class="ak-z"' : ''}><td>${esc(zeitKurz(ms, tz))} Uhr<div class="small">${esc(ms <= e.zeitpunkt ? `${dauerText(e.zeitpunkt - ms)} vorher` : `${dauerText(ms - e.zeitpunkt)} danach`)}</div></td><td>${esc(artWort(x.kart))}${gem ? '<div class="small"><b>Glätte gemessen</b></div>' : ''}</td><td><b>${esc(x.titel)}</b>${x.text ? `<div>${esc(x.text)}</div>` : ''}</td></tr>`;
+      return `<tr${ms <= e.zeitpunkt && e.zeitpunkt - ms < STUNDE_MS ? ' class="ak-z"' : ''}><td>${esc(zeitKurz(ms, tz))} Uhr<div class="small">${esc(ms <= e.zeitpunkt ? `${dauerText(e.zeitpunkt - ms)} vorher` : `${dauerText(ms - e.zeitpunkt)} danach`)}</div></td><td>${esc(artWort(x.kart))}${gem ? $t('wd.schadenfallAkte.divClassSmallB2') : ''}</td><td><b>${esc(x.titel)}</b>${x.text ? `<div>${esc(x.text)}</div>` : ''}</td></tr>`;
     })
-    .join('')}</tbody></table><p class="small">Mitteilungen der App an die Handys des Betriebs (Push), Wortlaut wie gespeichert.</p>`;
+    .join('') });
 }
 
 /** Das PDF (HTML für den Druckdialog) — gleiche Optik wie der Winterdienst-Nachweis (report.ts). */
@@ -701,97 +697,7 @@ export function buildAkteHtml(e: AkteEingabe): string {
   const fotos = fotoAnhang(ops, tz);
   const lagen = Array.isArray(e.lagen) ? e.lagen : [];
   const opTabelle = (liste: OperationWithPhotos[], lz: LageZeile[]) =>
-    liste.length || lz.length ? einsatzTabelle(liste, false, tz, e.wetterJe, lz) : '<p class="ak-leer">Kein Einsatz dokumentiert.</p>';
+    liste.length || lz.length ? einsatzTabelle(liste, false, tz, e.wetterJe, lz) : $t('wd.schadenfallAkte.pClassAkLeer');
 
-  return `<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<title>Schadenfall-Akte — ${esc(e.objekt.name)} — ${esc(zeitText(Z, tz))}</title>
-<style>thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}
-  body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #16202b; margin: 32px; font-size: 12px; }
-  h1 { font-size: 20px; margin: 0 0 2px; color: #075985; }
-  h2 { font-size: 14px; margin: 22px 0 8px; }
-  h3 { font-size: 12px; margin: 14px 0 6px; }
-  .meta { color: #51606f; margin-bottom: 4px; }
-  .legal { margin: 10px 0 18px; padding: 8px 12px; background: #f0f7fc; border-left: 3px solid #0284c7; font-size: 11px; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { border: 1.5px solid #9CA5AD; padding: 6px 8px; text-align: left; vertical-align: top; }
-  th { background: #eaf2f8; font-size: 10.5px; text-transform: uppercase; letter-spacing: .4px; }
-  tr.canceled td { color: #8a97a3; background: #fafbfc; }
-  .small { font-size: 10.5px; }
-  .mono { font-family: Consolas, monospace; font-size: 10.5px; }
-  .photos { display: flex; flex-wrap: wrap; gap: 6px; }
-  .photos img { width: 120px; border: 1.5px solid #9CA5AD; border-radius: 4px; }
-  .photo-group { break-inside: avoid; }
-  .footer { margin-top: 26px; padding-top: 10px; border-top: 1.5px solid #9CA5AD; color: #51606f; font-size: 10.5px; display: flex; justify-content: space-between; }
-  .ak-zeitpunkt { font-size: 13px; margin: 6px 0 4px; }
-  .ak-zeitpunkt b { color: #B91C1C; }
-  .ak-kern { border: 1.5px solid #0284c7; border-radius: 8px; padding: 10px 14px; margin: 0 0 14px; page-break-inside: avoid; }
-  .ak-kern h2 { margin: 0 0 6px; color: #075985; }
-  .ak-kern .ak-satz { font-size: 13px; font-weight: 700; margin: 0 0 6px; }
-  .ak-kern ul { margin: 0 0 6px; padding-left: 18px; }
-  .ak-kern li { margin: 2px 0; }
-  .ak-kern .ak-ohne { font-size: 10.5px; color: #51606f; margin: 4px 0 0; }
-  .ak-leer { padding: 8px 12px; border: 1.5px dashed #9CA5AD; border-radius: 6px; font-weight: 700; }
-  .ak-zeitleiste svg { display: block; width: 100%; height: auto; }
-  .ak-zwei { display: flex; gap: 10px; align-items: flex-start; }
-  .ak-zwei table { width: 50%; }
-  table.ak-std th, table.ak-std td { padding: 2px 5px; font-size: 10px; }
-  table.ak-std td.r { text-align: right; }
-  tr.ak-z td { background: #FEF2F2; font-weight: 700; }
-  .ak-liste { margin: 0; padding-left: 18px; }
-  .ak-liste li { margin: 2px 0; }
-  ${LAGE_STYLE}
-  @page { size: A4 portrait; margin: 12mm; }
-  @media print { body { margin: 0; } }
-${WETTER_PDF_STYLE}
-</style>
-</head>
-<body>
-  <h1>Schadenfall-Akte</h1>
-  <div class="meta"><b>${esc(e.org.name)}</b>${e.org.address ? ` · ${esc(e.org.address)}` : ''}</div>
-  <div class="meta">Objekt: <b>${esc(e.objekt.name)}</b> · ${esc(e.objekt.address)}</div>
-  ${e.objekt.customer_name ? `<div class="meta">Auftraggeber: ${esc(e.objekt.customer_name)}</div>` : ''}
-  <div class="ak-zeitpunkt">Zeitpunkt: <b>${esc(zeitText(Z, tz))}</b></div>
-  <div class="meta">Betrachteter Zeitraum: ${esc(zeitText(Z - FENSTER_MS, tz))} bis ${esc(zeitText(Z + FENSTER_MS, tz))} (± 24 Stunden)</div>
-  <div class="meta">${esc(zonenHinweis(tz, e.org.land, [Z - FENSTER_MS, Z, Z + FENSTER_MS]))}</div>
-  <div class="legal">${esc(LEGAL_BASIS[e.org.land])}</div>
-
-  <div class="ak-kern">
-    <h2>Was die Daten zeigen</h2>
-    <p class="ak-satz">${esc(kern.satz)}</p>
-    <ul>${kern.punkte.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-    <p class="ak-ohne">Zusammenstellung der in WinterDex gespeicherten Daten, ohne Bewertung. Maßgeblich ist der Einzelfall.</p>
-  </div>
-
-  <h2>Zeitleiste (48 Stunden)</h2>
-  <div class="ak-zeitleiste">${akteZeitleisteSvg({ ...e, ops })}</div>
-
-  <h2>Einsätze am Objekt</h2>
-  <h3>Vor dem Zeitpunkt (${esc(zeitKurz(Z - FENSTER_MS, tz))} bis ${esc(zeitKurz(Z, tz))} Uhr)</h3>
-  ${opTabelle(vor, lagen.filter((l) => l.ms <= Z))}
-  <h3>Nach dem Zeitpunkt (bis ${esc(zeitKurz(Z + FENSTER_MS, tz))} Uhr)</h3>
-  ${opTabelle(nach, lagen.filter((l) => l.ms > Z))}
-  ${e.lagen === 'fehler' ? LAGE_FEHLER : ''}
-  ${ops.some((o) => !!o.entry_hash) ? PROOF_NOTE : ''}
-  ${ops.some((o) => o.nachgetragen) ? NACHTRAG_NOTE : ''}
-  ${lagen.length ? LAGE_NOTE : ''}
-
-  ${fahrten.length ? `<h2>Fahrten mit Bezug zum Objekt</h2>${fahrtenTabelle(fahrten, tz)}<p class="small">Fahrten einer Strecke, zu der das Objekt gehört, oder deren aufgezeichnete Spur bis ${FAHRT_NAEHE_M} m an das Objekt heranreichte. „Nächster Punkt“ = kürzester Abstand der Spur zum hinterlegten Objekt-Standort.</p>` : ''}
-
-  <h2>Wetter an der Zelle des Objekts</h2>
-  ${wetterTeil(e, tz)}
-
-  ${e.server.art === 'ok' ? `<h2>WinterDex-Mitteilungen an den Betrieb</h2>${mitteilungenTeil(e, tz)}` : ''}
-
-  ${fotos ? `<h2>Fotos der Einsätze (verkleinert)</h2>${fotos}` : ''}
-  ${wetterAnhangHtml(belege)}
-
-  <div class="footer">
-    <span>Erstellt mit WinterDex — winterdex.dexware.app${ops.some((o) => o.weather) ? ` · ${quelleFuerHtml(ops.map((o) => o.weather))}` : ''}</span>
-    <span>Erstellt am ${fmtDateTime(new Date(e.erstellt).toISOString(), tz)}</span>
-  </div>
-</body>
-</html>`;
+  return $t('wd.schadenfallAkte.doctypeHtmlHtmlLang', { esc: esc(e.objekt.name), esc2: esc(zeitText(Z, tz)), LAGE_STYLE, WETTER_PDF_STYLE, esc3: esc(e.org.name), w: e.org.address ? ` · ${esc(e.org.address)}` : '', esc4: esc(e.objekt.name), esc5: esc(e.objekt.address), w2: e.objekt.customer_name ? `<div class="meta">Auftraggeber: ${esc(e.objekt.customer_name)}</div>` : '', esc6: esc(zeitText(Z, tz)), esc7: esc(zeitText(Z - FENSTER_MS, tz)), esc8: esc(zeitText(Z + FENSTER_MS, tz)), esc9: esc(zonenHinweis(tz, e.org.land, [Z - FENSTER_MS, Z, Z + FENSTER_MS])), esc10: esc(LEGAL_BASIS[e.org.land]), esc11: esc(kern.satz), join: kern.punkte.map((p) => `<li>${esc(p)}</li>`).join(''), akteZeitleisteSvg: akteZeitleisteSvg({ ...e, ops }), esc12: esc(zeitKurz(Z - FENSTER_MS, tz)), esc13: esc(zeitKurz(Z, tz)), opTabelle: opTabelle(vor, lagen.filter((l) => l.ms <= Z)), esc14: esc(zeitKurz(Z + FENSTER_MS, tz)), opTabelle2: opTabelle(nach, lagen.filter((l) => l.ms > Z)), w3: e.lagen === 'fehler' ? LAGE_FEHLER : '', w4: ops.some((o) => !!o.entry_hash) ? PROOF_NOTE : '', w5: ops.some((o) => o.nachgetragen) ? NACHTRAG_NOTE : '', w6: lagen.length ? LAGE_NOTE : '', w7: fahrten.length ? $t('wd.schadenfallAkte.h2FahrtenMitBezug', { fahrtenTabelle: fahrtenTabelle(fahrten, tz), FAHRT_NAEHE_M }) : '', wetterTeil: wetterTeil(e, tz), w8: e.server.art === 'ok' ? $t('wd.schadenfallAkte.h2WinterdexMitteilungenAn', { mitteilungenTeil: mitteilungenTeil(e, tz) }) : '', w9: fotos ? $t('wd.schadenfallAkte.h2FotosDerEinsaetze', { fotos }) : '', wetterAnhangHtml: wetterAnhangHtml(belege), w10: ops.some((o) => o.weather) ? ` · ${quelleFuerHtml(ops.map((o) => o.weather))}` : '', fmtDateTime: fmtDateTime(new Date(e.erstellt).toISOString(), tz) });
 }

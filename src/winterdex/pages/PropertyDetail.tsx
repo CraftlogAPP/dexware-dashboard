@@ -14,6 +14,8 @@ import { KundenLinkKarte } from '../KundenLinkKarte';
 import { KeinEinsatzKnopf } from '../KeinEinsatzKnopf';
 import { nachweisZone } from '../nachweisZeit';
 import { LOESCHEN_KNOPF, objektEntfernenWeb, objektLoeschenRpc } from '../objektLoeschen';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 interface Data {
   property: Property | null;
@@ -46,19 +48,19 @@ export function PropertyDetail() {
     <LoadGuard state={state}>
       {({ property, ops }) => {
         if (!property) {
-          return <div className="error-box">Objekt nicht gefunden.</div>;
+          return <div className="error-box">{$t('wd.pages.PropertyDetail.objektNichtGefunden')}</div>;
         }
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
-              <Link to="../objekte">← Alle Objekte</Link>
+              <Link to="../objekte">{$t('wd.pages.PropertyDetail.alleObjekte')}</Link>
             </p>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                 <h1 style={{ marginBottom: 0 }}>{property.name}</h1>
                 {owner && (
                   <button className="btn ghost small" onClick={() => setEditing(true)}>
-                    Bearbeiten
+                    {$t('wd.pages.PropertyDetail.bearbeiten')}
                   </button>
                 )}
               </div>
@@ -79,20 +81,20 @@ export function PropertyDetail() {
 
             <div className="kpi-grid">
               <div className="card">
-                <div className="kpi-label">Auftraggeber</div>
+                <div className="kpi-label">{$t('wd.pages.PropertyDetail.auftraggeber')}</div>
                 <div>{property.customer_name ?? '—'}</div>
                 <div className="muted small">{property.customer_contact ?? ''}</div>
               </div>
               <div className="card">
-                <div className="kpi-label">Pflichtzeiten</div>
+                <div className="kpi-label">{$t('wd.pages.PropertyDetail.pflichtzeiten')}</div>
                 <div>{dutyLabel(property.duty_times)}</div>
               </div>
               <div className="card">
-                <div className="kpi-label">Flächen</div>
+                <div className="kpi-label">{$t('wd.pages.PropertyDetail.flaechen')}</div>
                 <div className="small">{property.areas ?? '—'}</div>
               </div>
               <div className="card">
-                <div className="kpi-label">Notizen</div>
+                <div className="kpi-label">{$t('wd.pages.PropertyDetail.notizen')}</div>
                 <div className="small">{property.notes ?? '—'}</div>
               </div>
             </div>
@@ -110,33 +112,33 @@ export function PropertyDetail() {
 
             <div className="section-head">
               <h2>
-                Einsatz-Historie ({ops.length >= HISTORY_LIMIT ? `neueste ${HISTORY_LIMIT}` : ops.length})
+                {$t('wd.pages.PropertyDetail.einsatzHistorie')}{ops.length >= HISTORY_LIMIT ? `neueste ${HISTORY_LIMIT}` : ops.length})
               </h2>
               <Link className="btn small" to={`../bericht?objekt=${property.id}`}>
-                <FileDown className="i" aria-hidden /> Nachweis-PDF erstellen
+                <FileDown className="i" aria-hidden />{$t('wd.pages.PropertyDetail.nachweisPdfErstellen')}
               </Link>
             </div>
             {ops.length >= HISTORY_LIMIT && (
               <p className="muted small">
-                Ältere Einsätze stehen im Nachweis-PDF (Zeitraum wählen) und unter „Einsätze“.
+                {$t('wd.pages.PropertyDetail.aeltereEinsaetzeStehenIm')}
               </p>
             )}
 
             {ops.length === 0 ? (
               <div className="card empty">
-                Für dieses Objekt ist noch kein Einsatz dokumentiert.
+                {$t('wd.pages.PropertyDetail.fuerDiesesObjektIst')}
               </div>
             ) : (
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Zeitpunkt</th>
-                      <th>Maßnahme</th>
-                      <th>Streumittel</th>
-                      <th>Wetter (archiviert)</th>
-                      <th>GPS</th>
-                      <th>Dokumentiert von</th>
+                      <th>{$t('wd.pages.PropertyDetail.zeitpunkt')}</th>
+                      <th>{$t('wd.pages.PropertyDetail.massnahme')}</th>
+                      <th>{$t('wd.pages.PropertyDetail.streumittel')}</th>
+                      <th>{$t('wd.pages.PropertyDetail.wetterArchiviert')}</th>
+                      <th>{$t('wd.pages.PropertyDetail.gps')}</th>
+                      <th>{$t('wd.pages.PropertyDetail.dokumentiertVon')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -185,7 +187,7 @@ export function PropertyDetail() {
                           deaktivieren: async (pid) => {
                             const { data, error } = await client.from('property').update({ active: false }).eq('id', pid).select('id');
                             if (error || !data?.length) {
-                              window.alert('Nicht gespeichert – bitte später noch einmal versuchen.');
+                              window.alert($t('wd.pages.PropertyDetail.nichtGespeichertBitteSpaeter'));
                               return false;
                             }
                             return true;
@@ -200,7 +202,7 @@ export function PropertyDetail() {
                     }
                   }}
                 >
-                  {loescht ? 'Wird geprüft …' : LOESCHEN_KNOPF}
+                  {loescht ? $t('wd.pages.PropertyDetail.wirdGeprueft') : LOESCHEN_KNOPF}
                 </button>
               </p>
             )}
@@ -228,10 +230,10 @@ function Standort({ property, owner, onSaved }: { property: Property; owner: boo
   const has = property.lat != null && property.lng != null;
 
   const locate = () => {
-    if (!('geolocation' in navigator)) return setMsg({ tone: 'error', text: 'Dieser Browser kann keinen Standort ermitteln.' });
+    if (!('geolocation' in navigator)) return setMsg({ tone: 'error', text: $t('wd.pages.PropertyDetail.dieserBrowserKannKeinen') });
     setMsg(null);
     setFound(null);
-    setBusy('Ortung läuft …');
+    setBusy($t('wd.pages.PropertyDetail.ortungLaeuft'));
     let best: GeolocationPosition | null = null;
     let done = false;
     const finish = () => {
@@ -240,12 +242,12 @@ function Standort({ property, owner, onSaved }: { property: Property; owner: boo
       navigator.geolocation.clearWatch(id);
       clearTimeout(timer);
       setBusy(null);
-      if (!best) return setMsg({ tone: 'error', text: 'Keine Position — bitte unter freiem Himmel erneut versuchen.' });
+      if (!best) return setMsg({ tone: 'error', text: $t('wd.pages.PropertyDetail.keinePositionBitteUnter') });
       const acc = Math.round(best.coords.accuracy ?? 9999);
       if (acc > LOC_MAX_M) {
         return setMsg({
           tone: 'error',
-          text: `Zu ungenau (±${acc} m, kein Satellitenempfang?) — nicht übernommen. Bitte am Objekt unter freiem Himmel erneut versuchen.`,
+          text: $t('wd.pages.PropertyDetail.zuUngenauMKein', { acc }),
         });
       }
       setFound({ lat: best.coords.latitude, lng: best.coords.longitude, acc });
@@ -253,7 +255,7 @@ function Standort({ property, owner, onSaved }: { property: Property; owner: boo
     const id = navigator.geolocation.watchPosition(
       (pos) => {
         if (!best || pos.coords.accuracy < best.coords.accuracy) best = pos;
-        setBusy(`Ortung läuft … ±${Math.round(best.coords.accuracy)} m`);
+        setBusy($t('wd.pages.PropertyDetail.ortungLaeuftM', { round: Math.round(best.coords.accuracy) }));
         if (best.coords.accuracy <= 10) finish();
       },
       (err) => {
@@ -262,7 +264,7 @@ function Standort({ property, owner, onSaved }: { property: Property; owner: boo
           navigator.geolocation.clearWatch(id);
           clearTimeout(timer);
           setBusy(null);
-          setMsg({ tone: 'error', text: 'Standort nicht erlaubt — bitte im Browser erlauben (am iPhone: Einstellungen → Datenschutz & Sicherheit → Ortungsdienste → Safari-Websites).' });
+          setMsg({ tone: 'error', text: $t('wd.pages.PropertyDetail.standortNichtErlaubtBitte') });
         }
       },
       { enableHighAccuracy: true, maximumAge: 0, timeout: LOC_WAIT_MS },
@@ -272,11 +274,11 @@ function Standort({ property, owner, onSaved }: { property: Property; owner: boo
 
   const take = async () => {
     if (!found) return;
-    setBusy('Speichern …');
+    setBusy($t('wd.pages.PropertyDetail.speichern'));
     try {
       await savePropertyLocation(client, property, found.lat, found.lng);
       setFound(null);
-      setMsg({ tone: 'info', text: `Standort übernommen (±${found.acc} m).` });
+      setMsg({ tone: 'info', text: $t('wd.pages.PropertyDetail.standortUebernommenM', { acc: found.acc }) });
       onSaved();
     } catch (e) {
       setMsg({ tone: 'error', text: e instanceof Error ? e.message : String(e) });
@@ -288,38 +290,37 @@ function Standort({ property, owner, onSaved }: { property: Property; owner: boo
   return (
     <div className="card" style={{ margin: '16px 0' }}>
       <div className="kpi-label">
-        <MapPin className="i" aria-hidden /> Standort für den GPS-Nachweis
+        <MapPin className="i" aria-hidden />{$t('wd.pages.PropertyDetail.standortFuerDenGps')}
       </div>
       {has ? (
         <div className="mono small">{gpsLabel(property.lat, property.lng, null)}</div>
       ) : (
         <div className="small">
-          Noch kein Standort — im Nachweis fehlt dann „… m vom Objekt“.
-          {!owner && ' Den Standort setzt der Inhaber des Betriebs.'}
+          {$t('wd.pages.PropertyDetail.nochKeinStandortIm')}
+          {!owner && $t('wd.pages.PropertyDetail.denStandortSetztDer')}
         </div>
       )}
       {owner && (
         <>
           <p className="muted small" style={{ margin: '6px 0' }}>
-            Am Objekt stehen (am besten am Eingang bzw. der zu räumenden Fläche) und die Position übernehmen — wie „Hier
-            stehe ich“ in der App.
+            {$t('wd.pages.PropertyDetail.amObjektStehenAm')}
           </p>
           {found ? (
             <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
               <span className="small">
-                Gefunden: {found.lat.toFixed(5)}, {found.lng.toFixed(5)} (±{found.acc} m)
-                {found.acc > LOC_OK_M ? ' — eher ungenau' : ''}
+                {$tj('wd.pages.PropertyDetail.gefundenM', { toFixed: found.lat.toFixed(5), toFixed2: found.lng.toFixed(5), acc: found.acc })}
+                {found.acc > LOC_OK_M ? $t('wd.pages.PropertyDetail.eherUngenau') : ''}
               </span>
               <button className="btn small" disabled={!!busy} onClick={() => void take()}>
-                Übernehmen
+                {$t('wd.pages.PropertyDetail.uebernehmen')}
               </button>
               <button className="btn ghost small" disabled={!!busy} onClick={() => setFound(null)}>
-                Verwerfen
+                {$t('wd.pages.PropertyDetail.verwerfen')}
               </button>
             </div>
           ) : (
             <button className="btn ghost small" disabled={!!busy} onClick={locate}>
-              {busy ?? (has ? 'Standort neu bestimmen (hier stehe ich)' : 'Hier stehe ich — Standort ermitteln')}
+              {busy ?? (has ? $t('wd.pages.PropertyDetail.standortNeuBestimmenHier') : $t('wd.pages.PropertyDetail.hierSteheIchStandort'))}
             </button>
           )}
         </>

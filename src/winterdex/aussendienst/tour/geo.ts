@@ -3,6 +3,9 @@
 // befahren, wenn ein Fahrtpunkt ≤ 25 m entfernt liegt; Lücken ab 2 Tastpunkten (~20 m).
 // In der App ist das nur die LIVE-VORSCHAU — maßgeblich ist der Wert, den der Server rechnet.
 
+import { $t } from '../../../i18n/index.ts';
+import '../../../i18n/de/wd-aussendienst.ts';
+
 export type LatLng = [number, number];
 /** Fahrtpunkt: [lat, lng, Sekunden seit Start, Genauigkeit in m] */
 export type TrackPoint = [number, number, number, number];
@@ -167,10 +170,10 @@ export function fmtDistance(m: number | null | undefined): string {
 /** „1 Std. 5 Min." / „12 Min." / „45 Sek." */
 export function fmtDuration(ms: number): string {
   const s = Math.max(0, Math.round(ms / 1000));
-  if (s < 60) return `${s} Sek.`;
+  if (s < 60) return $t('wd.aussendienst.tour.geo.sek', { s });
   const min = Math.floor(s / 60);
-  if (min < 60) return `${min} Min.`;
-  return `${Math.floor(min / 60)} Std. ${min % 60} Min.`;
+  if (min < 60) return $t('wd.aussendienst.tour.geo.min', { min });
+  return $t('wd.aussendienst.tour.geo.stdMin', { floor: Math.floor(min / 60), w: min % 60 });
 }
 
 /** Luftlinien-Vorlage aus Objekten (Reihenfolge = Fahrreihenfolge). */

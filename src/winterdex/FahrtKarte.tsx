@@ -9,6 +9,8 @@ import 'leaflet/dist/leaflet.css';
 import { ROUTE_COLORS, type LatLng } from './routes';
 import { fmtSpanne, grundText, infoZuPunkt, naechsterPunkt, type FahrtDaten, type ZeitMarke } from './fahrtZeit';
 import type { ErgaenzterWeg } from './lueckenWeg';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 // gleich wie aussendienst/Karte.tsx
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -128,10 +130,8 @@ export default function FahrtKarte(p: FahrtKarteProps) {
     F.unterbrechungen.forEach((u, k) => {
       const zeit = zeitAn && Number.isFinite(u.von) && Number.isFinite(u.bis) ? fmtSpanne(u.von, u.bis, timeZone) : '';
       const weg = wege?.[k] ?? null;
-      const warum = u.grund ? `nicht aufgezeichnet (${grundText(u.grund)})` : 'Pause oder kein GPS';
-      const text = `Unterbrechung${zeit ? ` ${zeit} Uhr` : ''} — ${warum}, nicht als gefahren gewertet${
-        weg ? `. Gepunktet entlang der Vorlage (ca. ${fmtM(weg.m)}): wahrscheinlicher Weg, ergänzt, nicht gemessen` : ''
-      }`;
+      const warum = u.grund ? $t('wd.FahrtKarte.nichtAufgezeichnet', { grundText: grundText(u.grund) }) : $t('wd.FahrtKarte.pauseOderKeinGps');
+      const text = $t('wd.FahrtKarte.unterbrechungNichtAlsGefahren', { w: zeit ? $t('wd.FahrtKarte.uhr', { zeit }) : '', warum, w2: weg ? $t('wd.FahrtKarte.gepunktetEntlangDerVorlage', { fmtM: fmtM(weg.m) }) : '' });
       if (weg) L.polyline(weg.punkte, { color: PAUSE, weight: 3.5, dashArray: '2 7', opacity: 0.95, interactive: false }).addTo(m);
       else if (u.ab && u.an) L.polyline([u.ab, u.an], { color: PAUSE, weight: 3, dashArray: '2 7', opacity: 0.95, interactive: false }).addTo(m);
       const at = u.ab ?? u.an;

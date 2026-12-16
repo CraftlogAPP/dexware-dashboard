@@ -1,6 +1,7 @@
 // Anmeldedienst antwortet nicht (04.12.2026, Regel 1 zum BaumDex-Portal): auth-js meldet bei 502/503/504 und Netzfehlern
 // JSON.stringify(Response) = „{}“ bzw. eine leere Meldung — Registrierung, Anmeldung und Passwort vergessen zeigen dann einen
 // deutschen Satz statt „{}“.  Aufruf: node tests/anmeldedienst-leer.test.mjs
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { readFileSync } from 'node:fs';
 let fail = 0;
 const ok = (name, cond) => { console.log((cond ? '  ✔ ' : '  ✘ ') + name); if (!cond) fail++; };

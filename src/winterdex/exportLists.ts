@@ -40,14 +40,16 @@ import { OBJEKTEINSATZ_REGEL, objekteinsaetze, objekteinsatzZahlen } from './obj
 import { STREUMITTEL } from './streumittel';
 import { istLeer, streuGesamt, streuHinweis, streuKurz, streuSummen } from './streumenge';
 import { sheetToCsv } from '../lib/csv';
+import { $t, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export const EXPORT_TZ = 'Europe/Berlin';
 
 export const EXPORT_NOTE =
-  'Arbeitsliste zum Abrechnen und Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; als Nachweis gedacht ist das Nachweis-PDF aus WinterDex (GPS-Stempel, Wetter, Prüfcode).';
+  $t('wd.exportLists.arbeitslisteZumAbrechnenUnd');
 
 const TIME_NOTE =
-  'Alle Zeiten in Ortszeit (Mitteleuropa). Dauer = Ende − Beginn in Stunden, auf 2 Stellen gerundet; Einträge ohne Ende zählen ohne Stunden.';
+  $t('wd.exportLists.alleZeitenInOrtszeit');
 
 export interface ExportPeriod {
   /** yyyy-mm-dd aus dem Filter (lokale Kalendertage) */
@@ -86,9 +88,9 @@ function endCell(start: string, end: string | null | undefined): XlsxValue | Xls
 }
 
 function gpsCell(op: Operation): string {
-  if (op.gps_mocked || op.end_mocked) return 'Fake-GPS gemeldet';
-  if (op.lat == null || op.lng == null) return op.nachgetragen ? 'nein (nachgetragen)' : 'nein';
-  if (op.gps_accuracy_m != null && op.gps_accuracy_m > GPS_WEAK_M) return `ungenau (±${Math.round(op.gps_accuracy_m)} m)`;
+  if (op.gps_mocked || op.end_mocked) return $t('wd.exportLists.fakeGpsGemeldet');
+  if (op.lat == null || op.lng == null) return op.nachgetragen ? $t('wd.exportLists.neinNachgetragen') : 'nein';
+  if (op.gps_accuracy_m != null && op.gps_accuracy_m > GPS_WEAK_M) return $t('wd.exportLists.ungenauM', { round: Math.round(op.gps_accuracy_m) });
   return 'ja';
 }
 
@@ -97,18 +99,18 @@ const proofCode = (hash: string | null | undefined) => (hash ? hash.slice(0, 12)
 // Wetterverlauf (Bauplan P3): zwei Spalten, aber nur wenn für mindestens einen Eintrag ein Stand außer „aus“/„nur_pro“
 // geladen wurde (Free bekommt die Liste genau wie bisher)
 const hatWetter = (w: Map<string, WetterInfo> | null | undefined, xs: Array<{ id: string }>) => !!w && xs.some((x) => wetterImBericht(w.get(x.id)));
-const WETTER_SPALTEN = (an: boolean) => (an ? [{ header: 'Wetter (Kurzsatz)', width: 48 }, { header: 'Wetter-Prüfcode' }] : []);
+const WETTER_SPALTEN = (an: boolean) => (an ? [{ header: $t('wd.exportLists.wetterKurzsatz'), width: 48 }, { header: $t('wd.exportLists.wetterPruefcode') }] : []);
 /** Info-Blatt: Herkunft nach den enthaltenen Stufen (Analyse 15 Min. / Stundenwerte nachträglich), Quellen nur der enthaltenen Belege */
 function wetterInfo(w: Map<string, WetterInfo> | null | undefined, xs: Array<{ id: string }>): [string, XlsxValue][] {
   if (!hatWetter(w, xs)) return [];
   const belege = xs.map((x) => w?.get(x.id)?.beleg).filter((b): b is WetterBeleg => !!b);
   const q = quellenTexte(belege);
   const herkunft = belege.length ? ` ${herkunftText(belege)}` : '';
-  return [['Wetterverlauf', `Kurzsatz aus dem versiegelten Wetterverlauf je Nachweis (Wetter-Prüfcode = erste 12 Zeichen des SHA-256).${herkunft} Keine Bewertung.`], ...q.map((t, i): [string, XlsxValue] => [i === 0 ? 'Wetterdaten' : '', t])];
+  return [[$t('wd.exportLists.wetterverlauf'), $t('wd.exportLists.kurzsatzAusDemVersiegelten', { herkunft })], ...q.map((t, i): [string, XlsxValue] => [i === 0 ? $t('wd.exportLists.wetterdaten') : '', t])];
 }
 const byStart = <T extends { started_at: string; id: string }>(a: T, b: T) =>
   a.started_at < b.started_at ? -1 : a.started_at > b.started_at ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
-const cmpText = (a: string, b: string) => a.localeCompare(b, 'de', { sensitivity: 'base', numeric: true });
+const cmpText = (a: string, b: string) => a.localeCompare(b, $gebiet('de'), { sensitivity: 'base', numeric: true });
 
 function infoSheet(title: string, lines: [string, XlsxValue | XlsxCell][]): XlsxSheet {
   return {
@@ -141,7 +143,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
   const ops = [...input.ops].sort(byStart);
   const valid = ops.filter((o) => !o.canceled);
   const canceled = ops.filter((o) => o.canceled);
-  const gone = '(Objekt nicht mehr vorhanden)';
+  const gone = $t('wd.exportLists.objektNichtMehrVorhanden');
   const mitWetter = hatWetter(input.wetter, valid);
   // Ausführung (Hand/Gerät/Fahrzeug) nur, wenn im Zeitraum mindestens ein gültiger Einsatz eine Angabe hat (sonst Liste
   // ohne diese Spalten). Mit Angaben IMMER dieselben Spalten (alle Maßnahmen, alle Ausführungen, ohne Angabe) — wer mit
@@ -294,24 +296,24 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
     {
       name: 'Einsätze',
       columns: [
-        { header: 'Datum', kind: 'date' },
-        { header: 'Beginn', kind: 'time' },
-        { header: 'Ende', kind: 'time' },
-        { header: 'Dauer (Std.)', kind: 'dec2' },
-        { header: 'Dauer (Min.)', kind: 'int' },
-        { header: 'Objekt' },
+        { header: $t('wd.exportLists.datum'), kind: 'date' },
+        { header: $t('wd.exportLists.beginn'), kind: 'time' },
+        { header: $t('wd.exportLists.ende'), kind: 'time' },
+        { header: $t('wd.exportLists.dauerStd'), kind: 'dec2' },
+        { header: $t('wd.exportLists.dauerMin'), kind: 'int' },
+        { header: $t('wd.exportLists.objekt') },
         { header: 'Adresse' },
         { header: 'Auftraggeber' },
-        { header: 'Objekteinsatz-Nr.', kind: 'int' },
-        { header: 'Maßnahme' },
-        ...(mitAusf ? [{ header: 'Ausführung' }] : []),
-        { header: 'Streumittel' },
-        { header: 'Streumenge' },
-        { header: 'Durchgeführt von' },
-        { header: 'Wetter (archiviert)' },
+        { header: $t('wd.exportLists.objekteinsatzNr'), kind: 'int' },
+        { header: $t('wd.exportLists.massnahme') },
+        ...(mitAusf ? [{ header: $t('wd.exportLists.ausfuehrung') }] : []),
+        { header: $t('wd.exportLists.streumittel') },
+        { header: $t('wd.exportLists.streumenge') },
+        { header: $t('wd.exportLists.durchgefuehrtVon') },
+        { header: $t('wd.exportLists.wetterArchiviert') },
         { header: 'GPS-Stempel' },
-        { header: 'Notiz' },
-        { header: 'Prüfcode' },
+        { header: $t('wd.exportLists.notiz') },
+        { header: $t('wd.exportLists.pruefcode') },
         ...WETTER_SPALTEN(mitWetter),
       ],
       rows,
@@ -319,22 +321,22 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
     {
       name: 'Je Objekt',
       columns: [
-        { header: 'Objekt' },
+        { header: $t('wd.exportLists.objekt') },
         { header: 'Adresse' },
         { header: 'Auftraggeber' },
-        { header: 'Einsätze', kind: 'int' },
-        { header: 'Objekteinsätze', kind: 'int' },
-        { header: 'davon mit Streuen', kind: 'int' },
-        { header: 'Geräumt', kind: 'int' },
-        { header: 'Gestreut', kind: 'int' },
-        { header: 'Geräumt + gestreut', kind: 'int' },
-        { header: 'Kontrolliert, keine Maßnahme', kind: 'int' },
-        { header: 'Stunden', kind: 'dec2' },
+        { header: $t('wd.exportLists.einsaetze'), kind: 'int' },
+        { header: $t('wd.exportLists.objekteinsaetze'), kind: 'int' },
+        { header: $t('wd.exportLists.davonMitStreuen'), kind: 'int' },
+        { header: $t('wd.exportLists.geraeumt'), kind: 'int' },
+        { header: $t('wd.exportLists.gestreut'), kind: 'int' },
+        { header: $t('wd.exportLists.geraeumtGestreut'), kind: 'int' },
+        { header: $t('wd.exportLists.kontrolliertKeineMassnahme'), kind: 'int' },
+        { header: $t('wd.exportLists.stunden'), kind: 'dec2' },
         ...(mitAusf ? [...ALLE_MASSNAHMEN.map((a) => ({ header: STD_TITEL[a], kind: 'dec2' as const })), ...AUSF_SPALTEN] : []),
-        { header: 'Ohne Ende (ohne Stunden)', kind: 'int' },
-        { header: 'Erster Einsatz', kind: 'datetime' },
-        { header: 'Letzter Einsatz', kind: 'datetime' },
-        { header: 'Storniert', kind: 'int' },
+        { header: $t('wd.exportLists.ohneEndeOhneStunden'), kind: 'int' },
+        { header: $t('wd.exportLists.ersterEinsatz'), kind: 'datetime' },
+        { header: $t('wd.exportLists.letzterEinsatz'), kind: 'datetime' },
+        { header: $t('wd.exportLists.storniert'), kind: 'int' },
       ],
       rows: sumRows,
     },
@@ -343,12 +345,12 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
     sheets.push({
       name: 'Je Mitarbeiter',
       columns: [
-        { header: 'Durchgeführt von' },
-        { header: 'Einsätze', kind: 'int' },
-        { header: 'Objekte (Anzahl)', kind: 'int' },
-        { header: 'Stunden', kind: 'dec2' },
+        { header: $t('wd.exportLists.durchgefuehrtVon') },
+        { header: $t('wd.exportLists.einsaetze'), kind: 'int' },
+        { header: $t('wd.exportLists.objekteAnzahl'), kind: 'int' },
+        { header: $t('wd.exportLists.stunden'), kind: 'dec2' },
         ...(mitAusf ? AUSF_SPALTEN : []),
-        { header: 'Ohne Ende (ohne Stunden)', kind: 'int' },
+        { header: $t('wd.exportLists.ohneEndeOhneStunden'), kind: 'int' },
       ],
       rows: maRows,
     });
@@ -357,14 +359,14 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
     sheets.push({
       name: 'Streumittel',
       columns: [
-        { header: 'Objekt' },
+        { header: $t('wd.exportLists.objekt') },
         { header: 'Adresse' },
         { header: 'Auftraggeber' },
-        { header: 'Streumittel' },
-        { header: 'Menge', kind: 'num' },
-        { header: 'Einheit' },
-        { header: 'Einsätze', kind: 'int' },
-        { header: 'Hinweis', width: 60 },
+        { header: $t('wd.exportLists.streumittel') },
+        { header: $t('wd.exportLists.menge'), kind: 'num' },
+        { header: $t('wd.exportLists.einheit') },
+        { header: $t('wd.exportLists.einsaetze'), kind: 'int' },
+        { header: $t('wd.exportLists.hinweis'), width: 60 },
       ],
       rows: streu.map((s) => {
         const p = props.get(s.propertyId);
@@ -374,7 +376,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
           p?.customer_name ?? null,
           s.material,
           s.menge,
-          s.art === 'kg' ? 'kg' : s.art === 'l' ? 'Liter' : s.art === 'g/m²' ? 'g/m²' : null,
+          s.art === 'kg' ? 'kg' : s.art === 'l' ? $t('wd.exportLists.liter') : s.art === 'g/m²' ? 'g/m²' : null,
           s.einsaetze,
           streuHinweis(s) || null,
         ];
@@ -385,14 +387,14 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
     sheets.push({
       name: 'Storniert',
       columns: [
-        { header: 'Datum', kind: 'date' },
-        { header: 'Beginn', kind: 'time' },
-        { header: 'Objekt' },
-        { header: 'Maßnahme' },
-        { header: 'Durchgeführt von' },
-        { header: 'Storniert am', kind: 'datetime' },
-        { header: 'Storno-Grund' },
-        { header: 'Prüfcode' },
+        { header: $t('wd.exportLists.datum'), kind: 'date' },
+        { header: $t('wd.exportLists.beginn'), kind: 'time' },
+        { header: $t('wd.exportLists.objekt') },
+        { header: $t('wd.exportLists.massnahme') },
+        { header: $t('wd.exportLists.durchgefuehrtVon') },
+        { header: $t('wd.exportLists.storniertAm'), kind: 'datetime' },
+        { header: $t('wd.exportLists.stornoGrund') },
+        { header: $t('wd.exportLists.pruefcode') },
       ],
       rows: canceled.map((op) => [
         op.started_at,
@@ -409,28 +411,28 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
   const oeAlle = oe.gruppen.length;
   const oeStreu = oe.gruppen.filter((g) => g.mitStreuen).length;
   sheets.push(
-    infoSheet('WinterDex · Einsatzliste', [
-      ['Betrieb', input.org.name],
-      ['Objekt', input.propertyId ? (props.get(input.propertyId)?.name ?? gone) : 'Alle Objekte'],
-      ['Zeitraum', periodLabel(input.period)],
-      ['Erstellt', created()],
-      ['Einsätze', { v: valid.length, kind: 'int' }],
-      ['Objekteinsätze', { v: oeAlle, kind: 'int' }],
-      ['davon mit Streuen', { v: oeStreu, kind: 'int' }],
-      ['Stunden gesamt', { v: totalHours, kind: 'dec2' }],
+    infoSheet($t('wd.exportLists.winterdexEinsatzliste'), [
+      [$t('wd.exportLists.betrieb'), input.org.name],
+      [$t('wd.exportLists.objekt'), input.propertyId ? (props.get(input.propertyId)?.name ?? gone) : $t('wd.exportLists.alleObjekte')],
+      [$t('wd.exportLists.zeitraum'), periodLabel(input.period)],
+      [$t('wd.exportLists.erstellt'), created()],
+      [$t('wd.exportLists.einsaetze'), { v: valid.length, kind: 'int' }],
+      [$t('wd.exportLists.objekteinsaetze'), { v: oeAlle, kind: 'int' }],
+      [$t('wd.exportLists.davonMitStreuen'), { v: oeStreu, kind: 'int' }],
+      [$t('wd.exportLists.stundenGesamt'), { v: totalHours, kind: 'dec2' }],
       ...(mitAusf
-        ? AUSF_REIHE.map((a): [string, XlsxCell] => [`Stunden ${AUSF_TITEL[a]}`, { v: totalAusf[a], kind: 'dec2' }])
+        ? AUSF_REIHE.map((a): [string, XlsxCell] => [$t('wd.exportLists.stunden2', { w: AUSF_TITEL[a] }), { v: totalAusf[a], kind: 'dec2' }])
         : []),
-      ['Storniert', canceled.length ? `${canceled.length} (eigenes Blatt „Storniert“, nicht in den Summen)` : 'keine'],
-      ...streuAlle.map((s, i): [string, XlsxValue] => [i === 0 ? 'Streumittel gesamt' : ' ', `${s.material}: ${streuKurz(s)}`]),
+      [$t('wd.exportLists.storniert'), canceled.length ? $t('wd.exportLists.eigenesBlattStorniertNicht', { length: canceled.length }) : 'keine'],
+      ...streuAlle.map((s, i): [string, XlsxValue] => [i === 0 ? $t('wd.exportLists.streumittelGesamt') : ' ', `${s.material}: ${streuKurz(s)}`]),
       ['', null],
-      ['Hinweis', EXPORT_NOTE],
-      ['Zeiten', OP_TIME_NOTE],
-      ['Aufrunden', AUFRUNDEN_NOTE],
-      ['Objekteinsatz', OBJEKTEINSATZ_REGEL],
-      ...(mitAusf ? ([['Ausführung', AUSF_NOTE]] as [string, XlsxValue][]) : []),
-      ...(streu.length ? ([['Streumittel', STREU_NOTE]] as [string, XlsxValue][]) : []),
-      ['Wetter', quelleFuer(ops.map((o) => o.weather))],
+      [$t('wd.exportLists.hinweis'), EXPORT_NOTE],
+      [$t('wd.exportLists.zeiten'), OP_TIME_NOTE],
+      [$t('wd.exportLists.aufrunden'), AUFRUNDEN_NOTE],
+      [$t('wd.exportLists.objekteinsatz'), OBJEKTEINSATZ_REGEL],
+      ...(mitAusf ? ([[$t('wd.exportLists.ausfuehrung'), AUSF_NOTE]] as [string, XlsxValue][]) : []),
+      ...(streu.length ? ([[$t('wd.exportLists.streumittel'), STREU_NOTE]] as [string, XlsxValue][]) : []),
+      [$t('wd.exportLists.wetter'), quelleFuer(ops.map((o) => o.weather))],
       ...wetterInfo(input.wetter, valid),
     ]),
   );
@@ -441,32 +443,32 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
 // „Je Mitarbeiter“, Summen aus den gerundeten Zeilen; zusammen ergeben sie immer die Stunden der Zeile.
 const ALLE_MASSNAHMEN: OperationAction[] = ['cleared', 'gritted', 'cleared_gritted', 'checked_no_action'];
 const STD_TITEL: Record<OperationAction, string> = {
-  cleared: 'Std. Geräumt',
-  gritted: 'Std. Gestreut',
-  cleared_gritted: 'Std. Geräumt + gestreut',
-  checked_no_action: 'Std. Kontrolliert',
+  cleared: $t('wd.exportLists.stdGeraeumt'),
+  gritted: $t('wd.exportLists.stdGestreut'),
+  cleared_gritted: $t('wd.exportLists.stdGeraeumtGestreut'),
+  checked_no_action: $t('wd.exportLists.stdKontrolliert'),
 };
 type AusfSchluessel = Ausfuehrung | 'ohne';
 type AusfStunden = Record<AusfSchluessel, number>;
 const AUSF_REIHE: AusfSchluessel[] = [...AUSFUEHRUNGEN, 'ohne'];
-const AUSF_TITEL: Record<AusfSchluessel, string> = { ...AUSFUEHRUNG_LABELS, ohne: 'ohne Angabe' };
-const AUSF_SPALTEN = AUSF_REIHE.map((a) => ({ header: `Std. ${AUSF_TITEL[a]}`, kind: 'dec2' as const }));
+const AUSF_TITEL: Record<AusfSchluessel, string> = { ...AUSFUEHRUNG_LABELS, ohne: $t('wd.exportLists.ohneAngabe') };
+const AUSF_SPALTEN = AUSF_REIHE.map((a) => ({ header: $t('wd.exportLists.std', { w: AUSF_TITEL[a] }), kind: 'dec2' as const }));
 const ausfStundenLeer = (): AusfStunden => ({ hand: 0, geraet: 0, fahrzeug: 0, ohne: 0 });
 function ausfStundenPlus(s: AusfStunden, ausf: unknown, h: number): void {
   const k: AusfSchluessel = leseAusfuehrung(ausf) ?? 'ohne';
   s[k] = round2(s[k] + h);
 }
 const ausfStundenZeile = (s: AusfStunden) => AUSF_REIHE.map((a) => s[a]);
-const OHNE_NAMEN = '(ohne Namen)';
+const OHNE_NAMEN = $t('wd.exportLists.ohneNamen');
 
 const AUSF_NOTE =
-  'Stunden Hand / Gerät / Fahrzeug / ohne Angabe nach der Angabe „Ausführung“ je Einsatz (Gerät z. B. Schneefräse, Fahrzeug z. B. Räumschild; wer nacheinander Verschiedenes macht, legt je einen Einsatz an). Zusammen ergeben sie die Stunden des Objekts bzw. des Mitarbeiters.';
+  $t('wd.exportLists.stundenHandGeraetFahrzeug');
 const OP_TIME_NOTE =
-  'Alle Zeiten in Ortszeit (Mitteleuropa). Dauer = Ende − Beginn: in Stunden auf 2 Stellen und in ganzen Minuten gerundet; Einträge ohne Ende zählen ohne Stunden.';
+  $t('wd.exportLists.alleZeitenInOrtszeit2');
 const AUFRUNDEN_NOTE =
-  'Aufrunden auf angefangene 5 Minuten: =AUFRUNDEN(Zelle/5;0)*5 — z. B. in einer eigenen Spalte neben „Dauer (Min.)“ im Blatt „Einsätze“.';
+  $t('wd.exportLists.aufrundenAufAngefangene5');
 const STREU_NOTE =
-  'Blatt „Streumittel“: Mengen je Objekt und Sorte, summiert nur bei gleicher Einheit (kg, Liter; t und g in kg umgerechnet). Angaben je m² (g/m²) werden nicht summiert. Nicht lesbare Mengen und Einsätze ohne Menge sind gezählt und ausgewiesen.';
+  $t('wd.exportLists.blattStreumittelMengenJe');
 
 /**
  * Einzelliste (Blatt „Einsätze“) als CSV: Semikolon, UTF-8 mit BOM, Dezimalkomma, Datum TT.MM.JJJJ, Zeiten in Ortszeit
@@ -489,14 +491,14 @@ export interface RunExportInput {
   wetter?: Map<string, WetterInfo> | null;
 }
 
-const FREE_RUN = 'Freie Fahrt (ohne Vorlage)';
+const FREE_RUN = $t('wd.exportLists.freieFahrtOhneVorlage');
 const km = (m: number | null | undefined) => (m == null || !Number.isFinite(m) ? null : Math.round(m / 10) / 100);
 
 function runFlags(r: RunMeta): string | null {
   const f: string[] = [];
-  if (r.gps_mocked) f.push('Fake-GPS gemeldet');
-  if (r.gaps?.length) f.push(`${r.gaps.length}× Aufzeichnung unterbrochen`);
-  if (r.nachgetragen) f.push('nachgemeldet ohne Fahrtpunkte');
+  if (r.gps_mocked) f.push($t('wd.exportLists.fakeGpsGemeldet'));
+  if (r.gaps?.length) f.push($t('wd.exportLists.aufzeichnungUnterbrochen', { length: r.gaps.length }));
+  if (r.nachgetragen) f.push($t('wd.exportLists.nachgemeldetOhneFahrtpunkte'));
   return f.length ? f.join(', ') : null;
 }
 
@@ -580,22 +582,22 @@ export function runSheets(input: RunExportInput): XlsxSheet[] {
     {
       name: 'Fahrten',
       columns: [
-        { header: 'Datum', kind: 'date' },
-        { header: 'Beginn', kind: 'time' },
-        { header: 'Ende', kind: 'time' },
-        { header: 'Dauer (Std.)', kind: 'dec2' },
-        { header: 'Strecke' },
-        { header: 'Gefahren (km)', kind: 'dec2' },
-        { header: 'Abdeckung (%)', kind: 'dec1' },
-        { header: 'Nicht befahren (m)', kind: 'int' },
-        { header: 'Maßnahme' },
-        { header: 'Streumittel' },
-        { header: 'Streumenge' },
-        { header: 'Durchgeführt von' },
-        { header: 'Wetter (archiviert)' },
-        { header: 'Auffälligkeiten' },
-        { header: 'Notiz' },
-        { header: 'Prüfcode' },
+        { header: $t('wd.exportLists.datum'), kind: 'date' },
+        { header: $t('wd.exportLists.beginn'), kind: 'time' },
+        { header: $t('wd.exportLists.ende'), kind: 'time' },
+        { header: $t('wd.exportLists.dauerStd'), kind: 'dec2' },
+        { header: $t('wd.exportLists.strecke') },
+        { header: $t('wd.exportLists.gefahrenKm'), kind: 'dec2' },
+        { header: $t('wd.exportLists.abdeckung'), kind: 'dec1' },
+        { header: $t('wd.exportLists.nichtBefahrenM'), kind: 'int' },
+        { header: $t('wd.exportLists.massnahme') },
+        { header: $t('wd.exportLists.streumittel') },
+        { header: $t('wd.exportLists.streumenge') },
+        { header: $t('wd.exportLists.durchgefuehrtVon') },
+        { header: $t('wd.exportLists.wetterArchiviert') },
+        { header: $t('wd.exportLists.auffaelligkeiten') },
+        { header: $t('wd.exportLists.notiz') },
+        { header: $t('wd.exportLists.pruefcode') },
         ...WETTER_SPALTEN(mitWetter),
       ],
       rows,
@@ -603,15 +605,15 @@ export function runSheets(input: RunExportInput): XlsxSheet[] {
     {
       name: 'Je Strecke',
       columns: [
-        { header: 'Strecke' },
-        { header: 'Fahrten', kind: 'int' },
-        { header: 'Kilometer', kind: 'dec2' },
-        { header: 'Stunden', kind: 'dec2' },
-        { header: 'Ø Abdeckung (%)', kind: 'dec1' },
-        { header: 'Unter 95 % abgedeckt', kind: 'int' },
-        { header: 'Erste Fahrt', kind: 'datetime' },
-        { header: 'Letzte Fahrt', kind: 'datetime' },
-        { header: 'Storniert', kind: 'int' },
+        { header: $t('wd.exportLists.strecke') },
+        { header: $t('wd.exportLists.fahrten'), kind: 'int' },
+        { header: $t('wd.exportLists.kilometer'), kind: 'dec2' },
+        { header: $t('wd.exportLists.stunden'), kind: 'dec2' },
+        { header: $t('wd.exportLists.abdeckung2'), kind: 'dec1' },
+        { header: $t('wd.exportLists.unter95Abgedeckt'), kind: 'int' },
+        { header: $t('wd.exportLists.ersteFahrt'), kind: 'datetime' },
+        { header: $t('wd.exportLists.letzteFahrt'), kind: 'datetime' },
+        { header: $t('wd.exportLists.storniert'), kind: 'int' },
       ],
       rows: sumRows,
     },
@@ -620,13 +622,13 @@ export function runSheets(input: RunExportInput): XlsxSheet[] {
     sheets.push({
       name: 'Storniert',
       columns: [
-        { header: 'Datum', kind: 'date' },
-        { header: 'Beginn', kind: 'time' },
-        { header: 'Strecke' },
-        { header: 'Durchgeführt von' },
-        { header: 'Storniert am', kind: 'datetime' },
-        { header: 'Storno-Grund' },
-        { header: 'Prüfcode' },
+        { header: $t('wd.exportLists.datum'), kind: 'date' },
+        { header: $t('wd.exportLists.beginn'), kind: 'time' },
+        { header: $t('wd.exportLists.strecke') },
+        { header: $t('wd.exportLists.durchgefuehrtVon') },
+        { header: $t('wd.exportLists.storniertAm'), kind: 'datetime' },
+        { header: $t('wd.exportLists.stornoGrund') },
+        { header: $t('wd.exportLists.pruefcode') },
       ],
       rows: canceled.map((r) => [r.started_at, r.started_at, routeName(r), r.performer_name, r.canceled_at, r.cancel_reason, proofCode(r.entry_hash)]),
     });
@@ -634,20 +636,20 @@ export function runSheets(input: RunExportInput): XlsxSheet[] {
   const totalKm = round2(valid.reduce((a, r) => a + (km(r.track_length_m) ?? 0), 0));
   const totalHours = round2(valid.reduce((a, r) => a + (hoursBetween(r.started_at, r.ended_at) ?? 0), 0));
   sheets.push(
-    infoSheet('WinterDex · Fahrtenliste (Strecken)', [
-      ['Betrieb', input.org.name],
-      ['Auswahl', input.filterLabel],
-      ['Zeitraum', periodLabel(input.period)],
-      ['Erstellt', created()],
-      ['Fahrten', { v: valid.length, kind: 'int' }],
-      ['Kilometer gesamt', { v: totalKm, kind: 'dec2' }],
-      ['Stunden gesamt', { v: totalHours, kind: 'dec2' }],
-      ['Storniert', canceled.length ? `${canceled.length} (eigenes Blatt „Storniert“, nicht in den Summen)` : 'keine'],
+    infoSheet($t('wd.exportLists.winterdexFahrtenlisteStrecken'), [
+      [$t('wd.exportLists.betrieb'), input.org.name],
+      [$t('wd.exportLists.auswahl'), input.filterLabel],
+      [$t('wd.exportLists.zeitraum'), periodLabel(input.period)],
+      [$t('wd.exportLists.erstellt'), created()],
+      [$t('wd.exportLists.fahrten'), { v: valid.length, kind: 'int' }],
+      [$t('wd.exportLists.kilometerGesamt'), { v: totalKm, kind: 'dec2' }],
+      [$t('wd.exportLists.stundenGesamt'), { v: totalHours, kind: 'dec2' }],
+      [$t('wd.exportLists.storniert'), canceled.length ? $t('wd.exportLists.eigenesBlattStorniertNicht', { length: canceled.length }) : 'keine'],
       ['', null],
-      ['Hinweis', EXPORT_NOTE],
-      ['Zeiten', TIME_NOTE],
-      ['Abdeckung', 'Vom Server beim Eingang berechnet, nur bei Fahrten auf einer Strecke mit Vorlage.'],
-      ['Wetter', quelleFuer(runs.map((r) => r.weather))],
+      [$t('wd.exportLists.hinweis'), EXPORT_NOTE],
+      [$t('wd.exportLists.zeiten'), TIME_NOTE],
+      [$t('wd.exportLists.abdeckung3'), $t('wd.exportLists.vomServerBeimEingang')],
+      [$t('wd.exportLists.wetter'), quelleFuer(runs.map((r) => r.weather))],
       ...wetterInfo(input.wetter, valid),
     ]),
   );
@@ -697,14 +699,14 @@ export function propertySheets(org: Org, properties: Property[]): XlsxSheet[] {
         p.created_at,
       ]),
     },
-    infoSheet('WinterDex · Objektliste', [
-      ['Betrieb', org.name],
-      ['Objekte', `${list.length} (davon ${list.filter((p) => p.active).length} aktiv)`],
-      ['Erstellt', created()],
+    infoSheet($t('wd.exportLists.winterdexObjektliste'), [
+      [$t('wd.exportLists.betrieb'), org.name],
+      [$t('wd.exportLists.objekte'), $t('wd.exportLists.davonAktiv', { length: list.length, length2: list.filter((p) => p.active).length })],
+      [$t('wd.exportLists.erstellt'), created()],
       ['', null],
       [
-        'Wieder einlesen',
-        'Die Liste lässt sich unter „Objekte importieren“ wieder einlesen: neue Zeilen werden angelegt, vorhandene Objekte (gleicher Name und gleiche Adresse) übersprungen. Änderungen an vorhandenen Objekten bitte direkt im Objekt — ein geänderter Name oder eine geänderte Adresse würde sonst ein ZWEITES Objekt anlegen.',
+        $t('wd.exportLists.wiederEinlesen'),
+        $t('wd.exportLists.dieListeLaesstSich'),
       ],
     ]),
   ];

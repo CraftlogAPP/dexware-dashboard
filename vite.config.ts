@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import ts from 'typescript'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -68,6 +69,93 @@ function serviceWorker(): Plugin {
   }
 }
 
+// --- Mehrsprachigkeit WinterDex-Bereich (16.12.2026) ------------------------------------------------------------------
+const I18N = new URL('./src/i18n/', import.meta.url)
+
+/** Wörterbuch-Skripte je Sprache (außer Deutsch): Englisch vollständig, die übrigen Sprachen = Englisch + was die App hat. */
+function woerterbuecher(): Map<string, string> {
+  const lies = (code: string): Record<string, string> => {
+    const dir = new URL(`./${code}/`, I18N)
+    if (!existsSync(dir)) return {}
+    const teile = readdirSync(dir).filter((f) => f.endsWith('.json')).sort()
+    return Object.assign({}, ...teile.map((f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as Record<string, string>))
+  }
+  const en = lies('en')
+  const codes = readdirSync(I18N, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && /^[a-z]{2}$/.test(d.name) && d.name !== 'de')
+    .map((d) => d.name)
+    .sort()
+  return new Map(
+    codes.map((c) => {
+      const w = c === 'en' ? en : { ...en, ...lies(c) }
+      return [c, `window.__dexwareSprache=${JSON.stringify(c)};window.__dexwareWoerter=${JSON.stringify(w)};\n`] as const
+    }),
+  )
+}
+
+/** Inline-Skript für index.html: entscheidet die Sprache (src/i18n/wahl.ts) und lädt nur für Nicht-Deutsch das Wörterbuch. */
+function wahlSkript(dateien: Record<string, string>): string {
+  const quelle = readFileSync(new URL('./wahl.ts', I18N), 'utf8')
+  const js = ts.transpileModule(quelle, { compilerOptions: { target: ts.ScriptTarget.ES2017, module: ts.ModuleKind.ESNext, removeComments: true } }).outputText
+  const fn = /export function spracheErmitteln[\s\S]*?\n}\n/.exec(js)?.[0]?.replace(/^export /, '')
+  const speicher = /export const SPRACH_SPEICHER = ('[^']+')/.exec(js)?.[1]
+  if (!fn || !speicher) throw new Error('dexSprache: spracheErmitteln/SPRACH_SPEICHER in src/i18n/wahl.ts nicht gefunden')
+  return (
+    `(function(){try{${fn}var D=${JSON.stringify(dateien)};var g=null;try{g=localStorage.getItem(${speicher})}catch(e){}` +
+    `var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}` +
+    `var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];` +
+    `var s=spracheErmitteln({pfad:location.pathname,suche:location.search,gespeichert:g,browser:n,zone:z});` +
+    `window.__dexwareSpracheGewollt=s;if(s!=='de'&&D[s]){document.documentElement.lang=s;document.write('<script src="'+D[s]+'"><\\/script>')}` +
+    `}catch(e){}})();`
+  )
+}
+
+/**
+ * Sprache des WinterDex-Bereichs: Wörterbücher als eigene Dateien (assets/sprache-<code>-<kennung>.js, der Service Worker
+ * legt sie bei Nutzung ab wie alle /assets/), dazu das Inline-Skript ganz oben in index.html. Für Deutsch wird nichts geladen.
+ */
+function dexSprache(): Plugin {
+  let dateien: Record<string, string> = {}
+  let dev = false
+  return {
+    name: 'dex-sprache',
+    configResolved(c) {
+      dev = c.command === 'serve'
+    },
+    buildStart() {
+      dateien = {}
+      for (const [c, src] of woerterbuecher()) {
+        if (dev) {
+          dateien[c] = `/__dex-sprache/${c}.js`
+          continue
+        }
+        const fileName = `assets/sprache-${c}-${createHash('sha256').update(src).digest('hex').slice(0, 10)}.js`
+        this.emitFile({ type: 'asset', fileName, source: src })
+        dateien[c] = `/${fileName}`
+      }
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const m = /^\/__dex-sprache\/([a-z]{2})\.js$/.exec((req.url ?? '').split('?')[0])
+        if (!m) return next()
+        const src = woerterbuecher().get(m[1])
+        if (!src) {
+          res.statusCode = 404
+          res.end()
+          return
+        }
+        res.setHeader('Content-Type', 'text/javascript; charset=utf-8')
+        res.setHeader('Cache-Control', 'no-store')
+        res.end(src)
+      })
+    },
+    transformIndexHtml: {
+      order: 'pre',
+      handler: () => [{ tag: 'script', children: wahlSkript(dateien), injectTo: 'head-prepend' }],
+    },
+  }
+}
+
 /** Schalter in src/lib/ganzjahr.ts, die der Probekauf vor dem Start braucht (Quelltext bleibt unverändert auf false). */
 const GANZJAHR_PROBE_SCHALTER = [
   ['export const GANZJAHR_PAKET_LIVE = false;', 'export const GANZJAHR_PAKET_LIVE = true;'],
@@ -101,5 +189,5 @@ function ganzjahrProbe(an: boolean): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), serviceWorker(), ganzjahrProbe(loadEnv(mode, process.cwd(), 'VITE_').VITE_GANZJAHR_PROBE === '1')],
+  plugins: [react(), dexSprache(), serviceWorker(), ganzjahrProbe(loadEnv(mode, process.cwd(), 'VITE_').VITE_GANZJAHR_PROBE === '1')],
 }))

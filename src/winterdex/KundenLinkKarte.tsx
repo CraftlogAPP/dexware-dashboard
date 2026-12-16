@@ -31,6 +31,8 @@ import {
   type KundenLinkApi,
   type KundenLinkNamen,
 } from './kundenLink';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -88,7 +90,7 @@ export function KundenLinkKarteInhalt({
   };
 
   const kopiereLink = async (l: KundenLink) =>
-    setMsg((await kopieren(kundenLinkUrl(l.token))) ? { tone: 'info', text: 'Link kopiert — jetzt z. B. in eine E-Mail an den Auftraggeber einfügen.' } : { tone: 'error', text: 'Kopieren ging nicht — bitte den Link aus „Vorschau“ übernehmen.' });
+    setMsg((await kopieren(kundenLinkUrl(l.token))) ? { tone: 'info', text: $t('wd.KundenLinkKarte.linkKopiertJetztZ') } : { tone: 'error', text: $t('wd.KundenLinkKarte.kopierenGingNichtBitte') });
 
   const an = property.customer_contact && EMAIL.test(property.customer_contact.trim()) ? property.customer_contact.trim() : '';
 
@@ -96,58 +98,56 @@ export function KundenLinkKarteInhalt({
     <div className="card" style={{ margin: '16px 0' }} data-kunden-link>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <div className="kpi-label">
-          <Link2 className="i" aria-hidden /> Kunden-Link für den Auftraggeber
+          <Link2 className="i" aria-hidden />{$t('wd.KundenLinkKarte.kundenLinkFuerDen')}
         </div>
-        {!pro && <span className="badge amber">Pro</span>}
+        {!pro && <span className="badge amber">{$t('wd.KundenLinkKarte.pro')}</span>}
       </div>
       <p className="muted small" style={{ margin: '6px 0 10px' }}>
-        Dein Auftraggeber (z. B. die Hausverwaltung) sieht über diesen Link ohne Konto alle dokumentierten Einsätze dieses
-        Objekts — Datum, Uhrzeit, Maßnahme, Streumittel, Wetterlage, „vor Ort per GPS bestätigt“ und Fotos — und kann den
-        Nachweis als PDF speichern. Keine GPS-Spur, keine Notizen; Mitarbeiternamen nur, wenn du sie einschaltest.
+        {$t('wd.KundenLinkKarte.deinAuftraggeberZB')}
       </p>
 
       {state.loading && !state.data ? (
-        <div className="muted small">Wird geladen …</div>
+        <div className="muted small">{$t('wd.KundenLinkKarte.wirdGeladen')}</div>
       ) : ladeFehler?.art === 'freischaltung' ? (
         <div className="info-box">{ladeFehler.message}</div>
       ) : ladeFehler ? (
         <div className="error-box">{ladeFehler.message}</div>
       ) : !link ? (
         pro ? (
-          <button className="btn small" disabled={busy} onClick={() => void tun(async () => (await api.erzeugen(property.id, false), 'Kunden-Link erstellt.'))}>
-            <Link2 className="i" aria-hidden /> Kunden-Link erstellen
+          <button className="btn small" disabled={busy} onClick={() => void tun(async () => (await api.erzeugen(property.id, false), $t('wd.KundenLinkKarte.kundenLinkErstellt')))}>
+            <Link2 className="i" aria-hidden />{$t('wd.KundenLinkKarte.kundenLinkErstellen')}
           </button>
         ) : (
           <div className="info-box">
-            Den Kunden-Link gibt es mit WinterDex Pro. <Link to="../abo">Zu Pro</Link>
+            {$t('wd.KundenLinkKarte.denKundenLinkGibt')}<Link to="../abo">{$t('wd.KundenLinkKarte.zuPro')}</Link>
           </div>
         )
       ) : (
         <>
           <div className="row" style={{ gap: 8 }}>
-            <code className="mono small" title="Der vollständige Link wird beim Kopieren übernommen">{kundenLinkKurz(link.token)}</code>
-            {link.abgelaufen ? <span className="badge red">abgelaufen</span> : !pro ? <span className="badge amber">ruht (ohne Pro)</span> : <span className="badge green">aktiv</span>}
+            <code className="mono small" title={$t('wd.KundenLinkKarte.derVollstaendigeLinkWird')}>{kundenLinkKurz(link.token)}</code>
+            {link.abgelaufen ? <span className="badge red">{$t('wd.KundenLinkKarte.abgelaufen')}</span> : !pro ? <span className="badge amber">{$t('wd.KundenLinkKarte.ruhtOhnePro')}</span> : <span className="badge green">{$t('wd.KundenLinkKarte.aktiv')}</span>}
           </div>
           <div className="muted small" style={{ margin: '4px 0 10px' }}>
-            {abrufText(link)} · Mitarbeiternamen: {NAMEN_TEXT[link.namen]} · {link.gueltigBis ? `gültig bis ${datumText(link.gueltigBis)}` : 'ohne Ablauf'}
+            {$tj('wd.KundenLinkKarte.mitarbeiternamen', { abrufText: abrufText(link), w: NAMEN_TEXT[link.namen] })}{link.gueltigBis ? $t('wd.KundenLinkKarte.gueltigBis', { datumText: datumText(link.gueltigBis) }) : $t('wd.KundenLinkKarte.ohneAblauf')}
           </div>
           {!pro && (
             <div className="info-box" style={{ marginBottom: 10 }}>
-              Ohne Pro sieht dein Auftraggeber statt der Nachweise „Nachweise ruhen derzeit“. <Link to="../abo">Pro verlängern</Link>
+              {$t('wd.KundenLinkKarte.ohneProSiehtDein')}<Link to="../abo">{$t('wd.KundenLinkKarte.proVerlaengern')}</Link>
             </div>
           )}
           <div className="row" style={{ gap: 8 }}>
             <button className="btn small" disabled={busy} onClick={() => void kopiereLink(link)}>
-              <Copy className="i" aria-hidden /> Link kopieren
+              <Copy className="i" aria-hidden />{$t('wd.KundenLinkKarte.linkKopieren')}
             </button>
             <a className="btn ghost small" href={kundenLinkMailto(property.name, betrieb, link.token, an)}>
-              <Mail className="i" aria-hidden /> Per E-Mail senden
+              <Mail className="i" aria-hidden />{$t('wd.KundenLinkKarte.perEMailSenden')}
             </a>
-            <a className="btn ghost small" href={kundenLinkUrl(link.token)} target="_blank" rel="noopener noreferrer" title="Öffnet die Seite so, wie der Auftraggeber sie sieht (zählt als Abruf)">
-              <ExternalLink className="i" aria-hidden /> Vorschau
+            <a className="btn ghost small" href={kundenLinkUrl(link.token)} target="_blank" rel="noopener noreferrer" title={$t('wd.KundenLinkKarte.oeffnetDieSeiteSo')}>
+              <ExternalLink className="i" aria-hidden />{$t('wd.KundenLinkKarte.vorschau')}
             </a>
             <button className="btn ghost small" disabled={busy} onClick={() => setForm(form ? null : { namen: link.namen, bis: link.gueltigBis ?? '' })}>
-              Einstellungen
+              {$t('wd.KundenLinkKarte.einstellungen')}
             </button>
           </div>
           {form && (
@@ -156,11 +156,11 @@ export function KundenLinkKarteInhalt({
               style={{ gap: 12, marginTop: 12, alignItems: 'flex-end' }}
               onSubmit={(ev) => {
                 ev.preventDefault();
-                void tun(async () => (await api.einstellen(property.id, form.namen, form.bis || null), setForm(null), 'Gespeichert.'));
+                void tun(async () => (await api.einstellen(property.id, form.namen, form.bis || null), setForm(null), $t('wd.KundenLinkKarte.gespeichert')));
               }}
             >
               <label className="field" style={{ margin: 0, minWidth: 180 }}>
-                Mitarbeiternamen zeigen
+                {$t('wd.KundenLinkKarte.mitarbeiternamenZeigen')}
                 <select value={form.namen} onChange={(ev) => setForm({ ...form, namen: ev.target.value as KundenLinkNamen })}>
                   {(Object.keys(NAMEN_TEXT) as KundenLinkNamen[]).map((k) => (
                     <option key={k} value={k}>
@@ -170,14 +170,14 @@ export function KundenLinkKarteInhalt({
                 </select>
               </label>
               <label className="field" style={{ margin: 0, minWidth: 170 }}>
-                Gültig bis (leer = ohne Ablauf)
+                {$t('wd.KundenLinkKarte.gueltigBisLeerOhne')}
                 <input type="date" value={form.bis} onChange={(ev) => setForm({ ...form, bis: ev.target.value })} />
               </label>
               <button type="button" className="btn ghost small" onClick={() => setForm({ ...form, bis: saisonEnde() })}>
-                Saisonende ({datumText(saisonEnde())})
+                {$tj('wd.KundenLinkKarte.saisonende', { datumText: datumText(saisonEnde()) })}
               </button>
               <button type="submit" className="btn small" disabled={busy}>
-                Speichern
+                {$t('wd.KundenLinkKarte.speichern')}
               </button>
             </form>
           )}
@@ -186,22 +186,22 @@ export function KundenLinkKarteInhalt({
               className="btn ghost small"
               disabled={busy}
               onClick={() => {
-                if (window.confirm('Neuen Link erzeugen? Der bisherige Link hört sofort auf zu funktionieren.'))
-                  void tun(async () => (await api.erzeugen(property.id, true), 'Neuer Link erstellt — der alte gilt nicht mehr. Bitte den neuen Link weitergeben.'));
+                if (window.confirm($t('wd.KundenLinkKarte.neuenLinkErzeugenDer')))
+                  void tun(async () => (await api.erzeugen(property.id, true), $t('wd.KundenLinkKarte.neuerLinkErstelltDer')));
               }}
             >
-              <RefreshCw className="i" aria-hidden /> Neuen Link erzeugen
+              <RefreshCw className="i" aria-hidden />{$t('wd.KundenLinkKarte.neuenLinkErzeugen')}
             </button>
             <button
               className="btn ghost small"
               style={{ color: 'var(--st-canceled, #dc2626)' }}
               disabled={busy}
               onClick={() => {
-                if (window.confirm('Kunden-Link widerrufen? Dein Auftraggeber sieht die Nachweise dann nicht mehr.'))
-                  void tun(async () => (await api.widerrufen(property.id), 'Link widerrufen — er funktioniert ab sofort nicht mehr.'));
+                if (window.confirm($t('wd.KundenLinkKarte.kundenLinkWiderrufenDein')))
+                  void tun(async () => (await api.widerrufen(property.id), $t('wd.KundenLinkKarte.linkWiderrufenErFunktioniert')));
               }}
             >
-              <XCircle className="i" aria-hidden /> Widerrufen
+              <XCircle className="i" aria-hidden />{$t('wd.KundenLinkKarte.widerrufen')}
             </button>
           </div>
         </>

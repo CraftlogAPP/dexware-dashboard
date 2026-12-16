@@ -59,6 +59,8 @@ import {
   type TourMarke,
   type TourRechner,
 } from './tour/strassenTour';
+import { $t, $tj, $gebiet } from '../../i18n/index.ts';
+import '../../i18n/de/wd-aussendienst.ts';
 
 export function StreckeFahren() {
   const { id } = useParams();
@@ -81,9 +83,9 @@ interface Sess {
 
 /** Streu-Schalter (App: RouteRunScreen STREU_FELDER) — die eigene Angabe geht der Automatik vor */
 const STREU_FELDER: { m: StreuModus; titel: string }[] = [
-  { m: 'auto', titel: 'Automatisch' },
-  { m: 'an', titel: 'Ja, ich streue' },
-  { m: 'aus', titel: 'Nur durchfahren' },
+  { m: 'auto', titel: $t('wd.aussendienst.StreckeFahren.automatisch') },
+  { m: 'an', titel: $t('wd.aussendienst.StreckeFahren.jaIchStreue') },
+  { m: 'aus', titel: $t('wd.aussendienst.StreckeFahren.nurDurchfahren') },
 ];
 /** Zeichen je Straßen-Status (wie die Fahrt-Ansicht im Büro, strassenTour.ts STATUS_ZEICHEN) */
 const ZEICHEN = { gefahren: '✓', teilweise: '◐', offen: '✗', ausgelassen: '–' } as const;
@@ -184,12 +186,12 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       if (wanted) {
         route = await be.getRoute(wanted);
         if (!alive) return;
-        if (!route) return setLoadError('Diese Straßen-Tour gibt es nicht (mehr) in deinem Betrieb.');
+        if (!route) return setLoadError($t('wd.aussendienst.StreckeFahren.dieseStrassenTourGibt'));
       }
-      if (planMode && !owner) return setLoadError('Straßen-Touren anlegen und ändern kann nur der Inhaber des Betriebs.');
+      if (planMode && !owner) return setLoadError($t('wd.aussendienst.StreckeFahren.strassenTourenAnlegenUnd'));
       // Straßen-Tour neu aufnehmen ohne Straßen-Marken nähme ihr die Straßen (Server: route_tour_bi) → nur in der App
       if (planMode && replace && route?.abschnitte?.length)
-        return setLoadError('Die Linie einer Straßen-Tour nimmst du in der App neu auf („Straßen-Tour bearbeiten“) — dort markierst du dabei jede Straße wieder.');
+        return setLoadError($t('wd.aussendienst.StreckeFahren.dieLinieEinerStrassen'));
       setSess({
         id: newId(),
         mode: planMode ? 'plan' : 'run',
@@ -206,7 +208,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         setPhase('old');
       } else setPhase('ready');
     })().catch((e) => {
-      if (alive) setLoadError(isNetworkError(e) ? 'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.' : e instanceof Error ? e.message : String(e));
+      if (alive) setLoadError(isNetworkError(e) ? $t('wd.aussendienst.StreckeFahren.keineVerbindungZumServer') : e instanceof Error ? e.message : String(e));
     });
     return () => {
       alive = false;
@@ -349,7 +351,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
 
   useUnsavedGuard(
     phase === 'recording',
-    'Die Aufzeichnung läuft. Seite trotzdem verlassen? Die Aufzeichnung bleibt auf dem Gerät gesichert und kann unter „Fahrten“ fortgesetzt werden — die Unterbrechung wird als Pause vermerkt.',
+    $t('wd.aussendienst.StreckeFahren.dieAufzeichnungLaeuftSeite'),
   );
 
   // --- Aktionen ---------------------------------------------------------------------------------
@@ -380,9 +382,9 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       const offen = tb.strassen.filter((s) => !s.gefahren).map((s) => s.name);
       setStopText(
         `${fortschrittText(tb.gefahren - durchN, tb.gesamt, pct)} gefahren.` +
-          (durchN ? `\n${durchN === 1 ? '1 Straße' : `${durchN} Straßen`} nur durchgefahren – im nächsten Schritt als „nicht geräumt“ markiert.` : '') +
-          (offen.length && tb.gesamt > 1 ? `\nNoch nicht gefahren: ${offen.slice(0, 5).join(', ')}${offen.length > 5 ? ' …' : ''}.` : '') +
-          '\n\nDanach siehst du jede Straße und trägst Maßnahme und Fotos ein.',
+          (durchN ? $t('wd.aussendienst.StreckeFahren.nurDurchgefahrenImNaechsten', { w: durchN === 1 ? $t('wd.aussendienst.StreckeFahren.t1Strasse') : $t('wd.aussendienst.StreckeFahren.strassen', { durchN }) }) : '') +
+          (offen.length && tb.gesamt > 1 ? $t('wd.aussendienst.StreckeFahren.nochNichtGefahren', { join: offen.slice(0, 5).join(', '), w: offen.length > 5 ? ' …' : '' }) : '') +
+          $t('wd.aussendienst.StreckeFahren.danachSiehstDuJede'),
       );
     } else setStopText('');
     setAsk('stop');
@@ -401,9 +403,9 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       setSaveError(null);
       try {
         const path = simplify(flatTrack(rec.data.track), 4);
-        if (path.length < 2) throw new Error('Es wurde keine Strecke aufgezeichnet.');
+        if (path.length < 2) throw new Error($t('wd.aussendienst.StreckeFahren.esWurdeKeineStrecke'));
         const existing = s.replaceRouteId ? await be.getRoute(s.replaceRouteId) : null;
-        if (s.replaceRouteId && !existing) throw new Error('Die Straßen-Tour gibt es nicht mehr.');
+        if (s.replaceRouteId && !existing) throw new Error($t('wd.aussendienst.StreckeFahren.dieStrassenTourGibt'));
         if (!existing) {
           // Gratis-Paket: 1 aktive Strecke (wie in der App). Die Aufnahme bleibt in jedem Fall gesichert.
           // Erst zählen, Pro nur fragen, wenn die Grenze sonst überschritten würde: die erste Strecke speichert auch,
@@ -411,14 +413,14 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
           const routes = await be.listRoutes();
           if (routes.filter((r) => r.active && r.id !== s.id).length >= FREE_ROUTES && !(await be.isPro())) {
             throw new Error(
-              `Im Gratis-Paket ist 1 aktive Straßen-Tour möglich. Die Aufnahme bleibt gesichert — mit Pro hier unter „Fahrten“ fortsetzen und speichern. ${PRO_HOW}`,
+              $t('wd.aussendienst.StreckeFahren.imGratisPaketIst', { PRO_HOW }),
             );
           }
         }
         await be.saveRoute(
           existing
             ? { id: existing.id, org_id: existing.org_id, name: existing.name.trim(), notes: existing.notes?.trim() || null, path, source: 'recorded', property_ids: existing.property_ids ?? [], active: existing.active }
-            : { id: s.id, org_id: orgId, name: s.planName?.trim() || 'Neue Straßen-Tour', notes: s.planNotes?.trim() || null, path, source: 'recorded', property_ids: [], active: true },
+            : { id: s.id, org_id: orgId, name: s.planName?.trim() || $t('wd.aussendienst.StreckeFahren.neueStrassenTour'), notes: s.planNotes?.trim() || null, path, source: 'recorded', property_ids: [], active: true },
         );
         finishedRef.current = true;
         await deleteActiveRun(userId);
@@ -427,11 +429,11 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       } catch (e) {
         setSaveError(
           isNetworkError(e)
-            ? 'Zum Speichern einer Straßen-Tour braucht es kurz Internet. Die Aufnahme bleibt gesichert — bitte bei Empfang erneut auf „Straßen-Tour speichern“ tippen.'
+            ? $t('wd.aussendienst.StreckeFahren.zumSpeichernEinerStrassen')
             : /row-level security|permission denied/i.test(String((e as Error)?.message))
-              ? 'Straßen-Touren anlegen und ändern kann nur der Inhaber des Betriebs.'
+              ? $t('wd.aussendienst.StreckeFahren.strassenTourenAnlegenUnd')
               : istGratisGrenze(e) // Server-Grenze — Aufnahme bleibt gesichert
-                ? `Im Gratis-Paket ist 1 aktive Straßen-Tour möglich. Die Aufnahme bleibt gesichert — mit Pro hier unter „Fahrten“ fortsetzen und speichern. ${PRO_HOW}`
+                ? $t('wd.aussendienst.StreckeFahren.imGratisPaketIst', { PRO_HOW })
                 : e instanceof Error
                 ? e.message
                 : String(e),
@@ -470,7 +472,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
     // Ohne aufgezeichnete Strecke gibt es nichts zu belegen: über „Abschließen“ in der Streckenliste kam man bisher
     // auch mit 0 Punkten zum Speichern und bekam einen Prüfcode für eine Fahrt über 0 m (20.11.2026).
     if (rec.data.track.reduce((n, seg) => n + seg.length, 0) < 2) {
-      setSaveError('Es wurde keine Strecke aufgezeichnet (kein GPS-Signal). Bitte die Aufzeichnung verwerfen und neu starten.');
+      setSaveError($t('wd.aussendienst.StreckeFahren.esWurdeKeineStrecke2'));
       return;
     }
     setSaving(true);
@@ -503,7 +505,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       window.scrollTo({ top: 0 });
     } catch (e) {
       finishedRef.current = false;
-      setSaveError(`${e instanceof Error ? e.message : String(e)} — Die Fahrt bleibt gesichert, einfach erneut versuchen.`);
+      setSaveError($t('wd.aussendienst.StreckeFahren.dieFahrtBleibtGesichert', { w: e instanceof Error ? e.message : String(e) }));
     } finally {
       setSaving(false);
     }
@@ -519,7 +521,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
           plan={plan}
           track={rec.data.track}
           missed={rechner ? (tourMissed?.length ? tourMissed : null) : cov && cov.pct > 0 ? cov.missed : null}
-          label={rechner ? 'Gefahrene Straßen-Tour' : 'Gefahrene Strecke'}
+          label={rechner ? $t('wd.aussendienst.StreckeFahren.gefahreneStrassenTour') : $t('wd.aussendienst.StreckeFahren.gefahreneStrecke')}
           mapLink={phase !== 'recording'}
         />
       </div>
@@ -530,7 +532,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
 
   const back = (
     <Link to={list} className="ez-back">
-      <ArrowLeft className="i" aria-hidden /> Fahrten
+      <ArrowLeft className="i" aria-hidden />{$t('wd.aussendienst.StreckeFahren.fahrten')}
     </Link>
   );
   if (loadError) {
@@ -550,31 +552,30 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   }
 
   const isPlan = sess.mode === 'plan';
-  const title = isPlan ? `Neue Straßen-Tour: ${sess.planName?.trim() || 'Neue Straßen-Tour'}` : (sess.routeName ?? 'Freie Fahrt');
+  const title = isPlan ? $t('wd.aussendienst.StreckeFahren.neueStrassenTour2', { w: sess.planName?.trim() || $t('wd.aussendienst.StreckeFahren.neueStrassenTour') }) : (sess.routeName ?? $t('wd.aussendienst.StreckeFahren.freieFahrt'));
 
   if (phase === 'old' && old) {
     return (
       <div className="ez">
         {back}
-        <h1>Unterbrochene Aufzeichnung</h1>
+        <h1>{$t('wd.aussendienst.StreckeFahren.unterbrocheneAufzeichnung')}</h1>
         <div className="card">
           <p style={{ marginTop: 0 }}>
-            Auf diesem Gerät liegt noch eine {old.stoppedAt ? 'nicht gespeicherte Fahrt' : 'unterbrochene Aufzeichnung'}:
+            {$t('wd.aussendienst.StreckeFahren.aufDiesemGeraetLiegt')}{old.stoppedAt ? $t('wd.aussendienst.StreckeFahren.nichtGespeicherteFahrt') : $t('wd.aussendienst.StreckeFahren.unterbrocheneAufzeichnung2')}:
             <br />
             <b>
-              {old.mode === 'plan' ? `Neue Straßen-Tour: ${old.planName ?? ''}` : (old.routeName ?? 'Freie Fahrt')} · Beginn {fmtTime(old.startedAt)} ·{' '}
-              {fmtDistance(old.lengthM)}
+              {old.mode === 'plan' ? $t('wd.aussendienst.StreckeFahren.neueStrassenTour2', { w: old.planName ?? '' }) : (old.routeName ?? $t('wd.aussendienst.StreckeFahren.freieFahrt'))}{$tj('wd.aussendienst.StreckeFahren.beginn', { fmtTime: fmtTime(old.startedAt), w: ' ', fmtDistance: fmtDistance(old.lengthM) })}
             </b>
           </p>
           <div className="ez-actions">
             <button type="button" className="btn ez-big" onClick={() => adopt(old, true)}>
-              Die alte fortsetzen
+              {$t('wd.aussendienst.StreckeFahren.dieAlteFortsetzen')}
             </button>
             <button type="button" className="btn ghost ez-big" onClick={() => setAsk('discard')}>
-              Alte verwerfen, neu starten
+              {$t('wd.aussendienst.StreckeFahren.alteVerwerfenNeuStarten')}
             </button>
             <Link to={list} className="btn ghost ez-big">
-              Abbrechen
+              {$t('wd.aussendienst.StreckeFahren.abbrechen')}
             </Link>
           </div>
         </div>
@@ -602,10 +603,10 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         <div className={`ez-done-icon${queued ? ' wait' : ''}`} aria-hidden>
           {queued ? <CloudOff /> : <Check />}
         </div>
-        <h1>{isPlan ? 'Straßen-Tour gespeichert' : queued ? 'Auf dem Gerät gesichert' : 'Fahrt gesichert'}</h1>
+        <h1>{isPlan ? $t('wd.aussendienst.StreckeFahren.strassenTourGespeichert') : queued ? $t('wd.aussendienst.StreckeFahren.aufDemGeraetGesichert') : $t('wd.aussendienst.StreckeFahren.fahrtGesichert')}</h1>
         <p className="muted">{title}</p>
         {isPlan ? (
-          <p>Die Straßen-Tour ist gespeichert — ab jetzt unter „Fahrten“ mit „▶ Jetzt fahren“ starten; jede Fahrt darauf wird mit Abdeckung in % nachgewiesen.</p>
+          <p>{$t('wd.aussendienst.StreckeFahren.dieStrassenTourIst')}</p>
         ) : rejected && gratisArt(rejected) ? (
           // Gratis nach Ablauf von Pro: Strecke wählen/tauschen bzw. Pro statt des rohen Server-Texts
           <div style={{ textAlign: 'left' }}>
@@ -613,37 +614,35 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
               art={gratisArt(rejected) ?? 'auswahl_strecken'}
               zielId={sess?.routeId ?? null}
               aboUrl={`${base}/abo`}
-              zusatz="Die Fahrt ist auf diesem Gerät gesichert und geht nach der Auswahl (oder mit Pro) raus — „Jetzt senden“ unter „Fahrten“ versucht es sofort."
+              zusatz={$t('wd.aussendienst.StreckeFahren.dieFahrtIstAuf')}
             />
           </div>
         ) : rejected ? (
           <div className="error-box" style={{ textAlign: 'left' }}>
-            <TriangleAlert className="i" aria-hidden /> Vom Server nicht angenommen: {rejected}
+            <TriangleAlert className="i" aria-hidden />{$tj('wd.aussendienst.StreckeFahren.vomServerNichtAngenommen', { rejected })}
             <br />
-            Die Fahrt ist auf diesem Gerät gespeichert und wird später automatisch erneut gesendet (mit wachsenden
-            Abständen; „Jetzt senden“ unter „Fahrten“ versucht es sofort). Bleibt es dabei, bitte support@dexware.app
-            melden.
+            {$t('wd.aussendienst.StreckeFahren.dieFahrtIstAuf2')}
           </div>
         ) : queued ? (
           <div className="info-box" style={{ textAlign: 'left' }}>
             {result?.onDevice
-              ? 'Gerade keine Verbindung. Die Fahrt liegt sicher auf diesem Gerät und wird automatisch übertragen, sobald wieder Empfang da ist. Bitte diese Seite später noch einmal öffnen, bis unter „Fahrten“ nichts mehr wartet.'
-              : 'Gerade keine Verbindung — und dieser Browser erlaubt kein dauerhaftes Speichern (privates Surfen?). Bitte diese Seite offen lassen, bis die Fahrt übertragen ist.'}
+              ? $t('wd.aussendienst.StreckeFahren.geradeKeineVerbindungDie')
+              : $t('wd.aussendienst.StreckeFahren.geradeKeineVerbindungUnd')}
           </div>
         ) : (
           <p>
             {fmtDistance(result?.lengthM)}
-            {result?.tour ? ` · ${result.tour} gefahren` : cov ? ` · ${String(cov.pct).replace('.', ',')} % der Strecke` : ''} · Prüfcode vergeben
+            {result?.tour ? $t('wd.aussendienst.StreckeFahren.gefahren', { tour: result.tour }) : cov ? $t('wd.aussendienst.StreckeFahren.derStrecke', { replace: String(cov.pct).replace('.', ',') }) : ''}{$t('wd.aussendienst.StreckeFahren.pruefcodeVergeben')}
           </p>
         )}
         <div className="ez-actions">
           {isPlan && savedRouteId && (
             <Link to={`${list}/${savedRouteId}`} className="btn ez-big">
-              Zur Straßen-Tour
+              {$t('wd.aussendienst.StreckeFahren.zurStrassenTour')}
             </Link>
           )}
           <Link to={list} className={`btn ez-big${isPlan ? ' ghost' : ''}`}>
-            Fertig
+            {$t('wd.aussendienst.StreckeFahren.fertig')}
           </Link>
         </div>
       </div>
@@ -655,41 +654,41 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
     <div className="sr-stats">
       <div className="sr-stat">
         <b>{fmtDistance(rec.data.lengthM)}</b>
-        <span>Strecke</span>
+        <span>{$t('wd.aussendienst.StreckeFahren.strecke')}</span>
       </div>
       <div className="sr-stat">
         <b>{fmtDur(elapsed)}</b>
-        <span>Zeit</span>
+        <span>{$t('wd.aussendienst.StreckeFahren.zeit')}</span>
       </div>
       {rechner ? (
         <div className="sr-stat">
           <b>
             {tourErgebnis ? `${tourErgebnis.gefahren}/${tourErgebnis.gesamt}` : bild ? `${bild.gefahren}/${bild.gesamt}` : `0/${strassen?.length ?? 0}`}
           </b>
-          <span>Straßen gefahren</span>
+          <span>{$t('wd.aussendienst.StreckeFahren.strassenGefahren')}</span>
         </div>
       ) : (
         plan && (
           <div className="sr-stat">
             <b>{cov ? `${String(cov.pct).replace('.', ',')} %` : '—'}</b>
-            <span>Abgedeckt</span>
+            <span>{$t('wd.aussendienst.StreckeFahren.abgedeckt')}</span>
           </div>
         )
       )}
     </div>
   );
   // Straßen-Tour: wo bin ich, was kommt als Nächstes (Bildschirmleser sagt es bei Änderung an)
-  const strassenName = (nr: number) => strassen?.[nr]?.name ?? `Straße ${nr + 1}`;
+  const strassenName = (nr: number) => strassen?.[nr]?.name ?? $t('wd.aussendienst.StreckeFahren.strasse', { w: nr + 1 });
   const naechsteZeile =
     mehrereStrassen && bild && phase !== 'finish'
       ? [
-          bild.jetzt != null ? `Jetzt: ${strassenName(bild.jetzt)}` : null,
+          bild.jetzt != null ? $t('wd.aussendienst.StreckeFahren.jetzt', { strassenName: strassenName(bild.jetzt) }) : null,
           bild.naechste != null
-            ? `Als Nächstes: ${strassenName(bild.naechste)}`
+            ? $t('wd.aussendienst.StreckeFahren.alsNaechstes', { strassenName: strassenName(bild.naechste) })
             : bild.gefahren === bild.gesamt
               ? ohne.length
-                ? 'Alle Straßen befahren'
-                : 'Alle Straßen gefahren ✓'
+                ? $t('wd.aussendienst.StreckeFahren.alleStrassenBefahren')
+                : $t('wd.aussendienst.StreckeFahren.alleStrassenGefahren')
               : null,
         ]
           .filter(Boolean)
@@ -705,7 +704,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   const streuSchalter = rechner ? (
     <div className="sr-streu">
       <p className="sr-streu-frage" id="sr-streu-frage">
-        Streust oder räumst du gerade?
+        {$t('wd.aussendienst.StreckeFahren.streustOderRaeumstDu')}
       </p>
       <div className="sr-streu-felder" role="radiogroup" aria-labelledby="sr-streu-frage">
         {STREU_FELDER.map((x) => (
@@ -723,32 +722,30 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       </div>
       <p className="sr-streu-satz" aria-live="polite">
         {streuModus === 'aus'
-          ? `${offenSeit(ohne) != null ? `Seit ${uhrAb(offenSeit(ohne)!)} Uhr nur` : 'Nur'} durchfahren: Straßen der Straßen-Tour zählen als „nicht geräumt“ (z. B. kein Schnee, kein Eis).`
+          ? $t('wd.aussendienst.StreckeFahren.durchfahrenStrassenDerStrassen', { w: offenSeit(ohne) != null ? $t('wd.aussendienst.StreckeFahren.seitUhrNur', { uhrAb: uhrAb(offenSeit(ohne)!) }) : $t('wd.aussendienst.StreckeFahren.nur') })
           : streuModus === 'an'
-            ? `${offenSeit(an) != null ? `Seit ${uhrAb(offenSeit(an)!)} Uhr: alles` : 'Alles'} zählt – auch abseits der Straßen-Tour (als zusätzliche Straße).`
-            : 'Die App hakt die Straßen deiner Straßen-Tour selbst ab, alles andere ist Anfahrt.'}
+            ? $t('wd.aussendienst.StreckeFahren.zaehltAuchAbseitsDer', { w: offenSeit(an) != null ? $t('wd.aussendienst.StreckeFahren.seitUhrAlles', { uhrAb: uhrAb(offenSeit(an)!) }) : $t('wd.aussendienst.StreckeFahren.alles') })
+            : $t('wd.aussendienst.StreckeFahren.dieAppHaktDie')}
       </p>
     </div>
   ) : null;
   const g = rec.gps;
   const gpsLine =
     g.state === 'ok'
-      ? { tone: '', dot: 'green', text: `GPS gut (±${g.acc} m)` }
+      ? { tone: '', dot: 'green', text: $t('wd.aussendienst.StreckeFahren.gpsGutM', { acc: g.acc }) }
       : g.state === 'weak'
-        ? { tone: 'warn', dot: 'amber', text: `GPS schwach (±${g.acc} m) — ungenaue Punkte werden ausgelassen` }
+        ? { tone: 'warn', dot: 'amber', text: $t('wd.aussendienst.StreckeFahren.gpsSchwachMUngenaue', { acc: g.acc }) }
         : g.state === 'lost'
           ? {
               tone: 'bad',
               dot: 'red',
-              text: `Kein GPS-Signal seit ${Math.round((Date.now() - g.since) / 1000)} s — es wird gerade nichts aufgezeichnet${
-                phase === 'recording' ? '. Ab 45 s steht die Zeit als Unterbrechung im Nachweis.' : ''
-              }`,
+              text: $t('wd.aussendienst.StreckeFahren.keinGpsSignalSeit', { round: Math.round((Date.now() - g.since) / 1000), w: phase === 'recording' ? $t('wd.aussendienst.StreckeFahren.ab45SSteht') : '' }),
             }
           : g.state === 'denied'
-            ? { tone: 'bad', dot: 'red', text: 'Standort nicht erlaubt — bitte in den Einstellungen des Browsers erlauben (iPhone: Einstellungen → Datenschutz & Sicherheit → Ortungsdienste → Safari-Websites → „Beim Verwenden“ + „Genauer Standort“), dann die Seite neu laden.' }
+            ? { tone: 'bad', dot: 'red', text: $t('wd.aussendienst.StreckeFahren.standortNichtErlaubtBitte') }
             : g.state === 'unsupported'
-              ? { tone: 'bad', dot: 'red', text: 'Dieser Browser kann keinen Standort ermitteln.' }
-              : { tone: '', dot: 'amber', text: 'Warte auf GPS-Signal … (unter freiem Himmel geht es schneller)' };
+              ? { tone: 'bad', dot: 'red', text: $t('wd.aussendienst.StreckeFahren.dieserBrowserKannKeinen') }
+              : { tone: '', dot: 'amber', text: $t('wd.aussendienst.StreckeFahren.warteAufGpsSignal') };
   // „07:38–07:42“; liegt beides in derselben Minute, nur „07:38“ (nicht „07:38–07:38“)
   const spanne = (a: string, b: string) => {
     const [von, bis] = [fmtTime(a).replace(' Uhr', ''), fmtTime(b).replace(' Uhr', '')];
@@ -759,21 +756,21 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   const gapsN = rec.data.gaps.length;
   const mitGrund = rec.data.gaps.some((g) => g[2]);
   const gapText = rec.data.gaps
-    .map(([a, b, grund]) => `${spanne(a, b)}${grund === 'hidden' ? ' Bildschirm aus oder andere App' : grund === 'gps' ? ' kein GPS' : ''}`)
+    .map(([a, b, grund]) => `${spanne(a, b)}${grund === 'hidden' ? $t('wd.aussendienst.StreckeFahren.bildschirmAusOderAndere') : grund === 'gps' ? $t('wd.aussendienst.StreckeFahren.keinGps') : ''}`)
     .join(', ');
-  const gapLine = `${gapsN === 1 ? '1 Unterbrechung' : `${gapsN} Unterbrechungen`} der Aufzeichnung (${mitGrund ? '' : 'Pause oder kein GPS: '}${gapText}) — wird im Nachweis vermerkt und nicht als gefahren gewertet.`;
+  const gapLine = $t('wd.aussendienst.StreckeFahren.derAufzeichnungWirdIm', { w: gapsN === 1 ? $t('wd.aussendienst.StreckeFahren.t1Unterbrechung') : $t('wd.aussendienst.StreckeFahren.unterbrechungen', { gapsN }), w2: mitGrund ? '' : $t('wd.aussendienst.StreckeFahren.pauseOderKeinGps'), gapText });
 
   if (phase === 'finish') {
     return (
       <div className="ez">
-        <h1>Fahrt abschließen</h1>
+        <h1>{$t('wd.aussendienst.StreckeFahren.fahrtAbschliessen')}</h1>
         <p className="muted" style={{ marginTop: -6 }}>
           {title} · {fmtTime(rec.data.startedAt).replace(' Uhr', '')}–{fmtTime(stoppedAt)}
           {weather && weatherLabel(weather) !== '—' ? ` · ${weatherLabel(weather)}` : ''}
         </p>
         {sketch}
         {stats}
-        {plan && <p className="muted small">{rechner ? 'Beim Übertragen rechnet der Server jede Straße nach und vergibt den Prüfcode.' : 'Die Abdeckung wird beim Übertragen vom Server berechnet und bestätigt.'}</p>}
+        {plan && <p className="muted small">{rechner ? $t('wd.aussendienst.StreckeFahren.beimUebertragenRechnetDer') : $t('wd.aussendienst.StreckeFahren.dieAbdeckungWirdBeim')}</p>}
         {rec.data.gaps.length > 0 && <p className="ez-warn small">{gapLine}</p>}
         {/* Straßen-Tour: jede Straße mit Uhrzeit bzw. „nicht gefahren“ — so steht es im Nachweis; „nicht geräumt“ für nur Durchgefahrenes */}
         {tourErgebnis && (tourErgebnis.gesamt > 1 || tourErgebnis.zusatz.length > 0) && (
@@ -790,9 +787,9 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
                     <span className="sr-strasse-text">
                       <b>{s.name}</b>
                       <span>
-                        {s.beginn && s.ende && !aus ? `${spanne(s.beginn, s.ende)} Uhr · ` : ''}
+                        {s.beginn && s.ende && !aus ? $t('wd.aussendienst.StreckeFahren.uhr', { spanne: spanne(s.beginn, s.ende) }) : ''}
                         {STATUS_TEXT[s.status]}
-                        {s.status === 'teilweise' ? ` (${s.pct.toLocaleString('de-DE')} %)` : ''}
+                        {s.status === 'teilweise' ? ` (${s.pct.toLocaleString($gebiet('de-DE'))} %)` : ''}
                       </span>
                     </span>
                     {/* nur befahrene Straßen: eine nicht gefahrene bleibt „nicht gefahren“ (wie die App, Prüfbericht Punkt 8) */}
@@ -801,11 +798,11 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
                         type="button"
                         role="checkbox"
                         aria-checked={aus}
-                        aria-label={`${s.name} nicht geräumt`}
+                        aria-label={$t('wd.aussendienst.StreckeFahren.nichtGeraeumt2', { name: s.name })}
                         className={`ez-chip${aus ? ' on' : ''}`}
                         onClick={() => ausgelassenUmschalten(s.nr)}
                       >
-                        nicht geräumt
+                        {$t('wd.aussendienst.StreckeFahren.nichtGeraeumt')}
                       </button>
                     )}
                   </li>
@@ -818,7 +815,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
                   </span>
                   <span className="sr-strasse-text">
                     <b>{z.name}</b>
-                    <span>{`${spanne(z.beginn, z.ende)} Uhr · zusätzlich · ${fmtDistance(z.m)}`}</span>
+                    <span>{$t('wd.aussendienst.StreckeFahren.uhrZusaetzlich', { spanne: spanne(z.beginn, z.ende), fmtDistance: fmtDistance(z.m) })}</span>
                   </span>
                   <button
                     type="button"
@@ -826,34 +823,34 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
                     aria-label={`${z.name} entfernen`}
                     onClick={() => setZusatzFrage({ von: tourErgebnis.zusatzMarke[i], name: z.name })}
                   >
-                    entfernen
+                    {$t('wd.aussendienst.StreckeFahren.entfernen')}
                   </button>
                 </li>
               ))}
             </ul>
             {tourErgebnis.anfahrt.length > 0 && (
               <p className="muted small">
-                {`Anfahrt (zählt nicht): ${fmtDistance(tourErgebnis.anfahrtM)} in ${tourErgebnis.anfahrt.length === 1 ? '1 Stück' : `${tourErgebnis.anfahrt.length} Stücken`}`}
+                {$t('wd.aussendienst.StreckeFahren.anfahrtZaehltNichtIn', { fmtDistance: fmtDistance(tourErgebnis.anfahrtM), w: tourErgebnis.anfahrt.length === 1 ? $t('wd.aussendienst.StreckeFahren.t1Stueck') : $t('wd.aussendienst.StreckeFahren.stuecken', { length: tourErgebnis.anfahrt.length }) })}
               </p>
             )}
             <p className="muted small">
               {ohne.length
-                ? 'Straßen, die du mit „Nur durchfahren“ gefahren bist, sind schon als „nicht geräumt“ markiert – antippen ändert es.'
-                : 'Nur durchgefahren, nicht geräumt? Dann „nicht geräumt“ antippen – die Straße zählt dann nicht.'}
+                ? $t('wd.aussendienst.StreckeFahren.strassenDieDuMit')
+                : $t('wd.aussendienst.StreckeFahren.nurDurchgefahrenNichtGeraeumt')}
             </p>
           </div>
         )}
         <Felder form={form} photos={photos} onForm={setForm} onPhotos={setPhotos} onBusy={setPhotoBusy} />
-        {saveError && <div className="error-box">Fahrt nicht gespeichert: {saveError}</div>}
+        {saveError && <div className="error-box">{$t('wd.aussendienst.StreckeFahren.fahrtNichtGespeichert')}{saveError}</div>}
         <button type="button" className="btn ez-save" onClick={() => void saveRun()} disabled={saving || photoBusy}>
-          <Check className="i" aria-hidden /> {saving ? 'Speichern …' : rechner ? 'Tour speichern' : 'Fahrt speichern'}
+          <Check className="i" aria-hidden /> {saving ? $t('wd.aussendienst.StreckeFahren.speichern') : rechner ? $t('wd.aussendienst.StreckeFahren.tourSpeichern') : $t('wd.aussendienst.StreckeFahren.fahrtSpeichern')}
         </button>
         {zusatzFrage && (
-          <Modal title="Zusätzliche Straße entfernen?" onClose={() => setZusatzFrage(null)} dirty={false}>
-            <p>„{zusatzFrage.name}“ steht dann nicht im Nachweis. Die Fahrt dort gilt dann als Anfahrt.</p>
+          <Modal title={$t('wd.aussendienst.StreckeFahren.zusaetzlicheStrasseEntfernen')} onClose={() => setZusatzFrage(null)} dirty={false}>
+            <p>{$tj('wd.aussendienst.StreckeFahren.stehtDannNichtIm', { name: zusatzFrage.name })}</p>
             <div className="ez-actions">
               <button type="button" className="btn ghost ez-big" onClick={() => setZusatzFrage(null)}>
-                Abbrechen
+                {$t('wd.aussendienst.StreckeFahren.abbrechen')}
               </button>
               <button
                 type="button"
@@ -863,17 +860,16 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
                   setZusatzFrage(null);
                 }}
               >
-                Entfernen
+                {$t('wd.aussendienst.StreckeFahren.entfernen2')}
               </button>
             </div>
           </Modal>
         )}
         <p className="muted small">
-          Hinweis: Fahrten sind nach dem Speichern nicht mehr änderbar (Beweiskette) — nur Storno mit Begründung ist
-          möglich.
+          {$t('wd.aussendienst.StreckeFahren.hinweisFahrtenSindNach')}
         </p>
         <button type="button" className="btn ghost small" onClick={() => setAsk('discard')}>
-          Aufzeichnung verwerfen
+          {$t('wd.aussendienst.StreckeFahren.aufzeichnungVerwerfen')}
         </button>
         {ask === 'discard' && <DiscardDialog onClose={() => setAsk(null)} onDiscard={() => void discard()} />}
       </div>
@@ -886,12 +882,12 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
         <h1>{title}</h1>
         {sketch}
         {stats}
-        {saveError && <div className="error-box">Straßen-Tour nicht gespeichert: {saveError}</div>}
+        {saveError && <div className="error-box">{$t('wd.aussendienst.StreckeFahren.strassenTourNichtGespeichert')}{saveError}</div>}
         <button type="button" className="btn ez-save" onClick={() => void savePlan(sess)} disabled={saving}>
-          <Check className="i" aria-hidden /> {saving ? 'Speichern …' : 'Straßen-Tour speichern'}
+          <Check className="i" aria-hidden /> {saving ? $t('wd.aussendienst.StreckeFahren.speichern') : $t('wd.aussendienst.StreckeFahren.strassenTourSpeichern')}
         </button>
         <button type="button" className="btn ghost small" onClick={() => setAsk('discard')}>
-          Aufzeichnung verwerfen
+          {$t('wd.aussendienst.StreckeFahren.aufzeichnungVerwerfen')}
         </button>
         {ask === 'discard' && <DiscardDialog onClose={() => setAsk(null)} onDiscard={() => void discard()} />}
       </div>
@@ -911,46 +907,46 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   const coarse = g.state === 'weak' && g.acc > 100 && Date.now() - g.since > COARSE_HINT_MS && (
     <div className="sr-alert" role="alert">
       <b>
-        <MapPinOff className="i" aria-hidden /> Ortung sehr ungenau (±{g.acc} m) — so wird keine Strecke aufgezeichnet
+        <MapPinOff className="i" aria-hidden />{$tj('wd.aussendienst.StreckeFahren.ortungSehrUngenauM', { acc: g.acc })}
       </b>
       <p>
         {ios
-          ? 'Meist ist „Genauer Standort“ aus: Einstellungen → Datenschutz & Sicherheit → Ortungsdienste → Safari-Websites → „Beim Verwenden“ und „Genauer Standort“ einschalten. Damit Safari nicht jedes Mal fragt: in der Adresszeile auf „aA“ → Website-Einstellungen → Standort: Erlauben.'
-          : 'Meist ist die genaue Ortung aus: Einstellungen → Standort → „Google-Standortgenauigkeit“ bzw. GPS einschalten und dem Browser in den Website-Einstellungen den genauen Standort erlauben.'}{' '}
-        Unter freiem Himmel kommt die Position am schnellsten.
+          ? $t('wd.aussendienst.StreckeFahren.meistIstGenauerStandort')
+          : $t('wd.aussendienst.StreckeFahren.meistIstDieGenaue')}{' '}
+        {$t('wd.aussendienst.StreckeFahren.unterFreiemHimmelKommt')}
       </p>
     </div>
   );
   const dialogs = (
     <>
       {ask === 'stop' && (
-        <Modal title={isPlan ? 'Straßen-Tour fertig abgefahren?' : rechner ? 'Straßen-Tour beenden?' : 'Fahrt beenden?'} onClose={() => setAsk(null)} dirty={false}>
+        <Modal title={isPlan ? $t('wd.aussendienst.StreckeFahren.strassenTourFertigAbgefahren') : rechner ? $t('wd.aussendienst.StreckeFahren.strassenTourBeenden') : $t('wd.aussendienst.StreckeFahren.fahrtBeenden')} onClose={() => setAsk(null)} dirty={false}>
           <p style={{ whiteSpace: 'pre-line' }}>
             {rechner && stopText
               ? stopText
               : plan && cov
-              ? `${String(cov.pct).replace('.', ',')} % der Strecke abgedeckt${cov.missed.length ? ` — ${cov.missed.length} ${cov.missed.length === 1 ? 'Abschnitt' : 'Abschnitte'} noch nicht befahren (rot auf der Karte).` : '.'}`
-              : `${fmtDistance(rec.data.lengthM)} aufgezeichnet.${isPlan ? '' : ' Danach trägst du Maßnahme und Fotos ein.'}`}
+              ? $t('wd.aussendienst.StreckeFahren.derStreckeAbgedeckt', { replace: String(cov.pct).replace('.', ','), w: cov.missed.length ? $t('wd.aussendienst.StreckeFahren.nochNichtBefahrenRot', { length: cov.missed.length, w: cov.missed.length === 1 ? $t('wd.aussendienst.StreckeFahren.abschnitt') : $t('wd.aussendienst.StreckeFahren.abschnitte') }) : '.' })
+              : `${fmtDistance(rec.data.lengthM)} aufgezeichnet.${isPlan ? '' : $t('wd.aussendienst.StreckeFahren.danachTraegstDuMassnahme')}`}
           </p>
           <div className="ez-actions">
             <button type="button" className="btn ghost ez-big" onClick={() => setAsk(null)}>
-              Weiter fahren
+              {$t('wd.aussendienst.StreckeFahren.weiterFahren')}
             </button>
             <button type="button" className="btn ez-big" onClick={confirmStop}>
-              {isPlan ? 'Ja, Straßen-Tour speichern' : 'Ja, beenden'}
+              {isPlan ? $t('wd.aussendienst.StreckeFahren.jaStrassenTourSpeichern') : $t('wd.aussendienst.StreckeFahren.jaBeenden')}
             </button>
           </div>
         </Modal>
       )}
       {ask === 'empty' && (
-        <Modal title="Noch keine Strecke aufgezeichnet" onClose={() => setAsk(null)} dirty={false}>
-          <p>Bisher wurde keine Bewegung erfasst. Erst losfahren, dann beenden.</p>
+        <Modal title={$t('wd.aussendienst.StreckeFahren.nochKeineStreckeAufgezeichnet')} onClose={() => setAsk(null)} dirty={false}>
+          <p>{$t('wd.aussendienst.StreckeFahren.bisherWurdeKeineBewegung')}</p>
           <div className="ez-actions">
             <button type="button" className="btn ez-big" onClick={() => setAsk(null)}>
-              Weiter aufzeichnen
+              {$t('wd.aussendienst.StreckeFahren.weiterAufzeichnen')}
             </button>
             <button type="button" className="btn ghost ez-big" onClick={() => void discard()}>
-              Verwerfen
+              {$t('wd.aussendienst.StreckeFahren.verwerfen')}
             </button>
           </div>
         </Modal>
@@ -966,18 +962,16 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
     const pauseHinweis = p && (
       <div className="sr-alert sr-pause" role="alert">
         <b>
-          <CirclePause className="i" aria-hidden /> Aufzeichnung war {fmtDur(Date.parse(p.bis) - Date.parse(p.von))} unterbrochen
+          <CirclePause className="i" aria-hidden />{$tj('wd.aussendienst.StreckeFahren.aufzeichnungWarUnterbrochen', { fmtDur: fmtDur(Date.parse(p.bis) - Date.parse(p.von)) })}
         </b>
         <p>
-          {spanne(p.von, p.bis)} Uhr: Bildschirm aus oder andere App. In dieser Zeit wurde nichts aufgezeichnet — im
-          Nachweis steht sie als „nicht aufgezeichnet“, nicht als gefahren. Jetzt läuft die Aufzeichnung wieder.
+          {$tj('wd.aussendienst.StreckeFahren.uhrBildschirmAusOder', { spanne: spanne(p.von, p.bis) })}
         </p>
         <p>
-          {plan ? 'Rot markierte Abschnitte zählen noch nicht — bei Bedarf noch einmal abfahren. ' : ''}Bitte während der
-          Fahrt nicht sperren und WinterDex offen lassen.
+          {plan ? $t('wd.aussendienst.StreckeFahren.rotMarkierteAbschnitteZaehlen') : ''}{$t('wd.aussendienst.StreckeFahren.bitteWaehrendDerFahrt')}
         </p>
         <button type="button" className="btn ez-big" onClick={rec.pauseGesehen}>
-          Verstanden
+          {$t('wd.aussendienst.StreckeFahren.verstanden')}
         </button>
       </div>
     );
@@ -987,10 +981,10 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       <div className="ez sr-rec">
         <div className="sr-rec-head">
           <h1>{title}</h1>
-          <p className="muted">Aufzeichnung läuft · seit {fmtTime(rec.data.startedAt)}</p>
+          <p className="muted">{$t('wd.aussendienst.StreckeFahren.aufzeichnungLaeuftSeit')}{fmtTime(rec.data.startedAt)}</p>
           {rec.awake === true && (
             <p className="sr-wach">
-              <SunMedium className="i" aria-hidden /> Bildschirm bleibt während der Fahrt an – bitte nicht sperren.
+              <SunMedium className="i" aria-hidden />{$t('wd.aussendienst.StreckeFahren.bildschirmBleibtWaehrendDer')}
             </p>
           )}
         </div>
@@ -1002,16 +996,16 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
           {rec.awake === false && (
             <div className="sr-alert" role="alert">
               <b>
-                <SunMedium className="i" aria-hidden /> Bildschirm bleibt nicht von selbst an
+                <SunMedium className="i" aria-hidden />{$t('wd.aussendienst.StreckeFahren.bildschirmBleibtNichtVon')}
               </b>
               <p>
                 {ios
-                  ? 'Bitte für die Fahrt die automatische Sperre ausschalten: Einstellungen → Anzeige & Helligkeit → Automatische Sperre → „Nie“ (danach zurückstellen).'
-                  : 'Bitte für die Fahrt das automatische Ausschalten verlängern: Einstellungen → Display → Bildschirm-Timeout (danach zurückstellen).'}{' '}
-                Geht der Bildschirm aus, pausiert die Aufzeichnung — das steht dann im Nachweis. Tipp: Handy ans Ladekabel.
+                  ? $t('wd.aussendienst.StreckeFahren.bitteFuerDieFahrt')
+                  : $t('wd.aussendienst.StreckeFahren.bitteFuerDieFahrt2')}{' '}
+                {$t('wd.aussendienst.StreckeFahren.gehtDerBildschirmAus')}
               </p>
               <button type="button" className="btn ghost small" onClick={() => void rec.keepAwake()}>
-                Erneut versuchen
+                {$t('wd.aussendienst.StreckeFahren.erneutVersuchen')}
               </button>
             </div>
           )}
@@ -1021,18 +1015,17 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
             {status}
             {streuSchalter}
             <button type="button" className="btn ez-big sr-stop" onClick={beendenFragen}>
-              <Square className="i" aria-hidden /> {isPlan ? 'Tour fertig' : rechner ? 'Tour beenden' : 'Fahrt beenden'}
+              <Square className="i" aria-hidden /> {isPlan ? $t('wd.aussendienst.StreckeFahren.tourFertig') : rechner ? $t('wd.aussendienst.StreckeFahren.tourBeenden') : $t('wd.aussendienst.StreckeFahren.fahrtBeenden2')}
             </button>
           </div>
           <button type="button" className="btn ghost small sr-discard" onClick={() => setAsk('discard')}>
-            Aufzeichnung verwerfen
+            {$t('wd.aussendienst.StreckeFahren.aufzeichnungVerwerfen')}
           </button>
           <p className="muted small sr-hint">
-            Seite offen und Bildschirm an lassen (Handy in die Halterung) — der Browser kann im Hintergrund nicht
-            aufzeichnen. Verlassen oder Sperren wird als Pause im Nachweis vermerkt.
+            {$t('wd.aussendienst.StreckeFahren.seiteOffenUndBildschirm')}
             {rec.awake === true &&
               ios &&
-              ' Geht der Bildschirm trotzdem aus, für die Fahrt die automatische Sperre auf „Nie“ stellen (Einstellungen → Anzeige & Helligkeit).'}
+              $t('wd.aussendienst.StreckeFahren.gehtDerBildschirmTrotzdem')}
           </p>
         </div>
         {dialogs}
@@ -1045,7 +1038,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       {back}
       <h1>{title}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Bereit
+        {$t('wd.aussendienst.StreckeFahren.bereit')}
       </p>
       {stats}
       {naechste}
@@ -1054,23 +1047,21 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       {coarse}
       {g.state !== 'ok' && !coarse && g.state !== 'denied' && g.state !== 'unsupported' && (
         <p className="muted small">
-          Noch keine genaue Position (±35 m) — am besten erst starten, wenn „GPS gut“ steht. Bis dahin wird nichts
-          aufgezeichnet.
+          {$t('wd.aussendienst.StreckeFahren.nochKeineGenauePosition')}
         </p>
       )}
       <p className="muted">
         {isPlan
-          ? 'Fahre die Tour einmal komplett ab. Daraus wird die Straßen-Tour für alle künftigen Fahrten. Tipp: Erst starten, wenn du am Anfang stehst. Im Browser zählt die ganze Fahrt als eine Straße – mehrere Straßen einzeln markieren geht in der App.'
+          ? $t('wd.aussendienst.StreckeFahren.fahreDieTourEinmal')
           : rechner
-            ? 'Tippe auf Start, sobald du losfährst – die Anfahrt zählt nicht. Die App hakt jede Straße deiner Straßen-Tour selbst ab. Nur durchfahren oder auch abseits der Tour streuen? Nach dem Start unten bei „Streust oder räumst du gerade?“ umstellen.'
-            : 'Tippe auf Start, sobald du losfährst. Die gefahrene Strecke wird live eingezeichnet.'}
+            ? $t('wd.aussendienst.StreckeFahren.tippeAufStartSobald')
+            : $t('wd.aussendienst.StreckeFahren.tippeAufStartSobald2')}
       </p>
       <button type="button" className="btn ez-save" onClick={start} disabled={g.state === 'denied' || g.state === 'unsupported'}>
-        <Play className="i" aria-hidden /> Start
+        <Play className="i" aria-hidden />{$t('wd.aussendienst.StreckeFahren.start')}
       </button>
       <p className="muted small">
-        Wichtig im Browser: Während der Fahrt muss diese Seite offen und der Bildschirm an bleiben. Mit gesperrtem
-        Handy oder in einer anderen App wird nichts aufgezeichnet (das kann nur die Android-App).
+        {$t('wd.aussendienst.StreckeFahren.wichtigImBrowserWaehrend')}
       </p>
       {dialogs}
     </div>
@@ -1079,14 +1070,14 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
 
 function DiscardDialog({ onClose, onDiscard }: { onClose: () => void; onDiscard: () => void }) {
   return (
-    <Modal title="Aufzeichnung verwerfen?" onClose={onClose} dirty={false}>
-      <p>Die bisher gefahrene Strecke wird nicht gespeichert.</p>
+    <Modal title={$t('wd.aussendienst.StreckeFahren.aufzeichnungVerwerfen2')} onClose={onClose} dirty={false}>
+      <p>{$t('wd.aussendienst.StreckeFahren.dieBisherGefahreneStrecke')}</p>
       <div className="ez-actions">
         <button type="button" className="btn ghost ez-big" onClick={onClose}>
-          Abbrechen
+          {$t('wd.aussendienst.StreckeFahren.abbrechen')}
         </button>
         <button type="button" className="btn ez-big ez-danger" onClick={onDiscard}>
-          Verwerfen
+          {$t('wd.aussendienst.StreckeFahren.verwerfen')}
         </button>
       </div>
     </Modal>

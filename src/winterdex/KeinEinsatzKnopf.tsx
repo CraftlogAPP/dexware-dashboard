@@ -11,6 +11,8 @@ import { useAppAuthOptional } from '../auth/AppAuthContext';
 import { useAsync } from '../components/ui';
 import { festgehaltenText, festhaltenFehlerText, heuteZeile, keinEinsatzFesthalten, ladeKeinEinsatz, tagesBeginn } from './keinEinsatz';
 import type { Rolle } from './morgenDaten';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export interface KeinEinsatzMeldung {
   text: string;
@@ -35,12 +37,12 @@ export function KeinEinsatzKarte({
 }) {
   const [notiz, setNotiz] = useState('');
   return (
-    <section className="card wd-kein" aria-label="Heute kein Einsatz nötig">
+    <section className="card wd-kein" aria-label={$t('wd.KeinEinsatzKnopf.heuteKeinEinsatzNoetig')}>
       <div className="wd-kein-zeile">
         <div className="wd-kein-text">
-          <strong>{einObjekt ? 'Heute an diesem Objekt kein Einsatz nötig?' : 'Lage geprüft, heute kein Einsatz nötig?'}</strong>
+          <strong>{einObjekt ? $t('wd.KeinEinsatzKnopf.heuteAnDiesemObjekt') : $t('wd.KeinEinsatzKnopf.lageGeprueftHeuteKein')}</strong>
           <span className="muted small">
-            Hält Zeit, Wetterlage und Warnungen mit Prüfcode fest{einObjekt ? '' : ' — für alle aktiven Objekte'}. Eine Einschätzung, ohne Besuch vor Ort.
+            {$t('wd.KeinEinsatzKnopf.haeltZeitWetterlageUnd')}{einObjekt ? '' : $t('wd.KeinEinsatzKnopf.fuerAlleAktivenObjekte')}{$t('wd.KeinEinsatzKnopf.eineEinschaetzungOhneBesuch')}
           </span>
         </div>
         <input
@@ -48,8 +50,8 @@ export function KeinEinsatzKarte({
           type="text"
           value={notiz}
           maxLength={300}
-          placeholder="Notiz (optional)"
-          aria-label="Notiz (optional)"
+          placeholder={$t('wd.KeinEinsatzKnopf.notizOptional')}
+          aria-label={$t('wd.KeinEinsatzKnopf.notizOptional')}
           onChange={(e) => setNotiz(e.target.value)}
         />
         <button
@@ -60,7 +62,7 @@ export function KeinEinsatzKarte({
           }}
         >
           <ClipboardCheck className="i" aria-hidden />
-          Heute kein Einsatz nötig
+          {$t('wd.KeinEinsatzKnopf.heuteKeinEinsatzNoetig')}
         </button>
       </div>
       {meldung ? (

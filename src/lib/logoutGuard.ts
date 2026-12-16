@@ -7,6 +7,9 @@
 // (registerLogoutCount), gefragt wird beim Abmelden für das Konto, das sich abmeldet.
 
 /** Zählt, was für dieses Konto in dieser App nur auf dem Gerät liegt. */
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
+
 type Count = (appId: string, userId: string) => Promise<number> | number;
 
 // Je Schlüssel genau eine Zählung — wird ein Modul erneut ausgewertet (Dev-Server nach Änderungen), ersetzt sie die alte.
@@ -43,7 +46,7 @@ export async function confirmLogout(appId: string, userId: string | null | undef
   const n = await countOnDevice(appId, userId);
   if (n === 0) return true;
   return window.confirm(
-    `Auf diesem Gerät ${n === 1 ? 'liegt noch 1 Eintrag, der' : `liegen noch ${n} Einträge, die`} nicht auf dem Server ${n === 1 ? 'ist' : 'sind'} (wartend oder angefangen).\n\n` +
-      'Sie bleiben hier gespeichert, werden aber erst gesendet, wenn du dich auf diesem Gerät wieder mit diesem Konto anmeldest.\n\nTrotzdem abmelden?',
+    $t('rahmen.lib.logoutGuard.aufDiesemGeraetNicht', { w: n === 1 ? $t('rahmen.lib.logoutGuard.liegtNoch1Eintrag') : $t('rahmen.lib.logoutGuard.liegenNochEintraegeDie', { n }), w2: n === 1 ? $t('rahmen.lib.logoutGuard.ist') : $t('rahmen.lib.logoutGuard.sind') }) +
+      $t('rahmen.lib.logoutGuard.sieBleibenHierGespeichert'),
   );
 }

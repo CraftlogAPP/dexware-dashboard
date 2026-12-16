@@ -14,6 +14,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ortsTeile, rpcFehlt, uhrzeit, wochentag } from './heuteNachtDaten';
 import { ART_NAME } from './wetterGuide';
+import { $t, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export interface Mitteilung {
   /** wetter_push.id (als Text — bigint kann als Zahl oder Text kommen) */
@@ -43,7 +45,7 @@ const text = (x: unknown): string | null => (typeof x === 'string' && x.trim() !
 
 /** Name der Art (Server-Wort bevorzugt, sonst das feste Wort aus G10, sonst „Mitteilung“) */
 export function artName(kart: string, vomServer?: string | null): string {
-  return text(vomServer) ?? ART_NAME[kart] ?? 'Mitteilung';
+  return text(vomServer) ?? ART_NAME[kart] ?? $t('wd.mitteilungenDaten.mitteilung');
 }
 
 /** Antwort des Servers → Liste (neueste zuerst, ohne Doppel); unbekannte Fassung oder kaputte Antwort → null. */
@@ -75,7 +77,7 @@ export function mitteilungenLesen(x: unknown): Mitteilung[] | null {
     });
   }
   // neueste zuerst (der Server sortiert schon — hier nur zur Sicherheit, bei gleicher Zeit die höhere id zuerst)
-  out.sort((a, b) => b.ms - a.ms || b.id.localeCompare(a.id, 'de', { numeric: true }));
+  out.sort((a, b) => b.ms - a.ms || b.id.localeCompare(a.id, $gebiet('de'), { numeric: true }));
   return out.slice(0, MAX_MITTEILUNGEN);
 }
 
@@ -167,7 +169,7 @@ export function eintragZeit(ms: number, jetzt: number, tz: string): string {
 /** Volle Zeit in der Detailansicht: „Do, 26.11.2026, 06:38 Uhr“ */
 export function vollZeit(ms: number, tz: string): string {
   const p = ortsTeile(ms, tz);
-  return `${wochentag(ms, tz)}, ${zwei(p.t)}.${zwei(p.mo)}.${p.j}, ${uhrzeit(ms, tz)} Uhr`;
+  return $t('wd.mitteilungenDaten.uhr', { wochentag: wochentag(ms, tz), zwei: zwei(p.t), zwei2: zwei(p.mo), j: p.j, uhrzeit: uhrzeit(ms, tz) });
 }
 
 // ---------------------------------------------------------------------------------------------- Symbol je Art
@@ -330,16 +332,16 @@ export function neuWeckerMerken(uid: string | null | undefined): void {
 // ---------------------------------------------------------------------------------------------- feste Texte
 
 /** Wo man die Mitteilungen ein- und ausschaltet (je Handy, Vertrag 7) — das Dashboard schaltet nichts (G8). */
-export const EINSTELLEN_HINWEIS = 'Ein- und ausschalten je Handy: WinterDex-App → Einstellungen → Mitteilungen einstellen.';
+export const EINSTELLEN_HINWEIS = $t('wd.mitteilungenDaten.einUndAusschaltenJe');
 /** Leere Liste mit Pro (bzw. Pro-Stand unklar — nie zu Unrecht „Pro“ zeigen) */
-export const LEER_PRO = 'Noch keine Mitteilungen in den letzten 30 Tagen.';
+export const LEER_PRO = $t('wd.mitteilungenDaten.nochKeineMitteilungenIn');
 /** Leere Liste ohne Pro: ruhig, ohne Kauf-Knopf */
-export const LEER_FREE = 'Hier erscheinen Glätte-Frühwarnung und Wetter-Hinweise (WinterDex Pro).';
+export const LEER_FREE = $t('wd.mitteilungenDaten.hierErscheinenGlaetteFruehwarnun');
 /** Text bei leerer Liste: nur bei SICHER kein Pro (false) der Pro-Hinweis */
 export function leerText(pro: boolean | null | undefined): string {
   return pro === false ? LEER_FREE : LEER_PRO;
 }
-export const SEITE_TEXT = 'Dieselben Mitteilungen wie am Handy – hier immer mit vollem Text. Gezeigt werden die letzten 30 Tage, ein Klick öffnet die Mitteilung.';
+export const SEITE_TEXT = $t('wd.mitteilungenDaten.dieselbenMitteilungenWieAm');
 
 /**
  * Kurz erklärt — Onboarding-Schritt „Wetter-Guide & Mitteilungen“ (neue Betriebe im Browser) und einmaliger Hinweis
@@ -362,51 +364,51 @@ export interface ErklaerPunkt {
 export const ERKLAER_PUNKTE: ReadonlyArray<ErklaerPunkt> = [
   {
     art: 'karte',
-    titel: 'Heute Nacht',
-    text: 'Die Karte auf der Übersicht zeigt, wie die Nacht für deine Objekte wird: ab wann Glätte oder Schnee möglich ist und welche Objekte betroffen sind – sobald sie einen Standort haben.',
+    titel: $t('wd.mitteilungenDaten.heuteNacht'),
+    text: $t('wd.mitteilungenDaten.dieKarteAufDer'),
   },
   {
     art: 'glocke',
-    titel: 'Glocke oben rechts',
-    text: 'Dort stehen die Mitteilungen der letzten 30 Tage mit vollem Text. Ein Klick öffnet die Mitteilung.',
+    titel: $t('wd.mitteilungenDaten.glockeObenRechts'),
+    text: $t('wd.mitteilungenDaten.dortStehenDieMitteilungen'),
   },
   {
     art: 'handy',
-    titel: 'Mitteilungen aufs Handy',
-    text: 'Welche Mitteilungen dein Handy bekommt – etwa die Glätte-Frühwarnung –, stellst du in der WinterDex-App ein: Einstellungen → Mitteilungen einstellen.',
+    titel: $t('wd.mitteilungenDaten.mitteilungenAufsHandy'),
+    text: $t('wd.mitteilungenDaten.welcheMitteilungenDeinHandy'),
   },
 ];
 /** Pflicht-Hinweis zum Schnee-Wecker (G) */
-export const WECKER_HINWEIS = 'Der Schnee-Wecker ersetzt keinen eigenen Wecker.';
+export const WECKER_HINWEIS = $t('wd.mitteilungenDaten.derSchneeWeckerErsetzt');
 /** Schnee-Wecker (Pro) — wortgleich mit der App (NEU_0715_WECKER), dazu der Pflicht-Hinweis */
 export const WECKER_PUNKT: ErklaerPunkt = {
   art: 'wecker',
-  titel: 'Schnee-Wecker',
-  text: `Weckt dich, wenn bei deinen Objekten Schnee kommt – 1 Stunde vorher oder wenn er einsetzt. ${WECKER_HINWEIS}`,
+  titel: $t('wd.mitteilungenDaten.schneeWecker'),
+  text: $t('wd.mitteilungenDaten.wecktDichWennBei', { WECKER_HINWEIS }),
   pro: true,
 };
 /** Dieselben Punkte im Außendienst — gleiche Titel, Texte passend zur Handy-Ansicht im Browser */
 export const ERKLAER_PUNKTE_AUSSENDIENST: ReadonlyArray<ErklaerPunkt> = [
   {
     art: 'karte',
-    titel: 'Heute Nacht',
-    text: 'Die Karte über deinen Objekten zeigt, wie die Nacht wird: ab wann Glätte oder Schnee möglich ist und welche Objekte betroffen sind. Antippen klappt sie auf.',
+    titel: $t('wd.mitteilungenDaten.heuteNacht'),
+    text: $t('wd.mitteilungenDaten.dieKarteUeberDeinen'),
   },
   {
     art: 'glocke',
-    titel: 'Glocke oben rechts',
-    text: 'Dort stehen die Mitteilungen der letzten 30 Tage mit vollem Text. Antippen öffnet die Mitteilung.',
+    titel: $t('wd.mitteilungenDaten.glockeObenRechts'),
+    text: $t('wd.mitteilungenDaten.dortStehenDieMitteilungen2'),
   },
   {
     art: 'handy',
-    titel: 'Mitteilungen aufs Handy',
-    text: 'Mitteilungen direkt aufs Handy – etwa die Glätte-Frühwarnung – kommen über die WinterDex-App: Einstellungen → Mitteilungen einstellen. Hier im Browser stehen sie unter der Glocke.',
+    titel: $t('wd.mitteilungenDaten.mitteilungenAufsHandy'),
+    text: $t('wd.mitteilungenDaten.mitteilungenDirektAufsHandy'),
   },
 ];
 /** Schnee-Wecker im Außendienst: weckt nur die App, nicht der Browser */
 export const WECKER_PUNKT_AUSSENDIENST: ErklaerPunkt = {
   ...WECKER_PUNKT,
-  text: `In der WinterDex-App: weckt dich, wenn bei deinen Objekten Schnee kommt – 1 Stunde vorher oder wenn er einsetzt. ${WECKER_HINWEIS}`,
+  text: $t('wd.mitteilungenDaten.inDerWinterdexApp', { WECKER_HINWEIS }),
 };
 /** Punkte für Onboarding-Schritt und Hinweis „Neu“; den Schnee-Wecker nur, wenn er am Server freigegeben ist */
 export function erklaerPunkte(wecker: boolean, ort: ErklaerOrt = 'dashboard'): ReadonlyArray<ErklaerPunkt> {
@@ -418,4 +420,4 @@ export function weckerFrei(liveArten: readonly string[] | null | undefined): boo
   return Array.isArray(liveArten) && liveArten.includes('K10');
 }
 /** Pro-Hinweis ohne Kauf-Druck (Inhaber im Onboarding; Hinweis „Neu“ nur bei sicher kein Pro) */
-export const PRO_HINWEIS = 'Mitteilungen aufs Handy gibt es mit WinterDex Pro.';
+export const PRO_HINWEIS = $t('wd.mitteilungenDaten.mitteilungenAufsHandyGibt');

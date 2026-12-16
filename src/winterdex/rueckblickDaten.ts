@@ -17,6 +17,8 @@ import {
   type RbMonat,
   type Rueckblick,
 } from './monatsRueckblick';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 const SEITE = 1000;
 
@@ -33,7 +35,7 @@ export function monatAusAdresse(s: string | null, jetzt: RbMonat): RbMonat | nul
 async function alleZeilen<T>(sb: SupabaseClient, tabelle: 'operation' | 'route_run', spalten: string, org: string, von: number, bis: number): Promise<T[]> {
   const out: T[] = [];
   for (let from = 0, seite = 0; ; seite++) {
-    if (seite >= 200) throw new Error('Zu viele Einträge für den Monatsrückblick.');
+    if (seite >= 200) throw new Error($t('wd.rueckblickDaten.zuVieleEintraegeFuer'));
     const { data, error } = await sb
       .from(tabelle)
       .select(spalten)
@@ -80,14 +82,14 @@ export async function rueckblickPng(r: Rueckblick, opts: { wir?: boolean } = {})
     bild.decoding = 'async';
     await new Promise<void>((ok, fehler) => {
       bild.onload = () => ok();
-      bild.onerror = () => fehler(new Error('Bild konnte nicht erstellt werden.'));
+      bild.onerror = () => fehler(new Error($t('wd.rueckblickDaten.bildKonnteNichtErstellt')));
       bild.src = url;
     });
     const c = document.createElement('canvas');
     c.width = RB_BREITE;
     c.height = RB_HOEHE;
     const ctx = c.getContext('2d');
-    if (!ctx) throw new Error('Bild konnte nicht erstellt werden.');
+    if (!ctx) throw new Error($t('wd.rueckblickDaten.bildKonnteNichtErstellt'));
     ctx.drawImage(bild, 0, 0, RB_BREITE, RB_HOEHE);
     return await new Promise<Blob>((ok, fehler) => c.toBlob((b) => (b ? ok(b) : fehler(new Error('Bild konnte nicht erstellt werden.'))), 'image/png'));
   } finally {

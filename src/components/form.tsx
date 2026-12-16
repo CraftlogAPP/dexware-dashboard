@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 /**
  * Generische Formular-Infrastruktur für die Bearbeiten-Funktionen:
@@ -61,7 +63,7 @@ export function Modal({
   }
 
   function requestClose() {
-    if (hasChanges() && !window.confirm('Ungespeicherte Eingaben verwerfen?')) return;
+    if (hasChanges() && !window.confirm($t('rahmen.components.form.ungespeicherteEingabenVerwerfen'))) return;
     onClose();
   }
 
@@ -121,7 +123,7 @@ export function Modal({
       >
         <div className="modal-head">
           <h3 id={titleId}>{title}</h3>
-          <button type="button" className="btn ghost small" onClick={onClose} aria-label="Schließen">
+          <button type="button" className="btn ghost small" onClick={onClose} aria-label={$t('rahmen.components.form.schliessen')}>
             <X className="i" aria-hidden />
           </button>
         </div>
@@ -150,7 +152,7 @@ export function FormDialog({
   title,
   fields,
   initial = {},
-  submitLabel = 'Speichern',
+  submitLabel = $t('rahmen.components.form.speichern'),
   onClose,
   onSave,
   ableiten,
@@ -204,7 +206,7 @@ export function FormDialog({
       const val = values[f.key];
       if (f.showIf && !f.showIf(values)) continue;
       if (f.required && typeof val === 'string' && !val.trim()) {
-        setError(`Bitte „${f.label}" ausfüllen.`);
+        setError($t('rahmen.components.form.bitteAusfuellen', { label: f.label }));
         return;
       }
     }
@@ -230,10 +232,10 @@ export function FormDialog({
           ))}
         <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
           <button type="button" className="btn ghost" onClick={onClose} disabled={busy}>
-            Abbrechen
+            {$t('rahmen.components.form.abbrechen')}
           </button>
           <button type="submit" className="btn" disabled={busy}>
-            {busy ? 'Speichern…' : submitLabel}
+            {busy ? $t('rahmen.components.form.speichern2') : submitLabel}
           </button>
         </div>
       </form>
@@ -274,7 +276,7 @@ function FieldInput({
       {kind === 'select' ? (
         <select value={str} required={def.required} onChange={(e) => onChange(e.target.value)}>
           {!def.required && <option value="">—</option>}
-          {def.required && str === '' && <option value="">Bitte wählen…</option>}
+          {def.required && str === '' && <option value="">{$t('rahmen.components.form.bitteWaehlen')}</option>}
           {(def.options ?? []).map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}

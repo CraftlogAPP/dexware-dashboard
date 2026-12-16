@@ -12,6 +12,7 @@
 //   [6] Quelltext-Wächter (Karte filtert, „Alle Mitteilungen ›“ nur auf der Übersicht, Seite behält den vollen Verlauf)
 //
 //   Aufruf:  node tests/wetter-guide-aktuell.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';

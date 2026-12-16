@@ -16,6 +16,8 @@
 import { ROUTE_COLORS, type LatLng } from './routes';
 import { fmtUhr, glatteLinie, spurStuecke, startEndeLabels, type FahrtDaten, type ZeitMarke } from './fahrtZeit';
 import { ergaenzteWege, type ErgaenzterWeg } from './lueckenWeg';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 // gleich wie FahrtKarte / aussendienst/Karte
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -204,7 +206,7 @@ export function besuchsZeiten(F: FahrtDaten, besuche: readonly [number, number][
     const y = fmtUhr(F.t[b], timeZone);
     return x === y ? x : `${x}–${y}`;
   });
-  return `${t.join(', ')}${besuche.length > 4 ? ' …' : ''} Uhr`;
+  return $t('wd.kartenBild.uhr', { join: t.join(', '), w: besuche.length > 4 ? ' …' : '' });
 }
 
 // ---------------------------------------------------------------- Beschriftung (reine Rechnung, ohne Browser getestet)
@@ -411,7 +413,7 @@ function ladeKachel(url: string, bis: number, laufend: Set<HTMLImageElement>): P
     img.crossOrigin = 'anonymous'; // sonst ist das Canvas gesperrt und lässt sich nicht als Bild speichern
     img.decoding = 'async';
     laufend.add(img);
-    const t = setTimeout(() => fehler(new Error('Zeitlimit')), Math.max(0, bis - Date.now()));
+    const t = setTimeout(() => fehler(new Error($t('wd.kartenBild.zeitlimit'))), Math.max(0, bis - Date.now()));
     img.onload = () => {
       clearTimeout(t);
       laufend.delete(img);
@@ -420,7 +422,7 @@ function ladeKachel(url: string, bis: number, laufend: Set<HTMLImageElement>): P
     img.onerror = () => {
       clearTimeout(t);
       laufend.delete(img);
-      fehler(new Error('Kachel lädt nicht'));
+      fehler(new Error($t('wd.kartenBild.kachelLaedtNicht')));
     };
     img.src = url;
   });
@@ -444,7 +446,7 @@ function zeichne(f: Fenster, bilder: HTMLImageElement[], inhalt: Inhalt, rahmen:
   canvas.width = f.w * s;
   canvas.height = f.h * s;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas nicht verfügbar');
+  if (!ctx) throw new Error($t('wd.kartenBild.canvasNichtVerfuegbar'));
   ctx.fillStyle = '#e8ecf1';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   f.kacheln.forEach((k, i) => ctx.drawImage(bilder[i], Math.round(k.dx), Math.round(k.dy), TILE, TILE));
@@ -633,7 +635,7 @@ function zeichne(f: Fenster, bilder: HTMLImageElement[], inhalt: Inhalt, rahmen:
     ctx.fillText(s.text, x0 + 4, y0 + 12);
   }
   const src = canvas.toDataURL('image/jpeg', qualitaet); // wirft bei gesperrtem Canvas (Kacheln ohne CORS)
-  if (!src.startsWith('data:image/')) throw new Error('kein Bild');
+  if (!src.startsWith('data:image/')) throw new Error($t('wd.kartenBild.keinBild'));
   return { src, w: f.w, h: f.h, buchstabe: f.buchstabe, zeiten: f.besuche ? besuchsZeiten(F, f.besuche, timeZone) : undefined, beschriftung: plan };
 }
 

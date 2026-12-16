@@ -20,6 +20,8 @@ import {
 import { ladePruefpaketStand, type PruefpaketWebKauf } from '../lib/pruefpaketStand';
 import { PaddleKasse, type GekauftInfo } from './PaddleKasse';
 import { useAsync } from './ui';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 const RECHNUNG_MAIL = 'mailto:support@dexware.app?subject=Pr%C3%BCf-Paket%20(Dexware%20Suite)%20auf%20Jahresrechnung';
 
@@ -38,21 +40,20 @@ export function KaufwegApp({ app, offer, pruefApp = false }: { app: AppConfig; o
   const pro = preisZeile(offer);
   return (
     <div className="card buy kaufweg">
-      <h3 style={{ marginTop: 0 }}>So schließt du ab</h3>
+      <h3 style={{ marginTop: 0 }}>{$t('rahmen.components.PruefpaketKaufweg.soSchliesstDuAb')}</h3>
       <p className="muted" style={{ marginTop: 4 }}>
-        In der <b>{app.name}-App</b> über Google Play: {pruefApp ? 'unter „Mehr“ die Kaufseite (Pro)' : 'die Kaufseite (Pro)'} öffnen und den Tarif wählen. Das Abo gilt danach auch
-        hier im Browser — mit demselben Konto.
+        {$t('rahmen.components.PruefpaketKaufweg.inDer')}<b>{app.name}{$t('rahmen.components.PruefpaketKaufweg.app')}</b>{$t('rahmen.components.PruefpaketKaufweg.ueberGooglePlay')}{pruefApp ? $t('rahmen.components.PruefpaketKaufweg.unterMehrDieKaufseite') : $t('rahmen.components.PruefpaketKaufweg.dieKaufseitePro')}{$t('rahmen.components.PruefpaketKaufweg.oeffnenUndDenTarif')}
       </p>
       <ul className="kaufweg-tarife">
         <li>
-          <b>{app.name} Pro</b>
-          <span className="muted small">{pro ?? 'Preise in der App'}</span>
+          <b>{app.name}{$t('rahmen.components.PruefpaketKaufweg.pro')}</b>
+          <span className="muted small">{pro ?? $t('rahmen.components.PruefpaketKaufweg.preiseInDerApp')}</span>
         </li>
         {pruefApp && (
           <li>
-            <b>Prüf-Paket (Dexware Suite)</b>
+            <b>{$t('rahmen.components.PruefpaketKaufweg.pruefPaketDexwareSuite')}</b>
             <span className="muted small">
-              {PRUEFPAKET_PREISE.jahr} / Jahr · {PRUEFPAKET_PREISE.monat} / Monat — alle {SUITE_APPS.length} Prüf-Apps
+              {$tj('rahmen.components.PruefpaketKaufweg.jahrMonatAllePruef', { jahr: PRUEFPAKET_PREISE.jahr, monat: PRUEFPAKET_PREISE.monat, length: SUITE_APPS.length })}
             </span>
           </li>
         )}
@@ -60,20 +61,20 @@ export function KaufwegApp({ app, offer, pruefApp = false }: { app: AppConfig; o
       <div className="row kaufweg-knoepfe">
         {play && (
           <a className="btn" href={play} target="_blank" rel="noreferrer">
-            <Smartphone className="i" aria-hidden /> {app.name} bei Google Play <ExternalLink className="i" aria-hidden />
+            <Smartphone className="i" aria-hidden />{$tj('rahmen.components.PruefpaketKaufweg.beiGooglePlay', { name: app.name })}<ExternalLink className="i" aria-hidden />
           </a>
         )}
         {pruefApp && (
           <a className="btn ghost" href={RECHNUNG_MAIL}>
-            <Mail className="i" aria-hidden /> Auf Rechnung anfragen
+            <Mail className="i" aria-hidden />{$t('rahmen.components.PruefpaketKaufweg.aufRechnungAnfragen')}
           </a>
         )}
       </div>
       {pruefApp && (
         <p className="muted small" style={{ marginBottom: 0 }}>
-          Auf Rechnung: Jahresrechnung direkt von Dexware für Betriebe und Gemeinden ({PRUEFPAKET_PREISE.jahr} Endbetrag) —{' '}
+          {$tj('rahmen.components.PruefpaketKaufweg.aufRechnungJahresrechnungDirekt', { jahr: PRUEFPAKET_PREISE.jahr, w: ' ' })}
           <a href="https://dexware.app/#preis" target="_blank" rel="noreferrer">
-            Details auf dexware.app
+            {$t('rahmen.components.PruefpaketKaufweg.detailsAufDexwareApp')}
           </a>
           .
         </p>
@@ -122,7 +123,7 @@ export function PruefpaketKaufweg({
       {konf && e?.zeigen && onGekauft && (
         <PaddleKasse
           appName={app.name}
-          gruppe={`Prüf-Paket (Dexware Suite): alle ${n} Prüf-Apps`}
+          gruppe={$t('rahmen.components.PruefpaketKaufweg.pruefPaketDexwareSuite2', { n })}
           lead={suiteAppNamen()}
           plaene={PRUEFPAKET_PLAENE}
           konf={konf}
@@ -130,13 +131,12 @@ export function PruefpaketKaufweg({
           email={email}
           onGekauft={onGekauft}
           berechtigung={PRUEFPAKET_BERECHTIGUNG}
-          produkt="Das Prüf-Paket (Dexware Suite)"
-          okText={`Das Prüf-Paket ist freigeschaltet — in allen ${n} Prüf-Apps mit deinem Konto ${email}, im Browser und in den Apps (dort die App einmal neu öffnen).`}
+          produkt={$t('rahmen.components.PruefpaketKaufweg.dasPruefPaketDexware')}
+          okText={$t('rahmen.components.PruefpaketKaufweg.dasPruefPaketIst', { n, email })}
           intro={
             <>
-              Ohne App-Store — zum Beispiel am iPhone. Das Prüf-Paket gilt für dein Konto <b>{email}</b> in allen {n}{' '}
-              Prüf-Apps (überall dieselbe E-Mail-Adresse), im Browser und in den Apps. Ein {app.name}-Pro-Abo brauchst du
-              daneben nicht.
+              {$t('rahmen.components.PruefpaketKaufweg.ohneAppStoreZum')}<b>{email}</b>{$t('rahmen.components.PruefpaketKaufweg.inAllen')}{n}{' '}
+              {$tj('rahmen.components.PruefpaketKaufweg.pruefAppsUeberallDieselbe', { name: app.name })}
             </>
           }
         />
@@ -151,17 +151,16 @@ export function PruefpaketKaufweg({
 export function PruefpaketWebHinweis({ kauf }: { kauf: PruefpaketWebKauf }) {
   return (
     <div className="info-box">
-      Dein Prüf-Paket (Dexware Suite) hast du <b>im Browser</b> gekauft (Zahlungspartner Paddle)
+      {$t('rahmen.components.PruefpaketKaufweg.deinPruefPaketDexware')}<b>{$t('rahmen.components.PruefpaketKaufweg.imBrowser')}</b>{$t('rahmen.components.PruefpaketKaufweg.gekauftZahlungspartnerPaddle')}
       {kauf.bis && (
         <>
           {' '}
-          — {kauf.gekuendigt ? 'gekündigt, läuft aus am' : 'gilt bis'} <b>{fmtAboDatum(kauf.bis)}</b>
-          {kauf.gekuendigt ? '' : ' und verlängert sich automatisch'}
+          — {kauf.gekuendigt ? $t('rahmen.components.PruefpaketKaufweg.gekuendigtLaeuftAusAm') : $t('rahmen.components.PruefpaketKaufweg.giltBis')} <b>{fmtAboDatum(kauf.bis)}</b>
+          {kauf.gekuendigt ? '' : $t('rahmen.components.PruefpaketKaufweg.undVerlaengertSichAutomatisch')}
         </>
       )}
-      . Es schaltet Pro in allen {SUITE_APPS.length} Prüf-Apps frei. Verwalten und kündigen: unten bei Paddle oder über den Link
-      in der Kaufbestätigung.
-      {kauf.sandbox && <span className="badge amber" style={{ marginLeft: 8 }}>Sandbox-/Testkauf</span>}
+      {$tj('rahmen.components.PruefpaketKaufweg.esSchaltetProIn', { length: SUITE_APPS.length })}
+      {kauf.sandbox && <span className="badge amber" style={{ marginLeft: 8 }}>{$t('rahmen.components.PruefpaketKaufweg.sandboxTestkauf')}</span>}
     </div>
   );
 }

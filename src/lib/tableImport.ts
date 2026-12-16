@@ -4,6 +4,8 @@
 // Reine Logik ohne React. Der Leser (Tabelle aus Datei/Einfügen) stammt unverändert aus dem WinterDex-Import.
 
 import { decodeCsv, norm, parseCsv } from '../installateurdex/importer';
+import { $t, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 export const MAX_BYTES = 5 * 1024 * 1024;
 export const MAX_ROWS = 2000;
@@ -14,7 +16,7 @@ const MAX_COLS = 60;
  * Eine Liste mit 2.000 Zeilen hat meist 1–3 MB XML.
  */
 const MAX_XML_BYTES = 40 * 1024 * 1024;
-const TOO_BIG_XLSX = 'Die Excel-Datei ist zu groß — bitte die Liste aufteilen.';
+const TOO_BIG_XLSX = $t('rahmen.lib.tableImport.dieExcelDateiIst');
 
 // ---------------------------------------------------------------------------
 // Liste lesen
@@ -36,24 +38,24 @@ export interface Table {
 }
 
 const OLD_XLS =
-  'Das ist das alte Excel-Format (.xls). Bitte die Datei in Excel mit „Speichern unter“ als .xlsx oder als CSV speichern — oder die Tabelle kopieren und unten einfügen.';
+  $t('rahmen.lib.tableImport.dasIstDasAlte');
 const UNREADABLE =
-  'Die Datei lässt sich nicht lesen. Bitte in Excel als .xlsx oder CSV speichern — oder die Tabelle kopieren und unten einfügen.';
-const NO_DATA = 'In der Liste stehen keine Daten.';
-const TOO_MANY = `Die Liste hat mehr als ${MAX_ROWS.toLocaleString('de-DE')} Zeilen — bitte in mehrere Dateien aufteilen.`;
+  $t('rahmen.lib.tableImport.dieDateiLaesstSich');
+const NO_DATA = $t('rahmen.lib.tableImport.inDerListeStehen');
+const TOO_MANY = $t('rahmen.lib.tableImport.dieListeHatMehr', { toLocaleString: MAX_ROWS.toLocaleString($gebiet('de-DE')) });
 
 /** `sheet`: Excel-Blatt (Index unter den sichtbaren Blättern), Standard das erste */
 export async function readImportFile(file: Blob & { name: string }, sheet = 0): Promise<Table> {
-  if (file.size > MAX_BYTES) throw new Error('Die Datei ist größer als 5 MB — bitte die Liste aufteilen.');
+  if (file.size > MAX_BYTES) throw new Error($t('rahmen.lib.tableImport.dieDateiIstGroesser'));
   return tableFromBytes(new Uint8Array(await file.arrayBuffer()), file.name, sheet);
 }
 
 export async function tableFromBytes(buf: Uint8Array<ArrayBuffer>, fileName: string, sheet = 0): Promise<Table> {
-  if (buf.byteLength > MAX_BYTES) throw new Error('Die Datei ist größer als 5 MB — bitte die Liste aufteilen.');
+  if (buf.byteLength > MAX_BYTES) throw new Error($t('rahmen.lib.tableImport.dieDateiIstGroesser'));
   const ext = (/\.([a-z0-9]+)$/i.exec(fileName)?.[1] ?? '').toLowerCase();
   const sig = (...b: number[]) => b.every((v, i) => buf[i] === v);
   if (sig(0x50, 0x4b, 0x03, 0x04)) {
-    if (ext === 'ods') throw new Error('Das ist eine OpenOffice-/LibreOffice-Tabelle (.ods). ' + UNREADABLE);
+    if (ext === 'ods') throw new Error($t('rahmen.lib.tableImport.dasIstEineOpenoffice') + UNREADABLE);
     return checkTable(await readXlsx(buf, sheet));
   }
   if (sig(0xd0, 0xcf, 0x11, 0xe0)) throw new Error(OLD_XLS);
@@ -98,7 +100,7 @@ function numbered(records: string[][]): { rows: string[][]; lines: number[] } {
  * „Hauptplatz 1, 8200 Gleisdorf<Tab>…“ für eine Komma-Liste.
  */
 export function tableFromPaste(text: string): Table {
-  if (text.length > MAX_BYTES) throw new Error('Der eingefügte Text ist zu lang — bitte die Liste aufteilen.');
+  if (text.length > MAX_BYTES) throw new Error($t('rahmen.lib.tableImport.derEingefuegteTextIst'));
   const src = text.replace(/^﻿/, '');
   const firstLine = /^[^\r\n]*/.exec(src)?.[0] ?? '';
   const delimiter = !src.includes('\t') && firstLine.includes(';') ? ';' : '\t';
@@ -200,7 +202,7 @@ interface Budget {
 
 async function unzip(b: Uint8Array<ArrayBuffer>, e: ZipEntry, budget: Budget): Promise<Uint8Array> {
   const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
-  if (e.flags & 1) throw new Error('Die Datei ist mit einem Passwort geschützt. Bitte ohne Passwort speichern — oder die Tabelle kopieren und unten einfügen.');
+  if (e.flags & 1) throw new Error($t('rahmen.lib.tableImport.dieDateiIstMit'));
   if (e.offset + 30 > b.length || dv.getUint32(e.offset, true) !== 0x04034b50) throw new Error(UNREADABLE);
   const start = e.offset + 30 + dv.getUint16(e.offset + 26, true) + dv.getUint16(e.offset + 28, true);
   const data = b.subarray(start, start + e.compSize);
@@ -211,7 +213,7 @@ async function unzip(b: Uint8Array<ArrayBuffer>, e: ZipEntry, budget: Budget): P
   }
   if (e.method !== 8) throw new Error(UNREADABLE);
   if (typeof DecompressionStream === 'undefined') {
-    throw new Error('Dieser Browser kann Excel-Dateien nicht öffnen. Bitte die Liste als CSV speichern — oder die Tabelle kopieren und unten einfügen.');
+    throw new Error($t('rahmen.lib.tableImport.dieserBrowserKannExcel'));
   }
   const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
   const parts: Uint8Array[] = [];
@@ -298,7 +300,7 @@ export async function readXlsx(buf: Uint8Array<ArrayBuffer>, sheet = 0): Promise
   const wbPath = [...rootRels.values()].find((r) => /\/officeDocument$/.test(r.type))?.target ?? 'xl/workbook.xml';
   const wb = await load(wbPath);
   if (!wb) {
-    throw new Error(zip.has('content.xml') ? 'Das ist eine OpenOffice-/LibreOffice-Tabelle. ' + UNREADABLE : UNREADABLE);
+    throw new Error(zip.has('content.xml') ? $t('rahmen.lib.tableImport.dasIstEineOpenoffice2') + UNREADABLE : UNREADABLE);
   }
   const wbDir = dirOf(wbPath);
   const rels = readRels(await load(`${wbDir}_rels/${wbPath.slice(wbDir.length)}.rels`), wbDir);
@@ -308,7 +310,7 @@ export async function readXlsx(buf: Uint8Array<ArrayBuffer>, sheet = 0): Promise
     .filter((s) => !s.rel || /\/worksheet$/.test(s.rel.type));
   const visible = sheets.filter((s) => !/hidden/i.test(s.el.getAttribute('state') ?? ''));
   const first = visible[sheet] ?? visible[0] ?? sheets[0];
-  if (!first) throw new Error('In der Excel-Datei ist kein Tabellenblatt.');
+  if (!first) throw new Error($t('rahmen.lib.tableImport.inDerExcelDatei'));
   const sheetDoc = await load(first.rel?.target ?? `${wbDir}worksheets/sheet1.xml`);
   if (!sheetDoc) throw new Error(UNREADABLE);
 

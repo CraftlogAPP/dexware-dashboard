@@ -29,6 +29,8 @@ import {
   vorlageLesen,
   type BueroStrasse,
 } from '../tourEditor/tourBau';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 // gleich wie aussendienst/Karte.tsx und FahrtKarte.tsx
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -88,7 +90,7 @@ export function TourEditor() {
       fetchRoutes(client).catch(() => [] as Route[]),
       id ? fetchRoute(client, id) : Promise.resolve(null),
     ]);
-    if (id && !route) throw new Error('Diese Straßen-Tour wurde nicht gefunden.');
+    if (id && !route) throw new Error($t('wd.pages.TourEditor.dieseStrassenTourWurde'));
     return {
       route,
       objektPunkte: objekte.filter((p) => p.lat != null && p.lng != null).map((p) => [p.lat!, p.lng!] as LL),
@@ -99,7 +101,7 @@ export function TourEditor() {
   if (!isOwnerOrAdmin(org?.role)) {
     return (
       <div className="card empty">
-        Straßen-Touren anlegen und ändern können Inhaber und Verwalter des Betriebs. <Link to="../strecken">Zurück zu den Fahrten</Link>
+        {$t('wd.pages.TourEditor.strassenTourenAnlegenUnd')}<Link to="../strecken">{$t('wd.pages.TourEditor.zurueckZuDenFahrten')}</Link>
       </div>
     );
   }
@@ -145,17 +147,17 @@ export function TourEditor() {
 
 function fehlerText(e: unknown): string {
   const msg = typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e);
-  if (/row-level security|permission denied/i.test(msg)) return 'Straßen-Touren anlegen und ändern können nur Inhaber und Verwalter des Betriebs.';
+  if (/row-level security|permission denied/i.test(msg)) return $t('wd.pages.TourEditor.strassenTourenAnlegenUnd2');
   if (istGratisGrenze(e)) {
     return /Straßen je Tour/.test(msg)
       ? `${tourStrassenGrenzeText(TOUR_GRATIS_MAX_STRASSEN ?? 3)} ${PRO_HOW}`
-      : `Im Gratis-Paket ist 1 aktive Straßen-Tour möglich. ${PRO_HOW}`;
+      : $t('wd.pages.TourEditor.imGratisPaketIst', { PRO_HOW });
   }
   if (/failed to fetch|networkerror|load failed|network request failed|timeout/i.test(msg)) {
-    return 'Keine Verbindung zum Server. Die Zeichnung bleibt hier stehen — bitte gleich noch einmal auf „Speichern“ klicken.';
+    return $t('wd.pages.TourEditor.keineVerbindungZumServer');
   }
-  if (/abschnitte/i.test(msg)) return `Die Straßen wurden nicht angenommen: ${msg.replace(/^.*route\.abschnitte:\s*/i, '')}`;
-  return `Nicht gespeichert: ${msg}`;
+  if (/abschnitte/i.test(msg)) return $t('wd.pages.TourEditor.dieStrassenWurdenNicht', { replace: msg.replace(/^.*route\.abschnitte:\s*/i, '') });
+  return $t('wd.pages.TourEditor.nichtGespeichert', { msg });
 }
 
 /** Die Zeichen-Seite selbst — Laden/Speichern kommen von außen (Dashboard bzw. Beispieldaten im Dev-Server). */
@@ -286,13 +288,13 @@ export function TourZeichnen({
   const fertigJetzt = useCallback(() => {
     const t = teileRef.current;
     if (t.length < 2) {
-      setHinweis('Für eine Straße mindestens Anfang und Ende anklicken.');
+      setHinweis($t('wd.pages.TourEditor.fuerEineStrasseMindestens'));
       return;
     }
     const punkte = linieAus(t);
     const m = streckeM(punkte);
     if (punkte.length < 2 || m < STRASSE_MIN_M) {
-      setHinweis(`Die Straße ist kürzer als ${STRASSE_MIN_M} m — bitte das Ende weiter weg anklicken.`);
+      setHinweis($t('wd.pages.TourEditor.dieStrasseIstKuerzer', { STRASSE_MIN_M }));
       return;
     }
     const meter = new Map<string, number>();
@@ -492,7 +494,7 @@ export function TourZeichnen({
   async function speichern() {
     setFehler(null);
     if (teile.length) {
-      setFehler('Erst die Straße fertig zeichnen („Straße fertig“ bzw. Enter) oder verwerfen (Esc).');
+      setFehler($t('wd.pages.TourEditor.erstDieStrasseFertig'));
       return;
     }
     const f = tourFehler(name, strassen);
@@ -523,73 +525,71 @@ export function TourZeichnen({
   }
 
   const netzText = !einrasten
-    ? 'Einrasten aus: Punkte werden gerade verbunden.'
+    ? $t('wd.pages.TourEditor.einrastenAusPunkteWerden')
     : lader.zustand === 'gestoert'
-      ? 'Straßennetz gerade nicht erreichbar — Punkte werden gerade verbunden. In einer halben Minute wird es erneut versucht.'
+      ? $t('wd.pages.TourEditor.strassennetzGeradeNichtErreichba')
       : lader.zustand === 'laedt'
-        ? 'Straßennetz wird geladen …'
+        ? $t('wd.pages.TourEditor.strassennetzWirdGeladen')
         : !zoomOk
-          ? 'Zum Einrasten an Straßen näher heranzoomen.'
+          ? $t('wd.pages.TourEditor.zumEinrastenAnStrassen')
           : null;
 
   return (
     <>
       <p className="small" style={{ marginBottom: 4 }}>
-        {route ? <Link to={`../strecken/${route.id}`}>← Zurück zur Straßen-Tour</Link> : <Link to="../strecken">← Alle Fahrten</Link>}
+        {route ? <Link to={`../strecken/${route.id}`}>{$t('wd.pages.TourEditor.zurueckZurStrassenTour')}</Link> : <Link to="../strecken">{$t('wd.pages.TourEditor.alleFahrten')}</Link>}
       </p>
-      <h1 style={{ marginBottom: 4 }}>{route ? 'Straßen-Tour bearbeiten' : 'Neue Straßen-Tour'}</h1>
+      <h1 style={{ marginBottom: 4 }}>{route ? $t('wd.pages.TourEditor.strassenTourBearbeiten') : $t('wd.pages.TourEditor.neueStrassenTour')}</h1>
       <p className="muted" style={{ marginTop: 0 }}>
-        Auf der Karte an den <b>Anfang</b> einer Straße klicken, dann an ihr <b>Ende</b> — die Linie folgt der Straße. Bei Abzweigungen
-        einen Punkt dazwischen setzen. <b>„Straße fertig“</b> (Enter) schließt sie ab, dann kommt die nächste. Die Reihenfolge ist die
-        Fahr-Reihenfolge; die Fahrt zwischen den Straßen ist Anfahrt und zählt nicht.
+        {$t('wd.pages.TourEditor.aufDerKarteAn')}<b>{$t('wd.pages.TourEditor.anfang')}</b>{$t('wd.pages.TourEditor.einerStrasseKlickenDann')}<b>{$t('wd.pages.TourEditor.ende')}</b>{$t('wd.pages.TourEditor.dieLinieFolgtDer')}<b>{$t('wd.pages.TourEditor.strasseFertig')}</b>{$t('wd.pages.TourEditor.enterSchliesstSieAb')}
       </p>
       {keineFreieTour && (
         <div className="info-box" role="status">
-          Im Gratis-Paket ist 1 aktive Straßen-Tour möglich — der Betrieb hat schon eine. {PRO_HOW}
+          {$tj('wd.pages.TourEditor.imGratisPaketIst2', { PRO_HOW })}
         </div>
       )}
 
       <div className="te-layout">
         <div className="te-karte">
-          <div className="te-leiste" role="toolbar" aria-label="Straße zeichnen">
+          <div className="te-leiste" role="toolbar" aria-label={$t('wd.pages.TourEditor.strasseZeichnen')}>
             {teile.length ? (
               <>
                 <span className="te-status">
-                  <b>Straße {strassen.length + 1}</b> · {teile.length === 1 ? 'Anfang gesetzt — jetzt das Ende anklicken' : `${teile.length} Punkte · ${fmtDistance(neuLaenge)}`}
+                  <b>{$t('wd.pages.TourEditor.strasse')}{strassen.length + 1}</b> · {teile.length === 1 ? $t('wd.pages.TourEditor.anfangGesetztJetztDas') : $t('wd.pages.TourEditor.punkte', { length: teile.length, fmtDistance: fmtDistance(neuLaenge) })}
                 </span>
-                <button type="button" className="btn ghost small" onClick={zurueck} title="Letzten Punkt zurück (Rücktaste)">
-                  <Undo2 className="i" aria-hidden /> Zurück
+                <button type="button" className="btn ghost small" onClick={zurueck} title={$t('wd.pages.TourEditor.letztenPunktZurueckRuecktaste')}>
+                  <Undo2 className="i" aria-hidden />{$t('wd.pages.TourEditor.zurueck')}
                 </button>
-                <button type="button" className="btn small" onClick={fertig} disabled={teile.length < 2} title="Straße fertig (Enter)">
-                  <Check className="i" aria-hidden /> Straße fertig
+                <button type="button" className="btn small" onClick={fertig} disabled={teile.length < 2} title={$t('wd.pages.TourEditor.strasseFertigEnter')}>
+                  <Check className="i" aria-hidden />{$t('wd.pages.TourEditor.strasseFertig2')}
                 </button>
-                <button type="button" className="btn ghost small" onClick={verwerfen} title="Diese Straße verwerfen (Esc)">
-                  <X className="i" aria-hidden /> Verwerfen
+                <button type="button" className="btn ghost small" onClick={verwerfen} title={$t('wd.pages.TourEditor.dieseStrasseVerwerfenEsc')}>
+                  <X className="i" aria-hidden />{$t('wd.pages.TourEditor.verwerfen')}
                 </button>
               </>
             ) : (
               <span className="te-status">
-                {strassen.length ? `Klicke an den Anfang von Straße ${strassen.length + 1}.` : 'Klicke an den Anfang der ersten Straße.'}
+                {strassen.length ? $t('wd.pages.TourEditor.klickeAnDenAnfang', { w: strassen.length + 1 }) : $t('wd.pages.TourEditor.klickeAnDenAnfang2')}
               </span>
             )}
             <label className="te-einrasten">
-              <input type="checkbox" checked={einrasten} onChange={(e) => setEinrasten(e.target.checked)} /> An Straßen einrasten
+              <input type="checkbox" checked={einrasten} onChange={(e) => setEinrasten(e.target.checked)} />{$t('wd.pages.TourEditor.anStrassenEinrasten')}
             </label>
           </div>
-          <div ref={el} className="te-map" role="application" aria-label="Karte zum Zeichnen der Straßen" />
+          <div ref={el} className="te-map" role="application" aria-label={$t('wd.pages.TourEditor.karteZumZeichnenDer')} />
           <div className="small muted te-netz" role="status">
             {hinweis ? <span className="te-hinweis">{hinweis}</span> : netzText}
-            <span className="te-quelle">Straßen: © OpenStreetMap-Mitwirkende (ODbL)</span>
+            <span className="te-quelle">{$t('wd.pages.TourEditor.strassenOpenstreetmapMitwirkende')}</span>
           </div>
         </div>
 
         <aside className="card te-seite">
           <label className="field">
-            Name der Straßen-Tour
+            {$t('wd.pages.TourEditor.nameDerStrassenTour')}
             <input
               value={name}
               maxLength={TOUR_NAME_MAX}
-              placeholder="z. B. Ortskern Früh"
+              placeholder={$t('wd.pages.TourEditor.zBOrtskernFrueh')}
               onChange={(e) => {
                 setName(e.target.value);
                 setDirty(true);
@@ -597,11 +597,11 @@ export function TourZeichnen({
             />
           </label>
           <div className="te-kopf">
-            <b>{strassen.length ? strassenWort(strassen.length) : 'Straßen'}</b>
-            {strassen.length > 0 && <span className="muted small">{fmtDistance(laengeM)} ohne Anfahrt</span>}
+            <b>{strassen.length ? strassenWort(strassen.length) : $t('wd.pages.TourEditor.strassen')}</b>
+            {strassen.length > 0 && <span className="muted small">{fmtDistance(laengeM)}{$t('wd.pages.TourEditor.ohneAnfahrt')}</span>}
           </div>
           {strassen.length === 0 ? (
-            <p className="muted small">Noch keine Straße. Klicke auf der Karte an den Anfang der ersten Straße.</p>
+            <p className="muted small">{$t('wd.pages.TourEditor.nochKeineStrasseKlicke')}</p>
           ) : (
             <ol className="te-liste">
               {strassen.map((s, i) => (
@@ -611,15 +611,15 @@ export function TourZeichnen({
                   onMouseEnter={() => setAuswahl(s.key)}
                   onMouseLeave={() => setAuswahl((a) => (a === s.key ? null : a))}
                 >
-                  <button type="button" className="te-nr-knopf" onClick={() => zeigen(s)} title="Auf der Karte zeigen">
+                  <button type="button" className="te-nr-knopf" onClick={() => zeigen(s)} title={$t('wd.pages.TourEditor.aufDerKarteZeigen')}>
                     {i + 1}
                   </button>
                   <div className="te-name">
                     <input
                       value={s.name}
                       maxLength={TOUR_NAME_MAX}
-                      placeholder={`Straße ${i + 1}`}
-                      aria-label={`Name von Straße ${i + 1}`}
+                      placeholder={$t('wd.pages.TourEditor.strasse2', { w: i + 1 })}
+                      aria-label={$t('wd.pages.TourEditor.nameVonStrasse', { w: i + 1 })}
                       onFocus={() => setAuswahl(s.key)}
                       onChange={(e) => {
                         const v = e.target.value;
@@ -629,18 +629,18 @@ export function TourZeichnen({
                     <div className="te-unter">
                       <span className="small muted">{fmtDistance(streckeM(s.punkte))}</span>
                       <div className="te-knoepfe">
-                    <button type="button" className="btn ghost small" onClick={() => tauschen(i, i - 1)} disabled={i === 0} title="Nach vorne" aria-label="Nach vorne">
+                    <button type="button" className="btn ghost small" onClick={() => tauschen(i, i - 1)} disabled={i === 0} title={$t('wd.pages.TourEditor.nachVorne')} aria-label={$t('wd.pages.TourEditor.nachVorne')}>
                       <ArrowUp className="i" aria-hidden />
                     </button>
-                    <button type="button" className="btn ghost small" onClick={() => tauschen(i, i + 1)} disabled={i === strassen.length - 1} title="Nach hinten" aria-label="Nach hinten">
+                    <button type="button" className="btn ghost small" onClick={() => tauschen(i, i + 1)} disabled={i === strassen.length - 1} title={$t('wd.pages.TourEditor.nachHinten')} aria-label={$t('wd.pages.TourEditor.nachHinten')}>
                       <ArrowDown className="i" aria-hidden />
                     </button>
                     <button
                       type="button"
                       className="btn ghost small"
                       onClick={() => aendern((x) => x.map((y) => (y.key === s.key ? { ...y, punkte: y.punkte.slice().reverse(), orig: null } : y)))}
-                      title="Fahrtrichtung umdrehen"
-                      aria-label="Fahrtrichtung umdrehen"
+                      title={$t('wd.pages.TourEditor.fahrtrichtungUmdrehen')}
+                      aria-label={$t('wd.pages.TourEditor.fahrtrichtungUmdrehen')}
                     >
                       <ArrowLeftRight className="i" aria-hidden />
                     </button>
@@ -649,10 +649,10 @@ export function TourZeichnen({
                       className="btn ghost small"
                       style={{ color: 'var(--red)' }}
                       onClick={() => {
-                        if (window.confirm(`„${s.name.trim() || `Straße ${i + 1}`}“ aus der Tour entfernen?`)) aendern((x) => x.filter((y) => y.key !== s.key));
+                        if (window.confirm($t('wd.pages.TourEditor.ausDerTourEntfernen', { w: s.name.trim() || $t('wd.pages.TourEditor.strasse2', { w: i + 1 }) }))) aendern((x) => x.filter((y) => y.key !== s.key));
                       }}
-                      title="Entfernen"
-                      aria-label="Entfernen"
+                      title={$t('wd.pages.TourEditor.entfernen')}
+                      aria-label={$t('wd.pages.TourEditor.entfernen')}
                     >
                       <Trash2 className="i" aria-hidden />
                     </button>
@@ -671,16 +671,16 @@ export function TourZeichnen({
           {fehler && <div className="error-box">{fehler}</div>}
           <div className="row" style={{ marginTop: 12 }}>
             <button type="button" className="btn" onClick={speichern} disabled={saving || zuVieleStrassen || keineFreieTour || !strassen.length}>
-              {saving ? 'Wird gespeichert …' : 'Straßen-Tour speichern'}
+              {saving ? $t('wd.pages.TourEditor.wirdGespeichert') : $t('wd.pages.TourEditor.strassenTourSpeichern')}
             </button>
             <Link className="btn ghost" to={route ? `../strecken/${route.id}` : '../strecken'}>
-              Abbrechen
+              {$t('wd.pages.TourEditor.abbrechen')}
             </Link>
           </div>
           <p className="small muted" style={{ marginBottom: 0 }}>
             {route
-              ? 'Bisherige Fahrten und Nachweise bleiben unverändert — sie behalten die Linie von damals.'
-              : 'Gefahren wird die Tour in der App oder im Außendienst-Browser unter „Fahrten“.'}
+              ? $t('wd.pages.TourEditor.bisherigeFahrtenUndNachweise')
+              : $t('wd.pages.TourEditor.gefahrenWirdDieTour')}
           </p>
         </aside>
       </div>

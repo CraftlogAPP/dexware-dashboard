@@ -15,6 +15,8 @@ import {
 } from '../lib/aussenPaket';
 import type { KasseKonfig } from '../lib/paddleKasse';
 import { PaddleKasse, type GekauftInfo } from './PaddleKasse';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 const RECHNUNG_MAIL = 'mailto:support@dexware.app?subject=Au%C3%9Fenanlagen-Paket%20(SpielDex%20%2B%20BaumDex)%20auf%20Jahresrechnung';
 
@@ -38,7 +40,7 @@ export function AussenPaketKasse({
   return (
     <PaddleKasse
       appName="SpielDex"
-      gruppe="Außenanlagen-Paket: SpielDex + BaumDex"
+      gruppe={$t('rahmen.components.AussenPaketKaufweg.aussenanlagenPaketSpieldexBaumde')}
       lead=""
       gruppen={AUSSEN_GRUPPEN}
       plaene={AUSSEN_PLAENE}
@@ -48,14 +50,12 @@ export function AussenPaketKasse({
       onGekauft={onGekauft}
       berechtigung={AUSSEN_BERECHTIGUNG}
       berechtigungFuer={aussenBerechtigungFuer}
-      produkt="Das Außenanlagen-Paket (SpielDex + BaumDex)"
-      okText={`Das Außenanlagen-Paket ist freigeschaltet — SpielDex und BaumDex mit deinem Konto ${email}, im Browser und in den Apps (dort die App einmal neu öffnen). In BaumDex meldest du dich mit derselben E-Mail-Adresse an.`}
+      produkt={$t('rahmen.components.AussenPaketKaufweg.dasAussenanlagenPaketSpieldex')}
+      okText={$t('rahmen.components.AussenPaketKaufweg.dasAussenanlagenPaketIst', { email })}
       intro={
         <>
-          Ein Abo für Spielplatz-Kontrollen und Baumkontrollen: SpielDex Pro und BaumDex für dein Konto <b>{email}</b> —
-          in beiden Apps mit derselben E-Mail-Adresse, im Browser und in den Apps. Einzeln kosten beide zusammen{' '}
-          {AUSSEN_PREISE.pro.einzelJahr} im Jahr. Für Gemeinden auch{' '}
-          <a href={RECHNUNG_MAIL}>auf Rechnung</a>.
+          {$t('rahmen.components.AussenPaketKaufweg.einAboFuerSpielplatz')}<b>{email}</b>{$tj('rahmen.components.AussenPaketKaufweg.inBeidenAppsMit', { w: ' ', einzelJahr: AUSSEN_PREISE.pro.einzelJahr, w2: ' ' })}
+          <a href={RECHNUNG_MAIL}>{$t('rahmen.components.AussenPaketKaufweg.aufRechnung')}</a>.
         </>
       }
     />
@@ -69,16 +69,13 @@ export function AussenPaketHinweis({ stand }: { stand: AussenStand | null | unde
   const bis = stand?.spieldex?.bis ?? stand?.baumdex?.bis ?? null;
   return (
     <div className="info-box">
-      An deinem Konto läuft das <b>Außenanlagen-Paket {paket === 'team' ? 'Team' : 'Pro'}</b> (SpielDex + BaumDex)
+      {$t('rahmen.components.AussenPaketKaufweg.anDeinemKontoLaeuft')}<b>{$t('rahmen.components.AussenPaketKaufweg.aussenanlagenPaket')}{paket === 'team' ? $t('rahmen.components.AussenPaketKaufweg.team') : $t('rahmen.components.AussenPaketKaufweg.pro')}</b>{$t('rahmen.components.AussenPaketKaufweg.spieldexBaumdex')}
       {bis && (
         <>
-          {' '}
-          — gilt bis <b>{fmtAboDatum(bis)}</b>
+          {$tj('rahmen.components.AussenPaketKaufweg.giltBis', { w: ' ' })}<b>{fmtAboDatum(bis)}</b>
         </>
       )}
-      . Es schaltet SpielDex {paket === 'team' ? 'Team (bis 50 Mitarbeiter)' : 'Pro'} und BaumDex frei; in BaumDex meldest du dich
-      mit derselben E-Mail-Adresse an. Verwalten und kündigen: dort, wo du es abgeschlossen hast (Google Play oder Paddle — Link
-      in der Kaufbestätigung).
+      {$t('rahmen.components.AussenPaketKaufweg.esSchaltetSpieldex')}{paket === 'team' ? $t('rahmen.components.AussenPaketKaufweg.teamBis50Mitarbeiter') : $t('rahmen.components.AussenPaketKaufweg.pro')}{$t('rahmen.components.AussenPaketKaufweg.undBaumdexFreiIn')}
     </div>
   );
 }

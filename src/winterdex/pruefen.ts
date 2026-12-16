@@ -4,6 +4,8 @@
 // Wortgleich mit der App (mobile/src/lib/pruefen.ts, pruefEintragAbschnitt).
 import qrcode from 'qrcode-generator';
 import { PRUEF_SEITE } from './types';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 /** Link im QR-Code: Code hinter „#“ — er geht so nicht in Server-Protokolle, die Seite liest ihn im Browser. */
 export const pruefLink = (code: string) => `https://${PRUEF_SEITE}/#${code}`;
@@ -31,10 +33,5 @@ export const PRUEF_CSS = `
 export function pruefEintragAbschnitt(entryHash: string | null | undefined): string {
   if (!entryHash || !/^[0-9a-f]{64}$/.test(entryHash)) return '';
   const svg = qrSvg(pruefLink(entryHash));
-  return `<div class="pruef">
-      ${svg ? `<div class="pruef-qr">${svg}</div>` : ''}
-      <div class="pruef-text small"><b>Unabhängig prüfen, ohne Anmeldung:</b> QR-Code scannen oder auf <b>${PRUEF_SEITE}</b> den
-      Prüfcode eingeben. Die Seite zeigt, ob der Eintrag seit der Online-Sicherung unverändert ist (mit Datum, Uhrzeit, Maßnahme,
-      ohne Namen und Adresse).</div>
-    </div>`;
+  return $t('wd.pruefen.divClassPruefDiv', { w: svg ? `<div class="pruef-qr">${svg}</div>` : '', PRUEF_SEITE });
 }

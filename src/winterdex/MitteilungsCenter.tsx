@@ -55,6 +55,8 @@ import {
 } from './mitteilungenDaten';
 import { standText } from './heuteNachtDaten';
 import { boxVerlauf, type BoxVerlauf } from './boxVerlauf';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 /** So viele stehen im Klappfenster, der Rest auf der Seite „Alle Mitteilungen“ */
 const IM_FENSTER = 30;
@@ -124,7 +126,7 @@ export function EintragInhalt({ m, jetzt, tz, neu }: { m: Mitteilung; jetzt: num
         <span className="mt-kopf">
           {neu && (
             <span className="mt-neu" title="neu">
-              <span className="mt-sr">neu: </span>
+              <span className="mt-sr">{$t('wd.MitteilungsCenter.neu')}</span>
             </span>
           )}
           <b className="mt-titel">{m.titel}</b>
@@ -194,19 +196,19 @@ function Glocke({ st }: { st: MtStand }) {
         type="button"
         className="due-bell-btn"
         onClick={() => (offen ? zu() : auf())}
-        aria-label={`Mitteilungen${zahl ? `: ${zahl} neu` : ''}`}
+        aria-label={$t('wd.MitteilungsCenter.mitteilungen', { w: zahl ? $t('wd.MitteilungsCenter.neu2', { zahl }) : '' })}
         aria-expanded={offen}
-        title="Mitteilungen"
+        title={$t('wd.MitteilungsCenter.mitteilungen2')}
       >
         <Bell className="i" aria-hidden />
         {zahl && <span className="due-bell-count">{zahl}</span>}
       </button>
 
       {offen && (
-        <div className="due-pop mt-pop" role="dialog" aria-label="Mitteilungen">
+        <div className="due-pop mt-pop" role="dialog" aria-label={$t('wd.MitteilungsCenter.mitteilungen2')}>
           <div className="due-pop-head">
-            Mitteilungen
-            {st.gestoert && st.abgerufen !== null && <span className="due-pop-loading">nicht aktuell · Stand {standText(st.abgerufen, Date.now(), st.tz)}</span>}
+            {$t('wd.MitteilungsCenter.mitteilungen2')}
+            {st.gestoert && st.abgerufen !== null && <span className="due-pop-loading">{$t('wd.MitteilungsCenter.nichtAktuellStand')}{standText(st.abgerufen, Date.now(), st.tz)}</span>}
           </div>
           {gruppen.length === 0 ? (
             <div className="due-pop-empty">{leerText(st.pro)}</div>
@@ -229,7 +231,7 @@ function Glocke({ st }: { st: MtStand }) {
           )}
           <div className="mt-fuss">
             <Link to={st.seite} onClick={() => zu()}>
-              Alle Mitteilungen ›
+              {$t('wd.MitteilungsCenter.alleMitteilungen')}
             </Link>
             <span>{EINSTELLEN_HINWEIS}</span>
           </div>
@@ -339,10 +341,10 @@ export function MitteilungBox({ m, tz, basis, onClose }: { m: Mitteilung; tz: st
               onClose();
             }}
           >
-            <MapIcon className="i" aria-hidden /> Zur Karte
+            <MapIcon className="i" aria-hidden />{$t('wd.MitteilungsCenter.zurKarte')}
           </Link>
           <button ref={okRef} type="button" className="btn mt-box-knopf" onClick={onClose}>
-            OK
+            {$t('wd.MitteilungsCenter.ok')}
           </button>
         </div>
       </div>
@@ -373,7 +375,7 @@ export function ErklaerListe({ wecker = false, ort = 'dashboard' }: { wecker?: b
             </span>
             <span>
               <b>{p.titel}</b>
-              {p.pro && <span className="badge mt-pro">Pro</span>}
+              {p.pro && <span className="badge mt-pro">{$t('wd.MitteilungsCenter.pro')}</span>}
               <br />
               {p.text}
             </span>
@@ -405,17 +407,17 @@ export function NeuHinweisKarte({
   return (
     <section className="card mt-neu-hinweis" aria-labelledby={titelId}>
       <h2 id={titelId}>
-        <Sparkles className="i" aria-hidden /> Neu: Heute Nacht und Mitteilungen
+        <Sparkles className="i" aria-hidden />{$t('wd.MitteilungsCenter.neuHeuteNachtUnd')}
       </h2>
       <ErklaerListe wecker={wecker} ort={ort} />
       {pro === false && <p className="muted small">{PRO_HINWEIS}</p>}
       <div className="mt-neu-knoepfe">
         <button type="button" className="btn" onClick={onZu}>
-          Alles klar
+          {$t('wd.MitteilungsCenter.allesKlar')}
         </button>
         {ort === 'dashboard' && (
           <Link className="btn ghost" to={seite}>
-            Alle Mitteilungen
+            {$t('wd.MitteilungsCenter.alleMitteilungen2')}
           </Link>
         )}
       </div>

@@ -4,6 +4,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { LoadGuard, useAsync } from './ui';
 import { fmtDate } from '../lib/format';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 /**
  * Rückmeldungen aus der App („Fehler melden“ / „Verbesserung vorschlagen“) — nur für Dexware selbst.
@@ -44,7 +46,7 @@ export async function fetchFeedbackAdmin(sb: SupabaseClient): Promise<boolean> {
 
 async function fetchFeedback(sb: SupabaseClient): Promise<FeedbackRow[]> {
   const { data, error } = await sb.rpc('feedback_list', { p_limit: 500 });
-  if (error) throw new Error(`Rückmeldungen konnten nicht geladen werden: ${error.message}`);
+  if (error) throw new Error($t('rahmen.components.FeedbackAdminPage.rueckmeldungenKonntenNichtGelade', { message: error.message }));
   return (data ?? []) as FeedbackRow[];
 }
 
@@ -82,23 +84,21 @@ export function FeedbackAdminPage() {
   return (
     <div>
       <div className="section-head">
-        <h1>Rückmeldungen</h1>
+        <h1>{$t('rahmen.components.FeedbackAdminPage.rueckmeldungen')}</h1>
         <div className="row">
           <button className={`btn small ${filter === 'offen' ? '' : 'ghost'}`} onClick={() => setFilter('offen')}>
-            Offen
+            {$t('rahmen.components.FeedbackAdminPage.offen')}
           </button>
-          <button className={`btn small ${filter === 'umsetzen' ? '' : 'ghost'}`} onClick={() => setFilter('umsetzen')} title="Bedankt oder gelesen, aber noch nicht als umgesetzt zurückgemeldet">
-            Noch umzusetzen
+          <button className={`btn small ${filter === 'umsetzen' ? '' : 'ghost'}`} onClick={() => setFilter('umsetzen')} title={$t('rahmen.components.FeedbackAdminPage.bedanktOderGelesenAber')}>
+            {$t('rahmen.components.FeedbackAdminPage.nochUmzusetzen')}
           </button>
           <button className={`btn small ${filter === 'alle' ? '' : 'ghost'}`} onClick={() => setFilter('alle')}>
-            Alle
+            {$t('rahmen.components.FeedbackAdminPage.alle')}
           </button>
         </div>
       </div>
       <p className="muted">
-        Meldungen aus der App und dem Außendienst. „Danke“ schenkt dem Betrieb {FEEDBACK_REWARD_DAYS} Tage Pro und zeigt dem
-        Nutzer den Dank in der App — je Meldung einmal, nicht rückholbar. „Umgesetzt“ sagt dem Einsender später, dass sein
-        Hinweis in der App steckt.
+        {$tj('rahmen.components.FeedbackAdminPage.meldungenAusDerApp', { FEEDBACK_REWARD_DAYS })}
       </p>
       {error && <div className="error-box">{error}</div>}
       <LoadGuard state={state}>
@@ -109,7 +109,7 @@ export function FeedbackAdminPage() {
           if (!shown.length) {
             return (
               <div className="empty">
-                {filter === 'offen' ? 'Keine offenen Rückmeldungen.' : filter === 'umsetzen' ? 'Nichts mehr umzusetzen.' : 'Noch keine Rückmeldungen.'}
+                {filter === 'offen' ? $t('rahmen.components.FeedbackAdminPage.keineOffenenRueckmeldungen') : filter === 'umsetzen' ? $t('rahmen.components.FeedbackAdminPage.nichtsMehrUmzusetzen') : $t('rahmen.components.FeedbackAdminPage.nochKeineRueckmeldungen')}
               </div>
             );
           }
@@ -122,42 +122,42 @@ export function FeedbackAdminPage() {
                   <div className="card feedback-item" key={r.id}>
                     <div className="feedback-head">
                       <span className={`badge ${r.kind === 'fehler' ? 'red' : 'amber'}`}>
-                        <Icon className="i" aria-hidden /> {r.kind === 'fehler' ? 'Fehler' : 'Verbesserung'}
+                        <Icon className="i" aria-hidden /> {r.kind === 'fehler' ? $t('rahmen.components.FeedbackAdminPage.fehler') : $t('rahmen.components.FeedbackAdminPage.verbesserung')}
                       </span>
-                      <b>{r.org_name ?? 'ohne Betrieb'}</b>
-                      <span className="muted small">{r.email ?? 'Konto gelöscht'}</span>
+                      <b>{r.org_name ?? $t('rahmen.components.FeedbackAdminPage.ohneBetrieb')}</b>
+                      <span className="muted small">{r.email ?? $t('rahmen.components.FeedbackAdminPage.kontoGeloescht')}</span>
                       <span className="muted small">{fmtDate(r.created_at)}</span>
                       {r.thanked_at ? (
                         <span className="badge green">
                           <Check className="i" aria-hidden />{' '}
-                          {r.reward_days ? `Danke · ${r.reward_days} Tage Pro bis ${fmtDate(r.reward_until)}` : 'Danke (ohne Tage)'}
+                          {r.reward_days ? $t('rahmen.components.FeedbackAdminPage.dankeTageProBis', { reward_days: r.reward_days, fmtDate: fmtDate(r.reward_until) }) : $t('rahmen.components.FeedbackAdminPage.dankeOhneTage')}
                         </span>
                       ) : r.done_at ? (
-                        <span className="badge">gelesen</span>
+                        <span className="badge">{$t('rahmen.components.FeedbackAdminPage.gelesen')}</span>
                       ) : null}
                       {r.resolved_at && (
                         <span className="badge green">
-                          <CheckCheck className="i" aria-hidden /> Umgesetzt gemeldet{r.resolved_note ? ` · ${r.resolved_note}` : ''}
+                          <CheckCheck className="i" aria-hidden />{$t('rahmen.components.FeedbackAdminPage.umgesetztGemeldet')}{r.resolved_note ? ` · ${r.resolved_note}` : ''}
                         </span>
                       )}
                     </div>
                     <p className="feedback-body">{r.body}</p>
                     <div className="muted small">
-                      {[r.app_version && `Version ${r.app_version}`, r.platform, r.device].filter(Boolean).join(' · ') || 'ohne Geräteangabe'}
-                      {r.org_last_reward && !r.thanked_at ? ` · Betrieb zuletzt belohnt am ${fmtDate(r.org_last_reward)}` : ''}
-                      {r.org_bonus_until && !r.thanked_at ? ` · Bonus läuft bis ${fmtDate(r.org_bonus_until)}` : ''}
+                      {[r.app_version && $t('rahmen.components.FeedbackAdminPage.version', { app_version: r.app_version }), r.platform, r.device].filter(Boolean).join(' · ') || $t('rahmen.components.FeedbackAdminPage.ohneGeraeteangabe')}
+                      {r.org_last_reward && !r.thanked_at ? $t('rahmen.components.FeedbackAdminPage.betriebZuletztBelohntAm', { fmtDate: fmtDate(r.org_last_reward) }) : ''}
+                      {r.org_bonus_until && !r.thanked_at ? $t('rahmen.components.FeedbackAdminPage.bonusLaeuftBis', { fmtDate: fmtDate(r.org_bonus_until) }) : ''}
                     </div>
-                    {r.reply && <div className="muted small">Antwort: {r.reply}</div>}
+                    {r.reply && <div className="muted small">{$t('rahmen.components.FeedbackAdminPage.antwort')}{r.reply}</div>}
                     {r.thanked_at && !r.resolved_at && (
                       <div className="feedback-actions">
                         <input
-                          placeholder="Hinweis für den Einsender, z. B. „ab Version 0.7.8“ (freiwillig)"
+                          placeholder={$t('rahmen.components.FeedbackAdminPage.hinweisFuerDenEinsender')}
                           maxLength={120}
                           value={replies[r.id] ?? ''}
                           onChange={(e) => setReplies((v) => ({ ...v, [r.id]: e.target.value }))}
                         />
                         <button className="btn small" disabled={busy === r.id} onClick={() => resolve(r)}>
-                          <CheckCheck className="i" aria-hidden /> Umgesetzt – Einsender informieren
+                          <CheckCheck className="i" aria-hidden />{$t('rahmen.components.FeedbackAdminPage.umgesetztEinsenderInformieren')}
                         </button>
                       </div>
                     )}
@@ -165,29 +165,29 @@ export function FeedbackAdminPage() {
                       <div className="feedback-actions">
                         <input
                           
-                          placeholder="Kurze Antwort an den Nutzer (freiwillig)"
+                          placeholder={$t('rahmen.components.FeedbackAdminPage.kurzeAntwortAnDen')}
                           maxLength={300}
                           value={replies[r.id] ?? ''}
                           onChange={(e) => setReplies((v) => ({ ...v, [r.id]: e.target.value }))}
                         />
                         <button className="btn small" disabled={busy === r.id} onClick={() => thank(r, FEEDBACK_REWARD_DAYS)}>
-                          <Gift className="i" aria-hidden /> Danke – {FEEDBACK_REWARD_DAYS} Tage Pro
+                          <Gift className="i" aria-hidden />{$tj('rahmen.components.FeedbackAdminPage.dankeTagePro', { FEEDBACK_REWARD_DAYS })}
                         </button>
                         <button className="btn ghost small" disabled={busy === r.id} onClick={() => thank(r, 0)}>
-                          Nur Danke
+                          {$t('rahmen.components.FeedbackAdminPage.nurDanke')}
                         </button>
                         {closed ? (
                           <button className="btn ghost small" disabled={busy === r.id} onClick={() => done(r, false)}>
-                            <RotateCcw className="i" aria-hidden /> Wieder offen
+                            <RotateCcw className="i" aria-hidden />{$t('rahmen.components.FeedbackAdminPage.wiederOffen')}
                           </button>
                         ) : (
                           <button className="btn ghost small" disabled={busy === r.id} onClick={() => done(r, true)}>
-                            Gelesen
+                            {$t('rahmen.components.FeedbackAdminPage.gelesen2')}
                           </button>
                         )}
                         {!r.resolved_at && (
-                          <button className="btn ghost small" disabled={busy === r.id} onClick={() => resolve(r)} title="Ohne Dank direkt als umgesetzt zurückmelden">
-                            <CheckCheck className="i" aria-hidden /> Umgesetzt
+                          <button className="btn ghost small" disabled={busy === r.id} onClick={() => resolve(r)} title={$t('rahmen.components.FeedbackAdminPage.ohneDankDirektAls')}>
+                            <CheckCheck className="i" aria-hidden />{$t('rahmen.components.FeedbackAdminPage.umgesetzt')}
                           </button>
                         )}
                       </div>

@@ -24,6 +24,8 @@ import { RunTable } from './Routes';
 import { STRECKE_LOESCHEN_KNOPF, streckeEntfernenWeb, streckeLoeschenRpc } from '../streckeLoeschen';
 import { abschnittPfad, strassenWort } from '../strassenTour';
 import { pathLengthM } from '../routes';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 export function RouteDetail() {
   const { id } = useParams<{ id: string }>();
@@ -46,7 +48,7 @@ export function RouteDetail() {
 
   const state = useAsync<{ route: Route; last: Run | null; lastStrassen: StrassenStand | null }>(async () => {
     const route = await fetchRoute(client, id!);
-    if (!route) throw new Error('Diese Straßen-Tour wurde nicht gefunden.');
+    if (!route) throw new Error($t('wd.pages.RouteDetail.dieseStrassenTourWurde'));
     // Letzte gültige Fahrt mit Spur für die Karte (grün über grau) — mit Uhrzeiten und Straßenverlauf wie im Fahrt-Detail.
     const recent = await fetchRuns(client, { routeId: route.id, limit: 20 });
     const lastMeta = recent.find((r) => !r.canceled);
@@ -78,8 +80,8 @@ export function RouteDetail() {
   function printLog(route: Route) {
     if (druckt) return;
     setPrintErr(null);
-    if (!org) return setPrintErr('Betrieb nicht geladen.');
-    if (!from || !to) return setPrintErr('Bitte Von- und Bis-Datum wählen.');
+    if (!org) return setPrintErr($t('wd.pages.RouteDetail.betriebNichtGeladen'));
+    if (!from || !to) return setPrintErr($t('wd.pages.RouteDetail.bitteVonUndBis'));
     setDruckt(true);
     const runs = [...(runsState.data ?? [])].reverse(); // chronologisch
     const period = `${fmtDate(parseLocalDate(from).toISOString())} – ${fmtDate(parseLocalDate(to).toISOString())}`;
@@ -95,23 +97,23 @@ export function RouteDetail() {
       return withWatermark(await buildRouteLogHtmlMitDetails(org.org, route, mitStrassen, period, lader, { wetter }), pro);
     })
       .then((ok) => {
-        if (!ok) setPrintErr('Das Druckfenster wurde blockiert — bitte Pop-ups für dieses Dashboard erlauben.');
+        if (!ok) setPrintErr($t('wd.pages.RouteDetail.dasDruckfensterWurdeBlockiert'));
       })
-      .catch((e) => setPrintErr(`Fahrtenbuch konnte nicht erstellt werden: ${String((e as Error)?.message ?? e)}`))
+      .catch((e) => setPrintErr($t('wd.pages.RouteDetail.fahrtenbuchKonnteNichtErstellt', { String: String((e as Error)?.message ?? e) })))
       .finally(() => setDruckt(false));
   }
 
   /** Fahrten dieser Strecke im Zeitraum als Excel (frisch geladen, vollständig). */
   async function exportExcel(route: Route) {
-    if (!org) throw new Error('Betrieb nicht geladen.');
+    if (!org) throw new Error($t('wd.pages.RouteDetail.betriebNichtGeladen'));
     const period = checkPeriod(from, to);
     await requirePro(client);
     const runs = await fetchRuns(client, { all: true, routeId: route.id, from: parseLocalDate(from), to: parseLocalDate(to) });
-    if (runs.length === 0) throw new ExportNotice('Im gewählten Zeitraum gibt es keine Fahrten dieser Straßen-Tour.');
+    if (runs.length === 0) throw new ExportNotice($t('wd.pages.RouteDetail.imGewaehltenZeitraumGibt'));
     const wetter = wetterMap(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id), 20000));
     await saveSheets(
-      `WinterDex_Fahrten_${route.name}_${period.from}_bis_${period.to}`,
-      `WinterDex Fahrtenliste ${route.name} ${periodLabel(period)}`,
+      $t('wd.pages.RouteDetail.winterdexFahrtenBis', { name: route.name, from: period.from, to: period.to }),
+      $t('wd.pages.RouteDetail.winterdexFahrtenliste', { name: route.name, periodLabel: periodLabel(period) }),
       runSheets({ org: org.org, runs, period, filterLabel: route.name, wetter }),
     );
   }
@@ -121,24 +123,24 @@ export function RouteDetail() {
       {({ route, last }) => (
         <>
           <p className="small" style={{ marginBottom: 4 }}>
-            <Link to="../strecken">← Alle Fahrten</Link>
+            <Link to="../strecken">{$t('wd.pages.RouteDetail.alleFahrten')}</Link>
           </p>
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <h1 style={{ marginBottom: 0 }}>{route.name}</h1>
             <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-              {route.active ? <span className="badge green">aktiv</span> : <span className="badge">pausiert</span>}
+              {route.active ? <span className="badge green">{$t('wd.pages.RouteDetail.aktiv')}</span> : <span className="badge">{$t('wd.pages.RouteDetail.pausiert')}</span>}
               {/* im Büro auf der Karte ändern (14.12.2026): Straßen, Namen, Reihenfolge — nur Inhaber/Verwalter */}
               {isOwnerOrAdmin(org?.role) && route.source !== 'objects' && (route.path?.length ?? 0) >= 2 && (
                 <Link className="btn small ghost" to={`../strecken/${route.id}/bearbeiten`}>
-                  <Pencil className="i" aria-hidden /> Straßen-Tour bearbeiten
+                  <Pencil className="i" aria-hidden />{$t('wd.pages.RouteDetail.strassenTourBearbeiten')}
                 </Link>
               )}
             </div>
           </div>
           <p className="muted">
-            {route.abschnitte?.length ? `Straßen-Tour · ${strassenWort(route.abschnitte.length)} · ` : ''}
+            {route.abschnitte?.length ? $t('wd.pages.RouteDetail.strassenTour', { strassenWort: strassenWort(route.abschnitte.length) }) : ''}
             {fmtDistance(route.length_m)}
-            {route.source === 'objects' ? ' · aus Objekten verbunden' : route.abschnitte?.length ? '' : ' · eigene Strecke (abgefahren)'}
+            {route.source === 'objects' ? $t('wd.pages.RouteDetail.ausObjektenVerbunden') : route.abschnitte?.length ? '' : $t('wd.pages.RouteDetail.eigeneStreckeAbgefahren')}
             {route.notes ? ` · ${route.notes}` : ''}
           </p>
 
@@ -155,22 +157,22 @@ export function RouteDetail() {
             canceled={last?.canceled}
             timeZone={tz}
             gefahrenM={last?.track_length_m}
-            label={`Karte der Strecke ${route.name}${last ? ` mit der letzten Fahrt vom ${fmtDateTime(last.started_at, tz)}` : ''}`}
+            label={$t('wd.pages.RouteDetail.karteDerStrecke', { name: route.name, w: last ? $t('wd.pages.RouteDetail.mitDerLetztenFahrt', { fmtDateTime: fmtDateTime(last.started_at, tz) }) : '' })}
           />
           <p className="small muted" style={{ marginTop: -8 }}>
             {last ? (
               <>
-                Grün = letzte Fahrt (<Link to={`../strecken/fahrten/${last.id}`}>{fmtDateTime(last.started_at, tz)}</Link>), rot = dabei nicht befahren.
+                {$t('wd.pages.RouteDetail.gruenLetzteFahrt')}<Link to={`../strecken/fahrten/${last.id}`}>{fmtDateTime(last.started_at, tz)}</Link>{$t('wd.pages.RouteDetail.rotDabeiNichtBefahren')}
               </>
             ) : (
-              'Noch keine Fahrt dieser Straßen-Tour.'
+              $t('wd.pages.RouteDetail.nochKeineFahrtDieser')
             )}
           </p>
 
           {/* Straßen der Tour in Fahr-Reihenfolge; dazwischen = Anfahrt (zählt nicht). Namen ändern: in der App */}
           {route.abschnitte && route.abschnitte.length > 1 && route.path && (
             <div className="card" style={{ marginBottom: 16 }}>
-              <h2 style={{ marginTop: 0 }}>Straßen der Tour</h2>
+              <h2 style={{ marginTop: 0 }}>{$t('wd.pages.RouteDetail.strassenDerTour')}</h2>
               <ol style={{ margin: 0, paddingLeft: 22 }}>
                 {route.abschnitte.map((a, i) => (
                   <li key={i}>
@@ -179,26 +181,25 @@ export function RouteDetail() {
                 ))}
               </ol>
               <div className="small muted" style={{ marginTop: 6 }}>
-                Die Fahrt zwischen den Straßen ist Anfahrt und zählt nicht zur Abdeckung. Straßen, Namen und Reihenfolge ändern:
-                „Straßen-Tour bearbeiten“ (hier oder in der App).
+                {$t('wd.pages.RouteDetail.dieFahrtZwischenDen')}
               </div>
             </div>
           )}
           <div className="section-head">
-            <h2>Fahrten & Fahrtenbuch</h2>
+            <h2>{$t('wd.pages.RouteDetail.fahrtenFahrtenbuch')}</h2>
           </div>
           <div className="card" style={{ marginBottom: 16 }}>
             <div className="row" style={{ alignItems: 'flex-end' }}>
               <label className="field" style={{ flex: 1, minWidth: 150, marginBottom: 0 }}>
-                Von
+                {$t('wd.pages.RouteDetail.von')}
                 <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
               </label>
               <label className="field" style={{ flex: 1, minWidth: 150, marginBottom: 0 }}>
-                Bis
+                {$t('wd.pages.RouteDetail.bis')}
                 <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
               </label>
               <button className="btn" onClick={() => printLog(route)} disabled={druckt || runsState.loading || !!runsState.error}>
-                <FileDown className="i" aria-hidden /> {druckt ? 'Fahrtenbuch wird erstellt …' : 'Fahrtenbuch als PDF'}
+                <FileDown className="i" aria-hidden /> {druckt ? $t('wd.pages.RouteDetail.fahrtenbuchWirdErstellt') : $t('wd.pages.RouteDetail.fahrtenbuchAlsPdf')}
               </button>
               {/* jüngste Fahrt noch ohne Straßenverlauf → kurzer Hinweis (das PDF entsteht trotzdem, mit Vermerk je Fahrt) */}
               {last && strassenOffen(lastStr, last) && (last.track?.length ?? 0) >= 2 && (
@@ -208,7 +209,7 @@ export function RouteDetail() {
               )}
               <ExcelButton
                 onExport={() => exportExcel(route)}
-                title="Fahrten dieser Straßen-Tour im Zeitraum als Excel-Datei: Kilometer, Stunden, Abdeckung (Pro)"
+                title={$t('wd.pages.RouteDetail.fahrtenDieserStrassenTour')}
               />
             </div>
             {printErr && <div className="error-box" style={{ marginTop: 10 }}>{printErr}</div>}
@@ -234,7 +235,7 @@ export function RouteDetail() {
                         pausieren: async (rid) => {
                           const { data, error } = await client.from('route').update({ active: false }).eq('id', rid).select('id');
                           if (error || !data?.length) {
-                            window.alert('Nicht gespeichert – bitte später noch einmal versuchen.');
+                            window.alert($t('wd.pages.RouteDetail.nichtGespeichertBitteSpaeter'));
                             return false;
                           }
                           return true;
@@ -249,7 +250,7 @@ export function RouteDetail() {
                   }
                 }}
               >
-                {loescht ? 'Wird geprüft …' : STRECKE_LOESCHEN_KNOPF}
+                {loescht ? $t('wd.pages.RouteDetail.wirdGeprueft') : STRECKE_LOESCHEN_KNOPF}
               </button>
             </p>
           )}

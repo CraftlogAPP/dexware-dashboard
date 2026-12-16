@@ -9,6 +9,7 @@
 //       neu aufnehmen nur in der App (sonst nähme der Server ihr die Straßen); Liste nennt Straßen-Touren
 //
 //   Aufruf:  node tests/browser-touren.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';

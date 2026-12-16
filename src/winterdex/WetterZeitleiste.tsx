@@ -17,14 +17,16 @@ import {
   type Bezug,
   type WetterInfo,
 } from './wetterBeleg';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 const ART_TEXT: Record<string, string> = {
   trocken: 'trocken',
-  regen: 'Regen',
-  schnee: 'Schnee',
-  schneeregen: 'Schneeregen',
-  eisregen: 'gefrierender Regen',
-  gefrierend: 'gefrierender Regen',
+  regen: $t('wd.WetterZeitleiste.regen'),
+  schnee: $t('wd.WetterZeitleiste.schnee'),
+  schneeregen: $t('wd.WetterZeitleiste.schneeregen'),
+  eisregen: $t('wd.WetterZeitleiste.gefrierenderRegen'),
+  gefrierend: $t('wd.WetterZeitleiste.gefrierenderRegen'),
 };
 const zahl = (n: number | null | undefined, e = '') => (typeof n === 'number' && Number.isFinite(n) ? `${String(Math.round(n * 10) / 10).replace('.', ',').replace('-', '−')}${e}` : '—');
 
@@ -49,11 +51,11 @@ export function WetterVerlauf({
     return (
       <>
         <div className="section-head">
-          <h2>Wetterverlauf</h2>
+          <h2>{$t('wd.WetterZeitleiste.wetterverlauf')}</h2>
         </div>
         <div className="card wv">
           <p className="muted" style={{ margin: 0 }}>
-            Wetterverlauf gerade nicht abrufbar – erneut beim nächsten Öffnen.
+            {$t('wd.WetterZeitleiste.wetterverlaufGeradeNichtAbrufbar')}
           </p>
         </div>
       </>
@@ -66,7 +68,7 @@ export function WetterVerlauf({
   return (
     <>
       <div className="section-head">
-        <h2>Wetterverlauf</h2>
+        <h2>{$t('wd.WetterZeitleiste.wetterverlauf')}</h2>
       </div>
       <div className="card wv">
         {!b ? (
@@ -86,19 +88,19 @@ export function WetterVerlauf({
             <div className="wv-zeitleiste" dangerouslySetInnerHTML={{ __html: zeitleisteSvg(b, tz) }} />
             {belegVermerk(b) && <p className="small muted">{belegVermerk(b)}</p>}
             <p className="small muted">
-              {archivVermerk(b, tz).replace(/ · Prüfcode .*$/, '')} · Prüfcode <span className="mono">{b.entry_hash.slice(0, 12)}</span>
+              {$tj('wd.WetterZeitleiste.pruefcode', { replace: archivVermerk(b, tz).replace(/ · Prüfcode .*$/, '') })}<span className="mono">{b.entry_hash.slice(0, 12)}</span>
             </p>
             {pruefen && <VerifyProof id={String(b.id)} hash={b.entry_hash} rpc="verify_wetter_beleg" />}
             <details className="wv-werte">
-              <summary>Werte anzeigen</summary>
+              <summary>{$t('wd.WetterZeitleiste.werteAnzeigen')}</summary>
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Stunde ab</th>
-                      <th>Niederschlag</th>
-                      <th>Art</th>
-                      <th>Temperatur</th>
+                      <th>{$t('wd.WetterZeitleiste.stundeAb')}</th>
+                      <th>{$t('wd.WetterZeitleiste.niederschlag')}</th>
+                      <th>{$t('wd.WetterZeitleiste.art')}</th>
+                      <th>{$t('wd.WetterZeitleiste.temperatur')}</th>
                     </tr>
                   </thead>
                   <tbody>

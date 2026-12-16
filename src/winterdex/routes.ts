@@ -11,6 +11,8 @@ import type { OperationAction, WeatherSnapshot } from './types';
 import { columnExists } from './api';
 import { glatteLinie } from './fahrtZeit';
 import { leseAbschnitte, leseNachweisAbschnitte, leseTourLaeufe, type TourAbschnitt, type TourEintrag, type TourLauf } from './strassenTour';
+import { $t, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export type LatLng = [number, number];
 /** Teilstücke: [[[lat, lng, sekunde, genauigkeit], …], …] */
@@ -86,7 +88,7 @@ const RUN_META_COLS =
   'id, route_id, route_name, started_at, ended_at, gaps, gps_mocked, action, grit_material, grit_amount, weather, notes, performer_name, canceled, cancel_reason, canceled_at, created_at, received_at, track_length_m, coverage_pct, missed_m, entry_hash';
 
 /** Datenbank hat die Strecken-Tabellen noch nicht (strecken.sql nicht eingespielt). */
-export const ROUTES_MISSING = 'Der Strecken-Nachweis ist für diesen Betrieb noch nicht eingerichtet (Datenbank-Update fehlt).';
+export const ROUTES_MISSING = $t('wd.routes.derStreckenNachweisIst');
 export class RoutesMissingError extends Error {
   constructor() {
     super(ROUTES_MISSING);
@@ -115,14 +117,14 @@ export async function fetchRoutes(sb: SupabaseClient): Promise<Route[]> {
   if (routeTourCol === null) routeTourCol = await columnExists(sb, 'route', 'abschnitte');
   const cols = routeTourCol ? `${ROUTE_LIST_COLS}, abschnitte` : ROUTE_LIST_COLS;
   const { data, error } = await fetchAllOf(() => sb.from('route').select(cols), [['active', false], ['name']]);
-  if (error) fail('Strecken konnten nicht geladen werden', error);
+  if (error) fail($t('wd.routes.streckenKonntenNichtGeladen'), error);
   return ((data ?? []) as unknown as Route[]).map(mitAbschnitten);
 }
 
 export async function fetchRoute(sb: SupabaseClient, id: string): Promise<Route | null> {
   if (routeTourCol === null) routeTourCol = await columnExists(sb, 'route', 'abschnitte');
   const { data, error } = await sb.from('route').select(`${ROUTE_LIST_COLS}, path${routeTourCol ? ', abschnitte' : ''}`).eq('id', id).maybeSingle();
-  if (error) fail('Strecke konnte nicht geladen werden', error);
+  if (error) fail($t('wd.routes.streckeKonnteNichtGeladen'), error);
   return data ? mitAbschnitten(data as unknown as Route) : null;
 }
 
@@ -184,7 +186,7 @@ export async function fetchRuns(sb: SupabaseClient, f: RunFilter = {}): Promise<
         .order('started_at', { ascending: false })
         .order('id', { ascending: false })
         .limit(f.limit ?? RUNS_LIST_LIMIT);
-  if (error) fail('Fahrten konnten nicht geladen werden', error);
+  if (error) fail($t('wd.routes.fahrtenKonntenNichtGeladen'), error);
   return (data ?? []) as unknown as RunMeta[];
 }
 
@@ -228,14 +230,14 @@ export async function fetchRecentRuns(sb: SupabaseClient, routeIds: string[]): P
     windowDays: 8,
     canceled: true,
   });
-  if (error) fail('Fahrten konnten nicht geladen werden', error);
+  if (error) fail($t('wd.routes.fahrtenKonntenNichtGeladen'), error);
   return data;
 }
 
 export async function fetchRun(sb: SupabaseClient, id: string): Promise<Run> {
   const { data, error } = await sb.from('route_run').select('*').eq('id', id).maybeSingle();
-  if (error) fail('Fahrt konnte nicht geladen werden', error);
-  if (!data) throw new Error('Diese Fahrt wurde nicht gefunden.');
+  if (error) fail($t('wd.routes.fahrtKonnteNichtGeladen'), error);
+  if (!data) throw new Error($t('wd.routes.dieseFahrtWurdeNicht'));
   const photo_total = Array.isArray(data.photo_urls) ? data.photo_urls.length : 0;
   const run = (await signPhotos(sb, data)) as Run;
   // Spur/Unterbrechungen einmal säubern (alte/kaputte Zeilen): Karte, Skizze und PDF dürfen nie daran scheitern
@@ -263,7 +265,7 @@ export async function fetchRunTracks(sb: SupabaseClient, ids: readonly string[])
 
 export async function cancelRun(sb: SupabaseClient, id: string, reason: string): Promise<void> {
   const { error } = await sb.rpc('cancel_route_run', { p_run: id, p_reason: reason });
-  if (error) fail('Storno fehlgeschlagen', error);
+  if (error) fail($t('wd.routes.stornoFehlgeschlagen'), error);
 }
 
 // ---------------------------------------------------------------- Anzeige-Helfer
@@ -271,15 +273,15 @@ export async function cancelRun(sb: SupabaseClient, id: string, reason: string):
 export function fmtDistance(m: number | null | undefined): string {
   if (m == null || !Number.isFinite(m)) return '—';
   if (m < 1000) return `${Math.round(m)} m`;
-  return `${(m / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} km`;
+  return `${(m / 1000).toLocaleString($gebiet('de-DE'), { maximumFractionDigits: 1 })} km`;
 }
 export function fmtDuration(ms: number): string {
   const min = Math.max(0, Math.round(ms / 60000));
-  if (min < 60) return `${min} Min.`;
-  return `${Math.floor(min / 60)} Std. ${min % 60} Min.`;
+  if (min < 60) return $t('wd.routes.min', { min });
+  return $t('wd.routes.stdMin', { floor: Math.floor(min / 60), w: min % 60 });
 }
 export function fmtPct(n: number | null | undefined): string {
-  return n == null ? '—' : `${n.toLocaleString('de-DE', { maximumFractionDigits: 1 })} %`;
+  return n == null ? '—' : `${n.toLocaleString($gebiet('de-DE'), { maximumFractionDigits: 1 })} %`;
 }
 /**
  * „16:43–17:19 Uhr“ (fmtTime hängt selbst „Uhr“ an). Ende an einem anderen Kalendertag bekommt das Datum dazu:
@@ -289,7 +291,7 @@ export function fmtPct(n: number | null | undefined): string {
  * (vorher: Tag fest Berlin, Uhrzeit Gerät → auf einem UTC-PC „22:25–23.11., 23:30 Uhr“). Ohne: Ortszeit des Geräts.
  */
 export function fmtTimeSpan(a: string, b: string, timeZone?: string): string {
-  const day = (iso: string) => new Date(iso).toLocaleDateString('de-DE', { ...(timeZone ? { timeZone } : {}), day: '2-digit', month: '2-digit' });
+  const day = (iso: string) => new Date(iso).toLocaleDateString($gebiet('de-DE'), { ...(timeZone ? { timeZone } : {}), day: '2-digit', month: '2-digit' });
   const gleicherTag = day(a) === day(b);
   if (gleicherTag && fmtTime(a, timeZone) === fmtTime(b, timeZone)) {
     const sek = Math.round((Date.parse(b) - Date.parse(a)) / 1000);
@@ -506,7 +508,7 @@ export const ROUTE_COLORS = { plan: '#94A3B8', planMap: '#475569', track: '#16A3
 
 /** Skizze als SVG-Text (für den Druck/PDF). */
 export function sketchSvg(s: Sketch | null): string {
-  if (!s) return '<div class="muted">Keine Kartenskizze (keine Positionen aufgezeichnet).</div>';
+  if (!s) return $t('wd.routes.divClassMutedKeine');
   const c = ROUTE_COLORS;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 ${s.w} ${s.h}" style="border:1.5px solid #AFC1D2;border-radius:8px;background:#F8FAFC">
     ${

@@ -16,6 +16,8 @@
 // Abschluss als „nicht geräumt“ markieren (nur durchgefahren) — sie zählt dann 0 % (nie mehr, nur weniger).
 
 import { CORRIDOR_M, coverage, distM, flatTrack, type LatLng, pathLengthM, samplePath, simplify, type Track, type TrackPoint } from './geo';
+import { $t, $gebiet } from '../../../i18n/index.ts';
+import '../../../i18n/de/wd-aussendienst.ts';
 
 // ------------------------------------------------------------------------------------------------ Grenzwerte
 /** Ab so viel Abdeckung zählt eine Straße als „gefahren“ (siehe Kopf) */
@@ -58,9 +60,9 @@ export function abschnittName(raw: unknown, ersatz: string): string {
 /** Name einer Straßen-Tour: höchstens so viele Zeichen (wie das Namensfeld) */
 export const TOUR_TITEL_MAX = 120;
 /** Beispiel im leeren Namensfeld (Alex 12.12.2026) */
-export const TOUR_NAME_BEISPIEL = 'z. B. Oberes Gemeindeviertel';
+export const TOUR_NAME_BEISPIEL = $t('wd.aussendienst.tour.strassenTour.zBOberesGemeindeviertel');
 /** Ersatzname, falls trotzdem nichts eingegeben ist (z. B. Fortsetzen einer alten Aufnahme) */
-export const TOUR_NAME_ERSATZ = 'Neue Straßen-Tour';
+export const TOUR_NAME_ERSATZ = $t('wd.aussendienst.tour.strassenTour.neueStrassenTour');
 /** Nur Platzhalter, kein echter Name („Straße 3“, „Zusätzliche Straße 2“) */
 const platzhalterName = (n: string) => /^(Zusätzliche )?Straße( \d+)?$/.test(n);
 
@@ -82,7 +84,7 @@ export function tourNameDoppelt(name: string, touren: readonly { id: string; nam
   const n = name.replace(/\s+/g, ' ').trim().toLocaleLowerCase('de-DE');
   return !!n && touren.some((t) => t.id !== eigeneId && t.name.replace(/\s+/g, ' ').trim().toLocaleLowerCase('de-DE') === n);
 }
-export const tourNameDoppeltText = (name: string) => `Es gibt schon eine Straßen-Tour „${name.trim()}“. Du kannst den Namen trotzdem nehmen.`;
+export const tourNameDoppeltText = (name: string) => $t('wd.aussendienst.tour.strassenTour.esGibtSchonEine', { trim: name.trim() });
 
 /**
  * Abschnitte einer Vorlage lesen (vom Server oder aus dem Zwischenspeicher). Ungültig oder leer → null (= alte Strecke,
@@ -99,7 +101,7 @@ export function leseAbschnitte(raw: unknown, punkte: number): TourAbschnitt[] | 
     const von = a.von;
     const bis = a.bis;
     if (!Number.isInteger(von) || !Number.isInteger(bis) || von < 0 || bis >= punkte || bis <= von || von < vorBis) return null;
-    out.push({ name: abschnittName(a.name, `Straße ${i + 1}`), von, bis });
+    out.push({ name: abschnittName(a.name, $t('wd.aussendienst.tour.strassenTour.strasse', { w: i + 1 })), von, bis });
     vorBis = bis;
   }
   return out;
@@ -205,7 +207,7 @@ export const strasseLaeuft = (marken: readonly TourMarke[]): boolean => marken.l
 export function offeneZusatzSatz(marken: readonly TourMarke[], uhrzeit: (sek: number) => string): string {
   if (!strasseLaeuft(marken)) return '';
   const m = marken[marken.length - 1];
-  return `Die zusätzliche Straße${m.name ? ` „${m.name}“` : ''} (seit ${uhrzeit(m.von)} Uhr) ist noch offen – sie endet jetzt. Im nächsten Schritt kannst du sie wieder entfernen.`;
+  return $t('wd.aussendienst.tour.strassenTour.dieZusaetzlicheStrasseSeit', { w: m.name ? ` „${m.name}“` : '', uhrzeit: uhrzeit(m.von) });
 }
 
 /** Abschluss: Zusatz-Straße entfernen (Marke mit diesem Start) — die Fahrt dort zählt dann wie die übrige Anfahrt */
@@ -280,7 +282,7 @@ export function tourAusAufzeichnung(track: Track, marken: readonly TourMarke[], 
     path.push(...vereinfacht);
     if (s.marke >= 0 && vereinfacht.length >= 2) {
       nr++;
-      abschnitte.push({ name: abschnittName(marken[s.marke].name, `Straße ${nr}`), von, bis: path.length - 1 });
+      abschnitte.push({ name: abschnittName(marken[s.marke].name, $t('wd.aussendienst.tour.strassenTour.strasse2', { nr })), von, bis: path.length - 1 });
     }
   }
   if (path.length > TOUR_MAX_PUNKTE) return { path: simplify(flatTrack(track), toleranzM * 3), abschnitte: null };
@@ -850,7 +852,7 @@ export function tourAuswerten(
     for (let i = 1; i < sel.length; i++) if (sel[i].seg === sel[i - 1].seg) mm += distM(sel[i - 1].p[0], sel[i - 1].p[1], sel[i].p[0], sel[i].p[1]);
     // Streu-Schalter „Ja“: an Kreuzungen kurz außerhalb der Tour-Straße → keine „zusätzliche Straße“ von ein paar Metern
     if (m.auto && mm < ZUSATZ_AUTO_MIN_M) return;
-    zusatz.push({ art: 'zusatz', name: abschnittName(m.name, `Zusätzliche Straße ${k + 1}`), beginn: iso(sel[0].t), ende: iso(sel[sel.length - 1].t), m: Math.round(mm) });
+    zusatz.push({ art: 'zusatz', name: abschnittName(m.name, $t('wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse', { w: k + 1 })), beginn: iso(sel[0].t), ende: iso(sel[sel.length - 1].t), m: Math.round(mm) });
     zusatzPfade.push(sel.map((x) => x.p));
     zusatzMarke.push(m.von);
   });
@@ -1058,8 +1060,8 @@ export function tourAbweichung(e: TourErgebnis | null | undefined): TourAbweichu
 export function abweichungSatz(a: TourAbweichung): string {
   const liste = (n: string[]) => (n.length ? ` (${n.slice(0, 3).join(', ')}${n.length > 3 ? ' …' : ''})` : '');
   const teile: string[] = [];
-  if (a.zusatz.length) teile.push(`${a.zusatz.length === 1 ? '1 zusätzliche Straße' : `${a.zusatz.length} zusätzliche Straßen`}${liste(a.zusatz)}`);
-  if (a.fehlend.length) teile.push(`${a.fehlend.length === 1 ? '1 Straße' : `${a.fehlend.length} Straßen`} nicht gefahren${liste(a.fehlend)}`);
+  if (a.zusatz.length) teile.push(`${a.zusatz.length === 1 ? $t('wd.aussendienst.tour.strassenTour.t1ZusaetzlicheStrasse') : $t('wd.aussendienst.tour.strassenTour.zusaetzlicheStrassen', { length: a.zusatz.length })}${liste(a.zusatz)}`);
+  if (a.fehlend.length) teile.push($t('wd.aussendienst.tour.strassenTour.nichtGefahren', { w: a.fehlend.length === 1 ? $t('wd.aussendienst.tour.strassenTour.t1Strasse') : $t('wd.aussendienst.tour.strassenTour.strassen', { length: a.fehlend.length }), liste: liste(a.fehlend) }));
   return teile.join(', ');
 }
 
@@ -1131,7 +1133,7 @@ export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
       out.push({
         art: 'strasse',
         nr: a.nr,
-        name: abschnittName(a.name, `Straße ${a.nr + 1}`),
+        name: abschnittName(a.name, $t('wd.aussendienst.tour.strassenTour.strasse', { w: a.nr + 1 })),
         ...(Number.isInteger(a.von) && Number.isInteger(a.bis) ? { von: a.von, bis: a.bis } : {}),
         status,
         ...(isoOk(a.beginn) && isoOk(a.ende) ? { beginn: a.beginn, ende: a.ende } : {}),
@@ -1140,7 +1142,7 @@ export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
         ...(a.ausgelassen === true ? { ausgelassen: true } : {}),
       });
     } else if ((a.art === 'zusatz' || a.art === 'anfahrt') && isoOk(a.beginn) && isoOk(a.ende)) {
-      if (a.art === 'zusatz') out.push({ art: 'zusatz', name: abschnittName(a.name, 'Zusätzliche Straße'), beginn: a.beginn, ende: a.ende, m: zahl(a.m) });
+      if (a.art === 'zusatz') out.push({ art: 'zusatz', name: abschnittName(a.name, $t('wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse2')), beginn: a.beginn, ende: a.ende, m: zahl(a.m) });
       else out.push({ art: 'anfahrt', beginn: a.beginn, ende: a.ende, m: zahl(a.m) });
     }
   }
@@ -1150,17 +1152,17 @@ export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
 // ------------------------------------------------------------------------------------------------ Texte (einfache Sprache)
 export const STATUS_TEXT: Record<StrassenStatus, string> = {
   gefahren: 'gefahren',
-  teilweise: 'teilweise gefahren',
-  offen: 'nicht gefahren',
-  ausgelassen: 'nicht geräumt (Angabe Fahrer)',
+  teilweise: $t('wd.aussendienst.tour.strassenTour.teilweiseGefahren'),
+  offen: $t('wd.aussendienst.tour.strassenTour.nichtGefahren2'),
+  ausgelassen: $t('wd.aussendienst.tour.strassenTour.nichtGeraeumtAngabeFahrer'),
 };
 
 const wort = (n: number, eins: string, viele: string) => `${n} ${n === 1 ? eins : viele}`;
-export const strassenWort = (n: number) => wort(n, 'Straße', 'Straßen');
+export const strassenWort = (n: number) => wort(n, $t('wd.aussendienst.tour.strassenTour.strasse3'), $t('wd.aussendienst.tour.strassenTour.strassen2'));
 
 /** „3 von 7 Straßen · 46 %“ */
 export const fortschrittText = (gefahren: number, gesamt: number, pct: number) =>
-  `${gefahren} von ${strassenWort(gesamt)} · ${pct.toLocaleString('de-DE')} %`;
+  $t('wd.aussendienst.tour.strassenTour.von', { gefahren, strassenWort: strassenWort(gesamt), toLocaleString: pct.toLocaleString($gebiet('de-DE')) });
 
 /** Kurzzeile einer Tour für Listen: „7 Straßen · 3,2 km“ (alte Strecke: „1 Straße · 800 m“) */
 export const tourKurz = (strassen: number, laenge: string) => `${strassenWort(strassen)} · ${laenge}`;
@@ -1171,7 +1173,7 @@ export function tourNotizKurz(e: readonly TourEintrag[]): string {
   if (!s.length) return '';
   const g = s.filter((x) => x.status === 'gefahren').length;
   const nicht = s.filter((x) => x.status !== 'gefahren').map((x) => `${x.name} (${STATUS_TEXT[x.status]})`);
-  return `Straßen-Tour: ${g} von ${strassenWort(s.length)} gefahren${nicht.length ? `; ${nicht.slice(0, 10).join(', ')}${nicht.length > 10 ? ' …' : ''}` : ''}.`;
+  return $t('wd.aussendienst.tour.strassenTour.strassenTourVonGefahren', { g, strassenWort: strassenWort(s.length), w: nicht.length ? `; ${nicht.slice(0, 10).join(', ')}${nicht.length > 10 ? ' …' : ''}` : '' });
 }
 
 // ------------------------------------------------------------------------------------------------ Team: „läuft gerade“
@@ -1231,19 +1233,19 @@ export function sollMelden(letzte: { ms: number; fertig: number } | null, jetztM
 }
 
 /** Uhrzeit „05:34“ (Gerätezeit, wie überall in der App) */
-export const uhr = (iso: string) => new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+export const uhr = (iso: string) => new Date(iso).toLocaleTimeString($gebiet('de-DE'), { hour: '2-digit', minute: '2-digit' });
 
-const wer = (l: Pick<TourLauf, 'ich' | 'name'>) => (l.ich ? 'Du' : l.name || 'Jemand aus dem Team');
+const wer = (l: Pick<TourLauf, 'ich' | 'name'>) => (l.ich ? $t('wd.aussendienst.tour.strassenTour.du') : l.name || $t('wd.aussendienst.tour.strassenTour.jemandAusDemTeam'));
 
 /** „Läuft gerade – Mathias seit 05:34, 3 von 7 Straßen“ · „Unterbrochen – Mathias, zuletzt 05:50“ ·
  *  „Beendet (nicht gespeichert) – Mathias, 05:34–06:20 Uhr“ */
 export function laufText(l: TourLauf): string {
-  const strassen = l.art === 'tour' && l.gesamt > 0 ? `, ${l.fertig} von ${strassenWort(l.gesamt)}` : '';
-  if (l.status === 'unterbrochen') return `Unterbrochen – ${wer(l)}, zuletzt ${uhr(l.herzschlag)} Uhr${strassen}`;
-  if (l.status === 'fertig') return `Fertig – ${wer(l)}, ${uhr(l.gestartet)}–${uhr(l.beendet ?? l.herzschlag)} Uhr${strassen}`;
-  if (l.status === 'abgebrochen') return `Abgebrochen – ${wer(l)}, ${uhr(l.gestartet)} Uhr`;
-  if (l.status === 'beendet_offen') return `Beendet (nicht gespeichert) – ${wer(l)}, ${uhr(l.gestartet)}–${uhr(l.beendet ?? l.herzschlag)} Uhr${strassen}`;
-  return `${l.art === 'frei' ? 'Freie Fahrt läuft' : 'Läuft gerade'} – ${wer(l)} seit ${uhr(l.gestartet)} Uhr${strassen}`;
+  const strassen = l.art === 'tour' && l.gesamt > 0 ? $t('wd.aussendienst.tour.strassenTour.von2', { fertig: l.fertig, strassenWort: strassenWort(l.gesamt) }) : '';
+  if (l.status === 'unterbrochen') return $t('wd.aussendienst.tour.strassenTour.unterbrochenZuletztUhr', { wer: wer(l), uhr: uhr(l.herzschlag), strassen });
+  if (l.status === 'fertig') return $t('wd.aussendienst.tour.strassenTour.fertigUhr', { wer: wer(l), uhr: uhr(l.gestartet), uhr2: uhr(l.beendet ?? l.herzschlag), strassen });
+  if (l.status === 'abgebrochen') return $t('wd.aussendienst.tour.strassenTour.abgebrochenUhr', { wer: wer(l), uhr: uhr(l.gestartet) });
+  if (l.status === 'beendet_offen') return $t('wd.aussendienst.tour.strassenTour.beendetNichtGespeichertUhr', { wer: wer(l), uhr: uhr(l.gestartet), uhr2: uhr(l.beendet ?? l.herzschlag), strassen });
+  return $t('wd.aussendienst.tour.strassenTour.seitUhr', { w: l.art === 'frei' ? $t('wd.aussendienst.tour.strassenTour.freieFahrtLaeuft') : $t('wd.aussendienst.tour.strassenTour.laeuftGerade'), wer: wer(l), uhr: uhr(l.gestartet), strassen });
 }
 
 /** Läuft diese Tour gerade bei jemand anderem? (für „Trotzdem starten?“) — unterbrochene zählen nicht */
@@ -1251,13 +1253,13 @@ export const laeuftBeiAnderen = (laeufe: readonly TourLauf[], routeId: string): 
   laeufe.find((l) => l.routeId === routeId && l.status === 'laeuft' && !l.ich) ?? null;
 
 export const doppelstartText = (l: TourLauf) =>
-  `${l.name || 'Jemand aus dem Team'} fährt diese Straßen-Tour gerade (seit ${uhr(l.gestartet)} Uhr${l.gesamt ? `, ${l.fertig} von ${strassenWort(l.gesamt)}` : ''}). Trotzdem starten?`;
+  $t('wd.aussendienst.tour.strassenTour.faehrtDieseStrassenTour', { w: l.name || $t('wd.aussendienst.tour.strassenTour.jemandAusDemTeam'), uhr: uhr(l.gestartet), w2: l.gesamt ? `, ${l.fertig} von ${strassenWort(l.gesamt)}` : '' });
 
 /** Heute gefahren: aus dem Nachweis — „Mathias, 05:34–06:10, 7 von 7 Straßen ✓“ (alte Strecke ohne Liste: ohne Straßen) */
 export function heuteText(r: { performerName?: string; startedAt: string; endedAt: string; abschnitte?: readonly TourEintrag[] | null }): string {
   const s = (r.abschnitte ?? []).filter((x): x is TourStrasseErgebnis => x.art === 'strasse');
   const g = s.filter((x) => x.status === 'gefahren').length;
-  const teile = [r.performerName?.trim() || null, `${uhr(r.startedAt)}–${uhr(r.endedAt)} Uhr`, s.length ? `${g} von ${strassenWort(s.length)}${g === s.length ? ' ✓' : ''}` : null];
+  const teile = [r.performerName?.trim() || null, $t('wd.aussendienst.tour.strassenTour.uhr', { uhr: uhr(r.startedAt), uhr2: uhr(r.endedAt) }), s.length ? `${g} von ${strassenWort(s.length)}${g === s.length ? ' ✓' : ''}` : null];
   return teile.filter(Boolean).join(', ');
 }
 
@@ -1325,7 +1327,7 @@ export interface NachweisZeile {
   pct?: number;
 }
 
-const meterText = (m: number) => (m >= 1000 ? `${(Math.round(m / 100) / 10).toLocaleString('de-DE')} km` : `${Math.round(m)} m`);
+const meterText = (m: number) => (m >= 1000 ? `${(Math.round(m / 100) / 10).toLocaleString($gebiet('de-DE'))} km` : `${Math.round(m)} m`);
 
 /**
  * Abschnittsliste eines Tour-Nachweises als Zeilen: alles mit Uhrzeit chronologisch (Straßen, zusätzliche Straßen, Anfahrt
@@ -1349,9 +1351,9 @@ export function nachweisZeilen(abschnitte: readonly TourEintrag[] | null | undef
       (z.beginn ? mitZeit : ohneZeit).push(z);
     } else if (a.art === 'zusatz') {
       // vom Fahrer selbst markiert (nicht Teil der Tour) — Meter rechnet der Server aus der Spur (NACHTRAG-TOUREN)
-      mitZeit.push({ art: 'zusatz', titel: a.name, beginn: a.beginn, ende: a.ende, text: `zusätzlich, vom Fahrer markiert · ${meterText(a.m)}`, grau: false });
+      mitZeit.push({ art: 'zusatz', titel: a.name, beginn: a.beginn, ende: a.ende, text: $t('wd.aussendienst.tour.strassenTour.zusaetzlichVomFahrerMarkiert', { meterText: meterText(a.m) }), grau: false });
     } else {
-      mitZeit.push({ art: 'anfahrt', titel: 'Anfahrt', beginn: a.beginn, ende: a.ende, text: `zählt nicht · ${meterText(a.m)}`, grau: true });
+      mitZeit.push({ art: 'anfahrt', titel: $t('wd.aussendienst.tour.strassenTour.anfahrt'), beginn: a.beginn, ende: a.ende, text: $t('wd.aussendienst.tour.strassenTour.zaehltNicht', { meterText: meterText(a.m) }), grau: true });
     }
   }
   mitZeit.sort((x, y) => Date.parse(x.beginn!) - Date.parse(y.beginn!) || (x.art === 'anfahrt' ? -1 : 1));

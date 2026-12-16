@@ -4,6 +4,8 @@ import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import { readableDbError } from '../lib/orgApi';
 import { ausfuehrungNotiz, type Ausfuehrung, type DutyTimes, type Operation, type OperationWithPhotos, type Property } from './types';
 import { aktivNachTour } from './tour';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 // Spaltenliste für Einsätze OHNE photo_urls (Base64-Fotos, nur im Detail laden!)
 const OPERATION_COLS =
@@ -91,13 +93,13 @@ export async function fetchProperty(
     .select('*')
     .eq('id', id)
     .maybeSingle();
-  if (error) fail('Objekt konnte nicht geladen werden', error);
+  if (error) fail($t('wd.api.objektKonnteNichtGeladen'), error);
   return data as Property | null;
 }
 
 export async function fetchProperties(sb: SupabaseClient): Promise<Property[]> {
   const { data, error } = await fetchAllOf(() => sb.from('property').select('*'), [['active', false], ['name']]);
-  if (error) fail('Objekte konnten nicht geladen werden', error);
+  if (error) fail($t('wd.api.objekteKonntenNichtGeladen'), error);
   // Aktive zuerst, dann Tour-Reihenfolge (teamweit, leere zuletzt), dann Name — ohne Spalte wie bisher nach Name
   return ((data ?? []) as Property[]).sort(aktivNachTour);
 }
@@ -128,7 +130,7 @@ export async function fetchOperations(
     q = q.lte('started_at', end.toISOString());
   }
   const { data, error } = await q;
-  if (error) fail('Einsätze konnten nicht geladen werden', error);
+  if (error) fail($t('wd.api.einsaetzeKonntenNichtGeladen'), error);
   return (data ?? []) as unknown as Operation[];
 }
 
@@ -145,7 +147,7 @@ export async function fetchOperationsAll(
     if (filter.propertyId) q = q.eq('property_id', filter.propertyId);
     return q;
   }, [['started_at'], ['id']]);
-  if (error) fail('Einsätze konnten nicht geladen werden', error);
+  if (error) fail($t('wd.api.einsaetzeKonntenNichtGeladen'), error);
   return data;
 }
 
@@ -173,7 +175,7 @@ export async function fetchOperationMeta(sb: SupabaseClient): Promise<OpMeta[]> 
     windowDays: 31,
     canceled: true,
   });
-  if (error) fail('Einsatz-Daten konnten nicht geladen werden', error);
+  if (error) fail($t('wd.api.einsatzDatenKonntenNicht'), error);
   return data;
 }
 
@@ -187,7 +189,7 @@ export async function fetchOperationWithPhotos(
     .select(`${await opCols(sb)}, photo_urls`)
     .eq('id', id)
     .single();
-  if (error) fail('Einsatz konnte nicht geladen werden', error);
+  if (error) fail($t('wd.api.einsatzKonnteNichtGeladen'), error);
   return (await signPhotos(sb, withPhotoTotal(data))) as unknown as OperationWithPhotos;
 }
 
@@ -254,7 +256,7 @@ export async function saveProperty(
   neu?: NeuesObjekt,
 ): Promise<void> {
   const { error } = await sb.from('property').upsert(propertyRow(orgId, input, existing, location, neu));
-  if (error) fail('Objekt konnte nicht gespeichert werden', error);
+  if (error) fail($t('wd.api.objektKonnteNichtGespeichert'), error);
 }
 
 /**
@@ -263,7 +265,7 @@ export async function saveProperty(
  */
 export async function insertProperties(sb: SupabaseClient, rows: Property[]): Promise<void> {
   const { error } = await sb.from('property').insert(rows);
-  if (error && !(rows.length === 1 && error.code === '23505')) fail('Objekte konnten nicht angelegt werden', error);
+  if (error && !(rows.length === 1 && error.code === '23505')) fail($t('wd.api.objekteKonntenNichtAngelegt'), error);
 }
 
 /** Wie die App „Hier stehe ich“: Standort eines Objekts setzen (nur Inhaber — Server-Regel). */
@@ -329,7 +331,7 @@ export async function addOperation(
     ausfuehrung: input.ausfuehrung ?? null,
   });
   // 23505 mit fester Kennung = der erste Versuch ist schon angekommen (nur die Antwort ging verloren) → gespeichert
-  if (error && !(input.id && error.code === '23505')) fail('Einsatz konnte nicht gespeichert werden', error);
+  if (error && !(input.id && error.code === '23505')) fail($t('wd.api.einsatzKonnteNichtGespeichert'), error);
 }
 
 /** Einsatz stornieren — bleibt sichtbar, wird nur gekennzeichnet (RPC wie die App). */
@@ -342,7 +344,7 @@ export async function cancelOperation(
     p_operation: id,
     p_reason: reason,
   });
-  if (error) fail('Einsatz konnte nicht storniert werden', error);
+  if (error) fail($t('wd.api.einsatzKonnteNichtStorniert'), error);
 }
 
 /** Einsätze eines Objekts im Zeitraum inkl. Fotos — nur für den PDF-Bericht. */
@@ -366,7 +368,7 @@ export async function fetchOperationsForReport(
         .lte('started_at', end.toISOString()),
     [['started_at']],
   );
-  if (error) fail('Berichtsdaten konnten nicht geladen werden', error);
+  if (error) fail($t('wd.api.berichtsdatenKonntenNichtGeladen'), error);
   return (await signPhotos(sb, (data ?? []).map(withPhotoTotal))) as unknown as OperationWithPhotos[];
 }
 
@@ -387,7 +389,7 @@ export async function fetchOperationsBetween(
     () => sb.from('operation').select(cols).eq('property_id', propertyId).gte('started_at', abIso).lt('started_at', bisVorIso),
     [['started_at']],
   );
-  if (error) fail('Winterdienst-Einsätze konnten nicht geladen werden', error);
+  if (error) fail($t('wd.api.winterdienstEinsaetzeKonntenNich'), error);
   const rows = (data ?? []).map(withPhotoTotal);
   if (!fotos) return rows.map((r) => ({ ...(r as object), photo_urls: [] })) as unknown as OperationWithPhotos[];
   return (await signPhotos(sb, rows)) as unknown as OperationWithPhotos[];

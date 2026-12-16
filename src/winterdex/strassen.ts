@@ -11,6 +11,8 @@
 // bzw. „wird ermittelt“. Reine Rechnung bis auf fetchStrassen — getestet in tests/strassen-verlauf.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { positionZu, type FahrtDaten } from './fahrtZeit';
+import { $t, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export interface StrassenAbschnitt {
   sek_von: number;
@@ -67,9 +69,9 @@ export const STRASSEN_QUELLE_URL = 'https://www.openstreetmap.org/copyright';
 export function strassenMethode(quelle: string | null | undefined): string {
   // Verfahren 3 = Kartenabgleich (Viterbi über das OSM-Wegenetz): die PASSENDE Straße, nicht zwingend die nächstgelegene
   if (quelle && /overpass/i.test(quelle))
-    return 'nach der Fahrt per Kartenabgleich jedem GPS-Punkt die passende Straße aus den OpenStreetMap-Straßendaten zugeordnet (Straßen ab ca. 30 m bzw. 10 s)';
-  if (quelle && /nominatim/i.test(quelle)) return 'nach der Fahrt an Stichproben entlang der GPS-Spur ermittelt (sehr kurze Straßenstücke können fehlen)';
-  return 'nach der Fahrt aus den GPS-Punkten ermittelt';
+    return $t('wd.strassen.nachDerFahrtPer');
+  if (quelle && /nominatim/i.test(quelle)) return $t('wd.strassen.nachDerFahrtAn');
+  return $t('wd.strassen.nachDerFahrtAus');
 }
 
 /** Weichen zwei Meter-Angaben sichtbar voneinander ab? (> 2 % und mehr als 10 m — Rundung der Anzeige zählt nicht) */
@@ -88,16 +90,16 @@ export function spurMeter(F: FahrtDaten, vonMs: number, bisMs: number): number |
 /** Zusatz zur Fußnote: woher die Meter kommen bzw. warum die Summe nicht die gefahrenen Meter ergibt. */
 export function strassenMeterHinweis(t: Pick<StrassenTabelle, 'mAusSpur' | 'abweichung' | 'summeM' | 'gesamtM'> & { quelle?: string | null }): string {
   const teile: string[] = [];
-  if (t.mAusSpur) teile.push('Strecke je Zeile aus der GPS-Spur im Zeitraum der Zeile berechnet (wie „km seit Start“).');
+  if (t.mAusSpur) teile.push($t('wd.strassen.streckeJeZeileAus'));
   if (t.abweichung && t.summeM != null && t.gesamtM != null) {
-    const summe = `Die Zeilen ergeben zusammen ${fmtStrecke(t.summeM)} von ${fmtStrecke(t.gesamtM)} gefahrenen`;
+    const summe = $t('wd.strassen.dieZeilenErgebenZusammen', { fmtStrecke: fmtStrecke(t.summeM), fmtStrecke2: fmtStrecke(t.gesamtM) });
     // Grund ehrlich nennen (Prüfer 26.11.): ohne Spur bleiben bei Verfahren 1/2 die zu knappen Meter des alten Wegzählers
     // stehen — das ist KEIN Wegstück ohne Straße; „der Rest …“ nur, wenn wirklich Meter fehlen
     const altesVerfahren = !t.mAusSpur && !(t.quelle && /overpass/i.test(t.quelle));
     if (altesVerfahren)
-      teile.push(`${summe} — Strecke je Zeile nach dem bisherigen Verfahren (einzelne Zeilen zu knapp); maßgeblich ist die gefahrene Strecke laut GPS.`);
-    else if (t.summeM < t.gesamtM) teile.push(`${summe} — der Rest liegt auf Wegstücken ohne Straßenzuordnung (z. B. Hof, Parkplatz).`);
-    else teile.push(`${summe} — maßgeblich ist die gefahrene Strecke laut GPS.`);
+      teile.push($t('wd.strassen.streckeJeZeileNach', { summe }));
+    else if (t.summeM < t.gesamtM) teile.push($t('wd.strassen.derRestLiegtAuf', { summe }));
+    else teile.push($t('wd.strassen.massgeblichIstDieGefahrene', { summe }));
   }
   return teile.join(' ');
 }
@@ -121,9 +123,9 @@ export function strassenFrisch(laden: () => Promise<StrassenStand | null>, ms = 
 // Seit 25.11.2026 ermittelt der Worker JEDE Minute (vorher alle 10 min) → eine neue Fahrt hat ihre Straßen nach 1–3 min.
 // Die Ansicht fragt solange selbst nach (useStrassenNachladen, alle 20 s, höchstens 10 min) — kein Neuladen nötig.
 // Dieselben Texte bekommt die App (WinterDex-App-Runde).
-export const STRASSEN_ERMITTELT = 'Straßenverlauf wird ermittelt – meist in 1–3 Minuten.';
+export const STRASSEN_ERMITTELT = $t('wd.strassen.strassenverlaufWirdErmitteltMeis');
 /** Neben dem PDF-Knopf, solange der Straßenverlauf noch fehlt (das PDF entsteht trotzdem). */
-export const STRASSEN_PDF_HINWEIS = 'Straßenverlauf kommt in wenigen Minuten – für den vollständigen Bericht kurz warten';
+export const STRASSEN_PDF_HINWEIS = $t('wd.strassen.strassenverlaufKommtInWenigen');
 /** Nachfragen, solange „wird ermittelt“: alle 20 s, höchstens 10 Minuten lang. */
 export const STRASSEN_NACHLADEN_MS = 20_000;
 export const STRASSEN_NACHLADEN_MAX_MS = 10 * 60_000;
@@ -137,13 +139,13 @@ export function strassenOffen(stand: StrassenStand | null | undefined, run?: { c
 export function strassenPdfNochOffen(erstelltMs: number, timeZone?: string): string {
   const t: Record<string, string> = {};
   try {
-    const f = new Intl.DateTimeFormat('de-DE', { timeZone, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    const f = new Intl.DateTimeFormat($gebiet('de-DE'), { timeZone, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     for (const p of f.formatToParts(new Date(erstelltMs))) t[p.type] = p.value;
   } catch {
     /* unbekannte Zeitzone → unten Rückfall */
   }
-  const wann = t.year ? `${t.day}.${t.month}.${t.year} ${t.hour}:${t.minute}` : new Date(erstelltMs).toLocaleString('de-DE');
-  return `Straßenverlauf wurde bei Erstellung (${wann}) noch ermittelt – Bericht später erneut erstellen.`;
+  const wann = t.year ? `${t.day}.${t.month}.${t.year} ${t.hour}:${t.minute}` : new Date(erstelltMs).toLocaleString($gebiet('de-DE'));
+  return $t('wd.strassen.strassenverlaufWurdeBeiErstellun', { wann });
 }
 
 const FEHLT: StrassenStand = { status: 'fehlt', abschnitte: [], quelle: null };
@@ -169,7 +171,7 @@ export function cleanAbschnitte(roh: unknown): StrassenAbschnitt[] {
     out.push({
       sek_von: von,
       sek_bis: bis,
-      strasse: text(o.strasse) ?? 'Weg ohne Namen',
+      strasse: text(o.strasse) ?? $t('wd.strassen.wegOhneNamen'),
       ort: text(o.ort),
       ortsteil: text(o.ortsteil),
       m: zahl(o.m),
@@ -287,7 +289,7 @@ export function strassenText(z: StrassenZeile, mitOrt = true): string {
 export function fmtStrecke(m: number | null): string {
   if (m == null || !Number.isFinite(m)) return '';
   if (m < 1000) return `${Math.round(m / 10) * 10} m`;
-  return `${(m / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
+  return `${(m / 1000).toLocaleString($gebiet('de-DE'), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
 }
 
 /** Straßenverlauf vieler Fahrten (Fahrtenbuch). null = Tabelle fehlt/Fehler. Fahrten ohne Zeile fehlen in der Map. */

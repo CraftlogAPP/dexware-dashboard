@@ -7,6 +7,8 @@ import { CONFIRM_TEXT } from './confirmReturn';
 import { LegalLinks } from '../components/LegalLinks';
 import { kuendigenUrl } from '../lib/einzelKasse';
 import { WEB_ONBOARDING } from '../lib/webOnboarding';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 type Mode = 'login' | 'signup' | 'reset-request' | 'reset-code';
 
@@ -84,7 +86,7 @@ export function LoginScreen({ returnTo }: {
   function onSignup(e: FormEvent) {
     e.preventDefault();
     void run(async () => {
-      if (password.length < 6) throw new Error('Bitte ein Passwort mit mindestens 6 Zeichen wählen.');
+      if (password.length < 6) throw new Error($t('rahmen.auth.LoginScreen.bitteEinPasswortMit'));
       // Der Bestätigungslink kehrt zur Startseite des Bereichs zurück — die Unterseite (z. B. …/vor-ort) so lange merken,
       // wie der Link gilt (24 Stunden), nicht nur die 10 Minuten einer Google-Anmeldung.
       rememberReturnPath(app.id, SIGNUP_RETURN_MS, returnTo);
@@ -93,12 +95,12 @@ export function LoginScreen({ returnTo }: {
       // Schon registrierte Adresse: der Server antwortet aus Datenschutzgründen ohne Fehler, aber ohne Identität.
       if (data.user && (data.user.identities?.length ?? 0) === 0) {
         setMode('login');
-        throw new Error('Für diese E-Mail gibt es schon ein Konto. Bitte anmelden — oder über „Passwort vergessen?“ ein neues Passwort festlegen.');
+        throw new Error($t('rahmen.auth.LoginScreen.fuerDieseEMail'));
       }
       if (!data.session) {
         setMode('login');
         setPassword('');
-        setInfo(`Fast fertig: Wir haben dir eine Bestätigungs-E-Mail an ${email.trim()} geschickt. Tippe auf den Link darin — danach bist du angemeldet. Öffnet sich der Link in einem anderen Browser, melde dich dort einfach mit E-Mail und Passwort an.`);
+        setInfo($t('rahmen.auth.LoginScreen.fastFertigWirHaben', { trim: email.trim() }));
       }
       // Mit Sitzung (Bestätigung ausgeschaltet) leitet der Provider automatisch weiter.
     });
@@ -110,7 +112,7 @@ export function LoginScreen({ returnTo }: {
       const { error: err } = await client.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: confirmUrl } });
       if (err) throw new Error(signupErrorText(err.message));
       setUnconfirmed(false);
-      setInfo(`Bestätigungs-E-Mail erneut an ${email.trim()} gesendet. Bitte auch im Spam-Ordner nachsehen.`);
+      setInfo($t('rahmen.auth.LoginScreen.bestaetigungsEMailErneut', { trim: email.trim() }));
     });
   }
 
@@ -138,7 +140,7 @@ export function LoginScreen({ returnTo }: {
       const { error: err } = await client.auth.resetPasswordForEmail(email.trim());
       if (err) throw new Error(resetErrorText(err.message));
       setMode('reset-code');
-      setInfo(`Wir haben dir einen 6-stelligen Code an ${email.trim()} geschickt.`);
+      setInfo($t('rahmen.auth.LoginScreen.wirHabenDirEinen', { trim: email.trim() }));
     });
   }
 
@@ -150,7 +152,7 @@ export function LoginScreen({ returnTo }: {
         token: code.trim(),
         type: 'recovery',
       });
-      if (vErr) throw new Error('Code ungültig oder abgelaufen. Bitte neu anfordern.');
+      if (vErr) throw new Error($t('rahmen.auth.LoginScreen.codeUngueltigOderAbgelaufen'));
       const { error: uErr } = await client.auth.updateUser({ password: newPassword });
       if (uErr) throw new Error(resetErrorText(uErr.message));
       // Session besteht nach verifyOtp — der Provider leitet automatisch ins Dashboard.
@@ -163,13 +165,13 @@ export function LoginScreen({ returnTo }: {
         <div className="auth-logo">
           <img src={appIcon(app.id)} alt={`${app.name}-Icon`} />
         </div>
-        <h2>{mode === 'signup' ? `${app.name}-Konto anlegen` : app.privatApp ? `${app.name} im Browser` : `${app.name} Dashboard`}</h2>
+        <h2>{mode === 'signup' ? $t('rahmen.auth.LoginScreen.kontoAnlegen', { name: app.name }) : app.privatApp ? $t('rahmen.auth.LoginScreen.imBrowser', { name: app.name }) : $t('rahmen.auth.LoginScreen.dashboard', { name: app.name })}</h2>
         <p className="auth-sub">
           {mode === 'signup'
-            ? <>Kostenlos registrieren — danach legst du deinen Betrieb an{WEB_ONBOARDING[app.id] && !WEB_ONBOARDING[app.id].join ? '' : ' oder trittst mit einem Einladungscode dem Team deines Betriebs bei'}. Dasselbe Konto gilt auch in der {app.name}-App.</>
+            ? <>{$t('rahmen.auth.LoginScreen.kostenlosRegistrierenDanachLegst')}{WEB_ONBOARDING[app.id] && !WEB_ONBOARDING[app.id].join ? '' : $t('rahmen.auth.LoginScreen.oderTrittstMitEinem')}{$tj('rahmen.auth.LoginScreen.dasselbeKontoGiltAuch', { name: app.name })}</>
             : googleOk === false
-            ? <>Melde dich mit deinem bestehenden {app.name}-Konto an — mit denselben Zugangsdaten wie in der App. Hast du dich in der App mit Google angemeldet? Dann über „Passwort vergessen“ einmal ein Passwort festlegen.</>
-            : <>Melde dich mit deinem bestehenden {app.name}-Konto an — per Google oder mit denselben Zugangsdaten wie in der App.</>}
+            ? <>{$tj('rahmen.auth.LoginScreen.meldeDichMitDeinem', { name: app.name })}</>
+            : <>{$tj('rahmen.auth.LoginScreen.meldeDichMitDeinem2', { name: app.name })}</>}
         </p>
 
         {confirmReturn === 'ok' && (
@@ -183,7 +185,7 @@ export function LoginScreen({ returnTo }: {
         {info && <div className="info-box">{info}</div>}
         {unconfirmed && mode === 'login' && (
           <button type="button" className="btn ghost small" style={{ marginBottom: 12 }} disabled={busy} onClick={onResend}>
-            Bestätigungs-Mail erneut senden
+            {$t('rahmen.auth.LoginScreen.bestaetigungsMailErneutSenden')}
           </button>
         )}
 
@@ -197,10 +199,10 @@ export function LoginScreen({ returnTo }: {
               onClick={onGoogle}
             >
               <GoogleIcon />
-              {mode === 'signup' ? 'Mit Google registrieren' : 'Mit Google anmelden'}
+              {mode === 'signup' ? $t('rahmen.auth.LoginScreen.mitGoogleRegistrieren') : $t('rahmen.auth.LoginScreen.mitGoogleAnmelden')}
             </button>
             <div className="auth-divider">
-              <span>oder mit E-Mail</span>
+              <span>{$t('rahmen.auth.LoginScreen.oderMitEMail')}</span>
             </div>
           </>
         )}
@@ -208,7 +210,7 @@ export function LoginScreen({ returnTo }: {
         {mode === 'login' && (
           <form onSubmit={onLogin}>
             <label className="field">
-              E-Mail
+              {$t('rahmen.auth.LoginScreen.eMail')}
               <input
                 type="email"
                 required
@@ -218,7 +220,7 @@ export function LoginScreen({ returnTo }: {
               />
             </label>
             <label className="field">
-              Passwort
+              {$t('rahmen.auth.LoginScreen.passwort')}
               <input
                 type="password"
                 required
@@ -228,7 +230,7 @@ export function LoginScreen({ returnTo }: {
               />
             </label>
             <button className="btn" style={{ width: '100%' }} disabled={busy}>
-              {busy ? 'Anmelden …' : 'Anmelden'}
+              {busy ? $t('rahmen.auth.LoginScreen.anmelden') : $t('rahmen.auth.LoginScreen.anmelden2')}
             </button>
             <div className="auth-links">
               <button
@@ -236,15 +238,15 @@ export function LoginScreen({ returnTo }: {
                 className="btn ghost small"
                 onClick={() => { setError(null); setInfo(null); setMode('reset-request'); }}
               >
-                Passwort vergessen?
+                {$t('rahmen.auth.LoginScreen.passwortVergessen')}
               </button>
               {app.webSignup ? (
                 <button type="button" className="btn ghost small" onClick={() => { setError(null); setInfo(null); setMode('signup'); }}>
-                  Noch kein Konto? Jetzt registrieren
+                  {$t('rahmen.auth.LoginScreen.nochKeinKontoJetzt')}
                 </button>
               ) : (
                 <a href={app.landingUrl} target="_blank" rel="noreferrer">
-                  Noch kein Konto? → App laden
+                  {$t('rahmen.auth.LoginScreen.nochKeinKontoApp')}
                 </a>
               )}
             </div>
@@ -254,24 +256,24 @@ export function LoginScreen({ returnTo }: {
         {mode === 'signup' && (
           <form onSubmit={onSignup}>
             <label className="field">
-              E-Mail
+              {$t('rahmen.auth.LoginScreen.eMail')}
               <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </label>
             <label className="field">
-              Passwort (mindestens 6 Zeichen)
+              {$t('rahmen.auth.LoginScreen.passwortMindestens6Zeichen')}
               <input type="password" required minLength={6} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </label>
             <button className="btn" style={{ width: '100%' }} disabled={busy}>
-              {busy ? 'Konto wird angelegt …' : 'Konto anlegen'}
+              {busy ? $t('rahmen.auth.LoginScreen.kontoWirdAngelegt') : $t('rahmen.auth.LoginScreen.kontoAnlegen2')}
             </button>
             <p className="muted small" style={{ marginTop: 10 }}>
-              Mit der Registrierung akzeptierst du die{' '}
-              <a href={`${app.landingUrl}/agb.html`} target="_blank" rel="noreferrer">AGB</a> und die{' '}
-              <a href={`${app.landingUrl}/datenschutz.html`} target="_blank" rel="noreferrer">Datenschutzerklärung</a>.
+              {$tj('rahmen.auth.LoginScreen.mitDerRegistrierungAkzeptierst', { w: ' ' })}
+              <a href={`${app.landingUrl}/agb.html`} target="_blank" rel="noreferrer">{$t('rahmen.auth.LoginScreen.agb')}</a>{$tj('rahmen.auth.LoginScreen.undDie', { w: ' ' })}
+              <a href={`${app.landingUrl}/datenschutz.html`} target="_blank" rel="noreferrer">{$t('rahmen.auth.LoginScreen.datenschutzerklaerung')}</a>.
             </p>
             <div className="auth-links">
               <button type="button" className="btn ghost small" onClick={() => { setError(null); setMode('login'); }}>
-                ← Ich habe schon ein Konto
+                {$t('rahmen.auth.LoginScreen.ichHabeSchonEin')}
               </button>
             </div>
           </form>
@@ -280,7 +282,7 @@ export function LoginScreen({ returnTo }: {
         {mode === 'reset-request' && (
           <form onSubmit={onResetRequest}>
             <label className="field">
-              E-Mail deines Kontos
+              {$t('rahmen.auth.LoginScreen.eMailDeinesKontos')}
               <input
                 type="email"
                 required
@@ -290,7 +292,7 @@ export function LoginScreen({ returnTo }: {
               />
             </label>
             <button className="btn" style={{ width: '100%' }} disabled={busy}>
-              {busy ? 'Sende Code …' : 'Reset-Code anfordern'}
+              {busy ? $t('rahmen.auth.LoginScreen.sendeCode') : $t('rahmen.auth.LoginScreen.resetCodeAnfordern')}
             </button>
             <div className="auth-links">
               <button
@@ -298,7 +300,7 @@ export function LoginScreen({ returnTo }: {
                 className="btn ghost small"
                 onClick={() => setMode('login')}
               >
-                ← Zurück zum Login
+                {$t('rahmen.auth.LoginScreen.zurueckZumLogin')}
               </button>
             </div>
           </form>
@@ -307,7 +309,7 @@ export function LoginScreen({ returnTo }: {
         {mode === 'reset-code' && (
           <form onSubmit={onResetVerify}>
             <label className="field">
-              6-stelliger Code aus der E-Mail
+              {$t('rahmen.auth.LoginScreen.t6StelligerCodeAus')}
               <input
                 inputMode="numeric"
                 maxLength={6}
@@ -318,7 +320,7 @@ export function LoginScreen({ returnTo }: {
               />
             </label>
             <label className="field">
-              Neues Passwort
+              {$t('rahmen.auth.LoginScreen.neuesPasswort')}
               <input
                 type="password"
                 required
@@ -329,7 +331,7 @@ export function LoginScreen({ returnTo }: {
               />
             </label>
             <button className="btn" style={{ width: '100%' }} disabled={busy}>
-              {busy ? 'Setze Passwort …' : 'Passwort setzen & anmelden'}
+              {busy ? $t('rahmen.auth.LoginScreen.setzePasswort') : $t('rahmen.auth.LoginScreen.passwortSetzenAnmelden')}
             </button>
             <div className="auth-links">
               <button
@@ -337,7 +339,7 @@ export function LoginScreen({ returnTo }: {
                 className="btn ghost small"
                 onClick={() => { setError(null); setInfo(null); setMode('reset-request'); }}
               >
-                Code neu anfordern
+                {$t('rahmen.auth.LoginScreen.codeNeuAnfordern')}
               </button>
             </div>
           </form>
@@ -345,9 +347,9 @@ export function LoginScreen({ returnTo }: {
       </div>
       <p className="muted small" style={{ textAlign: 'center', marginTop: 14 }}>
         {app.privatApp ? (
-          <>Deine Daten bleiben in deinem {app.name}-Konto — im Browser siehst du dieselben Daten wie in der App.</>
+          <>{$tj('rahmen.auth.LoginScreen.deineDatenBleibenIn', { name: app.name })}</>
         ) : (
-          <>Deine Daten bleiben in deinem {app.name}-Konto — das Dashboard ist nur eine weitere Ansicht darauf.</>
+          <>{$tj('rahmen.auth.LoginScreen.deineDatenBleibenIn2', { name: app.name })}</>
         )}
       </p>
       {/* Verbraucher-Apps (Wechselzeit, Mietzeuge): kein Hinweis auf die Dexware-Übersicht, Rechtstexte der App-Website */}
@@ -365,9 +367,8 @@ function SuiteHint() {
     <div className="suite-hint">
       <LayoutGrid className="i" aria-hidden />
       <p>
-        Mehrere Dexware-Apps im Einsatz? <b>dashboard.dexware.app</b> ist dein
-        Haupteinstieg — eine Übersicht, alle App-Dashboards.{' '}
-        <Link to="/">Zur Dashboard-Übersicht →</Link>
+        {$t('rahmen.auth.LoginScreen.mehrereDexwareAppsIm')}<b>{$t('rahmen.auth.LoginScreen.dashboardDexwareApp')}</b>{$tj('rahmen.auth.LoginScreen.istDeinHaupteinstiegEine', { w: ' ' })}
+        <Link to="/">{$t('rahmen.auth.LoginScreen.zurDashboardUebersicht')}</Link>
       </p>
     </div>
   );
@@ -399,10 +400,10 @@ function GoogleIcon() {
 
 function loginErrorText(raw: string): string {
   if (/invalid login credentials/i.test(raw)) {
-    return 'E-Mail oder Passwort falsch.';
+    return $t('rahmen.auth.LoginScreen.eMailOderPasswort');
   }
   if (/email not confirmed/i.test(raw)) {
-    return 'E-Mail-Adresse noch nicht bestätigt — bitte zuerst den Bestätigungslink aus der Registrierungs-Mail öffnen.';
+    return $t('rahmen.auth.LoginScreen.eMailAdresseNoch');
   }
   // Netz weg, zu viele Versuche, ungültige Adresse: dieselben deutschen Texte wie bei der Registrierung statt Rohtext
   return signupErrorText(raw);
@@ -411,10 +412,10 @@ function loginErrorText(raw: string): string {
 /** Passwort vergessen (Code anfordern / neues Passwort setzen) — Supabase antwortet englisch, hier auf Deutsch. */
 function resetErrorText(raw: string): string {
   if (/different from the old password|same.*password/i.test(raw)) {
-    return 'Das neue Passwort muss sich vom bisherigen unterscheiden.';
+    return $t('rahmen.auth.LoginScreen.dasNeuePasswortMuss');
   }
   if (/password should be at least|password.*(too short|at least)/i.test(raw)) {
-    return 'Das neue Passwort ist zu kurz — bitte mindestens 6 Zeichen wählen.';
+    return $t('rahmen.auth.LoginScreen.dasNeuePasswortIst');
   }
   return signupErrorText(raw);
 }
@@ -422,32 +423,32 @@ function resetErrorText(raw: string): string {
 function signupErrorText(raw: string): string {
   // 04.12.2026 (BaumDex-Registrierung zeigte nur „{}“): auth-js meldet bei 502/503/504 JSON.stringify(Response) bzw. leer
   if (!raw.trim() || raw.trim() === '{}' || raw.trim() === '[object Object]') {
-    return 'Der Anmeldedienst antwortet gerade nicht. Bitte in einer Minute erneut versuchen.';
+    return $t('rahmen.auth.LoginScreen.derAnmeldedienstAntwortetGerade');
   }
   if (/already (been )?registered|user already exists/i.test(raw)) {
-    return 'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden — oder über „Passwort vergessen?“ ein neues Passwort festlegen.';
+    return $t('rahmen.auth.LoginScreen.fuerDieseEMail');
   }
   if (/password should (be at least|contain)|weak password|password is too weak/i.test(raw)) {
-    return 'Das Passwort ist zu schwach — bitte mindestens 6 Zeichen wählen.';
+    return $t('rahmen.auth.LoginScreen.dasPasswortIstZu');
   }
   if (/rate limit|too many|only request this after/i.test(raw)) {
-    return 'Zu viele Versuche in kurzer Zeit. Bitte ein paar Minuten warten und erneut versuchen.';
+    return $t('rahmen.auth.LoginScreen.zuVieleVersucheIn');
   }
   if (/invalid.*email|unable to validate email/i.test(raw)) {
-    return 'Diese E-Mail-Adresse sieht nicht gültig aus. Bitte prüfen.';
+    return $t('rahmen.auth.LoginScreen.dieseEMailAdresse');
   }
   if (/signups? (are )?(not allowed|disabled)/i.test(raw)) {
-    return 'Die Registrierung ist gerade nicht möglich. Bitte später erneut versuchen oder support@dexware.app schreiben.';
+    return $t('rahmen.auth.LoginScreen.dieRegistrierungIstGerade');
   }
   if (/failed to fetch|load failed|networkerror/i.test(raw)) {
-    return 'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.';
+    return $t('rahmen.auth.LoginScreen.keineVerbindungZumServer');
   }
   return raw;
 }
 
 function googleErrorText(raw: string): string {
   if (/provider is not enabled|unsupported provider/i.test(raw)) {
-    return 'Google-Login ist für diese App noch nicht freigeschaltet — bitte mit E-Mail + Passwort anmelden.';
+    return $t('rahmen.auth.LoginScreen.googleLoginIstFuer');
   }
   return raw;
 }

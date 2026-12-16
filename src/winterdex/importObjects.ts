@@ -18,6 +18,8 @@ import { DUTY_DEFAULTS, type Land, type Property } from './types';
 
 // Liste lesen (Datei / Einfügen → Tabelle) — gemeinsamer Baustein, unverändert aus diesem Import dorthin verschoben
 import { cmpKey, dataRows, type Table } from '../lib/tableImport';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 export {
   MAX_BYTES,
   MAX_ROWS,
@@ -73,15 +75,15 @@ export interface FieldDef {
 export const FIELDS: FieldDef[] = [
   {
     key: 'name',
-    label: 'Name des Objekts',
-    hint: 'leer: Straße und Hausnummer',
+    label: $t('wd.importObjects.nameDesObjekts'),
+    hint: $t('wd.importObjects.leerStrasseUndHausnummer'),
     exact: ['name', 'objekt', 'objektname', 'objektbezeichnung', 'bezeichnung', 'liegenschaft', 'liegenschaftsname', 'gebaeude', 'objektbez'],
     prefix: ['objektbezeichnung', 'liegenschaftsbezeichnung'],
   },
   {
     key: 'address',
-    label: 'Adresse (komplett)',
-    hint: 'z. B. „Hauptplatz 1, 8200 Gleisdorf“',
+    label: $t('wd.importObjects.adresseKomplett'),
+    hint: $t('wd.importObjects.zBHauptplatz1'),
     exact: ['adresse', 'anschrift', 'objektadresse', 'objektanschrift', 'liegenschaftsadresse', 'vollstaendigeadresse'],
     prefix: ['adresse', 'anschrift'],
     weak: ['standort', 'postanschrift'],
@@ -105,13 +107,13 @@ export const FIELDS: FieldDef[] = [
   {
     key: 'contact',
     label: 'Kontakt',
-    hint: 'z. B. Ansprechpartner — Telefon und E-Mail kommen dazu',
+    hint: $t('wd.importObjects.zBAnsprechpartnerTelefon'),
     exact: ['kontakt', 'ansprechpartner', 'ansprechpartnerin', 'ansprechperson', 'kontaktperson', 'auftraggeberkontakt', 'kontaktdaten'],
     prefix: ['ansprechp', 'kontakt'],
   },
   {
     key: 'phone',
-    label: 'Telefon',
+    label: $t('wd.importObjects.telefon'),
     exact: ['telefon', 'tel', 'telefonnummer', 'telnr', 'telefonnr', 'handy', 'mobil', 'mobilnummer', 'handynummer', 'phone'],
     prefix: ['telefon'],
   },
@@ -119,7 +121,7 @@ export const FIELDS: FieldDef[] = [
   {
     key: 'areas',
     label: 'Flächen',
-    hint: 'z. B. Gehweg, Parkplatz, Zufahrt',
+    hint: $t('wd.importObjects.zBGehwegParkplatz'),
     exact: ['flaeche', 'flaechen', 'bereich', 'bereiche', 'raeumflaeche', 'raeumflaechen', 'streuflaeche', 'streuflaechen', 'flaechenbeschreibung', 'leistungsumfang', 'umfang', 'leistung', 'leistungen'],
     prefix: ['flaeche', 'bereich', 'raeumflaeche', 'streuflaeche'],
   },
@@ -131,15 +133,15 @@ export const FIELDS: FieldDef[] = [
   },
   {
     key: 'dutyAll',
-    label: 'Pflichtzeiten (alle Tage)',
-    hint: 'gilt für jeden Tag ohne eigene Spalte',
+    label: $t('wd.importObjects.pflichtzeitenAlleTage'),
+    hint: $t('wd.importObjects.giltFuerJedenTag'),
     exact: ['pflichtzeit', 'pflichtzeiten', 'raeumzeit', 'raeumzeiten', 'streuzeit', 'streuzeiten', 'raeumpflicht', 'zeiten', 'einsatzzeiten'],
   },
   { key: 'dutyMoFr', label: 'Pflichtzeiten Mo–Fr', exact: ['mofr', 'montagbisfreitag', 'montagfreitag', 'werktag', 'werktags', 'werktage'] },
-  { key: 'dutySa', label: 'Pflichtzeiten Samstag', exact: ['sa', 'samstag', 'samstags'] },
+  { key: 'dutySa', label: $t('wd.importObjects.pflichtzeitenSamstag'), exact: ['sa', 'samstag', 'samstags'] },
   {
     key: 'dutySo',
-    label: 'Pflichtzeiten Sonn-/Feiertag',
+    label: $t('wd.importObjects.pflichtzeitenSonnFeiertag'),
     exact: ['so', 'sonntag', 'sonntags', 'feiertag', 'feiertage', 'sofeiertag', 'sonnundfeiertag', 'sonnundfeiertage', 'sonnfeiertag'],
   },
 ];
@@ -445,7 +447,7 @@ export function buildPlan(input: PlanInput): Plan {
     };
     if (!base) {
       row.status = 'missing';
-      row.reason = zipCity ? 'Straße fehlt' : 'Adresse fehlt';
+      row.reason = zipCity ? $t('wd.importObjects.strasseFehlt') : $t('wd.importObjects.adresseFehlt');
       count.missing++;
       return row;
     }
@@ -464,10 +466,10 @@ export function buildPlan(input: PlanInput): Plan {
     const key = `${nk}|${ak}`;
     if ((byName.get(nk) ?? []).some((a) => sameAddress(a, ak))) {
       row.status = 'exists';
-      row.reason = 'schon vorhanden';
+      row.reason = $t('wd.importObjects.schonVorhanden');
     } else if (inFile.has(key)) {
       row.status = 'dup';
-      row.reason = `doppelt in der Liste (wie Zeile ${inFile.get(key)})`;
+      row.reason = $t('wd.importObjects.doppeltInDerListe', { get: inFile.get(key) });
     } else {
       inFile.set(key, line);
     }
@@ -551,7 +553,7 @@ export const TEMPLATE_HEADER = [
 
 export function templateCsv(): string {
   return toCsv(TEMPLATE_HEADER, [
-    ['Wohnanlage Beispielgasse', 'Beispielgasse', '12', '8020', 'Graz', 'Hausverwaltung Muster GmbH', 'office@example.com', 'Gehsteig, Zufahrt, Stiegen', 'Schlüssel im Schaukasten', '06:00-22:00', '06:00-22:00', '06:00-22:00'],
-    ['Volksschule Musterdorf', 'Schulweg', '3', '8200', 'Musterdorf', 'Gemeinde Musterdorf', '0664 0000000', 'Gehweg vor dem Eingang, Parkplatz', '', '', '', ''],
+    [$t('wd.importObjects.wohnanlageBeispielgasse'), $t('wd.importObjects.beispielgasse'), '12', '8020', $t('wd.importObjects.graz'), $t('wd.importObjects.hausverwaltungMusterGmbh'), 'office@example.com', $t('wd.importObjects.gehsteigZufahrtStiegen'), $t('wd.importObjects.schluesselImSchaukasten'), '06:00-22:00', '06:00-22:00', '06:00-22:00'],
+    [$t('wd.importObjects.volksschuleMusterdorf'), $t('wd.importObjects.schulweg'), '3', '8200', $t('wd.importObjects.musterdorf'), $t('wd.importObjects.gemeindeMusterdorf'), '0664 0000000', $t('wd.importObjects.gehwegVorDemEingang'), '', '', '', ''],
   ]);
 }

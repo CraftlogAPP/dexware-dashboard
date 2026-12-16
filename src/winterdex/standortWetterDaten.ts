@@ -13,6 +13,8 @@
 // Reine Rechnung + Laden mit übergebener Umgebung (Browser-Teile austauschbar) — getestet in tests/standort-wetter.test.mjs.
 import { inSaison, ortsTeile, type HeuteNacht } from './heuteNachtDaten';
 import { momentQuelleKurz } from './wetterQuelle';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export const STANDORT_FRISCH_MS = 30 * 60_000;
 export const STANDORT_ALT_MS = 12 * 60 * 60_000;
@@ -22,13 +24,13 @@ export const ORTUNG_ZEITGRENZE_MS = 12_000;
 export const ORTUNG_ZEITGRENZE_FRAGE_MS = 45_000;
 const SPEICHER = 'winterdex.standortWetter.v1';
 
-export const STANDORT_TITEL = 'Wetter an deinem Standort';
-export const STANDORT_FRAGE = 'Zeigt Glätte und Temperatur dort, wo du gerade bist.';
-export const STANDORT_KNOPF = 'Wetter für meinen Standort anzeigen';
-export const STANDORT_VERWEIGERT = 'Die Ortung ist für diese Seite nicht erlaubt – du kannst sie in den Einstellungen des Browsers erlauben.';
-export const STANDORT_NICHT_DA = 'Dieser Browser kann den Standort nicht bestimmen.';
-export const STANDORT_KEINE_POSITION = 'Dein Standort ließ sich gerade nicht bestimmen.';
-export const STANDORT_FEHLER = 'Wetter gerade nicht abrufbar – erneut beim nächsten Öffnen.';
+export const STANDORT_TITEL = $t('wd.standortWetterDaten.wetterAnDeinemStandort');
+export const STANDORT_FRAGE = $t('wd.standortWetterDaten.zeigtGlaetteUndTemperatur');
+export const STANDORT_KNOPF = $t('wd.standortWetterDaten.wetterFuerMeinenStandort');
+export const STANDORT_VERWEIGERT = $t('wd.standortWetterDaten.dieOrtungIstFuer');
+export const STANDORT_NICHT_DA = $t('wd.standortWetterDaten.dieserBrowserKannDen');
+export const STANDORT_KEINE_POSITION = $t('wd.standortWetterDaten.deinStandortLiessSich');
+export const STANDORT_FEHLER = $t('wd.standortWetterDaten.wetterGeradeNichtAbrufbar');
 
 /** Glätte heute (/weather/risk, wie die App) */
 export interface StandortRisiko {
@@ -97,26 +99,26 @@ export interface StandortAnzeige {
 export function standortAnzeige(d: StandortWetterDaten, alt: boolean, tz: string): StandortAnzeige {
   const r = d.risk;
   const ampel: 0 | 1 | null = r ? (r.risk ? 1 : 0) : null;
-  const wort = ampel === 1 ? 'Glätte möglich' : ampel === 0 ? 'Glätte unwahrscheinlich' : 'Glätte unbekannt';
+  const wort = ampel === 1 ? $t('wd.standortWetterDaten.glaetteMoeglich') : ampel === 0 ? $t('wd.standortWetterDaten.glaetteUnwahrscheinlich') : $t('wd.standortWetterDaten.glaetteUnbekannt');
   const grund = r?.risk && r.reason ? r.reason.trim() : null;
   const jetzt = zahl(d.moment?.temp_c);
   const tief = zahl(r?.min_c) ?? zahl(d.moment?.today_min_c);
   const schnee = zahl(r?.snow_cm);
   const werte = [
-    jetzt != null ? `Jetzt ${gradText(jetzt)}` : null,
-    tief != null ? `Tiefstwert heute ${gradText(tief)}` : null,
-    schnee != null && schnee >= 0.2 ? `Neuschnee ca. ${cmText(schnee)} cm` : null,
+    jetzt != null ? $t('wd.standortWetterDaten.jetzt', { gradText: gradText(jetzt) }) : null,
+    tief != null ? $t('wd.standortWetterDaten.tiefstwertHeute', { gradText: gradText(tief) }) : null,
+    schnee != null && schnee >= 0.2 ? $t('wd.standortWetterDaten.neuschneeCaCm', { cmText: cmText(schnee) }) : null,
   ].filter(Boolean);
   const kurz = momentQuelleKurz(d.moment);
-  const quelle = d.moment?.quelle_text?.trim() || (kurz ? `Wetterdaten: ${kurz}` : null);
+  const quelle = d.moment?.quelle_text?.trim() || (kurz ? $t('wd.standortWetterDaten.wetterdaten', { kurz }) : null);
   const { h, mi } = ortsTeile(d.at, tz);
   return {
     ampel,
     wort,
     grund,
     werte: werte.length ? werte.join(' · ') : null,
-    zustand: alt ? `Stand ${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}, ohne Verbindung.` : null,
-    fuss: ['Heute, ungefährer Standort', quelle, 'ohne Gewähr'].filter(Boolean).join(' · '),
+    zustand: alt ? $t('wd.standortWetterDaten.standOhneVerbindung', { padStart: String(h).padStart(2, '0'), padStart2: String(mi).padStart(2, '0') }) : null,
+    fuss: [$t('wd.standortWetterDaten.heuteUngefaehrerStandort'), quelle, $t('wd.standortWetterDaten.ohneGewaehr')].filter(Boolean).join(' · '),
   };
 }
 

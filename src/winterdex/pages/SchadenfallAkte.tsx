@@ -13,6 +13,8 @@ import { ortsTeile } from '../heuteNachtDaten';
 import { nachweisZone } from '../nachweisZeit';
 import { akteZeitpunkt, zeitpunktFehler } from '../schadenfallAkte';
 import type { Property } from '../types';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 export interface AkteApi {
   objekte(): Promise<Property[]>;
@@ -33,8 +35,8 @@ export function SchadenfallAkte() {
   if (!isOwnerOrAdmin(data.role))
     return (
       <>
-        <h1>Schadenfall-Akte</h1>
-        <p className="muted">Nur Inhaber und Verwalter können eine Schadenfall-Akte erstellen.</p>
+        <h1>{$t('wd.pages.SchadenfallAkte.schadenfallAkte')}</h1>
+        <p className="muted">{$t('wd.pages.SchadenfallAkte.nurInhaberUndVerwalter')}</p>
       </>
     );
   return <SchadenfallAkteInhalt org={data.org} api={api} />;
@@ -57,13 +59,13 @@ export function SchadenfallAkteInhalt({ org, api, jetzt = Date.now() }: { org: P
     if (!objekt) return;
     const z = akteZeitpunkt(datum, zeit, tz);
     const f = zeitpunktFehler(z, Date.now());
-    if (f || z === null) return setError(f ?? 'Bitte Datum und Uhrzeit angeben.');
+    if (f || z === null) return setError(f ?? $t('wd.pages.SchadenfallAkte.bitteDatumUndUhrzeit'));
     setBusy(true);
     setError(null);
     try {
       // Fenster sofort öffnen (im Klick), Daten danach laden — sonst blockt der Browser das Pop-up
       const opened = await openReportWindowAfter(() => api.html(objekt, z));
-      if (!opened) setError('Der Browser hat das Berichtsfenster blockiert. Bitte Pop-ups für diese Seite erlauben und erneut versuchen.');
+      if (!opened) setError($t('wd.pages.SchadenfallAkte.derBrowserHatDas'));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -73,44 +75,41 @@ export function SchadenfallAkteInhalt({ org, api, jetzt = Date.now() }: { org: P
 
   return (
     <>
-      <h1>Schadenfall-Akte</h1>
+      <h1>{$t('wd.pages.SchadenfallAkte.schadenfallAkte')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Wurde ein Sturz oder Schaden gemeldet? Objekt und Zeitpunkt wählen — das PDF zeigt alles, was WinterDex für die
-        24 Stunden davor und danach gespeichert hat: Einsätze mit GPS-Stempel und Fotos, Fahrten, Wetter an der Zelle,
-        amtliche Warnungen und gesendete Mitteilungen. Ohne Bewertung. {pdfSaveHint()}
+        {$tj('wd.pages.SchadenfallAkte.wurdeEinSturzOder', { pdfSaveHint: pdfSaveHint() })}
       </p>
       <LoadGuard state={propsState}>
         {(properties) => (
           <div className="card" style={{ maxWidth: 560 }}>
             <label className="field">
-              Objekt
+              {$t('wd.pages.SchadenfallAkte.objekt')}
               <select value={propertyId} onChange={(e) => setPropertyId(e.target.value)}>
-                <option value="">— Objekt wählen —</option>
+                <option value="">{$t('wd.pages.SchadenfallAkte.objektWaehlen')}</option>
                 {properties.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
-                    {p.active ? '' : ' (nicht aktiv)'}
+                    {p.active ? '' : $t('wd.pages.SchadenfallAkte.nichtAktiv')}
                   </option>
                 ))}
               </select>
             </label>
             <div className="row">
               <label className="field" style={{ flex: 1 }}>
-                Datum
+                {$t('wd.pages.SchadenfallAkte.datum')}
                 <input type="date" value={datum} onChange={(e) => setDatum(e.target.value)} />
               </label>
               <label className="field" style={{ flex: 1 }}>
-                Uhrzeit
+                {$t('wd.pages.SchadenfallAkte.uhrzeit')}
                 <input type="time" value={zeit} onChange={(e) => setZeit(e.target.value)} />
               </label>
             </div>
             {error && <div className="error-box">{error}</div>}
             <button className="btn" disabled={busy || !propertyId} onClick={() => void onErstellen()}>
-              {busy ? 'Lade Daten & Fotos …' : <><FileDown className="i" aria-hidden /> Akte erstellen (PDF)</>}
+              {busy ? $t('wd.pages.SchadenfallAkte.ladeDatenFotos') : <><FileDown className="i" aria-hidden />{$t('wd.pages.SchadenfallAkte.akteErstellenPdf')}</>}
             </button>
             <p className="muted small" style={{ marginTop: 10 }}>
-              Uhrzeit in Ortszeit des Betriebs ({tz}). Stundenwerte des Wetters bewahrt WinterDex 35 Tage auf, Tageswerte und
-              Warnungen vier Winter, Mitteilungen 13 Monate.
+              {$tj('wd.pages.SchadenfallAkte.uhrzeitInOrtszeitDes', { tz })}
             </p>
           </div>
         )}

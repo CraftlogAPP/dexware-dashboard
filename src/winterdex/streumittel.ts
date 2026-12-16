@@ -12,6 +12,9 @@
 //
 // Bewusst ohne Laufzeit-Imports: Node-Tests laden die Datei direkt.
 
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
+
 export const STREUMITTEL = ['Splitt', 'Salz', 'Sole', 'Granulat', 'Sonstiges'] as const;
 export type Streumittel = (typeof STREUMITTEL)[number];
 
@@ -72,14 +75,14 @@ export type StreumittelErgebnis =
   | { art: 'fehler'; text: string };
 
 export const TEXT_SERVER_UPDATE =
-  'Streumittel ausblenden kommt mit dem nächsten Server-Update. Bis dahin stehen beim Erfassen alle Streumittel zur Auswahl.';
-export const TEXT_KEINE_RECHTE = 'Nur Inhaber oder Verwalter können die Streumittel ändern.';
-export const TEXT_ALLE_AUS = 'Mindestens ein Streumittel außer „Sonstiges“ muss an bleiben.';
-export const TEXT_UNBEKANNT = 'Unbekanntes Streumittel – bitte die Seite neu laden und noch einmal versuchen.';
-export const TEXT_NETZ = 'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.';
+  $t('wd.streumittel.streumittelAusblendenKommtMit');
+export const TEXT_KEINE_RECHTE = $t('wd.streumittel.nurInhaberOderVerwalter');
+export const TEXT_ALLE_AUS = $t('wd.streumittel.mindestensEinStreumittelAusser');
+export const TEXT_UNBEKANNT = $t('wd.streumittel.unbekanntesStreumittelBitteDie');
+export const TEXT_NETZ = $t('wd.streumittel.keineVerbindungZumServer');
 export const TEXT_ERKLAERUNG =
-  'Was ihr nicht verwendet, blendest du hier aus: Beim Erfassen stehen dann nur noch die übrigen zur Auswahl – für alle im Team, in der App und im Browser. Schon gespeicherte Einsätze bleiben, wie sie sind.';
-export const TEXT_SONSTIGES = '„Sonstiges“ bleibt immer in der Auswahl.';
+  $t('wd.streumittel.wasIhrNichtVerwendet');
+export const TEXT_SONSTIGES = $t('wd.streumittel.sonstigesBleibtImmerIn');
 
 /** RPC oder Spalte fehlt am Server (Nachtrag noch nicht eingespielt). */
 export function serverFehlt(e: { code?: string; message?: string } | null | undefined): boolean {
@@ -93,27 +96,27 @@ export function streumittelAntwort(data: unknown, error: { code?: string; messag
     if (serverFehlt(error)) return { art: 'fehlt' };
     if (error.code === '42501' || /permission denied|row-level security/i.test(error.message ?? '')) return { art: 'fehler', text: TEXT_KEINE_RECHTE };
     if (/failed to fetch|load failed|networkerror|network request failed|fetch failed|timeout/i.test(error.message ?? '')) return { art: 'fehler', text: TEXT_NETZ };
-    return { art: 'fehler', text: `Nicht gespeichert: ${error.message ?? 'unbekannter Fehler'}` };
+    return { art: 'fehler', text: $t('wd.streumittel.nichtGespeichert', { w: error.message ?? $t('wd.streumittel.unbekannterFehler') }) };
   }
   const r = (Array.isArray(data) ? data[0] : data) as { ok?: unknown; aus?: unknown; fehler?: unknown } | null | undefined;
   if (r && typeof r === 'object' && typeof r.fehler === 'string') {
     if (r.fehler === 'keine_rechte') return { art: 'fehler', text: TEXT_KEINE_RECHTE };
     if (r.fehler === 'alle_aus') return { art: 'fehler', text: TEXT_ALLE_AUS };
     if (r.fehler === 'unbekannt') return { art: 'fehler', text: TEXT_UNBEKANNT };
-    return { art: 'fehler', text: `Nicht gespeichert (${r.fehler}).` };
+    return { art: 'fehler', text: $t('wd.streumittel.nichtGespeichert2', { fehler: r.fehler }) };
   }
   if (r && typeof r === 'object' && r.ok === true) {
     const aus = streumittelAusVon({ streumittel_aus: Array.isArray(r.aus) ? r.aus : gesendet }) ?? [];
     return { art: 'ok', aus };
   }
-  return { art: 'fehler', text: 'Nicht gespeichert: unerwartete Antwort vom Server.' };
+  return { art: 'fehler', text: $t('wd.streumittel.nichtGespeichertUnerwarteteAntwo') };
 }
 
 /** „Gespeichert – beim Erfassen stehen jetzt: Salz, Sole und Sonstiges.“ */
 export function gespeichertText(aus: readonly string[]): string {
   const an = streumittelZurAuswahl(aus);
   const liste = an.length > 1 ? `${an.slice(0, -1).join(', ')} und ${an[an.length - 1]}` : an.join('');
-  return `Gespeichert – beim Erfassen stehen jetzt: ${liste}.`;
+  return $t('wd.streumittel.gespeichertBeimErfassenStehen', { liste });
 }
 
 /** Platzhalter fürs freie Feld „Streumittel“ beim Nachtragen: nennt nur aktive. */

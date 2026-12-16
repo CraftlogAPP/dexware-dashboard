@@ -4,12 +4,14 @@
 import type { OperationAction } from '../types';
 import type { FormValues, GritUnit } from './store';
 import { STREUMITTEL } from '../streumittel';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/wd-einsatz.ts';
 
 export const ACTIONS: OperationAction[] = ['cleared', 'gritted', 'cleared_gritted', 'checked_no_action'];
 /** Alle Streumittel (Schlüssel wie in der App). Beim Erfassen nur die aktiven: streumittel.ts streumittelZurAuswahl. */
 export const GRIT_MATERIALS = STREUMITTEL;
 export const GRIT_UNITS: GritUnit[] = ['kg', 'g/m²', 'l'];
-export const UNIT_LABEL: Record<GritUnit, string> = { kg: 'kg', 'g/m²': 'g/m²', l: 'Liter' };
+export const UNIT_LABEL: Record<GritUnit, string> = { kg: 'kg', 'g/m²': 'g/m²', l: $t('wd.einsatz.amount.liter') };
 export const defaultUnitFor = (material: string): GritUnit => (material === 'Sole' ? 'l' : 'kg');
 export const needsGrit = (a: OperationAction) => a === 'gritted' || a === 'cleared_gritted';
 
@@ -32,7 +34,7 @@ export function finishAmount(a: string): string {
 }
 
 /** Neues Formular. `gritMaterial`: Vorauswahl (startStreumittel — Splitt, außer der Betrieb hat Splitt ausgeblendet). */
-export const initialForm = (performerName = '', gritMaterial = 'Splitt'): FormValues => ({
+export const initialForm = (performerName = '', gritMaterial = $t('wd.einsatz.amount.splitt')): FormValues => ({
   action: 'cleared_gritted',
   gritMaterial,
   gritAmount: '',

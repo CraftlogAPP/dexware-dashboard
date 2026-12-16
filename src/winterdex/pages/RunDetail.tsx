@@ -27,6 +27,8 @@ import { nachweisZone } from '../nachweisZeit';
 import { WetterVerlauf } from '../WetterZeitleiste';
 import { useWetterNachladen } from '../wetterNachladen';
 import type { WetterInfo } from '../wetterBeleg';
+import { $t, $tj, $gebiet } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 export function RunDetail() {
   const { id } = useParams<{ id: string }>();
@@ -118,7 +120,7 @@ export function RunView({
   // sonst Skizze) + Bericht
   function print() {
     setPrintErr(null);
-    if (!org) return setPrintErr('Betrieb nicht geladen.');
+    if (!org) return setPrintErr($t('wd.pages.RunDetail.betriebNichtGeladen'));
     setDruckt(true);
     openReportWindowAfter(async () => {
       let str = strAnzeige ?? null;
@@ -133,15 +135,15 @@ export function RunView({
       return withWatermark(await buildRunHtmlMitKarte(org, run, str, { timeZone: tz, wetter }), istPro);
     })
       .then((ok) => {
-        if (!ok) setPrintErr('Das Druckfenster wurde blockiert — bitte Pop-ups für dieses Dashboard erlauben.');
+        if (!ok) setPrintErr($t('wd.pages.RunDetail.dasDruckfensterWurdeBlockiert'));
       })
-      .catch((e) => setPrintErr(`Bericht konnte nicht erstellt werden: ${String((e as Error)?.message ?? e)}`))
+      .catch((e) => setPrintErr($t('wd.pages.RunDetail.berichtKonnteNichtErstellt', { String: String((e as Error)?.message ?? e) })))
       .finally(() => setDruckt(false));
   }
 
   const hasPlan = !!run.planned_path && run.planned_path.length >= 2;
   const missed = run.missed ?? [];
-  const name = run.route_name ?? 'Freie Fahrt';
+  const name = run.route_name ?? $t('wd.pages.RunDetail.freieFahrt');
   // nie mit Vorlage gefahren (Fahrten einer später gelöschten Strecke behalten route_name)
   const frei = !run.route_id && !run.route_name;
   // Tour-Nachweis (12.12.2026): Straßenliste — gefahren mit Zeitraum / nicht gefahren, Anfahrt grau (zählt nicht)
@@ -150,7 +152,7 @@ export function RunView({
   return (
     <>
       <p className="small" style={{ marginBottom: 4 }}>
-        {run.route_id ? <Link to={`../strecken/${run.route_id}`}>← {name}</Link> : <Link to="../strecken">← Alle Fahrten</Link>}
+        {run.route_id ? <Link to={`../strecken/${run.route_id}`}>← {name}</Link> : <Link to="../strecken">{$t('wd.pages.RunDetail.alleFahrten')}</Link>}
       </p>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <h1 style={{ marginBottom: 0 }}>
@@ -159,50 +161,50 @@ export function RunView({
         <ActionBadge action={run.action} canceled={run.canceled} />
       </div>
       <p className="muted">
-        {fmtTimeSpan(run.started_at, run.ended_at, tz)} · dokumentiert von {run.performer_name ?? '—'}
+        {$tj('wd.pages.RunDetail.dokumentiertVon', { fmtTimeSpan: fmtTimeSpan(run.started_at, run.ended_at, tz), w: run.performer_name ?? '—' })}
       </p>
 
       {run.canceled && (
         <div className="error-box">
-          Storniert am {fmtDateTime(run.canceled_at, tz)} — Begründung: {run.cancel_reason ?? '—'}
+          {$tj('wd.pages.RunDetail.storniertAmBegruendung', { fmtDateTime: fmtDateTime(run.canceled_at, tz), w: run.cancel_reason ?? '—' })}
         </div>
       )}
 
       <div className="kpi-grid">
         <div className="kpi">
-          <div className="kpi-label">Gefahren (GPS)</div>
+          <div className="kpi-label">{$t('wd.pages.RunDetail.gefahrenGps')}</div>
           <div className="kpi-value">{fmtDistance(run.track_length_m)}</div>
-          <div className="kpi-sub">von WinterDex berechnet</div>
+          <div className="kpi-sub">{$t('wd.pages.RunDetail.vonWinterdexBerechnet')}</div>
         </div>
         <div className="kpi">
-          <div className="kpi-label">Dauer</div>
+          <div className="kpi-label">{$t('wd.pages.RunDetail.dauer')}</div>
           <div className="kpi-value">{fmtDuration(Date.parse(run.ended_at) - Date.parse(run.started_at))}</div>
           <div className="kpi-sub">{fmtTimeSpan(run.started_at, run.ended_at, tz)}</div>
         </div>
         {zahl && zahl.gesamt > 1 && (
           <div className="kpi">
-            <div className="kpi-label">Straßen gefahren</div>
+            <div className="kpi-label">{$t('wd.pages.RunDetail.strassenGefahren')}</div>
             <div className="kpi-value">
               {zahl.gefahren} / {zahl.gesamt}
             </div>
-            <div className="kpi-sub">ab 80 % einer Straße</div>
+            <div className="kpi-sub">{$t('wd.pages.RunDetail.ab80EinerStrasse')}</div>
           </div>
         )}
         {hasPlan && (
           <div className="kpi">
-            <div className="kpi-label">Abgedeckt</div>
+            <div className="kpi-label">{$t('wd.pages.RunDetail.abgedeckt')}</div>
             <div className="kpi-value">
               <CoverageBadge pct={run.coverage_pct} />
             </div>
-            <div className="kpi-sub">{zahl ? 'Korridor 25 m um die Straßen (Anfahrt zählt nicht)' : 'Korridor 25 m um die Straße'}</div>
+            <div className="kpi-sub">{zahl ? $t('wd.pages.RunDetail.korridor25MUm') : $t('wd.pages.RunDetail.korridor25MUm2')}</div>
           </div>
         )}
         {hasPlan && (
           <div className="kpi">
-            <div className="kpi-label">Nicht befahren</div>
+            <div className="kpi-label">{$t('wd.pages.RunDetail.nichtBefahren')}</div>
             <div className="kpi-value">{fmtDistance(run.missed_m ?? 0)}</div>
             <div className="kpi-sub">
-              {missed.length} {missed.length === 1 ? 'Abschnitt' : 'Abschnitte'}
+              {missed.length} {missed.length === 1 ? $t('wd.pages.RunDetail.abschnitt') : $t('wd.pages.RunDetail.abschnitte')}
             </div>
           </div>
         )}
@@ -210,15 +212,15 @@ export function RunView({
 
       {zeilen.length > 0 && zahl && (
         <div className="card" style={{ marginBottom: 16 }}>
-          <h2 style={{ marginTop: 0 }}>{zahl.gesamt > 1 ? `Straßen der Tour — ${zahl.gefahren} von ${strassenWort(zahl.gesamt)} gefahren` : 'Straße der Tour'}</h2>
+          <h2 style={{ marginTop: 0 }}>{zahl.gesamt > 1 ? $t('wd.pages.RunDetail.strassenDerTourVon', { gefahren: zahl.gefahren, strassenWort: strassenWort(zahl.gesamt) }) : $t('wd.pages.RunDetail.strasseDerTour')}</h2>
           <div className="table-wrap">
             <table className="tour-strassen">
               <thead>
                 <tr>
-                  <th>Uhrzeit</th>
-                  <th aria-label="Ergebnis-Zeichen" />
-                  <th>Straße</th>
-                  <th className="st">Ergebnis</th>
+                  <th>{$t('wd.pages.RunDetail.uhrzeit')}</th>
+                  <th aria-label={$t('wd.pages.RunDetail.ergebnisZeichen')} />
+                  <th>{$t('wd.pages.RunDetail.strasse')}</th>
+                  <th className="st">{$t('wd.pages.RunDetail.ergebnis')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -231,7 +233,7 @@ export function RunView({
                     <td className="wrap" style={{ fontWeight: z.grau ? 400 : 600 }}>{z.titel}</td>
                     <td>
                       {z.text}
-                      {z.pct != null ? ` (${z.pct.toLocaleString('de-DE')} %)` : ''}
+                      {z.pct != null ? ` (${z.pct.toLocaleString($gebiet('de-DE'))} %)` : ''}
                     </td>
                   </tr>
                 ))}
@@ -239,9 +241,7 @@ export function RunView({
             </table>
           </div>
           <div className="small muted">
-            ✓ gefahren (mind. 80 % der Straße) · ◐ teilweise · ✗ nicht gefahren · – als „nicht geräumt“ vermerkt · grau ↔ = Anfahrt
-            zwischen den Straßen, zählt nicht zur Abdeckung. + = zusätzliche Straße, vom Fahrer markiert. Straßennamen aus der Straßen-Tour: per
-            GPS ermittelt oder vom Betrieb vergeben. Gerechnet und versiegelt vom Server.
+            {$t('wd.pages.RunDetail.gefahrenMind80Der')}
           </div>
         </div>
       )}
@@ -253,7 +253,7 @@ export function RunView({
         gaps={gaps}
         startedAt={run.started_at}
         endedAt={run.ended_at}
-        label={`Karte der Fahrt ${name} vom ${fmtDateTime(run.started_at, tz)}`}
+        label={$t('wd.pages.RunDetail.karteDerFahrtVom', { name, fmtDateTime: fmtDateTime(run.started_at, tz) })}
         strassen={strAnzeige}
         canceled={run.canceled}
         timeZone={tz}
@@ -264,9 +264,7 @@ export function RunView({
         <p className="small muted fk-frei-hinweis">
           <Info className="i" aria-hidden />
           <span>
-            Freie Fahrt reicht als Nachweis. Mit einer Straßen-Tour siehst du zusätzlich, wie viel der geplanten Straßen
-            abgedeckt ist — Straßen-Tour einmal anlegen unter <Link to="../strecken">Fahrten</Link> („Neue Straßen-Tour anlegen“ in der App bzw.
-            im Außendienst).
+            {$t('wd.pages.RunDetail.freieFahrtReichtAls')}<Link to="../strecken">{$t('wd.pages.RunDetail.fahrten')}</Link>{$t('wd.pages.RunDetail.neueStrassenTourAnlegen')}
           </span>
         </p>
       )}
@@ -275,8 +273,7 @@ export function RunView({
         <div className="card" style={{ marginBottom: 16 }}>
           {run.nachgetragen && (
             <div className="gps-warn" style={{ color: '#B91C1C', fontWeight: 700 }}>
-              Nachgemeldet: ohne Fahrtpunkte und erst mehr als 15 Minuten nach dem Ende beim Server eingegangen (Kennzeichen vom
-              Server)
+              {$t('wd.pages.RunDetail.nachgemeldetOhneFahrtpunkteUnd')}
             </div>
           )}
           {gaps.length > 0 && (
@@ -285,12 +282,12 @@ export function RunView({
                 gaps.filter((g) => Array.isArray(g)),
                 (a, b) => fmtTimeSpan(a, b, tz),
               )}{' '}
-              — nicht als gefahren gewertet
+              {$t('wd.pages.RunDetail.nichtAlsGefahrenGewertet')}
             </div>
           )}
           {run.gps_mocked && (
             <div className="gps-warn" style={{ color: '#B91C1C', fontWeight: 700 }}>
-              Achtung: Das Gerät hat Fake-GPS gemeldet (Android).
+              {$t('wd.pages.RunDetail.achtungDasGeraetHat')}
             </div>
           )}
         </div>
@@ -300,23 +297,23 @@ export function RunView({
 
       <div className="kpi-grid">
         <div className="card">
-          <div className="kpi-label">Maßnahme</div>
-          <div>{gritLabel(run.grit_material, run.grit_amount) === '—' ? '' : `Streumittel: ${gritLabel(run.grit_material, run.grit_amount)}`}</div>
-          <div className="muted small">Wetter (archiviert): {weatherLabel(run.weather)}</div>
+          <div className="kpi-label">{$t('wd.pages.RunDetail.massnahme')}</div>
+          <div>{gritLabel(run.grit_material, run.grit_amount) === '—' ? '' : $t('wd.pages.RunDetail.streumittel', { gritLabel: gritLabel(run.grit_material, run.grit_amount) })}</div>
+          <div className="muted small">{$t('wd.pages.RunDetail.wetterArchiviert')}{weatherLabel(run.weather)}</div>
           {run.weather && <div className="muted small">{quelleFuer(run.weather)}</div>}
         </div>
         <div className="card">
-          <div className="kpi-label">Server-Eingang &amp; Prüfcode</div>
+          <div className="kpi-label">{$t('wd.pages.RunDetail.serverEingangPruefcode')}</div>
           {run.entry_hash ? (
             <>
               <div className="muted small">
-                Server-Eingang {fmtDateTime(run.received_at ?? run.created_at, tz)} · Prüfcode{' '}
+                {$tj('wd.pages.RunDetail.serverEingangPruefcode2', { fmtDateTime: fmtDateTime(run.received_at ?? run.created_at, tz), w: ' ' })}
                 <span className="mono">{run.entry_hash.slice(0, 12)}</span>
               </div>
               <VerifyProof id={run.id} hash={run.entry_hash} rpc="verify_route_run" />
             </>
           ) : (
-            <div className="muted small">Kein Prüfcode vorhanden.</div>
+            <div className="muted small">{$t('wd.pages.RunDetail.keinPruefcodeVorhanden')}</div>
           )}
         </div>
       </div>
@@ -324,7 +321,7 @@ export function RunView({
       {run.notes && (
         <>
           <div className="section-head">
-            <h2>Notiz</h2>
+            <h2>{$t('wd.pages.RunDetail.notiz')}</h2>
           </div>
           <div className="card">{run.notes}</div>
         </>
@@ -333,17 +330,17 @@ export function RunView({
       {Math.max(run.photo_total ?? 0, run.photo_urls.length) > 0 && (
         <>
           <div className="section-head">
-            <h2>Beweisfotos ({Math.max(run.photo_total ?? 0, run.photo_urls.length)})</h2>
+            <h2>{$tj('wd.pages.RunDetail.beweisfotos', { max: Math.max(run.photo_total ?? 0, run.photo_urls.length) })}</h2>
           </div>
           {(run.photo_total ?? 0) > run.photo_urls.filter(isSafeImgSrc).length && (
             <p className="muted small">
-              Nicht alle Fotos ließen sich gerade laden — sie bleiben bei der Fahrt gespeichert. Seite neu laden versucht es erneut.
+              {$t('wd.pages.RunDetail.nichtAlleFotosLiessen')}
             </p>
           )}
           <div className="row" style={{ alignItems: 'flex-start' }}>
             {run.photo_urls.filter(isSafeImgSrc).map((src, i) => (
               <a key={i} href={src} target="_blank" rel="noreferrer">
-                <img src={src} alt={`Beweisfoto ${i + 1}`} style={{ width: 220, maxWidth: '100%', borderRadius: 10, border: '1px solid var(--border)' }} />
+                <img src={src} alt={$t('wd.pages.RunDetail.beweisfoto', { w: i + 1 })} style={{ width: 220, maxWidth: '100%', borderRadius: 10, border: '1px solid var(--border)' }} />
               </a>
             ))}
           </div>
@@ -352,7 +349,7 @@ export function RunView({
 
       <div className="row" style={{ marginTop: 20 }}>
         <button className="btn" onClick={print} disabled={druckt} aria-busy={druckt}>
-          <FileDown className="i" aria-hidden /> {druckt ? 'Bericht mit Karte wird erstellt …' : 'Nachweis als PDF'}
+          <FileDown className="i" aria-hidden /> {druckt ? $t('wd.pages.RunDetail.berichtMitKarteWird') : $t('wd.pages.RunDetail.nachweisAlsPdf')}
         </button>
         {/* Straßenverlauf noch nicht fertig: kurzer Hinweis — das PDF entsteht trotzdem (mit Vermerk an der Stelle der Tabelle) */}
         {strassenOffen(strAnzeige, run) && (run.track?.length ?? 0) >= 2 && (
@@ -362,7 +359,7 @@ export function RunView({
         )}
         {canCancel && (
           <button className="btn ghost" onClick={() => setCanceling(true)}>
-            Fahrt stornieren
+            {$t('wd.pages.RunDetail.fahrtStornieren')}
           </button>
         )}
       </div>
@@ -370,17 +367,17 @@ export function RunView({
 
       {canceling && (
         <FormDialog
-          title={`Fahrt stornieren — ${fmtDateTime(run.started_at, tz)}`}
-          submitLabel="Stornieren"
+          title={$t('wd.pages.RunDetail.fahrtStornieren2', { fmtDateTime: fmtDateTime(run.started_at, tz) })}
+          submitLabel={$t('wd.pages.RunDetail.stornieren')}
           onClose={() => setCanceling(false)}
           onSave={(v: FormValues) => onCancel(s(v.reason))}
           fields={[
             {
               key: 'reason',
-              label: 'Storno-Grund',
+              label: $t('wd.pages.RunDetail.stornoGrund'),
               kind: 'textarea',
               required: true,
-              hint: 'Die Fahrt bleibt im Fahrtenbuch sichtbar und wird nur gekennzeichnet',
+              hint: $t('wd.pages.RunDetail.dieFahrtBleibtIm'),
             },
           ]}
         />

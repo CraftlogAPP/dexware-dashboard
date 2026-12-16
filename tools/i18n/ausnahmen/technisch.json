@@ -1,0 +1,87 @@
+{
+  "_zweck": "Texte, die NICHT übersetzt werden dürfen (je Datei): gespeichert und wieder gelesen, mit Daten verglichen, Datei-Formate. Geprüft 16.12.2026.",
+  "dateien": {
+    "src/winterdex/aussendienst/tour/strassenTour.ts": {
+      "technisch": [
+        "neu {{padStart}}.{{padStart2}}."
+      ],
+      "_warum": "Teil des gespeicherten Tour-Namens; neueTourName() erkennt den alten Zusatz nur an „(neu …)“"
+    },
+    "src/components/TeamPage.tsx": {
+      "technisch": [
+        "Prüfer"
+      ],
+      "_warum": "orgApi.ts vergleicht die Bezeichnung mit 'Prüfer' (PrüfDex)"
+    },
+    "src/lib/feedbackZentral.ts": {
+      "technisch": [
+        "Browser"
+      ],
+      "_warum": "geht als Kennung an den Server (meta)"
+    },
+    "src/lib/tableImport.ts": {
+      "technisch": [
+        "Relationship"
+      ],
+      "_warum": "XML-Elementname beim Einlesen von .xlsx"
+    },
+    "src/lib/xlsx.ts": {
+      "technisch": [
+        "Dexware"
+      ],
+      "_warum": "Datei-Metadatum (dc:creator)"
+    },
+    "src/winterdex/exportActions.ts": {
+      "technisch": [
+        "Dexware WinterDex"
+      ],
+      "_warum": "Datei-Metadatum (dc:creator)"
+    },
+    "src/winterdex/RouteSketch.tsx": {
+      "technisch": [
+        "Arial"
+      ],
+      "_warum": "Schriftname im SVG"
+    },
+    "src/winterdex/importObjects.ts": {
+      "technisch": [
+        "Name",
+        "Straße",
+        "Hausnummer",
+        "Ort",
+        "Auftraggeber",
+        "Kontakt",
+        "Flächen",
+        "Notizen",
+        "Pflichtzeiten Mo–Fr",
+        "Pflichtzeiten Sa",
+        "Pflichtzeiten So/Feiertag"
+      ],
+      "_warum": "Spalten der Import-Vorlage: die Erkennung (guessMapping) kennt nur die deutschen Überschriften"
+    },
+    "src/winterdex/exportLists.ts": {
+      "technisch": [
+        "Name",
+        "Adresse",
+        "Auftraggeber",
+        "Kontakt",
+        "Flächen",
+        "Notizen",
+        "Pflichtzeiten Mo–Fr",
+        "Pflichtzeiten Sa",
+        "Pflichtzeiten So/Feiertag",
+        "Status",
+        "Breitengrad",
+        "Längengrad",
+        "Angelegt am"
+      ],
+      "_warum": "Objektliste: Spalten so benannt, dass „Objekte importieren“ sie wieder erkennt (nur deutsch)"
+    },
+    "src/lib/einzelKasse.ts": {
+      "technisch": [
+        "web_{{kuerzel}}_live"
+      ],
+      "_warum": "RevenueCat-Angebotskennung"
+    }
+  }
+}

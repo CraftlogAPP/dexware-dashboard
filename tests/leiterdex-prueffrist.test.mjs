@@ -1,6 +1,7 @@
 // LeiterDex: Prüffrist der regelmäßigen Prüfung (org.expert_interval_days) jetzt auch im Dashboard (Team → Betrieb →
 // Bearbeiten, nur Inhaber) — wie die Einstellungen der App. Vorher nur in der App änderbar.
 //   Aufruf:  node tests/leiterdex-prueffrist.test.mjs
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { existsSync, readFileSync } from 'node:fs';
 import { check, ende, lade, quelle } from './q-helfer.mjs';
 

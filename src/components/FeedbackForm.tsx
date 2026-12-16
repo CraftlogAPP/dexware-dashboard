@@ -5,6 +5,8 @@ import { useAppAuth } from '../auth/AppAuthContext';
 import { useAsync } from './ui';
 import { fmtDate } from '../lib/format';
 import { zentralMeine, zentralNichtDa, zentralSenden } from '../lib/feedbackZentral';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 /**
  * „Fehler melden“ / „Verbesserung vorschlagen“ im Browser — dasselbe wie in der App (Einstellungen → Support).
@@ -47,10 +49,10 @@ async function fetchMine(sb: SupabaseClient): Promise<Mine[] | 'fehlt'> {
 }
 
 function errorText(message: string): string {
-  if (/feedback limit/i.test(message)) return 'Du hast heute schon mehrere Meldungen geschickt — danke! Morgen geht es weiter, oder schreib uns per E-Mail.';
-  if (/feedback too short/i.test(message)) return `Bitte beschreib es in ein, zwei Sätzen (mindestens ${MIN} Zeichen).`;
-  if (/feedback too long/i.test(message)) return `Der Text ist zu lang (höchstens ${MAX} Zeichen).`;
-  return 'Die Meldung konnte gerade nicht gesendet werden (kein Netz?). Dein Text bleibt stehen — bitte gleich noch einmal senden.';
+  if (/feedback limit/i.test(message)) return $t('rahmen.components.FeedbackForm.duHastHeuteSchon');
+  if (/feedback too short/i.test(message)) return $t('rahmen.components.FeedbackForm.bitteBeschreibEsIn', { MIN });
+  if (/feedback too long/i.test(message)) return $t('rahmen.components.FeedbackForm.derTextIstZu', { MAX });
+  return $t('rahmen.components.FeedbackForm.dieMeldungKonnteGerade');
 }
 
 /** `zentral`: Apps ohne eigenen Nachtrag (KfzDex, SchutzDex, CraftDex, DokuDex, TourDex) — gemeinsame Funktion app-feedback, ohne Pro-Tage */
@@ -96,7 +98,7 @@ export function FeedbackForm({ zentral = false }: { zentral?: boolean } = {}) {
         setText('');
         mine.refresh();
       } catch (e) {
-        setError(zentralNichtDa(e) ? `Bitte schreib uns per E-Mail an ${SUPPORT}.` : errorText(e instanceof Error ? e.message : ''));
+        setError(zentralNichtDa(e) ? $t('rahmen.components.FeedbackForm.bitteSchreibUnsPer', { SUPPORT }) : errorText(e instanceof Error ? e.message : ''));
       } finally {
         setBusy(false);
       }
@@ -109,7 +111,7 @@ export function FeedbackForm({ zentral = false }: { zentral?: boolean } = {}) {
         p_meta: { version: 'Browser', platform: 'web', device: navigator.userAgent.slice(0, 120) },
       });
       if (e) {
-        setError(missing(e) ? `Bitte schreib uns per E-Mail an ${SUPPORT}.` : errorText(e.message));
+        setError(missing(e) ? $t('rahmen.components.FeedbackForm.bitteSchreibUnsPer', { SUPPORT }) : errorText(e.message));
         return;
       }
       setSent(true);
@@ -126,43 +128,43 @@ export function FeedbackForm({ zentral = false }: { zentral?: boolean } = {}) {
 
   return (
     <div className="feedback-form">
-      <h1>Rückmeldung</h1>
+      <h1>{$t('rahmen.components.FeedbackForm.rueckmeldung')}</h1>
       <p className="muted">
         {zentral
-          ? 'Wir lesen jede Meldung selbst und antworten hier unter „Deine Meldungen“.'
-          : 'Wir lesen jede Meldung selbst. Für hilfreiche Hinweise bedanken wir uns mit 3 Tagen Pro für deinen Betrieb.'}
+          ? $t('rahmen.components.FeedbackForm.wirLesenJedeMeldung')
+          : $t('rahmen.components.FeedbackForm.wirLesenJedeMeldung2')}
       </p>
 
       {sent ? (
         <div className="card feedback-done">
           <Check className="i" aria-hidden />
-          <b>Danke — ist angekommen!</b>
+          <b>{$t('rahmen.components.FeedbackForm.dankeIstAngekommen')}</b>
           <p className="muted">
             {zentral
-              ? 'Unsere Antwort siehst du unten bei „Deine Meldungen“.'
-              : 'Ob wir uns mit Pro-Tagen bedanken, siehst du unten bei „Deine Meldungen“.'}
+              ? $t('rahmen.components.FeedbackForm.unsereAntwortSiehstDu')
+              : $t('rahmen.components.FeedbackForm.obWirUnsMit')}
           </p>
           <button className="btn ghost small" onClick={() => setSent(false)}>
-            Noch etwas melden
+            {$t('rahmen.components.FeedbackForm.nochEtwasMelden')}
           </button>
         </div>
       ) : (
         <>
-          <div className="feedback-kinds" role="group" aria-label="Art der Meldung">
+          <div className="feedback-kinds" role="group" aria-label={$t('rahmen.components.FeedbackForm.artDerMeldung')}>
             <button type="button" className={`feedback-kind fehler ${kind === 'fehler' ? 'active' : ''}`} aria-pressed={kind === 'fehler'} onClick={() => setKind('fehler')}>
               <Bug className="i" aria-hidden />
-              <b>Fehler melden</b>
-              <small>Etwas geht nicht oder sieht falsch aus</small>
+              <b>{$t('rahmen.components.FeedbackForm.fehlerMelden')}</b>
+              <small>{$t('rahmen.components.FeedbackForm.etwasGehtNichtOder')}</small>
             </button>
             <button type="button" className={`feedback-kind idee ${kind === 'idee' ? 'active' : ''}`} aria-pressed={kind === 'idee'} onClick={() => setKind('idee')}>
               <Lightbulb className="i" aria-hidden />
-              <b>Verbesserung vorschlagen</b>
-              <small>Was fehlt dir, was wäre praktischer?</small>
+              <b>{$t('rahmen.components.FeedbackForm.verbesserungVorschlagen')}</b>
+              <small>{$t('rahmen.components.FeedbackForm.wasFehltDirWas')}</small>
             </button>
           </div>
           {mailOnly ? (
             <a className="btn" href={mailto}>
-              E-Mail schreiben
+              {$t('rahmen.components.FeedbackForm.eMailSchreiben')}
             </a>
           ) : (
             <>
@@ -171,11 +173,11 @@ export function FeedbackForm({ zentral = false }: { zentral?: boolean } = {}) {
                 maxLength={MAX}
                 value={text}
                 disabled={busy}
-                aria-label={kind === 'fehler' ? 'Fehler beschreiben' : 'Verbesserung beschreiben'}
+                aria-label={kind === 'fehler' ? $t('rahmen.components.FeedbackForm.fehlerBeschreiben') : $t('rahmen.components.FeedbackForm.verbesserungBeschreiben')}
                 placeholder={
                   kind === 'fehler'
-                    ? 'Was ist passiert — und was hast du davor gemacht?'
-                    : 'Was würde dir die Arbeit erleichtern?'
+                    ? $t('rahmen.components.FeedbackForm.wasIstPassiertUnd')
+                    : $t('rahmen.components.FeedbackForm.wasWuerdeDirDie')
                 }
                 onChange={(e) => {
                   setText(e.target.value);
@@ -183,15 +185,15 @@ export function FeedbackForm({ zentral = false }: { zentral?: boolean } = {}) {
                 }}
               />
               <div className="muted small feedback-count">
-                {tooShort && trimmed.length > 0 ? `Noch ${MIN - trimmed.length} Zeichen · ` : ''}
+                {tooShort && trimmed.length > 0 ? $t('rahmen.components.FeedbackForm.nochZeichen', { w: MIN - trimmed.length }) : ''}
                 {trimmed.length}/{MAX}
               </div>
               {error && <div className="error-box">{error}</div>}
               <button className="btn" style={{ width: '100%' }} disabled={busy || tooShort} onClick={() => void submit()}>
-                {busy ? 'Wird gesendet …' : 'Senden'}
+                {busy ? $t('rahmen.components.FeedbackForm.wirdGesendet') : $t('rahmen.components.FeedbackForm.senden')}
               </button>
               <p className="muted small">
-                Mitgesendet wird nur der Browsertyp. Lieber per E-Mail? <a href={mailto}>{SUPPORT}</a>
+                {$t('rahmen.components.FeedbackForm.mitgesendetWirdNurDer')}<a href={mailto}>{SUPPORT}</a>
               </p>
             </>
           )}
@@ -200,27 +202,27 @@ export function FeedbackForm({ zentral = false }: { zentral?: boolean } = {}) {
 
       {list.length > 0 && (
         <>
-          <h2 style={{ marginTop: 24 }}>Deine Meldungen</h2>
+          <h2 style={{ marginTop: 24 }}>{$t('rahmen.components.FeedbackForm.deineMeldungen')}</h2>
           <div className="feedback-list">
             {list.map((m) => (
               <div className="card feedback-item" key={m.id}>
                 <div className="feedback-head">
-                  <span className={`badge ${m.kind === 'fehler' ? 'red' : 'amber'}`}>{m.kind === 'fehler' ? 'Fehler' : 'Verbesserung'}</span>
+                  <span className={`badge ${m.kind === 'fehler' ? 'red' : 'amber'}`}>{m.kind === 'fehler' ? $t('rahmen.components.FeedbackForm.fehler') : $t('rahmen.components.FeedbackForm.verbesserung')}</span>
                   <span className="muted small">{fmtDate(m.created_at)}</span>
                   <span className={`badge ${m.thanked_at ? 'green' : ''}`}>
-                    {m.thanked_at ? (m.reward_days ? `Danke · ${m.reward_days} Tage Pro` : 'Danke!') : 'Gesendet'}
+                    {m.thanked_at ? (m.reward_days ? $t('rahmen.components.FeedbackForm.dankeTagePro', { reward_days: m.reward_days }) : $t('rahmen.components.FeedbackForm.danke')) : $t('rahmen.components.FeedbackForm.gesendet')}
                   </span>
                 </div>
                 <p className="feedback-body">{m.body}</p>
                 {m.thanked_at && m.reward_days && m.reward_until ? (
-                  <div className="small">Pro für deinen Betrieb läuft dadurch bis {fmtDate(m.reward_until)}.</div>
+                  <div className="small">{$tj('rahmen.components.FeedbackForm.proFuerDeinenBetrieb', { fmtDate: fmtDate(m.reward_until) })}</div>
                 ) : null}
-                {m.reply && <div className="muted small">Dexware: {m.reply}</div>}
+                {m.reply && <div className="muted small">{$t('rahmen.components.FeedbackForm.dexware')}{m.reply}</div>}
                 {m.resolved_at && (
                   <div>
                     <span className="badge green">
-                      <Check className="i" aria-hidden /> {m.kind === 'fehler' ? 'Behoben' : 'Umgesetzt'}
-                      {m.resolved_note ? ` – ${m.resolved_note}` : ''} · danke!
+                      <Check className="i" aria-hidden /> {m.kind === 'fehler' ? $t('rahmen.components.FeedbackForm.behoben') : $t('rahmen.components.FeedbackForm.umgesetzt')}
+                      {m.resolved_note ? ` – ${m.resolved_note}` : ''}{$t('rahmen.components.FeedbackForm.danke2')}
                     </span>
                   </div>
                 )}

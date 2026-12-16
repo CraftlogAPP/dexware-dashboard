@@ -23,6 +23,8 @@ import {
 } from './gratisLage';
 import { nachTour, neuePlaetze, verschiebe } from './tour';
 import type { Property } from './types';
+import { $t, $tj, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 type Art = 'objekte' | 'strecken';
 
@@ -54,20 +56,20 @@ export function GratisBanner({ aboUrl }: { aboUrl: string }) {
               <>
                 {inhalt.objekteWaehlen && (
                   <button type="button" className="btn small" onClick={() => setDialog('objekte')}>
-                    Objekte wählen
+                    {$t('wd.GratisHinweise.objekteWaehlen')}
                   </button>
                 )}
                 {inhalt.streckeWaehlen && (
                   <button type="button" className={`btn small${inhalt.objekteWaehlen ? ' ghost' : ''}`} onClick={() => setDialog('strecken')}>
-                    Straßen-Tour wählen
+                    {$t('wd.GratisHinweise.strassenTourWaehlen')}
                   </button>
                 )}
                 <Link className="btn small ghost" to={aboUrl}>
-                  Pro holen
+                  {$t('wd.GratisHinweise.proHolen')}
                 </Link>
               </>
             ) : (
-              <span className="small">Die Auswahl trifft der Inhaber deines Betriebs — oder er holt WinterDex Pro.</span>
+              <span className="small">{$t('wd.GratisHinweise.dieAuswahlTrifftDer')}</span>
             )}
           </div>
         </div>
@@ -109,21 +111,21 @@ export function GratisFehler({
       <TriangleAlert className="i" aria-hidden />
       <div className="wd-gratis-body">
         <p>
-          <b>Gratis-Paket:</b> {gratisArtText(art)}
+          <b>{$t('wd.GratisHinweise.gratisPaket')}</b> {gratisArtText(art)}
         </p>
         {zusatz && <p className="small">{zusatz}</p>}
         <div className="wd-gratis-actions">
           {owner ? (
             <>
               <button type="button" className="btn small" onClick={() => setOffen(true)}>
-                {tausch ? (objekte ? 'Objekt tauschen' : 'Straßen-Tour tauschen') : objekte ? 'Objekte wählen' : 'Straßen-Tour wählen'}
+                {tausch ? (objekte ? $t('wd.GratisHinweise.objektTauschen') : $t('wd.GratisHinweise.strassenTourTauschen')) : objekte ? $t('wd.GratisHinweise.objekteWaehlen') : $t('wd.GratisHinweise.strassenTourWaehlen')}
               </button>
               <Link className="btn small ghost" to={aboUrl}>
-                Pro holen
+                {$t('wd.GratisHinweise.proHolen')}
               </Link>
             </>
           ) : (
-            <span className="small">Die Auswahl trifft der Inhaber deines Betriebs — oder er holt WinterDex Pro.</span>
+            <span className="small">{$t('wd.GratisHinweise.dieAuswahlTrifftDer')}</span>
           )}
         </div>
       </div>
@@ -170,7 +172,7 @@ async function ladeAuswahl(client: SupabaseClient, art: Art, pflicht: string | n
     return { eintraege, zuletzt };
   }
   const routes = await fetchRoutes(client);
-  const gezeigt = routes.filter((r) => r.active || r.id === pflicht).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  const gezeigt = routes.filter((r) => r.active || r.id === pflicht).sort((a, b) => a.name.localeCompare(b.name, $gebiet('de')));
   const runs = gezeigt.length ? await fetchRecentRuns(client, gezeigt.map((r) => r.id)) : [];
   for (const r of runs) if (!r.canceled) merke(r.route_id, r.started_at);
   return { eintraege: gezeigt.map((r) => ({ id: r.id, name: r.name, sub: r.notes, active: r.active })), zuletzt };
@@ -225,12 +227,12 @@ export function GratisAuswahl({
         const teil = stilllegen.slice(i, i + TEIL);
         const { data, error } = await client.from(tabelle).update({ active: false }).in('id', teil).select('id');
         if (error) throw new Error(error.message);
-        if ((data ?? []).length !== teil.length) throw new Error('Stilllegen kann nur der Inhaber des Betriebs.');
+        if ((data ?? []).length !== teil.length) throw new Error($t('wd.GratisHinweise.stilllegenKannNurDer'));
       }
       for (const id of aktivieren) {
         const { data, error } = await client.from(tabelle).update({ active: true }).eq('id', id).select('id');
         if (error) throw new Error(error.message.replace(/^Gratis-Grenze:\s*/, ''));
-        if ((data ?? []).length !== 1) throw new Error('Aktivieren kann nur der Inhaber des Betriebs.');
+        if ((data ?? []).length !== 1) throw new Error($t('wd.GratisHinweise.aktivierenKannNurDer'));
       }
       meldeGratisAenderung();
       onDone();
@@ -242,13 +244,11 @@ export function GratisAuswahl({
     }
   }
 
-  const wort = art === 'objekte' ? { titel: 'Deine 2 Objekte wählen', n: '2 Objekte', rest: 'übrigen Objekte' } : { titel: 'Deine Straßen-Tour wählen', n: '1 Straßen-Tour', rest: 'übrigen Straßen-Touren' };
+  const wort = art === 'objekte' ? { titel: $t('wd.GratisHinweise.deine2ObjekteWaehlen'), n: $t('wd.GratisHinweise.t2Objekte'), rest: $t('wd.GratisHinweise.uebrigenObjekte') } : { titel: $t('wd.GratisHinweise.deineStrassenTourWaehlen'), n: $t('wd.GratisHinweise.t1StrassenTour'), rest: $t('wd.GratisHinweise.uebrigenStrassenTouren') };
   return (
     <Modal title={wort.titel} onClose={onClose} dirty={false}>
       <p>
-        Im Gratis-Paket sind {wort.n} aktiv nutzbar. Die {wort.rest} werden <b>stillgelegt — nichts wird gelöscht</b>: sie und
-        alle bisherigen Nachweise bleiben sichtbar und exportierbar. Mit Pro sind sie jederzeit wieder aktiv; tauschen
-        geht auch später (eins stilllegen, ein anderes aktivieren).
+        {$tj('wd.GratisHinweise.imGratisPaketSind', { n: wort.n, rest: wort.rest })}<b>{$t('wd.GratisHinweise.stillgelegtNichtsWirdGeloescht')}</b>{$t('wd.GratisHinweise.sieUndAlleBisherigen')}
       </p>
       {daten.loading && !daten.data ? (
         <div className="empty">
@@ -269,8 +269,8 @@ export function GratisAuswahl({
                     <b>{e.name}</b>
                     <span className="muted small">
                       {e.sub ? `${e.sub} · ` : ''}
-                      {zuletzt ? `zuletzt ${fmtDateTime(zuletzt)}` : 'noch nie dokumentiert'}
-                      {!e.active ? ' · stillgelegt' : ''}
+                      {zuletzt ? `zuletzt ${fmtDateTime(zuletzt)}` : $t('wd.GratisHinweise.nochNieDokumentiert')}
+                      {!e.active ? $t('wd.GratisHinweise.stillgelegt') : ''}
                     </span>
                   </span>
                 </label>
@@ -282,10 +282,10 @@ export function GratisAuswahl({
       {fehler && <div className="error-box">{fehler}</div>}
       <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
         <button type="button" className="btn ghost" onClick={onClose} disabled={busy}>
-          Abbrechen
+          {$t('wd.GratisHinweise.abbrechen')}
         </button>
         <button type="button" className="btn" onClick={() => void bestaetigen()} disabled={busy || !daten.data || gewaehlt.length === 0}>
-          {busy ? 'Speichert …' : gewaehlt.length < limit ? `${gewaehlt.length} von ${limit} gewählt — bestätigen` : 'Auswahl bestätigen'}
+          {busy ? $t('wd.GratisHinweise.speichert') : gewaehlt.length < limit ? $t('wd.GratisHinweise.vonGewaehltBestaetigen', { length: gewaehlt.length, limit }) : $t('wd.GratisHinweise.auswahlBestaetigen')}
         </button>
       </div>
     </Modal>
@@ -319,7 +319,7 @@ export function TourReihenfolge({ objekte, onClose, onSaved }: { objekte: Proper
         );
         const err = res.find((r) => r.error)?.error;
         if (err) throw new Error(err.message);
-        if (res.some((r) => (r.data ?? []).length !== 1)) throw new Error('Die Reihenfolge ändern kann nur der Inhaber des Betriebs.');
+        if (res.some((r) => (r.data ?? []).length !== 1)) throw new Error($t('wd.GratisHinweise.dieReihenfolgeAendernKann'));
       }
       onSaved();
     } catch (e) {
@@ -330,10 +330,9 @@ export function TourReihenfolge({ objekte, onClose, onSaved }: { objekte: Proper
   }
 
   return (
-    <Modal title="Reihenfolge der Objekt-Tour" onClose={onClose} dirty={geaendert}>
+    <Modal title={$t('wd.GratisHinweise.reihenfolgeDerObjektTour')} onClose={onClose} dirty={geaendert}>
       <p className="muted">
-        In dieser Reihenfolge erscheinen die Objekte im ganzen Team — in der Objektliste, im Außendienst und in der App
-        (Tour-Modus). Pausierte Objekte stehen nicht in der Objekt-Tour.
+        {$t('wd.GratisHinweise.inDieserReihenfolgeErscheinen')}
       </p>
       <ol className="wd-tour">
         {reihe.map((p, i) => (
@@ -343,7 +342,7 @@ export function TourReihenfolge({ objekte, onClose, onSaved }: { objekte: Proper
               <b>{p.name}</b>
               <span className="muted small">{p.address}</span>
             </span>
-            <button type="button" className="btn ghost small" onClick={() => schiebe(i, -1)} disabled={i === 0 || busy} aria-label={`${p.name} nach oben`}>
+            <button type="button" className="btn ghost small" onClick={() => schiebe(i, -1)} disabled={i === 0 || busy} aria-label={$t('wd.GratisHinweise.nachOben', { name: p.name })}>
               <ArrowUp className="i" aria-hidden />
             </button>
             <button
@@ -351,7 +350,7 @@ export function TourReihenfolge({ objekte, onClose, onSaved }: { objekte: Proper
               className="btn ghost small"
               onClick={() => schiebe(i, 1)}
               disabled={i === reihe.length - 1 || busy}
-              aria-label={`${p.name} nach unten`}
+              aria-label={$t('wd.GratisHinweise.nachUnten', { name: p.name })}
             >
               <ArrowDown className="i" aria-hidden />
             </button>
@@ -361,10 +360,10 @@ export function TourReihenfolge({ objekte, onClose, onSaved }: { objekte: Proper
       {fehler && <div className="error-box">{fehler}</div>}
       <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
         <button type="button" className="btn ghost" onClick={onClose} disabled={busy}>
-          Abbrechen
+          {$t('wd.GratisHinweise.abbrechen')}
         </button>
         <button type="button" className="btn" onClick={() => void speichern()} disabled={busy || !geaendert}>
-          {busy ? 'Speichert …' : 'Reihenfolge speichern'}
+          {busy ? $t('wd.GratisHinweise.speichert') : $t('wd.GratisHinweise.reihenfolgeSpeichern')}
         </button>
       </div>
     </Modal>

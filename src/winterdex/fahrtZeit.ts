@@ -10,6 +10,8 @@
 // Position zu einer Uhrzeit = Binärsuche, nächster Punkt = Raster-Suche. Getestet: tests/fahrt-zeit.test.mjs.
 
 import type { GapGrund, LatLng, Track } from './routes';
+import { $t, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 /** Meter je Grad Breite (gleiche Näherung wie die Kartenskizze). */
 const M_PRO_GRAD = 111195;
@@ -41,7 +43,7 @@ export interface Unterbrechung {
  * Fahrten) bleibt es beim bisherigen „Pause oder kein GPS“.
  */
 export function grundText(grund: GapGrund | undefined): string {
-  return grund === 'hidden' ? 'Handy gesperrt oder WinterDex nicht im Vordergrund' : grund === 'gps' ? 'kein GPS-Empfang' : 'Pause oder kein GPS';
+  return grund === 'hidden' ? $t('wd.fahrtZeit.handyGesperrtOderWinterdex') : grund === 'gps' ? $t('wd.fahrtZeit.keinGpsEmpfang') : $t('wd.fahrtZeit.pauseOderKeinGps');
 }
 
 export interface Stillstand {
@@ -135,7 +137,7 @@ export function fmtUhr(ms: number, timeZone?: string): string {
   const k = timeZone ?? '';
   let f = uhrFmt.get(k);
   if (!f) {
-    f = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...(timeZone ? { timeZone } : {}) });
+    f = new Intl.DateTimeFormat($gebiet('de-DE'), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', ...(timeZone ? { timeZone } : {}) });
     uhrFmt.set(k, f);
   }
   return f.format(new Date(ms));
@@ -162,8 +164,8 @@ export function fmtSpanne(von: number, bis: number, timeZone?: string): string {
 export function startEndeLabels(F: FahrtDaten, timeZone?: string, zeit = true): { startLabel: string | null; endeLabel: string | null } {
   const zeitAn = zeit && F.mitZeit && F.n >= 2;
   return {
-    startLabel: F.n ? (zeitAn ? `Start ${fmtUhr(F.t[0], timeZone)}` : 'Start') : null,
-    endeLabel: F.n > 1 ? (zeitAn ? `Ende ${fmtUhr(F.t[F.n - 1], timeZone)}` : 'Ende') : null,
+    startLabel: F.n ? (zeitAn ? $t('wd.fahrtZeit.start', { fmtUhr: fmtUhr(F.t[0], timeZone) }) : $t('wd.fahrtZeit.start2')) : null,
+    endeLabel: F.n > 1 ? (zeitAn ? $t('wd.fahrtZeit.ende', { fmtUhr: fmtUhr(F.t[F.n - 1], timeZone) }) : $t('wd.fahrtZeit.ende2')) : null,
   };
 }
 
@@ -172,7 +174,7 @@ const gleicheMinute = (a: number, b: number) => Math.floor(a / 60000) === Math.f
 
 /** „3,2 km“ — immer eine Nachkommastelle (Zeitleiste, Tooltips). */
 export function fmtKm(m: number): string {
-  return `${(Math.max(0, m) / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
+  return `${(Math.max(0, m) / 1000).toLocaleString($gebiet('de-DE'), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
 }
 
 // ---------------------------------------------------------------- Vorbereitung
@@ -699,13 +701,13 @@ export function zeitleiste(F: FahrtDaten, opts: { schrittMin?: number } = {}): Z
   const tN = F.t[F.n - 1];
   const start = Number.isFinite(F.startMs) ? Math.min(F.startMs, t0) : t0;
   const ende = Number.isFinite(F.endMs) ? Math.max(F.endMs, tN) : tN;
-  const zeilen: ZeitZeile[] = [{ t: start, dM: 0, art: 'start', text: 'Start' }];
+  const zeilen: ZeitZeile[] = [{ t: start, dM: 0, art: 'start', text: $t('wd.fahrtZeit.start2') }];
   if (t0 - start > 60000 || (t0 > start && !gleicheMinute(t0, start)))
-    zeilen.push({ t: t0, dM: 0, art: 'erste', text: 'Erste genaue GPS-Position' });
+    zeilen.push({ t: t0, dM: 0, art: 'erste', text: $t('wd.fahrtZeit.ersteGenaueGpsPosition') });
   // Ende der Aufzeichnung nach dem letzten Punkt — außer eine vermerkte Unterbrechung erklärt den Rest schon ganz
   const restErklaert = F.unterbrechungen.some((u) => u.von >= tN - 1000 && u.bis >= ende - 60000);
   if (!restErklaert && (ende - tN > 60000 || (ende > tN && !gleicheMinute(ende, tN))))
-    zeilen.push({ t: tN, dM: gesamt, art: 'letzte', text: 'Letzte genaue GPS-Position' });
+    zeilen.push({ t: tN, dM: gesamt, art: 'letzte', text: $t('wd.fahrtZeit.letzteGenaueGpsPosition') });
   for (const T of rasterZeiten(F, schritt)) {
     const p = positionZu(F, T);
     if (!p || p.art !== 'fahrt') continue; // in einer Unterbrechung: steht in deren Zeile
@@ -713,7 +715,7 @@ export function zeitleiste(F: FahrtDaten, opts: { schrittMin?: number } = {}): Z
     zeilen.push({ t: T, dM: p.dM, art: 'fahrt', text: '' });
   }
   for (const s of F.stillstaende) {
-    zeilen.push({ t: s.von, bis: s.bis, dM: s.dM, art: 'steht', text: 'Stillstand (unter 30 m bewegt)' });
+    zeilen.push({ t: s.von, bis: s.bis, dM: s.dM, art: 'steht', text: $t('wd.fahrtZeit.stillstandUnter30M') });
   }
   for (const u of F.unterbrechungen) {
     if (!Number.isFinite(u.von) || !Number.isFinite(u.bis)) continue;
@@ -724,12 +726,12 @@ export function zeitleiste(F: FahrtDaten, opts: { schrittMin?: number } = {}): Z
       art: 'luecke',
       // mit vermerktem Grund (Browser): „Nicht aufgezeichnet (Handy gesperrt …)“, sonst wie bisher
       text: u.grund
-        ? `Nicht aufgezeichnet (${grundText(u.grund)}) – nicht als gefahren gewertet`
-        : 'Unterbrechung (Pause oder kein GPS) – nicht als gefahren gewertet',
+        ? $t('wd.fahrtZeit.nichtAufgezeichnetNichtAls', { grundText: grundText(u.grund) })
+        : $t('wd.fahrtZeit.unterbrechungPauseOderKein'),
       ...(u.grund ? { grund: u.grund } : {}),
     });
   }
-  zeilen.push({ t: ende, dM: gesamt, art: 'ende', text: 'Ende' });
+  zeilen.push({ t: ende, dM: gesamt, art: 'ende', text: $t('wd.fahrtZeit.ende2') });
   zeilen.sort((a, b) => a.t - b.t || rang(a.art) - rang(b.art));
   let vorher = 0;
   for (const z of zeilen) {
@@ -737,8 +739,8 @@ export function zeitleiste(F: FahrtDaten, opts: { schrittMin?: number } = {}): Z
       const plus = z.dM - vorher;
       if (plus < STEHT_M) {
         z.art = 'steht';
-        z.text = 'kaum bewegt (unter 50 m)';
-      } else z.text = `+${fmtKm(plus)} gefahren`;
+        z.text = $t('wd.fahrtZeit.kaumBewegtUnter50');
+      } else z.text = $t('wd.fahrtZeit.gefahren', { fmtKm: fmtKm(plus) });
     }
     vorher = z.dM;
   }
@@ -1073,30 +1075,30 @@ export function auchHier(F: FahrtDaten, la: number, ln: number, ausserMs: number
 
 function auchText(andere: number[], timeZone?: string): string | undefined {
   if (!andere.length) return undefined;
-  return `Hier auch: ${andere
+  return $t('wd.fahrtZeit.hierAuchUhr', { join: andere
     .slice(0, 4)
     .map((t) => fmtUhr(t, timeZone))
-    .join(', ')} Uhr${andere.length > 4 ? ' …' : ''}`;
+    .join(', '), w: andere.length > 4 ? ' …' : '' });
 }
 
 /** Text für einen Punkt der Spur (Maus/Antippen): „09:47 Uhr · 3,2 km seit Start“ + weitere Vorbeifahrten. */
 export function infoZuPunkt(F: FahrtDaten, i: number, mitZeit = F.mitZeit, timeZone?: string): Info {
-  const km = `${fmtKm(F.d[i])} seit Start`;
+  const km = $t('wd.fahrtZeit.seitStart', { fmtKm: fmtKm(F.d[i]) });
   if (!mitZeit || !F.mitZeit) return { titel: km };
   const st = F.stillstaende.find((x) => i >= x.i && i <= x.j);
   if (st)
     return {
-      titel: `${fmtSpanne(st.von, st.bis, timeZone)} Uhr · Stillstand · ${km}`,
+      titel: $t('wd.fahrtZeit.uhrStillstand', { fmtSpanne: fmtSpanne(st.von, st.bis, timeZone), km }),
       zusatz: auchText(auchHier(F, F.lat[i], F.lng[i], F.t[i]).filter((t) => t < st.von - 120000 || t > st.bis + 120000), timeZone),
     };
-  return { titel: `${fmtUhr(F.t[i], timeZone)} Uhr · ${km}`, zusatz: auchText(auchHier(F, F.lat[i], F.lng[i], F.t[i]), timeZone) };
+  return { titel: $t('wd.fahrtZeit.uhr', { fmtUhr: fmtUhr(F.t[i], timeZone), km }), zusatz: auchText(auchHier(F, F.lat[i], F.lng[i], F.t[i]), timeZone) };
 }
 
 /** Text + Ort zu einer Uhrzeit (Zeit-Regler, Zeile der Zeitleiste). */
 export function infoZuZeit(F: FahrtDaten, ms: number, timeZone?: string): (Info & { lat: number; lng: number }) | null {
   const p = positionZu(F, ms);
   if (!p) return null;
-  const uhr = `${fmtUhr(ms, timeZone)} Uhr`;
+  const uhr = $t('wd.fahrtZeit.uhr2', { fmtUhr: fmtUhr(ms, timeZone) });
   const ort = { lat: p.lat, lng: p.lng };
   if (p.art === 'fahrt') {
     const st = stillstandZu(F, ms);
@@ -1104,15 +1106,15 @@ export function infoZuZeit(F: FahrtDaten, ms: number, timeZone?: string): (Info 
       auchHier(F, p.lat, p.lng, ms).filter((t) => !st || t < st.von - 120000 || t > st.bis + 120000),
       timeZone,
     );
-    const still = st ? `Stillstand ${fmtSpanne(st.von, st.bis, timeZone)} Uhr` : '';
-    return { ...ort, titel: `${uhr} · ${fmtKm(p.dM)} seit Start`, zusatz: [still, auch].filter(Boolean).join(' · ') || undefined };
+    const still = st ? $t('wd.fahrtZeit.stillstandUhr', { fmtSpanne: fmtSpanne(st.von, st.bis, timeZone) }) : '';
+    return { ...ort, titel: $t('wd.fahrtZeit.seitStart2', { uhr, fmtKm: fmtKm(p.dM) }), zusatz: [still, auch].filter(Boolean).join(' · ') || undefined };
   }
   if (p.art === 'luecke') {
     const u = p.luecke;
-    const span = u && Number.isFinite(u.von) && Number.isFinite(u.bis) ? `${fmtSpanne(u.von, u.bis, timeZone)} Uhr: ` : '';
-    const warum = u?.grund ? `nicht aufgezeichnet (${grundText(u.grund)})` : 'Pause oder kein GPS';
-    return { ...ort, titel: `${uhr} · Unterbrechung`, zusatz: `${span}${warum} — nicht als gefahren gewertet` };
+    const span = u && Number.isFinite(u.von) && Number.isFinite(u.bis) ? $t('wd.fahrtZeit.uhr3', { fmtSpanne: fmtSpanne(u.von, u.bis, timeZone) }) : '';
+    const warum = u?.grund ? $t('wd.fahrtZeit.nichtAufgezeichnet', { grundText: grundText(u.grund) }) : $t('wd.fahrtZeit.pauseOderKeinGps');
+    return { ...ort, titel: $t('wd.fahrtZeit.unterbrechung', { uhr }), zusatz: $t('wd.fahrtZeit.nichtAlsGefahrenGewertet', { span, warum }) };
   }
-  if (p.art === 'vorher') return { ...ort, titel: `${uhr} · noch keine genaue GPS-Position` };
-  return { ...ort, titel: `${uhr} · Aufzeichnung beendet`, zusatz: `${fmtKm(p.dM)} gefahren` };
+  if (p.art === 'vorher') return { ...ort, titel: $t('wd.fahrtZeit.nochKeineGenaueGps', { uhr }) };
+  return { ...ort, titel: $t('wd.fahrtZeit.aufzeichnungBeendet', { uhr }), zusatz: `${fmtKm(p.dM)} gefahren` };
 }

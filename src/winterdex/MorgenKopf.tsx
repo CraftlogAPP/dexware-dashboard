@@ -31,6 +31,8 @@ import {
   type Rolle,
   type TagesBilanz,
 } from './morgenDaten';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 const SYMBOL: Record<Phase, typeof Sun> = { morgen: Coffee, tag: Sun, abend: Moon, nacht: Moon };
 
@@ -66,7 +68,7 @@ export function MorgenKopfKarte({
   const fertig = !!bilanz && bilanz.gesamt > 0 && bilanz.erledigt >= bilanz.gesamt;
   const ruhig = bilanz ? ruhigZeile(bilanz) : null;
   return (
-    <section className="card wd-morgen" aria-label="Der Tag auf einen Blick">
+    <section className="card wd-morgen" aria-label={$t('wd.MorgenKopf.derTagAufEinen')}>
       <div className="wd-morgen-innen">
       <div className="wd-morgen-lage-teil">
         <div className="wd-morgen-gruss">
@@ -99,11 +101,11 @@ export function MorgenKopfKarte({
               fort
             ) : (
               <>
-                <span className="wd-morgen-heute">Heute</span> {fort}
+                <span className="wd-morgen-heute">{$t('wd.MorgenKopf.heute')}</span> {fort}
               </>
             )}
           </div>
-          <div className="wd-morgen-balken" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={anteil} aria-label={`Heute erledigt: ${anteil} Prozent`}>
+          <div className="wd-morgen-balken" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={anteil} aria-label={$t('wd.MorgenKopf.heuteErledigtProzent', { anteil })}>
             <i style={{ width: `${anteil}%` }} />
           </div>
           </>
@@ -119,21 +121,21 @@ export function MorgenKopfKarte({
           )}
           {knopf === 'aussendienst' && (
             <Link className="btn wd-morgen-knopf" to={links.aussendienst}>
-              Außendienst öffnen · {bilanz.offen} offen
+              {$tj('wd.MorgenKopf.aussendienstOeffnenOffen', { offen: bilanz.offen })}
             </Link>
           )}
           {knopf === 'offene' && (
             <details className="wd-morgen-offen">
               <summary className="btn ghost wd-morgen-knopf">
-                {bilanz.offen === 1 ? '1 offenes Objekt anzeigen' : `${bilanz.offen} offene Objekte anzeigen`}
+                {bilanz.offen === 1 ? $t('wd.MorgenKopf.t1OffenesObjektAnzeigen') : $t('wd.MorgenKopf.offeneObjekteAnzeigen', { offen: bilanz.offen })}
               </summary>
               <ul>
                 {bilanz.offeneIds.slice(0, 30).map((id) => (
                   <li key={id}>
-                    <Link to={links.objekt(id)}>{namen.get(id) ?? 'Objekt'}</Link>
+                    <Link to={links.objekt(id)}>{namen.get(id) ?? $t('wd.MorgenKopf.objekt')}</Link>
                   </li>
                 ))}
-                {bilanz.offeneIds.length > 30 && <li className="muted">+ {bilanz.offeneIds.length - 30} weitere</li>}
+                {bilanz.offeneIds.length > 30 && <li className="muted">{$tj('wd.MorgenKopf.weitere', { w: bilanz.offeneIds.length - 30 })}</li>}
               </ul>
             </details>
           )}

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { useAppAuth } from '../auth/AppAuthContext';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 /**
  * „Prüfcode prüfen“: fragt den Server, ob der gespeicherte Prüfcode (SHA-256) noch zum
@@ -29,11 +31,11 @@ export function VerifyProof({ id, hash, rpc = 'verify_inspection' }: { id: strin
   return (
     <div className="small" style={{ marginTop: 6 }}>
       <button className="btn ghost small" onClick={() => void check()} disabled={state === 'busy'}>
-        <ShieldCheck className="i" aria-hidden /> {state === 'busy' ? 'Prüfe …' : 'Prüfcode prüfen'}
+        <ShieldCheck className="i" aria-hidden /> {state === 'busy' ? $t('rahmen.components.VerifyProof.pruefe') : $t('rahmen.components.VerifyProof.pruefcodePruefen')}
       </button>{' '}
-      {state === 'ok' && <b style={{ color: 'var(--ok, #15803D)' }}>✓ Unverändert — Prüfcode stimmt mit dem Inhalt überein.</b>}
-      {state === 'bad' && <b style={{ color: 'var(--danger, #DC2626)' }}>✗ Prüfcode passt NICHT zum Inhalt — bitte support@dexware.app melden.</b>}
-      {state === 'err' && <span className="muted">Prüfung gerade nicht möglich (Datenbank-Update fehlt oder keine Verbindung).</span>}
+      {state === 'ok' && <b style={{ color: 'var(--ok, #15803D)' }}>{$t('rahmen.components.VerifyProof.unveraendertPruefcodeStimmtMit')}</b>}
+      {state === 'bad' && <b style={{ color: 'var(--danger, #DC2626)' }}>{$t('rahmen.components.VerifyProof.pruefcodePasstNichtZum')}</b>}
+      {state === 'err' && <span className="muted">{$t('rahmen.components.VerifyProof.pruefungGeradeNichtMoeglich')}</span>}
     </div>
   );
 }

@@ -37,6 +37,8 @@ import { EinsatzErfassen } from '../pages/EinsatzErfassen';
 import { Strecken } from './Strecken';
 import { StreckeFahren } from './StreckeFahren';
 import { StreckeDetail } from './StreckeDetail';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/wd-aussendienst.ts';
 
 /** Erwartet den Einsatz-Kontext (Server-Zugriff, Konto, Betrieb) vom Aufrufer. */
 export function Aussendienst() {
@@ -76,15 +78,14 @@ export function Aussendienst() {
         {!recording && tab === 'objekte' && (rest === '' || rest === '/') && <AussendienstWetter base={base} />}
         {!recording && fieldPage && (
           <div className="info-box ad-pc-hint">
-            Der Außendienst ist fürs Handy gedacht. Am PC ist der Standort meist ungenau (Ortung über WLAN statt GPS) —
-            Einsätze und Fahrten vor Ort bitte mit dem Handy erfassen. Fürs Büro gibt es oben rechts das Dashboard.
+            {$t('wd.aussendienst.Aussendienst.derAussendienstIstFuers')}
           </div>
         )}
         {/* Fehlergrenze INNERHALB des Inhalts: die Reiter bleiben stehen, ein Reiterwechsel zeigt wieder normal an */}
         <ErrorBoundary
           resetKey={pathname}
-          home={tab !== 'objekte' ? { to: base, label: 'Zu den Objekten' } : undefined}
-          note="Erfasste Einsätze und Fahrten bleiben auf diesem Gerät gesichert."
+          home={tab !== 'objekte' ? { to: base, label: $t('wd.aussendienst.Aussendienst.zuDenObjekten') } : undefined}
+          note={$t('wd.aussendienst.Aussendienst.erfassteEinsaetzeUndFahrten')}
         >
           <Routes>
             <Route index element={<Einsatz />} />
@@ -94,7 +95,7 @@ export function Aussendienst() {
             <Route path="strecken/fahrten/:id" element={<RunDetail />} />
             <Route path="strecken/:id" element={<StreckeDetail />} />
             <Route path="strecken/:id/fahren" element={<StreckeFahren />} />
-            <Route path="karte" element={<Suspense fallback={<p className="muted">Karte wird geladen …</p>}><Karte /></Suspense>} />
+            <Route path="karte" element={<Suspense fallback={<p className="muted">{$t('wd.aussendienst.Aussendienst.karteWirdGeladen')}</p>}><Karte /></Suspense>} />
             <Route path="einsaetze" element={<Operations />} />
             <Route path="einsaetze/:id" element={<OperationDetail />} />
             <Route path="objekte" element={<Properties />} />
@@ -109,26 +110,26 @@ export function Aussendienst() {
         </ErrorBoundary>
       </main>
       {!recording && (
-        <nav className="ad-tabs" aria-label="Außendienst">
+        <nav className="ad-tabs" aria-label={$t('wd.aussendienst.Aussendienst.aussendienst')}>
           <NavLink to={base} className={() => (tab === 'objekte' ? 'active' : '')}>
             <Building2 className="i" aria-hidden />
-            Objekte
+            {$t('wd.aussendienst.Aussendienst.objekte')}
           </NavLink>
           <NavLink to={`${base}/strecken`} className={() => (tab === 'strecken' ? 'active' : '')}>
             <RouteIcon className="i" aria-hidden />
-            Fahrten
+            {$t('wd.aussendienst.Aussendienst.fahrten')}
           </NavLink>
           <NavLink to={`${base}/karte`} className={() => (tab === 'karte' ? 'active' : '')}>
             <MapIcon className="i" aria-hidden />
-            Karte
+            {$t('wd.aussendienst.Aussendienst.karte')}
           </NavLink>
           <NavLink to={`${base}/einsaetze`} className={() => (tab === 'einsaetze' ? 'active' : '')}>
             <Snowflake className="i" aria-hidden />
-            Einsätze
+            {$t('wd.aussendienst.Aussendienst.einsaetze')}
           </NavLink>
           <NavLink to={`${base}/mehr`} className={() => (tab === 'mehr' ? 'active' : '')}>
             <Menu className="i" aria-hidden />
-            Mehr
+            {$t('wd.aussendienst.Aussendienst.mehr')}
           </NavLink>
         </nav>
       )}

@@ -22,6 +22,8 @@ import {
 } from '../lib/proStand.ts';
 import { getApp } from '../apps/registry.ts';
 import { kasseKonfig } from '../lib/paddleKasse.ts';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 // Gemeinsamer Baustein aller App-Bereiche (src/lib/proStand.ts) — gleicher Speicher-Schlüssel wie bisher
 // („winterdex.orgPro.<Nutzer>“), gleiche Texte, gleiches Verhalten.
@@ -37,8 +39,8 @@ export const FREE_ROUTES = 1;
  */
 export function proHowText(kasseAn: boolean): string {
   return kasseAn
-    ? 'Pro kaufst du direkt hier im Dashboard unter „Abo“ (Zahlung über Paddle, auch am iPhone) oder in der WinterDex-App (Android) unter „Abo“. Auf Rechnung geht es auch (69,99 € pro Jahr) — schreib uns an support@dexware.app.'
-    : 'Pro schließt du in der WinterDex-App (Android) unter „Abo“ ab. Kein Android-Gerät? Wir schalten Pro auch auf Rechnung frei (69,99 € pro Jahr) — schreib uns an support@dexware.app.';
+    ? $t('wd.pro.proKaufstDuDirekt')
+    : $t('wd.pro.proSchliesstDuIn');
 }
 // Nur der Live-Schlüssel zählt (Sandbox nie in Texten). In Node-Tests gibt es kein import.meta.env → wie ohne Bau-Variable.
 const viteEnv = (import.meta as { env?: Record<string, unknown> }).env ?? {};
@@ -69,12 +71,12 @@ export function orgProFuerGrenze(sb: SupabaseClient): Promise<boolean> {
 }
 
 /** Text an der Objekt-Grenze (Dialog, Import, Server-Ablehnung). */
-export const GRENZE_OBJEKTE = `Im Gratis-Paket sind ${FREE_PROPERTIES} aktive Objekte möglich — unbegrenzt viele gibt es mit Pro. ${PRO_HOW}`;
+export const GRENZE_OBJEKTE = $t('wd.pro.imGratisPaketSind', { FREE_PROPERTIES, PRO_HOW });
 
 /** Wasserzeichen wie im PDF der App („Erstellt mit WinterDex Free“) — nur ohne Pro. */
 export function withWatermark(html: string, pro: boolean): string {
   if (pro) return html;
   const mark =
-    '<div style="position:fixed;top:45%;left:0;right:0;text-align:center;transform:rotate(-24deg);font-size:44px;font-weight:800;color:rgba(2,132,199,.10);pointer-events:none;-webkit-print-color-adjust:exact;print-color-adjust:exact">Erstellt mit WinterDex Free</div>';
+    $t('wd.pro.divStylePositionFixed');
   return html.includes('</body>') ? html.replace('</body>', `${mark}</body>`) : html + mark;
 }

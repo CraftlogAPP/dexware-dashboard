@@ -11,6 +11,9 @@
 // Österreich bleibt 'geosphere'. Modellnamen (ICON-D2, ICON-EU, MOSMIX) schickt der Server nie als source (Vertrag
 // WinterDex backend/src/wetter/quelle.ts: nur diese vier Namen). Im Endzustand gibt es Open-Meteo nur noch in alten Datensätzen.
 
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
+
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -27,31 +30,31 @@ const CC = '<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
  */
 export const ANBIETER: Readonly<Record<WetterAnbieter, { kurz: string; vermerk: string; html: string; karte: string; karteName: string }>> = {
   geosphere: {
-    kurz: 'GeoSphere Austria',
-    vermerk: 'Datenquelle: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0)',
-    html: `Datenquelle: GeoSphere Austria – <a href="https://data.hub.geosphere.at/">data.hub.geosphere.at</a> (${CC})`,
-    karte: 'Datenquelle: GeoSphere Austria',
-    karteName: 'GeoSphere Austria',
+    kurz: $t('wd.wetterQuelle.geosphereAustria'),
+    vermerk: $t('wd.wetterQuelle.datenquelleGeosphereAustriaData'),
+    html: $t('wd.wetterQuelle.datenquelleGeosphereAustriaA', { CC }),
+    karte: $t('wd.wetterQuelle.datenquelleGeosphereAustria'),
+    karteName: $t('wd.wetterQuelle.geosphereAustria'),
   },
   dwd: {
-    kurz: 'Deutscher Wetterdienst',
-    vermerk: 'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)',
-    html: `Datenbasis: <a href="https://opendata.dwd.de/">Deutscher Wetterdienst</a>, eigene Berechnungen (${CC})`,
-    karte: 'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen',
-    karteName: 'Deutscher Wetterdienst (eigene Berechnungen)',
+    kurz: $t('wd.wetterQuelle.deutscherWetterdienst'),
+    vermerk: $t('wd.wetterQuelle.datenbasisDeutscherWetterdienstE'),
+    html: $t('wd.wetterQuelle.datenbasisAHrefHttps', { CC }),
+    karte: $t('wd.wetterQuelle.datenbasisDeutscherWetterdienstE2'),
+    karteName: $t('wd.wetterQuelle.deutscherWetterdienstEigeneBerec'),
   },
   meteoschweiz: {
     kurz: 'MeteoSchweiz',
-    vermerk: 'Quelle: MeteoSchweiz (CC BY 4.0)',
-    html: `Quelle: <a href="https://opendatadocs.meteoswiss.ch/">MeteoSchweiz</a> (${CC})`,
-    karte: 'Quelle: MeteoSchweiz',
+    vermerk: $t('wd.wetterQuelle.quelleMeteoschweizCcBy'),
+    html: $t('wd.wetterQuelle.quelleAHrefHttps', { CC }),
+    karte: $t('wd.wetterQuelle.quelleMeteoschweiz'),
     karteName: 'MeteoSchweiz',
   },
   'open-meteo': {
-    kurz: 'Open-Meteo',
-    vermerk: 'Wetterdaten: Open-Meteo.com (CC BY 4.0)',
-    html: `Wetterdaten: <a href="https://open-meteo.com/">Open-Meteo.com</a> (${CC})`,
-    karte: 'Wetterdaten: Open-Meteo.com',
+    kurz: $t('wd.wetterQuelle.openMeteo'),
+    vermerk: $t('wd.wetterQuelle.wetterdatenOpenMeteoCom'),
+    html: $t('wd.wetterQuelle.wetterdatenAHrefHttps', { CC }),
+    karte: $t('wd.wetterQuelle.wetterdatenOpenMeteoCom2'),
     karteName: 'Open-Meteo.com',
   },
 };
@@ -65,11 +68,11 @@ export function karteQuelleText(quellen: readonly unknown[] | null | undefined):
   const da = new Set((quellen ?? []).filter((q): q is string => typeof q === 'string'));
   const a = ANBIETER_REIHE.filter((x) => da.has(x));
   if (!a.length) return null;
-  return a.length === 1 ? ANBIETER[a[0]].karte : `Datenquellen: ${a.map((x) => ANBIETER[x].karteName).join(', ')}`;
+  return a.length === 1 ? ANBIETER[a[0]].karte : $t('wd.wetterQuelle.datenquellen', { join: a.map((x) => ANBIETER[x].karteName).join(', ') });
 }
 
 /** Zusatz, sobald ein staatlicher Dienst genannt wird (kein Anschein einer Billigung; Wortlaut wie QUELLEN_ZEILE). */
-export const NICHT_BETEILIGT = 'Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.';
+export const NICHT_BETEILIGT = $t('wd.wetterQuelle.ausgewertetVonWinterdexDie');
 
 const NAMEN: Readonly<Record<string, WetterAnbieter>> = {
   geosphere: 'geosphere',
@@ -124,7 +127,7 @@ export function momentQuelleKurz(w: unknown): string | null {
 
 /** Überschrift des Momentwerts: alt „Modell-Momentwert bei Beginn“ (Open-Meteo), sonst neutral „Momentwert bei Beginn“. */
 export function momentTitel(w: unknown): string {
-  return !istWert(w) || nurOpenMeteo([w]) ? 'Modell-Momentwert bei Beginn' : 'Momentwert bei Beginn';
+  return !istWert(w) || nurOpenMeteo([w]) ? $t('wd.wetterQuelle.modellMomentwertBeiBeginn') : $t('wd.wetterQuelle.momentwertBeiBeginn');
 }
 
 type Vermerk = { text: string; html: string };

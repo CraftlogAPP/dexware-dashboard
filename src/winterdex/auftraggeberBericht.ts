@@ -10,6 +10,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { zeitTeile, type BerichtDaten, type BerichtEinsatz, type BerichtGps } from './auftraggeberMail';
 import { utcVersatzMin } from './nachweisZeit';
 import type { Operation } from './types';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export type BerichtStatus = 'aktiv' | 'abgemeldet' | 'ruecklauf' | 'beschwerde';
 
@@ -38,7 +40,7 @@ export interface BerichtStand {
 /** Höchstens so oft darf der Betrieb eine Adresse nach Rücklauf wieder freigeben (Server: 3). */
 export const MAX_RUECKLAUF = 3;
 /** Ungefähre Uhrzeit der Mail (Ortszeit) — Server: pg_cron 17:00/17:30 UTC. */
-export const MAIL_UHRZEIT = '18 Uhr';
+export const MAIL_UHRZEIT = $t('wd.auftraggeberBericht.t18Uhr');
 // Absender der Mail („{Betrieb} über WinterDex“ <support@dexware.app>): absenderAnzeige() in auftraggeberMail.ts — dieselbe
 // Funktion setzt die Edge Function, damit die Vorschau genau den Absender zeigt.
 /** Platzhalter in der Vorschau (die echte Mail hat die Adressen mit Schlüssel) */
@@ -82,34 +84,34 @@ export function adresseNormal(eingabe: string | null | undefined): string | null
 
 /** Zustand als Satz für den Betrieb (Du-Form) + Ton der Plakette — wortgleich mit der App. */
 export function zustandText(s: BerichtStand): { text: string; ton: 'green' | 'amber' | 'muted' } {
-  if (!s.email || !s.an) return { text: 'Aus – dein Auftraggeber bekommt keine Mails.', ton: 'muted' };
+  if (!s.email || !s.an) return { text: $t('wd.auftraggeberBericht.ausDeinAuftraggeberBekommt'), ton: 'muted' };
   switch (s.status) {
     case 'abgemeldet':
-      return { text: 'Dein Auftraggeber hat die Nachweis-Mails abbestellt. Wieder anmelden kann er sich selbst über den Link in der letzten Mail.', ton: 'amber' };
+      return { text: $t('wd.auftraggeberBericht.deinAuftraggeberHatDie'), ton: 'amber' };
     case 'beschwerde':
-      return { text: 'Der Empfänger hat eine Nachweis-Mail als Spam gemeldet. An diese Adresse gehen keine Mails mehr.', ton: 'amber' };
+      return { text: $t('wd.auftraggeberBericht.derEmpfaengerHatEine'), ton: 'amber' };
     case 'ruecklauf':
       return {
         text:
           s.ruecklaufN >= MAX_RUECKLAUF
-            ? 'Die Mails kommen an dieser Adresse nicht an (mehrmals zurückgekommen). Bitte eine andere Adresse eintragen.'
-            : 'Die letzte Mail ist zurückgekommen – die Adresse ist wohl falsch oder das Postfach voll. Adresse prüfen und erneut versuchen.',
+            ? $t('wd.auftraggeberBericht.dieMailsKommenAn')
+            : $t('wd.auftraggeberBericht.dieLetzteMailIst'),
         ton: 'amber',
       };
     default:
-      if (s.linkAbgelaufen) return { text: 'Pausiert: Der Kunden-Link ist abgelaufen. Unter „Gültig bis“ ein neues Datum wählen.', ton: 'amber' };
+      if (s.linkAbgelaufen) return { text: $t('wd.auftraggeberBericht.pausiertDerKundenLink'), ton: 'amber' };
       // ohne Kunden-Link (widerrufen) verschickt der Server nichts (die Mail verlinkt die Nachweis-Seite)
-      if (!s.link) return { text: 'Pausiert: Der Kunden-Link wurde widerrufen. Erstelle einen neuen Kunden-Link, dann gehen die Mails weiter.', ton: 'amber' };
-      return { text: `Aktiv – nach jedem Tag mit Einsatz kommt gegen ${MAIL_UHRZEIT} eine Mail. An Tagen ohne Einsatz kommt keine.`, ton: 'green' };
+      if (!s.link) return { text: $t('wd.auftraggeberBericht.pausiertDerKundenLink2'), ton: 'amber' };
+      return { text: $t('wd.auftraggeberBericht.aktivNachJedemTag', { MAIL_UHRZEIT }), ton: 'green' };
   }
 }
 
 /** Plakette neben dem Zustand: „Aus“ · „Aktiv“ · „Abbestellt“ · „Gestoppt“ (wie die App). */
 export function plakette(s: BerichtStand): { text: string; ton: 'green' | 'amber' | 'muted' } {
   const z = zustandText(s);
-  if (!s.email || !s.an) return { text: 'Aus', ton: 'muted' };
-  if (z.ton === 'green') return { text: 'Aktiv', ton: 'green' };
-  return { text: s.status === 'abgemeldet' || s.status === 'beschwerde' ? 'Abbestellt' : 'Gestoppt', ton: z.ton };
+  if (!s.email || !s.an) return { text: $t('wd.auftraggeberBericht.aus'), ton: 'muted' };
+  if (z.ton === 'green') return { text: $t('wd.auftraggeberBericht.aktiv'), ton: 'green' };
+  return { text: s.status === 'abgemeldet' || s.status === 'beschwerde' ? $t('wd.auftraggeberBericht.abbestellt') : $t('wd.auftraggeberBericht.gestoppt'), ton: z.ton };
 }
 
 const zwei = (n: number) => String(n).padStart(2, '0');
@@ -119,28 +121,28 @@ export function mailZeile(s: Pick<BerichtStand, 'mails' | 'letzteMailAt'>, zone?
   if (!s.mails || !s.letzteMailAt) return '';
   const x = zeitTeile(s.letzteMailAt, zone);
   if (!x) return '';
-  return `Bisher ${s.mails === 1 ? '1 Mail' : `${s.mails} Mails`} · zuletzt ${zwei(x.t)}.${zwei(x.m)}.${x.j}, ${zwei(x.h)}:${zwei(x.min)} Uhr`;
+  return $t('wd.auftraggeberBericht.bisherZuletztUhr', { w: s.mails === 1 ? $t('wd.auftraggeberBericht.t1Mail') : $t('wd.auftraggeberBericht.mails', { mails: s.mails }), zwei: zwei(x.t), zwei2: zwei(x.m), j: x.j, zwei3: zwei(x.h), zwei4: zwei(x.min) });
 }
 
 /** Rückfrage vor dem Einschalten (Titel + Text wie der Dialog der App). */
 export function einschaltFrage(adresse: string, objektName: string): string {
   return (
-    `Nachweis automatisch schicken?\n\nAb heute bekommt ${adresse} nach jedem Tag mit Einsatz gegen ${MAIL_UHRZEIT} den Nachweis für ` +
-    `„${objektName.trim() || 'dieses Objekt'}“. Frühere Einsätze werden nicht geschickt.\n\n` +
-    'Bitte nur einschalten, wenn dein Auftraggeber die Nachweise per Mail bekommen soll.'
+    $t('wd.auftraggeberBericht.nachweisAutomatischSchickenAb', { adresse, MAIL_UHRZEIT }) +
+    $t('wd.auftraggeberBericht.fruehereEinsaetzeWerdenNicht', { w: objektName.trim() || $t('wd.auftraggeberBericht.diesesObjekt') }) +
+    $t('wd.auftraggeberBericht.bitteNurEinschaltenWenn')
   );
 }
 
-export const TEXT_ADRESSE_AUFTRAGGEBER = 'Bitte die Mailadresse deines Auftraggebers eingeben (z. B. name@firma.at).';
-export const TEXT_ADRESSE = 'Bitte eine gültige Mailadresse eingeben (z. B. name@firma.at).';
-export const TEXT_ADRESSE_ANTWORT = 'Bitte eine gültige Mailadresse eingeben (z. B. buero@firma.at).';
+export const TEXT_ADRESSE_AUFTRAGGEBER = $t('wd.auftraggeberBericht.bitteDieMailadresseDeines');
+export const TEXT_ADRESSE = $t('wd.auftraggeberBericht.bitteEineGueltigeMailadresse');
+export const TEXT_ADRESSE_ANTWORT = $t('wd.auftraggeberBericht.bitteEineGueltigeMailadresse2');
 
 // ---------------------------------------------------------------------------------------------------- Fehler
 export type BerichtFehlerArt = 'pro' | 'freischaltung' | 'rolle' | 'adresse' | 'link_abgelaufen' | 'abgemeldet' | 'ruecklauf' | 'objekt' | 'sonst';
 
-export const TEXT_BERICHT_PRO = 'Den Nachweis automatisch per Mail gibt es mit WinterDex Pro.';
-export const TEXT_BERICHT_FREISCHALTUNG = 'Der Nachweis per Mail wird gerade freigeschaltet – bitte später erneut versuchen.';
-export const TEXT_BERICHT_ROLLE = 'Den Nachweis per Mail verwalten nur Inhaber und Verwalter.';
+export const TEXT_BERICHT_PRO = $t('wd.auftraggeberBericht.denNachweisAutomatischPer');
+export const TEXT_BERICHT_FREISCHALTUNG = $t('wd.auftraggeberBericht.derNachweisPerMail');
+export const TEXT_BERICHT_ROLLE = $t('wd.auftraggeberBericht.denNachweisPerMail');
 
 interface DbFehler {
   message?: string;
@@ -183,8 +185,8 @@ export function berichtFehler(e: unknown): BerichtFehler {
     art === 'pro' ? TEXT_BERICHT_PRO
     : art === 'freischaltung' ? TEXT_BERICHT_FREISCHALTUNG
     : art === 'rolle' ? TEXT_BERICHT_ROLLE
-    : (art === 'sonst' || art === 'objekt') && /fetch|network|Failed to|timeout|Zeitüberschreitung/i.test(roh) ? 'Keine Verbindung zum Server — bitte gleich noch einmal versuchen.'
-    : roh || 'Unbekannter Fehler';
+    : (art === 'sonst' || art === 'objekt') && /fetch|network|Failed to|timeout|Zeitüberschreitung/i.test(roh) ? $t('wd.auftraggeberBericht.keineVerbindungZumServer')
+    : roh || $t('wd.auftraggeberBericht.unbekannterFehler');
   return new BerichtFehler(art, text);
 }
 
@@ -323,7 +325,7 @@ export function vorschauDaten(o: {
         beginn,
         ende: new Date(Date.parse(beginn) + 26 * 60e3).toISOString(),
         massnahme: 'cleared_gritted',
-        streumittel: 'Splitt',
+        streumittel: $t('wd.auftraggeberBericht.splitt'),
         menge: 'ca. 10 kg',
         gps: 'vor_ort',
         pruefcode: '3f9a1c0be47d',
@@ -339,7 +341,7 @@ export function vorschauDaten(o: {
     daten: {
       betrieb: { name: o.betrieb },
       zone: o.zone,
-      objekte: [{ name: o.objekt || 'Objekt', adresse: o.adresse ?? null, link: VORSCHAU_LINK, einsaetze: liste }],
+      objekte: [{ name: o.objekt || $t('wd.auftraggeberBericht.objekt'), adresse: o.adresse ?? null, link: VORSCHAU_LINK, einsaetze: liste }],
       abmeldenUrl: VORSCHAU_ABMELDEN,
       datenschutzUrl: DATENSCHUTZ_URL,
     },

@@ -17,6 +17,8 @@
 // Laufzeit-Imports nur registry.ts und paddleKasse.ts (beide ohne weitere): tests/pruefpaket-kauf.test.mjs lädt die Datei direkt.
 import { APPS, type AppConfig, type WebPlan } from '../apps/registry';
 import { kasseKonfig, type KasseKonfig, type PaddleKasseEinstellung } from './paddleKasse';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 /**
  * Kauf des Prüf-Pakets im Browser freigeschaltet? (Live-Kasse) — LIVE seit 02.12.2026 (Alex-Go): Paddle-Produkt + Preise
@@ -42,8 +44,8 @@ export const PRUEFPAKET_KASSE: PaddleKasseEinstellung = {
 
 /** Tarif-Texte (Titel, Hinweis, Reihenfolge) — die Preise zeigt die Kasse IMMER aus dem RevenueCat-Angebot */
 export const PRUEFPAKET_PLAENE: WebPlan[] = [
-  { pkg: '$rc_annual', title: 'Jährlich', price: '', per: 'pro Jahr', note: 'alle Prüf-Apps, ein Jahr lang', best: true, tag: 'Meist gewählt' },
-  { pkg: '$rc_monthly', title: 'Monatlich', price: '', per: 'pro Monat', note: 'monatlich kündbar' },
+  { pkg: '$rc_annual', title: $t('rahmen.lib.pruefpaket.jaehrlich'), price: '', per: $t('rahmen.lib.pruefpaket.proJahr'), note: $t('rahmen.lib.pruefpaket.allePruefAppsEin'), best: true, tag: $t('rahmen.lib.pruefpaket.meistGewaehlt') },
+  { pkg: '$rc_monthly', title: $t('rahmen.lib.pruefpaket.monatlich'), price: '', per: $t('rahmen.lib.pruefpaket.proMonat'), note: $t('rahmen.lib.pruefpaket.monatlichKuendbar') },
 ];
 
 /**
@@ -107,7 +109,7 @@ export function pruefpaketWebAngebot(stand: PruefpaketStand | null | undefined):
     return {
       zeigen: false,
       grund: 'unklar',
-      text: 'Ob an deinem Konto schon ein Abo einer Prüf-App läuft, konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du das Prüf-Paket im Browser kaufst.',
+      text: $t('rahmen.lib.pruefpaket.obAnDeinemKonto'),
     };
   }
   if (stand.suiteAktiv) return { zeigen: false, grund: 'suite', text: null };
@@ -116,7 +118,7 @@ export function pruefpaketWebAngebot(stand: PruefpaketStand | null | undefined):
     return {
       zeigen: false,
       grund: 'abo',
-      text: `An deinem Konto läuft schon ein Abo für ${n} (Google Play). Damit du nicht doppelt zahlst, gibt es das Prüf-Paket im Browser nur ohne laufendes Abo. So wechselst du: Kündige dein Abo bei Google Play (Play Store → Profilbild → Zahlungen & Abos → Abos) – sobald es abgelaufen ist, kannst du das Prüf-Paket hier kaufen. Oder wähle das Prüf-Paket gleich in der App (Reiter „Mehr“ → Kaufseite) und kündige danach dein bisheriges Abo bei Google Play. Fragen dazu: support@dexware.app.`,
+      text: $t('rahmen.lib.pruefpaket.anDeinemKontoLaeuft', { n }),
     };
   }
   if (stand.webIn && stand.webIn.length > 0) {
@@ -124,7 +126,7 @@ export function pruefpaketWebAngebot(stand: PruefpaketStand | null | undefined):
     return {
       zeigen: false,
       grund: 'abo',
-      text: `An deinem Konto läuft schon ein im Browser gekauftes Abo für ${n} (Paddle). Damit du nicht doppelt zahlst, gibt es das Prüf-Paket im Browser nur ohne laufendes Abo. So wechselst du: Kündige das Abo auf der Abo-Seite von ${n} („Abo bei Paddle verwalten“) oder über den Link in der Kaufbestätigung – sobald es abgelaufen ist, kannst du das Prüf-Paket hier kaufen. Fragen dazu: support@dexware.app.`,
+      text: $t('rahmen.lib.pruefpaket.anDeinemKontoLaeuft2', { n, n2: n }),
     };
   }
   if (!stand.serverBereit) return { zeigen: false, grund: 'server', text: null };

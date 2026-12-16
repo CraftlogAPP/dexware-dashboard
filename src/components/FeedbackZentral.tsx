@@ -4,6 +4,8 @@ import { useAppAuth } from '../auth/AppAuthContext';
 import { LoadGuard, useAsync } from './ui';
 import { fmtDate } from '../lib/format';
 import { SUITE_ANON, SUITE_URL } from '../lib/abo';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 /**
  * Rückmeldungen aus den Apps OHNE eigenen Rückmeldungs-Nachtrag (KfzDex, SchutzDex, CraftDex, DokuDex, TourDex,
@@ -30,7 +32,7 @@ interface Row {
 }
 const NAMEN: Record<string, string> = {
   kfzdex: 'KfzDex', schutzdex: 'SchutzDex', craftdex: 'CraftDex', dokudex: 'DokuDex', tourdex: 'TourDex', baumdex: 'BaumDex',
-  hausdex: 'HausDex', installateurdex: 'AngebotDex', mietzeuge: 'Mietzeuge', objektdex: 'ObjektDex', laufzettel: 'Laufzettel', wechselzeit: 'Wechselzeit',
+  hausdex: 'HausDex', installateurdex: 'AngebotDex', mietzeuge: $t('rahmen.components.FeedbackZentral.mietzeuge'), objektdex: 'ObjektDex', laufzettel: $t('rahmen.components.FeedbackZentral.laufzettel'), wechselzeit: $t('rahmen.components.FeedbackZentral.wechselzeit'),
 };
 type Filter = 'offen' | 'umsetzen' | 'alle';
 /** Funktion noch nicht ausgerollt oder Konto nicht freigeschaltet → Block bleibt unsichtbar. */
@@ -54,7 +56,7 @@ export function FeedbackZentral() {
     });
     if (res.status === 404 || res.status === 403 || res.status === 401) throw new NichtDa();
     const j = await res.json().catch(() => null);
-    if (!res.ok) throw new Error(`Rückmeldungen der übrigen Apps: ${j?.error ?? res.status}`);
+    if (!res.ok) throw new Error($t('rahmen.components.FeedbackZentral.rueckmeldungenDerUebrigenApps', { w: j?.error ?? res.status }));
     return j;
   };
   const state = useAsync<Row[] | null>(async () => {
@@ -74,7 +76,7 @@ export function FeedbackZentral() {
       await ruf(action, { id, ...mehr });
       state.refresh();
     } catch (e) {
-      setError(e instanceof NichtDa ? 'Sitzung abgelaufen — bitte neu anmelden.' : (e as Error).message);
+      setError(e instanceof NichtDa ? $t('rahmen.components.FeedbackZentral.sitzungAbgelaufenBitteNeu') : (e as Error).message);
     } finally {
       setBusy(null);
     }
@@ -84,18 +86,17 @@ export function FeedbackZentral() {
   return (
     <div style={{ marginTop: 32 }}>
       <div className="section-head">
-        <h2>Übrige Apps</h2>
+        <h2>{$t('rahmen.components.FeedbackZentral.uebrigeApps')}</h2>
         <div className="row">
           {(['offen', 'umsetzen', 'alle'] as Filter[]).map((f) => (
             <button key={f} className={`btn small ${filter === f ? '' : 'ghost'}`} onClick={() => setFilter(f)}>
-              {f === 'offen' ? 'Offen' : f === 'umsetzen' ? 'Noch umzusetzen' : 'Alle'}
+              {f === 'offen' ? $t('rahmen.components.FeedbackZentral.offen') : f === 'umsetzen' ? $t('rahmen.components.FeedbackZentral.nochUmzusetzen') : $t('rahmen.components.FeedbackZentral.alle')}
             </button>
           ))}
         </div>
       </div>
       <p className="muted">
-        Meldungen aus den Apps ohne eigene Rückmeldungs-Seite, gesammelt an einer Stelle. Hier gibt es keine geschenkten
-        Pro-Tage: „Danke“ und „Umgesetzt“ sieht der Einsender in der App unter „Deine Meldungen“.
+        {$t('rahmen.components.FeedbackZentral.meldungenAusDenApps')}
       </p>
       {error && <div className="error-box">{error}</div>}
       <LoadGuard state={state}>
@@ -104,7 +105,7 @@ export function FeedbackZentral() {
           const shown =
             filter === 'offen' ? rows.filter((r) => !r.done_at && !r.thanked_at) : filter === 'umsetzen' ? rows.filter((r) => (r.done_at || r.thanked_at) && !r.resolved_at) : rows;
           if (!shown.length) {
-            return <div className="empty">{filter === 'offen' ? 'Keine offenen Rückmeldungen.' : filter === 'umsetzen' ? 'Nichts mehr umzusetzen.' : 'Noch keine Rückmeldungen.'}</div>;
+            return <div className="empty">{filter === 'offen' ? $t('rahmen.components.FeedbackZentral.keineOffenenRueckmeldungen') : filter === 'umsetzen' ? $t('rahmen.components.FeedbackZentral.nichtsMehrUmzusetzen') : $t('rahmen.components.FeedbackZentral.nochKeineRueckmeldungen')}</div>;
           }
           return (
             <div className="feedback-list">
@@ -114,50 +115,50 @@ export function FeedbackZentral() {
                   <div className="card feedback-item" key={r.id}>
                     <div className="feedback-head">
                       <span className={`badge ${r.kind === 'fehler' ? 'red' : 'amber'}`}>
-                        <Icon className="i" aria-hidden /> {r.kind === 'fehler' ? 'Fehler' : 'Verbesserung'}
+                        <Icon className="i" aria-hidden /> {r.kind === 'fehler' ? $t('rahmen.components.FeedbackZentral.fehler') : $t('rahmen.components.FeedbackZentral.verbesserung')}
                       </span>
                       <b>{NAMEN[r.app] ?? r.app}</b>
-                      <span className="muted small">{r.email ?? 'ohne E-Mail'}</span>
+                      <span className="muted small">{r.email ?? $t('rahmen.components.FeedbackZentral.ohneEMail')}</span>
                       <span className="muted small">{fmtDate(r.created_at)}</span>
                       {r.thanked_at ? (
                         <span className="badge green">
-                          <Check className="i" aria-hidden /> Danke
+                          <Check className="i" aria-hidden />{$t('rahmen.components.FeedbackZentral.danke')}
                         </span>
                       ) : r.done_at ? (
-                        <span className="badge">gelesen</span>
+                        <span className="badge">{$t('rahmen.components.FeedbackZentral.gelesen')}</span>
                       ) : null}
                       {r.resolved_at && (
                         <span className="badge green">
-                          <CheckCheck className="i" aria-hidden /> Umgesetzt gemeldet{r.resolved_note ? ` · ${r.resolved_note}` : ''}
+                          <CheckCheck className="i" aria-hidden />{$t('rahmen.components.FeedbackZentral.umgesetztGemeldet')}{r.resolved_note ? ` · ${r.resolved_note}` : ''}
                         </span>
                       )}
                     </div>
                     <p className="feedback-body">{r.body}</p>
                     <div className="muted small">
-                      {[r.app_version && `Version ${r.app_version}`, r.platform, r.device].filter(Boolean).join(' · ') || 'ohne Geräteangabe'}
+                      {[r.app_version && $t('rahmen.components.FeedbackZentral.version', { app_version: r.app_version }), r.platform, r.device].filter(Boolean).join(' · ') || $t('rahmen.components.FeedbackZentral.ohneGeraeteangabe')}
                     </div>
-                    {r.reply && <div className="muted small">Antwort: {r.reply}</div>}
+                    {r.reply && <div className="muted small">{$t('rahmen.components.FeedbackZentral.antwort')}{r.reply}</div>}
                     {!r.resolved_at && (
                       <div className="feedback-actions">
                         <input
-                          placeholder={r.thanked_at ? 'Hinweis für den Einsender, z. B. „ab Version 1.4“ (freiwillig)' : 'Kurze Antwort an den Nutzer (freiwillig)'}
+                          placeholder={r.thanked_at ? $t('rahmen.components.FeedbackZentral.hinweisFuerDenEinsender') : $t('rahmen.components.FeedbackZentral.kurzeAntwortAnDen')}
                           maxLength={r.thanked_at ? 120 : 300}
                           value={texte[r.id] ?? ''}
                           onChange={(e) => setTexte((v) => ({ ...v, [r.id]: e.target.value }))}
                         />
                         {!r.thanked_at && (
                           <button className="btn small" disabled={busy === r.id} onClick={() => act(r.id, 'thank', { reply: texte[r.id]?.trim() || null })}>
-                            <Check className="i" aria-hidden /> Danke
+                            <Check className="i" aria-hidden />{$t('rahmen.components.FeedbackZentral.danke')}
                           </button>
                         )}
                         {!r.thanked_at &&
                           (r.done_at ? (
                             <button className="btn ghost small" disabled={busy === r.id} onClick={() => act(r.id, 'done', { done: false })}>
-                              <RotateCcw className="i" aria-hidden /> Wieder offen
+                              <RotateCcw className="i" aria-hidden />{$t('rahmen.components.FeedbackZentral.wiederOffen')}
                             </button>
                           ) : (
                             <button className="btn ghost small" disabled={busy === r.id} onClick={() => act(r.id, 'done', { done: true })}>
-                              Gelesen
+                              {$t('rahmen.components.FeedbackZentral.gelesen2')}
                             </button>
                           ))}
                         <button
@@ -165,7 +166,7 @@ export function FeedbackZentral() {
                           disabled={busy === r.id}
                           onClick={() => act(r.id, 'resolve', { note: r.thanked_at ? texte[r.id]?.trim() || null : null })}
                         >
-                          <CheckCheck className="i" aria-hidden /> Umgesetzt – Einsender informieren
+                          <CheckCheck className="i" aria-hidden />{$t('rahmen.components.FeedbackZentral.umgesetztEinsenderInformieren')}
                         </button>
                       </div>
                     )}

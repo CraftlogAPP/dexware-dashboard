@@ -13,6 +13,8 @@
 // Fehlt der Nachtrag (NACHTRAG-WETTER-GUIDE), bleibt die Karte wie bisher (nur Uhrzeit).
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ladeHeuteNacht, rpcFehlt } from './heuteNachtDaten';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export type GeraetStatus = 'aktiv' | 'bekommt_keine' | 'zustellung_fehlgeschlagen';
 export interface GuideGeraete {
@@ -114,31 +116,31 @@ export async function ladeGeraete(sb: SupabaseClient, orgId: string): Promise<Gu
 
 /** Begriffe (G10): Wetter-Guide = Oberbegriff; K2 Glätte-Frühwarnung; K1 Vorabend-Lage */
 export const ART_NAME: Record<string, string> = {
-  K1: 'Vorabend-Lage',
-  K2: 'Glätte-Frühwarnung',
-  K4: 'Schnee kommt',
-  K5: 'Achtung Glatteis',
-  K7: 'Schneefall vorbei',
-  K8: 'Update Schneefall',
-  K9: 'Amtliche Warnung',
-  K10: 'Schnee-Wecker',
-  TEST: 'Test',
+  K1: $t('wd.wetterGuide.vorabendLage'),
+  K2: $t('wd.wetterGuide.glaetteFruehwarnung'),
+  K4: $t('wd.wetterGuide.schneeKommt'),
+  K5: $t('wd.wetterGuide.achtungGlatteis'),
+  K7: $t('wd.wetterGuide.schneefallVorbei'),
+  K8: $t('wd.wetterGuide.updateSchneefall'),
+  K9: $t('wd.wetterGuide.amtlicheWarnung'),
+  K10: $t('wd.wetterGuide.schneeWecker'),
+  TEST: $t('wd.wetterGuide.test'),
 };
 export const STATUS_WORT: Record<string, string> = {
   gesendet: 'gesendet',
-  vorgemerkt: 'wird gesendet',
-  fehler: 'nicht gesendet (Fehler)',
-  keine_geraete: 'kein Handy angemeldet',
+  vorgemerkt: $t('wd.wetterGuide.wirdGesendet'),
+  fehler: $t('wd.wetterGuide.nichtGesendetFehler'),
+  keine_geraete: $t('wd.wetterGuide.keinHandyAngemeldet'),
 };
 export const GERAET_WORT: Record<GeraetStatus, string> = {
   aktiv: 'aktiv',
-  bekommt_keine: 'bekommt keine',
-  zustellung_fehlgeschlagen: 'Zustellung fehlgeschlagen',
+  bekommt_keine: $t('wd.wetterGuide.bekommtKeine'),
+  zustellung_fehlgeschlagen: $t('wd.wetterGuide.zustellungFehlgeschlagen'),
 };
 
 /** Haftung (Bauplan 5.4, wortgleich mit der App) */
 export const HAFTUNG =
-  'Der Wetter-Guide ist eine Hilfe ohne Gewähr. Er ersetzt nicht deine Kontrolle vor Ort und entbindet nicht von der Räum- und Streupflicht. Vorhersagen können danebenliegen, Mitteilungen verspätet oder gar nicht ankommen (z. B. Nicht stören, Energiesparen, kein Netz). Keine Mitteilung heißt nicht, dass es nicht glatt ist. Maßgeblich sind die amtlichen Warnungen.';
+  $t('wd.wetterGuide.derWetterGuideIst');
 /**
  * Namensnennung CC BY 4.0, wortgleich mit dem Quellenverzeichnis im WinterDex-Impressum (winterdex-web, Fassung B1 vom
  * 27.11.2026, veröffentlicht mit dem Umschalten [G-U1]): Vorhersagen für Orte in Deutschland und der Schweiz aus dem
@@ -150,30 +152,30 @@ export const HAFTUNG =
  * Pflicht-Vermerk für die Gemeinde-Zuordnung der Orte in Deutschland (Schnee-Wecker), wortgleich mit dem Impressum.
  */
 export const QUELLEN = [
-  'Datenquelle: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0)',
-  'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen – opendata.dwd.de (CC BY 4.0; Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte, Straßenwetter, amtliche Warnungen und Schnee-Wecker in Deutschland)',
-  'Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) – Zuordnung von Orten in Deutschland zu ihrer Gemeinde',
-  'Quelle: MeteoSchweiz – opendatadocs.meteoswiss.ch (CC BY 4.0; Messwerte für Orte in der Schweiz)',
-  'Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)',
-  'Höhenangaben für die Wetterberechnung: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. (Copernicus-Höhenmodell GLO-30, von WinterDex je Rasterfeld ausgewertet und nur auf dem eigenen Server genutzt; die Copernicus-Stellen und Airbus sind an WinterDex nicht beteiligt.)',
+  $t('wd.wetterGuide.datenquelleGeosphereAustriaData'),
+  $t('wd.wetterGuide.datenbasisDeutscherWetterdienstE'),
+  $t('wd.wetterGuide.gemeindegrenzenGeobasisDeBkg'),
+  $t('wd.wetterGuide.quelleMeteoschweizOpendatadocsMe'),
+  $t('wd.wetterGuide.wetterdatenOpenMeteoCom'),
+  $t('wd.wetterGuide.hoehenangabenFuerDieWetterberech'),
 ];
 /** Eine Zeile unter der Mitteilungsliste (die Mitteilungen des Schnee-Weckers stammen auch vom DWD bzw. von MeteoSchweiz) */
 export const QUELLEN_ZEILE =
-  'Datenquellen: GeoSphere Austria · Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.';
+  $t('wd.wetterGuide.datenquellenGeosphereAustriaDate');
 
 /** Wie die Arten je Handy eingestellt werden (G8) — Dashboard schaltet nichts */
 export const ARTEN_HINWEIS =
-  'Welche Mitteilungen ein Handy bekommt, stellt jede Person in der WinterDex-App unter Einstellungen → Mitteilungen einstellen selbst ein. Uhrzeit der Frühwarnung und „Wecken bei“ gelten für den ganzen Betrieb – die legen nur Inhaber und Verwalter fest. Mitteilungen gibt es nur mit Pro – den Versand prüft der Server.';
+  $t('wd.wetterGuide.welcheMitteilungenEinHandy');
 
 /** „Bekommt keine“ unterscheidet bewusst nicht zwischen „kein Handy“ und „ausgeschaltet“ */
 export const GERAETE_HINWEIS =
-  '„Bekommt keine“ heißt: kein Handy angemeldet oder Mitteilungen auf dem Handy ausgeschaltet. Mehr zeigt WinterDex bewusst nicht (keine Uhrzeiten, kein „gelesen“).';
+  $t('wd.wetterGuide.bekommtKeineHeisstKein');
 
 /** „Nachts wecken“ (03.12.2026): was „weckt nachts: nein“ bedeutet — die Person stellt das selbst in der App ein */
 export const NACHTS_HINWEIS =
-  '„Weckt nachts: nein“ heißt: Die Person hat in der App „Nachts wecken“ ausgeschaltet. Glätte-Warnungen kommen bei ihr nachts still und sind am Morgen da – im Ernstfall bitte anrufen.';
+  $t('wd.wetterGuide.wecktNachtsNeinHeisst');
 /** Wort je Mitglied; null → nichts anzeigen */
-export const nachtsWort = (n: boolean | null): string | null => (n === null ? null : n ? 'weckt nachts: ja' : 'weckt nachts: nein');
+export const nachtsWort = (n: boolean | null): string | null => (n === null ? null : n ? $t('wd.wetterGuide.wecktNachtsJa') : $t('wd.wetterGuide.wecktNachtsNein'));
 
 export type Bewertung = 'nicht' | 'betriebsvereinbarung';
 
@@ -183,13 +185,13 @@ export type Bewertung = 'nicht' | 'betriebsvereinbarung';
  */
 export function mitarbeiterInfo(betrieb: string, anschrift: string | null, bewertung: Bewertung, bvDatum = ''): string {
   const wer = [betrieb.trim(), anschrift?.trim()].filter(Boolean).join(', ');
-  const bew = bewertung === 'nicht' ? 'nicht' : `nur nach Betriebsvereinbarung vom ${bvDatum.trim() || '…'}`;
+  const bew = bewertung === 'nicht' ? 'nicht' : $t('wd.wetterGuide.nurNachBetriebsvereinbarungVom', { w: bvDatum.trim() || '…' });
   return (
-    'WinterDex speichert beim Dokumentieren eines Einsatzes Ihren Namen, Zeitpunkt, die GPS-Position bei Beginn/Ende und Fotos, ' +
-    'beim ‚Strecke fahren‘ den gefahrenen Weg mit Uhrzeit, bis Sie die Fahrt beenden. Nachweise enthalten außerdem die Wetterlage am ' +
-    'Objekt (z. B. Ende des Schneefalls). Zweck: Nachweis der Räum- und Streupflicht gegenüber Auftraggebern, Behörden und ' +
-    `Versicherungen. Verantwortlich: ${wer || '…'}. Eine Leistungsbewertung einzelner Personen anhand dieser Daten erfolgt ${bew}. ` +
+    $t('wd.wetterGuide.winterdexSpeichertBeimDokumentie') +
+    $t('wd.wetterGuide.beimStreckeFahrenDen') +
+    $t('wd.wetterGuide.objektZBEnde') +
+    $t('wd.wetterGuide.versicherungenVerantwortlichEine', { w: wer || '…', bew }) +
     // Seite heißt ab App 0.7.15 (vc47) „Mitteilungen“ — eine veröffentlichte App mit „Einstellungen → Wetter-Guide“ gab es nie
-    'Wetter-Hinweise auf Ihrem Gerät schalten Sie in der App unter Einstellungen → Mitteilungen einstellen selbst ein oder aus.'
+    $t('wd.wetterGuide.wetterHinweiseAufIhrem')
   );
 }

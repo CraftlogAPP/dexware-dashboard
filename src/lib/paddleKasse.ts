@@ -15,6 +15,8 @@
 // SDK (~1,3 MB) wird erst auf der Abo-Seite nachgeladen (Loader von außen, siehe components/PaddleKasse.tsx).
 
 import type { WebPlan } from '../apps/registry';
+import { $t, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 // ---------------------------------------------------------------------------- Schalter
 
@@ -206,7 +208,7 @@ export interface KassenPaket {
 export function preisText(micros: number, currency: string): string {
   const betrag = micros / 1_000_000;
   try {
-    return new Intl.NumberFormat('de-DE', { style: 'currency', currency }).format(betrag);
+    return new Intl.NumberFormat($gebiet('de-DE'), { style: 'currency', currency }).format(betrag);
   } catch {
     return `${betrag.toFixed(2).replace('.', ',')} ${currency}`;
   }
@@ -234,13 +236,13 @@ export function laufzeitText(p: RcPeriode | null): string {
   const n = p.number;
   switch (p.unit) {
     case 'year':
-      return n === 1 ? 'pro Jahr' : `für ${n} Jahre`;
+      return n === 1 ? $t('rahmen.lib.paddleKasse.proJahr') : $t('rahmen.lib.paddleKasse.fuerJahre', { n });
     case 'month':
-      return n === 1 ? 'pro Monat' : n === 12 ? 'pro Jahr' : `für ${n} Monate`;
+      return n === 1 ? $t('rahmen.lib.paddleKasse.proMonat') : n === 12 ? $t('rahmen.lib.paddleKasse.proJahr') : $t('rahmen.lib.paddleKasse.fuerMonate', { n });
     case 'week':
-      return n === 1 ? 'pro Woche' : `für ${n} Wochen`;
+      return n === 1 ? $t('rahmen.lib.paddleKasse.proWoche') : $t('rahmen.lib.paddleKasse.fuerWochen', { n });
     case 'day':
-      return n === 1 ? 'pro Tag' : `für ${n} Tage`;
+      return n === 1 ? $t('rahmen.lib.paddleKasse.proTag') : $t('rahmen.lib.paddleKasse.fuerTage', { n });
     default:
       return '';
   }
@@ -248,11 +250,11 @@ export function laufzeitText(p: RcPeriode | null): string {
 
 function laufzeitTitel(p: RcPeriode | null): string {
   const m = monateVon(p);
-  if (m === 12) return 'Jährlich';
-  if (m === 1) return 'Monatlich';
-  if (p && p.unit === 'month') return `${p.number} Monate`;
-  if (p && p.unit === 'year') return `${p.number} Jahre`;
-  return 'Tarif';
+  if (m === 12) return $t('rahmen.lib.paddleKasse.jaehrlich');
+  if (m === 1) return $t('rahmen.lib.paddleKasse.monatlich');
+  if (p && p.unit === 'month') return $t('rahmen.lib.paddleKasse.monate', { number: p.number });
+  if (p && p.unit === 'year') return $t('rahmen.lib.paddleKasse.jahre', { number: p.number });
+  return $t('rahmen.lib.paddleKasse.tarif');
 }
 
 /**
@@ -269,9 +271,9 @@ export function paketeAusAngebot(angebot: RcAngebot | null | undefined, plaene: 
     const plan = plaene.find((x) => x.pkg === p.identifier);
     const period = p.product.period ?? null;
     const extra = p.product.freeTrialPhase
-      ? 'mit Gratis-Testzeit — Details in der Kasse'
+      ? $t('rahmen.lib.paddleKasse.mitGratisTestzeitDetails')
       : p.product.introPricePhase
-        ? 'mit Einführungspreis — Details in der Kasse'
+        ? $t('rahmen.lib.paddleKasse.mitEinfuehrungspreisDetailsIn')
         : '';
     out.push({
       pkg: p.identifier,
@@ -312,7 +314,7 @@ export const RC_FEHLER = {
   InvalidEmailError: 38,
 } as const;
 
-export const KASSE_HILFE = 'Hilfe bekommst du unter support@dexware.app.';
+export const KASSE_HILFE = $t('rahmen.lib.paddleKasse.hilfeBekommstDuUnter');
 
 export type FehlerDeutung =
   | { art: 'abbruch' }
@@ -333,31 +335,31 @@ export function fehlerDeutung(e: unknown): FehlerDeutung {
     case F.NetworkError:
       return {
         art: 'fehler',
-        text: 'Keine Verbindung zum Zahlungsdienst. Bitte prüfe die Internetverbindung und versuche es noch einmal. Falls du schon bezahlt hattest, schaltet sich Pro in wenigen Minuten von selbst frei.',
+        text: $t('rahmen.lib.paddleKasse.keineVerbindungZumZahlungsdienst'),
         vielleichtBezahlt: true,
       };
     case F.PaymentPendingError:
       return {
         art: 'fehler',
-        text: 'Die Zahlung wird noch geprüft. Sobald sie bestätigt ist, wird Pro von selbst freigeschaltet — die Bestätigung kommt per E-Mail von Paddle.',
+        text: $t('rahmen.lib.paddleKasse.dieZahlungWirdNoch'),
         vielleichtBezahlt: true,
       };
     case F.ProductAlreadyPurchasedError:
       return {
         art: 'fehler',
-        text: 'Für dein Konto läuft bereits ein Abo. Lade die Seite bitte neu — dann siehst du es hier.',
+        text: $t('rahmen.lib.paddleKasse.fuerDeinKontoLaeuft'),
         vielleichtBezahlt: true,
       };
     case F.OperationAlreadyInProgressError:
       return {
         art: 'fehler',
-        text: 'Es läuft schon ein Kauf (vielleicht in einem anderen Fenster). Schließ das andere Bestellfenster oder warte kurz.',
+        text: $t('rahmen.lib.paddleKasse.esLaeuftSchonEin'),
         vielleichtBezahlt: true,
       };
     case F.InvalidEmailError:
       return {
         art: 'fehler',
-        text: `Der Zahlungsdienst hat die E-Mail-Adresse deines Kontos nicht angenommen. ${KASSE_HILFE}`,
+        text: $t('rahmen.lib.paddleKasse.derZahlungsdienstHatDie', { KASSE_HILFE }),
         vielleichtBezahlt: false,
       };
     case F.InvalidCredentialsError:
@@ -366,19 +368,19 @@ export function fehlerDeutung(e: unknown): FehlerDeutung {
     case F.ProductNotAvailableForPurchaseError:
       return {
         art: 'fehler',
-        text: `Der Kauf im Browser ist gerade nicht verfügbar. Bitte versuch es später noch einmal. ${KASSE_HILFE}`,
+        text: $t('rahmen.lib.paddleKasse.derKaufImBrowser', { KASSE_HILFE }),
         vielleichtBezahlt: false,
       };
     case F.StoreProblemError:
       return {
         art: 'fehler',
-        text: `Der Zahlungsdienst Paddle meldet gerade ein Problem. Bitte versuch es in ein paar Minuten noch einmal. ${KASSE_HILFE}`,
+        text: $t('rahmen.lib.paddleKasse.derZahlungsdienstPaddleMeldet', { KASSE_HILFE }),
         vielleichtBezahlt: true,
       };
     default:
       return {
         art: 'fehler',
-        text: `Der Kauf konnte nicht abgeschlossen werden. Falls du schon bezahlt hast, schaltet sich Pro in wenigen Minuten von selbst frei (die Bestätigung kommt per E-Mail von Paddle) — sonst einfach noch einmal versuchen. ${KASSE_HILFE}`,
+        text: $t('rahmen.lib.paddleKasse.derKaufKonnteNicht', { KASSE_HILFE }),
         vielleichtBezahlt: true,
       };
   }
@@ -387,7 +389,7 @@ export function fehlerDeutung(e: unknown): FehlerDeutung {
 /** Fehler beim Öffnen der Kasse ohne passendes Angebot (falsche Angebots-Kennung, Pakete fehlen). */
 export class AngebotFehltError extends Error {
   constructor(offering: string) {
-    super(`RevenueCat-Angebot „${offering}“ nicht gefunden oder ohne Pakete`);
+    super($t('rahmen.lib.paddleKasse.revenuecatAngebotNichtGefunden', { offering }));
     this.name = 'AngebotFehltError';
   }
 }

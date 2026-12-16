@@ -1,0 +1,112 @@
+// DEUTSCH UNVERÄNDERT (Mehrsprachigkeit Dashboard, 16.12.2026): Mit dem Umbau auf t('schlüssel') darf sich für deutsche
+// Nutzer NICHTS ändern — auch nicht in den anderen Apps, die Rahmen-Teile (Anmeldung, Team, Abo …) mitbenutzen.
+//   [1] Rückbau (streng und „natürlich“ wie für tests/i18n-quelle.mjs): in jeder umgebauten Datei jeden Aufruf $t/$tDe('k', …) und $gebiet('…') durch den deutschen Text aus
+//       src/i18n/de/*.ts ersetzen → der Syntaxbaum (Knotenarten, Namen, Zeichenketten-WERTE, JSX-Text wie React ihn zeigt)
+//       ist GLEICH dem Ausgangsstand (tools/i18n/umbau.json „basis“, aus git). Damit sind auch alle Ausdrücke, die Reihenfolge
+//       und jede Logik unverändert.
+//   [2] Kern: $t() gibt auf Deutsch genau den Text zurück; Platzhalter wie im Template-Literal (String(wert), auch null,
+//       undefined, 0, Objekte); $gebiet('de-DE') = 'de-DE'; $tDe() immer Deutsch, auch wenn eine andere Sprache aktiv ist.
+//   [3] Wörterbuch: jeder benutzte Schlüssel steht in src/i18n/de/*.ts; die Teile melden zur Laufzeit genau diese Texte an.
+//   [4] Sprache: außerhalb von /app/winterdex immer Deutsch; im DACH-Raum (Zeitzone) Deutsch auch bei englischem Browser.
+//   node tests/i18n-deutsch-unveraendert.test.mjs        (braucht git mit dem Ausgangs-Commit, sonst „übersprungen“)
+import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { abweichung, deutschLaden, rueckbauen, semantik } from '../tools/i18n/lib.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const W = path.join(here, '..');
+const manifest = JSON.parse(readFileSync(path.join(W, 'tools/i18n/umbau.json'), 'utf8'));
+let ok = 0;
+let fail = 0;
+const check = (name, cond, extra = '') => {
+  cond ? ok++ : fail++;
+  console.log(`${cond ? '  ok  ' : 'FEHLER'}  ${name}${cond || !extra ? '' : '  → ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1200)}`);
+};
+const git = (...a) => execFileSync('git', ['-C', W, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+try {
+  git('cat-file', '-e', `${manifest.basis}^{commit}`);
+} catch {
+  console.log(`übersprungen: Ausgangs-Commit ${manifest.basis} nicht im Repo`);
+  process.exit(0);
+}
+const lies = (f) => readFileSync(path.join(W, f), 'utf8');
+const deOrdner = path.join(W, 'src/i18n/de');
+const deDateien = readdirSync(deOrdner).filter((f) => f.endsWith('.ts')).map((f) => path.join(deOrdner, f));
+const DE = deutschLaden(deDateien);
+
+const PRUEF = [...manifest.dateien, ...(manifest.vonHand ?? [])];
+console.log(`\n[1] Rückbau = Ausgangsstand ${manifest.basis.slice(0, 7)} (${manifest.dateien.length} umgebaute Dateien + ${(manifest.vonHand ?? []).length} mit Zusatz, ${Object.keys(DE).length} Texte)`);
+{
+  const benutzt = new Set();
+  let gleich = 0;
+  const falsch = [];
+  for (const rel of PRUEF) {
+    const jetzt = lies(rel);
+    const r = rueckbauen(jetzt, rel, DE);
+    for (const m of jetzt.matchAll(/\$t(?:j|De)?\('([^']+)'/g)) benutzt.add(m[1]);
+    if (r.fehlt.length) {
+      falsch.push(`${rel}: Schlüssel fehlen ${r.fehlt.slice(0, 3).join(', ')}`);
+      continue;
+    }
+    const a = semantik(git('show', `${manifest.basis}:${rel}`), rel);
+    // beide Rückbau-Arten: streng (Beweis) und „natürlich“ (das sehen die Quelltext-Tests über tests/i18n-quelle.mjs)
+    const d = abweichung(a, semantik(r.text, rel)) ?? abweichung(a, semantik(rueckbauen(jetzt, rel, DE, { jsxNatuerlich: true, jsxZeichen: manifest.jsxZeichen ?? {} }).text, rel));
+    if (d) falsch.push(`${rel} @${d.i}\n      vorher:  ${d.vorher}\n      nachher: ${d.nachher}`);
+    else gleich++;
+  }
+  check(`${gleich} von ${PRUEF.length} Dateien nach Rückbau gleich dem Ausgangsstand`, falsch.length === 0, '\n    ' + falsch.slice(0, 5).join('\n    '));
+  const unbenutzt = Object.keys(DE).filter((k) => !benutzt.has(k));
+  check(`jeder deutsche Text wird benutzt (${benutzt.size})`, unbenutzt.length === 0, unbenutzt.slice(0, 8));
+  // nicht umgebaute Dateien sind unverändert (außer dem Kern selbst und den Wörterbüchern)
+  const geaendert = git('diff', '--name-only', manifest.basis, '--', 'src').split('\n').filter(Boolean);
+  // Kopien der App-Quelle (z. B. Auftraggeber-Mail) prüft ihr eigener Test (Fingerabdruck = App-Stand)
+  const erlaubt = new Set([...PRUEF, ...(manifest.kopien ?? []).map((k) => k.datei)]);
+  const fremd = geaendert.filter((f) => !erlaubt.has(f) && !f.startsWith('src/i18n/') && existsInWork(f));
+  check('sonst keine Datei unter src/ geändert (außer src/i18n/, den Zusätzen aus tools/i18n/zusaetze.json und den App-Kopien)', fremd.length === 0, fremd);
+}
+function existsInWork(f) {
+  try {
+    readFileSync(path.join(W, f));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+console.log('\n[2] Kern: Deutsch genau wie bisher');
+{
+  const K = await import(pathToFileURL(path.join(W, 'src/i18n/index.ts')).href);
+  for (const f of deDateien) await import(pathToFileURL(f).href);
+  const reg = K.deutscheTexte();
+  check('angemeldete Texte = Wörterbuch-Dateien (Anzahl und Wortlaut)', Object.keys(reg).length === Object.keys(DE).length && Object.keys(DE).every((k) => reg[k] === DE[k]));
+  check('Sprache in Node: Deutsch', K.sprache() === 'de');
+  K.registrieren({ 'test.a': 'Noch {{n}} Tage – {{x}}/{{y}}/{{z}}/{{o}}', 'test.b': 'ohne' });
+  const o = { toString: () => 'OBJ' };
+  const vorlage = (n, x, y, z) => `Noch ${n} Tage – ${x}/${y}/${z}/${o}`;
+  const faelle = [[3, null, undefined, 0], ['5', '', false, -0], [1.5, NaN, true, 'a{{b}}']];
+  check('Platzhalter wie im Template-Literal (null, undefined, 0, -0, NaN, false, Objekt, „{{“ im Wert)', faelle.every(([n, x, y, z]) => K.$t('test.a', { n, x, y, z, o }) === vorlage(n, x, y, z)), faelle.map(([n, x, y, z]) => K.$t('test.a', { n, x, y, z, o })));
+  check('ohne Werte: Text unverändert; unbekannter Platzhalter bleibt stehen', K.$t('test.b') === 'ohne' && K.$t('test.a', { n: 1 }) === 'Noch 1 Tage – {{x}}/{{y}}/{{z}}/{{o}}');
+  check('$gebiet: auf Deutsch genau das übergebene Gebiet', K.$gebiet('de-DE') === 'de-DE' && K.$gebiet('de-AT') === 'de-AT');
+  K.spracheFuerTest('en', { 'test.b': 'without' });
+  check('andere Sprache: $t übersetzt, $tDe bleibt Deutsch, fehlender Schlüssel → Deutsch', K.$t('test.b') === 'without' && K.$tDe('test.b') === 'ohne' && K.$t('test.a', { n: 2, x: 1, y: 2, z: 3, o }) === vorlage(2, 1, 2, 3));
+  K.spracheFuerTest('de', null);
+  check('zurück auf Deutsch', K.$t('test.b') === 'ohne');
+}
+
+console.log('\n[4] Sprache: Deutsch bleibt, wo es war');
+{
+  const { spracheErmitteln } = await import(pathToFileURL(path.join(W, 'src/i18n/wahl.ts')).href);
+  const u = (x) => spracheErmitteln({ pfad: '/app/winterdex', suche: '', gespeichert: null, browser: ['en-US', 'en'], zone: 'America/New_York', ...x });
+  check('außerhalb von WinterDex immer Deutsch (Start, andere Apps, Kunden-Seiten), auch mit ?l=en und gespeicherter Wahl',
+    ['/', '/app/objektdex', '/app/feuerdex/x', '/nachweis', '/abmelden', '/app/winterdexx'].every((pfad) => u({ pfad, suche: '?l=en', gespeichert: 'en' }) === 'de'));
+  check('DACH-Zeitzone → Deutsch, auch bei englischem/französischem Browser', ['Europe/Vienna', 'Europe/Berlin', 'Europe/Zurich', 'Europe/Vaduz', 'Europe/Busingen'].every((zone) => u({ zone }) === 'de' && u({ zone, browser: ['fr-CH'] }) === 'de'));
+  check('deutscher Browser → Deutsch (überall)', u({ browser: ['de-AT', 'en'], zone: 'Europe/Madrid' }) === 'de' && u({ browser: ['de'] }) === 'de');
+  check('ohne Browser-Angabe → Deutsch', u({ browser: [], zone: '' }) === 'de');
+  check('englischer Browser in New York → Englisch; finnischer in Helsinki → Finnisch; Spanisch → Englisch', u({}) === 'en' && u({ browser: ['fi-FI'], zone: 'Europe/Helsinki' }) === 'fi' && u({ browser: ['es-ES'], zone: 'Europe/Madrid' }) === 'en');
+  check('Wahl/?l= gehen vor (auch Deutsch), konto:… wie Wahl, no/nn → nb', u({ gespeichert: 'de' }) === 'de' && u({ suche: '?l=sv' }) === 'sv' && u({ gespeichert: 'konto:pl' }) === 'pl' && u({ suche: '?x=1&l=no' }) === 'nb');
+}
+
+console.log(`\n${fail === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${fail} Fehler`);
+process.exit(fail === 0 ? 0 : 1);

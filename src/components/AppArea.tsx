@@ -5,6 +5,9 @@ import { appIcon, type AppConfig } from '../apps/registry';
 import { AppAuthProvider, useAppAuth } from '../auth/AppAuthContext';
 import { LoginScreen, forgetReturnPath, takeReturnPath } from '../auth/LoginScreen';
 import { CONFIRM_TEXT } from '../auth/confirmReturn';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
+import { SprachWahl } from '../i18n/SprachWahl.tsx';
 
 /**
  * Generische Hülle für jeden App-Dashboard-Bereich:
@@ -60,20 +63,20 @@ function Gate({ app, children, headerAction }: { app: AppConfig; children: React
           <span className="brand brand-eigen">
             <img src={appIcon(app.id)} alt="" width="28" height="28" />
             <span>{app.name}</span>
-            <span className="brand-sub hide-sm">von Dexware</span>
+            <span className="brand-sub hide-sm">{$t('rahmen.components.AppArea.vonDexware')}</span>
           </span>
         ) : (
           <>
-            <Link className="brand" to="/" aria-label="Dexware Dashboard – alle Apps">
+            <Link className="brand" to="/" aria-label={$t('rahmen.components.AppArea.dexwareDashboardAlleApps')}>
               <img src="/dexware.webp" alt="" width="28" height="28" />
               <span className="wm">
-                Dex<span>ware</span>
+                {$t('rahmen.components.AppArea.dex')}<span>{$t('rahmen.components.AppArea.ware')}</span>
               </span>
             </Link>
             <span className="header-sep" aria-hidden />
             <span className="app-chip">
               <img src={appIcon(app.id)} alt="" width="24" height="24" />
-              {app.name} <span className="hide-sm">Dashboard</span>
+              {app.name} <span className="hide-sm">{$t('rahmen.components.AppArea.dashboard')}</span>
             </span>
           </>
         )}
@@ -84,10 +87,10 @@ function Gate({ app, children, headerAction }: { app: AppConfig; children: React
           <Link
             className="btn ghost small all-dash"
             to="/"
-            title="Haupteinstieg: alle Dexware-Dashboards"
+            title={$t('rahmen.components.AppArea.haupteinstiegAlleDexwareDashboar')}
           >
             <LayoutGrid className="i" aria-hidden />
-            <span className="hide-sm">Alle Dashboards</span>
+            <span className="hide-sm">{$t('rahmen.components.AppArea.alleDashboards')}</span>
           </Link>
         )}
         <HeaderUser />
@@ -127,7 +130,7 @@ function ConfirmBanner() {
     <div className={`confirm-banner${ok ? ' ok' : ''}`} role="status">
       {ok ? <CircleCheck className="i" aria-hidden /> : <Info className="i" aria-hidden />}
       <p>{ok ? CONFIRM_TEXT.okSignedIn : CONFIRM_TEXT.errorSignedIn}</p>
-      <button type="button" className="confirm-x" onClick={dismissConfirm} aria-label="Meldung schließen">
+      <button type="button" className="confirm-x" onClick={dismissConfirm} aria-label={$t('rahmen.components.AppArea.meldungSchliessen')}>
         <X className="i" aria-hidden />
       </button>
     </div>
@@ -139,14 +142,15 @@ function HeaderUser() {
   if (!session) return null;
   return (
     <span className="header-user">
+      <SprachWahl />
       <span className="email">{session.user.email}</span>
       <button
         className="btn ghost small"
         onClick={() => void signOut()}
-        title="Abmelden"
+        title={$t('rahmen.components.AppArea.abmelden')}
       >
         <LogOut className="i" aria-hidden />
-        <span className="hide-sm">Abmelden</span>
+        <span className="hide-sm">{$t('rahmen.components.AppArea.abmelden')}</span>
       </button>
     </span>
   );

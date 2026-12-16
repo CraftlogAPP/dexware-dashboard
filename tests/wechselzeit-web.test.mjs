@@ -11,6 +11,7 @@
 //       Termine (bezug_daten), kein Kalender-Link im Web, ohne Server-Nachtrag genau wie vorher
 //   Aufruf: node tests/wechselzeit-web.test.mjs
 process.env.TZ = 'Europe/Vienna';
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { check, ende, lade, quelle } from './q-helfer.mjs';
 import { readdirSync, statSync } from 'node:fs';
 

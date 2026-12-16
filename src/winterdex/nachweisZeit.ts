@@ -4,6 +4,9 @@
 // Zone folgt trotzdem dem Land, damit der Bericht sie richtig benennt. Excel-Export rechnet ebenso fest (Europe/Berlin).
 // Reine Rechnung — getestet in tests/bericht-2611.test.mjs.
 
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
+
 export type NachweisLand = 'AT' | 'DE' | 'CH';
 
 export const NACHWEIS_TZ: Record<NachweisLand, string> = {
@@ -14,7 +17,7 @@ export const NACHWEIS_TZ: Record<NachweisLand, string> = {
 /** Ohne bekanntes Land (Betrieb noch nicht geladen, Beispieldaten): Wien — gleiche Regeln wie Berlin/Zürich. */
 export const STANDARD_TZ = 'Europe/Vienna';
 
-const LAND_NAME: Record<NachweisLand, string> = { AT: 'Österreich', DE: 'Deutschland', CH: 'Schweiz' };
+const LAND_NAME: Record<NachweisLand, string> = { AT: $t('wd.nachweisZeit.oesterreich'), DE: $t('wd.nachweisZeit.deutschland'), CH: $t('wd.nachweisZeit.schweiz') };
 
 /** Zeitzone für Nachweise eines Betriebs (Land AT/DE/CH), sonst Wien. */
 export function nachweisZone(land?: string | null): string {
@@ -59,5 +62,5 @@ function versatzText(min: number): string {
 export function zonenHinweis(timeZone: string, land: string | null | undefined, zeitpunkte: readonly number[]): string {
   const name = land && land in LAND_NAME ? LAND_NAME[land as NachweisLand] : null;
   const versatz = [...new Set(zeitpunkte.filter(Number.isFinite).map((ms) => versatzText(utcVersatzMin(timeZone, ms))))].filter(Boolean);
-  return `Alle Uhrzeiten in Ortszeit${name ? ` ${name}` : ''} (${timeZone}${versatz.length ? `, ${versatz.join(' bzw. ')}` : ''})`;
+  return $t('wd.nachweisZeit.alleUhrzeitenInOrtszeit', { w: name ? ` ${name}` : '', timeZone, w2: versatz.length ? `, ${versatz.join(' bzw. ')}` : '' });
 }

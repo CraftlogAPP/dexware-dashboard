@@ -12,6 +12,8 @@ import { ortsTeile, rpcFehlt, uhrzeit } from './heuteNachtDaten';
 import type { LageZeile } from './report';
 import { dienstName, gradText, HERKUNFT, mmText, warnungWort } from './schadenfallAkte';
 import { ANBIETER } from './wetterQuelle';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export interface KePrognose {
   stand: string | null;
@@ -170,21 +172,21 @@ export async function keinEinsatzFesthalten(sb: SupabaseClient, orgId: string, n
 export function festhaltenFehlerText(f: FesthaltenFehler): string {
   switch (f) {
     case 'keine_rechte':
-      return 'Das können nur Inhaber und Verwalter festhalten.';
+      return $t('wd.keinEinsatz.dasKoennenNurInhaber');
     case 'kein_objekt':
-      return 'Dieses Objekt ist pausiert oder nicht mehr vorhanden.';
+      return $t('wd.keinEinsatz.diesesObjektIstPausiert');
     case 'zu_viele':
-      return 'In den letzten 24 Stunden wurde das schon 20-mal festgehalten – mehr nimmt der Server nicht an.';
+      return $t('wd.keinEinsatz.inDenLetzten24');
     case 'netz':
-      return 'Keine Verbindung. Bitte erneut versuchen.';
+      return $t('wd.keinEinsatz.keineVerbindungBitteErneut');
     default:
-      return 'Das ging gerade nicht. Bitte später erneut versuchen.';
+      return $t('wd.keinEinsatz.dasGingGeradeNicht');
   }
 }
 
 /** Text nach dem Festhalten: „Festgehalten um 05:42 Uhr · Prüfcode 3f2a9c1b04de“ */
 export function festgehaltenText(at: string, hash: string, doppelt: boolean, tz: string): string {
-  return `${doppelt ? 'Schon festgehalten' : 'Festgehalten'} um ${uhrzeit(Date.parse(at), tz)} Uhr · Prüfcode ${hash.slice(0, 12)} — steht grau im Nachweis.`;
+  return $t('wd.keinEinsatz.umUhrPruefcodeSteht', { w: doppelt ? $t('wd.keinEinsatz.schonFestgehalten') : $t('wd.keinEinsatz.festgehalten'), uhrzeit: uhrzeit(Date.parse(at), tz), slice: hash.slice(0, 12) });
 }
 
 /** Mitternacht (Ortszeit des Betriebs) des Tages von `jetzt` */
@@ -193,7 +195,7 @@ export function tagesBeginn(jetzt: number, tz: string): number {
   return ortsZeit(z.j, z.mo, z.t, 0, 0, tz);
 }
 
-export const ROLLE_WORT: Record<KeinEinsatz['rolle'], string> = { owner: 'Inhaber', admin: 'Verwalter' };
+export const ROLLE_WORT: Record<KeinEinsatz['rolle'], string> = { owner: $t('wd.keinEinsatz.inhaber'), admin: $t('wd.keinEinsatz.verwalter') };
 /** „M. Berger, Inhaber“ bzw. „Inhaber“ ohne Namen */
 export function werText(k: Pick<KeinEinsatz, 'name' | 'rolle'>): string {
   return k.name ? `${k.name}, ${ROLLE_WORT[k.rolle]}` : ROLLE_WORT[k.rolle];
@@ -211,14 +213,14 @@ export function heuteZeile(liste: readonly KeinEinsatz[], jetzt: number, tz: str
     .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
     .at(-1);
   if (!k) return null;
-  const von = ichId && k.user_id === ichId ? 'von dir' : k.name ? `von ${k.name}` : k.rolle === 'owner' ? 'vom Inhaber' : 'von einem Verwalter';
-  const fuer = objektId && k.objekt_id === null ? ' für alle Objekte' : '';
-  return `Heute${fuer} festgehalten um ${uhrzeit(Date.parse(k.at), tz)} Uhr ${von}.`;
+  const von = ichId && k.user_id === ichId ? $t('wd.keinEinsatz.vonDir') : k.name ? `von ${k.name}` : k.rolle === 'owner' ? $t('wd.keinEinsatz.vomInhaber') : $t('wd.keinEinsatz.vonEinemVerwalter');
+  const fuer = objektId && k.objekt_id === null ? $t('wd.keinEinsatz.fuerAlleObjekte') : '';
+  return $t('wd.keinEinsatz.heuteFestgehaltenUmUhr', { fuer, uhrzeit: uhrzeit(Date.parse(k.at), tz), von });
 }
 
 // ---- Nachweis / Akte: graue Zeile ----------------------------------------------------------------------------------
-const GLAETTE: readonly string[] = ['keine Glätte vorhergesagt', 'Glätte möglich', 'Glätte wahrscheinlich', 'starke Glätte / Eisregen'];
-const ART: readonly string[] = ['trocken', 'Regen', 'Schneeregen', 'Schnee', 'gefrierender Regen'];
+const GLAETTE: readonly string[] = [$t('wd.keinEinsatz.keineGlaetteVorhergesagt'), $t('wd.keinEinsatz.glaetteMoeglich'), $t('wd.keinEinsatz.glaetteWahrscheinlich'), $t('wd.keinEinsatz.starkeGlaetteEisregen')];
+const ART: readonly string[] = ['trocken', $t('wd.keinEinsatz.regen'), $t('wd.keinEinsatz.schneeregen'), $t('wd.keinEinsatz.schnee'), $t('wd.keinEinsatz.gefrierenderRegen')];
 
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -231,7 +233,7 @@ function tagUhr(ms: number, tz: string): string {
 function vorhersageQuelle(q: string | null): string {
   if (q === 'geosphere') return ANBIETER.geosphere.kurz;
   if (q === 'open-meteo') return ANBIETER['open-meteo'].kurz;
-  return q === 'gemischt' ? `${ANBIETER.geosphere.kurz} und ${ANBIETER['open-meteo'].kurz}` : 'Quelle unbekannt';
+  return q === 'gemischt' ? `${ANBIETER.geosphere.kurz} und ${ANBIETER['open-meteo'].kurz}` : $t('wd.keinEinsatz.quelleUnbekannt');
 }
 
 /**
@@ -241,37 +243,37 @@ function vorhersageQuelle(q: string | null): string {
 export function lageSaetze(lage: KeLage | null, propertyId: string, tz: string): string[] {
   if (!lage || !lage.pro || !(propertyId in lage.objekte)) return [];
   const zid = lage.objekte[propertyId];
-  if (!zid) return ['Wetterlage: für dieses Objekt war kein Standort hinterlegt.'];
+  if (!zid) return [$t('wd.keinEinsatz.wetterlageFuerDiesesObjekt')];
   const c = lage.zellen.find((z) => z.z === zid);
-  if (!c || (!c.prognose && !c.gemessen)) return ['Wetterlage: für diesen Ort waren am Server keine Wetterdaten gespeichert.'];
+  if (!c || (!c.prognose && !c.gemessen)) return [$t('wd.keinEinsatz.wetterlageFuerDiesenOrt')];
   const s: string[] = [];
   if (c.gemessen) {
     const g = c.gemessen;
     const her = HERKUNFT[g.q];
     s.push(
-      `Letzter Stundenwert ${uhrzeit(g.ts * 1000, tz)} Uhr: ${gradText(g.t)}, Niederschlag ${mmText(g.mm)} mm${her ? ` (${her.gemessen ? 'gemessen' : 'berechnet'}, ${her.kurz})` : ''}.`,
+      $t('wd.keinEinsatz.letzterStundenwertUhrNiederschla', { uhrzeit: uhrzeit(g.ts * 1000, tz), gradText: gradText(g.t), mmText: mmText(g.mm), w: her ? ` (${her.gemessen ? 'gemessen' : 'berechnet'}, ${her.kurz})` : '' }),
     );
   }
   if (c.prognose) {
     const p = c.prognose;
     const teile = [
-      p.a12 !== null && GLAETTE[p.a12] ? GLAETTE[p.a12] : 'Glätte ohne Wert',
+      p.a12 !== null && GLAETTE[p.a12] ? GLAETTE[p.a12] : $t('wd.keinEinsatz.glaetteOhneWert'),
       p.art12 !== null && ART[p.art12] ? ART[p.art12] : null,
-      p.mm12 !== null ? `Niederschlag ${mmText(p.mm12)} mm` : null,
+      p.mm12 !== null ? $t('wd.keinEinsatz.niederschlagMm', { mmText: mmText(p.mm12) }) : null,
     ].filter(Boolean);
-    const luecke = p.u12 ? ` (${p.u12} von 12 Std. ohne Wert)` : '';
-    const stand = p.stand && Number.isFinite(Date.parse(p.stand)) ? `, Stand ${uhrzeit(Date.parse(p.stand), tz)} Uhr` : '';
-    s.push(`Vorhersage nächste 12 Std.: ${teile.join(', ')}${luecke} – ${vorhersageQuelle(p.q)}${stand}.`);
+    const luecke = p.u12 ? $t('wd.keinEinsatz.von12StdOhne', { u12: p.u12 }) : '';
+    const stand = p.stand && Number.isFinite(Date.parse(p.stand)) ? $t('wd.keinEinsatz.standUhr', { uhrzeit: uhrzeit(Date.parse(p.stand), tz) }) : '';
+    s.push($t('wd.keinEinsatz.vorhersageNaechste12Std', { join: teile.join(', '), luecke, vorhersageQuelle: vorhersageQuelle(p.q), stand }));
   }
   const ws = lage.warnungen.filter((w) => w.zellen.includes(c.z));
   if (ws.length) {
     s.push(
-      `Amtliche Warnung${ws.length > 1 ? 'en' : ''}: ${ws
-        .map((w) => `${warnungWort(w)}, ${tagUhr(Date.parse(w.beginn), tz)}–${tagUhr(Date.parse(w.ende), tz)} Uhr (Quelle: ${dienstName(w.quelle)})`)
-        .join('; ')}.`,
+      $t('wd.keinEinsatz.amtlicheWarnung', { w: ws.length > 1 ? 'en' : '', join: ws
+        .map((w) => $t('wd.keinEinsatz.uhrQuelle', { warnungWort: warnungWort(w), tagUhr: tagUhr(Date.parse(w.beginn), tz), tagUhr2: tagUhr(Date.parse(w.ende), tz), dienstName: dienstName(w.quelle) }))
+        .join('; ') }),
     );
   } else if (c.land === 'AT' && c.gemeinde) {
-    s.push(`Keine amtliche Warnung gespeichert (Quelle: ${ANBIETER.geosphere.kurz}).`);
+    s.push($t('wd.keinEinsatz.keineAmtlicheWarnungGespeichert', { kurz: ANBIETER.geosphere.kurz }));
   }
   if (c.gemeinde) s[0] = `${c.gemeinde}: ${s[0]}`;
   return s;
@@ -286,12 +288,7 @@ export function giltFuer(k: KeinEinsatz, propertyId: string): boolean {
 /** Graue Tabellenzeile (7 Spalten wie die Einsatz-Tabelle) */
 export function lageZeileHtml(k: KeinEinsatz, propertyId: string, tz: string): string {
   const wetter = lageSaetze(k.lage, propertyId, tz);
-  return `<tr class="lage">
-        <td>${fmtDate(k.at, tz)}<br>${fmtTime(k.at, tz)}<br><span class="small">Serverzeit</span><br><span class="small mono">Prüfcode ${esc(k.entry_hash.slice(0, 12))}</span></td>
-        <td colspan="6"><b>Kein Einsatz nötig</b> – Einschätzung der Leitung (${esc(werText(k))}) für ${k.objekt_id ? 'dieses Objekt' : 'alle Objekte'}, kein Besuch vor Ort.${
-          k.notiz ? `<div class="small">Notiz: „${esc(k.notiz)}“</div>` : ''
-        }${wetter.length ? `<div class="small">Im selben Moment vom Server gespeichert: ${esc(wetter.join(' '))}</div>` : ''}</td>
-      </tr>`;
+  return $t('wd.keinEinsatz.trClassLageTd', { fmtDate: fmtDate(k.at, tz), fmtTime: fmtTime(k.at, tz), esc: esc(k.entry_hash.slice(0, 12)), esc2: esc(werText(k)), w: k.objekt_id ? $t('wd.keinEinsatz.diesesObjekt') : $t('wd.keinEinsatz.alleObjekte'), w2: k.notiz ? `<div class="small">Notiz: „${esc(k.notiz)}“</div>` : '', w3: wetter.length ? $t('wd.keinEinsatz.divClassSmallIm', { esc: esc(wetter.join(' ')) }) : '' });
 }
 
 /** Zeilen für die Einsatz-Tabelle eines Objekts (nur Einträge, die für das Objekt gelten), älteste zuerst */

@@ -13,6 +13,7 @@
 //     Browser“ und behauptet nicht mehr „Abos laufen über Google Play“ (aboAnzeige → verwalten 'neutral')
 //
 //   Aufruf:  node tests/paddle-kasse.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';

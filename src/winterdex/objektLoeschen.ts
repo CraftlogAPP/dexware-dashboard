@@ -4,6 +4,8 @@
 // entscheidet (RPC objekt_loeschen, NACHTRAG-OBJEKT-LOESCHEN-2026-12-11): erst prüfen (ändert nichts), nach der Rückfrage
 // löschen — dabei prüft er unter Sperre noch einmal. Getestet in tests/objekt-loeschen.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export type ObjektLoeschenFehler = 'nicht_angemeldet' | 'kein_objekt' | 'keine_rechte' | 'hat_nachweise' | 'gerade_dort' | 'fehlt' | 'netz' | 'server';
 export type ObjektLoeschenAntwort =
@@ -50,30 +52,30 @@ export async function objektLoeschenRpc(sb: Pick<SupabaseClient, 'rpc'>, id: str
 }
 
 // ------------------------------------------------------------------------------------------------------------ Texte
-export const LOESCHEN_KNOPF = 'Objekt löschen';
+export const LOESCHEN_KNOPF = $t('wd.objektLoeschen.objektLoeschen');
 export const frageText = (name: string) =>
-  `„${name.trim() || 'Objekt'}“ löschen?\n\nDas Objekt wird endgültig gelöscht. Es hat noch keine Einsätze – es geht also kein Nachweis verloren.`;
-export const BLEIBT_TITEL = 'Objekt bleibt erhalten';
+  $t('wd.objektLoeschen.loeschenDasObjektWird', { w: name.trim() || $t('wd.objektLoeschen.objekt') });
+export const BLEIBT_TITEL = $t('wd.objektLoeschen.objektBleibtErhalten');
 export function bleibtText(einsaetze: number, aktiv: boolean): string {
-  const rest = aktiv ? 'du kannst es deaktivieren.' : 'es ist schon deaktiviert.';
+  const rest = aktiv ? $t('wd.objektLoeschen.duKannstEsDeaktivieren') : $t('wd.objektLoeschen.esIstSchonDeaktiviert');
   if (einsaetze > 0)
-    return `Für dieses Objekt gibt es schon ${einsaetze === 1 ? 'einen Einsatz' : `${einsaetze} Einsätze`}. Objekte mit Einsätzen bleiben als Nachweis erhalten – ${rest}`;
-  return `Für dieses Objekt gibt es schon Nachweise (z. B. „Heute kein Einsatz nötig“). Objekte mit Nachweisen bleiben erhalten – ${rest}`;
+    return $t('wd.objektLoeschen.fuerDiesesObjektGibt', { w: einsaetze === 1 ? $t('wd.objektLoeschen.einenEinsatz') : $t('wd.objektLoeschen.einsaetze', { einsaetze }), rest });
+  return $t('wd.objektLoeschen.fuerDiesesObjektGibt2', { rest });
 }
 export function absageText(fehler: Exclude<ObjektLoeschenFehler, 'hat_nachweise'>): string {
   switch (fehler) {
     case 'gerade_dort':
-      return 'Jemand aus deinem Team ist gerade bei diesem Objekt angemeldet. Versuch es später noch einmal.';
+      return $t('wd.objektLoeschen.jemandAusDeinemTeam');
     case 'keine_rechte':
-      return 'Nur der Inhaber kann Objekte löschen.';
+      return $t('wd.objektLoeschen.nurDerInhaberKann');
     case 'kein_objekt':
-      return 'Dieses Objekt gibt es nicht mehr.';
+      return $t('wd.objektLoeschen.diesesObjektGibtEs');
     case 'fehlt':
-      return 'Löschen wird gerade erst freigeschaltet. Deaktivieren geht schon jetzt.';
+      return $t('wd.objektLoeschen.loeschenWirdGeradeErst');
     case 'netz':
-      return 'Zum Löschen brauchst du eine Internetverbindung.';
+      return $t('wd.objektLoeschen.zumLoeschenBrauchstDu');
     default:
-      return 'Das hat gerade nicht geklappt. Versuch es später noch einmal.';
+      return $t('wd.objektLoeschen.dasHatGeradeNicht');
   }
 }
 
@@ -103,7 +105,7 @@ export async function objektEntfernenWeb(o: { id: string; name: string; active: 
 async function absage(o: { id: string; active: boolean }, r: Extract<ObjektLoeschenAntwort, { ok: false }>, w: WebWege): Promise<void> {
   const text = r.fehler === 'hat_nachweise' ? `${BLEIBT_TITEL}\n\n${bleibtText(r.einsaetze ?? 0, o.active)}` : absageText(r.fehler);
   if ((r.fehler === 'hat_nachweise' || r.fehler === 'fehlt') && o.active) {
-    if (w.bestaetigen(`${text}\n\nJetzt deaktivieren?`) && (await w.deaktivieren(o.id).catch(() => false))) w.fertig('deaktiviert');
+    if (w.bestaetigen($t('wd.objektLoeschen.jetztDeaktivieren', { text })) && (await w.deaktivieren(o.id).catch(() => false))) w.fertig('deaktiviert');
     return;
   }
   w.melden(text);

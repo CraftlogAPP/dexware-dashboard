@@ -7,6 +7,9 @@
  * Nach dem Ende von Pro bleiben Touren mit mehr Straßen fahrbar und bearbeitbar (umbenennen, neu aufnehmen mit gleich
  * vielen Straßen) — welche Tour aktiv bleibt, regelt wie bisher die Gratis-Auswahl (1 aktive Tour, lib/gratisGate).
  */
+import { $t } from '../../../i18n/index.ts';
+import '../../../i18n/de/wd-aussendienst.ts';
+
 export const TOUR_GRATIS_MAX_STRASSEN: number | null = 3;
 
 /**
@@ -31,4 +34,4 @@ export const tourStrassenGesperrt = (p: { pro: boolean | null; anzahl: number; o
   return p.pro === false && g != null && !p.offen && p.anzahl >= g;
 };
 
-export const tourStrassenGrenzeText = (max: number) => `Gratis: bis zu ${max} Straßen je Tour. Mit Pro beliebig viele.`;
+export const tourStrassenGrenzeText = (max: number) => $t('wd.aussendienst.tour.tourGratis.gratisBisZuStrassen', { max });

@@ -29,6 +29,8 @@
 // Laufzeit-Imports nur registry.ts und paddleKasse.ts (beide ohne weitere): tests/einzel-kasse.test.mjs lädt die Datei direkt.
 import { APPS, type WebPlan } from '../apps/registry';
 import { kasseKonfig, type KasseKonfig, type PaddleKasseEinstellung } from './paddleKasse';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 export interface EinzelStufe {
   /** Stufe wie im App-eigenen RevenueCat-Projekt bzw. bei Google Play (pro, team, teamxl, team3 …) */
@@ -61,12 +63,12 @@ const PRUEF = (kuerzel: string, proLead: string): EinzelKasse => ({
   live: false,
   nachtragOk: false,
   stufen: [
-    ST('pro', 'Pro', proLead, false),
-    ST('team', 'Team', 'Alles aus Pro, Team bis 50 Mitarbeiter', true),
-    ST('teamxl', 'Team XL', 'Alles aus Pro, Team bis 100 Mitarbeiter', true),
+    ST('pro', $t('rahmen.lib.einzelKasse.pro'), proLead, false),
+    ST('team', $t('rahmen.lib.einzelKasse.team'), $t('rahmen.lib.einzelKasse.allesAusProTeam'), true),
+    ST('teamxl', $t('rahmen.lib.einzelKasse.teamXl'), $t('rahmen.lib.einzelKasse.allesAusProTeam2'), true),
   ],
 });
-const NUR_PRO = (kuerzel: string, lead: string): EinzelKasse => ({ kuerzel, live: false, nachtragOk: false, stufen: [ST('pro', 'Pro', lead, false)] });
+const NUR_PRO = (kuerzel: string, lead: string): EinzelKasse => ({ kuerzel, live: false, nachtragOk: false, stufen: [ST('pro', $t('rahmen.lib.einzelKasse.pro'), lead, false)] });
 
 /** Schalter einer App: `live` = Stufen, die live verkauft werden; `nachtragOk` = App-DB-Nachtrag eingespielt (web_kauf_ok = true) */
 export type Schalter = { live: string[]; nachtragOk: boolean };
@@ -124,30 +126,30 @@ export const SCHALTER: Record<string, Schalter> = { ...RUNDE1, ...RUNDE2 };
  * HausDex hat keinen Bereich im Dashboard — der Server kennt hausdex_pro schon, eine Kasse braucht erst einen Kaufort.
  */
 const BASIS: Record<string, EinzelKasse> = {
-  gurtdex: PRUEF('gurtdex', 'Alle Pro-Funktionen von GurtDex, Team bis 20 Mitarbeiter'),
-  toredex: PRUEF('toredex', 'Alle Pro-Funktionen von ToreDex, Team bis 20 Mitarbeiter'),
-  geruestdex: PRUEF('geruestdex', 'Alle Pro-Funktionen von GerüstDex, Team bis 20 Mitarbeiter'),
-  feuerdex: PRUEF('feuerdex', 'Alle Pro-Funktionen von FeuerDex, Team bis 20 Mitarbeiter'),
-  leiterdex: PRUEF('leiterdex', 'Unbegrenzt Leitern und Tritte, PDF ohne Wasserzeichen, Team bis 20 Mitarbeiter'),
-  regaldex: PRUEF('regaldex', 'Alle Pro-Funktionen von RegalDex, Team bis 20 Mitarbeiter'),
-  hebedex: PRUEF('hebedex', 'Alle Pro-Funktionen von HebeDex, Team bis 20 Mitarbeiter'),
-  pruefdex: PRUEF('pruefdex', 'Unbegrenzt Geräte und Prüfungen, eigenes Branding im Protokoll, Team bis 20 Mitarbeiter'),
-  spieldex: PRUEF('spieldex', 'Alle Pro-Funktionen von SpielDex, Team bis 20 Mitarbeiter'),
-  kfzdex: PRUEF('kfzdex', 'Unbegrenzt Fahrzeuge und Fahrer, Team bis 20 Mitarbeiter'),
-  schutzdex: NUR_PRO('schutzdex', 'Alle Pro-Funktionen von SchutzDex — für dein Konto, im Browser und in der App'),
-  tourdex: NUR_PRO('tourdex', 'Alle Pro-Funktionen von TourDex — für dein Konto, im Browser und in der App'),
-  craftdex: NUR_PRO('craftdex', 'Alle Pro-Funktionen von CraftDex — für dein Konto, im Browser und in der App'),
-  dokudex: NUR_PRO('dokudex', 'Alle Pro-Funktionen von DokuDex — für dein Konto, im Browser und in der App'),
+  gurtdex: PRUEF('gurtdex', $t('rahmen.lib.einzelKasse.alleProFunktionenVon')),
+  toredex: PRUEF('toredex', $t('rahmen.lib.einzelKasse.alleProFunktionenVon2')),
+  geruestdex: PRUEF('geruestdex', $t('rahmen.lib.einzelKasse.alleProFunktionenVon3')),
+  feuerdex: PRUEF('feuerdex', $t('rahmen.lib.einzelKasse.alleProFunktionenVon4')),
+  leiterdex: PRUEF('leiterdex', $t('rahmen.lib.einzelKasse.unbegrenztLeiternUndTritte')),
+  regaldex: PRUEF('regaldex', $t('rahmen.lib.einzelKasse.alleProFunktionenVon5')),
+  hebedex: PRUEF('hebedex', $t('rahmen.lib.einzelKasse.alleProFunktionenVon6')),
+  pruefdex: PRUEF('pruefdex', $t('rahmen.lib.einzelKasse.unbegrenztGeraeteUndPruefungen')),
+  spieldex: PRUEF('spieldex', $t('rahmen.lib.einzelKasse.alleProFunktionenVon7')),
+  kfzdex: PRUEF('kfzdex', $t('rahmen.lib.einzelKasse.unbegrenztFahrzeugeUndFahrer')),
+  schutzdex: NUR_PRO('schutzdex', $t('rahmen.lib.einzelKasse.alleProFunktionenVon8')),
+  tourdex: NUR_PRO('tourdex', $t('rahmen.lib.einzelKasse.alleProFunktionenVon9')),
+  craftdex: NUR_PRO('craftdex', $t('rahmen.lib.einzelKasse.alleProFunktionenVon10')),
+  dokudex: NUR_PRO('dokudex', $t('rahmen.lib.einzelKasse.alleProFunktionenVon11')),
   // AngebotDex (id installateurdex): Tarif am Server über org.plan (sync_seat_limit) → jede Stufe erst mit dem Nachtrag
   installateurdex: {
     kuerzel: 'installateurdex',
     live: false,
     nachtragOk: false,
     stufen: [
-      ST('pro', 'Pro', 'Alle Pro-Funktionen für dich allein', true),
-      ST('team3', 'Team 3', 'Alles aus Pro, bis 3 Monteure (2 weitere)', true),
-      ST('team5', 'Team 5', 'Alles aus Pro, bis 5 Monteure (4 weitere)', true),
-      ST('team10', 'Team 10', 'Alles aus Pro, bis 10 Monteure (9 weitere)', true),
+      ST('pro', $t('rahmen.lib.einzelKasse.pro'), $t('rahmen.lib.einzelKasse.alleProFunktionenFuer'), true),
+      ST('team3', $t('rahmen.lib.einzelKasse.team3'), $t('rahmen.lib.einzelKasse.allesAusProBis'), true),
+      ST('team5', $t('rahmen.lib.einzelKasse.team5'), $t('rahmen.lib.einzelKasse.allesAusProBis2'), true),
+      ST('team10', $t('rahmen.lib.einzelKasse.team10'), $t('rahmen.lib.einzelKasse.allesAusProBis3'), true),
     ],
   },
   // Laufzettel (id pinndex): nur Team-Stufen, Plätze über sync_seat_limit — erst mit dem Nachtrag. Bereich ohne Abo-Seite.
@@ -156,9 +158,9 @@ const BASIS: Record<string, EinzelKasse> = {
     live: false,
     nachtragOk: false,
     stufen: [
-      ST('team5', 'Team 5', 'Bis 5 Monteure', true),
-      ST('team15', 'Team 15', 'Bis 15 Monteure', true),
-      ST('team40', 'Team 40', 'Bis 40 Monteure', true),
+      ST('team5', $t('rahmen.lib.einzelKasse.team5'), $t('rahmen.lib.einzelKasse.bis5Monteure'), true),
+      ST('team15', $t('rahmen.lib.einzelKasse.team15'), $t('rahmen.lib.einzelKasse.bis15Monteure'), true),
+      ST('team40', $t('rahmen.lib.einzelKasse.team40'), $t('rahmen.lib.einzelKasse.bis40Monteure'), true),
     ],
   },
   // Wechselzeit: Familie Pro (family_pro_active) — erst mit dem Nachtrag. Verbraucher-App, Bereich ohne Abo-Seite.
@@ -166,7 +168,7 @@ const BASIS: Record<string, EinzelKasse> = {
     kuerzel: 'wechselzeit',
     live: false,
     nachtragOk: false,
-    stufen: [ST('pro', 'Familie Pro', 'Für beide Eltern der Familie', true)],
+    stufen: [ST('pro', $t('rahmen.lib.einzelKasse.familiePro'), $t('rahmen.lib.einzelKasse.fuerBeideElternDer'), true)],
   },
 };
 
@@ -249,8 +251,8 @@ export function stufeDesPakets(pkg: string): string | null {
 export function plaeneDerStufe(stufe: string): WebPlan[] {
   const [jahr, monat] = paketeDerStufe(stufe);
   return [
-    { pkg: jahr, title: 'Jährlich', price: '', per: 'pro Jahr', note: 'verlängert sich automatisch um ein Jahr, zum Ende der Laufzeit kündbar', best: true, tag: 'Meist gewählt' },
-    { pkg: monat, title: 'Monatlich', price: '', per: 'pro Monat', note: 'verlängert sich monatlich, zum Ende des Abomonats kündbar' },
+    { pkg: jahr, title: $t('rahmen.lib.einzelKasse.jaehrlich'), price: '', per: $t('rahmen.lib.einzelKasse.proJahr'), note: $t('rahmen.lib.einzelKasse.verlaengertSichAutomatischUm'), best: true, tag: $t('rahmen.lib.einzelKasse.meistGewaehlt') },
+    { pkg: monat, title: $t('rahmen.lib.einzelKasse.monatlich'), price: '', per: $t('rahmen.lib.einzelKasse.proMonat'), note: $t('rahmen.lib.einzelKasse.verlaengertSichMonatlichZum') },
   ];
 }
 
@@ -296,7 +298,7 @@ export function stufeInfo(k: EinzelKasse, stufe: string | null | undefined): Ein
 
 /** Name einer Stufe für Texte: „GurtDex Pro“, „GurtDex Team XL“, „Wechselzeit Familie Pro“ (unbekannt → Pro) */
 export function stufenName(app: { name: string }, kasse: EinzelKasse, stufe: string | null | undefined): string {
-  return `${app.name} ${stufeInfo(kasse, stufe)?.titel ?? 'Pro'}`;
+  return `${app.name} ${stufeInfo(kasse, stufe)?.titel ?? $t('rahmen.lib.einzelKasse.pro')}`;
 }
 
 // ---------------------------------------------------------------------------- Lage des Kontos
@@ -334,7 +336,7 @@ export function einzelWebAngebot(appName: string, stand: EinzelStand | null | un
     return {
       zeigen: false,
       grund: 'unklar',
-      text: `Ob an deinem Konto schon ein Abo für ${appName} läuft, konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du im Browser kaufst.`,
+      text: $t('rahmen.lib.einzelKasse.obAnDeinemKonto', { appName }),
     };
   }
   if (stand.webAktiv) return { zeigen: false, grund: 'web', text: null };
@@ -342,7 +344,7 @@ export function einzelWebAngebot(appName: string, stand: EinzelStand | null | un
     return {
       zeigen: false,
       grund: 'abo',
-      text: `An deinem Konto läuft schon ein Abo für ${appName} (Google Play). Damit du nicht doppelt zahlst, gibt es den Kauf im Browser nur ohne laufendes Abo. So wechselst du: Kündige dein Abo bei Google Play (Play Store → Profilbild → Zahlungen & Abos → Abos) – sobald es abgelaufen ist, kannst du hier kaufen. Fragen dazu: support@dexware.app.`,
+      text: $t('rahmen.lib.einzelKasse.anDeinemKontoLaeuft', { appName }),
     };
   }
   if (stand.aktivHier) return { zeigen: false, grund: 'aktiv', text: null };

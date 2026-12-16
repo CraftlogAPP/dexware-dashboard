@@ -22,6 +22,8 @@ import {
   type Rueckblick as RbDaten,
 } from '../monatsRueckblick';
 import { ladeRueckblick, monatAusAdresse, rueckblickHerunterladen } from '../rueckblickDaten';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 /** Das Bild (für Seite und Vorschau): SVG als Bild-Adresse — Texte sind im SVG maskiert, kein HTML wird eingesetzt */
 export function RueckblickBild({ r, wir }: { r: RbDaten; wir?: boolean }) {
@@ -35,8 +37,7 @@ export function RueckblickAnsicht({ r, chef, beimLaden }: { r: RbDaten; chef: bo
   if (r.einsaetze === 0)
     return (
       <div className="card empty">
-        Im {monatsName(r.monat)} wurde nichts dokumentiert. Sobald Einsätze oder Fahrten da sind, entsteht hier dein Rückblick
-        als Bild.
+        {$tj('wd.pages.Rueckblick.imWurdeNichtsDokumentiert', { monatsName: monatsName(r.monat) })}
       </div>
     );
   return (
@@ -54,22 +55,22 @@ export function RueckblickAnsicht({ r, chef, beimLaden }: { r: RbDaten; chef: bo
               try {
                 await (beimLaden ? beimLaden() : rueckblickHerunterladen(r));
               } catch (e) {
-                setFehler(e instanceof Error ? e.message : 'Bild konnte nicht erstellt werden.');
+                setFehler(e instanceof Error ? e.message : $t('wd.pages.Rueckblick.bildKonnteNichtErstellt'));
               } finally {
                 setLaedt(false);
               }
             }}
           >
-            <Download className="i" aria-hidden /> {laedt ? 'Bild wird erstellt …' : 'Als Bild herunterladen (PNG)'}
+            <Download className="i" aria-hidden /> {laedt ? $t('wd.pages.Rueckblick.bildWirdErstellt') : $t('wd.pages.Rueckblick.alsBildHerunterladenPng')}
           </button>
         ) : (
-          <p className="muted">Zahlen eures Betriebs – herunterladen kann der Inhaber.</p>
+          <p className="muted">{$t('wd.pages.Rueckblick.zahlenEuresBetriebsHerunterladen')}</p>
         )}
         {fehler && <p className="error-box">{fehler}</p>}
         <p className="wd-rb-hinweis muted small">
-          <ShieldCheck className="i" aria-hidden /> Im Bild stehen nur Zahlen deines Betriebs – keine Namen, Adressen oder Standorte.
+          <ShieldCheck className="i" aria-hidden />{$t('wd.pages.Rueckblick.imBildStehenNur')}
         </p>
-        {chef && <p className="muted small">Zum Teilen in Messenger, LinkedIn oder im Newsletter – Format 4:5 (1080 × 1350).</p>}
+        {chef && <p className="muted small">{$t('wd.pages.Rueckblick.zumTeilenInMessenger')}</p>}
       </div>
     </div>
   );
@@ -92,18 +93,18 @@ export function Rueckblick() {
   const geh = (x: RbMonat) => setSp({ monat: monatSchluessel(x) }, { replace: true });
   return (
     <>
-      <h1>Monatsrückblick</h1>
+      <h1>{$t('wd.pages.Rueckblick.monatsrueckblick')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Einsätze, Objekte und Fahrten eines Monats auf einen Blick – als Bild zum Teilen.
+        {$t('wd.pages.Rueckblick.einsaetzeObjekteUndFahrten')}
       </p>
       <div className="wd-rb-monate">
-        <button type="button" className="btn ghost small" disabled={!darfZurueck} onClick={() => geh(frueher)} aria-label={`Vorheriger Monat: ${monatsName(frueher)}`}>
+        <button type="button" className="btn ghost small" disabled={!darfZurueck} onClick={() => geh(frueher)} aria-label={$t('wd.pages.Rueckblick.vorherigerMonat', { monatsName: monatsName(frueher) })}>
           <ChevronLeft className="i" aria-hidden />
         </button>
         <h2>
           {monatsName(mo)} {mo.j}
         </h2>
-        <button type="button" className="btn ghost small" disabled={!darfVor} onClick={() => geh(spaeter)} aria-label={`Nächster Monat: ${monatsName(spaeter)}`}>
+        <button type="button" className="btn ghost small" disabled={!darfVor} onClick={() => geh(spaeter)} aria-label={$t('wd.pages.Rueckblick.naechsterMonat', { monatsName: monatsName(spaeter) })}>
           <ChevronRight className="i" aria-hidden />
         </button>
       </div>

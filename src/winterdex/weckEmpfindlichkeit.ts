@@ -7,23 +7,25 @@
 // bei klarer Lage (Worker k2StrengLaut), Jeder Glättegefahr bei allem. Reine Rechnung bis auf laden/speichern — getestet in
 // tests/weck-empfindlichkeit.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export type WeckStufe = 'auto' | 'jede' | 'eis_schnee';
 export const WECK_STUFEN: readonly WeckStufe[] = ['auto', 'jede', 'eis_schnee'];
 
-export const WECK_TITEL = 'Wecken bei';
+export const WECK_TITEL = $t('wd.weckEmpfindlichkeit.weckenBei');
 export const WECK_NAME: Record<WeckStufe, string> = {
-  auto: 'Automatisch (empfohlen)',
-  jede: 'Jeder Glättegefahr (auch Reif)',
-  eis_schnee: 'Nur Eis und Schnee',
+  auto: $t('wd.weckEmpfindlichkeit.automatischEmpfohlen'),
+  jede: $t('wd.weckEmpfindlichkeit.jederGlaettegefahrAuchReif'),
+  eis_schnee: $t('wd.weckEmpfindlichkeit.nurEisUndSchnee'),
 };
 export const WECK_HILFE: Record<WeckStufe, string> = {
-  auto: 'Geweckt wird nur bei klarer Lage: bestätigter gefrierender Regen oder Niederschlag bei Frost, Schnee ab 2 cm, amtliche Warnung ab Orange. Reif und unsichere Lagen kommen still und sind am Morgen da.',
-  jede: 'Jede Glättegefahr weckt, auch Reif und unsichere Lagen. Ihr werdet deutlich öfter geweckt.',
-  eis_schnee: 'Noch strenger: geweckt wird nur bei bestätigtem gefrierendem Regen, Schnee ab 2 cm oder amtlicher Glatteis- bzw. Schneewarnung ab Orange. Alles andere kommt still.',
+  auto: $t('wd.weckEmpfindlichkeit.gewecktWirdNurBei'),
+  jede: $t('wd.weckEmpfindlichkeit.jedeGlaettegefahrWecktAuch'),
+  eis_schnee: $t('wd.weckEmpfindlichkeit.nochStrengerGewecktWird'),
 };
-export const WECK_GILT = 'Gilt für den ganzen Betrieb, auf allen Handys mit „Nachts wecken“. Im Zweifel weckt WinterDex nicht – die Leitung kann jederzeit selbst alle wecken (Einsatz anordnen).';
-export const WECK_LEITUNG = 'Eingestellt von der Leitung';
+export const WECK_GILT = $t('wd.weckEmpfindlichkeit.giltFuerDenGanzen');
+export const WECK_LEITUNG = $t('wd.weckEmpfindlichkeit.eingestelltVonDerLeitung');
 
 /** Wert aus der Datenbank → Stufe (leer/unbekannt = Automatisch, wie der Worker). */
 export function weckStufeAus(v: unknown): WeckStufe {
@@ -46,11 +48,11 @@ export async function ladeWeckStufe(sb: SupabaseClient, orgId: string): Promise<
 
 /** Speichern über die Server-Funktion (prüft Rolle + erlaubte Werte selbst). Wirft mit verständlicher Meldung. */
 export async function speichereWeckStufe(sb: SupabaseClient, orgId: string, stufe: WeckStufe): Promise<WeckStufe> {
-  if (!WECK_STUFEN.includes(stufe)) throw new Error('Unbekannte Auswahl.');
+  if (!WECK_STUFEN.includes(stufe)) throw new Error($t('wd.weckEmpfindlichkeit.unbekannteAuswahl'));
   const { data, error } = await sb.rpc('weck_empfindlichkeit_setzen', { p_org: orgId, p_stufe: stufe });
   if (error) {
-    if (error.code === '42501') throw new Error('Nur Inhaber oder Verwalter können das ändern.');
-    throw new Error(`Nicht gespeichert: ${error.message}`);
+    if (error.code === '42501') throw new Error($t('wd.weckEmpfindlichkeit.nurInhaberOderVerwalter'));
+    throw new Error($t('wd.weckEmpfindlichkeit.nichtGespeichert', { message: error.message }));
   }
   return weckStufeAus(typeof data === 'string' ? data : stufe);
 }

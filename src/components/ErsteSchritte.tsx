@@ -15,6 +15,8 @@ import { qrSvg } from '../installateurdex/geld/qr';
 import { PruefCtx } from '../pruefen/context';
 import type { PruefConfig } from '../pruefen/config';
 import { pruefErsteSchritte } from '../pruefen/ersteSchritte';
+import { $t, $tj, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 const countDefault = async (sb: SupabaseClient) => (await fetchMembers(sb)).length;
 
@@ -65,61 +67,61 @@ export function ErsteSchritte({ adapter, stock, first }: { adapter: ErsteSchritt
   }
 
   return (
-    <section className="card" aria-label="Erste Schritte" style={{ marginBottom: 20, padding: '16px 18px' }}>
+    <section className="card" aria-label={$t('rahmen.components.ErsteSchritte.ersteSchritte')} style={{ marginBottom: 20, padding: '16px 18px' }}>
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <h2 style={{ margin: 0 }}>Erste Schritte</h2>
+          <h2 style={{ margin: 0 }}>{$t('rahmen.components.ErsteSchritte.ersteSchritte')}</h2>
           <span className="small muted">
-            {state.done} von {state.total} erledigt · so ist {app.name} schnell startklar
+            {$tj('rahmen.components.ErsteSchritte.vonErledigtSoIst', { done: state.done, total: state.total, name: app.name })}
           </span>
         </div>
-        <button type="button" className="btn ghost small" onClick={hide} title="Karte ausblenden — kommt in diesem Browser nicht wieder">
-          <X className="i" aria-hidden /> Ausblenden
+        <button type="button" className="btn ghost small" onClick={hide} title={$t('rahmen.components.ErsteSchritte.karteAusblendenKommtIn')}>
+          <X className="i" aria-hidden />{$t('rahmen.components.ErsteSchritte.ausblenden')}
         </button>
       </div>
       <ol style={{ listStyle: 'none', padding: 0, margin: '14px 0 0', display: 'grid', gap: 14 }}>
         <Step
           done={doneOf('bestand')}
           title={`${adapter.stock.what} anlegen`}
-          doneText={`${stock.toLocaleString('de-DE')} angelegt`}
-          text={`Am schnellsten mit deiner Liste aus Excel oder CSV${adapter.stock.hint ? ` — ${adapter.stock.hint}` : ''}. Eine Vorlage gibt es dort zum Herunterladen.`}
+          doneText={`${stock.toLocaleString($gebiet('de-DE'))} angelegt`}
+          text={$t('rahmen.components.ErsteSchritte.amSchnellstenMitDeiner', { w: adapter.stock.hint ? ` — ${adapter.stock.hint}` : '' })}
         >
           <Link className={btn('bestand')} to={adapter.stock.importTo}>
-            <FileUp className="i" aria-hidden /> Liste aus Excel einlesen
+            <FileUp className="i" aria-hidden />{$t('rahmen.components.ErsteSchritte.listeAusExcelEinlesen')}
           </Link>
           <Link className="btn ghost small" to={adapter.stock.listTo}>
-            einzeln anlegen
+            {$t('rahmen.components.ErsteSchritte.einzelnAnlegen')}
           </Link>
         </Step>
         <Step
           done={doneOf('handy')}
-          title="App aufs Handy"
-          doneText={`${app.name} ist im Einsatz`}
-          text={`Für unterwegs gibt es ${app.name} als App${qr ? ' — QR-Code mit dem Handy scannen' : ''}.${adapter.first.fieldTo ? ` Am iPhone geht „${adapter.first.fieldLabel}“ im Browser.` : ''}`}
-          side={qr ? <div aria-label={`QR-Code: ${app.name} bei Google Play`} role="img" style={{ width: 84, height: 84, padding: 6, background: '#fff', borderRadius: 8, flex: 'none' }} dangerouslySetInnerHTML={{ __html: qr }} /> : null}
+          title={$t('rahmen.components.ErsteSchritte.appAufsHandy')}
+          doneText={$t('rahmen.components.ErsteSchritte.istImEinsatz', { name: app.name })}
+          text={$t('rahmen.components.ErsteSchritte.fuerUnterwegsGibtEs', { name: app.name, w: qr ? $t('rahmen.components.ErsteSchritte.qrCodeMitDem') : '', w2: adapter.first.fieldTo ? $t('rahmen.components.ErsteSchritte.amIphoneGehtIm', { fieldLabel: adapter.first.fieldLabel }) : '' })}
+          side={qr ? <div aria-label={$t('rahmen.components.ErsteSchritte.qrCodeBeiGoogle', { name: app.name })} role="img" style={{ width: 84, height: 84, padding: 6, background: '#fff', borderRadius: 8, flex: 'none' }} dangerouslySetInnerHTML={{ __html: qr }} /> : null}
         >
           {app.playId && (
             <a className={btn('handy')} href={playUrl(app.playId)} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="i" aria-hidden /> Bei Google Play öffnen
+              <ExternalLink className="i" aria-hidden />{$t('rahmen.components.ErsteSchritte.beiGooglePlayOeffnen')}
             </a>
           )}
         </Step>
         {team && (
           <Step
             done={doneOf('team')}
-            title="Team einladen"
-            doneText={`${(members.data ?? 0).toLocaleString('de-DE')} im Team`}
-            text={`Mitarbeiter laden die App und treten mit dem Team-Code bei.${app.teamNeedsPro ? ' Mitarbeiter einladen geht mit Pro.' : ''}`}
+            title={$t('rahmen.components.ErsteSchritte.teamEinladen')}
+            doneText={$t('rahmen.components.ErsteSchritte.imTeam', { toLocaleString: (members.data ?? 0).toLocaleString($gebiet('de-DE')) })}
+            text={$t('rahmen.components.ErsteSchritte.mitarbeiterLadenDieApp', { w: app.teamNeedsPro ? $t('rahmen.components.ErsteSchritte.mitarbeiterEinladenGehtMit') : '' })}
           >
             <Link className={btn('team')} to={adapter.teamTo!}>
-              Zum Team-Code
+              {$t('rahmen.components.ErsteSchritte.zumTeamCode')}
             </Link>
           </Step>
         )}
         <Step done={doneOf('erste')} title={adapter.first.title} doneText="erledigt" text={adapter.first.text}>
           {adapter.first.fieldTo && (
             <Link className={btn('erste')} to={adapter.first.fieldTo}>
-              „{adapter.first.fieldLabel}“ öffnen
+              {$tj('rahmen.components.ErsteSchritte.oeffnen', { fieldLabel: adapter.first.fieldLabel })}
             </Link>
           )}
         </Step>

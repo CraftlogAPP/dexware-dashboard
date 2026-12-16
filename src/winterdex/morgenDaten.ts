@@ -11,6 +11,8 @@
 // Reine Rechnung bis auf ladeTeamStand — getestet in tests/morgen-rueckblick.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { abschnitte, artZeile, kartenKopf, ortsTeile, type HeuteNacht } from './heuteNachtDaten';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export type Phase = 'morgen' | 'tag' | 'abend' | 'nacht';
 
@@ -19,10 +21,10 @@ export function tagesPhase(ms: number, tz: string): Phase {
   const h = ortsTeile(ms, tz).h;
   return h >= 4 && h < 11 ? 'morgen' : h >= 11 && h < 17 ? 'tag' : h >= 17 && h < 22 ? 'abend' : 'nacht';
 }
-export const KOPF_GRUSS: Record<Phase, string> = { morgen: 'Guten Morgen', tag: 'Guten Tag', abend: 'Guten Abend', nacht: 'Heute Nacht' };
+export const KOPF_GRUSS: Record<Phase, string> = { morgen: $t('wd.morgenDaten.gutenMorgen'), tag: $t('wd.morgenDaten.gutenTag'), abend: $t('wd.morgenDaten.gutenAbend'), nacht: $t('wd.morgenDaten.heuteNacht') };
 
-const WOCHENTAG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
-const MONAT_KURZ = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
+const WOCHENTAG = [$t('wd.morgenDaten.sonntag'), $t('wd.morgenDaten.montag'), $t('wd.morgenDaten.dienstag'), $t('wd.morgenDaten.mittwoch'), $t('wd.morgenDaten.donnerstag'), $t('wd.morgenDaten.freitag'), $t('wd.morgenDaten.samstag')];
+const MONAT_KURZ = [$t('wd.morgenDaten.jan'), $t('wd.morgenDaten.feb'), $t('wd.morgenDaten.maerz'), $t('wd.morgenDaten.apr'), $t('wd.morgenDaten.mai'), $t('wd.morgenDaten.juni'), $t('wd.morgenDaten.juli'), $t('wd.morgenDaten.aug'), $t('wd.morgenDaten.sept'), $t('wd.morgenDaten.okt'), $t('wd.morgenDaten.nov'), $t('wd.morgenDaten.dez')];
 
 /** „Mittwoch, 2. Dez.“ — Kalendertag des Betriebs; Tag und Monat mit geschütztem Leerzeichen (bleiben zusammen) */
 export function datumText(ms: number, tz: string): string {
@@ -247,8 +249,8 @@ export function tagesBilanz(
 /** Schalter „nur auf Anweisung“: „Kein Einsatz angeordnet – …“ bzw. „4 weitere Objekte ohne angeordneten Einsatz“ (wie die App) */
 export function ruhigZeile(b: Pick<TagesBilanz, 'gesamt' | 'ruhig'>): string | null {
   if (!b.ruhig) return null;
-  if (!b.gesamt) return 'Kein Einsatz angeordnet – die Betriebsleitung gibt die Objekte frei.';
-  return `${b.ruhig} ${b.ruhig === 1 ? 'weiteres Objekt' : 'weitere Objekte'} ohne angeordneten Einsatz`;
+  if (!b.gesamt) return $t('wd.morgenDaten.keinEinsatzAngeordnetDie');
+  return $t('wd.morgenDaten.ohneAngeordnetenEinsatz', { ruhig: b.ruhig, w: b.ruhig === 1 ? $t('wd.morgenDaten.weiteresObjekt') : $t('wd.morgenDaten.weitereObjekte') });
 }
 
 export type Rolle = string | null | undefined;
@@ -257,14 +259,14 @@ const istChef = (r: Rolle) => r === 'owner' || r === 'admin';
 /** „7 von 12 Objekten erledigt“ · „12 Objekte offen“ · „Alle 12 Objekte erledigt ✓“ */
 export function fortschrittText(b: TagesBilanz): string | null {
   if (!b.gesamt) return null;
-  if (b.erledigt >= b.gesamt) return b.gesamt === 1 ? 'Objekt heute erledigt ✓' : `Alle ${b.gesamt} Objekte erledigt ✓`;
-  if (b.erledigt === 0) return `${b.gesamt} ${b.gesamt === 1 ? 'Objekt' : 'Objekte'} offen`;
-  return `${b.erledigt} von ${b.gesamt} Objekten erledigt`;
+  if (b.erledigt >= b.gesamt) return b.gesamt === 1 ? $t('wd.morgenDaten.objektHeuteErledigt') : $t('wd.morgenDaten.alleObjekteErledigt', { gesamt: b.gesamt });
+  if (b.erledigt === 0) return `${b.gesamt} ${b.gesamt === 1 ? $t('wd.morgenDaten.objekt') : $t('wd.morgenDaten.objekte')} offen`;
+  return $t('wd.morgenDaten.vonObjektenErledigt', { erledigt: b.erledigt, gesamt: b.gesamt });
 }
 
 /** Mitarbeiter: „2 davon von dir“ unter dem Balken (wie die App) — Inhaber/Verwalter und „alles erledigt“: keine Zeile */
 export function eigeneZeile(b: TagesBilanz, rolle: Rolle): string | null {
-  return !istChef(rolle) && b.vonMir > 0 && b.erledigt < b.gesamt ? `${b.vonMir} davon von dir` : null;
+  return !istChef(rolle) && b.vonMir > 0 && b.erledigt < b.gesamt ? $t('wd.morgenDaten.davonVonDir', { vonMir: b.vonMir }) : null;
 }
 
 /**
@@ -298,7 +300,7 @@ export function nurKontrolliert(
 
 /** „davon 2 nur kontrolliert“ unter dem Fortschritt (wie die App) — n = 0: keine Zeile */
 export function kontrolliertZeile(n: number): string | null {
-  return n > 0 ? `davon ${n} nur kontrolliert` : null;
+  return n > 0 ? $t('wd.morgenDaten.davonNurKontrolliert', { n }) : null;
 }
 
 /** „Unterwegs: M. Huber, K. Maier +1“ / „Gerade niemand unterwegs“ — nur Inhaber/Verwalter eines Teams */
@@ -306,9 +308,9 @@ export function teamZeile(b: TagesBilanz, rolle: Rolle, mitglieder: number): str
   if (!istChef(rolle) || mitglieder === 1 || b.quelle !== 'server') return null;
   if (b.unterwegs.length) {
     const n = b.unterwegs.length;
-    return `Unterwegs: ${b.unterwegs.slice(0, 3).join(', ')}${n > 3 ? ` +${n - 3}` : ''}`;
+    return $t('wd.morgenDaten.unterwegs', { join: b.unterwegs.slice(0, 3).join(', '), w: n > 3 ? ` +${n - 3}` : '' });
   }
-  return mitglieder > 1 ? 'Gerade niemand unterwegs' : null;
+  return mitglieder > 1 ? $t('wd.morgenDaten.geradeNiemandUnterwegs') : null;
 }
 
 /**

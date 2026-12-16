@@ -23,9 +23,11 @@ import { FREE_ROUTES, PRO_HOW, PRO_UNKLAR, ProUnklarError, istGratisGrenze } fro
 import { deleteActiveRun, deletePendingRun, getActiveRun, listPendingRuns, type ActiveRun, type PendingRun } from './runStore';
 import { GratisFehler } from '../GratisHinweise';
 import { aufGratisAenderung, gratisArt } from '../gratisLage';
+import { $t, $tj, $gebiet } from '../../i18n/index.ts';
+import '../../i18n/de/wd-aussendienst.ts';
 
 export { FREE_ROUTES };
-export const FREE_ROUTES_TEXT = `Im Gratis-Paket ist 1 aktive Straßen-Tour möglich — mehr Straßen-Touren (Gehwege, Straßen, Radwege) gibt es mit Pro. ${PRO_HOW}`;
+export const FREE_ROUTES_TEXT = $t('wd.aussendienst.Strecken.imGratisPaketIst', { PRO_HOW });
 
 /** „Was passt für dich?“ ausgeblendet (je Gerät/Browser, wie in der App) */
 const HILFE_KEY = 'wd-fahrten-hilfe-zu';
@@ -38,12 +40,12 @@ const hilfeGelesen = () => {
 };
 
 /** Sätze wie in der App (lib/startAuswahl.ts) — eine Sprache in App und Browser */
-const STRASSEN_TOUR_SATZ = 'Deine festen Straßen – WinterDex hakt jede Straße ab.';
-const FREIE_FAHRT_SATZ = 'Einfach losfahren – für einmalige oder spontane Fahrten.';
+const STRASSEN_TOUR_SATZ = $t('wd.aussendienst.Strecken.deineFestenStrassenWinterdex');
+const FREIE_FAHRT_SATZ = $t('wd.aussendienst.Strecken.einfachLosfahrenFuerEinmalige');
 
 /** Art einer Straßen-Tour wie in der App-Liste: „7 Straßen“ · „aus 4 Objekten“ · alte Aufzeichnung „eigene Strecke“ */
 const tourArt = (r: Route) =>
-  r.source === 'objects' ? `aus ${r.property_ids?.length ?? 0} Objekten` : (r.abschnitte?.length ?? 0) > 0 ? strassenWort(r.abschnitte!.length) : 'eigene Strecke';
+  r.source === 'objects' ? $t('wd.aussendienst.Strecken.ausObjekten', { w: r.property_ids?.length ?? 0 }) : (r.abschnitte?.length ?? 0) > 0 ? strassenWort(r.abschnitte!.length) : $t('wd.aussendienst.Strecken.eigeneStrecke');
 
 interface StartWahl {
   key: string;
@@ -63,7 +65,7 @@ export function Strecken() {
       return { routes, runs, missing: false };
     } catch (e) {
       if (e instanceof RoutesMissingError) return { routes: [] as Route[], runs: [] as RunMeta[], missing: true };
-      if (isNetworkError(e)) throw new Error('Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.');
+      if (isNetworkError(e)) throw new Error($t('wd.aussendienst.Strecken.keineVerbindungZumServer'));
       throw e;
     }
   }, [be]);
@@ -90,7 +92,7 @@ export function Strecken() {
       /* privates Fenster: nur für diesen Besuch */
     }
   };
-  const aktivName = active ? (active.mode === 'plan' ? `Neue Straßen-Tour „${active.planName ?? ''}“` : (active.routeName ?? 'Freie Fahrt')) : '';
+  const aktivName = active ? (active.mode === 'plan' ? $t('wd.aussendienst.Strecken.neueStrassenTour', { w: active.planName ?? '' }) : (active.routeName ?? $t('wd.aussendienst.Strecken.freieFahrt'))) : '';
 
   useEffect(() => {
     let alive = true;
@@ -125,32 +127,31 @@ export function Strecken() {
 
   return (
     <div className="ez">
-      <h1>Fahrten</h1>
+      <h1>{$t('wd.aussendienst.Strecken.fahrten')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Für Gehwege, Straßen und Radwege: jede Räumfahrt mit Karte, Uhrzeit und gefahrenen Metern nachweisen.
+        {$t('wd.aussendienst.Strecken.fuerGehwegeStrassenUnd')}
       </p>
 
       {active && (
         <div className="ez-pending" role="status">
           <div className="ez-pending-head">
             <RouteIcon className="i" aria-hidden />
-            <b>{active.stoppedAt ? 'Fahrt noch nicht gespeichert' : 'Unterbrochene Aufzeichnung'}</b>
+            <b>{active.stoppedAt ? $t('wd.aussendienst.Strecken.fahrtNochNichtGespeichert') : $t('wd.aussendienst.Strecken.unterbrocheneAufzeichnung')}</b>
           </div>
           <p className="small">
-            {active.mode === 'plan' ? `Neue Straßen-Tour: ${active.planName ?? ''}` : (active.routeName ?? 'Freie Fahrt')} · Beginn{' '}
-            {fmtDateTime(active.startedAt)} · {fmtDistance(active.lengthM)}
+            {active.mode === 'plan' ? $t('wd.aussendienst.Strecken.neueStrassenTour2', { w: active.planName ?? '' }) : (active.routeName ?? $t('wd.aussendienst.Strecken.freieFahrt'))}{$tj('wd.aussendienst.Strecken.beginn', { w: ' ', fmtDateTime: fmtDateTime(active.startedAt), fmtDistance: fmtDistance(active.lengthM) })}
           </p>
           <div className="ez-actions" style={{ marginTop: 8 }}>
             <Link to={`${list}/frei?weiter=1`} className="btn ez-big">
-              <Play className="i" aria-hidden /> {active.stoppedAt ? 'Jetzt abschließen' : 'Fortsetzen'}
+              <Play className="i" aria-hidden /> {active.stoppedAt ? $t('wd.aussendienst.Strecken.jetztAbschliessen') : $t('wd.aussendienst.Strecken.fortsetzen')}
             </Link>
             {!active.stoppedAt && active.mode === 'run' && (
               <Link to={`${list}/frei?weiter=ende`} className="btn ghost ez-big">
-                Abschließen (Ende {fmtTime(active.savedAt)})
+                {$tj('wd.aussendienst.Strecken.abschliessenEnde', { fmtTime: fmtTime(active.savedAt) })}
               </Link>
             )}
             <button type="button" className="btn ghost small" onClick={() => setDiscard('active')}>
-              Verwerfen
+              {$t('wd.aussendienst.Strecken.verwerfen')}
             </button>
           </div>
         </div>
@@ -160,31 +161,30 @@ export function Strecken() {
         <div className="ez-pending" role="status">
           <div className="ez-pending-head">
             <CloudOff className="i" aria-hidden />
-            <b>{pending.length === 1 ? '1 Fahrt wartet' : `${pending.length} Fahrten warten`} auf die Übertragung</b>
+            <b>{pending.length === 1 ? $t('wd.aussendienst.Strecken.t1FahrtWartet') : $t('wd.aussendienst.Strecken.fahrtenWarten', { length: pending.length })}{$t('wd.aussendienst.Strecken.aufDieUebertragung')}</b>
           </div>
-          <p className="small">Sicher auf diesem Gerät gespeichert, wird automatisch gesendet, sobald wieder Empfang da ist.</p>
+          <p className="small">{$t('wd.aussendienst.Strecken.sicherAufDiesemGeraet')}</p>
           <ul>
             {pending.map((p) => (
               <li key={p.key}>
                 <span>
-                  {p.routeName ?? 'Freie Fahrt'} · {fmtDateTime(p.row.started_at)}
+                  {p.routeName ?? $t('wd.aussendienst.Strecken.freieFahrt')} · {fmtDateTime(p.row.started_at)}
                   {p.lastError && (
                     <span className="ez-pending-err">
-                      Vom Server nicht angenommen: {p.lastError}
-                      {nextLabel(p)}
+                      {$tj('wd.aussendienst.Strecken.vomServerNichtAngenommen', { lastError: p.lastError, nextLabel: nextLabel(p) })}
                     </span>
                   )}
                 </span>
                 {p.lastError && (
                   <button type="button" className="btn ghost small" onClick={() => setDiscard(p)}>
-                    Verwerfen
+                    {$t('wd.aussendienst.Strecken.verwerfen')}
                   </button>
                 )}
               </li>
             ))}
           </ul>
           <button type="button" className="btn small" onClick={sendNow} disabled={sending}>
-            {sending ? 'Sendet …' : 'Jetzt senden'}
+            {sending ? $t('wd.aussendienst.Strecken.sendet') : $t('wd.aussendienst.Strecken.jetztSenden')}
           </button>
           {/* Gratis nach Ablauf von Pro: statt nur „nicht angenommen“ gleich wählen/tauschen bzw. Pro holen */}
           {(() => {
@@ -195,7 +195,7 @@ export function Strecken() {
                 art={art}
                 zielId={g.row.route_id}
                 aboUrl={`${base}/abo`}
-                zusatz="Die wartenden Fahrten bleiben auf diesem Gerät gesichert und gehen nach der Auswahl (oder mit Pro) raus."
+                zusatz={$t('wd.aussendienst.Strecken.dieWartendenFahrtenBleiben')}
                 onGewaehlt={sendNow}
               />
             ) : null;
@@ -208,8 +208,7 @@ export function Strecken() {
           if (missing) {
             return (
               <div className="info-box">
-                Diese Funktion wird für deinen Betrieb gerade freigeschaltet. Bitte später noch einmal vorbeischauen —
-                deine Objekte und Einsätze funktionieren wie gewohnt.
+                {$t('wd.aussendienst.Strecken.dieseFunktionWirdFuer')}
               </div>
             );
           }
@@ -223,28 +222,28 @@ export function Strecken() {
           const q = query.trim().toLowerCase();
           const shown = act
             .filter((r) => !q || `${r.name} ${r.notes ?? ''}`.toLowerCase().includes(q))
-            .sort((a, b) => Number(doneAt.has(a.id)) - Number(doneAt.has(b.id)) || a.name.localeCompare(b.name, 'de'));
+            .sort((a, b) => Number(doneAt.has(a.id)) - Number(doneAt.has(b.id)) || a.name.localeCompare(b.name, $gebiet('de')));
           const doneCount = act.filter((r) => doneAt.has(r.id)).length;
           // Auswahl hinter „Tour starten“ (wie der Start-Dialog der App): offene Straßen-Touren zuerst, dann neue, Freie Fahrt
           const startWahl: StartWahl[] = [
             ...[...act]
-              .sort((a, b) => Number(doneAt.has(a.id)) - Number(doneAt.has(b.id)) || a.name.localeCompare(b.name, 'de'))
+              .sort((a, b) => Number(doneAt.has(a.id)) - Number(doneAt.has(b.id)) || a.name.localeCompare(b.name, $gebiet('de')))
               .map((r): StartWahl => {
                 const at = doneAt.get(r.id);
                 return {
                   key: r.id,
                   art: 'strassen',
                   titel: r.name,
-                  satz: `Straßen-Tour · ${tourArt(r)}${at ? ` · heute schon gefahren (${fmtTime(at)} Uhr)` : ''}`,
+                  satz: $t('wd.aussendienst.Strecken.strassenTour', { tourArt: tourArt(r), w: at ? $t('wd.aussendienst.Strecken.heuteSchonGefahrenUhr', { fmtTime: fmtTime(at) }) : '' }),
                   los: () => navigate(`${list}/${r.id}/fahren`),
                 };
               }),
             ...(owner
-              ? [{ key: 'neu', art: 'neu' as const, titel: act.length ? 'Neue Straßen-Tour anlegen' : 'Erste Straßen-Tour anlegen', satz: 'Einmal abfahren – danach startest du sie mit einem Tipp.', los: () => void newRoute(routes) }]
+              ? [{ key: 'neu', art: 'neu' as const, titel: act.length ? $t('wd.aussendienst.Strecken.neueStrassenTourAnlegen') : $t('wd.aussendienst.Strecken.ersteStrassenTourAnlegen'), satz: $t('wd.aussendienst.Strecken.einmalAbfahrenDanachStartest'), los: () => void newRoute(routes) }]
               : []),
-            { key: 'frei', art: 'frei', titel: 'Freie Fahrt', satz: FREIE_FAHRT_SATZ, los: () => navigate(`${list}/frei`) },
+            { key: 'frei', art: 'frei', titel: $t('wd.aussendienst.Strecken.freieFahrt'), satz: FREIE_FAHRT_SATZ, los: () => navigate(`${list}/frei`) },
           ];
-          const arten = [...(act.length || owner ? ['Straßen-Tour'] : []), 'Freie Fahrt'];
+          const arten = [...(act.length || owner ? [$t('wd.aussendienst.Strecken.strassenTour2')] : []), $t('wd.aussendienst.Strecken.freieFahrt')];
           const starten = () => {
             if (active) return navigate(`${list}/frei?weiter=1`);
             if (startWahl.length === 1) return startWahl[0].los();
@@ -258,7 +257,7 @@ export function Strecken() {
                 type="button"
                 className={`fa-start${active ? ' weiter' : ''}`}
                 onClick={starten}
-                aria-label={active ? `Weiter: ${aktivName}` : `Tour starten. Wähle, was du fahren möchtest: ${arten.join(', ')}`}
+                aria-label={active ? $t('wd.aussendienst.Strecken.weiter', { aktivName }) : $t('wd.aussendienst.Strecken.tourStartenWaehleWas', { join: arten.join(', ') })}
               >
                 <svg className="fa-start-zier" viewBox="0 0 112 56" aria-hidden>
                   <path d="M6 50 C 24 26, 40 50, 58 28 S 92 8, 106 8" />
@@ -270,8 +269,8 @@ export function Strecken() {
                   {active ? <FastForward /> : <Play />}
                 </span>
                 <span className="fa-start-text">
-                  <b>{active ? `Weiter: ${aktivName}` : 'Tour starten'}</b>
-                  <span>{active ? 'Weitermachen oder abschließen' : 'Wähle, was du fahren möchtest'}</span>
+                  <b>{active ? $t('wd.aussendienst.Strecken.weiter', { aktivName }) : $t('wd.aussendienst.Strecken.tourStarten')}</b>
+                  <span>{active ? $t('wd.aussendienst.Strecken.weitermachenOderAbschliessen') : $t('wd.aussendienst.Strecken.waehleWasDuFahren')}</span>
                   {!active && (
                     <span className="fa-start-arten" aria-hidden>
                       {arten.map((a) => (
@@ -290,50 +289,45 @@ export function Strecken() {
               {!hilfeZu && (
                 <div className="card fa-karte">
                   <div className="fa-hilfe-kopf">
-                    <b>Was passt für dich?</b>
-                    <button type="button" className="fa-zu" onClick={() => hilfeUmschalten(true)} aria-label="Hilfe „Was passt für dich?“ ausblenden">
+                    <b>{$t('wd.aussendienst.Strecken.wasPasstFuerDich')}</b>
+                    <button type="button" className="fa-zu" onClick={() => hilfeUmschalten(true)} aria-label={$t('wd.aussendienst.Strecken.hilfeWasPasstFuer')}>
                       <X aria-hidden />
                     </button>
                   </div>
                   <p className="fa-faust">
-                    Jeden Tag dieselben Straßen → Straßen-Tour.
+                    {$t('wd.aussendienst.Strecken.jedenTagDieselbenStrassen')}
                     <br />
-                    Gehwege und Objekte der Reihe nach → Reiter „Objekte“.
+                    {$t('wd.aussendienst.Strecken.gehwegeUndObjekteDer')}
                     <br />
-                    Einmalig oder spontan → Freie Fahrt.
+                    {$t('wd.aussendienst.Strecken.einmaligOderSpontanFreie')}
                   </p>
                   <details className="fa-klapp">
-                    <summary>Wann nehme ich was?</summary>
+                    <summary>{$t('wd.aussendienst.Strecken.wannNehmeIchWas')}</summary>
                     <p>
-                      <b>Straßen-Tour:</b> Du räumst regelmäßig dieselben Straßen. Einmal anlegen, dann jeden Tag mit einem Tipp starten.
-                      WinterDex hakt jede Straße ab und zeigt, was noch fehlt.
+                      <b>{$t('wd.aussendienst.Strecken.strassenTour3')}</b>{$t('wd.aussendienst.Strecken.duRaeumstRegelmaessigDieselben')}
                     </p>
                     <p>
-                      <b>Freie Fahrt:</b> Einmaliger Auftrag, Notfall oder neue Gegend. Einfach losfahren – die Fahrt wird mit Karte und Uhrzeit
-                      aufgezeichnet.
+                      <b>{$t('wd.aussendienst.Strecken.freieFahrt2')}</b>{$t('wd.aussendienst.Strecken.einmaligerAuftragNotfallOder')}
                     </p>
                   </details>
                   <details className="fa-klapp">
-                    <summary>Was steht im Nachweis?</summary>
+                    <summary>{$t('wd.aussendienst.Strecken.wasStehtImNachweis')}</summary>
                     <p>
-                      <b>Straßen-Tour:</b> Ein Nachweis für die ganze Straßen-Tour. Jede Straße mit Uhrzeit – gefahren oder nicht gefahren. Dazu
-                      Karte, Abdeckung in %, Maßnahme, Fotos und Wetter. Die Anfahrt zwischen den Straßen steht grau dabei und zählt nicht.
+                      <b>{$t('wd.aussendienst.Strecken.strassenTour3')}</b>{$t('wd.aussendienst.Strecken.einNachweisFuerDie')}
                     </p>
                     <p>
-                      <b>Freie Fahrt:</b> Karte der Fahrt, Uhrzeit, gefahrene Meter, Maßnahme, Fotos und Wetter.
+                      <b>{$t('wd.aussendienst.Strecken.freieFahrt2')}</b>{$t('wd.aussendienst.Strecken.karteDerFahrtUhrzeit')}
                     </p>
-                    <p>Beide mit Prüfcode – nachträglich nicht änderbar.</p>
+                    <p>{$t('wd.aussendienst.Strecken.beideMitPruefcodeNachtraeglich')}</p>
                   </details>
                   <details className="fa-klapp">
-                    <summary>Pause oder Seite verlassen?</summary>
+                    <summary>{$t('wd.aussendienst.Strecken.pauseOderSeiteVerlassen')}</summary>
                     <p>
-                      Wird die Seite verlassen oder das Handy gesperrt, ruht die Aufzeichnung. Die Unterbrechung steht mit Uhrzeit im Nachweis
-                      und zählt nicht als gefahren — weiter geht es hier unter „Fahrten“. Für lange Runden mit gesperrtem Handy ist die
-                      WinterDex-App besser geeignet.
+                      {$t('wd.aussendienst.Strecken.wirdDieSeiteVerlassen')}
                     </p>
                   </details>
                   <a className="fa-link" href={FAHRER_URL} target="_blank" rel="noreferrer">
-                    <FileText aria-hidden /> Anleitung für Fahrer (PDF) <ChevronRight aria-hidden />
+                    <FileText aria-hidden />{$t('wd.aussendienst.Strecken.anleitungFuerFahrerPdf')}<ChevronRight aria-hidden />
                   </a>
                 </div>
               )}
@@ -344,27 +338,26 @@ export function Strecken() {
                     <MapIcon />
                   </span>
                   <span>
-                    <b>Straßen-Tour</b>
+                    <b>{$t('wd.aussendienst.Strecken.strassenTour2')}</b>
                     <span>{STRASSEN_TOUR_SATZ}</span>
                   </span>
                 </div>
-                {act.length > 0 && <p className="muted small">Deine Straßen-Touren stehen unten – zum Losfahren „▶&nbsp;Jetzt&nbsp;fahren“.</p>}
+                {act.length > 0 && <p className="muted small">{$t('wd.aussendienst.Strecken.deineStrassenTourenStehen')}</p>}
                 {owner ? (
                   <button type="button" className="btn ez-big" onClick={() => void newRoute(routes)}>
-                    <Plus className="i" aria-hidden /> Neue Straßen-Tour anlegen
+                    <Plus className="i" aria-hidden />{$t('wd.aussendienst.Strecken.neueStrassenTourAnlegen2')}
                   </button>
                 ) : (
-                  <p className="muted small">Straßen-Touren legt bei euch der Chef oder ein Verwalter an.</p>
+                  <p className="muted small">{$t('wd.aussendienst.Strecken.strassenTourenLegtBei')}</p>
                 )}
                 <details className="fa-klapp">
-                  <summary>Wie geht das?</summary>
+                  <summary>{$t('wd.aussendienst.Strecken.wieGehtDas')}</summary>
                   <ol>
-                    <li>„Neue Straßen-Tour anlegen“ tippen und einen Namen geben.</li>
+                    <li>{$t('wd.aussendienst.Strecken.neueStrassenTourAnlegen3')}</li>
                     <li>
-                      Am Anfang starten, die Runde fahren, am Ende beenden. Im Browser zählt die ganze Fahrt als eine Straße – mehrere Straßen
-                      einzeln markieren geht in der App oder im Büro (Dashboard → Fahrten → „Neue Straßen-Tour“).
+                      {$t('wd.aussendienst.Strecken.amAnfangStartenDie')}
                     </li>
-                    <li>Ab jetzt: bei der Straßen-Tour „▶ Jetzt fahren“. WinterDex hakt jede Straße von selbst ab.</li>
+                    <li>{$t('wd.aussendienst.Strecken.abJetztBeiDer')}</li>
                   </ol>
                 </details>
               </div>
@@ -375,63 +368,63 @@ export function Strecken() {
                     <Car />
                   </span>
                   <span>
-                    <b>Freie Fahrt</b>
+                    <b>{$t('wd.aussendienst.Strecken.freieFahrt')}</b>
                     <span>{FREIE_FAHRT_SATZ}</span>
                   </span>
                 </div>
                 {!active && (
                   <Link to={`${list}/frei`} className="btn ez-big fa-los">
-                    <Play className="i" aria-hidden /> Freie Fahrt starten
+                    <Play className="i" aria-hidden />{$t('wd.aussendienst.Strecken.freieFahrtStarten')}
                   </Link>
                 )}
                 <details className="fa-klapp">
-                  <summary>Wie geht das?</summary>
+                  <summary>{$t('wd.aussendienst.Strecken.wieGehtDas')}</summary>
                   <ol>
-                    <li>„▶ Freie Fahrt starten“ – WinterDex zeichnet auf.</li>
-                    <li>Fahren, räumen, streuen.</li>
-                    <li>„■ Beenden“, Maßnahme wählen, speichern. Den Nachweis findest du unter „Einsätze“.</li>
+                    <li>{$t('wd.aussendienst.Strecken.freieFahrtStartenWinterdex')}</li>
+                    <li>{$t('wd.aussendienst.Strecken.fahrenRaeumenStreuen')}</li>
+                    <li>{$t('wd.aussendienst.Strecken.beendenMassnahmeWaehlenSpeichern')}</li>
                   </ol>
                 </details>
                 {freeToday > 0 && (
-                  <p className="muted small">Heute {freeToday === 1 ? '1 freie Fahrt' : `${freeToday} freie Fahrten`} – zu finden unter „Einsätze“.</p>
+                  <p className="muted small">{$t('wd.aussendienst.Strecken.heute')}{freeToday === 1 ? $t('wd.aussendienst.Strecken.t1FreieFahrt') : $t('wd.aussendienst.Strecken.freieFahrten', { freeToday })}{$t('wd.aussendienst.Strecken.zuFindenUnterEinsaetze')}</p>
                 )}
               </div>
 
               <Link to={base} className="fa-hinweis">
-                <Building2 aria-hidden /> Gehwege und Objekte abarbeiten? → Reiter „Objekte“
+                <Building2 aria-hidden />{$t('wd.aussendienst.Strecken.gehwegeUndObjekteAbarbeiten')}
               </Link>
               {hilfeZu && (
                 <button type="button" className="fa-link" onClick={() => hilfeUmschalten(false)}>
-                  <HelpCircle aria-hidden /> Welche Fahrt passt? Hilfe einblenden
+                  <HelpCircle aria-hidden />{$t('wd.aussendienst.Strecken.welcheFahrtPasstHilfe')}
                 </button>
               )}
 
-              <h2 className="fa-titel">Meine Straßen-Touren</h2>
+              <h2 className="fa-titel">{$t('wd.aussendienst.Strecken.meineStrassenTouren')}</h2>
               {act.length > 0 ? (
                 <div className="card fa-fortschritt">
                   <div>
-                    <span>{doneCount === act.length ? 'Alle Straßen-Touren gefahren' : 'Heute gefahren'}</span>
+                    <span>{doneCount === act.length ? $t('wd.aussendienst.Strecken.alleStrassenTourenGefahren') : $t('wd.aussendienst.Strecken.heuteGefahren')}</span>
                     <b>
                       {doneCount === act.length ? <Check className="i" aria-hidden /> : null}
-                      {doneCount} <small>von {act.length}</small>
+                      {doneCount} <small>{$t('wd.aussendienst.Strecken.von')}{act.length}</small>
                     </b>
                   </div>
-                  <div className="fa-balken" role="progressbar" aria-valuemin={0} aria-valuemax={act.length} aria-valuenow={doneCount} aria-label="Heute gefahrene Straßen-Touren">
+                  <div className="fa-balken" role="progressbar" aria-valuemin={0} aria-valuemax={act.length} aria-valuenow={doneCount} aria-label={$t('wd.aussendienst.Strecken.heuteGefahreneStrassenTouren')}>
                     <i style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               ) : (
                 <div className="card empty">
-                  Noch keine Straßen-Tour.{' '}
+                  {$tj('wd.aussendienst.Strecken.nochKeineStrassenTour', { w: ' ' })}
                   {owner
-                    ? 'Lege oben eine an – oder im Büro auf der Karte (Dashboard → Fahrten → „Neue Straßen-Tour“).'
-                    : 'Sobald dein Betrieb Straßen-Touren angelegt hat, siehst du sie hier.'}
+                    ? $t('wd.aussendienst.Strecken.legeObenEineAn')
+                    : $t('wd.aussendienst.Strecken.sobaldDeinBetriebStrassen')}
                 </div>
               )}
 
               {act.length >= 6 && (
                 <label className="ez-search">
-                  <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Straßen-Tour suchen" aria-label="Straßen-Tour suchen" style={{ paddingLeft: 14 }} />
+                  <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={$t('wd.aussendienst.Strecken.strassenTourSuchen')} aria-label={$t('wd.aussendienst.Strecken.strassenTourSuchen')} style={{ paddingLeft: 14 }} />
                 </label>
               )}
               <ul className="fa-liste">
@@ -451,34 +444,34 @@ export function Strecken() {
                         </span>
                         {at ? (
                           <span className="badge green">
-                            <Check className="i" aria-hidden /> Heute
+                            <Check className="i" aria-hidden />{$t('wd.aussendienst.Strecken.heute2')}
                           </span>
                         ) : (
-                          <span className="badge">Heute offen</span>
+                          <span className="badge">{$t('wd.aussendienst.Strecken.heuteOffen')}</span>
                         )}
                       </Link>
-                      <p className="muted small fa-status">{at ? `Heute gefahren um ${fmtTime(at)} Uhr` : 'Heute noch nicht gefahren'}</p>
+                      <p className="muted small fa-status">{at ? $t('wd.aussendienst.Strecken.heuteGefahrenUmUhr', { fmtTime: fmtTime(at) }) : $t('wd.aussendienst.Strecken.heuteNochNichtGefahren')}</p>
                       {!at && !active && (
                         <Link to={`${list}/${r.id}/fahren`} className="btn ez-big fa-los">
-                          <Play className="i" aria-hidden /> Jetzt fahren
+                          <Play className="i" aria-hidden />{$t('wd.aussendienst.Strecken.jetztFahren')}
                         </Link>
                       )}
                     </li>
                   );
                 })}
               </ul>
-              {q && shown.length === 0 && <div className="card empty">Keine Straßen-Tour gefunden für „{query.trim()}“.</div>}
+              {q && shown.length === 0 && <div className="card empty">{$tj('wd.aussendienst.Strecken.keineStrassenTourGefunden', { trim: query.trim() })}</div>}
 
               {owner && paused.length > 0 && (
                 <details className="ez-home">
-                  <summary>Pausierte Straßen-Touren ({paused.length})</summary>
+                  <summary>{$tj('wd.aussendienst.Strecken.pausierteStrassenTouren', { length: paused.length })}</summary>
                   <ul className="ez-list" style={{ marginTop: 10 }}>
                     {paused.map((r) => (
                       <li key={r.id}>
                         <Link to={`${list}/${r.id}`} className="sr-route off">
                           <span className="ez-prop-text">
                             <b>{r.name}</b>
-                            <span className="muted">pausiert — antippen, um sie wieder zu aktivieren</span>
+                            <span className="muted">{$t('wd.aussendienst.Strecken.pausiertAntippenUmSie')}</span>
                           </span>
                           <ChevronRight className="i" aria-hidden />
                         </Link>
@@ -495,7 +488,7 @@ export function Strecken() {
       </LoadGuard>
 
       {wahl && (
-        <Modal title="Was möchtest du starten?" onClose={() => setWahl(null)} dirty={false}>
+        <Modal title={$t('wd.aussendienst.Strecken.wasMoechtestDuStarten')} onClose={() => setWahl(null)} dirty={false}>
           <ul className="fa-wahl">
             {wahl.map((w) => (
               <li key={w.key}>
@@ -522,25 +515,25 @@ export function Strecken() {
         </Modal>
       )}
       {gate && (
-        <Modal title={gate === 'unklar' ? 'Pro-Status wird geprüft' : 'Mehr Straßen-Touren mit Pro'} onClose={() => setGate(false)} dirty={false}>
+        <Modal title={gate === 'unklar' ? $t('wd.aussendienst.Strecken.proStatusWirdGeprueft') : $t('wd.aussendienst.Strecken.mehrStrassenTourenMit')} onClose={() => setGate(false)} dirty={false}>
           <p>{gate === 'unklar' ? PRO_UNKLAR : FREE_ROUTES_TEXT}</p>
           <div className="ez-actions">
             <button type="button" className="btn ez-big" onClick={() => setGate(false)}>
-              Verstanden
+              {$t('wd.aussendienst.Strecken.verstanden')}
             </button>
           </div>
         </Modal>
       )}
       {discard && (
-        <Modal title={discard === 'active' ? 'Aufzeichnung verwerfen?' : 'Fahrt verwerfen?'} onClose={() => setDiscard(null)} dirty={false}>
+        <Modal title={discard === 'active' ? $t('wd.aussendienst.Strecken.aufzeichnungVerwerfen') : $t('wd.aussendienst.Strecken.fahrtVerwerfen')} onClose={() => setDiscard(null)} dirty={false}>
           <p>
             {discard === 'active'
-              ? 'Die bisher gefahrene Strecke wird nicht gespeichert.'
-              : 'Der Server hat diese Fahrt nicht angenommen. Beim Verwerfen wird sie samt Fotos von diesem Gerät gelöscht und lässt sich nicht wiederherstellen.'}
+              ? $t('wd.aussendienst.Strecken.dieBisherGefahreneStrecke')
+              : $t('wd.aussendienst.Strecken.derServerHatDiese')}
           </p>
           <div className="ez-actions">
             <button type="button" className="btn ghost ez-big" onClick={() => setDiscard(null)}>
-              Abbrechen
+              {$t('wd.aussendienst.Strecken.abbrechen')}
             </button>
             <button
               type="button"
@@ -551,7 +544,7 @@ export function Strecken() {
                 void (d === 'active' ? deleteActiveRun(userId) : deletePendingRun(d.row.id)).then(emitPendingChanged);
               }}
             >
-              Verwerfen
+              {$t('wd.aussendienst.Strecken.verwerfen')}
             </button>
           </div>
         </Modal>
@@ -577,7 +570,7 @@ function NeueStrecke({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
     if (how !== 'objects' || props) return;
     be.listProperties().then(
       (p) => setProps(p.filter((x) => x.active && x.lat != null && x.lng != null)),
-      () => setError('Objekte konnten nicht geladen werden. Bitte Internet prüfen.'),
+      () => setError($t('wd.aussendienst.Strecken.objekteKonntenNichtGeladen')),
     );
   }, [how, props, be, userId]);
 
@@ -586,13 +579,13 @@ function NeueStrecke({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
 
   const go = async () => {
     setError(null);
-    if (!name.trim()) return setError('Bitte der Straßen-Tour einen Namen geben, z. B. „Gehweg Hauptstraße“.');
+    if (!name.trim()) return setError($t('wd.aussendienst.Strecken.bitteDerStrassenTour'));
     if (how === 'drive') {
       const q = new URLSearchParams({ plan: '1', name: name.trim() });
       if (notes.trim()) q.set('notes', notes.trim());
       return navigate(`${base}/strecken/frei?${q.toString()}`);
     }
-    if (picked.length < 2) return setError('Bitte mindestens zwei Objekte in der Reihenfolge antippen, in der die Tour gefahren wird.');
+    if (picked.length < 2) return setError($t('wd.aussendienst.Strecken.bitteMindestensZweiObjekte'));
     setBusy(true);
     try {
       await be.saveRoute({ id, org_id: orgId, name: name.trim(), notes: notes.trim() || null, path, source: 'objects', property_ids: picked, active: true });
@@ -600,10 +593,10 @@ function NeueStrecke({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
     } catch (e) {
       setError(
         isNetworkError(e)
-          ? 'Zum Speichern einer Straßen-Tour braucht es kurz Internet. Bitte bei Empfang erneut versuchen.'
+          ? $t('wd.aussendienst.Strecken.zumSpeichernEinerStrassen')
           : istGratisGrenze(e) // Server-Grenze (zweites Gerät hat inzwischen eine Strecke aktiv)
             ? FREE_ROUTES_TEXT
-            : `Nicht gespeichert: ${e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e)}`,
+            : $t('wd.aussendienst.Strecken.nichtGespeichert', { w: e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e) }),
       );
     } finally {
       setBusy(false);
@@ -611,34 +604,34 @@ function NeueStrecke({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
   };
 
   return (
-    <Modal title="Neue Straßen-Tour" onClose={onClose}>
+    <Modal title={$t('wd.aussendienst.Strecken.neueStrassenTour3')} onClose={onClose}>
       <div className="ez">
         <label className="field">
-          Name der Straßen-Tour *
-          <input value={name} maxLength={120} placeholder="z. B. Gehweg Hauptstraße" onChange={(e) => setName(e.target.value)} />
+          {$t('wd.aussendienst.Strecken.nameDerStrassenTour')}
+          <input value={name} maxLength={120} placeholder={$t('wd.aussendienst.Strecken.zBGehwegHauptstrasse')} onChange={(e) => setName(e.target.value)} />
         </label>
         <label className="field">
-          Hinweis (optional)
-          <input value={notes} maxLength={300} placeholder="z. B. beidseitig, inkl. Bushaltestelle" onChange={(e) => setNotes(e.target.value)} />
+          {$t('wd.aussendienst.Strecken.hinweisOptional')}
+          <input value={notes} maxLength={300} placeholder={$t('wd.aussendienst.Strecken.zBBeidseitigInkl')} onChange={(e) => setNotes(e.target.value)} />
         </label>
-        <h2 className="ez-section" style={{ marginTop: 6 }}>Wie soll die Straßen-Tour angelegt werden?</h2>
-        <div className="ez-chips" role="group" aria-label="Art">
+        <h2 className="ez-section" style={{ marginTop: 6 }}>{$t('wd.aussendienst.Strecken.wieSollDieStrassen')}</h2>
+        <div className="ez-chips" role="group" aria-label={$t('wd.aussendienst.Strecken.art')}>
           <button type="button" className={`ez-chip${how === 'drive' ? ' on' : ''}`} aria-pressed={how === 'drive'} onClick={() => setHow('drive')}>
-            Einmal abfahren (empfohlen)
+            {$t('wd.aussendienst.Strecken.einmalAbfahrenEmpfohlen')}
           </button>
           <button type="button" className={`ez-chip${how === 'objects' ? ' on' : ''}`} aria-pressed={how === 'objects'} onClick={() => setHow('objects')}>
-            Aus Objekten verbinden
+            {$t('wd.aussendienst.Strecken.ausObjektenVerbinden')}
           </button>
         </div>
         {how === 'drive' ? (
-          <p className="muted small">Du fährst die Tour einmal ab — sie wird dabei genau aufgezeichnet. Tipp: Erst losfahren, wenn du am Anfang stehst. Im Browser zählt die ganze Fahrt als eine Straße; mehrere Straßen einzeln markieren („▶ Straße starten“) geht in der App.</p>
+          <p className="muted small">{$t('wd.aussendienst.Strecken.duFaehrstDieTour')}</p>
         ) : (
           <>
-            <p className="muted small">Objekte in Fahrreihenfolge antippen. Die Linie verbindet sie zunächst gerade.</p>
+            <p className="muted small">{$t('wd.aussendienst.Strecken.objekteInFahrreihenfolgeAntippen')}</p>
             {props === null ? (
               <span className="spinner" />
             ) : props.length < 2 ? (
-              <div className="info-box">Dafür braucht es mindestens zwei Objekte mit Standort. Lege Objekte an oder wähle „Einmal abfahren“.</div>
+              <div className="info-box">{$t('wd.aussendienst.Strecken.dafuerBrauchtEsMindestens')}</div>
             ) : (
               <div className="ez-chips">
                 {props.map((p) => {
@@ -660,7 +653,7 @@ function NeueStrecke({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
             )}
             {picked.length >= 2 && (
               <p className="muted small">
-                {picked.length} Objekte · ca. {fmtDistance(pathLengthM(path))} Luftlinie
+                {$tj('wd.aussendienst.Strecken.objekteCaLuftlinie', { length: picked.length, fmtDistance: fmtDistance(pathLengthM(path)) })}
               </p>
             )}
           </>
@@ -668,7 +661,7 @@ function NeueStrecke({ onClose, onSaved }: { onClose: () => void; onSaved: (id: 
         {error && <div className="error-box">{error}</div>}
         <div className="ez-actions">
           <button type="button" className="btn ez-big" onClick={() => void go()} disabled={busy}>
-            {how === 'drive' ? 'Weiter zur Aufzeichnung' : busy ? 'Speichern …' : 'Straßen-Tour speichern'}
+            {how === 'drive' ? $t('wd.aussendienst.Strecken.weiterZurAufzeichnung') : busy ? $t('wd.aussendienst.Strecken.speichern') : $t('wd.aussendienst.Strecken.strassenTourSpeichern')}
           </button>
         </div>
       </div>

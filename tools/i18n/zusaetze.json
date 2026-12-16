@@ -1,0 +1,14 @@
+[
+  {
+    "datei": "src/App.tsx",
+    "vor": "      <div className=\"bg-decor\" aria-hidden />",
+    "zeile": "      <SprachWaechter />",
+    "import": "import { SprachWaechter } from './i18n/SprachWaechter.tsx';"
+  },
+  {
+    "datei": "src/components/AppArea.tsx",
+    "vor": "      <span className=\"email\">{session.user.email}</span>",
+    "zeile": "      <SprachWahl />",
+    "import": "import { SprachWahl } from '../i18n/SprachWahl.tsx';"
+  }
+]

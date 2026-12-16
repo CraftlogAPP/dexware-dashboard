@@ -1,0 +1,286 @@
+{
+  "basis": "5649e917a501437fd031211a540499af278d2374",
+  "ausgenommen": [
+    {
+      "datei": "src/winterdex/auftraggeberMail.ts",
+      "grund": "wortgleiche Kopie der App-Quelle (Fingerabdruck-Test); Sprache kommt mit der App-Fassung"
+    },
+    {
+      "datei": "src/winterdex/aufEinenBlick.ts",
+      "grund": "zeichengleich mit der App (mobile/src/pdf/aufEinenBlick.ts); App-Fassung mit Sprache übernehmen"
+    },
+    {
+      "datei": "src/winterdex/monatsRueckblick.ts",
+      "grund": "zeichengleich mit der App (mobile/src/lib/monatsRueckblick.ts); App-Fassung mit Sprache übernehmen"
+    },
+    {
+      "datei": "src/winterdex/einsatz/demo.tsx",
+      "grund": "Beispiel-Daten"
+    },
+    {
+      "datei": "src/winterdex/einsatz/demoFahrt.ts",
+      "grund": "Beispiel-Daten"
+    }
+  ],
+  "rahmenZusatz": [
+    "src/components/AppArea.tsx",
+    "src/auth/LoginScreen.tsx",
+    "src/auth/confirmReturn.ts",
+    "src/components/ErrorBoundary.tsx"
+  ],
+  "dateien": [
+    "src/auth/AppAuthContext.tsx",
+    "src/auth/LoginScreen.tsx",
+    "src/auth/confirmReturn.ts",
+    "src/components/AboPage.tsx",
+    "src/components/AppArea.tsx",
+    "src/components/AussenPaketKaufweg.tsx",
+    "src/components/EinzelKaufweg.tsx",
+    "src/components/ErrorBoundary.tsx",
+    "src/components/ErsteSchritte.tsx",
+    "src/components/ExcelButton.tsx",
+    "src/components/FeedbackAdminPage.tsx",
+    "src/components/FeedbackForm.tsx",
+    "src/components/FeedbackZentral.tsx",
+    "src/components/GanzjahrKasse.tsx",
+    "src/components/LegalLinks.tsx",
+    "src/components/OrgContext.tsx",
+    "src/components/PaddleKasse.tsx",
+    "src/components/PruefpaketKaufweg.tsx",
+    "src/components/TeamPage.tsx",
+    "src/components/VerifyProof.tsx",
+    "src/components/WebBuy.tsx",
+    "src/components/form.tsx",
+    "src/components/ui.tsx",
+    "src/lib/abo.ts",
+    "src/lib/aboAnzeige.ts",
+    "src/lib/aussenPaket.ts",
+    "src/lib/einzelKasse.ts",
+    "src/lib/format.ts",
+    "src/lib/ganzjahr.ts",
+    "src/lib/gutschein.ts",
+    "src/lib/logoutGuard.ts",
+    "src/lib/orgApi.ts",
+    "src/lib/paddleKasse.ts",
+    "src/lib/print.ts",
+    "src/lib/proStand.ts",
+    "src/lib/prueffrist.ts",
+    "src/lib/pruefpaket.ts",
+    "src/lib/retryLater.ts",
+    "src/lib/supabaseClients.ts",
+    "src/lib/tableImport.ts",
+    "src/lib/webOnboarding.ts",
+    "src/lib/xlsx.ts",
+    "src/winterdex/AuftraggeberBerichtTeil.tsx",
+    "src/winterdex/EinsatzSteuerung.tsx",
+    "src/winterdex/ErfassungKarte.tsx",
+    "src/winterdex/FahrtAnsicht.tsx",
+    "src/winterdex/FahrtKarte.tsx",
+    "src/winterdex/GlaetteFruehwarnung.tsx",
+    "src/winterdex/GratisHinweise.tsx",
+    "src/winterdex/HeuteNacht.tsx",
+    "src/winterdex/KeinEinsatzKnopf.tsx",
+    "src/winterdex/KundenLinkKarte.tsx",
+    "src/winterdex/MitteilungsCenter.tsx",
+    "src/winterdex/MorgenKopf.tsx",
+    "src/winterdex/NeuWeckerHinweis.tsx",
+    "src/winterdex/Onboarding.tsx",
+    "src/winterdex/RouteSketch.tsx",
+    "src/winterdex/RueckblickHinweis.tsx",
+    "src/winterdex/StreumittelKarte.tsx",
+    "src/winterdex/WetterZeitleiste.tsx",
+    "src/winterdex/WinterdexArea.tsx",
+    "src/winterdex/api.ts",
+    "src/winterdex/auftraggeberBericht.ts",
+    "src/winterdex/aussendienst/Aussendienst.tsx",
+    "src/winterdex/aussendienst/Felder.tsx",
+    "src/winterdex/aussendienst/Karte.tsx",
+    "src/winterdex/aussendienst/Mehr.tsx",
+    "src/winterdex/aussendienst/StreckeDetail.tsx",
+    "src/winterdex/aussendienst/StreckeFahren.tsx",
+    "src/winterdex/aussendienst/Strecken.tsx",
+    "src/winterdex/aussendienst/geo.ts",
+    "src/winterdex/aussendienst/runStore.ts",
+    "src/winterdex/aussendienst/tour/geo.ts",
+    "src/winterdex/aussendienst/tour/strassenTour.ts",
+    "src/winterdex/aussendienst/tour/tourGratis.ts",
+    "src/winterdex/dialogs.tsx",
+    "src/winterdex/einsatz/amount.ts",
+    "src/winterdex/einsatz/backend.ts",
+    "src/winterdex/einsatz/context.tsx",
+    "src/winterdex/einsatz/data.ts",
+    "src/winterdex/einsatz/photo.ts",
+    "src/winterdex/einsatz/send.ts",
+    "src/winterdex/einsatz/store.ts",
+    "src/winterdex/einsatzDaten.ts",
+    "src/winterdex/erfassung.ts",
+    "src/winterdex/exportActions.ts",
+    "src/winterdex/exportLists.ts",
+    "src/winterdex/fahrtZeit.ts",
+    "src/winterdex/glaetteZeit.ts",
+    "src/winterdex/gratisLage.ts",
+    "src/winterdex/heuteNachtDaten.ts",
+    "src/winterdex/importObjects.ts",
+    "src/winterdex/kartenBild.ts",
+    "src/winterdex/keinEinsatz.ts",
+    "src/winterdex/kundenLink.ts",
+    "src/winterdex/labels.ts",
+    "src/winterdex/mitteilungenDaten.ts",
+    "src/winterdex/morgenDaten.ts",
+    "src/winterdex/nachweisZeit.ts",
+    "src/winterdex/objektLoeschen.ts",
+    "src/winterdex/objekteinsaetze.ts",
+    "src/winterdex/pages/Dankeschoen.tsx",
+    "src/winterdex/pages/Einsatz.tsx",
+    "src/winterdex/pages/EinsatzErfassen.tsx",
+    "src/winterdex/pages/KundenLinks.tsx",
+    "src/winterdex/pages/Mitteilungen.tsx",
+    "src/winterdex/pages/NachDemWinter.tsx",
+    "src/winterdex/pages/OperationDetail.tsx",
+    "src/winterdex/pages/Operations.tsx",
+    "src/winterdex/pages/Overview.tsx",
+    "src/winterdex/pages/Properties.tsx",
+    "src/winterdex/pages/PropertyDetail.tsx",
+    "src/winterdex/pages/PropertyImport.tsx",
+    "src/winterdex/pages/Report.tsx",
+    "src/winterdex/pages/RouteDetail.tsx",
+    "src/winterdex/pages/Routes.tsx",
+    "src/winterdex/pages/Rueckblick.tsx",
+    "src/winterdex/pages/RunDetail.tsx",
+    "src/winterdex/pages/SchadenfallAkte.tsx",
+    "src/winterdex/pages/TourEditor.tsx",
+    "src/winterdex/pro.ts",
+    "src/winterdex/pruefen.ts",
+    "src/winterdex/report.ts",
+    "src/winterdex/routeReport.ts",
+    "src/winterdex/routes.ts",
+    "src/winterdex/rueckblickDaten.ts",
+    "src/winterdex/schadenfallAkte.ts",
+    "src/winterdex/standortWetterDaten.ts",
+    "src/winterdex/strassen.ts",
+    "src/winterdex/strassenTour.ts",
+    "src/winterdex/streckeLoeschen.ts",
+    "src/winterdex/streumenge.ts",
+    "src/winterdex/streumittel.ts",
+    "src/winterdex/tour.ts",
+    "src/winterdex/tourEditor/strassenNetz.ts",
+    "src/winterdex/tourEditor/tourBau.ts",
+    "src/winterdex/types.ts",
+    "src/winterdex/weckEmpfindlichkeit.ts",
+    "src/winterdex/wetterBeleg.ts",
+    "src/winterdex/wetterDemo.ts",
+    "src/winterdex/wetterGuide.ts",
+    "src/winterdex/wetterQuelle.ts",
+    "src/winterdex/winterdienstPlan.ts"
+  ],
+  "teile": {
+    "rahmen": 764,
+    "wd": 1447,
+    "wd-aussendienst": 433,
+    "wd-einsatz": 14,
+    "wd-pages": 712,
+    "wd-tourEditor": 9
+  },
+  "jsxZeichen": {
+    "rahmen.components.AboPage.aboTarif": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "rahmen.components.AboPage.detailsKuendigungFindestDu": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "rahmen.components.AboPage.playStoreProfilbildZahlungen": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "rahmen.components.AboPage.widerrufErstattung": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "rahmen.components.PaddleKasse.widerrufErstattung": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "rahmen.components.WebBuy.widerrufErstattung": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "wd.HeuteNacht.t0C": [
+      [
+        " ",
+        "&nbsp;"
+      ]
+    ],
+    "wd.HeuteNacht.ueber0C": [
+      [
+        " ",
+        "&nbsp;"
+      ]
+    ],
+    "wd.HeuteNacht.werteLuft2M": [
+      [
+        " ",
+        "&nbsp;"
+      ]
+    ],
+    "wd.aussendienst.Mehr.aboTarif": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "wd.aussendienst.Strecken.deineStrassenTourenStehen": [
+      [
+        " ",
+        "&nbsp;"
+      ]
+    ],
+    "wd.pages.EinsatzErfassen.bleibtEsSoUngenau": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "wd.pages.EinsatzErfassen.soErlaubstDuIhn": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "wd.pages.Overview.t48HOhneEinsatz": [
+      [
+        ">",
+        "&gt;"
+      ]
+    ],
+    "wd.pages.RunDetail.serverEingangPruefcode": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ]
+  },
+  "vonHand": [
+    "src/App.tsx"
+  ],
+  "kopien": [
+    {
+      "datei": "src/winterdex/auftraggeberMail.ts",
+      "quelle": "WinterDex mobile/src/lib/auftraggeberMail.ts (feat/international fb5ce0e, Mail in 14 Sprachen)",
+      "pruefung": "tests/auftraggeber-bericht-karte.test.mjs: Fingerabdruck MAIL_SHA + [7] byte-gleich mit der App; Deutsch Zeichen für Zeichen: App-Test DE_SHA"
+    }
+  ]
+}

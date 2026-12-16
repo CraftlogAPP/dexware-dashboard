@@ -7,6 +7,7 @@
 //   [8] Quelltext-Wächter (Reihenfolge der Übersicht, Route, kein toISOString-Datum, Bild ohne HTML-Einsetzen)
 //
 //   Aufruf:  node tests/morgen-rueckblick.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';

@@ -1,0 +1,16 @@
+{
+ "wd.einsatz.amount.liter": "Liters",
+ "wd.einsatz.amount.splitt": "Grit",
+ "wd.einsatz.backend.timeoutZeitueberschreitung": "timeout",
+ "wd.einsatz.context.useeinsatzAusserhalbDesEinsatz": "useEinsatz outside of the job area",
+ "wd.einsatz.data.keineVerbindungZumServer": "No connection to the server. Please check your internet connection and try again.",
+ "wd.einsatz.photo.bildNichtLesbar": "Image not readable",
+ "wd.einsatz.photo.bildNichtVerarbeitbar": "Image could not be processed",
+ "wd.einsatz.send.unbekannterFehler": "unknown error",
+ "wd.einsatz.send.keineBerechtigungFuerDiesen": "No permission for this business or this property (membership removed?).",
+ "wd.einsatz.send.hinweisAufDemGeraet": "[Note: {{w}} no longer readable on the device and missing from the proof.]",
+ "wd.einsatz.send.t1FotoWar": "1 photo was",
+ "wd.einsatz.send.fotosWaren": "{{missing}} photos were",
+ "wd.einsatz.store.keinIndexeddb": "no IndexedDB",
+ "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB aborted"
+}

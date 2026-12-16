@@ -7,6 +7,8 @@
 // (WinterDex mobile/src/lib/kundenLinkText.ts). Getestet in tests/kunden-link.test.mjs.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export const KUNDEN_LINK_BASIS = 'https://dashboard.dexware.app/nachweis';
 
@@ -74,34 +76,34 @@ export function kundenLinkKurz(token: string): string {
 
 /** Begleittext zum Teilen — wortgleich mit der App. Ehrlich: Nachweis der dokumentierten Einsätze, keine Rechtsversprechen. */
 export function begleittext(objektName: string, betriebName: string, url: string): string {
-  const objekt = objektName.trim() || 'Ihr Objekt';
-  const gruss = betriebName.trim() ? `\n\nViele Grüße\n${betriebName.trim()}` : '\n\nViele Grüße';
+  const objekt = objektName.trim() || $t('wd.kundenLink.ihrObjekt');
+  const gruss = betriebName.trim() ? $t('wd.kundenLink.vieleGruesse', { trim: betriebName.trim() }) : $t('wd.kundenLink.vieleGruesse2');
   return (
-    `Guten Tag,\n\nunter diesem Link sehen Sie jederzeit die dokumentierten Winterdienst-Einsätze für ${objekt} – ` +
-    `mit Datum, Uhrzeit, Maßnahme, Wetterlage und Fotos – und können den Nachweis als PDF speichern:\n${url}\n\n` +
-    `Ein Konto brauchen Sie dafür nicht. Bitte geben Sie den Link nur an Personen weiter, die die Nachweise sehen sollen.` +
+    $t('wd.kundenLink.gutenTagUnterDiesem', { objekt }) +
+    $t('wd.kundenLink.mitDatumUhrzeitMassnahme', { url }) +
+    $t('wd.kundenLink.einKontoBrauchenSie') +
     gruss
   );
 }
 
 /** mailto mit Betreff + Begleittext (an den Auftraggeber, Adresse trägt der Betrieb im Mailprogramm ein). */
 export function kundenLinkMailto(objektName: string, betriebName: string, token: string, an = ''): string {
-  const betreff = `Winterdienst-Nachweise ${objektName.trim() || ''}`.trim();
+  const betreff = $t('wd.kundenLink.winterdienstNachweise', { w: objektName.trim() || '' }).trim();
   return `mailto:${encodeURIComponent(an.trim())}?subject=${encodeURIComponent(betreff)}&body=${encodeURIComponent(begleittext(objektName, betriebName, kundenLinkUrl(token)))}`;
 }
 
 export const NAMEN_TEXT: Record<KundenLinkNamen, string> = {
-  aus: 'Aus',
-  kuerzel: 'Kürzel (M. M.)',
+  aus: $t('wd.kundenLink.aus'),
+  kuerzel: $t('wd.kundenLink.kuerzelMM'),
   name: 'Name',
 };
 
 // ---------------------------------------------------------------------------------------------------- Fehler
 export type KundenLinkFehlerArt = 'pro' | 'freischaltung' | 'rolle' | 'objekt' | 'eingabe' | 'fehlt' | 'sonst';
 
-export const TEXT_FREISCHALTUNG = 'Der Kunden-Link wird gerade freigeschaltet – bitte später erneut versuchen.';
-export const TEXT_PRO = 'Den Kunden-Link gibt es mit WinterDex Pro.';
-export const TEXT_ROLLE = 'Den Kunden-Link verwalten nur Inhaber und Verwalter.';
+export const TEXT_FREISCHALTUNG = $t('wd.kundenLink.derKundenLinkWird');
+export const TEXT_PRO = $t('wd.kundenLink.denKundenLinkGibt');
+export const TEXT_ROLLE = $t('wd.kundenLink.denKundenLinkVerwalten');
 
 interface DbFehler {
   message?: string;
@@ -138,8 +140,8 @@ function fehler(e: DbFehler): KundenLinkFehler {
     art === 'pro' ? TEXT_PRO
     : art === 'freischaltung' ? TEXT_FREISCHALTUNG
     : art === 'rolle' ? TEXT_ROLLE
-    : art === 'sonst' && /fetch|network|Failed to/i.test(e.message ?? '') ? 'Keine Verbindung zum Server — bitte gleich noch einmal versuchen.'
-    : e.message || 'Unbekannter Fehler';
+    : art === 'sonst' && /fetch|network|Failed to/i.test(e.message ?? '') ? $t('wd.kundenLink.keineVerbindungZumServer')
+    : e.message || $t('wd.kundenLink.unbekannterFehler');
   return new KundenLinkFehler(art, text);
 }
 
@@ -154,7 +156,7 @@ export async function kundenLinkErzeugen(sb: SupabaseClient, propertyId: string,
   const { data, error } = await sb.rpc('kunden_link_erzeugen', { p_property: propertyId, p_neu: neu });
   if (error) throw fehler(error);
   const l = kundenLinkLesen(data);
-  if (!l) throw new KundenLinkFehler('sonst', 'Der Server hat keinen Link geliefert — bitte erneut versuchen.');
+  if (!l) throw new KundenLinkFehler('sonst', $t('wd.kundenLink.derServerHatKeinen'));
   return l;
 }
 
@@ -162,7 +164,7 @@ export async function kundenLinkEinstellen(sb: SupabaseClient, propertyId: strin
   const { data, error } = await sb.rpc('kunden_link_einstellen', { p_property: propertyId, p_namen: namen, p_gueltig_bis: gueltigBis });
   if (error) throw fehler(error);
   const l = kundenLinkLesen(data);
-  if (!l) throw new KundenLinkFehler('fehlt', 'Für dieses Objekt gibt es keinen aktiven Kunden-Link.');
+  if (!l) throw new KundenLinkFehler('fehlt', $t('wd.kundenLink.fuerDiesesObjektGibt'));
   return l;
 }
 
@@ -217,10 +219,10 @@ export function saisonEnde(heute = new Date()): string {
 
 /** „Zuletzt geöffnet …“ (Zeit in Ortszeit des Geräts — hier geht es um den Betrieb selbst) */
 export function abrufText(l: Pick<KundenLink, 'abrufe' | 'zuletztAbgerufenAt'>): string {
-  if (!l.zuletztAbgerufenAt || l.abrufe <= 0) return 'Noch nie geöffnet';
+  if (!l.zuletztAbgerufenAt || l.abrufe <= 0) return $t('wd.kundenLink.nochNieGeoeffnet');
   const d = new Date(l.zuletztAbgerufenAt);
-  if (!Number.isFinite(d.getTime())) return 'Noch nie geöffnet';
-  return `Zuletzt geöffnet: ${zwei(d.getDate())}.${zwei(d.getMonth() + 1)}.${d.getFullYear()}, ${zwei(d.getHours())}:${zwei(d.getMinutes())} Uhr · ${l.abrufe}× abgerufen`;
+  if (!Number.isFinite(d.getTime())) return $t('wd.kundenLink.nochNieGeoeffnet');
+  return $t('wd.kundenLink.zuletztGeoeffnetUhrAbgerufen', { zwei: zwei(d.getDate()), zwei2: zwei(d.getMonth() + 1), getFullYear: d.getFullYear(), zwei3: zwei(d.getHours()), zwei4: zwei(d.getMinutes()), abrufe: l.abrufe });
 }
 
 /** In die Zwischenablage — mit Rückfall für Browser ohne Clipboard-API (http, alte Safari). */

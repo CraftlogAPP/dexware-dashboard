@@ -22,6 +22,8 @@ import {
   type RcLader,
   type RcPurchases,
 } from '../lib/paddleKasse';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 /** Standard-Lader: das Paket erst bei Bedarf holen (Vite legt es in eine eigene Datei). */
 const ladeRevenueCat: RcLader = () => import('@revenuecat/purchases-js');
@@ -183,7 +185,7 @@ export function PaddleKasse({
         setMeldung({ art: 'fehler', text: r.text });
         return;
       }
-      setMeldung({ art: 'abbruch', text: 'Bestellfenster geschlossen. Du kannst den Kauf jederzeit neu starten.' });
+      setMeldung({ art: 'abbruch', text: $t('rahmen.components.PaddleKasse.bestellfensterGeschlossenDuKanns') });
       // Sicherheitsnetz: Wurde das Fenster erst NACH der Zahlung geschlossen, meldet RevenueCat Pro ein paar Sekunden
       // später — dann doch die Danke-Ansicht zeigen (nie einem Zahlenden „abgebrochen“ stehen lassen).
       const spaeter = await warteAufPro(async () => proInKundenInfo(await i.getCustomerInfo(), ber), {
@@ -202,25 +204,23 @@ export function PaddleKasse({
   return (
     <div className="card buy">
       <h3 style={{ marginTop: 0 }}>
-        Direkt hier kaufen {sandbox && <span className="badge amber">Sandbox · Testkauf</span>}
+        {$t('rahmen.components.PaddleKasse.direktHierKaufen')}{sandbox && <span className="badge amber">{$t('rahmen.components.PaddleKasse.sandboxTestkauf')}</span>}
       </h3>
       <p className="muted" style={{ marginTop: 4 }}>
         {intro ?? (
           <>
-            Ohne App-Store — zum Beispiel am iPhone. Der Tarif gilt für dein Konto <b>{email}</b> und damit für deinen Betrieb,
-            im Browser und in der App.
+            {$t('rahmen.components.PaddleKasse.ohneAppStoreZum')}<b>{email}</b>{$t('rahmen.components.PaddleKasse.undDamitFuerDeinen')}
           </>
         )}
       </p>
       {sandbox && (
         <div className="info-box">
-          <b>Testmodus:</b> bezahlt wird mit der Paddle-Testkarte 4242 4242 4242 4242 (Ablauf: beliebiges künftiges Datum,
-          CVC 100) — es fließt kein echtes Geld. Freigeschaltet wird nur bei freigegebenen Testkonten.
+          <b>{$t('rahmen.components.PaddleKasse.testmodus')}</b>{$t('rahmen.components.PaddleKasse.bezahltWirdMitDer')}
         </div>
       )}
       {(gruppen && (phase === 'bereit' || phase === 'kauf')
         ? gruppen.map((g) => ({ ...g, liste: pakete.filter((p) => g.pakete.includes(p.pkg)) })).filter((g) => g.liste.length > 0)
-        : [{ titel: gruppe ?? `${appName} Pro`, lead, pakete: [] as string[], liste: pakete }]
+        : [{ titel: gruppe ?? $t('rahmen.components.PaddleKasse.pro', { appName }), lead, pakete: [] as string[], liste: pakete }]
       ).map((g) => (
         <section className="buy-group" key={g.titel}>
           <div className="buy-head">
@@ -230,15 +230,14 @@ export function PaddleKasse({
           {hinweis && <p className="muted small" style={{ margin: '4px 0 8px' }}>{hinweis}</p>}
           {phase === 'laden' && (
             <p className="muted kasse-laden" role="status">
-              <Loader2 className="i kasse-spin" aria-hidden /> Preise werden geladen …
+              <Loader2 className="i kasse-spin" aria-hidden />{$t('rahmen.components.PaddleKasse.preiseWerdenGeladen')}
             </p>
           )}
           {phase === 'ladefehler' && (
             <div className="info-box" role="status">
-              Die Tarife lassen sich gerade nicht laden — der Zahlungsdienst antwortet nicht. Bitte versuch es gleich noch
-              einmal.{' '}
+              {$tj('rahmen.components.PaddleKasse.dieTarifeLassenSich', { w: ' ' })}
               <button type="button" className="btn ghost small" onClick={() => setLadeVersuch((n) => n + 1)}>
-                Erneut versuchen
+                {$t('rahmen.components.PaddleKasse.erneutVersuchen')}
               </button>
             </div>
           )}
@@ -253,13 +252,13 @@ export function PaddleKasse({
                   aria-busy={phase === 'kauf' && aktivPkg === p.pkg}
                   onClick={() => void kauf(p)}
                 >
-                  {p.best && <span className="buy-tag">{p.tag ?? 'Beliebt'}</span>}
+                  {p.best && <span className="buy-tag">{p.tag ?? $t('rahmen.components.PaddleKasse.beliebt')}</span>}
                   <span className="buy-title">{p.titel}</span>
                   <span className="buy-price">
                     {p.preis} {p.per && <small>{p.per}</small>}
                   </span>
                   {p.hinweis ? <span className="buy-note">{p.hinweis}</span> : <span className="buy-note" />}
-                  <span className="btn buy-btn">{phase === 'kauf' && aktivPkg === p.pkg ? 'Kasse öffnet …' : 'Weiter zur Kasse'}</span>
+                  <span className="btn buy-btn">{phase === 'kauf' && aktivPkg === p.pkg ? $t('rahmen.components.PaddleKasse.kasseOeffnet') : $t('rahmen.components.PaddleKasse.weiterZurKasse')}</span>
                 </button>
               ))}
             </div>
@@ -273,35 +272,30 @@ export function PaddleKasse({
       )}
       <ul className="buy-trust">
         <li>
-          <CreditCard className="i" aria-hidden /> Karte oder PayPal, Preise inkl. USt.
+          <CreditCard className="i" aria-hidden />{$t('rahmen.components.PaddleKasse.karteOderPaypalPreise')}
         </li>
         <li>
-          <Smartphone className="i" aria-hidden /> Jederzeit zum Laufzeitende kündbar
+          <Smartphone className="i" aria-hidden />{$t('rahmen.components.PaddleKasse.jederzeitZumLaufzeitendeKuendbar')}
         </li>
       </ul>
       <p className="muted small" style={{ marginBottom: 0 }}>
-        <b>Kauf über Paddle (Händler).</b> Verkäufer und Vertragspartner für den Kauf ist Paddle.com Market Limited
-        („Merchant of Record“): Paddle wickelt die Zahlung ab, stellt die Rechnung aus und zeigt im Bestellfenster seine
-        Kaufbedingungen samt Widerrufsbelehrung. Das Abo verlängert sich automatisch um die gewählte Laufzeit, bis du
-        kündigst — kündigen kannst du jederzeit zum Ende der Laufzeit, über den Link in der Kaufbestätigung von Paddle oder
-        hier auf der Abo-Seite. Widerruf und Erstattung richten sich nach dem gesetzlichen Widerrufsrecht und den
-        Kaufbedingungen von Paddle.
+        <b>{$t('rahmen.components.PaddleKasse.kaufUeberPaddleHaendler')}</b>{$t('rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer')}
       </p>
       <p className="muted small" style={{ marginBottom: 0, marginTop: 8 }}>
         <a href={recht.agb} target="_blank" rel="noreferrer">
-          AGB
+          {$t('rahmen.components.PaddleKasse.agb')}
         </a>
         {' · '}
         <a href={recht.erstattung} target="_blank" rel="noreferrer">
-          Widerruf &amp; Erstattung
+          {$t('rahmen.components.PaddleKasse.widerrufErstattung')}
         </a>
         {' · '}
         <a href={recht.datenschutz} target="_blank" rel="noreferrer">
-          Datenschutz
+          {$t('rahmen.components.PaddleKasse.datenschutz')}
         </a>
         {' · '}
         <a href={PADDLE_KAUFBEDINGUNGEN} target="_blank" rel="noreferrer">
-          Kaufbedingungen von Paddle ↗
+          {$t('rahmen.components.PaddleKasse.kaufbedingungenVonPaddle')}
         </a>
       </p>
     </div>
@@ -315,7 +309,7 @@ export function KaufDanke({
   email,
   status,
   weiter,
-  fuer = 'deinen Betrieb',
+  fuer = $t('rahmen.components.PaddleKasse.deinenBetrieb'),
 }: {
   appName: string;
   info: GekauftInfo;
@@ -330,37 +324,34 @@ export function KaufDanke({
     <div className="card kasse-danke" role="status">
       <div className="row" style={{ gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <CheckCircle2 className="i kasse-danke-i" aria-hidden />
-        <h3 style={{ margin: 0 }}>Danke! {info.produkt ?? `${appName} Pro`} ist gekauft.</h3>
-        {info.sandbox && <span className="badge amber">Sandbox · Testkauf</span>}
+        <h3 style={{ margin: 0 }}>{$t('rahmen.components.PaddleKasse.danke')}{info.produkt ?? $t('rahmen.components.PaddleKasse.pro', { appName })}{$t('rahmen.components.PaddleKasse.istGekauft')}</h3>
+        {info.sandbox && <span className="badge amber">{$t('rahmen.components.PaddleKasse.sandboxTestkauf')}</span>}
       </div>
       <p style={{ marginBottom: 6 }}>
-        {info.paket.titel}: <b>{info.paket.preis}</b> {info.paket.per}. Die Rechnung und den Link zum Verwalten schickt dir
-        Paddle per <span style={{ whiteSpace: 'nowrap' }}>E-Mail</span> an <b>{email}</b>.
+        {info.paket.titel}: <b>{info.paket.preis}</b>{$tj('rahmen.components.PaddleKasse.dieRechnungUndDen', { per: info.paket.per })}<span style={{ whiteSpace: 'nowrap' }}>{$t('rahmen.components.PaddleKasse.eMail')}</span>{$t('rahmen.components.PaddleKasse.an')}<b>{email}</b>.
       </p>
       <p className="muted" style={{ marginTop: 0 }}>
         {status === 'pruefe' && (
           <>
-            <Loader2 className="i kasse-spin" aria-hidden style={{ width: 15, height: 15, verticalAlign: '-2px' }} /> Freischaltung
-            für {fuer} wird bestätigt …
+            <Loader2 className="i kasse-spin" aria-hidden style={{ width: 15, height: 15, verticalAlign: '-2px' }} />{$tj('rahmen.components.PaddleKasse.freischaltungFuerWirdBestaetigt', { fuer })}
           </>
         )}
         {status === 'ok' && (
-          <>{info.okText ?? `Pro ist für ${fuer} freigeschaltet — im Browser und in der ${appName}-App (dort die App einmal neu öffnen).`}</>
+          <>{info.okText ?? $t('rahmen.components.PaddleKasse.proIstFuerFreigeschaltet', { fuer, appName })}</>
         )}
         {status === 'spaeter' && (
           <>
-            Die Freischaltung für {fuer} kann noch ein, zwei Minuten dauern. Lade die Seite dann neu — du musst nichts
-            weiter tun. Hilfe: support@dexware.app
+            {$tj('rahmen.components.PaddleKasse.dieFreischaltungFuerKann', { fuer })}
           </>
         )}
       </p>
       {info.sandbox && (
         <p className="muted small" style={{ marginTop: 0 }}>
-          Testkauf in der Sandbox — es wurde kein echtes Geld bewegt.
+          {$t('rahmen.components.PaddleKasse.testkaufInDerSandbox')}
         </p>
       )}
       <Link className="btn small" to={weiter}>
-        Zur Übersicht
+        {$t('rahmen.components.PaddleKasse.zurUebersicht')}
       </Link>
     </div>
   );

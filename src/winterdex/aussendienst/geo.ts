@@ -3,6 +3,8 @@
 // Server beim Eingang rechnet (wd_route_coverage).
 
 import type { LatLng, Track } from '../routes';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/wd-aussendienst.ts';
 
 /** Fahrtpunkt: [lat, lng, Sekunden seit Start, Genauigkeit in m] */
 export type TrackPoint = [number, number, number, number];
@@ -151,8 +153,8 @@ export function thinTrack(track: Track): Track {
 /** „45 Sek.“ / „12 Min.“ / „1 Std. 5 Min.“ — wie die App. */
 export function fmtDur(ms: number): string {
   const s = Math.max(0, Math.round(ms / 1000));
-  if (s < 60) return `${s} Sek.`;
+  if (s < 60) return $t('wd.aussendienst.geo.sek', { s });
   const min = Math.floor(s / 60);
-  if (min < 60) return `${min} Min.`;
-  return `${Math.floor(min / 60)} Std. ${min % 60} Min.`;
+  if (min < 60) return $t('wd.aussendienst.geo.min', { min });
+  return $t('wd.aussendienst.geo.stdMin', { floor: Math.floor(min / 60), w: min % 60 });
 }

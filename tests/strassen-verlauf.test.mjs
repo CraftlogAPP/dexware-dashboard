@@ -9,6 +9,7 @@
 //   [6] Quelltext: gleiche Kacheln, Zeitlimit, CORS, Rückfall, eine Tabelle für Einzel- und Sammel-PDF
 //
 //   Aufruf:  node tests/strassen-verlauf.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';

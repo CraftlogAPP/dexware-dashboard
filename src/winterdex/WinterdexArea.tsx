@@ -39,6 +39,8 @@ import { MitteilungenProvider, MitteilungsGlocke } from './MitteilungsCenter';
 import { MitteilungenSeite } from './pages/Mitteilungen';
 import { KundenLinks } from './pages/KundenLinks';
 import { SchadenfallAkte } from './pages/SchadenfallAkte';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 // Abmelde-Rückfrage auf ALLEN WinterDex-Seiten (auch im Dashboard), nicht nur im Außendienst: wartende Einsätze und
 // Fahrten, angefangene Einsätze und eine unterbrochene Aufzeichnung liegen nur auf diesem Gerät.
@@ -199,12 +201,12 @@ function ModeSwitch() {
   const { pathname } = useLocation();
   const field = pathname.startsWith(`/app/${app.id}/aussendienst`);
   return field ? (
-    <Link className="btn ghost small" to={`/app/${app.id}`} title="Zurück zum Dashboard (Büro)">
-      <Monitor className="i" aria-hidden /> Dashboard
+    <Link className="btn ghost small" to={`/app/${app.id}`} title={$t('wd.WinterdexArea.zurueckZumDashboardBuero')}>
+      <Monitor className="i" aria-hidden />{$t('wd.WinterdexArea.dashboard')}
     </Link>
   ) : (
-    <Link className="btn small mode-field" to={`/app/${app.id}/aussendienst`} title="Handy-Ansicht: Einsatz erfassen und Straßen-Tour fahren">
-      <Truck className="i" aria-hidden /> Außendienst
+    <Link className="btn small mode-field" to={`/app/${app.id}/aussendienst`} title={$t('wd.WinterdexArea.handyAnsichtEinsatzErfassen')}>
+      <Truck className="i" aria-hidden />{$t('wd.WinterdexArea.aussendienst')}
     </Link>
   );
 }
@@ -223,7 +225,7 @@ function NurDexware({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (admin.data !== true) return <div className="info-box">Diese Seite ist nur für das Dexware-Team.</div>;
+  if (admin.data !== true) return <div className="info-box">{$t('wd.WinterdexArea.dieseSeiteIstNur')}</div>;
   return <>{children}</>;
 }
 
@@ -302,44 +304,44 @@ function Shell() {
     <div className="app-shell">
       <nav className="app-nav">
         <NavLink to={base} end>
-          <LayoutDashboard className="i" aria-hidden /> Übersicht
+          <LayoutDashboard className="i" aria-hidden />{$t('wd.WinterdexArea.uebersicht')}
         </NavLink>
-        <NavLink to={`${base}/objekte`}><Building2 className="i" aria-hidden /> Objekte</NavLink>
-        <NavLink to={`${base}/einsaetze`}><Snowflake className="i" aria-hidden /> Einsätze</NavLink>
-        <NavLink to={`${base}/strecken`}><RouteIcon className="i" aria-hidden /> Fahrten</NavLink>
-        <NavLink to={`${base}/team`}><Users className="i" aria-hidden /> Team</NavLink>
-        <NavLink to={`${base}/bericht`}><FileDown className="i" aria-hidden /> Nachweis-PDF</NavLink>
+        <NavLink to={`${base}/objekte`}><Building2 className="i" aria-hidden />{$t('wd.WinterdexArea.objekte')}</NavLink>
+        <NavLink to={`${base}/einsaetze`}><Snowflake className="i" aria-hidden />{$t('wd.WinterdexArea.einsaetze')}</NavLink>
+        <NavLink to={`${base}/strecken`}><RouteIcon className="i" aria-hidden />{$t('wd.WinterdexArea.fahrten')}</NavLink>
+        <NavLink to={`${base}/team`}><Users className="i" aria-hidden />{$t('wd.WinterdexArea.team')}</NavLink>
+        <NavLink to={`${base}/bericht`}><FileDown className="i" aria-hidden />{$t('wd.WinterdexArea.nachweisPdf')}</NavLink>
         {(data?.role === 'owner' || data?.role === 'admin') && (
-          <NavLink to={`${base}/kunden-links`}><Link2 className="i" aria-hidden /> Kunden-Links</NavLink>
+          <NavLink to={`${base}/kunden-links`}><Link2 className="i" aria-hidden />{$t('wd.WinterdexArea.kundenLinks')}</NavLink>
         )}
         {(data?.role === 'owner' || data?.role === 'admin') && (
-          <NavLink to={`${base}/schadenfall-akte`}><FileSearch className="i" aria-hidden /> Schadenfall-Akte</NavLink>
+          <NavLink to={`${base}/schadenfall-akte`}><FileSearch className="i" aria-hidden />{$t('wd.WinterdexArea.schadenfallAkte')}</NavLink>
         )}
-        <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
+        <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden />{$t('wd.WinterdexArea.abo')}</NavLink>
         {(dank.data === true || pathname.startsWith(`${base}/dankeschoen`)) && (
-          <NavLink to={`${base}/dankeschoen`}><Gift className="i" aria-hidden /> Dein Dankeschön</NavLink>
+          <NavLink to={`${base}/dankeschoen`}><Gift className="i" aria-hidden />{$t('wd.WinterdexArea.deinDankeschoen')}</NavLink>
         )}
         {OBJEKTDEX_OEFFENTLICH && (
-          <NavLink to={`${base}/nach-dem-winter`}><Sprout className="i" aria-hidden /> Nach dem Winter</NavLink>
+          <NavLink to={`${base}/nach-dem-winter`}><Sprout className="i" aria-hidden />{$t('wd.WinterdexArea.nachDemWinter')}</NavLink>
         )}
         {/* Hilfe: die Einführung als PDF (alle Funktionen mit Bildern), öffnet sich in einem neuen Tab */}
-        <a href={EINFUEHRUNG_URL} target="_blank" rel="noopener noreferrer" title="WinterDex-Einführung als PDF (öffnet in einem neuen Tab)">
-          <BookOpen className="i" aria-hidden /> Einführung (PDF)
+        <a href={EINFUEHRUNG_URL} target="_blank" rel="noopener noreferrer" title={$t('wd.WinterdexArea.winterdexEinfuehrungAlsPdf')}>
+          <BookOpen className="i" aria-hidden />{$t('wd.WinterdexArea.einfuehrungPdf')}
         </a>
         {/* Anleitung für Fahrer (Du-Form, zum Ausdrucken fürs Fahrzeug), ebenfalls als PDF in einem neuen Tab */}
-        <a href={FAHRER_URL} target="_blank" rel="noopener noreferrer" title="Anleitung für Fahrer als PDF – zum Ausdrucken fürs Fahrzeug (öffnet in einem neuen Tab)">
-          <Car className="i" aria-hidden /> Anleitung für Fahrer (PDF)
+        <a href={FAHRER_URL} target="_blank" rel="noopener noreferrer" title={$t('wd.WinterdexArea.anleitungFuerFahrerAls')}>
+          <Car className="i" aria-hidden />{$t('wd.WinterdexArea.anleitungFuerFahrerPdf')}
         </a>
-        <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden /> Fehler melden</NavLink>
+        <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden />{$t('wd.WinterdexArea.fehlerMelden')}</NavLink>
         {admin.data === true && (
-          <NavLink to={`${base}/rueckmeldungen`}><MessageSquare className="i" aria-hidden /> Rückmeldungen</NavLink>
+          <NavLink to={`${base}/rueckmeldungen`}><MessageSquare className="i" aria-hidden />{$t('wd.WinterdexArea.rueckmeldungen')}</NavLink>
         )}
         <div className="nav-footer">
           {data && (
             <>
               <b>{data.org.name}</b>
               <br />
-              Rolle: {roleLabel(data.role)}
+              {$tj('wd.WinterdexArea.rolle', { roleLabel: roleLabel(data.role) })}
             </>
           )}
         </div>

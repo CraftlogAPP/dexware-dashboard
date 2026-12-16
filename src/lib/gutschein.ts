@@ -4,6 +4,8 @@
 // App (Access-Token + x-dexware-app); der Server prüft sie selbst beim Anmelde-Server der App.
 // Reine Logik ohne React — tests/gutschein.test.mjs lädt die Datei direkt.
 import { SUITE_ANON, SUITE_URL } from './abo';
+import { $t, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 export type GutscheinApp = 'objektdex' | 'spieldex' | 'baumdex';
 export const GUTSCHEIN_APPS: GutscheinApp[] = ['objektdex', 'spieldex', 'baumdex'];
@@ -52,16 +54,16 @@ export const APP_NAME: Record<GutscheinApp, string> = { objektdex: 'ObjektDex', 
 /** Kurz-Nutzen je App für die Auswahl-Karten (ruhig, ohne Werbesprache). */
 export const APP_NUTZEN: Record<GutscheinApp, { titel: string; text: string }> = {
   objektdex: {
-    titel: 'Hausbetreuung, Grünpflege, Reinigung',
-    text: 'Leistungen mit Turnus abhaken, Fotos und Mängel, PDF mit Soll/Ist für den Auftraggeber. Runden funktionieren wie deine Strecken.',
+    titel: $t('rahmen.lib.gutschein.hausbetreuungGruenpflegeReinigun'),
+    text: $t('rahmen.lib.gutschein.leistungenMitTurnusAbhaken'),
   },
   spieldex: {
-    titel: 'Spielplätze kontrollieren',
-    text: 'Sicht-, Funktions- und Jahreskontrolle nach EN 1176-7, Gerät für Gerät, Kontrollbuch als PDF.',
+    titel: $t('rahmen.lib.gutschein.spielplaetzeKontrollieren'),
+    text: $t('rahmen.lib.gutschein.sichtFunktionsUndJahreskontrolle'),
   },
   baumdex: {
-    titel: 'Bäume kontrollieren',
-    text: 'Baumkataster mit Karte, Kontroll-Fristen und Maßnahmen. Gilt für den ganzen Betrieb.',
+    titel: $t('rahmen.lib.gutschein.baeumeKontrollieren'),
+    text: $t('rahmen.lib.gutschein.baumkatasterMitKarteKontroll'),
   },
 };
 
@@ -69,16 +71,16 @@ export const APP_NUTZEN: Record<GutscheinApp, { titel: string; text: string }> =
 export function einloeseWeg(app: GutscheinApp): { app: string; web: string; webText: string } {
   if (app === 'baumdex') {
     return {
-      app: 'BaumDex-Portal im Browser: Abo → „Code einlösen“ (als Admin des Betriebs)',
+      app: $t('rahmen.lib.gutschein.baumdexPortalImBrowser'),
       web: 'https://baumdex.dexware.app/subscribe#gutschein',
-      webText: 'baumdex.dexware.app → Abo',
+      webText: $t('rahmen.lib.gutschein.baumdexDexwareAppAbo'),
     };
   }
   return {
     // Apps: ObjektDex Reiter „Mehr“ → „Code einlösen“, SpielDex Reiter „Mehr“ (Einstellungen-Seite) → „Code einlösen“
-    app: `In der ${APP_NAME[app]}-App: Mehr → „Code einlösen“`,
+    app: $t('rahmen.lib.gutschein.inDerAppMehr', { w: APP_NAME[app] }),
     web: `/app/${app}/code-einloesen`,
-    webText: `hier im ${APP_NAME[app]}-Dashboard`,
+    webText: $t('rahmen.lib.gutschein.hierImDashboard', { w: APP_NAME[app] }),
   };
 }
 
@@ -110,38 +112,38 @@ export function formatiereEingabe(eingabe: string): string {
 /** Datum in Wien (die Fristen enden um 23:59:59 Ortszeit — angezeigt wird dieser Tag). */
 export function datumWien(iso: string | null | undefined): string {
   if (!iso) return '–';
-  return new Date(iso).toLocaleDateString('de-AT', { timeZone: 'Europe/Vienna', day: '2-digit', month: '2-digit', year: 'numeric' });
+  return new Date(iso).toLocaleDateString($gebiet('de-AT'), { timeZone: 'Europe/Vienna', day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 /** Verständlicher Text zu einem Fehler. kontext: wo er auftrat (Einlösen braucht andere Worte als Wählen). */
 export function fehlerText(f: GutscheinFehler | Error, kontext: 'einloesen' | 'waehlen' | 'status' = 'einloesen'): string {
-  if (!(f instanceof GutscheinFehler)) return 'Das hat gerade nicht geklappt. Bitte versuche es gleich noch einmal.';
+  if (!(f instanceof GutscheinFehler)) return $t('rahmen.lib.gutschein.dasHatGeradeNicht');
   const app = f.extra.app ? APP_NAME[f.extra.app] : null;
   switch (f.code) {
     case 'code_unbekannt':
-      return 'Diesen Code kennen wir nicht. Bitte prüfe die Schreibweise: WD-XXXX-XXXX (es kommen kein 0, O, 1 und I vor).';
+      return $t('rahmen.lib.gutschein.diesenCodeKennenWir');
     case 'nicht_dein_code':
-      return 'Dieser Code gehört zu einem anderen Konto. Melde dich mit der E-Mail-Adresse an, mit der du WinterDex nutzt.';
+      return $t('rahmen.lib.gutschein.dieserCodeGehoertZu');
     case 'falsche_app':
       return app
-        ? `Dieser Code gilt für ${app}. Solange er nicht eingelöst ist, kannst du die App in WinterDex unter „Dein Dankeschön“ ändern.`
-        : 'Dieser Code gilt für eine andere App.';
+        ? $t('rahmen.lib.gutschein.dieserCodeGiltFuer', { app })
+        : $t('rahmen.lib.gutschein.dieserCodeGiltFuer2');
     case 'abgelaufen':
-      return 'Dieser Code ist abgelaufen — Codes gelten ein Jahr.';
+      return $t('rahmen.lib.gutschein.dieserCodeIstAbgelaufen');
     case 'schon_eingeloest':
       return f.extra.pro_bis && app
-        ? `Dieser Code ist schon eingelöst: ${app} Pro läuft bis ${datumWien(f.extra.pro_bis)}.`
-        : 'Dieser Code ist schon eingelöst.';
+        ? $t('rahmen.lib.gutschein.dieserCodeIstSchon', { app, datumWien: datumWien(f.extra.pro_bis) })
+        : $t('rahmen.lib.gutschein.dieserCodeIstSchon2');
     case 'nicht_berechtigt':
-      if (kontext === 'einloesen') return 'Dieser Code kann nicht eingelöst werden, weil das WinterDex-Jahresabo vorzeitig beendet wurde (z. B. erstattet).';
-      if (f.extra.probe_bis) return `Dein Dankeschön gibt es nach der ersten Abbuchung deines Jahresabos, ab ${datumWien(f.extra.probe_bis)}.`;
-      return 'Das Dankeschön gibt es für WinterDex im Jahresabo.';
+      if (kontext === 'einloesen') return $t('rahmen.lib.gutschein.dieserCodeKannNicht');
+      if (f.extra.probe_bis) return $t('rahmen.lib.gutschein.deinDankeschoenGibtEs', { datumWien: datumWien(f.extra.probe_bis) });
+      return $t('rahmen.lib.gutschein.dasDankeschoenGibtEs');
     case 'anmeldung_ungueltig':
-      return 'Deine Anmeldung ist abgelaufen. Bitte melde dich ab und neu an.';
+      return $t('rahmen.lib.gutschein.deineAnmeldungIstAbgelaufen');
     case 'zu_viele_versuche':
-      return 'Zu viele Versuche in kurzer Zeit. Bitte warte eine Stunde und versuche es dann noch einmal.';
+      return $t('rahmen.lib.gutschein.zuVieleVersucheIn');
     default:
-      return 'Das hat gerade nicht geklappt. Bitte versuche es gleich noch einmal.';
+      return $t('rahmen.lib.gutschein.dasHatGeradeNicht');
   }
 }
 

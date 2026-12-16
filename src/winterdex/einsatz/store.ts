@@ -11,6 +11,8 @@
 import type { Ausfuehrung, OperationAction, WeatherSnapshot } from '../types';
 import type { OperationRow } from './backend';
 import type { RejectInfo } from '../../lib/retryLater';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/wd-einsatz.ts';
 
 export interface GpsFix {
   lat: number;
@@ -135,13 +137,13 @@ function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<
   return openDb().then(
     (db) =>
       new Promise<T | undefined>((resolve, reject) => {
-        if (!db) return reject(new Error('kein IndexedDB'));
+        if (!db) return reject(new Error($t('wd.einsatz.store.keinIndexeddb')));
         try {
           const tx = db.transaction(STORE, mode);
           const req = fn(tx.objectStore(STORE));
           tx.oncomplete = () => resolve(req ? req.result : undefined);
           tx.onerror = () => reject(tx.error ?? new Error('IndexedDB-Fehler'));
-          tx.onabort = () => reject(tx.error ?? new Error('IndexedDB abgebrochen'));
+          tx.onabort = () => reject(tx.error ?? new Error($t('wd.einsatz.store.indexeddbAbgebrochen')));
         } catch (e) {
           // z. B. InvalidStateError: Verbindung wurde geschlossen → nächster Zugriff öffnet neu
           forgetDb();
