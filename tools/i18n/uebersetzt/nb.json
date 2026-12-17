@@ -5683,6 +5683,10 @@
   "de": "Amtlich: {{art}}{{bis}}{{w}} (GeoSphere Austria)",
   "t": "Offisielt: {{art}}{{bis}}{{w}} (GeoSphere Austria)"
  },
+ "wd.heuteNachtDaten.amtlicheWarnungenDesDeutschen": {
+  "de": "Amtliche Warnungen des Deutschen Wetterdienstes sind eingerechnet.",
+  "t": "Offisielle farevarsler fra Deutscher Wetterdienst er regnet med."
+ },
  "wd.heuteNachtDaten.amtlicheWarnungenNichtAngebunden": {
   "de": "Amtliche Warnungen {{wo}}: nicht angebunden.",
   "t": "Offisielle farevarsler {{wo}}: ikke tilkoblet."
@@ -9545,7 +9549,7 @@
  },
  "wd.streckeLoeschen.duKannstSiePausieren": {
   "de": "du kannst sie pausieren.",
-  "t": "du kan sette den på pause."
+  "t": "du kan sette denne ruten på pause."
  },
  "wd.streckeLoeschen.eineFahrt": {
   "de": "eine Fahrt",
@@ -9565,7 +9569,7 @@
  },
  "wd.streckeLoeschen.sieIstSchonPausiert": {
   "de": "sie ist schon pausiert.",
-  "t": "den er allerede satt på pause."
+  "t": "denne ruten er allerede satt på pause."
  },
  "wd.streckeLoeschen.strecke": {
   "de": "Strecke",
@@ -10250,5 +10254,65 @@
  "wd.winterdienstPlan.zeigtWasInWinterdex": {
   "de": "Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „{{NICHT}}“ gekennzeichnet.",
   "t": "Viser hva som er registrert i WinterDex per dette tidspunktet. Manglende opplysninger er merket som «{{NICHT}}»."
+ },
+ "wd.zeitenNeutral.aussendienst.Mehr.adressenPflichtzeitenEinsatzHist": {
+  "de": "Adressen, Räumzeiten, Einsatz-Historie",
+  "t": "Adresser, brøytetider, oppdragshistorikk"
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Brøytetider man–fre"
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenSamstag": {
+  "de": "Räumzeiten Samstag",
+  "t": "Brøytetider lørdag"
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenSonnFeiertag": {
+  "de": "Räumzeiten Sonn-/Feiertag",
+  "t": "Brøytetider søn-/helligdag"
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Brøytetider man–fre"
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenSa": {
+  "de": "Räumzeiten Sa",
+  "t": "Brøytetider lør"
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenSoFeiertag": {
+  "de": "Räumzeiten So/Feiertag",
+  "t": "Brøytetider søn/helligdag"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenAlleTage": {
+  "de": "Räumzeiten (alle Tage)",
+  "t": "Brøytetider (alle dager)"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Brøytetider man–fre"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSa": {
+  "de": "Räumzeiten Sa",
+  "t": "Brøytetider lør"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSamstag": {
+  "de": "Räumzeiten Samstag",
+  "t": "Brøytetider lørdag"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSoFeiertag": {
+  "de": "Räumzeiten So/Feiertag",
+  "t": "Brøytetider søn/helligdag"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSonnFeiertag": {
+  "de": "Räumzeiten Sonn-/Feiertag",
+  "t": "Brøytetider søn-/helligdag"
+ },
+ "wd.zeitenNeutral.pages.Properties.alleLiegenschaftenMitPflichtzeit": {
+  "de": "Alle Liegenschaften mit Räumzeiten und letztem Einsatz.",
+  "t": "Alle eiendommer med brøytetider og siste oppdrag."
+ },
+ "wd.zeitenNeutral.pages.PropertyImport.pflichtzeitenWoInDer": {
+  "de": "Räumzeiten, wo in der Liste keine stehen",
+  "t": "Brøytetider der listen ikke har noen"
  }
 }

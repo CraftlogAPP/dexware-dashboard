@@ -9,6 +9,8 @@
 //   [4] Laufzeit: DE/AT/CH/ohne Land Zeichen für Zeichen wie das Wörterbuch (auch Deutsch); FI/US/LI/FR/GB neutral in jeder
 //       Sprache, auch in mitRegion/inSprache; tDe (gespeicherte Werte) unberührt; Wechsel zurück = wie vorher
 //   [5] Eingebaut: WinterdexArea.tsx setzt den Ersatz (Handänderung in tools/i18n/hand.json), zeitenNeutral.ts in umbau.json „neu“
+//   [6] Speicher: jeder neutrale Text steht in tools/i18n/uebersetzt/<sprache>.json (sonst fiele er bei einem neuen Lauf von
+//       tools/i18n/sprachen.mjs auf Englisch zurück); „Räumzeiten“ im Winterdienst-Plan = neutrales Wort wie die App
 //   node tests/zeiten-neutral.test.mjs
 import { readdirSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -189,6 +191,34 @@ console.log('\n[5] Eingebaut');
   check('zeitenNeutral.ts in umbau.json „neu“ (Grund + Prüfung)', umbau.neu.some((n) => n.datei === 'src/winterdex/zeitenNeutral.ts' && n.grund && n.pruefung === 'tests/zeiten-neutral.test.mjs'));
   const kern = readFileSync(path.join(W, 'src/i18n/index.ts'), 'utf8');
   check('Übersetzungskern: Ersatz zuerst, Standard ohne Ersatz', /export function t\(key[^\n]*\n {2}const e = ersatz\?\.\[key\];\n {2}if \(e\) return e\(\);/.test(kern) && /let ersatz: [^\n]* = null;/.test(kern));
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [6]
+console.log('\n[6] Speicher');
+{
+  const speicher = (s) => JSON.parse(readFileSync(path.join(W, 'tools/i18n/uebersetzt', `${s}.json`), 'utf8'));
+  // gleiches Wort wie die App (objekte.form.zeitenNeutral, WinterDex b9d72a6) — Deutsch bleibt „Räumzeiten“
+  const WORT = {
+    de: 'Räumzeiten', en: 'Service hours', fr: 'Heures de service', it: 'Orari di servizio', nl: 'Servicetijden', pl: 'Godziny odśnieżania',
+    cs: 'Časy údržby', hu: 'Szolgáltatási idő', ro: 'Program de deszăpezire', bg: 'Часове на обслужване', fi: 'Hoitoajat', sv: 'Servicetider',
+    nb: 'Brøytetider', da: 'Rydningstider',
+  };
+  // den Text „Räumzeiten“ selbst liefert die App (gleicher deutscher Text) — alle anderen brauchen den Speicher
+  const neutral = Object.keys(DE).filter((k) => k.startsWith('wd.zeitenNeutral.'));
+  const ausApp = neutral.filter((k) => DE[k] === WORT.de);
+  const fehlt = [];
+  for (const s of SPRACHEN.filter((x) => x !== 'en')) {
+    const sp = speicher(s);
+    for (const k of neutral) {
+      const gut = ausApp.includes(k) ? WB[s][k] === WORT[s] : sp[k]?.de === DE[k] && sp[k]?.t === WB[s][k];
+      if (!gut) fehlt.push(`${s} ${k}`);
+    }
+  }
+  check(`${neutral.length} neutrale Texte × 12 Sprachen: ${neutral.length - ausApp.length} im Übersetzungs-Speicher (Deutsch + Text wie im Wörterbuch), ${ausApp.length} „Räumzeiten“ = Wort der App`,
+    neutral.length === 18 && ausApp.length === 3 && fehlt.length === 0, fehlt.slice(0, 12));
+  const anders = ['de', ...SPRACHEN].filter((s) => (s === 'de' ? DE : WB[s])['wd.winterdienstPlan.raeumzeiten'] !== WORT[s]);
+  check('„Räumzeiten“ (Winterdienst-Plan) in Deutsch + 13 Sprachen = neutrales Wort wie die App', anders.length === 0,
+    anders.map((s) => `${s}: ${(s === 'de' ? DE : WB[s])['wd.winterdienstPlan.raeumzeiten']}`));
 }
 
 console.log(`\n${ok} ok, ${fail} Fehler`);

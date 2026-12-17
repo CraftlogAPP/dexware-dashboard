@@ -5693,6 +5693,10 @@
   "de": "Amtlich: {{art}}{{bis}}{{w}} (GeoSphere Austria)",
   "t": "Официално: {{art}}{{bis}}{{w}} (GeoSphere Austria)"
  },
+ "wd.heuteNachtDaten.amtlicheWarnungenDesDeutschen": {
+  "de": "Amtliche Warnungen des Deutschen Wetterdienstes sind eingerechnet.",
+  "t": "Официалните предупреждения на Deutscher Wetterdienst са взети предвид."
+ },
  "wd.heuteNachtDaten.amtlicheWarnungenNichtAngebunden": {
   "de": "Amtliche Warnungen {{wo}}: nicht angebunden.",
   "t": "Официални предупреждения {{wo}}: не са свързани."
@@ -9568,7 +9572,7 @@
  },
  "wd.streckeLoeschen.duKannstSiePausieren": {
   "de": "du kannst sie pausieren.",
-  "t": "можете да го поставите на пауза."
+  "t": "можете да поставите този маршрут на пауза."
  },
  "wd.streckeLoeschen.eineFahrt": {
   "de": "eine Fahrt",
@@ -9588,7 +9592,7 @@
  },
  "wd.streckeLoeschen.sieIstSchonPausiert": {
   "de": "sie ist schon pausiert.",
-  "t": "той вече е на пауза."
+  "t": "този маршрут вече е на пауза."
  },
  "wd.streckeLoeschen.strecke": {
   "de": "Strecke",
@@ -10273,5 +10277,65 @@
  "wd.winterdienstPlan.zeigtWasInWinterdex": {
   "de": "Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „{{NICHT}}“ gekennzeichnet.",
   "t": "Показва какво е зададено в WinterDex към тази дата. Липсващите данни са отбелязани като „{{NICHT}}“."
+ },
+ "wd.zeitenNeutral.aussendienst.Mehr.adressenPflichtzeitenEinsatzHist": {
+  "de": "Adressen, Räumzeiten, Einsatz-Historie",
+  "t": "Адреси, часове на обслужване, история на обслужванията"
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Часове на обслужване пон.–пет."
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenSamstag": {
+  "de": "Räumzeiten Samstag",
+  "t": "Часове на обслужване събота"
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenSonnFeiertag": {
+  "de": "Räumzeiten Sonn-/Feiertag",
+  "t": "Часове на обслужване неделя/празник"
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Часове на обслужване пон.–пет."
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenSa": {
+  "de": "Räumzeiten Sa",
+  "t": "Часове на обслужване съб."
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenSoFeiertag": {
+  "de": "Räumzeiten So/Feiertag",
+  "t": "Часове на обслужване нед./празник"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenAlleTage": {
+  "de": "Räumzeiten (alle Tage)",
+  "t": "Часове на обслужване (всички дни)"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Часове на обслужване пон.–пет."
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSa": {
+  "de": "Räumzeiten Sa",
+  "t": "Часове на обслужване съб."
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSamstag": {
+  "de": "Räumzeiten Samstag",
+  "t": "Часове на обслужване събота"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSoFeiertag": {
+  "de": "Räumzeiten So/Feiertag",
+  "t": "Часове на обслужване нед./празник"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSonnFeiertag": {
+  "de": "Räumzeiten Sonn-/Feiertag",
+  "t": "Часове на обслужване неделя/празник"
+ },
+ "wd.zeitenNeutral.pages.Properties.alleLiegenschaftenMitPflichtzeit": {
+  "de": "Alle Liegenschaften mit Räumzeiten und letztem Einsatz.",
+  "t": "Всички обекти с часове на обслужване и последно обслужване."
+ },
+ "wd.zeitenNeutral.pages.PropertyImport.pflichtzeitenWoInDer": {
+  "de": "Räumzeiten, wo in der Liste keine stehen",
+  "t": "Часове на обслужване, където в списъка няма"
  }
 }

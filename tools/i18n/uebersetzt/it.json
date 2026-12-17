@@ -5682,6 +5682,10 @@
   "de": "Amtlich: {{art}}{{bis}}{{w}} (GeoSphere Austria)",
   "t": "Ufficiale: {{art}}{{bis}}{{w}} (GeoSphere Austria)"
  },
+ "wd.heuteNachtDaten.amtlicheWarnungenDesDeutschen": {
+  "de": "Amtliche Warnungen des Deutschen Wetterdienstes sind eingerechnet.",
+  "t": "Le allerte ufficiali del Deutscher Wetterdienst sono incluse nella valutazione."
+ },
  "wd.heuteNachtDaten.amtlicheWarnungenNichtAngebunden": {
   "de": "Amtliche Warnungen {{wo}}: nicht angebunden.",
   "t": "Allerte ufficiali {{wo}}: non collegate."
@@ -9560,7 +9564,7 @@
  },
  "wd.streckeLoeschen.duKannstSiePausieren": {
   "de": "du kannst sie pausieren.",
-  "t": "puoi metterlo in pausa."
+  "t": "puoi mettere in pausa questo percorso."
  },
  "wd.streckeLoeschen.eineFahrt": {
   "de": "eine Fahrt",
@@ -9580,7 +9584,7 @@
  },
  "wd.streckeLoeschen.sieIstSchonPausiert": {
   "de": "sie ist schon pausiert.",
-  "t": "è già in pausa."
+  "t": "questo percorso è già in pausa."
  },
  "wd.streckeLoeschen.strecke": {
   "de": "Strecke",
@@ -10265,5 +10269,65 @@
  "wd.winterdienstPlan.zeigtWasInWinterdex": {
   "de": "Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „{{NICHT}}“ gekennzeichnet.",
   "t": "Mostra ciò che è registrato in WinterDex a questa data. I dati mancanti sono contrassegnati come «{{NICHT}}»."
+ },
+ "wd.zeitenNeutral.aussendienst.Mehr.adressenPflichtzeitenEinsatzHist": {
+  "de": "Adressen, Räumzeiten, Einsatz-Historie",
+  "t": "Indirizzi, orari di servizio, storico interventi"
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Orari di servizio lun–ven"
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenSamstag": {
+  "de": "Räumzeiten Samstag",
+  "t": "Orari di servizio sabato"
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenSonnFeiertag": {
+  "de": "Räumzeiten Sonn-/Feiertag",
+  "t": "Orari di servizio domenica/festivi"
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Orari di servizio lun–ven"
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenSa": {
+  "de": "Räumzeiten Sa",
+  "t": "Orari di servizio sab"
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenSoFeiertag": {
+  "de": "Räumzeiten So/Feiertag",
+  "t": "Orari di servizio dom/festivi"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenAlleTage": {
+  "de": "Räumzeiten (alle Tage)",
+  "t": "Orari di servizio (tutti i giorni)"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Orari di servizio lun–ven"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSa": {
+  "de": "Räumzeiten Sa",
+  "t": "Orari di servizio sab"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSamstag": {
+  "de": "Räumzeiten Samstag",
+  "t": "Orari di servizio sabato"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSoFeiertag": {
+  "de": "Räumzeiten So/Feiertag",
+  "t": "Orari di servizio dom/festivi"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSonnFeiertag": {
+  "de": "Räumzeiten Sonn-/Feiertag",
+  "t": "Orari di servizio domenica/festivi"
+ },
+ "wd.zeitenNeutral.pages.Properties.alleLiegenschaftenMitPflichtzeit": {
+  "de": "Alle Liegenschaften mit Räumzeiten und letztem Einsatz.",
+  "t": "Tutte le proprietà con orari di servizio e ultimo intervento."
+ },
+ "wd.zeitenNeutral.pages.PropertyImport.pflichtzeitenWoInDer": {
+  "de": "Räumzeiten, wo in der Liste keine stehen",
+  "t": "Orari di servizio dove nella lista non ce ne sono"
  }
 }

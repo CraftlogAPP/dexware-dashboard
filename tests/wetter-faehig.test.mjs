@@ -199,6 +199,13 @@ console.log('\n[DWD] Fußzeile „Heute Nacht“: amtliche Warnungen in Deutschl
   check('DE: „… Deutschen Wetterdienstes sind eingerechnet“ in Deutsch + 13 Sprachen (Name Deutscher Wetterdienst bleibt), CH weiter „nicht angebunden“',
     falsch.length === 0, falsch);
   check('kein Schlüssel „für Deutschland“ mehr (nur noch Schweiz / dieser Standort)', !('wd.heuteNachtDaten.fuerDeutschland' in K.deutscheTexte()));
+  // im Übersetzungs-Speicher, sonst fiele der Satz bei einem neuen Lauf von tools/i18n/sprachen.mjs auf Englisch zurück
+  const k = 'wd.heuteNachtDaten.amtlicheWarnungenDesDeutschen';
+  const ohne = ['cs', 'da', 'fr', 'it', 'hu', 'nl', 'nb', 'pl', 'ro', 'fi', 'sv', 'bg'].filter((s) => {
+    const e = JSON.parse(readFileSync(path.join(W, 'tools/i18n/uebersetzt', `${s}.json`), 'utf8'))[k];
+    return e?.de !== K.deutscheTexte()[k] || e?.t !== wb(s)[k];
+  });
+  check('DWD-Satz in 12 Sprachen im Übersetzungs-Speicher (Deutsch + Text wie im Wörterbuch)', ohne.length === 0, ohne);
 }
 
 // ---------------------------------------------------------------------------------------------------------------- [Kunden]

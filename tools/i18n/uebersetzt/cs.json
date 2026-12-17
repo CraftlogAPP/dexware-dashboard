@@ -5848,6 +5848,10 @@
   "de": "Amtlich: {{art}}{{bis}}{{w}} (GeoSphere Austria)",
   "t": "Oficiálně: {{art}}{{bis}}{{w}} (GeoSphere Austria)"
  },
+ "wd.heuteNachtDaten.amtlicheWarnungenDesDeutschen": {
+  "de": "Amtliche Warnungen des Deutschen Wetterdienstes sind eingerechnet.",
+  "t": "Oficiální výstrahy Deutscher Wetterdienst jsou zahrnuty."
+ },
  "wd.heuteNachtDaten.amtlicheWarnungenNichtAngebunden": {
   "de": "Amtliche Warnungen {{wo}}: nicht angebunden.",
   "t": "Oficiální výstrahy {{wo}}: nepřipojeny."
@@ -9912,7 +9916,7 @@
  },
  "wd.streckeLoeschen.duKannstSiePausieren": {
   "de": "du kannst sie pausieren.",
-  "t": "můžete ji pozastavit."
+  "t": "tuto trasu můžete pozastavit."
  },
  "wd.streckeLoeschen.eineFahrt": {
   "de": "eine Fahrt",
@@ -9933,7 +9937,7 @@
  },
  "wd.streckeLoeschen.sieIstSchonPausiert": {
   "de": "sie ist schon pausiert.",
-  "t": "už je pozastavena."
+  "t": "tato trasa už je pozastavena."
  },
  "wd.streckeLoeschen.strecke": {
   "de": "Strecke",
@@ -10640,5 +10644,65 @@
  "wd.winterdienstPlan.zeigtWasInWinterdex": {
   "de": "Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „{{NICHT}}“ gekennzeichnet.",
   "t": "Ukazuje, co je ve WinterDex k tomuto stavu uloženo. Chybějící údaje jsou označeny jako „{{NICHT}}“."
+ },
+ "wd.zeitenNeutral.aussendienst.Mehr.adressenPflichtzeitenEinsatzHist": {
+  "de": "Adressen, Räumzeiten, Einsatz-Historie",
+  "t": "Adresy, časy údržby, historie zásahů"
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Časy údržby po–pá"
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenSamstag": {
+  "de": "Räumzeiten Samstag",
+  "t": "Časy údržby sobota"
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenSonnFeiertag": {
+  "de": "Räumzeiten Sonn-/Feiertag",
+  "t": "Časy údržby neděle/svátek"
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Časy údržby po–pá"
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenSa": {
+  "de": "Räumzeiten Sa",
+  "t": "Časy údržby so"
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenSoFeiertag": {
+  "de": "Räumzeiten So/Feiertag",
+  "t": "Časy údržby ne/svátek"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenAlleTage": {
+  "de": "Räumzeiten (alle Tage)",
+  "t": "Časy údržby (všechny dny)"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Časy údržby po–pá"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSa": {
+  "de": "Räumzeiten Sa",
+  "t": "Časy údržby so"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSamstag": {
+  "de": "Räumzeiten Samstag",
+  "t": "Časy údržby sobota"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSoFeiertag": {
+  "de": "Räumzeiten So/Feiertag",
+  "t": "Časy údržby ne/svátek"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSonnFeiertag": {
+  "de": "Räumzeiten Sonn-/Feiertag",
+  "t": "Časy údržby neděle/svátek"
+ },
+ "wd.zeitenNeutral.pages.Properties.alleLiegenschaftenMitPflichtzeit": {
+  "de": "Alle Liegenschaften mit Räumzeiten und letztem Einsatz.",
+  "t": "Všechny nemovitosti s časy údržby a posledním zásahem."
+ },
+ "wd.zeitenNeutral.pages.PropertyImport.pflichtzeitenWoInDer": {
+  "de": "Räumzeiten, wo in der Liste keine stehen",
+  "t": "Časy údržby tam, kde v seznamu žádné nejsou"
  }
 }

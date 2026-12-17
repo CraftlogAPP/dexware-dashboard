@@ -5696,6 +5696,10 @@
   "de": "Amtlich: {{art}}{{bis}}{{w}} (GeoSphere Austria)",
   "t": "Virallinen: {{art}}{{bis}}{{w}} (GeoSphere Austria)"
  },
+ "wd.heuteNachtDaten.amtlicheWarnungenDesDeutschen": {
+  "de": "Amtliche Warnungen des Deutschen Wetterdienstes sind eingerechnet.",
+  "t": "Deutscher Wetterdienstin viralliset varoitukset on otettu huomioon."
+ },
  "wd.heuteNachtDaten.amtlicheWarnungenNichtAngebunden": {
   "de": "Amtliche Warnungen {{wo}}: nicht angebunden.",
   "t": "Viralliset varoitukset {{wo}}: ei yhdistetty."
@@ -9631,7 +9635,7 @@
  },
  "wd.streckeLoeschen.duKannstSiePausieren": {
   "de": "du kannst sie pausieren.",
-  "t": "voit asettaa sen tauolle."
+  "t": "voit asettaa tämän reitin tauolle."
  },
  "wd.streckeLoeschen.eineFahrt": {
   "de": "eine Fahrt",
@@ -9651,7 +9655,7 @@
  },
  "wd.streckeLoeschen.sieIstSchonPausiert": {
   "de": "sie ist schon pausiert.",
-  "t": "se on jo tauolla."
+  "t": "tämä reitti on jo tauolla."
  },
  "wd.streckeLoeschen.strecke": {
   "de": "Strecke",
@@ -10346,5 +10350,65 @@
  "wd.winterdienstPlan.zeigtWasInWinterdex": {
   "de": "Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „{{NICHT}}“ gekennzeichnet.",
   "t": "Näyttää, mitä WinterDexiin on tallennettu tämän tilanteen mukaan. Puuttuvat tiedot on merkitty ”{{NICHT}}”."
+ },
+ "wd.zeitenNeutral.aussendienst.Mehr.adressenPflichtzeitenEinsatzHist": {
+  "de": "Adressen, Räumzeiten, Einsatz-Historie",
+  "t": "Osoitteet, hoitoajat, käyntihistoria"
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Hoitoajat ma–pe"
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenSamstag": {
+  "de": "Räumzeiten Samstag",
+  "t": "Hoitoajat lauantaina"
+ },
+ "wd.zeitenNeutral.dialogs.pflichtzeitenSonnFeiertag": {
+  "de": "Räumzeiten Sonn-/Feiertag",
+  "t": "Hoitoajat sunnuntaina/pyhäpäivänä"
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Hoitoajat ma–pe"
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenSa": {
+  "de": "Räumzeiten Sa",
+  "t": "Hoitoajat la"
+ },
+ "wd.zeitenNeutral.exportLists.pflichtzeitenSoFeiertag": {
+  "de": "Räumzeiten So/Feiertag",
+  "t": "Hoitoajat su/pyhäpäivä"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenAlleTage": {
+  "de": "Räumzeiten (alle Tage)",
+  "t": "Hoitoajat (kaikki päivät)"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenMoFr": {
+  "de": "Räumzeiten Mo–Fr",
+  "t": "Hoitoajat ma–pe"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSa": {
+  "de": "Räumzeiten Sa",
+  "t": "Hoitoajat la"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSamstag": {
+  "de": "Räumzeiten Samstag",
+  "t": "Hoitoajat lauantaina"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSoFeiertag": {
+  "de": "Räumzeiten So/Feiertag",
+  "t": "Hoitoajat su/pyhäpäivä"
+ },
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSonnFeiertag": {
+  "de": "Räumzeiten Sonn-/Feiertag",
+  "t": "Hoitoajat sunnuntaina/pyhäpäivänä"
+ },
+ "wd.zeitenNeutral.pages.Properties.alleLiegenschaftenMitPflichtzeit": {
+  "de": "Alle Liegenschaften mit Räumzeiten und letztem Einsatz.",
+  "t": "Kaikki kiinteistöt hoitoaikoineen ja viimeisimpine käynteineen."
+ },
+ "wd.zeitenNeutral.pages.PropertyImport.pflichtzeitenWoInDer": {
+  "de": "Räumzeiten, wo in der Liste keine stehen",
+  "t": "Hoitoajat, kun luettelossa ei ole niitä"
  }
 }
