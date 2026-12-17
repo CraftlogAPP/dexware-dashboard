@@ -6,7 +6,7 @@
 //   [Wörterbuch] Formen nur, wo die Sprache sie braucht, nur zu eigenem Grundtext, gleiche Platzhalter; Englisch ohne Formen
 //   [Endungen]   deutsche Endungs-Platzhalter („Foto{{w}}“, „Warnung{{w}}“) durch ganze Wörter ersetzt — Deutsch gleich
 //   node tests/i18n-mehrzahl.test.mjs
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -80,7 +80,8 @@ console.log('\n[Kern] Form je Sprache');
 // ---------------------------------------------------------------------------------------------------------------- [Umbau]
 console.log('\n[Umbau] Zählwert an jedem Mehrzahl-Zweig');
 {
-  const dateien = MANIFEST.dateien;
+  // dazu neue Dateien mit Grund + Test, die $t benutzen (z. B. aussendienst/tourTexte.ts) — wie tools/i18n/umbau.mjs
+  const dateien = [...MANIFEST.dateien, ...(MANIFEST.neu ?? []).filter((k) => k.grund && k.pruefung && existsSync(path.join(W, k.datei))).map((k) => k.datei)];
   const nochOffen = [];
   const gefunden = new Set();
   let stellen = 0;

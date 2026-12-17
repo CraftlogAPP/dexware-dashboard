@@ -1,12 +1,6 @@
 {
   "_zweck": "Texte, die NICHT übersetzt werden dürfen (je Datei): gespeichert und wieder gelesen, mit Daten verglichen, Datei-Formate. Geprüft 16.12.2026.",
   "dateien": {
-    "src/winterdex/aussendienst/tour/strassenTour.ts": {
-      "technisch": [
-        "neu {{padStart}}.{{padStart2}}."
-      ],
-      "_warum": "Teil des gespeicherten Tour-Namens; neueTourName() erkennt den alten Zusatz nur an „(neu …)“"
-    },
     "src/components/TeamPage.tsx": {
       "technisch": [
         "Prüfer"

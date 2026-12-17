@@ -13,19 +13,6 @@
       ],
       "_warum": "Kachel „0 von 2 vor Ort per GPS bestätigt“ (Auf einen Blick, andere Sprachen)"
     },
-    "src/winterdex/aussendienst/tour/strassenTour.ts": {
-      "uebersetzen": [
-        {
-          "text": "gefahren",
-          "in": [
-            "STATUS_TEXT"
-          ]
-        },
-        ", {{x}} von {{x}}",
-        "{{x}} von {{x}}{{x}}"
-      ],
-      "_warum": "Status-Wort der Straßen-Tour (Anzeige STATUS_TEXT.gefahren) — der Status-Wert „gefahren“ selbst (Vergleiche, Prüf-Liste) bleibt; Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch („3 von 12 Straßen“)"
-    },
     "src/components/ErsteSchritte.tsx": {
       "uebersetzen": [
         "{{x}} anlegen",

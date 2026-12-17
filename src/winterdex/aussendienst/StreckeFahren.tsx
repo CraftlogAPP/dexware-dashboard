@@ -59,6 +59,7 @@ import {
   type TourMarke,
   type TourRechner,
 } from './tour/strassenTour';
+import './tourTexte';
 import { $t, $tj, $tDe, $gebiet } from '../../i18n/index.ts';
 import '../../i18n/de/wd-aussendienst.ts';
 

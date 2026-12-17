@@ -434,21 +434,6 @@
       ]
     },
     {
-      "datei": "src/winterdex/aussendienst/tour/strassenTour.ts",
-      "grund": "A3 Tour-Notiz wird gespeichert (route_run.notes) → ganz Deutsch, auch Status-Wörter und „Straßen“ (Grundsatz Phase 1)",
-      "test": "tests/i18n-hand.test.mjs [A]",
-      "ersetzen": [
-        [
-          "export function tourNotizKurz(e: readonly TourEintrag[]): string {",
-          "export function tourNotizKurz(e: readonly TourEintrag[]): string {\n  return deutsch(() => tourNotizKurzDe(e));\n}\nfunction tourNotizKurzDe(e: readonly TourEintrag[]): string {"
-        ],
-        [
-          "import { CORRIDOR_M, coverage, distM, flatTrack, type LatLng, pathLengthM, samplePath, simplify, type Track, type TrackPoint } from './geo';",
-          "import { deutsch } from '../../../i18n/index.ts';\nimport { CORRIDOR_M, coverage, distM, flatTrack, type LatLng, pathLengthM, samplePath, simplify, type Track, type TrackPoint } from './geo';"
-        ]
-      ]
-    },
-    {
       "datei": "src/winterdex/report.ts",
       "grund": "22 „Auf einen Blick“ in anderen Sprachen: dieselbe Zeile mit denselben Zahlen und übersetzten Texten (wie die App pdf/report.ts blickHtml); Deutsch weiter über die zeichengleiche Kopie aufEinenBlick.ts",
       "test": "tests/i18n-bericht.test.mjs",
@@ -2151,6 +2136,43 @@
         [
           "\n      <tr><td>Handys mit Benachrichtigung</td>",
           "\n      ` : ''}<tr><td>Handys mit Benachrichtigung</td>"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/einsatz/backend.ts",
+      "grund": "Tour-Kopien 1:1 wie die App (17.12.): die Text-Tabellen setzt aussendienst/tourTexte.ts aus dem Wörterbuch des Dashboards (wie die App mit i18n/kopien/*.ts); A3 Tour-Notiz wird gespeichert (route_run.notes) → ganz Deutsch, auch Status-Wörter und „Straßen“ (Grundsatz Phase 1) — der deutsch(…)-Rahmen sitzt jetzt beim Speichern wie in der App (data/routes.ts deutschFuerSpeicher)",
+      "test": "tests/browser-touren.test.mjs [Texte] · tests/i18n-hand.test.mjs [A]",
+      "ersetzen": [
+        [
+          "import { tourNotizKurz, type TourEintrag } from '../aussendienst/tour/strassenTour';\n",
+          "import { tourNotizKurz, type TourEintrag } from '../aussendienst/tour/strassenTour';\nimport { deutsch } from '../../i18n/index.ts';\n"
+        ],
+        [
+          "        const kurz = tourNotizKurz(row.abschnitte ?? []);",
+          "        const kurz = deutsch(() => tourNotizKurz(row.abschnitte ?? []));"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/aussendienst/StreckeFahren.tsx",
+      "grund": "Tour-Kopien 1:1 wie die App (17.12.): die Text-Tabellen setzt aussendienst/tourTexte.ts aus dem Wörterbuch des Dashboards (wie die App mit i18n/kopien/*.ts); hier geladen, weil die Fahr-Ansicht die Texte der Kopie zeigt",
+      "test": "tests/browser-touren.test.mjs [Texte] · tests/i18n-hand.test.mjs [A]",
+      "ersetzen": [
+        [
+          "} from './tour/strassenTour';\n",
+          "} from './tour/strassenTour';\nimport './tourTexte';\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/TourEditor.tsx",
+      "grund": "Tour-Kopien 1:1 wie die App (17.12.): die Text-Tabellen setzt aussendienst/tourTexte.ts aus dem Wörterbuch des Dashboards (wie die App mit i18n/kopien/*.ts); hier geladen, weil der Tour-Editor tourStrassenGrenzeText() der Kopie zeigt",
+      "test": "tests/browser-touren.test.mjs [Texte] · tests/i18n-hand.test.mjs [A]",
+      "ersetzen": [
+        [
+          "import { TOUR_GRATIS_MAX_STRASSEN, tourStrassenGrenzeText } from '../aussendienst/tour/tourGratis';\n",
+          "import { TOUR_GRATIS_MAX_STRASSEN, tourStrassenGrenzeText } from '../aussendienst/tour/tourGratis';\nimport '../aussendienst/tourTexte';\n"
         ]
       ]
     }

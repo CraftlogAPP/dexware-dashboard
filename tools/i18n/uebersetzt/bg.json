@@ -4910,20 +4910,6 @@
   "de": "{{w}} – {{wer}} seit {{uhr}} Uhr{{strassen}}",
   "t": "{{w}} – {{wer}} от {{uhr}} ч.{{strassen}}"
  },
- "wd.aussendienst.tour.strassenTour.strasse3": {
-  "de": "Straße",
-  "t": "улица",
-  "vorrang": true
- },
- "wd.aussendienst.tour.strassenTour.strassen2": {
-  "de": "Straßen",
-  "t": "улици",
-  "vorrang": true
- },
- "wd.aussendienst.tour.strassenTour.strassenTourVonGefahren": {
-  "de": "Straßen-Tour: {{g}} von {{strassenWort}} gefahren{{w}}.",
-  "t": "Маршрут по улици: изминати {{g}} от {{strassenWort}}{{w}}."
- },
  "wd.aussendienst.tour.strassenTour.t1Strasse": {
   "de": "1 Straße",
   "t": "1 улица"
@@ -4932,21 +4918,9 @@
   "de": "1 zusätzliche Straße",
   "t": "1 допълнителна улица"
  },
- "wd.aussendienst.tour.strassenTour.von": {
-  "de": "{{gefahren}} von {{strassenWort}} · {{toLocaleString}} %",
-  "t": "{{gefahren}} от {{strassenWort}} · {{toLocaleString}}%"
- },
- "wd.aussendienst.tour.strassenTour.von2": {
-  "de": ", {{fertig}} von {{strassenWort}}",
-  "t": ", {{fertig}} от {{strassenWort}}"
- },
  "wd.aussendienst.tour.strassenTour.von3": {
   "de": "{{g}} von {{strassenWort}}{{w}}",
   "t": "{{g}} от {{strassenWort}}{{w}}"
- },
- "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse2": {
-  "de": "Zusätzliche Straße",
-  "t": "Допълнителна улица"
  },
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrassen": {
   "de": "{{length}} zusätzliche Straßen",

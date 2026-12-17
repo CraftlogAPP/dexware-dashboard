@@ -5022,10 +5022,6 @@
   "de": "{{w}} – {{wer}} seit {{uhr}} Uhr{{strassen}}",
   "t": "{{w}} – {{wer}} depuis {{uhr}}{{strassen}}"
  },
- "wd.aussendienst.tour.strassenTour.strassenTourVonGefahren": {
-  "de": "Straßen-Tour: {{g}} von {{strassenWort}} gefahren{{w}}.",
-  "t": "Tournée de rues : {{g}} sur {{strassenWort}} parcourues{{w}}."
- },
  "wd.aussendienst.tour.strassenTour.t1Strasse": {
   "de": "1 Straße",
   "t": "1 rue"
@@ -5034,21 +5030,9 @@
   "de": "1 zusätzliche Straße",
   "t": "1 rue supplémentaire"
  },
- "wd.aussendienst.tour.strassenTour.von": {
-  "de": "{{gefahren}} von {{strassenWort}} · {{toLocaleString}} %",
-  "t": "{{gefahren}} sur {{strassenWort}} · {{toLocaleString}} %"
- },
- "wd.aussendienst.tour.strassenTour.von2": {
-  "de": ", {{fertig}} von {{strassenWort}}",
-  "t": ", {{fertig}} sur {{strassenWort}}"
- },
  "wd.aussendienst.tour.strassenTour.von3": {
   "de": "{{g}} von {{strassenWort}}{{w}}",
   "t": "{{g}} sur {{strassenWort}}{{w}}"
- },
- "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse2": {
-  "de": "Zusätzliche Straße",
-  "t": "Rue supplémentaire"
  },
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrassen": {
   "de": "{{length}} zusätzliche Straßen",

@@ -235,6 +235,7 @@ console.log('\n[A] Gespeicherte Werte immer Deutsch');
   const SE = await web('src/winterdex/einsatz/send.ts');
   const T = await web('src/winterdex/types.ts');
   const ST = await web('src/winterdex/aussendienst/tour/strassenTour.ts');
+  await web('src/winterdex/aussendienst/tourTexte.ts'); // setzt die Text-Tabellen der Tour-Kopie je Sprache (wie die Fahr-Ansicht)
   const S2 = await web('src/winterdex/strassenTour.ts');
   const eintraege = [{ art: 'strasse', name: 'Schulgasse', status: 'offen' }, { art: 'strasse', name: 'Hauptstraße', status: 'gefahren' }, { art: 'strasse', name: 'Kirchweg', status: 'teilweise' }];
   const werte = () =>
@@ -242,7 +243,8 @@ console.log('\n[A] Gespeicherte Werte immer Deutsch');
       foto1: SE.missingPhotoNote(null, 1),
       foto3: SE.missingPhotoNote('Notiz', 3),
       ausf: T.ausfuehrungNotiz('hand'),
-      tour: ST.tourNotizKurz(eintraege),
+      // gespeichert wird die Tour-Notiz in deutsch(…) (einsatz/backend.ts, wie die App data/routes.ts deutschFuerSpeicher)
+      tour: K.deutsch(() => ST.tourNotizKurz(eintraege)),
       ersatz: S2.leseAbschnitte([{ von: 0, bis: 2 }, { von: 2, bis: 4, name: 'Ring' }], 10),
       tourName: ST.TOUR_NAME_ERSATZ,
     });
@@ -252,6 +254,7 @@ console.log('\n[A] Gespeicherte Werte immer Deutsch');
   check('Deutsch wie bisher', de.foto1 === '[Hinweis: 1 Foto war auf dem Gerät nicht mehr lesbar und fehlt im Nachweis.]' && de.foto3.endsWith('\n[Hinweis: 3 Fotos waren auf dem Gerät nicht mehr lesbar und fehlt im Nachweis.]') && de.tour.startsWith('Straßen-Tour: 1 von 3 Straßen gefahren; Schulgasse (nicht gefahren), Kirchweg (teilweise gefahren)') && de.ersatz[0].name === 'Straße 1' && de.ersatz[1].name === 'Ring' && de.tourName === 'Neue Straßen-Tour' && de.ausf.startsWith('[Ausführung: '), de);
   const anders = Object.entries(r).filter(([, v]) => v !== r.de).map(([s, v]) => `${s}: ${v.slice(0, 200)}`);
   check(`in ${SPRACHEN.length} anderen Oberflächen-Sprachen genau dieselben gespeicherten Werte`, anders.length === 0, anders);
+  check('einsatz/backend.ts speichert die Tour-Notiz in deutsch(…)', /const kurz = deutsch\(\(\) => tourNotizKurz\(row\.abschnitte \?\? \[\]\)\);/.test(lies('src/winterdex/einsatz/backend.ts')));
   auf('en');
   check('… (Gegenprobe: die Anzeige derselben Status-Wörter ist in Englisch übersetzt)', ST.STATUS_TEXT.offen !== 'nicht gefahren' && ST.STATUS_TEXT.gefahren !== 'gefahren', ST.STATUS_TEXT);
   auf('de');

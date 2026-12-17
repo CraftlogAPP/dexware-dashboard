@@ -7,9 +7,6 @@
  * Nach dem Ende von Pro bleiben Touren mit mehr Straßen fahrbar und bearbeitbar (umbenennen, neu aufnehmen mit gleich
  * vielen Straßen) — welche Tour aktiv bleibt, regelt wie bisher die Gratis-Auswahl (1 aktive Tour, lib/gratisGate).
  */
-import { $t } from '../../../i18n/index.ts';
-import '../../../i18n/de/wd-aussendienst.ts';
-
 export const TOUR_GRATIS_MAX_STRASSEN: number | null = 3;
 
 /**
@@ -34,4 +31,17 @@ export const tourStrassenGesperrt = (p: { pro: boolean | null; anzahl: number; o
   return p.pro === false && g != null && !p.offen && p.anzahl >= g;
 };
 
-export const tourStrassenGrenzeText = (max: number) => $t('wd.aussendienst.tour.tourGratis.gratisBisZuStrassen', { max });
+/**
+ * Anzeige-Texte (Mehrsprachigkeit 16.12.2026): Standard = Deutsch wie bisher — die Büro-Ansicht übernimmt die Datei 1:1.
+ * Die App setzt andere Sprachen mit setzeTourGratisTexte() (src/i18n/kopien/tourGratis.ts). Keine Importe hier.
+ */
+export const TOUR_GRATIS_TEXTE = {
+  grenze: (max: number) => `Gratis: bis zu ${max} Straßen je Tour. Mit Pro beliebig viele.`, // i18n-ok: Standardtext der Büro-Kopie (App: i18n/kopien/tourGratis.ts)
+};
+
+/** Texte setzen (App: Sprache gewechselt) — nur die genannten, der Rest bleibt */
+export function setzeTourGratisTexte(teil: Partial<typeof TOUR_GRATIS_TEXTE>): void {
+  Object.assign(TOUR_GRATIS_TEXTE, teil);
+}
+
+export const tourStrassenGrenzeText = (max: number) => TOUR_GRATIS_TEXTE.grenze(max);

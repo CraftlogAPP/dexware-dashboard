@@ -17,6 +17,7 @@ import { fetchRoute, fetchRoutes, fmtDistance, type Route } from '../routes';
 import { FREE_ROUTES, PRO_HOW, istGratisGrenze, orgProStand } from '../pro';
 import { TOUR_NAME_MAX, strassenWort } from '../strassenTour';
 import { TOUR_GRATIS_MAX_STRASSEN, tourStrassenGrenzeText } from '../aussendienst/tour/tourGratis';
+import '../aussendienst/tourTexte';
 import { NETZ_MAX_ZELLEN, NetzLader, abstandM, glatt, nameVorschlag, zelleVon, zellenInBox, zellenUm, type Fang, type LL } from '../tourEditor/strassenNetz';
 import {
   STRASSE_MIN_M,

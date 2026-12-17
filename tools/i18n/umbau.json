@@ -14,6 +14,18 @@
       "grund": "zeichengleich mit der App (mobile/src/lib/monatsRueckblick.ts); App-Fassung mit Text-Tabelle übernommen 17.12. — Texte setzt rueckblickDaten.ts (Handänderung)"
     },
     {
+      "datei": "src/winterdex/aussendienst/tour/strassenTour.ts",
+      "grund": "zeichengleich mit der App (mobile/src/lib/strassenTour.ts, App 270c88c) mit Text-Tabelle — Texte setzt aussendienst/tourTexte.ts aus dem Wörterbuch"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/geo.ts",
+      "grund": "zeichengleich mit der App (mobile/src/lib/geo.ts, App 270c88c) mit Text-Tabelle — Texte setzt aussendienst/tourTexte.ts aus dem Wörterbuch"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/tourGratis.ts",
+      "grund": "zeichengleich mit der App (mobile/src/lib/tourGratis.ts, App 270c88c) mit Text-Tabelle — Texte setzt aussendienst/tourTexte.ts aus dem Wörterbuch"
+    },
+    {
       "datei": "src/winterdex/einsatz/demo.tsx",
       "grund": "Beispiel-Daten"
     },
@@ -101,9 +113,6 @@
     "src/winterdex/aussendienst/Strecken.tsx",
     "src/winterdex/aussendienst/geo.ts",
     "src/winterdex/aussendienst/runStore.ts",
-    "src/winterdex/aussendienst/tour/geo.ts",
-    "src/winterdex/aussendienst/tour/strassenTour.ts",
-    "src/winterdex/aussendienst/tour/tourGratis.ts",
     "src/winterdex/dialogs.tsx",
     "src/winterdex/einsatz/amount.ts",
     "src/winterdex/einsatz/backend.ts",
@@ -176,7 +185,7 @@
   "teile": {
     "rahmen": 767,
     "wd": 1724,
-    "wd-aussendienst": 439,
+    "wd-aussendienst": 431,
     "wd-einsatz": 13,
     "wd-pages": 720,
     "wd-tourEditor": 9
@@ -322,6 +331,26 @@
       "datei": "src/winterdex/monatsRueckblick.ts",
       "quelle": "WinterDex mobile/src/lib/monatsRueckblick.ts (feat/international 89b564f, Text-Tabelle RbTexte + setzeMonatsRueckblickTexte)",
       "pruefung": "tests/i18n-hand.test.mjs [Rueckblick]: Fingerabdruck + byte-gleich mit der App (WINTERDEX_MOBILE); Deutsch Zeichen für Zeichen wie die alte Kopie"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/strassenTour.ts",
+      "quelle": "WinterDex mobile/src/lib/strassenTour.ts (feat/international 270c88c, Text-Tabelle STRASSEN_TOUR_TEXTE + setzeStrassenTourTexte)",
+      "pruefung": "tests/browser-touren.test.mjs [1]: Fingerabdruck + byte-gleich mit der App (WINTERDEX_MOBILE, im Release Pflicht); Deutsch Zeichen für Zeichen wie die alte Kopie: tests/browser-touren.test.mjs [Texte]"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/geo.ts",
+      "quelle": "WinterDex mobile/src/lib/geo.ts (feat/international 270c88c, Formate GeoTexte + setzeGeoTexte)",
+      "pruefung": "tests/browser-touren.test.mjs [1]: Fingerabdruck + byte-gleich mit der App (WINTERDEX_MOBILE, im Release Pflicht); Deutsch Zeichen für Zeichen wie die alte Kopie: tests/browser-touren.test.mjs [Texte]"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/tourGratis.ts",
+      "quelle": "WinterDex mobile/src/lib/tourGratis.ts (feat/international 270c88c, TOUR_GRATIS_TEXTE + setzeTourGratisTexte)",
+      "pruefung": "tests/browser-touren.test.mjs [1]: Fingerabdruck + byte-gleich mit der App (WINTERDEX_MOBILE, im Release Pflicht); Deutsch Zeichen für Zeichen wie die alte Kopie: tests/browser-touren.test.mjs [Texte]"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/tourVorlagen.ts",
+      "quelle": "WinterDex mobile/src/i18n/kopien/tourVorlagen.ts (feat/international 270c88c, erzeugt aus den Wörterbüchern der App: Vorlagen der Platzhalter-Namen aller Sprachen)",
+      "pruefung": "tests/browser-touren.test.mjs [1]: Fingerabdruck + byte-gleich mit der App (WINTERDEX_MOBILE)"
     }
   ],
   "mehrzahl": [
@@ -434,6 +463,11 @@
       "datei": "src/winterdex/wetterFaehig.ts",
       "grund": "Wetter-Funktionen nur DE/AT/CH, Dexware-Pakete nur DE/AT/CH/LI — dieselbe Regel wie die App (mobile/src/lib/wetterFaehig.ts + appRecht/lib/laender.ts faehig), ohne die großen Ländergrenzen ins Hauptpaket zu laden; nur über Handänderungen (B1) erreichbar, DE/AT/CH und Betriebe ohne Land wie bisher",
       "pruefung": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan]"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tourTexte.ts",
+      "grund": "Setzt die Text-Tabellen der Tour-Kopien (tour/strassenTour.ts, geo.ts, tourGratis.ts) aus dem Wörterbuch des Dashboards, wie die App mit i18n/kopien/*.ts; Deutsch = Standard der Kopien; gespeicherte Werte (Ersatznamen, „(neu …)“, Tour-Notiz) bleiben deutsch. Geladen über StreckeFahren.tsx und TourEditor.tsx (Handänderungen)",
+      "pruefung": "tests/browser-touren.test.mjs [Texte]"
     }
   ]
 }

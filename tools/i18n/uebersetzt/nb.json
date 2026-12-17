@@ -4900,10 +4900,6 @@
   "de": "{{w}} – {{wer}} seit {{uhr}} Uhr{{strassen}}",
   "t": "{{w}} – {{wer}} siden kl. {{uhr}}{{strassen}}"
  },
- "wd.aussendienst.tour.strassenTour.strassenTourVonGefahren": {
-  "de": "Straßen-Tour: {{g}} von {{strassenWort}} gefahren{{w}}.",
-  "t": "Veirute: {{g}} av {{strassenWort}} kjørt{{w}}."
- },
  "wd.aussendienst.tour.strassenTour.t1Strasse": {
   "de": "1 Straße",
   "t": "1 vei"
@@ -4912,21 +4908,9 @@
   "de": "1 zusätzliche Straße",
   "t": "1 ekstra vei"
  },
- "wd.aussendienst.tour.strassenTour.von": {
-  "de": "{{gefahren}} von {{strassenWort}} · {{toLocaleString}} %",
-  "t": "{{gefahren}} av {{strassenWort}} · {{toLocaleString}} %"
- },
- "wd.aussendienst.tour.strassenTour.von2": {
-  "de": ", {{fertig}} von {{strassenWort}}",
-  "t": ", {{fertig}} av {{strassenWort}}"
- },
  "wd.aussendienst.tour.strassenTour.von3": {
   "de": "{{g}} von {{strassenWort}}{{w}}",
   "t": "{{g}} av {{strassenWort}}{{w}}"
- },
- "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse2": {
-  "de": "Zusätzliche Straße",
-  "t": "Ekstra vei"
  },
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrassen": {
   "de": "{{length}} zusätzliche Straßen",

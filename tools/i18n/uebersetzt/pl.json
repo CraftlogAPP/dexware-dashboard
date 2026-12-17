@@ -5108,20 +5108,6 @@
   "de": "{{w}} – {{wer}} seit {{uhr}} Uhr{{strassen}}",
   "t": "{{w}} – {{wer}} od {{uhr}}{{strassen}}"
  },
- "wd.aussendienst.tour.strassenTour.strasse3": {
-  "de": "Straße",
-  "t": "ulica",
-  "vorrang": true
- },
- "wd.aussendienst.tour.strassenTour.strassen2": {
-  "de": "Straßen",
-  "t": "ulic",
-  "vorrang": true
- },
- "wd.aussendienst.tour.strassenTour.strassenTourVonGefahren": {
-  "de": "Straßen-Tour: {{g}} von {{strassenWort}} gefahren{{w}}.",
-  "t": "Trasa uliczna: przejechano {{g}} z {{strassenWort}}{{w}}."
- },
  "wd.aussendienst.tour.strassenTour.t1Strasse": {
   "de": "1 Straße",
   "t": "1 ulica"
@@ -5130,21 +5116,9 @@
   "de": "1 zusätzliche Straße",
   "t": "1 dodatkowa ulica"
  },
- "wd.aussendienst.tour.strassenTour.von": {
-  "de": "{{gefahren}} von {{strassenWort}} · {{toLocaleString}} %",
-  "t": "{{gefahren}} z {{strassenWort}} · {{toLocaleString}} %"
- },
- "wd.aussendienst.tour.strassenTour.von2": {
-  "de": ", {{fertig}} von {{strassenWort}}",
-  "t": ", {{fertig}} z {{strassenWort}}"
- },
  "wd.aussendienst.tour.strassenTour.von3": {
   "de": "{{g}} von {{strassenWort}}{{w}}",
   "t": "{{g}} z {{strassenWort}}{{w}}"
- },
- "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse2": {
-  "de": "Zusätzliche Straße",
-  "t": "Dodatkowa ulica"
  },
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrassen": {
   "de": "{{length}} zusätzliche Straßen",

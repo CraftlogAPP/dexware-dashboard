@@ -9,7 +9,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { WURZEL, importeEinfuegen, mehrzahlMarkieren, namensraum, teilVon, ts, umbauen } from './lib.mjs';
+import { WURZEL, deutschLaden, importeEinfuegen, mehrzahlMarkieren, namensraum, teilVon, ts, umbauen } from './lib.mjs';
 import { handAnwenden, handDateien, handLaden } from './hand.mjs';
 
 const HIER = path.join(WURZEL, 'tools', 'i18n');
@@ -173,6 +173,36 @@ if (liste) {
   console.log('Formen:', JSON.stringify(art));
   writeFileSync(path.join(HIER, '.liste.json'), JSON.stringify(alleFaelle, null, 1));
   process.exit(0);
+}
+
+// --- Neue Dateien mit Grund + Test (umbau.json „neu“), die Texte über $t('…') benutzen — z. B. aussendienst/tourTexte.ts setzt
+// die Text-Tabellen der Tour-Kopien (App-Kopien bleiben ungebaut, „ausgenommen“). Ihre Schlüssel entstehen hier nicht aus dem
+// Ausgangsstand: sie bleiben mit dem Wortlaut des bisherigen deutschen Wörterbuchs im Teil der Datei; Zählwerte '#' → „mehrzahl“.
+{
+  const ordnerDe = path.join(WURZEL, 'src', 'i18n', 'de');
+  const bisher = deutschLaden(readdirSync(ordnerDe).filter((f) => f.endsWith('.ts')).map((f) => path.join(ordnerDe, f)));
+  const erzeugt = new Set([...teile.values()].flat().map((e) => e.key));
+  for (const k of manifest.neu ?? []) {
+    if (!k.grund || !k.pruefung || !existsSync(abs(k.datei))) continue;
+    const text = readFileSync(abs(k.datei), 'utf8');
+    const sf = ts.createSourceFile(k.datei, text, ts.ScriptTarget.Latest, true, /x$/.test(k.datei) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    const lauf = (n) => {
+      if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && ['$t', '$tj', '$tDe'].includes(n.expression.text) && n.arguments[0] && ts.isStringLiteral(n.arguments[0])) {
+        const key = n.arguments[0].text;
+        if (!erzeugt.has(key)) {
+          if (bisher[key] === undefined) throw new Error(`${k.datei}: Schlüssel ${key} steht in keinem deutschen Wörterbuch`);
+          const teil = teilVon(k.datei);
+          if (!teile.has(teil)) teile.set(teil, []);
+          teile.get(teil).push({ key, de: bisher[key], datei: k.datei });
+          erzeugt.add(key);
+        }
+        const p = n.arguments[1];
+        if (p && ts.isObjectLiteralExpression(p) && p.properties.some((x) => x.name?.getText(sf) === "'#'")) mehrzahl.push({ key, datei: k.datei });
+      }
+      ts.forEachChild(n, lauf);
+    };
+    lauf(sf);
+  }
 }
 
 // --- deutsche Teile schreiben

@@ -4913,10 +4913,6 @@
   "de": "{{w}} – {{wer}} seit {{uhr}} Uhr{{strassen}}",
   "t": "{{w}} – {{wer}} klo {{uhr}} alkaen{{strassen}}"
  },
- "wd.aussendienst.tour.strassenTour.strassenTourVonGefahren": {
-  "de": "Straßen-Tour: {{g}} von {{strassenWort}} gefahren{{w}}.",
-  "t": "Katureitti: {{g}} / {{strassenWort}} ajettu{{w}}."
- },
  "wd.aussendienst.tour.strassenTour.t1Strasse": {
   "de": "1 Straße",
   "t": "1 katu"
@@ -4925,21 +4921,9 @@
   "de": "1 zusätzliche Straße",
   "t": "1 lisäkatu"
  },
- "wd.aussendienst.tour.strassenTour.von": {
-  "de": "{{gefahren}} von {{strassenWort}} · {{toLocaleString}} %",
-  "t": "{{gefahren}} / {{strassenWort}} · {{toLocaleString}} %"
- },
- "wd.aussendienst.tour.strassenTour.von2": {
-  "de": ", {{fertig}} von {{strassenWort}}",
-  "t": ", {{fertig}} / {{strassenWort}}"
- },
  "wd.aussendienst.tour.strassenTour.von3": {
   "de": "{{g}} von {{strassenWort}}{{w}}",
   "t": "{{g}} / {{strassenWort}}{{w}}"
- },
- "wd.aussendienst.tour.strassenTour.zusaetzlicheStrasse2": {
-  "de": "Zusätzliche Straße",
-  "t": "Lisäkatu"
  },
  "wd.aussendienst.tour.strassenTour.zusaetzlicheStrassen": {
   "de": "{{length}} zusätzliche Straßen",

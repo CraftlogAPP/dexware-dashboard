@@ -79,6 +79,9 @@ console.log(`\n[1] Rückbau = Ausgangsstand ${manifest.basis.slice(0, 7)} (${man
     else gleich++;
   }
   check(`${gleich} von ${PRUEF.length} Dateien nach Rückbau gleich dem Ausgangsstand`, falsch.length === 0, '\n    ' + falsch.slice(0, 5).join('\n    '));
+  // Texte, die nur eine neue Datei benutzt (umbau.json „neu“ mit Grund + Test — z. B. aussendienst/tourTexte.ts, setzt die
+  // Text-Tabellen der Tour-Kopien), zählen auch als benutzt
+  for (const k of manifest.neu ?? []) if (k.grund && k.pruefung && existsInWork(k.datei)) for (const m of lies(k.datei).matchAll(/\$t(?:j|De)?\('([^']+)'/g)) benutzt.add(m[1]);
   const unbenutzt = Object.keys(DE).filter((k) => !benutzt.has(k));
   check(`jeder deutsche Text wird benutzt (${benutzt.size})`, unbenutzt.length === 0, unbenutzt.slice(0, 8));
   // nicht umgebaute Dateien sind unverändert (außer dem Kern selbst und den Wörterbüchern)

@@ -13,15 +13,6 @@
       ],
       "_warum": "A2 Notiz am Einsatz (operation.notes); die Anzeige-Bezeichnungen bleiben in der Sprache der Oberfläche"
     },
-    "src/winterdex/aussendienst/tour/strassenTour.ts": {
-      "speichern": [
-        "Neue Straßen-Tour",
-        "Straße {{w}}",
-        "Zusätzliche Straße {{w}}",
-        "Zusätzliche Straße"
-      ],
-      "_warum": "A3/A6/A8 Ersatznamen → route_run.abschnitte (Server-Prüfcode), Tour-Name; platzhalterName/neueTourName erkennen nur Deutsch"
-    },
     "src/winterdex/strassenTour.ts": {
       "speichern": [
         "Straße {{w}}",
