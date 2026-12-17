@@ -39,6 +39,8 @@ const check = (name, cond, extra = '') => {
   console.log(`${cond ? '  ok  ' : 'FEHLER'}  ${name}${cond || !extra ? '' : '  → ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1200)}`);
 };
 const web = (f) => import(pathToFileURL(path.join(W, f)).href);
+/** Quelltext mit LF (frischer Checkout mit core.autocrlf=true hat CRLF — die Prüfungen unten arbeiten mit \n) */
+const quelle = (f) => readFileSync(path.join(W, f), 'utf8').replace(/\r\n/g, '\n');
 const I18N = path.join(W, 'src/i18n');
 const teile = readdirSync(path.join(I18N, 'de')).filter((f) => f.endsWith('.ts')).map((f) => f.replace(/\.ts$/, ''));
 const json = (s) => Object.assign({}, ...teile.map((t) => { try { return JSON.parse(readFileSync(path.join(I18N, s, `${t}.json`), 'utf8')); } catch { return {}; } }));
@@ -112,7 +114,7 @@ console.log('\n[2] Wörterbücher');
   check('neutral ≠ Original in jeder Sprache', gleich.length === 0, gleich);
   check('neutral ohne Pflicht-Wort der Sprache', pflicht.length === 0, pflicht);
   // die Zuordnung in zeitenNeutral.ts zeigt auf den neutralen Schlüssel desselben Namens
-  const src = readFileSync(path.join(W, 'src/winterdex/zeitenNeutral.ts'), 'utf8');
+  const src = quelle('src/winterdex/zeitenNeutral.ts');
   const falsch = ERSETZT.filter((k) => !src.includes(`'${k}': () => $t('${neutralVon(k)}')`));
   check('zeitenNeutral.ts: jeder Schlüssel → wd.zeitenNeutral.<derselbe Rest>', falsch.length === 0, falsch);
 }
@@ -184,14 +186,14 @@ console.log('\n[4] Laufzeit');
 // ---------------------------------------------------------------------------------------------------------------- [5]
 console.log('\n[5] Eingebaut');
 {
-  const area = readFileSync(path.join(W, 'src/winterdex/WinterdexArea.tsx'), 'utf8');
+  const area = quelle('src/winterdex/WinterdexArea.tsx');
   check('WinterdexArea.tsx: Import + zeitenFuerBetrieb(org?.land ?? null) beim Laden des Betriebs',
     area.includes("import { zeitenFuerBetrieb } from './zeitenNeutral';") && /function BerichtsspracheLaden\(\)[\s\S]*?zeitenFuerBetrieb\(org\?\.land \?\? null\);\n {2}return null;\n\}/.test(area));
   const hand = JSON.parse(readFileSync(path.join(W, 'tools/i18n/hand.json'), 'utf8')).aenderungen;
   check('Handänderung in tools/i18n/hand.json mit diesem Test', hand.some((a) => a.datei === 'src/winterdex/WinterdexArea.tsx' && a.test === 'tests/zeiten-neutral.test.mjs' && a.ersetzen.some(([, n]) => n.includes('zeitenFuerBetrieb(org?.land ?? null)'))));
   const umbau = JSON.parse(readFileSync(path.join(W, 'tools/i18n/umbau.json'), 'utf8'));
   check('zeitenNeutral.ts in umbau.json „neu“ (Grund + Prüfung)', umbau.neu.some((n) => n.datei === 'src/winterdex/zeitenNeutral.ts' && n.grund && n.pruefung === 'tests/zeiten-neutral.test.mjs'));
-  const kern = readFileSync(path.join(W, 'src/i18n/index.ts'), 'utf8');
+  const kern = quelle('src/i18n/index.ts');
   check('Übersetzungskern: Ersatz zuerst, Standard ohne Ersatz', /export function t\(key[^\n]*\n {2}const e = ersatz\?\.\[key\];\n {2}if \(e\) return e\(\);/.test(kern) && /let ersatz: [^\n]* = null;/.test(kern));
 }
 
@@ -284,7 +286,7 @@ console.log('\n[7] Rundweg: Vorlage/Export eines Betriebs außerhalb DE/AT/CH �
   const at = IO.TEMPLATE_HEADER[9];
   check('Vorlage (TEMPLATE_HEADER) folgt dem Ersatz: ohne Land „Pflichtzeiten Mo–Fr“ → FI „Räumzeiten Mo–Fr“ → AT wieder „Pflichtzeiten Mo–Fr“',
     vorher === 'Pflichtzeiten Mo–Fr' && fi === 'Räumzeiten Mo–Fr' && at === 'Pflichtzeiten Mo–Fr', [vorher, fi, at]);
-  const kern = readFileSync(path.join(W, 'src/i18n/index.ts'), 'utf8').replace(/\r\n/g, '\n');
+  const kern = quelle('src/i18n/index.ts');
   check('Übersetzungskern: textErsatzSetzen bildet die Modul-Texte nur bei einem Wechsel neu',
     /export function textErsatzSetzen\([^\n]*\n {2}if \(e === ersatz\) return;\n {2}ersatz = e;\n {2}modulTexteNeu\(\);\n\}/.test(kern));
   Z.zeitenFuerBetrieb(null);
