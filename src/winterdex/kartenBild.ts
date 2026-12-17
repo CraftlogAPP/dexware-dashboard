@@ -18,6 +18,7 @@ import { fmtUhr, glatteLinie, spurStuecke, startEndeLabels, type FahrtDaten, typ
 import { ergaenzteWege, type ErgaenzterWeg } from './lueckenWeg';
 import { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';
 import { $t, $modulText } from '../i18n/index.ts';
+import { usMasse, usMassstabAb } from '../lib/masse.ts';
 import '../i18n/de/wd.ts';
 
 /** f synchron in der Berichtssprache des Betriebs (ohne Betrieb: wie bisher) — Beschriftung der Kartenbilder */
@@ -536,7 +537,8 @@ function zeichne(f: Fenster, bilder: HTMLImageElement[], inhalt: Inhalt, rahmen:
   const latMitte = (Math.atan(Math.sinh(Math.PI * (1 - (2 * mitte) / (TILE * 2 ** f.z)))) * 180) / Math.PI;
   const mpp = meterProPx(latMitte, f.z);
   const nice = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].find((n) => n / mpp >= 60) ?? 20000;
-  const px = nice / mpp;
+  const us = usMasse() ? usMassstabAb(60 * mpp) : null;
+  const px = (us ? us.meter : nice) / mpp;
   ctx.font = '10px Arial, sans-serif';
   const q = KARTE_QUELLE;
   const qw = ctx.measureText(q).width + 8;
@@ -577,7 +579,7 @@ function zeichne(f: Fenster, bilder: HTMLImageElement[], inhalt: Inhalt, rahmen:
   ctx.stroke();
   ctx.fillStyle = '#233648';
   ctx.font = '11px Arial, sans-serif';
-  ctx.fillText(nice >= 1000 ? `${nice / 1000} km` : `${nice} m`, 14, f.h - 15);
+  ctx.fillText(us ? us.text : nice >= 1000 ? `${nice / 1000} km` : `${nice} m`, 14, f.h - 15);
   ctx.font = '700 12px Arial, sans-serif';
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
   ctx.fillRect(f.w - 24, 6, 18, 30);

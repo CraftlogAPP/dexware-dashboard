@@ -1,6 +1,7 @@
 // App-neutrale Formatierungs-Helfer (keine Domain-Imports).
 import { sprache } from '../i18n/index.ts';
 import { $t, $gebiet } from '../i18n/index.ts';
+import { laengeWert, usMasse } from './masse.ts';
 import '../i18n/de/rahmen.ts';
 
 /** 24-Stunden-Uhr fest auf Deutsch (wie bisher); andere Sprachen nach dem Gebietsschema (en-US: 12 h) */
@@ -69,7 +70,7 @@ export function gpsLabel(
   accuracy: number | null,
 ): string {
   if (lat == null || lng == null) return '—';
-  const acc = accuracy != null ? ` (±${Math.round(accuracy)} m)` : '';
+  const acc = accuracy != null ? (usMasse() ? ` (±${laengeWert(Math.round(accuracy))} ft)` : ` (±${Math.round(accuracy)} m)`) : '';
   return `${lat.toFixed(5)}, ${lng.toFixed(5)}${acc}`;
 }
 

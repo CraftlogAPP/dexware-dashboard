@@ -10,6 +10,7 @@ import { betriebsZone, zonenHinweis } from './nachweisZeit';
 import { WETTER_PDF_STYLE, wetterAnhangHtml, wetterZelleHtml, type WetterBeleg, type WetterInfo } from './wetterBeleg';
 import { aufEinenBlickHtml, blickZahlen, type BlickEinsatz } from './aufEinenBlick';
 import { sprache } from '../i18n/index.ts';
+import { laengeWert, usMasse } from '../lib/masse.ts';
 import {
   ACTION_LABELS,
   ausfuehrungText,
@@ -38,10 +39,10 @@ const mapLink = (lat: number, lng: number) =>
 function stamp(label: string, lat?: number | null, lng?: number | null, acc?: number | null, at?: string | null, dist?: number | null, mocked?: boolean | null, timeZone?: string): string {
   if (lat == null || lng == null) return `<div><b>${label}:</b> ${$t('wd.report.keinGps')}</div>`;
   const warn: string[] = [];
-  if (acc != null && acc > GPS_WEAK_M) warn.push($t('wd.report.ortungUngenauM', { round: Math.round(acc) }));
-  if (dist != null && dist > Math.max(100, (acc ?? 0) * 2)) warn.push($t('wd.report.mVomObjektEntfernt', { round: Math.round(dist) }));
+  if (acc != null && acc > GPS_WEAK_M) warn.push($t('wd.report.ortungUngenauM', { round: laengeWert(Math.round(acc)) }));
+  if (dist != null && dist > Math.max(100, (acc ?? 0) * 2)) warn.push($t('wd.report.mVomObjektEntfernt', { round: laengeWert(Math.round(dist)) }));
   if (mocked) warn.push($t('wd.report.fakeGpsGemeldetAndroid'));
-  return `<div><b>${label}</b>${at ? ` ${fmtTime(at, timeZone)}` : ''} · ${lat.toFixed(5)}, ${lng.toFixed(5)}${acc != null ? ` · ±${Math.round(acc)} m` : ''}${dist != null ? $t('wd.report.mVomObjekt', { round: Math.round(dist) }) : ''} · <a href="${mapLink(lat, lng)}">${$t('wd.report.karte')}</a></div>${warn.map((w) => `<div style="color:#B91C1C;font-weight:700">${$t('wd.report.achtung', { w })}</div>`).join('')}`;
+  return `<div><b>${label}</b>${at ? ` ${fmtTime(at, timeZone)}` : ''} · ${lat.toFixed(5)}, ${lng.toFixed(5)}${acc != null ? (usMasse() ? ` · ±${laengeWert(Math.round(acc))} ft` : ` · ±${Math.round(acc)} m`) : ''}${dist != null ? $t('wd.report.mVomObjekt', { round: laengeWert(Math.round(dist)) }) : ''} · <a href="${mapLink(lat, lng)}">${$t('wd.report.karte')}</a></div>${warn.map((w) => `<div style="color:#B91C1C;font-weight:700">${$t('wd.report.achtung', { w })}</div>`).join('')}`;
 }
 function gpsProofCell(op: OperationWithPhotos, timeZone?: string): string {
   if (op.lat == null && op.end_lat == null) return `<span style="color:#B91C1C;font-weight:700">${$t('wd.report.keinGpsStempel')}</span>`;
@@ -55,7 +56,7 @@ function gpsProofCell(op: OperationWithPhotos, timeZone?: string): string {
         : '');
 }
 const $PROOF_NOTE = () => `<p class="small" style="border:1.5px solid #AFC1D2;border-radius:8px;padding:8px 12px;page-break-inside:avoid">
-  <b>${$t('wd.report.gpsNachweisMitZeitstempel', { tag1: '</b>', GPS_WEAK_M })}
+  <b>${$t('wd.report.gpsNachweisMitZeitstempel', { tag1: '</b>', GPS_WEAK_M: laengeWert(GPS_WEAK_M) })}
   <br><b>${$t('wd.report.unabhaengigPruefenOhneAnmeldung', { tag1: '</b>', tag2: '<b>', PRUEF_SEITE, tag3: '</b>' })}</p>`;
 export let PROOF_NOTE = $PROOF_NOTE();
 $modulText(() => (PROOF_NOTE = $PROOF_NOTE()));

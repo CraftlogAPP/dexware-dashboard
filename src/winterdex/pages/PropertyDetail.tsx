@@ -15,6 +15,7 @@ import { KeinEinsatzKnopf } from '../KeinEinsatzKnopf';
 import { betriebsZone } from '../nachweisZeit';
 import { LOESCHEN_KNOPF, objektEntfernenWeb, objektLoeschenRpc } from '../objektLoeschen';
 import { $t, $tj } from '../../i18n/index.ts';
+import { laengeWert } from '../../lib/masse.ts';
 import '../../i18n/de/wd-pages.ts';
 
 interface Data {
@@ -247,7 +248,7 @@ function Standort({ property, owner, onSaved }: { property: Property; owner: boo
       if (acc > LOC_MAX_M) {
         return setMsg({
           tone: 'error',
-          text: $t('wd.pages.PropertyDetail.zuUngenauMKein', { acc }),
+          text: $t('wd.pages.PropertyDetail.zuUngenauMKein', { acc: laengeWert(acc) }),
         });
       }
       setFound({ lat: best.coords.latitude, lng: best.coords.longitude, acc });
@@ -255,7 +256,7 @@ function Standort({ property, owner, onSaved }: { property: Property; owner: boo
     const id = navigator.geolocation.watchPosition(
       (pos) => {
         if (!best || pos.coords.accuracy < best.coords.accuracy) best = pos;
-        setBusy($t('wd.pages.PropertyDetail.ortungLaeuftM', { round: Math.round(best.coords.accuracy) }));
+        setBusy($t('wd.pages.PropertyDetail.ortungLaeuftM', { round: laengeWert(Math.round(best.coords.accuracy)) }));
         if (best.coords.accuracy <= 10) finish();
       },
       (err) => {
@@ -278,7 +279,7 @@ function Standort({ property, owner, onSaved }: { property: Property; owner: boo
     try {
       await savePropertyLocation(client, property, found.lat, found.lng);
       setFound(null);
-      setMsg({ tone: 'info', text: $t('wd.pages.PropertyDetail.standortUebernommenM', { acc: found.acc }) });
+      setMsg({ tone: 'info', text: $t('wd.pages.PropertyDetail.standortUebernommenM', { acc: laengeWert(found.acc) }) });
       onSaved();
     } catch (e) {
       setMsg({ tone: 'error', text: e instanceof Error ? e.message : String(e) });
@@ -308,7 +309,7 @@ function Standort({ property, owner, onSaved }: { property: Property; owner: boo
           {found ? (
             <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
               <span className="small">
-                {$tj('wd.pages.PropertyDetail.gefundenM', { toFixed: found.lat.toFixed(5), toFixed2: found.lng.toFixed(5), acc: found.acc })}
+                {$tj('wd.pages.PropertyDetail.gefundenM', { toFixed: found.lat.toFixed(5), toFixed2: found.lng.toFixed(5), acc: laengeWert(found.acc) })}
                 {found.acc > LOC_OK_M ? $t('wd.pages.PropertyDetail.eherUngenau') : ''}
               </span>
               <button className="btn small" disabled={!!busy} onClick={() => void take()}>

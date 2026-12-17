@@ -12,6 +12,7 @@ import { columnExists } from './api';
 import { glatteLinie } from './fahrtZeit';
 import { leseAbschnitte, leseNachweisAbschnitte, leseTourLaeufe, type TourAbschnitt, type TourEintrag, type TourLauf } from './strassenTour';
 import { $t, $gebiet, $modulText } from '../i18n/index.ts';
+import { usDistanz, usMasse, usMassstabAb } from '../lib/masse.ts';
 import '../i18n/de/wd.ts';
 
 export type LatLng = [number, number];
@@ -274,6 +275,7 @@ export async function cancelRun(sb: SupabaseClient, id: string, reason: string):
 
 export function fmtDistance(m: number | null | undefined): string {
   if (m == null || !Number.isFinite(m)) return '—';
+  if (usMasse()) return usDistanz(m);
   if (m < 1000) return `${Math.round(m)} m`;
   return `${(m / 1000).toLocaleString($gebiet('de-DE'), { maximumFractionDigits: 1 })} km`;
 }
@@ -418,6 +420,7 @@ export function buildSketch(
   const metersPerPx = 111195 / scale; // 1° Breite ≈ 111,2 km; Y-Achse nutzt `scale` direkt
   const target = (w / 4) * metersPerPx;
   const nice = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000].find((n) => n >= target * 0.6) ?? 10000;
+  const us = usMasse() ? usMassstabAb(target * 0.6) : null;
 
   const firstSeg = track.find((s) => s.length);
   const lastSeg = [...track].reverse().find((s) => s.length);
@@ -468,7 +471,7 @@ export function buildSketch(
     missed: missed.filter((s) => s.length >= 2).map(line),
     start,
     end,
-    scale: { px: nice / metersPerPx, label: nice >= 1000 ? `${nice / 1000} km` : `${nice} m`, x: padL, y: h - 14 },
+    scale: us ? { px: us.meter / metersPerPx, label: us.text, x: padL, y: h - 14 } : { px: nice / metersPerPx, label: nice >= 1000 ? `${nice / 1000} km` : `${nice} m`, x: padL, y: h - 14 },
     marks,
   };
 }

@@ -12,6 +12,7 @@ import { ausfuehrungText, zustandText, type OperationWithPhotos, type Property }
 import { WetterVerlauf } from '../WetterZeitleiste';
 import { useWetterNachladen } from '../wetterNachladen';
 import { $t, $tj } from '../../i18n/index.ts';
+import { laengeWert, niederschlagZahl, schneeWert, tempWert, usMasse, usNiederschlag, usSchnee, usTemp, usWind } from '../../lib/masse.ts';
 import '../../i18n/de/wd-pages.ts';
 
 interface Data {
@@ -92,13 +93,13 @@ export function OperationDetail() {
                   {op.end_lat != null ? $t('wd.pages.OperationDetail.beginn') : ''}
                   {gpsLabel(op.lat, op.lng, op.gps_accuracy_m)}
                   {op.gps_at ? ` · ${fmtTime(op.gps_at, tz)}` : ''}
-                  {op.distance_m != null ? $t('wd.pages.OperationDetail.mVomObjekt', { round: Math.round(op.distance_m) }) : ''}
+                  {op.distance_m != null ? $t('wd.pages.OperationDetail.mVomObjekt', { round: laengeWert(Math.round(op.distance_m)) }) : ''}
                 </div>
                 {op.end_lat != null && (
                   <div className="mono small">
                     {$tj('wd.pages.OperationDetail.ende', { gpsLabel: gpsLabel(op.end_lat, op.end_lng ?? null, op.end_accuracy_m ?? null) })}
                     {op.end_gps_at ? ` · ${fmtTime(op.end_gps_at, tz)}` : ''}
-                    {op.end_distance_m != null ? $t('wd.pages.OperationDetail.mVomObjekt', { round: Math.round(op.end_distance_m) }) : ''}
+                    {op.end_distance_m != null ? $t('wd.pages.OperationDetail.mVomObjekt', { round: laengeWert(Math.round(op.end_distance_m)) }) : ''}
                   </div>
                 )}
                 {/* Seit 20.11.2026 End-Stempel nur aus einer höchstens 2 Minuten alten Position — Fehlen ausdrücklich nennen (wie PDF/App) */}
@@ -154,43 +155,43 @@ export function OperationDetail() {
                 <div className="kpi">
                   <div className="kpi-label">{$t('wd.pages.OperationDetail.temperatur')}</div>
                   <div className="kpi-value">
-                    {typeof w.temp_c === 'number' ? `${fmtNum(w.temp_c)} °C` : '—'}
+                    {typeof w.temp_c === 'number' ? (usMasse() ? usTemp(w.temp_c) : `${fmtNum(w.temp_c)} °C`) : '—'}
                   </div>
                   {typeof w.apparent_c === 'number' && (
-                    <div className="kpi-sub">{$tj('wd.pages.OperationDetail.gefuehltC', { fmtNum: fmtNum(w.apparent_c) })}</div>
+                    <div className="kpi-sub">{$tj('wd.pages.OperationDetail.gefuehltC', { fmtNum: fmtNum(tempWert(w.apparent_c)) })}</div>
                   )}
                   {typeof w.today_min_c === 'number' && (
-                    <div className="kpi-sub">{$tj('wd.pages.OperationDetail.tagestiefC', { fmtNum: fmtNum(w.today_min_c) })}</div>
+                    <div className="kpi-sub">{$tj('wd.pages.OperationDetail.tagestiefC', { fmtNum: fmtNum(tempWert(w.today_min_c)) })}</div>
                   )}
                 </div>
                 <div className="kpi">
                   <div className="kpi-label">{$t('wd.pages.OperationDetail.schneefall')}</div>
                   <div className="kpi-value">
                     {typeof w.snowfall_cm === 'number'
-                      ? `${fmtNum(w.snowfall_cm)} cm`
+                      ? (usMasse() ? usSchnee(w.snowfall_cm) : `${fmtNum(w.snowfall_cm)} cm`)
                       : '—'}
                   </div>
                   {typeof w.today_snowfall_cm === 'number' && (
                     <div className="kpi-sub">
-                      {$tj('wd.pages.OperationDetail.heuteGesamtCm', { fmtNum: fmtNum(w.today_snowfall_cm) })}
+                      {$tj('wd.pages.OperationDetail.heuteGesamtCm', { fmtNum: fmtNum(schneeWert(w.today_snowfall_cm)) })}
                     </div>
                   )}
                 </div>
                 <div className="kpi">
                   <div className="kpi-label">{$t('wd.pages.OperationDetail.niederschlag')}</div>
                   <div className="kpi-value">
-                    {typeof w.precip_mm === 'number' ? `${fmtNum(w.precip_mm)} mm` : '—'}
+                    {typeof w.precip_mm === 'number' ? (usMasse() ? usNiederschlag(w.precip_mm) : `${fmtNum(w.precip_mm)} mm`) : '—'}
                   </div>
                   {typeof w.today_precip_mm === 'number' && (
                     <div className="kpi-sub">
-                      {$tj('wd.pages.OperationDetail.heuteGesamtMm', { fmtNum: fmtNum(w.today_precip_mm) })}
+                      {$tj('wd.pages.OperationDetail.heuteGesamtMm', { fmtNum: niederschlagZahl(w.today_precip_mm, fmtNum) })}
                     </div>
                   )}
                 </div>
                 <div className="kpi">
                   <div className="kpi-label">{$t('wd.pages.OperationDetail.wind')}</div>
                   <div className="kpi-value">
-                    {typeof w.wind_kmh === 'number' ? `${fmtNum(w.wind_kmh)} km/h` : '—'}
+                    {typeof w.wind_kmh === 'number' ? (usMasse() ? usWind(w.wind_kmh) : `${fmtNum(w.wind_kmh)} km/h`) : '—'}
                   </div>
                 </div>
               </div>

@@ -8,6 +8,7 @@
 // und die Tour-Notiz (route_run.notes, einsatz/backend.ts in deutsch(…)) bleiben deutsch — sie werden gespeichert. Erkannt
 // werden Platzhalter-Namen und der Zusatz „(neu …)“ aber in allen Sprachen der App (tour/tourVorlagen.ts), wie in der App.
 import { $t, gebiet, modulText, sprache } from '../../i18n/index.ts';
+import { usDistanz, usMasse, usMeter } from '../../lib/masse.ts';
 import '../../i18n/de/wd-aussendienst.ts';
 import { setzeGeoTexte } from './tour/geo';
 import { setzeStrassenTourTexte, STRASSEN_TOUR_TEXTE } from './tour/strassenTour';
@@ -90,14 +91,14 @@ export function tourTexteSetzen(): void {
     laufTour: (wer, seit, strassen) => $t('wd.aussendienst.tour.strassenTour.seitUhr', { w: $t('wd.aussendienst.tour.strassenTour.laeuftGerade'), wer, uhr: seit, strassen }),
     doppelstart: (wer, seit, strassen) => $t('wd.aussendienst.tour.strassenTour.faehrtDieseStrassenTour', { w: wer, uhr: seit, w2: strassen }),
     zeitspanne: (von, bis) => $t('wd.aussendienst.tour.strassenTour.uhr', { uhr: von, uhr2: bis }),
-    // wie bisher im Dashboard: km und m (alle Nachweise des Dashboards metrisch), Zahl im Gebietsschema der Sprache
-    meter: (m) => (m >= 1000 ? `${zahl(Math.round(m / 100) / 10)} km` : `${Math.round(m)} m`),
+    // km und m, Zahl im Gebietsschema der Sprache; amerikanisches Englisch in Meilen und Fuß wie die App (src/lib/masse.ts)
+    meter: (m) => (usMasse() ? usMeter(m) : m >= 1000 ? `${zahl(Math.round(m / 100) / 10)} km` : `${Math.round(m)} m`),
     anfahrt: $t('wd.aussendienst.tour.strassenTour.anfahrt'),
     zusatzZeile: (meter) => $t('wd.aussendienst.tour.strassenTour.zusaetzlichVomFahrerMarkiert', { meterText: meter }),
     anfahrtZeile: (meter) => $t('wd.aussendienst.tour.strassenTour.zaehltNicht', { meterText: meter }),
   });
   setzeGeoTexte({
-    distanz: (m) => (m < 1000 ? `${zahl(Math.round(m / 10) * 10)} m` : `${zahl(m / 1000, m < 10000 ? 1 : 0)} km`),
+    distanz: (m) => (usMasse() ? usDistanz(m) : m < 1000 ? `${zahl(Math.round(m / 10) * 10)} m` : `${zahl(m / 1000, m < 10000 ? 1 : 0)} km`),
     sek: (s) => $t('wd.aussendienst.tour.geo.sek', { s }),
     min: (min) => $t('wd.aussendienst.tour.geo.min', { min }),
     stdMin: (std, min) => $t('wd.aussendienst.tour.geo.stdMin', { floor: std, w: min }),

@@ -45,6 +45,7 @@ import {
   type GpsFix,
 } from '../einsatz/store';
 import { $t, $tj } from '../../i18n/index.ts';
+import { laengeWert } from '../../lib/masse.ts';
 import '../../i18n/de/wd-pages.ts';
 
 export function EinsatzErfassen() {
@@ -411,13 +412,13 @@ function Erfassen({ propertyId }: { propertyId: string }) {
             <p className={gpsWeak && !gps.refining ? 'ez-warn' : 'muted'}>
               {gps.refining
                 ? gps.slow && (gps.accuracy ?? 9999) > 100
-                  ? $t('wd.pages.EinsatzErfassen.keinSatellitenempfangMNur', { gpsAcc })
-                  : $t('wd.pages.EinsatzErfassen.ortungWirdVerfeinertM', { gpsAcc })
+                  ? $t('wd.pages.EinsatzErfassen.keinSatellitenempfangMNur', { gpsAcc: laengeWert(gpsAcc) })
+                  : $t('wd.pages.EinsatzErfassen.ortungWirdVerfeinertM', { gpsAcc: laengeWert(gpsAcc) })
                 : (gps.accuracy ?? 9999) <= GPS_GOOD_M
-                  ? $t('wd.pages.EinsatzErfassen.genauePositionErfasstM', { gpsAcc })
+                  ? $t('wd.pages.EinsatzErfassen.genauePositionErfasstM', { gpsAcc: laengeWert(gpsAcc) })
                   : gpsWeak
-                    ? $t('wd.pages.EinsatzErfassen.positionUngenauMWird', { gpsAcc })
-                    : $t('wd.pages.EinsatzErfassen.positionErfasstM', { gpsAcc })}
+                    ? $t('wd.pages.EinsatzErfassen.positionUngenauMWird', { gpsAcc: laengeWert(gpsAcc) })
+                    : $t('wd.pages.EinsatzErfassen.positionErfasstM', { gpsAcc: laengeWert(gpsAcc) })}
             </p>
             <p className="muted small">
               {$tj('wd.pages.EinsatzErfassen.endeWirdBeimSpeichern', { toFixed: gps.lat.toFixed(5), toFixed2: gps.lng.toFixed(5) })}
@@ -608,7 +609,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
         >
           <p>
             {gpsOk
-              ? $t('wd.pages.EinsatzErfassen.diePositionIstErst', { gpsAcc })
+              ? $t('wd.pages.EinsatzErfassen.diePositionIstErst', { gpsAcc: laengeWert(gpsAcc) })
               : gps.status === 'loading'
                 ? $t('wd.pages.EinsatzErfassen.diePositionWirdNoch')
                 : $t('wd.pages.EinsatzErfassen.derStandortIstNicht')}

@@ -10,6 +10,7 @@ import { ROUTE_COLORS, type LatLng } from './routes';
 import { fmtSpanne, grundText, infoZuPunkt, naechsterPunkt, type FahrtDaten, type ZeitMarke } from './fahrtZeit';
 import type { ErgaenzterWeg } from './lueckenWeg';
 import { $t, $modulText } from '../i18n/index.ts';
+import { usDistanz, usMasse } from '../lib/masse.ts';
 import '../i18n/de/wd.ts';
 
 // gleich wie aussendienst/Karte.tsx
@@ -52,7 +53,7 @@ export interface FahrtKarteProps {
 
 type Box = [number, number, number, number];
 /** „350 m“ / „1,2 km“ (ergänzter Weg, auf 10 m gerundet — ist ohnehin nur ungefähr) */
-const fmtM = (m: number) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
+const fmtM = (m: number) => (usMasse() ? usDistanz(m) : m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 const ueberlappt = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
 /** Meter je Bildschirm-Pixel an dieser Stelle */

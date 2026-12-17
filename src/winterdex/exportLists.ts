@@ -42,6 +42,7 @@ import { STREUMITTEL, streumittelName } from './streumittel';
 import { istLeer, streuGesamt, streuHinweis, streuKurz, streuSummen } from './streumenge';
 import { sheetToCsv } from '../lib/csv';
 import { $t, $gebiet, $modulText } from '../i18n/index.ts';
+import { laengeWert } from '../lib/masse.ts';
 import '../i18n/de/wd.ts';
 
 export const EXPORT_TZ = 'Europe/Berlin';
@@ -124,7 +125,7 @@ function endCell(start: string, end: string | null | undefined, zone: string = E
 function gpsCell(op: Operation): string {
   if (op.gps_mocked || op.end_mocked) return $t('wd.exportLists.fakeGpsGemeldet');
   if (op.lat == null || op.lng == null) return op.nachgetragen ? $t('wd.exportLists.neinNachgetragen') : 'nein';
-  if (op.gps_accuracy_m != null && op.gps_accuracy_m > GPS_WEAK_M) return $t('wd.exportLists.ungenauM', { round: Math.round(op.gps_accuracy_m) });
+  if (op.gps_accuracy_m != null && op.gps_accuracy_m > GPS_WEAK_M) return $t('wd.exportLists.ungenauM', { round: laengeWert(Math.round(op.gps_accuracy_m)) });
   return 'ja';
 }
 

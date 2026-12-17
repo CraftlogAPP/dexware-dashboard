@@ -109,6 +109,54 @@ export const STREU_US = {
   'wd.wetterDemo.aufAllenUngestreutenFlaechen': [['ungritted', 'untreated']],
 };
 
+/** Maße der USA (Update 2, U7 — wie die App und die Kunden-Seite): je Schlüssel [britisches Stück, amerikanisches Stück], jedes
+ *  genau einmal im britischen Text. Den Wert rechnet der Code um (src/lib/masse.ts, nur wenn usMasse() — also genau dann,
+ *  wenn diese Überlagerung gilt). Feste Zahlen im Text sind umgerechnet (35 m = 115 ft, 100 m = 328 ft, 25 m = 82 ft …).
+ *  Nicht hier: die Wetter-Seiten (Heute Nacht, Morgen, Standort-Wetter, Wetter-Beleg, Wetter der Schadenfall-Akte) — Wetter
+ *  gibt es nur in DE/AT/CH, sie bleiben metrisch. */
+export const MASSE_US = {
+  'wd.aussendienst.StreckeFahren.gpsGutM': [['{{acc}} m', '{{acc}} ft']],
+  'wd.aussendienst.StreckeFahren.gpsSchwachMUngenaue': [['{{acc}} m', '{{acc}} ft']],
+  'wd.aussendienst.StreckeFahren.ortungSehrUngenauM': [['{{acc}} m', '{{acc}} ft']],
+  'wd.aussendienst.StreckeFahren.nochKeineGenauePosition': [['±35 m', '±115 ft']],
+  'wd.pages.EinsatzErfassen.keinSatellitenempfangMNur': [['{{gpsAcc}} m', '{{gpsAcc}} ft']],
+  'wd.pages.EinsatzErfassen.ortungWirdVerfeinertM': [['{{gpsAcc}} m', '{{gpsAcc}} ft']],
+  'wd.pages.EinsatzErfassen.genauePositionErfasstM': [['{{gpsAcc}} m', '{{gpsAcc}} ft']],
+  'wd.pages.EinsatzErfassen.positionUngenauMWird': [['{{gpsAcc}} m', '{{gpsAcc}} ft']],
+  'wd.pages.EinsatzErfassen.positionErfasstM': [['{{gpsAcc}} m', '{{gpsAcc}} ft']],
+  'wd.pages.EinsatzErfassen.diePositionIstErst': [['{{gpsAcc}} m', '{{gpsAcc}} ft']],
+  'wd.pages.OperationDetail.mVomObjekt': [['{{round}} m', '{{round}} ft']],
+  'wd.pages.OperationDetail.achtungMehrAls100': [['100 m', '328 ft']],
+  'wd.pages.PropertyDetail.zuUngenauMKein': [['{{acc}} m', '{{acc}} ft']],
+  'wd.pages.PropertyDetail.ortungLaeuftM': [['{{round}} m', '{{round}} ft']],
+  'wd.pages.PropertyDetail.standortUebernommenM': [['{{acc}} m', '{{acc}} ft']],
+  'wd.pages.PropertyDetail.gefundenM': [['{{acc}} m', '{{acc}} ft']],
+  'wd.pages.RunDetail.korridor25MUm': [['25 m corridor', '82 ft corridor']],
+  'wd.pages.RunDetail.korridor25MUm2': [['25 m corridor', '82 ft corridor']],
+  'wd.pages.TourEditor.dieStrasseIstKuerzer': [['{{STRASSE_MIN_M}} m', '{{STRASSE_MIN_M}} ft']],
+  'wd.tourEditor.tourBau.strasseIstKuerzerAls': [['{{STRASSE_MIN_M}} m', '{{STRASSE_MIN_M}} ft']],
+  'wd.exportLists.ungenauM': [['{{round}} m', '{{round}} ft']],
+  'wd.fahrtZeit.stillstandUnter30M': [['30 m', '98 ft']],
+  'wd.fahrtZeit.kaumBewegtUnter50': [['50 m', '164 ft']],
+  'wd.report.ortungUngenauM': [['{{round}} m', '{{round}} ft']],
+  'wd.report.mVomObjektEntfernt': [['{{round}} m', '{{round}} ft']],
+  'wd.report.mVomObjekt': [['{{round}} m', '{{round}} ft']],
+  'wd.report.gpsNachweisMitZeitstempel': [['±{{GPS_WEAK_M}} m', '±{{GPS_WEAK_M}} ft'], ['more than 100 m away', 'more than 328 ft away']],
+  'wd.routeReport.streckenNachweisMitGps': [['±35 m', '±115 ft'], ['every 10 m', 'every 33 ft'], ['within 25 m', 'within 82 ft'], ['45 seconds and 400 m', '45 seconds and 1,312 ft'], ['at most 5 m deviation', 'at most 16 ft deviation']],
+  'wd.strassen.nachDerFahrtPer': [['approx. 30 m', 'approx. 100 ft']],
+  'wd.schadenfallAkte.zuletztVorDemZeitpunkt': [['{{m}} m', '{{m}} ft']],
+  'wd.schadenfallAkte.caMVomObjekt': [['{{m}} m', '{{m}} ft']],
+  'wd.schadenfallAkte.caMUmUhr': [['{{m}} m', '{{m}} ft']],
+  'wd.schadenfallAkte.fahrtenEinerStreckeZu': [['{{FAHRT_NAEHE_M}} m', '{{FAHRT_NAEHE_M}} ft']],
+  'wd.labels.schneefallCm': [['{{fmtNum}} cm', '{{fmtNum}} in']],
+  'wd.labels.niederschlagMm': [['{{fmtNum}} mm', '{{fmtNum}} in']],
+  'wd.labels.windKmH': [['{{fmtNum}} km/h', '{{fmtNum}} mph']],
+  'wd.pages.OperationDetail.gefuehltC': [['{{fmtNum}} °C', '{{fmtNum}} °F']],
+  'wd.pages.OperationDetail.tagestiefC': [['{{fmtNum}} °C', '{{fmtNum}} °F']],
+  'wd.pages.OperationDetail.heuteGesamtCm': [['{{fmtNum}} cm', '{{fmtNum}} in']],
+  'wd.pages.OperationDetail.heuteGesamtMm': [['{{fmtNum}} mm', '{{fmtNum}} in']],
+};
+
 /** dasselbe für die Kunden-Seiten (src/kunden/kundenTexte.ts → EN_US; Schlüssel der Kunden-Texte) */
 export const STREU_US_KUNDEN = {
   'massnahme.gritted': [['Gritted', 'Treated']],
@@ -131,6 +179,10 @@ export function ueberlagerung(en) {
   const o = {};
   for (const k of Object.keys(en).sort()) {
     let us = textUS(k, en[k]);
+    for (const [gb, usStueck] of MASSE_US[k] ?? []) {
+      if (us.split(gb).length !== 2) throw new Error(`en-US: Maß-Stück „${gb}“ passt nicht mehr zu ${k}: ${en[k]}`);
+      us = us.replace(gb, usStueck);
+    }
     const d = DATUM_US[k];
     if (d) {
       if (us.split(d[0]).length !== 2) throw new Error(`en-US: Datums-Vorlage ${k} passt nicht mehr: ${en[k]}`);
@@ -140,5 +192,6 @@ export function ueberlagerung(en) {
   }
   for (const k of Object.keys(DATUM_US)) if (!(k in en)) throw new Error(`en-US: Datums-Vorlage ${k} fehlt im Wörterbuch`);
   for (const k of Object.keys(STREU_US)) if (!(k in en)) throw new Error(`en-US: Streu-Text ${k} fehlt im Wörterbuch`);
+  for (const k of Object.keys(MASSE_US)) if (!(k in en)) throw new Error(`en-US: Maß-Text ${k} fehlt im Wörterbuch`);
   return o;
 }

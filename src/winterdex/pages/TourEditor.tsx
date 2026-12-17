@@ -31,6 +31,7 @@ import {
   type BueroStrasse,
 } from '../tourEditor/tourBau';
 import { $t, $tj, $modulText } from '../../i18n/index.ts';
+import { laengeWert } from '../../lib/masse.ts';
 import '../../i18n/de/wd-pages.ts';
 
 // gleich wie aussendienst/Karte.tsx und FahrtKarte.tsx
@@ -297,7 +298,7 @@ export function TourZeichnen({
     const punkte = linieAus(t);
     const m = streckeM(punkte);
     if (punkte.length < 2 || m < STRASSE_MIN_M) {
-      setHinweis($t('wd.pages.TourEditor.dieStrasseIstKuerzer', { STRASSE_MIN_M }));
+      setHinweis($t('wd.pages.TourEditor.dieStrasseIstKuerzer', { STRASSE_MIN_M: laengeWert(STRASSE_MIN_M) }));
       return;
     }
     const meter = new Map<string, number>();

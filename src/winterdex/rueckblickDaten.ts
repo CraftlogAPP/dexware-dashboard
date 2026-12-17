@@ -21,6 +21,7 @@ import {
   zahlText,
 } from './monatsRueckblick';
 import { gebiet, modulText, sprache } from '../i18n/index.ts';
+import { streckeWert, usMasse } from '../lib/masse.ts';
 import { STREUMITTEL, streumittelName } from './streumittel';
 import { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';
 import { $t } from '../i18n/index.ts';
@@ -76,7 +77,7 @@ export function rueckblickTexteSetzen(): void {
     monate: [$t('wd.rueckblickDaten.januar'), $t('wd.rueckblickDaten.februar'), $t('wd.rueckblickDaten.maerz'), $t('wd.rueckblickDaten.april'), $t('wd.rueckblickDaten.mai'), $t('wd.rueckblickDaten.juni'), $t('wd.rueckblickDaten.juli'), $t('wd.rueckblickDaten.august'), $t('wd.rueckblickDaten.september'), $t('wd.rueckblickDaten.oktober'), $t('wd.rueckblickDaten.november'), $t('wd.rueckblickDaten.dezember')],
     massnahmeKurz: { cleared: $t('wd.rueckblickDaten.geraeumt'), gritted: $t('wd.rueckblickDaten.gestreut'), cleared_gritted: $t('wd.rueckblickDaten.geraeumtGestreut'), checked_no_action: $t('wd.rueckblickDaten.kontrolliert') },
     ...rbTrenner(),
-    km: (km) => `${zahlText(km, 1)} km`,
+    km: (km) => (usMasse() ? `${zahlText(streckeWert(km), 1)} mi` : `${zahlText(km, 1)} km`),
     titel: (monat, wir) => (wir ? $t('wd.rueckblickDaten.euer', { monat }) : $t('wd.rueckblickDaten.dein', { monat })),
     vergleichGleich: (vormonat) => $t('wd.rueckblickDaten.genausoVieleEinsaetzeWie', { vormonat }),
     vergleichMehr: (zahl, vormonat) => $t('wd.rueckblickDaten.mehrAlsIm', { zahl, vormonat }),

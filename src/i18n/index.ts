@@ -269,6 +269,15 @@ function usTabelle(): Readonly<Tabelle> | null {
 export function sprachTag(): string {
   return usTabelle() !== null ? 'en-US' : aktiv;
 }
+/**
+ * Maße der USA (°F, in, mph, ft, mi — Update 2, wie die App i18n/format.ts einheiten() und die Kunden-Seite): genau dann,
+ * wenn das amerikanische Englisch gilt (Region US — im Nachweis das Land des Betriebs, sonst ein Browser „en-US“). Text und
+ * Zahl wechseln so immer gemeinsam: die Überlagerung trägt die Einheit (tools/i18n/enUS.mjs MASSE_US), src/lib/masse.ts
+ * rechnet den Wert um. Deutsch und jede andere Sprache: metrisch, unverändert.
+ */
+export function usMasse(): boolean {
+  return usTabelle() !== null;
+}
 
 /** Kennt Intl dieses Gebietsschema selbst (fr-CA ja; fr-AT nein — dann das übliche der Sprache)? */
 function intlKennt(tag: string): boolean {

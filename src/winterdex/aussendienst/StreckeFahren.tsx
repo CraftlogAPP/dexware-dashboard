@@ -61,6 +61,7 @@ import {
 } from './tour/strassenTour';
 import './tourTexte';
 import { $t, $tj, $tDe, $gebiet } from '../../i18n/index.ts';
+import { laengeWert } from '../../lib/masse.ts';
 import '../../i18n/de/wd-aussendienst.ts';
 
 export function StreckeFahren() {
@@ -733,9 +734,9 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   const g = rec.gps;
   const gpsLine =
     g.state === 'ok'
-      ? { tone: '', dot: 'green', text: $t('wd.aussendienst.StreckeFahren.gpsGutM', { acc: g.acc }) }
+      ? { tone: '', dot: 'green', text: $t('wd.aussendienst.StreckeFahren.gpsGutM', { acc: laengeWert(g.acc) }) }
       : g.state === 'weak'
-        ? { tone: 'warn', dot: 'amber', text: $t('wd.aussendienst.StreckeFahren.gpsSchwachMUngenaue', { acc: g.acc }) }
+        ? { tone: 'warn', dot: 'amber', text: $t('wd.aussendienst.StreckeFahren.gpsSchwachMUngenaue', { acc: laengeWert(g.acc) }) }
         : g.state === 'lost'
           ? {
               tone: 'bad',
@@ -908,7 +909,7 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   const coarse = g.state === 'weak' && g.acc > 100 && Date.now() - g.since > COARSE_HINT_MS && (
     <div className="sr-alert" role="alert">
       <b>
-        <MapPinOff className="i" aria-hidden />{$tj('wd.aussendienst.StreckeFahren.ortungSehrUngenauM', { acc: g.acc })}
+        <MapPinOff className="i" aria-hidden />{$tj('wd.aussendienst.StreckeFahren.ortungSehrUngenauM', { acc: laengeWert(g.acc) })}
       </b>
       <p>
         {ios

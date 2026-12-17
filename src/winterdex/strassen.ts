@@ -12,6 +12,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { positionZu, type FahrtDaten } from './fahrtZeit';
 import { $t, $gebiet, $modulText } from '../i18n/index.ts';
+import { usDistanz, usMasse } from '../lib/masse.ts';
 import '../i18n/de/wd.ts';
 
 export interface StrassenAbschnitt {
@@ -294,6 +295,7 @@ export function strassenText(z: StrassenZeile, mitOrt = true): string {
 /** „1,2 km“ / „350 m“ */
 export function fmtStrecke(m: number | null): string {
   if (m == null || !Number.isFinite(m)) return '';
+  if (usMasse()) return usDistanz(m);
   if (m < 1000) return `${Math.round(m / 10) * 10} m`;
   return `${(m / 1000).toLocaleString($gebiet('de-DE'), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
 }

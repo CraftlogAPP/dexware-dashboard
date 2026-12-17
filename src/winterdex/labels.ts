@@ -5,6 +5,7 @@ import type { WeatherSnapshot } from './types';
 import { wetterQuelle, wetterQuelleHtml } from './wetterQuelle';
 import { streumittelName } from './streumittel';
 import { $t, $modulText } from '../i18n/index.ts';
+import { niederschlagZahl, schneeWert, usMasse, usTemp, windWert } from '../lib/masse.ts';
 import '../i18n/de/wd.ts';
 
 /**
@@ -29,14 +30,14 @@ export const quelleFuerHtml = (ws: readonly unknown[]): string => wetterQuelleHt
 export function weatherLabel(w: WeatherSnapshot | null | undefined): string {
   if (!w) return '—';
   const parts: string[] = [];
-  if (typeof w.temp_c === 'number') parts.push(`${fmtNum(w.temp_c)} °C`);
+  if (typeof w.temp_c === 'number') parts.push(usMasse() ? usTemp(w.temp_c) : `${fmtNum(w.temp_c)} °C`);
   if (typeof w.snowfall_cm === 'number' && w.snowfall_cm > 0) {
-    parts.push($t('wd.labels.schneefallCm', { fmtNum: fmtNum(w.snowfall_cm) }));
+    parts.push($t('wd.labels.schneefallCm', { fmtNum: fmtNum(schneeWert(w.snowfall_cm)) }));
   } else if (typeof w.precip_mm === 'number' && w.precip_mm > 0) {
-    parts.push($t('wd.labels.niederschlagMm', { fmtNum: fmtNum(w.precip_mm) }));
+    parts.push($t('wd.labels.niederschlagMm', { fmtNum: niederschlagZahl(w.precip_mm, fmtNum) }));
   }
   if (typeof w.wind_kmh === 'number' && w.wind_kmh >= 20) {
-    parts.push($t('wd.labels.windKmH', { fmtNum: fmtNum(w.wind_kmh) }));
+    parts.push($t('wd.labels.windKmH', { fmtNum: fmtNum(windWert(w.wind_kmh)) }));
   }
   return parts.length ? parts.join(' · ') : '—';
 }

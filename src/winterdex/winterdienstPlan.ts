@@ -18,6 +18,7 @@ import { faehigLand } from './wetterFaehig';
 import type { Mitglied } from './einsatzDaten';
 import type { Route } from './routes';
 import { $t, $gebiet, $sprache, $modulText } from '../i18n/index.ts';
+import { usDistanz, usMasse } from '../lib/masse.ts';
 import '../i18n/de/wd.ts';
 
 const $NICHT = () => $t('wd.winterdienstPlan.nichtHinterlegt');
@@ -109,7 +110,7 @@ function planHtmlBauen(e: PlanEingabe): string {
         ? `<table><thead><tr><th>${$t('wd.winterdienstPlan.strecke')}</th><th>${$t('wd.winterdienstPlan.objekteInReihenfolge')}</th><th>${$t('wd.winterdienstPlan.laenge')}</th><th>${$t('wd.winterdienstPlan.angelegtAls')}</th></tr></thead><tbody>${strecken
             .map(
               (r) =>
-                `<tr><td><b>${esc(r.name)}</b></td><td>${r.property_ids.length ? r.property_ids.map((id, i) => `${i + 1}. ${esc(namen.get(id) ?? $t('wd.winterdienstPlan.entferntesObjekt'))}`).join('<br>') : `<span class="pl-nicht">${NICHT}</span>`}</td><td>${typeof r.length_m === 'number' ? `${esc(fmtNum(r.length_m / 1000))} km` : '—'}</td><td>${r.source === 'recorded' ? $t('wd.winterdienstPlan.aufgezeichneteStrecke') : $t('wd.winterdienstPlan.ausObjekten')}</td></tr>`,
+                `<tr><td><b>${esc(r.name)}</b></td><td>${r.property_ids.length ? r.property_ids.map((id, i) => `${i + 1}. ${esc(namen.get(id) ?? $t('wd.winterdienstPlan.entferntesObjekt'))}`).join('<br>') : `<span class="pl-nicht">${NICHT}</span>`}</td><td>${typeof r.length_m === 'number' ? (usMasse() ? esc(usDistanz(r.length_m)) : `${esc(fmtNum(r.length_m / 1000))} km`) : '—'}</td><td>${r.source === 'recorded' ? $t('wd.winterdienstPlan.aufgezeichneteStrecke') : $t('wd.winterdienstPlan.ausObjekten')}</td></tr>`,
             )
             .join('')}</tbody></table>`
         : `<p><span class="pl-nicht">${$t('wd.winterdienstPlan.keineStreckeHinterlegt')}</span></p>`;

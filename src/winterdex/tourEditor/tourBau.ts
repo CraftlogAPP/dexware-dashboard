@@ -8,6 +8,7 @@
 import { abstandM, glatt, type LL } from './strassenNetz';
 import { TOUR_MAX_ABSCHNITTE, abschnittName, type TourAbschnitt } from '../strassenTour';
 import { $t, $deutsch } from '../../i18n/index.ts';
+import { laengeWert } from '../../lib/masse.ts';
 import '../../i18n/de/wd-tourEditor.ts';
 
 export const STRASSE_MIN_M = 10;
@@ -123,7 +124,7 @@ export function tourFehler(name: string, strassen: readonly BueroStrasse[]): str
   if (!strassen.length) return $t('wd.tourEditor.tourBau.zeichneMindestensEineStrasse');
   if (strassen.length > TOUR_MAX_ABSCHNITTE) return $t('wd.tourEditor.tourBau.hoechstensStrassenJeTour', { TOUR_MAX_ABSCHNITTE });
   const kurz = strassen.findIndex((s) => glatt(s.punkte).length < 2 || streckeM(s.punkte) < STRASSE_MIN_M);
-  if (kurz >= 0) return $t('wd.tourEditor.tourBau.strasseIstKuerzerAls', { w: kurz + 1, STRASSE_MIN_M });
+  if (kurz >= 0) return $t('wd.tourEditor.tourBau.strasseIstKuerzerAls', { w: kurz + 1, STRASSE_MIN_M: laengeWert(STRASSE_MIN_M) });
   return null;
 }
 

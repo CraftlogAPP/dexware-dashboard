@@ -501,6 +501,11 @@
       "datei": "src/kunden/dexwareHinweis.ts",
       "grund": "Hinweis auf andere Dexware-Apps im Fuß der Nachweis-Seite nur deutsch + DE/AT/CH/LI/ohne Land (gleiche Regel wie winterdex/wetterFaehig.ts dexwareAngeboteSichtbar, ohne den Übersetzungskern zu laden); nur über NachweisSeite.tsx (Handänderung) erreichbar",
       "pruefung": "tests/wetter-faehig.test.mjs [Kunden]"
+    },
+    {
+      "datei": "src/lib/masse.ts",
+      "grund": "Maße der USA (°F, in, mph, ft, mi — Update 2, U7, wie die App i18n/format.ts): rechnet nur um, wenn usMasse() (amerikanisches Englisch, nie Deutsch); nur über Handänderungen erreichbar, auf Deutsch geben alle Wert-Funktionen den Wert unverändert zurück",
+      "pruefung": "tests/i18n-masse.test.mjs [1]–[4]"
     }
   ]
 }

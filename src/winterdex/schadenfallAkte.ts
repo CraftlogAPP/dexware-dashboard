@@ -25,6 +25,7 @@ import { ART_NAME } from './wetterGuide';
 import { ANBIETER, NICHT_BETEILIGT, type WetterAnbieter } from './wetterQuelle';
 import type { Track } from './routes';
 import { $t, $sprache } from '../i18n/index.ts';
+import { laengeWert } from '../lib/masse.ts';
 import '../i18n/de/wd.ts';
 
 export const STUNDE_MS = 3_600_000;
@@ -393,7 +394,7 @@ export function akteKern(e: AkteEingabe): { satz: string; punkte: string[] } {
   if (fahrten.length) {
     const vorbei = fahrten.filter((f) => f.naehe && Date.parse(f.naehe.at) <= Z).sort((a, b) => Date.parse(a.naehe!.at) - Date.parse(b.naehe!.at)).at(-1);
     punkte.push(
-      $t('wd.schadenfallAkte.fahrtenMitBezugZum', { length: fahrten.length, w: vorbei?.naehe ? $t('wd.schadenfallAkte.zuletztVorDemZeitpunkt', { zeitKurz: zeitKurz(Date.parse(vorbei.naehe.at), tz), w: vorbei.route_name ?? $t('wd.schadenfallAkte.freieFahrt'), m: vorbei.naehe.m }) : '' }),
+      $t('wd.schadenfallAkte.fahrtenMitBezugZum', { length: fahrten.length, w: vorbei?.naehe ? $t('wd.schadenfallAkte.zuletztVorDemZeitpunkt', { zeitKurz: zeitKurz(Date.parse(vorbei.naehe.at), tz), w: vorbei.route_name ?? $t('wd.schadenfallAkte.freieFahrt'), m: laengeWert(vorbei.naehe.m) }) : '' }),
     );
   }
   // Einschätzung der Leitung „kein Einsatz nötig“ (kein Besuch vor Ort) — die letzte davor, sonst die erste danach
@@ -557,7 +558,7 @@ export function akteZeitleisteSvg(e: AkteEingabe): string {
     const a0 = x(Date.parse(f.started_at));
     const a1 = x(Date.parse(f.ended_at));
     teile.push(`<rect x="${a0.toFixed(1)}" y="${yE + 10}" width="${Math.max(3, a1 - a0).toFixed(1)}" height="6" rx="2" fill="#ffffff" stroke="#16A34A" stroke-width="1.2"/>`);
-    if (f.naehe) teile.push(`<circle cx="${x(Date.parse(f.naehe.at)).toFixed(1)}" cy="${yE + 13}" r="2.6" fill="#16A34A"><title>${esc($t('wd.schadenfallAkte.caMVomObjekt', { uhrzeit: uhrzeit(Date.parse(f.naehe.at), tz), m: f.naehe.m }))}</title></circle>`);
+    if (f.naehe) teile.push(`<circle cx="${x(Date.parse(f.naehe.at)).toFixed(1)}" cy="${yE + 13}" r="2.6" fill="#16A34A"><title>${esc($t('wd.schadenfallAkte.caMVomObjekt', { uhrzeit: uhrzeit(Date.parse(f.naehe.at), tz), m: laengeWert(f.naehe.m) }))}</title></circle>`);
   }
   const yM = 156;
   for (const m of e.server.art === 'ok' ? e.server.d.mitteilungen : []) {
@@ -620,7 +621,7 @@ function fahrtenTabelle(fahrten: AkteFahrt[], tz: string): string {
         <td>${esc(f.route_name ?? $t('wd.schadenfallAkte.freieFahrt'))}${f.geplant ? `<div class="small">${$t('wd.schadenfallAkte.objektGehoertZurStrecke')}</div>` : ''}</td>
         <td>${f.canceled ? `<s>${esc(ACTION_LABELS[f.action] ?? '')}</s><br><b>${$t('wd.schadenfallAkte.storniert')}</b>` : esc(ACTION_LABELS[f.action] ?? '')}</td>
         <td>${esc(gritLabel(f.grit_material, f.grit_amount))}</td>
-        <td>${f.naehe ? $t('wd.schadenfallAkte.caMUmUhr', { m: f.naehe.m, esc: esc(uhrzeit(Date.parse(f.naehe.at), tz)) }) : $t('wd.schadenfallAkte.keineSpurBzwObjekt')}</td>
+        <td>${f.naehe ? $t('wd.schadenfallAkte.caMUmUhr', { m: laengeWert(f.naehe.m), esc: esc(uhrzeit(Date.parse(f.naehe.at), tz)) }) : $t('wd.schadenfallAkte.keineSpurBzwObjekt')}</td>
         <td>${f.coverage_pct === null ? '—' : `${Math.round(f.coverage_pct)} %`}</td>
         <td>${esc(f.performer_name ?? '—')}</td></tr>`,
     )
@@ -820,7 +821,7 @@ ${WETTER_PDF_STYLE}
   ${ops.some((o) => o.nachgetragen) ? NACHTRAG_NOTE : ''}
   ${lagen.length ? LAGE_NOTE : ''}
 
-  ${fahrten.length ? `<h2>${$t('wd.schadenfallAkte.fahrtenMitBezugZum2')}</h2>${fahrtenTabelle(fahrten, tz)}<p class="small">${$t('wd.schadenfallAkte.fahrtenEinerStreckeZu', { FAHRT_NAEHE_M })}</p>` : ''}
+  ${fahrten.length ? `<h2>${$t('wd.schadenfallAkte.fahrtenMitBezugZum2')}</h2>${fahrtenTabelle(fahrten, tz)}<p class="small">${$t('wd.schadenfallAkte.fahrtenEinerStreckeZu', { FAHRT_NAEHE_M: laengeWert(FAHRT_NAEHE_M) })}</p>` : ''}
 
   <h2>${$t('wd.schadenfallAkte.wetterAnDerZelle')}</h2>
   ${wetterTeil(e, tz)}

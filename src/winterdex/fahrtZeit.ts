@@ -10,6 +10,7 @@
 // Position zu einer Uhrzeit = Binärsuche, nächster Punkt = Raster-Suche. Getestet: tests/fahrt-zeit.test.mjs.
 
 import { sprache } from '../i18n/index.ts';
+import { usMasse, usMeilen1 } from '../lib/masse.ts';
 import type { GapGrund, LatLng, Track } from './routes';
 import { $t, $gebiet } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
@@ -180,6 +181,7 @@ const gleicheMinute = (a: number, b: number) => Math.floor(a / 60000) === Math.f
 
 /** „3,2 km“ — immer eine Nachkommastelle (Zeitleiste, Tooltips). */
 export function fmtKm(m: number): string {
+  if (usMasse()) return usMeilen1(m);
   return `${(Math.max(0, m) / 1000).toLocaleString($gebiet('de-DE'), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`;
 }
 

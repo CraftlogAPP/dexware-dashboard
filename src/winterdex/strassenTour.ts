@@ -6,6 +6,7 @@
 // Rein (ohne Browser/Supabase) — getestet in tests/touren.test.mjs.
 import type { LatLng } from './routes';
 import { $t, $tDe, $gebiet, $deutsch } from '../i18n/index.ts';
+import { usMasse, usMeter } from '../lib/masse.ts';
 import '../i18n/de/wd.ts';
 
 export const TOUR_NAME_MAX = 80;
@@ -182,7 +183,7 @@ export interface NachweisZeile {
   pct?: number;
 }
 
-const meterText = (m: number) => (m >= 1000 ? `${(Math.round(m / 100) / 10).toLocaleString($gebiet('de-DE'))} km` : `${Math.round(m)} m`);
+const meterText = (m: number) => (usMasse() ? usMeter(m) : m >= 1000 ? `${(Math.round(m / 100) / 10).toLocaleString($gebiet('de-DE'))} km` : `${Math.round(m)} m`);
 
 /**
  * Straßenliste als Zeilen: alles mit Uhrzeit chronologisch (Straßen, zusätzliche Straßen, Anfahrt grau), danach die nicht

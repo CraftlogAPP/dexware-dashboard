@@ -2661,6 +2661,399 @@
           "    if (!table) return;\n    setHasHeader(on);\n    setMapping(mappingFor(table, on, orgLand));\n    setToggled(new Map());\n  }\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/labels.ts",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "import { streumittelName } from './streumittel';\n",
+          "import { streumittelName } from './streumittel';\nimport { niederschlagZahl, schneeWert, usMasse, usTemp, windWert } from '../lib/masse.ts';\n"
+        ],
+        [
+          "  const parts: string[] = [];\n  if (typeof w.temp_c === 'number') parts.push(`${fmtNum(w.temp_c)} °C`);\n",
+          "  const parts: string[] = [];\n  if (typeof w.temp_c === 'number') parts.push(usMasse() ? usTemp(w.temp_c) : `${fmtNum(w.temp_c)} °C`);\n"
+        ],
+        [
+          "  if (typeof w.snowfall_cm === 'number' && w.snowfall_cm > 0) {\n    parts.push(`Schneefall ${fmtNum(w.snowfall_cm)} cm`);\n",
+          "  if (typeof w.snowfall_cm === 'number' && w.snowfall_cm > 0) {\n    parts.push(`Schneefall ${fmtNum(schneeWert(w.snowfall_cm))} cm`);\n"
+        ],
+        [
+          "  } else if (typeof w.precip_mm === 'number' && w.precip_mm > 0) {\n    parts.push(`Niederschlag ${fmtNum(w.precip_mm)} mm`);\n",
+          "  } else if (typeof w.precip_mm === 'number' && w.precip_mm > 0) {\n    parts.push(`Niederschlag ${niederschlagZahl(w.precip_mm, fmtNum)} mm`);\n"
+        ],
+        [
+          "  if (typeof w.wind_kmh === 'number' && w.wind_kmh >= 20) {\n    parts.push(`Wind ${fmtNum(w.wind_kmh)} km/h`);\n",
+          "  if (typeof w.wind_kmh === 'number' && w.wind_kmh >= 20) {\n    parts.push(`Wind ${fmtNum(windWert(w.wind_kmh))} km/h`);\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/OperationDetail.tsx",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "import { useWetterNachladen } from '../wetterNachladen';\n",
+          "import { useWetterNachladen } from '../wetterNachladen';\nimport { laengeWert, niederschlagZahl, schneeWert, tempWert, usMasse, usNiederschlag, usSchnee, usTemp, usWind } from '../../lib/masse.ts';\n"
+        ],
+        [
+          "                  {op.gps_at ? ` · ${fmtTime(op.gps_at, tz)}` : ''}\n                  {op.distance_m != null ? ` · ${Math.round(op.distance_m)} m vom Objekt` : ''}\n",
+          "                  {op.gps_at ? ` · ${fmtTime(op.gps_at, tz)}` : ''}\n                  {op.distance_m != null ? ` · ${laengeWert(Math.round(op.distance_m))} m vom Objekt` : ''}\n"
+        ],
+        [
+          "                    {op.end_gps_at ? ` · ${fmtTime(op.end_gps_at, tz)}` : ''}\n                    {op.end_distance_m != null ? ` · ${Math.round(op.end_distance_m)} m vom Objekt` : ''}\n",
+          "                    {op.end_gps_at ? ` · ${fmtTime(op.end_gps_at, tz)}` : ''}\n                    {op.end_distance_m != null ? ` · ${laengeWert(Math.round(op.end_distance_m))} m vom Objekt` : ''}\n"
+        ],
+        [
+          "                  <div className=\"kpi-value\">\n                    {typeof w.temp_c === 'number' ? `${fmtNum(w.temp_c)} °C` : '—'}\n",
+          "                  <div className=\"kpi-value\">\n                    {typeof w.temp_c === 'number' ? (usMasse() ? usTemp(w.temp_c) : `${fmtNum(w.temp_c)} °C`) : '—'}\n"
+        ],
+        [
+          "                  {typeof w.apparent_c === 'number' && (\n                    <div className=\"kpi-sub\">gefühlt {fmtNum(w.apparent_c)} °C</div>\n",
+          "                  {typeof w.apparent_c === 'number' && (\n                    <div className=\"kpi-sub\">{\"gefühlt \"}{fmtNum(tempWert(w.apparent_c))}{\" °C\"}</div>\n"
+        ],
+        [
+          "                  {typeof w.today_min_c === 'number' && (\n                    <div className=\"kpi-sub\">Tagestief {fmtNum(w.today_min_c)} °C</div>\n",
+          "                  {typeof w.today_min_c === 'number' && (\n                    <div className=\"kpi-sub\">{\"Tagestief \"}{fmtNum(tempWert(w.today_min_c))}{\" °C\"}</div>\n"
+        ],
+        [
+          "                    {typeof w.snowfall_cm === 'number'\n                      ? `${fmtNum(w.snowfall_cm)} cm`\n",
+          "                    {typeof w.snowfall_cm === 'number'\n                      ? (usMasse() ? usSchnee(w.snowfall_cm) : `${fmtNum(w.snowfall_cm)} cm`)\n"
+        ],
+        [
+          "                    <div className=\"kpi-sub\">\n                      heute gesamt {fmtNum(w.today_snowfall_cm)} cm\n",
+          "                    <div className=\"kpi-sub\">\n                      {\"heute gesamt \"}{fmtNum(schneeWert(w.today_snowfall_cm))}{\" cm\"}\n"
+        ],
+        [
+          "                  <div className=\"kpi-value\">\n                    {typeof w.precip_mm === 'number' ? `${fmtNum(w.precip_mm)} mm` : '—'}\n",
+          "                  <div className=\"kpi-value\">\n                    {typeof w.precip_mm === 'number' ? (usMasse() ? usNiederschlag(w.precip_mm) : `${fmtNum(w.precip_mm)} mm`) : '—'}\n"
+        ],
+        [
+          "                    <div className=\"kpi-sub\">\n                      heute gesamt {fmtNum(w.today_precip_mm)} mm\n",
+          "                    <div className=\"kpi-sub\">\n                      {\"heute gesamt \"}{niederschlagZahl(w.today_precip_mm, fmtNum)}{\" mm\"}\n"
+        ],
+        [
+          "                  <div className=\"kpi-value\">\n                    {typeof w.wind_kmh === 'number' ? `${fmtNum(w.wind_kmh)} km/h` : '—'}\n",
+          "                  <div className=\"kpi-value\">\n                    {typeof w.wind_kmh === 'number' ? (usMasse() ? usWind(w.wind_kmh) : `${fmtNum(w.wind_kmh)} km/h`) : '—'}\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/aussendienst/StreckeFahren.tsx",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "import './tourTexte';\n",
+          "import './tourTexte';\nimport { laengeWert } from '../../lib/masse.ts';\n"
+        ],
+        [
+          "    g.state === 'ok'\n      ? { tone: '', dot: 'green', text: `GPS gut (±${g.acc} m)` }\n",
+          "    g.state === 'ok'\n      ? { tone: '', dot: 'green', text: `GPS gut (±${laengeWert(g.acc)} m)` }\n"
+        ],
+        [
+          "      : g.state === 'weak'\n        ? { tone: 'warn', dot: 'amber', text: `GPS schwach (±${g.acc} m) — ungenaue Punkte werden ausgelassen` }\n",
+          "      : g.state === 'weak'\n        ? { tone: 'warn', dot: 'amber', text: `GPS schwach (±${laengeWert(g.acc)} m) — ungenaue Punkte werden ausgelassen` }\n"
+        ],
+        [
+          "      <b>\n        <MapPinOff className=\"i\" aria-hidden /> Ortung sehr ungenau (±{g.acc} m) — so wird keine Strecke aufgezeichnet\n",
+          "      <b>\n        <MapPinOff className=\"i\" aria-hidden />{\" Ortung sehr ungenau (±\"}{laengeWert(g.acc)}{\" m) — so wird keine Strecke aufgezeichnet\"}\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/EinsatzErfassen.tsx",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "} from '../einsatz/store';\n",
+          "} from '../einsatz/store';\nimport { laengeWert } from '../../lib/masse.ts';\n"
+        ],
+        [
+          "                ? gps.slow && (gps.accuracy ?? 9999) > 100\n                  ? `Kein Satellitenempfang (±${gpsAcc} m, nur Ortung über Mobilfunk/WLAN) — unter freiem Himmel wird die Position weiter verbessert.`\n                  : `Ortung wird verfeinert … ±${gpsAcc} m (kurz warten, am besten unter freiem Himmel)`\n",
+          "                ? gps.slow && (gps.accuracy ?? 9999) > 100\n                  ? `Kein Satellitenempfang (±${laengeWert(gpsAcc)} m, nur Ortung über Mobilfunk/WLAN) — unter freiem Himmel wird die Position weiter verbessert.`\n                  : `Ortung wird verfeinert … ±${laengeWert(gpsAcc)} m (kurz warten, am besten unter freiem Himmel)`\n"
+        ],
+        [
+          "                : (gps.accuracy ?? 9999) <= GPS_GOOD_M\n                  ? `✓ Genaue Position erfasst (±${gpsAcc} m)`\n",
+          "                : (gps.accuracy ?? 9999) <= GPS_GOOD_M\n                  ? `✓ Genaue Position erfasst (±${laengeWert(gpsAcc)} m)`\n"
+        ],
+        [
+          "                  : gpsWeak\n                    ? `⚠ Position ungenau (±${gpsAcc} m) — wird im Nachweis so vermerkt`\n                    : `✓ Position erfasst (±${gpsAcc} m)`}\n",
+          "                  : gpsWeak\n                    ? `⚠ Position ungenau (±${laengeWert(gpsAcc)} m) — wird im Nachweis so vermerkt`\n                    : `✓ Position erfasst (±${laengeWert(gpsAcc)} m)`}\n"
+        ],
+        [
+          "            {gpsOk\n              ? `Die Position ist erst auf ±${gpsAcc} m genau (kein Satellitenempfang?). Für einen genauen GPS-Stempel kurz unter freiem Himmel warten.`\n",
+          "            {gpsOk\n              ? `Die Position ist erst auf ±${laengeWert(gpsAcc)} m genau (kein Satellitenempfang?). Für einen genauen GPS-Stempel kurz unter freiem Himmel warten.`\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/PropertyDetail.tsx",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "import { LOESCHEN_KNOPF, objektEntfernenWeb, objektLoeschenRpc } from '../objektLoeschen';\n",
+          "import { LOESCHEN_KNOPF, objektEntfernenWeb, objektLoeschenRpc } from '../objektLoeschen';\nimport { laengeWert } from '../../lib/masse.ts';\n"
+        ],
+        [
+          "          tone: 'error',\n          text: `Zu ungenau (±${acc} m, kein Satellitenempfang?) — nicht übernommen. Bitte am Objekt unter freiem Himmel erneut versuchen.`,\n",
+          "          tone: 'error',\n          text: `Zu ungenau (±${laengeWert(acc)} m, kein Satellitenempfang?) — nicht übernommen. Bitte am Objekt unter freiem Himmel erneut versuchen.`,\n"
+        ],
+        [
+          "        if (!best || pos.coords.accuracy < best.coords.accuracy) best = pos;\n        setBusy(`Ortung läuft … ±${Math.round(best.coords.accuracy)} m`);\n",
+          "        if (!best || pos.coords.accuracy < best.coords.accuracy) best = pos;\n        setBusy(`Ortung läuft … ±${laengeWert(Math.round(best.coords.accuracy))} m`);\n"
+        ],
+        [
+          "      setFound(null);\n      setMsg({ tone: 'info', text: `Standort übernommen (±${found.acc} m).` });\n",
+          "      setFound(null);\n      setMsg({ tone: 'info', text: `Standort übernommen (±${laengeWert(found.acc)} m).` });\n"
+        ],
+        [
+          "              <span className=\"small\">\n                Gefunden: {found.lat.toFixed(5)}, {found.lng.toFixed(5)} (±{found.acc} m)\n                {found.acc > LOC_OK_M ? ' — eher ungenau' : ''}\n",
+          "              <span className=\"small\">\n                {\"Gefunden: \"}{found.lat.toFixed(5)}{\", \"}{found.lng.toFixed(5)}{\" (±\"}{laengeWert(found.acc)}{\" m)\"}\n                {found.acc > LOC_OK_M ? \" — eher ungenau\" : ''}\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/TourEditor.tsx",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "} from '../tourEditor/tourBau';\n",
+          "} from '../tourEditor/tourBau';\nimport { laengeWert } from '../../lib/masse.ts';\n"
+        ],
+        [
+          "    if (punkte.length < 2 || m < STRASSE_MIN_M) {\n      setHinweis(`Die Straße ist kürzer als ${STRASSE_MIN_M} m — bitte das Ende weiter weg anklicken.`);\n",
+          "    if (punkte.length < 2 || m < STRASSE_MIN_M) {\n      setHinweis(`Die Straße ist kürzer als ${laengeWert(STRASSE_MIN_M)} m — bitte das Ende weiter weg anklicken.`);\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/tourEditor/tourBau.ts",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "import { TOUR_MAX_ABSCHNITTE, abschnittName, type TourAbschnitt } from '../strassenTour';\n",
+          "import { TOUR_MAX_ABSCHNITTE, abschnittName, type TourAbschnitt } from '../strassenTour';\nimport { laengeWert } from '../../lib/masse.ts';\n"
+        ],
+        [
+          "  const kurz = strassen.findIndex((s) => glatt(s.punkte).length < 2 || streckeM(s.punkte) < STRASSE_MIN_M);\n  if (kurz >= 0) return `Straße ${kurz + 1} ist kürzer als ${STRASSE_MIN_M} m – bitte entfernen oder neu zeichnen.`;\n",
+          "  const kurz = strassen.findIndex((s) => glatt(s.punkte).length < 2 || streckeM(s.punkte) < STRASSE_MIN_M);\n  if (kurz >= 0) return `Straße ${kurz + 1} ist kürzer als ${laengeWert(STRASSE_MIN_M)} m – bitte entfernen oder neu zeichnen.`;\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/exportLists.ts",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "import { sheetToCsv } from '../lib/csv';\n",
+          "import { sheetToCsv } from '../lib/csv';\nimport { laengeWert } from '../lib/masse.ts';\n"
+        ],
+        [
+          "function gpsCell(op: Operation): string {\n  if (op.gps_mocked || op.end_mocked) return 'Fake-GPS gemeldet';\n  if (op.lat == null || op.lng == null) return op.nachgetragen ? 'nein (nachgetragen)' : 'nein';\n  if (op.gps_accuracy_m != null && op.gps_accuracy_m > GPS_WEAK_M) return `ungenau (±${Math.round(op.gps_accuracy_m)} m)`;\n",
+          "function gpsCell(op: Operation): string {\n  if (op.gps_mocked || op.end_mocked) return \"Fake-GPS gemeldet\";\n  if (op.lat == null || op.lng == null) return op.nachgetragen ? \"nein (nachgetragen)\" : 'nein';\n  if (op.gps_accuracy_m != null && op.gps_accuracy_m > GPS_WEAK_M) return `ungenau (±${laengeWert(Math.round(op.gps_accuracy_m))} m)`;\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/report.ts",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "import { aufEinenBlickHtml, blickZahlen, type BlickEinsatz } from './aufEinenBlick';\nimport { sprache } from '../i18n/index.ts';\n",
+          "import { aufEinenBlickHtml, blickZahlen, type BlickEinsatz } from './aufEinenBlick';\nimport { laengeWert, usMasse } from '../lib/masse.ts';\n"
+        ],
+        [
+          "  const warn: string[] = [];\n  if (acc != null && acc > GPS_WEAK_M) warn.push(`Ortung ungenau (±${Math.round(acc)} m)`);\n  if (dist != null && dist > Math.max(100, (acc ?? 0) * 2)) warn.push(`${Math.round(dist)} m vom Objekt entfernt`);\n  if (mocked) warn.push('Fake-GPS gemeldet (Android)');\n  return `<div><b>${label}</b>${at ? ` ${fmtTime(at, timeZone)}` : ''} · ${lat.toFixed(5)}, ${lng.toFixed(5)}${acc != null ? ` · ±${Math.round(acc)} m` : ''}${\n    dist != null ? ` · ${Math.round(dist)} m vom Objekt` : ''\n  } · <a href=\"${mapLink(lat, lng)}\">Karte</a></div>${warn.map((w) => `<div style=\"color:#B91C1C;font-weight:700\">Achtung: ${w}</div>`).join('')}`;\n",
+          "  const warn: string[] = [];\n  if (acc != null && acc > GPS_WEAK_M) warn.push(`Ortung ungenau (±${laengeWert(Math.round(acc))} m)`);\n  if (dist != null && dist > Math.max(100, (acc ?? 0) * 2)) warn.push(`${laengeWert(Math.round(dist))} m vom Objekt entfernt`);\n  if (mocked) warn.push(\"Fake-GPS gemeldet (Android)\");\n  return `<div><b>${label}</b>${at ? ` ${fmtTime(at, timeZone)}` : ''} · ${lat.toFixed(5)}, ${lng.toFixed(5)}${acc != null ? (usMasse() ? ` · ±${laengeWert(Math.round(acc))} ft` : ` · ±${Math.round(acc)} m`) : ''}${dist != null ? ` · ${laengeWert(Math.round(dist))} m vom Objekt` : ''} · <a href=\"${mapLink(lat, lng)}\">Karte</a></div>${warn.map((w) => `<div style=\"color:#B91C1C;font-weight:700\">Achtung: ${w}</div>`).join('')}`;\n"
+        ],
+        [
+          "  Jeder Eintrag erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder); eine spätere Änderung ist technisch gesperrt.\n  Hinweise in Rot: Ortung ungenauer als ±${GPS_WEAK_M} m, mehr als 100 m vom Objekt entfernt oder Fake-GPS gemeldet.\n",
+          "  Jeder Eintrag erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder); eine spätere Änderung ist technisch gesperrt.\n  Hinweise in Rot: Ortung ungenauer als ±${laengeWert(GPS_WEAK_M)} m, mehr als 100 m vom Objekt entfernt oder Fake-GPS gemeldet.\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/schadenfallAkte.ts",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "import type { Track } from './routes';\n",
+          "import type { Track } from './routes';\nimport { laengeWert } from '../lib/masse.ts';\n"
+        ],
+        [
+          "    punkte.push(\n      `Fahrten mit Bezug zum Objekt im Zeitraum: ${fahrten.length}${vorbei?.naehe ? `; zuletzt vor dem Zeitpunkt am Objekt vorbei: ${zeitKurz(Date.parse(vorbei.naehe.at), tz)} Uhr (${vorbei.route_name ?? 'freie Fahrt'}, nächster Punkt ca. ${vorbei.naehe.m} m)` : ''}.`,\n",
+          "    punkte.push(\n      `Fahrten mit Bezug zum Objekt im Zeitraum: ${fahrten.length}${vorbei?.naehe ? `; zuletzt vor dem Zeitpunkt am Objekt vorbei: ${zeitKurz(Date.parse(vorbei.naehe.at), tz)} Uhr (${vorbei.route_name ?? \"freie Fahrt\"}, nächster Punkt ca. ${laengeWert(vorbei.naehe.m)} m)` : ''}.`,\n"
+        ],
+        [
+          "    teile.push(`<rect x=\"${a0.toFixed(1)}\" y=\"${yE + 10}\" width=\"${Math.max(3, a1 - a0).toFixed(1)}\" height=\"6\" rx=\"2\" fill=\"#ffffff\" stroke=\"#16A34A\" stroke-width=\"1.2\"/>`);\n    if (f.naehe) teile.push(`<circle cx=\"${x(Date.parse(f.naehe.at)).toFixed(1)}\" cy=\"${yE + 13}\" r=\"2.6\" fill=\"#16A34A\"><title>${esc(`${uhrzeit(Date.parse(f.naehe.at), tz)}: ca. ${f.naehe.m} m vom Objekt`)}</title></circle>`);\n",
+          "    teile.push(`<rect x=\"${a0.toFixed(1)}\" y=\"${yE + 10}\" width=\"${Math.max(3, a1 - a0).toFixed(1)}\" height=\"6\" rx=\"2\" fill=\"#ffffff\" stroke=\"#16A34A\" stroke-width=\"1.2\"/>`);\n    if (f.naehe) teile.push(`<circle cx=\"${x(Date.parse(f.naehe.at)).toFixed(1)}\" cy=\"${yE + 13}\" r=\"2.6\" fill=\"#16A34A\"><title>${esc(`${uhrzeit(Date.parse(f.naehe.at), tz)}: ca. ${laengeWert(f.naehe.m)} m vom Objekt`)}</title></circle>`);\n"
+        ],
+        [
+          "        <td>${esc(gritLabel(f.grit_material, f.grit_amount))}</td>\n        <td>${f.naehe ? `ca. ${f.naehe.m} m um ${esc(uhrzeit(Date.parse(f.naehe.at), tz))} Uhr` : 'keine Spur bzw. Objekt ohne Standort'}</td>\n",
+          "        <td>${esc(gritLabel(f.grit_material, f.grit_amount))}</td>\n        <td>${f.naehe ? `ca. ${laengeWert(f.naehe.m)} m um ${esc(uhrzeit(Date.parse(f.naehe.at), tz))} Uhr` : \"keine Spur bzw. Objekt ohne Standort\"}</td>\n"
+        ],
+        [
+          "\n  ${fahrten.length ? `<h2>Fahrten mit Bezug zum Objekt</h2>${fahrtenTabelle(fahrten, tz)}<p class=\"small\">Fahrten einer Strecke, zu der das Objekt gehört, oder deren aufgezeichnete Spur bis ${FAHRT_NAEHE_M} m an das Objekt heranreichte. „Nächster Punkt“ = kürzester Abstand der Spur zum hinterlegten Objekt-Standort.</p>` : ''}\n",
+          "\n  ${fahrten.length ? `<h2>Fahrten mit Bezug zum Objekt</h2>${fahrtenTabelle(fahrten, tz)}<p class=\"small\">Fahrten einer Strecke, zu der das Objekt gehört, oder deren aufgezeichnete Spur bis ${laengeWert(FAHRT_NAEHE_M)} m an das Objekt heranreichte. „Nächster Punkt“ = kürzester Abstand der Spur zum hinterlegten Objekt-Standort.</p>` : ''}\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/fahrtZeit.ts",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "// „Wann war er wo?“ — Zeit und Kilometer an jeder Stelle einer Fahrt (seit 25.11.2026, Rückfrage Gemeinde-Kunde:\n// „Ich sehe nicht, wo er gefahren ist — und nicht, wann er wo war, nur Anfang und Ende“).\n//\n// Datenquelle: route_run.track = Teilstücke [[[lat, lng, sek, genauigkeit], …], …], sek = Sekunden seit started_at\n// (WinterDex/supabase/strecken.sql; geschrieben von der App RouteRunScreen und vom Browser aussendienst/recorder.ts),\n// gaps = [[von_iso, bis_iso], …] Unterbrechungen der Aufzeichnung (Pause, Seite verlassen, kein GPS).\n//\n// Reine Rechnung ohne DOM/Leaflet — Karte (FahrtKarte), Zeitleiste (FahrtAnsicht) und Nachweis-PDF (routeReport)\n// nutzen dieselben Werte. Einmal je Fahrt vorbereiten (fahrtDaten), danach sind alle Abfragen billig:\n// Position zu einer Uhrzeit = Binärsuche, nächster Punkt = Raster-Suche. Getestet: tests/fahrt-zeit.test.mjs.\n\nimport { sprache } from '../i18n/index.ts';\nimport type { GapGrund, LatLng, Track } from './routes';\n",
+          "import { usMasse, usMeilen1 } from '../lib/masse.ts';\nimport type { GapGrund, LatLng, Track } from './routes';\n"
+        ],
+        [
+          "export function fmtKm(m: number): string {\n",
+          "export function fmtKm(m: number): string {\n  if (usMasse()) return usMeilen1(m);\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/FahrtKarte.tsx",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "import type { ErgaenzterWeg } from './lueckenWeg';\n",
+          "import type { ErgaenzterWeg } from './lueckenWeg';\nimport { usDistanz, usMasse } from '../lib/masse.ts';\n"
+        ],
+        [
+          "/** „350 m“ / „1,2 km“ (ergänzter Weg, auf 10 m gerundet — ist ohnehin nur ungefähr) */\nconst fmtM = (m: number) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);\n",
+          "/** „350 m“ / „1,2 km“ (ergänzter Weg, auf 10 m gerundet — ist ohnehin nur ungefähr) */\nconst fmtM = (m: number) => (usMasse() ? usDistanz(m) : m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/routes.ts",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "import { leseAbschnitte, leseNachweisAbschnitte, leseTourLaeufe, type TourAbschnitt, type TourEintrag, type TourLauf } from './strassenTour';\n",
+          "import { leseAbschnitte, leseNachweisAbschnitte, leseTourLaeufe, type TourAbschnitt, type TourEintrag, type TourLauf } from './strassenTour';\nimport { usDistanz, usMasse, usMassstabAb } from '../lib/masse.ts';\n"
+        ],
+        [
+          "  if (m == null || !Number.isFinite(m)) return '—';\n",
+          "  if (m == null || !Number.isFinite(m)) return '—';\n  if (usMasse()) return usDistanz(m);\n"
+        ],
+        [
+          "  const nice = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000].find((n) => n >= target * 0.6) ?? 10000;\n",
+          "  const nice = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000].find((n) => n >= target * 0.6) ?? 10000;\n  const us = usMasse() ? usMassstabAb(target * 0.6) : null;\n"
+        ],
+        [
+          "    end,\n    scale: { px: nice / metersPerPx, label: nice >= 1000 ? `${nice / 1000} km` : `${nice} m`, x: padL, y: h - 14 },\n",
+          "    end,\n    scale: us ? { px: us.meter / metersPerPx, label: us.text, x: padL, y: h - 14 } : { px: nice / metersPerPx, label: nice >= 1000 ? `${nice / 1000} km` : `${nice} m`, x: padL, y: h - 14 },\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/strassen.ts",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "import { positionZu, type FahrtDaten } from './fahrtZeit';\n",
+          "import { positionZu, type FahrtDaten } from './fahrtZeit';\nimport { usDistanz, usMasse } from '../lib/masse.ts';\n"
+        ],
+        [
+          "  if (m == null || !Number.isFinite(m)) return '';\n",
+          "  if (m == null || !Number.isFinite(m)) return '';\n  if (usMasse()) return usDistanz(m);\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/strassenTour.ts",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "import type { LatLng } from './routes';\n",
+          "import type { LatLng } from './routes';\nimport { usMasse, usMeter } from '../lib/masse.ts';\n"
+        ],
+        [
+          "\nconst meterText = (m: number) => (m >= 1000 ? `${(Math.round(m / 100) / 10).toLocaleString('de-DE')} km` : `${Math.round(m)} m`);\n",
+          "\nconst meterText = (m: number) => (usMasse() ? usMeter(m) : m >= 1000 ? `${(Math.round(m / 100) / 10).toLocaleString('de-DE')} km` : `${Math.round(m)} m`);\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/kartenBild.ts",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "import { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';\n",
+          "import { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';\nimport { usMasse, usMassstabAb } from '../lib/masse.ts';\n"
+        ],
+        [
+          "  const nice = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].find((n) => n / mpp >= 60) ?? 20000;\n  const px = nice / mpp;\n",
+          "  const nice = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000].find((n) => n / mpp >= 60) ?? 20000;\n  const us = usMasse() ? usMassstabAb(60 * mpp) : null;\n  const px = (us ? us.meter : nice) / mpp;\n"
+        ],
+        [
+          "  ctx.font = '11px Arial, sans-serif';\n  ctx.fillText(nice >= 1000 ? `${nice / 1000} km` : `${nice} m`, 14, f.h - 15);\n",
+          "  ctx.font = '11px Arial, sans-serif';\n  ctx.fillText(us ? us.text : nice >= 1000 ? `${nice / 1000} km` : `${nice} m`, 14, f.h - 15);\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/rueckblickDaten.ts",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "} from './monatsRueckblick';\nimport { gebiet, modulText, sprache } from '../i18n/index.ts';\n",
+          "} from './monatsRueckblick';\nimport { streckeWert, usMasse } from '../lib/masse.ts';\n"
+        ],
+        [
+          "    ...rbTrenner(),\n    km: (km) => `${zahlText(km, 1)} km`,\n",
+          "    ...rbTrenner(),\n    km: (km) => (usMasse() ? `${zahlText(streckeWert(km), 1)} mi` : `${zahlText(km, 1)} km`),\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/lib/format.ts",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "// App-neutrale Formatierungs-Helfer (keine Domain-Imports).\nimport { sprache } from '../i18n/index.ts';\n\n",
+          "import { laengeWert, usMasse } from './masse.ts';\n\n"
+        ],
+        [
+          "  if (lat == null || lng == null) return '—';\n  const acc = accuracy != null ? ` (±${Math.round(accuracy)} m)` : '';\n",
+          "  if (lat == null || lng == null) return '—';\n  const acc = accuracy != null ? (usMasse() ? ` (±${laengeWert(Math.round(accuracy))} ft)` : ` (±${Math.round(accuracy)} m)`) : '';\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/winterdienstPlan.ts",
+      "grund": "Update 2 (U7, Maße der USA wie App und Kunden-Seite): Werte über src/lib/masse.ts (laengeWert, tempWert, schneeWert, windWert, niederschlagZahl, streckeWert — auf Deutsch der Wert unverändert) bzw. Format-Zweig nur mit usMasse() (gilt nur bei amerikanischem Englisch, nie auf Deutsch); die Einheit im Text trägt die en-US-Überlagerung (tools/i18n/enUS.mjs MASSE_US)",
+      "test": "tests/i18n-masse.test.mjs [1]",
+      "ersetzen": [
+        [
+          "import type { Route } from './routes';\n",
+          "import type { Route } from './routes';\nimport { usDistanz, usMasse } from '../lib/masse.ts';\n"
+        ],
+        [
+          "              (r) =>\n                `<tr><td><b>${esc(r.name)}</b></td><td>${r.property_ids.length ? r.property_ids.map((id, i) => `${i + 1}. ${esc(namen.get(id) ?? 'entferntes Objekt')}`).join('<br>') : `<span class=\"pl-nicht\">${NICHT}</span>`}</td><td>${typeof r.length_m === 'number' ? `${esc(fmtNum(r.length_m / 1000))} km` : '—'}</td><td>${r.source === 'recorded' ? 'aufgezeichnete Strecke' : 'aus Objekten'}</td></tr>`,\n",
+          "              (r) =>\n                `<tr><td><b>${esc(r.name)}</b></td><td>${r.property_ids.length ? r.property_ids.map((id, i) => `${i + 1}. ${esc(namen.get(id) ?? \"entferntes Objekt\")}`).join('<br>') : `<span class=\"pl-nicht\">${NICHT}</span>`}</td><td>${typeof r.length_m === 'number' ? (usMasse() ? esc(usDistanz(r.length_m)) : `${esc(fmtNum(r.length_m / 1000))} km`) : '—'}</td><td>${r.source === 'recorded' ? \"aufgezeichnete Strecke\" : \"aus Objekten\"}</td></tr>`,\n"
+        ]
+      ]
     }
   ]
 }
