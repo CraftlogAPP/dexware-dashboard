@@ -48,7 +48,7 @@ const W = 'Europe/Vienna';
 
 /** Fingerabdruck der App-Quelle (WinterDex mobile/src/lib/auftraggeberMail.ts, Zeilenenden LF). Ändert sich die Quelle dort,
  * die Datei hierher kopieren und die neue sha hier und im App-Test (scripts/test-auftraggeber-bericht.js) eintragen. */
-const MAIL_SHA = 'ea303df46702472bc571991d666c4cc4713381da1445c3cf3bb16cd65d841d22';
+const MAIL_SHA = 'c3296748b64f46bdc3adc496f403715341900226fc02c99bf0243023afb1939c';
 
 console.log('\n[1] Mail-Quelle');
 {
@@ -229,7 +229,7 @@ if (mobil && existsSync(path.join(mobil, 'src/lib/auftraggeberMail.ts'))) {
   const feste = [B.TEXT_BERICHT_PRO, B.TEXT_BERICHT_FREISCHALTUNG, B.TEXT_BERICHT_ROLLE, B.TEXT_ADRESSE_AUFTRAGGEBER, B.TEXT_ADRESSE, B.TEXT_ADRESSE_ANTWORT];
   const fehltFest = feste.filter((s) => !inApp(s));
   check('feste Sätze (Pro, freischalten, Rolle, Adresse) wortgleich mit der App', fehltFest.length === 0, fehltFest);
-  check('Absender in beiden Vorschauen aus dem Mail-Modul', /\{absenderAnzeige\(modell\.betrieb[,)]/.test(vorschau0) && /\{absenderAnzeige\(vorschau\.modell\.betrieb\)\}/.test(lies('src/winterdex/AuftraggeberBerichtTeil.tsx')));
+  check('Absender in beiden Vorschauen aus dem Mail-Modul', /\{absenderAnzeige\(modell\.betrieb[,)]/.test(vorschau0) && /\{absenderAnzeige\(vorschau\.modell\.betrieb[,)]/.test(lies('src/winterdex/AuftraggeberBerichtTeil.tsx')));
   const rueck = B.einschaltFrage('${a}', '').split('\n\n');
   check('Rückfrage wortgleich mit der App (Titel + Text)', inApp(rueck[0]) && inApp('Frühere Einsätze werden nicht geschickt.') && inApp(rueck[2]));
   for (const s of ['Gemeinsame Mail mit', 'Ohne WinterDex Pro gehen keine Mails raus, bis Pro wieder aktiv ist.', 'Aus „Kontakt“ des Objekts übernommen – bitte prüfen.', 'Die Mail kommt von Dexware im Namen deines Betriebs. Dein Auftraggeber kann sie mit einem Klick abbestellen – dann kannst du sie nicht wieder einschalten.', 'nach jedem Tag mit Einsatz gegen 18 Uhr den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.', 'Beispiel – sobald es an diesem Objekt Einsätze gibt, zeigt die Vorschau die echten des letzten Einsatztags.'])

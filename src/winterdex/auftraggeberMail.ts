@@ -416,7 +416,7 @@ const mzRo = (n: number, eins: string, wenige: string, viele: string) =>
 const NB = ' ';
 
 const FR: MailTexte = {
-  massnahme: { cleared: 'Déneigé', gritted: 'Salé', cleared_gritted: 'Déneigé + salé', checked_no_action: 'Contrôlé — aucune mesure nécessaire' },
+  massnahme: { cleared: 'Déneigé', gritted: 'Traité', cleared_gritted: 'Déneigé + traité', checked_no_action: 'Contrôlé — aucune mesure nécessaire' },
   massnahmeSonst: 'Intervention',
   ausfuehrung: { hand: 'à la main', geraet: 'avec machine', fahrzeug: 'avec véhicule' },
   zustand: { trocken: 'sec', nass: 'mouillé', glaette: 'givre/verglas', schnee: 'neige', eisregen: 'pluie verglaçante' },
@@ -480,7 +480,7 @@ const FR: MailTexte = {
 };
 
 const IT: MailTexte = {
-  massnahme: { cleared: 'Sgombero', gritted: 'Salatura', cleared_gritted: 'Sgombero + salatura', checked_no_action: 'Controllo — nessun intervento necessario' },
+  massnahme: { cleared: 'Sgombero', gritted: 'Spargimento', cleared_gritted: 'Sgombero + spargimento', checked_no_action: 'Controllo — nessun intervento necessario' },
   massnahmeSonst: 'Intervento',
   ausfuehrung: { hand: 'a mano', geraet: 'con macchina', fahrzeug: 'con mezzo' },
   zustand: { trocken: 'asciutto', nass: 'bagnato', glaette: 'brina/ghiaccio', schnee: 'neve', eisregen: 'gelicidio' },
@@ -653,7 +653,7 @@ const PL: MailTexte = {
     `Pytania dotyczące zlecenia? Wystarczy odpowiedzieć na tę wiadomość – odpowiedź trafi bezpośrednio do firmy ${betrieb}.`,
   warum: (betrieb, einObjekt) =>
     `Otrzymują Państwo tę wiadomość automatycznie po dniach ze zleceniami, ponieważ firma ${betrieb} przesyła Państwu raporty dla ${einObjekt ? 'tego obiektu' : 'tych obiektów'}. W dni bez zleceń wiadomość nie jest wysyłana.`,
-  wetterHinweis: 'Dane pogodowe zostały pobrane automatycznie w chwili zlecenia (dane serwisu pogodowego, nie pomiar na miejscu).',
+  wetterHinweis: 'Dane pogodowe zostały pobrane automatycznie w chwili wykonania zlecenia (dane serwisu pogodowego, nie pomiar na miejscu).',
   abmelden: 'Nie chcą Państwo więcej otrzymywać tych e-maili? Rezygnacja tutaj',
   marke: 'Raport utworzony w WinterDex',
   lang: 'pl',
@@ -845,9 +845,9 @@ const RO: MailTexte = {
 };
 
 const BG: MailTexte = {
-  massnahme: { cleared: 'Почистено', gritted: 'Опесъчено', cleared_gritted: 'Почистено + опесъчено', checked_no_action: 'Проверено — не са нужни мерки' },
+  massnahme: { cleared: 'Почистено', gritted: 'Посипано', cleared_gritted: 'Почистено + посипано', checked_no_action: 'Проверено — не са нужни мерки' },
   massnahmeSonst: 'Обслужване',
-  ausfuehrung: { hand: 'ръчно', geraet: 'с машина', fahrzeug: 'с возило' },
+  ausfuehrung: { hand: 'ръчно', geraet: 'с машина', fahrzeug: 'с превозно средство' },
   zustand: { trocken: 'сухо', nass: 'мокро', glaette: 'скреж/заледяване', schnee: 'сняг', eisregen: 'леден дъжд' },
   streumittel: { Splitt: 'Чакъл', Salz: 'Сол', Sole: 'Саламура', Granulat: 'Гранулат', Sonstiges: 'Друго' }, // i18n-ok: gespeicherte deutsche Werte
   gps: { vor_ort: 'Потвърдено на място чрез GPS', gps: 'Има GPS печат, но не е потвърден при обекта', ohne: 'Без GPS печат' },
@@ -906,7 +906,7 @@ const BG: MailTexte = {
 };
 
 const FI: MailTexte = {
-  massnahme: { cleared: 'Aurattu', gritted: 'Hiekoitettu', cleared_gritted: 'Aurattu + hiekoitettu', checked_no_action: 'Tarkastettu — ei toimenpidetarvetta' },
+  massnahme: { cleared: 'Aurattu', gritted: 'Liukkaudentorjunta', cleared_gritted: 'Aurattu + liukkaudentorjunta', checked_no_action: 'Tarkastettu — ei toimenpidetarvetta' },
   massnahmeSonst: 'Käynti',
   ausfuehrung: { hand: 'käsin', geraet: 'koneella', fahrzeug: 'ajoneuvolla' },
   zustand: { trocken: 'kuiva', nass: 'märkä', glaette: 'kuura/liukkaus', schnee: 'lumi', eisregen: 'jäätävä sade' },
@@ -968,7 +968,7 @@ const FI: MailTexte = {
 };
 
 const SV: MailTexte = {
-  massnahme: { cleared: 'Snöröjt', gritted: 'Sandat', cleared_gritted: 'Snöröjt + sandat', checked_no_action: 'Kontrollerat – ingen åtgärd behövs' },
+  massnahme: { cleared: 'Snöröjt', gritted: 'Halkbekämpat', cleared_gritted: 'Snöröjt + halkbekämpat', checked_no_action: 'Kontrollerat – ingen åtgärd behövs' },
   massnahmeSonst: 'Insats',
   ausfuehrung: { hand: 'för hand', geraet: 'med maskin', fahrzeug: 'med fordon' },
   zustand: { trocken: 'torrt', nass: 'vått', glaette: 'rimfrost/halka', schnee: 'snö', eisregen: 'isregn' },

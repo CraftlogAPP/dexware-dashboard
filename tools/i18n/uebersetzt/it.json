@@ -4534,7 +4534,7 @@
  },
  "wd.aussendienst.StreckeFahren.tippeAufStartSobald": {
   "de": "Tippe auf Start, sobald du losfährst – die Anfahrt zählt nicht. Die App hakt jede Straße deiner Straßen-Tour selbst ab. Nur durchfahren oder auch abseits der Tour streuen? Nach dem Start unten bei „Streust oder räumst du gerade?“ umstellen.",
-  "t": "Tocca Avvia appena parti – l’avvicinamento non conta. L’app spunta da sola ogni strada del tuo percorso stradale. Solo attraversare o salare anche fuori dal percorso? Dopo l’avvio cambialo in basso in «Stai salando o sgomberando?»."
+  "t": "Tocca Avvia appena parti – l’avvicinamento non conta. L’app spunta da sola ogni strada del tuo percorso stradale. Solo attraversare o spargere anche fuori dal percorso? Dopo l’avvio cambialo in basso in «Stai spargendo o sgomberando?»."
  },
  "wd.aussendienst.StreckeFahren.tourFertig": {
   "de": "Tour fertig",
@@ -5251,7 +5251,7 @@
  },
  "wd.exportLists.davonMitStreuen": {
   "de": "davon mit Streuen",
-  "t": "di cui con salatura"
+  "t": "di cui con spargimento"
  },
  "wd.exportLists.dieListeLaesstSich": {
   "de": "Die Liste lässt sich unter „Objekte importieren“ wieder einlesen: neue Zeilen werden angelegt, vorhandene Objekte (gleicher Name und gleiche Adresse) übersprungen. Änderungen an vorhandenen Objekten bitte direkt im Objekt — ein geänderter Name oder eine geänderte Adresse würde sonst ein ZWEITES Objekt anlegen.",
@@ -5434,11 +5434,11 @@
  },
  "wd.exportLists.stdGeraeumtGestreut": {
   "de": "Std. Geräumt + gestreut",
-  "t": "Ore sgombero + salatura"
+  "t": "Ore sgombero + spargimento"
  },
  "wd.exportLists.stdGestreut": {
   "de": "Std. Gestreut",
-  "t": "Ore salatura"
+  "t": "Ore spargimento"
  },
  "wd.exportLists.stdKontrolliert": {
   "de": "Std. Kontrolliert",
@@ -6333,7 +6333,7 @@
  },
  "wd.objekteinsaetze.einsaetzeAmSelbenObjekt": {
   "de": "Einsätze am selben Objekt, die sich zeitlich überschneiden oder höchstens {{OBJEKTEINSATZ_LUECKE_MIN}} Minuten auseinanderliegen (Ende des einen bis Beginn des nächsten), zählen als EIN Objekteinsatz – egal wie viele Mitarbeiter. „Mit Streuen“: mindestens ein Einsatz davon „Gestreut“ oder „Geräumt + gestreut“. Einsätze ohne Ende zählen mit ihrem Beginn, Stornos nicht. Blatt „Einsätze“, Spalte „Objekteinsatz-Nr.“: laufende Nummer je Objekt im Zeitraum.",
-  "t": "Gli interventi sullo stesso immobile che si sovrappongono nel tempo o distano al massimo {{OBJEKTEINSATZ_LUECKE_MIN}} minuti (dalla fine dell’uno all’inizio del successivo) contano come UN intervento su immobile – indipendentemente dal numero di collaboratori. «Con salatura»: almeno uno di questi interventi è «Salatura» o «Sgombero + salatura». Gli interventi senza fine contano con il loro inizio, gli annullamenti no. Foglio «Interventi», colonna «N. intervento immobile»: numero progressivo per immobile nel periodo."
+  "t": "Gli interventi sullo stesso immobile che si sovrappongono nel tempo o distano al massimo {{OBJEKTEINSATZ_LUECKE_MIN}} minuti (dalla fine dell’uno all’inizio del successivo) contano come UN intervento su immobile – indipendentemente dal numero di collaboratori. «Con spargimento»: almeno uno di questi interventi è «Spargimento» o «Sgombero + spargimento». Gli interventi senza fine contano con il loro inizio, gli annullamenti no. Foglio «Interventi», colonna «N. intervento immobile»: numero progressivo per immobile nel periodo."
  },
  "wd.pages.Dankeschoen.andereAppWaehlenDein": {
   "de": "Andere App wählen — dein Code bleibt derselbe.",
@@ -7187,7 +7187,7 @@
  },
  "wd.pages.Overview.raeumenUndStreuenIn": {
   "de": "Räumen und Streuen in der App erfassen — oder unter „Außendienst“ im Browser, mit Uhrzeit, GPS und Wetter.",
-  "t": "Registra sgomberi e salature nell’app – o in «Sul campo» nel browser, con ora, GPS e meteo."
+  "t": "Registra sgomberi e spargimenti nell’app – o in «Sul campo» nel browser, con ora, GPS e meteo."
  },
  "wd.pages.Overview.saisonImBlickLive": {
   "de": "{{name}} · Saison im Blick — live aus der WinterDex-App.",
@@ -9858,7 +9858,7 @@
  },
  "wd.wetterDemo.aufAllenUngestreutenFlaechen": {
   "de": "auf allen ungestreuten Flächen",
-  "t": "su tutte le superfici non salate"
+  "t": "su tutte le superfici non trattate"
  },
  "wd.wetterDemo.ausStundenwertenNachtraeglichErm": {
   "de": "Aus Stundenwerten nachträglich ermittelt am 26.11.2026 (zum Einsatzzeitpunkt nicht gespeichert). Amtliche Warnungen für diesen Standort nicht angebunden.",
@@ -10082,7 +10082,7 @@
  },
  "wd.wetterGuide.objektZBEnde": {
   "de": "Objekt (z. B. Ende des Schneefalls). Zweck: Nachweis der Räum- und Streupflicht gegenüber Auftraggebern, Behörden und ",
-  "t": "dell’immobile (p. es. fine della nevicata). Finalità: prova dell’obbligo di sgombero e salatura nei confronti di clienti, autorità e "
+  "t": "dell’immobile (p. es. fine della nevicata). Finalità: prova dell’obbligo di sgombero e spargimento nei confronti di clienti, autorità e "
  },
  "wd.wetterGuide.quelleMeteoschweizOpendatadocsMe": {
   "de": "Quelle: MeteoSchweiz – opendatadocs.meteoswiss.ch (CC BY 4.0; Messwerte für Orte in der Schweiz)",

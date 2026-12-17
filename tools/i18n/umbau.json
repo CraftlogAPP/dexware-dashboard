@@ -285,7 +285,7 @@
   "kopien": [
     {
       "datei": "src/winterdex/auftraggeberMail.ts",
-      "quelle": "WinterDex mobile/src/lib/auftraggeberMail.ts (feat/international fb5ce0e, Mail in 14 Sprachen)",
+      "quelle": "WinterDex mobile/src/lib/auftraggeberMail.ts (feat/international 02377c1, Mail in 14 Sprachen, Maßnahme „gestreut“ neutral)",
       "pruefung": "tests/auftraggeber-bericht-karte.test.mjs: Fingerabdruck MAIL_SHA + [7] byte-gleich mit der App; Deutsch Zeichen für Zeichen: App-Test DE_SHA"
     },
     {
@@ -295,7 +295,7 @@
     },
     {
       "datei": "src/winterdex/appRecht/lib/rechtLaender.ts",
-      "quelle": "WinterDex mobile/src/lib/rechtLaender.ts (feat/international 603feca, Rechtstexte/Grenzen je Land)",
+      "quelle": "WinterDex mobile/src/lib/rechtLaender.ts (feat/international 02377c1, Rechtstexte/Grenzen je Land, Maßnahme neutral fi/bg)",
       "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
     },
     {

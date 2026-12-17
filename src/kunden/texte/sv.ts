@@ -45,8 +45,8 @@ export const texte: KundenTexte = {
   'einsatz.eingang': 'Mottagen av servern {{zeit}}',
 
   'massnahme.cleared': 'Snöröjt',
-  'massnahme.gritted': 'Sandat',
-  'massnahme.cleared_gritted': 'Snöröjt + sandat',
+  'massnahme.gritted': 'Halkbekämpat',
+  'massnahme.cleared_gritted': 'Snöröjt + halkbekämpat',
   'massnahme.checked_no_action': 'Kontrollerat – ingen åtgärd behövs',
 
   'gps.vor_ort': 'Bekräftad på plats via GPS',

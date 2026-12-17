@@ -46,8 +46,8 @@ export const texte: KundenTexte = {
   'einsatz.eingang': 'Réception serveur {{zeit}}',
 
   'massnahme.cleared': 'Déneigé',
-  'massnahme.gritted': 'Salé',
-  'massnahme.cleared_gritted': 'Déneigé + salé',
+  'massnahme.gritted': 'Traité',
+  'massnahme.cleared_gritted': 'Déneigé + traité',
   'massnahme.checked_no_action': 'Contrôlé — aucune mesure nécessaire',
 
   'gps.vor_ort': 'Confirmé sur place par GPS',

@@ -1461,7 +1461,7 @@
  "wd.streckeLoeschen.aufDieserStreckeGibt2": "Denne ruten har allerede kjøringer. {{satz}}",
  "wd.streckeLoeschen.nurDerInhaberKann": "Bare eieren kan slette ruter.",
  "wd.streckeLoeschen.dieseStreckeGibtEs": "Denne ruten finnes ikke lenger.",
- "wd.streckeLoeschen.loeschenWirdGeradeErst": "Sletting blir akkurat nå slått på. Du kan allerede sette den på pause.",
+ "wd.streckeLoeschen.loeschenWirdGeradeErst": "Sletting blir akkurat nå slått på. Du kan allerede sette ruten på pause.",
  "wd.streckeLoeschen.zumLoeschenBrauchstDu": "Du trenger internettilkobling for å slette.",
  "wd.streckeLoeschen.dasHatGeradeNicht": "Det fungerte ikke akkurat nå. Prøv igjen senere.",
  "wd.streckeLoeschen.jetztPausieren": "{{text}}\n\nSette på pause nå?",

@@ -45,8 +45,8 @@ export const texte: KundenTexte = {
   'einsatz.eingang': 'Получено от сървъра {{zeit}}',
 
   'massnahme.cleared': 'Почистено',
-  'massnahme.gritted': 'Опесъчено',
-  'massnahme.cleared_gritted': 'Почистено + опесъчено',
+  'massnahme.gritted': 'Посипано',
+  'massnahme.cleared_gritted': 'Почистено + посипано',
   'massnahme.checked_no_action': 'Проверено — не са нужни мерки',
 
   'gps.vor_ort': 'Потвърдено на място чрез GPS',

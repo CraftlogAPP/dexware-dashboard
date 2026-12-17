@@ -45,8 +45,8 @@ export const texte: KundenTexte = {
   'einsatz.eingang': 'Palvelimen vastaanotto {{zeit}}',
 
   'massnahme.cleared': 'Aurattu',
-  'massnahme.gritted': 'Hiekoitettu',
-  'massnahme.cleared_gritted': 'Aurattu + hiekoitettu',
+  'massnahme.gritted': 'Liukkaudentorjunta',
+  'massnahme.cleared_gritted': 'Aurattu + liukkaudentorjunta',
   'massnahme.checked_no_action': 'Tarkastettu — ei toimenpidetarvetta',
 
   'gps.vor_ort': 'Vahvistettu paikan päällä GPS:llä',

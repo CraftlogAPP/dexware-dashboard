@@ -3298,7 +3298,7 @@
  },
  "wd.KundenLinkKarte.deinAuftraggeberZB": {
   "de": "Dein Auftraggeber (z. B. die Hausverwaltung) sieht über diesen Link ohne Konto alle dokumentierten Einsätze dieses Objekts — Datum, Uhrzeit, Maßnahme, Streumittel, Wetterlage, „vor Ort per GPS bestätigt“ und Fotos — und kann den Nachweis als PDF speichern. Keine GPS-Spur, keine Notizen; Mitarbeiternamen nur, wenn du sie einschaltest.",
-  "t": "Tilaajasi (esim. isännöitsijä) näkee tämän linkin kautta ilman tiliä kaikki tämän kohteen kirjatut käynnit — päivämäärän, kellonajan, toimenpiteen, hiekoitusaineen, säätilanteen, ”vahvistettu paikan päällä GPS:llä” ja kuvat — ja voi tallentaa raportin PDF:nä. Ei GPS-jälkeä, ei muistiinpanoja; työntekijöiden nimet vain, jos otat ne käyttöön."
+  "t": "Tilaajasi (esim. isännöitsijä) näkee tämän linkin kautta ilman tiliä kaikki tämän kohteen kirjatut käynnit — päivämäärän, kellonajan, toimenpiteen, liukkaudentorjunta-aineen, säätilanteen, ”vahvistettu paikan päällä GPS:llä” ja kuvat — ja voi tallentaa raportin PDF:nä. Ei GPS-jälkeä, ei muistiinpanoja; työntekijöiden nimet vain, jos otat ne käyttöön."
  },
  "wd.KundenLinkKarte.denKundenLinkGibt": {
   "de": "Den Kunden-Link gibt es mit WinterDex Pro. ",
@@ -3674,7 +3674,7 @@
  },
  "wd.StreumittelKarte.antippenSchaltetEinStreumittel": {
   "de": "Antippen schaltet ein Streumittel an oder aus. {{TEXT_SONSTIGES}}",
-  "t": "Napautus ottaa hiekoitusaineen käyttöön tai pois käytöstä. {{TEXT_SONSTIGES}}"
+  "t": "Napautus ottaa liukkaudentorjunta-aineen käyttöön tai pois käytöstä. {{TEXT_SONSTIGES}}"
  },
  "wd.StreumittelKarte.ausblenden": {
   "de": "{{m}} ausblenden",
@@ -3682,7 +3682,7 @@
  },
  "wd.StreumittelKarte.streumittelBeimErfassen": {
   "de": "Streumittel beim Erfassen",
-  "t": "Hiekoitusaineet kirjattaessa"
+  "t": "Liukkaudentorjunta-aineet kirjattaessa"
  },
  "wd.StreumittelKarte.wiederAnzeigen": {
   "de": "{{m}} wieder anzeigen",
@@ -4543,7 +4543,7 @@
  },
  "wd.aussendienst.StreckeFahren.tippeAufStartSobald": {
   "de": "Tippe auf Start, sobald du losfährst – die Anfahrt zählt nicht. Die App hakt jede Straße deiner Straßen-Tour selbst ab. Nur durchfahren oder auch abseits der Tour streuen? Nach dem Start unten bei „Streust oder räumst du gerade?“ umstellen.",
-  "t": "Napauta Aloita heti, kun lähdet liikkeelle – siirtymää ei lasketa. Sovellus kuittaa itse jokaisen katureittisi kadun. Ajatko vain läpi vai hiekoitatko myös reitin ulkopuolella? Vaihda aloituksen jälkeen alhaalla kohdassa ”Hiekoitatko tai auraatko juuri nyt?”."
+  "t": "Napauta Aloita heti, kun lähdet liikkeelle – siirtymää ei lasketa. Sovellus kuittaa itse jokaisen katureittisi kadun. Ajatko vain läpi vai torjutko liukkautta myös reitin ulkopuolella? Vaihda aloituksen jälkeen alhaalla kohdassa ”Torjutko liukkautta vai auraatko juuri nyt?”."
  },
  "wd.aussendienst.StreckeFahren.tourFertig": {
   "de": "Tour fertig",
@@ -5228,7 +5228,7 @@
  },
  "wd.exportLists.blattStreumittelMengenJe": {
   "de": "Blatt „Streumittel“: Mengen je Objekt und Sorte, summiert nur bei gleicher Einheit (kg, Liter; t und g in kg umgerechnet). Angaben je m² (g/m²) werden nicht summiert. Nicht lesbare Mengen und Einsätze ohne Menge sind gezählt und ausgewiesen.",
-  "t": "Välilehti ”Hiekoitusaine”: määrät kohteittain ja lajeittain, laskettu yhteen vain saman yksikön osalta (kg, litra; t ja g muunnettu kilogrammoiksi). Neliömetrikohtaisia määriä (g/m²) ei lasketa yhteen. Lukukelvottomat määrät ja käynnit ilman määrää on laskettu ja ilmoitettu."
+  "t": "Välilehti ”Liukkaudentorjunta-aine”: määrät kohteittain ja lajeittain, laskettu yhteen vain saman yksikön osalta (kg, litra; t ja g muunnettu kilogrammoiksi). Neliömetrikohtaisia määriä (g/m²) ei lasketa yhteen. Lukukelvottomat määrät ja käynnit ilman määrää on laskettu ja ilmoitettu."
  },
  "wd.exportLists.breitengrad": {
   "de": "Breitengrad",
@@ -5260,7 +5260,7 @@
  },
  "wd.exportLists.davonMitStreuen": {
   "de": "davon mit Streuen",
-  "t": "joista hiekoituksella"
+  "t": "joista liukkaudentorjunnalla"
  },
  "wd.exportLists.dieListeLaesstSich": {
   "de": "Die Liste lässt sich unter „Objekte importieren“ wieder einlesen: neue Zeilen werden angelegt, vorhandene Objekte (gleicher Name und gleiche Adresse) übersprungen. Änderungen an vorhandenen Objekten bitte direkt im Objekt — ein geänderter Name oder eine geänderte Adresse würde sonst ein ZWEITES Objekt anlegen.",
@@ -5443,11 +5443,11 @@
  },
  "wd.exportLists.stdGeraeumtGestreut": {
   "de": "Std. Geräumt + gestreut",
-  "t": "h aurattu + hiekoitettu"
+  "t": "h aurattu + liukkaudentorjunta"
  },
  "wd.exportLists.stdGestreut": {
   "de": "Std. Gestreut",
-  "t": "h hiekoitettu"
+  "t": "h liukkaudentorjunta"
  },
  "wd.exportLists.stdKontrolliert": {
   "de": "Std. Kontrolliert",
@@ -5473,16 +5473,16 @@
  },
  "wd.exportLists.streumenge": {
   "de": "Streumenge",
-  "t": "Hiekoitusmäärä"
+  "t": "Levitysmäärä"
  },
  "wd.exportLists.streumittel": {
   "de": "Streumittel",
-  "t": "Hiekoitusaine",
+  "t": "Liukkaudentorjunta-aine",
   "vorrang": true
  },
  "wd.exportLists.streumittelGesamt": {
   "de": "Streumittel gesamt",
-  "t": "Hiekoitusaineet yhteensä"
+  "t": "Liukkaudentorjunta-aineet yhteensä"
  },
  "wd.exportLists.stunden": {
   "de": "Stunden",
@@ -6352,7 +6352,7 @@
  },
  "wd.objekteinsaetze.einsaetzeAmSelbenObjekt": {
   "de": "Einsätze am selben Objekt, die sich zeitlich überschneiden oder höchstens {{OBJEKTEINSATZ_LUECKE_MIN}} Minuten auseinanderliegen (Ende des einen bis Beginn des nächsten), zählen als EIN Objekteinsatz – egal wie viele Mitarbeiter. „Mit Streuen“: mindestens ein Einsatz davon „Gestreut“ oder „Geräumt + gestreut“. Einsätze ohne Ende zählen mit ihrem Beginn, Stornos nicht. Blatt „Einsätze“, Spalte „Objekteinsatz-Nr.“: laufende Nummer je Objekt im Zeitraum.",
-  "t": "Saman kohteen käynnit, jotka ovat ajallisesti päällekkäisiä tai enintään {{OBJEKTEINSATZ_LUECKE_MIN}} minuutin päässä toisistaan (edellisen lopusta seuraavan alkuun), lasketaan YHDEKSI kohdekäynniksi – riippumatta työntekijöiden määrästä. ”Hiekoituksella”: vähintään yksi niistä on ”Hiekoitettu” tai ”Aurattu + hiekoitettu”. Käynnit ilman loppua lasketaan alkuajallaan, mitätöidyt eivät. Välilehti ”Käynnit”, sarake ”Kohdekäynnin nro”: juokseva numero kohteittain aikavälillä."
+  "t": "Saman kohteen käynnit, jotka ovat ajallisesti päällekkäisiä tai enintään {{OBJEKTEINSATZ_LUECKE_MIN}} minuutin päässä toisistaan (edellisen lopusta seuraavan alkuun), lasketaan YHDEKSI kohdekäynniksi – riippumatta työntekijöiden määrästä. ”Liukkaudentorjunnalla”: vähintään yksi niistä on ”Liukkaudentorjunta” tai ”Aurattu + liukkaudentorjunta”. Käynnit ilman loppua lasketaan alkuajallaan, mitätöidyt eivät. Välilehti ”Käynnit”, sarake ”Kohdekäynnin nro”: juokseva numero kohteittain aikavälillä."
  },
  "wd.pages.Dankeschoen.andereAppWaehlenDein": {
   "de": "Andere App wählen — dein Code bleibt derselbe.",
@@ -7121,7 +7121,7 @@
  },
  "wd.pages.Operations.streumenge": {
   "de": "Streumenge",
-  "t": "Hiekoitusmäärä"
+  "t": "Levitysmäärä"
  },
  "wd.pages.Operations.von": {
   "de": "Von",
@@ -7201,7 +7201,7 @@
  },
  "wd.pages.Overview.raeumenUndStreuenIn": {
   "de": "Räumen und Streuen in der App erfassen — oder unter „Außendienst“ im Browser, mit Uhrzeit, GPS und Wetter.",
-  "t": "Kirjaa auraus ja hiekoitus sovelluksessa — tai selaimessa kohdassa ”Kenttätyö”, kellonajan, GPS:n ja sään kanssa."
+  "t": "Kirjaa auraus ja liukkaudentorjunta sovelluksessa — tai selaimessa kohdassa ”Kenttätyö”, kellonajan, GPS:n ja sään kanssa."
  },
  "wd.pages.Overview.saisonImBlickLive": {
   "de": "{{name}} · Saison im Blick — live aus der WinterDex-App.",
@@ -7293,7 +7293,7 @@
  },
  "wd.pages.Properties.objekteRaeumzeitenReihenfolgeZus": {
   "de": "Objekte, Räumzeiten, Reihenfolge, Zuständige, Straßen-Touren, Team und Streumittel als PDF — Stand heute",
-  "t": "Kohteet, aurausajat, järjestys, vastuuhenkilöt, katureitit, tiimi ja hiekoitusaineet PDF-tiedostona — tilanne tänään"
+  "t": "Kohteet, aurausajat, järjestys, vastuuhenkilöt, katureitit, tiimi ja liukkaudentorjunta-aineet PDF-tiedostona — tilanne tänään"
  },
  "wd.pages.Properties.objektliste": {
   "de": "Objektliste",
@@ -8328,7 +8328,7 @@
  },
  "wd.pages.RunDetail.streumittel": {
   "de": "Streumittel: {{gritLabel}}",
-  "t": "Hiekoitusaine: {{gritLabel}}"
+  "t": "Liukkaudentorjunta-aine: {{gritLabel}}"
  },
  "wd.pages.RunDetail.vonWinterdexBerechnet": {
   "de": "von WinterDex berechnet",
@@ -8783,7 +8783,7 @@
  },
  "wd.routeReport.massnahmeStreumittel": {
   "de": "Maßnahme:{{tag1}} {{esc5}} · Streumittel: {{esc6}}",
-  "t": "Toimenpide:{{tag1}} {{esc5}} · hiekoitusaine: {{esc6}}"
+  "t": "Toimenpide:{{tag1}} {{esc5}} · liukkaudentorjunta-aine: {{esc6}}"
  },
  "wd.routeReport.mitAnfahrt": {
   "de": " mit Anfahrt",
@@ -9723,7 +9723,7 @@
  },
  "wd.streumenge.streumittelNichtAngegeben": {
   "de": "(Streumittel nicht angegeben)",
-  "t": "(hiekoitusainetta ei ilmoitettu)"
+  "t": "(liukkaudentorjunta-ainetta ei ilmoitettu)"
  },
  "wd.streumenge.undWeitere": {
   "de": " und {{w}} weitere",
@@ -9739,7 +9739,7 @@
  },
  "wd.streumittel.mindestensEinStreumittelAusser": {
   "de": "Mindestens ein Streumittel außer „Sonstiges“ muss an bleiben.",
-  "t": "Vähintään yhden hiekoitusaineen ”Muu”-vaihtoehdon lisäksi on oltava käytössä."
+  "t": "Vähintään yhden liukkaudentorjunta-aineen ”Muu”-vaihtoehdon lisäksi on oltava käytössä."
  },
  "wd.streumittel.nichtGespeichert2": {
   "de": "Nicht gespeichert ({{fehler}}).",
@@ -9751,7 +9751,7 @@
  },
  "wd.streumittel.nurInhaberOderVerwalter": {
   "de": "Nur Inhaber oder Verwalter können die Streumittel ändern.",
-  "t": "Vain omistaja tai esihenkilö voi muuttaa hiekoitusaineita."
+  "t": "Vain omistaja tai esihenkilö voi muuttaa liukkaudentorjunta-aineita."
  },
  "wd.streumittel.sonstigesBleibtImmerIn": {
   "de": "„Sonstiges“ bleibt immer in der Auswahl.",
@@ -9759,7 +9759,7 @@
  },
  "wd.streumittel.streumittelAusblendenKommtMit": {
   "de": "Streumittel ausblenden kommt mit dem nächsten Server-Update. Bis dahin stehen beim Erfassen alle Streumittel zur Auswahl.",
-  "t": "Hiekoitusaineiden piilottaminen tulee seuraavan palvelinpäivityksen mukana. Siihen asti kirjattaessa kaikki hiekoitusaineet ovat valittavissa."
+  "t": "Liukkaudentorjunta-aineiden piilottaminen tulee seuraavan palvelinpäivityksen mukana. Siihen asti kirjattaessa kaikki liukkaudentorjunta-aineet ovat valittavissa."
  },
  "wd.streumittel.unbekannterFehler": {
   "de": "unbekannter Fehler",
@@ -9767,7 +9767,7 @@
  },
  "wd.streumittel.unbekanntesStreumittelBitteDie": {
   "de": "Unbekanntes Streumittel – bitte die Seite neu laden und noch einmal versuchen.",
-  "t": "Tuntematon hiekoitusaine – lataa sivu uudelleen ja yritä uudelleen."
+  "t": "Tuntematon liukkaudentorjunta-aine – lataa sivu uudelleen ja yritä uudelleen."
  },
  "wd.streumittel.wasIhrNichtVerwendet": {
   "de": "Was ihr nicht verwendet, blendest du hier aus: Beim Erfassen stehen dann nur noch die übrigen zur Auswahl – für alle im Team, in der App und im Browser. Schon gespeicherte Einsätze bleiben, wie sie sind.",
@@ -9939,7 +9939,7 @@
  },
  "wd.wetterDemo.aufAllenUngestreutenFlaechen": {
   "de": "auf allen ungestreuten Flächen",
-  "t": "kaikilla hiekoittamattomilla alueilla"
+  "t": "kaikilla käsittelemättömillä alueilla"
  },
  "wd.wetterDemo.ausStundenwertenNachtraeglichErm": {
   "de": "Aus Stundenwerten nachträglich ermittelt am 26.11.2026 (zum Einsatzzeitpunkt nicht gespeichert). Amtliche Warnungen für diesen Standort nicht angebunden.",
@@ -10163,7 +10163,7 @@
  },
  "wd.wetterGuide.objektZBEnde": {
   "de": "Objekt (z. B. Ende des Schneefalls). Zweck: Nachweis der Räum- und Streupflicht gegenüber Auftraggebern, Behörden und ",
-  "t": "kohteessa (esim. lumisateen päättyminen). Tarkoitus: auraus- ja hiekoitusvelvollisuuden osoittaminen tilaajille, viranomaisille ja "
+  "t": "kohteessa (esim. lumisateen päättyminen). Tarkoitus: auraus- ja liukkaudentorjuntavelvollisuuden osoittaminen tilaajille, viranomaisille ja "
  },
  "wd.wetterGuide.quelleMeteoschweizOpendatadocsMe": {
   "de": "Quelle: MeteoSchweiz – opendatadocs.meteoswiss.ch (CC BY 4.0; Messwerte für Orte in der Schweiz)",
@@ -10337,7 +10337,7 @@
  },
  "wd.winterdienstPlan.streumittelInDerApp": {
   "de": "Streumittel (in der App wählbar)",
-  "t": "Hiekoitusaineet (valittavissa sovelluksessa)"
+  "t": "Liukkaudentorjunta-aineet (valittavissa sovelluksessa)"
  },
  "wd.winterdienstPlan.taeglichUmUhr": {
   "de": "täglich um {{esc}} Uhr",

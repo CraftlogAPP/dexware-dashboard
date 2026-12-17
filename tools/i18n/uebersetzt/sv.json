@@ -4532,7 +4532,7 @@
  },
  "wd.aussendienst.StreckeFahren.tippeAufStartSobald": {
   "de": "Tippe auf Start, sobald du losfährst – die Anfahrt zählt nicht. Die App hakt jede Straße deiner Straßen-Tour selbst ab. Nur durchfahren oder auch abseits der Tour streuen? Nach dem Start unten bei „Streust oder räumst du gerade?“ umstellen.",
-  "t": "Tryck på Start så snart du kör iväg – transporten dit räknas inte. Appen bockar själv av varje gata i din gaturutt. Bara köra igenom eller sanda även utanför rutten? Ändra efter starten nedan under ”Sandar eller snöröjer du just nu?”."
+  "t": "Tryck på Start så snart du kör iväg – transporten dit räknas inte. Appen bockar själv av varje gata i din gaturutt. Bara köra igenom eller halkbekämpa även utanför rutten? Ändra efter starten nedan under ”Halkbekämpar eller snöröjer du just nu?”."
  },
  "wd.aussendienst.StreckeFahren.tourFertig": {
   "de": "Tour fertig",
@@ -5249,7 +5249,7 @@
  },
  "wd.exportLists.davonMitStreuen": {
   "de": "davon mit Streuen",
-  "t": "varav med sandning"
+  "t": "varav med halkbekämpning"
  },
  "wd.exportLists.dieListeLaesstSich": {
   "de": "Die Liste lässt sich unter „Objekte importieren“ wieder einlesen: neue Zeilen werden angelegt, vorhandene Objekte (gleicher Name und gleiche Adresse) übersprungen. Änderungen an vorhandenen Objekten bitte direkt im Objekt — ein geänderter Name oder eine geänderte Adresse würde sonst ein ZWEITES Objekt anlegen.",
@@ -5432,11 +5432,11 @@
  },
  "wd.exportLists.stdGeraeumtGestreut": {
   "de": "Std. Geräumt + gestreut",
-  "t": "Tim. snöröjt + sandat"
+  "t": "Tim. snöröjt + halkbekämpat"
  },
  "wd.exportLists.stdGestreut": {
   "de": "Std. Gestreut",
-  "t": "Tim. sandat"
+  "t": "Tim. halkbekämpat"
  },
  "wd.exportLists.stdKontrolliert": {
   "de": "Std. Kontrolliert",
@@ -6331,7 +6331,7 @@
  },
  "wd.objekteinsaetze.einsaetzeAmSelbenObjekt": {
   "de": "Einsätze am selben Objekt, die sich zeitlich überschneiden oder höchstens {{OBJEKTEINSATZ_LUECKE_MIN}} Minuten auseinanderliegen (Ende des einen bis Beginn des nächsten), zählen als EIN Objekteinsatz – egal wie viele Mitarbeiter. „Mit Streuen“: mindestens ein Einsatz davon „Gestreut“ oder „Geräumt + gestreut“. Einsätze ohne Ende zählen mit ihrem Beginn, Stornos nicht. Blatt „Einsätze“, Spalte „Objekteinsatz-Nr.“: laufende Nummer je Objekt im Zeitraum.",
-  "t": "Insatser vid samma fastighet som överlappar i tid eller ligger högst {{OBJEKTEINSATZ_LUECKE_MIN}} minuter isär (slutet på den ena till början på nästa) räknas som EN fastighetsinsats – oavsett hur många medarbetare. ”Med sandning”: minst en av insatserna ”Sandat” eller ”Snöröjt + sandat”. Insatser utan slut räknas med sin start, makuleringar inte. Bladet ”Insatser”, kolumnen ”Fastighetsinsats nr”: löpnummer per fastighet under perioden."
+  "t": "Insatser vid samma fastighet som överlappar i tid eller ligger högst {{OBJEKTEINSATZ_LUECKE_MIN}} minuter isär (slutet på den ena till början på nästa) räknas som EN fastighetsinsats – oavsett hur många medarbetare. ”Med halkbekämpning”: minst en av insatserna ”Halkbekämpat” eller ”Snöröjt + halkbekämpat”. Insatser utan slut räknas med sin start, makuleringar inte. Bladet ”Insatser”, kolumnen ”Fastighetsinsats nr”: löpnummer per fastighet under perioden."
  },
  "wd.pages.Dankeschoen.andereAppWaehlenDein": {
   "de": "Andere App wählen — dein Code bleibt derselbe.",
@@ -9851,7 +9851,7 @@
  },
  "wd.wetterDemo.aufAllenUngestreutenFlaechen": {
   "de": "auf allen ungestreuten Flächen",
-  "t": "på alla osandade ytor"
+  "t": "på alla obehandlade ytor"
  },
  "wd.wetterDemo.ausStundenwertenNachtraeglichErm": {
   "de": "Aus Stundenwerten nachträglich ermittelt am 26.11.2026 (zum Einsatzzeitpunkt nicht gespeichert). Amtliche Warnungen für diesen Standort nicht angebunden.",

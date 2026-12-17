@@ -43,9 +43,9 @@ export const NEUTRAL: Readonly<Record<string, string>> = {
   nb: 'Dokumentasjon av utført brøyting og strøing. Lokale forskrifter gjelder.',
   pl: 'Raport z wykonanego odśnieżania i posypywania. Obowiązują przepisy lokalne.',
   ro: 'Evidența lucrărilor de deszăpezire și de împrăștiere a materialului antiderapant efectuate. Se aplică reglementările locale.',
-  fi: 'Raportti suoritetuista auraus- ja hiekoitustoimenpiteistä. Ratkaisevia ovat paikalliset määräykset.',
+  fi: 'Raportti suoritetuista auraus- ja liukkaudentorjuntatoimenpiteistä. Ratkaisevia ovat paikalliset määräykset.',
   sv: 'Rapport över utförd snöröjning och halkbekämpning. Lokala föreskrifter gäller.',
-  bg: 'Протокол за извършено почистване на сняг и опесъчаване. Прилагат се местните разпоредби.',
+  bg: 'Протокол за извършено почистване на сняг и посипване. Прилагат се местните разпоредби.',
 };
 
 const E = 'empfohlen' as const;

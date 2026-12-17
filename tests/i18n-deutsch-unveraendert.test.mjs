@@ -87,8 +87,11 @@ console.log(`\n[1] Rückbau = Ausgangsstand ${manifest.basis.slice(0, 7)} (${man
   // neue Dateien (umbau.json „neu“: Grund + Test) gab es im Ausgangsstand nicht — sie erreicht nur eine geprüfte Handänderung
   const neu = (manifest.neu ?? []).filter((k) => k.grund && k.pruefung && existsSync(path.join(W, k.pruefung.split(' ')[0])) && !git('ls-tree', '--name-only', manifest.basis, '--', k.datei).trim());
   const erlaubt = new Set([...PRUEF, ...(manifest.kopien ?? []).map((k) => k.datei), ...neu.map((k) => k.datei)]);
-  const fremd = geaendert.filter((f) => !erlaubt.has(f) && !f.startsWith('src/i18n/') && existsInWork(f));
-  check('sonst keine Datei unter src/ geändert (außer src/i18n/, den Zusätzen aus tools/i18n/zusaetze.json, den App-Kopien und neuen Dateien mit Grund + Test)', fremd.length === 0, fremd);
+  // Übersetzungen der Kunden-Seiten (src/kunden/texte/<code>.ts: nur die 12 weiteren Sprachen, Deutsch + Englisch stehen in
+  // kundenTexte.ts und bleiben hier geprüft; Wortlaut prüfen tests/kunden-sprache(n).test.mjs) zählen wie src/i18n/
+  const uebersetzung = (f) => f.startsWith('src/i18n/') || /^src\/kunden\/texte\/[a-z]{2}\.ts$/.test(f);
+  const fremd = geaendert.filter((f) => !erlaubt.has(f) && !uebersetzung(f) && existsInWork(f));
+  check('sonst keine Datei unter src/ geändert (außer src/i18n/ und src/kunden/texte/, den Zusätzen aus tools/i18n/zusaetze.json, den App-Kopien und neuen Dateien mit Grund + Test)', fremd.length === 0, fremd);
 }
 function existsInWork(f) {
   try {

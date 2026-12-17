@@ -4535,7 +4535,7 @@
  },
  "wd.aussendienst.StreckeFahren.tippeAufStartSobald": {
   "de": "Tippe auf Start, sobald du losfährst – die Anfahrt zählt nicht. Die App hakt jede Straße deiner Straßen-Tour selbst ab. Nur durchfahren oder auch abseits der Tour streuen? Nach dem Start unten bei „Streust oder räumst du gerade?“ umstellen.",
-  "t": "Докоснете „Старт“, щом потеглите – преходът не се брои. Приложението само отмята всяка улица от вашия маршрут по улици. Само преминаване или опесъчаване и извън маршрута? След старта превключете долу при „Опесъчавате ли или почиствате в момента?“."
+  "t": "Докоснете „Старт“, щом потеглите – преходът не се брои. Приложението само отмята всяка улица от вашия маршрут по улици. Само преминаване или посипване и извън маршрута? След старта превключете долу при „Посипвате ли или почиствате в момента?“."
  },
  "wd.aussendienst.StreckeFahren.tourFertig": {
   "de": "Tour fertig",
@@ -5267,7 +5267,7 @@
  },
  "wd.exportLists.davonMitStreuen": {
   "de": "davon mit Streuen",
-  "t": "от тях с опесъчаване"
+  "t": "от тях с посипване"
  },
  "wd.exportLists.dieListeLaesstSich": {
   "de": "Die Liste lässt sich unter „Objekte importieren“ wieder einlesen: neue Zeilen werden angelegt, vorhandene Objekte (gleicher Name und gleiche Adresse) übersprungen. Änderungen an vorhandenen Objekten bitte direkt im Objekt — ein geänderter Name oder eine geänderte Adresse würde sonst ein ZWEITES Objekt anlegen.",
@@ -5450,11 +5450,11 @@
  },
  "wd.exportLists.stdGeraeumtGestreut": {
   "de": "Std. Geräumt + gestreut",
-  "t": "Ч. почистено + опесъчено"
+  "t": "Ч. почистено + посипано"
  },
  "wd.exportLists.stdGestreut": {
   "de": "Std. Gestreut",
-  "t": "Ч. опесъчено"
+  "t": "Ч. посипано"
  },
  "wd.exportLists.stdKontrolliert": {
   "de": "Std. Kontrolliert",
@@ -6359,7 +6359,7 @@
  },
  "wd.objekteinsaetze.einsaetzeAmSelbenObjekt": {
   "de": "Einsätze am selben Objekt, die sich zeitlich überschneiden oder höchstens {{OBJEKTEINSATZ_LUECKE_MIN}} Minuten auseinanderliegen (Ende des einen bis Beginn des nächsten), zählen als EIN Objekteinsatz – egal wie viele Mitarbeiter. „Mit Streuen“: mindestens ein Einsatz davon „Gestreut“ oder „Geräumt + gestreut“. Einsätze ohne Ende zählen mit ihrem Beginn, Stornos nicht. Blatt „Einsätze“, Spalte „Objekteinsatz-Nr.“: laufende Nummer je Objekt im Zeitraum.",
-  "t": "Обслужвания на един и същ обект, които се припокриват във времето или са най-много на {{OBJEKTEINSATZ_LUECKE_MIN}} минути едно от друго (от края на едното до началото на следващото), се броят като ЕДНО посещение на обект – независимо от броя служители. „С опесъчаване“: поне едно от тези обслужвания е „Опесъчено“ или „Почистено + опесъчено“. Обслужвания без край се броят с началото си, анулираните – не. Лист „Обслужвания“, колона „№ на посещение на обект“: пореден номер за всеки обект в периода."
+  "t": "Обслужвания на един и същ обект, които се припокриват във времето или са най-много на {{OBJEKTEINSATZ_LUECKE_MIN}} минути едно от друго (от края на едното до началото на следващото), се броят като ЕДНО посещение на обект – независимо от броя служители. „С посипване“: поне едно от тези обслужвания е „Посипано“ или „Почистено + посипано“. Обслужвания без край се броят с началото си, анулираните – не. Лист „Обслужвания“, колона „№ на посещение на обект“: пореден номер за всеки обект в периода."
  },
  "wd.pages.Dankeschoen.andereAppWaehlenDein": {
   "de": "Andere App wählen — dein Code bleibt derselbe.",
@@ -7208,7 +7208,7 @@
  },
  "wd.pages.Overview.raeumenUndStreuenIn": {
   "de": "Räumen und Streuen in der App erfassen — oder unter „Außendienst“ im Browser, mit Uhrzeit, GPS und Wetter.",
-  "t": "Записвайте почистване и опесъчаване в приложението – или в „Работа на терен“ в браузъра, с час, GPS и метеоусловия."
+  "t": "Записвайте почистване и посипване в приложението – или в „Работа на терен“ в браузъра, с час, GPS и метеоусловия."
  },
  "wd.pages.Overview.saisonImBlickLive": {
   "de": "{{name}} · Saison im Blick — live aus der WinterDex-App.",
@@ -9876,7 +9876,7 @@
  },
  "wd.wetterDemo.aufAllenUngestreutenFlaechen": {
   "de": "auf allen ungestreuten Flächen",
-  "t": "на всички неопесъчени площи"
+  "t": "на всички непосипани площи"
  },
  "wd.wetterDemo.ausStundenwertenNachtraeglichErm": {
   "de": "Aus Stundenwerten nachträglich ermittelt am 26.11.2026 (zum Einsatzzeitpunkt nicht gespeichert). Amtliche Warnungen für diesen Standort nicht angebunden.",
@@ -10100,7 +10100,7 @@
  },
  "wd.wetterGuide.objektZBEnde": {
   "de": "Objekt (z. B. Ende des Schneefalls). Zweck: Nachweis der Räum- und Streupflicht gegenüber Auftraggebern, Behörden und ",
-  "t": "обекта (напр. края на снеговалежа). Цел: доказване на задължението за почистване и опесъчаване пред възложители, органи и "
+  "t": "обекта (напр. края на снеговалежа). Цел: доказване на задължението за почистване и посипване пред възложители, органи и "
  },
  "wd.wetterGuide.quelleMeteoschweizOpendatadocsMe": {
   "de": "Quelle: MeteoSchweiz – opendatadocs.meteoswiss.ch (CC BY 4.0; Messwerte für Orte in der Schweiz)",

@@ -63,7 +63,7 @@ const alle = (j, ks = NACHWEISE) => ks.map((k) => text(j[k])).join(' ¶ ');
 console.log('\n[Recht] Kopie der App, Rechtstext je Land/Region');
 const KOPIE = {
   'lib/recht.ts': 'ad838694fc4b295645301b0449dc73171a32cc57139d0ef5bad4193777e5aae8',
-  'lib/rechtLaender.ts': 'ade85a55e449b699905932af6ba32c8306b433f88dff8b310fe658400d3b3a53',
+  'lib/rechtLaender.ts': '6ed8278887764429c49a3adb0a76b1e45d2a85ed89dfe8b129952646d6124dd4',
   'lib/laender.ts': '1beb00d99908cc3a8dd2b46bf99729064b20c8ed3510246f8f17a6ccb8198f21',
   'lib/regionen.ts': '64fadf4e46f852b7305b8fc057c85736ae8b87c319db46dede5f02b9bb6f195d',
   'data/laenderGrenzen.ts': '5eeb655dfdfdbba96dc80c832355530d3e7062408f84dc711993568229647dd0',

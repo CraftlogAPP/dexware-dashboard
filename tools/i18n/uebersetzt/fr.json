@@ -4640,7 +4640,7 @@
  },
  "wd.aussendienst.StreckeFahren.tippeAufStartSobald": {
   "de": "Tippe auf Start, sobald du losfährst – die Anfahrt zählt nicht. Die App hakt jede Straße deiner Straßen-Tour selbst ab. Nur durchfahren oder auch abseits der Tour streuen? Nach dem Start unten bei „Streust oder räumst du gerade?“ umstellen.",
-  "t": "Appuyez sur Démarrer dès que vous partez – l’approche ne compte pas. L’application coche elle-même chaque rue de votre tournée de rues. Seulement traverser ou saler aussi en dehors de la tournée ? Après le démarrage, changez-le en bas sous « Salez-vous ou déneigez-vous en ce moment ? »."
+  "t": "Appuyez sur Démarrer dès que vous partez – l’approche ne compte pas. L’application coche elle-même chaque rue de votre tournée de rues. Seulement traverser ou traiter aussi en dehors de la tournée ? Après le démarrage, changez-le en bas sous « Traitez-vous ou déneigez-vous en ce moment ? »."
  },
  "wd.aussendienst.StreckeFahren.tourFertig": {
   "de": "Tour fertig",
@@ -5397,7 +5397,7 @@
  },
  "wd.exportLists.davonMitStreuen": {
   "de": "davon mit Streuen",
-  "t": "dont avec salage"
+  "t": "dont avec traitement antiglisse"
  },
  "wd.exportLists.dieListeLaesstSich": {
   "de": "Die Liste lässt sich unter „Objekte importieren“ wieder einlesen: neue Zeilen werden angelegt, vorhandene Objekte (gleicher Name und gleiche Adresse) übersprungen. Änderungen an vorhandenen Objekten bitte direkt im Objekt — ein geänderter Name oder eine geänderte Adresse würde sonst ein ZWEITES Objekt anlegen.",
@@ -5580,11 +5580,11 @@
  },
  "wd.exportLists.stdGeraeumtGestreut": {
   "de": "Std. Geräumt + gestreut",
-  "t": "H. déneigement + salage"
+  "t": "H. déneigé + traité"
  },
  "wd.exportLists.stdGestreut": {
   "de": "Std. Gestreut",
-  "t": "H. salage"
+  "t": "H. traité"
  },
  "wd.exportLists.stdKontrolliert": {
   "de": "Std. Kontrolliert",
@@ -6534,7 +6534,7 @@
  },
  "wd.objekteinsaetze.einsaetzeAmSelbenObjekt": {
   "de": "Einsätze am selben Objekt, die sich zeitlich überschneiden oder höchstens {{OBJEKTEINSATZ_LUECKE_MIN}} Minuten auseinanderliegen (Ende des einen bis Beginn des nächsten), zählen als EIN Objekteinsatz – egal wie viele Mitarbeiter. „Mit Streuen“: mindestens ein Einsatz davon „Gestreut“ oder „Geräumt + gestreut“. Einsätze ohne Ende zählen mit ihrem Beginn, Stornos nicht. Blatt „Einsätze“, Spalte „Objekteinsatz-Nr.“: laufende Nummer je Objekt im Zeitraum.",
-  "t": "Les interventions sur un même site qui se chevauchent dans le temps ou sont espacées d’au plus {{OBJEKTEINSATZ_LUECKE_MIN}} minutes (de la fin de l’une au début de la suivante) comptent comme UNE intervention sur site – quel que soit le nombre de membres. « Avec salage » : au moins une de ces interventions est « Salé » ou « Déneigé + salé ». Les interventions sans fin comptent avec leur début, les annulations non. Feuille « Interventions », colonne « N° d’intervention sur site » : numéro courant par site sur la période."
+  "t": "Les interventions sur un même site qui se chevauchent dans le temps ou sont espacées d’au plus {{OBJEKTEINSATZ_LUECKE_MIN}} minutes (de la fin de l’une au début de la suivante) comptent comme UNE intervention sur site – quel que soit le nombre de membres. « Avec traitement antiglisse » : au moins une de ces interventions est « Traité » ou « Déneigé + traité ». Les interventions sans fin comptent avec leur début, les annulations non. Feuille « Interventions », colonne « N° d’intervention sur site » : numéro courant par site sur la période."
  },
  "wd.pages.Dankeschoen.andereAppWaehlenDein": {
   "de": "Andere App wählen — dein Code bleibt derselbe.",
@@ -7405,7 +7405,7 @@
  },
  "wd.pages.Overview.raeumenUndStreuenIn": {
   "de": "Räumen und Streuen in der App erfassen — oder unter „Außendienst“ im Browser, mit Uhrzeit, GPS und Wetter.",
-  "t": "Saisir le déneigement et le salage dans l’application — ou sous « Terrain » dans le navigateur, avec heure, GPS et météo."
+  "t": "Saisir le déneigement et le traitement antiglisse dans l’application — ou sous « Terrain » dans le navigateur, avec heure, GPS et météo."
  },
  "wd.pages.Overview.saisonImBlickLive": {
   "de": "{{name}} · Saison im Blick — live aus der WinterDex-App.",
@@ -10175,7 +10175,7 @@
  },
  "wd.wetterDemo.aufAllenUngestreutenFlaechen": {
   "de": "auf allen ungestreuten Flächen",
-  "t": "sur toutes les surfaces non salées"
+  "t": "sur toutes les surfaces non traitées"
  },
  "wd.wetterDemo.ausStundenwertenNachtraeglichErm": {
   "de": "Aus Stundenwerten nachträglich ermittelt am 26.11.2026 (zum Einsatzzeitpunkt nicht gespeichert). Amtliche Warnungen für diesen Standort nicht angebunden.",
@@ -10399,7 +10399,7 @@
  },
  "wd.wetterGuide.objektZBEnde": {
   "de": "Objekt (z. B. Ende des Schneefalls). Zweck: Nachweis der Räum- und Streupflicht gegenüber Auftraggebern, Behörden und ",
-  "t": "site (p. ex. fin des chutes de neige). Finalité : justification de l’obligation de déneigement et de salage auprès des clients, des autorités et des "
+  "t": "site (p. ex. fin des chutes de neige). Finalité : justification de l’obligation de déneigement et de traitement antiglisse auprès des clients, des autorités et des "
  },
  "wd.wetterGuide.quelleMeteoschweizOpendatadocsMe": {
   "de": "Quelle: MeteoSchweiz – opendatadocs.meteoswiss.ch (CC BY 4.0; Messwerte für Orte in der Schweiz)",

@@ -46,8 +46,8 @@ export const texte: KundenTexte = {
   'einsatz.eingang': 'Ricezione server {{zeit}}',
 
   'massnahme.cleared': 'Sgombero',
-  'massnahme.gritted': 'Salatura',
-  'massnahme.cleared_gritted': 'Sgombero + salatura',
+  'massnahme.gritted': 'Spargimento',
+  'massnahme.cleared_gritted': 'Sgombero + spargimento',
   'massnahme.checked_no_action': 'Controllo — nessun intervento necessario',
 
   'gps.vor_ort': 'Confermato sul posto via GPS',
