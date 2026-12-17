@@ -23,6 +23,8 @@
 // entscheidet seine Zeitzone (US_ZONEN). Dann Wörter wie App, Dashboard und Kunden-Seite in en-US („Treated“, „Sand“,
 // „canceled“), Datum „Dec 15, 2026“, Uhrzeit 12 h („6:42 AM“) und Wetter in °F/in/mph (Tabelle EN_US). Britisches Englisch
 // (alle anderen Länder) und Deutsch bleiben Zeichen für Zeichen, wie sie waren.
+// Streumengen in den USA (17.12.2026, Update 2, lb/gal): gespeichert bleibt metrisch („4,536 kg“); die US-Mail zeigt jede
+// lesbare Menge in lb, gal bzw. lb/1000 ft² wie App und Dashboard („10 lb“, „~22.05 lb“), nicht Lesbares unverändert.
 
 export type BerichtGps = 'vor_ort' | 'gps' | 'ohne';
 
@@ -286,7 +288,7 @@ interface MailTexte {
   uhrTrenner?: string;
   /** Uhrzeit mit 12 Stunden („6:42 AM“, USA); fehlt = 24 h mit führender Null */
   zwoelfStunden?: boolean;
-  /** Wetter in °F, Zoll und mph (USA); fehlt = °C, cm, mm, km/h */
+  /** Wetter in °F, Zoll und mph, Streumengen in lb/gal (USA); fehlt = °C, cm, mm, km/h, kg/l */
   imperial?: boolean;
   /** Tag mit Wochentag (fehlt = „Dienstag, 15.12.2026“) */
   tagForm?: (wochentag: string, datum: string) => string;
@@ -1328,6 +1330,56 @@ export function wetterText(w: BerichtWetter | null | undefined, sprache?: string
 }
 
 const sauber = (s: string | null | undefined) => (s ?? '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+// ------------------------------------------------------------------------------------------------ Streumenge (USA)
+// Kleine Kopie der Lese-Regel (App lib/monatsRueckblick.ts rbLeseStreumenge = Dashboard streumenge.ts leseStreumenge;
+// diese Datei darf keine Importe haben — scripts/test-auftraggeber-bericht.js prüft beide Leser mit denselben Beispielen)
+// und der US-Umrechnung (App lib/streuUS.ts, Dashboard src/lib/masse.ts): 1 lb = 0,45359237 kg, 1 gal = 3,785411784 l.
+type MengeEinheit = 'kg' | 'l' | 'g/m²';
+const MENGE_EINHEITEN: Record<string, [MengeEinheit, number]> = {
+  kg: ['kg', 1], kilo: ['kg', 1], kilos: ['kg', 1], kilogramm: ['kg', 1], t: ['kg', 1000], to: ['kg', 1000], tonne: ['kg', 1000],
+  tonnen: ['kg', 1000], g: ['kg', 0.001], gramm: ['kg', 0.001], l: ['l', 1], ltr: ['l', 1], liter: ['l', 1], ml: ['l', 0.001],
+  'g/m²': ['g/m²', 1], 'g/m2': ['g/m²', 1], 'g/qm': ['g/m²', 1], 'g/m^2': ['g/m²', 1], 'gr/m²': ['g/m²', 1], 'gr/m2': ['g/m²', 1],
+};
+const MENGE_US: Record<MengeEinheit, [number, string]> = { kg: [0.45359237, 'lb'], l: [3.785411784, 'gal'], 'g/m²': [453.59237 / 92.90304, 'lb/1000 ft²'] };
+
+function mengeZahl(s: string): number | null {
+  const t = s.trim();
+  let n: number;
+  if (/^\d+(,\d+)?$/.test(t)) n = Number(t.replace(',', '.'));
+  else if (/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(t)) n = Number(t.replace(/\./g, '').replace(',', '.'));
+  else if (/^\d+\.\d{1,2}$/.test(t)) n = Number(t);
+  else if (/^0\.\d+$/.test(t)) n = Number(t);
+  else return null;
+  return Number.isFinite(n) ? n : null;
+}
+
+/** „12,5 kg“ → { menge: 12.5, einheit: 'kg' }; nicht eindeutig lesbar → null (Regeln wie rbLeseStreumenge) */
+export function mengeLesen(text: string | null | undefined): { menge: number; einheit: MengeEinheit } | null {
+  if (typeof text !== 'string') return null;
+  let t = text.trim().replace(/\s+/g, ' ');
+  if (!t) return null;
+  t = t.replace(/^(ca\.?|circa|etwa|rund|ungefähr|~)\s*/i, '');
+  const m = /^(\d[\d.,]*)\s*([a-zA-Zäöü²^/0-9.]+)$/.exec(t);
+  if (!m) return null;
+  const zahl = mengeZahl(m[1]);
+  if (zahl === null || zahl < 0) return null;
+  const e = MENGE_EINHEITEN[m[2].toLowerCase().replace(/\.$/, '')];
+  if (!e) return null;
+  return { menge: Math.round(zahl * e[1] * 1000) / 1000, einheit: e[0] };
+}
+
+/** Streumenge der Zeile: USA lesbare Menge in lb/gal/lb/1000 ft² („ca. 10 kg“ → „~22.05 lb“, „1,5 t“ → „3,306.93 lb“) */
+function mengeText(menge: string, T: MailTexte): string {
+  if (!T.imperial || !menge) return menge;
+  const ca = /^(ca\.?|circa|etwa|rund|ungefähr|approx\.?|approximately|about|around|~)\s*/i;
+  const g = mengeLesen(menge.replace(ca, ''));
+  if (!g) return menge;
+  const [faktor, einheit] = MENGE_US[g.einheit];
+  const w = Math.round((g.menge / faktor) * 100) / 100;
+  const [ganz, rest] = w.toFixed(2).replace(/\.?0+$/, '').split('.');
+  return `${ca.test(menge) ? '~' : ''}${ganz.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${rest ? '.' + rest : ''} ${einheit}`;
+}
 const kuerzen = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
 
 export function massnahmeText(a: string, sprache?: string | null): string {
@@ -1339,7 +1391,7 @@ function zeile(e: BerichtEinsatz, zone: string | null | undefined, T: MailTexte)
   const details: string[] = [];
   const streuRoh = sauber(e.streumittel);
   const streu = Object.prototype.hasOwnProperty.call(T.streumittel, streuRoh) ? T.streumittel[streuRoh] : streuRoh;
-  const menge = sauber(e.menge);
+  const menge = mengeText(sauber(e.menge), T);
   if (streu && e.massnahme !== 'checked_no_action') details.push(menge ? `${streu} (${menge})` : streu);
   const aus = e.ausfuehrung ? T.ausfuehrung[e.ausfuehrung] : undefined;
   if (aus) details.push(aus);

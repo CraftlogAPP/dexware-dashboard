@@ -48,7 +48,7 @@ const W = 'Europe/Vienna';
 
 /** Fingerabdruck der App-Quelle (WinterDex mobile/src/lib/auftraggeberMail.ts, Zeilenenden LF). Ändert sich die Quelle dort,
  * die Datei hierher kopieren und die neue sha hier und im App-Test (scripts/test-auftraggeber-bericht.js) eintragen. */
-const MAIL_SHA = '9ee0cf49b5afa21160028dfd9435f6e66c3b06a8025e634026d0225b99be301c'; // Update 2: Englisch für Betriebe in den USA (EN_US), Datenschutz-Link „englische Seite“
+const MAIL_SHA = '26f1d09af419a904f09940332627beaace7a8e900162f526246ad3cda74323ff'; // Update 2: Englisch für Betriebe in den USA (EN_US), Datenschutz-Link „englische Seite“, Streumengen in lb/gal (App f2d2d6c)
 
 console.log('\n[1] Mail-Quelle');
 {
@@ -186,8 +186,8 @@ console.log('\n[5b] Vorschau für einen Betrieb in den USA (Update 2): wie der S
   const v = B.vorschauDaten({ betrieb: 'Acme Snow', objekt: 'Main St 1', zone: US, ops: [], jetzt: new Date('2026-12-15T15:00:00Z'), sprache: 'en' });
   const m = M.berichtModell(v.daten);
   const text = M.berichtText(m);
-  check('US-Zone + Englisch: „Cleared + treated“, „Sand“, Dec 15, 2026, 12 h, °F — wie die Mail vom Server',
-    m.variante === 'en-US' && m.sprache === 'en' && /Cleared \+ treated/.test(text) && /Sand \(approx\. 10 kg\)/.test(text) && /Dec 15, 2026/.test(m.betreff)
+  check('US-Zone + Englisch: „Cleared + treated“, „Sand (~22.05 lb)“, Dec 15, 2026, 12 h, °F — wie die Mail vom Server',
+    m.variante === 'en-US' && m.sprache === 'en' && /Cleared \+ treated/.test(text) && /Sand \(~22\.05 lb\)/.test(text) && !/\bkg\b/.test(text) && /Dec 15, 2026/.test(m.betreff)
       && /5:12–5:38 AM/.test(text) && /27\.5 °F · Snowfall 0\.6 in/.test(text) && !/Grit|°C/.test(text), text);
   const gb = M.berichtModell(B.vorschauDaten({ betrieb: 'Acme Snow', objekt: 'Main St 1', zone: 'Europe/London', ops: [], jetzt: new Date('2026-12-15T15:00:00Z'), sprache: 'en' }).daten);
   check('britische Zone: Englisch wie bisher („Grit“, „15 Dec 2026“, 24 h, °C)', gb.variante === undefined && /Grit \(approx\. 10 kg\)/.test(M.berichtText(gb)) && /15 Dec 2026/.test(gb.betreff) && /05:12–05:38/.test(M.berichtText(gb)));
