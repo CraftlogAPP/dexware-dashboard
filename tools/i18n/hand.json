@@ -3331,6 +3331,17 @@
           "return kuerzel ? dexwareRechtUrl('widerrufen', `?app=${kuerzel}`) : undefined;"
         ]
       ]
+    },
+    {
+      "datei": "src/components/PaddleKasse.tsx",
+      "grund": "Paddle-Link auch auf Deutsch mit „(Englisch)“ (Update 2, U26a, team-lead 17.12.2026): die Kaufbedingungen von Paddle gibt es nur englisch, ein ehrlicher Hinweis hilft auch deutschen Käufern — gilt für alle Apps mit Paddle-Kasse",
+      "test": "tests/paddle-kasse.test.mjs [5c]",
+      "ersetzen": [
+        [
+          "Kaufbedingungen von Paddle ↗",
+          "Kaufbedingungen von Paddle (Englisch) ↗"
+        ]
+      ]
     }
   ]
 }

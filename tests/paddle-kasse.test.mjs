@@ -308,7 +308,8 @@ teil('5c Hinweise an der Kasse (Update 2, U24/U26): Landeswährung außerhalb de
   const fehlt = SPR.filter((s) => !W[s][L + 'kasseAufEnglisch'] || !W[s][L + 'abrechnungInLandeswaehrung']);
   check('beide Hinweise in allen 13 Sprachen übersetzt', fehlt.length === 0, fehlt);
   const deTs = lies('src/i18n/de/rahmen.ts');
-  check('Deutsch: Paddle-Link unverändert „Kaufbedingungen von Paddle ↗“', deTs.includes(`'${L}kaufbedingungenVonPaddle': 'Kaufbedingungen von Paddle ↗',`));
+  // Deutsch mit „(Englisch)“ (team-lead 17.12.2026, Alex' Linie: auch deutsche Käufer landen auf englischen Paddle-Bedingungen)
+  check('Deutsch: Paddle-Link „Kaufbedingungen von Paddle (Englisch) ↗“', deTs.includes(`'${L}kaufbedingungenVonPaddle': 'Kaufbedingungen von Paddle (Englisch) ↗',`));
   check('Englisch: Paddle-Link ohne Zusatz', W.en[L + 'kaufbedingungenVonPaddle'] === 'Paddle’s terms of purchase ↗', W.en[L + 'kaufbedingungenVonPaddle']);
   const ohne = SPR.filter((s) => s !== 'en' && !/ \([^)]+\) ↗$/.test(W[s][L + 'kaufbedingungenVonPaddle']));
   check('übrige 12 Sprachen: „(auf Englisch)“ hinter dem Paddle-Link, Pfeil bleibt am Ende', ohne.length === 0, ohne);
