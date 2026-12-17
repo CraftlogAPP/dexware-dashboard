@@ -64,8 +64,8 @@ const alle = (j, ks = NACHWEISE) => ks.map((k) => text(j[k])).join(' ¶ ');
 // ---------------------------------------------------------------------------------------------------------------- [Recht]
 console.log('\n[Recht] Kopie der App, Rechtstext je Land/Region');
 const KOPIE = {
-  'lib/recht.ts': 'ad838694fc4b295645301b0449dc73171a32cc57139d0ef5bad4193777e5aae8',
-  'lib/rechtLaender.ts': '6ed8278887764429c49a3adb0a76b1e45d2a85ed89dfe8b129952646d6124dd4',
+  'lib/recht.ts': '225cab06d4b3b357ce370218802ba07238bbc72fd4d8e93d61c14a0bc9c91e2c', // App 7e9de9e (Sprach-Variante en-US)
+  'lib/rechtLaender.ts': 'dc947dcac56d8d7262cbc182c1de3b9b1f9d89d7f6ff4d2ea131e1849980f544', // App 7e9de9e (NEUTRAL['en-US'])
   'lib/laender.ts': '1beb00d99908cc3a8dd2b46bf99729064b20c8ed3510246f8f17a6ccb8198f21',
   'lib/regionen.ts': '64fadf4e46f852b7305b8fc057c85736ae8b87c319db46dede5f02b9bb6f195d',
   'data/laenderGrenzen.ts': '5eeb655dfdfdbba96dc80c832355530d3e7062408f84dc711993568229647dd0',
@@ -91,6 +91,8 @@ const T = await web('src/winterdex/types.ts');
 const RL = await web('src/winterdex/appRecht/lib/rechtLaender.ts');
 {
   const vorher = T.rechtsBasis('SE', { lat: 59.33, lng: 18.07 });
+  check('vor dem Laden, en-US: neutraler US-Satz ohne „gritting“; Englisch (britisch) der Satz der Quelle', RB.rechtTextFuer('SE', 'en-US') === RL.NEUTRAL['en-US'] && RB.rechtTextFuer('SE', 'en') === RL.NEUTRAL.en && RB.rechtTextFuer('SE', 'fr-CA') === RL.NEUTRAL.fr && !/grit/i.test(RL.NEUTRAL['en-US']) && /gritting/.test(RL.NEUTRAL.en),
+    [RB.rechtTextFuer('SE', 'en-US'), RB.rechtTextFuer('SE', 'en')]);
   check('vor dem Laden: neutraler Satz (nie geratenes Recht)', vorher === `Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): ${RL.NEUTRAL.de}`, vorher);
   RB.rechtBetrieb({ land: 'SE' });
   check('rechtLaden lädt die Grenzen', (await RB.rechtLaden()) === true && RB.rechtGeladen());
@@ -111,6 +113,27 @@ const RL = await web('src/winterdex/appRecht/lib/rechtLaender.ts');
   check('Betrieb in den USA, Objekt in Österreich: österreichischer Rahmen (wie die App)', usAt === auf('en', () => T.LEGAL_BASIS.AT), usAt);
   const ohne = auf('en', () => T.rechtsBasis('EE', null));
   check('Land ohne eigenen Text (Estland): neutraler Satz', ohne.endsWith(RL.NEUTRAL.en), ohne);
+  // en-US (App 7e9de9e): Nachweis eines US-Betriebs bzw. Browser „en-US“ → sprachTag 'en-US' → neutraler Satz ohne „gritting“
+  const enWb = Object.assign({}, ...readdirSync(path.join(W, 'src/i18n/en')).filter((d) => d.endsWith('.json')).map((d) => JSON.parse(lies(`src/i18n/en/${d}`))));
+  const US_V = await import(pathToFileURL(path.join(W, 'tools/i18n/enUS.mjs')).href);
+  const usVorher = globalThis.__dexwareEnUS;
+  globalThis.__dexwareEnUS = US_V.ueberlagerung(enWb);
+  K.browserRegionFuerTest(null);
+  const tags = [auf('de', () => K.mitRegion('US', () => K.sprachTag())), auf('en', () => K.sprachTag()), auf('en', () => K.mitRegion('US', () => K.sprachTag())), auf('en', () => K.mitRegion('GB', () => K.sprachTag())), auf('fr', () => K.mitRegion('US', () => K.sprachTag()))];
+  check('sprachTag wie die App: de · en (britisch) · en-US (US-Betrieb) · en (GB) · fr', tags.join(' ') === 'de en en-US en fr', tags);
+  const usEe = auf('en', () => K.mitRegion('US', () => T.rechtsBasis('US', { lat: 59.44, lng: 24.75 })));
+  const gbEe = auf('en', () => K.mitRegion('GB', () => T.rechtsBasis('GB', { lat: 59.44, lng: 24.75 })));
+  check('US-Betrieb, Objekt ohne eigenen Text (Estland): neutraler US-Satz, kein „grit“; GB-Betrieb: Satz der Quelle', usEe.endsWith(RL.NEUTRAL['en-US']) && !/grit/i.test(usEe) && gbEe.endsWith(RL.NEUTRAL.en), [usEe, gbEe]);
+  const usChi = auf('en', () => K.mitRegion('US', () => T.rechtsBasis('US', { lat: 41.88, lng: -87.63 })));
+  check('US-Betrieb in Chicago: Text der Recherche (US) wie bisher', usChi.includes(RL.RECHT.US.text.en) && !/grit/i.test(usChi), usChi);
+  K.browserRegionFuerTest('US');
+  const browserUs = auf('en', () => T.rechtsBasis('EE', null));
+  const browserUsAt = auf('en', () => K.mitRegion('AT', () => T.rechtsBasis('EE', null)));
+  K.browserRegionFuerTest(null);
+  check('Browser „en-US“: neutraler US-Satz; im Nachweis eines AT-Betriebs zählt dessen Land (britisch)', browserUs.endsWith(RL.NEUTRAL['en-US']) && browserUsAt.endsWith(RL.NEUTRAL.en), [browserUs, browserUsAt]);
+  check('Deutsch unberührt (auch im Nachweis eines US-Betriebs): LEGAL_BASIS bzw. deutscher neutraler Satz', K.mitRegion('US', () => T.rechtsBasis('DE', null)) === T.LEGAL_BASIS.DE && K.mitRegion('US', () => T.rechtsBasis('EE', null)).endsWith(RL.NEUTRAL.de));
+  if (usVorher === undefined) delete globalThis.__dexwareEnUS;
+  else globalThis.__dexwareEnUS = usVorher;
   check('unbekanntes/fehlendes Land: kein Absturz, neutraler Satz', T.rechtsBasis('ZZ', null).endsWith(RL.NEUTRAL.de) && T.rechtsBasis(null, undefined).endsWith(RL.NEUTRAL.de));
   check('Schweiz auf Französisch: Text der Quelle (wie die App); auf Deutsch LEGAL_BASIS', auf('fr', () => T.rechtsBasis('CH', null)).includes(RL.RECHT.CH.text.fr) && T.rechtsBasis('CH', null) === T.LEGAL_BASIS.CH);
   const quelle = ['report.ts', 'routeReport.ts', 'schadenfallAkte.ts', 'winterdienstPlan.ts'].map((f) => lies(`src/winterdex/${f}`)).join('\n');

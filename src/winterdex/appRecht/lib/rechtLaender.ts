@@ -34,6 +34,9 @@ export interface RechtEintrag {
 export const NEUTRAL: Readonly<Record<string, string>> = {
   de: 'Nachweis über durchgeführte Räum- und Streumaßnahmen. Maßgeblich sind die örtlichen Vorschriften.',
   en: 'Record of snow clearing and gritting carried out. Local regulations apply.',
+  // Amerikanisches Englisch (17.12.2026, team-lead): „gritting“ ist britisch — gleiche Aussage, US-Wortwahl. Gilt für
+  // Nachweise in der Variante en-US (i18n sprachTag); en-GB bleibt der Satz der Quelle.
+  'en-US': 'Record of snow removal and de-icing carried out. Local regulations apply.',
   fr: "Relevé des opérations de déneigement et de salage effectuées. La réglementation locale s'applique.",
   it: 'Registro degli interventi di sgombero neve e salatura eseguiti. Si applicano le norme locali.',
   cs: 'Záznam o provedeném odklízení sněhu a posypu. Platí místní předpisy.',

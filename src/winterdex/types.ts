@@ -2,7 +2,7 @@
 // Org/Role/Member sind suite-weit identisch und leben in src/lib/orgApi.ts.
 
 import type { Org } from '../lib/orgApi';
-import { gebiet, sprache } from '../i18n/index.ts';
+import { gebiet, sprachTag } from '../i18n/index.ts';
 import { rechtsGebietFuer, rechtTextFuer, type RechtOrt } from './rechtBetrieb';
 import { $t, $deutsch, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
@@ -216,7 +216,7 @@ export const LEGAL_BASIS: Record<Org['land'], string> = {
  */
 export function rechtsBasis(land: string | null | undefined, ort?: RechtOrt): string {
   const gebiet = rechtsGebietFuer(String(land ?? '').toUpperCase(), ort);
-  const text = rechtTextFuer(gebiet, sprache());
+  const text = rechtTextFuer(gebiet, sprachTag());
   if (text === null && (gebiet === 'DE' || gebiet === 'AT' || gebiet === 'CH')) return LEGAL_BASIS[gebiet];
   return [$t('wd.types.rechtlicherRahmenAllgemeinerHinw4'), text ?? ''].join(' ');
 }

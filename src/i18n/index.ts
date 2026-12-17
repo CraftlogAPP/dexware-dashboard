@@ -261,6 +261,15 @@ function usTabelle(): Readonly<Tabelle> | null {
   return (region ?? browserRegion()) === 'US' ? (us as Tabelle) : null;
 }
 
+/**
+ * Sprache samt Variante, wo es eine eigene gibt (wie die App sprachTag): „en-US“, wenn die amerikanische Überlagerung gilt
+ * (Region US — im Nachweis das Land des Betriebs, sonst ein Browser „en-US“), sonst die Sprache selbst. Für Daten-Tabellen
+ * außerhalb des Wörterbuchs, z. B. den neutralen Rechtssatz (appRecht/lib/rechtLaender.ts NEUTRAL['en-US']).
+ */
+export function sprachTag(): string {
+  return usTabelle() !== null ? 'en-US' : aktiv;
+}
+
 /** Kennt Intl dieses Gebietsschema selbst (fr-CA ja; fr-AT nein — dann das übliche der Sprache)? */
 function intlKennt(tag: string): boolean {
   try {

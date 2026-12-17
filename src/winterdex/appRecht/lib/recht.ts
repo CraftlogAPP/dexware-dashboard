@@ -62,18 +62,25 @@ export function rechtsGebiet(betriebsLand: string, ort?: { lat?: number | null; 
   return land;
 }
 
-const neutral = (sprache: string): string => NEUTRAL[sprache] ?? NEUTRAL.en;
+/** Grundsprache einer Sprach-Variante („en-US“ → „en“) */
+const grund = (sprache: string): string => String(sprache ?? '').split('-')[0];
+const neutral = (sprache: string): string => NEUTRAL[sprache] ?? NEUTRAL[grund(sprache)] ?? NEUTRAL.en;
+/** Text eines Eintrags in der Variante (z. B. „en-US“), sonst in der Grundsprache */
+const inSprache = (text: Readonly<Record<string, string>> | undefined, sprache: string): string | undefined => text?.[sprache] ?? text?.[grund(sprache)];
 
-/** Rechtstext eines Gebiets in einer Sprache (ohne Rahmen „Rechtlicher Rahmen …:“); null = DE/AT/CH aus dem Wörterbuch. */
+/**
+ * Rechtstext eines Gebiets in einer Sprache (ohne Rahmen „Rechtlicher Rahmen …:“); null = DE/AT/CH aus dem Wörterbuch.
+ * Sprache auch als Variante („en-US“): eigener Text der Variante, wo es einen gibt (neutraler Satz), sonst Grundsprache.
+ */
 export function rechtText(gebiet: string, sprache: string): string | null {
   const g = String(gebiet ?? '').toUpperCase();
-  if (istDach(g)) return RECHT[g]?.text?.[sprache] ?? null;
+  if (istDach(g)) return inSprache(RECHT[g]?.text, sprache) ?? null;
   const e = RECHT[g] ?? (g.length > 2 ? RECHT[g.slice(0, 2)] : undefined);
   if (!e) return neutral(sprache);
-  const eigen = e.text?.[sprache];
+  const eigen = inSprache(e.text, sprache);
   if (eigen) return eigen;
   if (e.neutral) return neutral(sprache);
-  const ersatz = ERSATZ[g] ? RECHT[ERSATZ[g]]?.text?.[sprache] : undefined;
+  const ersatz = ERSATZ[g] ? inSprache(RECHT[ERSATZ[g]]?.text, sprache) : undefined;
   if (ersatz) return ersatz;
   const lokal = e.pdfSprachen.map((s) => e.text?.[s]).find((x): x is string => !!x);
   return lokal ? `${neutral(sprache)} ${lokal}` : neutral(sprache);

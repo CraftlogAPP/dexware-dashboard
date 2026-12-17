@@ -65,13 +65,18 @@ export function rechtsGebietFuer(land: string, ort: RechtOrt): string {
   return modul.rechtsGebiet(land, o);
 }
 
+/** Grundsprache einer Sprach-Variante („en-US“ → „en“), wie die App (recht.ts grund) */
+const grund = (s: string): string => String(s ?? '').split('-')[0];
+
 /**
  * Rechtstext eines Gebiets in Sprache s, ohne Rahmen „Rechtlicher Rahmen …:“ (wie die App rechtText): DE/AT/CH → null
  * (= LEGAL_BASIS), außer die Quelle hat einen Text in s; sonst der Text der Recherche bzw. der neutrale Satz.
+ * s auch als Variante (sprachTag, „en-US“): eigener Text der Variante, wo es einen gibt (neutraler Satz ohne „gritting“),
+ * sonst der der Grundsprache — auch solange das Recht-Modul nicht geladen ist.
  */
 export function rechtTextFuer(gebiet: string, s: string): string | null {
-  if (istDach(gebiet)) return RECHT[gebiet]?.text?.[s] ?? null;
-  const neutral = NEUTRAL[s] ?? NEUTRAL.en;
+  if (istDach(gebiet)) return RECHT[gebiet]?.text?.[s] ?? RECHT[gebiet]?.text?.[grund(s)] ?? null;
+  const neutral = NEUTRAL[s] ?? NEUTRAL[grund(s)] ?? NEUTRAL.en;
   return modul ? (modul.rechtText(gebiet, s) ?? neutral) : neutral;
 }
 

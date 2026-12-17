@@ -765,16 +765,16 @@
     },
     {
       "datei": "src/winterdex/types.ts",
-      "grund": "Ausland: Rechtlicher Rahmen für Betriebe außerhalb DE/AT/CH wie die App (Recherche-Text des Landes/der Region, sonst neutraler Satz) statt Absturz; DE/AT/CH LEGAL_BASIS wie bisher",
+      "grund": "Ausland: Rechtlicher Rahmen für Betriebe außerhalb DE/AT/CH wie die App (Recherche-Text des Landes/der Region, sonst neutraler Satz) statt Absturz; DE/AT/CH LEGAL_BASIS wie bisher; Sprache samt Variante (sprachTag, en-US: neutraler Satz ohne „gritting“) wie die App",
       "test": "tests/i18n-ausland.test.mjs [Recht]",
       "ersetzen": [
         [
           "export const LEGAL_BASIS: Record<Org['land'], string> = {\n  DE: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Verkehrssicherungspflicht (§ 823 BGB); Einzelheiten regeln Landesrecht, Satzung der Gemeinde und Verträge. Maßgeblich ist der Einzelfall.',\n  AT: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Für Gehsteige und Gehwege im Ortsgebiet gilt § 93 StVO (6–22 Uhr, Einschränkung durch Verordnung möglich); für andere Flächen Vertrag bzw. § 1319a ABGB. Maßgeblich ist der Einzelfall.',\n  CH: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Werkeigentümerhaftung (Art. 58 OR) bzw. Art. 41 OR, kantonale und kommunale Vorschriften, Verträge. Maßgeblich ist der Einzelfall.',\n};\n",
-          "export const LEGAL_BASIS: Record<Org['land'], string> = {\n  DE: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Verkehrssicherungspflicht (§ 823 BGB); Einzelheiten regeln Landesrecht, Satzung der Gemeinde und Verträge. Maßgeblich ist der Einzelfall.',\n  AT: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Für Gehsteige und Gehwege im Ortsgebiet gilt § 93 StVO (6–22 Uhr, Einschränkung durch Verordnung möglich); für andere Flächen Vertrag bzw. § 1319a ABGB. Maßgeblich ist der Einzelfall.',\n  CH: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Werkeigentümerhaftung (Art. 58 OR) bzw. Art. 41 OR, kantonale und kommunale Vorschriften, Verträge. Maßgeblich ist der Einzelfall.',\n};\n\n/**\n * Rechtlicher Rahmen im Nachweis (wie die App, pdf/report.ts rechtsBasis): Gebiet = Land des Betriebs (DE/AT/CH, wie\n * bisher) bzw. Land/Region des Orts (Objekt, erster Punkt der Fahrt). DE/AT/CH ohne eigenen Text in der Sprache →\n * LEGAL_BASIS, genau wie bisher; sonst „Rechtlicher Rahmen (…):“ + der Text der Recherche (Kopie der App in\n * rechtBetrieb.ts/appRecht) bzw. der neutrale Satz. Nie erfundenes Recht.\n */\nexport function rechtsBasis(land: string | null | undefined, ort?: RechtOrt): string {\n  const gebiet = rechtsGebietFuer(String(land ?? '').toUpperCase(), ort);\n  const text = rechtTextFuer(gebiet, sprache());\n  if (text === null && (gebiet === 'DE' || gebiet === 'AT' || gebiet === 'CH')) return LEGAL_BASIS[gebiet];\n  return ['Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft):', text ?? ''].join(' ');\n}\n"
+          "export const LEGAL_BASIS: Record<Org['land'], string> = {\n  DE: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Verkehrssicherungspflicht (§ 823 BGB); Einzelheiten regeln Landesrecht, Satzung der Gemeinde und Verträge. Maßgeblich ist der Einzelfall.',\n  AT: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Für Gehsteige und Gehwege im Ortsgebiet gilt § 93 StVO (6–22 Uhr, Einschränkung durch Verordnung möglich); für andere Flächen Vertrag bzw. § 1319a ABGB. Maßgeblich ist der Einzelfall.',\n  CH: 'Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft): Werkeigentümerhaftung (Art. 58 OR) bzw. Art. 41 OR, kantonale und kommunale Vorschriften, Verträge. Maßgeblich ist der Einzelfall.',\n};\n\n/**\n * Rechtlicher Rahmen im Nachweis (wie die App, pdf/report.ts rechtsBasis): Gebiet = Land des Betriebs (DE/AT/CH, wie\n * bisher) bzw. Land/Region des Orts (Objekt, erster Punkt der Fahrt). DE/AT/CH ohne eigenen Text in der Sprache →\n * LEGAL_BASIS, genau wie bisher; sonst „Rechtlicher Rahmen (…):“ + der Text der Recherche (Kopie der App in\n * rechtBetrieb.ts/appRecht) bzw. der neutrale Satz. Nie erfundenes Recht.\n */\nexport function rechtsBasis(land: string | null | undefined, ort?: RechtOrt): string {\n  const gebiet = rechtsGebietFuer(String(land ?? '').toUpperCase(), ort);\n  const text = rechtTextFuer(gebiet, sprachTag());\n  if (text === null && (gebiet === 'DE' || gebiet === 'AT' || gebiet === 'CH')) return LEGAL_BASIS[gebiet];\n  return ['Rechtlicher Rahmen (allgemeiner Hinweis, keine Rechtsauskunft):', text ?? ''].join(' ');\n}\n"
         ],
         [
           "import type { Org } from '../lib/orgApi';",
-          "import type { Org } from '../lib/orgApi';\nimport { sprache } from '../i18n/index.ts';\nimport { rechtsGebietFuer, rechtTextFuer, type RechtOrt } from './rechtBetrieb';"
+          "import type { Org } from '../lib/orgApi';\nimport { sprachTag } from '../i18n/index.ts';\nimport { rechtsGebietFuer, rechtTextFuer, type RechtOrt } from './rechtBetrieb';"
         ]
       ]
     },
@@ -1055,8 +1055,8 @@
       "test": "tests/i18n-ausland.test.mjs [Import]",
       "ersetzen": [
         [
-          "import { sprache } from '../i18n/index.ts';",
-          "import { gebiet, sprache } from '../i18n/index.ts';"
+          "import { sprachTag } from '../i18n/index.ts';",
+          "import { gebiet, sprachTag } from '../i18n/index.ts';"
         ],
         [
           "  CH: 'Kantonal bzw. kommunal geregelt — Zeiten mit der Gemeinde abgleichen.',\n};\n",
