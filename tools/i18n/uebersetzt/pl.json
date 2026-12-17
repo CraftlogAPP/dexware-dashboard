@@ -2853,7 +2853,7 @@
  },
  "wd.EinsatzSteuerung.deinTeamBekommtEine": {
   "de": "Dein Team bekommt eine Mitteilung aufs Handy („Einsatz angeordnet · 5 Objekte · ab 02:30 Uhr“) und bestätigt mit „Gesehen“. Unter „Handy klingelt“ legst du fest, ob das Handy sofort, erst zur Einsatzzeit oder gar nicht wie ein Wecker klingelt. Namen, Notiz und Objekte stehen nur in der App.",
-  "t": "Twój zespół dostaje powiadomienie na telefon („Zlecenie przydzielone · 5 obiektów · od 02:30”) i potwierdza przyciskiem „Przyjęto”. W „Telefon dzwoni” ustalasz, czy telefon zadzwoni jak budzik od razu, dopiero o godzinie rozpoczęcia, czy wcale. Imiona, notatka i obiekty są widoczne tylko w aplikacji."
+  "t": "Twój zespół dostaje powiadomienie na telefon („Zlecenie przydzielone · 5 obiektów · od 02:30”) i potwierdza przyciskiem „Odczytano”. W „Telefon dzwoni” ustalasz, czy telefon zadzwoni jak budzik od razu, dopiero o godzinie rozpoczęcia, czy wcale. Imiona, notatka i obiekty są widoczne tylko w aplikacji."
  },
  "wd.EinsatzSteuerung.einsatzBeendenDieObjekte": {
   "de": "Einsatz beenden? Die Objekte dieser Anweisung gelten dann nicht mehr als angeordnet. Erledigte Einsätze bleiben im Nachweis.",
