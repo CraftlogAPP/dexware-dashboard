@@ -12,6 +12,7 @@
 //   [Dritte] Punkt 4: Kartenbild-Beschriftung, „Mitarbeiter 3“, Excel-Blattnamen, „Strecke“ (Route/Länge) in der Berichtssprache
 //   [Rueckblick] Monatsrückblick-Bild: App-Kopie mit Text-Tabelle, Deutsch wie bisher, Bild in der Berichtssprache
 //   [Rechtstexte] Datenschutz/Impressum/AGB je Sprache (lib/rechtsUrl.ts = App = Edge), Mail-Vorschau in der Berichtssprache
+//   [Wörter] Bulgarisch „Fahrzeug“ = „превозно средство“ wie die App (kein „возило“)
 //   node tests/i18n-hand.test.mjs
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
@@ -624,6 +625,25 @@ console.log('\n[Rechtstexte] Rechtstexte je Sprache (lib/rechtsUrl.ts = App = Ed
     /landingUrl === RECHT_WEB \? rechtsUrl\(seite, sprache\(\)\) : `\$\{landingUrl\}\/\$\{seite\}\.html`/.test(login) && /href=\{rechtLink\(app\.landingUrl, 'agb'\)\}/.test(login) && /href=\{rechtLink\(app\.landingUrl, 'datenschutz'\)\}/.test(login)
       && reg.includes(`landingUrl: '${R.RECHT_WEB}'`) && R.rechtsUrl('agb', 'de') === `${R.RECHT_WEB}/agb.html` && R.rechtsUrl('datenschutz', 'de') === `${R.RECHT_WEB}/datenschutz.html`);
   delete globalThis.__dexwareWb;
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [Wörter]
+console.log('\n[Wörter] Bulgarisch „Fahrzeug“ = „превозно средство“ wie die App (Gesamtprüfung Runde 2, K6)');
+{
+  const BG = path.join(W, 'src/i18n/bg');
+  const werte = Object.assign({}, ...readdirSync(BG).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(BG, f), 'utf8'))));
+  const speicher = JSON.parse(readFileSync(path.join(W, 'tools/i18n/uebersetzt/bg.json'), 'utf8'));
+  const alt = /возил/i;
+  check('Dashboard bg: kein „возило“ (Wörterbuch und Speicher)', !Object.values(werte).some((v) => alt.test(v)) && !Object.values(speicher).some((e) => alt.test(e.t)),
+    Object.keys(werte).filter((k) => alt.test(werte[k])));
+  const fahrzeug = Object.keys(speicher).filter((k) => /Fahrzeug/.test(speicher[k].de) && /Hand \/ Gerät \/ Fahrzeug|das Fahrzeug|fürs Fahrzeug|mit einem Fahrzeug/.test(speicher[k].de));
+  check(`Dashboard bg: ${fahrzeug.length} Texte zu „Fahrzeug“ (Hand/Gerät/Fahrzeug, das/fürs/mit einem Fahrzeug) sagen „превозно/превозното средство“`,
+    fahrzeug.length >= 7 && fahrzeug.every((k) => /превозн(о|ото) средство/.test(werte[k] ?? '')), fahrzeug.filter((k) => !/превозн(о|ото) средство/.test(werte[k] ?? '')));
+  const app = process.env.WINTERDEX_MOBILE;
+  if (app && existsSync(path.join(app, 'src/i18n/bg'))) {
+    const appText = readdirSync(path.join(app, 'src/i18n/bg')).map((f) => readFileSync(path.join(app, 'src/i18n/bg', f), 'utf8')).join('\n');
+    check('App bg: dasselbe Wort (kein „возило“, „превозно средство“ vorhanden)', !alt.test(appText) && /превозно средство/.test(appText));
+  } else console.log('  –     ohne WINTERDEX_MOBILE: App-Wort nicht abgeglichen');
 }
 
 console.log(`\n${fail ? 'FEHLER' : 'ALLES GRÜN'}: ${ok} ok, ${fail} Fehler`);

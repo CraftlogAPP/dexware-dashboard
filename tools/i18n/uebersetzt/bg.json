@@ -2857,7 +2857,7 @@
  },
  "wd.ErfassungKarte.beimErfassenNachHand": {
   "de": "Beim Erfassen nach Hand / Gerät / Fahrzeug fragen",
-  "t": "При записване питайте: ръчно / машина / возило"
+  "t": "При записване питайте: ръчно / машина / превозно средство"
  },
  "wd.ErfassungKarte.gespeichert": {
   "de": "Gespeichert. {{erfassungStand}}",
@@ -2865,7 +2865,7 @@
  },
  "wd.ErfassungKarte.nichtMehrNachHand": {
   "de": "Nicht mehr nach Hand / Gerät / Fahrzeug fragen",
-  "t": "Без повече въпрос: ръчно / машина / возило"
+  "t": "Без повече въпрос: ръчно / машина / превозно средство"
  },
  "wd.FahrtAnsicht.alsKarte": {
   "de": "Als Karte",
@@ -2941,7 +2941,7 @@
  },
  "wd.FahrtAnsicht.wannWarDasFahrzeug": {
   "de": "Wann war das Fahrzeug wo? Regler ziehen oder die grüne Linie antippen.",
-  "t": "Кога къде е било возилото? Плъзнете плъзгача или докоснете зелената линия."
+  "t": "Кога къде е било превозното средство? Плъзнете плъзгача или докоснете зелената линия."
  },
  "wd.FahrtAnsicht.zeitleisteAlleMinMit": {
   "de": "Zeitleiste: alle {{schritt}} Min. mit Kilometerstand",
@@ -3714,7 +3714,7 @@
  },
  "wd.WinterdexArea.anleitungFuerFahrerAls": {
   "de": "Anleitung für Fahrer als PDF – zum Ausdrucken fürs Fahrzeug (öffnet in einem neuen Tab)",
-  "t": "Ръководство за водачи като PDF – за разпечатване за возилото (отваря се в нов раздел)"
+  "t": "Ръководство за водачи като PDF – за разпечатване за превозното средство (отваря се в нов раздел)"
  },
  "wd.WinterdexArea.anleitungFuerFahrerPdf": {
   "de": " Anleitung für Fahrer (PDF)",
@@ -5113,11 +5113,11 @@
  },
  "wd.erfassung.fuerDieAbrechnungNach": {
   "de": "Für die Abrechnung nach Arbeitsmittel: Beim Erfassen eines Einsatzes wird gefragt, ob von Hand, mit einem Gerät (z. B. Schneefräse) oder mit einem Fahrzeug (z. B. Räumschild) gearbeitet wurde – für alle im Team, in der App und im Browser. Die Excel-Liste summiert dann die Stunden je Objekt und je Mitarbeiter.",
-  "t": "За отчитане по работно средство: при записване на обслужване се пита дали е работено ръчно, с машина (напр. снегофреза) или с возило (напр. с гребло за сняг) – за всички в екипа, в приложението и в браузъра. Списъкът в Excel тогава сумира часовете по обект и по служител."
+  "t": "За отчитане по работно средство: при записване на обслужване се пита дали е работено ръчно, с машина (напр. снегофреза) или с превозно средство (напр. с гребло за сняг) – за всички в екипа, в приложението и в браузъра. Списъкът в Excel тогава сумира часовете по обект и по служител."
  },
  "wd.erfassung.handGeraetFahrzeugAbfragen": {
   "de": "„Hand / Gerät / Fahrzeug abfragen“ kommt mit dem nächsten Server-Update. Bis dahin wird beim Erfassen nicht gefragt.",
-  "t": "„Питайте: ръчно / машина / возило“ идва със следващата актуализация на сървъра. Дотогава при записване не се пита."
+  "t": "„Питайте: ръчно / машина / превозно средство“ идва със следващата актуализация на сървъра. Дотогава при записване не се пита."
  },
  "wd.erfassung.nichtGespeichert2": {
   "de": "Nicht gespeichert ({{fehler}}).",
@@ -5479,7 +5479,7 @@
  },
  "wd.exportLists.stundenHandGeraetFahrzeug": {
   "de": "Stunden Hand / Gerät / Fahrzeug / ohne Angabe nach der Angabe „Ausführung“ je Einsatz (Gerät z. B. Schneefräse, Fahrzeug z. B. Räumschild; wer nacheinander Verschiedenes macht, legt je einen Einsatz an). Zusammen ergeben sie die Stunden des Objekts bzw. des Mitarbeiters.",
-  "t": "Часове ръчно / машина / возило / без посочване според посоченото „Изпълнение“ за всяко обслужване (машина напр. снегофреза, возило напр. гребло за сняг; който прави последователно различни неща, записва отделно обслужване за всяко). Заедно те дават часовете на обекта, съответно на служителя."
+  "t": "Часове ръчно / машина / превозно средство / без посочване според посоченото „Изпълнение“ за всяко обслужване (машина напр. снегофреза, превозно средство напр. гребло за сняг; който прави последователно различни неща, записва отделно обслужване за всяко). Заедно те дават часовете на обекта, съответно на служителя."
  },
  "wd.exportLists.ungenauM": {
   "de": "ungenau (±{{round}} m)",
