@@ -10,6 +10,8 @@
 //             Übersicht (NurAngebote, gleiche Regel wie die Menüeinträge; 17.12.2026)
 //   [Plan]    Winterdienst-Plan: Finnland/USA ohne Frühwarnung, „Wecken bei“ und „Nachts wecken“; Österreich mit
 //             (DE/AT/CH Zeichen für Zeichen: tests/i18n-ausland.test.mjs [DACH] und i18n-deutsch-unveraendert)
+//   [Kunden]  Nachweis-Seite (Kunden-Link): Hinweis „Weitere Apps für Objektbetreuung und Prüfpflichten: dexware.app“ nach
+//             derselben Regel (src/kunden/dexwareHinweis.ts, 17.12.2026)
 //   node tests/wetter-faehig.test.mjs
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -171,6 +173,27 @@ console.log('\n[Routen] Dankeschön und Nach dem Winter nur, wo es die Angebote 
   }
   K.spracheFuerTest('de', null);
   check(`Sperre je Fall: Deutsch in DE/AT/CH/LI und ohne Land offen, sonst Umleitung (${faelle.length} Fälle)`, falsch.length === 0, falsch);
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [Kunden]
+console.log('\n[Kunden] Nachweis-Seite: Hinweis auf andere Dexware-Apps nur, wo es sie gibt');
+{
+  const KH = await web('src/kunden/dexwareHinweis.ts');
+  const seite = lies('src/kunden/NachweisSeite.tsx');
+  check('Fuß: „Weitere Apps … dexware.app“ nur mit dexwareHinweisZeigen(Seitensprache, Land des Betriebs)',
+    /\{dexwareHinweisZeigen\(f\.sprache, d\?\.betrieb\.land\) && \(\n\s*<p className="kl-mehr">\n\s*\{f\.t\('fuss\.mehr'\)\}/.test(seite) && (seite.match(/kl-mehr/g) ?? []).length === 1);
+  // dieselbe Antwort wie die Menü-Regel des Dashboards (Seitensprache = Oberflächen-Sprache), für jedes Land der App-Tabelle
+  const laender = [null, undefined, '', 'xx', 'D', 'DEU', 'li', 'at', ...L.LAENDER.map((l) => l.code), 'LI', 'JP'];
+  const falsch = [];
+  for (const ui of ['de', 'en', 'fr', 'it', 'fi']) {
+    K.spracheFuerTest(ui, ui === 'de' ? null : {});
+    for (const land of laender) if (KH.dexwareHinweisZeigen(ui, land) !== WF.dexwareAngeboteSichtbar(land)) falsch.push(`${ui}/${land}`);
+  }
+  K.spracheFuerTest('de', null);
+  check(`gleiche Regel wie dexwareAngeboteSichtbar (5 Sprachen × ${laender.length} Länder)`, falsch.length === 0 && laender.length > 30, falsch.slice(0, 10));
+  check('deutsche Seite in DE/AT/CH/LI und ohne Land: Hinweis wie bisher; FI/US/IT und andere Sprachen: ohne',
+    ['DE', 'AT', 'CH', 'LI', null].every((l) => KH.dexwareHinweisZeigen('de', l)) && !['FI', 'US', 'IT'].some((l) => KH.dexwareHinweisZeigen('de', l)) &&
+      !['en', 'fr', 'it'].some((s) => KH.dexwareHinweisZeigen(s, 'CH')));
 }
 
 console.log(`\n${ok} ok, ${fail} Fehler`);

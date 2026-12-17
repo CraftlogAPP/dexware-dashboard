@@ -495,6 +495,11 @@
       "datei": "src/winterdex/zeitenNeutral.ts",
       "grund": "Keine erfundene Pflicht außerhalb DE/AT/CH (17.12.2026, wie die App): neutrale Zeiten (wd.zeitenNeutral.*) statt der „Pflichtzeiten“-Texte für Betriebe außerhalb DE/AT/CH, über den Ersatz im Übersetzungskern; gesetzt nur über WinterdexArea.tsx (Handänderung) — DE/AT/CH und Betriebe ohne Land: kein Ersatz",
       "pruefung": "tests/zeiten-neutral.test.mjs"
+    },
+    {
+      "datei": "src/kunden/dexwareHinweis.ts",
+      "grund": "Hinweis auf andere Dexware-Apps im Fuß der Nachweis-Seite nur deutsch + DE/AT/CH/LI/ohne Land (gleiche Regel wie winterdex/wetterFaehig.ts dexwareAngeboteSichtbar, ohne den Übersetzungskern zu laden); nur über NachweisSeite.tsx (Handänderung) erreichbar",
+      "pruefung": "tests/wetter-faehig.test.mjs [Kunden]"
     }
   ]
 }

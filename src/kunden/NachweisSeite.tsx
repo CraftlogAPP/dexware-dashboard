@@ -17,6 +17,7 @@ import { isIOS } from '../lib/pwa';
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { nachweisZone } from '../winterdex/nachweisZeit';
 import { kundenFormat, kundenSprache, kundenZone, type KundenFormat, type Sprache } from './kundenSprache';
+import { dexwareHinweisZeigen } from './dexwareHinweis';
 import {
   DEXWARE_LINK,
   WINTERDEX_LINK,
@@ -122,12 +123,14 @@ function Fuss({ d, f }: { d?: NachweisDaten; f: KundenFormat }) {
         <Snowflake aria-hidden />
         <span>{mitFett(f.t('fuss.marke'), 'winterdex', 'WinterDex')}</span>
       </a>
-      <p className="kl-mehr">
-        {f.t('fuss.mehr')}{' '}
-        <a href={DEXWARE_LINK} target="_blank" rel="noopener noreferrer">
-          dexware.app
-        </a>
-      </p>
+      {dexwareHinweisZeigen(f.sprache, d?.betrieb.land) && (
+        <p className="kl-mehr">
+          {f.t('fuss.mehr')}{' '}
+          <a href={DEXWARE_LINK} target="_blank" rel="noopener noreferrer">
+            dexware.app
+          </a>
+        </p>
+      )}
       <p className="kl-recht">
         <a href={datenschutzLink(f.sprache)} target="_blank" rel="noopener noreferrer">
           {f.t('fuss.datenschutz')}

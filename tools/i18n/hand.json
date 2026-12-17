@@ -2282,6 +2282,21 @@
           "    rechtBetrieb(org);\n  }, [org]);\n  // Keine erfundene Pflicht: außerhalb DE/AT/CH neutrale Zeiten statt „Pflichtzeiten“ — im Rendern gesetzt (idempotent),\n  // damit die Seiten darunter (im selben Durchlauf danach gerendert) gleich den richtigen Wortlaut zeigen\n  zeitenFuerBetrieb(org?.land ?? null);\n  return null;\n}"
         ]
       ]
+    },
+    {
+      "datei": "src/kunden/NachweisSeite.tsx",
+      "grund": "Fuß der Nachweis-Seite: Hinweis auf die anderen Dexware-Apps („Weitere Apps für Objektbetreuung und Prüfpflichten“) nur auf deutscher Seite und für Betriebe in DE/AT/CH/LI oder ohne Land (kunden/dexwareHinweis.ts, gleiche Regel wie dexwareAngeboteSichtbar) — deutsche Seite in DE/AT/CH/LI bzw. ohne Land unverändert",
+      "test": "tests/wetter-faehig.test.mjs [Kunden]",
+      "ersetzen": [
+        [
+          "import { kundenFormat, kundenSprache, kundenZone, type KundenFormat, type Sprache } from './kundenSprache';\n",
+          "import { kundenFormat, kundenSprache, kundenZone, type KundenFormat, type Sprache } from './kundenSprache';\nimport { dexwareHinweisZeigen } from './dexwareHinweis';\n"
+        ],
+        [
+          "      <p className=\"kl-mehr\">\n        {f.t('fuss.mehr')}{' '}\n        <a href={DEXWARE_LINK} target=\"_blank\" rel=\"noopener noreferrer\">\n          dexware.app\n        </a>\n      </p>\n",
+          "      {dexwareHinweisZeigen(f.sprache, d?.betrieb.land) && (\n        <p className=\"kl-mehr\">\n          {f.t('fuss.mehr')}{' '}\n          <a href={DEXWARE_LINK} target=\"_blank\" rel=\"noopener noreferrer\">\n            dexware.app\n          </a>\n        </p>\n      )}\n"
+        ]
+      ]
     }
   ]
 }
