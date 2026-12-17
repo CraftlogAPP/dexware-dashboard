@@ -48,7 +48,7 @@ const W = 'Europe/Vienna';
 
 /** Fingerabdruck der App-Quelle (WinterDex mobile/src/lib/auftraggeberMail.ts, Zeilenenden LF). Ändert sich die Quelle dort,
  * die Datei hierher kopieren und die neue sha hier und im App-Test (scripts/test-auftraggeber-bericht.js) eintragen. */
-const MAIL_SHA = 'c3296748b64f46bdc3adc496f403715341900226fc02c99bf0243023afb1939c';
+const MAIL_SHA = '2801ef91009290211d41066d215038456c116e7deab12221aa5083a2e7fb4ce4'; // Update 2: Englisch für Betriebe in den USA (EN_US)
 
 console.log('\n[1] Mail-Quelle');
 {
@@ -178,6 +178,19 @@ console.log('\n[5] Vorschau');
     leer.beispiel && leer.tag === '2026-12-15' && bsp.beginn === '2026-12-15T04:12:00.000Z' && leer.ids.length === 0 && M.berichtModell(leer.daten).objekte[0].name === 'Objekt', { tag: leer.tag, beginn: bsp.beginn });
   const sommer = B.vorschauDaten({ betrieb: 'X', objekt: 'Y', zone: W, ops: [], jetzt: new Date('2027-07-01T10:00:00Z') });
   check('Beispiel im Sommer: 05:12 MESZ = 03:12 UTC', sommer.daten.objekte[0].einsaetze[0].beginn === '2027-07-01T03:12:00.000Z');
+}
+
+console.log('\n[5b] Vorschau für einen Betrieb in den USA (Update 2): wie der Server an der Zeitzone erkannt');
+{
+  const US = 'America/Chicago';
+  const v = B.vorschauDaten({ betrieb: 'Acme Snow', objekt: 'Main St 1', zone: US, ops: [], jetzt: new Date('2026-12-15T15:00:00Z'), sprache: 'en' });
+  const m = M.berichtModell(v.daten);
+  const text = M.berichtText(m);
+  check('US-Zone + Englisch: „Cleared + treated“, „Sand“, Dec 15, 2026, 12 h, °F — wie die Mail vom Server',
+    m.variante === 'en-US' && m.sprache === 'en' && /Cleared \+ treated/.test(text) && /Sand \(approx\. 10 kg\)/.test(text) && /Dec 15, 2026/.test(m.betreff)
+      && /5:12–5:38 AM/.test(text) && /27\.5 °F · Snowfall 0\.6 in/.test(text) && !/Grit|°C/.test(text), text);
+  const gb = M.berichtModell(B.vorschauDaten({ betrieb: 'Acme Snow', objekt: 'Main St 1', zone: 'Europe/London', ops: [], jetzt: new Date('2026-12-15T15:00:00Z'), sprache: 'en' }).daten);
+  check('britische Zone: Englisch wie bisher („Grit“, „15 Dec 2026“, 24 h, °C)', gb.variante === undefined && /Grit \(approx\. 10 kg\)/.test(M.berichtText(gb)) && /15 Dec 2026/.test(gb.betreff) && /05:12–05:38/.test(M.berichtText(gb)));
 }
 
 console.log('\n[6] Quelltext-Wächter');

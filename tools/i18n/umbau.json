@@ -297,7 +297,7 @@
   "kopien": [
     {
       "datei": "src/winterdex/auftraggeberMail.ts",
-      "quelle": "WinterDex mobile/src/lib/auftraggeberMail.ts (feat/international 02377c1, Mail in 14 Sprachen, Maßnahme „gestreut“ neutral)",
+      "quelle": "WinterDex mobile/src/lib/auftraggeberMail.ts (feat/intl-update2-mail-us a4a03af auf feat/international 6e688d5: Mail in 14 Sprachen, Maßnahme „gestreut“ neutral, Englisch für Betriebe in den USA)",
       "pruefung": "tests/auftraggeber-bericht-karte.test.mjs: Fingerabdruck MAIL_SHA + [7] byte-gleich mit der App; Deutsch Zeichen für Zeichen: App-Test DE_SHA"
     },
     {

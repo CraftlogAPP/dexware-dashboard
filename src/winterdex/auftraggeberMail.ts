@@ -19,6 +19,10 @@
 // andere Sprache → Englisch. Englische Daten mit Monatsnamen („15 Dec 2026“): eindeutig für Empfänger in den USA und in
 // Europa; die übrigen Sprachen schreiben Daten und Uhrzeiten wie im Land üblich (ohne Intl — gleiche Ausgabe auf Server,
 // Handy und im Dashboard).
+// Englisch für Betriebe in den USA (17.12.2026, Update 2): BerichtDaten.region = Land des Betriebs, ohne Land vom Server
+// entscheidet seine Zeitzone (US_ZONEN). Dann Wörter wie App, Dashboard und Kunden-Seite in en-US („Treated“, „Sand“,
+// „canceled“), Datum „Dec 15, 2026“, Uhrzeit 12 h („6:42 AM“) und Wetter in °F/in/mph (Tabelle EN_US). Britisches Englisch
+// (alle anderen Länder) und Deutsch bleiben Zeichen für Zeichen, wie sie waren.
 
 export type BerichtGps = 'vor_ort' | 'gps' | 'ohne';
 
@@ -78,6 +82,9 @@ export interface BerichtDaten {
   zone?: string | null;
   /** Sprache des Betriebs (ISO 639-1): leer/'de' = Deutsch wie bisher, sonst eine der 14 Mail-Sprachen, unbekannt = Englisch (mailSprache) */
   sprache?: string | null;
+  /** Land des Betriebs (ISO 3166-1, z. B. 'US'): Englisch in den USA mit amerikanischen Wörtern, Datum, 12 h und °F/in/mph.
+   *  Fehlt es (Server-Daten ohne Land), entscheidet die Zeitzone des Betriebs (US_ZONEN). */
+  region?: string | null;
   objekte: BerichtObjekt[];
   abmeldenUrl: string;
   datenschutzUrl: string;
@@ -131,6 +138,8 @@ export interface BerichtModell {
   stornos: number;
   /** Sprache der Mail — für HTML/Text und den Absender-Namen */
   sprache: MailSprache;
+  /** 'en-US': Englisch für einen Betrieb in den USA (sprache bleibt 'en' — Absender, Vorschau); sonst fehlt das Feld */
+  variante?: 'en-US';
 }
 
 export const MARKE = 'Nachweis erstellt mit WinterDex';
@@ -273,6 +282,10 @@ interface MailTexte {
   datenschutz: string;
   /** Trennzeichen der Uhrzeit (fehlt = „:“; Finnisch/Dänisch „.“) */
   uhrTrenner?: string;
+  /** Uhrzeit mit 12 Stunden („6:42 AM“, USA); fehlt = 24 h mit führender Null */
+  zwoelfStunden?: boolean;
+  /** Wetter in °F, Zoll und mph (USA); fehlt = °C, cm, mm, km/h */
+  imperial?: boolean;
   /** Tag mit Wochentag (fehlt = „Dienstag, 15.12.2026“) */
   tagForm?: (wochentag: string, datum: string) => string;
   /** Doppelpunkt vor Links in der Text-Mail (fehlt = „:“; Französisch mit geschütztem Leerzeichen davor) */
@@ -395,6 +408,45 @@ const EN: MailTexte = {
   korrekturMarke: 'Correction: ',
   datenschutz: 'Privacy',
 };
+
+/** Englisch für Betriebe in den USA: Abweichungen von EN (Wörter wie App/Dashboard/Kunden-Seite en-US, US-Datum, 12 h, °F). */
+const EN_US: MailTexte = {
+  ...EN,
+  massnahme: { ...EN.massnahme, gritted: 'Treated', cleared_gritted: 'Cleared + treated' },
+  streumittel: { ...EN.streumittel, Splitt: 'Sand' }, // i18n-ok: gespeicherte deutsche Werte
+  datumKurz: (j, m, t) => `${monatEn(m)} ${tagEn(t)}, ${j}`,
+  spanneMonat: (vt, bt, m, j) => `${monatEn(m)} ${tagEn(vt)}–${tagEn(bt)}, ${j}`,
+  spanneJahr: (vt, vm, bt, bm, j) => `${monatEn(vm)} ${tagEn(vt)} – ${monatEn(bm)} ${tagEn(bt)}, ${j}`,
+  // „6:12–6:38 AM“; über Mittag/Mitternacht beide mit AM/PM („11:50 AM–12:20 PM“)
+  uhrSpanne: (a, b) => (a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)}–${b}` : `${a}–${b}`),
+  uhrBis: (a, b, wt, t, m) => `${a}–${b} (until ${wt} ${monatEn(m)} ${tagEn(t)})`,
+  zeitpunktKurz: (t, m, uhr) => `${monatEn(m)} ${tagEn(t)} ${uhr}`,
+  storniert: (wt, t, m, j, uhr, massnahme) => `The job on ${wt} ${monatEn(m)} ${tagEn(t)}, ${j}, ${uhr} (${massnahme}) was canceled by the company and no longer applies.`,
+  einleitungKorrektur: (betrieb) => `${betrieb} has canceled a job that was already reported:`,
+  vorschauKorrektur: (n) => `Correction: ${n === 1 ? '1 job canceled' : `${n} jobs canceled`}`,
+  lang: 'en-US',
+  zwoelfStunden: true,
+  imperial: true,
+};
+
+/** Zeitzonen der USA (tzdb zone1970.tab und ältere Namen) — Betrieb in den USA, wenn der Server das Land nicht mitschickt. */
+const US_ZONEN: ReadonlySet<string> = new Set([
+  'America/New_York', 'America/Detroit', 'America/Kentucky/Louisville', 'America/Kentucky/Monticello', 'America/Indiana/Indianapolis',
+  'America/Indiana/Vincennes', 'America/Indiana/Winamac', 'America/Indiana/Marengo', 'America/Indiana/Petersburg', 'America/Indiana/Vevay',
+  'America/Chicago', 'America/Indiana/Tell_City', 'America/Indiana/Knox', 'America/Menominee', 'America/North_Dakota/Center',
+  'America/North_Dakota/New_Salem', 'America/North_Dakota/Beulah', 'America/Denver', 'America/Boise', 'America/Phoenix',
+  'America/Los_Angeles', 'America/Anchorage', 'America/Juneau', 'America/Sitka', 'America/Metlakatla', 'America/Yakutat',
+  'America/Nome', 'America/Adak', 'Pacific/Honolulu', 'America/Indianapolis', 'America/Fort_Wayne', 'America/Louisville',
+  'America/Knox_IN', 'America/Atka', 'America/Shiprock', 'Navajo', 'US/Eastern', 'US/Central', 'US/Mountain', 'US/Pacific',
+  'US/Alaska', 'US/Hawaii', 'US/Arizona', 'US/Michigan', 'US/East-Indiana', 'US/Indiana-Starke', 'US/Aleutian',
+]);
+
+/** Betrieb in den USA? Land des Betriebs, sonst seine Zeitzone. */
+function inDenUsa(d: BerichtDaten): boolean {
+  const r = typeof d.region === 'string' ? d.region.trim().toUpperCase() : '';
+  if (/^[A-Z]{2}$/.test(r)) return r === 'US';
+  return typeof d.zone === 'string' && US_ZONEN.has(d.zone);
+}
 
 // ---------------------------------------------------------------------------------------- weitere Sprachen (16.12.2026)
 // Wörter wie die Kunden-Link-Seite (dexware-dashboard src/kunden/texte/<code>.ts: Maßnahmen, GPS, Streumittel, Wetter,
@@ -1158,7 +1210,8 @@ const TEXTE: Record<MailSprache, MailTexte> = {
   sv: SV,
   bg: BG,
 };
-const texte = (sprache?: string | null): MailTexte => TEXTE[mailSprache(sprache)];
+/** Texte der Sprache; 'en-US' = Englisch für einen Betrieb in den USA (sonst wie bisher über mailSprache). */
+const texte = (sprache?: string | null): MailTexte => (sprache === 'en-US' ? EN_US : TEXTE[mailSprache(sprache)]);
 /** Ab so viel Abstand zwischen Ende und Server-Eingang wird der Eingang genannt (Funkloch, spät übertragen). */
 const EINGANG_SPAET_MS = 2 * 3600 * 1000;
 
@@ -1199,7 +1252,8 @@ export function zeitTeile(iso: string, zone?: string | null): Teile | null {
 }
 
 const tagSchluessel = (x: Teile) => `${x.j}-${zwei(x.m)}-${zwei(x.t)}`;
-const uhr = (x: Teile, T: MailTexte = DE) => `${zwei(x.h)}${T.uhrTrenner ?? ':'}${zwei(x.min)}`;
+const uhr = (x: Teile, T: MailTexte = DE) =>
+  T.zwoelfStunden ? `${x.h % 12 || 12}:${zwei(x.min)} ${x.h < 12 ? 'AM' : 'PM'}` : `${zwei(x.h)}${T.uhrTrenner ?? ':'}${zwei(x.min)}`;
 const wochentag = (x: Teile) => new Date(Date.UTC(x.j, x.m - 1, x.t, 12)).getUTCDay();
 
 /** JJJJ-MM-TT → „15.12.2026“ (Englisch „15 Dec 2026“) */
@@ -1256,6 +1310,14 @@ export function wetterText(w: BerichtWetter | null | undefined, sprache?: string
   if (!w) return '';
   const T = texte(sprache);
   const t: string[] = [];
+  if (T.imperial) {
+    // USA wie App/Kunden-Seite: °F und Zoll auf eine Stelle, Niederschlag auf zwei, Wind ganz (Grenze bleibt 20 km/h)
+    if (typeof w.temp_c === 'number' && Number.isFinite(w.temp_c)) t.push(`${zahl((w.temp_c * 9) / 5 + 32, T)} °F`);
+    if (typeof w.snowfall_cm === 'number' && w.snowfall_cm > 0) t.push(`${T.schneefall} ${zahl(w.snowfall_cm / 2.54, T)} in`);
+    else if (typeof w.precip_mm === 'number' && w.precip_mm > 0) t.push(`${T.niederschlag} ${String(Math.round((w.precip_mm / 25.4) * 100) / 100)} in`);
+    if (typeof w.wind_kmh === 'number' && w.wind_kmh >= 20) t.push(`${T.wind} ${Math.round(w.wind_kmh / 1.609344)} mph`);
+    return t.join(' · ');
+  }
   if (typeof w.temp_c === 'number' && Number.isFinite(w.temp_c)) t.push(`${zahl(w.temp_c, T)} °C`);
   if (typeof w.snowfall_cm === 'number' && w.snowfall_cm > 0) t.push(`${T.schneefall} ${zahl(w.snowfall_cm, T)} cm`);
   else if (typeof w.precip_mm === 'number' && w.precip_mm > 0) t.push(`${T.niederschlag} ${zahl(w.precip_mm, T)} mm`);
@@ -1310,7 +1372,10 @@ function zeile(e: BerichtEinsatz, zone: string | null | undefined, T: MailTexte)
 /** Mail-Inhalt aus den Daten (Server: Edge Function; App: Vorschau). Wirft nie. */
 export function berichtModell(d: BerichtDaten): BerichtModell {
   const sprache = mailSprache(d.sprache);
-  const T = TEXTE[sprache];
+  // Englisch in den USA: eigene Tabelle (für die Hilfen unter dem Namen 'en-US'), Modell-Sprache bleibt 'en'
+  const us = sprache === 'en' && inDenUsa(d);
+  const sp = us ? 'en-US' : sprache;
+  const T = texte(sp);
   const zone = d.zone || null;
   const betrieb = kuerzen(sauber(d.betrieb.name) || T.betriebErsatz, 80);
   const farbe = /^#[0-9a-f]{6}$/i.test(d.betrieb.farbe ?? '') ? (d.betrieb.farbe as string) : STANDARD_FARBE;
@@ -1340,7 +1405,7 @@ export function berichtModell(d: BerichtDaten): BerichtModell {
           if (!x) return '';
           korrekturTage.add(tagSchluessel(x));
           nStorno++;
-          return T.storniert(T.wtKurz[wochentag(x)], zwei(x.t), zwei(x.m), String(x.j), uhr(x, T), massnahmeText(s.massnahme, sprache));
+          return T.storniert(T.wtKurz[wochentag(x)], zwei(x.t), zwei(x.m), String(x.j), uhr(x, T), massnahmeText(s.massnahme, sp));
         })
         .filter(Boolean);
       const weitere = Math.max(0, Math.floor(Number(o.weitere) || 0));
@@ -1352,7 +1417,7 @@ export function berichtModell(d: BerichtDaten): BerichtModell {
         name: kuerzen(sauber(o.name) || T.objektErsatz, 120),
         adresse: sauber(o.adresse) || null,
         zusammenfassung,
-        tage: [...tage.entries()].map(([tag, zeilen]) => ({ tag, ueberschrift: tagLang(tag, sprache), zeilen })),
+        tage: [...tage.entries()].map(([tag, zeilen]) => ({ tag, ueberschrift: tagLang(tag, sp), zeilen })),
         weitere: weitere > 0 ? T.weitere(weitere) : null,
         korrekturen,
         link: o.link && /^https:\/\//.test(o.link) ? o.link : null,
@@ -1361,8 +1426,8 @@ export function berichtModell(d: BerichtDaten): BerichtModell {
     });
 
   const tage = [...(alleTage.size ? alleTage : korrekturTage)].sort();
-  const zeitraum = tage.length === 0 ? '' : tage.length === 1 ? tagLang(tage[0], sprache) : tagSpanne(tage[0], tage[tage.length - 1], sprache);
-  const datum = tage.length === 0 ? '' : tagSpanne(tage[0], tage[tage.length - 1], sprache);
+  const zeitraum = tage.length === 0 ? '' : tage.length === 1 ? tagLang(tage[0], sp) : tagSpanne(tage[0], tage[tage.length - 1], sp);
+  const datum = tage.length === 0 ? '' : tagSpanne(tage[0], tage[tage.length - 1], sp);
   const objektTeil = objekte.length === 1 ? kuerzen(objekte[0].name, 60) : T.objekteZahl(objekte.length);
   const nurKorrektur = nEins === 0 && nStorno > 0;
   const betreff = sauber(nurKorrektur ? T.betreffKorrektur(betrieb, objektTeil) : T.betreff(betrieb, datum, objektTeil));
@@ -1392,6 +1457,7 @@ export function berichtModell(d: BerichtDaten): BerichtModell {
     einsaetze: nEins,
     stornos: nStorno,
     sprache,
+    ...(us ? { variante: 'en-US' as const } : {}),
   };
 }
 
@@ -1408,7 +1474,7 @@ const SCHRIFT = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,
  * Zählpixel, ohne externe Schriften. Jeder Text geht durch esc().
  */
 export function berichtHtml(m: BerichtModell): string {
-  const T = texte(m.sprache);
+  const T = texte(m.variante ?? m.sprache);
   const f = esc(m.farbe);
   const objekte = m.objekte
     .map((o) => {
@@ -1481,7 +1547,7 @@ export function berichtHtml(m: BerichtModell): string {
 
 /** Dieselbe Mail als reiner Text (zweiter Teil der Mail — für Programme ohne HTML und für Spamfilter). */
 export function berichtText(m: BerichtModell): string {
-  const T = texte(m.sprache);
+  const T = texte(m.variante ?? m.sprache);
   const z: string[] = [m.betrieb, m.titel + (m.zeitraum ? ` – ${m.zeitraum}` : ''), '', m.anrede, m.einleitung, ''];
   for (const o of m.objekte) {
     z.push(`■ ${o.name}`);
