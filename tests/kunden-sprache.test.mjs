@@ -283,7 +283,7 @@ console.log('\n[4] Englisch vollständig');
       at.streumittel('Splitt', '12 kg') === 'Grit (12 kg)' && at.streumittel('Sole', null) === 'Brine' && at.streumittel('Eigenmischung', null) === 'Eigenmischung');
   check('Wetter-Quellen englisch (Wortlaut der App)',
     at.quelle([{ source: 'open-meteo' }]) === 'Weather data: Open-Meteo.com (CC BY 4.0)' &&
-      at.quelle([{ source: 'geosphere' }, { source: 'dwd' }]) === 'Data source: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0) · Data basis: Deutscher Wetterdienst, own calculations (CC BY 4.0). Evaluated by WinterDex; the organizations named are not involved.',
+      at.quelle([{ source: 'geosphere' }, { source: 'dwd' }]) === 'Data source: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0) · Data basis: Deutscher Wetterdienst, own calculations (CC BY 4.0). Evaluated by WinterDex; the organisations named are not involved.',
     at.quelle([{ source: 'geosphere' }, { source: 'dwd' }]));
   // ganze englische Seite (alle Textteile, erfundene Werte) ohne deutsche Reste
   const werte = { objekt: 'Maple Court', flaechen: 'Sidewalk', n: 2, gesamt: 3, von: '1 Oct 2026', bis: '2 Dec 2026', saison: '2026/27', code: 'a3f91c2b7d10', zeit: '2 Dec 2026, 05:34 EET', wert: '3 cm', land: ', Finland', zone: 'Europe/Helsinki', versatz: ', EET = UTC+2', betrieb: 'Sample LLC', tag: '30 Apr 2027', winterdex: 'WinterDex', vonBetrieb: ' from Sample LLC', anAdresse: ' (to v…@example.com)', email: 'v…@example.com' };

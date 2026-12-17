@@ -2175,6 +2175,44 @@
           "import { TOUR_GRATIS_MAX_STRASSEN, tourStrassenGrenzeText } from '../aussendienst/tour/tourGratis';\nimport '../aussendienst/tourTexte';\n"
         ]
       ]
+    },
+    {
+      "datei": "src/kunden/kundenTexte.ts",
+      "grund": "Englisch britisch wie die App, amerikanisch für einen Betrieb in den USA (17.12.): Tabelle EN_US mit den abweichenden Texten (gleich der Wortliste der App) und Schalter us in vorlage/kundenText/kundenTextNebenZahl — Deutsch und die übrigen Sprachen gehen nie über EN_US",
+      "test": "tests/i18n-en-varianten.test.mjs [6] · tests/kunden-sprache.test.mjs",
+      "ersetzen": [
+        [
+          "  'abm.fuss': 'Record created with WinterDex',\n};\n\n",
+          "  'abm.fuss': 'Record created with WinterDex',\n};\n\n/**\n * Amerikanisches Englisch (17.12.2026): Englisch ist britisch wie die App; für einen Betrieb in den USA zeigt die Seite —\n * wie die App im Nachweis (i18n/enUS.ts) — amerikanische Schreibweise. Nur die Texte, die abweichen; vollständig und gleich\n * der Wortliste der App (tools/i18n/enUS.mjs): tests/i18n-en-varianten.test.mjs [6].\n */\nexport const EN_US: Readonly<Partial<KundenTexte>> = {\n  'nachweis.zeitraum.storniert1': 'plus {{n}} canceled entry (marked)',\n  'nachweis.zeitraum.storniertN': 'plus {{n}} canceled entries (marked)',\n  'einsatz.storniert': 'Canceled — withdrawn by the business, does not count as a job',\n  'massnahme.gritted': 'Salted',\n  'massnahme.cleared_gritted': 'Cleared + salted',\n  'fuss.text':\n    'The information comes from the job records of {{betrieb}}. On receipt, the server records the time received and the comparison of the GPS stamp with the property location; each entry carries a verification code and cannot be changed afterwards — canceled entries remain visible and marked. The weather conditions were retrieved automatically at the time of the job.',\n};\n\n"
+        ],
+        [
+          "/** Vorlage eines Schlüssels — mit Zahl die passende Mehrzahl-Form, falls die Sprache eine eigene führt. */\nfunction vorlage(sprache: Sprache, schluessel: TextSchluessel, zahl: number | null): string {\n  const tabelle = KUNDEN_TEXTE[sprache];\n  if (zahl !== null) {\n    const form = mehrzahlForm(sprache, zahl);\n    const eigen = form && form !== 'other' ? tabelle[`${schluessel}#${form}`] : undefined;\n    if (typeof eigen === 'string') return eigen;\n  }\n  return tabelle[schluessel] ?? KUNDEN_TEXTE.de[schluessel];\n",
+          "/** Vorlage eines Schlüssels — mit Zahl die passende Mehrzahl-Form, falls die Sprache eine eigene führt; us = Englisch eines Betriebs in den USA. */\nfunction vorlage(sprache: Sprache, schluessel: TextSchluessel, zahl: number | null, us = false): string {\n  const tabelle = KUNDEN_TEXTE[sprache];\n  const amerikanisch = us && sprache === 'en' ? EN_US : null;\n  if (zahl !== null) {\n    const form = mehrzahlForm(sprache, zahl);\n    const k = form && form !== 'other' ? (`${schluessel}#${form}` as const) : null;\n    const eigen = k ? (amerikanisch?.[k] ?? tabelle[k]) : undefined;\n    if (typeof eigen === 'string') return eigen;\n  }\n  return amerikanisch?.[schluessel] ?? tabelle[schluessel] ?? KUNDEN_TEXTE.de[schluessel];\n"
+        ],
+        [
+          " * Steht eine Zahl in werte.n, gilt deren Mehrzahl-Form („oraz 22 anulowane wpisy“).\n */\nexport function kundenText(sprache: Sprache, schluessel: TextSchluessel, werte?: Readonly<Record<string, string | number>>): string {\n  const n = werte?.n;\n  return fuellen(vorlage(sprache, schluessel, typeof n === 'number' ? n : null), werte);\n}\n\n/** Text, der NEBEN einer Zahl steht (Kennzahl „22“ + „zlecenia“): Mehrzahl-Form nach dieser Zahl, die Zahl selbst steht nicht im Text. */\nexport function kundenTextNebenZahl(\n  sprache: Sprache,\n  schluessel: TextSchluessel,\n  zahl: number,\n  werte?: Readonly<Record<string, string | number>>,\n): string {\n  return fuellen(vorlage(sprache, schluessel, zahl), werte);\n",
+          " * Steht eine Zahl in werte.n, gilt deren Mehrzahl-Form („oraz 22 anulowane wpisy“). us: Englisch eines Betriebs in den USA (EN_US).\n */\nexport function kundenText(sprache: Sprache, schluessel: TextSchluessel, werte?: Readonly<Record<string, string | number>>, us = false): string {\n  const n = werte?.n;\n  return fuellen(vorlage(sprache, schluessel, typeof n === 'number' ? n : null, us), werte);\n}\n\n/** Text, der NEBEN einer Zahl steht (Kennzahl „22“ + „zlecenia“): Mehrzahl-Form nach dieser Zahl, die Zahl selbst steht nicht im Text. */\nexport function kundenTextNebenZahl(\n  sprache: Sprache,\n  schluessel: TextSchluessel,\n  zahl: number,\n  werte?: Readonly<Record<string, string | number>>,\n  us = false,\n): string {\n  return fuellen(vorlage(sprache, schluessel, zahl, us), werte);\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/kunden/kundenSprache.ts",
+      "grund": "Englisch britisch wie die App („organisations“, Wortlaut mobile/src/i18n/en/wetter.ts), amerikanisch für einen Betrieb in den USA (17.12.): kundenFormat gibt den Schalter usa (= bisher imperial) an die Texte und den Quellenvermerk weiter — der deutsche Zweig bleibt unverändert",
+      "test": "tests/i18n-en-varianten.test.mjs [6] · tests/kunden-sprache.test.mjs",
+      "ersetzen": [
+        [
+          "  nichtBeteiligt: 'Evaluated by WinterDex; the organizations named are not involved.',\n};\n",
+          "  nichtBeteiligt: 'Evaluated by WinterDex; the organisations named are not involved.',\n};\n/** … für einen Betrieb in den USA amerikanisch (Wortliste der App; tests/i18n-en-varianten.test.mjs [6]) */\nconst VERMERK_EN_US: WetterVermerke = { ...VERMERK_EN, nichtBeteiligt: 'Evaluated by WinterDex; the organizations named are not involved.' };\n"
+        ],
+        [
+          "  const t = (s: TextSchluessel, w?: Readonly<Record<string, string | number>>) => kundenText(sprache, s, w);\n  const tNebenZahl = (s: TextSchluessel, n: number, w?: Readonly<Record<string, string | number>>) => kundenTextNebenZahl(sprache, s, n, w);\n  const locale = kundenLocale(sprache, land, zone);\n  const en = sprache === 'en';\n  const imperial = en && landVon(land) === 'US';\n",
+          "  const en = sprache === 'en';\n  // Betrieb in den USA: Englisch amerikanisch (Schreibweise wie die App, Datum über das Gebiet en-US) und Fuß/Meilen\n  const usa = en && landVon(land) === 'US';\n  const t = (s: TextSchluessel, w?: Readonly<Record<string, string | number>>) => kundenText(sprache, s, w, usa);\n  const tNebenZahl = (s: TextSchluessel, n: number, w?: Readonly<Record<string, string | number>>) => kundenTextNebenZahl(sprache, s, n, w, usa);\n  const locale = kundenLocale(sprache, land, zone);\n  const imperial = usa;\n"
+        ],
+        [
+          "  const vermerk = sprache === 'en' ? VERMERK_EN : WETTER_VERMERKE[sprache];\n",
+          "  const vermerk = sprache === 'en' ? (usa ? VERMERK_EN_US : VERMERK_EN) : WETTER_VERMERKE[sprache];\n"
+        ]
+      ]
     }
   ]
 }

@@ -191,8 +191,10 @@ const VERMERK_EN: WetterVermerke = {
   dwd: `Data basis: Deutscher Wetterdienst, own calculations (${CC})`,
   meteoschweiz: `Source: MeteoSwiss (${CC})`,
   'open-meteo': `Weather data: Open-Meteo.com (${CC})`,
-  nichtBeteiligt: 'Evaluated by WinterDex; the organizations named are not involved.',
+  nichtBeteiligt: 'Evaluated by WinterDex; the organisations named are not involved.',
 };
+/** … für einen Betrieb in den USA amerikanisch (Wortliste der App; tests/i18n-en-varianten.test.mjs [6]) */
+const VERMERK_EN_US: WetterVermerke = { ...VERMERK_EN, nichtBeteiligt: 'Evaluated by WinterDex; the organizations named are not involved.' };
 
 /** Quellen-Zeile im Fuß (alle Sprachen außer Deutsch, das quelleFuer aus labels.ts nutzt). */
 function quelleText(vermerk: WetterVermerke, ws: readonly unknown[]): string {
@@ -296,11 +298,13 @@ function versatzText(zone: string, locale: string, ms: number, en: boolean): str
 
 /** Formate und Texte einer Seite. Deutsch = bisherige Helfer, unverändert; Englisch wie seit der Zweisprachigkeit. */
 export function kundenFormat(sprache: Sprache, land: unknown, zone: string): KundenFormat {
-  const t = (s: TextSchluessel, w?: Readonly<Record<string, string | number>>) => kundenText(sprache, s, w);
-  const tNebenZahl = (s: TextSchluessel, n: number, w?: Readonly<Record<string, string | number>>) => kundenTextNebenZahl(sprache, s, n, w);
-  const locale = kundenLocale(sprache, land, zone);
   const en = sprache === 'en';
-  const imperial = en && landVon(land) === 'US';
+  // Betrieb in den USA: Englisch amerikanisch (Schreibweise wie die App, Datum über das Gebiet en-US) und Fuß/Meilen
+  const usa = en && landVon(land) === 'US';
+  const t = (s: TextSchluessel, w?: Readonly<Record<string, string | number>>) => kundenText(sprache, s, w, usa);
+  const tNebenZahl = (s: TextSchluessel, n: number, w?: Readonly<Record<string, string | number>>) => kundenTextNebenZahl(sprache, s, n, w, usa);
+  const locale = kundenLocale(sprache, land, zone);
+  const imperial = usa;
   const kuerzel = (iso: string) => {
     const ms = Date.parse(iso);
     let k = zonenKuerzel(zone, locale, ms);
@@ -369,7 +373,7 @@ export function kundenFormat(sprache: Sprache, land: unknown, zone: string): Kun
       return null;
     }
   };
-  const vermerk = sprache === 'en' ? VERMERK_EN : WETTER_VERMERKE[sprache];
+  const vermerk = sprache === 'en' ? (usa ? VERMERK_EN_US : VERMERK_EN) : WETTER_VERMERKE[sprache];
   return {
     sprache,
     zone,

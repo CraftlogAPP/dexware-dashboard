@@ -3,6 +3,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import ts from 'typescript'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+// @ts-expect-error — JavaScript-Werkzeug ohne Typen (Wortliste der App, Überlagerung en-US)
+import { ueberlagerung } from './tools/i18n/enUS.mjs'
 
 // Teile, die der WinterDex-Außendienst ohne Netz braucht (Einstieg kommt automatisch dazu) — samt allen statisch
 // geladenen Teilen, CSS und eingebundenen Dateien. Alles andere legt der Service Worker erst bei Nutzung ab.
@@ -91,7 +93,9 @@ function woerterbuecher(): Map<string, string> {
       // meldet sich unter seiner Sprache an (__dexwareWb, auch nachgeladen für Nachweise in der Berichtssprache); als
       // Sprache der Seite nur, wenn das Inline-Skript genau diese gewollt hat
       const C = JSON.stringify(c)
-      return [c, `(function(w){var g=window;(g.__dexwareWb=g.__dexwareWb||{})[${C}]=w;if(g.__dexwareSpracheGewollt===${C}&&!g.__dexwareWoerter){g.__dexwareSprache=${C};g.__dexwareWoerter=w}})(${JSON.stringify(w)});\n`] as const
+      // Englisch ist britisch; die amerikanische Überlagerung (src/i18n/index.ts usTabelle) kommt nur mit dem englischen Skript
+      const us = c === 'en' ? `window.__dexwareEnUS=${JSON.stringify(ueberlagerung(en))};` : ''
+      return [c, `${us}(function(w){var g=window;(g.__dexwareWb=g.__dexwareWb||{})[${C}]=w;if(g.__dexwareSpracheGewollt===${C}&&!g.__dexwareWoerter){g.__dexwareSprache=${C};g.__dexwareWoerter=w}})(${JSON.stringify(w)});\n`] as const
     }),
   )
 }

@@ -9,6 +9,8 @@
 //  - tDe() = immer Deutsch: für alles, was gespeichert wird (Datenbank-Werte bleiben sprachneutral = deutscher Wortlaut).
 //  - gebiet('de-DE') = Gebietsschema für Datum/Zahl: auf Deutsch genau das übergebene, sonst das der Sprache — in einem
 //    Nachweis (mitRegion, src/i18n/bericht.ts) das der Sprache im Land des Betriebs (en-US, en-CA, fr-CA, sv-FI …).
+//  - Englisch ist britisch wie die App; für die USA (im Nachweis das Land des Betriebs, sonst ein Browser „en-US“) gilt eine
+//    kleine Überlagerung mit amerikanischer Schreibweise und Monat vor Tag (usTabelle, tools/i18n/enUS.mjs).
 //
 // SPRACHE: steht pro Seitenaufruf fest (src/i18n/wahl.ts, Entscheidung im Inline-Skript von index.html vor dem App-Code;
 // das Wörterbuch einer anderen Sprache lädt dort als Skript). Ohne Wörterbuch (z. B. offline nicht abgelegt) → Deutsch.
@@ -65,7 +67,14 @@ let aktiv: Sprache = 'de';
 
 const istSprache = (s: unknown): s is Sprache => typeof s === 'string' && (SPRACHEN as readonly string[]).includes(s);
 
-type Fenster = { __dexwareSprache?: unknown; __dexwareWoerter?: unknown; __dexwareWb?: Record<string, unknown>; __dexwareSprachDateien?: Record<string, string> };
+type Fenster = {
+  __dexwareSprache?: unknown;
+  __dexwareWoerter?: unknown;
+  __dexwareWb?: Record<string, unknown>;
+  __dexwareSprachDateien?: Record<string, string>;
+  /** Amerikanisches Englisch: Abweichungen vom britischen Wörterbuch (kommt mit dem englischen Wörterbuch-Skript) */
+  __dexwareEnUS?: unknown;
+};
 const G = globalThis as Fenster;
 
 // Browser: Entscheidung und Wörterbuch kommen aus index.html (vor dem App-Code geladen)
@@ -188,12 +197,13 @@ export function mehrzahlForm(s: string, zahl: number): Intl.LDMLPluralRule | nul
  * führt (Polnisch „…#few“/„…#many“), sonst der Schlüssel selbst. Deutsch: ohne Wirkung (eins/sonst steht schon im Code).
  */
 export function t(key: string, werte?: Readonly<Record<string, unknown>>): string {
+  const us = usTabelle();
   if (FREMD !== null && werte && typeof werte['#'] === 'number') {
     const form = mehrzahlForm(aktiv, werte['#']);
-    const eigen = form ? FREMD[`${key}#${form}`] : undefined;
+    const eigen = form ? (us?.[`${key}#${form}`] ?? FREMD[`${key}#${form}`]) : undefined;
     if (eigen !== undefined) return einsetzen(eigen, werte);
   }
-  const s = (FREMD !== null ? FREMD[key] : undefined) ?? DE[key];
+  const s = us?.[key] ?? (FREMD !== null ? FREMD[key] : undefined) ?? DE[key];
   return s === undefined ? key : einsetzen(s, werte);
 }
 
@@ -208,6 +218,30 @@ const EN_REGIONEN: ReadonlySet<string> = new Set(['US', 'CA', 'GB', 'IE', 'AU', 
 
 /** Land des Betriebs während eines Nachweises (mitRegion) — Formate wie im Land des Betriebs, nicht wie im Browser */
 let region: string | null = null;
+
+/** Gebiet eines englischen Browsers („en-US“ → 'US'; andere Sprache oder ohne Gebiet → null) — einmal gelesen */
+let browserGebiet: string | null | undefined;
+function browserRegion(): string | null {
+  if (browserGebiet === undefined) {
+    const nav = typeof navigator !== 'undefined' && typeof navigator.language === 'string' ? navigator.language : '';
+    const [l, r] = nav.split('-');
+    browserGebiet = l?.toLowerCase() === 'en' && r && /^[A-Za-z]{2}$/.test(r) ? r.toUpperCase() : null;
+  }
+  return browserGebiet;
+}
+
+/**
+ * Amerikanisches Englisch (17.12.2026, wie die App i18n/enUS.ts): „en“ ist britisch (colour, cancelled, litres, pavements,
+ * Tag vor Monat). Ist die Region US — im Nachweis das Land des Betriebs (mitRegion), sonst ein englischer Browser „en-US“ —,
+ * gelten zuerst die Abweichungen der Überlagerung. Sie kommt mit dem englischen Wörterbuch-Skript (vite.config.ts,
+ * __dexwareEnUS; erzeugt aus der Wortliste der App, tools/i18n/enUS.mjs). Ohne Überlagerung: britisch.
+ */
+function usTabelle(): Readonly<Tabelle> | null {
+  if (aktiv !== 'en' || FREMD === null) return null;
+  const us = G.__dexwareEnUS;
+  if (!us || typeof us !== 'object') return null;
+  return (region ?? browserRegion()) === 'US' ? (us as Tabelle) : null;
+}
 
 /** Kennt Intl dieses Gebietsschema selbst (fr-CA ja; fr-AT nein — dann das übliche der Sprache)? */
 function intlKennt(tag: string): boolean {
@@ -226,11 +260,16 @@ export function mitRegion<T>(land: string | null | undefined, baue: () => T): T 
   type R = T extends PromiseLike<unknown> ? never : T;
   const r = typeof land === 'string' && /^[A-Za-z]{2}$/.test(land) ? land.toUpperCase() : null;
   const alt = region;
+  const usVorher = usTabelle() !== null;
   region = r;
+  // Englisch: wechselt dabei britisch ↔ amerikanisch, folgen auch die Texte auf Modulebene (wie bei inSprache)
+  const wechsel = (usTabelle() !== null) !== usVorher;
+  if (wechsel) modulTexteNeu();
   try {
     return baue() as R;
   } finally {
     region = alt;
+    if (wechsel) modulTexteNeu();
   }
 }
 
@@ -296,6 +335,11 @@ export function spracheFuerTest(s: Sprache, woerter: Readonly<Tabelle> | null): 
   seite.s = aktiv;
   seite.w = FREMD;
   modulTexteNeu();
+}
+
+/** Nur für Tests: Gebiet des Browsers festlegen (z. B. 'US' = englischer Browser „en-US“; null = keins). */
+export function browserRegionFuerTest(r: string | null): void {
+  browserGebiet = r;
 }
 
 /** Alle deutschen Texte (Prüfskripte). */

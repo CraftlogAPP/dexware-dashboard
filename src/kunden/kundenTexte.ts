@@ -270,6 +270,21 @@ const en: Record<TextSchluessel, string> = {
   'abm.fuss': 'Record created with WinterDex',
 };
 
+/**
+ * Amerikanisches Englisch (17.12.2026): Englisch ist britisch wie die App; für einen Betrieb in den USA zeigt die Seite —
+ * wie die App im Nachweis (i18n/enUS.ts) — amerikanische Schreibweise. Nur die Texte, die abweichen; vollständig und gleich
+ * der Wortliste der App (tools/i18n/enUS.mjs): tests/i18n-en-varianten.test.mjs [6].
+ */
+export const EN_US: Readonly<Partial<KundenTexte>> = {
+  'nachweis.zeitraum.storniert1': 'plus {{n}} canceled entry (marked)',
+  'nachweis.zeitraum.storniertN': 'plus {{n}} canceled entries (marked)',
+  'einsatz.storniert': 'Canceled — withdrawn by the business, does not count as a job',
+  'massnahme.gritted': 'Salted',
+  'massnahme.cleared_gritted': 'Cleared + salted',
+  'fuss.text':
+    'The information comes from the job records of {{betrieb}}. On receipt, the server records the time received and the comparison of the GPS stamp with the property location; each entry carries a verification code and cannot be changed afterwards — canceled entries remain visible and marked. The weather conditions were retrieved automatically at the time of the job.',
+};
+
 /** Mehrzahl-Formen nach Intl.PluralRules, die eine Sprache zusätzlich zum Schlüssel führen kann („other“ = der Schlüssel selbst). */
 export type MehrzahlForm = Exclude<Intl.LDMLPluralRule, 'other'>;
 
@@ -328,15 +343,17 @@ export function mehrzahlForm(sprache: Sprache, zahl: number): Intl.LDMLPluralRul
   }
 }
 
-/** Vorlage eines Schlüssels — mit Zahl die passende Mehrzahl-Form, falls die Sprache eine eigene führt. */
-function vorlage(sprache: Sprache, schluessel: TextSchluessel, zahl: number | null): string {
+/** Vorlage eines Schlüssels — mit Zahl die passende Mehrzahl-Form, falls die Sprache eine eigene führt; us = Englisch eines Betriebs in den USA. */
+function vorlage(sprache: Sprache, schluessel: TextSchluessel, zahl: number | null, us = false): string {
   const tabelle = KUNDEN_TEXTE[sprache];
+  const amerikanisch = us && sprache === 'en' ? EN_US : null;
   if (zahl !== null) {
     const form = mehrzahlForm(sprache, zahl);
-    const eigen = form && form !== 'other' ? tabelle[`${schluessel}#${form}`] : undefined;
+    const k = form && form !== 'other' ? (`${schluessel}#${form}` as const) : null;
+    const eigen = k ? (amerikanisch?.[k] ?? tabelle[k]) : undefined;
     if (typeof eigen === 'string') return eigen;
   }
-  return tabelle[schluessel] ?? KUNDEN_TEXTE.de[schluessel];
+  return amerikanisch?.[schluessel] ?? tabelle[schluessel] ?? KUNDEN_TEXTE.de[schluessel];
 }
 
 function fuellen(text: string, werte?: Readonly<Record<string, string | number>>): string {
@@ -346,11 +363,11 @@ function fuellen(text: string, werte?: Readonly<Record<string, string | number>>
 
 /**
  * Text nachschlagen und {{platzhalter}} füllen. Platzhalter ohne Wert bleiben stehen (für Fettdruck in der Seite).
- * Steht eine Zahl in werte.n, gilt deren Mehrzahl-Form („oraz 22 anulowane wpisy“).
+ * Steht eine Zahl in werte.n, gilt deren Mehrzahl-Form („oraz 22 anulowane wpisy“). us: Englisch eines Betriebs in den USA (EN_US).
  */
-export function kundenText(sprache: Sprache, schluessel: TextSchluessel, werte?: Readonly<Record<string, string | number>>): string {
+export function kundenText(sprache: Sprache, schluessel: TextSchluessel, werte?: Readonly<Record<string, string | number>>, us = false): string {
   const n = werte?.n;
-  return fuellen(vorlage(sprache, schluessel, typeof n === 'number' ? n : null), werte);
+  return fuellen(vorlage(sprache, schluessel, typeof n === 'number' ? n : null, us), werte);
 }
 
 /** Text, der NEBEN einer Zahl steht (Kennzahl „22“ + „zlecenia“): Mehrzahl-Form nach dieser Zahl, die Zahl selbst steht nicht im Text. */
@@ -359,8 +376,9 @@ export function kundenTextNebenZahl(
   schluessel: TextSchluessel,
   zahl: number,
   werte?: Readonly<Record<string, string | number>>,
+  us = false,
 ): string {
-  return fuellen(vorlage(sprache, schluessel, zahl), werte);
+  return fuellen(vorlage(sprache, schluessel, zahl, us), werte);
 }
 
 /** Kurzform für eine Seite: const t = texteIn(sprache); t('nachweis.titel'). */

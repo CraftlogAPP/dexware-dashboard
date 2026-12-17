@@ -1,5 +1,5 @@
 {
- "wd.einsatz.amount.liter": "Liters",
+ "wd.einsatz.amount.liter": "Litres",
  "wd.einsatz.backend.timeoutZeitueberschreitung": "timeout",
  "wd.einsatz.context.useeinsatzAusserhalbDesEinsatz": "useEinsatz outside of the job area",
  "wd.einsatz.data.keineVerbindungZumServer": "No connection to the server. Please check your internet connection and try again.",

@@ -289,7 +289,9 @@
     "src/winterdex/geo.ts",
     "src/kunden/nachweisDaten.ts",
     "src/kunden/NachweisSeite.tsx",
-    "src/kunden/AbmeldenSeite.tsx"
+    "src/kunden/AbmeldenSeite.tsx",
+    "src/kunden/kundenTexte.ts",
+    "src/kunden/kundenSprache.ts"
   ],
   "kopien": [
     {
