@@ -336,7 +336,7 @@
  "rahmen.components.PaddleKasse.weiterZurKasse": "Videre til kassen",
  "rahmen.components.PaddleKasse.karteOderPaypalPreise": " Kort eller PayPal, priser inkl. moms.",
  "rahmen.components.PaddleKasse.jederzeitZumLaufzeitendeKuendbar": " Kan når som helst opsiges til udgangen af perioden",
- "rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer": " Sælger og aftalepart ved købet er Paddle.com Market Limited (»Merchant of Record«): Paddle håndterer betalingen, udsteder fakturaen og viser sine købsbetingelser inklusive oplysning om fortrydelsesret i bestillingsvinduet. Abonnementet fornyes automatisk med den valgte periode, indtil du opsiger det – du kan opsige når som helst til udgangen af perioden, via linket i købsbekræftelsen fra Paddle eller her på abonnementssiden. Fortrydelse og refusion følger den lovbestemte fortrydelsesret og Paddles købsbetingelser.",
+ "rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer": " Sælger og aftalepart ved købet er Paddle.com Market Limited (»Merchant of Record«; ved køb fra USA: Paddle.com Inc.; fra Canada: Paddle.com (Canada) Ltd.): Paddle håndterer betalingen, udsteder fakturaen og viser sine købsbetingelser inklusive oplysning om fortrydelsesret i bestillingsvinduet. Abonnementet fornyes automatisk med den valgte periode, indtil du opsiger det – du kan opsige når som helst til udgangen af perioden, via linket i købsbekræftelsen fra Paddle eller her på abonnementssiden. Fortrydelse og refusion følger den lovbestemte fortrydelsesret og Paddles købsbetingelser.",
  "rahmen.components.PaddleKasse.kaufUeberPaddleHaendler": "Køb via Paddle (forhandler).",
  "rahmen.components.PaddleKasse.agb": "Vilkår",
  "rahmen.components.PaddleKasse.widerrufErstattung": "Fortrydelse og refusion",

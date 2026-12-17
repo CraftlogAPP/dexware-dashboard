@@ -3215,6 +3215,17 @@
           " email={email} session={session} onGekauft={onGekauft} land={orgCtx?.org.land ?? null} />"
         ]
       ]
+    },
+    {
+      "datei": "src/components/PaddleKasse.tsx",
+      "grund": "Update 2 U25 (bewusste Änderung auf Deutsch, Wortlaut intl-recht wie AGB/Erstattung): Verkäufer bei Käufen aus den USA Paddle.com Inc., aus Kanada Paddle.com (Canada) Ltd.",
+      "test": "tests/paddle-kasse.test.mjs [5d]",
+      "ersetzen": [
+        [
+          "Paddle.com Market Limited\n        („Merchant of Record“): Paddle wickelt",
+          "Paddle.com Market Limited\n        („Merchant of Record“; bei Käufen aus den USA: Paddle.com Inc.; aus Kanada: Paddle.com (Canada) Ltd.): Paddle wickelt"
+        ]
+      ]
     }
   ]
 }

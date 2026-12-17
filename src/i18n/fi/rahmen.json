@@ -336,7 +336,7 @@
  "rahmen.components.PaddleKasse.weiterZurKasse": "Jatka kassalle",
  "rahmen.components.PaddleKasse.karteOderPaypalPreise": " Kortti tai PayPal, hinnat sisältävät ALV:n",
  "rahmen.components.PaddleKasse.jederzeitZumLaufzeitendeKuendbar": " Irtisanottavissa milloin tahansa jakson loppuun",
- "rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer": " Oston myyjä ja sopimuskumppani on Paddle.com Market Limited (”Merchant of Record”): Paddle hoitaa maksun, laatii laskun ja näyttää tilausikkunassa ostoehtonsa sekä peruuttamisohjeet. Tilaus uusiutuu automaattisesti valitun jakson verran, kunnes irtisanot sen — voit irtisanoa sen milloin tahansa jakson loppuun Paddlen ostovahvistuksen linkistä tai täällä tilaussivulla. Peruuttaminen ja maksun palautus määräytyvät lakisääteisen peruuttamisoikeuden ja Paddlen ostoehtojen mukaan.",
+ "rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer": " Oston myyjä ja sopimuskumppani on Paddle.com Market Limited (”Merchant of Record”; ostoissa Yhdysvalloista: Paddle.com Inc.; Kanadasta: Paddle.com (Canada) Ltd.): Paddle hoitaa maksun, laatii laskun ja näyttää tilausikkunassa ostoehtonsa sekä peruuttamisohjeet. Tilaus uusiutuu automaattisesti valitun jakson verran, kunnes irtisanot sen — voit irtisanoa sen milloin tahansa jakson loppuun Paddlen ostovahvistuksen linkistä tai täällä tilaussivulla. Peruuttaminen ja maksun palautus määräytyvät lakisääteisen peruuttamisoikeuden ja Paddlen ostoehtojen mukaan.",
  "rahmen.components.PaddleKasse.kaufUeberPaddleHaendler": "Osto Paddlen kautta (kauppias).",
  "rahmen.components.PaddleKasse.agb": "Ehdot",
  "rahmen.components.PaddleKasse.widerrufErstattung": "Peruuttaminen & maksun palautus",

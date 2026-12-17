@@ -336,7 +336,7 @@
  "rahmen.components.PaddleKasse.weiterZurKasse": "Fortsätt till kassan",
  "rahmen.components.PaddleKasse.karteOderPaypalPreise": " Kort eller PayPal, priser inkl. moms.",
  "rahmen.components.PaddleKasse.jederzeitZumLaufzeitendeKuendbar": " Kan när som helst sägas upp till periodens slut",
- "rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer": " Säljare och avtalspart för köpet är Paddle.com Market Limited (”Merchant of Record”): Paddle hanterar betalningen, utfärdar fakturan och visar sina köpvillkor inklusive information om ångerrätt i beställningsfönstret. Prenumerationen förnyas automatiskt med den valda perioden tills du säger upp den – du kan säga upp den när som helst till periodens slut, via länken i köpbekräftelsen från Paddle eller här på prenumerationssidan. Ånger och återbetalning följer den lagstadgade ångerrätten och Paddles köpvillkor.",
+ "rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer": " Säljare och avtalspart för köpet är Paddle.com Market Limited (”Merchant of Record”; vid köp från USA: Paddle.com Inc.; från Kanada: Paddle.com (Canada) Ltd.): Paddle hanterar betalningen, utfärdar fakturan och visar sina köpvillkor inklusive information om ångerrätt i beställningsfönstret. Prenumerationen förnyas automatiskt med den valda perioden tills du säger upp den – du kan säga upp den när som helst till periodens slut, via länken i köpbekräftelsen från Paddle eller här på prenumerationssidan. Ånger och återbetalning följer den lagstadgade ångerrätten och Paddles köpvillkor.",
  "rahmen.components.PaddleKasse.kaufUeberPaddleHaendler": "Köp via Paddle (återförsäljare).",
  "rahmen.components.PaddleKasse.agb": "Villkor",
  "rahmen.components.PaddleKasse.widerrufErstattung": "Ånger & återbetalning",

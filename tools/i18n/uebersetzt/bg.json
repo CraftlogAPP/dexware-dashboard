@@ -1170,7 +1170,7 @@
  },
  "rahmen.components.PaddleKasse.kaufbedingungenVonPaddle": {
   "de": "Kaufbedingungen von Paddle ↗",
-  "t": "Условия за покупка на Paddle (на английски) ↗"
+  "t": "Условия за покупка на Paddle (на английски език) ↗"
  },
  "rahmen.components.PaddleKasse.ohneAppStoreZum": {
   "de": "Ohne App-Store — zum Beispiel am iPhone. Der Tarif gilt für dein Konto ",
@@ -1205,8 +1205,8 @@
   "t": " и така за вашата фирма, в браузъра и в приложението."
  },
  "rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer": {
-  "de": " Verkäufer und Vertragspartner für den Kauf ist Paddle.com Market Limited („Merchant of Record“): Paddle wickelt die Zahlung ab, stellt die Rechnung aus und zeigt im Bestellfenster seine Kaufbedingungen samt Widerrufsbelehrung. Das Abo verlängert sich automatisch um die gewählte Laufzeit, bis du kündigst — kündigen kannst du jederzeit zum Ende der Laufzeit, über den Link in der Kaufbestätigung von Paddle oder hier auf der Abo-Seite. Widerruf und Erstattung richten sich nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle.",
-  "t": " Продавач и страна по договора за покупката е Paddle.com Market Limited („Merchant of Record“): Paddle обработва плащането, издава фактурата и показва в прозореца за поръчка своите условия за покупка, включително информация за правото на отказ. Абонаментът се подновява автоматично за избрания срок, докато не го прекратите – можете да го прекратите по всяко време към края на срока чрез линка в потвърждението за покупката от Paddle или тук, на страницата за абонамента. Отказът от договора и възстановяването на суми се уреждат от законовото право на отказ и условията за покупка на Paddle."
+  "de": " Verkäufer und Vertragspartner für den Kauf ist Paddle.com Market Limited („Merchant of Record“; bei Käufen aus den USA: Paddle.com Inc.; aus Kanada: Paddle.com (Canada) Ltd.): Paddle wickelt die Zahlung ab, stellt die Rechnung aus und zeigt im Bestellfenster seine Kaufbedingungen samt Widerrufsbelehrung. Das Abo verlängert sich automatisch um die gewählte Laufzeit, bis du kündigst — kündigen kannst du jederzeit zum Ende der Laufzeit, über den Link in der Kaufbestätigung von Paddle oder hier auf der Abo-Seite. Widerruf und Erstattung richten sich nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle.",
+  "t": " Продавач и страна по договора за покупката е Paddle.com Market Limited („Merchant of Record“; при покупки от САЩ: Paddle.com Inc.; от Канада: Paddle.com (Canada) Ltd.): Paddle обработва плащането, издава фактурата и показва в прозореца за поръчка своите условия за покупка, включително информация за правото на отказ. Абонаментът се подновява автоматично за избрания срок, докато не го прекратите – можете да го прекратите по всяко време към края на срока чрез линка в потвърждението за покупката от Paddle или тук, на страницата за абонамента. Отказът от договора и възстановяването на суми се уреждат от законовото право на отказ и условията за покупка на Paddle."
  },
  "rahmen.components.PaddleKasse.weiterZurKasse": {
   "de": "Weiter zur Kasse",

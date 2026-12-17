@@ -1170,7 +1170,7 @@
  },
  "rahmen.components.PaddleKasse.kaufbedingungenVonPaddle": {
   "de": "Kaufbedingungen von Paddle ↗",
-  "t": "Nákupní podmínky Paddle (anglicky) ↗"
+  "t": "Nákupní podmínky Paddle (v angličtině) ↗"
  },
  "rahmen.components.PaddleKasse.ohneAppStoreZum": {
   "de": "Ohne App-Store — zum Beispiel am iPhone. Der Tarif gilt für dein Konto ",
@@ -1205,8 +1205,8 @@
   "t": " a tím pro vaši firmu, v prohlížeči i v aplikaci."
  },
  "rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer": {
-  "de": " Verkäufer und Vertragspartner für den Kauf ist Paddle.com Market Limited („Merchant of Record“): Paddle wickelt die Zahlung ab, stellt die Rechnung aus und zeigt im Bestellfenster seine Kaufbedingungen samt Widerrufsbelehrung. Das Abo verlängert sich automatisch um die gewählte Laufzeit, bis du kündigst — kündigen kannst du jederzeit zum Ende der Laufzeit, über den Link in der Kaufbestätigung von Paddle oder hier auf der Abo-Seite. Widerruf und Erstattung richten sich nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle.",
-  "t": " Prodejcem a smluvním partnerem nákupu je Paddle.com Market Limited („Merchant of Record“): Paddle zpracovává platbu, vystavuje fakturu a v okně objednávky zobrazuje své nákupní podmínky včetně poučení o odstoupení. Předplatné se automaticky prodlužuje o zvolené období, dokud ho nevypovíte – vypovědět ho můžete kdykoli ke konci období, přes odkaz v potvrzení nákupu od Paddle nebo zde na stránce předplatného. Odstoupení a vrácení peněz se řídí zákonným právem na odstoupení a nákupními podmínkami Paddle."
+  "de": " Verkäufer und Vertragspartner für den Kauf ist Paddle.com Market Limited („Merchant of Record“; bei Käufen aus den USA: Paddle.com Inc.; aus Kanada: Paddle.com (Canada) Ltd.): Paddle wickelt die Zahlung ab, stellt die Rechnung aus und zeigt im Bestellfenster seine Kaufbedingungen samt Widerrufsbelehrung. Das Abo verlängert sich automatisch um die gewählte Laufzeit, bis du kündigst — kündigen kannst du jederzeit zum Ende der Laufzeit, über den Link in der Kaufbestätigung von Paddle oder hier auf der Abo-Seite. Widerruf und Erstattung richten sich nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle.",
+  "t": " Prodejcem a smluvním partnerem nákupu je Paddle.com Market Limited („Merchant of Record“; při nákupech z USA: Paddle.com Inc.; z Kanady: Paddle.com (Canada) Ltd.): Paddle zpracovává platbu, vystavuje fakturu a v okně objednávky zobrazuje své nákupní podmínky včetně poučení o odstoupení. Předplatné se automaticky prodlužuje o zvolené období, dokud ho nevypovíte – vypovědět ho můžete kdykoli ke konci období, přes odkaz v potvrzení nákupu od Paddle nebo zde na stránce předplatného. Odstoupení a vrácení peněz se řídí zákonným právem na odstoupení a nákupními podmínkami Paddle."
  },
  "rahmen.components.PaddleKasse.weiterZurKasse": {
   "de": "Weiter zur Kasse",

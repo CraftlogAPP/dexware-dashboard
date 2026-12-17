@@ -312,10 +312,23 @@ teil('5c Hinweise an der Kasse (Update 2, U24/U26): Landeswährung außerhalb de
   check('Englisch: Paddle-Link ohne Zusatz', W.en[L + 'kaufbedingungenVonPaddle'] === 'Paddle’s terms of purchase ↗', W.en[L + 'kaufbedingungenVonPaddle']);
   const ohne = SPR.filter((s) => s !== 'en' && !/ \([^)]+\) ↗$/.test(W[s][L + 'kaufbedingungenVonPaddle']));
   check('übrige 12 Sprachen: „(auf Englisch)“ hinter dem Paddle-Link, Pfeil bleibt am Ende', ohne.length === 0, ohne);
-  check('… Wortlaut wie die Auftraggeber-Mail (fr „(en anglais)“, cs „(anglicky)“, nb „(på engelsk)“)',
-    W.fr[L + 'kaufbedingungenVonPaddle'].endsWith('(en anglais) ↗') && W.cs[L + 'kaufbedingungenVonPaddle'].endsWith('(anglicky) ↗') && W.nb[L + 'kaufbedingungenVonPaddle'].endsWith('(på engelsk) ↗'));
+  check('… Wortlaut wie intl-recht (englisch-hinweis.json: fr „(en anglais)“, cs „(v angličtině)“, nb „(på engelsk)“)',
+    W.fr[L + 'kaufbedingungenVonPaddle'].endsWith('(en anglais) ↗') && W.cs[L + 'kaufbedingungenVonPaddle'].endsWith('(v angličtině) ↗') && W.nb[L + 'kaufbedingungenVonPaddle'].endsWith('(på engelsk) ↗'));
   check('Paddle-Link zeigt weiter auf die englischen Käuferbedingungen', karte.includes("'https://www.paddle.com/legal/checkout-buyer-terms'"));
   void J;
+}
+
+teil('5d Verkäufer USA/Kanada (Update 2, U25; Wortlaut intl-recht wie AGB/Erstattung — auf Deutsch bewusst geändert)');
+{
+  const karte = lies('src/components/PaddleKasse.tsx').replace(/\s+/g, ' ');
+  check('Deutsch: „Paddle.com Market Limited („Merchant of Record“; bei Käufen aus den USA: Paddle.com Inc.; aus Kanada: Paddle.com (Canada) Ltd.)“',
+    karte.includes('Paddle.com Market Limited („Merchant of Record“; bei Käufen aus den USA: Paddle.com Inc.; aus Kanada: Paddle.com (Canada) Ltd.): Paddle wickelt die Zahlung ab'));
+  const K5 = 'rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer';
+  const ohne = ['en', 'fr', 'it', 'nl', 'pl', 'cs', 'hu', 'ro', 'bg', 'fi', 'sv', 'nb', 'da'].filter((s) => {
+    const v = JSON.parse(lies(`src/i18n/${s}/rahmen.json`))[K5];
+    return !(v.includes('Paddle.com Market Limited (') && v.includes('Paddle.com Inc.') && v.includes('Paddle.com (Canada) Ltd.)') && /Merchant of Record/.test(v));
+  });
+  check('alle 13 Sprachen: Market Limited, dazu Paddle.com Inc. (USA) und Paddle.com (Canada) Ltd. (Kanada)', ohne.length === 0, ohne);
 }
 
 teil('6 warteAufPro(): nach dem Kauf auf die Pro-Prüfung warten');
