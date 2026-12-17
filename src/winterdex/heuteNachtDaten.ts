@@ -1052,10 +1052,17 @@ export function fussZeile(
   return [`Vorhersage, ${stand}`, quelle, 'ohne Gewähr'].filter(Boolean).join(' · ');
 }
 
-/** Amtliche Warnungen nicht angebunden (G7: nur Österreich) */
+/**
+ * Hinweis in der Fußzeile, wenn der Server keine Liste amtlicher Warnungen schickt (amtlich null = keine Zelle in Österreich;
+ * die Liste gibt es nur mit GeoSphere Austria, G7). Deutschland (DW1, seit 10.12.2026): die Warnungen des Deutschen
+ * Wetterdienstes rechnet der Wetter-Lauf für die deutschen Zellen ein — Ampel mindestens in der Farbe der Warnung, Lage-Satz
+ * „Amtlich: … (Deutscher Wetterdienst)“, Glätte-Frühwarnung; nur die eigene Mitteilung „Amtliche Warnung“ gibt es allein in
+ * Österreich. Schweiz und andere Länder: nicht angebunden.
+ */
 export function amtlichHinweis(d: HeuteNacht, land: string | null | undefined): string | null {
   if (d.amtlich !== null || d.gebiet.zellen === 0) return null;
-  const wo = land === 'DE' ? 'für Deutschland' : land === 'CH' ? 'für die Schweiz' : 'für diesen Standort';
+  if (land === 'DE') return 'Amtliche Warnungen des Deutschen Wetterdienstes sind eingerechnet.';
+  const wo = land === 'CH' ? 'für die Schweiz' : 'für diesen Standort';
   return `Amtliche Warnungen ${wo}: nicht angebunden.`;
 }
 

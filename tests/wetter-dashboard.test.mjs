@@ -390,8 +390,15 @@ console.log('\n[5] Betroffen, Fußzeile, amtlich');
   check('amtlich: „Amtlich: Gelbe Glatteiswarnung bis Do 09:00 – Musterhausen (GeoSphere Austria)“ (Stufe als Wort)', HN.amtlichZeile(gl, TZ) === 'Amtlich: Gelbe Glatteiswarnung bis Do 09:00 – Musterhausen (GeoSphere Austria)', HN.amtlichZeile(gl, TZ));
   check('Lage-Satz der Probe nennt die Glatteiswarnung schon (Karte zeigt sie dann nicht doppelt)', d.lage.satz.includes(HN.amtlichArt(gl)));
   const de = HN.heuteNachtLesen(DEMO.HN_PROBE_DE);
-  check('Deutschland: amtlich null → „Amtliche Warnungen für Deutschland: nicht angebunden.“, Quelle Open-Meteo',
-    de.amtlich === null && HN.amtlichHinweis(de, 'DE') === 'Amtliche Warnungen für Deutschland: nicht angebunden.' && /Wetterdaten: Open-Meteo\.com/.test(HN.fussZeile(de, ABEND, TZ)));
+  // DW1 (Worker seit 10.12.2026): DWD-Warnungen stecken in Ampel, Lage-Satz und Frühwarnung der deutschen Zellen — kein
+  // „nicht angebunden“ mehr für Deutschland (17.12.2026); Schweiz und andere Länder wie bisher
+  check('Deutschland: amtlich null → „Amtliche Warnungen des Deutschen Wetterdienstes sind eingerechnet.“, Quelle Open-Meteo',
+    de.amtlich === null && HN.amtlichHinweis(de, 'DE') === 'Amtliche Warnungen des Deutschen Wetterdienstes sind eingerechnet.' && /Wetterdaten: Open-Meteo\.com/.test(HN.fussZeile(de, ABEND, TZ)));
+  check('Deutschland: nirgends mehr „nicht angebunden“ (Hinweis und Quelle der Funktion)',
+    !/nicht angebunden/.test(HN.amtlichHinweis(de, 'DE')) && !/für Deutschland/.test(lies('src/winterdex/heuteNachtDaten.ts')));
+  check('Schweiz / anderes Land / ohne Land: „nicht angebunden“ wie bisher',
+    HN.amtlichHinweis(de, 'CH') === 'Amtliche Warnungen für die Schweiz: nicht angebunden.' && HN.amtlichHinweis(de, 'IT') === 'Amtliche Warnungen für diesen Standort: nicht angebunden.' && HN.amtlichHinweis(de, null) === 'Amtliche Warnungen für diesen Standort: nicht angebunden.');
+  check('ohne Zellen: kein Hinweis (auch Deutschland)', HN.amtlichHinweis({ ...de, gebiet: { ...de.gebiet, zellen: 0 } }, 'DE') === null);
   check('Österreich: kein Hinweis', HN.amtlichHinweis(d, 'AT') === null);
   check('Zustand: Probe = karte; ohne Werte = neu; ohne Zellen = ohne_standort',
     HN.hnZustand(d) === 'karte' && HN.hnZustand({ ...d, stand_at: null, stunden: d.stunden.map((s) => ({ ...s, ampel: null, t: null })) }) === 'neu' && HN.hnZustand({ ...d, gebiet: { ...d.gebiet, zellen: 0 } }) === 'ohne_standort');
