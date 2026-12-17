@@ -2308,6 +2308,21 @@
           "/**\n * Hinweis in der Fußzeile, wenn der Server keine Liste amtlicher Warnungen schickt (amtlich null = keine Zelle in Österreich;\n * die Liste gibt es nur mit GeoSphere Austria, G7). Deutschland (DW1, seit 10.12.2026): die Warnungen des Deutschen\n * Wetterdienstes rechnet der Wetter-Lauf für die deutschen Zellen ein — Ampel mindestens in der Farbe der Warnung, Lage-Satz\n * „Amtlich: … (Deutscher Wetterdienst)“, Glätte-Frühwarnung; nur die eigene Mitteilung „Amtliche Warnung“ gibt es allein in\n * Österreich. Schweiz und andere Länder: nicht angebunden.\n */\nexport function amtlichHinweis(d: HeuteNacht, land: string | null | undefined): string | null {\n  if (d.amtlich !== null || d.gebiet.zellen === 0) return null;\n  if (land === 'DE') return 'Amtliche Warnungen des Deutschen Wetterdienstes sind eingerechnet.';\n  const wo = land === 'CH' ? 'für die Schweiz' : 'für diesen Standort';\n  return `Amtliche Warnungen ${wo}: nicht angebunden.`;\n}"
         ]
       ]
+    },
+    {
+      "datei": "src/objektdex/jahresnachweisPdf.ts",
+      "grund": "Ganzjahres-Nachweis, Teil Winterdienst: Rechtlicher Rahmen wie die WinterDex-Nachweise über rechtsBasis (17.12.2026) — vorher LEGAL_BASIS[land] ?? LEGAL_BASIS.DE, also für einen Betrieb in LI oder außerhalb DE/AT/CH das deutsche Recht (§ 823 BGB); jetzt Recherche-Text bzw. neutraler Satz. DE/AT/CH auf Deutsch unverändert (LEGAL_BASIS)",
+      "test": "tests/i18n-ausland.test.mjs [Recht]",
+      "ersetzen": [
+        [
+          "import { LEGAL_BASIS, type OperationWithPhotos } from '../winterdex/types';\n",
+          "import { rechtsBasis, type OperationWithPhotos } from '../winterdex/types';\n"
+        ],
+        [
+          "  <div class=\"legal\">${esc(LEGAL_BASIS[wd.betrieb.land] ?? LEGAL_BASIS.DE)}</div>\n",
+          "  <div class=\"legal\">${esc(rechtsBasis(wd.betrieb.land, null))}</div>\n"
+        ]
+      ]
     }
   ]
 }

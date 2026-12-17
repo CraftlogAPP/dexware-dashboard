@@ -291,7 +291,8 @@
     "src/kunden/NachweisSeite.tsx",
     "src/kunden/AbmeldenSeite.tsx",
     "src/kunden/kundenTexte.ts",
-    "src/kunden/kundenSprache.ts"
+    "src/kunden/kundenSprache.ts",
+    "src/objektdex/jahresnachweisPdf.ts"
   ],
   "kopien": [
     {

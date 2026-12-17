@@ -114,6 +114,11 @@ const RL = await web('src/winterdex/appRecht/lib/rechtLaender.ts');
   const quelle = ['report.ts', 'routeReport.ts', 'schadenfallAkte.ts', 'winterdienstPlan.ts'].map((f) => lies(`src/winterdex/${f}`)).join('\n');
   check('alle Nachweise nehmen rechtsBasis (kein LEGAL_BASIS[org.land] mehr, das außerhalb DE/AT/CH abstürzt)', !/LEGAL_BASIS\[/.test(quelle) && (quelle.match(/rechtsBasis\(/g) ?? []).length === 5);
   check('WinterdexArea lädt die Rechtstexte für den Betrieb vor', /rechtBetrieb\(org\)/.test(lies('src/winterdex/WinterdexArea.tsx')));
+  // Ganzjahres-Nachweis (ObjektDex), Teil Winterdienst: derselbe Rahmen — nie LEGAL_BASIS[land] ?? DE (deutsches Recht für LI & Co.)
+  const jn = lies('src/objektdex/jahresnachweisPdf.ts');
+  check('Ganzjahres-Nachweis: Winterdienst-Teil mit rechtsBasis(wd.betrieb.land, null), kein LEGAL_BASIS mehr', !/LEGAL_BASIS/.test(jn) && /<div class="legal">\$\{esc\(rechtsBasis\(wd\.betrieb\.land, null\)\)\}<\/div>/.test(jn));
+  check('… damit: Liechtenstein nie deutsches Recht (§ 823 BGB), DE/AT/CH auf Deutsch wie bisher', !T.rechtsBasis('LI', null).includes('823') && T.rechtsBasis('LI', null) !== T.LEGAL_BASIS.DE &&
+    T.rechtsBasis('DE', null) === T.LEGAL_BASIS.DE && T.rechtsBasis('AT', null) === T.LEGAL_BASIS.AT && T.rechtsBasis('CH', null) === T.LEGAL_BASIS.CH, T.rechtsBasis('LI', null));
 }
 
 // ---------------------------------------------------------------------------------------------------------------- [Zone]
