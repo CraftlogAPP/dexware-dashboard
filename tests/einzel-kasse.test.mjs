@@ -402,7 +402,8 @@ check('Prüf-Paket-Kaufweg prüft Einzel-Käufe der Prüf-Apps im Projekt winter
   check('Laufzettel/Wechselzeit: öffentlicher RevenueCat-Schlüssel der App eingetragen (sonst wäre ein Play-Abo nicht prüfbar → nie Kasse)',
     /^goog_/.test(R.getApp('pinndex')?.revenueCat ?? '') && /^goog_/.test(R.getApp('wechselzeit')?.revenueCat ?? ''));
 }
-check('Kein Laufzeit-Import außer registry/paddleKasse in lib/einzelKasse.ts', (lies('src/lib/einzelKasse.ts').match(/^import (?!type)[^\n]*$/gm) ?? []).every((z) => /registry'|paddleKasse'/.test(z)));
+// dexwareRecht (Update 2, U8): Adressen der Rechtstexte in der Sprache der Seite — reine Funktionen, kein Netz
+check('Kein Laufzeit-Import außer registry/paddleKasse/dexwareRecht in lib/einzelKasse.ts', (lies('src/lib/einzelKasse.ts').match(/^import (?!type)[^\n]*$/gm) ?? []).every((z) => /registry'|paddleKasse'|dexwareRecht'/.test(z)));
 
 // ============================================================================ [10] Abgleich Server (optional)
 teil('10 Abgleich mit dem Suite-Server (optional, Arbeitskopie dexware-suite)');

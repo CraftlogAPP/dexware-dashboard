@@ -535,7 +535,8 @@ console.log('\n[Kopf] Wege in die Dexware-Übersicht (Prüf-Paket, Apps nur auf 
   check('Anmeldung: Fuß Impressum/Datenschutz/AGB in anderer Sprache = Rechtstexte der WinterDex-Seite (Deutsch, andere Apps: undefined)',
     LS.includes('seiten={fussRecht(app.landingUrl)} />') && /landingUrl === RECHT_WEB && !rechtDeutsch\(sprache\(\)\)\s*\? \{ impressum: rechtsUrl\('impressum', sprache\(\)\), datenschutz: rechtsUrl\('datenschutz', sprache\(\)\), agb: rechtsUrl\('agb', sprache\(\)\) \}\s*: undefined;/.test(LS));
   const LL = lies('src/components/LegalLinks.tsx');
-  check('LegalLinks: ohne seiten genau wie bisher (${base}/<seite>.html)', ['impressum', 'datenschutz', 'agb'].every((s) => LL.includes(`<a href={seiten?.${s} ?? \`\${base}/${s}.html\`}`)));
+  // Update 2 (U8): ohne base die dexware.app-Seite in der Sprache der Seite (lib/dexwareRecht.ts; Deutsch: genau wie bisher)
+  check('LegalLinks: ohne seiten wie bisher (${base}/<seite>.html), ohne base dexwareRechtUrl (Deutsch = dexware.app/<seite>.html)', ['impressum', 'datenschutz', 'agb'].every((s) => LL.includes(`<a href={seiten?.${s} ?? (base ? \`\${base}/${s}.html\` : dexwareRechtUrl('${s}'))}`)));
   // Kunden-Seite: Marken-Link „Nachweis erstellt mit WinterDex“
   const UTM = '?utm_source=kunden-link&utm_medium=nachweis&utm_campaign=auftraggeber';
   check('Kunden-Seite Deutsch (de, de-AT, ohne Sprache): WINTERDEX_LINK wie bisher',

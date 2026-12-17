@@ -355,7 +355,11 @@ check('Kasse nur nach klarer Server-Antwort zum Pro des Betriebs (nicht während
 check('lebt wird beim (Wieder-)Einhängen auf true gesetzt (StrictMode im Dev-Server: Danke-Ansicht bleibt nicht hängen)',
   /useEffect\(\(\) => \{\s*lebt\.current = true;/.test(abo));
 check('Karte nennt Paddle als Händler (Merchant of Record) und die Verlängerung', /Kauf über Paddle \(Händler\)/.test(karte) && /Merchant of Record/.test(karte) && /verlängert sich automatisch/.test(karte));
-check('Links: AGB, Widerruf & Erstattung, Datenschutz, Kaufbedingungen von Paddle', ['dexware.app/agb.html', 'dexware.app/erstattung.html', 'dexware.app/datenschutz.html', 'paddle.com/legal/checkout-buyer-terms'].every((u) => karte.includes(u)));
+// Update 2 (U8): die dexware.app-Links kommen aus lib/dexwareRecht.ts (auf Deutsch genau dieselben Adressen wie bisher)
+const DR = await import(pathToFileURL(path.join(root, 'src/lib/dexwareRecht.ts')).href);
+check('Links: AGB, Widerruf & Erstattung, Datenschutz (dexwareRecht(), Deutsch: dexware.app/…), Kaufbedingungen von Paddle',
+  /recht = dexwareRecht\(\),/.test(karte) && ['https://dexware.app/agb.html', 'https://dexware.app/erstattung.html', 'https://dexware.app/datenschutz.html'].every((u) => Object.values(DR.dexwareRecht('de')).includes(u)) &&
+    karte.includes('paddle.com/legal/checkout-buyer-terms'));
 // Seit 27.11.2026 keine freiwillige „14 Tage Geld zurück“-Zusage mehr (Alex, 26.11.): nur gesetzliches Widerrufsrecht,
 // Belehrung/Zustimmung und Erstattung über Paddle; kein Verzicht-Häkchen auf unserer Seite (das holt Paddle im Fenster ein).
 check('Widerruf/Erstattung nach Gesetz und Paddle, kein Verzicht-Häkchen auf unserer Seite',

@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom';
 import { CheckCircle2, CreditCard, Loader2, Smartphone } from 'lucide-react';
 import type { WebPlan } from '../apps/registry';
+import { dexwareRecht } from '../lib/dexwareRecht';
 import {
   kasseEinrichten,
   kassePakete,
@@ -54,11 +55,6 @@ export interface KasseRecht {
   datenschutz: string;
   erstattung: string;
 }
-const RECHT_DEXWARE: KasseRecht = {
-  agb: 'https://dexware.app/agb.html',
-  datenschutz: 'https://dexware.app/datenschutz.html',
-  erstattung: 'https://dexware.app/erstattung.html',
-};
 
 export function PaddleKasse({
   appName,
@@ -78,7 +74,7 @@ export function PaddleKasse({
   okText,
   gruppen,
   berechtigungFuer,
-  recht = RECHT_DEXWARE,
+  recht = dexwareRecht(),
   land = null,
 }: {
   appName: string;

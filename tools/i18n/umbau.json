@@ -506,6 +506,11 @@
       "datei": "src/lib/masse.ts",
       "grund": "Maße der USA (°F, in, mph, ft, mi — Update 2, U7, wie die App i18n/format.ts): rechnet nur um, wenn usMasse() (amerikanisches Englisch, nie Deutsch); nur über Handänderungen erreichbar, auf Deutsch geben alle Wert-Funktionen den Wert unverändert zurück",
       "pruefung": "tests/i18n-masse.test.mjs [1]–[4]"
+    },
+    {
+      "datei": "src/lib/dexwareRecht.ts",
+      "grund": "Rechtstexte von dexware.app in der Sprache der Seite (Update 2, U8; Sprachfassungen von intl-recht unter dexware.app/<sprache>/): Deutsch/ohne Sprache → genau die bisherigen Adressen dexware.app/<seite>.html, sonst /<sprache>/, no/nn → nb, Rückfall /en/; nur über Handänderungen erreichbar (Kasse, Abo-Seite, WebBuy, LegalLinks, einzelKasse)",
+      "pruefung": "tests/dexware-recht.test.mjs [1]–[3]"
     }
   ]
 }

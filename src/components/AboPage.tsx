@@ -24,6 +24,7 @@ import { KaufDanke, PaddleKasse, type GekauftInfo } from './PaddleKasse';
 import { betriebOhneProKlar, darfKaufen, kasseKonfig, warteAufPro, type KasseKonfig } from '../lib/paddleKasse';
 import { pruefpaketKonfig } from '../lib/pruefpaket';
 import { einzelKasseFuer, einzelKonfig, kuendigenUrl, stufenName } from '../lib/einzelKasse';
+import { dexwareRechtUrl } from '../lib/dexwareRecht';
 import { ladeEinzelServer, ladeEinzelWebKauf } from '../lib/einzelKasseStand';
 import { EinzelKasse, EinzelWebHinweis } from './EinzelKaufweg';
 import { AUSSEN_ABO_APPS, aussenKonfig, ladeAussenStand } from '../lib/aussenPaket';
@@ -414,9 +415,9 @@ function AboContent({
                 {' · '}
               </>
             )}
-            <a href="https://dexware.app/erstattung.html" target="_blank" rel="noreferrer">{$t('rahmen.components.AboPage.widerrufErstattung')}</a>
+            <a href={dexwareRechtUrl('erstattung')} target="_blank" rel="noreferrer">{$t('rahmen.components.AboPage.widerrufErstattung')}</a>
             {' · '}
-            <a href="https://dexware.app/agb.html" target="_blank" rel="noreferrer">{$t('rahmen.components.AboPage.agb')}</a>
+            <a href={dexwareRechtUrl('agb')} target="_blank" rel="noreferrer">{$t('rahmen.components.AboPage.agb')}</a>
           </p>
         </div>
       ) : verwalten === 'neutral' ? (
@@ -437,9 +438,9 @@ function AboContent({
           </div>
           <p className="muted small" style={{ marginBottom: 0, marginTop: 10 }}>
             {$tj('rahmen.components.AboPage.nachEinerKuendigungBleibt2', { w: ' ' })}
-            <a href="https://dexware.app/erstattung.html" target="_blank" rel="noreferrer">{$t('rahmen.components.AboPage.widerrufErstattung')}</a>
+            <a href={dexwareRechtUrl('erstattung')} target="_blank" rel="noreferrer">{$t('rahmen.components.AboPage.widerrufErstattung')}</a>
             {' · '}
-            <a href="https://dexware.app/agb.html" target="_blank" rel="noreferrer">{$t('rahmen.components.AboPage.agb')}</a>
+            <a href={dexwareRechtUrl('agb')} target="_blank" rel="noreferrer">{$t('rahmen.components.AboPage.agb')}</a>
           </p>
         </div>
       ) : (

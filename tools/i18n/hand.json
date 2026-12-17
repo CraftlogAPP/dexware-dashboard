@@ -3226,6 +3226,111 @@
           "Paddle.com Market Limited\n        („Merchant of Record“; bei Käufen aus den USA: Paddle.com Inc.; aus Kanada: Paddle.com (Canada) Ltd.): Paddle wickelt"
         ]
       ]
+    },
+    {
+      "datei": "src/components/PaddleKasse.tsx",
+      "grund": "Update 2 U8: Links auf die Rechtstexte von dexware.app (AGB, Datenschutz, Impressum, Widerruf & Erstattung, Verträge kündigen, Vertrag widerrufen) in der Sprache der Seite über lib/dexwareRecht.ts — Deutsch/ohne Sprache genau die bisherigen Adressen (dexware.app/<seite>.html), sonst dexware.app/<sprache>/, Rückfall /en/; außerhalb von WinterDex ist die Seite immer deutsch",
+      "test": "tests/dexware-recht.test.mjs [2]",
+      "ersetzen": [
+        [
+          "import type { WebPlan } from '../apps/registry';\n",
+          "import type { WebPlan } from '../apps/registry';\nimport { dexwareRecht } from '../lib/dexwareRecht';\n"
+        ],
+        [
+          "const RECHT_DEXWARE: KasseRecht = {\n  agb: 'https://dexware.app/agb.html',\n  datenschutz: 'https://dexware.app/datenschutz.html',\n  erstattung: 'https://dexware.app/erstattung.html',\n};\n",
+          ""
+        ],
+        [
+          "  recht = RECHT_DEXWARE,\n",
+          "  recht = dexwareRecht(),\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/components/AboPage.tsx",
+      "grund": "Update 2 U8: Links auf die Rechtstexte von dexware.app (AGB, Datenschutz, Impressum, Widerruf & Erstattung, Verträge kündigen, Vertrag widerrufen) in der Sprache der Seite über lib/dexwareRecht.ts — Deutsch/ohne Sprache genau die bisherigen Adressen (dexware.app/<seite>.html), sonst dexware.app/<sprache>/, Rückfall /en/; außerhalb von WinterDex ist die Seite immer deutsch",
+      "test": "tests/dexware-recht.test.mjs [2]",
+      "ersetzen": [
+        [
+          "import { einzelKasseFuer, einzelKonfig, kuendigenUrl, stufenName } from '../lib/einzelKasse';\n",
+          "import { einzelKasseFuer, einzelKonfig, kuendigenUrl, stufenName } from '../lib/einzelKasse';\nimport { dexwareRechtUrl } from '../lib/dexwareRecht';\n"
+        ],
+        [
+          "href=\"https://dexware.app/erstattung.html\"",
+          "href={dexwareRechtUrl('erstattung')}",
+          2
+        ],
+        [
+          "href=\"https://dexware.app/agb.html\"",
+          "href={dexwareRechtUrl('agb')}",
+          2
+        ]
+      ]
+    },
+    {
+      "datei": "src/components/WebBuy.tsx",
+      "grund": "Update 2 U8: Links auf die Rechtstexte von dexware.app (AGB, Datenschutz, Impressum, Widerruf & Erstattung, Verträge kündigen, Vertrag widerrufen) in der Sprache der Seite über lib/dexwareRecht.ts — Deutsch/ohne Sprache genau die bisherigen Adressen (dexware.app/<seite>.html), sonst dexware.app/<sprache>/, Rückfall /en/; außerhalb von WinterDex ist die Seite immer deutsch",
+      "test": "tests/dexware-recht.test.mjs [2]",
+      "ersetzen": [
+        [
+          "import { webCheckoutUrl } from '../lib/abo';\n",
+          "import { webCheckoutUrl } from '../lib/abo';\nimport { dexwareRechtUrl } from '../lib/dexwareRecht';\n"
+        ],
+        [
+          "href=\"https://dexware.app/erstattung.html\"",
+          "href={dexwareRechtUrl('erstattung')}"
+        ],
+        [
+          "href=\"https://dexware.app/agb.html\"",
+          "href={dexwareRechtUrl('agb')}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/components/LegalLinks.tsx",
+      "grund": "Update 2 U8: Links auf die Rechtstexte von dexware.app (AGB, Datenschutz, Impressum, Widerruf & Erstattung, Verträge kündigen, Vertrag widerrufen) in der Sprache der Seite über lib/dexwareRecht.ts — Deutsch/ohne Sprache genau die bisherigen Adressen (dexware.app/<seite>.html), sonst dexware.app/<sprache>/, Rückfall /en/; außerhalb von WinterDex ist die Seite immer deutsch",
+      "test": "tests/dexware-recht.test.mjs [2]",
+      "ersetzen": [
+        [
+          "export function LegalLinks({",
+          "import { dexwareRechtUrl } from '../lib/dexwareRecht';\n\nexport function LegalLinks({"
+        ],
+        [
+          "  base = 'https://dexware.app',\n",
+          "  base,\n"
+        ],
+        [
+          "seiten?.impressum ?? `${base}/impressum.html`",
+          "seiten?.impressum ?? (base ? `${base}/impressum.html` : dexwareRechtUrl('impressum'))"
+        ],
+        [
+          "seiten?.datenschutz ?? `${base}/datenschutz.html`",
+          "seiten?.datenschutz ?? (base ? `${base}/datenschutz.html` : dexwareRechtUrl('datenschutz'))"
+        ],
+        [
+          "seiten?.agb ?? `${base}/agb.html`",
+          "seiten?.agb ?? (base ? `${base}/agb.html` : dexwareRechtUrl('agb'))"
+        ]
+      ]
+    },
+    {
+      "datei": "src/lib/einzelKasse.ts",
+      "grund": "Update 2 U8: Links auf die Rechtstexte von dexware.app (AGB, Datenschutz, Impressum, Widerruf & Erstattung, Verträge kündigen, Vertrag widerrufen) in der Sprache der Seite über lib/dexwareRecht.ts — Deutsch/ohne Sprache genau die bisherigen Adressen (dexware.app/<seite>.html), sonst dexware.app/<sprache>/, Rückfall /en/; außerhalb von WinterDex ist die Seite immer deutsch",
+      "test": "tests/dexware-recht.test.mjs [2]",
+      "ersetzen": [
+        [
+          "import { kasseKonfig, type KasseKonfig, type PaddleKasseEinstellung } from './paddleKasse';\n",
+          "import { kasseKonfig, type KasseKonfig, type PaddleKasseEinstellung } from './paddleKasse';\nimport { dexwareRechtUrl } from './dexwareRecht';\n"
+        ],
+        [
+          ": `${ZENTRAL_KUENDIGEN}?app=${kuerzel}`;",
+          ": dexwareRechtUrl('kuendigen', `?app=${kuerzel}`);"
+        ],
+        [
+          "return kuerzel ? `${ZENTRAL_WIDERRUFEN}?app=${kuerzel}` : undefined;",
+          "return kuerzel ? dexwareRechtUrl('widerrufen', `?app=${kuerzel}`) : undefined;"
+        ]
+      ]
     }
   ]
 }

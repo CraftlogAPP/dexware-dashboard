@@ -29,6 +29,7 @@
 // Laufzeit-Imports nur registry.ts und paddleKasse.ts (beide ohne weitere): tests/einzel-kasse.test.mjs lädt die Datei direkt.
 import { APPS, type WebPlan } from '../apps/registry';
 import { kasseKonfig, type KasseKonfig, type PaddleKasseEinstellung } from './paddleKasse';
+import { dexwareRechtUrl } from './dexwareRecht';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
@@ -221,13 +222,13 @@ function browserKuerzel(appId: string): string | undefined {
 export function kuendigenUrl(app: { id: string; landingUrl: string }): string | undefined {
   const kuerzel = browserKuerzel(app.id);
   if (!kuerzel) return undefined;
-  return KUENDIGUNG_SEITE.includes(app.id) ? `${app.landingUrl}/kuendigen.html` : `${ZENTRAL_KUENDIGEN}?app=${kuerzel}`;
+  return KUENDIGUNG_SEITE.includes(app.id) ? `${app.landingUrl}/kuendigen.html` : dexwareRechtUrl('kuendigen', `?app=${kuerzel}`);
 }
 
 /** Ziel des Links „Vertrag widerrufen“ (zentrale Seite, App vorgewählt) — nur mit Kauf im Browser, sonst undefined */
 export function widerrufenUrl(app: { id: string }): string | undefined {
   const kuerzel = browserKuerzel(app.id);
-  return kuerzel ? `${ZENTRAL_WIDERRUFEN}?app=${kuerzel}` : undefined;
+  return kuerzel ? dexwareRechtUrl('widerrufen', `?app=${kuerzel}`) : undefined;
 }
 
 /** RevenueCat-Berechtigung einer Stufe im Projekt winterdex */

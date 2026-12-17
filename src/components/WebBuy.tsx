@@ -5,6 +5,7 @@
 import { CreditCard, Smartphone } from 'lucide-react';
 import type { WebOffer } from '../apps/registry';
 import { webCheckoutUrl } from '../lib/abo';
+import { dexwareRechtUrl } from '../lib/dexwareRecht';
 import { $t, $tj } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
@@ -86,9 +87,9 @@ export function WebBuy({ groups, dexId, email }: { groups: WebBuyGroup[]; dexId:
       </ul>
       <p className="muted small" style={{ marginBottom: 0 }}>
         {$tj('rahmen.components.WebBuy.verkaeuferUndZahlungsabwicklungP', { w: ' ' })}
-        {anyLive && <>{$t('rahmen.components.WebBuy.nachDemKaufDiese')}</>}<a href="https://dexware.app/erstattung.html" target="_blank" rel="noreferrer">{$t('rahmen.components.WebBuy.widerrufErstattung')}</a>
+        {anyLive && <>{$t('rahmen.components.WebBuy.nachDemKaufDiese')}</>}<a href={dexwareRechtUrl('erstattung')} target="_blank" rel="noreferrer">{$t('rahmen.components.WebBuy.widerrufErstattung')}</a>
         {' · '}
-        <a href="https://dexware.app/agb.html" target="_blank" rel="noreferrer">{$t('rahmen.components.WebBuy.agb')}</a>
+        <a href={dexwareRechtUrl('agb')} target="_blank" rel="noreferrer">{$t('rahmen.components.WebBuy.agb')}</a>
       </p>
     </div>
   );
