@@ -192,6 +192,18 @@
         "Reif/Glätte"
       ],
       "_warum": "Volltext 17.12.: Zustand „Reif/Glätte“ (Schrägstrich — Erkennung sah kein Wort)"
+    },
+    "src/winterdex/wetterBeleg.ts": {
+      "uebersetzen": [
+        "15-Min.-Analyse"
+      ],
+      "_warum": "Stand master 16.12. (DWD-Radar): die Art des Bands steht als eigener Wert im Platzhalter — „15-Min.-Analyse“ stand sonst in allen Sprachen deutsch („DWD-Radar“ bleibt wie die Herkunft in der Akte)"
+    },
+    "src/winterdex/schadenfallAkte.ts": {
+      "uebersetzen": [
+        "ca. {{x}}"
+      ],
+      "_warum": "Stand master 16.12. (DWD-Radar-Phasen): gerundete Uhrzeit mit „ca.“ vor dem Platzhalter — stand sonst in allen Sprachen deutsch"
     }
   }
 }

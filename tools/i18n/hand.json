@@ -1591,6 +1591,21 @@
           "    const city = oneLine(get('city'));\n    const words = ` ${vergleichsForm(base)} `;\n    const known = (part: string) => !!part && words.includes(` ${vergleichsForm(part)} `);\n    // Bundesstaat/Provinz (nur außerhalb DE/AT/CH), wenn er nicht schon in der Adresse steht\n    const staatWert = staatIdx >= 0 ? oneLine(cells[staatIdx] ?? '') : '';\n    const staat = staatWert && !known(staatWert) ? staatWert : '';\n    const zipCity = ortZeile(land, zip, city, staat);\n    // PLZ und Ort getrennt prüfen: in „Gnas 52“ steht der Ort schon, die PLZ fehlt aber → „Gnas 52, 8342 Gnas“\n    const extra = zip && !known(zip) ? zipCity : city && !known(city) ? ortZeile(land, '', city, staat) : '';\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/wetterGuide.ts",
+      "grund": "Quellenliste für Betriebe in Deutschland (aus master 16.12.): beim Modul-Laden festgehaltene Liste würde nach einem Sprachwechsel die alte Sprache zeigen — jetzt je Aufruf aus QUELLEN; deutscher Wortlaut und Reihenfolge gleich",
+      "test": "tests/i18n-hand.test.mjs [QuellenDE]",
+      "ersetzen": [
+        [
+          "const QUELLEN_DE: readonly string[] = [QUELLEN[1], QUELLEN[2], GEOSPHERE_DE, QUELLEN[3], QUELLEN[4], QUELLEN[5]];",
+          "/** erst beim Aufruf zusammengestellt — die Liste folgt so dem Sprachwechsel (QUELLEN/GEOSPHERE_DE werden je Sprache neu gesetzt) */\nconst quellenDe = (): readonly string[] => [QUELLEN[1], QUELLEN[2], GEOSPHERE_DE, QUELLEN[3], QUELLEN[4], QUELLEN[5]];"
+        ],
+        [
+          "  return land === 'DE' ? QUELLEN_DE : QUELLEN;",
+          "  return land === 'DE' ? quellenDe() : QUELLEN;"
+        ]
+      ]
     }
   ]
 }

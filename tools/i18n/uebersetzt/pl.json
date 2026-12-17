@@ -5182,6 +5182,10 @@
   "de": "Mit PLZ und Ort (z. B. „Hauptplatz 1, 8200 Gleisdorf“) wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Glätte-Frühwarnung und GPS-Abstand.",
   "t": "Z kodem pocztowym i miejscowością (np. „Hauptplatz 1, 8200 Gleisdorf”) przy zapisie zostanie z tego ustalona lokalizacja (przez OpenStreetMap) – na potrzeby wczesnego ostrzeżenia przed śliskością i odległości GPS."
  },
+ "wd.dialogs.mitPlzUndOrt2": {
+  "de": "Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.",
+  "t": "Z kodem pocztowym i miejscowością w adresie przy zapisie zostanie z tego ustalona lokalizacja (przez OpenStreetMap) – na potrzeby mapy i odległości GPS."
+ },
  "wd.dialogs.pflichtzeitenMoFr": {
   "de": "Pflichtzeiten Mo–Fr",
   "t": "Godziny obowiązkowe pon.–pt."
@@ -8037,6 +8041,10 @@
   "de": "Standort aus der Adresse bestimmen (für Glätte-Frühwarnung und GPS-Abstand)",
   "t": "Ustal lokalizację z adresu (do wczesnego ostrzeżenia przed śliskością i odległości GPS)"
  },
+ "wd.pages.PropertyImport.standortAusDerAdresse2": {
+  "de": "Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)",
+  "t": "Ustal lokalizację z adresu (do mapy i odległości GPS)"
+ },
  "wd.pages.PropertyImport.standortVonWirdBestimmt": {
   "de": "Standort {{w}} von {{total}} wird bestimmt … ",
   "t": "Ustalanie lokalizacji {{w}} z {{total}} … "
@@ -9327,6 +9335,10 @@
   "de": "ab der Stunde des Zeitpunkts",
   "t": "od godziny zdarzenia"
  },
+ "wd.schadenfallAkte.alleWetterwerteDieserAkte": {
+  "de": "Alle Wetterwerte dieser Akte stammen vom Deutschen Wetterdienst (Radar RADOLAN, Stationen, Modelle ICON-D2 und MOSMIX). WinterDex bewahrt sie für Orte in Deutschland vier Winter auf (Stundenwerte und Niederschlags-Phasen).",
+  "t": "Wszystkie wartości pogodowe w tych aktach pochodzą z Deutscher Wetterdienst (radar RADOLAN, stacje, modele ICON-D2 i MOSMIX). Dla miejsc w Niemczech WinterDex przechowuje je przez cztery zimy (wartości godzinowe i fazy opadów)."
+ },
  "wd.schadenfallAkte.amtlWarnung": {
   "de": "amtl. Warnung",
   "t": "ostrz. urzędowe"
@@ -9346,6 +9358,10 @@
  "wd.schadenfallAkte.cTiefsterWertDer": {
   "de": "°C = tiefster Wert der Stunde. Herkunft je Stunde: {{join}}. Fehlt eine Stunde, liegt für sie kein Wert vor. Eine stündliche Glätte-Einschätzung speichert WinterDex nicht; gesendete Glätte-Hinweise (auch „Glätte gemessen“) stehen bei den Mitteilungen.",
   "t": "°C = najniższa wartość w godzinie. Pochodzenie dla każdej godziny: {{join}}. Jeśli brakuje godziny, nie ma dla niej wartości. Godzinowej oceny śliskości WinterDex nie zapisuje; wysłane informacje o śliskości (także „zmierzona śliskość”) są w powiadomieniach."
+ },
+ "wd.schadenfallAkte.ca": {
+  "de": "ca. {{zeitKurz}}",
+  "t": "ok. {{zeitKurz}}"
  },
  "wd.schadenfallAkte.caCmSchneeGeschaetzt": {
   "de": " · ca. {{esc}}–{{esc2}} cm Schnee (geschätzt)",
@@ -9386,6 +9402,10 @@
  "wd.schadenfallAkte.deutscherWetterdienstRadarNieder": {
   "de": "Deutscher Wetterdienst, Radar-Niederschlag RADOLAN (gemessen per Radar)",
   "t": "Deutscher Wetterdienst, opady z radaru RADOLAN (zmierzono radarem)"
+ },
+ "wd.schadenfallAkte.deutscherWetterdienstRadarRadola": {
+  "de": "Deutscher Wetterdienst, Radar RADOLAN{{w}}",
+  "t": "Deutscher Wetterdienst, radar RADOLAN{{w}}"
  },
  "wd.schadenfallAkte.deutscherWetterdienstStationsmel": {
   "de": "Deutscher Wetterdienst, Stationsmeldung (gemessen an einer Station in der Umgebung)",
@@ -9494,6 +9514,10 @@
  "wd.schadenfallAkte.gelb": {
   "de": "Gelb",
   "t": "Żółty"
+ },
+ "wd.schadenfallAkte.geosphereAustriaBisZum": {
+  "de": " (GeoSphere Austria, bis zum Quellenwechsel)",
+  "t": " (GeoSphere Austria, do zmiany źródła)"
  },
  "wd.schadenfallAkte.geosphereAustriaKurzfristAnalyse": {
   "de": "GeoSphere Austria, Kurzfrist-Analyse (berechnet, 1-km-Raster)",
@@ -9623,6 +9647,10 @@
   "de": "Niesel",
   "t": "Mżawka"
  },
+ "wd.schadenfallAkte.nurStundengenau": {
+  "de": " (nur stundengenau)",
+  "t": " (tylko z dokładnością do godziny)"
+ },
  "wd.schadenfallAkte.objektGehoertZurStrecke": {
   "de": "Objekt gehört zur Strecke",
   "t": "Obiekt należy do trasy"
@@ -9632,12 +9660,16 @@
   "t": "{{warnungWort}} (źródło: {{dienstName}})"
  },
  "wd.schadenfallAkte.quelle2": {
-  "de": ": {{esc2}} – {{w}}{{w2}}{{w3}} · Quelle: {{esc3}}",
-  "t": ": {{esc2}} – {{w}}{{w2}}{{w3}} · źródło: {{esc3}}"
+  "de": ": {{esc2}} – {{w}}{{w2}}{{w3}} · Quelle: {{w4}}",
+  "t": ": {{esc2}} – {{w}}{{w2}}{{w3}} · źródło: {{w4}}"
  },
  "wd.schadenfallAkte.quelle3": {
   "de": "Quelle",
   "t": "Źródło"
+ },
+ "wd.schadenfallAkte.quellenwechselFuerDiesenOrt": {
+  "de": "Quellenwechsel: Für diesen Ort stammen die Wetterwerte ab {{esc}} Uhr vom Deutschen Wetterdienst (Radar RADOLAN, Stationen, Modelle ICON-D2 und MOSMIX). Für die Zeit davor zeigt die Akte die bis dahin gespeicherten Werte mit ihrer jeweiligen Quelle (u. a. GeoSphere Austria; Stundenwerte {{STUNDEN_TAGE}} Tage, Tageswerte und Episoden vier Winter).",
+  "t": "Zmiana źródła: dla tego miejsca wartości pogodowe od {{esc}} pochodzą z Deutscher Wetterdienst (radar RADOLAN, stacje, modele ICON-D2 i MOSMIX). Dla okresu wcześniejszego akta pokazują wartości zapisane do tego czasu wraz z ich źródłem (m.in. GeoSphere Austria; wartości godzinowe {{STUNDEN_TAGE}} dni, wartości dzienne i epizody cztery zimy)."
  },
  "wd.schadenfallAkte.rEintrag": {
   "de": "r Eintrag",
@@ -9704,8 +9736,8 @@
   "t": "{{floor}} dni {{w}} godz."
  },
  "wd.schadenfallAkte.tageswerteDerZelle": {
-  "de": "Tageswerte der Zelle",
-  "t": "Wartości dzienne komórki"
+  "de": "Tageswerte der Zelle{{w}}",
+  "t": "Wartości dzienne komórki{{w}}"
  },
  "wd.schadenfallAkte.taupkt": {
   "de": "Taupkt.",
@@ -10166,6 +10198,10 @@
   "de": "Amtlich: {{trim}}{{w}}",
   "t": "Urzędowo: {{trim}}{{w}}"
  },
+ "wd.wetterBeleg.ausDemVonWinterdex": {
+  "de": "aus dem von WinterDex gespeicherten Radar-Niederschlag des Deutschen Wetterdienstes ermittelt (RADOLAN, Stundensummen alle 10 Minuten; Uhrzeiten auf 15 Minuten gerundet)",
+  "t": "ustalony z opadów radarowych Deutscher Wetterdienst zapisanych przez WinterDex (RADOLAN, sumy godzinowe co 10 minut; godziny zaokrąglone do 15 minut)"
+ },
  "wd.wetterBeleg.ausDerZumZeitpunkt": {
   "de": "aus der zum Zeitpunkt des Nachweises gespeicherten 15-Minuten-Analyse ermittelt (Uhrzeiten auf 15 Minuten gerundet)",
   "t": "ustalony z 15-minutowej analizy zapisanej w chwili sporządzenia raportu (godziny zaokrąglone do 15 minut)"
@@ -10177,6 +10213,14 @@
  "wd.wetterBeleg.ausStundenwertenNachtraeglichErm2": {
   "de": "{{kurz}} (aus Stundenwerten nachträglich ermittelt)",
   "t": "{{kurz}} (ustalone później z wartości godzinowych)"
+ },
+ "wd.wetterBeleg.beiEintraegenMitDem": {
+  "de": " – bei Einträgen mit dem Vermerk „Aus Stundenwerten nachträglich ermittelt“ {{std}}",
+  "t": " – przy wpisach z adnotacją „Ustalone później z wartości godzinowych” {{std}}"
+ },
+ "wd.wetterBeleg.beiOrtenInDeutschland": {
+  "de": "{{ana}} – bei Orten in Deutschland {{rad}}",
+  "t": "{{ana}} – dla miejsc w Niemczech {{rad}}"
  },
  "wd.wetterBeleg.datenluecke": {
   "de": "Datenlücke",
@@ -10191,6 +10235,10 @@
   "t": "zakończeniu przejazdu"
  },
  "wd.wetterBeleg.jeNachweisEinmal": {
+  "de": "Je Nachweis einmal {{erst}}{{w}}.",
+  "t": "Dla każdego raportu jednorazowo {{erst}}{{w}}."
+ },
+ "wd.wetterBeleg.jeNachweisEinmal2": {
   "de": "Je Nachweis einmal {{w}}.",
   "t": "Dla każdego raportu jednorazowo {{w}}."
  },
@@ -10207,12 +10255,16 @@
   "t": "ustalony później z wartości godzinowych, które w chwili sporządzenia raportu nie były zapisane (czasy z dokładnością do godziny)"
  },
  "wd.wetterBeleg.niederschlagJeStundeBand": {
-  "de": "Niederschlag je Stunde · Band = 15-Min.-Analyse · {{wochentag}} {{uhrzeit}} bis {{wochentag2}} {{uhrzeit2}}",
-  "t": "Opady na godzinę · pasek = analiza 15-min. · {{wochentag}} {{uhrzeit}} do {{wochentag2}} {{uhrzeit2}}"
+  "de": "Niederschlag je Stunde · Band = {{w}} · {{wochentag}} {{uhrzeit}} bis {{wochentag2}} {{uhrzeit2}}",
+  "t": "Opady na godzinę · pasek = {{w}} · {{wochentag}} {{uhrzeit}} do {{wochentag2}} {{uhrzeit2}}"
  },
  "wd.wetterBeleg.raeumzeit": {
   "de": "Räumzeit {{ziel}}",
   "t": "Czas odśnieżania {{ziel}}"
+ },
+ "wd.wetterBeleg.t15MinAnalyse": {
+  "de": "15-Min.-Analyse",
+  "t": "analiza 15-min."
  },
  "wd.wetterBeleg.wetterangabenSindAnalyseBzw": {
   "de": "Wetterangaben sind Analyse- bzw. Modellwerte für den Standort und können örtlich abweichen. Zeiten und Fristen ergeben sich aus den örtlichen Vorschriften; maßgeblich sind die Umstände des Einzelfalls. WinterDex gibt Zeiten wieder und bewertet nicht, ob Pflichten erfüllt wurden.",
@@ -10462,6 +10514,14 @@
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen – opendata.dwd.de (CC BY 4.0; Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte, Straßenwetter, amtliche Warnungen und Schnee-Wecker in Deutschland)",
   "t": "Podstawa danych: Deutscher Wetterdienst, obliczenia własne – opendata.dwd.de (CC BY 4.0; prognoza modelu ICON-D2 dla miejsc w Niemczech i Szwajcarii, wartości pomiarowe, pogoda drogowa, ostrzeżenia urzędowe i budzik na śnieg w Niemczech)"
  },
+ "wd.wetterGuide.datenbasisDeutscherWetterdienstE2": {
+  "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · GeoSphere Austria (für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.",
+  "t": "Podstawa danych: Deutscher Wetterdienst, obliczenia własne (prognozy, pogoda drogowa, ostrzeżenia urzędowe) · Granice gmin © GeoBasis-DE / BKG 2021 (dane zmodyfikowane) · GeoSphere Austria (dla miejsc w Austrii, w Niemczech tylko uzupełniająco przy budziku na śnieg) · Źródło: MeteoSchweiz · Open-Meteo.com (każde CC BY 4.0). Przeanalizowane przez WinterDex; wymienione instytucje nie są w to zaangażowane."
+ },
+ "wd.wetterGuide.datenquelleGeosphereAustriaData2": {
+  "de": "Datenquelle: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0; für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker und beim Pro-Wetterverlauf)",
+  "t": "Źródło danych: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0; dla miejsc w Austrii, w Niemczech tylko uzupełniająco przy budziku na śnieg i przebiegu pogody Pro)"
+ },
  "wd.wetterGuide.datenquellenGeosphereAustriaDate": {
   "de": "Datenquellen: GeoSphere Austria · Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.",
   "t": "Źródła danych: GeoSphere Austria · Podstawa danych: Deutscher Wetterdienst, obliczenia własne (prognozy, pogoda drogowa, ostrzeżenia urzędowe) · Granice gmin © GeoBasis-DE / BKG 2021 (dane zmodyfikowane) · Źródło: MeteoSchweiz · Open-Meteo.com (każde CC BY 4.0). Przeanalizowane przez WinterDex; wymienione instytucje nie są w to zaangażowane."
@@ -10689,13 +10749,5 @@
  "wd.winterdienstPlan.zeigtWasInWinterdex": {
   "de": "Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „{{NICHT}}“ gekennzeichnet.",
   "t": "Pokazuje, co jest zapisane w WinterDex według tego stanu. Brakujące dane są oznaczone jako „{{NICHT}}”."
- },
- "wd.pages.PropertyImport.standortAusDerAdresse2": {
-  "de": "Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)",
-  "t": "Ustal lokalizację z adresu (do mapy i odległości GPS)"
- },
- "wd.dialogs.mitPlzUndOrt2": {
-  "de": "Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.",
-  "t": "Z kodem pocztowym i miejscowością w adresie przy zapisie zostanie z tego ustalona lokalizacja (przez OpenStreetMap) – na potrzeby mapy i odległości GPS."
  }
 }

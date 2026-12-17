@@ -1,4 +1,4 @@
-// ERZEUGT von tools/i18n/umbau.mjs aus dem Stand 5649e91 — NICHT VON HAND ÄNDERN.
+// ERZEUGT von tools/i18n/umbau.mjs aus dem Stand 9c27b61 — NICHT VON HAND ÄNDERN.
 // Deutsch = der bisherige Wortlaut, Zeichen für Zeichen (Beweis: tests/i18n-deutsch-unveraendert.test.mjs).
 import { registrieren } from '../index.ts';
 

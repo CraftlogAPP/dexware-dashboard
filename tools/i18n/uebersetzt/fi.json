@@ -4969,6 +4969,10 @@
   "de": "Mit PLZ und Ort (z. B. „Hauptplatz 1, 8200 Gleisdorf“) wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Glätte-Frühwarnung und GPS-Abstand.",
   "t": "Kun osoitteessa on postinumero ja paikkakunta (esim. ”Keskuskatu 1, 00100 Helsinki”), sijainti määritetään tallennettaessa (OpenStreetMapin kautta) — liukkauden ennakkovaroitusta ja GPS-etäisyyttä varten."
  },
+ "wd.dialogs.mitPlzUndOrt2": {
+  "de": "Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.",
+  "t": "Kun osoitteessa on postinumero ja paikkakunta, sijainti määritetään tallennettaessa (OpenStreetMapin kautta) — karttaa ja GPS-etäisyyttä varten."
+ },
  "wd.dialogs.pflichtzeitenMoFr": {
   "de": "Pflichtzeiten Mo–Fr",
   "t": "Velvoiteajat ma–pe"
@@ -7667,6 +7671,10 @@
   "de": "Standort aus der Adresse bestimmen (für Glätte-Frühwarnung und GPS-Abstand)",
   "t": "Määritä sijainti osoitteesta (liukkauden ennakkovaroitusta ja GPS-etäisyyttä varten)"
  },
+ "wd.pages.PropertyImport.standortAusDerAdresse2": {
+  "de": "Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)",
+  "t": "Määritä sijainti osoitteesta (karttaa ja GPS-etäisyyttä varten)"
+ },
  "wd.pages.PropertyImport.standortVonWirdBestimmt": {
   "de": "Standort {{w}} von {{total}} wird bestimmt … ",
   "t": "Määritetään sijaintia {{w}}/{{total}} … "
@@ -8863,6 +8871,10 @@
   "de": "ab der Stunde des Zeitpunkts",
   "t": "ajankohdan tunnista alkaen"
  },
+ "wd.schadenfallAkte.alleWetterwerteDieserAkte": {
+  "de": "Alle Wetterwerte dieser Akte stammen vom Deutschen Wetterdienst (Radar RADOLAN, Stationen, Modelle ICON-D2 und MOSMIX). WinterDex bewahrt sie für Orte in Deutschland vier Winter auf (Stundenwerte und Niederschlags-Phasen).",
+  "t": "Kaikki tämän kansion säätiedot ovat peräisin Deutscher Wetterdienstiltä (RADOLAN-tutka, asemat, mallit ICON-D2 ja MOSMIX). Saksassa sijaitsevien paikkojen osalta WinterDex säilyttää ne neljä talvea (tuntiarvot ja sadejaksot)."
+ },
  "wd.schadenfallAkte.amtlWarnung": {
   "de": "amtl. Warnung",
   "t": "virall. varoitus"
@@ -8882,6 +8894,10 @@
  "wd.schadenfallAkte.cTiefsterWertDer": {
   "de": "°C = tiefster Wert der Stunde. Herkunft je Stunde: {{join}}. Fehlt eine Stunde, liegt für sie kein Wert vor. Eine stündliche Glätte-Einschätzung speichert WinterDex nicht; gesendete Glätte-Hinweise (auch „Glätte gemessen“) stehen bei den Mitteilungen.",
   "t": "°C = tunnin alin arvo. Alkuperä tunneittain: {{join}}. Jos tunti puuttuu, sille ei ole arvoa. Tunnittaista liukkausarviota WinterDex ei tallenna; lähetetyt liukkausvihjeet (myös ”Liukkaus mitattu”) näkyvät ilmoitusten kohdalla."
+ },
+ "wd.schadenfallAkte.ca": {
+  "de": "ca. {{zeitKurz}}",
+  "t": "n. {{zeitKurz}}"
  },
  "wd.schadenfallAkte.caCmSchneeGeschaetzt": {
   "de": " · ca. {{esc}}–{{esc2}} cm Schnee (geschätzt)",
@@ -8922,6 +8938,10 @@
  "wd.schadenfallAkte.deutscherWetterdienstRadarNieder": {
   "de": "Deutscher Wetterdienst, Radar-Niederschlag RADOLAN (gemessen per Radar)",
   "t": "Deutscher Wetterdienst, RADOLAN-tutkasademäärä (mitattu tutkalla)"
+ },
+ "wd.schadenfallAkte.deutscherWetterdienstRadarRadola": {
+  "de": "Deutscher Wetterdienst, Radar RADOLAN{{w}}",
+  "t": "Deutscher Wetterdienst, RADOLAN-tutka{{w}}"
  },
  "wd.schadenfallAkte.deutscherWetterdienstStationsmel": {
   "de": "Deutscher Wetterdienst, Stationsmeldung (gemessen an einer Station in der Umgebung)",
@@ -9022,6 +9042,10 @@
  "wd.schadenfallAkte.gelb": {
   "de": "Gelb",
   "t": "keltainen"
+ },
+ "wd.schadenfallAkte.geosphereAustriaBisZum": {
+  "de": " (GeoSphere Austria, bis zum Quellenwechsel)",
+  "t": " (GeoSphere Austria, lähteen vaihtumiseen asti)"
  },
  "wd.schadenfallAkte.geosphereAustriaKurzfristAnalyse": {
   "de": "GeoSphere Austria, Kurzfrist-Analyse (berechnet, 1-km-Raster)",
@@ -9151,6 +9175,10 @@
   "de": "Niesel",
   "t": "tihku"
  },
+ "wd.schadenfallAkte.nurStundengenau": {
+  "de": " (nur stundengenau)",
+  "t": " (vain tunnin tarkkuudella)"
+ },
  "wd.schadenfallAkte.objektGehoertZurStrecke": {
   "de": "Objekt gehört zur Strecke",
   "t": "Kohde kuuluu reittiin"
@@ -9160,12 +9188,16 @@
   "t": "{{warnungWort}} (lähde: {{dienstName}})"
  },
  "wd.schadenfallAkte.quelle2": {
-  "de": ": {{esc2}} – {{w}}{{w2}}{{w3}} · Quelle: {{esc3}}",
-  "t": ": {{esc2}} – {{w}}{{w2}}{{w3}} · lähde: {{esc3}}"
+  "de": ": {{esc2}} – {{w}}{{w2}}{{w3}} · Quelle: {{w4}}",
+  "t": ": {{esc2}} – {{w}}{{w2}}{{w3}} · lähde: {{w4}}"
  },
  "wd.schadenfallAkte.quelle3": {
   "de": "Quelle",
   "t": "Lähde"
+ },
+ "wd.schadenfallAkte.quellenwechselFuerDiesenOrt": {
+  "de": "Quellenwechsel: Für diesen Ort stammen die Wetterwerte ab {{esc}} Uhr vom Deutschen Wetterdienst (Radar RADOLAN, Stationen, Modelle ICON-D2 und MOSMIX). Für die Zeit davor zeigt die Akte die bis dahin gespeicherten Werte mit ihrer jeweiligen Quelle (u. a. GeoSphere Austria; Stundenwerte {{STUNDEN_TAGE}} Tage, Tageswerte und Episoden vier Winter).",
+  "t": "Lähteen vaihtuminen: tämän paikan säätiedot ovat {{esc}} alkaen peräisin Deutscher Wetterdienstiltä (RADOLAN-tutka, asemat, mallit ICON-D2 ja MOSMIX). Sitä edeltävältä ajalta kansio näyttää siihen asti tallennetut arvot kunkin omine lähteineen (mm. GeoSphere Austria; tuntiarvot {{STUNDEN_TAGE}} päivää, päiväarvot ja jaksot neljä talvea)."
  },
  "wd.schadenfallAkte.rEintrag": {
   "de": "r Eintrag",
@@ -9233,8 +9265,8 @@
   "t": "{{floor}} vrk {{w}} t"
  },
  "wd.schadenfallAkte.tageswerteDerZelle": {
-  "de": "Tageswerte der Zelle",
-  "t": "Sääruudun päiväarvot"
+  "de": "Tageswerte der Zelle{{w}}",
+  "t": "Sääruudun päiväarvot{{w}}"
  },
  "wd.schadenfallAkte.taupkt": {
   "de": "Taupkt.",
@@ -9651,6 +9683,10 @@
   "de": "Amtlich: {{trim}}{{w}}",
   "t": "Virallinen: {{trim}}{{w}}"
  },
+ "wd.wetterBeleg.ausDemVonWinterdex": {
+  "de": "aus dem von WinterDex gespeicherten Radar-Niederschlag des Deutschen Wetterdienstes ermittelt (RADOLAN, Stundensummen alle 10 Minuten; Uhrzeiten auf 15 Minuten gerundet)",
+  "t": "määritetty WinterDexin tallentamasta Deutscher Wetterdienstin tutkasademäärästä (RADOLAN, tuntisummat 10 minuutin välein; kellonajat pyöristetty 15 minuuttiin)"
+ },
  "wd.wetterBeleg.ausDerZumZeitpunkt": {
   "de": "aus der zum Zeitpunkt des Nachweises gespeicherten 15-Minuten-Analyse ermittelt (Uhrzeiten auf 15 Minuten gerundet)",
   "t": "määritetty raportin ajankohtana tallennetusta 15 minuutin analyysistä (kellonajat pyöristetty 15 minuuttiin)"
@@ -9662,6 +9698,14 @@
  "wd.wetterBeleg.ausStundenwertenNachtraeglichErm2": {
   "de": "{{kurz}} (aus Stundenwerten nachträglich ermittelt)",
   "t": "{{kurz}} (määritetty jälkikäteen tuntiarvoista)"
+ },
+ "wd.wetterBeleg.beiEintraegenMitDem": {
+  "de": " – bei Einträgen mit dem Vermerk „Aus Stundenwerten nachträglich ermittelt“ {{std}}",
+  "t": " – merkinnöissä, joissa on huomautus ”Määritetty jälkikäteen tuntiarvoista”, {{std}}"
+ },
+ "wd.wetterBeleg.beiOrtenInDeutschland": {
+  "de": "{{ana}} – bei Orten in Deutschland {{rad}}",
+  "t": "{{ana}} – Saksassa sijaitsevissa paikoissa {{rad}}"
  },
  "wd.wetterBeleg.datenluecke": {
   "de": "Datenlücke",
@@ -9676,6 +9720,10 @@
   "t": "ajon päättymisen"
  },
  "wd.wetterBeleg.jeNachweisEinmal": {
+  "de": "Je Nachweis einmal {{erst}}{{w}}.",
+  "t": "Kerran raporttia kohden {{erst}}{{w}}."
+ },
+ "wd.wetterBeleg.jeNachweisEinmal2": {
   "de": "Je Nachweis einmal {{w}}.",
   "t": "Kerran raporttia kohden {{w}}."
  },
@@ -9692,12 +9740,16 @@
   "t": "määritetty jälkikäteen tuntiarvoista, joita ei ollut tallennettu raportin ajankohtana (ajat tunnin tarkkuudella)"
  },
  "wd.wetterBeleg.niederschlagJeStundeBand": {
-  "de": "Niederschlag je Stunde · Band = 15-Min.-Analyse · {{wochentag}} {{uhrzeit}} bis {{wochentag2}} {{uhrzeit2}}",
-  "t": "Sade tunneittain · nauha = 15 min analyysi · {{wochentag}} {{uhrzeit}} – {{wochentag2}} {{uhrzeit2}}"
+  "de": "Niederschlag je Stunde · Band = {{w}} · {{wochentag}} {{uhrzeit}} bis {{wochentag2}} {{uhrzeit2}}",
+  "t": "Sade tunneittain · nauha = {{w}} · {{wochentag}} {{uhrzeit}} – {{wochentag2}} {{uhrzeit2}}"
  },
  "wd.wetterBeleg.raeumzeit": {
   "de": "Räumzeit {{ziel}}",
   "t": "Aurausaika {{ziel}}"
+ },
+ "wd.wetterBeleg.t15MinAnalyse": {
+  "de": "15-Min.-Analyse",
+  "t": "15 min analyysi"
  },
  "wd.wetterBeleg.wetterangabenSindAnalyseBzw": {
   "de": "Wetterangaben sind Analyse- bzw. Modellwerte für den Standort und können örtlich abweichen. Zeiten und Fristen ergeben sich aus den örtlichen Vorschriften; maßgeblich sind die Umstände des Einzelfalls. WinterDex gibt Zeiten wieder und bewertet nicht, ob Pflichten erfüllt wurden.",
@@ -9947,6 +9999,14 @@
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen – opendata.dwd.de (CC BY 4.0; Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte, Straßenwetter, amtliche Warnungen und Schnee-Wecker in Deutschland)",
   "t": "Tietopohja: Deutscher Wetterdienst, omat laskelmat – opendata.dwd.de (CC BY 4.0; ennustemalli ICON-D2 paikoille Saksassa ja Sveitsissä, mittausarvot, tiesää, viralliset varoitukset ja lumiherätys Saksassa)"
  },
+ "wd.wetterGuide.datenbasisDeutscherWetterdienstE2": {
+  "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · GeoSphere Austria (für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.",
+  "t": "Tietopohja: Deutscher Wetterdienst, omat laskelmat (ennusteet, tiesää, viralliset varoitukset) · Kuntarajat © GeoBasis-DE / BKG 2021 (tietoja muokattu) · GeoSphere Austria (Itävallan paikoille, Saksassa vain täydentävästi lumiherätyksessä) · Lähde: MeteoSchweiz · Open-Meteo.com (kukin CC BY 4.0). WinterDexin arvioima; mainitut tahot eivät ole siinä osallisina."
+ },
+ "wd.wetterGuide.datenquelleGeosphereAustriaData2": {
+  "de": "Datenquelle: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0; für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker und beim Pro-Wetterverlauf)",
+  "t": "Tietolähde: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0; Itävallan paikoille, Saksassa vain täydentävästi lumiherätyksessä ja Pro-säähistoriassa)"
+ },
  "wd.wetterGuide.datenquellenGeosphereAustriaDate": {
   "de": "Datenquellen: GeoSphere Austria · Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.",
   "t": "Tietolähteet: GeoSphere Austria · Tietopohja: Deutscher Wetterdienst, omat laskelmat (ennusteet, tiesää, viralliset varoitukset) · Kuntarajat © GeoBasis-DE / BKG 2021 (tietoja muokattu) · Lähde: MeteoSchweiz · Open-Meteo.com (kukin CC BY 4.0). WinterDexin arvioima; mainitut tahot eivät ole siinä osallisina."
@@ -10166,13 +10226,5 @@
  "wd.winterdienstPlan.zeigtWasInWinterdex": {
   "de": "Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „{{NICHT}}“ gekennzeichnet.",
   "t": "Näyttää, mitä WinterDexiin on tallennettu tämän tilanteen mukaan. Puuttuvat tiedot on merkitty ”{{NICHT}}”."
- },
- "wd.pages.PropertyImport.standortAusDerAdresse2": {
-  "de": "Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)",
-  "t": "Määritä sijainti osoitteesta (karttaa ja GPS-etäisyyttä varten)"
- },
- "wd.dialogs.mitPlzUndOrt2": {
-  "de": "Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.",
-  "t": "Kun osoitteessa on postinumero ja paikkakunta, sijainti määritetään tallennettaessa (OpenStreetMapin kautta) — karttaa ja GPS-etäisyyttä varten."
  }
 }

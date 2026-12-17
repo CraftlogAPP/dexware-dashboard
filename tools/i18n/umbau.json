@@ -1,5 +1,5 @@
 {
-  "basis": "5649e917a501437fd031211a540499af278d2374",
+  "basis": "9c27b61cc1b6fe488aeb978b11884d4255bfc198",
   "ausgenommen": [
     {
       "datei": "src/winterdex/auftraggeberMail.ts",
@@ -175,7 +175,7 @@
   ],
   "teile": {
     "rahmen": 767,
-    "wd": 1650,
+    "wd": 1663,
     "wd-aussendienst": 439,
     "wd-einsatz": 13,
     "wd-pages": 720,

@@ -62,6 +62,8 @@ export interface AkteEpisode {
   schnee_cm_lo: number | null;
   schnee_cm_hi: number | null;
   quelle: string | null;
+  /** DWD-Radar-Phase nur stundengenau (keine 10-Min.-Kante) — nur gesetzt, wenn wahr */
+  grob?: boolean;
 }
 export interface AkteTag {
   tag: string;
@@ -96,6 +98,10 @@ export interface AkteWetter {
   land: string | null;
   gemeinde: string | null;
   ortName: string | null;
+  /** Wetterzone der Zelle (AT, DE_S, DE_M, DE_N, CH_O, …) — nur gesetzt, wenn der Server sie liefert */
+  zone?: string | null;
+  /** Deutschland: ab hier (ISO-Zeit) stammen alle Wetterwerte vom DWD, davor die bis dahin gespeicherten — nur gesetzt, wenn geliefert */
+  dwdAb?: string;
   stunden: AkteStunde[];
   episoden: AkteEpisode[];
   tage: AkteTag[];
@@ -132,6 +138,8 @@ export function akteLesen(x: unknown): AkteServer | null {
       land: text(w.land),
       gemeinde: text(w.gemeinde),
       ortName: text(w.ort_name),
+      ...(text(w.zone) ? { zone: text(w.zone) } : {}),
+      ...(zeitOk(w.dwd_ab) ? { dwdAb: w.dwd_ab } : {}),
       stunden: liste(w.stunden)
         .filter((s) => zahl(s.ts) !== null && typeof s.q === 'string')
         .map((s) => ({ ts: zahl(s.ts)!, t: zahl(s.t), td: zahl(s.td), rh: zahl(s.rh), mm: zahl(s.mm), sf: zahl(s.sf), pt: zahl(s.pt), ww: zahl(s.ww), q: String(s.q) }))
@@ -147,6 +155,7 @@ export function akteLesen(x: unknown): AkteServer | null {
           schnee_cm_lo: zahl(e.schnee_cm_lo),
           schnee_cm_hi: zahl(e.schnee_cm_hi),
           quelle: text(e.quelle),
+          ...(e.grob === true ? { grob: true } : {}),
         })),
       tage: liste(w.tage)
         .filter((t) => typeof t.tag === 'string')
@@ -178,6 +187,8 @@ export const HERKUNFT: Readonly<Record<string, { kurz: string; lang: string; gem
   m: { kurz: 'DWD-Modell', get lang() { return HERKUNFT_LANG.m; }, gemessen: false, anbieter: 'dwd' },
   p: { kurz: 'DWD-Station', get lang() { return HERKUNFT_LANG.p; }, gemessen: true, anbieter: 'dwd' },
   r: { kurz: 'DWD-Radar', get lang() { return HERKUNFT_LANG.r; }, gemessen: true, anbieter: 'dwd' },
+  // DWD-Verlauf (Worker 0.9.33): Stunden in Deutschland aus ICON-D2 (Menge/Art/Temperatur der Stunde)
+  d: { kurz: 'DWD-ICON-D2', lang: 'Deutscher Wetterdienst, Wettermodell ICON-D2 (berechnet, ca. 2-km-Raster)', gemessen: false, anbieter: 'dwd' },
   c: { kurz: 'MCH-Station', get lang() { return HERKUNFT_LANG.c; }, gemessen: true, anbieter: 'meteoschweiz' },
 };
 
@@ -631,6 +642,16 @@ function wetterTeil(e: AkteEingabe, tz: string): string {
   teile.push(
     `<p class="meta">${$t('wd.schadenfallAkte.wetterzelleErmitteltAusRaster', { esc: esc(w.zelle), w: ort ? ` (${esc(ort)})` : '', w2: w.ort === 'objekt' ? $t('wd.schadenfallAkte.denKoordinatenDesObjekts') : $t('wd.schadenfallAkte.demWarnOrtDes') })}</p>`,
   );
+  // DWD-Verlauf (Server ab 16.12.2026): Orte in Deutschland ab dem DWD-Start der Zelle nur DWD, davor die bis dahin
+  // gespeicherten Werte mit ihrer Quelle — der Wechsel wird immer genannt, wenn das Fenster ihn berührt
+  const dwdAb = w.dwdAb ? Date.parse(w.dwdAb) : null;
+  const nurDwdZeit = dwdAb !== null && Z - 86_400_000 >= dwdAb;
+  if (dwdAb !== null)
+    teile.push(
+      nurDwdZeit
+        ? `<p class="small">${$t('wd.schadenfallAkte.alleWetterwerteDieserAkte')}</p>`
+        : `<p class="small">${$t('wd.schadenfallAkte.quellenwechselFuerDiesenOrt', { esc: esc(zeitKurz(dwdAb, tz)), STUNDEN_TAGE })}</p>`,
+    );
   if (w.stunden.length) {
     const vor = w.stunden.filter((x) => x.ts * 1000 + STUNDE_MS <= Z);
     const ab = w.stunden.filter((x) => x.ts * 1000 + STUNDE_MS > Z);
@@ -640,14 +661,14 @@ function wetterTeil(e: AkteEingabe, tz: string): string {
       `<p class="small">${$t('wd.schadenfallAkte.cTiefsterWertDer', { join: qs.map((q) => `${esc(HERKUNFT[q].kurz)} = ${esc(HERKUNFT[q].lang)}`).join(' · ') })}</p>`,
     );
   } else {
-    const alt = e.erstellt - Z > STUNDEN_TAGE * 86_400_000;
+    const alt = !nurDwdZeit && e.erstellt - Z > STUNDEN_TAGE * 86_400_000;
     teile.push(
       `<p class="small">${$t('wd.schadenfallAkte.stundenwerte', { w: alt ? $t('wd.schadenfallAkte.werdenTageAufbewahrtFuer', { STUNDEN_TAGE }) : $t('wd.schadenfallAkte.fuerDiesenZeitraumNicht') })}</p>`,
     );
   }
   if (w.tage.length)
     teile.push(
-      `<h3>${$t('wd.schadenfallAkte.tageswerteDerZelle')}</h3><table><thead><tr><th>${$t('wd.schadenfallAkte.tag')}</th><th>${$t('wd.schadenfallAkte.tiefsteHoechsteTemp')}</th><th>${$t('wd.schadenfallAkte.niederschlag')}</th><th>${$t('wd.schadenfallAkte.neuschneeGeschaetzt')}</th><th>${$t('wd.schadenfallAkte.datenabdeckung')}</th></tr></thead><tbody>${w.tage
+      `<h3>${$t('wd.schadenfallAkte.tageswerteDerZelle', { w: dwdAb !== null ? $t('wd.schadenfallAkte.geosphereAustriaBisZum') : '' })}</h3><table><thead><tr><th>${$t('wd.schadenfallAkte.tag')}</th><th>${$t('wd.schadenfallAkte.tiefsteHoechsteTemp')}</th><th>${$t('wd.schadenfallAkte.niederschlag')}</th><th>${$t('wd.schadenfallAkte.neuschneeGeschaetzt')}</th><th>${$t('wd.schadenfallAkte.datenabdeckung')}</th></tr></thead><tbody>${w.tage
         .map(
           (t) =>
             `<tr><td>${esc(t.tag.split('-').reverse().join('.'))}</td><td>${esc(gradText(t.tmin))} / ${esc(gradText(t.tmax))}</td><td>${esc(mmText(t.rr_summe))} mm</td><td>${t.schnee_cm_hi === null || t.schnee_cm_hi === 0 ? '—' : `${esc(fmtNum(t.schnee_cm_lo ?? 0))}–${esc(fmtNum(t.schnee_cm_hi))} cm`}</td><td>${t.abdeckung_pct === null ? '—' : `${Math.round(t.abdeckung_pct)} %`}</td></tr>`,
@@ -658,8 +679,12 @@ function wetterTeil(e: AkteEingabe, tz: string): string {
     teile.push(
       `<h3>${$t('wd.schadenfallAkte.niederschlagsEpisoden')}</h3><ul class="ak-liste">${w.episoden
         .map(
-          (p) =>
-            `<li><b>${esc(EPISODE_NAME[p.art] ?? p.art)}</b>${$t('wd.schadenfallAkte.quelle2', { esc2: esc(zeitKurz(Date.parse(p.beginn), tz)), w: p.ende ? $t('wd.schadenfallAkte.uhr3', { esc: esc(zeitKurz(Date.parse(p.ende), tz)), w: p.ende_bestaetigt ? '' : $t('wd.schadenfallAkte.endeNichtBestaetigt') }) : $t('wd.schadenfallAkte.endeNichtGespeichert'), w2: p.menge_mm !== null ? ` · ${esc(mmText(p.menge_mm))} mm` : '', w3: p.schnee_cm_hi ? $t('wd.schadenfallAkte.caCmSchneeGeschaetzt', { esc: esc(fmtNum(p.schnee_cm_lo ?? 0)), esc2: esc(fmtNum(p.schnee_cm_hi)) }) : '', esc3: esc(dienstName(p.quelle)) })}</li>`,
+          (p) => {
+            // DWD-Radar (RADOLAN, 10-Min.-Kanten): Uhrzeiten wie im Wetterverlauf auf 15 Min. gerundet und mit „ca.“
+            const radar = (p.quelle ?? '') === 'dwd-radolan';
+            const zt = (iso: string) => (radar ? $t('wd.schadenfallAkte.ca', { zeitKurz: zeitKurz(Math.round(Date.parse(iso) / 900_000) * 900_000, tz) }) : zeitKurz(Date.parse(iso), tz));
+            return `<li><b>${esc(EPISODE_NAME[p.art] ?? p.art)}</b>${$t('wd.schadenfallAkte.quelle2', { esc2: esc(zt(p.beginn)), w: p.ende ? $t('wd.schadenfallAkte.uhr3', { esc: esc(zt(p.ende)), w: p.ende_bestaetigt ? '' : $t('wd.schadenfallAkte.endeNichtBestaetigt') }) : $t('wd.schadenfallAkte.endeNichtGespeichert'), w2: p.menge_mm !== null ? ` · ${esc(mmText(p.menge_mm))} mm` : '', w3: p.schnee_cm_hi ? $t('wd.schadenfallAkte.caCmSchneeGeschaetzt', { esc: esc(fmtNum(p.schnee_cm_lo ?? 0)), esc2: esc(fmtNum(p.schnee_cm_hi)) }) : '', w4: radar ? $t('wd.schadenfallAkte.deutscherWetterdienstRadarRadola', { w: p.grob ? $t('wd.schadenfallAkte.nurStundengenau') : '' }) : esc(dienstName(p.quelle)) })}</li>`;
+          },
         )
         .join('')}</ul>`,
     );
@@ -679,8 +704,9 @@ function wetterTeil(e: AkteEingabe, tz: string): string {
   const dienste = new Set<WetterAnbieter>();
   for (const x of w.stunden) if (HERKUNFT[x.q]) dienste.add(HERKUNFT[x.q].anbieter);
   for (const p of w.episoden) if ((p.quelle ?? '').startsWith('geosphere')) dienste.add('geosphere');
+  for (const p of w.episoden) if ((p.quelle ?? '').startsWith('dwd')) dienste.add('dwd');
   for (const a of w.amtlich) if (a.quelle.startsWith('geosphere')) dienste.add('geosphere');
-  if (w.tage.length && w.land === 'AT') dienste.add('geosphere');
+  if (w.tage.length && (w.land === 'AT' || w.zone === 'DE_S' || dwdAb !== null)) dienste.add('geosphere');
   if (dienste.size)
     teile.push(`<p class="small">${[...dienste].map((d) => ANBIETER[d].html).join(' · ')}. ${esc(NICHT_BETEILIGT)}</p>`);
   return teile.join('\n');

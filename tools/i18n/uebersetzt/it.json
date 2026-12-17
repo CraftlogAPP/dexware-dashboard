@@ -4960,6 +4960,10 @@
   "de": "Mit PLZ und Ort (z. B. „Hauptplatz 1, 8200 Gleisdorf“) wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Glätte-Frühwarnung und GPS-Abstand.",
   "t": "Con CAP e località (p. es. «Hauptplatz 1, 8200 Gleisdorf») al salvataggio viene determinata la posizione (tramite OpenStreetMap) – per la preallerta ghiaccio e la distanza GPS."
  },
+ "wd.dialogs.mitPlzUndOrt2": {
+  "de": "Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.",
+  "t": "Con CAP e località nell’indirizzo, al salvataggio viene determinata la posizione (tramite OpenStreetMap) – per la mappa e la distanza GPS."
+ },
  "wd.dialogs.pflichtzeitenMoFr": {
   "de": "Pflichtzeiten Mo–Fr",
   "t": "Orari obbligatori lun–ven"
@@ -7662,6 +7666,10 @@
   "de": "Standort aus der Adresse bestimmen (für Glätte-Frühwarnung und GPS-Abstand)",
   "t": "Determina la posizione dall’indirizzo (per la preallerta ghiaccio e la distanza GPS)"
  },
+ "wd.pages.PropertyImport.standortAusDerAdresse2": {
+  "de": "Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)",
+  "t": "Determina la posizione dall’indirizzo (per la mappa e la distanza GPS)"
+ },
  "wd.pages.PropertyImport.standortVonWirdBestimmt": {
   "de": "Standort {{w}} von {{total}} wird bestimmt … ",
   "t": "Determinazione della posizione {{w}} di {{total}} … "
@@ -8854,6 +8862,10 @@
   "de": "ab der Stunde des Zeitpunkts",
   "t": "dall’ora del momento"
  },
+ "wd.schadenfallAkte.alleWetterwerteDieserAkte": {
+  "de": "Alle Wetterwerte dieser Akte stammen vom Deutschen Wetterdienst (Radar RADOLAN, Stationen, Modelle ICON-D2 und MOSMIX). WinterDex bewahrt sie für Orte in Deutschland vier Winter auf (Stundenwerte und Niederschlags-Phasen).",
+  "t": "Tutti i valori meteo di questo fascicolo provengono dal Deutscher Wetterdienst (radar RADOLAN, stazioni, modelli ICON-D2 e MOSMIX). Per i luoghi in Germania WinterDex li conserva per quattro inverni (valori orari e fasi di precipitazione)."
+ },
  "wd.schadenfallAkte.amtlWarnung": {
   "de": "amtl. Warnung",
   "t": "allerta uff."
@@ -8873,6 +8885,10 @@
  "wd.schadenfallAkte.cTiefsterWertDer": {
   "de": "°C = tiefster Wert der Stunde. Herkunft je Stunde: {{join}}. Fehlt eine Stunde, liegt für sie kein Wert vor. Eine stündliche Glätte-Einschätzung speichert WinterDex nicht; gesendete Glätte-Hinweise (auch „Glätte gemessen“) stehen bei den Mitteilungen.",
   "t": "°C = valore minimo dell’ora. Origine per ogni ora: {{join}}. Se manca un’ora, per essa non c’è alcun valore. WinterDex non salva una valutazione oraria del ghiaccio; gli avvisi di ghiaccio inviati (anche «Ghiaccio misurato») si trovano tra le notifiche."
+ },
+ "wd.schadenfallAkte.ca": {
+  "de": "ca. {{zeitKurz}}",
+  "t": "circa {{zeitKurz}}"
  },
  "wd.schadenfallAkte.caCmSchneeGeschaetzt": {
   "de": " · ca. {{esc}}–{{esc2}} cm Schnee (geschätzt)",
@@ -8913,6 +8929,10 @@
  "wd.schadenfallAkte.deutscherWetterdienstRadarNieder": {
   "de": "Deutscher Wetterdienst, Radar-Niederschlag RADOLAN (gemessen per Radar)",
   "t": "Deutscher Wetterdienst, precipitazioni radar RADOLAN (misurate con il radar)"
+ },
+ "wd.schadenfallAkte.deutscherWetterdienstRadarRadola": {
+  "de": "Deutscher Wetterdienst, Radar RADOLAN{{w}}",
+  "t": "Deutscher Wetterdienst, radar RADOLAN{{w}}"
  },
  "wd.schadenfallAkte.deutscherWetterdienstStationsmel": {
   "de": "Deutscher Wetterdienst, Stationsmeldung (gemessen an einer Station in der Umgebung)",
@@ -9013,6 +9033,10 @@
  "wd.schadenfallAkte.gelb": {
   "de": "Gelb",
   "t": "Giallo"
+ },
+ "wd.schadenfallAkte.geosphereAustriaBisZum": {
+  "de": " (GeoSphere Austria, bis zum Quellenwechsel)",
+  "t": " (GeoSphere Austria, fino al cambio di fonte)"
  },
  "wd.schadenfallAkte.geosphereAustriaKurzfristAnalyse": {
   "de": "GeoSphere Austria, Kurzfrist-Analyse (berechnet, 1-km-Raster)",
@@ -9142,6 +9166,10 @@
   "de": "Niesel",
   "t": "Pioviggine"
  },
+ "wd.schadenfallAkte.nurStundengenau": {
+  "de": " (nur stundengenau)",
+  "t": " (solo con precisione oraria)"
+ },
  "wd.schadenfallAkte.objektGehoertZurStrecke": {
   "de": "Objekt gehört zur Strecke",
   "t": "L’immobile fa parte del percorso"
@@ -9151,12 +9179,16 @@
   "t": "{{warnungWort}} (fonte: {{dienstName}})"
  },
  "wd.schadenfallAkte.quelle2": {
-  "de": ": {{esc2}} – {{w}}{{w2}}{{w3}} · Quelle: {{esc3}}",
-  "t": ": {{esc2}} – {{w}}{{w2}}{{w3}} · fonte: {{esc3}}"
+  "de": ": {{esc2}} – {{w}}{{w2}}{{w3}} · Quelle: {{w4}}",
+  "t": ": {{esc2}} – {{w}}{{w2}}{{w3}} · fonte: {{w4}}"
  },
  "wd.schadenfallAkte.quelle3": {
   "de": "Quelle",
   "t": "Fonte"
+ },
+ "wd.schadenfallAkte.quellenwechselFuerDiesenOrt": {
+  "de": "Quellenwechsel: Für diesen Ort stammen die Wetterwerte ab {{esc}} Uhr vom Deutschen Wetterdienst (Radar RADOLAN, Stationen, Modelle ICON-D2 und MOSMIX). Für die Zeit davor zeigt die Akte die bis dahin gespeicherten Werte mit ihrer jeweiligen Quelle (u. a. GeoSphere Austria; Stundenwerte {{STUNDEN_TAGE}} Tage, Tageswerte und Episoden vier Winter).",
+  "t": "Cambio di fonte: per questo luogo i valori meteo provengono dal Deutscher Wetterdienst a partire da {{esc}} (radar RADOLAN, stazioni, modelli ICON-D2 e MOSMIX). Per il periodo precedente il fascicolo mostra i valori salvati fino ad allora con la rispettiva fonte (tra cui GeoSphere Austria; valori orari {{STUNDEN_TAGE}} giorni, valori giornalieri ed episodi quattro inverni)."
  },
  "wd.schadenfallAkte.rEintrag": {
   "de": "r Eintrag",
@@ -9223,8 +9255,8 @@
   "t": "{{floor}} g {{w}} h"
  },
  "wd.schadenfallAkte.tageswerteDerZelle": {
-  "de": "Tageswerte der Zelle",
-  "t": "Valori giornalieri della cella"
+  "de": "Tageswerte der Zelle{{w}}",
+  "t": "Valori giornalieri della cella{{w}}"
  },
  "wd.schadenfallAkte.taupkt": {
   "de": "Taupkt.",
@@ -9630,6 +9662,10 @@
   "de": "Amtlich: {{trim}}{{w}}",
   "t": "Ufficiale: {{trim}}{{w}}"
  },
+ "wd.wetterBeleg.ausDemVonWinterdex": {
+  "de": "aus dem von WinterDex gespeicherten Radar-Niederschlag des Deutschen Wetterdienstes ermittelt (RADOLAN, Stundensummen alle 10 Minuten; Uhrzeiten auf 15 Minuten gerundet)",
+  "t": "ricavato dalle precipitazioni radar del Deutscher Wetterdienst salvate da WinterDex (RADOLAN, somme orarie ogni 10 minuti; orari arrotondati a 15 minuti)"
+ },
  "wd.wetterBeleg.ausDerZumZeitpunkt": {
   "de": "aus der zum Zeitpunkt des Nachweises gespeicherten 15-Minuten-Analyse ermittelt (Uhrzeiten auf 15 Minuten gerundet)",
   "t": "ricavato dall’analisi a 15 minuti salvata al momento del registro (orari arrotondati a 15 minuti)"
@@ -9641,6 +9677,14 @@
  "wd.wetterBeleg.ausStundenwertenNachtraeglichErm2": {
   "de": "{{kurz}} (aus Stundenwerten nachträglich ermittelt)",
   "t": "{{kurz}} (ricavato in seguito dai valori orari)"
+ },
+ "wd.wetterBeleg.beiEintraegenMitDem": {
+  "de": " – bei Einträgen mit dem Vermerk „Aus Stundenwerten nachträglich ermittelt“ {{std}}",
+  "t": " – per le voci con la nota «Ricavato in seguito dai valori orari», {{std}}"
+ },
+ "wd.wetterBeleg.beiOrtenInDeutschland": {
+  "de": "{{ana}} – bei Orten in Deutschland {{rad}}",
+  "t": "{{ana}} – per i luoghi in Germania, {{rad}}"
  },
  "wd.wetterBeleg.datenluecke": {
   "de": "Datenlücke",
@@ -9655,6 +9699,10 @@
   "t": "la fine del giro"
  },
  "wd.wetterBeleg.jeNachweisEinmal": {
+  "de": "Je Nachweis einmal {{erst}}{{w}}.",
+  "t": "Una volta per registro, {{erst}}{{w}}."
+ },
+ "wd.wetterBeleg.jeNachweisEinmal2": {
   "de": "Je Nachweis einmal {{w}}.",
   "t": "Una volta per registro, {{w}}."
  },
@@ -9671,12 +9719,16 @@
   "t": "ricavato in seguito da valori orari che al momento del registro non erano salvati (orari precisi all’ora)"
  },
  "wd.wetterBeleg.niederschlagJeStundeBand": {
-  "de": "Niederschlag je Stunde · Band = 15-Min.-Analyse · {{wochentag}} {{uhrzeit}} bis {{wochentag2}} {{uhrzeit2}}",
-  "t": "Precipitazioni per ora · banda = analisi a 15 min · da {{wochentag}} {{uhrzeit}} a {{wochentag2}} {{uhrzeit2}}"
+  "de": "Niederschlag je Stunde · Band = {{w}} · {{wochentag}} {{uhrzeit}} bis {{wochentag2}} {{uhrzeit2}}",
+  "t": "Precipitazioni per ora · banda = {{w}} · da {{wochentag}} {{uhrzeit}} a {{wochentag2}} {{uhrzeit2}}"
  },
  "wd.wetterBeleg.raeumzeit": {
   "de": "Räumzeit {{ziel}}",
   "t": "Orario di servizio {{ziel}}"
+ },
+ "wd.wetterBeleg.t15MinAnalyse": {
+  "de": "15-Min.-Analyse",
+  "t": "analisi a 15 min"
  },
  "wd.wetterBeleg.wetterangabenSindAnalyseBzw": {
   "de": "Wetterangaben sind Analyse- bzw. Modellwerte für den Standort und können örtlich abweichen. Zeiten und Fristen ergeben sich aus den örtlichen Vorschriften; maßgeblich sind die Umstände des Einzelfalls. WinterDex gibt Zeiten wieder und bewertet nicht, ob Pflichten erfüllt wurden.",
@@ -9926,6 +9978,14 @@
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen – opendata.dwd.de (CC BY 4.0; Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte, Straßenwetter, amtliche Warnungen und Schnee-Wecker in Deutschland)",
   "t": "Base dati: Deutscher Wetterdienst, elaborazioni proprie – opendata.dwd.de (CC BY 4.0; previsione modello ICON-D2 per località in Germania e Svizzera, valori misurati, meteo stradale, allerte ufficiali e sveglia neve in Germania)"
  },
+ "wd.wetterGuide.datenbasisDeutscherWetterdienstE2": {
+  "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · GeoSphere Austria (für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.",
+  "t": "Base dati: Deutscher Wetterdienst, elaborazioni proprie (previsioni, meteo stradale, allerte ufficiali) · Confini comunali © GeoBasis-DE / BKG 2021 (dati modificati) · GeoSphere Austria (per i luoghi in Austria, in Germania solo a integrazione per la sveglia neve) · Fonte: MeteoSvizzera · Open-Meteo.com (ciascuno CC BY 4.0). Elaborato da WinterDex; gli enti citati non sono coinvolti."
+ },
+ "wd.wetterGuide.datenquelleGeosphereAustriaData2": {
+  "de": "Datenquelle: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0; für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker und beim Pro-Wetterverlauf)",
+  "t": "Fonte dati: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0; per i luoghi in Austria, in Germania solo a integrazione per la sveglia neve e l’andamento meteo Pro)"
+ },
  "wd.wetterGuide.datenquellenGeosphereAustriaDate": {
   "de": "Datenquellen: GeoSphere Austria · Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.",
   "t": "Fonti dati: GeoSphere Austria · Base dati: Deutscher Wetterdienst, elaborazioni proprie (previsioni, meteo stradale, allerte ufficiali) · Confini comunali © GeoBasis-DE / BKG 2021 (dati modificati) · Fonte: MeteoSvizzera · Open-Meteo.com (ciascuno CC BY 4.0). Elaborato da WinterDex; gli enti citati non sono coinvolti."
@@ -10145,13 +10205,5 @@
  "wd.winterdienstPlan.zeigtWasInWinterdex": {
   "de": "Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „{{NICHT}}“ gekennzeichnet.",
   "t": "Mostra ciò che è registrato in WinterDex a questa data. I dati mancanti sono contrassegnati come «{{NICHT}}»."
- },
- "wd.pages.PropertyImport.standortAusDerAdresse2": {
-  "de": "Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)",
-  "t": "Determina la posizione dall’indirizzo (per la mappa e la distanza GPS)"
- },
- "wd.dialogs.mitPlzUndOrt2": {
-  "de": "Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.",
-  "t": "Con CAP e località nell’indirizzo, al salvataggio viene determinata la posizione (tramite OpenStreetMap) – per la mappa e la distanza GPS."
  }
 }

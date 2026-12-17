@@ -388,18 +388,28 @@ export function wetterKastenHtml(info: WetterInfo | null | undefined, bezug: Bez
 /**
  * Woher die Zeiten stammen — nach den tatsächlich enthaltenen Stufen: „verlauf“ = zum Zeitpunkt des Nachweises gespeicherte
  * 15-Min.-Analyse (Uhrzeiten auf 15 Min. gerundet), „nachtrag“ = nachträglich abgerufene Stundenwerte (stundengenau).
+ * DWD-Verlauf (Worker 0.9.33, fakten.grundlage „dwd-radar“): Orte in Deutschland aus dem gespeicherten DWD-Radar (RADOLAN,
+ * Stundensummen alle 10 Min.). Ohne solche Belege Zeichen für Zeichen wie bisher.
  */
 export function herkunftText(belege: Iterable<WetterBeleg>): string {
   let verlauf = false;
   let nachtrag = false;
+  let radar = false;
   for (const b of belege) {
     if (b.stufe === 'nachtrag') nachtrag = true;
+    else if (b.fakten?.grundlage === 'dwd-radar') radar = true;
     else verlauf = true;
   }
   const ana = $t('wd.wetterBeleg.ausDerZumZeitpunkt');
   const std = $t('wd.wetterBeleg.nachtraeglichAusStundenwertenErm');
+  const rad = $t('wd.wetterBeleg.ausDemVonWinterdex');
+  const nachVermerk = $t('wd.wetterBeleg.beiEintraegenMitDem', { std });
+  if (radar) {
+    const erst = verlauf ? $t('wd.wetterBeleg.beiOrtenInDeutschland', { ana, rad }) : rad;
+    return $t('wd.wetterBeleg.jeNachweisEinmal', { erst, w: nachtrag ? nachVermerk : '' });
+  }
   if (verlauf && nachtrag) return $t('wd.wetterBeleg.jeNachweisEinmalBei', { ana, std });
-  return $t('wd.wetterBeleg.jeNachweisEinmal', { w: nachtrag ? std : ana });
+  return $t('wd.wetterBeleg.jeNachweisEinmal2', { w: nachtrag ? std : ana });
 }
 
 /** Schluss-Absatz im Bericht: Herkunft (nach Stufen) + Quellen (nur die enthaltenen) + Fußzeile AT/neutral + Prüfcode. */
@@ -522,7 +532,7 @@ export function zeitleisteSvg(b: WetterBeleg, tz: string, opts: { breite?: numbe
     `<rect x="${L + 52}" y="${H - 9}" width="9" height="7" fill="url(#wv-schraffur-${b.id})" stroke="#1D4ED8" stroke-width="0.6"/><text x="${L + 64}" y="${H - 3}" font-size="9" fill="#51606f">${$t('wd.wetterBeleg.regen')}</text>`,
     `<rect x="${L + 100}" y="${H - 9}" width="9" height="7" fill="url(#wv-schraffur-eis-${b.id})" stroke="#7C3AED" stroke-width="0.6"/><text x="${L + 112}" y="${H - 3}" font-size="9" fill="#51606f">${$t('wd.wetterBeleg.gefrierenderRegen')}</text>`,
     `<rect x="${L + 204}" y="${H - 9}" width="9" height="7" fill="#16A34A"/><text x="${L + 216}" y="${H - 3}" font-size="9" fill="#51606f">${f.nachweis?.art === 'fahrt' || b.run_id ? $t('wd.wetterBeleg.fahrt') : $t('wd.wetterBeleg.einsatz')}</text>`,
-    `<text x="${R}" y="${H - 3}" font-size="9" fill="#51606f" text-anchor="end">${esc($t('wd.wetterBeleg.niederschlagJeStundeBand', { wochentag: wochentag(von * 1000, tz), uhrzeit: uhrzeit(von * 1000, tz), wochentag2: wochentag(bis * 1000, tz), uhrzeit2: uhrzeit(bis * 1000, tz) }))}</text>`,
+    `<text x="${R}" y="${H - 3}" font-size="9" fill="#51606f" text-anchor="end">${esc($t('wd.wetterBeleg.niederschlagJeStundeBand', { w: f.grundlage === 'dwd-radar' ? 'DWD-Radar' : $t('wd.wetterBeleg.t15MinAnalyse'), wochentag: wochentag(von * 1000, tz), uhrzeit: uhrzeit(von * 1000, tz), wochentag2: wochentag(bis * 1000, tz), uhrzeit2: uhrzeit(bis * 1000, tz) }))}</text>`,
   ];
   teile.push(...leg);
   const titel = $t('wd.wetterBeleg.zeitleisteWetterverlauf', { kurz: b.kurz });

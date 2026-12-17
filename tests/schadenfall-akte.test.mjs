@@ -186,6 +186,67 @@ const vollText = nurText(voll);
   os.server = { art: 'ok', d: { pro: true, mitteilungen: [], wetter: { zelle: null, ort: null, land: null, gemeinde: null, ortName: null, stunden: [], episoden: [], tage: [], amtlich: [] } } };
   check('5u Objekt ohne Standort: ehrlicher Satz', /kein Standort hinterlegt/.test(nurText(A.buildAkteHtml(os))));
 
+  // DWD-Verlauf (Server ab 16.12.2026): Deutschland ab dem DWD-Start nur DWD — ICON-D2 „d“, Radar „r“, Station „p“, MOSMIX „m“
+  const dwd = B.akteBeispiel('voll');
+  const qDe = ['d', 'r', 'p', 'm'];
+  Object.assign(dwd.server.d.wetter, { land: 'XX', zone: 'DE_S', amtlich: [], gemeinde: null, episoden: [], tage: [], dwdAb: new Date(dwd.zeitpunkt - 3 * 86400e3).toISOString(),
+    stunden: dwd.server.d.wetter.stunden.map((s, i) => ({ ...s, q: qDe[i % 4], pt: null, ww: i % 4 === 0 ? 71 : null })) });
+  const dwdHtml = A.buildAkteHtml({ ...dwd, org: { ...dwd.org, land: 'DE' } });
+  const dwdText = nurText(dwdHtml);
+  check('5w Deutschland (DWD-Verlauf): Herkunft „DWD-ICON-D2 = Deutscher Wetterdienst, Wettermodell ICON-D2“, Radar, Station, MOSMIX; Quelle nur DWD',
+    /DWD-ICON-D2 = Deutscher Wetterdienst, Wettermodell ICON-D2 \(berechnet, ca\. 2-km-Raster\)/.test(dwdText) && /DWD-Radar = Deutscher Wetterdienst, Radar-Niederschlag RADOLAN/.test(dwdText)
+      && /<td>DWD-ICON-D2<\/td><\/tr>/.test(dwdHtml), dwdText.match(/Herkunft je Stunde[^.]*\./)?.[0]);
+  // Wetter-Teil (Zelle bis Warnungen): keine GeoSphere-Stunde, keine Tageswerte/Episoden; Quellen-Vermerk nur DWD.
+  // (Die Einsatz-Momentwerte und der „Kein Einsatz“-Schnappschuss des Beispiels gehören nicht zum Wetter-Teil.)
+  const wA = dwdHtml.indexOf('Wetterzelle');
+  const stdTeil = dwdHtml.slice(wA, dwdHtml.indexOf('Amtliche Warnungen', wA));
+  const qEnde = dwdHtml.indexOf('daran nicht beteiligt', wA);
+  const quellAbsatz = dwdHtml.slice(dwdHtml.lastIndexOf('<p class="small">', qEnde), qEnde);
+  check('5w2 Wetter-Teil Deutschland (ganz nach dem DWD-Start): Stunden ohne GeoSphere, keine Tageswerte; Hinweis „alle vom DWD, vier Winter“; Quellen-Vermerk nur DWD',
+    stdTeil.length > 100 && !/GeoSphere|GS-Modell|GS-Analyse|Tageswerte der Zelle|Niederschlags-Episoden/.test(stdTeil) && /opendata\.dwd\.de/.test(quellAbsatz) && !/geosphere/i.test(quellAbsatz)
+      && /Alle Wetterwerte dieser Akte stammen vom Deutschen Wetterdienst .* vier Winter auf/.test(nurText(stdTeil)), quellAbsatz);
+  check('5x ICON-D2-Stunde mit Wettercode 71 → Schnee (Modell-Tabelle wie MOSMIX)', A.stundenArt({ mm: 0.3, pt: null, ww: 71, q: 'd' }).gruppe === 'schnee' && A.HERKUNFT.d.gemessen === false && A.HERKUNFT.d.anbieter === 'dwd');
+  // nach 60 Tagen: ab dem DWD-Start liegen die Stunden vier Winter vor → nie „35 Tage … nicht mehr vorhanden“
+  const dwdSpaet = structuredClone(dwd);
+  dwdSpaet.erstellt = dwdSpaet.zeitpunkt + 60 * 86400e3;
+  const dwdSpaetText = nurText(A.buildAkteHtml({ ...dwdSpaet, org: { ...dwdSpaet.org, land: 'DE' } }));
+  dwdSpaet.server.d.wetter.stunden = [];
+  const dwdLeerText = nurText(A.buildAkteHtml({ ...dwdSpaet, org: { ...dwdSpaet.org, land: 'DE' } }));
+  check('5y Deutschland nach dem DWD-Start, Akte 60 Tage später: Stunden da, kein „35 Tage … nicht mehr vorhanden“; ohne Stunden nur „nicht vorhanden“',
+    /DWD-ICON-D2/.test(dwdSpaetText) && !/nicht mehr vorhanden/.test(dwdSpaetText) && /Stundenwerte: für diesen Zeitraum nicht vorhanden\./.test(dwdLeerText) && !/35 Tage aufbewahrt/.test(dwdLeerText),
+    dwdLeerText.match(/Stundenwerte: [^.]*\./)?.[0]);
+  // Zeitpunkt VOR dem DWD-Start (Novembertag, 60 Tage alt): GeoSphere-Episoden und -Tageswerte wie bisher, ehrlich gekennzeichnet
+  const vorStart = B.akteBeispiel('voll');
+  Object.assign(vorStart.server.d.wetter, { land: 'XX', zone: 'DE_S', amtlich: [], gemeinde: null, stunden: [], dwdAb: new Date(vorStart.zeitpunkt + 14 * 86400e3).toISOString() });
+  vorStart.erstellt = vorStart.zeitpunkt + 60 * 86400e3;
+  const vorHtml = A.buildAkteHtml({ ...vorStart, org: { ...vorStart.org, land: 'DE' } });
+  const vorText = nurText(vorHtml);
+  const vA = vorHtml.indexOf('Wetterzelle');
+  const vQ = vorHtml.indexOf('daran nicht beteiligt', vA);
+  const vorQuellen = vorHtml.slice(vorHtml.lastIndexOf('<p class="small">', vQ), vQ);
+  check('5y2 Deutschland VOR dem DWD-Start: Quellenwechsel genannt (Datum), GeoSphere-Tageswerte/-Episoden gekennzeichnet, Quellen-Vermerk GeoSphere; Stunden-Satz wie bisher',
+    /Quellenwechsel: Für diesen Ort stammen die Wetterwerte ab .*\d\d:\d\d Uhr vom Deutschen Wetterdienst/.test(vorText) && /Für die Zeit davor zeigt die Akte die bis dahin gespeicherten Werte mit ihrer jeweiligen Quelle \(u\. a\. GeoSphere Austria/.test(vorText)
+      && /Tageswerte der Zelle \(GeoSphere Austria, bis zum Quellenwechsel\)/.test(vorText) && /Quelle: GeoSphere Austria/.test(vorText)
+      && /data\.hub\.geosphere\.at/.test(vorQuellen) && /35 Tage aufbewahrt – für diesen Zeitpunkt nicht mehr vorhanden\. Tageswerte, Episoden und Warnungen bleiben vier Winter gespeichert/.test(vorText), vorQuellen);
+  // DWD-Radar-Phase: Viertelstunde mit „ca.“, Quelle DWD Radar; „nur stundengenau“
+  const ph = structuredClone(dwd);
+  ph.server.d.wetter.episoden = [
+    { art: 'schnee', beginn: '2026-12-03T03:10:00Z', ende: '2026-12-03T05:40:00Z', ende_bestaetigt: true, menge_mm: 3, schnee_cm_lo: 0.9, schnee_cm_hi: 2.6, quelle: 'dwd-radolan' },
+    { art: 'regen', beginn: '2026-12-03T09:00:00Z', ende: '2026-12-03T10:00:00Z', ende_bestaetigt: false, menge_mm: 0.2, schnee_cm_lo: 0, schnee_cm_hi: 0, quelle: 'dwd-radolan', grob: true },
+  ];
+  const phHtml = A.buildAkteHtml({ ...ph, org: { ...ph.org, land: 'DE' } });
+  const phText = nurText(phHtml);
+  check('5y3 DWD-Radar-Phase: Uhrzeit auf 15 Min. gerundet mit „ca.“ (03:10 UTC → ca. 04:15), Quelle „Deutscher Wetterdienst, Radar RADOLAN“, grob → „nur stundengenau“',
+    /Schnee ?: ca\. [^–]*04:15 – ca\. [^·]*06:45 Uhr · 3 mm · ca\. 0,9–2,6 cm Schnee \(geschätzt\) · Quelle: Deutscher Wetterdienst, Radar RADOLAN/.test(phText)
+      && /Radar RADOLAN \(nur stundengenau\)/.test(phText) && /Niederschlags-Episoden/.test(phText), phText.match(/Niederschlags-Episoden.{0,400}/)?.[0]);
+  const lesen = A.akteLesen({ v: 1, pro: true, mitteilungen: [], wetter: { zelle: 'z4814_1158', ort: 'objekt', land: 'XX', zone: 'DE_S', dwd_ab: '2026-12-17T09:00:00+00:00', stunden: [],
+    episoden: [{ art: 'schnee', beginn: '2026-12-18T04:00:00+00:00', ende: null, ende_bestaetigt: false, menge_mm: 1, schnee_cm_lo: 0, schnee_cm_hi: 1, quelle: 'dwd-radolan', grob: true }], tage: [], amtlich: [] } });
+  const ohneZone = A.akteLesen({ v: 1, pro: true, mitteilungen: [], wetter: { zelle: 'z4864_1054', ort: 'objekt', land: 'AT', stunden: [],
+    episoden: [{ art: 'schnee', beginn: '2026-12-18T04:00:00+00:00', ende: null, ende_bestaetigt: false, menge_mm: 1, schnee_cm_lo: 0, schnee_cm_hi: 1, quelle: 'geosphere-nowcast' }], tage: [], amtlich: [] } });
+  check('5z Zone, DWD-Start und „grob“ werden gelesen (nur wenn geliefert — ältere Antworten unverändert)',
+    lesen.wetter.zone === 'DE_S' && lesen.wetter.dwdAb === '2026-12-17T09:00:00+00:00' && lesen.wetter.episoden[0].grob === true
+      && !('zone' in ohneZone.wetter) && !('dwdAb' in ohneZone.wetter) && !('grob' in ohneZone.wetter.episoden[0]));
+
   const boese = B.akteBeispiel('voll');
   boese.objekt = { ...boese.objekt, name: '<script>alert(1)</script>' };
   boese.server.d.mitteilungen = [{ id: 1, kart: 'K9', titel: '<b>x</b>', text: '<img src=x onerror=alert(1)>', zeit: new Date(boese.zeitpunkt - 3600e3).toISOString(), kritisch: false }];

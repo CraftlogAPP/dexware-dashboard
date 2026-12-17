@@ -4969,6 +4969,10 @@
   "de": "Mit PLZ und Ort (z. B. „Hauptplatz 1, 8200 Gleisdorf“) wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Glätte-Frühwarnung und GPS-Abstand.",
   "t": "Irányítószámmal és településsel (pl. „Hauptplatz 1, 8200 Gleisdorf”) mentéskor ebből határozzuk meg a helyadatot (az OpenStreetMap segítségével) – a korai síkosságriasztáshoz és a GPS-távolsághoz."
  },
+ "wd.dialogs.mitPlzUndOrt2": {
+  "de": "Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.",
+  "t": "Ha a címben van irányítószám és település, mentéskor ebből határozzuk meg a helyadatot (az OpenStreetMap segítségével) – a térképhez és a GPS-távolsághoz."
+ },
  "wd.dialogs.pflichtzeitenMoFr": {
   "de": "Pflichtzeiten Mo–Fr",
   "t": "Kötelező idősáv H–P"
@@ -7666,6 +7670,10 @@
   "de": "Standort aus der Adresse bestimmen (für Glätte-Frühwarnung und GPS-Abstand)",
   "t": "Helyadat meghatározása a címből (a korai síkosságriasztáshoz és a GPS-távolsághoz)"
  },
+ "wd.pages.PropertyImport.standortAusDerAdresse2": {
+  "de": "Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)",
+  "t": "Helyadat meghatározása a címből (a térképhez és a GPS-távolsághoz)"
+ },
  "wd.pages.PropertyImport.standortVonWirdBestimmt": {
   "de": "Standort {{w}} von {{total}} wird bestimmt … ",
   "t": "Helyadat meghatározása: {{w}}/{{total}} … "
@@ -8866,6 +8874,10 @@
   "de": "ab der Stunde des Zeitpunkts",
   "t": "Az időpont órájától"
  },
+ "wd.schadenfallAkte.alleWetterwerteDieserAkte": {
+  "de": "Alle Wetterwerte dieser Akte stammen vom Deutschen Wetterdienst (Radar RADOLAN, Stationen, Modelle ICON-D2 und MOSMIX). WinterDex bewahrt sie für Orte in Deutschland vier Winter auf (Stundenwerte und Niederschlags-Phasen).",
+  "t": "A dosszié minden időjárási értéke a Deutscher Wetterdiensttől származik (RADOLAN radar, állomások, ICON-D2 és MOSMIX modellek). Németországi helyeknél a WinterDex négy télen át megőrzi őket (óránkénti értékek és csapadékfázisok)."
+ },
  "wd.schadenfallAkte.amtlWarnung": {
   "de": "amtl. Warnung",
   "t": "hiv. figyelmeztetés"
@@ -8885,6 +8897,10 @@
  "wd.schadenfallAkte.cTiefsterWertDer": {
   "de": "°C = tiefster Wert der Stunde. Herkunft je Stunde: {{join}}. Fehlt eine Stunde, liegt für sie kein Wert vor. Eine stündliche Glätte-Einschätzung speichert WinterDex nicht; gesendete Glätte-Hinweise (auch „Glätte gemessen“) stehen bei den Mitteilungen.",
   "t": "°C = az óra legalacsonyabb értéke. Eredet óránként: {{join}}. Ha egy óra hiányzik, arra nincs érték. Óránkénti síkosság-értékelést a WinterDex nem tárol; az elküldött síkossági jelzések (a „mért síkosság” is) az értesítéseknél szerepelnek."
+ },
+ "wd.schadenfallAkte.ca": {
+  "de": "ca. {{zeitKurz}}",
+  "t": "kb. {{zeitKurz}}"
  },
  "wd.schadenfallAkte.caCmSchneeGeschaetzt": {
   "de": " · ca. {{esc}}–{{esc2}} cm Schnee (geschätzt)",
@@ -8925,6 +8941,10 @@
  "wd.schadenfallAkte.deutscherWetterdienstRadarNieder": {
   "de": "Deutscher Wetterdienst, Radar-Niederschlag RADOLAN (gemessen per Radar)",
   "t": "Deutscher Wetterdienst, RADOLAN radaros csapadék (radarral mérve)"
+ },
+ "wd.schadenfallAkte.deutscherWetterdienstRadarRadola": {
+  "de": "Deutscher Wetterdienst, Radar RADOLAN{{w}}",
+  "t": "Deutscher Wetterdienst, RADOLAN radar{{w}}"
  },
  "wd.schadenfallAkte.deutscherWetterdienstStationsmel": {
   "de": "Deutscher Wetterdienst, Stationsmeldung (gemessen an einer Station in der Umgebung)",
@@ -9025,6 +9045,10 @@
  "wd.schadenfallAkte.gelb": {
   "de": "Gelb",
   "t": "Sárga"
+ },
+ "wd.schadenfallAkte.geosphereAustriaBisZum": {
+  "de": " (GeoSphere Austria, bis zum Quellenwechsel)",
+  "t": " (GeoSphere Austria, a forrásváltásig)"
  },
  "wd.schadenfallAkte.geosphereAustriaKurzfristAnalyse": {
   "de": "GeoSphere Austria, Kurzfrist-Analyse (berechnet, 1-km-Raster)",
@@ -9154,6 +9178,10 @@
   "de": "Niesel",
   "t": "szitálás"
  },
+ "wd.schadenfallAkte.nurStundengenau": {
+  "de": " (nur stundengenau)",
+  "t": " (csak órás pontossággal)"
+ },
  "wd.schadenfallAkte.objektGehoertZurStrecke": {
   "de": "Objekt gehört zur Strecke",
   "t": "Az ingatlan az útvonalhoz tartozik"
@@ -9163,12 +9191,16 @@
   "t": "{{warnungWort}} (forrás: {{dienstName}})"
  },
  "wd.schadenfallAkte.quelle2": {
-  "de": ": {{esc2}} – {{w}}{{w2}}{{w3}} · Quelle: {{esc3}}",
-  "t": ": {{esc2}} – {{w}}{{w2}}{{w3}} · Forrás: {{esc3}}"
+  "de": ": {{esc2}} – {{w}}{{w2}}{{w3}} · Quelle: {{w4}}",
+  "t": ": {{esc2}} – {{w}}{{w2}}{{w3}} · Forrás: {{w4}}"
  },
  "wd.schadenfallAkte.quelle3": {
   "de": "Quelle",
   "t": "Forrás"
+ },
+ "wd.schadenfallAkte.quellenwechselFuerDiesenOrt": {
+  "de": "Quellenwechsel: Für diesen Ort stammen die Wetterwerte ab {{esc}} Uhr vom Deutschen Wetterdienst (Radar RADOLAN, Stationen, Modelle ICON-D2 und MOSMIX). Für die Zeit davor zeigt die Akte die bis dahin gespeicherten Werte mit ihrer jeweiligen Quelle (u. a. GeoSphere Austria; Stundenwerte {{STUNDEN_TAGE}} Tage, Tageswerte und Episoden vier Winter).",
+  "t": "Forrásváltás: ennél a helynél az időjárási értékek {{esc}} időponttól a Deutscher Wetterdiensttől származnak (RADOLAN radar, állomások, ICON-D2 és MOSMIX modellek). Az azelőtti időre a dosszié az addig mentett értékeket mutatja a mindenkori forrásukkal (többek között GeoSphere Austria; óránkénti értékek {{STUNDEN_TAGE}} napig, napi értékek és epizódok négy télen át)."
  },
  "wd.schadenfallAkte.rEintrag": {
   "de": "r Eintrag",
@@ -9235,8 +9267,8 @@
   "t": "{{floor}} nap {{w}} óra"
  },
  "wd.schadenfallAkte.tageswerteDerZelle": {
-  "de": "Tageswerte der Zelle",
-  "t": "A cella napi értékei"
+  "de": "Tageswerte der Zelle{{w}}",
+  "t": "A cella napi értékei{{w}}"
  },
  "wd.schadenfallAkte.taupkt": {
   "de": "Taupkt.",
@@ -9652,6 +9684,10 @@
   "de": "Amtlich: {{trim}}{{w}}",
   "t": "Hivatalos: {{trim}}{{w}}"
  },
+ "wd.wetterBeleg.ausDemVonWinterdex": {
+  "de": "aus dem von WinterDex gespeicherten Radar-Niederschlag des Deutschen Wetterdienstes ermittelt (RADOLAN, Stundensummen alle 10 Minuten; Uhrzeiten auf 15 Minuten gerundet)",
+  "t": "a WinterDex által mentett Deutscher Wetterdienst radaros csapadékadatokból meghatározva (RADOLAN, óránkénti összegek 10 percenként; az időpontok 15 percre kerekítve)"
+ },
  "wd.wetterBeleg.ausDerZumZeitpunkt": {
   "de": "aus der zum Zeitpunkt des Nachweises gespeicherten 15-Minuten-Analyse ermittelt (Uhrzeiten auf 15 Minuten gerundet)",
   "t": "az igazolás időpontjában mentett 15 perces analízisből meghatározva (az időpontok 15 percre kerekítve)"
@@ -9663,6 +9699,14 @@
  "wd.wetterBeleg.ausStundenwertenNachtraeglichErm2": {
   "de": "{{kurz}} (aus Stundenwerten nachträglich ermittelt)",
   "t": "{{kurz}} (óránkénti értékekből utólag meghatározva)"
+ },
+ "wd.wetterBeleg.beiEintraegenMitDem": {
+  "de": " – bei Einträgen mit dem Vermerk „Aus Stundenwerten nachträglich ermittelt“ {{std}}",
+  "t": " – az „Óránkénti értékekből utólag meghatározva” jelölésű bejegyzéseknél {{std}}"
+ },
+ "wd.wetterBeleg.beiOrtenInDeutschland": {
+  "de": "{{ana}} – bei Orten in Deutschland {{rad}}",
+  "t": "{{ana}} – németországi helyeknél {{rad}}"
  },
  "wd.wetterBeleg.datenluecke": {
   "de": "Datenlücke",
@@ -9677,6 +9721,10 @@
   "t": "a menet vége"
  },
  "wd.wetterBeleg.jeNachweisEinmal": {
+  "de": "Je Nachweis einmal {{erst}}{{w}}.",
+  "t": "Igazolásonként egyszer, {{erst}}{{w}}."
+ },
+ "wd.wetterBeleg.jeNachweisEinmal2": {
   "de": "Je Nachweis einmal {{w}}.",
   "t": "Igazolásonként egyszer, {{w}}."
  },
@@ -9693,12 +9741,16 @@
   "t": "utólag, olyan óránkénti értékekből meghatározva, amelyek az igazolás időpontjában nem voltak mentve (az időpontok órára pontosak)"
  },
  "wd.wetterBeleg.niederschlagJeStundeBand": {
-  "de": "Niederschlag je Stunde · Band = 15-Min.-Analyse · {{wochentag}} {{uhrzeit}} bis {{wochentag2}} {{uhrzeit2}}",
-  "t": "Csapadék óránként · sáv = 15 perces analízis · {{wochentag}} {{uhrzeit}} – {{wochentag2}} {{uhrzeit2}}"
+  "de": "Niederschlag je Stunde · Band = {{w}} · {{wochentag}} {{uhrzeit}} bis {{wochentag2}} {{uhrzeit2}}",
+  "t": "Csapadék óránként · sáv = {{w}} · {{wochentag}} {{uhrzeit}} – {{wochentag2}} {{uhrzeit2}}"
  },
  "wd.wetterBeleg.raeumzeit": {
   "de": "Räumzeit {{ziel}}",
   "t": "Szolgáltatási idő: {{ziel}}"
+ },
+ "wd.wetterBeleg.t15MinAnalyse": {
+  "de": "15-Min.-Analyse",
+  "t": "15 perces analízis"
  },
  "wd.wetterBeleg.wetterangabenSindAnalyseBzw": {
   "de": "Wetterangaben sind Analyse- bzw. Modellwerte für den Standort und können örtlich abweichen. Zeiten und Fristen ergeben sich aus den örtlichen Vorschriften; maßgeblich sind die Umstände des Einzelfalls. WinterDex gibt Zeiten wieder und bewertet nicht, ob Pflichten erfüllt wurden.",
@@ -9948,6 +10000,14 @@
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen – opendata.dwd.de (CC BY 4.0; Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte, Straßenwetter, amtliche Warnungen und Schnee-Wecker in Deutschland)",
   "t": "Adatalap: Deutscher Wetterdienst, saját számítások – opendata.dwd.de (CC BY 4.0; ICON-D2 modell-előrejelzés németországi és svájci helyekre, mérési értékek, útidőjárás, hivatalos figyelmeztetések és hóébresztő Németországban)"
  },
+ "wd.wetterGuide.datenbasisDeutscherWetterdienstE2": {
+  "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · GeoSphere Austria (für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.",
+  "t": "Adatalap: Deutscher Wetterdienst, saját számítások (előrejelzések, útidőjárás, hivatalos figyelmeztetések) · Településhatárok © GeoBasis-DE / BKG 2021 (módosított adatok) · GeoSphere Austria (ausztriai helyekhez, Németországban csak kiegészítésként a hóébresztőnél) · Forrás: MeteoSchweiz · Open-Meteo.com (mindegyik CC BY 4.0). A WinterDex értékelte ki; a megnevezett szervezetek ebben nem vesznek részt."
+ },
+ "wd.wetterGuide.datenquelleGeosphereAustriaData2": {
+  "de": "Datenquelle: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0; für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker und beim Pro-Wetterverlauf)",
+  "t": "Adatforrás: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0; ausztriai helyekhez, Németországban csak kiegészítésként a hóébresztőnél és a Pro időjárási előzményeknél)"
+ },
  "wd.wetterGuide.datenquellenGeosphereAustriaDate": {
   "de": "Datenquellen: GeoSphere Austria · Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.",
   "t": "Adatforrások: GeoSphere Austria · Adatalap: Deutscher Wetterdienst, saját számítások (előrejelzések, útidőjárás, hivatalos figyelmeztetések) · Településhatárok © GeoBasis-DE / BKG 2021 (módosított adatok) · Forrás: MeteoSchweiz · Open-Meteo.com (mindegyik CC BY 4.0). A WinterDex értékelte ki; a megnevezett szervezetek ebben nem vesznek részt."
@@ -10167,13 +10227,5 @@
  "wd.winterdienstPlan.zeigtWasInWinterdex": {
   "de": "Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „{{NICHT}}“ gekennzeichnet.",
   "t": "Azt mutatja, ami a WinterDexben ezen az állapoton meg van adva. A hiányzó adatok „{{NICHT}}” jelöléssel szerepelnek."
- },
- "wd.pages.PropertyImport.standortAusDerAdresse2": {
-  "de": "Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)",
-  "t": "Helyadat meghatározása a címből (a térképhez és a GPS-távolsághoz)"
- },
- "wd.dialogs.mitPlzUndOrt2": {
-  "de": "Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.",
-  "t": "Ha a címben van irányítószám és település, mentéskor ebből határozzuk meg a helyadatot (az OpenStreetMap segítségével) – a térképhez és a GPS-távolsághoz."
  }
 }

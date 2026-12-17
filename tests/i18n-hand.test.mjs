@@ -300,5 +300,26 @@ console.log('\n[Reste] Deutsche Reste in der Oberfläche (Volltext 17.12.)');
   auf('de');
 }
 
+// ---------------------------------------------------------------------------------------------------------------- [QuellenDE]
+console.log('\n[QuellenDE] Datenquellen für Betriebe in Deutschland (master 16.12.) folgen dem Sprachwechsel');
+{
+  const WG = await web('src/winterdex/wetterGuide.ts');
+  auf('de');
+  const de = WG.quellenFuer('DE');
+  check('Deutsch: DWD zuerst, GeoSphere mit Zusatz an dritter Stelle, sonst Wort für Wort QUELLEN (Reihenfolge wie master)',
+    de.length === 6 && de[0] === WG.QUELLEN[1] && de[1] === WG.QUELLEN[2] && de[3] === WG.QUELLEN[3] && de[4] === WG.QUELLEN[4] && de[5] === WG.QUELLEN[5]
+      && de[2] === 'Datenquelle: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0; für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker und beim Pro-Wetterverlauf)', de);
+  check('Deutsch: AT/CH/ohne Land = QUELLEN; Quellenzeile DE beginnt mit dem DWD, sonst QUELLEN_ZEILE',
+    WG.quellenFuer('AT') === WG.QUELLEN && WG.quellenFuer(null) === WG.QUELLEN && WG.quellenZeileFuer('CH') === WG.QUELLEN_ZEILE
+      && WG.quellenZeileFuer('DE').startsWith('Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen'));
+  const r = inJeder(() => JSON.stringify({ de: WG.quellenFuer('DE'), q: WG.QUELLEN, zeile: WG.quellenZeileFuer('DE') }));
+  const falsch = Object.entries(r).filter(([s, v]) => {
+    const x = JSON.parse(v);
+    return x.de[0] !== x.q[1] || x.de[5] !== x.q[5] || (s !== 'de' && (x.de[2] === de[2] || x.zeile === WG.quellenZeileFuer('DE') || /Orte in Österreich|ergänzend/.test(v)));
+  }).map(([s]) => s);
+  check(`in ${SPRACHEN.length} anderen Sprachen: Liste in der Sprache der Oberfläche (nicht die beim Laden festgehaltene), kein deutscher Zusatz`, falsch.length === 0, falsch);
+  auf('de');
+}
+
 console.log(`\n${fail ? 'FEHLER' : 'ALLES GRÜN'}: ${ok} ok, ${fail} Fehler`);
 process.exit(fail ? 1 : 0);

@@ -167,6 +167,31 @@ const $QUELLEN_ZEILE = () => $t('wd.wetterGuide.datenquellenGeosphereAustriaDate
 export let QUELLEN_ZEILE = $QUELLEN_ZEILE();
 $modulText(() => (QUELLEN_ZEILE = $QUELLEN_ZEILE()));
 
+/**
+ * Betriebe in Deutschland (org.land = 'DE', 16.12.2026): Vorhersage, Messwerte, Straßenwetter und amtliche Warnungen kommen
+ * dort vom Deutschen Wetterdienst — deshalb steht der DWD zuerst (samt Gemeindegrenzen), GeoSphere Austria danach mit dem
+ * Zusatz, wofür sie in Deutschland noch dient (Schnee-Wecker; Wetterverlauf mit Pro im GeoSphere-Gitter). Die
+ * Vermerke von DWD, BKG, MeteoSchweiz, Open-Meteo und Copernicus bleiben wortgleich mit dem Impressum. Alle anderen Länder
+ * (AT, CH, unbekannt) sehen Zeichen für Zeichen QUELLEN bzw. QUELLEN_ZEILE.
+ */
+const $GEOSPHERE_DE = () => $t('wd.wetterGuide.datenquelleGeosphereAustriaData2');
+let GEOSPHERE_DE = $GEOSPHERE_DE();
+$modulText(() => (GEOSPHERE_DE = $GEOSPHERE_DE()));
+/** erst beim Aufruf zusammengestellt — die Liste folgt so dem Sprachwechsel (QUELLEN/GEOSPHERE_DE werden je Sprache neu gesetzt) */
+const quellenDe = (): readonly string[] => [QUELLEN[1], QUELLEN[2], GEOSPHERE_DE, QUELLEN[3], QUELLEN[4], QUELLEN[5]];
+const $QUELLEN_ZEILE_DE = () => $t('wd.wetterGuide.datenbasisDeutscherWetterdienstE2');
+let QUELLEN_ZEILE_DE = $QUELLEN_ZEILE_DE();
+$modulText(() => (QUELLEN_ZEILE_DE = $QUELLEN_ZEILE_DE()));
+
+/** Quellen unter „Hinweis und Datenquellen“ je Land des Betriebs (org.land, ISO-Code): 'DE' → DWD zuerst, sonst QUELLEN. */
+export function quellenFuer(land: string | null | undefined): readonly string[] {
+  return land === 'DE' ? quellenDe() : QUELLEN;
+}
+/** Quellenzeile unter der Mitteilungsliste je Land des Betriebs: 'DE' → DWD zuerst, sonst QUELLEN_ZEILE. */
+export function quellenZeileFuer(land: string | null | undefined): string {
+  return land === 'DE' ? QUELLEN_ZEILE_DE : QUELLEN_ZEILE;
+}
+
 /** Wie die Arten je Handy eingestellt werden (G8) — Dashboard schaltet nichts */
 const $ARTEN_HINWEIS = () => $t('wd.wetterGuide.welcheMitteilungenEinHandy');
 export let ARTEN_HINWEIS = $ARTEN_HINWEIS();

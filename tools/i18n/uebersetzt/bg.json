@@ -4976,6 +4976,10 @@
   "de": "Mit PLZ und Ort (z. B. „Hauptplatz 1, 8200 Gleisdorf“) wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Glätte-Frühwarnung und GPS-Abstand.",
   "t": "С пощенски код и населено място (напр. „Hauptplatz 1, 8200 Gleisdorf“) при запазване от него се определя местоположението (чрез OpenStreetMap) – за ранното предупреждение за заледяване и GPS разстоянието."
  },
+ "wd.dialogs.mitPlzUndOrt2": {
+  "de": "Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.",
+  "t": "С пощенски код и населено място в адреса при запазване от него се определя местоположението (чрез OpenStreetMap) – за картата и GPS разстоянието."
+ },
  "wd.dialogs.pflichtzeitenMoFr": {
   "de": "Pflichtzeiten Mo–Fr",
   "t": "Задължителни часове пон.–пет."
@@ -7673,6 +7677,10 @@
   "de": "Standort aus der Adresse bestimmen (für Glätte-Frühwarnung und GPS-Abstand)",
   "t": "Определяне на местоположението от адреса (за ранното предупреждение за заледяване и GPS разстоянието)"
  },
+ "wd.pages.PropertyImport.standortAusDerAdresse2": {
+  "de": "Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)",
+  "t": "Определяне на местоположението от адреса (за картата и GPS разстоянието)"
+ },
  "wd.pages.PropertyImport.standortVonWirdBestimmt": {
   "de": "Standort {{w}} von {{total}} wird bestimmt … ",
   "t": "Определя се местоположение {{w}} от {{total}} … "
@@ -8865,6 +8873,10 @@
   "de": "ab der Stunde des Zeitpunkts",
   "t": "от часа на момента"
  },
+ "wd.schadenfallAkte.alleWetterwerteDieserAkte": {
+  "de": "Alle Wetterwerte dieser Akte stammen vom Deutschen Wetterdienst (Radar RADOLAN, Stationen, Modelle ICON-D2 und MOSMIX). WinterDex bewahrt sie für Orte in Deutschland vier Winter auf (Stundenwerte und Niederschlags-Phasen).",
+  "t": "Всички метеорологични стойности в това досие са от Deutscher Wetterdienst (радар RADOLAN, станции, модели ICON-D2 и MOSMIX). За места в Германия WinterDex ги пази четири зими (часови стойности и фази на валежите)."
+ },
  "wd.schadenfallAkte.amtlWarnung": {
   "de": "amtl. Warnung",
   "t": "офиц. предупреждение"
@@ -8884,6 +8896,10 @@
  "wd.schadenfallAkte.cTiefsterWertDer": {
   "de": "°C = tiefster Wert der Stunde. Herkunft je Stunde: {{join}}. Fehlt eine Stunde, liegt für sie kein Wert vor. Eine stündliche Glätte-Einschätzung speichert WinterDex nicht; gesendete Glätte-Hinweise (auch „Glätte gemessen“) stehen bei den Mitteilungen.",
   "t": "°C = най-ниската стойност за часа. Произход за всеки час: {{join}}. Ако липсва час, за него няма стойност. WinterDex не запазва почасова оценка на заледяването; изпратените известия за заледяване (включително „Измерено заледяване“) са при известията."
+ },
+ "wd.schadenfallAkte.ca": {
+  "de": "ca. {{zeitKurz}}",
+  "t": "ок. {{zeitKurz}}"
  },
  "wd.schadenfallAkte.caCmSchneeGeschaetzt": {
   "de": " · ca. {{esc}}–{{esc2}} cm Schnee (geschätzt)",
@@ -8924,6 +8940,10 @@
  "wd.schadenfallAkte.deutscherWetterdienstRadarNieder": {
   "de": "Deutscher Wetterdienst, Radar-Niederschlag RADOLAN (gemessen per Radar)",
   "t": "Deutscher Wetterdienst, радарни валежи RADOLAN (измерено с радар)"
+ },
+ "wd.schadenfallAkte.deutscherWetterdienstRadarRadola": {
+  "de": "Deutscher Wetterdienst, Radar RADOLAN{{w}}",
+  "t": "Deutscher Wetterdienst, радар RADOLAN{{w}}"
  },
  "wd.schadenfallAkte.deutscherWetterdienstStationsmel": {
   "de": "Deutscher Wetterdienst, Stationsmeldung (gemessen an einer Station in der Umgebung)",
@@ -9024,6 +9044,10 @@
  "wd.schadenfallAkte.gelb": {
   "de": "Gelb",
   "t": "Жълто"
+ },
+ "wd.schadenfallAkte.geosphereAustriaBisZum": {
+  "de": " (GeoSphere Austria, bis zum Quellenwechsel)",
+  "t": " (GeoSphere Austria, до смяната на източника)"
  },
  "wd.schadenfallAkte.geosphereAustriaKurzfristAnalyse": {
   "de": "GeoSphere Austria, Kurzfrist-Analyse (berechnet, 1-km-Raster)",
@@ -9154,6 +9178,10 @@
   "de": "Niesel",
   "t": "ръмеж"
  },
+ "wd.schadenfallAkte.nurStundengenau": {
+  "de": " (nur stundengenau)",
+  "t": " (само с точност до час)"
+ },
  "wd.schadenfallAkte.objektGehoertZurStrecke": {
   "de": "Objekt gehört zur Strecke",
   "t": "Обектът е част от маршрута"
@@ -9163,12 +9191,16 @@
   "t": "{{warnungWort}} (източник: {{dienstName}})"
  },
  "wd.schadenfallAkte.quelle2": {
-  "de": ": {{esc2}} – {{w}}{{w2}}{{w3}} · Quelle: {{esc3}}",
-  "t": ": {{esc2}} – {{w}}{{w2}}{{w3}} · Източник: {{esc3}}"
+  "de": ": {{esc2}} – {{w}}{{w2}}{{w3}} · Quelle: {{w4}}",
+  "t": ": {{esc2}} – {{w}}{{w2}}{{w3}} · Източник: {{w4}}"
  },
  "wd.schadenfallAkte.quelle3": {
   "de": "Quelle",
   "t": "Източник"
+ },
+ "wd.schadenfallAkte.quellenwechselFuerDiesenOrt": {
+  "de": "Quellenwechsel: Für diesen Ort stammen die Wetterwerte ab {{esc}} Uhr vom Deutschen Wetterdienst (Radar RADOLAN, Stationen, Modelle ICON-D2 und MOSMIX). Für die Zeit davor zeigt die Akte die bis dahin gespeicherten Werte mit ihrer jeweiligen Quelle (u. a. GeoSphere Austria; Stundenwerte {{STUNDEN_TAGE}} Tage, Tageswerte und Episoden vier Winter).",
+  "t": "Смяна на източника: за това място метеорологичните стойности от {{esc}} нататък са от Deutscher Wetterdienst (радар RADOLAN, станции, модели ICON-D2 и MOSMIX). За времето преди това досието показва запазените дотогава стойности със съответния им източник (между другото GeoSphere Austria; часови стойности {{STUNDEN_TAGE}} дни, дневни стойности и епизоди четири зими)."
  },
  "wd.schadenfallAkte.rEintrag": {
   "de": "r Eintrag",
@@ -9235,8 +9267,8 @@
   "t": "{{floor}} дни {{w}} ч."
  },
  "wd.schadenfallAkte.tageswerteDerZelle": {
-  "de": "Tageswerte der Zelle",
-  "t": "Дневни стойности за клетката"
+  "de": "Tageswerte der Zelle{{w}}",
+  "t": "Дневни стойности за клетката{{w}}"
  },
  "wd.schadenfallAkte.taupkt": {
   "de": "Taupkt.",
@@ -9638,6 +9670,10 @@
   "de": "Amtlich: {{trim}}{{w}}",
   "t": "Официално: {{trim}}{{w}}"
  },
+ "wd.wetterBeleg.ausDemVonWinterdex": {
+  "de": "aus dem von WinterDex gespeicherten Radar-Niederschlag des Deutschen Wetterdienstes ermittelt (RADOLAN, Stundensummen alle 10 Minuten; Uhrzeiten auf 15 Minuten gerundet)",
+  "t": "определено от радарните валежи на Deutscher Wetterdienst, запазени от WinterDex (RADOLAN, часови суми на всеки 10 минути; часовете са закръглени до 15 минути)"
+ },
  "wd.wetterBeleg.ausDerZumZeitpunkt": {
   "de": "aus der zum Zeitpunkt des Nachweises gespeicherten 15-Minuten-Analyse ermittelt (Uhrzeiten auf 15 Minuten gerundet)",
   "t": "определено от 15-минутния анализ, запазен към момента на протокола (часовете са закръглени до 15 минути)"
@@ -9649,6 +9685,14 @@
  "wd.wetterBeleg.ausStundenwertenNachtraeglichErm2": {
   "de": "{{kurz}} (aus Stundenwerten nachträglich ermittelt)",
   "t": "{{kurz}} (определено по-късно от часови стойности)"
+ },
+ "wd.wetterBeleg.beiEintraegenMitDem": {
+  "de": " – bei Einträgen mit dem Vermerk „Aus Stundenwerten nachträglich ermittelt“ {{std}}",
+  "t": " – при записи с бележка „Определено по-късно от часови стойности“ {{std}}"
+ },
+ "wd.wetterBeleg.beiOrtenInDeutschland": {
+  "de": "{{ana}} – bei Orten in Deutschland {{rad}}",
+  "t": "{{ana}} – за места в Германия {{rad}}"
  },
  "wd.wetterBeleg.datenluecke": {
   "de": "Datenlücke",
@@ -9663,6 +9707,10 @@
   "t": "края на курса"
  },
  "wd.wetterBeleg.jeNachweisEinmal": {
+  "de": "Je Nachweis einmal {{erst}}{{w}}.",
+  "t": "За всеки протокол веднъж {{erst}}{{w}}."
+ },
+ "wd.wetterBeleg.jeNachweisEinmal2": {
   "de": "Je Nachweis einmal {{w}}.",
   "t": "За всеки протокол веднъж {{w}}."
  },
@@ -9679,12 +9727,16 @@
   "t": "определено по-късно от часови стойности, които не са били запазени към момента на протокола (часове с точност до часа)"
  },
  "wd.wetterBeleg.niederschlagJeStundeBand": {
-  "de": "Niederschlag je Stunde · Band = 15-Min.-Analyse · {{wochentag}} {{uhrzeit}} bis {{wochentag2}} {{uhrzeit2}}",
-  "t": "Валеж за всеки час · лента = 15-мин. анализ · {{wochentag}} {{uhrzeit}} до {{wochentag2}} {{uhrzeit2}}"
+  "de": "Niederschlag je Stunde · Band = {{w}} · {{wochentag}} {{uhrzeit}} bis {{wochentag2}} {{uhrzeit2}}",
+  "t": "Валеж за всеки час · лента = {{w}} · {{wochentag}} {{uhrzeit}} до {{wochentag2}} {{uhrzeit2}}"
  },
  "wd.wetterBeleg.raeumzeit": {
   "de": "Räumzeit {{ziel}}",
   "t": "Час за почистване {{ziel}}"
+ },
+ "wd.wetterBeleg.t15MinAnalyse": {
+  "de": "15-Min.-Analyse",
+  "t": "15-мин. анализ"
  },
  "wd.wetterBeleg.wetterangabenSindAnalyseBzw": {
   "de": "Wetterangaben sind Analyse- bzw. Modellwerte für den Standort und können örtlich abweichen. Zeiten und Fristen ergeben sich aus den örtlichen Vorschriften; maßgeblich sind die Umstände des Einzelfalls. WinterDex gibt Zeiten wieder und bewertet nicht, ob Pflichten erfüllt wurden.",
@@ -9934,6 +9986,14 @@
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen – opendata.dwd.de (CC BY 4.0; Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte, Straßenwetter, amtliche Warnungen und Schnee-Wecker in Deutschland)",
   "t": "Основа на данните: Deutscher Wetterdienst, собствени изчисления – opendata.dwd.de (CC BY 4.0; прогноза по модела ICON-D2 за места в Германия и Швейцария, измервания, пътно време, официални предупреждения и снежен будилник в Германия)"
  },
+ "wd.wetterGuide.datenbasisDeutscherWetterdienstE2": {
+  "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · GeoSphere Austria (für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.",
+  "t": "Основа на данните: Deutscher Wetterdienst, собствени изчисления (прогнози, пътно време, официални предупреждения) · Граници на общините © GeoBasis-DE / BKG 2021 (данните са модифицирани) · GeoSphere Austria (за места в Австрия, в Германия само допълнително при снежния будилник) · Източник: MeteoSchweiz · Open-Meteo.com (всички с CC BY 4.0). Обработено от WinterDex; посочените организации не участват в това."
+ },
+ "wd.wetterGuide.datenquelleGeosphereAustriaData2": {
+  "de": "Datenquelle: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0; für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker und beim Pro-Wetterverlauf)",
+  "t": "Източник на данни: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0; за места в Австрия, в Германия само допълнително при снежния будилник и метеоусловията в Pro)"
+ },
  "wd.wetterGuide.datenquellenGeosphereAustriaDate": {
   "de": "Datenquellen: GeoSphere Austria · Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.",
   "t": "Източници на данни: GeoSphere Austria · Основа на данните: Deutscher Wetterdienst, собствени изчисления (прогнози, пътно време, официални предупреждения) · Граници на общините © GeoBasis-DE / BKG 2021 (данните са модифицирани) · Източник: MeteoSchweiz · Open-Meteo.com (всички с CC BY 4.0). Обработено от WinterDex; посочените организации не участват в това."
@@ -10153,13 +10213,5 @@
  "wd.winterdienstPlan.zeigtWasInWinterdex": {
   "de": "Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „{{NICHT}}“ gekennzeichnet.",
   "t": "Показва какво е зададено в WinterDex към тази дата. Липсващите данни са отбелязани като „{{NICHT}}“."
- },
- "wd.pages.PropertyImport.standortAusDerAdresse2": {
-  "de": "Standort aus der Adresse bestimmen (für Karte und GPS-Abstand)",
-  "t": "Определяне на местоположението от адреса (за картата и GPS разстоянието)"
- },
- "wd.dialogs.mitPlzUndOrt2": {
-  "de": "Mit PLZ und Ort in der Adresse wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Karte und GPS-Abstand.",
-  "t": "С пощенски код и населено място в адреса при запазване от него се определя местоположението (чрез OpenStreetMap) – за картата и GPS разстоянието."
  }
 }
