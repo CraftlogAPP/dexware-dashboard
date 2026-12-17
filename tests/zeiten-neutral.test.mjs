@@ -73,7 +73,7 @@ const neutralVon = (k) => k.replace(/^wd\./, 'wd.zeitenNeutral.');
 // ---------------------------------------------------------------------------------------------------------------- [1]
 console.log('\n[1] Regel');
 {
-  check('DE/AT/CH/ohne Land: Pflicht-Wortlaut', [null, undefined, '', 'DE', 'AT', 'CH'].every((l) => Z.pflichtZeitenLand(l) === true));
+  check('DE/AT/CH/ohne gültiges Land: Pflicht-Wortlaut (wie faehigLand: Kleinschreibung zählt, ungültig = wie bisher)', [null, undefined, '', 'DE', 'AT', 'CH', 'at', 'D', 'DEU'].every((l) => Z.pflichtZeitenLand(l) === true));
   check('LI, FI, SE, NO, DK, PL, CZ, HU, RO, BG, IT, FR, BE, GB, IE, NL, LU, US, CA: neutral',
     ['LI', 'FI', 'SE', 'NO', 'DK', 'PL', 'CZ', 'HU', 'RO', 'BG', 'IT', 'FR', 'BE', 'GB', 'IE', 'NL', 'LU', 'US', 'CA'].every((l) => Z.pflichtZeitenLand(l) === false));
 }

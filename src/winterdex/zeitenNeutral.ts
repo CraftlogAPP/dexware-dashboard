@@ -31,9 +31,11 @@ export const ZEITEN_NEUTRAL: Readonly<Record<string, () => string>> = {
   'wd.importObjects.pflichtzeitenSoFeiertag': () => $t('wd.zeitenNeutral.importObjects.pflichtzeitenSoFeiertag'),
 };
 
-/** Darf das Dashboard die Zeiten „Pflicht“ nennen? Nur DE/AT/CH und Betriebe ohne Land (wie bisher). */
+/** Darf das Dashboard die Zeiten „Pflicht“ nennen? Nur DE/AT/CH und Betriebe ohne (gültiges) Land — wie bisher, gleiche
+ *  Lesart wie winterdex/wetterFaehig.ts faehigLand. */
 export function pflichtZeitenLand(land: string | null | undefined): boolean {
-  return land == null || land === '' || land === 'DE' || land === 'AT' || land === 'CH';
+  const c = String(land ?? '').toUpperCase();
+  return !/^[A-Z]{2}$/.test(c) || c === 'DE' || c === 'AT' || c === 'CH';
 }
 
 /** Ersatz für den Betrieb setzen (idempotent; beim Wechsel des Betriebs neu) */
