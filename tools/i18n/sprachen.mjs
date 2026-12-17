@@ -6,6 +6,8 @@
 //   node tools/i18n/sprachen.mjs --app <Pfad zu WinterDex mobile/src/i18n>      → schreibt src/i18n/<sprache>/<teil>.json
 //   node tools/i18n/sprachen.mjs --app <…> --pruefen                             → schreibt nichts, meldet nur Abdeckung und
 //                                                                                   englische Texte, die von der App abweichen
+// Bewusst andere englische Texte (anderer Zusammenhang, mit Grund): tools/i18n/en-bewusst-anders.json — gemeldet nur, wenn
+// App- oder Dashboard-Text nicht mehr dem Eintrag gleicht.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +27,8 @@ if (!appOrdner) {
   process.exit(2);
 }
 const nurPruefen = process.argv.includes('--pruefen');
+const BEWUSST = JSON.parse(readFileSync(path.join(HIER, 'en-bewusst-anders.json'), 'utf8')).eintraege;
+let bewusst = 0;
 const app = await appWoerterLaden(appOrdner);
 const idx = appIndex(app.de);
 const DE_ORDNER = path.join(W, 'src/i18n/de');
@@ -132,13 +136,19 @@ for (const teil of teile) {
       writeFileSync(path.join(W, 'src/i18n', s, `${teil}.json`), JSON.stringify(out, null, 1) + '\n');
     }
   }
-  // Englisch: von Hand gepflegt — nur melden, wo die App denselben deutschen Text anders übersetzt
+  // Englisch: von Hand gepflegt — nur melden, wo die App denselben deutschen Text anders übersetzt (bewusst andere: Liste)
   const EN = await import(path.join(W, 'src/i18n/en', `${teil}.json`).replace(/\\/g, '/').replace(/^/, 'file:///'), { with: { type: 'json' } }).then((m) => m.default).catch(() => ({}));
   for (const [k, v] of Object.entries(DE)) {
     const t = ausApp(v, idx, app.en);
+    const b = BEWUSST[k];
+    if (t !== null && EN[k] !== undefined && EN[k] !== t && b && b.app === t && b.hier === EN[k]) {
+      bewusst++;
+      continue;
+    }
     if (t !== null && EN[k] !== undefined && EN[k] !== t) zeilen.push(`  en weicht von der App ab: ${k}\n     App: ${JSON.stringify(t)}\n     hier: ${JSON.stringify(EN[k])}`);
   }
 }
 console.log(`${gesamt} deutsche Texte; aus der App übernommen je Sprache:`);
 for (const s of sprachen) console.log(`  ${s}: ${abdeckung[s]} (${((100 * abdeckung[s]) / gesamt).toFixed(1)} %) aus App + eigener Übersetzung — Rest englisch`);
+console.log(`  en: ${bewusst} von ${Object.keys(BEWUSST).length} Texten bewusst anders als die App (tools/i18n/en-bewusst-anders.json)`);
 if (zeilen.length) console.log(zeilen.join('\n'));

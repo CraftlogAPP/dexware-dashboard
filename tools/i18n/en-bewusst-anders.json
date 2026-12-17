@@ -1,0 +1,70 @@
+{
+  "_zweck": "Englische Dashboard-Texte, die BEWUSST anders lauten als die App für denselben deutschen Text (Prüfung 17.12.2026, Punkt d): der Zusammenhang ist ein anderer. tools/i18n/sprachen.mjs --pruefen meldet sie nicht mehr, solange App-Text und Dashboard-Text genau wie hier eingetragen sind — ändert sich einer davon, erscheint der Schlüssel wieder. Gleiche Sache = gleicher Text wie die App (angeglichen: streckeLoeschen.loeschenWirdGeradeErst, winterdienstPlan.zustaendig, winterdienstPlan.nachtsWecken).",
+  "eintraege": {
+    "wd.exportLists.einsaetze": {
+      "app": "jobs",
+      "hier": "Jobs",
+      "grund": "Spaltenkopf/Blattname: die App schreibt „Jobs“ als Überschrift (app.tab.einsaetze); „jobs“ klein nur mitten im Satz (team.grund, pdf.blick)"
+    },
+    "wd.exportLists.strecke": {
+      "app": "Distance",
+      "hier": "Route",
+      "grund": "App „Strecke“ → „Distance“ ist der Messwert „gefahrene Strecke“ (fahren.run.stat.strecke); hier ist die Strecke = Vorlage/Name gemeint, in der App englisch „route“ (strassen.loeschen.nochNichtText „pause the route“), wie fr Parcours, fi Reitti, pl Trasa, sv Sträcka im Dashboard"
+    },
+    "wd.report.einsatz": {
+      "app": "Job",
+      "hier": "job",
+      "grund": "Kachel „1 job“ im Nachweis: die App schreibt dieselbe Kachel klein (pdf.blick.einsaetze_one „job“); „Job“ ist der Bildschirm-Titel (app.titel.einsatz)"
+    },
+    "wd.report.dokumentiertVon": {
+      "app": "Logged by",
+      "hier": "Documented by",
+      "grund": "PDF-Spalte: die PDFs der App sagen „Documented by“ (pdf.bericht.spalteDokumentiert, im Nachweis UND im Fahrtenbuch); „Logged by“ ist das Eingabefeld/die Ansicht in der App (einsatz.formular, touren.fahrt)"
+    },
+    "wd.routeReport.strecke": {
+      "app": "Distance",
+      "hier": "Route",
+      "grund": "App „Strecke“ → „Distance“ ist der Messwert „gefahrene Strecke“ (fahren.run.stat.strecke); hier ist die Strecke = Vorlage/Name gemeint, in der App englisch „route“ (strassen.loeschen.nochNichtText „pause the route“), wie fr Parcours, fi Reitti, pl Trasa, sv Sträcka im Dashboard"
+    },
+    "wd.routeReport.dokumentiertVon2": {
+      "app": "Logged by",
+      "hier": "Documented by",
+      "grund": "PDF-Spalte: die PDFs der App sagen „Documented by“ (pdf.bericht.spalteDokumentiert, im Nachweis UND im Fahrtenbuch); „Logged by“ ist das Eingabefeld/die Ansicht in der App (einsatz.formular, touren.fahrt)"
+    },
+    "wd.rueckblickDaten.fahrt": {
+      "app": "Drive",
+      "hier": "drive",
+      "grund": "Monatsrückblick-Bild „1 drive“: die App schreibt dasselbe Bild klein (rueckblick.bild.fahrten_one „drive“); „Drive“ ist der Bildschirm-Titel"
+    },
+    "wd.rueckblickDaten.fahrten": {
+      "app": "Drives",
+      "hier": "drives",
+      "grund": "Monatsrückblick-Bild „12 drives“: die App schreibt dasselbe Bild klein (rueckblick.bild.fahrten_other „drives“); „Drives“ ist der Reiter"
+    },
+    "wd.schadenfallAkte.strecke": {
+      "app": "Distance",
+      "hier": "Route",
+      "grund": "App „Strecke“ → „Distance“ ist der Messwert „gefahrene Strecke“ (fahren.run.stat.strecke); hier ist die Strecke = Vorlage/Name gemeint, in der App englisch „route“ (strassen.loeschen.nochNichtText „pause the route“), wie fr Parcours, fi Reitti, pl Trasa, sv Sträcka im Dashboard"
+    },
+    "wd.schadenfallAkte.dokumentiertVon": {
+      "app": "Logged by",
+      "hier": "Documented by",
+      "grund": "PDF-Spalte: die PDFs der App sagen „Documented by“ (pdf.bericht.spalteDokumentiert, im Nachweis UND im Fahrtenbuch); „Logged by“ ist das Eingabefeld/die Ansicht in der App (einsatz.formular, touren.fahrt)"
+    },
+    "wd.streckeLoeschen.strecke": {
+      "app": "Distance",
+      "hier": "Route",
+      "grund": "App „Strecke“ → „Distance“ ist der Messwert „gefahrene Strecke“ (fahren.run.stat.strecke); hier ist die Strecke = Vorlage/Name gemeint, in der App englisch „route“ (strassen.loeschen.nochNichtText „pause the route“), wie fr Parcours, fi Reitti, pl Trasa, sv Sträcka im Dashboard"
+    },
+    "wd.winterdienstPlan.strecke": {
+      "app": "Distance",
+      "hier": "Route",
+      "grund": "App „Strecke“ → „Distance“ ist der Messwert „gefahrene Strecke“ (fahren.run.stat.strecke); hier ist die Strecke = Vorlage/Name gemeint, in der App englisch „route“ (strassen.loeschen.nochNichtText „pause the route“), wie fr Parcours, fi Reitti, pl Trasa, sv Sträcka im Dashboard"
+    },
+    "wd.winterdienstPlan.strecken2": {
+      "app": "Drives",
+      "hier": "Routes",
+      "grund": "Abschnitt im Winterdienst-Plan mit den Strecken-VORLAGEN (Spalte „Route“): die App nennt die Vorlage „route“; „Drives“ ist dort der Name des Reiters „Fahrten“ (meldungen.box.ortStrecken = app.tab.fahrten). fr/fi/pl/sv des Dashboards sagen hier ebenfalls „Strecken“ (Parcours/Reitit/Trasy/Sträckor)"
+    }
+  }
+}
