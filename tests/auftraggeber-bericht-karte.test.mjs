@@ -48,7 +48,7 @@ const W = 'Europe/Vienna';
 
 /** Fingerabdruck der App-Quelle (WinterDex mobile/src/lib/auftraggeberMail.ts, Zeilenenden LF). Ändert sich die Quelle dort,
  * die Datei hierher kopieren und die neue sha hier und im App-Test (scripts/test-auftraggeber-bericht.js) eintragen. */
-const MAIL_SHA = '2801ef91009290211d41066d215038456c116e7deab12221aa5083a2e7fb4ce4'; // Update 2: Englisch für Betriebe in den USA (EN_US)
+const MAIL_SHA = '9ee0cf49b5afa21160028dfd9435f6e66c3b06a8025e634026d0225b99be301c'; // Update 2: Englisch für Betriebe in den USA (EN_US), Datenschutz-Link „englische Seite“
 
 console.log('\n[1] Mail-Quelle');
 {
