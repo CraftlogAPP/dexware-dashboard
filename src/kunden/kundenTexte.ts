@@ -273,14 +273,16 @@ const en: Record<TextSchluessel, string> = {
 /**
  * Amerikanisches Englisch (17.12.2026): Englisch ist britisch wie die App; für einen Betrieb in den USA zeigt die Seite —
  * wie die App im Nachweis (i18n/enUS.ts) — amerikanische Schreibweise. Nur die Texte, die abweichen; vollständig und gleich
- * der Wortliste der App (tools/i18n/enUS.mjs): tests/i18n-en-varianten.test.mjs [6].
+ * der Wortliste der App (tools/i18n/enUS.mjs): tests/i18n-en-varianten.test.mjs [6]. Maßnahme und Splitt wie die App (K5):
+ * „Treated“, „Sand“ (STREU_US_KUNDEN).
  */
 export const EN_US: Readonly<Partial<KundenTexte>> = {
   'nachweis.zeitraum.storniert1': 'plus {{n}} canceled entry (marked)',
   'nachweis.zeitraum.storniertN': 'plus {{n}} canceled entries (marked)',
   'einsatz.storniert': 'Canceled — withdrawn by the business, does not count as a job',
-  'massnahme.gritted': 'Salted',
-  'massnahme.cleared_gritted': 'Cleared + salted',
+  'massnahme.gritted': 'Treated',
+  'massnahme.cleared_gritted': 'Cleared + treated',
+  'streumittel.Splitt': 'Sand',
   'fuss.text':
     'The information comes from the job records of {{betrieb}}. On receipt, the server records the time received and the comparison of the GPS stamp with the property location; each entry carries a verification code and cannot be changed afterwards — canceled entries remain visible and marked. The weather conditions were retrieved automatically at the time of the job.',
 };

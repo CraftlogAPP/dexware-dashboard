@@ -7,8 +7,11 @@
 // und scripts/test-en-varianten.js prüft, dass die Datei genau dem entspricht (en-US weicht nur in der Wortliste ab).
 //
 // Regeln der Wortliste: ganze Wörter, Groß-/Kleinschreibung des ersten Buchstabens bleibt; längere Wendungen zuerst.
-// „grit“ als HAUPTWORT (Splitt, „abrasive grit such as chippings or sand“, „grit types“) bleibt — wie im US-Store-Text
-// („Your own salt, grit and de-icers“); nur das Streuen selbst heißt in den USA „salting“.
+// Das Streuen als Tätigkeit heißt in den USA „salting“ (Wortliste).
+//
+// Streumittel und Streu-Maßnahme (K5, team-lead 17.12.2026): „Grit“ ist britisch. In den USA heißt Splitt „Sand“, das
+// Streumittel allgemein „material“, und die Maßnahme „Gestreut“ neutral „Treated“ (wie fr „Traité“, H2/2) — sonst stünde
+// bei Splitt „Salted · Sand“. Diese Texte stehen als volle Werte in WERTE_US (vor der Wortliste).
 
 /** [britisch, amerikanisch] — Reihenfolge zählt (Wendungen vor Einzelwörtern). */
 const WOERTER = [
@@ -67,6 +70,44 @@ function nachUS(text) {
   return s;
 }
 
+/** Streumittel und Streu-Maßnahme in den USA (K5): volle Werte, Schlüssel wie im Wörterbuch (Platzhalter wie britisch). */
+const WERTE_US = {
+  // Splitt = Sand; Streumittel allgemein = material
+  'typen.streumittel.Splitt': 'Sand',
+  'einfuehrung.einsatz.splitt': 'Sand',
+  'einsatz.formular.streumittel': 'Material',
+  'einsatz.formular.mengeA11y': 'Material amount in {{einheit}}',
+  'einsatz.liste.suche': 'Property, route, action or material',
+  'einstellungen.streu.titel': 'Materials',
+  'einstellungen.streu.text': 'Which materials are offered when logging',
+  'pdf.bericht.spalteStreumittel': 'Material',
+  'einsatz.streumittel.keineRechte': 'Only owners and managers can change the materials.',
+  'einsatz.streumittel.alleAus': 'At least one material must stay on.',
+  'einsatz.streumittel.unbekannt': 'This material isn’t known online yet. Please update the app.',
+  'einsatz.streumittel.fehlt': 'Hiding materials comes with the next update – until then, all of them can be selected.',
+  'einsatz.anordnen.notizPlatzhalter': 'e.g. entrances first, salt instead of sand',
+  'objekte.form.notizenPlatzhalter': 'Special notes, keys, salt storage …',
+  'heuteNacht.streu.vorgaben': 'Follow local rules on salt, sand and de-icers.',
+  'heuteNacht.streu.vorschlag': 'Suggestion: keep abrasives such as sand or crushed stone ready. {{vorgaben}}',
+  'heuteNacht.streu.hinterlegt': 'On file for you: {{mittel}} – use it to treat again where needed. {{vorgaben}}',
+  'heuteNacht.streu.nurSalzSole': 'You only have salt and brine on file – for this cold, keep abrasives such as sand or crushed stone ready. {{vorgaben}}',
+  'heuteNacht.streu.nurEins': 'You only have {{mittel}} on file – for this cold, keep abrasives such as sand or crushed stone ready. {{vorgaben}}',
+  // Maßnahme „Gestreut“ neutral: Treated (passt zu Salz, Sand, Sole …)
+  'typen.massnahme.gritted': 'Treated',
+  'typen.massnahme.clearedGritted': 'Cleared + treated',
+  'rueckblick.massnahme.gritted': 'Treated',
+  'rueckblick.massnahme.clearedGritted': 'Cleared + treated',
+  'rueckblick.bild.gestreut': 'Treated',
+  'rueckblick.bild.gestreutMeist': 'Treated · mostly {{mittel}}',
+  'rueckblick.satz.menge': '{{menge}} spread',
+  'rueckblick.satz.mengeMittel': '{{menge}} spread, mostly {{mittel}}',
+  'objekte.kontrolle.gestreut': 'treated',
+  'objekte.kontrolle.geraeumtGestreut': 'cleared and treated',
+  'objekte.kontrolle.nGestreut': '{{anzahl}} treated',
+  'einfuehrung.einsatz.geraeumtGestreut': 'Cleared + treated',
+  'einfuehrung.nachweis.gestreut': 'Treated',
+};
+
 /** Datums-Vorlagen: in den USA Monat vor Tag (britisch steht der Tag vorn). Volle Werte, Schlüssel wie im Wörterbuch. */
 const DATUM_US = {
   'datum.zeitraum.saison': 'Season {{jahr}}/{{folgejahr}} (from October 1, {{jahr}})',
@@ -82,7 +123,7 @@ const DATUM_US = {
 function ueberlagerung(en) {
   const o = {};
   for (const k of Object.keys(en).sort()) {
-    const us = DATUM_US[k] ?? nachUS(en[k]);
+    const us = DATUM_US[k] ?? WERTE_US[k] ?? nachUS(en[k]);
     if (us !== en[k]) o[k] = us;
   }
   return o;
@@ -105,4 +146,4 @@ function englischLaden(root) {
   return en;
 }
 
-module.exports = { WOERTER, DATUM_US, nachUS, ueberlagerung, englischLaden };
+module.exports = { WOERTER, DATUM_US, WERTE_US, nachUS, ueberlagerung, englischLaden };

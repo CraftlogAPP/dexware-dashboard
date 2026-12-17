@@ -8,6 +8,7 @@
 //       Deutsch unberührt
 //   [5] vite.config.ts: die Überlagerung kommt nur mit dem englischen Wörterbuch-Skript
 //   [6] Kunden-Seiten (Kunden-Link /nachweis, src/kunden): britisch; Betrieb in den USA amerikanisch (EN_US = Wortliste)
+//   [7] Streumittel/Maßnahme in den USA wie die App (K5): Material, Sand, Treated — nie „Grit“/„Salted“; britisch unverändert
 //   node tests/i18n-en-varianten.test.mjs        (WINTERDEX_MOBILE=…/mobile für den Abgleich mit der App)
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -49,10 +50,10 @@ const V = await import(pathToFileURL(path.join(W, 'tools/i18n/enUS.mjs')).href);
 // ---------------------------------------------------------------------------------------------------------------- [1]
 console.log('\n[1] Wortliste = die der App');
 {
-  const KOPIE_SHA = 'b533520c52ca5c3e68a49adfd4fbd1eacd7284998916dad4c84991b0bb0c6163'; // App feat/international 270c88c
+  const KOPIE_SHA = '898e1b334b6d2c1cf3bf0899762e7e20fc92a1850d1844c237bf629a7d2dbf2c'; // App feat/international f857844 (K5, WERTE_US; gleich in 9427825)
   const kopie = lf(readFileSync(path.join(W, 'tools/i18n/enUS.cjs'), 'utf8'));
   const sha = createHash('sha256').update(kopie).digest('hex');
-  check('tools/i18n/enUS.cjs = App-Stand 270c88c (Fingerabdruck)', sha === KOPIE_SHA, sha);
+  check('tools/i18n/enUS.cjs = App-Stand f857844 (Fingerabdruck)', sha === KOPIE_SHA, sha);
   const mobil = process.env.WINTERDEX_MOBILE;
   if (!mobil) console.log('  HINWEIS: byte-gleich mit der App NICHT geprüft — WINTERDEX_MOBILE=…/mobile setzen (im Release Pflicht, Drehbuch V6)');
   else {
@@ -93,10 +94,10 @@ const US = V.ueberlagerung(EN);
   const ph = (s) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort().join(',');
   const anders = Object.keys(US).filter((k) => ph(US[k]) !== ph(EN[k]));
   check('gleiche Platzhalter wie britisch', anders.length === 0, anders);
-  check('Beispiele: Liters, Canceled/CANCELED, sidewalks, gray, snowplow, ZIP code, salted',
+  check('Beispiele: Liters, Canceled/CANCELED, sidewalks, gray, snowplow, ZIP code, Treated (K5)',
     US['wd.exportLists.liter'] === 'Liters' && US['wd.exportLists.storniert'] === 'Canceled' && US['wd.report.storniert'] === 'CANCELED' &&
     /sidewalks and footpaths/.test(US['wd.types.rechtlicherRahmenAllgemeinerHinw2']) && /gray ↔/.test(US['wd.routeReport.gefahrenMind80Der']) &&
-    /snowplow/.test(US['wd.types.geraetZBSchneefraese']) && /ZIP code/.test(US['wd.Onboarding.strasseNrPlzOrt']) && US['wd.exportLists.gestreut'] === 'Salted',
+    /snowplow/.test(US['wd.types.geraetZBSchneefraese']) && /ZIP code/.test(US['wd.Onboarding.strasseNrPlzOrt']) && US['wd.exportLists.gestreut'] === 'Treated',
     ['wd.exportLists.liter', 'wd.report.storniert', 'wd.Onboarding.strasseNrPlzOrt', 'wd.exportLists.gestreut'].map((k) => US[k]));
   check('Monat vor Tag in den Datums-Vorlagen', US['wd.schadenfallAkte.uhr'] === '{{wochentag}} {{zwei2}}/{{zwei}}/{{j}}, {{uhrzeit}}' && US['wd.rueckblickDaten.stand'] === '{{jahr}} · as of {{monat}} {{tag}}', [US['wd.schadenfallAkte.uhr'], US['wd.rueckblickDaten.stand']]);
   let wirft = false;
@@ -125,7 +126,7 @@ console.log('\n[4] Laufzeit: britisch, amerikanisch für die USA');
   check('Nachweis eines US-Betriebs (mitRegion US): amerikanisch, Monat vor Tag; danach wieder britisch',
     K.mitRegion('US', () => K.t(L)) === 'Liters' && K.mitRegion('US', () => K.t('wd.schadenfallAkte.uhr', { wochentag: 'Thu', zwei: '03', zwei2: '12', j: 2026, uhrzeit: '6:15 AM' })) === 'Thu 12/03/2026, 6:15 AM' && K.t(L) === 'Litres');
   check('Nachweis GB/IE/CA/AT: britisch', ['GB', 'IE', 'CA', 'AT'].every((l) => K.mitRegion(l, () => K.t(L)) === 'Litres'));
-  check('imBericht (US-Betrieb, Berichtssprache Englisch): amerikanisch', BE.imBericht({ land: 'US' }, () => K.t('wd.exportLists.gestreut')) === 'Salted' && BE.imBericht({ land: 'GB' }, () => K.t('wd.exportLists.gestreut')) === 'Gritted');
+  check('imBericht (US-Betrieb, Berichtssprache Englisch): amerikanisch', BE.imBericht({ land: 'US' }, () => K.t('wd.exportLists.gestreut')) === 'Treated' && BE.imBericht({ land: 'GB' }, () => K.t('wd.exportLists.gestreut')) === 'Gritted');
   K.browserRegionFuerTest('US');
   check('Browser „en-US“: Oberfläche amerikanisch; im Nachweis zählt das Land des Betriebs (AT/GB britisch)', K.t(L) === 'Liters' && K.mitRegion('AT', () => K.t(L)) === 'Litres' && K.mitRegion('GB', () => K.t(L)) === 'Litres' && K.t(L) === 'Liters');
   K.browserRegionFuerTest(null);
@@ -170,7 +171,7 @@ console.log('\n[6] Kunden-Seiten: britisch, Betrieb in den USA amerikanisch');
   const KT = await web('src/kunden/kundenTexte.ts');
   const KS = await web('src/kunden/kundenSprache.ts');
   const en = KT.KUNDEN_TEXTE.en;
-  const soll = Object.fromEntries(Object.entries(en).map(([k, v]) => [k, V.nachUS(v)]).filter(([k, u]) => u !== en[k]));
+  const soll = Object.fromEntries(Object.entries(en).map(([k, v]) => [k, V.textUS(k, v, V.STREU_US_KUNDEN)]).filter(([k, u]) => u !== en[k]));
   check(`EN_US = genau die Abweichungen nach der Wortliste (${Object.keys(soll).length}: ${Object.keys(soll).join(', ')})`, JSON.stringify(KT.EN_US) === JSON.stringify(soll),
     { zuviel: Object.keys(KT.EN_US).filter((k) => KT.EN_US[k] !== soll[k]), fehlt: Object.keys(soll).filter((k) => KT.EN_US[k] !== soll[k]) });
   const gb = KS.kundenFormat('en', 'GB', 'Europe/London');
@@ -178,15 +179,57 @@ console.log('\n[6] Kunden-Seiten: britisch, Betrieb in den USA amerikanisch');
   const fi = KS.kundenFormat('en', 'FI', 'Europe/Helsinki');
   const de = KS.kundenFormat('de', 'AT', 'Europe/Vienna');
   check('britisch (GB, Finnland auf Englisch): Gritted, Cancelled', gb.massnahme('gritted') === 'Gritted' && fi.t('einsatz.storniert').startsWith('Cancelled') && gb.t('nachweis.zeitraum.storniertN', { n: 3 }) === 'plus 3 cancelled entries (marked)');
-  check('Betrieb in den USA: Salted, Canceled (auch mit Zahl und neben der Zahl)', us.massnahme('gritted') === 'Salted' && us.massnahme('cleared_gritted') === 'Cleared + salted' && us.t('einsatz.storniert').startsWith('Canceled') &&
+  check('Betrieb in den USA: Treated, Sand, Canceled (auch mit Zahl und neben der Zahl)', us.massnahme('gritted') === 'Treated' && us.massnahme('cleared_gritted') === 'Cleared + treated' && us.t('streumittel.Splitt') === 'Sand' && gb.t('streumittel.Splitt') === 'Grit' && us.t('einsatz.storniert').startsWith('Canceled') &&
     us.t('nachweis.zeitraum.storniertN', { n: 3 }) === 'plus 3 canceled entries (marked)' && us.tNebenZahl('nachweis.zeitraum.storniert1', 1, { n: 1 }) === 'plus 1 canceled entry (marked)',
     [us.massnahme('gritted'), us.t('nachweis.zeitraum.storniertN', { n: 3 })]);
   const ws = [[{ source: 'geosphere' }, { source: 'dwd' }], [{ source: 'open-meteo' }], [{ source: 'meteoschweiz' }]];
   check('Wetter-Quellen: britisch „organisations“, USA = Wortliste („organizations“)', ws.every((w) => us.quelle(w) === V.nachUS(gb.quelle(w))) && /organisations named/.test(gb.quelle(ws[0])) && /organizations named/.test(us.quelle(ws[0])) && V.nachUS(gb.quelle(ws[0])) !== gb.quelle(ws[0]),
     [gb.quelle(ws[0]), us.quelle(ws[0])]);
   const gbSeite = Object.keys(en).map((k) => gb.t(k)).join('\n');
-  check('ganze britische Seite ohne amerikanische Schreibweise (nachUS ändert nur, was EN_US führt)', Object.keys(en).every((k) => V.nachUS(gb.t(k)) === us.t(k)) && !/\b(canceled|salted|organizations)\b/i.test(gbSeite));
+  check('ganze britische Seite ohne amerikanische Schreibweise (nachUS ändert nur, was EN_US führt)', Object.keys(en).every((k) => V.textUS(k, gb.t(k), V.STREU_US_KUNDEN) === us.t(k)) && !/\b(canceled|salted|organizations)\b/i.test(gbSeite));
   check('Deutsch unberührt', de.massnahme('gritted') === 'Gestreut' && de.t('einsatz.storniert') === KT.KUNDEN_TEXTE.de['einsatz.storniert'], de.massnahme('gritted'));
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [7]
+console.log('\n[7] Streumittel und Maßnahme in den USA wie die App (K5)');
+{
+  const grit = /\b(un)?grit(s|ted)?\b|\bre-grit\b/i;
+  const ohneFelder = (s) => s.replace(/\{\{\w+\}\}/g, '{{}}');
+  const britisch = Object.keys(EN).filter((k) => grit.test(ohneFelder(EN[k])));
+  const offen = britisch.filter((k) => grit.test(ohneFelder(US[k] ?? EN[k])));
+  check(`jeder britische Text mit „grit/gritted“ hat in den USA ein anderes Wort (${britisch.length} Texte)`, britisch.length >= 45 && offen.length === 0, offen.map((k) => `${k}: ${US[k] ?? EN[k]}`));
+  const salted = Object.entries(US).filter(([, v]) => /\bsalted\b/i.test(v)).map(([k]) => k);
+  check('nirgends „Salted“ (Maßnahme heißt „Treated“; die Tätigkeit bleibt „salting“ wie in der App)', salted.length === 0 && US['wd.aussendienst.StreckeFahren.jaIchStreue'] === "Yes, I'm salting", salted);
+  const W_ = APP.WERTE_US;
+  const gleich = [
+    ['wd.types.gestreut', 'typen.massnahme.gritted'], ['wd.types.geraeumtGestreut', 'typen.massnahme.clearedGritted'],
+    ['wd.exportLists.gestreut', 'typen.massnahme.gritted'], ['wd.exportLists.geraeumtGestreut', 'typen.massnahme.clearedGritted'],
+    ['wd.rueckblickDaten.gestreut', 'rueckblick.massnahme.gritted'], ['wd.rueckblickDaten.geraeumtGestreut', 'rueckblick.massnahme.clearedGritted'],
+    ['wd.rueckblickDaten.gestreutMeist2', 'rueckblick.bild.gestreutMeist'], ['wd.rueckblickDaten.gestreut2', 'rueckblick.satz.menge'],
+    ['wd.rueckblickDaten.gestreutMeist', 'rueckblick.satz.mengeMittel'], ['wd.exportLists.streumittel', 'pdf.bericht.spalteStreumittel'],
+    ['wd.heuteNachtDaten.oertlicheVorgabenZuStreumitteln', 'heuteNacht.streu.vorgaben'], ['wd.heuteNachtDaten.vorschlagAbstumpfendeMittelWie', 'heuteNacht.streu.vorschlag'],
+    ['wd.heuteNachtDaten.beiDirHinterlegtDamit', 'heuteNacht.streu.hinterlegt'], ['wd.EinsatzSteuerung.zBEingaengeZuerst', 'einsatz.anordnen.notizPlatzhalter'],
+  ];
+  const ungleich = gleich.filter(([d, a]) => !W_[a] || ohneFelder(US[d] ?? '') !== ohneFelder(W_[a]));
+  check(`gleiche Wörter wie die App (WERTE_US, ${gleich.length} Paare: Treated, Cleared + treated, spread, Material, sand)`, ungleich.length === 0, ungleich.map(([d, a]) => `${d}: ${US[d]} ≠ ${a}: ${W_[a]}`));
+  const KT = await web('src/kunden/kundenTexte.ts');
+  check('Kunden-Seite gleich der App: Maßnahme und Splitt', KT.EN_US['massnahme.gritted'] === W_['typen.massnahme.gritted'] && KT.EN_US['massnahme.cleared_gritted'] === W_['typen.massnahme.clearedGritted'] && KT.EN_US['streumittel.Splitt'] === W_['typen.streumittel.Splitt'], [KT.EN_US['massnahme.gritted'], KT.EN_US['streumittel.Splitt']]);
+  check('britisch unverändert: Gritted, Cleared + gritted, Grit, Grit types', EN['wd.types.gestreut'] === 'Gritted' && EN['wd.exportLists.geraeumtGestreut'] === 'Cleared + gritted' && EN['wd.exportLists.streumittel'] === 'Grit' && EN['wd.StreumittelKarte.streumittelBeimErfassen'] === 'Grit types when logging');
+  let wirft = '';
+  try {
+    V.ueberlagerung({ ...EN, 'wd.exportLists.streumittelGesamt': 'Grit in total' });
+  } catch (e) {
+    wirft = e.message;
+  }
+  check('britischer Text geändert → Fehler beim Erzeugen (nie still „Grit“ in den USA)', /Streu-Stück/.test(wirft), wirft);
+  let fehlt = '';
+  try {
+    const { 'wd.types.gestreut': _weg, ...rest } = EN;
+    V.ueberlagerung(rest);
+  } catch (e) {
+    fehlt = e.message;
+  }
+  check('Streu-Text fehlt im Wörterbuch → Fehler', /fehlt im Wörterbuch/.test(fehlt), fehlt);
 }
 
 console.log(`\n${fail ? 'FEHLER' : 'ALLES GRÜN'}: ${ok} ok, ${fail} Fehler`);
