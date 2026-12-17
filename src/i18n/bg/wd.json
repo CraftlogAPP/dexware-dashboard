@@ -449,7 +449,6 @@
  "wd.auftraggeberBericht.denNachweisPerMail": "Протокола по имейл управляват само собствениците и ръководителите.",
  "wd.auftraggeberBericht.keineVerbindungZumServer": "Няма връзка със сървъра – моля, опитайте отново след малко.",
  "wd.auftraggeberBericht.unbekannterFehler": "Неизвестна грешка",
- "wd.auftraggeberBericht.objekt": "Обект",
  "wd.dialogs.keinBetriebGeladen": "Няма заредена фирма",
  "wd.dialogs.objektAnlegen": "Добавете обект",
  "wd.dialogs.bearbeiten": "Редактиране: {{name}}",

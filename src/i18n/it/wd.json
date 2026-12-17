@@ -449,7 +449,6 @@
  "wd.auftraggeberBericht.denNachweisPerMail": "Solo titolari e responsabili possono gestire il registro via e-mail.",
  "wd.auftraggeberBericht.keineVerbindungZumServer": "Nessuna connessione al server – riprova tra un attimo.",
  "wd.auftraggeberBericht.unbekannterFehler": "Errore sconosciuto",
- "wd.auftraggeberBericht.objekt": "Immobile",
  "wd.dialogs.keinBetriebGeladen": "Nessuna azienda caricata",
  "wd.dialogs.objektAnlegen": "Aggiungi immobile",
  "wd.dialogs.bearbeiten": "Modifica {{name}}",

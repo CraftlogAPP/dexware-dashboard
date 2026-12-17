@@ -18,10 +18,10 @@ import { isSafeImgSrc } from '../lib/imgSrc';
 import { nachweisZone } from '../winterdex/nachweisZeit';
 import { kundenFormat, kundenSprache, kundenZone, type KundenFormat, type Sprache } from './kundenSprache';
 import {
-  DATENSCHUTZ_LINK,
   DEXWARE_LINK,
-  IMPRESSUM_LINK,
   WINTERDEX_LINK,
+  datenschutzLink,
+  impressumLink,
   kennzahlen,
   ladeNachweis,
   nachTagen,
@@ -129,11 +129,11 @@ function Fuss({ d, f }: { d?: NachweisDaten; f: KundenFormat }) {
         </a>
       </p>
       <p className="kl-recht">
-        <a href={DATENSCHUTZ_LINK} target="_blank" rel="noopener noreferrer">
+        <a href={datenschutzLink(f.sprache)} target="_blank" rel="noopener noreferrer">
           {f.t('fuss.datenschutz')}
         </a>
         {' · '}
-        <a href={IMPRESSUM_LINK} target="_blank" rel="noopener noreferrer">
+        <a href={impressumLink(f.sprache)} target="_blank" rel="noopener noreferrer">
           {f.t('fuss.impressum')}
         </a>
       </p>

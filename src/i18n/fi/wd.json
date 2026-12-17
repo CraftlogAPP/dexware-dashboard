@@ -449,7 +449,6 @@
  "wd.auftraggeberBericht.denNachweisPerMail": "Vain omistajat ja esihenkilöt voivat hallita raporttiviestejä.",
  "wd.auftraggeberBericht.keineVerbindungZumServer": "Ei yhteyttä palvelimeen — yritä kohta uudelleen.",
  "wd.auftraggeberBericht.unbekannterFehler": "Tuntematon virhe",
- "wd.auftraggeberBericht.objekt": "Kohde",
  "wd.dialogs.keinBetriebGeladen": "Yritystä ei ladattu",
  "wd.dialogs.objektAnlegen": "Lisää kohde",
  "wd.dialogs.bearbeiten": "Muokkaa kohdetta ”{{name}}”",

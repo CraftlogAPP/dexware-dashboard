@@ -1806,6 +1806,163 @@
           "<LoadGuard state={state}>{(r) => <RueckblickAnsicht r={r} chef={chef} org={orgCtx?.org ?? null} />}</LoadGuard>"
         ]
       ]
+    },
+    {
+      "datei": "src/kunden/nachweisDaten.ts",
+      "grund": "Rechtstexte je Sprache: Datenschutz/Impressum der Nachweis-Seite in der Sprache der Seite (lib/rechtsUrl.ts — gleiche Regel wie App und Mail; Deutsch = die bisherigen Links)",
+      "test": "tests/i18n-hand.test.mjs [Rechtstexte]",
+      "ersetzen": [
+        [
+          "import { ACTION_LABELS, type OperationAction, type WeatherSnapshot } from '../winterdex/types';",
+          "import { rechtsUrl } from '../lib/rechtsUrl';\nimport { ACTION_LABELS, type OperationAction, type WeatherSnapshot } from '../winterdex/types';"
+        ],
+        [
+          "export const IMPRESSUM_LINK = 'https://winterdex.dexware.app/impressum.html';\n",
+          "export const IMPRESSUM_LINK = 'https://winterdex.dexware.app/impressum.html';\n/** Dieselben Seiten in der Sprache der Seite (lib/rechtsUrl.ts, gleiche Regel wie App und Mail): Deutsch = die Links oben,\n *  jede andere Sprache = die englische Fassung mit demselben Anker. */\nexport const datenschutzLink = (sprache?: string | null): string => rechtsUrl('datenschutz', sprache, 'kunden-link');\nexport const impressumLink = (sprache?: string | null): string => rechtsUrl('impressum', sprache);\n/** Abschnitt „m) Nachweis per Mail“ (Abmelde-Seite) in der Sprache der Seite — Deutsch = DATENSCHUTZ_LINK mit Anker\n *  #auftraggeber-bericht wie bisher (AbmeldenSeite DATENSCHUTZ_BERICHT_LINK). */\nexport const datenschutzBerichtLink = (sprache?: string | null): string => rechtsUrl('datenschutz', sprache, 'auftraggeber-bericht');\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/kunden/NachweisSeite.tsx",
+      "grund": "Rechtstexte je Sprache: Fuß der Nachweis-Seite verlinkt Datenschutz/Impressum in der Sprache der Seite (Deutsch wie bisher)",
+      "test": "tests/i18n-hand.test.mjs [Rechtstexte]",
+      "ersetzen": [
+        [
+          "  DATENSCHUTZ_LINK,\n  DEXWARE_LINK,\n  IMPRESSUM_LINK,\n  WINTERDEX_LINK,\n",
+          "  DEXWARE_LINK,\n  WINTERDEX_LINK,\n  datenschutzLink,\n  impressumLink,\n"
+        ],
+        [
+          "        <a href={DATENSCHUTZ_LINK} target=\"_blank\" rel=\"noopener noreferrer\">\n          {f.t('fuss.datenschutz')}",
+          "        <a href={datenschutzLink(f.sprache)} target=\"_blank\" rel=\"noopener noreferrer\">\n          {f.t('fuss.datenschutz')}"
+        ],
+        [
+          "        <a href={IMPRESSUM_LINK} target=\"_blank\" rel=\"noopener noreferrer\">\n          {f.t('fuss.impressum')}",
+          "        <a href={impressumLink(f.sprache)} target=\"_blank\" rel=\"noopener noreferrer\">\n          {f.t('fuss.impressum')}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/kunden/AbmeldenSeite.tsx",
+      "grund": "Rechtstexte je Sprache: Fuß der Abmelde-Seite verlinkt Datenschutz (Abschnitt auftraggeber-bericht)/Impressum in der Sprache der Seite (Deutsch wie bisher)",
+      "test": "tests/i18n-hand.test.mjs [Rechtstexte]",
+      "ersetzen": [
+        [
+          "import { DATENSCHUTZ_LINK, IMPRESSUM_LINK, tokenAusHash } from './nachweisDaten';\n",
+          "import { DATENSCHUTZ_LINK, datenschutzBerichtLink, impressumLink, tokenAusHash } from './nachweisDaten';\n"
+        ],
+        [
+          "function Fuss({ t }: { t: ReturnType<typeof texteIn> }) {",
+          "function Fuss({ t, sprache }: { t: ReturnType<typeof texteIn>; sprache: Sprache }) {"
+        ],
+        [
+          "        <a href={DATENSCHUTZ_BERICHT_LINK} target=\"_blank\" rel=\"noopener noreferrer\">",
+          "        <a href={datenschutzBerichtLink(sprache)} target=\"_blank\" rel=\"noopener noreferrer\">"
+        ],
+        [
+          "        <a href={IMPRESSUM_LINK} target=\"_blank\" rel=\"noopener noreferrer\">\n          {t('fuss.impressum')}",
+          "        <a href={impressumLink(sprache)} target=\"_blank\" rel=\"noopener noreferrer\">\n          {t('fuss.impressum')}"
+        ],
+        [
+          "      <Fuss t={t} />",
+          "      <Fuss t={t} sprache={sprache} />"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/auftraggeberBericht.ts",
+      "grund": "Rechtstexte je Sprache + Mail-Vorschau in der Berichtssprache (wie die App und der Versand am Server): Datenschutz-Link über lib/rechtsUrl.ts, Ersatzname und Beispiel-Menge in der Sprache der Mail; Deutsch: dieselben Daten wie bisher bis auf den Ersatznamen, den berichtModell gleich setzt („Objekt“)",
+      "test": "tests/i18n-hand.test.mjs [Rechtstexte]",
+      "ersetzen": [
+        [
+          "import { utcVersatzMin } from './nachweisZeit';\n",
+          "import { utcVersatzMin } from './nachweisZeit';\nimport { rechtsUrl } from '../lib/rechtsUrl';\n"
+        ],
+        [
+          "export const DATENSCHUTZ_URL = 'https://winterdex.dexware.app/datenschutz.html#auftraggeber-bericht';\n",
+          "/** Datenschutz-Abschnitt zur Mail auf Deutsch (die Vorschau nimmt rechtsUrl in der Berichtssprache — Deutsch = diese Adresse) */\nexport const DATENSCHUTZ_URL = 'https://winterdex.dexware.app/datenschutz.html#auftraggeber-bericht';\n"
+        ],
+        [
+          "  fotos?: Readonly<Record<string, number>>;\n  jetzt?: Date;\n}): { daten: BerichtDaten;",
+          "  fotos?: Readonly<Record<string, number>>;\n  jetzt?: Date;\n  /** Berichtssprache des Betriebs (berichtsSpracheVon, wie am Server betrieb_sprache): Mail in dieser Sprache; leer oder 'de' =\n   *  Deutsch wie bisher */\n  sprache?: string | null;\n}): { daten: BerichtDaten;"
+        ],
+        [
+          "  const echte = o.ops.filter((e) => !e.canceled && tagInZone(e.started_at, o.zone));\n",
+          "  // Sprache der Mail (null = Deutsch wie bisher)\n  const s = o.sprache && o.sprache !== 'de' ? o.sprache : null;\n  const echte = o.ops.filter((e) => !e.canceled && tagInZone(e.started_at, o.zone));\n"
+        ],
+        [
+          "        menge: 'ca. 10 kg',\n",
+          "        // Beispiel-Eingabe des Betriebs (Freitext) in der Sprache der Mail, wie die App\n        menge: s ? (s === 'en' ? 'approx. 10 kg' : '10 kg') : 'ca. 10 kg',\n"
+        ],
+        [
+          "      objekte: [{ name: o.objekt || 'Objekt', adresse: o.adresse ?? null, link: VORSCHAU_LINK, einsaetze: liste }],\n      abmeldenUrl: VORSCHAU_ABMELDEN,\n      datenschutzUrl: DATENSCHUTZ_URL,\n",
+          "      // ohne Namen setzt berichtModell den Ersatznamen in der Sprache der Mail („Objekt“, „Property“ …) — wie die App\n      objekte: [{ name: o.objekt || '', adresse: o.adresse ?? null, link: VORSCHAU_LINK, einsaetze: liste }],\n      abmeldenUrl: VORSCHAU_ABMELDEN,\n      datenschutzUrl: rechtsUrl('datenschutz', s, 'auftraggeber-bericht'),\n      ...(s ? { sprache: s } : {}),\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/AuftraggeberBerichtTeil.tsx",
+      "grund": "Mail-Vorschau in der Berichtssprache (wie die App und der Versand): Sprache an vorschauDaten, Absender in der Sprache der Mail; Datum im Hinweis in der Sprache der Oberfläche (Deutsch wie bisher)",
+      "test": "tests/i18n-hand.test.mjs [Rechtstexte]",
+      "ersetzen": [
+        [
+          "import { absenderAnzeige, berichtHtml, berichtModell, tagLang, type BerichtModell } from './auftraggeberMail';\n",
+          "import { absenderAnzeige, berichtHtml, berichtModell, tagLang, type BerichtModell } from './auftraggeberMail';\nimport { sprache } from '../i18n/index.ts';\n"
+        ],
+        [
+          "  neuLaden,\n  onLinkGeaendert,\n}: {",
+          "  neuLaden,\n  onLinkGeaendert,\n  berichtsSprache,\n}: {"
+        ],
+        [
+          "  onLinkGeaendert: () => void;\n}) {",
+          "  onLinkGeaendert: () => void;\n  /** Berichtssprache des Betriebs (berichtsSpracheVon) — Mail und Vorschau in dieser Sprache; fehlt = Deutsch */\n  berichtsSprache?: string;\n}) {"
+        ],
+        [
+          "      const basis = { betrieb, objekt: objektName, adresse: objektAdresse ?? null, zone, ops: ops ?? [] };",
+          "      const basis = { betrieb, objekt: objektName, adresse: objektAdresse ?? null, zone, ops: ops ?? [], sprache: berichtsSprache };"
+        ],
+        [
+          "Mit den Einsätzen vom {tagLang(vorschau.tag)} – so käme",
+          "Mit den Einsätzen vom {tagLang(vorschau.tag, sprache())} – so käme"
+        ],
+        [
+          "                {absenderAnzeige(vorschau.modell.betrieb)}",
+          "                {absenderAnzeige(vorschau.modell.betrieb, undefined, undefined, vorschau.modell.sprache)}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/KundenLinkKarte.tsx",
+      "grund": "Mail-Vorschau in der Berichtssprache: Berichtssprache des Betriebs an den Teil „Nachweis automatisch per Mail“",
+      "test": "tests/i18n-hand.test.mjs [Rechtstexte]",
+      "ersetzen": [
+        [
+          "import { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';",
+          "import { berichtsSpracheVon, imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';"
+        ],
+        [
+          "            onLinkGeaendert={state.reload}\n          />",
+          "            onLinkGeaendert={state.reload}\n            berichtsSprache={berichtsSpracheVon(betriebOrg)}\n          />"
+        ]
+      ]
+    },
+    {
+      "datei": "src/auth/LoginScreen.tsx",
+      "grund": "Rechtstexte je Sprache: AGB/Datenschutz bei der Registrierung für WinterDex in der Sprache der Oberfläche (lib/rechtsUrl.ts; Deutsch und alle anderen Apps wie bisher)",
+      "test": "tests/i18n-hand.test.mjs [Rechtstexte]",
+      "ersetzen": [
+        [
+          "import { WEB_ONBOARDING } from '../lib/webOnboarding';\n",
+          "import { WEB_ONBOARDING } from '../lib/webOnboarding';\nimport { RECHT_WEB, rechtsUrl } from '../lib/rechtsUrl';\nimport { sprache } from '../i18n/index.ts';\n\n/** AGB/Datenschutz der App-Website: WinterDex in der Sprache der Oberfläche (lib/rechtsUrl.ts, Deutsch = wie bisher); die\n *  übrigen Apps haben ihre Rechtstexte nur auf Deutsch — Adresse wie bisher. */\nconst rechtLink = (landingUrl: string, seite: 'agb' | 'datenschutz'): string =>\n  landingUrl === RECHT_WEB ? rechtsUrl(seite, sprache()) : `${landingUrl}/${seite}.html`;\n"
+        ],
+        [
+          "<a href={`${app.landingUrl}/agb.html`} target=\"_blank\" rel=\"noreferrer\">AGB</a>",
+          "<a href={rechtLink(app.landingUrl, 'agb')} target=\"_blank\" rel=\"noreferrer\">AGB</a>"
+        ],
+        [
+          "<a href={`${app.landingUrl}/datenschutz.html`} target=\"_blank\" rel=\"noreferrer\">Datenschutzerklärung</a>",
+          "<a href={rechtLink(app.landingUrl, 'datenschutz')} target=\"_blank\" rel=\"noreferrer\">Datenschutzerklärung</a>"
+        ]
+      ]
     }
   ]
 }

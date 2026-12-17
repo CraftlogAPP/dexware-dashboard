@@ -474,7 +474,6 @@ registrieren({
   'wd.auftraggeberBericht.denNachweisPerMail': 'Den Nachweis per Mail verwalten nur Inhaber und Verwalter.',
   'wd.auftraggeberBericht.keineVerbindungZumServer': 'Keine Verbindung zum Server — bitte gleich noch einmal versuchen.',
   'wd.auftraggeberBericht.unbekannterFehler': 'Unbekannter Fehler',
-  'wd.auftraggeberBericht.objekt': 'Objekt',
   // src/winterdex/dialogs.tsx
   'wd.dialogs.keinBetriebGeladen': 'Kein Betrieb geladen',
   'wd.dialogs.objektAnlegen': 'Objekt anlegen',

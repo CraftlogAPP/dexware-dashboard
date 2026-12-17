@@ -8,7 +8,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { getApp } from '../apps/registry';
-import { DATENSCHUTZ_LINK, IMPRESSUM_LINK, tokenAusHash } from './nachweisDaten';
+import { DATENSCHUTZ_LINK, datenschutzBerichtLink, impressumLink, tokenAusHash } from './nachweisDaten';
 import { abmeldenSenden, type AbmeldenAntwort } from './abmeldenDaten';
 import { spracheAusLink } from './kundenSprache';
 import { texteIn, type Sprache } from './kundenTexte';
@@ -50,16 +50,16 @@ function useSeitenRahmen(sprache: Sprache, titel: string) {
   }, [sprache, titel]);
 }
 
-function Fuss({ t }: { t: ReturnType<typeof texteIn> }) {
+function Fuss({ t, sprache }: { t: ReturnType<typeof texteIn>; sprache: Sprache }) {
   return (
     <footer className="kl-fuss">
       <p>{t('abm.fuss')}</p>
       <p className="kl-recht">
-        <a href={DATENSCHUTZ_BERICHT_LINK} target="_blank" rel="noopener noreferrer">
+        <a href={datenschutzBerichtLink(sprache)} target="_blank" rel="noopener noreferrer">
           {t('fuss.datenschutz')}
         </a>
         {' · '}
-        <a href={IMPRESSUM_LINK} target="_blank" rel="noopener noreferrer">
+        <a href={impressumLink(sprache)} target="_blank" rel="noopener noreferrer">
           {t('fuss.impressum')}
         </a>
       </p>
@@ -156,7 +156,7 @@ export default function AbmeldenSeite() {
       <div className="kl-zustand" role="status" aria-live="polite">
         {inhalt}
       </div>
-      <Fuss t={t} />
+      <Fuss t={t} sprache={sprache} />
     </div>
   );
 }

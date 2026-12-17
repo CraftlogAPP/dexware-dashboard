@@ -449,7 +449,6 @@
  "wd.auftraggeberBericht.denNachweisPerMail": "Only owners and managers can manage record emails.",
  "wd.auftraggeberBericht.keineVerbindungZumServer": "No connection to the server — please try again in a moment.",
  "wd.auftraggeberBericht.unbekannterFehler": "Unknown error",
- "wd.auftraggeberBericht.objekt": "Property",
  "wd.dialogs.keinBetriebGeladen": "No business loaded",
  "wd.dialogs.objektAnlegen": "Add property",
  "wd.dialogs.bearbeiten": "Edit {{name}}",

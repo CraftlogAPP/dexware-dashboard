@@ -200,7 +200,10 @@ console.log('\n[6] Quelltext-Wächter');
   check('Nachweis-Seite: keine Anmeldung, kein Supabase-Client, kein Speicher im Browser', !/AppAuth|createClient|@supabase|localStorage|sessionStorage|indexedDB/.test(seite + daten));
   check('Nachweis-Seite setzt noindex + no-referrer und entfernt canonical', /\['robots', 'noindex, nofollow, noarchive'\]/.test(seite) && /\['referrer', 'no-referrer'\]/.test(seite) && /canonical\?\.remove\(\)/.test(seite));
   check('Fotos/Logo nur über isSafeImgSrc, Fotos ohne Referrer', /e\.fotos\.filter\(isSafeImgSrc\)/.test(seite) && (seite.match(/referrerPolicy="no-referrer"/g) ?? []).length >= 2 && /isSafeImgSrc\(d\.betrieb\.logo\)/.test(seite));
-  check('Fuß: Datenschutz (#kunden-link) und Impressum verlinkt', /href={DATENSCHUTZ_LINK}/.test(seite) && /href={IMPRESSUM_LINK}/.test(seite) && ND.DATENSCHUTZ_LINK.endsWith('datenschutz.html#kunden-link'));
+  // seit 17.12.2026 in der Sprache der Seite (lib/rechtsUrl.ts): Deutsch = die bisherigen Links, sonst die englische Fassung
+  check('Fuß: Datenschutz (#kunden-link) und Impressum verlinkt, in der Sprache der Seite', /href={datenschutzLink\(f\.sprache\)}/.test(seite) && /href={impressumLink\(f\.sprache\)}/.test(seite)
+    && ND.DATENSCHUTZ_LINK.endsWith('datenschutz.html#kunden-link') && ND.datenschutzLink('de') === ND.DATENSCHUTZ_LINK && ND.impressumLink('de') === ND.IMPRESSUM_LINK
+    && ND.datenschutzLink('en') === 'https://winterdex.dexware.app/en/privacy.html#kunden-link' && ND.impressumLink('fi') === 'https://winterdex.dexware.app/en/imprint.html');
   check('externer Link mit noopener noreferrer', /href={WINTERDEX_LINK} target="_blank" rel="noopener noreferrer"/.test(seite));
   // Texte seit 16.12.2026 in kundenTexte.ts (Deutsch/Englisch, tests/kunden-sprache.test.mjs)
   const tabelle = lies('src/kunden/kundenTexte.ts');

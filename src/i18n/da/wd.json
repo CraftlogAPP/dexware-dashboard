@@ -449,7 +449,6 @@
  "wd.auftraggeberBericht.denNachweisPerMail": "Kun ejere og administratorer kan administrere dokumentation pr. mail.",
  "wd.auftraggeberBericht.keineVerbindungZumServer": "Ingen forbindelse til serveren – prøv igen om lidt.",
  "wd.auftraggeberBericht.unbekannterFehler": "Ukendt fejl",
- "wd.auftraggeberBericht.objekt": "Ejendom",
  "wd.dialogs.keinBetriebGeladen": "Ingen virksomhed indlæst",
  "wd.dialogs.objektAnlegen": "Opret ejendom",
  "wd.dialogs.bearbeiten": "Rediger {{name}}",

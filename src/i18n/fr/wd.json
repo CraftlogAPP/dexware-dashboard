@@ -449,7 +449,6 @@
  "wd.auftraggeberBericht.denNachweisPerMail": "Seuls les propriétaires et les gestionnaires peuvent gérer les e-mails de relevé.",
  "wd.auftraggeberBericht.keineVerbindungZumServer": "Pas de connexion au serveur — veuillez réessayer dans un instant.",
  "wd.auftraggeberBericht.unbekannterFehler": "Erreur inconnue",
- "wd.auftraggeberBericht.objekt": "Site",
  "wd.dialogs.keinBetriebGeladen": "Aucune entreprise chargée",
  "wd.dialogs.objektAnlegen": "Ajouter un site",
  "wd.dialogs.bearbeiten": "Modifier {{name}}",

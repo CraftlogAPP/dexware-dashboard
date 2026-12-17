@@ -449,7 +449,6 @@
  "wd.auftraggeberBericht.denNachweisPerMail": "Az igazoló e-maileket csak a tulajdonos és a kezelők állíthatják be.",
  "wd.auftraggeberBericht.keineVerbindungZumServer": "Nincs kapcsolat a szerverrel – próbáld újra mindjárt.",
  "wd.auftraggeberBericht.unbekannterFehler": "Ismeretlen hiba",
- "wd.auftraggeberBericht.objekt": "Ingatlan",
  "wd.dialogs.keinBetriebGeladen": "Nincs betöltött cég",
  "wd.dialogs.objektAnlegen": "Ingatlan felvétele",
  "wd.dialogs.bearbeiten": "{{name}} szerkesztése",

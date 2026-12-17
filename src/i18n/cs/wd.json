@@ -449,7 +449,6 @@
  "wd.auftraggeberBericht.denNachweisPerMail": "Doklady e-mailem spravují jen majitelé a vedoucí.",
  "wd.auftraggeberBericht.keineVerbindungZumServer": "Žádné spojení se serverem – zkuste to prosím hned znovu.",
  "wd.auftraggeberBericht.unbekannterFehler": "Neznámá chyba",
- "wd.auftraggeberBericht.objekt": "Objekt",
  "wd.dialogs.keinBetriebGeladen": "Žádná firma není načtena",
  "wd.dialogs.objektAnlegen": "Přidat objekt",
  "wd.dialogs.bearbeiten": "Upravit: {{name}}",

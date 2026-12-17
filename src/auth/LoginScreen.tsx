@@ -7,8 +7,15 @@ import { CONFIRM_TEXT } from './confirmReturn';
 import { LegalLinks } from '../components/LegalLinks';
 import { kuendigenUrl } from '../lib/einzelKasse';
 import { WEB_ONBOARDING } from '../lib/webOnboarding';
+import { RECHT_WEB, rechtsUrl } from '../lib/rechtsUrl';
+import { sprache } from '../i18n/index.ts';
 import { $t, $tj } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
+
+/** AGB/Datenschutz der App-Website: WinterDex in der Sprache der Oberfläche (lib/rechtsUrl.ts, Deutsch = wie bisher); die
+ *  übrigen Apps haben ihre Rechtstexte nur auf Deutsch — Adresse wie bisher. */
+const rechtLink = (landingUrl: string, seite: 'agb' | 'datenschutz'): string =>
+  landingUrl === RECHT_WEB ? rechtsUrl(seite, sprache()) : `${landingUrl}/${seite}.html`;
 
 type Mode = 'login' | 'signup' | 'reset-request' | 'reset-code';
 
@@ -268,8 +275,8 @@ export function LoginScreen({ returnTo }: {
             </button>
             <p className="muted small" style={{ marginTop: 10 }}>
               {$tj('rahmen.auth.LoginScreen.mitDerRegistrierungAkzeptierst', { w: ' ' })}
-              <a href={`${app.landingUrl}/agb.html`} target="_blank" rel="noreferrer">{$t('rahmen.auth.LoginScreen.agb')}</a>{$tj('rahmen.auth.LoginScreen.undDie', { w: ' ' })}
-              <a href={`${app.landingUrl}/datenschutz.html`} target="_blank" rel="noreferrer">{$t('rahmen.auth.LoginScreen.datenschutzerklaerung')}</a>.
+              <a href={rechtLink(app.landingUrl, 'agb')} target="_blank" rel="noreferrer">{$t('rahmen.auth.LoginScreen.agb')}</a>{$tj('rahmen.auth.LoginScreen.undDie', { w: ' ' })}
+              <a href={rechtLink(app.landingUrl, 'datenschutz')} target="_blank" rel="noreferrer">{$t('rahmen.auth.LoginScreen.datenschutzerklaerung')}</a>.
             </p>
             <div className="auth-links">
               <button type="button" className="btn ghost small" onClick={() => { setError(null); setMode('login'); }}>

@@ -449,7 +449,6 @@
  "wd.auftraggeberBericht.denNachweisPerMail": "Doar proprietarii și managerii pot gestiona e-mailurile cu dovezi.",
  "wd.auftraggeberBericht.keineVerbindungZumServer": "Nicio conexiune la server – reîncercați imediat.",
  "wd.auftraggeberBericht.unbekannterFehler": "Eroare necunoscută",
- "wd.auftraggeberBericht.objekt": "Obiectiv",
  "wd.dialogs.keinBetriebGeladen": "Nicio firmă încărcată",
  "wd.dialogs.objektAnlegen": "Adăugați obiectiv",
  "wd.dialogs.bearbeiten": "Editați {{name}}",

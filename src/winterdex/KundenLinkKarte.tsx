@@ -5,7 +5,7 @@
 // Darunter (seit 15.12.2026): „Nachweis automatisch per Mail“ (AuftraggeberBerichtTeil.tsx) — dieselbe Einstellung wie in
 // der App, damit das Büro sie ohne App-Bau nutzen kann.
 
-import { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';
+import { berichtsSpracheVon, imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Copy, ExternalLink, Link2, Mail, RefreshCw, XCircle } from 'lucide-react';
@@ -228,6 +228,7 @@ export function KundenLinkKarteInhalt({
             ops={bericht.ops}
             neuLaden={link ? `${link.token}|${link.gueltigBis ?? ''}|${link.abgelaufen}` : 'kein'}
             onLinkGeaendert={state.reload}
+            berichtsSprache={berichtsSpracheVon(betriebOrg)}
           />
         </div>
       )}

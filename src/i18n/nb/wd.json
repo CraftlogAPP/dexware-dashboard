@@ -449,7 +449,6 @@
  "wd.auftraggeberBericht.denNachweisPerMail": "Bare eiere og ledere kan administrere dokumentasjon på e-post.",
  "wd.auftraggeberBericht.keineVerbindungZumServer": "Ingen forbindelse med serveren – prøv igjen om litt.",
  "wd.auftraggeberBericht.unbekannterFehler": "Ukjent feil",
- "wd.auftraggeberBericht.objekt": "Eiendom",
  "wd.dialogs.keinBetriebGeladen": "Ingen bedrift lastet inn",
  "wd.dialogs.objektAnlegen": "Legg til eiendom",
  "wd.dialogs.bearbeiten": "Rediger {{name}}",

@@ -92,6 +92,10 @@ console.log('\n[4] Quelltext-Wächter');
   const abmTexte = (lies('src/kunden/kundenTexte.ts').match(/^ {2}'(abm\.[^']+|fuss\.(datenschutz|impressum))': '.*',$/gm) ?? []).join('\n');
   check('keine Werbung (nur „Nachweis erstellt mit WinterDex“, Datenschutz, Impressum)', !/utm_|dexware\.app\/\?|Pro\b|Abo|kostenlos|free|subscription plan/.test(seite + abmTexte) && /'abm\.fuss': 'Nachweis erstellt mit WinterDex'/.test(abmTexte) && /'abm\.fuss': 'Record created with WinterDex'/.test(abmTexte) && /t\('abm\.fuss'\)/.test(seite));
   check('Datenschutz-Link auf den Abschnitt auftraggeber-bericht', /DATENSCHUTZ_LINK\.replace\(\/#\.\*\$\/, '#auftraggeber-bericht'\)/.test(seite));
+  // seit 17.12.2026: Datenschutz/Impressum in der Sprache der Seite (lib/rechtsUrl.ts, Deutsch = wie bisher)
+  check('Fuß: Datenschutz (auftraggeber-bericht) und Impressum in der Sprache der Seite', /<Fuss t=\{t\} sprache=\{sprache\} \/>/.test(seite)
+    && /href=\{datenschutzBerichtLink\(sprache\)\}/.test(seite) && /href=\{impressumLink\(sprache\)\}/.test(seite)
+    && /export const datenschutzBerichtLink = \(sprache\?: string \| null\): string => rechtsUrl\('datenschutz', sprache, 'auftraggeber-bericht'\);/.test(lies('src/kunden/nachweisDaten.ts')));
   check('kein console.*', !/console\.(log|warn|error|info)/.test(seite + daten));
 }
 

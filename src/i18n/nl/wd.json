@@ -449,7 +449,6 @@
  "wd.auftraggeberBericht.denNachweisPerMail": "Alleen eigenaren en beheerders kunnen verslagmails beheren.",
  "wd.auftraggeberBericht.keineVerbindungZumServer": "Geen verbinding met de server — probeer het zo meteen nog een keer.",
  "wd.auftraggeberBericht.unbekannterFehler": "Onbekende fout",
- "wd.auftraggeberBericht.objekt": "Object",
  "wd.dialogs.keinBetriebGeladen": "Geen bedrijf geladen",
  "wd.dialogs.objektAnlegen": "Object aanmaken",
  "wd.dialogs.bearbeiten": "{{name}} bewerken",

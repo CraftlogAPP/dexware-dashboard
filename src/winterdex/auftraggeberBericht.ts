@@ -9,6 +9,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { zeitTeile, type BerichtDaten, type BerichtEinsatz, type BerichtGps } from './auftraggeberMail';
 import { utcVersatzMin } from './nachweisZeit';
+import { rechtsUrl } from '../lib/rechtsUrl';
 import type { Operation } from './types';
 import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
@@ -48,6 +49,7 @@ $modulText(() => (MAIL_UHRZEIT = $MAIL_UHRZEIT()));
 /** Platzhalter in der Vorschau (die echte Mail hat die Adressen mit Schlüssel) */
 export const VORSCHAU_LINK = 'https://dashboard.dexware.app/nachweis#…';
 export const VORSCHAU_ABMELDEN = 'https://dashboard.dexware.app/abmelden#…';
+/** Datenschutz-Abschnitt zur Mail auf Deutsch (die Vorschau nimmt rechtsUrl in der Berichtssprache — Deutsch = diese Adresse) */
 export const DATENSCHUTZ_URL = 'https://winterdex.dexware.app/datenschutz.html#auftraggeber-bericht';
 
 const str = (x: unknown) => (typeof x === 'string' && x ? x : null);
@@ -302,7 +304,12 @@ export function vorschauDaten(o: {
   ops: readonly VorschauEinsatz[];
   fotos?: Readonly<Record<string, number>>;
   jetzt?: Date;
+  /** Berichtssprache des Betriebs (berichtsSpracheVon, wie am Server betrieb_sprache): Mail in dieser Sprache; leer oder 'de' =
+   *  Deutsch wie bisher */
+  sprache?: string | null;
 }): { daten: BerichtDaten; beispiel: boolean; tag: string; ids: string[] } {
+  // Sprache der Mail (null = Deutsch wie bisher)
+  const s = o.sprache && o.sprache !== 'de' ? o.sprache : null;
   const echte = o.ops.filter((e) => !e.canceled && tagInZone(e.started_at, o.zone));
   let liste: BerichtEinsatz[];
   let tag: string;
@@ -340,7 +347,8 @@ export function vorschauDaten(o: {
         ende: new Date(Date.parse(beginn) + 26 * 60e3).toISOString(),
         massnahme: 'cleared_gritted',
         streumittel: 'Splitt',
-        menge: 'ca. 10 kg',
+        // Beispiel-Eingabe des Betriebs (Freitext) in der Sprache der Mail, wie die App
+        menge: s ? (s === 'en' ? 'approx. 10 kg' : '10 kg') : 'ca. 10 kg',
         gps: 'vor_ort',
         pruefcode: '3f9a1c0be47d',
         fotos: 2,
@@ -355,9 +363,11 @@ export function vorschauDaten(o: {
     daten: {
       betrieb: { name: o.betrieb },
       zone: o.zone,
-      objekte: [{ name: o.objekt || $t('wd.auftraggeberBericht.objekt'), adresse: o.adresse ?? null, link: VORSCHAU_LINK, einsaetze: liste }],
+      // ohne Namen setzt berichtModell den Ersatznamen in der Sprache der Mail („Objekt“, „Property“ …) — wie die App
+      objekte: [{ name: o.objekt || '', adresse: o.adresse ?? null, link: VORSCHAU_LINK, einsaetze: liste }],
       abmeldenUrl: VORSCHAU_ABMELDEN,
-      datenschutzUrl: DATENSCHUTZ_URL,
+      datenschutzUrl: rechtsUrl('datenschutz', s, 'auftraggeber-bericht'),
+      ...(s ? { sprache: s } : {}),
     },
   };
 }

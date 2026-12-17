@@ -449,7 +449,6 @@
  "wd.auftraggeberBericht.denNachweisPerMail": "Bara ägare och arbetsledare kan hantera rapport via e-post.",
  "wd.auftraggeberBericht.keineVerbindungZumServer": "Ingen anslutning till servern – försök igen om en stund.",
  "wd.auftraggeberBericht.unbekannterFehler": "Okänt fel",
- "wd.auftraggeberBericht.objekt": "Fastighet",
  "wd.dialogs.keinBetriebGeladen": "Inget företag laddat",
  "wd.dialogs.objektAnlegen": "Lägg till fastighet",
  "wd.dialogs.bearbeiten": "Redigera {{name}}",

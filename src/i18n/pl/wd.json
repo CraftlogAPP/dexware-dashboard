@@ -449,7 +449,6 @@
  "wd.auftraggeberBericht.denNachweisPerMail": "Raportem e-mailem zarządzają tylko właściciele i kierownicy.",
  "wd.auftraggeberBericht.keineVerbindungZumServer": "Brak połączenia z serwerem – spróbuj ponownie za chwilę.",
  "wd.auftraggeberBericht.unbekannterFehler": "Nieznany błąd",
- "wd.auftraggeberBericht.objekt": "Obiekt",
  "wd.dialogs.keinBetriebGeladen": "Nie wczytano firmy",
  "wd.dialogs.objektAnlegen": "Dodaj obiekt",
  "wd.dialogs.bearbeiten": "Edytuj: {{name}}",

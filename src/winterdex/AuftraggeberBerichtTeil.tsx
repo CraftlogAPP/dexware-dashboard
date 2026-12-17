@@ -12,6 +12,7 @@ import { Link } from 'react-router-dom';
 import { Eye, Mail } from 'lucide-react';
 import { Modal } from '../components/form';
 import { absenderAnzeige, berichtHtml, berichtModell, tagLang, type BerichtModell } from './auftraggeberMail';
+import { sprache } from '../i18n/index.ts';
 import {
   MAX_RUECKLAUF,
   TEXT_ADRESSE,
@@ -47,6 +48,7 @@ export function AuftraggeberBerichtTeil({
   ops,
   neuLaden,
   onLinkGeaendert,
+  berichtsSprache,
 }: {
   propertyId: string;
   objektName: string;
@@ -63,6 +65,8 @@ export function AuftraggeberBerichtTeil({
   neuLaden?: string;
   /** Einschalten hat einen Kunden-Link erzeugt → Karte lädt den Link neu */
   onLinkGeaendert: () => void;
+  /** Berichtssprache des Betriebs (berichtsSpracheVon) — Mail und Vorschau in dieser Sprache; fehlt = Deutsch */
+  berichtsSprache?: string;
 }) {
   const [phase, setPhase] = useState<Phase>('laden');
   const [stand, setStand] = useState<BerichtStand | null>(null);
@@ -164,7 +168,7 @@ export function AuftraggeberBerichtTeil({
 
   const vorschauZeigen = () =>
     void ausfuehren(async () => {
-      const basis = { betrieb, objekt: objektName, adresse: objektAdresse ?? null, zone, ops: ops ?? [] };
+      const basis = { betrieb, objekt: objektName, adresse: objektAdresse ?? null, zone, ops: ops ?? [], sprache: berichtsSprache };
       const erst = vorschauDaten(basis);
       const fotos = erst.ids.length ? await api.fotos(erst.ids).catch(() => ({})) : {};
       const { daten, beispiel, tag } = vorschauDaten({ ...basis, fotos });
@@ -352,13 +356,13 @@ export function AuftraggeberBerichtTeil({
               </div>
             ) : (
               <div className="muted small" style={{ marginBottom: 10 }}>
-                {$tj('wd.AuftraggeberBerichtTeil.mitDenEinsaetzenVom', { tagLang: tagLang(vorschau.tag) })}
+                {$tj('wd.AuftraggeberBerichtTeil.mitDenEinsaetzenVom', { tagLang: tagLang(vorschau.tag, sprache()) })}
               </div>
             )}
             <div className="small" style={{ display: 'grid', gap: 2, marginBottom: 10 }}>
               <div>
                 <span className="muted">{$t('wd.AuftraggeberBerichtTeil.von')}</span>
-                {absenderAnzeige(vorschau.modell.betrieb)}
+                {absenderAnzeige(vorschau.modell.betrieb, undefined, undefined, vorschau.modell.sprache)}
               </div>
               <div>
                 <span className="muted">{$t('wd.AuftraggeberBerichtTeil.an')}</span>

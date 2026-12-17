@@ -175,7 +175,7 @@ console.log('\n[5] Vorschau');
   const leer = B.vorschauDaten({ betrieb: 'Muster GmbH', objekt: '', zone: W, ops: [ops[2]], jetzt: new Date('2026-12-15T22:30:00Z') });
   const bsp = leer.daten.objekte[0].einsaetze[0];
   check('ohne Einsätze (nur Storno) → Beispiel am heutigen Tag in Wiener Zeit, 05:12 Uhr',
-    leer.beispiel && leer.tag === '2026-12-15' && bsp.beginn === '2026-12-15T04:12:00.000Z' && leer.ids.length === 0 && leer.daten.objekte[0].name === 'Objekt', { tag: leer.tag, beginn: bsp.beginn });
+    leer.beispiel && leer.tag === '2026-12-15' && bsp.beginn === '2026-12-15T04:12:00.000Z' && leer.ids.length === 0 && M.berichtModell(leer.daten).objekte[0].name === 'Objekt', { tag: leer.tag, beginn: bsp.beginn });
   const sommer = B.vorschauDaten({ betrieb: 'X', objekt: 'Y', zone: W, ops: [], jetzt: new Date('2027-07-01T10:00:00Z') });
   check('Beispiel im Sommer: 05:12 MESZ = 03:12 UTC', sommer.daten.objekte[0].einsaetze[0].beginn === '2027-07-01T03:12:00.000Z');
 }
