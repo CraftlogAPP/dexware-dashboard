@@ -275,7 +275,10 @@ export function mitgliederAus(m: unknown, mails: ReadonlyMap<string, string>): M
     const o = x && typeof x === 'object' ? (x as Record<string, unknown>) : null;
     if (!o || typeof o.u !== 'string' || !o.u) continue;
     const rolle: Mitglied['rolle'] = o.rolle === 'owner' || o.rolle === 'admin' ? o.rolle : 'worker';
-    out.push({ u: o.u, rolle, name: kurzName(text(o.n)) ?? mails.get(o.u) ?? `${ROLLE_NAME[rolle]} ${out.length + 1}` });
+    // Ersatzname erst beim Lesen (Getter): im Winterdienst-Plan in der Berichtssprache, sonst in der Sprache der Oberfläche
+    const fest = kurzName(text(o.n)) ?? mails.get(o.u);
+    const nr = out.length + 1;
+    out.push(fest != null ? { u: o.u, rolle, name: fest } : { u: o.u, rolle, get name() { return `${ROLLE_NAME[rolle]} ${nr}`; } });
   }
   return out;
 }

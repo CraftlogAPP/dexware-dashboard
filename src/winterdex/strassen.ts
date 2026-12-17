@@ -58,7 +58,9 @@ export interface StrassenTabelle {
 export type StrassenAnzeige = { art: 'ermittelt' } | StrassenTabelle;
 
 /** Quellenangabe (ODbL) — überall, wo Straßennamen erscheinen; gleich für jedes OSM-Verfahren (Nominatim, Overpass). */
-export const STRASSEN_QUELLE = '© OpenStreetMap-Mitwirkende';
+const $STRASSEN_QUELLE = () => $t('wd.strassen.openstreetmapMitwirkende');
+export let STRASSEN_QUELLE = $STRASSEN_QUELLE();
+$modulText(() => (STRASSEN_QUELLE = $STRASSEN_QUELLE()));
 export const STRASSEN_QUELLE_URL = 'https://www.openstreetmap.org/copyright';
 
 /**

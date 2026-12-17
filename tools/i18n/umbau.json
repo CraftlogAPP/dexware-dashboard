@@ -11,7 +11,7 @@
     },
     {
       "datei": "src/winterdex/monatsRueckblick.ts",
-      "grund": "zeichengleich mit der App (mobile/src/lib/monatsRueckblick.ts); App-Fassung mit Sprache übernehmen"
+      "grund": "zeichengleich mit der App (mobile/src/lib/monatsRueckblick.ts); App-Fassung mit Text-Tabelle übernommen 17.12. — Texte setzt rueckblickDaten.ts (Handänderung)"
     },
     {
       "datei": "src/winterdex/einsatz/demo.tsx",
@@ -175,7 +175,7 @@
   ],
   "teile": {
     "rahmen": 767,
-    "wd": 1663,
+    "wd": 1725,
     "wd-aussendienst": 439,
     "wd-einsatz": 13,
     "wd-pages": 720,
@@ -314,6 +314,11 @@
       "datei": "src/winterdex/appRecht/data/regionenGrenzen.ts",
       "quelle": "WinterDex mobile/src/data/regionenGrenzen.ts (feat/international 603feca, Rechtstexte/Grenzen je Land)",
       "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
+    },
+    {
+      "datei": "src/winterdex/monatsRueckblick.ts",
+      "quelle": "WinterDex mobile/src/lib/monatsRueckblick.ts (feat/international 89b564f, Text-Tabelle RbTexte + setzeMonatsRueckblickTexte)",
+      "pruefung": "tests/i18n-hand.test.mjs [Rueckblick]: Fingerabdruck + byte-gleich mit der App (WINTERDEX_MOBILE); Deutsch Zeichen für Zeichen wie die alte Kopie"
     }
   ],
   "mehrzahl": [
@@ -381,6 +386,15 @@
     "wd.routeReport.abschnitte",
     "wd.routeReport.fotosZuDieserFahrt",
     "wd.routeReport.strassenDerTourVon",
+    "wd.rueckblickDaten.davonFahrten",
+    "wd.rueckblickDaten.einsaetzeDokumentiert",
+    "wd.rueckblickDaten.einsatztage",
+    "wd.rueckblickDaten.fahrten",
+    "wd.rueckblickDaten.meinImWinterdienstEinsaetze",
+    "wd.rueckblickDaten.mitWinterdexEinsaetzeDokumentier",
+    "wd.rueckblickDaten.mitWinterdexStandEinsaetze",
+    "wd.rueckblickDaten.naechteImEinsatz",
+    "wd.rueckblickDaten.objekteBetreut",
     "wd.schadenfallAkte.eintraege",
     "wd.schadenfallAkte.zumZeitpunktGueltigeAmtliche",
     "wd.standortWetterDaten.glaetteUnbekannt",

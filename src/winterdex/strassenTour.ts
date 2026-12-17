@@ -159,6 +159,9 @@ export const STATUS_TEXT: Record<StrassenStatus, string> = {
 };
 export const STATUS_ZEICHEN: Record<StrassenStatus, string> = { gefahren: '✓', teilweise: '◐', offen: '✗', ausgelassen: '–' };
 
+/** Spaltenkopf der Straßen-Tabelle im Nachweis: „Strecke“ = gefahrene Länge (eigener Text — sonst meint „Strecke“ im Nachweis die Vorlage) */
+export const streckeSpalte = (): string => $t('wd.strassenTour.strecke');
+
 export const strassenWort = (n: number) => `${n} ${n === 1 ? $t('wd.strassenTour.strasse2') : $t('wd.strassenTour.strassen', { '#': n })}`;
 
 /** Straßen gefahren/gesamt eines Nachweises (null = alte Fahrt ohne Liste) */

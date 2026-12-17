@@ -5286,6 +5286,11 @@
   "de": "Erster Einsatz",
   "t": "Primo intervento"
  },
+ "wd.exportLists.fahrten": {
+  "de": "Fahrten",
+  "t": "Giri",
+  "vorrang": true
+ },
  "wd.exportLists.freieFahrtOhneVorlage": {
   "de": "Freie Fahrt (ohne Vorlage)",
   "t": "Giro libero (senza modello)"
@@ -5297,6 +5302,26 @@
  "wd.exportLists.hinweis": {
   "de": "Hinweis",
   "t": "Nota"
+ },
+ "wd.exportLists.info": {
+  "de": "Info",
+  "t": "Info",
+  "vorrang": true
+ },
+ "wd.exportLists.jeMitarbeiter": {
+  "de": "Je Mitarbeiter",
+  "t": "Per collaboratore",
+  "vorrang": true
+ },
+ "wd.exportLists.jeObjekt": {
+  "de": "Je Objekt",
+  "t": "Per immobile",
+  "vorrang": true
+ },
+ "wd.exportLists.jeStrecke": {
+  "de": "Je Strecke",
+  "t": "Per percorso",
+  "vorrang": true
  },
  "wd.exportLists.kilometer": {
   "de": "Kilometer",
@@ -5349,6 +5374,11 @@
  "wd.exportLists.objektNichtMehrVorhanden": {
   "de": "(Objekt nicht mehr vorhanden)",
   "t": "(immobile non più presente)"
+ },
+ "wd.exportLists.objekte": {
+  "de": "Objekte",
+  "t": "Immobili",
+  "vorrang": true
  },
  "wd.exportLists.objekteAnzahl": {
   "de": "Objekte (Anzahl)",
@@ -5414,6 +5444,11 @@
   "de": "Std. Kontrolliert",
   "t": "Ore controllo"
  },
+ "wd.exportLists.storniert": {
+  "de": "Storniert",
+  "t": "Annullati",
+  "vorrang": true
+ },
  "wd.exportLists.storniertAm": {
   "de": "Storniert am",
   "t": "Annullato il"
@@ -5422,9 +5457,19 @@
   "de": "Storno-Grund",
   "t": "Motivo dell’annullamento"
  },
+ "wd.exportLists.strecke": {
+  "de": "Strecke",
+  "t": "Percorso",
+  "vorrang": true
+ },
  "wd.exportLists.streumenge": {
   "de": "Streumenge",
   "t": "Quantità sparsa"
+ },
+ "wd.exportLists.streumittel": {
+  "de": "Streumittel",
+  "t": "Materiale antighiaccio",
+  "vorrang": true
  },
  "wd.exportLists.streumittelGesamt": {
   "de": "Streumittel gesamt",
@@ -8781,6 +8826,11 @@
   "de": "Straßenverlauf nicht verfügbar.",
   "t": "Strade percorse non disponibili."
  },
+ "wd.routeReport.strecke": {
+  "de": "Strecke",
+  "t": "Percorso",
+  "vorrang": true
+ },
  "wd.routeReport.streckenNachweisMitGps": {
   "de": "Strecken-Nachweis mit GPS und Zeitstempel.{{tag1}} Die Fahrt wird per GPS aufgezeichnet (ungenaue Punkte über ±35 m\n  und GPS-Sprünge werden ausgelassen). Gefahrene Länge, Abdeckung der Strecken-Vorlage und den Server-Eingang berechnet der Server\n  selbst — unabhängig von Handy-Uhr und App. Abdeckung: Die Vorlage wird alle 10 m geprüft; ein Abschnitt gilt als befahren, wenn die\n  aufgezeichnete Fahrt höchstens 25 m entfernt verlief. Kurze Signal-Abrisse (höchstens 45 Sekunden und 400 m, z. B. Unterführung)\n  werden geradlinig überbrückt und zählen als befahren. Die Linie in der Karte ist zur besseren Lesbarkeit leicht geglättet (höchstens 5 m Abweichung); Länge, Abdeckung und Prüfcode beruhen auf den unveränderten GPS-Punkten. Unterbrechungen der Aufzeichnung (Pause, App bzw. Seite verlassen oder länger\n  als 45 Sekunden keine brauchbare Position) werden mit Uhrzeit vermerkt und nicht als gefahren gewertet; im Kartenbild sind sie gelb gepunktet. Im Kartenbild einer einzelnen Fahrt folgt die Punktlinie der Strecken-Vorlage, wenn es zu Ort und Dauer passt: Das ist der wahrscheinliche Weg, ergänzt und nicht gemessen — er zählt weder zur Länge noch zur Abdeckung. Jede Fahrt erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder, bei neueren Fahrten auch über die Prüfsumme jedes Fotos); eine spätere Änderung ist\n  technisch gesperrt. {{tag2}}Unabhängig prüfen, ohne Anmeldung:{{tag3}} auf {{tag4}}{{PRUEF_SEITE}}{{tag5}} den Prüfcode eingeben (12 Zeichen genügen).",
   "t": "Registro del tragitto con GPS e marca temporale.{{tag1}} Il giro viene registrato via GPS (i punti imprecisi oltre ±35 m\n  e i salti GPS vengono omessi). Lunghezza percorsa, copertura del modello di percorso e arrivo al server li calcola il server\n  stesso – indipendentemente dall’orologio del telefono e dall’app. Copertura: il modello viene controllato ogni 10 m; un tratto conta come percorso se il\n  giro registrato è passato al massimo a 25 m di distanza. Brevi interruzioni del segnale (al massimo 45 secondi e 400 m, p. es. sottopassaggio)\n  vengono colmate in linea retta e contano come percorse. La linea sulla mappa è leggermente levigata per una migliore leggibilità (al massimo 5 m di scostamento); lunghezza, copertura e codice di verifica si basano sui punti GPS invariati. Le interruzioni della registrazione (pausa, uscita dall’app o dalla pagina oppure per più\n  di 45 secondi nessuna posizione utilizzabile) vengono annotate con l’orario e non contano come percorse; nell’immagine della mappa sono punteggiate in giallo. Nell’immagine della mappa di un singolo giro la linea punteggiata segue il modello di percorso, se è compatibile con luogo e durata: è il percorso probabile, completato e non misurato – non conta né per la lunghezza né per la copertura. Ogni giro riceve all’arrivo un codice di verifica (SHA-256 su tutti i campi del registro, per i giri più recenti anche sulla somma di controllo di ogni foto); una modifica successiva è\n  tecnicamente bloccata. {{tag2}}Verifica indipendente, senza bisogno di accedere:{{tag3}} inserisci su {{tag4}}{{PRUEF_SEITE}}{{tag5}} il codice di verifica (bastano 12 caratteri)."
@@ -8853,6 +8903,21 @@
  "wd.routes.streckenKonntenNichtGeladen": {
   "de": "Strecken konnten nicht geladen werden",
   "t": "Non è stato possibile caricare i tragitti"
+ },
+ "wd.rueckblickDaten.fahrt": {
+  "de": "Fahrt",
+  "t": "giro",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.fahrten": {
+  "de": "Fahrten",
+  "t": "giri",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.gestreut2": {
+  "de": "{{menge}} gestreut",
+  "t": "sparsi {{menge}}",
+  "vorrang": true
  },
  "wd.rueckblickDaten.zuVieleEintraegeFuer": {
   "de": "Zu viele Einträge für den Monatsrückblick.",
@@ -9221,6 +9286,11 @@
  "wd.schadenfallAkte.storniert": {
   "de": "STORNIERT",
   "t": "ANNULLATO"
+ },
+ "wd.schadenfallAkte.strecke": {
+  "de": "Strecke",
+  "t": "Percorso",
+  "vorrang": true
  },
  "wd.schadenfallAkte.streckeAbgedeckt": {
   "de": "Strecke abgedeckt",
@@ -10170,9 +10240,19 @@
   "de": "Stand:",
   "t": "Aggiornato al:"
  },
+ "wd.winterdienstPlan.strecke": {
+  "de": "Strecke",
+  "t": "Percorso",
+  "vorrang": true
+ },
  "wd.winterdienstPlan.strecken": {
   "de": "Strecken: {{NICHT}}",
   "t": "Percorsi: {{NICHT}}"
+ },
+ "wd.winterdienstPlan.strecken2": {
+  "de": "Strecken",
+  "t": "Percorsi",
+  "vorrang": true
  },
  "wd.winterdienstPlan.streumittelInDerApp": {
   "de": "Streumittel (in der App wählbar)",

@@ -9,6 +9,8 @@
 //   [C17] Anzeige per Kennzeichen (betroffen erledigt, Archiv-Vermerk ohne Prüfcode, Doppelung als Zeile, Fahrt-Art-Symbol)
 //   [C13] Objektliste: Vorlage/Export in jeder Sprache → Import erkennt die Spalten wieder
 //   [A]   Gespeicherte Werte (Notizen, Ersatznamen „Straße N“ im Server-Prüfcode, Tour-Name) immer Deutsch
+//   [Dritte] Punkt 4: Kartenbild-Beschriftung, „Mitarbeiter 3“, Excel-Blattnamen, „Strecke“ (Route/Länge) in der Berichtssprache
+//   [Rueckblick] Monatsrückblick-Bild: App-Kopie mit Text-Tabelle, Deutsch wie bisher, Bild in der Berichtssprache
 //   node tests/i18n-hand.test.mjs
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
@@ -319,6 +321,210 @@ console.log('\n[QuellenDE] Datenquellen für Betriebe in Deutschland (master 16.
   }).map(([s]) => s);
   check(`in ${SPRACHEN.length} anderen Sprachen: Liste in der Sprache der Oberfläche (nicht die beim Laden festgehaltene), kein deutscher Zusatz`, falsch.length === 0, falsch);
   auf('de');
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [Dritte]
+console.log('\n[Dritte] Punkt 4: was im Nachweis/in der Liste für Dritte steht, folgt der Berichtssprache (Kartenbild, „Mitarbeiter 3“, Excel-Blätter, „Strecke“)');
+{
+  globalThis.__dexwareWb = WB;
+  const BE = await web('src/i18n/bericht.ts');
+  const KB = await web('src/winterdex/kartenBild.ts');
+  const FZ = await web('src/winterdex/fahrtZeit.ts');
+  const DF = await web('src/winterdex/einsatz/demoFahrt.ts');
+  const RR = await web('src/winterdex/routeReport.ts');
+  const ED = await web('src/winterdex/einsatzDaten.ts');
+  const WP = await web('src/winterdex/winterdienstPlan.ts');
+  const XL = await web('src/winterdex/exportLists.ts');
+  const ST = await web('src/winterdex/strassenTour.ts');
+  const AT = { id: 'o', name: 'Bauhof Musterstadt', land: 'AT' };
+  const FI = { id: 'o', name: 'Kunnossapito Oy', land: 'FI' };
+  const US = { id: 'o', name: 'Snow Co', land: 'US', zeitzone: 'America/Chicago' };
+
+  // Kartenbild ohne Browser: Leinwand und Kacheln nachgebaut, jede Beschriftung wird mitgeschrieben
+  const texte = [];
+  const ctx = new Proxy({}, { get: (o, k) => (k === 'fillText' ? (t) => texte.push(String(t)) : k === 'measureText' ? (t) => ({ width: String(t).length * 6.6 }) : k in o ? o[k] : () => {}), set: (o, k, v) => ((o[k] = v), true) });
+  const vorher = { document: globalThis.document, Image: globalThis.Image };
+  globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ctx, toDataURL: () => 'data:image/jpeg;base64,AA' }) };
+  globalThis.Image = class { set src(u) { this._s = u; setTimeout(() => this.onload?.(), 0); } get src() { return this._s; } };
+  const run = DF.demoRun('demo-bauhof');
+  const F = FZ.fahrtDaten(run.track, run.started_at, run.ended_at, run.gaps);
+  const bild = async (org, ui) => {
+    auf(ui);
+    texte.length = 0;
+    const kb = await KB.kartenBilder(F, { plan: null, marken: [], startLabel: null, endeLabel: null }, { timeZone: 'Europe/Vienna', org });
+    const r = { zeiten: kb ? kb.ausschnitte.map((a) => a.zeiten).filter(Boolean) : [], texte: [...texte], ui: K.$t('wd.kartenBild.openstreetmapMitwirkende') };
+    auf('de');
+    return r;
+  };
+  const fiQ = WB.fi['wd.kartenBild.openstreetmapMitwirkende'];
+  const enQ = WB.en['wd.kartenBild.openstreetmapMitwirkende'];
+  const bAT = await bild(AT, 'en');
+  check('Kartenbild Betrieb AT, Oberfläche Englisch: Besuchszeiten „… Uhr“ (24 h), Quelle „© OpenStreetMap-Mitwirkende“',
+    bAT.zeiten.length === 3 && bAT.zeiten.every((z) => /^\d\d:\d\d–\d\d:\d\d.* Uhr$/.test(z)) && bAT.texte.includes('© OpenStreetMap-Mitwirkende'), bAT);
+  const bFI = await bild(FI, 'de');
+  check('Kartenbild Betrieb FI, Oberfläche Deutsch: Besuchszeiten und Quelle finnisch (vorher nach dem Laden der Kacheln in der Oberflächen-Sprache)',
+    bFI.zeiten.length === 3 && bFI.zeiten.every((z) => !/Uhr/.test(z) && /\d\d\.\d\d/.test(z)) && bFI.texte.includes(fiQ) && !bFI.texte.includes('© OpenStreetMap-Mitwirkende') && fiQ !== '© OpenStreetMap-Mitwirkende', bFI);
+  const bUS = await bild(US, 'de');
+  check('Kartenbild Betrieb USA: Besuchszeiten 12 h (AM/PM), Quelle englisch', bUS.zeiten.length === 3 && bUS.zeiten.every((z) => /AM|PM/.test(z)) && bUS.texte.includes(enQ), bUS);
+  const bOhne = await bild(null, 'en');
+  check('ohne Betrieb: Sprache der Oberfläche (wie bisher)', bOhne.texte.includes(enQ) && bOhne.zeiten.every((z) => !/Uhr/.test(z)), bOhne);
+  check('danach wieder die Sprache der Oberfläche (Text-Konstanten der Module zurück)', bFI.ui === '© OpenStreetMap-Mitwirkende' && bAT.ui === enQ, [bFI.ui, bAT.ui]);
+  // Sammel-Nachweis: ein Kachelsatz, alle Fahrten
+  auf('de');
+  texte.length = 0;
+  const sam = await KB.kartenBilderSammel([{ F, missed: null }, { F, missed: null }], { timeZone: 'Europe/Vienna', org: FI });
+  check('Sammel-Kartenbilder Betrieb FI: Quelle finnisch, danach Oberfläche Deutsch', sam.length === 2 && sam.every(Boolean) && texte.filter((t) => t === fiQ).length === 2 && K.$t('wd.kartenBild.openstreetmapMitwirkende') === '© OpenStreetMap-Mitwirkende', texte);
+  // Einzel-PDF mit Karte: Zeitmarken im Bild in der Berichtssprache (Finnisch 09.35, nicht 09:35)
+  auf('de');
+  texte.length = 0;
+  const html = await RR.buildRunHtmlMitKarte(FI, run, null, { timeZone: 'Europe/Helsinki' });
+  const uhrzeiten = texte.filter((t) => /^\d\d[.:]\d\d$/.test(t));
+  check('Fahrt-PDF mit Karte, Betrieb FI: Zeitmarken im Kartenbild finnisch (09.35), PDF-Text finnisch', uhrzeiten.length >= 3 && uhrzeiten.every((t) => t.includes('.')) && html.includes(fiQ) && html.includes('<img'), uhrzeiten.slice(0, 6));
+  texte.length = 0;
+  await RR.buildRunHtmlMitKarte(AT, run, null, { timeZone: 'Europe/Vienna' });
+  const uhrAT = texte.filter((t) => /^\d\d[.:]\d\d$/.test(t));
+  check('… Betrieb AT: Zeitmarken wie bisher (09:35)', uhrAT.length >= 3 && uhrAT.every((t) => t.includes(':')), uhrAT.slice(0, 6));
+  globalThis.document = vorher.document;
+  globalThis.Image = vorher.Image;
+  const kbq = lies('src/winterdex/kartenBild.ts');
+  const rrq = lies('src/winterdex/routeReport.ts');
+  check('Quelltext: zeichne() läuft in imBild (Übersicht, Ausschnitte, Sammel); routeReport gibt den Betrieb mit und rechnet die Zeitmarken im Bericht',
+    (kbq.match(/imBild\(opts\.org, \(\) => zeichne\(/g) ?? []).length === 2 && kbq.includes('return imBild(opts.org, () => fahrten.map(') && rrq.includes('const zt = imBericht(org, () => zeitTeile(run, tz));')
+      && rrq.includes('{ zeitlimitMs: opts.zeitlimitMs, timeZone: tz, org }') && /timeZone: tz,\n\s+org,\n/.test(rrq));
+
+  // „Mitarbeiter 3“: Ersatzname erst beim Lesen — im Winterdienst-Plan in der Berichtssprache
+  auf('en');
+  const team = ED.mitgliederAus([{ u: 'u1', n: 'Eva Gruber', rolle: 'owner' }, { u: 'u2', n: null, rolle: 'worker' }, { u: 'u3', n: null, rolle: 'admin' }], new Map());
+  const enName = team[2].name;
+  const atName = BE.imBericht(AT, () => team[2].name);
+  const fiName = BE.imBericht(FI, () => WP.zustaendigText(['u2', 'u3'], team));
+  auf('de');
+  const deName = team[2].name;
+  check('Ersatzname folgt der Sprache, die gerade gilt (Oberfläche EN, Bericht AT = „Verwalter 3“, Bericht FI finnisch)',
+    enName === `${WB.en['wd.einsatzDaten.verwalter']} 3` && atName === 'Verwalter 3' && deName === 'Verwalter 3' && fiName === `${WB.fi['wd.einsatzDaten.mitarbeiter']} 2, ${WB.fi['wd.einsatzDaten.verwalter']} 3` && team[0].name === 'E. Gruber', [enName, atName, fiName, deName]);
+  check('… JSON/Kopie trägt den Namen (Getter wird gelesen)', JSON.parse(JSON.stringify(team))[1].name === 'Mitarbeiter 2' && { ...team[2] }.name === 'Verwalter 3');
+
+  // Excel-Blattnamen in der Sprache der Liste; die Hinweise nennen genau diese Blätter
+  const P = (id, name) => ({ id, org_id: 'o', name, address: `${name}weg 1, 12345 Musterstadt`, customer_name: null, active: true, lat: null, lng: null });
+  const op = (id, action, start, extra = {}) => ({ id, org_id: 'o', property_id: 'p1', started_at: start, ended_at: new Date(Date.parse(start) + 1800e3).toISOString(), lat: 51.5, lng: 7.4, gps_accuracy_m: 8, action, grit_material: 'Salz', grit_amount: '12,5 kg', weather: null, notes: null, performed_by: 'u', performer_name: 'Mitarbeiter A', canceled: false, cancel_reason: null, canceled_at: null, created_at: start, entry_hash: 'abcdef0123456789', ausfuehrung: 'hand', ...extra });
+  const ops = [op('e1', 'cleared_gritted', '2026-12-01T05:00:00Z'), op('e2', 'gritted', '2026-12-02T05:00:00Z', { canceled: true, cancel_reason: 'doppelt', canceled_at: '2026-12-02T08:00:00Z' })];
+  const blaetter = inJeder(() => {
+    const sh = XL.operationSheets({ org: AT, properties: [P('p1', 'Wohnanlage Nord')], ops, period: { from: '2026-12-01', to: '2026-12-31' }, propertyId: null, wetter: null });
+    return { namen: sh.map((s) => s.name), alles: JSON.stringify(sh), obj: XL.propertySheets(AT, [P('p1', 'Wohnanlage Nord')]).map((s) => s.name) };
+  });
+  check('Deutsch: Blattnamen wie bisher', JSON.stringify(blaetter.de.namen) === JSON.stringify(['Einsätze', 'Je Objekt', 'Je Mitarbeiter', 'Streumittel', 'Storniert', 'Info']) && JSON.stringify(blaetter.de.obj) === JSON.stringify(['Objekte', 'Info']), blaetter.de);
+  const blattFalsch = [];
+  for (const s of SPRACHEN) {
+    const w = WB[s];
+    const soll = ['einsaetze', 'jeObjekt', 'jeMitarbeiter', 'streumittel', 'storniert', 'info'].map((k) => w[`wd.exportLists.${k}`]);
+    if (JSON.stringify(blaetter[s].namen) !== JSON.stringify(soll)) blattFalsch.push(`${s}: ${blaetter[s].namen} ≠ ${soll}`);
+    if (blaetter[s].namen.some((n) => /Einsätze|Storniert|Streumittel|Je /.test(n))) blattFalsch.push(`${s}: deutsch ${blaetter[s].namen}`);
+    // Hinweistexte nennen die Blätter beim Namen
+    for (const [text, blatt] of [['eigenesBlattStorniertNicht', 'storniert'], ['aufrundenAufAngefangene5', 'einsaetze'], ['blattStreumittelMengenJe', 'streumittel']]) {
+      if (!w[`wd.exportLists.${text}`].includes(w[`wd.exportLists.${blatt}`])) blattFalsch.push(`${s}: ${text} nennt „${w[`wd.exportLists.${blatt}`]}“ nicht`);
+    }
+    if (blaetter[s].obj[0] !== w['wd.exportLists.objekte']) blattFalsch.push(`${s}: Objekte ${blaetter[s].obj}`);
+  }
+  check(`in ${SPRACHEN.length} Sprachen: Blattnamen übersetzt, Hinweise nennen dieselben Namen (vorher z. B. cs/pl „Storniert“)`, blattFalsch.length === 0, blattFalsch);
+  check('Quelltext: jedes Blatt heißt nach BLATT (keine deutschen Blattnamen mehr im Code)', (lies('src/winterdex/exportLists.ts').match(/ name: BLATT\.\w+,/g) ?? []).length === 10 && !/ name: '/.test(lies('src/winterdex/exportLists.ts')));
+
+  // „Strecke“ = Vorlage (Route) im Nachweis/Plan/Excel; nur die Spalte der Straßen-Tabelle meint die gefahrene Länge
+  const ROUTE = ['wd.exportLists.strecke', 'wd.routeReport.strecke', 'wd.schadenfallAkte.strecke', 'wd.streckeLoeschen.strecke', 'wd.winterdienstPlan.strecke'];
+  const streckeFalsch = [];
+  for (const s of SPRACHEN) {
+    const w = WB[s];
+    const r = new Set(ROUTE.map((k) => w[k]));
+    if (r.size !== 1) streckeFalsch.push(`${s}: Route uneinheitlich ${[...r]}`);
+    if (w['wd.strassenTour.strecke'] !== w['wd.FahrtAnsicht.strecke']) streckeFalsch.push(`${s}: Spalte ${w['wd.strassenTour.strecke']} ≠ Fahrt-Ansicht ${w['wd.FahrtAnsicht.strecke']}`);
+    if (!['nb', 'sv'].includes(s) && w['wd.strassenTour.strecke'] === w['wd.routeReport.strecke']) streckeFalsch.push(`${s}: Route = Länge (${w['wd.routeReport.strecke']})`);
+  }
+  auf('de');
+  check(`„Strecke“ in ${SPRACHEN.length} Sprachen: Route einheitlich (vorher meist „Distance“), Spalte der Straßen-Tabelle = gefahrene Länge (nb/sv: ein Wort für beides)`, streckeFalsch.length === 0, streckeFalsch);
+  check('Deutsch: Spaltenkopf weiter „Strecke“; Straßen-Tabelle nimmt streckeSpalte()', ST.streckeSpalte() === 'Strecke' && rrq.includes('<th class="r">${streckeSpalte()}</th>'));
+  delete globalThis.__dexwareWb;
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [Rueckblick]
+console.log('\n[Rueckblick] Monatsrückblick-Bild: App-Kopie mit Text-Tabelle; Bild und Satz in der Sprache bzw. Berichtssprache');
+{
+  globalThis.__dexwareWb = WB;
+  const { createHash } = await import('node:crypto');
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const os = await import('node:os');
+  const BE = await web('src/i18n/bericht.ts');
+  const MR = await web('src/winterdex/monatsRueckblick.ts');
+  const RD = await web('src/winterdex/rueckblickDaten.ts');
+  // Kopie = App-Stand 89b564f (Fingerabdruck); mit der App daneben auch byte-gleich
+  const RB_SHA = 'c1db74b3fb5b936d16f6c0deaee4f788f598c2653c5fa53aa4a7b4e4e48a7ca3';
+  const kopie = lies('src/winterdex/monatsRueckblick.ts');
+  check('Kopie = Stand der App-Quelle (Fingerabdruck, App feat/international 89b564f)', createHash('sha256').update(kopie).digest('hex') === RB_SHA, createHash('sha256').update(kopie).digest('hex'));
+  const mobil = process.env.WINTERDEX_MOBILE ?? [path.join(W, '../../../WinterDex-wt-intl/mobile')].find((p) => existsSync(path.join(p, 'src/lib/monatsRueckblick.ts')));
+  if (mobil && existsSync(path.join(mobil, 'src/lib/monatsRueckblick.ts'))) check('… byte-gleich mit der App (WINTERDEX_MOBILE)', readFileSync(path.join(mobil, 'src/lib/monatsRueckblick.ts'), 'utf8').replace(/\r\n/g, '\n') === kopie);
+  else console.log('  (Abgleich mit der App übersprungen — WINTERDEX_MOBILE setzen)');
+
+  // Deutsch Zeichen für Zeichen wie die alte Kopie (Ausgangsstand) — Bild, Satz, Teilen-Text, Kacheln, Titel
+  const basis = JSON.parse(lies('tools/i18n/umbau.json')).basis;
+  const tmp = mkdtempSync(path.join(os.tmpdir(), 'rb-alt-'));
+  writeFileSync(path.join(tmp, 'alt.ts'), execFileSync('git', ['-C', W, 'show', `${basis}:src/winterdex/monatsRueckblick.ts`], { encoding: 'utf8' }));
+  const ALT = await import(pathToFileURL(path.join(tmp, 'alt.ts')).href);
+  const NOV = { j: 2026, m: 11 };
+  const e = (t, action, grit_amount, x = {}) => ({ started_at: t, action, grit_material: 'Salz', grit_amount, property_id: x.p ?? 'A', canceled: x.canceled ?? false });
+  const ops = [e('2026-11-03T05:00:00Z', 'gritted', '1.200 kg'), e('2026-11-04T02:10:00Z', 'cleared_gritted', '600,5 kg', { p: 'B' }), e('2026-11-05T05:00:00Z', 'cleared', null, { p: 'C' }), e('2026-11-10T05:00:00Z', 'checked_no_action', null)];
+  const fahrten = [{ started_at: '2026-11-12T03:00:00Z', action: 'cleared_gritted', grit_material: 'Sole', grit_amount: '240 l', track_length_m: 15430 }];
+  const beispiele = (M) => [
+    M.rueckblickRechnen(NOV, ops, fahrten, { vormonat: 3 }),
+    M.rueckblickRechnen(NOV, ops.slice(0, 1), [], { vormonat: 1 }),
+    M.rueckblickRechnen(NOV, ops, [], { vormonat: 9, stand: Date.parse('2026-11-20T10:00:00Z') }),
+    M.rueckblickRechnen(NOV, [], fahrten.map((f) => ({ ...f, track_length_m: 0 }))),
+  ];
+  const alles = (M, rs) => rs.map((r) => [M.rueckblickSvg(r), M.rueckblickSvg(r, { wir: true }), M.rueckblickSatz(r), M.rueckblickSatz(r, true), M.teilenText(r), JSON.stringify(M.kacheln(r)), M.rbTitel(r.monat), M.unterzeile(r), JSON.stringify(M.vergleichText(r))].join('\n'));
+  auf('de');
+  const aDe = alles(ALT, beispiele(ALT));
+  const nDe = alles(MR, beispiele(MR));
+  check(`Deutsch: Bild/Satz/Teilen/Kacheln Zeichen für Zeichen wie die alte Kopie (${aDe.length} Beispiele)`, aDe.length === 4 && aDe.every((x, i) => x === nDe[i]), nDe.map((x, i) => (x === aDe[i] ? 'gleich' : x.slice(0, 200))));
+  const rs = beispiele(MR);
+  const deSvg = MR.rueckblickSvg(rs[0]);
+  // jede Sprache der Oberfläche: Bild ohne deutsche Wörter, Kopf wie in der App
+  const DEUTSCH = /MONATSRÜCKBLICK|Einsätze|Einsatz |dokumentiert|gefahren|betreut|Nächte|Am häufigsten|Gestreut|meist |Dein |Euer |Stand /; // Monat eigens geprüft (November ist auch Englisch)
+  const sprachFalsch = [];
+  for (const s of SPRACHEN) {
+    auf(s);
+    const svg = MR.rueckblickSvg(rs[0]) + MR.rueckblickSvg(rs[2], { wir: true });
+    const satz = MR.rueckblickSatz(rs[0]) + MR.teilenText(rs[0]) + MR.rueckblickSatz(rs[2]);
+    if (DEUTSCH.test(svg + satz)) sprachFalsch.push(`${s}: deutsch „${(svg + satz).match(DEUTSCH)[0]}“`);
+    if (!svg.includes(WB[s]['wd.rueckblickDaten.monatsrueckblick'].replace(/&/g, '&amp;'))) sprachFalsch.push(`${s}: Kopf fehlt`);
+    if (MR.monatsName(NOV) !== WB[s]['wd.rueckblickDaten.november']) sprachFalsch.push(`${s}: Monat ${MR.monatsName(NOV)}`);
+  }
+  auf('de');
+  check(`in ${SPRACHEN.length} Sprachen der Oberfläche: Bild und Satz ohne deutsche Wörter, Kopf und Monat wie die App`, sprachFalsch.length === 0, sprachFalsch);
+  check('… danach wieder Deutsch (Text-Tabelle zurückgesetzt)', MR.rueckblickSvg(rs[0]) === deSvg);
+  // Zahlen und Uhrzeit nach dem Gebietsschema
+  auf('fr');
+  const fr = { zahl: MR.zahlText(12345) + ' ' + MR.zahlText(12.5, 1), uhr: JSON.stringify(MR.kacheln({ ...rs[0], objekte: 3, naechte: 5, tage: 5, fruehester: '03:10' })) };
+  auf('en');
+  const en = { zahl: MR.zahlText(12345) + ' ' + MR.zahlText(12.5, 1), uhr: JSON.stringify(MR.kacheln({ ...rs[0], objekte: 3, naechte: 5, tage: 5, fruehester: '03:10' })), km: MR.kmText(15.43) };
+  auf('pl');
+  const pl = MR.rueckblickSatz(rs[0]);
+  auf('de');
+  check('Zahlen/Uhrzeit: Französisch „12 345“ (geschütztes Leerzeichen) und „12,5“, Englisch „12,345“ und „12.5“; frühester Start „3:10“ ohne „Uhr“ (Stunde wie die App: numerisch); km bleibt', /^12[\u202f\u00a0]345 12,5$/u.test(fr.zahl) && en.zahl === '12,345 12.5' && !/Uhr/.test(en.uhr + fr.uhr) && en.uhr.includes('"wert":"3:10"') && en.km === '15.4 km', [fr.zahl, en.zahl, en.km, en.uhr, fr.uhr]);
+  check(`Mehrzahl wie die App (Polnisch ${rs[0].einsaetze} Einsätze → „many“, 3 Objekte → „few“)`, rs[0].einsaetze === 5 && pl.includes(`5 ${WB.pl['wd.rueckblickDaten.mitWinterdexEinsaetzeDokumentier#many'].split('{{zahl}} ')[1]}`) && pl.includes(`3 ${WB.pl['wd.rueckblickDaten.objekteBetreut#few']}`), pl);
+  // Berichtssprache: Bild zum Teilen in der Sprache des Betriebs, Seite in der Sprache der Oberfläche
+  auf('en');
+  const svgFi = RD.rueckblickSvgFuer({ land: 'FI' }, rs[0]);
+  const svgAt = RD.rueckblickSvgFuer({ land: 'AT' }, rs[0]);
+  const svgOhne = RD.rueckblickSvgFuer(null, rs[0]);
+  const satzFi = RD.rbImBericht({ land: 'FI' }, () => MR.rueckblickSatz(rs[0]));
+  const nachher = MR.rueckblickSatz(rs[0]);
+  auf('de');
+  check('Bild Betrieb FI (Oberfläche EN): finnisch; Betrieb AT: Deutsch Zeichen für Zeichen; ohne Betrieb: Oberfläche',
+    svgFi.includes(WB.fi['wd.rueckblickDaten.monatsrueckblick']) && svgAt === deSvg && svgOhne.includes(WB.en['wd.rueckblickDaten.monatsrueckblick']) && satzFi.includes(WB.fi['wd.rueckblickDaten.november']));
+  check('… danach Satz wieder in der Oberfläche (Englisch)', nachher.includes('November') && !/Einsätze|dokumentiert/.test(nachher) && !nachher.includes(WB.fi['wd.rueckblickDaten.november']), nachher);
+  const seite = lies('src/winterdex/pages/Rueckblick.tsx');
+  check('Seite: Bild und Bildtext mit dem Betrieb (Berichtssprache), Herunterladen mit dem Betrieb',
+    seite.includes('encodeURIComponent(rueckblickSvgFuer(org, r, { wir }))') && seite.includes('alt={rbImBericht(org, () => rueckblickSatz(r, wir))}') && seite.includes('rueckblickHerunterladen(r, { org })') && seite.includes('org={orgCtx?.org ?? null}'));
+  check('PNG: Bild über rueckblickSvgFuer (Betrieb) — Texte setzt rueckblickTexteSetzen bei jedem Sprachwechsel', lies('src/winterdex/rueckblickDaten.ts').includes('const svg = rueckblickSvgFuer(opts.org, r, { wir: opts.wir });') && lies('src/winterdex/rueckblickDaten.ts').includes('modulText(rueckblickTexteSetzen);'));
+  rmSync(tmp, { recursive: true, force: true });
+  delete globalThis.__dexwareWb;
 }
 
 console.log(`\n${fail ? 'FEHLER' : 'ALLES GRÜN'}: ${ok} ok, ${fail} Fehler`);

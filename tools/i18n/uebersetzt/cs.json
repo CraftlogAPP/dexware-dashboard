@@ -5376,7 +5376,7 @@
  },
  "wd.exportLists.blattStreumittelMengenJe": {
   "de": "Blatt „Streumittel“: Mengen je Objekt und Sorte, summiert nur bei gleicher Einheit (kg, Liter; t und g in kg umgerechnet). Angaben je m² (g/m²) werden nicht summiert. Nicht lesbare Mengen und Einsätze ohne Menge sind gezählt und ausgewiesen.",
-  "t": "List „Streumittel“: množství podle objektu a druhu, sečtená jen při stejné jednotce (kg, litry; t a g přepočteny na kg). Údaje na m² (g/m²) se nesčítají. Nečitelná množství a zásahy bez množství jsou započítány a uvedeny."
+  "t": "List „Posypový materiál“: množství podle objektu a druhu, sečtená jen při stejné jednotce (kg, litry; t a g přepočteny na kg). Údaje na m² (g/m²) se nesčítají. Nečitelná množství a zásahy bez množství jsou započítány a uvedeny."
  },
  "wd.exportLists.breitengrad": {
   "de": "Breitengrad",
@@ -5420,11 +5420,16 @@
  },
  "wd.exportLists.eigenesBlattStorniertNicht": {
   "de": "{{length}} (eigenes Blatt „Storniert“, nicht in den Summen)",
-  "t": "{{length}} (vlastní list „Storniert“, není v součtech)"
+  "t": "{{length}} (vlastní list „Stornováno“, není v součtech)"
  },
  "wd.exportLists.einheit": {
   "de": "Einheit",
   "t": "Jednotka"
+ },
+ "wd.exportLists.einsaetze": {
+  "de": "Einsätze",
+  "t": "Zásahy",
+  "vorrang": true
  },
  "wd.exportLists.ersteFahrt": {
   "de": "Erste Fahrt",
@@ -5438,6 +5443,11 @@
   "de": "Erster Einsatz",
   "t": "První zásah"
  },
+ "wd.exportLists.fahrten": {
+  "de": "Fahrten",
+  "t": "Jízdy",
+  "vorrang": true
+ },
  "wd.exportLists.freieFahrtOhneVorlage": {
   "de": "Freie Fahrt (ohne Vorlage)",
   "t": "Volná jízda (bez šablony)"
@@ -5449,6 +5459,26 @@
  "wd.exportLists.hinweis": {
   "de": "Hinweis",
   "t": "Poznámka"
+ },
+ "wd.exportLists.info": {
+  "de": "Info",
+  "t": "Info",
+  "vorrang": true
+ },
+ "wd.exportLists.jeMitarbeiter": {
+  "de": "Je Mitarbeiter",
+  "t": "Podle člena týmu",
+  "vorrang": true
+ },
+ "wd.exportLists.jeObjekt": {
+  "de": "Je Objekt",
+  "t": "Podle objektu",
+  "vorrang": true
+ },
+ "wd.exportLists.jeStrecke": {
+  "de": "Je Strecke",
+  "t": "Podle trasy",
+  "vorrang": true
  },
  "wd.exportLists.kilometer": {
   "de": "Kilometer",
@@ -5501,6 +5531,11 @@
  "wd.exportLists.objektNichtMehrVorhanden": {
   "de": "(Objekt nicht mehr vorhanden)",
   "t": "(objekt už neexistuje)"
+ },
+ "wd.exportLists.objekte": {
+  "de": "Objekte",
+  "t": "Objekty",
+  "vorrang": true
  },
  "wd.exportLists.objekteAnzahl": {
   "de": "Objekte (Anzahl)",
@@ -5566,6 +5601,11 @@
   "de": "Std. Kontrolliert",
   "t": "Hod. zkontrolováno"
  },
+ "wd.exportLists.storniert": {
+  "de": "Storniert",
+  "t": "Stornováno",
+  "vorrang": true
+ },
  "wd.exportLists.storniertAm": {
   "de": "Storniert am",
   "t": "Stornováno dne"
@@ -5574,9 +5614,19 @@
   "de": "Storno-Grund",
   "t": "Důvod storna"
  },
+ "wd.exportLists.strecke": {
+  "de": "Strecke",
+  "t": "Trasa",
+  "vorrang": true
+ },
  "wd.exportLists.streumenge": {
   "de": "Streumenge",
   "t": "Množství posypu"
+ },
+ "wd.exportLists.streumittel": {
+  "de": "Streumittel",
+  "t": "Posypový materiál",
+  "vorrang": true
  },
  "wd.exportLists.streumittelGesamt": {
   "de": "Streumittel gesamt",
@@ -9055,6 +9105,11 @@
   "de": "Straßenverlauf nicht verfügbar.",
   "t": "Průběh ulic není k dispozici."
  },
+ "wd.routeReport.strecke": {
+  "de": "Strecke",
+  "t": "Trasa",
+  "vorrang": true
+ },
  "wd.routeReport.streckenNachweisMitGps": {
   "de": "Strecken-Nachweis mit GPS und Zeitstempel.{{tag1}} Die Fahrt wird per GPS aufgezeichnet (ungenaue Punkte über ±35 m\n  und GPS-Sprünge werden ausgelassen). Gefahrene Länge, Abdeckung der Strecken-Vorlage und den Server-Eingang berechnet der Server\n  selbst — unabhängig von Handy-Uhr und App. Abdeckung: Die Vorlage wird alle 10 m geprüft; ein Abschnitt gilt als befahren, wenn die\n  aufgezeichnete Fahrt höchstens 25 m entfernt verlief. Kurze Signal-Abrisse (höchstens 45 Sekunden und 400 m, z. B. Unterführung)\n  werden geradlinig überbrückt und zählen als befahren. Die Linie in der Karte ist zur besseren Lesbarkeit leicht geglättet (höchstens 5 m Abweichung); Länge, Abdeckung und Prüfcode beruhen auf den unveränderten GPS-Punkten. Unterbrechungen der Aufzeichnung (Pause, App bzw. Seite verlassen oder länger\n  als 45 Sekunden keine brauchbare Position) werden mit Uhrzeit vermerkt und nicht als gefahren gewertet; im Kartenbild sind sie gelb gepunktet. Im Kartenbild einer einzelnen Fahrt folgt die Punktlinie der Strecken-Vorlage, wenn es zu Ort und Dauer passt: Das ist der wahrscheinliche Weg, ergänzt und nicht gemessen — er zählt weder zur Länge noch zur Abdeckung. Jede Fahrt erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder, bei neueren Fahrten auch über die Prüfsumme jedes Fotos); eine spätere Änderung ist\n  technisch gesperrt. {{tag2}}Unabhängig prüfen, ohne Anmeldung:{{tag3}} auf {{tag4}}{{PRUEF_SEITE}}{{tag5}} den Prüfcode eingeben (12 Zeichen genügen).",
   "t": "Doklad o trase s GPS a časovým razítkem.{{tag1}} Jízda se zaznamenává přes GPS (nepřesné body nad ±35 m\n  a skoky GPS se vynechávají). Ujetou délku, pokrytí šablony trasy a přijetí serverem počítá server\n  sám – nezávisle na hodinách telefonu a aplikaci. Pokrytí: Šablona se kontroluje každých 10 m; úsek se považuje za projetý, pokud\n  zaznamenaná jízda vedla nejvýše 25 m od něj. Krátké výpadky signálu (nejvýše 45 sekund a 400 m, např. podjezd)\n  se přemostí přímkou a počítají se jako projeté. Čára v mapě je pro lepší čitelnost mírně vyhlazená (odchylka nejvýše 5 m); délka, pokrytí a ověřovací kód vycházejí z nezměněných bodů GPS. Přerušení záznamu (pauza, opuštění aplikace resp. stránky nebo déle\n  než 45 sekund žádná použitelná poloha) se poznamenají s časem a nepočítají se jako projeté; v obrázku mapy jsou žlutě tečkované. V obrázku mapy jednotlivé jízdy sleduje tečkovaná čára šablonu trasy, pokud to odpovídá místu a době trvání: To je pravděpodobná cesta, doplněná a neměřená – nepočítá se do délky ani do pokrytí. Každá jízda dostane při přijetí ověřovací kód (SHA-256 ze všech polí dokladu, u novějších jízd i z kontrolního součtu každé fotky); pozdější změna je\n  technicky zablokována. {{tag2}}Nezávislé ověření bez přihlášení:{{tag3}} na {{tag4}}{{PRUEF_SEITE}}{{tag5}} zadejte ověřovací kód (stačí 12 znaků)."
@@ -9126,6 +9181,81 @@
  "wd.routes.streckenKonntenNichtGeladen": {
   "de": "Strecken konnten nicht geladen werden",
   "t": "Trasy se nepodařilo načíst"
+ },
+ "wd.rueckblickDaten.april": {
+  "de": "April",
+  "t": "duben",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.august": {
+  "de": "August",
+  "t": "srpen",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.dezember": {
+  "de": "Dezember",
+  "t": "prosinec",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.fahrt": {
+  "de": "Fahrt",
+  "t": "jízda",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.fahrten": {
+  "de": "Fahrten",
+  "t": "jízd",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.fahrten#few": {
+  "de": "Fahrten",
+  "t": "jízdy",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.februar": {
+  "de": "Februar",
+  "t": "únor",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.gestreut2": {
+  "de": "{{menge}} gestreut",
+  "t": "posypáno {{menge}}",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.januar": {
+  "de": "Januar",
+  "t": "leden",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.juli": {
+  "de": "Juli",
+  "t": "červenec",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.juni": {
+  "de": "Juni",
+  "t": "červen",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.maerz": {
+  "de": "März",
+  "t": "březen",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.mai": {
+  "de": "Mai",
+  "t": "květen",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.november": {
+  "de": "November",
+  "t": "listopad",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.oktober": {
+  "de": "Oktober",
+  "t": "říjen",
+  "vorrang": true
  },
  "wd.rueckblickDaten.zuVieleEintraegeFuer": {
   "de": "Zu viele Einträge für den Monatsrückblick.",
@@ -9499,6 +9629,11 @@
   "de": "STORNIERT",
   "t": "STORNOVÁNO"
  },
+ "wd.schadenfallAkte.strecke": {
+  "de": "Strecke",
+  "t": "Trasa",
+  "vorrang": true
+ },
  "wd.schadenfallAkte.streckeAbgedeckt": {
   "de": "Strecke abgedeckt",
   "t": "Pokrytí trasy"
@@ -9829,6 +9964,11 @@
  "wd.streckeLoeschen.sieIstSchonPausiert": {
   "de": "sie ist schon pausiert.",
   "t": "už je pozastavena."
+ },
+ "wd.streckeLoeschen.strecke": {
+  "de": "Strecke",
+  "t": "Trasa",
+  "vorrang": true
  },
  "wd.streckeLoeschen.streckeBleibtErhalten": {
   "de": "Strecke bleibt erhalten",
@@ -10485,9 +10625,19 @@
   "de": "Stand:",
   "t": "Stav:"
  },
+ "wd.winterdienstPlan.strecke": {
+  "de": "Strecke",
+  "t": "Trasa",
+  "vorrang": true
+ },
  "wd.winterdienstPlan.strecken": {
   "de": "Strecken: {{NICHT}}",
   "t": "Trasy: {{NICHT}}"
+ },
+ "wd.winterdienstPlan.strecken2": {
+  "de": "Strecken",
+  "t": "Trasy",
+  "vorrang": true
  },
  "wd.winterdienstPlan.streumittelInDerApp": {
   "de": "Streumittel (in der App wählbar)",

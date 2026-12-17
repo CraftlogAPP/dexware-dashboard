@@ -5267,6 +5267,11 @@
   "de": "Einheit",
   "t": "Enhet"
  },
+ "wd.exportLists.einsaetze": {
+  "de": "Einsätze",
+  "t": "Insatser",
+  "vorrang": true
+ },
  "wd.exportLists.ersteFahrt": {
   "de": "Erste Fahrt",
   "t": "Första körning"
@@ -5279,6 +5284,11 @@
   "de": "Erster Einsatz",
   "t": "Första insats"
  },
+ "wd.exportLists.fahrten": {
+  "de": "Fahrten",
+  "t": "Körningar",
+  "vorrang": true
+ },
  "wd.exportLists.freieFahrtOhneVorlage": {
   "de": "Freie Fahrt (ohne Vorlage)",
   "t": "Fri körning (utan mall)"
@@ -5290,6 +5300,26 @@
  "wd.exportLists.hinweis": {
   "de": "Hinweis",
   "t": "Anmärkning"
+ },
+ "wd.exportLists.info": {
+  "de": "Info",
+  "t": "Info",
+  "vorrang": true
+ },
+ "wd.exportLists.jeMitarbeiter": {
+  "de": "Je Mitarbeiter",
+  "t": "Per medarbetare",
+  "vorrang": true
+ },
+ "wd.exportLists.jeObjekt": {
+  "de": "Je Objekt",
+  "t": "Per fastighet",
+  "vorrang": true
+ },
+ "wd.exportLists.jeStrecke": {
+  "de": "Je Strecke",
+  "t": "Per sträcka",
+  "vorrang": true
  },
  "wd.exportLists.kilometer": {
   "de": "Kilometer",
@@ -5342,6 +5372,11 @@
  "wd.exportLists.objektNichtMehrVorhanden": {
   "de": "(Objekt nicht mehr vorhanden)",
   "t": "(fastigheten finns inte längre)"
+ },
+ "wd.exportLists.objekte": {
+  "de": "Objekte",
+  "t": "Fastigheter",
+  "vorrang": true
  },
  "wd.exportLists.objekteAnzahl": {
   "de": "Objekte (Anzahl)",
@@ -5407,6 +5442,11 @@
   "de": "Std. Kontrolliert",
   "t": "Tim. kontrollerat"
  },
+ "wd.exportLists.storniert": {
+  "de": "Storniert",
+  "t": "Makulerade",
+  "vorrang": true
+ },
  "wd.exportLists.storniertAm": {
   "de": "Storniert am",
   "t": "Makulerad den"
@@ -5415,9 +5455,19 @@
   "de": "Storno-Grund",
   "t": "Makuleringsorsak"
  },
+ "wd.exportLists.strecke": {
+  "de": "Strecke",
+  "t": "Sträcka",
+  "vorrang": true
+ },
  "wd.exportLists.streumenge": {
   "de": "Streumenge",
   "t": "Spridd mängd"
+ },
+ "wd.exportLists.streumittel": {
+  "de": "Streumittel",
+  "t": "Halkbekämpningsmedel",
+  "vorrang": true
  },
  "wd.exportLists.streumittelGesamt": {
   "de": "Streumittel gesamt",
@@ -8770,6 +8820,11 @@
   "de": "Straßenverlauf nicht verfügbar.",
   "t": "Gatusträckningen är inte tillgänglig."
  },
+ "wd.routeReport.strecke": {
+  "de": "Strecke",
+  "t": "Sträcka",
+  "vorrang": true
+ },
  "wd.routeReport.streckenNachweisMitGps": {
   "de": "Strecken-Nachweis mit GPS und Zeitstempel.{{tag1}} Die Fahrt wird per GPS aufgezeichnet (ungenaue Punkte über ±35 m\n  und GPS-Sprünge werden ausgelassen). Gefahrene Länge, Abdeckung der Strecken-Vorlage und den Server-Eingang berechnet der Server\n  selbst — unabhängig von Handy-Uhr und App. Abdeckung: Die Vorlage wird alle 10 m geprüft; ein Abschnitt gilt als befahren, wenn die\n  aufgezeichnete Fahrt höchstens 25 m entfernt verlief. Kurze Signal-Abrisse (höchstens 45 Sekunden und 400 m, z. B. Unterführung)\n  werden geradlinig überbrückt und zählen als befahren. Die Linie in der Karte ist zur besseren Lesbarkeit leicht geglättet (höchstens 5 m Abweichung); Länge, Abdeckung und Prüfcode beruhen auf den unveränderten GPS-Punkten. Unterbrechungen der Aufzeichnung (Pause, App bzw. Seite verlassen oder länger\n  als 45 Sekunden keine brauchbare Position) werden mit Uhrzeit vermerkt und nicht als gefahren gewertet; im Kartenbild sind sie gelb gepunktet. Im Kartenbild einer einzelnen Fahrt folgt die Punktlinie der Strecken-Vorlage, wenn es zu Ort und Dauer passt: Das ist der wahrscheinliche Weg, ergänzt und nicht gemessen — er zählt weder zur Länge noch zur Abdeckung. Jede Fahrt erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder, bei neueren Fahrten auch über die Prüfsumme jedes Fotos); eine spätere Änderung ist\n  technisch gesperrt. {{tag2}}Unabhängig prüfen, ohne Anmeldung:{{tag3}} auf {{tag4}}{{PRUEF_SEITE}}{{tag5}} den Prüfcode eingeben (12 Zeichen genügen).",
   "t": "Sträckrapport med GPS och tidsstämpel.{{tag1}} Körningen spelas in via GPS (osäkra punkter över ±35 m\n  och GPS-hopp utelämnas). Körd längd, täckning av sträckmallen och mottagandet på servern beräknar servern\n  själv – oberoende av telefonens klocka och appen. Täckning: mallen kontrolleras var 10:e meter; ett avsnitt räknas som kört om den\n  inspelade körningen gick högst 25 m därifrån. Korta signalavbrott (högst 45 sekunder och 400 m, t.ex. en undergång)\n  överbryggas med en rak linje och räknas som körda. Linjen på kartan är lätt utjämnad för bättre läsbarhet (högst 5 m avvikelse); längd, täckning och verifieringskod bygger på de oförändrade GPS-punkterna. Avbrott i inspelningen (paus, appen resp. sidan lämnad eller längre\n  än 45 sekunder utan användbar position) antecknas med klockslag och räknas inte som körda; på kartbilden är de gulprickade. På kartbilden för en enskild körning följer den prickade linjen sträckmallen när det stämmer med plats och varaktighet: det är den troliga vägen, kompletterad och inte uppmätt – den räknas varken till längden eller till täckningen. Varje körning får vid mottagandet en verifieringskod (SHA-256 över alla rapportfält, för nyare körningar även över kontrollsumman för varje foto); en senare ändring är\n  tekniskt spärrad. {{tag2}}Kontrollera oberoende, utan inloggning:{{tag3}} ange verifieringskoden på {{tag4}}{{PRUEF_SEITE}}{{tag5}} (12 tecken räcker)."
@@ -8841,6 +8896,21 @@
  "wd.routes.streckenKonntenNichtGeladen": {
   "de": "Strecken konnten nicht geladen werden",
   "t": "Sträckorna kunde inte laddas"
+ },
+ "wd.rueckblickDaten.fahrt": {
+  "de": "Fahrt",
+  "t": "körning",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.fahrten": {
+  "de": "Fahrten",
+  "t": "körningar",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.gestreut2": {
+  "de": "{{menge}} gestreut",
+  "t": "{{menge}} utlagt",
+  "vorrang": true
  },
  "wd.rueckblickDaten.zuVieleEintraegeFuer": {
   "de": "Zu viele Einträge für den Monatsrückblick.",
@@ -9210,6 +9280,11 @@
   "de": "STORNIERT",
   "t": "MAKULERAD"
  },
+ "wd.schadenfallAkte.strecke": {
+  "de": "Strecke",
+  "t": "Sträcka",
+  "vorrang": true
+ },
  "wd.schadenfallAkte.streckeAbgedeckt": {
   "de": "Strecke abgedeckt",
   "t": "Sträcka täckt"
@@ -9519,6 +9594,11 @@
  "wd.streckeLoeschen.sieIstSchonPausiert": {
   "de": "sie ist schon pausiert.",
   "t": "den är redan pausad."
+ },
+ "wd.streckeLoeschen.strecke": {
+  "de": "Strecke",
+  "t": "Sträcka",
+  "vorrang": true
  },
  "wd.streckeLoeschen.streckeBleibtErhalten": {
   "de": "Strecke bleibt erhalten",
@@ -10153,9 +10233,19 @@
   "de": "Stand:",
   "t": "Läge:"
  },
+ "wd.winterdienstPlan.strecke": {
+  "de": "Strecke",
+  "t": "Sträcka",
+  "vorrang": true
+ },
  "wd.winterdienstPlan.strecken": {
   "de": "Strecken: {{NICHT}}",
   "t": "Sträckor: {{NICHT}}"
+ },
+ "wd.winterdienstPlan.strecken2": {
+  "de": "Strecken",
+  "t": "Sträckor",
+  "vorrang": true
  },
  "wd.winterdienstPlan.streumittelInDerApp": {
   "de": "Streumittel (in der App wählbar)",

@@ -5228,7 +5228,7 @@
  },
  "wd.exportLists.blattStreumittelMengenJe": {
   "de": "Blatt „Streumittel“: Mengen je Objekt und Sorte, summiert nur bei gleicher Einheit (kg, Liter; t und g in kg umgerechnet). Angaben je m² (g/m²) werden nicht summiert. Nicht lesbare Mengen und Einsätze ohne Menge sind gezählt und ausgewiesen.",
-  "t": "Välilehti ”Hiekoitusaineet”: määrät kohteittain ja lajeittain, laskettu yhteen vain saman yksikön osalta (kg, litra; t ja g muunnettu kilogrammoiksi). Neliömetrikohtaisia määriä (g/m²) ei lasketa yhteen. Lukukelvottomat määrät ja käynnit ilman määrää on laskettu ja ilmoitettu."
+  "t": "Välilehti ”Hiekoitusaine”: määrät kohteittain ja lajeittain, laskettu yhteen vain saman yksikön osalta (kg, litra; t ja g muunnettu kilogrammoiksi). Neliömetrikohtaisia määriä (g/m²) ei lasketa yhteen. Lukukelvottomat määrät ja käynnit ilman määrää on laskettu ja ilmoitettu."
  },
  "wd.exportLists.breitengrad": {
   "de": "Breitengrad",
@@ -5278,6 +5278,11 @@
   "de": "Einheit",
   "t": "Yksikkö"
  },
+ "wd.exportLists.einsaetze": {
+  "de": "Einsätze",
+  "t": "Käynnit",
+  "vorrang": true
+ },
  "wd.exportLists.ersteFahrt": {
   "de": "Erste Fahrt",
   "t": "Ensimmäinen ajo"
@@ -5290,6 +5295,11 @@
   "de": "Erster Einsatz",
   "t": "Ensimmäinen käynti"
  },
+ "wd.exportLists.fahrten": {
+  "de": "Fahrten",
+  "t": "Ajot",
+  "vorrang": true
+ },
  "wd.exportLists.freieFahrtOhneVorlage": {
   "de": "Freie Fahrt (ohne Vorlage)",
   "t": "Vapaa ajo (ilman pohjaa)"
@@ -5301,6 +5311,26 @@
  "wd.exportLists.hinweis": {
   "de": "Hinweis",
   "t": "Huomautus"
+ },
+ "wd.exportLists.info": {
+  "de": "Info",
+  "t": "Tiedot",
+  "vorrang": true
+ },
+ "wd.exportLists.jeMitarbeiter": {
+  "de": "Je Mitarbeiter",
+  "t": "Työntekijöittäin",
+  "vorrang": true
+ },
+ "wd.exportLists.jeObjekt": {
+  "de": "Je Objekt",
+  "t": "Kohteittain",
+  "vorrang": true
+ },
+ "wd.exportLists.jeStrecke": {
+  "de": "Je Strecke",
+  "t": "Reiteittäin",
+  "vorrang": true
  },
  "wd.exportLists.kilometer": {
   "de": "Kilometer",
@@ -5353,6 +5383,11 @@
  "wd.exportLists.objektNichtMehrVorhanden": {
   "de": "(Objekt nicht mehr vorhanden)",
   "t": "(kohdetta ei enää ole)"
+ },
+ "wd.exportLists.objekte": {
+  "de": "Objekte",
+  "t": "Kohteet",
+  "vorrang": true
  },
  "wd.exportLists.objekteAnzahl": {
   "de": "Objekte (Anzahl)",
@@ -5418,6 +5453,11 @@
   "de": "Std. Kontrolliert",
   "t": "h tarkastettu"
  },
+ "wd.exportLists.storniert": {
+  "de": "Storniert",
+  "t": "Mitätöity",
+  "vorrang": true
+ },
  "wd.exportLists.storniertAm": {
   "de": "Storniert am",
   "t": "Mitätöity"
@@ -5426,9 +5466,19 @@
   "de": "Storno-Grund",
   "t": "Mitätöinnin syy"
  },
+ "wd.exportLists.strecke": {
+  "de": "Strecke",
+  "t": "Reitti",
+  "vorrang": true
+ },
  "wd.exportLists.streumenge": {
   "de": "Streumenge",
   "t": "Hiekoitusmäärä"
+ },
+ "wd.exportLists.streumittel": {
+  "de": "Streumittel",
+  "t": "Hiekoitusaine",
+  "vorrang": true
  },
  "wd.exportLists.streumittelGesamt": {
   "de": "Streumittel gesamt",
@@ -8791,6 +8841,11 @@
   "de": "Straßenverlauf nicht verfügbar.",
   "t": "Katujen kulku ei ole saatavilla."
  },
+ "wd.routeReport.strecke": {
+  "de": "Strecke",
+  "t": "Reitti",
+  "vorrang": true
+ },
  "wd.routeReport.streckenNachweisMitGps": {
   "de": "Strecken-Nachweis mit GPS und Zeitstempel.{{tag1}} Die Fahrt wird per GPS aufgezeichnet (ungenaue Punkte über ±35 m\n  und GPS-Sprünge werden ausgelassen). Gefahrene Länge, Abdeckung der Strecken-Vorlage und den Server-Eingang berechnet der Server\n  selbst — unabhängig von Handy-Uhr und App. Abdeckung: Die Vorlage wird alle 10 m geprüft; ein Abschnitt gilt als befahren, wenn die\n  aufgezeichnete Fahrt höchstens 25 m entfernt verlief. Kurze Signal-Abrisse (höchstens 45 Sekunden und 400 m, z. B. Unterführung)\n  werden geradlinig überbrückt und zählen als befahren. Die Linie in der Karte ist zur besseren Lesbarkeit leicht geglättet (höchstens 5 m Abweichung); Länge, Abdeckung und Prüfcode beruhen auf den unveränderten GPS-Punkten. Unterbrechungen der Aufzeichnung (Pause, App bzw. Seite verlassen oder länger\n  als 45 Sekunden keine brauchbare Position) werden mit Uhrzeit vermerkt und nicht als gefahren gewertet; im Kartenbild sind sie gelb gepunktet. Im Kartenbild einer einzelnen Fahrt folgt die Punktlinie der Strecken-Vorlage, wenn es zu Ort und Dauer passt: Das ist der wahrscheinliche Weg, ergänzt und nicht gemessen — er zählt weder zur Länge noch zur Abdeckung. Jede Fahrt erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder, bei neueren Fahrten auch über die Prüfsumme jedes Fotos); eine spätere Änderung ist\n  technisch gesperrt. {{tag2}}Unabhängig prüfen, ohne Anmeldung:{{tag3}} auf {{tag4}}{{PRUEF_SEITE}}{{tag5}} den Prüfcode eingeben (12 Zeichen genügen).",
   "t": "Reittiraportti GPS:llä ja aikaleimalla.{{tag1}} Ajo tallennetaan GPS:llä (epätarkat yli ±35 m:n pisteet\n  ja GPS-hypyt jätetään pois). Ajetun pituuden, reittipohjan kattavuuden ja palvelimelle saapumisen laskee palvelin\n  itse — puhelimen kellosta ja sovelluksesta riippumatta. Kattavuus: reittipohja tarkistetaan 10 metrin välein; osuus katsotaan ajetuksi, jos\n  tallennettu ajo kulki enintään 25 metrin päästä. Lyhyet signaalikatkot (enintään 45 sekuntia ja 400 m, esim. alikulku)\n  yhdistetään suoralla viivalla ja lasketaan ajetuiksi. Kartan viivaa on luettavuuden vuoksi hieman tasoitettu (poikkeama enintään 5 m); pituus, kattavuus ja tarkistuskoodi perustuvat muuttamattomiin GPS-pisteisiin. Tallennuksen keskeytykset (tauko, sovelluksesta tai sivulta poistuminen tai yli\n  45 sekuntia ilman käyttökelpoista sijaintia) merkitään kellonaikoineen eikä niitä lasketa ajetuiksi; karttakuvassa ne näkyvät keltaisena pisteviivana. Yksittäisen ajon karttakuvassa pisteviiva seuraa reittipohjaa, jos se sopii paikkaan ja kestoon: se on todennäköinen reitti, täydennetty eikä mitattu — sitä ei lasketa pituuteen eikä kattavuuteen. Jokainen ajo saa saapuessaan tarkistuskoodin (SHA-256 kaikista raporttikentistä, uudemmissa ajoissa myös jokaisen kuvan tarkistussummasta); myöhempi muutos on\n  teknisesti estetty. {{tag2}}Tarkista riippumattomasti, ilman kirjautumista:{{tag3}} syötä tarkistuskoodi osoitteessa {{tag4}}{{PRUEF_SEITE}}{{tag5}} (12 merkkiä riittää)."
@@ -8862,6 +8917,76 @@
  "wd.routes.streckenKonntenNichtGeladen": {
   "de": "Strecken konnten nicht geladen werden",
   "t": "Reittejä ei voitu ladata"
+ },
+ "wd.rueckblickDaten.april": {
+  "de": "April",
+  "t": "huhtikuu",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.august": {
+  "de": "August",
+  "t": "elokuu",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.dezember": {
+  "de": "Dezember",
+  "t": "joulukuu",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.fahrt": {
+  "de": "Fahrt",
+  "t": "ajo",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.fahrten": {
+  "de": "Fahrten",
+  "t": "ajoa",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.februar": {
+  "de": "Februar",
+  "t": "helmikuu",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.januar": {
+  "de": "Januar",
+  "t": "tammikuu",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.juli": {
+  "de": "Juli",
+  "t": "heinäkuu",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.juni": {
+  "de": "Juni",
+  "t": "kesäkuu",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.maerz": {
+  "de": "März",
+  "t": "maaliskuu",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.mai": {
+  "de": "Mai",
+  "t": "toukokuu",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.november": {
+  "de": "November",
+  "t": "marraskuu",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.oktober": {
+  "de": "Oktober",
+  "t": "lokakuu",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.september": {
+  "de": "September",
+  "t": "syyskuu",
+  "vorrang": true
  },
  "wd.rueckblickDaten.zuVieleEintraegeFuer": {
   "de": "Zu viele Einträge für den Monatsrückblick.",
@@ -9231,6 +9356,11 @@
  "wd.schadenfallAkte.storniert": {
   "de": "STORNIERT",
   "t": "MITÄTÖITY"
+ },
+ "wd.schadenfallAkte.strecke": {
+  "de": "Strecke",
+  "t": "Reitti",
+  "vorrang": true
  },
  "wd.schadenfallAkte.streckeAbgedeckt": {
   "de": "Strecke abgedeckt",
@@ -10191,9 +10321,19 @@
   "de": "Stand:",
   "t": "Tilanne:"
  },
+ "wd.winterdienstPlan.strecke": {
+  "de": "Strecke",
+  "t": "Reitti",
+  "vorrang": true
+ },
  "wd.winterdienstPlan.strecken": {
   "de": "Strecken: {{NICHT}}",
   "t": "Reitit: {{NICHT}}"
+ },
+ "wd.winterdienstPlan.strecken2": {
+  "de": "Strecken",
+  "t": "Reitit",
+  "vorrang": true
  },
  "wd.winterdienstPlan.streumittelInDerApp": {
   "de": "Streumittel (in der App wählbar)",

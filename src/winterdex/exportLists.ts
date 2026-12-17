@@ -92,6 +92,19 @@ export function hoursBetween(start: string, end: string | null | undefined): num
   return Math.round((ms / 36e5) * 100) / 100;
 }
 
+/** Blattnamen — in der Sprache der Liste (der Info-Text nennt Blätter beim Namen); Excel kürzt/entschärft sie (sheetNames) */
+const BLATT = {
+  get info() { return $t('wd.exportLists.info'); },
+  get einsaetze() { return $t('wd.exportLists.einsaetze'); },
+  get jeObjekt() { return $t('wd.exportLists.jeObjekt'); },
+  get jeMitarbeiter() { return $t('wd.exportLists.jeMitarbeiter'); },
+  get streumittel() { return $t('wd.exportLists.streumittel'); },
+  get storniert() { return $t('wd.exportLists.storniert'); },
+  get fahrten() { return $t('wd.exportLists.fahrten'); },
+  get jeStrecke() { return $t('wd.exportLists.jeStrecke'); },
+  get objekte() { return $t('wd.exportLists.objekte'); },
+};
+
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Dauer in ganzen Minuten (gerundet); ohne Ende oder unplausibel = leer. */
@@ -135,7 +148,7 @@ const cmpText = (a: string, b: string) => a.localeCompare(b, $gebiet('de'), { se
 
 function infoSheet(title: string, lines: [string, XlsxValue | XlsxCell][]): XlsxSheet {
   return {
-    name: 'Info',
+    name: BLATT.info,
     table: false,
     landscape: false,
     columns: [{ header: '', width: 24 }, { header: '', width: 90 }],
@@ -315,7 +328,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
 
   const sheets: XlsxSheet[] = [
     {
-      name: 'Einsätze',
+      name: BLATT.einsaetze,
       columns: [
         { header: $t('wd.exportLists.datum'), kind: 'date' },
         { header: $t('wd.exportLists.beginn'), kind: 'time' },
@@ -340,7 +353,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       rows,
     },
     {
-      name: 'Je Objekt',
+      name: BLATT.jeObjekt,
       columns: [
         { header: $t('wd.exportLists.objekt') },
         { header: $t('wd.exportLists.adresse') },
@@ -364,7 +377,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
   ];
   if (valid.length) {
     sheets.push({
-      name: 'Je Mitarbeiter',
+      name: BLATT.jeMitarbeiter,
       columns: [
         { header: $t('wd.exportLists.durchgefuehrtVon') },
         { header: $t('wd.exportLists.einsaetze'), kind: 'int' },
@@ -378,7 +391,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
   }
   if (mitStreu && streu.length) {
     sheets.push({
-      name: 'Streumittel',
+      name: BLATT.streumittel,
       columns: [
         { header: $t('wd.exportLists.objekt') },
         { header: $t('wd.exportLists.adresse') },
@@ -406,7 +419,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
   }
   if (canceled.length) {
     sheets.push({
-      name: 'Storniert',
+      name: BLATT.storniert,
       columns: [
         { header: $t('wd.exportLists.datum'), kind: 'date' },
         { header: $t('wd.exportLists.beginn'), kind: 'time' },
@@ -609,7 +622,7 @@ export function runSheets(input: RunExportInput): XlsxSheet[] {
 
   const sheets: XlsxSheet[] = [
     {
-      name: 'Fahrten',
+      name: BLATT.fahrten,
       columns: [
         { header: $t('wd.exportLists.datum'), kind: 'date' },
         { header: $t('wd.exportLists.beginn'), kind: 'time' },
@@ -632,7 +645,7 @@ export function runSheets(input: RunExportInput): XlsxSheet[] {
       rows,
     },
     {
-      name: 'Je Strecke',
+      name: BLATT.jeStrecke,
       columns: [
         { header: $t('wd.exportLists.strecke') },
         { header: $t('wd.exportLists.fahrten'), kind: 'int' },
@@ -649,7 +662,7 @@ export function runSheets(input: RunExportInput): XlsxSheet[] {
   ];
   if (canceled.length) {
     sheets.push({
-      name: 'Storniert',
+      name: BLATT.storniert,
       columns: [
         { header: $t('wd.exportLists.datum'), kind: 'date' },
         { header: $t('wd.exportLists.beginn'), kind: 'time' },
@@ -695,7 +708,7 @@ export function propertySheets(org: Org, properties: Property[]): XlsxSheet[] {
   const list = [...properties].sort((a, b) => Number(b.active) - Number(a.active) || cmpText(a.name, b.name));
   return [
     {
-      name: 'Objekte',
+      name: BLATT.objekte,
       columns: [
         { header: $t('wd.exportLists.name') },
         { header: $t('wd.exportLists.adresse') },

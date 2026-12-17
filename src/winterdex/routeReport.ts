@@ -11,7 +11,7 @@ import { ersterOrt } from './rechtBetrieb';
 import { PRUEF_CSS, pruefEintragAbschnitt } from './pruefen';
 import { buildSketch, cleanGaps, fmtDistance, fmtDuration, fmtPct, fmtTimeSpan, pathLengthM, ROUTE_COLORS, sketchSvg, type GapGrund, type Route, type Run, type RunMeta } from './routes';
 import { ergaenzteWege } from './lueckenWeg';
-import { abschnittPfad, anfahrtPfade, nachweisZahlen, nachweisZeilen, STATUS_ZEICHEN, strassenWort, tourTeileAusNachweis, uhrIn, type TourEintrag } from './strassenTour';
+import { abschnittPfad, anfahrtPfade, nachweisZahlen, nachweisZeilen, STATUS_ZEICHEN, streckeSpalte, strassenWort, tourTeileAusNachweis, uhrIn, type TourEintrag } from './strassenTour';
 import {
   fahrtDaten,
   fmtKm,
@@ -150,7 +150,7 @@ function strassenTabelle(str: StrassenAnzeige | null, timeZone?: string, kompakt
       : '';
   const meter = strassenMeterHinweis(str);
   return `${kompakt ? '' : `<h2>${$t('wd.routeReport.strassenverlaufWannAufWelcher')}</h2>`}
-  <table class="sv"><thead><tr><th>${$t('wd.routeReport.uhrzeit')}</th><th>${$t('wd.routeReport.strasse')}</th><th>${$t('wd.routeReport.ort')}</th><th class="r">${$t('wd.routeReport.strecke')}</th></tr></thead><tbody>${rows}</tbody>${fuss}</table>
+  <table class="sv"><thead><tr><th>${$t('wd.routeReport.uhrzeit')}</th><th>${$t('wd.routeReport.strasse')}</th><th>${$t('wd.routeReport.ort')}</th><th class="r">${streckeSpalte()}</th></tr></thead><tbody>${rows}</tbody>${fuss}</table>
   ${kompakt
       ? meter
         ? `<div class="small muted">${esc(meter)}</div>`
@@ -424,13 +424,13 @@ export async function buildRunHtmlMitKarte(
   const tz = opts.timeZone ?? betriebsZone(org);
   let karte: KartenBilder | null = null;
   try {
-    const zt = zeitTeile(run, tz);
+    const zt = imBericht(org, () => zeitTeile(run, tz));
     const F = zt.F;
     if (F.n > 0 || (run.planned_path?.length ?? 0) >= 2) {
       karte = await kartenBilder(
         F,
         { plan: run.planned_path, teile: tourTeileAusNachweis(run.planned_path, run.abschnitte), missed: run.missed, marken: zt.marken, ...imBericht(org, () => startEndeLabels(F, tz)) },
-        { zeitlimitMs: opts.zeitlimitMs, timeZone: tz },
+        { zeitlimitMs: opts.zeitlimitMs, timeZone: tz, org },
       );
     }
   } catch (e) {
@@ -587,6 +587,7 @@ export async function buildRouteLogHtmlMitDetails(
             teile: route.path && route.path.length >= 2 && route.abschnitte?.length ? { plans: route.abschnitte.map((a) => abschnittPfad(route.path!, a)), anfahrt: anfahrtPfade(route.path, route.abschnitte) } : null,
             zeitlimitMs: opts.zeitlimitMs,
             timeZone: tz,
+            org,
           },
         )
       : [];

@@ -1606,6 +1606,206 @@
           "  return land === 'DE' ? quellenDe() : QUELLEN;"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/kartenBild.ts",
+      "grund": "Punkt 4 (17.12.): was im Bericht für Dritte steht, folgt der Berichtssprache — Kartenbilder: Beschriftung (Start/Ende, Besuchszeiten) entsteht nach dem Laden der Kacheln, also außerhalb von imBericht; zeichne() ist synchron und läuft jetzt darin",
+      "test": "tests/i18n-hand.test.mjs [Dritte]",
+      "ersetzen": [
+        [
+          "import { ergaenzteWege, type ErgaenzterWeg } from './lueckenWeg';\n",
+          "import { ergaenzteWege, type ErgaenzterWeg } from './lueckenWeg';\nimport { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';\n\n/** f synchron in der Berichtssprache des Betriebs (ohne Betrieb: wie bisher) — Beschriftung der Kartenbilder */\nfunction imBild<T>(org: BerichtsBetrieb | null | undefined, f: () => T): T {\n  return org ? (imBericht(org, f) as T) : f();\n}\n"
+        ],
+        [
+          "  opts: { zeitlimitMs?: number; timeZone?: string } = {},\n): Promise<KartenBilder | null> {",
+          "  opts: { zeitlimitMs?: number; timeZone?: string; org?: BerichtsBetrieb | null } = {},\n): Promise<KartenBilder | null> {"
+        ],
+        [
+          "    const uebersicht = zeichne(kp.uebersicht, ueBilder, voll, da.map((x) => x.a), opts.timeZone);",
+          "    const uebersicht = imBild(opts.org, () => zeichne(kp.uebersicht, ueBilder, voll, da.map((x) => x.a), opts.timeZone));"
+        ],
+        [
+          "        fertig.push(zeichne(x.a, x.b, voll, [], opts.timeZone));",
+          "        fertig.push(imBild(opts.org, () => zeichne(x.a, x.b, voll, [], opts.timeZone)));"
+        ],
+        [
+          "  opts: { plan?: LatLng[] | null; teile?: { plans: LatLng[][]; anfahrt: LatLng[][] } | null; zeitlimitMs?: number; timeZone?: string } = {},",
+          "  opts: { plan?: LatLng[] | null; teile?: { plans: LatLng[][]; anfahrt: LatLng[][] } | null; zeitlimitMs?: number; timeZone?: string; org?: BerichtsBetrieb | null } = {},"
+        ],
+        [
+          "    return fahrten.map(({ F, missed }) => {\n      try {\n        return zeichne(",
+          "    return imBild(opts.org, () => fahrten.map(({ F, missed }) => {\n      try {\n        return zeichne("
+        ],
+        [
+          "        console.warn('Kartenbild einer Fahrt ausgelassen:', e);\n        return null;\n      }\n    });\n",
+          "        console.warn('Kartenbild einer Fahrt ausgelassen:', e);\n        return null;\n      }\n    }));\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/routeReport.ts",
+      "grund": "Punkt 4 (17.12.): was im Bericht für Dritte steht, folgt der Berichtssprache — Kartenbilder bekommen den Betrieb (Beschriftung in der Berichtssprache), Zeitmarken der Einzelfahrt in der Berichtssprache/Region",
+      "test": "tests/i18n-hand.test.mjs [Dritte]",
+      "ersetzen": [
+        [
+          "    const zt = zeitTeile(run, tz);\n    const F = zt.F;",
+          "    const zt = imBericht(org, () => zeitTeile(run, tz));\n    const F = zt.F;"
+        ],
+        [
+          "        { zeitlimitMs: opts.zeitlimitMs, timeZone: tz },",
+          "        { zeitlimitMs: opts.zeitlimitMs, timeZone: tz, org },"
+        ],
+        [
+          "            zeitlimitMs: opts.zeitlimitMs,\n            timeZone: tz,\n",
+          "            zeitlimitMs: opts.zeitlimitMs,\n            timeZone: tz,\n            org,\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/einsatzDaten.ts",
+      "grund": "Punkt 4 (17.12.): was im Bericht für Dritte steht, folgt der Berichtssprache — Ersatzname „Mitarbeiter 3“ (Winterdienst-Plan) als Getter: in der Berichtssprache, wenn der Plan entsteht; Oberfläche wie bisher",
+      "test": "tests/i18n-hand.test.mjs [Dritte]",
+      "ersetzen": [
+        [
+          "    out.push({ u: o.u, rolle, name: kurzName(text(o.n)) ?? mails.get(o.u) ?? `${ROLLE_NAME[rolle]} ${out.length + 1}` });",
+          "    // Ersatzname erst beim Lesen (Getter): im Winterdienst-Plan in der Berichtssprache, sonst in der Sprache der Oberfläche\n    const fest = kurzName(text(o.n)) ?? mails.get(o.u);\n    const nr = out.length + 1;\n    out.push(fest != null ? { u: o.u, rolle, name: fest } : { u: o.u, rolle, get name() { return `${ROLLE_NAME[rolle]} ${nr}`; } });"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/exportLists.ts",
+      "grund": "Punkt 4 (17.12.): Excel-Blattnamen übersetzbar — in der Sprache der Liste (der Info-Text nennt „Einsätze“, „Storniert“, „Streumittel“ beim Namen); Deutsch gleich",
+      "test": "tests/i18n-hand.test.mjs [Dritte]",
+      "ersetzen": [
+        [
+          "const round2 = (n: number) => Math.round(n * 100) / 100;\n",
+          "/** Blattnamen — in der Sprache der Liste (der Info-Text nennt Blätter beim Namen); Excel kürzt/entschärft sie (sheetNames) */\nconst BLATT = {\n  info: 'Info',\n  einsaetze: 'Einsätze',\n  jeObjekt: 'Je Objekt',\n  jeMitarbeiter: 'Je Mitarbeiter',\n  streumittel: 'Streumittel',\n  storniert: 'Storniert',\n  fahrten: 'Fahrten',\n  jeStrecke: 'Je Strecke',\n  objekte: 'Objekte',\n};\n\nconst round2 = (n: number) => Math.round(n * 100) / 100;\n"
+        ],
+        [
+          "    name: 'Info',",
+          "    name: BLATT.info,"
+        ],
+        [
+          "      name: 'Einsätze',",
+          "      name: BLATT.einsaetze,"
+        ],
+        [
+          "      name: 'Je Objekt',",
+          "      name: BLATT.jeObjekt,"
+        ],
+        [
+          "      name: 'Je Mitarbeiter',",
+          "      name: BLATT.jeMitarbeiter,"
+        ],
+        [
+          "      name: 'Streumittel',",
+          "      name: BLATT.streumittel,"
+        ],
+        [
+          "        ];\n      }),\n    });\n  }\n  if (canceled.length) {\n    sheets.push({\n      name: 'Storniert',",
+          "        ];\n      }),\n    });\n  }\n  if (canceled.length) {\n    sheets.push({\n      name: BLATT.storniert,"
+        ],
+        [
+          "      name: 'Fahrten',",
+          "      name: BLATT.fahrten,"
+        ],
+        [
+          "      name: 'Je Strecke',",
+          "      name: BLATT.jeStrecke,"
+        ],
+        [
+          "      rows: sumRows,\n    },\n  ];\n  if (canceled.length) {\n    sheets.push({\n      name: 'Storniert',",
+          "      rows: sumRows,\n    },\n  ];\n  if (canceled.length) {\n    sheets.push({\n      name: BLATT.storniert,"
+        ],
+        [
+          "      name: 'Objekte',",
+          "      name: BLATT.objekte,"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/strassenTour.ts",
+      "grund": "Punkt 4 (17.12.): „Strecke“ heißt im Nachweis die Vorlage (Route) — nur die Spalte der Straßen-Tabelle meint die gefahrene Länge; eigener Text, damit beides richtig übersetzt wird (Deutsch gleich)",
+      "test": "tests/i18n-hand.test.mjs [Dritte]",
+      "ersetzen": [
+        [
+          "export const STATUS_ZEICHEN: Record<StrassenStatus, string> = { gefahren: '✓', teilweise: '◐', offen: '✗', ausgelassen: '–' };\n",
+          "export const STATUS_ZEICHEN: Record<StrassenStatus, string> = { gefahren: '✓', teilweise: '◐', offen: '✗', ausgelassen: '–' };\n\n/** Spaltenkopf der Straßen-Tabelle im Nachweis: „Strecke“ = gefahrene Länge (eigener Text — sonst meint „Strecke“ im Nachweis die Vorlage) */\nexport const streckeSpalte = (): string => 'Strecke';\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/routeReport.ts",
+      "grund": "Punkt 4 (17.12.): „Strecke“ heißt im Nachweis die Vorlage (Route) — nur die Spalte der Straßen-Tabelle meint die gefahrene Länge; eigener Text, damit beides richtig übersetzt wird (Deutsch gleich)",
+      "test": "tests/i18n-hand.test.mjs [Dritte]",
+      "ersetzen": [
+        [
+          "import { abschnittPfad, anfahrtPfade, nachweisZahlen, nachweisZeilen, STATUS_ZEICHEN, strassenWort, tourTeileAusNachweis, uhrIn, type TourEintrag } from './strassenTour';",
+          "import { abschnittPfad, anfahrtPfade, nachweisZahlen, nachweisZeilen, STATUS_ZEICHEN, streckeSpalte, strassenWort, tourTeileAusNachweis, uhrIn, type TourEintrag } from './strassenTour';"
+        ],
+        [
+          "<th>Ort</th><th class=\"r\">Strecke</th></tr></thead><tbody>${rows}</tbody>${fuss}</table>",
+          "<th>Ort</th><th class=\"r\">${streckeSpalte()}</th></tr></thead><tbody>${rows}</tbody>${fuss}</table>"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/rueckblickDaten.ts",
+      "grund": "Punkt 4 (17.12.): Monatsrückblick-Bild übersetzbar — App-Kopie monatsRueckblick.ts mit Text-Tabelle (App 89b564f) übernommen; hier setzt das Dashboard die Tabelle in der Sprache, die gerade gilt (Deutsch: Standard der Kopie); Bild und Satz zum Teilen in der Berichtssprache",
+      "test": "tests/i18n-hand.test.mjs [Rueckblick]",
+      "ersetzen": [
+        [
+          "} from './monatsRueckblick';\n",
+          "  setzeMonatsRueckblickTexte,\n  zahlText,\n} from './monatsRueckblick';\nimport { gebiet, modulText, sprache } from '../i18n/index.ts';\nimport { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';\n"
+        ],
+        [
+          "const SEITE = 1000;\n",
+          "// ---- Texte des Bilds in der Sprache, die gerade gilt (Mehrsprachigkeit 17.12.2026) — Gegenstück zur App\n// (mobile/src/i18n/kopien/monatsRueckblick.ts). Die Kopie monatsRueckblick.ts bleibt zeichengleich mit der App; hier wird ihre\n// Text-Tabelle gesetzt: beim Laden und bei jedem Sprachwechsel (modulText — auch im Bericht über imBericht). Deutsch: die\n// Standardtexte der Kopie, Zeichen für Zeichen wie bisher. Strecken in km wie in allen Nachweisen des Dashboards; Zahlen\n// und Uhrzeit im Gebietsschema der Sprache.\n\n/** Tausender- und Dezimalzeichen über Intl (wie die App); nichts Lesbares → wie Deutsch */\nfunction rbTrenner(): { tausender: string; komma: string } {\n  try {\n    const s = (12345.6).toLocaleString(gebiet('de-DE'), { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: true });\n    const m = /^12(\\D?)345(\\D)6$/.exec(s);\n    return m ? { tausender: m[1] || '.', komma: m[2] } : { tausender: '.', komma: ',' };\n  } catch {\n    return { tausender: '.', komma: ',' };\n  }\n}\n\n/** „03:12“ → Uhrzeit im Gebietsschema der Sprache (12/24 h) */\nfunction rbUhrzeit(zeit: string): string {\n  const m = /^(\\d{1,2}):(\\d{2})$/.exec(zeit);\n  if (!m) return zeit;\n  try {\n    return new Date(2000, 0, 1, Number(m[1]), Number(m[2])).toLocaleTimeString(gebiet('de-DE'), { hour: 'numeric', minute: '2-digit' });\n  } catch {\n    return zeit;\n  }\n}\n\n/** Text-Tabelle der Kopie in der Sprache, die gerade gilt (Deutsch: Standard der Kopie, unverändert) */\nexport function rueckblickTexteSetzen(): void {\n  if (sprache() === 'de') {\n    setzeMonatsRueckblickTexte({});\n    return;\n  }\n  setzeMonatsRueckblickTexte({\n    monate: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],\n    massnahmeKurz: { cleared: 'Geräumt', gritted: 'Gestreut', cleared_gritted: 'Geräumt + gestreut', checked_no_action: 'Kontrolliert' },\n    ...rbTrenner(),\n    km: (km) => `${zahlText(km, 1)} km`,\n    titel: (monat, wir) => (wir ? `Euer ${monat}` : `Dein ${monat}`),\n    vergleichGleich: (vormonat) => `Genauso viele Einsätze wie im ${vormonat}`,\n    vergleichMehr: (zahl, vormonat) => `${zahl} mehr als im ${vormonat}`,\n    vergleichWeniger: (zahl, vormonat) => `${zahl} weniger als im ${vormonat}`,\n    massnahme: (name, prozent) => `${name} · ${prozent} %`,\n    objekte: (n) => (n === 1 ? 'Objekt betreut' : 'Objekte betreut'),\n    gefahren: 'gefahren',\n    naechte: (n) => (n === 1 ? 'Nacht im Einsatz' : 'Nächte im Einsatz'),\n    tage: (n) => (n === 1 ? 'Einsatztag' : 'Einsatztage'),\n    uhr: (zeit) => `${rbUhrzeit(zeit)} Uhr`,\n    fruehester: 'frühester Start',\n    fahrten: (n) => (n === 1 ? 'Fahrt' : 'Fahrten'),\n    unterzeileStand: (jahr, tag, monat) => `${jahr} · Stand ${tag}. ${monat}`,\n    unterzeile: (jahr) => `${jahr} · mit WinterDex`,\n    satzKopf: (titel, jahr, zahl, n) =>\n      n === 1 ? `${titel} ${jahr} mit WinterDex: ${zahl} Einsatz dokumentiert` : `${titel} ${jahr} mit WinterDex: ${zahl} Einsätze dokumentiert`,\n    satzKopfStand: (titel, jahr, tag, monat, zahl, n) =>\n      n === 1\n        ? `${titel} ${jahr} mit WinterDex (Stand ${tag}. ${monat}): ${zahl} Einsatz dokumentiert`\n        : `${titel} ${jahr} mit WinterDex (Stand ${tag}. ${monat}): ${zahl} Einsätze dokumentiert`,\n    satzMassnahme: (massnahme) => `am häufigsten ${massnahme}`,\n    satzMenge: (menge, mittel) => (mittel ? `${menge} gestreut, meist ${mittel}` : `${menge} gestreut`),\n    teilen: (monat, zahl, n, adresse) =>\n      n === 1\n        ? `Mein ${monat} im Winterdienst: ${zahl} Einsatz dokumentiert – mit WinterDex. ${adresse}`\n        : `Mein ${monat} im Winterdienst: ${zahl} Einsätze dokumentiert – mit WinterDex. ${adresse}`,\n    bildKopf: 'MONATSRÜCKBLICK',\n    dokumentiert: (n) => (n === 1 ? 'Einsatz dokumentiert' : 'Einsätze dokumentiert'),\n    davonFahrten: (zahl, n) => (n === 1 ? `davon ${zahl} Fahrt` : `davon ${zahl} Fahrten`),\n    jeTag: 'Einsätze je Tag',\n    tageSpanne: (tage) => `1.–${tage}.`,\n    amHaeufigsten: 'Am häufigsten',\n    gestreut: (mittel) => (mittel ? `Gestreut · meist ${mittel}` : 'Gestreut'),\n    meist: (mittel) => `meist ${mittel}`,\n    fuss: 'Dokumentiert mit WinterDex',\n  });\n}\nrueckblickTexteSetzen();\nmodulText(rueckblickTexteSetzen);\n\n/** f in der Berichtssprache des Betriebs (Bild und Satz zum Teilen); ohne Betrieb in der Sprache der Oberfläche */\nexport function rbImBericht<T>(org: BerichtsBetrieb | null | undefined, f: () => T): T {\n  return org ? (imBericht(org, f) as T) : f();\n}\n\n/** Das Bild als SVG-Text in der Berichtssprache des Betriebs */\nexport const rueckblickSvgFuer = (org: BerichtsBetrieb | null | undefined, r: Rueckblick, o: { wir?: boolean } = {}): string =>\n  rbImBericht(org, () => rueckblickSvg(r, o));\n\nconst SEITE = 1000;\n"
+        ],
+        [
+          "export async function rueckblickPng(r: Rueckblick, opts: { wir?: boolean } = {}): Promise<Blob> {\n  const svg = rueckblickSvg(r, { wir: opts.wir });",
+          "export async function rueckblickPng(r: Rueckblick, opts: { wir?: boolean; org?: BerichtsBetrieb | null } = {}): Promise<Blob> {\n  const svg = rueckblickSvgFuer(opts.org, r, { wir: opts.wir });"
+        ],
+        [
+          "export async function rueckblickHerunterladen(r: Rueckblick, opts: { wir?: boolean } = {}): Promise<void> {",
+          "export async function rueckblickHerunterladen(r: Rueckblick, opts: { wir?: boolean; org?: BerichtsBetrieb | null } = {}): Promise<void> {"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Rueckblick.tsx",
+      "grund": "Punkt 4 (17.12.): Monatsrückblick-Bild übersetzbar — App-Kopie monatsRueckblick.ts mit Text-Tabelle (App 89b564f) übernommen; hier setzt das Dashboard die Tabelle in der Sprache, die gerade gilt (Deutsch: Standard der Kopie); Bild und Satz zum Teilen in der Berichtssprache",
+      "test": "tests/i18n-hand.test.mjs [Rueckblick]",
+      "ersetzen": [
+        [
+          "  rueckblickSatz,\n  rueckblickSvg,\n  type RbMonat,",
+          "  rueckblickSatz,\n  type RbMonat,"
+        ],
+        [
+          "import { ladeRueckblick, monatAusAdresse, rueckblickHerunterladen } from '../rueckblickDaten';",
+          "import { ladeRueckblick, monatAusAdresse, rbImBericht, rueckblickHerunterladen, rueckblickSvgFuer } from '../rueckblickDaten';\nimport type { BerichtsBetrieb } from '../../i18n/bericht.ts';"
+        ],
+        [
+          "/** Das Bild (für Seite und Vorschau): SVG als Bild-Adresse — Texte sind im SVG maskiert, kein HTML wird eingesetzt */\nexport function RueckblickBild({ r, wir }: { r: RbDaten; wir?: boolean }) {\n  const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(rueckblickSvg(r, { wir }))}`;\n  return <img className=\"wd-rb-bild\" src={src} width={1080} height={1350} alt={rueckblickSatz(r, wir)} />;\n}",
+          "/** Das Bild (für Seite und Vorschau): SVG als Bild-Adresse — Texte sind im SVG maskiert, kein HTML wird eingesetzt. Mit Betrieb in\n * dessen Berichtssprache (das Bild ist zum Teilen da), sonst in der Sprache der Oberfläche */\nexport function RueckblickBild({ r, wir, org }: { r: RbDaten; wir?: boolean; org?: BerichtsBetrieb | null }) {\n  const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(rueckblickSvgFuer(org, r, { wir }))}`;\n  return <img className=\"wd-rb-bild\" src={src} width={1080} height={1350} alt={rbImBericht(org, () => rueckblickSatz(r, wir))} />;\n}"
+        ],
+        [
+          "export function RueckblickAnsicht({ r, chef, beimLaden }: { r: RbDaten; chef: boolean; beimLaden?: () => Promise<void> }) {",
+          "export function RueckblickAnsicht({ r, chef, beimLaden, org }: { r: RbDaten; chef: boolean; beimLaden?: () => Promise<void>; org?: BerichtsBetrieb | null }) {"
+        ],
+        [
+          "      <RueckblickBild r={r} wir={!chef} />",
+          "      <RueckblickBild r={r} wir={!chef} org={org} />"
+        ],
+        [
+          "await (beimLaden ? beimLaden() : rueckblickHerunterladen(r));",
+          "await (beimLaden ? beimLaden() : rueckblickHerunterladen(r, { org }));"
+        ],
+        [
+          "<LoadGuard state={state}>{(r) => <RueckblickAnsicht r={r} chef={chef} />}</LoadGuard>",
+          "<LoadGuard state={state}>{(r) => <RueckblickAnsicht r={r} chef={chef} org={orgCtx?.org ?? null} />}</LoadGuard>"
+        ]
+      ]
     }
   ]
 }

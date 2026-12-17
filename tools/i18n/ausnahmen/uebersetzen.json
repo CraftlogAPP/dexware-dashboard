@@ -204,6 +204,87 @@
         "ca. {{x}}"
       ],
       "_warum": "Stand master 16.12. (DWD-Radar-Phasen): gerundete Uhrzeit mit „ca.“ vor dem Platzhalter — stand sonst in allen Sprachen deutsch"
+    },
+    "src/winterdex/exportLists.ts": {
+      "uebersetzen": [
+        {
+          "text": "Info",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Einsätze",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Je Objekt",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Je Mitarbeiter",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Streumittel",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Storniert",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Fahrten",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Je Strecke",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Objekte",
+          "in": [
+            "BLATT"
+          ]
+        }
+      ],
+      "_warum": "Punkt 4 (17.12.): Excel-Blattnamen (Tabelle BLATT) in der Sprache der Liste — der Info-Text nennt Blätter beim Namen"
+    },
+    "src/winterdex/rueckblickDaten.ts": {
+      "uebersetzen": [
+        "1.–{{x}}.",
+        "{{x}} · {{x}} %",
+        "gefahren",
+        "{{x}} gestreut",
+        "meist {{x}}"
+      ],
+      "_warum": "Punkt 4 (17.12.): Monatsrückblick-Bild — Achse „1.–30.“ und „Geräumt · 62 %“ haben keine Wörter, schreiben sich aber je Sprache anders (App: rueckblick.bild.tageSpanne/massnahme); „gefahren“ (ein Wort unter der km-Zahl) „{{x}} gestreut“ und „meist {{x}}“ erkennt die Suche sonst nicht"
+    },
+    "src/winterdex/kartenBild.ts": {
+      "uebersetzen": [
+        "© OpenStreetMap-Mitwirkende"
+      ],
+      "_warum": "Punkt 4 (17.12.): Quellenangabe der Karte (ODbL) steht im Nachweis für Dritte — in der Berichtssprache wie in der App (pdf.karte.osmQuelle / strassen.verlauf.osm: „© OpenStreetMap contributors“)"
+    },
+    "src/winterdex/strassen.ts": {
+      "uebersetzen": [
+        "© OpenStreetMap-Mitwirkende"
+      ],
+      "_warum": "Punkt 4 (17.12.): Quellenangabe der Karte (ODbL) steht im Nachweis für Dritte — in der Berichtssprache wie in der App (pdf.karte.osmQuelle / strassen.verlauf.osm: „© OpenStreetMap contributors“)"
     }
   }
 }

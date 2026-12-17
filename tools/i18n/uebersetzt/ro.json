@@ -5438,6 +5438,11 @@
   "de": "Erster Einsatz",
   "t": "Prima intervenție"
  },
+ "wd.exportLists.fahrten": {
+  "de": "Fahrten",
+  "t": "Curse",
+  "vorrang": true
+ },
  "wd.exportLists.freieFahrtOhneVorlage": {
   "de": "Freie Fahrt (ohne Vorlage)",
   "t": "Cursă liberă (fără șablon)"
@@ -5449,6 +5454,26 @@
  "wd.exportLists.hinweis": {
   "de": "Hinweis",
   "t": "Notă"
+ },
+ "wd.exportLists.info": {
+  "de": "Info",
+  "t": "Info",
+  "vorrang": true
+ },
+ "wd.exportLists.jeMitarbeiter": {
+  "de": "Je Mitarbeiter",
+  "t": "Pe angajat",
+  "vorrang": true
+ },
+ "wd.exportLists.jeObjekt": {
+  "de": "Je Objekt",
+  "t": "Pe obiectiv",
+  "vorrang": true
+ },
+ "wd.exportLists.jeStrecke": {
+  "de": "Je Strecke",
+  "t": "Pe traseu",
+  "vorrang": true
  },
  "wd.exportLists.kilometer": {
   "de": "Kilometer",
@@ -5501,6 +5526,11 @@
  "wd.exportLists.objektNichtMehrVorhanden": {
   "de": "(Objekt nicht mehr vorhanden)",
   "t": "(obiectivul nu mai există)"
+ },
+ "wd.exportLists.objekte": {
+  "de": "Objekte",
+  "t": "Obiective",
+  "vorrang": true
  },
  "wd.exportLists.objekteAnzahl": {
   "de": "Objekte (Anzahl)",
@@ -5566,6 +5596,11 @@
   "de": "Std. Kontrolliert",
   "t": "Ore verificat"
  },
+ "wd.exportLists.storniert": {
+  "de": "Storniert",
+  "t": "Anulate",
+  "vorrang": true
+ },
  "wd.exportLists.storniertAm": {
   "de": "Storniert am",
   "t": "Anulat la"
@@ -5574,9 +5609,19 @@
   "de": "Storno-Grund",
   "t": "Motivul anulării"
  },
+ "wd.exportLists.strecke": {
+  "de": "Strecke",
+  "t": "Traseu",
+  "vorrang": true
+ },
  "wd.exportLists.streumenge": {
   "de": "Streumenge",
   "t": "Cantitate împrăștiată"
+ },
+ "wd.exportLists.streumittel": {
+  "de": "Streumittel",
+  "t": "Material antiderapant",
+  "vorrang": true
  },
  "wd.exportLists.streumittelGesamt": {
   "de": "Streumittel gesamt",
@@ -9051,6 +9096,11 @@
   "de": "Straßenverlauf nicht verfügbar.",
   "t": "Străzile parcurse nu sunt disponibile."
  },
+ "wd.routeReport.strecke": {
+  "de": "Strecke",
+  "t": "Traseu",
+  "vorrang": true
+ },
  "wd.routeReport.streckenNachweisMitGps": {
   "de": "Strecken-Nachweis mit GPS und Zeitstempel.{{tag1}} Die Fahrt wird per GPS aufgezeichnet (ungenaue Punkte über ±35 m\n  und GPS-Sprünge werden ausgelassen). Gefahrene Länge, Abdeckung der Strecken-Vorlage und den Server-Eingang berechnet der Server\n  selbst — unabhängig von Handy-Uhr und App. Abdeckung: Die Vorlage wird alle 10 m geprüft; ein Abschnitt gilt als befahren, wenn die\n  aufgezeichnete Fahrt höchstens 25 m entfernt verlief. Kurze Signal-Abrisse (höchstens 45 Sekunden und 400 m, z. B. Unterführung)\n  werden geradlinig überbrückt und zählen als befahren. Die Linie in der Karte ist zur besseren Lesbarkeit leicht geglättet (höchstens 5 m Abweichung); Länge, Abdeckung und Prüfcode beruhen auf den unveränderten GPS-Punkten. Unterbrechungen der Aufzeichnung (Pause, App bzw. Seite verlassen oder länger\n  als 45 Sekunden keine brauchbare Position) werden mit Uhrzeit vermerkt und nicht als gefahren gewertet; im Kartenbild sind sie gelb gepunktet. Im Kartenbild einer einzelnen Fahrt folgt die Punktlinie der Strecken-Vorlage, wenn es zu Ort und Dauer passt: Das ist der wahrscheinliche Weg, ergänzt und nicht gemessen — er zählt weder zur Länge noch zur Abdeckung. Jede Fahrt erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder, bei neueren Fahrten auch über die Prüfsumme jedes Fotos); eine spätere Änderung ist\n  technisch gesperrt. {{tag2}}Unabhängig prüfen, ohne Anmeldung:{{tag3}} auf {{tag4}}{{PRUEF_SEITE}}{{tag5}} den Prüfcode eingeben (12 Zeichen genügen).",
   "t": "Dovadă de traseu cu GPS și marcaj de timp.{{tag1}} Cursa este înregistrată prin GPS (punctele imprecise de peste ±35 m și salturile GPS sunt omise). Lungimea parcursă, acoperirea șablonului de traseu și momentul primirii le calculează serverul însuși – independent de ceasul telefonului și de aplicație. Acoperire: șablonul este verificat la fiecare 10 m; un segment este considerat parcurs dacă cursa înregistrată a trecut la cel mult 25 m. Întreruperile scurte de semnal (cel mult 45 de secunde și 400 m, de ex. pasaj subteran) sunt completate în linie dreaptă și contează ca parcurse. Linia de pe hartă este ușor netezită pentru lizibilitate (abatere de cel mult 5 m); lungimea, acoperirea și codul de verificare se bazează pe punctele GPS nemodificate. Întreruperile înregistrării (pauză, părăsirea aplicației, respectiv a paginii, sau mai mult de 45 de secunde fără o poziție utilizabilă) sunt notate cu ora și nu sunt considerate parcurse; pe imaginea hărții sunt punctate cu galben. Pe imaginea hărții unei singure curse, linia punctată urmează șablonul de traseu dacă se potrivește cu locul și durata: acesta este drumul probabil, completat și nemăsurat – nu contează nici la lungime, nici la acoperire. Fiecare cursă primește la sosire un cod de verificare (SHA-256 peste toate câmpurile dovezii, la cursele mai noi și peste suma de control a fiecărei fotografii); o modificare ulterioară este blocată tehnic. {{tag2}}Verificare independentă, fără autentificare:{{tag3}} pe {{tag4}}{{PRUEF_SEITE}}{{tag5}} introduceți codul de verificare (12 caractere sunt suficiente)."
@@ -9123,6 +9173,31 @@
  "wd.routes.streckenKonntenNichtGeladen": {
   "de": "Strecken konnten nicht geladen werden",
   "t": "Traseele nu au putut fi încărcate"
+ },
+ "wd.rueckblickDaten.fahrt": {
+  "de": "Fahrt",
+  "t": "cursă",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.fahrten": {
+  "de": "Fahrten",
+  "t": "de curse",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.fahrten#few": {
+  "de": "Fahrten",
+  "t": "curse",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.gefahren": {
+  "de": "gefahren",
+  "t": "parcurși",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.gestreut2": {
+  "de": "{{menge}} gestreut",
+  "t": "antiderapant: {{menge}}",
+  "vorrang": true
  },
  "wd.rueckblickDaten.zuVieleEintraegeFuer": {
   "de": "Zu viele Einträge für den Monatsrückblick.",
@@ -9495,6 +9570,11 @@
  "wd.schadenfallAkte.storniert": {
   "de": "STORNIERT",
   "t": "ANULATĂ"
+ },
+ "wd.schadenfallAkte.strecke": {
+  "de": "Strecke",
+  "t": "Traseu",
+  "vorrang": true
  },
  "wd.schadenfallAkte.streckeAbgedeckt": {
   "de": "Strecke abgedeckt",
@@ -10483,9 +10563,19 @@
   "de": "Stand:",
   "t": "Situația la:"
  },
+ "wd.winterdienstPlan.strecke": {
+  "de": "Strecke",
+  "t": "Traseu",
+  "vorrang": true
+ },
  "wd.winterdienstPlan.strecken": {
   "de": "Strecken: {{NICHT}}",
   "t": "Trasee: {{NICHT}}"
+ },
+ "wd.winterdienstPlan.strecken2": {
+  "de": "Strecken",
+  "t": "Trasee",
+  "vorrang": true
  },
  "wd.winterdienstPlan.streumittelInDerApp": {
   "de": "Streumittel (in der App wählbar)",

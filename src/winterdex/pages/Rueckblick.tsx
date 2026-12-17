@@ -17,21 +17,22 @@ import {
   monatVon,
   rueckblickFaellig,
   rueckblickSatz,
-  rueckblickSvg,
   type RbMonat,
   type Rueckblick as RbDaten,
 } from '../monatsRueckblick';
-import { ladeRueckblick, monatAusAdresse, rueckblickHerunterladen } from '../rueckblickDaten';
+import { ladeRueckblick, monatAusAdresse, rbImBericht, rueckblickHerunterladen, rueckblickSvgFuer } from '../rueckblickDaten';
+import type { BerichtsBetrieb } from '../../i18n/bericht.ts';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/wd-pages.ts';
 
-/** Das Bild (für Seite und Vorschau): SVG als Bild-Adresse — Texte sind im SVG maskiert, kein HTML wird eingesetzt */
-export function RueckblickBild({ r, wir }: { r: RbDaten; wir?: boolean }) {
-  const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(rueckblickSvg(r, { wir }))}`;
-  return <img className="wd-rb-bild" src={src} width={1080} height={1350} alt={rueckblickSatz(r, wir)} />;
+/** Das Bild (für Seite und Vorschau): SVG als Bild-Adresse — Texte sind im SVG maskiert, kein HTML wird eingesetzt. Mit Betrieb in
+ * dessen Berichtssprache (das Bild ist zum Teilen da), sonst in der Sprache der Oberfläche */
+export function RueckblickBild({ r, wir, org }: { r: RbDaten; wir?: boolean; org?: BerichtsBetrieb | null }) {
+  const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(rueckblickSvgFuer(org, r, { wir }))}`;
+  return <img className="wd-rb-bild" src={src} width={1080} height={1350} alt={rbImBericht(org, () => rueckblickSatz(r, wir))} />;
 }
 
-export function RueckblickAnsicht({ r, chef, beimLaden }: { r: RbDaten; chef: boolean; beimLaden?: () => Promise<void> }) {
+export function RueckblickAnsicht({ r, chef, beimLaden, org }: { r: RbDaten; chef: boolean; beimLaden?: () => Promise<void>; org?: BerichtsBetrieb | null }) {
   const [laedt, setLaedt] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
   if (r.einsaetze === 0)
@@ -42,7 +43,7 @@ export function RueckblickAnsicht({ r, chef, beimLaden }: { r: RbDaten; chef: bo
     );
   return (
     <div className="wd-rb">
-      <RueckblickBild r={r} wir={!chef} />
+      <RueckblickBild r={r} wir={!chef} org={org} />
       <div className="wd-rb-seite">
         {chef ? (
           <button
@@ -53,7 +54,7 @@ export function RueckblickAnsicht({ r, chef, beimLaden }: { r: RbDaten; chef: bo
               setLaedt(true);
               setFehler(null);
               try {
-                await (beimLaden ? beimLaden() : rueckblickHerunterladen(r));
+                await (beimLaden ? beimLaden() : rueckblickHerunterladen(r, { org }));
               } catch (e) {
                 setFehler(e instanceof Error ? e.message : $t('wd.pages.Rueckblick.bildKonnteNichtErstellt'));
               } finally {
@@ -108,7 +109,7 @@ export function Rueckblick() {
           <ChevronRight className="i" aria-hidden />
         </button>
       </div>
-      <LoadGuard state={state}>{(r) => <RueckblickAnsicht r={r} chef={chef} />}</LoadGuard>
+      <LoadGuard state={state}>{(r) => <RueckblickAnsicht r={r} chef={chef} org={orgCtx?.org ?? null} />}</LoadGuard>
     </>
   );
 }

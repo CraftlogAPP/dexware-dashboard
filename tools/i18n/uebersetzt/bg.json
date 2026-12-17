@@ -5285,6 +5285,11 @@
   "de": "Einheit",
   "t": "Мерна единица"
  },
+ "wd.exportLists.einsaetze": {
+  "de": "Einsätze",
+  "t": "Обслужвания",
+  "vorrang": true
+ },
  "wd.exportLists.ersteFahrt": {
   "de": "Erste Fahrt",
   "t": "Първи курс"
@@ -5297,6 +5302,11 @@
   "de": "Erster Einsatz",
   "t": "Първо обслужване"
  },
+ "wd.exportLists.fahrten": {
+  "de": "Fahrten",
+  "t": "Курсове",
+  "vorrang": true
+ },
  "wd.exportLists.freieFahrtOhneVorlage": {
   "de": "Freie Fahrt (ohne Vorlage)",
   "t": "Свободен курс (без шаблон)"
@@ -5308,6 +5318,26 @@
  "wd.exportLists.hinweis": {
   "de": "Hinweis",
   "t": "Бележка"
+ },
+ "wd.exportLists.info": {
+  "de": "Info",
+  "t": "Инфо",
+  "vorrang": true
+ },
+ "wd.exportLists.jeMitarbeiter": {
+  "de": "Je Mitarbeiter",
+  "t": "По служители",
+  "vorrang": true
+ },
+ "wd.exportLists.jeObjekt": {
+  "de": "Je Objekt",
+  "t": "По обекти",
+  "vorrang": true
+ },
+ "wd.exportLists.jeStrecke": {
+  "de": "Je Strecke",
+  "t": "По маршрути",
+  "vorrang": true
  },
  "wd.exportLists.kilometer": {
   "de": "Kilometer",
@@ -5360,6 +5390,11 @@
  "wd.exportLists.objektNichtMehrVorhanden": {
   "de": "(Objekt nicht mehr vorhanden)",
   "t": "(обектът вече не съществува)"
+ },
+ "wd.exportLists.objekte": {
+  "de": "Objekte",
+  "t": "Обекти",
+  "vorrang": true
  },
  "wd.exportLists.objekteAnzahl": {
   "de": "Objekte (Anzahl)",
@@ -5425,6 +5460,11 @@
   "de": "Std. Kontrolliert",
   "t": "Ч. проверено"
  },
+ "wd.exportLists.storniert": {
+  "de": "Storniert",
+  "t": "Анулирани",
+  "vorrang": true
+ },
  "wd.exportLists.storniertAm": {
   "de": "Storniert am",
   "t": "Анулирано на"
@@ -5433,9 +5473,19 @@
   "de": "Storno-Grund",
   "t": "Причина за анулиране"
  },
+ "wd.exportLists.strecke": {
+  "de": "Strecke",
+  "t": "Маршрут",
+  "vorrang": true
+ },
  "wd.exportLists.streumenge": {
   "de": "Streumenge",
   "t": "Количество материал"
+ },
+ "wd.exportLists.streumittel": {
+  "de": "Streumittel",
+  "t": "Противоплъзгащ материал",
+  "vorrang": true
  },
  "wd.exportLists.streumittelGesamt": {
   "de": "Streumittel gesamt",
@@ -8793,6 +8843,11 @@
   "de": "Straßenverlauf nicht verfügbar.",
   "t": "Хронологията по улици не е налична."
  },
+ "wd.routeReport.strecke": {
+  "de": "Strecke",
+  "t": "Маршрут",
+  "vorrang": true
+ },
  "wd.routeReport.streckenNachweisMitGps": {
   "de": "Strecken-Nachweis mit GPS und Zeitstempel.{{tag1}} Die Fahrt wird per GPS aufgezeichnet (ungenaue Punkte über ±35 m\n  und GPS-Sprünge werden ausgelassen). Gefahrene Länge, Abdeckung der Strecken-Vorlage und den Server-Eingang berechnet der Server\n  selbst — unabhängig von Handy-Uhr und App. Abdeckung: Die Vorlage wird alle 10 m geprüft; ein Abschnitt gilt als befahren, wenn die\n  aufgezeichnete Fahrt höchstens 25 m entfernt verlief. Kurze Signal-Abrisse (höchstens 45 Sekunden und 400 m, z. B. Unterführung)\n  werden geradlinig überbrückt und zählen als befahren. Die Linie in der Karte ist zur besseren Lesbarkeit leicht geglättet (höchstens 5 m Abweichung); Länge, Abdeckung und Prüfcode beruhen auf den unveränderten GPS-Punkten. Unterbrechungen der Aufzeichnung (Pause, App bzw. Seite verlassen oder länger\n  als 45 Sekunden keine brauchbare Position) werden mit Uhrzeit vermerkt und nicht als gefahren gewertet; im Kartenbild sind sie gelb gepunktet. Im Kartenbild einer einzelnen Fahrt folgt die Punktlinie der Strecken-Vorlage, wenn es zu Ort und Dauer passt: Das ist der wahrscheinliche Weg, ergänzt und nicht gemessen — er zählt weder zur Länge noch zur Abdeckung. Jede Fahrt erhält beim Eingang einen Prüfcode (SHA-256 über alle Nachweisfelder, bei neueren Fahrten auch über die Prüfsumme jedes Fotos); eine spätere Änderung ist\n  technisch gesperrt. {{tag2}}Unabhängig prüfen, ohne Anmeldung:{{tag3}} auf {{tag4}}{{PRUEF_SEITE}}{{tag5}} den Prüfcode eingeben (12 Zeichen genügen).",
   "t": "Протокол за маршрут с GPS и времеви печат.{{tag1}} Курсът се записва чрез GPS (неточните точки над ±35 m\n  и GPS скоковете се пропускат). Изминатата дължина, покритието на шаблона на маршрута и получаването на сървъра се изчисляват от самия сървър\n  – независимо от часовника на телефона и приложението. Покритие: шаблонът се проверява на всеки 10 m; участък се счита за изминат, ако\n  записаният курс е минал на най-много 25 m от него. Кратки прекъсвания на сигнала (най-много 45 секунди и 400 m, напр. подлез)\n  се прекрачват по права линия и се броят за изминати. Линията на картата е леко изгладена за по-добра четливост (най-много 5 m отклонение); дължината, покритието и кодът за проверка се основават на непроменените GPS точки. Прекъсванията на записа (пауза, напускане на приложението или страницата или повече\n  от 45 секунди без използваема позиция) се отбелязват с час и не се отчитат като изминати; на картата са показани с жълти точки. На картата на отделен курс пунктирната линия следва шаблона на маршрута, ако това съответства на мястото и продължителността: това е вероятният път, допълнен и не е измерен – той не се брои нито към дължината, нито към покритието. Всеки курс получава при пристигането код за проверка (SHA-256 върху всички полета на протокола, при по-новите курсове и върху контролната сума на всяка снимка); по-късна промяна е\n  технически блокирана. {{tag2}}Независима проверка, без вход:{{tag3}} въведете кода за проверка на {{tag4}}{{PRUEF_SEITE}}{{tag5}} (12 знака са достатъчни)."
@@ -8864,6 +8919,21 @@
  "wd.routes.streckenKonntenNichtGeladen": {
   "de": "Strecken konnten nicht geladen werden",
   "t": "Маршрутите не можаха да се заредят"
+ },
+ "wd.rueckblickDaten.fahrt": {
+  "de": "Fahrt",
+  "t": "курс",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.fahrten": {
+  "de": "Fahrten",
+  "t": "курса",
+  "vorrang": true
+ },
+ "wd.rueckblickDaten.gestreut2": {
+  "de": "{{menge}} gestreut",
+  "t": "{{menge}} разпръснат материал",
+  "vorrang": true
  },
  "wd.rueckblickDaten.zuVieleEintraegeFuer": {
   "de": "Zu viele Einträge für den Monatsrückblick.",
@@ -9234,6 +9304,11 @@
   "de": "STORNIERT",
   "t": "АНУЛИРАНО"
  },
+ "wd.schadenfallAkte.strecke": {
+  "de": "Strecke",
+  "t": "Маршрут",
+  "vorrang": true
+ },
  "wd.schadenfallAkte.streckeAbgedeckt": {
   "de": "Strecke abgedeckt",
   "t": "Покритие на маршрута"
@@ -9544,6 +9619,11 @@
  "wd.streckeLoeschen.sieIstSchonPausiert": {
   "de": "sie ist schon pausiert.",
   "t": "той вече е на пауза."
+ },
+ "wd.streckeLoeschen.strecke": {
+  "de": "Strecke",
+  "t": "Маршрут",
+  "vorrang": true
  },
  "wd.streckeLoeschen.streckeBleibtErhalten": {
   "de": "Strecke bleibt erhalten",
@@ -10178,9 +10258,19 @@
   "de": "Stand:",
   "t": "Към:"
  },
+ "wd.winterdienstPlan.strecke": {
+  "de": "Strecke",
+  "t": "Маршрут",
+  "vorrang": true
+ },
  "wd.winterdienstPlan.strecken": {
   "de": "Strecken: {{NICHT}}",
   "t": "Маршрути: {{NICHT}}"
+ },
+ "wd.winterdienstPlan.strecken2": {
+  "de": "Strecken",
+  "t": "Маршрути",
+  "vorrang": true
  },
  "wd.winterdienstPlan.streumittelInDerApp": {
   "de": "Streumittel (in der App wählbar)",

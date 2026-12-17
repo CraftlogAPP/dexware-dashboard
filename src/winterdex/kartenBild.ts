@@ -16,12 +16,20 @@
 import { ROUTE_COLORS, type LatLng } from './routes';
 import { fmtUhr, glatteLinie, spurStuecke, startEndeLabels, type FahrtDaten, type ZeitMarke } from './fahrtZeit';
 import { ergaenzteWege, type ErgaenzterWeg } from './lueckenWeg';
-import { $t } from '../i18n/index.ts';
+import { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';
+import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
+
+/** f synchron in der Berichtssprache des Betriebs (ohne Betrieb: wie bisher) — Beschriftung der Kartenbilder */
+function imBild<T>(org: BerichtsBetrieb | null | undefined, f: () => T): T {
+  return org ? (imBericht(org, f) as T) : f();
+}
 
 // gleich wie FahrtKarte / aussendienst/Karte
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-export const KARTE_QUELLE = '© OpenStreetMap-Mitwirkende';
+const $KARTE_QUELLE = () => $t('wd.kartenBild.openstreetmapMitwirkende');
+export let KARTE_QUELLE = $KARTE_QUELLE();
+$modulText(() => (KARTE_QUELLE = $KARTE_QUELLE()));
 const TILE = 256;
 /** Bild in doppelter Auflösung (Druck ≈ 190 dpi bei voller Seitenbreite) */
 const SKALA = 2;
@@ -654,7 +662,7 @@ export async function kartenBilder(
     startLabel: string | null;
     endeLabel: string | null;
   },
-  opts: { zeitlimitMs?: number; timeZone?: string } = {},
+  opts: { zeitlimitMs?: number; timeZone?: string; org?: BerichtsBetrieb | null } = {},
 ): Promise<KartenBilder | null> {
   try {
     if (typeof document === 'undefined' || (typeof navigator !== 'undefined' && navigator.onLine === false)) return null;
@@ -687,11 +695,11 @@ export async function kartenBilder(
       .map((a, i) => ({ a, b: aBilder[i] }))
       .filter((x): x is { a: Fenster; b: HTMLImageElement[] } => !!x.b)
       .map((x, j) => ({ a: { ...x.a, buchstabe: 'ABC'[j] }, b: x.b }));
-    const uebersicht = zeichne(kp.uebersicht, ueBilder, voll, da.map((x) => x.a), opts.timeZone);
+    const uebersicht = imBild(opts.org, () => zeichne(kp.uebersicht, ueBilder, voll, da.map((x) => x.a), opts.timeZone));
     const fertig: KartenBild[] = [];
     for (const x of da) {
       try {
-        fertig.push(zeichne(x.a, x.b, voll, [], opts.timeZone));
+        fertig.push(imBild(opts.org, () => zeichne(x.a, x.b, voll, [], opts.timeZone)));
       } catch (e) {
         console.warn('Kartenausschnitt ausgelassen:', e);
       }
@@ -732,7 +740,7 @@ export function sammelFenster(fahrten: readonly FahrtDaten[], plan: readonly Lat
  */
 export async function kartenBilderSammel(
   fahrten: readonly { F: FahrtDaten; missed?: LatLng[][] | null }[],
-  opts: { plan?: LatLng[] | null; teile?: { plans: LatLng[][]; anfahrt: LatLng[][] } | null; zeitlimitMs?: number; timeZone?: string } = {},
+  opts: { plan?: LatLng[] | null; teile?: { plans: LatLng[][]; anfahrt: LatLng[][] } | null; zeitlimitMs?: number; timeZone?: string; org?: BerichtsBetrieb | null } = {},
 ): Promise<(KartenBild | null)[]> {
   const leer = fahrten.map(() => null);
   try {
@@ -745,7 +753,7 @@ export async function kartenBilderSammel(
     if (!f || f.kacheln.length > MAX_KACHELN_AUSSCHNITT) return leer;
     const bilder = await ladeKacheln(f, Date.now() + (opts.zeitlimitMs ?? 8000));
     const qualitaet = f.skala === 2 ? 0.82 : 0.78;
-    return fahrten.map(({ F, missed }) => {
+    return imBild(opts.org, () => fahrten.map(({ F, missed }) => {
       try {
         return zeichne(
           f,
@@ -769,7 +777,7 @@ export async function kartenBilderSammel(
         console.warn('Kartenbild einer Fahrt ausgelassen:', e);
         return null;
       }
-    });
+    }));
   } catch (e) {
     console.warn('Kartenbilder im Sammel-Nachweis ausgelassen:', e);
     return leer;
