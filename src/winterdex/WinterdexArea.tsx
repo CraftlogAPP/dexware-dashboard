@@ -1,6 +1,7 @@
 import { berichtsSpracheVon } from '../i18n/bericht.ts';
 import { spracheLaden } from '../i18n/index.ts';
 import { rechtBetrieb } from './rechtBetrieb';
+import { zeitenFuerBetrieb } from './zeitenNeutral';
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { BookOpen, Building2, Car, CreditCard, FileDown, FileSearch, Gift, LayoutDashboard, Link2, MessageSquare, Monitor, Route as RouteIcon, Snowflake, Sprout, Truck, Users } from 'lucide-react';
@@ -303,6 +304,9 @@ function BerichtsspracheLaden() {
   useEffect(() => {
     rechtBetrieb(org);
   }, [org]);
+  // Keine erfundene Pflicht: außerhalb DE/AT/CH neutrale Zeiten statt „Pflichtzeiten“ — im Rendern gesetzt (idempotent),
+  // damit die Seiten darunter (im selben Durchlauf danach gerendert) gleich den richtigen Wortlaut zeigen
+  zeitenFuerBetrieb(org?.land ?? null);
   return null;
 }
 

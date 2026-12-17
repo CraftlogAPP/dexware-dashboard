@@ -490,6 +490,11 @@
       "datei": "src/winterdex/NurAngebote.tsx",
       "grund": "Routen-Sperre für Dankeschön/Nach dem Winter außerhalb DE/AT/CH/LI oder nicht-deutscher Oberfläche (Umleitung auf die Übersicht)",
       "pruefung": "tests/wetter-faehig.test.mjs [Routen]"
+    },
+    {
+      "datei": "src/winterdex/zeitenNeutral.ts",
+      "grund": "Keine erfundene Pflicht außerhalb DE/AT/CH (17.12.2026, wie die App): neutrale Zeiten (wd.zeitenNeutral.*) statt der „Pflichtzeiten“-Texte für Betriebe außerhalb DE/AT/CH, über den Ersatz im Übersetzungskern; gesetzt nur über WinterdexArea.tsx (Handänderung) — DE/AT/CH und Betriebe ohne Land: kein Ersatz",
+      "pruefung": "tests/zeiten-neutral.test.mjs"
     }
   ]
 }

@@ -1,0 +1,195 @@
+// Keine erfundene Pflicht außerhalb DE/AT/CH (17.12.2026, wie die WinterDex-App): Die Zeiten eines Objekts heißen nur bei
+// Betrieben in DE/AT/CH (und ohne Land, wie bisher) „Pflichtzeiten“; sonst neutrale Zeiten (src/winterdex/zeitenNeutral.ts,
+// Ersatz im Übersetzungskern src/i18n/index.ts, gesetzt in WinterdexArea.tsx).
+//   [1] Regel: DE/AT/CH/ohne Land = Pflicht-Wortlaut; LI und alle anderen = neutral
+//   [2] Wörterbücher: jeder ersetzte Schlüssel und sein neutraler Text in Deutsch + 13 Sprachen, ohne Platzhalter, neutral ≠
+//       Original, neutral ohne Pflicht-Wort der Sprache
+//   [3] Vollständig: jeder deutsche Text mit „Pflichtzeit“ wird ersetzt; jeder Schlüssel, den ≥ 3 Sprachen mit einem
+//       Pflicht-Wort übersetzen, ist ersetzt oder steht unten mit Grund (DACH-Rechtstexte, nur DACH sichtbar)
+//   [4] Laufzeit: DE/AT/CH/ohne Land Zeichen für Zeichen wie das Wörterbuch (auch Deutsch); FI/US/LI/FR/GB neutral in jeder
+//       Sprache, auch in mitRegion/inSprache; tDe (gespeicherte Werte) unberührt; Wechsel zurück = wie vorher
+//   [5] Eingebaut: WinterdexArea.tsx setzt den Ersatz (Handänderung in tools/i18n/hand.json), zeitenNeutral.ts in umbau.json „neu“
+//   node tests/zeiten-neutral.test.mjs
+import { readdirSync, readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const W = path.join(here, '..');
+registerHooks({
+  resolve(spec, ctx, next) {
+    try {
+      return next(spec, ctx);
+    } catch (e) {
+      if (/^\.\.?\//.test(spec) && !/\.[a-z]+$/i.test(spec)) return next(`${spec}.ts`, ctx);
+      throw e;
+    }
+  },
+});
+globalThis.window = globalThis.window ?? { addEventListener() {}, removeEventListener() {}, dispatchEvent() {} };
+let ok = 0;
+let fail = 0;
+const check = (name, cond, extra = '') => {
+  cond ? ok++ : fail++;
+  console.log(`${cond ? '  ok  ' : 'FEHLER'}  ${name}${cond || !extra ? '' : '  → ' + (typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 1200)}`);
+};
+const web = (f) => import(pathToFileURL(path.join(W, f)).href);
+const I18N = path.join(W, 'src/i18n');
+const teile = readdirSync(path.join(I18N, 'de')).filter((f) => f.endsWith('.ts')).map((f) => f.replace(/\.ts$/, ''));
+const json = (s) => Object.assign({}, ...teile.map((t) => { try { return JSON.parse(readFileSync(path.join(I18N, s, `${t}.json`), 'utf8')); } catch { return {}; } }));
+const SPRACHEN = ['en', 'cs', 'da', 'fr', 'it', 'hu', 'nl', 'nb', 'pl', 'ro', 'fi', 'sv', 'bg'];
+const WB = Object.fromEntries(SPRACHEN.map((s) => [s, json(s)]));
+/** Pflicht-Wörter je Sprache (wie der Prüfauftrag Gesamtprüfung Runde 2, 4.8) */
+const PFLICHT = {
+  de: /pflicht|vorgeschrieben/i, en: /requir|mandator|obligat|compulsor|\bmust\b|\bduty\b/i, fr: /obligat/i, it: /obblig/i,
+  nl: /verplicht/i, pl: /obowiąz/i, cs: /povinn/i, hu: /kötelez/i, ro: /obligat/i, bg: /задължит|задължен/i, fi: /velvo|pakoll/i,
+  sv: /obligator|skyldig|krävs|plikt/i, nb: /obligator|plikt|påkrev/i, da: /obligator|pligt|påkræv/i,
+};
+/** Schlüssel mit Pflicht-Wort in vielen Sprachen, die bleiben dürfen — mit Grund */
+const BLEIBT = {
+  'wd.Onboarding.deutschlandVerkehrssicherungspfl': 'Rechtsgrundlage Deutschland (§ 823 BGB) — nur bei Land DE',
+  'wd.types.rechtlicherRahmenAllgemeinerHinw': 'Rechtsgrundlage Deutschland (LEGAL_BASIS.DE) — außerhalb DE/AT/CH gilt rechtsBasis (neutral, App-Recherche)',
+  'wd.types.rechtlicherRahmenAllgemeinerHinw3': 'Rechtsgrundlage Schweiz (LEGAL_BASIS.CH)',
+  'wd.wetterBeleg.wetterangabenSindAnalyseUnd': 'Wetter-Beleg Österreich (§ 93 StVO) — nur Betriebe in AT',
+  'wd.wetterBeleg.wetterangabenSindAnalyseBzw': 'neutral: „Zeiten und Fristen ergeben sich aus den örtlichen Vorschriften“ — keine eigene Pflicht',
+  'wd.wetterDemo.wetterangabenSindAnalyseUnd': 'Beispiel des Wetter-Belegs (Österreich)',
+  'wd.wetterDemo.wetterangabenSindAnalyseBzw': 'Beispiel des Wetter-Belegs, neutral („örtliche Vorschriften“)',
+  'wd.wetterGuide.derWetterGuideIst': 'Haftungshinweis Wetter-Guide (Räum- und Streupflicht) — Wetter-Guide nur DE/AT/CH (wetterFaehig)',
+  'wd.wetterGuide.objektZBEnde': 'Zweck-Angabe Wetter-Guide (Nachweis der Räum- und Streupflicht) — Wetter-Guide nur DE/AT/CH',
+  'rahmen.lib.webOnboarding.dieTrbs21211': 'Prüf-Apps (Dexware-Rahmen), deutsche Rechtsgrundlagen, nur DE',
+  'rahmen.lib.webOnboarding.dieDinEn131': 'Prüf-Apps (Dexware-Rahmen), deutsche Rechtsgrundlagen, nur DE',
+};
+
+const K = await web('src/i18n/index.ts');
+await web('src/i18n/de/wd.ts');
+await web('src/i18n/de/wd-pages.ts');
+await web('src/i18n/de/wd-aussendienst.ts');
+const Z = await web('src/winterdex/zeitenNeutral.ts');
+const DE = K.deutscheTexte();
+const ERSETZT = Object.keys(Z.ZEITEN_NEUTRAL);
+const neutralVon = (k) => k.replace(/^wd\./, 'wd.zeitenNeutral.');
+
+// ---------------------------------------------------------------------------------------------------------------- [1]
+console.log('\n[1] Regel');
+{
+  check('DE/AT/CH/ohne Land: Pflicht-Wortlaut', [null, undefined, '', 'DE', 'AT', 'CH'].every((l) => Z.pflichtZeitenLand(l) === true));
+  check('LI, FI, SE, NO, DK, PL, CZ, HU, RO, BG, IT, FR, BE, GB, IE, NL, LU, US, CA: neutral',
+    ['LI', 'FI', 'SE', 'NO', 'DK', 'PL', 'CZ', 'HU', 'RO', 'BG', 'IT', 'FR', 'BE', 'GB', 'IE', 'NL', 'LU', 'US', 'CA'].every((l) => Z.pflichtZeitenLand(l) === false));
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [2]
+console.log('\n[2] Wörterbücher');
+{
+  check(`${ERSETZT.length} ersetzte Schlüssel (18 erwartet)`, ERSETZT.length === 18, ERSETZT.length);
+  const fehlt = [];
+  const platz = [];
+  const gleich = [];
+  const pflicht = [];
+  for (const k of ERSETZT) {
+    const n = neutralVon(k);
+    if (DE[k] === undefined || DE[n] === undefined) fehlt.push(`de ${k}`);
+    else {
+      if (/\{\{/.test(DE[k] + DE[n])) platz.push(`de ${k}`);
+      if (DE[k] === DE[n]) gleich.push(`de ${k}`);
+      if (PFLICHT.de.test(DE[n])) pflicht.push(`de ${DE[n]}`);
+    }
+    for (const s of SPRACHEN) {
+      const o = WB[s][k];
+      const v = WB[s][n];
+      if (o === undefined || v === undefined) { fehlt.push(`${s} ${k}`); continue; }
+      if (/\{\{/.test(o + v)) platz.push(`${s} ${k}`);
+      if (o === v) gleich.push(`${s} ${k}`);
+      if (PFLICHT[s].test(v)) pflicht.push(`${s} ${v}`);
+    }
+  }
+  check('Original + neutral in Deutsch und 13 Sprachen vorhanden', fehlt.length === 0, fehlt);
+  check('keine Platzhalter (der Ersatz setzt keine Werte ein)', platz.length === 0, platz);
+  check('neutral ≠ Original in jeder Sprache', gleich.length === 0, gleich);
+  check('neutral ohne Pflicht-Wort der Sprache', pflicht.length === 0, pflicht);
+  // die Zuordnung in zeitenNeutral.ts zeigt auf den neutralen Schlüssel desselben Namens
+  const src = readFileSync(path.join(W, 'src/winterdex/zeitenNeutral.ts'), 'utf8');
+  const falsch = ERSETZT.filter((k) => !src.includes(`'${k}': () => $t('${neutralVon(k)}')`));
+  check('zeitenNeutral.ts: jeder Schlüssel → wd.zeitenNeutral.<derselbe Rest>', falsch.length === 0, falsch);
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [3]
+console.log('\n[3] Vollständig');
+{
+  const deutsch = Object.keys(DE).filter((k) => /pflichtzeit/i.test(DE[k]) && !k.startsWith('wd.zeitenNeutral.'));
+  const offen = deutsch.filter((k) => !ERSETZT.includes(k));
+  check(`jeder deutsche Text mit „Pflichtzeit“ wird ersetzt (${deutsch.length})`, offen.length === 0, offen);
+  const treffer = {};
+  for (const s of SPRACHEN) for (const [k, v] of Object.entries(WB[s])) if (!k.startsWith('wd.zeitenNeutral.') && PFLICHT[s].test(String(v))) (treffer[k] ??= []).push(s);
+  const viele = Object.keys(treffer).filter((k) => treffer[k].length >= 3);
+  const ohneGrund = viele.filter((k) => !ERSETZT.includes(k) && !BLEIBT[k]);
+  check(`jeder Schlüssel mit Pflicht-Wort in ≥ 3 Sprachen ist ersetzt oder begründet (${viele.length})`, ohneGrund.length === 0,
+    ohneGrund.map((k) => `${k} [${treffer[k].join(' ')}] ${DE[k] ?? ''}`.slice(0, 160)));
+  const veraltet = Object.keys(BLEIBT).filter((k) => !viele.includes(k));
+  check('jede Begründung wird noch gebraucht', veraltet.length === 0, veraltet);
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [4]
+console.log('\n[4] Laufzeit');
+{
+  const BE = await web('src/i18n/bericht.ts');
+  const alle = [['de', null], ...SPRACHEN.map((s) => [s, WB[s]])];
+  const soll = (s, k) => (s === 'de' ? DE[k] : WB[s][k]);
+  const fehlerPflicht = [];
+  const fehlerNeutral = [];
+  for (const [s, w] of alle) {
+    K.spracheFuerTest(s, w);
+    for (const land of [null, '', 'DE', 'AT', 'CH']) {
+      Z.zeitenFuerBetrieb(land);
+      for (const k of ERSETZT) if (K.t(k) !== soll(s, k)) fehlerPflicht.push(`${s}/${land}: ${k} = ${K.t(k)}`);
+    }
+    for (const land of ['FI', 'US', 'LI', 'FR', 'GB']) {
+      Z.zeitenFuerBetrieb(land);
+      for (const k of ERSETZT) {
+        const v = K.t(k);
+        if (v !== soll(s, neutralVon(k)) || PFLICHT[s].test(v)) fehlerNeutral.push(`${s}/${land}: ${k} = ${v}`);
+      }
+    }
+  }
+  check('DE/AT/CH/ohne Land: Zeichen für Zeichen wie das Wörterbuch (Deutsch + 13 Sprachen)', fehlerPflicht.length === 0, fehlerPflicht.slice(0, 5));
+  check('FI/US/LI/FR/GB: neutral in jeder Sprache (auch Deutsch)', fehlerNeutral.length === 0, fehlerNeutral.slice(0, 5));
+
+  K.spracheFuerTest('de', null);
+  Z.zeitenFuerBetrieb('FI');
+  check('Deutsch, Betrieb in FI: „Räumzeiten Mo–Fr“', K.t('wd.dialogs.pflichtzeitenMoFr') === 'Räumzeiten Mo–Fr', K.t('wd.dialogs.pflichtzeitenMoFr'));
+  check('tDe (gespeicherte Werte) bleibt „Pflichtzeiten Mo–Fr“', K.tDe('wd.dialogs.pflichtzeitenMoFr') === 'Pflichtzeiten Mo–Fr');
+  Z.zeitenFuerBetrieb('AT');
+  check('Deutsch, Betrieb in AT: „Pflichtzeiten Mo–Fr“ wie bisher', K.t('wd.dialogs.pflichtzeitenMoFr') === 'Pflichtzeiten Mo–Fr');
+
+  K.spracheFuerTest('en', WB.en);
+  Z.zeitenFuerBetrieb('US');
+  check('Englisch, US-Betrieb, im Nachweis (mitRegion US / imBericht): neutral',
+    K.mitRegion('US', () => K.t('wd.exportLists.pflichtzeitenSa')) === 'Service hours Sat' &&
+      BE.imBericht({ land: 'US' }, () => K.t('wd.pages.Properties.pflichtzeiten')) === 'Service hours',
+    [K.mitRegion('US', () => K.t('wd.exportLists.pflichtzeitenSa')), BE.imBericht({ land: 'US' }, () => K.t('wd.pages.Properties.pflichtzeiten'))]);
+  Z.zeitenFuerBetrieb('GB');
+  check('Englisch, Betrieb in GB: „Service hours Mon–Fri“', K.t('wd.dialogs.pflichtzeitenMoFr') === 'Service hours Mon–Fri', K.t('wd.dialogs.pflichtzeitenMoFr'));
+  Z.zeitenFuerBetrieb('CH');
+  check('Englisch, Betrieb in CH: „Required hours Mon–Fri“ wie bisher', K.t('wd.dialogs.pflichtzeitenMoFr') === 'Required hours Mon–Fri', K.t('wd.dialogs.pflichtzeitenMoFr'));
+  check('andere Schlüssel unberührt (Betrieb in FI)', (Z.zeitenFuerBetrieb('FI'), K.t('wd.winterdienstPlan.raeumzeiten') === WB.en['wd.winterdienstPlan.raeumzeiten']));
+  Z.zeitenFuerBetrieb(null);
+  K.spracheFuerTest('de', null);
+  check('zurück auf „ohne Land“: kein Ersatz', K.t('wd.pages.Properties.pflichtzeiten') === 'Pflichtzeiten');
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [5]
+console.log('\n[5] Eingebaut');
+{
+  const area = readFileSync(path.join(W, 'src/winterdex/WinterdexArea.tsx'), 'utf8');
+  check('WinterdexArea.tsx: Import + zeitenFuerBetrieb(org?.land ?? null) beim Laden des Betriebs',
+    area.includes("import { zeitenFuerBetrieb } from './zeitenNeutral';") && /function BerichtsspracheLaden\(\)[\s\S]*?zeitenFuerBetrieb\(org\?\.land \?\? null\);\n {2}return null;\n\}/.test(area));
+  const hand = JSON.parse(readFileSync(path.join(W, 'tools/i18n/hand.json'), 'utf8')).aenderungen;
+  check('Handänderung in tools/i18n/hand.json mit diesem Test', hand.some((a) => a.datei === 'src/winterdex/WinterdexArea.tsx' && a.test === 'tests/zeiten-neutral.test.mjs' && a.ersetzen.some(([, n]) => n.includes('zeitenFuerBetrieb(org?.land ?? null)'))));
+  const umbau = JSON.parse(readFileSync(path.join(W, 'tools/i18n/umbau.json'), 'utf8'));
+  check('zeitenNeutral.ts in umbau.json „neu“ (Grund + Prüfung)', umbau.neu.some((n) => n.datei === 'src/winterdex/zeitenNeutral.ts' && n.grund && n.pruefung === 'tests/zeiten-neutral.test.mjs'));
+  const kern = readFileSync(path.join(W, 'src/i18n/index.ts'), 'utf8');
+  check('Übersetzungskern: Ersatz zuerst, Standard ohne Ersatz', /export function t\(key[^\n]*\n {2}const e = ersatz\?\.\[key\];\n {2}if \(e\) return e\(\);/.test(kern) && /let ersatz: [^\n]* = null;/.test(kern));
+}
+
+console.log(`\n${ok} ok, ${fail} Fehler`);
+process.exit(fail ? 1 : 0);

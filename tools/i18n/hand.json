@@ -2267,6 +2267,21 @@
           "                        <NurAngebote zu={`/app/${app.id}`}>\n                          <NachDemWinter />\n                        </NurAngebote>\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/WinterdexArea.tsx",
+      "grund": "Keine erfundene Pflicht außerhalb DE/AT/CH (17.12.2026, wie die App): Ersatz der „Pflichtzeiten“-Texte durch neutrale Zeiten für Betriebe außerhalb DE/AT/CH setzen (winterdex/zeitenNeutral.ts → i18n textErsatzSetzen) — DE/AT/CH und Betriebe ohne Land: kein Ersatz, Wortlaut unverändert",
+      "test": "tests/zeiten-neutral.test.mjs",
+      "ersetzen": [
+        [
+          "import { rechtBetrieb } from './rechtBetrieb';\n",
+          "import { rechtBetrieb } from './rechtBetrieb';\nimport { zeitenFuerBetrieb } from './zeitenNeutral';\n"
+        ],
+        [
+          "    rechtBetrieb(org);\n  }, [org]);\n  return null;\n}",
+          "    rechtBetrieb(org);\n  }, [org]);\n  // Keine erfundene Pflicht: außerhalb DE/AT/CH neutrale Zeiten statt „Pflichtzeiten“ — im Rendern gesetzt (idempotent),\n  // damit die Seiten darunter (im selben Durchlauf danach gerendert) gleich den richtigen Wortlaut zeigen\n  zeitenFuerBetrieb(org?.land ?? null);\n  return null;\n}"
+        ]
+      ]
     }
   ]
 }

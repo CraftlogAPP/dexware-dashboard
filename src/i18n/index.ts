@@ -11,6 +11,8 @@
 //    Nachweis (mitRegion, src/i18n/bericht.ts) das der Sprache im Land des Betriebs (en-US, en-CA, fr-CA, sv-FI …).
 //  - Englisch ist britisch wie die App; für die USA (im Nachweis das Land des Betriebs, sonst ein Browser „en-US“) gilt eine
 //    kleine Überlagerung mit amerikanischer Schreibweise und Monat vor Tag (usTabelle, tools/i18n/enUS.mjs).
+//  - Ersatz-Texte je Schlüssel (textErsatzSetzen): Betriebe außerhalb DE/AT/CH bekommen neutrale Zeiten statt
+//    „Pflichtzeiten“ (src/winterdex/zeitenNeutral.ts). Ohne Ersatz (Standard, DE/AT/CH, ohne Land) wirkt nichts.
 //
 // SPRACHE: steht pro Seitenaufruf fest (src/i18n/wahl.ts, Entscheidung im Inline-Skript von index.html vor dem App-Code;
 // das Wörterbuch einer anderen Sprache lädt dort als Skript). Ohne Wörterbuch (z. B. offline nicht abgelegt) → Deutsch.
@@ -197,6 +199,8 @@ export function mehrzahlForm(s: string, zahl: number): Intl.LDMLPluralRule | nul
  * führt (Polnisch „…#few“/„…#many“), sonst der Schlüssel selbst. Deutsch: ohne Wirkung (eins/sonst steht schon im Code).
  */
 export function t(key: string, werte?: Readonly<Record<string, unknown>>): string {
+  const e = ersatz?.[key];
+  if (e) return e();
   const us = usTabelle();
   if (FREMD !== null && werte && typeof werte['#'] === 'number') {
     const form = mehrzahlForm(aktiv, werte['#']);
@@ -205,6 +209,16 @@ export function t(key: string, werte?: Readonly<Record<string, unknown>>): strin
   }
   const s = us?.[key] ?? (FREMD !== null ? FREMD[key] : undefined) ?? DE[key];
   return s === undefined ? key : einsetzen(s, werte);
+}
+
+/**
+ * Ersatz-Texte je Schlüssel (17.12.2026): gesetzt von src/winterdex/zeitenNeutral.ts für Betriebe außerhalb DE/AT/CH
+ * (keine erfundene Pflicht: neutrale Zeiten statt „Pflichtzeiten“), null = keiner (Standard). Gilt in jeder Sprache,
+ * auch in inSprache/imBericht; tDe (gespeicherte Werte) bleibt unberührt.
+ */
+let ersatz: Readonly<Record<string, () => string>> | null = null;
+export function textErsatzSetzen(e: Readonly<Record<string, () => string>> | null): void {
+  ersatz = e;
 }
 
 /** Text IMMER auf Deutsch — für Werte, die gespeichert werden (Notizen, Vermerke, Namen in der Datenbank). */
