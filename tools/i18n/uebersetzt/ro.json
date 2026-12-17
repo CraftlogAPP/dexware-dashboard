@@ -9995,6 +9995,10 @@
   "de": "Was ihr nicht verwendet, blendest du hier aus: Beim Erfassen stehen dann nur noch die übrigen zur Auswahl – für alle im Team, in der App und im Browser. Schon gespeicherte Einsätze bleiben, wie sie sind.",
   "t": "Ce nu folosiți ascundeți aici: la înregistrare vor fi disponibile doar celelalte – pentru toți din echipă, în aplicație și în browser. Intervențiile deja salvate rămân așa cum sunt."
  },
+ "wd.streumittel.zB": {
+  "de": "z. B. {{w}}",
+  "t": "de ex. {{w}}"
+ },
  "wd.tourEditor.strassenNetz.antwortUnbrauchbar": {
   "de": "Antwort unbrauchbar",
   "t": "Răspuns inutilizabil"

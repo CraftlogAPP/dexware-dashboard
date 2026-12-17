@@ -10047,6 +10047,10 @@
   "de": "Was ihr nicht verwendet, blendest du hier aus: Beim Erfassen stehen dann nur noch die übrigen zur Auswahl – für alle im Team, in der App und im Browser. Schon gespeicherte Einsätze bleiben, wie sie sind.",
   "t": "Co nepoužíváte, zde skryjete: Při zaznamenávání pak budou na výběr už jen ostatní – pro všechny v týmu, v aplikaci i v prohlížeči. Již uložené zásahy zůstanou, jak jsou."
  },
+ "wd.streumittel.zB": {
+  "de": "z. B. {{w}}",
+  "t": "např. {{w}}"
+ },
  "wd.tourEditor.strassenNetz.antwortUnbrauchbar": {
   "de": "Antwort unbrauchbar",
   "t": "Nepoužitelná odpověď"

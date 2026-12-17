@@ -9669,6 +9669,10 @@
   "de": "Was ihr nicht verwendet, blendest du hier aus: Beim Erfassen stehen dann nur noch die übrigen zur Auswahl – für alle im Team, in der App und im Browser. Schon gespeicherte Einsätze bleiben, wie sie sind.",
   "t": "Det ni inte använder döljer du här: vid registrering finns då bara de övriga att välja – för alla i teamet, i appen och i webbläsaren. Redan sparade insatser förblir som de är."
  },
+ "wd.streumittel.zB": {
+  "de": "z. B. {{w}}",
+  "t": "t.ex. {{w}}"
+ },
  "wd.tourEditor.strassenNetz.antwortUnbrauchbar": {
   "de": "Antwort unbrauchbar",
   "t": "Svaret är oanvändbart"

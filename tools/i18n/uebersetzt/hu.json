@@ -9763,6 +9763,10 @@
   "de": "Was ihr nicht verwendet, blendest du hier aus: Beim Erfassen stehen dann nur noch die übrigen zur Auswahl – für alle im Team, in der App und im Browser. Schon gespeicherte Einsätze bleiben, wie sie sind.",
   "t": "Amit nem használtok, itt elrejtheted: rögzítéskor ezután csak a többi választható – a csapatban mindenkinek, az appban és a böngészőben is. A már mentett munkák változatlanok maradnak."
  },
+ "wd.streumittel.zB": {
+  "de": "z. B. {{w}}",
+  "t": "pl. {{w}}"
+ },
  "wd.tourEditor.strassenNetz.antwortUnbrauchbar": {
   "de": "Antwort unbrauchbar",
   "t": "Használhatatlan válasz"

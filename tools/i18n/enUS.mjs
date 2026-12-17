@@ -83,6 +83,8 @@ export const STREU_US = {
   'wd.streumittel.nurInhaberOderVerwalter': [['the grit types', 'the materials']],
   'wd.streumittel.mindestensEinStreumittelAusser': [['one grit type', 'one material']],
   'wd.streumittel.unbekanntesStreumittelBitteDie': [['Unknown grit type', 'Unknown material']],
+  // Name des Streumittels (streumittel.ts streumittelName, wie die App typen.streumittel.Splitt)
+  'wd.streumittel.nameSplitt': [['Grit', 'Sand']],
   // Splitt = Sand, abstumpfende Mittel wie die App (heuteNacht.streu.*)
   'wd.EinsatzSteuerung.zBEingaengeZuerst': [['salt instead of grit', 'salt instead of sand']],
   'wd.heuteNachtDaten.oertlicheVorgabenZuStreumitteln': [['rules on grit and de-icers', 'rules on salt, sand and de-icers']],

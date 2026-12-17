@@ -21,6 +21,7 @@ import {
   zahlText,
 } from './monatsRueckblick';
 import { gebiet, modulText, sprache } from '../i18n/index.ts';
+import { STREUMITTEL, streumittelName } from './streumittel';
 import { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
@@ -50,6 +51,18 @@ function rbUhrzeit(zeit: string): string {
     return new Date(2000, 0, 1, Number(m[1]), Number(m[2])).toLocaleTimeString(gebiet('de-DE'), { hour: 'numeric', minute: '2-digit' });
   } catch {
     return zeit;
+  }
+}
+
+/** Streumittel im Satz wie die App (N2, App 6e688d5): gespeicherter Schlüssel (Splitt, Salz …) → Name der Sprache, klein wie ein
+ *  Wort im Satz („mostly sand“); freier Text des Betriebs bleibt, wie er ist. Nur in der Tabelle der anderen Sprachen. */
+function mittelText(m: string): string {
+  if (!(STREUMITTEL as readonly string[]).includes(m)) return m;
+  const name = streumittelName(m);
+  try {
+    return name.toLocaleLowerCase(gebiet('de-DE'));
+  } catch {
+    return name.toLowerCase();
   }
 }
 
@@ -85,7 +98,7 @@ export function rueckblickTexteSetzen(): void {
         ? $t('wd.rueckblickDaten.mitWinterdexStandEinsatz', { titel, jahr, tag, monat, zahl })
         : $t('wd.rueckblickDaten.mitWinterdexStandEinsaetze', { titel, jahr, tag, monat, zahl, '#': n }),
     satzMassnahme: (massnahme) => $t('wd.rueckblickDaten.amHaeufigsten', { massnahme }),
-    satzMenge: (menge, mittel) => (mittel ? $t('wd.rueckblickDaten.gestreutMeist', { menge, mittel }) : $t('wd.rueckblickDaten.gestreut2', { menge })),
+    satzMenge: (menge, mittel) => (mittel ? $t('wd.rueckblickDaten.gestreutMeist', { menge, mittel: mittelText(mittel) }) : $t('wd.rueckblickDaten.gestreut2', { menge })),
     teilen: (monat, zahl, n, adresse) =>
       n === 1
         ? $t('wd.rueckblickDaten.meinImWinterdienstEinsatz', { monat, zahl, adresse })
@@ -96,8 +109,8 @@ export function rueckblickTexteSetzen(): void {
     jeTag: $t('wd.rueckblickDaten.einsaetzeJeTag'),
     tageSpanne: (tage) => $t('wd.rueckblickDaten.t1', { tage }),
     amHaeufigsten: $t('wd.rueckblickDaten.amHaeufigsten2'),
-    gestreut: (mittel) => (mittel ? $t('wd.rueckblickDaten.gestreutMeist2', { mittel }) : $t('wd.rueckblickDaten.gestreut')),
-    meist: (mittel) => $t('wd.rueckblickDaten.meist', { mittel }),
+    gestreut: (mittel) => (mittel ? $t('wd.rueckblickDaten.gestreutMeist2', { mittel: mittelText(mittel) }) : $t('wd.rueckblickDaten.gestreut')),
+    meist: (mittel) => $t('wd.rueckblickDaten.meist', { mittel: mittelText(mittel) }),
     fuss: $t('wd.rueckblickDaten.dokumentiertMitWinterdex'),
   });
 }

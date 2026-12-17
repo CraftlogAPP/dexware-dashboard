@@ -17,6 +17,7 @@ import {
   TEXT_SONSTIGES,
   gespeichertText,
   streumittelAntwort,
+  streumittelName,
   streumittelUmschalten,
   type Streumittel,
 } from './streumittel';
@@ -76,17 +77,17 @@ export function StreumittelKarte({ client, orgId, darf }: { client: SupabaseClie
               className={`ez-chip sm-chip${an ? ' on' : ' sm-aus'}`}
               aria-pressed={an}
               disabled={busy || ohneServer}
-              title={an ? $t('wd.StreumittelKarte.ausblenden', { m }) : $t('wd.StreumittelKarte.wiederAnzeigen', { m })}
+              title={an ? $t('wd.StreumittelKarte.ausblenden', { m: streumittelName(m) }) : $t('wd.StreumittelKarte.wiederAnzeigen', { m: streumittelName(m) })}
               onClick={() => void umschalten(m)}
             >
               {an && <Check className="i" aria-hidden />}
-              {m}
+              {streumittelName(m)}
             </button>
           );
         })}
         <span className="ez-chip sm-chip on sm-fest" title={TEXT_SONSTIGES}>
           <Check className="i" aria-hidden />
-          {IMMER_DA}
+          {streumittelName(IMMER_DA)}
         </span>
       </div>
       <p className="muted small" style={{ marginBottom: 0 }}>

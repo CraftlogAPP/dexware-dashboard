@@ -30,7 +30,7 @@ import { submit, type SubmitResult } from '../einsatz/send';
 import { GratisFehler } from '../GratisHinweise';
 import { gratisArt } from '../gratisLage';
 import { nachTour } from '../tour';
-import { startStreumittel, streumittelZurAuswahl } from '../streumittel';
+import { startStreumittel, streumittelName, streumittelZurAuswahl } from '../streumittel';
 import { useStreumittelAus } from '../einsatz/useStreumittel';
 import { useAusfuehrungAbfragen } from '../einsatz/useAusfuehrungAbfragen';
 import { ausfuehrungFragen } from '../erfassung';
@@ -485,7 +485,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
                 aria-pressed={form.gritMaterial === m}
                 onClick={() => set({ gritMaterial: m, gritUnit: form.unitTouched ? form.gritUnit : defaultUnitFor(m) })}
               >
-                {m}
+                {streumittelName(m)}
               </button>
             ))}
           </div>

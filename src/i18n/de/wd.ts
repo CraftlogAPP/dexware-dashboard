@@ -1544,6 +1544,12 @@ registrieren({
   'wd.streumittel.nichtGespeichertUnerwarteteAntwo': 'Nicht gespeichert: unerwartete Antwort vom Server.',
   'wd.streumittel.und': '{{join}} und {{w}}',
   'wd.streumittel.gespeichertBeimErfassenStehen': 'Gespeichert – beim Erfassen stehen jetzt: {{liste}}.',
+  'wd.streumittel.nameSplitt': 'Splitt',
+  'wd.streumittel.nameSalz': 'Salz',
+  'wd.streumittel.nameSole': 'Sole',
+  'wd.streumittel.nameGranulat': 'Granulat',
+  'wd.streumittel.nameSonstiges': 'Sonstiges',
+  'wd.streumittel.zB': 'z. B. {{w}}',
   // src/winterdex/types.ts
   'wd.types.richtwertDieGenauenZeiten': 'Richtwert — die genauen Zeiten stehen in der Ortssatzung der Gemeinde.',
   'wd.types.t93StvoGehsteigeIm': '§ 93 StVO: Gehsteige im Ortsgebiet 6–22 Uhr; andere Flächen laut Vertrag.',

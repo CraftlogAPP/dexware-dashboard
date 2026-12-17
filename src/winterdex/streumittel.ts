@@ -27,6 +27,28 @@ export const AUSBLENDBAR: readonly Streumittel[] = STREUMITTEL.filter((m) => m !
 const ausblendbar = (m: unknown): m is Streumittel => typeof m === 'string' && (AUSBLENDBAR as readonly string[]).includes(m);
 
 /**
+ * Anzeige-Name eines Streumittels in der Sprache, die gerade gilt — wie die App (mobile/src/types.ts streumittelName,
+ * typen.streumittel.*). Gespeichert wird immer der deutsche Schlüssel; Deutsch zeigt genau ihn (wie bisher), freier Text
+ * (Nachtrag, ältere Einträge) bleibt, wie er ist. In den USA heißt Splitt „Sand“ (Überlagerung tools/i18n/enUS.mjs).
+ */
+export function streumittelName(m: string): string {
+  switch (m) {
+    case 'Splitt':
+      return $t('wd.streumittel.nameSplitt');
+    case 'Salz':
+      return $t('wd.streumittel.nameSalz');
+    case 'Sole':
+      return $t('wd.streumittel.nameSole');
+    case 'Granulat':
+      return $t('wd.streumittel.nameGranulat');
+    case 'Sonstiges':
+      return $t('wd.streumittel.nameSonstiges');
+    default:
+      return m;
+  }
+}
+
+/**
  * org.streumittel_aus → ausgeblendete Streumittel (Reihenfolge wie die Auswahl, unbekannte Werte und „Sonstiges“ fallen weg).
  * null = die Spalte fehlt noch (Server-Update nicht eingespielt) bzw. kein Betrieb geladen → alles wie bisher.
  */
@@ -127,12 +149,13 @@ export function streumittelAntwort(data: unknown, error: { code?: string; messag
 /** „Gespeichert – beim Erfassen stehen jetzt: Salz, Sole und Sonstiges.“ */
 export function gespeichertText(aus: readonly string[]): string {
   const an = streumittelZurAuswahl(aus);
-  const liste = an.length > 1 ? $t('wd.streumittel.und', { join: an.slice(0, -1).join(', '), w: an[an.length - 1], '#': an.length }) : an.join('');
+  const namen = an.map(streumittelName);
+  const liste = namen.length > 1 ? $t('wd.streumittel.und', { join: namen.slice(0, -1).join(', '), w: namen[namen.length - 1], '#': namen.length }) : namen.join('');
   return $t('wd.streumittel.gespeichertBeimErfassenStehen', { liste });
 }
 
 /** Platzhalter fürs freie Feld „Streumittel“ beim Nachtragen: nennt nur aktive. */
 export function nachtragBeispiel(aus: readonly string[] | null | undefined): string {
   const echt = streumittelZurAuswahl(aus).filter((m) => m !== IMMER_DA);
-  return `z. B. ${echt.slice(0, 2).join(', ')}`;
+  return $t('wd.streumittel.zB', { w: echt.slice(0, 2).map(streumittelName).join(', ') });
 }

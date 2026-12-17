@@ -9757,6 +9757,10 @@
   "de": "Was ihr nicht verwendet, blendest du hier aus: Beim Erfassen stehen dann nur noch die übrigen zur Auswahl – für alle im Team, in der App und im Browser. Schon gespeicherte Einsätze bleiben, wie sie sind.",
   "t": "Minkä ette käytä, piilotat tästä: kirjattaessa valittavissa ovat silloin vain muut – kaikille tiimissä, sovelluksessa ja selaimessa. Jo tallennetut käynnit pysyvät ennallaan."
  },
+ "wd.streumittel.zB": {
+  "de": "z. B. {{w}}",
+  "t": "esim. {{w}}"
+ },
  "wd.tourEditor.strassenNetz.antwortUnbrauchbar": {
   "de": "Antwort unbrauchbar",
   "t": "Vastaus käyttökelvoton"

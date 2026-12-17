@@ -10282,6 +10282,10 @@
   "de": "Was ihr nicht verwendet, blendest du hier aus: Beim Erfassen stehen dann nur noch die übrigen zur Auswahl – für alle im Team, in der App und im Browser. Schon gespeicherte Einsätze bleiben, wie sie sind.",
   "t": "To, czego nie używacie, ukrywasz tutaj: przy dokumentowaniu do wyboru są wtedy już tylko pozostałe – dla wszystkich w zespole, w aplikacji i w przeglądarce. Już zapisane zlecenia pozostają bez zmian."
  },
+ "wd.streumittel.zB": {
+  "de": "z. B. {{w}}",
+  "t": "np. {{w}}"
+ },
  "wd.tourEditor.strassenNetz.antwortUnbrauchbar": {
   "de": "Antwort unbrauchbar",
   "t": "Odpowiedź bezużyteczna"

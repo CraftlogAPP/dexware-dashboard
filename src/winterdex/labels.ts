@@ -3,6 +3,7 @@
 import { fmtNum } from '../lib/format';
 import type { WeatherSnapshot } from './types';
 import { wetterQuelle, wetterQuelleHtml } from './wetterQuelle';
+import { streumittelName } from './streumittel';
 import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
@@ -43,7 +44,8 @@ export function weatherLabel(w: WeatherSnapshot | null | undefined): string {
 /** Streumittel-Label, einheitlich in Listen, Detail und PDF. */
 export function gritLabel(material: string | null, amount: string | null): string {
   if (!material) return '—';
-  return amount ? `${material} (${amount})` : material;
+  const name = streumittelName(material);
+  return amount ? `${name} (${amount})` : name;
 }
 
 /**

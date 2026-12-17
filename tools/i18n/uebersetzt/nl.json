@@ -9661,6 +9661,10 @@
   "de": "Was ihr nicht verwendet, blendest du hier aus: Beim Erfassen stehen dann nur noch die übrigen zur Auswahl – für alle im Team, in der App und im Browser. Schon gespeicherte Einsätze bleiben, wie sie sind.",
   "t": "Wat jullie niet gebruiken, verberg je hier: bij het vastleggen staan dan alleen nog de overige ter keuze – voor iedereen in het team, in de app en in de browser. Al opgeslagen inzetten blijven zoals ze zijn."
  },
+ "wd.streumittel.zB": {
+  "de": "z. B. {{w}}",
+  "t": "bv. {{w}}"
+ },
  "wd.tourEditor.strassenNetz.antwortUnbrauchbar": {
   "de": "Antwort unbrauchbar",
   "t": "Antwoord onbruikbaar"

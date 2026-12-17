@@ -2445,6 +2445,143 @@
           "      <a className=\"kl-marke\" href={winterdexLink(f.sprache)} target=\"_blank\" rel=\"noopener noreferrer\">"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/streumittel.ts",
+      "grund": "Update 2 (wie App N2 6e688d5): Streumittel in der Sprache, die gerade gilt — gespeichert bleibt der deutsche Schlüssel (Splitt, Salz …), angezeigt wird streumittelName(): Listen, Detail, PDFs/Schadenfall-Akte (gritLabel), Excel, Erfassen, Team-Karte, Rückblick, Nachtrag-Beispiel. Deutsch zeigt genau den Schlüssel wie bisher, freier Text bleibt",
+      "test": "tests/i18n-hand.test.mjs [Streumittel]",
+      "ersetzen": [
+        [
+          "const ausblendbar = (m: unknown): m is Streumittel => typeof m === 'string' && (AUSBLENDBAR as readonly string[]).includes(m);\n",
+          "const ausblendbar = (m: unknown): m is Streumittel => typeof m === 'string' && (AUSBLENDBAR as readonly string[]).includes(m);\n\n/**\n * Anzeige-Name eines Streumittels in der Sprache, die gerade gilt — wie die App (mobile/src/types.ts streumittelName,\n * typen.streumittel.*). Gespeichert wird immer der deutsche Schlüssel; Deutsch zeigt genau ihn (wie bisher), freier Text\n * (Nachtrag, ältere Einträge) bleibt, wie er ist. In den USA heißt Splitt „Sand“ (Überlagerung tools/i18n/enUS.mjs).\n */\nexport function streumittelName(m: string): string {\n  switch (m) {\n    case 'Splitt':\n      return 'Splitt';\n    case 'Salz':\n      return 'Salz';\n    case 'Sole':\n      return 'Sole';\n    case 'Granulat':\n      return 'Granulat';\n    case 'Sonstiges':\n      return 'Sonstiges';\n    default:\n      return m;\n  }\n}\n"
+        ],
+        [
+          "  const liste = an.length > 1 ? `${an.slice(0, -1).join(', ')} und ${an[an.length - 1]}` : an.join('');\n",
+          "  const namen = an.map(streumittelName);\n  const liste = namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen[namen.length - 1]}` : namen.join('');\n"
+        ],
+        [
+          "  return `z. B. ${echt.slice(0, 2).join(', ')}`;\n",
+          "  return `z. B. ${echt.slice(0, 2).map(streumittelName).join(', ')}`;\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/labels.ts",
+      "grund": "Update 2 (wie App N2 6e688d5): Streumittel in der Sprache, die gerade gilt — gespeichert bleibt der deutsche Schlüssel (Splitt, Salz …), angezeigt wird streumittelName(): Listen, Detail, PDFs/Schadenfall-Akte (gritLabel), Excel, Erfassen, Team-Karte, Rückblick, Nachtrag-Beispiel. Deutsch zeigt genau den Schlüssel wie bisher, freier Text bleibt",
+      "test": "tests/i18n-hand.test.mjs [Streumittel]",
+      "ersetzen": [
+        [
+          "import { wetterQuelle, wetterQuelleHtml } from './wetterQuelle';\n",
+          "import { wetterQuelle, wetterQuelleHtml } from './wetterQuelle';\nimport { streumittelName } from './streumittel';\n"
+        ],
+        [
+          "  if (!material) return '—';\n  return amount ? `${material} (${amount})` : material;\n",
+          "  if (!material) return '—';\n  const name = streumittelName(material);\n  return amount ? `${name} (${amount})` : name;\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/aussendienst/Felder.tsx",
+      "grund": "Update 2 (wie App N2 6e688d5): Streumittel in der Sprache, die gerade gilt — gespeichert bleibt der deutsche Schlüssel (Splitt, Salz …), angezeigt wird streumittelName(): Listen, Detail, PDFs/Schadenfall-Akte (gritLabel), Excel, Erfassen, Team-Karte, Rückblick, Nachtrag-Beispiel. Deutsch zeigt genau den Schlüssel wie bisher, freier Text bleibt",
+      "test": "tests/i18n-hand.test.mjs [Streumittel]",
+      "ersetzen": [
+        [
+          "import { streumittelZurAuswahl } from '../streumittel';\n",
+          "import { streumittelName, streumittelZurAuswahl } from '../streumittel';\n"
+        ],
+        [
+          "              >\n                {m}\n              </button>\n",
+          "              >\n                {streumittelName(m)}\n              </button>\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/EinsatzErfassen.tsx",
+      "grund": "Update 2 (wie App N2 6e688d5): Streumittel in der Sprache, die gerade gilt — gespeichert bleibt der deutsche Schlüssel (Splitt, Salz …), angezeigt wird streumittelName(): Listen, Detail, PDFs/Schadenfall-Akte (gritLabel), Excel, Erfassen, Team-Karte, Rückblick, Nachtrag-Beispiel. Deutsch zeigt genau den Schlüssel wie bisher, freier Text bleibt",
+      "test": "tests/i18n-hand.test.mjs [Streumittel]",
+      "ersetzen": [
+        [
+          "import { startStreumittel, streumittelZurAuswahl } from '../streumittel';\n",
+          "import { startStreumittel, streumittelName, streumittelZurAuswahl } from '../streumittel';\n"
+        ],
+        [
+          "              >\n                {m}\n              </button>\n",
+          "              >\n                {streumittelName(m)}\n              </button>\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/StreumittelKarte.tsx",
+      "grund": "Update 2 (wie App N2 6e688d5): Streumittel in der Sprache, die gerade gilt — gespeichert bleibt der deutsche Schlüssel (Splitt, Salz …), angezeigt wird streumittelName(): Listen, Detail, PDFs/Schadenfall-Akte (gritLabel), Excel, Erfassen, Team-Karte, Rückblick, Nachtrag-Beispiel. Deutsch zeigt genau den Schlüssel wie bisher, freier Text bleibt",
+      "test": "tests/i18n-hand.test.mjs [Streumittel]",
+      "ersetzen": [
+        [
+          "  streumittelAntwort,\n  streumittelUmschalten,\n",
+          "  streumittelAntwort,\n  streumittelName,\n  streumittelUmschalten,\n"
+        ],
+        [
+          "              title={an ? `${m} ausblenden` : `${m} wieder anzeigen`}\n",
+          "              title={an ? `${streumittelName(m)} ausblenden` : `${streumittelName(m)} wieder anzeigen`}\n"
+        ],
+        [
+          "              {an && <Check className=\"i\" aria-hidden />}\n              {m}\n",
+          "              {an && <Check className=\"i\" aria-hidden />}\n              {streumittelName(m)}\n"
+        ],
+        [
+          "          <Check className=\"i\" aria-hidden />\n          {IMMER_DA}\n",
+          "          <Check className=\"i\" aria-hidden />\n          {streumittelName(IMMER_DA)}\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/exportLists.ts",
+      "grund": "Update 2 (wie App N2 6e688d5): Streumittel in der Sprache, die gerade gilt — gespeichert bleibt der deutsche Schlüssel (Splitt, Salz …), angezeigt wird streumittelName(): Listen, Detail, PDFs/Schadenfall-Akte (gritLabel), Excel, Erfassen, Team-Karte, Rückblick, Nachtrag-Beispiel. Deutsch zeigt genau den Schlüssel wie bisher, freier Text bleibt",
+      "test": "tests/i18n-hand.test.mjs [Streumittel]",
+      "ersetzen": [
+        [
+          "import { STREUMITTEL } from './streumittel';\n",
+          "import { STREUMITTEL, streumittelName } from './streumittel';\n"
+        ],
+        [
+          "      op.grit_material,\n",
+          "      op.grit_material == null ? op.grit_material : streumittelName(op.grit_material),\n"
+        ],
+        [
+          "    r.grit_material,\n",
+          "    r.grit_material == null ? r.grit_material : streumittelName(r.grit_material),\n"
+        ],
+        [
+          "          s.material,\n          s.menge,\n",
+          "          streumittelName(s.material),\n          s.menge,\n"
+        ],
+        [
+          "`${s.material}: ${streuKurz(s)}`",
+          "`${streumittelName(s.material)}: ${streuKurz(s)}`"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/rueckblickDaten.ts",
+      "grund": "Update 2 (wie App N2 6e688d5): Streumittel in der Sprache, die gerade gilt — gespeichert bleibt der deutsche Schlüssel (Splitt, Salz …), angezeigt wird streumittelName(): Listen, Detail, PDFs/Schadenfall-Akte (gritLabel), Excel, Erfassen, Team-Karte, Rückblick, Nachtrag-Beispiel. Deutsch zeigt genau den Schlüssel wie bisher, freier Text bleibt",
+      "test": "tests/i18n-hand.test.mjs [Streumittel]",
+      "ersetzen": [
+        [
+          "import { gebiet, modulText, sprache } from '../i18n/index.ts';\n",
+          "import { gebiet, modulText, sprache } from '../i18n/index.ts';\nimport { STREUMITTEL, streumittelName } from './streumittel';\n"
+        ],
+        [
+          "/** Text-Tabelle der Kopie in der Sprache, die gerade gilt (Deutsch: Standard der Kopie, unverändert) */\n",
+          "/** Streumittel im Satz wie die App (N2, App 6e688d5): gespeicherter Schlüssel (Splitt, Salz …) → Name der Sprache, klein wie ein\n *  Wort im Satz („mostly sand“); freier Text des Betriebs bleibt, wie er ist. Nur in der Tabelle der anderen Sprachen. */\nfunction mittelText(m: string): string {\n  if (!(STREUMITTEL as readonly string[]).includes(m)) return m;\n  const name = streumittelName(m);\n  try {\n    return name.toLocaleLowerCase(gebiet('de-DE'));\n  } catch {\n    return name.toLowerCase();\n  }\n}\n\n/** Text-Tabelle der Kopie in der Sprache, die gerade gilt (Deutsch: Standard der Kopie, unverändert) */\n"
+        ],
+        [
+          "    satzMenge: (menge, mittel) => (mittel ? `${menge} gestreut, meist ${mittel}` : `${menge} gestreut`),\n",
+          "    satzMenge: (menge, mittel) => (mittel ? `${menge} gestreut, meist ${mittelText(mittel)}` : `${menge} gestreut`),\n"
+        ],
+        [
+          "    gestreut: (mittel) => (mittel ? `Gestreut · meist ${mittel}` : 'Gestreut'),\n    meist: (mittel) => `meist ${mittel}`,\n",
+          "    gestreut: (mittel) => (mittel ? `Gestreut · meist ${mittelText(mittel)}` : 'Gestreut'),\n    meist: (mittel) => `meist ${mittelText(mittel)}`,\n"
+        ]
+      ]
     }
   ]
 }

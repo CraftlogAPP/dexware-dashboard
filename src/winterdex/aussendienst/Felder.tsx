@@ -15,7 +15,7 @@ import {
 import { fileToPhoto } from '../einsatz/photo';
 import type { FormValues } from '../einsatz/store';
 import { useStreumittelAus } from '../einsatz/useStreumittel';
-import { streumittelZurAuswahl } from '../streumittel';
+import { streumittelName, streumittelZurAuswahl } from '../streumittel';
 import { $t } from '../../i18n/index.ts';
 import '../../i18n/de/wd-aussendienst.ts';
 
@@ -88,7 +88,7 @@ export function Felder({
                 aria-pressed={form.gritMaterial === m}
                 onClick={() => set({ gritMaterial: m, gritUnit: form.unitTouched ? form.gritUnit : defaultUnitFor(m) })}
               >
-                {m}
+                {streumittelName(m)}
               </button>
             ))}
           </div>

@@ -13,6 +13,7 @@
 //   [Rueckblick] Monatsrückblick-Bild: App-Kopie mit Text-Tabelle, Deutsch wie bisher, Bild in der Berichtssprache
 //   [Rechtstexte] Datenschutz/Impressum/AGB je Sprache (lib/rechtsUrl.ts = App = Edge), Mail-Vorschau in der Berichtssprache
 //   [Wörter] Bulgarisch „Fahrzeug“ = „превозно средство“ wie die App (kein „возило“)
+//   [Streumittel] Streumittel in der Sprache, die gerade gilt (Update 2, wie App N2): Liste, PDF, Excel, Erfassen, Rückblick
 //   node tests/i18n-hand.test.mjs
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
@@ -644,6 +645,77 @@ console.log('\n[Wörter] Bulgarisch „Fahrzeug“ = „превозно сре�
     const appText = readdirSync(path.join(app, 'src/i18n/bg')).map((f) => readFileSync(path.join(app, 'src/i18n/bg', f), 'utf8')).join('\n');
     check('App bg: dasselbe Wort (kein „возило“, „превозно средство“ vorhanden)', !alt.test(appText) && /превозно средство/.test(appText));
   } else console.log('  –     ohne WINTERDEX_MOBILE: App-Wort nicht abgeglichen');
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [Streumittel]
+console.log('\n[Streumittel] Streumittel in der Sprache, die gerade gilt (Update 2, wie App N2): gespeichert bleibt der deutsche Schlüssel');
+{
+  globalThis.__dexwareWb = WB;
+  const SM = await web('src/winterdex/streumittel.ts');
+  const LB = await web('src/winterdex/labels.ts');
+  const MR = await web('src/winterdex/monatsRueckblick.ts');
+  await web('src/winterdex/rueckblickDaten.ts');
+  const V = await import(pathToFileURL(path.join(W, 'tools/i18n/enUS.mjs')).href);
+  const KEYS = ['Splitt', 'Salz', 'Sole', 'Granulat', 'Sonstiges'];
+  // Deutsch Zeichen für Zeichen wie vorher (Ausgangsstand: Schlüssel roh, „z. B. …“, „… und …“)
+  auf('de');
+  check('Deutsch: Name = gespeicherter Schlüssel, freier Text bleibt', KEYS.every((k) => SM.streumittelName(k) === k) && SM.streumittelName('Rollsplitt 2/4') === 'Rollsplitt 2/4');
+  check('Deutsch: gritLabel wie vorher („Splitt (2 kg)“, „Salz“, „—“, freier Text)',
+    LB.gritLabel('Splitt', '2 kg') === 'Splitt (2 kg)' && LB.gritLabel('Salz', null) === 'Salz' && LB.gritLabel(null, '2 kg') === '—' && LB.gritLabel('Rollsplitt', '1 Sack') === 'Rollsplitt (1 Sack)');
+  check('Deutsch: Nachtrag-Beispiel und Speicher-Meldung wie vorher',
+    SM.nachtragBeispiel([]) === 'z. B. Splitt, Salz' && SM.nachtragBeispiel(['Splitt']) === 'z. B. Salz, Sole'
+      && SM.gespeichertText(['Splitt', 'Sole']) === 'Gespeichert – beim Erfassen stehen jetzt: Salz, Granulat und Sonstiges.', [SM.nachtragBeispiel([]), SM.gespeichertText(['Splitt', 'Sole'])]);
+  const NOV = { j: 2026, m: 11 };
+  const op = (t, g, menge) => ({ started_at: t, action: 'gritted', grit_material: g, grit_amount: menge, property_id: 'A', canceled: false });
+  const rs = MR.rueckblickRechnen(NOV, [op('2026-11-03T05:00:00Z', 'Splitt', '12 kg'), op('2026-11-04T05:00:00Z', 'Splitt', '8 kg'), op('2026-11-05T05:00:00Z', 'Salz', '4 kg')], [], { vormonat: 1 });
+  const rsFrei = MR.rueckblickRechnen(NOV, [op('2026-11-03T05:00:00Z', 'Rollsplitt', '12 kg')], [], { vormonat: 1 });
+  check('Deutsch: Rückblick-Satz „meist Splitt“ wie vorher', MR.rueckblickSatz(rs).includes('gestreut, meist Splitt') && MR.rueckblickSvg(rs).includes('meist Splitt'), MR.rueckblickSatz(rs));
+  // jede andere Sprache: Name aus dem Wörterbuch, kein deutscher Schlüssel in Liste/PDF/Rückblick
+  const falsch = [];
+  for (const s of SPRACHEN) {
+    auf(s);
+    for (const k of KEYS) if (SM.streumittelName(k) !== WB[s][`wd.streumittel.name${k}`]) falsch.push(`${s} ${k}: ${SM.streumittelName(k)}`);
+    const roh = KEYS.filter((k) => k !== 'Granulat').find((k) => LB.gritLabel(k, '2 kg').startsWith(`${k} `) || SM.nachtragBeispiel([]).includes(k) || SM.gespeichertText([]).includes(k));
+    if (roh) falsch.push(`${s}: deutscher Schlüssel „${roh}“ in Anzeige`);
+    if (SM.streumittelName('Rollsplitt 2/4') !== 'Rollsplitt 2/4') falsch.push(`${s}: freier Text verändert`);
+    const satz = MR.rueckblickSatz(rs);
+    const klein = WB[s]['wd.streumittel.nameSplitt'].toLocaleLowerCase(K.gebiet('de-DE'));
+    if (!satz.includes(klein) || /Splitt/.test(satz + MR.rueckblickSvg(rs))) falsch.push(`${s}: Rückblick „${satz}“`);
+    if (!MR.rueckblickSatz(rsFrei).includes('Rollsplitt')) falsch.push(`${s}: Rückblick freier Text`);
+  }
+  auf('de');
+  check(`in ${SPRACHEN.length} Sprachen: Name aus dem Wörterbuch, keine deutschen Schlüssel in Liste/Detail/PDF (gritLabel), Nachtrag, Team-Karte, Rückblick (klein im Satz); freier Text bleibt`, falsch.length === 0, falsch);
+  // Englisch britisch „Grit“, im Nachweis eines US-Betriebs „Sand“ (wie die App WERTE_US)
+  auf('en');
+  globalThis.__dexwareEnUS = V.ueberlagerung(EN);
+  const gb = LB.gritLabel('Splitt', '2 kg');
+  const us = K.mitRegion('US', () => LB.gritLabel('Splitt', '2 kg'));
+  const usSatz = K.mitRegion('US', () => MR.rueckblickSatz(rs));
+  delete globalThis.__dexwareEnUS;
+  auf('de');
+  check('Englisch: „Grit (2 kg)“, US-Betrieb: „Sand (2 kg)“ und Rückblick „mostly sand“', gb === 'Grit (2 kg)' && us === 'Sand (2 kg)' && /mostly sand/.test(usSatz), [gb, us, usSatz]);
+  // Namen gleich der App (typen.streumittel.*), wenn die App daneben liegt
+  const app = process.env.WINTERDEX_MOBILE;
+  if (app && existsSync(path.join(app, 'src/i18n/en/typen.ts'))) {
+    const abw = [];
+    for (const s of SPRACHEN) {
+      const q = readFileSync(path.join(app, 'src/i18n', s, 'typen.ts'), 'utf8');
+      for (const k of KEYS) {
+        const m = new RegExp(`'typen\\.streumittel\\.${k}': '((?:[^'\\\\]|\\\\.)*)'`).exec(q);
+        if (!m || m[1].replace(/\\'/g, "'") !== WB[s][`wd.streumittel.name${k}`]) abw.push(`${s} ${k}: App ${m?.[1]} · Dashboard ${WB[s][`wd.streumittel.name${k}`]}`);
+      }
+    }
+    check('Namen in allen Sprachen = App (typen.streumittel.*, WINTERDEX_MOBILE)', abw.length === 0, abw);
+  } else console.log('  –     ohne WINTERDEX_MOBILE: App-Namen nicht abgeglichen');
+  // jede Anzeige-Stelle nimmt den Namen (Quelltext)
+  const q = (f) => lies(f);
+  check('Anzeige-Stellen: Erfassen (Außendienst + Seite), Team-Karte (Knopf, Titel, „Sonstiges“), Excel (Einsätze, Fahrten, Mengen, gesamt), Rückblick',
+    q('src/winterdex/aussendienst/Felder.tsx').includes('{streumittelName(m)}') && q('src/winterdex/pages/EinsatzErfassen.tsx').includes('{streumittelName(m)}')
+      && (q('src/winterdex/StreumittelKarte.tsx').match(/streumittelName\(/g) ?? []).length === 4
+      && (q('src/winterdex/exportLists.ts').match(/streumittelName\(/g) ?? []).length === 4
+      && (q('src/winterdex/rueckblickDaten.ts').match(/mittelText\(mittel\)/g) ?? []).length === 3
+      && !/\{m\}\s*<\/button>/.test(q('src/winterdex/aussendienst/Felder.tsx') + q('src/winterdex/pages/EinsatzErfassen.tsx')));
+  delete globalThis.__dexwareWb;
 }
 
 console.log(`\n${fail ? 'FEHLER' : 'ALLES GRÜN'}: ${ok} ok, ${fail} Fehler`);

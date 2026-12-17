@@ -38,7 +38,7 @@ import {
   type Property,
 } from './types';
 import { OBJEKTEINSATZ_REGEL, objekteinsaetze, objekteinsatzZahlen } from './objekteinsaetze';
-import { STREUMITTEL } from './streumittel';
+import { STREUMITTEL, streumittelName } from './streumittel';
 import { istLeer, streuGesamt, streuHinweis, streuKurz, streuSummen } from './streumenge';
 import { sheetToCsv } from '../lib/csv';
 import { $t, $gebiet, $modulText } from '../i18n/index.ts';
@@ -201,7 +201,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       oe.nrVon.get(op.id) ?? null,
       ACTION_LABELS[op.action] ?? op.action,
       ...(mitAusf ? [ausfuehrungText(op.ausfuehrung) || null] : []),
-      op.grit_material,
+      op.grit_material == null ? op.grit_material : streumittelName(op.grit_material),
       op.grit_amount,
       op.performer_name,
       op.weather ? weatherLabel(op.weather) : null,
@@ -408,7 +408,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
           p?.name ?? gone,
           p?.address ?? null,
           p?.customer_name ?? null,
-          s.material,
+          streumittelName(s.material),
           s.menge,
           s.art === 'kg' ? 'kg' : s.art === 'l' ? $t('wd.exportLists.liter') : s.art === 'g/m²' ? 'g/m²' : null,
           s.einsaetze,
@@ -458,7 +458,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
         ? AUSF_REIHE.map((a): [string, XlsxCell] => [$t('wd.exportLists.stunden2', { w: AUSF_TITEL[a] }), { v: totalAusf[a], kind: 'dec2' }])
         : []),
       [$t('wd.exportLists.storniert'), canceled.length ? $t('wd.exportLists.eigenesBlattStorniertNicht', { length: canceled.length }) : 'keine'],
-      ...streuAlle.map((s, i): [string, XlsxValue] => [i === 0 ? $t('wd.exportLists.streumittelGesamt') : ' ', `${s.material}: ${streuKurz(s)}`]),
+      ...streuAlle.map((s, i): [string, XlsxValue] => [i === 0 ? $t('wd.exportLists.streumittelGesamt') : ' ', `${streumittelName(s.material)}: ${streuKurz(s)}`]),
       ['', null],
       [$t('wd.exportLists.hinweis'), EXPORT_NOTE],
       [$t('wd.exportLists.zeiten'), zeitHinweis(OP_TIME_NOTE, OP_DAUER_NOTE, exportZone(input.org))],
@@ -561,7 +561,7 @@ export function runSheets(input: RunExportInput): XlsxSheet[] {
     r.coverage_pct,
     r.missed_m == null ? null : Math.round(r.missed_m),
     ACTION_LABELS[r.action] ?? r.action,
-    r.grit_material,
+    r.grit_material == null ? r.grit_material : streumittelName(r.grit_material),
     r.grit_amount,
     r.performer_name,
     r.weather ? weatherLabel(r.weather) : null,
