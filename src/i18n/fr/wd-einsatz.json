@@ -10,7 +10,7 @@
  "wd.einsatz.send.hinweisAufDemGeraet": "[Remarque : {{w}} plus lisible(s) sur l’appareil et absente(s) du justificatif.]",
  "wd.einsatz.send.t1FotoWar": "1 photo n’était",
  "wd.einsatz.send.fotosWaren": "{{missing}} photos n’étaient",
+ "wd.einsatz.send.fotosWaren#one": "{{missing}} photo n’était",
  "wd.einsatz.store.keinIndexeddb": "pas d’IndexedDB",
- "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB interrompu",
- "wd.einsatz.send.fotosWaren#one": "{{missing}} photo n’était"
+ "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB interrompu"
 }

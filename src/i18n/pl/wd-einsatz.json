@@ -10,8 +10,8 @@
  "wd.einsatz.send.hinweisAufDemGeraet": "[Uwaga: {{w}} na urządzeniu – brak w raporcie.]",
  "wd.einsatz.send.t1FotoWar": "1 zdjęcie było nieczytelne",
  "wd.einsatz.send.fotosWaren": "{{missing}} zdjęć było nieczytelnych",
- "wd.einsatz.store.keinIndexeddb": "brak IndexedDB",
- "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB przerwane",
  "wd.einsatz.send.fotosWaren#few": "{{missing}} zdjęcia były nieczytelne",
- "wd.einsatz.send.fotosWaren#many": "{{missing}} zdjęć było nieczytelnych"
+ "wd.einsatz.send.fotosWaren#many": "{{missing}} zdjęć było nieczytelnych",
+ "wd.einsatz.store.keinIndexeddb": "brak IndexedDB",
+ "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB przerwane"
 }

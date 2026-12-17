@@ -26,6 +26,10 @@ console.log('\n[1] Prüfregeln');
   check('Markup-Platzhalter fehlt', pruefeText('fr', de, 'Intervention pour {{name}} enregistrée le lundi.').some((b) => b.startsWith('Platzhalter')));
   check('HTML-Tag anders', pruefeText('it', 'Bitte <b>jetzt</b> prüfen', 'Controlla <i>ora</i>').some((b) => b.startsWith('HTML')));
   check('Leerraum am Rand anders', pruefeText('pl', ' — heute', '— dziś').some((b) => b.startsWith('Leerraum')));
+  check('Teil ohne führendes Leerzeichen (Satzvorlage setzt den Abstand): ohne = ok, mit = Befund, auch Mehrzahl-Form',
+    pruefeText('fr', ' Einträge', 'entrées annulées', 'wd.schadenfallAkte.eintraege').length === 0 &&
+    pruefeText('fr', ' Einträge', ' entrées annulées', 'wd.schadenfallAkte.eintraege').some((b) => b.startsWith('Leerraum')) &&
+    pruefeText('pl', ' Einträge', ' anulowane wpisy', 'wd.schadenfallAkte.eintraege#few').some((b) => b.startsWith('Leerraum')));
   check('deutsches Wort übrig', pruefeText('sv', 'Einsatz gespeichert', 'Insats gespeichert und klar').some((b) => b.startsWith('deutsche Wörter')));
   check('Umlaut/ß aus dem Deutschen (Wort nicht im deutschen Text)', pruefeText('it', 'Straße speichern', 'Salva Straße').length === 0 && pruefeText('it', 'Weg speichern', 'Salva Größe').some((b) => b.startsWith('ß/Umlaut')));
   check('Name aus dem deutschen Text erlaubt (Beispiel-Adresse)', pruefeText('fr', 'z. B. Hauptstraße 1, Gleisdorf', 'p. ex. Hauptstraße 1, Gleisdorf').length === 0);

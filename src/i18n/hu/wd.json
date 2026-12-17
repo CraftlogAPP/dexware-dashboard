@@ -1278,7 +1278,7 @@
  "wd.schadenfallAkte.einsaetzeImZeitraumDavor": "Munkák az időszakban: {{length}} (előtte {{length2}}, utána {{length3}}){{w}}.",
  "wd.schadenfallAkte.zusaetzlichStornierteGekennzeich": "; ezen felül {{storno}} sztornózott {{w}}, megjelölve",
  "wd.schadenfallAkte.rEintrag": "bejegyzés",
- "wd.schadenfallAkte.eintraege": " bejegyzés",
+ "wd.schadenfallAkte.eintraege": "bejegyzés",
  "wd.schadenfallAkte.ersterDokumentierterEinsatzNach": "Első rögzített munka az időpont után: {{opZeile}} – {{dauerText}} később.",
  "wd.schadenfallAkte.fahrtenMitBezugZum": "Az ingatlanhoz kapcsolódó menetek az időszakban: {{length}}{{w}}.",
  "wd.schadenfallAkte.zuletztVorDemZeitpunkt": "; utoljára az időpont előtt haladt el az ingatlan mellett: {{zeitKurz}} ({{w}}, legközelebbi pont kb. {{m}} m)",

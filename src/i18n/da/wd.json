@@ -1278,7 +1278,7 @@
  "wd.schadenfallAkte.einsaetzeImZeitraumDavor": "Opgaver i perioden: {{length}} (før {{length2}}, efter {{length3}}){{w}}.",
  "wd.schadenfallAkte.zusaetzlichStornierteGekennzeich": "; desuden {{storno}} {{w}}, markeret",
  "wd.schadenfallAkte.rEintrag": "annulleret registrering",
- "wd.schadenfallAkte.eintraege": " annullerede registreringer",
+ "wd.schadenfallAkte.eintraege": "annullerede registreringer",
  "wd.schadenfallAkte.ersterDokumentierterEinsatzNach": "Første registrerede opgave efter tidspunktet: {{opZeile}} – {{dauerText}} efter.",
  "wd.schadenfallAkte.fahrtenMitBezugZum": "Kørsler med tilknytning til ejendommen i perioden: {{length}}{{w}}.",
  "wd.schadenfallAkte.zuletztVorDemZeitpunkt": "; senest forbi ejendommen før tidspunktet: {{zeitKurz}} ({{w}}, nærmeste punkt ca. {{m}} m)",

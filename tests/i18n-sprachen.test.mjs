@@ -32,6 +32,8 @@ const ph = (s) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]);
 const tags = (s) => [...s.matchAll(/<[^>]*>/g)].map((m) => (/^<\/?([a-zA-Z][\w:-]*)/.exec(m[0])?.[0] ?? m[0].slice(0, 4)) + '|' + ph(m[0]).join(',')).join(' ');
 // Rand-Leerraum darf fehlen, wo die Sprache das Wort nicht braucht („ Uhr“ → „“) oder anders anschließt („-App“ → „ app“)
 const RAND_FREI = new Set(['rahmen.components.PruefpaketKaufweg.app', 'wd.GlaetteFruehwarnung.uhr', 'wd.schadenfallAkte.uhr4']);
+// … und Teile, die die Satzvorlage der Sprache schon mit Abstand einsetzt (tools/i18n/abnahme.mjs: ohne führendes Leerzeichen)
+const OHNE_FUEHRENDES = new Set(['wd.schadenfallAkte.eintraege']);
 const ANSPRUCH = /legally binding|court-?proof|guarantee(?!s? not)|certified|compliant|legally secure|tamper-proof|admissible/i;
 const ANSPRUCH_DE = /rechtssicher|gerichtsfest|garant|gewähr|zertifiz|manipulationssicher|rechtskonform/i;
 const EN = lies('en');
@@ -55,10 +57,26 @@ for (const s of sprachen) {
     const pd = new Set(ph(d));
     if (ph(v).some((x) => !pd.has(x))) fehler.push(`${k}: fremder Platzhalter`);
     if (tags(d) !== tags(v)) fehler.push(`${k}: Markup anders`);
-    if (!RAND_FREI.has(k) && (/^\s/.test(d) !== /^\s/.test(v) || /\s$/.test(d) !== /\s$/.test(v))) fehler.push(`${k}: Leerraum am Rand`);
+    if (OHNE_FUEHRENDES.has(basisVon(k))) { if (/^\s/.test(v)) fehler.push(`${k}: führendes Leerzeichen (Satzvorlage setzt den Abstand)`); }
+    else if (!RAND_FREI.has(k) && (/^\s/.test(d) !== /^\s/.test(v) || /\s$/.test(d) !== /\s$/.test(v))) fehler.push(`${k}: Leerraum am Rand`);
     if (ANSPRUCH.test(v) && !ANSPRUCH_DE.test(d)) fehler.push(`${k}: Aussage stärker als Deutsch`);
   }
   check(`${s}: ${Object.keys(L).length} Texte (${((100 * Object.keys(L).length) / Object.keys(DE).length).toFixed(0)} %), nur bekannte Schlüssel, Platzhalter/Markup/Rand/Aussagen passen`, !fremd.length && !fehler.length, [...fremd.map((k) => `${k}: unbekannt`), ...fehler].slice(0, 12));
+}
+// Zusammengesetzter Satz der Schadenfall-Akte (schadenfallAkte.ts): „; zusätzlich {{storno}} {{w}}, …“ mit w = 1 Eintrag bzw.
+// Mehrzahl-Form — nie zwei Leerzeichen hintereinander (Gesamtprüfung 17.12.: fr/pl „3  entrées annulées“)
+{
+  const schlecht = [];
+  for (const s of ['de', 'en', ...sprachen.filter((x) => x !== 'en')]) {
+    const L = s === 'de' ? DE : lies(s);
+    const pr = new Intl.PluralRules(s);
+    for (const n of [1, 2, 3, 5, 11, 21, 22, 25]) {
+      const w = n === 1 ? L['wd.schadenfallAkte.rEintrag'] : (L[`wd.schadenfallAkte.eintraege#${pr.select(n)}`] ?? L['wd.schadenfallAkte.eintraege']);
+      const satz = L['wd.schadenfallAkte.zusaetzlichStornierteGekennzeich'].replace('{{storno}}', String(n)).replace('{{w}}', w);
+      if (/ {2}|\{\{/.test(satz)) schlecht.push(`${s} ${n}: ${JSON.stringify(satz)}`);
+    }
+  }
+  check('Schadenfall-Akte „zusätzlich N stornierte Einträge“: kein doppeltes Leerzeichen (alle Sprachen, 1–25)', schlecht.length === 0, schlecht.slice(0, 8));
 }
 
 console.log('\n[2] index.html: Sprache entscheiden, Wörterbuch laden');

@@ -1278,7 +1278,7 @@
  "wd.schadenfallAkte.einsaetzeImZeitraumDavor": "Inzetten in de periode: {{length}} (ervoor {{length2}}, erna {{length3}}){{w}}.",
  "wd.schadenfallAkte.zusaetzlichStornierteGekennzeich": "; daarnaast {{storno}} {{w}}, gemarkeerd",
  "wd.schadenfallAkte.rEintrag": "geannuleerde registratie",
- "wd.schadenfallAkte.eintraege": " geannuleerde registraties",
+ "wd.schadenfallAkte.eintraege": "geannuleerde registraties",
  "wd.schadenfallAkte.ersterDokumentierterEinsatzNach": "Eerste vastgelegde inzet na het tijdstip: {{opZeile}} – {{dauerText}} later.",
  "wd.schadenfallAkte.fahrtenMitBezugZum": "Ritten met betrekking tot het object in de periode: {{length}}{{w}}.",
  "wd.schadenfallAkte.zuletztVorDemZeitpunkt": "; laatst vóór het tijdstip langs het object: {{zeitKurz}} ({{w}}, dichtstbijzijnde punt ca. {{m}} m)",

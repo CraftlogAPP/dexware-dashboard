@@ -10,7 +10,7 @@
  "wd.einsatz.send.hinweisAufDemGeraet": "[Upozornění: {{w}} v zařízení a v dokladu chybí.]",
  "wd.einsatz.send.t1FotoWar": "1 fotka byla nečitelná",
  "wd.einsatz.send.fotosWaren": "{{missing}} fotek bylo nečitelných",
+ "wd.einsatz.send.fotosWaren#few": "{{missing}} fotky byly nečitelné",
  "wd.einsatz.store.keinIndexeddb": "žádné IndexedDB",
- "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB přerušeno",
- "wd.einsatz.send.fotosWaren#few": "{{missing}} fotky byly nečitelné"
+ "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB přerušeno"
 }

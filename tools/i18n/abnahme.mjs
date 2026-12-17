@@ -71,15 +71,21 @@ const woerter = (t) => t.toLowerCase().match(/\p{L}+/gu) ?? [];
 const platzhalter = (t) => [...t.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort().join(',');
 const tags = (t) => [...t.matchAll(/<\/?([a-zA-Z][\w-]*)/g)].map((m) => m[1].toLowerCase()).sort().join(',');
 const rand = (t) => [/^\s*/.exec(t)[0], /\s*$/.exec(t)[0]].join('|');
+/** Teile, deren Übersetzung OHNE das führende Leerzeichen des Deutschen stehen muss: Das Deutsche klebt sie an ein Wort
+ *  („stornierte“ + „ Einträge“), die Satzvorlage der anderen Sprachen setzt den Abstand selbst („{{storno}} {{w}}“) —
+ *  mit Leerzeichen gäbe das „3  entrées annulées“ (Gesamtprüfung 17.12.). Gilt für alle Mehrzahl-Formen des Schlüssels. */
+export const OHNE_FUEHRENDES_LEERZEICHEN = new Set(['wd.schadenfallAkte.eintraege']);
 
 /** Befunde für eine Übersetzung (leer = in Ordnung) */
-export function pruefeText(s, de, t) {
+export function pruefeText(s, de, t, k = '') {
   const b = [];
   if (typeof t !== 'string' || !t.trim()) return de.trim() ? ['leer'] : [];
   if (KAPUTTE_ZEICHEN.test(t) && !KAPUTTE_ZEICHEN.test(de)) b.push(`Ersatz-/Steuerzeichen U+${t.codePointAt(t.search(KAPUTTE_ZEICHEN)).toString(16).toUpperCase().padStart(4, '0')}`);
   if (platzhalter(de) !== platzhalter(t)) b.push(`Platzhalter: deutsch {${platzhalter(de)}} — hier {${platzhalter(t)}}`);
   if (tags(de) !== tags(t)) b.push(`HTML-Tags: deutsch [${tags(de)}] — hier [${tags(t)}]`);
-  if (rand(de) !== rand(t)) b.push(`Leerraum am Rand anders (deutsch ${JSON.stringify(rand(de))}, hier ${JSON.stringify(rand(t))})`);
+  if (OHNE_FUEHRENDES_LEERZEICHEN.has(k.replace(/#\w+$/, ''))) {
+    if (/^\s/.test(t) || /\s$/.test(t) !== /\s$/.test(de)) b.push(`Leerraum am Rand: ohne führendes Leerzeichen (Satzvorlage setzt den Abstand), hier ${JSON.stringify(rand(t))}`);
+  } else if (rand(de) !== rand(t)) b.push(`Leerraum am Rand anders (deutsch ${JSON.stringify(rand(de))}, hier ${JSON.stringify(rand(t))})`);
   const deW = new Set(woerter(de));
   const ohnePh = t.replace(/\{\{\w+\}\}/g, ' ');
   const erlaubt = new Set(AUCH_DORT[s] ?? []);
@@ -108,12 +114,12 @@ export function pruefeSprache(s, { DE, MEHRZAHL, teile } = deutschUndMehrzahl())
   const befunde = [];
   for (const [k, de] of Object.entries(DE)) {
     if (L[k] === undefined) fehlt.push(k);
-    else for (const x of pruefeText(s, de, L[k])) befunde.push([k, x]);
+    else for (const x of pruefeText(s, de, L[k], k)) befunde.push([k, x]);
     if (!MEHRZAHL.has(k)) continue;
     for (const c of formen) {
       const f = L[`${k}#${c}`];
       if (f === undefined) fehlt.push(`${k}#${c}`);
-      else for (const x of pruefeText(s, de, f)) befunde.push([`${k}#${c}`, x]);
+      else for (const x of pruefeText(s, de, f, k)) befunde.push([`${k}#${c}`, x]);
     }
   }
   const unbekannt = Object.keys(L).filter((k) => DE[k.replace(/#\w+$/, '')] === undefined);

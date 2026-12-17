@@ -1278,7 +1278,7 @@
  "wd.schadenfallAkte.einsaetzeImZeitraumDavor": "Insatser under perioden: {{length}} (före {{length2}}, efter {{length3}}){{w}}.",
  "wd.schadenfallAkte.zusaetzlichStornierteGekennzeich": "; dessutom {{storno}} {{w}} med markering",
  "wd.schadenfallAkte.rEintrag": "makulerad post",
- "wd.schadenfallAkte.eintraege": " makulerade poster",
+ "wd.schadenfallAkte.eintraege": "makulerade poster",
  "wd.schadenfallAkte.ersterDokumentierterEinsatzNach": "Första dokumenterade insats efter tidpunkten: {{opZeile}} – {{dauerText}} senare.",
  "wd.schadenfallAkte.fahrtenMitBezugZum": "Körningar med anknytning till fastigheten under perioden: {{length}}{{w}}.",
  "wd.schadenfallAkte.zuletztVorDemZeitpunkt": "; senast förbi fastigheten före tidpunkten: {{zeitKurz}} ({{w}}, närmaste punkt ca {{m}} m)",

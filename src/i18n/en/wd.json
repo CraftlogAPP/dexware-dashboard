@@ -1278,7 +1278,7 @@
  "wd.schadenfallAkte.einsaetzeImZeitraumDavor": "Jobs in the period: {{length}} ({{length2}} before, {{length3}} after){{w}}.",
  "wd.schadenfallAkte.zusaetzlichStornierteGekennzeich": "; additionally {{storno}} canceled {{w}}, marked",
  "wd.schadenfallAkte.rEintrag": "entry",
- "wd.schadenfallAkte.eintraege": " entries",
+ "wd.schadenfallAkte.eintraege": "entries",
  "wd.schadenfallAkte.ersterDokumentierterEinsatzNach": "First documented job after the time: {{opZeile}} – {{dauerText}} after.",
  "wd.schadenfallAkte.fahrtenMitBezugZum": "Drives related to the property in the period: {{length}}{{w}}.",
  "wd.schadenfallAkte.zuletztVorDemZeitpunkt": "; last past the property before the time: {{zeitKurz}} ({{w}}, closest point approx. {{m}} m)",

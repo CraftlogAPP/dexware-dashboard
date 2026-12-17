@@ -9573,15 +9573,15 @@
  },
  "wd.schadenfallAkte.eintraege": {
   "de": " Einträge",
-  "t": " anulowanych wpisów"
+  "t": "anulowanych wpisów"
  },
  "wd.schadenfallAkte.eintraege#few": {
   "de": " Einträge",
-  "t": " anulowane wpisy"
+  "t": "anulowane wpisy"
  },
  "wd.schadenfallAkte.eintraege#many": {
   "de": " Einträge",
-  "t": " anulowanych wpisów"
+  "t": "anulowanych wpisów"
  },
  "wd.schadenfallAkte.eiskoerner": {
   "de": "Eiskörner",

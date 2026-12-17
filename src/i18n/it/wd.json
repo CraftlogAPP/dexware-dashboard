@@ -1278,7 +1278,7 @@
  "wd.schadenfallAkte.einsaetzeImZeitraumDavor": "Interventi nel periodo: {{length}} (prima {{length2}}, dopo {{length3}}){{w}}.",
  "wd.schadenfallAkte.zusaetzlichStornierteGekennzeich": "; in più {{storno}} {{w}}, con contrassegno",
  "wd.schadenfallAkte.rEintrag": "voce annullata",
- "wd.schadenfallAkte.eintraege": " voci annullate",
+ "wd.schadenfallAkte.eintraege": "voci annullate",
  "wd.schadenfallAkte.ersterDokumentierterEinsatzNach": "Primo intervento registrato dopo il momento: {{opZeile}} – {{dauerText}} dopo.",
  "wd.schadenfallAkte.fahrtenMitBezugZum": "Giri con riferimento all’immobile nel periodo: {{length}}{{w}}.",
  "wd.schadenfallAkte.zuletztVorDemZeitpunkt": "; ultimo passaggio presso l’immobile prima del momento: {{zeitKurz}} ({{w}}, punto più vicino ca. {{m}} m)",

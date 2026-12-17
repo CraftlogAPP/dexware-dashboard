@@ -1278,7 +1278,7 @@
  "wd.schadenfallAkte.einsaetzeImZeitraumDavor": "Käynnit aikavälillä: {{length}} (ennen {{length2}}, jälkeen {{length3}}){{w}}.",
  "wd.schadenfallAkte.zusaetzlichStornierteGekennzeich": "; lisäksi {{storno}} {{w}}, merkitty",
  "wd.schadenfallAkte.rEintrag": "mitätöity merkintä",
- "wd.schadenfallAkte.eintraege": " mitätöityä merkintää",
+ "wd.schadenfallAkte.eintraege": "mitätöityä merkintää",
  "wd.schadenfallAkte.ersterDokumentierterEinsatzNach": "Ensimmäinen dokumentoitu käynti ajankohdan jälkeen: {{opZeile}} – {{dauerText}} myöhemmin.",
  "wd.schadenfallAkte.fahrtenMitBezugZum": "Kohteeseen liittyvät ajot aikavälillä: {{length}}{{w}}.",
  "wd.schadenfallAkte.zuletztVorDemZeitpunkt": "; viimeksi kohteen ohi ennen ajankohtaa: {{zeitKurz}} ({{w}}, lähin piste n. {{m}} m)",
