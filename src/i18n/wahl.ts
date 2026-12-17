@@ -43,3 +43,29 @@ export function spracheErmitteln(u: SprachUmgebung): string {
 
 /** Schlüssel der gespeicherten Wahl (localStorage) */
 export const SPRACH_SPEICHER = 'dexware.sprache.winterdex';
+
+/**
+ * Sprache, die der WinterDex-Bereich für diesen Besucher wählen würde (dieselben Angaben wie das Inline-Skript in index.html,
+ * nur mit dem Pfad des Bereichs) — für Wege außerhalb des Bereichs, z. B. eine falsche oder veraltete Adresse (App.tsx):
+ * Wer den Bereich in einer anderen Sprache sieht, landet dort statt auf der deutschen Startseite. Deutsch → wie bisher.
+ */
+export function winterdexSpracheDesBesuchers(): string {
+  try {
+    let g: string | null = null;
+    try {
+      g = localStorage.getItem(SPRACH_SPEICHER);
+    } catch {
+      g = null;
+    }
+    let z = '';
+    try {
+      z = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    } catch {
+      z = '';
+    }
+    const n = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+    return spracheErmitteln({ pfad: '/app/winterdex', suche: location.search, gespeichert: g, browser: n, zone: z });
+  } catch {
+    return 'de';
+  }
+}

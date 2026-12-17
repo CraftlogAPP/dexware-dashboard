@@ -477,10 +477,11 @@ console.log('\n[Kopf] Wege in die Dexware-Übersicht (Prüf-Paket, Apps nur auf 
   check('AppArea: „Alle Dashboards“ nur mit dexwareLinks', /\{!app\.privatApp && dexwareLinks && \(\s*<Link\s+className="btn ghost small all-dash"\s+to="\/"/.test(AA));
   check('AppArea: sonst kein Weg nach „/“ (genau 2: Logo, Knopf)', (AA.match(/to="\/"/g) ?? []).length === 2 && !/href="\/"/.test(AA));
   const WA = lies('src/winterdex/WinterdexArea.tsx');
-  check('WinterDex: dexwareLinks={dexwareAngeboteSichtbar(kopfLand)}, Land aus dem Betriebs-Kontext (KopfLand), beim Abmelden null',
-    WA.includes('      dexwareLinks={dexwareAngeboteSichtbar(kopfLand)}\n') && /const \[kopfLand, setKopfLand\] = useState<string \| null>\(null\);/.test(WA)
+  check('WinterDex: dexwareLinks={dexwareAngeboteSichtbar(kopfLand)}, Land aus dem Betriebs-Kontext (KopfLand), beim Abmelden null; während des Ladens das gemerkte Land (Update 2, N4 a)',
+    WA.includes('      dexwareLinks={dexwareAngeboteSichtbar(kopfLand)}\n') && /const \[kopfLand, setKopfLand\] = useState<string \| null>\(gemerktesKopfLand\);/.test(WA)
       && /<OrgProvider>\s*<BerichtsspracheLaden \/>\s*<KopfLand melden=\{setKopfLand\} \/>/.test(WA)
-      && /function KopfLand\(\{ melden \}: \{ melden: \(land: string \| null\) => void \}\) \{\s*const \{ data \} = useOrg\(\);\s*const land = data\?\.org\.land \?\? null;\s*useEffect\(\(\) => \{\s*melden\(land\);\s*\}, \[land, melden\]\);\s*useEffect\(\(\) => \(\) => melden\(null\), \[melden\]\);/.test(WA));
+      && /function KopfLand\(\{ melden \}: \{ melden: \(land: string \| null\) => void \}\) \{\s*const \{ data, loading \} = useOrg\(\);\s*const land = data\?\.org\.land \?\? null;\s*useEffect\(\(\) => \{\s*\/\/[^\n]*\n\s*if \(loading\) return;\s*melden\(land\);/.test(WA)
+      && /useEffect\(\(\) => \(\) => melden\(null\), \[melden\]\);/.test(WA));
   const setzer = readdirSync(path.join(W, 'src'), { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
     .filter((f) => /\.tsx$/.test(f) && f !== 'components/AppArea.tsx' && /dexwareLinks=\{/.test(readFileSync(path.join(W, 'src', f), 'utf8')));
   check('nur WinterDex setzt dexwareLinks (AppArea reicht es an die Kopfzeile weiter)', setzer.join() === 'winterdex/WinterdexArea.tsx' && AA.includes('dexwareLinks={dexwareLinks}>'), setzer);
@@ -507,6 +508,45 @@ console.log('\n[Kopf] Wege in die Dexware-Übersicht (Prüf-Paket, Apps nur auf 
     const paket = SPR.filter((s) => !fehlt.includes(s) && /Ganzjahres|ObjektDex|Prüf-Paket|pruefpaket|Kombi-Paket|dexware\.app\/kommunal/i.test(readFileSync(path.join(WEB, s, 'index.html'), 'utf8')));
     check(`Website (${WEB}): 13 Sprachseiten vorhanden, ohne Paket-Angebot`, !fehlt.length && !paket.length, { fehlt, paket });
   } else console.log('  –     ohne WINTERDEX_WEB: Sprachseiten der Website nicht abgeglichen');
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [Wege]
+console.log('\n[Wege] Update 2 (Gesamtprüfung R2b N4): keine Restwege auf die deutsche Dexware-Startseite');
+{
+  const WA = lies('src/winterdex/WinterdexArea.tsx');
+  // (a) Laden: gemerktes Land (nur gültige Codes), gemerkt erst nach dem Laden; DACH bzw. ohne gemerktes Land wie bisher
+  check('(a) gemerktes Land: wd-kopf-land, nur zwei Großbuchstaben, ohne Speicher null',
+    WA.includes("const KOPF_LAND = 'wd-kopf-land';") && /function gemerktesKopfLand\(\): string \| null \{\s*try \{\s*const l = localStorage\.getItem\(KOPF_LAND\);\s*return l && \/\^\[A-Z\]\{2\}\$\/\.test\(l\) \? l : null;\s*\} catch \{\s*return null;/.test(WA)
+      && /if \(land && \/\^\[A-Z\]\{2\}\$\/\.test\(land\)\) localStorage\.setItem\(KOPF_LAND, land\);/.test(WA) && /\}, \[land, loading, melden\]\);/.test(WA));
+  const WF = await web('src/winterdex/wetterFaehig.ts');
+  K.spracheFuerTest('de', null);
+  check('(a) Wirkung: de + gemerkt FI → während des Ladens ohne Links; gemerkt DE/AT/CH/LI oder nichts → wie bisher mit',
+    !WF.dexwareAngeboteSichtbar('FI') && [null, 'DE', 'AT', 'CH', 'LI'].every((l) => WF.dexwareAngeboteSichtbar(l)));
+  // (b) falsche Adresse: Ziel nach der Sprache, die der WinterDex-Bereich wählen würde
+  const AP = lies('src/App.tsx');
+  check('(b) App.tsx: Sammel-Route → „/“ bei Deutsch, sonst /app/winterdex (genau eine Sammel-Route)',
+    AP.includes(`<Route path="*" element={<Navigate to={winterdexSpracheDesBesuchers() === 'de' ? '/' : '/app/winterdex'} replace />} />`) && (AP.match(/path="\*"/g) ?? []).length === 1);
+  const WL = await web('src/i18n/wahl.ts');
+  const vorher = { ls: globalThis.localStorage, loc: globalThis.location };
+  const mit = (gespeichert, f) => {
+    globalThis.localStorage = { getItem: (k) => (k === WL.SPRACH_SPEICHER ? gespeichert : null) };
+    globalThis.location = { search: '', pathname: '/irgendwas' };
+    try { return f(); } finally { globalThis.localStorage = vorher.ls; globalThis.location = vorher.loc; }
+  };
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  check('(b) Sprache des Besuchers wie das Inline-Skript (Pfad des Bereichs): gespeichert fi → fi, konto:en → en, de → de',
+    mit('fi', WL.winterdexSpracheDesBesuchers) === 'fi' && mit('konto:en', WL.winterdexSpracheDesBesuchers) === 'en' && mit('de', WL.winterdexSpracheDesBesuchers) === 'de');
+  if (['Europe/Vienna', 'Europe/Berlin', 'Europe/Zurich'].includes(zone)) check(`(b) ohne gespeicherte Wahl in der DACH-Zone (${zone}) → de (wie bisher „/“)`, mit(null, WL.winterdexSpracheDesBesuchers) === 'de');
+  const WQ = lies('src/i18n/wahl.ts');
+  check('(b) gleiche Angaben wie das Inline-Skript (vite.config.ts): Speicher, Zone, navigator.languages, location.search',
+    /spracheErmitteln\(\{ pfad: '\/app\/winterdex', suche: location\.search, gespeichert: g, browser: n, zone: z \}\)/.test(WQ)
+      && WQ.includes("const n = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];"));
+  // (c) Website: Datenschutz verlinkt den WinterDex-Bereich, nicht die Wurzel (Update 2, Website-Zweig)
+  const WEB = process.env.WINTERDEX_WEB;
+  if (WEB && existsSync(path.join(WEB, 'en/privacy.html'))) {
+    const p = readFileSync(path.join(WEB, 'en/privacy.html'), 'utf8');
+    check('(c) Website en/privacy.html: kein Link auf die Dashboard-Wurzel', !/href="https:\/\/dashboard\.dexware\.app\/?"/.test(p), (p.match(/href="https:\/\/dashboard\.dexware\.app[^"]*"/g) ?? []));
+  } else console.log('  –     ohne WINTERDEX_WEB: en/privacy.html nicht geprüft');
 }
 
 console.log(`\n${fail ? 'FEHLER' : 'ALLES GRÜN'}: ${ok} ok, ${fail} Fehler`);

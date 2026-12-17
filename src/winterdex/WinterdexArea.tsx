@@ -105,7 +105,9 @@ export function WinterdexArea({ app }: { app: AppConfig }) {
   // Land des Betriebs für die Kopfzeile (KopfLand meldet es aus dem Betriebs-Kontext): Logo-Link und „Alle Dashboards“ führen
   // in die Dexware-Übersicht mit Prüf-Paket — nur wie die Pakete (dexwareAngeboteSichtbar); vor dem Laden und ohne
   // Anmeldung null = „Land unbekannt“ (deutsche Oberfläche wie bisher, andere Sprachen ohne)
-  const [kopfLand, setKopfLand] = useState<string | null>(null);
+  // Während der Betrieb lädt, gilt das zuletzt in diesem Browser gesehene Land (sonst stünden bei deutscher Oberfläche und einem
+  // Betrieb außerhalb DACH Logo-Link und „Alle Dashboards“ kurz da); ohne gemerktes Land wie bisher null
+  const [kopfLand, setKopfLand] = useState<string | null>(gemerktesKopfLand);
   if (EinsatzDemo && demoWanted()) return <EinsatzDemo app={app} />;
   return (
     <AppArea
@@ -317,12 +319,31 @@ function BerichtsspracheLaden() {
 }
 
 /** Land des Betriebs an die Kopfzeile melden (WinterdexArea → AppArea dexwareLinks); beim Abmelden wieder unbekannt. */
+const KOPF_LAND = 'wd-kopf-land';
+
+/** Zuletzt gemeldetes Land des Betriebs (nur für die Kopfzeile, solange der Betrieb lädt) */
+function gemerktesKopfLand(): string | null {
+  try {
+    const l = localStorage.getItem(KOPF_LAND);
+    return l && /^[A-Z]{2}$/.test(l) ? l : null;
+  } catch {
+    return null;
+  }
+}
+
 function KopfLand({ melden }: { melden: (land: string | null) => void }) {
-  const { data } = useOrg();
+  const { data, loading } = useOrg();
   const land = data?.org.land ?? null;
   useEffect(() => {
+    // solange der Betrieb lädt, bleibt das gemerkte Land stehen
+    if (loading) return;
     melden(land);
-  }, [land, melden]);
+    try {
+      if (land && /^[A-Z]{2}$/.test(land)) localStorage.setItem(KOPF_LAND, land);
+    } catch {
+      // ohne Speicher: nur ohne Merken
+    }
+  }, [land, loading, melden]);
   useEffect(() => () => melden(null), [melden]);
   return null;
 }

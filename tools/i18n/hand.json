@@ -2582,6 +2582,36 @@
           "    gestreut: (mittel) => (mittel ? `Gestreut · meist ${mittelText(mittel)}` : 'Gestreut'),\n    meist: (mittel) => `meist ${mittelText(mittel)}`,\n"
         ]
       ]
+    },
+    {
+      "datei": "src/App.tsx",
+      "grund": "Update 2 (Gesamtprüfung R2b N4 b): falsche/veraltete Adresse außerhalb des WinterDex-Bereichs — wer den Bereich in einer anderen Sprache sieht (wahl.ts winterdexSpracheDesBesuchers, gleiche Regel wie das Inline-Skript), landet in /app/winterdex statt auf der deutschen Startseite mit Prüf-Paket; Deutsch (DACH-Zone, deutsche Wahl/Browser) wie bisher „/“",
+      "test": "tests/i18n-ausland.test.mjs [Wege]",
+      "ersetzen": [
+        [
+          "import { ErrorBoundary } from './components/ErrorBoundary';\n",
+          "import { ErrorBoundary } from './components/ErrorBoundary';\nimport { winterdexSpracheDesBesuchers } from './i18n/wahl.ts';\n"
+        ],
+        [
+          "            <Route path=\"*\" element={<Navigate to=\"/\" replace />} />\n",
+          "            <Route path=\"*\" element={<Navigate to={winterdexSpracheDesBesuchers() === 'de' ? '/' : '/app/winterdex'} replace />} />\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/WinterdexArea.tsx",
+      "grund": "Update 2 (Gesamtprüfung R2b N4 a): Kopfzeile, solange der Betrieb lädt — das zuletzt in diesem Browser gesehene Land des Betriebs gilt weiter (sonst kurz Logo-Link und „Alle Dashboards“ bei deutscher Oberfläche und Betrieb außerhalb DACH); ohne gemerktes Land und für DACH-Betriebe wie bisher sichtbar",
+      "test": "tests/i18n-ausland.test.mjs [Wege]",
+      "ersetzen": [
+        [
+          "  const [kopfLand, setKopfLand] = useState<string | null>(null);\n",
+          "  // Während der Betrieb lädt, gilt das zuletzt in diesem Browser gesehene Land (sonst stünden bei deutscher Oberfläche und einem\n  // Betrieb außerhalb DACH Logo-Link und „Alle Dashboards“ kurz da); ohne gemerktes Land wie bisher null\n  const [kopfLand, setKopfLand] = useState<string | null>(gemerktesKopfLand);\n"
+        ],
+        [
+          "function KopfLand({ melden }: { melden: (land: string | null) => void }) {\n  const { data } = useOrg();\n  const land = data?.org.land ?? null;\n  useEffect(() => {\n    melden(land);\n  }, [land, melden]);\n",
+          "const KOPF_LAND = 'wd-kopf-land';\n\n/** Zuletzt gemeldetes Land des Betriebs (nur für die Kopfzeile, solange der Betrieb lädt) */\nfunction gemerktesKopfLand(): string | null {\n  try {\n    const l = localStorage.getItem(KOPF_LAND);\n    return l && /^[A-Z]{2}$/.test(l) ? l : null;\n  } catch {\n    return null;\n  }\n}\n\nfunction KopfLand({ melden }: { melden: (land: string | null) => void }) {\n  const { data, loading } = useOrg();\n  const land = data?.org.land ?? null;\n  useEffect(() => {\n    // solange der Betrieb lädt, bleibt das gemerkte Land stehen\n    if (loading) return;\n    melden(land);\n    try {\n      if (land && /^[A-Z]{2}$/.test(land)) localStorage.setItem(KOPF_LAND, land);\n    } catch {\n      // ohne Speicher: nur ohne Merken\n    }\n  }, [land, loading, melden]);\n"
+        ]
+      ]
     }
   ]
 }
