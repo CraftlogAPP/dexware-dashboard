@@ -13,7 +13,7 @@
 //   [Rueckblick] Monatsrückblick-Bild: App-Kopie mit Text-Tabelle, Deutsch wie bisher, Bild in der Berichtssprache
 //   [Rechtstexte] Datenschutz/Impressum/AGB je Sprache (lib/rechtsUrl.ts = App = Edge), Mail-Vorschau in der Berichtssprache
 //   [Wörter] Bulgarisch „Fahrzeug“ = „превозно средство“ wie die App (kein „возило“)
-//   [Kündigung] fi/ro/pl/cs/hu: Kündigung mit dem Wort der Rechtstexte (Update 2, U27)
+//   [Kündigung] fi/ro/pl/cs/hu: Kündigung mit dem Wort der Rechtstexte (Update 2, U27); pl „Gesehen“ = „Odczytano“ wie die App
 //   [Streumittel] Streumittel in der Sprache, die gerade gilt (Update 2, wie App N2): Liste, PDF, Excel, Erfassen, Rückblick
 //   node tests/i18n-hand.test.mjs
 import { execFileSync } from 'node:child_process';
@@ -466,7 +466,14 @@ console.log('\n[Rueckblick] Monatsrückblick-Bild: App-Kopie mit Text-Tabelle; B
   const kopie = lies('src/winterdex/monatsRueckblick.ts');
   check('Kopie = Stand der App-Quelle (Fingerabdruck, App feat/intl-update2-app 01ce634)', createHash('sha256').update(kopie).digest('hex') === RB_SHA, createHash('sha256').update(kopie).digest('hex'));
   const mobil = process.env.WINTERDEX_MOBILE ?? [path.join(W, '../../../WinterDex-wt-intl/mobile')].find((p) => existsSync(path.join(p, 'src/lib/monatsRueckblick.ts')));
-  if (mobil && existsSync(path.join(mobil, 'src/lib/monatsRueckblick.ts'))) check('… byte-gleich mit der App (WINTERDEX_MOBILE)', readFileSync(path.join(mobil, 'src/lib/monatsRueckblick.ts'), 'utf8').replace(/\r\n/g, '\n') === kopie);
+  // Die Release-App 1.1.0 (vc74, release/international) hat die Kopie noch ohne Mengen-Haken (sha c1db74b3…). Das ist bis zum
+  // nächsten App-Bau so erwartet (Haken kommt mit feat/intl-update2-app). Gegen sie gilt: App genau dieser Stand, Kopie genau RB_SHA.
+  const RB_SHA_RELEASE = 'c1db74b3fb5b936d16f6c0deaee4f788f598c2653c5fa53aa4a7b4e4e48a7ca3';
+  if (mobil && existsSync(path.join(mobil, 'src/lib/monatsRueckblick.ts'))) {
+    const appKopie = readFileSync(path.join(mobil, 'src/lib/monatsRueckblick.ts'), 'utf8').replace(/\r\n/g, '\n');
+    if (createHash('sha256').update(appKopie).digest('hex') === RB_SHA_RELEASE) check('… App = Release 1.1.0 ohne Mengen-Haken (bis zum nächsten App-Bau erwartet), Kopie = Stand mit Haken', createHash('sha256').update(kopie).digest('hex') === RB_SHA);
+    else check('… byte-gleich mit der App (WINTERDEX_MOBILE)', appKopie === kopie);
+  }
   else console.log('  (Abgleich mit der App übersprungen — WINTERDEX_MOBILE setzen)');
 
   // Deutsch Zeichen für Zeichen wie die alte Kopie (Ausgangsstand) — Bild, Satz, Teilen-Text, Kacheln, Titel
@@ -681,6 +688,12 @@ console.log('\n[Kündigung] fi/ro/pl/cs/hu: ein Wort für die Kündigung wie die
   check('Links „Verträge hier kündigen“ und „Widerruf & Erstattung“ in 13 Sprachen wortgleich mit den Rechtstexten (fi „maksun palautus“, ro „Reziliați“)', abweichend.length === 0, abweichend);
   const fi = Object.assign({}, ...readdirSync(path.join(W, 'src/i18n/fi')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(W, 'src/i18n/fi', f), 'utf8'))));
   check('fi: Widerruf bleibt „peruuttaminen“ (Paddle-Text)', /Peruuttaminen ja maksun palautus/.test(fi['rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer']) && /irtisanot sen/.test(fi['rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer']));
+  // pl: Knopf „Gesehen“ heißt wie in der App „Odczytano“ (vorher „Przyjęto“; App scripts/test-kuendigung-wort.js [3])
+  const pl = Object.assign({}, ...readdirSync(path.join(W, 'src/i18n/pl')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(W, 'src/i18n/pl', f), 'utf8'))));
+  const GES = ['wd.EinsatzSteuerung.gesehen', 'wd.EinsatzSteuerung.gesehenUmUhr', 'wd.EinsatzSteuerung.deinTeamBekommtEine', 'wd.einsatzDaten.nochNichtGesehen', 'wd.einsatzDaten.jetztEineStilleMitteilung'];
+  check('pl: „Gesehen“ = „Odczytano“ wie in der App (Knopf, Uhrzeit, „jeszcze nie odczytano“, zitiert „Odczytano”)',
+    pl[GES[0]] === 'Odczytano' && pl[GES[1]] === 'Odczytano o {{uhr}} ✓' && pl[GES[3]] === 'jeszcze nie odczytano' && [GES[2], GES[4]].every((k) => pl[k].includes('„Odczytano”'))
+      && GES.every((k) => !/rzyję/i.test(pl[k])), GES.map((k) => pl[k]));
 }
 
 // ---------------------------------------------------------------------------------------------------------------- [Streumittel]

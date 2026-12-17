@@ -10,6 +10,7 @@
 //       „Einsatz nachtragen“ („20 lb“ → „9,072 kg“), metrischer Freitext bleibt
 //   [5] Überlagerung, Platzhalter, App-Kopie des Monatsrückblicks
 // Mindest- oder Pflichtmengen gibt es in WinterDex nicht (weder in Vorgaben noch im Schema) — nichts weiter umzurechnen.
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import path from 'node:path';
@@ -229,7 +230,10 @@ console.log('\n[5] Überlagerung, Platzhalter, App-Kopie');
   const app = process.env.WINTERDEX_MOBILE;
   if (app) {
     const a = readFileSync(path.join(app, 'src/lib/monatsRueckblick.ts'), 'utf8').replace(/\r\n/g, '\n');
-    check('Monatsrückblick zeichengleich mit der App (Mengen-Haken „menge“ in beiden)', a === lies('src/winterdex/monatsRueckblick.ts') && a.includes('menge: (kg: number, l: number) => string | null;'));
+    // Release-App 1.1.0 (vc74) noch ohne Haken (sha c1db74b3…, bis zum nächsten App-Bau erwartet; tests/i18n-hand [Rueckblick])
+    const sha = (s) => createHash('sha256').update(s).digest('hex');
+    if (sha(a) === 'c1db74b3fb5b936d16f6c0deaee4f788f598c2653c5fa53aa4a7b4e4e48a7ca3') check('Monatsrückblick: App = Release 1.1.0 ohne Haken (erwartet bis zum nächsten App-Bau); Kopie mit Haken', lies('src/winterdex/monatsRueckblick.ts').includes('menge: (kg: number, l: number) => string | null;'));
+    else check('Monatsrückblick zeichengleich mit der App (Mengen-Haken „menge“ in beiden)', a === lies('src/winterdex/monatsRueckblick.ts') && a.includes('menge: (kg: number, l: number) => string | null;'));
   } else console.log('  (App-Kopie nicht geprüft: WINTERDEX_MOBILE fehlt)');
 }
 
