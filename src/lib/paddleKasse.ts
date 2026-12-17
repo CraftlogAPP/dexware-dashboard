@@ -15,7 +15,7 @@
 // SDK (~1,3 MB) wird erst auf der Abo-Seite nachgeladen (Loader von außen, siehe components/PaddleKasse.tsx).
 
 import type { WebPlan } from '../apps/registry';
-import { $t, $gebiet, $modulText } from '../i18n/index.ts';
+import { $t, $gebiet, $modulText, seitenSprache } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
 // ---------------------------------------------------------------------------- Schalter
@@ -445,6 +445,23 @@ export function proInKundenInfo(ci: RcKundenInfo | null | undefined, berechtigun
   return !!active && typeof active === 'object' && Object.prototype.hasOwnProperty.call(active, berechtigung);
 }
 
+/**
+ * Sprache des Paddle-Fensters (Update 2, U22): die Sprache der Seite. Deutsch bleibt genau wie bisher ('de'/'de').
+ * Paddle kann de, en, fr, it, nl, pl, sv und da; Norwegisch heißt dort (und bei RevenueCat) „no“. cs, hu, ro, bg und fi gibt es
+ * bei Paddle nicht → Englisch (der Hinweis „Die Kasse von Paddle erscheint auf Englisch.“ steht vorher auf der Seite, U26).
+ * Rückfall für alles andere: Englisch.
+ */
+export const KASSE_SPRACHEN: readonly string[] = ['de', 'en', 'fr', 'it', 'nl', 'pl', 'sv', 'da'];
+export function kassenSprache(s: string = seitenSprache()): { selectedLocale: string; defaultLocale: string } {
+  if (s === 'de') return { selectedLocale: 'de', defaultLocale: 'de' };
+  const l = s === 'nb' || s === 'no' || s === 'nn' ? 'no' : KASSE_SPRACHEN.includes(s) ? s : 'en';
+  return { selectedLocale: l, defaultLocale: 'en' };
+}
+/** Zeigt Paddle diese Sprache nur auf Englisch (U26 b)? */
+export function kasseEnglischStatt(s: string = seitenSprache()): boolean {
+  return s !== 'de' && s !== 'en' && kassenSprache(s).selectedLocale === 'en';
+}
+
 export type KaufErgebnis =
   | { art: 'erfolg'; proBestaetigt: boolean }
   | { art: 'abbruch' }
@@ -453,7 +470,7 @@ export type KaufErgebnis =
 const schlafen = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
- * Kauf eines Pakets: Paddle-Fenster über der Seite, deutsch, E-Mail des Kontos vorausgefüllt, ohne RevenueCat-
+ * Kauf eines Pakets: Paddle-Fenster über der Seite in der Sprache der Seite (kassenSprache), E-Mail des Kontos vorausgefüllt, ohne RevenueCat-
  * Erfolgsseite (die Danke-Ansicht zeigt die Abo-Seite selbst). Nach Abbruch oder einem Fehler, der nach der Zahlung
  * passiert sein könnte, wird still bei RevenueCat nachgefragt — ist Pro da, gilt der Kauf als erfolgreich (nie einem
  * Zahlenden „abgebrochen“ zeigen). Abbruch: eine sofortige Nachfrage (die Seite fragt danach im Hintergrund weiter);
@@ -471,8 +488,7 @@ export async function kaufen(
     const r = await inst.purchase({
       rcPackage: paket.rcPackage,
       customerEmail: email.trim(),
-      selectedLocale: 'de',
-      defaultLocale: 'de',
+      ...kassenSprache(),
       skipSuccessPage: true,
       metadata: { quelle: 'dashboard' },
     });

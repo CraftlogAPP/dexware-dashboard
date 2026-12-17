@@ -3054,6 +3054,25 @@
           "              (r) =>\n                `<tr><td><b>${esc(r.name)}</b></td><td>${r.property_ids.length ? r.property_ids.map((id, i) => `${i + 1}. ${esc(namen.get(id) ?? \"entferntes Objekt\")}`).join('<br>') : `<span class=\"pl-nicht\">${NICHT}</span>`}</td><td>${typeof r.length_m === 'number' ? (usMasse() ? esc(usDistanz(r.length_m)) : `${esc(fmtNum(r.length_m / 1000))} km`) : '—'}</td><td>${r.source === 'recorded' ? \"aufgezeichnete Strecke\" : \"aus Objekten\"}</td></tr>`,\n"
         ]
       ]
+    },
+    {
+      "datei": "src/lib/paddleKasse.ts",
+      "grund": "Update 2 U22/U26: Sprache der Paddle-Kasse = Sprache der Seite (de/de wie bisher; de en fr it nl pl sv da gleich, nb → „no“, cs hu ro bg fi → en, Rückfall en); kasseEnglischStatt() für den Hinweis „Kasse erscheint auf Englisch“. Deutsch: kassenSprache() liefert genau selectedLocale de / defaultLocale de wie vorher",
+      "test": "tests/paddle-kasse.test.mjs [5b]",
+      "ersetzen": [
+        [
+          "export type KaufErgebnis =",
+          "/**\n * Sprache des Paddle-Fensters (Update 2, U22): die Sprache der Seite. Deutsch bleibt genau wie bisher ('de'/'de').\n * Paddle kann de, en, fr, it, nl, pl, sv und da; Norwegisch heißt dort (und bei RevenueCat) „no“. cs, hu, ro, bg und fi gibt es\n * bei Paddle nicht → Englisch (der Hinweis „Die Kasse von Paddle erscheint auf Englisch.“ steht vorher auf der Seite, U26).\n * Rückfall für alles andere: Englisch.\n */\nexport const KASSE_SPRACHEN: readonly string[] = ['de', 'en', 'fr', 'it', 'nl', 'pl', 'sv', 'da'];\nexport function kassenSprache(s: string = seitenSprache()): { selectedLocale: string; defaultLocale: string } {\n  if (s === 'de') return { selectedLocale: 'de', defaultLocale: 'de' };\n  const l = s === 'nb' || s === 'no' || s === 'nn' ? 'no' : KASSE_SPRACHEN.includes(s) ? s : 'en';\n  return { selectedLocale: l, defaultLocale: 'en' };\n}\n/** Zeigt Paddle diese Sprache nur auf Englisch (U26 b)? */\nexport function kasseEnglischStatt(s: string = seitenSprache()): boolean {\n  return s !== 'de' && s !== 'en' && kassenSprache(s).selectedLocale === 'en';\n}\n\nexport type KaufErgebnis ="
+        ],
+        [
+          " * Kauf eines Pakets: Paddle-Fenster über der Seite, deutsch, E-Mail des Kontos vorausgefüllt, ohne RevenueCat-",
+          " * Kauf eines Pakets: Paddle-Fenster über der Seite in der Sprache der Seite (kassenSprache), E-Mail des Kontos vorausgefüllt, ohne RevenueCat-"
+        ],
+        [
+          "      selectedLocale: 'de',\n      defaultLocale: 'de',",
+          "      ...kassenSprache(),"
+        ]
+      ]
     }
   ]
 }

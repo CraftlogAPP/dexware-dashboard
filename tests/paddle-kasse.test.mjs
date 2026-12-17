@@ -254,6 +254,29 @@ r = await K.kaufen(n.inst, p[1], 'max@betrieb.at', { warte });
 check('unbekannter Fehler + Nachfrage gestört → ruhiger Fehlertext', r.art === 'fehler' && /Falls du schon bezahlt hast/.test(r.text), r);
 
 // ============================================================================ [6] warteAufPro
+teil('5b Sprache der Paddle-Kasse (Update 2, U22/U26): Seitensprache, Deutsch wie bisher');
+{
+  const I = await import(pathToFileURL(path.join(root, 'src/i18n/index.ts')).href);
+  const J = JSON.stringify;
+  const soll = { de: ['de', 'de'], en: ['en', 'en'], fr: ['fr', 'en'], it: ['it', 'en'], nl: ['nl', 'en'], pl: ['pl', 'en'], sv: ['sv', 'en'], da: ['da', 'en'],
+    nb: ['no', 'en'], cs: ['en', 'en'], hu: ['en', 'en'], ro: ['en', 'en'], bg: ['en', 'en'], fi: ['en', 'en'] };
+  const ist = Object.fromEntries(Object.keys(soll).map((s) => [s, [K.kassenSprache(s).selectedLocale, K.kassenSprache(s).defaultLocale]]));
+  check('kassenSprache: de → de/de (wie bisher); de en fr it nl pl sv da gleich; nb → „no“; cs hu ro bg fi → en; Rückfall en', J(ist) === J(soll), ist);
+  check('… unbekannte Sprache → en/en', J(K.kassenSprache('es')) === J({ selectedLocale: 'en', defaultLocale: 'en' }));
+  const engl = Object.keys(soll).filter((s) => K.kasseEnglischStatt(s));
+  check('kasseEnglischStatt: genau cs hu ro bg fi (dort erscheint die Kasse auf Englisch)', J(engl.sort()) === J(['bg', 'cs', 'fi', 'hu', 'ro']), engl);
+  check('Quelle: kein festes „selectedLocale: \'de\'“ mehr in kaufen()', !/selectedLocale:\s*'de',\s*\r?\n\s*defaultLocale:\s*'de'/.test(readFileSync(path.join(root, 'src/lib/paddleKasse.ts'), 'utf8')));
+  const pz = K.paketeAusAngebot({ identifier: 'x', availablePackages: [MONAT, JAHR] }, PLAENE);
+  for (const [s, sel, def] of [['de', 'de', 'de'], ['fr', 'fr', 'en'], ['nb', 'no', 'en'], ['fi', 'en', 'en']]) {
+    I.spracheFuerTest(s, s === 'de' ? null : {});
+    const nk = nachbau();
+    await K.kaufen(nk.inst, pz[0], 'max@betrieb.at', { warte: async () => {} });
+    const k = nk.log.purchase[0];
+    check(`Kauf mit Seite „${s}“ → selectedLocale ${sel}, defaultLocale ${def}`, k?.selectedLocale === sel && k?.defaultLocale === def, k && { selectedLocale: k.selectedLocale, defaultLocale: k.defaultLocale });
+  }
+  I.spracheFuerTest('de', null);
+}
+
 teil('6 warteAufPro(): nach dem Kauf auf die Pro-Prüfung warten');
 let i = 0;
 warteLog.length = 0;
