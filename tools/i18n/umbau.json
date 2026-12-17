@@ -511,6 +511,11 @@
       "datei": "src/lib/dexwareRecht.ts",
       "grund": "Rechtstexte von dexware.app in der Sprache der Seite (Update 2, U8; Sprachfassungen von intl-recht unter dexware.app/<sprache>/): Deutsch/ohne Sprache → genau die bisherigen Adressen dexware.app/<seite>.html, sonst /<sprache>/, no/nn → nb, Rückfall /en/; nur über Handänderungen erreichbar (Kasse, Abo-Seite, WebBuy, LegalLinks, einzelKasse)",
       "pruefung": "tests/dexware-recht.test.mjs [1]–[3]"
+    },
+    {
+      "datei": "src/winterdex/streuUS.ts",
+      "grund": "Streumengen in den USA (Update 2, lb/gal — Alex 17.12.2026): Anzeige gespeicherter Mengen in lb, gal, lb/1000 ft² und Rückrechnung der Eingabe beim Speichern, nur wenn usMasse() (amerikanisches Englisch, nie Deutsch); gespeichert bleibt metrisch; nur über Handänderungen erreichbar (amount.ts, labels.ts, exportLists.ts, Operations.tsx, kundenSprache.ts), auf Deutsch gibt jede Funktion genau das bisherige Ergebnis",
+      "pruefung": "tests/streu-us.test.mjs [1]–[5]"
     }
   ]
 }

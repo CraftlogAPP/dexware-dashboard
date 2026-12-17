@@ -23,6 +23,7 @@ import {
 } from '../../components/form';
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { gritLabel, propertyNameMap, quelleFuer, weatherLabel } from '../labels';
+import { streuFreitextSpeichern } from '../streuUS';
 import { ACTION_LABELS, AUSFUEHRUNG_HILFE, AUSFUEHRUNG_LABELS, AUSFUEHRUNGEN, ausfuehrungText, leseAusfuehrung, type Operation, type OperationAction } from '../types';
 import { nachtragBeispiel } from '../streumittel';
 import { useStreumittelAus } from '../einsatz/useStreumittel';
@@ -86,7 +87,7 @@ export function Operations() {
         ended_at: isoFromLocal(v.ended_at),
         action: s(v.action) as OperationAction,
         grit_material: orNull(v.grit_material),
-        grit_amount: orNull(v.grit_amount),
+        grit_amount: streuFreitextSpeichern(orNull(v.grit_amount)), // USA: „20 lb“ → metrisch gespeichert (streuUS.ts)
         notes: orNull(v.notes),
         performer_name: orNull(v.performer_name),
         ausfuehrung: leseAusfuehrung(v.ausfuehrung),
@@ -203,7 +204,7 @@ export function Operations() {
               })),
             },
             { key: 'grit_material', label: $t('wd.pages.Operations.streumittel'), placeholder: nachtragBeispiel(streumittelAus) },
-            { key: 'grit_amount', label: $t('wd.pages.Operations.streumenge'), placeholder: 'z. B. 20 kg' },
+            { key: 'grit_amount', label: $t('wd.pages.Operations.streumenge'), placeholder: $t('wd.pages.Operations.zBStreumenge') },
             ...(ausfAbfragen === true && ausfState.data === true
               ? [
                   {

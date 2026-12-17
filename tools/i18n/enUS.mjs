@@ -155,6 +155,10 @@ export const MASSE_US = {
   'wd.pages.OperationDetail.tagestiefC': [['{{fmtNum}} °C', '{{fmtNum}} °F']],
   'wd.pages.OperationDetail.heuteGesamtCm': [['{{fmtNum}} cm', '{{fmtNum}} in']],
   'wd.pages.OperationDetail.heuteGesamtMm': [['{{fmtNum}} mm', '{{fmtNum}} in']],
+  // Streumengen (Update 2, lb/gal): Wert rechnet src/winterdex/streuUS.ts bzw. streumenge.ts um (gespeichert metrisch)
+  'wd.streumenge.angabeJeMNicht': [['per m²', 'per 1000 ft²'], ['{{w}} g/m²', '{{w}} lb/1000 ft²']],
+  'wd.exportLists.blattStreumittelMengenJe': [['(kg, liters; t and g converted to kg)', '(lb, gal)'], ['Amounts per m² (g/m²)', 'Amounts per area (lb/1000 ft²)']],
+  'wd.pages.Operations.zBStreumenge': [['20 kg', '40 lb']],
 };
 
 /** dasselbe für die Kunden-Seiten (src/kunden/kundenTexte.ts → EN_US; Schlüssel der Kunden-Texte) */

@@ -14,6 +14,7 @@
  "wd.aussendienst.Felder.massnahme": "Action",
  "wd.aussendienst.Felder.streumittel": "Grit",
  "wd.aussendienst.Felder.mengeOptional": "Amount (optional)",
+ "wd.aussendienst.Felder.zBMenge": "e.g. 120",
  "wd.aussendienst.Felder.streumengeIn": "Grit amount in {{w}}",
  "wd.aussendienst.Felder.einheit": "Unit",
  "wd.aussendienst.Felder.beweisfotos": "Evidence photos",

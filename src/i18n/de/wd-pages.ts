@@ -269,6 +269,7 @@ registrieren({
   'wd.pages.Operations.massnahme': 'Maßnahme',
   'wd.pages.Operations.streumittel': 'Streumittel',
   'wd.pages.Operations.streumenge': 'Streumenge',
+  'wd.pages.Operations.zBStreumenge': 'z. B. 20 kg',
   'wd.pages.Operations.ausfuehrung': 'Ausführung',
   'wd.pages.Operations.durchgefuehrtVon': 'Durchgeführt von',
   'wd.pages.Operations.notizen': 'Notizen',

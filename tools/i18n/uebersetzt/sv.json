@@ -7106,6 +7106,10 @@
   "de": "WinterDex Einsatzliste {{periodLabel}}",
   "t": "WinterDex insatslista {{periodLabel}}"
  },
+ "wd.pages.Operations.zBStreumenge": {
+  "de": "z. B. 20 kg",
+  "t": "t.ex. 20 kg"
+ },
  "wd.pages.Operations.zeitpunkt": {
   "de": "Zeitpunkt",
   "t": "Tidpunkt"

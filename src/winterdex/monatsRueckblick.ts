@@ -354,6 +354,8 @@ export interface RbTexte {
   komma: string;
   /** Strecke in km → „86,4 km“ */
   km: (km: number) => string;
+  /** Gestreute Menge aus den Summen in kg und l; null = keine lesbare Menge. Standard: rbMengeMetrisch („1,8 t“, „640 kg + 240 l“) */
+  menge: (kg: number, l: number) => string | null;
   /** „Dein November“ bzw. „Euer November“ (wir = Mitarbeiter) */
   titel: (monat: string, wir: boolean) => string;
   vergleichGleich: (vormonat: string) => string;
@@ -395,6 +397,7 @@ const RB_TEXTE_DE: RbTexte = {
   tausender: '.',
   komma: ',',
   km: (km) => `${zahlText(km, 1)} km`,
+  menge: (kg, l) => rbMengeMetrisch(kg, l),
   titel: (monat, wir) => `${wir ? 'Euer' : 'Dein'} ${monat}`, // i18n-ok: deutscher Standard der Kopie-Datei
   vergleichGleich: (vm) => `Genauso viele Einsätze wie im ${vm}`, // i18n-ok: deutscher Standard der Kopie-Datei
   vergleichMehr: (zahl, vm) => `${zahl} mehr als im ${vm}`, // i18n-ok: deutscher Standard der Kopie-Datei
@@ -455,14 +458,19 @@ export function kgText(kg: number): string {
   return Math.round(kg) >= 1000 ? `${zahlText(kg / 1000, 1)} t` : `${zahlText(kg, 1)} kg`;
 }
 
-/** Gestreute Menge: „1,8 t“ · „640 kg + 240 l“ · „240 l“; keine lesbare Menge → null (nie „0 kg“) */
+/** Menge metrisch: „1,8 t“ · „640 kg + 240 l“ · „240 l“; nichts → null (nie „0 kg“) */
+export function rbMengeMetrisch(kg: number, l: number): string | null {
+  const teile: string[] = [];
+  if (kg > 0) teile.push(kgText(kg));
+  if (l > 0) teile.push(`${zahlText(l, 1)} l`);
+  return teile.length ? teile.join(' + ') : null;
+}
+
+/** Gestreute Menge über die Text-Tabelle (Standard metrisch, USA lb/gal); keine lesbare Menge → null */
 export function streumengeText(r: Pick<Rueckblick, 'streumenge'>): string | null {
   const s = r.streumenge;
   if (!s) return null;
-  const teile: string[] = [];
-  if (s.kg > 0) teile.push(kgText(s.kg));
-  if (s.l > 0) teile.push(`${zahlText(s.l, 1)} l`);
-  return teile.length ? teile.join(' + ') : null;
+  return TEXTE.menge(s.kg, s.l);
 }
 
 /** „Dein November“ (Inhaber/Verwalter) bzw. „Euer November“ (Mitarbeiter — es sind die Zahlen des Betriebs) */

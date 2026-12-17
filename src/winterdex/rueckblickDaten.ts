@@ -17,11 +17,12 @@ import {
   type RbFahrt,
   type RbMonat,
   type Rueckblick,
+  rbMengeMetrisch,
   setzeMonatsRueckblickTexte,
   zahlText,
 } from './monatsRueckblick';
 import { gebiet, modulText, sprache } from '../i18n/index.ts';
-import { streckeWert, usMasse } from '../lib/masse.ts';
+import { streckeWert, usMasse, usStreuWert } from '../lib/masse.ts';
 import { STREUMITTEL, streumittelName } from './streumittel';
 import { imBericht, type BerichtsBetrieb } from '../i18n/bericht.ts';
 import { $t } from '../i18n/index.ts';
@@ -32,6 +33,14 @@ import '../i18n/de/wd.ts';
 // Text-Tabelle gesetzt: beim Laden und bei jedem Sprachwechsel (modulText — auch im Bericht über imBericht). Deutsch: die
 // Standardtexte der Kopie, Zeichen für Zeichen wie bisher. Strecken in km wie in allen Nachweisen des Dashboards; Zahlen
 // und Uhrzeit im Gebietsschema der Sprache.
+
+/** Gestreute Menge in den USA (Update 2, lb/gal): „1,411 lb + 63.4 gal“ — Summen in kg/l, gespeichert metrisch */
+function rbMengeUS(kg: number, l: number): string | null {
+  const teile: string[] = [];
+  if (kg > 0) teile.push(`${zahlText(usStreuWert(kg, 'kg'), 1)} lb`);
+  if (l > 0) teile.push(`${zahlText(usStreuWert(l, 'l'), 1)} gal`);
+  return teile.length ? teile.join(' + ') : null;
+}
 
 /** Tausender- und Dezimalzeichen über Intl (wie die App); nichts Lesbares → wie Deutsch */
 function rbTrenner(): { tausender: string; komma: string } {
@@ -78,6 +87,7 @@ export function rueckblickTexteSetzen(): void {
     massnahmeKurz: { cleared: $t('wd.rueckblickDaten.geraeumt'), gritted: $t('wd.rueckblickDaten.gestreut'), cleared_gritted: $t('wd.rueckblickDaten.geraeumtGestreut'), checked_no_action: $t('wd.rueckblickDaten.kontrolliert') },
     ...rbTrenner(),
     km: (km) => (usMasse() ? `${zahlText(streckeWert(km), 1)} mi` : `${zahlText(km, 1)} km`),
+    menge: (kg, l) => (usMasse() ? rbMengeUS(kg, l) : rbMengeMetrisch(kg, l)),
     titel: (monat, wir) => (wir ? $t('wd.rueckblickDaten.euer', { monat }) : $t('wd.rueckblickDaten.dein', { monat })),
     vergleichGleich: (vormonat) => $t('wd.rueckblickDaten.genausoVieleEinsaetzeWie', { vormonat }),
     vergleichMehr: (zahl, vormonat) => $t('wd.rueckblickDaten.mehrAlsIm', { zahl, vormonat }),

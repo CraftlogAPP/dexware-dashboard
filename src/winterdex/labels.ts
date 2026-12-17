@@ -6,6 +6,7 @@ import { wetterQuelle, wetterQuelleHtml } from './wetterQuelle';
 import { streumittelName } from './streumittel';
 import { $t, $modulText } from '../i18n/index.ts';
 import { niederschlagZahl, schneeWert, usMasse, usTemp, windWert } from '../lib/masse.ts';
+import { streuMengeText } from './streuUS';
 import '../i18n/de/wd.ts';
 
 /**
@@ -46,7 +47,7 @@ export function weatherLabel(w: WeatherSnapshot | null | undefined): string {
 export function gritLabel(material: string | null, amount: string | null): string {
   if (!material) return '—';
   const name = streumittelName(material);
-  return amount ? `${name} (${amount})` : name;
+  return amount ? `${name} (${streuMengeText(amount)})` : name; // USA: lb/gal (gespeichert metrisch)
 }
 
 /**

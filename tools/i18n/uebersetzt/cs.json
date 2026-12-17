@@ -7324,6 +7324,10 @@
   "de": "WinterDex Einsatzliste {{periodLabel}}",
   "t": "WinterDex seznam zásahů {{periodLabel}}"
  },
+ "wd.pages.Operations.zBStreumenge": {
+  "de": "z. B. 20 kg",
+  "t": "např. 20 kg"
+ },
  "wd.pages.Operations.zeitpunkt": {
   "de": "Zeitpunkt",
   "t": "Čas"

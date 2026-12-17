@@ -7124,6 +7124,10 @@
   "de": "WinterDex Einsatzliste {{periodLabel}}",
   "t": "WinterDex Списък на обслужванията {{periodLabel}}"
  },
+ "wd.pages.Operations.zBStreumenge": {
+  "de": "z. B. 20 kg",
+  "t": "напр. 20 kg"
+ },
  "wd.pages.Operations.zeitpunkt": {
   "de": "Zeitpunkt",
   "t": "Дата и час"

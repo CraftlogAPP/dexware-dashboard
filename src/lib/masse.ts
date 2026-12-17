@@ -78,3 +78,24 @@ export function usMassstabAb(minM: number): { meter: number; text: string } {
   const [meter, text] = STUFEN.find(([m]) => m >= minM) ?? STUFEN[STUFEN.length - 1];
   return { meter, text };
 }
+
+// --- Streumengen (Update 2, lb/gal — Alex 17.12.2026: kompletter Umfang) ---------------------------------------------------
+// Gespeichert bleibt metrisch (kg, l, g/m² — grit_amount „4,536 kg“). In den USA zeigt die Anzeige lb, gal und lb/1000 ft²;
+// die Eingabe wird beim Speichern zurückgerechnet. Rundung: gespeichert auf 3 Nachkommastellen (Gramm/Milliliter genau),
+// angezeigt auf höchstens 2 — so kommt jede US-Eingabe mit bis zu 2 Nachkommastellen unverändert zurück
+// (10 lb → 4,536 kg → 10 lb; Beweis für alle Werte 0,01 … 10.000 in tests/streu-us.test.mjs).
+
+export type StreuMass = 'kg' | 'l' | 'g/m²';
+
+/** metrisch je US-Einheit, exakt: 1 lb = 0,45359237 kg · 1 US-Gallone = 3,785411784 l · 1 lb/1000 ft² = 453,59237 g / 92,90304 m² */
+export const STREU_FAKTOR_US: Readonly<Record<StreuMass, number>> = { kg: 0.45359237, l: 3.785411784, 'g/m²': 453.59237 / 92.90304 };
+/** Einheit in den USA */
+export const STREU_EINHEIT_US: Readonly<Record<StreuMass, string>> = { kg: 'lb', l: 'gal', 'g/m²': 'lb/1000 ft²' };
+
+/** metrisch → US (Anzeige), höchstens 2 Nachkommastellen */
+export const usStreuWert = (m: number, e: StreuMass): number => runde(m / STREU_FAKTOR_US[e], 2);
+/** US → metrisch (Speicher), 3 Nachkommastellen */
+export const metrischStreuWert = (us: number, e: StreuMass): number => runde(us * STREU_FAKTOR_US[e], 3);
+/** „22.05 lb“, „1,500 lb“, „2.5 gal“, „3 lb/1000 ft²“ — Zahl im Format des Gebiets (oder mit `zahl` der Kunden-Seite) */
+export const usStreu = (m: number, e: StreuMass, zahl: (x: number) => string = (x) => masseZahl(x, 2)): string =>
+  `${zahl(usStreuWert(m, e))} ${STREU_EINHEIT_US[e]}`;

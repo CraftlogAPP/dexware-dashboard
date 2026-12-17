@@ -42,7 +42,8 @@ import { STREUMITTEL, streumittelName } from './streumittel';
 import { istLeer, streuGesamt, streuHinweis, streuKurz, streuSummen } from './streumenge';
 import { sheetToCsv } from '../lib/csv';
 import { $t, $gebiet, $modulText } from '../i18n/index.ts';
-import { laengeWert } from '../lib/masse.ts';
+import { laengeWert, STREU_EINHEIT_US, usMasse, usStreuWert } from '../lib/masse.ts';
+import { streuMengeText } from './streuUS';
 import '../i18n/de/wd.ts';
 
 export const EXPORT_TZ = 'Europe/Berlin';
@@ -203,7 +204,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       ACTION_LABELS[op.action] ?? op.action,
       ...(mitAusf ? [ausfuehrungText(op.ausfuehrung) || null] : []),
       op.grit_material == null ? op.grit_material : streumittelName(op.grit_material),
-      op.grit_amount,
+      streuMengeText(op.grit_amount),
       op.performer_name,
       op.weather ? weatherLabel(op.weather) : null,
       gpsCell(op),
@@ -410,8 +411,8 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
           p?.address ?? null,
           p?.customer_name ?? null,
           streumittelName(s.material),
-          s.menge,
-          s.art === 'kg' ? 'kg' : s.art === 'l' ? $t('wd.exportLists.liter') : s.art === 'g/m²' ? 'g/m²' : null,
+          s.menge !== null && usMasse() && (s.art === 'kg' || s.art === 'l') ? usStreuWert(s.menge, s.art) : s.menge,
+          usMasse() && (s.art === 'kg' || s.art === 'l' || s.art === 'g/m²') ? STREU_EINHEIT_US[s.art] : s.art === 'kg' ? 'kg' : s.art === 'l' ? $t('wd.exportLists.liter') : s.art === 'g/m²' ? 'g/m²' : null,
           s.einsaetze,
           streuHinweis(s) || null,
         ];
@@ -563,7 +564,7 @@ export function runSheets(input: RunExportInput): XlsxSheet[] {
     r.missed_m == null ? null : Math.round(r.missed_m),
     ACTION_LABELS[r.action] ?? r.action,
     r.grit_material == null ? r.grit_material : streumittelName(r.grit_material),
-    r.grit_amount,
+    streuMengeText(r.grit_amount),
     r.performer_name,
     r.weather ? weatherLabel(r.weather) : null,
     runFlags(r),

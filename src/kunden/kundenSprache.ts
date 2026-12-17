@@ -19,6 +19,7 @@
 
 import { fmtDate, fmtDateTime, fmtTime } from '../lib/format';
 import { gritLabel, quelleFuer, weatherLabel } from '../winterdex/labels';
+import { streuMengeText } from '../winterdex/streuUS';
 import { NACHWEIS_TZ, nachweisZone, utcVersatzMin, zonenHinweis } from '../winterdex/nachweisZeit';
 import type { OperationAction, WeatherSnapshot } from '../winterdex/types';
 import { anbieterAus, ANBIETER_REIHE, nurOpenMeteo, type WetterAnbieter } from '../winterdex/wetterQuelle';
@@ -400,7 +401,7 @@ export function kundenFormat(sprache: Sprache, land: unknown, zone: string): Kun
       if (!material) return '—';
       const k = `streumittel.${material}`;
       const name = hatText(k) ? t(k) : material; // freie Eingabe: unverändert
-      return menge ? `${name} (${menge})` : name;
+      return menge ? `${name} (${streuMengeText(menge, imperial, (x) => zahl(x, 2))})` : name; // USA: lb/gal
     },
     wetter: (w) => {
       if (!w) return '—';

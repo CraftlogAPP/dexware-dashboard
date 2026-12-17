@@ -100,7 +100,7 @@ export function Felder({
                 autoComplete="off"
                 maxLength={8}
                 value={form.gritAmount}
-                placeholder="z. B. 120"
+                placeholder={$t('wd.aussendienst.Felder.zBMenge')}
                 aria-label={$t('wd.aussendienst.Felder.streumengeIn', { w: UNIT_LABEL[form.gritUnit] })}
                 onChange={(e) => set({ gritAmount: cleanAmount(e.target.value) })}
                 onBlur={() => set({ gritAmount: finishAmount(form.gritAmount) })}

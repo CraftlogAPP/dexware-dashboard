@@ -20,6 +20,7 @@ registrieren({
   'wd.aussendienst.Felder.massnahme': 'Maßnahme',
   'wd.aussendienst.Felder.streumittel': 'Streumittel',
   'wd.aussendienst.Felder.mengeOptional': 'Menge (optional)',
+  'wd.aussendienst.Felder.zBMenge': 'z. B. 120',
   'wd.aussendienst.Felder.streumengeIn': 'Streumenge in {{w}}',
   'wd.aussendienst.Felder.einheit': 'Einheit',
   'wd.aussendienst.Felder.beweisfotos': 'Beweisfotos',

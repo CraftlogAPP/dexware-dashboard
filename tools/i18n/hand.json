@@ -3342,6 +3342,161 @@
           "Kaufbedingungen von Paddle (Englisch) ↗"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/einsatz/amount.ts",
+      "grund": "Streumengen in den USA in lb, gal und lb/1000 ft² (Update 2, lb/gal — Alex 17.12.2026: kompletter Umfang): nur wenn usMasse() (amerikanisches Englisch, nie Deutsch); gespeichert bleibt metrisch, Eingaben werden beim Speichern zurückgerechnet (streuUS.ts, masse.ts)",
+      "test": "tests/streu-us.test.mjs",
+      "ersetzen": [
+        [
+          "import { STREUMITTEL } from '../streumittel';\n",
+          "import { STREUMITTEL } from '../streumittel';\nimport { usMasse } from '../../lib/masse.ts';\nimport { streuMengeSpeichern, usBetragSaeubern, usEinheitText } from '../streuUS';\n"
+        ],
+        [
+          "export function cleanAmount(input: string): string {\n",
+          "export function cleanAmount(input: string): string {\n  if (usMasse()) return usBetragSaeubern(input); // USA: Dezimalpunkt, höchstens 2 Stellen (lb/gal, streuUS.ts)\n"
+        ],
+        [
+          "export function finishAmount(a: string): string {\n",
+          "export function finishAmount(a: string): string {\n  if (usMasse()) return a.replace(/\\.$/, ''); // USA: Dezimalpunkt bleibt\n"
+        ],
+        [
+          "    grit_amount: grit && amount ? `${amount} ${v.gritUnit}` : null,\n",
+          "    // USA: Eingabe in lb/gal/lb/1000 ft² → metrisch gespeichert („10“ lb → „4,536 kg“); sonst genau wie bisher\n    grit_amount: grit && amount ? streuMengeSpeichern(amount, v.gritUnit) : null,\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/labels.ts",
+      "grund": "Streumengen in den USA in lb, gal und lb/1000 ft² (Update 2, lb/gal — Alex 17.12.2026: kompletter Umfang): nur wenn usMasse() (amerikanisches Englisch, nie Deutsch); gespeichert bleibt metrisch, Eingaben werden beim Speichern zurückgerechnet (streuUS.ts, masse.ts)",
+      "test": "tests/streu-us.test.mjs",
+      "ersetzen": [
+        [
+          "import { niederschlagZahl, schneeWert, usMasse, usTemp, windWert } from '../lib/masse.ts';\n",
+          "import { niederschlagZahl, schneeWert, usMasse, usTemp, windWert } from '../lib/masse.ts';\nimport { streuMengeText } from './streuUS';\n"
+        ],
+        [
+          "  return amount ? `${name} (${amount})` : name;\n",
+          "  return amount ? `${name} (${streuMengeText(amount)})` : name; // USA: lb/gal (gespeichert metrisch)\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/streumenge.ts",
+      "grund": "Streumengen in den USA in lb, gal und lb/1000 ft² (Update 2, lb/gal — Alex 17.12.2026: kompletter Umfang): nur wenn usMasse() (amerikanisches Englisch, nie Deutsch); gespeichert bleibt metrisch, Eingaben werden beim Speichern zurückgerechnet (streuUS.ts, masse.ts)",
+      "test": "tests/streu-us.test.mjs",
+      "ersetzen": [
+        [
+          "\nexport type StreuEinheit = 'kg' | 'l' | 'g/m²';\n",
+          "\nimport { usMasse, usStreu, usStreuWert } from '../lib/masse.ts';\n\nexport type StreuEinheit = 'kg' | 'l' | 'g/m²';\n"
+        ],
+        [
+          "export function streuHinweis(s: StreuSumme): string {\n",
+          "export function streuHinweis(s: StreuSumme): string {\n  // USA: Spanne in lb/1000 ft² (die Einheit im Text trägt die en-US-Überlagerung)\n  if (s.art === 'g/m²' && usMasse()) s = { ...s, von: s.von === null ? null : usStreuWert(s.von, 'g/m²'), bis: s.bis === null ? null : usStreuWert(s.bis, 'g/m²') };\n"
+        ],
+        [
+          "    const m = `${zahlDe(s.menge ?? 0)} ${s.art === 'l' ? ",
+          "    const m = usMasse() ? usStreu(s.menge ?? 0, s.art) : `${zahlDe(s.menge ?? 0)} ${s.art === 'l' ? "
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/exportLists.ts",
+      "grund": "Streumengen in den USA in lb, gal und lb/1000 ft² (Update 2, lb/gal — Alex 17.12.2026: kompletter Umfang): nur wenn usMasse() (amerikanisches Englisch, nie Deutsch); gespeichert bleibt metrisch, Eingaben werden beim Speichern zurückgerechnet (streuUS.ts, masse.ts)",
+      "test": "tests/streu-us.test.mjs",
+      "ersetzen": [
+        [
+          "import { laengeWert } from '../lib/masse.ts';\n",
+          "import { laengeWert, STREU_EINHEIT_US, usMasse, usStreuWert } from '../lib/masse.ts';\nimport { streuMengeText } from './streuUS';\n"
+        ],
+        [
+          "      op.grit_amount,\n",
+          "      streuMengeText(op.grit_amount),\n"
+        ],
+        [
+          "    r.grit_amount,\n",
+          "    streuMengeText(r.grit_amount),\n"
+        ],
+        [
+          "          s.menge,\n",
+          "          s.menge !== null && usMasse() && (s.art === 'kg' || s.art === 'l') ? usStreuWert(s.menge, s.art) : s.menge,\n"
+        ],
+        [
+          "          s.art === 'kg' ? 'kg' : s.art === 'l' ? ",
+          "          usMasse() && (s.art === 'kg' || s.art === 'l' || s.art === 'g/m²') ? STREU_EINHEIT_US[s.art] : s.art === 'kg' ? 'kg' : s.art === 'l' ? "
+        ]
+      ]
+    },
+    {
+      "datei": "src/kunden/kundenSprache.ts",
+      "grund": "Streumengen in den USA in lb, gal und lb/1000 ft² (Update 2, lb/gal — Alex 17.12.2026: kompletter Umfang): nur wenn usMasse() (amerikanisches Englisch, nie Deutsch); gespeichert bleibt metrisch, Eingaben werden beim Speichern zurückgerechnet (streuUS.ts, masse.ts)",
+      "test": "tests/streu-us.test.mjs",
+      "ersetzen": [
+        [
+          "import { gritLabel, quelleFuer, weatherLabel } from '../winterdex/labels';\n",
+          "import { gritLabel, quelleFuer, weatherLabel } from '../winterdex/labels';\nimport { streuMengeText } from '../winterdex/streuUS';\n"
+        ],
+        [
+          "      return menge ? `${name} (${menge})` : name;\n",
+          "      return menge ? `${name} (${streuMengeText(menge, imperial, (x) => zahl(x, 2))})` : name; // USA: lb/gal\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/rueckblickDaten.ts",
+      "grund": "Streumengen in den USA in lb, gal und lb/1000 ft² (Update 2, lb/gal — Alex 17.12.2026: kompletter Umfang): nur wenn usMasse() (amerikanisches Englisch, nie Deutsch); gespeichert bleibt metrisch, Eingaben werden beim Speichern zurückgerechnet (streuUS.ts, masse.ts)",
+      "test": "tests/streu-us.test.mjs",
+      "ersetzen": [
+        [
+          "    km: (km) => (usMasse() ? `${zahlText(streckeWert(km), 1)} mi` : `${zahlText(km, 1)} km`),\n",
+          "    km: (km) => (usMasse() ? `${zahlText(streckeWert(km), 1)} mi` : `${zahlText(km, 1)} km`),\n    menge: (kg, l) => (usMasse() ? rbMengeUS(kg, l) : rbMengeMetrisch(kg, l)),\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Operations.tsx",
+      "grund": "Streumengen in den USA in lb, gal und lb/1000 ft² (Update 2, lb/gal — Alex 17.12.2026: kompletter Umfang): nur wenn usMasse() (amerikanisches Englisch, nie Deutsch); gespeichert bleibt metrisch, Eingaben werden beim Speichern zurückgerechnet (streuUS.ts, masse.ts)",
+      "test": "tests/streu-us.test.mjs",
+      "ersetzen": [
+        [
+          "import { gritLabel, propertyNameMap, quelleFuer, weatherLabel } from '../labels';\n",
+          "import { gritLabel, propertyNameMap, quelleFuer, weatherLabel } from '../labels';\nimport { streuFreitextSpeichern } from '../streuUS';\n"
+        ],
+        [
+          "        grit_amount: orNull(v.grit_amount),\n",
+          "        grit_amount: streuFreitextSpeichern(orNull(v.grit_amount)), // USA: „20 lb“ → metrisch gespeichert (streuUS.ts)\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/rueckblickDaten.ts",
+      "grund": "Streumengen in den USA in lb, gal und lb/1000 ft² (Update 2, lb/gal — Alex 17.12.2026: kompletter Umfang): nur wenn usMasse() (amerikanisches Englisch, nie Deutsch); gespeichert bleibt metrisch, Eingaben werden beim Speichern zurückgerechnet (streuUS.ts, masse.ts)",
+      "test": "tests/streu-us.test.mjs",
+      "ersetzen": [
+        [
+          "  setzeMonatsRueckblickTexte,\n  zahlText,\n} from './monatsRueckblick';\n",
+          "  rbMengeMetrisch,\n  setzeMonatsRueckblickTexte,\n  zahlText,\n} from './monatsRueckblick';\n"
+        ],
+        [
+          "import { streckeWert, usMasse } from '../lib/masse.ts';\n",
+          "import { streckeWert, usMasse, usStreuWert } from '../lib/masse.ts';\n"
+        ],
+        [
+          "/** Tausender- und Dezimalzeichen über Intl (wie die App); nichts Lesbares → wie Deutsch */\n",
+          "/** Gestreute Menge in den USA (Update 2, lb/gal): „1,411 lb + 63.4 gal“ — Summen in kg/l, gespeichert metrisch */\nfunction rbMengeUS(kg: number, l: number): string | null {\n  const teile: string[] = [];\n  if (kg > 0) teile.push(`${zahlText(usStreuWert(kg, 'kg'), 1)} lb`);\n  if (l > 0) teile.push(`${zahlText(usStreuWert(l, 'l'), 1)} gal`);\n  return teile.length ? teile.join(' + ') : null;\n}\n\n/** Tausender- und Dezimalzeichen über Intl (wie die App); nichts Lesbares → wie Deutsch */\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/einsatz/amount.ts",
+      "grund": "Streumengen in den USA in lb, gal und lb/1000 ft² (Update 2, lb/gal — Alex 17.12.2026: kompletter Umfang): nur wenn usMasse() (amerikanisches Englisch, nie Deutsch); gespeichert bleibt metrisch, Eingaben werden beim Speichern zurückgerechnet (streuUS.ts, masse.ts)",
+      "test": "tests/streu-us.test.mjs",
+      "ersetzen": [
+        [
+          "export const UNIT_LABEL: Record<GritUnit, string> = { kg: 'kg', 'g/m²': 'g/m²', l: 'Liter' };\n",
+          "/** Beschriftung der Einheit; in den USA lb, lb/1000 ft², gal (gespeichert bleibt kg, g/m², l — streuUS.ts) */\nexport const UNIT_LABEL: Record<GritUnit, string> = {\n  get kg() {\n    return usEinheitText('kg') ?? 'kg';\n  },\n  get 'g/m²'() {\n    return usEinheitText('g/m²') ?? 'g/m²';\n  },\n  l: usEinheitText('l') ?? 'Liter',\n};\n"
+        ]
+      ]
     }
   ]
 }

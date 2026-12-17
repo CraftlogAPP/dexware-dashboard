@@ -462,9 +462,9 @@ console.log('\n[Rueckblick] Monatsrückblick-Bild: App-Kopie mit Text-Tabelle; B
   const MR = await web('src/winterdex/monatsRueckblick.ts');
   const RD = await web('src/winterdex/rueckblickDaten.ts');
   // Kopie = App-Stand 89b564f (Fingerabdruck); mit der App daneben auch byte-gleich
-  const RB_SHA = 'c1db74b3fb5b936d16f6c0deaee4f788f598c2653c5fa53aa4a7b4e4e48a7ca3';
+  const RB_SHA = '1738c37691b1f2331b9f59de23f09a31d5720e6eb122fe9f8aa029c4283d53c5'; // App 01ce634: Mengen-Haken für lb/gal
   const kopie = lies('src/winterdex/monatsRueckblick.ts');
-  check('Kopie = Stand der App-Quelle (Fingerabdruck, App feat/international 89b564f)', createHash('sha256').update(kopie).digest('hex') === RB_SHA, createHash('sha256').update(kopie).digest('hex'));
+  check('Kopie = Stand der App-Quelle (Fingerabdruck, App feat/intl-update2-app 01ce634)', createHash('sha256').update(kopie).digest('hex') === RB_SHA, createHash('sha256').update(kopie).digest('hex'));
   const mobil = process.env.WINTERDEX_MOBILE ?? [path.join(W, '../../../WinterDex-wt-intl/mobile')].find((p) => existsSync(path.join(p, 'src/lib/monatsRueckblick.ts')));
   if (mobil && existsSync(path.join(mobil, 'src/lib/monatsRueckblick.ts'))) check('… byte-gleich mit der App (WINTERDEX_MOBILE)', readFileSync(path.join(mobil, 'src/lib/monatsRueckblick.ts'), 'utf8').replace(/\r\n/g, '\n') === kopie);
   else console.log('  (Abgleich mit der App übersprungen — WINTERDEX_MOBILE setzen)');
@@ -729,7 +729,8 @@ console.log('\n[Streumittel] Streumittel in der Sprache, die gerade gilt (Update
   const usSatz = K.mitRegion('US', () => MR.rueckblickSatz(rs));
   delete globalThis.__dexwareEnUS;
   auf('de');
-  check('Englisch: „Grit (2 kg)“, US-Betrieb: „Sand (2 kg)“ und Rückblick „mostly sand“', gb === 'Grit (2 kg)' && us === 'Sand (2 kg)' && /mostly sand/.test(usSatz), [gb, us, usSatz]);
+  // Menge im US-Betrieb in lb (Update 2, lb/gal — gespeichert bleibt „2 kg“; tests/streu-us.test.mjs)
+  check('Englisch: „Grit (2 kg)“, US-Betrieb: „Sand (4.41 lb)“ und Rückblick „mostly sand“', gb === 'Grit (2 kg)' && us === 'Sand (4.41 lb)' && /mostly sand/.test(usSatz), [gb, us, usSatz]);
   // Namen gleich der App (typen.streumittel.*), wenn die App daneben liegt
   const app = process.env.WINTERDEX_MOBILE;
   if (app && existsSync(path.join(app, 'src/i18n/en/typen.ts'))) {

@@ -7113,6 +7113,10 @@
   "de": "WinterDex Einsatzliste {{periodLabel}}",
   "t": "WinterDex Elenco interventi {{periodLabel}}"
  },
+ "wd.pages.Operations.zBStreumenge": {
+  "de": "z. B. 20 kg",
+  "t": "es. 20 kg"
+ },
  "wd.pages.Operations.zeitpunkt": {
   "de": "Zeitpunkt",
   "t": "Data e ora"

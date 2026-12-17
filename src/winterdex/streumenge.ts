@@ -12,6 +12,8 @@
 import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
+import { usMasse, usStreu, usStreuWert } from '../lib/masse.ts';
+
 export type StreuEinheit = 'kg' | 'l' | 'g/m²';
 
 export interface Streumenge {
@@ -193,6 +195,8 @@ const zahlDe = (n: number) => n.toLocaleString($gebiet('de-DE'), { maximumFracti
 
 /** Hinweis-Text einer Zeile (leer bei kg/l) */
 export function streuHinweis(s: StreuSumme): string {
+  // USA: Spanne in lb/1000 ft² (die Einheit im Text trägt die en-US-Überlagerung)
+  if (s.art === 'g/m²' && usMasse()) s = { ...s, von: s.von === null ? null : usStreuWert(s.von, 'g/m²'), bis: s.bis === null ? null : usStreuWert(s.bis, 'g/m²') };
   if (s.art === 'g/m²')
     return $t('wd.streumenge.angabeJeMNicht', { w: s.von === s.bis ? `${zahlDe(s.von ?? 0)}` : `${zahlDe(s.von ?? 0)}–${zahlDe(s.bis ?? 0)}` });
   if (s.art === 'unlesbar') {
@@ -207,7 +211,7 @@ export function streuHinweis(s: StreuSumme): string {
 export function streuKurz(s: StreuSumme): string {
   if (s.art === 'kg' || s.art === 'l') {
     // Satz je Sprache: Vorwort und Fall des Zählworts hängen an der Sprache („in 42 Einsätzen“, „w 42 zleceniach“, „při 1 zásahu“)
-    const m = `${zahlDe(s.menge ?? 0)} ${s.art === 'l' ? $t('wd.streumenge.liter') : 'kg'}`;
+    const m = usMasse() ? usStreu(s.menge ?? 0, s.art) : `${zahlDe(s.menge ?? 0)} ${s.art === 'l' ? $t('wd.streumenge.liter') : 'kg'}`;
     return s.einsaetze === 1 ? $t('wd.streumenge.mengeInEinem', { m }) : $t('wd.streumenge.mengeInEinsaetzen', { m, n: s.einsaetze, '#': s.einsaetze });
   }
   return `${streuHinweis(s)} – ${s.einsaetze} ${s.einsaetze === 1 ? $t('wd.streumenge.einsatz') : $t('wd.streumenge.einsaetze', { '#': s.einsaetze })}`;
