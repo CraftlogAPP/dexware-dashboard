@@ -65,6 +65,16 @@
       "app": "Drives",
       "hier": "Routes",
       "grund": "Abschnitt im Winterdienst-Plan mit den Strecken-VORLAGEN (Spalte „Route“): die App nennt die Vorlage „route“; „Drives“ ist dort der Name des Reiters „Fahrten“ (meldungen.box.ortStrecken = app.tab.fahrten). fr/fi/pl/sv des Dashboards sagen hier ebenfalls „Strecken“ (Parcours/Reitit/Trasy/Sträckor)"
+    },
+    "wd.streumenge.liter": {
+      "app": "Litres",
+      "hier": "l",
+      "grund": "Einheit hinter der Zahl in der Excel-Zeile „Streumittel gesamt“ („1,250.5 l in 42 jobs“) — Zeichen wie „kg“ davor, ohne Mehrzahl-Frage (1 litre/2 litres); in allen anderen Sprachen ebenso „l“"
+    },
+    "wd.streumenge.einsatz": {
+      "app": "Job",
+      "hier": "job",
+      "grund": "Zählwort mitten im Satz hinter der Zahl („– 1 job“), nicht als Überschrift"
     }
   }
 }

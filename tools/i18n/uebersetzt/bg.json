@@ -9615,13 +9615,24 @@
   "de": "Angabe je m² – nicht summiert ({{w}} g/m²)",
   "t": "Данни на m² – не се сумират ({{w}} g/m²)"
  },
- "wd.streumenge.einsaetzen": {
-  "de": "Einsätzen",
-  "t": "обслужвания"
- },
  "wd.streumenge.einsatz": {
   "de": "Einsatz",
   "t": "обслужване",
+  "vorrang": true
+ },
+ "wd.streumenge.liter": {
+  "de": "Liter",
+  "t": "l",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinem": {
+  "de": "{{m}} in 1 Einsatz",
+  "t": "{{m}} при 1 обслужване",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} при {{n}} обслужвания",
   "vorrang": true
  },
  "wd.streumenge.mengeNichtLesbarNicht": {

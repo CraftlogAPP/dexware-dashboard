@@ -9592,13 +9592,24 @@
   "de": "Angabe je m² – nicht summiert ({{w}} g/m²)",
   "t": "Angitt per m² – ikke summert ({{w}} g/m²)"
  },
- "wd.streumenge.einsaetzen": {
-  "de": "Einsätzen",
-  "t": "oppdrag"
- },
  "wd.streumenge.einsatz": {
   "de": "Einsatz",
   "t": "oppdrag",
+  "vorrang": true
+ },
+ "wd.streumenge.liter": {
+  "de": "Liter",
+  "t": "l",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinem": {
+  "de": "{{m}} in 1 Einsatz",
+  "t": "{{m}} på 1 oppdrag",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} på {{n}} oppdrag",
   "vorrang": true
  },
  "wd.streumenge.mengeNichtLesbarNicht": {

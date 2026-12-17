@@ -715,6 +715,30 @@ console.log('\n[Streumittel] Streumittel in der Sprache, die gerade gilt (Update
       && (q('src/winterdex/exportLists.ts').match(/streumittelName\(/g) ?? []).length === 4
       && (q('src/winterdex/rueckblickDaten.ts').match(/mittelText\(mittel\)/g) ?? []).length === 3
       && !/\{m\}\s*<\/button>/.test(q('src/winterdex/aussendienst/Felder.tsx') + q('src/winterdex/pages/EinsatzErfassen.tsx')));
+  // Excel „Streumittel gesamt“: Kurztext als Satz je Sprache (vorher fest deutsches „in“, Liter/Job groß im Satz)
+  const MG = await web('src/winterdex/streumenge.ts');
+  const su = (art, menge, einsaetze) => ({ propertyId: 'p', material: 'Salz', art, menge, einsaetze, von: null, bis: null, texte: [] });
+  auf('de');
+  const alt = (s) => `${s.menge.toLocaleString('de-DE', { maximumFractionDigits: 2 })} ${s.art === 'l' ? 'Liter' : 'kg'} in ${s.einsaetze} ${s.einsaetze === 1 ? 'Einsatz' : 'Einsätzen'}`;
+  const abwDe = [];
+  for (const art of ['kg', 'l']) for (const n of [1, 2, 3, 5, 11, 21, 22, 42, 101, 1000]) for (const m of [0, 1, 2.5, 1250.5, 12345.67]) {
+    const s = su(art, m, n);
+    if (MG.streuKurz(s) !== alt(s)) abwDe.push(`${MG.streuKurz(s)} ≠ ${alt(s)}`);
+  }
+  check('Deutsch: Kurztext Zeichen für Zeichen wie vorher (kg/Liter, 1–1000 Einsätze, 100 Fälle)', abwDe.length === 0
+    && MG.streuKurz(su('kg', 1250.5, 42)) === '1.250,5 kg in 42 Einsätzen' && MG.streuKurz(su('l', 3, 1)) === '3 Liter in 1 Einsatz', abwDe.slice(0, 3));
+  const kurz = (s) => { auf(s); const r = [MG.streuKurz(su('kg', 1250.5, 42)), MG.streuKurz(su('l', 3, 1)), MG.streuKurz(su('kg', 7, 2)), MG.streuKurz(su('kg', 7, 5)), MG.streuKurz(su('kg', 7, 25))]; auf('de'); return r; };
+  const en = kurz('en');
+  check('en: „1,250.5 kg in 42 jobs“, „3 l in 1 job“', en[0] === '1,250.5 kg in 42 jobs' && en[1] === '3 l in 1 job' && en[2] === '7 kg in 2 jobs', en);
+  const pl = kurz('pl'); const cs = kurz('cs'); const ro = kurz('ro'); const fr = kurz('fr');
+  check('pl/cs/ro/fr: Vorwort und Fall der Sprache (w 1 zleceniu, při 1 zásahu, în 25 de intervenții, en 2 interventions)',
+    pl[1] === '3 l w 1 zleceniu' && pl[2] === '7 kg w 2 zleceniach' && pl[3] === '7 kg w 5 zleceniach'
+      && cs[1] === '3 l při 1 zásahu' && cs[2] === '7 kg při 2 zásazích'
+      && ro[1] === '3 l în 1 intervenție' && ro[3] === '7 kg în 5 intervenții' && ro[4] === '7 kg în 25 de intervenții'
+      && fr[1] === '3 l en 1 intervention' && fr[2] === '7 kg en 2 interventions', { pl, cs, ro, fr });
+  const deutschRest = [];
+  for (const s of SPRACHEN) for (const x of kurz(s)) if (/Liter|Einsatz|Einsätze|Litres| in \d.*Einsätzen|\{\{/.test(x) || (!['en', 'it'].includes(s) && / in \d/.test(x))) deutschRest.push(`${s}: ${x}`);
+  check(`13 Sprachen: kein deutsches „in“/„Liter“/„Einsätzen“, keine offenen Platzhalter`, deutschRest.length === 0, deutschRest);
   delete globalThis.__dexwareWb;
 }
 

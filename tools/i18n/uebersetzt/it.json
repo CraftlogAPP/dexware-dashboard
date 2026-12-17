@@ -9607,13 +9607,24 @@
   "de": "Angabe je m² – nicht summiert ({{w}} g/m²)",
   "t": "Indicazione per m² – non sommata ({{w}} g/m²)"
  },
- "wd.streumenge.einsaetzen": {
-  "de": "Einsätzen",
-  "t": "interventi"
- },
  "wd.streumenge.einsatz": {
   "de": "Einsatz",
   "t": "intervento",
+  "vorrang": true
+ },
+ "wd.streumenge.liter": {
+  "de": "Liter",
+  "t": "l",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinem": {
+  "de": "{{m}} in 1 Einsatz",
+  "t": "{{m}} in 1 intervento",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} in {{n}} interventi",
   "vorrang": true
  },
  "wd.streumenge.mengeNichtLesbarNicht": {

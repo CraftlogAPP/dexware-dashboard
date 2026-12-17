@@ -1528,8 +1528,9 @@ registrieren({
   'wd.streumenge.ohneMengenangabe': 'ohne Mengenangabe',
   'wd.streumenge.liter': 'Liter',
   'wd.streumenge.einsatz': 'Einsatz',
-  'wd.streumenge.einsaetzen': 'Einsätzen',
   'wd.streumenge.einsaetze': 'Einsätze',
+  'wd.streumenge.mengeInEinem': '{{m}} in 1 Einsatz',
+  'wd.streumenge.mengeInEinsaetzen': '{{m}} in {{n}} Einsätzen',
   // src/winterdex/streumittel.ts
   'wd.streumittel.streumittelAusblendenKommtMit': 'Streumittel ausblenden kommt mit dem nächsten Server-Update. Bis dahin stehen beim Erfassen alle Streumittel zur Auswahl.',
   'wd.streumittel.nurInhaberOderVerwalter': 'Nur Inhaber oder Verwalter können die Streumittel ändern.',

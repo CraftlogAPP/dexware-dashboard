@@ -9683,10 +9683,6 @@
   "t": "käyntiä",
   "vorrang": true
  },
- "wd.streumenge.einsaetzen": {
-  "de": "Einsätzen",
-  "t": "käynnillä"
- },
  "wd.streumenge.einsatz": {
   "de": "Einsatz",
   "t": "käynti",
@@ -9695,6 +9691,16 @@
  "wd.streumenge.liter": {
   "de": "Liter",
   "t": "l",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinem": {
+  "de": "{{m}} in 1 Einsatz",
+  "t": "{{m}} 1 käynnillä",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} {{n}} käynnillä",
   "vorrang": true
  },
  "wd.streumenge.mengeNichtLesbarNicht": {

@@ -9916,17 +9916,29 @@
   "t": "intervention",
   "vorrang": true
  },
- "wd.streumenge.einsaetzen": {
-  "de": "Einsätzen",
-  "t": "interventions"
- },
- "wd.streumenge.einsaetzen#one": {
-  "de": "Einsätzen",
-  "t": "intervention"
- },
  "wd.streumenge.einsatz": {
   "de": "Einsatz",
   "t": "intervention",
+  "vorrang": true
+ },
+ "wd.streumenge.liter": {
+  "de": "Liter",
+  "t": "l",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinem": {
+  "de": "{{m}} in 1 Einsatz",
+  "t": "{{m}} en 1 intervention",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} en {{n}} interventions",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen#one": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} en {{n}} intervention",
   "vorrang": true
  },
  "wd.streumenge.mengeNichtLesbarNicht": {

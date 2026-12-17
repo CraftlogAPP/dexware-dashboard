@@ -9918,17 +9918,29 @@
   "t": "intervenții",
   "vorrang": true
  },
- "wd.streumenge.einsaetzen": {
-  "de": "Einsätzen",
-  "t": "de intervenții"
- },
- "wd.streumenge.einsaetzen#few": {
-  "de": "Einsätzen",
-  "t": "intervenții"
- },
  "wd.streumenge.einsatz": {
   "de": "Einsatz",
   "t": "intervenție",
+  "vorrang": true
+ },
+ "wd.streumenge.liter": {
+  "de": "Liter",
+  "t": "l",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinem": {
+  "de": "{{m}} in 1 Einsatz",
+  "t": "{{m}} în 1 intervenție",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} în {{n}} de intervenții",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen#few": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} în {{n}} intervenții",
   "vorrang": true
  },
  "wd.streumenge.mengeNichtLesbarNicht": {

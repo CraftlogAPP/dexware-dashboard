@@ -10197,21 +10197,34 @@
   "de": "Einsätze",
   "t": "zleceń"
  },
- "wd.streumenge.einsaetzen": {
-  "de": "Einsätzen",
-  "t": "zleceniach"
- },
- "wd.streumenge.einsaetzen#few": {
-  "de": "Einsätzen",
-  "t": "zleceniach"
- },
- "wd.streumenge.einsaetzen#many": {
-  "de": "Einsätzen",
-  "t": "zleceniach"
- },
  "wd.streumenge.einsatz": {
   "de": "Einsatz",
   "t": "zlecenie",
+  "vorrang": true
+ },
+ "wd.streumenge.liter": {
+  "de": "Liter",
+  "t": "l",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinem": {
+  "de": "{{m}} in 1 Einsatz",
+  "t": "{{m}} w 1 zleceniu",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} w {{n}} zleceniach",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen#few": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} w {{n}} zleceniach",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen#many": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} w {{n}} zleceniach",
   "vorrang": true
  },
  "wd.streumenge.mengeNichtLesbarNicht": {

@@ -9600,13 +9600,24 @@
   "de": "Angabe je m² – nicht summiert ({{w}} g/m²)",
   "t": "Uppgift per m² – inte summerad ({{w}} g/m²)"
  },
- "wd.streumenge.einsaetzen": {
-  "de": "Einsätzen",
-  "t": "insatser"
- },
  "wd.streumenge.einsatz": {
   "de": "Einsatz",
   "t": "insats",
+  "vorrang": true
+ },
+ "wd.streumenge.liter": {
+  "de": "Liter",
+  "t": "l",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinem": {
+  "de": "{{m}} in 1 Einsatz",
+  "t": "{{m}} på 1 insats",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} på {{n}} insatser",
   "vorrang": true
  },
  "wd.streumenge.mengeNichtLesbarNicht": {

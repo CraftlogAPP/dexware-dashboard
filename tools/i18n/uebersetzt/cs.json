@@ -9970,17 +9970,29 @@
   "t": "zásahy",
   "vorrang": true
  },
- "wd.streumenge.einsaetzen": {
-  "de": "Einsätzen",
-  "t": "zásazích"
- },
- "wd.streumenge.einsaetzen#few": {
-  "de": "Einsätzen",
-  "t": "zásazích"
- },
  "wd.streumenge.einsatz": {
   "de": "Einsatz",
   "t": "zásah",
+  "vorrang": true
+ },
+ "wd.streumenge.liter": {
+  "de": "Liter",
+  "t": "l",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinem": {
+  "de": "{{m}} in 1 Einsatz",
+  "t": "{{m}} při 1 zásahu",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} při {{n}} zásazích",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen#few": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} při {{n}} zásazích",
   "vorrang": true
  },
  "wd.streumenge.mengeNichtLesbarNicht": {

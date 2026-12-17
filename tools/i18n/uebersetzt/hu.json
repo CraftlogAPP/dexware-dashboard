@@ -9689,10 +9689,6 @@
   "t": "munka",
   "vorrang": true
  },
- "wd.streumenge.einsaetzen": {
-  "de": "Einsätzen",
-  "t": "munkában"
- },
  "wd.streumenge.einsatz": {
   "de": "Einsatz",
   "t": "munka",
@@ -9700,7 +9696,17 @@
  },
  "wd.streumenge.liter": {
   "de": "Liter",
-  "t": "liter",
+  "t": "l",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinem": {
+  "de": "{{m}} in 1 Einsatz",
+  "t": "{{m}} 1 munka során",
+  "vorrang": true
+ },
+ "wd.streumenge.mengeInEinsaetzen": {
+  "de": "{{m}} in {{n}} Einsätzen",
+  "t": "{{m}} {{n}} munka során",
   "vorrang": true
  },
  "wd.streumenge.mengeNichtLesbarNicht": {

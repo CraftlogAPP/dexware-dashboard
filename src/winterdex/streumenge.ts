@@ -205,7 +205,10 @@ export function streuHinweis(s: StreuSumme): string {
 
 /** Kurztext fürs Info-Blatt, z. B. „1.250,5 kg in 42 Einsätzen“ */
 export function streuKurz(s: StreuSumme): string {
-  if (s.art === 'kg' || s.art === 'l')
-    return `${zahlDe(s.menge ?? 0)} ${s.art === 'l' ? $t('wd.streumenge.liter') : 'kg'} in ${s.einsaetze} ${s.einsaetze === 1 ? $t('wd.streumenge.einsatz') : $t('wd.streumenge.einsaetzen', { '#': s.einsaetze })}`;
+  if (s.art === 'kg' || s.art === 'l') {
+    // Satz je Sprache: Vorwort und Fall des Zählworts hängen an der Sprache („in 42 Einsätzen“, „w 42 zleceniach“, „při 1 zásahu“)
+    const m = `${zahlDe(s.menge ?? 0)} ${s.art === 'l' ? $t('wd.streumenge.liter') : 'kg'}`;
+    return s.einsaetze === 1 ? $t('wd.streumenge.mengeInEinem', { m }) : $t('wd.streumenge.mengeInEinsaetzen', { m, n: s.einsaetze, '#': s.einsaetze });
+  }
   return `${streuHinweis(s)} – ${s.einsaetze} ${s.einsaetze === 1 ? $t('wd.streumenge.einsatz') : $t('wd.streumenge.einsaetze', { '#': s.einsaetze })}`;
 }

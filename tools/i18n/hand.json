@@ -2612,6 +2612,17 @@
           "const KOPF_LAND = 'wd-kopf-land';\n\n/** Zuletzt gemeldetes Land des Betriebs (nur für die Kopfzeile, solange der Betrieb lädt) */\nfunction gemerktesKopfLand(): string | null {\n  try {\n    const l = localStorage.getItem(KOPF_LAND);\n    return l && /^[A-Z]{2}$/.test(l) ? l : null;\n  } catch {\n    return null;\n  }\n}\n\nfunction KopfLand({ melden }: { melden: (land: string | null) => void }) {\n  const { data, loading } = useOrg();\n  const land = data?.org.land ?? null;\n  useEffect(() => {\n    // solange der Betrieb lädt, bleibt das gemerkte Land stehen\n    if (loading) return;\n    melden(land);\n    try {\n      if (land && /^[A-Z]{2}$/.test(land)) localStorage.setItem(KOPF_LAND, land);\n    } catch {\n      // ohne Speicher: nur ohne Merken\n    }\n  }, [land, loading, melden]);\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/streumenge.ts",
+      "grund": "Update 2: Kurztext „1.250,5 kg in 42 Einsätzen“ (Excel „Streumittel gesamt“) als Satz je Sprache — Vorwort und Fall des Zählworts hängen an der Sprache („w 42 zleceniach“, „při 1 zásahu“), vorher fest deutsches „in“; Deutsch für jede Zahl Zeichen für Zeichen gleich (Test)",
+      "test": "tests/i18n-hand.test.mjs [Streumittel]",
+      "ersetzen": [
+        [
+          "  if (s.art === 'kg' || s.art === 'l')\n    return `${zahlDe(s.menge ?? 0)} ${s.art === 'l' ? 'Liter' : 'kg'} in ${s.einsaetze} ${s.einsaetze === 1 ? 'Einsatz' : 'Einsätzen'}`;\n",
+          "  if (s.art === 'kg' || s.art === 'l') {\n    // Satz je Sprache: Vorwort und Fall des Zählworts hängen an der Sprache („in 42 Einsätzen“, „w 42 zleceniach“, „při 1 zásahu“)\n    const m = `${zahlDe(s.menge ?? 0)} ${s.art === 'l' ? 'Liter' : 'kg'}`;\n    return s.einsaetze === 1 ? `${m} in 1 Einsatz` : `${m} in ${s.einsaetze} Einsätzen`;\n  }\n"
+        ]
+      ]
     }
   ]
 }
