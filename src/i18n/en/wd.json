@@ -786,7 +786,7 @@
  "wd.heuteNachtDaten.datenquellenGeosphereAustriaUnd": "Data sources: GeoSphere Austria and Open-Meteo.com",
  "wd.heuteNachtDaten.vorhersage": "Forecast, {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "no guarantee",
- "wd.heuteNachtDaten.fuerDeutschland": "for Germany",
+ "wd.heuteNachtDaten.amtlicheWarnungenDesDeutschen": "Official warnings from the Deutscher Wetterdienst are included.",
  "wd.heuteNachtDaten.fuerDieSchweiz": "for Switzerland",
  "wd.heuteNachtDaten.fuerDiesenStandort": "for this location",
  "wd.heuteNachtDaten.amtlicheWarnungenNichtAngebunden": "Official warnings {{wo}}: not connected.",

@@ -10,6 +10,7 @@
 //             Übersicht (NurAngebote, gleiche Regel wie die Menüeinträge; 17.12.2026)
 //   [Plan]    Winterdienst-Plan: Finnland/USA ohne Frühwarnung, „Wecken bei“ und „Nachts wecken“; Österreich mit
 //             (DE/AT/CH Zeichen für Zeichen: tests/i18n-ausland.test.mjs [DACH] und i18n-deutsch-unveraendert)
+//   [DWD]     Fußzeile „Heute Nacht“ in Deutschland: DWD-Warnungen eingerechnet, in jeder Sprache (Korrektur aus master)
 //   [Kunden]  Nachweis-Seite (Kunden-Link): Hinweis „Weitere Apps für Objektbetreuung und Prüfpflichten: dexware.app“ nach
 //             derselben Regel (src/kunden/dexwareHinweis.ts, 17.12.2026)
 //   node tests/wetter-faehig.test.mjs
@@ -173,6 +174,31 @@ console.log('\n[Routen] Dankeschön und Nach dem Winter nur, wo es die Angebote 
   }
   K.spracheFuerTest('de', null);
   check(`Sperre je Fall: Deutsch in DE/AT/CH/LI und ohne Land offen, sonst Umleitung (${faelle.length} Fälle)`, falsch.length === 0, falsch);
+}
+
+// ------------------------------------------------------------------------------------------------------------------- [DWD]
+console.log('\n[DWD] Fußzeile „Heute Nacht“: amtliche Warnungen in Deutschland in jeder Sprache (Korrektur aus master 17.12.2026)');
+{
+  const HN = await web('src/winterdex/heuteNachtDaten.ts');
+  const DEMO = await web('src/winterdex/wetterDemo.ts');
+  const de = HN.heuteNachtLesen(DEMO.HN_PROBE_DE);
+  const I = path.join(W, 'src/i18n');
+  const teile = readdirSync(path.join(I, 'de')).filter((f) => f.endsWith('.ts')).map((f) => f.replace(/\.ts$/, ''));
+  const wb = (s) => Object.assign({}, ...teile.map((t) => { try { return JSON.parse(readFileSync(path.join(I, s, `${t}.json`), 'utf8')); } catch { return {}; } }));
+  const falsch = [];
+  for (const s of ['de', 'en', 'cs', 'da', 'fr', 'it', 'hu', 'nl', 'nb', 'pl', 'ro', 'fi', 'sv', 'bg']) {
+    const w = s === 'de' ? null : wb(s);
+    K.spracheFuerTest(s, w);
+    const dt = HN.amtlichHinweis(de, 'DE');
+    const ch = HN.amtlichHinweis(de, 'CH');
+    const soll = s === 'de' ? 'Amtliche Warnungen des Deutschen Wetterdienstes sind eingerechnet.' : w['wd.heuteNachtDaten.amtlicheWarnungenDesDeutschen'];
+    const nichtAngebunden = s === 'de' ? 'nicht angebunden' : w['wd.heuteNachtDaten.amtlicheWarnungenNichtAngebunden'].replace(/^.*\{\{wo\}\}\s*:?\s*/, '');
+    if (!soll || dt !== soll || !/Deutsche[rn]? Wetterdienst/.test(dt) || dt.includes(nichtAngebunden) || ch === dt || !ch.includes(nichtAngebunden)) falsch.push(`${s}: ${dt} | ${ch}`);
+  }
+  K.spracheFuerTest('de', null);
+  check('DE: „… Deutschen Wetterdienstes sind eingerechnet“ in Deutsch + 13 Sprachen (Name Deutscher Wetterdienst bleibt), CH weiter „nicht angebunden“',
+    falsch.length === 0, falsch);
+  check('kein Schlüssel „für Deutschland“ mehr (nur noch Schweiz / dieser Standort)', !('wd.heuteNachtDaten.fuerDeutschland' in K.deutscheTexte()));
 }
 
 // ---------------------------------------------------------------------------------------------------------------- [Kunden]

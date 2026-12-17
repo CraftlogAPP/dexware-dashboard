@@ -786,7 +786,7 @@
  "wd.heuteNachtDaten.datenquellenGeosphereAustriaUnd": "Adatforrások: GeoSphere Austria és Open-Meteo.com",
  "wd.heuteNachtDaten.vorhersage": "Előrejelzés, {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "garancia nélkül",
- "wd.heuteNachtDaten.fuerDeutschland": "Németországban",
+ "wd.heuteNachtDaten.amtlicheWarnungenDesDeutschen": "A Deutscher Wetterdienst hivatalos figyelmeztetéseit figyelembe vesszük.",
  "wd.heuteNachtDaten.fuerDieSchweiz": "Svájcban",
  "wd.heuteNachtDaten.fuerDiesenStandort": "ezen a helyen",
  "wd.heuteNachtDaten.amtlicheWarnungenNichtAngebunden": "Hivatalos figyelmeztetések {{wo}}: nincsenek bekötve.",

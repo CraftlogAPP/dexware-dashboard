@@ -806,7 +806,7 @@
  "wd.heuteNachtDaten.datenquellenGeosphereAustriaUnd": "Surse de date: GeoSphere Austria și Open-Meteo.com",
  "wd.heuteNachtDaten.vorhersage": "Prognoză · {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "fără garanție",
- "wd.heuteNachtDaten.fuerDeutschland": "pentru Germania",
+ "wd.heuteNachtDaten.amtlicheWarnungenDesDeutschen": "Avertizările oficiale ale Deutscher Wetterdienst sunt incluse.",
  "wd.heuteNachtDaten.fuerDieSchweiz": "pentru Elveția",
  "wd.heuteNachtDaten.fuerDiesenStandort": "pentru această poziție",
  "wd.heuteNachtDaten.amtlicheWarnungenNichtAngebunden": "Avertizări oficiale {{wo}}: neconectate.",

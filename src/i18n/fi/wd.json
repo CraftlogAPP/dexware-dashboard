@@ -786,7 +786,7 @@
  "wd.heuteNachtDaten.datenquellenGeosphereAustriaUnd": "Tietolähteet: GeoSphere Austria ja Open-Meteo.com",
  "wd.heuteNachtDaten.vorhersage": "Ennuste, {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "ei takuuta",
- "wd.heuteNachtDaten.fuerDeutschland": "Saksan osalta",
+ "wd.heuteNachtDaten.amtlicheWarnungenDesDeutschen": "Deutscher Wetterdienstin viralliset varoitukset on otettu huomioon.",
  "wd.heuteNachtDaten.fuerDieSchweiz": "Sveitsin osalta",
  "wd.heuteNachtDaten.fuerDiesenStandort": "tämän sijainnin osalta",
  "wd.heuteNachtDaten.amtlicheWarnungenNichtAngebunden": "Viralliset varoitukset {{wo}}: ei yhdistetty.",

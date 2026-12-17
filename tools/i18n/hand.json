@@ -2297,6 +2297,17 @@
           "      {dexwareHinweisZeigen(f.sprache, d?.betrieb.land) && (\n        <p className=\"kl-mehr\">\n          {f.t('fuss.mehr')}{' '}\n          <a href={DEXWARE_LINK} target=\"_blank\" rel=\"noopener noreferrer\">\n            dexware.app\n          </a>\n        </p>\n      )}\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/heuteNachtDaten.ts",
+      "grund": "Korrektur aus master (17.12.2026, Heute Nacht): Fußzeile für Betriebe in Deutschland „Amtliche Warnungen des Deutschen Wetterdienstes sind eingerechnet.“ statt „… für Deutschland: nicht angebunden.“ — DWD-Warnungen fließen seit 10.12.2026 in Ampel, Lage-Satz und Glätte-Frühwarnung ein; Schweiz/andere Länder/Österreich unverändert",
+      "test": "tests/wetter-dashboard.test.mjs",
+      "ersetzen": [
+        [
+          "/** Amtliche Warnungen nicht angebunden (G7: nur Österreich) */\nexport function amtlichHinweis(d: HeuteNacht, land: string | null | undefined): string | null {\n  if (d.amtlich !== null || d.gebiet.zellen === 0) return null;\n  const wo = land === 'DE' ? 'für Deutschland' : land === 'CH' ? 'für die Schweiz' : 'für diesen Standort';\n  return `Amtliche Warnungen ${wo}: nicht angebunden.`;\n}",
+          "/**\n * Hinweis in der Fußzeile, wenn der Server keine Liste amtlicher Warnungen schickt (amtlich null = keine Zelle in Österreich;\n * die Liste gibt es nur mit GeoSphere Austria, G7). Deutschland (DW1, seit 10.12.2026): die Warnungen des Deutschen\n * Wetterdienstes rechnet der Wetter-Lauf für die deutschen Zellen ein — Ampel mindestens in der Farbe der Warnung, Lage-Satz\n * „Amtlich: … (Deutscher Wetterdienst)“, Glätte-Frühwarnung; nur die eigene Mitteilung „Amtliche Warnung“ gibt es allein in\n * Österreich. Schweiz und andere Länder: nicht angebunden.\n */\nexport function amtlichHinweis(d: HeuteNacht, land: string | null | undefined): string | null {\n  if (d.amtlich !== null || d.gebiet.zellen === 0) return null;\n  if (land === 'DE') return 'Amtliche Warnungen des Deutschen Wetterdienstes sind eingerechnet.';\n  const wo = land === 'CH' ? 'für die Schweiz' : 'für diesen Standort';\n  return `Amtliche Warnungen ${wo}: nicht angebunden.`;\n}"
+        ]
+      ]
     }
   ]
 }

@@ -820,7 +820,7 @@ registrieren({
   'wd.heuteNachtDaten.datenquellenGeosphereAustriaUnd': 'Datenquellen: GeoSphere Austria und Open-Meteo.com',
   'wd.heuteNachtDaten.vorhersage': 'Vorhersage, {{stand}}',
   'wd.heuteNachtDaten.ohneGewaehr': 'ohne Gewähr',
-  'wd.heuteNachtDaten.fuerDeutschland': 'für Deutschland',
+  'wd.heuteNachtDaten.amtlicheWarnungenDesDeutschen': 'Amtliche Warnungen des Deutschen Wetterdienstes sind eingerechnet.',
   'wd.heuteNachtDaten.fuerDieSchweiz': 'für die Schweiz',
   'wd.heuteNachtDaten.fuerDiesenStandort': 'für diesen Standort',
   'wd.heuteNachtDaten.amtlicheWarnungenNichtAngebunden': 'Amtliche Warnungen {{wo}}: nicht angebunden.',

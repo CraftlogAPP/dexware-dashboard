@@ -5744,10 +5744,6 @@
   "de": "Frühwarnung {{z}}:",
   "t": "Ennakkovaroitus klo {{z}}:"
  },
- "wd.heuteNachtDaten.fuerDeutschland": {
-  "de": "für Deutschland",
-  "t": "Saksan osalta"
- },
  "wd.heuteNachtDaten.fuerDieSchweiz": {
   "de": "für die Schweiz",
   "t": "Sveitsin osalta"

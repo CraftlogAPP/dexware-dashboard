@@ -806,7 +806,7 @@
  "wd.heuteNachtDaten.datenquellenGeosphereAustriaUnd": "Zdroje dat: GeoSphere Austria a Open-Meteo.com",
  "wd.heuteNachtDaten.vorhersage": "Předpověď · {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "bez záruky",
- "wd.heuteNachtDaten.fuerDeutschland": "pro Německo",
+ "wd.heuteNachtDaten.amtlicheWarnungenDesDeutschen": "Oficiální výstrahy Deutscher Wetterdienst jsou zahrnuty.",
  "wd.heuteNachtDaten.fuerDieSchweiz": "pro Švýcarsko",
  "wd.heuteNachtDaten.fuerDiesenStandort": "pro tuto polohu",
  "wd.heuteNachtDaten.amtlicheWarnungenNichtAngebunden": "Oficiální výstrahy {{wo}}: nepřipojeny.",
