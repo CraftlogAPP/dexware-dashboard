@@ -2,6 +2,8 @@
 // hinterlegt ist, Stand heute: Objekte mit Adresse, Räumzeiten, Reihenfolge (Tour), Zuständige, Strecken, Team mit
 // Handy-Benachrichtigung und „Nachts wecken“, Glätte-Frühwarnung, „Wecken bei“, Streumittel. Nichts wird ergänzt oder
 // geschätzt: Fehlt eine Angabe, steht „nicht hinterlegt“ da. Stand-Datum oben und im Fuß.
+// Betriebe außerhalb DE/AT/CH (wetterFaehig.ts faehigLand, wie die App): ohne Glätte-Frühwarnung, „Wecken bei“ und die Spalte
+// „Nachts wecken“ — diese Wetter-Funktionen gibt es dort nicht (Paywall dicht); Deutsch für DE/AT/CH wie bisher.
 // Reine Funktionen (kein Laden) — getestet in tests/schadenfall-akte.test.mjs.
 import { imBericht } from '../i18n/bericht.ts';
 import { fmtDateTime, fmtNum } from '../lib/format';
@@ -12,6 +14,7 @@ import { hhmm } from './glaetteZeit';
 import { STREUMITTEL } from './streumittel';
 import { WECK_NAME, WECK_TITEL, type WeckStufe } from './weckEmpfindlichkeit';
 import { GERAET_WORT, type GuideGeraete } from './wetterGuide';
+import { faehigLand } from './wetterFaehig';
 import type { Mitglied } from './einsatzDaten';
 import type { Route } from './routes';
 import { $t, $gebiet, $sprache, $modulText } from '../i18n/index.ts';
@@ -112,13 +115,15 @@ function planHtmlBauen(e: PlanEingabe): string {
         : `<p><span class="pl-nicht">${$t('wd.winterdienstPlan.keineStreckeHinterlegt')}</span></p>`;
 
   // Team: Handy-Stand je Person aus wetter_guide_geraete (Name + Rolle), sonst nur die Mitgliederliste
+  const wetter = faehigLand(e.org.land).glaetteWeckung;
+  const nachtsZelle = (v: string) => (wetter ? `<td>${v}</td>` : '');
   const g = e.geraete;
   const teamZeilen = g?.mitglieder.length
     ? g.mitglieder
-        .map((m) => `<tr><td>${esc(m.name)}</td><td>${esc(ROLLE[m.rolle] ?? m.rolle)}</td><td>${esc(GERAET_WORT[m.status] ?? m.status)}</td><td>${m.nachts === null ? `<span class="pl-nicht">${NICHT}</span>` : m.nachts ? 'ja' : 'nein'}</td></tr>`)
+        .map((m) => `<tr><td>${esc(m.name)}</td><td>${esc(ROLLE[m.rolle] ?? m.rolle)}</td><td>${esc(GERAET_WORT[m.status] ?? m.status)}</td>${nachtsZelle(m.nachts === null ? `<span class="pl-nicht">${NICHT}</span>` : m.nachts ? 'ja' : 'nein')}</tr>`)
         .join('')
     : (e.team ?? [])
-        .map((m) => `<tr><td>${esc(m.name)}</td><td>${esc(ROLLE[m.rolle] ?? m.rolle)}</td><td><span class="pl-nicht">${NICHT}</span></td><td><span class="pl-nicht">${NICHT}</span></td></tr>`)
+        .map((m) => `<tr><td>${esc(m.name)}</td><td>${esc(ROLLE[m.rolle] ?? m.rolle)}</td><td><span class="pl-nicht">${NICHT}</span></td>${nachtsZelle(`<span class="pl-nicht">${NICHT}</span>`)}</tr>`)
         .join('');
 
   const aus = new Set(e.streumittelAus ?? []);
@@ -168,13 +173,13 @@ function planHtmlBauen(e: PlanEingabe): string {
 
   <h2>${$t('wd.winterdienstPlan.teamUndBenachrichtigung')}</h2>
   ${teamZeilen
-      ? `<table><thead><tr><th>${$t('wd.winterdienstPlan.name')}</th><th>${$t('wd.winterdienstPlan.rolle')}</th><th>${$t('wd.winterdienstPlan.handyBenachrichtigung')}</th><th>${$t('wd.winterdienstPlan.nachtsWecken')}</th></tr></thead><tbody>${teamZeilen}</tbody></table>`
+      ? `<table><thead><tr><th>${$t('wd.winterdienstPlan.name')}</th><th>${$t('wd.winterdienstPlan.rolle')}</th><th>${$t('wd.winterdienstPlan.handyBenachrichtigung')}</th>${wetter ? `<th>${$t('wd.winterdienstPlan.nachtsWecken')}</th>` : ''}</tr></thead><tbody>${teamZeilen}</tbody></table>`
       : `<p><span class="pl-nicht">${$t('wd.winterdienstPlan.team', { NICHT })}</span></p>`}
   <table class="pl-einst" style="margin-top:10px">
     <tbody>
-      <tr><td>${$t('wd.winterdienstPlan.glaetteFruehwarnungHandy')}</td><td>${e.glaetteZeit === null ? `<span class="pl-nicht">${NICHT}</span>` : $t('wd.winterdienstPlan.taeglichUmUhr', { esc: esc(hhmm(e.glaetteZeit)) })}</td></tr>
+      ${wetter ? `<tr><td>${$t('wd.winterdienstPlan.glaetteFruehwarnungHandy')}</td><td>${e.glaetteZeit === null ? `<span class="pl-nicht">${NICHT}</span>` : $t('wd.winterdienstPlan.taeglichUmUhr', { esc: esc(hhmm(e.glaetteZeit)) })}</td></tr>
       <tr><td>${esc(WECK_TITEL)}</td><td>${e.weckStufe ? esc(WECK_NAME[e.weckStufe]) : `<span class="pl-nicht">${NICHT}</span>`}</td></tr>
-      <tr><td>${$t('wd.winterdienstPlan.handysMitBenachrichtigung')}</td><td>${g ? $t('wd.winterdienstPlan.vonAktiv', { aktiv: g.aktiv, gesamt: g.gesamt }) : `<span class="pl-nicht">${NICHT}</span>`}</td></tr>
+      ` : ''}<tr><td>${$t('wd.winterdienstPlan.handysMitBenachrichtigung')}</td><td>${g ? $t('wd.winterdienstPlan.vonAktiv', { aktiv: g.aktiv, gesamt: g.gesamt }) : `<span class="pl-nicht">${NICHT}</span>`}</td></tr>
       <tr><td>${$t('wd.winterdienstPlan.bereitschaftVertretung')}</td><td><span class="pl-nicht">${NICHT}</span></td></tr>
       <tr><td>${$t('wd.winterdienstPlan.streumittelInDerApp')}</td><td>${streu ? esc(streu.join(', ')) : `<span class="pl-nicht">${NICHT}</span>`}</td></tr>
     </tbody>

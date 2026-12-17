@@ -429,6 +429,11 @@
       "datei": "src/lib/rechtsUrl.ts",
       "grund": "Rechtstexte von WinterDex je Sprache — EINE Regel, Zeichen für Zeichen gleich in App (mobile/src/lib/rechtsUrl.ts) und Edge Function (supabase/functions/_shared/rechtsUrl.ts); nur über Handänderungen erreichbar, Deutsch = die bisherigen Adressen",
       "pruefung": "tests/i18n-hand.test.mjs [Rechtstexte]"
+    },
+    {
+      "datei": "src/winterdex/wetterFaehig.ts",
+      "grund": "Wetter-Funktionen nur DE/AT/CH, Dexware-Pakete nur DE/AT/CH/LI — dieselbe Regel wie die App (mobile/src/lib/wetterFaehig.ts + appRecht/lib/laender.ts faehig), ohne die großen Ländergrenzen ins Hauptpaket zu laden; nur über Handänderungen (B1) erreichbar, DE/AT/CH und Betriebe ohne Land wie bisher",
+      "pruefung": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan]"
     }
   ]
 }

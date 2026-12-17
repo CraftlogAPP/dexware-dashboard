@@ -1963,6 +1963,196 @@
           "<a href={rechtLink(app.landingUrl, 'datenschutz')} target=\"_blank\" rel=\"noreferrer\">Datenschutzerklärung</a>"
         ]
       ]
+    },
+    {
+      "datei": "src/components/AboPage.tsx",
+      "grund": "B1 Wetter-Funktionen nur für Betriebe in DE/AT/CH, Dexware-Pakete nur DE/AT/CH/LI in deutscher Oberfläche (Regel wie die App: winterdex/wetterFaehig.ts) — für DE/AT/CH und Betriebe ohne Land auf Deutsch unverändert: Ganzjahres-Paket/Kombi (Info-Text und Kasse)",
+      "test": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan]",
+      "ersetzen": [
+        [
+          "import { GanzjahrKasse } from './GanzjahrKasse';\n",
+          "import { GanzjahrKasse } from './GanzjahrKasse';\nimport { dexwareAngeboteSichtbar } from '../winterdex/wetterFaehig';\n"
+        ],
+        [
+          "  const paketImBrowser = !!(\n    !kaufFertig && kasse",
+          "  const angebote = dexwareAngeboteSichtbar(orgCtx?.org.land ?? null);\n  const paketImBrowser = !!(\n    angebote && !kaufFertig && kasse"
+        ],
+        [
+          "  const paketInfo = paketInfoText(app.id, { suiteActive, proActive, viaOrg }, undefined, paketImBrowser);",
+          "  const paketInfo = angebote ? paketInfoText(app.id, { suiteActive, proActive, viaOrg }, undefined, paketImBrowser) : null;"
+        ]
+      ]
+    },
+    {
+      "datei": "src/components/TeamPage.tsx",
+      "grund": "B1 Wetter-Funktionen nur für Betriebe in DE/AT/CH, Dexware-Pakete nur DE/AT/CH/LI in deutscher Oberfläche (Regel wie die App: winterdex/wetterFaehig.ts) — für DE/AT/CH und Betriebe ohne Land auf Deutsch unverändert: Karte „Glätte-Frühwarnung“ (Uhrzeit, Wecken bei)",
+      "test": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan]",
+      "ersetzen": [
+        [
+          "import { GlaetteFruehwarnung } from '../winterdex/GlaetteFruehwarnung';\n",
+          "import { GlaetteFruehwarnung } from '../winterdex/GlaetteFruehwarnung';\nimport { faehigFuer } from '../winterdex/wetterFaehig';\n"
+        ],
+        [
+          "{app.id === 'winterdex' && orgCtx && <GlaetteFruehwarnung",
+          "{app.id === 'winterdex' && orgCtx && faehigFuer(orgCtx.org.land).glaetteWeckung && <GlaetteFruehwarnung"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/HeuteNacht.tsx",
+      "grund": "B1 Wetter-Funktionen nur für Betriebe in DE/AT/CH, Dexware-Pakete nur DE/AT/CH/LI in deutscher Oberfläche (Regel wie die App: winterdex/wetterFaehig.ts) — für DE/AT/CH und Betriebe ohne Land auf Deutsch unverändert: Karte „Heute Nacht“ (Wetter-Guide) — außerhalb kein Abruf",
+      "test": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan]",
+      "ersetzen": [
+        [
+          "} from './standortWetterDaten';\n",
+          "} from './standortWetterDaten';\nimport { faehigFuer } from './wetterFaehig';\n"
+        ],
+        [
+          "export function HeuteNacht({\n",
+          "export function HeuteNacht(p: Parameters<typeof HeuteNachtLaden>[0]) {\n  if (!faehigFuer(p.land).wetterGuide) return null;\n  return <HeuteNachtLaden {...p} />;\n}\n\nfunction HeuteNachtLaden({\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/MitteilungsCenter.tsx",
+      "grund": "B1 Wetter-Funktionen nur für Betriebe in DE/AT/CH, Dexware-Pakete nur DE/AT/CH/LI in deutscher Oberfläche (Regel wie die App: winterdex/wetterFaehig.ts) — für DE/AT/CH und Betriebe ohne Land auf Deutsch unverändert: Glocke ohne Wetter-Mitteilungen bleibt außerhalb weg (wie die App)",
+      "test": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan]",
+      "ersetzen": [
+        [
+          "} from './mitteilungenDaten';\n",
+          "} from './mitteilungenDaten';\nimport { faehigFuer } from './wetterFaehig';\n"
+        ],
+        [
+          "  const st = useMitteilungen();\n  if (!st || !st.da) return null;\n  return (",
+          "  const st = useMitteilungen();\n  const land = useOrgOptional()?.data?.org.land ?? null;\n  if (!st || !st.da) return null;\n  if (!faehigFuer(land).wetterGuide && st.liste.length === 0) return null;\n  return ("
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/MorgenKopf.tsx",
+      "grund": "B1 Wetter-Funktionen nur für Betriebe in DE/AT/CH, Dexware-Pakete nur DE/AT/CH/LI in deutscher Oberfläche (Regel wie die App: winterdex/wetterFaehig.ts) — für DE/AT/CH und Betriebe ohne Land auf Deutsch unverändert: Lage-Zeile aus heute_nacht (Temperatur, Glätte-Wort) — außerhalb kein Abruf",
+      "test": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan]",
+      "ersetzen": [
+        [
+          "import { useAsync, useLiveRefresh } from '../components/ui';\n",
+          "import { useAsync, useLiveRefresh } from '../components/ui';\nimport { useOrgOptional } from '../components/OrgContext';\nimport { faehigFuer } from './wetterFaehig';\n"
+        ],
+        [
+          "  const hn = useAsync(() => ladeHeuteNachtGeteilt(client, orgId), [client, orgId]);",
+          "  const wetter = faehigFuer(useOrgOptional()?.data?.org.land ?? null).wetterGuide;\n  const hn = useAsync(async () => (wetter ? ladeHeuteNachtGeteilt(client, orgId) : null), [client, orgId, wetter]);"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/Onboarding.tsx",
+      "grund": "B1 Wetter-Funktionen nur für Betriebe in DE/AT/CH, Dexware-Pakete nur DE/AT/CH/LI in deutscher Oberfläche (Regel wie die App: winterdex/wetterFaehig.ts) — für DE/AT/CH und Betriebe ohne Land auf Deutsch unverändert: nach dem Beitreten kein Schritt „Wetter-Guide & Mitteilungen“ außerhalb",
+      "test": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan]",
+      "ersetzen": [
+        [
+          "import { neuHinweisMerken, PRO_HINWEIS } from './mitteilungenDaten';\n",
+          "import { neuHinweisMerken, PRO_HINWEIS } from './mitteilungenDaten';\nimport { faehigFuer } from './wetterFaehig';\n"
+        ],
+        [
+          "      if (e && !/already member of an org/i.test(e.message)) throw new Error(e.message);\n      geschafft('team');",
+          "      if (e && !/already member of an org/i.test(e.message)) throw new Error(e.message);\n      const beigetreten = await fetchOrgContext(client).catch(() => null);\n      if (!faehigFuer(beigetreten?.org.land ?? null).wetterGuide) {\n        neuHinweisMerken(uid);\n        return org.reload();\n      }\n      geschafft('team');"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/WinterdexArea.tsx",
+      "grund": "B1 Wetter-Funktionen nur für Betriebe in DE/AT/CH, Dexware-Pakete nur DE/AT/CH/LI in deutscher Oberfläche (Regel wie die App: winterdex/wetterFaehig.ts) — für DE/AT/CH und Betriebe ohne Land auf Deutsch unverändert: Navigation „Dein Dankeschön“ und „Nach dem Winter“ (andere Dexware-Apps)",
+      "test": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan] + tests/ganzjahr-uebernahme.test.mjs",
+      "ersetzen": [
+        [
+          "import { OBJEKTDEX_OEFFENTLICH } from '../lib/ganzjahr';\n",
+          "import { OBJEKTDEX_OEFFENTLICH } from '../lib/ganzjahr';\nimport { dexwareAngeboteSichtbar } from './wetterFaehig';\n"
+        ],
+        [
+          "  const { pathname } = useLocation();\n  // Absolute Pfade",
+          "  const { pathname } = useLocation();\n  const angebote = dexwareAngeboteSichtbar(data?.org.land ?? null);\n  // Absolute Pfade"
+        ],
+        [
+          "        {(dank.data === true || pathname.startsWith(",
+          "        {angebote && (dank.data === true || pathname.startsWith("
+        ],
+        [
+          "        {OBJEKTDEX_OEFFENTLICH && (\n          <NavLink",
+          "        {OBJEKTDEX_OEFFENTLICH && angebote && (\n          <NavLink"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Mitteilungen.tsx",
+      "grund": "B1 Wetter-Funktionen nur für Betriebe in DE/AT/CH, Dexware-Pakete nur DE/AT/CH/LI in deutscher Oberfläche (Regel wie die App: winterdex/wetterFaehig.ts) — für DE/AT/CH und Betriebe ohne Land auf Deutsch unverändert: leere Liste ohne Pro-Wetter-Versprechen, keine Wetter-Quellenzeile außerhalb",
+      "test": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan] + tests/mitteilungen.test.mjs",
+      "ersetzen": [
+        [
+          "import { useOrgOptional } from '../../components/OrgContext';\n",
+          "import { useOrgOptional } from '../../components/OrgContext';\nimport { faehigFuer } from '../wetterFaehig';\n"
+        ],
+        [
+          "  const land = useOrgOptional()?.data?.org.land ?? null;\n",
+          "  const land = useOrgOptional()?.data?.org.land ?? null;\n  const wetter = faehigFuer(land).wetterGuide;\n"
+        ],
+        [
+          "{leerText(st.pro)}",
+          "{leerText(wetter ? st.pro : null)}"
+        ],
+        [
+          "      <p className=\"muted small\">{quellenZeileFuer(land)}</p>",
+          "      {wetter && <p className=\"muted small\">{quellenZeileFuer(land)}</p>}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Overview.tsx",
+      "grund": "B1 Wetter-Funktionen nur für Betriebe in DE/AT/CH, Dexware-Pakete nur DE/AT/CH/LI in deutscher Oberfläche (Regel wie die App: winterdex/wetterFaehig.ts) — für DE/AT/CH und Betriebe ohne Land auf Deutsch unverändert: Hinweis „Neu: Einsatz-Wecker und Wecken bei“ (gehört zur Glätte-Frühwarnung)",
+      "test": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan] + tests/weck-empfindlichkeit.test.mjs",
+      "ersetzen": [
+        [
+          "import { NeuWeckerHinweis } from '../NeuWeckerHinweis';\n",
+          "import { NeuWeckerHinweis } from '../NeuWeckerHinweis';\nimport { faehigFuer } from '../wetterFaehig';\n"
+        ],
+        [
+          "{orgCtx && chef && <NeuWeckerHinweis team=\"team\" />}",
+          "{orgCtx && chef && faehigFuer(orgCtx.org.land).glaetteWeckung && <NeuWeckerHinweis team=\"team\" />}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/winterdienstPlan.ts",
+      "grund": "B1 Wetter-Funktionen nur für Betriebe in DE/AT/CH, Dexware-Pakete nur DE/AT/CH/LI in deutscher Oberfläche (Regel wie die App: winterdex/wetterFaehig.ts) — für DE/AT/CH und Betriebe ohne Land auf Deutsch unverändert: Winterdienst-Plan ohne Glätte-Frühwarnung, „Wecken bei“ und Spalte „Nachts wecken“ außerhalb",
+      "test": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan]",
+      "ersetzen": [
+        [
+          "import { GERAET_WORT, type GuideGeraete } from './wetterGuide';\n",
+          "import { GERAET_WORT, type GuideGeraete } from './wetterGuide';\nimport { faehigLand } from './wetterFaehig';\n"
+        ],
+        [
+          "  const g = e.geraete;\n  const teamZeilen",
+          "  const wetter = faehigLand(e.org.land).glaetteWeckung;\n  const nachtsZelle = (v: string) => (wetter ? `<td>${v}</td>` : '');\n  const g = e.geraete;\n  const teamZeilen"
+        ],
+        [
+          "<td>${m.nachts === null ? `<span class=\"pl-nicht\">${NICHT}</span>` : m.nachts ? 'ja' : 'nein'}</td></tr>`)",
+          "${nachtsZelle(m.nachts === null ? `<span class=\"pl-nicht\">${NICHT}</span>` : m.nachts ? 'ja' : 'nein')}</tr>`)"
+        ],
+        [
+          "<td><span class=\"pl-nicht\">${NICHT}</span></td><td><span class=\"pl-nicht\">${NICHT}</span></td></tr>`)",
+          "<td><span class=\"pl-nicht\">${NICHT}</span></td>${nachtsZelle(`<span class=\"pl-nicht\">${NICHT}</span>`)}</tr>`)"
+        ],
+        [
+          "<th>Handy-Benachrichtigung</th><th>Nachts wecken</th></tr>",
+          "<th>Handy-Benachrichtigung</th>${wetter ? `<th>Nachts wecken</th>` : ''}</tr>"
+        ],
+        [
+          "      <tr><td>Glätte-Frühwarnung (Handy)</td>",
+          "      ${wetter ? `<tr><td>Glätte-Frühwarnung (Handy)</td>"
+        ],
+        [
+          "\n      <tr><td>Handys mit Benachrichtigung</td>",
+          "\n      ` : ''}<tr><td>Handys mit Benachrichtigung</td>"
+        ]
+      ]
     }
   ]
 }

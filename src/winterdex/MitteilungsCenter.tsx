@@ -54,6 +54,7 @@ import {
   type MtSymbol,
   GRUPPE_TEXT,
 } from './mitteilungenDaten';
+import { faehigFuer } from './wetterFaehig';
 import { standText } from './heuteNachtDaten';
 import { boxVerlauf, type BoxVerlauf } from './boxVerlauf';
 import { $t } from '../i18n/index.ts';
@@ -86,7 +87,10 @@ function MitteilungenLaden({ client, orgId, tz, base, children }: { client: Supa
  */
 export function MitteilungsGlocke({ platz }: { platz: HTMLElement | null }) {
   const st = useMitteilungen();
+  const land = useOrgOptional()?.data?.org.land ?? null;
   if (!st || !st.da) return null;
+  // Paywall dicht (wie die App, MitteilungsGlocke): außerhalb von DE/AT/CH gibt es keine Wetter-Mitteilungen — leere Glocke weg
+  if (!faehigFuer(land).wetterGuide && st.liste.length === 0) return null;
   return (
     <>
       {platz && createPortal(<Glocke st={st} />, platz)}

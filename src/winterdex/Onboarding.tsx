@@ -11,6 +11,7 @@ import { fetchOrgContext } from '../lib/orgApi';
 import { LAND_LABELS } from './types';
 import { ErklaerListe } from './MitteilungsCenter';
 import { neuHinweisMerken, PRO_HINWEIS } from './mitteilungenDaten';
+import { faehigFuer } from './wetterFaehig';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
@@ -101,6 +102,13 @@ export function Onboarding() {
       const { error: e } = await client.rpc('redeem_invite', { p_code: code.trim() });
       // Erster Tipp kam am Server an, nur die Antwort ging verloren → man ist schon drin (wie ein Erfolg behandeln).
       if (e && !/already member of an org/i.test(e.message)) throw new Error(e.message);
+      // Betrieb außerhalb DE/AT/CH (wetterFaehig.ts wie die App): kein Schritt „Wetter-Guide & Mitteilungen“ — gleich weiter.
+      // Land unbekannt (nicht ladbar): deutsche Oberfläche wie bisher, andere Sprachen ohne Wetter-Versprechen.
+      const beigetreten = await fetchOrgContext(client).catch(() => null);
+      if (!faehigFuer(beigetreten?.org.land ?? null).wetterGuide) {
+        neuHinweisMerken(uid);
+        return org.reload();
+      }
       geschafft('team');
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);

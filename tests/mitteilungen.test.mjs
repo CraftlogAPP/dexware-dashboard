@@ -359,7 +359,7 @@ console.log('\n[10] Leere Liste: Pro / Free (Alex 26.11.)');
   const center = lies('src/winterdex/MitteilungsCenter.tsx');
   const seiten = lies('src/winterdex/pages/Mitteilungen.tsx');
   const kontext = lies('src/winterdex/mitteilungenKontext.ts');
-  check('Glocke und Seite zeigen bei leerer Liste leerText(st.pro) — die Glocke bleibt auch für Free-Betriebe', /<div className="due-pop-empty">\{leerText\(st\.pro\)\}<\/div>/.test(center) && /<div className="card muted">\{leerText\(st\.pro\)\}<\/div>/.test(seiten) && !/LEER_TEXT/.test(center + seiten));
+  check('Glocke und Seite zeigen bei leerer Liste leerText(st.pro) — die Glocke bleibt auch für Free-Betriebe (außerhalb DE/AT/CH: Text wie bei Pro, ohne Wetter-Versprechen)', /<div className="due-pop-empty">\{leerText\(st\.pro\)\}<\/div>/.test(center) && /<div className="card muted">\{leerText\(wetter \? st\.pro : null\)\}<\/div>/.test(seiten) && !/LEER_TEXT/.test(center + seiten));
   check('Pro wird nur gefragt, wenn die Liste leer ist (Anzeige-Regel fetchOrgPro: unklar → wie Pro)', /const leer = !!ok && ok\.liste\.length === 0;/.test(kontext) && /if \(!leer\) return;\s*let weg = false;\s*fetchOrgPro\(client\)/.test(kontext));
   check('kein Kauf-Knopf in Glocke/Seite (ruhiger Text, kein harter Verkauf)', !/to=\{[^}]*abo|Pro holen|Jetzt kaufen/i.test(center + seiten));
 }
@@ -456,8 +456,8 @@ console.log('\n[12] Texte (G): Begriffe, Wecker-Hinweis, keine Versprechen');
   check('Free-Text ohne Kauf-Druck (kein „jetzt“, kein Preis)', !/jetzt|€|kaufen/i.test(MT.LEER_FREE + MT.PRO_HINWEIS));
   // Go-Live vc47 (V1): die Mitteilungen des Schnee-Weckers beruhen in Deutschland auf DWD-Daten, in der Westschweiz auf
   // Messwerten von MeteoSchweiz → Namensnennung (CC BY 4.0) unter der Liste, wortgleich mit dem Impressum
-  check('Seite „Alle Mitteilungen“ zeigt die Quellenzeile unter dem Einstell-Hinweis',
-    /<p className="muted small">\{EINSTELLEN_HINWEIS\}<\/p>\s*<p className="muted small">\{quellenZeileFuer\(land\)\}<\/p>/.test(lies('src/winterdex/pages/Mitteilungen.tsx')));
+  check('Seite „Alle Mitteilungen“ zeigt die Quellenzeile unter dem Einstell-Hinweis (nur Betriebe in DE/AT/CH)',
+    /<p className="muted small">\{EINSTELLEN_HINWEIS\}<\/p>\s*\{wetter && <p className="muted small">\{quellenZeileFuer\(land\)\}<\/p>\}/.test(lies('src/winterdex/pages/Mitteilungen.tsx')));
   // 16.12.2026: je Land des Betriebs — in Deutschland der Deutsche Wetterdienst zuerst, sonst die Zeile wie bisher
   check('… Land aus dem Betrieb (org.land); DE → DWD zuerst, AT/CH/ohne Land → QUELLEN_ZEILE unverändert',
     /const land = useOrgOptional\(\)\?\.data\?\.org\.land \?\? null;/.test(lies('src/winterdex/pages/Mitteilungen.tsx')) &&

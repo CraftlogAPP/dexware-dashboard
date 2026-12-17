@@ -32,6 +32,7 @@ import { orgProRpc, orgProStand } from '../lib/proStand';
 import { meldeGratisAenderung } from '../winterdex/gratisLage';
 import { paketInfoText } from '../lib/ganzjahr';
 import { GanzjahrKasse } from './GanzjahrKasse';
+import { dexwareAngeboteSichtbar } from '../winterdex/wetterFaehig';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { $t, $tj } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
@@ -256,11 +257,14 @@ function AboContent({
   const nurPreise = groups.length > 0 && !groups.some((g) => g.offer.link.startsWith('https://'));
   // Paket/Kombi im Browser (GanzjahrKasse) möglich? Dieselbe Bedingung steuert die Kasse unten und den Info-Text
   // („… oder hier im Browser“, 01.12.2026) — sonst nennt der Text nur die Apps.
+  // Ganzjahres-Paket/Kombi nur für Betriebe in DE/AT/CH/LI und in deutscher Oberfläche (ObjektDex gibt es nur auf Deutsch;
+  // winterdex/wetterFaehig.ts wie die App) — sonst weder Info-Text noch Kasse
+  const angebote = dexwareAngeboteSichtbar(orgCtx?.org.land ?? null);
   const paketImBrowser = !!(
-    !kaufFertig && kasse && (kasse.paket || kasse.kombi) && onGekauft && dexId && email && kasseBetriebKlar &&
+    angebote && !kaufFertig && kasse && (kasse.paket || kasse.kombi) && onGekauft && dexId && email && kasseBetriebKlar &&
     darfKaufen({ notOwner, suiteActive, proActive, viaOrg, suiteUnklar: !!suiteUnklarText, dexId, email })
   );
-  const paketInfo = paketInfoText(app.id, { suiteActive, proActive, viaOrg }, undefined, paketImBrowser);
+  const paketInfo = angebote ? paketInfoText(app.id, { suiteActive, proActive, viaOrg }, undefined, paketImBrowser) : null;
 
   return (
     <div className="abo-stack">

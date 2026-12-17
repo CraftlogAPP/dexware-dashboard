@@ -1,5 +1,6 @@
 import { PRO_HOW } from '../winterdex/pro';
 import { GlaetteFruehwarnung } from '../winterdex/GlaetteFruehwarnung';
+import { faehigFuer } from '../winterdex/wetterFaehig';
 import { StreumittelKarte } from '../winterdex/StreumittelKarte';
 import { ErfassungKarte } from '../winterdex/ErfassungKarte';
 import { PRO_UNKLAR, orgProStand } from '../lib/proStand';
@@ -201,8 +202,9 @@ export function TeamPage() {
         </div>
       )}
 
-      {/* WinterDex: Uhrzeit der Glätte-Frühwarnung (Inhaber + Verwalter ändern; unsichtbar, solange die Spalte fehlt) */}
-      {app.id === 'winterdex' && orgCtx && <GlaetteFruehwarnung client={client} orgId={orgCtx.org.id} darf={canTeam} />}
+      {/* WinterDex: Uhrzeit der Glätte-Frühwarnung (Inhaber + Verwalter ändern; unsichtbar, solange die Spalte fehlt) — nur für
+          Betriebe mit Wetter-Funktionen (DE/AT/CH, wetterFaehig.ts wie die App) */}
+      {app.id === 'winterdex' && orgCtx && faehigFuer(orgCtx.org.land).glaetteWeckung && <GlaetteFruehwarnung client={client} orgId={orgCtx.org.id} darf={canTeam} />}
 
       {/* WinterDex: Streumittel ausblenden, die der Betrieb nicht verwendet (nur Inhaber + Verwalter; ohne Server-Update mit Hinweis) */}
       {app.id === 'winterdex' && orgCtx && <StreumittelKarte client={client} orgId={orgCtx.org.id} darf={canTeam} />}

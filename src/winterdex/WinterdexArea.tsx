@@ -36,6 +36,7 @@ import { registerLogoutCount } from '../lib/logoutGuard';
 import { installWebApp } from '../lib/pwa';
 import { roleLabel } from '../lib/orgApi';
 import { OBJEKTDEX_OEFFENTLICH } from '../lib/ganzjahr';
+import { dexwareAngeboteSichtbar } from './wetterFaehig';
 import { dankeschoenApi } from '../lib/gutschein';
 import { GratisBanner } from './GratisHinweise';
 import { MitteilungenProvider, MitteilungsGlocke } from './MitteilungsCenter';
@@ -315,6 +316,7 @@ function Shell() {
   }, [client]);
   const { data } = useOrg();
   const { pathname } = useLocation();
+  const angebote = dexwareAngeboteSichtbar(data?.org.land ?? null);
   // Absolute Pfade: Die Shell rendert in einer pathless Layout-Route unter einer
   // Splat-Route — relative NavLinks würden sich dort an die aktuelle URL anhängen.
   const base = `/app/${app.id}`;
@@ -337,10 +339,12 @@ function Shell() {
           <NavLink to={`${base}/schadenfall-akte`}><FileSearch className="i" aria-hidden />{$t('wd.WinterdexArea.schadenfallAkte')}</NavLink>
         )}
         <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden />{$t('wd.WinterdexArea.abo')}</NavLink>
-        {(dank.data === true || pathname.startsWith(`${base}/dankeschoen`)) && (
+        {/* Dankeschön (Gutschein für eine andere Dexware-App) und „Nach dem Winter“ (ObjektDex) nur für Betriebe in DE/AT/CH/LI
+            in deutscher Oberfläche (wetterFaehig.ts wie die App) */}
+        {angebote && (dank.data === true || pathname.startsWith(`${base}/dankeschoen`)) && (
           <NavLink to={`${base}/dankeschoen`}><Gift className="i" aria-hidden />{$t('wd.WinterdexArea.deinDankeschoen')}</NavLink>
         )}
-        {OBJEKTDEX_OEFFENTLICH && (
+        {OBJEKTDEX_OEFFENTLICH && angebote && (
           <NavLink to={`${base}/nach-dem-winter`}><Sprout className="i" aria-hidden />{$t('wd.WinterdexArea.nachDemWinter')}</NavLink>
         )}
         {/* Hilfe: die Einführung als PDF (alle Funktionen mit Bildern), öffnet sich in einem neuen Tab */}

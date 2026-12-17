@@ -453,7 +453,7 @@ check('Links: Websites mit Herkunft, nie Google Play', ['objektdex', 'spieldex',
 check('Übernahme-Adresse = Route im ObjektDex-Bereich', G.UEBERNAHME_PFAD === '/app/objektdex/aus-winterdex' && /<Route path="aus-winterdex"/.test(liesWeb('src/objektdex/ObjektdexArea.tsx')));
 check('Schalter OBJEKTDEX_OEFFENTLICH steht ab dem Start auf true (ObjektDex öffentlich)', G.OBJEKTDEX_OEFFENTLICH === true);
 const wdArea = liesWeb('src/winterdex/WinterdexArea.tsx');
-check('WinterDex-Bereich: Eintrag UND Adresse hängen am Schalter', /\{OBJEKTDEX_OEFFENTLICH && \(\s*<Route\s+path="nach-dem-winter"/.test(wdArea) && /\{OBJEKTDEX_OEFFENTLICH && \(\s*<NavLink to=\{`\$\{base\}\/nach-dem-winter`\}/.test(wdArea) && (wdArea.match(/nach-dem-winter/g) ?? []).length === 2);
+check('WinterDex-Bereich: Eintrag UND Adresse hängen am Schalter (Eintrag nur DE/AT/CH/LI in deutscher Oberfläche, wetterFaehig.ts)', /\{OBJEKTDEX_OEFFENTLICH && \(\s*<Route\s+path="nach-dem-winter"/.test(wdArea) && /\{OBJEKTDEX_OEFFENTLICH && angebote && \(\s*<NavLink to=\{`\$\{base\}\/nach-dem-winter`\}/.test(wdArea) && (wdArea.match(/nach-dem-winter/g) ?? []).length === 2);
 const reg = liesWeb('src/apps/registry.ts');
 check('ObjektDex-Bereich ist ab dem Start gelistet (kein unlisted: true)', !/id: 'objektdex',[\s\S]{0,500}?unlisted: true/.test(reg));
 const ndw = liesWeb('src/winterdex/pages/NachDemWinter.tsx');

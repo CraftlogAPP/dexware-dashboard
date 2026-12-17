@@ -74,7 +74,7 @@ console.log('\n[3] Quelltext');
 {
   const team = lies('src/components/TeamPage.tsx');
   const karte = lies('src/winterdex/GlaetteFruehwarnung.tsx');
-  check('Team-Seite: Karte nur bei WinterDex, Inhaber + Verwalter (canTeam) dürfen ändern', /app\.id === 'winterdex' && orgCtx && <GlaetteFruehwarnung client=\{client\} orgId=\{orgCtx\.org\.id\} darf=\{canTeam\} \/>/.test(team));
+  check('Team-Seite: Karte nur bei WinterDex (Betrieb in DE/AT/CH), Inhaber + Verwalter (canTeam) dürfen ändern', /app\.id === 'winterdex' && orgCtx && faehigFuer\(orgCtx\.org\.land\)\.glaetteWeckung && <GlaetteFruehwarnung client=\{client\} orgId=\{orgCtx\.org\.id\} darf=\{canTeam\} \/>/.test(team));
   check('Wahl wird je Betrieb geladen und nur gezeigt, wenn die Spalte da ist', /useAsync\(\(\) => ladeWeckStufe\(client, orgId\), \[client, orgId\]\)/.test(karte) && /\{weck != null && <WeckWahl wert=\{weck\} darf=\{darf\} busy=\{weckBusy\} aendern=\{weckAendern\} \/>\}/.test(karte));
   check('Karte bleibt unsichtbar ohne Uhrzeit, ohne Wahl und ohne Wetter-Guide', /if \(wert == null && weck == null && !live\) return null;/.test(karte));
   check('Inhaber/Verwalter: drei Auswahlknöpfe (WECK_STUFEN), gesperrt während des Speicherns', /<fieldset className="wg-weck" disabled=\{busy\}/.test(karte) && /\{WECK_STUFEN\.map\(\(s\) => \(\s*<label key=\{s\}>\s*<input type="radio" name="wg-weck" value=\{s\} checked=\{wert === s\} onChange=\{\(\) => void aendern\(s\)\} \/>/.test(karte));
@@ -94,7 +94,7 @@ console.log('\n[4] Hilfe');
   check('Einführung (PDF): feste Adresse auf winterdex.dexware.app', /EINFUEHRUNG_URL = 'https:\/\/winterdex\.dexware\.app\/assets\/einfuehrung\.pdf'/.test(links));
   check('Navigation: „Einführung (PDF)“ vor „Fehler melden“, neuer Tab ohne Opener', /<a href=\{EINFUEHRUNG_URL\} target="_blank" rel="noopener noreferrer"[^>]*>\s*<BookOpen className="i" aria-hidden \/> Einführung \(PDF\)\s*<\/a>\s*(\{\/\*[^*]*\*\/\}\s*<a href=\{FAHRER_URL\}[^>]*>\s*<Car className="i" aria-hidden \/> Anleitung für Fahrer \(PDF\)\s*<\/a>\s*)?<NavLink to=\{`\$\{base\}\/rueckmeldung`\}>/.test(area));
   check('Navigation: „Anleitung für Fahrer (PDF)“ direkt nach der Einführung, feste Adresse, neuer Tab ohne Opener', /FAHRER_URL = 'https:\/\/winterdex\.dexware\.app\/assets\/fahrer\.pdf'/.test(links) && /Einführung \(PDF\)\s*<\/a>\s*\{\/\*[^*]*\*\/\}\s*<a href=\{FAHRER_URL\} target="_blank" rel="noopener noreferrer"[^>]*>\s*<Car className="i" aria-hidden \/> Anleitung für Fahrer \(PDF\)\s*<\/a>/.test(area));
-  check('Hinweis „Neu: Einsatz-Wecker“ nur für Inhaber/Verwalter auf der Übersicht', /\{orgCtx && chef && <NeuWeckerHinweis team="team" \/>\}/.test(uebersicht));
+  check('Hinweis „Neu: Einsatz-Wecker“ nur für Inhaber/Verwalter auf der Übersicht (Betrieb in DE/AT/CH)', /\{orgCtx && chef && faehigFuer\(orgCtx\.org\.land\)\.glaetteWeckung && <NeuWeckerHinweis team="team" \/>\}/.test(uebersicht));
   check('Hinweis: einmal (Merker beim Zeigen), „Alles klar“, Weg zu „Wecken bei“ und zur Einführung', /neuWeckerFaellig\(uid, angelegt, Date\.now\(\)\)/.test(neu) && /if \(stand === 'offen'\) neuWeckerMerken\(uid\);/.test(neu) && /Alles klar/.test(neu) && /<Link className="btn ghost" to=\{team\}>/.test(neu) && /href=\{EINFUEHRUNG_URL\}/.test(neu));
   const karte = lies('src/winterdex/GlaetteFruehwarnung.tsx');
   const guide = lies('src/winterdex/wetterGuide.ts');

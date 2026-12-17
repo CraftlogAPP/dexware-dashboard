@@ -8,6 +8,7 @@ import { EINSTELLEN_HINWEIS, gruppieren, istNeu, leerText, SEITE_TEXT } from '..
 import { standText } from '../heuteNachtDaten';
 import { quellenZeileFuer } from '../wetterGuide';
 import { useOrgOptional } from '../../components/OrgContext';
+import { faehigFuer } from '../wetterFaehig';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/wd-pages.ts';
 
@@ -27,6 +28,8 @@ export function MitteilungenSeite() {
   const st = useMitteilungen();
   // Land des Betriebs: in Deutschland nennt die Quellenzeile den Deutschen Wetterdienst zuerst (wetterGuide.ts)
   const land = useOrgOptional()?.data?.org.land ?? null;
+  // außerhalb DE/AT/CH (wetterFaehig.ts, wie die App): ohne „Glätte-Frühwarnung … (Pro)“-Versprechen und ohne Wetter-Quellen
+  const wetter = faehigFuer(land).wetterGuide;
   // Stand VOR dem Öffnen der Seite — die neuen Einträge bleiben markiert, der Zähler an der Glocke geht auf 0
   const [vorher] = useState(() => st?.gesehen ?? null);
   const alsGesehen = st?.alsGesehen;
@@ -51,7 +54,7 @@ export function MitteilungenSeite() {
         </p>
       )}
       {gruppen.length === 0 ? (
-        <div className="card muted">{leerText(st.pro)}</div>
+        <div className="card muted">{leerText(wetter ? st.pro : null)}</div>
       ) : (
         gruppen.map((g) => (
           <section className="mt-gruppe" key={g.gruppe} aria-label={g.gruppe}>
@@ -67,7 +70,7 @@ export function MitteilungenSeite() {
         ))
       )}
       <p className="muted small">{EINSTELLEN_HINWEIS}</p>
-      <p className="muted small">{quellenZeileFuer(land)}</p>
+      {wetter && <p className="muted small">{quellenZeileFuer(land)}</p>}
     </div>
   );
 }

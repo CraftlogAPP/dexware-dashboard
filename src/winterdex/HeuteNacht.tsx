@@ -120,6 +120,7 @@ import {
   STANDORT_VERWEIGERT,
   type StandortWetterStand,
 } from './standortWetterDaten';
+import { faehigFuer } from './wetterFaehig';
 import { $t, $tj, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
@@ -131,8 +132,17 @@ export interface HnLinks {
   mitteilungen?: string | null;
 }
 
+/**
+ * Karte „Heute Nacht“ (Wetter-Guide) nur für Betriebe mit Wetter-Funktionen (DE/AT/CH; wetterFaehig.ts, wie die App
+ * lib/heuteNacht.ts) — außerhalb kein Abruf und keine Karte, auch kein Hinweis „Neu“ davor.
+ */
+export function HeuteNacht(p: Parameters<typeof HeuteNachtLaden>[0]) {
+  if (!faehigFuer(p.land).wetterGuide) return null;
+  return <HeuteNachtLaden {...p} />;
+}
+
 /** Lädt heute_nacht für den Betrieb und zeigt die Karte — oder nichts (nicht freigegeben, Nachtrag fehlt, kein Warn-Ort). */
-export function HeuteNacht({
+function HeuteNachtLaden({
   client,
   orgId,
   land,

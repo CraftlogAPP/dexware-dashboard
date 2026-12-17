@@ -9,6 +9,8 @@ import { Link } from 'react-router-dom';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Coffee, Moon, Snowflake, Sun, Thermometer, Users } from 'lucide-react';
 import { useAsync, useLiveRefresh } from '../components/ui';
+import { useOrgOptional } from '../components/OrgContext';
+import { faehigFuer } from './wetterFaehig';
 import { ladeHeuteNachtGeteilt } from './heuteNachtDaten';
 import { EinsatzSteuerung, type SteuerObjekt } from './EinsatzSteuerung';
 import { KeinEinsatzKnopf } from './KeinEinsatzKnopf';
@@ -168,7 +170,10 @@ export function MorgenKopf({
   ops: ReadonlyArray<{ property_id: string; started_at: string; canceled: boolean; action?: string | null }> | null | undefined;
   links: { aussendienst: string; objekt: (id: string) => string };
 }) {
-  const hn = useAsync(() => ladeHeuteNachtGeteilt(client, orgId), [client, orgId]);
+  // Temperatur und Glätte-Wort aus heute_nacht nur für Betriebe mit Wetter-Funktionen (DE/AT/CH, wetterFaehig.ts wie die
+  // App) — sonst kein Abruf und keine Lage-Zeile; Gruß, Fortschritt und Einsatz-Steuerung bleiben
+  const wetter = faehigFuer(useOrgOptional()?.data?.org.land ?? null).wetterGuide;
+  const hn = useAsync(async () => (wetter ? ladeHeuteNachtGeteilt(client, orgId) : null), [client, orgId, wetter]);
   const stand = useAsync(() => ladeTeamStand(client, orgId), [client, orgId]);
   // Team-Stand jede Minute still (wie die App), Wetter alle 10 Minuten (wie die Karte) — nur, solange der Tab sichtbar ist
   useLiveRefresh([stand.refresh], 60_000);
