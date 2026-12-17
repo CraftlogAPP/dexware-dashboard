@@ -1096,6 +1096,10 @@
   "de": "useOrg außerhalb von OrgProvider",
   "t": "useOrg käytetty OrgProviderin ulkopuolella"
  },
+ "rahmen.components.PaddleKasse.abrechnungInLandeswaehrung": {
+  "de": "Abrechnung in deiner Landeswährung, Betrag wird im Bezahlfenster angezeigt.",
+  "t": "Veloitus tapahtuu oman maasi valuutassa, summa näkyy maksuikkunassa."
+ },
  "rahmen.components.PaddleKasse.an": {
   "de": " an ",
   "t": " → "
@@ -1152,6 +1156,10 @@
   "de": " Karte oder PayPal, Preise inkl. USt.",
   "t": " Kortti tai PayPal, hinnat sisältävät ALV:n"
  },
+ "rahmen.components.PaddleKasse.kasseAufEnglisch": {
+  "de": "Die Kasse von Paddle erscheint auf Englisch.",
+  "t": "Paddlen kassa näkyy englanniksi."
+ },
  "rahmen.components.PaddleKasse.kasseOeffnet": {
   "de": "Kasse öffnet …",
   "t": "Kassa avautuu …"
@@ -1162,7 +1170,7 @@
  },
  "rahmen.components.PaddleKasse.kaufbedingungenVonPaddle": {
   "de": "Kaufbedingungen von Paddle ↗",
-  "t": "Paddlen ostoehdot ↗"
+  "t": "Paddlen ostoehdot (englanniksi) ↗"
  },
  "rahmen.components.PaddleKasse.ohneAppStoreZum": {
   "de": "Ohne App-Store — zum Beispiel am iPhone. Der Tarif gilt für dein Konto ",

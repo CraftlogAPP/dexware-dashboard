@@ -363,6 +363,8 @@ registrieren({
   'rahmen.components.PaddleKasse.widerrufErstattung': 'Widerruf & Erstattung',
   'rahmen.components.PaddleKasse.datenschutz': 'Datenschutz',
   'rahmen.components.PaddleKasse.kaufbedingungenVonPaddle': 'Kaufbedingungen von Paddle ↗',
+  'rahmen.components.PaddleKasse.kasseAufEnglisch': 'Die Kasse von Paddle erscheint auf Englisch.',
+  'rahmen.components.PaddleKasse.abrechnungInLandeswaehrung': 'Abrechnung in deiner Landeswährung, Betrag wird im Bezahlfenster angezeigt.',
   'rahmen.components.PaddleKasse.deinenBetrieb': 'deinen Betrieb',
   'rahmen.components.PaddleKasse.danke': 'Danke! ',
   'rahmen.components.PaddleKasse.istGekauft': ' ist gekauft.',

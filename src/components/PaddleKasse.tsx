@@ -14,6 +14,8 @@ import {
   kasseEinrichten,
   kassePakete,
   kaufen,
+  kasseEnglischStatt,
+  landNichtEuro,
   proInKundenInfo,
   warteAufPro,
   AngebotFehltError,
@@ -77,6 +79,7 @@ export function PaddleKasse({
   gruppen,
   berechtigungFuer,
   recht = RECHT_DEXWARE,
+  land = null,
 }: {
   appName: string;
   lead: string;
@@ -111,6 +114,8 @@ export function PaddleKasse({
   berechtigungFuer?: (pkg: string) => string;
   /** Links unter der Kasse (Standard dexware.app) */
   recht?: KasseRecht;
+  /** Land des Betriebs (ISO): außerhalb des Euro-Raums der Hinweis „Abrechnung in deiner Landeswährung“ (Update 2, U24) */
+  land?: string | null;
 }) {
   const [phase, setPhase] = useState<'laden' | 'bereit' | 'ladefehler' | 'kauf'>('laden');
   const [pakete, setPakete] = useState<KassenPaket[]>([]);
@@ -213,6 +218,7 @@ export function PaddleKasse({
           </>
         )}
       </p>
+      {kasseEnglischStatt() && <p className="muted small" style={{ marginTop: 0 }}>{$t('rahmen.components.PaddleKasse.kasseAufEnglisch')}</p>}
       {sandbox && (
         <div className="info-box">
           <b>{$t('rahmen.components.PaddleKasse.testmodus')}</b>{$t('rahmen.components.PaddleKasse.bezahltWirdMitDer')}
@@ -265,6 +271,9 @@ export function PaddleKasse({
           )}
         </section>
       ))}
+      {landNichtEuro(land) && (phase === 'bereit' || phase === 'kauf') && (
+        <p className="muted small" style={{ margin: '4px 0 0' }}>{$t('rahmen.components.PaddleKasse.abrechnungInLandeswaehrung')}</p>
+      )}
       {meldung && (
         <div className={meldung.art === 'fehler' ? 'info-box' : 'muted small kasse-abbruch'} role="status">
           {meldung.text}

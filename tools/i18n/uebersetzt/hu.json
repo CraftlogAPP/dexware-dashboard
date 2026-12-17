@@ -1096,6 +1096,10 @@
   "de": "useOrg außerhalb von OrgProvider",
   "t": "useOrg az OrgProvider-en kívül"
  },
+ "rahmen.components.PaddleKasse.abrechnungInLandeswaehrung": {
+  "de": "Abrechnung in deiner Landeswährung, Betrag wird im Bezahlfenster angezeigt.",
+  "t": "Elszámolás a saját pénznemedben, az összeg a fizetési ablakban jelenik meg."
+ },
  "rahmen.components.PaddleKasse.an": {
   "de": " an ",
   "t": " címzettje: "
@@ -1152,6 +1156,10 @@
   "de": " Karte oder PayPal, Preise inkl. USt.",
   "t": " Kártya vagy PayPal, az árak az áfát tartalmazzák."
  },
+ "rahmen.components.PaddleKasse.kasseAufEnglisch": {
+  "de": "Die Kasse von Paddle erscheint auf Englisch.",
+  "t": "A Paddle pénztára angolul jelenik meg."
+ },
  "rahmen.components.PaddleKasse.kasseOeffnet": {
   "de": "Kasse öffnet …",
   "t": "Pénztár megnyitása …"
@@ -1162,7 +1170,7 @@
  },
  "rahmen.components.PaddleKasse.kaufbedingungenVonPaddle": {
   "de": "Kaufbedingungen von Paddle ↗",
-  "t": "A Paddle vásárlási feltételei ↗"
+  "t": "A Paddle vásárlási feltételei (angol nyelvű) ↗"
  },
  "rahmen.components.PaddleKasse.ohneAppStoreZum": {
   "de": "Ohne App-Store — zum Beispiel am iPhone. Der Tarif gilt für dein Konto ",

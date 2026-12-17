@@ -26,12 +26,15 @@ export function AussenPaketKasse({
   dexId,
   email,
   onGekauft,
+  land = null,
 }: {
   konf: KasseKonfig | null;
   stand: AussenStand | null | undefined;
   dexId: string;
   email: string;
   onGekauft?: (info: GekauftInfo) => void;
+  /** Land des Betriebs (ISO) für den Hinweis „Abrechnung in deiner Landeswährung“ (Update 2, U24) */
+  land?: string | null;
 }) {
   if (!konf) return null;
   const e = aussenWebAngebot(stand);
@@ -48,6 +51,7 @@ export function AussenPaketKasse({
       dexId={dexId}
       email={email}
       onGekauft={onGekauft}
+      land={land}
       berechtigung={AUSSEN_BERECHTIGUNG}
       berechtigungFuer={aussenBerechtigungFuer}
       produkt={$t('rahmen.components.AussenPaketKaufweg.dasAussenanlagenPaketSpieldex')}

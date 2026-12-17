@@ -1096,6 +1096,10 @@
   "de": "useOrg außerhalb von OrgProvider",
   "t": "useOrg poza OrgProvider"
  },
+ "rahmen.components.PaddleKasse.abrechnungInLandeswaehrung": {
+  "de": "Abrechnung in deiner Landeswährung, Betrag wird im Bezahlfenster angezeigt.",
+  "t": "Rozliczenie w twojej walucie krajowej, kwota pojawi się w oknie płatności."
+ },
  "rahmen.components.PaddleKasse.an": {
   "de": " an ",
   "t": " na adres "
@@ -1152,6 +1156,10 @@
   "de": " Karte oder PayPal, Preise inkl. USt.",
   "t": " Karta lub PayPal, ceny z VAT."
  },
+ "rahmen.components.PaddleKasse.kasseAufEnglisch": {
+  "de": "Die Kasse von Paddle erscheint auf Englisch.",
+  "t": "Kasa Paddle wyświetla się po angielsku."
+ },
  "rahmen.components.PaddleKasse.kasseOeffnet": {
   "de": "Kasse öffnet …",
   "t": "Otwieranie kasy …"
@@ -1162,7 +1170,7 @@
  },
  "rahmen.components.PaddleKasse.kaufbedingungenVonPaddle": {
   "de": "Kaufbedingungen von Paddle ↗",
-  "t": "Warunki zakupu Paddle ↗"
+  "t": "Warunki zakupu Paddle (po angielsku) ↗"
  },
  "rahmen.components.PaddleKasse.ohneAppStoreZum": {
   "de": "Ohne App-Store — zum Beispiel am iPhone. Der Tarif gilt für dein Konto ",

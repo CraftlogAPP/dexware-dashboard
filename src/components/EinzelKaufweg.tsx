@@ -33,6 +33,7 @@ export function EinzelKasse({
   onGekauft,
   intro,
   recht,
+  land = null,
 }: {
   app: AppConfig;
   kasse: EinzelKasseDaten;
@@ -44,6 +45,8 @@ export function EinzelKasse({
   intro?: ReactNode;
   /** Rechtstexte unter der Kasse (Standard dexware.app) — Apps mit eigener Marke: ihre Website */
   recht?: KasseRecht;
+  /** Land des Betriebs (ISO) für den Hinweis „Abrechnung in deiner Landeswährung“ (Update 2, U24) */
+  land?: string | null;
 }) {
   const stand = useAsync(() => ladeEinzelStand(dexId, app, kasse), [dexId, app.id, kasse.kuerzel]);
   const e = einzelWebAngebot(app.name, stand.data);
@@ -76,6 +79,7 @@ export function EinzelKasse({
       dexId={dexId}
       email={email}
       onGekauft={gekauft}
+      land={land}
       berechtigungFuer={berFuer}
       recht={recht}
       intro={

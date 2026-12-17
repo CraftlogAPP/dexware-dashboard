@@ -315,6 +315,7 @@ function AboContent({
               dexId={dexId}
               email={email}
               onGekauft={onGekauft}
+              land={orgCtx?.org.land ?? null}
             />
           ) : orgProState.loading ? null : (
             // Server-Antwort zum Pro des Betriebs unklar: lieber nicht verkaufen (wie beim gestörten Suite-Server)
@@ -334,15 +335,15 @@ function AboContent({
           // kein Doppelkauf) + Weg über Google Play/Rechnung
           <>
             {einzel && einzelKonf && onGekauft && (
-              <EinzelKasse app={app} kasse={einzel} konf={einzelKonf} dexId={dexId} email={email} onGekauft={onGekauft} />
+              <EinzelKasse app={app} kasse={einzel} konf={einzelKonf} dexId={dexId} email={email} onGekauft={onGekauft} land={orgCtx?.org.land ?? null} />
             )}
-            <PruefpaketKaufweg app={app} offer={proOffer} dexId={dexId} email={email} onGekauft={onGekauft} />
+            <PruefpaketKaufweg app={app} offer={proOffer} dexId={dexId} email={email} onGekauft={onGekauft} land={orgCtx?.org.land ?? null} />
           </>
         ) : einzel && einzelKonf && onGekauft ? (
           // Einzel-Apps außerhalb der Suite (02.12.2026): Kasse der App + Weg in der App über Google Play
           <>
-            <EinzelKasse app={app} kasse={einzel} konf={einzelKonf} dexId={dexId} email={email} onGekauft={onGekauft} />
-            {aussenApp && <AussenPaketKasse konf={aussenKonf} stand={aussenStand} dexId={dexId} email={email} onGekauft={onGekauft} />}
+            <EinzelKasse app={app} kasse={einzel} konf={einzelKonf} dexId={dexId} email={email} onGekauft={onGekauft} land={orgCtx?.org.land ?? null} />
+            {aussenApp && <AussenPaketKasse konf={aussenKonf} stand={aussenStand} dexId={dexId} email={email} onGekauft={onGekauft} land={orgCtx?.org.land ?? null} />}
             {proOffer && <KaufwegApp app={app} offer={proOffer} />}
           </>
         ) : nurPreise ? (
@@ -354,7 +355,7 @@ function AboContent({
       {/* Ganzjahres-Paket / Kombi im Browser (28.11.2026): gleiche Grundregel wie oben (darfKaufen, Betrieb ohne Pro klar),
           dazu entscheidet die Suite-Funktion paket, was für DIESES Konto passt — sonst nichts (src/lib/ganzjahr.ts). */}
       {paketImBrowser && kasse && onGekauft && dexId && email && (
-          <GanzjahrKasse appId={app.id} appName={app.name} konf={kasse} dexId={dexId} email={email} session={session} onGekauft={onGekauft} />
+          <GanzjahrKasse appId={app.id} appName={app.name} konf={kasse} dexId={dexId} email={email} session={session} onGekauft={onGekauft} land={orgCtx?.org.land ?? null} />
         )}
 
       {current && <EntitlementDetails info={current} />}

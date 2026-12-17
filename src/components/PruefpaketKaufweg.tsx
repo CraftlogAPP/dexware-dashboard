@@ -101,12 +101,15 @@ export function PruefpaketKaufweg({
   dexId,
   email,
   onGekauft,
+  land = null,
 }: {
   app: AppConfig;
   offer?: WebOffer;
   dexId: string;
   email: string;
   onGekauft?: (info: GekauftInfo) => void;
+  /** Land des Betriebs (ISO) für den Hinweis „Abrechnung in deiner Landeswährung“ (Update 2, U24) */
+  land?: string | null;
 }) {
   const { search } = useLocation();
   const konf = pruefpaketKonfig({ env: import.meta.env, search });
@@ -130,6 +133,7 @@ export function PruefpaketKaufweg({
           dexId={dexId}
           email={email}
           onGekauft={onGekauft}
+          land={land}
           berechtigung={PRUEFPAKET_BERECHTIGUNG}
           produkt={$t('rahmen.components.PruefpaketKaufweg.dasPruefPaketDexware')}
           okText={$t('rahmen.components.PruefpaketKaufweg.dasPruefPaketIst', { n, email })}

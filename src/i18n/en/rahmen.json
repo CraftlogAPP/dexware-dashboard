@@ -342,6 +342,8 @@
  "rahmen.components.PaddleKasse.widerrufErstattung": "Withdrawal & refund",
  "rahmen.components.PaddleKasse.datenschutz": "Privacy",
  "rahmen.components.PaddleKasse.kaufbedingungenVonPaddle": "Paddle’s terms of purchase ↗",
+ "rahmen.components.PaddleKasse.kasseAufEnglisch": "The Paddle checkout appears in English.",
+ "rahmen.components.PaddleKasse.abrechnungInLandeswaehrung": "You’ll be charged in your local currency; the amount is shown in the payment window.",
  "rahmen.components.PaddleKasse.deinenBetrieb": "your business",
  "rahmen.components.PaddleKasse.danke": "Thank you! ",
  "rahmen.components.PaddleKasse.istGekauft": " has been purchased.",

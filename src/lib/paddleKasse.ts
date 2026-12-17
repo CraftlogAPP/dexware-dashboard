@@ -462,6 +462,18 @@ export function kasseEnglischStatt(s: string = seitenSprache()): boolean {
   return s !== 'de' && s !== 'en' && kassenSprache(s).selectedLocale === 'en';
 }
 
+/**
+ * Länder mit dem Euro (Stand 2026: 21 EU-Staaten samt Bulgarien seit 01.01.2026, dazu Andorra, Kosovo, Monaco, Montenegro,
+ * San Marino, Vatikan). Außerhalb davon rechnet Paddle in der Landeswährung ab (automatische Umrechnung, Alex 17.12.) —
+ * die Kasse sagt das unter den Preisen (Update 2, U24). Land unbekannt oder „XX“ → kein Hinweis (wie bisher).
+ */
+export const EURO_LAENDER: readonly string[] = ['AT', 'BE', 'BG', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SI', 'SK',
+  'AD', 'XK', 'MC', 'ME', 'SM', 'VA'];
+export function landNichtEuro(land: string | null | undefined): boolean {
+  const l = typeof land === 'string' ? land.trim().toUpperCase() : '';
+  return /^[A-Z]{2}$/.test(l) && l !== 'XX' && !EURO_LAENDER.includes(l);
+}
+
 export type KaufErgebnis =
   | { art: 'erfolg'; proBestaetigt: boolean }
   | { art: 'abbruch' }

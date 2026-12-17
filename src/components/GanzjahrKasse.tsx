@@ -30,6 +30,7 @@ export function GanzjahrKasse({
   email,
   session,
   onGekauft,
+  land = null,
 }: {
   appId: string;
   appName: string;
@@ -38,6 +39,8 @@ export function GanzjahrKasse({
   email: string;
   session: Session | null | undefined;
   onGekauft: (info: GekauftInfo) => void;
+  /** Land des Betriebs (ISO) für den Hinweis „Abrechnung in deiner Landeswährung“ (Update 2, U24) */
+  land?: string | null;
 }) {
   const stand = useAsync(() => ladePaketStand(appId, session), [appId, session?.access_token]);
   const a = paketWebAngebot(appId, stand.data ?? null);
@@ -60,6 +63,7 @@ export function GanzjahrKasse({
           dexId={dexId}
           email={email}
           onGekauft={onGekauft}
+          land={land}
         />
       ) : null}
       {a.paket && konf.paket ? (
@@ -75,6 +79,7 @@ export function GanzjahrKasse({
           dexId={dexId}
           email={email}
           onGekauft={onGekauft}
+          land={land}
         />
       ) : null}
     </>

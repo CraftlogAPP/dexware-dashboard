@@ -3073,6 +3073,148 @@
           "      ...kassenSprache(),"
         ]
       ]
+    },
+    {
+      "datei": "src/lib/paddleKasse.ts",
+      "grund": "Update 2 U24/U26 (Paddle, Alex 17.12.: automatische Währungsumrechnung): Hinweis „Abrechnung in deiner Landeswährung …“ unter den Preisen, nur wenn das Land des Betriebs nicht im Euro-Raum liegt (landNichtEuro; Land unbekannt/XX → nichts); Hinweis „Die Kasse von Paddle erscheint auf Englisch.“ nur bei cs/hu/ro/bg/fi (kasseEnglischStatt). Deutsch mit Betrieb in DE/AT: nichts Neues; CH/LI (Franken): der deutsche Hinweis erscheint bewusst",
+      "test": "tests/paddle-kasse.test.mjs [5c]",
+      "ersetzen": [
+        [
+          "export type KaufErgebnis =",
+          "/**\n * Länder mit dem Euro (Stand 2026: 21 EU-Staaten samt Bulgarien seit 01.01.2026, dazu Andorra, Kosovo, Monaco, Montenegro,\n * San Marino, Vatikan). Außerhalb davon rechnet Paddle in der Landeswährung ab (automatische Umrechnung, Alex 17.12.) —\n * die Kasse sagt das unter den Preisen (Update 2, U24). Land unbekannt oder „XX“ → kein Hinweis (wie bisher).\n */\nexport const EURO_LAENDER: readonly string[] = ['AT', 'BE', 'BG', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SI', 'SK',\n  'AD', 'XK', 'MC', 'ME', 'SM', 'VA'];\nexport function landNichtEuro(land: string | null | undefined): boolean {\n  const l = typeof land === 'string' ? land.trim().toUpperCase() : '';\n  return /^[A-Z]{2}$/.test(l) && l !== 'XX' && !EURO_LAENDER.includes(l);\n}\n\nexport type KaufErgebnis ="
+        ]
+      ]
+    },
+    {
+      "datei": "src/components/PaddleKasse.tsx",
+      "grund": "Update 2 U24/U26 (Paddle, Alex 17.12.: automatische Währungsumrechnung): Hinweis „Abrechnung in deiner Landeswährung …“ unter den Preisen, nur wenn das Land des Betriebs nicht im Euro-Raum liegt (landNichtEuro; Land unbekannt/XX → nichts); Hinweis „Die Kasse von Paddle erscheint auf Englisch.“ nur bei cs/hu/ro/bg/fi (kasseEnglischStatt). Deutsch mit Betrieb in DE/AT: nichts Neues; CH/LI (Franken): der deutsche Hinweis erscheint bewusst",
+      "test": "tests/paddle-kasse.test.mjs [5c]",
+      "ersetzen": [
+        [
+          "  kaufen,\n  proInKundenInfo,",
+          "  kaufen,\n  kasseEnglischStatt,\n  landNichtEuro,\n  proInKundenInfo,"
+        ],
+        [
+          "  recht = RECHT_DEXWARE,\n}: {",
+          "  recht = RECHT_DEXWARE,\n  land = null,\n}: {"
+        ],
+        [
+          "  recht?: KasseRecht;\n}) {",
+          "  recht?: KasseRecht;\n  /** Land des Betriebs (ISO): außerhalb des Euro-Raums der Hinweis „Abrechnung in deiner Landeswährung“ (Update 2, U24) */\n  land?: string | null;\n}) {"
+        ],
+        [
+          "      {sandbox && (\n        <div className=\"info-box\">",
+          "      {kasseEnglischStatt() && <p className=\"muted small\" style={{ marginTop: 0 }}>Die Kasse von Paddle erscheint auf Englisch.</p>}\n      {sandbox && (\n        <div className=\"info-box\">"
+        ],
+        [
+          "      {meldung && (",
+          "      {landNichtEuro(land) && (phase === 'bereit' || phase === 'kauf') && (\n        <p className=\"muted small\" style={{ margin: '4px 0 0' }}>Abrechnung in deiner Landeswährung, Betrag wird im Bezahlfenster angezeigt.</p>\n      )}\n      {meldung && ("
+        ]
+      ]
+    },
+    {
+      "datei": "src/components/AboPage.tsx",
+      "grund": "Update 2 U24/U26 (Paddle, Alex 17.12.: automatische Währungsumrechnung): Hinweis „Abrechnung in deiner Landeswährung …“ unter den Preisen, nur wenn das Land des Betriebs nicht im Euro-Raum liegt (landNichtEuro; Land unbekannt/XX → nichts); Hinweis „Die Kasse von Paddle erscheint auf Englisch.“ nur bei cs/hu/ro/bg/fi (kasseEnglischStatt). Deutsch mit Betrieb in DE/AT: nichts Neues; CH/LI (Franken): der deutsche Hinweis erscheint bewusst",
+      "test": "tests/paddle-kasse.test.mjs [5c]",
+      "ersetzen": [
+        [
+          "              email={email}\n              onGekauft={onGekauft}\n            />\n          ) : orgProState.loading ? null : (",
+          "              email={email}\n              onGekauft={onGekauft}\n              land={orgCtx?.org.land ?? null}\n            />\n          ) : orgProState.loading ? null : ("
+        ]
+      ]
+    },
+    {
+      "datei": "src/components/GanzjahrKasse.tsx",
+      "grund": "Update 2 U24: Land des Betriebs auch an die übrigen Kassen der Abo-Seite (Einzel-App, Prüf-Paket, Außenanlagen-Paket, Ganzjahres-Paket/Kombi) — Hinweis „Abrechnung in deiner Landeswährung“ nur außerhalb des Euro-Raums (z. B. CH/LI: Franken); Betrieb in DE/AT oder Land unbekannt: nichts Neues",
+      "test": "tests/paddle-kasse.test.mjs [5c]",
+      "ersetzen": [
+        [
+          "  session,\n  onGekauft,\n}: {",
+          "  session,\n  onGekauft,\n  land = null,\n}: {"
+        ],
+        [
+          "  onGekauft: (info: GekauftInfo) => void;\n}) {",
+          "  onGekauft: (info: GekauftInfo) => void;\n  /** Land des Betriebs (ISO) für den Hinweis „Abrechnung in deiner Landeswährung“ (Update 2, U24) */\n  land?: string | null;\n}) {"
+        ],
+        [
+          "          email={email}\n          onGekauft={onGekauft}\n",
+          "          email={email}\n          onGekauft={onGekauft}\n          land={land}\n",
+          2
+        ]
+      ]
+    },
+    {
+      "datei": "src/components/PruefpaketKaufweg.tsx",
+      "grund": "Update 2 U24: Land des Betriebs auch an die übrigen Kassen der Abo-Seite (Einzel-App, Prüf-Paket, Außenanlagen-Paket, Ganzjahres-Paket/Kombi) — Hinweis „Abrechnung in deiner Landeswährung“ nur außerhalb des Euro-Raums (z. B. CH/LI: Franken); Betrieb in DE/AT oder Land unbekannt: nichts Neues",
+      "test": "tests/paddle-kasse.test.mjs [5c]",
+      "ersetzen": [
+        [
+          "  email,\n  onGekauft,\n}: {",
+          "  email,\n  onGekauft,\n  land = null,\n}: {"
+        ],
+        [
+          "  onGekauft?: (info: GekauftInfo) => void;\n}) {",
+          "  onGekauft?: (info: GekauftInfo) => void;\n  /** Land des Betriebs (ISO) für den Hinweis „Abrechnung in deiner Landeswährung“ (Update 2, U24) */\n  land?: string | null;\n}) {"
+        ],
+        [
+          "          email={email}\n          onGekauft={onGekauft}\n",
+          "          email={email}\n          onGekauft={onGekauft}\n          land={land}\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/components/EinzelKaufweg.tsx",
+      "grund": "Update 2 U24: Land des Betriebs auch an die übrigen Kassen der Abo-Seite (Einzel-App, Prüf-Paket, Außenanlagen-Paket, Ganzjahres-Paket/Kombi) — Hinweis „Abrechnung in deiner Landeswährung“ nur außerhalb des Euro-Raums (z. B. CH/LI: Franken); Betrieb in DE/AT oder Land unbekannt: nichts Neues",
+      "test": "tests/paddle-kasse.test.mjs [5c]",
+      "ersetzen": [
+        [
+          "  intro,\n  recht,\n}: {",
+          "  intro,\n  recht,\n  land = null,\n}: {"
+        ],
+        [
+          "  recht?: KasseRecht;\n}) {",
+          "  recht?: KasseRecht;\n  /** Land des Betriebs (ISO) für den Hinweis „Abrechnung in deiner Landeswährung“ (Update 2, U24) */\n  land?: string | null;\n}) {"
+        ],
+        [
+          "      email={email}\n      onGekauft={gekauft}\n",
+          "      email={email}\n      onGekauft={gekauft}\n      land={land}\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/components/AussenPaketKaufweg.tsx",
+      "grund": "Update 2 U24: Land des Betriebs auch an die übrigen Kassen der Abo-Seite (Einzel-App, Prüf-Paket, Außenanlagen-Paket, Ganzjahres-Paket/Kombi) — Hinweis „Abrechnung in deiner Landeswährung“ nur außerhalb des Euro-Raums (z. B. CH/LI: Franken); Betrieb in DE/AT oder Land unbekannt: nichts Neues",
+      "test": "tests/paddle-kasse.test.mjs [5c]",
+      "ersetzen": [
+        [
+          "  email,\n  onGekauft,\n}: {",
+          "  email,\n  onGekauft,\n  land = null,\n}: {"
+        ],
+        [
+          "  onGekauft?: (info: GekauftInfo) => void;\n}) {",
+          "  onGekauft?: (info: GekauftInfo) => void;\n  /** Land des Betriebs (ISO) für den Hinweis „Abrechnung in deiner Landeswährung“ (Update 2, U24) */\n  land?: string | null;\n}) {"
+        ],
+        [
+          "      email={email}\n      onGekauft={onGekauft}\n",
+          "      email={email}\n      onGekauft={onGekauft}\n      land={land}\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/components/AboPage.tsx",
+      "grund": "Update 2 U24: Land des Betriebs auch an die übrigen Kassen der Abo-Seite (Einzel-App, Prüf-Paket, Außenanlagen-Paket, Ganzjahres-Paket/Kombi) — Hinweis „Abrechnung in deiner Landeswährung“ nur außerhalb des Euro-Raums (z. B. CH/LI: Franken); Betrieb in DE/AT oder Land unbekannt: nichts Neues",
+      "test": "tests/paddle-kasse.test.mjs [5c]",
+      "ersetzen": [
+        [
+          " dexId={dexId} email={email} onGekauft={onGekauft} />",
+          " dexId={dexId} email={email} onGekauft={onGekauft} land={orgCtx?.org.land ?? null} />",
+          4
+        ],
+        [
+          " email={email} session={session} onGekauft={onGekauft} />",
+          " email={email} session={session} onGekauft={onGekauft} land={orgCtx?.org.land ?? null} />"
+        ]
+      ]
     }
   ]
 }
