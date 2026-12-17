@@ -233,7 +233,7 @@
  },
  "rahmen.components.AboPage.aboVerwaltenOderKuendigen": {
   "de": "Abo verwalten oder kündigen",
-  "t": "Hallitse tai peru tilaus"
+  "t": "Hallitse tai irtisano tilaus"
  },
  "rahmen.components.AboPage.abosBeiGooglePlay": {
   "de": "Abos bei Google Play öffnen ↗",
@@ -277,7 +277,7 @@
  },
  "rahmen.components.AboPage.dasAussenanlagenPaketVerwaltest": {
   "de": "Das Außenanlagen-Paket verwaltest und kündigst du dort, wo du es abgeschlossen hast: ",
-  "t": "Ulkoaluepakettia hallitset ja sen perut siellä, mistä sen tilasit: "
+  "t": "Ulkoaluepakettia hallitset ja sen irtisanot siellä, mistä sen tilasit: "
  },
  "rahmen.components.AboPage.deinPruefPaketDexware": {
   "de": "Dein Prüf-Paket (Dexware Suite) wurde in einer ",
@@ -301,7 +301,7 @@
  },
  "rahmen.components.AboPage.detailsKuendigungFindestDu": {
   "de": ". Details & Kündigung findest du bei Google Play (Button unten) — dort steht das Abo unter der App, in der du es gekauft hast.",
-  "t": ". Tiedot ja peruutuksen löydät Google Playsta (painike alla) — siellä tilaus näkyy sen sovelluksen alla, josta ostit sen."
+  "t": ". Tiedot ja irtisanomisen löydät Google Playsta (painike alla) — siellä tilaus näkyy sen sovelluksen alla, josta ostit sen."
  },
  "rahmen.components.AboPage.diesesAboHastDu": {
   "de": "Dieses Abo hast du ",
@@ -313,7 +313,7 @@
  },
  "rahmen.components.AboPage.einHierImBrowser": {
   "de": "Ein hier im Browser gekauftes Abo verwaltest und kündigst du später auf dieser Seite, ein Abo aus der{{w}}",
-  "t": "Täällä selaimessa ostettua tilausta hallitset ja perut myöhemmin tällä sivulla, sovelluksesta{{w}}"
+  "t": "Täällä selaimessa ostettua tilausta hallitset ja irtisanot myöhemmin tällä sivulla, sovelluksesta{{w}}"
  },
  "rahmen.components.AboPage.gekauftUeberUnserenZahlungspartn": {
   "de": " gekauft über unseren Zahlungspartner ",
@@ -325,7 +325,7 @@
  },
  "rahmen.components.AboPage.gekuendigtLaeuftAus": {
   "de": "gekündigt — läuft aus",
-  "t": "peruttu — päättyy"
+  "t": "irtisanottu — päättyy"
  },
  "rahmen.components.AboPage.googlePlay": {
   "de": "Google Play",
@@ -361,11 +361,11 @@
  },
  "rahmen.components.AboPage.kuendigenOderDieZahlungsart": {
   "de": ". Kündigen oder die Zahlungsart ändern kannst du über den Link in der Kaufbestätigung (E-Mail von Paddle) oder hier:",
-  "t": ". Voit perua tilauksen tai vaihtaa maksutapaa ostovahvistuksen linkistä (Paddlen sähköposti) tai tästä:"
+  "t": ". Voit irtisanoa tilauksen tai vaihtaa maksutapaa ostovahvistuksen linkistä (Paddlen sähköposti) tai tästä:"
  },
  "rahmen.components.AboPage.kuendigenPausierenOderZahlungsda": {
   "de": " — kündigen, pausieren oder Zahlungsdaten ändern geht daher nicht direkt hier, sondern in deinem Play-Konto: am Handy über ",
-  "t": " kautta — siksi tilauksen peruminen, tauolle laittaminen tai maksutietojen muuttaminen ei onnistu suoraan täällä, vaan Play-tililläsi: puhelimessa kohdasta "
+  "t": " kautta — siksi tilauksen irtisanominen, tauolle laittaminen tai maksutietojen muuttaminen ei onnistu suoraan täällä, vaan Play-tililläsi: puhelimessa kohdasta "
  },
  "rahmen.components.AboPage.laeuftAbAm": {
   "de": "Läuft ab am",
@@ -377,15 +377,15 @@
  },
  "rahmen.components.AboPage.nachEinerKuendigungBleibt": {
   "de": "Nach einer Kündigung bleibt der Tarif bis zum Ende des bezahlten Zeitraums aktiv. Widerruf und Erstattung laufen über Paddle (Link in der Kaufbestätigung) nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle; Hilfe: support@dexware.app.{{w}}",
-  "t": "Peruutuksen jälkeen taso on voimassa maksetun jakson loppuun. Peruuttaminen ja palautus hoidetaan Paddlen kautta lakisääteisen peruuttamisoikeuden ja Paddlen ostoehtojen mukaisesti; apua: support@dexware.app.{{w}}"
+  "t": "Irtisanomisen jälkeen taso on voimassa maksetun jakson loppuun. Peruuttaminen ja maksun palautus hoidetaan Paddlen kautta lakisääteisen peruuttamisoikeuden ja Paddlen ostoehtojen mukaisesti; apua: support@dexware.app.{{w}}"
  },
  "rahmen.components.AboPage.nachEinerKuendigungBleibt2": {
   "de": "Nach einer Kündigung bleibt das Paket bis zum Ende des bezahlten Zeitraums aktiv. Widerruf und Erstattung bei einem Kauf im Browser laufen über Paddle nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle; Hilfe: support@dexware.app.{{w}}",
-  "t": "Peruutuksen jälkeen paketti on voimassa maksetun jakson loppuun. Selaimessa tehdyn oston peruuttaminen ja palautus hoidetaan Paddlen kautta lakisääteisen peruuttamisoikeuden ja Paddlen ostoehtojen mukaisesti; apua: support@dexware.app.{{w}}"
+  "t": "Irtisanomisen jälkeen paketti on voimassa maksetun jakson loppuun. Selaimessa tehdyn oston peruuttaminen ja maksun palautus hoidetaan Paddlen kautta lakisääteisen peruuttamisoikeuden ja Paddlen ostoehtojen mukaisesti; apua: support@dexware.app.{{w}}"
  },
  "rahmen.components.AboPage.nachEinerKuendigungBleibt3": {
   "de": "Nach einer Kündigung bleibt der Tarif bis zum Ende des bezahlten Zeitraums aktiv und läuft dann automatisch aus.",
-  "t": "Peruutuksen jälkeen taso on voimassa maksetun jakson loppuun ja päättyy sitten automaattisesti."
+  "t": "Irtisanomisen jälkeen taso on voimassa maksetun jakson loppuun ja päättyy sitten automaattisesti."
  },
  "rahmen.components.AboPage.obFuerDeinenBetrieb": {
   "de": "Ob für deinen Betrieb schon Pro freigeschaltet ist (z. B. auf Rechnung), konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du ein Abo abschließt.",
@@ -465,7 +465,7 @@
  },
  "rahmen.components.AboPage.widerrufErstattung": {
   "de": "Widerruf & Erstattung",
-  "t": "Peruuttaminen & palautus"
+  "t": "Peruuttaminen & maksun palautus"
  },
  "rahmen.components.AppArea.alleDashboards": {
   "de": "Alle Dashboards",
@@ -549,7 +549,7 @@
  },
  "rahmen.components.AussenPaketKaufweg.undBaumdexFreiIn": {
   "de": " und BaumDex frei; in BaumDex meldest du dich mit derselben E-Mail-Adresse an. Verwalten und kündigen: dort, wo du es abgeschlossen hast (Google Play oder Paddle — Link in der Kaufbestätigung).",
-  "t": " ja BaumDex; BaumDexiin kirjaudut samalla sähköpostiosoitteella. Hallinta ja peruutus: siellä, mistä sen tilasit (Google Play tai Paddle — linkki ostovahvistuksessa)."
+  "t": " ja BaumDex; BaumDexiin kirjaudut samalla sähköpostiosoitteella. Hallinta ja irtisanominen: siellä, mistä sen tilasit (Google Play tai Paddle — linkki ostovahvistuksessa)."
  },
  "rahmen.components.EinzelKaufweg.deinAbo": {
   "de": "Dein Abo ",
@@ -561,7 +561,7 @@
  },
  "rahmen.components.EinzelKaufweg.gekuendigtLaeuftAusAm": {
   "de": "gekündigt, läuft aus am",
-  "t": "peruttu, päättyy"
+  "t": "irtisanottu, päättyy"
  },
  "rahmen.components.EinzelKaufweg.giltBis": {
   "de": "gilt bis",
@@ -597,7 +597,7 @@
  },
  "rahmen.components.EinzelKaufweg.verwaltenUndKuendigenUnten": {
   "de": ". Verwalten und kündigen: unten bei Paddle oder über den Link in der Kaufbestätigung.",
-  "t": ". Hallinta ja peruutus: alempana Paddlessa tai ostovahvistuksen linkistä."
+  "t": ". Hallinta ja irtisanominen: alempana Paddlessa tai ostovahvistuksen linkistä."
  },
  "rahmen.components.ErrorBoundary.dieserTeilLaesstSich": {
   "de": "Dieser Teil lässt sich gerade nicht öffnen",
@@ -1041,7 +1041,7 @@
  },
  "rahmen.components.GanzjahrKasse.monatlichKuendbar": {
   "de": "monatlich kündbar",
-  "t": "peruttavissa kuukausittain"
+  "t": "irtisanottavissa kuukausittain"
  },
  "rahmen.components.GanzjahrKasse.paketProJahr": {
   "de": "Paket Pro · Jahr",
@@ -1150,7 +1150,7 @@
  },
  "rahmen.components.PaddleKasse.jederzeitZumLaufzeitendeKuendbar": {
   "de": " Jederzeit zum Laufzeitende kündbar",
-  "t": " Peruttavissa milloin tahansa jakson loppuun"
+  "t": " Irtisanottavissa milloin tahansa jakson loppuun"
  },
  "rahmen.components.PaddleKasse.karteOderPaypalPreise": {
   "de": " Karte oder PayPal, Preise inkl. USt.",
@@ -1206,7 +1206,7 @@
  },
  "rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer": {
   "de": " Verkäufer und Vertragspartner für den Kauf ist Paddle.com Market Limited („Merchant of Record“): Paddle wickelt die Zahlung ab, stellt die Rechnung aus und zeigt im Bestellfenster seine Kaufbedingungen samt Widerrufsbelehrung. Das Abo verlängert sich automatisch um die gewählte Laufzeit, bis du kündigst — kündigen kannst du jederzeit zum Ende der Laufzeit, über den Link in der Kaufbestätigung von Paddle oder hier auf der Abo-Seite. Widerruf und Erstattung richten sich nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle.",
-  "t": " Oston myyjä ja sopimuskumppani on Paddle.com Market Limited (”Merchant of Record”): Paddle hoitaa maksun, laatii laskun ja näyttää tilausikkunassa ostoehtonsa sekä peruuttamisohjeet. Tilaus uusiutuu automaattisesti valitun jakson verran, kunnes perut sen — voit perua milloin tahansa jakson loppuun Paddlen ostovahvistuksen linkistä tai täällä tilaussivulla. Peruuttaminen ja palautus määräytyvät lakisääteisen peruuttamisoikeuden ja Paddlen ostoehtojen mukaan."
+  "t": " Oston myyjä ja sopimuskumppani on Paddle.com Market Limited (”Merchant of Record”): Paddle hoitaa maksun, laatii laskun ja näyttää tilausikkunassa ostoehtonsa sekä peruuttamisohjeet. Tilaus uusiutuu automaattisesti valitun jakson verran, kunnes irtisanot sen — voit irtisanoa sen milloin tahansa jakson loppuun Paddlen ostovahvistuksen linkistä tai täällä tilaussivulla. Peruuttaminen ja maksun palautus määräytyvät lakisääteisen peruuttamisoikeuden ja Paddlen ostoehtojen mukaan."
  },
  "rahmen.components.PaddleKasse.weiterZurKasse": {
   "de": "Weiter zur Kasse",
@@ -1214,7 +1214,7 @@
  },
  "rahmen.components.PaddleKasse.widerrufErstattung": {
   "de": "Widerruf & Erstattung",
-  "t": "Peruuttaminen & palautus"
+  "t": "Peruuttaminen & maksun palautus"
  },
  "rahmen.components.PaddleKasse.zurUebersicht": {
   "de": "Zur Übersicht",
@@ -1258,7 +1258,7 @@
  },
  "rahmen.components.PruefpaketKaufweg.esSchaltetProIn": {
   "de": ". Es schaltet Pro in allen {{length}} Prüf-Apps frei. Verwalten und kündigen: unten bei Paddle oder über den Link in der Kaufbestätigung.",
-  "t": ". Se avaa Pron kaikissa {{length}} tarkastussovelluksessa. Hallinta ja peruutus: alempana Paddlessa tai ostovahvistuksen linkistä."
+  "t": ". Se avaa Pron kaikissa {{length}} tarkastussovelluksessa. Hallinta ja irtisanominen: alempana Paddlessa tai ostovahvistuksen linkistä."
  },
  "rahmen.components.PruefpaketKaufweg.gekauftZahlungspartnerPaddle": {
   "de": " gekauft (Zahlungspartner Paddle)",
@@ -1266,7 +1266,7 @@
  },
  "rahmen.components.PruefpaketKaufweg.gekuendigtLaeuftAusAm": {
   "de": "gekündigt, läuft aus am",
-  "t": "peruttu, päättyy"
+  "t": "irtisanottu, päättyy"
  },
  "rahmen.components.PruefpaketKaufweg.giltBis": {
   "de": "gilt bis",
@@ -1570,7 +1570,7 @@
  },
  "rahmen.components.WebBuy.jederzeitZumLaufzeitendeKuendbar": {
   "de": " Jederzeit zum Laufzeitende kündbar",
-  "t": " Peruttavissa milloin tahansa jakson loppuun"
+  "t": " Irtisanottavissa milloin tahansa jakson loppuun"
  },
  "rahmen.components.WebBuy.karteOderPaypalPreise": {
   "de": " Karte oder PayPal, Preise inkl. USt.",
@@ -1594,7 +1594,7 @@
  },
  "rahmen.components.WebBuy.widerrufErstattung": {
   "de": "Widerruf & Erstattung",
-  "t": "Peruuttaminen & palautus"
+  "t": "Peruuttaminen & maksun palautus"
  },
  "rahmen.components.form.bitteAusfuellen": {
   "de": "Bitte „{{label}}\" ausfüllen.",
@@ -1734,7 +1734,7 @@
  },
  "rahmen.lib.aboAnzeige.laeuftZumKombiPreis": {
   "de": "{{name}} läuft zum Kombi-Preis — solange dein {{w}}-Jahresabo läuft{{w2}}. Verwalten und kündigen: in Google Play bzw. bei einem Kauf im Browser über den Link in der Bestätigungs-Mail von Paddle.",
-  "t": "{{name}} toimii yhdistelmähinnalla — niin kauan kuin {{w}}-vuositilauksesi on voimassa{{w2}}. Hallinta ja peruutus: Google Playssa tai selainostossa Paddlen vahvistusviestin linkistä."
+  "t": "{{name}} toimii yhdistelmähinnalla — niin kauan kuin {{w}}-vuositilauksesi on voimassa{{w2}}. Hallinta ja irtisanominen: Google Playssa tai selainostossa Paddlen vahvistusviestin linkistä."
  },
  "rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen": {
   "de": "mit einem eingelösten Dankeschön-Code",
@@ -1791,7 +1791,7 @@
  },
  "rahmen.lib.aboAnzeige.verwaltenUndKuendigenKannst": {
   "de": " Verwalten und kündigen kannst du es dort, wo du es gekauft hast: in Google Play unter der App, in der du es abgeschlossen hast, bzw. bei einem Kauf im Browser über den Link in der Bestätigungs-Mail von Paddle.",
-  "t": " Hallitset ja perut sen siellä, mistä sen ostit: Google Playssa sen sovelluksen alla, jossa teit tilauksen, tai selainostossa Paddlen vahvistusviestin linkistä."
+  "t": " Hallitset ja irtisanot sen siellä, mistä sen ostit: Google Playssa sen sovelluksen alla, jossa teit tilauksen, tai selainostossa Paddlen vahvistusviestin linkistä."
  },
  "rahmen.lib.aboAnzeige.winterdex": {
   "de": "WinterDex",
@@ -1799,7 +1799,7 @@
  },
  "rahmen.lib.aussenPaket.anDeinemKontoLaeuft": {
   "de": "An deinem Konto läuft schon ein Abo für {{n}}. Damit du nicht doppelt zahlst, gibt es das Außenanlagen-Paket nur ohne laufendes Abo der beiden Apps. So wechselst du: Kündige das laufende Abo dort, wo du es abgeschlossen hast (Google Play oder „Abo bei Paddle verwalten“) — sobald es abgelaufen ist, kannst du das Paket hier kaufen. Fragen dazu: support@dexware.app.",
-  "t": "Tililläsi on jo tilaus: {{n}}. Jotta et maksaisi kahdesti, ulkoaluepaketin voi ostaa vain, jos kummallakaan sovelluksella ei ole voimassa olevaa tilausta. Näin vaihdat: peru voimassa oleva tilaus siellä, mistä sen tilasit (Google Play tai ”Hallitse tilausta Paddlessa”) — kun se on päättynyt, voit ostaa paketin täältä. Kysyttävää: support@dexware.app."
+  "t": "Tililläsi on jo tilaus: {{n}}. Jotta et maksaisi kahdesti, ulkoaluepaketin voi ostaa vain, jos kummallakaan sovelluksella ei ole voimassa olevaa tilausta. Näin vaihdat: irtisano voimassa oleva tilaus siellä, mistä sen tilasit (Google Play tai ”Hallitse tilausta Paddlessa”) — kun se on päättynyt, voit ostaa paketin täältä. Kysyttävää: support@dexware.app."
  },
  "rahmen.lib.aussenPaket.aussenanlagenPaketPro": {
   "de": "Außenanlagen-Paket Pro",
@@ -1823,7 +1823,7 @@
  },
  "rahmen.lib.aussenPaket.monatlichKuendbar": {
   "de": "monatlich kündbar",
-  "t": "peruttavissa kuukausittain"
+  "t": "irtisanottavissa kuukausittain"
  },
  "rahmen.lib.aussenPaket.obAnDeinemKonto": {
   "de": "Ob an deinem Konto schon ein Abo von SpielDex oder BaumDex läuft, konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du das Außenanlagen-Paket kaufst.",
@@ -1923,7 +1923,7 @@
  },
  "rahmen.lib.einzelKasse.anDeinemKontoLaeuft": {
   "de": "An deinem Konto läuft schon ein Abo für {{appName}} (Google Play). Damit du nicht doppelt zahlst, gibt es den Kauf im Browser nur ohne laufendes Abo. So wechselst du: Kündige dein Abo bei Google Play (Play Store → Profilbild → Zahlungen & Abos → Abos) – sobald es abgelaufen ist, kannst du hier kaufen. Fragen dazu: support@dexware.app.",
-  "t": "Tililläsi on jo {{appName}}-tilaus (Google Play). Jotta et maksaisi kahdesti, selaimessa voi ostaa vain, jos voimassa olevaa tilausta ei ole. Näin vaihdat: peru tilauksesi Google Playssa (Play Kauppa → profiilikuva → Maksut ja tilaukset → Tilaukset) – kun se on päättynyt, voit ostaa täältä. Kysyttävää: support@dexware.app."
+  "t": "Tililläsi on jo {{appName}}-tilaus (Google Play). Jotta et maksaisi kahdesti, selaimessa voi ostaa vain, jos voimassa olevaa tilausta ei ole. Näin vaihdat: irtisano tilauksesi Google Playssa (Play Kauppa → profiilikuva → Maksut ja tilaukset → Tilaukset) – kun se on päättynyt, voit ostaa täältä. Kysyttävää: support@dexware.app."
  },
  "rahmen.lib.einzelKasse.bis15Monteure": {
   "de": "Bis 15 Monteure",
@@ -2007,11 +2007,11 @@
  },
  "rahmen.lib.einzelKasse.verlaengertSichAutomatischUm": {
   "de": "verlängert sich automatisch um ein Jahr, zum Ende der Laufzeit kündbar",
-  "t": "uusiutuu automaattisesti vuodeksi, peruttavissa jakson loppuun"
+  "t": "uusiutuu automaattisesti vuodeksi, irtisanottavissa jakson loppuun"
  },
  "rahmen.lib.einzelKasse.verlaengertSichMonatlichZum": {
   "de": "verlängert sich monatlich, zum Ende des Abomonats kündbar",
-  "t": "uusiutuu kuukausittain, peruttavissa tilauskuukauden loppuun"
+  "t": "uusiutuu kuukausittain, irtisanottavissa tilauskuukauden loppuun"
  },
  "rahmen.lib.ganzjahr.ganzjahresPaketWinterdexObjektde": {
   "de": "Ganzjahres-Paket: WinterDex + ObjektDex – Pro in beiden Apps für {{jahr}} im Jahr oder {{monat}} im Monat (Team bis 50 Mitarbeiter: {{teamJahr}} im Jahr oder {{teamMonat}} im Monat). Abschluss in der WinterDex- oder ObjektDex-App (Google Play){{w}}; es gilt für dein Konto mit derselben E-Mail-Adresse in beiden Apps. {{kombi}}",
@@ -2339,11 +2339,11 @@
  },
  "rahmen.lib.pruefpaket.anDeinemKontoLaeuft": {
   "de": "An deinem Konto läuft schon ein Abo für {{n}} (Google Play). Damit du nicht doppelt zahlst, gibt es das Prüf-Paket im Browser nur ohne laufendes Abo. So wechselst du: Kündige dein Abo bei Google Play (Play Store → Profilbild → Zahlungen & Abos → Abos) – sobald es abgelaufen ist, kannst du das Prüf-Paket hier kaufen. Oder wähle das Prüf-Paket gleich in der App (Reiter „Mehr“ → Kaufseite) und kündige danach dein bisheriges Abo bei Google Play. Fragen dazu: support@dexware.app.",
-  "t": "Tililläsi on jo tilaus: {{n}} (Google Play). Jotta et maksaisi kahdesti, tarkastuspaketin voi ostaa selaimessa vain, jos voimassa olevaa tilausta ei ole. Näin vaihdat: peru tilauksesi Google Playssa (Play Kauppa → profiilikuva → Maksut ja tilaukset → Tilaukset) – kun se on päättynyt, voit ostaa tarkastuspaketin täältä. Tai valitse tarkastuspaketti suoraan sovelluksessa (välilehti ”Lisää” → ostosivu) ja peru sen jälkeen aiempi tilauksesi Google Playssa. Kysyttävää: support@dexware.app."
+  "t": "Tililläsi on jo tilaus: {{n}} (Google Play). Jotta et maksaisi kahdesti, tarkastuspaketin voi ostaa selaimessa vain, jos voimassa olevaa tilausta ei ole. Näin vaihdat: irtisano tilauksesi Google Playssa (Play Kauppa → profiilikuva → Maksut ja tilaukset → Tilaukset) – kun se on päättynyt, voit ostaa tarkastuspaketin täältä. Tai valitse tarkastuspaketti suoraan sovelluksessa (välilehti ”Lisää” → ostosivu) ja irtisano sen jälkeen aiempi tilauksesi Google Playssa. Kysyttävää: support@dexware.app."
  },
  "rahmen.lib.pruefpaket.anDeinemKontoLaeuft2": {
   "de": "An deinem Konto läuft schon ein im Browser gekauftes Abo für {{n}} (Paddle). Damit du nicht doppelt zahlst, gibt es das Prüf-Paket im Browser nur ohne laufendes Abo. So wechselst du: Kündige das Abo auf der Abo-Seite von {{n2}} („Abo bei Paddle verwalten“) oder über den Link in der Kaufbestätigung – sobald es abgelaufen ist, kannst du das Prüf-Paket hier kaufen. Fragen dazu: support@dexware.app.",
-  "t": "Tililläsi on jo selaimessa ostettu tilaus: {{n}} (Paddle). Jotta et maksaisi kahdesti, tarkastuspaketin voi ostaa selaimessa vain, jos voimassa olevaa tilausta ei ole. Näin vaihdat: peru tilaus sovelluksen {{n2}} tilaussivulla (”Hallitse tilausta Paddlessa”) tai ostovahvistuksen linkistä – kun se on päättynyt, voit ostaa tarkastuspaketin täältä. Kysyttävää: support@dexware.app."
+  "t": "Tililläsi on jo selaimessa ostettu tilaus: {{n}} (Paddle). Jotta et maksaisi kahdesti, tarkastuspaketin voi ostaa selaimessa vain, jos voimassa olevaa tilausta ei ole. Näin vaihdat: irtisano tilaus sovelluksen {{n2}} tilaussivulla (”Hallitse tilausta Paddlessa”) tai ostovahvistuksen linkistä – kun se on päättynyt, voit ostaa tarkastuspaketin täältä. Kysyttävää: support@dexware.app."
  },
  "rahmen.lib.pruefpaket.jaehrlich": {
   "de": "Jährlich",
@@ -2359,7 +2359,7 @@
  },
  "rahmen.lib.pruefpaket.monatlichKuendbar": {
   "de": "monatlich kündbar",
-  "t": "peruttavissa kuukausittain"
+  "t": "irtisanottavissa kuukausittain"
  },
  "rahmen.lib.pruefpaket.obAnDeinemKonto": {
   "de": "Ob an deinem Konto schon ein Abo einer Prüf-App läuft, konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du das Prüf-Paket im Browser kaufst.",
@@ -6412,7 +6412,7 @@
  },
  "wd.pages.Dankeschoen.derCodeGiltEin": {
   "de": "Der Code gilt ein Jahr. Pro läuft ab dem Einlösen 30 Tage, danach endet es von selbst — kein Abo, nichts zu kündigen.",
-  "t": "Koodi on voimassa vuoden. Pro on käytössä 30 päivää lunastuksesta, minkä jälkeen se päättyy itsestään — ei tilausta, ei mitään peruttavaa."
+  "t": "Koodi on voimassa vuoden. Pro on käytössä 30 päivää lunastuksesta, minkä jälkeen se päättyy itsestään — ei tilausta, ei mitään irtisanottavaa."
  },
  "wd.pages.Dankeschoen.einDankeschoenZumJahresabo": {
   "de": "Ein Dankeschön zum Jahresabo",

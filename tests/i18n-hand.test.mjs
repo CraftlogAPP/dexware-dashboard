@@ -13,6 +13,7 @@
 //   [Rueckblick] Monatsrückblick-Bild: App-Kopie mit Text-Tabelle, Deutsch wie bisher, Bild in der Berichtssprache
 //   [Rechtstexte] Datenschutz/Impressum/AGB je Sprache (lib/rechtsUrl.ts = App = Edge), Mail-Vorschau in der Berichtssprache
 //   [Wörter] Bulgarisch „Fahrzeug“ = „превозно средство“ wie die App (kein „возило“)
+//   [Kündigung] fi/ro/pl/cs/hu: Kündigung mit dem Wort der Rechtstexte (Update 2, U27)
 //   [Streumittel] Streumittel in der Sprache, die gerade gilt (Update 2, wie App N2): Liste, PDF, Excel, Erfassen, Rückblick
 //   node tests/i18n-hand.test.mjs
 import { execFileSync } from 'node:child_process';
@@ -645,6 +646,41 @@ console.log('\n[Wörter] Bulgarisch „Fahrzeug“ = „превозно сре�
     const appText = readdirSync(path.join(app, 'src/i18n/bg')).map((f) => readFileSync(path.join(app, 'src/i18n/bg', f), 'utf8')).join('\n');
     check('App bg: dasselbe Wort (kein „возило“, „превозно средство“ vorhanden)', !alt.test(appText) && /превозно средство/.test(appText));
   } else console.log('  –     ohne WINTERDEX_MOBILE: App-Wort nicht abgeglichen');
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [Kündigung]
+console.log('\n[Kündigung] fi/ro/pl/cs/hu: ein Wort für die Kündigung wie die Rechtstexte (Update 2, U27; Berichte fi-W1, RO-W1, P4, C3, H2)');
+{
+  const FALSCH = { fi: /\b(peru|perua|perut|peruttu|peruttavissa|peruttavaa|peruminen|peruutus|peruutuksen)\b/i, ro: /\banul(a|are|area|ați|at)\b/i, pl: /\banul/i,
+    cs: /\b(zruš|ruší)/i, hu: /lemond|le nem mond|\bmond(d|od|hatod) le\b/i };
+  const RICHTIG = { fi: /irtisano/i, ro: /rezili/i, pl: /wypowie|wypowiad/i, cs: /vypov|výpov/i, hu: /felmond|fel nem mond|\bmond(d|od|hatod) fel\b/i };
+  for (const s of Object.keys(FALSCH)) {
+    const ordner = path.join(W, 'src/i18n', s);
+    const werte = Object.assign({}, ...readdirSync(ordner).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(ordner, f), 'utf8'))));
+    const speicher = JSON.parse(readFileSync(path.join(W, 'tools/i18n/uebersetzt', `${s}.json`), 'utf8'));
+    const kuend = Object.keys(speicher).filter((k) => /kündig|Kündig|kündbar/.test(speicher[k].de) && !/angekündigt|ankündig/i.test(speicher[k].de));
+    const falsch = kuend.filter((k) => FALSCH[s].test(werte[k] ?? '') || !RICHTIG[s].test(werte[k] ?? ''));
+    check(`Dashboard ${s}: alle ${kuend.length} Texte zur Kündigung mit dem Rechtswort, ohne das alte`, kuend.length >= 25 && falsch.length === 0, falsch.slice(0, 5).map((k) => `${k}: ${werte[k]}`));
+    check(`… ${s}: Speicher (tools/i18n/uebersetzt) = Wörterbuch`, kuend.every((k) => speicher[k].t === werte[k]), kuend.filter((k) => speicher[k].t !== werte[k]));
+  }
+  const ro = Object.assign({}, ...readdirSync(path.join(W, 'src/i18n/ro')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(W, 'src/i18n/ro', f), 'utf8'))));
+  const abbrechen = ['rahmen.components.form.abbrechen', 'wd.aussendienst.StreckeDetail.abbrechen', 'wd.pages.TourEditor.abbrechen', 'wd.GratisHinweise.abbrechen'];
+  const storniert = ['rahmen.components.ui.storniert', 'wd.RouteSketch.storniert', 'wd.exportLists.storniertAm', 'wd.pages.OperationDetail.storniertAmBegruendung'];
+  check('ro: „Abbrechen“ bleibt „Anulați“, „Storniert“ bleibt „Anulat“ (kein Kündigungs-Wort)',
+    abbrechen.length > 0 && abbrechen.every((k) => ro[k] === 'Anulați') && storniert.length > 0 && storniert.every((k) => /^Anulat\b/.test(ro[k])), [...abbrechen, ...storniert].map((k) => ro[k]));
+  // Fußzeilen-Links wie die Rechtstexte auf dexware.app (Liste von intl-recht, ro nach RO-W1 „Reziliați“)
+  const LINK_KUENDIGEN = { en: 'Cancel contracts here', fr: 'Résilier les contrats ici', it: 'Disdici i contratti qui', nl: 'Contracten hier opzeggen', pl: 'Wypowiedz umowy tutaj', cs: 'Vypovědět smlouvy zde', hu: 'Szerződések felmondása itt', ro: 'Reziliați contractele aici', bg: 'Прекратете договорите тук', fi: 'Irtisano sopimukset tästä', sv: 'Säg upp avtal här', nb: 'Si opp avtaler her', da: 'Opsig aftaler her' };
+  const LINK_ERSTATTUNG = { en: 'Withdrawal & refund', fr: 'Rétractation et remboursement', it: 'Recesso e rimborso', nl: 'Herroeping & terugbetaling', pl: 'Odstąpienie i zwrot', cs: 'Odstoupení a vrácení peněz', hu: 'Elállás és visszatérítés', ro: 'Retragere și rambursare', bg: 'Отказ и възстановяване на суми', fi: 'Peruuttaminen & maksun palautus', sv: 'Ånger & återbetalning', nb: 'Angrerett og refusjon', da: 'Fortrydelse og refusion' };
+  const R = 'rahmen.components.';
+  const abweichend = [];
+  for (const s of Object.keys(LINK_KUENDIGEN)) {
+    const w = JSON.parse(readFileSync(path.join(W, 'src/i18n', s, 'rahmen.json'), 'utf8'));
+    for (const k of ['AboPage.vertraegeHierKuendigen', 'LegalLinks.vertraegeHierKuendigen']) if (w[R + k] !== LINK_KUENDIGEN[s]) abweichend.push(`${s} ${k}: ${w[R + k]}`);
+    for (const k of ['AboPage.widerrufErstattung', 'PaddleKasse.widerrufErstattung', 'WebBuy.widerrufErstattung']) if (w[R + k] !== LINK_ERSTATTUNG[s]) abweichend.push(`${s} ${k}: ${w[R + k]}`);
+  }
+  check('Links „Verträge hier kündigen“ und „Widerruf & Erstattung“ in 13 Sprachen wortgleich mit den Rechtstexten (fi „maksun palautus“, ro „Reziliați“)', abweichend.length === 0, abweichend);
+  const fi = Object.assign({}, ...readdirSync(path.join(W, 'src/i18n/fi')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(path.join(W, 'src/i18n/fi', f), 'utf8'))));
+  check('fi: Widerruf bleibt „peruuttaminen“ (Paddle-Text)', /Peruuttaminen ja maksun palautus/.test(fi['rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer']) && /irtisanot sen/.test(fi['rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer']));
 }
 
 // ---------------------------------------------------------------------------------------------------------------- [Streumittel]

@@ -233,7 +233,7 @@
  },
  "rahmen.components.AboPage.aboVerwaltenOderKuendigen": {
   "de": "Abo verwalten oder kündigen",
-  "t": "Előfizetés kezelése vagy lemondása"
+  "t": "Előfizetés kezelése vagy felmondása"
  },
  "rahmen.components.AboPage.abosBeiGooglePlay": {
   "de": "Abos bei Google Play öffnen ↗",
@@ -277,7 +277,7 @@
  },
  "rahmen.components.AboPage.dasAussenanlagenPaketVerwaltest": {
   "de": "Das Außenanlagen-Paket verwaltest und kündigst du dort, wo du es abgeschlossen hast: ",
-  "t": "A Kültéri csomagot ott kezeled és mondod le, ahol megvásároltad: ha "
+  "t": "A Kültéri csomagot ott kezeled és mondod fel, ahol megvásároltad: ha "
  },
  "rahmen.components.AboPage.deinPruefPaketDexware": {
   "de": "Dein Prüf-Paket (Dexware Suite) wurde in einer ",
@@ -301,7 +301,7 @@
  },
  "rahmen.components.AboPage.detailsKuendigungFindestDu": {
   "de": ". Details & Kündigung findest du bei Google Play (Button unten) — dort steht das Abo unter der App, in der du es gekauft hast.",
-  "t": ". A részleteket és a lemondást a Google Playen találod (lenti gomb) – ott az előfizetés annál az appnál szerepel, amelyben megvásároltad."
+  "t": ". A részleteket és a felmondást a Google Playen találod (lenti gomb) – ott az előfizetés annál az appnál szerepel, amelyben megvásároltad."
  },
  "rahmen.components.AboPage.diesesAboHastDu": {
   "de": "Dieses Abo hast du ",
@@ -313,7 +313,7 @@
  },
  "rahmen.components.AboPage.einHierImBrowser": {
   "de": "Ein hier im Browser gekauftes Abo verwaltest und kündigst du später auf dieser Seite, ein Abo aus der{{w}}",
-  "t": "Az itt, a böngészőben vásárolt előfizetést később ezen az oldalon kezeled és mondod le, az appban vásároltat pedig –{{w}}"
+  "t": "Az itt, a böngészőben vásárolt előfizetést később ezen az oldalon kezeled és mondod fel, az appban vásároltat pedig –{{w}}"
  },
  "rahmen.components.AboPage.gekauftUeberUnserenZahlungspartn": {
   "de": " gekauft über unseren Zahlungspartner ",
@@ -325,7 +325,7 @@
  },
  "rahmen.components.AboPage.gekuendigtLaeuftAus": {
   "de": "gekündigt — läuft aus",
-  "t": "lemondva – lejár"
+  "t": "felmondva – lejár"
  },
  "rahmen.components.AboPage.googlePlay": {
   "de": "Google Play",
@@ -361,11 +361,11 @@
  },
  "rahmen.components.AboPage.kuendigenOderDieZahlungsart": {
   "de": ". Kündigen oder die Zahlungsart ändern kannst du über den Link in der Kaufbestätigung (E-Mail von Paddle) oder hier:",
-  "t": ". Lemondani vagy a fizetési módot módosítani a vásárlási visszaigazolásban (a Paddle e-mailjében) lévő linken vagy itt tudod:"
+  "t": ". Felmondani vagy a fizetési módot módosítani a vásárlási visszaigazolásban (a Paddle e-mailjében) lévő linken vagy itt tudod:"
  },
  "rahmen.components.AboPage.kuendigenPausierenOderZahlungsda": {
   "de": " — kündigen, pausieren oder Zahlungsdaten ändern geht daher nicht direkt hier, sondern in deinem Play-Konto: am Handy über ",
-  "t": " – ezért a lemondás, a szüneteltetés vagy a fizetési adatok módosítása nem itt, hanem a Play-fiókodban lehetséges: telefonon itt: "
+  "t": " – ezért a felmondás, a szüneteltetés vagy a fizetési adatok módosítása nem itt, hanem a Play-fiókodban lehetséges: telefonon itt: "
  },
  "rahmen.components.AboPage.laeuftAbAm": {
   "de": "Läuft ab am",
@@ -377,15 +377,15 @@
  },
  "rahmen.components.AboPage.nachEinerKuendigungBleibt": {
   "de": "Nach einer Kündigung bleibt der Tarif bis zum Ende des bezahlten Zeitraums aktiv. Widerruf und Erstattung laufen über Paddle (Link in der Kaufbestätigung) nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle; Hilfe: support@dexware.app.{{w}}",
-  "t": "Lemondás után a csomag a kifizetett időszak végéig aktív marad. Az elállást és a visszatérítést a Paddle intézi (link a vásárlási visszaigazolásban) a törvényes elállási jog és a Paddle vásárlási feltételei szerint; segítség: support@dexware.app.{{w}}"
+  "t": "Felmondás után a csomag a kifizetett időszak végéig aktív marad. Az elállást és a visszatérítést a Paddle intézi (link a vásárlási visszaigazolásban) a törvényes elállási jog és a Paddle vásárlási feltételei szerint; segítség: support@dexware.app.{{w}}"
  },
  "rahmen.components.AboPage.nachEinerKuendigungBleibt2": {
   "de": "Nach einer Kündigung bleibt das Paket bis zum Ende des bezahlten Zeitraums aktiv. Widerruf und Erstattung bei einem Kauf im Browser laufen über Paddle nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle; Hilfe: support@dexware.app.{{w}}",
-  "t": "Lemondás után a csomag a kifizetett időszak végéig aktív marad. Böngészős vásárlásnál az elállást és a visszatérítést a Paddle intézi a törvényes elállási jog és a Paddle vásárlási feltételei szerint; segítség: support@dexware.app.{{w}}"
+  "t": "Felmondás után a csomag a kifizetett időszak végéig aktív marad. Böngészős vásárlásnál az elállást és a visszatérítést a Paddle intézi a törvényes elállási jog és a Paddle vásárlási feltételei szerint; segítség: support@dexware.app.{{w}}"
  },
  "rahmen.components.AboPage.nachEinerKuendigungBleibt3": {
   "de": "Nach einer Kündigung bleibt der Tarif bis zum Ende des bezahlten Zeitraums aktiv und läuft dann automatisch aus.",
-  "t": "Lemondás után a csomag a kifizetett időszak végéig aktív marad, majd automatikusan lejár."
+  "t": "Felmondás után a csomag a kifizetett időszak végéig aktív marad, majd automatikusan lejár."
  },
  "rahmen.components.AboPage.obFuerDeinenBetrieb": {
   "de": "Ob für deinen Betrieb schon Pro freigeschaltet ist (z. B. auf Rechnung), konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du ein Abo abschließt.",
@@ -549,7 +549,7 @@
  },
  "rahmen.components.AussenPaketKaufweg.undBaumdexFreiIn": {
   "de": " und BaumDex frei; in BaumDex meldest du dich mit derselben E-Mail-Adresse an. Verwalten und kündigen: dort, wo du es abgeschlossen hast (Google Play oder Paddle — Link in der Kaufbestätigung).",
-  "t": " és a BaumDex funkcióit; a BaumDexbe ugyanazzal az e-mail-címmel jelentkezel be. Kezelés és lemondás: ott, ahol megvásároltad (Google Play vagy Paddle – link a vásárlási visszaigazolásban)."
+  "t": " és a BaumDex funkcióit; a BaumDexbe ugyanazzal az e-mail-címmel jelentkezel be. Kezelés és felmondás: ott, ahol megvásároltad (Google Play vagy Paddle – link a vásárlási visszaigazolásban)."
  },
  "rahmen.components.EinzelKaufweg.deinAbo": {
   "de": "Dein Abo ",
@@ -561,7 +561,7 @@
  },
  "rahmen.components.EinzelKaufweg.gekuendigtLaeuftAusAm": {
   "de": "gekündigt, läuft aus am",
-  "t": "lemondva, ekkor jár le:"
+  "t": "felmondva, ekkor jár le:"
  },
  "rahmen.components.EinzelKaufweg.giltBis": {
   "de": "gilt bis",
@@ -597,7 +597,7 @@
  },
  "rahmen.components.EinzelKaufweg.verwaltenUndKuendigenUnten": {
   "de": ". Verwalten und kündigen: unten bei Paddle oder über den Link in der Kaufbestätigung.",
-  "t": ". Kezelés és lemondás: lent a Paddle-nél vagy a vásárlási visszaigazolásban lévő linken."
+  "t": ". Kezelés és felmondás: lent a Paddle-nél vagy a vásárlási visszaigazolásban lévő linken."
  },
  "rahmen.components.ErrorBoundary.dieserTeilLaesstSich": {
   "de": "Dieser Teil lässt sich gerade nicht öffnen",
@@ -1041,7 +1041,7 @@
  },
  "rahmen.components.GanzjahrKasse.monatlichKuendbar": {
   "de": "monatlich kündbar",
-  "t": "havonta lemondható"
+  "t": "havonta felmondható"
  },
  "rahmen.components.GanzjahrKasse.paketProJahr": {
   "de": "Paket Pro · Jahr",
@@ -1150,7 +1150,7 @@
  },
  "rahmen.components.PaddleKasse.jederzeitZumLaufzeitendeKuendbar": {
   "de": " Jederzeit zum Laufzeitende kündbar",
-  "t": " Bármikor lemondható a futamidő végére"
+  "t": " Bármikor felmondható a futamidő végére"
  },
  "rahmen.components.PaddleKasse.karteOderPaypalPreise": {
   "de": " Karte oder PayPal, Preise inkl. USt.",
@@ -1206,7 +1206,7 @@
  },
  "rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer": {
   "de": " Verkäufer und Vertragspartner für den Kauf ist Paddle.com Market Limited („Merchant of Record“): Paddle wickelt die Zahlung ab, stellt die Rechnung aus und zeigt im Bestellfenster seine Kaufbedingungen samt Widerrufsbelehrung. Das Abo verlängert sich automatisch um die gewählte Laufzeit, bis du kündigst — kündigen kannst du jederzeit zum Ende der Laufzeit, über den Link in der Kaufbestätigung von Paddle oder hier auf der Abo-Seite. Widerruf und Erstattung richten sich nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle.",
-  "t": " A vásárlás eladója és szerződő partnere a Paddle.com Market Limited („Merchant of Record”): a Paddle bonyolítja a fizetést, kiállítja a számlát, és a rendelési ablakban megjeleníti a vásárlási feltételeit az elállási tájékoztatóval együtt. Az előfizetés automatikusan megújul a választott futamidőre, amíg le nem mondod – bármikor lemondhatod a futamidő végére, a Paddle vásárlási visszaigazolásában lévő linken vagy itt, az előfizetés oldalán. Az elállásra és a visszatérítésre a törvényes elállási jog és a Paddle vásárlási feltételei az irányadók."
+  "t": " A vásárlás eladója és szerződő partnere a Paddle.com Market Limited („Merchant of Record”): a Paddle bonyolítja a fizetést, kiállítja a számlát, és a rendelési ablakban megjeleníti a vásárlási feltételeit az elállási tájékoztatóval együtt. Az előfizetés automatikusan megújul a választott futamidőre, amíg fel nem mondod – bármikor felmondhatod a futamidő végére, a Paddle vásárlási visszaigazolásában lévő linken vagy itt, az előfizetés oldalán. Az elállásra és a visszatérítésre a törvényes elállási jog és a Paddle vásárlási feltételei az irányadók."
  },
  "rahmen.components.PaddleKasse.weiterZurKasse": {
   "de": "Weiter zur Kasse",
@@ -1258,7 +1258,7 @@
  },
  "rahmen.components.PruefpaketKaufweg.esSchaltetProIn": {
   "de": ". Es schaltet Pro in allen {{length}} Prüf-Apps frei. Verwalten und kündigen: unten bei Paddle oder über den Link in der Kaufbestätigung.",
-  "t": ". Összesen {{length}} ellenőrző appban oldja fel a Pro-t. Kezelés és lemondás: lent a Paddle-nél vagy a vásárlási visszaigazolásban lévő linken."
+  "t": ". Összesen {{length}} ellenőrző appban oldja fel a Pro-t. Kezelés és felmondás: lent a Paddle-nél vagy a vásárlási visszaigazolásban lévő linken."
  },
  "rahmen.components.PruefpaketKaufweg.gekauftZahlungspartnerPaddle": {
   "de": " gekauft (Zahlungspartner Paddle)",
@@ -1266,7 +1266,7 @@
  },
  "rahmen.components.PruefpaketKaufweg.gekuendigtLaeuftAusAm": {
   "de": "gekündigt, läuft aus am",
-  "t": "lemondva, ekkor jár le:"
+  "t": "felmondva, ekkor jár le:"
  },
  "rahmen.components.PruefpaketKaufweg.giltBis": {
   "de": "gilt bis",
@@ -1570,7 +1570,7 @@
  },
  "rahmen.components.WebBuy.jederzeitZumLaufzeitendeKuendbar": {
   "de": " Jederzeit zum Laufzeitende kündbar",
-  "t": " Bármikor lemondható a futamidő végére"
+  "t": " Bármikor felmondható a futamidő végére"
  },
  "rahmen.components.WebBuy.karteOderPaypalPreise": {
   "de": " Karte oder PayPal, Preise inkl. USt.",
@@ -1734,7 +1734,7 @@
  },
  "rahmen.lib.aboAnzeige.laeuftZumKombiPreis": {
   "de": "{{name}} läuft zum Kombi-Preis — solange dein {{w}}-Jahresabo läuft{{w2}}. Verwalten und kündigen: in Google Play bzw. bei einem Kauf im Browser über den Link in der Bestätigungs-Mail von Paddle.",
-  "t": "{{name}} kombinált áron fut – amíg az éves {{w}}-előfizetésed fut{{w2}}. Kezelés és lemondás: a Google Playen, böngészős vásárlásnál pedig a Paddle visszaigazoló e-mailjében lévő linken."
+  "t": "{{name}} kombinált áron fut – amíg az éves {{w}}-előfizetésed fut{{w2}}. Kezelés és felmondás: a Google Playen, böngészős vásárlásnál pedig a Paddle visszaigazoló e-mailjében lévő linken."
  },
  "rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen": {
   "de": "mit einem eingelösten Dankeschön-Code",
@@ -1791,7 +1791,7 @@
  },
  "rahmen.lib.aboAnzeige.verwaltenUndKuendigenKannst": {
   "de": " Verwalten und kündigen kannst du es dort, wo du es gekauft hast: in Google Play unter der App, in der du es abgeschlossen hast, bzw. bei einem Kauf im Browser über den Link in der Bestätigungs-Mail von Paddle.",
-  "t": " Ott kezelheted és mondhatod le, ahol megvásároltad: a Google Playen annál az appnál, amelyben előfizettél, böngészős vásárlásnál pedig a Paddle visszaigazoló e-mailjében lévő linken."
+  "t": " Ott kezelheted és mondhatod fel, ahol megvásároltad: a Google Playen annál az appnál, amelyben előfizettél, böngészős vásárlásnál pedig a Paddle visszaigazoló e-mailjében lévő linken."
  },
  "rahmen.lib.aboAnzeige.winterdex": {
   "de": "WinterDex",
@@ -1799,7 +1799,7 @@
  },
  "rahmen.lib.aussenPaket.anDeinemKontoLaeuft": {
   "de": "An deinem Konto läuft schon ein Abo für {{n}}. Damit du nicht doppelt zahlst, gibt es das Außenanlagen-Paket nur ohne laufendes Abo der beiden Apps. So wechselst du: Kündige das laufende Abo dort, wo du es abgeschlossen hast (Google Play oder „Abo bei Paddle verwalten“) — sobald es abgelaufen ist, kannst du das Paket hier kaufen. Fragen dazu: support@dexware.app.",
-  "t": "A fiókodon már fut egy előfizetés ehhez: {{n}}. Hogy ne fizess kétszer, a Kültéri csomag csak akkor vásárolható meg, ha a két app egyikéhez sincs futó előfizetésed. Így válthatsz: mondd le a futó előfizetést ott, ahol megkötötted (Google Play vagy „Előfizetés kezelése a Paddle-nél”) – amint lejárt, itt megveheted a csomagot. Kérdések: support@dexware.app."
+  "t": "A fiókodon már fut egy előfizetés ehhez: {{n}}. Hogy ne fizess kétszer, a Kültéri csomag csak akkor vásárolható meg, ha a két app egyikéhez sincs futó előfizetésed. Így válthatsz: mondd fel a futó előfizetést ott, ahol megkötötted (Google Play vagy „Előfizetés kezelése a Paddle-nél”) – amint lejárt, itt megveheted a csomagot. Kérdések: support@dexware.app."
  },
  "rahmen.lib.aussenPaket.aussenanlagenPaketPro": {
   "de": "Außenanlagen-Paket Pro",
@@ -1823,7 +1823,7 @@
  },
  "rahmen.lib.aussenPaket.monatlichKuendbar": {
   "de": "monatlich kündbar",
-  "t": "havonta lemondható"
+  "t": "havonta felmondható"
  },
  "rahmen.lib.aussenPaket.obAnDeinemKonto": {
   "de": "Ob an deinem Konto schon ein Abo von SpielDex oder BaumDex läuft, konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du das Außenanlagen-Paket kaufst.",
@@ -1923,7 +1923,7 @@
  },
  "rahmen.lib.einzelKasse.anDeinemKontoLaeuft": {
   "de": "An deinem Konto läuft schon ein Abo für {{appName}} (Google Play). Damit du nicht doppelt zahlst, gibt es den Kauf im Browser nur ohne laufendes Abo. So wechselst du: Kündige dein Abo bei Google Play (Play Store → Profilbild → Zahlungen & Abos → Abos) – sobald es abgelaufen ist, kannst du hier kaufen. Fragen dazu: support@dexware.app.",
-  "t": "A fiókodon már fut előfizetés ehhez: {{appName}} (Google Play). Hogy ne fizess kétszer, a böngészős vásárlás csak futó előfizetés nélkül lehetséges. Így válthatsz: mondd le az előfizetésedet a Google Playen (Play Áruház → profilkép → Fizetések és előfizetések → Előfizetések) – amint lejárt, itt vásárolhatsz. Kérdések: support@dexware.app."
+  "t": "A fiókodon már fut előfizetés ehhez: {{appName}} (Google Play). Hogy ne fizess kétszer, a böngészős vásárlás csak futó előfizetés nélkül lehetséges. Így válthatsz: mondd fel az előfizetésedet a Google Playen (Play Áruház → profilkép → Fizetések és előfizetések → Előfizetések) – amint lejárt, itt vásárolhatsz. Kérdések: support@dexware.app."
  },
  "rahmen.lib.einzelKasse.bis15Monteure": {
   "de": "Bis 15 Monteure",
@@ -2007,11 +2007,11 @@
  },
  "rahmen.lib.einzelKasse.verlaengertSichAutomatischUm": {
   "de": "verlängert sich automatisch um ein Jahr, zum Ende der Laufzeit kündbar",
-  "t": "automatikusan megújul egy évre, a futamidő végére lemondható"
+  "t": "automatikusan megújul egy évre, a futamidő végére felmondható"
  },
  "rahmen.lib.einzelKasse.verlaengertSichMonatlichZum": {
   "de": "verlängert sich monatlich, zum Ende des Abomonats kündbar",
-  "t": "havonta megújul, az előfizetési hónap végére lemondható"
+  "t": "havonta megújul, az előfizetési hónap végére felmondható"
  },
  "rahmen.lib.ganzjahr.ganzjahresPaketWinterdexObjektde": {
   "de": "Ganzjahres-Paket: WinterDex + ObjektDex – Pro in beiden Apps für {{jahr}} im Jahr oder {{monat}} im Monat (Team bis 50 Mitarbeiter: {{teamJahr}} im Jahr oder {{teamMonat}} im Monat). Abschluss in der WinterDex- oder ObjektDex-App (Google Play){{w}}; es gilt für dein Konto mit derselben E-Mail-Adresse in beiden Apps. {{kombi}}",
@@ -2339,11 +2339,11 @@
  },
  "rahmen.lib.pruefpaket.anDeinemKontoLaeuft": {
   "de": "An deinem Konto läuft schon ein Abo für {{n}} (Google Play). Damit du nicht doppelt zahlst, gibt es das Prüf-Paket im Browser nur ohne laufendes Abo. So wechselst du: Kündige dein Abo bei Google Play (Play Store → Profilbild → Zahlungen & Abos → Abos) – sobald es abgelaufen ist, kannst du das Prüf-Paket hier kaufen. Oder wähle das Prüf-Paket gleich in der App (Reiter „Mehr“ → Kaufseite) und kündige danach dein bisheriges Abo bei Google Play. Fragen dazu: support@dexware.app.",
-  "t": "A fiókodon már fut előfizetés ehhez: {{n}} (Google Play). Hogy ne fizess kétszer, a böngészőben az Ellenőrző csomag csak futó előfizetés nélkül vásárolható meg. Így válthatsz: mondd le az előfizetésedet a Google Playen (Play Áruház → profilkép → Fizetések és előfizetések → Előfizetések) – amint lejárt, itt megveheted az Ellenőrző csomagot. Vagy válaszd az Ellenőrző csomagot rögtön az appban („Továbbiak” fül → vásárlási oldal), majd mondd le a korábbi előfizetésedet a Google Playen. Kérdések: support@dexware.app."
+  "t": "A fiókodon már fut előfizetés ehhez: {{n}} (Google Play). Hogy ne fizess kétszer, a böngészőben az Ellenőrző csomag csak futó előfizetés nélkül vásárolható meg. Így válthatsz: mondd fel az előfizetésedet a Google Playen (Play Áruház → profilkép → Fizetések és előfizetések → Előfizetések) – amint lejárt, itt megveheted az Ellenőrző csomagot. Vagy válaszd az Ellenőrző csomagot rögtön az appban („Továbbiak” fül → vásárlási oldal), majd mondd fel a korábbi előfizetésedet a Google Playen. Kérdések: support@dexware.app."
  },
  "rahmen.lib.pruefpaket.anDeinemKontoLaeuft2": {
   "de": "An deinem Konto läuft schon ein im Browser gekauftes Abo für {{n}} (Paddle). Damit du nicht doppelt zahlst, gibt es das Prüf-Paket im Browser nur ohne laufendes Abo. So wechselst du: Kündige das Abo auf der Abo-Seite von {{n2}} („Abo bei Paddle verwalten“) oder über den Link in der Kaufbestätigung – sobald es abgelaufen ist, kannst du das Prüf-Paket hier kaufen. Fragen dazu: support@dexware.app.",
-  "t": "A fiókodon már fut egy böngészőben vásárolt előfizetés ehhez: {{n}} (Paddle). Hogy ne fizess kétszer, a böngészőben az Ellenőrző csomag csak futó előfizetés nélkül vásárolható meg. Így válthatsz: mondd le az előfizetést az előfizetési oldalon ({{n2}}, „Előfizetés kezelése a Paddle-nél”), vagy a vásárlási visszaigazolásban lévő linken – amint lejárt, itt megveheted az Ellenőrző csomagot. Kérdések: support@dexware.app."
+  "t": "A fiókodon már fut egy böngészőben vásárolt előfizetés ehhez: {{n}} (Paddle). Hogy ne fizess kétszer, a böngészőben az Ellenőrző csomag csak futó előfizetés nélkül vásárolható meg. Így válthatsz: mondd fel az előfizetést az előfizetési oldalon ({{n2}}, „Előfizetés kezelése a Paddle-nél”), vagy a vásárlási visszaigazolásban lévő linken – amint lejárt, itt megveheted az Ellenőrző csomagot. Kérdések: support@dexware.app."
  },
  "rahmen.lib.pruefpaket.jaehrlich": {
   "de": "Jährlich",
@@ -2359,7 +2359,7 @@
  },
  "rahmen.lib.pruefpaket.monatlichKuendbar": {
   "de": "monatlich kündbar",
-  "t": "havonta lemondható"
+  "t": "havonta felmondható"
  },
  "rahmen.lib.pruefpaket.obAnDeinemKonto": {
   "de": "Ob an deinem Konto schon ein Abo einer Prüf-App läuft, konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du das Prüf-Paket im Browser kaufst.",
@@ -6412,7 +6412,7 @@
  },
  "wd.pages.Dankeschoen.derCodeGiltEin": {
   "de": "Der Code gilt ein Jahr. Pro läuft ab dem Einlösen 30 Tage, danach endet es von selbst — kein Abo, nichts zu kündigen.",
-  "t": "A kód egy évig érvényes. A Pro a beváltástól 30 napig fut, utána magától véget ér – nincs előfizetés, nincs mit lemondani."
+  "t": "A kód egy évig érvényes. A Pro a beváltástól 30 napig fut, utána magától véget ér – nincs előfizetés, nincs mit felmondani."
  },
  "wd.pages.Dankeschoen.einDankeschoenZumJahresabo": {
   "de": "Ein Dankeschön zum Jahresabo",

@@ -233,7 +233,7 @@
  },
  "rahmen.components.AboPage.aboVerwaltenOderKuendigen": {
   "de": "Abo verwalten oder kündigen",
-  "t": "Zarządzaj subskrypcją lub ją anuluj"
+  "t": "Zarządzaj subskrypcją lub ją wypowiedz"
  },
  "rahmen.components.AboPage.abosBeiGooglePlay": {
   "de": "Abos bei Google Play öffnen ↗",
@@ -277,7 +277,7 @@
  },
  "rahmen.components.AboPage.dasAussenanlagenPaketVerwaltest": {
   "de": "Das Außenanlagen-Paket verwaltest und kündigst du dort, wo du es abgeschlossen hast: ",
-  "t": "Pakietem Tereny zewnętrzne zarządzasz i anulujesz go tam, gdzie go wykupiono: "
+  "t": "Pakietem Tereny zewnętrzne zarządzasz i wypowiadasz go tam, gdzie go wykupiono: "
  },
  "rahmen.components.AboPage.deinPruefPaketDexware": {
   "de": "Dein Prüf-Paket (Dexware Suite) wurde in einer ",
@@ -301,7 +301,7 @@
  },
  "rahmen.components.AboPage.detailsKuendigungFindestDu": {
   "de": ". Details & Kündigung findest du bei Google Play (Button unten) — dort steht das Abo unter der App, in der du es gekauft hast.",
-  "t": ". Szczegóły i anulowanie znajdziesz w Google Play (przycisk poniżej) – subskrypcja jest tam przypisana do aplikacji, w której ją kupiono."
+  "t": ". Szczegóły i wypowiedzenie znajdziesz w Google Play (przycisk poniżej) – subskrypcja jest tam przypisana do aplikacji, w której ją kupiono."
  },
  "rahmen.components.AboPage.diesesAboHastDu": {
   "de": "Dieses Abo hast du ",
@@ -313,7 +313,7 @@
  },
  "rahmen.components.AboPage.einHierImBrowser": {
   "de": "Ein hier im Browser gekauftes Abo verwaltest und kündigst du später auf dieser Seite, ein Abo aus der{{w}}",
-  "t": "Subskrypcją kupioną tutaj w przeglądarce zarządzasz i anulujesz ją później na tej stronie, a subskrypcją z{{w}}"
+  "t": "Subskrypcją kupioną tutaj w przeglądarce zarządzasz i wypowiadasz ją później na tej stronie, a subskrypcją z{{w}}"
  },
  "rahmen.components.AboPage.gekauftUeberUnserenZahlungspartn": {
   "de": " gekauft über unseren Zahlungspartner ",
@@ -325,7 +325,7 @@
  },
  "rahmen.components.AboPage.gekuendigtLaeuftAus": {
   "de": "gekündigt — läuft aus",
-  "t": "anulowana – wygasa"
+  "t": "wypowiedziana – wygasa"
  },
  "rahmen.components.AboPage.googlePlay": {
   "de": "Google Play",
@@ -361,11 +361,11 @@
  },
  "rahmen.components.AboPage.kuendigenOderDieZahlungsart": {
   "de": ". Kündigen oder die Zahlungsart ändern kannst du über den Link in der Kaufbestätigung (E-Mail von Paddle) oder hier:",
-  "t": ". Anulować lub zmienić metodę płatności możesz przez link w potwierdzeniu zakupu (e-mail od Paddle) lub tutaj:"
+  "t": ". Wypowiedzieć subskrypcję lub zmienić metodę płatności możesz przez link w potwierdzeniu zakupu (e-mail od Paddle) lub tutaj:"
  },
  "rahmen.components.AboPage.kuendigenPausierenOderZahlungsda": {
   "de": " — kündigen, pausieren oder Zahlungsdaten ändern geht daher nicht direkt hier, sondern in deinem Play-Konto: am Handy über ",
-  "t": " – dlatego anulowanie, wstrzymanie lub zmiana danych płatności nie są możliwe bezpośrednio tutaj, tylko na twoim koncie Play: na telefonie przez "
+  "t": " – dlatego wypowiedzenie, wstrzymanie lub zmiana danych płatności nie są możliwe bezpośrednio tutaj, tylko na twoim koncie Play: na telefonie przez "
  },
  "rahmen.components.AboPage.laeuftAbAm": {
   "de": "Läuft ab am",
@@ -377,15 +377,15 @@
  },
  "rahmen.components.AboPage.nachEinerKuendigungBleibt": {
   "de": "Nach einer Kündigung bleibt der Tarif bis zum Ende des bezahlten Zeitraums aktiv. Widerruf und Erstattung laufen über Paddle (Link in der Kaufbestätigung) nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle; Hilfe: support@dexware.app.{{w}}",
-  "t": "Po anulowaniu plan pozostaje aktywny do końca opłaconego okresu. Odstąpienie od umowy i zwrot odbywają się przez Paddle (link w potwierdzeniu zakupu) zgodnie z ustawowym prawem odstąpienia i warunkami zakupu Paddle; pomoc: support@dexware.app.{{w}}"
+  "t": "Po wypowiedzeniu plan pozostaje aktywny do końca opłaconego okresu. Odstąpienie od umowy i zwrot odbywają się przez Paddle (link w potwierdzeniu zakupu) zgodnie z ustawowym prawem odstąpienia i warunkami zakupu Paddle; pomoc: support@dexware.app.{{w}}"
  },
  "rahmen.components.AboPage.nachEinerKuendigungBleibt2": {
   "de": "Nach einer Kündigung bleibt das Paket bis zum Ende des bezahlten Zeitraums aktiv. Widerruf und Erstattung bei einem Kauf im Browser laufen über Paddle nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle; Hilfe: support@dexware.app.{{w}}",
-  "t": "Po anulowaniu pakiet pozostaje aktywny do końca opłaconego okresu. Odstąpienie od umowy i zwrot przy zakupie w przeglądarce odbywają się przez Paddle zgodnie z ustawowym prawem odstąpienia i warunkami zakupu Paddle; pomoc: support@dexware.app.{{w}}"
+  "t": "Po wypowiedzeniu pakiet pozostaje aktywny do końca opłaconego okresu. Odstąpienie od umowy i zwrot przy zakupie w przeglądarce odbywają się przez Paddle zgodnie z ustawowym prawem odstąpienia i warunkami zakupu Paddle; pomoc: support@dexware.app.{{w}}"
  },
  "rahmen.components.AboPage.nachEinerKuendigungBleibt3": {
   "de": "Nach einer Kündigung bleibt der Tarif bis zum Ende des bezahlten Zeitraums aktiv und läuft dann automatisch aus.",
-  "t": "Po anulowaniu plan pozostaje aktywny do końca opłaconego okresu, a potem automatycznie wygasa."
+  "t": "Po wypowiedzeniu plan pozostaje aktywny do końca opłaconego okresu, a potem automatycznie wygasa."
  },
  "rahmen.components.AboPage.obFuerDeinenBetrieb": {
   "de": "Ob für deinen Betrieb schon Pro freigeschaltet ist (z. B. auf Rechnung), konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du ein Abo abschließt.",
@@ -549,7 +549,7 @@
  },
  "rahmen.components.AussenPaketKaufweg.undBaumdexFreiIn": {
   "de": " und BaumDex frei; in BaumDex meldest du dich mit derselben E-Mail-Adresse an. Verwalten und kündigen: dort, wo du es abgeschlossen hast (Google Play oder Paddle — Link in der Kaufbestätigung).",
-  "t": " oraz BaumDex; w BaumDex logujesz się tym samym adresem e-mail. Zarządzanie i anulowanie: tam, gdzie go wykupiono (Google Play lub Paddle – link w potwierdzeniu zakupu)."
+  "t": " oraz BaumDex; w BaumDex logujesz się tym samym adresem e-mail. Zarządzanie i wypowiedzenie: tam, gdzie go wykupiono (Google Play lub Paddle – link w potwierdzeniu zakupu)."
  },
  "rahmen.components.EinzelKaufweg.deinAbo": {
   "de": "Dein Abo ",
@@ -561,7 +561,7 @@
  },
  "rahmen.components.EinzelKaufweg.gekuendigtLaeuftAusAm": {
   "de": "gekündigt, läuft aus am",
-  "t": "anulowana, wygasa"
+  "t": "wypowiedziana, wygasa"
  },
  "rahmen.components.EinzelKaufweg.giltBis": {
   "de": "gilt bis",
@@ -597,7 +597,7 @@
  },
  "rahmen.components.EinzelKaufweg.verwaltenUndKuendigenUnten": {
   "de": ". Verwalten und kündigen: unten bei Paddle oder über den Link in der Kaufbestätigung.",
-  "t": ". Zarządzanie i anulowanie: poniżej w Paddle lub przez link w potwierdzeniu zakupu."
+  "t": ". Zarządzanie i wypowiedzenie: poniżej w Paddle lub przez link w potwierdzeniu zakupu."
  },
  "rahmen.components.ErrorBoundary.dieserTeilLaesstSich": {
   "de": "Dieser Teil lässt sich gerade nicht öffnen",
@@ -1041,7 +1041,7 @@
  },
  "rahmen.components.GanzjahrKasse.monatlichKuendbar": {
   "de": "monatlich kündbar",
-  "t": "z możliwością anulowania co miesiąc"
+  "t": "z możliwością wypowiedzenia co miesiąc"
  },
  "rahmen.components.GanzjahrKasse.paketProJahr": {
   "de": "Paket Pro · Jahr",
@@ -1150,7 +1150,7 @@
  },
  "rahmen.components.PaddleKasse.jederzeitZumLaufzeitendeKuendbar": {
   "de": " Jederzeit zum Laufzeitende kündbar",
-  "t": " Możliwość anulowania w każdej chwili na koniec okresu"
+  "t": " Możliwość wypowiedzenia w każdej chwili na koniec okresu"
  },
  "rahmen.components.PaddleKasse.karteOderPaypalPreise": {
   "de": " Karte oder PayPal, Preise inkl. USt.",
@@ -1206,7 +1206,7 @@
  },
  "rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer": {
   "de": " Verkäufer und Vertragspartner für den Kauf ist Paddle.com Market Limited („Merchant of Record“): Paddle wickelt die Zahlung ab, stellt die Rechnung aus und zeigt im Bestellfenster seine Kaufbedingungen samt Widerrufsbelehrung. Das Abo verlängert sich automatisch um die gewählte Laufzeit, bis du kündigst — kündigen kannst du jederzeit zum Ende der Laufzeit, über den Link in der Kaufbestätigung von Paddle oder hier auf der Abo-Seite. Widerruf und Erstattung richten sich nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle.",
-  "t": " Sprzedawcą i stroną umowy zakupu jest Paddle.com Market Limited („Merchant of Record”): Paddle obsługuje płatność, wystawia fakturę i pokazuje w oknie zamówienia swoje warunki zakupu wraz z pouczeniem o prawie odstąpienia. Subskrypcja odnawia się automatycznie na wybrany okres, dopóki jej nie anulujesz – anulować możesz w każdej chwili na koniec okresu, przez link w potwierdzeniu zakupu od Paddle lub tutaj na stronie subskrypcji. Odstąpienie od umowy i zwrot podlegają ustawowemu prawu odstąpienia i warunkom zakupu Paddle."
+  "t": " Sprzedawcą i stroną umowy zakupu jest Paddle.com Market Limited („Merchant of Record”): Paddle obsługuje płatność, wystawia fakturę i pokazuje w oknie zamówienia swoje warunki zakupu wraz z pouczeniem o prawie odstąpienia. Subskrypcja odnawia się automatycznie na wybrany okres, dopóki jej nie wypowiesz – wypowiedzieć możesz ją w każdej chwili na koniec okresu, przez link w potwierdzeniu zakupu od Paddle lub tutaj na stronie subskrypcji. Odstąpienie od umowy i zwrot podlegają ustawowemu prawu odstąpienia i warunkom zakupu Paddle."
  },
  "rahmen.components.PaddleKasse.weiterZurKasse": {
   "de": "Weiter zur Kasse",
@@ -1258,7 +1258,7 @@
  },
  "rahmen.components.PruefpaketKaufweg.esSchaltetProIn": {
   "de": ". Es schaltet Pro in allen {{length}} Prüf-Apps frei. Verwalten und kündigen: unten bei Paddle oder über den Link in der Kaufbestätigung.",
-  "t": ". Odblokowuje Pro we wszystkich {{length}} aplikacjach do kontroli. Zarządzanie i anulowanie: poniżej w Paddle lub przez link w potwierdzeniu zakupu."
+  "t": ". Odblokowuje Pro we wszystkich {{length}} aplikacjach do kontroli. Zarządzanie i wypowiedzenie: poniżej w Paddle lub przez link w potwierdzeniu zakupu."
  },
  "rahmen.components.PruefpaketKaufweg.gekauftZahlungspartnerPaddle": {
   "de": " gekauft (Zahlungspartner Paddle)",
@@ -1266,7 +1266,7 @@
  },
  "rahmen.components.PruefpaketKaufweg.gekuendigtLaeuftAusAm": {
   "de": "gekündigt, läuft aus am",
-  "t": "anulowany, wygasa"
+  "t": "wypowiedziany, wygasa"
  },
  "rahmen.components.PruefpaketKaufweg.giltBis": {
   "de": "gilt bis",
@@ -1570,7 +1570,7 @@
  },
  "rahmen.components.WebBuy.jederzeitZumLaufzeitendeKuendbar": {
   "de": " Jederzeit zum Laufzeitende kündbar",
-  "t": " Możliwość anulowania w każdej chwili na koniec okresu"
+  "t": " Możliwość wypowiedzenia w każdej chwili na koniec okresu"
  },
  "rahmen.components.WebBuy.karteOderPaypalPreise": {
   "de": " Karte oder PayPal, Preise inkl. USt.",
@@ -1734,7 +1734,7 @@
  },
  "rahmen.lib.aboAnzeige.laeuftZumKombiPreis": {
   "de": "{{name}} läuft zum Kombi-Preis — solange dein {{w}}-Jahresabo läuft{{w2}}. Verwalten und kündigen: in Google Play bzw. bei einem Kauf im Browser über den Link in der Bestätigungs-Mail von Paddle.",
-  "t": "{{name}} działa w cenie pakietowej – dopóki trwa twoja roczna subskrypcja {{w}}{{w2}}. Zarządzanie i anulowanie: w Google Play, a przy zakupie w przeglądarce – przez link w e-mailu z potwierdzeniem od Paddle."
+  "t": "{{name}} działa w cenie pakietowej – dopóki trwa twoja roczna subskrypcja {{w}}{{w2}}. Zarządzanie i wypowiedzenie: w Google Play, a przy zakupie w przeglądarce – przez link w e-mailu z potwierdzeniem od Paddle."
  },
  "rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen": {
   "de": "mit einem eingelösten Dankeschön-Code",
@@ -1792,7 +1792,7 @@
  },
  "rahmen.lib.aboAnzeige.verwaltenUndKuendigenKannst": {
   "de": " Verwalten und kündigen kannst du es dort, wo du es gekauft hast: in Google Play unter der App, in der du es abgeschlossen hast, bzw. bei einem Kauf im Browser über den Link in der Bestätigungs-Mail von Paddle.",
-  "t": " Zarządzać nim i anulować go możesz tam, gdzie go kupiono: w Google Play przy aplikacji, w której go wykupiono, a przy zakupie w przeglądarce – przez link w e-mailu z potwierdzeniem od Paddle."
+  "t": " Zarządzać nim i wypowiedzieć go możesz tam, gdzie go kupiono: w Google Play przy aplikacji, w której go wykupiono, a przy zakupie w przeglądarce – przez link w e-mailu z potwierdzeniem od Paddle."
  },
  "rahmen.lib.aboAnzeige.winterdex": {
   "de": "WinterDex",
@@ -1800,7 +1800,7 @@
  },
  "rahmen.lib.aussenPaket.anDeinemKontoLaeuft": {
   "de": "An deinem Konto läuft schon ein Abo für {{n}}. Damit du nicht doppelt zahlst, gibt es das Außenanlagen-Paket nur ohne laufendes Abo der beiden Apps. So wechselst du: Kündige das laufende Abo dort, wo du es abgeschlossen hast (Google Play oder „Abo bei Paddle verwalten“) — sobald es abgelaufen ist, kannst du das Paket hier kaufen. Fragen dazu: support@dexware.app.",
-  "t": "Na twoim koncie działa już subskrypcja dla {{n}}. Aby uniknąć podwójnej płatności, Pakiet Tereny zewnętrzne jest dostępny tylko bez trwającej subskrypcji obu aplikacji. Jak przejść: anuluj trwającą subskrypcję tam, gdzie ją wykupiono (Google Play lub „Zarządzaj subskrypcją w Paddle”) – gdy wygaśnie, możesz kupić pakiet tutaj. Pytania: support@dexware.app."
+  "t": "Na twoim koncie działa już subskrypcja dla {{n}}. Aby uniknąć podwójnej płatności, Pakiet Tereny zewnętrzne jest dostępny tylko bez trwającej subskrypcji obu aplikacji. Jak przejść: wypowiedz trwającą subskrypcję tam, gdzie ją wykupiono (Google Play lub „Zarządzaj subskrypcją w Paddle”) – gdy wygaśnie, możesz kupić pakiet tutaj. Pytania: support@dexware.app."
  },
  "rahmen.lib.aussenPaket.aussenanlagenPaketPro": {
   "de": "Außenanlagen-Paket Pro",
@@ -1824,7 +1824,7 @@
  },
  "rahmen.lib.aussenPaket.monatlichKuendbar": {
   "de": "monatlich kündbar",
-  "t": "z możliwością anulowania co miesiąc"
+  "t": "z możliwością wypowiedzenia co miesiąc"
  },
  "rahmen.lib.aussenPaket.obAnDeinemKonto": {
   "de": "Ob an deinem Konto schon ein Abo von SpielDex oder BaumDex läuft, konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du das Außenanlagen-Paket kaufst.",
@@ -1924,7 +1924,7 @@
  },
  "rahmen.lib.einzelKasse.anDeinemKontoLaeuft": {
   "de": "An deinem Konto läuft schon ein Abo für {{appName}} (Google Play). Damit du nicht doppelt zahlst, gibt es den Kauf im Browser nur ohne laufendes Abo. So wechselst du: Kündige dein Abo bei Google Play (Play Store → Profilbild → Zahlungen & Abos → Abos) – sobald es abgelaufen ist, kannst du hier kaufen. Fragen dazu: support@dexware.app.",
-  "t": "Na twoim koncie działa już subskrypcja {{appName}} (Google Play). Aby uniknąć podwójnej płatności, zakup w przeglądarce jest możliwy tylko bez trwającej subskrypcji. Jak przejść: anuluj subskrypcję w Google Play (Sklep Play → zdjęcie profilowe → Płatności i subskrypcje → Subskrypcje) – gdy wygaśnie, możesz kupić tutaj. Pytania: support@dexware.app."
+  "t": "Na twoim koncie działa już subskrypcja {{appName}} (Google Play). Aby uniknąć podwójnej płatności, zakup w przeglądarce jest możliwy tylko bez trwającej subskrypcji. Jak przejść: wypowiedz subskrypcję w Google Play (Sklep Play → zdjęcie profilowe → Płatności i subskrypcje → Subskrypcje) – gdy wygaśnie, możesz kupić tutaj. Pytania: support@dexware.app."
  },
  "rahmen.lib.einzelKasse.bis15Monteure": {
   "de": "Bis 15 Monteure",
@@ -2008,11 +2008,11 @@
  },
  "rahmen.lib.einzelKasse.verlaengertSichAutomatischUm": {
   "de": "verlängert sich automatisch um ein Jahr, zum Ende der Laufzeit kündbar",
-  "t": "odnawia się automatycznie o rok, z możliwością anulowania na koniec okresu"
+  "t": "odnawia się automatycznie o rok, z możliwością wypowiedzenia na koniec okresu"
  },
  "rahmen.lib.einzelKasse.verlaengertSichMonatlichZum": {
   "de": "verlängert sich monatlich, zum Ende des Abomonats kündbar",
-  "t": "odnawia się co miesiąc, z możliwością anulowania na koniec miesiąca subskrypcji"
+  "t": "odnawia się co miesiąc, z możliwością wypowiedzenia na koniec miesiąca subskrypcji"
  },
  "rahmen.lib.ganzjahr.ganzjahresPaketWinterdexObjektde": {
   "de": "Ganzjahres-Paket: WinterDex + ObjektDex – Pro in beiden Apps für {{jahr}} im Jahr oder {{monat}} im Monat (Team bis 50 Mitarbeiter: {{teamJahr}} im Jahr oder {{teamMonat}} im Monat). Abschluss in der WinterDex- oder ObjektDex-App (Google Play){{w}}; es gilt für dein Konto mit derselben E-Mail-Adresse in beiden Apps. {{kombi}}",
@@ -2396,11 +2396,11 @@
  },
  "rahmen.lib.pruefpaket.anDeinemKontoLaeuft": {
   "de": "An deinem Konto läuft schon ein Abo für {{n}} (Google Play). Damit du nicht doppelt zahlst, gibt es das Prüf-Paket im Browser nur ohne laufendes Abo. So wechselst du: Kündige dein Abo bei Google Play (Play Store → Profilbild → Zahlungen & Abos → Abos) – sobald es abgelaufen ist, kannst du das Prüf-Paket hier kaufen. Oder wähle das Prüf-Paket gleich in der App (Reiter „Mehr“ → Kaufseite) und kündige danach dein bisheriges Abo bei Google Play. Fragen dazu: support@dexware.app.",
-  "t": "Na twoim koncie działa już subskrypcja dla {{n}} (Google Play). Aby uniknąć podwójnej płatności, pakiet kontrolny w przeglądarce jest dostępny tylko bez trwającej subskrypcji. Jak przejść: anuluj subskrypcję w Google Play (Sklep Play → zdjęcie profilowe → Płatności i subskrypcje → Subskrypcje) – gdy wygaśnie, możesz kupić pakiet kontrolny tutaj. Albo wybierz pakiet kontrolny od razu w aplikacji (karta „Więcej” → strona zakupu), a potem anuluj dotychczasową subskrypcję w Google Play. Pytania: support@dexware.app."
+  "t": "Na twoim koncie działa już subskrypcja dla {{n}} (Google Play). Aby uniknąć podwójnej płatności, pakiet kontrolny w przeglądarce jest dostępny tylko bez trwającej subskrypcji. Jak przejść: wypowiedz subskrypcję w Google Play (Sklep Play → zdjęcie profilowe → Płatności i subskrypcje → Subskrypcje) – gdy wygaśnie, możesz kupić pakiet kontrolny tutaj. Albo wybierz pakiet kontrolny od razu w aplikacji (karta „Więcej” → strona zakupu), a potem wypowiedz dotychczasową subskrypcję w Google Play. Pytania: support@dexware.app."
  },
  "rahmen.lib.pruefpaket.anDeinemKontoLaeuft2": {
   "de": "An deinem Konto läuft schon ein im Browser gekauftes Abo für {{n}} (Paddle). Damit du nicht doppelt zahlst, gibt es das Prüf-Paket im Browser nur ohne laufendes Abo. So wechselst du: Kündige das Abo auf der Abo-Seite von {{n2}} („Abo bei Paddle verwalten“) oder über den Link in der Kaufbestätigung – sobald es abgelaufen ist, kannst du das Prüf-Paket hier kaufen. Fragen dazu: support@dexware.app.",
-  "t": "Na twoim koncie działa już subskrypcja dla {{n}} kupiona w przeglądarce (Paddle). Aby uniknąć podwójnej płatności, pakiet kontrolny w przeglądarce jest dostępny tylko bez trwającej subskrypcji. Jak przejść: anuluj subskrypcję na stronie subskrypcji {{n2}} („Zarządzaj subskrypcją w Paddle”) lub przez link w potwierdzeniu zakupu – gdy wygaśnie, możesz kupić pakiet kontrolny tutaj. Pytania: support@dexware.app."
+  "t": "Na twoim koncie działa już subskrypcja dla {{n}} kupiona w przeglądarce (Paddle). Aby uniknąć podwójnej płatności, pakiet kontrolny w przeglądarce jest dostępny tylko bez trwającej subskrypcji. Jak przejść: wypowiedz subskrypcję na stronie subskrypcji {{n2}} („Zarządzaj subskrypcją w Paddle”) lub przez link w potwierdzeniu zakupu – gdy wygaśnie, możesz kupić pakiet kontrolny tutaj. Pytania: support@dexware.app."
  },
  "rahmen.lib.pruefpaket.jaehrlich": {
   "de": "Jährlich",
@@ -2416,7 +2416,7 @@
  },
  "rahmen.lib.pruefpaket.monatlichKuendbar": {
   "de": "monatlich kündbar",
-  "t": "z możliwością anulowania co miesiąc"
+  "t": "z możliwością wypowiedzenia co miesiąc"
  },
  "rahmen.lib.pruefpaket.obAnDeinemKonto": {
   "de": "Ob an deinem Konto schon ein Abo einer Prüf-App läuft, konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du das Prüf-Paket im Browser kaufst.",
@@ -6731,7 +6731,7 @@
  },
  "wd.pages.Dankeschoen.derCodeGiltEin": {
   "de": "Der Code gilt ein Jahr. Pro läuft ab dem Einlösen 30 Tage, danach endet es von selbst — kein Abo, nichts zu kündigen.",
-  "t": "Kod jest ważny rok. Pro działa 30 dni od zrealizowania, potem kończy się samo – bez subskrypcji, nie trzeba niczego anulować."
+  "t": "Kod jest ważny rok. Pro działa 30 dni od zrealizowania, potem kończy się samo – bez subskrypcji, nie trzeba niczego wypowiadać."
  },
  "wd.pages.Dankeschoen.einDankeschoenZumJahresabo": {
   "de": "Ein Dankeschön zum Jahresabo",
