@@ -2248,6 +2248,25 @@
           "            {auswahl.map((l) => (\n              <button key={l} type=\"button\" className={`ez-chip${gewaehlt === l ? ' on' : ''}`} aria-pressed={gewaehlt === l} onClick={() => setLand(l)}>\n                {landNameWeb(l)}\n              </button>\n            ))}\n          </div>\n          <p className=\"muted small\">{istLand(gewaehlt) ? DUTY_HINTS[gewaehlt] : dutyHinweis(gewaehlt)}</p>"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/WinterdexArea.tsx",
+      "grund": "Routen-Sperre 17.12.2026: /dankeschoen und /nach-dem-winter außerhalb DE/AT/CH/LI oder in nicht-deutscher Oberfläche → Umleitung auf die Übersicht (NurAngebote, gleiche Regel wie die Menüeinträge: dexwareAngeboteSichtbar) — deutsche Oberfläche in DE/AT/CH/LI bzw. ohne Land unverändert",
+      "test": "tests/wetter-faehig.test.mjs [Routen]",
+      "ersetzen": [
+        [
+          "import { dexwareAngeboteSichtbar } from './wetterFaehig';\n",
+          "import { dexwareAngeboteSichtbar } from './wetterFaehig';\nimport { NurAngebote } from './NurAngebote';\n"
+        ],
+        [
+          "                      <Dankeschoen />\n",
+          "                      <NurAngebote zu={`/app/${app.id}`}>\n                        <Dankeschoen />\n                      </NurAngebote>\n"
+        ],
+        [
+          "                        <NachDemWinter />\n",
+          "                        <NurAngebote zu={`/app/${app.id}`}>\n                          <NachDemWinter />\n                        </NurAngebote>\n"
+        ]
+      ]
     }
   ]
 }

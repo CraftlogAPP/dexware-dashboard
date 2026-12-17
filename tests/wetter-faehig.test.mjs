@@ -6,6 +6,8 @@
 //   [Sprache] Regel für „unbekannt“ und für die Pakete je Oberflächen-Sprache
 //   [Stellen] jede Wetter-/Paket-Stelle des Dashboards fragt die Regel (Team-Karte, Heute Nacht, Morgen-Kopf, Hinweis
 //             „Wecken bei“, Glocke, Mitteilungen, Abo-Seite, Dankeschön/Nach dem Winter, Beitritt im Onboarding)
+//   [Routen]  /dankeschoen und /nach-dem-winter: außerhalb DE/AT/CH/LI oder in nicht-deutscher Oberfläche Umleitung auf die
+//             Übersicht (NurAngebote, gleiche Regel wie die Menüeinträge; 17.12.2026)
 //   [Plan]    Winterdienst-Plan: Finnland/USA ohne Frühwarnung, „Wecken bei“ und „Nachts wecken“; Österreich mit
 //             (DE/AT/CH Zeichen für Zeichen: tests/i18n-ausland.test.mjs [DACH] und i18n-deutsch-unveraendert)
 //   node tests/wetter-faehig.test.mjs
@@ -136,6 +138,39 @@ console.log('\n[Plan] Winterdienst-Plan ohne Wetter-Zeilen außerhalb DE/AT/CH')
       check(`  ${land}: Team-Tabelle 3 Spalten, jede Zeile 3 Zellen`, kopf === 3 && zeilen.length > 0 && zeilen.every((n) => n === 3), { kopf, zeilen });
     }
   }
+}
+
+// ----------------------------------------------------------------------------------------------------------------- [Routen]
+console.log('\n[Routen] Dankeschön und Nach dem Winter nur, wo es die Angebote gibt');
+{
+  const na = lies('src/winterdex/NurAngebote.tsx');
+  check('NurAngebote: gleiche Regel wie die Menüeinträge (dexwareAngeboteSichtbar), sonst Umleitung (replace, kein Zurück in die Sperre)',
+    na.includes('if (!dexwareAngeboteSichtbar(data?.org.land ?? null)) return <Navigate to={zu} replace />;') && na.includes('return <>{children}</>;'));
+  const wa = lies('src/winterdex/WinterdexArea.tsx');
+  const route = (pfad) => {
+    const i = wa.indexOf(`path="${pfad}"`);
+    return i < 0 ? '' : wa.slice(i, wa.indexOf('/>\n', wa.indexOf('</Suspense>', i)));
+  };
+  const dank = route('dankeschoen');
+  const ndw = route('nach-dem-winter');
+  check('Route dankeschoen: Seite nur in NurAngebote, Ziel = Übersicht (/app/<id>, index-Route)',
+    /<NurAngebote zu=\{`\/app\/\$\{app\.id\}`\}>\s*<Dankeschoen \/>\s*<\/NurAngebote>/.test(dank) && (wa.match(/<Dankeschoen \/>/g) ?? []).length === 1, dank);
+  check('Route nach-dem-winter: Seite nur in NurAngebote, Ziel = Übersicht',
+    /<NurAngebote zu=\{`\/app\/\$\{app\.id\}`\}>\s*<NachDemWinter \/>\s*<\/NurAngebote>/.test(ndw) && (wa.match(/<NachDemWinter \/>/g) ?? []).length === 1, ndw);
+  check('Übersicht ist die index-Route derselben Shell', /<Route element=\{<Shell \/>\}>\s*<Route index element=\{<Overview \/>\} \/>/.test(wa));
+  // Regel je Fall (die Sperre lässt genau durch, was das Menü zeigt)
+  const faelle = [
+    ['de', 'DE', true], ['de', 'AT', true], ['de', 'CH', true], ['de', 'LI', true], ['de', null, true],
+    ['de', 'FI', false], ['de', 'US', false], ['de', 'IT', false],
+    ['en', 'DE', false], ['en', 'AT', false], ['en', null, false], ['fr', 'CH', false], ['it', 'CH', false], ['fi', 'FI', false],
+  ];
+  const falsch = [];
+  for (const [ui, land, soll] of faelle) {
+    K.spracheFuerTest(ui, ui === 'de' ? null : {});
+    if (WF.dexwareAngeboteSichtbar(land) !== soll) falsch.push(`${ui}/${land}`);
+  }
+  K.spracheFuerTest('de', null);
+  check(`Sperre je Fall: Deutsch in DE/AT/CH/LI und ohne Land offen, sonst Umleitung (${faelle.length} Fälle)`, falsch.length === 0, falsch);
 }
 
 console.log(`\n${ok} ok, ${fail} Fehler`);

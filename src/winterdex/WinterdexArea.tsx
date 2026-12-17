@@ -37,6 +37,7 @@ import { installWebApp } from '../lib/pwa';
 import { roleLabel } from '../lib/orgApi';
 import { OBJEKTDEX_OEFFENTLICH } from '../lib/ganzjahr';
 import { dexwareAngeboteSichtbar } from './wetterFaehig';
+import { NurAngebote } from './NurAngebote';
 import { dankeschoenApi } from '../lib/gutschein';
 import { GratisBanner } from './GratisHinweise';
 import { MitteilungenProvider, MitteilungsGlocke } from './MitteilungsCenter';
@@ -168,7 +169,9 @@ export function WinterdexArea({ app }: { app: AppConfig }) {
                         </div>
                       }
                     >
-                      <Dankeschoen />
+                      <NurAngebote zu={`/app/${app.id}`}>
+                        <Dankeschoen />
+                      </NurAngebote>
                     </Suspense>
                   }
                 />
@@ -183,7 +186,9 @@ export function WinterdexArea({ app }: { app: AppConfig }) {
                           </div>
                         }
                       >
-                        <NachDemWinter />
+                        <NurAngebote zu={`/app/${app.id}`}>
+                          <NachDemWinter />
+                        </NurAngebote>
                       </Suspense>
                     }
                   />

@@ -485,6 +485,11 @@
       "datei": "src/winterdex/landNamen.ts",
       "grund": "Ländernamen der App (erzeugt von tools/i18n/landnamen.mjs aus mobile/src/i18n/<sprache>/typen.ts)",
       "pruefung": "tests/onboarding-laender.test.mjs [Namen] (byte-gleich mit der Erzeugung aus der App, WINTERDEX_MOBILE)"
+    },
+    {
+      "datei": "src/winterdex/NurAngebote.tsx",
+      "grund": "Routen-Sperre für Dankeschön/Nach dem Winter außerhalb DE/AT/CH/LI oder nicht-deutscher Oberfläche (Umleitung auf die Übersicht)",
+      "pruefung": "tests/wetter-faehig.test.mjs [Routen]"
     }
   ]
 }
