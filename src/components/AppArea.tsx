@@ -18,11 +18,18 @@ export function AppArea({
   app,
   children,
   headerAction,
+  dexwareLinks = true,
 }: {
   app: AppConfig;
   children: ReactNode;
   /** Zusatz-Knopf in der Kopfzeile (nur angemeldet), z. B. WinterDex „Außendienst“ */
   headerAction?: ReactNode;
+  /**
+   * Wege in die Dexware-Übersicht (Logo-Link und „Alle Dashboards“). Die Übersicht zeigt das Prüf-Paket und die anderen
+   * Apps, die es nur auf Deutsch gibt — WinterDex setzt das wie die Pakete (winterdex/wetterFaehig.ts
+   * dexwareAngeboteSichtbar: deutsche Oberfläche und Betrieb in DE/AT/CH/LI oder ohne Land), 17.12.2026.
+   */
+  dexwareLinks?: boolean;
 }) {
   const style = {
     '--accent': app.theme.accent,
@@ -33,13 +40,23 @@ export function AppArea({
   return (
     <div className="app-scope" style={style}>
       <AppAuthProvider app={app}>
-        <Gate app={app} headerAction={headerAction}>{children}</Gate>
+        <Gate app={app} headerAction={headerAction} dexwareLinks={dexwareLinks}>{children}</Gate>
       </AppAuthProvider>
     </div>
   );
 }
 
-function Gate({ app, children, headerAction }: { app: AppConfig; children: ReactNode; headerAction?: ReactNode }) {
+function Gate({
+  app,
+  children,
+  headerAction,
+  dexwareLinks,
+}: {
+  app: AppConfig;
+  children: ReactNode;
+  headerAction?: ReactNode;
+  dexwareLinks: boolean;
+}) {
   const { session, loading } = useAppAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -67,12 +84,22 @@ function Gate({ app, children, headerAction }: { app: AppConfig; children: React
           </span>
         ) : (
           <>
-            <Link className="brand" to="/" aria-label={$t('rahmen.components.AppArea.dexwareDashboardAlleApps')}>
-              <img src="/dexware.webp" alt="" width="28" height="28" />
-              <span className="wm">
-                {$t('rahmen.components.AppArea.dex')}<span>{$t('rahmen.components.AppArea.ware')}</span>
+            {dexwareLinks ? (
+              <Link className="brand" to="/" aria-label={$t('rahmen.components.AppArea.dexwareDashboardAlleApps')}>
+                <img src="/dexware.webp" alt="" width="28" height="28" />
+                <span className="wm">
+                  {$t('rahmen.components.AppArea.dex')}<span>{$t('rahmen.components.AppArea.ware')}</span>
+                </span>
+              </Link>
+            ) : (
+              // ohne Weg in die Dexware-Übersicht (dexwareLinks): dieselbe Marke, nur ohne Link
+              <span className="brand">
+                <img src="/dexware.webp" alt="" width="28" height="28" />
+                <span className="wm">
+                  {$t('rahmen.components.AppArea.dex')}<span>{$t('rahmen.components.AppArea.ware')}</span>
+                </span>
               </span>
-            </Link>
+            )}
             <span className="header-sep" aria-hidden />
             <span className="app-chip">
               <img src={appIcon(app.id)} alt="" width="24" height="24" />
@@ -82,8 +109,9 @@ function Gate({ app, children, headerAction }: { app: AppConfig; children: React
         )}
         <div className="spacer" />
         {signedIn && headerAction}
-        {/* Verbraucher-Apps (Wechselzeit, Mietzeuge): kein Weg in die Dexware-Übersicht der Betriebe */}
-        {!app.privatApp && (
+        {/* Verbraucher-Apps (Wechselzeit, Mietzeuge): kein Weg in die Dexware-Übersicht der Betriebe; WinterDex nur mit
+            dexwareLinks (deutsche Oberfläche, Betrieb in DE/AT/CH/LI oder ohne Land) */}
+        {!app.privatApp && dexwareLinks && (
           <Link
             className="btn ghost small all-dash"
             to="/"

@@ -102,10 +102,15 @@ export function WinterdexArea({ app }: { app: AppConfig }) {
   // Platz für die Mitteilungs-Glocke in der Kopfzeile: AppArea zeichnet die Kopfzeile außerhalb des Betriebs-Kontexts,
   // die Glocke (MitteilungsCenter.tsx) hängt sich per Portal hier hinein — nur im WinterDex-Bereich, nie in anderen Apps.
   const [glockenPlatz, setGlockenPlatz] = useState<HTMLElement | null>(null);
+  // Land des Betriebs für die Kopfzeile (KopfLand meldet es aus dem Betriebs-Kontext): Logo-Link und „Alle Dashboards“ führen
+  // in die Dexware-Übersicht mit Prüf-Paket — nur wie die Pakete (dexwareAngeboteSichtbar); vor dem Laden und ohne
+  // Anmeldung null = „Land unbekannt“ (deutsche Oberfläche wie bisher, andere Sprachen ohne)
+  const [kopfLand, setKopfLand] = useState<string | null>(null);
   if (EinsatzDemo && demoWanted()) return <EinsatzDemo app={app} />;
   return (
     <AppArea
       app={app}
+      dexwareLinks={dexwareAngeboteSichtbar(kopfLand)}
       headerAction={
         <>
           <span className="mt-platz" ref={setGlockenPlatz} />
@@ -115,6 +120,7 @@ export function WinterdexArea({ app }: { app: AppConfig }) {
     >
       <OrgProvider>
         <BerichtsspracheLaden />
+        <KopfLand melden={setKopfLand} />
         <OrgGate noOrg={<Onboarding />}>
           {/* Mitteilungs-Center: ein Abruf (meine_mitteilungen) für Glocke, Liste und Box; ohne Nachtrag keine Glocke */}
           <MitteilungenProvider base={`/app/${app.id}`}>
@@ -307,6 +313,17 @@ function BerichtsspracheLaden() {
   // Keine erfundene Pflicht: außerhalb DE/AT/CH neutrale Zeiten statt „Pflichtzeiten“ — im Rendern gesetzt (idempotent),
   // damit die Seiten darunter (im selben Durchlauf danach gerendert) gleich den richtigen Wortlaut zeigen
   zeitenFuerBetrieb(org?.land ?? null);
+  return null;
+}
+
+/** Land des Betriebs an die Kopfzeile melden (WinterdexArea → AppArea dexwareLinks); beim Abmelden wieder unbekannt. */
+function KopfLand({ melden }: { melden: (land: string | null) => void }) {
+  const { data } = useOrg();
+  const land = data?.org.land ?? null;
+  useEffect(() => {
+    melden(land);
+  }, [land, melden]);
+  useEffect(() => () => melden(null), [melden]);
   return null;
 }
 

@@ -445,7 +445,7 @@ teil('11 Verträge hier kündigen: Link nur mit Kündigungsseite und live verkau
       /const kuendigen = kuendigenUrl\(app\);/.test(q) && /<Outlet \/>\s*\{kuendigen && <LegalLinks base=\{app\.landingUrl\} kuendigen=\{kuendigen\} \/>\}\s*<\/main>/.test(q));
   }
   check('Anmeldeseite: LegalLinks mit kuendigenUrl(app) (ohne Anmeldung erreichbar)',
-    /<LegalLinks base=\{app\.privatApp \? app\.landingUrl : undefined\} kuendigen=\{kuendigenUrl\(app\)\} \/>/.test(lies('src/auth/LoginScreen.tsx')));
+    /<LegalLinks base=\{app\.privatApp \? app\.landingUrl : undefined\} kuendigen=\{kuendigenUrl\(app\)\} seiten=\{fussRecht\(app\.landingUrl\)\} \/>/.test(lies('src/auth/LoginScreen.tsx')));
   check('Abo-Seite: „Verträge hier kündigen“ in der Karte zum Kauf im Browser',
     /\{kuendigenUrl\(app\) && \(\s*<>\s*<a href=\{kuendigenUrl\(app\)\} target="_blank" rel="noreferrer">\s*Verträge hier kündigen\s*<\/a>/.test(abo));
 }

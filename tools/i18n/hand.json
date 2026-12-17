@@ -2323,6 +2323,128 @@
           "  <div class=\"legal\">${esc(rechtsBasis(wd.betrieb.land, null))}</div>\n"
         ]
       ]
+    },
+    {
+      "datei": "src/components/AppArea.tsx",
+      "grund": "W1 Gesamtprüfung Runde 2 (17.12.2026): Wege in die Dexware-Übersicht (Prüf-Paket, Apps nur auf Deutsch) nur wie die Pakete — dexwareAngeboteSichtbar (deutsche Oberfläche, Betrieb in DE/AT/CH/LI oder ohne Land). Kopfzeile: Logo ohne Link und kein „Alle Dashboards“, wenn dexwareLinks=false (nur WinterDex setzt es); alle anderen Apps: Standard true = wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Kopf]",
+      "ersetzen": [
+        [
+          "  headerAction,\n}: {\n  app: AppConfig;\n  children: ReactNode;\n  /** Zusatz-Knopf in der Kopfzeile (nur angemeldet), z. B. WinterDex „Außendienst“ */\n  headerAction?: ReactNode;\n}) {",
+          "  headerAction,\n  dexwareLinks = true,\n}: {\n  app: AppConfig;\n  children: ReactNode;\n  /** Zusatz-Knopf in der Kopfzeile (nur angemeldet), z. B. WinterDex „Außendienst“ */\n  headerAction?: ReactNode;\n  /**\n   * Wege in die Dexware-Übersicht (Logo-Link und „Alle Dashboards“). Die Übersicht zeigt das Prüf-Paket und die anderen\n   * Apps, die es nur auf Deutsch gibt — WinterDex setzt das wie die Pakete (winterdex/wetterFaehig.ts\n   * dexwareAngeboteSichtbar: deutsche Oberfläche und Betrieb in DE/AT/CH/LI oder ohne Land), 17.12.2026.\n   */\n  dexwareLinks?: boolean;\n}) {"
+        ],
+        [
+          "        <Gate app={app} headerAction={headerAction}>{children}</Gate>\n      </AppAuthProvider>\n    </div>\n  );\n}\n\nfunction Gate({ app, children, headerAction }: { app: AppConfig; children: ReactNode; headerAction?: ReactNode }) {",
+          "        <Gate app={app} headerAction={headerAction} dexwareLinks={dexwareLinks}>{children}</Gate>\n      </AppAuthProvider>\n    </div>\n  );\n}\n\nfunction Gate({\n  app,\n  children,\n  headerAction,\n  dexwareLinks,\n}: {\n  app: AppConfig;\n  children: ReactNode;\n  headerAction?: ReactNode;\n  dexwareLinks: boolean;\n}) {"
+        ],
+        [
+          "          <>\n            <Link className=\"brand\" to=\"/\" aria-label=\"Dexware Dashboard – alle Apps\">\n              <img src=\"/dexware.webp\" alt=\"\" width=\"28\" height=\"28\" />\n              <span className=\"wm\">\n                Dex<span>ware</span>\n              </span>\n            </Link>\n            <span className=\"header-sep\" aria-hidden />",
+          "          <>\n            {dexwareLinks ? (\n              <Link className=\"brand\" to=\"/\" aria-label=\"Dexware Dashboard – alle Apps\">\n                <img src=\"/dexware.webp\" alt=\"\" width=\"28\" height=\"28\" />\n                <span className=\"wm\">\n                  Dex<span>ware</span>\n                </span>\n              </Link>\n            ) : (\n              // ohne Weg in die Dexware-Übersicht (dexwareLinks): dieselbe Marke, nur ohne Link\n              <span className=\"brand\">\n                <img src=\"/dexware.webp\" alt=\"\" width=\"28\" height=\"28\" />\n                <span className=\"wm\">\n                  Dex<span>ware</span>\n                </span>\n              </span>\n            )}\n            <span className=\"header-sep\" aria-hidden />"
+        ],
+        [
+          "        {/* Verbraucher-Apps (Wechselzeit, Mietzeuge): kein Weg in die Dexware-Übersicht der Betriebe */}\n        {!app.privatApp && (",
+          "        {/* Verbraucher-Apps (Wechselzeit, Mietzeuge): kein Weg in die Dexware-Übersicht der Betriebe; WinterDex nur mit\n            dexwareLinks (deutsche Oberfläche, Betrieb in DE/AT/CH/LI oder ohne Land) */}\n        {!app.privatApp && dexwareLinks && ("
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/WinterdexArea.tsx",
+      "grund": "W1 Gesamtprüfung Runde 2 (17.12.2026): Wege in die Dexware-Übersicht (Prüf-Paket, Apps nur auf Deutsch) nur wie die Pakete — dexwareAngeboteSichtbar (deutsche Oberfläche, Betrieb in DE/AT/CH/LI oder ohne Land). WinterDex meldet das Land des Betriebs an die Kopfzeile (KopfLand) und setzt AppArea dexwareLinks; Deutsch + DE/AT/CH/LI oder ohne Land: wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Kopf]",
+      "ersetzen": [
+        [
+          "  const [glockenPlatz, setGlockenPlatz] = useState<HTMLElement | null>(null);\n  if (EinsatzDemo && demoWanted()) return <EinsatzDemo app={app} />;\n  return (\n    <AppArea\n      app={app}\n      headerAction={",
+          "  const [glockenPlatz, setGlockenPlatz] = useState<HTMLElement | null>(null);\n  // Land des Betriebs für die Kopfzeile (KopfLand meldet es aus dem Betriebs-Kontext): Logo-Link und „Alle Dashboards“ führen\n  // in die Dexware-Übersicht mit Prüf-Paket — nur wie die Pakete (dexwareAngeboteSichtbar); vor dem Laden und ohne\n  // Anmeldung null = „Land unbekannt“ (deutsche Oberfläche wie bisher, andere Sprachen ohne)\n  const [kopfLand, setKopfLand] = useState<string | null>(null);\n  if (EinsatzDemo && demoWanted()) return <EinsatzDemo app={app} />;\n  return (\n    <AppArea\n      app={app}\n      dexwareLinks={dexwareAngeboteSichtbar(kopfLand)}\n      headerAction={"
+        ],
+        [
+          "      <OrgProvider>\n        <BerichtsspracheLaden />\n        <OrgGate noOrg={<Onboarding />}>",
+          "      <OrgProvider>\n        <BerichtsspracheLaden />\n        <KopfLand melden={setKopfLand} />\n        <OrgGate noOrg={<Onboarding />}>"
+        ],
+        [
+          "  zeitenFuerBetrieb(org?.land ?? null);\n  return null;\n}\n",
+          "  zeitenFuerBetrieb(org?.land ?? null);\n  return null;\n}\n\n/** Land des Betriebs an die Kopfzeile melden (WinterdexArea → AppArea dexwareLinks); beim Abmelden wieder unbekannt. */\nfunction KopfLand({ melden }: { melden: (land: string | null) => void }) {\n  const { data } = useOrg();\n  const land = data?.org.land ?? null;\n  useEffect(() => {\n    melden(land);\n  }, [land, melden]);\n  useEffect(() => () => melden(null), [melden]);\n  return null;\n}\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/auth/LoginScreen.tsx",
+      "grund": "W1 Gesamtprüfung Runde 2 (17.12.2026): Wege in die Dexware-Übersicht (Prüf-Paket, Apps nur auf Deutsch) nur wie die Pakete — dexwareAngeboteSichtbar (deutsche Oberfläche, Betrieb in DE/AT/CH/LI oder ohne Land). Anmeldeseite: Hinweis „Zur Dashboard-Übersicht“ nur bei dexwareAngeboteSichtbar(null) (Land vor der Anmeldung unbekannt: deutsche Oberfläche wie bisher); Fuß Impressum/Datenschutz/AGB für WinterDex in anderer Sprache auf die Rechtstexte der WinterDex-Seite (lib/rechtsUrl.ts) statt der deutschen Dexware-Seiten (die verlinken die Übersicht); Deutsch und andere Apps wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Kopf]",
+      "ersetzen": [
+        [
+          "import { RECHT_WEB, rechtsUrl } from '../lib/rechtsUrl';\n",
+          "import { RECHT_WEB, rechtDeutsch, rechtsUrl } from '../lib/rechtsUrl';\nimport { dexwareAngeboteSichtbar } from '../winterdex/wetterFaehig';\n"
+        ],
+        [
+          "  landingUrl === RECHT_WEB ? rechtsUrl(seite, sprache()) : `${landingUrl}/${seite}.html`;\n",
+          "  landingUrl === RECHT_WEB ? rechtsUrl(seite, sprache()) : `${landingUrl}/${seite}.html`;\n\n/** Fuß (Impressum · Datenschutz · AGB): WinterDex in einer anderen Sprache als Deutsch → die Rechtstexte der WinterDex-Seite\n *  (lib/rechtsUrl.ts) — die deutschen Dexware-Seiten führen in die Dexware-Übersicht mit Prüf-Paket (17.12.2026). Deutsch und\n *  alle anderen Apps: undefined = wie bisher. */\nconst fussRecht = (landingUrl: string) =>\n  landingUrl === RECHT_WEB && !rechtDeutsch(sprache())\n    ? { impressum: rechtsUrl('impressum', sprache()), datenschutz: rechtsUrl('datenschutz', sprache()), agb: rechtsUrl('agb', sprache()) }\n    : undefined;\n"
+        ],
+        [
+          "      {/* Verbraucher-Apps (Wechselzeit, Mietzeuge): kein Hinweis auf die Dexware-Übersicht, Rechtstexte der App-Website */}\n      {!app.privatApp && <SuiteHint />}\n",
+          "      {/* Verbraucher-Apps (Wechselzeit, Mietzeuge): kein Hinweis auf die Dexware-Übersicht, Rechtstexte der App-Website;\n          WinterDex nur in deutscher Oberfläche (dexwareAngeboteSichtbar, Land vor der Anmeldung unbekannt) */}\n      {!app.privatApp && dexwareAngeboteSichtbar(null) && <SuiteHint />}\n"
+        ],
+        [
+          "      <LegalLinks base={app.privatApp ? app.landingUrl : undefined} kuendigen={kuendigenUrl(app)} />\n",
+          "      <LegalLinks base={app.privatApp ? app.landingUrl : undefined} kuendigen={kuendigenUrl(app)} seiten={fussRecht(app.landingUrl)} />\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/components/LegalLinks.tsx",
+      "grund": "W1 Gesamtprüfung Runde 2 (17.12.2026): Wege in die Dexware-Übersicht (Prüf-Paket, Apps nur auf Deutsch) nur wie die Pakete — dexwareAngeboteSichtbar (deutsche Oberfläche, Betrieb in DE/AT/CH/LI oder ohne Land). Fuß-Links mit optionalen eigenen Adressen (seiten); ohne seiten = `${base}/<seite>.html` wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Kopf]",
+      "ersetzen": [
+        [
+          "export function LegalLinks({ base = 'https://dexware.app', kuendigen }: { base?: string; kuendigen?: string } = {}) {\n",
+          "// `seiten` (17.12.2026): eigene Adressen statt `${base}/<seite>.html` — WinterDex-Anmeldung in einer anderen Sprache als\n// Deutsch nimmt die Rechtstexte der WinterDex-Seite (lib/rechtsUrl.ts) statt der deutschen Dexware-Seiten.\nexport function LegalLinks({\n  base = 'https://dexware.app',\n  kuendigen,\n  seiten,\n}: { base?: string; kuendigen?: string; seiten?: { impressum: string; datenschutz: string; agb: string } } = {}) {\n"
+        ],
+        [
+          "<a href={`${base}/impressum.html`}",
+          "<a href={seiten?.impressum ?? `${base}/impressum.html`}"
+        ],
+        [
+          "<a href={`${base}/datenschutz.html`}",
+          "<a href={seiten?.datenschutz ?? `${base}/datenschutz.html`}"
+        ],
+        [
+          "<a href={`${base}/agb.html`}",
+          "<a href={seiten?.agb ?? `${base}/agb.html`}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/kunden/nachweisDaten.ts",
+      "grund": "W1 Gesamtprüfung Runde 2 (17.12.2026): Wege in die Dexware-Übersicht (Prüf-Paket, Apps nur auf Deutsch) nur wie die Pakete — dexwareAngeboteSichtbar (deutsche Oberfläche, Betrieb in DE/AT/CH/LI oder ohne Land). Kunden-Seite: „Nachweis erstellt mit WinterDex“ in anderer Sprache auf die Sprachseite der Website (winterdexLink) statt der deutschen Startseite mit Ganzjahres-Paket; Deutsch = WINTERDEX_LINK wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Kopf] + tests/kunden-link.test.mjs",
+      "ersetzen": [
+        [
+          "import { rechtsUrl } from '../lib/rechtsUrl';\n",
+          "import { rechtDeutsch, rechtsUrl } from '../lib/rechtsUrl';\n"
+        ],
+        [
+          "export const WINTERDEX_LINK = 'https://winterdex.dexware.app/?utm_source=kunden-link&utm_medium=nachweis&utm_campaign=auftraggeber';\n",
+          "export const WINTERDEX_LINK = 'https://winterdex.dexware.app/?utm_source=kunden-link&utm_medium=nachweis&utm_campaign=auftraggeber';\n/** Sprachseiten der WinterDex-Website (/<code>/, ohne Pakete und Preise) — dieselben 13 Sprachen wie die Kunden-Seite */\nconst WEB_SPRACHEN: ReadonlySet<string> = new Set(['en', 'fr', 'it', 'nl', 'fi', 'sv', 'nb', 'da', 'pl', 'hu', 'cs', 'ro', 'bg']);\n/** Derselbe Link in der Sprache der Seite (17.12.2026): Deutsch = WINTERDEX_LINK wie bisher; sonst die Sprachseite der\n *  Website — die deutsche Startseite zeigt das Ganzjahres-Paket, das es nur für Betriebe in DE/AT/CH/LI gibt. */\nexport const winterdexLink = (sprache?: string | null): string => {\n  if (rechtDeutsch(sprache)) return WINTERDEX_LINK;\n  const s = String(sprache).trim().toLowerCase().slice(0, 2);\n  return WINTERDEX_LINK.replace('.app/?', `.app/${WEB_SPRACHEN.has(s) ? s : 'en'}/?`);\n};\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/kunden/NachweisSeite.tsx",
+      "grund": "W1 Gesamtprüfung Runde 2 (17.12.2026): Wege in die Dexware-Übersicht (Prüf-Paket, Apps nur auf Deutsch) nur wie die Pakete — dexwareAngeboteSichtbar (deutsche Oberfläche, Betrieb in DE/AT/CH/LI oder ohne Land). Kunden-Seite: Marken-Link über winterdexLink(f.sprache) — Deutsch wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Kopf] + tests/kunden-link.test.mjs",
+      "ersetzen": [
+        [
+          "  DEXWARE_LINK,\n  WINTERDEX_LINK,\n  datenschutzLink,\n",
+          "  DEXWARE_LINK,\n  datenschutzLink,\n"
+        ],
+        [
+          "  tokenAusHash,\n",
+          "  tokenAusHash,\n  winterdexLink,\n"
+        ],
+        [
+          "      <a className=\"kl-marke\" href={WINTERDEX_LINK} target=\"_blank\" rel=\"noopener noreferrer\">",
+          "      <a className=\"kl-marke\" href={winterdexLink(f.sprache)} target=\"_blank\" rel=\"noopener noreferrer\">"
+        ]
+      ]
     }
   ]
 }

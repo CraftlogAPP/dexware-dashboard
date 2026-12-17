@@ -20,13 +20,13 @@ import { kundenFormat, kundenSprache, kundenZone, type KundenFormat, type Sprach
 import { dexwareHinweisZeigen } from './dexwareHinweis';
 import {
   DEXWARE_LINK,
-  WINTERDEX_LINK,
   datenschutzLink,
   impressumLink,
   kennzahlen,
   ladeNachweis,
   nachTagen,
   tokenAusHash,
+  winterdexLink,
   zeitraumWahl,
   type NachweisAntwort,
   type NachweisDaten,
@@ -119,7 +119,7 @@ function Fuss({ d, f }: { d?: NachweisDaten; f: KundenFormat }) {
         </>
       )}
       {/* Dezenter Hinweis für Auftraggeber: Adresse ausgeschrieben, damit sie auch im gedruckten PDF lesbar ist. */}
-      <a className="kl-marke" href={WINTERDEX_LINK} target="_blank" rel="noopener noreferrer">
+      <a className="kl-marke" href={winterdexLink(f.sprache)} target="_blank" rel="noopener noreferrer">
         <Snowflake aria-hidden />
         <span>{mitFett(f.t('fuss.marke'), 'winterdex', 'WinterDex')}</span>
       </a>

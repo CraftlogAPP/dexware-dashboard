@@ -12,6 +12,8 @@
 //            Überschriften in Landessprache, Räumzeiten wie die App, Doppelte/Vorhandene auch in kyrillischer Schrift
 //   [Rückblick] Monatsrückblick in der Zone des Betriebs; DE/AT/CH gleiche Grenzen wie bisher
 //   [DACH]   alle Nachweise und Listen für DE/AT/CH in drei Oberflächen-Sprachen gleich wie vor dem Umbau (Prüfsummen)
+//   [Kopf]   Wege in die Dexware-Übersicht (Logo-Link, „Alle Dashboards“, Anmeldeseite, Kunden-Seite) nur wie die Pakete
+//            (dexwareAngeboteSichtbar); mit WINTERDEX_WEB=<winterdex-web>: Sprachseiten der Website ohne Paket-Angebot
 //   node tests/i18n-ausland.test.mjs        (mit WINTERDEX_MOBILE=<…/mobile>: Abgleich der Kopie mit der App;
 //                                            mit WINTERDEX_SUPABASE=<…/supabase>: Abgleich der Zonen mit dem Server)
 import { execFileSync } from 'node:child_process';
@@ -427,6 +429,61 @@ console.log('\n[DACH] DE/AT/CH Zeichen für Zeichen wie vor dem Umbau (Prüfsumm
     if (JSON.stringify(ist) !== JSON.stringify(soll)) anders.push(k);
   }
   check(`Nachweis, Fahrt, Fahrtenbuch, Plan, Akte, Wasserzeichen, Kunden-Mail, Excel/CSV: ${Object.keys(VORHER).length} Fälle gleich`, anders.length === 0, anders);
+}
+
+// ----------------------------------------------------------------------------------------------------------------- [Kopf]
+console.log('\n[Kopf] Wege in die Dexware-Übersicht (Prüf-Paket, Apps nur auf Deutsch) nur wie die Pakete');
+{
+  const WF = await web('src/winterdex/wetterFaehig.ts');
+  const ND = await web('src/kunden/nachweisDaten.ts');
+  // Regel = dexwareAngeboteSichtbar (deutsche Oberfläche und Betrieb in DE/AT/CH/LI oder ohne Land)
+  K.spracheFuerTest('de', null);
+  check('de + DE/AT/CH/LI oder Land unbekannt (vor der Anmeldung): Logo-Link, „Alle Dashboards“, Übersicht-Hinweis wie bisher',
+    [null, 'DE', 'AT', 'CH', 'LI'].every((l) => WF.dexwareAngeboteSichtbar(l)));
+  check('de + FI/US/GB/SE: ohne', ['FI', 'US', 'GB', 'SE'].every((l) => !WF.dexwareAngeboteSichtbar(l)));
+  K.spracheFuerTest('fi', globalThis.__dexwareWb.fi);
+  check('fi (Land unbekannt, FI, auch AT): ohne', [null, 'FI', 'AT'].every((l) => !WF.dexwareAngeboteSichtbar(l)));
+  K.spracheFuerTest('en', globalThis.__dexwareWb.en);
+  check('en (Land unbekannt, GB, US): ohne', [null, 'GB', 'US'].every((l) => !WF.dexwareAngeboteSichtbar(l)));
+  K.spracheFuerTest('de', null);
+  // Kopfzeile (AppArea, für alle Apps): Logo-Link und „Alle Dashboards“ nur mit dexwareLinks, Standard true
+  const AA = lies('src/components/AppArea.tsx');
+  check('AppArea: dexwareLinks Standard true (alle anderen Apps wie bisher)', /\n {2}dexwareLinks = true,\n/.test(AA));
+  check('AppArea: Logo-Link nur mit dexwareLinks, sonst dieselbe Marke ohne Link',
+    /\{dexwareLinks \? \(\s*<Link className="brand" to="\/"[\s\S]*?<\/Link>\s*\) : \(\s*\/\/[^\n]*\n\s*<span className="brand">\s*<img src="\/dexware\.webp"/.test(AA));
+  check('AppArea: „Alle Dashboards“ nur mit dexwareLinks', /\{!app\.privatApp && dexwareLinks && \(\s*<Link\s+className="btn ghost small all-dash"\s+to="\/"/.test(AA));
+  check('AppArea: sonst kein Weg nach „/“ (genau 2: Logo, Knopf)', (AA.match(/to="\/"/g) ?? []).length === 2 && !/href="\/"/.test(AA));
+  const WA = lies('src/winterdex/WinterdexArea.tsx');
+  check('WinterDex: dexwareLinks={dexwareAngeboteSichtbar(kopfLand)}, Land aus dem Betriebs-Kontext (KopfLand), beim Abmelden null',
+    WA.includes('      dexwareLinks={dexwareAngeboteSichtbar(kopfLand)}\n') && /const \[kopfLand, setKopfLand\] = useState<string \| null>\(null\);/.test(WA)
+      && /<OrgProvider>\s*<BerichtsspracheLaden \/>\s*<KopfLand melden=\{setKopfLand\} \/>/.test(WA)
+      && /function KopfLand\(\{ melden \}: \{ melden: \(land: string \| null\) => void \}\) \{\s*const \{ data \} = useOrg\(\);\s*const land = data\?\.org\.land \?\? null;\s*useEffect\(\(\) => \{\s*melden\(land\);\s*\}, \[land, melden\]\);\s*useEffect\(\(\) => \(\) => melden\(null\), \[melden\]\);/.test(WA));
+  const setzer = readdirSync(path.join(W, 'src'), { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
+    .filter((f) => /\.tsx$/.test(f) && f !== 'components/AppArea.tsx' && /dexwareLinks=\{/.test(readFileSync(path.join(W, 'src', f), 'utf8')));
+  check('nur WinterDex setzt dexwareLinks (AppArea reicht es an die Kopfzeile weiter)', setzer.join() === 'winterdex/WinterdexArea.tsx' && AA.includes('dexwareLinks={dexwareLinks}>'), setzer);
+  // Anmeldeseite (vor der Anmeldung: Land unbekannt)
+  const LS = lies('src/auth/LoginScreen.tsx');
+  check('Anmeldung: Hinweis „Zur Dashboard-Übersicht“ nur bei dexwareAngeboteSichtbar(null)',
+    LS.includes('{!app.privatApp && dexwareAngeboteSichtbar(null) && <SuiteHint />}') && (LS.match(/<SuiteHint \/>/g) ?? []).length === 1 && (LS.match(/<Link to="\/">/g) ?? []).length === 1);
+  check('Anmeldung: Fuß Impressum/Datenschutz/AGB in anderer Sprache = Rechtstexte der WinterDex-Seite (Deutsch, andere Apps: undefined)',
+    LS.includes('seiten={fussRecht(app.landingUrl)} />') && /landingUrl === RECHT_WEB && !rechtDeutsch\(sprache\(\)\)\s*\? \{ impressum: rechtsUrl\('impressum', sprache\(\)\), datenschutz: rechtsUrl\('datenschutz', sprache\(\)\), agb: rechtsUrl\('agb', sprache\(\)\) \}\s*: undefined;/.test(LS));
+  const LL = lies('src/components/LegalLinks.tsx');
+  check('LegalLinks: ohne seiten genau wie bisher (${base}/<seite>.html)', ['impressum', 'datenschutz', 'agb'].every((s) => LL.includes(`<a href={seiten?.${s} ?? \`\${base}/${s}.html\`}`)));
+  // Kunden-Seite: Marken-Link „Nachweis erstellt mit WinterDex“
+  const UTM = '?utm_source=kunden-link&utm_medium=nachweis&utm_campaign=auftraggeber';
+  check('Kunden-Seite Deutsch (de, de-AT, ohne Sprache): WINTERDEX_LINK wie bisher',
+    ND.WINTERDEX_LINK === `https://winterdex.dexware.app/${UTM}` && ['de', 'de-AT', null, ''].every((s) => ND.winterdexLink(s) === ND.WINTERDEX_LINK));
+  const SPR = ['en', 'fr', 'it', 'nl', 'fi', 'sv', 'nb', 'da', 'pl', 'hu', 'cs', 'ro', 'bg'];
+  check('Kunden-Seite 13 Sprachen: Sprachseite der Website mit derselben Herkunft', SPR.every((s) => ND.winterdexLink(s) === `https://winterdex.dexware.app/${s}/${UTM}`), SPR.map((s) => ND.winterdexLink(s)));
+  check('Kunden-Seite unbekannte Sprache: /en/', ND.winterdexLink('xx') === `https://winterdex.dexware.app/en/${UTM}`);
+  const NS = lies('src/kunden/NachweisSeite.tsx');
+  check('Kunden-Seite: Marken-Link über winterdexLink(f.sprache)', NS.includes('href={winterdexLink(f.sprache)}') && !NS.includes('href={WINTERDEX_LINK}'));
+  const WEB = process.env.WINTERDEX_WEB;
+  if (WEB) {
+    const fehlt = SPR.filter((s) => !existsSync(path.join(WEB, s, 'index.html')));
+    const paket = SPR.filter((s) => !fehlt.includes(s) && /Ganzjahres|ObjektDex|Prüf-Paket|pruefpaket|Kombi-Paket|dexware\.app\/kommunal/i.test(readFileSync(path.join(WEB, s, 'index.html'), 'utf8')));
+    check(`Website (${WEB}): 13 Sprachseiten vorhanden, ohne Paket-Angebot`, !fehlt.length && !paket.length, { fehlt, paket });
+  } else console.log('  –     ohne WINTERDEX_WEB: Sprachseiten der Website nicht abgeglichen');
 }
 
 console.log(`\n${fail ? 'FEHLER' : 'ALLES GRÜN'}: ${ok} ok, ${fail} Fehler`);

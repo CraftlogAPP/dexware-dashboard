@@ -4,7 +4,7 @@
 // POST-Anfrage an den Server — nie in eine Adresse, ein Protokoll oder einen Referrer.
 // Getestet in tests/kunden-link.test.mjs.
 
-import { rechtsUrl } from '../lib/rechtsUrl';
+import { rechtDeutsch, rechtsUrl } from '../lib/rechtsUrl';
 import { ACTION_LABELS, type OperationAction, type WeatherSnapshot } from '../winterdex/types';
 
 export type GpsStand = 'vor_ort' | 'gps' | 'ohne';
@@ -224,6 +224,15 @@ export function kennzahlen(einsaetze: NachweisEinsatz[], timeZone: string): Kenn
 
 /** Herkunft der Seite für den Werbe-Link „Nachweis erstellt mit WinterDex“ (Auswertung wie die übrigen UTM-Links). */
 export const WINTERDEX_LINK = 'https://winterdex.dexware.app/?utm_source=kunden-link&utm_medium=nachweis&utm_campaign=auftraggeber';
+/** Sprachseiten der WinterDex-Website (/<code>/, ohne Pakete und Preise) — dieselben 13 Sprachen wie die Kunden-Seite */
+const WEB_SPRACHEN: ReadonlySet<string> = new Set(['en', 'fr', 'it', 'nl', 'fi', 'sv', 'nb', 'da', 'pl', 'hu', 'cs', 'ro', 'bg']);
+/** Derselbe Link in der Sprache der Seite (17.12.2026): Deutsch = WINTERDEX_LINK wie bisher; sonst die Sprachseite der
+ *  Website — die deutsche Startseite zeigt das Ganzjahres-Paket, das es nur für Betriebe in DE/AT/CH/LI gibt. */
+export const winterdexLink = (sprache?: string | null): string => {
+  if (rechtDeutsch(sprache)) return WINTERDEX_LINK;
+  const s = String(sprache).trim().toLowerCase().slice(0, 2);
+  return WINTERDEX_LINK.replace('.app/?', `.app/${WEB_SPRACHEN.has(s) ? s : 'en'}/?`);
+};
 
 /** Zweite, kleinere Zeile für Auftraggeber mit eigenen Prüfpflichten: Übersicht aller Dexware-Apps (gleiche Herkunft). */
 export const DEXWARE_LINK = 'https://dexware.app/?utm_source=kunden-link&utm_medium=nachweis&utm_campaign=auftraggeber';

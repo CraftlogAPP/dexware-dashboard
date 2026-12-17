@@ -6,18 +6,24 @@
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
-export function LegalLinks({ base = 'https://dexware.app', kuendigen }: { base?: string; kuendigen?: string } = {}) {
+// `seiten` (17.12.2026): eigene Adressen statt `${base}/<seite>.html` — WinterDex-Anmeldung in einer anderen Sprache als
+// Deutsch nimmt die Rechtstexte der WinterDex-Seite (lib/rechtsUrl.ts) statt der deutschen Dexware-Seiten.
+export function LegalLinks({
+  base = 'https://dexware.app',
+  kuendigen,
+  seiten,
+}: { base?: string; kuendigen?: string; seiten?: { impressum: string; datenschutz: string; agb: string } } = {}) {
   return (
     <p className="muted small" style={{ textAlign: 'center', margin: '18px 0 8px' }}>
-      <a href={`${base}/impressum.html`} target="_blank" rel="noreferrer">
+      <a href={seiten?.impressum ?? `${base}/impressum.html`} target="_blank" rel="noreferrer">
         {$t('rahmen.components.LegalLinks.impressum')}
       </a>
       {' · '}
-      <a href={`${base}/datenschutz.html`} target="_blank" rel="noreferrer">
+      <a href={seiten?.datenschutz ?? `${base}/datenschutz.html`} target="_blank" rel="noreferrer">
         {$t('rahmen.components.LegalLinks.datenschutz')}
       </a>
       {' · '}
-      <a href={`${base}/agb.html`} target="_blank" rel="noreferrer">
+      <a href={seiten?.agb ?? `${base}/agb.html`} target="_blank" rel="noreferrer">
         {$t('rahmen.components.LegalLinks.agb')}
       </a>
       {kuendigen && (

@@ -204,7 +204,7 @@ console.log('\n[6] Quelltext-Wächter');
   check('Fuß: Datenschutz (#kunden-link) und Impressum verlinkt, in der Sprache der Seite', /href={datenschutzLink\(f\.sprache\)}/.test(seite) && /href={impressumLink\(f\.sprache\)}/.test(seite)
     && ND.DATENSCHUTZ_LINK.endsWith('datenschutz.html#kunden-link') && ND.datenschutzLink('de') === ND.DATENSCHUTZ_LINK && ND.impressumLink('de') === ND.IMPRESSUM_LINK
     && ND.datenschutzLink('en') === 'https://winterdex.dexware.app/en/privacy.html#kunden-link' && ND.impressumLink('fi') === 'https://winterdex.dexware.app/en/imprint.html');
-  check('externer Link mit noopener noreferrer', /href={WINTERDEX_LINK} target="_blank" rel="noopener noreferrer"/.test(seite));
+  check('externer Link mit noopener noreferrer', /href={winterdexLink\(f\.sprache\)} target="_blank" rel="noopener noreferrer"/.test(seite));
   // Texte seit 16.12.2026 in kundenTexte.ts (Deutsch/Englisch, tests/kunden-sprache.test.mjs)
   const tabelle = lies('src/kunden/kundenTexte.ts');
   check('Fuß nennt die Adresse ausgeschrieben (auch im gedruckten PDF lesbar)', /'fuss\.marke': 'Nachweis erstellt mit \{\{winterdex\}\} – die App für den Winterdienst · winterdex\.dexware\.app'/.test(tabelle) && /'fuss\.marke': '[^']*· winterdex\.dexware\.app'/.test(tabelle.slice(tabelle.indexOf('const en'))) && /f\.t\('fuss\.marke'\)/.test(seite));

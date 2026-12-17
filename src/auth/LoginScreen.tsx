@@ -7,7 +7,8 @@ import { CONFIRM_TEXT } from './confirmReturn';
 import { LegalLinks } from '../components/LegalLinks';
 import { kuendigenUrl } from '../lib/einzelKasse';
 import { WEB_ONBOARDING } from '../lib/webOnboarding';
-import { RECHT_WEB, rechtsUrl } from '../lib/rechtsUrl';
+import { RECHT_WEB, rechtDeutsch, rechtsUrl } from '../lib/rechtsUrl';
+import { dexwareAngeboteSichtbar } from '../winterdex/wetterFaehig';
 import { sprache } from '../i18n/index.ts';
 import { $t, $tj } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
@@ -16,6 +17,14 @@ import '../i18n/de/rahmen.ts';
  *  übrigen Apps haben ihre Rechtstexte nur auf Deutsch — Adresse wie bisher. */
 const rechtLink = (landingUrl: string, seite: 'agb' | 'datenschutz'): string =>
   landingUrl === RECHT_WEB ? rechtsUrl(seite, sprache()) : `${landingUrl}/${seite}.html`;
+
+/** Fuß (Impressum · Datenschutz · AGB): WinterDex in einer anderen Sprache als Deutsch → die Rechtstexte der WinterDex-Seite
+ *  (lib/rechtsUrl.ts) — die deutschen Dexware-Seiten führen in die Dexware-Übersicht mit Prüf-Paket (17.12.2026). Deutsch und
+ *  alle anderen Apps: undefined = wie bisher. */
+const fussRecht = (landingUrl: string) =>
+  landingUrl === RECHT_WEB && !rechtDeutsch(sprache())
+    ? { impressum: rechtsUrl('impressum', sprache()), datenschutz: rechtsUrl('datenschutz', sprache()), agb: rechtsUrl('agb', sprache()) }
+    : undefined;
 
 type Mode = 'login' | 'signup' | 'reset-request' | 'reset-code';
 
@@ -359,11 +368,12 @@ export function LoginScreen({ returnTo }: {
           <>{$tj('rahmen.auth.LoginScreen.deineDatenBleibenIn2', { name: app.name })}</>
         )}
       </p>
-      {/* Verbraucher-Apps (Wechselzeit, Mietzeuge): kein Hinweis auf die Dexware-Übersicht, Rechtstexte der App-Website */}
-      {!app.privatApp && <SuiteHint />}
+      {/* Verbraucher-Apps (Wechselzeit, Mietzeuge): kein Hinweis auf die Dexware-Übersicht, Rechtstexte der App-Website;
+          WinterDex nur in deutscher Oberfläche (dexwareAngeboteSichtbar, Land vor der Anmeldung unbekannt) */}
+      {!app.privatApp && dexwareAngeboteSichtbar(null) && <SuiteHint />}
       {/* Kauf im Browser an Verbraucher (Wechselzeit, DokuDex, TourDex, CraftDex): „Verträge hier kündigen“ (§ 312k BGB) =
           Kündigungsseite der App-Website, sobald die Kasse live ist (lib/einzelKasse.ts kuendigenUrl) */}
-      <LegalLinks base={app.privatApp ? app.landingUrl : undefined} kuendigen={kuendigenUrl(app)} />
+      <LegalLinks base={app.privatApp ? app.landingUrl : undefined} kuendigen={kuendigenUrl(app)} seiten={fussRecht(app.landingUrl)} />
     </div>
   );
 }
