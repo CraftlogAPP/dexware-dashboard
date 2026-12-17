@@ -56,6 +56,19 @@ export function berichtsSpracheFuerLand(land: string | null | undefined): Sprach
   return 'en';
 }
 
+/**
+ * Berichtssprache beim ANLEGEN eines Betriebs (wie die App i18n/bericht.ts berichtsSpracheBeimAnlegen, Entscheidung
+ * 16.12.2026): außerhalb DE/AT/CH/LI die Sprache der Oberfläche, wenn sie eine PDF-Sprache des Landes ist (Belgien fr/nl,
+ * Kanada en/fr, Finnland fi/sv), sonst die des Landes — einmal am Betrieb gespeichert, danach wechselt sie nicht mehr von
+ * selbst. DE/AT/CH/LI und ohne Land: null (nichts speichern, wie bisher).
+ */
+export function berichtsSpracheBeimAnlegen(land: string | null | undefined, oberflaeche: Sprache): Sprache | null {
+  const l = String(land ?? '').toUpperCase();
+  if (!l || l === 'DE' || l === 'AT' || l === 'CH' || l === 'LI') return null;
+  if ((PDF_SPRACHEN[l] ?? ['en']).includes(oberflaeche) && kann(oberflaeche)) return oberflaeche;
+  return berichtsSpracheFuerLand(l);
+}
+
 /** Berichtssprache des Betriebs: gespeicherte Wahl (org.berichtssprache), sonst nach dem Land. Ohne Betrieb: Deutsch. */
 export function berichtsSpracheVon(org: BerichtsBetrieb | null | undefined): Sprache {
   if (!org) return 'de';

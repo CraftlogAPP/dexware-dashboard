@@ -4,11 +4,15 @@
 // Danach EIN kurzer Schritt „Wetter-Guide & Mitteilungen“ (Vertrag v2, F; wie der Schritt im Onboarding der App): was
 // „Heute Nacht“ zeigt, die Glocke oben rechts, Mitteilungen aufs Handy (eingestellt wird in der App, G8). Wer ihn gesehen
 // hat, bekommt den Hinweis „Neu: Heute Nacht und Mitteilungen“ für Bestandsnutzer nicht (Merker neuHinweisMerken).
+// Länder (17.12.2026): deutsche Oberfläche wie bisher DE/AT/CH; sonst alle Länder der App, Berichtssprache/Zeitzone wie die
+// App, ohne Wetter-Dienste kein Schritt „Wetter-Guide & Mitteilungen“ (onboardingLaender.tsx).
 import { useRef, useState } from 'react';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
 import { fetchOrgContext } from '../lib/orgApi';
-import { LAND_LABELS } from './types';
+import { dutyHinweis } from './types';
+import { landAuswahlWeb, landNameWeb, nachDemAnlegen, startLand } from './onboardingLaender';
+import { OhneWetterSchritt } from './OhneWetterSchritt';
 import { ErklaerListe } from './MitteilungsCenter';
 import { neuHinweisMerken, PRO_HINWEIS } from './mitteilungenDaten';
 import { faehigFuer } from './wetterFaehig';
@@ -17,6 +21,7 @@ import '../i18n/de/wd.ts';
 
 type Land = 'DE' | 'AT' | 'CH';
 const LANDS: Land[] = ['DE', 'AT', 'CH'];
+const istLand = (l: string): l is Land => (LANDS as string[]).includes(l);
 
 const DUTY_HINTS: Record<Land, string> = {
   get DE() { return $t('wd.Onboarding.deutschlandVerkehrssicherungspfl'); },
@@ -45,7 +50,7 @@ export function Onboarding() {
   const org = useOrg();
   const [mode, setMode] = useState<'create' | 'join'>('create');
   const [name, setName] = useState('');
-  const [land, setLand] = useState<Land>('DE');
+  const [land, setLand] = useState<string>(() => startLand(LANDS));
   const [address, setAddress] = useState('');
   const [refCode, setRefCode] = useState('');
   const [code, setCode] = useState('');
@@ -57,6 +62,8 @@ export function Onboarding() {
   const [fertig, setFertig] = useState<'inhaber' | 'team' | null>(null);
   const running = useRef(false);
   const uid = session?.user.id ?? null;
+  const auswahl = landAuswahlWeb(LANDS);
+  const gewaehlt = auswahl.includes(land) ? land : auswahl[0];
 
   const geschafft = (wie: 'inhaber' | 'team') => {
     neuHinweisMerken(uid);
@@ -73,8 +80,9 @@ export function Onboarding() {
       // Doppeltipp bzw. „Antwort kam nicht an, aber angelegt“: vorher frisch fragen, ob es den Betrieb schon gibt —
       // sonst entstünde ein zweiter Betrieb (wie in der App).
       if (await fetchOrgContext(client)) return org.reload();
-      const { error: e } = await client.rpc('create_org_with_owner', { p_name: name.trim(), p_land: land, p_address: address.trim() });
+      const { data: neu, error: e } = await client.rpc('create_org_with_owner', { p_name: name.trim(), p_land: gewaehlt, p_address: address.trim() });
       if (e) throw new Error(e.message);
+      await nachDemAnlegen(client, neu, gewaehlt);
       const entered = refCode.toUpperCase().replace(/\s+/g, '');
       if (entered) {
         const { error: re } = await client.rpc('redeem_referral', { p_code: entered });
@@ -129,6 +137,8 @@ export function Onboarding() {
     }
   };
 
+  // Neuer Betrieb ohne Wetter-Dienste (wetterFaehig.ts wie die App): kein Schritt „Wetter-Guide & Mitteilungen“
+  if (fertig === 'inhaber' && !faehigFuer(gewaehlt).wetterGuide) return <OhneWetterSchritt refNote={refNote} onWeiter={org.reload} />;
   if (fertig) return <WetterGuideSchritt inhaber={fertig === 'inhaber'} refNote={refNote} onWeiter={org.reload} />;
 
   return (
@@ -164,13 +174,13 @@ export function Onboarding() {
           </label>
           <div className="field" style={{ marginBottom: 6 }}>{$t('wd.Onboarding.land')}</div>
           <div className="ez-chips" role="group" aria-label={$t('wd.Onboarding.land')}>
-            {LANDS.map((l) => (
-              <button key={l} type="button" className={`ez-chip${land === l ? ' on' : ''}`} aria-pressed={land === l} onClick={() => setLand(l)}>
-                {LAND_LABELS[l]}
+            {auswahl.map((l) => (
+              <button key={l} type="button" className={`ez-chip${gewaehlt === l ? ' on' : ''}`} aria-pressed={gewaehlt === l} onClick={() => setLand(l)}>
+                {landNameWeb(l)}
               </button>
             ))}
           </div>
-          <p className="muted small">{DUTY_HINTS[land]}</p>
+          <p className="muted small">{istLand(gewaehlt) ? DUTY_HINTS[gewaehlt] : dutyHinweis(gewaehlt)}</p>
           <label className="field">
             {$t('wd.Onboarding.empfehlungsCodeOptional')}
             <input value={refCode} maxLength={20} autoCapitalize="characters" autoComplete="off" placeholder="WD-EMPF-XXXXX" onChange={(e) => setRefCode(e.target.value)} />

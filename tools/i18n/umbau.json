@@ -470,6 +470,21 @@
       "datei": "src/winterdex/aussendienst/tourTexte.ts",
       "grund": "Setzt die Text-Tabellen der Tour-Kopien (tour/strassenTour.ts, geo.ts, tourGratis.ts) aus dem Wörterbuch des Dashboards, wie die App mit i18n/kopien/*.ts; Deutsch = Standard der Kopien; gespeicherte Werte (Ersatznamen, „(neu …)“, Tour-Notiz) bleiben deutsch. Geladen über StreckeFahren.tsx und TourEditor.tsx (Handänderungen)",
       "pruefung": "tests/browser-touren.test.mjs [Texte]"
+    },
+    {
+      "datei": "src/winterdex/onboardingLaender.ts",
+      "grund": "Betrieb im Browser in allen Ziel-Ländern anlegen wie die App: Länderliste (deutsche Oberfläche DE/AT/CH wie bisher), Vorauswahl, Berichtssprache/Zeitzone nach dem Anlegen",
+      "pruefung": "tests/onboarding-laender.test.mjs"
+    },
+    {
+      "datei": "src/winterdex/OhneWetterSchritt.tsx",
+      "grund": "Nach dem Anlegen eines Betriebs ohne Wetter-Dienste: kein Schritt „Wetter-Guide & Mitteilungen“, nur ein abgelehnter Empfehlungs-Code (Texte des Onboardings)",
+      "pruefung": "tests/onboarding-laender.test.mjs [Schritt]"
+    },
+    {
+      "datei": "src/winterdex/landNamen.ts",
+      "grund": "Ländernamen der App (erzeugt von tools/i18n/landnamen.mjs aus mobile/src/i18n/<sprache>/typen.ts)",
+      "pruefung": "tests/onboarding-laender.test.mjs [Namen] (byte-gleich mit der Erzeugung aus der App, WINTERDEX_MOBILE)"
     }
   ]
 }

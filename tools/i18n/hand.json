@@ -2213,6 +2213,41 @@
           "  const vermerk = sprache === 'en' ? (usa ? VERMERK_EN_US : VERMERK_EN) : WETTER_VERMERKE[sprache];\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/Onboarding.tsx",
+      "grund": "Betrieb im Browser in allen Ziel-Ländern anlegen (Release-Pflicht 17.12.2026): Länderliste, Namen, Berichtssprache/Zeitzone wie die App (onboardingLaender.ts, OhneWetterSchritt.tsx), ohne Wetter-Dienste kein Schritt „Wetter-Guide & Mitteilungen“ — deutsche Oberfläche: Liste DE/AT/CH, Vorauswahl Deutschland, Namen und Hinweise Zeichen für Zeichen wie bisher; DE/AT/CH/LI ohne Zusatz-Anfragen",
+      "test": "tests/onboarding-laender.test.mjs [Deutsch] [Liste] [Namen] [Anlegen] [Schritt]",
+      "ersetzen": [
+        [
+          "import { LAND_LABELS } from './types';\n",
+          "import { dutyHinweis } from './types';\nimport { landAuswahlWeb, landNameWeb, nachDemAnlegen, startLand } from './onboardingLaender';\nimport { OhneWetterSchritt } from './OhneWetterSchritt';\n"
+        ],
+        [
+          "const LANDS: Land[] = ['DE', 'AT', 'CH'];\n",
+          "const LANDS: Land[] = ['DE', 'AT', 'CH'];\nconst istLand = (l: string): l is Land => (LANDS as string[]).includes(l);\n"
+        ],
+        [
+          "  const [land, setLand] = useState<Land>('DE');",
+          "  const [land, setLand] = useState<string>(() => startLand(LANDS));"
+        ],
+        [
+          "  const uid = session?.user.id ?? null;\n",
+          "  const uid = session?.user.id ?? null;\n  const auswahl = landAuswahlWeb(LANDS);\n  const gewaehlt = auswahl.includes(land) ? land : auswahl[0];\n"
+        ],
+        [
+          "      const { error: e } = await client.rpc('create_org_with_owner', { p_name: name.trim(), p_land: land, p_address: address.trim() });\n      if (e) throw new Error(e.message);\n",
+          "      const { data: neu, error: e } = await client.rpc('create_org_with_owner', { p_name: name.trim(), p_land: gewaehlt, p_address: address.trim() });\n      if (e) throw new Error(e.message);\n      await nachDemAnlegen(client, neu, gewaehlt);\n"
+        ],
+        [
+          "  if (fertig) return <WetterGuideSchritt",
+          "  if (fertig === 'inhaber' && !faehigFuer(gewaehlt).wetterGuide) return <OhneWetterSchritt refNote={refNote} onWeiter={org.reload} />;\n  if (fertig) return <WetterGuideSchritt"
+        ],
+        [
+          "            {LANDS.map((l) => (\n              <button key={l} type=\"button\" className={`ez-chip${land === l ? ' on' : ''}`} aria-pressed={land === l} onClick={() => setLand(l)}>\n                {LAND_LABELS[l]}\n              </button>\n            ))}\n          </div>\n          <p className=\"muted small\">{DUTY_HINTS[land]}</p>",
+          "            {auswahl.map((l) => (\n              <button key={l} type=\"button\" className={`ez-chip${gewaehlt === l ? ' on' : ''}`} aria-pressed={gewaehlt === l} onClick={() => setLand(l)}>\n                {landNameWeb(l)}\n              </button>\n            ))}\n          </div>\n          <p className=\"muted small\">{istLand(gewaehlt) ? DUTY_HINTS[gewaehlt] : dutyHinweis(gewaehlt)}</p>"
+        ]
+      ]
     }
   ]
 }
