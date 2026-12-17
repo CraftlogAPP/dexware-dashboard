@@ -242,18 +242,18 @@ export interface Layout {
   skipped: number;
 }
 
-/** Überschriften finden, Titelzeilen darüber weglassen, Spalten zuordnen. */
-export function detectLayout(t: Table): Layout {
+/** Überschriften finden, Titelzeilen darüber weglassen, Spalten zuordnen (land = Land des Betriebs, für Listen ohne Überschriften). */
+export function detectLayout(t: Table, land?: string | null): Layout {
   const h = findHeaderRow(t.rows);
   const skipped = Math.max(0, h);
   const table = skipped ? { ...t, rows: t.rows.slice(skipped), lines: t.lines.slice(skipped) } : t;
   const hasHeader = h >= 0;
-  return { table, hasHeader, mapping: mappingFor(table, hasHeader), skipped };
+  return { table, hasHeader, mapping: mappingFor(table, hasHeader, land), skipped };
 }
 
 /** Zuordnung für die Tabelle (Schalter „Erste Zeile enthält Überschriften“). */
-export function mappingFor(table: Pick<Table, 'rows' | 'lines'>, hasHeader: boolean): Mapping {
-  const m = hasHeader ? guessMapping(table.rows[0] ?? []) : guessMappingFromData(table.rows);
+export function mappingFor(table: Pick<Table, 'rows' | 'lines'>, hasHeader: boolean, land?: string | null): Mapping {
+  const m = hasHeader ? guessMapping(table.rows[0] ?? []) : guessMappingFromData(table.rows, land);
   // „Räumung an Sonn- und Feiertagen“ mit ja/nein ist keine Uhrzeit — nur Spalten mit Zeiten als Pflichtzeiten
   const data = dataRows(table, hasHeader).slice(0, 50);
   for (const f of ['dutyAll', 'dutyMoFr', 'dutySa', 'dutySo'] as const) {
@@ -265,8 +265,22 @@ export function mappingFor(table: Pick<Table, 'rows' | 'lines'>, hasHeader: bool
   return m;
 }
 
-/** Ohne Überschriften: Spalten am Inhalt erkennen (PLZ, Straße mit Nummer, komplette Adresse, Ort). */
-export function guessMappingFromData(rows: string[][]): Mapping {
+/** PLZ-Formen anderer Länder (ohne Überschriften, Betrieb außerhalb DE/AT/CH): 4–6 Ziffern, ZIP+4 (US), „123 45“ (SE/CZ/SK/GR),
+ *  „00-950“ (PL), „1000-001“ (PT), „1012 AB“ (NL), „SW1A 2AA“ (GB), „K1A 0B1“ (CA), „D02 X285“ (IE); Länderkürzel davor erlaubt. */
+const PLZ_FREMD = '(?:\\d{5}-\\d{4}|\\d{4,6}|\\d{3} \\d{2}|\\d{2}-\\d{3}|\\d{4}-\\d{3}|\\d{4} ?[a-z]{2}|[a-z]{1,2}\\d[a-z\\d]? ?\\d[a-z]{2}|[a-z]\\d[a-z] ?\\d[a-z]\\d|[a-z]\\d[\\dw] ?[a-z\\d]{4})';
+const PLZ_ZELLE_FREMD = new RegExp('^(?:[a-z]{1,3}-)?' + PLZ_FREMD + '$', 'i');
+/** komplette Adresse mit PLZ anderer Länder: „123 Main St, Springfield, IL 62701“, „Storgatan 5, 123 45 Göteborg“, „10 Downing St, London SW1A 2AA“ */
+const ADRESSE_FREMD = new RegExp('\\p{L}.*,\\s*(?:.*[\\s,])?(?:[a-z]{1,3}-)?' + PLZ_FREMD + '(?=$|[\\s,])', 'iu');
+/** Hausnummer vor der Straße: „123 Main St“, „10 Downing Street“, „5, rue de la Paix“ */
+const NUMMER_VORN = /^\d{1,5}[a-z]?,?\s+\p{L}.{2,}$/iu;
+
+/**
+ * Ohne Überschriften: Spalten am Inhalt erkennen (PLZ, Straße mit Nummer, komplette Adresse, Ort).
+ * Betrieb außerhalb DE/AT/CH (land): zusätzlich PLZ-Formen anderer Länder, Hausnummer vor der Straße und der Ort auch
+ * zwischen Straße und PLZ („Name, Street, City, State, ZIP“). DE/AT/CH und ohne Land: wie bisher.
+ */
+export function guessMappingFromData(rows: string[][], land?: string | null): Mapping {
+  const fremd = !!land && /^[A-Za-z]{2}$/.test(land) && !['DE', 'AT', 'CH'].includes(land.toUpperCase());
   const sample = rows.slice(0, 50);
   const cols = Math.max(0, ...sample.map((r) => r.length));
   const share = (i: number, re: RegExp) => {
@@ -286,10 +300,15 @@ export function guessMappingFromData(rows: string[][]): Mapping {
   };
   const HOUSE_NO = /^\d{1,3}\s*[a-z]?(?:\s*[-/]\s*\d+\s*[a-z]?)*$/i;
   const TEXT = /^\D{3,}$/u;
-  pick('address', /\d+\s*[a-z]?\s*,\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+\p{L}/iu);
-  pick('zip', /^(?:[A-Z]{1,2}-)?\d{4,5}$/i);
-  if (m.address === undefined) pick('street', /^\D{3,}\s\d+\s*[a-z]?(?:\s*[-/]\s*\d+\s*[a-z]?)*$/iu);
-  if (m.street !== undefined) pick('houseNo', HOUSE_NO, m.street + 1);
+  const ADRESSE = /\d+\s*[a-z]?\s*,\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+\p{L}/iu;
+  const STRASSE = /^\D{3,}\s\d+\s*[a-z]?(?:\s*[-/]\s*\d+\s*[a-z]?)*$/iu;
+  // außerhalb DE/AT/CH: die bisherigen Formen ODER die anderer Länder (nie weniger als bisher)
+  const oder = (a: RegExp, b: RegExp) => (fremd ? new RegExp(`(?:${a.source})|(?:${b.source})`, 'iu') : a);
+  pick('address', oder(ADRESSE, ADRESSE_FREMD));
+  pick('zip', oder(/^(?:[A-Z]{1,2}-)?\d{4,5}$/i, PLZ_ZELLE_FREMD));
+  if (m.address === undefined) pick('street', oder(STRASSE, NUMMER_VORN));
+  // „123 Main St“ hat die Nummer schon — keine Hausnummer-Spalte dazu
+  if (m.street !== undefined && !(fremd && share(m.street, NUMMER_VORN) >= 0.6)) pick('houseNo', HOUSE_NO, m.street + 1);
   else if (m.address === undefined) {
     // Straße und Hausnummer getrennt: die Straße ist die Text-Spalte direkt links der Nummern-Spalte
     // (nicht einfach die erste Text-Spalte — das wäre meist der Name; eine laufende Nummer ganz vorne zählt nicht)
@@ -304,6 +323,9 @@ export function guessMappingFromData(rows: string[][]): Mapping {
     }
   }
   if (m.zip !== undefined) pick('city', /^\p{L}[\p{L} .'-]+$/u, m.zip + 1);
+  // außerhalb DE/AT/CH steht der Ort oft VOR der PLZ (USA, Kanada, Großbritannien): erste Text-Spalte rechts der Straße
+  const strasseBis = Math.max(m.address ?? -1, m.street ?? -1, m.houseNo ?? -1);
+  if (fremd && m.zip !== undefined && m.city === undefined && strasseBis >= 0) pick('city', /^\p{L}[\p{L} .'-]+$/u, strasseBis + 1);
   // erste übrige Text-Spalte links der Adresse = Name
   const addrCol = m.address ?? m.street;
   for (let i = 0; i < (addrCol ?? cols); i++) {

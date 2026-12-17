@@ -2623,6 +2623,44 @@
           "  if (s.art === 'kg' || s.art === 'l') {\n    // Satz je Sprache: Vorwort und Fall des Zählworts hängen an der Sprache („in 42 Einsätzen“, „w 42 zleceniach“, „při 1 zásahu“)\n    const m = `${zahlDe(s.menge ?? 0)} ${s.art === 'l' ? 'Liter' : 'kg'}`;\n    return s.einsaetze === 1 ? `${m} in 1 Einsatz` : `${m} in ${s.einsaetze} Einsätzen`;\n  }\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/importObjects.ts",
+      "grund": "Update 2 (Gesamtprüfung R2b, Import ohne Überschriften): Betrieb außerhalb DE/AT/CH — PLZ-Formen anderer Länder (123 45, 00-950, SW1A 2AA, 62701-1234 …), Hausnummer vor der Straße („123 Main St“), Ort auch zwischen Straße und PLZ; das Land des Betriebs kommt von der Import-Seite; DE/AT/CH und ohne Land wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Import]",
+      "ersetzen": [
+        [
+          "}\n\n/** Überschriften finden, Titelzeilen darüber weglassen, Spalten zuordnen. */\nexport function detectLayout(t: Table): Layout {\n  const h = findHeaderRow(t.rows);\n  const skipped = Math.max(0, h);\n  const table = skipped ? { ...t, rows: t.rows.slice(skipped), lines: t.lines.slice(skipped) } : t;\n  const hasHeader = h >= 0;\n  return { table, hasHeader, mapping: mappingFor(table, hasHeader), skipped };\n}\n\n/** Zuordnung für die Tabelle (Schalter „Erste Zeile enthält Überschriften“). */\nexport function mappingFor(table: Pick<Table, 'rows' | 'lines'>, hasHeader: boolean): Mapping {\n  const m = hasHeader ? guessMapping(table.rows[0] ?? []) : guessMappingFromData(table.rows);\n  // „Räumung an Sonn- und Feiertagen“ mit ja/nein ist keine Uhrzeit — nur Spalten mit Zeiten als Pflichtzeiten\n  const data = dataRows(table, hasHeader).slice(0, 50);\n",
+          "}\n\n/** Überschriften finden, Titelzeilen darüber weglassen, Spalten zuordnen (land = Land des Betriebs, für Listen ohne Überschriften). */\nexport function detectLayout(t: Table, land?: string | null): Layout {\n  const h = findHeaderRow(t.rows);\n  const skipped = Math.max(0, h);\n  const table = skipped ? { ...t, rows: t.rows.slice(skipped), lines: t.lines.slice(skipped) } : t;\n  const hasHeader = h >= 0;\n  return { table, hasHeader, mapping: mappingFor(table, hasHeader, land), skipped };\n}\n\n/** Zuordnung für die Tabelle (Schalter „Erste Zeile enthält Überschriften“). */\nexport function mappingFor(table: Pick<Table, 'rows' | 'lines'>, hasHeader: boolean, land?: string | null): Mapping {\n  const m = hasHeader ? guessMapping(table.rows[0] ?? []) : guessMappingFromData(table.rows, land);\n  // „Räumung an Sonn- und Feiertagen“ mit ja/nein ist keine Uhrzeit — nur Spalten mit Zeiten als Pflichtzeiten\n  const data = dataRows(table, hasHeader).slice(0, 50);\n"
+        ],
+        [
+          "}\n\n/** Ohne Überschriften: Spalten am Inhalt erkennen (PLZ, Straße mit Nummer, komplette Adresse, Ort). */\nexport function guessMappingFromData(rows: string[][]): Mapping {\n  const sample = rows.slice(0, 50);\n  const cols = Math.max(0, ...sample.map((r) => r.length));\n",
+          "}\n\n/** PLZ-Formen anderer Länder (ohne Überschriften, Betrieb außerhalb DE/AT/CH): 4–6 Ziffern, ZIP+4 (US), „123 45“ (SE/CZ/SK/GR),\n *  „00-950“ (PL), „1000-001“ (PT), „1012 AB“ (NL), „SW1A 2AA“ (GB), „K1A 0B1“ (CA), „D02 X285“ (IE); Länderkürzel davor erlaubt. */\nconst PLZ_FREMD = '(?:\\\\d{5}-\\\\d{4}|\\\\d{4,6}|\\\\d{3} \\\\d{2}|\\\\d{2}-\\\\d{3}|\\\\d{4}-\\\\d{3}|\\\\d{4} ?[a-z]{2}|[a-z]{1,2}\\\\d[a-z\\\\d]? ?\\\\d[a-z]{2}|[a-z]\\\\d[a-z] ?\\\\d[a-z]\\\\d|[a-z]\\\\d[\\\\dw] ?[a-z\\\\d]{4})';\nconst PLZ_ZELLE_FREMD = new RegExp('^(?:[a-z]{1,3}-)?' + PLZ_FREMD + '$', 'i');\n/** komplette Adresse mit PLZ anderer Länder: „123 Main St, Springfield, IL 62701“, „Storgatan 5, 123 45 Göteborg“, „10 Downing St, London SW1A 2AA“ */\nconst ADRESSE_FREMD = new RegExp('\\\\p{L}.*,\\\\s*(?:.*[\\\\s,])?(?:[a-z]{1,3}-)?' + PLZ_FREMD + '(?=$|[\\\\s,])', 'iu');\n/** Hausnummer vor der Straße: „123 Main St“, „10 Downing Street“, „5, rue de la Paix“ */\nconst NUMMER_VORN = /^\\d{1,5}[a-z]?,?\\s+\\p{L}.{2,}$/iu;\n\n/**\n * Ohne Überschriften: Spalten am Inhalt erkennen (PLZ, Straße mit Nummer, komplette Adresse, Ort).\n * Betrieb außerhalb DE/AT/CH (land): zusätzlich PLZ-Formen anderer Länder, Hausnummer vor der Straße und der Ort auch\n * zwischen Straße und PLZ („Name, Street, City, State, ZIP“). DE/AT/CH und ohne Land: wie bisher.\n */\nexport function guessMappingFromData(rows: string[][], land?: string | null): Mapping {\n  const fremd = !!land && /^[A-Za-z]{2}$/.test(land) && !['DE', 'AT', 'CH'].includes(land.toUpperCase());\n  const sample = rows.slice(0, 50);\n  const cols = Math.max(0, ...sample.map((r) => r.length));\n"
+        ],
+        [
+          "  const HOUSE_NO = /^\\d{1,3}\\s*[a-z]?(?:\\s*[-/]\\s*\\d+\\s*[a-z]?)*$/i;\n  const TEXT = /^\\D{3,}$/u;\n  pick('address', /\\d+\\s*[a-z]?\\s*,\\s*(?:[A-Z]{1,2}-)?\\d{4,5}\\s+\\p{L}/iu);\n  pick('zip', /^(?:[A-Z]{1,2}-)?\\d{4,5}$/i);\n  if (m.address === undefined) pick('street', /^\\D{3,}\\s\\d+\\s*[a-z]?(?:\\s*[-/]\\s*\\d+\\s*[a-z]?)*$/iu);\n  if (m.street !== undefined) pick('houseNo', HOUSE_NO, m.street + 1);\n  else if (m.address === undefined) {\n    // Straße und Hausnummer getrennt: die Straße ist die Text-Spalte direkt links der Nummern-Spalte\n",
+          "  const HOUSE_NO = /^\\d{1,3}\\s*[a-z]?(?:\\s*[-/]\\s*\\d+\\s*[a-z]?)*$/i;\n  const TEXT = /^\\D{3,}$/u;\n  const ADRESSE = /\\d+\\s*[a-z]?\\s*,\\s*(?:[A-Z]{1,2}-)?\\d{4,5}\\s+\\p{L}/iu;\n  const STRASSE = /^\\D{3,}\\s\\d+\\s*[a-z]?(?:\\s*[-/]\\s*\\d+\\s*[a-z]?)*$/iu;\n  // außerhalb DE/AT/CH: die bisherigen Formen ODER die anderer Länder (nie weniger als bisher)\n  const oder = (a: RegExp, b: RegExp) => (fremd ? new RegExp(`(?:${a.source})|(?:${b.source})`, 'iu') : a);\n  pick('address', oder(ADRESSE, ADRESSE_FREMD));\n  pick('zip', oder(/^(?:[A-Z]{1,2}-)?\\d{4,5}$/i, PLZ_ZELLE_FREMD));\n  if (m.address === undefined) pick('street', oder(STRASSE, NUMMER_VORN));\n  // „123 Main St“ hat die Nummer schon — keine Hausnummer-Spalte dazu\n  if (m.street !== undefined && !(fremd && share(m.street, NUMMER_VORN) >= 0.6)) pick('houseNo', HOUSE_NO, m.street + 1);\n  else if (m.address === undefined) {\n    // Straße und Hausnummer getrennt: die Straße ist die Text-Spalte direkt links der Nummern-Spalte\n"
+        ],
+        [
+          "  }\n  if (m.zip !== undefined) pick('city', /^\\p{L}[\\p{L} .'-]+$/u, m.zip + 1);\n  // erste übrige Text-Spalte links der Adresse = Name\n  const addrCol = m.address ?? m.street;\n",
+          "  }\n  if (m.zip !== undefined) pick('city', /^\\p{L}[\\p{L} .'-]+$/u, m.zip + 1);\n  // außerhalb DE/AT/CH steht der Ort oft VOR der PLZ (USA, Kanada, Großbritannien): erste Text-Spalte rechts der Straße\n  const strasseBis = Math.max(m.address ?? -1, m.street ?? -1, m.houseNo ?? -1);\n  if (fremd && m.zip !== undefined && m.city === undefined && strasseBis >= 0) pick('city', /^\\p{L}[\\p{L} .'-]+$/u, strasseBis + 1);\n  // erste übrige Text-Spalte links der Adresse = Name\n  const addrCol = m.address ?? m.street;\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/PropertyImport.tsx",
+      "grund": "Update 2 (Gesamtprüfung R2b, Import ohne Überschriften): Betrieb außerhalb DE/AT/CH — PLZ-Formen anderer Länder (123 45, 00-950, SW1A 2AA, 62701-1234 …), Hausnummer vor der Straße („123 Main St“), Ort auch zwischen Straße und PLZ; das Land des Betriebs kommt von der Import-Seite; DE/AT/CH und ohne Land wie bisher",
+      "test": "tests/i18n-ausland.test.mjs [Import]",
+      "ersetzen": [
+        [
+          "\n  function applyTable(t: Table, source: string) {\n    const layout = detectLayout(t);\n    const m = layout.mapping;\n    setLoaded({ table: layout.table, source, skipped: layout.skipped });\n",
+          "\n  function applyTable(t: Table, source: string) {\n    const layout = detectLayout(t, orgLand);\n    const m = layout.mapping;\n    setLoaded({ table: layout.table, source, skipped: layout.skipped });\n"
+        ],
+        [
+          "    if (!table) return;\n    setHasHeader(on);\n    setMapping(mappingFor(table, on));\n    setToggled(new Map());\n  }\n",
+          "    if (!table) return;\n    setHasHeader(on);\n    setMapping(mappingFor(table, on, orgLand));\n    setToggled(new Map());\n  }\n"
+        ]
+      ]
     }
   ]
 }

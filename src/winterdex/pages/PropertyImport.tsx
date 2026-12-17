@@ -188,7 +188,7 @@ function ImportFlow({
   const noPlaceCount = plan ? plan.rows.filter((r) => isSel(r) && !hatOrt(r.address, orgLand)).length : 0;
 
   function applyTable(t: Table, source: string) {
-    const layout = detectLayout(t);
+    const layout = detectLayout(t, orgLand);
     const m = layout.mapping;
     setLoaded({ table: layout.table, source, skipped: layout.skipped });
     setHasHeader(layout.hasHeader);
@@ -245,7 +245,7 @@ function ImportFlow({
   function changeHeader(on: boolean) {
     if (!table) return;
     setHasHeader(on);
-    setMapping(mappingFor(table, on));
+    setMapping(mappingFor(table, on, orgLand));
     setToggled(new Map());
   }
 

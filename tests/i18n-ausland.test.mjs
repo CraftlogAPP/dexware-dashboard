@@ -341,6 +341,49 @@ console.log('\n[Import] Objekt-Import außerhalb DE/AT/CH (kein Absturz, Sonderz
     check(`${L.land}: Doppelte/Vorhandene richtig (dup ${L.dup ?? 0}, schon da ${L.schonDa ?? 0}, Rest neu)`, n('dup') === (L.dup ?? 0) && n('exists') === (L.schonDa ?? 0) && n('ok') === plan.rows.length - (L.dup ?? 0) - (L.schonDa ?? 0), plan.rows.map((r) => `${r.status} ${r.name}`));
   }
 
+  // Ohne Überschriften (Update 2): PLZ, Straße und Ort auch in den Formen anderer Länder — nur für Betriebe außerhalb DE/AT/CH
+  const OHNE = [
+    { land: 'US', csv: 'Main Office,123 Main St,Springfield,IL,62701\nWarehouse,45 Elm Ave,Springfield,IL,62702-1234\n', felder: ['name', 'street', 'city', 'zip'], adressen: ['123 Main St, Springfield 62701', '45 Elm Ave, Springfield 62702-1234'] },
+    { land: 'GB', csv: 'Office,10 Downing Street,London,SW1A 2AA\nDepot,1 Canada Square,London,E14 5AB\n', felder: ['name', 'street', 'city', 'zip'], adressen: ['10 Downing Street, London SW1A 2AA', '1 Canada Square, London E14 5AB'] },
+    { land: 'CA', csv: 'Office,24 Sussex Dr,Ottawa,ON,K1M 1M4\nShop,1 Yonge St,Toronto,ON,M5E 1W7\n', felder: ['name', 'street', 'city', 'zip'], adressen: ['24 Sussex Dr, Ottawa K1M 1M4', '1 Yonge St, Toronto M5E 1W7'] },
+    { land: 'SE', csv: 'Kontoret;Storgatan 5;123 45;Göteborg\nLagret;Ågatan 12;582 22;Linköping\n', felder: ['name', 'street', 'zip', 'city'], adressen: ['Storgatan 5, 123 45 Göteborg', 'Ågatan 12, 582 22 Linköping'] },
+    { land: 'PL', csv: 'Biuro;Łąkowa 7;90-001;Łódź\nSklep;Żeromskiego 15;00-950;Warszawa\n', felder: ['name', 'street', 'zip', 'city'], adressen: ['Łąkowa 7, 90-001 Łódź', 'Żeromskiego 15, 00-950 Warszawa'] },
+    { land: 'NL', csv: 'Kantoor;Damrak 1;1012 LG;Amsterdam\nMagazijn;Coolsingel 40;3011 AD;Rotterdam\n', felder: ['name', 'street', 'zip', 'city'], adressen: ['Damrak 1, 1012 LG Amsterdam', 'Coolsingel 40, 3011 AD Rotterdam'] },
+    { land: 'CZ', csv: 'Kancelář;Žižkova;12;110 00;Praha\nSklad;Náměstí Míru;1;250 88;Čelákovice\n', felder: ['name', 'street', 'houseNo', 'zip', 'city'], adressen: ['Žižkova 12, 110 00 Praha', 'Náměstí Míru 1, 250 88 Čelákovice'] },
+    { land: 'FR', csv: 'Bureau;5 rue de la Paix;75002;Paris\nDépôt;12 avenue Foch;69006;Lyon\n', felder: ['name', 'street', 'zip', 'city'], adressen: ['5 rue de la Paix, 75002 Paris', '12 avenue Foch, 69006 Lyon'] },
+    { land: 'US', csv: 'Main Office,"123 Main St, Springfield, IL 62701"\nWarehouse,"45 Elm Ave, Springfield, IL 62702"\n', felder: ['name', 'address'], adressen: ['123 Main St, Springfield, IL 62701', '45 Elm Ave, Springfield, IL 62702'] },
+    { land: 'SE', csv: 'Kontoret;Storgatan 5, 123 45 Göteborg\nLagret;Ågatan 12, 582 22 Linköping\n', felder: ['name', 'address'], adressen: ['Storgatan 5, 123 45 Göteborg', 'Ågatan 12, 582 22 Linköping'] },
+  ];
+  for (const L of OHNE) {
+    const table = await TI.readImportFile(new File([utf8(L.csv)], 'liste.csv'), 0, IO.ansiKodierung(L.land));
+    const lay = IO.detectLayout(table, L.land);
+    const plan = lay.hasHeader ? null : IO.buildPlan({ table: lay.table, hasHeader: false, mapping: lay.mapping, land: L.land, existing: [] });
+    const adr = plan ? plan.rows.filter((r) => r.input).map((r) => r.address) : [];
+    check(`ohne Überschriften ${L.land} (${L.felder.join(', ')}): Spalten und Adressen erkannt`,
+      !lay.hasHeader && JSON.stringify(Object.keys(lay.mapping).sort()) === JSON.stringify([...L.felder].sort()) && JSON.stringify(adr) === JSON.stringify(L.adressen), { mapping: lay.mapping, adr });
+    const mitSchalter = IO.mappingFor(lay.table, false, L.land);
+    check(`… ${L.land}: Schalter „Erste Zeile enthält Überschriften“ aus → dieselbe Zuordnung`, JSON.stringify(mitSchalter) === JSON.stringify(lay.mapping));
+  }
+  // DE/AT/CH und ohne Land: genau wie bisher (die alten Formen, keine neuen)
+  const DACH_OHNE = [
+    [['Büro', 'Hauptplatz 1', '8200', 'Gleisdorf'], ['Lager', 'Grazer Str. 5', '8010', 'Graz']],
+    [['Haus A', 'Musterweg 3, 10115 Berlin'], ['Haus B', 'Lindenallee 7, D-80331 München']],
+    [['1', 'Kirchgasse', '4', 'A-8010', 'Graz'], ['2', 'Bahnhofstr.', '12a', 'CH-8001', 'Zürich']],
+    [['Main Office', '123 Main St', 'Springfield', 'IL', '62701'], ['Warehouse', '45 Elm Ave', 'Springfield', 'IL', '62702']],
+    [['Biuro', 'Łąkowa 7', '90-001', 'Łódź'], ['Sklep', 'Żeromskiego 15', '00-950', 'Warszawa']],
+    [['Kontoret', 'Storgatan 5', '123 45', 'Göteborg'], ['Lagret', 'Ågatan 12', '582 22', 'Linköping']],
+  ];
+  const dachAbw = [];
+  for (const rows of DACH_OHNE) for (const l of ['DE', 'AT', 'CH', null, undefined, '', 'xx1']) {
+    const a = JSON.stringify(IO.guessMappingFromData(rows));
+    if (JSON.stringify(IO.guessMappingFromData(rows, l)) !== a) dachAbw.push(`${l}: ${a}`);
+  }
+  check('ohne Überschriften DE/AT/CH/ohne Land: Zuordnung wie bisher (auch für fremde Listen — erst das Land des Betriebs schaltet die neuen Formen frei)', dachAbw.length === 0
+    && JSON.stringify(IO.guessMappingFromData(DACH_OHNE[0])) === JSON.stringify({ zip: 2, street: 1, city: 3, name: 0 })
+    && JSON.stringify(IO.guessMappingFromData(DACH_OHNE[3])) === JSON.stringify({ zip: 4, name: 0 }), dachAbw);
+  const piO = lies('src/winterdex/pages/PropertyImport.tsx');
+  check('Import-Seite gibt das Land des Betriebs an die Spalten-Erkennung (Datei laden + Schalter)', piO.includes('const layout = detectLayout(t, orgLand);') && piO.includes('setMapping(mappingFor(table, on, orgLand));'));
+
   // Vergleichsform: deutsche Texte genau wie cmpKey; andere Schriften bleiben; Akzente zählen nicht
   const DEUTSCH = ['Hauptstraße 5, 8010 Graz', 'Müller & Söhne GmbH', 'Gnas 52, 8342 Gnas', 'A-8200 Gleisdorf', 'Straße der Einheit 1/3', 'ÖBB Bahnhof', 'Grüne Gasse 7a', 'Weißenbach 12'];
   check('vergleichsForm = cmpKey für deutsche Texte', DEUTSCH.every((s) => IO.vergleichsForm(s) === TI.cmpKey(s)), DEUTSCH.filter((s) => IO.vergleichsForm(s) !== TI.cmpKey(s)));
