@@ -214,11 +214,15 @@ export function t(key: string, werte?: Readonly<Record<string, unknown>>): strin
 /**
  * Ersatz-Texte je Schlüssel (17.12.2026): gesetzt von src/winterdex/zeitenNeutral.ts für Betriebe außerhalb DE/AT/CH
  * (keine erfundene Pflicht: neutrale Zeiten statt „Pflichtzeiten“), null = keiner (Standard). Gilt in jeder Sprache,
- * auch in inSprache/imBericht; tDe (gespeicherte Werte) bleibt unberührt.
+ * auch in inSprache/imBericht; tDe (gespeicherte Werte) bleibt unberührt. Bei einem Wechsel werden die Text-Konstanten der
+ * Module neu gebildet (z. B. die Vorlage der Objektliste, importObjects.ts TEMPLATE_HEADER) — sonst behielten Module, die vor
+ * dem Laden des Betriebs geladen wurden, den alten Wortlaut; gleicher Ersatz noch einmal (jedes Rendern) = nichts.
  */
 let ersatz: Readonly<Record<string, () => string>> | null = null;
 export function textErsatzSetzen(e: Readonly<Record<string, () => string>> | null): void {
+  if (e === ersatz) return;
   ersatz = e;
+  modulTexteNeu();
 }
 
 /** Text IMMER auf Deutsch — für Werte, die gespeichert werden (Notizen, Vermerke, Namen in der Datenbank). */

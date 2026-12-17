@@ -11,6 +11,8 @@
 //   [5] Eingebaut: WinterdexArea.tsx setzt den Ersatz (Handänderung in tools/i18n/hand.json), zeitenNeutral.ts in umbau.json „neu“
 //   [6] Speicher: jeder neutrale Text steht in tools/i18n/uebersetzt/<sprache>.json (sonst fiele er bei einem neuen Lauf von
 //       tools/i18n/sprachen.mjs auf Englisch zurück); „Räumzeiten“ im Winterdienst-Plan = neutrales Wort wie die App
+//   [7] Rundweg: Vorlage und Export eines Betriebs außerhalb DE/AT/CH (neutrale Zeiten-Köpfe, 14 Sprachen) → Import erkennt
+//       Mo–Fr, Sa, So/Feiertag (tools/i18n/spalten.mjs); Vorlage folgt einem Wechsel des Ersatzes (textErsatzSetzen)
 //   node tests/zeiten-neutral.test.mjs
 import { readdirSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -219,6 +221,73 @@ console.log('\n[6] Speicher');
   const anders = ['de', ...SPRACHEN].filter((s) => (s === 'de' ? DE : WB[s])['wd.winterdienstPlan.raeumzeiten'] !== WORT[s]);
   check('„Räumzeiten“ (Winterdienst-Plan) in Deutsch + 13 Sprachen = neutrales Wort wie die App', anders.length === 0,
     anders.map((s) => `${s}: ${(s === 'de' ? DE : WB[s])['wd.winterdienstPlan.raeumzeiten']}`));
+}
+
+// ---------------------------------------------------------------------------------------------------------------- [7]
+console.log('\n[7] Rundweg: Vorlage/Export eines Betriebs außerhalb DE/AT/CH → Import erkennt die Zeiten-Spalten');
+{
+  const IO = await web('src/winterdex/importObjects.ts');
+  const EX = await web('src/winterdex/exportLists.ts');
+  const ZEIT = ['dutyMoFr', 'dutySa', 'dutySo'];
+  /** Spaltennummern der drei Zeiten laut Import (-1 = nicht erkannt) */
+  const erkannt = (kopf) => {
+    const m = IO.guessMapping(kopf);
+    return ZEIT.map((f) => m[f] ?? -1);
+  };
+  const vorlageKopf = () => IO.templateCsv().replace(/^\uFEFF/, '').split(/\r?\n/)[0].split(';').map((s) => s.replace(/^"|"$/g, ''));
+  const exportKopf = () => EX.propertySheets({}, [])[0].columns.map((c) => c.header);
+  // erwartete Spalten: die Köpfe, die gerade (mit Ersatz) für die drei Zeiten stehen
+  const soll = (kopf, keys) => keys.map((k) => kopf.indexOf(K.t(k)));
+  const VORLAGE = ['wd.importObjects.pflichtzeitenMoFr', 'wd.importObjects.pflichtzeitenSa', 'wd.importObjects.pflichtzeitenSoFeiertag'];
+  const EXPORT = ['wd.exportLists.pflichtzeitenMoFr', 'wd.exportLists.pflichtzeitenSa', 'wd.exportLists.pflichtzeitenSoFeiertag'];
+  const falsch = [];
+  const neutralGesehen = [];
+  for (const [s, w] of [['de', null], ...SPRACHEN.map((x) => [x, WB[x]])]) {
+    for (const land of ['FI', 'GB', 'US', 'LI', 'AT']) {
+      K.spracheFuerTest(s, w);
+      Z.zeitenFuerBetrieb(land);
+      for (const [art, kopf, keys] of [['Vorlage', vorlageKopf(), VORLAGE], ['Export', exportKopf(), EXPORT]]) {
+        const ziel = soll(kopf, keys);
+        if (ziel.includes(-1)) falsch.push(`${s}/${land} ${art}: Kopf fehlt (${keys.map((k) => K.t(k)).join(' | ')})`);
+        // Import in derselben Sprache und in deutscher Oberfläche (DACH-Betrieb, ohne Ersatz) — die Tabelle gilt für jede Sprache
+        const hier = erkannt(kopf);
+        K.spracheFuerTest('de', null);
+        Z.zeitenFuerBetrieb('AT');
+        const deutsch = erkannt(kopf);
+        K.spracheFuerTest(s, w);
+        Z.zeitenFuerBetrieb(land);
+        if (JSON.stringify(hier) !== JSON.stringify(ziel) || JSON.stringify(deutsch) !== JSON.stringify(ziel))
+          falsch.push(`${s}/${land} ${art}: ${ziel.map((i) => kopf[i]).join(' | ')} → erkannt ${JSON.stringify(hier)} / deutsch ${JSON.stringify(deutsch)}, soll ${JSON.stringify(ziel)}`);
+        if (land !== 'AT' && art === 'Export') neutralGesehen.push(kopf[ziel[0]]);
+      }
+    }
+  }
+  check('Deutsch + 13 Sprachen, Betrieb in FI/GB/US/LI (neutral) und AT (Pflicht): Vorlage und Export → Import findet Mo–Fr, Sa, So/Feiertag',
+    falsch.length === 0, falsch.slice(0, 6));
+  check('dabei wirklich neutrale Köpfe (kein Pflicht-Wort der Sprache)', neutralGesehen.length === 14 * 4 && neutralGesehen.every((h, i) => !PFLICHT[[ 'de', ...SPRACHEN][Math.floor(i / 4)]].test(h)), neutralGesehen.filter((h, i) => PFLICHT[['de', ...SPRACHEN][Math.floor(i / 4)]].test(h)).slice(0, 5));
+  // die Fälle aus dem Prüfbericht (Gesamtprüfung Runde 2, W2)
+  K.spracheFuerTest('fi', WB.fi);
+  Z.zeitenFuerBetrieb('FI');
+  const fiExport = exportKopf();
+  check('FI: Export „Hoitoajat ma–pe“ … → Import erkennt alle drei', fiExport.includes('Hoitoajat ma–pe') && !erkannt(fiExport).includes(-1), fiExport);
+  K.spracheFuerTest('en', WB.en);
+  Z.zeitenFuerBetrieb('GB');
+  const gbVorlage = vorlageKopf();
+  check('GB: Vorlage „Service hours Mon–Fri“ … → Import erkennt alle drei', gbVorlage.includes('Service hours Mon–Fri') && !erkannt(gbVorlage).includes(-1), gbVorlage);
+  // K1: Text-Konstanten der Module folgen dem Ersatz (Vorlage geladen, bevor der Betrieb da war; Wechsel in derselben Sitzung)
+  K.spracheFuerTest('de', null);
+  Z.zeitenFuerBetrieb(null);
+  const vorher = IO.TEMPLATE_HEADER[9];
+  Z.zeitenFuerBetrieb('FI');
+  const fi = IO.TEMPLATE_HEADER[9];
+  Z.zeitenFuerBetrieb('AT');
+  const at = IO.TEMPLATE_HEADER[9];
+  check('Vorlage (TEMPLATE_HEADER) folgt dem Ersatz: ohne Land „Pflichtzeiten Mo–Fr“ → FI „Räumzeiten Mo–Fr“ → AT wieder „Pflichtzeiten Mo–Fr“',
+    vorher === 'Pflichtzeiten Mo–Fr' && fi === 'Räumzeiten Mo–Fr' && at === 'Pflichtzeiten Mo–Fr', [vorher, fi, at]);
+  const kern = readFileSync(path.join(W, 'src/i18n/index.ts'), 'utf8').replace(/\r\n/g, '\n');
+  check('Übersetzungskern: textErsatzSetzen bildet die Modul-Texte nur bei einem Wechsel neu',
+    /export function textErsatzSetzen\([^\n]*\n {2}if \(e === ersatz\) return;\n {2}ersatz = e;\n {2}modulTexteNeu\(\);\n\}/.test(kern));
+  Z.zeitenFuerBetrieb(null);
 }
 
 console.log(`\n${ok} ok, ${fail} Fehler`);

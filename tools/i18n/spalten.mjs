@@ -3,7 +3,8 @@
 // jeder Sprache wieder. Quelle: die Überschriften der Vorlage (TEMPLATE_HEADER), des Objektlisten-Exports (propertySheets)
 // und die Feldnamen der Zuordnung (FIELDS) — deutsch gelesen, dazu ihre Übersetzungen aus den Wörterbüchern (Teile
 // wd.importObjects.* / wd.exportLists.*); nur, was die deutsche Erkennung (guessMapping) einem Feld zuordnet. Sprachen ohne
-// eigene Übersetzung zeigen Englisch.
+// eigene Übersetzung zeigen Englisch. Dazu die neutralen Zeiten-Köpfe der Betriebe außerhalb DE/AT/CH
+// (src/winterdex/zeitenNeutral.ts → wd.zeitenNeutral.*, auch Deutsch) — Rundweg geprüft in tests/zeiten-neutral.test.mjs [7].
 //   node tools/i18n/spalten.mjs            → schreibt src/i18n/spalten-tabelle.ts
 //   node tools/i18n/spalten.mjs --pruefen  → schreibt nichts, Ausgang 1, wenn die Tabelle nicht aktuell ist
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -77,6 +78,30 @@ for (const k of quellen) {
     else if (!da) tabelle.set(f, { de, feld });
   }
 }
+// Neutrale Zeiten (17.12.2026, src/winterdex/zeitenNeutral.ts): Betriebe außerhalb DE/AT/CH bekommen in Vorlage und Export
+// „Räumzeiten …“, „Service hours …“, „Hoitoajat …“ statt „Pflichtzeiten …“ — dieselbe Spalte, also derselbe deutsche Kopf.
+// Paare (Original-Schlüssel → wd.zeitenNeutral.*) aus dem Quelltext; alle Sprachen samt Deutsch (was die deutsche
+// Erkennung schon zuordnet, z. B. „Räumzeiten Mo–Fr“, bleibt dort).
+const NEUTRAL = [...readFileSync(path.join(W, 'src/winterdex/zeitenNeutral.ts'), 'utf8').matchAll(/'(wd\.(?:importObjects|exportLists)\.[^']+)': \(\) => \$t\('(wd\.zeitenNeutral\.[^']+)'\)/g)].map((m) => [m[1], m[2]]);
+if (NEUTRAL.length < 6) throw new Error(`zeitenNeutral.ts: nur ${NEUTRAL.length} Paare für Vorlage/Export gefunden`);
+let neutralZahl = 0;
+for (const [k, nk] of NEUTRAL) {
+  const de = DE[k];
+  const feld = koepfe.has(de) ? feldVon(de) : null;
+  if (!feld) continue;
+  for (const s of ['de', ...sprachen]) {
+    const t = s === 'de' ? DE[nk] : (lies(s)[nk] ?? EN[nk]);
+    if (typeof t !== 'string') throw new Error(`${nk} fehlt (${s})`);
+    const f = kopfForm(t);
+    if (!f || feldVon(t) === feld) continue; // erkennt die deutsche Erkennung schon richtig
+    const da = tabelle.get(f);
+    if (da && da.feld !== feld) streit.add(f);
+    else if (!da) {
+      tabelle.set(f, { de, feld });
+      neutralZahl++;
+    }
+  }
+}
 // Übliche Spaltennamen je Sprache, die nicht wörtlich aus Vorlage/Export kommen (Listen aus anderen Programmen: „ZIP“,
 // „City“, „Postnummer“, „Kod pocztowy“ …) — Import außerhalb DE/AT/CH, 16.12. Nur eindeutige Wörter; was die deutsche
 // Erkennung schon einem Feld zuordnet, bleibt dort, Mehrdeutiges fällt weg (wie oben).
@@ -124,4 +149,4 @@ if (process.argv.includes('--pruefen')) {
   process.exit(alt === text ? 0 : 1);
 }
 writeFileSync(ZIEL, text);
-console.log(`${eintraege.length} Spaltenköpfe (${kopfZahl} deutsche, ${sprachen.length} Sprachen, ${zusatzZahl} übliche dazu)${streit.size ? `; mehrdeutig, weggelassen: ${[...streit].join(', ')}` : ''}`);
+console.log(`${eintraege.length} Spaltenköpfe (${kopfZahl} deutsche, ${sprachen.length} Sprachen, ${neutralZahl} neutrale Zeiten, ${zusatzZahl} übliche dazu)${streit.size ? `; mehrdeutig, weggelassen: ${[...streit].join(', ')}` : ''}`);
