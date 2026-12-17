@@ -10,7 +10,8 @@
 //   [0] Handänderungen (tools/i18n/hand.json): jede mit Grund und Test, jeder Ausschnitt genau einmal im Ausgangsstand —
 //       Umbau und Rückbau-Vergleich gehen vom so geänderten Stand aus (eigene Tests zeigen: auf Deutsch gleich).
 //   [4] Sprache: außerhalb von /app/winterdex immer Deutsch; im DACH-Raum (Zeitzone) Deutsch auch bei englischem Browser.
-//   node tests/i18n-deutsch-unveraendert.test.mjs        (braucht git mit dem Ausgangs-Commit, sonst „übersprungen“)
+//   node tests/i18n-deutsch-unveraendert.test.mjs        (braucht git mit dem Ausgangs-Commit — fehlt er (flacher Klon), ist das
+//   ein FEHLER mit Ausgang 1; „übersprungen“ mit Ausgang 0 nur bei ausdrücklicher Erlaubnis DEUTSCH_BEWEIS_UEBERSPRINGEN=1)
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -31,8 +32,14 @@ const git = (...a) => execFileSync('git', ['-C', W, ...a], { encoding: 'utf8', m
 try {
   git('cat-file', '-e', `${manifest.basis}^{commit}`);
 } catch {
-  console.log(`übersprungen: Ausgangs-Commit ${manifest.basis} nicht im Repo`);
-  process.exit(0);
+  // ohne Ausgangs-Commit ist NICHTS geprüft — nie still grün (flacher Klon); überspringen nur, wenn ausdrücklich erlaubt
+  if (process.env.DEUTSCH_BEWEIS_UEBERSPRINGEN === '1') {
+    console.log(`übersprungen (DEUTSCH_BEWEIS_UEBERSPRINGEN=1): Ausgangs-Commit ${manifest.basis} nicht im Repo — Deutsch NICHT geprüft`);
+    process.exit(0);
+  }
+  console.log(`FEHLER  Ausgangs-Commit ${manifest.basis} nicht im Repo (flacher Klon?) — Deutsch NICHT geprüft.`);
+  console.log('        Abhilfe: git fetch --unshallow · bewusst überspringen nur mit DEUTSCH_BEWEIS_UEBERSPRINGEN=1');
+  process.exit(1);
 }
 const lies = (f) => readFileSync(path.join(W, f), 'utf8');
 const deOrdner = path.join(W, 'src/i18n/de');
