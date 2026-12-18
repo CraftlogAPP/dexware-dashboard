@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useMitteilungen } from '../mitteilungenKontext';
 import { EintragInhalt } from '../MitteilungsCenter';
-import { EINSTELLEN_HINWEIS, gruppieren, istNeu, leerText, SEITE_TEXT } from '../mitteilungenDaten';
+import { EINSTELLEN_HINWEIS, GRUPPE_TEXT, gruppieren, istNeu, leerText, SEITE_TEXT } from '../mitteilungenDaten';
 import { standText } from '../heuteNachtDaten';
 import { quellenZeileFuer } from '../wetterGuide';
 import { useOrgOptional } from '../../components/OrgContext';
@@ -28,8 +28,10 @@ export function MitteilungenSeite() {
   const st = useMitteilungen();
   // Land des Betriebs: in Deutschland nennt die Quellenzeile den Deutschen Wetterdienst zuerst (wetterGuide.ts)
   const land = useOrgOptional()?.data?.org.land ?? null;
-  // außerhalb DE/AT/CH (wetterFaehig.ts, wie die App): ohne „Glätte-Frühwarnung … (Pro)“-Versprechen und ohne Wetter-Quellen
-  const wetter = faehigFuer(land).wetterGuide;
+  // außerhalb DE/AT/CH (wetterFaehig.ts, wie die App): ohne „Glätte-Frühwarnung … (Pro)“-Versprechen; die Quelle (dort
+  // Open-Meteo) steht, sobald Mitteilungen da sind
+  const faehig = faehigFuer(land);
+  const wetter = faehig.glaetteWeckung;
   // Stand VOR dem Öffnen der Seite — die neuen Einträge bleiben markiert, der Zähler an der Glocke geht auf 0
   const [vorher] = useState(() => st?.gesehen ?? null);
   const alsGesehen = st?.alsGesehen;
@@ -57,8 +59,8 @@ export function MitteilungenSeite() {
         <div className="card muted">{leerText(wetter ? st.pro : null)}</div>
       ) : (
         gruppen.map((g) => (
-          <section className="mt-gruppe" key={g.gruppe} aria-label={g.gruppe}>
-            <h2 className="mt-gruppe-kopf">{g.gruppe}</h2>
+          <section className="mt-gruppe" key={g.gruppe} aria-label={GRUPPE_TEXT[g.gruppe]}>
+            <h2 className="mt-gruppe-kopf">{GRUPPE_TEXT[g.gruppe]}</h2>
             <div className="card mt-liste">
               {g.eintraege.map((m) => (
                 <button key={m.id} type="button" className={`mt-eintrag${m.kritisch ? ' mt-kritisch' : ''}`} onClick={() => st.zeigen(m)}>
@@ -70,7 +72,7 @@ export function MitteilungenSeite() {
         ))
       )}
       <p className="muted small">{EINSTELLEN_HINWEIS}</p>
-      {wetter && <p className="muted small">{quellenZeileFuer(land)}</p>}
+      {(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className="muted small">{quellenZeileFuer(land)}</p>}
     </div>
   );
 }

@@ -11,7 +11,7 @@ import { Coffee, Moon, Snowflake, Sun, Thermometer, Users } from 'lucide-react';
 import { useAsync, useLiveRefresh } from '../components/ui';
 import { useOrgOptional } from '../components/OrgContext';
 import { faehigFuer } from './wetterFaehig';
-import { ladeHeuteNachtGeteilt } from './heuteNachtDaten';
+import { ladeHeuteNachtGeteilt, ladungFuerLand } from './heuteNachtDaten';
 import { EinsatzSteuerung, type SteuerObjekt } from './EinsatzSteuerung';
 import { KeinEinsatzKnopf } from './KeinEinsatzKnopf';
 import {
@@ -170,16 +170,18 @@ export function MorgenKopf({
   ops: ReadonlyArray<{ property_id: string; started_at: string; canceled: boolean; action?: string | null }> | null | undefined;
   links: { aussendienst: string; objekt: (id: string) => string };
 }) {
-  // Temperatur und Glätte-Wort aus heute_nacht nur für Betriebe mit Wetter-Funktionen (DE/AT/CH, wetterFaehig.ts wie die
-  // App) — sonst kein Abruf und keine Lage-Zeile; Gruß, Fortschritt und Einsatz-Steuerung bleiben
-  const wetter = faehigFuer(useOrgOptional()?.data?.org.land ?? null).wetterGuide;
+  // Temperatur und Glätte-Wort aus heute_nacht nur, wo es den Wetter-Guide gibt (wetterFaehig.ts wie die App; außerhalb von
+  // DE/AT/CH als Vorhersage, ladungFuerLand) — sonst kein Abruf und keine Lage-Zeile; Gruß, Fortschritt und Einsatz-Steuerung
+  // bleiben
+  const land = useOrgOptional()?.data?.org.land ?? null;
+  const wetter = faehigFuer(land).wetterGuide;
   const hn = useAsync(async () => (wetter ? ladeHeuteNachtGeteilt(client, orgId) : null), [client, orgId, wetter]);
   const stand = useAsync(() => ladeTeamStand(client, orgId), [client, orgId]);
   // Team-Stand jede Minute still (wie die App), Wetter alle 10 Minuten (wie die Karte) — nur, solange der Tab sichtbar ist
   useLiveRefresh([stand.refresh], 60_000);
   useLiveRefresh([hn.refresh], 10 * 60_000);
   const jetzt = Date.now();
-  const l = hn.data;
+  const l = hn.data ? ladungFuerLand(hn.data, land) : hn.data;
   const d = l?.art === 'ok' ? (l.d.karte_live ? l.d : null) : l?.art === 'fehler' ? (l.alt?.d ?? null) : null;
   const abgerufen = l?.art === 'ok' ? l.abgerufen : l?.art === 'fehler' ? (l.alt?.abgerufen ?? jetzt) : jetzt;
   const lage = kopfLage(d, jetzt, tz, abgerufen);

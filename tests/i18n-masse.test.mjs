@@ -165,7 +165,10 @@ console.log('\n[4] Überlagerung MASSE_US');
   const um = [[35, 115], [100, 328], [25, 82], [30, 98], [50, 164], [10, 33], [400, 1312], [5, 16]];
   check('feste Zahlen richtig umgerechnet (35 m = 115 ft, 100 m = 328 ft, 25 m = 82 ft, 30 m = 98 ft, 50 m = 164 ft, 10 m = 33 ft, 400 m = 1312 ft, 5 m = 16 ft)', um.every(([m, ft]) => Math.round(m * 3.28084) === ft));
   check('ein geänderter britischer Text bricht das Erzeugen ab (nie still metrisch)', (() => { try { V.ueberlagerung({ ...EN, 'wd.labels.windKmH': 'Wind {{fmtNum}} km per hour' }); return false; } catch (e) { return /Maß-Stück/.test(e.message); } })());
-  check('Wetter-Seiten (nur DE/AT/CH) bleiben metrisch: „Neuschnee“, „Tagestief“ der Vorhersage nicht in MASSE_US', !keys.some((k) => /heuteNacht|standortWetter|morgen|wetterBeleg|wetterDemo/i.test(k)));
+  check('Wetter-Beleg und Beispiele (nur DE/AT/CH) bleiben metrisch: nicht in MASSE_US', !keys.some((k) => /wetterBeleg|wetterDemo/i.test(k)));
+  // Wetter im Ausland (18.12.2026): Heute Nacht und Standort-Wetter gibt es in den USA — jeder Text mit fester Einheit dort umgerechnet
+  const offen = Object.keys(EN).filter((k) => /^wd\.(heuteNachtDaten|HeuteNacht|standortWetterDaten|morgenDaten|MorgenKopf)\./.test(k) && /(\d|\}\})\s?(km\/h|km|m|cm|mm)\b|°C/.test(US[k] ?? EN[k]));
+  check('Vorhersage (Heute Nacht, Morgen, Standort-Wetter): kein fester metrischer Text in en-US', offen.length === 0, offen.map((k) => `${k}: ${US[k] ?? EN[k]}`));
 }
 
 delete globalThis.__dexwareEnUS;

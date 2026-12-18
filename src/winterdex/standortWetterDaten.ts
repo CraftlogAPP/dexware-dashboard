@@ -13,7 +13,8 @@
 // Reine Rechnung + Laden mit übergebener Umgebung (Browser-Teile austauschbar) — getestet in tests/standort-wetter.test.mjs.
 import { inSaison, ortsTeile, type HeuteNacht } from './heuteNachtDaten';
 import { momentQuelleKurz } from './wetterQuelle';
-import { $t, $modulText } from '../i18n/index.ts';
+import { schneeWert, tempWert, usMasse } from '../lib/masse.ts';
+import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export const STANDORT_FRISCH_MS = 30 * 60_000;
@@ -97,8 +98,11 @@ export function abstandM(a: { lat: number; lng: number }, b: { lat: number; lng:
 }
 
 const zahl = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-const gradText = (v: number) => `${Math.round(v) === 0 ? 0 : Math.round(v)} °C`.replace('-', '−');
-const cmText = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
+const gradText = (v: number) => {
+  const r = Math.round(tempWert(v));
+  return `${r === 0 ? 0 : r} ${usMasse() ? '°F' : '°C'}`.replace('-', '−');
+};
+const cmText = (v: number) => (Math.round(schneeWert(v) * 10) / 10).toLocaleString($gebiet('de-DE'), { maximumFractionDigits: 1, useGrouping: false });
 
 export interface StandortAnzeige {
   ampel: 0 | 1 | null;
@@ -109,12 +113,16 @@ export interface StandortAnzeige {
   fuss: string;
 }
 
-/** Was die Karte aus einem Ergebnis zeigt (gleich wie die App; Uhrzeit in der Zeitzone des Betriebs). */
-export function standortAnzeige(d: StandortWetterDaten, alt: boolean, tz: string): StandortAnzeige {
+/**
+ * Was die Karte aus einem Ergebnis zeigt (gleich wie die App; Uhrzeit in der Zeitzone des Betriebs). saetze = fertige deutsche
+ * Sätze des Wetter-Dienstes (Grund, Quellen-Text) zeigen — im Ausland in nicht-deutscher Oberfläche nicht (wetterFaehig.ts
+ * serverSaetzeZeigen, 18.12.2026); die Quelle nennt dann das Dashboard selbst.
+ */
+export function standortAnzeige(d: StandortWetterDaten, alt: boolean, tz: string, saetze = true): StandortAnzeige {
   const r = d.risk;
   const ampel: 0 | 1 | null = r ? (r.risk ? 1 : 0) : null;
   const wort = ampel === 1 ? $t('wd.standortWetterDaten.glaetteMoeglich') : ampel === 0 ? $t('wd.standortWetterDaten.glaetteUnwahrscheinlich', { '#': ampel }) : $t('wd.standortWetterDaten.glaetteUnbekannt', { '#': ampel });
-  const grund = r?.risk && r.reason ? r.reason.trim() : null;
+  const grund = saetze && r?.risk && r.reason ? r.reason.trim() : null;
   const jetzt = zahl(d.moment?.temp_c);
   const tief = zahl(r?.min_c) ?? zahl(d.moment?.today_min_c);
   const schnee = zahl(r?.snow_cm);
@@ -124,7 +132,7 @@ export function standortAnzeige(d: StandortWetterDaten, alt: boolean, tz: string
     schnee != null && schnee >= 0.2 ? $t('wd.standortWetterDaten.neuschneeCaCm', { cmText: cmText(schnee) }) : null,
   ].filter(Boolean);
   const kurz = momentQuelleKurz(d.moment);
-  const quelle = d.moment?.quelle_text?.trim() || (kurz ? $t('wd.standortWetterDaten.wetterdaten', { kurz }) : null);
+  const quelle = (saetze ? d.moment?.quelle_text?.trim() : null) || (kurz ? $t('wd.standortWetterDaten.wetterdaten', { kurz }) : null);
   const { h, mi } = ortsTeile(d.at, tz);
   return {
     ampel,

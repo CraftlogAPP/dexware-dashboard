@@ -3497,6 +3497,304 @@
           "/** Beschriftung der Einheit; in den USA lb, lb/1000 ft², gal (gespeichert bleibt kg, g/m², l — streuUS.ts) */\nexport const UNIT_LABEL: Record<GritUnit, string> = {\n  get kg() {\n    return usEinheitText('kg') ?? 'kg';\n  },\n  get 'g/m²'() {\n    return usEinheitText('g/m²') ?? 'g/m²';\n  },\n  l: usEinheitText('l') ?? 'Liter',\n};\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/heuteNachtDaten.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): außerhalb von DE/AT/CH zeigt die Karte „Heute Nacht“ die Vorhersage ohne Frühwarnung und amtliche Warnungen (fuerLand wie die App); in den USA °F und Zoll, 12-Std.-Uhr lesbar; Reste ohne Übersetzung („trocken“, „zeitweise“, „ca.“, „und“) — DE/AT/CH bekommen dasselbe Objekt, auf Deutsch jede Zahl und jeder Text wie bisher",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { karteQuelleText } from './wetterQuelle';\n",
+          "import { karteQuelleText } from './wetterQuelle';\nimport { AUSLAND_GUIDE_ARTEN, faehigFuer, serverSaetzeZeigen } from './wetterFaehig';\nimport { niederschlagZahl, schneeWert, tempWert, usMasse } from '../lib/masse.ts';\n"
+        ],
+        [
+          "// ---------------------------------------------------------------------------------------------- Laden\n\nexport type HnLadung =",
+          "// ---------------------------------------------------------------------------------------------- Wetter im Ausland (18.12.2026)\n\n/**\n * Was der Server für einen Betrieb außerhalb von DE/AT/CH liefert, zeigt das Dashboard als Vorhersage — ohne alles, was dort\n * nicht gilt: Frühwarnung/Morgen-Satz, amtliche Warnungen, Guide-Arten außer K4/K5/K7/K8 (gleiche Regel wie die App,\n * WinterDex mobile/src/lib/heuteNacht.ts fuerLand). In nicht-deutscher Oberfläche außerdem ohne die deutschen Sätze des\n * Servers (Lage-Satz, Glätte-Art, Verlauf, Lage-Art, Grund je Ort, Wortlaut der Ereignisse, Quellen-Text) — die Codes\n * (Stunden, Ampel) bleiben, die Quelle bildet das Dashboard selbst (ohne Angabe im Ausland Open-Meteo, CC BY 4.0).\n * DE/AT/CH (und Deutsch ohne bekanntes Land): dasselbe Objekt unverändert zurück.\n */\nexport function fuerLand(d: HeuteNacht, land: string | null | undefined): HeuteNacht {\n  const f = faehigFuer(land);\n  if (f.glaetteWeckung) return d;\n  const x: HeuteNacht = {\n    ...d,\n    morgen: { ...d.morgen, erwartet: null, grund: null, gesendet_at: null },\n    amtlich: f.amtlicheWarnungen ? d.amtlich : null,\n    guide_live_arten: d.guide_live_arten.filter((a) => AUSLAND_GUIDE_ARTEN.includes(a)),\n    ereignisse: d.ereignisse && !f.amtlicheWarnungen ? d.ereignisse.filter((e) => e.art !== 'amtlich') : d.ereignisse,\n  };\n  // Quelle mit Lizenz: im Ausland ist die Karte oft die einzige Stelle im Dashboard, die sie nennt\n  const nurOpenMeteo = x.quelle === 'open-meteo' || (!x.quelle && x.quellen.every((q) => q === 'open-meteo'));\n  const quelleText = nurOpenMeteo ? `Wetterdaten: ${'Open-Meteo.com (CC BY 4.0)'}` : null;\n  if (serverSaetzeZeigen(land)) return { ...x, quelle_text: x.quelle_text ?? quelleText };\n  return {\n    ...x,\n    lage: { satz: null, betroffen_orte: null },\n    quelle_text: quelleText,\n    quelle: x.quelle ?? (x.quellen.length ? null : 'open-meteo'),\n    je_ort: x.je_ort.map((o) => ({ ...o, grund: null })),\n    ereignisse: x.ereignisse?.map((e) => ({ ...e, mitteilung: e.mitteilung ? { ...e.mitteilung, titel: null, text: null } : null })) ?? null,\n    glaette: x.glaette ? { ...x.glaette, titel: null, satz: null, umfang: null, phasen: [], streu: null, grenze: null, umfang_text: {}, arten: {} } : null,\n    lage_art: null,\n  };\n}\n\n/** Antwort von ladeHeuteNacht mit fuerLand (auch der letzte gemerkte Stand); DE/AT/CH unverändert dasselbe Objekt. */\nexport function ladungFuerLand(l: HnLadung, land: string | null | undefined): HnLadung {\n  if (faehigFuer(land).glaetteWeckung) return l;\n  if (l.art === 'ok') return { ...l, d: fuerLand(l.d, land) };\n  return l.art === 'fehler' && l.alt ? { ...l, alt: { ...l.alt, d: fuerLand(l.alt.d, land) } } : l;\n}\n\n// ---------------------------------------------------------------------------------------------- Laden\n\nexport type HnLadung ="
+        ],
+        [
+          "    return lo === hi ? `${zahlDe(lo)} cm` : `${zahlDe(lo)}–${zahlDe(hi)} cm`;\n  }\n  if (s.mm !== null && s.mm > 0) return `${zahlDe(s.mm)} mm`;\n",
+          "    const e = usMasse() ? 'in' : 'cm';\n    return lo === hi ? `${zahlDe(schneeWert(lo))} ${e}` : `${zahlDe(schneeWert(lo))}–${zahlDe(schneeWert(hi))} ${e}`;\n  }\n  if (s.mm !== null && s.mm > 0) return `${niederschlagZahl(s.mm, zahlDe)} ${usMasse() ? 'in' : 'mm'}`;\n"
+        ],
+        [
+          "  if (t === null || !Number.isFinite(t)) return '–';\n  const r = Math.round(t);\n",
+          "  if (t === null || !Number.isFinite(t)) return '–';\n  const r = Math.round(tempWert(t));\n"
+        ],
+        [
+          "  const r = Math.round(t * 10) / 10;\n  return `${r < 0 ? '−' : ''}${zahlDe(Math.abs(r))} °C`;\n",
+          "  const r = Math.round(tempWert(t) * 10) / 10;\n  return `${r < 0 ? '−' : ''}${zahlDe(Math.abs(r))} ${usMasse() ? '°F' : '°C'}`;\n"
+        ],
+        [
+          "/** „Do“ (ohne Punkt) */\nexport function wochentag(",
+          "/**\n * Stunde(n) einer Spalte: „17“ bzw. „17–19“; mit 12-Std.-Uhr (USA) „5pm“ bzw. „5–7pm“ — „05“ sagte dort nicht, ob morgens\n * oder abends.\n */\nexport function stundenSpanne(von: number, bis: number | null, tz: string): string {\n  const teil = (ms: number) => {\n    const s = uhrzeit(ms, tz);\n    const m = /^(\\d{1,2})\\D.*?([ap])\\.?\\s?m/i.exec(s);\n    return m ? { z: String(Number(m[1])), h: `${m[2].toLowerCase()}m` } : { z: s.slice(0, 2), h: '' };\n  };\n  const a = teil(von);\n  if (bis === null) return `${a.z}${a.h}`;\n  const b = teil(bis);\n  return a.h === b.h ? `${a.z}–${b.z}${b.h}` : `${a.z}${a.h}–${b.z}${b.h}`;\n}\n/** „Do“ (ohne Punkt) */\nexport function wochentag("
+        ],
+        [
+          "  const stunde = (i: number) => uhrzeit(sp[i].von, tz).slice(0, 2);\n",
+          ""
+        ],
+        [
+          "    const spannen = laeufe.slice(0, 2).map(([v, b]) => `${stunde(v)}–${ende(b).slice(0, 2)}`).join(' und ');\n",
+          "    const spannen = new Intl.ListFormat('de-DE', { type: 'conjunction' }).format(laeufe.slice(0, 2).map(([v, b]) => stundenSpanne(sp[v].von, sp[b].von + sp[b].dauer * STUNDE_MS, tz)));\n"
+        ],
+        [
+          "laeufe.length > 2 ? ' u. a.' : ''",
+          "laeufe.length > 2 ? (sprache() === 'de' ? ' u. a.' : ' …') : ''"
+        ],
+        [
+          "  const tmin = ts.length ? Math.round(Math.min(...ts)) : null;\n",
+          "  const tmin = ts.length ? Math.round(tempWert(Math.min(...ts))) : null;\n"
+        ],
+        [
+          "const MENGE_KLASSE = ['0–1 cm', '1–3 cm', '3–5 cm', '5–10 cm', 'über 10 cm'];",
+          "const MENGE_KLASSE = [...(usMasse() ? ['0–0.4 in', '0.4–1.2 in', '1.2–2 in', '2–4 in'] : ['0–1 cm', '1–3 cm', '3–5 cm', '5–10 cm']), 'über 10 cm'];"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/HeuteNacht.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Karte auch außerhalb von DE/AT/CH (ladungFuerLand), Geräte-/Pro-Zeile dort erst mit Freigabe des Servers und ohne „Frühwarnung“, Offline-Hinweis ohne Uhrzeit der Frühwarnung — DE/AT/CH wie bisher",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "  ladeHeuteNachtGeteilt,\n  kontrollStand,",
+          "  ladeHeuteNachtGeteilt,\n  ladungFuerLand,\n  kontrollStand,"
+        ],
+        [
+          "  standText,\n  streifen,",
+          "  standText,\n  stundenSpanne,\n  streifen,"
+        ],
+        [
+          "import { faehigFuer } from './wetterFaehig';\n",
+          "import { faehigFuer, guideImAusland, guideMitteilungen, serverSaetzeZeigen } from './wetterFaehig';\n"
+        ],
+        [
+          "  const ladung = state.data;\n  const darf",
+          "  const ladung = state.data ? ladungFuerLand(state.data, land) : state.data;\n  const darf"
+        ],
+        [
+          "  const mitGeraeten = !!d && d.karte_live && d.morgen.pro && darf;\n",
+          "  const mitGeraeten = !!d && d.karte_live && d.morgen.pro && darf && guideMitteilungen(land, d.guide_live_arten);\n"
+        ],
+        [
+          "<StandortWetterKarte tz={tz} /> : null;",
+          "<StandortWetterKarte tz={tz} land={land} /> : null;"
+        ],
+        [
+          "function StandortWetterKarte({ tz }: { tz: string }) {",
+          "function StandortWetterKarte({ tz, land }: { tz: string; land: string | null | undefined }) {"
+        ],
+        [
+          "standortAnzeige(stand.d, stand.alt, tz);",
+          "standortAnzeige(stand.d, stand.alt, tz, serverSaetzeZeigen(land));"
+        ],
+        [
+          "            const von = uhrzeit(s.von, tz).slice(0, 2);\n            const bis = s.dauer === 2 ? uhrzeit(s.von + 2 * 3_600_000, tz).slice(0, 2) : null;\n",
+          "            const stunde = stundenSpanne(s.von, s.dauer === 2 ? s.von + 2 * 3_600_000 : null, tz);\n"
+        ],
+        [
+          "{erste ? 'jetzt' : bis ? `${von}–${bis}` : von}",
+          "{erste ? 'jetzt' : stunde}"
+        ],
+        [
+          "          <span>\n            Stand {standText(offlineSeit, jetzt, tz)}, offline – ohne Verbindung keine aktuelle Prognose für {weck}.\n          </span>\n",
+          "          {guideImAusland(land) ? (\n            <span>Stand {standText(offlineSeit, jetzt, tz)}, offline – ohne Verbindung keine aktuelle Vorhersage.</span>\n          ) : (\n            <span>\n              Stand {standText(offlineSeit, jetzt, tz)}, offline – ohne Verbindung keine aktuelle Prognose für {weck}.\n            </span>\n          )}\n"
+        ],
+        [
+          "{auf && <GeraeteZeile d={d} darf={darf} rolle={rolle} geraete={geraete} links={links} />}",
+          "{auf && <GeraeteZeile d={d} land={land} darf={darf} rolle={rolle} geraete={geraete} links={links} />}"
+        ],
+        [
+          "function GeraeteZeile({ d, darf, rolle, geraete, links }: { d: HnDaten; darf: boolean;",
+          "function GeraeteZeile({ d, land, darf, rolle, geraete, links }: { d: HnDaten; land: string | null | undefined; darf: boolean;"
+        ],
+        [
+          "geraete: GuideGeraete | null; links: HnLinks }) {\n  if (!d.morgen.pro) {",
+          "geraete: GuideGeraete | null; links: HnLinks }) {\n  if (guideImAusland(land)) {\n    if (!guideMitteilungen(land, d.guide_live_arten)) return null;\n    if (!d.morgen.pro)\n      return (\n        <Info icon={Bell}>\n          {rolle === 'owner' ? <Link to={links.abo}>Mitteilungen bei Schnee und Eisregen aufs Handy: mit Pro ›</Link> : <span className=\"muted\">Mitteilungen bei Schnee und Eisregen aufs Handy: Pro schließt der Inhaber ab.</span>}\n        </Info>\n      );\n    if (!darf || !geraete || geraete.gesamt === 0) return null;\n    return (\n      <Info icon={Smartphone} ton={geraete.aktiv === 0 ? 'warn' : null}>\n        Wetter-Guide aktiv auf {geraete.aktiv} von {geraete.gesamt} Handys\n      </Info>\n    );\n  }\n  if (!d.morgen.pro) {"
+        ],
+        [
+          "  uhrzeit,\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/MorgenKopf.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Temperatur und Glätte-Wort im Kopf aus denselben bereinigten Daten (ladungFuerLand) — DE/AT/CH dasselbe Objekt",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { ladeHeuteNachtGeteilt } from './heuteNachtDaten';\n",
+          "import { ladeHeuteNachtGeteilt, ladungFuerLand } from './heuteNachtDaten';\n"
+        ],
+        [
+          "  const wetter = faehigFuer(useOrgOptional()?.data?.org.land ?? null).wetterGuide;\n",
+          "  const land = useOrgOptional()?.data?.org.land ?? null;\n  const wetter = faehigFuer(land).wetterGuide;\n"
+        ],
+        [
+          "  const l = hn.data;\n",
+          "  const l = hn.data ? ladungFuerLand(hn.data, land) : hn.data;\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/morgenDaten.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Temperatur in den USA in °F (nur usMasse(), nie Deutsch)",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { abschnitte, artZeile, kartenKopf, ortsTeile, type HeuteNacht } from './heuteNachtDaten';\n",
+          "import { abschnitte, artZeile, kartenKopf, ortsTeile, type HeuteNacht } from './heuteNachtDaten';\nimport { tempWert, usMasse } from '../lib/masse.ts';\n"
+        ],
+        [
+          "  const r = Math.round(t);\n  return `${r < 0 ? '−' : ''}${Math.abs(r)} °C`;\n",
+          "  const r = Math.round(tempWert(t));\n  return `${r < 0 ? '−' : ''}${Math.abs(r)} ${usMasse() ? '°F' : '°C'}`;\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/MitteilungsCenter.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Guide-Mitteilungen in der Sprache der Oberfläche (mitteilungAnzeige), leere Glocke und „Neu“-Hinweis (Glätte-Frühwarnung) weiter nur in DE/AT/CH",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';",
+          "import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';"
+        ],
+        [
+          "  leerText,\n  neuHinweisFaellig,",
+          "  leerText,\n  mitteilungAnzeige,\n  neuHinweisFaellig,"
+        ],
+        [
+          "import { faehigFuer } from './wetterFaehig';\n",
+          "import { faehigFuer, serverSaetzeZeigen } from './wetterFaehig';\n"
+        ],
+        [
+          "<MitteilungenLaden client={client} orgId={data.org.id} tz={betriebsZone(data.org)} base={base}>",
+          "<MitteilungenLaden client={client} orgId={data.org.id} land={data.org.land} tz={betriebsZone(data.org)} base={base}>"
+        ],
+        [
+          "function MitteilungenLaden({ client, orgId, tz, base, children }: { client: SupabaseClient; orgId: string; tz: string; base: string; children: ReactNode }) {\n  const stand = useMitteilungenLaden(client, orgId, tz, base);\n",
+          "function MitteilungenLaden({ client, orgId, land, tz, base, children }: { client: SupabaseClient; orgId: string; land: string | null | undefined; tz: string; base: string; children: ReactNode }) {\n  const roh = useMitteilungenLaden(client, orgId, tz, base);\n  const saetze = serverSaetzeZeigen(land);\n  const stand = useMemo<MtStand>(() => (saetze ? roh : { ...roh, liste: roh.liste.map((m) => mitteilungAnzeige(m, false)) }), [roh, saetze]);\n"
+        ],
+        [
+          "  if (!faehigFuer(land).wetterGuide && st.liste.length === 0) return null;\n",
+          "  if (!faehigFuer(land).glaetteWeckung && st.liste.length === 0) return null;\n"
+        ],
+        [
+          "  const angelegt = useOrgOptional()?.data?.org.created_at ?? null;\n",
+          "  const org = useOrgOptional()?.data?.org;\n  const angelegt = org?.created_at ?? null;\n  const warnung = faehigFuer(org?.land ?? null).glaetteWeckung;\n"
+        ],
+        [
+          "  if (stand === null && st?.da && uid) setStand(",
+          "  if (stand === null && st?.da && uid && warnung) setStand("
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/mitteilungenDaten.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Feld sprache und mitteilungAnzeige wie die App lib/mitteilungen.ts — in DE/AT/CH und auf Deutsch unverändert",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import type { SupabaseClient } from '@supabase/supabase-js';\n",
+          "import { seitenSprache } from '../i18n/index.ts';\nimport type { SupabaseClient } from '@supabase/supabase-js';\n"
+        ],
+        [
+          "  ms: number;\n  kritisch: boolean;\n}\n",
+          "  ms: number;\n  kritisch: boolean;\n  sprache?: string | null;\n}\n"
+        ],
+        [
+          "      kritisch: m.kritisch === true,\n    });\n",
+          "      kritisch: m.kritisch === true,\n      ...(typeof m.sprache === 'string' && /^[a-z]{2}$/.test(m.sprache) ? { sprache: m.sprache } : null),\n    });\n"
+        ],
+        [
+          "/** Antwort des Servers → Liste (neueste zuerst, ohne Doppel); unbekannte Fassung oder kaputte Antwort → null. */\n",
+          "const AUSLAND_SATZ: Readonly<Record<string, string>> = {\n  K4: 'Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.',\n  K5: 'Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.',\n  K7: 'Der Schneefall bei deinen Objekten ist laut Vorhersage vorbei.',\n  K8: 'Die Schnee-Vorhersage für deine Objekte hat sich geändert. Mehr auf der Karte „Heute Nacht“.',\n};\n\nexport function mitteilungAnzeige(m: Mitteilung, saetze: boolean): Mitteilung {\n  if (saetze || (m.sprache != null && m.sprache === seitenSprache())) return m;\n  const satz = AUSLAND_SATZ[m.kart];\n  if (!satz) return m;\n  const name = ART_NAME[m.kart];\n  return { ...m, art_name: name, titel: name.charAt(0).toUpperCase() + name.slice(1), text: satz, kurz: satz };\n}\n\n/** Antwort des Servers → Liste (neueste zuerst, ohne Doppel); unbekannte Fassung oder kaputte Antwort → null. */\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Mitteilungen.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellenzeile auch im Ausland, sobald Mitteilungen da sind (Open-Meteo, CC BY 4.0); Überschrift der Gruppe über GRUPPE_TEXT (auf Deutsch gleich)",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { EINSTELLEN_HINWEIS, gruppieren, istNeu, leerText, SEITE_TEXT } from '../mitteilungenDaten';",
+          "import { EINSTELLEN_HINWEIS, GRUPPE_TEXT, gruppieren, istNeu, leerText, SEITE_TEXT } from '../mitteilungenDaten';"
+        ],
+        [
+          "  const wetter = faehigFuer(land).wetterGuide;\n",
+          "  const faehig = faehigFuer(land);\n  const wetter = faehig.glaetteWeckung;\n"
+        ],
+        [
+          "<section className=\"mt-gruppe\" key={g.gruppe} aria-label={g.gruppe}>\n            <h2 className=\"mt-gruppe-kopf\">{g.gruppe}</h2>",
+          "<section className=\"mt-gruppe\" key={g.gruppe} aria-label={GRUPPE_TEXT[g.gruppe]}>\n            <h2 className=\"mt-gruppe-kopf\">{GRUPPE_TEXT[g.gruppe]}</h2>"
+        ],
+        [
+          "      {wetter && <p className=\"muted small\">{quellenZeileFuer(land)}</p>}",
+          "      {(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className=\"muted small\">{quellenZeileFuer(land)}</p>}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/Onboarding.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): der Schritt „Wetter-Guide & Mitteilungen“ erklärt die Glätte-Frühwarnung und bleibt DE/AT/CH vorbehalten (glaetteWeckung statt wetterGuide) — kein Land sieht etwas anderes als bisher",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "      if (!faehigFuer(beigetreten?.org.land ?? null).wetterGuide) {",
+          "      if (!faehigFuer(beigetreten?.org.land ?? null).glaetteWeckung) {"
+        ],
+        [
+          "  if (fertig === 'inhaber' && !faehigFuer(gewaehlt).wetterGuide) return <OhneWetterSchritt",
+          "  if (fertig === 'inhaber' && !faehigFuer(gewaehlt).glaetteWeckung) return <OhneWetterSchritt"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/standortWetterDaten.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Standort-Karte im Ausland ohne deutsche Sätze des Wetter-Dienstes; in den USA °F und Zoll; Dezimalzeichen nach Sprache (auf Deutsch Komma wie bisher)",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { momentQuelleKurz } from './wetterQuelle';\n",
+          "import { momentQuelleKurz } from './wetterQuelle';\nimport { schneeWert, tempWert, usMasse } from '../lib/masse.ts';\n"
+        ],
+        [
+          "const gradText = (v: number) => `${Math.round(v) === 0 ? 0 : Math.round(v)} °C`.replace('-', '−');\nconst cmText = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');\n",
+          "const gradText = (v: number) => {\n  const r = Math.round(tempWert(v));\n  return `${r === 0 ? 0 : r} ${usMasse() ? '°F' : '°C'}`.replace('-', '−');\n};\nconst cmText = (v: number) => (Math.round(schneeWert(v) * 10) / 10).toLocaleString('de-DE', { maximumFractionDigits: 1, useGrouping: false });\n"
+        ],
+        [
+          "export function standortAnzeige(d: StandortWetterDaten, alt: boolean, tz: string): StandortAnzeige {",
+          "export function standortAnzeige(d: StandortWetterDaten, alt: boolean, tz: string, saetze = true): StandortAnzeige {"
+        ],
+        [
+          "  const grund = r?.risk && r.reason ? r.reason.trim() : null;\n",
+          "  const grund = saetze && r?.risk && r.reason ? r.reason.trim() : null;\n"
+        ],
+        [
+          "  const quelle = d.moment?.quelle_text?.trim() || (kurz",
+          "  const quelle = (saetze ? d.moment?.quelle_text?.trim() : null) || (kurz"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/wetterGuide.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellenzeile für Betriebe außerhalb von DE/AT/CH nennt nur Open-Meteo (CC BY 4.0) — DE/AT/CH und ohne Land wie bisher",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { ladeHeuteNacht, rpcFehlt } from './heuteNachtDaten';\n",
+          "import { ladeHeuteNacht, rpcFehlt } from './heuteNachtDaten';\nimport { guideImAusland } from './wetterFaehig';\n"
+        ],
+        [
+          "/** Quellen unter „Hinweis und Datenquellen“ je Land des Betriebs (org.land, ISO-Code):",
+          "const QUELLEN_ZEILE_AUSLAND = 'Wetterdaten: Open-Meteo.com (CC BY 4.0), ausgewertet von WinterDex; Open-Meteo ist daran nicht beteiligt.';\n\n/** Quellen unter „Hinweis und Datenquellen“ je Land des Betriebs (org.land, ISO-Code):"
+        ],
+        [
+          "  return land === 'DE' ? QUELLEN_ZEILE_DE : QUELLEN_ZEILE;\n",
+          "  return land === 'DE' ? QUELLEN_ZEILE_DE : guideImAusland(land) ? QUELLEN_ZEILE_AUSLAND : QUELLEN_ZEILE;\n"
+        ]
+      ]
     }
   ]
 }

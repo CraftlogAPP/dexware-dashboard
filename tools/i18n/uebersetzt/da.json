@@ -3197,6 +3197,10 @@
   "de": "Glättegefahr je Stunde",
   "t": "Risiko for glatføre pr. time"
  },
+ "wd.HeuteNacht.jetzt": {
+  "de": "jetzt",
+  "t": "nu"
+ },
  "wd.HeuteNacht.mehrAnzeigen": {
   "de": "Mehr anzeigen",
   "t": "Vis mere"
@@ -3218,6 +3222,18 @@
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": {
   "de": " ohne Standort – nicht überwacht ›",
   "t": " uden placering – overvåges ikke ›"
+ },
+ "wd.HeuteNacht.schneeEisregenAufsHandyMit": {
+  "de": "Mitteilungen bei Schnee und Eisregen aufs Handy: mit Pro ›",
+  "t": "Notifikationer ved sne og isslag på telefonen: med Pro ›"
+ },
+ "wd.HeuteNacht.schneeEisregenAufsHandyPro": {
+  "de": "Mitteilungen bei Schnee und Eisregen aufs Handy: Pro schließt der Inhaber ab.",
+  "t": "Notifikationer ved sne og isslag på telefonen: Pro tegnes af ejeren."
+ },
+ "wd.HeuteNacht.standOfflineAusland": {
+  "de": "Stand {{standText}}, offline – ohne Verbindung keine aktuelle Vorhersage.",
+  "t": "Status {{standText}}, offline – uden forbindelse er der ingen aktuel prognose."
  },
  "wd.HeuteNacht.standOfflineOhneVerbindung": {
   "de": "Stand {{standText}}, offline – ohne Verbindung keine aktuelle Prognose für {{weck}}.",
@@ -3266,6 +3282,10 @@
  "wd.HeuteNacht.wetterGuideAktivAuf": {
   "de": "Wetter-Guide aktiv auf {{aktiv}} von {{gesamt}} Handys ›",
   "t": "Vejrguiden er aktiv på {{aktiv}} af {{gesamt}} telefoner ›"
+ },
+ "wd.HeuteNacht.wetterGuideAktivAusland": {
+  "de": "Wetter-Guide aktiv auf {{aktiv}} von {{gesamt}} Handys",
+  "t": "Vejrguiden er aktiv på {{aktiv}} af {{gesamt}} telefoner"
  },
  "wd.KeinEinsatzKnopf.eineEinschaetzungOhneBesuch": {
   "de": ". Eine Einschätzung, ohne Besuch vor Ort.",
@@ -5726,6 +5746,10 @@
   "de": "bis mindestens {{ende}}",
   "t": "indtil mindst {{ende}}"
  },
+ "wd.heuteNachtDaten.caMenge": {
+  "de": "ca. {{menge}}",
+  "t": "ca. {{menge}}"
+ },
  "wd.heuteNachtDaten.datenquellenGeosphereAustriaUnd": {
   "de": "Datenquellen: GeoSphere Austria und Open-Meteo.com",
   "t": "Datakilder: GeoSphere Austria og Open-Meteo.com"
@@ -5817,6 +5841,10 @@
   "de": "Tiefste Temperatur {{w}}{{abs}} Grad.",
   "t": "Laveste temperatur {{w}}{{abs}} grader."
  },
+ "wd.heuteNachtDaten.trocken": {
+  "de": "trocken",
+  "t": "tørt"
+ },
  "wd.heuteNachtDaten.ueber10Cm": {
   "de": "über 10 cm",
   "t": "over 10 cm"
@@ -5852,6 +5880,10 @@
  "wd.heuteNachtDaten.zeitweise": {
   "de": "Zeitweise {{klein}}",
   "t": "Til tider {{klein}}"
+ },
+ "wd.heuteNachtDaten.zeitweise2": {
+  "de": "zeitweise ",
+  "t": "til tider "
  },
  "wd.importObjects.adresseFehlt": {
   "de": "Adresse fehlt",
@@ -6196,6 +6228,22 @@
  "wd.labels.windKmH": {
   "de": "Wind {{fmtNum}} km/h",
   "t": "Vind {{fmtNum}} km/t"
+ },
+ "wd.mitteilungenDaten.auslandEisregen": {
+  "de": "Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.",
+  "t": "Der er varslet isslag ved dine ejendomme – risiko for glat føre. Mere på kortet »I nat«."
+ },
+ "wd.mitteilungenDaten.auslandSchneeKommt": {
+  "de": "Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.",
+  "t": "Der er varslet sne ved dine ejendomme. Mere på kortet »I nat«."
+ },
+ "wd.mitteilungenDaten.auslandSchneefallVorbei": {
+  "de": "Der Schneefall bei deinen Objekten ist laut Vorhersage vorbei.",
+  "t": "Ifølge prognosen er snefaldet ved dine ejendomme slut."
+ },
+ "wd.mitteilungenDaten.auslandUpdate": {
+  "de": "Die Schnee-Vorhersage für deine Objekte hat sich geändert. Mehr auf der Karte „Heute Nacht“.",
+  "t": "Sneprognosen for dine ejendomme er ændret. Mere på kortet »I nat«."
  },
  "wd.mitteilungenDaten.derSchneeWeckerErsetzt": {
   "de": "Der Schnee-Wecker ersetzt keinen eigenen Wecker.",
@@ -10103,6 +10151,10 @@
  "wd.wetterGuide.wetterHinweiseAufIhrem": {
   "de": "Wetter-Hinweise auf Ihrem Gerät schalten Sie in der App unter Einstellungen → Mitteilungen einstellen selbst ein oder aus.",
   "t": "Vejrbemærkninger på din enhed slår du selv til eller fra i appen under Indstillinger → Notifikationsindstillinger."
+ },
+ "wd.wetterGuide.wetterdatenOpenMeteoAusland": {
+  "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0), ausgewertet von WinterDex; Open-Meteo ist daran nicht beteiligt.",
+  "t": "Vejrdata: Open-Meteo.com (CC BY 4.0), bearbejdet af WinterDex; Open-Meteo er ikke involveret."
  },
  "wd.wetterGuide.wetterdatenOpenMeteoCom": {
   "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)",

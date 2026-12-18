@@ -110,10 +110,11 @@ export function Onboarding() {
       const { error: e } = await client.rpc('redeem_invite', { p_code: code.trim() });
       // Erster Tipp kam am Server an, nur die Antwort ging verloren → man ist schon drin (wie ein Erfolg behandeln).
       if (e && !/already member of an org/i.test(e.message)) throw new Error(e.message);
-      // Betrieb außerhalb DE/AT/CH (wetterFaehig.ts wie die App): kein Schritt „Wetter-Guide & Mitteilungen“ — gleich weiter.
+      // Betrieb außerhalb DE/AT/CH (wetterFaehig.ts wie die App): kein Schritt „Wetter-Guide & Mitteilungen“ (er erklärt die
+      // Glätte-Frühwarnung) — gleich weiter.
       // Land unbekannt (nicht ladbar): deutsche Oberfläche wie bisher, andere Sprachen ohne Wetter-Versprechen.
       const beigetreten = await fetchOrgContext(client).catch(() => null);
-      if (!faehigFuer(beigetreten?.org.land ?? null).wetterGuide) {
+      if (!faehigFuer(beigetreten?.org.land ?? null).glaetteWeckung) {
         neuHinweisMerken(uid);
         return org.reload();
       }
@@ -137,8 +138,8 @@ export function Onboarding() {
     }
   };
 
-  // Neuer Betrieb ohne Wetter-Dienste (wetterFaehig.ts wie die App): kein Schritt „Wetter-Guide & Mitteilungen“
-  if (fertig === 'inhaber' && !faehigFuer(gewaehlt).wetterGuide) return <OhneWetterSchritt refNote={refNote} onWeiter={org.reload} />;
+  // Neuer Betrieb ohne Glätte-Frühwarnung (wetterFaehig.ts wie die App): kein Schritt „Wetter-Guide & Mitteilungen“
+  if (fertig === 'inhaber' && !faehigFuer(gewaehlt).glaetteWeckung) return <OhneWetterSchritt refNote={refNote} onWeiter={org.reload} />;
   if (fertig) return <WetterGuideSchritt inhaber={fertig === 'inhaber'} refNote={refNote} onWeiter={org.reload} />;
 
   return (

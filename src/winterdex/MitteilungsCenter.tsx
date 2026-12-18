@@ -10,7 +10,7 @@
 // Hinweis „Neu: Heute Nacht und Mitteilungen“ für Bestandsnutzer (NeuHinweis, auf der Übersicht über der Karte und im
 // Außendienst über der Karte auf der Objektliste — dort mit eigenen Texten, Prüfpunkt Runde 2).
 // Browser-Zurück schließt eine offene Box zuerst (eigener Verlaufseintrag, boxVerlauf.ts).
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Link, useLocation } from 'react-router-dom';
@@ -44,6 +44,7 @@ import {
   istNeu,
   kartePfad,
   leerText,
+  mitteilungAnzeige,
   neuHinweisFaellig,
   neuHinweisMerken,
   PRO_HINWEIS,
@@ -54,7 +55,7 @@ import {
   type MtSymbol,
   GRUPPE_TEXT,
 } from './mitteilungenDaten';
-import { faehigFuer } from './wetterFaehig';
+import { faehigFuer, serverSaetzeZeigen } from './wetterFaehig';
 import { standText } from './heuteNachtDaten';
 import { boxVerlauf, type BoxVerlauf } from './boxVerlauf';
 import { $t } from '../i18n/index.ts';
@@ -69,14 +70,17 @@ export function MitteilungenProvider({ base, children }: { base: string; childre
   const { data } = useOrg();
   if (!data) return <>{children}</>;
   return (
-    <MitteilungenLaden client={client} orgId={data.org.id} tz={betriebsZone(data.org)} base={base}>
+    <MitteilungenLaden client={client} orgId={data.org.id} land={data.org.land} tz={betriebsZone(data.org)} base={base}>
       {children}
     </MitteilungenLaden>
   );
 }
 
-function MitteilungenLaden({ client, orgId, tz, base, children }: { client: SupabaseClient; orgId: string; tz: string; base: string; children: ReactNode }) {
-  const stand = useMitteilungenLaden(client, orgId, tz, base);
+function MitteilungenLaden({ client, orgId, land, tz, base, children }: { client: SupabaseClient; orgId: string; land: string | null | undefined; tz: string; base: string; children: ReactNode }) {
+  const roh = useMitteilungenLaden(client, orgId, tz, base);
+  // Wetter im Ausland (18.12.2026): Guide-Mitteilungen in der Sprache der Oberfläche (mitteilungAnzeige); DE/AT/CH unverändert
+  const saetze = serverSaetzeZeigen(land);
+  const stand = useMemo<MtStand>(() => (saetze ? roh : { ...roh, liste: roh.liste.map((m) => mitteilungAnzeige(m, false)) }), [roh, saetze]);
   return <MtKontext.Provider value={stand}>{children}</MtKontext.Provider>;
 }
 
@@ -89,8 +93,9 @@ export function MitteilungsGlocke({ platz }: { platz: HTMLElement | null }) {
   const st = useMitteilungen();
   const land = useOrgOptional()?.data?.org.land ?? null;
   if (!st || !st.da) return null;
-  // Paywall dicht (wie die App, MitteilungsGlocke): außerhalb von DE/AT/CH gibt es keine Wetter-Mitteilungen — leere Glocke weg
-  if (!faehigFuer(land).wetterGuide && st.liste.length === 0) return null;
+  // Paywall dicht (wie die App, MitteilungsGlocke): außerhalb von DE/AT/CH keine leere Glocke — Guide-Mitteilungen gibt es dort
+  // erst, wenn der Server sie freigibt; sobald eine da ist, steht die Glocke
+  if (!faehigFuer(land).glaetteWeckung && st.liste.length === 0) return null;
   return (
     <>
       {platz && createPortal(<Glocke st={st} />, platz)}
@@ -437,14 +442,17 @@ export function NeuHinweisKarte({
  * Nachtrag da), nicht nach einer Neuanlage (mitteilungenDaten.ts: neuHinweisFaellig). Der Merker wird schon beim Zeigen
  * gesetzt — EINMAL heißt einmal; der Hinweis bleibt bis „Alles klar“ bzw. bis man die Übersicht verlässt.
  * `wecker`: Schnee-Wecker am Server freigegeben (aus der Karte „Heute Nacht“: guide_live_arten).
+ * Nur in DE/AT/CH (18.12.2026): der Text nennt die Glätte-Frühwarnung — im Ausland kein Hinweis (und kein Merker).
  */
 export function NeuHinweis({ wecker, ort = 'dashboard' }: { wecker: boolean; ort?: ErklaerOrt }) {
   const st = useMitteilungen();
   const uid = useAppAuthOptional()?.session?.user.id ?? null;
-  const angelegt = useOrgOptional()?.data?.org.created_at ?? null;
+  const org = useOrgOptional()?.data?.org;
+  const angelegt = org?.created_at ?? null;
+  const warnung = faehigFuer(org?.land ?? null).glaetteWeckung;
   const [stand, setStand] = useState<'offen' | 'zu' | null>(null);
   // einmal entscheiden, sobald die Glocke da ist (Zustand aus dem Rendern abgeleitet, kein Effekt-Umweg)
-  if (stand === null && st?.da && uid) setStand(neuHinweisFaellig(uid, angelegt, Date.now()) ? 'offen' : 'zu');
+  if (stand === null && st?.da && uid && warnung) setStand(neuHinweisFaellig(uid, angelegt, Date.now()) ? 'offen' : 'zu');
   useEffect(() => {
     if (stand === 'offen') neuHinweisMerken(uid);
   }, [stand, uid]);

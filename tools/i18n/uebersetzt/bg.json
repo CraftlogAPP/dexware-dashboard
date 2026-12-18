@@ -3203,6 +3203,10 @@
   "de": "Glättegefahr je Stunde",
   "t": "Опасност от заледяване по часове"
  },
+ "wd.HeuteNacht.jetzt": {
+  "de": "jetzt",
+  "t": "сега"
+ },
  "wd.HeuteNacht.mehrAnzeigen": {
   "de": "Mehr anzeigen",
   "t": "Покажете повече"
@@ -3224,6 +3228,18 @@
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": {
   "de": " ohne Standort – nicht überwacht ›",
   "t": " без местоположение – не се наблюдава ›"
+ },
+ "wd.HeuteNacht.schneeEisregenAufsHandyMit": {
+  "de": "Mitteilungen bei Schnee und Eisregen aufs Handy: mit Pro ›",
+  "t": "Известия при сняг и леден дъжд на телефона: с Pro ›"
+ },
+ "wd.HeuteNacht.schneeEisregenAufsHandyPro": {
+  "de": "Mitteilungen bei Schnee und Eisregen aufs Handy: Pro schließt der Inhaber ab.",
+  "t": "Известия при сняг и леден дъжд на телефона: Pro се сключва от собственика."
+ },
+ "wd.HeuteNacht.standOfflineAusland": {
+  "de": "Stand {{standText}}, offline – ohne Verbindung keine aktuelle Vorhersage.",
+  "t": "Към {{standText}}, офлайн – без връзка няма актуална прогноза."
  },
  "wd.HeuteNacht.standOfflineOhneVerbindung": {
   "de": "Stand {{standText}}, offline – ohne Verbindung keine aktuelle Prognose für {{weck}}.",
@@ -3272,6 +3288,10 @@
  "wd.HeuteNacht.wetterGuideAktivAuf": {
   "de": "Wetter-Guide aktiv auf {{aktiv}} von {{gesamt}} Handys ›",
   "t": "Метео гидът е активен на {{aktiv}} от {{gesamt}} телефона ›"
+ },
+ "wd.HeuteNacht.wetterGuideAktivAusland": {
+  "de": "Wetter-Guide aktiv auf {{aktiv}} von {{gesamt}} Handys",
+  "t": "Метео гидът е активен на {{aktiv}} от {{gesamt}} телефона"
  },
  "wd.KeinEinsatzKnopf.eineEinschaetzungOhneBesuch": {
   "de": ". Eine Einschätzung, ohne Besuch vor Ort.",
@@ -5741,6 +5761,10 @@
   "de": "bis mindestens {{ende}}",
   "t": "поне до {{ende}}"
  },
+ "wd.heuteNachtDaten.caMenge": {
+  "de": "ca. {{menge}}",
+  "t": "ок. {{menge}}"
+ },
  "wd.heuteNachtDaten.datenquellenGeosphereAustriaUnd": {
   "de": "Datenquellen: GeoSphere Austria und Open-Meteo.com",
   "t": "Източници на данни: GeoSphere Austria и Open-Meteo.com"
@@ -5837,6 +5861,10 @@
   "de": "Tiefste Temperatur {{w}}{{abs}} Grad.",
   "t": "Най-ниска температура {{w}}{{abs}} градуса."
  },
+ "wd.heuteNachtDaten.trocken": {
+  "de": "trocken",
+  "t": "без валежи"
+ },
  "wd.heuteNachtDaten.ueber10Cm": {
   "de": "über 10 cm",
   "t": "над 10 cm"
@@ -5872,6 +5900,10 @@
  "wd.heuteNachtDaten.zeitweise": {
   "de": "Zeitweise {{klein}}",
   "t": "На моменти {{klein}}"
+ },
+ "wd.heuteNachtDaten.zeitweise2": {
+  "de": "zeitweise ",
+  "t": "на моменти "
  },
  "wd.importObjects.adresseFehlt": {
   "de": "Adresse fehlt",
@@ -6216,6 +6248,22 @@
  "wd.labels.windKmH": {
   "de": "Wind {{fmtNum}} km/h",
   "t": "Вятър {{fmtNum}} km/h"
+ },
+ "wd.mitteilungenDaten.auslandEisregen": {
+  "de": "Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.",
+  "t": "За вашите обекти се прогнозира леден дъжд – опасност от заледяване. Повече в картата „Тази нощ“."
+ },
+ "wd.mitteilungenDaten.auslandSchneeKommt": {
+  "de": "Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.",
+  "t": "За вашите обекти се прогнозира сняг. Повече в картата „Тази нощ“."
+ },
+ "wd.mitteilungenDaten.auslandSchneefallVorbei": {
+  "de": "Der Schneefall bei deinen Objekten ist laut Vorhersage vorbei.",
+  "t": "Според прогнозата снеговалежът при вашите обекти спря."
+ },
+ "wd.mitteilungenDaten.auslandUpdate": {
+  "de": "Die Schnee-Vorhersage für deine Objekte hat sich geändert. Mehr auf der Karte „Heute Nacht“.",
+  "t": "Прогнозата за сняг за вашите обекти се промени. Повече в картата „Тази нощ“."
  },
  "wd.mitteilungenDaten.derSchneeWeckerErsetzt": {
   "de": "Der Schnee-Wecker ersetzt keinen eigenen Wecker.",
@@ -10126,6 +10174,10 @@
  "wd.wetterGuide.wetterHinweiseAufIhrem": {
   "de": "Wetter-Hinweise auf Ihrem Gerät schalten Sie in der App unter Einstellungen → Mitteilungen einstellen selbst ein oder aus.",
   "t": "Метеорологичните бележки на устройството си включвате или изключвате сами в приложението в Настройки → Настройки за известия."
+ },
+ "wd.wetterGuide.wetterdatenOpenMeteoAusland": {
+  "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0), ausgewertet von WinterDex; Open-Meteo ist daran nicht beteiligt.",
+  "t": "Метеоданни: Open-Meteo.com (CC BY 4.0), обработени от WinterDex; Open-Meteo не участва в това."
  },
  "wd.wetterGuide.wetterdatenOpenMeteoCom": {
   "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)",

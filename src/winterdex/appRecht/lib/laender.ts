@@ -55,14 +55,25 @@ export interface LandInfo {
 
 /**
  * Wetter-Funktionen je Land (Alex-Grundsatz „Paywall dicht“, 16.12.2026: nie Funktionen bewerben, die nicht gehen).
- * Die Glätte-Frühwarnung, der Wetter-Guide (Karte „Heute Nacht“, Vorabend-Lage, Schnee-Wecker) und die amtlichen
- * Warnungen rechnet der Server nur für DE/AT/CH (Wettermodelle, Messstationen, Warnquellen GeoSphere/DWD/MeteoSchweiz).
- * Das Wetter im Nachweis (Open-Meteo) geht weltweit und ist hier nicht gemeint. Phase 3 schaltet Länder einzeln frei.
+ * Glätte-Frühwarnung, Vorabend-Lage, Glätte-/Schnee-Wecker, gemessene Glätte und die amtlichen Warnungen rechnet der
+ * Server nur für DE/AT/CH (Wettermodelle, Messstationen, Warnquellen GeoSphere/DWD/MeteoSchweiz).
+ * Wetter im Ausland (Alex 18.12.2026, Stufe 1 + 2): in den übrigen Ländern der Tabelle gibt es den Wetter-Guide als
+ * VORHERSAGE (Open-Meteo) — Karte „Heute Nacht“ und die Mitteilungen „Schnee kommt“, Eisregen, „Schneefall vorbei“ und
+ * „Update Schneefall“ (K4/K5/K7/K8), nie nachts weckend. Frühwarnung (K1/K2), Wecker (K10), gemessene Glätte, amtliche
+ * Warnungen (K9) und die Kostprobe bleiben DE/AT/CH. Das Wetter im Nachweis (Open-Meteo) geht weltweit und ist hier nicht
+ * gemeint.
  */
 export interface Faehigkeiten {
-  /** Glätte-Frühwarnung am Morgen, Glätte-Wecker, gemessene Glätte — als Mitteilung aufs Handy (Pro) */
+  /**
+   * Alles, was früh warnt oder weckt — nur DE/AT/CH: Glätte-Frühwarnung und Vorabend-Lage (K1/K2), Glätte-Wecker, gemessene
+   * Glätte, Schnee-Wecker (K10), Kostprobe — als Mitteilung aufs Handy (Pro)
+   */
   glaetteWeckung: boolean;
-  /** Wetter-Guide: Karte „Heute Nacht“, Vorabend-Lage, Schnee kommt / Schnee-Wecker, Kostprobe */
+  /**
+   * Wetter-Guide: Karte „Heute Nacht“ und die Guide-Mitteilungen (Schnee kommt, Eisregen, Schneefall vorbei, Update). In
+   * DE/AT/CH mit allem drum herum; ohne glaetteWeckung als Vorhersage ohne Frühwarnung und Wecker (wetterFaehig
+   * guideImAusland).
+   */
   wetterGuide: boolean;
   /** Amtliche Warnungen (GeoSphere Austria, DWD, MeteoSchweiz) in Karte und Mitteilungen */
   amtlicheWarnungen: boolean;
@@ -75,6 +86,8 @@ export interface Faehigkeiten {
 }
 const ALLE_WETTER: Faehigkeiten = { glaetteWeckung: true, wetterGuide: true, amtlicheWarnungen: true, pakete: true };
 const KEIN_WETTER: Faehigkeiten = { glaetteWeckung: false, wetterGuide: false, amtlicheWarnungen: false, pakete: false };
+/** Länder der Tabelle außerhalb von DE/AT/CH (18.12.2026): Wetter-Guide als Vorhersage, sonst nichts */
+const GUIDE_AUSLAND: Faehigkeiten = { ...KEIN_WETTER, wetterGuide: true };
 
 const L = (code: string, sprachen: string[], zeitzone: string, extra: Partial<LandInfo> = {}): LandInfo => ({
   code,
@@ -83,7 +96,7 @@ const L = (code: string, sprachen: string[], zeitzone: string, extra: Partial<La
   papier: 'A4',
   sprachen,
   zeitzone,
-  faehig: KEIN_WETTER,
+  faehig: GUIDE_AUSLAND,
   ...extra,
 });
 
@@ -109,8 +122,9 @@ export const LAENDER: LandInfo[] = [
   L('IE', ['en'], 'Europe/Dublin'),
   L('IS', ['is'], 'Atlantic/Reykjavik', { auswahl: false }),
   L('IT', ['it', 'de'], 'Europe/Rome'),
-  // Liechtenstein: Wetter-Dienste wie alle anderen nicht (Server rechnet DE/AT/CH), die Pakete aber schon (deutschsprachig)
-  L('LI', ['de'], 'Europe/Vaduz', { faehig: { ...KEIN_WETTER, pakete: true } }),
+  // Liechtenstein: Wetter wie die anderen Länder außerhalb von DE/AT/CH (Vorhersage, keine Frühwarnung — Server rechnet die
+  // nur für DE/AT/CH), die Pakete aber schon (deutschsprachig)
+  L('LI', ['de'], 'Europe/Vaduz', { faehig: { ...GUIDE_AUSLAND, pakete: true } }),
   L('LT', ['lt'], 'Europe/Vilnius', { auswahl: false }),
   L('LU', ['fr', 'de', 'lb'], 'Europe/Luxembourg'),
   L('LV', ['lv'], 'Europe/Riga', { auswahl: false }),
@@ -144,7 +158,8 @@ export const BETRIEB_REGIONEN: Readonly<Record<string, readonly string[]>> = {
 /**
  * Wetter-Funktionen und Pakete für ein Land des Betriebs. Unbekannt (null, noch nicht geladen) → alles wie bisher
  * (DE/AT/CH): so ändert sich für deutschsprachige Betriebe nie etwas, nur ein bekanntes Land außerhalb von DE/AT/CH blendet
- * aus (Pakete: außerhalb von DE/AT/CH/LI).
+ * aus (Pakete: außerhalb von DE/AT/CH/LI). Länder der Tabelle außerhalb von DE/AT/CH: Wetter-Guide als Vorhersage
+ * (GUIDE_AUSLAND); ein gültiger Code, der nicht in der Tabelle steht: nichts.
  */
 export function faehig(land: string | null | undefined): Faehigkeiten {
   const c = String(land ?? '').toUpperCase();

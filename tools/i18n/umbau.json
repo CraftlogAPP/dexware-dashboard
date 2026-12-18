@@ -312,7 +312,7 @@
     },
     {
       "datei": "src/winterdex/appRecht/lib/laender.ts",
-      "quelle": "WinterDex mobile/src/lib/laender.ts (feat/international 603feca, Rechtstexte/Grenzen je Land)",
+      "quelle": "WinterDex mobile/src/lib/laender.ts (c6576d5, Wetter im Ausland 18.12.2026)",
       "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
     },
     {
@@ -464,8 +464,8 @@
     },
     {
       "datei": "src/winterdex/wetterFaehig.ts",
-      "grund": "Wetter-Funktionen nur DE/AT/CH, Dexware-Pakete nur DE/AT/CH/LI — dieselbe Regel wie die App (mobile/src/lib/wetterFaehig.ts + appRecht/lib/laender.ts faehig), ohne die großen Ländergrenzen ins Hauptpaket zu laden; nur über Handänderungen (B1) erreichbar, DE/AT/CH und Betriebe ohne Land wie bisher",
-      "pruefung": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan]"
+      "grund": "Glätte-Frühwarnung, Wecker und amtliche Warnungen nur DE/AT/CH, Wetter-Guide als Vorhersage auch in den übrigen Ländern der App-Tabelle (18.12.2026), Dexware-Pakete nur DE/AT/CH/LI — dieselbe Regel wie die App (mobile/src/lib/wetterFaehig.ts + appRecht/lib/laender.ts faehig), ohne die großen Ländergrenzen ins Hauptpaket zu laden; nur über Handänderungen (B1) erreichbar, DE/AT/CH und Betriebe ohne Land wie bisher",
+      "pruefung": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan] [Ausland]"
     },
     {
       "datei": "src/winterdex/aussendienst/tourTexte.ts",

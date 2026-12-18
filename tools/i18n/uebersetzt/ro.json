@@ -3260,6 +3260,10 @@
   "de": "Glättegefahr je Stunde",
   "t": "Risc de polei pe oră"
  },
+ "wd.HeuteNacht.jetzt": {
+  "de": "jetzt",
+  "t": "acum"
+ },
  "wd.HeuteNacht.mehrAnzeigen": {
   "de": "Mehr anzeigen",
   "t": "Afișați mai mult"
@@ -3286,6 +3290,18 @@
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": {
   "de": " ohne Standort – nicht überwacht ›",
   "t": " fără poziție – fără monitorizare ›"
+ },
+ "wd.HeuteNacht.schneeEisregenAufsHandyMit": {
+  "de": "Mitteilungen bei Schnee und Eisregen aufs Handy: mit Pro ›",
+  "t": "Notificări la ninsoare și ploaie înghețată pe telefon: cu Pro ›"
+ },
+ "wd.HeuteNacht.schneeEisregenAufsHandyPro": {
+  "de": "Mitteilungen bei Schnee und Eisregen aufs Handy: Pro schließt der Inhaber ab.",
+  "t": "Notificări la ninsoare și ploaie înghețată pe telefon: Pro îl încheie proprietarul."
+ },
+ "wd.HeuteNacht.standOfflineAusland": {
+  "de": "Stand {{standText}}, offline – ohne Verbindung keine aktuelle Vorhersage.",
+  "t": "Stare: {{standText}}, offline – fără conexiune nu există o prognoză actuală."
  },
  "wd.HeuteNacht.standOfflineOhneVerbindung": {
   "de": "Stand {{standText}}, offline – ohne Verbindung keine aktuelle Prognose für {{weck}}.",
@@ -3334,6 +3350,10 @@
  "wd.HeuteNacht.wetterGuideAktivAuf": {
   "de": "Wetter-Guide aktiv auf {{aktiv}} von {{gesamt}} Handys ›",
   "t": "Ghid meteo activ pe {{aktiv}} din {{gesamt}} telefoane ›"
+ },
+ "wd.HeuteNacht.wetterGuideAktivAusland": {
+  "de": "Wetter-Guide aktiv auf {{aktiv}} von {{gesamt}} Handys",
+  "t": "Ghid meteo activ pe {{aktiv}} din {{gesamt}} telefoane"
  },
  "wd.KeinEinsatzKnopf.eineEinschaetzungOhneBesuch": {
   "de": ". Eine Einschätzung, ohne Besuch vor Ort.",
@@ -5901,6 +5921,10 @@
   "de": "bis mindestens {{ende}}",
   "t": "cel puțin până la {{ende}}"
  },
+ "wd.heuteNachtDaten.caMenge": {
+  "de": "ca. {{menge}}",
+  "t": "cca {{menge}}"
+ },
  "wd.heuteNachtDaten.datenquellenGeosphereAustriaUnd": {
   "de": "Datenquellen: GeoSphere Austria und Open-Meteo.com",
   "t": "Surse de date: GeoSphere Austria și Open-Meteo.com"
@@ -6007,6 +6031,10 @@
   "de": "Tiefste Temperatur {{w}}{{abs}} Grad.",
   "t": "Temperatura minimă: {{w}}{{abs}} °C."
  },
+ "wd.heuteNachtDaten.trocken": {
+  "de": "trocken",
+  "t": "fără precipitații"
+ },
  "wd.heuteNachtDaten.ueber10Cm": {
   "de": "über 10 cm",
   "t": "peste 10 cm"
@@ -6042,6 +6070,10 @@
  "wd.heuteNachtDaten.zeitweise": {
   "de": "Zeitweise {{klein}}",
   "t": "Intermitent {{klein}}"
+ },
+ "wd.heuteNachtDaten.zeitweise2": {
+  "de": "zeitweise ",
+  "t": "intermitent "
  },
  "wd.importObjects.adresseFehlt": {
   "de": "Adresse fehlt",
@@ -6390,6 +6422,22 @@
  "wd.labels.windKmH": {
   "de": "Wind {{fmtNum}} km/h",
   "t": "Vânt {{fmtNum}} km/h"
+ },
+ "wd.mitteilungenDaten.auslandEisregen": {
+  "de": "Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.",
+  "t": "La obiectivele dumneavoastră se prognozează ploaie înghețată – pericol de polei. Mai multe pe cardul „La noapte”."
+ },
+ "wd.mitteilungenDaten.auslandSchneeKommt": {
+  "de": "Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.",
+  "t": "La obiectivele dumneavoastră se prognozează ninsoare. Mai multe pe cardul „La noapte”."
+ },
+ "wd.mitteilungenDaten.auslandSchneefallVorbei": {
+  "de": "Der Schneefall bei deinen Objekten ist laut Vorhersage vorbei.",
+  "t": "Conform prognozei, ninsoarea la obiectivele dumneavoastră s-a oprit."
+ },
+ "wd.mitteilungenDaten.auslandUpdate": {
+  "de": "Die Schnee-Vorhersage für deine Objekte hat sich geändert. Mehr auf der Karte „Heute Nacht“.",
+  "t": "Prognoza de ninsoare pentru obiectivele dumneavoastră s-a schimbat. Mai multe pe cardul „La noapte”."
  },
  "wd.mitteilungenDaten.derSchneeWeckerErsetzt": {
   "de": "Der Schnee-Wecker ersetzt keinen eigenen Wecker.",
@@ -10438,6 +10486,10 @@
  "wd.wetterGuide.wetterHinweiseAufIhrem": {
   "de": "Wetter-Hinweise auf Ihrem Gerät schalten Sie in der App unter Einstellungen → Mitteilungen einstellen selbst ein oder aus.",
   "t": "Mesajele meteo de pe dispozitivul dumneavoastră le activați sau le dezactivați chiar dumneavoastră în aplicație, la Setări → Setări notificări."
+ },
+ "wd.wetterGuide.wetterdatenOpenMeteoAusland": {
+  "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0), ausgewertet von WinterDex; Open-Meteo ist daran nicht beteiligt.",
+  "t": "Date meteo: Open-Meteo.com (CC BY 4.0), evaluate de WinterDex; Open-Meteo nu este implicat."
  },
  "wd.wetterGuide.wetterdatenOpenMeteoCom": {
   "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)",

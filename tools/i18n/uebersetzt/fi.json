@@ -3206,6 +3206,10 @@
   "de": "Glättegefahr je Stunde",
   "t": "Liukkausvaara tunneittain"
  },
+ "wd.HeuteNacht.jetzt": {
+  "de": "jetzt",
+  "t": "nyt"
+ },
  "wd.HeuteNacht.mehrAnzeigen": {
   "de": "Mehr anzeigen",
   "t": "Näytä lisää"
@@ -3227,6 +3231,18 @@
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": {
   "de": " ohne Standort – nicht überwacht ›",
   "t": " ilman sijaintia – ei valvota ›"
+ },
+ "wd.HeuteNacht.schneeEisregenAufsHandyMit": {
+  "de": "Mitteilungen bei Schnee und Eisregen aufs Handy: mit Pro ›",
+  "t": "Ilmoitukset lumesta ja jäätävästä sateesta puhelimeen: Pro-tilauksella ›"
+ },
+ "wd.HeuteNacht.schneeEisregenAufsHandyPro": {
+  "de": "Mitteilungen bei Schnee und Eisregen aufs Handy: Pro schließt der Inhaber ab.",
+  "t": "Ilmoitukset lumesta ja jäätävästä sateesta puhelimeen: Pron tilaa omistaja."
+ },
+ "wd.HeuteNacht.standOfflineAusland": {
+  "de": "Stand {{standText}}, offline – ohne Verbindung keine aktuelle Vorhersage.",
+  "t": "Tilanne {{standText}}, offline – ilman yhteyttä ei ajantasaista ennustetta."
  },
  "wd.HeuteNacht.standOfflineOhneVerbindung": {
   "de": "Stand {{standText}}, offline – ohne Verbindung keine aktuelle Prognose für {{weck}}.",
@@ -3275,6 +3291,10 @@
  "wd.HeuteNacht.wetterGuideAktivAuf": {
   "de": "Wetter-Guide aktiv auf {{aktiv}} von {{gesamt}} Handys ›",
   "t": "Sääopas käytössä {{aktiv}}/{{gesamt}} puhelimessa ›"
+ },
+ "wd.HeuteNacht.wetterGuideAktivAusland": {
+  "de": "Wetter-Guide aktiv auf {{aktiv}} von {{gesamt}} Handys",
+  "t": "Sääopas käytössä {{aktiv}}/{{gesamt}} puhelimessa"
  },
  "wd.KeinEinsatzKnopf.eineEinschaetzungOhneBesuch": {
   "de": ". Eine Einschätzung, ohne Besuch vor Ort.",
@@ -5744,6 +5764,10 @@
   "de": "bis mindestens {{ende}}",
   "t": "vähintään {{ende}} asti"
  },
+ "wd.heuteNachtDaten.caMenge": {
+  "de": "ca. {{menge}}",
+  "t": "n. {{menge}}"
+ },
  "wd.heuteNachtDaten.datenquellenGeosphereAustriaUnd": {
   "de": "Datenquellen: GeoSphere Austria und Open-Meteo.com",
   "t": "Tietolähteet: GeoSphere Austria ja Open-Meteo.com"
@@ -5840,6 +5864,10 @@
   "de": "Tiefste Temperatur {{w}}{{abs}} Grad.",
   "t": "Alin lämpötila {{w}}{{abs}} astetta."
  },
+ "wd.heuteNachtDaten.trocken": {
+  "de": "trocken",
+  "t": "poutaa"
+ },
  "wd.heuteNachtDaten.ueber10Cm": {
   "de": "über 10 cm",
   "t": "yli 10 cm"
@@ -5875,6 +5903,10 @@
  "wd.heuteNachtDaten.zeitweise": {
   "de": "Zeitweise {{klein}}",
   "t": "Ajoittain {{klein}}"
+ },
+ "wd.heuteNachtDaten.zeitweise2": {
+  "de": "zeitweise ",
+  "t": "ajoittain "
  },
  "wd.importObjects.adresseFehlt": {
   "de": "Adresse fehlt",
@@ -6219,6 +6251,22 @@
  "wd.labels.windKmH": {
   "de": "Wind {{fmtNum}} km/h",
   "t": "Tuuli {{fmtNum}} km/h"
+ },
+ "wd.mitteilungenDaten.auslandEisregen": {
+  "de": "Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.",
+  "t": "Kohteillesi ennustetaan jäätävää sadetta – liukkauden vaara. Lisää kortilla ”Tänä yönä”."
+ },
+ "wd.mitteilungenDaten.auslandSchneeKommt": {
+  "de": "Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.",
+  "t": "Kohteillesi ennustetaan lunta. Lisää kortilla ”Tänä yönä”."
+ },
+ "wd.mitteilungenDaten.auslandSchneefallVorbei": {
+  "de": "Der Schneefall bei deinen Objekten ist laut Vorhersage vorbei.",
+  "t": "Ennusteen mukaan lumisade kohteissasi on ohi."
+ },
+ "wd.mitteilungenDaten.auslandUpdate": {
+  "de": "Die Schnee-Vorhersage für deine Objekte hat sich geändert. Mehr auf der Karte „Heute Nacht“.",
+  "t": "Kohteidesi lumiennuste on muuttunut. Lisää kortilla ”Tänä yönä”."
  },
  "wd.mitteilungenDaten.derSchneeWeckerErsetzt": {
   "de": "Der Schnee-Wecker ersetzt keinen eigenen Wecker.",
@@ -10194,6 +10242,10 @@
  "wd.wetterGuide.wetterHinweiseAufIhrem": {
   "de": "Wetter-Hinweise auf Ihrem Gerät schalten Sie in der App unter Einstellungen → Mitteilungen einstellen selbst ein oder aus.",
   "t": "Säävihjeet laitteellasi kytket itse päälle tai pois sovelluksessa kohdassa Asetukset → Ilmoitusasetukset."
+ },
+ "wd.wetterGuide.wetterdatenOpenMeteoAusland": {
+  "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0), ausgewertet von WinterDex; Open-Meteo ist daran nicht beteiligt.",
+  "t": "Säätiedot: Open-Meteo.com (CC BY 4.0), WinterDexin käsittelemät; Open-Meteo ei osallistu tähän."
  },
  "wd.wetterGuide.wetterdatenOpenMeteoCom": {
   "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)",

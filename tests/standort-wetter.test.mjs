@@ -165,7 +165,7 @@ console.log('\n[4] Quelltext');
 {
   const hn = lies('src/winterdex/HeuteNacht.tsx');
   check('HeuteNacht: Ersatz NUR, wo die Karte nicht sichtbar ist (hnSichtbar), mit Regel standortErsatz',
-    /if \(!hnSichtbar\(d, jetzt, tz, darf, offline \?\? jetzt\)\)\s*\/\/[^\n]*\n\s*return standortErsatz\(d, jetzt, tz, darf\) \? <StandortWetterKarte tz=\{tz\} \/> : null;/.test(hn));
+    /if \(!hnSichtbar\(d, jetzt, tz, darf, offline \?\? jetzt\)\)\s*\/\/[^\n]*\n\s*return standortErsatz\(d, jetzt, tz, darf\) \? <StandortWetterKarte tz=\{tz\} land=\{land\} \/> : null;/.test(hn));
   const k = hn.slice(hn.indexOf('function StandortWetterKarte('), hn.indexOf('export function KarteOhneWerte('));
   check('Karte: Browser-Frage nur über den Knopf (fragen: true), sonst still; Wetter-Dienst aus der App-Einstellung',
     (k.match(/fragen: true/g) || []).length === 1 && /STANDORT_KNOPF, opts: \{ fragen: true \}/.test(k) && /const still = useCallback\(\(\) => laden\(\), \[laden\]\);/.test(k) &&

@@ -11,6 +11,7 @@
 //   · Tage und Uhrzeiten in der Ortszeit des Betriebs (nachweisZone, Europe/Vienna), nie per toISOString (Datums-Regeln).
 //   · Am Handy kommt nur der kurze Text („kurz“, ≤ 110 Zeichen); hier steht immer der VOLLE Text („text“).
 // Getestet in tests/mitteilungen.test.mjs.
+import { seitenSprache } from '../i18n/index.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ortsTeile, rpcFehlt, uhrzeit, wochentag } from './heuteNachtDaten';
 import { ART_NAME } from './wetterGuide';
@@ -33,6 +34,8 @@ export interface Mitteilung {
   /** dieselbe Zeit in ms (zum Rechnen) */
   ms: number;
   kritisch: boolean;
+  /** Sprache von titel/text (ISO 639-1), wenn der Server sie mitliefert — fehlt = Deutsch (wie App Mitteilung.sprache) */
+  sprache?: string | null;
 }
 
 /** höchstens so viele (wie der Server) */
@@ -46,6 +49,28 @@ const text = (x: unknown): string | null => (typeof x === 'string' && x.trim() !
 /** Name der Art (Server-Wort bevorzugt, sonst das feste Wort aus G10, sonst „Mitteilung“) */
 export function artName(kart: string, vomServer?: string | null): string {
   return text(vomServer) ?? ART_NAME[kart] ?? $t('wd.mitteilungenDaten.mitteilung');
+}
+
+/** Kurzer Satz je Guide-Art im Ausland (mitteilungAnzeige) */
+const AUSLAND_SATZ: Readonly<Record<string, string>> = {
+  get K4() { return $t('wd.mitteilungenDaten.auslandSchneeKommt'); },
+  get K5() { return $t('wd.mitteilungenDaten.auslandEisregen'); },
+  get K7() { return $t('wd.mitteilungenDaten.auslandSchneefallVorbei'); },
+  get K8() { return $t('wd.mitteilungenDaten.auslandUpdate'); },
+};
+
+/**
+ * Wetter im Ausland (18.12.2026, wie die App lib/mitteilungen.ts mitteilungAnzeige): Der Server speichert die Mitteilungen mit
+ * deutschem Text. In nicht-deutscher Oberfläche stehen für die Guide-Arten des Auslands (K4/K5/K7/K8) darum der Name der Art
+ * und ein kurzer Satz in der Sprache der Oberfläche — außer der Server liefert den Text in genau dieser Sprache (Feld
+ * sprache). saetze = deutsche Server-Sätze zeigen (wetterFaehig.ts serverSaetzeZeigen; DE/AT/CH immer → unverändert).
+ */
+export function mitteilungAnzeige(m: Mitteilung, saetze: boolean): Mitteilung {
+  if (saetze || (m.sprache != null && m.sprache === seitenSprache())) return m;
+  const satz = AUSLAND_SATZ[m.kart];
+  if (!satz) return m;
+  const name = ART_NAME[m.kart];
+  return { ...m, art_name: name, titel: name.charAt(0).toUpperCase() + name.slice(1), text: satz, kurz: satz };
 }
 
 /** Antwort des Servers → Liste (neueste zuerst, ohne Doppel); unbekannte Fassung oder kaputte Antwort → null. */
@@ -74,6 +99,7 @@ export function mitteilungenLesen(x: unknown): Mitteilung[] | null {
       zeit,
       ms,
       kritisch: m.kritisch === true,
+      ...(typeof m.sprache === 'string' && /^[a-z]{2}$/.test(m.sprache) ? { sprache: m.sprache } : null),
     });
   }
   // neueste zuerst (der Server sortiert schon — hier nur zur Sicherheit, bei gleicher Zeit die höhere id zuerst)

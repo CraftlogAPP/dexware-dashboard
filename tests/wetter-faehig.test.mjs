@@ -1,7 +1,8 @@
 // WETTER-FUNKTIONEN UND PAKETE NUR IN IHREN LÄNDERN (Büro-Dashboard, Gesamtprüfung B1, 17.12.2026) — dieselbe Regel wie die
-// App (mobile/src/lib/wetterFaehig.ts): Glätte-Frühwarnung, „Wecken bei“, Wetter-Guide/„Heute Nacht“ und amtliche Warnungen
-// nur für Betriebe in DE/AT/CH; Ganzjahres-/Kombi-Paket, „Nach dem Winter“ und Dankeschön nur DE/AT/CH/LI in deutscher
-// Oberfläche. Land unbekannt: deutsche Oberfläche wie bisher, sonst nichts davon.
+// App (mobile/src/lib/wetterFaehig.ts): Glätte-Frühwarnung, „Wecken bei“ und amtliche Warnungen nur für Betriebe in DE/AT/CH;
+// Wetter-Guide/„Heute Nacht“ seit 18.12.2026 auch in den übrigen Ländern der App-Tabelle (Vorhersage); Ganzjahres-/Kombi-
+// Paket, „Nach dem Winter“ und Dankeschön nur DE/AT/CH/LI in deutscher Oberfläche. Land unbekannt: deutsche Oberfläche wie
+// bisher, sonst nichts davon.
 //   [Regel]   src/winterdex/wetterFaehig.ts = faehig() der App-Kopie (appRecht/lib/laender.ts) für jedes Land
 //   [Sprache] Regel für „unbekannt“ und für die Pakete je Oberflächen-Sprache
 //   [Stellen] jede Wetter-/Paket-Stelle des Dashboards fragt die Regel (Team-Karte, Heute Nacht, Morgen-Kopf, Hinweis
@@ -11,6 +12,8 @@
 //   [Plan]    Winterdienst-Plan: Finnland/USA ohne Frühwarnung, „Wecken bei“ und „Nachts wecken“; Österreich mit
 //             (DE/AT/CH Zeichen für Zeichen: tests/i18n-ausland.test.mjs [DACH] und i18n-deutsch-unveraendert)
 //   [DWD]     Fußzeile „Heute Nacht“ in Deutschland: DWD-Warnungen eingerechnet, in jeder Sprache (Korrektur aus master)
+//   [Ausland] Wetter im Ausland (18.12.2026): Anzeige an, Frühwarnung/Wecken/amtlich aus; Guide-Mitteilungen erst mit Freigabe
+//             des Servers; keine deutschen Sätze und keine DACH-Quellen; USA in °F und Zoll — und DE/AT/CH vorher = nachher
 //   [Kunden]  Nachweis-Seite (Kunden-Link): Hinweis „Weitere Apps für Objektbetreuung und Prüfpflichten: dexware.app“ nach
 //             derselben Regel (src/kunden/dexwareHinweis.ts, 17.12.2026)
 //   node tests/wetter-faehig.test.mjs
@@ -54,8 +57,11 @@ console.log('\n[Regel] wetterFaehig.ts = faehig() der App-Kopie');
   check(`gleich für ${codes.length} Werte (alle Länder der Tabelle, Kleinschreibung, leer, Unsinn)`, abw.length === 0, abw);
   const w = (c) => WF.faehigLand(c);
   check('DE/AT/CH: alles', ['DE', 'AT', 'CH'].every((c) => Object.values(w(c)).every(Boolean)));
-  check('LI: kein Wetter, aber Pakete', !w('LI').glaetteWeckung && !w('LI').wetterGuide && !w('LI').amtlicheWarnungen && w('LI').pakete);
-  check('FI/SE/PL/US/CA/FR/IT/GB: nichts', ['FI', 'SE', 'PL', 'US', 'CA', 'FR', 'IT', 'GB'].every((c) => !Object.values(w(c)).some(Boolean)));
+  check('LI: Wetter-Guide (Vorhersage) und Pakete, sonst nichts', !w('LI').glaetteWeckung && w('LI').wetterGuide && !w('LI').amtlicheWarnungen && w('LI').pakete);
+  const uebrige = L.LAENDER.map((l) => l.code).filter((c) => !['DE', 'AT', 'CH', 'LI'].includes(c));
+  check(`${uebrige.length} übrige Länder der Tabelle: nur der Wetter-Guide (Vorhersage)`,
+    uebrige.length >= 25 && uebrige.every((c) => w(c).wetterGuide && !w(c).glaetteWeckung && !w(c).amtlicheWarnungen && !w(c).pakete));
+  check('gültiger Code ohne Eintrag in der Tabelle (XX, JP): nichts', ['XX', 'JP'].every((c) => !Object.values(w(c)).some(Boolean)));
   check('ohne Land: alles (wie bisher)', Object.values(w(null)).every(Boolean));
 }
 
@@ -65,11 +71,11 @@ console.log('\n[Sprache] „unbekannt“ und Pakete je Oberflächen-Sprache');
   K.spracheFuerTest('de', null);
   check('de, Land unbekannt: alles wie bisher', Object.values(WF.faehigFuer(null)).every(Boolean) && WF.dexwareAngeboteSichtbar(null));
   check('de, AT/DE/CH/LI: Pakete', ['AT', 'DE', 'CH', 'LI'].every((c) => WF.dexwareAngeboteSichtbar(c)));
-  check('de, FI/US: keine Pakete, kein Wetter', ['FI', 'US'].every((c) => !WF.dexwareAngeboteSichtbar(c) && !WF.faehigFuer(c).wetterGuide));
+  check('de, FI/US: keine Pakete, keine Frühwarnung', ['FI', 'US'].every((c) => !WF.dexwareAngeboteSichtbar(c) && !WF.faehigFuer(c).glaetteWeckung));
   K.spracheFuerTest('en', {});
   check('en, Land unbekannt: nichts', !Object.values(WF.faehigFuer(null)).some(Boolean) && !WF.dexwareAngeboteSichtbar(null));
   check('en, AT: Wetter ja (Land zählt), Pakete nein (nur deutsche Oberfläche)', WF.faehigFuer('AT').wetterGuide && !WF.dexwareAngeboteSichtbar('AT'));
-  check('en, US: nichts', !WF.faehigFuer('US').glaetteWeckung && !WF.dexwareAngeboteSichtbar('US'));
+  check('en, US: keine Frühwarnung, keine Pakete', !WF.faehigFuer('US').glaetteWeckung && !WF.dexwareAngeboteSichtbar('US'));
   K.spracheFuerTest('fr', {});
   check('fr, CH: Wetter ja', WF.faehigFuer('CH').glaetteWeckung && WF.faehigFuer('CH').wetterGuide);
   K.spracheFuerTest('de', null);
@@ -84,15 +90,19 @@ console.log('\n[Stellen] jede Wetter-/Paket-Stelle fragt die Regel');
     check(`${f}`, fehlt.length === 0, fehlt.map(String));
   };
   hat('src/components/TeamPage.tsx', "faehigFuer(orgCtx.org.land).glaetteWeckung && <GlaetteFruehwarnung");
-  hat('src/winterdex/HeuteNacht.tsx', /export function HeuteNacht\(p: [^)]*\) \{\n {2}if \(!faehigFuer\(p\.land\)\.wetterGuide\) return null;/, 'function HeuteNachtLaden({');
-  hat('src/winterdex/MorgenKopf.tsx', 'const wetter = faehigFuer(useOrgOptional()?.data?.org.land ?? null).wetterGuide;', '(wetter ? ladeHeuteNachtGeteilt(client, orgId) : null)');
+  hat('src/winterdex/HeuteNacht.tsx', /export function HeuteNacht\(p: [^)]*\) \{\n {2}if \(!faehigFuer\(p\.land\)\.wetterGuide\) return null;/, 'function HeuteNachtLaden({',
+    'const ladung = state.data ? ladungFuerLand(state.data, land) : state.data;', 'd.morgen.pro && darf && guideMitteilungen(land, d.guide_live_arten);',
+    'if (guideImAusland(land)) {\n    if (!guideMitteilungen(land, d.guide_live_arten)) return null;', 'standortAnzeige(stand.d, stand.alt, tz, serverSaetzeZeigen(land))');
+  hat('src/winterdex/MorgenKopf.tsx', 'const wetter = faehigFuer(land).wetterGuide;', 'const l = hn.data ? ladungFuerLand(hn.data, land) : hn.data;', '(wetter ? ladeHeuteNachtGeteilt(client, orgId) : null)');
   hat('src/winterdex/pages/Overview.tsx', 'faehigFuer(orgCtx.org.land).glaetteWeckung && <NeuWeckerHinweis', /<HeuteNacht\n\s+client=\{client\}\n\s+orgId=\{orgCtx\.org\.id\}\n\s+land=\{orgCtx\.org\.land\}/);
   hat('src/winterdex/aussendienst/Aussendienst.tsx', /<HeuteNacht\n\s+client=\{auth\.client\}\n\s+orgId=\{org\.org\.id\}\n\s+land=\{org\.org\.land\}/);
-  hat('src/winterdex/MitteilungsCenter.tsx', 'if (!faehigFuer(land).wetterGuide && st.liste.length === 0) return null;');
-  hat('src/winterdex/pages/Mitteilungen.tsx', 'leerText(wetter ? st.pro : null)', '{wetter && <p className="muted small">{quellenZeileFuer(land)}</p>}');
+  hat('src/winterdex/MitteilungsCenter.tsx', 'if (!faehigFuer(land).glaetteWeckung && st.liste.length === 0) return null;',
+    'const warnung = faehigFuer(org?.land ?? null).glaetteWeckung;', 'if (stand === null && st?.da && uid && warnung) setStand(', 'roh.liste.map((m) => mitteilungAnzeige(m, false))');
+  hat('src/winterdex/pages/Mitteilungen.tsx', 'const wetter = faehig.glaetteWeckung;', 'leerText(wetter ? st.pro : null)',
+    '{(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className="muted small">{quellenZeileFuer(land)}</p>}', '{GRUPPE_TEXT[g.gruppe]}</h2>');
   hat('src/components/AboPage.tsx', 'const angebote = dexwareAngeboteSichtbar(orgCtx?.org.land ?? null);', 'angebote && !kaufFertig && kasse', 'const paketInfo = angebote ? paketInfoText(');
   hat('src/winterdex/WinterdexArea.tsx', 'const angebote = dexwareAngeboteSichtbar(data?.org.land ?? null);', '{angebote && (dank.data === true', '{OBJEKTDEX_OEFFENTLICH && angebote && (');
-  hat('src/winterdex/Onboarding.tsx', "if (!faehigFuer(beigetreten?.org.land ?? null).wetterGuide) {");
+  hat('src/winterdex/Onboarding.tsx', "if (!faehigFuer(beigetreten?.org.land ?? null).glaetteWeckung) {", "fertig === 'inhaber' && !faehigFuer(gewaehlt).glaetteWeckung");
   hat('src/winterdex/winterdienstPlan.ts', 'const wetter = faehigLand(e.org.land).glaetteWeckung;');
   // Wetter-Karten nur an diesen Stellen eingebunden (neue Stelle → hier und in wetterFaehig.ts nachziehen)
   const QUELLEN = readdirSync(path.join(W, 'src'), { recursive: true })
@@ -206,6 +216,188 @@ console.log('\n[DWD] Fußzeile „Heute Nacht“: amtliche Warnungen in Deutschl
     return e?.de !== K.deutscheTexte()[k] || e?.t !== wb(s)[k];
   });
   check('DWD-Satz in 12 Sprachen im Übersetzungs-Speicher (Deutsch + Text wie im Wörterbuch)', ohne.length === 0, ohne);
+}
+
+// --------------------------------------------------------------------------------------------------------------- [Ausland]
+console.log('\n[Ausland] Wetter als Vorhersage außerhalb DE/AT/CH; DE/AT/CH vorher = nachher');
+{
+  const HN = await web('src/winterdex/heuteNachtDaten.ts');
+  const MT = await web('src/winterdex/mitteilungenDaten.ts');
+  const MD = await web('src/winterdex/morgenDaten.ts');
+  const SW = await web('src/winterdex/standortWetterDaten.ts');
+  const WG = await web('src/winterdex/wetterGuide.ts');
+  const DEMO = await web('src/winterdex/wetterDemo.ts');
+  const US = await import(pathToFileURL(path.join(W, 'tools/i18n/enUS.mjs')).href);
+  const I = path.join(W, 'src/i18n');
+  const teile = readdirSync(path.join(I, 'de')).filter((x) => x.endsWith('.ts')).map((x) => x.replace(/\.ts$/, ''));
+  const wb = (s) => Object.assign({}, ...teile.map((t) => { try { return JSON.parse(readFileSync(path.join(I, s, `${t}.json`), 'utf8')); } catch { return {}; } }));
+  const SPRACHEN = ['de', 'en', 'fr', 'it', 'nl', 'pl', 'cs', 'hu', 'ro', 'bg', 'fi', 'sv', 'nb', 'da'];
+  const WB = Object.fromEntries(SPRACHEN.map((s) => [s, s === 'de' ? null : wb(s)]));
+  const ui = (s) => K.spracheFuerTest(s, WB[s]);
+  const AUSLAND = L.LAENDER.map((l) => l.code).filter((c) => !['DE', 'AT', 'CH'].includes(c));
+  const H = 3_600_000;
+
+  // Antwort des Servers mit allem, was es nur in DE/AT/CH gibt — im Ausland darf davon nichts stehen bleiben
+  const roh = JSON.parse(JSON.stringify(DEMO.HN_PROBE)); // Österreich, mit amtlicher Warnung
+  roh.karte_live = true;
+  roh.guide_live_arten = ['K1', 'K2', 'K4', 'K5', 'K7', 'K8', 'K9', 'K10'];
+  roh.quellen = ['open-meteo'];
+  roh.quelle = 'open-meteo';
+  roh.quelle_text = 'Wetterdaten: Open-Meteo.com (CC BY 4.0)';
+  roh.lage = { satz: 'In der Nacht Schneefall, danach Glätte', betroffen_orte: 2 };
+  roh.morgen = { ...roh.morgen, pro: true, erwartet: 'ja', grund: 'Schneefall bis 04:00', gesendet_at: '2026-11-25T22:00:00Z' };
+  const d = HN.heuteNachtLesen(roh);
+  check('Probe-Antwort lesbar (mit Frühwarnung, amtlicher Warnung und allen Arten)', !!d && d.amtlich?.length === 3 && d.guide_live_arten.length === 8 && !!d.lage.satz && d.morgen.erwartet === 'ja', d && { a: d.amtlich, g: d.guide_live_arten });
+
+  // --- DE/AT/CH vorher = nachher
+  const anders = [];
+  for (const s of SPRACHEN) {
+    ui(s);
+    for (const land of ['DE', 'AT', 'CH', 'de', 'at', ...(s === 'de' ? [null, undefined, ''] : [])]) {
+      const ok1 = { art: 'ok', d, abgerufen: 1 };
+      const alt = { art: 'fehler', alt: { d, abgerufen: 1 } };
+      if (HN.fuerLand(d, land) !== d || HN.ladungFuerLand(ok1, land) !== ok1 || HN.ladungFuerLand(alt, land) !== alt) anders.push(`${s}/${land} fuerLand`);
+      if (!WF.serverSaetzeZeigen(land) || WF.guideImAusland(land) || !WF.guideMitteilungen(land, []) || !WF.guideMitteilungen(land, null)) anders.push(`${s}/${land} Regel`);
+      const m = { id: '1', kart: 'K4', art_name: 'Schnee kommt', titel: 'T', text: 'X', kurz: 'X', ms: 1, kritisch: false };
+      if (MT.mitteilungAnzeige(m, WF.serverSaetzeZeigen(land)) !== m) anders.push(`${s}/${land} Mitteilung`);
+    }
+  }
+  check('DE/AT/CH (14 Sprachen) und Deutsch ohne Land: dasselbe Objekt, jede Regel wie bisher', anders.length === 0, anders);
+  ui('de');
+  // Formeln vor dem 18.12.2026 — auf Deutsch Zeichen für Zeichen gleich
+  const z1 = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1, minimumFractionDigits: 0 });
+  const VORHER = {
+    grad: (t) => { const r = Math.round(t); return `${r < 0 ? '−' : ''}${Math.abs(r)}°`; },
+    genau: (t) => { const r = Math.round(t * 10) / 10; return `${r < 0 ? '−' : ''}${z1(Math.abs(r))}\u00a0°C`; },
+    menge: (s) => (s.art === 'schnee' ? (s.schnee[0] === s.schnee[1] ? `${z1(s.schnee[0])} cm` : `${z1(s.schnee[0])}–${z1(s.schnee[1])} cm`) : `${z1(s.mm)} mm`),
+    ort: (v) => `${Math.round(v) === 0 ? 0 : Math.round(v)} °C`.replace('-', '−'),
+    cm: (v) => String(Math.round(v * 10) / 10).replace('.', ','),
+  };
+  const zahlen = [];
+  for (let i = -350; i <= 350; i++) {
+    const t = i / 10 + 0.04;
+    if (HN.gradText(t) !== VORHER.grad(t) || HN.temperaturGenau(t) !== VORHER.genau(t)) zahlen.push(['°C', t, HN.gradText(t), HN.temperaturGenau(t)]);
+    if (i > 0) {
+      for (const s of [{ art: 'schnee', schnee: [t, t * 2], mm: null }, { art: 'schnee', schnee: [t, t], mm: null }, { art: 'regen', schnee: null, mm: t }]) if (HN.mengeText(s) !== VORHER.menge(s)) zahlen.push(['Menge', s, HN.mengeText(s)]);
+    }
+    const a = SW.standortAnzeige({ risk: { risk: true, reason: 'Grund', min_c: t, snow_cm: i > 2 ? t : 0 }, moment: { temp_c: t }, at: Date.parse('2026-12-18T05:00:00Z') }, false, 'Europe/Vienna');
+    if (!JSON.stringify(a).includes(VORHER.ort(t)) || (i > 2 && !JSON.stringify(a).includes(`ca. ${VORHER.cm(t)} cm`)) || a.grund !== 'Grund') zahlen.push(['Standort', t, a]);
+  }
+  check('Deutsch: Temperatur, Menge und Standort-Werte wie bisher (701 Werte je Formel)', zahlen.length === 0, zahlen.slice(0, 3));
+  const stunden = [];
+  for (let h = 0; h < 48; h++) {
+    const von = Date.parse('2026-12-18T00:00:00Z') + h * H;
+    for (const tz of ['Europe/Vienna', 'Europe/Berlin', 'Europe/Zurich']) {
+      const v = HN.uhrzeit(von, tz).slice(0, 2), b = HN.uhrzeit(von + 2 * H, tz).slice(0, 2);
+      if (HN.stundenSpanne(von, null, tz) !== v || HN.stundenSpanne(von, von + 2 * H, tz) !== `${v}–${b}`) stunden.push([h, tz]);
+    }
+  }
+  check('Deutsch: Stunden der Leiste „17“ / „17–19“ wie bisher', stunden.length === 0, stunden.slice(0, 5));
+  check('Deutsch: „am stärksten 17–19 und 21–23 Uhr“ — Aufzählung wie bisher mit „und“',
+    new Intl.ListFormat('de-DE', { type: 'conjunction' }).format(['17–19', '21–23']) === '17–19 und 21–23' && new Intl.ListFormat('de-DE', { type: 'conjunction' }).format(['17–19']) === '17–19');
+  check('Deutsch: Quellenzeile je Land wie bisher (DE: Deutscher Wetterdienst zuerst; AT/CH/ohne Land gleich)',
+    /Deutsche[rn]? Wetterdienst/.test(WG.quellenZeileFuer('DE')) && WG.quellenZeileFuer('AT') === WG.quellenZeileFuer(null) && WG.quellenZeileFuer('CH') === WG.quellenZeileFuer('AT') && WG.quellenZeileFuer('AT').includes('GeoSphere'));
+
+  // --- Ausland: Anzeige an, Frühwarnung/Wecken/amtlich/Pakete aus
+  const falsch = [];
+  for (const s of SPRACHEN) {
+    ui(s);
+    for (const land of AUSLAND) {
+      const g = WF.faehigFuer(land);
+      const x = HN.fuerLand(d, land);
+      const fehler = [
+        !g.wetterGuide && 'Karte fehlt', g.glaetteWeckung && 'Frühwarnung', g.amtlicheWarnungen && 'amtlich', WF.dexwareAngeboteSichtbar(land) && !(s === 'de' && land === 'LI') && 'Pakete',
+        !WF.guideImAusland(land) && 'nicht als Ausland erkannt',
+        x.morgen.erwartet !== null && 'Morgen-Satz', x.morgen.gesendet_at !== null && 'gesendet', x.amtlich !== null && 'amtliche Warnung',
+        x.guide_live_arten.join() !== 'K4,K5,K7,K8' && `Arten ${x.guide_live_arten}`,
+        (x.ereignisse ?? []).some((e) => e.art === 'amtlich') && 'amtliches Ereignis',
+        x.stunden !== d.stunden && 'Stunden verändert',
+        WF.guideMitteilungen(land, []) && 'Mitteilungen ohne Freigabe', WF.guideMitteilungen(land, ['K1', 'K2', 'K9', 'K10']) && 'Mitteilungen durch K1/K2/K9/K10', !WF.guideMitteilungen(land, ['K4']) && 'Mitteilungen mit Freigabe fehlen',
+        WF.serverSaetzeZeigen(land) !== (s === 'de') && 'Server-Sätze',
+      ].filter(Boolean);
+      if (fehler.length) falsch.push(`${s}/${land}: ${fehler.join(', ')}`);
+    }
+  }
+  check(`Karte an, Frühwarnung, Wecken, amtliche Warnungen und Pakete aus; Mitteilungen erst mit K4/K5/K7/K8 vom Server (${SPRACHEN.length} Sprachen × ${AUSLAND.length} Länder)`, falsch.length === 0, falsch.slice(0, 5));
+  check('die Antwort selbst bleibt unverändert (fuerLand arbeitet auf einer Kopie)', d.amtlich.length === 3 && d.guide_live_arten.length === 8 && !!d.lage.satz && d.morgen.erwartet === 'ja');
+
+  // --- keine deutschen Sätze des Servers, keine Quellen/Dienste aus DE/AT/CH
+  const DACH_WORT = /GeoSphere|ZAMG|DWD|Deutsche[rn]? Wetterdienst|MeteoSchweiz|MeteoSuisse|MeteoSvizzera/i;
+  const jetzt = Date.parse(d.stand_at) + 5 * 60_000;
+  const tz = 'Europe/Helsinki';
+  const texte = [];
+  for (const s of SPRACHEN.filter((x) => x !== 'de')) {
+    ui(s);
+    const x = HN.fuerLand(d, 'FI');
+    const sp = HN.streifen(x.stunden, 12);
+    const alles = [
+      HN.vorleseSatz(x, jetzt, tz, jetzt), HN.fussZeile(x, jetzt, tz), HN.amtlichHinweis(x, 'FI'), HN.bandKernsatz(sp, tz), ...(x.ereignisse ?? []).map((e) => HN.ereignisZeile(e, jetzt, tz)),
+      ...sp.flatMap((q) => Object.values(HN.stundenTipp(q, tz, x.glaette?.arten))), JSON.stringify({ l: x.lage, g: x.glaette, la: x.lage_art, o: x.je_ort.map((o) => o.grund), q: x.quelle_text }), WG.quellenZeileFuer('FI'),
+    ].filter(Boolean).join(' | ');
+    if (DACH_WORT.test(alles)) texte.push(`${s}: DACH-Quelle: ${alles.match(DACH_WORT)[0]}`);
+    if (/\b(trocken|zeitweise|jetzt|und|Schnee|Schneefall|Frühwarnung|Wetterdaten|Uhr)\b|Glätte/.test(alles)) texte.push(`${s}: Deutsch: ${alles}`);
+    if (!HN.fussZeile(x, jetzt, tz).includes('Open-Meteo.com (CC BY 4.0)') || !WG.quellenZeileFuer('FI').includes('Open-Meteo.com (CC BY 4.0)')) texte.push(`${s}: Quelle fehlt`);
+  }
+  check('13 Sprachen: kein deutscher Satz, kein Dienst aus DE/AT/CH; Quelle Open-Meteo (CC BY 4.0) genannt', texte.length === 0, texte.slice(0, 6));
+  ui('fi');
+  check('ohne Angabe der Quelle: im Ausland Open-Meteo', HN.fuerLand({ ...d, quelle: null, quellen: [], quelle_text: null }, 'FI').quelle === 'open-meteo');
+  ui('de');
+  check('deutsche Oberfläche im Ausland (z. B. Luxemburg): Sätze des Servers bleiben, Quellenzeile nur Open-Meteo',
+    HN.fuerLand(d, 'LU').lage.satz === d.lage.satz && !DACH_WORT.test(WG.quellenZeileFuer('LU')) && WG.quellenZeileFuer('LU').includes('Open-Meteo.com (CC BY 4.0)'));
+
+  // --- Mitteilungen in der Sprache der Oberfläche
+  const mt = (kart, extra = {}) => ({ id: kart, kart, art_name: 'Schnee kommt', titel: 'Ab 22:00 Schnee', text: 'Deutscher Text', kurz: 'Deutscher Text', ms: 1, kritisch: false, ...extra });
+  const mtFalsch = [];
+  for (const s of SPRACHEN.filter((x) => x !== 'de')) {
+    ui(s);
+    for (const k of ['K4', 'K5', 'K7', 'K8']) {
+      const a = MT.mitteilungAnzeige(mt(k), false);
+      if (a.text === 'Deutscher Text' || a.titel === 'Ab 22:00 Schnee' || a.kurz !== a.text || !a.titel || a.titel[0] !== a.titel[0].toUpperCase() || a.art_name !== WG.ART_NAME[k]) mtFalsch.push(`${s}/${k}`);
+      if (MT.mitteilungAnzeige(mt(k, { sprache: s }), false).text !== 'Deutscher Text') mtFalsch.push(`${s}/${k} sprache`);
+      if (MT.mitteilungAnzeige(mt(k, { sprache: 'de' }), false).text === 'Deutscher Text') mtFalsch.push(`${s}/${k} sprache de`);
+    }
+  }
+  ui('de');
+  check('Mitteilungen K4/K5/K7/K8: Name und Satz in der Sprache der Oberfläche; liefert der Server genau diese Sprache, bleibt sein Text', mtFalsch.length === 0, mtFalsch.slice(0, 6));
+
+  // --- neue Texte in allen Sprachen, auch im Übersetzungs-Speicher
+  const NEU = ['wd.HeuteNacht.jetzt', 'wd.HeuteNacht.standOfflineAusland', 'wd.HeuteNacht.schneeEisregenAufsHandyMit', 'wd.HeuteNacht.schneeEisregenAufsHandyPro', 'wd.HeuteNacht.wetterGuideAktivAusland',
+    'wd.heuteNachtDaten.trocken', 'wd.heuteNachtDaten.zeitweise2', 'wd.heuteNachtDaten.caMenge', 'wd.mitteilungenDaten.auslandSchneeKommt', 'wd.mitteilungenDaten.auslandEisregen',
+    'wd.mitteilungenDaten.auslandSchneefallVorbei', 'wd.mitteilungenDaten.auslandUpdate', 'wd.wetterGuide.wetterdatenOpenMeteoAusland'];
+  const DE = K.deutscheTexte();
+  const VERBOTEN = /Frühwarnung|early warning|préalerte|preallerta|garant|rechtssicher|lückenlos/i;
+  const luecken = [];
+  for (const k of NEU) {
+    if (!DE[k]) luecken.push(`de ${k}`);
+    for (const s of SPRACHEN.filter((x) => x !== 'de')) {
+      const v = WB[s][k];
+      const platz = (x) => (String(x).match(/\{\{\w+\}\}/g) ?? []).sort().join();
+      if (!v || platz(v) !== platz(DE[k]) || VERBOTEN.test(v) || DACH_WORT.test(v)) luecken.push(`${s} ${k}: ${v}`);
+      if (s === 'en') continue;
+      const e = JSON.parse(readFileSync(path.join(W, 'tools/i18n/uebersetzt', `${s}.json`), 'utf8'))[k];
+      if (e?.de !== DE[k] || e?.t !== v) luecken.push(`${s} ${k}: nicht im Übersetzungs-Speicher`);
+    }
+  }
+  check(`${NEU.length} neue Texte in 14 Sprachen (Platzhalter gleich, ohne „Frühwarnung“, im Übersetzungs-Speicher)`, luecken.length === 0, luecken.slice(0, 6));
+
+  // --- USA: °F und Zoll (nur amerikanisches Englisch), britisches Englisch metrisch
+  const ortTag = { risk: { risk: true, reason: 'x', min_c: -5, snow_cm: 5.08 }, moment: { temp_c: 0 }, at: Date.parse('2026-12-18T22:00:00Z') };
+  const enUS = globalThis.__dexwareEnUS;
+  globalThis.__dexwareEnUS = US.ueberlagerung(WB.en);
+  ui('en');
+  const u = K.mitRegion('US', () => ({
+    grad: HN.gradText(-5), genau: HN.temperaturGenau(-2.5), schnee: HN.mengeText({ art: 'schnee', schnee: [2.54, 5.08], mm: null }), regen: HN.mengeText({ art: 'regen', schnee: null, mm: 5.08 }),
+    kopf: MD.gradText(-10), ort: JSON.stringify(SW.standortAnzeige(ortTag, false, 'America/New_York', false)), stunde: HN.stundenSpanne(Date.parse('2026-12-18T22:00:00Z'), null, 'America/New_York'),
+    spanne: HN.stundenSpanne(Date.parse('2026-12-18T22:00:00Z'), Date.parse('2026-12-19T00:00:00Z'), 'America/New_York'), nacht: HN.stundenSpanne(Date.parse('2026-12-18T15:00:00Z'), Date.parse('2026-12-18T17:00:00Z'), 'America/New_York'),
+    linie: K.$t('wd.HeuteNacht.t0CLinie'), klasse: K.$t('wd.heuteNachtDaten.ueber10Cm'),
+  }));
+  check('USA: 23°, 27.5 °F, 1–2 in, 0.2 in, 14 °F, 32-°F-Linie, „5pm“, „5–7pm“, „10am–12pm“',
+    u.grad === '23°' && u.genau === '27.5\u00a0°F' && u.schnee === '1–2 in' && u.regen === '0.2 in' && /14\s°F/.test(u.kopf) && /32\s°F/.test(u.ort) && /23\s°F/.test(u.ort) && /2 in/.test(u.ort) && !/°C| cm/.test(u.ort)
+      && u.stunde === '5pm' && u.spanne === '5–7pm' && u.nacht === '10am–12pm' && u.linie.includes('32 °F') && u.klasse === 'over 4 in', u);
+  check('Großbritannien: weiter °C und cm, 24-Stunden-Uhr', K.mitRegion('GB', () => HN.gradText(-5) === '−5°' && HN.temperaturGenau(-2.5) === '−2.5\u00a0°C' && HN.mengeText({ art: 'schnee', schnee: [1, 2], mm: null }) === '1–2 cm' && HN.stundenSpanne(Date.parse('2026-12-18T17:00:00Z'), null, 'Europe/London') === '17'));
+  if (enUS === undefined) delete globalThis.__dexwareEnUS;
+  else globalThis.__dexwareEnUS = enUS;
+  ui('de');
 }
 
 // ---------------------------------------------------------------------------------------------------------------- [Kunden]

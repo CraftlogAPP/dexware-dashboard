@@ -11,6 +11,7 @@
 // Reine Rechnung bis auf ladeTeamStand — getestet in tests/morgen-rueckblick.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { abschnitte, artZeile, kartenKopf, ortsTeile, type HeuteNacht } from './heuteNachtDaten';
+import { tempWert, usMasse } from '../lib/masse.ts';
 import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
@@ -39,8 +40,8 @@ export function datumText(ms: number, tz: string): string {
 /** „−11 °C“ / „0 °C“ (nie „−0“) */
 export function gradText(t: number | null | undefined): string | null {
   if (t == null || !Number.isFinite(t)) return null;
-  const r = Math.round(t);
-  return `${r < 0 ? '−' : ''}${Math.abs(r)} °C`;
+  const r = Math.round(tempWert(t));
+  return `${r < 0 ? '−' : ''}${Math.abs(r)} ${usMasse() ? '°F' : '°C'}`;
 }
 
 export interface KopfLage {

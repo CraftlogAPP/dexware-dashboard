@@ -3206,6 +3206,10 @@
   "de": "Glättegefahr je Stunde",
   "t": "Síkosságveszély óránként"
  },
+ "wd.HeuteNacht.jetzt": {
+  "de": "jetzt",
+  "t": "most"
+ },
  "wd.HeuteNacht.mehrAnzeigen": {
   "de": "Mehr anzeigen",
   "t": "Több megjelenítése"
@@ -3227,6 +3231,18 @@
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": {
   "de": " ohne Standort – nicht überwacht ›",
   "t": " helyadat nélkül – nincs figyelve ›"
+ },
+ "wd.HeuteNacht.schneeEisregenAufsHandyMit": {
+  "de": "Mitteilungen bei Schnee und Eisregen aufs Handy: mit Pro ›",
+  "t": "Értesítések hó és ónos eső esetén a telefonra: Pro-val ›"
+ },
+ "wd.HeuteNacht.schneeEisregenAufsHandyPro": {
+  "de": "Mitteilungen bei Schnee und Eisregen aufs Handy: Pro schließt der Inhaber ab.",
+  "t": "Értesítések hó és ónos eső esetén a telefonra: a Pro-ra a tulajdonos fizet elő."
+ },
+ "wd.HeuteNacht.standOfflineAusland": {
+  "de": "Stand {{standText}}, offline – ohne Verbindung keine aktuelle Vorhersage.",
+  "t": "Állapot: {{standText}}, offline – kapcsolat nélkül nincs friss előrejelzés."
  },
  "wd.HeuteNacht.standOfflineOhneVerbindung": {
   "de": "Stand {{standText}}, offline – ohne Verbindung keine aktuelle Prognose für {{weck}}.",
@@ -3275,6 +3291,10 @@
  "wd.HeuteNacht.wetterGuideAktivAuf": {
   "de": "Wetter-Guide aktiv auf {{aktiv}} von {{gesamt}} Handys ›",
   "t": "Időjárás-figyelés aktív {{aktiv}}/{{gesamt}} telefonon ›"
+ },
+ "wd.HeuteNacht.wetterGuideAktivAusland": {
+  "de": "Wetter-Guide aktiv auf {{aktiv}} von {{gesamt}} Handys",
+  "t": "Időjárás-figyelés aktív {{aktiv}}/{{gesamt}} telefonon"
  },
  "wd.KeinEinsatzKnopf.eineEinschaetzungOhneBesuch": {
   "de": ". Eine Einschätzung, ohne Besuch vor Ort.",
@@ -5744,6 +5764,10 @@
   "de": "bis mindestens {{ende}}",
   "t": "legalább {{ende}} óráig"
  },
+ "wd.heuteNachtDaten.caMenge": {
+  "de": "ca. {{menge}}",
+  "t": "kb. {{menge}}"
+ },
  "wd.heuteNachtDaten.datenquellenGeosphereAustriaUnd": {
   "de": "Datenquellen: GeoSphere Austria und Open-Meteo.com",
   "t": "Adatforrások: GeoSphere Austria és Open-Meteo.com"
@@ -5840,6 +5864,10 @@
   "de": "Tiefste Temperatur {{w}}{{abs}} Grad.",
   "t": "Legalacsonyabb hőmérséklet: {{w}}{{abs}} fok."
  },
+ "wd.heuteNachtDaten.trocken": {
+  "de": "trocken",
+  "t": "száraz"
+ },
  "wd.heuteNachtDaten.ueber10Cm": {
   "de": "über 10 cm",
   "t": "10 cm felett"
@@ -5875,6 +5903,10 @@
  "wd.heuteNachtDaten.zeitweise": {
   "de": "Zeitweise {{klein}}",
   "t": "Időnként {{klein}}"
+ },
+ "wd.heuteNachtDaten.zeitweise2": {
+  "de": "zeitweise ",
+  "t": "időnként "
  },
  "wd.importObjects.adresseFehlt": {
   "de": "Adresse fehlt",
@@ -6219,6 +6251,22 @@
  "wd.labels.windKmH": {
   "de": "Wind {{fmtNum}} km/h",
   "t": "Szél {{fmtNum}} km/h"
+ },
+ "wd.mitteilungenDaten.auslandEisregen": {
+  "de": "Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.",
+  "t": "Az ingatlanjaidnál ónos esőt jeleznek előre – síkosság veszélye. Bővebben a „Ma éjjel” kártyán."
+ },
+ "wd.mitteilungenDaten.auslandSchneeKommt": {
+  "de": "Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.",
+  "t": "Az ingatlanjaidnál havat jeleznek előre. Bővebben a „Ma éjjel” kártyán."
+ },
+ "wd.mitteilungenDaten.auslandSchneefallVorbei": {
+  "de": "Der Schneefall bei deinen Objekten ist laut Vorhersage vorbei.",
+  "t": "Az előrejelzés szerint az ingatlanjaidnál véget ért a havazás."
+ },
+ "wd.mitteilungenDaten.auslandUpdate": {
+  "de": "Die Schnee-Vorhersage für deine Objekte hat sich geändert. Mehr auf der Karte „Heute Nacht“.",
+  "t": "Az ingatlanjaidra vonatkozó hó-előrejelzés megváltozott. Bővebben a „Ma éjjel” kártyán."
  },
  "wd.mitteilungenDaten.derSchneeWeckerErsetzt": {
   "de": "Der Schnee-Wecker ersetzt keinen eigenen Wecker.",
@@ -10200,6 +10248,10 @@
  "wd.wetterGuide.wetterHinweiseAufIhrem": {
   "de": "Wetter-Hinweise auf Ihrem Gerät schalten Sie in der App unter Einstellungen → Mitteilungen einstellen selbst ein oder aus.",
   "t": "A készülékén megjelenő időjárási jelzéseket az appban, a Beállítások → Értesítési beállítások alatt Ön kapcsolhatja be vagy ki."
+ },
+ "wd.wetterGuide.wetterdatenOpenMeteoAusland": {
+  "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0), ausgewertet von WinterDex; Open-Meteo ist daran nicht beteiligt.",
+  "t": "Időjárás: Open-Meteo.com (CC BY 4.0), a WinterDex feldolgozásában; az Open-Meteo ebben nem vesz részt."
  },
  "wd.wetterGuide.wetterdatenOpenMeteoCom": {
   "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)",

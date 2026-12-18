@@ -112,8 +112,8 @@ export const STREU_US = {
 /** Maße der USA (Update 2, U7 — wie die App und die Kunden-Seite): je Schlüssel [britisches Stück, amerikanisches Stück], jedes
  *  genau einmal im britischen Text. Den Wert rechnet der Code um (src/lib/masse.ts, nur wenn usMasse() — also genau dann,
  *  wenn diese Überlagerung gilt). Feste Zahlen im Text sind umgerechnet (35 m = 115 ft, 100 m = 328 ft, 25 m = 82 ft …).
- *  Nicht hier: die Wetter-Seiten (Heute Nacht, Morgen, Standort-Wetter, Wetter-Beleg, Wetter der Schadenfall-Akte) — Wetter
- *  gibt es nur in DE/AT/CH, sie bleiben metrisch. */
+ *  Heute Nacht, Morgen und Standort-Wetter gibt es seit 18.12.2026 auch in den USA (Vorhersage) — in °F und Zoll. Nicht hier:
+ *  Wetter-Beleg und Wetter der Schadenfall-Akte (nur DE/AT/CH), sie bleiben metrisch. */
 export const MASSE_US = {
   'wd.aussendienst.StreckeFahren.gpsGutM': [['{{acc}} m', '{{acc}} ft']],
   'wd.aussendienst.StreckeFahren.gpsSchwachMUngenaue': [['{{acc}} m', '{{acc}} ft']],
@@ -155,6 +155,13 @@ export const MASSE_US = {
   'wd.pages.OperationDetail.tagestiefC': [['{{fmtNum}} °C', '{{fmtNum}} °F']],
   'wd.pages.OperationDetail.heuteGesamtCm': [['{{fmtNum}} cm', '{{fmtNum}} in']],
   'wd.pages.OperationDetail.heuteGesamtMm': [['{{fmtNum}} mm', '{{fmtNum}} in']],
+  // Wetter im Ausland (18.12.2026): Werte rechnen heuteNachtDaten.ts und standortWetterDaten.ts um
+  'wd.HeuteNacht.t0C': [['0 °C', '32 °F']],
+  'wd.HeuteNacht.ueber0C': [['0 °C', '32 °F']],
+  'wd.HeuteNacht.t0CLinie': [['0 °C', '32 °F']],
+  'wd.HeuteNacht.werteLuft2M': [['2 m', '6.5 ft']],
+  'wd.heuteNachtDaten.ueber10Cm': [['10 cm', '4 in']],
+  'wd.standortWetterDaten.neuschneeCaCm': [['{{cmText}} cm', '{{cmText}} in']],
   // Streumengen (Update 2, lb/gal): Wert rechnet src/winterdex/streuUS.ts bzw. streumenge.ts um (gespeichert metrisch)
   'wd.streumenge.angabeJeMNicht': [['per m²', 'per 1000 ft²'], ['{{w}} g/m²', '{{w}} lb/1000 ft²']],
   'wd.exportLists.blattStreumittelMengenJe': [['(kg, liters; t and g converted to kg)', '(lb, gal)'], ['Amounts per m² (g/m²)', 'Amounts per area (lb/1000 ft²)']],

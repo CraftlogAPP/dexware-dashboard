@@ -3306,6 +3306,10 @@
   "de": "Glättegefahr je Stunde",
   "t": "Ryzyko śliskości co godzinę"
  },
+ "wd.HeuteNacht.jetzt": {
+  "de": "jetzt",
+  "t": "teraz"
+ },
  "wd.HeuteNacht.mehrAnzeigen": {
   "de": "Mehr anzeigen",
   "t": "Pokaż więcej"
@@ -3330,6 +3334,18 @@
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": {
   "de": " ohne Standort – nicht überwacht ›",
   "t": " bez lokalizacji – bez monitorowania ›"
+ },
+ "wd.HeuteNacht.schneeEisregenAufsHandyMit": {
+  "de": "Mitteilungen bei Schnee und Eisregen aufs Handy: mit Pro ›",
+  "t": "Powiadomienia o śniegu i marznącym deszczu na telefon: z Pro ›"
+ },
+ "wd.HeuteNacht.schneeEisregenAufsHandyPro": {
+  "de": "Mitteilungen bei Schnee und Eisregen aufs Handy: Pro schließt der Inhaber ab.",
+  "t": "Powiadomienia o śniegu i marznącym deszczu na telefon: Pro wykupuje właściciel."
+ },
+ "wd.HeuteNacht.standOfflineAusland": {
+  "de": "Stand {{standText}}, offline – ohne Verbindung keine aktuelle Vorhersage.",
+  "t": "Stan: {{standText}}, offline – bez połączenia brak aktualnej prognozy."
  },
  "wd.HeuteNacht.standOfflineOhneVerbindung": {
   "de": "Stand {{standText}}, offline – ohne Verbindung keine aktuelle Prognose für {{weck}}.",
@@ -3378,6 +3394,10 @@
  "wd.HeuteNacht.wetterGuideAktivAuf": {
   "de": "Wetter-Guide aktiv auf {{aktiv}} von {{gesamt}} Handys ›",
   "t": "Przewodnik pogodowy aktywny na {{aktiv}} z {{gesamt}} telefonów ›"
+ },
+ "wd.HeuteNacht.wetterGuideAktivAusland": {
+  "de": "Wetter-Guide aktiv auf {{aktiv}} von {{gesamt}} Handys",
+  "t": "Przewodnik pogodowy aktywny na {{aktiv}} z {{gesamt}} telefonów"
  },
  "wd.KeinEinsatzKnopf.eineEinschaetzungOhneBesuch": {
   "de": ". Eine Einschätzung, ohne Besuch vor Ort.",
@@ -6016,6 +6036,10 @@
   "de": "bis mindestens {{ende}}",
   "t": "do co najmniej {{ende}}"
  },
+ "wd.heuteNachtDaten.caMenge": {
+  "de": "ca. {{menge}}",
+  "t": "ok. {{menge}}"
+ },
  "wd.heuteNachtDaten.datenquellenGeosphereAustriaUnd": {
   "de": "Datenquellen: GeoSphere Austria und Open-Meteo.com",
   "t": "Źródła danych: GeoSphere Austria i Open-Meteo.com"
@@ -6125,6 +6149,10 @@
   "de": "Tiefste Temperatur {{w}}{{abs}} Grad.",
   "t": "Najniższa temperatura: {{w}}{{abs}} °C."
  },
+ "wd.heuteNachtDaten.trocken": {
+  "de": "trocken",
+  "t": "sucho"
+ },
  "wd.heuteNachtDaten.ueber10Cm": {
   "de": "über 10 cm",
   "t": "ponad 10 cm"
@@ -6160,6 +6188,10 @@
  "wd.heuteNachtDaten.zeitweise": {
   "de": "Zeitweise {{klein}}",
   "t": "Okresowo {{klein}}"
+ },
+ "wd.heuteNachtDaten.zeitweise2": {
+  "de": "zeitweise ",
+  "t": "okresowo "
  },
  "wd.importObjects.adresseFehlt": {
   "de": "Adresse fehlt",
@@ -6512,6 +6544,22 @@
  "wd.labels.windKmH": {
   "de": "Wind {{fmtNum}} km/h",
   "t": "Wiatr {{fmtNum}} km/h"
+ },
+ "wd.mitteilungenDaten.auslandEisregen": {
+  "de": "Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.",
+  "t": "Przy twoich obiektach prognozowany jest marznący deszcz – ryzyko gołoledzi. Więcej na karcie „Dziś w nocy”."
+ },
+ "wd.mitteilungenDaten.auslandSchneeKommt": {
+  "de": "Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.",
+  "t": "Przy twoich obiektach prognozowany jest śnieg. Więcej na karcie „Dziś w nocy”."
+ },
+ "wd.mitteilungenDaten.auslandSchneefallVorbei": {
+  "de": "Der Schneefall bei deinen Objekten ist laut Vorhersage vorbei.",
+  "t": "Według prognozy opady śniegu przy twoich obiektach się skończyły."
+ },
+ "wd.mitteilungenDaten.auslandUpdate": {
+  "de": "Die Schnee-Vorhersage für deine Objekte hat sich geändert. Mehr auf der Karte „Heute Nacht“.",
+  "t": "Prognoza śniegu dla twoich obiektów się zmieniła. Więcej na karcie „Dziś w nocy”."
  },
  "wd.mitteilungenDaten.derSchneeWeckerErsetzt": {
   "de": "Der Schnee-Wecker ersetzt keinen eigenen Wecker.",
@@ -10726,6 +10774,10 @@
  "wd.wetterGuide.wetterHinweiseAufIhrem": {
   "de": "Wetter-Hinweise auf Ihrem Gerät schalten Sie in der App unter Einstellungen → Mitteilungen einstellen selbst ein oder aus.",
   "t": "Wskazówki pogodowe na swoim urządzeniu każdy włącza lub wyłącza sam w aplikacji w Ustawienia → Ustaw powiadomienia."
+ },
+ "wd.wetterGuide.wetterdatenOpenMeteoAusland": {
+  "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0), ausgewertet von WinterDex; Open-Meteo ist daran nicht beteiligt.",
+  "t": "Dane pogodowe: Open-Meteo.com (CC BY 4.0), opracowane przez WinterDex; Open-Meteo nie uczestniczy w tym."
  },
  "wd.wetterGuide.wetterdatenOpenMeteoCom": {
   "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)",

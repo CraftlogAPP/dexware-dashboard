@@ -704,8 +704,10 @@ console.log('\n[9] Team-Karte Wetter-Guide');
     'Datenquellen: GeoSphere Austria · Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.';
   check('Quellen AT/CH/unbekannt/ohne Land: genau die bisherige Liste und Zeile (Zeichen für Zeichen)',
     WG.QUELLEN[0] === QUELLE_GS_BISHER && WG.QUELLEN_ZEILE === ZEILE_BISHER &&
-      ['AT', 'CH', 'IT', 'de', '', null, undefined].every((l) => WG.quellenFuer(l) === WG.QUELLEN && WG.quellenZeileFuer(l) === ZEILE_BISHER),
-    ['AT', 'CH', 'IT', 'de', '', null, undefined].filter((l) => WG.quellenFuer(l) !== WG.QUELLEN || WG.quellenZeileFuer(l) !== ZEILE_BISHER));
+      ['AT', 'CH', 'de', '', null, undefined].every((l) => WG.quellenFuer(l) === WG.QUELLEN && WG.quellenZeileFuer(l) === ZEILE_BISHER),
+    ['AT', 'CH', 'de', '', null, undefined].filter((l) => WG.quellenFuer(l) !== WG.QUELLEN || WG.quellenZeileFuer(l) !== ZEILE_BISHER));
+  check('Quellenzeile im Ausland (18.12.2026): nur Open-Meteo (CC BY 4.0), kein Dienst aus DE/AT/CH',
+    ['IT', 'FI', 'US', 'LI'].every((l) => WG.quellenZeileFuer(l) === 'Wetterdaten: Open-Meteo.com (CC BY 4.0), ausgewertet von WinterDex; Open-Meteo ist daran nicht beteiligt.'));
   const qDe = WG.quellenFuer('DE');
   check('Quellen DE: Deutscher Wetterdienst zuerst, dann Gemeindegrenzen (beide wortgleich wie bisher/Impressum)',
     qDe.length === 6 && qDe[0] === WG.QUELLEN[1] && qDe[0].startsWith('Datenbasis: Deutscher Wetterdienst') && qDe[1] === WG.QUELLEN[2], qDe);
@@ -787,7 +789,7 @@ console.log('\n[10] Quelltext-Wächter');
   check('Karte: Ereignisse nur, wenn der Server sie schickt (Pro)', /d\.ereignisse && d\.ereignisse\.length > 0/.test(karte));
   // Wetter ohne Objekt (11.12.2026): wo die Karte nicht sichtbar ist, höchstens das Wetter am Standort (tests/standort-wetter)
   check('Karte: Sichtbarkeit nur über hnSichtbar (karte_live vom Server)',
-    /if \(!hnSichtbar\(d, jetzt, tz, darf, offline \?\? jetzt\)\)\s*(\/\/[^\n]*\n\s*)?return standortErsatz\(d, jetzt, tz, darf\) \? <StandortWetterKarte tz=\{tz\} \/> : null;/.test(karte));
+    /if \(!hnSichtbar\(d, jetzt, tz, darf, offline \?\? jetzt\)\)\s*(\/\/[^\n]*\n\s*)?return standortErsatz\(d, jetzt, tz, darf\) \? <StandortWetterKarte tz=\{tz\} land=\{land\} \/> : null;/.test(karte));
   // Ausnahme (Mitteilungen 26.11., Vertrag v2): „Zur Karte“ aus der Box einer Mitteilung öffnet die Karte immer
   check('Karte: Ampel, Aufklappen und Morgen-Satz aus EINER Rechnung (kartenKopf) — kein eigenes ampel_gesamt im Kopf; aufgeklappt sonst nur über „Zur Karte“',
     /const \{ m, amp, gefahr, kopf \} = kartenKopf\(d, jetzt, tz, offlineSeit \?\? jetzt\);/.test(karte) && /const auf = offen \?\? \(aufklappen \? true : gefahr && !eingeklappt\);/.test(karte) && !/ampelAnzeige\(d\.ampel_gesamt/.test(karte));

@@ -417,8 +417,8 @@ console.log('\n[11] Hinweis „Neu: Heute Nacht und Mitteilungen“ (Bestand, nu
   const ov = lies('src/winterdex/pages/Overview.tsx');
   const ad = lies('src/winterdex/aussendienst/Aussendienst.tsx');
   const hnSrc = lies('src/winterdex/HeuteNacht.tsx');
-  check('Hinweis „Neu“ nur mit Glocke (Server-Nachtrag da) und Konto; Merker schon beim Zeigen (EINMAL)',
-    /if \(stand === null && st\?\.da && uid\) setStand\(neuHinweisFaellig\(uid, angelegt, Date\.now\(\)\) \? 'offen' : 'zu'\);/.test(center) && /if \(stand === 'offen'\) neuHinweisMerken\(uid\);/.test(center));
+  check('Hinweis „Neu“ nur mit Glocke (Server-Nachtrag da) und Konto; Merker schon beim Zeigen (EINMAL); nur wo es die Glätte-Frühwarnung gibt (DE/AT/CH)',
+    /if \(stand === null && st\?\.da && uid && warnung\) setStand\(neuHinweisFaellig\(uid, angelegt, Date\.now\(\)\) \? 'offen' : 'zu'\);/.test(center) && /if \(stand === 'offen'\) neuHinweisMerken\(uid\);/.test(center));
   check('Hinweis „Neu“ steht auf der Übersicht und im Außendienst (Objektliste) direkt über der Karte „Heute Nacht“ — nur wenn die Karte zu sehen ist',
     /davor=\{\(d\) => <NeuHinweis wecker=\{weckerFrei\(d\.guide_live_arten\)\} \/>\}/.test(ov) && /<>\s*\{davor\?\.\(d\)\}\s*<HeuteNachtKarte/.test(hnSrc) &&
       /davor=\{\(d\) => <NeuHinweis wecker=\{weckerFrei\(d\.guide_live_arten\)\} ort="aussendienst" \/>\}/.test(ad));
@@ -456,8 +456,8 @@ console.log('\n[12] Texte (G): Begriffe, Wecker-Hinweis, keine Versprechen');
   check('Free-Text ohne Kauf-Druck (kein „jetzt“, kein Preis)', !/jetzt|€|kaufen/i.test(MT.LEER_FREE + MT.PRO_HINWEIS));
   // Go-Live vc47 (V1): die Mitteilungen des Schnee-Weckers beruhen in Deutschland auf DWD-Daten, in der Westschweiz auf
   // Messwerten von MeteoSchweiz → Namensnennung (CC BY 4.0) unter der Liste, wortgleich mit dem Impressum
-  check('Seite „Alle Mitteilungen“ zeigt die Quellenzeile unter dem Einstell-Hinweis (nur Betriebe in DE/AT/CH)',
-    /<p className="muted small">\{EINSTELLEN_HINWEIS\}<\/p>\s*\{wetter && <p className="muted small">\{quellenZeileFuer\(land\)\}<\/p>\}/.test(lies('src/winterdex/pages/Mitteilungen.tsx')));
+  check('Seite „Alle Mitteilungen“ zeigt die Quellenzeile unter dem Einstell-Hinweis (DE/AT/CH immer, Ausland sobald Mitteilungen da sind)',
+    /<p className="muted small">\{EINSTELLEN_HINWEIS\}<\/p>\s*\{\(wetter \|\| \(faehig\.wetterGuide && st\.liste\.length > 0\)\) && <p className="muted small">\{quellenZeileFuer\(land\)\}<\/p>\}/.test(lies('src/winterdex/pages/Mitteilungen.tsx')));
   // 16.12.2026: je Land des Betriebs — in Deutschland der Deutsche Wetterdienst zuerst, sonst die Zeile wie bisher
   check('… Land aus dem Betrieb (org.land); DE → DWD zuerst, AT/CH/ohne Land → QUELLEN_ZEILE unverändert',
     /const land = useOrgOptional\(\)\?\.data\?\.org\.land \?\? null;/.test(lies('src/winterdex/pages/Mitteilungen.tsx')) &&

@@ -67,6 +67,7 @@ import {
   istJetzt,
   kartenKopf,
   ladeHeuteNachtGeteilt,
+  ladungFuerLand,
   kontrollStand,
   kontrollZeile,
   lageArtZeile,
@@ -78,6 +79,7 @@ import {
   morgenHandyHinweis,
   spalteNachts,
   standText,
+  stundenSpanne,
   streifen,
   streifenLeer,
   streuVorschlag,
@@ -87,7 +89,6 @@ import {
   szeneLaeuft,
   temperaturKurve,
   tiefsterPunkt,
-  uhrzeit,
   umfangErklaerung,
   verlauf,
   vorleseSatz,
@@ -120,7 +121,7 @@ import {
   STANDORT_VERWEIGERT,
   type StandortWetterStand,
 } from './standortWetterDaten';
-import { faehigFuer } from './wetterFaehig';
+import { faehigFuer, guideImAusland, guideMitteilungen, serverSaetzeZeigen } from './wetterFaehig';
 import { $t, $tj, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
@@ -133,8 +134,9 @@ export interface HnLinks {
 }
 
 /**
- * Karte „Heute Nacht“ (Wetter-Guide) nur für Betriebe mit Wetter-Funktionen (DE/AT/CH; wetterFaehig.ts, wie die App
- * lib/heuteNacht.ts) — außerhalb kein Abruf und keine Karte, auch kein Hinweis „Neu“ davor.
+ * Karte „Heute Nacht“ (Wetter-Guide) nur, wo es den Wetter-Guide gibt (wetterFaehig.ts, wie die App lib/heuteNacht.ts): DE/AT/CH
+ * wie bisher, seit 18.12.2026 auch in den übrigen Ländern der App als Vorhersage (Daten über ladungFuerLand bereinigt: ohne
+ * Frühwarnung und amtliche Warnungen). Sonst kein Abruf und keine Karte, auch kein Hinweis „Neu“ davor.
  */
 export function HeuteNacht(p: Parameters<typeof HeuteNachtLaden>[0]) {
   if (!faehigFuer(p.land).wetterGuide) return null;
@@ -173,11 +175,12 @@ function HeuteNachtLaden({
   const state = useAsync(() => ladeHeuteNachtGeteilt(client, orgId), [client, orgId]);
   // alle 10 Minuten still neu (der Wetter-Lauf rechnet alle 15 Minuten) und beim Zurückkehren in den Tab
   useLiveRefresh([state.refresh], 10 * 60_000);
-  const ladung = state.data;
+  const ladung = state.data ? ladungFuerLand(state.data, land) : state.data;
   const darf = rolle === 'owner' || rolle === 'admin';
   const d = ladung?.art === 'ok' ? ladung.d : ladung?.art === 'fehler' ? (ladung.alt?.d ?? null) : null;
   // Geräte-Zeile nur für Inhaber/Verwalter eines Pro-Betriebs (Server prüft Rolle und Pro selbst)
-  const mitGeraeten = !!d && d.karte_live && d.morgen.pro && darf;
+  // — im Ausland erst, wenn der Server dort Guide-Mitteilungen freigibt
+  const mitGeraeten = !!d && d.karte_live && d.morgen.pro && darf && guideMitteilungen(land, d.guide_live_arten);
   const geraete = useAsync(async () => (mitGeraeten ? ladeGeraete(client, orgId) : null), [client, orgId, mitGeraeten]);
   // Streumittel des Betriebs (Team-Einstellung „Streumittel ausblenden“) für den Vorschlag unter dem Streumittel-Hinweis
   const streumittelAus = useStreumittelAus();
@@ -191,7 +194,7 @@ function HeuteNachtLaden({
   const offline = ladung.art === 'fehler' && ladung.alt ? ladung.alt.abgerufen : null;
   if (!hnSichtbar(d, jetzt, tz, darf, offline ?? jetzt))
     // Wetter ohne Objekt (Alex 11.12.2026): kennt der Server noch keinen Ort, das Wetter am Standort dieses Geräts statt nichts
-    return standortErsatz(d, jetzt, tz, darf) ? <StandortWetterKarte tz={tz} /> : null;
+    return standortErsatz(d, jetzt, tz, darf) ? <StandortWetterKarte tz={tz} land={land} /> : null;
   return (
     <>
       {davor?.(d)}
@@ -270,7 +273,7 @@ $modulText(() => (OHNE_EINSCHAETZUNG = $OHNE_EINSCHAETZUNG()));
  * Fragt die Ortung nur nach Klick; mit schon erteilter Erlaubnis lädt sie selbst (beim Öffnen, alle 10 Min. und beim
  * Zurückkehren in den Tab; Ergebnis 30 Min. gemerkt). Ohne Wetter-Dienst (Beispieldaten): nichts.
  */
-function StandortWetterKarte({ tz }: { tz: string }) {
+function StandortWetterKarte({ tz, land }: { tz: string; land: string | null | undefined }) {
   const cfg = useAppAuthOptional()?.app.backend;
   const [stand, setStand] = useState<StandortWetterStand | null>(null);
   const [laeuft, setLaeuft] = useState(false);
@@ -294,7 +297,7 @@ function StandortWetterKarte({ tz }: { tz: string }) {
   useLiveRefresh([still], 10 * 60_000);
   if (!stand || stand.art === 'aus') return null;
   if (stand.art === 'daten') {
-    const a = standortAnzeige(stand.d, stand.alt, tz);
+    const a = standortAnzeige(stand.d, stand.alt, tz, serverSaetzeZeigen(land));
     const amp = ampelAnzeige(a.ampel);
     return (
       <section id={KARTE_ANKER} className={`card hn ${amp.klasse}`} aria-label={`${STANDORT_TITEL}: ${a.wort}`}>
@@ -576,12 +579,11 @@ function Spalten({ spalten, stunden, tz, art, jetzt, kern, glaette, unguenstig }
         <div className="hn-streifen" style={raster}>
           {spalten.map((s, i) => {
             const I = spaltenSymbol(s, tz);
-            const von = uhrzeit(s.von, tz).slice(0, 2);
-            const bis = s.dauer === 2 ? uhrzeit(s.von + 2 * 3_600_000, tz).slice(0, 2) : null;
+            const stunde = stundenSpanne(s.von, s.dauer === 2 ? s.von + 2 * 3_600_000 : null, tz);
             const erste = i === 0 && istJetzt(s, jetzt);
             return (
               <div key={s.von} className={`hn-sp${erste ? ' hn-jetzt' : ''}`}>
-                <span className="hn-uhr">{erste ? 'jetzt' : bis ? `${von}–${bis}` : von}</span>
+                <span className="hn-uhr">{erste ? $t('wd.HeuteNacht.jetzt') : stunde}</span>
                 {!trocken && <span className={`hn-sym${s.art === 'gefrierend' ? ' hn-eis' : s.art === 'trocken' ? ' hn-ruhig' : ''}`}>{I ? <I className="i" /> : '?'}</span>}
                 {menge && <Menge text={mengeText(s)} eis={s.art === 'gefrierend'} />}
                 <span className={`hn-t${frost(s.t) ? ' hn-frost' : ''}`}>{gradText(s.t)}</span>
@@ -916,9 +918,13 @@ export function HeuteNachtKarte({
       {offlineSeit !== null && (
         <p className="hn-zustand" role="status">
           <WifiOff className="i" aria-hidden />
-          <span>
-            {$tj('wd.HeuteNacht.standOfflineOhneVerbindung', { standText: standText(offlineSeit, jetzt, tz), weck })}
-          </span>
+          {guideImAusland(land) ? (
+            <span>{$tj('wd.HeuteNacht.standOfflineAusland', { standText: standText(offlineSeit, jetzt, tz) })}</span>
+          ) : (
+            <span>
+              {$tj('wd.HeuteNacht.standOfflineOhneVerbindung', { standText: standText(offlineSeit, jetzt, tz), weck })}
+            </span>
+          )}
         </p>
       )}
 
@@ -1021,7 +1027,7 @@ export function HeuteNachtKarte({
                   <Link to={links.mitteilungen}>{$t('wd.HeuteNacht.alleMitteilungen')}</Link>
                 </Info>
               )}
-              {auf && <GeraeteZeile d={d} darf={darf} rolle={rolle} geraete={geraete} links={links} />}
+              {auf && <GeraeteZeile d={d} land={land} darf={darf} rolle={rolle} geraete={geraete} links={links} />}
           </ul>
           {/* Wetter-Detail (aufgeklappt): Verlauf in Zeiträumen mit Werten, Erklärung des Umfangs, Streumittel, Grenze */}
           {auf && vl.length > 0 && (
@@ -1079,8 +1085,25 @@ export function HeuteNachtKarte({
 }
 
 /** Pro/Geräte (5.3, Paywall 2a): Free-Inhaber → „mit Pro ›“, Free andere → „Pro schließt der Inhaber ab.“, Pro-Inhaber/
- * Verwalter → „Wetter-Guide aktiv auf X von Y Handys ›“. Der Browser selbst ist kein Gerät für Mitteilungen. */
-function GeraeteZeile({ d, darf, rolle, geraete, links }: { d: HnDaten; darf: boolean; rolle: string | null | undefined; geraete: GuideGeraete | null; links: HnLinks }) {
+ * Verwalter → „Wetter-Guide aktiv auf X von Y Handys ›“. Der Browser selbst ist kein Gerät für Mitteilungen.
+ * Im Ausland (18.12.2026): erst, wenn der Server dort Guide-Mitteilungen freigibt (guide_live_arten), und dann „bei Schnee und
+ * Eisregen“ statt „Frühwarnung“; die Geräte-Zeile ohne Verweis (die Team-Seite zeigt dort keine Handys). */
+function GeraeteZeile({ d, land, darf, rolle, geraete, links }: { d: HnDaten; land: string | null | undefined; darf: boolean; rolle: string | null | undefined; geraete: GuideGeraete | null; links: HnLinks }) {
+  if (guideImAusland(land)) {
+    if (!guideMitteilungen(land, d.guide_live_arten)) return null;
+    if (!d.morgen.pro)
+      return (
+        <Info icon={Bell}>
+          {rolle === 'owner' ? <Link to={links.abo}>{$t('wd.HeuteNacht.schneeEisregenAufsHandyMit')}</Link> : <span className="muted">{$t('wd.HeuteNacht.schneeEisregenAufsHandyPro')}</span>}
+        </Info>
+      );
+    if (!darf || !geraete || geraete.gesamt === 0) return null;
+    return (
+      <Info icon={Smartphone} ton={geraete.aktiv === 0 ? 'warn' : null}>
+        {$tj('wd.HeuteNacht.wetterGuideAktivAusland', { aktiv: geraete.aktiv, gesamt: geraete.gesamt })}
+      </Info>
+    );
+  }
   if (!d.morgen.pro) {
     if (rolle === 'owner')
       return (

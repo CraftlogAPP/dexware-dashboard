@@ -61,8 +61,8 @@ const BLEIBT = {
   'wd.wetterBeleg.wetterangabenSindAnalyseBzw': 'neutral: „Zeiten und Fristen ergeben sich aus den örtlichen Vorschriften“ — keine eigene Pflicht',
   'wd.wetterDemo.wetterangabenSindAnalyseUnd': 'Beispiel des Wetter-Belegs (Österreich)',
   'wd.wetterDemo.wetterangabenSindAnalyseBzw': 'Beispiel des Wetter-Belegs, neutral („örtliche Vorschriften“)',
-  'wd.wetterGuide.derWetterGuideIst': 'Haftungshinweis Wetter-Guide (Räum- und Streupflicht) — Wetter-Guide nur DE/AT/CH (wetterFaehig)',
-  'wd.wetterGuide.objektZBEnde': 'Zweck-Angabe Wetter-Guide (Nachweis der Räum- und Streupflicht) — Wetter-Guide nur DE/AT/CH',
+  'wd.wetterGuide.derWetterGuideIst': 'Haftungshinweis der Karte „Glätte-Frühwarnung“ (Räum- und Streupflicht) — nur DE/AT/CH (TeamPage, wetterFaehig glaetteWeckung)',
+  'wd.wetterGuide.objektZBEnde': 'Zweck-Angabe der Karte „Glätte-Frühwarnung“ (Nachweis der Räum- und Streupflicht) — nur DE/AT/CH',
   'rahmen.lib.webOnboarding.dieTrbs21211': 'Prüf-Apps (Dexware-Rahmen), deutsche Rechtsgrundlagen, nur DE',
   'rahmen.lib.webOnboarding.dieDinEn131': 'Prüf-Apps (Dexware-Rahmen), deutsche Rechtsgrundlagen, nur DE',
 };

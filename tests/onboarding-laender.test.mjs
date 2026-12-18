@@ -87,7 +87,7 @@ check('Namen wie bisher: Deutschland, Österreich, Schweiz (LAND_LABELS)',
   check('DE/AT/CH/LI: nach dem Anlegen keine Zusatz-Anfrage (Berichtssprache/Zone) — in allen 14 Oberflächen', ohne.length === 0, ohne);
 }
 ui('de');
-check('DE/AT/CH behalten den Schritt „Wetter-Guide & Mitteilungen“ (faehigFuer)', DACH.every((l) => faehigFuer(l).wetterGuide));
+check('DE/AT/CH behalten den Schritt „Wetter-Guide & Mitteilungen“ (faehigFuer)', DACH.every((l) => faehigFuer(l).glaetteWeckung));
 
 console.log('\n[Liste] wie die App (Länder-Tabelle, DE/AT/CH zuerst, dann nach Namen)');
 {
@@ -194,14 +194,14 @@ console.log('\n[Schritt] Onboarding im Quelltext');
       i('if (e) throw new Error(e.message);\n      await nachDemAnlegen(client, neu, gewaehlt);') > i('create_org_with_owner') &&
       i("client.rpc('redeem_referral'") > i('await nachDemAnlegen('));
   check('ohne Wetter-Dienste: OhneWetterSchritt VOR dem Schritt „Wetter-Guide & Mitteilungen“ (nur nach dem Anlegen)',
-    code.includes("if (fertig === 'inhaber' && !faehigFuer(gewaehlt).wetterGuide) return <OhneWetterSchritt refNote={refNote} onWeiter={org.reload} />;\n  if (fertig) return <WetterGuideSchritt") );
+    code.includes("if (fertig === 'inhaber' && !faehigFuer(gewaehlt).glaetteWeckung) return <OhneWetterSchritt refNote={refNote} onWeiter={org.reload} />;\n  if (fertig) return <WetterGuideSchritt") );
   check('Länder-Knöpfe aus landAuswahlWeb mit landNameWeb; Hinweis DE/AT/CH wie bisher, sonst neutral (dutyHinweis wie die App)',
     code.includes('{auswahl.map((l) => (') && code.includes('{landNameWeb(l)}') && !code.includes('LANDS.map') &&
       code.includes('{istLand(gewaehlt) ? DUTY_HINTS[gewaehlt] : dutyHinweis(gewaehlt)}'));
   check('gewählt bleibt in der Liste (Sprachwechsel): sonst das erste Land', code.includes('const gewaehlt = auswahl.includes(land) ? land : auswahl[0];'));
   ui('en');
   check('neutraler Hinweis = Text der App (recht.raeumzeiten.neutral)', T.dutyHinweis('FI') === 'Suggestion — please enter the times required by your contract and local regulations.');
-  check('Finnland, USA, Kanada, Liechtenstein: kein Wetter-Guide (Schritt entfällt)', ['FI', 'US', 'CA', 'LI', 'GB'].every((l) => !faehigFuer(l).wetterGuide));
+  check('Finnland, USA, Kanada, Liechtenstein: keine Glätte-Frühwarnung (Schritt entfällt)', ['FI', 'US', 'CA', 'LI', 'GB'].every((l) => !faehigFuer(l).glaetteWeckung));
   const ow = lies('src/winterdex/OhneWetterSchritt.tsx').replace(/^\s*\/\/.*$/gm, '');
   check('OhneWetterSchritt: kein Wetter-/Mitteilungs-Versprechen, ohne Hinweis gleich weiter (einmal)',
     !/wetter|mitteilung|ErklaerListe|PRO_HINWEIS/i.test(ow.replace(/OhneWetterSchritt/g, '')) && ow.includes('if (refNote || los.current) return;') && ow.includes('if (!refNote) return null;'));

@@ -12,6 +12,8 @@
 import { sprache } from '../i18n/index.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { karteQuelleText } from './wetterQuelle';
+import { AUSLAND_GUIDE_ARTEN, faehigFuer, serverSaetzeZeigen } from './wetterFaehig';
+import { niederschlagZahl, schneeWert, tempWert, usMasse } from '../lib/masse.ts';
 import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
@@ -270,6 +272,49 @@ export function lageArtLesen(x: unknown): HnLageArt | null {
   };
 }
 
+// ---------------------------------------------------------------------------------------------- Wetter im Ausland (18.12.2026)
+
+/**
+ * Was der Server für einen Betrieb außerhalb von DE/AT/CH liefert, zeigt das Dashboard als Vorhersage — ohne alles, was dort
+ * nicht gilt: Frühwarnung/Morgen-Satz, amtliche Warnungen, Guide-Arten außer K4/K5/K7/K8 (gleiche Regel wie die App,
+ * WinterDex mobile/src/lib/heuteNacht.ts fuerLand). In nicht-deutscher Oberfläche außerdem ohne die deutschen Sätze des
+ * Servers (Lage-Satz, Glätte-Art, Verlauf, Lage-Art, Grund je Ort, Wortlaut der Ereignisse, Quellen-Text) — die Codes
+ * (Stunden, Ampel) bleiben, die Quelle bildet das Dashboard selbst (ohne Angabe im Ausland Open-Meteo, CC BY 4.0).
+ * DE/AT/CH (und Deutsch ohne bekanntes Land): dasselbe Objekt unverändert zurück.
+ */
+export function fuerLand(d: HeuteNacht, land: string | null | undefined): HeuteNacht {
+  const f = faehigFuer(land);
+  if (f.glaetteWeckung) return d;
+  const x: HeuteNacht = {
+    ...d,
+    morgen: { ...d.morgen, erwartet: null, grund: null, gesendet_at: null },
+    amtlich: f.amtlicheWarnungen ? d.amtlich : null,
+    guide_live_arten: d.guide_live_arten.filter((a) => AUSLAND_GUIDE_ARTEN.includes(a)),
+    ereignisse: d.ereignisse && !f.amtlicheWarnungen ? d.ereignisse.filter((e) => e.art !== 'amtlich') : d.ereignisse,
+  };
+  // Quelle mit Lizenz: im Ausland ist die Karte oft die einzige Stelle im Dashboard, die sie nennt
+  const nurOpenMeteo = x.quelle === 'open-meteo' || (!x.quelle && x.quellen.every((q) => q === 'open-meteo'));
+  const quelleText = nurOpenMeteo ? $t('wd.standortWetterDaten.wetterdaten', { kurz: 'Open-Meteo.com (CC BY 4.0)' }) : null;
+  if (serverSaetzeZeigen(land)) return { ...x, quelle_text: x.quelle_text ?? quelleText };
+  return {
+    ...x,
+    lage: { satz: null, betroffen_orte: null },
+    quelle_text: quelleText,
+    quelle: x.quelle ?? (x.quellen.length ? null : 'open-meteo'),
+    je_ort: x.je_ort.map((o) => ({ ...o, grund: null })),
+    ereignisse: x.ereignisse?.map((e) => ({ ...e, mitteilung: e.mitteilung ? { ...e.mitteilung, titel: null, text: null } : null })) ?? null,
+    glaette: x.glaette ? { ...x.glaette, titel: null, satz: null, umfang: null, phasen: [], streu: null, grenze: null, umfang_text: {}, arten: {} } : null,
+    lage_art: null,
+  };
+}
+
+/** Antwort von ladeHeuteNacht mit fuerLand (auch der letzte gemerkte Stand); DE/AT/CH unverändert dasselbe Objekt. */
+export function ladungFuerLand(l: HnLadung, land: string | null | undefined): HnLadung {
+  if (faehigFuer(land).glaetteWeckung) return l;
+  if (l.art === 'ok') return { ...l, d: fuerLand(l.d, land) };
+  return l.art === 'fehler' && l.alt ? { ...l, alt: { ...l.alt, d: fuerLand(l.alt.d, land) } } : l;
+}
+
 // ---------------------------------------------------------------------------------------------- Laden
 
 export type HnLadung =
@@ -401,6 +446,21 @@ export function wochentagNr(ms: number, tz: string): number {
   const z = ortsTeile(ms, tz);
   return new Date(Date.UTC(z.j, z.mo - 1, z.t)).getUTCDay();
 }
+/**
+ * Stunde(n) einer Spalte: „17“ bzw. „17–19“; mit 12-Std.-Uhr (USA) „5pm“ bzw. „5–7pm“ — „05“ sagte dort nicht, ob morgens
+ * oder abends.
+ */
+export function stundenSpanne(von: number, bis: number | null, tz: string): string {
+  const teil = (ms: number) => {
+    const s = uhrzeit(ms, tz);
+    const m = /^(\d{1,2})\D.*?([ap])\.?\s?m/i.exec(s);
+    return m ? { z: String(Number(m[1])), h: `${m[2].toLowerCase()}m` } : { z: s.slice(0, 2), h: '' };
+  };
+  const a = teil(von);
+  if (bis === null) return `${a.z}${a.h}`;
+  const b = teil(bis);
+  return a.h === b.h ? `${a.z}–${b.z}${b.h}` : `${a.z}${a.h}–${b.z}${b.h}`;
+}
 /** „Do“ (ohne Punkt) */
 export function wochentag(ms: number, tz: string): string {
   return fmt(tz, { weekday: 'short' }, 'wt').format(new Date(ms)).replace(/\.$/, '');
@@ -517,15 +577,16 @@ export function mengeText(s: Pick<HnSpalte, 'art' | 'mm' | 'schnee'>): string {
   if (!s.art || s.art === 'trocken') return '';
   if ((s.art === 'schnee' || s.art === 'schneeregen') && s.schnee && s.schnee[1] > 0) {
     const [lo, hi] = s.schnee;
-    return lo === hi ? `${zahlDe(lo)} cm` : `${zahlDe(lo)}–${zahlDe(hi)} cm`;
+    const e = usMasse() ? 'in' : 'cm';
+    return lo === hi ? `${zahlDe(schneeWert(lo))} ${e}` : `${zahlDe(schneeWert(lo))}–${zahlDe(schneeWert(hi))} ${e}`;
   }
-  if (s.mm !== null && s.mm > 0) return `${zahlDe(s.mm)} mm`;
+  if (s.mm !== null && s.mm > 0) return `${niederschlagZahl(s.mm, zahlDe)} ${usMasse() ? 'in' : 'mm'}`;
   return '';
 }
 /** „−3°“ / „0°“ / „–“ (unbekannt). Nie „−0°“: −0,3 rundet auf 0 und bekommt kein Minus (wie App tempText). */
 export function gradText(t: number | null): string {
   if (t === null || !Number.isFinite(t)) return '–';
-  const r = Math.round(t);
+  const r = Math.round(tempWert(t));
   return `${r < 0 ? '−' : ''}${Math.abs(r)}°`;
 }
 
@@ -728,8 +789,8 @@ export function spaltenStufe(s: Pick<HnSpalte, 'ampel' | 'art'>): string {
 /** Temperatur mit einer Nachkommastelle für den Tooltip: „−2,4 °C“, nie „−0 °C“, unbekannt null. */
 export function temperaturGenau(t: number | null): string | null {
   if (t === null || !Number.isFinite(t)) return null;
-  const r = Math.round(t * 10) / 10;
-  return `${r < 0 ? '−' : ''}${zahlDe(Math.abs(r))} °C`;
+  const r = Math.round(tempWert(t) * 10) / 10;
+  return `${r < 0 ? '−' : ''}${zahlDe(Math.abs(r))} ${usMasse() ? '°F' : '°C'}`;
 }
 
 export interface StundenTipp {
@@ -753,7 +814,7 @@ export function stundenTipp(s: HnSpalte, tz: string, arten: HnGlaette['arten'] |
   const amp = ampelAnzeige(s.ampel, { eisregen: s.art === 'gefrierend' });
   const t = temperaturGenau(s.t);
   const temp = t === null ? $t('wd.heuteNachtDaten.temperaturUnbekannt') : s.dauer === 2 ? $t('wd.heuteNachtDaten.tiefste', { t }) : t;
-  const nieder = s.art === null ? $t('wd.heuteNachtDaten.niederschlagUnbekannt') : s.art === 'trocken' ? 'trocken' : [ART_WORT[s.art], mengeText(s)].filter(Boolean).join(' ');
+  const nieder = s.art === null ? $t('wd.heuteNachtDaten.niederschlagUnbekannt') : s.art === 'trocken' ? $t('wd.heuteNachtDaten.trocken') : [ART_WORT[s.art], mengeText(s)].filter(Boolean).join(' ');
   const a = s.grund && arten ? arten[s.grund] : null;
   return {
     zeit: `${uhrzeit(s.von, tz)}–${uhrzeit(s.von + s.dauer * STUNDE_MS, tz)}`,
@@ -883,7 +944,6 @@ export function bandKernsatz(sp: ReadonlyArray<Pick<HnSpalte, 'von' | 'dauer' | 
   const n = sp.length;
   if (!n || sp.some((s) => !Number.isFinite(s.von))) return null;
   const ende = (i: number) => uhrzeit(sp[i].von + sp[i].dauer * STUNDE_MS, tz);
-  const stunde = (i: number) => uhrzeit(sp[i].von, tz).slice(0, 2);
   const gef = sp.flatMap((s, i) => ((s.ampel ?? 0) >= 1 ? [i] : []));
   if (!gef.length) {
     // ohne Stunde ab „möglich“ kein Satz (das graue Band sagt es; die Frühwarnung kann bis 10:00 über die Leiste hinaus
@@ -912,13 +972,13 @@ export function bandKernsatz(sp: ReadonlyArray<Pick<HnSpalte, 'von' | 'dauer' | 
     return `${luecke ? $t('wd.heuteNachtDaten.zeitweise', { klein: klein(wort(f)) }) : wort(f)} ${ab} ${bis}`;
   }
   if (max > a0 || laeufe.length > 1) {
-    const spannen = laeufe.slice(0, 2).map(([v, b]) => `${stunde(v)}–${ende(b).slice(0, 2)}`).join(' und ');
-    return $t('wd.heuteNachtDaten.amStaerkstenUhr', { wort: wort(f), ab, spannen, w: laeufe.length > 2 ? ' u. a.' : '', bis });
+    const spannen = new Intl.ListFormat($gebiet('de-DE'), { type: 'conjunction' }).format(laeufe.slice(0, 2).map(([v, b]) => stundenSpanne(sp[v].von, sp[b].von + sp[b].dauer * STUNDE_MS, tz)));
+    return $t('wd.heuteNachtDaten.amStaerkstenUhr', { wort: wort(f), ab, spannen, w: laeufe.length > 2 ? (sprache() === 'de' ? ' u. a.' : ' …') : '', bis });
   }
   // zuerst am stärksten, danach nur noch schwächer
   const e = laeufe[0][1];
   const naechste = gef.find((i) => i > e)!;
-  return $t('wd.heuteNachtDaten.bisCaDanach', { wort: wort(f), ab, ende: ende(e), w: naechste === e + 1 ? '' : 'zeitweise ', klein: klein(wort(naechste)), bis });
+  return $t('wd.heuteNachtDaten.bisCaDanach', { wort: wort(f), ab, ende: ende(e), w: naechste === e + 1 ? '' : $t('wd.heuteNachtDaten.zeitweise2'), klein: klein(wort(naechste)), bis });
 }
 
 // ---------------------------------------------------------------------------------------------- Sätze
@@ -1130,7 +1190,7 @@ export function vorleseSatz(d: HeuteNacht, jetzt: number, tz: string, abgerufen 
   const { m, amp, kopf } = kartenKopf(d, jetzt, tz, abgerufen);
   const titel = kopf.titel ?? hnTitelText(jetzt, tz);
   const ts = d.stunden.slice(0, 12).map((s) => s.t).filter((t): t is number => t !== null);
-  const tmin = ts.length ? Math.round(Math.min(...ts)) : null;
+  const tmin = ts.length ? Math.round(tempWert(Math.min(...ts))) : null;
   const teile = [
     `${titel}: ${kopf.heute && d.lage.satz ? `${kopf.heute}: ` : ''}${d.lage.satz ? d.lage.satz.replace(/\.$/, '') : $t('wd.heuteNachtDaten.wetterlage')}.`,
     tmin !== null ? $t('wd.heuteNachtDaten.tiefsteTemperaturGrad', { w: tmin < 0 ? $t('wd.heuteNachtDaten.minus') : '', abs: Math.abs(tmin) }) : '',
@@ -1146,7 +1206,7 @@ const EREIGNIS_WORT: Record<string, string> = {
   get schnee_ende() { return $t('wd.heuteNachtDaten.schneefallVorbei'); },
   get amtlich() { return $t('wd.heuteNachtDaten.amtlicheWarnung'); },
 };
-const $MENGE_KLASSE = () => ['0–1 cm', '1–3 cm', '3–5 cm', '5–10 cm', $t('wd.heuteNachtDaten.ueber10Cm')];
+const $MENGE_KLASSE = () => [...(usMasse() ? ['0–0.4 in', '0.4–1.2 in', '1.2–2 in', '2–4 in'] : ['0–1 cm', '1–3 cm', '3–5 cm', '5–10 cm']), $t('wd.heuteNachtDaten.ueber10Cm')];
 let MENGE_KLASSE = $MENGE_KLASSE();
 $modulText(() => (MENGE_KLASSE = $MENGE_KLASSE()));
 
@@ -1231,7 +1291,7 @@ export function ereignisZeile(e: HnEreignis, jetzt: number, tz: string): string 
   const beginn = ms(e.beginn);
   const von = beginn !== null && beginn < jetzt && !gleicherTag(beginn, jetzt, tz) ? null : t(e.beginn);
   const bis = t(e.ende);
-  const menge = e.menge_klasse !== null && MENGE_KLASSE[e.menge_klasse] ? `ca. ${MENGE_KLASSE[e.menge_klasse]}` : '';
+  const menge = e.menge_klasse !== null && MENGE_KLASSE[e.menge_klasse] ? $t('wd.heuteNachtDaten.caMenge', { menge: MENGE_KLASSE[e.menge_klasse] }) : '';
   const orte = e.objekte ? `${e.objekte} ${e.objekte === 1 ? $t('wd.heuteNachtDaten.objekt') : $t('wd.heuteNachtDaten.objekte', { '#': e.objekte })}${e.gemeinde ? ` (${e.gemeinde})` : ''}` : e.gemeinde ?? '';
   return [EREIGNIS_WORT[e.art] ?? $t('wd.heuteNachtDaten.wetterereignis'), von ? $t('wd.heuteNachtDaten.abCa', { von }) : '', bis ? $t('wd.heuteNachtDaten.bisCa2', { bis }) : '', menge, orte].filter(Boolean).join(' · ');
 }

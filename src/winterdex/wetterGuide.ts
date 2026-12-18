@@ -13,6 +13,7 @@
 // Fehlt der Nachtrag (NACHTRAG-WETTER-GUIDE), bleibt die Karte wie bisher (nur Uhrzeit).
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ladeHeuteNacht, rpcFehlt } from './heuteNachtDaten';
+import { guideImAusland } from './wetterFaehig';
 import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
@@ -183,13 +184,21 @@ const $QUELLEN_ZEILE_DE = () => $t('wd.wetterGuide.datenbasisDeutscherWetterdien
 let QUELLEN_ZEILE_DE = $QUELLEN_ZEILE_DE();
 $modulText(() => (QUELLEN_ZEILE_DE = $QUELLEN_ZEILE_DE()));
 
+/**
+ * Betriebe außerhalb von DE/AT/CH (18.12.2026): dort rechnet der Wetter-Guide nur mit Open-Meteo (CC BY 4.0) — keine Dienste
+ * nennen, deren Daten dort nicht verwendet werden (wortgleich mit der App, heuteNacht.quellen.textAusland).
+ */
+const $QUELLEN_ZEILE_AUSLAND = () => $t('wd.wetterGuide.wetterdatenOpenMeteoAusland');
+let QUELLEN_ZEILE_AUSLAND = $QUELLEN_ZEILE_AUSLAND();
+$modulText(() => (QUELLEN_ZEILE_AUSLAND = $QUELLEN_ZEILE_AUSLAND()));
+
 /** Quellen unter „Hinweis und Datenquellen“ je Land des Betriebs (org.land, ISO-Code): 'DE' → DWD zuerst, sonst QUELLEN. */
 export function quellenFuer(land: string | null | undefined): readonly string[] {
   return land === 'DE' ? quellenDe() : QUELLEN;
 }
-/** Quellenzeile unter der Mitteilungsliste je Land des Betriebs: 'DE' → DWD zuerst, sonst QUELLEN_ZEILE. */
+/** Quellenzeile unter der Mitteilungsliste je Land des Betriebs: 'DE' → DWD zuerst, Ausland → Open-Meteo, sonst QUELLEN_ZEILE. */
 export function quellenZeileFuer(land: string | null | undefined): string {
-  return land === 'DE' ? QUELLEN_ZEILE_DE : QUELLEN_ZEILE;
+  return land === 'DE' ? QUELLEN_ZEILE_DE : guideImAusland(land) ? QUELLEN_ZEILE_AUSLAND : QUELLEN_ZEILE;
 }
 
 /** Wie die Arten je Handy eingestellt werden (G8) — Dashboard schaltet nichts */
