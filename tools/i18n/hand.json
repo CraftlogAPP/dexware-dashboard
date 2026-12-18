@@ -4116,6 +4116,60 @@
           "    if (!w || typeof w !== 'object') continue;\n    const aus = auslandTeile(w); // Wert von außerhalb DE/AT/CH (18.12.2026)\n    if (aus) {\n      const dwd = aus.modell ? vermerk.dwd.replace('Deutscher Wetterdienst', `Deutscher Wetterdienst (${aus.modell})`) : vermerk.dwd;\n      for (const x of [...aus.anbieter.map((a) => (a === 'dwd' ? dwd : vermerk[a])), ...aus.weitere]) if (!extra.includes(x)) extra.push(x);\n      continue;\n    }\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/heuteNachtDaten.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Frost-Hinweis ab +1 °C (ausland.frost) als ruhige Zeile, Ampel unverändert — nur außerhalb von DE/AT/CH, sonst dasselbe Objekt",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "  /** nur fuerLand: weitere Quellen hinter dem Satz zum DWD (wetterQuelle.ts weitereQuellen) */\n",
+          "  /** Wetter im Ausland (optional, nur Europa): `ausland.frost` — erste Stunde der nächsten 12 mit höchstens +1 °C, tiefste Temperatur */\n  ausland_frost?: { ab: string; t: number };\n  /** nur fuerLand: derselbe Wert für die Zeile „Frost möglich“ (frostZeile) */\n  frost?: { ab: string; t: number };\n  /** nur fuerLand: weitere Quellen hinter dem Satz zum DWD (wetterQuelle.ts weitereQuellen) */\n"
+        ],
+        [
+          "  const weitere = nennungen((istObj(x.ausland) ? x.ausland.nennungen : null) ?? x.ausland_nennungen);\n",
+          "  const weitere = nennungen((istObj(x.ausland) ? x.ausland.nennungen : null) ?? x.ausland_nennungen);\n  const frost = frostLesen((istObj(x.ausland) ? x.ausland.frost : null) ?? x.ausland_frost);\n"
+        ],
+        [
+          "    ...(weitere.length ? { ausland_nennungen: weitere } : null),\n",
+          "    ...(weitere.length ? { ausland_nennungen: weitere } : null),\n    ...(frost ? { ausland_frost: frost } : null),\n"
+        ],
+        [
+          "const umfangW = (x: unknown)",
+          "/** Frost-Hinweis lesen (heute_nacht.ausland.frost). Unbrauchbar oder über +1 °C → null */\nfunction frostLesen(x: unknown): { ab: string; t: number } | null {\n  const t = istObj(x) ? zahl(x.t) : null;\n  return istObj(x) && typeof x.ab === 'string' && Number.isFinite(Date.parse(x.ab)) && t !== null && t <= 1 ? { ab: x.ab, t } : null;\n}\n\nconst umfangW = (x: unknown)"
+        ],
+        [
+          "    ...(ohne ? { ohne_werte: true } : null),\n    morgen",
+          "    ...(ohne ? { ohne_werte: true } : d.ausland_frost ? { frost: d.ausland_frost } : null),\n    morgen"
+        ],
+        [
+          "/**\n * Hell [Sonnenaufgang, Sonnenuntergang]",
+          "/**\n * Frost-Hinweis der Karte außerhalb von DE/AT/CH (wie App frostZeile, 18.12.2026): schon ab +1 °C „Frost möglich ab ca. 21:00 –\n * tiefste Temperatur 1°“, unter 0 °C „Frost vorhergesagt – …“. Nur ein Hinweis, Ampel und Mitteilungen bleiben gleich. Fehlt die\n * Angabe des Servers, steht nichts da (das heißt NICHT „kein Frost“). Nennt ein Satz des Servers den Frost, nicht doppelt.\n */\nexport function frostZeile(d: Pick<HeuteNacht, 'frost' | 'lage' | 'glaette'>, jetzt: number, tz: string): string | null {\n  if (!d.frost || [d.lage.satz, d.glaette?.titel, d.glaette?.satz].some((s) => /frost/i.test(s ?? ''))) return null;\n  const temp = gradText(d.frost.t);\n  if (Math.round(d.frost.t) < 0) return `Frost vorhergesagt – tiefste Temperatur ${temp}`;\n  const ab = Date.parse(d.frost.ab);\n  const zeit = uhrzeit(ab, tz);\n  return ab > jetzt ? `Frost möglich ab ca. ${zeit} – tiefste Temperatur ${temp}` : `Frost möglich – tiefste Temperatur ${temp}`;\n}\n\n/**\n * Hell [Sonnenaufgang, Sonnenuntergang]"
+        ],
+        [
+          "    m ? `${m.satz.replace(' ✓', '')}.` : '',\n  ];",
+          "    m ? `${m.satz.replace(' ✓', '')}.` : '',\n  ];\n  const frostSatz = frostZeile(d, jetzt, tz);\n  if (frostSatz) teile[1] = `${frostSatz}.`; // nennt die tiefste Temperatur schon"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/HeuteNacht.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Zeile „Frost möglich“ unter der Lage — nur außerhalb von DE/AT/CH (frostZeile)",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "  fussZeile,\n",
+          "  frostZeile,\n  fussZeile,\n"
+        ],
+        [
+          "  const vl = verlauf(d, jetzt, tz);\n",
+          "  const vl = verlauf(d, jetzt, tz);\n  const frost = zustand === 'karte' && !zuAlt ? frostZeile(d, jetzt, tz) : null;\n"
+        ],
+        [
+          "            {d.lage.satz && <p className=\"hn-lage\">{d.lage.satz}</p>}\n",
+          "            {d.lage.satz && <p className=\"hn-lage\">{d.lage.satz}</p>}\n            {frost && (\n              <p className=\"hn-zustand\">\n                <Thermometer className=\"i\" aria-hidden />\n                <span>{frost}</span>\n              </p>\n            )}\n"
+        ]
+      ]
     }
   ]
 }

@@ -10163,6 +10163,18 @@
   "de": "Datenbasis: Deutscher Wetterdienst (Vorhersage {{modell}}), eigene Berechnungen (CC BY 4.0)",
   "t": "Gegevensbasis: Deutscher Wetterdienst (voorspelling {{modell}}), eigen berekeningen (CC BY 4.0)"
  },
+ "wd.heuteNachtDaten.frostMoeglichAb": {
+  "de": "Frost möglich ab ca. {{zeit}} – tiefste Temperatur {{temp}}",
+  "t": "Vorst mogelijk vanaf ca. {{zeit}} – laagste temperatuur {{temp}}"
+ },
+ "wd.heuteNachtDaten.frostMoeglich": {
+  "de": "Frost möglich – tiefste Temperatur {{temp}}",
+  "t": "Vorst mogelijk – laagste temperatuur {{temp}}"
+ },
+ "wd.heuteNachtDaten.frostVorhergesagt": {
+  "de": "Frost vorhergesagt – tiefste Temperatur {{temp}}",
+  "t": "Vorst voorspeld – laagste temperatuur {{temp}}"
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Gegevensbasis: Deutscher Wetterdienst, eigen berekeningen (CC BY 4.0)"

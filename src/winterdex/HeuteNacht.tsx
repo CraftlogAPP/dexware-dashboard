@@ -59,6 +59,7 @@ import {
   ereignisZeile,
   erledigtHeute,
   frost,
+  frostZeile,
   fussZeile,
   gradText,
   hnSichtbar,
@@ -864,6 +865,7 @@ export function HeuteNachtKarte({
   const LaI = la ? LA_SYMBOL[la.k] : null;
   const vorschlag = streuVorschlag(!!d.glaette && !!d.glaette.streu, streumittelAus);
   const vl = verlauf(d, jetzt, tz);
+  const frost = zustand === 'karte' && !zuAlt ? frostZeile(d, jetzt, tz) : null;
   const erkl = az ? umfangErklaerung(d) : null;
   // Art-Zeile: Titel + Umfang, darunter wo es glatt wird; im Abschnitt „Nacht auf …“ ohne Wochentag (steht in der Überschrift)
   // und aufgeklappt mit der Erklärung des Umfangs (der Verlauf gilt nur für die 12 Std.)
@@ -954,6 +956,12 @@ export function HeuteNachtKarte({
             {/* Kopf „Nacht auf …“ (heute ruhig): der heutige Teil bekommt die kleine Überschrift „Heute bis 24 Uhr“ */}
             {kopf.heute && d.lage.satz && <h3 className="hn-abschnitt-titel hn-abschnitt-oben">{kopf.heute}</h3>}
             {d.lage.satz && <p className="hn-lage">{d.lage.satz}</p>}
+            {frost && (
+              <p className="hn-zustand">
+                <Thermometer className="i" aria-hidden />
+                <span>{frost}</span>
+              </p>
+            )}
             {la && LaI && (
               <div className={`hn-la hn-la-${la.k}`}>
                 <LaI className="i hn-la-i" aria-hidden />

@@ -10259,6 +10259,18 @@
   "de": "Datenbasis: Deutscher Wetterdienst (Vorhersage {{modell}}), eigene Berechnungen (CC BY 4.0)",
   "t": "Tietopohja: Deutscher Wetterdienst (ennuste {{modell}}), omat laskelmat (CC BY 4.0)"
  },
+ "wd.heuteNachtDaten.frostMoeglichAb": {
+  "de": "Frost möglich ab ca. {{zeit}} – tiefste Temperatur {{temp}}",
+  "t": "Pakkanen mahdollinen noin klo {{zeit}} alkaen – alin lämpötila {{temp}}"
+ },
+ "wd.heuteNachtDaten.frostMoeglich": {
+  "de": "Frost möglich – tiefste Temperatur {{temp}}",
+  "t": "Pakkanen mahdollinen – alin lämpötila {{temp}}"
+ },
+ "wd.heuteNachtDaten.frostVorhergesagt": {
+  "de": "Frost vorhergesagt – tiefste Temperatur {{temp}}",
+  "t": "Pakkasta ennustettu – alin lämpötila {{temp}}"
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Tietopohja: Deutscher Wetterdienst, omat laskelmat (CC BY 4.0)"

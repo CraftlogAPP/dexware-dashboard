@@ -10265,6 +10265,18 @@
   "de": "Datenbasis: Deutscher Wetterdienst (Vorhersage {{modell}}), eigene Berechnungen (CC BY 4.0)",
   "t": "Adatalap: Deutscher Wetterdienst ({{modell}} előrejelzés), saját számítások (CC BY 4.0)"
  },
+ "wd.heuteNachtDaten.frostMoeglichAb": {
+  "de": "Frost möglich ab ca. {{zeit}} – tiefste Temperatur {{temp}}",
+  "t": "Fagy lehetséges kb. {{zeit}} órától – legalacsonyabb hőmérséklet {{temp}}"
+ },
+ "wd.heuteNachtDaten.frostMoeglich": {
+  "de": "Frost möglich – tiefste Temperatur {{temp}}",
+  "t": "Fagy lehetséges – legalacsonyabb hőmérséklet {{temp}}"
+ },
+ "wd.heuteNachtDaten.frostVorhergesagt": {
+  "de": "Frost vorhergesagt – tiefste Temperatur {{temp}}",
+  "t": "Fagy várható – legalacsonyabb hőmérséklet {{temp}}"
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Adatalap: Deutscher Wetterdienst, saját számítások (CC BY 4.0)"

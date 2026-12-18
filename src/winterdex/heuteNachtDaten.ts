@@ -108,6 +108,10 @@ export interface HeuteNacht {
   ausland_modell?: string;
   /** Wetter im Ausland (optional): fertige Nennungen weiterer Quellen laut Server (`ausland.nennungen`) */
   ausland_nennungen?: string[];
+  /** Wetter im Ausland (optional, nur Europa): `ausland.frost` — erste Stunde der nächsten 12 mit höchstens +1 °C, tiefste Temperatur */
+  ausland_frost?: { ab: string; t: number };
+  /** nur fuerLand: derselbe Wert für die Zeile „Frost möglich“ (frostZeile) */
+  frost?: { ab: string; t: number };
   /** nur fuerLand: weitere Quellen hinter dem Satz zum DWD (wetterQuelle.ts weitereQuellen) */
   weitere_quellen?: string[];
   /** nur fuerLand: der Server hat für die Orte keinen einzigen Wert (neuer Ort, Wetterdienst gestört) */
@@ -160,6 +164,7 @@ export function heuteNachtLesen(x: unknown): HeuteNacht | null {
   // ausland_modell: dieselbe Angabe im gemerkten Stand dieses Browsers (dort liegt sie schon gelesen)
   const modell = modellName((istObj(x.ausland) ? x.ausland.modell : null) ?? x.ausland_modell);
   const weitere = nennungen((istObj(x.ausland) ? x.ausland.nennungen : null) ?? x.ausland_nennungen);
+  const frost = frostLesen((istObj(x.ausland) ? x.ausland.frost : null) ?? x.ausland_frost);
   return {
     v: 1,
     karte_live: x.karte_live === true,
@@ -169,6 +174,7 @@ export function heuteNachtLesen(x: unknown): HeuteNacht | null {
     quelle_text: quellText(x.quelle_text),
     ...(modell ? { ausland_modell: modell } : null),
     ...(weitere.length ? { ausland_nennungen: weitere } : null),
+    ...(frost ? { ausland_frost: frost } : null),
     gebiet: {
       name: text(g.name),
       zellen: zahl(g.zellen) ?? 0,
@@ -222,6 +228,12 @@ export function heuteNachtLesen(x: unknown): HeuteNacht | null {
     glaette: glaetteLesen(x.glaette),
     lage_art: lageArtLesen(x.lage_art),
   };
+}
+
+/** Frost-Hinweis lesen (heute_nacht.ausland.frost). Unbrauchbar oder über +1 °C → null */
+function frostLesen(x: unknown): { ab: string; t: number } | null {
+  const t = istObj(x) ? zahl(x.t) : null;
+  return istObj(x) && typeof x.ab === 'string' && Number.isFinite(Date.parse(x.ab)) && t !== null && t <= 1 ? { ab: x.ab, t } : null;
 }
 
 const umfangW = (x: unknown): HnUmfang | null => (x === 'stellenweise' || x === 'verbreitet' ? x : null);
@@ -306,7 +318,7 @@ export function fuerLand(d: HeuteNacht, land: string | null | undefined): HeuteN
   const x: HeuteNacht = {
     ...d,
     ...(weitere.length ? { weitere_quellen: weitere } : null),
-    ...(ohne ? { ohne_werte: true } : null),
+    ...(ohne ? { ohne_werte: true } : d.ausland_frost ? { frost: d.ausland_frost } : null),
     morgen: { ...d.morgen, erwartet: null, grund: null, gesendet_at: null },
     amtlich: f.amtlicheWarnungen ? d.amtlich : null,
     guide_live_arten: d.guide_live_arten.filter((a) => AUSLAND_GUIDE_ARTEN.includes(a)),
@@ -611,6 +623,20 @@ export function gradText(t: number | null): string {
   if (t === null || !Number.isFinite(t)) return '–';
   const r = Math.round(tempWert(t));
   return `${r < 0 ? '−' : ''}${Math.abs(r)}°`;
+}
+
+/**
+ * Frost-Hinweis der Karte außerhalb von DE/AT/CH (wie App frostZeile, 18.12.2026): schon ab +1 °C „Frost möglich ab ca. 21:00 –
+ * tiefste Temperatur 1°“, unter 0 °C „Frost vorhergesagt – …“. Nur ein Hinweis, Ampel und Mitteilungen bleiben gleich. Fehlt die
+ * Angabe des Servers, steht nichts da (das heißt NICHT „kein Frost“). Nennt ein Satz des Servers den Frost, nicht doppelt.
+ */
+export function frostZeile(d: Pick<HeuteNacht, 'frost' | 'lage' | 'glaette'>, jetzt: number, tz: string): string | null {
+  if (!d.frost || [d.lage.satz, d.glaette?.titel, d.glaette?.satz].some((s) => /frost/i.test(s ?? ''))) return null;
+  const temp = gradText(d.frost.t);
+  if (Math.round(d.frost.t) < 0) return $t('wd.heuteNachtDaten.frostVorhergesagt', { temp });
+  const ab = Date.parse(d.frost.ab);
+  const zeit = uhrzeit(ab, tz);
+  return ab > jetzt ? $t('wd.heuteNachtDaten.frostMoeglichAb', { zeit, temp }) : $t('wd.heuteNachtDaten.frostMoeglich', { temp });
 }
 
 /**
@@ -1223,6 +1249,8 @@ export function vorleseSatz(d: HeuteNacht, jetzt: number, tz: string, abgerufen 
     `${amp.wort}.`,
     m ? `${m.satz.replace(' ✓', '')}.` : '',
   ];
+  const frostSatz = frostZeile(d, jetzt, tz);
+  if (frostSatz) teile[1] = `${frostSatz}.`; // nennt die tiefste Temperatur schon
   return teile.filter(Boolean).join(' ');
 }
 

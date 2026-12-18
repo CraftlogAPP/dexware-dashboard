@@ -492,6 +492,28 @@ console.log('\n[Quellen] Wetter im Ausland: Quellen als Liste vom Server, ohne W
   const hnq = lies('src/winterdex/HeuteNacht.tsx');
   check('… Wortlaut und Stelle auf der Karte', K.deutscheTexte()['wd.HeuteNacht.wetterGeradeNichtVerfuegbar'].startsWith('Wetter gerade nicht verfügbar – Wetterlage bitte selbst prüfen.') && /zustand === 'ohne_werte' \? \(\s*gestoert === null && offlineSeit === null && \(/.test(hnq));
 
+  // Frost-Hinweis (ausland.frost): ab +1 °C „möglich“, unter 0 °C „vorhergesagt“; Ampel bleibt, DE/AT/CH nie (wie App)
+  {
+    const ab = '2026-12-18T20:00:00Z';
+    const zl = (frost, x = {}, land = 'FI') => HN.frostZeile(karte({ ausland: { modell: 'icon-eu', frost }, ...x }, land), jetzt, tz);
+    check('Frost-Zeile: „Frost möglich ab ca. 22:00 …“, laufende Stunde ohne Uhrzeit, unter 0 °C „vorhergesagt“', zl({ ab, t: 0.8 }) === 'Frost möglich ab ca. 22:00 – tiefste Temperatur 1°' && zl({ ab: '2026-12-18T16:00:00Z', t: 1 }) === 'Frost möglich – tiefste Temperatur 1°' && zl({ ab, t: -4.2 }) === 'Frost vorhergesagt – tiefste Temperatur −4°', [zl({ ab, t: 0.8 }), zl({ ab, t: -4.2 })]);
+    check('… ohne Angabe, unbrauchbar, über +1 °C oder schon im Satz des Servers: nichts', [undefined, null, {}, { ab, t: 1.4 }, { ab: 'x', t: 0 }, 'ja'].every((f) => zl(f) === null) && zl({ ab, t: -2 }, { lage: { satz: 'Frost bis −2 °C.' } }) === null);
+    check('… DE/AT/CH/ohne Land: nie, dasselbe Objekt', ['DE', 'AT', 'CH', null].every((l) => { const d = HN.heuteNachtLesen(roh({ ausland: { frost: { ab, t: -3 } } })); return HN.fuerLand(d, l) === d && HN.frostZeile(d, jetzt, tz) === null; }));
+    const mit = karte({ ausland: { modell: 'icon-eu', frost: { ab, t: 0.8 } } });
+    check('… Ampel unverändert, gemerkter Stand gleich, Vorlese-Satz nennt die tiefste Temperatur einmal', mit.ampel_gesamt === 0 && HN.kartenKopf(mit, jetzt, tz).amp.klasse === HN.kartenKopf(karte({}), jetzt, tz).amp.klasse && HN.frostZeile(HN.fuerLand(HN.heuteNachtLesen(JSON.parse(JSON.stringify(HN.heuteNachtLesen(roh({ ausland: { frost: { ab, t: 0.8 } } }))))), 'FI'), jetzt, tz) === zl({ ab, t: 0.8 }) && (HN.vorleseSatz(mit, jetzt, tz).match(/tiefste Temperatur/gi) ?? []).length === 1, HN.vorleseSatz(mit, jetzt, tz));
+
+    const schlecht = [];
+    for (const s of ['en', 'bg', 'cs', 'da', 'fi', 'fr', 'hu', 'it', 'nb', 'nl', 'pl', 'ro', 'sv']) {
+      ui(s);
+      const z = [zl({ ab, t: 0.8 }), zl({ ab: '2026-12-18T16:00:00Z', t: 0.8 }), zl({ ab, t: -4 })];
+
+      if (z.some((x) => !x || /\{\{|wd\.|möglich|tiefste/.test(x)) || new Set(z).size !== 3) schlecht.push([s, z]);
+    }
+    ui('de');
+    check('… 13 Sprachen vollständig, kein Deutsch', schlecht.length === 0, schlecht.slice(0, 2));
+    check('… Karte zeigt die Zeile nur im Zustand „karte“ und nicht bei altem Stand', /const frost = zustand === 'karte' && !zuAlt \? frostZeile\(d, jetzt, tz\) : null;/.test(hnq) && /<span>\{frost\}<\/span>/.test(hnq));
+  }
+
   // Momentwert am Einsatz: Vermerk in der Sprache der Oberfläche bzw. der Kundenseite, nie der deutsche Satz des Servers
   const W1 = { temp_c: -3, source: 'dwd', modell: 'ICON-EU', today_min_c: null, quelle_text: 'Datenbasis: Deutscher Wetterdienst (ICON-EU), eigene Berechnungen (CC BY 4.0)' };
   const D2 = { temp_c: -1, source: 'dwd', modell: 'ICON-D2', quelle_text: 'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)' };

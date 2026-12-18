@@ -10191,6 +10191,18 @@
   "de": "Datenbasis: Deutscher Wetterdienst (Vorhersage {{modell}}), eigene Berechnungen (CC BY 4.0)",
   "t": "Основа на данните: Deutscher Wetterdienst (прогноза {{modell}}), собствени изчисления (CC BY 4.0)"
  },
+ "wd.heuteNachtDaten.frostMoeglichAb": {
+  "de": "Frost möglich ab ca. {{zeit}} – tiefste Temperatur {{temp}}",
+  "t": "Възможен мраз от около {{zeit}} – най-ниска температура {{temp}}"
+ },
+ "wd.heuteNachtDaten.frostMoeglich": {
+  "de": "Frost möglich – tiefste Temperatur {{temp}}",
+  "t": "Възможен мраз – най-ниска температура {{temp}}"
+ },
+ "wd.heuteNachtDaten.frostVorhergesagt": {
+  "de": "Frost vorhergesagt – tiefste Temperatur {{temp}}",
+  "t": "Прогнозира се мраз – най-ниска температура {{temp}}"
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Основа на данните: Deutscher Wetterdienst, собствени изчисления (CC BY 4.0)"
