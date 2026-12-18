@@ -3,6 +3,7 @@
 // ohne echten Server: Aufruf wie in den Apps, Fehlertexte, „nicht da“ → E-Mail-Weg, und dass der Menüpunkt aus ist und
 // die Seite im Produktions-Build fehlt.
 //   Aufruf:  node tests/feedback-zentral.test.mjs
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { check, ende, lade, quelle } from './q-helfer.mjs';
 
 const F = await lade('src/lib/feedbackZentral.ts');

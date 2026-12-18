@@ -8,6 +8,8 @@ import { ChevronRight, Sparkles, X } from 'lucide-react';
 import { useAsync } from '../components/ui';
 import { monatSchluessel, rbTitel, rueckblickFaellig, zahlText, type RbMonat, type Rueckblick } from './monatsRueckblick';
 import { ladeRueckblick } from './rueckblickDaten';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 const WEG = (org: string) => `wd-rueckblick-weg.${org}`;
 function weggeklickt(org: string, mo: RbMonat): boolean {
@@ -20,26 +22,26 @@ function weggeklickt(org: string, mo: RbMonat): boolean {
 
 /** „48 Einsätze · 12 Objekte · 7 Nächte im Einsatz“ — nur Zahlen (gleich wie die App-Karte) */
 export function kurzZeile(r: Rueckblick): string {
-  const teile = [`${zahlText(r.einsaetze)} ${r.einsaetze === 1 ? 'Einsatz' : 'Einsätze'}`];
-  if (r.objekte > 0) teile.push(`${zahlText(r.objekte)} ${r.objekte === 1 ? 'Objekt' : 'Objekte'}`);
-  if (r.naechte > 0) teile.push(`${zahlText(r.naechte)} ${r.naechte === 1 ? 'Nacht' : 'Nächte'} im Einsatz`);
+  const teile = [`${zahlText(r.einsaetze)} ${r.einsaetze === 1 ? $t('wd.RueckblickHinweis.einsatz') : $t('wd.RueckblickHinweis.einsaetze', { '#': r.einsaetze })}`];
+  if (r.objekte > 0) teile.push(`${zahlText(r.objekte)} ${r.objekte === 1 ? $t('wd.RueckblickHinweis.objekt') : $t('wd.RueckblickHinweis.objekte', { '#': r.objekte })}`);
+  if (r.naechte > 0) teile.push($t('wd.RueckblickHinweis.imEinsatz', { zahlText: zahlText(r.naechte), w: r.naechte === 1 ? $t('wd.RueckblickHinweis.nacht') : $t('wd.RueckblickHinweis.naechte', { '#': r.naechte }) }));
   return teile.join(' · ');
 }
 
 /** Reine Karte (auch für die Vorschau) */
 export function RueckblickHinweisKarte({ r, wir, ziel, weg }: { r: Rueckblick; wir: boolean; ziel: string; weg: () => void }) {
   return (
-    <section className="wd-rb-hinweis-karte" aria-label="Monatsrückblick">
+    <section className="wd-rb-hinweis-karte" aria-label={$t('wd.RueckblickHinweis.monatsrueckblick')}>
       <div className="wd-rb-kicker">
-        <Sparkles className="i" aria-hidden /> MONATSRÜCKBLICK
-        <button type="button" className="wd-rb-zu" onClick={weg} aria-label="Monatsrückblick ausblenden" title="Ausblenden bis nächsten Monat">
+        <Sparkles className="i" aria-hidden />{$t('wd.RueckblickHinweis.monatsrueckblick2')}
+        <button type="button" className="wd-rb-zu" onClick={weg} aria-label={$t('wd.RueckblickHinweis.monatsrueckblickAusblenden')} title={$t('wd.RueckblickHinweis.ausblendenBisNaechstenMonat')}>
           <X className="i" aria-hidden />
         </button>
       </div>
-      <h2>{rbTitel(r.monat, wir)} mit WinterDex</h2>
+      <h2>{rbTitel(r.monat, wir)}{$t('wd.RueckblickHinweis.mitWinterdex')}</h2>
       <p>{kurzZeile(r)}</p>
       <Link className="wd-rb-los" to={ziel}>
-        {wir ? 'Ansehen' : 'Ansehen & herunterladen'} <ChevronRight className="i" aria-hidden />
+        {wir ? $t('wd.RueckblickHinweis.ansehen') : $t('wd.RueckblickHinweis.ansehenHerunterladen')} <ChevronRight className="i" aria-hidden />
       </Link>
     </section>
   );
@@ -48,7 +50,7 @@ export function RueckblickHinweisKarte({ r, wir, ziel, weg }: { r: Rueckblick; w
 export function RueckblickHinweis({ client, orgId, tz, rolle }: { client: SupabaseClient; orgId: string; tz: string; rolle: string | null | undefined }) {
   const mo = rueckblickFaellig(Date.now(), tz);
   const [weg, setWeg] = useState(() => !!mo && weggeklickt(orgId, mo));
-  const state = useAsync(async () => (mo && !weg ? ladeRueckblick(client, orgId, mo).catch(() => null) : null), [client, orgId, mo ? monatSchluessel(mo) : '', weg]);
+  const state = useAsync(async () => (mo && !weg ? ladeRueckblick(client, orgId, mo, Date.now(), tz).catch(() => null) : null), [client, orgId, mo ? monatSchluessel(mo) : '', weg, tz]);
   const r = state.data;
   if (!mo || weg || !r || r.einsaetze === 0) return null;
   return (

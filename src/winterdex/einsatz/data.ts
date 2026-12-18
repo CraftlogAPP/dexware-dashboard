@@ -3,6 +3,8 @@
 
 import { isNetworkError, type EinsatzBackend, type TodayOp } from './backend';
 import type { Property } from '../types';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/wd-einsatz.ts';
 
 // Je Konto UND Betrieb: Nach einem Betriebswechsel stünden ohne Netz sonst die Objekte des alten Betriebs da — ein dort
 // erfasster Einsatz würde vom Server abgelehnt.
@@ -34,7 +36,7 @@ export async function loadEinsatzData(be: EinsatzBackend, userId: string, orgId:
     } catch {
       cached = null;
     }
-    if (!cached) throw new Error('Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.');
+    if (!cached) throw new Error($t('wd.einsatz.data.keineVerbindungZumServer'));
     return { properties: cached, todayOps: [], offline: true };
   }
 }

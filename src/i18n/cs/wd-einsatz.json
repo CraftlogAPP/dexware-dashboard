@@ -1,0 +1,16 @@
+{
+ "wd.einsatz.amount.liter": "Litry",
+ "wd.einsatz.backend.timeoutZeitueberschreitung": "timeout (překročení času)",
+ "wd.einsatz.context.useeinsatzAusserhalbDesEinsatz": "useEinsatz mimo oblast zásahů",
+ "wd.einsatz.data.keineVerbindungZumServer": "Žádné spojení se serverem. Zkontrolujte prosím internet a zkuste to znovu.",
+ "wd.einsatz.photo.bildNichtLesbar": "Obrázek nelze přečíst",
+ "wd.einsatz.photo.bildNichtVerarbeitbar": "Obrázek nelze zpracovat",
+ "wd.einsatz.send.unbekannterFehler": "neznámá chyba",
+ "wd.einsatz.send.keineBerechtigungFuerDiesen": "Žádné oprávnění pro tuto firmu nebo tento objekt (členství odebráno?).",
+ "wd.einsatz.send.hinweisAufDemGeraet": "[Upozornění: {{w}} v zařízení a v dokladu chybí.]",
+ "wd.einsatz.send.t1FotoWar": "1 fotka byla nečitelná",
+ "wd.einsatz.send.fotosWaren": "{{missing}} fotek bylo nečitelných",
+ "wd.einsatz.send.fotosWaren#few": "{{missing}} fotky byly nečitelné",
+ "wd.einsatz.store.keinIndexeddb": "žádné IndexedDB",
+ "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB přerušeno"
+}

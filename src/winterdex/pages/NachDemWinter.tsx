@@ -9,20 +9,22 @@ import { appIcon, getApp } from '../../apps/registry';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { betriebstyp, JAHRESNACHWEIS_PFAD, kacheln, KOMMUNAL_LINK, UEBERNAHME_PFAD, websiteLink, type BrueckenApp } from '../../lib/ganzjahr';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 const KACHEL: Record<BrueckenApp, { titel: string; text: string; zusatz?: string }> = {
   objektdex: {
-    titel: 'Hausbetreuung, Grünpflege, Reinigung',
-    text: 'Leistungen mit Turnus abhaken, Fotos, Mängel, PDF mit Soll/Ist für den Auftraggeber. Kehr- und Mährunden funktionieren wie deine Straßen-Touren.',
+    get titel() { return $t('wd.pages.NachDemWinter.hausbetreuungGruenpflegeReinigun'); },
+    get text() { return $t('wd.pages.NachDemWinter.leistungenMitTurnusAbhaken'); },
   },
   spieldex: {
-    titel: 'Spielplätze kontrollieren',
-    text: 'Sicht-, Funktions- und Jahreskontrolle nach EN 1176-7, Gerät für Gerät, Kontrollbuch als PDF.',
+    get titel() { return $t('wd.pages.NachDemWinter.spielplaetzeKontrollieren'); },
+    get text() { return $t('wd.pages.NachDemWinter.sichtFunktionsUndJahreskontrolle'); },
   },
   baumdex: {
-    titel: 'Bäume kontrollieren',
-    text: 'Baumkataster mit Karte, Fristen und Maßnahmen.',
-    zusatz: '14 Tage kostenlos testen, Abo über die Website.',
+    get titel() { return $t('wd.pages.NachDemWinter.baeumeKontrollieren'); },
+    get text() { return $t('wd.pages.NachDemWinter.baumkatasterMitKarteFristen'); },
+    get zusatz() { return $t('wd.pages.NachDemWinter.t14TageKostenlosTesten'); },
   },
 };
 
@@ -56,10 +58,9 @@ export function NachDemWinterInhalt({
   const apps = kacheln(typ);
   return (
     <>
-      <h1>Nach dem Winter weitermachen</h1>
+      <h1>{$t('wd.pages.NachDemWinter.nachDemWinterWeitermachen')}</h1>
       <p className="muted" style={{ marginTop: -6, maxWidth: 760 }}>
-        WinterDex macht Sommerpause, deine Daten bleiben. Im Herbst geht es nahtlos weiter. Für die Arbeit dazwischen gibt es Apps
-        mit derselben Bedienung:
+        {$t('wd.pages.NachDemWinter.winterdexMachtSommerpauseDeine')}
       </p>
       <div className="tile-grid" style={{ marginTop: 18 }}>
         {apps.map((id, i) => {
@@ -85,17 +86,17 @@ export function NachDemWinterInhalt({
               </p>
               {id === 'objektdex' && inhaber && (
                 <p className="small" style={{ flex: 'none' }}>
-                  Deine Objekte und Straßen-Touren übernimmst du danach mit einem Klick: <Link to={UEBERNAHME_PFAD}>Aus WinterDex übernehmen</Link>
+                  {$t('wd.pages.NachDemWinter.deineObjekteUndStrassen')}<Link to={UEBERNAHME_PFAD}>{$t('wd.pages.NachDemWinter.ausWinterdexUebernehmen')}</Link>
                 </p>
               )}
               {id === 'objektdex' && (inhaber || verwalter) && (
                 <p className="small" style={{ flex: 'none' }}>
-                  Winter und Rest des Jahres in einem PDF für den Auftraggeber: <Link to={JAHRESNACHWEIS_PFAD}>Ganzjahres-Nachweis</Link>
+                  {$t('wd.pages.NachDemWinter.winterUndRestDes')}<Link to={JAHRESNACHWEIS_PFAD}>{$t('wd.pages.NachDemWinter.ganzjahresNachweis')}</Link>
                 </p>
               )}
               <div className="tile-foot">
                 <a className="tile-open" href={websiteLink(id)} target="_blank" rel="noopener noreferrer">
-                  {id === 'objektdex' ? 'ObjektDex ansehen' : 'Ansehen'} <ArrowUpRight className="i" aria-hidden style={{ width: 15, height: 15, verticalAlign: '-2px' }} />
+                  {id === 'objektdex' ? $t('wd.pages.NachDemWinter.objektdexAnsehen') : $t('wd.pages.NachDemWinter.ansehen')} <ArrowUpRight className="i" aria-hidden style={{ width: 15, height: 15, verticalAlign: '-2px' }} />
                 </a>
               </div>
             </div>
@@ -103,13 +104,13 @@ export function NachDemWinterInhalt({
         })}
       </div>
       <p className="muted small" style={{ marginTop: 18, maxWidth: 760 }}>
-        Tipp: Objekte und Straßen-Touren, die du im Sommer nicht brauchst, pausieren — im Herbst mit einem Klick wieder aktiv.
+        {$t('wd.pages.NachDemWinter.tippObjekteUndStrassen')}
       </p>
       {typ === 'gemeinde' && (
         <div className="info-box" style={{ maxWidth: 760 }}>
-          Für Gemeinden gibt es alle Prüf- und Nachweis-Apps in einem Abo, auf Wunsch auf Rechnung:{' '}
+          {$tj('wd.pages.NachDemWinter.fuerGemeindenGibtEs', { w: ' ' })}
           <a href={KOMMUNAL_LINK} target="_blank" rel="noopener noreferrer">
-            dexware.app/kommunal
+            {$t('wd.pages.NachDemWinter.dexwareAppKommunal')}
           </a>
         </div>
       )}

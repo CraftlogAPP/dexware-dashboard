@@ -1,0 +1,11 @@
+{
+ "wd.tourEditor.strassenNetz.antwortUnbrauchbar": "Неизползваем отговор",
+ "wd.tourEditor.strassenNetz.strassennetzNichtErreichbar": "Пътната мрежа е недостъпна",
+ "wd.tourEditor.tourBau.strasse": "Улица {{w}}",
+ "wd.tourEditor.tourBau.bitteGibDerStrassen": "Моля, дайте име на маршрута по улици.",
+ "wd.tourEditor.tourBau.zeichneMindestensEineStrasse": "Начертайте поне една улица на картата.",
+ "wd.tourEditor.tourBau.hoechstensStrassenJeTour": "Най-много {{TOUR_MAX_ABSCHNITTE}} улици на маршрут.",
+ "wd.tourEditor.tourBau.strasseIstKuerzerAls": "Улица {{w}} е по-къса от {{STRASSE_MIN_M}} m – моля, премахнете я или я начертайте отново.",
+ "wd.tourEditor.tourBau.dieTourIstZu": "Маршрутът е твърде дълъг за една линия. Моля, разделете го на два маршрута по улици.",
+ "wd.tourEditor.tourBau.dieStrassenPassenNicht": "Улиците не съответстват на линията. Моля, презаредете страницата и опитайте отново."
+}

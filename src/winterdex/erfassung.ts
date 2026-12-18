@@ -8,6 +8,8 @@
 //
 // Bewusst ohne Laufzeit-Imports außer streumittel.ts (selbst ohne Imports): Node-Tests laden die Datei direkt.
 import { serverFehlt, TEXT_NETZ } from './streumittel';
+import { $t, $modulText } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 /**
  * org.ausfuehrung_abfragen → an/aus. null = die Spalte fehlt noch (Server-Update nicht eingespielt) bzw. kein Betrieb
@@ -32,15 +34,19 @@ export type ErfassungErgebnis =
   | { art: 'fehlt' }
   | { art: 'fehler'; text: string };
 
-export const TEXT_ERFASSUNG_ERKLAERUNG =
-  'Für die Abrechnung nach Arbeitsmittel: Beim Erfassen eines Einsatzes wird gefragt, ob von Hand, mit einem Gerät (z. B. Schneefräse) oder mit einem Fahrzeug (z. B. Räumschild) gearbeitet wurde – für alle im Team, in der App und im Browser. Die Excel-Liste summiert dann die Stunden je Objekt und je Mitarbeiter.';
-export const TEXT_ERFASSUNG_SERVER_UPDATE =
-  '„Hand / Gerät / Fahrzeug abfragen“ kommt mit dem nächsten Server-Update. Bis dahin wird beim Erfassen nicht gefragt.';
-export const TEXT_ERFASSUNG_KEINE_RECHTE = 'Nur Inhaber oder Verwalter können das ändern.';
+const $TEXT_ERFASSUNG_ERKLAERUNG = () => $t('wd.erfassung.fuerDieAbrechnungNach');
+export let TEXT_ERFASSUNG_ERKLAERUNG = $TEXT_ERFASSUNG_ERKLAERUNG();
+$modulText(() => (TEXT_ERFASSUNG_ERKLAERUNG = $TEXT_ERFASSUNG_ERKLAERUNG()));
+const $TEXT_ERFASSUNG_SERVER_UPDATE = () => $t('wd.erfassung.handGeraetFahrzeugAbfragen');
+export let TEXT_ERFASSUNG_SERVER_UPDATE = $TEXT_ERFASSUNG_SERVER_UPDATE();
+$modulText(() => (TEXT_ERFASSUNG_SERVER_UPDATE = $TEXT_ERFASSUNG_SERVER_UPDATE()));
+const $TEXT_ERFASSUNG_KEINE_RECHTE = () => $t('wd.erfassung.nurInhaberOderVerwalter');
+export let TEXT_ERFASSUNG_KEINE_RECHTE = $TEXT_ERFASSUNG_KEINE_RECHTE();
+$modulText(() => (TEXT_ERFASSUNG_KEINE_RECHTE = $TEXT_ERFASSUNG_KEINE_RECHTE()));
 
 /** Stand in einem Satz (unter dem Schalter) */
 export function erfassungStand(an: boolean): string {
-  return an ? 'An – beim Erfassen erscheint „Hand / Gerät / Fahrzeug“.' : 'Aus – beim Erfassen wird nicht gefragt.';
+  return an ? $t('wd.erfassung.anBeimErfassenErscheint') : $t('wd.erfassung.ausBeimErfassenWird');
 }
 
 /** Antwort von set_ausfuehrung_abfragen auswerten (Fehler des Aufrufs oder {ok, an} / {fehler}). */
@@ -49,11 +55,11 @@ export function erfassungAntwort(data: unknown, error: { code?: string; message?
     if (serverFehlt(error)) return { art: 'fehlt' };
     if (error.code === '42501' || /permission denied|row-level security/i.test(error.message ?? '')) return { art: 'fehler', text: TEXT_ERFASSUNG_KEINE_RECHTE };
     if (/failed to fetch|load failed|networkerror|network request failed|fetch failed|timeout/i.test(error.message ?? '')) return { art: 'fehler', text: TEXT_NETZ };
-    return { art: 'fehler', text: `Nicht gespeichert: ${error.message ?? 'unbekannter Fehler'}` };
+    return { art: 'fehler', text: $t('wd.erfassung.nichtGespeichert', { w: error.message ?? $t('wd.erfassung.unbekannterFehler') }) };
   }
   const r = (Array.isArray(data) ? data[0] : data) as { ok?: unknown; an?: unknown; fehler?: unknown } | null | undefined;
   if (r && typeof r === 'object' && r.fehler === 'keine_rechte') return { art: 'fehler', text: TEXT_ERFASSUNG_KEINE_RECHTE };
-  if (r && typeof r === 'object' && typeof r.fehler === 'string') return { art: 'fehler', text: `Nicht gespeichert (${r.fehler}).` };
+  if (r && typeof r === 'object' && typeof r.fehler === 'string') return { art: 'fehler', text: $t('wd.erfassung.nichtGespeichert2', { fehler: r.fehler }) };
   if (r && typeof r === 'object' && r.ok === true && typeof r.an === 'boolean') return { art: 'ok', an: r.an };
-  return { art: 'fehler', text: 'Nicht gespeichert: unerwartete Antwort vom Server.' };
+  return { art: 'fehler', text: $t('wd.erfassung.nichtGespeichertUnerwarteteAntwo') };
 }

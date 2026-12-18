@@ -10,6 +10,9 @@
  *                  entfernen und ObjektDex in suite.js (unter `extern`, eigenes Abo — seit 26.11.2026 nicht im
  *                  Suite-Abo) und apps.json aufnehmen.
  */
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
+
 export const OBJEKTDEX_OEFFENTLICH = true;
 
 /** Übernahme WinterDex → ObjektDex im Dashboard (Stufe 1, Plan 5.6) */
@@ -103,9 +106,9 @@ export function paketInfoText(
   if (appId !== 'winterdex' && appId !== 'objektdex') return null;
   if (stand.suiteActive || stand.proActive || stand.viaOrg) return null;
   const kombi = appId === 'winterdex'
-    ? `Schon ObjektDex-Jahreskunde? Dann bekommst du WinterDex Pro in der WinterDex-App zum Kombi-Preis von ${PAKET_PREISE.kombiWinterdex} im Jahr (Team: ${PAKET_PREISE.kombiWinterdexTeam}).`
-    : `Schon WinterDex-Jahreskunde? Dann bekommst du ObjektDex Pro in der ObjektDex-App zum Kombi-Preis von ${PAKET_PREISE.kombiObjektdex} im Jahr (Team: ${PAKET_PREISE.kombiObjektdexTeam}).`;
-  return `Ganzjahres-Paket: WinterDex + ObjektDex – Pro in beiden Apps für ${PAKET_PREISE.jahr} im Jahr oder ${PAKET_PREISE.monat} im Monat (Team bis 50 Mitarbeiter: ${PAKET_PREISE.teamJahr} im Jahr oder ${PAKET_PREISE.teamMonat} im Monat). Abschluss in der WinterDex- oder ObjektDex-App (Google Play)${imBrowser ? " oder hier im Browser (Zahlung über Paddle)" : ""}; es gilt für dein Konto mit derselben E-Mail-Adresse in beiden Apps. ${kombi}`;
+    ? $t('rahmen.lib.ganzjahr.schonObjektdexJahreskundeDann', { kombiWinterdex: PAKET_PREISE.kombiWinterdex, kombiWinterdexTeam: PAKET_PREISE.kombiWinterdexTeam })
+    : $t('rahmen.lib.ganzjahr.schonWinterdexJahreskundeDann', { kombiObjektdex: PAKET_PREISE.kombiObjektdex, kombiObjektdexTeam: PAKET_PREISE.kombiObjektdexTeam });
+  return $t('rahmen.lib.ganzjahr.ganzjahresPaketWinterdexObjektde', { jahr: PAKET_PREISE.jahr, monat: PAKET_PREISE.monat, teamJahr: PAKET_PREISE.teamJahr, teamMonat: PAKET_PREISE.teamMonat, w: imBrowser ? $t('rahmen.lib.ganzjahr.oderHierImBrowser') : "", kombi });
 }
 
 // --- Ganzjahres-Paket/Kombi im Browser (Paddle, Alex 28.11.2026: „gleich zum Start“) -----------------------------------

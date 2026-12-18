@@ -3,6 +3,9 @@
 // Wartezeit wächst mit jedem Fehlversuch: 5 Min → 15 Min → 1 Std → 3 Std → danach alle 6 Std.
 // „Jetzt senden“ versucht sofort (force). Gemeinsam für alle Handy-Ansichten (Außendienst, Vor Ort).
 
+import { $t, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
+
 export interface RejectInfo {
   /** Meldung des Servers (gesetzt = abgelehnt, kein Netzproblem) */
   lastError?: string;
@@ -41,8 +44,8 @@ export function markRejected<T extends RejectInfo>(r: T, error: string, now = ne
 /** „ · nächster automatischer Versuch 14:20“ für die Anzeige abgelehnter Einträge (lokale Zeit). */
 export function nextTryLabel(r: RejectInfo): string {
   const at = nextTryAt(r);
-  if (!at || at.getTime() <= Date.now()) return ' · wird beim nächsten Durchgang erneut versucht';
-  const time = at.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  if (!at || at.getTime() <= Date.now()) return $t('rahmen.lib.retryLater.wirdBeimNaechstenDurchgang');
+  const time = at.toLocaleTimeString($gebiet('de-DE'), { hour: '2-digit', minute: '2-digit' });
   const sameDay = at.toDateString() === new Date().toDateString();
-  return ` · nächster automatischer Versuch ${time} Uhr${sameDay ? '' : ` am ${at.toLocaleDateString('de-DE')}`}`;
+  return $t('rahmen.lib.retryLater.naechsterAutomatischerVersuchUhr', { time, w: sameDay ? '' : $t('rahmen.lib.retryLater.am', { toLocaleDateString: at.toLocaleDateString($gebiet('de-DE')) }) });
 }

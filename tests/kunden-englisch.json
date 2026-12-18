@@ -1,0 +1,1627 @@
+{
+ "icu": "78.3",
+ "texte": {
+  "nachweis.titel": "Winter service record",
+  "nachweis.titelObjekt": "Winter service record – {{objekt}}",
+  "nachweis.titelObjekt +werte": "Winter service record – Maple Court",
+  "nachweis.laden": "Loading records …",
+  "nachweis.flaechen": "Areas: {{flaechen}}",
+  "nachweis.flaechen +werte": "Areas: Sidewalk",
+  "nachweis.zeitraumAria": "Period",
+  "nachweis.pdf": "Save as PDF",
+  "nachweis.von": "from",
+  "nachweis.bis": "to",
+  "nachweis.anzeigen": "Show",
+  "nachweis.zahl.einsatz": "job",
+  "nachweis.zahl.einsaetze": "jobs",
+  "nachweis.zahl.tag": "day with a job",
+  "nachweis.zahl.tage": "days with jobs",
+  "nachweis.zahl.vonGesamt": "{{n}} of {{gesamt}}",
+  "nachweis.zahl.vonGesamt +werte": "2 of 3",
+  "nachweis.zahl.vonGesamt n=0": "0 of 3",
+  "nachweis.zahl.vonGesamt n=1": "1 of 3",
+  "nachweis.zahl.vonGesamt n=2": "2 of 3",
+  "nachweis.zahl.vonGesamt n=3": "3 of 3",
+  "nachweis.zahl.vonGesamt n=4": "4 of 3",
+  "nachweis.zahl.vonGesamt n=5": "5 of 3",
+  "nachweis.zahl.vonGesamt n=11": "11 of 3",
+  "nachweis.zahl.vonGesamt n=12": "12 of 3",
+  "nachweis.zahl.vonGesamt n=21": "21 of 3",
+  "nachweis.zahl.vonGesamt n=22": "22 of 3",
+  "nachweis.zahl.vonGesamt n=25": "25 of 3",
+  "nachweis.zahl.vonGesamt n=100": "100 of 3",
+  "nachweis.zahl.vonGesamt n=101": "101 of 3",
+  "nachweis.zahl.vonGesamt n=1000": "1000 of 3",
+  "nachweis.zahl.vonGesamt n=1.5": "1.5 of 3",
+  "nachweis.zahl.vorOrt": "confirmed on site by GPS",
+  "nachweis.zahl.letzter": "latest job",
+  "nachweis.zeitraum": "Period: {{von}} – {{bis}}",
+  "nachweis.zeitraum +werte": "Period: 1 Oct 2026 – 2 Dec 2026",
+  "nachweis.zeitraum.storniert1": "plus {{n}} cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 +werte": "plus 2 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=0": "plus 0 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=1": "plus 1 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=2": "plus 2 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=3": "plus 3 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=4": "plus 4 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=5": "plus 5 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=11": "plus 11 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=12": "plus 12 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=21": "plus 21 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=22": "plus 22 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=25": "plus 25 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=100": "plus 100 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=101": "plus 101 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=1000": "plus 1000 cancelled entry (marked)",
+  "nachweis.zeitraum.storniert1 n=1.5": "plus 1.5 cancelled entry (marked)",
+  "nachweis.zeitraum.storniertN": "plus {{n}} cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN +werte": "plus 2 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=0": "plus 0 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=1": "plus 1 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=2": "plus 2 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=3": "plus 3 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=4": "plus 4 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=5": "plus 5 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=11": "plus 11 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=12": "plus 12 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=21": "plus 21 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=22": "plus 22 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=25": "plus 25 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=100": "plus 100 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=101": "plus 101 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=1000": "plus 1000 cancelled entries (marked)",
+  "nachweis.zeitraum.storniertN n=1.5": "plus 1.5 cancelled entries (marked)",
+  "nachweis.zeitraum.laedt": "loading …",
+  "nachweis.gekuerzt": "Showing the latest 1,000 jobs in this period — for older ones, please choose a shorter period.",
+  "nachweis.fotosGekuerzt": "Photos of older jobs in this period are not included here (at most 300 photos per request) — please choose a shorter period.",
+  "nachweis.leer": "No jobs are documented for the selected period.",
+  "nachweis.fotoDialog": "Photo",
+  "nachweis.fotoGross": "Photo of the job",
+  "zeitraum.saison": "Season {{saison}}",
+  "zeitraum.saison +werte": "Season 2026/27",
+  "zeitraum.eigen": "Custom period",
+  "einsatz.storniert": "Cancelled — withdrawn by the business, does not count as a job",
+  "einsatz.nachgetragen": "Recorded afterwards",
+  "einsatz.fotoAria": "Show photo {{n}} full size",
+  "einsatz.fotoAria +werte": "Show photo 2 full size",
+  "einsatz.fotoAria n=0": "Show photo 0 full size",
+  "einsatz.fotoAria n=1": "Show photo 1 full size",
+  "einsatz.fotoAria n=2": "Show photo 2 full size",
+  "einsatz.fotoAria n=3": "Show photo 3 full size",
+  "einsatz.fotoAria n=4": "Show photo 4 full size",
+  "einsatz.fotoAria n=5": "Show photo 5 full size",
+  "einsatz.fotoAria n=11": "Show photo 11 full size",
+  "einsatz.fotoAria n=12": "Show photo 12 full size",
+  "einsatz.fotoAria n=21": "Show photo 21 full size",
+  "einsatz.fotoAria n=22": "Show photo 22 full size",
+  "einsatz.fotoAria n=25": "Show photo 25 full size",
+  "einsatz.fotoAria n=100": "Show photo 100 full size",
+  "einsatz.fotoAria n=101": "Show photo 101 full size",
+  "einsatz.fotoAria n=1000": "Show photo 1000 full size",
+  "einsatz.fotoAria n=1.5": "Show photo 1.5 full size",
+  "einsatz.fotoAlt": "Photo {{n}} of the job",
+  "einsatz.fotoAlt +werte": "Photo 2 of the job",
+  "einsatz.fotoAlt n=0": "Photo 0 of the job",
+  "einsatz.fotoAlt n=1": "Photo 1 of the job",
+  "einsatz.fotoAlt n=2": "Photo 2 of the job",
+  "einsatz.fotoAlt n=3": "Photo 3 of the job",
+  "einsatz.fotoAlt n=4": "Photo 4 of the job",
+  "einsatz.fotoAlt n=5": "Photo 5 of the job",
+  "einsatz.fotoAlt n=11": "Photo 11 of the job",
+  "einsatz.fotoAlt n=12": "Photo 12 of the job",
+  "einsatz.fotoAlt n=21": "Photo 21 of the job",
+  "einsatz.fotoAlt n=22": "Photo 22 of the job",
+  "einsatz.fotoAlt n=25": "Photo 25 of the job",
+  "einsatz.fotoAlt n=100": "Photo 100 of the job",
+  "einsatz.fotoAlt n=101": "Photo 101 of the job",
+  "einsatz.fotoAlt n=1000": "Photo 1000 of the job",
+  "einsatz.fotoAlt n=1.5": "Photo 1.5 of the job",
+  "einsatz.weitereFoto1": "{{n}} more photo is held by the business",
+  "einsatz.weitereFoto1 +werte": "2 more photo is held by the business",
+  "einsatz.weitereFoto1 n=0": "0 more photo is held by the business",
+  "einsatz.weitereFoto1 n=1": "1 more photo is held by the business",
+  "einsatz.weitereFoto1 n=2": "2 more photo is held by the business",
+  "einsatz.weitereFoto1 n=3": "3 more photo is held by the business",
+  "einsatz.weitereFoto1 n=4": "4 more photo is held by the business",
+  "einsatz.weitereFoto1 n=5": "5 more photo is held by the business",
+  "einsatz.weitereFoto1 n=11": "11 more photo is held by the business",
+  "einsatz.weitereFoto1 n=12": "12 more photo is held by the business",
+  "einsatz.weitereFoto1 n=21": "21 more photo is held by the business",
+  "einsatz.weitereFoto1 n=22": "22 more photo is held by the business",
+  "einsatz.weitereFoto1 n=25": "25 more photo is held by the business",
+  "einsatz.weitereFoto1 n=100": "100 more photo is held by the business",
+  "einsatz.weitereFoto1 n=101": "101 more photo is held by the business",
+  "einsatz.weitereFoto1 n=1000": "1000 more photo is held by the business",
+  "einsatz.weitereFoto1 n=1.5": "1.5 more photo is held by the business",
+  "einsatz.weitereFotoN": "{{n}} more photos are held by the business",
+  "einsatz.weitereFotoN +werte": "2 more photos are held by the business",
+  "einsatz.weitereFotoN n=0": "0 more photos are held by the business",
+  "einsatz.weitereFotoN n=1": "1 more photos are held by the business",
+  "einsatz.weitereFotoN n=2": "2 more photos are held by the business",
+  "einsatz.weitereFotoN n=3": "3 more photos are held by the business",
+  "einsatz.weitereFotoN n=4": "4 more photos are held by the business",
+  "einsatz.weitereFotoN n=5": "5 more photos are held by the business",
+  "einsatz.weitereFotoN n=11": "11 more photos are held by the business",
+  "einsatz.weitereFotoN n=12": "12 more photos are held by the business",
+  "einsatz.weitereFotoN n=21": "21 more photos are held by the business",
+  "einsatz.weitereFotoN n=22": "22 more photos are held by the business",
+  "einsatz.weitereFotoN n=25": "25 more photos are held by the business",
+  "einsatz.weitereFotoN n=100": "100 more photos are held by the business",
+  "einsatz.weitereFotoN n=101": "101 more photos are held by the business",
+  "einsatz.weitereFotoN n=1000": "1000 more photos are held by the business",
+  "einsatz.weitereFotoN n=1.5": "1.5 more photos are held by the business",
+  "einsatz.pruefcode": "Verification code {{code}}",
+  "einsatz.pruefcode +werte": "Verification code a3f91c2b7d10",
+  "einsatz.eingang": "Received by server {{zeit}}",
+  "einsatz.eingang +werte": "Received by server 2 Dec 2026, 05:34 EET",
+  "massnahme.cleared": "Cleared",
+  "massnahme.gritted": "Gritted",
+  "massnahme.cleared_gritted": "Cleared + gritted",
+  "massnahme.checked_no_action": "Checked — no action needed",
+  "gps.vor_ort": "Confirmed on site by GPS",
+  "gps.gps": "GPS stamp present, not confirmed at the property",
+  "gps.ohne": "No GPS stamp",
+  "streumittel.Splitt": "Grit",
+  "streumittel.Salz": "Salt",
+  "streumittel.Sole": "Brine",
+  "streumittel.Granulat": "Granules",
+  "streumittel.Sonstiges": "Other",
+  "wetter.schneefall": "Snowfall {{wert}}",
+  "wetter.schneefall +werte": "Snowfall 3 cm",
+  "wetter.niederschlag": "Precipitation {{wert}}",
+  "wetter.niederschlag +werte": "Precipitation 3 cm",
+  "wetter.wind": "Wind {{wert}}",
+  "wetter.wind +werte": "Wind 3 cm",
+  "zeit.alleOrtszeit": "All times in local time{{land}} ({{zone}}{{versatz}})",
+  "zeit.alleOrtszeit +werte": "All times in local time, Finland (Europe/Helsinki, EET = UTC+2)",
+  "zeit.alleUtc": "All times in UTC",
+  "pdf.ios": "To save as PDF: in the print window, tap the share icon at the top → “Save to Files” (or send it directly by email/WhatsApp).",
+  "pdf.android": "To save as PDF: in the print dialog, choose “Save as PDF” as the printer at the top.",
+  "pdf.sonst": "In the print dialog, choose “Save as PDF”.",
+  "fuss.titel": "Record of documented jobs.",
+  "fuss.text": "The information comes from the job records of {{betrieb}}. On receipt, the server records the time received and the comparison of the GPS stamp with the property location; each entry carries a verification code and cannot be changed afterwards — cancelled entries remain visible and marked. The weather conditions were retrieved automatically at the time of the job.",
+  "fuss.text +werte": "The information comes from the job records of Sample LLC. On receipt, the server records the time received and the comparison of the GPS stamp with the property location; each entry carries a verification code and cannot be changed afterwards — cancelled entries remain visible and marked. The weather conditions were retrieved automatically at the time of the job.",
+  "fuss.ohneGps": "GPS coordinates are not shown here.",
+  "fuss.ohneGpsNamen": "GPS coordinates and names of team members are not shown here.",
+  "fuss.stand": "As of: {{zeit}}",
+  "fuss.stand +werte": "As of: 2 Dec 2026, 05:34 EET",
+  "fuss.gueltigBis": "This link is valid until {{tag}}.",
+  "fuss.gueltigBis +werte": "This link is valid until 30 Apr 2027.",
+  "fuss.marke": "Record created with {{winterdex}} – the app for winter service · winterdex.dexware.app",
+  "fuss.marke +werte": "Record created with WinterDex – the app for winter service · winterdex.dexware.app",
+  "fuss.mehr": "More apps for property care and inspection duties:",
+  "fuss.datenschutz": "Privacy policy",
+  "fuss.impressum": "Legal notice",
+  "ruht.titel": "Records are currently paused",
+  "ruht.text": "Online records for {{objekt}} are not enabled at the moment.",
+  "ruht.text +werte": "Online records for Maple Court are not enabled at the moment.",
+  "ruht.objektLeer": "this property",
+  "ruht.kontakt": "For records, please contact {{betrieb}} directly.",
+  "ruht.kontakt +werte": "For records, please contact Sample LLC directly.",
+  "ruht.betriebLeer": "your winter service provider",
+  "ungueltig.titel": "This link is not valid",
+  "ungueltig.text": "The link may have been withdrawn by the winter service provider, may have expired or may have been copied incompletely.",
+  "ungueltig.tipp": "Please ask the business for a current link.",
+  "keinLink.titel": "Link incomplete",
+  "keinLink.text": "Please open the complete link from your winter service provider’s message — it ends with a long string of characters after “#”.",
+  "gedrosselt.titel": "Please wait a moment",
+  "gedrosselt.text1": "There were a lot of requests from this connection in a short time. Please try again in about {{n}} minute.",
+  "gedrosselt.text1 +werte": "There were a lot of requests from this connection in a short time. Please try again in about 2 minute.",
+  "gedrosselt.text1 n=0": "There were a lot of requests from this connection in a short time. Please try again in about 0 minute.",
+  "gedrosselt.text1 n=1": "There were a lot of requests from this connection in a short time. Please try again in about 1 minute.",
+  "gedrosselt.text1 n=2": "There were a lot of requests from this connection in a short time. Please try again in about 2 minute.",
+  "gedrosselt.text1 n=3": "There were a lot of requests from this connection in a short time. Please try again in about 3 minute.",
+  "gedrosselt.text1 n=4": "There were a lot of requests from this connection in a short time. Please try again in about 4 minute.",
+  "gedrosselt.text1 n=5": "There were a lot of requests from this connection in a short time. Please try again in about 5 minute.",
+  "gedrosselt.text1 n=11": "There were a lot of requests from this connection in a short time. Please try again in about 11 minute.",
+  "gedrosselt.text1 n=12": "There were a lot of requests from this connection in a short time. Please try again in about 12 minute.",
+  "gedrosselt.text1 n=21": "There were a lot of requests from this connection in a short time. Please try again in about 21 minute.",
+  "gedrosselt.text1 n=22": "There were a lot of requests from this connection in a short time. Please try again in about 22 minute.",
+  "gedrosselt.text1 n=25": "There were a lot of requests from this connection in a short time. Please try again in about 25 minute.",
+  "gedrosselt.text1 n=100": "There were a lot of requests from this connection in a short time. Please try again in about 100 minute.",
+  "gedrosselt.text1 n=101": "There were a lot of requests from this connection in a short time. Please try again in about 101 minute.",
+  "gedrosselt.text1 n=1000": "There were a lot of requests from this connection in a short time. Please try again in about 1000 minute.",
+  "gedrosselt.text1 n=1.5": "There were a lot of requests from this connection in a short time. Please try again in about 1.5 minute.",
+  "gedrosselt.textN": "There were a lot of requests from this connection in a short time. Please try again in about {{n}} minutes.",
+  "gedrosselt.textN +werte": "There were a lot of requests from this connection in a short time. Please try again in about 2 minutes.",
+  "gedrosselt.textN n=0": "There were a lot of requests from this connection in a short time. Please try again in about 0 minutes.",
+  "gedrosselt.textN n=1": "There were a lot of requests from this connection in a short time. Please try again in about 1 minutes.",
+  "gedrosselt.textN n=2": "There were a lot of requests from this connection in a short time. Please try again in about 2 minutes.",
+  "gedrosselt.textN n=3": "There were a lot of requests from this connection in a short time. Please try again in about 3 minutes.",
+  "gedrosselt.textN n=4": "There were a lot of requests from this connection in a short time. Please try again in about 4 minutes.",
+  "gedrosselt.textN n=5": "There were a lot of requests from this connection in a short time. Please try again in about 5 minutes.",
+  "gedrosselt.textN n=11": "There were a lot of requests from this connection in a short time. Please try again in about 11 minutes.",
+  "gedrosselt.textN n=12": "There were a lot of requests from this connection in a short time. Please try again in about 12 minutes.",
+  "gedrosselt.textN n=21": "There were a lot of requests from this connection in a short time. Please try again in about 21 minutes.",
+  "gedrosselt.textN n=22": "There were a lot of requests from this connection in a short time. Please try again in about 22 minutes.",
+  "gedrosselt.textN n=25": "There were a lot of requests from this connection in a short time. Please try again in about 25 minutes.",
+  "gedrosselt.textN n=100": "There were a lot of requests from this connection in a short time. Please try again in about 100 minutes.",
+  "gedrosselt.textN n=101": "There were a lot of requests from this connection in a short time. Please try again in about 101 minutes.",
+  "gedrosselt.textN n=1000": "There were a lot of requests from this connection in a short time. Please try again in about 1000 minutes.",
+  "gedrosselt.textN n=1.5": "There were a lot of requests from this connection in a short time. Please try again in about 1.5 minutes.",
+  "fehler.titel": "Currently unavailable",
+  "fehler.text": "The records cannot be loaded at the moment. Please try again in a few minutes.",
+  "fehler.knopf": "Try again",
+  "abm.seitenTitel": "Unsubscribe from record emails",
+  "abm.keinLink.titel": "Link incomplete",
+  "abm.keinLink.text": "Please open the complete unsubscribe link from the email (at the very bottom of the record email).",
+  "abm.start.titel": "Unsubscribe from record emails",
+  "abm.start.text": "After each day with a winter service job, you automatically receive a record by email. Would you like to stop receiving these emails?",
+  "abm.knopf": "Unsubscribe",
+  "abm.moment": "One moment …",
+  "abm.ab.titel": "Unsubscribed",
+  "abm.ab.text": "You will no longer receive record emails{{vonBetrieb}}{{anAdresse}}. The records themselves remain stored with the business.",
+  "abm.ab.text +werte": "You will no longer receive record emails from Sample LLC (to v…@example.com). The records themselves remain stored with the business.",
+  "abm.vonBetrieb": " from {{betrieb}}",
+  "abm.vonBetrieb +werte": " from Sample LLC",
+  "abm.anAdresse": " (to {{email}})",
+  "abm.anAdresse +werte": " (to v…@example.com)",
+  "abm.wieder": "Subscribe again",
+  "abm.aktiv.titel": "Subscribed again",
+  "abm.aktiv.text": "You will receive the record emails{{vonBetrieb}} again – one email after each day with a job.",
+  "abm.aktiv.text +werte": "You will receive the record emails from Sample LLC again – one email after each day with a job.",
+  "abm.gesperrt.titel": "No more record emails",
+  "abm.gesperrt.text": "No more record emails{{vonBetrieb}} will be sent to this address. If you have any questions, please contact the business directly.",
+  "abm.gesperrt.text +werte": "No more record emails from Sample LLC will be sent to this address. If you have any questions, please contact the business directly.",
+  "abm.ungueltig.titel": "This link is not valid",
+  "abm.ungueltig.text": "The unsubscribe link is incomplete or no longer active.",
+  "abm.fehler.titel": "Not possible right now",
+  "abm.fehler.text": "Please try again in a few minutes.",
+  "abm.zurueck": "Back",
+  "abm.fuss": "Record created with WinterDex"
+ },
+ "seite": {
+  "einsaetze n=0": "jobs",
+  "tage n=0": "days with jobs",
+  "storniert n=0": "plus 0 cancelled entries (marked)",
+  "weitereFotos n=0": "0 more photos are held by the business",
+  "warten n=0": "There were a lot of requests from this connection in a short time. Please try again in about 0 minutes.",
+  "einsaetze n=1": "job",
+  "tage n=1": "day with a job",
+  "storniert n=1": "plus 1 cancelled entry (marked)",
+  "weitereFotos n=1": "1 more photo is held by the business",
+  "warten n=1": "There were a lot of requests from this connection in a short time. Please try again in about 1 minute.",
+  "einsaetze n=2": "jobs",
+  "tage n=2": "days with jobs",
+  "storniert n=2": "plus 2 cancelled entries (marked)",
+  "weitereFotos n=2": "2 more photos are held by the business",
+  "warten n=2": "There were a lot of requests from this connection in a short time. Please try again in about 2 minutes.",
+  "einsaetze n=3": "jobs",
+  "tage n=3": "days with jobs",
+  "storniert n=3": "plus 3 cancelled entries (marked)",
+  "weitereFotos n=3": "3 more photos are held by the business",
+  "warten n=3": "There were a lot of requests from this connection in a short time. Please try again in about 3 minutes.",
+  "einsaetze n=4": "jobs",
+  "tage n=4": "days with jobs",
+  "storniert n=4": "plus 4 cancelled entries (marked)",
+  "weitereFotos n=4": "4 more photos are held by the business",
+  "warten n=4": "There were a lot of requests from this connection in a short time. Please try again in about 4 minutes.",
+  "einsaetze n=5": "jobs",
+  "tage n=5": "days with jobs",
+  "storniert n=5": "plus 5 cancelled entries (marked)",
+  "weitereFotos n=5": "5 more photos are held by the business",
+  "warten n=5": "There were a lot of requests from this connection in a short time. Please try again in about 5 minutes.",
+  "einsaetze n=11": "jobs",
+  "tage n=11": "days with jobs",
+  "storniert n=11": "plus 11 cancelled entries (marked)",
+  "weitereFotos n=11": "11 more photos are held by the business",
+  "warten n=11": "There were a lot of requests from this connection in a short time. Please try again in about 11 minutes.",
+  "einsaetze n=12": "jobs",
+  "tage n=12": "days with jobs",
+  "storniert n=12": "plus 12 cancelled entries (marked)",
+  "weitereFotos n=12": "12 more photos are held by the business",
+  "warten n=12": "There were a lot of requests from this connection in a short time. Please try again in about 12 minutes.",
+  "einsaetze n=21": "jobs",
+  "tage n=21": "days with jobs",
+  "storniert n=21": "plus 21 cancelled entries (marked)",
+  "weitereFotos n=21": "21 more photos are held by the business",
+  "warten n=21": "There were a lot of requests from this connection in a short time. Please try again in about 21 minutes.",
+  "einsaetze n=22": "jobs",
+  "tage n=22": "days with jobs",
+  "storniert n=22": "plus 22 cancelled entries (marked)",
+  "weitereFotos n=22": "22 more photos are held by the business",
+  "warten n=22": "There were a lot of requests from this connection in a short time. Please try again in about 22 minutes.",
+  "einsaetze n=25": "jobs",
+  "tage n=25": "days with jobs",
+  "storniert n=25": "plus 25 cancelled entries (marked)",
+  "weitereFotos n=25": "25 more photos are held by the business",
+  "warten n=25": "There were a lot of requests from this connection in a short time. Please try again in about 25 minutes.",
+  "einsaetze n=100": "jobs",
+  "tage n=100": "days with jobs",
+  "storniert n=100": "plus 100 cancelled entries (marked)",
+  "weitereFotos n=100": "100 more photos are held by the business",
+  "warten n=100": "There were a lot of requests from this connection in a short time. Please try again in about 100 minutes.",
+  "einsaetze n=101": "jobs",
+  "tage n=101": "days with jobs",
+  "storniert n=101": "plus 101 cancelled entries (marked)",
+  "weitereFotos n=101": "101 more photos are held by the business",
+  "warten n=101": "There were a lot of requests from this connection in a short time. Please try again in about 101 minutes.",
+  "einsaetze n=1000": "jobs",
+  "tage n=1000": "days with jobs",
+  "storniert n=1000": "plus 1000 cancelled entries (marked)",
+  "weitereFotos n=1000": "1000 more photos are held by the business",
+  "warten n=1000": "There were a lot of requests from this connection in a short time. Please try again in about 1000 minutes.",
+  "einsaetze n=1.5": "jobs",
+  "tage n=1.5": "days with jobs",
+  "storniert n=1.5": "plus 1.5 cancelled entries (marked)",
+  "weitereFotos n=1.5": "1.5 more photos are held by the business",
+  "warten n=1.5": "There were a lot of requests from this connection in a short time. Please try again in about 1.5 minutes."
+ },
+ "locale": {
+  "US Europe/Vienna": "en-US",
+  "US America/New_York": "en-US",
+  "US UTC": "en-US",
+  "CA Europe/Vienna": "en-CA",
+  "CA America/New_York": "en-CA",
+  "CA UTC": "en-CA",
+  "GB Europe/Vienna": "en-GB",
+  "GB America/New_York": "en-GB",
+  "GB UTC": "en-GB",
+  "IE Europe/Vienna": "en-IE",
+  "IE America/New_York": "en-IE",
+  "IE UTC": "en-IE",
+  "AU Europe/Vienna": "en-AU",
+  "AU America/New_York": "en-AU",
+  "AU UTC": "en-AU",
+  "NZ Europe/Vienna": "en-NZ",
+  "NZ America/New_York": "en-NZ",
+  "NZ UTC": "en-NZ",
+  "ZA Europe/Vienna": "en-ZA",
+  "ZA America/New_York": "en-ZA",
+  "ZA UTC": "en-ZA",
+  "IN Europe/Vienna": "en-IN",
+  "IN America/New_York": "en-IN",
+  "IN UTC": "en-IN",
+  "SG Europe/Vienna": "en-SG",
+  "SG America/New_York": "en-SG",
+  "SG UTC": "en-SG",
+  "FI Europe/Vienna": "en-GB",
+  "FI America/New_York": "en-GB",
+  "FI UTC": "en-GB",
+  "SE Europe/Vienna": "en-GB",
+  "SE America/New_York": "en-GB",
+  "SE UTC": "en-GB",
+  "NO Europe/Vienna": "en-GB",
+  "NO America/New_York": "en-GB",
+  "NO UTC": "en-GB",
+  "DK Europe/Vienna": "en-GB",
+  "DK America/New_York": "en-GB",
+  "DK UTC": "en-GB",
+  "PL Europe/Vienna": "en-GB",
+  "PL America/New_York": "en-GB",
+  "PL UTC": "en-GB",
+  "HU Europe/Vienna": "en-GB",
+  "HU America/New_York": "en-GB",
+  "HU UTC": "en-GB",
+  "CZ Europe/Vienna": "en-GB",
+  "CZ America/New_York": "en-GB",
+  "CZ UTC": "en-GB",
+  "RO Europe/Vienna": "en-GB",
+  "RO America/New_York": "en-GB",
+  "RO UTC": "en-GB",
+  "BG Europe/Vienna": "en-GB",
+  "BG America/New_York": "en-GB",
+  "BG UTC": "en-GB",
+  "IT Europe/Vienna": "en-GB",
+  "IT America/New_York": "en-GB",
+  "IT UTC": "en-GB",
+  "FR Europe/Vienna": "en-GB",
+  "FR America/New_York": "en-GB",
+  "FR UTC": "en-GB",
+  "BE Europe/Vienna": "en-GB",
+  "BE America/New_York": "en-GB",
+  "BE UTC": "en-GB",
+  "LU Europe/Vienna": "en-GB",
+  "LU America/New_York": "en-GB",
+  "LU UTC": "en-GB",
+  "NL Europe/Vienna": "en-GB",
+  "NL America/New_York": "en-GB",
+  "NL UTC": "en-GB",
+  "IS Europe/Vienna": "en-GB",
+  "IS America/New_York": "en-GB",
+  "IS UTC": "en-GB",
+  "AT Europe/Vienna": "en-GB",
+  "AT America/New_York": "en-GB",
+  "AT UTC": "en-GB",
+  "DE Europe/Vienna": "en-GB",
+  "DE America/New_York": "en-GB",
+  "DE UTC": "en-GB",
+  "CH Europe/Vienna": "en-GB",
+  "CH America/New_York": "en-GB",
+  "CH UTC": "en-GB",
+  "LI Europe/Vienna": "en-GB",
+  "LI America/New_York": "en-GB",
+  "LI UTC": "en-GB",
+  "undefined Europe/Vienna": "en-GB",
+  "undefined America/New_York": "en-US",
+  "undefined UTC": "en-GB",
+  " Europe/Vienna": "en-GB",
+  " America/New_York": "en-US",
+  " UTC": "en-GB",
+  "XX Europe/Vienna": "en-GB",
+  "XX America/New_York": "en-GB",
+  "XX UTC": "en-GB",
+  "us Europe/Vienna": "en-US",
+  "us America/New_York": "en-US",
+  "us UTC": "en-US"
+ },
+ "allgemein": {
+  "quelle [{\"source\":\"open-meteo\"}]": "Weather data: Open-Meteo.com (CC BY 4.0)",
+  "quelle [{}]": "Weather data: Open-Meteo.com (CC BY 4.0)",
+  "quelle [{\"source\":\"geosphere\"}]": "Data source: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0). Evaluated by WinterDex; the organisations named are not involved.",
+  "quelle [{\"source\":\"dwd+meteoschweiz\"},{\"source\":\"geosphere\"}]": "Data source: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0) · Data basis: Deutscher Wetterdienst, own calculations (CC BY 4.0) · Source: MeteoSwiss (CC BY 4.0). Evaluated by WinterDex; the organisations named are not involved.",
+  "quelle [{\"quelle_text\":\"Quelle: X\"}]": "Quelle: X. Evaluated by WinterDex; the organisations named are not involved.",
+  "quelle [null]": "Weather data: Open-Meteo.com (CC BY 4.0)",
+  "quelle [{\"source\":\"geosphere\"},{\"source\":\"dwd\"}]": "Data source: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0) · Data basis: Deutscher Wetterdienst, own calculations (CC BY 4.0). Evaluated by WinterDex; the organisations named are not involved.",
+  "streumittel Splitt|ca. 12 kg": "Grit (ca. 12 kg)",
+  "streumittel Salz|null": "Salt",
+  "streumittel Eigenes Mittel|3 Säcke": "Eigenes Mittel (3 Säcke)",
+  "streumittel Sole|": "Brine",
+  "streumittel |null": "—",
+  "streumittel Granulat|5 kg": "Granules (5 kg)",
+  "streumittel Sonstiges|null": "Other",
+  "massnahme cleared": "Cleared",
+  "massnahme gritted": "Gritted",
+  "massnahme cleared_gritted": "Cleared + gritted",
+  "massnahme checked_no_action": "Checked — no action needed",
+  "massnahme unbekannt": "unbekannt",
+  "gps vor_ort": "Confirmed on site by GPS",
+  "gps gps": "GPS stamp present, not confirmed at the property",
+  "gps ohne": "No GPS stamp",
+  "gps unbekannt": "unbekannt"
+ },
+ "faelle": {
+  "US America/New_York": {
+   "locale": "en-US",
+   "imperial": true,
+   "zone": "America/New_York",
+   "datum": [
+    "Dec 1, 2026",
+    "Dec 1, 2026",
+    "Jun 30, 2026",
+    "Oct 24, 2026",
+    "Mar 28, 2026",
+    "Dec 31, 2026"
+   ],
+   "datumZeit": [
+    "Dec 1, 2026, 11:10 PM EST",
+    "Dec 1, 2026, 5:50 PM EST",
+    "Jun 30, 2026, 1:00 AM EDT",
+    "Oct 24, 2026, 8:30 PM EDT",
+    "Mar 28, 2026, 9:30 PM EDT",
+    "Dec 31, 2026, 7:00 PM EST"
+   ],
+   "letzter": [
+    "Dec 1, 11:10 PM EST",
+    "Dec 1, 5:50 PM EST",
+    "Jun 30, 1:00 AM EDT",
+    "Oct 24, 8:30 PM EDT",
+    "Mar 28, 9:30 PM EDT",
+    "Dec 31, 7:00 PM EST"
+   ],
+   "spanne": [
+    "11:10 PM EST | 11:10 PM EST | 11:10 PM–11:44 PM EST | 11:10 PM–Dec 2, 2026, 1:40 AM EST",
+    "5:50 PM EST | 5:50 PM EST | 5:50 PM–6:24 PM EST | 5:50 PM–8:20 PM EST",
+    "1:00 AM EDT | 1:00 AM EDT | 1:00 AM–1:34 AM EDT | 1:00 AM–3:30 AM EDT",
+    "8:30 PM EDT | 8:30 PM EDT | 8:30 PM–9:04 PM EDT | 8:30 PM–11:00 PM EDT",
+    "9:30 PM EDT | 9:30 PM EDT | 9:30 PM–10:04 PM EDT | 9:30 PM–Mar 29, 2026, 12:00 AM EDT",
+    "7:00 PM EST | 7:00 PM EST | 7:00 PM–7:34 PM EST | 7:00 PM–9:30 PM EST"
+   ],
+   "tag": [
+    "Oct 1, 2026 | Thursday, October 1, 2026",
+    "Dec 2, 2026 | Wednesday, December 2, 2026",
+    "Feb 28, 2027 | Sunday, February 28, 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time, United States (America/New_York, EST = UTC−5 / EDT = UTC−4)",
+    "All times in local time, United States (America/New_York)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "26.3 °F",
+    "32 °F · Snowfall 1 in",
+    "Precipitation 0.01 in",
+    "33.8 °F · Wind 12 mph",
+    "10.3 °F · Snowfall 0 in · Wind 34 mph",
+    "26.4 °F · Snowfall 1 in · Wind 16 mph",
+    "32 °F · Precipitation 0.09 in"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "US UTC": {
+   "locale": "en-US",
+   "imperial": true,
+   "zone": "UTC",
+   "datum": [
+    "Dec 2, 2026",
+    "Dec 1, 2026",
+    "Jun 30, 2026",
+    "Oct 25, 2026",
+    "Mar 29, 2026",
+    "Jan 1, 2027"
+   ],
+   "datumZeit": [
+    "Dec 2, 2026, 4:10 AM UTC",
+    "Dec 1, 2026, 10:50 PM UTC",
+    "Jun 30, 2026, 5:00 AM UTC",
+    "Oct 25, 2026, 12:30 AM UTC",
+    "Mar 29, 2026, 1:30 AM UTC",
+    "Jan 1, 2027, 12:00 AM UTC"
+   ],
+   "letzter": [
+    "Dec 2, 4:10 AM UTC",
+    "Dec 1, 10:50 PM UTC",
+    "Jun 30, 5:00 AM UTC",
+    "Oct 25, 12:30 AM UTC",
+    "Mar 29, 1:30 AM UTC",
+    "Jan 1, 12:00 AM UTC"
+   ],
+   "spanne": [
+    "4:10 AM UTC | 4:10 AM UTC | 4:10 AM–4:44 AM UTC | 4:10 AM–6:40 AM UTC",
+    "10:50 PM UTC | 10:50 PM UTC | 10:50 PM–11:24 PM UTC | 10:50 PM–Dec 2, 2026, 1:20 AM UTC",
+    "5:00 AM UTC | 5:00 AM UTC | 5:00 AM–5:34 AM UTC | 5:00 AM–7:30 AM UTC",
+    "12:30 AM UTC | 12:30 AM UTC | 12:30 AM–1:04 AM UTC | 12:30 AM–3:00 AM UTC",
+    "1:30 AM UTC | 1:30 AM UTC | 1:30 AM–2:04 AM UTC | 1:30 AM–4:00 AM UTC",
+    "12:00 AM UTC | 12:00 AM UTC | 12:00 AM–12:34 AM UTC | 12:00 AM–2:30 AM UTC"
+   ],
+   "tag": [
+    "Oct 1, 2026 | Thursday, October 1, 2026",
+    "Dec 2, 2026 | Wednesday, December 2, 2026",
+    "Feb 28, 2027 | Sunday, February 28, 2027"
+   ],
+   "zonenHinweis": [
+    "All times in UTC",
+    "All times in UTC"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "26.3 °F",
+    "32 °F · Snowfall 1 in",
+    "Precipitation 0.01 in",
+    "33.8 °F · Wind 12 mph",
+    "10.3 °F · Snowfall 0 in · Wind 34 mph",
+    "26.4 °F · Snowfall 1 in · Wind 16 mph",
+    "32 °F · Precipitation 0.09 in"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "US America/Los_Angeles": {
+   "locale": "en-US",
+   "imperial": true,
+   "zone": "America/Los_Angeles",
+   "datum": [
+    "Dec 1, 2026",
+    "Dec 1, 2026",
+    "Jun 29, 2026",
+    "Oct 24, 2026",
+    "Mar 28, 2026",
+    "Dec 31, 2026"
+   ],
+   "datumZeit": [
+    "Dec 1, 2026, 8:10 PM PST",
+    "Dec 1, 2026, 2:50 PM PST",
+    "Jun 29, 2026, 10:00 PM PDT",
+    "Oct 24, 2026, 5:30 PM PDT",
+    "Mar 28, 2026, 6:30 PM PDT",
+    "Dec 31, 2026, 4:00 PM PST"
+   ],
+   "letzter": [
+    "Dec 1, 8:10 PM PST",
+    "Dec 1, 2:50 PM PST",
+    "Jun 29, 10:00 PM PDT",
+    "Oct 24, 5:30 PM PDT",
+    "Mar 28, 6:30 PM PDT",
+    "Dec 31, 4:00 PM PST"
+   ],
+   "spanne": [
+    "8:10 PM PST | 8:10 PM PST | 8:10 PM–8:44 PM PST | 8:10 PM–10:40 PM PST",
+    "2:50 PM PST | 2:50 PM PST | 2:50 PM–3:24 PM PST | 2:50 PM–5:20 PM PST",
+    "10:00 PM PDT | 10:00 PM PDT | 10:00 PM–10:34 PM PDT | 10:00 PM–Jun 30, 2026, 12:30 AM PDT",
+    "5:30 PM PDT | 5:30 PM PDT | 5:30 PM–6:04 PM PDT | 5:30 PM–8:00 PM PDT",
+    "6:30 PM PDT | 6:30 PM PDT | 6:30 PM–7:04 PM PDT | 6:30 PM–9:00 PM PDT",
+    "4:00 PM PST | 4:00 PM PST | 4:00 PM–4:34 PM PST | 4:00 PM–6:30 PM PST"
+   ],
+   "tag": [
+    "Oct 1, 2026 | Thursday, October 1, 2026",
+    "Dec 2, 2026 | Wednesday, December 2, 2026",
+    "Feb 28, 2027 | Sunday, February 28, 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time, United States (America/Los_Angeles, PST = UTC−8 / PDT = UTC−7)",
+    "All times in local time, United States (America/Los_Angeles)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "26.3 °F",
+    "32 °F · Snowfall 1 in",
+    "Precipitation 0.01 in",
+    "33.8 °F · Wind 12 mph",
+    "10.3 °F · Snowfall 0 in · Wind 34 mph",
+    "26.4 °F · Snowfall 1 in · Wind 16 mph",
+    "32 °F · Precipitation 0.09 in"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "CA America/St_Johns": {
+   "locale": "en-CA",
+   "imperial": false,
+   "zone": "America/St_Johns",
+   "datum": [
+    "Dec 2, 2026",
+    "Dec 1, 2026",
+    "Jun 30, 2026",
+    "Oct 24, 2026",
+    "Mar 28, 2026",
+    "Dec 31, 2026"
+   ],
+   "datumZeit": [
+    "Dec 2, 2026, 12:40 a.m. NST",
+    "Dec 1, 2026, 7:20 p.m. NST",
+    "Jun 30, 2026, 2:30 a.m. NDT",
+    "Oct 24, 2026, 10:00 p.m. NDT",
+    "Mar 28, 2026, 11:00 p.m. NDT",
+    "Dec 31, 2026, 8:30 p.m. NST"
+   ],
+   "letzter": [
+    "Dec 2, 12:40 a.m. NST",
+    "Dec 1, 7:20 p.m. NST",
+    "Jun 30, 2:30 a.m. NDT",
+    "Oct 24, 10:00 p.m. NDT",
+    "Mar 28, 11:00 p.m. NDT",
+    "Dec 31, 8:30 p.m. NST"
+   ],
+   "spanne": [
+    "12:40 a.m. NST | 12:40 a.m. NST | 12:40 a.m.–1:14 a.m. NST | 12:40 a.m.–3:10 a.m. NST",
+    "7:20 p.m. NST | 7:20 p.m. NST | 7:20 p.m.–7:54 p.m. NST | 7:20 p.m.–9:50 p.m. NST",
+    "2:30 a.m. NDT | 2:30 a.m. NDT | 2:30 a.m.–3:04 a.m. NDT | 2:30 a.m.–5:00 a.m. NDT",
+    "10:00 p.m. NDT | 10:00 p.m. NDT | 10:00 p.m.–10:34 p.m. NDT | 10:00 p.m.–Oct 25, 2026, 12:30 a.m. NDT",
+    "11:00 p.m. NDT | 11:00 p.m. NDT | 11:00 p.m.–11:34 p.m. NDT | 11:00 p.m.–Mar 29, 2026, 1:30 a.m. NDT",
+    "8:30 p.m. NST | 8:30 p.m. NST | 8:30 p.m.–9:04 p.m. NST | 8:30 p.m.–11:00 p.m. NST"
+   ],
+   "tag": [
+    "Oct 1, 2026 | Thursday, October 1, 2026",
+    "Dec 2, 2026 | Wednesday, December 2, 2026",
+    "Feb 28, 2027 | Sunday, February 28, 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time, Canada (America/St_Johns, NST = UTC−3:30 / NDT = UTC−2:30)",
+    "All times in local time, Canada (America/St_Johns)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "CA UTC": {
+   "locale": "en-CA",
+   "imperial": false,
+   "zone": "UTC",
+   "datum": [
+    "Dec 2, 2026",
+    "Dec 1, 2026",
+    "Jun 30, 2026",
+    "Oct 25, 2026",
+    "Mar 29, 2026",
+    "Jan 1, 2027"
+   ],
+   "datumZeit": [
+    "Dec 2, 2026, 4:10 a.m. UTC",
+    "Dec 1, 2026, 10:50 p.m. UTC",
+    "Jun 30, 2026, 5:00 a.m. UTC",
+    "Oct 25, 2026, 12:30 a.m. UTC",
+    "Mar 29, 2026, 1:30 a.m. UTC",
+    "Jan 1, 2027, 12:00 a.m. UTC"
+   ],
+   "letzter": [
+    "Dec 2, 4:10 a.m. UTC",
+    "Dec 1, 10:50 p.m. UTC",
+    "Jun 30, 5:00 a.m. UTC",
+    "Oct 25, 12:30 a.m. UTC",
+    "Mar 29, 1:30 a.m. UTC",
+    "Jan 1, 12:00 a.m. UTC"
+   ],
+   "spanne": [
+    "4:10 a.m. UTC | 4:10 a.m. UTC | 4:10 a.m.–4:44 a.m. UTC | 4:10 a.m.–6:40 a.m. UTC",
+    "10:50 p.m. UTC | 10:50 p.m. UTC | 10:50 p.m.–11:24 p.m. UTC | 10:50 p.m.–Dec 2, 2026, 1:20 a.m. UTC",
+    "5:00 a.m. UTC | 5:00 a.m. UTC | 5:00 a.m.–5:34 a.m. UTC | 5:00 a.m.–7:30 a.m. UTC",
+    "12:30 a.m. UTC | 12:30 a.m. UTC | 12:30 a.m.–1:04 a.m. UTC | 12:30 a.m.–3:00 a.m. UTC",
+    "1:30 a.m. UTC | 1:30 a.m. UTC | 1:30 a.m.–2:04 a.m. UTC | 1:30 a.m.–4:00 a.m. UTC",
+    "12:00 a.m. UTC | 12:00 a.m. UTC | 12:00 a.m.–12:34 a.m. UTC | 12:00 a.m.–2:30 a.m. UTC"
+   ],
+   "tag": [
+    "Oct 1, 2026 | Thursday, October 1, 2026",
+    "Dec 2, 2026 | Wednesday, December 2, 2026",
+    "Feb 28, 2027 | Sunday, February 28, 2027"
+   ],
+   "zonenHinweis": [
+    "All times in UTC",
+    "All times in UTC"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "GB Europe/London": {
+   "locale": "en-GB",
+   "imperial": false,
+   "zone": "Europe/London",
+   "datum": [
+    "2 Dec 2026",
+    "1 Dec 2026",
+    "30 Jun 2026",
+    "25 Oct 2026",
+    "29 Mar 2026",
+    "1 Jan 2027"
+   ],
+   "datumZeit": [
+    "2 Dec 2026, 04:10 GMT",
+    "1 Dec 2026, 22:50 GMT",
+    "30 Jun 2026, 06:00 BST",
+    "25 Oct 2026, 01:30 BST",
+    "29 Mar 2026, 02:30 BST",
+    "1 Jan 2027, 00:00 GMT"
+   ],
+   "letzter": [
+    "2 Dec, 04:10 GMT",
+    "1 Dec, 22:50 GMT",
+    "30 Jun, 06:00 BST",
+    "25 Oct, 01:30 BST",
+    "29 Mar, 02:30 BST",
+    "1 Jan, 00:00 GMT"
+   ],
+   "spanne": [
+    "04:10 GMT | 04:10 GMT | 04:10–04:44 GMT | 04:10–06:40 GMT",
+    "22:50 GMT | 22:50 GMT | 22:50–23:24 GMT | 22:50–2 Dec 2026, 01:20 GMT",
+    "06:00 BST | 06:00 BST | 06:00–06:34 BST | 06:00–08:30 BST",
+    "01:30 BST | 01:30 BST | 01:30–01:04 GMT | 01:30–03:00 GMT",
+    "02:30 BST | 02:30 BST | 02:30–03:04 BST | 02:30–05:00 BST",
+    "00:00 GMT | 00:00 GMT | 00:00–00:34 GMT | 00:00–02:30 GMT"
+   ],
+   "tag": [
+    "1 Oct 2026 | Thursday, 1 October 2026",
+    "2 Dec 2026 | Wednesday, 2 December 2026",
+    "28 Feb 2027 | Sunday, 28 February 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time, United Kingdom (Europe/London, GMT = UTC+0 / BST = UTC+1)",
+    "All times in local time, United Kingdom (Europe/London)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "IE Europe/Dublin": {
+   "locale": "en-IE",
+   "imperial": false,
+   "zone": "Europe/Dublin",
+   "datum": [
+    "2 Dec 2026",
+    "1 Dec 2026",
+    "30 Jun 2026",
+    "25 Oct 2026",
+    "29 Mar 2026",
+    "1 Jan 2027"
+   ],
+   "datumZeit": [
+    "2 Dec 2026, 04:10 GMT",
+    "1 Dec 2026, 22:50 GMT",
+    "30 Jun 2026, 06:00 IST",
+    "25 Oct 2026, 01:30 IST",
+    "29 Mar 2026, 02:30 IST",
+    "1 Jan 2027, 00:00 GMT"
+   ],
+   "letzter": [
+    "2 Dec, 04:10 GMT",
+    "1 Dec, 22:50 GMT",
+    "30 Jun, 06:00 IST",
+    "25 Oct, 01:30 IST",
+    "29 Mar, 02:30 IST",
+    "1 Jan, 00:00 GMT"
+   ],
+   "spanne": [
+    "04:10 GMT | 04:10 GMT | 04:10–04:44 GMT | 04:10–06:40 GMT",
+    "22:50 GMT | 22:50 GMT | 22:50–23:24 GMT | 22:50–2 Dec 2026, 01:20 GMT",
+    "06:00 IST | 06:00 IST | 06:00–06:34 IST | 06:00–08:30 IST",
+    "01:30 IST | 01:30 IST | 01:30–01:04 GMT | 01:30–03:00 GMT",
+    "02:30 IST | 02:30 IST | 02:30–03:04 IST | 02:30–05:00 IST",
+    "00:00 GMT | 00:00 GMT | 00:00–00:34 GMT | 00:00–02:30 GMT"
+   ],
+   "tag": [
+    "1 Oct 2026 | Thursday 1 October 2026",
+    "2 Dec 2026 | Wednesday 2 December 2026",
+    "28 Feb 2027 | Sunday 28 February 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time, Ireland (Europe/Dublin, GMT = UTC+0 / IST = UTC+1)",
+    "All times in local time, Ireland (Europe/Dublin)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "AU Australia/Sydney": {
+   "locale": "en-AU",
+   "imperial": false,
+   "zone": "Australia/Sydney",
+   "datum": [
+    "2 Dec 2026",
+    "2 Dec 2026",
+    "30 June 2026",
+    "25 Oct 2026",
+    "29 Mar 2026",
+    "1 Jan 2027"
+   ],
+   "datumZeit": [
+    "2 Dec 2026, 3:10 pm AEDT",
+    "2 Dec 2026, 9:50 am AEDT",
+    "30 June 2026, 3:00 pm AEST",
+    "25 Oct 2026, 11:30 am AEDT",
+    "29 Mar 2026, 12:30 pm AEDT",
+    "1 Jan 2027, 11:00 am AEDT"
+   ],
+   "letzter": [
+    "2 Dec, 3:10 pm AEDT",
+    "2 Dec, 9:50 am AEDT",
+    "30 June, 3:00 pm AEST",
+    "25 Oct, 11:30 am AEDT",
+    "29 Mar, 12:30 pm AEDT",
+    "1 Jan, 11:00 am AEDT"
+   ],
+   "spanne": [
+    "3:10 pm AEDT | 3:10 pm AEDT | 3:10 pm–3:44 pm AEDT | 3:10 pm–5:40 pm AEDT",
+    "9:50 am AEDT | 9:50 am AEDT | 9:50 am–10:24 am AEDT | 9:50 am–12:20 pm AEDT",
+    "3:00 pm AEST | 3:00 pm AEST | 3:00 pm–3:34 pm AEST | 3:00 pm–5:30 pm AEST",
+    "11:30 am AEDT | 11:30 am AEDT | 11:30 am–12:04 pm AEDT | 11:30 am–2:00 pm AEDT",
+    "12:30 pm AEDT | 12:30 pm AEDT | 12:30 pm–1:04 pm AEDT | 12:30 pm–3:00 pm AEDT",
+    "11:00 am AEDT | 11:00 am AEDT | 11:00 am–11:34 am AEDT | 11:00 am–1:30 pm AEDT"
+   ],
+   "tag": [
+    "1 Oct 2026 | Thursday 1 October 2026",
+    "2 Dec 2026 | Wednesday 2 December 2026",
+    "28 Feb 2027 | Sunday 28 February 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time (Australia/Sydney, AEDT = UTC+11 / AEST = UTC+10)",
+    "All times in local time (Australia/Sydney)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "IN Asia/Kolkata": {
+   "locale": "en-IN",
+   "imperial": false,
+   "zone": "Asia/Kolkata",
+   "datum": [
+    "2 Dec 2026",
+    "2 Dec 2026",
+    "30 Jun 2026",
+    "25 Oct 2026",
+    "29 Mar 2026",
+    "1 Jan 2027"
+   ],
+   "datumZeit": [
+    "2 Dec 2026, 9:40 am IST",
+    "2 Dec 2026, 4:20 am IST",
+    "30 Jun 2026, 10:30 am IST",
+    "25 Oct 2026, 6:00 am IST",
+    "29 Mar 2026, 7:00 am IST",
+    "1 Jan 2027, 5:30 am IST"
+   ],
+   "letzter": [
+    "2 Dec, 9:40 am IST",
+    "2 Dec, 4:20 am IST",
+    "30 Jun, 10:30 am IST",
+    "25 Oct, 6:00 am IST",
+    "29 Mar, 7:00 am IST",
+    "1 Jan, 5:30 am IST"
+   ],
+   "spanne": [
+    "9:40 am IST | 9:40 am IST | 9:40 am–10:14 am IST | 9:40 am–12:10 pm IST",
+    "4:20 am IST | 4:20 am IST | 4:20 am–4:54 am IST | 4:20 am–6:50 am IST",
+    "10:30 am IST | 10:30 am IST | 10:30 am–11:04 am IST | 10:30 am–1:00 pm IST",
+    "6:00 am IST | 6:00 am IST | 6:00 am–6:34 am IST | 6:00 am–8:30 am IST",
+    "7:00 am IST | 7:00 am IST | 7:00 am–7:34 am IST | 7:00 am–9:30 am IST",
+    "5:30 am IST | 5:30 am IST | 5:30 am–6:04 am IST | 5:30 am–8:00 am IST"
+   ],
+   "tag": [
+    "1 Oct 2026 | Thursday, 1 October 2026",
+    "2 Dec 2026 | Wednesday, 2 December 2026",
+    "28 Feb 2027 | Sunday, 28 February 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time (Asia/Kolkata, IST = UTC+5:30)",
+    "All times in local time (Asia/Kolkata)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "FI Europe/Helsinki": {
+   "locale": "en-GB",
+   "imperial": false,
+   "zone": "Europe/Helsinki",
+   "datum": [
+    "2 Dec 2026",
+    "2 Dec 2026",
+    "30 Jun 2026",
+    "25 Oct 2026",
+    "29 Mar 2026",
+    "1 Jan 2027"
+   ],
+   "datumZeit": [
+    "2 Dec 2026, 06:10 EET",
+    "2 Dec 2026, 00:50 EET",
+    "30 Jun 2026, 08:00 EEST",
+    "25 Oct 2026, 03:30 EEST",
+    "29 Mar 2026, 04:30 EEST",
+    "1 Jan 2027, 02:00 EET"
+   ],
+   "letzter": [
+    "2 Dec, 06:10 EET",
+    "2 Dec, 00:50 EET",
+    "30 Jun, 08:00 EEST",
+    "25 Oct, 03:30 EEST",
+    "29 Mar, 04:30 EEST",
+    "1 Jan, 02:00 EET"
+   ],
+   "spanne": [
+    "06:10 EET | 06:10 EET | 06:10–06:44 EET | 06:10–08:40 EET",
+    "00:50 EET | 00:50 EET | 00:50–01:24 EET | 00:50–03:20 EET",
+    "08:00 EEST | 08:00 EEST | 08:00–08:34 EEST | 08:00–10:30 EEST",
+    "03:30 EEST | 03:30 EEST | 03:30–03:04 EET | 03:30–05:00 EET",
+    "04:30 EEST | 04:30 EEST | 04:30–05:04 EEST | 04:30–07:00 EEST",
+    "02:00 EET | 02:00 EET | 02:00–02:34 EET | 02:00–04:30 EET"
+   ],
+   "tag": [
+    "1 Oct 2026 | Thursday, 1 October 2026",
+    "2 Dec 2026 | Wednesday, 2 December 2026",
+    "28 Feb 2027 | Sunday, 28 February 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time, Finland (Europe/Helsinki, EET = UTC+2 / EEST = UTC+3)",
+    "All times in local time, Finland (Europe/Helsinki)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "SE Europe/Stockholm": {
+   "locale": "en-GB",
+   "imperial": false,
+   "zone": "Europe/Stockholm",
+   "datum": [
+    "2 Dec 2026",
+    "1 Dec 2026",
+    "30 Jun 2026",
+    "25 Oct 2026",
+    "29 Mar 2026",
+    "1 Jan 2027"
+   ],
+   "datumZeit": [
+    "2 Dec 2026, 05:10 CET",
+    "1 Dec 2026, 23:50 CET",
+    "30 Jun 2026, 07:00 CEST",
+    "25 Oct 2026, 02:30 CEST",
+    "29 Mar 2026, 03:30 CEST",
+    "1 Jan 2027, 01:00 CET"
+   ],
+   "letzter": [
+    "2 Dec, 05:10 CET",
+    "1 Dec, 23:50 CET",
+    "30 Jun, 07:00 CEST",
+    "25 Oct, 02:30 CEST",
+    "29 Mar, 03:30 CEST",
+    "1 Jan, 01:00 CET"
+   ],
+   "spanne": [
+    "05:10 CET | 05:10 CET | 05:10–05:44 CET | 05:10–07:40 CET",
+    "23:50 CET | 23:50 CET | 23:50–2 Dec 2026, 00:24 CET | 23:50–2 Dec 2026, 02:20 CET",
+    "07:00 CEST | 07:00 CEST | 07:00–07:34 CEST | 07:00–09:30 CEST",
+    "02:30 CEST | 02:30 CEST | 02:30–02:04 CET | 02:30–04:00 CET",
+    "03:30 CEST | 03:30 CEST | 03:30–04:04 CEST | 03:30–06:00 CEST",
+    "01:00 CET | 01:00 CET | 01:00–01:34 CET | 01:00–03:30 CET"
+   ],
+   "tag": [
+    "1 Oct 2026 | Thursday, 1 October 2026",
+    "2 Dec 2026 | Wednesday, 2 December 2026",
+    "28 Feb 2027 | Sunday, 28 February 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time, Sweden (Europe/Stockholm, CET = UTC+1 / CEST = UTC+2)",
+    "All times in local time, Sweden (Europe/Stockholm)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "FR Europe/Paris": {
+   "locale": "en-GB",
+   "imperial": false,
+   "zone": "Europe/Paris",
+   "datum": [
+    "2 Dec 2026",
+    "1 Dec 2026",
+    "30 Jun 2026",
+    "25 Oct 2026",
+    "29 Mar 2026",
+    "1 Jan 2027"
+   ],
+   "datumZeit": [
+    "2 Dec 2026, 05:10 CET",
+    "1 Dec 2026, 23:50 CET",
+    "30 Jun 2026, 07:00 CEST",
+    "25 Oct 2026, 02:30 CEST",
+    "29 Mar 2026, 03:30 CEST",
+    "1 Jan 2027, 01:00 CET"
+   ],
+   "letzter": [
+    "2 Dec, 05:10 CET",
+    "1 Dec, 23:50 CET",
+    "30 Jun, 07:00 CEST",
+    "25 Oct, 02:30 CEST",
+    "29 Mar, 03:30 CEST",
+    "1 Jan, 01:00 CET"
+   ],
+   "spanne": [
+    "05:10 CET | 05:10 CET | 05:10–05:44 CET | 05:10–07:40 CET",
+    "23:50 CET | 23:50 CET | 23:50–2 Dec 2026, 00:24 CET | 23:50–2 Dec 2026, 02:20 CET",
+    "07:00 CEST | 07:00 CEST | 07:00–07:34 CEST | 07:00–09:30 CEST",
+    "02:30 CEST | 02:30 CEST | 02:30–02:04 CET | 02:30–04:00 CET",
+    "03:30 CEST | 03:30 CEST | 03:30–04:04 CEST | 03:30–06:00 CEST",
+    "01:00 CET | 01:00 CET | 01:00–01:34 CET | 01:00–03:30 CET"
+   ],
+   "tag": [
+    "1 Oct 2026 | Thursday, 1 October 2026",
+    "2 Dec 2026 | Wednesday, 2 December 2026",
+    "28 Feb 2027 | Sunday, 28 February 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time, France (Europe/Paris, CET = UTC+1 / CEST = UTC+2)",
+    "All times in local time, France (Europe/Paris)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "IS Atlantic/Reykjavik": {
+   "locale": "en-GB",
+   "imperial": false,
+   "zone": "Atlantic/Reykjavik",
+   "datum": [
+    "2 Dec 2026",
+    "1 Dec 2026",
+    "30 Jun 2026",
+    "25 Oct 2026",
+    "29 Mar 2026",
+    "1 Jan 2027"
+   ],
+   "datumZeit": [
+    "2 Dec 2026, 04:10 GMT",
+    "1 Dec 2026, 22:50 GMT",
+    "30 Jun 2026, 05:00 GMT",
+    "25 Oct 2026, 00:30 GMT",
+    "29 Mar 2026, 01:30 GMT",
+    "1 Jan 2027, 00:00 GMT"
+   ],
+   "letzter": [
+    "2 Dec, 04:10 GMT",
+    "1 Dec, 22:50 GMT",
+    "30 Jun, 05:00 GMT",
+    "25 Oct, 00:30 GMT",
+    "29 Mar, 01:30 GMT",
+    "1 Jan, 00:00 GMT"
+   ],
+   "spanne": [
+    "04:10 GMT | 04:10 GMT | 04:10–04:44 GMT | 04:10–06:40 GMT",
+    "22:50 GMT | 22:50 GMT | 22:50–23:24 GMT | 22:50–2 Dec 2026, 01:20 GMT",
+    "05:00 GMT | 05:00 GMT | 05:00–05:34 GMT | 05:00–07:30 GMT",
+    "00:30 GMT | 00:30 GMT | 00:30–01:04 GMT | 00:30–03:00 GMT",
+    "01:30 GMT | 01:30 GMT | 01:30–02:04 GMT | 01:30–04:00 GMT",
+    "00:00 GMT | 00:00 GMT | 00:00–00:34 GMT | 00:00–02:30 GMT"
+   ],
+   "tag": [
+    "1 Oct 2026 | Thursday, 1 October 2026",
+    "2 Dec 2026 | Wednesday, 2 December 2026",
+    "28 Feb 2027 | Sunday, 28 February 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time, Iceland (Atlantic/Reykjavik, GMT = UTC+0)",
+    "All times in local time, Iceland (Atlantic/Reykjavik)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "AT Europe/Vienna": {
+   "locale": "en-GB",
+   "imperial": false,
+   "zone": "Europe/Vienna",
+   "datum": [
+    "2 Dec 2026",
+    "1 Dec 2026",
+    "30 Jun 2026",
+    "25 Oct 2026",
+    "29 Mar 2026",
+    "1 Jan 2027"
+   ],
+   "datumZeit": [
+    "2 Dec 2026, 05:10",
+    "1 Dec 2026, 23:50",
+    "30 Jun 2026, 07:00",
+    "25 Oct 2026, 02:30",
+    "29 Mar 2026, 03:30",
+    "1 Jan 2027, 01:00"
+   ],
+   "letzter": [
+    "2 Dec, 05:10",
+    "1 Dec, 23:50",
+    "30 Jun, 07:00",
+    "25 Oct, 02:30",
+    "29 Mar, 03:30",
+    "1 Jan, 01:00"
+   ],
+   "spanne": [
+    "05:10 | 05:10 | 05:10–05:44 | 05:10–07:40",
+    "23:50 | 23:50 | 23:50–2 Dec 2026, 00:24 | 23:50–2 Dec 2026, 02:20",
+    "07:00 | 07:00 | 07:00–07:34 | 07:00–09:30",
+    "02:30 | 02:30 | 02:30–02:04 | 02:30–04:00",
+    "03:30 | 03:30 | 03:30–04:04 | 03:30–06:00",
+    "01:00 | 01:00 | 01:00–01:34 | 01:00–03:30"
+   ],
+   "tag": [
+    "1 Oct 2026 | Thursday, 1 October 2026",
+    "2 Dec 2026 | Wednesday, 2 December 2026",
+    "28 Feb 2027 | Sunday, 28 February 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time, Austria (Europe/Vienna, CET = UTC+1 / CEST = UTC+2)",
+    "All times in local time, Austria (Europe/Vienna)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "DE Europe/Berlin": {
+   "locale": "en-GB",
+   "imperial": false,
+   "zone": "Europe/Berlin",
+   "datum": [
+    "2 Dec 2026",
+    "1 Dec 2026",
+    "30 Jun 2026",
+    "25 Oct 2026",
+    "29 Mar 2026",
+    "1 Jan 2027"
+   ],
+   "datumZeit": [
+    "2 Dec 2026, 05:10",
+    "1 Dec 2026, 23:50",
+    "30 Jun 2026, 07:00",
+    "25 Oct 2026, 02:30",
+    "29 Mar 2026, 03:30",
+    "1 Jan 2027, 01:00"
+   ],
+   "letzter": [
+    "2 Dec, 05:10",
+    "1 Dec, 23:50",
+    "30 Jun, 07:00",
+    "25 Oct, 02:30",
+    "29 Mar, 03:30",
+    "1 Jan, 01:00"
+   ],
+   "spanne": [
+    "05:10 | 05:10 | 05:10–05:44 | 05:10–07:40",
+    "23:50 | 23:50 | 23:50–2 Dec 2026, 00:24 | 23:50–2 Dec 2026, 02:20",
+    "07:00 | 07:00 | 07:00–07:34 | 07:00–09:30",
+    "02:30 | 02:30 | 02:30–02:04 | 02:30–04:00",
+    "03:30 | 03:30 | 03:30–04:04 | 03:30–06:00",
+    "01:00 | 01:00 | 01:00–01:34 | 01:00–03:30"
+   ],
+   "tag": [
+    "1 Oct 2026 | Thursday, 1 October 2026",
+    "2 Dec 2026 | Wednesday, 2 December 2026",
+    "28 Feb 2027 | Sunday, 28 February 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time, Germany (Europe/Berlin, CET = UTC+1 / CEST = UTC+2)",
+    "All times in local time, Germany (Europe/Berlin)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "ohne Land Europe/Vienna": {
+   "locale": "en-GB",
+   "imperial": false,
+   "zone": "Europe/Vienna",
+   "datum": [
+    "2 Dec 2026",
+    "1 Dec 2026",
+    "30 Jun 2026",
+    "25 Oct 2026",
+    "29 Mar 2026",
+    "1 Jan 2027"
+   ],
+   "datumZeit": [
+    "2 Dec 2026, 05:10",
+    "1 Dec 2026, 23:50",
+    "30 Jun 2026, 07:00",
+    "25 Oct 2026, 02:30",
+    "29 Mar 2026, 03:30",
+    "1 Jan 2027, 01:00"
+   ],
+   "letzter": [
+    "2 Dec, 05:10",
+    "1 Dec, 23:50",
+    "30 Jun, 07:00",
+    "25 Oct, 02:30",
+    "29 Mar, 03:30",
+    "1 Jan, 01:00"
+   ],
+   "spanne": [
+    "05:10 | 05:10 | 05:10–05:44 | 05:10–07:40",
+    "23:50 | 23:50 | 23:50–2 Dec 2026, 00:24 | 23:50–2 Dec 2026, 02:20",
+    "07:00 | 07:00 | 07:00–07:34 | 07:00–09:30",
+    "02:30 | 02:30 | 02:30–02:04 | 02:30–04:00",
+    "03:30 | 03:30 | 03:30–04:04 | 03:30–06:00",
+    "01:00 | 01:00 | 01:00–01:34 | 01:00–03:30"
+   ],
+   "tag": [
+    "1 Oct 2026 | Thursday, 1 October 2026",
+    "2 Dec 2026 | Wednesday, 2 December 2026",
+    "28 Feb 2027 | Sunday, 28 February 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time (Europe/Vienna, CET = UTC+1 / CEST = UTC+2)",
+    "All times in local time (Europe/Vienna)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "ohne Land America/Chicago": {
+   "locale": "en-US",
+   "imperial": false,
+   "zone": "America/Chicago",
+   "datum": [
+    "Dec 1, 2026",
+    "Dec 1, 2026",
+    "Jun 30, 2026",
+    "Oct 24, 2026",
+    "Mar 28, 2026",
+    "Dec 31, 2026"
+   ],
+   "datumZeit": [
+    "Dec 1, 2026, 10:10 PM CST",
+    "Dec 1, 2026, 4:50 PM CST",
+    "Jun 30, 2026, 12:00 AM CDT",
+    "Oct 24, 2026, 7:30 PM CDT",
+    "Mar 28, 2026, 8:30 PM CDT",
+    "Dec 31, 2026, 6:00 PM CST"
+   ],
+   "letzter": [
+    "Dec 1, 10:10 PM CST",
+    "Dec 1, 4:50 PM CST",
+    "Jun 30, 12:00 AM CDT",
+    "Oct 24, 7:30 PM CDT",
+    "Mar 28, 8:30 PM CDT",
+    "Dec 31, 6:00 PM CST"
+   ],
+   "spanne": [
+    "10:10 PM CST | 10:10 PM CST | 10:10 PM–10:44 PM CST | 10:10 PM–Dec 2, 2026, 12:40 AM CST",
+    "4:50 PM CST | 4:50 PM CST | 4:50 PM–5:24 PM CST | 4:50 PM–7:20 PM CST",
+    "12:00 AM CDT | 12:00 AM CDT | 12:00 AM–12:34 AM CDT | 12:00 AM–2:30 AM CDT",
+    "7:30 PM CDT | 7:30 PM CDT | 7:30 PM–8:04 PM CDT | 7:30 PM–10:00 PM CDT",
+    "8:30 PM CDT | 8:30 PM CDT | 8:30 PM–9:04 PM CDT | 8:30 PM–11:00 PM CDT",
+    "6:00 PM CST | 6:00 PM CST | 6:00 PM–6:34 PM CST | 6:00 PM–8:30 PM CST"
+   ],
+   "tag": [
+    "Oct 1, 2026 | Thursday, October 1, 2026",
+    "Dec 2, 2026 | Wednesday, December 2, 2026",
+    "Feb 28, 2027 | Sunday, February 28, 2027"
+   ],
+   "zonenHinweis": [
+    "All times in local time (America/Chicago, CST = UTC−6 / CDT = UTC−5)",
+    "All times in local time (America/Chicago)"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  },
+  "XX UTC": {
+   "locale": "en-GB",
+   "imperial": false,
+   "zone": "UTC",
+   "datum": [
+    "2 Dec 2026",
+    "1 Dec 2026",
+    "30 Jun 2026",
+    "25 Oct 2026",
+    "29 Mar 2026",
+    "1 Jan 2027"
+   ],
+   "datumZeit": [
+    "2 Dec 2026, 04:10 UTC",
+    "1 Dec 2026, 22:50 UTC",
+    "30 Jun 2026, 05:00 UTC",
+    "25 Oct 2026, 00:30 UTC",
+    "29 Mar 2026, 01:30 UTC",
+    "1 Jan 2027, 00:00 UTC"
+   ],
+   "letzter": [
+    "2 Dec, 04:10 UTC",
+    "1 Dec, 22:50 UTC",
+    "30 Jun, 05:00 UTC",
+    "25 Oct, 00:30 UTC",
+    "29 Mar, 01:30 UTC",
+    "1 Jan, 00:00 UTC"
+   ],
+   "spanne": [
+    "04:10 UTC | 04:10 UTC | 04:10–04:44 UTC | 04:10–06:40 UTC",
+    "22:50 UTC | 22:50 UTC | 22:50–23:24 UTC | 22:50–2 Dec 2026, 01:20 UTC",
+    "05:00 UTC | 05:00 UTC | 05:00–05:34 UTC | 05:00–07:30 UTC",
+    "00:30 UTC | 00:30 UTC | 00:30–01:04 UTC | 00:30–03:00 UTC",
+    "01:30 UTC | 01:30 UTC | 01:30–02:04 UTC | 01:30–04:00 UTC",
+    "00:00 UTC | 00:00 UTC | 00:00–00:34 UTC | 00:00–02:30 UTC"
+   ],
+   "tag": [
+    "1 Oct 2026 | Thursday, 1 October 2026",
+    "2 Dec 2026 | Wednesday, 2 December 2026",
+    "28 Feb 2027 | Sunday, 28 February 2027"
+   ],
+   "zonenHinweis": [
+    "All times in UTC",
+    "All times in UTC"
+   ],
+   "wetter": [
+    "—",
+    "—",
+    "—",
+    "-3.1 °C",
+    "0 °C · Snowfall 2.5 cm",
+    "Precipitation 0.2 mm",
+    "1 °C · Wind 20 km/h",
+    "-12.1 °C · Snowfall 0 cm · Wind 55.5 km/h",
+    "-3.1 °C · Snowfall 2.5 cm · Wind 25 km/h",
+    "0 °C · Precipitation 2.2 mm"
+   ],
+   "zeitraumWahl": [
+    "saison 2026-10-01–2026-12-16 Season 2026/27 | monat 2026-12-01–2026-12-16 December 2026 | vormonat 2026-11-01–2026-11-30 November 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-01-05 Season 2026/27 | monat 2027-01-01–2027-01-05 January 2027 | vormonat 2026-12-01–2026-12-31 December 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2026-10-01 Season 2026/27 | monat 2026-10-01–2026-10-01 October 2026 | vormonat 2026-09-01–2026-09-30 September 2026 | eigen null–null Custom period",
+    "saison 2026-10-01–2027-09-30 Season 2026/27 | monat 2027-09-01–2027-09-30 September 2027 | vormonat 2027-08-01–2027-08-31 August 2027 | eigen null–null Custom period"
+   ]
+  }
+ }
+}

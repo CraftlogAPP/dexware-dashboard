@@ -13,6 +13,8 @@
 // Fehlt der Nachtrag (NACHTRAG-WETTER-GUIDE), bleibt die Karte wie bisher (nur Uhrzeit).
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ladeHeuteNacht, rpcFehlt } from './heuteNachtDaten';
+import { $t, $modulText } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export type GeraetStatus = 'aktiv' | 'bekommt_keine' | 'zustellung_fehlgeschlagen';
 export interface GuideGeraete {
@@ -114,31 +116,32 @@ export async function ladeGeraete(sb: SupabaseClient, orgId: string): Promise<Gu
 
 /** Begriffe (G10): Wetter-Guide = Oberbegriff; K2 Glätte-Frühwarnung; K1 Vorabend-Lage */
 export const ART_NAME: Record<string, string> = {
-  K1: 'Vorabend-Lage',
-  K2: 'Glätte-Frühwarnung',
-  K4: 'Schnee kommt',
-  K5: 'Achtung Glatteis',
-  K7: 'Schneefall vorbei',
-  K8: 'Update Schneefall',
-  K9: 'Amtliche Warnung',
-  K10: 'Schnee-Wecker',
-  TEST: 'Test',
+  get K1() { return $t('wd.wetterGuide.vorabendLage'); },
+  get K2() { return $t('wd.wetterGuide.glaetteFruehwarnung'); },
+  get K4() { return $t('wd.wetterGuide.schneeKommt'); },
+  get K5() { return $t('wd.wetterGuide.achtungGlatteis'); },
+  get K7() { return $t('wd.wetterGuide.schneefallVorbei'); },
+  get K8() { return $t('wd.wetterGuide.updateSchneefall'); },
+  get K9() { return $t('wd.wetterGuide.amtlicheWarnung'); },
+  get K10() { return $t('wd.wetterGuide.schneeWecker'); },
+  get TEST() { return $t('wd.wetterGuide.test'); },
 };
 export const STATUS_WORT: Record<string, string> = {
   gesendet: 'gesendet',
-  vorgemerkt: 'wird gesendet',
-  fehler: 'nicht gesendet (Fehler)',
-  keine_geraete: 'kein Handy angemeldet',
+  get vorgemerkt() { return $t('wd.wetterGuide.wirdGesendet'); },
+  get fehler() { return $t('wd.wetterGuide.nichtGesendetFehler'); },
+  get keine_geraete() { return $t('wd.wetterGuide.keinHandyAngemeldet'); },
 };
 export const GERAET_WORT: Record<GeraetStatus, string> = {
   aktiv: 'aktiv',
-  bekommt_keine: 'bekommt keine',
-  zustellung_fehlgeschlagen: 'Zustellung fehlgeschlagen',
+  get bekommt_keine() { return $t('wd.wetterGuide.bekommtKeine'); },
+  get zustellung_fehlgeschlagen() { return $t('wd.wetterGuide.zustellungFehlgeschlagen'); },
 };
 
 /** Haftung (Bauplan 5.4, wortgleich mit der App) */
-export const HAFTUNG =
-  'Der Wetter-Guide ist eine Hilfe ohne Gewähr. Er ersetzt nicht deine Kontrolle vor Ort und entbindet nicht von der Räum- und Streupflicht. Vorhersagen können danebenliegen, Mitteilungen verspätet oder gar nicht ankommen (z. B. Nicht stören, Energiesparen, kein Netz). Keine Mitteilung heißt nicht, dass es nicht glatt ist. Maßgeblich sind die amtlichen Warnungen.';
+const $HAFTUNG = () => $t('wd.wetterGuide.derWetterGuideIst');
+export let HAFTUNG = $HAFTUNG();
+$modulText(() => (HAFTUNG = $HAFTUNG()));
 /**
  * Namensnennung CC BY 4.0, wortgleich mit dem Quellenverzeichnis im WinterDex-Impressum (winterdex-web, Fassung B1 vom
  * 27.11.2026, veröffentlicht mit dem Umschalten [G-U1]): Vorhersagen für Orte in Deutschland und der Schweiz aus dem
@@ -149,17 +152,20 @@ export const HAFTUNG =
  * eigenen Fußzeile (Server quelle_text, sonst quelle — heuteNachtDaten.ts fussZeile). Gemeindegrenzen (BKG, über den DWD):
  * Pflicht-Vermerk für die Gemeinde-Zuordnung der Orte in Deutschland (Schnee-Wecker), wortgleich mit dem Impressum.
  */
-export const QUELLEN = [
-  'Datenquelle: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0)',
-  'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen – opendata.dwd.de (CC BY 4.0; Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte, Straßenwetter, amtliche Warnungen und Schnee-Wecker in Deutschland)',
-  'Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) – Zuordnung von Orten in Deutschland zu ihrer Gemeinde',
-  'Quelle: MeteoSchweiz – opendatadocs.meteoswiss.ch (CC BY 4.0; Messwerte für Orte in der Schweiz)',
-  'Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)',
-  'Höhenangaben für die Wetterberechnung: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. (Copernicus-Höhenmodell GLO-30, von WinterDex je Rasterfeld ausgewertet und nur auf dem eigenen Server genutzt; die Copernicus-Stellen und Airbus sind an WinterDex nicht beteiligt.)',
+const $QUELLEN = () => [
+  $t('wd.wetterGuide.datenquelleGeosphereAustriaData'),
+  $t('wd.wetterGuide.datenbasisDeutscherWetterdienstE'),
+  $t('wd.wetterGuide.gemeindegrenzenGeobasisDeBkg'),
+  $t('wd.wetterGuide.quelleMeteoschweizOpendatadocsMe'),
+  $t('wd.wetterGuide.wetterdatenOpenMeteoCom'),
+  $t('wd.wetterGuide.hoehenangabenFuerDieWetterberech'),
 ];
+export let QUELLEN = $QUELLEN();
+$modulText(() => (QUELLEN = $QUELLEN()));
 /** Eine Zeile unter der Mitteilungsliste (die Mitteilungen des Schnee-Weckers stammen auch vom DWD bzw. von MeteoSchweiz) */
-export const QUELLEN_ZEILE =
-  'Datenquellen: GeoSphere Austria · Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.';
+const $QUELLEN_ZEILE = () => $t('wd.wetterGuide.datenquellenGeosphereAustriaDate');
+export let QUELLEN_ZEILE = $QUELLEN_ZEILE();
+$modulText(() => (QUELLEN_ZEILE = $QUELLEN_ZEILE()));
 
 /**
  * Betriebe in Deutschland (org.land = 'DE', 16.12.2026): Vorhersage, Messwerte, Straßenwetter und amtliche Warnungen kommen
@@ -168,15 +174,18 @@ export const QUELLEN_ZEILE =
  * Vermerke von DWD, BKG, MeteoSchweiz, Open-Meteo und Copernicus bleiben wortgleich mit dem Impressum. Alle anderen Länder
  * (AT, CH, unbekannt) sehen Zeichen für Zeichen QUELLEN bzw. QUELLEN_ZEILE.
  */
-const GEOSPHERE_DE =
-  'Datenquelle: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0; für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker und beim Pro-Wetterverlauf)';
-const QUELLEN_DE: readonly string[] = [QUELLEN[1], QUELLEN[2], GEOSPHERE_DE, QUELLEN[3], QUELLEN[4], QUELLEN[5]];
-const QUELLEN_ZEILE_DE =
-  'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (Vorhersagen, Straßenwetter, amtliche Warnungen) · Gemeindegrenzen © GeoBasis-DE / BKG 2021 (Daten modifiziert) · GeoSphere Austria (für Orte in Österreich, in Deutschland nur ergänzend beim Schnee-Wecker) · Quelle: MeteoSchweiz · Open-Meteo.com (jeweils CC BY 4.0). Ausgewertet von WinterDex; die genannten Stellen sind daran nicht beteiligt.';
+const $GEOSPHERE_DE = () => $t('wd.wetterGuide.datenquelleGeosphereAustriaData2');
+let GEOSPHERE_DE = $GEOSPHERE_DE();
+$modulText(() => (GEOSPHERE_DE = $GEOSPHERE_DE()));
+/** erst beim Aufruf zusammengestellt — die Liste folgt so dem Sprachwechsel (QUELLEN/GEOSPHERE_DE werden je Sprache neu gesetzt) */
+const quellenDe = (): readonly string[] => [QUELLEN[1], QUELLEN[2], GEOSPHERE_DE, QUELLEN[3], QUELLEN[4], QUELLEN[5]];
+const $QUELLEN_ZEILE_DE = () => $t('wd.wetterGuide.datenbasisDeutscherWetterdienstE2');
+let QUELLEN_ZEILE_DE = $QUELLEN_ZEILE_DE();
+$modulText(() => (QUELLEN_ZEILE_DE = $QUELLEN_ZEILE_DE()));
 
 /** Quellen unter „Hinweis und Datenquellen“ je Land des Betriebs (org.land, ISO-Code): 'DE' → DWD zuerst, sonst QUELLEN. */
 export function quellenFuer(land: string | null | undefined): readonly string[] {
-  return land === 'DE' ? QUELLEN_DE : QUELLEN;
+  return land === 'DE' ? quellenDe() : QUELLEN;
 }
 /** Quellenzeile unter der Mitteilungsliste je Land des Betriebs: 'DE' → DWD zuerst, sonst QUELLEN_ZEILE. */
 export function quellenZeileFuer(land: string | null | undefined): string {
@@ -184,18 +193,21 @@ export function quellenZeileFuer(land: string | null | undefined): string {
 }
 
 /** Wie die Arten je Handy eingestellt werden (G8) — Dashboard schaltet nichts */
-export const ARTEN_HINWEIS =
-  'Welche Mitteilungen ein Handy bekommt, stellt jede Person in der WinterDex-App unter Einstellungen → Mitteilungen einstellen selbst ein. Uhrzeit der Frühwarnung und „Wecken bei“ gelten für den ganzen Betrieb – die legen nur Inhaber und Verwalter fest. Mitteilungen gibt es nur mit Pro – den Versand prüft der Server.';
+const $ARTEN_HINWEIS = () => $t('wd.wetterGuide.welcheMitteilungenEinHandy');
+export let ARTEN_HINWEIS = $ARTEN_HINWEIS();
+$modulText(() => (ARTEN_HINWEIS = $ARTEN_HINWEIS()));
 
 /** „Bekommt keine“ unterscheidet bewusst nicht zwischen „kein Handy“ und „ausgeschaltet“ */
-export const GERAETE_HINWEIS =
-  '„Bekommt keine“ heißt: kein Handy angemeldet oder Mitteilungen auf dem Handy ausgeschaltet. Mehr zeigt WinterDex bewusst nicht (keine Uhrzeiten, kein „gelesen“).';
+const $GERAETE_HINWEIS = () => $t('wd.wetterGuide.bekommtKeineHeisstKein');
+export let GERAETE_HINWEIS = $GERAETE_HINWEIS();
+$modulText(() => (GERAETE_HINWEIS = $GERAETE_HINWEIS()));
 
 /** „Nachts wecken“ (03.12.2026): was „weckt nachts: nein“ bedeutet — die Person stellt das selbst in der App ein */
-export const NACHTS_HINWEIS =
-  '„Weckt nachts: nein“ heißt: Die Person hat in der App „Nachts wecken“ ausgeschaltet. Glätte-Warnungen kommen bei ihr nachts still und sind am Morgen da – im Ernstfall bitte anrufen.';
+const $NACHTS_HINWEIS = () => $t('wd.wetterGuide.wecktNachtsNeinHeisst');
+export let NACHTS_HINWEIS = $NACHTS_HINWEIS();
+$modulText(() => (NACHTS_HINWEIS = $NACHTS_HINWEIS()));
 /** Wort je Mitglied; null → nichts anzeigen */
-export const nachtsWort = (n: boolean | null): string | null => (n === null ? null : n ? 'weckt nachts: ja' : 'weckt nachts: nein');
+export const nachtsWort = (n: boolean | null): string | null => (n === null ? null : n ? $t('wd.wetterGuide.wecktNachtsJa') : $t('wd.wetterGuide.wecktNachtsNein'));
 
 export type Bewertung = 'nicht' | 'betriebsvereinbarung';
 
@@ -205,13 +217,13 @@ export type Bewertung = 'nicht' | 'betriebsvereinbarung';
  */
 export function mitarbeiterInfo(betrieb: string, anschrift: string | null, bewertung: Bewertung, bvDatum = ''): string {
   const wer = [betrieb.trim(), anschrift?.trim()].filter(Boolean).join(', ');
-  const bew = bewertung === 'nicht' ? 'nicht' : `nur nach Betriebsvereinbarung vom ${bvDatum.trim() || '…'}`;
+  const bew = bewertung === 'nicht' ? 'nicht' : $t('wd.wetterGuide.nurNachBetriebsvereinbarungVom', { w: bvDatum.trim() || '…' });
   return (
-    'WinterDex speichert beim Dokumentieren eines Einsatzes Ihren Namen, Zeitpunkt, die GPS-Position bei Beginn/Ende und Fotos, ' +
-    'beim ‚Strecke fahren‘ den gefahrenen Weg mit Uhrzeit, bis Sie die Fahrt beenden. Nachweise enthalten außerdem die Wetterlage am ' +
-    'Objekt (z. B. Ende des Schneefalls). Zweck: Nachweis der Räum- und Streupflicht gegenüber Auftraggebern, Behörden und ' +
-    `Versicherungen. Verantwortlich: ${wer || '…'}. Eine Leistungsbewertung einzelner Personen anhand dieser Daten erfolgt ${bew}. ` +
+    $t('wd.wetterGuide.winterdexSpeichertBeimDokumentie') +
+    $t('wd.wetterGuide.beimStreckeFahrenDen') +
+    $t('wd.wetterGuide.objektZBEnde') +
+    $t('wd.wetterGuide.versicherungenVerantwortlichEine', { w: wer || '…', bew }) +
     // Seite heißt ab App 0.7.15 (vc47) „Mitteilungen“ — eine veröffentlichte App mit „Einstellungen → Wetter-Guide“ gab es nie
-    'Wetter-Hinweise auf Ihrem Gerät schalten Sie in der App unter Einstellungen → Mitteilungen einstellen selbst ein oder aus.'
+    $t('wd.wetterGuide.wetterHinweiseAufIhrem')
   );
 }

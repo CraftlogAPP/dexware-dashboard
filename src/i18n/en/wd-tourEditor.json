@@ -1,0 +1,11 @@
+{
+ "wd.tourEditor.strassenNetz.antwortUnbrauchbar": "Response unusable",
+ "wd.tourEditor.strassenNetz.strassennetzNichtErreichbar": "Street network not reachable",
+ "wd.tourEditor.tourBau.strasse": "Street {{w}}",
+ "wd.tourEditor.tourBau.bitteGibDerStrassen": "Please give the street route a name.",
+ "wd.tourEditor.tourBau.zeichneMindestensEineStrasse": "Draw at least one street on the map.",
+ "wd.tourEditor.tourBau.hoechstensStrassenJeTour": "At most {{TOUR_MAX_ABSCHNITTE}} streets per route.",
+ "wd.tourEditor.tourBau.strasseIstKuerzerAls": "Street {{w}} is shorter than {{STRASSE_MIN_M}} m – please remove it or draw it again.",
+ "wd.tourEditor.tourBau.dieTourIstZu": "The route is too long for one line. Please split it into two street routes.",
+ "wd.tourEditor.tourBau.dieStrassenPassenNicht": "The streets don’t match the line. Please reload the page and try again."
+}

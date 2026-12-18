@@ -17,9 +17,12 @@ import {
   TEXT_SONSTIGES,
   gespeichertText,
   streumittelAntwort,
+  streumittelName,
   streumittelUmschalten,
   type Streumittel,
 } from './streumittel';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export function StreumittelKarte({ client, orgId, darf }: { client: SupabaseClient; orgId: string; darf: boolean }) {
   // Stand des Betriebs (nach dem Speichern die Antwort des Servers); null = Spalte fehlt noch
@@ -61,10 +64,10 @@ export function StreumittelKarte({ client, orgId, darf }: { client: SupabaseClie
   return (
     <div className="card" style={{ marginBottom: 18 }}>
       <div className="section-head" style={{ margin: 0 }}>
-        <h2>Streumittel</h2>
+        <h2>{$t('wd.StreumittelKarte.streumittel')}</h2>
       </div>
       <p className="muted small">{TEXT_ERKLAERUNG}</p>
-      <div className="ez-chips sm-chips" role="group" aria-label="Streumittel beim Erfassen">
+      <div className="ez-chips sm-chips" role="group" aria-label={$t('wd.StreumittelKarte.streumittelBeimErfassen')}>
         {AUSBLENDBAR.map((m) => {
           const an = ohneServer || !aus.includes(m);
           return (
@@ -74,21 +77,21 @@ export function StreumittelKarte({ client, orgId, darf }: { client: SupabaseClie
               className={`ez-chip sm-chip${an ? ' on' : ' sm-aus'}`}
               aria-pressed={an}
               disabled={busy || ohneServer}
-              title={an ? `${m} ausblenden` : `${m} wieder anzeigen`}
+              title={an ? $t('wd.StreumittelKarte.ausblenden', { m: streumittelName(m) }) : $t('wd.StreumittelKarte.wiederAnzeigen', { m: streumittelName(m) })}
               onClick={() => void umschalten(m)}
             >
               {an && <Check className="i" aria-hidden />}
-              {m}
+              {streumittelName(m)}
             </button>
           );
         })}
         <span className="ez-chip sm-chip on sm-fest" title={TEXT_SONSTIGES}>
           <Check className="i" aria-hidden />
-          {IMMER_DA}
+          {streumittelName(IMMER_DA)}
         </span>
       </div>
       <p className="muted small" style={{ marginBottom: 0 }}>
-        {ohneServer ? TEXT_SONSTIGES : `Antippen schaltet ein Streumittel an oder aus. ${TEXT_SONSTIGES}`}
+        {ohneServer ? TEXT_SONSTIGES : $t('wd.StreumittelKarte.antippenSchaltetEinStreumittel', { TEXT_SONSTIGES })}
       </p>
       {ohneServer && <div className="info-box">{TEXT_SERVER_UPDATE}</div>}
       {meldung &&

@@ -11,6 +11,8 @@
 // Bewusst ohne Laufzeit-Imports (nur Typen): Node-Tests laden die Datei direkt (tests/gratis-ablauf.test.mjs).
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 /** Antwort von gratis_lage() — Vertrag mit Server und App. */
 export interface GratisLage {
@@ -62,13 +64,13 @@ export const istObjektArt = (a: GratisArt): boolean => a === 'auswahl_objekte' |
 export function gratisArtText(a: GratisArt): string {
   switch (a) {
     case 'auswahl_objekte':
-      return 'Pro ist beendet und die Nachfrist ist abgelaufen. Im Gratis-Paket sind 2 Objekte aktiv nutzbar — wähle deine 2 Objekte (die übrigen werden stillgelegt, nichts wird gelöscht) oder hol dir WinterDex Pro.';
+      return $t('wd.gratisLage.proIstBeendetUnd');
     case 'objekt_stillgelegt':
-      return 'Dieses Objekt ist stillgelegt. Im Gratis-Paket sind 2 Objekte aktiv nutzbar — tausche es gegen ein aktives Objekt oder hol dir WinterDex Pro.';
+      return $t('wd.gratisLage.diesesObjektIstStillgelegt');
     case 'auswahl_strecken':
-      return 'Pro ist beendet und die Nachfrist ist abgelaufen. Im Gratis-Paket ist 1 Strecke aktiv nutzbar — wähle deine Strecke (die übrigen werden stillgelegt, nichts wird gelöscht) oder hol dir WinterDex Pro.';
+      return $t('wd.gratisLage.proIstBeendetUnd2');
     case 'strecke_stillgelegt':
-      return 'Diese Strecke ist stillgelegt. Im Gratis-Paket ist 1 Strecke aktiv nutzbar — tausche sie gegen die aktive Strecke oder hol dir WinterDex Pro.';
+      return $t('wd.gratisLage.dieseStreckeIstStillgelegt');
   }
 }
 
@@ -131,31 +133,31 @@ export function bannerInhalt(l: GratisLage | null, fristText: (iso: string) => s
   const obj = l.aktive_objekte > l.limit_objekte;
   const str = l.aktive_strecken > l.limit_strecken;
   if (!obj && !str) return null;
-  const nObj = `${l.limit_objekte} ${l.limit_objekte === 1 ? 'Objekt' : 'Objekte'}`;
-  const nStr = `${l.limit_strecken} ${l.limit_strecken === 1 ? 'Straßen-Tour' : 'Straßen-Touren'}`;
+  const nObj = `${l.limit_objekte} ${l.limit_objekte === 1 ? $t('wd.gratisLage.objekt') : $t('wd.gratisLage.objekte', { '#': l.limit_objekte })}`;
+  const nStr = `${l.limit_strecken} ${l.limit_strecken === 1 ? $t('wd.gratisLage.strassenTour') : $t('wd.gratisLage.strassenTouren', { '#': l.limit_strecken })}`;
   const gesperrt = (obj && l.gesperrt_objekte) || (str && l.gesperrt_strecken);
   if (gesperrt) {
     const beides = obj && l.gesperrt_objekte && str && l.gesperrt_strecken;
     const titel = beides
-      ? `Wähle deine ${nObj} und deine Straßen-Tour`
+      ? $t('wd.gratisLage.waehleDeineUndDeine', { nObj })
       : obj && l.gesperrt_objekte
-        ? `Wähle deine ${nObj}`
-        : 'Wähle deine Straßen-Tour';
-    const was = beides ? `${nObj} und ${nStr}` : obj && l.gesperrt_objekte ? nObj : nStr;
+        ? $t('wd.gratisLage.waehleDeine', { nObj })
+        : $t('wd.gratisLage.waehleDeineStrassenTour');
+    const was = beides ? $t('wd.gratisLage.und', { nObj, nStr }) : obj && l.gesperrt_objekte ? nObj : nStr;
     return {
       stufe: 'gesperrt',
       titel,
-      text: `Pro ist beendet und die Nachfrist ist abgelaufen. Im Gratis-Paket sind ${was} aktiv nutzbar — neue Einsätze und Fahrten gehen erst nach deiner Auswahl wieder. Alle bisherigen Nachweise bleiben sichtbar und exportierbar.`,
+      text: $t('wd.gratisLage.proIstBeendetUnd3', { was }),
       objekteWaehlen: obj && l.gesperrt_objekte,
       streckeWaehlen: str && l.gesperrt_strecken,
     };
   }
-  const alle = obj && str ? 'alle Objekte und Straßen-Touren' : obj ? 'alle Objekte' : 'alle Straßen-Touren';
-  const danach = obj && str ? `${nObj} und ${nStr}` : obj ? nObj : nStr;
+  const alle = obj && str ? $t('wd.gratisLage.alleObjekteUndStrassen') : obj ? $t('wd.gratisLage.alleObjekte') : $t('wd.gratisLage.alleStrassenTouren');
+  const danach = obj && str ? $t('wd.gratisLage.und', { nObj, nStr }) : obj ? nObj : nStr;
   return {
     stufe: 'frist',
-    titel: 'Pro ist beendet.',
-    text: `Noch bis ${fristText(l.frist_bis)} ${alle} nutzbar – danach ${danach} aktiv. Alle bisherigen Nachweise bleiben sichtbar und exportierbar.`,
+    titel: $t('wd.gratisLage.proIstBeendet'),
+    text: $t('wd.gratisLage.nochBisNutzbarDanach', { fristText: fristText(l.frist_bis), alle, danach }),
     objekteWaehlen: obj,
     streckeWaehlen: str,
   };

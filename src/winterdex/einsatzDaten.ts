@@ -13,6 +13,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ortsTeile } from './heuteNachtDaten';
 import { kurzName } from './morgenDaten';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 // ---------------------------------------------------------------------------------------------- Vertrag einsatz_lage v1
 
@@ -147,27 +149,27 @@ async function rpc(sb: SupabaseClient, name: string, args: Record<string, unknow
 export function fehlerText(f: Fehler): string {
   switch (f) {
     case 'fehlt':
-      return 'Die Einsatz-Steuerung ist für deinen Betrieb noch nicht eingerichtet. Bitte später erneut versuchen.';
+      return $t('wd.einsatzDaten.dieEinsatzSteuerungIst');
     case 'netz':
-      return 'Keine Verbindung. Bitte prüfe das Netz und versuche es erneut.';
+      return $t('wd.einsatzDaten.keineVerbindungBittePruefe');
     case 'keine_rechte':
-      return 'Das dürfen nur Inhaber und Verwalter des Betriebs.';
+      return $t('wd.einsatzDaten.dasDuerfenNurInhaber');
     case 'zeit':
-      return 'Der Beginn darf höchstens 24 Stunden in der Zukunft liegen.';
+      return $t('wd.einsatzDaten.derBeginnDarfHoechstens');
     case 'keine_objekte':
-      return 'Bitte mindestens ein aktives Objekt wählen.';
+      return $t('wd.einsatzDaten.bitteMindestensEinAktives');
     case 'zu_viele':
-      return 'Heute wurden schon sehr viele Einsätze angeordnet. Bitte später erneut versuchen.';
+      return $t('wd.einsatzDaten.heuteWurdenSchonSehr');
     case 'vorbei':
-      return 'Dieser Einsatz ist schon beendet.';
+      return $t('wd.einsatzDaten.dieserEinsatzIstSchon');
     case 'kein_mitglied':
-      return 'Diese Person ist nicht mehr in deinem Betrieb.';
+      return $t('wd.einsatzDaten.diesePersonIstNicht');
     case 'keine_empfaenger':
-      return 'Bitte mindestens eine Person aus dem Team wählen.';
+      return $t('wd.einsatzDaten.bitteMindestensEinePerson');
     case 'veraltet':
-      return '„Zur Einsatzzeit“, „Nicht wecken“ und „Bestimmte Mitarbeiter“ sind für deinen Betrieb noch nicht freigeschaltet. Bitte vorerst „Sofort“ an die Zuständigen oder das ganze Team wählen.';
+      return $t('wd.einsatzDaten.zurEinsatzzeitNichtWecken');
     default:
-      return 'Das hat nicht geklappt. Bitte versuche es erneut.';
+      return $t('wd.einsatzDaten.dasHatNichtGeklappt');
   }
 }
 
@@ -252,7 +254,7 @@ export interface Mitglied {
   name: string;
   rolle: 'owner' | 'admin' | 'worker';
 }
-const ROLLE_NAME: Record<Mitglied['rolle'], string> = { owner: 'Inhaber', admin: 'Verwalter', worker: 'Mitarbeiter' };
+const ROLLE_NAME: Record<Mitglied['rolle'], string> = { get owner() { return $t('wd.einsatzDaten.inhaber'); }, get admin() { return $t('wd.einsatzDaten.verwalter'); }, get worker() { return $t('wd.einsatzDaten.mitarbeiter'); } };
 /** Mitglieder mit Anzeigenamen (team_namen + E-Mail aus list_members, nur Inhaber/Verwalter) */
 export async function teamMitglieder(sb: SupabaseClient, org: string): Promise<Ergebnis<Mitglied[]>> {
   const r = await rpc(sb, 'team_namen', { p_org: org });
@@ -273,7 +275,10 @@ export function mitgliederAus(m: unknown, mails: ReadonlyMap<string, string>): M
     const o = x && typeof x === 'object' ? (x as Record<string, unknown>) : null;
     if (!o || typeof o.u !== 'string' || !o.u) continue;
     const rolle: Mitglied['rolle'] = o.rolle === 'owner' || o.rolle === 'admin' ? o.rolle : 'worker';
-    out.push({ u: o.u, rolle, name: kurzName(text(o.n)) ?? mails.get(o.u) ?? `${ROLLE_NAME[rolle]} ${out.length + 1}` });
+    // Ersatzname erst beim Lesen (Getter): im Winterdienst-Plan in der Berichtssprache, sonst in der Sprache der Oberfläche
+    const fest = kurzName(text(o.n)) ?? mails.get(o.u);
+    const nr = out.length + 1;
+    out.push(fest != null ? { u: o.u, rolle, name: fest } : { u: o.u, rolle, get name() { return `${ROLLE_NAME[rolle]} ${nr}`; } });
   }
   return out;
 }
@@ -313,14 +318,14 @@ export function ortsZeit(j: number, mo: number, t: number, h: number, mi: number
 /** „ab sofort“ · „ab 21:00 Uhr“ · „morgen ab 02:30 Uhr“ · „seit 02:30 Uhr“ */
 export function beginnText(abIso: string, jetzt: number, tz: string): string {
   const ab = Date.parse(abIso);
-  if (!Number.isFinite(ab)) return 'ab sofort';
-  if (ab <= jetzt) return jetzt - ab < 2 * 60_000 ? 'ab sofort' : `seit ${uhr(ab, tz)} Uhr`;
-  if (ab <= jetzt + 2 * 60_000) return 'ab sofort';
-  return `${tagNr(ab, tz) === tagNr(jetzt, tz) ? '' : 'morgen '}ab ${uhr(ab, tz)} Uhr`;
+  if (!Number.isFinite(ab)) return $t('wd.einsatzDaten.abSofort');
+  if (ab <= jetzt) return jetzt - ab < 2 * 60_000 ? $t('wd.einsatzDaten.abSofort') : $t('wd.einsatzDaten.seitUhr', { uhr: uhr(ab, tz) });
+  if (ab <= jetzt + 2 * 60_000) return $t('wd.einsatzDaten.abSofort');
+  return $t('wd.einsatzDaten.abUhr', { w: tagNr(ab, tz) === tagNr(jetzt, tz) ? '' : $t('wd.einsatzDaten.morgen'), uhr: uhr(ab, tz) });
 }
 /** Zeitwahl: „Jetzt“, die nächsten 3 vollen Stunden und typische Zeiten (02:30, 03:00 … 06:00) bis 24 Std. voraus */
 export function beginnVorschlaege(jetzt: number, tz: string): { label: string; ab: number | null }[] {
-  const out: { label: string; ab: number | null }[] = [{ label: 'Jetzt', ab: null }];
+  const out: { label: string; ab: number | null }[] = [{ label: $t('wd.einsatzDaten.jetzt'), ab: null }];
   const z = ortsTeile(jetzt, tz);
   const kand: number[] = [];
   for (const [h, m] of [
@@ -354,40 +359,40 @@ export function beginnVorschlaege(jetzt: number, tz: string): { label: string; a
 /** „Alle Objekte“ · „5 Objekte“ · „5 Objekte · 2 davon deine“ */
 export function objekteText(a: Pick<Anweisung, 'alle' | 'objekte'>, meine?: ReadonlySet<string> | null): string {
   const n = a.objekte.length;
-  const basis = a.alle ? 'Alle Objekte' : n === 1 ? '1 Objekt' : `${n} Objekte`;
+  const basis = a.alle ? $t('wd.einsatzDaten.alleObjekte') : n === 1 ? $t('wd.einsatzDaten.t1Objekt') : $t('wd.einsatzDaten.objekte', { n, '#': n });
   if (!meine || !meine.size) return basis;
   const d = a.objekte.filter((id) => meine.has(id)).length;
-  return d ? `${basis} · ${d === n ? (n === 1 ? 'deins' : 'alle deine') : `${d} davon deine`}` : basis;
+  return d ? `${basis} · ${d === n ? (n === 1 ? 'deins' : $t('wd.einsatzDaten.alleDeine', { '#': n })) : $t('wd.einsatzDaten.davonDeine', { d })}` : basis;
 }
 /** „3 von 5 haben bestätigt“ (null = keine Liste) */
 export function quittungZeile(a: Pick<Anweisung, 'q' | 'empfaenger'>): string | null {
   if (!a.q) return null;
   const n = a.q.length;
-  if (!n) return a.empfaenger ? null : 'Niemand zu benachrichtigen';
+  if (!n) return a.empfaenger ? null : $t('wd.einsatzDaten.niemandZuBenachrichtigen');
   const ok = a.q.filter((x) => !!x.at).length;
-  return ok === n ? (n === 1 ? 'Bestätigt ✓' : `Alle ${n} haben bestätigt ✓`) : `${ok} von ${n} haben bestätigt`;
+  return ok === n ? (n === 1 ? $t('wd.einsatzDaten.bestaetigt') : $t('wd.einsatzDaten.alleHabenBestaetigt', { n, '#': n })) : $t('wd.einsatzDaten.vonHabenBestaetigt', { ok, n });
 }
 export function pushZeile(a: Pick<Anweisung, 'push' | 'geraete' | 'empfaenger'> & { wecken?: Wecken }): string | null {
-  const was = a.wecken && a.wecken !== 'sofort' ? 'Stille Mitteilung' : 'Benachrichtigung';
+  const was = a.wecken && a.wecken !== 'sofort' ? $t('wd.einsatzDaten.stilleMitteilung') : $t('wd.einsatzDaten.benachrichtigung');
   switch (a.push) {
     case 'offen':
     case 'sende':
-      return `${was} wird gesendet …`;
+      return $t('wd.einsatzDaten.wirdGesendet', { was });
     case 'gesendet':
-      return a.geraete ? `${was} an ${a.geraete} ${a.geraete === 1 ? 'Gerät' : 'Geräte'} gesendet` : `${was} gesendet`;
+      return a.geraete ? $t('wd.einsatzDaten.anGesendet', { was, geraete: a.geraete, w: a.geraete === 1 ? $t('wd.einsatzDaten.geraet') : $t('wd.einsatzDaten.geraete', { '#': a.geraete }) }) : $t('wd.einsatzDaten.gesendet', { was });
     case 'keine':
-      return a.empfaenger ? 'Kein Gerät mit Mitteilungen – bitte direkt Bescheid geben' : null;
+      return a.empfaenger ? $t('wd.einsatzDaten.keinGeraetMitMitteilungen') : null;
     case 'fehler':
     case 'verpasst':
-      return 'Benachrichtigung nicht zugestellt – bitte direkt Bescheid geben';
+      return $t('wd.einsatzDaten.benachrichtigungNichtZugestelltB');
     default:
       return null;
   }
 }
 export const pushWarnung = (a: Pick<Anweisung, 'push' | 'empfaenger'>): boolean =>
   a.push === 'fehler' || a.push === 'verpasst' || (a.push === 'keine' && a.empfaenger > 0);
-export const quittungName = (q: Quittung): string => kurzName(q.n) ?? 'Mitarbeiter';
-export const quittungStand = (q: Quittung, tz: string): string => (q.at ? `✓ ${uhr(q.at, tz)}` : 'noch nicht gesehen');
+export const quittungName = (q: Quittung): string => kurzName(q.n) ?? $t('wd.einsatzDaten.mitarbeiter');
+export const quittungStand = (q: Quittung, tz: string): string => (q.at ? `✓ ${uhr(q.at, tz)}` : $t('wd.einsatzDaten.nochNichtGesehen'));
 export const offenZuBestaetigen = (a: Pick<Anweisung, 'ichEmpf' | 'ichOk'>): boolean => a.ichEmpf && !a.ichOk;
 
 // ---------------------------------------------------------------------------------------------- Einsatz-Wecker (wie die App)
@@ -401,16 +406,16 @@ export function weckerZeile(
   if (a.wecken !== 'einsatzzeit' || !a.wecker) return null;
   switch (a.wecker) {
     case 'offen':
-      return Date.parse(a.ab) > jetzt ? `Wecker um ${uhr(a.ab, tz)} Uhr geplant` : 'Wecker wird gesendet …';
+      return Date.parse(a.ab) > jetzt ? $t('wd.einsatzDaten.weckerUmUhrGeplant', { uhr: uhr(a.ab, tz) }) : $t('wd.einsatzDaten.weckerWirdGesendet');
     case 'sende':
-      return 'Wecker wird gesendet …';
+      return $t('wd.einsatzDaten.weckerWirdGesendet');
     case 'gesendet':
-      return a.weckerGeraete ? `Wecker an ${a.weckerGeraete} ${a.weckerGeraete === 1 ? 'Gerät' : 'Geräte'} gesendet` : 'Wecker gesendet';
+      return a.weckerGeraete ? $t('wd.einsatzDaten.weckerAnGesendet', { weckerGeraete: a.weckerGeraete, w: a.weckerGeraete === 1 ? $t('wd.einsatzDaten.geraet') : $t('wd.einsatzDaten.geraete', { '#': a.weckerGeraete }) }) : $t('wd.einsatzDaten.weckerGesendet');
     case 'keine':
-      return a.empfaenger ? 'Kein Gerät für den Wecker – bitte direkt Bescheid geben' : null;
+      return a.empfaenger ? $t('wd.einsatzDaten.keinGeraetFuerDen') : null;
     case 'fehler':
     case 'verpasst':
-      return 'Wecker nicht zugestellt – bitte direkt Bescheid geben';
+      return $t('wd.einsatzDaten.weckerNichtZugestelltBitte');
     default:
       return null;
   }
@@ -420,7 +425,7 @@ export const weckerWarnung = (a: Pick<Anweisung, 'wecken' | 'wecker' | 'empfaeng
 /** Empfänger: „Dein Handy klingelt um 02:30 Uhr.“ (nur solange der Wecker noch kommt) */
 export function weckerHinweis(a: Pick<Anweisung, 'ichEmpf' | 'wecken' | 'wecker' | 'ab'>, jetzt: number, tz: string): string | null {
   if (!a.ichEmpf || a.wecken !== 'einsatzzeit' || a.wecker !== 'offen' || Date.parse(a.ab) <= jetzt) return null;
-  return `Dein Handy klingelt um ${uhr(a.ab, tz)} Uhr.`;
+  return $t('wd.einsatzDaten.deinHandyKlingeltUm', { uhr: uhr(a.ab, tz) });
 }
 /** Ab so viel Vorlauf ist „Zur Einsatzzeit wecken“ der Standard */
 export const WECKEN_VORLAUF_MS = 15 * 60_000;
@@ -431,32 +436,32 @@ export function weckenWirksam(wahl: Wecken | null, ab: number | null, jetzt: num
   return w === 'einsatzzeit' && (ab == null || ab <= jetzt + 2 * 60_000) ? 'sofort' : w;
 }
 export function weckenErklaerung(w: Wecken, ab: number | null, tz: string): string {
-  if (w === 'einsatzzeit' && ab != null) return `Jetzt eine stille Mitteilung – um ${uhr(ab, tz)} Uhr klingelt das Handy wie ein Wecker, auch nach „Gesehen“.`;
-  if (w === 'nie') return 'Nur eine stille Mitteilung – das Handy klingelt nicht.';
-  return 'Das Handy klingelt sofort wie ein Wecker.';
+  if (w === 'einsatzzeit' && ab != null) return $t('wd.einsatzDaten.jetztEineStilleMitteilung', { uhr: uhr(ab, tz) });
+  if (w === 'nie') return $t('wd.einsatzDaten.nurEineStilleMitteilung');
+  return $t('wd.einsatzDaten.dasHandyKlingeltSofort');
 }
 /** Vorschau der Empfänger (der Server rechnet verbindlich) */
 export function empfaengerText(o: { an: An; zust: boolean; ohneZust: number; auswahl: number }): string {
   if (o.an === 'auswahl')
-    return o.auswahl ? `An ${o.auswahl} ${o.auswahl === 1 ? 'ausgewählte Person' : 'ausgewählte Personen'}` : 'Bitte mindestens eine Person wählen';
-  if (o.an === 'alle' || !o.zust) return 'An alle im Team';
+    return o.auswahl ? $t('wd.einsatzDaten.an', { auswahl: o.auswahl, w: o.auswahl === 1 ? $t('wd.einsatzDaten.ausgewaehltePerson') : $t('wd.einsatzDaten.ausgewaehltePersonen', { '#': o.auswahl }) }) : $t('wd.einsatzDaten.bitteMindestensEinePerson2');
+  if (o.an === 'alle' || !o.zust) return $t('wd.einsatzDaten.anAlleImTeam');
   return o.ohneZust > 0
-    ? `An alle im Team – ${o.ohneZust} ${o.ohneZust === 1 ? 'Objekt hat' : 'Objekte haben'} keine Zuständigen`
-    : 'An die Zuständigen der gewählten Objekte';
+    ? $t('wd.einsatzDaten.anAlleImTeam2', { ohneZust: o.ohneZust, w: o.ohneZust === 1 ? $t('wd.einsatzDaten.objektHat') : $t('wd.einsatzDaten.objekteHaben', { '#': o.ohneZust }) })
+    : $t('wd.einsatzDaten.anDieZustaendigenDer');
 }
 
 /** „So entsteht ‚offen‘“ — gleiche Sätze wie die Team-Seite der App */
 export function offenErklaerung(o: { freigabe: boolean; neuschnee: boolean }): string[] {
   if (o.freigabe)
     return [
-      'Objekte sind nur offen, wenn du oder ein Verwalter den Einsatz angeordnet habt – ab der gewählten Uhrzeit, für 24 Stunden.',
-      'Ohne Anweisung steht „Kein Einsatz angeordnet“: Das Objekt zählt weder als offen noch als erledigt und kommt in keine Objekt-Tour.',
-      'Wer trotzdem räumt, dokumentiert ganz normal – der Einsatz steht im Nachweis.',
+      $t('wd.einsatzDaten.objekteSindNurOffen'),
+      $t('wd.einsatzDaten.ohneAnweisungStehtKein'),
+      $t('wd.einsatzDaten.werTrotzdemRaeumtDokumentiert'),
     ];
   return [
-    'Jeden Tag um 0:00 Uhr gelten alle aktiven Objekte als offen – bis jemand im Team dort einen Einsatz dokumentiert.',
-    'Startet die Leitung „Runde 2“, sind alle Objekte ab dann wieder offen.',
-    ...(o.neuschnee ? ['Fällt nach dem letzten Einsatz Neuschnee, wird das Objekt von selbst wieder offen („Neuschnee seit …“).'] : []),
-    'Mit „Nur auf Anweisung“ gibst stattdessen du die Objekte frei.',
+    $t('wd.einsatzDaten.jedenTagUm0'),
+    $t('wd.einsatzDaten.startetDieLeitungRunde'),
+    ...(o.neuschnee ? [$t('wd.einsatzDaten.faelltNachDemLetzten')] : []),
+    $t('wd.einsatzDaten.mitNurAufAnweisung'),
   ];
 }

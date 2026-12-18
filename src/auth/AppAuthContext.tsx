@@ -15,6 +15,8 @@ import { getClient } from '../lib/supabaseClients';
 import { confirmLogout } from '../lib/logoutGuard';
 import { cleanConfirmUrl, readConfirmReturn, type ConfirmReturn } from './confirmReturn';
 import { beispielAn } from '../dev/beispiel/schalter';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 export interface AppAuthValue {
   app: AppConfig;
@@ -117,7 +119,7 @@ function ServerAuthProvider({
 
 export function useAppAuth(): AppAuthValue {
   const v = useContext(Ctx);
-  if (!v) throw new Error('useAppAuth außerhalb von AppAuthProvider');
+  if (!v) throw new Error($t('rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr'));
   return v;
 }
 

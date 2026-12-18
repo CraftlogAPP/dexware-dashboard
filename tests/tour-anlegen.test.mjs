@@ -11,6 +11,7 @@
 //
 //   Aufruf:  node tests/tour-anlegen.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
 //            WINTERDEX_BACKEND=…/WinterDex/backend/src/strassen  → vergleicht Filter/Kacheln/Dienste mit dem Server
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';

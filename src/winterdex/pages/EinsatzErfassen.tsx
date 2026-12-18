@@ -30,7 +30,7 @@ import { submit, type SubmitResult } from '../einsatz/send';
 import { GratisFehler } from '../GratisHinweise';
 import { gratisArt } from '../gratisLage';
 import { nachTour } from '../tour';
-import { startStreumittel, streumittelZurAuswahl } from '../streumittel';
+import { startStreumittel, streumittelName, streumittelZurAuswahl } from '../streumittel';
 import { useStreumittelAus } from '../einsatz/useStreumittel';
 import { useAusfuehrungAbfragen } from '../einsatz/useAusfuehrungAbfragen';
 import { ausfuehrungFragen } from '../erfassung';
@@ -44,6 +44,9 @@ import {
   type FormValues,
   type GpsFix,
 } from '../einsatz/store';
+import { $t, $tj } from '../../i18n/index.ts';
+import { laengeWert } from '../../lib/masse.ts';
+import '../../i18n/de/wd-pages.ts';
 
 export function EinsatzErfassen() {
   const { id } = useParams();
@@ -108,7 +111,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
         if (!alive) return;
         const p = data.properties.find((x) => x.id === propertyId) ?? null;
         if (!p) {
-          setLoadError('Dieses Objekt gibt es nicht (mehr) in deinem Betrieb.');
+          setLoadError($t('wd.pages.EinsatzErfassen.diesesObjektGibtEs'));
           return;
         }
         setProperty(p);
@@ -238,7 +241,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
   // Ohne Gerätespeicher (privates Surfen) wäre beim Verlassen alles weg → dann nachfragen.
   useUnsavedGuard(
     phase === 'form' && dirty && !draftOnDevice,
-    'Dieser Einsatz ist noch nicht gespeichert. Seite trotzdem verlassen? Fotos und Eingaben gehen dann verloren.',
+    $t('wd.pages.EinsatzErfassen.dieserEinsatzIstNoch'),
   );
 
   // --- Fotos ----------------------------------------------------------------------------------
@@ -253,7 +256,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
         const uri = await fileToPhoto(f);
         setPhotos((prev) => [...prev, uri]);
       } catch {
-        setPhotoError('Ein Foto konnte nicht verarbeitet werden. Bitte noch einmal aufnehmen.');
+        setPhotoError($t('wd.pages.EinsatzErfassen.einFotoKonnteNicht'));
       } finally {
         setPhotoBusy((n) => n - 1);
       }
@@ -331,7 +334,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
   // --- Anzeige --------------------------------------------------------------------------------
   const back = (
     <Link to={base} className="ez-back">
-      <ArrowLeft className="i" aria-hidden /> Objekte
+      <ArrowLeft className="i" aria-hidden />{$t('wd.pages.EinsatzErfassen.objekte')}
     </Link>
   );
 
@@ -341,7 +344,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
         {back}
         <div className="error-box">{loadError}</div>
         <button type="button" className="btn ghost" onClick={load}>
-          Erneut versuchen
+          {$t('wd.pages.EinsatzErfassen.erneutVersuchen')}
         </button>
       </div>
     );
@@ -362,23 +365,23 @@ function Erfassen({ propertyId }: { propertyId: string }) {
     return (
       <div className="ez">
         {back}
-        <h1>Angefangener Einsatz</h1>
+        <h1>{$t('wd.pages.EinsatzErfassen.angefangenerEinsatz')}</h1>
         <p className="muted" style={{ marginTop: -6 }}>
           {property.name} · {property.address}
         </p>
         <div className="card">
           <p style={{ marginTop: 0 }}>
-            Für dieses Objekt liegt ein angefangener Einsatz auf diesem Gerät:
+            {$t('wd.pages.EinsatzErfassen.fuerDiesesObjektLiegt')}
             <br />
-            <b>Beginn {fmtDateTime(found.openedAt)}</b>
-            {found.photos.length > 0 && ` · ${found.photos.length} ${found.photos.length === 1 ? 'Foto' : 'Fotos'}`}
+            <b>{$t('wd.pages.EinsatzErfassen.beginn')}{fmtDateTime(found.openedAt)}</b>
+            {found.photos.length > 0 && ` · ${found.photos.length} ${found.photos.length === 1 ? $t('wd.pages.EinsatzErfassen.foto') : $t('wd.pages.EinsatzErfassen.fotos', { '#': found.photos.length })}`}
           </p>
           <div className="ez-actions">
             <button type="button" className="btn ez-big" onClick={() => resume(found)}>
-              Fortsetzen
+              {$t('wd.pages.EinsatzErfassen.fortsetzen')}
             </button>
             <button type="button" className="btn ghost ez-big" onClick={startFresh}>
-              Verwerfen und neu beginnen
+              {$t('wd.pages.EinsatzErfassen.verwerfenUndNeuBeginnen')}
             </button>
           </div>
         </div>
@@ -391,7 +394,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
   return (
     <div className="ez">
       {back}
-      <h1>Einsatz dokumentieren</h1>
+      <h1>{$t('wd.pages.EinsatzErfassen.einsatzDokumentieren')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
         {property.name} · {property.address}
       </p>
@@ -400,67 +403,64 @@ function Erfassen({ propertyId }: { propertyId: string }) {
         <div className="ez-gps-head">
           <span className={`ez-dot ${gpsTone}${gps.status === 'loading' || gpsOk ? ' pulse' : ''}`} aria-hidden />
           <MapPin className="i" aria-hidden />
-          <b>GPS-Stempel</b>
-          <span className="muted small">Beginn {fmtTime(openedAtRef.current)}</span>
+          <b>{$t('wd.pages.EinsatzErfassen.gpsStempel')}</b>
+          <span className="muted small">{$t('wd.pages.EinsatzErfassen.beginn')}{fmtTime(openedAtRef.current)}</span>
         </div>
-        {gps.status === 'loading' && <p className="muted">Position wird ermittelt …</p>}
+        {gps.status === 'loading' && <p className="muted">{$t('wd.pages.EinsatzErfassen.positionWirdErmittelt')}</p>}
         {gpsOk && (
           <>
             <p className={gpsWeak && !gps.refining ? 'ez-warn' : 'muted'}>
               {gps.refining
                 ? gps.slow && (gps.accuracy ?? 9999) > 100
-                  ? `Kein Satellitenempfang (±${gpsAcc} m, nur Ortung über Mobilfunk/WLAN) — unter freiem Himmel wird die Position weiter verbessert.`
-                  : `Ortung wird verfeinert … ±${gpsAcc} m (kurz warten, am besten unter freiem Himmel)`
+                  ? $t('wd.pages.EinsatzErfassen.keinSatellitenempfangMNur', { gpsAcc: laengeWert(gpsAcc) })
+                  : $t('wd.pages.EinsatzErfassen.ortungWirdVerfeinertM', { gpsAcc: laengeWert(gpsAcc) })
                 : (gps.accuracy ?? 9999) <= GPS_GOOD_M
-                  ? `✓ Genaue Position erfasst (±${gpsAcc} m)`
+                  ? $t('wd.pages.EinsatzErfassen.genauePositionErfasstM', { gpsAcc: laengeWert(gpsAcc) })
                   : gpsWeak
-                    ? `⚠ Position ungenau (±${gpsAcc} m) — wird im Nachweis so vermerkt`
-                    : `✓ Position erfasst (±${gpsAcc} m)`}
+                    ? $t('wd.pages.EinsatzErfassen.positionUngenauMWird', { gpsAcc: laengeWert(gpsAcc) })
+                    : $t('wd.pages.EinsatzErfassen.positionErfasstM', { gpsAcc: laengeWert(gpsAcc) })}
             </p>
             <p className="muted small">
-              {gps.lat.toFixed(5)}, {gps.lng.toFixed(5)} · Ende wird beim Speichern zusätzlich gestempelt
+              {$tj('wd.pages.EinsatzErfassen.endeWirdBeimSpeichern', { toFixed: gps.lat.toFixed(5), toFixed2: gps.lng.toFixed(5) })}
             </p>
             {gpsWeak && gps.slow && (gps.accuracy ?? 0) > 500 && (
               <p className="muted small">
-                Bleibt es so ungenau? Am iPhone: Einstellungen → Datenschutz &amp; Sicherheit → Ortungsdienste →
-                Safari-Websites → „Genauer Standort“ einschalten.
+                {$t('wd.pages.EinsatzErfassen.bleibtEsSoUngenau')}
               </p>
             )}
           </>
         )}
         {gps.status === 'denied' && (
           <>
-            <p className="ez-warn">⚠ Standort nicht erlaubt — der Nachweis wird ohne GPS-Stempel gespeichert.</p>
+            <p className="ez-warn">{$t('wd.pages.EinsatzErfassen.standortNichtErlaubtDer')}</p>
             <p className="muted small">
-              So erlaubst du ihn: am iPhone unter Einstellungen → Datenschutz &amp; Sicherheit → Ortungsdienste →
-              Safari-Websites „Beim Verwenden“ und „Genauer Standort“ wählen. In anderen Browsern auf das Schloss
-              bzw. Symbol in der Adresszeile tippen → Standort erlauben. Danach:
+              {$t('wd.pages.EinsatzErfassen.soErlaubstDuIhn')}
             </p>
             <button type="button" className="btn ghost small" onClick={retry}>
-              Erneut versuchen
+              {$t('wd.pages.EinsatzErfassen.erneutVersuchen')}
             </button>
           </>
         )}
         {gps.status === 'error' && (
           <>
-            <p className="ez-warn">⚠ Position nicht verfügbar — der Nachweis wird ohne GPS-Stempel gespeichert.</p>
+            <p className="ez-warn">{$t('wd.pages.EinsatzErfassen.positionNichtVerfuegbarDer')}</p>
             <button type="button" className="btn ghost small" onClick={retry}>
-              Erneut versuchen
+              {$t('wd.pages.EinsatzErfassen.erneutVersuchen')}
             </button>
           </>
         )}
         {gps.status === 'unsupported' && (
-          <p className="ez-warn">⚠ Dieser Browser kann keinen Standort ermitteln — gespeichert wird ohne GPS-Stempel.</p>
+          <p className="ez-warn">{$t('wd.pages.EinsatzErfassen.dieserBrowserKannKeinen')}</p>
         )}
         {weather && weatherLabel(weather) !== '—' && (
           <p className="muted small">
-            Wetterlage wird archiviert: {weatherLabel(weather)} ({quelleFuer(weather, false)})
+            {$tj('wd.pages.EinsatzErfassen.wetterlageWirdArchiviert', { weatherLabel: weatherLabel(weather), quelleFuer: quelleFuer(weather, false) })}
           </p>
         )}
       </div>
 
-      <h2 className="ez-section">Maßnahme</h2>
-      <div className="ez-chips" role="group" aria-label="Maßnahme">
+      <h2 className="ez-section">{$t('wd.pages.EinsatzErfassen.massnahme')}</h2>
+      <div className="ez-chips" role="group" aria-label={$t('wd.pages.EinsatzErfassen.massnahme')}>
         {ACTIONS.map((a) => (
           <button
             key={a}
@@ -476,8 +476,8 @@ function Erfassen({ propertyId }: { propertyId: string }) {
 
       {grit && (
         <>
-          <h2 className="ez-section">Streumittel</h2>
-          <div className="ez-chips" role="group" aria-label="Streumittel">
+          <h2 className="ez-section">{$t('wd.pages.EinsatzErfassen.streumittel')}</h2>
+          <div className="ez-chips" role="group" aria-label={$t('wd.pages.EinsatzErfassen.streumittel')}>
             {streumittelZurAuswahl(streumittelAus, form.gritMaterial).map((m) => (
               <button
                 key={m}
@@ -486,25 +486,25 @@ function Erfassen({ propertyId }: { propertyId: string }) {
                 aria-pressed={form.gritMaterial === m}
                 onClick={() => set({ gritMaterial: m, gritUnit: form.unitTouched ? form.gritUnit : defaultUnitFor(m) })}
               >
-                {m}
+                {streumittelName(m)}
               </button>
             ))}
           </div>
           <div className="ez-amount">
             <label className="field">
-              Menge (optional)
+              {$t('wd.pages.EinsatzErfassen.mengeOptional')}
               <input
                 inputMode="decimal"
                 autoComplete="off"
                 maxLength={8}
                 value={form.gritAmount}
                 placeholder="z. B. 12,5"
-                aria-label={`Streumenge in ${UNIT_LABEL[form.gritUnit]}`}
+                aria-label={$t('wd.pages.EinsatzErfassen.streumengeIn', { w: UNIT_LABEL[form.gritUnit] })}
                 onChange={(e) => set({ gritAmount: cleanAmount(e.target.value) })}
                 onBlur={() => set({ gritAmount: finishAmount(form.gritAmount) })}
               />
             </label>
-            <div className="ez-chips ez-units" role="group" aria-label="Einheit">
+            <div className="ez-chips ez-units" role="group" aria-label={$t('wd.pages.EinsatzErfassen.einheit')}>
               {GRIT_UNITS.map((u) => (
                 <button
                   key={u}
@@ -523,8 +523,8 @@ function Erfassen({ propertyId }: { propertyId: string }) {
 
       {ausfZeigen && (
         <>
-          <h2 className="ez-section">Ausführung (optional)</h2>
-          <div className="ez-chips" role="group" aria-label="Ausführung">
+          <h2 className="ez-section">{$t('wd.pages.EinsatzErfassen.ausfuehrungOptional')}</h2>
+          <div className="ez-chips" role="group" aria-label={$t('wd.pages.EinsatzErfassen.ausfuehrung')}>
             {AUSFUEHRUNGEN.map((a) => (
               <button
                 key={a}
@@ -544,14 +544,14 @@ function Erfassen({ propertyId }: { propertyId: string }) {
         </>
       )}
 
-      <h2 className="ez-section">Beweisfotos</h2>
+      <h2 className="ez-section">{$t('wd.pages.EinsatzErfassen.beweisfotos')}</h2>
       <div className="ez-photos">
         {photos.map((uri, i) => (
           <div className="ez-photo" key={uri.slice(-32) + i}>
-            <img src={uri} alt={`Beweisfoto ${i + 1}`} />
+            <img src={uri} alt={$t('wd.pages.EinsatzErfassen.beweisfoto', { w: i + 1 })} />
             <button
               type="button"
-              aria-label={`Beweisfoto ${i + 1} entfernen`}
+              aria-label={$t('wd.pages.EinsatzErfassen.beweisfotoEntfernen', { w: i + 1 })}
               onClick={() => setPhotos((prev) => prev.filter((_, j) => j !== i))}
             >
               <X className="i" aria-hidden />
@@ -559,68 +559,67 @@ function Erfassen({ propertyId }: { propertyId: string }) {
           </div>
         ))}
         {photoBusy > 0 && (
-          <div className="ez-photo busy" aria-label="Foto wird verarbeitet">
+          <div className="ez-photo busy" aria-label={$t('wd.pages.EinsatzErfassen.fotoWirdVerarbeitet')}>
             <span className="spinner" />
           </div>
         )}
         <label className="ez-photo-add" onClick={() => { setForceDraft(true); saveDraftNow(); }}>
           <Camera className="i" aria-hidden />
-          <span>Foto</span>
-          <input type="file" accept="image/*" multiple onChange={(e) => void onFiles(e)} aria-label="Beweisfoto hinzufügen" />
+          <span>{$t('wd.pages.EinsatzErfassen.foto')}</span>
+          <input type="file" accept="image/*" multiple onChange={(e) => void onFiles(e)} aria-label={$t('wd.pages.EinsatzErfassen.beweisfotoHinzufuegen')} />
         </label>
       </div>
       {photoError && <div className="error-box">{photoError}</div>}
 
       <label className="field">
-        Dokumentiert von
+        {$t('wd.pages.EinsatzErfassen.dokumentiertVon')}
         <input
           ref={performerRef}
           value={form.performerName}
           maxLength={80}
           autoComplete="name"
-          placeholder="Name fürs Protokoll"
+          placeholder={$t('wd.pages.EinsatzErfassen.nameFuersProtokoll')}
           onChange={(e) => set({ performerName: e.target.value })}
         />
       </label>
       <label className="field">
-        Notiz (optional)
+        {$t('wd.pages.EinsatzErfassen.notizOptional')}
         <textarea
           rows={3}
           value={form.notes}
           maxLength={2000}
-          placeholder="z. B. starke Verwehung an der Zufahrt"
+          placeholder={$t('wd.pages.EinsatzErfassen.zBStarkeVerwehung')}
           onChange={(e) => set({ notes: e.target.value })}
         />
       </label>
 
-      {saveError && <div className="error-box">Einsatz nicht gespeichert: {saveError}</div>}
+      {saveError && <div className="error-box">{$t('wd.pages.EinsatzErfassen.einsatzNichtGespeichert')}{saveError}</div>}
       <button type="button" className="btn ez-save" onClick={() => void save()} disabled={saving || photoBusy > 0}>
-        <Check className="i" aria-hidden /> {saving ? 'Speichern …' : 'Einsatz speichern'}
+        <Check className="i" aria-hidden /> {saving ? $t('wd.pages.EinsatzErfassen.speichern') : $t('wd.pages.EinsatzErfassen.einsatzSpeichern')}
       </button>
       <p className="muted small">
-        Hinweis: Einsätze sind nach dem Speichern nicht mehr änderbar (Beweiskette) — nur Storno mit Begründung ist
-        möglich.
+        {$t('wd.pages.EinsatzErfassen.hinweisEinsaetzeSindNach')}
       </p>
 
       {ask === 'gps' && (
         <Modal
-          title={gpsOk ? 'Ortung noch ungenau' : gps.status === 'loading' ? 'Noch kein GPS-Stempel' : 'Kein GPS-Stempel möglich'}
+          title={gpsOk ? $t('wd.pages.EinsatzErfassen.ortungNochUngenau') : gps.status === 'loading' ? $t('wd.pages.EinsatzErfassen.nochKeinGpsStempel') : $t('wd.pages.EinsatzErfassen.keinGpsStempelMoeglich')}
           onClose={() => setAsk(null)}
           dirty={false}
         >
           <p>
             {gpsOk
-              ? `Die Position ist erst auf ±${gpsAcc} m genau (kein Satellitenempfang?). Für einen genauen GPS-Stempel kurz unter freiem Himmel warten.`
+              ? $t('wd.pages.EinsatzErfassen.diePositionIstErst', { gpsAcc: laengeWert(gpsAcc) })
               : gps.status === 'loading'
-                ? 'Die Position wird noch ermittelt. Für einen genauen GPS-Stempel kurz unter freiem Himmel warten.'
-                : 'Der Standort ist nicht erlaubt oder nicht verfügbar (siehe Hinweis im Feld „GPS-Stempel“).'}
+                ? $t('wd.pages.EinsatzErfassen.diePositionWirdNoch')
+                : $t('wd.pages.EinsatzErfassen.derStandortIstNicht')}
           </p>
           <p className="muted">
-            Trotzdem speichern? Im Nachweis steht dann {gpsOk ? '„Ortung ungenau“' : '„kein GPS“'}.
+            {$t('wd.pages.EinsatzErfassen.trotzdemSpeichernImNachweis')}{gpsOk ? $t('wd.pages.EinsatzErfassen.ortungUngenau') : $t('wd.pages.EinsatzErfassen.keinGps')}.
           </p>
           <div className="ez-actions">
             <button type="button" className="btn ez-big" onClick={() => setAsk(null)}>
-              Warten
+              {$t('wd.pages.EinsatzErfassen.warten')}
             </button>
             <button
               type="button"
@@ -631,15 +630,15 @@ function Erfassen({ propertyId }: { propertyId: string }) {
                 void save();
               }}
             >
-              Trotzdem speichern
+              {$t('wd.pages.EinsatzErfassen.trotzdemSpeichern')}
             </button>
           </div>
         </Modal>
       )}
       {ask === 'name' && (
-        <Modal title="Ohne Namen speichern?" onClose={() => setAsk(null)} dirty={false}>
+        <Modal title={$t('wd.pages.EinsatzErfassen.ohneNamenSpeichern')} onClose={() => setAsk(null)} dirty={false}>
           <p>
-            Im Feld „Dokumentiert von“ steht kein Name. Der Einsatz lässt sich nach dem Speichern nicht mehr ändern.
+            {$t('wd.pages.EinsatzErfassen.imFeldDokumentiertVon')}
           </p>
           <div className="ez-actions">
             <button
@@ -654,7 +653,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
                 }, 60);
               }}
             >
-              Namen eintragen
+              {$t('wd.pages.EinsatzErfassen.namenEintragen')}
             </button>
             <button
               type="button"
@@ -665,7 +664,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
                 void save();
               }}
             >
-              Trotzdem speichern
+              {$t('wd.pages.EinsatzErfassen.trotzdemSpeichern')}
             </button>
           </div>
         </Modal>
@@ -730,7 +729,7 @@ function Done({
       <div className={`ez-done-icon${queued && !sentLater ? ' wait' : ''}`} aria-hidden>
         {queued && !sentLater ? <CloudOff /> : <Check />}
       </div>
-      <h1>{queued && !sentLater ? 'Auf dem Gerät gesichert' : 'Einsatz gesichert'}</h1>
+      <h1>{queued && !sentLater ? $t('wd.pages.EinsatzErfassen.aufDemGeraetGesichert') : $t('wd.pages.EinsatzErfassen.einsatzGesichert')}</h1>
       <p className="muted">{propertyName}</p>
       {gratis ? (
         <div style={{ textAlign: 'left' }}>
@@ -738,56 +737,52 @@ function Done({
             art={gratis}
             zielId={propertyId}
             aboUrl={`${base}/abo`}
-            zusatz="Der Einsatz ist mit Fotos auf diesem Gerät gesichert und geht nach der Auswahl (oder mit Pro) automatisch raus — „Jetzt senden“ unter „Objekte“ versucht es sofort."
+            zusatz={$t('wd.pages.EinsatzErfassen.derEinsatzIstMit')}
             onGewaehlt={sendNow}
           />
         </div>
       ) : rejected ? (
         <div className="error-box" style={{ textAlign: 'left' }}>
-          <TriangleAlert className="i" aria-hidden /> Vom Server nicht angenommen: {rejected}
+          <TriangleAlert className="i" aria-hidden />{$tj('wd.pages.EinsatzErfassen.vomServerNichtAngenommen', { rejected })}
           <br />
-          Der Einsatz ist mit Fotos auf diesem Gerät gespeichert und wird später automatisch erneut gesendet (mit
-          wachsenden Abständen; „Jetzt senden“ unter „Objekte“ versucht es sofort). Bleibt es dabei, bitte
-          support@dexware.app melden.
+          {$t('wd.pages.EinsatzErfassen.derEinsatzIstMit2')}
         </div>
       ) : queued && !sentLater ? (
         <div className="info-box" style={{ textAlign: 'left' }}>
           {onDevice ? (
             <>
-              Gerade keine Verbindung. Der Einsatz liegt sicher auf diesem Gerät und wird automatisch übertragen,
-              sobald wieder Empfang da ist — Zeit, Standort und Fotos bleiben die vom Einsatzort. Bitte diese Seite
-              später noch einmal öffnen, bis unter „Einsatz erfassen“ nichts mehr wartet.
+              {$t('wd.pages.EinsatzErfassen.geradeKeineVerbindungDer')}
             </>
           ) : (
             <>
-              Gerade keine Verbindung — und dieser Browser erlaubt kein dauerhaftes Speichern (privates Surfen?).
-              <b> Bitte diese Seite offen lassen</b>, bis der Einsatz übertragen ist.
+              {$t('wd.pages.EinsatzErfassen.geradeKeineVerbindungUnd')}
+              <b>{$t('wd.pages.EinsatzErfassen.bitteDieseSeiteOffen')}</b>{$t('wd.pages.EinsatzErfassen.bisDerEinsatzUebertragen')}
             </>
           )}
         </div>
       ) : (
-        <p>{hadGps ? 'GPS + Zeitstempel dokumentiert' : 'Zeitstempel dokumentiert'}</p>
+        <p>{hadGps ? $t('wd.pages.EinsatzErfassen.gpsZeitstempelDokumentiert') : $t('wd.pages.EinsatzErfassen.zeitstempelDokumentiert')}</p>
       )}
 
       {open.length > 0 ? (
         <div className="card ez-next">
           <span className="muted small">
-            Nächstes offenes Objekt{open.length > 1 ? ` — heute noch ${open.length} offen` : ''}
+            {$t('wd.pages.EinsatzErfassen.naechstesOffenesObjekt')}{open.length > 1 ? $t('wd.pages.EinsatzErfassen.heuteNochOffen', { length: open.length, '#': open.length }) : ''}
           </span>
           <b>{open[0].name}</b>
           <div className="ez-actions">
             <Link to={`${base}/objekt/${open[0].id}`} className="btn ez-big">
-              Weiter dokumentieren
+              {$t('wd.pages.EinsatzErfassen.weiterDokumentieren')}
             </Link>
             <Link to={base} className="btn ghost ez-big">
-              Fertig
+              {$t('wd.pages.EinsatzErfassen.fertig')}
             </Link>
           </div>
         </div>
       ) : (
         <div className="ez-actions">
           <Link to={base} className="btn ez-big">
-            {next?.known && !queued ? 'Fertig — alle Objekte erledigt' : 'Fertig'}
+            {next?.known && !queued ? $t('wd.pages.EinsatzErfassen.fertigAlleObjekteErledigt') : $t('wd.pages.EinsatzErfassen.fertig')}
           </Link>
         </div>
       )}

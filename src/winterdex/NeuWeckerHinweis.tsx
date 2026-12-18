@@ -10,37 +10,33 @@ import { useOrgOptional } from '../components/OrgContext';
 import { neuWeckerFaellig, neuWeckerMerken } from './mitteilungenDaten';
 import { EINFUEHRUNG_URL } from './hilfeLinks';
 import { WECK_TITEL } from './weckEmpfindlichkeit';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export function NeuWeckerHinweisKarte({ team, onZu }: { team: string; onZu: () => void }) {
   const titelId = useId();
   return (
     <section className="card mt-neu-hinweis" aria-labelledby={titelId}>
       <h2 id={titelId}>
-        <Sparkles className="i" aria-hidden /> Neu: Einsatz-Wecker und „{WECK_TITEL}“
+        <Sparkles className="i" aria-hidden />{$tj('wd.NeuWeckerHinweis.neuEinsatzWeckerUnd', { WECK_TITEL })}
       </h2>
       <ul className="neu-wecker-liste">
         <li>
-          <b>Einsatz anordnen</b> (oben in der Einsatz-Steuerung): Unter „Handy klingelt“ wählst du sofort, zur Einsatzzeit
-          oder gar nicht. Zur Einsatzzeit kommt erst eine stille Info, dann klingelt das Handy wie ein Wecker – auf Wunsch
-          nur bei bestimmten Mitarbeitern.
+          <b>{$t('wd.NeuWeckerHinweis.einsatzAnordnen')}</b>{$t('wd.NeuWeckerHinweis.obenInDerEinsatz')}
         </li>
         <li>
-          <b>{WECK_TITEL}</b> (Seite Team, Karte „Wetter-Guide“ – in der App unter Einstellungen → Mitteilungen einstellen):
-          Inhaber und Verwalter legen für den ganzen Betrieb fest, wann die Glätte-Frühwarnung nachts weckt; die
-          Mitarbeiter sehen die Wahl nur. Empfohlen ist „Automatisch“ – geweckt wird nur bei klarer Lage, Reif und
-          unsichere Lagen kommen still. Im Zweifel weckt WinterDex nicht – die Leitung kann jederzeit selbst alle wecken
-          (Einsatz anordnen).
+          <b>{WECK_TITEL}</b>{$t('wd.NeuWeckerHinweis.seiteTeamKarteWetter')}
         </li>
       </ul>
       <div className="mt-neu-knoepfe">
         <button type="button" className="btn" onClick={onZu}>
-          Alles klar
+          {$t('wd.NeuWeckerHinweis.allesKlar')}
         </button>
         <Link className="btn ghost" to={team}>
-          Zu „{WECK_TITEL}“
+          {$tj('wd.NeuWeckerHinweis.zu', { WECK_TITEL })}
         </Link>
         <a className="btn ghost" href={EINFUEHRUNG_URL} target="_blank" rel="noopener noreferrer">
-          Einführung (PDF)
+          {$t('wd.NeuWeckerHinweis.einfuehrungPdf')}
         </a>
       </div>
     </section>

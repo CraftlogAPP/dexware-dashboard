@@ -7,6 +7,9 @@
 // beiden Straßen gehören), höchstens 200 Straßen, Linie höchstens 20.000 Punkte.
 import { abstandM, glatt, type LL } from './strassenNetz';
 import { TOUR_MAX_ABSCHNITTE, abschnittName, type TourAbschnitt } from '../strassenTour';
+import { $t, $deutsch } from '../../i18n/index.ts';
+import { laengeWert } from '../../lib/masse.ts';
+import '../../i18n/de/wd-tourEditor.ts';
 
 export const STRASSE_MIN_M = 10;
 export const TOUR_MAX_PUNKTE = 20000;
@@ -104,7 +107,7 @@ export function tourBauen(
         path.push(...pts);
       }
     }
-    abschnitte.push({ name: abschnittName(s.name, `Straße ${i + 1}`), von, bis: path.length - 1 });
+    abschnitte.push({ name: abschnittName(s.name, $deutsch(() => $t('wd.tourEditor.tourBau.strasse', { w: i + 1 }))), von, bis: path.length - 1 });
   });
   const letzte = strassen[strassen.length - 1];
   if (vorlage && va && letzte && letzte.orig === va.length - 1 && va[letzte.orig].bis < vorlage.path.length - 1) {
@@ -117,21 +120,21 @@ export function tourBauen(
 
 /** Prüfen vor dem Speichern: Text für die Meldung, sonst null */
 export function tourFehler(name: string, strassen: readonly BueroStrasse[]): string | null {
-  if (!name.trim()) return 'Bitte gib der Straßen-Tour einen Namen.';
-  if (!strassen.length) return 'Zeichne mindestens eine Straße auf der Karte.';
-  if (strassen.length > TOUR_MAX_ABSCHNITTE) return `Höchstens ${TOUR_MAX_ABSCHNITTE} Straßen je Tour.`;
+  if (!name.trim()) return $t('wd.tourEditor.tourBau.bitteGibDerStrassen');
+  if (!strassen.length) return $t('wd.tourEditor.tourBau.zeichneMindestensEineStrasse');
+  if (strassen.length > TOUR_MAX_ABSCHNITTE) return $t('wd.tourEditor.tourBau.hoechstensStrassenJeTour', { TOUR_MAX_ABSCHNITTE });
   const kurz = strassen.findIndex((s) => glatt(s.punkte).length < 2 || streckeM(s.punkte) < STRASSE_MIN_M);
-  if (kurz >= 0) return `Straße ${kurz + 1} ist kürzer als ${STRASSE_MIN_M} m – bitte entfernen oder neu zeichnen.`;
+  if (kurz >= 0) return $t('wd.tourEditor.tourBau.strasseIstKuerzerAls', { w: kurz + 1, STRASSE_MIN_M: laengeWert(STRASSE_MIN_M) });
   return null;
 }
 
 /** Fertige Tour prüfen (nach dem Bauen) — gleiche Regeln wie der Server */
 export function bauFehler(t: GebauteTour): string | null {
-  if (t.path.length > TOUR_MAX_PUNKTE) return 'Die Tour ist zu lang für eine Linie. Bitte auf zwei Straßen-Touren aufteilen.';
+  if (t.path.length > TOUR_MAX_PUNKTE) return $t('wd.tourEditor.tourBau.dieTourIstZu');
   let vor = -1;
   for (const a of t.abschnitte) {
     if (!Number.isInteger(a.von) || !Number.isInteger(a.bis) || a.von < vor || a.bis <= a.von || a.bis >= t.path.length) {
-      return 'Die Straßen passen nicht zur Linie. Bitte die Seite neu laden und noch einmal versuchen.';
+      return $t('wd.tourEditor.tourBau.dieStrassenPassenNicht');
     }
     vor = a.bis;
   }

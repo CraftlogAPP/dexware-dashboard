@@ -18,13 +18,15 @@ import { fmtDur } from './geo';
 import { FREE_ROUTES, FREE_ROUTES_TEXT } from './Strecken';
 import { ProUnklarError, istGratisGrenze } from '../pro';
 import { useOrgOptional } from '../../components/OrgContext';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-aussendienst.ts';
 
 export function StreckeDetail() {
   const { id = '' } = useParams();
   const { be, base, owner } = useEinsatz();
   // Uhrzeiten der letzten Fahrt in der Zone des Betriebs (wie Nachweis/PDF), nie in der des Geräts
-  const tz = nachweisZone(useOrgOptional()?.data?.org.land);
+  const tz = betriebsZone(useOrgOptional()?.data?.org);
   const navigate = useNavigate();
   const list = `${base}/strecken`;
   const state = useAsync(async () => {
@@ -73,10 +75,10 @@ export function StreckeDetail() {
       const m = String((e as { message?: string })?.message ?? e);
       setError(
         isNetworkError(e)
-          ? 'Zum Speichern einer Straßen-Tour braucht es kurz Internet. Bitte bei Empfang erneut versuchen.'
+          ? $t('wd.aussendienst.StreckeDetail.zumSpeichernEinerStrassen')
           : /row-level security|permission denied/i.test(m)
-            ? 'Straßen-Touren ändern kann nur der Inhaber des Betriebs.'
-            : `Nicht gespeichert: ${m}`,
+            ? $t('wd.aussendienst.StreckeDetail.strassenTourenAendernKann')
+            : $t('wd.aussendienst.StreckeDetail.nichtGespeichert', { m }),
       );
     } finally {
       setBusy(false);
@@ -95,10 +97,10 @@ export function StreckeDetail() {
         // ohne diese Meldung passierte beim Tippen ohne Netz einfach nichts
         return setError(
           isNetworkError(e)
-            ? 'Zum Ändern einer Straßen-Tour braucht es kurz Internet. Bitte bei Empfang erneut versuchen.'
+            ? $t('wd.aussendienst.StreckeDetail.zumAendernEinerStrassen')
             : e instanceof ProUnklarError
               ? e.message
-              : `Nicht gespeichert: ${String((e as Error)?.message ?? e)}`,
+              : $t('wd.aussendienst.StreckeDetail.nichtGespeichert2', { String: String((e as Error)?.message ?? e) }),
         );
       }
     }
@@ -108,11 +110,11 @@ export function StreckeDetail() {
   return (
     <div className="ez">
       <Link to={list} className="ez-back">
-        <ArrowLeft className="i" aria-hidden /> Fahrten
+        <ArrowLeft className="i" aria-hidden />{$t('wd.aussendienst.StreckeDetail.fahrten')}
       </Link>
       <LoadGuard state={state}>
         {({ route, runs }) => {
-          if (!route) return <div className="error-box">Diese Straßen-Tour gibt es nicht (mehr) in deinem Betrieb.</div>;
+          if (!route) return <div className="error-box">{$t('wd.aussendienst.StreckeDetail.dieseStrassenTourGibt')}</div>;
           const valid = runs.filter((r) => !r.canceled);
           const today = valid.find((r) => isToday(r.started_at));
           // Straßen-Tour (Straßen als Abschnitte der Linie, App 12/2026): fahren wie in der App, Linie neu nur in der App
@@ -121,17 +123,17 @@ export function StreckeDetail() {
             <>
               <h1>{route.name}</h1>
               <p className="muted" style={{ marginTop: -6 }}>
-                {(route.abschnitte?.length ?? 0) > 1 ? `Straßen-Tour · ${strassenWort(route.abschnitte!.length)} · ` : ''}
+                {(route.abschnitte?.length ?? 0) > 1 ? $t('wd.aussendienst.StreckeDetail.strassenTour', { strassenWort: strassenWort(route.abschnitte!.length) }) : ''}
                 {fmtDistance(route.length_m)}
-                {route.source === 'objects' ? ' · aus Objekten (Luftlinie)' : ''}
-                {!route.active ? ' · pausiert' : ''}{' '}
+                {route.source === 'objects' ? $t('wd.aussendienst.StreckeDetail.ausObjektenLuftlinie') : ''}
+                {!route.active ? $t('wd.aussendienst.StreckeDetail.pausiert') : ''}{' '}
                 {route.active &&
                   (today ? (
                     <span className="badge green">
-                      <Check className="i" aria-hidden /> Heute gefahren
+                      <Check className="i" aria-hidden />{$t('wd.aussendienst.StreckeDetail.heuteGefahren')}
                     </span>
                   ) : (
-                    <span className="badge">Heute offen</span>
+                    <span className="badge">{$t('wd.aussendienst.StreckeDetail.heuteOffen')}</span>
                   ))}
               </p>
               {route.notes && <p>{route.notes}</p>}
@@ -150,19 +152,19 @@ export function StreckeDetail() {
                 canceled={last?.run.canceled}
                 timeZone={tz}
                 gefahrenM={last?.run.track_length_m}
-                label={`Karte der Straßen-Tour ${route.name}${last ? ` mit der letzten Fahrt vom ${fmtDateTime(last.run.started_at, tz)}` : ''}`}
+                label={$t('wd.aussendienst.StreckeDetail.karteDerStrassenTour', { name: route.name, w: last ? $t('wd.aussendienst.StreckeDetail.mitDerLetztenFahrt', { fmtDateTime: fmtDateTime(last.run.started_at, tz) }) : '' })}
               />
               {last && (
                 <p className="small muted" style={{ marginTop: -8 }}>
-                  Grün: letzte Fahrt vom {fmtDateTime(last.run.started_at, tz)}
+                  {$tj('wd.aussendienst.StreckeDetail.gruenLetzteFahrtVom', { fmtDateTime: fmtDateTime(last.run.started_at, tz) })}
                   {last.run.performer_name ? ` (${last.run.performer_name})` : ''} —{' '}
-                  <Link to={`${base}/strecken/fahrten/${last.run.id}`}>Nachweis mit PDF öffnen</Link>
+                  <Link to={`${base}/strecken/fahrten/${last.run.id}`}>{$t('wd.aussendienst.StreckeDetail.nachweisMitPdfOeffnen')}</Link>
                 </p>
               )}
 
               {route.active && (
                 <Link to={`${list}/${route.id}/fahren`} className="btn ez-save">
-                  <Play className="i" aria-hidden /> Tour fahren
+                  <Play className="i" aria-hidden />{$t('wd.aussendienst.StreckeDetail.tourFahren')}
                 </Link>
               )}
 
@@ -178,32 +180,30 @@ export function StreckeDetail() {
                       setEditing(true);
                     }}
                   >
-                    Name / Hinweis ändern
+                    {$t('wd.aussendienst.StreckeDetail.nameHinweisAendern')}
                   </button>
                   {tour ? (
                     // Neu aufnehmen ohne „▶ Straße starten / ■ Straße fertig“ nähme der Tour ihre Straßen (Server: route_tour_bi)
                     <p className="muted small" style={{ margin: 0 }}>
-                      Linie einer Straßen-Tour neu aufnehmen: in der App unter „Straßen-Tour bearbeiten“ — dort markierst du
-                      dabei jede Straße wieder.
+                      {$t('wd.aussendienst.StreckeDetail.linieEinerStrassenTour')}
                     </p>
                   ) : (
                     <button type="button" className="btn ghost ez-big" onClick={() => setAsk('reline')}>
-                      Linie neu aufnehmen (abfahren)
+                      {$t('wd.aussendienst.StreckeDetail.linieNeuAufnehmenAbfahren')}
                     </button>
                   )}
                   <button type="button" className="btn ghost ez-big" disabled={busy} onClick={() => void toggleActive(route)}>
-                    {route.active ? 'Straßen-Tour pausieren (z. B. Saisonende)' : 'Straßen-Tour wieder aktivieren'}
+                    {route.active ? $t('wd.aussendienst.StreckeDetail.strassenTourPausierenZ') : $t('wd.aussendienst.StreckeDetail.strassenTourWiederAktivieren')}
                   </button>
                   <p className="muted small" style={{ margin: 0 }}>
-                    Pausierte Straßen-Touren stehen in der Liste unten unter „Pausierte Straßen-Touren“; ihre Fahrten und Nachweise
-                    bleiben erhalten.
+                    {$t('wd.aussendienst.StreckeDetail.pausierteStrassenTourenStehen')}
                   </p>
                 </div>
               )}
 
-              <h2 className="ez-section">Fahrten ({runs.length}{runs.length === 20 ? '+' : ''})</h2>
+              <h2 className="ez-section">{$t('wd.aussendienst.StreckeDetail.fahrten2')}{runs.length}{runs.length === 20 ? '+' : ''})</h2>
               {runs.length === 0 ? (
-                <div className="card empty">Noch keine Fahrten auf dieser Straßen-Tour.</div>
+                <div className="card empty">{$t('wd.aussendienst.StreckeDetail.nochKeineFahrtenAuf')}</div>
               ) : (
                 <ul className="ez-list">
                   {runs.map((r) => (
@@ -213,7 +213,7 @@ export function StreckeDetail() {
                           <b>{fmtDateTime(r.started_at, tz)}</b>
                           <span className="muted">
                             {fmtDistance(r.track_length_m)} · {fmtDur(Date.parse(r.ended_at) - Date.parse(r.started_at))}
-                            {r.coverage_pct != null ? ` · ${fmtPct(r.coverage_pct)} abgedeckt` : ''}
+                            {r.coverage_pct != null ? $t('wd.aussendienst.StreckeDetail.abgedeckt', { fmtPct: fmtPct(r.coverage_pct) }) : ''}
                           </span>
                           <span className="muted">
                             {ACTION_LABELS[r.action]}
@@ -221,24 +221,24 @@ export function StreckeDetail() {
                           </span>
                         </span>
                         <span className="ez-prop-side">
-                          {r.canceled ? <span className="badge red">Storniert</span> : r.entry_hash ? <span className="badge green">Nachweis</span> : null}
+                          {r.canceled ? <span className="badge red">{$t('wd.aussendienst.StreckeDetail.storniert')}</span> : r.entry_hash ? <span className="badge green">{$t('wd.aussendienst.StreckeDetail.nachweis')}</span> : null}
                         </span>
                       </Link>
                     </li>
                   ))}
                 </ul>
               )}
-              <p className="muted small">Antippen öffnet den Nachweis mit Karte und PDF.</p>
+              <p className="muted small">{$t('wd.aussendienst.StreckeDetail.antippenOeffnetDenNachweis')}</p>
 
               {editing && (
-                <Modal title="Straßen-Tour bearbeiten" onClose={() => setEditing(false)}>
+                <Modal title={$t('wd.aussendienst.StreckeDetail.strassenTourBearbeiten')} onClose={() => setEditing(false)}>
                   <div className="ez">
                     <label className="field">
-                      Name der Straßen-Tour *
+                      {$t('wd.aussendienst.StreckeDetail.nameDerStrassenTour')}
                       <input value={name} maxLength={120} onChange={(e) => setName(e.target.value)} />
                     </label>
                     <label className="field">
-                      Hinweis (optional)
+                      {$t('wd.aussendienst.StreckeDetail.hinweisOptional')}
                       <input value={notes} maxLength={300} onChange={(e) => setNotes(e.target.value)} />
                     </label>
                     {error && <div className="error-box">{error}</div>}
@@ -247,36 +247,35 @@ export function StreckeDetail() {
                         type="button"
                         className="btn ez-big"
                         disabled={busy}
-                        onClick={() => (name.trim() ? void save(route, { name, notes }) : setError('Bitte der Straßen-Tour einen Namen geben, z. B. „Gehweg Hauptstraße“.'))}
+                        onClick={() => (name.trim() ? void save(route, { name, notes }) : setError($t('wd.aussendienst.StreckeDetail.bitteDerStrassenTour')))}
                       >
-                        {busy ? 'Speichern …' : 'Speichern'}
+                        {busy ? $t('wd.aussendienst.StreckeDetail.speichern') : $t('wd.aussendienst.StreckeDetail.speichern2')}
                       </button>
                     </div>
                   </div>
                 </Modal>
               )}
               {ask === 'reline' && (
-                <Modal title="Linie neu aufnehmen?" onClose={() => setAsk(null)} dirty={false}>
+                <Modal title={$t('wd.aussendienst.StreckeDetail.linieNeuAufnehmen')} onClose={() => setAsk(null)} dirty={false}>
                   <p>
-                    Du fährst die Tour einmal ab, danach ersetzt die neue Linie die alte. Bisherige Nachweise bleiben
-                    unverändert.
+                    {$t('wd.aussendienst.StreckeDetail.duFaehrstDieTour')}
                   </p>
                   <div className="ez-actions">
                     <button type="button" className="btn ghost ez-big" onClick={() => setAsk(null)}>
-                      Abbrechen
+                      {$t('wd.aussendienst.StreckeDetail.abbrechen')}
                     </button>
                     <button type="button" className="btn ez-big" onClick={() => navigate(`${list}/frei?plan=1&replace=${route.id}`)}>
-                      Los geht's
+                      {$t('wd.aussendienst.StreckeDetail.losGehtS')}
                     </button>
                   </div>
                 </Modal>
               )}
               {ask === 'gate' && (
-                <Modal title="Mehr Straßen-Touren mit Pro" onClose={() => setAsk(null)} dirty={false}>
+                <Modal title={$t('wd.aussendienst.StreckeDetail.mehrStrassenTourenMit')} onClose={() => setAsk(null)} dirty={false}>
                   <p>{FREE_ROUTES_TEXT}</p>
                   <div className="ez-actions">
                     <button type="button" className="btn ez-big" onClick={() => setAsk(null)}>
-                      Verstanden
+                      {$t('wd.aussendienst.StreckeDetail.verstanden')}
                     </button>
                   </div>
                 </Modal>

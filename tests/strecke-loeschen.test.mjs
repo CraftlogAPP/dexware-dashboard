@@ -4,6 +4,8 @@
 //   [1] Antwort lesen + RPC (Name/Parameter, fehlt/netz/server, wirft nie)
 //   [2] Ablauf: prüfen → Rückfrage → löschen; mit Fahrten „bleibt erhalten“ + Pausieren; Abbrechen; schon weg
 //   [3] Quelltext: Knopf nur für den Inhaber, nach dem Löschen zur Streckenliste, kein direktes delete auf route/route_run
+//   [4] Sprachen: „… bleiben als Nachweis erhalten – du kannst sie pausieren / sie ist schon pausiert“ nennt in jeder Sprache
+//       „diese Strecke“ statt eines Fürworts in der Einzahl nach „Strecken“ (wie die App, WinterDex bbbb49e); Speicher gleich
 //
 //   Aufruf:  node tests/strecke-loeschen.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
 import { readFileSync } from 'node:fs';
@@ -122,6 +124,30 @@ console.log('\n[3] Quelltext');
       /fertig: \(art\) => \(art === 'pausiert' \? state\.reload\(\) : navigate\('\.\.\/strecken'\)\)/.test(rd));
   const alle = ['src/winterdex/pages/RouteDetail.tsx', 'src/winterdex/routes.ts', 'src/winterdex/streckeLoeschen.ts', 'src/winterdex/pages/Routes.tsx'].map(lies).join('\n');
   check('nirgends ein direktes delete auf route/route_run', !/from\('route(_run)?'\)\s*\.delete\(/.test(alle));
+}
+
+console.log('\n[4] Sprachen');
+{
+  const { readdirSync } = await import('node:fs');
+  const I = path.join(here, '..', 'src/i18n');
+  const teile = readdirSync(path.join(I, 'de')).filter((f) => f.endsWith('.ts')).map((f) => f.replace(/\.ts$/, ''));
+  const wb = (s) => Object.assign({}, ...teile.map((t) => { try { return JSON.parse(readFileSync(path.join(I, s, `${t}.json`), 'utf8')); } catch { return {}; } }));
+  // Wortstamm „Strecke“ je Sprache wie wd.streckeLoeschen.strecke / dieseStreckeGibtEs
+  const STRECKE = { en: 'route', cs: 'tras', da: 'rute', fr: 'parcours', it: 'percorso', hu: 'útvonal', nl: 'traject', nb: 'rute', pl: 'tras', ro: 'traseu', fi: 'reit', sv: 'sträckan', bg: 'маршрут' };
+  const K = ['wd.streckeLoeschen.duKannstSiePausieren', 'wd.streckeLoeschen.sieIstSchonPausiert'];
+  const ohne = [];
+  const speicher = [];
+  for (const [s, stamm] of Object.entries(STRECKE)) {
+    const w = wb(s);
+    for (const k of K) if (!String(w[k]).toLowerCase().includes(stamm)) ohne.push(`${s}: ${w[k]}`);
+    if (s === 'en') continue;
+    const sp = JSON.parse(readFileSync(path.join(here, '..', 'tools/i18n/uebersetzt', `${s}.json`), 'utf8'));
+    for (const k of K) if (sp[k]?.t !== w[k]) speicher.push(`${s} ${k}`);
+  }
+  check('13 Sprachen: beide Sätze nennen die Strecke (kein „you can pause it“ nach „Routes …“)', ohne.length === 0, ohne);
+  check('Übersetzungs-Speicher (12 Sprachen) gleich dem Wörterbuch', speicher.length === 0, speicher);
+  const de = lies('src/i18n/de/wd.ts');
+  check('Deutsch unverändert', de.includes("  'wd.streckeLoeschen.duKannstSiePausieren': 'du kannst sie pausieren.',\n") && de.includes("  'wd.streckeLoeschen.sieIstSchonPausiert': 'sie ist schon pausiert.',\n"));
 }
 
 console.log(`\n${fail ? 'FEHLER' : 'ALLES GRÜN'}: ${ok} ok, ${fail} Fehler`);

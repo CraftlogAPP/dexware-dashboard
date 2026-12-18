@@ -1,0 +1,11 @@
+{
+ "wd.tourEditor.strassenNetz.antwortUnbrauchbar": "Odpowiedź bezużyteczna",
+ "wd.tourEditor.strassenNetz.strassennetzNichtErreichbar": "Sieć ulic niedostępna",
+ "wd.tourEditor.tourBau.strasse": "Ulica {{w}}",
+ "wd.tourEditor.tourBau.bitteGibDerStrassen": "Nadaj trasie ulicznej nazwę.",
+ "wd.tourEditor.tourBau.zeichneMindestensEineStrasse": "Narysuj na mapie co najmniej jedną ulicę.",
+ "wd.tourEditor.tourBau.hoechstensStrassenJeTour": "Najwyżej {{TOUR_MAX_ABSCHNITTE}} ulic na trasę.",
+ "wd.tourEditor.tourBau.strasseIstKuerzerAls": "Ulica {{w}} jest krótsza niż {{STRASSE_MIN_M}} m – usuń ją lub narysuj od nowa.",
+ "wd.tourEditor.tourBau.dieTourIstZu": "Trasa jest za długa na jedną linię. Podziel ją na dwie trasy uliczne.",
+ "wd.tourEditor.tourBau.dieStrassenPassenNicht": "Ulice nie pasują do linii. Wczytaj stronę ponownie i spróbuj jeszcze raz."
+}

@@ -11,6 +11,7 @@
 //
 //   Aufruf:  node tests/kein-einsatz.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
 process.env.TZ = 'America/New_York';
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -336,7 +337,7 @@ teil('[10] Quelltext-Wächter');
   check('10i Vorschau-Seite kein-einsatz', /params\.get\('seite'\) === 'kein-einsatz'/.test(vor) && /'kein-einsatz'\]\.includes/.test(lies('src/dev/Vorschau.tsx')));
   const detail = lies('src/winterdex/pages/PropertyDetail.tsx');
   check('10i2 Objekt-Seite: derselbe Knopf nur für dieses Objekt, nur bei aktivem Objekt',
-    /\{org && property\.active && \(\s*<KeinEinsatzKnopf client=\{client\} orgId=\{org\.org\.id\} tz=\{nachweisZone\(org\.org\.land\)\} rolle=\{org\.role\} angeordnet=\{false\} objektId=\{property\.id\} \/>/.test(detail));
+    /\{org && property\.active && \(\s*<KeinEinsatzKnopf client=\{client\} orgId=\{org\.org\.id\} tz=\{betriebsZone\(org\.org\)\} rolle=\{org\.role\} angeordnet=\{false\} objektId=\{property\.id\} \/>/.test(detail));
   check('10j keine Beispieldaten im Betrieb (nur src/dev importiert akteBeispiel)', !/akteBeispiel/.test(knopf + quelle + rep + daten + morgen + detail));
 }
 

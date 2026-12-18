@@ -13,6 +13,7 @@
 //     Browser“ und behauptet nicht mehr „Abos laufen über Google Play“ (aboAnzeige → verwalten 'neutral')
 //
 //   Aufruf:  node tests/paddle-kasse.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -253,6 +254,84 @@ r = await K.kaufen(n.inst, p[1], 'max@betrieb.at', { warte });
 check('unbekannter Fehler + Nachfrage gestört → ruhiger Fehlertext', r.art === 'fehler' && /Falls du schon bezahlt hast/.test(r.text), r);
 
 // ============================================================================ [6] warteAufPro
+teil('5b Sprache der Paddle-Kasse (Update 2, U22/U26): Seitensprache, Deutsch wie bisher');
+{
+  const I = await import(pathToFileURL(path.join(root, 'src/i18n/index.ts')).href);
+  const J = JSON.stringify;
+  const soll = { de: ['de', 'de'], en: ['en', 'en'], fr: ['fr', 'en'], it: ['it', 'en'], nl: ['nl', 'en'], pl: ['pl', 'en'], sv: ['sv', 'en'], da: ['da', 'en'],
+    nb: ['no', 'en'], cs: ['en', 'en'], hu: ['en', 'en'], ro: ['en', 'en'], bg: ['en', 'en'], fi: ['en', 'en'] };
+  const ist = Object.fromEntries(Object.keys(soll).map((s) => [s, [K.kassenSprache(s).selectedLocale, K.kassenSprache(s).defaultLocale]]));
+  check('kassenSprache: de → de/de (wie bisher); de en fr it nl pl sv da gleich; nb → „no“; cs hu ro bg fi → en; Rückfall en', J(ist) === J(soll), ist);
+  check('… unbekannte Sprache → en/en', J(K.kassenSprache('es')) === J({ selectedLocale: 'en', defaultLocale: 'en' }));
+  const engl = Object.keys(soll).filter((s) => K.kasseEnglischStatt(s));
+  check('kasseEnglischStatt: genau cs hu ro bg fi (dort erscheint die Kasse auf Englisch)', J(engl.sort()) === J(['bg', 'cs', 'fi', 'hu', 'ro']), engl);
+  check('Quelle: kein festes „selectedLocale: \'de\'“ mehr in kaufen()', !/selectedLocale:\s*'de',\s*\r?\n\s*defaultLocale:\s*'de'/.test(readFileSync(path.join(root, 'src/lib/paddleKasse.ts'), 'utf8')));
+  const pz = K.paketeAusAngebot({ identifier: 'x', availablePackages: [MONAT, JAHR] }, PLAENE);
+  for (const [s, sel, def] of [['de', 'de', 'de'], ['fr', 'fr', 'en'], ['nb', 'no', 'en'], ['fi', 'en', 'en']]) {
+    I.spracheFuerTest(s, s === 'de' ? null : {});
+    const nk = nachbau();
+    await K.kaufen(nk.inst, pz[0], 'max@betrieb.at', { warte: async () => {} });
+    const k = nk.log.purchase[0];
+    check(`Kauf mit Seite „${s}“ → selectedLocale ${sel}, defaultLocale ${def}`, k?.selectedLocale === sel && k?.defaultLocale === def, k && { selectedLocale: k.selectedLocale, defaultLocale: k.defaultLocale });
+  }
+  I.spracheFuerTest('de', null);
+}
+
+teil('5c Hinweise an der Kasse (Update 2, U24/U26): Landeswährung außerhalb des Euro-Raums, Kasse auf Englisch, „(auf Englisch)“ am Paddle-Link');
+{
+  const J = JSON.stringify;
+  const euro = ['AT', 'DE', 'FI', 'FR', 'IT', 'NL', 'BE', 'LU', 'IE', 'BG', 'HR', 'SK', 'SI', 'at', ' de '];
+  const fremd = ['CH', 'LI', 'CZ', 'HU', 'RO', 'PL', 'SE', 'NO', 'DK', 'GB', 'US', 'CA', 'ch'];
+  const leer = [null, undefined, '', 'XX', 'D', 'DEU', 42];
+  check('landNichtEuro: Euro-Länder (auch Bulgarien seit 2026, Klein-/Großschreibung) → kein Hinweis', euro.every((l) => !K.landNichtEuro(l)), euro.filter((l) => K.landNichtEuro(l)));
+  check('… CH LI CZ HU RO PL SE NO DK GB US CA → Hinweis', fremd.every((l) => K.landNichtEuro(l)), fremd.filter((l) => !K.landNichtEuro(l)));
+  check('… Land unbekannt/ungültig/XX → kein Hinweis (wie bisher)', leer.every((l) => !K.landNichtEuro(l)), leer.filter((l) => K.landNichtEuro(l)));
+  const karte = lies('src/components/PaddleKasse.tsx');
+  check('Kasse: Hinweis Landeswährung nur bei landNichtEuro(land), erst mit Preisen, unter den Preisen (vor Meldung/Links)',
+    /\{landNichtEuro\(land\) && \(phase === 'bereit' \|\| phase === 'kauf'\) && \(\s*<p className="muted small"[^>]*>Abrechnung in deiner Landeswährung, Betrag wird im Bezahlfenster angezeigt\.<\/p>/.test(karte) &&
+      karte.indexOf('landNichtEuro(land) &&') > karte.indexOf('{p.preis}') && karte.indexOf('landNichtEuro(land) &&') < karte.indexOf('{meldung && ('));
+  check('Kasse: Satz „Die Kasse von Paddle erscheint auf Englisch.“ nur bei kasseEnglischStatt(), vor dem Kauf-Knopf',
+    /\{kasseEnglischStatt\(\) && <p className="muted small"[^>]*>Die Kasse von Paddle erscheint auf Englisch\.<\/p>\}/.test(karte) &&
+      karte.indexOf('kasseEnglischStatt() &&') < karte.indexOf('{p.preis}'));
+  check('Kasse: land ist ohne Angabe null (kein Hinweis)', /\n  land = null,\n\}: \{/.test(karte.replace(/\r\n/g, '\n')));
+  const abo = lies('src/components/AboPage.tsx');
+  const landAbo = (abo.match(/ land=\{orgCtx\?\.org\.land \?\? null\}/g) ?? []).length;
+  check('Abo-Seite gibt das Land des Betriebs an alle 6 Kassen-Aufrufe (WinterDex, Einzel ×2, Prüf-Paket, Außenanlagen, Ganzjahr)', landAbo === 6, landAbo);
+  for (const [f, n] of [['GanzjahrKasse', 2], ['PruefpaketKaufweg', 1], ['EinzelKaufweg', 1], ['AussenPaketKaufweg', 1]]) {
+    const q = lies(`src/components/${f}.tsx`).replace(/\r\n/g, '\n');
+    const k = (q.match(/\n\s+land=\{land\}\n/g) ?? []).length;
+    check(`${f}: land weitergereicht (${n}×), ohne Angabe null`, k === n && /\n  land = null,\n\}: \{/.test(q), k);
+  }
+  const L = 'rahmen.components.PaddleKasse.';
+  const SPR = ['en', 'fr', 'it', 'nl', 'pl', 'cs', 'hu', 'ro', 'bg', 'fi', 'sv', 'nb', 'da'];
+  const W = Object.fromEntries(SPR.map((s) => [s, JSON.parse(lies(`src/i18n/${s}/rahmen.json`))]));
+  const fehlt = SPR.filter((s) => !W[s][L + 'kasseAufEnglisch'] || !W[s][L + 'abrechnungInLandeswaehrung']);
+  check('beide Hinweise in allen 13 Sprachen übersetzt', fehlt.length === 0, fehlt);
+  const deTs = lies('src/i18n/de/rahmen.ts');
+  // Deutsch mit „(Englisch)“ (team-lead 17.12.2026, Alex' Linie: auch deutsche Käufer landen auf englischen Paddle-Bedingungen)
+  check('Deutsch: Paddle-Link „Kaufbedingungen von Paddle (Englisch) ↗“', deTs.includes(`'${L}kaufbedingungenVonPaddle': 'Kaufbedingungen von Paddle (Englisch) ↗',`));
+  check('Englisch: Paddle-Link ohne Zusatz', W.en[L + 'kaufbedingungenVonPaddle'] === 'Paddle’s terms of purchase ↗', W.en[L + 'kaufbedingungenVonPaddle']);
+  const ohne = SPR.filter((s) => s !== 'en' && !/ \([^)]+\) ↗$/.test(W[s][L + 'kaufbedingungenVonPaddle']));
+  check('übrige 12 Sprachen: „(auf Englisch)“ hinter dem Paddle-Link, Pfeil bleibt am Ende', ohne.length === 0, ohne);
+  check('… Wortlaut wie intl-recht (englisch-hinweis.json: fr „(en anglais)“, cs „(v angličtině)“, nb „(på engelsk)“)',
+    W.fr[L + 'kaufbedingungenVonPaddle'].endsWith('(en anglais) ↗') && W.cs[L + 'kaufbedingungenVonPaddle'].endsWith('(v angličtině) ↗') && W.nb[L + 'kaufbedingungenVonPaddle'].endsWith('(på engelsk) ↗'));
+  check('Paddle-Link zeigt weiter auf die englischen Käuferbedingungen', karte.includes("'https://www.paddle.com/legal/checkout-buyer-terms'"));
+  void J;
+}
+
+teil('5d Verkäufer USA/Kanada (Update 2, U25; Wortlaut intl-recht wie AGB/Erstattung — auf Deutsch bewusst geändert)');
+{
+  const karte = lies('src/components/PaddleKasse.tsx').replace(/\s+/g, ' ');
+  check('Deutsch: „Paddle.com Market Limited („Merchant of Record“; bei Käufen aus den USA: Paddle.com Inc.; aus Kanada: Paddle.com (Canada) Ltd.)“',
+    karte.includes('Paddle.com Market Limited („Merchant of Record“; bei Käufen aus den USA: Paddle.com Inc.; aus Kanada: Paddle.com (Canada) Ltd.): Paddle wickelt die Zahlung ab'));
+  const K5 = 'rahmen.components.PaddleKasse.verkaeuferUndVertragspartnerFuer';
+  const ohne = ['en', 'fr', 'it', 'nl', 'pl', 'cs', 'hu', 'ro', 'bg', 'fi', 'sv', 'nb', 'da'].filter((s) => {
+    const v = JSON.parse(lies(`src/i18n/${s}/rahmen.json`))[K5];
+    return !(v.includes('Paddle.com Market Limited (') && v.includes('Paddle.com Inc.') && v.includes('Paddle.com (Canada) Ltd.)') && /Merchant of Record/.test(v));
+  });
+  check('alle 13 Sprachen: Market Limited, dazu Paddle.com Inc. (USA) und Paddle.com (Canada) Ltd. (Kanada)', ohne.length === 0, ohne);
+}
+
 teil('6 warteAufPro(): nach dem Kauf auf die Pro-Prüfung warten');
 let i = 0;
 warteLog.length = 0;
@@ -277,7 +356,11 @@ check('Kasse nur nach klarer Server-Antwort zum Pro des Betriebs (nicht während
 check('lebt wird beim (Wieder-)Einhängen auf true gesetzt (StrictMode im Dev-Server: Danke-Ansicht bleibt nicht hängen)',
   /useEffect\(\(\) => \{\s*lebt\.current = true;/.test(abo));
 check('Karte nennt Paddle als Händler (Merchant of Record) und die Verlängerung', /Kauf über Paddle \(Händler\)/.test(karte) && /Merchant of Record/.test(karte) && /verlängert sich automatisch/.test(karte));
-check('Links: AGB, Widerruf & Erstattung, Datenschutz, Kaufbedingungen von Paddle', ['dexware.app/agb.html', 'dexware.app/erstattung.html', 'dexware.app/datenschutz.html', 'paddle.com/legal/checkout-buyer-terms'].every((u) => karte.includes(u)));
+// Update 2 (U8): die dexware.app-Links kommen aus lib/dexwareRecht.ts (auf Deutsch genau dieselben Adressen wie bisher)
+const DR = await import(pathToFileURL(path.join(root, 'src/lib/dexwareRecht.ts')).href);
+check('Links: AGB, Widerruf & Erstattung, Datenschutz (dexwareRecht(), Deutsch: dexware.app/…), Kaufbedingungen von Paddle',
+  /recht = dexwareRecht\(\),/.test(karte) && ['https://dexware.app/agb.html', 'https://dexware.app/erstattung.html', 'https://dexware.app/datenschutz.html'].every((u) => Object.values(DR.dexwareRecht('de')).includes(u)) &&
+    karte.includes('paddle.com/legal/checkout-buyer-terms'));
 // Seit 27.11.2026 keine freiwillige „14 Tage Geld zurück“-Zusage mehr (Alex, 26.11.): nur gesetzliches Widerrufsrecht,
 // Belehrung/Zustimmung und Erstattung über Paddle; kein Verzicht-Häkchen auf unserer Seite (das holt Paddle im Fenster ein).
 check('Widerruf/Erstattung nach Gesetz und Paddle, kein Verzicht-Häkchen auf unserer Seite',

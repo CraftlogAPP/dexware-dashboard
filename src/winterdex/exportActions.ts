@@ -4,20 +4,22 @@ import { downloadXlsx, ExportNotice, type XlsxSheet } from '../lib/xlsx';
 import { saveCsvText } from '../lib/csvDownload';
 import { EXPORT_TZ, type ExportPeriod } from './exportLists';
 import { fetchOrgPro, PRO_HOW, PRO_MAILTO } from './pro';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 /** Zeitraum aus den Filterfeldern prüfen (yyyy-mm-dd, lokale Kalendertage). */
 export function checkPeriod(from: string, to: string): ExportPeriod {
-  if (!from || !to) throw new ExportNotice('Bitte Von- und Bis-Datum wählen.');
-  if (from > to) throw new ExportNotice('„Von“ liegt nach „Bis“ — bitte den Zeitraum prüfen.');
+  if (!from || !to) throw new ExportNotice($t('wd.exportActions.bitteVonUndBis'));
+  if (from > to) throw new ExportNotice($t('wd.exportActions.vonLiegtNachBis'));
   return { from, to };
 }
 
 /** Einsatz- und Fahrtenliste gehören zu Pro (Server-Auskunft; unklar = erlaubt, wie überall). */
 export async function requirePro(sb: SupabaseClient): Promise<void> {
   if (await fetchOrgPro(sb)) return;
-  throw new ExportNotice(`Die Excel-Liste zum Abrechnen gehört zu WinterDex Pro. ${PRO_HOW}`, {
+  throw new ExportNotice($t('wd.exportActions.dieExcelListeZum', { PRO_HOW }), {
     href: PRO_MAILTO,
-    label: 'E-Mail schreiben',
+    label: $t('wd.exportActions.eMailSchreiben'),
   });
 }
 
@@ -27,6 +29,6 @@ export function saveCsv(fileName: string, csv: string): void {
 }
 
 /** Datei speichern — Name ohne Endung, z. B. „WinterDex_Einsaetze_2026-11-01_bis_2026-11-22“. */
-export function saveSheets(fileName: string, title: string, sheets: XlsxSheet[]): Promise<void> {
-  return downloadXlsx(fileName, sheets, { title, creator: 'Dexware WinterDex', timeZone: EXPORT_TZ });
+export function saveSheets(fileName: string, title: string, sheets: XlsxSheet[], zone: string = EXPORT_TZ): Promise<void> {
+  return downloadXlsx(fileName, sheets, { title, creator: 'Dexware WinterDex', timeZone: zone });
 }

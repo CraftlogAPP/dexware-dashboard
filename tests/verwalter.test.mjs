@@ -2,6 +2,7 @@
 // (nie der Inhaber, nie man selbst), Rückfrage mit dem App-Text, Server-RPC set_member_role (8 Orts-Prüf-Apps +
 // WinterDex) bzw. set_member_admin (KfzDex). Fehlt der Server-Nachtrag, kommt der Hinweis der App statt eines Fehlercodes.
 //   Aufruf:  node tests/verwalter.test.mjs
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { existsSync, readFileSync } from 'node:fs';
 import { check, ende, fakeClient, lade, quelle } from './q-helfer.mjs';
 

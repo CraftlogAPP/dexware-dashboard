@@ -3,6 +3,7 @@
 // „abgeschlossen“), Leertext bei Standardfilter, „Vor Ort“ im Leertext der Übersicht, PDF-Namen gleich in Menü, Seite und
 // Knopf, Abo-Seite mit echter Überschrift und Laufzeit in Worten, Team-Seite mit dem Wort der App.
 //   Aufruf:  node tests/begriffe-wie-app.test.mjs
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { check, ende, lade, quelle } from './q-helfer.mjs';
 
 const APPS = ['leiterdex', 'feuerdex', 'toredex', 'gurtdex', 'hebedex', 'geruestdex', 'regaldex', 'spieldex'];

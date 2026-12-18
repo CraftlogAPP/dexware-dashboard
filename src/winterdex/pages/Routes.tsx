@@ -10,13 +10,15 @@ import { ExcelButton } from '../../components/ExcelButton';
 import { ExportNotice } from '../../lib/xlsx';
 import { ActionBadge, LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { checkPeriod, requirePro, saveSheets } from '../exportActions';
-import { periodLabel, runSheets } from '../exportLists';
+import { periodLabel, runSheets, exportZone } from '../exportLists';
 import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { CoverageBadge } from '../RouteSketch';
 import { fetchRecentRuns, fetchRoutes, fetchRunAbschnitte, fetchRuns, fetchTourLaeufe, fmtDistance, mitStrassenliste, RUNS_LIST_LIMIT, fmtPct, localDay, ROUTES_MISSING, type Route, type RunMeta } from '../routes';
 import { laufText, nachweisZahlen, strassenWort } from '../strassenTour';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 const FREE = '__free';
 
@@ -57,10 +59,10 @@ export function Routes() {
   const laeufe = useAsync(() => fetchTourLaeufe(client, org?.org?.id), [client, org?.org?.id]);
   // Live: neue Fahrten erscheinen ohne Neuladen (alle 30 s + beim Zurückwechseln in den Tab).
   useLiveRefresh([base.refresh, runsState.refresh, laeufe.refresh]);
-  const tz = nachweisZone(org?.org?.land);
+  const tz = betriebsZone(org?.org);
   /** Excel-Liste der Fahrten im Filter — vollständig (auch über 500), Summen je Strecke, Stornos getrennt. */
   async function exportExcel(routes: Route[]) {
-    if (!org) throw new Error('Betrieb nicht geladen.');
+    if (!org) throw new Error($t('wd.pages.Routes.betriebNichtGeladen'));
     const period = checkPeriod(from, to);
     await requirePro(client);
     const runs = await fetchRuns(client, {
@@ -70,24 +72,24 @@ export function Routes() {
       from: parseLocalDate(from),
       to: parseLocalDate(to),
     });
-    if (runs.length === 0) throw new ExportNotice('Im gewählten Zeitraum gibt es keine Fahrten.');
+    if (runs.length === 0) throw new ExportNotice($t('wd.pages.Routes.imGewaehltenZeitraumGibt'));
     const one = routeId && routeId !== FREE ? routes.find((r) => r.id === routeId)?.name : undefined;
-    const filterLabel = routeId === FREE ? 'Nur freie Fahrten' : (one ?? 'Alle Fahrten');
+    const filterLabel = routeId === FREE ? $t('wd.pages.Routes.nurFreieFahrten') : (one ?? $t('wd.pages.Routes.alleFahrten'));
     const wetter = wetterMap(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id), 20000));
     await saveSheets(
-      `WinterDex_Fahrten_${one ? `${one}_` : routeId === FREE ? 'frei_' : ''}${period.from}_bis_${period.to}`,
-      `WinterDex Fahrtenliste ${periodLabel(period)}`,
+      $t('wd.pages.Routes.winterdexFahrtenBis', { w: one ? `${one}_` : routeId === FREE ? $t('wd.pages.Routes.frei') : '', from: period.from, to: period.to }),
+      $t('wd.pages.Routes.winterdexFahrtenliste', { periodLabel: periodLabel(period) }),
       runSheets({ org: org.org, runs, period, filterLabel, wetter }),
+      exportZone(org.org),
     );
   }
 
   if (base.error === ROUTES_MISSING || runsState.error === ROUTES_MISSING) {
     return (
       <>
-        <h1>Fahrten</h1>
+        <h1>{$t('wd.pages.Routes.fahrten')}</h1>
         <div className="info-box">
-          Der Fahrten-Nachweis ist in deinem WinterDex noch nicht eingerichtet. Sobald die App aktualisiert ist und die erste
-          Straßen-Tour angelegt wurde, erscheint hier alles live.
+          {$t('wd.pages.Routes.derFahrtenNachweisIst')}
         </div>
       </>
     );
@@ -95,10 +97,9 @@ export function Routes() {
 
   return (
     <>
-      <h1>Fahrten</h1>
+      <h1>{$t('wd.pages.Routes.fahrten')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Gehwege, Straßen und Radwege, die per GPS abgefahren werden. Länge und Abdeckung berechnet WinterDex selbst — unveränderlich
-        mit Prüfcode, Stornos sind gekennzeichnet.
+        {$t('wd.pages.Routes.gehwegeStrassenUndRadwege')}
       </p>
 
       <LoadGuard state={base}>
@@ -125,68 +126,67 @@ export function Routes() {
             <>
               {laufend.length > 0 && (
                 <div className="card" style={{ marginBottom: 16 }} aria-live="polite">
-                  <h2 style={{ marginTop: 0 }}>Läuft gerade</h2>
+                  <h2 style={{ marginTop: 0 }}>{$t('wd.pages.Routes.laeuftGerade')}</h2>
                   {laufend.map((l) => (
                     <div key={l.id} className="row" style={{ justifyContent: 'space-between', gap: 8 }}>
                       <span>
-                        <b>{l.art === 'frei' ? 'Freie Fahrt' : (tourName(l.routeId) ?? 'Straßen-Tour')}</b> · {laufText(l, tz)}
+                        <b>{l.art === 'frei' ? $t('wd.pages.Routes.freieFahrt') : (tourName(l.routeId) ?? $t('wd.pages.Routes.strassenTour'))}</b> · {laufText(l, tz)}
                       </span>
                       {l.status === 'unterbrochen' ? (
-                        <span className="badge amber">unterbrochen</span>
+                        <span className="badge amber">{$t('wd.pages.Routes.unterbrochen')}</span>
                       ) : l.status === 'beendet_offen' ? (
-                        <span className="badge amber">nicht gespeichert</span>
+                        <span className="badge amber">{$t('wd.pages.Routes.nichtGespeichert')}</span>
                       ) : (
-                        <span className="badge green">läuft</span>
+                        <span className="badge green">{$t('wd.pages.Routes.laeuft')}</span>
                       )}
                     </div>
                   ))}
-                  <div className="small muted">„Unterbrochen“ = seit 45 Min. keine Meldung (Funkloch, Handy aus oder Fahrt ohne Netz beendet).</div>
+                  <div className="small muted">{$t('wd.pages.Routes.unterbrochenSeit45Min')}</div>
                 </div>
               )}
               <div className="kpi-grid">
                 <div className="kpi">
-                  <div className="kpi-label">Heute gefahren</div>
+                  <div className="kpi-label">{$t('wd.pages.Routes.heuteGefahren')}</div>
                   <div className="kpi-value">
                     {doneToday.length} / {active.length}
                   </div>
-                  <div className="kpi-sub">aktive Straßen-Touren</div>
+                  <div className="kpi-sub">{$t('wd.pages.Routes.aktiveStrassenTouren')}</div>
                 </div>
                 <div className="kpi">
-                  <div className="kpi-label">Fahrten 7 Tage</div>
+                  <div className="kpi-label">{$t('wd.pages.Routes.fahrten7Tage')}</div>
                   <div className="kpi-value">{week.length}</div>
-                  <div className="kpi-sub">ohne Stornos, inkl. freier Fahrten</div>
+                  <div className="kpi-sub">{$t('wd.pages.Routes.ohneStornosInklFreier')}</div>
                 </div>
                 <div className="kpi">
-                  <div className="kpi-label">Ø Abdeckung 7 Tage</div>
+                  <div className="kpi-label">{$t('wd.pages.Routes.abdeckung7Tage')}</div>
                   <div className="kpi-value">{fmtPct(avgCov == null ? null : Math.round(avgCov * 10) / 10)}</div>
-                  <div className="kpi-sub">{withCov.length} Fahrten auf Straßen-Touren</div>
+                  <div className="kpi-sub">{withCov.length}{$t('wd.pages.Routes.fahrtenAufStrassenTouren')}</div>
                 </div>
                 <div className="kpi">
-                  <div className="kpi-label">Unvollständig 7 Tage</div>
+                  <div className="kpi-label">{$t('wd.pages.Routes.unvollstaendig7Tage')}</div>
                   <div className="kpi-value">{incomplete}</div>
-                  <div className="kpi-sub">unter 95 % abgedeckt</div>
+                  <div className="kpi-sub">{$t('wd.pages.Routes.unter95Abgedeckt')}</div>
                 </div>
               </div>
 
               <div className="section-head">
-                <h2>Straßen-Touren ({routes.length})</h2>
+                <h2>{$tj('wd.pages.Routes.strassenTouren', { length: routes.length })}</h2>
                 {/* im Büro auf der Karte anlegen (14.12.2026) — nur Inhaber/Verwalter (Server-Regel route_insert) */}
                 {isOwnerOrAdmin(org?.role) && (
                   <Link className="btn small" to="neu">
-                    <Plus className="i" aria-hidden /> Neue Straßen-Tour
+                    <Plus className="i" aria-hidden />{$t('wd.pages.Routes.neueStrassenTour')}
                   </Link>
                 )}
               </div>
               {routes.length === 0 ? (
                 <div className="card empty">
-                  Noch keine Straßen-Touren.{' '}
+                  {$tj('wd.pages.Routes.nochKeineStrassenTouren', { w: ' ' })}
                   {isOwnerOrAdmin(org?.role) ? (
                     <>
-                      Hier im Büro auf der Karte anlegen: <Link to="neu">Neue Straßen-Tour</Link> — je Straße Anfang und Ende anklicken. Oder in
-                      der App unter „Fahrten“ → „Neue Straßen-Tour anlegen“ einmal abfahren.
+                      {$t('wd.pages.Routes.hierImBueroAuf')}<Link to="neu">{$t('wd.pages.Routes.neueStrassenTour2')}</Link>{$t('wd.pages.Routes.jeStrasseAnfangUnd')}
                     </>
                   ) : (
-                    'Inhaber und Verwalter legen sie hier im Büro auf der Karte oder in der App unter „Fahrten“ an.'
+                    $t('wd.pages.Routes.inhaberUndVerwalterLegen')
                   )}
                 </div>
               ) : (
@@ -194,11 +194,11 @@ export function Routes() {
                   <table>
                     <thead>
                       <tr>
-                        <th>Straßen-Tour</th>
-                        <th>Länge</th>
-                        <th>Heute</th>
-                        <th>Letzte Fahrt</th>
-                        <th>Abdeckung</th>
+                        <th>{$t('wd.pages.Routes.strassenTour')}</th>
+                        <th>{$t('wd.pages.Routes.laenge')}</th>
+                        <th>{$t('wd.pages.Routes.heute')}</th>
+                        <th>{$t('wd.pages.Routes.letzteFahrt')}</th>
+                        <th>{$t('wd.pages.Routes.abdeckung')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -214,24 +214,24 @@ export function Routes() {
                             <td className="wrap">
                               <Link to={r.id}>{r.name}</Link>
                               <div className="small muted">
-                                {strassen > 1 ? `Straßen-Tour · ${strassenWort(strassen)}` : r.source === 'objects' ? 'aus Objekten verbunden' : '1 Straße'}
+                                {strassen > 1 ? $t('wd.pages.Routes.strassenTour2', { strassenWort: strassenWort(strassen), '#': strassen }) : r.source === 'objects' ? $t('wd.pages.Routes.ausObjektenVerbunden') : $t('wd.pages.Routes.t1Strasse')}
                               </div>
                             </td>
                             <td>{fmtDistance(r.length_m)}</td>
                             <td>
                               {!r.active ? (
-                                <span className="badge">pausiert</span>
+                                <span className="badge">{$t('wd.pages.Routes.pausiert')}</span>
                               ) : done && teil ? (
                                 <span className="badge amber">
-                                  {zahl!.gefahren} von {strassenWort(zahl!.gesamt)}
+                                  {$tj('wd.pages.Routes.von', { gefahren: zahl!.gefahren, strassenWort: strassenWort(zahl!.gesamt) })}
                                 </span>
                               ) : done ? (
-                                <span className="badge green">gefahren ✓</span>
+                                <span className="badge green">{$t('wd.pages.Routes.gefahren')}</span>
                               ) : (
-                                <span className="badge amber">offen</span>
+                                <span className="badge amber">{$t('wd.pages.Routes.offen')}</span>
                               )}
                             </td>
-                            <td className="muted">{last ? fmtDateTime(last.started_at) : 'noch nie'}</td>
+                            <td className="muted">{last ? fmtDateTime(last.started_at) : $t('wd.pages.Routes.nochNie')}</td>
                             <td>{last ? <CoverageBadge pct={last.coverage_pct} /> : <span className="muted">—</span>}</td>
                           </tr>
                         );
@@ -242,33 +242,33 @@ export function Routes() {
               )}
 
               <div className="section-head">
-                <h2>Fahrten</h2>
+                <h2>{$t('wd.pages.Routes.fahrten')}</h2>
               </div>
               <div className="card" style={{ marginBottom: 16 }}>
                 <div className="row" style={{ alignItems: 'flex-end' }}>
                   <label className="field" style={{ flex: 2, minWidth: 200, marginBottom: 0 }}>
-                    Straßen-Tour
+                    {$t('wd.pages.Routes.strassenTour')}
                     <select value={routeId} onChange={(e) => setRouteId(e.target.value)}>
-                      <option value="">Alle Fahrten</option>
+                      <option value="">{$t('wd.pages.Routes.alleFahrten')}</option>
                       {routes.map((r) => (
                         <option key={r.id} value={r.id}>
                           {r.name}
                         </option>
                       ))}
-                      <option value={FREE}>Nur freie Fahrten</option>
+                      <option value={FREE}>{$t('wd.pages.Routes.nurFreieFahrten')}</option>
                     </select>
                   </label>
                   <label className="field" style={{ flex: 1, minWidth: 150, marginBottom: 0 }}>
-                    Von
+                    {$t('wd.pages.Routes.von2')}
                     <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
                   </label>
                   <label className="field" style={{ flex: 1, minWidth: 150, marginBottom: 0 }}>
-                    Bis
+                    {$t('wd.pages.Routes.bis')}
                     <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
                   </label>
                   <ExcelButton
                     onExport={() => exportExcel(routes)}
-                    title="Alle Fahrten der Auswahl als Excel-Datei: Kilometer, Stunden und Abdeckung, mit Summen je Straßen-Tour (Pro)"
+                    title={$t('wd.pages.Routes.alleFahrtenDerAuswahl')}
                   />
                 </div>
               </div>
@@ -284,23 +284,23 @@ export function Routes() {
 /** Fahrten-Tabelle (auch auf der Strecken-Detailseite). */
 /** `limit`: Liste ist auf so viele (neueste) Fahrten begrenzt — dann ein Hinweis statt still gekürzt. */
 export function RunTable({ runs, linkPrefix, showRoute = true, limit }: { runs: RunMeta[]; linkPrefix: string; showRoute?: boolean; limit?: number }) {
-  if (runs.length === 0) return <div className="card empty">Keine Fahrten im gewählten Zeitraum.</div>;
+  if (runs.length === 0) return <div className="card empty">{$t('wd.pages.Routes.keineFahrtenImGewaehlten')}</div>;
   return (
     <>
       <p className="muted small">
-        {runs.length} Fahrten
-        {limit && runs.length >= limit ? ` — nur die neuesten ${limit} angezeigt, bitte den Zeitraum eingrenzen` : ''}
+        {$tj('wd.pages.Routes.fahrten2', { length: runs.length })}
+        {limit && runs.length >= limit ? $t('wd.pages.Routes.nurDieNeuestenAngezeigt', { limit }) : ''}
       </p>
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Zeitpunkt</th>
-              {showRoute && <th>Straßen-Tour</th>}
-              <th>Gefahren</th>
-              <th>Abdeckung</th>
-              <th>Maßnahme</th>
-              <th>Dokumentiert von</th>
+              <th>{$t('wd.pages.Routes.zeitpunkt')}</th>
+              {showRoute && <th>{$t('wd.pages.Routes.strassenTour')}</th>}
+              <th>{$t('wd.pages.Routes.gefahren2')}</th>
+              <th>{$t('wd.pages.Routes.abdeckung')}</th>
+              <th>{$t('wd.pages.Routes.massnahme')}</th>
+              <th>{$t('wd.pages.Routes.dokumentiertVon')}</th>
             </tr>
           </thead>
           <tbody>
@@ -310,15 +310,15 @@ export function RunTable({ runs, linkPrefix, showRoute = true, limit }: { runs: 
                   <Link to={`${linkPrefix}${r.id}`}>{fmtDateTime(r.started_at)}</Link>
                   {(r.gaps?.length > 0 || r.gps_mocked) && (
                     <div className="small gps-warn" style={{ color: '#B91C1C', fontWeight: 700 }}>
-                      {r.gps_mocked ? 'Fake-GPS gemeldet' : `${r.gaps.length}× Unterbrechung`}
+                      {r.gps_mocked ? $t('wd.pages.Routes.fakeGpsGemeldet') : $t('wd.pages.Routes.unterbrechung', { length: r.gaps.length })}
                     </div>
                   )}
                 </td>
-                {showRoute && <td className="wrap">{r.route_name ?? <span className="muted">Freie Fahrt</span>}</td>}
+                {showRoute && <td className="wrap">{r.route_name ?? <span className="muted">{$t('wd.pages.Routes.freieFahrt')}</span>}</td>}
                 <td>{fmtDistance(r.track_length_m)}</td>
                 <td>
                   <CoverageBadge pct={r.coverage_pct} canceled={r.canceled} />
-                  {!r.canceled && r.missed_m ? <div className="small muted">{fmtDistance(r.missed_m)} nicht befahren</div> : null}
+                  {!r.canceled && r.missed_m ? <div className="small muted">{fmtDistance(r.missed_m)}{$t('wd.pages.Routes.nichtBefahren')}</div> : null}
                 </td>
                 <td>
                   <ActionBadge action={r.action} />

@@ -2,6 +2,8 @@
 // list_members/create_invite-RPCs) ist in allen Dex-Apps identisch.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { $t, $modulText } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 export interface Org {
   id: string;
@@ -20,8 +22,8 @@ export function isOwnerOrAdmin(role: string | null | undefined): boolean {
 }
 
 /** Rollen-Name für die Anzeige. `workerLabel` z. B. „Prüfer“ bei PrüfDex. */
-export function roleLabel(role: string | null | undefined, workerLabel = 'Mitarbeiter'): string {
-  return role === 'owner' ? 'Inhaber' : role === 'admin' ? 'Verwalter' : workerLabel;
+export function roleLabel(role: string | null | undefined, workerLabel = $t('rahmen.lib.orgApi.mitarbeiter')): string {
+  return role === 'owner' ? $t('rahmen.lib.orgApi.inhaber') : role === 'admin' ? $t('rahmen.lib.orgApi.verwalter') : workerLabel;
 }
 
 export interface OrgContextData {
@@ -41,18 +43,40 @@ export interface Member {
  * Häufige Server-/Netzfehler verständlich auf Deutsch (alle Dashboards). Unbekannte Meldungen bleiben wie sie sind —
  * Aufrufer, die z. B. auf fehlende Spalten prüfen, sehen weiter den Originaltext.
  */
+/** Art eines häufigen Server-/Netzfehlers — Kennzeichen statt Text (der Text ist im WinterDex-Bereich übersetzt). */
+export type DbFehlerArt = 'netz' | 'recht' | 'anmeldung';
+export function dbFehlerArt(error: { message?: string; code?: string }): DbFehlerArt | null {
+  const m = error.message ?? '';
+  if (/failed to fetch|networkerror|network request failed|load failed|fetch failed|timeout/i.test(m)) return 'netz';
+  if (error.code === '42501' || /row-level security|permission denied/i.test(m)) return 'recht';
+  if (error.code === 'PGRST301' || error.code === 'PGRST303' || /jwt expired|invalid jwt|not authenticated/i.test(m)) return 'anmeldung';
+  return null;
+}
+
 export function readableDbError(error: { message: string; code?: string }): string {
   const m = error.message ?? '';
-  if (/failed to fetch|networkerror|network request failed|load failed|fetch failed|timeout/i.test(m)) {
-    return 'keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.';
+  const art = dbFehlerArt(error);
+  if (art === 'netz') {
+    return $t('rahmen.lib.orgApi.keineVerbindungZumServer');
   }
-  if (error.code === '42501' || /row-level security|permission denied/i.test(m)) {
-    return 'dafür fehlt dir die Berechtigung (meist nur der Inhaber).';
+  if (art === 'recht') {
+    return $t('rahmen.lib.orgApi.dafuerFehltDirDie');
   }
-  if (error.code === 'PGRST301' || error.code === 'PGRST303' || /jwt expired|invalid jwt|not authenticated/i.test(m)) {
-    return 'deine Anmeldung ist abgelaufen. Bitte die Seite neu laden bzw. neu anmelden.';
+  if (art === 'anmeldung') {
+    return $t('rahmen.lib.orgApi.deineAnmeldungIstAbgelaufen');
   }
   return m;
+}
+
+/** Fehler aus fail(): Meldung wie bisher, dazu die Art (dbFehlerArt) und die Originalmeldung des Servers. */
+export class DbFehler extends Error {
+  art: DbFehlerArt | null;
+  roh: string;
+  constructor(message: string, art: DbFehlerArt | null, roh: string) {
+    super(message);
+    this.art = art;
+    this.roh = roh;
+  }
 }
 
 export function fail(msg: string, error: { message: string; code?: string } | null): never {
@@ -60,7 +84,7 @@ export function fail(msg: string, error: { message: string; code?: string } | nu
   const text = readableDbError(error);
   // Originalmeldung für die Fehlersuche in der Konsole, auf der Seite nur der verständliche Text
   if (text !== error.message) console.error(`${msg}:`, error);
-  throw new Error(`${msg}: ${text}`);
+  throw new DbFehler(`${msg}: ${text}`, dbFehlerArt(error), error.message ?? '');
 }
 
 /**
@@ -80,7 +104,7 @@ export async function fetchOrgContext(
     .select('org_id, role')
     .eq('user_id', uid)
     .limit(1);
-  if (mErr) fail('Mitgliedschaft konnte nicht geladen werden', mErr);
+  if (mErr) fail($t('rahmen.lib.orgApi.mitgliedschaftKonnteNichtGeladen'), mErr);
   if (!ms || ms.length === 0) return null;
 
   const { data: org, error: oErr } = await sb
@@ -88,7 +112,7 @@ export async function fetchOrgContext(
     .select('*')
     .eq('id', ms[0].org_id)
     .single();
-  if (oErr) fail('Betrieb konnte nicht geladen werden', oErr);
+  if (oErr) fail($t('rahmen.lib.orgApi.betriebKonnteNichtGeladen'), oErr);
 
   return { org: org as Org, role: ms[0].role as Role };
 }
@@ -110,7 +134,7 @@ export async function fetchOwnerOrgContext(
     .select('*')
     .eq('owner_user_id', uid)
     .limit(1);
-  if (error) fail('Betrieb konnte nicht geladen werden', error);
+  if (error) fail($t('rahmen.lib.orgApi.betriebKonnteNichtGeladen'), error);
   if (!data || data.length === 0) return null;
 
   return { org: data[0] as Org, role: 'owner' };
@@ -118,7 +142,7 @@ export async function fetchOwnerOrgContext(
 
 export async function fetchMembers(sb: SupabaseClient): Promise<Member[]> {
   const { data, error } = await sb.rpc('list_members');
-  if (error) fail('Team konnte nicht geladen werden', error);
+  if (error) fail($t('rahmen.lib.orgApi.teamKonnteNichtGeladen'), error);
   return (data ?? []) as Member[];
 }
 
@@ -128,7 +152,7 @@ export async function removeMember(
   membershipId: string,
 ): Promise<void> {
   const { error } = await sb.rpc('remove_member', { p_membership: membershipId });
-  if (error) fail('Mitglied konnte nicht entfernt werden', error);
+  if (error) fail($t('rahmen.lib.orgApi.mitgliedKonnteNichtEntfernt'), error);
 }
 
 /**
@@ -146,21 +170,23 @@ export function verwalterNichtBereit(e: { code?: string; message?: string } | nu
     /could not find the function|function .* does not exist|violates check constraint/i.test(e?.message ?? '')
   );
 }
-export const VERWALTER_NICHT_BEREIT = 'Verwalter werden für diese App gerade freigeschaltet. Bitte versuche es später noch einmal.';
+const $VERWALTER_NICHT_BEREIT = () => $t('rahmen.lib.orgApi.verwalterWerdenFuerDiese');
+export let VERWALTER_NICHT_BEREIT = $VERWALTER_NICHT_BEREIT();
+$modulText(() => (VERWALTER_NICHT_BEREIT = $VERWALTER_NICHT_BEREIT()));
 
 /** Verwalter ernennen (admin) oder zurückstufen (worker) — nur der Inhaber, der Server prüft selbst (set_member_role). */
 export async function setMemberRole(sb: SupabaseClient, userId: string, role: 'admin' | 'worker'): Promise<void> {
   const { error } = await sb.rpc('set_member_role', { p_user: userId, p_role: role });
   if (error && verwalterNichtBereit(error)) throw new Error(VERWALTER_NICHT_BEREIT);
-  if (error) fail('Rolle konnte nicht geändert werden', error);
+  if (error) fail($t('rahmen.lib.orgApi.rolleKonnteNichtGeaendert'), error);
 }
 
 /** Text der Rückfrage wie in den Apps (TeamScreen onSetRole); `bestand` z. B. „Standorte und Leitern“. */
 export function verwalterFrage(email: string, befoerdern: boolean, workerLabel: string, bestand: string): string {
   return befoerdern
-    ? `Zum Verwalter machen? ${email} darf dann das Team sehen, den Team-Code teilen und erneuern und ${workerLabel} entfernen. ` +
-        `Abo, Betriebsdaten und ${bestand} bleiben bei dir. Du kannst die Rechte jederzeit wieder entziehen.`
-    : `Verwalter-Rechte entziehen? ${email} bleibt als ${workerLabel === 'Prüfer' ? 'Prüfer' : 'Mitarbeiter'} im Team und dokumentiert weiter — verwaltet aber das Team nicht mehr.`;
+    ? $t('rahmen.lib.orgApi.zumVerwalterMachenDarf', { email, workerLabel }) +
+        $t('rahmen.lib.orgApi.aboBetriebsdatenUndBleiben', { bestand })
+    : $t('rahmen.lib.orgApi.verwalterRechteEntziehenBleibt', { email, w: workerLabel === 'Prüfer' ? $t('rahmen.lib.orgApi.pruefer') : $t('rahmen.lib.orgApi.mitarbeiter') });
 }
 
 /** Betriebsdaten ändern — Name + Land (+ LeiterDex-Prüffrist), wie app-seitiges saveSettings. */
@@ -170,7 +196,7 @@ export async function updateOrg(
   input: { name: string; land?: Org['land']; expert_interval_days?: number },
 ): Promise<void> {
   const { error } = await sb.from('org').update(input).eq('id', orgId);
-  if (error) fail('Betrieb konnte nicht gespeichert werden', error);
+  if (error) fail($t('rahmen.lib.orgApi.betriebKonnteNichtGespeichert'), error);
 }
 
 export interface TeamCode {
@@ -191,7 +217,7 @@ const missingRpc = (e: { code?: string; message?: string } | null) =>
 export async function fetchTeamCode(sb: SupabaseClient, renew = false): Promise<TeamCode | null> {
   const { data, error } = await sb.rpc('team_code', { p_renew: renew });
   if (missingRpc(error)) return null;
-  if (error) fail('Team-Code konnte nicht geladen werden', error);
+  if (error) fail($t('rahmen.lib.orgApi.teamCodeKonnteNicht'), error);
   const r = (Array.isArray(data) ? data[0] : data) as TeamCode | undefined;
   return r?.code ? r : null;
 }
@@ -211,6 +237,6 @@ export async function fetchSeats(sb: SupabaseClient, fallbackLimit = 20): Promis
 /** Owner: 7 Tage gültigen Beitrittscode erzeugen (Präfix je App, z. B. WD-/SD-/RD-). */
 export async function createInvite(sb: SupabaseClient): Promise<string> {
   const { data, error } = await sb.rpc('create_invite');
-  if (error) fail('Einladungscode konnte nicht erstellt werden', error);
+  if (error) fail($t('rahmen.lib.orgApi.einladungscodeKonnteNichtErstell'), error);
   return data as string;
 }

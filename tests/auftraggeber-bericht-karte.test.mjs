@@ -10,6 +10,7 @@
 //       abgeschotteten Rahmen, Neuladen nach Link-Änderung, Objekt-Seite gibt die Einsätze mit, keine Protokolle
 //   [7] nur mit WINTERDEX_MOBILE=<Pfad zu WinterDex/mobile>: Kopie byte-gleich, Sätze wortgleich mit der App
 //   Aufruf:  node tests/auftraggeber-bericht-karte.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { registerHooks } from 'node:module';
@@ -47,7 +48,7 @@ const W = 'Europe/Vienna';
 
 /** Fingerabdruck der App-Quelle (WinterDex mobile/src/lib/auftraggeberMail.ts, Zeilenenden LF). Ändert sich die Quelle dort,
  * die Datei hierher kopieren und die neue sha hier und im App-Test (scripts/test-auftraggeber-bericht.js) eintragen. */
-const MAIL_SHA = '7f53453895d2556ad8cfc5fa0151c7cd7e891f512d2010fe3f49d74c9cde4df3';
+const MAIL_SHA = '7e8b1c604d22c458f960f6121dcf5b9cb0f386a31c679588294d794ade4259a7'; // Update 2: Englisch für Betriebe in den USA (EN_US), Streumengen in lb/gal (App f2d2d6c), Datenschutz-Link ohne Hinweis „englische Seite“ (eigene Sprachfassungen, 18.12.2026), nb „rim/glatt føre“
 
 console.log('\n[1] Mail-Quelle');
 {
@@ -174,9 +175,22 @@ console.log('\n[5] Vorschau');
   const leer = B.vorschauDaten({ betrieb: 'Muster GmbH', objekt: '', zone: W, ops: [ops[2]], jetzt: new Date('2026-12-15T22:30:00Z') });
   const bsp = leer.daten.objekte[0].einsaetze[0];
   check('ohne Einsätze (nur Storno) → Beispiel am heutigen Tag in Wiener Zeit, 05:12 Uhr',
-    leer.beispiel && leer.tag === '2026-12-15' && bsp.beginn === '2026-12-15T04:12:00.000Z' && leer.ids.length === 0 && leer.daten.objekte[0].name === 'Objekt', { tag: leer.tag, beginn: bsp.beginn });
+    leer.beispiel && leer.tag === '2026-12-15' && bsp.beginn === '2026-12-15T04:12:00.000Z' && leer.ids.length === 0 && M.berichtModell(leer.daten).objekte[0].name === 'Objekt', { tag: leer.tag, beginn: bsp.beginn });
   const sommer = B.vorschauDaten({ betrieb: 'X', objekt: 'Y', zone: W, ops: [], jetzt: new Date('2027-07-01T10:00:00Z') });
   check('Beispiel im Sommer: 05:12 MESZ = 03:12 UTC', sommer.daten.objekte[0].einsaetze[0].beginn === '2027-07-01T03:12:00.000Z');
+}
+
+console.log('\n[5b] Vorschau für einen Betrieb in den USA (Update 2): wie der Server an der Zeitzone erkannt');
+{
+  const US = 'America/Chicago';
+  const v = B.vorschauDaten({ betrieb: 'Acme Snow', objekt: 'Main St 1', zone: US, ops: [], jetzt: new Date('2026-12-15T15:00:00Z'), sprache: 'en' });
+  const m = M.berichtModell(v.daten);
+  const text = M.berichtText(m);
+  check('US-Zone + Englisch: „Cleared + treated“, „Sand (~22.05 lb)“, Dec 15, 2026, 12 h, °F — wie die Mail vom Server',
+    m.variante === 'en-US' && m.sprache === 'en' && /Cleared \+ treated/.test(text) && /Sand \(~22\.05 lb\)/.test(text) && !/\bkg\b/.test(text) && /Dec 15, 2026/.test(m.betreff)
+      && /5:12–5:38 AM/.test(text) && /27\.5 °F · Snowfall 0\.6 in/.test(text) && !/Grit|°C/.test(text), text);
+  const gb = M.berichtModell(B.vorschauDaten({ betrieb: 'Acme Snow', objekt: 'Main St 1', zone: 'Europe/London', ops: [], jetzt: new Date('2026-12-15T15:00:00Z'), sprache: 'en' }).daten);
+  check('britische Zone: Englisch wie bisher („Grit“, „15 Dec 2026“, 24 h, °C)', gb.variante === undefined && /Grit \(approx\. 10 kg\)/.test(M.berichtText(gb)) && /15 Dec 2026/.test(gb.betreff) && /05:12–05:38/.test(M.berichtText(gb)));
 }
 
 console.log('\n[6] Quelltext-Wächter');
@@ -187,7 +201,7 @@ console.log('\n[6] Quelltext-Wächter');
   const daten = lies('src/winterdex/auftraggeberBericht.ts');
   check('Karte nur für Inhaber/Verwalter (sonst nichts gezeigt)', /const darf = org\?\.role === 'owner' \|\| org\?\.role === 'admin';/.test(karte) && /if \(!darf\) return null;/.test(karte));
   check('Karte zeigt den Teil „Nachweis automatisch per Mail“ mit Pro der Karte, Zone des Betriebs, Neuladen nach Link-Änderung',
-    /<AuftraggeberBerichtTeil/.test(karte) && /pro=\{pro\}/.test(karte) && /zone: nachweisZone\(org\?\.org\.land\)/.test(karte) && /onLinkGeaendert=\{state\.reload\}/.test(karte) && /neuLaden=\{link \?/.test(karte));
+    /<AuftraggeberBerichtTeil/.test(karte) && /pro=\{pro\}/.test(karte) && /zone: betriebsZone\(org\?\.org\)/.test(karte) && /onLinkGeaendert=\{state\.reload\}/.test(karte) && /neuLaden=\{link \?/.test(karte));
   check('Teil lädt neu, wenn sich der Link ändert', /\}, \[laden, neuLaden\]\);/.test(teil));
   check('Objekt-Seite gibt die Einsätze für die Vorschau mit', /<KundenLinkKarte property=\{property\} ops=\{ops\} \/>/.test(seite));
   check('Einschalten: Adresse prüfen → Gratis-Hinweis → Rückfrage → Server',
@@ -207,21 +221,32 @@ if (mobil && existsSync(path.join(mobil, 'src/lib/auftraggeberMail.ts'))) {
   console.log('\n[7] Abgleich mit der App');
   const app = (f) => readFileSync(path.join(mobil, f), 'utf8').replace(/\r\n/g, '\n');
   check('Mail-Quelle byte-gleich mit der App', app('src/lib/auftraggeberMail.ts') === lies('src/winterdex/auftraggeberMail.ts'));
-  const text = app('src/lib/auftraggeberBerichtText.ts');
-  const karteApp = app('src/components/AuftraggeberBerichtKarte.tsx').replace(/\s+/g, ' ');
+  const text0 = app('src/lib/auftraggeberBerichtText.ts');
+  const karte0 = app('src/components/AuftraggeberBerichtKarte.tsx');
+  const vorschau0 = app('src/components/AuftraggeberMailVorschau.tsx');
+  // Seit der Mehrsprachigkeit der App (16.12.2026) stehen die Sätze im deutschen Wörterbuch der App (src/i18n/de) —
+  // verglichen wird gegen Quelltext UND Wörterbuch; Platzhalter (${…} hier, {{…}} dort) zählen gleich.
+  const appDe = existsSync(path.join(mobil, 'src/i18n/de/index.ts'))
+    ? Object.values((await (await import('../tools/i18n/app-woerter.mjs')).appWoerterLaden(path.join(mobil, 'src/i18n'), ['de'])).de).join('\n')
+    : '';
+  const norm = (s) => s.replace(/\$\{[^}]*\}/g, '§').replace(/\{\{\w+\}\}/g, '§').replace(/\s+/g, ' ');
+  const korpus = norm([text0, karte0, vorschau0, appDe].join('\n'));
+  const inApp = (s) => korpus.includes(norm(s));
+  const text = korpus;
+  const karteApp = korpus;
   const saetze = [B.zustandText({ email: 'a@b.at', an: false }).text];
   for (const st of [{ status: 'abgemeldet' }, { status: 'beschwerde' }, { status: 'ruecklauf', ruecklaufN: 1 }, { status: 'ruecklauf', ruecklaufN: 3 }, { status: 'aktiv', linkAbgelaufen: true, link: true }, { status: 'aktiv', link: false }])
     saetze.push(B.zustandText({ email: 'a@b.at', an: true, ...st }).text);
-  const fehlt = saetze.filter((s) => !text.includes(s.replace('18 Uhr', '${MAIL_UHRZEIT}')) && !text.includes(s));
+  const fehlt = saetze.filter((s) => !inApp(s.replace('18 Uhr', '${MAIL_UHRZEIT}')) && !inApp(s));
   check('Zustands-Sätze wortgleich mit der App', fehlt.length === 0, fehlt);
   const feste = [B.TEXT_BERICHT_PRO, B.TEXT_BERICHT_FREISCHALTUNG, B.TEXT_BERICHT_ROLLE, B.TEXT_ADRESSE_AUFTRAGGEBER, B.TEXT_ADRESSE, B.TEXT_ADRESSE_ANTWORT];
-  const fehltFest = feste.filter((s) => !text.includes(s) && !karteApp.includes(s));
+  const fehltFest = feste.filter((s) => !inApp(s));
   check('feste Sätze (Pro, freischalten, Rolle, Adresse) wortgleich mit der App', fehltFest.length === 0, fehltFest);
-  check('Absender in beiden Vorschauen aus dem Mail-Modul', /\{absenderAnzeige\(modell\.betrieb\)\}/.test(app('src/components/AuftraggeberMailVorschau.tsx')) && /\{absenderAnzeige\(vorschau\.modell\.betrieb\)\}/.test(lies('src/winterdex/AuftraggeberBerichtTeil.tsx')));
+  check('Absender in beiden Vorschauen aus dem Mail-Modul', /\{absenderAnzeige\(modell\.betrieb[,)]/.test(vorschau0) && /\{absenderAnzeige\(vorschau\.modell\.betrieb[,)]/.test(lies('src/winterdex/AuftraggeberBerichtTeil.tsx')));
   const rueck = B.einschaltFrage('${a}', '').split('\n\n');
-  check('Rückfrage wortgleich mit der App (Titel + Text)', karteApp.includes(`'${rueck[0]}'`) && karteApp.includes(`Frühere Einsätze werden nicht geschickt.`) && karteApp.includes(rueck[2]));
+  check('Rückfrage wortgleich mit der App (Titel + Text)', inApp(rueck[0]) && inApp('Frühere Einsätze werden nicht geschickt.') && inApp(rueck[2]));
   for (const s of ['Gemeinsame Mail mit', 'Ohne WinterDex Pro gehen keine Mails raus, bis Pro wieder aktiv ist.', 'Aus „Kontakt“ des Objekts übernommen – bitte prüfen.', 'Die Mail kommt von Dexware im Namen deines Betriebs. Dein Auftraggeber kann sie mit einem Klick abbestellen – dann kannst du sie nicht wieder einschalten.', 'nach jedem Tag mit Einsatz gegen 18 Uhr den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.', 'Beispiel – sobald es an diesem Objekt Einsätze gibt, zeigt die Vorschau die echten des letzten Einsatztags.'])
-    check(`Satz auch in der App: „${s.slice(0, 50)}…“`, karteApp.includes(s) || app('src/components/AuftraggeberMailVorschau.tsx').replace(/\s+/g, ' ').includes(s));
+    check(`Satz auch in der App: „${s.slice(0, 50)}…“`, inApp(s));
 } else console.log('\n[7] Abgleich mit der App übersprungen (WINTERDEX_MOBILE nicht gesetzt)');
 
 console.log(`\n${fail === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${fail} Fehler`);

@@ -15,6 +15,8 @@
 // SDK (~1,3 MB) wird erst auf der Abo-Seite nachgeladen (Loader von außen, siehe components/PaddleKasse.tsx).
 
 import type { WebPlan } from '../apps/registry';
+import { $t, $gebiet, $modulText, seitenSprache } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 // ---------------------------------------------------------------------------- Schalter
 
@@ -206,7 +208,7 @@ export interface KassenPaket {
 export function preisText(micros: number, currency: string): string {
   const betrag = micros / 1_000_000;
   try {
-    return new Intl.NumberFormat('de-DE', { style: 'currency', currency }).format(betrag);
+    return new Intl.NumberFormat($gebiet('de-DE'), { style: 'currency', currency }).format(betrag);
   } catch {
     return `${betrag.toFixed(2).replace('.', ',')} ${currency}`;
   }
@@ -234,13 +236,13 @@ export function laufzeitText(p: RcPeriode | null): string {
   const n = p.number;
   switch (p.unit) {
     case 'year':
-      return n === 1 ? 'pro Jahr' : `für ${n} Jahre`;
+      return n === 1 ? $t('rahmen.lib.paddleKasse.proJahr') : $t('rahmen.lib.paddleKasse.fuerJahre', { n, '#': n });
     case 'month':
-      return n === 1 ? 'pro Monat' : n === 12 ? 'pro Jahr' : `für ${n} Monate`;
+      return n === 1 ? $t('rahmen.lib.paddleKasse.proMonat') : n === 12 ? $t('rahmen.lib.paddleKasse.proJahr', { '#': n }) : $t('rahmen.lib.paddleKasse.fuerMonate', { n, '#': n });
     case 'week':
-      return n === 1 ? 'pro Woche' : `für ${n} Wochen`;
+      return n === 1 ? $t('rahmen.lib.paddleKasse.proWoche') : $t('rahmen.lib.paddleKasse.fuerWochen', { n, '#': n });
     case 'day':
-      return n === 1 ? 'pro Tag' : `für ${n} Tage`;
+      return n === 1 ? $t('rahmen.lib.paddleKasse.proTag') : $t('rahmen.lib.paddleKasse.fuerTage', { n, '#': n });
     default:
       return '';
   }
@@ -248,11 +250,11 @@ export function laufzeitText(p: RcPeriode | null): string {
 
 function laufzeitTitel(p: RcPeriode | null): string {
   const m = monateVon(p);
-  if (m === 12) return 'Jährlich';
-  if (m === 1) return 'Monatlich';
-  if (p && p.unit === 'month') return `${p.number} Monate`;
-  if (p && p.unit === 'year') return `${p.number} Jahre`;
-  return 'Tarif';
+  if (m === 12) return $t('rahmen.lib.paddleKasse.jaehrlich');
+  if (m === 1) return $t('rahmen.lib.paddleKasse.monatlich');
+  if (p && p.unit === 'month') return $t('rahmen.lib.paddleKasse.monate', { number: p.number });
+  if (p && p.unit === 'year') return $t('rahmen.lib.paddleKasse.jahre', { number: p.number });
+  return $t('rahmen.lib.paddleKasse.tarif');
 }
 
 /**
@@ -269,9 +271,9 @@ export function paketeAusAngebot(angebot: RcAngebot | null | undefined, plaene: 
     const plan = plaene.find((x) => x.pkg === p.identifier);
     const period = p.product.period ?? null;
     const extra = p.product.freeTrialPhase
-      ? 'mit Gratis-Testzeit — Details in der Kasse'
+      ? $t('rahmen.lib.paddleKasse.mitGratisTestzeitDetails')
       : p.product.introPricePhase
-        ? 'mit Einführungspreis — Details in der Kasse'
+        ? $t('rahmen.lib.paddleKasse.mitEinfuehrungspreisDetailsIn')
         : '';
     out.push({
       pkg: p.identifier,
@@ -312,7 +314,9 @@ export const RC_FEHLER = {
   InvalidEmailError: 38,
 } as const;
 
-export const KASSE_HILFE = 'Hilfe bekommst du unter support@dexware.app.';
+const $KASSE_HILFE = () => $t('rahmen.lib.paddleKasse.hilfeBekommstDuUnter');
+export let KASSE_HILFE = $KASSE_HILFE();
+$modulText(() => (KASSE_HILFE = $KASSE_HILFE()));
 
 export type FehlerDeutung =
   | { art: 'abbruch' }
@@ -333,31 +337,31 @@ export function fehlerDeutung(e: unknown): FehlerDeutung {
     case F.NetworkError:
       return {
         art: 'fehler',
-        text: 'Keine Verbindung zum Zahlungsdienst. Bitte prüfe die Internetverbindung und versuche es noch einmal. Falls du schon bezahlt hattest, schaltet sich Pro in wenigen Minuten von selbst frei.',
+        text: $t('rahmen.lib.paddleKasse.keineVerbindungZumZahlungsdienst'),
         vielleichtBezahlt: true,
       };
     case F.PaymentPendingError:
       return {
         art: 'fehler',
-        text: 'Die Zahlung wird noch geprüft. Sobald sie bestätigt ist, wird Pro von selbst freigeschaltet — die Bestätigung kommt per E-Mail von Paddle.',
+        text: $t('rahmen.lib.paddleKasse.dieZahlungWirdNoch'),
         vielleichtBezahlt: true,
       };
     case F.ProductAlreadyPurchasedError:
       return {
         art: 'fehler',
-        text: 'Für dein Konto läuft bereits ein Abo. Lade die Seite bitte neu — dann siehst du es hier.',
+        text: $t('rahmen.lib.paddleKasse.fuerDeinKontoLaeuft'),
         vielleichtBezahlt: true,
       };
     case F.OperationAlreadyInProgressError:
       return {
         art: 'fehler',
-        text: 'Es läuft schon ein Kauf (vielleicht in einem anderen Fenster). Schließ das andere Bestellfenster oder warte kurz.',
+        text: $t('rahmen.lib.paddleKasse.esLaeuftSchonEin'),
         vielleichtBezahlt: true,
       };
     case F.InvalidEmailError:
       return {
         art: 'fehler',
-        text: `Der Zahlungsdienst hat die E-Mail-Adresse deines Kontos nicht angenommen. ${KASSE_HILFE}`,
+        text: $t('rahmen.lib.paddleKasse.derZahlungsdienstHatDie', { KASSE_HILFE }),
         vielleichtBezahlt: false,
       };
     case F.InvalidCredentialsError:
@@ -366,19 +370,19 @@ export function fehlerDeutung(e: unknown): FehlerDeutung {
     case F.ProductNotAvailableForPurchaseError:
       return {
         art: 'fehler',
-        text: `Der Kauf im Browser ist gerade nicht verfügbar. Bitte versuch es später noch einmal. ${KASSE_HILFE}`,
+        text: $t('rahmen.lib.paddleKasse.derKaufImBrowser', { KASSE_HILFE }),
         vielleichtBezahlt: false,
       };
     case F.StoreProblemError:
       return {
         art: 'fehler',
-        text: `Der Zahlungsdienst Paddle meldet gerade ein Problem. Bitte versuch es in ein paar Minuten noch einmal. ${KASSE_HILFE}`,
+        text: $t('rahmen.lib.paddleKasse.derZahlungsdienstPaddleMeldet', { KASSE_HILFE }),
         vielleichtBezahlt: true,
       };
     default:
       return {
         art: 'fehler',
-        text: `Der Kauf konnte nicht abgeschlossen werden. Falls du schon bezahlt hast, schaltet sich Pro in wenigen Minuten von selbst frei (die Bestätigung kommt per E-Mail von Paddle) — sonst einfach noch einmal versuchen. ${KASSE_HILFE}`,
+        text: $t('rahmen.lib.paddleKasse.derKaufKonnteNicht', { KASSE_HILFE }),
         vielleichtBezahlt: true,
       };
   }
@@ -387,7 +391,7 @@ export function fehlerDeutung(e: unknown): FehlerDeutung {
 /** Fehler beim Öffnen der Kasse ohne passendes Angebot (falsche Angebots-Kennung, Pakete fehlen). */
 export class AngebotFehltError extends Error {
   constructor(offering: string) {
-    super(`RevenueCat-Angebot „${offering}“ nicht gefunden oder ohne Pakete`);
+    super($t('rahmen.lib.paddleKasse.revenuecatAngebotNichtGefunden', { offering }));
     this.name = 'AngebotFehltError';
   }
 }
@@ -441,6 +445,35 @@ export function proInKundenInfo(ci: RcKundenInfo | null | undefined, berechtigun
   return !!active && typeof active === 'object' && Object.prototype.hasOwnProperty.call(active, berechtigung);
 }
 
+/**
+ * Sprache des Paddle-Fensters (Update 2, U22): die Sprache der Seite. Deutsch bleibt genau wie bisher ('de'/'de').
+ * Paddle kann de, en, fr, it, nl, pl, sv und da; Norwegisch heißt dort (und bei RevenueCat) „no“. cs, hu, ro, bg und fi gibt es
+ * bei Paddle nicht → Englisch (der Hinweis „Die Kasse von Paddle erscheint auf Englisch.“ steht vorher auf der Seite, U26).
+ * Rückfall für alles andere: Englisch.
+ */
+export const KASSE_SPRACHEN: readonly string[] = ['de', 'en', 'fr', 'it', 'nl', 'pl', 'sv', 'da'];
+export function kassenSprache(s: string = seitenSprache()): { selectedLocale: string; defaultLocale: string } {
+  if (s === 'de') return { selectedLocale: 'de', defaultLocale: 'de' };
+  const l = s === 'nb' || s === 'no' || s === 'nn' ? 'no' : KASSE_SPRACHEN.includes(s) ? s : 'en';
+  return { selectedLocale: l, defaultLocale: 'en' };
+}
+/** Zeigt Paddle diese Sprache nur auf Englisch (U26 b)? */
+export function kasseEnglischStatt(s: string = seitenSprache()): boolean {
+  return s !== 'de' && s !== 'en' && kassenSprache(s).selectedLocale === 'en';
+}
+
+/**
+ * Länder mit dem Euro (Stand 2026: 21 EU-Staaten samt Bulgarien seit 01.01.2026, dazu Andorra, Kosovo, Monaco, Montenegro,
+ * San Marino, Vatikan). Außerhalb davon rechnet Paddle in der Landeswährung ab (automatische Umrechnung, Alex 17.12.) —
+ * die Kasse sagt das unter den Preisen (Update 2, U24). Land unbekannt oder „XX“ → kein Hinweis (wie bisher).
+ */
+export const EURO_LAENDER: readonly string[] = ['AT', 'BE', 'BG', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SI', 'SK',
+  'AD', 'XK', 'MC', 'ME', 'SM', 'VA'];
+export function landNichtEuro(land: string | null | undefined): boolean {
+  const l = typeof land === 'string' ? land.trim().toUpperCase() : '';
+  return /^[A-Z]{2}$/.test(l) && l !== 'XX' && !EURO_LAENDER.includes(l);
+}
+
 export type KaufErgebnis =
   | { art: 'erfolg'; proBestaetigt: boolean }
   | { art: 'abbruch' }
@@ -449,7 +482,7 @@ export type KaufErgebnis =
 const schlafen = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /**
- * Kauf eines Pakets: Paddle-Fenster über der Seite, deutsch, E-Mail des Kontos vorausgefüllt, ohne RevenueCat-
+ * Kauf eines Pakets: Paddle-Fenster über der Seite in der Sprache der Seite (kassenSprache), E-Mail des Kontos vorausgefüllt, ohne RevenueCat-
  * Erfolgsseite (die Danke-Ansicht zeigt die Abo-Seite selbst). Nach Abbruch oder einem Fehler, der nach der Zahlung
  * passiert sein könnte, wird still bei RevenueCat nachgefragt — ist Pro da, gilt der Kauf als erfolgreich (nie einem
  * Zahlenden „abgebrochen“ zeigen). Abbruch: eine sofortige Nachfrage (die Seite fragt danach im Hintergrund weiter);
@@ -467,8 +500,7 @@ export async function kaufen(
     const r = await inst.purchase({
       rcPackage: paket.rcPackage,
       customerEmail: email.trim(),
-      selectedLocale: 'de',
-      defaultLocale: 'de',
+      ...kassenSprache(),
       skipSuccessPage: true,
       metadata: { quelle: 'dashboard' },
     });

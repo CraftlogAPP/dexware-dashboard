@@ -157,20 +157,49 @@ export function regionFor(points: readonly LatLng[], pad = 1.4) {
   };
 }
 
+/**
+ * Anzeige-Formate für fmtDistance/fmtDuration. Standard = Deutsch, Zeichen für Zeichen wie bisher (App und Büro-Ansicht).
+ * Ohne Importe, damit die Büro-Ansicht die Datei unverändert übernimmt: Andere Sprachen setzt die App über
+ * setzeGeoTexte (src/i18n/kopien/geo.ts); setzeGeoTexte({}) stellt wieder Deutsch ein.
+ */
+export interface GeoTexte {
+  /** Strecke in Metern (endliche Zahl) → „2,4 km“ / „850 m“ */
+  distanz: (m: number) => string;
+  /** ganze Sekunden unter einer Minute → „45 Sek.“ */
+  sek: (s: number) => string;
+  /** ganze Minuten unter einer Stunde → „12 Min.“ */
+  min: (min: number) => string;
+  /** Stunden und Minuten → „1 Std. 5 Min.“ */
+  stdMin: (std: number, min: number) => string;
+}
+
+const GEO_TEXTE_DE: GeoTexte = {
+  distanz: (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', ',')} km`),
+  sek: (s) => `${s} Sek.`,
+  min: (min) => `${min} Min.`,
+  stdMin: (std, min) => `${std} Std. ${min} Min.`,
+};
+
+const geoTexte: GeoTexte = { ...GEO_TEXTE_DE };
+
+/** Formate setzen (fehlende Teile = Deutsch); setzeGeoTexte({}) = wieder Deutsch. */
+export function setzeGeoTexte(teil: Partial<GeoTexte>): void {
+  Object.assign(geoTexte, GEO_TEXTE_DE, teil);
+}
+
 /** „2,4 km" / „850 m" — so, wie man es im Alltag sagt. */
 export function fmtDistance(m: number | null | undefined): string {
   if (m == null || !isFinite(m)) return '—';
-  if (m < 1000) return `${Math.round(m / 10) * 10} m`;
-  return `${(m / 1000).toFixed(m < 10000 ? 1 : 0).replace('.', ',')} km`;
+  return geoTexte.distanz(m);
 }
 
 /** „1 Std. 5 Min." / „12 Min." / „45 Sek." */
 export function fmtDuration(ms: number): string {
   const s = Math.max(0, Math.round(ms / 1000));
-  if (s < 60) return `${s} Sek.`;
+  if (s < 60) return geoTexte.sek(s);
   const min = Math.floor(s / 60);
-  if (min < 60) return `${min} Min.`;
-  return `${Math.floor(min / 60)} Std. ${min % 60} Min.`;
+  if (min < 60) return geoTexte.min(min);
+  return geoTexte.stdMin(Math.floor(min / 60), min % 60);
 }
 
 /** Luftlinien-Vorlage aus Objekten (Reihenfolge = Fahrreihenfolge). */

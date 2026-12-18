@@ -1,0 +1,36 @@
+{
+  "_zweck": "Werte, die GESPEICHERT werden oder in den Server-Prüfcode eingehen → immer Deutsch (Grundsatz Phase 1, Prüfbericht A1–A7): ohne Platzhalter $tDe, mit Platzhaltern $deutsch(() => $t(…)) — auch die Teile in den Platzhaltern. Geprüft 16.12.2026.",
+  "dateien": {
+    "src/winterdex/einsatz/send.ts": {
+      "speichern": [
+        "[Hinweis: {{w}} auf dem Gerät nicht mehr lesbar und fehlt im Nachweis.]"
+      ],
+      "_warum": "A1 Notiz am Einsatz (operation.notes, route_run)"
+    },
+    "src/winterdex/types.ts": {
+      "speichern": [
+        "[Ausführung: {{w}}]"
+      ],
+      "_warum": "A2 Notiz am Einsatz (operation.notes); die Anzeige-Bezeichnungen bleiben in der Sprache der Oberfläche"
+    },
+    "src/winterdex/strassenTour.ts": {
+      "speichern": [
+        "Straße {{w}}",
+        "Zusätzliche Straße"
+      ],
+      "_warum": "A4 Ersatzname „Straße N“ → route.abschnitte (über routes.ts mitAbschnitten), geht in den Server-Prüfcode ein"
+    },
+    "src/winterdex/tourEditor/tourBau.ts": {
+      "speichern": [
+        "Straße {{w}}"
+      ],
+      "_warum": "A5 Ersatzname → route.abschnitte (TourEditor speichert)"
+    },
+    "src/winterdex/aussendienst/StreckeFahren.tsx": {
+      "speichern": [
+        "Neue Straßen-Tour"
+      ],
+      "_warum": "A7 Standardname → route.name"
+    }
+  }
+}

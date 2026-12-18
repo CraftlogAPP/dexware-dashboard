@@ -28,6 +28,7 @@
 //
 // NICHT geprüft wird hier (läuft nicht in PGlite): die Registrierung selbst (Supabase Auth, Bestätigungs-Mail,
 // erlaubte Rücksprung-Adresse), PostgREST und die echten Server.
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';

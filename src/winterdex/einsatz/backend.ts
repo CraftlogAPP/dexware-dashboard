@@ -14,6 +14,9 @@ import type { Ausfuehrung, OperationAction, Property, WeatherSnapshot } from '..
 import { ausfuehrungSpalte, insertMitAusfuehrung } from '../api';
 import type { Gap, LatLng, Route, Run, RunMeta, Track } from '../routes';
 import { tourNotizKurz, type TourEintrag } from '../aussendienst/tour/strassenTour';
+import { deutsch } from '../../i18n/index.ts';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/wd-einsatz.ts';
 
 /** Merkmal „quellen“ im Wetter-Snapshot (M5, wie App vc48 `WETTER_QUELLEN`): Server-Schwelle QUELLEN_STAATLICH_AB = 1. */
 export const WETTER_QUELLEN = 1;
@@ -144,7 +147,7 @@ export function isNetworkError(e: unknown): boolean {
 
 function withTimeout<T>(p: PromiseLike<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error('timeout (Zeitüberschreitung)')), ms);
+    const t = setTimeout(() => reject(new Error($t('wd.einsatz.backend.timeoutZeitueberschreitung'))), ms);
     Promise.resolve(p).then(
       (v) => {
         clearTimeout(t);
@@ -266,7 +269,7 @@ export function supabaseBackend(
       let { error } = await ins();
       // Datenbank noch ohne Touren: Kurzfassung in die Notiz, ohne Liste nochmal (Nachweis nie blockieren) — wie die App
       if (error && 'abschnitte' in full && missingColumn(error)) {
-        const kurz = tourNotizKurz(row.abschnitte ?? []);
+        const kurz = deutsch(() => tourNotizKurz(row.abschnitte ?? []));
         delete full.abschnitte;
         if (kurz) full.notes = [row.notes, kurz].filter(Boolean).join(' ');
         ({ error } = await ins());

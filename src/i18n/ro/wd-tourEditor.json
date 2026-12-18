@@ -1,0 +1,11 @@
+{
+ "wd.tourEditor.strassenNetz.antwortUnbrauchbar": "Răspuns inutilizabil",
+ "wd.tourEditor.strassenNetz.strassennetzNichtErreichbar": "Rețeaua de străzi nu este accesibilă",
+ "wd.tourEditor.tourBau.strasse": "Strada {{w}}",
+ "wd.tourEditor.tourBau.bitteGibDerStrassen": "Dați un nume traseului de străzi.",
+ "wd.tourEditor.tourBau.zeichneMindestensEineStrasse": "Desenați cel puțin o stradă pe hartă.",
+ "wd.tourEditor.tourBau.hoechstensStrassenJeTour": "Cel mult {{TOUR_MAX_ABSCHNITTE}} de străzi per traseu.",
+ "wd.tourEditor.tourBau.strasseIstKuerzerAls": "Strada {{w}} este mai scurtă de {{STRASSE_MIN_M}} m – eliminați-o sau desenați-o din nou.",
+ "wd.tourEditor.tourBau.dieTourIstZu": "Traseul este prea lung pentru o singură linie. Împărțiți-l în două trasee de străzi.",
+ "wd.tourEditor.tourBau.dieStrassenPassenNicht": "Străzile nu se potrivesc cu linia. Reîncărcați pagina și încercați din nou."
+}

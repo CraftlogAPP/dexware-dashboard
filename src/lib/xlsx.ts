@@ -9,6 +9,9 @@
 // als Wanduhrzeit geschrieben; reine Kalendertage ('yyyy-mm-dd') ohne Zeitzone.
 
 /** num = Zahl ohne feste Nachkommastellen (Excel „Standard“, z. B. Messwerte 0,035) */
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
+
 export type XlsxKind = 'text' | 'int' | 'num' | 'dec1' | 'dec2' | 'date' | 'time' | 'datetime';
 export type XlsxValue = string | number | null | undefined;
 
@@ -166,7 +169,7 @@ function autoWidth(col: XlsxColumn, i: number, rows: (XlsxValue | XlsxCell)[][])
 export function sheetNames(names: string[]): string[] {
   const used = new Set<string>();
   return names.map((n, i) => {
-    const base = (n.replace(/[:\\/?*[\]]/g, ' ').replace(/^'+|'+$/g, '').replace(/\s+/g, ' ').trim() || `Blatt ${i + 1}`).slice(0, 31);
+    const base = (n.replace(/[:\\/?*[\]]/g, ' ').replace(/^'+|'+$/g, '').replace(/\s+/g, ' ').trim() || $t('rahmen.lib.xlsx.blatt', { w: i + 1 })).slice(0, 31);
     let name = base;
     for (let k = 2; used.has(name.toLowerCase()); k++) name = `${base.slice(0, 31 - String(k).length - 1)} ${k}`;
     used.add(name.toLowerCase());
@@ -208,7 +211,7 @@ function sheetXml(sh: XlsxSheet, first: boolean, timeZone: string): string {
     (table && sh.columns.length ? `<autoFilter ref="A1:${colName(sh.columns.length - 1)}${Math.max(1, lastRow)}"/>` : '') +
     '<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/>' +
     `<pageSetup paperSize="9" orientation="${landscape ? 'landscape' : 'portrait'}" fitToWidth="1" fitToHeight="0"/>` +
-    '<headerFooter><oddFooter>&amp;L&amp;A&amp;RSeite &amp;P von &amp;N</oddFooter></headerFooter>' +
+    `<headerFooter><oddFooter>&amp;L&amp;A&amp;R${$t('rahmen.lib.xlsx.seiteVon', { tag1: '&amp;P' })} &amp;N</oddFooter></headerFooter>` +
     '</worksheet>'
   );
 }
@@ -240,7 +243,7 @@ const STYLES =
 
 /** Alle Teile der Excel-Datei (Pfad → XML). */
 export function xlsxParts(sheets: XlsxSheet[], opts: XlsxOptions = {}): [string, string][] {
-  if (!sheets.length) throw new Error('Keine Tabelle zum Exportieren.');
+  if (!sheets.length) throw new Error($t('rahmen.lib.xlsx.keineTabelleZumExportieren'));
   const tz = opts.timeZone ?? 'Europe/Berlin';
   const names = sheetNames(sheets.map((s) => s.name));
   const now = (opts.now ?? new Date()).toISOString().replace(/\.\d{3}Z$/, 'Z');

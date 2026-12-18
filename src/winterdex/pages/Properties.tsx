@@ -12,7 +12,7 @@ import { fmtDateTime, todayLocalISO } from '../../lib/format';
 import { ExcelButton } from '../../components/ExcelButton';
 import { ExportNotice } from '../../lib/xlsx';
 import { saveSheets } from '../exportActions';
-import { propertySheets } from '../exportLists';
+import { propertySheets, exportZone } from '../exportLists';
 import { lastOpByProperty } from '../labels';
 import { PropertyDialog } from '../dialogs';
 import { Modal } from '../../components/form';
@@ -25,6 +25,8 @@ import { hatTourSpalte } from '../tour';
 import { erstellePlanHtml } from '../akteDaten';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { openReportWindowAfter } from '../../lib/print';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 interface Data {
   properties: Property[];
@@ -55,10 +57,10 @@ export function Properties() {
   const { data: org } = useOrg();
   /** Objektliste als Excel — frisch geladen, damit gerade Angelegtes dabei ist. */
   async function exportExcel() {
-    if (!org) throw new Error('Betrieb nicht geladen.');
+    if (!org) throw new Error($t('wd.pages.Properties.betriebNichtGeladen'));
     const properties = await fetchProperties(client);
-    if (properties.length === 0) throw new ExportNotice('Noch keine Objekte angelegt.');
-    await saveSheets(`WinterDex_Objekte_${todayLocalISO()}`, 'WinterDex Objektliste', propertySheets(org.org, properties));
+    if (properties.length === 0) throw new ExportNotice($t('wd.pages.Properties.nochKeineObjekteAngelegt'));
+    await saveSheets(`WinterDex_Objekte_${todayLocalISO()}`, $t('wd.pages.Properties.winterdexObjektliste'), propertySheets(org.org, properties), exportZone(org.org));
   }
 
   // Winterdienst-Plan (PDF): was hinterlegt ist, Stand heute — Inhaber und Verwalter (Team-Namen liest der Server nur für sie)
@@ -70,7 +72,7 @@ export function Properties() {
     setPlanFehler(null);
     try {
       const ok = await openReportWindowAfter(() => erstellePlanHtml(client, org.org));
-      if (!ok) setPlanFehler('Der Browser hat das Berichtsfenster blockiert. Bitte Pop-ups für diese Seite erlauben und erneut versuchen.');
+      if (!ok) setPlanFehler($t('wd.pages.Properties.derBrowserHatDas'));
     } catch (e) {
       setPlanFehler(e instanceof Error ? e.message : String(e));
     } finally {
@@ -81,35 +83,35 @@ export function Properties() {
   return (
     <>
       <div className="section-head">
-        <h1 style={{ margin: 0 }}>Objekte</h1>
+        <h1 style={{ margin: 0 }}>{$t('wd.pages.Properties.objekte')}</h1>
         <div className="spacer" />
         {/* Knöpfe zusammen rechts (sonst verteilt section-head sie über die Breite) */}
         <div className="row" style={{ justifyContent: 'flex-end' }}>
           {/* Objektliste für alle Rollen und gratis: die eigenen Daten gehören dem Betrieb */}
           <ExcelButton
-            label="Objektliste"
+            label={$t('wd.pages.Properties.objektliste')}
             onExport={exportExcel}
-            title="Alle Objekte als Excel-Datei — lässt sich unter „Objekte importieren“ wieder einlesen"
+            title={$t('wd.pages.Properties.alleObjekteAlsExcel')}
           />
           {isOwnerOrAdmin(org?.role) && (
             <button
               className="btn ghost"
               disabled={planBusy}
               onClick={() => void planErstellen()}
-              title="Objekte, Räumzeiten, Reihenfolge, Zuständige, Straßen-Touren, Team und Streumittel als PDF — Stand heute"
+              title={$t('wd.pages.Properties.objekteRaeumzeitenReihenfolgeZus')}
             >
-              <FileDown className="i" aria-hidden /> {planBusy ? 'Plan wird erstellt …' : 'Winterdienst-Plan (PDF)'}
+              <FileDown className="i" aria-hidden /> {planBusy ? $t('wd.pages.Properties.planWirdErstellt') : $t('wd.pages.Properties.winterdienstPlanPdf')}
             </button>
           )}
           {tourMoeglich && (
-            <button className="btn ghost" onClick={() => setTour(true)} title="Reihenfolge der Tour festlegen — gilt für das ganze Team">
-              <ArrowDownUp className="i" aria-hidden /> Reihenfolge ändern
+            <button className="btn ghost" onClick={() => setTour(true)} title={$t('wd.pages.Properties.reihenfolgeDerTourFestlegen')}>
+              <ArrowDownUp className="i" aria-hidden />{$t('wd.pages.Properties.reihenfolgeAendern')}
             </button>
           )}
           {owner && (
             <>
-              <Link className="btn ghost" to="import" title="Objekte aus einer Excel- oder CSV-Liste übernehmen">
-                <FileUp className="i" aria-hidden /> Objekte importieren
+              <Link className="btn ghost" to="import" title={$t('wd.pages.Properties.objekteAusEinerExcel')}>
+                <FileUp className="i" aria-hidden />{$t('wd.pages.Properties.objekteImportieren')}
               </Link>
               <button
                 className="btn"
@@ -127,15 +129,15 @@ export function Properties() {
                   })();
                 }}
               >
-                ＋ Objekt anlegen
+                {$t('wd.pages.Properties.objektAnlegen')}
               </button>
             </>
           )}
         </div>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Alle Liegenschaften mit Pflichtzeiten und letztem Einsatz.
-        {!owner && ' Objekte anlegen und ändern kann nur der Inhaber des Betriebs.'}
+        {$t('wd.pages.Properties.alleLiegenschaftenMitPflichtzeit')}
+        {!owner && $t('wd.pages.Properties.objekteAnlegenUndAendern')}
       </p>
       {planFehler && <div className="error-box">{planFehler}</div>}
 
@@ -143,11 +145,10 @@ export function Properties() {
         {({ properties, lastByProp }) =>
           properties.length === 0 ? (
             <div className="card empty">
-              Noch keine Objekte angelegt.
+              {$t('wd.pages.Properties.nochKeineObjekteAngelegt')}
               {owner && (
                 <>
-                  {' '}
-                  Du hast eine Liste in Excel? <Link to="import">Objekte importieren</Link>
+                  {$tj('wd.pages.Properties.duHastEineListe', { w: ' ' })}<Link to="import">{$t('wd.pages.Properties.objekteImportieren2')}</Link>
                 </>
               )}
             </div>
@@ -156,12 +157,12 @@ export function Properties() {
               <table>
                 <thead>
                   <tr>
-                    <th>Objekt</th>
-                    <th>Adresse</th>
-                    <th>Auftraggeber</th>
-                    <th>Pflichtzeiten</th>
-                    <th>Letzter Einsatz</th>
-                    <th className="st">Status</th>
+                    <th>{$t('wd.pages.Properties.objekt')}</th>
+                    <th>{$t('wd.pages.Properties.adresse')}</th>
+                    <th>{$t('wd.pages.Properties.auftraggeber')}</th>
+                    <th>{$t('wd.pages.Properties.pflichtzeiten')}</th>
+                    <th>{$t('wd.pages.Properties.letzterEinsatz')}</th>
+                    <th className="st">{$t('wd.pages.Properties.status')}</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -181,9 +182,9 @@ export function Properties() {
                           {last ? (
                             fmtDateTime(last.started_at)
                           ) : p.active ? (
-                            <span className="badge amber">noch nie</span>
+                            <span className="badge amber">{$t('wd.pages.Properties.nochNie')}</span>
                           ) : (
-                            <span className="muted">noch nie</span>
+                            <span className="muted">{$t('wd.pages.Properties.nochNie')}</span>
                           )}
                         </td>
                         <td>
@@ -192,7 +193,7 @@ export function Properties() {
                         <td>
                           {owner && (
                             <button className="btn ghost small" onClick={() => setEditing(p)}>
-                              Bearbeiten
+                              {$t('wd.pages.Properties.bearbeiten')}
                             </button>
                           )}
                         </td>
@@ -207,18 +208,18 @@ export function Properties() {
       </LoadGuard>
 
       {gate && (
-        <Modal title={gate === 'unklar' ? 'Pro-Status wird geprüft' : 'Mehr Objekte mit Pro'} onClose={() => setGate(false)} dirty={false}>
+        <Modal title={gate === 'unklar' ? $t('wd.pages.Properties.proStatusWirdGeprueft') : $t('wd.pages.Properties.mehrObjekteMitPro')} onClose={() => setGate(false)} dirty={false}>
           {gate === 'unklar' ? (
             <p>{PRO_UNKLAR}</p>
           ) : (
             <p>
-              Im Gratis-Paket sind {FREE_PROPERTIES} aktive Objekte möglich — unbegrenzt viele gibt es mit Pro. {PRO_HOW}{' '}
-              <a href={PRO_MAILTO}>E-Mail schreiben</a>
+              {$tj('wd.pages.Properties.imGratisPaketSind', { FREE_PROPERTIES })}{PRO_HOW}{' '}
+              <a href={PRO_MAILTO}>{$t('wd.pages.Properties.eMailSchreiben')}</a>
             </p>
           )}
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
             <button type="button" className="btn" onClick={() => setGate(false)}>
-              Verstanden
+              {$t('wd.pages.Properties.verstanden')}
             </button>
           </div>
         </Modal>
@@ -253,7 +254,7 @@ export function dutyLabel(d: DutyTimes | null | undefined): string {
   if (!d) return '—';
   const parts: string[] = [];
   if (d.mo_fr) parts.push(`Mo–Fr ${d.mo_fr}`);
-  if (d.sa) parts.push(`Sa ${d.sa}`);
-  if (d.so) parts.push(`So ${d.so}`);
+  if (d.sa) parts.push($t('wd.pages.Properties.sa', { sa: d.sa }));
+  if (d.so) parts.push($t('wd.pages.Properties.so', { so: d.so }));
   return parts.length ? parts.join(' · ') : '—';
 }

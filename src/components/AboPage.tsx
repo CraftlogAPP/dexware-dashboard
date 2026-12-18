@@ -24,6 +24,7 @@ import { KaufDanke, PaddleKasse, type GekauftInfo } from './PaddleKasse';
 import { betriebOhneProKlar, darfKaufen, kasseKonfig, warteAufPro, type KasseKonfig } from '../lib/paddleKasse';
 import { pruefpaketKonfig } from '../lib/pruefpaket';
 import { einzelKasseFuer, einzelKonfig, kuendigenUrl, stufenName } from '../lib/einzelKasse';
+import { dexwareRechtUrl } from '../lib/dexwareRecht';
 import { ladeEinzelServer, ladeEinzelWebKauf } from '../lib/einzelKasseStand';
 import { EinzelKasse, EinzelWebHinweis } from './EinzelKaufweg';
 import { AUSSEN_ABO_APPS, aussenKonfig, ladeAussenStand } from '../lib/aussenPaket';
@@ -32,7 +33,10 @@ import { orgProRpc, orgProStand } from '../lib/proStand';
 import { meldeGratisAenderung } from '../winterdex/gratisLage';
 import { paketInfoText } from '../lib/ganzjahr';
 import { GanzjahrKasse } from './GanzjahrKasse';
+import { dexwareAngeboteSichtbar } from '../winterdex/wetterFaehig';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 /**
  * Pro des BETRIEBS laut Server (org_pro_active: Abo des Inhabers, Team-Stufen, Suite, Kommunal-Lizenz, Freischaltung auf
@@ -133,10 +137,10 @@ export function AboPage({ embedded = false }: { embedded?: boolean } = {}) {
           Seitenüberschrift wie auf allen anderen Seiten (vorher ein kleines h2 — die Abo-Seite fiel aus der Reihe). */}
       {embedded ? (
         <div className="section-head">
-          <h2>Dein Store-Abo</h2>
+          <h2>{$t('rahmen.components.AboPage.deinStoreAbo')}</h2>
         </div>
       ) : (
-        <h1>Abo &amp; Tarif</h1>
+        <h1>{$t('rahmen.components.AboPage.aboTarif')}</h1>
       )}
       {kauf && session?.user.email && (
         <KaufDanke appName={app.name} info={kauf.info} email={session.user.email} status={kauf.status} weiter={`/app/${app.id}`} />
@@ -217,9 +221,9 @@ function AboContent({
   // Angebot aus der registry (WinterDex) oder aus den vorbereiteten Angeboten (webOffers); ohne Kauf-Link ausgegraut.
   const prepared = WEB_OFFERS[app.id];
   const proOffer = app.webCheckout?.pro ?? prepared?.pro;
-  if (proOffer) groups.push({ title: `${app.name} Pro`, lead: app.webCheckoutLead ?? prepared?.lead ?? 'Alle Pro-Funktionen dieser App', offer: proOffer });
+  if (proOffer) groups.push({ title: $t('rahmen.components.AboPage.pro', { name: app.name }), lead: app.webCheckoutLead ?? prepared?.lead ?? $t('rahmen.components.AboPage.alleProFunktionenDieser'), offer: proOffer });
   // Die Suite wird nur in Apps des Suite-Abos angeboten (nicht bei notInSuite/suiteNurBestand).
-  if (app.webCheckout?.suite && inSuite(app)) groups.push({ title: 'Prüf-Paket (Dexware Suite)', lead: suiteLead(), offer: app.webCheckout.suite });
+  if (app.webCheckout?.suite && inSuite(app)) groups.push({ title: $t('rahmen.components.AboPage.pruefPaketDexwareSuite'), lead: suiteLead(), offer: app.webCheckout.suite });
   // Tarif, Text und Suite-Hinweis (Entscheidung in src/lib/aboAnzeige.ts, geprüft in tests/suite-bestand.test.mjs und
   // tests/paddle-kasse.test.mjs). kasseAn: Kasse eingeschaltet und dieses Konto darf dort kaufen (nicht als Teammitglied) —
   // dann nennt der Free-Text den Kauf hier im Browser und der Verwalten-Block bleibt neutral.
@@ -254,11 +258,14 @@ function AboContent({
   const nurPreise = groups.length > 0 && !groups.some((g) => g.offer.link.startsWith('https://'));
   // Paket/Kombi im Browser (GanzjahrKasse) möglich? Dieselbe Bedingung steuert die Kasse unten und den Info-Text
   // („… oder hier im Browser“, 01.12.2026) — sonst nennt der Text nur die Apps.
+  // Ganzjahres-Paket/Kombi nur für Betriebe in DE/AT/CH/LI und in deutscher Oberfläche (ObjektDex gibt es nur auf Deutsch;
+  // winterdex/wetterFaehig.ts wie die App) — sonst weder Info-Text noch Kasse
+  const angebote = dexwareAngeboteSichtbar(orgCtx?.org.land ?? null);
   const paketImBrowser = !!(
-    !kaufFertig && kasse && (kasse.paket || kasse.kombi) && onGekauft && dexId && email && kasseBetriebKlar &&
+    angebote && !kaufFertig && kasse && (kasse.paket || kasse.kombi) && onGekauft && dexId && email && kasseBetriebKlar &&
     darfKaufen({ notOwner, suiteActive, proActive, viaOrg, suiteUnklar: !!suiteUnklarText, dexId, email })
   );
-  const paketInfo = paketInfoText(app.id, { suiteActive, proActive, viaOrg }, undefined, paketImBrowser);
+  const paketInfo = angebote ? paketInfoText(app.id, { suiteActive, proActive, viaOrg }, undefined, paketImBrowser) : null;
 
   return (
     <div className="abo-stack">
@@ -266,11 +273,11 @@ function AboContent({
         <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
           <h3 style={{ margin: 0 }}>{planName}</h3>
           {suiteActive || proActive || viaOrg ? (
-            <span className="badge green">aktiv</span>
+            <span className="badge green">{$t('rahmen.components.AboPage.aktiv')}</span>
           ) : (
-            <span className="badge">kostenlose Version</span>
+            <span className="badge">{$t('rahmen.components.AboPage.kostenloseVersion')}</span>
           )}
-          {current?.sandbox && <span className="badge amber">Sandbox-/Testkauf</span>}
+          {current?.sandbox && <span className="badge amber">{$t('rahmen.components.AboPage.sandboxTestkauf')}</span>}
         </div>
         <p className="muted" style={{ marginBottom: 0 }}>
           {text}
@@ -288,9 +295,7 @@ function AboContent({
 
       {notOwner && groups.length > 0 && !viaOrg && (
         <div className="info-box">
-          Der Tarif gehört zum Betrieb und läuft über das Konto des <b>Inhabers</b>. Als Teammitglied arbeitest du unter
-          seinem Tarif mit — ein eigenes Abo brauchst du nicht (es würde den Betrieb auch nicht freischalten). Diese Seite
-          zeigt nur, ob an <b>deinem eigenen</b> Konto ein Abo hängt.
+          {$t('rahmen.components.AboPage.derTarifGehoertZum')}<b>{$t('rahmen.components.AboPage.inhabers')}</b>{$t('rahmen.components.AboPage.alsTeammitgliedArbeitestDu')}<b>{$t('rahmen.components.AboPage.deinemEigenen')}</b>{$t('rahmen.components.AboPage.kontoEinAboHaengt')}
         </div>
       )}
 
@@ -305,26 +310,25 @@ function AboContent({
           kasseBetriebKlar ? (
             <PaddleKasse
               appName={app.name}
-              lead={groups[0]?.lead ?? 'Alle Pro-Funktionen dieser App'}
+              lead={groups[0]?.lead ?? $t('rahmen.components.AboPage.alleProFunktionenDieser')}
               plaene={proOffer.plans}
               konf={kasse}
               dexId={dexId}
               email={email}
               onGekauft={onGekauft}
+              land={orgCtx?.org.land ?? null}
             />
           ) : orgProState.loading ? null : (
             // Server-Antwort zum Pro des Betriebs unklar: lieber nicht verkaufen (wie beim gestörten Suite-Server)
             <div className="info-box">
-              Ob für deinen Betrieb schon Pro freigeschaltet ist (z. B. auf Rechnung), konnten wir gerade nicht prüfen. Bitte
-              lade die Seite später neu, bevor du ein Abo abschließt.
+              {$t('rahmen.components.AboPage.obFuerDeinenBetrieb')}
             </div>
           )
         ) : einzel && einzelKonf && onGekauft && !kasseBetriebKlar ? (
           orgProState.loading ? null : (
             // Server-Antwort zum Pro des Betriebs unklar: lieber nicht verkaufen (wie oben)
             <div className="info-box">
-              Ob für deinen Betrieb schon Pro freigeschaltet ist (z. B. auf Rechnung), konnten wir gerade nicht prüfen. Bitte
-              lade die Seite später neu, bevor du ein Abo abschließt.
+              {$t('rahmen.components.AboPage.obFuerDeinenBetrieb')}
             </div>
           )
         ) : inSuite(app) ? (
@@ -332,15 +336,15 @@ function AboContent({
           // kein Doppelkauf) + Weg über Google Play/Rechnung
           <>
             {einzel && einzelKonf && onGekauft && (
-              <EinzelKasse app={app} kasse={einzel} konf={einzelKonf} dexId={dexId} email={email} onGekauft={onGekauft} />
+              <EinzelKasse app={app} kasse={einzel} konf={einzelKonf} dexId={dexId} email={email} onGekauft={onGekauft} land={orgCtx?.org.land ?? null} />
             )}
-            <PruefpaketKaufweg app={app} offer={proOffer} dexId={dexId} email={email} onGekauft={onGekauft} />
+            <PruefpaketKaufweg app={app} offer={proOffer} dexId={dexId} email={email} onGekauft={onGekauft} land={orgCtx?.org.land ?? null} />
           </>
         ) : einzel && einzelKonf && onGekauft ? (
           // Einzel-Apps außerhalb der Suite (02.12.2026): Kasse der App + Weg in der App über Google Play
           <>
-            <EinzelKasse app={app} kasse={einzel} konf={einzelKonf} dexId={dexId} email={email} onGekauft={onGekauft} />
-            {aussenApp && <AussenPaketKasse konf={aussenKonf} stand={aussenStand} dexId={dexId} email={email} onGekauft={onGekauft} />}
+            <EinzelKasse app={app} kasse={einzel} konf={einzelKonf} dexId={dexId} email={email} onGekauft={onGekauft} land={orgCtx?.org.land ?? null} />
+            {aussenApp && <AussenPaketKasse konf={aussenKonf} stand={aussenStand} dexId={dexId} email={email} onGekauft={onGekauft} land={orgCtx?.org.land ?? null} />}
             {proOffer && <KaufwegApp app={app} offer={proOffer} />}
           </>
         ) : nurPreise ? (
@@ -352,7 +356,7 @@ function AboContent({
       {/* Ganzjahres-Paket / Kombi im Browser (28.11.2026): gleiche Grundregel wie oben (darfKaufen, Betrieb ohne Pro klar),
           dazu entscheidet die Suite-Funktion paket, was für DIESES Konto passt — sonst nichts (src/lib/ganzjahr.ts). */}
       {paketImBrowser && kasse && onGekauft && dexId && email && (
-          <GanzjahrKasse appId={app.id} appName={app.name} konf={kasse} dexId={dexId} email={email} session={session} onGekauft={onGekauft} />
+          <GanzjahrKasse appId={app.id} appName={app.name} konf={kasse} dexId={dexId} email={email} session={session} onGekauft={onGekauft} land={orgCtx?.org.land ?? null} />
         )}
 
       {current && <EntitlementDetails info={current} />}
@@ -375,87 +379,75 @@ function AboContent({
         <div className="info-box">
           {inSuite(app) ? (
             <>
-              Dein Prüf-Paket (Dexware Suite) wurde in einer <b>anderen Prüf-App</b> abgeschlossen
+              {$t('rahmen.components.AboPage.deinPruefPaketDexware')}<b>{$t('rahmen.components.AboPage.anderenPruefApp')}</b>{$t('rahmen.components.AboPage.abgeschlossen')}
             </>
           ) : (
             <>
-              Dein Suite-Abo wurde in einer <b>anderen Dexware-App</b> abgeschlossen
+              {$t('rahmen.components.AboPage.deinSuiteAboWurde')}<b>{$t('rahmen.components.AboPage.anderenDexwareApp')}</b>{$t('rahmen.components.AboPage.abgeschlossen')}
             </>
           )}
           {info.suiteBackendExpires && (
             <>
-              {' '}
-              und gilt bis <b>{fmtDate(info.suiteBackendExpires)}</b>
+              {$tj('rahmen.components.AboPage.undGiltBis', { w: ' ' })}<b>{fmtDate(info.suiteBackendExpires)}</b>
             </>
           )}
-          . Details &amp; Kündigung findest du bei Google Play (Button unten) — dort steht
-          das Abo unter der App, in der du es gekauft hast.
+          {$t('rahmen.components.AboPage.detailsKuendigungFindestDu')}
         </div>
       )}
 
       {paddleUrl ? (
         <div className="card">
-          <h3 style={{ marginTop: 0 }}>Abo verwalten oder kündigen</h3>
+          <h3 style={{ marginTop: 0 }}>{$t('rahmen.components.AboPage.aboVerwaltenOderKuendigen')}</h3>
           <p className="muted">
-            Dieses Abo hast du <b>im Browser</b> gekauft; Verkäufer ist unser Zahlungspartner <b>Paddle</b>. Kündigen oder
-            die Zahlungsart ändern kannst du über den Link in der Kaufbestätigung (E-Mail von Paddle) oder hier:
+            {$t('rahmen.components.AboPage.diesesAboHastDu')}<b>{$t('rahmen.components.AboPage.imBrowser')}</b>{$t('rahmen.components.AboPage.gekauftVerkaeuferIstUnser')}<b>{$t('rahmen.components.AboPage.paddle')}</b>{$t('rahmen.components.AboPage.kuendigenOderDieZahlungsart')}
           </p>
           <a className="btn" href={paddleUrl} target="_blank" rel="noreferrer">
-            Abo bei Paddle verwalten ↗
+            {$t('rahmen.components.AboPage.aboBeiPaddleVerwalten')}
           </a>
           <p className="muted small" style={{ marginBottom: 0, marginTop: 10 }}>
-            Nach einer Kündigung bleibt der Tarif bis zum Ende des bezahlten Zeitraums aktiv. Widerruf und Erstattung
-            laufen über Paddle (Link in der Kaufbestätigung) nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen
-            von Paddle; Hilfe: support@dexware.app.{' '}
+            {$tj('rahmen.components.AboPage.nachEinerKuendigungBleibt', { w: ' ' })}
             {/* Verbraucher-Apps mit Kündigungsseite (DokuDex, TourDex, CraftDex; § 312k BGB) */}
             {kuendigenUrl(app) && (
               <>
                 <a href={kuendigenUrl(app)} target="_blank" rel="noreferrer">
-                  Verträge hier kündigen
+                  {$t('rahmen.components.AboPage.vertraegeHierKuendigen')}
                 </a>
                 {' · '}
               </>
             )}
-            <a href="https://dexware.app/erstattung.html" target="_blank" rel="noreferrer">Widerruf &amp; Erstattung</a>
+            <a href={dexwareRechtUrl('erstattung')} target="_blank" rel="noreferrer">{$t('rahmen.components.AboPage.widerrufErstattung')}</a>
             {' · '}
-            <a href="https://dexware.app/agb.html" target="_blank" rel="noreferrer">AGB</a>
+            <a href={dexwareRechtUrl('agb')} target="_blank" rel="noreferrer">{$t('rahmen.components.AboPage.agb')}</a>
           </p>
         </div>
       ) : verwalten === 'neutral' ? (
         <VerwaltenNeutral appName={app.name} />
       ) : verwalten === 'paket' ? (
         <div className="card">
-          <h3 style={{ marginTop: 0 }}>Abo verwalten oder kündigen</h3>
+          <h3 style={{ marginTop: 0 }}>{$t('rahmen.components.AboPage.aboVerwaltenOderKuendigen')}</h3>
           <p className="muted">
-            Das Außenanlagen-Paket verwaltest und kündigst du dort, wo du es abgeschlossen hast: <b>im Browser</b> gekauft
-            über unseren Zahlungspartner <b>Paddle</b> (Link in der Kaufbestätigung per E-Mail oder hier), in der SpielDex- oder
-            BaumDex-App gekauft in deinem <b>Google-Play-Konto</b>.
+            {$t('rahmen.components.AboPage.dasAussenanlagenPaketVerwaltest')}<b>{$t('rahmen.components.AboPage.imBrowser')}</b>{$t('rahmen.components.AboPage.gekauftUeberUnserenZahlungspartn')}<b>{$t('rahmen.components.AboPage.paddle')}</b>{$t('rahmen.components.AboPage.linkInDerKaufbestaetigung')}<b>{$t('rahmen.components.AboPage.googlePlayKonto')}</b>.
           </p>
           <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
             <a className="btn" href="https://paddle.net" target="_blank" rel="noreferrer">
-              Abo bei Paddle verwalten ↗
+              {$t('rahmen.components.AboPage.aboBeiPaddleVerwalten')}
             </a>
             <a className="btn ghost" href={PLAY_SUBSCRIPTIONS_URL} target="_blank" rel="noreferrer">
-              Abos bei Google Play öffnen ↗
+              {$t('rahmen.components.AboPage.abosBeiGooglePlay')}
             </a>
           </div>
           <p className="muted small" style={{ marginBottom: 0, marginTop: 10 }}>
-            Nach einer Kündigung bleibt das Paket bis zum Ende des bezahlten Zeitraums aktiv. Widerruf und Erstattung bei einem
-            Kauf im Browser laufen über Paddle nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle; Hilfe:
-            support@dexware.app.{' '}
-            <a href="https://dexware.app/erstattung.html" target="_blank" rel="noreferrer">Widerruf &amp; Erstattung</a>
+            {$tj('rahmen.components.AboPage.nachEinerKuendigungBleibt2', { w: ' ' })}
+            <a href={dexwareRechtUrl('erstattung')} target="_blank" rel="noreferrer">{$t('rahmen.components.AboPage.widerrufErstattung')}</a>
             {' · '}
-            <a href="https://dexware.app/agb.html" target="_blank" rel="noreferrer">AGB</a>
+            <a href={dexwareRechtUrl('agb')} target="_blank" rel="noreferrer">{$t('rahmen.components.AboPage.agb')}</a>
           </p>
         </div>
       ) : (
         <div className="card">
-          <h3 style={{ marginTop: 0 }}>Abo verwalten oder kündigen</h3>
+          <h3 style={{ marginTop: 0 }}>{$t('rahmen.components.AboPage.aboVerwaltenOderKuendigen')}</h3>
           <p className="muted">
-            Abos laufen über <b>Google Play</b> — kündigen, pausieren oder Zahlungsdaten
-            ändern geht daher nicht direkt hier, sondern in deinem Play-Konto: am Handy
-            über <i>Play Store → Profilbild → Zahlungen &amp; Abos → Abos</i> oder direkt im
-            Browser (mit demselben Google-Konto angemeldet):
+            {$t('rahmen.components.AboPage.abosLaufenUeber')}<b>{$t('rahmen.components.AboPage.googlePlay')}</b>{$t('rahmen.components.AboPage.kuendigenPausierenOderZahlungsda')}<i>{$t('rahmen.components.AboPage.playStoreProfilbildZahlungen')}</i>{$t('rahmen.components.AboPage.oderDirektImBrowser')}
           </p>
           <a
             className="btn"
@@ -463,11 +455,10 @@ function AboContent({
             target="_blank"
             rel="noreferrer"
           >
-            Abos bei Google Play öffnen ↗
+            {$t('rahmen.components.AboPage.abosBeiGooglePlay')}
           </a>
           <p className="muted small" style={{ marginBottom: 0, marginTop: 10 }}>
-            Nach einer Kündigung bleibt der Tarif bis zum Ende des bezahlten Zeitraums
-            aktiv und läuft dann automatisch aus.
+            {$t('rahmen.components.AboPage.nachEinerKuendigungBleibt3')}
           </p>
         </div>
       )}
@@ -475,8 +466,7 @@ function AboContent({
       {/* Jahresabo-Dankeschön aus WinterDex (25.11.2026): Einlösen in ObjektDex/SpielDex (BaumDex im eigenen Portal) */}
       {(app.id === 'objektdex' || app.id === 'spieldex') && (
         <p className="muted small" style={{ margin: 0 }}>
-          <Ticket className="i" aria-hidden style={{ width: 15, height: 15, verticalAlign: '-2px' }} /> Du hast einen
-          Dankeschön-Code aus WinterDex (WD-…)? <Link to={`/app/${app.id}/code-einloesen`}>Code einlösen</Link>
+          <Ticket className="i" aria-hidden style={{ width: 15, height: 15, verticalAlign: '-2px' }} />{$t('rahmen.components.AboPage.duHastEinenDankeschoen')}<Link to={`/app/${app.id}/code-einloesen`}>{$t('rahmen.components.AboPage.codeEinloesen')}</Link>
         </p>
       )}
     </div>
@@ -490,10 +480,10 @@ function AboContent({
 export function VerwaltenNeutral({ appName }: { appName: string }) {
   return (
     <p className="muted small" style={{ margin: 0 }}>
-      Ein hier im Browser gekauftes Abo verwaltest und kündigst du später auf dieser Seite, ein Abo aus der{' '}
-      {`${appName}-App`} in deinem{' '}
+      {$tj('rahmen.components.AboPage.einHierImBrowser', { w: ' ' })}
+      {`${appName}-App`}{$tj('rahmen.components.AboPage.inDeinem', { w: ' ' })}
       <a href={PLAY_SUBSCRIPTIONS_URL} target="_blank" rel="noreferrer">
-        Google-Play-Konto ↗
+        {$t('rahmen.components.AboPage.googlePlayKonto2')}
       </a>
       .
     </p>
@@ -504,40 +494,40 @@ function EntitlementDetails({ info }: { info: EntitlementInfo }) {
   return (
     <div className="kpi-grid">
       <div className="kpi">
-        <div className="kpi-label">Abrechnung</div>
+        <div className="kpi-label">{$t('rahmen.components.AboPage.abrechnung')}</div>
         <div className="kpi-value">{periodLabel(info.periodType, info.productId)}</div>
         {/* Stufe in Worten; die Produkt-Kennung nur klein für Rückfragen beim Support */}
         {info.productId && info.store !== 'paddle' && (
           <div className="kpi-sub">
-            {tierLabel(info.productId) || 'Pro · '}
-            <span className="mono" title="Produkt-Kennung (für den Support)">{info.productId}</span>
+            {tierLabel(info.productId) || $t('rahmen.components.AboPage.pro2')}
+            <span className="mono" title={$t('rahmen.components.AboPage.produktKennungFuerDen')}>{info.productId}</span>
           </div>
         )}
       </div>
       <div className="kpi">
         <div className="kpi-label">
-          {info.willRenew ? 'Verlängert sich am' : 'Läuft ab am'}
+          {info.willRenew ? $t('rahmen.components.AboPage.verlaengertSichAm') : $t('rahmen.components.AboPage.laeuftAbAm')}
         </div>
         <div className="kpi-value">
           {info.expiresDate ? fmtDate(info.expiresDate) : 'unbegrenzt'}
         </div>
       </div>
       <div className="kpi">
-        <div className="kpi-label">Status</div>
+        <div className="kpi-label">{$t('rahmen.components.AboPage.status')}</div>
         <div className="kpi-value">
           {info.willRenew ? (
-            <span className="badge green">verlängert sich automatisch</span>
+            <span className="badge green">{$t('rahmen.components.AboPage.verlaengertSichAutomatisch')}</span>
           ) : info.unsubscribed && info.active ? (
-            <span className="badge amber">gekündigt — läuft aus</span>
+            <span className="badge amber">{$t('rahmen.components.AboPage.gekuendigtLaeuftAus')}</span>
           ) : info.active ? (
-            <span className="badge green">aktiv</span>
+            <span className="badge green">{$t('rahmen.components.AboPage.aktiv')}</span>
           ) : (
-            <span className="badge red">abgelaufen</span>
+            <span className="badge red">{$t('rahmen.components.AboPage.abgelaufen')}</span>
           )}
         </div>
       </div>
       <div className="kpi">
-        <div className="kpi-label">Bezogen über</div>
+        <div className="kpi-label">{$t('rahmen.components.AboPage.bezogenUeber')}</div>
         <div className="kpi-value">{storeLabel(info.store)}</div>
       </div>
     </div>
@@ -548,9 +538,9 @@ function EntitlementDetails({ info }: { info: EntitlementInfo }) {
 function tierLabel(productId: string): string {
   // InstallateurDex: *_team3_* / *_team5_* / *_team10_* = bis 3/5/10 Monteure (Inhaber eingerechnet).
   const n = /_team(\d+)_/i.exec(productId);
-  if (n) return `Team ${n[1]} · bis ${n[1]} Monteure · `;
-  if (/teamxl/i.test(productId)) return 'Team XL · bis 100 Mitarbeiter · ';
-  if (/_team_/i.test(productId)) return 'Team · bis 50 Mitarbeiter · ';
+  if (n) return $t('rahmen.components.AboPage.teamBisMonteure', { w: n[1], w2: n[1] });
+  if (/teamxl/i.test(productId)) return $t('rahmen.components.AboPage.teamXlBis100');
+  if (/_team_/i.test(productId)) return $t('rahmen.components.AboPage.teamBis50Mitarbeiter');
   if (/suite/i.test(productId)) return '';
   return '';
 }
@@ -559,15 +549,15 @@ function tierLabel(productId: string): string {
 function storeLabel(store: string | null): string {
   switch (store) {
     case 'play_store':
-      return 'Google Play';
+      return $t('rahmen.components.AboPage.googlePlay');
     case 'app_store':
-      return 'Apple App Store';
+      return $t('rahmen.components.AboPage.appleAppStore');
     case 'promotional':
       return 'Freischaltung/Promo';
     case 'stripe':
-      return 'Web (Stripe)';
+      return $t('rahmen.components.AboPage.webStripe');
     case 'paddle':
-      return 'Web (Paddle)';
+      return $t('rahmen.components.AboPage.webPaddle');
     default:
       return store ?? '—';
   }

@@ -35,6 +35,8 @@ import {
   strassenText,
   type StrassenStand,
 } from './strassen';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 const FahrtKarte = lazy(() => import('./FahrtKarte'));
 
@@ -198,7 +200,7 @@ function Ansicht(props: FahrtAnsichtProps) {
         setAnsicht(ansicht === 'karte' ? 'skizze' : 'karte');
       }}
     >
-      {ansicht === 'karte' ? 'Als Skizze (wie im PDF)' : kachelFehler ? 'Karte erneut laden' : 'Als Karte'}
+      {ansicht === 'karte' ? $t('wd.FahrtAnsicht.alsSkizzeWieIm') : kachelFehler ? $t('wd.FahrtAnsicht.karteErneutLaden') : $t('wd.FahrtAnsicht.alsKarte')}
     </button>
   );
 
@@ -206,7 +208,7 @@ function Ansicht(props: FahrtAnsichtProps) {
     <div className="fk">
       {ansicht === 'karte' ? (
         <figure className="fk-figur" ref={kartenBox}>
-          <Suspense fallback={<div className="fk-map fk-wartet" aria-busy="true" aria-label="Karte wird geladen" />}>
+          <Suspense fallback={<div className="fk-map fk-wartet" aria-busy="true" aria-label={$t('wd.FahrtAnsicht.karteWirdGeladen')} />}>
             <FahrtKarte
               F={F}
               plan={d.plan}
@@ -227,34 +229,34 @@ function Ansicht(props: FahrtAnsichtProps) {
           <figcaption className="route-legend small muted">
             {d.plan.length >= 2 && (
               <span>
-                <i style={{ background: c.planMap, opacity: 0.6 }} /> Straßen der Tour
+                <i style={{ background: c.planMap, opacity: 0.6 }} />{$t('wd.FahrtAnsicht.strassenDerTour')}
               </span>
             )}
             {F.n >= 2 && (
               <span>
-                <i style={{ background: c.track }} /> gefahren (GPS)
+                <i style={{ background: c.track }} />{$t('wd.FahrtAnsicht.gefahrenGps')}
               </span>
             )}
             {d.missed.length > 0 && (
               <span>
-                <i className="fk-leg-strich" style={{ color: c.missed }} /> nicht befahren
+                <i className="fk-leg-strich" style={{ color: c.missed }} />{$t('wd.FahrtAnsicht.nichtBefahren')}
               </span>
             )}
             {F.unterbrechungen.length > 0 && (
               <span>
-                <i className="fk-leg-punkte" /> Unterbrechung
-                {d.wege.some(Boolean) ? ' (entlang der Vorlage: wahrscheinlicher Weg, ergänzt, nicht gemessen)' : ''}
+                <i className="fk-leg-punkte" />{$t('wd.FahrtAnsicht.unterbrechung')}
+                {d.wege.some(Boolean) ? $t('wd.FahrtAnsicht.entlangDerVorlageWahrscheinliche') : ''}
               </span>
             )}
-            {d.marken.length > 0 && <span>● 09:45 = Uhrzeit dort</span>}
-            <span>● Start grün · Ende dunkel</span>
+            {d.marken.length > 0 && <span>{$t('wd.FahrtAnsicht.t0945UhrzeitDort')}</span>}
+            <span>{$t('wd.FahrtAnsicht.startGruenEndeDunkel')}</span>
             {umschalten}
           </figcaption>
         </figure>
       ) : (
         <>
           {kachelFehler && (
-            <p className="small muted fk-hinweis">Die Karte ließ sich gerade nicht laden (kein Internet?) — hier die Skizze wie im PDF.</p>
+            <p className="small muted fk-hinweis">{$t('wd.FahrtAnsicht.dieKarteLiessSich')}</p>
           )}
           <RouteSketch plan={plan} track={track} missed={missed} label={label} marks={d.marken} mapLink={false} extra={umschalten} />
         </>
@@ -263,7 +265,7 @@ function Ansicht(props: FahrtAnsichtProps) {
       {zeitAn && ansicht === 'karte' && (
         <div className="fk-regler">
           <label htmlFor={reglerId} className="small muted">
-            Wann war das Fahrzeug wo? Regler ziehen oder die grüne Linie antippen.
+            {$t('wd.FahrtAnsicht.wannWarDasFahrzeug')}
           </label>
           <input
             id={reglerId}
@@ -274,7 +276,7 @@ function Ansicht(props: FahrtAnsichtProps) {
             value={t == null ? 0 : Math.round((t - lo) / 1000)}
             onChange={(e) => setT(clamp(lo + Number(e.target.value) * 1000))}
             onKeyDown={onKey}
-            aria-valuetext={info ? `${info.titel}${info.zusatz ? `. ${info.zusatz}` : ''}` : `${fmtUhr(lo, tz)} Uhr, Start`}
+            aria-valuetext={info ? `${info.titel}${info.zusatz ? `. ${info.zusatz}` : ''}` : $t('wd.FahrtAnsicht.uhrStart', { fmtUhr: fmtUhr(lo, tz) })}
           />
           <div className="fk-skala small muted" aria-hidden="true">
             <span>{fmtUhr(lo, tz)}</span>
@@ -287,7 +289,7 @@ function Ansicht(props: FahrtAnsichtProps) {
                 {info.zusatz && <span className="muted"> · {info.zusatz}</span>}
               </>
             ) : (
-              <span className="muted">Der blaue Punkt zeigt dann Uhrzeit und Kilometer an dieser Stelle.</span>
+              <span className="muted">{$t('wd.FahrtAnsicht.derBlauePunktZeigt')}</span>
             )}
           </div>
         </div>
@@ -304,16 +306,16 @@ function Ansicht(props: FahrtAnsichtProps) {
         </p>
       )}
       {strTab && (
-        <section className="fk-strassen" aria-label="Straßenverlauf">
-          <h2 className="fk-strassen-titel">Straßenverlauf — wann auf welcher Straße</h2>
+        <section className="fk-strassen" aria-label={$t('wd.FahrtAnsicht.strassenverlauf')}>
+          <h2 className="fk-strassen-titel">{$t('wd.FahrtAnsicht.strassenverlaufWannAufWelcher')}</h2>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Uhrzeit</th>
-                  <th>Straße</th>
-                  <th>Ort</th>
-                  <th className="fk-r">Strecke</th>
+                  <th>{$t('wd.FahrtAnsicht.uhrzeit')}</th>
+                  <th>{$t('wd.FahrtAnsicht.strasse')}</th>
+                  <th>{$t('wd.FahrtAnsicht.ort')}</th>
+                  <th className="fk-r">{$t('wd.FahrtAnsicht.strecke')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -325,7 +327,7 @@ function Ansicht(props: FahrtAnsichtProps) {
                     <tr key={i}>
                       <td>
                         {ansicht === 'karte' ? (
-                          <button type="button" className="fk-zeit-btn" onClick={() => zeigeZeit(clamp(z.von))} title="Auf der Karte zeigen">
+                          <button type="button" className="fk-zeit-btn" onClick={() => zeigeZeit(clamp(z.von))} title={$t('wd.FahrtAnsicht.aufDerKarteZeigen')}>
                             {zeitText}
                           </button>
                         ) : (
@@ -345,7 +347,7 @@ function Ansicht(props: FahrtAnsichtProps) {
                 <tfoot>
                   <tr className="fk-summe">
                     <td colSpan={3}>
-                      zusammen{strTab.gesamtM != null && <span className="muted"> (gefahren laut GPS: {fmtStrecke(strTab.gesamtM)})</span>}
+                      {$t('wd.FahrtAnsicht.zusammen')}{strTab.gesamtM != null && <span className="muted">{$tj('wd.FahrtAnsicht.gefahrenLautGps', { fmtStrecke: fmtStrecke(strTab.gesamtM) })}</span>}
                     </td>
                     <td className="fk-r">{fmtStrecke(strTab.summeM)}</td>
                   </tr>
@@ -354,11 +356,11 @@ function Ansicht(props: FahrtAnsichtProps) {
             </table>
           </div>
           <p className="small muted fk-strassen-quelle">
-            Straßennamen:{' '}
+            {$tj('wd.FahrtAnsicht.strassennamen', { w: ' ' })}
             <a href={STRASSEN_QUELLE_URL} target="_blank" rel="noreferrer">
               {STRASSEN_QUELLE}
             </a>{' '}
-            — {strassenMethode(strTab.quelle)}, nicht Teil des Prüfcodes.{strassenMeterHinweis(strTab) ? ` ${strassenMeterHinweis(strTab)}` : ''}
+            {$tj('wd.FahrtAnsicht.nichtTeilDesPruefcodes', { strassenMethode: strassenMethode(strTab.quelle) })}{strassenMeterHinweis(strTab) ? ` ${strassenMeterHinweis(strTab)}` : ''}
           </p>
         </section>
       )}
@@ -366,17 +368,17 @@ function Ansicht(props: FahrtAnsichtProps) {
       {zeitAn && d.zeilen.length > 0 && (
         <details className="fk-zeitleiste">
           <summary>
-            Zeitleiste: alle {d.schritt} Min. mit Kilometerstand
-            <span className="small muted">Uhrzeit · km seit Start · was in der Zeit passiert ist</span>
+            {$tj('wd.FahrtAnsicht.zeitleisteAlleMinMit', { schritt: d.schritt })}
+            <span className="small muted">{$t('wd.FahrtAnsicht.uhrzeitKmSeitStart')}</span>
           </summary>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Uhrzeit</th>
-                  <th>km seit Start</th>
-                  {strTab && <th>Straße</th>}
-                  <th>Abschnitt</th>
+                  <th>{$t('wd.FahrtAnsicht.uhrzeit')}</th>
+                  <th>{$t('wd.FahrtAnsicht.kmSeitStart')}</th>
+                  {strTab && <th>{$t('wd.FahrtAnsicht.strasse')}</th>}
+                  <th>{$t('wd.FahrtAnsicht.abschnitt')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -387,7 +389,7 @@ function Ansicht(props: FahrtAnsichtProps) {
                     <tr key={i} className={`fk-z-${z.art}`}>
                       <td>
                         {ansicht === 'karte' ? (
-                          <button type="button" className="fk-zeit-btn" onClick={() => zeigeZeit(z.t)} title="Auf der Karte zeigen">
+                          <button type="button" className="fk-zeit-btn" onClick={() => zeigeZeit(z.t)} title={$t('wd.FahrtAnsicht.aufDerKarteZeigen')}>
                             {zeitText}
                           </button>
                         ) : (

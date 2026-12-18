@@ -7,11 +7,14 @@
 // tests/wetter-dashboard.test.mjs [10]).
 
 /** heute_nacht (Vertrag v1) — Österreich, Stand 25.11.2026 22:27 Ortszeit, karte_live false wie in der Probe */
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
+
 export const HN_PROBE: unknown = {
  "v": 1,
  "lage": {
-  "satz": "Achtung: gefrierender Regen seit ca. 21:30. Amtlich: Gelbe Glatteiswarnung bis Do 09:00 (GeoSphere Austria).",
-  "betroffen_orte": "3 von 3"
+  get "satz"() { return $t('wd.wetterDemo.achtungGefrierenderRegenSeit'); },
+  get "betroffen_orte"() { return $t('wd.wetterDemo.t3Von3'); }
  },
  "gebiet": {
   "name": "Musterhausen",
@@ -53,25 +56,25 @@ export const HN_PROBE: unknown = {
    "bis": "2026-11-26T13:00:00+00:00",
    "typ": 3,
    "von": "2026-11-25T23:00:00+00:00",
-   "text": "Gelbe Schneewarnung von Do, 26.11.2026 00:00 bis Do, 26.11.2026 14:00",
+   get "text"() { return $t('wd.wetterDemo.gelbeSchneewarnungVonDo'); },
    "stufe": 1,
-   "gemeinde": "Musterhausen"
+   get "gemeinde"() { return $t('wd.wetterDemo.musterhausen'); }
   },
   {
    "bis": "2026-11-26T23:00:00+00:00",
    "typ": 3,
    "von": "2026-11-25T23:00:00+00:00",
-   "text": "Gelbe Schneewarnung von Do, 26.11.2026 00:00 bis Fr, 27.11.2026 00:00",
+   get "text"() { return $t('wd.wetterDemo.gelbeSchneewarnungVonDo2'); },
    "stufe": 1,
-   "gemeinde": "Beispielstadt"
+   get "gemeinde"() { return $t('wd.wetterDemo.beispielstadt'); }
   },
   {
    "bis": "2026-11-26T08:00:00+00:00",
    "typ": 4,
    "von": "2026-11-25T23:00:00+00:00",
-   "text": "Gelbe Glatteiswarnung von Do, 26.11.2026 00:00 bis Do, 26.11.2026 09:00",
+   get "text"() { return $t('wd.wetterDemo.gelbeGlatteiswarnungVonDo'); },
    "stufe": 1,
-   "gemeinde": "Musterhausen"
+   get "gemeinde"() { return $t('wd.wetterDemo.musterhausen'); }
   }
  ],
  "stunden": [
@@ -354,8 +357,8 @@ export const HN_PROBE: unknown = {
 export const HN_PROBE_DE: unknown = {
  "v": 1,
  "lage": {
-  "satz": "Kein Niederschlag, Tiefstwert ca. −4 °C gegen 22:00 – Reif möglich.",
-  "betroffen_orte": "1 von 1"
+  get "satz"() { return $t('wd.wetterDemo.keinNiederschlagTiefstwertCa'); },
+  get "betroffen_orte"() { return $t('wd.wetterDemo.t1Von1'); }
  },
  "gebiet": {
   "name": null,
@@ -592,8 +595,8 @@ export const BELEGE_PROBE: unknown[] = [
   "operation_id": "e0000000-0000-4000-8000-000000000001",
   "run_id": null,
   "stufe": "verlauf",
-  "satz": "Schneefall ca. 01:15–05:30 (Neuschnee grob 3–5 cm, geschätzt), danach trocken · Einsatz ab 05:50",
-  "kurz": "Schneefall endete ca. 05:30 · Einsatz ab 05:50",
+  get "satz"() { return $t('wd.wetterDemo.schneefallCa0115'); },
+  get "kurz"() { return $t('wd.wetterDemo.schneefallEndeteCa05'); },
   "fakten": {
    "v": 1,
    "regel": "wv1",
@@ -612,7 +615,7 @@ export const BELEGE_PROBE: unknown[] = [
     {
      "z": "z4707_1029",
      "land": "AT",
-     "gemeinde": "Graz",
+     get "gemeinde"() { return $t('wd.wetterDemo.graz'); },
      "abdeckung": 100,
      "analyse": true,
      "stunden": "analyse"
@@ -768,16 +771,16 @@ export const BELEGE_PROBE: unknown[] = [
      "beginn": 1795647600,
      "ende": 1795680000,
      "wortlaut": true,
-     "text": "Gelbe Glatteiswarnung von Do, 26.11.2026 00:00 bis Do, 26.11.2026 09:00",
-     "gemeinde": "Graz",
+     get "text"() { return $t('wd.wetterDemo.gelbeGlatteiswarnungVonDo'); },
+     get "gemeinde"() { return $t('wd.wetterDemo.graz'); },
      "gespeichert_at": 1795646520,
-     "satz": "Amtliche Warnung (GeoSphere Austria): Gelbe Glatteiswarnung von Do, 26.11.2026 00:00 bis Do, 26.11.2026 09:00 – Graz (in WinterDex gespeichert am 25.11. um 23:42)"
+     get "satz"() { return $t('wd.wetterDemo.amtlicheWarnungGeosphereAustria'); }
     }
    ],
    "amtlich_gespeichert": true,
    "pflicht_ab": null,
    "vermerk": null,
-   "fusszeile": "Wetterangaben sind Analyse- und Modellwerte für den Objektstandort und können örtlich abweichen (Schauer, Höhenlage, Beschattung). § 93 StVO legt keine feste Wartezeit nach Ende des Schneefalls fest; maßgeblich sind die Umstände des Einzelfalls. WinterDex gibt Zeiten wieder und bewertet nicht, ob Pflichten erfüllt wurden. Datensatz und Zeitraum sind angegeben, damit die Werte unabhängig geprüft werden können."
+   get "fusszeile"() { return $t('wd.wetterDemo.wetterangabenSindAnalyseUnd'); }
   },
   "quellen": [
    {
@@ -789,7 +792,7 @@ export const BELEGE_PROBE: unknown[] = [
      1795676400
     ],
     "lizenz": "CC BY 4.0",
-    "text": "Wetterdaten: GeoSphere Austria – data.hub.geosphere.at, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Kurzfrist-Analyse (15 Min.) im 1-km-Raster; nach Daten von GeoSphere Austria, von WinterDex ausgewertet und zusammengefasst, Zeiten auf 15 Min. gerundet, Schneemengen geschätzt."
+    get "text"() { return $t('wd.wetterDemo.wetterdatenGeosphereAustriaData'); }
    }
   ],
   "entry_hash": "3732045512bf3433bbf13425032e80f47c22ea92a68559fa342e9e76968a90fc",
@@ -803,8 +806,8 @@ export const BELEGE_PROBE: unknown[] = [
   "operation_id": "e0000000-0000-4000-8000-000000000002",
   "run_id": null,
   "stufe": "verlauf",
-  "satz": "Schneefall ca. 01:15–05:30 (Neuschnee grob 3–5 cm, geschätzt), danach trocken · Einsatz ab 05:50 · Räumzeit laut Objekt ab 07:00",
-  "kurz": "Schneefall endete ca. 05:30 · Einsatz ab 05:50",
+  get "satz"() { return $t('wd.wetterDemo.schneefallCa01152'); },
+  get "kurz"() { return $t('wd.wetterDemo.schneefallEndeteCa05'); },
   "fakten": {
    "v": 1,
    "regel": "wv1",
@@ -823,7 +826,7 @@ export const BELEGE_PROBE: unknown[] = [
     {
      "z": "z4707_1029",
      "land": "AT",
-     "gemeinde": "Graz",
+     get "gemeinde"() { return $t('wd.wetterDemo.graz'); },
      "abdeckung": 100,
      "analyse": true,
      "stunden": "analyse"
@@ -973,7 +976,7 @@ export const BELEGE_PROBE: unknown[] = [
    "amtlich_gespeichert": true,
    "pflicht_ab": "07:00",
    "vermerk": null,
-   "fusszeile": "Wetterangaben sind Analyse- und Modellwerte für den Objektstandort und können örtlich abweichen (Schauer, Höhenlage, Beschattung). § 93 StVO legt keine feste Wartezeit nach Ende des Schneefalls fest; maßgeblich sind die Umstände des Einzelfalls. WinterDex gibt Zeiten wieder und bewertet nicht, ob Pflichten erfüllt wurden. Datensatz und Zeitraum sind angegeben, damit die Werte unabhängig geprüft werden können."
+   get "fusszeile"() { return $t('wd.wetterDemo.wetterangabenSindAnalyseUnd'); }
   },
   "quellen": [
    {
@@ -985,7 +988,7 @@ export const BELEGE_PROBE: unknown[] = [
      1795676400
     ],
     "lizenz": "CC BY 4.0",
-    "text": "Wetterdaten: GeoSphere Austria – data.hub.geosphere.at, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Kurzfrist-Analyse (15 Min.) im 1-km-Raster; nach Daten von GeoSphere Austria, von WinterDex ausgewertet und zusammengefasst, Zeiten auf 15 Min. gerundet, Schneemengen geschätzt."
+    get "text"() { return $t('wd.wetterDemo.wetterdatenGeosphereAustriaData'); }
    }
   ],
   "entry_hash": "ed3e062745371a1c9474658122afedd7a29ba7fece6513b85b5a2eab41fac49d",
@@ -999,8 +1002,8 @@ export const BELEGE_PROBE: unknown[] = [
   "operation_id": "e0000000-0000-4000-8000-000000000003",
   "run_id": null,
   "stufe": "verlauf",
-  "satz": "Gefrierender Regen laut Analyse ca. 04:00–05:15, danach trocken · Einsatz ab 05:20",
-  "kurz": "Gefrierender Regen endete ca. 05:15 · Einsatz ab 05:20",
+  get "satz"() { return $t('wd.wetterDemo.gefrierenderRegenLautAnalyse'); },
+  get "kurz"() { return $t('wd.wetterDemo.gefrierenderRegenEndeteCa'); },
   "fakten": {
    "v": 1,
    "regel": "wv1",
@@ -1019,7 +1022,7 @@ export const BELEGE_PROBE: unknown[] = [
     {
      "z": "z4707_1029",
      "land": "AT",
-     "gemeinde": "Graz",
+     get "gemeinde"() { return $t('wd.wetterDemo.graz'); },
      "abdeckung": 100,
      "analyse": true,
      "stunden": "analyse"
@@ -1166,7 +1169,7 @@ export const BELEGE_PROBE: unknown[] = [
    "amtlich_gespeichert": true,
    "pflicht_ab": null,
    "vermerk": null,
-   "fusszeile": "Wetterangaben sind Analyse- und Modellwerte für den Objektstandort und können örtlich abweichen (Schauer, Höhenlage, Beschattung). § 93 StVO legt keine feste Wartezeit nach Ende des Schneefalls fest; maßgeblich sind die Umstände des Einzelfalls. WinterDex gibt Zeiten wieder und bewertet nicht, ob Pflichten erfüllt wurden. Datensatz und Zeitraum sind angegeben, damit die Werte unabhängig geprüft werden können."
+   get "fusszeile"() { return $t('wd.wetterDemo.wetterangabenSindAnalyseUnd'); }
   },
   "quellen": [
    {
@@ -1178,7 +1181,7 @@ export const BELEGE_PROBE: unknown[] = [
      1795674600
     ],
     "lizenz": "CC BY 4.0",
-    "text": "Wetterdaten: GeoSphere Austria – data.hub.geosphere.at, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Kurzfrist-Analyse (15 Min.) im 1-km-Raster; nach Daten von GeoSphere Austria, von WinterDex ausgewertet und zusammengefasst, Zeiten auf 15 Min. gerundet, Schneemengen geschätzt."
+    get "text"() { return $t('wd.wetterDemo.wetterdatenGeosphereAustriaData'); }
    }
   ],
   "entry_hash": "aa66f06ce8a250b6f11f8c4b0704dba13a5f8343ace059b2dd9f10313c8a4a8a",
@@ -1192,8 +1195,8 @@ export const BELEGE_PROBE: unknown[] = [
   "operation_id": "e0000000-0000-4000-8000-000000000004",
   "run_id": null,
   "stufe": "nachtrag",
-  "satz": "Kein Niederschlag (unter 0,1 mm je Stunde) zwischen 18:00 und 07:00 laut Stundenwerten (Modell) · Tiefstwert ca. 1 °C (Luft, 2 m) · Einsatz ab 06:10",
-  "kurz": "Kein Niederschlag laut Stundenwerten seit 18:00 · Einsatz ab 06:10",
+  get "satz"() { return $t('wd.wetterDemo.keinNiederschlagUnter0'); },
+  get "kurz"() { return $t('wd.wetterDemo.keinNiederschlagLautStundenwerte'); },
   "fakten": {
    "v": 1,
    "regel": "wv1",
@@ -1347,17 +1350,17 @@ export const BELEGE_PROBE: unknown[] = [
    "amtlich": [],
    "amtlich_gespeichert": false,
    "pflicht_ab": null,
-   "vermerk": "Aus Stundenwerten nachträglich ermittelt am 26.11.2026 (zum Einsatzzeitpunkt nicht gespeichert). Amtliche Warnungen für diesen Standort nicht angebunden.",
-   "fusszeile": "Wetterangaben sind Analyse- bzw. Modellwerte für den Standort und können örtlich abweichen. Zeiten und Fristen ergeben sich aus den örtlichen Vorschriften; maßgeblich sind die Umstände des Einzelfalls. WinterDex gibt Zeiten wieder und bewertet nicht, ob Pflichten erfüllt wurden."
+   get "vermerk"() { return $t('wd.wetterDemo.ausStundenwertenNachtraeglichErm'); },
+   get "fusszeile"() { return $t('wd.wetterDemo.wetterangabenSindAnalyseBzw'); }
   },
   "quellen": [
    {
     "code": "open-meteo",
-    "datensatz": "open-meteo forecast (stündlich)",
+    get "datensatz"() { return $t('wd.wetterDemo.openMeteoForecastStuendlich'); },
     "abfrage": "u",
     "abgerufen_at": 0,
     "lizenz": "CC BY 4.0",
-    "text": "Wetterdaten: Open-Meteo.com (CC BY 4.0), Modellwerte."
+    get "text"() { return $t('wd.wetterDemo.wetterdatenOpenMeteoCom'); }
    }
   ],
   "entry_hash": "75b3307981092db99df7d5fc150d78d0ab682b8534500f91da2889c42c1ab20d",
@@ -1371,8 +1374,8 @@ export const BELEGE_PROBE: unknown[] = [
   "operation_id": null,
   "run_id": "f0000000-0000-4000-8000-000000000001",
   "stufe": "verlauf",
-  "satz": "Schneefall endete im Streckengebiet ca. 05:15–05:45 (Neuschnee grob 3–5 cm, geschätzt), danach trocken · Fahrt 05:50–06:40",
-  "kurz": "Schneefall endete im Streckengebiet ca. 05:15–05:45 · Fahrt ab 05:50",
+  get "satz"() { return $t('wd.wetterDemo.schneefallEndeteImStreckengebiet'); },
+  get "kurz"() { return $t('wd.wetterDemo.schneefallEndeteImStreckengebiet2'); },
   "fakten": {
    "v": 1,
    "regel": "wv1",
@@ -1391,7 +1394,7 @@ export const BELEGE_PROBE: unknown[] = [
     {
      "z": "z4707_1029",
      "land": "AT",
-     "gemeinde": "Graz",
+     get "gemeinde"() { return $t('wd.wetterDemo.graz'); },
      "abdeckung": 100,
      "analyse": true,
      "stunden": "analyse"
@@ -1399,7 +1402,7 @@ export const BELEGE_PROBE: unknown[] = [
     {
      "z": "z4709_1031",
      "land": "AT",
-     "gemeinde": "Graz",
+     get "gemeinde"() { return $t('wd.wetterDemo.graz'); },
      "abdeckung": 100,
      "analyse": true,
      "stunden": "analyse"
@@ -1570,7 +1573,7 @@ export const BELEGE_PROBE: unknown[] = [
    "amtlich_gespeichert": true,
    "pflicht_ab": null,
    "vermerk": null,
-   "fusszeile": "Wetterangaben sind Analyse- und Modellwerte für den Objektstandort und können örtlich abweichen (Schauer, Höhenlage, Beschattung). § 93 StVO legt keine feste Wartezeit nach Ende des Schneefalls fest; maßgeblich sind die Umstände des Einzelfalls. WinterDex gibt Zeiten wieder und bewertet nicht, ob Pflichten erfüllt wurden. Datensatz und Zeitraum sind angegeben, damit die Werte unabhängig geprüft werden können."
+   get "fusszeile"() { return $t('wd.wetterDemo.wetterangabenSindAnalyseUnd'); }
   },
   "quellen": [
    {
@@ -1582,7 +1585,7 @@ export const BELEGE_PROBE: unknown[] = [
      1795679100
     ],
     "lizenz": "CC BY 4.0",
-    "text": "Wetterdaten: GeoSphere Austria – data.hub.geosphere.at, Lizenz CC BY 4.0 (creativecommons.org/licenses/by/4.0). Kurzfrist-Analyse (15 Min.) im 1-km-Raster; nach Daten von GeoSphere Austria, von WinterDex ausgewertet und zusammengefasst, Zeiten auf 15 Min. gerundet, Schneemengen geschätzt."
+    get "text"() { return $t('wd.wetterDemo.wetterdatenGeosphereAustriaData'); }
    }
   ],
   "entry_hash": "c48667062f87c4314df0b91bd8c9b47c889ba4766530fa5b035561fb1227348c",
@@ -1607,7 +1610,7 @@ export const HN_PROBE_FROST: unknown = {
   "quellen": [
     "geosphere"
   ],
-  "quelle_text": "Datenquelle: GeoSphere Austria",
+  get "quelle_text"() { return $t('wd.wetterDemo.datenquelleGeosphereAustria'); },
   "gebiet": {
     "name": "Musterhausen",
     "zellen": 1,
@@ -1835,13 +1838,13 @@ export const HN_PROBE_FROST: unknown = {
   ],
   "ampel_gesamt": 1,
   "lage": {
-    "satz": "Kein Niederschlag, Tiefstwert ca. −12 °C gegen 05:00 – Reif möglich.",
-    "betroffen_orte": "4 von 4"
+    get "satz"() { return $t('wd.wetterDemo.keinNiederschlagTiefstwertCa2'); },
+    get "betroffen_orte"() { return $t('wd.wetterDemo.t4Von4'); }
   },
   "morgen": {
     "zeit": "02:45",
     "erwartet": "ja",
-    "grund": "Frost bei hoher Luftfeuchte – Reifglätte möglich",
+    get "grund"() { return $t('wd.wetterDemo.frostBeiHoherLuftfeuchte'); },
     "gesendet_at": null,
     "geprueft_at": null,
     "pro": true
@@ -1883,88 +1886,88 @@ export const HN_PROBE_FROST: unknown = {
   "ereignisse": [],
   "glaette": {
     "g": "m",
-    "titel": "Reif, Luft feucht",
+    get "titel"() { return $t('wd.wetterDemo.reifLuftFeucht'); },
     "umfang": "stellenweise",
-    "satz": "Ab ca. 23:00 – glatt vor allem auf Brücken, Gehwegen und freien Flächen.",
+    get "satz"() { return $t('wd.wetterDemo.abCa2300'); },
     "phasen": [
       {
         "von": "2026-12-01T18:00:00Z",
         "bis": "2026-12-01T19:00:00Z",
         "g": "f",
-        "titel": "Frost ohne Niederschlag",
+        get "titel"() { return $t('wd.wetterDemo.frostOhneNiederschlag'); },
         "umfang": "stellenweise",
-        "werte": "ca. −5 °C · Luft trocken (Taupunkt-Abstand ca. 4 K) · klar · windstill"
+        get "werte"() { return $t('wd.wetterDemo.ca5CLuft'); }
       },
       {
         "von": "2026-12-01T19:00:00Z",
         "bis": "2026-12-01T22:00:00Z",
         "g": "k",
-        "titel": "Reif bei klarer Nacht",
+        get "titel"() { return $t('wd.wetterDemo.reifBeiKlarerNacht'); },
         "umfang": "stellenweise",
-        "werte": "−9 bis −6 °C · Luft feucht (Taupunkt-Abstand ca. 2 K) · klar · windstill"
+        get "werte"() { return $t('wd.wetterDemo.t9Bis6C'); }
       },
       {
         "von": "2026-12-01T22:00:00Z",
         "bis": "2026-12-02T06:00:00Z",
         "g": "m",
-        "titel": "Reif, Luft feucht",
+        get "titel"() { return $t('wd.wetterDemo.reifLuftFeucht'); },
         "umfang": "stellenweise",
-        "werte": "−12 bis −9 °C · Luft sehr feucht (Taupunkt-Abstand unter 1 K) · klar · windstill"
+        get "werte"() { return $t('wd.wetterDemo.t12Bis9C'); }
       }
     ],
-    "streu": "Unter etwa −8 bis −10 °C taut Streusalz kaum noch, Sole schon ab ca. −6 °C nicht mehr. Splitt oder Sand tauen nicht, machen aber griffiger.",
-    "grenze": "Gerechnet mit der Lufttemperatur in 2 m Höhe – die Fahrbahn kann kälter oder wärmer sein.",
+    get "streu"() { return $t('wd.wetterDemo.unterEtwa8Bis'); },
+    get "grenze"() { return $t('wd.wetterDemo.gerechnetMitDerLufttemperatur'); },
     "umfang_text": {
-      "stellenweise": "an einzelnen Stellen wie Brücken, Schatten und Senken",
-      "verbreitet": "auf allen ungestreuten Flächen"
+      get "stellenweise"() { return $t('wd.wetterDemo.anEinzelnenStellenWie'); },
+      get "verbreitet"() { return $t('wd.wetterDemo.aufAllenUngestreutenFlaechen'); }
     },
     "arten": {
       "b": {
-        "titel": "Plusgrade",
+        get "titel"() { return $t('wd.wetterDemo.plusgrade'); },
         "umfang": null
       },
       "c": {
-        "titel": "Regen bei Plusgraden",
+        get "titel"() { return $t('wd.wetterDemo.regenBeiPlusgraden'); },
         "umfang": null
       },
       "f": {
-        "titel": "Frost ohne Niederschlag",
+        get "titel"() { return $t('wd.wetterDemo.frostOhneNiederschlag'); },
         "umfang": "stellenweise"
       },
       "k": {
-        "titel": "Reif bei klarer Nacht",
+        get "titel"() { return $t('wd.wetterDemo.reifBeiKlarerNacht'); },
         "umfang": "stellenweise"
       },
       "m": {
-        "titel": "Reif, Luft feucht",
+        get "titel"() { return $t('wd.wetterDemo.reifLuftFeucht'); },
         "umfang": "stellenweise"
       },
       "n": {
-        "titel": "Nasser Schnee",
+        get "titel"() { return $t('wd.wetterDemo.nasserSchnee'); },
         "umfang": "stellenweise"
       },
       "p": {
-        "titel": "Niederschlag um 0 °C",
+        get "titel"() { return $t('wd.wetterDemo.niederschlagUm0C'); },
         "umfang": "stellenweise"
       },
       "q": {
-        "titel": "Gefrierender Sprühregen",
+        get "titel"() { return $t('wd.wetterDemo.gefrierenderSpruehregen'); },
         "umfang": "stellenweise"
       },
       "r": {
-        "titel": "Überfrierende Nässe",
+        get "titel"() { return $t('wd.wetterDemo.ueberfrierendeNaesse'); },
         "umfang": "stellenweise"
       },
       "s": {
-        "titel": "Schneeglätte",
+        get "titel"() { return $t('wd.wetterDemo.schneeglaette'); },
         "umfang": "verbreitet"
       },
       "u": {
-        "titel": "Regen bei Frost",
+        get "titel"() { return $t('wd.wetterDemo.regenBeiFrost'); },
         "umfang": "verbreitet"
       },
       "w": {
-        "titel": "Gefrierender Regen",
+        get "titel"() { return $t('wd.wetterDemo.gefrierenderRegen'); },
         "umfang": "verbreitet"
       }
     }
@@ -1980,7 +1983,7 @@ export const HN_PROBE_FROST_VORHER: unknown = {
   "quellen": [
     "geosphere"
   ],
-  "quelle_text": "Datenquelle: GeoSphere Austria",
+  get "quelle_text"() { return $t('wd.wetterDemo.datenquelleGeosphereAustria'); },
   "gebiet": {
     "name": "Musterhausen",
     "zellen": 1,
@@ -2184,13 +2187,13 @@ export const HN_PROBE_FROST_VORHER: unknown = {
   ],
   "ampel_gesamt": 1,
   "lage": {
-    "satz": "Kein Niederschlag, Tiefstwert ca. −12 °C gegen 05:00 – Reif möglich.",
-    "betroffen_orte": "4 von 4"
+    get "satz"() { return $t('wd.wetterDemo.keinNiederschlagTiefstwertCa2'); },
+    get "betroffen_orte"() { return $t('wd.wetterDemo.t4Von4'); }
   },
   "morgen": {
     "zeit": "02:45",
     "erwartet": "ja",
-    "grund": "Frost bei hoher Luftfeuchte – Reifglätte möglich",
+    get "grund"() { return $t('wd.wetterDemo.frostBeiHoherLuftfeuchte'); },
     "gesendet_at": null,
     "geprueft_at": null,
     "pro": true

@@ -15,10 +15,12 @@
 //     createOrg = direkter INSERT in org (owner_user_id, name, branche, land, mitarbeiter_anzahl) unter RLS;
 //     die App kennt KEINEN Team-Beitritt (ein Konto = ein Betrieb) → hier auch keiner.
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 export type OnbLand = 'DE' | 'AT' | 'CH';
 
-export const ONB_LAND_LABELS: Record<OnbLand, string> = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' };
+export const ONB_LAND_LABELS: Record<OnbLand, string> = { get DE() { return $t('rahmen.lib.webOnboarding.deutschland'); }, get AT() { return $t('rahmen.lib.webOnboarding.oesterreich'); }, get CH() { return $t('rahmen.lib.webOnboarding.schweiz'); } };
 
 export interface OnbField {
   key: string;
@@ -80,11 +82,11 @@ const inviteErrorText =
   (who: string, where: string, askFor: string) =>
   (m: string, appName: string): string | null =>
     /invalid or expired|not found/i.test(m)
-      ? `Der Code ist ungültig oder abgelaufen. ${askFor}`
+      ? $t('rahmen.lib.webOnboarding.derCodeIstUngueltig', { askFor })
       : /team full/i.test(m)
-        ? `Das Team ist voll. Bitte ${who}, in ${appName} ${where} mehr Plätze freizuschalten.`
+        ? $t('rahmen.lib.webOnboarding.dasTeamIstVoll', { who, appName, where })
         : /removed from team/i.test(m)
-          ? `Du wurdest aus diesem Team entfernt. Bitte ${who} um einen neuen Team-Code.`
+          ? $t('rahmen.lib.webOnboarding.duWurdestAusDiesem', { who })
           : null;
 
 interface StandardInput {
@@ -99,38 +101,38 @@ interface StandardInput {
 
 function standard(i: StandardInput): OnbSpec {
   return {
-    modes: ['Eigener Betrieb', 'Ich wurde eingeladen'],
-    intro: `Einmalig einrichten — dein Team dokumentiert danach alle ${i.docs} unter diesem Betrieb.`,
+    modes: [$t('rahmen.lib.webOnboarding.eigenerBetrieb'), $t('rahmen.lib.webOnboarding.ichWurdeEingeladen')],
+    intro: $t('rahmen.lib.webOnboarding.einmaligEinrichtenDeinTeam', { docs: i.docs }),
     fields: [
-      { key: 'name', label: 'Betriebsname *', placeholder: i.namePlaceholder, required: true, maxLength: 120, autoComplete: 'organization' },
-      { key: 'address', label: 'Adresse (optional)', placeholder: 'Straße Nr., PLZ Ort', maxLength: 200, autoComplete: 'street-address' },
+      { key: 'name', label: $t('rahmen.lib.webOnboarding.betriebsname'), placeholder: i.namePlaceholder, required: true, maxLength: 120, autoComplete: 'organization' },
+      { key: 'address', label: $t('rahmen.lib.webOnboarding.adresseOptional'), placeholder: $t('rahmen.lib.webOnboarding.strasseNrPlzOrt'), maxLength: 200, autoComplete: 'street-address' },
     ],
     lands: i.lands ?? ['DE', 'AT', 'CH'],
-    landLabel: 'In welchem Land arbeitest du?',
+    landLabel: $t('rahmen.lib.webOnboarding.inWelchemLandArbeitest'),
     landHint: i.landHint,
-    createButton: 'Loslegen',
+    createButton: $t('rahmen.lib.webOnboarding.loslegen'),
     create: (sb, v, land) => rpc(sb, 'create_org_with_owner', { p_name: text(v, 'name'), p_land: land, p_address: text(v, 'address') }),
     join: {
-      hint: `Dein Chef schickt dir einen Team-Code (z. B. „${i.prefix}-7KM3-RQ2P“). Damit dokumentierst du ${i.docs} direkt unter seinem Betrieb — ein eigenes Abo brauchst du nicht.`,
-      label: 'Einladungscode *',
+      hint: $t('rahmen.lib.webOnboarding.deinChefSchicktDir', { prefix: i.prefix, docs: i.docs }),
+      label: $t('rahmen.lib.webOnboarding.einladungscode'),
       placeholder: `${i.prefix}-XXXX-XXXX`,
-      button: 'Beitreten',
+      button: $t('rahmen.lib.webOnboarding.beitreten'),
       run: redeemInvite,
-      errorText: inviteErrorText('deinen Chef', 'unter „Team“', 'Bitte lass dir einen neuen schicken.'),
+      errorText: inviteErrorText($t('rahmen.lib.webOnboarding.deinenChef'), $t('rahmen.lib.webOnboarding.unterTeam'), $t('rahmen.lib.webOnboarding.bitteLassDirEinen')),
     },
   };
 }
 
 const PRUEFDEX: OnbSpec = {
-  modes: ['Eigener Betrieb', 'Ich habe einen Team-Code'],
-  intro: 'Lege einmalig deinen Prüfbetrieb an — diese Daten erscheinen auf jedem Protokoll.',
+  modes: [$t('rahmen.lib.webOnboarding.eigenerBetrieb'), $t('rahmen.lib.webOnboarding.ichHabeEinenTeam')],
+  get intro() { return $t('rahmen.lib.webOnboarding.legeEinmaligDeinenPruefbetrieb'); },
   fields: [
-    { key: 'name', label: 'Betriebsname *', placeholder: 'z. B. Elektro Müller GmbH', required: true, maxLength: 120, autoComplete: 'organization' },
-    { key: 'inspector', label: 'Prüfer (Name)', placeholder: 'Vor- und Nachname', maxLength: 120, autoComplete: 'name' },
-    { key: 'qualification', label: 'Qualifikation', initial: 'Elektrofachkraft nach DGUV V3', maxLength: 160 },
-    { key: 'address', label: 'Adresse', placeholder: 'Straße, PLZ Ort', maxLength: 200, autoComplete: 'street-address' },
+    { key: 'name', get label() { return $t('rahmen.lib.webOnboarding.betriebsname'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.zBElektroMueller'); }, required: true, maxLength: 120, autoComplete: 'organization' },
+    { key: 'inspector', get label() { return $t('rahmen.lib.webOnboarding.prueferName'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.vorUndNachname'); }, maxLength: 120, autoComplete: 'name' },
+    { key: 'qualification', get label() { return $t('rahmen.lib.webOnboarding.qualifikation'); }, get initial() { return $t('rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3'); }, maxLength: 160 },
+    { key: 'address', get label() { return $t('rahmen.lib.webOnboarding.adresse'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.strassePlzOrt'); }, maxLength: 200, autoComplete: 'street-address' },
   ],
-  createButton: 'Betrieb anlegen & loslegen',
+  get createButton() { return $t('rahmen.lib.webOnboarding.betriebAnlegenLoslegen'); },
   create: (sb, v) =>
     rpc(sb, 'create_org_with_owner', {
       p_name: text(v, 'name'),
@@ -139,36 +141,36 @@ const PRUEFDEX: OnbSpec = {
       p_address: text(v, 'address'),
     }),
   join: {
-    hint: 'Dein Betrieb nutzt PrüfDex schon? Gib den Team-Code ein, den du von deinem Betrieb bekommen hast — kein eigenes Abo nötig.',
+    get hint() { return $t('rahmen.lib.webOnboarding.deinBetriebNutztPruefdex'); },
     label: 'Team-Code *',
     placeholder: 'PD-XXXX-XXXX',
-    button: 'Team beitreten',
+    get button() { return $t('rahmen.lib.webOnboarding.teamBeitreten'); },
     minLength: 6,
     run: redeemInvite,
-    errorText: inviteErrorText('den Inhaber', 'unter Mehr → Team', 'Bitte beim Inhaber einen aktuellen Team-Code anfragen.'),
+    errorText: inviteErrorText($t('rahmen.lib.webOnboarding.denInhaber'), $t('rahmen.lib.webOnboarding.unterMehrTeam'), $t('rahmen.lib.webOnboarding.bitteBeimInhaberEinen')),
   },
 };
 
 // ---------------------------------------------------------------- KfzDex (org_member, Einladungscode am Betrieb)
 const KFZDEX: OnbSpec = {
-  modes: ['Neu anlegen', 'Mit Code beitreten'],
-  intro: 'Lege deinen Betrieb an — oder tritt einem bestehenden bei.',
-  fields: [{ key: 'name', label: 'Name des Betriebs *', placeholder: 'z. B. Muster Installationen GmbH', required: true, maxLength: 120, autoComplete: 'organization' }],
-  createButton: 'Betrieb anlegen',
+  modes: [$t('rahmen.lib.webOnboarding.neuAnlegen'), $t('rahmen.lib.webOnboarding.mitCodeBeitreten')],
+  get intro() { return $t('rahmen.lib.webOnboarding.legeDeinenBetriebAn'); },
+  fields: [{ key: 'name', get label() { return $t('rahmen.lib.webOnboarding.nameDesBetriebs'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.zBMusterInstallationen'); }, required: true, maxLength: 120, autoComplete: 'organization' }],
+  get createButton() { return $t('rahmen.lib.webOnboarding.betriebAnlegen'); },
   create: (sb, v) => rpc(sb, 'create_org_with_membership', { p_name: text(v, 'name') }),
   join: {
-    hint: 'Den Code findet der Betriebsinhaber in der App unter „Mehr“ → „Betrieb & Team“.',
-    label: 'Einladungscode *',
+    get hint() { return $t('rahmen.lib.webOnboarding.denCodeFindetDer'); },
+    get label() { return $t('rahmen.lib.webOnboarding.einladungscode'); },
     placeholder: 'z. B. K7F3-X2M9-PQ4R',
-    button: 'Beitreten',
+    get button() { return $t('rahmen.lib.webOnboarding.beitreten'); },
     // Der Server räumt den Code selbst auf (Großschreibung, Bindestriche) und meldet „Ungültiger Einladungscode.“ /
     // „Zu viele Fehlversuche …“ schon auf Deutsch.
     run: (sb, code) => rpc(sb, 'join_org', { p_invite_code: code.trim() }),
     errorText: (m, appName) =>
       /team full/i.test(m)
-        ? `Das Team ist voll. Bitte deinen Chef, in ${appName} unter „Mehr“ mehr Plätze freizuschalten.`
+        ? $t('rahmen.lib.webOnboarding.dasTeamIstVoll2', { appName })
         : /removed from team/i.test(m)
-          ? 'Du wurdest aus diesem Team entfernt. Bitte den Chef um einen neuen Einladungscode.'
+          ? $t('rahmen.lib.webOnboarding.duWurdestAusDiesem2')
           : null,
   },
 };
@@ -181,20 +183,20 @@ export function parseStaffCount(raw: string): number | null {
 }
 
 const SCHUTZDEX: OnbSpec = {
-  modes: ['Betrieb anlegen', ''],
-  intro: 'Einmalig — danach kannst du Mitarbeiter und Unterweisungen verwalten.',
+  modes: [$t('rahmen.lib.webOnboarding.betriebAnlegen'), ''],
+  get intro() { return $t('rahmen.lib.webOnboarding.einmaligDanachKannstDu'); },
   fields: [
-    { key: 'name', label: 'Betriebsname *', placeholder: 'z. B. Mustermann GmbH', required: true, maxLength: 120, autoComplete: 'organization' },
-    { key: 'branche', label: 'Branche (optional)', placeholder: 'z. B. Sanitär / Heizung, Bau, Gastro', maxLength: 120 },
-    { key: 'count', label: 'Anzahl Mitarbeiter (optional)', placeholder: 'z. B. 8', maxLength: 9, numeric: true },
+    { key: 'name', get label() { return $t('rahmen.lib.webOnboarding.betriebsname'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.zBMustermannGmbh'); }, required: true, maxLength: 120, autoComplete: 'organization' },
+    { key: 'branche', get label() { return $t('rahmen.lib.webOnboarding.brancheOptional'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.zBSanitaerHeizung'); }, maxLength: 120 },
+    { key: 'count', get label() { return $t('rahmen.lib.webOnboarding.anzahlMitarbeiterOptional'); }, placeholder: 'z. B. 8', maxLength: 9, numeric: true },
   ],
   lands: ['DE', 'AT', 'CH'],
-  landLabel: 'Land',
-  createButton: 'Betrieb anlegen',
+  get landLabel() { return $t('rahmen.lib.webOnboarding.land'); },
+  get createButton() { return $t('rahmen.lib.webOnboarding.betriebAnlegen'); },
   create: async (sb, v, land) => {
     const { data: auth } = await sb.auth.getUser();
     const uid = auth.user?.id;
-    if (!uid) throw new Error('Nicht eingeloggt.');
+    if (!uid) throw new Error($t('rahmen.lib.webOnboarding.nichtEingeloggt'));
     const { error } = await sb.from('org').insert({
       owner_user_id: uid,
       name: text(v, 'name'),
@@ -211,56 +213,52 @@ const SCHUTZDEX: OnbSpec = {
 export const WEB_ONBOARDING: Record<string, OnbSpec> = {
   leiterdex: standard({
     prefix: 'LD',
-    docs: 'Prüfungen',
-    namePlaceholder: 'z. B. Gebäudeservice Müller GmbH',
-    landHint: 'Die DIN EN 131 gilt europaweit — in Deutschland konkretisieren TRBS 2121-2 und die DGUV Information 208-016 die Prüfpflicht.',
+    get docs() { return $t('rahmen.lib.webOnboarding.pruefungen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBGebaeudeserviceMueller'); },
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieDinEn131'); },
   }),
   feuerdex: standard({
     prefix: 'FD',
-    docs: 'Prüfungen',
-    namePlaceholder: 'z. B. Gebäudeservice Müller GmbH',
-    landHint:
-      'Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).',
+    get docs() { return $t('rahmen.lib.webOnboarding.pruefungen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBGebaeudeserviceMueller'); },
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage'); },
   }),
   toredex: standard({
     prefix: 'TD',
-    docs: 'Prüfungen',
-    namePlaceholder: 'z. B. Gebäudeservice Müller GmbH',
-    landHint:
-      'Die Wahl steuert die Rechtsgrundlagen im PDF: kraftbetätigte Tore sind im gesamten DACH-Raum mindestens jährlich durch einen Sachkundigen zu prüfen (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-Praxis).',
+    get docs() { return $t('rahmen.lib.webOnboarding.pruefungen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBGebaeudeserviceMueller'); },
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieWahlSteuertDie'); },
   }),
   gurtdex: standard({
     prefix: 'GD',
-    docs: 'Prüfungen',
-    namePlaceholder: 'z. B. Dachdeckerei Müller GmbH',
-    landHint:
-      'Die Wahl steuert die Rechtsgrundlagen im PDF: PSA gegen Absturz ist im gesamten DACH-Raum mindestens alle 12 Monate durch eine sachkundige Person zu prüfen (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-Praxis — jeweils plus Herstellerangaben, EN 365).',
+    get docs() { return $t('rahmen.lib.webOnboarding.pruefungen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBDachdeckereiMueller'); },
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieWahlSteuertDie2'); },
   }),
   hebedex: standard({
     prefix: 'HD',
-    docs: 'Prüfungen',
-    namePlaceholder: 'z. B. Metallbau Müller GmbH',
+    get docs() { return $t('rahmen.lib.webOnboarding.pruefungen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBMetallbauMueller'); },
     lands: ['DE', 'AT'], // CH bietet die App nicht an (erst nach eigener Rechtsprüfung)
-    landHint:
-      'Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: mindestens alle 12 Monate durch eine befähigte Person (DGUV Regel 109-017, BetrSichV), Rundstahlketten zusätzlich alle 3 Jahre Rissprüfung. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Bewerten darf nur die befähigte Person — HebeDex dokumentiert.',
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieWahlSteuertFristen'); },
   }),
   geruestdex: standard({
     prefix: 'GD',
-    docs: 'Prüfungen',
-    namePlaceholder: 'z. B. Gerüstbau Müller GmbH',
-    landHint: 'Die TRBS 2121-1 konkretisiert die Prüfpflichten der BetrSichV — ergänzt durch die DGUV Information 201-011 (Arbeiten auf Gerüsten).',
+    get docs() { return $t('rahmen.lib.webOnboarding.pruefungen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBGeruestbauMueller'); },
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieTrbs21211'); },
   }),
   regaldex: standard({
     prefix: 'RD',
-    docs: 'Inspektionen',
-    namePlaceholder: 'z. B. Logistik Müller GmbH',
-    landHint: 'Die DIN EN 15635 gilt europaweit als anerkannte Regel der Technik — in Deutschland ergänzt durch die DGUV Regel 108-007.',
+    get docs() { return $t('rahmen.lib.webOnboarding.inspektionen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBLogistikMueller'); },
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieDinEn15635'); },
   }),
   spieldex: standard({
     prefix: 'SD',
-    docs: 'Kontrollen',
-    namePlaceholder: 'z. B. Hausmeisterservice Huber',
-    landHint: 'Die DIN EN 1176 gilt in der gesamten DACH-Region als anerkannte Regel der Technik.',
+    get docs() { return $t('rahmen.lib.webOnboarding.kontrollen'); },
+    get namePlaceholder() { return $t('rahmen.lib.webOnboarding.zBHausmeisterserviceHuber'); },
+    get landHint() { return $t('rahmen.lib.webOnboarding.dieDinEn1176'); },
   }),
   pruefdex: PRUEFDEX,
   kfzdex: KFZDEX,

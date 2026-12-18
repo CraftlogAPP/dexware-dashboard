@@ -17,10 +17,13 @@ import { MorgenKopf } from '../MorgenKopf';
 import { RueckblickHinweis } from '../RueckblickHinweis';
 import { NeuHinweis } from '../MitteilungsCenter';
 import { NeuWeckerHinweis } from '../NeuWeckerHinweis';
+import { faehigFuer } from '../wetterFaehig';
 import { KARTE_ANKER, weckerFrei } from '../mitteilungenDaten';
 import { useMitteilungen } from '../mitteilungenKontext';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
 import type { Operation, Property } from '../types';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 interface OverviewData {
   properties: Property[];
@@ -32,12 +35,12 @@ interface OverviewData {
 
 /** „Erste Schritte“ für neue Betriebe: Objekte einlesen, App, Team, erster Einsatz */
 const START: ErsteSchritteAdapter = {
-  stock: { what: 'Objekte', importTo: 'objekte/import', listTo: 'objekte' },
+  stock: { get what() { return $t('wd.pages.Overview.objekte'); }, importTo: 'objekte/import', listTo: 'objekte' },
   first: {
-    title: 'Erster Einsatz',
-    text: 'Räumen und Streuen in der App erfassen — oder unter „Außendienst“ im Browser, mit Uhrzeit, GPS und Wetter.',
+    get title() { return $t('wd.pages.Overview.ersterEinsatz'); },
+    get text() { return $t('wd.pages.Overview.raeumenUndStreuenIn'); },
     fieldTo: 'aussendienst',
-    fieldLabel: 'Außendienst',
+    get fieldLabel() { return $t('wd.pages.Overview.aussendienst'); },
   },
   teamTo: 'team',
 };
@@ -67,10 +70,10 @@ export function Overview() {
 
   return (
     <>
-      <h1>Übersicht</h1>
+      <h1>{$t('wd.pages.Overview.uebersicht')}</h1>
       {orgCtx && (
         <p className="muted" style={{ marginTop: -6 }}>
-          {orgCtx.org.name} · Saison im Blick — live aus der WinterDex-App.{chef && <> <Link to="rueckblick">Monatsrückblick</Link></>}
+          {$tj('wd.pages.Overview.saisonImBlickLive', { name: orgCtx.org.name })}{chef && <> <Link to="rueckblick">{$t('wd.pages.Overview.monatsrueckblick')}</Link></>}
         </p>
       )}
       {/* Morgen-Übersicht (Alex 02.12.2026): der Tag auf einen Blick — Lage, Fortschritt, EIN Knopf (gleich wie die App) */}
@@ -78,7 +81,7 @@ export function Overview() {
         <MorgenKopf
           client={client}
           orgId={orgCtx.org.id}
-          tz={nachweisZone(orgCtx.org.land)}
+          tz={betriebsZone(orgCtx.org)}
           rolle={orgCtx.role}
           objekte={state.data ? state.data.properties.filter((p) => p.active) : null}
           ops={state.data?.meta}
@@ -87,9 +90,10 @@ export function Overview() {
         />
       )}
       {/* Monatsrückblick „Dein November“ — nur vom 1. bis 7. des Folgemonats, nur Inhaber/Verwalter */}
-      {orgCtx && chef && <RueckblickHinweis client={client} orgId={orgCtx.org.id} tz={nachweisZone(orgCtx.org.land)} rolle={orgCtx.role} />}
-      {/* EINMAL „Neu: Einsatz-Wecker und „Wecken bei““ — nur Inhaber/Verwalter, erst nach dem Hinweis „Neu: Heute Nacht“ */}
-      {orgCtx && chef && <NeuWeckerHinweis team="team" />}
+      {orgCtx && chef && <RueckblickHinweis client={client} orgId={orgCtx.org.id} tz={betriebsZone(orgCtx.org)} rolle={orgCtx.role} />}
+      {/* EINMAL „Neu: Einsatz-Wecker und „Wecken bei““ — nur Inhaber/Verwalter, erst nach dem Hinweis „Neu: Heute Nacht“;
+          „Wecken bei“ gehört zur Glätte-Frühwarnung → nur Betriebe mit Wetter-Funktionen (wetterFaehig.ts) */}
+      {orgCtx && chef && faehigFuer(orgCtx.org.land).glaetteWeckung && <NeuWeckerHinweis team="team" />}
       {/* Wetter-Guide: Karte „Heute Nacht“ über den Kennzahlen — nur wenn der Server sie für den Betrieb freigibt;
           darüber EINMAL der Hinweis „Neu: Heute Nacht und Mitteilungen“ (nur Bestand, nur wenn die Karte zu sehen ist) */}
       {orgCtx && (
@@ -98,7 +102,7 @@ export function Overview() {
           orgId={orgCtx.org.id}
           land={orgCtx.org.land}
           rolle={orgCtx.role}
-          tz={nachweisZone(orgCtx.org.land)}
+          tz={betriebsZone(orgCtx.org)}
           ops={state.data?.meta}
           links={{ objekte: 'objekte', team: 'team', abo: 'abo', mitteilungen: mt?.da ? 'mitteilungen' : null }}
           aufklappen={zurKarte}
@@ -131,42 +135,42 @@ export function Overview() {
               <ErsteSchritte adapter={START} stock={properties.length} first={valid.length > 0 || recentOps.some((o) => !o.canceled)} />
               <div className="kpi-grid">
                 <div className="kpi">
-                  <div className="kpi-label">Aktive Objekte</div>
+                  <div className="kpi-label">{$t('wd.pages.Overview.aktiveObjekte')}</div>
                   <div className="kpi-value">{activeProps.length}</div>
-                  <div className="kpi-sub">{properties.length} insgesamt</div>
+                  <div className="kpi-sub">{properties.length}{$t('wd.pages.Overview.insgesamt')}</div>
                 </div>
                 <div className="kpi">
-                  <div className="kpi-label">Einsätze 24 h</div>
+                  <div className="kpi-label">{$t('wd.pages.Overview.einsaetze24H')}</div>
                   <div className="kpi-value">{ops24.length}</div>
-                  <div className="kpi-sub">ohne Stornos</div>
+                  <div className="kpi-sub">{$t('wd.pages.Overview.ohneStornos')}</div>
                 </div>
                 <div className="kpi">
-                  <div className="kpi-label">Einsätze 7 Tage</div>
+                  <div className="kpi-label">{$t('wd.pages.Overview.einsaetze7Tage')}</div>
                   <div className="kpi-value">{ops7.length}</div>
-                  <div className="kpi-sub">ohne Stornos</div>
+                  <div className="kpi-sub">{$t('wd.pages.Overview.ohneStornos')}</div>
                 </div>
                 <div className="kpi">
-                  <div className="kpi-label">&gt; 48 h ohne Einsatz</div>
+                  <div className="kpi-label">{$t('wd.pages.Overview.t48HOhneEinsatz')}</div>
                   <div className="kpi-value">{staleProps.length}</div>
-                  <div className="kpi-sub">von {activeProps.length} aktiven Objekten</div>
+                  <div className="kpi-sub">{$tj('wd.pages.Overview.vonAktivenObjekten', { length: activeProps.length })}</div>
                 </div>
               </div>
 
               {staleProps.length > 0 && (
                 <>
                   <div className="section-head">
-                    <h2>Lange nicht dokumentiert</h2>
+                    <h2>{$t('wd.pages.Overview.langeNichtDokumentiert')}</h2>
                     <Link to="objekte" className="small">
-                      Alle Objekte →
+                      {$t('wd.pages.Overview.alleObjekte')}
                     </Link>
                   </div>
                   <div className="table-wrap">
                     <table>
                       <thead>
                         <tr>
-                          <th>Objekt</th>
-                          <th>Adresse</th>
-                          <th>Letzter Einsatz</th>
+                          <th>{$t('wd.pages.Overview.objekt')}</th>
+                          <th>{$t('wd.pages.Overview.adresse')}</th>
+                          <th>{$t('wd.pages.Overview.letzterEinsatz')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -182,7 +186,7 @@ export function Overview() {
                                 {last ? (
                                   fmtDateTime(last.started_at)
                                 ) : (
-                                  <span className="badge amber">noch nie</span>
+                                  <span className="badge amber">{$t('wd.pages.Overview.nochNie')}</span>
                                 )}
                               </td>
                             </tr>
@@ -195,26 +199,25 @@ export function Overview() {
               )}
 
               <div className="section-head">
-                <h2>Letzte Einsätze</h2>
+                <h2>{$t('wd.pages.Overview.letzteEinsaetze')}</h2>
                 <Link to="einsaetze" className="small">
-                  Alle Einsätze →
+                  {$t('wd.pages.Overview.alleEinsaetze')}
                 </Link>
               </div>
               {recentOps.length === 0 ? (
                 <div className="card empty">
-                  Noch keine Einsätze dokumentiert. Sobald dein Team in der App
-                  dokumentiert, erscheint hier alles live.
+                  {$t('wd.pages.Overview.nochKeineEinsaetzeDokumentiert')}
                 </div>
               ) : (
                 <div className="table-wrap">
                   <table>
                     <thead>
                       <tr>
-                        <th>Zeitpunkt</th>
-                        <th>Objekt</th>
-                        <th>Maßnahme</th>
-                        <th>Wetter</th>
-                        <th>Dokumentiert von</th>
+                        <th>{$t('wd.pages.Overview.zeitpunkt')}</th>
+                        <th>{$t('wd.pages.Overview.objekt')}</th>
+                        <th>{$t('wd.pages.Overview.massnahme')}</th>
+                        <th>{$t('wd.pages.Overview.wetter')}</th>
+                        <th>{$t('wd.pages.Overview.dokumentiertVon')}</th>
                       </tr>
                     </thead>
                     <tbody>

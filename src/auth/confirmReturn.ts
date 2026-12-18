@@ -7,6 +7,9 @@
  * (bei PKCE zusätzlich als ?query). Dann NICHT „bestätigt“ melden. error_description wird nie angezeigt (Inhalt aus der
  * Adresse — ließe sich in einem präparierten Link frei füllen).
  */
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
+
 export type ConfirmReturn = 'ok' | 'error';
 
 /** Suchparameter, die nach der Auswertung aus der Adresse verschwinden (Token-/Code-Reste inklusive). */
@@ -57,11 +60,10 @@ export function cleanConfirmUrl(): void {
 }
 
 export const CONFIRM_TEXT = {
-  okSignedIn: 'E-Mail bestätigt ✓ — du bist angemeldet.',
-  okSignIn: 'E-Mail bestätigt ✓ — melde dich jetzt mit E-Mail und Passwort an.',
+  get okSignedIn() { return $t('rahmen.auth.confirmReturn.eMailBestaetigtDu'); },
+  get okSignIn() { return $t('rahmen.auth.confirmReturn.eMailBestaetigtMelde'); },
   // Im Dashboard gibt es (anders als in den Apps) den Knopf „Bestätigungs-Mail erneut senden“ — er erscheint, sobald
   // die Anmeldung an der noch unbestätigten Adresse scheitert.
-  error:
-    'Link abgelaufen oder schon benutzt. Versuch dich anzumelden — vielleicht ist deine Adresse schon bestätigt. Ist sie es noch nicht, erscheint beim Anmelden der Knopf „Bestätigungs-Mail erneut senden“ und du bekommst einen neuen Link.',
-  errorSignedIn: 'Dieser Bestätigungslink war abgelaufen oder schon benutzt — du bist aber angemeldet, alles in Ordnung.',
+  get error() { return $t('rahmen.auth.confirmReturn.linkAbgelaufenOderSchon'); },
+  get errorSignedIn() { return $t('rahmen.auth.confirmReturn.dieserBestaetigungslinkWarAbgela'); },
 } as const;

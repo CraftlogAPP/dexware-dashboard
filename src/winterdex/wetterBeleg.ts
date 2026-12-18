@@ -18,6 +18,8 @@ import { rpcFehlt, uhrzeit, wochentag } from './heuteNachtDaten';
 import { weatherLabel } from './labels';
 import { momentQuelleKurz, momentTitel } from './wetterQuelle';
 import type { WeatherSnapshot } from './types';
+import { $t, $gebiet, $modulText } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export type Bezug = 'operation' | 'run';
 export type BelegStandArt = 'da' | 'wird_ermittelt' | 'quelle_fehlt' | 'nicht_verfuegbar' | 'ohne_standort' | 'nur_pro' | 'aus';
@@ -100,15 +102,15 @@ const STAENDE: readonly BelegStandArt[] = ['da', 'wird_ermittelt', 'quelle_fehlt
 export function standText(stand: BelegStandArt, bezug: Bezug): string | null {
   switch (stand) {
     case 'wird_ermittelt':
-      return `Wetterverlauf wird ermittelt (ca. 1–3 Std. nach ${bezug === 'run' ? 'Fahrtende' : 'Einsatzende'}).`;
+      return $t('wd.wetterBeleg.wetterverlaufWirdErmitteltCa', { w: bezug === 'run' ? $t('wd.wetterBeleg.fahrtende') : $t('wd.wetterBeleg.einsatzende') });
     case 'quelle_fehlt':
-      return 'Wetterverlauf nicht verfügbar (Datenquelle nicht erreichbar) – erneuter Versuch läuft.';
+      return $t('wd.wetterBeleg.wetterverlaufNichtVerfuegbarDate');
     case 'nicht_verfuegbar':
-      return 'Wetterverlauf nicht verfügbar.';
+      return $t('wd.wetterBeleg.wetterverlaufNichtVerfuegbar');
     case 'ohne_standort':
-      return bezug === 'run' ? 'Kein Wetterverlauf: Fahrt ohne GPS-Spur und Strecke ohne Standort.' : 'Kein Wetterverlauf: Objekt ohne Standort und Einsatz ohne GPS.';
+      return bezug === 'run' ? $t('wd.wetterBeleg.keinWetterverlaufFahrtOhne') : $t('wd.wetterBeleg.keinWetterverlaufObjektOhne');
     case 'nur_pro':
-      return 'Wetterverlauf im Nachweis: mit WinterDex Pro.';
+      return $t('wd.wetterBeleg.wetterverlaufImNachweisMit');
     default:
       return null;
   }
@@ -122,11 +124,11 @@ export function standText(stand: BelegStandArt, bezug: Bezug): string | null {
 export function standTextBericht(stand: BelegStandArt, bezug: Bezug): string | null {
   switch (stand) {
     case 'wird_ermittelt':
-      return 'Wetterverlauf wird noch ermittelt.';
+      return $t('wd.wetterBeleg.wetterverlaufWirdNochErmittelt');
     case 'quelle_fehlt':
-      return 'Wetterverlauf noch nicht verfügbar.';
+      return $t('wd.wetterBeleg.wetterverlaufNochNichtVerfuegbar');
     case 'nicht_verfuegbar':
-      return 'Wetterverlauf nicht verfügbar.';
+      return $t('wd.wetterBeleg.wetterverlaufNichtVerfuegbar');
     case 'ohne_standort':
       return standText(stand, bezug);
     default:
@@ -234,7 +236,7 @@ function esc(s: string): string {
 }
 
 const fmtDatum = (ms: number, tz?: string) =>
-  new Intl.DateTimeFormat('de-DE', { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(ms));
+  new Intl.DateTimeFormat($gebiet('de-DE'), { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(ms));
 
 /**
  * Kurzvermerk je Zeile für nachträglich ermittelte Belege (stufe „nachtrag“ = nur Stundenwerte, zum Zeitpunkt des
@@ -243,14 +245,14 @@ const fmtDatum = (ms: number, tz?: string) =>
 export function nachtragKurz(b: WetterBeleg, tz?: string): string | null {
   if (b.stufe !== 'nachtrag') return null;
   const ms = Date.parse(b.erstellt_at);
-  return `Aus Stundenwerten nachträglich ermittelt${Number.isFinite(ms) ? ` am ${fmtDatum(ms, tz)}` : ''}`;
+  return $t('wd.wetterBeleg.ausStundenwertenNachtraeglichErm', { w: Number.isFinite(ms) ? $t('wd.wetterBeleg.am', { fmtDatum: fmtDatum(ms, tz) }) : '' });
 }
 
 /** „Wetterverlauf gespeichert am 26.11.2026, 07:42 · Prüfcode 3fa9c1d2e8b0“ (5.5) */
-export function archivVermerk(b: WetterBeleg, tz: string): string {
+export function archivVermerk(b: WetterBeleg, tz: string, mitPruefcode = true): string {
   const ms = Date.parse(b.erstellt_at);
-  const am = Number.isFinite(ms) ? ` am ${fmtDatum(ms, tz)}, ${uhrzeit(ms, tz)}` : '';
-  return `Wetterverlauf gespeichert${am} · Prüfcode ${pruefcode(b.entry_hash)}`;
+  const am = Number.isFinite(ms) ? $t('wd.wetterBeleg.am2', { fmtDatum: fmtDatum(ms, tz), uhrzeit: uhrzeit(ms, tz) }) : '';
+  return mitPruefcode ? $t('wd.wetterBeleg.wetterverlaufGespeichertPruefcod', { am, pruefcode: pruefcode(b.entry_hash) }) : $t('wd.wetterBeleg.wetterverlaufGespeichert', { am });
 }
 
 /** Vermerke des Servers (z. B. „Aus Stundenwerten nachträglich ermittelt …“) — grau, nicht rot */
@@ -260,21 +262,23 @@ export const belegVermerk = (b: WetterBeleg): string | null => (typeof b.fakten.
 export const amtlicheSaetze = (b: WetterBeleg): string[] =>
   (Array.isArray(b.fakten.amtlich) ? b.fakten.amtlich : []).map((a) => (typeof a?.satz === 'string' ? a.satz : null)).filter((s): s is string => !!s);
 
-const STUFE_WORT: Record<number, string> = { 1: 'Gelbe', 2: 'Orange', 3: 'Rote' };
-const TYP_WORT: Record<number, string> = { 3: 'Schneewarnung', 4: 'Glatteiswarnung' };
+const STUFE_WORT: Record<number, string> = { get 1() { return $t('wd.wetterBeleg.gelbe'); }, get 2() { return $t('wd.wetterBeleg.orange'); }, get 3() { return $t('wd.wetterBeleg.rote'); } };
+const TYP_WORT: Record<number, string> = { get 3() { return $t('wd.wetterBeleg.schneewarnung'); }, get 4() { return $t('wd.wetterBeleg.glatteiswarnung'); } };
 /** Kurz für Tabellen: „Amtlich: Gelbe Glatteiswarnung“ (Stufe als Wort) */
 export function amtlichKurz(b: WetterBeleg): string | null {
   const a = (Array.isArray(b.fakten.amtlich) ? b.fakten.amtlich : []).filter((x) => x && typeof x.stufe === 'number');
   if (!a.length) return null;
   const s = [...a].sort((x, y) => y.stufe - x.stufe)[0];
-  return `Amtlich: ${`${STUFE_WORT[s.stufe] ?? ''} ${TYP_WORT[s.typ] ?? 'Wetterwarnung'}`.trim()}${a.length > 1 ? ` (+${a.length - 1})` : ''}`;
+  return $t('wd.wetterBeleg.amtlich', { trim: `${STUFE_WORT[s.stufe] ?? ''} ${TYP_WORT[s.typ] ?? $t('wd.wetterBeleg.wetterwarnung')}`.trim(), w: a.length > 1 ? ` (+${a.length - 1})` : '' });
 }
 
 /** Fußzeile AT bzw. neutral (5.5) — der Server schreibt sie in die Fakten; Rückfall nach Land */
-export const FUSS_AT =
-  'Wetterangaben sind Analyse- und Modellwerte für den Objektstandort und können örtlich abweichen (Schauer, Höhenlage, Beschattung). § 93 StVO legt keine feste Wartezeit nach Ende des Schneefalls fest; maßgeblich sind die Umstände des Einzelfalls. WinterDex gibt Zeiten wieder und bewertet nicht, ob Pflichten erfüllt wurden. Datensatz und Zeitraum sind angegeben, damit die Werte unabhängig geprüft werden können.';
-export const FUSS_NEUTRAL =
-  'Wetterangaben sind Analyse- bzw. Modellwerte für den Standort und können örtlich abweichen. Zeiten und Fristen ergeben sich aus den örtlichen Vorschriften; maßgeblich sind die Umstände des Einzelfalls. WinterDex gibt Zeiten wieder und bewertet nicht, ob Pflichten erfüllt wurden.';
+const $FUSS_AT = () => $t('wd.wetterBeleg.wetterangabenSindAnalyseUnd');
+export let FUSS_AT = $FUSS_AT();
+$modulText(() => (FUSS_AT = $FUSS_AT()));
+const $FUSS_NEUTRAL = () => $t('wd.wetterBeleg.wetterangabenSindAnalyseBzw');
+export let FUSS_NEUTRAL = $FUSS_NEUTRAL();
+$modulText(() => (FUSS_NEUTRAL = $FUSS_NEUTRAL()));
 export function belegFusszeile(b: WetterBeleg): string {
   if (typeof b.fakten.fusszeile === 'string' && b.fakten.fusszeile.trim()) return b.fakten.fusszeile.trim();
   return b.land === 'AT' ? FUSS_AT : FUSS_NEUTRAL;
@@ -341,7 +345,7 @@ export function wetterZelleHtml(
   if (kompakt) return `<span class="wv-kurz">${kurz}</span>${nachtrag}`;
   const m = momentwert(w);
   const am = amtlichKurz(b);
-  return `<b class="wv-kurz">${kurz}</b>${am ? `<div class="wv-klein">${esc(am)}</div>` : ''}${m ? `<div class="wv-klein">${esc(m)}</div>` : ''}${nachtrag}<div class="wv-klein mono">Wetter-Prüfcode ${esc(pruefcode(b.entry_hash))}</div>`;
+  return `<b class="wv-kurz">${kurz}</b>${am ? `<div class="wv-klein">${esc(am)}</div>` : ''}${m ? `<div class="wv-klein">${esc(m)}</div>` : ''}${nachtrag}<div class="wv-klein mono">${$t('wd.wetterBeleg.wetterPruefcode', { esc: esc(pruefcode(b.entry_hash)) })}</div>`;
 }
 
 /** Styles für die Wetter-Bausteine im Druck (einmal je Bericht in <style>) */
@@ -366,12 +370,12 @@ export function wetterKastenHtml(info: WetterInfo | null | undefined, bezug: Bez
   if (!wetterImBericht(info)) return '';
   if (info.stand !== 'da' || !info.beleg) {
     const t = standTextBericht(info.stand, bezug);
-    return t ? `<div class="wv-kasten"><h2>Wetterverlauf</h2><p class="wv-stand">${esc(t)}</p></div>` : '';
+    return t ? `<div class="wv-kasten"><h2>${$t('wd.wetterBeleg.wetterverlauf')}</h2><p class="wv-stand">${esc(t)}</p></div>` : '';
   }
   const b = info.beleg;
   const s = (x: string) => (canceled ? `<s>${esc(x)}</s>` : esc(x));
   const vermerk = belegVermerk(b);
-  return `<div class="wv-kasten"><h2>Wetterverlauf</h2>
+  return `<div class="wv-kasten"><h2>${$t('wd.wetterBeleg.wetterverlauf')}</h2>
     <p class="wv-kurz">${s(b.kurz)}</p>
     <p>${s(b.satz)}</p>
     ${amtlicheSaetze(b).map((a) => `<p class="wv-klein">${esc(a)}</p>`).join('')}
@@ -396,24 +400,22 @@ export function herkunftText(belege: Iterable<WetterBeleg>): string {
     else if (b.fakten?.grundlage === 'dwd-radar') radar = true;
     else verlauf = true;
   }
-  const ana = 'aus der zum Zeitpunkt des Nachweises gespeicherten 15-Minuten-Analyse ermittelt (Uhrzeiten auf 15 Minuten gerundet)';
-  const std = 'nachträglich aus Stundenwerten ermittelt, die zum Zeitpunkt des Nachweises nicht gespeichert waren (Zeiten auf die Stunde genau)';
-  const rad = 'aus dem von WinterDex gespeicherten Radar-Niederschlag des Deutschen Wetterdienstes ermittelt (RADOLAN, Stundensummen alle 10 Minuten; Uhrzeiten auf 15 Minuten gerundet)';
-  const nachVermerk = ` – bei Einträgen mit dem Vermerk „Aus Stundenwerten nachträglich ermittelt“ ${std}`;
+  const ana = $t('wd.wetterBeleg.ausDerZumZeitpunkt');
+  const std = $t('wd.wetterBeleg.nachtraeglichAusStundenwertenErm');
+  const rad = $t('wd.wetterBeleg.ausDemVonWinterdex');
+  const nachVermerk = $t('wd.wetterBeleg.beiEintraegenMitDem', { std });
   if (radar) {
-    const erst = verlauf ? `${ana} – bei Orten in Deutschland ${rad}` : rad;
-    return `Je Nachweis einmal ${erst}${nachtrag ? nachVermerk : ''}.`;
+    const erst = verlauf ? $t('wd.wetterBeleg.beiOrtenInDeutschland', { ana, rad }) : rad;
+    return $t('wd.wetterBeleg.jeNachweisEinmal', { erst, w: nachtrag ? nachVermerk : '' });
   }
-  if (verlauf && nachtrag) return `Je Nachweis einmal ${ana} – bei Einträgen mit dem Vermerk „Aus Stundenwerten nachträglich ermittelt“ ${std}.`;
-  return `Je Nachweis einmal ${nachtrag ? std : ana}.`;
+  if (verlauf && nachtrag) return $t('wd.wetterBeleg.jeNachweisEinmalBei', { ana, std });
+  return $t('wd.wetterBeleg.jeNachweisEinmal2', { w: nachtrag ? std : ana });
 }
 
 /** Schluss-Absatz im Bericht: Herkunft (nach Stufen) + Quellen (nur die enthaltenen) + Fußzeile AT/neutral + Prüfcode. */
 export function wetterAnhangHtml(belege: WetterBeleg[]): string {
   if (!belege.length) return '';
-  return `<div class="wv-anhang"><p><b>Wetterverlauf (archiviert).</b> ${esc(herkunftText(belege))} Jeder Wetterverlauf ist mit
-    eigenem Prüfcode (SHA-256) versiegelt, verknüpft mit dem Prüfcode des Nachweises; spätere Änderungen sind technisch
-    gesperrt. Schneemengen geschätzt.</p>
+  return `<div class="wv-anhang"><p><b>${$t('wd.wetterBeleg.wetterverlaufArchiviertJederWett', { tag1: '</b>', esc: esc(herkunftText(belege)) })}</p>
     ${quellenTexte(belege).map((q) => `<p>${esc(q)}</p>`).join('')}
     ${fusszeilen(belege).map((f) => `<p>${esc(f)}</p>`).join('')}</div>`;
 }
@@ -421,11 +423,11 @@ export function wetterAnhangHtml(belege: WetterBeleg[]): string {
 // ---------------------------------------------------------------------------------------------- Zeitleiste (SVG)
 
 const ART_FARBE: Record<string, { fill: string; muster: boolean; wort: string }> = {
-  schnee: { fill: '#1D4ED8', muster: false, wort: 'Schnee' },
-  schneeregen: { fill: '#60A5FA', muster: false, wort: 'Schneeregen' },
-  regen: { fill: '#1D4ED8', muster: true, wort: 'Regen' },
-  eisregen: { fill: '#7C3AED', muster: true, wort: 'gefrierender Regen' },
-  gefrierend: { fill: '#7C3AED', muster: true, wort: 'gefrierender Regen' },
+  schnee: { fill: '#1D4ED8', muster: false, get wort() { return $t('wd.wetterBeleg.schnee'); } },
+  schneeregen: { fill: '#60A5FA', muster: false, get wort() { return $t('wd.wetterBeleg.schneeregen'); } },
+  regen: { fill: '#1D4ED8', muster: true, get wort() { return $t('wd.wetterBeleg.regen'); } },
+  eisregen: { fill: '#7C3AED', muster: true, get wort() { return $t('wd.wetterBeleg.gefrierenderRegen'); } },
+  gefrierend: { fill: '#7C3AED', muster: true, get wort() { return $t('wd.wetterBeleg.gefrierenderRegen'); } },
 };
 
 /**
@@ -462,7 +464,7 @@ export function zeitleisteSvg(b: WetterBeleg, tz: string, opts: { breite?: numbe
     if (!Array.isArray(l) || l.length !== 2) continue;
     const a = x(l[0]);
     const e = x(l[1]);
-    if (e - a > 0.5) teile.push(`<rect x="${a.toFixed(1)}" y="${yBalkenOben}" width="${(e - a).toFixed(1)}" height="${yBalkenUnten - yBalkenOben}" fill="url(#wv-luecke-${b.id})" opacity="0.6"><title>Datenlücke</title></rect>`);
+    if (e - a > 0.5) teile.push(`<rect x="${a.toFixed(1)}" y="${yBalkenOben}" width="${(e - a).toFixed(1)}" height="${yBalkenUnten - yBalkenOben}" fill="url(#wv-luecke-${b.id})" opacity="0.6"><title>${$t('wd.wetterBeleg.datenluecke')}</title></rect>`);
   }
   // Grundlinie
   teile.push(`<line x1="${L}" y1="${yBalkenUnten}" x2="${R}" y2="${yBalkenUnten}" stroke="#9CA5AD" stroke-width="1"/>`);
@@ -510,7 +512,7 @@ export function zeitleisteSvg(b: WetterBeleg, tz: string, opts: { breite?: numbe
     if (ms !== null && ms / 1000 >= von && ms / 1000 <= bis) {
       const px = x(ms / 1000);
       teile.push(`<line x1="${px.toFixed(1)}" y1="${yBand}" x2="${px.toFixed(1)}" y2="${yNachweis + 8}" stroke="#B45309" stroke-width="1.2" stroke-dasharray="3 2"/>`);
-      teile.push(`<text x="${(px + 3).toFixed(1)}" y="${yBalkenOben + 8}" font-size="9" fill="#B45309">Räumzeit ${ziel}</text>`);
+      teile.push(`<text x="${(px + 3).toFixed(1)}" y="${yBalkenOben + 8}" font-size="9" fill="#B45309">${$t('wd.wetterBeleg.raeumzeit', { ziel })}</text>`);
     }
   }
   // Achse: volle Stunden, beschriftet je nach Länge alle 2 bzw. 3 Std.
@@ -526,14 +528,14 @@ export function zeitleisteSvg(b: WetterBeleg, tz: string, opts: { breite?: numbe
   }
   // Legende
   const leg = [
-    `<rect x="${L}" y="${H - 9}" width="9" height="7" fill="#1D4ED8"/><text x="${L + 12}" y="${H - 3}" font-size="9" fill="#51606f">Schnee</text>`,
-    `<rect x="${L + 52}" y="${H - 9}" width="9" height="7" fill="url(#wv-schraffur-${b.id})" stroke="#1D4ED8" stroke-width="0.6"/><text x="${L + 64}" y="${H - 3}" font-size="9" fill="#51606f">Regen</text>`,
-    `<rect x="${L + 100}" y="${H - 9}" width="9" height="7" fill="url(#wv-schraffur-eis-${b.id})" stroke="#7C3AED" stroke-width="0.6"/><text x="${L + 112}" y="${H - 3}" font-size="9" fill="#51606f">gefrierender Regen</text>`,
-    `<rect x="${L + 204}" y="${H - 9}" width="9" height="7" fill="#16A34A"/><text x="${L + 216}" y="${H - 3}" font-size="9" fill="#51606f">${f.nachweis?.art === 'fahrt' || b.run_id ? 'Fahrt' : 'Einsatz'}</text>`,
-    `<text x="${R}" y="${H - 3}" font-size="9" fill="#51606f" text-anchor="end">${esc(`Niederschlag je Stunde · Band = ${f.grundlage === 'dwd-radar' ? 'DWD-Radar' : '15-Min.-Analyse'} · ${wochentag(von * 1000, tz)} ${uhrzeit(von * 1000, tz)} bis ${wochentag(bis * 1000, tz)} ${uhrzeit(bis * 1000, tz)}`)}</text>`,
+    `<rect x="${L}" y="${H - 9}" width="9" height="7" fill="#1D4ED8"/><text x="${L + 12}" y="${H - 3}" font-size="9" fill="#51606f">${$t('wd.wetterBeleg.schnee')}</text>`,
+    `<rect x="${L + 52}" y="${H - 9}" width="9" height="7" fill="url(#wv-schraffur-${b.id})" stroke="#1D4ED8" stroke-width="0.6"/><text x="${L + 64}" y="${H - 3}" font-size="9" fill="#51606f">${$t('wd.wetterBeleg.regen')}</text>`,
+    `<rect x="${L + 100}" y="${H - 9}" width="9" height="7" fill="url(#wv-schraffur-eis-${b.id})" stroke="#7C3AED" stroke-width="0.6"/><text x="${L + 112}" y="${H - 3}" font-size="9" fill="#51606f">${$t('wd.wetterBeleg.gefrierenderRegen')}</text>`,
+    `<rect x="${L + 204}" y="${H - 9}" width="9" height="7" fill="#16A34A"/><text x="${L + 216}" y="${H - 3}" font-size="9" fill="#51606f">${f.nachweis?.art === 'fahrt' || b.run_id ? $t('wd.wetterBeleg.fahrt') : $t('wd.wetterBeleg.einsatz')}</text>`,
+    `<text x="${R}" y="${H - 3}" font-size="9" fill="#51606f" text-anchor="end">${esc($t('wd.wetterBeleg.niederschlagJeStundeBand', { w: f.grundlage === 'dwd-radar' ? 'DWD-Radar' : $t('wd.wetterBeleg.t15MinAnalyse'), wochentag: wochentag(von * 1000, tz), uhrzeit: uhrzeit(von * 1000, tz), wochentag2: wochentag(bis * 1000, tz), uhrzeit2: uhrzeit(bis * 1000, tz) }))}</text>`,
   ];
   teile.push(...leg);
-  const titel = `Zeitleiste Wetterverlauf: ${b.kurz}`;
+  const titel = $t('wd.wetterBeleg.zeitleisteWetterverlauf', { kurz: b.kurz });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(titel)}"><title>${esc(titel)}</title>${teile.join('')}</svg>`;
 }
 
@@ -546,6 +548,6 @@ export function zeitleisteSvg(b: WetterBeleg, tz: string, opts: { breite?: numbe
 export function excelWetter(info: WetterInfo | null | undefined, bezug: Bezug): [string | null, string | null] {
   if (!wetterImBericht(info)) return [null, null];
   if (info.stand === 'da' && info.beleg)
-    return [info.beleg.stufe === 'nachtrag' ? `${info.beleg.kurz} (aus Stundenwerten nachträglich ermittelt)` : info.beleg.kurz, pruefcode(info.beleg.entry_hash)];
+    return [info.beleg.stufe === 'nachtrag' ? $t('wd.wetterBeleg.ausStundenwertenNachtraeglichErm2', { kurz: info.beleg.kurz }) : info.beleg.kurz, pruefcode(info.beleg.entry_hash)];
   return [standTextBericht(info.stand, bezug), null];
 }

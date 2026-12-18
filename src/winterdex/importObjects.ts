@@ -10,14 +10,17 @@
 // .xlsx wird ohne Zusatz-Bibliothek gelesen (ZIP + XML des ersten Tabellenblatts), .csv mit dem Leser des InstallateurDex-Imports —
 // beides im gemeinsamen Baustein lib/tableImport.ts (auch für den Geräte-Import der Prüf-Apps).
 
+import { kopfAufDeutsch } from '../i18n/spalten.ts';
 import { norm } from '../installateurdex/importer';
 import { toCsv } from '../installateurdex/csv';
 import type { PropertyInput } from './api';
 import { FREE_PROPERTIES } from './pro';
-import { DUTY_DEFAULTS, type Land, type Property } from './types';
+import { dutyVorgabe, type Land, type Property } from './types';
 
 // Liste lesen (Datei / Einfügen → Tabelle) — gemeinsamer Baustein, unverändert aus diesem Import dorthin verschoben
-import { cmpKey, dataRows, type Table } from '../lib/tableImport';
+import { dataRows, type Table } from '../lib/tableImport';
+import { $t, $modulText } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 export {
   MAX_BYTES,
   MAX_ROWS,
@@ -73,15 +76,15 @@ export interface FieldDef {
 export const FIELDS: FieldDef[] = [
   {
     key: 'name',
-    label: 'Name des Objekts',
-    hint: 'leer: Straße und Hausnummer',
+    get label() { return $t('wd.importObjects.nameDesObjekts'); },
+    get hint() { return $t('wd.importObjects.leerStrasseUndHausnummer'); },
     exact: ['name', 'objekt', 'objektname', 'objektbezeichnung', 'bezeichnung', 'liegenschaft', 'liegenschaftsname', 'gebaeude', 'objektbez'],
     prefix: ['objektbezeichnung', 'liegenschaftsbezeichnung'],
   },
   {
     key: 'address',
-    label: 'Adresse (komplett)',
-    hint: 'z. B. „Hauptplatz 1, 8200 Gleisdorf“',
+    get label() { return $t('wd.importObjects.adresseKomplett'); },
+    get hint() { return $t('wd.importObjects.zBHauptplatz1'); },
     exact: ['adresse', 'anschrift', 'objektadresse', 'objektanschrift', 'liegenschaftsadresse', 'vollstaendigeadresse'],
     prefix: ['adresse', 'anschrift'],
     weak: ['standort', 'postanschrift'],
@@ -89,57 +92,57 @@ export const FIELDS: FieldDef[] = [
   },
   {
     key: 'street',
-    label: 'Straße',
+    get label() { return $t('wd.importObjects.strasse'); },
     exact: ['strasse', 'str', 'strassenname', 'strassehausnummer', 'strasseundhausnummer', 'strassenr', 'strassehnr', 'gasse', 'strassegasse'],
     prefix: ['strasse'],
   },
-  { key: 'houseNo', label: 'Hausnummer', exact: ['hausnummer', 'hausnr', 'hnr', 'hsnr'], prefix: ['hausn'] },
-  { key: 'zip', label: 'PLZ', exact: ['plz', 'postleitzahl', 'postlz'] },
-  { key: 'city', label: 'Ort', exact: ['ort', 'stadt', 'gemeinde', 'wohnort', 'ortschaft', 'plzort', 'ortsname', 'stadtgemeinde'] },
+  { key: 'houseNo', get label() { return $t('wd.importObjects.hausnummer'); }, exact: ['hausnummer', 'hausnr', 'hnr', 'hsnr'], prefix: ['hausn'] },
+  { key: 'zip', get label() { return $t('wd.importObjects.plz'); }, exact: ['plz', 'postleitzahl', 'postlz'] },
+  { key: 'city', get label() { return $t('wd.importObjects.ort'); }, exact: ['ort', 'stadt', 'gemeinde', 'wohnort', 'ortschaft', 'plzort', 'ortsname', 'stadtgemeinde'] },
   {
     key: 'customer',
-    label: 'Auftraggeber',
+    get label() { return $t('wd.importObjects.auftraggeber'); },
     exact: ['auftraggeber', 'auftraggeberin', 'kunde', 'kundin', 'kundenname', 'kunden', 'eigentuemer', 'eigentuemerin', 'besitzer', 'hausverwaltung', 'verwaltung', 'hausverwalter', 'vermieter'],
     prefix: ['auftraggeber', 'eigentuemer', 'hausverwaltung', 'kundenname'],
   },
   {
     key: 'contact',
-    label: 'Kontakt',
-    hint: 'z. B. Ansprechpartner — Telefon und E-Mail kommen dazu',
+    get label() { return $t('wd.importObjects.kontakt'); },
+    get hint() { return $t('wd.importObjects.zBAnsprechpartnerTelefon'); },
     exact: ['kontakt', 'ansprechpartner', 'ansprechpartnerin', 'ansprechperson', 'kontaktperson', 'auftraggeberkontakt', 'kontaktdaten'],
     prefix: ['ansprechp', 'kontakt'],
   },
   {
     key: 'phone',
-    label: 'Telefon',
+    get label() { return $t('wd.importObjects.telefon'); },
     exact: ['telefon', 'tel', 'telefonnummer', 'telnr', 'telefonnr', 'handy', 'mobil', 'mobilnummer', 'handynummer', 'phone'],
     prefix: ['telefon'],
   },
   { key: 'email', label: 'E-Mail', exact: ['email', 'mail', 'emailadresse', 'mailadresse'], prefix: ['email'] },
   {
     key: 'areas',
-    label: 'Flächen',
-    hint: 'z. B. Gehweg, Parkplatz, Zufahrt',
+    get label() { return $t('wd.importObjects.flaechen'); },
+    get hint() { return $t('wd.importObjects.zBGehwegParkplatz'); },
     exact: ['flaeche', 'flaechen', 'bereich', 'bereiche', 'raeumflaeche', 'raeumflaechen', 'streuflaeche', 'streuflaechen', 'flaechenbeschreibung', 'leistungsumfang', 'umfang', 'leistung', 'leistungen'],
     prefix: ['flaeche', 'bereich', 'raeumflaeche', 'streuflaeche'],
   },
   {
     key: 'notes',
-    label: 'Notizen',
+    get label() { return $t('wd.importObjects.notizen'); },
     exact: ['notiz', 'notizen', 'bemerkung', 'bemerkungen', 'hinweis', 'hinweise', 'anmerkung', 'anmerkungen', 'info', 'infos', 'kommentar', 'beschreibung', 'sonstiges'],
     prefix: ['bemerkung', 'notiz', 'hinweis', 'anmerkung'],
   },
   {
     key: 'dutyAll',
-    label: 'Pflichtzeiten (alle Tage)',
-    hint: 'gilt für jeden Tag ohne eigene Spalte',
+    get label() { return $t('wd.importObjects.pflichtzeitenAlleTage'); },
+    get hint() { return $t('wd.importObjects.giltFuerJedenTag'); },
     exact: ['pflichtzeit', 'pflichtzeiten', 'raeumzeit', 'raeumzeiten', 'streuzeit', 'streuzeiten', 'raeumpflicht', 'zeiten', 'einsatzzeiten'],
   },
-  { key: 'dutyMoFr', label: 'Pflichtzeiten Mo–Fr', exact: ['mofr', 'montagbisfreitag', 'montagfreitag', 'werktag', 'werktags', 'werktage'] },
-  { key: 'dutySa', label: 'Pflichtzeiten Samstag', exact: ['sa', 'samstag', 'samstags'] },
+  { key: 'dutyMoFr', get label() { return $t('wd.importObjects.pflichtzeitenMoFr'); }, exact: ['mofr', 'montagbisfreitag', 'montagfreitag', 'werktag', 'werktags', 'werktage'] },
+  { key: 'dutySa', get label() { return $t('wd.importObjects.pflichtzeitenSamstag'); }, exact: ['sa', 'samstag', 'samstags'] },
   {
     key: 'dutySo',
-    label: 'Pflichtzeiten Sonn-/Feiertag',
+    get label() { return $t('wd.importObjects.pflichtzeitenSonnFeiertag'); },
     exact: ['so', 'sonntag', 'sonntags', 'feiertag', 'feiertage', 'sofeiertag', 'sonnundfeiertag', 'sonnundfeiertage', 'sonnfeiertag'],
   },
 ];
@@ -156,9 +159,17 @@ function dutyField(k: string): FieldKey | null {
   return null;
 }
 
+/** Kennt die deutsche Erkennung die Überschrift (genau, Anfang, unsicher, Pflichtzeiten, „Nr.“)? */
+const deutschBekannt = (k: string): boolean =>
+  FIELDS.some((f) => f.exact.includes(k) || !!f.prefix?.some((p) => k.startsWith(p)) || !!f.weak?.includes(k)) || dutyField(k) !== null || ['nr', 'nummer'].includes(k);
+
 /** Spalten anhand der Überschriften zuordnen (jede Spalte höchstens einmal). */
 export function guessMapping(header: string[]): Mapping {
-  const keys = header.map(headerKey);
+  // Übersetzte Überschriften (Vorlage/Export in einer anderen Sprache) → deutsche; deutsch erkannte bleiben, wie sie sind
+  const keys = header.map((h) => {
+    const k = headerKey(h);
+    return deutschBekannt(k) ? k : headerKey(kopfAufDeutsch(h));
+  });
   const used = new Set<number>();
   const m: Mapping = {};
   const take = (f: FieldKey, i: number) => {
@@ -231,18 +242,18 @@ export interface Layout {
   skipped: number;
 }
 
-/** Überschriften finden, Titelzeilen darüber weglassen, Spalten zuordnen. */
-export function detectLayout(t: Table): Layout {
+/** Überschriften finden, Titelzeilen darüber weglassen, Spalten zuordnen (land = Land des Betriebs, für Listen ohne Überschriften). */
+export function detectLayout(t: Table, land?: string | null): Layout {
   const h = findHeaderRow(t.rows);
   const skipped = Math.max(0, h);
   const table = skipped ? { ...t, rows: t.rows.slice(skipped), lines: t.lines.slice(skipped) } : t;
   const hasHeader = h >= 0;
-  return { table, hasHeader, mapping: mappingFor(table, hasHeader), skipped };
+  return { table, hasHeader, mapping: mappingFor(table, hasHeader, land), skipped };
 }
 
 /** Zuordnung für die Tabelle (Schalter „Erste Zeile enthält Überschriften“). */
-export function mappingFor(table: Pick<Table, 'rows' | 'lines'>, hasHeader: boolean): Mapping {
-  const m = hasHeader ? guessMapping(table.rows[0] ?? []) : guessMappingFromData(table.rows);
+export function mappingFor(table: Pick<Table, 'rows' | 'lines'>, hasHeader: boolean, land?: string | null): Mapping {
+  const m = hasHeader ? guessMapping(table.rows[0] ?? []) : guessMappingFromData(table.rows, land);
   // „Räumung an Sonn- und Feiertagen“ mit ja/nein ist keine Uhrzeit — nur Spalten mit Zeiten als Pflichtzeiten
   const data = dataRows(table, hasHeader).slice(0, 50);
   for (const f of ['dutyAll', 'dutyMoFr', 'dutySa', 'dutySo'] as const) {
@@ -254,8 +265,22 @@ export function mappingFor(table: Pick<Table, 'rows' | 'lines'>, hasHeader: bool
   return m;
 }
 
-/** Ohne Überschriften: Spalten am Inhalt erkennen (PLZ, Straße mit Nummer, komplette Adresse, Ort). */
-export function guessMappingFromData(rows: string[][]): Mapping {
+/** PLZ-Formen anderer Länder (ohne Überschriften, Betrieb außerhalb DE/AT/CH): 4–6 Ziffern, ZIP+4 (US), „123 45“ (SE/CZ/SK/GR),
+ *  „00-950“ (PL), „1000-001“ (PT), „1012 AB“ (NL), „SW1A 2AA“ (GB), „K1A 0B1“ (CA), „D02 X285“ (IE); Länderkürzel davor erlaubt. */
+const PLZ_FREMD = '(?:\\d{5}-\\d{4}|\\d{4,6}|\\d{3} \\d{2}|\\d{2}-\\d{3}|\\d{4}-\\d{3}|\\d{4} ?[a-z]{2}|[a-z]{1,2}\\d[a-z\\d]? ?\\d[a-z]{2}|[a-z]\\d[a-z] ?\\d[a-z]\\d|[a-z]\\d[\\dw] ?[a-z\\d]{4})';
+const PLZ_ZELLE_FREMD = new RegExp('^(?:[a-z]{1,3}-)?' + PLZ_FREMD + '$', 'i');
+/** komplette Adresse mit PLZ anderer Länder: „123 Main St, Springfield, IL 62701“, „Storgatan 5, 123 45 Göteborg“, „10 Downing St, London SW1A 2AA“ */
+const ADRESSE_FREMD = new RegExp('\\p{L}.*,\\s*(?:.*[\\s,])?(?:[a-z]{1,3}-)?' + PLZ_FREMD + '(?=$|[\\s,])', 'iu');
+/** Hausnummer vor der Straße: „123 Main St“, „10 Downing Street“, „5, rue de la Paix“ */
+const NUMMER_VORN = /^\d{1,5}[a-z]?,?\s+\p{L}.{2,}$/iu;
+
+/**
+ * Ohne Überschriften: Spalten am Inhalt erkennen (PLZ, Straße mit Nummer, komplette Adresse, Ort).
+ * Betrieb außerhalb DE/AT/CH (land): zusätzlich PLZ-Formen anderer Länder, Hausnummer vor der Straße und der Ort auch
+ * zwischen Straße und PLZ („Name, Street, City, State, ZIP“). DE/AT/CH und ohne Land: wie bisher.
+ */
+export function guessMappingFromData(rows: string[][], land?: string | null): Mapping {
+  const fremd = !!land && /^[A-Za-z]{2}$/.test(land) && !['DE', 'AT', 'CH'].includes(land.toUpperCase());
   const sample = rows.slice(0, 50);
   const cols = Math.max(0, ...sample.map((r) => r.length));
   const share = (i: number, re: RegExp) => {
@@ -275,10 +300,15 @@ export function guessMappingFromData(rows: string[][]): Mapping {
   };
   const HOUSE_NO = /^\d{1,3}\s*[a-z]?(?:\s*[-/]\s*\d+\s*[a-z]?)*$/i;
   const TEXT = /^\D{3,}$/u;
-  pick('address', /\d+\s*[a-z]?\s*,\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+\p{L}/iu);
-  pick('zip', /^(?:[A-Z]{1,2}-)?\d{4,5}$/i);
-  if (m.address === undefined) pick('street', /^\D{3,}\s\d+\s*[a-z]?(?:\s*[-/]\s*\d+\s*[a-z]?)*$/iu);
-  if (m.street !== undefined) pick('houseNo', HOUSE_NO, m.street + 1);
+  const ADRESSE = /\d+\s*[a-z]?\s*,\s*(?:[A-Z]{1,2}-)?\d{4,5}\s+\p{L}/iu;
+  const STRASSE = /^\D{3,}\s\d+\s*[a-z]?(?:\s*[-/]\s*\d+\s*[a-z]?)*$/iu;
+  // außerhalb DE/AT/CH: die bisherigen Formen ODER die anderer Länder (nie weniger als bisher)
+  const oder = (a: RegExp, b: RegExp) => (fremd ? new RegExp(`(?:${a.source})|(?:${b.source})`, 'iu') : a);
+  pick('address', oder(ADRESSE, ADRESSE_FREMD));
+  pick('zip', oder(/^(?:[A-Z]{1,2}-)?\d{4,5}$/i, PLZ_ZELLE_FREMD));
+  if (m.address === undefined) pick('street', oder(STRASSE, NUMMER_VORN));
+  // „123 Main St“ hat die Nummer schon — keine Hausnummer-Spalte dazu
+  if (m.street !== undefined && !(fremd && share(m.street, NUMMER_VORN) >= 0.6)) pick('houseNo', HOUSE_NO, m.street + 1);
   else if (m.address === undefined) {
     // Straße und Hausnummer getrennt: die Straße ist die Text-Spalte direkt links der Nummern-Spalte
     // (nicht einfach die erste Text-Spalte — das wäre meist der Name; eine laufende Nummer ganz vorne zählt nicht)
@@ -293,6 +323,9 @@ export function guessMappingFromData(rows: string[][]): Mapping {
     }
   }
   if (m.zip !== undefined) pick('city', /^\p{L}[\p{L} .'-]+$/u, m.zip + 1);
+  // außerhalb DE/AT/CH steht der Ort oft VOR der PLZ (USA, Kanada, Großbritannien): erste Text-Spalte rechts der Straße
+  const strasseBis = Math.max(m.address ?? -1, m.street ?? -1, m.houseNo ?? -1);
+  if (fremd && m.zip !== undefined && m.city === undefined && strasseBis >= 0) pick('city', /^\p{L}[\p{L} .'-]+$/u, strasseBis + 1);
   // erste übrige Text-Spalte links der Adresse = Name
   const addrCol = m.address ?? m.street;
   for (let i = 0; i < (addrCol ?? cols); i++) {
@@ -349,6 +382,8 @@ export interface PlanRow {
   status: RowStatus;
   /** Grund in Worten (leer bei ok) */
   reason: string;
+  /** doppelt: Zeile des ersten Vorkommens (Anzeige ohne Textvergleich) */
+  dupOf?: number;
   name: string;
   address: string;
   customer: string;
@@ -374,28 +409,90 @@ export interface PlanInput {
 }
 
 /**
- * Gleiches Objekt? Gleicher Name und gleiche Adresse (Vergleichsform aus cmpKey). Bei einer darf PLZ/Ort fehlen
+ * Vergleichsform für Namen und Adressen: wie cmpKey (lib/tableImport), aber Buchstaben aller Schriften bleiben (Łódź,
+ * София — cmpKey ließ davon nur Ziffern übrig, „ул. Витоша 15“ wäre „15“) und Akzente zählen nicht (Genève = Geneve).
+ * Texte nur aus a–z, Ziffern, Umlauten und ß ergeben genau dasselbe wie cmpKey.
+ */
+export function vergleichsForm(s: string): string {
+  return norm(s)
+    .normalize('NFD')
+    .replace(/\p{M}+/gu, '')
+    .normalize('NFC')
+    .replace(/strasse/g, 'str')
+    .replace(/[^\p{L}0-9]+/gu, ' ')
+    .trim();
+}
+
+/** PLZ-Formen (Vergleichsform: klein, „-“ als Leerzeichen): 4–6 Ziffern, „123 45“ (SE/CZ/SK), „00 950“ (PL), ZIP+4 (US),
+ *  „sw1a 1aa“ (GB), „m5v 3l9“ (CA), „d02 x285“ (IE) */
+const PLZ_FORMEN = '(?:\\d{5} \\d{4}|\\d{4,6}|\\d{3} \\d{2}|\\d{2} \\d{3}|[a-z]{1,2}\\d[a-z\\d]? \\d[a-z]{2}|[a-z]\\d[a-z] \\d[a-z]\\d|[a-z]\\d[\\da-z] [\\da-z]{4})';
+const PLZ_VORN = new RegExp('^' + PLZ_FORMEN + '(?: |$)');
+const ORT_PLZ = new RegExp('^\\p{L}{3,}(?: \\p{L}+)* ' + PLZ_FORMEN + '$', 'u');
+
+/**
+ * Gleiches Objekt? Gleicher Name und gleiche Adresse (Vergleichsform aus vergleichsForm). Bei einer darf PLZ/Ort fehlen
  * („Hauptplatz 1“ = „Hauptplatz 1, 8200 Gleisdorf“) — eine andere Hausnummer („5/2“, „5-7“) ist aber ein anderes Objekt.
+ * Außerhalb DE/AT/CH auch PLZ-Formen anderer Länder, vor oder hinter dem Ort („storgatan 5 123 45 goeteborg“,
+ * „10 downing st london sw1a 2aa“, „123 main st springfield il 62701“).
  */
 export function sameAddress(a: string, b: string): boolean {
   if (a === b) return true;
   const [short, long] = a.length <= b.length ? [a, b] : [b, a];
   if (!long.startsWith(short + ' ')) return false;
   const rest = long.slice(short.length + 1);
-  return /^(?:(?:a|d|ch) )?\d{4,5}(?: |$)/.test(rest) || /^[a-z]{3,}(?: [a-z]+)*$/.test(rest);
+  return /^(?:(?:a|d|ch) )?\d{4,5}(?: |$)/.test(rest) || /^\p{L}{3,}(?: \p{L}+)*$/u.test(rest) || PLZ_VORN.test(rest) || ORT_PLZ.test(rest);
 }
 
+
+/**
+ * PLZ und Ort für die Adresszeile. USA, Kanada, Großbritannien, Irland: PLZ nach dem Ort („Springfield 62701“, „London SW1A 2AA“);
+ * sonst davor. Mit Bundesstaat/Provinz (nur Betriebe außerhalb DE/AT/CH, eigene Spalte): „Springfield, IL 62701“
+ * (USA/Kanada), „00184 Roma RM“ (Italien mit Kürzel), sonst „00-950 Warszawa, mazowieckie“; Großbritannien und Irland ohne
+ * (die PLZ reicht dort, eine Grafschaft vor der PLZ hielte die Standort-Suche für den Ort).
+ */
+export function ortZeile(land: string, zip: string, city: string, staat = ''): string {
+  const zipNachOrt = ['US', 'CA', 'GB', 'IE'].includes(land);
+  const imOrt = !!zip && (zipNachOrt ? city.startsWith(zip) || city.endsWith(zip) : city.startsWith(zip));
+  const ohne = zipNachOrt
+    ? imOrt ? city : [city, zip].filter(Boolean).join(' ')
+    : imOrt ? city : [zip, city].filter(Boolean).join(' ');
+  if (!staat || land === 'GB' || land === 'IE') return ohne;
+  if (land === 'US' || land === 'CA') return zip && !imOrt ? [city, `${staat} ${zip}`].filter(Boolean).join(', ') : [ohne, staat].filter(Boolean).join(', ');
+  return land === 'IT' && /^[A-Z]{2}$/.test(staat) ? `${ohne} ${staat}` : [ohne, staat].filter(Boolean).join(', ');
+}
+
+/** Überschriften einer Spalte Bundesstaat/Provinz (klein, ohne Akzente, nur Buchstaben/Ziffern). Bewusst ohne „Region“/„État“
+ *  (oft Touren-Gebiet bzw. Zustand); „Kraj“ nur in Tschechien/Slowakei (polnisch „Land“), „Län“ nur in Schweden. */
+const STAAT_KOEPFE = new Set([
+  'state', 'province', 'county', 'stateprovince', 'provincestate', 'stateorprovince', 'provinceorstate', 'provincia', 'prov',
+  'siglaprovincia', 'provincie', 'provinz', 'bundesstaat', 'bundesland', 'wojewodztwo', 'megye', 'judet', 'judetul', 'област',
+  'oblast', 'fylke', 'maakunta',
+]);
+const staatKopf = (h: string) => h.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+
+/** Spalte Bundesstaat/Provinz (an der Überschrift, nicht schon zugeordnet); Betriebe in DE/AT/CH: nie (-1). */
+export function staatSpalte(header: readonly string[], land: string, mapping: Mapping): number {
+  if (!land || land === 'DE' || land === 'AT' || land === 'CH') return -1;
+  const belegt = new Set(Object.values(mapping));
+  return header.findIndex((h, i) => {
+    if (belegt.has(i)) return false;
+    const k = staatKopf(h ?? '');
+    return STAAT_KOEPFE.has(k) || (k === 'kraj' && (land === 'CZ' || land === 'SK')) || (k === 'lan' && land === 'SE');
+  });
+}
 
 export function buildPlan(input: PlanInput): Plan {
   const { mapping: m, land } = input;
   const byName = new Map<string, string[]>();
   for (const p of input.existing) {
-    const k = cmpKey(p.name);
-    byName.set(k, [...(byName.get(k) ?? []), cmpKey(p.address)]);
+    const k = vergleichsForm(p.name);
+    byName.set(k, [...(byName.get(k) ?? []), vergleichsForm(p.address)]);
   }
   const inFile = new Map<string, number>();
   const count: Record<RowStatus, number> = { ok: 0, missing: 0, exists: 0, dup: 0 };
-  const defaults = DUTY_DEFAULTS[land];
+  const defaults = dutyVorgabe(land);
+  // Betrieb außerhalb DE/AT/CH: Spalte Bundesstaat/Provinz kommt zum Ort (ortZeile); DE/AT/CH: keine (-1)
+  const staatIdx = input.hasHeader ? staatSpalte(input.table.rows[0] ?? [], land, m) : -1;
 
   const rows = dataRows(input.table, input.hasHeader).map(({ cells, line }, i): PlanRow => {
     const get = (f: FieldKey) => {
@@ -407,11 +504,14 @@ export function buildPlan(input: PlanInput): Plan {
     const base = get('address').replace(/\s*[\r\n]+\s*/g, ', ').replace(/\s{2,}/g, ' ').replace(/,\s*,/g, ',').trim() || street;
     const zip = oneLine(get('zip'));
     const city = oneLine(get('city'));
-    const zipCity = zip && city.startsWith(zip) ? city : [zip, city].filter(Boolean).join(' ');
-    const words = ` ${cmpKey(base)} `;
-    const known = (part: string) => !!part && words.includes(` ${cmpKey(part)} `);
+    const words = ` ${vergleichsForm(base)} `;
+    const known = (part: string) => !!part && words.includes(` ${vergleichsForm(part)} `);
+    // Bundesstaat/Provinz (nur außerhalb DE/AT/CH), wenn er nicht schon in der Adresse steht
+    const staatWert = staatIdx >= 0 ? oneLine(cells[staatIdx] ?? '') : '';
+    const staat = staatWert && !known(staatWert) ? staatWert : '';
+    const zipCity = ortZeile(land, zip, city, staat);
     // PLZ und Ort getrennt prüfen: in „Gnas 52“ steht der Ort schon, die PLZ fehlt aber → „Gnas 52, 8342 Gnas“
-    const extra = zip && !known(zip) ? zipCity : city && !known(city) ? city : '';
+    const extra = zip && !known(zip) ? zipCity : city && !known(city) ? ortZeile(land, '', city, staat) : '';
     const address = cap([base, extra].filter(Boolean).join(', '), 240);
 
     const ownName = oneLine(get('name'));
@@ -445,7 +545,7 @@ export function buildPlan(input: PlanInput): Plan {
     };
     if (!base) {
       row.status = 'missing';
-      row.reason = zipCity ? 'Straße fehlt' : 'Adresse fehlt';
+      row.reason = zipCity ? $t('wd.importObjects.strasseFehlt') : $t('wd.importObjects.adresseFehlt');
       count.missing++;
       return row;
     }
@@ -459,15 +559,16 @@ export function buildPlan(input: PlanInput): Plan {
       notes: orNull(cap(get('notes'), 2000)),
       active: true,
     };
-    const nk = cmpKey(name);
-    const ak = cmpKey(address);
+    const nk = vergleichsForm(name);
+    const ak = vergleichsForm(address);
     const key = `${nk}|${ak}`;
     if ((byName.get(nk) ?? []).some((a) => sameAddress(a, ak))) {
       row.status = 'exists';
-      row.reason = 'schon vorhanden';
+      row.reason = $t('wd.importObjects.schonVorhanden');
     } else if (inFile.has(key)) {
       row.status = 'dup';
-      row.reason = `doppelt in der Liste (wie Zeile ${inFile.get(key)})`;
+      row.reason = $t('wd.importObjects.doppeltInDerListe', { get: inFile.get(key) });
+      row.dupOf = inFile.get(key);
     } else {
       inFile.set(key, line);
     }
@@ -477,8 +578,12 @@ export function buildPlan(input: PlanInput): Plan {
   return { rows, count };
 }
 
-/** Land für leere Pflichtzeiten: Mehrheit der PLZ (5-stellig = DE, 4-stellig = AT bzw. CH beim Schweizer Betrieb). */
+/**
+ * Land für leere Pflichtzeiten: Mehrheit der PLZ (5-stellig = DE, 4-stellig = AT bzw. CH beim Schweizer Betrieb).
+ * Betrieb außerhalb DE/AT/CH: sein Land (die PLZ-Regel gilt nur für DE/AT/CH — eine US-PLZ ist auch 5-stellig).
+ */
 export function guessLand(table: Pick<Table, 'rows' | 'lines'>, hasHeader: boolean, m: Mapping, fallback: Land): Land {
+  if (fallback !== 'DE' && fallback !== 'AT' && fallback !== 'CH') return fallback;
   const n: Record<Land, number> = { DE: 0, AT: 0, CH: 0 };
   for (const { cells } of dataRows(table, hasHeader)) {
     const at = (f: FieldKey) => (m[f] === undefined ? '' : (cells[m[f]!] ?? ''));
@@ -492,6 +597,14 @@ export function guessLand(table: Pick<Table, 'rows' | 'lines'>, hasHeader: boole
   // Gleichstand: das Land des Betriebs, falls es dabei ist
   const top = (['DE', 'AT', 'CH'] as Land[]).filter((l) => n[l] === max);
   return top.includes(fallback) ? fallback : top[0];
+}
+
+/** Windows-Zeichensatz einer CSV ohne UTF-8 nach dem Land des Betriebs (Excel „CSV“); DE/AT/CH und Westeuropa windows-1252. */
+export function ansiKodierung(land: string | null | undefined): string {
+  if (land && ['PL', 'CZ', 'SK', 'HU', 'RO', 'HR', 'SI'].includes(land)) return 'windows-1250';
+  if (land === 'BG') return 'windows-1251';
+  if (land && ['EE', 'LV', 'LT'].includes(land)) return 'windows-1257';
+  return 'windows-1252';
 }
 
 /** Wie viele Objekte der Import anlegen darf: mit Pro unbegrenzt (null), gratis bis 2 aktive insgesamt. */
@@ -522,36 +635,38 @@ export function finalRows(
 function alreadyThere(rows: PlanRow[], existing: Pick<Property, 'name' | 'address'>[]): Set<number> {
   const byName = new Map<string, string[]>();
   for (const p of existing) {
-    const k = cmpKey(p.name);
-    byName.set(k, [...(byName.get(k) ?? []), cmpKey(p.address)]);
+    const k = vergleichsForm(p.name);
+    byName.set(k, [...(byName.get(k) ?? []), vergleichsForm(p.address)]);
   }
   const out = new Set<number>();
   for (const r of rows) {
     if (!r.input || r.status === 'exists') continue; // bewusst angehakt: dann anlegen
-    if ((byName.get(cmpKey(r.name)) ?? []).some((a) => sameAddress(a, cmpKey(r.address)))) out.add(r.i);
+    if ((byName.get(vergleichsForm(r.name)) ?? []).some((a) => sameAddress(a, vergleichsForm(r.address)))) out.add(r.i);
   }
   return out;
 }
 
 /** Vorlage zum Ausfüllen (Semikolon, UTF-8 mit BOM — öffnet in Excel direkt richtig). */
-export const TEMPLATE_HEADER = [
-  'Name',
-  'Straße',
-  'Hausnummer',
-  'PLZ',
-  'Ort',
-  'Auftraggeber',
-  'Kontakt',
-  'Flächen',
-  'Notizen',
-  'Pflichtzeiten Mo–Fr',
-  'Pflichtzeiten Sa',
-  'Pflichtzeiten So/Feiertag',
+const $TEMPLATE_HEADER = () => [
+  $t('wd.importObjects.name'),
+  $t('wd.importObjects.strasse'),
+  $t('wd.importObjects.hausnummer'),
+  $t('wd.importObjects.plz'),
+  $t('wd.importObjects.ort'),
+  $t('wd.importObjects.auftraggeber'),
+  $t('wd.importObjects.kontakt'),
+  $t('wd.importObjects.flaechen'),
+  $t('wd.importObjects.notizen'),
+  $t('wd.importObjects.pflichtzeitenMoFr'),
+  $t('wd.importObjects.pflichtzeitenSa'),
+  $t('wd.importObjects.pflichtzeitenSoFeiertag'),
 ];
+export let TEMPLATE_HEADER = $TEMPLATE_HEADER();
+$modulText(() => (TEMPLATE_HEADER = $TEMPLATE_HEADER()));
 
 export function templateCsv(): string {
   return toCsv(TEMPLATE_HEADER, [
-    ['Wohnanlage Beispielgasse', 'Beispielgasse', '12', '8020', 'Graz', 'Hausverwaltung Muster GmbH', 'office@example.com', 'Gehsteig, Zufahrt, Stiegen', 'Schlüssel im Schaukasten', '06:00-22:00', '06:00-22:00', '06:00-22:00'],
-    ['Volksschule Musterdorf', 'Schulweg', '3', '8200', 'Musterdorf', 'Gemeinde Musterdorf', '0664 0000000', 'Gehweg vor dem Eingang, Parkplatz', '', '', '', ''],
+    [$t('wd.importObjects.wohnanlageBeispielgasse'), $t('wd.importObjects.beispielgasse'), '12', '8020', $t('wd.importObjects.graz'), $t('wd.importObjects.hausverwaltungMusterGmbh'), 'office@example.com', $t('wd.importObjects.gehsteigZufahrtStiegen'), $t('wd.importObjects.schluesselImSchaukasten'), '06:00-22:00', '06:00-22:00', '06:00-22:00'],
+    [$t('wd.importObjects.volksschuleMusterdorf'), $t('wd.importObjects.schulweg'), '3', '8200', $t('wd.importObjects.musterdorf'), $t('wd.importObjects.gemeindeMusterdorf'), '0664 0000000', $t('wd.importObjects.gehwegVorDemEingang'), '', '', '', ''],
   ]);
 }

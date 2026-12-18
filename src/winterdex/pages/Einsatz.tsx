@@ -15,6 +15,8 @@ import { isIOS, isStandalone } from '../../lib/pwa';
 import { GratisFehler } from '../GratisHinweise';
 import { aufGratisAenderung, gratisArt } from '../gratisLage';
 import { nachTour } from '../tour';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 const HOME_HINT_KEY = 'wd-home-hinweis-weg';
 
@@ -71,34 +73,31 @@ export function Einsatz() {
 
   return (
     <div className="ez">
-      <h1>Einsatz erfassen</h1>
+      <h1>{$t('wd.pages.Einsatz.einsatzErfassen')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Objekt antippen — Uhrzeit, Standort und Fotos werden direkt vor Ort festgehalten.
+        {$t('wd.pages.Einsatz.objektAntippenUhrzeitStandort')}
       </p>
 
       {/* iPhone in Safari: einmal auffällig empfehlen, den Außendienst auf den Home-Bildschirm zu legen (Feldtest 24.11.) */}
       {iosSafari && !homeHintGone && (
         <div className="ez-home-card" role="note">
           <b>
-            <Smartphone className="i" aria-hidden /> Tipp: WinterDex auf den Home-Bildschirm legen
+            <Smartphone className="i" aria-hidden />{$t('wd.pages.Einsatz.tippWinterdexAufDen')}
           </b>
           <p>
-            Dann öffnet WinterDex wie eine App, auch im Funkloch — und deine Anmeldung und noch nicht gesendete
-            Einsätze bleiben sicher: In Safari löscht das iPhone Website-Daten, wenn die Seite 7 Tage (an denen Safari
-            benutzt wird) nicht geöffnet wurde. Für das Symbol auf dem Home-Bildschirm gilt das nicht.
+            {$t('wd.pages.Einsatz.dannOeffnetWinterdexWie')}
           </p>
           <ol>
-            <li>Unten auf „Teilen“ tippen (neuere iPhones: erst „…“, dann „Teilen“).</li>
-            <li>„Zum Home-Bildschirm“ → „Hinzufügen“.</li>
-            <li>WinterDex über das neue Symbol öffnen und dort einmal anmelden — es hat einen eigenen Speicher.</li>
+            <li>{$t('wd.pages.Einsatz.untenAufTeilenTippen')}</li>
+            <li>{$t('wd.pages.Einsatz.zumHomeBildschirmHinzufuegen')}</li>
+            <li>{$t('wd.pages.Einsatz.winterdexUeberDasNeue')}</li>
           </ol>
           <p className={pending.length > 0 ? 'ez-warn small' : 'muted small'}>
-            Vorher hier alles Wartende senden lassen
-            {pending.length > 0 ? ` (gerade ${pending.length === 1 ? 'wartet 1 Einsatz' : `warten ${pending.length} Einsätze`})` : ''} — was
-            in Safari wartet, sendet nur Safari.
+            {$t('wd.pages.Einsatz.vorherHierAllesWartende')}
+            {pending.length > 0 ? $t('wd.pages.Einsatz.gerade', { w: pending.length === 1 ? $t('wd.pages.Einsatz.wartet1Einsatz') : $t('wd.pages.Einsatz.wartenEinsaetze', { length: pending.length, '#': pending.length }) }) : ''}{$t('wd.pages.Einsatz.wasInSafariWartet')}
           </p>
           <button type="button" className="btn ghost small" onClick={hideHomeHint}>
-            Verstanden
+            {$t('wd.pages.Einsatz.verstanden')}
           </button>
         </div>
       )}
@@ -108,12 +107,11 @@ export function Einsatz() {
           <div className="ez-pending-head">
             <CloudOff className="i" aria-hidden />
             <b>
-              {pending.length === 1 ? '1 Einsatz wartet' : `${pending.length} Einsätze warten`} auf die Übertragung
+              {pending.length === 1 ? $t('wd.pages.Einsatz.t1EinsatzWartet') : $t('wd.pages.Einsatz.einsaetzeWarten', { length: pending.length, '#': pending.length })}{$t('wd.pages.Einsatz.aufDieUebertragung')}
             </b>
           </div>
           <p className="small">
-            Sicher auf diesem Gerät gespeichert. Sie werden automatisch gesendet, sobald wieder Empfang da ist —
-            Zeit, Standort und Fotos bleiben die vom Einsatzort.
+            {$t('wd.pages.Einsatz.sicherAufDiesemGeraet')}
           </p>
           <ul>
             {pending.map((p) => (
@@ -122,21 +120,20 @@ export function Einsatz() {
                   {p.propertyName} · {fmtDateTime(p.row.started_at)}
                   {p.lastError && (
                     <span className="ez-pending-err">
-                      Vom Server nicht angenommen: {p.lastError}
-                      {nextLabel(p)}
+                      {$tj('wd.pages.Einsatz.vomServerNichtAngenommen', { lastError: p.lastError, nextLabel: nextLabel(p) })}
                     </span>
                   )}
                 </span>
                 {p.lastError && (
                   <button type="button" className="btn ghost small" onClick={() => setDiscard(p)}>
-                    Verwerfen
+                    {$t('wd.pages.Einsatz.verwerfen')}
                   </button>
                 )}
               </li>
             ))}
           </ul>
           <button type="button" className="btn small" onClick={sendNow} disabled={sending}>
-            {sending ? 'Sendet …' : 'Jetzt senden'}
+            {sending ? $t('wd.pages.Einsatz.sendet') : $t('wd.pages.Einsatz.jetztSenden')}
           </button>
           {/* Gratis nach Ablauf von Pro: statt nur „nicht angenommen“ gleich wählen/tauschen bzw. Pro holen */}
           {(() => {
@@ -147,7 +144,7 @@ export function Einsatz() {
                 art={art}
                 zielId={g.row.property_id}
                 aboUrl={`${base}/abo`}
-                zusatz="Die wartenden Einsätze bleiben auf diesem Gerät gesichert und gehen nach der Auswahl (oder mit Pro) raus."
+                zusatz={$t('wd.pages.Einsatz.dieWartendenEinsaetzeBleiben')}
                 onGewaehlt={sendNow}
               />
             ) : null;
@@ -179,11 +176,10 @@ export function Einsatz() {
               <div className="card empty">
                 {owner ? (
                   <>
-                    Noch keine aktiven Objekte. Lege zuerst unter <Link to={`${base}/objekte`}>Objekte</Link> ein Objekt
-                    an — danach kannst du hier Einsätze erfassen.
+                    {$t('wd.pages.Einsatz.nochKeineAktivenObjekte')}<Link to={`${base}/objekte`}>{$t('wd.pages.Einsatz.objekte')}</Link>{$t('wd.pages.Einsatz.einObjektAnDanach')}
                   </>
                 ) : (
-                  'Noch keine aktiven Objekte. Objekte legt der Inhaber deines Betriebs an — danach erscheinen sie hier.'
+                  $t('wd.pages.Einsatz.nochKeineAktivenObjekte2')
                 )}
               </div>
             );
@@ -192,17 +188,17 @@ export function Einsatz() {
             <>
               {offline && (
                 <div className="info-box">
-                  Keine Verbindung — Objektliste vom letzten Laden. Erfassen geht trotzdem, gesendet wird später.
+                  {$t('wd.pages.Einsatz.keineVerbindungObjektlisteVom')}
                 </div>
               )}
               {!offline && <div className="ez-day">
                 {doneCount === active.length ? (
                   <span className="ez-day-done">
-                    <Check className="i" aria-hidden /> Alle Objekte erledigt
+                    <Check className="i" aria-hidden />{$t('wd.pages.Einsatz.alleObjekteErledigt')}
                   </span>
                 ) : (
                   <span>
-                    Heute <b>{doneCount}</b> von <b>{active.length}</b> erledigt
+                    {$t('wd.pages.Einsatz.heute')}<b>{doneCount}</b>{$t('wd.pages.Einsatz.von')}<b>{active.length}</b>{$t('wd.pages.Einsatz.erledigt')}
                   </span>
                 )}
               </div>}
@@ -214,14 +210,14 @@ export function Einsatz() {
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Objekt suchen"
-                    aria-label="Objekt suchen"
+                    placeholder={$t('wd.pages.Einsatz.objektSuchen')}
+                    aria-label={$t('wd.pages.Einsatz.objektSuchen')}
                   />
                 </label>
               )}
 
               {shown.length === 0 ? (
-                <div className="card empty">Kein Objekt gefunden.</div>
+                <div className="card empty">{$t('wd.pages.Einsatz.keinObjektGefunden')}</div>
               ) : (
                 <ul className="ez-list">
                   {shown.map((p) => {
@@ -234,14 +230,14 @@ export function Einsatz() {
                             <span className="muted">{p.address}</span>
                           </span>
                           <span className="ez-prop-side">
-                            {draftIds.has(p.id) && <span className="badge amber">Angefangen</span>}
+                            {draftIds.has(p.id) && <span className="badge amber">{$t('wd.pages.Einsatz.angefangen')}</span>}
                             {at ? (
                               <span className="badge green">
                                 <Check className="i" aria-hidden /> {fmtTime(at)}
                               </span>
                             ) : (
                               // ohne Netz ist unbekannt, was heute schon erledigt wurde → dann lieber nichts behaupten
-                              !offline && <span className="badge">Heute offen</span>
+                              !offline && <span className="badge">{$t('wd.pages.Einsatz.heuteOffen')}</span>
                             )}
                             <ChevronRight className="i" aria-hidden />
                           </span>
@@ -259,35 +255,30 @@ export function Einsatz() {
       {!standalone && (
         <details className="ez-home">
           <summary>
-            <Smartphone className="i" aria-hidden /> Wie eine App auf den Startbildschirm legen
+            <Smartphone className="i" aria-hidden />{$t('wd.pages.Einsatz.wieEineAppAuf')}
           </summary>
           <p>
-            <b>iPhone (Safari):</b> auf „Teilen“ tippen (neuere iPhones: erst „…“, dann „Teilen“) → „Zum
-            Home-Bildschirm“ → „Hinzufügen“.
+            <b>{$t('wd.pages.Einsatz.iphoneSafari')}</b>{$t('wd.pages.Einsatz.aufTeilenTippenNeuere')}
             <br />
-            <b>Android (Chrome):</b> oben rechts auf ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“.
+            <b>{$t('wd.pages.Einsatz.androidChrome')}</b>{$t('wd.pages.Einsatz.obenRechtsAufApp')}
           </p>
           <p className="muted small">
-            Das Symbol öffnet direkt den Außendienst — wenn er einmal mit Netz geöffnet war, auch im Funkloch. Am iPhone
-            hat das Symbol einen eigenen Speicher: dort einmal neu anmelden, und vorher hier alles Wartende senden lassen.
-            Danach bleibt die Anmeldung gespeichert. In Safari löscht das iPhone Website-Daten, wenn die Seite 7 Tage
-            (an denen Safari benutzt wird) nicht geöffnet wurde — für das Symbol gilt das nicht.
+            {$t('wd.pages.Einsatz.dasSymbolOeffnetDirekt')}
           </p>
         </details>
       )}
 
       {discard && (
-        <Modal title="Einsatz verwerfen?" onClose={() => setDiscard(null)} dirty={false}>
+        <Modal title={$t('wd.pages.Einsatz.einsatzVerwerfen')} onClose={() => setDiscard(null)} dirty={false}>
           <p>
             {discard.propertyName} · {fmtDateTime(discard.row.started_at)}
           </p>
           <p className="muted">
-            Der Server hat diesen Einsatz nicht angenommen. Beim Verwerfen wird er samt Fotos von diesem Gerät
-            gelöscht und lässt sich nicht wiederherstellen.
+            {$t('wd.pages.Einsatz.derServerHatDiesen')}
           </p>
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
             <button type="button" className="btn ghost" onClick={() => setDiscard(null)}>
-              Behalten
+              {$t('wd.pages.Einsatz.behalten')}
             </button>
             <button
               type="button"
@@ -297,7 +288,7 @@ export function Einsatz() {
                 setDiscard(null);
               }}
             >
-              Endgültig verwerfen
+              {$t('wd.pages.Einsatz.endgueltigVerwerfen')}
             </button>
           </div>
         </Modal>

@@ -20,6 +20,8 @@ import { ladeEinzelStand, type EinzelWebKauf } from '../lib/einzelKasseStand';
 import type { KasseKonfig } from '../lib/paddleKasse';
 import { PaddleKasse, type GekauftInfo, type KasseRecht } from './PaddleKasse';
 import { useAsync } from './ui';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 /** Kauf-Karte der Einzel-App (nur, wenn die Kasse an ist und dieses Konto hier kaufen darf) — sonst Hinweis oder nichts */
 export function EinzelKasse({
@@ -31,6 +33,7 @@ export function EinzelKasse({
   onGekauft,
   intro,
   recht,
+  land = null,
 }: {
   app: AppConfig;
   kasse: EinzelKasseDaten;
@@ -42,6 +45,8 @@ export function EinzelKasse({
   intro?: ReactNode;
   /** Rechtstexte unter der Kasse (Standard dexware.app) — Apps mit eigener Marke: ihre Website */
   recht?: KasseRecht;
+  /** Land des Betriebs (ISO) für den Hinweis „Abrechnung in deiner Landeswährung“ (Update 2, U24) */
+  land?: string | null;
 }) {
   const stand = useAsync(() => ladeEinzelStand(dexId, app, kasse), [dexId, app.id, kasse.kuerzel]);
   const e = einzelWebAngebot(app.name, stand.data);
@@ -55,7 +60,7 @@ export function EinzelKasse({
       onGekauft({
         ...info,
         produkt: name,
-        okText: `${name} ist freigeschaltet — im Browser und in der ${app.name}-App mit deinem Konto ${email} (dort die App einmal neu öffnen).`,
+        okText: $t('rahmen.components.EinzelKaufweg.istFreigeschaltetImBrowser', { name, name2: app.name, email }),
         webKuerzel: kasse.kuerzel,
       });
     },
@@ -74,13 +79,13 @@ export function EinzelKasse({
       dexId={dexId}
       email={email}
       onGekauft={gekauft}
+      land={land}
       berechtigungFuer={berFuer}
       recht={recht}
       intro={
         intro ?? (
           <>
-            Ohne App-Store — zum Beispiel am iPhone. Der Tarif gilt für dein Konto <b>{email}</b> und damit für deinen Betrieb,
-            im Browser und in der {app.name}-App.
+            {$t('rahmen.components.EinzelKaufweg.ohneAppStoreZum')}<b>{email}</b>{$tj('rahmen.components.EinzelKaufweg.undDamitFuerDeinen', { name: app.name })}
           </>
         )
       }
@@ -107,16 +112,16 @@ export function EinzelWebHinweis({
   const ablauf = kauf?.bis ?? bis;
   return (
     <div className="info-box">
-      Dein Abo <b>{name}</b> hast du <b>im Browser</b> gekauft (Zahlungspartner Paddle)
+      {$t('rahmen.components.EinzelKaufweg.deinAbo')}<b>{name}</b>{$t('rahmen.components.EinzelKaufweg.hastDu')}<b>{$t('rahmen.components.EinzelKaufweg.imBrowser')}</b>{$t('rahmen.components.EinzelKaufweg.gekauftZahlungspartnerPaddle')}
       {ablauf && (
         <>
           {' '}
-          — {kauf?.gekuendigt ? 'gekündigt, läuft aus am' : 'gilt bis'} <b>{fmtAboDatum(ablauf)}</b>
-          {kauf && !kauf.gekuendigt ? ' und verlängert sich automatisch' : ''}
+          — {kauf?.gekuendigt ? $t('rahmen.components.EinzelKaufweg.gekuendigtLaeuftAusAm') : $t('rahmen.components.EinzelKaufweg.giltBis')} <b>{fmtAboDatum(ablauf)}</b>
+          {kauf && !kauf.gekuendigt ? $t('rahmen.components.EinzelKaufweg.undVerlaengertSichAutomatisch') : ''}
         </>
       )}
-      . Verwalten und kündigen: unten bei Paddle oder über den Link in der Kaufbestätigung.
-      {kauf?.sandbox && <span className="badge amber" style={{ marginLeft: 8 }}>Sandbox-/Testkauf</span>}
+      {$t('rahmen.components.EinzelKaufweg.verwaltenUndKuendigenUnten')}
+      {kauf?.sandbox && <span className="badge amber" style={{ marginLeft: 8 }}>{$t('rahmen.components.EinzelKaufweg.sandboxTestkauf')}</span>}
     </div>
   );
 }

@@ -13,6 +13,9 @@
 // Bewusst ohne Laufzeit-Imports: Node-Tests laden die Datei direkt.
 
 /** Höchstens so viele Minuten Pause zwischen zwei Einsätzen am selben Objekt → derselbe Objekteinsatz. Einzige Stelle. */
+import { $t, $modulText } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
+
 export const OBJEKTEINSATZ_LUECKE_MIN = 30;
 
 export interface GruppenEinsatz {
@@ -90,4 +93,6 @@ export function objekteinsatzZahlen(gruppen: readonly Objekteinsatz[]): Map<stri
   return m;
 }
 
-export const OBJEKTEINSATZ_REGEL = `Einsätze am selben Objekt, die sich zeitlich überschneiden oder höchstens ${OBJEKTEINSATZ_LUECKE_MIN} Minuten auseinanderliegen (Ende des einen bis Beginn des nächsten), zählen als EIN Objekteinsatz – egal wie viele Mitarbeiter. „Mit Streuen“: mindestens ein Einsatz davon „Gestreut“ oder „Geräumt + gestreut“. Einsätze ohne Ende zählen mit ihrem Beginn, Stornos nicht. Blatt „Einsätze“, Spalte „Objekteinsatz-Nr.“: laufende Nummer je Objekt im Zeitraum.`;
+const $OBJEKTEINSATZ_REGEL = () => $t('wd.objekteinsaetze.einsaetzeAmSelbenObjekt', { OBJEKTEINSATZ_LUECKE_MIN });
+export let OBJEKTEINSATZ_REGEL = $OBJEKTEINSATZ_REGEL();
+$modulText(() => (OBJEKTEINSATZ_REGEL = $OBJEKTEINSATZ_REGEL()));

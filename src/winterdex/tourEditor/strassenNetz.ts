@@ -14,6 +14,8 @@
 // src/strassen/wunsch.ts); dieses eine Mal lädt sie der Browser wie bisher bei Overpass. Ohne den Nachtrag (Funktion
 // fehlt) oder bei einem Fehler: für diese Seite nur noch Overpass wie bisher.
 import type { LatLng } from '../routes';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/wd-tourEditor.ts';
 
 export type LL = LatLng;
 
@@ -568,7 +570,7 @@ export async function ladeWege(
           throw new Error(f);
         }
         const wege = leseOverpass(json);
-        if (!wege) throw new Error('Antwort unbrauchbar');
+        if (!wege) throw new Error($t('wd.tourEditor.strassenNetz.antwortUnbrauchbar'));
         return wege;
       } catch (e) {
         letzter = e;
@@ -578,7 +580,7 @@ export async function ladeWege(
       }
     }
   }
-  throw letzter instanceof Error ? letzter : new Error('Straßennetz nicht erreichbar');
+  throw letzter instanceof Error ? letzter : new Error($t('wd.tourEditor.strassenNetz.strassennetzNichtErreichbar'));
 }
 
 /** Pause nach einer Störung (beide Dienste gescheitert) */

@@ -7,9 +7,10 @@ import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { downloadCsv } from '../../installateurdex/csv';
 import type { GeoPoint } from '../../pinndex/geocode';
 import { fetchProperties, insertProperties, propertyRow } from '../api';
-import { addressPlace, locateAddress } from '../geo';
+import { hatOrt, locateAddress, standortSucheMoeglich } from '../geo';
 import {
   FIELDS,
+  ansiKodierung,
   buildPlan,
   colLetter,
   detectLayout,
@@ -26,7 +27,10 @@ import {
   type Table,
 } from '../importObjects';
 import { FREE_PROPERTIES, GRENZE_OBJEKTE, PRO_HOW, PRO_MAILTO, PRO_UNKLAR, fetchOrgPro, istGratisGrenze, orgProFuerGrenze, orgProStand } from '../pro';
-import { DUTY_DEFAULTS, DUTY_HINTS, LAND_LABELS, type DutyTimes, type Land, type Property } from '../types';
+import { DbFehler } from '../../lib/orgApi';
+import { LAND_LABELS, dutyHinweis, dutyVorgabe, landLabel, type DutyTimes, type Land, type Property } from '../types';
+import { $t, $tj, $gebiet } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 // Objekte aus einer Excel-/CSV-Liste anlegen (nur Inhaber). Logik in ../importObjects.ts, hier nur die drei Schritte:
 // 1. Liste wählen oder einfügen · 2. Vorschau prüfen · 3. Objekte anlegen (mit Standort aus der Adresse).
@@ -40,8 +44,11 @@ const CHUNK = 50;
 const GEO_MAX = 200;
 /** Fehler, bei denen jede weitere Zeile genauso scheitert — dann nicht Zeile für Zeile weiterprobieren */
 const FATAL = /keine Verbindung|fehlt dir die Berechtigung|Anmeldung ist abgelaufen|Im Gratis-Paket/;
+/** Kennzeichen statt Text (Meldungen sind übersetzt): Art am Fehler, Gratis-Grenze; FATAL nur noch für Server-Text */
+const istFatal = (e: unknown): boolean =>
+  istGratisGrenze(e) || (e instanceof DbFehler ? e.art !== null || FATAL.test(e.roh) : FATAL.test(e instanceof Error ? e.message : String(e)));
 
-const plural = (n: number, one: string, many: string) => `${n.toLocaleString('de-DE')} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many: string) => `${n.toLocaleString($gebiet('de-DE'))} ${n === 1 ? one : many}`;
 
 export function PropertyImport() {
   const { client } = useAppAuth();
@@ -73,14 +80,14 @@ export function PropertyImport() {
   return (
     <>
       <p className="small" style={{ marginBottom: 4 }}>
-        <Link to="../objekte">← Alle Objekte</Link>
+        <Link to="../objekte">{$t('wd.pages.PropertyImport.alleObjekte')}</Link>
       </p>
-      <h1>Objekte importieren</h1>
+      <h1>{$t('wd.pages.PropertyImport.objekteImportieren')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Deine Objektliste aus Excel übernehmen — statt jedes Objekt einzeln anzulegen.
+        {$t('wd.pages.PropertyImport.deineObjektlisteAusExcel')}
       </p>
       {!owner || !org ? (
-        <div className="info-box">Objekte importieren kann nur der Inhaber des Betriebs.</div>
+        <div className="info-box">{$t('wd.pages.PropertyImport.objekteImportierenKannNur')}</div>
       ) : (
         <LoadGuard state={state}>
           {(d) =>
@@ -142,6 +149,12 @@ function ImportFlow({
   const [mapping, setMapping] = useState<Mapping>({});
   const [mapOpen, setMapOpen] = useState(false);
   const [land, setLand] = useState<Land>(orgLand);
+  // Betrieb außerhalb DE/AT/CH: nur sein Land (Vorschlag neutral wie in der App; danach richtet sich auch die Reihenfolge
+  // von PLZ und Ort)
+  const dachBetrieb = !orgLand || orgLand in LAND_LABELS;
+  const landWahl: Land[] = dachBetrieb ? (Object.keys(LAND_LABELS) as Land[]) : [orgLand];
+  // Standort-Suche: DE/AT/CH wie bisher; andere Länder nur im Land des Betriebs (geo.ts → geoFremd.ts), ohne Glätte-Frühwarnung
+  const sucheGeht = standortSucheMoeglich(orgLand);
   /** vom Nutzer geänderte Häkchen (sonst gilt: nur „ok“-Zeilen) */
   const [toggled, setToggled] = useState<Map<number, boolean>>(new Map());
   const [geo, setGeo] = useState(true);
@@ -152,7 +165,7 @@ function ImportFlow({
   const [proPruefung, setProPruefung] = useState<null | 'prueft' | 'ja' | 'nein' | 'unklar'>(null);
   useUnsavedGuard(
     !!phase,
-    'Die Objekte werden noch angelegt. Trotzdem verlassen? Schon Angelegtes bleibt — die Liste einfach noch einmal importieren, Vorhandenes wird erkannt.',
+    $t('wd.pages.PropertyImport.dieObjekteWerdenNoch'),
   );
 
   const table = loaded?.table ?? null;
@@ -171,11 +184,11 @@ function ImportFlow({
   const usesDefaults = !!plan?.rows.some((r) => r.input && r.dutyDefault);
   // Standort: nur bis GEO_MAX Objekte, und nur Adressen mit PLZ und Ort (sonst eher ein falscher Ort als keiner)
   const geoPossible = toCreate <= GEO_MAX;
-  const geoOn = geo && geoPossible;
-  const noPlaceCount = plan ? plan.rows.filter((r) => isSel(r) && !addressPlace(r.address)).length : 0;
+  const geoOn = geo && geoPossible && sucheGeht;
+  const noPlaceCount = plan ? plan.rows.filter((r) => isSel(r) && !hatOrt(r.address, orgLand)).length : 0;
 
   function applyTable(t: Table, source: string) {
-    const layout = detectLayout(t);
+    const layout = detectLayout(t, orgLand);
     const m = layout.mapping;
     setLoaded({ table: layout.table, source, skipped: layout.skipped });
     setHasHeader(layout.hasHeader);
@@ -193,7 +206,7 @@ function ImportFlow({
     setLoadError(null);
     setReading(true);
     try {
-      applyTable(await readImportFile(f), f.name);
+      applyTable(await readImportFile(f, 0, ansiKodierung(orgLand)), f.name);
       setPasteText('');
       setAppliedPaste('');
     } catch (e) {
@@ -208,7 +221,7 @@ function ImportFlow({
     if (!text.trim() || phase) return;
     setAppliedPaste(text);
     try {
-      applyTable(tableFromPaste(text), 'Eingefügte Tabelle');
+      applyTable(tableFromPaste(text), $t('wd.pages.PropertyImport.eingefuegteTabelle'));
     } catch (e) {
       setLoaded(null);
       setLoadError(e instanceof Error ? e.message : String(e));
@@ -232,7 +245,7 @@ function ImportFlow({
   function changeHeader(on: boolean) {
     if (!table) return;
     setHasHeader(on);
-    setMapping(mappingFor(table, on));
+    setMapping(mappingFor(table, on, orgLand));
     setToggled(new Map());
   }
 
@@ -287,11 +300,11 @@ function ImportFlow({
 
       // Standort aus der Adresse (OpenStreetMap, ≥ 1,1 s Abstand; nur mit PLZ und Ort) — abbrechbar, dann ohne Standort weiter
       const loc = new Map<number, GeoPoint>();
-      const geoNow = geo && rows.length <= GEO_MAX;
-      const findable = geoNow ? rows.filter((r) => addressPlace(r.address)) : [];
+      const geoNow = geo && sucheGeht && rows.length <= GEO_MAX;
+      const findable = geoNow ? rows.filter((r) => hatOrt(r.address, orgLand)) : [];
       for (let k = 0; k < findable.length && !cancelGeo.current; k++) {
         setPhase({ step: 'geo', done: k, total: findable.length });
-        const { point } = await locateAddress(findable[k].address);
+        const { point } = await locateAddress(findable[k].address, orgLand);
         if (point) loc.set(findable[k].i, point);
       }
 
@@ -314,7 +327,7 @@ function ImportFlow({
             created += part.length;
             continue;
           } catch (e) {
-            if (FATAL.test(why(e))) fatal = why(e);
+            if (istFatal(e)) fatal = why(e);
           }
         }
         for (const it of part) {
@@ -328,7 +341,7 @@ function ImportFlow({
             created++;
           } catch (e) {
             const reason = why(e);
-            if (FATAL.test(reason)) fatal = reason;
+            if (istFatal(e)) fatal = reason;
             failed.push({ line: it.r.line, name: it.r.name, reason });
           }
         }
@@ -337,7 +350,7 @@ function ImportFlow({
         created,
         failed,
         noLocation: rows.filter((r) => okIds.has(r.i) && !loc.has(r.i)).map((r) => r.name),
-        noPlace: rows.filter((r) => okIds.has(r.i) && !addressPlace(r.address)).length,
+        noPlace: rows.filter((r) => okIds.has(r.i) && !hatOrt(r.address, orgLand)).length,
         geo: geoNow,
         already,
         overLimit,
@@ -346,7 +359,7 @@ function ImportFlow({
       const msg = e instanceof Error ? e.message : String(e);
       setRunError(
         created
-          ? `${msg} — bis dahin angelegt: ${plural(created, 'Objekt', 'Objekte')}. Die Liste einfach noch einmal importieren: Vorhandenes wird erkannt.`
+          ? $t('wd.pages.PropertyImport.bisDahinAngelegtDie', { msg, plural: plural(created, $t('wd.pages.PropertyImport.objekt'), $t('wd.pages.PropertyImport.objekte')) })
           : msg,
       );
     } finally {
@@ -373,7 +386,7 @@ function ImportFlow({
   return (
     <div className="wd-imp">
       <div className="section-head">
-        <h2>1. Liste wählen</h2>
+        <h2>{$t('wd.pages.PropertyImport.t1ListeWaehlen')}</h2>
       </div>
       <div
         className={`card wd-imp-drop${drag ? ' drag' : ''}`}
@@ -390,10 +403,10 @@ function ImportFlow({
       >
         <div className="row">
           <button type="button" className="btn" onClick={() => fileRef.current?.click()} disabled={!!phase || reading}>
-            <FileUp className="i" aria-hidden /> {reading ? 'Wird gelesen …' : 'Excel- oder CSV-Datei wählen'}
+            <FileUp className="i" aria-hidden /> {reading ? $t('wd.pages.PropertyImport.wirdGelesen') : $t('wd.pages.PropertyImport.excelOderCsvDatei')}
           </button>
           <button type="button" className="btn ghost" onClick={() => downloadCsv('WinterDex_Objekte_Vorlage.csv', templateCsv())}>
-            <Download className="i" aria-hidden /> Vorlage herunterladen
+            <Download className="i" aria-hidden />{$t('wd.pages.PropertyImport.vorlageHerunterladen')}
           </button>
           <input
             ref={fileRef}
@@ -408,11 +421,11 @@ function ImportFlow({
           />
         </div>
         <label className="field wd-imp-paste">
-          Oder in Excel die Zeilen markieren, kopieren (Strg+C) und hier einfügen (Strg+V):
+          {$t('wd.pages.PropertyImport.oderInExcelDie')}
           <textarea
             rows={3}
             value={pasteText}
-            placeholder="Hier einfügen …"
+            placeholder={$t('wd.pages.PropertyImport.hierEinfuegen')}
             disabled={!!phase}
             onChange={(e) => setPasteText(e.target.value)}
             onPaste={(e: ClipboardEvent<HTMLTextAreaElement>) => {
@@ -426,31 +439,35 @@ function ImportFlow({
         </label>
         {pasteText.trim() && pasteText !== appliedPaste && (
           <button type="button" className="btn ghost small" onClick={() => onPasteText(pasteText)} disabled={!!phase}>
-            Eingefügte Tabelle übernehmen
+            {$t('wd.pages.PropertyImport.eingefuegteTabelleUebernehmen')}
           </button>
         )}
         {loadError && <div className="error-box">{loadError}</div>}
         {loaded && table && (
           <div className="wd-imp-file">
             <p style={{ margin: '14px 0 6px' }}>
-              <b>{loaded.source}</b> · {plural(dataCount, 'Zeile', 'Zeilen')}
-              {table.sheet && <span className="muted"> · Tabellenblatt „{table.sheet}“</span>}
+              <b>{loaded.source}</b> · {plural(dataCount, $t('wd.pages.PropertyImport.zeile'), $t('wd.pages.PropertyImport.zeilen'))}
+              {table.sheet && <span className="muted">{$tj('wd.pages.PropertyImport.tabellenblatt', { sheet: table.sheet })}</span>}
             </p>
             {table.moreSheets && (
               <p className="small muted" style={{ margin: '0 0 6px' }}>
-                Gelesen wird nur das erste Tabellenblatt. Andere Blätter bitte einzeln speichern oder kopieren.
+                {$t('wd.pages.PropertyImport.gelesenWirdNurDas')}
               </p>
             )}
             {loaded.skipped > 0 && (
               <p className="small muted" style={{ margin: '0 0 6px' }}>
-                {loaded.skipped === 1 ? 'Die Zeile' : `${loaded.skipped} Zeilen`} über den Überschriften{' '}
-                {loaded.skipped === 1 ? 'wird' : 'werden'} nicht übernommen.
+                {loaded.skipped === 1 ? $t('wd.pages.PropertyImport.dieZeile') : $t('wd.pages.PropertyImport.zeilen2', { skipped: loaded.skipped, '#': loaded.skipped })}{$tj('wd.pages.PropertyImport.ueberDenUeberschriftenNicht', { w: ' ', w2: loaded.skipped === 1 ? $t('wd.pages.PropertyImport.wird') : $t('wd.pages.PropertyImport.werden', { '#': loaded.skipped }) })}
               </p>
             )}
-            {table.ansi && <div className="info-box">Bitte kurz prüfen, ob die Umlaute (ä, ö, ü, ß) unten richtig aussehen.</div>}
+            {table.ansi &&
+              (dachBetrieb ? (
+                <div className="info-box">{$t('wd.pages.PropertyImport.bitteKurzPruefenOb')}</div>
+              ) : (
+                <div className="info-box">{$t('wd.pages.PropertyImport.bitteKurzPruefenOb2')}</div>
+              ))}
             <label className="wd-check">
               <input type="checkbox" checked={hasHeader} onChange={(e) => changeHeader(e.target.checked)} disabled={!!phase} />
-              Erste Zeile enthält Überschriften
+              {$t('wd.pages.PropertyImport.ersteZeileEnthaeltUeberschriften')}
             </label>
           </div>
         )}
@@ -458,42 +475,42 @@ function ImportFlow({
 
       {plan && table && dataCount === 0 && (
         <div className="info-box" style={{ marginTop: 12 }}>
-          Unter den Überschriften stehen keine Zeilen. Bitte die ganze Liste markieren und kopieren.
+          {$t('wd.pages.PropertyImport.unterDenUeberschriftenStehen')}
         </div>
       )}
 
       {plan && table && dataCount > 0 && (
         <>
           <div className="section-head">
-            <h2>2. Prüfen</h2>
+            <h2>{$t('wd.pages.PropertyImport.t2Pruefen')}</h2>
           </div>
           <p className="wd-imp-summary">
-            {plural(plan.count.ok, 'neues Objekt', 'neue Objekte')} erkannt.
-            {plan.count.missing > 0 && ` ${plural(plan.count.missing, 'Zeile', 'Zeilen')} ohne Adresse ${plan.count.missing === 1 ? 'wird' : 'werden'} übersprungen.`}
-            {plan.count.exists > 0 && ` ${plural(plan.count.exists, 'Objekt gibt', 'Objekte gibt')} es schon — nicht angehakt.`}
-            {plan.count.dup > 0 && ` ${plural(plan.count.dup, 'Zeile steht', 'Zeilen stehen')} doppelt in der Liste — nicht angehakt.`}
+            {plural(plan.count.ok, $t('wd.pages.PropertyImport.neuesObjekt'), $t('wd.pages.PropertyImport.neueObjekte'))}{$t('wd.pages.PropertyImport.erkannt')}
+            {plan.count.missing > 0 && $t('wd.pages.PropertyImport.ohneAdresseUebersprungen', { plural: plural(plan.count.missing, $t('wd.pages.PropertyImport.zeile'), $t('wd.pages.PropertyImport.zeilen')), w: plan.count.missing === 1 ? $t('wd.pages.PropertyImport.wird') : $t('wd.pages.PropertyImport.werden', { '#': plan.count.missing }) })}
+            {plan.count.exists > 0 && $t('wd.pages.PropertyImport.esSchonNichtAngehakt', { plural: plural(plan.count.exists, $t('wd.pages.PropertyImport.objektGibt'), $t('wd.pages.PropertyImport.objekteGibt')) })}
+            {plan.count.dup > 0 && $t('wd.pages.PropertyImport.doppeltInDerListe', { plural: plural(plan.count.dup, $t('wd.pages.PropertyImport.zeileSteht'), $t('wd.pages.PropertyImport.zeilenStehen')) })}
           </p>
 
           {!hasAddressCol && (
-            <div className="info-box">Keine Adress-Spalte erkannt — bitte unten unter „Spalten zuordnen“ festlegen.</div>
+            <div className="info-box">{$t('wd.pages.PropertyImport.keineAdressSpalteErkannt')}</div>
           )}
           <details className="card wd-imp-map" open={mapOpen} onToggle={(e) => setMapOpen(e.currentTarget.open)}>
             <summary>
-              Spalten zuordnen{' '}
+              {$tj('wd.pages.PropertyImport.spaltenZuordnen', { w: ' ' })}
               <span className="muted small">
-                ({mapped.length ? mapped.map((f) => f.label.replace(/ \(.*\)$/, '')).join(', ') : 'nichts erkannt — bitte zuordnen'})
+                ({mapped.length ? mapped.map((f) => f.label.replace(/ \(.*\)$/, '')).join(', ') : $t('wd.pages.PropertyImport.nichtsErkanntBitteZuordnen')})
               </span>
             </summary>
-            <p className="small muted">Welche Spalte der Liste gehört wohin? Nicht vorhandene Felder leer lassen.</p>
+            <p className="small muted">{$t('wd.pages.PropertyImport.welcheSpalteDerListe')}</p>
             <div className="wd-imp-map-grid">
               {FIELDS.map((f) => (
                 <label key={f.key} className="field">
                   {f.label}
                   <select value={mapping[f.key] ?? ''} onChange={(e) => setField(f.key, e.target.value)} disabled={!!phase}>
-                    <option value="">— nicht in der Liste —</option>
+                    <option value="">{$t('wd.pages.PropertyImport.nichtInDerListe')}</option>
                     {Array.from({ length: colCount }, (_, i) => (
                       <option key={i} value={i}>
-                        {hasHeader ? `${colLetter(i)} · ${(header[i] ?? '').slice(0, 30) || '(ohne Überschrift)'}` : `Spalte ${colLetter(i)}`}
+                        {hasHeader ? `${colLetter(i)} · ${(header[i] ?? '').slice(0, 30) || $t('wd.pages.PropertyImport.ohneUeberschrift')}` : $t('wd.pages.PropertyImport.spalte', { colLetter: colLetter(i) })}
                         {firstData?.[i] ? ` — z. B. ${firstData[i].slice(0, 24)}` : ''}
                       </option>
                     ))}
@@ -506,16 +523,16 @@ function ImportFlow({
 
           {usesDefaults && (
             <label className="field wd-imp-land">
-              Pflichtzeiten, wo in der Liste keine stehen
+              {$t('wd.pages.PropertyImport.pflichtzeitenWoInDer')}
               <select value={land} onChange={(e) => setLand(e.target.value as Land)} disabled={!!phase}>
-                {(Object.keys(LAND_LABELS) as Land[]).map((l) => (
+                {landWahl.map((l) => (
                   <option key={l} value={l}>
-                    {LAND_LABELS[l]}
+                    {landLabel(l)}
                   </option>
                 ))}
               </select>
               <span className="muted small field-hint">
-                Vorgabe: {dutyText(DUTY_DEFAULTS[land])}. {DUTY_HINTS[land]}
+                {$tj('wd.pages.PropertyImport.vorgabe', { dutyText: dutyText(dutyVorgabe(land)), dutyHinweis: dutyHinweis(land) })}
               </span>
             </label>
           )}
@@ -527,18 +544,18 @@ function ImportFlow({
                   <th>
                     <input
                       type="checkbox"
-                      aria-label="Alle neuen Objekte anhaken"
-                      title="Alle neuen Objekte anhaken"
+                      aria-label={$t('wd.pages.PropertyImport.alleNeuenObjekteAnhaken')}
+                      title={$t('wd.pages.PropertyImport.alleNeuenObjekteAnhaken')}
                       checked={allOn}
                       disabled={!newRows.length || !!phase}
                       onChange={(e) => toggleAll(e.target.checked)}
                     />
                   </th>
-                  <th>Zeile</th>
-                  <th>Objekt</th>
-                  <th>Auftraggeber</th>
-                  <th>Pflichtzeiten</th>
-                  <th className="wd-imp-st">Status</th>
+                  <th>{$t('wd.pages.PropertyImport.zeile')}</th>
+                  <th>{$t('wd.pages.PropertyImport.objekt')}</th>
+                  <th>{$t('wd.pages.PropertyImport.auftraggeber')}</th>
+                  <th>{$t('wd.pages.PropertyImport.pflichtzeiten')}</th>
+                  <th className="wd-imp-st">{$t('wd.pages.PropertyImport.status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -549,7 +566,7 @@ function ImportFlow({
                       <td>
                         <input
                           type="checkbox"
-                          aria-label={`Zeile ${r.line} anlegen`}
+                          aria-label={$t('wd.pages.PropertyImport.zeileAnlegen', { line: r.line })}
                           checked={on}
                           disabled={!r.input || !!phase}
                           onChange={(e) => toggle(r, e.target.checked)}
@@ -558,7 +575,7 @@ function ImportFlow({
                       <td className="muted">{r.line}</td>
                       <td className="wrap">
                         <b>{r.name || '—'}</b>
-                        {r.nameFromAddress && r.name && <span className="muted small"> (Name aus der Adresse)</span>}
+                        {r.nameFromAddress && r.name && <span className="muted small">{$t('wd.pages.PropertyImport.nameAusDerAdresse')}</span>}
                         <span className="wd-imp-sub">{r.address || '—'}</span>
                         {/* am Handy steht der Status hier, die Status-Spalte läge außerhalb des Bildschirms */}
                         <span className="wd-imp-st-inline">
@@ -568,7 +585,7 @@ function ImportFlow({
                       <td className="wrap muted">{r.customer || '—'}</td>
                       <td className="muted small">
                         {r.input ? dutyText(r.input.duty_times) : '—'}
-                        {r.input && r.dutyDefault && <span className="wd-imp-sub">Vorgabe {LAND_LABELS[land]}</span>}
+                        {r.input && r.dutyDefault && <span className="wd-imp-sub">{$t('wd.pages.PropertyImport.vorgabe2')}{landLabel(land)}</span>}
                       </td>
                       <td className="wd-imp-st">
                         <StatusBadge row={r} />
@@ -581,34 +598,42 @@ function ImportFlow({
           </div>
 
           <div className="section-head">
-            <h2>3. Anlegen</h2>
+            <h2>{$t('wd.pages.PropertyImport.t3Anlegen')}</h2>
           </div>
           <div className="card">
-            <label className="wd-check">
-              <input type="checkbox" checked={geoOn} onChange={(e) => setGeo(e.target.checked)} disabled={!!phase || !geoPossible} />
-              Standort aus der Adresse bestimmen (für Glätte-Frühwarnung und GPS-Abstand)
-            </label>
-            <p className="small muted" style={{ margin: '4px 0 0 26px' }}>
-              {geoPossible
-                ? 'Dazu werden die Adressen an OpenStreetMap (Nominatim) gesendet — etwa 1 Sekunde je Objekt.'
-                : `Bei mehr als ${GEO_MAX} Objekten auf einmal geht das nicht. Den Standort dann in der App vor Ort festlegen — oder die Liste aufteilen.`}
-              {geoOn && noPlaceCount > 0 && ` ${plural(noPlaceCount, 'Adresse hat', 'Adressen haben')} keine PLZ und keinen Ort — dafür wird kein Standort gesucht.`}
-            </p>
+            {sucheGeht ? (
+              <>
+                <label className="wd-check">
+                  <input type="checkbox" checked={geoOn} onChange={(e) => setGeo(e.target.checked)} disabled={!!phase || !geoPossible} />
+                  {dachBetrieb
+                    ? $t('wd.pages.PropertyImport.standortAusDerAdresse')
+                    : $t('wd.pages.PropertyImport.standortAusDerAdresse2')}
+                </label>
+                <p className="small muted" style={{ margin: '4px 0 0 26px' }}>
+                  {geoPossible
+                    ? $t('wd.pages.PropertyImport.dazuWerdenDieAdressen')
+                    : $t('wd.pages.PropertyImport.beiMehrAlsObjekten', { GEO_MAX })}
+                  {geoOn && noPlaceCount > 0 && $t('wd.pages.PropertyImport.keinePlzUndKeinen', { plural: plural(noPlaceCount, $t('wd.pages.PropertyImport.adresseHat'), $t('wd.pages.PropertyImport.adressenHaben')) })}
+                </p>
+              </>
+            ) : (
+              <p className="small muted">{$t('wd.pages.PropertyImport.denStandortLegstDu')}</p>
+            )}
 
             {limited && (
               <div className="info-box">
-                Im Gratis-Paket sind {FREE_PROPERTIES} aktive Objekte möglich
+                {$tj('wd.pages.PropertyImport.imGratisPaketSind', { FREE_PROPERTIES })}
                 {allowance === 0
-                  ? ` — dein Betrieb hat schon ${activeCount}. `
-                  : ` — angelegt ${allowance === 1 ? 'wird' : 'werden'} jetzt nur ${allowance === 1 ? 'das erste' : `die ersten ${allowance}`} der Auswahl. `}
-                Unbegrenzt viele gibt es mit Pro. {PRO_HOW} <a href={PRO_MAILTO}>E-Mail schreiben</a>
+                  ? $t('wd.pages.PropertyImport.deinBetriebHatSchon', { activeCount })
+                  : $t('wd.pages.PropertyImport.angelegtJetztNurDer', { w: allowance === 1 ? $t('wd.pages.PropertyImport.wird') : $t('wd.pages.PropertyImport.werden', { '#': allowance }), w2: allowance === 1 ? $t('wd.pages.PropertyImport.dasErste') : $t('wd.pages.PropertyImport.dieErsten', { allowance, '#': allowance }) })}
+                {$tj('wd.pages.PropertyImport.unbegrenztVieleGibtEs', { PRO_HOW })}<a href={PRO_MAILTO}>{$t('wd.pages.PropertyImport.eMailSchreiben')}</a>
                 <div className="row" style={{ marginTop: 8, alignItems: 'center' }}>
                   <button type="button" className="btn ghost small" onClick={() => void proNeuPruefen()} disabled={!!phase || proPruefung === 'prueft'}>
-                    {proPruefung === 'prueft' ? 'Wird geprüft …' : 'Pro schon abgeschlossen? Neu prüfen'}
+                    {proPruefung === 'prueft' ? $t('wd.pages.PropertyImport.wirdGeprueft') : $t('wd.pages.PropertyImport.proSchonAbgeschlossenNeu')}
                   </button>
                   {proPruefung === 'nein' && (
                     <span className="small muted" role="status">
-                      Noch kein Pro für deinen Betrieb gefunden — nach dem Kauf in der App kann es einen Moment dauern.
+                      {$t('wd.pages.PropertyImport.nochKeinProFuer')}
                     </span>
                   )}
                   {proPruefung === 'unklar' && (
@@ -621,7 +646,7 @@ function ImportFlow({
             )}
             {proPruefung === 'ja' && !pro && (
               <div className="info-box" role="status">
-                Pro ist aktiv — alle angehakten Objekte können jetzt angelegt werden.
+                {$t('wd.pages.PropertyImport.proIstAktivAlle')}
               </div>
             )}
 
@@ -630,9 +655,9 @@ function ImportFlow({
                 {/* Gratis-Rahmen 0: trotzdem klickbar — run() fragt Pro frisch (Kauf in der App) und legt dann alles an */}
                 <button type="button" className="btn" onClick={() => void run()} disabled={!!phase || selectedCount === 0}>
                   <Upload className="i" aria-hidden />{' '}
-                  {limited && allowance === 0 ? `Pro prüfen und ${plural(selectedCount, 'Objekt', 'Objekte')} anlegen` : `${plural(toCreate, 'Objekt', 'Objekte')} anlegen`}
+                  {limited && allowance === 0 ? $t('wd.pages.PropertyImport.proPruefenUndAnlegen', { plural: plural(selectedCount, $t('wd.pages.PropertyImport.objekt'), $t('wd.pages.PropertyImport.objekte')) }) : $t('wd.pages.PropertyImport.anlegen', { plural: plural(toCreate, $t('wd.pages.PropertyImport.objekt'), $t('wd.pages.PropertyImport.objekte')) })}
                 </button>
-                {!phase && selectedCount === 0 && !result && <span className="small muted">Nichts angehakt.</span>}
+                {!phase && selectedCount === 0 && !result && <span className="small muted">{$t('wd.pages.PropertyImport.nichtsAngehakt')}</span>}
               </div>
             )}
 
@@ -654,28 +679,28 @@ function ImportFlow({
 }
 
 function dutyText(d: DutyTimes): string {
-  if (d.mo_fr && d.mo_fr === d.sa && d.sa === d.so) return `täglich ${d.mo_fr}`;
-  return [d.mo_fr && `Mo–Fr ${d.mo_fr}`, d.sa && `Sa ${d.sa}`, d.so && `So ${d.so}`].filter(Boolean).join(' · ') || '—';
+  if (d.mo_fr && d.mo_fr === d.sa && d.sa === d.so) return $t('wd.pages.PropertyImport.taeglich', { mo_fr: d.mo_fr });
+  return [d.mo_fr && `Mo–Fr ${d.mo_fr}`, d.sa && $t('wd.pages.PropertyImport.sa', { sa: d.sa }), d.so && $t('wd.pages.PropertyImport.so', { so: d.so })].filter(Boolean).join(' · ') || '—';
 }
 
 function StatusBadge({ row }: { row: PlanRow }) {
   switch (row.status) {
     case 'ok':
-      return <span className="badge green">neu</span>;
+      return <span className="badge green">{$t('wd.pages.PropertyImport.neu')}</span>;
     case 'missing':
       return (
         <>
-          <span className="badge red">übersprungen</span>
+          <span className="badge red">{$t('wd.pages.PropertyImport.uebersprungen')}</span>
           <span className="wd-imp-sub">{row.reason}</span>
         </>
       );
     case 'exists':
-      return <span className="badge">schon vorhanden</span>;
+      return <span className="badge">{$t('wd.pages.PropertyImport.schonVorhanden')}</span>;
     case 'dup':
       return (
         <>
-          <span className="badge amber">doppelt</span>
-          <span className="wd-imp-sub">{row.reason.replace(/^doppelt in der Liste /, '')}</span>
+          <span className="badge amber">{$t('wd.pages.PropertyImport.doppelt')}</span>
+          <span className="wd-imp-sub">{row.dupOf !== undefined ? $t('wd.pages.PropertyImport.wieZeile', { dupOf: row.dupOf }) : row.reason}</span>
         </>
       );
   }
@@ -685,7 +710,7 @@ function Progress({ phase, onCancel }: { phase: Phase; onCancel: () => void }) {
   if (phase.step === 'check') {
     return (
       <p className="small muted" style={{ marginBottom: 0 }}>
-        <span className="spinner" /> Objektliste wird geprüft …
+        <span className="spinner" />{$t('wd.pages.PropertyImport.objektlisteWirdGeprueft')}
       </p>
     );
   }
@@ -699,15 +724,15 @@ function Progress({ phase, onCancel }: { phase: Phase; onCancel: () => void }) {
       {phase.step === 'geo' ? (
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <span className="small">
-            Standort {phase.done + 1} von {phase.total} wird bestimmt … {left > 3 && <span className="muted">noch etwa {left} s</span>}
+            {$tj('wd.pages.PropertyImport.standortVonWirdBestimmt', { w: phase.done + 1, total: phase.total })}{left > 3 && <span className="muted">{$tj('wd.pages.PropertyImport.nochEtwaS', { left })}</span>}
           </span>
           <button type="button" className="btn ghost small" onClick={onCancel}>
-            Abbrechen — ohne Standort weiter
+            {$t('wd.pages.PropertyImport.abbrechenOhneStandortWeiter')}
           </button>
         </div>
       ) : (
         <span className="small">
-          Objekte werden angelegt … {Math.min(phase.done + CHUNK, phase.total)} von {phase.total}
+          {$tj('wd.pages.PropertyImport.objekteWerdenAngelegtVon', { min: Math.min(phase.done + CHUNK, phase.total), total: phase.total })}
         </span>
       )}
     </div>
@@ -720,42 +745,41 @@ function ResultBox({ result }: { result: Result }) {
     <div className="wd-imp-result" role="status">
       <p className="wd-imp-result-head">
         {created > 0 && <CheckCircle2 className="i" aria-hidden />}
-        {plural(created, 'Objekt', 'Objekte')} angelegt
-        {failed.length > 0 && `, ${failed.length} nicht`}.
+        {plural(created, $t('wd.pages.PropertyImport.objekt'), $t('wd.pages.PropertyImport.objekte'))}{$t('wd.pages.PropertyImport.angelegt')}
+        {failed.length > 0 && $t('wd.pages.PropertyImport.nicht', { length: failed.length })}.
       </p>
       {failed.length > 0 && (
         <ul className="small">
           {failed.slice(0, 10).map((f) => (
             <li key={f.line}>
-              Zeile {f.line} „{f.name}“: {f.reason}
+              {$tj('wd.pages.PropertyImport.zeile2', { line: f.line, name: f.name, reason: f.reason })}
             </li>
           ))}
-          {failed.length > 10 && <li>… und {failed.length - 10} weitere</li>}
+          {failed.length > 10 && <li>{$tj('wd.pages.PropertyImport.undWeitere', { w: failed.length - 10 })}</li>}
         </ul>
       )}
       {result.already > 0 && (
         <p className="small muted">
-          {plural(result.already, 'Objekt war', 'Objekte waren')} inzwischen schon vorhanden und {result.already === 1 ? 'wurde' : 'wurden'} nicht
-          noch einmal angelegt.
+          {plural(result.already, $t('wd.pages.PropertyImport.objektWar'), $t('wd.pages.PropertyImport.objekteWaren'))}{$tj('wd.pages.PropertyImport.inzwischenSchonVorhandenUnd', { w: result.already === 1 ? $t('wd.pages.PropertyImport.wurde') : $t('wd.pages.PropertyImport.wurden', { '#': result.already }) })}
         </p>
       )}
       {result.overLimit > 0 && (
-        <p className="small muted">{plural(result.overLimit, 'Objekt', 'Objekte')} nicht angelegt — Gratis-Grenze erreicht.</p>
+        <p className="small muted">{plural(result.overLimit, $t('wd.pages.PropertyImport.objekt'), $t('wd.pages.PropertyImport.objekte'))}{$t('wd.pages.PropertyImport.nichtAngelegtGratisGrenze')}</p>
       )}
       {created > 0 && noLocation.length > 0 && (
         <p className="small muted">
           {result.geo
-            ? `Ohne Standort (in der App vor Ort festlegen): ${noLocation.slice(0, 15).join(', ')}${noLocation.length > 15 ? ` und ${noLocation.length - 15} weitere` : ''}.`
-            : 'Den Standort legst du in der App vor Ort fest.'}
-          {result.geo && result.noPlace > 0 && ' Tipp: Mit PLZ und Ort in der Adresse wird der Standort automatisch bestimmt.'}
+            ? $t('wd.pages.PropertyImport.ohneStandortInDer', { join: noLocation.slice(0, 15).join(', '), w: noLocation.length > 15 ? $t('wd.pages.PropertyImport.undWeitere2', { w: noLocation.length - 15 }) : '' })
+            : $t('wd.pages.PropertyImport.denStandortLegstDu')}
+          {result.geo && result.noPlace > 0 && $t('wd.pages.PropertyImport.tippMitPlzUnd')}
         </p>
       )}
       {failed.length > 0 && (
-        <p className="small muted">Die Liste einfach noch einmal importieren: schon Angelegtes wird erkannt und nicht doppelt angelegt.</p>
+        <p className="small muted">{$t('wd.pages.PropertyImport.dieListeEinfachNoch')}</p>
       )}
       <div className="row">
         <Link className="btn small" to="../objekte">
-          Zur Objektliste
+          {$t('wd.pages.PropertyImport.zurObjektliste')}
         </Link>
       </div>
     </div>

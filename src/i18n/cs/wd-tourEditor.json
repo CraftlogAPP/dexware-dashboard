@@ -1,0 +1,11 @@
+{
+ "wd.tourEditor.strassenNetz.antwortUnbrauchbar": "Nepoužitelná odpověď",
+ "wd.tourEditor.strassenNetz.strassennetzNichtErreichbar": "Silniční síť není dostupná",
+ "wd.tourEditor.tourBau.strasse": "Ulice {{w}}",
+ "wd.tourEditor.tourBau.bitteGibDerStrassen": "Pojmenujte prosím trasu ulic.",
+ "wd.tourEditor.tourBau.zeichneMindestensEineStrasse": "Nakreslete na mapě alespoň jednu ulici.",
+ "wd.tourEditor.tourBau.hoechstensStrassenJeTour": "Nejvýše {{TOUR_MAX_ABSCHNITTE}} ulic na trasu.",
+ "wd.tourEditor.tourBau.strasseIstKuerzerAls": "Ulice {{w}} je kratší než {{STRASSE_MIN_M}} m – odeberte ji prosím nebo ji nakreslete znovu.",
+ "wd.tourEditor.tourBau.dieTourIstZu": "Trasa je na jednu čáru příliš dlouhá. Rozdělte ji prosím na dvě trasy ulic.",
+ "wd.tourEditor.tourBau.dieStrassenPassenNicht": "Ulice neodpovídají čáře. Načtěte prosím stránku znovu a zkuste to ještě jednou."
+}

@@ -1,0 +1,521 @@
+{
+  "basis": "9c27b61cc1b6fe488aeb978b11884d4255bfc198",
+  "ausgenommen": [
+    {
+      "datei": "src/winterdex/auftraggeberMail.ts",
+      "grund": "wortgleiche Kopie der App-Quelle (Fingerabdruck-Test); Sprache kommt mit der App-Fassung"
+    },
+    {
+      "datei": "src/winterdex/aufEinenBlick.ts",
+      "grund": "zeichengleich mit der App (mobile/src/pdf/aufEinenBlick.ts); App-Fassung mit Sprache übernehmen"
+    },
+    {
+      "datei": "src/winterdex/monatsRueckblick.ts",
+      "grund": "zeichengleich mit der App (mobile/src/lib/monatsRueckblick.ts); App-Fassung mit Text-Tabelle übernommen 17.12. — Texte setzt rueckblickDaten.ts (Handänderung)"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/strassenTour.ts",
+      "grund": "zeichengleich mit der App (mobile/src/lib/strassenTour.ts, App 270c88c) mit Text-Tabelle — Texte setzt aussendienst/tourTexte.ts aus dem Wörterbuch"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/geo.ts",
+      "grund": "zeichengleich mit der App (mobile/src/lib/geo.ts, App 270c88c) mit Text-Tabelle — Texte setzt aussendienst/tourTexte.ts aus dem Wörterbuch"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/tourGratis.ts",
+      "grund": "zeichengleich mit der App (mobile/src/lib/tourGratis.ts, App 270c88c) mit Text-Tabelle — Texte setzt aussendienst/tourTexte.ts aus dem Wörterbuch"
+    },
+    {
+      "datei": "src/winterdex/einsatz/demo.tsx",
+      "grund": "Beispiel-Daten"
+    },
+    {
+      "datei": "src/winterdex/einsatz/demoFahrt.ts",
+      "grund": "Beispiel-Daten"
+    }
+  ],
+  "rahmenZusatz": [
+    "src/components/AppArea.tsx",
+    "src/auth/LoginScreen.tsx",
+    "src/auth/confirmReturn.ts",
+    "src/components/ErrorBoundary.tsx"
+  ],
+  "dateien": [
+    "src/auth/AppAuthContext.tsx",
+    "src/auth/LoginScreen.tsx",
+    "src/auth/confirmReturn.ts",
+    "src/components/AboPage.tsx",
+    "src/components/AppArea.tsx",
+    "src/components/AussenPaketKaufweg.tsx",
+    "src/components/EinzelKaufweg.tsx",
+    "src/components/ErrorBoundary.tsx",
+    "src/components/ErsteSchritte.tsx",
+    "src/components/ExcelButton.tsx",
+    "src/components/FeedbackAdminPage.tsx",
+    "src/components/FeedbackForm.tsx",
+    "src/components/FeedbackZentral.tsx",
+    "src/components/GanzjahrKasse.tsx",
+    "src/components/LegalLinks.tsx",
+    "src/components/OrgContext.tsx",
+    "src/components/PaddleKasse.tsx",
+    "src/components/PruefpaketKaufweg.tsx",
+    "src/components/TeamPage.tsx",
+    "src/components/VerifyProof.tsx",
+    "src/components/WebBuy.tsx",
+    "src/components/form.tsx",
+    "src/components/ui.tsx",
+    "src/lib/abo.ts",
+    "src/lib/aboAnzeige.ts",
+    "src/lib/aussenPaket.ts",
+    "src/lib/einzelKasse.ts",
+    "src/lib/format.ts",
+    "src/lib/ganzjahr.ts",
+    "src/lib/gutschein.ts",
+    "src/lib/logoutGuard.ts",
+    "src/lib/orgApi.ts",
+    "src/lib/paddleKasse.ts",
+    "src/lib/print.ts",
+    "src/lib/proStand.ts",
+    "src/lib/prueffrist.ts",
+    "src/lib/pruefpaket.ts",
+    "src/lib/retryLater.ts",
+    "src/lib/supabaseClients.ts",
+    "src/lib/tableImport.ts",
+    "src/lib/webOnboarding.ts",
+    "src/lib/xlsx.ts",
+    "src/winterdex/AuftraggeberBerichtTeil.tsx",
+    "src/winterdex/EinsatzSteuerung.tsx",
+    "src/winterdex/ErfassungKarte.tsx",
+    "src/winterdex/FahrtAnsicht.tsx",
+    "src/winterdex/FahrtKarte.tsx",
+    "src/winterdex/GlaetteFruehwarnung.tsx",
+    "src/winterdex/GratisHinweise.tsx",
+    "src/winterdex/HeuteNacht.tsx",
+    "src/winterdex/KeinEinsatzKnopf.tsx",
+    "src/winterdex/KundenLinkKarte.tsx",
+    "src/winterdex/MitteilungsCenter.tsx",
+    "src/winterdex/MorgenKopf.tsx",
+    "src/winterdex/NeuWeckerHinweis.tsx",
+    "src/winterdex/Onboarding.tsx",
+    "src/winterdex/RouteSketch.tsx",
+    "src/winterdex/RueckblickHinweis.tsx",
+    "src/winterdex/StreumittelKarte.tsx",
+    "src/winterdex/WetterZeitleiste.tsx",
+    "src/winterdex/WinterdexArea.tsx",
+    "src/winterdex/api.ts",
+    "src/winterdex/auftraggeberBericht.ts",
+    "src/winterdex/aussendienst/Aussendienst.tsx",
+    "src/winterdex/aussendienst/Felder.tsx",
+    "src/winterdex/aussendienst/Karte.tsx",
+    "src/winterdex/aussendienst/Mehr.tsx",
+    "src/winterdex/aussendienst/StreckeDetail.tsx",
+    "src/winterdex/aussendienst/StreckeFahren.tsx",
+    "src/winterdex/aussendienst/Strecken.tsx",
+    "src/winterdex/aussendienst/geo.ts",
+    "src/winterdex/aussendienst/runStore.ts",
+    "src/winterdex/dialogs.tsx",
+    "src/winterdex/einsatz/amount.ts",
+    "src/winterdex/einsatz/backend.ts",
+    "src/winterdex/einsatz/context.tsx",
+    "src/winterdex/einsatz/data.ts",
+    "src/winterdex/einsatz/photo.ts",
+    "src/winterdex/einsatz/send.ts",
+    "src/winterdex/einsatz/store.ts",
+    "src/winterdex/einsatzDaten.ts",
+    "src/winterdex/erfassung.ts",
+    "src/winterdex/exportActions.ts",
+    "src/winterdex/exportLists.ts",
+    "src/winterdex/fahrtZeit.ts",
+    "src/winterdex/glaetteZeit.ts",
+    "src/winterdex/gratisLage.ts",
+    "src/winterdex/heuteNachtDaten.ts",
+    "src/winterdex/importObjects.ts",
+    "src/winterdex/kartenBild.ts",
+    "src/winterdex/keinEinsatz.ts",
+    "src/winterdex/kundenLink.ts",
+    "src/winterdex/labels.ts",
+    "src/winterdex/mitteilungenDaten.ts",
+    "src/winterdex/morgenDaten.ts",
+    "src/winterdex/nachweisZeit.ts",
+    "src/winterdex/objektLoeschen.ts",
+    "src/winterdex/objekteinsaetze.ts",
+    "src/winterdex/pages/Dankeschoen.tsx",
+    "src/winterdex/pages/Einsatz.tsx",
+    "src/winterdex/pages/EinsatzErfassen.tsx",
+    "src/winterdex/pages/KundenLinks.tsx",
+    "src/winterdex/pages/Mitteilungen.tsx",
+    "src/winterdex/pages/NachDemWinter.tsx",
+    "src/winterdex/pages/OperationDetail.tsx",
+    "src/winterdex/pages/Operations.tsx",
+    "src/winterdex/pages/Overview.tsx",
+    "src/winterdex/pages/Properties.tsx",
+    "src/winterdex/pages/PropertyDetail.tsx",
+    "src/winterdex/pages/PropertyImport.tsx",
+    "src/winterdex/pages/Report.tsx",
+    "src/winterdex/pages/RouteDetail.tsx",
+    "src/winterdex/pages/Routes.tsx",
+    "src/winterdex/pages/Rueckblick.tsx",
+    "src/winterdex/pages/RunDetail.tsx",
+    "src/winterdex/pages/SchadenfallAkte.tsx",
+    "src/winterdex/pages/TourEditor.tsx",
+    "src/winterdex/pro.ts",
+    "src/winterdex/pruefen.ts",
+    "src/winterdex/report.ts",
+    "src/winterdex/routeReport.ts",
+    "src/winterdex/routes.ts",
+    "src/winterdex/rueckblickDaten.ts",
+    "src/winterdex/schadenfallAkte.ts",
+    "src/winterdex/standortWetterDaten.ts",
+    "src/winterdex/strassen.ts",
+    "src/winterdex/strassenTour.ts",
+    "src/winterdex/streckeLoeschen.ts",
+    "src/winterdex/streumenge.ts",
+    "src/winterdex/streumittel.ts",
+    "src/winterdex/tour.ts",
+    "src/winterdex/tourEditor/strassenNetz.ts",
+    "src/winterdex/tourEditor/tourBau.ts",
+    "src/winterdex/types.ts",
+    "src/winterdex/weckEmpfindlichkeit.ts",
+    "src/winterdex/wetterBeleg.ts",
+    "src/winterdex/wetterDemo.ts",
+    "src/winterdex/wetterGuide.ts",
+    "src/winterdex/wetterQuelle.ts",
+    "src/winterdex/winterdienstPlan.ts"
+  ],
+  "teile": {
+    "rahmen": 767,
+    "wd": 1724,
+    "wd-aussendienst": 431,
+    "wd-einsatz": 13,
+    "wd-pages": 720,
+    "wd-tourEditor": 9
+  },
+  "jsxZeichen": {
+    "rahmen.components.AboPage.aboTarif": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "rahmen.components.AboPage.detailsKuendigungFindestDu": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "rahmen.components.AboPage.playStoreProfilbildZahlungen": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "rahmen.components.AboPage.widerrufErstattung": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "rahmen.components.PaddleKasse.widerrufErstattung": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "rahmen.components.WebBuy.widerrufErstattung": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "wd.HeuteNacht.t0C": [
+      [
+        " ",
+        "&nbsp;"
+      ]
+    ],
+    "wd.HeuteNacht.ueber0C": [
+      [
+        " ",
+        "&nbsp;"
+      ]
+    ],
+    "wd.HeuteNacht.werteLuft2M": [
+      [
+        " ",
+        "&nbsp;"
+      ]
+    ],
+    "wd.aussendienst.Mehr.aboTarif": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "wd.aussendienst.Strecken.deineStrassenTourenStehen": [
+      [
+        " ",
+        "&nbsp;"
+      ]
+    ],
+    "wd.pages.EinsatzErfassen.bleibtEsSoUngenau": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "wd.pages.EinsatzErfassen.soErlaubstDuIhn": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "wd.pages.Overview.t48HOhneEinsatz": [
+      [
+        ">",
+        "&gt;"
+      ]
+    ],
+    "wd.pages.RunDetail.serverEingangPruefcode": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ]
+  },
+  "vonHand": [
+    "src/App.tsx",
+    "src/winterdex/akteDaten.ts",
+    "src/winterdex/hausGenau.ts",
+    "src/winterdex/geo.ts",
+    "src/kunden/nachweisDaten.ts",
+    "src/kunden/NachweisSeite.tsx",
+    "src/kunden/AbmeldenSeite.tsx",
+    "src/kunden/kundenTexte.ts",
+    "src/kunden/kundenSprache.ts",
+    "src/objektdex/jahresnachweisPdf.ts"
+  ],
+  "kopien": [
+    {
+      "datei": "src/winterdex/auftraggeberMail.ts",
+      "quelle": "WinterDex mobile/src/lib/auftraggeberMail.ts (feat/intl-update2-mail-us fb59f1d auf feat/international 6e688d5: Mail in 14 Sprachen, Maßnahme „gestreut“ neutral, Englisch für Betriebe in den USA, Datenschutz-Link „englische Seite“)",
+      "pruefung": "tests/auftraggeber-bericht-karte.test.mjs: Fingerabdruck MAIL_SHA + [7] byte-gleich mit der App; Deutsch Zeichen für Zeichen: App-Test DE_SHA"
+    },
+    {
+      "datei": "src/winterdex/appRecht/lib/recht.ts",
+      "quelle": "WinterDex mobile/src/lib/recht.ts (feat/international 603feca, Rechtstexte/Grenzen je Land)",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
+    },
+    {
+      "datei": "src/winterdex/appRecht/lib/rechtLaender.ts",
+      "quelle": "WinterDex mobile/src/lib/rechtLaender.ts (feat/international 02377c1, Rechtstexte/Grenzen je Land, Maßnahme neutral fi/bg)",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
+    },
+    {
+      "datei": "src/winterdex/appRecht/lib/laender.ts",
+      "quelle": "WinterDex mobile/src/lib/laender.ts (feat/international 603feca, Rechtstexte/Grenzen je Land)",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
+    },
+    {
+      "datei": "src/winterdex/appRecht/lib/regionen.ts",
+      "quelle": "WinterDex mobile/src/lib/regionen.ts (feat/international 603feca, Rechtstexte/Grenzen je Land)",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
+    },
+    {
+      "datei": "src/winterdex/appRecht/data/laenderGrenzen.ts",
+      "quelle": "WinterDex mobile/src/data/laenderGrenzen.ts (feat/international 603feca, Rechtstexte/Grenzen je Land)",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
+    },
+    {
+      "datei": "src/winterdex/appRecht/data/regionenGrenzen.ts",
+      "quelle": "WinterDex mobile/src/data/regionenGrenzen.ts (feat/international 603feca, Rechtstexte/Grenzen je Land)",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
+    },
+    {
+      "datei": "src/winterdex/monatsRueckblick.ts",
+      "quelle": "WinterDex mobile/src/lib/monatsRueckblick.ts (feat/international 89b564f, Text-Tabelle RbTexte + setzeMonatsRueckblickTexte)",
+      "pruefung": "tests/i18n-hand.test.mjs [Rueckblick]: Fingerabdruck + byte-gleich mit der App (WINTERDEX_MOBILE); Deutsch Zeichen für Zeichen wie die alte Kopie"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/strassenTour.ts",
+      "quelle": "WinterDex mobile/src/lib/strassenTour.ts (feat/international 270c88c, Text-Tabelle STRASSEN_TOUR_TEXTE + setzeStrassenTourTexte)",
+      "pruefung": "tests/browser-touren.test.mjs [1]: Fingerabdruck + byte-gleich mit der App (WINTERDEX_MOBILE, im Release Pflicht); Deutsch Zeichen für Zeichen wie die alte Kopie: tests/browser-touren.test.mjs [Texte]"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/geo.ts",
+      "quelle": "WinterDex mobile/src/lib/geo.ts (feat/international 270c88c, Formate GeoTexte + setzeGeoTexte)",
+      "pruefung": "tests/browser-touren.test.mjs [1]: Fingerabdruck + byte-gleich mit der App (WINTERDEX_MOBILE, im Release Pflicht); Deutsch Zeichen für Zeichen wie die alte Kopie: tests/browser-touren.test.mjs [Texte]"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/tourGratis.ts",
+      "quelle": "WinterDex mobile/src/lib/tourGratis.ts (feat/international 270c88c, TOUR_GRATIS_TEXTE + setzeTourGratisTexte)",
+      "pruefung": "tests/browser-touren.test.mjs [1]: Fingerabdruck + byte-gleich mit der App (WINTERDEX_MOBILE, im Release Pflicht); Deutsch Zeichen für Zeichen wie die alte Kopie: tests/browser-touren.test.mjs [Texte]"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/tourVorlagen.ts",
+      "quelle": "WinterDex mobile/src/i18n/kopien/tourVorlagen.ts (feat/international 270c88c, erzeugt aus den Wörterbüchern der App: Vorlagen der Platzhalter-Namen aller Sprachen)",
+      "pruefung": "tests/browser-touren.test.mjs [1]: Fingerabdruck + byte-gleich mit der App (WINTERDEX_MOBILE)"
+    }
+  ],
+  "mehrzahl": [
+    "rahmen.lib.logoutGuard.liegenNochEintraegeDie",
+    "rahmen.lib.logoutGuard.sind",
+    "rahmen.lib.paddleKasse.fuerJahre",
+    "rahmen.lib.paddleKasse.fuerMonate",
+    "rahmen.lib.paddleKasse.fuerTage",
+    "rahmen.lib.paddleKasse.fuerWochen",
+    "rahmen.lib.paddleKasse.proJahr",
+    "rahmen.lib.pruefpaket.und",
+    "wd.AuftraggeberBerichtTeil.weiterenObjekten",
+    "wd.EinsatzSteuerung.objekte",
+    "wd.EinsatzSteuerung.personenWerden",
+    "wd.GlaetteFruehwarnung.handys",
+    "wd.HeuteNacht.objekte",
+    "wd.MorgenKopf.offeneObjekteAnzeigen",
+    "wd.RueckblickHinweis.einsaetze",
+    "wd.RueckblickHinweis.naechte",
+    "wd.RueckblickHinweis.objekte",
+    "wd.auftraggeberBericht.mails",
+    "wd.aussendienst.Karte.fehlen",
+    "wd.aussendienst.Karte.objekteHaben",
+    "wd.aussendienst.StreckeFahren.abschnitte",
+    "wd.aussendienst.StreckeFahren.strassen",
+    "wd.aussendienst.StreckeFahren.stuecken",
+    "wd.aussendienst.StreckeFahren.unterbrechungen",
+    "wd.aussendienst.Strecken.fahrtenWarten",
+    "wd.aussendienst.Strecken.freieFahrten",
+    "wd.aussendienst.tour.strassenTour.strassen",
+    "wd.aussendienst.tour.strassenTour.zusaetzlicheStrassen",
+    "wd.einsatz.send.fotosWaren",
+    "wd.einsatzDaten.alleDeine",
+    "wd.einsatzDaten.alleHabenBestaetigt",
+    "wd.einsatzDaten.ausgewaehltePersonen",
+    "wd.einsatzDaten.geraete",
+    "wd.einsatzDaten.objekte",
+    "wd.einsatzDaten.objekteHaben",
+    "wd.gratisLage.objekte",
+    "wd.gratisLage.strassenTouren",
+    "wd.heuteNachtDaten.alleBetroffenenObjekteHeute",
+    "wd.heuteNachtDaten.objekte",
+    "wd.heuteNachtDaten.strassenTouren",
+    "wd.keinEinsatz.amtlicheWarnungen",
+    "wd.morgenDaten.alleObjekteErledigt",
+    "wd.morgenDaten.geradeNiemandUnterwegs",
+    "wd.morgenDaten.objekte",
+    "wd.morgenDaten.weitereObjekte",
+    "wd.objektLoeschen.einsaetze",
+    "wd.pages.Einsatz.einsaetzeWarten",
+    "wd.pages.Einsatz.wartenEinsaetze",
+    "wd.pages.EinsatzErfassen.fotos",
+    "wd.pages.EinsatzErfassen.heuteNochOffen",
+    "wd.pages.PropertyImport.dieErsten",
+    "wd.pages.PropertyImport.werden",
+    "wd.pages.PropertyImport.wurden",
+    "wd.pages.PropertyImport.zeilen2",
+    "wd.pages.Routes.strassenTour2",
+    "wd.pages.RunDetail.abschnitte",
+    "wd.pages.RunDetail.strassenDerTourVon",
+    "wd.pages.TourEditor.punkte",
+    "wd.report.einsaetze",
+    "wd.report.fotos",
+    "wd.report.tageMitEinsatz",
+    "wd.routeReport.abschnitte",
+    "wd.routeReport.fotosZuDieserFahrt",
+    "wd.routeReport.strassenDerTourVon",
+    "wd.rueckblickDaten.davonFahrten",
+    "wd.rueckblickDaten.einsaetzeDokumentiert",
+    "wd.rueckblickDaten.einsatztage",
+    "wd.rueckblickDaten.fahrten",
+    "wd.rueckblickDaten.meinImWinterdienstEinsaetze",
+    "wd.rueckblickDaten.mitWinterdexEinsaetzeDokumentier",
+    "wd.rueckblickDaten.mitWinterdexStandEinsaetze",
+    "wd.rueckblickDaten.naechteImEinsatz",
+    "wd.rueckblickDaten.objekteBetreut",
+    "wd.schadenfallAkte.eintraege",
+    "wd.schadenfallAkte.zumZeitpunktGueltigeAmtliche",
+    "wd.standortWetterDaten.glaetteUnbekannt",
+    "wd.standortWetterDaten.glaetteUnwahrscheinlich",
+    "wd.strassenTour.strassen",
+    "wd.streckeLoeschen.fahrten",
+    "wd.streumenge.einsaetze",
+    "wd.streumenge.mengeInEinsaetzen",
+    "wd.streumittel.und",
+    "wd.wetterQuelle.datenquellen"
+  ],
+  "neu": [
+    {
+      "datei": "src/winterdex/appRecht/types.ts",
+      "grund": "Ersatz für mobile/src/types.ts (nur DutyTimes), damit die App-Kopien unverändert bleiben",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]"
+    },
+    {
+      "datei": "src/winterdex/rechtBetrieb.ts",
+      "grund": "Rechtstext für Betriebe außerhalb DE/AT/CH (lädt appRecht bei Bedarf); nur über rechtsBasis (types.ts, Handänderung) erreichbar — DE/AT/CH nehmen weiter LEGAL_BASIS",
+      "pruefung": "tests/i18n-ausland.test.mjs [Recht]"
+    },
+    {
+      "datei": "src/winterdex/geoFremd.ts",
+      "grund": "Standort aus der Adresse für Betriebe außerhalb DE/AT/CH (nur im Land des Betriebs, PLZ-Form des Landes, gleiche Strenge wie hausGenau.ts); nur über geo.ts locateAddress/hatOrt mit Land außerhalb DE/AT/CH erreichbar (Handänderung) — DE/AT/CH wie bisher",
+      "pruefung": "tests/geo-fremd.test.mjs [1]–[6]"
+    },
+    {
+      "datei": "src/lib/rechtsUrl.ts",
+      "grund": "Rechtstexte von WinterDex je Sprache — EINE Regel, Zeichen für Zeichen gleich in App (mobile/src/lib/rechtsUrl.ts) und Edge Function (supabase/functions/_shared/rechtsUrl.ts); nur über Handänderungen erreichbar, Deutsch = die bisherigen Adressen",
+      "pruefung": "tests/i18n-hand.test.mjs [Rechtstexte]"
+    },
+    {
+      "datei": "src/winterdex/wetterFaehig.ts",
+      "grund": "Wetter-Funktionen nur DE/AT/CH, Dexware-Pakete nur DE/AT/CH/LI — dieselbe Regel wie die App (mobile/src/lib/wetterFaehig.ts + appRecht/lib/laender.ts faehig), ohne die großen Ländergrenzen ins Hauptpaket zu laden; nur über Handänderungen (B1) erreichbar, DE/AT/CH und Betriebe ohne Land wie bisher",
+      "pruefung": "tests/wetter-faehig.test.mjs [Regel] [Stellen] [Plan]"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tourTexte.ts",
+      "grund": "Setzt die Text-Tabellen der Tour-Kopien (tour/strassenTour.ts, geo.ts, tourGratis.ts) aus dem Wörterbuch des Dashboards, wie die App mit i18n/kopien/*.ts; Deutsch = Standard der Kopien; gespeicherte Werte (Ersatznamen, „(neu …)“, Tour-Notiz) bleiben deutsch. Geladen über StreckeFahren.tsx und TourEditor.tsx (Handänderungen)",
+      "pruefung": "tests/browser-touren.test.mjs [Texte]"
+    },
+    {
+      "datei": "src/winterdex/onboardingLaender.ts",
+      "grund": "Betrieb im Browser in allen Ziel-Ländern anlegen wie die App: Länderliste (deutsche Oberfläche DE/AT/CH wie bisher), Vorauswahl, Berichtssprache/Zeitzone nach dem Anlegen",
+      "pruefung": "tests/onboarding-laender.test.mjs"
+    },
+    {
+      "datei": "src/winterdex/OhneWetterSchritt.tsx",
+      "grund": "Nach dem Anlegen eines Betriebs ohne Wetter-Dienste: kein Schritt „Wetter-Guide & Mitteilungen“, nur ein abgelehnter Empfehlungs-Code (Texte des Onboardings)",
+      "pruefung": "tests/onboarding-laender.test.mjs [Schritt]"
+    },
+    {
+      "datei": "src/winterdex/landNamen.ts",
+      "grund": "Ländernamen der App (erzeugt von tools/i18n/landnamen.mjs aus mobile/src/i18n/<sprache>/typen.ts)",
+      "pruefung": "tests/onboarding-laender.test.mjs [Namen] (byte-gleich mit der Erzeugung aus der App, WINTERDEX_MOBILE)"
+    },
+    {
+      "datei": "src/winterdex/NurAngebote.tsx",
+      "grund": "Routen-Sperre für Dankeschön/Nach dem Winter außerhalb DE/AT/CH/LI oder nicht-deutscher Oberfläche (Umleitung auf die Übersicht)",
+      "pruefung": "tests/wetter-faehig.test.mjs [Routen]"
+    },
+    {
+      "datei": "src/winterdex/zeitenNeutral.ts",
+      "grund": "Keine erfundene Pflicht außerhalb DE/AT/CH (17.12.2026, wie die App): neutrale Zeiten (wd.zeitenNeutral.*) statt der „Pflichtzeiten“-Texte für Betriebe außerhalb DE/AT/CH, über den Ersatz im Übersetzungskern; gesetzt nur über WinterdexArea.tsx (Handänderung) — DE/AT/CH und Betriebe ohne Land: kein Ersatz",
+      "pruefung": "tests/zeiten-neutral.test.mjs"
+    },
+    {
+      "datei": "src/kunden/dexwareHinweis.ts",
+      "grund": "Hinweis auf andere Dexware-Apps im Fuß der Nachweis-Seite nur deutsch + DE/AT/CH/LI/ohne Land (gleiche Regel wie winterdex/wetterFaehig.ts dexwareAngeboteSichtbar, ohne den Übersetzungskern zu laden); nur über NachweisSeite.tsx (Handänderung) erreichbar",
+      "pruefung": "tests/wetter-faehig.test.mjs [Kunden]"
+    },
+    {
+      "datei": "src/lib/masse.ts",
+      "grund": "Maße der USA (°F, in, mph, ft, mi — Update 2, U7, wie die App i18n/format.ts): rechnet nur um, wenn usMasse() (amerikanisches Englisch, nie Deutsch); nur über Handänderungen erreichbar, auf Deutsch geben alle Wert-Funktionen den Wert unverändert zurück",
+      "pruefung": "tests/i18n-masse.test.mjs [1]–[4]"
+    },
+    {
+      "datei": "src/lib/dexwareRecht.ts",
+      "grund": "Rechtstexte von dexware.app in der Sprache der Seite (Update 2, U8; Sprachfassungen von intl-recht unter dexware.app/<sprache>/): Deutsch/ohne Sprache → genau die bisherigen Adressen dexware.app/<seite>.html, sonst /<sprache>/, no/nn → nb, Rückfall /en/; nur über Handänderungen erreichbar (Kasse, Abo-Seite, WebBuy, LegalLinks, einzelKasse)",
+      "pruefung": "tests/dexware-recht.test.mjs [1]–[3]"
+    },
+    {
+      "datei": "src/winterdex/streuUS.ts",
+      "grund": "Streumengen in den USA (Update 2, lb/gal — Alex 17.12.2026): Anzeige gespeicherter Mengen in lb, gal, lb/1000 ft² und Rückrechnung der Eingabe beim Speichern, nur wenn usMasse() (amerikanisches Englisch, nie Deutsch); gespeichert bleibt metrisch; nur über Handänderungen erreichbar (amount.ts, labels.ts, exportLists.ts, Operations.tsx, kundenSprache.ts), auf Deutsch gibt jede Funktion genau das bisherige Ergebnis",
+      "pruefung": "tests/streu-us.test.mjs [1]–[5]"
+    }
+  ]
+}

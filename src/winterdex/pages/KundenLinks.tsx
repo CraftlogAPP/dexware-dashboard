@@ -9,7 +9,7 @@ import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import {
   NAMEN_TEXT,
-  abrufText,
+  abrufKurz,
   datumText,
   kundenLinkKurz,
   kundenLinkApi,
@@ -18,6 +18,8 @@ import {
   type KundenLinkApi,
   type KundenLinkZeile,
 } from '../kundenLink';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 export function KundenLinks() {
   const { client } = useAppAuth();
@@ -35,19 +37,19 @@ export function KundenLinksInhalt({ darf, api }: { darf: boolean; api: KundenLin
   if (!darf) {
     return (
       <>
-        <h1>Kunden-Links</h1>
-        <div className="info-box">Kunden-Links verwalten Inhaber und Verwalter des Betriebs.</div>
+        <h1>{$t('wd.pages.KundenLinks.kundenLinks')}</h1>
+        <div className="info-box">{$t('wd.pages.KundenLinks.kundenLinksVerwaltenInhaber')}</div>
       </>
     );
   }
 
   const widerrufen = async (z: KundenLinkZeile) => {
-    if (!window.confirm(`Kunden-Link für „${z.objekt}“ widerrufen? Der Auftraggeber sieht die Nachweise dann nicht mehr.`)) return;
+    if (!window.confirm($t('wd.pages.KundenLinks.kundenLinkFuerWiderrufen', { objekt: z.objekt }))) return;
     setBusy(z.propertyId);
     setMsg(null);
     try {
       await api.widerrufen(z.propertyId);
-      setMsg({ tone: 'info', text: `Link für „${z.objekt}“ widerrufen.` });
+      setMsg({ tone: 'info', text: $t('wd.pages.KundenLinks.linkFuerWiderrufen', { objekt: z.objekt }) });
       state.reload();
     } catch (e) {
       setMsg({ tone: 'error', text: e instanceof Error ? e.message : String(e) });
@@ -58,27 +60,25 @@ export function KundenLinksInhalt({ darf, api }: { darf: boolean; api: KundenLin
 
   return (
     <>
-      <h1>Kunden-Links</h1>
+      <h1>{$t('wd.pages.KundenLinks.kundenLinks')}</h1>
       <p className="muted">
-        Über einen Kunden-Link sieht dein Auftraggeber (z. B. die Hausverwaltung) ohne Konto die dokumentierten Einsätze eines
-        Objekts und speichert den Nachweis als PDF. Einen Link erstellst du auf der Seite des Objekts.
+        {$t('wd.pages.KundenLinks.ueberEinenKundenLink')}
       </p>
       {msg && <div className={msg.tone === 'error' ? 'error-box' : 'info-box'}>{msg.text}</div>}
       <LoadGuard state={state}>
         {(liste) =>
           liste.length === 0 ? (
             <div className="card empty">
-              <Link2 className="i" aria-hidden /> Noch kein aktiver Kunden-Link. Öffne unter <Link to="../objekte">Objekte</Link> ein Objekt und
-              erstelle dort den Link.
+              <Link2 className="i" aria-hidden />{$t('wd.pages.KundenLinks.nochKeinAktiverKunden')}<Link to="../objekte">{$t('wd.pages.KundenLinks.objekte')}</Link>{$t('wd.pages.KundenLinks.einObjektUndErstelle')}
             </div>
           ) : (
             <div className="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Objekt</th>
-                    <th>Geöffnet</th>
-                    <th>Einstellungen</th>
+                    <th>{$t('wd.pages.KundenLinks.objekt')}</th>
+                    <th>{$t('wd.pages.KundenLinks.geoeffnet')}</th>
+                    <th>{$t('wd.pages.KundenLinks.einstellungen')}</th>
                     <th />
                   </tr>
                 </thead>
@@ -88,35 +88,35 @@ export function KundenLinksInhalt({ darf, api }: { darf: boolean; api: KundenLin
                       <td>
                         <Link to={`../objekte/${z.propertyId}`}>{z.objekt}</Link>
                         <div className="muted small">{z.adresse}</div>
-                        <div className="mono small muted" title="Der vollständige Link wird beim Kopieren übernommen">
+                        <div className="mono small muted" title={$t('wd.pages.KundenLinks.derVollstaendigeLinkWird')}>
                           {kundenLinkKurz(z.token)}
                           {z.abgelaufen && (
                             <>
                               {' '}
-                              <span className="badge red">abgelaufen</span>
+                              <span className="badge red">{$t('wd.pages.KundenLinks.abgelaufen')}</span>
                             </>
                           )}
                         </div>
                       </td>
-                      <td className="small">{abrufText(z).replace('Zuletzt geöffnet: ', '')}</td>
+                      <td className="small">{abrufKurz(z)}</td>
                       <td className="small">
-                        Namen: {NAMEN_TEXT[z.namen]}
-                        <div className="muted">{z.gueltigBis ? `gültig bis ${datumText(z.gueltigBis)}` : 'ohne Ablauf'}</div>
+                        {$tj('wd.pages.KundenLinks.namen', { w: NAMEN_TEXT[z.namen] })}
+                        <div className="muted">{z.gueltigBis ? $t('wd.pages.KundenLinks.gueltigBis', { datumText: datumText(z.gueltigBis) }) : $t('wd.pages.KundenLinks.ohneAblauf')}</div>
                       </td>
                       <td>
                         <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
                           <button
                             className="btn ghost small"
-                            title="Link kopieren"
+                            title={$t('wd.pages.KundenLinks.linkKopieren')}
                             onClick={() =>
                               void kopieren(kundenLinkUrl(z.token)).then((ok) =>
-                                setMsg(ok ? { tone: 'info', text: `Link für „${z.objekt}“ kopiert.` } : { tone: 'error', text: 'Kopieren ging nicht.' }),
+                                setMsg(ok ? { tone: 'info', text: $t('wd.pages.KundenLinks.linkFuerKopiert', { objekt: z.objekt }) } : { tone: 'error', text: $t('wd.pages.KundenLinks.kopierenGingNicht') }),
                               )
                             }
                           >
                             <Copy className="i" aria-hidden />
                           </button>
-                          <button className="btn ghost small" title="Widerrufen" disabled={busy === z.propertyId} onClick={() => void widerrufen(z)}>
+                          <button className="btn ghost small" title={$t('wd.pages.KundenLinks.widerrufen')} disabled={busy === z.propertyId} onClick={() => void widerrufen(z)}>
                             <XCircle className="i" aria-hidden />
                           </button>
                         </div>

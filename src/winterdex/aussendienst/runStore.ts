@@ -21,6 +21,8 @@ import {
   type FormValues,
   type WithPhotos,
 } from '../einsatz/store';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/wd-aussendienst.ts';
 
 /** run = Fahrt mit Nachweis · plan = Strecke einmal abfahren, daraus wird die Vorlage */
 export type RunMode = 'run' | 'plan';
@@ -110,10 +112,10 @@ const backfillOpen = (startedAt: string) => {
 
 
 function errorText(e: unknown): string {
-  const m = String((e as { message?: string } | null)?.message ?? e ?? 'unbekannter Fehler');
-  if (/row-level security|permission denied/i.test(m)) return 'Keine Berechtigung für diesen Betrieb (Mitgliedschaft entfernt?).';
-  if (/track too long/i.test(m)) return 'Die Fahrt hat zu viele Punkte für den Server.';
-  if (/route not found/i.test(m)) return 'Die Straßen-Tour gibt es in diesem Betrieb nicht mehr.';
+  const m = String((e as { message?: string } | null)?.message ?? e ?? $t('wd.aussendienst.runStore.unbekannterFehler'));
+  if (/row-level security|permission denied/i.test(m)) return $t('wd.aussendienst.runStore.keineBerechtigungFuerDiesen');
+  if (/track too long/i.test(m)) return $t('wd.aussendienst.runStore.dieFahrtHatZu');
+  if (/route not found/i.test(m)) return $t('wd.aussendienst.runStore.dieStrassenTourGibt');
   return m;
 }
 

@@ -1,0 +1,15 @@
+{
+ "wd.einsatz.amount.liter": "Litri",
+ "wd.einsatz.backend.timeoutZeitueberschreitung": "timeout (tempo scaduto)",
+ "wd.einsatz.context.useeinsatzAusserhalbDesEinsatz": "useEinsatz fuori dall’area interventi",
+ "wd.einsatz.data.keineVerbindungZumServer": "Nessuna connessione al server. Controlla la connessione Internet e riprova.",
+ "wd.einsatz.photo.bildNichtLesbar": "Immagine illeggibile",
+ "wd.einsatz.photo.bildNichtVerarbeitbar": "Immagine non elaborabile",
+ "wd.einsatz.send.unbekannterFehler": "errore sconosciuto",
+ "wd.einsatz.send.keineBerechtigungFuerDiesen": "Nessuna autorizzazione per questa azienda o questo immobile (adesione rimossa?).",
+ "wd.einsatz.send.hinweisAufDemGeraet": "[Nota: {{w}} più leggibile sul dispositivo e manca nel registro.]",
+ "wd.einsatz.send.t1FotoWar": "1 foto non era",
+ "wd.einsatz.send.fotosWaren": "{{missing}} foto non erano",
+ "wd.einsatz.store.keinIndexeddb": "IndexedDB non disponibile",
+ "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB interrotto"
+}

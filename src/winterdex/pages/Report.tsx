@@ -1,3 +1,4 @@
+import { imBericht } from '../../i18n/bericht.ts';
 import { useState } from 'react';
 import { FileDown } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
@@ -9,10 +10,12 @@ import { addMonthsLocalISO, fmtDate, parseLocalDate, todayLocalISO, toInputDate 
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { buildReportHtml } from '../report';
 import { ladeKeinEinsatz, lageZeilenAus } from '../keinEinsatz';
-import { nachweisZone } from '../nachweisZeit';
+import { betriebsZone } from '../nachweisZeit';
 import { fetchOrgPro, withWatermark } from '../pro';
 import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
 import type { Property } from '../types';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 /** Schnellwahl fürs Handy: dieser Monat, Vormonat, ganze Saison (ab 1. Oktober). Kalendertage, lokale Zeit. */
 function quickRange(kind: 'monat' | 'vormonat' | 'saison'): { from: string; to: string } {
@@ -47,7 +50,7 @@ export function Report() {
     if (!orgCtx || !propertyId || !from || !to) return;
     const property = propsState.data?.find((p) => p.id === propertyId);
     if (!property) return;
-    if (from > to) return setError('„Von“ liegt nach „Bis“ — bitte den Zeitraum prüfen.');
+    if (from > to) return setError($t('wd.pages.Report.vonLiegtNachBis'));
     setBusy(true);
     setError(null);
     try {
@@ -66,13 +69,15 @@ export function Report() {
         ]);
         // Wetterverlauf je Einsatz (nur Pro — der Server entscheidet je Einsatz); höchstens 15 s, das PDF entsteht immer
         const wetter = wetterMap(await ladeWetterMitFrist(client, 'operation', ops.map((o) => o.id)));
-        const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;
-        const lagen = lageZeilenAus(lage, property.id, nachweisZone(orgCtx.org.land));
-        return withWatermark(buildReportHtml(orgCtx.org, property, ops, periodLabel, wetter, lagen), pro);
+        return imBericht(orgCtx.org, () => {
+          const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;
+          const lagen = lageZeilenAus(lage, property.id, betriebsZone(orgCtx.org));
+          return withWatermark(buildReportHtml(orgCtx.org, property, ops, periodLabel, wetter, lagen), pro);
+        });
       });
       if (!opened) {
         setError(
-          'Der Browser hat das Berichtsfenster blockiert. Bitte Pop-ups für diese Seite erlauben und erneut versuchen.',
+          $t('wd.pages.Report.derBrowserHatDas'),
         );
       }
     } catch (e) {
@@ -91,19 +96,18 @@ export function Report() {
 
   return (
     <>
-      <h1>Nachweis-PDF</h1>
+      <h1>{$t('wd.pages.Report.nachweisPdf')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Kontrollbuch je Objekt und Zeitraum — mit Hinweis zum rechtlichen Rahmen, archivierter
-        Wetterlage, GPS-Stempeln und Foto-Anhang. {pdfSaveHint()}
+        {$tj('wd.pages.Report.kontrollbuchJeObjektUnd', { pdfSaveHint: pdfSaveHint() })}
       </p>
 
       <LoadGuard state={propsState}>
         {(properties) => (
           <div className="card" style={{ maxWidth: 560 }}>
             <label className="field">
-              Objekt
+              {$t('wd.pages.Report.objekt')}
               <select value={propertyId} onChange={(e) => setPropertyId(e.target.value)}>
-                <option value="">— Objekt wählen —</option>
+                <option value="">{$t('wd.pages.Report.objektWaehlen')}</option>
                 {properties.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -111,24 +115,24 @@ export function Report() {
                 ))}
               </select>
             </label>
-            <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 10 }} role="group" aria-label="Zeitraum schnell wählen">
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 10 }} role="group" aria-label={$t('wd.pages.Report.zeitraumSchnellWaehlen')}>
               <button type="button" className="btn ghost small" onClick={() => setRange('monat')}>
-                Dieser Monat
+                {$t('wd.pages.Report.dieserMonat')}
               </button>
               <button type="button" className="btn ghost small" onClick={() => setRange('vormonat')}>
-                Vormonat
+                {$t('wd.pages.Report.vormonat')}
               </button>
               <button type="button" className="btn ghost small" onClick={() => setRange('saison')}>
-                Ganze Saison
+                {$t('wd.pages.Report.ganzeSaison')}
               </button>
             </div>
             <div className="row">
               <label className="field" style={{ flex: 1 }}>
-                Von
+                {$t('wd.pages.Report.von')}
                 <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
               </label>
               <label className="field" style={{ flex: 1 }}>
-                Bis
+                {$t('wd.pages.Report.bis')}
                 <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
               </label>
             </div>
@@ -138,11 +142,10 @@ export function Report() {
               disabled={busy || !propertyId}
               onClick={() => void onGenerate()}
             >
-              {busy ? 'Lade Einsätze & Fotos …' : <><FileDown className="i" aria-hidden /> Bericht erstellen</>}
+              {busy ? $t('wd.pages.Report.ladeEinsaetzeFotos') : <><FileDown className="i" aria-hidden />{$t('wd.pages.Report.berichtErstellen')}</>}
             </button>
             <p className="muted small" style={{ marginTop: 10 }}>
-              Bei vielen Beweisfotos kann das Laden einen Moment dauern — die Fotos
-              werden vollständig in den Bericht eingebettet.
+              {$t('wd.pages.Report.beiVielenBeweisfotosKann')}
             </p>
           </div>
         )}

@@ -9,6 +9,8 @@ import { useOrg } from '../../components/OrgContext';
 import { roleLabel } from '../../lib/orgApi';
 import { useEinsatz } from '../einsatz/context';
 import { getPerformerName, setPerformerName } from '../einsatz/data';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/wd-aussendienst.ts';
 
 export function Mehr() {
   const { base, dashboardUrl, userId, owner } = useEinsatz();
@@ -25,7 +27,7 @@ export function Mehr() {
 
   return (
     <>
-      <h1>Mehr</h1>
+      <h1>{$t('wd.aussendienst.Mehr.mehr')}</h1>
       {data && (
         <p className="muted" style={{ marginTop: 4 }}>
           {data.org.name} · {roleLabel(data.role)}
@@ -37,48 +39,48 @@ export function Mehr() {
         <Link to={`${base}/bericht`}>
           <FileDown className="i" aria-hidden />
           <span>
-            <b>Nachweis-PDF</b>
-            <small>Je Objekt: dieser Monat, Vormonat, ganze Saison oder frei wählbar</small>
+            <b>{$t('wd.aussendienst.Mehr.nachweisPdf')}</b>
+            <small>{$t('wd.aussendienst.Mehr.jeObjektDieserMonat')}</small>
           </span>
           <ChevronRight className="i go" aria-hidden />
         </Link>
         <Link to={`${base}/objekte`}>
           <Building2 className="i" aria-hidden />
           <span>
-            <b>{owner ? 'Objekte verwalten' : 'Objekte'}</b>
-            <small>{owner ? 'Anlegen, bearbeiten, pausieren, Standort setzen' : 'Adressen, Pflichtzeiten, Einsatz-Historie'}</small>
+            <b>{owner ? $t('wd.aussendienst.Mehr.objekteVerwalten') : $t('wd.aussendienst.Mehr.objekte')}</b>
+            <small>{owner ? $t('wd.aussendienst.Mehr.anlegenBearbeitenPausierenStando') : $t('wd.aussendienst.Mehr.adressenPflichtzeitenEinsatzHist')}</small>
           </span>
           <ChevronRight className="i go" aria-hidden />
         </Link>
         <Link to={`${base}/team`}>
           <Users className="i" aria-hidden />
           <span>
-            <b>Team</b>
-            <small>{owner || data?.role === 'admin' ? 'Mitarbeiter einladen, Team-Code' : 'Wer gehört zum Betrieb'}</small>
+            <b>{$t('wd.aussendienst.Mehr.team')}</b>
+            <small>{owner || data?.role === 'admin' ? $t('wd.aussendienst.Mehr.mitarbeiterEinladenTeamCode') : $t('wd.aussendienst.Mehr.werGehoertZumBetrieb')}</small>
           </span>
           <ChevronRight className="i go" aria-hidden />
         </Link>
         <Link to={`${base}/abo`}>
           <CreditCard className="i" aria-hidden />
           <span>
-            <b>Abo &amp; Tarif</b>
-            <small>Gratis oder Pro, Laufzeit</small>
+            <b>{$t('wd.aussendienst.Mehr.aboTarif')}</b>
+            <small>{$t('wd.aussendienst.Mehr.gratisOderProLaufzeit')}</small>
           </span>
           <ChevronRight className="i go" aria-hidden />
         </Link>
         <Link to={`${base}/rueckmeldung`}>
           <MessageSquare className="i" aria-hidden />
           <span>
-            <b>Fehler melden · Verbesserung vorschlagen</b>
-            <small>Für hilfreiche Hinweise gibt es 3 Tage Pro</small>
+            <b>{$t('wd.aussendienst.Mehr.fehlerMeldenVerbesserungVorschla')}</b>
+            <small>{$t('wd.aussendienst.Mehr.fuerHilfreicheHinweiseGibt')}</small>
           </span>
           <ChevronRight className="i go" aria-hidden />
         </Link>
         <Link to={dashboardUrl}>
           <Monitor className="i" aria-hidden />
           <span>
-            <b>Dashboard fürs Büro</b>
-            <small>Übersicht und Auswertung am großen Bildschirm</small>
+            <b>{$t('wd.aussendienst.Mehr.dashboardFuersBuero')}</b>
+            <small>{$t('wd.aussendienst.Mehr.uebersichtUndAuswertungAm')}</small>
           </span>
           <ChevronRight className="i go" aria-hidden />
         </Link>
@@ -86,25 +88,25 @@ export function Mehr() {
 
       <div className="card" style={{ marginTop: 18 }}>
         <label className="field">
-          <span>Dein Name für „Dokumentiert von“</span>
+          <span>{$t('wd.aussendienst.Mehr.deinNameFuerDokumentiert')}</span>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Vor- und Nachname"
+            placeholder={$t('wd.aussendienst.Mehr.vorUndNachname')}
             maxLength={80}
             autoComplete="name"
           />
         </label>
         <p className="muted small" style={{ margin: '6px 0 12px' }}>
-          Wird bei jedem neuen Einsatz und jeder Fahrt vorgeschlagen. Gespeichert auf diesem Gerät.
+          {$t('wd.aussendienst.Mehr.wirdBeiJedemNeuen')}
         </p>
         <button className="btn small" onClick={saveName} disabled={name.trim() === getPerformerName(userId) && !saved}>
-          {saved ? '✓ Gespeichert' : 'Namen speichern'}
+          {saved ? $t('wd.aussendienst.Mehr.gespeichert') : $t('wd.aussendienst.Mehr.namenSpeichern')}
         </button>
       </div>
 
       <button className="btn ghost" style={{ marginTop: 18, width: '100%' }} onClick={() => void signOut()}>
-        <LogOut className="i" aria-hidden /> Abmelden
+        <LogOut className="i" aria-hidden />{$t('wd.aussendienst.Mehr.abmelden')}
       </button>
     </>
   );

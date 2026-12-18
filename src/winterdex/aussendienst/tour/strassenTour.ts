@@ -17,6 +17,63 @@
 
 import { CORRIDOR_M, coverage, distM, flatTrack, type LatLng, pathLengthM, samplePath, simplify, type Track, type TrackPoint } from './geo';
 
+// ------------------------------------------------------------------------------------------------ Texte (Mehrsprachigkeit)
+/**
+ * Alle Anzeige-Texte und -Formate dieser Datei (Mehrsprachigkeit 16.12.2026). Standard = Deutsch, wie bisher — die
+ * Büro-Ansicht übernimmt die Datei 1:1 und bleibt deutsch. Die App setzt andere Sprachen mit setzeStrassenTourTexte()
+ * (src/i18n/kopien/strassenTour.ts). Keine Importe hier (die Büro-Ansicht hat kein i18n).
+ */
+export const STRASSEN_TOUR_TEXTE = {
+  nameBeispiel: 'z. B. Oberes Gemeindeviertel', // i18n-ok: Standardtext der Büro-Kopie (App: i18n/kopien/strassenTour.ts)
+  nameErsatz: 'Neue Straßen-Tour', // i18n-ok: Standardtext der Büro-Kopie
+  nameDoppelt: (name: string) => `Es gibt schon eine Straßen-Tour „${name}“. Du kannst den Namen trotzdem nehmen.`, // i18n-ok: Standardtext der Büro-Kopie
+  /** Platzhalter-Namen (kein echter Name): „Straße 3“, „Zusätzliche Straße 2“ — andere Sprachen ergänzen ihr Muster */
+  platzhalter: [/^(Zusätzliche )?Straße( \d+)?$/] as readonly RegExp[],
+  /** Name einer neu aufgenommenen Straße ohne Straßennamen */
+  strasse: (n: number) => `Straße ${n}`, // i18n-ok: Standardtext der Büro-Kopie
+  zusatzStrasse: (n: number) => `Zusätzliche Straße ${n}`, // i18n-ok: Standardtext der Büro-Kopie
+  offeneZusatz: (name: string | undefined, seit: string) =>
+    `Die zusätzliche Straße${name ? ` „${name}“` : ''} (seit ${seit} Uhr) ist noch offen – sie endet jetzt. Im nächsten Schritt kannst du sie wieder entfernen.`, // i18n-ok: Standardtext der Büro-Kopie
+  abweichungZusatz: (n: number, liste: string) => `${n === 1 ? '1 zusätzliche Straße' : `${n} zusätzliche Straßen`}${liste}`, // i18n-ok: Standardtext der Büro-Kopie
+  abweichungFehlend: (n: number, liste: string) => `${n === 1 ? '1 Straße' : `${n} Straßen`} nicht gefahren${liste}`, // i18n-ok: Standardtext der Büro-Kopie
+  /** Zusatz am Namen einer neuen Tour („neu 13.12.“) und das Muster, das einen früheren Zusatz erkennt */
+  neuTag: (d: Date) => `neu ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`, // i18n-ok: Standardtext der Büro-Kopie
+  neuMuster: /\s*\(neu[^)]*\)\s*$/ as RegExp,
+  status: {
+    gefahren: 'gefahren',
+    teilweise: 'teilweise gefahren',
+    offen: 'nicht gefahren', // i18n-ok: Standardtext der Büro-Kopie
+    ausgelassen: 'nicht geräumt (Angabe Fahrer)', // i18n-ok: Standardtext der Büro-Kopie
+  } as Record<StrassenStatus, string>,
+  strassen: (n: number) => `${n} ${n === 1 ? 'Straße' : 'Straßen'}`, // i18n-ok: Standardtext der Büro-Kopie
+  /** „3 von 7 Straßen“ (strassen = strassenWort(gesamt)) */
+  vonStrassen: (g: number, strassen: string) => `${g} von ${strassen}`, // i18n-ok: Standardtext der Büro-Kopie
+  prozent: (pct: number) => `${pct.toLocaleString('de-DE')} %`,
+  notizKurz: (vonStrassen: string, rest: string) => `Straßen-Tour: ${vonStrassen} gefahren${rest}.`, // i18n-ok: Standardtext der Büro-Kopie
+  uhr: (iso: string) => new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
+  du: 'Du',
+  jemand: 'Jemand aus dem Team', // i18n-ok: Standardtext der Büro-Kopie
+  /** „, 3 von 7 Straßen“ hinter einem Lauf */
+  laufStrassen: (vonStrassen: string) => `, ${vonStrassen}`,
+  laufUnterbrochen: (wer: string, zuletzt: string, strassen: string) => `Unterbrochen – ${wer}, zuletzt ${zuletzt} Uhr${strassen}`, // i18n-ok: Standardtext der Büro-Kopie
+  laufFertig: (wer: string, von: string, bis: string, strassen: string) => `Fertig – ${wer}, ${von}–${bis} Uhr${strassen}`, // i18n-ok: Standardtext der Büro-Kopie
+  laufAbgebrochen: (wer: string, von: string) => `Abgebrochen – ${wer}, ${von} Uhr`, // i18n-ok: Standardtext der Büro-Kopie
+  laufBeendetOffen: (wer: string, von: string, bis: string, strassen: string) => `Beendet (nicht gespeichert) – ${wer}, ${von}–${bis} Uhr${strassen}`, // i18n-ok: Standardtext der Büro-Kopie
+  laufFrei: (wer: string, seit: string, strassen: string) => `Freie Fahrt läuft – ${wer} seit ${seit} Uhr${strassen}`, // i18n-ok: Standardtext der Büro-Kopie
+  laufTour: (wer: string, seit: string, strassen: string) => `Läuft gerade – ${wer} seit ${seit} Uhr${strassen}`, // i18n-ok: Standardtext der Büro-Kopie
+  doppelstart: (wer: string, seit: string, strassen: string) => `${wer} fährt diese Straßen-Tour gerade (seit ${seit} Uhr${strassen}). Trotzdem starten?`, // i18n-ok: Standardtext der Büro-Kopie
+  zeitspanne: (von: string, bis: string) => `${von}–${bis} Uhr`, // i18n-ok: Standardtext der Büro-Kopie
+  meter: (m: number) => (m >= 1000 ? `${(Math.round(m / 100) / 10).toLocaleString('de-DE')} km` : `${Math.round(m)} m`),
+  anfahrt: 'Anfahrt', // i18n-ok: Standardtext der Büro-Kopie
+  zusatzZeile: (meter: string) => `zusätzlich, vom Fahrer markiert · ${meter}`, // i18n-ok: Standardtext der Büro-Kopie
+  anfahrtZeile: (meter: string) => `zählt nicht · ${meter}`, // i18n-ok: Standardtext der Büro-Kopie
+};
+
+/** Texte setzen (App: Sprache gewechselt) — nur die genannten, der Rest bleibt */
+export function setzeStrassenTourTexte(teil: Partial<typeof STRASSEN_TOUR_TEXTE>): void {
+  Object.assign(STRASSEN_TOUR_TEXTE, teil);
+}
+
 // ------------------------------------------------------------------------------------------------ Grenzwerte
 /** Ab so viel Abdeckung zählt eine Straße als „gefahren“ (siehe Kopf) */
 export const TOUR_GEFAHREN_PCT = 80;
@@ -58,23 +115,41 @@ export function abschnittName(raw: unknown, ersatz: string): string {
 /** Name einer Straßen-Tour: höchstens so viele Zeichen (wie das Namensfeld) */
 export const TOUR_TITEL_MAX = 120;
 /** Beispiel im leeren Namensfeld (Alex 12.12.2026) */
-export const TOUR_NAME_BEISPIEL = 'z. B. Oberes Gemeindeviertel';
+export const TOUR_NAME_BEISPIEL = STRASSEN_TOUR_TEXTE.nameBeispiel;
 /** Ersatzname, falls trotzdem nichts eingegeben ist (z. B. Fortsetzen einer alten Aufnahme) */
-export const TOUR_NAME_ERSATZ = 'Neue Straßen-Tour';
+export const TOUR_NAME_ERSATZ = STRASSEN_TOUR_TEXTE.nameErsatz;
 /** Nur Platzhalter, kein echter Name („Straße 3“, „Zusätzliche Straße 2“) */
-const platzhalterName = (n: string) => /^(Zusätzliche )?Straße( \d+)?$/.test(n);
+const platzhalterName = (n: string) => STRASSEN_TOUR_TEXTE.platzhalter.some((re) => re.test(n));
 
 /**
  * Vorschlag für den Namen einer neuen Straßen-Tour (Alex 12.12.2026): erste – letzte Straße („Hauptstraße – Kirchengasse“),
  * bei einer Straße ihr Name. Die Namen kommen per GPS (lib/strassenName; ohne Straßennamen der Ortsteil) — Platzhalter
  * wie „Straße 3“ zählen nicht. Ohne echten Namen → '' (dann steht das Beispiel im Feld).
+ * grossIn (Mehrsprachigkeit 17.12.2026): Googles Geocoder liefert manche Straßen klein („bástya utca“ in Ungarn). Mit einer
+ * Sprache beginnt der Vorschlag groß (ein Titel; frei änderbar). Nur der Vorschlag — die Straßennamen selbst bleiben, wie sie
+ * kommen (cs „náměstí Míru“, pl „ul. …“ sind dort richtig klein), gespeicherte Namen werden nie geändert. Aufrufer:
+ * wetterFaehig tourNameGrossIn() (DE/AT/CH/LI und Land unbekannt: undefined = Zeichen für Zeichen wie bisher).
  */
-export function tourNameVorschlag(namen: readonly (string | null | undefined)[]): string {
+export function tourNameVorschlag(namen: readonly (string | null | undefined)[], grossIn?: string): string {
   const echt = namen.map((n) => abschnittName(n, '')).filter((n) => n && !platzhalterName(n));
   if (!echt.length) return '';
   const erste = echt[0];
   const letzte = echt[echt.length - 1];
-  return (erste === letzte ? erste : `${erste} – ${letzte}`).slice(0, TOUR_TITEL_MAX).trim();
+  const v = (erste === letzte ? erste : `${erste} – ${letzte}`).slice(0, TOUR_TITEL_MAX).trim();
+  return grossIn ? grossAmAnfang(v, grossIn) : v;
+}
+
+/** Erster Buchstabe groß, wenn er ein Kleinbuchstabe ist (sonst unverändert, z. B. „'s-Gravendijkwal“, „3. utca“, „Ring“) */
+export function grossAmAnfang(s: string, sprache: string): string {
+  const erstes = Array.from(s)[0];
+  if (!erstes) return s;
+  let gross: string;
+  try {
+    gross = erstes.toLocaleUpperCase(sprache);
+  } catch {
+    gross = erstes.toUpperCase();
+  }
+  return gross !== erstes && erstes === erstes.toLowerCase() ? gross + s.slice(erstes.length) : s;
 }
 
 /** Gibt es schon eine Tour mit diesem Namen? (Groß/klein und Leerzeichen egal; die eigene zählt nicht) — nur ein Hinweis */
@@ -82,7 +157,7 @@ export function tourNameDoppelt(name: string, touren: readonly { id: string; nam
   const n = name.replace(/\s+/g, ' ').trim().toLocaleLowerCase('de-DE');
   return !!n && touren.some((t) => t.id !== eigeneId && t.name.replace(/\s+/g, ' ').trim().toLocaleLowerCase('de-DE') === n);
 }
-export const tourNameDoppeltText = (name: string) => `Es gibt schon eine Straßen-Tour „${name.trim()}“. Du kannst den Namen trotzdem nehmen.`;
+export const tourNameDoppeltText = (name: string) => STRASSEN_TOUR_TEXTE.nameDoppelt(name.trim());
 
 /**
  * Abschnitte einer Vorlage lesen (vom Server oder aus dem Zwischenspeicher). Ungültig oder leer → null (= alte Strecke,
@@ -99,7 +174,7 @@ export function leseAbschnitte(raw: unknown, punkte: number): TourAbschnitt[] | 
     const von = a.von;
     const bis = a.bis;
     if (!Number.isInteger(von) || !Number.isInteger(bis) || von < 0 || bis >= punkte || bis <= von || von < vorBis) return null;
-    out.push({ name: abschnittName(a.name, `Straße ${i + 1}`), von, bis });
+    out.push({ name: abschnittName(a.name, `Straße ${i + 1}`), von, bis }); // i18n-ok: gleicher Ersatzname wie der Server (route_abschnitte_bi), der Namen vergleicht
     vorBis = bis;
   }
   return out;
@@ -205,7 +280,7 @@ export const strasseLaeuft = (marken: readonly TourMarke[]): boolean => marken.l
 export function offeneZusatzSatz(marken: readonly TourMarke[], uhrzeit: (sek: number) => string): string {
   if (!strasseLaeuft(marken)) return '';
   const m = marken[marken.length - 1];
-  return `Die zusätzliche Straße${m.name ? ` „${m.name}“` : ''} (seit ${uhrzeit(m.von)} Uhr) ist noch offen – sie endet jetzt. Im nächsten Schritt kannst du sie wieder entfernen.`;
+  return STRASSEN_TOUR_TEXTE.offeneZusatz(m.name, uhrzeit(m.von));
 }
 
 /** Abschluss: Zusatz-Straße entfernen (Marke mit diesem Start) — die Fahrt dort zählt dann wie die übrige Anfahrt */
@@ -280,7 +355,7 @@ export function tourAusAufzeichnung(track: Track, marken: readonly TourMarke[], 
     path.push(...vereinfacht);
     if (s.marke >= 0 && vereinfacht.length >= 2) {
       nr++;
-      abschnitte.push({ name: abschnittName(marken[s.marke].name, `Straße ${nr}`), von, bis: path.length - 1 });
+      abschnitte.push({ name: abschnittName(marken[s.marke].name, STRASSEN_TOUR_TEXTE.strasse(nr)), von, bis: path.length - 1 });
     }
   }
   if (path.length > TOUR_MAX_PUNKTE) return { path: simplify(flatTrack(track), toleranzM * 3), abschnitte: null };
@@ -850,7 +925,7 @@ export function tourAuswerten(
     for (let i = 1; i < sel.length; i++) if (sel[i].seg === sel[i - 1].seg) mm += distM(sel[i - 1].p[0], sel[i - 1].p[1], sel[i].p[0], sel[i].p[1]);
     // Streu-Schalter „Ja“: an Kreuzungen kurz außerhalb der Tour-Straße → keine „zusätzliche Straße“ von ein paar Metern
     if (m.auto && mm < ZUSATZ_AUTO_MIN_M) return;
-    zusatz.push({ art: 'zusatz', name: abschnittName(m.name, `Zusätzliche Straße ${k + 1}`), beginn: iso(sel[0].t), ende: iso(sel[sel.length - 1].t), m: Math.round(mm) });
+    zusatz.push({ art: 'zusatz', name: abschnittName(m.name, STRASSEN_TOUR_TEXTE.zusatzStrasse(k + 1)), beginn: iso(sel[0].t), ende: iso(sel[sel.length - 1].t), m: Math.round(mm) });
     zusatzPfade.push(sel.map((x) => x.p));
     zusatzMarke.push(m.von);
   });
@@ -1058,8 +1133,8 @@ export function tourAbweichung(e: TourErgebnis | null | undefined): TourAbweichu
 export function abweichungSatz(a: TourAbweichung): string {
   const liste = (n: string[]) => (n.length ? ` (${n.slice(0, 3).join(', ')}${n.length > 3 ? ' …' : ''})` : '');
   const teile: string[] = [];
-  if (a.zusatz.length) teile.push(`${a.zusatz.length === 1 ? '1 zusätzliche Straße' : `${a.zusatz.length} zusätzliche Straßen`}${liste(a.zusatz)}`);
-  if (a.fehlend.length) teile.push(`${a.fehlend.length === 1 ? '1 Straße' : `${a.fehlend.length} Straßen`} nicht gefahren${liste(a.fehlend)}`);
+  if (a.zusatz.length) teile.push(STRASSEN_TOUR_TEXTE.abweichungZusatz(a.zusatz.length, liste(a.zusatz)));
+  if (a.fehlend.length) teile.push(STRASSEN_TOUR_TEXTE.abweichungFehlend(a.fehlend.length, liste(a.fehlend)));
   return teile.join(', ');
 }
 
@@ -1068,8 +1143,8 @@ export function abweichungSatz(a: TourAbweichung): string {
  * ein früherer Zusatz „(neu …)“ fällt weg. Länge wie beim Anlegen begrenzt.
  */
 export function neueTourName(alt: string, heute: Date = new Date()): string {
-  const basis = (alt.trim() || TOUR_NAME_ERSATZ).replace(/\s*\(neu[^)]*\)\s*$/, '').trim() || TOUR_NAME_ERSATZ;
-  const tag = `neu ${String(heute.getDate()).padStart(2, '0')}.${String(heute.getMonth() + 1).padStart(2, '0')}.`;
+  const basis = (alt.trim() || STRASSEN_TOUR_TEXTE.nameErsatz).replace(STRASSEN_TOUR_TEXTE.neuMuster, '').trim() || STRASSEN_TOUR_TEXTE.nameErsatz;
+  const tag = STRASSEN_TOUR_TEXTE.neuTag(heute);
   return `${basis.slice(0, TOUR_NAME_MAX - tag.length - 3)} (${tag})`;
 }
 
@@ -1131,7 +1206,7 @@ export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
       out.push({
         art: 'strasse',
         nr: a.nr,
-        name: abschnittName(a.name, `Straße ${a.nr + 1}`),
+        name: abschnittName(a.name, `Straße ${a.nr + 1}`), // i18n-ok: gleicher Ersatzname wie der Server (NACHTRAG-TOUREN), der Namen vergleicht
         ...(Number.isInteger(a.von) && Number.isInteger(a.bis) ? { von: a.von, bis: a.bis } : {}),
         status,
         ...(isoOk(a.beginn) && isoOk(a.ende) ? { beginn: a.beginn, ende: a.ende } : {}),
@@ -1140,6 +1215,7 @@ export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
         ...(a.ausgelassen === true ? { ausgelassen: true } : {}),
       });
     } else if ((a.art === 'zusatz' || a.art === 'anfahrt') && isoOk(a.beginn) && isoOk(a.ende)) {
+      // i18n-ok: gleicher Ersatzname wie der Server (NACHTRAG-TOUREN)
       if (a.art === 'zusatz') out.push({ art: 'zusatz', name: abschnittName(a.name, 'Zusätzliche Straße'), beginn: a.beginn, ende: a.ende, m: zahl(a.m) });
       else out.push({ art: 'anfahrt', beginn: a.beginn, ende: a.ende, m: zahl(a.m) });
     }
@@ -1149,18 +1225,25 @@ export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
 
 // ------------------------------------------------------------------------------------------------ Texte (einfache Sprache)
 export const STATUS_TEXT: Record<StrassenStatus, string> = {
-  gefahren: 'gefahren',
-  teilweise: 'teilweise gefahren',
-  offen: 'nicht gefahren',
-  ausgelassen: 'nicht geräumt (Angabe Fahrer)',
+  get gefahren() {
+    return STRASSEN_TOUR_TEXTE.status.gefahren;
+  },
+  get teilweise() {
+    return STRASSEN_TOUR_TEXTE.status.teilweise;
+  },
+  get offen() {
+    return STRASSEN_TOUR_TEXTE.status.offen;
+  },
+  get ausgelassen() {
+    return STRASSEN_TOUR_TEXTE.status.ausgelassen;
+  },
 };
 
-const wort = (n: number, eins: string, viele: string) => `${n} ${n === 1 ? eins : viele}`;
-export const strassenWort = (n: number) => wort(n, 'Straße', 'Straßen');
+export const strassenWort = (n: number) => STRASSEN_TOUR_TEXTE.strassen(n);
 
 /** „3 von 7 Straßen · 46 %“ */
 export const fortschrittText = (gefahren: number, gesamt: number, pct: number) =>
-  `${gefahren} von ${strassenWort(gesamt)} · ${pct.toLocaleString('de-DE')} %`;
+  `${STRASSEN_TOUR_TEXTE.vonStrassen(gefahren, strassenWort(gesamt))} · ${STRASSEN_TOUR_TEXTE.prozent(pct)}`;
 
 /** Kurzzeile einer Tour für Listen: „7 Straßen · 3,2 km“ (alte Strecke: „1 Straße · 800 m“) */
 export const tourKurz = (strassen: number, laenge: string) => `${strassenWort(strassen)} · ${laenge}`;
@@ -1171,7 +1254,7 @@ export function tourNotizKurz(e: readonly TourEintrag[]): string {
   if (!s.length) return '';
   const g = s.filter((x) => x.status === 'gefahren').length;
   const nicht = s.filter((x) => x.status !== 'gefahren').map((x) => `${x.name} (${STATUS_TEXT[x.status]})`);
-  return `Straßen-Tour: ${g} von ${strassenWort(s.length)} gefahren${nicht.length ? `; ${nicht.slice(0, 10).join(', ')}${nicht.length > 10 ? ' …' : ''}` : ''}.`;
+  return STRASSEN_TOUR_TEXTE.notizKurz(STRASSEN_TOUR_TEXTE.vonStrassen(g, strassenWort(s.length)), nicht.length ? `; ${nicht.slice(0, 10).join(', ')}${nicht.length > 10 ? ' …' : ''}` : '');
 }
 
 // ------------------------------------------------------------------------------------------------ Team: „läuft gerade“
@@ -1231,19 +1314,20 @@ export function sollMelden(letzte: { ms: number; fertig: number } | null, jetztM
 }
 
 /** Uhrzeit „05:34“ (Gerätezeit, wie überall in der App) */
-export const uhr = (iso: string) => new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+export const uhr = (iso: string) => STRASSEN_TOUR_TEXTE.uhr(iso);
 
-const wer = (l: Pick<TourLauf, 'ich' | 'name'>) => (l.ich ? 'Du' : l.name || 'Jemand aus dem Team');
+const wer = (l: Pick<TourLauf, 'ich' | 'name'>) => (l.ich ? STRASSEN_TOUR_TEXTE.du : l.name || STRASSEN_TOUR_TEXTE.jemand);
 
 /** „Läuft gerade – Mathias seit 05:34, 3 von 7 Straßen“ · „Unterbrochen – Mathias, zuletzt 05:50“ ·
  *  „Beendet (nicht gespeichert) – Mathias, 05:34–06:20 Uhr“ */
 export function laufText(l: TourLauf): string {
-  const strassen = l.art === 'tour' && l.gesamt > 0 ? `, ${l.fertig} von ${strassenWort(l.gesamt)}` : '';
-  if (l.status === 'unterbrochen') return `Unterbrochen – ${wer(l)}, zuletzt ${uhr(l.herzschlag)} Uhr${strassen}`;
-  if (l.status === 'fertig') return `Fertig – ${wer(l)}, ${uhr(l.gestartet)}–${uhr(l.beendet ?? l.herzschlag)} Uhr${strassen}`;
-  if (l.status === 'abgebrochen') return `Abgebrochen – ${wer(l)}, ${uhr(l.gestartet)} Uhr`;
-  if (l.status === 'beendet_offen') return `Beendet (nicht gespeichert) – ${wer(l)}, ${uhr(l.gestartet)}–${uhr(l.beendet ?? l.herzschlag)} Uhr${strassen}`;
-  return `${l.art === 'frei' ? 'Freie Fahrt läuft' : 'Läuft gerade'} – ${wer(l)} seit ${uhr(l.gestartet)} Uhr${strassen}`;
+  const T = STRASSEN_TOUR_TEXTE;
+  const strassen = l.art === 'tour' && l.gesamt > 0 ? T.laufStrassen(T.vonStrassen(l.fertig, strassenWort(l.gesamt))) : '';
+  if (l.status === 'unterbrochen') return T.laufUnterbrochen(wer(l), uhr(l.herzschlag), strassen);
+  if (l.status === 'fertig') return T.laufFertig(wer(l), uhr(l.gestartet), uhr(l.beendet ?? l.herzschlag), strassen);
+  if (l.status === 'abgebrochen') return T.laufAbgebrochen(wer(l), uhr(l.gestartet));
+  if (l.status === 'beendet_offen') return T.laufBeendetOffen(wer(l), uhr(l.gestartet), uhr(l.beendet ?? l.herzschlag), strassen);
+  return (l.art === 'frei' ? T.laufFrei : T.laufTour)(wer(l), uhr(l.gestartet), strassen);
 }
 
 /** Läuft diese Tour gerade bei jemand anderem? (für „Trotzdem starten?“) — unterbrochene zählen nicht */
@@ -1251,13 +1335,21 @@ export const laeuftBeiAnderen = (laeufe: readonly TourLauf[], routeId: string): 
   laeufe.find((l) => l.routeId === routeId && l.status === 'laeuft' && !l.ich) ?? null;
 
 export const doppelstartText = (l: TourLauf) =>
-  `${l.name || 'Jemand aus dem Team'} fährt diese Straßen-Tour gerade (seit ${uhr(l.gestartet)} Uhr${l.gesamt ? `, ${l.fertig} von ${strassenWort(l.gesamt)}` : ''}). Trotzdem starten?`;
+  STRASSEN_TOUR_TEXTE.doppelstart(
+    l.name || STRASSEN_TOUR_TEXTE.jemand,
+    uhr(l.gestartet),
+    l.gesamt ? STRASSEN_TOUR_TEXTE.laufStrassen(STRASSEN_TOUR_TEXTE.vonStrassen(l.fertig, strassenWort(l.gesamt))) : ''
+  );
 
 /** Heute gefahren: aus dem Nachweis — „Mathias, 05:34–06:10, 7 von 7 Straßen ✓“ (alte Strecke ohne Liste: ohne Straßen) */
 export function heuteText(r: { performerName?: string; startedAt: string; endedAt: string; abschnitte?: readonly TourEintrag[] | null }): string {
   const s = (r.abschnitte ?? []).filter((x): x is TourStrasseErgebnis => x.art === 'strasse');
   const g = s.filter((x) => x.status === 'gefahren').length;
-  const teile = [r.performerName?.trim() || null, `${uhr(r.startedAt)}–${uhr(r.endedAt)} Uhr`, s.length ? `${g} von ${strassenWort(s.length)}${g === s.length ? ' ✓' : ''}` : null];
+  const teile = [
+    r.performerName?.trim() || null,
+    STRASSEN_TOUR_TEXTE.zeitspanne(uhr(r.startedAt), uhr(r.endedAt)),
+    s.length ? `${STRASSEN_TOUR_TEXTE.vonStrassen(g, strassenWort(s.length))}${g === s.length ? ' ✓' : ''}` : null,
+  ];
   return teile.filter(Boolean).join(', ');
 }
 
@@ -1325,7 +1417,7 @@ export interface NachweisZeile {
   pct?: number;
 }
 
-const meterText = (m: number) => (m >= 1000 ? `${(Math.round(m / 100) / 10).toLocaleString('de-DE')} km` : `${Math.round(m)} m`);
+const meterText = (m: number) => STRASSEN_TOUR_TEXTE.meter(m);
 
 /**
  * Abschnittsliste eines Tour-Nachweises als Zeilen: alles mit Uhrzeit chronologisch (Straßen, zusätzliche Straßen, Anfahrt
@@ -1349,9 +1441,9 @@ export function nachweisZeilen(abschnitte: readonly TourEintrag[] | null | undef
       (z.beginn ? mitZeit : ohneZeit).push(z);
     } else if (a.art === 'zusatz') {
       // vom Fahrer selbst markiert (nicht Teil der Tour) — Meter rechnet der Server aus der Spur (NACHTRAG-TOUREN)
-      mitZeit.push({ art: 'zusatz', titel: a.name, beginn: a.beginn, ende: a.ende, text: `zusätzlich, vom Fahrer markiert · ${meterText(a.m)}`, grau: false });
+      mitZeit.push({ art: 'zusatz', titel: a.name, beginn: a.beginn, ende: a.ende, text: STRASSEN_TOUR_TEXTE.zusatzZeile(meterText(a.m)), grau: false });
     } else {
-      mitZeit.push({ art: 'anfahrt', titel: 'Anfahrt', beginn: a.beginn, ende: a.ende, text: `zählt nicht · ${meterText(a.m)}`, grau: true });
+      mitZeit.push({ art: 'anfahrt', titel: STRASSEN_TOUR_TEXTE.anfahrt, beginn: a.beginn, ende: a.ende, text: STRASSEN_TOUR_TEXTE.anfahrtZeile(meterText(a.m)), grau: true });
     }
   }
   mitZeit.sort((x, y) => Date.parse(x.beginn!) - Date.parse(y.beginn!) || (x.art === 'anfahrt' ? -1 : 1));

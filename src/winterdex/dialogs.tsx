@@ -3,9 +3,11 @@ import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
 import { FormDialog, orNull, s, type FormValues } from '../components/form';
 import { saveProperty, fetchProperties, neuesObjekt } from './api';
-import { locateAddress } from './geo';
+import { locateAddress, standortSucheMoeglich } from './geo';
 import { FREE_PROPERTIES, GRENZE_OBJEKTE, istGratisGrenze, orgProFuerGrenze } from './pro';
 import type { Property } from './types';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export function PropertyDialog({
   property,
@@ -18,6 +20,9 @@ export function PropertyDialog({
 }) {
   const { client } = useAppAuth();
   const { data: org } = useOrg();
+  // Land des Betriebs: außerhalb DE/AT/CH sucht geo.ts nur dort (geoFremd.ts) — und verspricht keine Glätte-Frühwarnung
+  const land = org?.org.land ?? null;
+  const dachLand = !land || land === 'DE' || land === 'AT' || land === 'CH';
   const noLocation = property === 'new' || property.lat == null || property.lng == null;
   // Neues Objekt: Kennung EINMAL je Dialog — „Speichern“ nach verlorener Antwort schreibt dieselbe Zeile (kein Doppel,
   // keine falsche Gratis-Grenze; wie App 737a926 propertyGate(eigeneId), Tagescheck 26.11.2026 Fund 45)
@@ -25,7 +30,7 @@ export function PropertyDialog({
   const eigeneId = property === 'new' ? neu.id : property.id;
 
   async function onSave(v: FormValues) {
-    if (!org) throw new Error('Kein Betrieb geladen');
+    if (!org) throw new Error($t('wd.dialogs.keinBetriebGeladen'));
     // Gratis-Paket: höchstens 2 aktive Objekte (wie in der App) — gilt fürs Anlegen und fürs Wieder-Aktivieren.
     // Pro-Status unklar (Abo-Dienst gestört, kein letzter Stand) → ProUnklarError mit freundlichem Text (nicht still erlauben).
     const wasActive = property !== 'new' && property.active;
@@ -38,7 +43,7 @@ export function PropertyDialog({
     // GPS-Abstand im Nachweis). Nur mit PLZ und Ort (sonst eher ein falscher Ort als keiner — siehe geo.ts).
     // Best effort — klappt es nicht, wird trotzdem gespeichert.
     const address = s(v.address);
-    const location = noLocation ? ((await locateAddress(address)).point ?? undefined) : undefined;
+    const location = noLocation ? ((await locateAddress(address, land)).point ?? undefined) : undefined;
     // Der Server prüft die Grenze selbst (z. B. zweites Gerät hat inzwischen angelegt) — seine Ablehnung verständlich zeigen.
     try {
       await saveProperty(
@@ -67,27 +72,31 @@ export function PropertyDialog({
 
   return (
     <FormDialog
-      title={property === 'new' ? 'Objekt anlegen' : `${property.name} bearbeiten`}
+      title={property === 'new' ? $t('wd.dialogs.objektAnlegen') : $t('wd.dialogs.bearbeiten', { name: property.name })}
       onClose={onClose}
       onSave={onSave}
       fields={[
-        { key: 'name', label: 'Name', required: true },
+        { key: 'name', label: $t('wd.dialogs.name'), required: true },
         {
           key: 'address',
-          label: 'Adresse',
+          label: $t('wd.dialogs.adresse'),
           required: true,
-          hint: noLocation
-            ? 'Mit PLZ und Ort (z. B. „Hauptplatz 1, 8200 Gleisdorf“) wird beim Speichern daraus der Standort bestimmt (über OpenStreetMap) — für Glätte-Frühwarnung und GPS-Abstand.'
-            : undefined,
+          hint: !noLocation
+            ? undefined
+            : dachLand
+              ? $t('wd.dialogs.mitPlzUndOrt')
+              : standortSucheMoeglich(land)
+                ? $t('wd.dialogs.mitPlzUndOrt2')
+                : undefined,
         },
-        { key: 'customer_name', label: 'Auftraggeber' },
-        { key: 'customer_contact', label: 'Auftraggeber-Kontakt' },
-        { key: 'areas', label: 'Flächen', hint: 'z. B. Gehweg, Parkplatz, Zufahrt' },
-        { key: 'duty_mo_fr', label: 'Pflichtzeiten Mo–Fr', placeholder: 'z. B. 6–22 Uhr' },
-        { key: 'duty_sa', label: 'Pflichtzeiten Samstag', placeholder: 'z. B. 7–22 Uhr' },
-        { key: 'duty_so', label: 'Pflichtzeiten Sonn-/Feiertag', placeholder: 'z. B. 8–22 Uhr' },
-        { key: 'notes', label: 'Notizen', kind: 'textarea' },
-        { key: 'active', label: 'Aktiv (wird im Winterdienst berücksichtigt)', kind: 'checkbox' },
+        { key: 'customer_name', label: $t('wd.dialogs.auftraggeber') },
+        { key: 'customer_contact', label: $t('wd.dialogs.auftraggeberKontakt') },
+        { key: 'areas', label: $t('wd.dialogs.flaechen'), hint: $t('wd.dialogs.zBGehwegParkplatz') },
+        { key: 'duty_mo_fr', label: $t('wd.dialogs.pflichtzeitenMoFr'), placeholder: $t('wd.dialogs.zB622') },
+        { key: 'duty_sa', label: $t('wd.dialogs.pflichtzeitenSamstag'), placeholder: $t('wd.dialogs.zB722') },
+        { key: 'duty_so', label: $t('wd.dialogs.pflichtzeitenSonnFeiertag'), placeholder: $t('wd.dialogs.zB822') },
+        { key: 'notes', label: $t('wd.dialogs.notizen'), kind: 'textarea' },
+        { key: 'active', label: $t('wd.dialogs.aktivWirdImWinterdienst'), kind: 'checkbox' },
       ]}
       initial={
         property === 'new'

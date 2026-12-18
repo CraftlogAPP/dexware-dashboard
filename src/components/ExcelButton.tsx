@@ -7,11 +7,13 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { FileSpreadsheet, FileText } from 'lucide-react';
 import { ExportNotice } from '../lib/xlsx';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 export function ExcelButton({
   onExport,
   art = 'excel',
-  label = art === 'csv' ? 'CSV' : 'Excel-Liste',
+  label = art === 'csv' ? 'CSV' : $t('rahmen.components.ExcelButton.excelListe'),
   title,
   disabled,
   className = art === 'csv' ? 'btn ghost small' : 'btn ghost',
@@ -43,7 +45,7 @@ export function ExcelButton({
       else
         setMsg({
           notice: false,
-          text: e instanceof Error ? e.message : art === 'csv' ? 'Die CSV-Datei konnte nicht erstellt werden.' : 'Die Excel-Liste konnte nicht erstellt werden.',
+          text: e instanceof Error ? e.message : art === 'csv' ? $t('rahmen.components.ExcelButton.dieCsvDateiKonnte') : $t('rahmen.components.ExcelButton.dieExcelListeKonnte'),
         });
     } finally {
       running.current = false;
@@ -55,7 +57,7 @@ export function ExcelButton({
     <>
       <button type="button" className={className} onClick={() => void run()} disabled={busy || disabled} title={title} aria-busy={busy}>
         {art === 'csv' ? <FileText className="i" aria-hidden /> : <FileSpreadsheet className="i" aria-hidden />}{' '}
-        {busy ? 'Wird erstellt …' : label}
+        {busy ? $t('rahmen.components.ExcelButton.wirdErstellt') : label}
         {children}
       </button>
       {msg && (

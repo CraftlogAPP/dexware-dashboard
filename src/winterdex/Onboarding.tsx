@@ -4,36 +4,44 @@
 // Danach EIN kurzer Schritt „Wetter-Guide & Mitteilungen“ (Vertrag v2, F; wie der Schritt im Onboarding der App): was
 // „Heute Nacht“ zeigt, die Glocke oben rechts, Mitteilungen aufs Handy (eingestellt wird in der App, G8). Wer ihn gesehen
 // hat, bekommt den Hinweis „Neu: Heute Nacht und Mitteilungen“ für Bestandsnutzer nicht (Merker neuHinweisMerken).
+// Länder (17.12.2026): deutsche Oberfläche wie bisher DE/AT/CH; sonst alle Länder der App, Berichtssprache/Zeitzone wie die
+// App, ohne Wetter-Dienste kein Schritt „Wetter-Guide & Mitteilungen“ (onboardingLaender.tsx).
 import { useRef, useState } from 'react';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
 import { fetchOrgContext } from '../lib/orgApi';
-import { LAND_LABELS } from './types';
+import { dutyHinweis } from './types';
+import { landAuswahlWeb, landNameWeb, nachDemAnlegen, startLand } from './onboardingLaender';
+import { OhneWetterSchritt } from './OhneWetterSchritt';
 import { ErklaerListe } from './MitteilungsCenter';
 import { neuHinweisMerken, PRO_HINWEIS } from './mitteilungenDaten';
+import { faehigFuer } from './wetterFaehig';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 type Land = 'DE' | 'AT' | 'CH';
 const LANDS: Land[] = ['DE', 'AT', 'CH'];
+const istLand = (l: string): l is Land => (LANDS as string[]).includes(l);
 
 const DUTY_HINTS: Record<Land, string> = {
-  DE: 'Deutschland: Verkehrssicherungspflicht nach § 823 BGB, die Zeiten regelt die Satzung der Gemeinde.',
-  AT: 'Österreich: § 93 StVO — Gehsteige und Gehwege im Ortsgebiet von 6 bis 22 Uhr; andere Flächen laut Vertrag bzw. § 1319a ABGB.',
-  CH: 'Schweiz: Werkeigentümerhaftung (Art. 58 OR), dazu kantonale und kommunale Vorgaben.',
+  get DE() { return $t('wd.Onboarding.deutschlandVerkehrssicherungspfl'); },
+  get AT() { return $t('wd.Onboarding.oesterreich93StvoGehsteige'); },
+  get CH() { return $t('wd.Onboarding.schweizWerkeigentuemerhaftungArt'); },
 };
 
 function netText(m: string): string | null {
   return /failed to fetch|load failed|networkerror|fetch failed|timeout/i.test(m)
-    ? 'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.'
+    ? $t('wd.Onboarding.keineVerbindungZumServer')
     : null;
 }
 
 function referralErrorText(m: string): string {
-  if (/could not find the function|does not exist|PGRST202/i.test(m)) return 'Das Empfehlungsprogramm startet in Kürze.';
-  if (/invalid referral code/i.test(m)) return 'Diesen Empfehlungs-Code gibt es nicht. Bitte prüf die Schreibweise.';
-  if (/own referral code/i.test(m)) return 'Das ist dein eigener Code — den kannst du nur weitergeben.';
-  if (/already referred/i.test(m)) return 'Für deinen Betrieb wurde schon ein Empfehlungs-Code eingetragen.';
-  if (/already paid/i.test(m)) return 'Ein Empfehlungs-Code lässt sich nur vor dem ersten bezahlten Abo eintragen.';
-  if (/referral check unavailable/i.test(m)) return 'Der Code konnte gerade nicht geprüft werden.';
+  if (/could not find the function|does not exist|PGRST202/i.test(m)) return $t('wd.Onboarding.dasEmpfehlungsprogrammStartetIn');
+  if (/invalid referral code/i.test(m)) return $t('wd.Onboarding.diesenEmpfehlungsCodeGibt');
+  if (/own referral code/i.test(m)) return $t('wd.Onboarding.dasIstDeinEigener');
+  if (/already referred/i.test(m)) return $t('wd.Onboarding.fuerDeinenBetriebWurde');
+  if (/already paid/i.test(m)) return $t('wd.Onboarding.einEmpfehlungsCodeLaesst');
+  if (/referral check unavailable/i.test(m)) return $t('wd.Onboarding.derCodeKonnteGerade');
   return netText(m) ?? m;
 }
 
@@ -42,7 +50,7 @@ export function Onboarding() {
   const org = useOrg();
   const [mode, setMode] = useState<'create' | 'join'>('create');
   const [name, setName] = useState('');
-  const [land, setLand] = useState<Land>('DE');
+  const [land, setLand] = useState<string>(() => startLand(LANDS));
   const [address, setAddress] = useState('');
   const [refCode, setRefCode] = useState('');
   const [code, setCode] = useState('');
@@ -54,6 +62,8 @@ export function Onboarding() {
   const [fertig, setFertig] = useState<'inhaber' | 'team' | null>(null);
   const running = useRef(false);
   const uid = session?.user.id ?? null;
+  const auswahl = landAuswahlWeb(LANDS);
+  const gewaehlt = auswahl.includes(land) ? land : auswahl[0];
 
   const geschafft = (wie: 'inhaber' | 'team') => {
     neuHinweisMerken(uid);
@@ -62,7 +72,7 @@ export function Onboarding() {
 
   const create = async () => {
     if (running.current) return;
-    if (!name.trim()) return setError('Bitte den Betriebsnamen eingeben.');
+    if (!name.trim()) return setError($t('wd.Onboarding.bitteDenBetriebsnamenEingeben'));
     running.current = true;
     setBusy(true);
     setError(null);
@@ -70,19 +80,20 @@ export function Onboarding() {
       // Doppeltipp bzw. „Antwort kam nicht an, aber angelegt“: vorher frisch fragen, ob es den Betrieb schon gibt —
       // sonst entstünde ein zweiter Betrieb (wie in der App).
       if (await fetchOrgContext(client)) return org.reload();
-      const { error: e } = await client.rpc('create_org_with_owner', { p_name: name.trim(), p_land: land, p_address: address.trim() });
+      const { data: neu, error: e } = await client.rpc('create_org_with_owner', { p_name: name.trim(), p_land: gewaehlt, p_address: address.trim() });
       if (e) throw new Error(e.message);
+      await nachDemAnlegen(client, neu, gewaehlt);
       const entered = refCode.toUpperCase().replace(/\s+/g, '');
       if (entered) {
         const { error: re } = await client.rpc('redeem_referral', { p_code: entered });
         if (re) {
-          setRefNote(`${referralErrorText(re.message)} Dein Betrieb ist angelegt — den Code kannst du später in der App unter Einstellungen → „Empfehlen & 3 Monate gratis“ nachtragen.`);
+          setRefNote($t('wd.Onboarding.deinBetriebIstAngelegt', { referralErrorText: referralErrorText(re.message) }));
         }
       }
       geschafft('inhaber');
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
-      setError(netText(m) ?? `Betrieb konnte nicht angelegt werden: ${m}`);
+      setError(netText(m) ?? $t('wd.Onboarding.betriebKonnteNichtAngelegt', { m }));
     } finally {
       running.current = false;
       setBusy(false);
@@ -91,7 +102,7 @@ export function Onboarding() {
 
   const join = async () => {
     if (running.current) return;
-    if (!code.trim()) return setError('Bitte den Einladungscode eingeben.');
+    if (!code.trim()) return setError($t('wd.Onboarding.bitteDenEinladungscodeEingeben'));
     running.current = true;
     setBusy(true);
     setError(null);
@@ -99,19 +110,26 @@ export function Onboarding() {
       const { error: e } = await client.rpc('redeem_invite', { p_code: code.trim() });
       // Erster Tipp kam am Server an, nur die Antwort ging verloren → man ist schon drin (wie ein Erfolg behandeln).
       if (e && !/already member of an org/i.test(e.message)) throw new Error(e.message);
+      // Betrieb außerhalb DE/AT/CH (wetterFaehig.ts wie die App): kein Schritt „Wetter-Guide & Mitteilungen“ — gleich weiter.
+      // Land unbekannt (nicht ladbar): deutsche Oberfläche wie bisher, andere Sprachen ohne Wetter-Versprechen.
+      const beigetreten = await fetchOrgContext(client).catch(() => null);
+      if (!faehigFuer(beigetreten?.org.land ?? null).wetterGuide) {
+        neuHinweisMerken(uid);
+        return org.reload();
+      }
       geschafft('team');
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
       setError(
         /invalid or expired/i.test(m)
-          ? 'Der Code ist ungültig oder abgelaufen. Bitte lass dir einen neuen schicken.'
+          ? $t('wd.Onboarding.derCodeIstUngueltig')
           : /team full/i.test(m)
-            ? 'Das Team ist voll. Bitte deinen Chef, in WinterDex unter „Team“ mehr Plätze freizuschalten.'
+            ? $t('wd.Onboarding.dasTeamIstVoll')
             : /removed from team/i.test(m)
-              ? 'Du wurdest aus diesem Team entfernt. Bitte deinen Chef um einen neuen Team-Code.'
+              ? $t('wd.Onboarding.duWurdestAusDiesem')
               : /team needs pro/i.test(m)
-                ? 'Dieser Betrieb hat gerade kein aktives WinterDex Pro — Mitarbeiter können erst beitreten, wenn dein Chef Pro (wieder) aktiviert hat.'
-                : (netText(m) ?? `Beitritt fehlgeschlagen: ${m}`),
+                ? $t('wd.Onboarding.dieserBetriebHatGerade')
+                : (netText(m) ?? $t('wd.Onboarding.beitrittFehlgeschlagen', { m })),
       );
     } finally {
       running.current = false;
@@ -119,21 +137,22 @@ export function Onboarding() {
     }
   };
 
+  // Neuer Betrieb ohne Wetter-Dienste (wetterFaehig.ts wie die App): kein Schritt „Wetter-Guide & Mitteilungen“
+  if (fertig === 'inhaber' && !faehigFuer(gewaehlt).wetterGuide) return <OhneWetterSchritt refNote={refNote} onWeiter={org.reload} />;
   if (fertig) return <WetterGuideSchritt inhaber={fertig === 'inhaber'} refNote={refNote} onWeiter={org.reload} />;
 
   return (
     <div className="page ez" style={{ margin: "0 auto", paddingTop: 24 }}>
-      <h1>Willkommen bei WinterDex</h1>
+      <h1>{$t('wd.Onboarding.willkommenBeiWinterdex')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Angemeldet als {session?.user.email ?? 'dein Konto'}. Noch ein Schritt: Betrieb anlegen oder dem Team deines
-        Betriebs beitreten.
+        {$t('wd.Onboarding.angemeldetAls')}{session?.user.email ?? $t('wd.Onboarding.deinKonto')}{$t('wd.Onboarding.nochEinSchrittBetrieb')}
       </p>
-      <div className="ez-chips" role="group" aria-label="Art" style={{ margin: '16px 0' }}>
+      <div className="ez-chips" role="group" aria-label={$t('wd.Onboarding.art')} style={{ margin: '16px 0' }}>
         <button type="button" className={`ez-chip${mode === 'create' ? ' on' : ''}`} aria-pressed={mode === 'create'} onClick={() => { setMode('create'); setError(null); }}>
-          Eigener Betrieb
+          {$t('wd.Onboarding.eigenerBetrieb')}
         </button>
         <button type="button" className={`ez-chip${mode === 'join' ? ' on' : ''}`} aria-pressed={mode === 'join'} onClick={() => { setMode('join'); setError(null); }}>
-          Ich wurde eingeladen
+          {$t('wd.Onboarding.ichWurdeEingeladen')}
         </button>
       </div>
 
@@ -144,31 +163,31 @@ export function Onboarding() {
             void create();
           }}
         >
-          <p className="muted small">Einmalig einrichten — dein Team dokumentiert danach alle Einsätze unter diesem Betrieb.</p>
+          <p className="muted small">{$t('wd.Onboarding.einmaligEinrichtenDeinTeam')}</p>
           <label className="field">
-            Betriebsname *
-            <input value={name} maxLength={120} autoComplete="organization" placeholder="z. B. Hausmeisterservice Muster" onChange={(e) => setName(e.target.value)} />
+            {$t('wd.Onboarding.betriebsname')}
+            <input value={name} maxLength={120} autoComplete="organization" placeholder={$t('wd.Onboarding.zBHausmeisterserviceMuster')} onChange={(e) => setName(e.target.value)} />
           </label>
           <label className="field">
-            Adresse (optional)
-            <input value={address} maxLength={200} autoComplete="street-address" placeholder="Straße Nr., PLZ Ort" onChange={(e) => setAddress(e.target.value)} />
+            {$t('wd.Onboarding.adresseOptional')}
+            <input value={address} maxLength={200} autoComplete="street-address" placeholder={$t('wd.Onboarding.strasseNrPlzOrt')} onChange={(e) => setAddress(e.target.value)} />
           </label>
-          <div className="field" style={{ marginBottom: 6 }}>Land</div>
-          <div className="ez-chips" role="group" aria-label="Land">
-            {LANDS.map((l) => (
-              <button key={l} type="button" className={`ez-chip${land === l ? ' on' : ''}`} aria-pressed={land === l} onClick={() => setLand(l)}>
-                {LAND_LABELS[l]}
+          <div className="field" style={{ marginBottom: 6 }}>{$t('wd.Onboarding.land')}</div>
+          <div className="ez-chips" role="group" aria-label={$t('wd.Onboarding.land')}>
+            {auswahl.map((l) => (
+              <button key={l} type="button" className={`ez-chip${gewaehlt === l ? ' on' : ''}`} aria-pressed={gewaehlt === l} onClick={() => setLand(l)}>
+                {landNameWeb(l)}
               </button>
             ))}
           </div>
-          <p className="muted small">{DUTY_HINTS[land]}</p>
+          <p className="muted small">{istLand(gewaehlt) ? DUTY_HINTS[gewaehlt] : dutyHinweis(gewaehlt)}</p>
           <label className="field">
-            Empfehlungs-Code (optional)
+            {$t('wd.Onboarding.empfehlungsCodeOptional')}
             <input value={refCode} maxLength={20} autoCapitalize="characters" autoComplete="off" placeholder="WD-EMPF-XXXXX" onChange={(e) => setRefCode(e.target.value)} />
           </label>
           {error && <div className="error-box">{error}</div>}
           <button className="btn ez-save" disabled={busy}>
-            {busy ? 'Wird angelegt …' : 'Loslegen'}
+            {busy ? $t('wd.Onboarding.wirdAngelegt') : $t('wd.Onboarding.loslegen')}
           </button>
         </form>
       ) : (
@@ -179,16 +198,15 @@ export function Onboarding() {
           }}
         >
           <p className="muted small">
-            Dein Chef findet den Team-Code in WinterDex unter „Team“. Nach dem Beitritt dokumentierst du unter seinem Betrieb
-            — ein eigenes Abo brauchst du nicht.
+            {$t('wd.Onboarding.deinChefFindetDen')}
           </p>
           <label className="field">
-            Einladungscode *
-            <input value={code} maxLength={40} autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder="Code vom Chef" onChange={(e) => setCode(e.target.value)} />
+            {$t('wd.Onboarding.einladungscode')}
+            <input value={code} maxLength={40} autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder={$t('wd.Onboarding.codeVomChef')} onChange={(e) => setCode(e.target.value)} />
           </label>
           {error && <div className="error-box">{error}</div>}
           <button className="btn ez-save" disabled={busy}>
-            {busy ? 'Trete bei …' : 'Team beitreten'}
+            {busy ? $t('wd.Onboarding.treteBei') : $t('wd.Onboarding.teamBeitreten')}
           </button>
         </form>
       )}
@@ -205,16 +223,15 @@ export function Onboarding() {
 export function WetterGuideSchritt({ inhaber, refNote = null, onWeiter }: { inhaber: boolean; refNote?: string | null; onWeiter: () => void }) {
   return (
     <div className="page ez mt-schritt" style={{ margin: '0 auto', paddingTop: 24 }}>
-      <h1>Wetter-Guide & Mitteilungen</h1>
+      <h1>{$t('wd.Onboarding.wetterGuideMitteilungen')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        {inhaber ? 'Dein Betrieb ist angelegt.' : 'Du bist dem Team beigetreten.'} Noch kurz, wo du das Wetter für deine Objekte
-        findest:
+        {inhaber ? $t('wd.Onboarding.deinBetriebIstAngelegt2') : $t('wd.Onboarding.duBistDemTeam')}{$t('wd.Onboarding.nochKurzWoDu')}
       </p>
-      {refNote && <div className="info-box">Empfehlungs-Code nicht eingetragen: {refNote}</div>}
+      {refNote && <div className="info-box">{$t('wd.Onboarding.empfehlungsCodeNichtEingetragen')}{refNote}</div>}
       <ErklaerListe />
       {inhaber && <p className="muted small">{PRO_HINWEIS}</p>}
       <button type="button" className="btn ez-big" onClick={onWeiter}>
-        Weiter zum Dashboard
+        {$t('wd.Onboarding.weiterZumDashboard')}
       </button>
     </div>
   );

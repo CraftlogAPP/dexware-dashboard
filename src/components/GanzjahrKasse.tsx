@@ -11,13 +11,15 @@ import type { KasseKonfig } from '../lib/paddleKasse';
 import type { WebPlan } from '../apps/registry';
 import { KOMBI_WEB_PAKET, PAKET_PREISE, paketWebAngebot } from '../lib/ganzjahr';
 import { ladePaketStand } from '../lib/paketStand';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 /** Tarif-Texte (Titel/Reihenfolge) — Preise kommen aus dem RevenueCat-Angebot */
 const PAKET_PLAENE: WebPlan[] = [
-  { pkg: '$rc_annual', title: 'Paket Pro · Jahr', price: PAKET_PREISE.jahr, per: 'pro Jahr', note: 'WinterDex Pro + ObjektDex Pro', best: true, tag: 'Ganzes Jahr' },
-  { pkg: '$rc_monthly', title: 'Paket Pro · Monat', price: PAKET_PREISE.monat, per: 'pro Monat', note: 'monatlich kündbar' },
-  { pkg: 'team_annual', title: 'Paket Team · Jahr', price: PAKET_PREISE.teamJahr, per: 'pro Jahr', note: 'bis 50 Mitarbeiter je App' },
-  { pkg: 'team_monthly', title: 'Paket Team · Monat', price: PAKET_PREISE.teamMonat, per: 'pro Monat', note: 'bis 50 Mitarbeiter je App' },
+  { pkg: '$rc_annual', get title() { return $t('rahmen.components.GanzjahrKasse.paketProJahr'); }, price: PAKET_PREISE.jahr, get per() { return $t('rahmen.components.GanzjahrKasse.proJahr'); }, get note() { return $t('rahmen.components.GanzjahrKasse.winterdexProObjektdexPro'); }, best: true, get tag() { return $t('rahmen.components.GanzjahrKasse.ganzesJahr'); } },
+  { pkg: '$rc_monthly', get title() { return $t('rahmen.components.GanzjahrKasse.paketProMonat'); }, price: PAKET_PREISE.monat, get per() { return $t('rahmen.components.GanzjahrKasse.proMonat'); }, get note() { return $t('rahmen.components.GanzjahrKasse.monatlichKuendbar'); } },
+  { pkg: 'team_annual', get title() { return $t('rahmen.components.GanzjahrKasse.paketTeamJahr'); }, price: PAKET_PREISE.teamJahr, get per() { return $t('rahmen.components.GanzjahrKasse.proJahr'); }, get note() { return $t('rahmen.components.GanzjahrKasse.bis50MitarbeiterJe'); } },
+  { pkg: 'team_monthly', get title() { return $t('rahmen.components.GanzjahrKasse.paketTeamMonat'); }, price: PAKET_PREISE.teamMonat, get per() { return $t('rahmen.components.GanzjahrKasse.proMonat'); }, get note() { return $t('rahmen.components.GanzjahrKasse.bis50MitarbeiterJe'); } },
 ];
 
 export function GanzjahrKasse({
@@ -28,6 +30,7 @@ export function GanzjahrKasse({
   email,
   session,
   onGekauft,
+  land = null,
 }: {
   appId: string;
   appName: string;
@@ -36,6 +39,8 @@ export function GanzjahrKasse({
   email: string;
   session: Session | null | undefined;
   onGekauft: (info: GekauftInfo) => void;
+  /** Land des Betriebs (ISO) für den Hinweis „Abrechnung in deiner Landeswährung“ (Update 2, U24) */
+  land?: string | null;
 }) {
   const stand = useAsync(() => ladePaketStand(appId, session), [appId, session?.access_token]);
   const a = paketWebAngebot(appId, stand.data ?? null);
@@ -45,10 +50,10 @@ export function GanzjahrKasse({
       {a.kombi && konf.kombi ? (
         <PaddleKasse
           appName={appName}
-          gruppe={`${appName} ${a.kombi === 'team' ? 'Team' : 'Pro'} – Kombi-Preis für ${andere}-Jahreskunden`}
-          lead={`Du hast ${andere}${a.kombi === 'team' ? ' Team' : ''} im Jahresabo`}
-          hinweis={`Der Preis gilt, solange dein ${andere}-Jahresabo läuft. Endet es, läuft ${appName} bis zum Ende des bezahlten Jahres weiter und wird dann nicht zum Kombi-Preis verlängert – wir sagen dir 30 Tage vorher Bescheid. Gilt für dein Konto mit derselben E-Mail-Adresse in beiden Apps.`}
-          produkt={`${appName} ${a.kombi === 'team' ? 'Team' : 'Pro'} zum Kombi-Preis`}
+          gruppe={$t('rahmen.components.GanzjahrKasse.kombiPreisFuerJahreskunden', { appName, w: a.kombi === 'team' ? $t('rahmen.components.GanzjahrKasse.team') : $t('rahmen.components.GanzjahrKasse.pro'), andere })}
+          lead={$t('rahmen.components.GanzjahrKasse.duHastImJahresabo', { andere, w: a.kombi === 'team' ? $t('rahmen.components.GanzjahrKasse.team2') : '' })}
+          hinweis={$t('rahmen.components.GanzjahrKasse.derPreisGiltSolange', { andere, appName })}
+          produkt={$t('rahmen.components.GanzjahrKasse.zumKombiPreis', { appName, w: a.kombi === 'team' ? $t('rahmen.components.GanzjahrKasse.team') : $t('rahmen.components.GanzjahrKasse.pro') })}
           plaene={[]}
           nurPakete={[KOMBI_WEB_PAKET[a.kombi]]}
           // Kauf-Bestätigung über die Kombi-Berechtigung im Projekt winterdex (hängt NIE an pro): WinterDex-Kombi `kombi`,
@@ -58,21 +63,23 @@ export function GanzjahrKasse({
           dexId={dexId}
           email={email}
           onGekauft={onGekauft}
+          land={land}
         />
       ) : null}
       {a.paket && konf.paket ? (
         <PaddleKasse
           appName={appName}
-          gruppe="Ganzjahres-Paket: WinterDex + ObjektDex"
-          lead="Ein Abo, Pro in beiden Apps – günstiger als zwei Einzel-Abos"
-          hinweis="Gilt für dein Konto mit derselben E-Mail-Adresse in WinterDex und ObjektDex – im Browser und in beiden Apps."
-          produkt="Das Ganzjahres-Paket (WinterDex + ObjektDex)"
+          gruppe={$t('rahmen.components.GanzjahrKasse.ganzjahresPaketWinterdexObjektde')}
+          lead={$t('rahmen.components.GanzjahrKasse.einAboProIn')}
+          hinweis={$t('rahmen.components.GanzjahrKasse.giltFuerDeinKonto')}
+          produkt={$t('rahmen.components.GanzjahrKasse.dasGanzjahresPaketWinterdex')}
           plaene={PAKET_PLAENE}
           berechtigung="ganzjahr"
           konf={{ ...konf, offering: konf.paket }}
           dexId={dexId}
           email={email}
           onGekauft={onGekauft}
+          land={land}
         />
       ) : null}
     </>

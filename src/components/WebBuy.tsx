@@ -5,6 +5,9 @@
 import { CreditCard, Smartphone } from 'lucide-react';
 import type { WebOffer } from '../apps/registry';
 import { webCheckoutUrl } from '../lib/abo';
+import { dexwareRechtUrl } from '../lib/dexwareRecht';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 export interface WebBuyGroup {
   /** Überschrift der Gruppe, z. B. „WinterDex Pro“ */
@@ -22,17 +25,17 @@ export function WebBuy({ groups, dexId, email }: { groups: WebBuyGroup[]; dexId:
   return (
     <div className="card buy">
       <h3 style={{ marginTop: 0 }}>
-        Direkt hier kaufen {!anyLive && <span className="badge amber">in Kürze</span>}
+        {$t('rahmen.components.WebBuy.direktHierKaufen')}{!anyLive && <span className="badge amber">{$t('rahmen.components.WebBuy.inKuerze')}</span>}
       </h3>
       <p className="muted" style={{ marginTop: 4 }}>
         {anyLive ? (
           <>
-            Ohne App-Store — zum Beispiel am iPhone. Der Tarif gilt für dein Konto <b>{email}</b>, im Browser und in der App.
+            {$t('rahmen.components.WebBuy.ohneAppStoreZum')}<b>{email}</b>{$t('rahmen.components.WebBuy.imBrowserUndIn')}
           </>
         ) : (
           <>
-            Bald kannst du Pro ohne App-Store kaufen — zum Beispiel am iPhone. Der Tarif gilt dann für dein Konto{' '}
-            <b>{email}</b>, im Browser und in der App. Bis dahin gibt es Pro in der Android-App.
+            {$tj('rahmen.components.WebBuy.baldKannstDuPro', { w: ' ' })}
+            <b>{email}</b>{$t('rahmen.components.WebBuy.imBrowserUndIn2')}
           </>
         )}
       </p>
@@ -46,13 +49,13 @@ export function WebBuy({ groups, dexId, email }: { groups: WebBuyGroup[]; dexId:
             {g.offer.plans.map((p) => {
               const inner = (
                 <>
-                  {p.best && <span className="buy-tag">{p.tag ?? 'Beliebt'}</span>}
+                  {p.best && <span className="buy-tag">{p.tag ?? $t('rahmen.components.WebBuy.beliebt')}</span>}
                   <span className="buy-title">{p.title}</span>
                   <span className="buy-price">
                     {p.price} <small>{p.per}</small>
                   </span>
                   {p.note && <span className="buy-note">{p.note}</span>}
-                  <span className="btn buy-btn">{isLive(g) ? 'Weiter zur Kasse' : 'In Kürze verfügbar'}</span>
+                  <span className="btn buy-btn">{isLive(g) ? $t('rahmen.components.WebBuy.weiterZurKasse') : $t('rahmen.components.WebBuy.inKuerzeVerfuegbar')}</span>
                 </>
               );
               return isLive(g) ? (
@@ -76,17 +79,17 @@ export function WebBuy({ groups, dexId, email }: { groups: WebBuyGroup[]; dexId:
       ))}
       <ul className="buy-trust">
         <li>
-          <CreditCard className="i" aria-hidden /> Karte oder PayPal, Preise inkl. USt.
+          <CreditCard className="i" aria-hidden />{$t('rahmen.components.WebBuy.karteOderPaypalPreise')}
         </li>
         <li>
-          <Smartphone className="i" aria-hidden /> Jederzeit zum Laufzeitende kündbar
+          <Smartphone className="i" aria-hidden />{$t('rahmen.components.WebBuy.jederzeitZumLaufzeitendeKuendbar')}
         </li>
       </ul>
       <p className="muted small" style={{ marginBottom: 0 }}>
-        Verkäufer und Zahlungsabwicklung: Paddle.{' '}
-        {anyLive && <>Nach dem Kauf diese Seite neu laden — die Freischaltung dauert meist unter einer Minute. </>}<a href="https://dexware.app/erstattung.html" target="_blank" rel="noreferrer">Widerruf &amp; Erstattung</a>
+        {$tj('rahmen.components.WebBuy.verkaeuferUndZahlungsabwicklungP', { w: ' ' })}
+        {anyLive && <>{$t('rahmen.components.WebBuy.nachDemKaufDiese')}</>}<a href={dexwareRechtUrl('erstattung')} target="_blank" rel="noreferrer">{$t('rahmen.components.WebBuy.widerrufErstattung')}</a>
         {' · '}
-        <a href="https://dexware.app/agb.html" target="_blank" rel="noreferrer">AGB</a>
+        <a href={dexwareRechtUrl('agb')} target="_blank" rel="noreferrer">{$t('rahmen.components.WebBuy.agb')}</a>
       </p>
     </div>
   );

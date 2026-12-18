@@ -9,10 +9,15 @@ import 'leaflet/dist/leaflet.css';
 import { ROUTE_COLORS, type LatLng } from './routes';
 import { fmtSpanne, grundText, infoZuPunkt, naechsterPunkt, type FahrtDaten, type ZeitMarke } from './fahrtZeit';
 import type { ErgaenzterWeg } from './lueckenWeg';
+import { $t, $modulText } from '../i18n/index.ts';
+import { usDistanz, usMasse } from '../lib/masse.ts';
+import '../i18n/de/wd.ts';
 
 // gleich wie aussendienst/Karte.tsx
 const TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>';
+const $ATTRIBUTION = () => `© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">${$t('wd.FahrtKarte.openstreetmap')}</a>`;
+let ATTRIBUTION = $ATTRIBUTION();
+$modulText(() => (ATTRIBUTION = $ATTRIBUTION()));
 const PAUSE = '#D97706';
 const CURSOR = '#2563EB';
 /** So nah (Bildschirm-Pixel) muss die Maus/der Finger an der Spur sein */
@@ -48,7 +53,7 @@ export interface FahrtKarteProps {
 
 type Box = [number, number, number, number];
 /** „350 m“ / „1,2 km“ (ergänzter Weg, auf 10 m gerundet — ist ohnehin nur ungefähr) */
-const fmtM = (m: number) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
+const fmtM = (m: number) => (usMasse() ? usDistanz(m) : m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 const ueberlappt = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
 /** Meter je Bildschirm-Pixel an dieser Stelle */
@@ -128,10 +133,8 @@ export default function FahrtKarte(p: FahrtKarteProps) {
     F.unterbrechungen.forEach((u, k) => {
       const zeit = zeitAn && Number.isFinite(u.von) && Number.isFinite(u.bis) ? fmtSpanne(u.von, u.bis, timeZone) : '';
       const weg = wege?.[k] ?? null;
-      const warum = u.grund ? `nicht aufgezeichnet (${grundText(u.grund)})` : 'Pause oder kein GPS';
-      const text = `Unterbrechung${zeit ? ` ${zeit} Uhr` : ''} — ${warum}, nicht als gefahren gewertet${
-        weg ? `. Gepunktet entlang der Vorlage (ca. ${fmtM(weg.m)}): wahrscheinlicher Weg, ergänzt, nicht gemessen` : ''
-      }`;
+      const warum = u.grund ? $t('wd.FahrtKarte.nichtAufgezeichnet', { grundText: grundText(u.grund) }) : $t('wd.FahrtKarte.pauseOderKeinGps');
+      const text = $t('wd.FahrtKarte.unterbrechungNichtAlsGefahren', { w: zeit ? $t('wd.FahrtKarte.uhr', { zeit }) : '', warum, w2: weg ? $t('wd.FahrtKarte.gepunktetEntlangDerVorlage', { fmtM: fmtM(weg.m) }) : '' });
       if (weg) L.polyline(weg.punkte, { color: PAUSE, weight: 3.5, dashArray: '2 7', opacity: 0.95, interactive: false }).addTo(m);
       else if (u.ab && u.an) L.polyline([u.ab, u.an], { color: PAUSE, weight: 3, dashArray: '2 7', opacity: 0.95, interactive: false }).addTo(m);
       const at = u.ab ?? u.an;

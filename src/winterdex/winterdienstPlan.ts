@@ -2,19 +2,28 @@
 // hinterlegt ist, Stand heute: Objekte mit Adresse, Räumzeiten, Reihenfolge (Tour), Zuständige, Strecken, Team mit
 // Handy-Benachrichtigung und „Nachts wecken“, Glätte-Frühwarnung, „Wecken bei“, Streumittel. Nichts wird ergänzt oder
 // geschätzt: Fehlt eine Angabe, steht „nicht hinterlegt“ da. Stand-Datum oben und im Fuß.
+// Betriebe außerhalb DE/AT/CH (wetterFaehig.ts faehigLand, wie die App): ohne Glätte-Frühwarnung, „Wecken bei“ und die Spalte
+// „Nachts wecken“ — diese Wetter-Funktionen gibt es dort nicht (Paywall dicht); Deutsch für DE/AT/CH wie bisher.
 // Reine Funktionen (kein Laden) — getestet in tests/schadenfall-akte.test.mjs.
+import { imBericht } from '../i18n/bericht.ts';
 import { fmtDateTime, fmtNum } from '../lib/format';
 import type { Org } from '../lib/orgApi';
-import { nachweisZone } from './nachweisZeit';
-import { LEGAL_BASIS, type Property } from './types';
+import { betriebsZone } from './nachweisZeit';
+import { rechtsBasis, type Property } from './types';
 import { hhmm } from './glaetteZeit';
 import { STREUMITTEL } from './streumittel';
 import { WECK_NAME, WECK_TITEL, type WeckStufe } from './weckEmpfindlichkeit';
 import { GERAET_WORT, type GuideGeraete } from './wetterGuide';
+import { faehigLand } from './wetterFaehig';
 import type { Mitglied } from './einsatzDaten';
 import type { Route } from './routes';
+import { $t, $gebiet, $sprache, $modulText } from '../i18n/index.ts';
+import { usDistanz, usMasse } from '../lib/masse.ts';
+import '../i18n/de/wd.ts';
 
-export const NICHT = 'nicht hinterlegt';
+const $NICHT = () => $t('wd.winterdienstPlan.nichtHinterlegt');
+export let NICHT = $NICHT();
+$modulText(() => (NICHT = $NICHT()));
 
 export interface PlanEingabe {
   org: Pick<Org, 'name' | 'land' | 'address'>;
@@ -45,33 +54,36 @@ const zeitfenster = (v: string | null | undefined): string | null => (typeof v =
 export function raeumzeitenHtml(d: Property['duty_times'] | null | undefined): string {
   const z = [
     ['Mo–Fr', zeitfenster(d?.mo_fr)],
-    ['Sa', zeitfenster(d?.sa)],
+    [$t('wd.winterdienstPlan.sa'), zeitfenster(d?.sa)],
     ['So/Feiertag', zeitfenster(d?.so)],
   ] as const;
   if (z.every(([, v]) => !v)) return `<span class="pl-nicht">${NICHT}</span>`;
-  return z.map(([k, v]) => `<div>${k}: ${v ? `${esc(v)} Uhr` : `<span class="pl-nicht">${NICHT}</span>`}</div>`).join('');
+  return z.map(([k, v]) => `<div>${k}: ${v ? $t('wd.winterdienstPlan.uhr', { esc: esc(v) }) : `<span class="pl-nicht">${NICHT}</span>`}</div>`).join('');
 }
 
 /** Zuständige als Namen; Spalte fehlt (undefined) oder leer → nicht hinterlegt; unbekannte Kennung → „ehemaliges Mitglied“ */
 export function zustaendigText(z: string[] | null | undefined, team: Mitglied[] | null): string {
   if (!Array.isArray(z) || !z.length) return `<span class="pl-nicht">${NICHT}</span>`;
   const namen = new Map((team ?? []).map((m) => [m.u, m.name]));
-  return z.map((u) => esc(namen.get(u) ?? (team ? 'ehemaliges Mitglied' : 'Mitglied'))).join(', ');
+  return z.map((u) => esc(namen.get(u) ?? (team ? $t('wd.winterdienstPlan.ehemaligesMitglied') : $t('wd.winterdienstPlan.mitglied')))).join(', ');
 }
 
 /** Reihenfolge: hat mindestens ein aktives Objekt eine Tour-Position, gilt die Tour; sonst alphabetisch. */
 export function planReihenfolge(objekte: Property[]): { aktiv: Property[]; inaktiv: Property[]; tour: boolean } {
   const aktiv = objekte.filter((p) => p.active);
   const tour = aktiv.some((p) => typeof p.tour_pos === 'number');
-  const name = (a: Property, b: Property) => a.name.localeCompare(b.name, 'de');
+  const name = (a: Property, b: Property) => a.name.localeCompare(b.name, $gebiet('de'));
   aktiv.sort(tour ? (a, b) => (a.tour_pos ?? Number.MAX_SAFE_INTEGER) - (b.tour_pos ?? Number.MAX_SAFE_INTEGER) || name(a, b) : name);
   return { aktiv, inaktiv: objekte.filter((p) => !p.active).sort(name), tour };
 }
 
-const ROLLE: Record<string, string> = { owner: 'Inhaber', admin: 'Verwalter', worker: 'Mitarbeiter' };
+const ROLLE: Record<string, string> = { get owner() { return $t('wd.winterdienstPlan.inhaber'); }, get admin() { return $t('wd.winterdienstPlan.verwalter'); }, get worker() { return $t('wd.winterdienstPlan.mitarbeiter'); } };
 
-export function buildPlanHtml(e: PlanEingabe): string {
-  const tz = nachweisZone(e.org.land);
+export function buildPlanHtml(...a: Parameters<typeof planHtmlBauen>): string {
+  return imBericht(a[0].org, () => planHtmlBauen(...a));
+}
+function planHtmlBauen(e: PlanEingabe): string {
+  const tz = betriebsZone(e.org);
   const stand = fmtDateTime(new Date(e.stand).toISOString(), tz);
   const { aktiv, inaktiv, tour } = planReihenfolge(e.objekte);
   const namen = new Map(e.objekte.map((p) => [p.id, p.name]));
@@ -93,34 +105,36 @@ export function buildPlanHtml(e: PlanEingabe): string {
   const strecken = (e.strecken ?? []).filter((r) => r.active);
   const streckenTeil =
     e.strecken === null
-      ? `<p class="pl-nicht">Strecken: ${NICHT}</p>`
+      ? `<p class="pl-nicht">${$t('wd.winterdienstPlan.strecken', { NICHT })}</p>`
       : strecken.length
-        ? `<table><thead><tr><th>Strecke</th><th>Objekte in Reihenfolge</th><th>Länge</th><th>Angelegt als</th></tr></thead><tbody>${strecken
+        ? `<table><thead><tr><th>${$t('wd.winterdienstPlan.strecke')}</th><th>${$t('wd.winterdienstPlan.objekteInReihenfolge')}</th><th>${$t('wd.winterdienstPlan.laenge')}</th><th>${$t('wd.winterdienstPlan.angelegtAls')}</th></tr></thead><tbody>${strecken
             .map(
               (r) =>
-                `<tr><td><b>${esc(r.name)}</b></td><td>${r.property_ids.length ? r.property_ids.map((id, i) => `${i + 1}. ${esc(namen.get(id) ?? 'entferntes Objekt')}`).join('<br>') : `<span class="pl-nicht">${NICHT}</span>`}</td><td>${typeof r.length_m === 'number' ? `${esc(fmtNum(r.length_m / 1000))} km` : '—'}</td><td>${r.source === 'recorded' ? 'aufgezeichnete Strecke' : 'aus Objekten'}</td></tr>`,
+                `<tr><td><b>${esc(r.name)}</b></td><td>${r.property_ids.length ? r.property_ids.map((id, i) => `${i + 1}. ${esc(namen.get(id) ?? $t('wd.winterdienstPlan.entferntesObjekt'))}`).join('<br>') : `<span class="pl-nicht">${NICHT}</span>`}</td><td>${typeof r.length_m === 'number' ? (usMasse() ? esc(usDistanz(r.length_m)) : `${esc(fmtNum(r.length_m / 1000))} km`) : '—'}</td><td>${r.source === 'recorded' ? $t('wd.winterdienstPlan.aufgezeichneteStrecke') : $t('wd.winterdienstPlan.ausObjekten')}</td></tr>`,
             )
             .join('')}</tbody></table>`
-        : `<p><span class="pl-nicht">Keine Strecke hinterlegt.</span></p>`;
+        : `<p><span class="pl-nicht">${$t('wd.winterdienstPlan.keineStreckeHinterlegt')}</span></p>`;
 
   // Team: Handy-Stand je Person aus wetter_guide_geraete (Name + Rolle), sonst nur die Mitgliederliste
+  const wetter = faehigLand(e.org.land).glaetteWeckung;
+  const nachtsZelle = (v: string) => (wetter ? `<td>${v}</td>` : '');
   const g = e.geraete;
   const teamZeilen = g?.mitglieder.length
     ? g.mitglieder
-        .map((m) => `<tr><td>${esc(m.name)}</td><td>${esc(ROLLE[m.rolle] ?? m.rolle)}</td><td>${esc(GERAET_WORT[m.status] ?? m.status)}</td><td>${m.nachts === null ? `<span class="pl-nicht">${NICHT}</span>` : m.nachts ? 'ja' : 'nein'}</td></tr>`)
+        .map((m) => `<tr><td>${esc(m.name)}</td><td>${esc(ROLLE[m.rolle] ?? m.rolle)}</td><td>${esc(GERAET_WORT[m.status] ?? m.status)}</td>${nachtsZelle(m.nachts === null ? `<span class="pl-nicht">${NICHT}</span>` : m.nachts ? 'ja' : 'nein')}</tr>`)
         .join('')
     : (e.team ?? [])
-        .map((m) => `<tr><td>${esc(m.name)}</td><td>${esc(ROLLE[m.rolle] ?? m.rolle)}</td><td><span class="pl-nicht">${NICHT}</span></td><td><span class="pl-nicht">${NICHT}</span></td></tr>`)
+        .map((m) => `<tr><td>${esc(m.name)}</td><td>${esc(ROLLE[m.rolle] ?? m.rolle)}</td><td><span class="pl-nicht">${NICHT}</span></td>${nachtsZelle(`<span class="pl-nicht">${NICHT}</span>`)}</tr>`)
         .join('');
 
   const aus = new Set(e.streumittelAus ?? []);
   const streu = e.streumittelAus === null ? null : STREUMITTEL.filter((m) => !aus.has(m));
 
   return `<!doctype html>
-<html lang="de">
+<html lang="${$sprache()}">
 <head>
 <meta charset="utf-8">
-<title>Winterdienst-Plan — ${esc(e.org.name)} — Stand ${esc(stand)}</title>
+<title>${$t('wd.winterdienstPlan.winterdienstPlanStand', { esc: esc(e.org.name), esc2: esc(stand) })}</title>
 <style>thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}
   body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #16202b; margin: 32px; font-size: 12px; }
   h1 { font-size: 20px; margin: 0 0 2px; color: #075985; }
@@ -141,42 +155,39 @@ export function buildPlanHtml(e: PlanEingabe): string {
 </style>
 </head>
 <body>
-  <h1>Winterdienst-Plan</h1>
+  <h1>${$t('wd.winterdienstPlan.winterdienstPlan')}</h1>
   <div class="meta"><b>${esc(e.org.name)}</b>${e.org.address ? ` · ${esc(e.org.address)}` : ''}</div>
-  <div class="pl-stand">Stand: <b>${esc(stand)}</b></div>
-  <div class="meta">Zeigt, was in WinterDex zu diesem Stand hinterlegt ist. Fehlende Angaben sind als „${NICHT}“ gekennzeichnet.</div>
-  <div class="legal">${esc(LEGAL_BASIS[e.org.land])}</div>
+  <div class="pl-stand">${$t('wd.winterdienstPlan.stand')} <b>${esc(stand)}</b></div>
+  <div class="meta">${$t('wd.winterdienstPlan.zeigtWasInWinterdex', { NICHT })}</div>
+  <div class="legal">${esc(rechtsBasis(e.org.land, null))}</div>
 
-  <h2>Objekte (${aktiv.length})</h2>
-  <p class="small">${tour ? 'Reihenfolge: hinterlegte Reihenfolge der Objekt-Tour.' : `Reihenfolge: alphabetisch (Reihenfolge der Objekt-Tour ${NICHT}).`} Räumzeiten wie beim Objekt hinterlegt.</p>
+  <h2>${$t('wd.winterdienstPlan.objekte', { length: aktiv.length })}</h2>
+  <p class="small">${$t('wd.winterdienstPlan.raeumzeitenWieBeimObjekt', { w2: tour ? $t('wd.winterdienstPlan.reihenfolgeHinterlegteReihenfolg') : $t('wd.winterdienstPlan.reihenfolgeAlphabetischReihenfol', { NICHT }) })}</p>
   <table>
-    <thead><tr><th>#</th><th>Objekt / Adresse</th><th>Auftraggeber</th><th>Flächen</th><th>Räumzeiten</th><th>Zuständig</th><th>Kartenpunkt</th></tr></thead>
-    <tbody>${objektZeilen || `<tr><td colspan="7"><span class="pl-nicht">Kein aktives Objekt hinterlegt.</span></td></tr>`}</tbody>
+    <thead><tr><th>#</th><th>${$t('wd.winterdienstPlan.objektAdresse')}</th><th>${$t('wd.winterdienstPlan.auftraggeber')}</th><th>${$t('wd.winterdienstPlan.flaechen')}</th><th>${$t('wd.winterdienstPlan.raeumzeiten')}</th><th>${$t('wd.winterdienstPlan.zustaendig')}</th><th>${$t('wd.winterdienstPlan.kartenpunkt')}</th></tr></thead>
+    <tbody>${objektZeilen || `<tr><td colspan="7"><span class="pl-nicht">${$t('wd.winterdienstPlan.keinAktivesObjektHinterlegt')}</span></td></tr>`}</tbody>
   </table>
-  ${inaktiv.length ? `<p class="small">Nicht aktiv (${inaktiv.length}): ${inaktiv.map((p) => esc(p.name)).join(', ')}</p>` : ''}
+  ${inaktiv.length ? `<p class="small">${$t('wd.winterdienstPlan.nichtAktiv', { length: inaktiv.length, join: inaktiv.map((p) => esc(p.name)).join(', ') })}</p>` : ''}
 
-  <h2>Strecken</h2>
+  <h2>${$t('wd.winterdienstPlan.strecken2')}</h2>
   ${streckenTeil}
 
-  <h2>Team und Benachrichtigung</h2>
-  ${
-    teamZeilen
-      ? `<table><thead><tr><th>Name</th><th>Rolle</th><th>Handy-Benachrichtigung</th><th>Nachts wecken</th></tr></thead><tbody>${teamZeilen}</tbody></table>`
-      : `<p><span class="pl-nicht">Team: ${NICHT}</span></p>`
-  }
+  <h2>${$t('wd.winterdienstPlan.teamUndBenachrichtigung')}</h2>
+  ${teamZeilen
+      ? `<table><thead><tr><th>${$t('wd.winterdienstPlan.name')}</th><th>${$t('wd.winterdienstPlan.rolle')}</th><th>${$t('wd.winterdienstPlan.handyBenachrichtigung')}</th>${wetter ? `<th>${$t('wd.winterdienstPlan.nachtsWecken')}</th>` : ''}</tr></thead><tbody>${teamZeilen}</tbody></table>`
+      : `<p><span class="pl-nicht">${$t('wd.winterdienstPlan.team', { NICHT })}</span></p>`}
   <table class="pl-einst" style="margin-top:10px">
     <tbody>
-      <tr><td>Glätte-Frühwarnung (Handy)</td><td>${e.glaetteZeit === null ? `<span class="pl-nicht">${NICHT}</span>` : `täglich um ${esc(hhmm(e.glaetteZeit))} Uhr`}</td></tr>
+      ${wetter ? `<tr><td>${$t('wd.winterdienstPlan.glaetteFruehwarnungHandy')}</td><td>${e.glaetteZeit === null ? `<span class="pl-nicht">${NICHT}</span>` : $t('wd.winterdienstPlan.taeglichUmUhr', { esc: esc(hhmm(e.glaetteZeit)) })}</td></tr>
       <tr><td>${esc(WECK_TITEL)}</td><td>${e.weckStufe ? esc(WECK_NAME[e.weckStufe]) : `<span class="pl-nicht">${NICHT}</span>`}</td></tr>
-      <tr><td>Handys mit Benachrichtigung</td><td>${g ? `${g.aktiv} von ${g.gesamt} aktiv` : `<span class="pl-nicht">${NICHT}</span>`}</td></tr>
-      <tr><td>Bereitschaft / Vertretung</td><td><span class="pl-nicht">${NICHT}</span></td></tr>
-      <tr><td>Streumittel (in der App wählbar)</td><td>${streu ? esc(streu.join(', ')) : `<span class="pl-nicht">${NICHT}</span>`}</td></tr>
+      ` : ''}<tr><td>${$t('wd.winterdienstPlan.handysMitBenachrichtigung')}</td><td>${g ? $t('wd.winterdienstPlan.vonAktiv', { aktiv: g.aktiv, gesamt: g.gesamt }) : `<span class="pl-nicht">${NICHT}</span>`}</td></tr>
+      <tr><td>${$t('wd.winterdienstPlan.bereitschaftVertretung')}</td><td><span class="pl-nicht">${NICHT}</span></td></tr>
+      <tr><td>${$t('wd.winterdienstPlan.streumittelInDerApp')}</td><td>${streu ? esc(streu.join(', ')) : `<span class="pl-nicht">${NICHT}</span>`}</td></tr>
     </tbody>
   </table>
 
   <div class="footer">
-    <span>Erstellt mit WinterDex — winterdex.dexware.app</span>
-    <span>Stand ${esc(stand)}</span>
+    <span>${$t('wd.winterdienstPlan.erstelltMitWinterdexWinterdex', { tag1: '</span>', tag2: '<span>', esc7: esc(stand) })}</span>
   </div>
 </body>
 </html>`;

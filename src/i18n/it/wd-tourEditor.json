@@ -1,0 +1,11 @@
+{
+ "wd.tourEditor.strassenNetz.antwortUnbrauchbar": "Risposta inutilizzabile",
+ "wd.tourEditor.strassenNetz.strassennetzNichtErreichbar": "Rete stradale non raggiungibile",
+ "wd.tourEditor.tourBau.strasse": "Strada {{w}}",
+ "wd.tourEditor.tourBau.bitteGibDerStrassen": "Dai un nome al percorso stradale.",
+ "wd.tourEditor.tourBau.zeichneMindestensEineStrasse": "Disegna almeno una strada sulla mappa.",
+ "wd.tourEditor.tourBau.hoechstensStrassenJeTour": "Al massimo {{TOUR_MAX_ABSCHNITTE}} strade per percorso.",
+ "wd.tourEditor.tourBau.strasseIstKuerzerAls": "La strada {{w}} è più corta di {{STRASSE_MIN_M}} m – rimuovila o disegnala di nuovo.",
+ "wd.tourEditor.tourBau.dieTourIstZu": "Il percorso è troppo lungo per una linea. Dividilo in due percorsi stradali.",
+ "wd.tourEditor.tourBau.dieStrassenPassenNicht": "Le strade non corrispondono alla linea. Ricarica la pagina e riprova."
+}

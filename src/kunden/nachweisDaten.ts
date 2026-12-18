@@ -4,6 +4,7 @@
 // POST-Anfrage an den Server — nie in eine Adresse, ein Protokoll oder einen Referrer.
 // Getestet in tests/kunden-link.test.mjs.
 
+import { rechtDeutsch, rechtsUrl } from '../lib/rechtsUrl';
 import { ACTION_LABELS, type OperationAction, type WeatherSnapshot } from '../winterdex/types';
 
 export type GpsStand = 'vor_ort' | 'gps' | 'ohne';
@@ -29,7 +30,8 @@ export interface NachweisEinsatz {
 
 export interface NachweisDaten {
   status: 'ok';
-  betrieb: { name: string; adresse?: string; land?: string; logo?: string; farbe?: string };
+  /** sprache (ISO 639-1) und zone (IANA): Berichtssprache/Zeitzone des Betriebs — fehlen bei älteren Servern (dann aus dem Land, kundenSprache.ts) */
+  betrieb: { name: string; adresse?: string; land?: string; sprache?: string; zone?: string; logo?: string; farbe?: string };
   objekt: { name: string; adresse?: string; flaechen?: string };
   zeitraum: { von: string; bis: string };
   link: { gueltig_bis?: string; namen?: string };
@@ -42,7 +44,7 @@ export interface NachweisDaten {
 
 export type NachweisAntwort =
   | NachweisDaten
-  | { status: 'ruht'; betrieb: { name: string }; objekt: { name: string } }
+  | { status: 'ruht'; betrieb: { name: string; sprache?: string; land?: string }; objekt: { name: string } }
   | { status: 'ungueltig' }
   | { status: 'gedrosselt'; warten_s: number }
   | { status: 'fehler' }
@@ -79,7 +81,11 @@ export function antwortLesen(httpStatus: number, body: unknown): NachweisAntwort
   }
   if (s === 'ruht') {
     const name = (x: unknown) => (x && typeof x === 'object' && typeof (x as { name?: unknown }).name === 'string' ? (x as { name: string }).name : '');
-    return { status: 'ruht', betrieb: { name: name(b.betrieb) }, objekt: { name: name(b.objekt) } };
+    // Sprache/Land nur, wenn der Server sie mitschickt (für die Sprache der Seite) — sonst genau wie bisher nur Namen
+    const kurz = (x: unknown, k: string) => (x && typeof x === 'object' && typeof (x as Record<string, unknown>)[k] === 'string' ? ((x as Record<string, unknown>)[k] as string).slice(0, 35) : undefined);
+    const sprache = kurz(b.betrieb, 'sprache');
+    const land = kurz(b.betrieb, 'land');
+    return { status: 'ruht', betrieb: { name: name(b.betrieb), ...(sprache ? { sprache } : {}), ...(land ? { land } : {}) }, objekt: { name: name(b.objekt) } };
   }
   if (s === 'ok' && Array.isArray(b.einsaetze) && b.objekt && b.betrieb && b.zeitraum) {
     const einsaetze = (b.einsaetze as unknown[])
@@ -218,6 +224,15 @@ export function kennzahlen(einsaetze: NachweisEinsatz[], timeZone: string): Kenn
 
 /** Herkunft der Seite für den Werbe-Link „Nachweis erstellt mit WinterDex“ (Auswertung wie die übrigen UTM-Links). */
 export const WINTERDEX_LINK = 'https://winterdex.dexware.app/?utm_source=kunden-link&utm_medium=nachweis&utm_campaign=auftraggeber';
+/** Sprachseiten der WinterDex-Website (/<code>/, ohne Pakete und Preise) — dieselben 13 Sprachen wie die Kunden-Seite */
+const WEB_SPRACHEN: ReadonlySet<string> = new Set(['en', 'fr', 'it', 'nl', 'fi', 'sv', 'nb', 'da', 'pl', 'hu', 'cs', 'ro', 'bg']);
+/** Derselbe Link in der Sprache der Seite (17.12.2026): Deutsch = WINTERDEX_LINK wie bisher; sonst die Sprachseite der
+ *  Website — die deutsche Startseite zeigt das Ganzjahres-Paket, das es nur für Betriebe in DE/AT/CH/LI gibt. */
+export const winterdexLink = (sprache?: string | null): string => {
+  if (rechtDeutsch(sprache)) return WINTERDEX_LINK;
+  const s = String(sprache).trim().toLowerCase().slice(0, 2);
+  return WINTERDEX_LINK.replace('.app/?', `.app/${WEB_SPRACHEN.has(s) ? s : 'en'}/?`);
+};
 
 /** Zweite, kleinere Zeile für Auftraggeber mit eigenen Prüfpflichten: Übersicht aller Dexware-Apps (gleiche Herkunft). */
 export const DEXWARE_LINK = 'https://dexware.app/?utm_source=kunden-link&utm_medium=nachweis&utm_campaign=auftraggeber';
@@ -225,3 +240,10 @@ export const DEXWARE_LINK = 'https://dexware.app/?utm_source=kunden-link&utm_med
 /** Datenschutz (Abschnitt „k) Kunden-Link“) und Impressum der WinterDex-Seite — Pflichtangaben für Aufrufende ohne Konto. */
 export const DATENSCHUTZ_LINK = 'https://winterdex.dexware.app/datenschutz.html#kunden-link';
 export const IMPRESSUM_LINK = 'https://winterdex.dexware.app/impressum.html';
+/** Dieselben Seiten in der Sprache der Seite (lib/rechtsUrl.ts, gleiche Regel wie App und Mail): Deutsch = die Links oben,
+ *  sonst die Fassung der Sprache (12 Sprachen) bzw. die englische, mit demselben Anker. */
+export const datenschutzLink = (sprache?: string | null): string => rechtsUrl('datenschutz', sprache, 'kunden-link');
+export const impressumLink = (sprache?: string | null): string => rechtsUrl('impressum', sprache);
+/** Abschnitt „m) Nachweis per Mail“ (Abmelde-Seite) in der Sprache der Seite — Deutsch = DATENSCHUTZ_LINK mit Anker
+ *  #auftraggeber-bericht wie bisher (AbmeldenSeite DATENSCHUTZ_BERICHT_LINK). */
+export const datenschutzBerichtLink = (sprache?: string | null): string => rechtsUrl('datenschutz', sprache, 'auftraggeber-bericht');

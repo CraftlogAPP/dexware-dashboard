@@ -5,6 +5,8 @@
 // prüft er unter Sperre noch einmal. Getestet in tests/strecke-loeschen.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { netzFehler, rpcFehlt } from './objektLoeschen';
+import { $t, $modulText } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export type StreckeLoeschenFehler = 'nicht_angemeldet' | 'keine_strecke' | 'keine_rechte' | 'hat_nachweise' | 'fehlt' | 'netz' | 'server';
 export type StreckeLoeschenAntwort =
@@ -47,27 +49,31 @@ export async function streckeLoeschenRpc(sb: Pick<SupabaseClient, 'rpc'>, id: st
 }
 
 // ------------------------------------------------------------------------------------------------------------ Texte
-export const STRECKE_LOESCHEN_KNOPF = 'Strecke löschen';
+const $STRECKE_LOESCHEN_KNOPF = () => $t('wd.streckeLoeschen.streckeLoeschen');
+export let STRECKE_LOESCHEN_KNOPF = $STRECKE_LOESCHEN_KNOPF();
+$modulText(() => (STRECKE_LOESCHEN_KNOPF = $STRECKE_LOESCHEN_KNOPF()));
 export const streckeFrageText = (name: string) =>
-  `„${name.trim() || 'Strecke'}“ löschen?\n\nDie Strecke wird endgültig gelöscht. Sie hat noch keine Fahrten – es geht also kein Nachweis verloren.`;
-export const STRECKE_BLEIBT_TITEL = 'Strecke bleibt erhalten';
+  $t('wd.streckeLoeschen.loeschenDieStreckeWird', { w: name.trim() || $t('wd.streckeLoeschen.strecke') });
+const $STRECKE_BLEIBT_TITEL = () => $t('wd.streckeLoeschen.streckeBleibtErhalten');
+export let STRECKE_BLEIBT_TITEL = $STRECKE_BLEIBT_TITEL();
+$modulText(() => (STRECKE_BLEIBT_TITEL = $STRECKE_BLEIBT_TITEL()));
 export function streckeBleibtText(fahrten: number, aktiv: boolean): string {
-  const satz = `Strecken mit Fahrten bleiben als Nachweis erhalten – ${aktiv ? 'du kannst sie pausieren.' : 'sie ist schon pausiert.'}`;
-  if (fahrten > 0) return `Auf dieser Strecke gibt es schon ${fahrten === 1 ? 'eine Fahrt' : `${fahrten} Fahrten`}. ${satz}`;
-  return `Auf dieser Strecke gibt es schon Fahrten. ${satz}`;
+  const satz = $t('wd.streckeLoeschen.streckenMitFahrtenBleiben', { w: aktiv ? $t('wd.streckeLoeschen.duKannstSiePausieren') : $t('wd.streckeLoeschen.sieIstSchonPausiert') });
+  if (fahrten > 0) return $t('wd.streckeLoeschen.aufDieserStreckeGibt', { w: fahrten === 1 ? $t('wd.streckeLoeschen.eineFahrt') : $t('wd.streckeLoeschen.fahrten', { fahrten, '#': fahrten }), satz });
+  return $t('wd.streckeLoeschen.aufDieserStreckeGibt2', { satz });
 }
 export function streckeAbsageText(fehler: Exclude<StreckeLoeschenFehler, 'hat_nachweise'>): string {
   switch (fehler) {
     case 'keine_rechte':
-      return 'Nur der Inhaber kann Strecken löschen.';
+      return $t('wd.streckeLoeschen.nurDerInhaberKann');
     case 'keine_strecke':
-      return 'Diese Strecke gibt es nicht mehr.';
+      return $t('wd.streckeLoeschen.dieseStreckeGibtEs');
     case 'fehlt':
-      return 'Löschen wird gerade erst freigeschaltet. Pausieren geht schon jetzt.';
+      return $t('wd.streckeLoeschen.loeschenWirdGeradeErst');
     case 'netz':
-      return 'Zum Löschen brauchst du eine Internetverbindung.';
+      return $t('wd.streckeLoeschen.zumLoeschenBrauchstDu');
     default:
-      return 'Das hat gerade nicht geklappt. Versuch es später noch einmal.';
+      return $t('wd.streckeLoeschen.dasHatGeradeNicht');
   }
 }
 
@@ -97,7 +103,7 @@ export async function streckeEntfernenWeb(s: { id: string; name: string; active:
 async function absage(s: { id: string; active: boolean }, r: Extract<StreckeLoeschenAntwort, { ok: false }>, w: StreckeWebWege): Promise<void> {
   const text = r.fehler === 'hat_nachweise' ? `${STRECKE_BLEIBT_TITEL}\n\n${streckeBleibtText(r.fahrten ?? 0, s.active)}` : streckeAbsageText(r.fehler);
   if ((r.fehler === 'hat_nachweise' || r.fehler === 'fehlt') && s.active) {
-    if (w.bestaetigen(`${text}\n\nJetzt pausieren?`) && (await w.pausieren(s.id).catch(() => false))) w.fertig('pausiert');
+    if (w.bestaetigen($t('wd.streckeLoeschen.jetztPausieren', { text })) && (await w.pausieren(s.id).catch(() => false))) w.fertig('pausiert');
     return;
   }
   w.melden(text);

@@ -6,7 +6,7 @@
 // Wortwahl ehrlich („Nachweis“, keine Versprechen wie „rechtssicher“). Ausgabe: Browser-Druckdialog (lib/print.ts).
 import { cmpKey } from '../lib/tableImport';
 import type { Org } from '../lib/orgApi';
-import { LEGAL_BASIS, type OperationWithPhotos } from '../winterdex/types';
+import { rechtsBasis, type OperationWithPhotos } from '../winterdex/types';
 import { quelleFuerHtml } from '../winterdex/labels';
 import { einsatzTabelle as wdEinsatzTabelle, fotoAnhang as wdFotoAnhang, NACHTRAG_NOTE, PROOF_NOTE } from '../winterdex/report';
 import {
@@ -124,7 +124,7 @@ export function buildJahresnachweisHtml(x: JahresnachweisInput): string {
   <div class="meta">Zeitraum: ${esc(x.zeitraum.label)} · Einsätze: ${gueltig}${
       ops.length > gueltig ? ` (zzgl. ${anzahl(ops.length - gueltig, 'stornierter Eintrag', 'stornierte Einträge')}, gekennzeichnet)` : ''
     }</div>
-  <div class="legal">${esc(LEGAL_BASIS[wd.betrieb.land] ?? LEGAL_BASIS.DE)}</div>
+  <div class="legal">${esc(rechtsBasis(wd.betrieb.land, null))}</div>
   ${wdEinsatzTabelle(ops, !x.fotos)}
   ${anhang ? `<h3 class="unter">Foto-Anhang Winterdienst</h3>${anhang}` : ''}
   ${ops.some((op) => !!op.entry_hash) ? PROOF_NOTE : ''}

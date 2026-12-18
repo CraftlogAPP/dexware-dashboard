@@ -8,6 +8,8 @@ import {
 } from 'react';
 import type { OperationAction } from '../winterdex/types';
 import { ACTION_LABELS } from '../winterdex/types';
+import { $t, $modulText } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 export interface AsyncState<T> {
   data: T | null;
@@ -87,7 +89,9 @@ export function useLiveRefresh(refreshers: Array<() => void>, ms = 30000) {
   }, [ms, ...refreshers]);
 }
 
-const LEAVE_TEXT = 'Es gibt ungespeicherte Änderungen. Seite trotzdem verlassen? Die Änderungen gehen dann verloren.';
+const $LEAVE_TEXT = () => $t('rahmen.components.ui.esGibtUngespeicherteAenderungen');
+let LEAVE_TEXT = $LEAVE_TEXT();
+$modulText(() => (LEAVE_TEXT = $LEAVE_TEXT()));
 
 /**
  * Schutz vor Datenverlust, solange `dirty` gilt:
@@ -154,7 +158,7 @@ export function LoadGuard<T>({
       <div>
         <div className="error-box">{state.error}</div>
         <button className="btn ghost small" onClick={state.reload}>
-          Erneut versuchen
+          {$t('rahmen.components.ui.erneutVersuchen')}
         </button>
       </div>
     );
@@ -173,7 +177,7 @@ const ACTION_BADGE_CLASS: Record<OperationAction, string> = {
 /** aktiv / nicht aktiv — `inaktiv` = Wort der App (Prüf-Apps „stillgelegt“, GerüstDex „abgeschlossen“), Standard „pausiert“. */
 export function StatusBadge({ active, inaktiv = 'pausiert' }: { active: boolean; inaktiv?: string }) {
   return active ? (
-    <span className="badge green">aktiv</span>
+    <span className="badge green">{$t('rahmen.components.ui.aktiv')}</span>
   ) : (
     <span className="badge">{inaktiv}</span>
   );
@@ -186,6 +190,6 @@ export function ActionBadge({
   action: OperationAction;
   canceled?: boolean;
 }) {
-  if (canceled) return <span className="badge red">Storniert</span>;
+  if (canceled) return <span className="badge red">{$t('rahmen.components.ui.storniert')}</span>;
   return <span className={ACTION_BADGE_CLASS[action]}>{ACTION_LABELS[action]}</span>;
 }

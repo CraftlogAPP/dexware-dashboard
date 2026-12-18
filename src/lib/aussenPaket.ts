@@ -19,6 +19,8 @@
 import type { WebPlan } from '../apps/registry';
 import { APPS } from '../apps/registry';
 import { kasseKonfig, type KasseKonfig, type PaddleKasseEinstellung } from './paddleKasse';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 /** Kauf des Außenanlagen-Pakets im Browser freigeschaltet? (Live-Kasse) — AN seit 04.12.2026 (Sandbox-Probekauf Team Monat bestanden). */
 export const AUSSEN_PAKET_WEB_LIVE = true;
@@ -52,15 +54,15 @@ export const AUSSEN_PREISE = {
 
 /** Tarif-Texte; die Preise zeigt die Kasse IMMER aus dem RevenueCat-Angebot */
 export const AUSSEN_PLAENE: WebPlan[] = [
-  { pkg: AUSSEN_PAKETE.proJahr, title: 'Jährlich', price: '', per: 'pro Jahr', note: 'SpielDex Pro + BaumDex, ein Jahr lang', best: true, tag: 'Meist gewählt' },
-  { pkg: AUSSEN_PAKETE.proMonat, title: 'Monatlich', price: '', per: 'pro Monat', note: 'monatlich kündbar' },
-  { pkg: AUSSEN_PAKETE.teamJahr, title: 'Jährlich', price: '', per: 'pro Jahr', note: 'SpielDex bis 50 Mitarbeiter + BaumDex', best: true },
-  { pkg: AUSSEN_PAKETE.teamMonat, title: 'Monatlich', price: '', per: 'pro Monat', note: 'monatlich kündbar' },
+  { pkg: AUSSEN_PAKETE.proJahr, get title() { return $t('rahmen.lib.aussenPaket.jaehrlich'); }, price: '', get per() { return $t('rahmen.lib.aussenPaket.proJahr'); }, get note() { return $t('rahmen.lib.aussenPaket.spieldexProBaumdexEin'); }, best: true, get tag() { return $t('rahmen.lib.aussenPaket.meistGewaehlt'); } },
+  { pkg: AUSSEN_PAKETE.proMonat, get title() { return $t('rahmen.lib.aussenPaket.monatlich'); }, price: '', get per() { return $t('rahmen.lib.aussenPaket.proMonat'); }, get note() { return $t('rahmen.lib.aussenPaket.monatlichKuendbar'); } },
+  { pkg: AUSSEN_PAKETE.teamJahr, get title() { return $t('rahmen.lib.aussenPaket.jaehrlich'); }, price: '', get per() { return $t('rahmen.lib.aussenPaket.proJahr'); }, get note() { return $t('rahmen.lib.aussenPaket.spieldexBis50Mitarbeiter'); }, best: true },
+  { pkg: AUSSEN_PAKETE.teamMonat, get title() { return $t('rahmen.lib.aussenPaket.monatlich'); }, price: '', get per() { return $t('rahmen.lib.aussenPaket.proMonat'); }, get note() { return $t('rahmen.lib.aussenPaket.monatlichKuendbar'); } },
 ];
 
 export const AUSSEN_GRUPPEN = [
-  { titel: 'Außenanlagen-Paket Pro', lead: 'SpielDex Pro (bis 20 Mitarbeiter) + BaumDex', pakete: [AUSSEN_PAKETE.proJahr, AUSSEN_PAKETE.proMonat] },
-  { titel: 'Außenanlagen-Paket Team', lead: 'SpielDex Team (bis 50 Mitarbeiter) + BaumDex', pakete: [AUSSEN_PAKETE.teamJahr, AUSSEN_PAKETE.teamMonat] },
+  { get titel() { return $t('rahmen.lib.aussenPaket.aussenanlagenPaketPro'); }, get lead() { return $t('rahmen.lib.aussenPaket.spieldexProBis20'); }, pakete: [AUSSEN_PAKETE.proJahr, AUSSEN_PAKETE.proMonat] },
+  { get titel() { return $t('rahmen.lib.aussenPaket.aussenanlagenPaketTeam'); }, get lead() { return $t('rahmen.lib.aussenPaket.spieldexTeamBis50'); }, pakete: [AUSSEN_PAKETE.teamJahr, AUSSEN_PAKETE.teamMonat] },
 ];
 
 /** Berechtigung, die ein Paket-Kauf freischalten muss (Bestätigung nach dem Kauf) */
@@ -119,7 +121,7 @@ export function aussenWebAngebot(stand: AussenStand | null | undefined): AussenE
     return {
       zeigen: false,
       grund: 'unklar',
-      text: 'Ob an deinem Konto schon ein Abo von SpielDex oder BaumDex läuft, konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du das Außenanlagen-Paket kaufst.',
+      text: $t('rahmen.lib.aussenPaket.obAnDeinemKonto'),
     };
   }
   if (!stand.spieldex.bereit || !stand.baumdex.bereit) return { zeigen: false, grund: 'server', text: null };
@@ -131,7 +133,7 @@ export function aussenWebAngebot(stand: AussenStand | null | undefined): AussenE
     return {
       zeigen: false,
       grund: 'abo',
-      text: `An deinem Konto läuft schon ein Abo für ${n}. Damit du nicht doppelt zahlst, gibt es das Außenanlagen-Paket nur ohne laufendes Abo der beiden Apps. So wechselst du: Kündige das laufende Abo dort, wo du es abgeschlossen hast (Google Play oder „Abo bei Paddle verwalten“) — sobald es abgelaufen ist, kannst du das Paket hier kaufen. Fragen dazu: support@dexware.app.`,
+      text: $t('rahmen.lib.aussenPaket.anDeinemKontoLaeuft', { n }),
     };
   }
   return { zeigen: true };

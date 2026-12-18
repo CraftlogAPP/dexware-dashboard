@@ -6,6 +6,8 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { RotateCw, TriangleAlert } from 'lucide-react';
 import { isChunkLoadError, reloadForNewVersion, reloadPending } from '../lib/chunkReload';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 interface Props {
   children: ReactNode;
@@ -50,22 +52,22 @@ export class ErrorBoundary extends Component<Props, State> {
       <div className="err-boundary" role="alert">
         <div className="card">
           <h2>
-            <TriangleAlert className="i" aria-hidden /> {reloading ? 'Neue Fassung wird geladen …' : 'Dieser Teil lässt sich gerade nicht öffnen'}
+            <TriangleAlert className="i" aria-hidden /> {reloading ? $t('rahmen.components.ErrorBoundary.neueFassungWirdGeladen') : $t('rahmen.components.ErrorBoundary.dieserTeilLaesstSich')}
           </h2>
           {!reloading && (
             <p>
               {chunk
                 ? offline
-                  ? 'Ohne Internet kann er nicht geladen werden. Sobald wieder Empfang da ist: „Neu laden“.'
-                  : 'Meist fehlt gerade das Internet oder es gibt eine neue Fassung — „Neu laden“ holt sie.'
-                : 'Es ist ein Fehler aufgetreten. „Neu laden“ hilft meist; bleibt er, bitte über „Fehler melden“ Bescheid geben.'}
+                  ? $t('rahmen.components.ErrorBoundary.ohneInternetKannEr')
+                  : $t('rahmen.components.ErrorBoundary.meistFehltGeradeDas')
+                : $t('rahmen.components.ErrorBoundary.esIstEinFehler')}
               {this.props.note ? ` ${this.props.note}` : ''}
             </p>
           )}
           {!chunk && error instanceof Error && error.message && <p className="muted small mono">{error.message.slice(0, 200)}</p>}
           <div className="row">
             <button type="button" className="btn" onClick={() => window.location.reload()}>
-              <RotateCw className="i" aria-hidden /> Neu laden
+              <RotateCw className="i" aria-hidden />{$t('rahmen.components.ErrorBoundary.neuLaden')}
             </button>
             {this.props.home && (
               <Link to={this.props.home.to} className="btn ghost">

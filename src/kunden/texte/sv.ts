@@ -1,0 +1,133 @@
+// Schwedisch (sv) — Texte der Kunden-Seiten /nachweis und /abmelden. Schlüssel und Platzhalter wie Englisch in
+// ../kundenTexte.ts.
+// Wetter-Quellenvermerke im Wortlaut der WinterDex-App. Keine Rechtsaussagen und keine Werbeversprechen.
+
+import type { KundenTexte, WetterVermerke } from '../kundenTexte';
+
+export const texte: KundenTexte = {
+  'nachweis.titel': 'Vinterunderhållsrapport',
+  'nachweis.titelObjekt': 'Vinterunderhållsrapport – {{objekt}}',
+  'nachweis.laden': 'Rapporterna laddas …',
+  'nachweis.flaechen': 'Ytor: {{flaechen}}',
+  'nachweis.zeitraumAria': 'Period',
+  'nachweis.pdf': 'Spara som PDF',
+  'nachweis.von': 'från',
+  'nachweis.bis': 'till',
+  'nachweis.anzeigen': 'Visa',
+  'nachweis.zahl.einsatz': 'insats',
+  'nachweis.zahl.einsaetze': 'insatser',
+  'nachweis.zahl.tag': 'dag med insats',
+  'nachweis.zahl.tage': 'dagar med insatser',
+  'nachweis.zahl.vonGesamt': '{{n}} av {{gesamt}}',
+  'nachweis.zahl.vorOrt': 'bekräftade på plats via GPS',
+  'nachweis.zahl.letzter': 'senaste insats',
+  'nachweis.zeitraum': 'Period: {{von}} – {{bis}}',
+  'nachweis.zeitraum.storniert1': 'plus {{n}} makulerad post (markerad)',
+  'nachweis.zeitraum.storniertN': 'plus {{n}} makulerade poster (markerade)',
+  'nachweis.zeitraum.laedt': 'laddas …',
+  'nachweis.gekuerzt': 'Här visas de senaste 1 000 insatserna under perioden – välj en kortare period för att se äldre.',
+  'nachweis.fotosGekuerzt':
+    'Foton från äldre insatser under perioden ingår inte här (högst 300 foton per hämtning) – välj en kortare period.',
+  'nachweis.leer': 'Inga insatser är dokumenterade under den valda perioden.',
+  'nachweis.fotoDialog': 'Foto',
+  'nachweis.fotoGross': 'Foto av insatsen',
+
+  'zeitraum.saison': 'Säsong {{saison}}',
+  'zeitraum.eigen': 'Egen period',
+
+  'einsatz.storniert': 'Makulerad – återkallad av företaget, räknas inte som insats',
+  'einsatz.nachgetragen': 'Registrerad i efterhand',
+  'einsatz.fotoAria': 'Visa foto {{n}} i full storlek',
+  'einsatz.fotoAlt': 'Foto {{n}} av insatsen',
+  'einsatz.weitereFoto1': '{{n}} foto till finns hos företaget',
+  'einsatz.weitereFotoN': '{{n}} foton till finns hos företaget',
+  'einsatz.pruefcode': 'Verifieringskod {{code}}',
+  'einsatz.eingang': 'Mottagen av servern {{zeit}}',
+
+  'massnahme.cleared': 'Snöröjt',
+  'massnahme.gritted': 'Halkbekämpat',
+  'massnahme.cleared_gritted': 'Snöröjt + halkbekämpat',
+  'massnahme.checked_no_action': 'Kontrollerat – ingen åtgärd behövs',
+
+  'gps.vor_ort': 'Bekräftad på plats via GPS',
+  'gps.gps': 'GPS-stämpel finns, inte bekräftad vid fastigheten',
+  'gps.ohne': 'Ingen GPS-stämpel',
+
+  'streumittel.Splitt': 'Grus',
+  'streumittel.Salz': 'Salt',
+  'streumittel.Sole': 'Saltlösning',
+  'streumittel.Granulat': 'Granulat',
+  'streumittel.Sonstiges': 'Övrigt',
+
+  'wetter.schneefall': 'Snöfall {{wert}}',
+  'wetter.niederschlag': 'Nederbörd {{wert}}',
+  'wetter.wind': 'Vind {{wert}}',
+
+  'zeit.alleOrtszeit': 'Alla tider i lokal tid{{land}} ({{zone}}{{versatz}})',
+  'zeit.alleUtc': 'Alla tider i UTC',
+
+  'pdf.ios':
+    'Spara som PDF: tryck på delningssymbolen högst upp i utskriftsfönstret → ”Spara i Filer” (eller skicka direkt via e-post/WhatsApp).',
+  'pdf.android': 'Spara som PDF: välj ”Spara som PDF” som skrivare högst upp i utskriftsdialogen.',
+  'pdf.sonst': 'Välj ”Spara som PDF” i utskriftsdialogen.',
+
+  'fuss.titel': 'Rapport över dokumenterade insatser.',
+  'fuss.text':
+    'Uppgifterna kommer från insatsdokumentationen hos {{betrieb}}. Vid mottagandet registrerar servern tidpunkten för mottagandet och jämförelsen av GPS-stämpeln med fastighetens plats; varje post har en verifieringskod och kan inte ändras i efterhand – makulerade poster förblir synliga och markerade. Väderläget hämtades automatiskt vid tidpunkten för insatsen.',
+  'fuss.ohneGps': 'GPS-koordinater visas inte här.',
+  'fuss.ohneGpsNamen': 'GPS-koordinater och medarbetarnas namn visas inte här.',
+  'fuss.stand': 'Uppdaterad: {{zeit}}',
+  'fuss.gueltigBis': 'Den här länken är giltig till {{tag}}.',
+  'fuss.marke': 'Rapport skapad med {{winterdex}} – appen för vinterunderhåll · winterdex.dexware.app',
+  'fuss.mehr': 'Fler appar för fastighetsskötsel och kontrollskyldigheter:',
+  'fuss.datenschutz': 'Integritetspolicy',
+  'fuss.impressum': 'Företagsinfo',
+
+  'ruht.titel': 'Rapporterna är pausade just nu',
+  'ruht.text': 'Onlinerapporterna för {{objekt}} är inte aktiverade för tillfället.',
+  'ruht.objektLeer': 'den här fastigheten',
+  'ruht.kontakt': 'Kontakta {{betrieb}} direkt för rapporter.',
+  'ruht.betriebLeer': 'ditt snöröjningsföretag',
+  'ungueltig.titel': 'Den här länken är inte giltig',
+  'ungueltig.text': 'Länken kan ha återkallats av snöröjningsföretaget, ha gått ut eller ha kopierats ofullständigt.',
+  'ungueltig.tipp': 'Be företaget om en aktuell länk.',
+  'keinLink.titel': 'Länken är ofullständig',
+  'keinLink.text': 'Öppna hela länken i meddelandet från ditt snöröjningsföretag – den slutar med en lång teckenföljd efter ”#”.',
+  'gedrosselt.titel': 'Vänta en stund',
+  'gedrosselt.text1': 'Det kom väldigt många förfrågningar från den här anslutningen på kort tid. Försök igen om ungefär {{n}} minut.',
+  'gedrosselt.textN': 'Det kom väldigt många förfrågningar från den här anslutningen på kort tid. Försök igen om ungefär {{n}} minuter.',
+  'fehler.titel': 'Inte tillgänglig just nu',
+  'fehler.text': 'Rapporterna kan inte laddas just nu. Försök igen om några minuter.',
+  'fehler.knopf': 'Försök igen',
+
+  'abm.seitenTitel': 'Avsluta rapportmejl',
+  'abm.keinLink.titel': 'Länken är ofullständig',
+  'abm.keinLink.text': 'Öppna hela avregistreringslänken från mejlet (längst ner i rapportmejlet).',
+  'abm.start.titel': 'Avsluta rapportmejl',
+  'abm.start.text': 'Efter varje dag med en vinterunderhållsinsats får du automatiskt en rapport via mejl. Vill du sluta få de här mejlen?',
+  'abm.knopf': 'Avregistrera',
+  'abm.moment': 'Ett ögonblick …',
+  'abm.ab.titel': 'Avregistrerad',
+  'abm.ab.text': 'Du får inte längre några rapportmejl{{vonBetrieb}}{{anAdresse}}. Själva rapporterna finns kvar hos företaget.',
+  'abm.vonBetrieb': ' från {{betrieb}}',
+  'abm.anAdresse': ' (till {{email}})',
+  'abm.wieder': 'Registrera mig igen',
+  'abm.aktiv.titel': 'Registrerad igen',
+  'abm.aktiv.text': 'Du får rapportmejlen{{vonBetrieb}} igen – ett mejl efter varje dag med insats.',
+  'abm.gesperrt.titel': 'Inga fler rapportmejl',
+  'abm.gesperrt.text': 'Inga fler rapportmejl{{vonBetrieb}} skickas till den här adressen. Om du har frågor, kontakta företaget direkt.',
+  'abm.ungueltig.titel': 'Den här länken är inte giltig',
+  'abm.ungueltig.text': 'Avregistreringslänken är ofullständig eller inte längre aktiv.',
+  'abm.fehler.titel': 'Inte möjligt just nu',
+  'abm.fehler.text': 'Försök igen om några minuter.',
+  'abm.zurueck': 'Tillbaka',
+  'abm.fuss': 'Rapport skapad med WinterDex',
+};
+
+export const wetterVermerke: WetterVermerke = {
+  geosphere: 'Datakälla: GeoSphere Austria – data.hub.geosphere.at (CC BY 4.0)',
+  dwd: 'Dataunderlag: Deutscher Wetterdienst, egna beräkningar (CC BY 4.0)',
+  meteoschweiz: 'Källa: MeteoSwiss (CC BY 4.0)',
+  'open-meteo': 'Väderdata: Open-Meteo.com (CC BY 4.0)',
+  nichtBeteiligt: 'Bearbetat av WinterDex; de nämnda organisationerna är inte delaktiga.',
+};

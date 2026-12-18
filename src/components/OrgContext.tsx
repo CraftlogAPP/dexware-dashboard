@@ -3,6 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useAsync, type AsyncState } from './ui';
 import { fetchOrgContext, type OrgContextData } from '../lib/orgApi';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 type OrgState = AsyncState<OrgContextData | null>;
 
@@ -38,7 +40,7 @@ export function OrgProvider({
 
 export function useOrg(): OrgState {
   const v = useContext(Ctx);
-  if (!v) throw new Error('useOrg außerhalb von OrgProvider');
+  if (!v) throw new Error($t('rahmen.components.OrgContext.useorgAusserhalbVonOrgprovider'));
   return v;
 }
 
@@ -74,7 +76,7 @@ export function OrgGate({
       <div className="page">
         <div className="error-box">{error}</div>
         <button className="btn ghost" onClick={reload}>
-          Erneut versuchen
+          {$t('rahmen.components.OrgContext.erneutVersuchen')}
         </button>
       </div>
     );
@@ -84,9 +86,7 @@ export function OrgGate({
     return (
       <div className="page">
         <div className="info-box">
-          Dieses Konto gehört noch zu keinem Betrieb. Lege den Betrieb zuerst in der{' '}
-          {app.name}-App am Handy an (oder tritt per Einladungscode bei) — danach steht
-          das Dashboard hier bereit.
+          {$tj('rahmen.components.OrgContext.diesesKontoGehoertNoch', { w: ' ', name: app.name })}
         </div>
       </div>
     );

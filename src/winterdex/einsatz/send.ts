@@ -20,6 +20,8 @@ import {
   type Pending,
   type WithPhotos,
 } from './store';
+import { $t, $deutsch } from '../../i18n/index.ts';
+import '../../i18n/de/wd-einsatz.ts';
 
 /** Wetter nur nachtragen, solange es noch zur Einsatzzeit passt (≤ 1 h) — wie die App. */
 const WEATHER_BACKFILL_MS = 60 * 60 * 1000;
@@ -46,9 +48,9 @@ export function isRetryLater(e: unknown): boolean {
 }
 
 function errorText(e: unknown): string {
-  const m = String((e as { message?: string } | null)?.message ?? e ?? 'unbekannter Fehler');
+  const m = String((e as { message?: string } | null)?.message ?? e ?? $t('wd.einsatz.send.unbekannterFehler'));
   if (/row-level security|permission denied/i.test(m)) {
-    return 'Keine Berechtigung für diesen Betrieb oder dieses Objekt (Mitgliedschaft entfernt?).';
+    return $t('wd.einsatz.send.keineBerechtigungFuerDiesen');
   }
   return m;
 }
@@ -89,7 +91,7 @@ export async function uploadPhotosOnce(
 
 export function missingPhotoNote(notes: string | null, missing: number): string | null {
   if (!missing) return notes;
-  const note = `[Hinweis: ${missing === 1 ? '1 Foto war' : `${missing} Fotos waren`} auf dem Gerät nicht mehr lesbar und fehlt im Nachweis.]`;
+  const note = $deutsch(() => $t('wd.einsatz.send.hinweisAufDemGeraet', { w: missing === 1 ? $t('wd.einsatz.send.t1FotoWar') : $t('wd.einsatz.send.fotosWaren', { missing, '#': missing }) }));
   return notes ? `${notes}\n${note}` : note;
 }
 

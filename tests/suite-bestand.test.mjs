@@ -14,6 +14,7 @@
 //   [8] optional: Liste gleich NUR_BESTAND im Suite-Server (dexware-suite, sonst SUITE_REPO setzen)
 //
 //   Aufruf:  node tests/suite-bestand.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { registerHooks } from 'node:module';

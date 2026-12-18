@@ -1,5 +1,6 @@
 import { PRO_HOW } from '../winterdex/pro';
 import { GlaetteFruehwarnung } from '../winterdex/GlaetteFruehwarnung';
+import { faehigFuer } from '../winterdex/wetterFaehig';
 import { StreumittelKarte } from '../winterdex/StreumittelKarte';
 import { ErfassungKarte } from '../winterdex/ErfassungKarte';
 import { PRO_UNKLAR, orgProStand } from '../lib/proStand';
@@ -27,18 +28,20 @@ import { FormDialog, s, type FieldDef, type FormValues } from './form';
 import { fmtDate } from '../lib/format';
 import { inSuite } from '../apps/registry';
 import { prueffristAusEingabe, prueffristText } from '../lib/prueffrist';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 /** Was beim Inhaber bleibt, wenn er einen Verwalter ernennt (Rückfrage wie die App) */
 const BESTAND: Record<string, string> = {
-  leiterdex: 'Standorte und Leitern',
-  feuerdex: 'Standorte und Feuerlöscher',
-  gurtdex: 'Standorte und PSA-Artikel',
-  hebedex: 'Standorte und Teile',
-  toredex: 'Objekte und Tore',
-  geruestdex: 'Baustellen und Gerüste',
-  regaldex: 'Lager und Regale',
-  spieldex: 'Spielplätze und Geräte',
-  winterdex: 'Objekte und Stornos',
+  get leiterdex() { return $t('rahmen.components.TeamPage.standorteUndLeitern'); },
+  get feuerdex() { return $t('rahmen.components.TeamPage.standorteUndFeuerloescher'); },
+  get gurtdex() { return $t('rahmen.components.TeamPage.standorteUndPsaArtikel'); },
+  get hebedex() { return $t('rahmen.components.TeamPage.standorteUndTeile'); },
+  get toredex() { return $t('rahmen.components.TeamPage.objekteUndTore'); },
+  get geruestdex() { return $t('rahmen.components.TeamPage.baustellenUndGerueste'); },
+  get regaldex() { return $t('rahmen.components.TeamPage.lagerUndRegale'); },
+  get spieldex() { return $t('rahmen.components.TeamPage.spielplaetzeUndGeraete'); },
+  get winterdex() { return $t('rahmen.components.TeamPage.objekteUndStornos'); },
 };
 
 /** Team-Seite — Mitgliederliste + Beitrittscode; identisch in allen Dex-Apps. */
@@ -74,7 +77,7 @@ export function TeamPage() {
   const solo = !!tiers && team.data?.seats?.limit === 0;
   const [renewBusy, setRenewBusy] = useState(false);
   // PrüfDex: Mitarbeiter heißen „Prüfer“; Betriebe ohne Land-Spalte (PrüfDex) nur mit Namen bearbeiten.
-  const workerLabel = app.id === 'pruefdex' ? 'Prüfer' : 'Mitarbeiter';
+  const workerLabel = app.id === 'pruefdex' ? 'Prüfer' : $t('rahmen.components.TeamPage.mitarbeiter');
   const hasLand = !!orgCtx && 'land' in orgCtx.org && !!orgCtx.org.land;
   // LeiterDex: Prüffrist der regelmäßigen Prüfung je Betrieb (wie die App, nur Inhaber; nur wenn die Spalte da ist)
   const hatPrueffrist = app.id === 'leiterdex' && !!orgCtx && 'expert_interval_days' in orgCtx.org;
@@ -83,7 +86,7 @@ export function TeamPage() {
   async function onRenew() {
     if (
       !window.confirm(
-        'Neuen Team-Code erzeugen? Der bisherige Code wird sofort ungültig. Wer schon im Team ist, bleibt drin.',
+        $t('rahmen.components.TeamPage.neuenTeamCodeErzeugen'),
       )
     )
       return;
@@ -105,7 +108,7 @@ export function TeamPage() {
   const [editingOrg, setEditingOrg] = useState(false);
 
   async function onSaveOrg(v: FormValues) {
-    if (!orgCtx) throw new Error('Kein Betrieb geladen');
+    if (!orgCtx) throw new Error($t('rahmen.components.TeamPage.keinBetriebGeladen'));
     await updateOrg(client, orgCtx.org.id, {
       name: s(v.name),
       ...(hasLand ? { land: s(v.land) as Org['land'] } : {}),
@@ -119,7 +122,7 @@ export function TeamPage() {
   const [rolleBusy, setRolleBusy] = useState<string | null>(null);
   async function onRolle(m: Member) {
     const befoerdern = m.role !== 'admin';
-    if (!window.confirm(verwalterFrage(m.email, befoerdern, workerLabel, BESTAND[app.id] ?? 'der Bestand'))) return;
+    if (!window.confirm(verwalterFrage(m.email, befoerdern, workerLabel, BESTAND[app.id] ?? $t('rahmen.components.TeamPage.derBestand')))) return;
     setRolleBusy(m.user_id);
     try {
       await setMemberRole(client, m.user_id, befoerdern ? 'admin' : 'worker');
@@ -134,7 +137,7 @@ export function TeamPage() {
   async function onRemove(m: Member) {
     if (
       !window.confirm(
-        `${m.email} wirklich aus dem Betrieb entfernen? Die Person verliert den Zugriff in App und Dashboard; ihre dokumentierten Einträge bleiben erhalten.`,
+        $t('rahmen.components.TeamPage.wirklichAusDemBetrieb', { email: m.email }),
       )
     )
       return;
@@ -171,18 +174,18 @@ export function TeamPage() {
 
   return (
     <>
-      <h1>Team</h1>
+      <h1>{$t('rahmen.components.TeamPage.team')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Inhaber verwalten den Betrieb, {workerLabel} dokumentieren in der App.
+        {$tj('rahmen.components.TeamPage.inhaberVerwaltenDenBetrieb', { workerLabel })}
       </p>
 
       {orgCtx && (
         <div className="card" style={{ marginBottom: 18 }}>
           <div className="section-head" style={{ margin: 0 }}>
-            <h2>Betrieb</h2>
+            <h2>{$t('rahmen.components.TeamPage.betrieb')}</h2>
             {isOwner && (
               <button className="btn ghost small" onClick={() => setEditingOrg(true)}>
-                Bearbeiten
+                {$t('rahmen.components.TeamPage.bearbeiten')}
               </button>
             )}
           </div>
@@ -193,15 +196,15 @@ export function TeamPage() {
           </p>
           {hatPrueffrist && (
             <p className="muted small" style={{ marginBottom: 0 }}>
-              Prüffrist der regelmäßigen Prüfung: <b>{prueffristText(prueffrist)}</b> — gilt für alle Fälligkeiten in App und
-              Dashboard.
+              {$t('rahmen.components.TeamPage.prueffristDerRegelmaessigenPruef')}<b>{prueffristText(prueffrist)}</b>{$t('rahmen.components.TeamPage.giltFuerAlleFaelligkeiten')}
             </p>
           )}
         </div>
       )}
 
-      {/* WinterDex: Uhrzeit der Glätte-Frühwarnung (Inhaber + Verwalter ändern; unsichtbar, solange die Spalte fehlt) */}
-      {app.id === 'winterdex' && orgCtx && <GlaetteFruehwarnung client={client} orgId={orgCtx.org.id} darf={canTeam} />}
+      {/* WinterDex: Uhrzeit der Glätte-Frühwarnung (Inhaber + Verwalter ändern; unsichtbar, solange die Spalte fehlt) — nur für
+          Betriebe mit Wetter-Funktionen (DE/AT/CH, wetterFaehig.ts wie die App) */}
+      {app.id === 'winterdex' && orgCtx && faehigFuer(orgCtx.org.land).glaetteWeckung && <GlaetteFruehwarnung client={client} orgId={orgCtx.org.id} darf={canTeam} />}
 
       {/* WinterDex: Streumittel ausblenden, die der Betrieb nicht verwendet (nur Inhaber + Verwalter; ohne Server-Update mit Hinweis) */}
       {app.id === 'winterdex' && orgCtx && <StreumittelKarte client={client} orgId={orgCtx.org.id} darf={canTeam} />}
@@ -212,15 +215,15 @@ export function TeamPage() {
       {canTeam && team.data?.needsPro && (
         <div className="card" style={{ marginBottom: 18 }}>
           <div className="section-head" style={{ margin: 0 }}>
-            <h2>{workerLabel} einladen</h2>
+            <h2>{workerLabel}{$t('rahmen.components.TeamPage.einladen')}</h2>
           </div>
           <p className="muted" style={{ marginBottom: 0 }}>
-            Einladen ist Teil von {app.name} Pro — das Gratis-Paket ist das Solo-Paket.{' '}
+            {$tj('rahmen.components.TeamPage.einladenIstTeilVon', { name: app.name, w: ' ' })}
             {app.id === 'winterdex'
               ? PRO_HOW
               : inSuite(app)
-                ? `Pro schließt du hier im Browser unter „Abo“ ab — Pro oder das Prüf-Paket auch in der ${app.name}-App unter „Mehr“ (mit dem Prüf-Paket ist es in allen Prüf-Apps dabei).`
-                : `Pro schließt du in der ${app.name}-App unter „Abo“ ab.`}
+                ? $t('rahmen.components.TeamPage.proSchliesstDuHier', { name: app.name })
+                : $t('rahmen.components.TeamPage.proSchliesstDuIn', { name: app.name })}
           </p>
         </div>
       )}
@@ -228,13 +231,13 @@ export function TeamPage() {
       {canTeam && team.data?.proUnklar && (
         <div className="card" style={{ marginBottom: 18 }}>
           <div className="section-head" style={{ margin: 0 }}>
-            <h2>{workerLabel} einladen</h2>
+            <h2>{workerLabel}{$t('rahmen.components.TeamPage.einladen')}</h2>
           </div>
           <p className="muted" style={{ marginBottom: 8 }}>
             {PRO_UNKLAR}
           </p>
           <button className="btn ghost small" onClick={() => team.reload()}>
-            Erneut prüfen
+            {$t('rahmen.components.TeamPage.erneutPruefen')}
           </button>
         </div>
       )}
@@ -242,12 +245,10 @@ export function TeamPage() {
       {canTeam && team.data?.code && (
         <div className="card" style={{ marginBottom: 18 }}>
           <div className="section-head" style={{ margin: 0 }}>
-            <h2>{workerLabel} einladen</h2>
+            <h2>{workerLabel}{$t('rahmen.components.TeamPage.einladen')}</h2>
           </div>
           <p className="muted small">
-            Ein Team-Code für alle: {workerLabel} installieren die {app.name}-App, registrieren
-            sich und geben beim ersten Start den Code ein. Kein eigenes Abo nötig — sie arbeiten
-            unter deinem.
+            {$tj('rahmen.components.TeamPage.einTeamCodeFuer', { workerLabel, name: app.name })}
           </p>
           <div className="row">
             <span className="badge live mono" style={{ fontSize: 18 }}>
@@ -261,20 +262,20 @@ export function TeamPage() {
             >
               {copied ? (
                 <>
-                  <Check className="i" aria-hidden /> Kopiert
+                  <Check className="i" aria-hidden />{$t('rahmen.components.TeamPage.kopiert')}
                 </>
               ) : (
                 <>
-                  <Copy className="i" aria-hidden /> Kopieren
+                  <Copy className="i" aria-hidden />{$t('rahmen.components.TeamPage.kopieren')}
                 </>
               )}
             </button>
             <button className="btn ghost small" onClick={() => void onRenew()} disabled={renewBusy}>
-              {renewBusy ? 'Erzeuge …' : 'Neuen Code erzeugen'}
+              {renewBusy ? $t('rahmen.components.TeamPage.erzeuge') : $t('rahmen.components.TeamPage.neuenCodeErzeugen')}
             </button>
           </div>
           <p className="muted small" style={{ marginBottom: 0 }}>
-            Gültig bis {fmtDate(team.data.code.expires_at)} · {team.data.code.use_count}× eingelöst
+            {$tj('rahmen.components.TeamPage.gueltigBisEingeloest', { fmtDate: fmtDate(team.data.code.expires_at), use_count: team.data.code.use_count })}
             {team.data.seats && (
               <>
                 {' · '}
@@ -282,7 +283,7 @@ export function TeamPage() {
                   <b>{tiers!.solo}</b>
                 ) : (
                   <b style={{ color: team.data.seats.members >= team.data.seats.limit ? 'var(--danger, #DC2626)' : undefined }}>
-                    {team.data.seats.members} von {team.data.seats.limit} {tiers?.seatsWord ?? 'Plätzen'} belegt
+                    {$tj('rahmen.components.TeamPage.von', { members: team.data.seats.members, limit: team.data.seats.limit })}{tiers?.seatsWord ?? $t('rahmen.components.TeamPage.plaetzen')}{$t('rahmen.components.TeamPage.belegt')}
                   </b>
                 )}
               </>
@@ -290,16 +291,16 @@ export function TeamPage() {
           </p>
           {team.data.seats && team.data.seats.members >= team.data.seats.limit - 2 && (
             <p className="small" style={{ marginBottom: 0 }}>
-              {solo ? 'Weitere Monteure brauchen ein Team-Abo. ' : team.data.seats.members >= team.data.seats.limit ? 'Dein Team ist voll. ' : 'Dein Team ist fast voll. '}
+              {solo ? $t('rahmen.components.TeamPage.weitereMonteureBrauchenEin') : team.data.seats.members >= team.data.seats.limit ? $t('rahmen.components.TeamPage.deinTeamIstVoll') : $t('rahmen.components.TeamPage.deinTeamIstFast')}
               {tiers ? (
                 <>
-                  Mehr Plätze gibt es in der {app.name}-App unter Abo: <b>{tiers.tiers}</b>. Größer:{' '}
-                  <a href="mailto:support@dexware.app">support@dexware.app</a>.
+                  {$tj('rahmen.components.TeamPage.mehrPlaetzeGibtEs', { name: app.name })}<b>{tiers.tiers}</b>{$tj('rahmen.components.TeamPage.groesser', { w: ' ' })}
+                  <a href="mailto:support@dexware.app">{$t('rahmen.components.TeamPage.supportDexwareApp')}</a>.
                 </>
               ) : (
                 <>
-                  Mehr Plätze gibt es in der {app.name}-App unter Abo: <b>Team</b> (bis 50) oder{' '}
-                  <b>Team XL</b> (bis 100). Größer: <a href="mailto:support@dexware.app">support@dexware.app</a>.
+                  {$tj('rahmen.components.TeamPage.mehrPlaetzeGibtEs', { name: app.name })}<b>{$t('rahmen.components.TeamPage.team')}</b>{$tj('rahmen.components.TeamPage.bis50Oder', { w: ' ' })}
+                  <b>{$t('rahmen.components.TeamPage.teamXl')}</b>{$t('rahmen.components.TeamPage.bis100Groesser')}<a href="mailto:support@dexware.app">{$t('rahmen.components.TeamPage.supportDexwareApp')}</a>.
                 </>
               )}
             </p>
@@ -310,11 +311,10 @@ export function TeamPage() {
       {isOwner && !team.loading && !team.data?.code && !proSperre && (
         <div className="card" style={{ marginBottom: 18 }}>
           <div className="section-head" style={{ margin: 0 }}>
-            <h2>{workerLabel} einladen</h2>
+            <h2>{workerLabel}{$t('rahmen.components.TeamPage.einladen')}</h2>
           </div>
           <p className="muted small">
-            Erzeuge einen Beitrittscode (7 Tage gültig, einmal einlösbar). Wer eingeladen wird, registriert sich in
-            der {app.name}-App und gibt den Code dort unter „Team beitreten“ ein.
+            {$tj('rahmen.components.TeamPage.erzeugeEinenBeitrittscode7', { name: app.name })}
           </p>
           {inviteError && <div className="error-box">{inviteError}</div>}
           <div className="row">
@@ -323,7 +323,7 @@ export function TeamPage() {
               onClick={() => void onCreateInvite()}
               disabled={inviteBusy}
             >
-              {inviteBusy ? 'Erzeuge Code …' : 'Neuen Beitrittscode erzeugen'}
+              {inviteBusy ? $t('rahmen.components.TeamPage.erzeugeCode') : $t('rahmen.components.TeamPage.neuenBeitrittscodeErzeugen')}
             </button>
             {inviteCode && (
               <>
@@ -333,11 +333,11 @@ export function TeamPage() {
                 <button className="btn ghost small" onClick={() => void onCopy()}>
                   {copied ? (
                     <>
-                      <Check className="i" aria-hidden /> Kopiert
+                      <Check className="i" aria-hidden />{$t('rahmen.components.TeamPage.kopiert')}
                     </>
                   ) : (
                     <>
-                      <Copy className="i" aria-hidden /> Kopieren
+                      <Copy className="i" aria-hidden />{$t('rahmen.components.TeamPage.kopieren')}
                     </>
                   )}
                 </button>
@@ -353,9 +353,9 @@ export function TeamPage() {
             <table>
               <thead>
                 <tr>
-                  <th>E-Mail</th>
-                  <th>Rolle</th>
-                  <th>Dabei seit</th>
+                  <th>{$t('rahmen.components.TeamPage.eMail')}</th>
+                  <th>{$t('rahmen.components.TeamPage.rolle')}</th>
+                  <th>{$t('rahmen.components.TeamPage.dabeiSeit')}</th>
                   {canTeam && <th></th>}
                 </tr>
               </thead>
@@ -365,7 +365,7 @@ export function TeamPage() {
                     <td>{m.email}</td>
                     <td>
                       {m.role === 'owner' ? (
-                        <span className="badge live">Inhaber</span>
+                        <span className="badge live">{$t('rahmen.components.TeamPage.inhaber')}</span>
                       ) : (
                         <span className={m.role === 'admin' ? 'badge amber' : 'badge'}>{roleLabel(m.role, workerLabel)}</span>
                       )}
@@ -381,7 +381,7 @@ export function TeamPage() {
                             onClick={() => void onRolle(m)}
                             style={{ marginRight: 8 }}
                           >
-                            {rolleBusy === m.user_id ? 'Einen Moment…' : m.role === 'admin' ? 'Verwalter-Rechte entziehen' : 'Zum Verwalter machen'}
+                            {rolleBusy === m.user_id ? $t('rahmen.components.TeamPage.einenMoment') : m.role === 'admin' ? $t('rahmen.components.TeamPage.verwalterRechteEntziehen') : $t('rahmen.components.TeamPage.zumVerwalterMachen')}
                           </button>
                         )}
                         {m.user_id !== session?.user.id && m.role !== 'owner' && (isOwner || m.role === 'worker') && (
@@ -389,7 +389,7 @@ export function TeamPage() {
                             className="btn ghost small"
                             onClick={() => void onRemove(m)}
                           >
-                            Entfernen
+                            {$t('rahmen.components.TeamPage.entfernen')}
                           </button>
                         )}
                       </td>
@@ -404,30 +404,30 @@ export function TeamPage() {
 
       {editingOrg && orgCtx && (
         <FormDialog
-          title="Betrieb bearbeiten"
+          title={$t('rahmen.components.TeamPage.betriebBearbeiten')}
           onClose={() => setEditingOrg(false)}
           onSave={onSaveOrg}
           fields={[
-            { key: 'name', label: 'Name des Betriebs', required: true },
+            { key: 'name', label: $t('rahmen.components.TeamPage.nameDesBetriebs'), required: true },
             ...(hasLand ? [{
               key: 'land',
-              label: 'Land',
+              label: $t('rahmen.components.TeamPage.land'),
               kind: 'select',
               required: true,
               options: [
-                { value: 'DE', label: 'Deutschland' },
-                { value: 'AT', label: 'Österreich' },
-                { value: 'CH', label: 'Schweiz' },
+                { value: 'DE', label: $t('rahmen.components.TeamPage.deutschland') },
+                { value: 'AT', label: $t('rahmen.components.TeamPage.oesterreich') },
+                { value: 'CH', label: $t('rahmen.components.TeamPage.schweiz') },
               ],
             } as FieldDef] : []),
             ...(hatPrueffrist
               ? [
                   {
                     key: 'expert_interval_days',
-                    label: 'Prüffrist der regelmäßigen Prüfung (Tage)',
+                    label: $t('rahmen.components.TeamPage.prueffristDerRegelmaessigenPruef2'),
                     kind: 'number',
                     required: true,
-                    hint: 'Standard 365 = 12 Monate gemäß DGUV — kürzer, wenn deine Gefährdungsbeurteilung das vorsieht: 183 = 6 Monate, 92 = 3 Monate. Gilt für alle Fälligkeiten in App und Dashboard.',
+                    hint: $t('rahmen.components.TeamPage.standard36512Monate'),
                   } as FieldDef,
                 ]
               : []),

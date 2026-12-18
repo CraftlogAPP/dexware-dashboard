@@ -24,6 +24,8 @@ import {
   type GutscheinStatus,
 } from '../../lib/gutschein';
 import '../../components/gutschein.css';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/wd-pages.ts';
 
 export function Dankeschoen() {
   const { client } = useAppAuth();
@@ -44,7 +46,7 @@ export function DankeschoenInhalt({ api }: { api: DankeschoenApi }) {
   return (
     <div className="gs-page">
       <h1>
-        <Gift className="i gs-h1-icon" aria-hidden /> Dein Dankeschön
+        <Gift className="i gs-h1-icon" aria-hidden />{$t('wd.pages.Dankeschoen.deinDankeschoen')}
       </h1>
       <LoadGuard state={state}>{(s) => <Ansicht api={api} start={s} />}</LoadGuard>
     </div>
@@ -83,10 +85,10 @@ function Ansicht({ api, start }: { api: DankeschoenApi; start: GutscheinStatus }
     <>
       <p className="muted gs-lead">
         {eingeloest
-          ? 'Danke, dass du WinterDex im Jahresabo nutzt. Dein Dankeschön ist eingelöst.'
+          ? $t('wd.pages.Dankeschoen.dankeDassDuWinterdex')
           : gutschein
-            ? 'Danke, dass du WinterDex im Jahresabo nutzt. Hier ist dein persönlicher Code für 1 Monat Pro.'
-            : 'Danke, dass du WinterDex im Jahresabo nutzt. Such dir eine App aus — 1 Monat Pro schenken wir dir. Für die Arbeit neben dem Winterdienst, mit derselben Bedienung.'}
+            ? $t('wd.pages.Dankeschoen.dankeDassDuWinterdex2')
+            : $t('wd.pages.Dankeschoen.dankeDassDuWinterdex3')}
       </p>
 
       {gutschein && !zeigeAuswahl && (
@@ -98,10 +100,10 @@ function Ansicht({ api, start }: { api: DankeschoenApi; start: GutscheinStatus }
           {gutschein && (
             <div className="row" style={{ justifyContent: 'space-between', marginBottom: 4 }}>
               <p className="muted small" style={{ margin: 0 }}>
-                Andere App wählen — dein Code bleibt derselbe.
+                {$t('wd.pages.Dankeschoen.andereAppWaehlenDein')}
               </p>
               <button type="button" className="btn ghost small" onClick={() => setAendern(false)}>
-                Abbrechen
+                {$t('wd.pages.Dankeschoen.abbrechen')}
               </button>
             </div>
           )}
@@ -119,7 +121,7 @@ function Ansicht({ api, start }: { api: DankeschoenApi; start: GutscheinStatus }
             ))}
           </div>
           <p className="muted small gs-fuss">
-            Der Code gilt ein Jahr. Pro läuft ab dem Einlösen 30 Tage, danach endet es von selbst — kein Abo, nichts zu kündigen.
+            {$t('wd.pages.Dankeschoen.derCodeGiltEin')}
           </p>
         </>
       )}
@@ -161,15 +163,15 @@ function WahlKarte({
       </div>
       <p>{n.text}</p>
       {id === 'objektdex' && !OBJEKTDEX_OEFFENTLICH && (
-        <p className="small gs-hinweis">ObjektDex kommt in Kürze in den Play Store. Der Code gilt ein Jahr — du kannst ihn später einlösen.</p>
+        <p className="small gs-hinweis">{$t('wd.pages.Dankeschoen.objektdexKommtInKuerze')}</p>
       )}
       <div className="tile-foot">
         <button type="button" className="btn small" onClick={onWaehlen} disabled={gesperrt || aktiv} aria-busy={busy}>
           {busy ? <span className="spinner small" /> : aktiv ? <Check className="i" aria-hidden /> : null}
-          {aktiv ? 'Gewählt' : `${APP_NAME[id]} wählen`}
+          {aktiv ? $t('wd.pages.Dankeschoen.gewaehlt') : $t('wd.pages.Dankeschoen.waehlen', { w: APP_NAME[id] })}
         </button>
         <a className="tile-open" href={websiteLink(id)} target="_blank" rel="noopener noreferrer">
-          Ansehen <ArrowUpRight className="i" aria-hidden style={{ width: 15, height: 15, verticalAlign: '-2px' }} />
+          {$t('wd.pages.Dankeschoen.ansehen')}<ArrowUpRight className="i" aria-hidden style={{ width: 15, height: 15, verticalAlign: '-2px' }} />
         </a>
       </div>
     </div>
@@ -200,15 +202,15 @@ function CodeKarte({ g, neu, onAendern }: { g: Gutschein; neu: boolean; onAender
           </span>
           <div>
             <h3 style={{ margin: 0 }}>
-              {app ? `${APP_NAME[app]} Pro` : 'Pro'} läuft bis {datumWien(g.pro_bis)}
+              {app ? $t('wd.pages.Dankeschoen.pro', { w: APP_NAME[app] }) : $t('wd.pages.Dankeschoen.pro2')}{$tj('wd.pages.Dankeschoen.laeuftBis', { datumWien: datumWien(g.pro_bis) })}
             </h3>
             <p className="muted small" style={{ margin: '2px 0 0' }}>
-              Eingelöst am {datumWien(g.eingeloest_am)} · Code <span className="mono">{g.code}</span>
+              {$tj('wd.pages.Dankeschoen.eingeloestAmCode', { datumWien: datumWien(g.eingeloest_am) })}<span className="mono">{g.code}</span>
             </p>
           </div>
         </div>
         <p className="muted small" style={{ marginBottom: 0 }}>
-          Danach endet Pro von selbst. Mit der Verlängerung deines WinterDex-Jahresabos gibt es im nächsten Jahr wieder ein Dankeschön.
+          {$t('wd.pages.Dankeschoen.danachEndetProVon')}
         </p>
       </div>
     );
@@ -219,38 +221,37 @@ function CodeKarte({ g, neu, onAendern }: { g: Gutschein; neu: boolean; onAender
     <div className={`card gs-code-karte${neu ? ' gs-neu' : ''}`}>
       {neu && (
         <p className="gs-neu-zeile">
-          <PartyPopper className="i" aria-hidden /> Dein Code ist da.
+          <PartyPopper className="i" aria-hidden />{$t('wd.pages.Dankeschoen.deinCodeIstDa')}
         </p>
       )}
       <div className="gs-code-zeile">
-        <code id="gs-code" className="gs-code" aria-label={`Dein Code: ${g.code.split('').join(' ')}`}>
+        <code id="gs-code" className="gs-code" aria-label={$t('wd.pages.Dankeschoen.deinCode', { join: g.code.split('').join(' ') })}>
           {g.code}
         </code>
         <button type="button" className="btn ghost small" onClick={() => void kopieren()}>
           {kopiert ? <Check className="i" aria-hidden /> : <Copy className="i" aria-hidden />}
-          {kopiert ? 'Kopiert' : 'Kopieren'}
+          {kopiert ? $t('wd.pages.Dankeschoen.kopiert') : $t('wd.pages.Dankeschoen.kopieren')}
         </button>
       </div>
       <p className="muted small" style={{ marginTop: 6 }}>
         {app ? (
           <>
-            Für <b>{APP_NAME[app]}</b> · gültig bis {datumWien(g.gueltig_bis)} · nur mit deinem Konto (gleiche E-Mail) einlösbar
+            {$t('wd.pages.Dankeschoen.fuer')}<b>{APP_NAME[app]}</b>{$tj('wd.pages.Dankeschoen.gueltigBisNurMit', { datumWien: datumWien(g.gueltig_bis) })}
           </>
         ) : (
-          <>Gültig bis {datumWien(g.gueltig_bis)} · App noch offen</>
+          <>{$tj('wd.pages.Dankeschoen.gueltigBisAppNoch', { datumWien: datumWien(g.gueltig_bis) })}</>
         )}
       </p>
       {weg && app && (
         <div className="gs-anleitung">
-          <h3>So löst du ihn ein</h3>
+          <h3>{$t('wd.pages.Dankeschoen.soLoestDuIhn')}</h3>
           <ol>
             <li>
-              {app === 'baumdex' ? 'Im BaumDex-Portal mit derselben E-Mail anmelden' : `${APP_NAME[app]} mit derselben E-Mail-Adresse anmelden wie WinterDex`}
+              {app === 'baumdex' ? $t('wd.pages.Dankeschoen.imBaumdexPortalMit') : $t('wd.pages.Dankeschoen.mitDerselbenEMail', { w: APP_NAME[app] })}
               {app !== 'baumdex' && (
                 <>
-                  {' '}
-                  (App am Handy oder{' '}
-                  <Link to={`/app/${app}`}>{APP_NAME[app]}-Dashboard</Link>)
+                  {$tj('wd.pages.Dankeschoen.appAmHandyOder', { w: ' ', w2: ' ' })}
+                  <Link to={`/app/${app}`}>{APP_NAME[app]}{$t('wd.pages.Dankeschoen.dashboard')}</Link>)
                 </>
               )}
               .
@@ -266,19 +267,19 @@ function CodeKarte({ g, neu, onAendern }: { g: Gutschein; neu: boolean; onAender
                 </>
               ) : (
                 <>
-                  {' — oder '}
+                  {$t('wd.pages.Dankeschoen.oder')}
                   <Link to={weg.web}>{weg.webText}</Link>
                 </>
               )}
               .
             </li>
-            <li>Code eingeben — ab dann 30 Tage Pro{app === 'baumdex' ? ' für deinen ganzen Betrieb' : ', auch für dein Team, wenn du Inhaber bist'}.</li>
+            <li>{$t('wd.pages.Dankeschoen.codeEingebenAbDann')}{app === 'baumdex' ? $t('wd.pages.Dankeschoen.fuerDeinenGanzenBetrieb') : $t('wd.pages.Dankeschoen.auchFuerDeinTeam')}.</li>
           </ol>
         </div>
       )}
       {onAendern && (
         <button type="button" className="btn ghost small" onClick={onAendern}>
-          {app ? 'Andere App wählen' : 'App wählen'}
+          {app ? $t('wd.pages.Dankeschoen.andereAppWaehlen') : $t('wd.pages.Dankeschoen.appWaehlen')}
         </button>
       )}
     </div>
@@ -290,26 +291,23 @@ function NichtBerechtigt({ status }: { status: GutscheinStatus }) {
     <div className="card gs-leer">
       {status.probe_bis ? (
         <>
-          <h3 style={{ marginTop: 0 }}>Bald für dich da</h3>
+          <h3 style={{ marginTop: 0 }}>{$t('wd.pages.Dankeschoen.baldFuerDichDa')}</h3>
           <p className="muted" style={{ marginBottom: 0 }}>
-            Dein Jahresabo läuft gerade in der kostenlosen Probezeit. Dein Dankeschön — 1 Monat Pro in ObjektDex, SpielDex oder
-            BaumDex — kannst du nach der ersten Abbuchung hier wählen, ab {datumWien(status.probe_bis)}.
+            {$tj('wd.pages.Dankeschoen.deinJahresaboLaeuftGerade', { datumWien: datumWien(status.probe_bis) })}
           </p>
         </>
       ) : status.grund === 'kein_jahresabo' ? (
         <>
-          <h3 style={{ marginTop: 0 }}>Ein Dankeschön zum Jahresabo</h3>
+          <h3 style={{ marginTop: 0 }}>{$t('wd.pages.Dankeschoen.einDankeschoenZumJahresabo')}</h3>
           <p className="muted" style={{ marginBottom: 0 }}>
-            Wer WinterDex im Jahresabo nutzt, bekommt als Dank 1 Monat Pro in ObjektDex, SpielDex oder BaumDex. Dein Konto hat
-            gerade ein anderes Abo. Wechseln kannst du in Google Play bzw. über die Abo-Verwaltung.
+            {$t('wd.pages.Dankeschoen.werWinterdexImJahresabo')}
           </p>
         </>
       ) : (
         <>
-          <h3 style={{ marginTop: 0 }}>Für WinterDex-Jahreskunden</h3>
+          <h3 style={{ marginTop: 0 }}>{$t('wd.pages.Dankeschoen.fuerWinterdexJahreskunden')}</h3>
           <p className="muted" style={{ marginBottom: 0 }}>
-            Für dieses Konto ist kein WinterDex-Jahresabo hinterlegt. Das Dankeschön gehört zu der Person, die das Abo
-            abgeschlossen hat. Hast du mit einer anderen E-Mail-Adresse gekauft? Dann melde dich mit dieser an.
+            {$t('wd.pages.Dankeschoen.fuerDiesesKontoIst')}
           </p>
         </>
       )}

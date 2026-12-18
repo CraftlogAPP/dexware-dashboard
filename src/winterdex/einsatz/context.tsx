@@ -3,6 +3,8 @@ import type { EinsatzBackend } from './backend';
 import { flushPending } from './send';
 import { flushPendingRuns } from '../aussendienst/runStore';
 import { emitPendingChanged, listPending, onPendingChanged, type Pending } from './store';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/wd-einsatz.ts';
 
 export interface EinsatzCtxValue {
   be: EinsatzBackend;
@@ -22,7 +24,7 @@ export const EinsatzCtx = createContext<EinsatzCtxValue | null>(null);
 
 export function useEinsatz(): EinsatzCtxValue {
   const v = useContext(EinsatzCtx);
-  if (!v) throw new Error('useEinsatz außerhalb des Einsatz-Bereichs');
+  if (!v) throw new Error($t('wd.einsatz.context.useeinsatzAusserhalbDesEinsatz'));
   return v;
 }
 

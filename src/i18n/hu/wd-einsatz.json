@@ -1,0 +1,15 @@
+{
+ "wd.einsatz.amount.liter": "Liter",
+ "wd.einsatz.backend.timeoutZeitueberschreitung": "timeout (időtúllépés)",
+ "wd.einsatz.context.useeinsatzAusserhalbDesEinsatz": "useEinsatz a munkaterületen kívül",
+ "wd.einsatz.data.keineVerbindungZumServer": "Nincs kapcsolat a szerverrel. Ellenőrizd az internetkapcsolatot, és próbáld újra.",
+ "wd.einsatz.photo.bildNichtLesbar": "A kép nem olvasható",
+ "wd.einsatz.photo.bildNichtVerarbeitbar": "A kép nem dolgozható fel",
+ "wd.einsatz.send.unbekannterFehler": "ismeretlen hiba",
+ "wd.einsatz.send.keineBerechtigungFuerDiesen": "Nincs jogosultság ehhez a céghez vagy ingatlanhoz (tagság megszüntetve?).",
+ "wd.einsatz.send.hinweisAufDemGeraet": "[Megjegyzés: {{w}} már nem olvasható az eszközön, és hiányzik az igazolásból.]",
+ "wd.einsatz.send.t1FotoWar": "1 fotó",
+ "wd.einsatz.send.fotosWaren": "{{missing}} fotó",
+ "wd.einsatz.store.keinIndexeddb": "nincs IndexedDB",
+ "wd.einsatz.store.indexeddbAbgebrochen": "IndexedDB megszakítva"
+}

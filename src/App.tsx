@@ -3,6 +3,8 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { Home } from './pages/Home';
 import { APPS, type AppConfig } from './apps/registry';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { SprachWaechter } from './i18n/SprachWaechter.tsx';
+import { winterdexSpracheDesBesuchers } from './i18n/wahl.ts';
 
 // Dashboard-Bereiche je App, lazy geladen (Code-Splitting: der Entry-Screen
 // bleibt klein, jeder Bereich wird erst beim Öffnen geladen).
@@ -112,6 +114,7 @@ function AreaBoundary({ children }: { children: ReactNode }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <SprachWaechter />
       <div className="bg-decor" aria-hidden />
       <AreaBoundary>
         <Suspense fallback={loading}>
@@ -135,7 +138,7 @@ export default function App() {
             <Route path="/abmelden" element={<AbmeldenSeite />} />
             {Vorschau && <Route path="/vorschau" element={<Vorschau />} />}
             {KaufVorschau && <Route path="/vorschau-kauf" element={<KaufVorschau />} />}
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to={winterdexSpracheDesBesuchers() === 'de' ? '/' : '/app/winterdex'} replace />} />
           </Routes>
         </Suspense>
       </AreaBoundary>

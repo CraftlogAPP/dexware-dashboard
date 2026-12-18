@@ -34,7 +34,6 @@ import {
   MapPin,
   Megaphone,
   MessagesSquare,
-  Signpost,
   Smartphone,
   Snowflake,
   Sparkles,
@@ -55,6 +54,7 @@ import {
   artZeile,
   balkenHoehe,
   bandKernsatz,
+  betroffenAllesErledigt,
   betroffenZeile,
   ereignisZeile,
   erledigtHeute,
@@ -62,7 +62,7 @@ import {
   fussZeile,
   gradText,
   hnSichtbar,
-  hnTitel,
+  hnTitelText,
   hnZustand,
   istJetzt,
   kartenKopf,
@@ -81,7 +81,7 @@ import {
   streifen,
   streifenLeer,
   streuVorschlag,
-  STUFE_WORT_KURZ,
+  STUFE_WORT_ANZEIGE,
   stundenTipp,
   szeneArt,
   szeneLaeuft,
@@ -120,6 +120,9 @@ import {
   STANDORT_VERWEIGERT,
   type StandortWetterStand,
 } from './standortWetterDaten';
+import { faehigFuer } from './wetterFaehig';
+import { $t, $tj, $modulText } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export interface HnLinks {
   objekte: string;
@@ -129,8 +132,17 @@ export interface HnLinks {
   mitteilungen?: string | null;
 }
 
+/**
+ * Karte „Heute Nacht“ (Wetter-Guide) nur für Betriebe mit Wetter-Funktionen (DE/AT/CH; wetterFaehig.ts, wie die App
+ * lib/heuteNacht.ts) — außerhalb kein Abruf und keine Karte, auch kein Hinweis „Neu“ davor.
+ */
+export function HeuteNacht(p: Parameters<typeof HeuteNachtLaden>[0]) {
+  if (!faehigFuer(p.land).wetterGuide) return null;
+  return <HeuteNachtLaden {...p} />;
+}
+
 /** Lädt heute_nacht für den Betrieb und zeigt die Karte — oder nichts (nicht freigegeben, Nachtrag fehlt, kein Warn-Ort). */
-export function HeuteNacht({
+function HeuteNachtLaden({
   client,
   orgId,
   land,
@@ -173,7 +185,7 @@ export function HeuteNacht({
   const jetzt = Date.now();
   if (ladung.art === 'fehler' && !ladung.alt) {
     if (!ladung.warLive) return null;
-    return <KarteOhneWerte titel={hnTitel(jetzt, tz)} icon={WifiOff} text="Wetter gerade nicht abrufbar – erneut beim nächsten Öffnen." />;
+    return <KarteOhneWerte titel={hnTitelText(jetzt, tz)} icon={WifiOff} text={$t('wd.HeuteNacht.wetterGeradeNichtAbrufbar')} />;
   }
   if (!d) return null;
   const offline = ladung.art === 'fehler' && ladung.alt ? ladung.alt.abgerufen : null;
@@ -245,7 +257,9 @@ function Info16() {
 }
 
 /** Stufe unbekannt und kein Lage-Satz vom Server (gleicher Wortlaut wie App heuteNacht.ts OHNE_EINSCHAETZUNG) */
-const OHNE_EINSCHAETZUNG = 'Noch keine Glätte-Einschätzung – Wetterlage bitte selbst prüfen.';
+const $OHNE_EINSCHAETZUNG = () => $t('wd.HeuteNacht.nochKeineGlaetteEinschaetzung');
+let OHNE_EINSCHAETZUNG = $OHNE_EINSCHAETZUNG();
+$modulText(() => (OHNE_EINSCHAETZUNG = $OHNE_EINSCHAETZUNG()));
 
 /**
  * Karte ohne Werte (Abruf gescheitert, erster Wetter-Lauf steht aus, nur Objekte ohne Standort): gleicher Kopf wie sonst
@@ -321,7 +335,7 @@ function StandortWetterKarte({ tz }: { tz: string }) {
     stand.art === 'frage'
       ? { text: STANDORT_KNOPF, opts: { fragen: true } }
       : stand.art === 'keine_position' || stand.art === 'fehler'
-        ? { text: 'Erneut versuchen', opts: { frisch: true } }
+        ? { text: $t('wd.HeuteNacht.erneutVersuchen'), opts: { frisch: true } }
         : null;
   return (
     <KarteOhneWerte
@@ -333,7 +347,7 @@ function StandortWetterKarte({ tz }: { tz: string }) {
           <p style={{ margin: '10px 0 0' }}>
             <button type="button" className="btn small" disabled={laeuft} onClick={() => laden(knopf.opts)}>
               <MapPin className="i" aria-hidden />
-              {laeuft ? 'Wird geladen …' : knopf.text}
+              {laeuft ? $t('wd.HeuteNacht.wirdGeladen') : knopf.text}
             </button>
           </p>
         )
@@ -356,7 +370,7 @@ export function KarteOhneWerte({
   innerRef?: Ref<HTMLElement>;
 }) {
   return (
-    <section ref={innerRef} id={KARTE_ANKER} className="card hn hn-au" aria-label={`Wetter ${titel}`}>
+    <section ref={innerRef} id={KARTE_ANKER} className="card hn hn-au" aria-label={$t('wd.HeuteNacht.wetter', { titel })}>
       <div className="hn-kopf">
         <Plakette klasse="hn-au" />
         <div className="hn-kopf-text">
@@ -455,7 +469,7 @@ function Legende({ spalten, mitKurve, voll, glaette }: { spalten: HnSpalte[]; mi
   if (voll)
     return (
       <div className="hn-legende hn-legende-voll">
-        <span className="hn-lg-titel">Glätte</span>
+        <span className="hn-lg-titel">{$t('wd.HeuteNacht.glaette')}</span>
         <span className="hn-lg-reihe">
           {LEGENDE_STUFEN.map((x) => (
             <span key={String(x.ampel)} className="hn-lg">
@@ -466,26 +480,26 @@ function Legende({ spalten, mitKurve, voll, glaette }: { spalten: HnSpalte[]; mi
         </span>
         {mitKurve && (
           <>
-            <span className="hn-lg-titel">Temperatur</span>
+            <span className="hn-lg-titel">{$t('wd.HeuteNacht.temperatur')}</span>
             <span className="hn-lg-reihe">
               <span className="hn-lg">
                 <i className="hn-lg-temp hn-lg-plus" aria-hidden="true" />
-                über 0&nbsp;°C
+                {$t('wd.HeuteNacht.ueber0C')}
               </span>
               <span className="hn-lg">
                 <i className="hn-lg-temp hn-lg-frost" aria-hidden="true" />
-                Frost
+                {$t('wd.HeuteNacht.frost')}
               </span>
               <span className="hn-lg">
                 <i className="hn-lg-null" aria-hidden="true" />
-                0-°C-Linie
+                {$t('wd.HeuteNacht.t0CLinie')}
               </span>
             </span>
           </>
         )}
         {umfang.length > 0 && (
           <>
-            <span className="hn-lg-titel">Glätte-Art</span>
+            <span className="hn-lg-titel">{$t('wd.HeuteNacht.glaetteArt')}</span>
             <span className="hn-lg-reihe">
               {umfang.map((u) => (
                 <span key={u} className="hn-lg">
@@ -502,18 +516,18 @@ function Legende({ spalten, mitKurve, voll, glaette }: { spalten: HnSpalte[]; mi
   if (!stufen.length && !mitKurve) return null;
   return (
     <p className="hn-legende">
-      {mitGefahr(spalten) && 'Glätte:'}
+      {mitGefahr(spalten) && $t('wd.HeuteNacht.glaette2')}
       {/* nur die Stufen, die vorkommen — kurz, kein Lexikon (wie App) */}
       {stufen.map((a) => (
         <span key={a} className="hn-lg">
           <StufenMuster ampel={a} />
-          {STUFE_WORT_KURZ[a]}
+          {STUFE_WORT_ANZEIGE[a]}
         </span>
       ))}
       {/* 0-°C-Linie in der Legende statt im Bild — dort läge die Beschriftung je nach Verlauf auf der Kurve */}
       {mitKurve && (
         <span className="hn-lg hn-legende-null">
-          <i className="hn-lg-null" aria-hidden="true" />0&nbsp;°C
+          <i className="hn-lg-null" aria-hidden="true" />{$t('wd.HeuteNacht.t0C')}
         </span>
       )}
     </p>
@@ -534,7 +548,7 @@ function Tipp({ s, tz, i, n, arten }: { s: HnSpalte; tz: string; i: number; n: n
         {t.stufe}
       </span>
       <span className="hn-tipp-werte">{t.werte}</span>
-      {t.art && <span className="hn-tipp-art">Glätte-Art: {t.art}</span>}
+      {t.art && <span className="hn-tipp-art">{$t('wd.HeuteNacht.glaetteArt2')}{t.art}</span>}
     </div>
   );
 }
@@ -557,7 +571,7 @@ function Spalten({ spalten, stunden, tz, art, jetzt, kern, glaette, unguenstig }
     <div className={`hn-zeit hn-${art}`} aria-hidden="true">
       {/* Wie die App (lib/heuteNacht streifenAnsicht): bei mehreren Orten zeigt die Leiste den ungünstigsten (14.12.2026: sonst
           wirkt der Wert neben der Wetter-App am Handy-Standort „falsch“) */}
-      <p className="hn-zeit-titel">{`Nächste ${n} Std.${trocken ? ' ohne Niederschlag' : ''}${unguenstig ? ' · ungünstigster Ort' : ''}`}</p>
+      <p className="hn-zeit-titel">{$t('wd.HeuteNacht.naechsteStd', { n, w: trocken ? $t('wd.HeuteNacht.ohneNiederschlag') : '', w2: unguenstig ? $t('wd.HeuteNacht.unguenstigsterOrt') : '' })}</p>
       <div className="hn-raster" onPointerLeave={(e) => e.pointerType === 'mouse' && setTipp(null)}>
         <div className="hn-streifen" style={raster}>
           {spalten.map((s, i) => {
@@ -577,7 +591,7 @@ function Spalten({ spalten, stunden, tz, art, jetzt, kern, glaette, unguenstig }
         </div>
         <TempKurve werte={werte} />
         <p className="hn-band-kopf">
-          <b>{art === 'breit' ? 'Glättegefahr je Stunde' : 'Glättegefahr je 2 Std.'}</b>
+          <b>{art === 'breit' ? $t('wd.HeuteNacht.glaettegefahrJeStunde') : $t('wd.HeuteNacht.glaettegefahrJe2Std')}</b>
           {kern && <span>{kern}</span>}
         </p>
         <div className="hn-band" style={raster}>
@@ -798,11 +812,12 @@ export function HeuteNachtKarte({
   const leer = streifenLeer(breit);
   // Kernsatz zum Band immer aus den Stunden (auch schmal, wo das Band 2-Std.-Spalten zeigt)
   const kern = useMemo(() => bandKernsatz(breit, jetzt, tz), [breit, jetzt, tz]);
-  const titel = hnTitel(jetzt, tz);
+  const titel = hnTitelText(jetzt, tz);
   // „kommt nur über die App aufs Handy“, solange die Geräte-Zeile es nicht schon sagt (eingeklappt, Außendienst, Mitarbeiter)
   const geraeteZeileSichtbar = auf && darf && !!geraete && geraete.gesamt > 0;
   const handyHinweis = geraeteZeileSichtbar ? null : morgenHandyHinweis(d, m);
   const betr = betroffenZeile(d, erledigt);
+  const betrErledigt = betroffenAllesErledigt(d, erledigt);
   // Stufe 2: „7 von 12 betroffenen Objekten heute erledigt oder kontrolliert“ + „4 gestreut · …“ statt „noch 5 … offen“
   const kz = kontrolle ? kontrollZeile(kontrolle) : null;
   // Szenen-Streifen: Szene + Temperaturen der nächsten 12 Std. (dieselben Werte wie die Kurve der Zeitleiste)
@@ -824,7 +839,7 @@ export function HeuteNachtKarte({
         icon={MapPin}
         text={
           <>
-            Für deine Objekte ist noch kein Standort bekannt. <Link to={links.objekte}>Standort im Objekt eintragen ›</Link>
+            {$t('wd.HeuteNacht.fuerDeineObjekteIst')}<Link to={links.objekte}>{$t('wd.HeuteNacht.standortImObjektEintragen')}</Link>
           </>
         }
       />
@@ -881,7 +896,7 @@ export function HeuteNachtKarte({
         {zustand === 'karte' && (
           <button type="button" className="btn ghost small hn-auf" aria-expanded={auf} onClick={() => setOffen(!auf)}>
             {auf ? <ChevronUp className="i" aria-hidden /> : <ChevronDown className="i" aria-hidden />}
-            <span className="hn-auf-wort">{auf ? 'Weniger' : leer ? 'Mehr anzeigen' : 'Stunden anzeigen'}</span>
+            <span className="hn-auf-wort">{auf ? $t('wd.HeuteNacht.weniger') : leer ? $t('wd.HeuteNacht.mehrAnzeigen') : $t('wd.HeuteNacht.stundenAnzeigen')}</span>
           </button>
         )}
       </div>
@@ -895,14 +910,14 @@ export function HeuteNachtKarte({
       {gestoert !== null && (
         <p className="hn-zustand hn-zustand-warn" role="status">
           <CircleAlert className="i" aria-hidden />
-          <span>Wetter-Guide gestört seit {standText(gestoert, jetzt, tz)} – Wetterlage bitte selbst prüfen.</span>
+          <span>{$tj('wd.HeuteNacht.wetterGuideGestoertSeit', { standText: standText(gestoert, jetzt, tz) })}</span>
         </p>
       )}
       {offlineSeit !== null && (
         <p className="hn-zustand" role="status">
           <WifiOff className="i" aria-hidden />
           <span>
-            Stand {standText(offlineSeit, jetzt, tz)}, offline – ohne Verbindung keine aktuelle Prognose für {weck}.
+            {$tj('wd.HeuteNacht.standOfflineOhneVerbindung', { standText: standText(offlineSeit, jetzt, tz), weck })}
           </span>
         </p>
       )}
@@ -917,7 +932,7 @@ export function HeuteNachtKarte({
       {zustand === 'neu' ? (
         <p className="hn-zustand" role="status">
           <Hourglass className="i" aria-hidden />
-          <span>Wetter wird geladen – in ca. 15 Min. da.</span>
+          <span>{$t('wd.HeuteNacht.wetterWirdGeladenIn')}</span>
         </p>
       ) : (
         // Reihenfolge schmal: Lage · Amtlich · Zeitleiste · Info-Zeilen (wie App); breit: Text links, Zeitleiste rechts
@@ -982,7 +997,7 @@ export function HeuteNachtKarte({
               ) : (
                 auf &&
                 betr && (
-                  <Info icon={/erledigt/.test(betr) ? CircleCheck : /^Betroffen: \d+ Strecken?$/.test(betr) ? Signpost : Building2} ton={/erledigt/.test(betr) ? 'ok' : null}>
+                  <Info icon={betrErledigt ? CircleCheck : Building2} ton={betrErledigt ? 'ok' : null}>
                     {betr.replace(/\s*✓/, '')}
                   </Info>
                 )
@@ -990,7 +1005,7 @@ export function HeuteNachtKarte({
               {auf && d.ohne_standort_n > 0 && (
                 <Info icon={MapPin} ton="warn">
                   <Link to={links.objekte}>
-                    {d.ohne_standort_n} {d.ohne_standort_n === 1 ? 'Objekt' : 'Objekte'} ohne Standort – nicht überwacht ›
+                    {d.ohne_standort_n} {d.ohne_standort_n === 1 ? $t('wd.HeuteNacht.objekt') : $t('wd.HeuteNacht.objekte', { '#': d.ohne_standort_n })}{$t('wd.HeuteNacht.ohneStandortNichtUeberwacht')}
                   </Link>
                 </Info>
               )}
@@ -1003,21 +1018,21 @@ export function HeuteNachtKarte({
               ))}
               {mitMitteilungen && links.mitteilungen && (
                 <Info icon={MessagesSquare}>
-                  <Link to={links.mitteilungen}>Alle Mitteilungen ›</Link>
+                  <Link to={links.mitteilungen}>{$t('wd.HeuteNacht.alleMitteilungen')}</Link>
                 </Info>
               )}
               {auf && <GeraeteZeile d={d} darf={darf} rolle={rolle} geraete={geraete} links={links} />}
           </ul>
           {/* Wetter-Detail (aufgeklappt): Verlauf in Zeiträumen mit Werten, Erklärung des Umfangs, Streumittel, Grenze */}
           {auf && vl.length > 0 && (
-            <section className="hn-verlauf" aria-label="Verlauf der Glätte-Art">
-              <h3 className="hn-verlauf-titel">Verlauf</h3>
+            <section className="hn-verlauf" aria-label={$t('wd.HeuteNacht.verlaufDerGlaetteArt')}>
+              <h3 className="hn-verlauf-titel">{$t('wd.HeuteNacht.verlauf')}</h3>
               <table>
                 <thead>
                   <tr>
-                    <th scope="col">Zeit</th>
-                    <th scope="col">Glätte-Art</th>
-                    <th scope="col">Werte (Luft 2&nbsp;m)</th>
+                    <th scope="col">{$t('wd.HeuteNacht.zeit')}</th>
+                    <th scope="col">{$t('wd.HeuteNacht.glaetteArt')}</th>
+                    <th scope="col">{$t('wd.HeuteNacht.werteLuft2M')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1070,12 +1085,12 @@ function GeraeteZeile({ d, darf, rolle, geraete, links }: { d: HnDaten; darf: bo
     if (rolle === 'owner')
       return (
         <Info icon={Bell}>
-          <Link to={links.abo}>Frühwarnung {d.morgen.zeit} aufs Handy: mit Pro ›</Link>
+          <Link to={links.abo}>{$tj('wd.HeuteNacht.fruehwarnungAufsHandyMit', { zeit: d.morgen.zeit })}</Link>
         </Info>
       );
     return (
       <Info icon={Bell}>
-        <span className="muted">Frühwarnung aufs Handy: Pro schließt der Inhaber ab.</span>
+        <span className="muted">{$t('wd.HeuteNacht.fruehwarnungAufsHandyPro')}</span>
       </Info>
     );
   }
@@ -1084,7 +1099,7 @@ function GeraeteZeile({ d, darf, rolle, geraete, links }: { d: HnDaten; darf: bo
       // auf keinem Handy aktiv → Symbol in Bernstein (Frühwarnung kommt dann nirgends an), Text bleibt gleich
       <Info icon={Smartphone} ton={geraete.aktiv === 0 ? 'warn' : null}>
         <Link to={links.team}>
-          Wetter-Guide aktiv auf {geraete.aktiv} von {geraete.gesamt} Handys ›
+          {$tj('wd.HeuteNacht.wetterGuideAktivAuf', { aktiv: geraete.aktiv, gesamt: geraete.gesamt })}
         </Link>
       </Info>
     );

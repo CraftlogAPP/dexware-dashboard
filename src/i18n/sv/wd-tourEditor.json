@@ -1,0 +1,11 @@
+{
+ "wd.tourEditor.strassenNetz.antwortUnbrauchbar": "Svaret är oanvändbart",
+ "wd.tourEditor.strassenNetz.strassennetzNichtErreichbar": "Gatunätet kan inte nås",
+ "wd.tourEditor.tourBau.strasse": "Gata {{w}}",
+ "wd.tourEditor.tourBau.bitteGibDerStrassen": "Ge gaturutten ett namn.",
+ "wd.tourEditor.tourBau.zeichneMindestensEineStrasse": "Rita minst en gata på kartan.",
+ "wd.tourEditor.tourBau.hoechstensStrassenJeTour": "Högst {{TOUR_MAX_ABSCHNITTE}} gator per rutt.",
+ "wd.tourEditor.tourBau.strasseIstKuerzerAls": "Gata {{w}} är kortare än {{STRASSE_MIN_M}} m – ta bort den eller rita den på nytt.",
+ "wd.tourEditor.tourBau.dieTourIstZu": "Rutten är för lång för en linje. Dela upp den på två gaturutter.",
+ "wd.tourEditor.tourBau.dieStrassenPassenNicht": "Gatorna passar inte till linjen. Ladda om sidan och försök igen."
+}

@@ -2,16 +2,21 @@
 // Konto. Abgemeldet wird erst mit dem Knopf (nicht beim Öffnen: Link-Prüfer öffnen Links). Danach „Doch wieder anmelden“.
 // Schlicht im Look der Nachweis-Seite (nachweis.css), noindex + no-referrer (auch als statische Seite abmelden.html).
 // Daten + Abruf: abmeldenDaten.ts. Die Seite nennt den Betrieb und die Adresse nur maskiert („v…@firma.at“).
+// Sprache (16.12.2026): /abmelden?l=<code>#<Schlüssel> mit einer der 14 Sprachen (de, en, fr, it, nl, fi, sv, nb, da, pl, hu,
+// cs, ro, bg); ohne „?l=“ (oder unbekannter Code) Deutsch wie bisher. Der Schlüssel steht weiter nur hinter „#“; der Teil
+// hinter „?“ trägt nur die Sprache. Texte in kundenTexte.ts und texte/<code>.ts (Deutsch Zeichen für Zeichen gleich).
 
 import { useEffect, useMemo, useState } from 'react';
 import { getApp } from '../apps/registry';
-import { DATENSCHUTZ_LINK, IMPRESSUM_LINK, tokenAusHash } from './nachweisDaten';
+import { DATENSCHUTZ_LINK, datenschutzBerichtLink, impressumLink, tokenAusHash } from './nachweisDaten';
 import { abmeldenSenden, type AbmeldenAntwort } from './abmeldenDaten';
+import { spracheAusLink } from './kundenSprache';
+import { texteIn, type Sprache } from './kundenTexte';
 import './nachweis.css';
 
 export const DATENSCHUTZ_BERICHT_LINK = DATENSCHUTZ_LINK.replace(/#.*$/, '#auftraggeber-bericht');
 
-function useSeitenRahmen() {
+function useSeitenRahmen(sprache: Sprache, titel: string) {
   useEffect(() => {
     const html = document.documentElement;
     html.classList.add('kl-seite');
@@ -28,37 +33,46 @@ function useSeitenRahmen() {
     const canonical = document.head.querySelector('link[rel="canonical"]');
     canonical?.remove();
     const vorher = document.title;
-    document.title = 'Nachweis-Mails abbestellen';
+    document.title = titel;
+    // Sprache der Seite (lang) — Deutsch: unverändert
+    const langVorher = html.getAttribute('lang');
+    if (langVorher !== sprache) html.setAttribute('lang', sprache);
     return () => {
       html.classList.remove('kl-seite');
       metas.forEach((m) => m.remove());
       if (canonical) document.head.appendChild(canonical);
       document.title = vorher;
+      if (langVorher !== sprache) {
+        if (langVorher === null) html.removeAttribute('lang');
+        else html.setAttribute('lang', langVorher);
+      }
     };
-  }, []);
+  }, [sprache, titel]);
 }
 
-function Fuss() {
+function Fuss({ t, sprache }: { t: ReturnType<typeof texteIn>; sprache: Sprache }) {
   return (
     <footer className="kl-fuss">
-      <p>Nachweis erstellt mit WinterDex</p>
+      <p>{t('abm.fuss')}</p>
       <p className="kl-recht">
-        <a href={DATENSCHUTZ_BERICHT_LINK} target="_blank" rel="noopener noreferrer">
-          Datenschutz
+        <a href={datenschutzBerichtLink(sprache)} target="_blank" rel="noopener noreferrer">
+          {t('fuss.datenschutz')}
         </a>
         {' · '}
-        <a href={IMPRESSUM_LINK} target="_blank" rel="noopener noreferrer">
-          Impressum
+        <a href={impressumLink(sprache)} target="_blank" rel="noopener noreferrer">
+          {t('fuss.impressum')}
         </a>
       </p>
     </footer>
   );
 }
 
-const vonBetrieb = (b: string) => (b ? ` von ${b}` : '');
-
 export default function AbmeldenSeite() {
-  useSeitenRahmen();
+  // Sprache nur aus „?l=“ (die Mail baut den Link mit der Berichtssprache des Betriebs), ohne Angabe Deutsch
+  const sprache: Sprache = useMemo(() => spracheAusLink(window.location.search) ?? 'de', []);
+  const t = useMemo(() => texteIn(sprache), [sprache]);
+  const vonBetrieb = (b: string) => (b ? t('abm.vonBetrieb', { betrieb: b }) : '');
+  useSeitenRahmen(sprache, t('abm.seitenTitel'));
   const token = useMemo(() => tokenAusHash(window.location.hash), []);
   const app = getApp('winterdex');
   const [antwort, setAntwort] = useState<AbmeldenAntwort | null>(null);
@@ -75,61 +89,63 @@ export default function AbmeldenSeite() {
   if (!token) {
     inhalt = (
       <>
-        <h1>Link unvollständig</h1>
-        <p>Bitte den Abmelde-Link vollständig aus der Mail öffnen (ganz unten in der Nachweis-Mail).</p>
+        <h1>{t('abm.keinLink.titel')}</h1>
+        <p>{t('abm.keinLink.text')}</p>
       </>
     );
   } else if (!antwort) {
     inhalt = (
       <>
-        <h1>Nachweis-Mails abbestellen</h1>
-        <p>Sie bekommen nach Tagen mit Winterdienst-Einsatz automatisch einen Nachweis per Mail. Möchten Sie diese Mails nicht mehr bekommen?</p>
+        <h1>{t('abm.start.titel')}</h1>
+        <p>{t('abm.start.text')}</p>
         <button type="button" className="kl-btn kl-btn-haupt" onClick={() => void senden(false)} disabled={laeuft}>
-          {laeuft ? 'Einen Moment …' : 'Abbestellen'}
+          {laeuft ? t('abm.moment') : t('abm.knopf')}
         </button>
       </>
     );
   } else if (antwort.status === 'abgemeldet') {
     inhalt = (
       <>
-        <h1>Abbestellt</h1>
+        <h1>{t('abm.ab.titel')}</h1>
         <p>
-          Sie bekommen keine Nachweis-Mails{vonBetrieb(antwort.betrieb)} mehr{antwort.email ? ` (an ${antwort.email})` : ''}. Die Nachweise selbst bleiben beim Betrieb
-          gespeichert.
+          {t('abm.ab.text', {
+            vonBetrieb: vonBetrieb(antwort.betrieb),
+            anAdresse: antwort.email ? t('abm.anAdresse', { email: antwort.email }) : '',
+          })}
         </p>
         <button type="button" className="kl-btn" onClick={() => void senden(true)} disabled={laeuft}>
-          {laeuft ? 'Einen Moment …' : 'Doch wieder anmelden'}
+          {laeuft ? t('abm.moment') : t('abm.wieder')}
         </button>
       </>
     );
   } else if (antwort.status === 'aktiv') {
     inhalt = (
       <>
-        <h1>Wieder angemeldet</h1>
-        <p>Sie bekommen die Nachweis-Mails{vonBetrieb(antwort.betrieb)} wieder – nach jedem Tag mit Einsatz eine Mail.</p>
+        <h1>{t('abm.aktiv.titel')}</h1>
+        <p>{t('abm.aktiv.text', { vonBetrieb: vonBetrieb(antwort.betrieb) })}</p>
       </>
     );
   } else if (antwort.status === 'gesperrt') {
     inhalt = (
       <>
-        <h1>Keine Nachweis-Mails mehr</h1>
-        <p>An diese Adresse gehen keine Nachweis-Mails{vonBetrieb(antwort.betrieb)} mehr. Bei Fragen wenden Sie sich bitte direkt an den Betrieb.</p>
+        <h1>{t('abm.gesperrt.titel')}</h1>
+        <p>{t('abm.gesperrt.text', { vonBetrieb: vonBetrieb(antwort.betrieb) })}</p>
       </>
     );
   } else if (antwort.status === 'ungueltig') {
     inhalt = (
       <>
-        <h1>Dieser Link ist nicht gültig</h1>
-        <p>Der Abmelde-Link ist unvollständig oder nicht mehr aktiv.</p>
+        <h1>{t('abm.ungueltig.titel')}</h1>
+        <p>{t('abm.ungueltig.text')}</p>
       </>
     );
   } else {
     inhalt = (
       <>
-        <h1>Gerade nicht möglich</h1>
-        <p>Bitte versuchen Sie es in ein paar Minuten noch einmal.</p>
+        <h1>{t('abm.fehler.titel')}</h1>
+        <p>{t('abm.fehler.text')}</p>
         <button type="button" className="kl-btn" onClick={() => setAntwort(null)}>
-          Zurück
+          {t('abm.zurueck')}
         </button>
       </>
     );
@@ -140,7 +156,7 @@ export default function AbmeldenSeite() {
       <div className="kl-zustand" role="status" aria-live="polite">
         {inhalt}
       </div>
-      <Fuss />
+      <Fuss t={t} sprache={sprache} />
     </div>
   );
 }

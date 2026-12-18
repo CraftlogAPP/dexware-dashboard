@@ -15,7 +15,7 @@ import { fmtDateTime } from '../lib/format';
 import { roleLabel } from '../lib/orgApi';
 import { GLAETTE_ERKLAERUNG, GLAETTE_STANDARD, glaetteZeitOptionen, hhmm, ladeGlaetteZeit, speichereGlaetteZeit } from './glaetteZeit';
 import { ladeWeckStufe, speichereWeckStufe, WECK_GILT, WECK_HILFE, WECK_LEITUNG, WECK_NAME, WECK_STUFEN, WECK_TITEL, type WeckStufe } from './weckEmpfindlichkeit';
-import { nachweisZone } from './nachweisZeit';
+import { betriebsZone } from './nachweisZeit';
 import { PRO_HOW } from './pro';
 import {
   ART_NAME,
@@ -33,6 +33,8 @@ import {
   type Bewertung,
   type GuideStand,
 } from './wetterGuide';
+import { $t, $tj, $modulText } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export function GlaetteFruehwarnung({ client, orgId, darf }: { client: SupabaseClient; orgId: string; darf: boolean }) {
   const state = useAsync(() => ladeGlaetteZeit(client, orgId), [client, orgId]);
@@ -86,19 +88,19 @@ export function GlaetteFruehwarnung({ client, orgId, darf }: { client: SupabaseC
   return (
     <div className="card wg" style={{ marginBottom: 18 }}>
       <div className="section-head" style={{ margin: 0 }}>
-        <h2>{live ? 'Wetter-Guide' : 'Glätte-Frühwarnung'}</h2>
+        <h2>{live ? $t('wd.GlaetteFruehwarnung.wetterGuide') : $t('wd.GlaetteFruehwarnung.glaetteFruehwarnung')}</h2>
       </div>
       {wert != null && <Uhrzeit wert={wert} darf={darf} busy={busy} aendern={aendern} />}
       {ok && !err && wert != null && (
         <p className="small" role="status" style={{ marginBottom: 0 }}>
-          Gespeichert — die Frühwarnung kommt künftig um {hhmm(wert)} Uhr.
+          {$tj('wd.GlaetteFruehwarnung.gespeichertDieFruehwarnungKommt', { hhmm: hhmm(wert) })}
         </p>
       )}
       {err && <div className="error-box" style={{ marginTop: 8 }}>{err}</div>}
       {weck != null && <WeckWahl wert={weck} darf={darf} busy={weckBusy} aendern={weckAendern} />}
       {weckOk && !weckErr && (
         <p className="small" role="status" style={{ marginBottom: 0 }}>
-          Gespeichert — {WECK_TITEL}: {WECK_NAME[weckOk]}.
+          {$tj('wd.GlaetteFruehwarnung.gespeichert', { WECK_TITEL, w: WECK_NAME[weckOk] })}
         </p>
       )}
       {weckErr && <div className="error-box" style={{ marginTop: 8 }}>{weckErr}</div>}
@@ -107,7 +109,7 @@ export function GlaetteFruehwarnung({ client, orgId, darf }: { client: SupabaseC
           g={guide.data}
           darf={darf}
           inhaber={org?.role === 'owner'}
-          tz={nachweisZone(org?.org.land)}
+          tz={betriebsZone(org?.org)}
           betrieb={org?.org.name ?? ''}
           anschrift={org?.org.address ?? null}
           land={org?.org.land ?? null}
@@ -122,7 +124,7 @@ function Uhrzeit({ wert, darf, busy, aendern }: { wert: number; darf: boolean; b
     <>
       {darf ? (
         <label className="field" style={{ maxWidth: 320, marginBottom: 6 }}>
-          Glätte-Frühwarnung morgens um …
+          {$t('wd.GlaetteFruehwarnung.glaetteFruehwarnungMorgensUm')}
           <select value={wert} disabled={busy} onChange={(e) => void aendern(Number(e.target.value))} aria-describedby="glaette-zeit-erklaerung">
             {glaetteZeitOptionen().map((o) => (
               <option key={o.value} value={o.value}>
@@ -133,8 +135,8 @@ function Uhrzeit({ wert, darf, busy, aendern }: { wert: number; darf: boolean; b
         </label>
       ) : (
         <p style={{ marginBottom: 6 }}>
-          Glätte-Frühwarnung morgens um <b>{hhmm(wert)} Uhr</b>
-          {wert === GLAETTE_STANDARD ? ' (Standard)' : ''} — ändern können Inhaber oder Verwalter.
+          {$t('wd.GlaetteFruehwarnung.glaetteFruehwarnungMorgensUm2')}<b>{hhmm(wert)}{$t('wd.GlaetteFruehwarnung.uhr')}</b>
+          {$tj('wd.GlaetteFruehwarnung.aendernKoennenInhaberOder', { w: wert === GLAETTE_STANDARD ? $t('wd.GlaetteFruehwarnung.standard') : '' })}
         </p>
       )}
       <p className="muted small" id="glaette-zeit-erklaerung" style={{ marginBottom: 0 }}>
@@ -149,8 +151,9 @@ function Uhrzeit({ wert, darf, busy, aendern }: { wert: number; darf: boolean; b
  * je Betrieb: nur Inhaber/Verwalter, in der App am selben Ort wie die Uhrzeit (Einstellungen → Mitteilungen einstellen,
  * Abschnitt Glätte-Frühwarnung); Mitarbeiter sehen sie nur („Eingestellt von der Leitung“).
  */
-const WECK_FRAGE =
-  'Eine Wahl für den ganzen Betrieb: wann die Glätte-Frühwarnung nachts das Handy klingeln lässt. Ändern können nur Inhaber und Verwalter – hier oder in der App unter Einstellungen → Mitteilungen einstellen. Die Mitarbeiter sehen die Wahl nur.';
+const $WECK_FRAGE = () => $t('wd.GlaetteFruehwarnung.eineWahlFuerDen');
+let WECK_FRAGE = $WECK_FRAGE();
+$modulText(() => (WECK_FRAGE = $WECK_FRAGE()));
 
 /**
  * „Wecken bei“: Inhaber/Verwalter wählen (3 Knöpfe wie die Chips der App) und sehen unter JEDER Stufe gleich, was sie
@@ -196,14 +199,14 @@ export function WetterGuideTeil({ g, darf, inhaber, tz, betrieb, anschrift, land
     <>
       {/* Paywall: Mitteilungen nur mit Pro/Probe — der Server entscheidet beim Senden (wg_pro_stand) */}
       {darf && ger && !ger.pro && (
-        <div className="info-box">{inhaber ? `Mitteilungen aufs Handy gibt es nur mit Pro. ${PRO_HOW}` : 'Mitteilungen aufs Handy gibt es nur mit Pro — Pro schließt der Inhaber ab.'}</div>
+        <div className="info-box">{inhaber ? $t('wd.GlaetteFruehwarnung.mitteilungenAufsHandyGibt', { PRO_HOW }) : $t('wd.GlaetteFruehwarnung.mitteilungenAufsHandyGibt2')}</div>
       )}
       <p className="small muted wg-absatz">{ARTEN_HINWEIS}</p>
 
       {darf && ger && ger.gesamt > 0 && (
         <>
           <h3 className="wg-h3">
-            Aktiv auf {ger.aktiv} von {ger.gesamt} Handys
+            {$tj('wd.GlaetteFruehwarnung.aktivAufVonHandys', { aktiv: ger.aktiv, gesamt: ger.gesamt })}
           </h3>
           <ul className="wg-liste">
             {ger.mitglieder.map((m, i) => (
@@ -224,11 +227,11 @@ export function WetterGuideTeil({ g, darf, inhaber, tz, betrieb, anschrift, land
         </>
       )}
 
-      <h3 className="wg-h3">Letzte Mitteilungen</h3>
+      <h3 className="wg-h3">{$t('wd.GlaetteFruehwarnung.letzteMitteilungen')}</h3>
       {g.mitteilungen === null ? (
-        <p className="small muted">Mitteilungen gerade nicht ladbar – erneut beim nächsten Öffnen.</p>
+        <p className="small muted">{$t('wd.GlaetteFruehwarnung.mitteilungenGeradeNichtLadbar')}</p>
       ) : g.mitteilungen.length === 0 ? (
-        <p className="small muted">Noch keine Wetter-Guide-Mitteilungen.</p>
+        <p className="small muted">{$t('wd.GlaetteFruehwarnung.nochKeineWetterGuide')}</p>
       ) : (
         <ul className="wg-mitteilungen">
           {g.mitteilungen.map((m) => (
@@ -236,7 +239,7 @@ export function WetterGuideTeil({ g, darf, inhaber, tz, betrieb, anschrift, land
               <div className="small muted">
                 {fmtDateTime(m.gesendet_at ?? m.erstellt_at, tz)}
                 {m.titel ? '' : ` · ${ART_NAME[m.kart] ?? m.kart}`}
-                {typeof m.geraete === 'number' ? ` · an ${m.geraete} ${m.geraete === 1 ? 'Handy' : 'Handys'}` : ''} · {STATUS_WORT[m.status] ?? m.status}
+                {typeof m.geraete === 'number' ? ` · an ${m.geraete} ${m.geraete === 1 ? $t('wd.GlaetteFruehwarnung.handy') : $t('wd.GlaetteFruehwarnung.handys', { '#': m.geraete })}` : ''} · {STATUS_WORT[m.status] ?? m.status}
               </div>
               <div>
                 {m.titel && <b>{m.titel}: </b>}
@@ -248,7 +251,7 @@ export function WetterGuideTeil({ g, darf, inhaber, tz, betrieb, anschrift, land
       )}
 
       <details className="wg-details">
-        <summary>Hinweis und Datenquellen</summary>
+        <summary>{$t('wd.GlaetteFruehwarnung.hinweisUndDatenquellen')}</summary>
         <p className="small">{HAFTUNG}</p>
         {/* Betriebe in Deutschland: Deutscher Wetterdienst zuerst (quellenFuer), alle anderen Länder wie bisher */}
         {quellenFuer(land).map((q) => (
@@ -278,12 +281,12 @@ function MitarbeiterInfo({ betrieb, anschrift }: { betrieb: string; anschrift: s
   }
   return (
     <details className="wg-details">
-      <summary>Vorlage „Mitarbeiter-Info“</summary>
+      <summary>{$t('wd.GlaetteFruehwarnung.vorlageMitarbeiterInfo')}</summary>
       <p className="small muted">
-        Zum Aushang oder per Mail an dein Team: was WinterDex speichert und wofür. Bitte vor dem Verteilen prüfen und bei Bedarf anpassen.
+        {$t('wd.GlaetteFruehwarnung.zumAushangOderPer')}
       </p>
       <label className="field" style={{ maxWidth: 420 }}>
-        Leistungsbewertung einzelner Personen anhand dieser Daten
+        {$t('wd.GlaetteFruehwarnung.leistungsbewertungEinzelnerPerso')}
         <select
           value={bew}
           onChange={(e) => {
@@ -291,13 +294,13 @@ function MitarbeiterInfo({ betrieb, anschrift }: { betrieb: string; anschrift: s
             setKopiert(false);
           }}
         >
-          <option value="nicht">erfolgt nicht</option>
-          <option value="betriebsvereinbarung">nur nach Betriebsvereinbarung</option>
+          <option value="nicht">{$t('wd.GlaetteFruehwarnung.erfolgtNicht')}</option>
+          <option value="betriebsvereinbarung">{$t('wd.GlaetteFruehwarnung.nurNachBetriebsvereinbarung')}</option>
         </select>
       </label>
       {bew === 'betriebsvereinbarung' && (
         <label className="field" style={{ maxWidth: 260 }}>
-          Betriebsvereinbarung vom
+          {$t('wd.GlaetteFruehwarnung.betriebsvereinbarungVom')}
           <input
             value={datum}
             placeholder="z. B. 01.12.2026"
@@ -308,9 +311,9 @@ function MitarbeiterInfo({ betrieb, anschrift }: { betrieb: string; anschrift: s
           />
         </label>
       )}
-      <textarea className="wg-vorlage" readOnly value={text} rows={7} aria-label="Text der Mitarbeiter-Info" onFocus={(e) => e.currentTarget.select()} />
+      <textarea className="wg-vorlage" readOnly value={text} rows={7} aria-label={$t('wd.GlaetteFruehwarnung.textDerMitarbeiterInfo')} onFocus={(e) => e.currentTarget.select()} />
       <button type="button" className="btn ghost small" onClick={() => void kopieren()}>
-        {kopiert ? <Check className="i" aria-hidden /> : <Copy className="i" aria-hidden />} {kopiert ? 'Kopiert' : 'Text kopieren'}
+        {kopiert ? <Check className="i" aria-hidden /> : <Copy className="i" aria-hidden />} {kopiert ? $t('wd.GlaetteFruehwarnung.kopiert') : $t('wd.GlaetteFruehwarnung.textKopieren')}
       </button>
     </details>
   );

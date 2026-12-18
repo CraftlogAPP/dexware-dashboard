@@ -47,6 +47,8 @@ import {
   type Wecken,
 } from './einsatzDaten';
 import { kurzName, type Rolle, type TeamStand } from './morgenDaten';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 export interface SteuerObjekt {
   id: string;
@@ -105,26 +107,26 @@ export function EinsatzSteuerung({
     const r = await einsatzBestaetigen(client, a.id);
     setLaeuft(null);
     if (!r.ok) return melde(fehlerText(r.fehler), true);
-    melde('Bestätigt – die Leitung sieht es.');
+    melde($t('wd.EinsatzSteuerung.bestaetigtDieLeitungSieht'));
     lage.refresh();
   };
   const beenden = async (a: Anweisung) => {
-    if (!window.confirm('Einsatz beenden? Die Objekte dieser Anweisung gelten dann nicht mehr als angeordnet. Erledigte Einsätze bleiben im Nachweis.')) return;
+    if (!window.confirm($t('wd.EinsatzSteuerung.einsatzBeendenDieObjekte'))) return;
     setLaeuft(`ende${a.id}`);
     const r = await einsatzBeenden(client, a.id);
     setLaeuft(null);
     if (!r.ok) return melde(fehlerText(r.fehler), true);
-    melde('Einsatz beendet.');
+    melde($t('wd.EinsatzSteuerung.einsatzBeendet'));
     onStandNeu();
     lage.refresh();
   };
   const jetzt = Date.now();
 
   return (
-    <section className="card wd-einsatz" aria-label="Einsatz-Steuerung">
+    <section className="card wd-einsatz" aria-label={$t('wd.EinsatzSteuerung.einsatzSteuerung')}>
       <h2 className="wd-einsatz-titel">
         <Megaphone className="i" aria-hidden />
-        {chef ? 'Einsatz-Steuerung' : 'Einsatz angeordnet'}
+        {chef ? $t('wd.EinsatzSteuerung.einsatzSteuerung') : $t('wd.EinsatzSteuerung.einsatzAngeordnet')}
       </h2>
       {meldung && (
         <p className={`wd-einsatz-meldung${meldung.fehler ? ' fehler' : ''}`} role="status">
@@ -137,11 +139,11 @@ export function EinsatzSteuerung({
         const p = chef ? pushZeile(a) : null;
         const w = chef ? weckerZeile(a, jetzt, tz) : null;
         const wHinweis = weckerHinweis(a, jetzt, tz);
-        const von = a.ichVon ? 'von dir' : kurzName(a.von) ? `von ${kurzName(a.von)}` : null;
+        const von = a.ichVon ? $t('wd.EinsatzSteuerung.vonDir') : kurzName(a.von) ? $t('wd.EinsatzSteuerung.von', { kurzName: kurzName(a.von) }) : null;
         return (
           <div key={a.id} className={`wd-einsatz-anw${muss ? ' muss' : ''}`}>
             <div className="wd-einsatz-kopf">
-              <strong>{Date.parse(a.ab) <= jetzt ? 'Einsatz angeordnet' : 'Einsatz angekündigt'}</strong>
+              <strong>{Date.parse(a.ab) <= jetzt ? $t('wd.EinsatzSteuerung.einsatzAngeordnet') : $t('wd.EinsatzSteuerung.einsatzAngekuendigt')}</strong>
               <span>
                 {' · '}
                 {beginnText(a.ab, jetzt, tz)} · {objekteText(a, meine)}
@@ -150,17 +152,17 @@ export function EinsatzSteuerung({
             {a.text && <p className="wd-einsatz-notiz">„{a.text}“</p>}
             {von && (
               <p className="muted small">
-                Angeordnet {von} um {uhr(a.erstelltAt, tz)} Uhr
+                {$tj('wd.EinsatzSteuerung.angeordnetUmUhr', { von, uhr: uhr(a.erstelltAt, tz) })}
               </p>
             )}
             {wHinweis && <p className="small wd-einsatz-push">{wHinweis}</p>}
             {muss ? (
               <button className="btn" onClick={() => void gesehen(a)} disabled={laeuft === `ok${a.id}`}>
                 <CircleCheck className="i" aria-hidden />
-                Gesehen
+                {$t('wd.EinsatzSteuerung.gesehen')}
               </button>
             ) : a.ichOk ? (
-              <p className="wd-einsatz-ok">Gesehen um {uhr(a.ichOk, tz)} Uhr ✓</p>
+              <p className="wd-einsatz-ok">{$tj('wd.EinsatzSteuerung.gesehenUmUhr', { uhr: uhr(a.ichOk, tz) })}</p>
             ) : null}
             {q && (
               <details className="wd-einsatz-quittung">
@@ -193,7 +195,7 @@ export function EinsatzSteuerung({
             {chef && (
               <div className="row">
                 <button className="btn ghost small" onClick={() => void beenden(a)} disabled={laeuft === `ende${a.id}`}>
-                  Beenden
+                  {$t('wd.EinsatzSteuerung.beenden')}
                 </button>
               </div>
             )}
@@ -218,7 +220,7 @@ export function EinsatzSteuerung({
             <Zustaendigkeit client={client} objekte={objekte} mitglieder={mitglieder} onNeu={onObjekteNeu} />
           )}
           <details className="wd-einsatz-teil">
-            <summary>So entsteht „offen“ · Nur auf Anweisung</summary>
+            <summary>{$t('wd.EinsatzSteuerung.soEntstehtOffenNur')}</summary>
             <ul className="wd-einsatz-erklaerung">
               {offenErklaerung({ freigabe: fm, neuschnee }).map((z) => (
                 <li key={z}>{z}</li>
@@ -233,8 +235,8 @@ export function EinsatzSteuerung({
                   void (async () => {
                     const an = e.target.checked;
                     const frage = an
-                      ? 'Nur auf Anweisung freigeben? Ab sofort sind Objekte nur offen, wenn du oder ein Verwalter einen Einsatz anordnet. Alle im Team brauchen dafür die neueste WinterDex-Version.'
-                      : 'Wieder jeden Tag offen? Ab sofort gelten alle aktiven Objekte jeden Tag ab 0:00 Uhr als offen, bis ein Einsatz dokumentiert ist.';
+                      ? $t('wd.EinsatzSteuerung.nurAufAnweisungFreigeben2')
+                      : $t('wd.EinsatzSteuerung.wiederJedenTagOffen');
                     if (!window.confirm(frage)) return;
                     setLaeuft('fg');
                     const r = await setzeFreigabe(client, orgId, an);
@@ -242,11 +244,11 @@ export function EinsatzSteuerung({
                     if (!r.ok) return melde(fehlerText(r.fehler), true);
                     freigabe.refresh();
                     onStandNeu();
-                    melde(r.wert ? 'Nur auf Anweisung – eingeschaltet.' : 'Jeden Tag offen – eingeschaltet.');
+                    melde(r.wert ? $t('wd.EinsatzSteuerung.nurAufAnweisungEingeschaltet') : $t('wd.EinsatzSteuerung.jedenTagOffenEingeschaltet'));
                   })()
                 }
               />
-              Nur auf Anweisung freigeben
+              {$t('wd.EinsatzSteuerung.nurAufAnweisungFreigeben')}
             </label>
           </details>
         </>
@@ -299,7 +301,7 @@ function Anordnen({
 
   const senden = async () => {
     if (laeuft.current) return;
-    if (!gewaehlt.length) return setFehler('Bitte mindestens ein Objekt wählen.');
+    if (!gewaehlt.length) return setFehler($t('wd.EinsatzSteuerung.bitteMindestensEinObjekt'));
     if (anSenden === 'auswahl' && !empfaenger.length) return setFehler(fehlerText('keine_empfaenger'));
     laeuft.current = true;
     setSendet(true);
@@ -318,11 +320,11 @@ function Anordnen({
     if (!r.ok) return setFehler(fehlerText(r.fehler));
     setNotiz('');
     setOffen(false);
-    const weckt = r.wert.wecken === 'einsatzzeit' && r.wert.ab ? ` Wecker um ${uhr(r.wert.ab, tz)} Uhr.` : '';
+    const weckt = r.wert.wecken === 'einsatzzeit' && r.wert.ab ? $t('wd.EinsatzSteuerung.weckerUmUhr', { uhr: uhr(r.wert.ab, tz) }) : '';
     fertig(
       r.wert.empfaenger
-        ? `Angeordnet – ${r.wert.empfaenger} ${r.wert.empfaenger === 1 ? 'Person wird' : 'Personen werden'} benachrichtigt.${weckt}`
-        : 'Angeordnet – im Team ist niemand sonst zu benachrichtigen.',
+        ? $t('wd.EinsatzSteuerung.angeordnetBenachrichtigt', { empfaenger: r.wert.empfaenger, w: r.wert.empfaenger === 1 ? $t('wd.EinsatzSteuerung.personWird') : $t('wd.EinsatzSteuerung.personenWerden', { '#': r.wert.empfaenger }), weckt })
+        : $t('wd.EinsatzSteuerung.angeordnetImTeamIst'),
     );
   };
 
@@ -339,37 +341,35 @@ function Anordnen({
         }
       }}
     >
-      <summary>Einsatz anordnen</summary>
+      <summary>{$t('wd.EinsatzSteuerung.einsatzAnordnen')}</summary>
       <p className="muted small">
-        Dein Team bekommt eine Mitteilung aufs Handy („Einsatz angeordnet · 5 Objekte · ab 02:30 Uhr“) und bestätigt mit
-        „Gesehen“. Unter „Handy klingelt“ legst du fest, ob das Handy sofort, erst zur Einsatzzeit oder gar nicht wie ein
-        Wecker klingelt. Namen, Notiz und Objekte stehen nur in der App.
+        {$t('wd.EinsatzSteuerung.deinTeamBekommtEine')}
       </p>
       <div className="wd-einsatz-form">
         <label className="field">
-          Wann?
+          {$t('wd.EinsatzSteuerung.wann')}
           <select value={zeitIdx} onChange={(e) => setZeitIdx(Number(e.target.value))}>
             {zeiten.map((z, i) => (
               <option key={z.label} value={i}>
-                {z.ab == null ? 'Jetzt' : `ab ${z.label} Uhr`}
+                {z.ab == null ? $t('wd.EinsatzSteuerung.jetzt') : $t('wd.EinsatzSteuerung.abUhr', { label: z.label })}
               </option>
             ))}
           </select>
         </label>
         <label className="field">
-          Handy klingelt
+          {$t('wd.EinsatzSteuerung.handyKlingelt')}
           <select value={wecken} onChange={(e) => setWeckenWahl(e.target.value === 'einsatzzeit' || e.target.value === 'nie' ? e.target.value : 'sofort')}>
-            {zeit.ab != null && <option value="einsatzzeit">Zur Einsatzzeit ({uhr(zeit.ab, tz)} Uhr)</option>}
-            <option value="sofort">Sofort</option>
-            <option value="nie">Nicht wecken</option>
+            {zeit.ab != null && <option value="einsatzzeit">{$tj('wd.EinsatzSteuerung.zurEinsatzzeitUhr', { uhr: uhr(zeit.ab, tz) })}</option>}
+            <option value="sofort">{$t('wd.EinsatzSteuerung.sofort')}</option>
+            <option value="nie">{$t('wd.EinsatzSteuerung.nichtWecken')}</option>
           </select>
         </label>
         <label className="field">
-          An wen?
+          {$t('wd.EinsatzSteuerung.anWen')}
           <select value={anSenden} onChange={(e) => setAn(e.target.value === 'alle' || e.target.value === 'auswahl' ? e.target.value : 'zustaendig')}>
-            {zustGenutzt && <option value="zustaendig">Zuständige der Objekte</option>}
-            <option value="alle">Ganzes Team</option>
-            <option value="auswahl">Bestimmte Mitarbeiter</option>
+            {zustGenutzt && <option value="zustaendig">{$t('wd.EinsatzSteuerung.zustaendigeDerObjekte')}</option>}
+            <option value="alle">{$t('wd.EinsatzSteuerung.ganzesTeam')}</option>
+            <option value="auswahl">{$t('wd.EinsatzSteuerung.bestimmteMitarbeiter')}</option>
           </select>
         </label>
       </div>
@@ -395,14 +395,14 @@ function Anordnen({
               </label>
             ))
           ) : (
-            <p className="muted small">Im Team ist sonst noch niemand.</p>
+            <p className="muted small">{$t('wd.EinsatzSteuerung.imTeamIstSonst')}</p>
           )}
         </div>
       )}
       <p className="muted small">{anText}</p>
       <label className="checkbox-field">
         <input type="checkbox" checked={alle} onChange={(e) => setAlle(e.target.checked)} />
-        Alle aktiven Objekte ({objekte.length})
+        {$tj('wd.EinsatzSteuerung.alleAktivenObjekte', { length: objekte.length })}
       </label>
       {!alle && (
         <div className="wd-einsatz-auswahl">
@@ -426,13 +426,13 @@ function Anordnen({
         </div>
       )}
       <label className="field">
-        Notiz (optional, steht nur in der App)
-        <textarea value={notiz} maxLength={300} rows={2} onChange={(e) => setNotiz(e.target.value.slice(0, 300))} placeholder="z. B. Eingänge zuerst, Salz statt Splitt" />
+        {$t('wd.EinsatzSteuerung.notizOptionalStehtNur')}
+        <textarea value={notiz} maxLength={300} rows={2} onChange={(e) => setNotiz(e.target.value.slice(0, 300))} placeholder={$t('wd.EinsatzSteuerung.zBEingaengeZuerst')} />
       </label>
       {fehler && <p className="wd-einsatz-meldung fehler">{fehler}</p>}
       <button className="btn" onClick={() => void senden()} disabled={sendet || !gewaehlt.length || (anSenden === 'auswahl' && !empfaenger.length)}>
         <Megaphone className="i" aria-hidden />
-        {sendet ? 'Wird angeordnet …' : `Anordnen · ${gewaehlt.length} ${gewaehlt.length === 1 ? 'Objekt' : 'Objekte'} · ${zeit.ab == null ? 'jetzt' : `ab ${zeit.label}`}`}
+        {sendet ? $t('wd.EinsatzSteuerung.wirdAngeordnet') : $t('wd.EinsatzSteuerung.anordnen', { length: gewaehlt.length, w: gewaehlt.length === 1 ? $t('wd.EinsatzSteuerung.objekt') : $t('wd.EinsatzSteuerung.objekte', { '#': gewaehlt.length }), w2: zeit.ab == null ? $t('wd.EinsatzSteuerung.jetzt2') : $t('wd.EinsatzSteuerung.ab', { label: zeit.label }) })}
       </button>
     </details>
   );
@@ -467,17 +467,16 @@ function Zustaendigkeit({
   };
   return (
     <details className="wd-einsatz-teil">
-      <summary>Zuständigkeit</summary>
+      <summary>{$t('wd.EinsatzSteuerung.zustaendigkeit')}</summary>
       <p className="muted small">
-        Zuständige sehen ihre Objekte in der App unter „Meine“ zuerst, starten „Meine Objekt-Tour“ und bekommen angeordnete Einsätze.
-        Mehrere je Objekt sind möglich; Vertretung geht jederzeit – alle sehen und dokumentieren weiterhin alle Objekte.
+        {$t('wd.EinsatzSteuerung.zustaendigeSehenIhreObjekte')}
       </p>
       {fehler && <p className="wd-einsatz-meldung fehler">{fehler}</p>}
       <div className="table-wrap">
         <table className="wd-einsatz-matrix">
           <thead>
             <tr>
-              <th scope="col">Objekt</th>
+              <th scope="col">{$t('wd.EinsatzSteuerung.objekt')}</th>
               {mitglieder.map((m) => (
                 <th key={m.u} scope="col">
                   {m.name}
@@ -493,7 +492,7 @@ function Zustaendigkeit({
                   <td key={m.u}>
                     <input
                       type="checkbox"
-                      aria-label={`${m.name} zuständig für ${o.name}`}
+                      aria-label={$t('wd.EinsatzSteuerung.zustaendigFuer', { name: m.name, name2: o.name })}
                       checked={z(o).includes(m.u)}
                       disabled={busy === `${o.id}:${m.u}`}
                       onChange={() => void umschalten(o, m.u)}

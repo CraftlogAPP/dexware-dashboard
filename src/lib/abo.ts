@@ -18,6 +18,8 @@
 // ============================================================================
 import type { Session } from '@supabase/supabase-js';
 import type { AppConfig } from '../apps/registry';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 /** Suite-Backend (eigenes Supabase-Projekt) — Werte identisch zu den App-Builds. */
 export const SUITE_URL = 'https://jsrfxentjqfmpusaubyw.supabase.co/functions/v1';
@@ -259,7 +261,7 @@ async function fetchSuiteStatus(
 
 export async function loadAboInfo(app: AppConfig, session: Session): Promise<AboInfo> {
   if (!app.revenueCat) {
-    throw new Error(`Für ${app.name} ist kein RevenueCat-Key hinterlegt`);
+    throw new Error($t('rahmen.lib.abo.fuerIstKeinRevenuecat', { name: app.name }));
   }
   const email = session.user.email ?? '';
   const dexId = email ? await dexwareId(email) : null;
@@ -278,7 +280,7 @@ export async function loadAboInfo(app: AppConfig, session: Session): Promise<Abo
   // Käufe hängen an der Dexware-ID (App, Web-Kauf, Server). Fehlt genau diese Antwort, wäre „Free“ nur geraten —
   // lieber Fehler mit „Erneut versuchen“, als einem zahlenden Konto „kostenlose Version“ samt Kauf-Kacheln zu zeigen.
   if ((!byUid && !byDexId) || (dexId && !byDexId)) {
-    throw new Error('Abo-Status konnte nicht geladen werden — bitte später erneut versuchen.');
+    throw new Error($t('rahmen.lib.abo.aboStatusKonnteNicht'));
   }
 
   // Team-Stufen (InstallateurDex: team3/team5/team10) schalten Pro mit frei — wie isProActive() in der App,
@@ -331,11 +333,11 @@ export const PLAY_SUBSCRIPTIONS_URL = 'https://play.google.com/store/account/sub
 
 /** Abrechnung in Worten: Testphase/Einführung, sonst die Laufzeit aus der Produkt-Kennung (…_yearly, …_monthly, :annual …). */
 export function periodLabel(period: string | null, productId: string | null = null): string {
-  if (period === 'trial') return 'Testphase';
-  if (period === 'intro') return 'Einführungsangebot';
+  if (period === 'trial') return $t('rahmen.lib.abo.testphase');
+  if (period === 'intro') return $t('rahmen.lib.abo.einfuehrungsangebot');
   const p = (productId ?? '').toLowerCase();
-  if (/(year|annual|jahr|p1y)/.test(p)) return 'Jahresabo';
-  if (/(six_month|halfyear|halbjahr|p6m)/.test(p)) return 'Halbjahresabo';
-  if (/(month|monat|p1m)/.test(p)) return 'Monatsabo';
-  return 'Abo';
+  if (/(year|annual|jahr|p1y)/.test(p)) return $t('rahmen.lib.abo.jahresabo');
+  if (/(six_month|halfyear|halbjahr|p6m)/.test(p)) return $t('rahmen.lib.abo.halbjahresabo');
+  if (/(month|monat|p1m)/.test(p)) return $t('rahmen.lib.abo.monatsabo');
+  return $t('rahmen.lib.abo.abo');
 }

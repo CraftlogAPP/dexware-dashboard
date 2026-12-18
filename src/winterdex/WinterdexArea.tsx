@@ -1,3 +1,7 @@
+import { berichtsSpracheVon } from '../i18n/bericht.ts';
+import { spracheLaden } from '../i18n/index.ts';
+import { rechtBetrieb } from './rechtBetrieb';
+import { zeitenFuerBetrieb } from './zeitenNeutral';
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { BookOpen, Building2, Car, CreditCard, FileDown, FileSearch, Gift, LayoutDashboard, Link2, MessageSquare, Monitor, Route as RouteIcon, Snowflake, Sprout, Truck, Users } from 'lucide-react';
@@ -33,12 +37,16 @@ import { registerLogoutCount } from '../lib/logoutGuard';
 import { installWebApp } from '../lib/pwa';
 import { roleLabel } from '../lib/orgApi';
 import { OBJEKTDEX_OEFFENTLICH } from '../lib/ganzjahr';
+import { dexwareAngeboteSichtbar } from './wetterFaehig';
+import { NurAngebote } from './NurAngebote';
 import { dankeschoenApi } from '../lib/gutschein';
 import { GratisBanner } from './GratisHinweise';
 import { MitteilungenProvider, MitteilungsGlocke } from './MitteilungsCenter';
 import { MitteilungenSeite } from './pages/Mitteilungen';
 import { KundenLinks } from './pages/KundenLinks';
 import { SchadenfallAkte } from './pages/SchadenfallAkte';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/wd.ts';
 
 // Abmelde-Rückfrage auf ALLEN WinterDex-Seiten (auch im Dashboard), nicht nur im Außendienst: wartende Einsätze und
 // Fahrten, angefangene Einsätze und eine unterbrochene Aufzeichnung liegen nur auf diesem Gerät.
@@ -94,10 +102,17 @@ export function WinterdexArea({ app }: { app: AppConfig }) {
   // Platz für die Mitteilungs-Glocke in der Kopfzeile: AppArea zeichnet die Kopfzeile außerhalb des Betriebs-Kontexts,
   // die Glocke (MitteilungsCenter.tsx) hängt sich per Portal hier hinein — nur im WinterDex-Bereich, nie in anderen Apps.
   const [glockenPlatz, setGlockenPlatz] = useState<HTMLElement | null>(null);
+  // Land des Betriebs für die Kopfzeile (KopfLand meldet es aus dem Betriebs-Kontext): Logo-Link und „Alle Dashboards“ führen
+  // in die Dexware-Übersicht mit Prüf-Paket — nur wie die Pakete (dexwareAngeboteSichtbar); vor dem Laden und ohne
+  // Anmeldung null = „Land unbekannt“ (deutsche Oberfläche wie bisher, andere Sprachen ohne)
+  // Während der Betrieb lädt, gilt das zuletzt in diesem Browser gesehene Land (sonst stünden bei deutscher Oberfläche und einem
+  // Betrieb außerhalb DACH Logo-Link und „Alle Dashboards“ kurz da); ohne gemerktes Land wie bisher null
+  const [kopfLand, setKopfLand] = useState<string | null>(gemerktesKopfLand);
   if (EinsatzDemo && demoWanted()) return <EinsatzDemo app={app} />;
   return (
     <AppArea
       app={app}
+      dexwareLinks={dexwareAngeboteSichtbar(kopfLand)}
       headerAction={
         <>
           <span className="mt-platz" ref={setGlockenPlatz} />
@@ -106,6 +121,8 @@ export function WinterdexArea({ app }: { app: AppConfig }) {
       }
     >
       <OrgProvider>
+        <BerichtsspracheLaden />
+        <KopfLand melden={setKopfLand} />
         <OrgGate noOrg={<Onboarding />}>
           {/* Mitteilungs-Center: ein Abruf (meine_mitteilungen) für Glocke, Liste und Box; ohne Nachtrag keine Glocke */}
           <MitteilungenProvider base={`/app/${app.id}`}>
@@ -161,7 +178,9 @@ export function WinterdexArea({ app }: { app: AppConfig }) {
                         </div>
                       }
                     >
-                      <Dankeschoen />
+                      <NurAngebote zu={`/app/${app.id}`}>
+                        <Dankeschoen />
+                      </NurAngebote>
                     </Suspense>
                   }
                 />
@@ -176,7 +195,9 @@ export function WinterdexArea({ app }: { app: AppConfig }) {
                           </div>
                         }
                       >
-                        <NachDemWinter />
+                        <NurAngebote zu={`/app/${app.id}`}>
+                          <NachDemWinter />
+                        </NurAngebote>
                       </Suspense>
                     }
                   />
@@ -199,12 +220,12 @@ function ModeSwitch() {
   const { pathname } = useLocation();
   const field = pathname.startsWith(`/app/${app.id}/aussendienst`);
   return field ? (
-    <Link className="btn ghost small" to={`/app/${app.id}`} title="Zurück zum Dashboard (Büro)">
-      <Monitor className="i" aria-hidden /> Dashboard
+    <Link className="btn ghost small" to={`/app/${app.id}`} title={$t('wd.WinterdexArea.zurueckZumDashboardBuero')}>
+      <Monitor className="i" aria-hidden />{$t('wd.WinterdexArea.dashboard')}
     </Link>
   ) : (
-    <Link className="btn small mode-field" to={`/app/${app.id}/aussendienst`} title="Handy-Ansicht: Einsatz erfassen und Straßen-Tour fahren">
-      <Truck className="i" aria-hidden /> Außendienst
+    <Link className="btn small mode-field" to={`/app/${app.id}/aussendienst`} title={$t('wd.WinterdexArea.handyAnsichtEinsatzErfassen')}>
+      <Truck className="i" aria-hidden />{$t('wd.WinterdexArea.aussendienst')}
     </Link>
   );
 }
@@ -223,7 +244,7 @@ function NurDexware({ children }: { children: ReactNode }) {
       </div>
     );
   }
-  if (admin.data !== true) return <div className="info-box">Diese Seite ist nur für das Dexware-Team.</div>;
+  if (admin.data !== true) return <div className="info-box">{$t('wd.WinterdexArea.dieseSeiteIstNur')}</div>;
   return <>{children}</>;
 }
 
@@ -279,6 +300,54 @@ function useHomeScreenIcon() {
   }, []);
 }
 
+/** Wörterbuch der Berichtssprache des Betriebs vorab laden — Nachweise entstehen beim Klick synchron (inSprache) */
+function BerichtsspracheLaden() {
+  const { data } = useOrg();
+  const s = data ? berichtsSpracheVon(data.org) : 'de';
+  useEffect(() => {
+    void spracheLaden(s);
+  }, [s]);
+  // Betrieb außerhalb DE/AT/CH: Rechtstexte der App (Land/Region) vorladen, Provinz-Angabe merken
+  const org = data?.org;
+  useEffect(() => {
+    rechtBetrieb(org);
+  }, [org]);
+  // Keine erfundene Pflicht: außerhalb DE/AT/CH neutrale Zeiten statt „Pflichtzeiten“ — im Rendern gesetzt (idempotent),
+  // damit die Seiten darunter (im selben Durchlauf danach gerendert) gleich den richtigen Wortlaut zeigen
+  zeitenFuerBetrieb(org?.land ?? null);
+  return null;
+}
+
+/** Land des Betriebs an die Kopfzeile melden (WinterdexArea → AppArea dexwareLinks); beim Abmelden wieder unbekannt. */
+const KOPF_LAND = 'wd-kopf-land';
+
+/** Zuletzt gemeldetes Land des Betriebs (nur für die Kopfzeile, solange der Betrieb lädt) */
+function gemerktesKopfLand(): string | null {
+  try {
+    const l = localStorage.getItem(KOPF_LAND);
+    return l && /^[A-Z]{2}$/.test(l) ? l : null;
+  } catch {
+    return null;
+  }
+}
+
+function KopfLand({ melden }: { melden: (land: string | null) => void }) {
+  const { data, loading } = useOrg();
+  const land = data?.org.land ?? null;
+  useEffect(() => {
+    // solange der Betrieb lädt, bleibt das gemerkte Land stehen
+    if (loading) return;
+    melden(land);
+    try {
+      if (land && /^[A-Z]{2}$/.test(land)) localStorage.setItem(KOPF_LAND, land);
+    } catch {
+      // ohne Speicher: nur ohne Merken
+    }
+  }, [land, loading, melden]);
+  useEffect(() => () => melden(null), [melden]);
+  return null;
+}
+
 function Shell() {
   const { app, client } = useAppAuth();
   // Nur für Dexware selbst (Konten aus app_admin): Rückmeldungen aus der App lesen und bedanken.
@@ -294,6 +363,7 @@ function Shell() {
   }, [client]);
   const { data } = useOrg();
   const { pathname } = useLocation();
+  const angebote = dexwareAngeboteSichtbar(data?.org.land ?? null);
   // Absolute Pfade: Die Shell rendert in einer pathless Layout-Route unter einer
   // Splat-Route — relative NavLinks würden sich dort an die aktuelle URL anhängen.
   const base = `/app/${app.id}`;
@@ -302,44 +372,46 @@ function Shell() {
     <div className="app-shell">
       <nav className="app-nav">
         <NavLink to={base} end>
-          <LayoutDashboard className="i" aria-hidden /> Übersicht
+          <LayoutDashboard className="i" aria-hidden />{$t('wd.WinterdexArea.uebersicht')}
         </NavLink>
-        <NavLink to={`${base}/objekte`}><Building2 className="i" aria-hidden /> Objekte</NavLink>
-        <NavLink to={`${base}/einsaetze`}><Snowflake className="i" aria-hidden /> Einsätze</NavLink>
-        <NavLink to={`${base}/strecken`}><RouteIcon className="i" aria-hidden /> Fahrten</NavLink>
-        <NavLink to={`${base}/team`}><Users className="i" aria-hidden /> Team</NavLink>
-        <NavLink to={`${base}/bericht`}><FileDown className="i" aria-hidden /> Nachweis-PDF</NavLink>
+        <NavLink to={`${base}/objekte`}><Building2 className="i" aria-hidden />{$t('wd.WinterdexArea.objekte')}</NavLink>
+        <NavLink to={`${base}/einsaetze`}><Snowflake className="i" aria-hidden />{$t('wd.WinterdexArea.einsaetze')}</NavLink>
+        <NavLink to={`${base}/strecken`}><RouteIcon className="i" aria-hidden />{$t('wd.WinterdexArea.fahrten')}</NavLink>
+        <NavLink to={`${base}/team`}><Users className="i" aria-hidden />{$t('wd.WinterdexArea.team')}</NavLink>
+        <NavLink to={`${base}/bericht`}><FileDown className="i" aria-hidden />{$t('wd.WinterdexArea.nachweisPdf')}</NavLink>
         {(data?.role === 'owner' || data?.role === 'admin') && (
-          <NavLink to={`${base}/kunden-links`}><Link2 className="i" aria-hidden /> Kunden-Links</NavLink>
+          <NavLink to={`${base}/kunden-links`}><Link2 className="i" aria-hidden />{$t('wd.WinterdexArea.kundenLinks')}</NavLink>
         )}
         {(data?.role === 'owner' || data?.role === 'admin') && (
-          <NavLink to={`${base}/schadenfall-akte`}><FileSearch className="i" aria-hidden /> Schadenfall-Akte</NavLink>
+          <NavLink to={`${base}/schadenfall-akte`}><FileSearch className="i" aria-hidden />{$t('wd.WinterdexArea.schadenfallAkte')}</NavLink>
         )}
-        <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
-        {(dank.data === true || pathname.startsWith(`${base}/dankeschoen`)) && (
-          <NavLink to={`${base}/dankeschoen`}><Gift className="i" aria-hidden /> Dein Dankeschön</NavLink>
+        <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden />{$t('wd.WinterdexArea.abo')}</NavLink>
+        {/* Dankeschön (Gutschein für eine andere Dexware-App) und „Nach dem Winter“ (ObjektDex) nur für Betriebe in DE/AT/CH/LI
+            in deutscher Oberfläche (wetterFaehig.ts wie die App) */}
+        {angebote && (dank.data === true || pathname.startsWith(`${base}/dankeschoen`)) && (
+          <NavLink to={`${base}/dankeschoen`}><Gift className="i" aria-hidden />{$t('wd.WinterdexArea.deinDankeschoen')}</NavLink>
         )}
-        {OBJEKTDEX_OEFFENTLICH && (
-          <NavLink to={`${base}/nach-dem-winter`}><Sprout className="i" aria-hidden /> Nach dem Winter</NavLink>
+        {OBJEKTDEX_OEFFENTLICH && angebote && (
+          <NavLink to={`${base}/nach-dem-winter`}><Sprout className="i" aria-hidden />{$t('wd.WinterdexArea.nachDemWinter')}</NavLink>
         )}
         {/* Hilfe: die Einführung als PDF (alle Funktionen mit Bildern), öffnet sich in einem neuen Tab */}
-        <a href={EINFUEHRUNG_URL} target="_blank" rel="noopener noreferrer" title="WinterDex-Einführung als PDF (öffnet in einem neuen Tab)">
-          <BookOpen className="i" aria-hidden /> Einführung (PDF)
+        <a href={EINFUEHRUNG_URL} target="_blank" rel="noopener noreferrer" title={$t('wd.WinterdexArea.winterdexEinfuehrungAlsPdf')}>
+          <BookOpen className="i" aria-hidden />{$t('wd.WinterdexArea.einfuehrungPdf')}
         </a>
         {/* Anleitung für Fahrer (Du-Form, zum Ausdrucken fürs Fahrzeug), ebenfalls als PDF in einem neuen Tab */}
-        <a href={FAHRER_URL} target="_blank" rel="noopener noreferrer" title="Anleitung für Fahrer als PDF – zum Ausdrucken fürs Fahrzeug (öffnet in einem neuen Tab)">
-          <Car className="i" aria-hidden /> Anleitung für Fahrer (PDF)
+        <a href={FAHRER_URL} target="_blank" rel="noopener noreferrer" title={$t('wd.WinterdexArea.anleitungFuerFahrerAls')}>
+          <Car className="i" aria-hidden />{$t('wd.WinterdexArea.anleitungFuerFahrerPdf')}
         </a>
-        <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden /> Fehler melden</NavLink>
+        <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden />{$t('wd.WinterdexArea.fehlerMelden')}</NavLink>
         {admin.data === true && (
-          <NavLink to={`${base}/rueckmeldungen`}><MessageSquare className="i" aria-hidden /> Rückmeldungen</NavLink>
+          <NavLink to={`${base}/rueckmeldungen`}><MessageSquare className="i" aria-hidden />{$t('wd.WinterdexArea.rueckmeldungen')}</NavLink>
         )}
         <div className="nav-footer">
           {data && (
             <>
               <b>{data.org.name}</b>
               <br />
-              Rolle: {roleLabel(data.role)}
+              {$tj('wd.WinterdexArea.rolle', { roleLabel: roleLabel(data.role) })}
             </>
           )}
         </div>

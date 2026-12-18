@@ -10,6 +10,7 @@
 //   • im Browser gekauft → Anzeige mit Stufe, „im Browser gekauft“, verwalten bei Paddle
 //
 //   Aufruf:  node tests/einzel-kasse.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
@@ -401,7 +402,8 @@ check('Prüf-Paket-Kaufweg prüft Einzel-Käufe der Prüf-Apps im Projekt winter
   check('Laufzettel/Wechselzeit: öffentlicher RevenueCat-Schlüssel der App eingetragen (sonst wäre ein Play-Abo nicht prüfbar → nie Kasse)',
     /^goog_/.test(R.getApp('pinndex')?.revenueCat ?? '') && /^goog_/.test(R.getApp('wechselzeit')?.revenueCat ?? ''));
 }
-check('Kein Laufzeit-Import außer registry/paddleKasse in lib/einzelKasse.ts', (lies('src/lib/einzelKasse.ts').match(/^import (?!type)[^\n]*$/gm) ?? []).every((z) => /registry'|paddleKasse'/.test(z)));
+// dexwareRecht (Update 2, U8): Adressen der Rechtstexte in der Sprache der Seite — reine Funktionen, kein Netz
+check('Kein Laufzeit-Import außer registry/paddleKasse/dexwareRecht in lib/einzelKasse.ts', (lies('src/lib/einzelKasse.ts').match(/^import (?!type)[^\n]*$/gm) ?? []).every((z) => /registry'|paddleKasse'|dexwareRecht'/.test(z)));
 
 // ============================================================================ [10] Abgleich Server (optional)
 teil('10 Abgleich mit dem Suite-Server (optional, Arbeitskopie dexware-suite)');
@@ -444,7 +446,7 @@ teil('11 Verträge hier kündigen: Link nur mit Kündigungsseite und live verkau
       /const kuendigen = kuendigenUrl\(app\);/.test(q) && /<Outlet \/>\s*\{kuendigen && <LegalLinks base=\{app\.landingUrl\} kuendigen=\{kuendigen\} \/>\}\s*<\/main>/.test(q));
   }
   check('Anmeldeseite: LegalLinks mit kuendigenUrl(app) (ohne Anmeldung erreichbar)',
-    /<LegalLinks base=\{app\.privatApp \? app\.landingUrl : undefined\} kuendigen=\{kuendigenUrl\(app\)\} \/>/.test(lies('src/auth/LoginScreen.tsx')));
+    /<LegalLinks base=\{app\.privatApp \? app\.landingUrl : undefined\} kuendigen=\{kuendigenUrl\(app\)\} seiten=\{fussRecht\(app\.landingUrl\)\} \/>/.test(lies('src/auth/LoginScreen.tsx')));
   check('Abo-Seite: „Verträge hier kündigen“ in der Karte zum Kauf im Browser',
     /\{kuendigenUrl\(app\) && \(\s*<>\s*<a href=\{kuendigenUrl\(app\)\} target="_blank" rel="noreferrer">\s*Verträge hier kündigen\s*<\/a>/.test(abo));
 }

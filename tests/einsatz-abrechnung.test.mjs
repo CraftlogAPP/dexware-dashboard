@@ -19,6 +19,7 @@
 //   [10] Blatt „Je Mitarbeiter“: Einsätze, Objekte, Stunden, Hand/Gerät/Fahrzeug/ohne, ohne Namen, Stornos nicht
 //
 //   Aufruf:  node tests/einsatz-abrechnung.test.mjs       (Node ab 22.18, liest die .ts-Dateien direkt)
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';

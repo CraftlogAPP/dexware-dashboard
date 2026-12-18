@@ -15,7 +15,9 @@ import {
 import { fileToPhoto } from '../einsatz/photo';
 import type { FormValues } from '../einsatz/store';
 import { useStreumittelAus } from '../einsatz/useStreumittel';
-import { streumittelZurAuswahl } from '../streumittel';
+import { streumittelName, streumittelZurAuswahl } from '../streumittel';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/wd-aussendienst.ts';
 
 export function Felder({
   form,
@@ -24,7 +26,7 @@ export function Felder({
   onPhotos,
   onBusy,
   performerRef,
-  notePlaceholder = 'z. B. Höhe Schule nur einspurig geräumt',
+  notePlaceholder = $t('wd.aussendienst.Felder.zBHoeheSchule'),
 }: {
   form: FormValues;
   photos: string[];
@@ -52,7 +54,7 @@ export function Felder({
         const uri = await fileToPhoto(f);
         onPhotos((prev) => [...prev, uri]);
       } catch {
-        setError('Ein Foto konnte nicht verarbeitet werden. Bitte noch einmal aufnehmen.');
+        setError($t('wd.aussendienst.Felder.einFotoKonnteNicht'));
       } finally {
         setBusy((n) => n - 1);
       }
@@ -65,8 +67,8 @@ export function Felder({
 
   return (
     <>
-      <h2 className="ez-section">Maßnahme</h2>
-      <div className="ez-chips" role="group" aria-label="Maßnahme">
+      <h2 className="ez-section">{$t('wd.aussendienst.Felder.massnahme')}</h2>
+      <div className="ez-chips" role="group" aria-label={$t('wd.aussendienst.Felder.massnahme')}>
         {ACTIONS.map((a) => (
           <button key={a} type="button" className={`ez-chip${form.action === a ? ' on' : ''}`} aria-pressed={form.action === a} onClick={() => set({ action: a })}>
             {ACTION_LABELS[a]}
@@ -76,8 +78,8 @@ export function Felder({
 
       {needsGrit(form.action) && (
         <>
-          <h2 className="ez-section">Streumittel</h2>
-          <div className="ez-chips" role="group" aria-label="Streumittel">
+          <h2 className="ez-section">{$t('wd.aussendienst.Felder.streumittel')}</h2>
+          <div className="ez-chips" role="group" aria-label={$t('wd.aussendienst.Felder.streumittel')}>
             {streumittelZurAuswahl(streumittelAus, form.gritMaterial).map((m) => (
               <button
                 key={m}
@@ -86,25 +88,25 @@ export function Felder({
                 aria-pressed={form.gritMaterial === m}
                 onClick={() => set({ gritMaterial: m, gritUnit: form.unitTouched ? form.gritUnit : defaultUnitFor(m) })}
               >
-                {m}
+                {streumittelName(m)}
               </button>
             ))}
           </div>
           <div className="ez-amount">
             <label className="field">
-              Menge (optional)
+              {$t('wd.aussendienst.Felder.mengeOptional')}
               <input
                 inputMode="decimal"
                 autoComplete="off"
                 maxLength={8}
                 value={form.gritAmount}
-                placeholder="z. B. 120"
-                aria-label={`Streumenge in ${UNIT_LABEL[form.gritUnit]}`}
+                placeholder={$t('wd.aussendienst.Felder.zBMenge')}
+                aria-label={$t('wd.aussendienst.Felder.streumengeIn', { w: UNIT_LABEL[form.gritUnit] })}
                 onChange={(e) => set({ gritAmount: cleanAmount(e.target.value) })}
                 onBlur={() => set({ gritAmount: finishAmount(form.gritAmount) })}
               />
             </label>
-            <div className="ez-chips ez-units" role="group" aria-label="Einheit">
+            <div className="ez-chips ez-units" role="group" aria-label={$t('wd.aussendienst.Felder.einheit')}>
               {GRIT_UNITS.map((u) => (
                 <button key={u} type="button" className={`ez-chip${form.gritUnit === u ? ' on' : ''}`} aria-pressed={form.gritUnit === u} onClick={() => set({ gritUnit: u, unitTouched: true })}>
                   {UNIT_LABEL[u]}
@@ -115,42 +117,42 @@ export function Felder({
         </>
       )}
 
-      <h2 className="ez-section">Beweisfotos</h2>
+      <h2 className="ez-section">{$t('wd.aussendienst.Felder.beweisfotos')}</h2>
       <div className="ez-photos">
         {photos.map((uri, i) => (
           <div className="ez-photo" key={uri.slice(-32) + i}>
-            <img src={uri} alt={`Beweisfoto ${i + 1}`} />
-            <button type="button" aria-label={`Beweisfoto ${i + 1} entfernen`} onClick={() => onPhotos((prev) => prev.filter((_, j) => j !== i))}>
+            <img src={uri} alt={$t('wd.aussendienst.Felder.beweisfoto', { w: i + 1 })} />
+            <button type="button" aria-label={$t('wd.aussendienst.Felder.beweisfotoEntfernen', { w: i + 1 })} onClick={() => onPhotos((prev) => prev.filter((_, j) => j !== i))}>
               <X className="i" aria-hidden />
             </button>
           </div>
         ))}
         {busy > 0 && (
-          <div className="ez-photo busy" aria-label="Foto wird verarbeitet">
+          <div className="ez-photo busy" aria-label={$t('wd.aussendienst.Felder.fotoWirdVerarbeitet')}>
             <span className="spinner" />
           </div>
         )}
         <label className="ez-photo-add">
           <Camera className="i" aria-hidden />
-          <span>Foto</span>
-          <input type="file" accept="image/*" multiple onChange={(e) => void onFiles(e)} aria-label="Beweisfoto hinzufügen" />
+          <span>{$t('wd.aussendienst.Felder.foto')}</span>
+          <input type="file" accept="image/*" multiple onChange={(e) => void onFiles(e)} aria-label={$t('wd.aussendienst.Felder.beweisfotoHinzufuegen')} />
         </label>
       </div>
       {error && <div className="error-box">{error}</div>}
 
       <label className="field">
-        Dokumentiert von
+        {$t('wd.aussendienst.Felder.dokumentiertVon')}
         <input
           ref={performerRef}
           value={form.performerName}
           maxLength={80}
           autoComplete="name"
-          placeholder="Name fürs Protokoll"
+          placeholder={$t('wd.aussendienst.Felder.nameFuersProtokoll')}
           onChange={(e) => set({ performerName: e.target.value })}
         />
       </label>
       <label className="field">
-        Notiz (optional)
+        {$t('wd.aussendienst.Felder.notizOptional')}
         <textarea rows={3} value={form.notes} maxLength={2000} placeholder={notePlaceholder} onChange={(e) => set({ notes: e.target.value })} />
       </label>
     </>

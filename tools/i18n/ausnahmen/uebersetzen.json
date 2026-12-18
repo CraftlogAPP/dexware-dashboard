@@ -1,0 +1,277 @@
+{
+  "_zweck": "Texte, die die Erkennung nicht als Text sieht (ein einzelnes Wort mit Bindestrich, „x von y“), die aber in Nachweisen/Oberfläche stehen → trotzdem übersetzen. Templates mit {{x}} je Platzhalter. Geprüft 16.12.2026, ergänzt 17.12.2026 (Volltext: kleine Wörter in Templates, „x und y“).",
+  "dateien": {
+    "src/winterdex/routeReport.ts": {
+      "uebersetzen": [
+        "Strecken-Nachweis"
+      ],
+      "_warum": "Überschrift und Titel des Fahrt-Nachweises (neben „Straßen-Tour – Nachweis“)"
+    },
+    "src/winterdex/report.ts": {
+      "uebersetzen": [
+        "{{x}} von {{x}}"
+      ],
+      "_warum": "Kachel „0 von 2 vor Ort per GPS bestätigt“ (Auf einen Blick, andere Sprachen)"
+    },
+    "src/components/ErsteSchritte.tsx": {
+      "uebersetzen": [
+        "{{x}} anlegen",
+        "{{x}} angelegt"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch (Schritt „Bestand anlegen“)"
+    },
+    "src/lib/aboAnzeige.ts": {
+      "uebersetzen": [
+        "{{x}} {{x}} (Außenanlagen-Paket)"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch (Abo-Name)"
+    },
+    "src/lib/pruefpaket.ts": {
+      "uebersetzen": [
+        "{{x}} und {{x}}"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch (Aufzählung „A, B und C“)"
+    },
+    "src/winterdex/aussendienst/StreckeFahren.tsx": {
+      "uebersetzen": [
+        "{{x}} gefahren.",
+        "{{x}} entfernen",
+        "{{x}} aufgezeichnet.{{x}}"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch"
+    },
+    "src/winterdex/EinsatzSteuerung.tsx": {
+      "uebersetzen": [
+        "von {{x}}"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch („von Name“)"
+    },
+    "src/winterdex/einsatzDaten.ts": {
+      "uebersetzen": [
+        "{{x}} gesendet"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch"
+    },
+    "src/winterdex/fahrtZeit.ts": {
+      "uebersetzen": [
+        "{{x}} gefahren"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch"
+    },
+    "src/winterdex/GratisHinweise.tsx": {
+      "uebersetzen": [
+        "zuletzt {{x}}"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch"
+    },
+    "src/winterdex/gratisLage.ts": {
+      "uebersetzen": [
+        "{{x}} und {{x}}"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch"
+    },
+    "src/winterdex/heuteNachtDaten.ts": {
+      "uebersetzen": [
+        "tiefste {{x}}",
+        "bis {{x}}",
+        "ab {{x}}",
+        " bis {{x}} {{x}}",
+        "Vorhersage, {{x}}",
+        "{{x}} gestreut",
+        "{{x}} geräumt",
+        {
+          "text": "keine",
+          "in": [
+            "STUFE_WORT_ANZEIGE"
+          ]
+        },
+        {
+          "text": "möglich",
+          "in": [
+            "STUFE_WORT_ANZEIGE"
+          ]
+        },
+        {
+          "text": "wahrscheinlich",
+          "in": [
+            "STUFE_WORT_ANZEIGE"
+          ]
+        },
+        {
+          "text": "stark",
+          "in": [
+            "STUFE_WORT_ANZEIGE"
+          ]
+        },
+        {
+          "text": "unbekannt",
+          "in": [
+            "LEGENDE_STUFEN"
+          ]
+        },
+        {
+          "text": "{{x}} / Eisregen",
+          "in": [
+            "LEGENDE_STUFEN"
+          ]
+        }
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch; Stufen-Wörter nur in STUFE_WORT_ANZEIGE/LEGENDE_STUFEN (STUFE_WORT_KURZ bleibt wie in der App)"
+    },
+    "src/winterdex/keinEinsatz.ts": {
+      "uebersetzen": [
+        "von {{x}}",
+        "{{x}} und {{x}}"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch"
+    },
+    "src/winterdex/pages/Dankeschoen.tsx": {
+      "uebersetzen": [
+        "{{x}} wählen"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch"
+    },
+    "src/winterdex/pages/PropertyDetail.tsx": {
+      "uebersetzen": [
+        "neueste {{x}}"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch"
+    },
+    "src/winterdex/pages/PropertyImport.tsx": {
+      "uebersetzen": [
+        "{{x}} anlegen",
+        "täglich {{x}}"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch"
+    },
+    "src/winterdex/StreumittelKarte.tsx": {
+      "uebersetzen": [
+        "{{x}} ausblenden"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch"
+    },
+    "src/winterdex/streumittel.ts": {
+      "uebersetzen": [
+        "{{x}} und {{x}}"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch"
+    },
+    "src/winterdex/AuftraggeberBerichtTeil.tsx": {
+      "uebersetzen": [
+        "{{x}} bekommt"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch"
+    },
+    "src/winterdex/dialogs.tsx": {
+      "uebersetzen": [
+        "{{x}} bearbeiten"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch"
+    },
+    "src/winterdex/morgenDaten.ts": {
+      "uebersetzen": [
+        "{{x}} {{x}} offen"
+      ],
+      "_warum": "Volltext 17.12.: Anzeige-Text mit kleinem Wort neben Platzhaltern — stand in allen Sprachen deutsch"
+    },
+    "src/winterdex/types.ts": {
+      "uebersetzen": [
+        "Reif/Glätte"
+      ],
+      "_warum": "Volltext 17.12.: Zustand „Reif/Glätte“ (Schrägstrich — Erkennung sah kein Wort)"
+    },
+    "src/winterdex/wetterBeleg.ts": {
+      "uebersetzen": [
+        "15-Min.-Analyse"
+      ],
+      "_warum": "Stand master 16.12. (DWD-Radar): die Art des Bands steht als eigener Wert im Platzhalter — „15-Min.-Analyse“ stand sonst in allen Sprachen deutsch („DWD-Radar“ bleibt wie die Herkunft in der Akte)"
+    },
+    "src/winterdex/schadenfallAkte.ts": {
+      "uebersetzen": [
+        "ca. {{x}}"
+      ],
+      "_warum": "Stand master 16.12. (DWD-Radar-Phasen): gerundete Uhrzeit mit „ca.“ vor dem Platzhalter — stand sonst in allen Sprachen deutsch"
+    },
+    "src/winterdex/exportLists.ts": {
+      "uebersetzen": [
+        {
+          "text": "Info",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Einsätze",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Je Objekt",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Je Mitarbeiter",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Streumittel",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Storniert",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Fahrten",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Je Strecke",
+          "in": [
+            "BLATT"
+          ]
+        },
+        {
+          "text": "Objekte",
+          "in": [
+            "BLATT"
+          ]
+        }
+      ],
+      "_warum": "Punkt 4 (17.12.): Excel-Blattnamen (Tabelle BLATT) in der Sprache der Liste — der Info-Text nennt Blätter beim Namen"
+    },
+    "src/winterdex/rueckblickDaten.ts": {
+      "uebersetzen": [
+        "1.–{{x}}.",
+        "{{x}} · {{x}} %",
+        "gefahren",
+        "{{x}} gestreut",
+        "meist {{x}}"
+      ],
+      "_warum": "Punkt 4 (17.12.): Monatsrückblick-Bild — Achse „1.–30.“ und „Geräumt · 62 %“ haben keine Wörter, schreiben sich aber je Sprache anders (App: rueckblick.bild.tageSpanne/massnahme); „gefahren“ (ein Wort unter der km-Zahl) „{{x}} gestreut“ und „meist {{x}}“ erkennt die Suche sonst nicht"
+    },
+    "src/winterdex/kartenBild.ts": {
+      "uebersetzen": [
+        "© OpenStreetMap-Mitwirkende"
+      ],
+      "_warum": "Punkt 4 (17.12.): Quellenangabe der Karte (ODbL) steht im Nachweis für Dritte — in der Berichtssprache wie in der App (pdf.karte.osmQuelle / strassen.verlauf.osm: „© OpenStreetMap contributors“)"
+    },
+    "src/winterdex/strassen.ts": {
+      "uebersetzen": [
+        "© OpenStreetMap-Mitwirkende"
+      ],
+      "_warum": "Punkt 4 (17.12.): Quellenangabe der Karte (ODbL) steht im Nachweis für Dritte — in der Berichtssprache wie in der App (pdf.karte.osmQuelle / strassen.verlauf.osm: „© OpenStreetMap contributors“)"
+    }
+  }
+}

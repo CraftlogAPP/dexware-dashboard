@@ -4,6 +4,8 @@
 //
 // Bewusst ohne Laufzeit-Imports: Node-Tests laden die Datei direkt (tests/gratis-ablauf.test.mjs).
 
+import { $gebiet } from '../i18n/index.ts';
+
 export interface MitTour {
   name: string;
   tour_pos?: number | null;
@@ -20,7 +22,7 @@ export function nachTour(a: MitTour, b: MitTour): number {
     if (pb === null) return -1;
     return pa - pb;
   }
-  return a.name.localeCompare(b.name, 'de');
+  return a.name.localeCompare(b.name, $gebiet('de'));
 }
 
 /** Aktive zuerst, darin nach Tour — für Objektlisten mit pausierten Objekten. */

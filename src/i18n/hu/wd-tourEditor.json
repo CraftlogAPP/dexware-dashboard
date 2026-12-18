@@ -1,0 +1,11 @@
+{
+ "wd.tourEditor.strassenNetz.antwortUnbrauchbar": "Használhatatlan válasz",
+ "wd.tourEditor.strassenNetz.strassennetzNichtErreichbar": "Az úthálózat nem érhető el",
+ "wd.tourEditor.tourBau.strasse": "{{w}}. utca",
+ "wd.tourEditor.tourBau.bitteGibDerStrassen": "Adj nevet az utcakörnek.",
+ "wd.tourEditor.tourBau.zeichneMindestensEineStrasse": "Rajzolj legalább egy utcát a térképen.",
+ "wd.tourEditor.tourBau.hoechstensStrassenJeTour": "Körönként legfeljebb {{TOUR_MAX_ABSCHNITTE}} utca.",
+ "wd.tourEditor.tourBau.strasseIstKuerzerAls": "{{w}}. utca rövidebb, mint {{STRASSE_MIN_M}} m – távolítsd el, vagy rajzold újra.",
+ "wd.tourEditor.tourBau.dieTourIstZu": "A kör túl hosszú egy vonalhoz. Oszd fel két utcakörre.",
+ "wd.tourEditor.tourBau.dieStrassenPassenNicht": "Az utcák nem illenek a vonalhoz. Töltsd újra az oldalt, és próbáld újra."
+}
