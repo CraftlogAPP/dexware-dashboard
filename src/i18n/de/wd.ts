@@ -833,6 +833,7 @@ registrieren({
   'wd.heuteNachtDaten.frostMoeglich': 'Frost möglich',
   'wd.heuteNachtDaten.frostMoeglichOrt': 'Frost möglich an mindestens einem Ort',
   'wd.heuteNachtDaten.frostMoeglichAbOrt': 'Frost möglich an mindestens einem Ort ab ca. {{zeit}}',
+  'wd.heuteNachtDaten.hoeheWettermodell': 'Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.',
   'wd.heuteNachtDaten.datenbasisDwd': 'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)',
   'wd.heuteNachtDaten.vorhersage': 'Vorhersage, {{stand}}',
   'wd.heuteNachtDaten.ohneGewaehr': 'ohne Gewähr',

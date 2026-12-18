@@ -798,6 +798,7 @@
  "wd.heuteNachtDaten.frostMoeglich": "Possibile gelo",
  "wd.heuteNachtDaten.frostMoeglichOrt": "Possibile gelo in almeno un luogo",
  "wd.heuteNachtDaten.frostMoeglichAbOrt": "Possibile gelo in almeno un luogo dalle {{zeit}} circa",
+ "wd.heuteNachtDaten.hoeheWettermodell": "I valori valgono per l’altitudine del modello meteo. Se il tuo immobile si trova molto più in alto, lì può fare più freddo.",
  "wd.heuteNachtDaten.datenbasisDwd": "Base dati: Deutscher Wetterdienst, elaborazioni proprie (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Previsione · {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "senza garanzia",

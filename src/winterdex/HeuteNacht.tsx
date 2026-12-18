@@ -62,6 +62,7 @@ import {
   frost,
   frostZeile,
   fussZeile,
+  hoehenHinweis,
   gradText,
   hnSichtbar,
   hnTitelText,
@@ -1096,6 +1097,7 @@ export function HeuteNachtKarte({
       <p className="hn-fuss">
         {fussZeile(d, jetzt, tz)}
         {hinweisAmtlich && auf ? ` · ${hinweisAmtlich}` : ''}
+        {hoehenHinweis(d) && auf ? `. ${hoehenHinweis(d)}` : ''}
       </p>
     </section>
   );

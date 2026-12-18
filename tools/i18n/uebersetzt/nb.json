@@ -10188,6 +10188,10 @@
   "de": "Frost möglich an mindestens einem Ort ab ca. {{zeit}}",
   "t": "Mulig frost minst ett sted fra ca. {{zeit}}"
  },
+ "wd.heuteNachtDaten.hoeheWettermodell": {
+  "de": "Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.",
+  "t": "Verdiene gjelder for værmodellens høyde over havet. Ligger eiendommen din betydelig høyere, kan det være kaldere der."
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Datagrunnlag: Deutscher Wetterdienst, egne beregninger (CC BY 4.0)"

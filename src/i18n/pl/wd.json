@@ -838,6 +838,7 @@
  "wd.heuteNachtDaten.frostMoeglich": "Możliwy mróz",
  "wd.heuteNachtDaten.frostMoeglichOrt": "Możliwy mróz w co najmniej jednym miejscu",
  "wd.heuteNachtDaten.frostMoeglichAbOrt": "Możliwy mróz w co najmniej jednym miejscu od ok. {{zeit}}",
+ "wd.heuteNachtDaten.hoeheWettermodell": "Wartości dotyczą wysokości przyjętej w modelu pogodowym. Jeśli twój obiekt leży znacznie wyżej, może tam być zimniej.",
  "wd.heuteNachtDaten.datenbasisDwd": "Podstawa danych: Deutscher Wetterdienst, obliczenia własne (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Prognoza · {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "bez gwarancji",

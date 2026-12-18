@@ -520,6 +520,19 @@ console.log('\n[Quellen] Wetter im Ausland: Quellen als Liste vom Server, ohne W
     check('… Deutsch „Vorhersagen und einzelne Messungen“; DE/AT/CH unverändert', /Das sind Vorhersagen und einzelne Messungen, keine amtlichen Warnungen für dein Land\.$/.test(WG.quellenZeileFuer('FI', true)) && ['DE', 'AT', 'CH', null].every((l) => WG.quellenZeileFuer(l, true) === WG.quellenZeileFuer(l)));
   }
 
+  // Höhe des Wettermodells (hoehe_modell): jeder Betrieb mit einem Ort außerhalb DE/AT/CH, egal wo er sitzt (wie App)
+  {
+    const SATZ = 'Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.';
+    const K3 = (x, land) => HN.fuerLand(HN.heuteNachtLesen(roh(x)), land);
+    check('Höhen-Satz: auch für Betriebe in DE/AT/CH mit Ort außerhalb, sonst nie', ['AT', 'DE', 'CH', null, 'IT', 'FI'].every((l) => HN.hoehenHinweis(K3({ hoehe_modell: true }, l)) === SATZ && HN.hoehenHinweis(K3({}, l)) === null && HN.fussZeile(K3({ hoehe_modell: true }, l), jetzt, tz) === HN.fussZeile(K3({}, l), jetzt, tz)));
+    check('… nur bei true; ohne Feld kein neuer Schlüssel; ohne einen einzigen Wert kein Satz', [undefined, false, null, 1, 'true'].every((v) => !('hoehe_modell' in HN.heuteNachtLesen(roh({ hoehe_modell: v })))) && HN.hoehenHinweis({ hoehe_modell: true, ohne_werte: true }) === null);
+    const sp = [];
+    for (const s of ['en', 'bg', 'cs', 'da', 'fi', 'fr', 'hu', 'it', 'nb', 'nl', 'pl', 'ro', 'sv']) { ui(s); const x = HN.hoehenHinweis({ hoehe_modell: true }); if (!x || /wd\.|Höhe des/.test(x)) sp.push(s); }
+    ui('de');
+    check('… 13 Sprachen vollständig', sp.length === 0, sp);
+    check('… Karte: hinter der Quelle und nur aufgeklappt', /\{hoehenHinweis\(d\) && auf \? `\. \$\{hoehenHinweis\(d\)\}` : ''\}\s*<\/p>/.test(hnq));
+  }
+
   // Frost-Hinweis (ausland.frost): ab +1 °C nur „möglich“, ohne Temperatur, nicht neben Glätte; DE/AT/CH nie (wie App)
   {
     const ab = '2026-12-18T20:00:00Z';

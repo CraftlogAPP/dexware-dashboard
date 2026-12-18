@@ -4287,6 +4287,40 @@
           "  const mehrere = d.gebiet.zellen > 1;\n  if (ab > jetzt) return mehrere ? `Frost möglich an mindestens einem Ort ab ca. ${zeit}` : `Frost möglich ab ca. ${zeit}`;\n  return mehrere ? 'Frost möglich an mindestens einem Ort' : 'Frost möglich';\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/heuteNachtDaten.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Satz zur Höhe des Wettermodells — nur, wenn der Server einen Ort außerhalb DE/AT/CH meldet (hoehe_modell)",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "  /** Wetter im Ausland (optional, nur Europa): `ausland.frost`",
+          "  /**\n   * Mindestens ein Ort ist mit der Höhe des Wettermodells gerechnet (Orte außerhalb DE/AT/CH, 18.12.2026) — unabhängig davon, wo\n   * der Betrieb sitzt. Fehlt bei Betrieben nur mit Orten in DE/AT/CH. Nur für den Satz am Quellen-Hinweis (hoehenHinweis).\n   */\n  hoehe_modell?: true;\n  /** Wetter im Ausland (optional, nur Europa): `ausland.frost`"
+        ],
+        [
+          "    ...(frost ? { ausland_frost: frost } : null),\n",
+          "    ...(frost ? { ausland_frost: frost } : null),\n    ...(x.hoehe_modell === true ? { hoehe_modell: true as const } : null),\n"
+        ],
+        [
+          "/** Quellen unter den Mitteilungen im Ausland:",
+          "/**\n * Satz zur Höhe hinter der Fußzeile (nur aufgeklappt, wie App hoehenHinweis): für jeden Betrieb mit einem Ort außerhalb\n * DE/AT/CH, auch wenn er selbst in DE/AT/CH sitzt. null = kein solcher Ort oder gerade keine Werte.\n */\nexport const hoehenHinweis = (d: Pick<HeuteNacht, 'hoehe_modell' | 'ohne_werte'>): string | null =>\n  d.hoehe_modell && !d.ohne_werte ? 'Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.' : null;\n\n/** Quellen unter den Mitteilungen im Ausland:"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/HeuteNacht.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Satz zur Höhe des Wettermodells hinter der Quelle, nur aufgeklappt und nur mit Orten außerhalb DE/AT/CH (hoehenHinweis)",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "  fussZeile,\n",
+          "  fussZeile,\n  hoehenHinweis,\n"
+        ],
+        [
+          "        {hinweisAmtlich && auf ? ` · ${hinweisAmtlich}` : ''}\n",
+          "        {hinweisAmtlich && auf ? ` · ${hinweisAmtlich}` : ''}\n        {hoehenHinweis(d) && auf ? `. ${hoehenHinweis(d)}` : ''}\n"
+        ]
+      ]
     }
   ]
 }

@@ -110,6 +110,11 @@ export interface HeuteNacht {
   ausland_nennungen?: string[];
   /** Wetter im Ausland (optional): Quellen nur der Mitteilungen (`ausland.nennungen_guide`, z. B. Flughafen-Messungen) — nicht auf der Karte */
   ausland_nennungen_guide?: string[];
+  /**
+   * Mindestens ein Ort ist mit der Höhe des Wettermodells gerechnet (Orte außerhalb DE/AT/CH, 18.12.2026) — unabhängig davon, wo
+   * der Betrieb sitzt. Fehlt bei Betrieben nur mit Orten in DE/AT/CH. Nur für den Satz am Quellen-Hinweis (hoehenHinweis).
+   */
+  hoehe_modell?: true;
   /** Wetter im Ausland (optional, nur Europa): `ausland.frost` — erste Stunde der nächsten 12 mit höchstens +1 °C, tiefste Temperatur */
   ausland_frost?: { ab: string; t: number };
   /** nur fuerLand: derselbe Wert für die Zeile „Frost möglich“ (frostZeile) */
@@ -179,6 +184,7 @@ export function heuteNachtLesen(x: unknown): HeuteNacht | null {
     ...(weitere.length ? { ausland_nennungen: weitere } : null),
     ...(guide.length ? { ausland_nennungen_guide: guide } : null),
     ...(frost ? { ausland_frost: frost } : null),
+    ...(x.hoehe_modell === true ? { hoehe_modell: true as const } : null),
     gebiet: {
       name: text(g.name),
       zellen: zahl(g.zellen) ?? 0,
@@ -1338,6 +1344,13 @@ export function aktuelleEreignisse(liste: HnEreignis[] | null, jetzt: number): {
   const zeigen = liste.filter((e) => ereignisAktuell(e, jetzt));
   return { zeigen, ausgeblendet: liste.length - zeigen.length };
 }
+
+/**
+ * Satz zur Höhe hinter der Fußzeile (nur aufgeklappt, wie App hoehenHinweis): für jeden Betrieb mit einem Ort außerhalb
+ * DE/AT/CH, auch wenn er selbst in DE/AT/CH sitzt. null = kein solcher Ort oder gerade keine Werte.
+ */
+export const hoehenHinweis = (d: Pick<HeuteNacht, 'hoehe_modell' | 'ohne_werte'>): string | null =>
+  d.hoehe_modell && !d.ohne_werte ? $t('wd.heuteNachtDaten.hoeheWettermodell') : null;
 
 /** Quellen unter den Mitteilungen im Ausland: die der Kartenwerte (nennungen) und die der Mitteilungen (nennungen_guide), ohne Doppelte */
 export function quellenDerMitteilungen(d: Pick<HeuteNacht, 'quellen' | 'ausland_nennungen' | 'ausland_nennungen_guide'>): string[] {

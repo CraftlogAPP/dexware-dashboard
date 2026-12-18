@@ -798,6 +798,7 @@
  "wd.heuteNachtDaten.frostMoeglich": "Freezing temperatures possible",
  "wd.heuteNachtDaten.frostMoeglichOrt": "Freezing temperatures possible in at least one location",
  "wd.heuteNachtDaten.frostMoeglichAbOrt": "Freezing temperatures possible in at least one location from about {{zeit}}",
+ "wd.heuteNachtDaten.hoeheWettermodell": "The values apply to the elevation used by the weather model. If your property is much higher up, it can be colder there.",
  "wd.heuteNachtDaten.datenbasisDwd": "Data basis: Deutscher Wetterdienst, own calculations (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Forecast, {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "no guarantee",

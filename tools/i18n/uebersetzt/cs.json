@@ -10575,6 +10575,10 @@
   "de": "Frost möglich an mindestens einem Ort ab ca. {{zeit}}",
   "t": "Možný mráz alespoň na jednom místě přibližně od {{zeit}}"
  },
+ "wd.heuteNachtDaten.hoeheWettermodell": {
+  "de": "Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.",
+  "t": "Hodnoty platí pro nadmořskou výšku v modelu počasí. Pokud váš objekt leží výrazně výš, může tam být chladněji."
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Datový podklad: Deutscher Wetterdienst, vlastní výpočty (CC BY 4.0)"

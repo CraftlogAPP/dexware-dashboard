@@ -10211,6 +10211,10 @@
   "de": "Frost möglich an mindestens einem Ort ab ca. {{zeit}}",
   "t": "Възможен мраз на поне едно място от около {{zeit}}"
  },
+ "wd.heuteNachtDaten.hoeheWettermodell": {
+  "de": "Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.",
+  "t": "Стойностите важат за надморската височина на метеорологичния модел. Ако вашият обект е значително по-високо, там може да е по-студено."
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Основа на данните: Deutscher Wetterdienst, собствени изчисления (CC BY 4.0)"

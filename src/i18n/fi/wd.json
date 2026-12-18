@@ -798,6 +798,7 @@
  "wd.heuteNachtDaten.frostMoeglich": "Pakkanen mahdollinen",
  "wd.heuteNachtDaten.frostMoeglichOrt": "Pakkanen mahdollinen ainakin yhdessä paikassa",
  "wd.heuteNachtDaten.frostMoeglichAbOrt": "Pakkanen mahdollinen ainakin yhdessä paikassa noin klo {{zeit}} alkaen",
+ "wd.heuteNachtDaten.hoeheWettermodell": "Arvot koskevat säämallin käyttämää korkeutta. Jos kohteesi on selvästi korkeammalla, siellä voi olla kylmempää.",
  "wd.heuteNachtDaten.datenbasisDwd": "Tietopohja: Deutscher Wetterdienst, omat laskelmat (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Ennuste, {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "ei takuuta",

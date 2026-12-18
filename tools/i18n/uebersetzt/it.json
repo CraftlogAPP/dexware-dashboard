@@ -10203,6 +10203,10 @@
   "de": "Frost möglich an mindestens einem Ort ab ca. {{zeit}}",
   "t": "Possibile gelo in almeno un luogo dalle {{zeit}} circa"
  },
+ "wd.heuteNachtDaten.hoeheWettermodell": {
+  "de": "Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.",
+  "t": "I valori valgono per l’altitudine del modello meteo. Se il tuo immobile si trova molto più in alto, lì può fare più freddo."
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Base dati: Deutscher Wetterdienst, elaborazioni proprie (CC BY 4.0)"

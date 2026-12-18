@@ -818,6 +818,7 @@
  "wd.heuteNachtDaten.frostMoeglich": "Gel possible",
  "wd.heuteNachtDaten.frostMoeglichOrt": "Gel possible en au moins un endroit",
  "wd.heuteNachtDaten.frostMoeglichAbOrt": "Gel possible en au moins un endroit dès {{zeit}} environ",
+ "wd.heuteNachtDaten.hoeheWettermodell": "Les valeurs correspondent à l’altitude du modèle météo. Si votre site se trouve nettement plus haut, il peut y faire plus froid.",
  "wd.heuteNachtDaten.datenbasisDwd": "Données sources : Deutscher Wetterdienst, calculs propres (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Prévision · {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "sans garantie",
