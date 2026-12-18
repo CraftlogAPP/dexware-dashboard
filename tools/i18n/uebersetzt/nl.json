@@ -10175,6 +10175,14 @@
   "de": "Frost möglich",
   "t": "Vorst mogelijk"
  },
+ "wd.heuteNachtDaten.frostMoeglichOrt": {
+  "de": "Frost möglich an mindestens einem Ort",
+  "t": "Vorst mogelijk op minstens één plaats"
+ },
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": {
+  "de": "Frost möglich an mindestens einem Ort ab ca. {{zeit}}",
+  "t": "Vorst mogelijk op minstens één plaats vanaf ca. {{zeit}}"
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Gegevensbasis: Deutscher Wetterdienst, eigen berekeningen (CC BY 4.0)"

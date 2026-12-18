@@ -10515,6 +10515,14 @@
   "de": "Frost möglich",
   "t": "Îngheț posibil"
  },
+ "wd.heuteNachtDaten.frostMoeglichOrt": {
+  "de": "Frost möglich an mindestens einem Ort",
+  "t": "Îngheț posibil în cel puțin un loc"
+ },
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": {
+  "de": "Frost möglich an mindestens einem Ort ab ca. {{zeit}}",
+  "t": "Îngheț posibil în cel puțin un loc de la aproximativ {{zeit}}"
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Baza de date: Deutscher Wetterdienst, calcule proprii (CC BY 4.0)"

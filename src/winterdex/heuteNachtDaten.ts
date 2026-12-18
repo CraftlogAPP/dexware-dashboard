@@ -633,15 +633,18 @@ export function gradText(t: number | null): string {
  * Frost-Hinweis der Karte außerhalb von DE/AT/CH (wie App frostZeile, 18.12.2026): der Server nennt schon Stunden ab +1 °C —
  * „Frost möglich ab ca. 21:00“. Immer nur „möglich“ und ohne Temperatur; keine Ampelfarbe, keine Mitteilung. Nicht doppelt:
  * null, sobald die Karte schon Glätte zeigt (Ampel ab gelb, Glätte-Art, Lage-Art, laufender Eisregen) oder ein Satz des Servers
- * den Frost nennt. Fehlt die Angabe des Servers, steht nichts da (das heißt NICHT „kein Frost“).
+ * den Frost nennt. Fehlt die Angabe des Servers, steht nichts da (das heißt NICHT „kein Frost“). Bei mehreren Wetter-Orten des
+ * Betriebs (gebiet.zellen) „an mindestens einem Ort“ — die Stunden der Karte können dort milder sein.
  */
-export function frostZeile(d: Pick<HeuteNacht, 'frost' | 'lage' | 'glaette' | 'lage_art' | 'ampel_gesamt' | 'ereignisse'>, jetzt: number, tz: string): string | null {
+export function frostZeile(d: Pick<HeuteNacht, 'frost' | 'lage' | 'glaette' | 'lage_art' | 'ampel_gesamt' | 'ereignisse' | 'gebiet'>, jetzt: number, tz: string): string | null {
   if (!d.frost || (d.ampel_gesamt ?? 0) >= 1 || /frost/i.test(d.lage.satz ?? '')) return null;
   const art = artZeile(d, jetzt);
   if (art || lageArtZeile(d, false, !!art) || aktuelleEreignisse(d.ereignisse, jetzt).zeigen.some((e) => e.art === 'eisregen')) return null;
   const ab = Date.parse(d.frost.ab);
   const zeit = uhrzeit(ab, tz);
-  return ab > jetzt ? $t('wd.heuteNachtDaten.frostMoeglichAb', { zeit }) : $t('wd.heuteNachtDaten.frostMoeglich');
+  const mehrere = d.gebiet.zellen > 1;
+  if (ab > jetzt) return mehrere ? $t('wd.heuteNachtDaten.frostMoeglichAbOrt', { zeit }) : $t('wd.heuteNachtDaten.frostMoeglichAb', { zeit });
+  return mehrere ? $t('wd.heuteNachtDaten.frostMoeglichOrt') : $t('wd.heuteNachtDaten.frostMoeglich');
 }
 
 /**

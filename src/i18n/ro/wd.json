@@ -816,6 +816,8 @@
  "wd.heuteNachtDaten.datenbasisDwdModell": "Baza de date: Deutscher Wetterdienst (prognoză {{modell}}), calcule proprii (CC BY 4.0)",
  "wd.heuteNachtDaten.frostMoeglichAb": "Îngheț posibil de la aproximativ {{zeit}}",
  "wd.heuteNachtDaten.frostMoeglich": "Îngheț posibil",
+ "wd.heuteNachtDaten.frostMoeglichOrt": "Îngheț posibil în cel puțin un loc",
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": "Îngheț posibil în cel puțin un loc de la aproximativ {{zeit}}",
  "wd.heuteNachtDaten.datenbasisDwd": "Baza de date: Deutscher Wetterdienst, calcule proprii (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Prognoză · {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "fără garanție",

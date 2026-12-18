@@ -10195,6 +10195,14 @@
   "de": "Frost möglich",
   "t": "Possibile gelo"
  },
+ "wd.heuteNachtDaten.frostMoeglichOrt": {
+  "de": "Frost möglich an mindestens einem Ort",
+  "t": "Possibile gelo in almeno un luogo"
+ },
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": {
+  "de": "Frost möglich an mindestens einem Ort ab ca. {{zeit}}",
+  "t": "Possibile gelo in almeno un luogo dalle {{zeit}} circa"
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Base dati: Deutscher Wetterdienst, elaborazioni proprie (CC BY 4.0)"

@@ -796,6 +796,8 @@
  "wd.heuteNachtDaten.datenbasisDwdModell": "Основа на данните: Deutscher Wetterdienst (прогноза {{modell}}), собствени изчисления (CC BY 4.0)",
  "wd.heuteNachtDaten.frostMoeglichAb": "Възможен мраз от около {{zeit}}",
  "wd.heuteNachtDaten.frostMoeglich": "Възможен мраз",
+ "wd.heuteNachtDaten.frostMoeglichOrt": "Възможен мраз на поне едно място",
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": "Възможен мраз на поне едно място от около {{zeit}}",
  "wd.heuteNachtDaten.datenbasisDwd": "Основа на данните: Deutscher Wetterdienst, собствени изчисления (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Прогноза, {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "без гаранция",

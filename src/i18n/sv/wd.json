@@ -796,6 +796,8 @@
  "wd.heuteNachtDaten.datenbasisDwdModell": "Dataunderlag: Deutscher Wetterdienst (prognos {{modell}}), egna beräkningar (CC BY 4.0)",
  "wd.heuteNachtDaten.frostMoeglichAb": "Minusgrader möjliga från ca {{zeit}}",
  "wd.heuteNachtDaten.frostMoeglich": "Minusgrader möjliga",
+ "wd.heuteNachtDaten.frostMoeglichOrt": "Minusgrader möjliga på minst en plats",
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": "Minusgrader möjliga på minst en plats från ca {{zeit}}",
  "wd.heuteNachtDaten.datenbasisDwd": "Dataunderlag: Deutscher Wetterdienst, egna beräkningar (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Prognos, {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "utan garanti",

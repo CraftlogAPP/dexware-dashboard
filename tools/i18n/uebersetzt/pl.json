@@ -10803,6 +10803,14 @@
   "de": "Frost möglich",
   "t": "Możliwy mróz"
  },
+ "wd.heuteNachtDaten.frostMoeglichOrt": {
+  "de": "Frost möglich an mindestens einem Ort",
+  "t": "Możliwy mróz w co najmniej jednym miejscu"
+ },
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": {
+  "de": "Frost möglich an mindestens einem Ort ab ca. {{zeit}}",
+  "t": "Możliwy mróz w co najmniej jednym miejscu od ok. {{zeit}}"
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Podstawa danych: Deutscher Wetterdienst, obliczenia własne (CC BY 4.0)"

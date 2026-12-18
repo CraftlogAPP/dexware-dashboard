@@ -10271,6 +10271,14 @@
   "de": "Frost möglich",
   "t": "Pakkanen mahdollinen"
  },
+ "wd.heuteNachtDaten.frostMoeglichOrt": {
+  "de": "Frost möglich an mindestens einem Ort",
+  "t": "Pakkanen mahdollinen ainakin yhdessä paikassa"
+ },
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": {
+  "de": "Frost möglich an mindestens einem Ort ab ca. {{zeit}}",
+  "t": "Pakkanen mahdollinen ainakin yhdessä paikassa noin klo {{zeit}} alkaen"
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Tietopohja: Deutscher Wetterdienst, omat laskelmat (CC BY 4.0)"

@@ -10277,6 +10277,14 @@
   "de": "Frost möglich",
   "t": "Fagy lehetséges"
  },
+ "wd.heuteNachtDaten.frostMoeglichOrt": {
+  "de": "Frost möglich an mindestens einem Ort",
+  "t": "Fagy lehetséges legalább egy helyen"
+ },
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": {
+  "de": "Frost möglich an mindestens einem Ort ab ca. {{zeit}}",
+  "t": "Fagy lehetséges legalább egy helyen kb. {{zeit}} órától"
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Adatalap: Deutscher Wetterdienst, saját számítások (CC BY 4.0)"

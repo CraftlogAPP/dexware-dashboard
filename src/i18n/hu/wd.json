@@ -796,6 +796,8 @@
  "wd.heuteNachtDaten.datenbasisDwdModell": "Adatalap: Deutscher Wetterdienst ({{modell}} előrejelzés), saját számítások (CC BY 4.0)",
  "wd.heuteNachtDaten.frostMoeglichAb": "Fagy lehetséges kb. {{zeit}} órától",
  "wd.heuteNachtDaten.frostMoeglich": "Fagy lehetséges",
+ "wd.heuteNachtDaten.frostMoeglichOrt": "Fagy lehetséges legalább egy helyen",
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": "Fagy lehetséges legalább egy helyen kb. {{zeit}} órától",
  "wd.heuteNachtDaten.datenbasisDwd": "Adatalap: Deutscher Wetterdienst, saját számítások (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Előrejelzés, {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "garancia nélkül",

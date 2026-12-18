@@ -526,13 +526,16 @@ console.log('\n[Quellen] Wetter im Ausland: Quellen als Liste vom Server, ohne W
     const zl = (frost, x = {}, land = 'FI') => HN.frostZeile(karte({ ausland: { modell: 'icon-eu', frost }, ...x }, land), jetzt, tz);
     const spaeter = 'Frost möglich ab ca. 22:00';
     check('Frost-Zeile: „Frost möglich ab ca. 22:00“, läuft die Stunde schon „Frost möglich“ — auch bei −15 °C nur „möglich“', zl({ ab, t: 0.8 }) === spaeter && zl({ ab, t: -15 }) === spaeter && zl({ ab: '2026-12-18T16:00:00Z', t: 1 }) === 'Frost möglich', [zl({ ab, t: 0.8 }), zl({ ab, t: -15 })]);
+    // mehrere Wetter-Orte (gebiet.zellen) → „an mindestens einem Ort“; mehrere Objekte an EINEM Ort nicht (wie App)
+    const orte = (n) => ({ gebiet: { zellen: n, objekte: 3 } });
+    check('… mehrere Wetter-Orte: „Frost möglich an mindestens einem Ort (ab ca. …)“, sonst ohne Ort', zl({ ab, t: 0.8 }, orte(2)) === 'Frost möglich an mindestens einem Ort ab ca. 22:00' && zl({ ab: '2026-12-18T16:00:00Z', t: 1 }, orte(2)) === 'Frost möglich an mindestens einem Ort' && [1, 0, null, undefined, 'x'].every((n) => zl({ ab, t: 0.8 }, orte(n)) === spaeter), [zl({ ab, t: 0.8 }, orte(2)), zl({ ab, t: 0.8 }, orte(1))]);
     check('… ohne Angabe (alter Server), unbrauchbar oder über +1 °C: nichts', [undefined, null, {}, { ab, t: 1.4 }, { ab: 'x', t: 0 }, 'ja'].every((f) => zl(f) === null));
     const basis = karte({ ausland: { modell: 'icon-eu', frost: { ab, t: -2 } } });
     const eis = { art: 'eisregen', status: 'laeuft', beginn: '2026-12-18T15:00:00Z', ende: '2026-12-18T22:00:00Z', menge_klasse: null, mitteilung: null };
     const nie = [{ ampel_gesamt: 1 }, { ampel_gesamt: 3 }, { glaette: { g: 'r', titel: 'Reif', umfang: null, satz: null } }, { lage_art: { k: 'b', titel: 'Bestehende Glätte', satz: null } }, { lage: { satz: 'Frost bis −2 °C.', betroffen_orte: null } }, { ereignisse: [eis] }];
     check('… nicht doppelt: ab gelb, Glätte-Art, Lage-Art, laufender Eisregen oder Satz mit Frost', HN.frostZeile(basis, jetzt, tz) === spaeter && nie.every((x) => HN.frostZeile({ ...basis, ...x }, jetzt, tz) === null), nie.map((x) => HN.frostZeile({ ...basis, ...x }, jetzt, tz)));
     check('… neben „Glätte unwahrscheinlich“, unbekannter Ampel oder vergangenem Eisregen steht sie', [{ ampel_gesamt: 0 }, { ampel_gesamt: null }, { ereignisse: [{ ...eis, status: 'beendet' }] }].every((x) => HN.frostZeile({ ...basis, ...x }, jetzt, tz) === spaeter));
-    check('… DE/AT/CH/ohne Land: nie, dasselbe Objekt', ['DE', 'AT', 'CH', null].every((l) => { const d = HN.heuteNachtLesen(roh({ ausland: { frost: { ab, t: -3 } } })); return HN.fuerLand(d, l) === d && HN.frostZeile(d, jetzt, tz) === null; }));
+    check('… DE/AT/CH/ohne Land: nie, dasselbe Objekt', ['DE', 'AT', 'CH', null].every((l) => { const d = HN.heuteNachtLesen(roh({ ausland: { frost: { ab, t: -3 } }, ...orte(2) })); return HN.fuerLand(d, l) === d && HN.frostZeile(d, jetzt, tz) === null; }));
     const ohne = karte({ ausland: { modell: 'icon-eu' } });
     const gemerkt = HN.fuerLand(HN.heuteNachtLesen(JSON.parse(JSON.stringify(HN.heuteNachtLesen(roh({ ausland: { frost: { ab, t: 0.8 } } }))))), 'FI');
     const vor = HN.vorleseSatz(basis, jetzt, tz);
@@ -541,6 +544,8 @@ console.log('\n[Quellen] Wetter im Ausland: Quellen als Liste vom Server, ohne W
     for (const s of ['en', 'bg', 'cs', 'da', 'fi', 'fr', 'hu', 'it', 'nb', 'nl', 'pl', 'ro', 'sv']) {
       ui(s);
       const z = [zl({ ab, t: -4 }), zl({ ab: '2026-12-18T16:00:00Z', t: -4 })];
+      const zO = [zl({ ab, t: -4 }, orte(2)), zl({ ab: '2026-12-18T16:00:00Z', t: -4 }, orte(2))];
+      if (zO.some((x) => !x || /\{\{|wd\.|möglich\b|°/.test(x)) || zO[1] === z[1] || !zO[1].startsWith(z[1]) || !zO[0].startsWith(zO[1])) schlecht.push([s, zO]);
       if (z.some((x) => !x || /\{\{|wd\.|möglich\b|°/.test(x)) || z[0] === z[1] || /\d/.test(z[1])) schlecht.push([s, z]);
     }
     ui('de');

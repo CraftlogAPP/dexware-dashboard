@@ -796,6 +796,8 @@
  "wd.heuteNachtDaten.datenbasisDwdModell": "Datagrundlag: Deutscher Wetterdienst (prognose {{modell}}), egne beregninger (CC BY 4.0)",
  "wd.heuteNachtDaten.frostMoeglichAb": "Mulighed for frost fra ca. {{zeit}}",
  "wd.heuteNachtDaten.frostMoeglich": "Mulighed for frost",
+ "wd.heuteNachtDaten.frostMoeglichOrt": "Mulighed for frost mindst ét sted",
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": "Mulighed for frost mindst ét sted fra ca. {{zeit}}",
  "wd.heuteNachtDaten.datenbasisDwd": "Datagrundlag: Deutscher Wetterdienst, egne beregninger (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Prognose, {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "uden garanti",

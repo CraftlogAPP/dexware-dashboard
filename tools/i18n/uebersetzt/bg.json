@@ -10203,6 +10203,14 @@
   "de": "Frost möglich",
   "t": "Възможен мраз"
  },
+ "wd.heuteNachtDaten.frostMoeglichOrt": {
+  "de": "Frost möglich an mindestens einem Ort",
+  "t": "Възможен мраз на поне едно място"
+ },
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": {
+  "de": "Frost möglich an mindestens einem Ort ab ca. {{zeit}}",
+  "t": "Възможен мраз на поне едно място от около {{zeit}}"
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Основа на данните: Deutscher Wetterdienst, собствени изчисления (CC BY 4.0)"

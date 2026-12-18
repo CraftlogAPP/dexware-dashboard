@@ -10188,6 +10188,14 @@
   "de": "Frost möglich",
   "t": "Minusgrader möjliga"
  },
+ "wd.heuteNachtDaten.frostMoeglichOrt": {
+  "de": "Frost möglich an mindestens einem Ort",
+  "t": "Minusgrader möjliga på minst en plats"
+ },
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": {
+  "de": "Frost möglich an mindestens einem Ort ab ca. {{zeit}}",
+  "t": "Minusgrader möjliga på minst en plats från ca {{zeit}}"
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Dataunderlag: Deutscher Wetterdienst, egna beräkningar (CC BY 4.0)"

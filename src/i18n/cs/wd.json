@@ -816,6 +816,8 @@
  "wd.heuteNachtDaten.datenbasisDwdModell": "Datový podklad: Deutscher Wetterdienst (předpověď {{modell}}), vlastní výpočty (CC BY 4.0)",
  "wd.heuteNachtDaten.frostMoeglichAb": "Možný mráz přibližně od {{zeit}}",
  "wd.heuteNachtDaten.frostMoeglich": "Možný mráz",
+ "wd.heuteNachtDaten.frostMoeglichOrt": "Možný mráz alespoň na jednom místě",
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": "Možný mráz alespoň na jednom místě přibližně od {{zeit}}",
  "wd.heuteNachtDaten.datenbasisDwd": "Datový podklad: Deutscher Wetterdienst, vlastní výpočty (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Předpověď · {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "bez záruky",

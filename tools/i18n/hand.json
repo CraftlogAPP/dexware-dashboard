@@ -4268,6 +4268,25 @@
           "quellenZeileFuer(land, messung)"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/heuteNachtDaten.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Frost-Hinweis bei mehreren Wetter-Orten „an mindestens einem Ort“ — nur außerhalb von DE/AT/CH",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          " * den Frost nennt. Fehlt die Angabe des Servers, steht nichts da (das heißt NICHT „kein Frost“).\n",
+          " * den Frost nennt. Fehlt die Angabe des Servers, steht nichts da (das heißt NICHT „kein Frost“). Bei mehreren Wetter-Orten des\n * Betriebs (gebiet.zellen) „an mindestens einem Ort“ — die Stunden der Karte können dort milder sein.\n"
+        ],
+        [
+          "'lage_art' | 'ampel_gesamt' | 'ereignisse'>, jetzt: number, tz: string)",
+          "'lage_art' | 'ampel_gesamt' | 'ereignisse' | 'gebiet'>, jetzt: number, tz: string)"
+        ],
+        [
+          "  return ab > jetzt ? `Frost möglich ab ca. ${zeit}` : 'Frost möglich';\n",
+          "  const mehrere = d.gebiet.zellen > 1;\n  if (ab > jetzt) return mehrere ? `Frost möglich an mindestens einem Ort ab ca. ${zeit}` : `Frost möglich ab ca. ${zeit}`;\n  return mehrere ? 'Frost möglich an mindestens einem Ort' : 'Frost möglich';\n"
+        ]
+      ]
     }
   ]
 }

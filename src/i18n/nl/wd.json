@@ -796,6 +796,8 @@
  "wd.heuteNachtDaten.datenbasisDwdModell": "Gegevensbasis: Deutscher Wetterdienst (voorspelling {{modell}}), eigen berekeningen (CC BY 4.0)",
  "wd.heuteNachtDaten.frostMoeglichAb": "Vorst mogelijk vanaf ca. {{zeit}}",
  "wd.heuteNachtDaten.frostMoeglich": "Vorst mogelijk",
+ "wd.heuteNachtDaten.frostMoeglichOrt": "Vorst mogelijk op minstens één plaats",
+ "wd.heuteNachtDaten.frostMoeglichAbOrt": "Vorst mogelijk op minstens één plaats vanaf ca. {{zeit}}",
  "wd.heuteNachtDaten.datenbasisDwd": "Gegevensbasis: Deutscher Wetterdienst, eigen berekeningen (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Voorspelling, {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "zonder garantie",
