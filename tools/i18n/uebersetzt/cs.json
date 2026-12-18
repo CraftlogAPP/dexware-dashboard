@@ -10579,6 +10579,10 @@
   "de": "Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.",
   "t": "Hodnoty platí pro nadmořskou výšku v modelu počasí. Pokud váš objekt leží výrazně výš, může tam být chladněji."
  },
+ "wd.heuteNachtDaten.hoeheWettermodellSitzDach": {
+  "de": "Für Objekte außerhalb von Österreich, Deutschland und der Schweiz gelten die Werte für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.",
+  "t": "U objektů mimo Rakousko, Německo a Švýcarsko platí hodnoty pro nadmořskou výšku v modelu počasí. Pokud váš objekt leží výrazně výš, může tam být chladněji."
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Datový podklad: Deutscher Wetterdienst, vlastní výpočty (CC BY 4.0)"

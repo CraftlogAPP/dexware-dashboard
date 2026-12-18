@@ -10283,6 +10283,10 @@
   "de": "Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.",
   "t": "Arvot koskevat säämallin käyttämää korkeutta. Jos kohteesi on selvästi korkeammalla, siellä voi olla kylmempää."
  },
+ "wd.heuteNachtDaten.hoeheWettermodellSitzDach": {
+  "de": "Für Objekte außerhalb von Österreich, Deutschland und der Schweiz gelten die Werte für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.",
+  "t": "Itävallan, Saksan ja Sveitsin ulkopuolella sijaitsevissa kohteissa arvot koskevat säämallin käyttämää korkeutta. Jos kohteesi on selvästi korkeammalla, siellä voi olla kylmempää."
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Tietopohja: Deutscher Wetterdienst, omat laskelmat (CC BY 4.0)"

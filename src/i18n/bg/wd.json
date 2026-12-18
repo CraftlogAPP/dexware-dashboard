@@ -799,6 +799,7 @@
  "wd.heuteNachtDaten.frostMoeglichOrt": "Възможен мраз на поне едно място",
  "wd.heuteNachtDaten.frostMoeglichAbOrt": "Възможен мраз на поне едно място от около {{zeit}}",
  "wd.heuteNachtDaten.hoeheWettermodell": "Стойностите важат за надморската височина на метеорологичния модел. Ако вашият обект е значително по-високо, там може да е по-студено.",
+ "wd.heuteNachtDaten.hoeheWettermodellSitzDach": "За обекти извън Австрия, Германия и Швейцария стойностите важат за надморската височина на метеорологичния модел. Ако вашият обект е значително по-високо, там може да е по-студено.",
  "wd.heuteNachtDaten.datenbasisDwd": "Основа на данните: Deutscher Wetterdienst, собствени изчисления (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Прогноза, {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "без гаранция",

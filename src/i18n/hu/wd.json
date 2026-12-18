@@ -799,6 +799,7 @@
  "wd.heuteNachtDaten.frostMoeglichOrt": "Fagy lehetséges legalább egy helyen",
  "wd.heuteNachtDaten.frostMoeglichAbOrt": "Fagy lehetséges legalább egy helyen kb. {{zeit}} órától",
  "wd.heuteNachtDaten.hoeheWettermodell": "Az értékek az időjárási modell tengerszint feletti magasságára vonatkoznak. Ha az ingatlanod jóval magasabban fekszik, ott hidegebb lehet.",
+ "wd.heuteNachtDaten.hoeheWettermodellSitzDach": "Az Ausztrián, Németországon és Svájcon kívüli ingatlanoknál az értékek az időjárási modell tengerszint feletti magasságára vonatkoznak. Ha az ingatlanod jóval magasabban fekszik, ott hidegebb lehet.",
  "wd.heuteNachtDaten.datenbasisDwd": "Adatalap: Deutscher Wetterdienst, saját számítások (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Előrejelzés, {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "garancia nélkül",

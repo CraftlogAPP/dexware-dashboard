@@ -799,6 +799,7 @@
  "wd.heuteNachtDaten.frostMoeglichOrt": "Vorst mogelijk op minstens één plaats",
  "wd.heuteNachtDaten.frostMoeglichAbOrt": "Vorst mogelijk op minstens één plaats vanaf ca. {{zeit}}",
  "wd.heuteNachtDaten.hoeheWettermodell": "De waarden gelden voor de hoogte van het weermodel. Ligt je object duidelijk hoger, dan kan het daar kouder zijn.",
+ "wd.heuteNachtDaten.hoeheWettermodellSitzDach": "Voor objecten buiten Oostenrijk, Duitsland en Zwitserland gelden de waarden voor de hoogte van het weermodel. Ligt je object duidelijk hoger, dan kan het daar kouder zijn.",
  "wd.heuteNachtDaten.datenbasisDwd": "Gegevensbasis: Deutscher Wetterdienst, eigen berekeningen (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Voorspelling, {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "zonder garantie",

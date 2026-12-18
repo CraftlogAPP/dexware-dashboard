@@ -1347,10 +1347,11 @@ export function aktuelleEreignisse(liste: HnEreignis[] | null, jetzt: number): {
 
 /**
  * Satz zur Höhe hinter der Fußzeile (nur aufgeklappt, wie App hoehenHinweis): für jeden Betrieb mit einem Ort außerhalb
- * DE/AT/CH, auch wenn er selbst in DE/AT/CH sitzt. null = kein solcher Ort oder gerade keine Werte.
+ * DE/AT/CH, auch wenn er selbst in DE/AT/CH sitzt — dann sagt der Satz dazu, dass nur die Objekte außerhalb gemeint sind.
+ * null = kein solcher Ort oder gerade keine Werte.
  */
-export const hoehenHinweis = (d: Pick<HeuteNacht, 'hoehe_modell' | 'ohne_werte'>): string | null =>
-  d.hoehe_modell && !d.ohne_werte ? $t('wd.heuteNachtDaten.hoeheWettermodell') : null;
+export const hoehenHinweis = (d: Pick<HeuteNacht, 'hoehe_modell' | 'ohne_werte'>, land: string | null | undefined): string | null =>
+  !d.hoehe_modell || d.ohne_werte ? null : faehigFuer(land).glaetteWeckung ? $t('wd.heuteNachtDaten.hoeheWettermodellSitzDach') : $t('wd.heuteNachtDaten.hoeheWettermodell');
 
 /** Quellen unter den Mitteilungen im Ausland: die der Kartenwerte (nennungen) und die der Mitteilungen (nennungen_guide), ohne Doppelte */
 export function quellenDerMitteilungen(d: Pick<HeuteNacht, 'quellen' | 'ausland_nennungen' | 'ausland_nennungen_guide'>): string[] {

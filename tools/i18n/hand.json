@@ -4321,6 +4321,32 @@
           "        {hinweisAmtlich && auf ? ` · ${hinweisAmtlich}` : ''}\n        {hoehenHinweis(d) && auf ? `. ${hoehenHinweis(d)}` : ''}\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/heuteNachtDaten.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Satz zur Höhe bei Betrieben mit Sitz in DE/AT/CH nur für Objekte außerhalb",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          " * DE/AT/CH, auch wenn er selbst in DE/AT/CH sitzt. null = kein solcher Ort oder gerade keine Werte.\n */",
+          " * DE/AT/CH, auch wenn er selbst in DE/AT/CH sitzt — dann sagt der Satz dazu, dass nur die Objekte außerhalb gemeint sind.\n * null = kein solcher Ort oder gerade keine Werte.\n */"
+        ],
+        [
+          "export const hoehenHinweis = (d: Pick<HeuteNacht, 'hoehe_modell' | 'ohne_werte'>): string | null =>\n  d.hoehe_modell && !d.ohne_werte ? 'Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.' : null;\n",
+          "export const hoehenHinweis = (d: Pick<HeuteNacht, 'hoehe_modell' | 'ohne_werte'>, land: string | null | undefined): string | null =>\n  !d.hoehe_modell || d.ohne_werte ? null : faehigFuer(land).glaetteWeckung ? 'Für Objekte außerhalb von Österreich, Deutschland und der Schweiz gelten die Werte für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.' : 'Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.';\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/HeuteNacht.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Satz zur Höhe nach dem Sitz des Betriebs (org.land)",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "        {hoehenHinweis(d) && auf ? `. ${hoehenHinweis(d)}` : ''}\n",
+          "        {hoehenHinweis(d, land) && auf ? `. ${hoehenHinweis(d, land)}` : ''}\n"
+        ]
+      ]
     }
   ]
 }

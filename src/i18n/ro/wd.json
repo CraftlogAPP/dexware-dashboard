@@ -819,6 +819,7 @@
  "wd.heuteNachtDaten.frostMoeglichOrt": "Îngheț posibil în cel puțin un loc",
  "wd.heuteNachtDaten.frostMoeglichAbOrt": "Îngheț posibil în cel puțin un loc de la aproximativ {{zeit}}",
  "wd.heuteNachtDaten.hoeheWettermodell": "Valorile sunt valabile pentru altitudinea din modelul meteo. Dacă obiectivul dumneavoastră se află mult mai sus, acolo poate fi mai frig.",
+ "wd.heuteNachtDaten.hoeheWettermodellSitzDach": "Pentru obiectivele din afara Austriei, Germaniei și Elveției, valorile sunt valabile pentru altitudinea din modelul meteo. Dacă obiectivul dumneavoastră se află mult mai sus, acolo poate fi mai frig.",
  "wd.heuteNachtDaten.datenbasisDwd": "Baza de date: Deutscher Wetterdienst, calcule proprii (CC BY 4.0)",
  "wd.heuteNachtDaten.vorhersage": "Prognoză · {{stand}}",
  "wd.heuteNachtDaten.ohneGewaehr": "fără garanție",

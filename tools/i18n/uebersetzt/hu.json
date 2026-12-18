@@ -10289,6 +10289,10 @@
   "de": "Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.",
   "t": "Az értékek az időjárási modell tengerszint feletti magasságára vonatkoznak. Ha az ingatlanod jóval magasabban fekszik, ott hidegebb lehet."
  },
+ "wd.heuteNachtDaten.hoeheWettermodellSitzDach": {
+  "de": "Für Objekte außerhalb von Österreich, Deutschland und der Schweiz gelten die Werte für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.",
+  "t": "Az Ausztrián, Németországon és Svájcon kívüli ingatlanoknál az értékek az időjárási modell tengerszint feletti magasságára vonatkoznak. Ha az ingatlanod jóval magasabban fekszik, ott hidegebb lehet."
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Adatalap: Deutscher Wetterdienst, saját számítások (CC BY 4.0)"

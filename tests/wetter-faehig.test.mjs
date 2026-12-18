@@ -523,14 +523,15 @@ console.log('\n[Quellen] Wetter im Ausland: Quellen als Liste vom Server, ohne W
   // Höhe des Wettermodells (hoehe_modell): jeder Betrieb mit einem Ort außerhalb DE/AT/CH, egal wo er sitzt (wie App)
   {
     const SATZ = 'Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.';
+    const SATZ_DACH = 'Für Objekte außerhalb von Österreich, Deutschland und der Schweiz gelten die Werte für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.';
     const K3 = (x, land) => HN.fuerLand(HN.heuteNachtLesen(roh(x)), land);
-    check('Höhen-Satz: auch für Betriebe in DE/AT/CH mit Ort außerhalb, sonst nie', ['AT', 'DE', 'CH', null, 'IT', 'FI'].every((l) => HN.hoehenHinweis(K3({ hoehe_modell: true }, l)) === SATZ && HN.hoehenHinweis(K3({}, l)) === null && HN.fussZeile(K3({ hoehe_modell: true }, l), jetzt, tz) === HN.fussZeile(K3({}, l), jetzt, tz)));
-    check('… nur bei true; ohne Feld kein neuer Schlüssel; ohne einen einzigen Wert kein Satz', [undefined, false, null, 1, 'true'].every((v) => !('hoehe_modell' in HN.heuteNachtLesen(roh({ hoehe_modell: v })))) && HN.hoehenHinweis({ hoehe_modell: true, ohne_werte: true }) === null);
+    check('Höhen-Satz: Sitz in DE/AT/CH „Für Objekte außerhalb …“, Sitz im Ausland wie bisher, ohne solchen Ort nie', ['AT', 'DE', 'CH', null, 'IT', 'FI'].every((l) => HN.hoehenHinweis(K3({ hoehe_modell: true }, l), l) === (l === 'IT' || l === 'FI' ? SATZ : SATZ_DACH) && HN.hoehenHinweis(K3({}, l), l) === null && HN.fussZeile(K3({ hoehe_modell: true }, l), jetzt, tz) === HN.fussZeile(K3({}, l), jetzt, tz)));
+    check('… nur bei true; ohne Feld kein neuer Schlüssel; ohne einen einzigen Wert kein Satz', [undefined, false, null, 1, 'true'].every((v) => !('hoehe_modell' in HN.heuteNachtLesen(roh({ hoehe_modell: v })))) && HN.hoehenHinweis({ hoehe_modell: true, ohne_werte: true }, 'AT') === null);
     const sp = [];
-    for (const s of ['en', 'bg', 'cs', 'da', 'fi', 'fr', 'hu', 'it', 'nb', 'nl', 'pl', 'ro', 'sv']) { ui(s); const x = HN.hoehenHinweis({ hoehe_modell: true }); if (!x || /wd\.|Höhe des/.test(x)) sp.push(s); }
+    for (const s of ['en', 'bg', 'cs', 'da', 'fi', 'fr', 'hu', 'it', 'nb', 'nl', 'pl', 'ro', 'sv']) { ui(s); const [x, y] = ['FI', 'AT'].map((l) => HN.hoehenHinweis({ hoehe_modell: true }, l)); if (!x || !y || x === y || /wd\.|Höhe des/.test(x + y) || x.split('. ')[1] !== y.split('. ')[1]) sp.push(s); }
     ui('de');
     check('… 13 Sprachen vollständig', sp.length === 0, sp);
-    check('… Karte: hinter der Quelle und nur aufgeklappt', /\{hoehenHinweis\(d\) && auf \? `\. \$\{hoehenHinweis\(d\)\}` : ''\}\s*<\/p>/.test(hnq));
+    check('… Karte: hinter der Quelle und nur aufgeklappt', /\{hoehenHinweis\(d, land\) && auf \? `\. \$\{hoehenHinweis\(d, land\)\}` : ''\}\s*<\/p>/.test(hnq));
   }
 
   // Frost-Hinweis (ausland.frost): ab +1 °C nur „möglich“, ohne Temperatur, nicht neben Glätte; DE/AT/CH nie (wie App)

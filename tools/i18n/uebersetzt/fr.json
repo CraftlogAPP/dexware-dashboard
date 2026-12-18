@@ -10525,6 +10525,10 @@
   "de": "Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.",
   "t": "Les valeurs correspondent à l’altitude du modèle météo. Si votre site se trouve nettement plus haut, il peut y faire plus froid."
  },
+ "wd.heuteNachtDaten.hoeheWettermodellSitzDach": {
+  "de": "Für Objekte außerhalb von Österreich, Deutschland und der Schweiz gelten die Werte für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.",
+  "t": "Pour les sites situés hors d’Autriche, d’Allemagne et de Suisse, les valeurs correspondent à l’altitude du modèle météo. Si votre site se trouve nettement plus haut, il peut y faire plus froid."
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Données sources : Deutscher Wetterdienst, calculs propres (CC BY 4.0)"

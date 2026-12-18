@@ -10192,6 +10192,10 @@
   "de": "Die Werte gelten für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.",
   "t": "Verdiene gjelder for værmodellens høyde over havet. Ligger eiendommen din betydelig høyere, kan det være kaldere der."
  },
+ "wd.heuteNachtDaten.hoeheWettermodellSitzDach": {
+  "de": "Für Objekte außerhalb von Österreich, Deutschland und der Schweiz gelten die Werte für die Höhe des Wettermodells. Liegt dein Objekt deutlich höher, kann es dort kälter sein.",
+  "t": "For eiendommer utenfor Østerrike, Tyskland og Sveits gjelder verdiene for værmodellens høyde over havet. Ligger eiendommen din betydelig høyere, kan det være kaldere der."
+ },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
   "t": "Datagrunnlag: Deutscher Wetterdienst, egne beregninger (CC BY 4.0)"
