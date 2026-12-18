@@ -457,10 +457,12 @@ console.log('\n[12] Texte (G): Begriffe, Wecker-Hinweis, keine Versprechen');
   // Go-Live vc47 (V1): die Mitteilungen des Schnee-Weckers beruhen in Deutschland auf DWD-Daten, in der Westschweiz auf
   // Messwerten von MeteoSchweiz → Namensnennung (CC BY 4.0) unter der Liste, wortgleich mit dem Impressum
   check('Seite „Alle Mitteilungen“ zeigt die Quellenzeile unter dem Einstell-Hinweis (DE/AT/CH immer, Ausland sobald Mitteilungen da sind)',
-    /<p className="muted small">\{EINSTELLEN_HINWEIS\}<\/p>\s*\{\(wetter \|\| \(faehig\.wetterGuide && st\.liste\.length > 0\)\) && <p className="muted small">\{quellenZeileFuer\(land\)\}<\/p>\}/.test(lies('src/winterdex/pages/Mitteilungen.tsx')));
+    /<p className="muted small">\{EINSTELLEN_HINWEIS\}<\/p>\s*\{\(wetter \|\| \(faehig\.wetterGuide && st\.liste\.length > 0\)\) && <p className="muted small">\{\[quellenZeileFuer\(land\), weitere\.join\(' · '\)\]\.filter\(Boolean\)\.join\(' '\)\}<\/p>\}/.test(lies('src/winterdex/pages/Mitteilungen.tsx')));
   // 16.12.2026: je Land des Betriebs — in Deutschland der Deutsche Wetterdienst zuerst, sonst die Zeile wie bisher
   check('… Land aus dem Betrieb (org.land); DE → DWD zuerst, AT/CH/ohne Land → QUELLEN_ZEILE unverändert',
-    /const land = useOrgOptional\(\)\?\.data\?\.org\.land \?\? null;/.test(lies('src/winterdex/pages/Mitteilungen.tsx')) &&
+    /const org = useOrgOptional\(\)\?\.data\?\.org;\s*const land = org\?\.land \?\? null;/.test(lies('src/winterdex/pages/Mitteilungen.tsx')) &&
+      // weitere Quellen des Servers (18.12.2026) nur im Ausland — in DE/AT/CH bleibt die Liste leer und die Zeile wie bisher
+      /const karte = org && guideImAusland\(land\) \? letzterStand\(org\.id\)\?\.d : null;\s*const weitere = karte \? weitereQuellen\([^)]*\) : \[\];/.test(lies('src/winterdex/pages/Mitteilungen.tsx')) &&
       WG.quellenZeileFuer('DE').startsWith('Datenbasis: Deutscher Wetterdienst, eigene Berechnungen') &&
       ['AT', 'CH', null].every((l) => WG.quellenZeileFuer(l) === WG.QUELLEN_ZEILE));
   check('… Quellenzeile nennt GeoSphere Austria, „Datenbasis: Deutscher Wetterdienst, eigene Berechnungen“, „Quelle: MeteoSchweiz“, Open-Meteo.com, CC BY 4.0 und „nicht beteiligt“',
