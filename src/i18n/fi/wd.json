@@ -432,7 +432,7 @@
  "wd.auftraggeberBericht.aktivNachJedemTag": "Käytössä – jokaisen käyntipäivän jälkeen lähtee viesti noin {{MAIL_UHRZEIT}}. Päivinä ilman käyntejä viestiä ei tule.",
  "wd.auftraggeberBericht.aus": "Pois",
  "wd.auftraggeberBericht.aktiv": "Käytössä",
- "wd.auftraggeberBericht.abbestellt": "Peruttu",
+ "wd.auftraggeberBericht.abbestellt": "Vastaanotto lopetettu",
  "wd.auftraggeberBericht.gestoppt": "Pysäytetty",
  "wd.auftraggeberBericht.bisherZuletztUhr": "Tähän mennessä {{w}} · viimeksi {{zwei}}.{{zwei2}}.{{j}} klo {{zwei3}}.{{zwei4}}",
  "wd.auftraggeberBericht.t1Mail": "1 sähköposti",
