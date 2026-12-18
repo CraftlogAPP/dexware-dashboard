@@ -543,13 +543,14 @@ console.log('\n[Rueckblick] Monatsrückblick-Bild: App-Kopie mit Text-Tabelle; B
 
 
 // ---------------------------------------------------------------------------------------------------------------- [Rechtstexte]
-console.log('\n[Rechtstexte] Rechtstexte je Sprache (lib/rechtsUrl.ts = App = Edge): Deutsch wie bisher, sonst die englische Fassung');
+console.log('\n[Rechtstexte] Rechtstexte je Sprache (lib/rechtsUrl.ts = App = Edge): Deutsch wie bisher, 12 Sprachen eigene Fassung, sonst englisch');
 {
   globalThis.__dexwareWb = WB;
   const { createHash } = await import('node:crypto');
   const R = await web('src/lib/rechtsUrl.ts');
   // EINE Regel: Zeichen für Zeichen gleich in App (mobile/src/lib/rechtsUrl.ts) und Edge (supabase/functions/_shared/rechtsUrl.ts)
-  const RECHT_SHA = '434debc7990f6adc546a619e9103c40c76a6d508d87bcb19d5c9def5b29c9b8b';
+  // 18.12.2026: fr it nl pl cs hu ro bg fi sv nb da → /<sprache>/… (vorher 434debc7…: jede Sprache außer Deutsch → /en/…)
+  const RECHT_SHA = '368a8caad5b7322b45b821ad8b55077c571191d05dd1fe32a253fcb230b83fb7';
   const quelle = lies('src/lib/rechtsUrl.ts');
   const fp = createHash('sha256').update(quelle).digest('hex');
   check('Regel = gemeinsame Fassung (Fingerabdruck wie App und Edge Function)', fp === RECHT_SHA, fp);
@@ -559,15 +560,22 @@ console.log('\n[Rechtstexte] Rechtstexte je Sprache (lib/rechtsUrl.ts = App = Ed
 
   const WEB = 'https://winterdex.dexware.app';
   const BISHER = { datenschutz: `${WEB}/datenschutz.html`, impressum: `${WEB}/impressum.html`, agb: `${WEB}/agb.html`, avv: `${WEB}/avv.html`, 'konto-loeschung': `${WEB}/konto-loeschung.html` };
-  const ENGLISCH = { datenschutz: `${WEB}/en/privacy.html`, impressum: `${WEB}/en/imprint.html`, agb: `${WEB}/en/terms.html`, avv: `${WEB}/en/dpa.html`, 'konto-loeschung': `${WEB}/en/delete-account.html` };
+  const DATEI = { datenschutz: 'privacy', impressum: 'imprint', agb: 'terms', avv: 'dpa', 'konto-loeschung': 'delete-account' };
+  // Sprachen mit eigenen Rechtstexten auf winterdex.dexware.app (wie tools/sprachseiten.js RECHT_EIGEN in winterdex-web)
+  const EIGEN = ['fr', 'it', 'nl', 'pl', 'cs', 'hu', 'ro', 'bg', 'fi', 'sv', 'nb', 'da'];
+  const fassung = (ordner, seite) => `${WEB}/${ordner}/${DATEI[seite]}.html`;
+  /** erwarteter Ordner je Sprachangabe: eigene Fassung (auch mit Region, no/nn = nb), sonst en */
+  const ORDNER = { en: 'en', 'en-GB': 'en', 'en-US': 'en', xx: 'en', es: 'en', 'fr-CH': 'fr', FR_be: 'fr', ' nb ': 'nb', no: 'nb', nn: 'nb', 'sv-FI': 'sv' };
+  for (const c of EIGEN) ORDNER[c] = c;
   const falsch = [];
   for (const seite of Object.keys(BISHER)) {
     for (const s of [undefined, null, '', 'de', 'DE', 'de-AT', 'de_CH']) if (R.rechtsUrl(seite, s) !== BISHER[seite]) falsch.push(`${seite}/${s}: ${R.rechtsUrl(seite, s)}`);
-    for (const s of [...SPRACHEN, 'xx', 'en-GB']) if (R.rechtsUrl(seite, s) !== ENGLISCH[seite]) falsch.push(`${seite}/${s}: ${R.rechtsUrl(seite, s)}`);
+    for (const [s, o] of Object.entries(ORDNER)) if (R.rechtsUrl(seite, s) !== fassung(o, seite)) falsch.push(`${seite}/${s}: ${R.rechtsUrl(seite, s)}`);
   }
-  check(`5 Seiten: Deutsch/ohne Sprache = bisherige Adresse; ${SPRACHEN.length} Sprachen (auch unbekannte) = englische Fassung unter /en/`, falsch.length === 0, falsch);
-  check('Anker bleibt in beiden Fassungen gleich', R.rechtsUrl('datenschutz', 'fi', 'kunden-link') === `${WEB}/en/privacy.html#kunden-link` && R.rechtsUrl('datenschutz', 'de', 'kunden-link') === `${WEB}/datenschutz.html#kunden-link`);
-  // die verlinkten Anker gibt es in der deutschen UND der englischen Datenschutzerklärung (winterdex-web, wenn daneben)
+  check(`5 Seiten: Deutsch/ohne Sprache = bisherige Adresse; ${EIGEN.length} Sprachen = /<sprache>/… (auch mit Region); en und unbekannte = /en/…`, falsch.length === 0, falsch);
+  check('jede Oberflächen-Sprache außer de/en hat eine eigene Fassung (SPRACHEN = EIGEN + en)', SPRACHEN.filter((s) => s !== 'en').every((s) => EIGEN.includes(s)) && EIGEN.every((s) => SPRACHEN.includes(s)), SPRACHEN);
+  check('Anker bleibt in allen Fassungen gleich', R.rechtsUrl('datenschutz', 'fi', 'kunden-link') === `${WEB}/fi/privacy.html#kunden-link` && R.rechtsUrl('datenschutz', 'en', 'kunden-link') === `${WEB}/en/privacy.html#kunden-link` && R.rechtsUrl('datenschutz', 'de', 'kunden-link') === `${WEB}/datenschutz.html#kunden-link`);
+  // die verlinkten Anker gibt es in der deutschen, der englischen und jeder Sprachfassung (winterdex-web, wenn daneben)
   const webOrdner = process.env.WINTERDEX_WEB ?? [path.join(W, '../../../winterdex-web-wt-intl'), path.join(W, '../../../winterdex-web')].find((p) => existsSync(path.join(p, 'en/privacy.html')));
   if (webOrdner) {
     const ids = (f) => new Set([...readFileSync(path.join(webOrdner, f), 'utf8').matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
@@ -575,12 +583,15 @@ console.log('\n[Rechtstexte] Rechtstexte je Sprache (lib/rechtsUrl.ts = App = Ed
     const en = ids('en/privacy.html');
     const anker = ['kunden-link', 'auftraggeber-bericht'];
     check(`verlinkte Anker (${anker.join(', ')}) in datenschutz.html und en/privacy.html`, anker.every((a) => de.has(a) && en.has(a)), { de: [...de], en: [...en] });
+    const da = EIGEN.filter((c) => existsSync(path.join(webOrdner, c, 'privacy.html')));
+    if (da.length) check(`… und in <sprache>/privacy.html (${da.join(' ')})`, da.every((c) => { const x = ids(`${c}/privacy.html`); return anker.every((a) => x.has(a)); }), da.filter((c) => { const x = ids(`${c}/privacy.html`); return !anker.every((a) => x.has(a)); }));
+    else console.log('  (Sprachfassungen <sprache>/privacy.html in diesem winterdex-web-Stand noch nicht vorhanden)');
   } else console.log('  (Anker-Abgleich mit winterdex-web übersprungen — WINTERDEX_WEB setzen)');
 
-  // Nachweis-Seite (Kunden-Link): Deutsch = die bisherigen Konstanten, sonst englische Fassung
+  // Nachweis-Seite (Kunden-Link): Deutsch = die bisherigen Konstanten, sonst die Fassung der Sprache
   const ND = await web('src/kunden/nachweisDaten.ts');
-  const ndFalsch = SPRACHEN.filter((s) => ND.datenschutzLink(s) !== `${WEB}/en/privacy.html#kunden-link` || ND.impressumLink(s) !== `${WEB}/en/imprint.html`);
-  check(`Nachweis-Seite: Deutsch = DATENSCHUTZ_LINK/IMPRESSUM_LINK (unverändert), ${SPRACHEN.length} Sprachen = englische Fassung`,
+  const ndFalsch = SPRACHEN.filter((s) => ND.datenschutzLink(s) !== `${fassung(ORDNER[s], 'datenschutz')}#kunden-link` || ND.impressumLink(s) !== fassung(ORDNER[s], 'impressum'));
+  check(`Nachweis-Seite: Deutsch = DATENSCHUTZ_LINK/IMPRESSUM_LINK (unverändert), ${SPRACHEN.length} Sprachen = Fassung der Sprache`,
     ND.DATENSCHUTZ_LINK === `${WEB}/datenschutz.html#kunden-link` && ND.IMPRESSUM_LINK === `${WEB}/impressum.html` && ND.datenschutzLink('de') === ND.DATENSCHUTZ_LINK && ND.impressumLink('de') === ND.IMPRESSUM_LINK && ndFalsch.length === 0, ndFalsch);
   const ns = lies('src/kunden/NachweisSeite.tsx');
   check('Nachweis-Seite: Fuß nimmt die Sprache der Seite (f.sprache)', /href=\{datenschutzLink\(f\.sprache\)\}/.test(ns) && /href=\{impressumLink\(f\.sprache\)\}/.test(ns) && !/DATENSCHUTZ_LINK|IMPRESSUM_LINK/.test(ns));
@@ -588,7 +599,7 @@ console.log('\n[Rechtstexte] Rechtstexte je Sprache (lib/rechtsUrl.ts = App = Ed
   check('Abmelde-Seite: Fuß nimmt die Sprache der Seite; Deutsch = DATENSCHUTZ_BERICHT_LINK wie bisher',
     /<Fuss t=\{t\} sprache=\{sprache\} \/>/.test(ab) && /href=\{datenschutzBerichtLink\(sprache\)\}/.test(ab) && /href=\{impressumLink\(sprache\)\}/.test(ab)
       && ND.datenschutzBerichtLink('de') === ND.DATENSCHUTZ_LINK.replace(/#.*$/, '#auftraggeber-bericht') && ND.datenschutzBerichtLink(null) === `${WEB}/datenschutz.html#auftraggeber-bericht`
-      && SPRACHEN.every((s) => ND.datenschutzBerichtLink(s) === `${WEB}/en/privacy.html#auftraggeber-bericht`));
+      && SPRACHEN.every((s) => ND.datenschutzBerichtLink(s) === `${fassung(ORDNER[s], 'datenschutz')}#auftraggeber-bericht`));
 
   // Mail-Vorschau im Dashboard: in der Berichtssprache wie die App und der Versand (Edge); Deutsch wie bisher
   const M = await web('src/winterdex/auftraggeberMail.ts');
@@ -614,12 +625,13 @@ console.log('\n[Rechtstexte] Rechtstexte je Sprache (lib/rechtsUrl.ts = App = Ed
   for (const s of SPRACHEN) {
     const r = B.vorschauDaten({ ...basisO, ops: [], sprache: s });
     const m = mail(r.daten);
-    const ok2 = r.daten.sprache === s && r.daten.datenschutzUrl === `${WEB}/en/privacy.html#auftraggeber-bericht` && m.html.includes(`${WEB}/en/privacy.html#auftraggeber-bericht`) && !m.html.includes('datenschutz.html')
+    const dsUrl = `${fassung(ORDNER[s], 'datenschutz')}#auftraggeber-bericht`;
+    const ok2 = r.daten.sprache === s && r.daten.datenschutzUrl === dsUrl && m.html.includes(dsUrl) && !m.html.includes('datenschutz.html')
       && m.name && (s !== 'en' || m.name === 'Property') && r.daten.objekte[0].einsaetze[0].menge === (s === 'en' ? 'approx. 10 kg' : '10 kg') && !/ca\. 10 kg|Muster GmbH über WinterDex/.test(m.html)
       && M.absenderAnzeige('Muster GmbH', undefined, undefined, M.berichtModell(r.daten).sprache) !== M.absenderAnzeige('Muster GmbH');
     if (!ok2) vFalsch.push(s);
   }
-  check(`Vorschau in ${SPRACHEN.length} Berichtssprachen: Sprache der Mail, Datenschutz-Link englische Fassung, Ersatzname/Menge/Absender in dieser Sprache`, vFalsch.length === 0, vFalsch);
+  check(`Vorschau in ${SPRACHEN.length} Berichtssprachen: Sprache der Mail, Datenschutz-Link in der Fassung der Sprache, Ersatzname/Menge/Absender in dieser Sprache`, vFalsch.length === 0, vFalsch);
   check('Absender/Datum in der Vorschau: Deutsch wie bisher', M.absenderAnzeige('Muster GmbH', undefined, undefined, 'de') === M.absenderAnzeige('Muster GmbH') && M.tagLang('2026-12-15', 'de') === M.tagLang('2026-12-15'));
   const teil = lies('src/winterdex/AuftraggeberBerichtTeil.tsx');
   const karte = lies('src/winterdex/KundenLinkKarte.tsx');

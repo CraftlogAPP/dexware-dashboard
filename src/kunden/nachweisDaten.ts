@@ -241,7 +241,7 @@ export const DEXWARE_LINK = 'https://dexware.app/?utm_source=kunden-link&utm_med
 export const DATENSCHUTZ_LINK = 'https://winterdex.dexware.app/datenschutz.html#kunden-link';
 export const IMPRESSUM_LINK = 'https://winterdex.dexware.app/impressum.html';
 /** Dieselben Seiten in der Sprache der Seite (lib/rechtsUrl.ts, gleiche Regel wie App und Mail): Deutsch = die Links oben,
- *  jede andere Sprache = die englische Fassung mit demselben Anker. */
+ *  sonst die Fassung der Sprache (12 Sprachen) bzw. die englische, mit demselben Anker. */
 export const datenschutzLink = (sprache?: string | null): string => rechtsUrl('datenschutz', sprache, 'kunden-link');
 export const impressumLink = (sprache?: string | null): string => rechtsUrl('impressum', sprache);
 /** Abschnitt „m) Nachweis per Mail“ (Abmelde-Seite) in der Sprache der Seite — Deutsch = DATENSCHUTZ_LINK mit Anker

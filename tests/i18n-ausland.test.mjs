@@ -590,6 +590,12 @@ console.log('\n[Wege] Update 2 (Gesamtprüfung R2b N4): keine Restwege auf die d
   if (WEB && existsSync(path.join(WEB, 'en/privacy.html'))) {
     const p = readFileSync(path.join(WEB, 'en/privacy.html'), 'utf8');
     check('(c) Website en/privacy.html: kein Link auf die Dashboard-Wurzel', !/href="https:\/\/dashboard\.dexware\.app\/?"/.test(p), (p.match(/href="https:\/\/dashboard\.dexware\.app[^"]*"/g) ?? []));
+    // dieselbe Regel für die Sprachfassungen der Datenschutzerklärung (seit 18.12.2026, sobald im winterdex-web-Stand vorhanden)
+    const fassungen = ['fr', 'it', 'nl', 'pl', 'cs', 'hu', 'ro', 'bg', 'fi', 'sv', 'nb', 'da'].filter((c) => existsSync(path.join(WEB, c, 'privacy.html')));
+    if (fassungen.length) {
+      const wurzel = fassungen.filter((c) => /href="https:\/\/dashboard\.dexware\.app\/?"/.test(readFileSync(path.join(WEB, c, 'privacy.html'), 'utf8')));
+      check(`(c) Website <sprache>/privacy.html (${fassungen.length} Sprachen): kein Link auf die Dashboard-Wurzel`, wurzel.length === 0, wurzel);
+    }
   } else console.log('  –     ohne WINTERDEX_WEB: en/privacy.html nicht geprüft');
 }
 

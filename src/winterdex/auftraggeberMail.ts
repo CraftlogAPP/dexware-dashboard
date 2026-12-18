@@ -281,8 +281,8 @@ interface MailTexte {
   lang: string;
   pruefcode: string;
   korrekturMarke: string;
-  /** Link-Text zur Datenschutzerklärung; außer Deutsch/Englisch mit Hinweis, dass die Seite englisch ist (es gibt sie nur
-   *  deutsch und englisch, rechtsUrl) */
+  /** Link-Text zur Datenschutzerklärung (ohne Sprach-Hinweis: der Link führt zur Fassung in der Sprache der Mail, rechtsUrl;
+   *  bis 18.12.2026 gab es sie nur deutsch und englisch, darum stand dort zeitweise „(en anglais)“ usw.) */
   datenschutz: string;
   /** Trennzeichen der Uhrzeit (fehlt = „:“; Finnisch/Dänisch „.“) */
   uhrTrenner?: string;
@@ -530,7 +530,7 @@ const FR: MailTexte = {
   lang: 'fr',
   pruefcode: 'Code de vérification',
   korrekturMarke: `Correction${NB}: `,
-  datenschutz: 'Confidentialité (en anglais)',
+  datenschutz: 'Confidentialité',
   tagForm: (wt, datum) => `${wt} ${datum}`,
   doppelpunkt: `${NB}:`,
 };
@@ -593,7 +593,7 @@ const IT: MailTexte = {
   lang: 'it',
   pruefcode: 'Codice di verifica',
   korrekturMarke: 'Correzione: ',
-  datenschutz: 'Privacy (in inglese)',
+  datenschutz: 'Privacy',
   tagForm: (wt, datum) => `${wt} ${datum}`,
 };
 
@@ -655,7 +655,7 @@ const NL: MailTexte = {
   lang: 'nl',
   pruefcode: 'Controlecode',
   korrekturMarke: 'Correctie: ',
-  datenschutz: 'Privacyverklaring (Engelstalig)',
+  datenschutz: 'Privacyverklaring',
   tagForm: (wt, datum) => `${wt} ${datum}`,
 };
 
@@ -715,7 +715,7 @@ const PL: MailTexte = {
   lang: 'pl',
   pruefcode: 'Kod weryfikacyjny',
   korrekturMarke: 'Korekta: ',
-  datenschutz: 'Polityka prywatności (po angielsku)',
+  datenschutz: 'Polityka prywatności',
 };
 
 const CS: MailTexte = {
@@ -773,7 +773,7 @@ const CS: MailTexte = {
   lang: 'cs',
   pruefcode: 'Ověřovací kód',
   korrekturMarke: 'Oprava: ',
-  datenschutz: 'Ochrana osobních údajů (anglicky)',
+  datenschutz: 'Ochrana osobních údajů',
   tagForm: (wt, datum) => `${wt} ${datum}`,
 };
 
@@ -834,7 +834,7 @@ const HU: MailTexte = {
   lang: 'hu',
   pruefcode: 'Ellenőrző kód:',
   korrekturMarke: 'Javítás: ',
-  datenschutz: 'Adatvédelem (angol nyelvű)',
+  datenschutz: 'Adatvédelem',
   tagForm: (wt, datum) => `${datum}, ${wt}`,
 };
 
@@ -897,7 +897,7 @@ const RO: MailTexte = {
   lang: 'ro',
   pruefcode: 'Cod de verificare',
   korrekturMarke: 'Corectură: ',
-  datenschutz: 'Confidențialitate (în limba engleză)',
+  datenschutz: 'Confidențialitate',
 };
 
 const BG: MailTexte = {
@@ -958,7 +958,7 @@ const BG: MailTexte = {
   lang: 'bg',
   pruefcode: 'Код за проверка',
   korrekturMarke: 'Корекция: ',
-  datenschutz: 'Поверителност (на английски)',
+  datenschutz: 'Поверителност',
 };
 
 const FI: MailTexte = {
@@ -1018,7 +1018,7 @@ const FI: MailTexte = {
   lang: 'fi',
   pruefcode: 'Tarkistuskoodi',
   korrekturMarke: 'Korjaus: ',
-  datenschutz: 'Tietosuoja (englanniksi)',
+  datenschutz: 'Tietosuoja',
   uhrTrenner: '.',
   tagForm: (wt, datum) => `${wt} ${datum}`,
 };
@@ -1077,7 +1077,7 @@ const SV: MailTexte = {
   lang: 'sv',
   pruefcode: 'Verifieringskod',
   korrekturMarke: 'Rättelse: ',
-  datenschutz: 'Integritetspolicy (på engelska)',
+  datenschutz: 'Integritetspolicy',
   tagForm: (wt, datum) => `${wt} ${datum}`,
 };
 
@@ -1085,7 +1085,7 @@ const NB_TEXTE: MailTexte = {
   massnahme: { cleared: 'Brøytet', gritted: 'Strødd', cleared_gritted: 'Brøytet + strødd', checked_no_action: 'Kontrollert – ingen tiltak nødvendig' },
   massnahmeSonst: 'Oppdrag',
   ausfuehrung: { hand: 'for hånd', geraet: 'med maskin', fahrzeug: 'med kjøretøy' },
-  zustand: { trocken: 'tørt', nass: 'vått', glaette: 'rim/glatte', schnee: 'snø', eisregen: 'isregn' },
+  zustand: { trocken: 'tørt', nass: 'vått', glaette: 'rim/glatt føre', schnee: 'snø', eisregen: 'isregn' },
   streumittel: { Splitt: 'Strøsand', Salz: 'Salt', Sole: 'Saltlake', Granulat: 'Granulat', Sonstiges: 'Annet' }, // i18n-ok: gespeicherte deutsche Werte
   gps: { vor_ort: 'Bekreftet på stedet med GPS', gps: 'GPS-stempel finnes, ikke bekreftet ved eiendommen', ohne: 'Uten GPS-stempel' },
   wochentag: ['Søndag', 'Mandag', 'Tirsdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lørdag'],
@@ -1135,7 +1135,7 @@ const NB_TEXTE: MailTexte = {
   lang: 'nb',
   pruefcode: 'Kontrollkode',
   korrekturMarke: 'Rettelse: ',
-  datenschutz: 'Personvern (på engelsk)',
+  datenschutz: 'Personvern',
   tagForm: (wt, datum) => `${wt} ${datum}`,
 };
 
@@ -1193,7 +1193,7 @@ const DA: MailTexte = {
   lang: 'da',
   pruefcode: 'Kontrolkode',
   korrekturMarke: 'Rettelse: ',
-  datenschutz: 'Privatlivspolitik (på engelsk)',
+  datenschutz: 'Privatlivspolitik',
   uhrTrenner: '.',
   tagForm: (wt, datum) => `${wt} d. ${datum}`,
 };
