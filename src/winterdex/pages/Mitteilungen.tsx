@@ -5,9 +5,8 @@ import { useEffect, useState } from 'react';
 import { useMitteilungen } from '../mitteilungenKontext';
 import { EintragInhalt } from '../MitteilungsCenter';
 import { EINSTELLEN_HINWEIS, GRUPPE_TEXT, gruppieren, istNeu, leerText, SEITE_TEXT } from '../mitteilungenDaten';
-import { letzterStand, standText } from '../heuteNachtDaten';
+import { letzterStand, quellenDerMitteilungen, standText } from '../heuteNachtDaten';
 import { quellenZeileFuer } from '../wetterGuide';
-import { weitereQuellen } from '../wetterQuelle';
 import { useOrgOptional } from '../../components/OrgContext';
 import { faehigFuer, guideImAusland } from '../wetterFaehig';
 import { $t, $tj } from '../../i18n/index.ts';
@@ -45,8 +44,8 @@ export function MitteilungenSeite() {
   if (st.laedt && !st.da) return <Laedt />;
   if (!st.da) return <NichtDa />;
   const karte = org && guideImAusland(land) ? letzterStand(org.id)?.d : null;
-  const messung = karte?.ausland_nennungen_guide ?? [];
-  const weitere = karte ? [...new Set([...weitereQuellen(karte.quellen, karte.ausland_nennungen), ...messung])] : [];
+  const messung = !!karte?.ausland_nennungen_guide?.length;
+  const weitere = karte ? quellenDerMitteilungen(karte) : [];
   const jetzt = st.abgerufen ?? Date.now();
   const gruppen = gruppieren(st.liste, jetzt, st.tz);
   return (
@@ -77,7 +76,7 @@ export function MitteilungenSeite() {
         ))
       )}
       <p className="muted small">{EINSTELLEN_HINWEIS}</p>
-      {(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className="muted small">{[quellenZeileFuer(land, messung.length > 0), weitere.join(' · ')].filter(Boolean).join(' ')}</p>}
+      {(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className="muted small">{[quellenZeileFuer(land, messung), weitere.join(' · ')].filter(Boolean).join(' ')}</p>}
     </div>
   );
 }

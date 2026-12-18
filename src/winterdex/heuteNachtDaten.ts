@@ -1336,6 +1336,19 @@ export function aktuelleEreignisse(liste: HnEreignis[] | null, jetzt: number): {
   return { zeigen, ausgeblendet: liste.length - zeigen.length };
 }
 
+/** Quellen unter den Mitteilungen im Ausland: die der Kartenwerte (nennungen) und die der Mitteilungen (nennungen_guide), ohne Doppelte */
+export function quellenDerMitteilungen(d: Pick<HeuteNacht, 'quellen' | 'ausland_nennungen' | 'ausland_nennungen_guide'>): string[] {
+  return [...new Set([...weitereQuellen(d.quellen, d.ausland_nennungen), ...(d.ausland_nennungen_guide ?? [])])];
+}
+
+/**
+ * Quelle direkt am Eisregen-Ereignis (K5) der Karte: nur dort fließen Messungen ein (nennungen_guide). Die Fußzeile der Karte
+ * nennt sie nicht, sie gehört zu den Werten. null = DE/AT/CH, anderes Ereignis oder keine solche Quelle.
+ */
+export function ereignisQuelle(e: Pick<HnEreignis, 'art'>, d: Pick<HeuteNacht, 'ausland_nennungen_guide'>, land: string | null | undefined): string | null {
+  return e.art === 'eisregen' && !faehigFuer(land).glaetteWeckung && d.ausland_nennungen_guide?.length ? d.ausland_nennungen_guide.join(' · ') : null;
+}
+
 /**
  * Ereignis des Wetter-Guides (nur Pro) als Zeile — bevorzugt der gesendete Wortlaut (Server, ohne Namen), aber nur, wenn er
  * aktuell ist (wortlautFrisch); sonst die Zeile aus den heutigen Werten des Ereignisses. Ein Beginn vor heute steht nicht

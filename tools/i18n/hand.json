@@ -4219,6 +4219,55 @@
           "{[quellenZeileFuer(land, messung.length > 0), weitere.join(' · ')]"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/heuteNachtDaten.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellen der Mitteilungen getrennt von den Quellen der Kartenwerte — unter der Liste beide ohne Doppelte, am Eisregen-Ereignis nur die der Mitteilungen",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "/**\n * Ereignis des Wetter-Guides (nur Pro) als Zeile",
+          "/** Quellen unter den Mitteilungen im Ausland: die der Kartenwerte (nennungen) und die der Mitteilungen (nennungen_guide), ohne Doppelte */\nexport function quellenDerMitteilungen(d: Pick<HeuteNacht, 'quellen' | 'ausland_nennungen' | 'ausland_nennungen_guide'>): string[] {\n  return [...new Set([...weitereQuellen(d.quellen, d.ausland_nennungen), ...(d.ausland_nennungen_guide ?? [])])];\n}\n\n/**\n * Quelle direkt am Eisregen-Ereignis (K5) der Karte: nur dort fließen Messungen ein (nennungen_guide). Die Fußzeile der Karte\n * nennt sie nicht, sie gehört zu den Werten. null = DE/AT/CH, anderes Ereignis oder keine solche Quelle.\n */\nexport function ereignisQuelle(e: Pick<HnEreignis, 'art'>, d: Pick<HeuteNacht, 'ausland_nennungen_guide'>, land: string | null | undefined): string | null {\n  return e.art === 'eisregen' && !faehigFuer(land).glaetteWeckung && d.ausland_nennungen_guide?.length ? d.ausland_nennungen_guide.join(' · ') : null;\n}\n\n/**\n * Ereignis des Wetter-Guides (nur Pro) als Zeile"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/HeuteNacht.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quelle der Mitteilungen am Eisregen-Ereignis der Karte — nur außerhalb von DE/AT/CH (ereignisQuelle)",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "  ereignisZeile,\n",
+          "  ereignisQuelle,\n  ereignisZeile,\n"
+        ],
+        [
+          "                  {ereignisZeile(e, jetzt, tz)}\n",
+          "                  {ereignisZeile(e, jetzt, tz)}\n                  {ereignisQuelle(e, d, land) && <span className=\"muted\"> · {ereignisQuelle(e, d, land)}</span>}\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Mitteilungen.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): beide Quellenlisten ohne Doppelte (quellenDerMitteilungen)",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { weitereQuellen } from '../wetterQuelle';\n",
+          ""
+        ],
+        [
+          "import { letzterStand, standText } from '../heuteNachtDaten';",
+          "import { letzterStand, quellenDerMitteilungen, standText } from '../heuteNachtDaten';"
+        ],
+        [
+          "  const messung = karte?.ausland_nennungen_guide ?? [];\n  const weitere = karte ? [...new Set([...weitereQuellen(karte.quellen, karte.ausland_nennungen), ...messung])] : [];\n",
+          "  const messung = !!karte?.ausland_nennungen_guide?.length;\n  const weitere = karte ? quellenDerMitteilungen(karte) : [];\n"
+        ],
+        [
+          "quellenZeileFuer(land, messung.length > 0)",
+          "quellenZeileFuer(land, messung)"
+        ]
+      ]
     }
   ]
 }

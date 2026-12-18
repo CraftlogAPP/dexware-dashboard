@@ -56,6 +56,7 @@ import {
   bandKernsatz,
   betroffenAllesErledigt,
   betroffenZeile,
+  ereignisQuelle,
   ereignisZeile,
   erledigtHeute,
   frost,
@@ -1035,6 +1036,7 @@ export function HeuteNachtKarte({
               {ereignisZeilen.map((e, i) => (
                 <Info key={`e${i}`} icon={BellRing}>
                   {ereignisZeile(e, jetzt, tz)}
+                  {ereignisQuelle(e, d, land) && <span className="muted"> · {ereignisQuelle(e, d, land)}</span>}
                 </Info>
               ))}
               {mitMitteilungen && links.mitteilungen && (

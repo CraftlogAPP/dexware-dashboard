@@ -103,7 +103,7 @@ console.log('\n[Stellen] jede Wetter-/Paket-Stelle fragt die Regel');
   hat('src/winterdex/MitteilungsCenter.tsx', 'if (!faehigFuer(land).glaetteWeckung && st.liste.length === 0) return null;',
     'const warnung = faehigFuer(org?.land ?? null).glaetteWeckung;', 'if (stand === null && st?.da && uid && warnung) setStand(', 'roh.liste.map((m) => mitteilungAnzeige(m, false))');
   hat('src/winterdex/pages/Mitteilungen.tsx', 'const wetter = faehig.glaetteWeckung;', 'leerText(wetter ? st.pro : null)',
-    '{(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className="muted small">{[quellenZeileFuer(land, messung.length > 0), weitere.join(\' · \')].filter(Boolean).join(\' \')}</p>}', '{GRUPPE_TEXT[g.gruppe]}</h2>');
+    '{(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className="muted small">{[quellenZeileFuer(land, messung), weitere.join(\' · \')].filter(Boolean).join(\' \')}</p>}', '{GRUPPE_TEXT[g.gruppe]}</h2>');
   hat('src/components/AboPage.tsx', 'const angebote = dexwareAngeboteSichtbar(orgCtx?.org.land ?? null);', 'angebote && !kaufFertig && kasse', 'const paketInfo = angebote ? paketInfoText(');
   hat('src/winterdex/WinterdexArea.tsx', 'const angebote = dexwareAngeboteSichtbar(data?.org.land ?? null);', '{angebote && (dank.data === true', '{OBJEKTDEX_OEFFENTLICH && angebote && (');
   hat('src/winterdex/Onboarding.tsx', "if (!faehigFuer(beigetreten?.org.land ?? null).glaetteWeckung) {", "fertig === 'inhaber' && !faehigFuer(gewaehlt).glaetteWeckung");
@@ -497,6 +497,16 @@ console.log('\n[Quellen] Wetter im Ausland: Quellen als Liste vom Server, ohne W
     const NOAA = 'aviationweather.gov (NOAA/National Weather Service)';
     const g = HN.heuteNachtLesen(roh({ ausland: { modell: 'icon-eu', nennungen: [], nennungen_guide: [NOAA] } }));
     check('ausland.nennungen_guide gelesen, Fußzeile der Karte ohne sie', g.ausland_nennungen_guide?.[0] === NOAA && !/NOAA/.test(HN.fussZeile(HN.fuerLand(g, 'FI'), jetzt, tz)));
+    // beide Richtungen: Kartenwerte → Fußzeile und Liste; Mitteilungen → nur Liste und Eisregen-Ereignis
+    const FMI = 'Finnish Meteorological Institute (CC BY 4.0)';
+    const lies2 = (a) => HN.heuteNachtLesen(roh({ ausland: { modell: 'icon-eu', ...a } }));
+    const fuss = (d) => HN.fussZeile(HN.fuerLand(d, 'FI'), jetzt, tz);
+    const [nurKarte, nurGuide, beides, doppelt, keins] = [{ nennungen: [FMI] }, { nennungen_guide: [NOAA] }, { nennungen: [FMI], nennungen_guide: [NOAA] }, { nennungen: [FMI, NOAA], nennungen_guide: [NOAA, FMI] }, {}].map(lies2);
+    const J = (d) => HN.quellenDerMitteilungen(d).join('|');
+    check('nennungen → Fußzeile der Karte und Liste; nennungen_guide → nur Liste', fuss(nurKarte).includes(FMI) && J(nurKarte) === FMI && !fuss(nurGuide).includes(NOAA) && J(nurGuide) === NOAA && fuss(nurGuide) === fuss(keins), [fuss(nurKarte), fuss(nurGuide)]);
+    check('… beide: Karte nur ihre, Liste beide ohne Doppelte; ohne neues Feld wie bisher', fuss(beides).includes(FMI) && !fuss(beides).includes(NOAA) && J(beides) === `${FMI}|${NOAA}` && J(doppelt) === `${FMI}|${NOAA}` && J(keins) === '', [fuss(beides), J(beides), J(doppelt)]);
+    check('… am Ereignis der Karte: nur bei Eisregen, nur die Quelle der Mitteilungen, in DE/AT/CH nie', HN.ereignisQuelle({ art: 'eisregen' }, beides, 'FI') === NOAA && HN.ereignisQuelle({ art: 'schnee' }, beides, 'FI') === null && HN.ereignisQuelle({ art: 'eisregen' }, nurKarte, 'FI') === null && ['DE', 'AT', 'CH', null].every((l) => HN.ereignisQuelle({ art: 'eisregen' }, beides, l) === null));
+    check('… Karte zeigt sie hinter der Ereigniszeile', /\{ereignisZeile\(e, jetzt, tz\)\}\s*\{ereignisQuelle\(e, d, land\) && <span className="muted"> · \{ereignisQuelle\(e, d, land\)\}<\/span>\}/.test(hnq));
     check('… leer, fehlt oder unbrauchbar: kein Feld', [undefined, null, [], 'x'].every((v) => !('ausland_nennungen_guide' in HN.heuteNachtLesen(roh({ ausland: { modell: 'icon-eu', nennungen_guide: v } })))));
     const WG = await web('src/winterdex/wetterGuide.ts');
     const saetze = [];
