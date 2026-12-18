@@ -108,6 +108,8 @@ export interface HeuteNacht {
   ausland_modell?: string;
   /** Wetter im Ausland (optional): fertige Nennungen weiterer Quellen laut Server (`ausland.nennungen`) */
   ausland_nennungen?: string[];
+  /** Wetter im Ausland (optional): Quellen nur der Mitteilungen (`ausland.nennungen_guide`, z. B. Flughafen-Messungen) — nicht auf der Karte */
+  ausland_nennungen_guide?: string[];
   /** Wetter im Ausland (optional, nur Europa): `ausland.frost` — erste Stunde der nächsten 12 mit höchstens +1 °C, tiefste Temperatur */
   ausland_frost?: { ab: string; t: number };
   /** nur fuerLand: derselbe Wert für die Zeile „Frost möglich“ (frostZeile) */
@@ -164,6 +166,7 @@ export function heuteNachtLesen(x: unknown): HeuteNacht | null {
   // ausland_modell: dieselbe Angabe im gemerkten Stand dieses Browsers (dort liegt sie schon gelesen)
   const modell = modellName((istObj(x.ausland) ? x.ausland.modell : null) ?? x.ausland_modell);
   const weitere = nennungen((istObj(x.ausland) ? x.ausland.nennungen : null) ?? x.ausland_nennungen);
+  const guide = nennungen((istObj(x.ausland) ? x.ausland.nennungen_guide : null) ?? x.ausland_nennungen_guide);
   const frost = frostLesen((istObj(x.ausland) ? x.ausland.frost : null) ?? x.ausland_frost);
   return {
     v: 1,
@@ -174,6 +177,7 @@ export function heuteNachtLesen(x: unknown): HeuteNacht | null {
     quelle_text: quellText(x.quelle_text),
     ...(modell ? { ausland_modell: modell } : null),
     ...(weitere.length ? { ausland_nennungen: weitere } : null),
+    ...(guide.length ? { ausland_nennungen_guide: guide } : null),
     ...(frost ? { ausland_frost: frost } : null),
     gebiet: {
       name: text(g.name),

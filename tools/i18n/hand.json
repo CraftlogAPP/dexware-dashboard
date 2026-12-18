@@ -4170,6 +4170,55 @@
           "            {d.lage.satz && <p className=\"hn-lage\">{d.lage.satz}</p>}\n            {frost && (\n              <p className=\"hn-zustand\">\n                <Thermometer className=\"i\" aria-hidden />\n                <span>{frost}</span>\n              </p>\n            )}\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/heuteNachtDaten.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellen nur der Mitteilungen (ausland.nennungen_guide) lesen — nicht auf der Karte, DE/AT/CH ohne das Feld",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "  ausland_nennungen?: string[];\n",
+          "  ausland_nennungen?: string[];\n  /** Wetter im Ausland (optional): Quellen nur der Mitteilungen (`ausland.nennungen_guide`, z. B. Flughafen-Messungen) — nicht auf der Karte */\n  ausland_nennungen_guide?: string[];\n"
+        ],
+        [
+          "  const frost = frostLesen((istObj",
+          "  const guide = nennungen((istObj(x.ausland) ? x.ausland.nennungen_guide : null) ?? x.ausland_nennungen_guide);\n  const frost = frostLesen((istObj"
+        ],
+        [
+          "    ...(weitere.length ? { ausland_nennungen: weitere } : null),\n",
+          "    ...(weitere.length ? { ausland_nennungen: weitere } : null),\n    ...(guide.length ? { ausland_nennungen_guide: guide } : null),\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/wetterGuide.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Vermerk „Vorhersagen und einzelne Messungen“, sobald der Server eigene Quellen der Mitteilungen nennt — nur außerhalb von DE/AT/CH",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "/** Quellen unter „Hinweis und Datenquellen“ je Land des Betriebs",
+          "const QUELLEN_ZEILE_AUSLAND_MESSUNG = 'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen und einzelne Messungen, keine amtlichen Warnungen für dein Land.';\n\n/** Quellen unter „Hinweis und Datenquellen“ je Land des Betriebs"
+        ],
+        [
+          "export function quellenZeileFuer(land: string | null | undefined): string {\n  return land === 'DE' ? QUELLEN_ZEILE_DE : guideImAusland(land) ? QUELLEN_ZEILE_AUSLAND : QUELLEN_ZEILE;",
+          "export function quellenZeileFuer(land: string | null | undefined, messungen = false): string {\n  return land === 'DE' ? QUELLEN_ZEILE_DE : guideImAusland(land) ? (messungen ? QUELLEN_ZEILE_AUSLAND_MESSUNG : QUELLEN_ZEILE_AUSLAND) : QUELLEN_ZEILE;"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Mitteilungen.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellen der Mitteilungen (ausland.nennungen_guide) unter der Liste — nur außerhalb von DE/AT/CH",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "  const weitere = karte ? weitereQuellen(karte.quellen, karte.ausland_nennungen) : [];\n",
+          "  const messung = karte?.ausland_nennungen_guide ?? [];\n  const weitere = karte ? [...new Set([...weitereQuellen(karte.quellen, karte.ausland_nennungen), ...messung])] : [];\n"
+        ],
+        [
+          "{[quellenZeileFuer(land), weitere.join(' · ')]",
+          "{[quellenZeileFuer(land, messung.length > 0), weitere.join(' · ')]"
+        ]
+      ]
     }
   ]
 }

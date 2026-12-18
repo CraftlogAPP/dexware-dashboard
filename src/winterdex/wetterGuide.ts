@@ -193,13 +193,17 @@ const $QUELLEN_ZEILE_AUSLAND = () => $t('wd.wetterGuide.datenbasisDwdAusland');
 let QUELLEN_ZEILE_AUSLAND = $QUELLEN_ZEILE_AUSLAND();
 $modulText(() => (QUELLEN_ZEILE_AUSLAND = $QUELLEN_ZEILE_AUSLAND()));
 
+const $QUELLEN_ZEILE_AUSLAND_MESSUNG = () => $t('wd.wetterGuide.datenbasisDwdAuslandMessung');
+let QUELLEN_ZEILE_AUSLAND_MESSUNG = $QUELLEN_ZEILE_AUSLAND_MESSUNG();
+$modulText(() => (QUELLEN_ZEILE_AUSLAND_MESSUNG = $QUELLEN_ZEILE_AUSLAND_MESSUNG()));
+
 /** Quellen unter „Hinweis und Datenquellen“ je Land des Betriebs (org.land, ISO-Code): 'DE' → DWD zuerst, sonst QUELLEN. */
 export function quellenFuer(land: string | null | undefined): readonly string[] {
   return land === 'DE' ? quellenDe() : QUELLEN;
 }
 /** Quellenzeile unter der Mitteilungsliste je Land des Betriebs: 'DE' → DWD zuerst, Ausland → DWD, sonst QUELLEN_ZEILE. */
-export function quellenZeileFuer(land: string | null | undefined): string {
-  return land === 'DE' ? QUELLEN_ZEILE_DE : guideImAusland(land) ? QUELLEN_ZEILE_AUSLAND : QUELLEN_ZEILE;
+export function quellenZeileFuer(land: string | null | undefined, messungen = false): string {
+  return land === 'DE' ? QUELLEN_ZEILE_DE : guideImAusland(land) ? (messungen ? QUELLEN_ZEILE_AUSLAND_MESSUNG : QUELLEN_ZEILE_AUSLAND) : QUELLEN_ZEILE;
 }
 
 /** Wie die Arten je Handy eingestellt werden (G8) — Dashboard schaltet nichts */

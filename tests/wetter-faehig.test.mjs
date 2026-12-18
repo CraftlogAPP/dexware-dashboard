@@ -103,7 +103,7 @@ console.log('\n[Stellen] jede Wetter-/Paket-Stelle fragt die Regel');
   hat('src/winterdex/MitteilungsCenter.tsx', 'if (!faehigFuer(land).glaetteWeckung && st.liste.length === 0) return null;',
     'const warnung = faehigFuer(org?.land ?? null).glaetteWeckung;', 'if (stand === null && st?.da && uid && warnung) setStand(', 'roh.liste.map((m) => mitteilungAnzeige(m, false))');
   hat('src/winterdex/pages/Mitteilungen.tsx', 'const wetter = faehig.glaetteWeckung;', 'leerText(wetter ? st.pro : null)',
-    '{(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className="muted small">{[quellenZeileFuer(land), weitere.join(\' · \')].filter(Boolean).join(\' \')}</p>}', '{GRUPPE_TEXT[g.gruppe]}</h2>');
+    '{(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className="muted small">{[quellenZeileFuer(land, messung.length > 0), weitere.join(\' · \')].filter(Boolean).join(\' \')}</p>}', '{GRUPPE_TEXT[g.gruppe]}</h2>');
   hat('src/components/AboPage.tsx', 'const angebote = dexwareAngeboteSichtbar(orgCtx?.org.land ?? null);', 'angebote && !kaufFertig && kasse', 'const paketInfo = angebote ? paketInfoText(');
   hat('src/winterdex/WinterdexArea.tsx', 'const angebote = dexwareAngeboteSichtbar(data?.org.land ?? null);', '{angebote && (dank.data === true', '{OBJEKTDEX_OEFFENTLICH && angebote && (');
   hat('src/winterdex/Onboarding.tsx', "if (!faehigFuer(beigetreten?.org.land ?? null).glaetteWeckung) {", "fertig === 'inhaber' && !faehigFuer(gewaehlt).glaetteWeckung");
@@ -384,7 +384,7 @@ console.log('\n[Ausland] Wetter als Vorhersage außerhalb DE/AT/CH; DE/AT/CH vor
   // --- neue Texte in allen Sprachen, auch im Übersetzungs-Speicher
   const NEU = ['wd.HeuteNacht.jetzt', 'wd.HeuteNacht.standOfflineAusland', 'wd.HeuteNacht.schneeEisregenAufsHandyMit', 'wd.HeuteNacht.schneeEisregenAufsHandyPro', 'wd.HeuteNacht.wetterGuideAktivAusland',
     'wd.heuteNachtDaten.trocken', 'wd.heuteNachtDaten.zeitweise2', 'wd.heuteNachtDaten.caMenge', 'wd.mitteilungenDaten.auslandSchneeKommt', 'wd.mitteilungenDaten.auslandEisregen',
-    'wd.mitteilungenDaten.auslandSchneefallVorbei', 'wd.mitteilungenDaten.auslandUpdate', 'wd.wetterGuide.datenbasisDwdAusland', 'wd.heuteNachtDaten.datenbasisDwdModell', 'wd.heuteNachtDaten.datenbasisDwd', 'wd.AboWetterAusland.text'];
+    'wd.mitteilungenDaten.auslandSchneefallVorbei', 'wd.mitteilungenDaten.auslandUpdate', 'wd.wetterGuide.datenbasisDwdAusland', 'wd.wetterGuide.datenbasisDwdAuslandMessung', 'wd.heuteNachtDaten.datenbasisDwdModell', 'wd.heuteNachtDaten.datenbasisDwd', 'wd.AboWetterAusland.text'];
   const DE = K.deutscheTexte();
   const VERBOTEN = /Frühwarnung|early warning|préalerte|preallerta|garant|rechtssicher|lückenlos/i;
   const luecken = [];
@@ -491,6 +491,24 @@ console.log('\n[Quellen] Wetter im Ausland: Quellen als Liste vom Server, ohne W
   check('… ein Wert genügt: Karte wie sonst, mit Quelle', HN.hnZustand(karte({ ampel_gesamt: null, stunden: std({ mm: null, art: null, ampel: null }) })) === 'karte' && /Wetterdienst/.test(fuss({ quellen: [], ampel_gesamt: null, stunden: std({ mm: null, art: null, ampel: null }) })));
   const hnq = lies('src/winterdex/HeuteNacht.tsx');
   check('… Wortlaut und Stelle auf der Karte', K.deutscheTexte()['wd.HeuteNacht.wetterGeradeNichtVerfuegbar'].startsWith('Wetter gerade nicht verfügbar – Wetterlage bitte selbst prüfen.') && /zustand === 'ohne_werte' \? \(\s*gestoert === null && offlineSeit === null && \(/.test(hnq));
+
+  // Quellen nur der Mitteilungen (ausland.nennungen_guide): unter der Liste, nie auf der Karte; ohne sie kein Wort von Messungen
+  {
+    const NOAA = 'aviationweather.gov (NOAA/National Weather Service)';
+    const g = HN.heuteNachtLesen(roh({ ausland: { modell: 'icon-eu', nennungen: [], nennungen_guide: [NOAA] } }));
+    check('ausland.nennungen_guide gelesen, Fußzeile der Karte ohne sie', g.ausland_nennungen_guide?.[0] === NOAA && !/NOAA/.test(HN.fussZeile(HN.fuerLand(g, 'FI'), jetzt, tz)));
+    check('… leer, fehlt oder unbrauchbar: kein Feld', [undefined, null, [], 'x'].every((v) => !('ausland_nennungen_guide' in HN.heuteNachtLesen(roh({ ausland: { modell: 'icon-eu', nennungen_guide: v } })))));
+    const WG = await web('src/winterdex/wetterGuide.ts');
+    const saetze = [];
+    for (const s of ['de', 'en', 'fr', 'it', 'nl', 'pl', 'cs', 'hu', 'ro', 'bg', 'fi', 'sv', 'nb', 'da']) {
+      ui(s);
+      const [a, b] = [WG.quellenZeileFuer('FI'), WG.quellenZeileFuer('FI', true)].map((x) => x.split(/(?<=[.!?])\s/));
+      if (a.length !== b.length || a.filter((x, i) => x !== b[i]).length !== 1) saetze.push(s);
+    }
+    ui('de');
+    check('… Vermerk: genau ein Satz anders, in allen Sprachen', saetze.length === 0, saetze);
+    check('… Deutsch „Vorhersagen und einzelne Messungen“; DE/AT/CH unverändert', /Das sind Vorhersagen und einzelne Messungen, keine amtlichen Warnungen für dein Land\.$/.test(WG.quellenZeileFuer('FI', true)) && ['DE', 'AT', 'CH', null].every((l) => WG.quellenZeileFuer(l, true) === WG.quellenZeileFuer(l)));
+  }
 
   // Frost-Hinweis (ausland.frost): ab +1 °C nur „möglich“, ohne Temperatur, nicht neben Glätte; DE/AT/CH nie (wie App)
   {

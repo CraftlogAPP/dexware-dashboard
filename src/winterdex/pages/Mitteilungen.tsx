@@ -45,7 +45,8 @@ export function MitteilungenSeite() {
   if (st.laedt && !st.da) return <Laedt />;
   if (!st.da) return <NichtDa />;
   const karte = org && guideImAusland(land) ? letzterStand(org.id)?.d : null;
-  const weitere = karte ? weitereQuellen(karte.quellen, karte.ausland_nennungen) : [];
+  const messung = karte?.ausland_nennungen_guide ?? [];
+  const weitere = karte ? [...new Set([...weitereQuellen(karte.quellen, karte.ausland_nennungen), ...messung])] : [];
   const jetzt = st.abgerufen ?? Date.now();
   const gruppen = gruppieren(st.liste, jetzt, st.tz);
   return (
@@ -76,7 +77,7 @@ export function MitteilungenSeite() {
         ))
       )}
       <p className="muted small">{EINSTELLEN_HINWEIS}</p>
-      {(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className="muted small">{[quellenZeileFuer(land), weitere.join(' · ')].filter(Boolean).join(' ')}</p>}
+      {(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className="muted small">{[quellenZeileFuer(land, messung.length > 0), weitere.join(' · ')].filter(Boolean).join(' ')}</p>}
     </div>
   );
 }

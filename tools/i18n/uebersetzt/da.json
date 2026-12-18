@@ -10164,6 +10164,10 @@
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land.",
   "t": "Datagrundlag: Deutscher Wetterdienst, egne beregninger (CC BY 4.0). Bearbejdet af WinterDex; Deutscher Wetterdienst er ikke involveret. Det er prognoser, ikke officielle varsler for dit land."
  },
+ "wd.wetterGuide.datenbasisDwdAuslandMessung": {
+  "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen und einzelne Messungen, keine amtlichen Warnungen für dein Land.",
+  "t": "Datagrundlag: Deutscher Wetterdienst, egne beregninger (CC BY 4.0). Bearbejdet af WinterDex; Deutscher Wetterdienst er ikke involveret. Det er prognoser og enkelte målinger, ikke officielle varsler for dit land."
+ },
  "wd.heuteNachtDaten.datenbasisDwdModell": {
   "de": "Datenbasis: Deutscher Wetterdienst (Vorhersage {{modell}}), eigene Berechnungen (CC BY 4.0)",
   "t": "Datagrundlag: Deutscher Wetterdienst (prognose {{modell}}), egne beregninger (CC BY 4.0)"
