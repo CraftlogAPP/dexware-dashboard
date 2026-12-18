@@ -80,3 +80,11 @@ export function guideMitteilungen(land: string | null | undefined, arten: readon
   const f = faehigFuer(land);
   return f.glaetteWeckung || (f.wetterGuide && (arten ?? []).some((a) => AUSLAND_GUIDE_ARTEN.includes(a)));
 }
+
+/**
+ * Die Mitteilungen im Ausland als Pro-Leistung nennen (Abo-Seite)? Wie die App: erst, wenn die Karte freigegeben ist und der
+ * Server Schnee (K4) UND Eisregen (K5) liefert — der Text spricht von beidem. In DE/AT/CH immer false.
+ */
+export function mitteilungenImAusland(land: string | null | undefined, karteLive: boolean, arten: readonly string[] | null | undefined): boolean {
+  return guideImAusland(land) && karteLive && ['K4', 'K5'].every((a) => (arten ?? []).includes(a));
+}

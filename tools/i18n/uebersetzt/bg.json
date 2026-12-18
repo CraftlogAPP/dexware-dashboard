@@ -1,4 +1,8 @@
 {
+ "wd.AboWetterAusland.text": {
+  "de": "Die Karte „Heute Nacht“ siehst du immer, hier und in der App. Mit Pro kommt zusätzlich eine Mitteilung aufs Handy, wenn bei deinen Objekten Schnee oder Eisregen vorhergesagt ist. Nicht jeder Schneefall wird vorher gemeldet, Eisregen nur tagsüber.",
+  "t": "Картата „Тази нощ“ винаги я виждате – тук и в приложението. С Pro получавате и известие на телефона, когато за вашите обекти се прогнозира сняг или леден дъжд. Не за всеки снеговалеж има предварително известие, а за леден дъжд – само през деня."
+ },
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": {
   "de": "useAppAuth außerhalb von AppAuthProvider",
   "t": "useAppAuth извън AppAuthProvider"
@@ -10176,12 +10180,16 @@
   "t": "Метеорологичните бележки на устройството си включвате или изключвате сами в приложението в Настройки → Настройки за известия."
  },
  "wd.wetterGuide.datenbasisDwdAusland": {
-  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersagemodelle ICON-EU und ICON), eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land.",
-  "t": "Основа на данните: Deutscher Wetterdienst (прогнозни модели ICON-EU и ICON), собствени изчисления (CC BY 4.0). Обработено от WinterDex; Deutscher Wetterdienst не участва в това. Това са прогнози, а не официални предупреждения за вашата страна."
+  "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land.",
+  "t": "Основа на данните: Deutscher Wetterdienst, собствени изчисления (CC BY 4.0). Обработено от WinterDex; Deutscher Wetterdienst не участва в това. Това са прогнози, а не официални предупреждения за вашата страна."
  },
  "wd.heuteNachtDaten.datenbasisDwdModell": {
-  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersagemodell {{modell}}), eigene Berechnungen (CC BY 4.0)",
-  "t": "Основа на данните: Deutscher Wetterdienst (прогнозен модел {{modell}}), собствени изчисления (CC BY 4.0)"
+  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersage {{modell}}), eigene Berechnungen (CC BY 4.0)",
+  "t": "Основа на данните: Deutscher Wetterdienst (прогноза {{modell}}), собствени изчисления (CC BY 4.0)"
+ },
+ "wd.heuteNachtDaten.datenbasisDwd": {
+  "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
+  "t": "Основа на данните: Deutscher Wetterdienst, собствени изчисления (CC BY 4.0)"
  },
  "wd.wetterGuide.wetterdatenOpenMeteoCom": {
   "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)",

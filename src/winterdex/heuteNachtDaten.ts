@@ -104,7 +104,7 @@ export interface HeuteNacht {
    */
   quellen: string[];
   quelle_text: string | null;
-  /** Wetter im Ausland (optional): Vorhersagemodell laut Server (`ausland.modell`), gezeigt in der Quellenzeile aus fuerLand */
+  /** Wetter im Ausland (optional): Vorhersage-Verfahren laut Server (`ausland.modell`), gezeigt in der Quellenzeile aus fuerLand */
   ausland_modell?: string;
   gebiet: { name: string | null; zellen: number; objekte: number; strecken: number; spanne_km: number | null };
   stunden: HnStunde[];
@@ -142,10 +142,19 @@ const quellText = (x: unknown): string | null => {
 };
 const art = (x: unknown): HnArt | null => (typeof x === 'string' && (ARTEN as readonly string[]).includes(x) ? (x as HnArt) : null);
 
-/** Vorhersagemodell des DWD im Ausland: 'icon-eu' (Europa), 'icon' (übrige Welt), 'icon-eu+icon' = Orte in beiden Gebieten (wie die App). */
-const modellName = (x: unknown): string | null => {
-  const teile = typeof x === 'string' ? x.toLowerCase().split('+').map((s) => s.trim()) : [];
-  return [teile.includes('icon-eu') ? 'ICON-EU' : '', teile.includes('icon') ? 'ICON' : ''].filter(Boolean).join('/') || null;
+/** Angaben des Servers, die kein Verfahren des DWD sind (Anbieter, „unbekannt“) — nie als Name in die Quellenzeile */
+const KEIN_MODELL = new Set(['dwd', 'om', 'open-meteo', 'openmeteo', 'gemischt', 'unbekannt', 'null', 'none']);
+/**
+ * Vorhersage-Verfahren des DWD im Ausland, so wie der Server sie nennt (wie die App, heuteNacht.ts modellName): 'icon-eu'
+ * (Europa), 'icon' (übrige Welt), 'mosmix' (Stationsvorhersage) …; mehrere mit „+“ (auch als Liste) → „ICON-EU/MOSMIX“. Neue
+ * Namen erscheinen von selbst in Großbuchstaben; ohne brauchbaren Namen null (dann nur der DWD, nie geraten).
+ */
+export const modellName = (x: unknown): string | null => {
+  const teile = (Array.isArray(x) ? x : [x]).flatMap((s) => (typeof s === 'string' ? s.toLowerCase().split(/[+,;/\s]+/) : []));
+  const namen = teile
+    .filter((s) => /^[a-z][a-z0-9_-]{1,23}$/.test(s) && !KEIN_MODELL.has(s))
+    .map((s) => (/^mosmix/.test(s) ? 'MOSMIX' : s.toUpperCase().replace(/_/g, '-')));
+  return [...new Set(namen)].slice(0, 4).join('/') || null;
 };
 
 /** Antwort des Servers → Vertrag v1; unbekannte Fassung oder kaputte Antwort → null (dann keine Karte, nie ein Absturz). */
@@ -157,7 +166,8 @@ export function heuteNachtLesen(x: unknown): HeuteNacht | null {
   const erw = m.erwartet === 'ja' || m.erwartet === 'nein' || m.erwartet === 'knapp' ? m.erwartet : null;
   const q = x.quelle === 'geosphere' || x.quelle === 'open-meteo' || x.quelle === 'gemischt' ? x.quelle : null;
   const lm = istObj(x.letzte_mitteilung) ? x.letzte_mitteilung : null;
-  const modell = modellName(istObj(x.ausland) ? x.ausland.modell : null);
+  // ausland_modell: dieselbe Angabe im gemerkten Stand dieses Browsers (dort liegt sie schon gelesen)
+  const modell = modellName((istObj(x.ausland) ? x.ausland.modell : null) ?? x.ausland_modell);
   return {
     v: 1,
     karte_live: x.karte_live === true,
@@ -290,7 +300,7 @@ export function lageArtLesen(x: unknown): HnLageArt | null {
  * WinterDex mobile/src/lib/heuteNacht.ts fuerLand). In nicht-deutscher Oberfläche außerdem ohne die deutschen Sätze des
  * Servers (Lage-Satz, Glätte-Art, Verlauf, Lage-Art, Grund je Ort, Wortlaut der Ereignisse, Quellen-Text) — die Codes
  * (Stunden, Ampel) bleiben. Die Quelle bildet das Dashboard selbst, auch in deutscher Oberfläche: Die Vorhersage im Ausland
- * kommt vom Deutschen Wetterdienst (ICON-EU in Europa, sonst ICON) → „Datenbasis: Deutscher Wetterdienst (Vorhersagemodell …)“.
+ * kommt vom Deutschen Wetterdienst → „Datenbasis: Deutscher Wetterdienst (Vorhersage ICON-EU)“, Name aus dem Server-Wert (modellName).
  * Nennt der Server einen anderen Dienst (z. B. Open-Meteo als Reserve), steht dieser da.
  * DE/AT/CH (und Deutsch ohne bekanntes Land): dasselbe Objekt unverändert zurück.
  */
@@ -308,7 +318,8 @@ export function fuerLand(d: HeuteNacht, land: string | null | undefined): HeuteN
   // Servers stammen die Werte dort vom DWD.
   const andere = x.quelle === 'gemischt' || ANBIETER_REIHE.some((a) => a !== 'dwd' && (x.quellen.includes(a) || x.quelle === a));
   const nurOpenMeteo = x.quelle === 'open-meteo' || (!x.quelle && x.quellen.every((q) => q === 'open-meteo'));
-  const quelleText = !andere ? $t('wd.heuteNachtDaten.datenbasisDwdModell', { modell: x.ausland_modell ?? 'ICON' }) : nurOpenMeteo ? $t('wd.standortWetterDaten.wetterdaten', { kurz: 'Open-Meteo.com (CC BY 4.0)' }) : null;
+  const dwdText = x.ausland_modell ? $t('wd.heuteNachtDaten.datenbasisDwdModell', { modell: x.ausland_modell }) : $t('wd.heuteNachtDaten.datenbasisDwd');
+  const quelleText = !andere ? dwdText : nurOpenMeteo ? $t('wd.standortWetterDaten.wetterdaten', { kurz: 'Open-Meteo.com (CC BY 4.0)' }) : null;
   if (serverSaetzeZeigen(land)) return { ...x, quelle_text: andere ? x.quelle_text ?? quelleText : quelleText };
   return {
     ...x,

@@ -1,4 +1,8 @@
 {
+ "wd.AboWetterAusland.text": {
+  "de": "Die Karte „Heute Nacht“ siehst du immer, hier und in der App. Mit Pro kommt zusätzlich eine Mitteilung aufs Handy, wenn bei deinen Objekten Schnee oder Eisregen vorhergesagt ist. Nicht jeder Schneefall wird vorher gemeldet, Eisregen nur tagsüber.",
+  "t": "Kortet ”I natt” ser du alltid, här och i appen. Med Pro får du också en avisering i telefonen när snö eller underkylt regn är prognostiserat vid dina fastigheter. Inte alla snöfall aviseras i förväg, underkylt regn bara på dagtid."
+ },
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": {
   "de": "useAppAuth außerhalb von AppAuthProvider",
   "t": "useAppAuth utanför AppAuthProvider"
@@ -10161,12 +10165,16 @@
   "t": "Väderinformation på din enhet slår du själv på eller av i appen under Inställningar → Ställ in aviseringar."
  },
  "wd.wetterGuide.datenbasisDwdAusland": {
-  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersagemodelle ICON-EU und ICON), eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land.",
-  "t": "Dataunderlag: Deutscher Wetterdienst (prognosmodellerna ICON-EU och ICON), egna beräkningar (CC BY 4.0). Bearbetat av WinterDex; Deutscher Wetterdienst är inte inblandat. Det här är prognoser, inte officiella varningar för ditt land."
+  "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land.",
+  "t": "Dataunderlag: Deutscher Wetterdienst, egna beräkningar (CC BY 4.0). Bearbetat av WinterDex; Deutscher Wetterdienst är inte inblandat. Det här är prognoser, inte officiella varningar för ditt land."
  },
  "wd.heuteNachtDaten.datenbasisDwdModell": {
-  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersagemodell {{modell}}), eigene Berechnungen (CC BY 4.0)",
-  "t": "Dataunderlag: Deutscher Wetterdienst (prognosmodell {{modell}}), egna beräkningar (CC BY 4.0)"
+  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersage {{modell}}), eigene Berechnungen (CC BY 4.0)",
+  "t": "Dataunderlag: Deutscher Wetterdienst (prognos {{modell}}), egna beräkningar (CC BY 4.0)"
+ },
+ "wd.heuteNachtDaten.datenbasisDwd": {
+  "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
+  "t": "Dataunderlag: Deutscher Wetterdienst, egna beräkningar (CC BY 4.0)"
  },
  "wd.wetterGuide.wetterdatenOpenMeteoCom": {
   "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)",

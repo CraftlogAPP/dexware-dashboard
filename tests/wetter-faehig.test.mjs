@@ -14,6 +14,8 @@
 //   [DWD]     Fußzeile „Heute Nacht“ in Deutschland: DWD-Warnungen eingerechnet, in jeder Sprache (Korrektur aus master)
 //   [Ausland] Wetter im Ausland (18.12.2026): Anzeige an, Frühwarnung/Wecken/amtlich aus; Guide-Mitteilungen erst mit Freigabe
 //             des Servers; keine deutschen Sätze und keine DACH-Quellen; USA in °F und Zoll — und DE/AT/CH vorher = nachher
+//   [Abo-Ausland] Pro im Ausland wie in DE/AT/CH (Alex 18.12.2026): Karte für alle, Mitteilungen aufs Handy mit Pro; die
+//             Abo-Seite nennt sie erst, wenn der Server Karte, Schnee und Eisregen freigegeben hat
 //   [Kunden]  Nachweis-Seite (Kunden-Link): Hinweis „Weitere Apps für Objektbetreuung und Prüfpflichten: dexware.app“ nach
 //             derselben Regel (src/kunden/dexwareHinweis.ts, 17.12.2026)
 //   node tests/wetter-faehig.test.mjs
@@ -323,10 +325,10 @@ console.log('\n[Ausland] Wetter als Vorhersage außerhalb DE/AT/CH; DE/AT/CH vor
   check('die Antwort selbst bleibt unverändert (fuerLand arbeitet auf einer Kopie)', d.amtlich.length === 3 && d.guide_live_arten.length === 8 && !!d.lage.satz && d.morgen.erwartet === 'ja');
 
   // --- keine deutschen Sätze des Servers, keine Quellen/Dienste aus DE/AT/CH
-  // (der Deutsche Wetterdienst ist im Ausland nur die Datenquelle: erlaubt allein als „Deutscher Wetterdienst (… ICON …)“ und in
-  // „… nicht beteiligt“ — ohneQuelle nimmt genau diese Stellen heraus)
+  // (der Deutsche Wetterdienst ist im Ausland nur die Datenquelle: erlaubt allein als „Datenbasis: Deutscher Wetterdienst … (CC BY
+  // 4.0)“ und in „… nicht beteiligt“ — ohneQuelle nimmt genau diese Stellen heraus)
   const DACH_WORT = /GeoSphere|ZAMG|DWD|Deutsche[rn]? Wetterdienst|MeteoSchweiz|MeteoSuisse|MeteoSvizzera/i;
-  const ohneQuelle = (s) => s.replace(/Deutscher Wetterdienst \([^)]*ICON[^)]*\)/g, '').replace(/(WinterDex[^.]*?; (?:der |le |il |a |de )?)Deutscher? Wetterdienst/g, '$1');
+  const ohneQuelle = (s) => s.replace(/Deutscher Wetterdienst(?: \([^()]*\))?, [^()]*\(CC BY 4\.0\)/g, '').replace(/(WinterDex[^.]*?; (?:der |le |il |a |de )?)Deutscher? Wetterdienst/g, '$1');
   const jetzt = Date.parse(d.stand_at) + 5 * 60_000;
   const tz = 'Europe/Helsinki';
   const texte = [];
@@ -340,20 +342,25 @@ console.log('\n[Ausland] Wetter als Vorhersage außerhalb DE/AT/CH; DE/AT/CH vor
     ].filter(Boolean).join(' | ');
     if (DACH_WORT.test(ohneQuelle(alles))) texte.push(`${s}: DACH-Quelle: ${ohneQuelle(alles).match(DACH_WORT)[0]}`);
     if (/\b(trocken|zeitweise|jetzt|und|Schnee|Schneefall|Frühwarnung|Wetterdaten|Uhr)\b|Glätte/.test(alles)) texte.push(`${s}: Deutsch: ${alles}`);
-    if (!/Deutscher Wetterdienst \([^)]*ICON-EU[^)]*\)[^·]*\(CC BY 4\.0\)/.test(HN.fussZeile(x, jetzt, tz)) || !/Deutscher Wetterdienst \([^)]*ICON-EU [^)]*ICON[^)]*\).*\(CC BY 4\.0\)/.test(WG.quellenZeileFuer('FI')) || /Open-Meteo/i.test(alles)) texte.push(`${s}: Quelle fehlt: ${HN.fussZeile(x, jetzt, tz)}`);
+    if (!/Deutscher Wetterdienst \([^)]*ICON-EU[^)]*\)[^·]*\(CC BY 4\.0\)/.test(HN.fussZeile(x, jetzt, tz)) || !/Deutscher Wetterdienst, [^()]+\(CC BY 4\.0\)/.test(WG.quellenZeileFuer('FI')) || /ICON|MOSMIX/.test(WG.quellenZeileFuer('FI')) || /Open-Meteo/i.test(alles)) texte.push(`${s}: Quelle fehlt: ${HN.fussZeile(x, jetzt, tz)}`);
   }
-  check('13 Sprachen: kein deutscher Satz, kein Dienst aus DE/AT/CH; Quelle DWD mit Vorhersagemodell (CC BY 4.0) genannt, kein Open-Meteo', texte.length === 0, texte.slice(0, 6));
+  check('13 Sprachen: kein deutscher Satz, kein Dienst aus DE/AT/CH; Quelle DWD (CC BY 4.0) genannt, an der Karte mit dem Namen vom Server, kein Open-Meteo', texte.length === 0, texte.slice(0, 6));
   ui('fi');
   const fuss = (x, land) => HN.fussZeile(HN.fuerLand(HN.heuteNachtLesen({ ...roh, ...x }), land), jetzt, tz);
   check('anderer Dienst vom Server (Open-Meteo als Reserve): dieser steht da, auch neben dem DWD',
     /Open-Meteo\.com \(CC BY 4\.0\)/.test(fuss({ quelle: 'open-meteo', quellen: ['open-meteo'] }, 'FI')) && !/Wetterdienst/.test(fuss({ quelle: 'open-meteo', quellen: [] }, 'FI')) && /Deutscher Wetterdienst.*Open-Meteo\.com/.test(fuss({ quellen: ['dwd', 'open-meteo'] }, 'FI')),
     fuss({ quellen: ['dwd', 'open-meteo'] }, 'FI'));
   ui('de');
-  const DWD_FUSS = (m) => `· Datenbasis: Deutscher Wetterdienst (Vorhersagemodell ${m}), eigene Berechnungen (CC BY 4.0) · ohne Gewähr`;
+  const DWD_FUSS = (m) => `· Datenbasis: Deutscher Wetterdienst (Vorhersage ${m}), eigene Berechnungen (CC BY 4.0) · ohne Gewähr`;
+  const DWD_OHNE = '· Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0) · ohne Gewähr';
   check('deutsche Oberfläche im Ausland (z. B. Luxemburg): Sätze des Servers bleiben, Quelle DWD mit Modell ICON-EU, ICON oder beiden',
     HN.fuerLand(d, 'LU').lage.satz === d.lage.satz && fuss({}, 'LU').endsWith(DWD_FUSS('ICON-EU')) && fuss({ ausland: { modell: 'icon' } }, 'US').endsWith(DWD_FUSS('ICON')) && fuss({ ausland: { modell: 'icon-eu+icon' } }, 'LU').endsWith(DWD_FUSS('ICON-EU/ICON')), fuss({}, 'LU'));
-  check('ohne Modell, ohne jede Angabe oder mit unbekanntem Wert: im Ausland DWD „ICON“, nie ohne Quelle',
-    [{ ausland: null }, { ausland: { modell: 'gfs' } }, { ausland: null, quellen: [], quelle_text: null }, { ausland: {}, quellen: ['staatlich'] }].every((x) => fuss(x, 'LU').endsWith(DWD_FUSS('ICON'))));
+  const NAMEN = [['mosmix', 'MOSMIX'], ['mosmix+icon-eu', 'MOSMIX/ICON-EU'], ['icon-eu+icon+mosmix', 'ICON-EU/ICON/MOSMIX'], ['MOSMIX_L', 'MOSMIX'], [['mosmix', 'icon'], 'MOSMIX/ICON'], ['icon-eu+icon-eu', 'ICON-EU'], ['aicon', 'AICON'], ['dwd+mosmix', 'MOSMIX']];
+  check('Name flexibel aus dem Server-Wert (MOSMIX, Kombinationen, Liste, neue Namen; wie die App)',
+    NAMEN.every(([m, soll]) => HN.modellName(m) === soll && fuss({ ausland: { modell: m } }, 'LU').endsWith(DWD_FUSS(soll))), NAMEN.filter(([m, soll]) => HN.modellName(m) !== soll));
+  check('ohne brauchbaren Namen: im Ausland nur „Deutscher Wetterdienst“ (kein geratener Name), nie ohne Quelle',
+    [{ ausland: null }, { ausland: { modell: 'dwd' } }, { ausland: { modell: '<b>x</b>' } }, { ausland: { modell: 7 } }, { ausland: null, quellen: [], quelle_text: null }, { ausland: {}, quellen: ['staatlich'] }].every((x) => fuss(x, 'LU').endsWith(DWD_OHNE)), fuss({ ausland: null }, 'LU'));
+  check('aus dem gemerkten Stand des Browsers derselbe Name', HN.fussZeile(HN.fuerLand(HN.heuteNachtLesen(JSON.parse(JSON.stringify(HN.heuteNachtLesen({ ...roh, ausland: { modell: 'icon-eu+mosmix' } })))), 'FI'), jetzt, tz).includes('ICON-EU/MOSMIX') || HN.fussZeile(HN.fuerLand(HN.heuteNachtLesen(JSON.parse(JSON.stringify(HN.heuteNachtLesen({ ...roh, ausland: { modell: 'icon-eu+mosmix' } })))), 'FI'), jetzt, tz));
   check('DE/AT/CH: Fußzeile ohne Modellname wie bisher', ['DE', 'AT', 'CH'].every((l) => fuss({}, l).endsWith('· Datenbasis: Deutscher Wetterdienst, eigene Berechnungen · ohne Gewähr')), fuss({}, 'AT'));
 
   // --- Mitteilungen in der Sprache der Oberfläche
@@ -374,7 +381,7 @@ console.log('\n[Ausland] Wetter als Vorhersage außerhalb DE/AT/CH; DE/AT/CH vor
   // --- neue Texte in allen Sprachen, auch im Übersetzungs-Speicher
   const NEU = ['wd.HeuteNacht.jetzt', 'wd.HeuteNacht.standOfflineAusland', 'wd.HeuteNacht.schneeEisregenAufsHandyMit', 'wd.HeuteNacht.schneeEisregenAufsHandyPro', 'wd.HeuteNacht.wetterGuideAktivAusland',
     'wd.heuteNachtDaten.trocken', 'wd.heuteNachtDaten.zeitweise2', 'wd.heuteNachtDaten.caMenge', 'wd.mitteilungenDaten.auslandSchneeKommt', 'wd.mitteilungenDaten.auslandEisregen',
-    'wd.mitteilungenDaten.auslandSchneefallVorbei', 'wd.mitteilungenDaten.auslandUpdate', 'wd.wetterGuide.datenbasisDwdAusland', 'wd.heuteNachtDaten.datenbasisDwdModell'];
+    'wd.mitteilungenDaten.auslandSchneefallVorbei', 'wd.mitteilungenDaten.auslandUpdate', 'wd.wetterGuide.datenbasisDwdAusland', 'wd.heuteNachtDaten.datenbasisDwdModell', 'wd.heuteNachtDaten.datenbasisDwd', 'wd.AboWetterAusland.text'];
   const DE = K.deutscheTexte();
   const VERBOTEN = /Frühwarnung|early warning|préalerte|preallerta|garant|rechtssicher|lückenlos/i;
   const luecken = [];
@@ -383,7 +390,7 @@ console.log('\n[Ausland] Wetter als Vorhersage außerhalb DE/AT/CH; DE/AT/CH vor
     for (const s of SPRACHEN.filter((x) => x !== 'de')) {
       const v = WB[s][k];
       const platz = (x) => (String(x).match(/\{\{\w+\}\}/g) ?? []).sort().join();
-      if (!v || platz(v) !== platz(DE[k]) || VERBOTEN.test(v) || DACH_WORT.test(ohneQuelle(v.replace('{{modell}}', 'ICON')))) luecken.push(`${s} ${k}: ${v}`);
+      if (!v || platz(v) !== platz(DE[k]) || VERBOTEN.test(v) || DACH_WORT.test(ohneQuelle(v))) luecken.push(`${s} ${k}: ${v}`);
       if (s === 'en') continue;
       const e = JSON.parse(readFileSync(path.join(W, 'tools/i18n/uebersetzt', `${s}.json`), 'utf8'))[k];
       if (e?.de !== DE[k] || e?.t !== v) luecken.push(`${s} ${k}: nicht im Übersetzungs-Speicher`);
@@ -409,6 +416,36 @@ console.log('\n[Ausland] Wetter als Vorhersage außerhalb DE/AT/CH; DE/AT/CH vor
   if (enUS === undefined) delete globalThis.__dexwareEnUS;
   else globalThis.__dexwareEnUS = enUS;
   ui('de');
+}
+
+// ----------------------------------------------------------------------------------------------------------- [Abo-Ausland]
+console.log('\n[Abo-Ausland] Pro im Ausland wie in DE/AT/CH; Abo-Seite nennt die Mitteilungen erst nach der Freigabe');
+{
+  const falsch = [];
+  for (const s of ['de', 'en', 'fr', 'fi']) {
+    K.spracheFuerTest(s, s === 'de' ? null : {});
+    for (const land of [null, '', ...L.LAENDER.map((l) => l.code), 'XX']) {
+      const aus = WF.guideImAusland(land);
+      for (const [karte, arten, soll] of [[false, ['K4', 'K5'], false], [true, [], false], [true, null, false], [true, ['K4'], false], [true, ['K5', 'K7', 'K8'], false], [true, ['K1', 'K2', 'K9', 'K10'], false], [true, ['K4', 'K5'], aus], [true, ['K4', 'K5', 'K7', 'K8'], aus]])
+        if (WF.mitteilungenImAusland(land, karte, arten) !== soll) falsch.push(`${s}/${land}/${karte}/${arten}`);
+      if (['DE', 'AT', 'CH', null, ''].includes(land) && WF.mitteilungenImAusland(land, true, ['K4', 'K5'])) falsch.push(`DACH ${s}/${land}`);
+    }
+  }
+  K.spracheFuerTest('de', null);
+  check('Regel: nur Ausland, nur mit Karte UND Schnee (K4) UND Eisregen (K5); DE/AT/CH und ohne Land nie', falsch.length === 0, falsch.slice(0, 6));
+  const ab = lies('src/components/AboPage.tsx');
+  const aw = lies('src/winterdex/AboWetterAusland.tsx');
+  check('Abo-Seite: nur WinterDex, nur Ausland, nur Inhaber ohne Pro (Server klar „nein“), nie neben einem laufenden Tarif',
+    ab.includes("{app.id === 'winterdex' && orgCtx && guideImAusland(orgCtx.org.land) && !notOwner && !kaufFertig && kasseBetriebKlar && !suiteActive && !proActive && !viaOrg && (") && ab.split('<AboWetterAusland ').length === 2);
+  check('… der Satz selbst erst nach der Antwort des Servers (karte_live + guide_live_arten), sonst nichts',
+    aw.includes("if (l?.art !== 'ok' || !mitteilungenImAusland(land, l.d.karte_live, l.d.guide_live_arten)) return null;") && (aw.match(/\$t\(/g) ?? []).length === 1);
+  const t = K.deutscheTexte()['wd.AboWetterAusland.text'];
+  check('… Wortlaut: Karte immer, Mitteilungen mit Pro, Grenzen genannt; kein Wecken, keine amtlichen Warnungen, kein „vorbei“',
+    t === 'Die Karte „Heute Nacht“ siehst du immer, hier und in der App. Mit Pro kommt zusätzlich eine Mitteilung aufs Handy, wenn bei deinen Objekten Schnee oder Eisregen vorhergesagt ist. Nicht jeder Schneefall wird vorher gemeldet, Eisregen nur tagsüber.'
+      && !/weck|Frühwarn|amtlich|vorbei|garantiert|rechtssicher/i.test(t), t);
+  const hn = lies('src/winterdex/HeuteNacht.tsx');
+  check('Pro-Grenze der Karte im Ausland wie in DE/AT/CH: Pro sagt der Server (d.morgen.pro), ohne Pro nur der Weg zur Abo-Seite bzw. „Pro schließt der Inhaber ab“',
+    /if \(guideImAusland\(land\)\) \{\s*if \(!guideMitteilungen\(land, d\.guide_live_arten\)\) return null;\s*if \(!d\.morgen\.pro\)\s*return \(\s*<Info icon=\{Bell\}>\s*\{rolle === 'owner' \? <Link to=\{links\.abo\}>/.test(hn));
 }
 
 // ---------------------------------------------------------------------------------------------------------------- [Kunden]

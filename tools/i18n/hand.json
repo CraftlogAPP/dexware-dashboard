@@ -3811,6 +3811,67 @@
           "  return land === 'DE' ? QUELLEN_ZEILE_DE : guideImAusland(land) ? QUELLEN_ZEILE_AUSLAND : QUELLEN_ZEILE;\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/heuteNachtDaten.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Name des Vorhersage-Verfahrens in der Quellenzeile nur noch aus dem Server-Wert (ICON-EU, ICON, MOSMIX … auch mehrere), ohne Angabe nur „Deutscher Wetterdienst“ statt „ICON“; auch aus dem gemerkten Stand — nur außerhalb von DE/AT/CH, sonst dasselbe Objekt",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "  /** Wetter im Ausland (optional): Vorhersagemodell laut Server (`ausland.modell`), gezeigt in der Quellenzeile aus fuerLand */",
+          "  /** Wetter im Ausland (optional): Vorhersage-Verfahren laut Server (`ausland.modell`), gezeigt in der Quellenzeile aus fuerLand */"
+        ],
+        [
+          "/** Vorhersagemodell des DWD im Ausland: 'icon-eu' (Europa), 'icon' (übrige Welt), 'icon-eu+icon' = Orte in beiden Gebieten (wie die App). */\nconst modellName = (x: unknown): string | null => {\n  const teile = typeof x === 'string' ? x.toLowerCase().split('+').map((s) => s.trim()) : [];\n  return [teile.includes('icon-eu') ? 'ICON-EU' : '', teile.includes('icon') ? 'ICON' : ''].filter(Boolean).join('/') || null;\n};\n",
+          "/** Angaben des Servers, die kein Verfahren des DWD sind (Anbieter, „unbekannt“) — nie als Name in die Quellenzeile */\nconst KEIN_MODELL = new Set(['dwd', 'om', 'open-meteo', 'openmeteo', 'gemischt', 'unbekannt', 'null', 'none']);\n/**\n * Vorhersage-Verfahren des DWD im Ausland, so wie der Server sie nennt (wie die App, heuteNacht.ts modellName): 'icon-eu'\n * (Europa), 'icon' (übrige Welt), 'mosmix' (Stationsvorhersage) …; mehrere mit „+“ (auch als Liste) → „ICON-EU/MOSMIX“. Neue\n * Namen erscheinen von selbst in Großbuchstaben; ohne brauchbaren Namen null (dann nur der DWD, nie geraten).\n */\nexport const modellName = (x: unknown): string | null => {\n  const teile = (Array.isArray(x) ? x : [x]).flatMap((s) => (typeof s === 'string' ? s.toLowerCase().split(/[+,;/\\s]+/) : []));\n  const namen = teile\n    .filter((s) => /^[a-z][a-z0-9_-]{1,23}$/.test(s) && !KEIN_MODELL.has(s))\n    .map((s) => (/^mosmix/.test(s) ? 'MOSMIX' : s.toUpperCase().replace(/_/g, '-')));\n  return [...new Set(namen)].slice(0, 4).join('/') || null;\n};\n"
+        ],
+        [
+          "  const modell = modellName(istObj(x.ausland) ? x.ausland.modell : null);\n",
+          "  // ausland_modell: dieselbe Angabe im gemerkten Stand dieses Browsers (dort liegt sie schon gelesen)\n  const modell = modellName((istObj(x.ausland) ? x.ausland.modell : null) ?? x.ausland_modell);\n"
+        ],
+        [
+          " * kommt vom Deutschen Wetterdienst (ICON-EU in Europa, sonst ICON) → „Datenbasis: Deutscher Wetterdienst (Vorhersagemodell …)“.\n",
+          " * kommt vom Deutschen Wetterdienst → „Datenbasis: Deutscher Wetterdienst (Vorhersage ICON-EU)“, Name aus dem Server-Wert (modellName).\n"
+        ],
+        [
+          "  const quelleText = !andere ? `Datenbasis: Deutscher Wetterdienst (Vorhersagemodell ${x.ausland_modell ?? 'ICON'}), eigene Berechnungen (CC BY 4.0)` : nurOpenMeteo",
+          "  const dwdText = x.ausland_modell ? `Datenbasis: Deutscher Wetterdienst (Vorhersage ${x.ausland_modell}), eigene Berechnungen (CC BY 4.0)` : 'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)';\n  const quelleText = !andere ? dwdText : nurOpenMeteo"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/wetterGuide.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellenvermerk ohne feste Modellnamen (welches Verfahren rechnet, sagt die Quellenzeile der Karte) — nur außerhalb von DE/AT/CH",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "Datenbasis: Deutscher Wetterdienst (Vorhersagemodelle ICON-EU und ICON), eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land.",
+          "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land."
+        ]
+      ]
+    },
+    {
+      "datei": "src/components/AboPage.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Abo-Seite nennt außerhalb von DE/AT/CH die Wetter-Mitteilungen als Pro-Leistung — nur WinterDex, nur Inhaber ohne Pro und erst, wenn der Server Karte, Schnee und Eisregen für den Betrieb freigegeben hat (AboWetterAusland); DE/AT/CH und alle anderen Apps unverändert",
+      "test": "tests/wetter-faehig.test.mjs [Abo-Ausland]",
+      "ersetzen": [
+        [
+          "import { useCallback, useEffect, useRef, useState } from 'react';\n",
+          "import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';\n"
+        ],
+        [
+          "import { dexwareAngeboteSichtbar } from '../winterdex/wetterFaehig';\n",
+          "import { dexwareAngeboteSichtbar, guideImAusland } from '../winterdex/wetterFaehig';\n"
+        ],
+        [
+          "/**\n * Pro des BETRIEBS laut Server (org_pro_active:",
+          "/** Wetter-Mitteilungen im Ausland (nur WinterDex, Betrieb außerhalb von DE/AT/CH) — erst dann geladen */\nconst AboWetterAusland = lazy(() => import('../winterdex/AboWetterAusland'));\n\n/**\n * Pro des BETRIEBS laut Server (org_pro_active:"
+        ],
+        [
+          "      {/* Kauf-Karte: dieselbe Regel wie bisher (darfKaufen)",
+          "      {/* Wetter im Ausland (18.12.2026): Karte für alle, Mitteilungen aufs Handy mit Pro — nur, wenn der Server sie dort liefert */}\n      {app.id === 'winterdex' && orgCtx && guideImAusland(orgCtx.org.land) && !notOwner && !kaufFertig && kasseBetriebKlar && !suiteActive && !proActive && !viaOrg && (\n        <Suspense fallback={null}>\n          <AboWetterAusland sb={client} orgId={orgCtx.org.id} land={orgCtx.org.land} />\n        </Suspense>\n      )}\n\n      {/* Kauf-Karte: dieselbe Regel wie bisher (darfKaufen)"
+        ]
+      ]
     }
   ]
 }

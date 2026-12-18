@@ -1,4 +1,8 @@
 {
+ "wd.AboWetterAusland.text": {
+  "de": "Die Karte „Heute Nacht“ siehst du immer, hier und in der App. Mit Pro kommt zusätzlich eine Mitteilung aufs Handy, wenn bei deinen Objekten Schnee oder Eisregen vorhergesagt ist. Nicht jeder Schneefall wird vorher gemeldet, Eisregen nur tagsüber.",
+  "t": "Kortin ”Tänä yönä” näet aina, täällä ja sovelluksessa. Pro-tilauksella saat lisäksi ilmoituksen puhelimeen, kun kohteillesi ennustetaan lunta tai jäätävää sadetta. Kaikista lumisateista ei tule ilmoitusta etukäteen, jäätävästä sateesta vain päivisin."
+ },
  "rahmen.auth.AppAuthContext.useappauthAusserhalbVonAppauthpr": {
   "de": "useAppAuth außerhalb von AppAuthProvider",
   "t": "useAppAuth käytetty AppAuthProviderin ulkopuolella"
@@ -10244,12 +10248,16 @@
   "t": "Säävihjeet laitteellasi kytket itse päälle tai pois sovelluksessa kohdassa Asetukset → Ilmoitusasetukset."
  },
  "wd.wetterGuide.datenbasisDwdAusland": {
-  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersagemodelle ICON-EU und ICON), eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land.",
-  "t": "Tietopohja: Deutscher Wetterdienst (ennustemallit ICON-EU ja ICON), omat laskelmat (CC BY 4.0). Käsitellyt WinterDex; Deutscher Wetterdienst ei osallistu tähän. Nämä ovat ennusteita, eivät maasi virallisia varoituksia."
+  "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land.",
+  "t": "Tietopohja: Deutscher Wetterdienst, omat laskelmat (CC BY 4.0). Käsitellyt WinterDex; Deutscher Wetterdienst ei osallistu tähän. Nämä ovat ennusteita, eivät maasi virallisia varoituksia."
  },
  "wd.heuteNachtDaten.datenbasisDwdModell": {
-  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersagemodell {{modell}}), eigene Berechnungen (CC BY 4.0)",
-  "t": "Tietopohja: Deutscher Wetterdienst (ennustemalli {{modell}}), omat laskelmat (CC BY 4.0)"
+  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersage {{modell}}), eigene Berechnungen (CC BY 4.0)",
+  "t": "Tietopohja: Deutscher Wetterdienst (ennuste {{modell}}), omat laskelmat (CC BY 4.0)"
+ },
+ "wd.heuteNachtDaten.datenbasisDwd": {
+  "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
+  "t": "Tietopohja: Deutscher Wetterdienst, omat laskelmat (CC BY 4.0)"
  },
  "wd.wetterGuide.wetterdatenOpenMeteoCom": {
   "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)",

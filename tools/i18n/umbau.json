@@ -516,6 +516,11 @@
       "datei": "src/winterdex/streuUS.ts",
       "grund": "Streumengen in den USA (Update 2, lb/gal — Alex 17.12.2026): Anzeige gespeicherter Mengen in lb, gal, lb/1000 ft² und Rückrechnung der Eingabe beim Speichern, nur wenn usMasse() (amerikanisches Englisch, nie Deutsch); gespeichert bleibt metrisch; nur über Handänderungen erreichbar (amount.ts, labels.ts, exportLists.ts, Operations.tsx, kundenSprache.ts), auf Deutsch gibt jede Funktion genau das bisherige Ergebnis",
       "pruefung": "tests/streu-us.test.mjs [1]–[5]"
+    },
+    {
+      "datei": "src/winterdex/AboWetterAusland.tsx",
+      "grund": "Wetter im Ausland (18.12.2026): Satz auf der Abo-Seite „Karte immer, Mitteilungen aufs Handy mit Pro“ für WinterDex-Betriebe außerhalb von DE/AT/CH, erst nach der Freigabe des Servers (wetterFaehig mitteilungenImAusland); nur über eine Handänderung (AboPage.tsx) erreichbar, in DE/AT/CH und ohne Land nie",
+      "pruefung": "tests/wetter-faehig.test.mjs [Abo-Ausland]"
     }
   ]
 }

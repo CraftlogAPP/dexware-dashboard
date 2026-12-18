@@ -29,7 +29,7 @@ export function MitteilungenSeite() {
   // Land des Betriebs: in Deutschland nennt die Quellenzeile den Deutschen Wetterdienst zuerst (wetterGuide.ts)
   const land = useOrgOptional()?.data?.org.land ?? null;
   // außerhalb DE/AT/CH (wetterFaehig.ts, wie die App): ohne „Glätte-Frühwarnung … (Pro)“-Versprechen; die Quelle (dort
-  // DWD, ICON-EU/ICON) steht, sobald Mitteilungen da sind
+  // der DWD) steht, sobald Mitteilungen da sind
   const faehig = faehigFuer(land);
   const wetter = faehig.glaetteWeckung;
   // Stand VOR dem Öffnen der Seite — die neuen Einträge bleiben markiert, der Zähler an der Glocke geht auf 0

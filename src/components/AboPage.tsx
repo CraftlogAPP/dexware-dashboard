@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Ticket } from 'lucide-react';
 import { useAppAuth } from '../auth/AppAuthContext';
@@ -33,10 +33,13 @@ import { orgProRpc, orgProStand } from '../lib/proStand';
 import { meldeGratisAenderung } from '../winterdex/gratisLage';
 import { paketInfoText } from '../lib/ganzjahr';
 import { GanzjahrKasse } from './GanzjahrKasse';
-import { dexwareAngeboteSichtbar } from '../winterdex/wetterFaehig';
+import { dexwareAngeboteSichtbar, guideImAusland } from '../winterdex/wetterFaehig';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { $t, $tj } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
+
+/** Wetter-Mitteilungen im Ausland (nur WinterDex, Betrieb außerhalb von DE/AT/CH) — erst dann geladen */
+const AboWetterAusland = lazy(() => import('../winterdex/AboWetterAusland'));
 
 /**
  * Pro des BETRIEBS laut Server (org_pro_active: Abo des Inhabers, Team-Stufen, Suite, Kommunal-Lizenz, Freischaltung auf
@@ -297,6 +300,13 @@ function AboContent({
         <div className="info-box">
           {$t('rahmen.components.AboPage.derTarifGehoertZum')}<b>{$t('rahmen.components.AboPage.inhabers')}</b>{$t('rahmen.components.AboPage.alsTeammitgliedArbeitestDu')}<b>{$t('rahmen.components.AboPage.deinemEigenen')}</b>{$t('rahmen.components.AboPage.kontoEinAboHaengt')}
         </div>
+      )}
+
+      {/* Wetter im Ausland (18.12.2026): Karte für alle, Mitteilungen aufs Handy mit Pro — nur, wenn der Server sie dort liefert */}
+      {app.id === 'winterdex' && orgCtx && guideImAusland(orgCtx.org.land) && !notOwner && !kaufFertig && kasseBetriebKlar && !suiteActive && !proActive && !viaOrg && (
+        <Suspense fallback={null}>
+          <AboWetterAusland sb={client} orgId={orgCtx.org.id} land={orgCtx.org.land} />
+        </Suspense>
       )}
 
       {/* Kauf-Karte: dieselbe Regel wie bisher (darfKaufen) — bestehende Tarife sehen nie eine. Kasse an → Paddle-Fenster

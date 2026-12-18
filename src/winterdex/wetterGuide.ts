@@ -185,8 +185,8 @@ let QUELLEN_ZEILE_DE = $QUELLEN_ZEILE_DE();
 $modulText(() => (QUELLEN_ZEILE_DE = $QUELLEN_ZEILE_DE()));
 
 /**
- * Betriebe außerhalb von DE/AT/CH (18.12.2026): dort rechnet der Wetter-Guide nur mit den Vorhersagemodellen ICON-EU und ICON des
- * Deutschen Wetterdienstes (CC BY 4.0) — keine Dienste nennen, deren Daten dort nicht verwendet werden, und klar sagen: keine
+ * Betriebe außerhalb von DE/AT/CH (18.12.2026): dort rechnet der Wetter-Guide nur mit Vorhersagen des Deutschen
+ * Wetterdienstes (CC BY 4.0; welches Verfahren, steht an der Karte) — keine Dienste nennen, deren Daten dort nicht verwendet werden, und klar sagen: keine
  * amtliche Warnung des Landes (wortgleich mit der App, heuteNacht.quellen.textAusland).
  */
 const $QUELLEN_ZEILE_AUSLAND = () => $t('wd.wetterGuide.datenbasisDwdAusland');
@@ -197,7 +197,7 @@ $modulText(() => (QUELLEN_ZEILE_AUSLAND = $QUELLEN_ZEILE_AUSLAND()));
 export function quellenFuer(land: string | null | undefined): readonly string[] {
   return land === 'DE' ? quellenDe() : QUELLEN;
 }
-/** Quellenzeile unter der Mitteilungsliste je Land des Betriebs: 'DE' → DWD zuerst, Ausland → DWD (ICON-EU/ICON), sonst QUELLEN_ZEILE. */
+/** Quellenzeile unter der Mitteilungsliste je Land des Betriebs: 'DE' → DWD zuerst, Ausland → DWD, sonst QUELLEN_ZEILE. */
 export function quellenZeileFuer(land: string | null | undefined): string {
   return land === 'DE' ? QUELLEN_ZEILE_DE : guideImAusland(land) ? QUELLEN_ZEILE_AUSLAND : QUELLEN_ZEILE;
 }
