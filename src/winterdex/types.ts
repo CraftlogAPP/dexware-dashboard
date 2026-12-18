@@ -85,6 +85,9 @@ export interface WeatherSnapshot {
   source?: string;
   /** optional (Server ab Snapshot staatlich): fertiger Quellenvermerk für genau diesen Wert */
   quelle_text?: string | null;
+  /** Verfahren des DWD: in Deutschland 'ICON-D2', außerhalb von DE/AT/CH 'ICON-EU', 'ICON' …; nennungen nur dort (wetterQuelle.ts) */
+  modell?: string | null;
+  nennungen?: string[] | null;
   fetched_at?: string;
 }
 

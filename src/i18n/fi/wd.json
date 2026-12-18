@@ -224,6 +224,7 @@
  "wd.HeuteNacht.standOfflineOhneVerbindung": "Tilanne {{standText}}, offline – ilman yhteyttä ei ajantasaista ennustetta ajalle {{weck}}.",
  "wd.HeuteNacht.standOfflineAusland": "Tilanne {{standText}}, offline – ilman yhteyttä ei ajantasaista ennustetta.",
  "wd.HeuteNacht.wetterWirdGeladenIn": "Säätä ladataan – valmis n. 15 min kuluttua.",
+ "wd.HeuteNacht.wetterGeradeNichtVerfuegbar": "Säätietoja ei juuri nyt ole saatavilla – tarkista sää itse. Uusissa kohteissa ne näkyvät hetken kuluttua.",
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": " ilman sijaintia – ei valvota ›",
  "wd.HeuteNacht.objekt": "kohde",
  "wd.HeuteNacht.objekte": "kohdetta",

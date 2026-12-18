@@ -237,6 +237,7 @@ registrieren({
   'wd.HeuteNacht.standOfflineOhneVerbindung': 'Stand {{standText}}, offline – ohne Verbindung keine aktuelle Prognose für {{weck}}.',
   'wd.HeuteNacht.standOfflineAusland': 'Stand {{standText}}, offline – ohne Verbindung keine aktuelle Vorhersage.',
   'wd.HeuteNacht.wetterWirdGeladenIn': 'Wetter wird geladen – in ca. 15 Min. da.',
+  'wd.HeuteNacht.wetterGeradeNichtVerfuegbar': 'Wetter gerade nicht verfügbar – Wetterlage bitte selbst prüfen. Bei neuen Orten kommt es nach kurzer Zeit.',
   'wd.HeuteNacht.ohneStandortNichtUeberwacht': ' ohne Standort – nicht überwacht ›',
   'wd.HeuteNacht.objekt': 'Objekt',
   'wd.HeuteNacht.objekte': 'Objekte',

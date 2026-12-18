@@ -228,6 +228,7 @@
  "wd.HeuteNacht.standOfflineOhneVerbindung": "Stare: {{standText}}, offline – fără conexiune nu există o prognoză actuală pentru {{weck}}.",
  "wd.HeuteNacht.standOfflineAusland": "Stare: {{standText}}, offline – fără conexiune nu există o prognoză actuală.",
  "wd.HeuteNacht.wetterWirdGeladenIn": "Vremea se încarcă – gata în cca 15 min.",
+ "wd.HeuteNacht.wetterGeradeNichtVerfuegbar": "Vremea nu este disponibilă acum – verificați singur vremea. Pentru locuri noi apare după scurt timp.",
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": " fără poziție – fără monitorizare ›",
  "wd.HeuteNacht.objekt": "obiectiv",
  "wd.HeuteNacht.objekte": "de obiective",

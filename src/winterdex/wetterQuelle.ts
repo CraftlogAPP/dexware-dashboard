@@ -71,6 +71,67 @@ export function karteQuelleText(quellen: readonly unknown[] | null | undefined):
   return a.length === 1 ? ANBIETER[a[0]].karte : $t('wd.wetterQuelle.datenquellen', { join: a.map((x) => ANBIETER[x].karteName).join(', '), '#': a.length });
 }
 
+// ---------------------------------------------------------------------------------------------- Wetter im Ausland (18.12.2026)
+// Wie die App (mobile/src/lib/wetterQuelle.ts): Außerhalb von DE/AT/CH sagt der Server, welche Daten in der Antwort stecken —
+// Verfahren des DWD (`modell`: 'icon-eu', 'mosmix' …) und fertige Nennungen weiterer Quellen (`nennungen`: Eigenname + Lizenz,
+// gleich in allen Sprachen). Eine neue Quelle braucht damit kein neues Dashboard. In DE/AT/CH kommt am Momentwert nur `modell`
+// 'ICON-D2' vor (Deutschland, seit 16.12.2026) — solche Datensätze zeigen weiter genau den bisherigen Vermerk.
+
+/** Angaben des Servers, die kein Verfahren des DWD sind (Anbieter, „unbekannt“) — nie als Name in die Quellenzeile */
+const KEIN_MODELL = new Set(['dwd', 'om', 'open-meteo', 'openmeteo', 'gemischt', 'unbekannt', 'null', 'none']);
+/**
+ * Vorhersage-Verfahren des DWD im Ausland, so wie der Server sie nennt: 'icon-eu' (Europa), 'icon' (übrige Welt), 'mosmix'
+ * (Stationsvorhersage) …, auch mit „dwd-“ davor; mehrere mit „+“ (auch als Liste) → „ICON-EU/MOSMIX“. Neue Namen erscheinen
+ * von selbst in Großbuchstaben; ohne brauchbaren Namen null (dann nur der DWD, nie geraten).
+ */
+export const modellName = (x: unknown): string | null => {
+  const teile = (Array.isArray(x) ? x : [x]).flatMap((s) => (typeof s === 'string' ? s.toLowerCase().split(/[+,;/\s]+/) : []));
+  const namen = teile
+    .map((s) => s.replace(/^dwd[-_:]/, ''))
+    .filter((s) => /^[a-z][a-z0-9_-]{1,23}$/.test(s) && !KEIN_MODELL.has(s))
+    .map((s) => (/^mosmix/.test(s) ? 'MOSMIX' : s.toUpperCase().replace(/_/g, '-')));
+  return [...new Set(namen)].slice(0, 4).join('/') || null;
+};
+
+/** Nennungen vom Server: einzeilig, höchstens 300 Zeichen, höchstens 6, ohne Doppel — sonst unverändert. */
+export const nennungen = (x: unknown): string[] =>
+  [...new Set((Array.isArray(x) ? x : []).map((s) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim() : '')).filter((s) => s && s.length <= 300))].slice(0, 6);
+
+/** Kennung in `quellen`, hinter der Daten des DWD stehen ('dwd', 'dwd-mosmix', 'icon-eu' …) */
+export const istDwdKennung = (q: string): boolean => /^(?:dwd(?:[-_:].+)?|icon(?:[-_].+)?|mosmix(?:[-_].+)?)$/i.test(q.trim());
+/** Werte in `quellen`, die einen Zustand nennen und keine Quelle */
+const KEINE_QUELLE = new Set(['om', 'modell', 'staatlich', 'gemischt', 'unbekannt', 'null', 'none']);
+
+/**
+ * Weitere Quellen neben den bekannten Diensten: die fertigen Nennungen des Servers; fehlen sie, unbekannte Kennungen aus
+ * `quellen` in Großbuchstaben ('fmi' → „FMI“) — damit nie eine Quelle ungenannt bleibt.
+ */
+export function weitereQuellen(quellen: readonly string[] | null | undefined, fertig: readonly string[] | null | undefined): string[] {
+  if (fertig?.length) return [...fertig];
+  const fremd = (quellen ?? [])
+    .map((q) => q.trim())
+    .filter((q) => q && !istDwdKennung(q) && !(ANBIETER_REIHE as readonly string[]).includes(q) && !KEIN_MODELL.has(q.toLowerCase()) && !KEINE_QUELLE.has(q.toLowerCase()));
+  return [...new Set(fremd.map((q) => (/[A-Z\s]/.test(q) ? q : q.toUpperCase().replace(/_/g, '-'))))].slice(0, 6);
+}
+
+/** Satz zum DWD mit Verfahren („Datenbasis: Deutscher Wetterdienst (Vorhersage ICON-EU), eigene Berechnungen (CC BY 4.0)“) */
+export const dwdVermerk = (modell: string | null | undefined): string =>
+  modell ? $t('wd.heuteNachtDaten.datenbasisDwdModell', { modell }) : $t('wd.heuteNachtDaten.datenbasisDwd');
+
+/** Herkunft eines Momentwerts aus dem Ausland; null = kein solcher Datensatz (DE/AT/CH samt 'ICON-D2', ältere) → wie bisher. */
+export function auslandTeile(w: unknown): { modell: string | null; anbieter: WetterAnbieter[]; weitere: string[] } | null {
+  const modell = modellName(feld(w, 'modell'));
+  const weitere = nennungen(feld(w, 'nennungen'));
+  if (modell === 'ICON-D2' || (!modell && !weitere.length)) return null;
+  return { modell, anbieter: anbieterAus(feld(w, 'source')), weitere };
+}
+
+/** Vermerke dazu in der Sprache der Oberfläche — `quelle_text` des Servers ist Deutsch. */
+export function auslandVermerke(w: unknown): string[] | null {
+  const a = auslandTeile(w);
+  return a && [...new Set([...a.anbieter.map((x) => (x === 'dwd' ? dwdVermerk(a.modell) : ANBIETER[x].vermerk)), ...a.weitere])];
+}
+
 /** Zusatz, sobald ein staatlicher Dienst genannt wird (kein Anschein einer Billigung; Wortlaut wie QUELLEN_ZEILE). */
 const $NICHT_BETEILIGT = () => $t('wd.wetterQuelle.ausgewertetVonWinterdexDie');
 export let NICHT_BETEILIGT = $NICHT_BETEILIGT();
@@ -114,7 +175,7 @@ function serverVermerk(w: unknown): string | null {
 /** Nur Open-Meteo (bzw. alte Datensätze) oder gar kein Wert → alles bleibt wie bisher (WEATHER_SOURCE). Unbekannte zählen nicht. */
 export function nurOpenMeteo(ws: readonly unknown[]): boolean {
   return ws.filter(istWert).every((w) => {
-    if (serverVermerk(w)) return false;
+    if (serverVermerk(w) || auslandTeile(w)) return false;
     const a = anbieterAus(feld(w, 'source'));
     return a.length === 0 || (a.length === 1 && a[0] === 'open-meteo');
   });
@@ -137,8 +198,11 @@ function vermerkeAlle(ws: readonly unknown[]): Vermerk[] {
   const da = new Set<WetterAnbieter>();
   const extra: string[] = [];
   for (const w of ws.filter(istWert)) {
+    const aus = auslandVermerke(w);
     const sv = serverVermerk(w);
-    if (sv) {
+    if (aus) {
+      for (const x of aus) if (!extra.includes(x)) extra.push(x);
+    } else if (sv) {
       if (!extra.includes(sv)) extra.push(sv);
     } else for (const x of anbieterAus(feld(w, 'source'))) da.add(x);
   }

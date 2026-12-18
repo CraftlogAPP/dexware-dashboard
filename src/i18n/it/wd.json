@@ -224,6 +224,7 @@
  "wd.HeuteNacht.standOfflineOhneVerbindung": "Stato {{standText}}, offline – senza connessione nessuna previsione aggiornata per {{weck}}.",
  "wd.HeuteNacht.standOfflineAusland": "Stato {{standText}}, offline – senza connessione nessuna previsione aggiornata.",
  "wd.HeuteNacht.wetterWirdGeladenIn": "Caricamento meteo – pronto tra circa 15 min.",
+ "wd.HeuteNacht.wetterGeradeNichtVerfuegbar": "Meteo non disponibile al momento – controlla tu il meteo. Per i nuovi luoghi compare dopo poco tempo.",
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": " senza posizione – non monitorati ›",
  "wd.HeuteNacht.objekt": "immobile",
  "wd.HeuteNacht.objekte": "immobili",

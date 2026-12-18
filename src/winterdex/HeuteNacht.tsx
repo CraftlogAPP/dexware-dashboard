@@ -935,7 +935,14 @@ export function HeuteNachtKarte({
           <span>{OHNE_EINSCHAETZUNG}</span>
         </p>
       )}
-      {zustand === 'neu' ? (
+      {zustand === 'ohne_werte' ? (
+        gestoert === null && offlineSeit === null && (
+          <p className="hn-zustand hn-zustand-warn" role="status">
+            <CircleHelp className="i" aria-hidden />
+            <span>{$t('wd.HeuteNacht.wetterGeradeNichtVerfuegbar')}</span>
+          </p>
+        )
+      ) : zustand === 'neu' ? (
         <p className="hn-zustand" role="status">
           <Hourglass className="i" aria-hidden />
           <span>{$t('wd.HeuteNacht.wetterWirdGeladenIn')}</span>

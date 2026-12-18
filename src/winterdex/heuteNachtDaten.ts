@@ -11,7 +11,7 @@
 // Getestet in tests/wetter-dashboard.test.mjs (Fixture = echte Antwort der PGlite-Probe aus WinterDex wetter-karte.test).
 import { sprache } from '../i18n/index.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { ANBIETER_REIHE, karteQuelleText } from './wetterQuelle';
+import { ANBIETER_REIHE, dwdVermerk, istDwdKennung, karteQuelleText, modellName, nennungen, weitereQuellen } from './wetterQuelle';
 import { AUSLAND_GUIDE_ARTEN, faehigFuer, serverSaetzeZeigen } from './wetterFaehig';
 import { niederschlagZahl, schneeWert, tempWert, usMasse } from '../lib/masse.ts';
 import { $t, $gebiet, $modulText } from '../i18n/index.ts';
@@ -106,6 +106,12 @@ export interface HeuteNacht {
   quelle_text: string | null;
   /** Wetter im Ausland (optional): Vorhersage-Verfahren laut Server (`ausland.modell`), gezeigt in der Quellenzeile aus fuerLand */
   ausland_modell?: string;
+  /** Wetter im Ausland (optional): fertige Nennungen weiterer Quellen laut Server (`ausland.nennungen`) */
+  ausland_nennungen?: string[];
+  /** nur fuerLand: weitere Quellen hinter dem Satz zum DWD (wetterQuelle.ts weitereQuellen) */
+  weitere_quellen?: string[];
+  /** nur fuerLand: der Server hat für die Orte keinen einzigen Wert (neuer Ort, Wetterdienst gestört) */
+  ohne_werte?: boolean;
   gebiet: { name: string | null; zellen: number; objekte: number; strecken: number; spanne_km: number | null };
   stunden: HnStunde[];
   ampel_gesamt: Ampel | null;
@@ -142,21 +148,6 @@ const quellText = (x: unknown): string | null => {
 };
 const art = (x: unknown): HnArt | null => (typeof x === 'string' && (ARTEN as readonly string[]).includes(x) ? (x as HnArt) : null);
 
-/** Angaben des Servers, die kein Verfahren des DWD sind (Anbieter, „unbekannt“) — nie als Name in die Quellenzeile */
-const KEIN_MODELL = new Set(['dwd', 'om', 'open-meteo', 'openmeteo', 'gemischt', 'unbekannt', 'null', 'none']);
-/**
- * Vorhersage-Verfahren des DWD im Ausland, so wie der Server sie nennt (wie die App, heuteNacht.ts modellName): 'icon-eu'
- * (Europa), 'icon' (übrige Welt), 'mosmix' (Stationsvorhersage) …; mehrere mit „+“ (auch als Liste) → „ICON-EU/MOSMIX“. Neue
- * Namen erscheinen von selbst in Großbuchstaben; ohne brauchbaren Namen null (dann nur der DWD, nie geraten).
- */
-export const modellName = (x: unknown): string | null => {
-  const teile = (Array.isArray(x) ? x : [x]).flatMap((s) => (typeof s === 'string' ? s.toLowerCase().split(/[+,;/\s]+/) : []));
-  const namen = teile
-    .filter((s) => /^[a-z][a-z0-9_-]{1,23}$/.test(s) && !KEIN_MODELL.has(s))
-    .map((s) => (/^mosmix/.test(s) ? 'MOSMIX' : s.toUpperCase().replace(/_/g, '-')));
-  return [...new Set(namen)].slice(0, 4).join('/') || null;
-};
-
 /** Antwort des Servers → Vertrag v1; unbekannte Fassung oder kaputte Antwort → null (dann keine Karte, nie ein Absturz). */
 export function heuteNachtLesen(x: unknown): HeuteNacht | null {
   if (!istObj(x) || x.v !== 1) return null;
@@ -168,6 +159,7 @@ export function heuteNachtLesen(x: unknown): HeuteNacht | null {
   const lm = istObj(x.letzte_mitteilung) ? x.letzte_mitteilung : null;
   // ausland_modell: dieselbe Angabe im gemerkten Stand dieses Browsers (dort liegt sie schon gelesen)
   const modell = modellName((istObj(x.ausland) ? x.ausland.modell : null) ?? x.ausland_modell);
+  const weitere = nennungen((istObj(x.ausland) ? x.ausland.nennungen : null) ?? x.ausland_nennungen);
   return {
     v: 1,
     karte_live: x.karte_live === true,
@@ -176,6 +168,7 @@ export function heuteNachtLesen(x: unknown): HeuteNacht | null {
     quellen: Array.isArray(x.quellen) ? x.quellen.filter((s): s is string => typeof s === 'string' && s.length <= 40).slice(0, 12) : [],
     quelle_text: quellText(x.quelle_text),
     ...(modell ? { ausland_modell: modell } : null),
+    ...(weitere.length ? { ausland_nennungen: weitere } : null),
     gebiet: {
       name: text(g.name),
       zellen: zahl(g.zellen) ?? 0,
@@ -301,14 +294,19 @@ export function lageArtLesen(x: unknown): HnLageArt | null {
  * Servers (Lage-Satz, Glätte-Art, Verlauf, Lage-Art, Grund je Ort, Wortlaut der Ereignisse, Quellen-Text) — die Codes
  * (Stunden, Ampel) bleiben. Die Quelle bildet das Dashboard selbst, auch in deutscher Oberfläche: Die Vorhersage im Ausland
  * kommt vom Deutschen Wetterdienst → „Datenbasis: Deutscher Wetterdienst (Vorhersage ICON-EU)“, Name aus dem Server-Wert (modellName).
- * Nennt der Server einen anderen Dienst (z. B. Open-Meteo als Reserve), steht dieser da.
+ * Nennt der Server einen anderen Dienst (z. B. Open-Meteo als Reserve), steht dieser da; weitere Quellen stehen so dahinter, wie
+ * er sie nennt (weitereQuellen). Ohne einen einzigen Wert: keine Quelle, dafür „Wetter gerade nicht verfügbar“ (ohne_werte).
  * DE/AT/CH (und Deutsch ohne bekanntes Land): dasselbe Objekt unverändert zurück.
  */
 export function fuerLand(d: HeuteNacht, land: string | null | undefined): HeuteNacht {
   const f = faehigFuer(land);
   if (f.glaetteWeckung) return d;
+  const ohne = d.gebiet.zellen > 0 && d.ampel_gesamt === null && d.stunden.every((s) => s.ampel === null && s.t === null && s.mm === null && s.art === null);
+  const weitere = ohne ? [] : weitereQuellen(d.quellen, d.ausland_nennungen);
   const x: HeuteNacht = {
     ...d,
+    ...(weitere.length ? { weitere_quellen: weitere } : null),
+    ...(ohne ? { ohne_werte: true } : null),
     morgen: { ...d.morgen, erwartet: null, grund: null, gesendet_at: null },
     amtlich: f.amtlicheWarnungen ? d.amtlich : null,
     guide_live_arten: d.guide_live_arten.filter((a) => AUSLAND_GUIDE_ARTEN.includes(a)),
@@ -318,7 +316,8 @@ export function fuerLand(d: HeuteNacht, land: string | null | undefined): HeuteN
   // Servers stammen die Werte dort vom DWD.
   const andere = x.quelle === 'gemischt' || ANBIETER_REIHE.some((a) => a !== 'dwd' && (x.quellen.includes(a) || x.quelle === a));
   const nurOpenMeteo = x.quelle === 'open-meteo' || (!x.quelle && x.quellen.every((q) => q === 'open-meteo'));
-  const dwdText = x.ausland_modell ? $t('wd.heuteNachtDaten.datenbasisDwdModell', { modell: x.ausland_modell }) : $t('wd.heuteNachtDaten.datenbasisDwd');
+  const dwd = !!x.ausland_modell || x.quellen.some(istDwdKennung) || !weitereQuellen(x.quellen, null).length;
+  const dwdText = dwd ? dwdVermerk(modellName([x.ausland_modell, ...x.quellen.filter(istDwdKennung)])) : null;
   const quelleText = !andere ? dwdText : nurOpenMeteo ? $t('wd.standortWetterDaten.wetterdaten', { kurz: 'Open-Meteo.com (CC BY 4.0)' }) : null;
   if (serverSaetzeZeigen(land)) return { ...x, quelle_text: andere ? x.quelle_text ?? quelleText : quelleText };
   return {
@@ -1144,7 +1143,7 @@ export function betroffenZeile(d: HeuteNacht, erledigt: ReadonlySet<string> | nu
  * „Datenbasis: Deutscher Wetterdienst, eigene Berechnungen“).
  */
 export function fussZeile(
-  d: Pick<HeuteNacht, 'stand_at' | 'quelle'> & { quelle_text?: string | null; quellen?: readonly string[] | null },
+  d: Pick<HeuteNacht, 'stand_at' | 'quelle' | 'weitere_quellen' | 'ohne_werte'> & { quelle_text?: string | null; quellen?: readonly string[] | null },
   jetzt: number,
   tz: string,
 ): string {
@@ -1158,7 +1157,7 @@ export function fussZeile(
         : d.quelle === 'gemischt'
           ? $t('wd.heuteNachtDaten.datenquellenGeosphereAustriaUnd')
           : karteQuelleText(d.quellen) ?? '');
-  return [$t('wd.heuteNachtDaten.vorhersage', { stand }), quelle, $t('wd.heuteNachtDaten.ohneGewaehr')].filter(Boolean).join(' · ');
+  return [$t('wd.heuteNachtDaten.vorhersage', { stand }), ...(d.ohne_werte ? [] : [quelle, ...(d.weitere_quellen ?? [])]), $t('wd.heuteNachtDaten.ohneGewaehr')].filter(Boolean).join(' · ');
 }
 
 /**
@@ -1179,11 +1178,14 @@ export type HnZustand =
   | 'karte'
   /** Warn-Orte da, aber noch keine Werte (erster Lauf steht aus) */
   | 'neu'
+  /** nur Ausland (fuerLand): kein einziger Wert — neuer Ort oder Wetterdienst gestört */
+  | 'ohne_werte'
   /** nur Objekte ohne Standort */
   | 'ohne_standort';
 
 export function hnZustand(d: HeuteNacht): HnZustand {
   if (d.gebiet.zellen === 0) return 'ohne_standort';
+  if (d.ohne_werte) return 'ohne_werte';
   if (!d.stand_at && d.stunden.every((s) => s.ampel === null && s.t === null)) return 'neu';
   return 'karte';
 }

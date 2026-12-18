@@ -224,6 +224,7 @@
  "wd.HeuteNacht.standOfflineOhneVerbindung": "Per {{standText}}, uten nett – uten tilkobling finnes ingen oppdatert prognose for {{weck}}.",
  "wd.HeuteNacht.standOfflineAusland": "Per {{standText}}, uten nett – uten tilkobling finnes ingen oppdatert prognose.",
  "wd.HeuteNacht.wetterWirdGeladenIn": "Været lastes inn – klart om ca. 15 min.",
+ "wd.HeuteNacht.wetterGeradeNichtVerfuegbar": "Været er ikke tilgjengelig akkurat nå – sjekk været selv. For nye steder vises det etter kort tid.",
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": " uten posisjon – overvåkes ikke ›",
  "wd.HeuteNacht.objekt": "eiendom",
  "wd.HeuteNacht.objekte": "eiendommer",

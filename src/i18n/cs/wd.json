@@ -228,6 +228,7 @@
  "wd.HeuteNacht.standOfflineOhneVerbindung": "Stav {{standText}}, offline – bez spojení není aktuální předpověď pro {{weck}}.",
  "wd.HeuteNacht.standOfflineAusland": "Stav {{standText}}, offline – bez spojení není aktuální předpověď.",
  "wd.HeuteNacht.wetterWirdGeladenIn": "Načítá se počasí – hotovo asi za 15 min.",
+ "wd.HeuteNacht.wetterGeradeNichtVerfuegbar": "Počasí teď není k dispozici – zkontrolujte prosím počasí sami. U nových míst se objeví za krátkou dobu.",
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": " bez polohy – nesledováno ›",
  "wd.HeuteNacht.objekt": "objekt",
  "wd.HeuteNacht.objekte": "objektů",

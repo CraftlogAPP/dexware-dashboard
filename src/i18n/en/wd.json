@@ -224,6 +224,7 @@
  "wd.HeuteNacht.standOfflineOhneVerbindung": "As of {{standText}}, offline – without a connection there is no current forecast for {{weck}}.",
  "wd.HeuteNacht.standOfflineAusland": "As of {{standText}}, offline – without a connection there is no current forecast.",
  "wd.HeuteNacht.wetterWirdGeladenIn": "Loading weather – ready in about 15 min.",
+ "wd.HeuteNacht.wetterGeradeNichtVerfuegbar": "Weather unavailable right now – please check the weather yourself. For new locations it appears after a short time.",
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": " without location – not monitored ›",
  "wd.HeuteNacht.objekt": "Property",
  "wd.HeuteNacht.objekte": "Properties",

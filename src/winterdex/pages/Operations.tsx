@@ -22,7 +22,7 @@ import {
   type FormValues,
 } from '../../components/form';
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
-import { gritLabel, propertyNameMap, quelleFuer, weatherLabel } from '../labels';
+import { gritLabel, propertyNameMap, quelleListe, weatherLabel } from '../labels';
 import { streuFreitextSpeichern } from '../streuUS';
 import { ACTION_LABELS, AUSFUEHRUNG_HILFE, AUSFUEHRUNG_LABELS, AUSFUEHRUNGEN, ausfuehrungText, leseAusfuehrung, type Operation, type OperationAction } from '../types';
 import { nachtragBeispiel } from '../streumittel';
@@ -320,7 +320,7 @@ export function Operations() {
                   </tbody>
                 </table>
               </div>
-              <p className="muted small">{quelleFuer(ops.map((op) => op.weather))}</p>
+              {quelleListe(ops.map((op) => op.weather), org?.org.land) && <p className="muted small">{quelleListe(ops.map((op) => op.weather), org?.org.land)}</p>}
             </>
           );
         }}

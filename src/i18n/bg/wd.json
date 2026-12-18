@@ -224,6 +224,7 @@
  "wd.HeuteNacht.standOfflineOhneVerbindung": "Към {{standText}}, офлайн – без връзка няма актуална прогноза за {{weck}}.",
  "wd.HeuteNacht.standOfflineAusland": "Към {{standText}}, офлайн – без връзка няма актуална прогноза.",
  "wd.HeuteNacht.wetterWirdGeladenIn": "Времето се зарежда – готово след около 15 мин.",
+ "wd.HeuteNacht.wetterGeradeNichtVerfuegbar": "В момента метеоданните не са достъпни – моля, проверете времето сами. За нови места се появяват след кратко време.",
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": " без местоположение – не се наблюдава ›",
  "wd.HeuteNacht.objekt": "обект",
  "wd.HeuteNacht.objekte": "обекта",

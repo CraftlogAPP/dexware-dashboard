@@ -224,6 +224,7 @@
  "wd.HeuteNacht.standOfflineOhneVerbindung": "Stand van {{standText}}, geen internet – zonder verbinding geen actuele voorspelling voor {{weck}}.",
  "wd.HeuteNacht.standOfflineAusland": "Stand van {{standText}}, geen internet – zonder verbinding geen actuele voorspelling.",
  "wd.HeuteNacht.wetterWirdGeladenIn": "Weer wordt geladen – over ongeveer 15 min. klaar.",
+ "wd.HeuteNacht.wetterGeradeNichtVerfuegbar": "Weer nu niet beschikbaar – controleer het weer zelf. Bij nieuwe locaties verschijnt het na korte tijd.",
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": " zonder locatie – niet bewaakt ›",
  "wd.HeuteNacht.objekt": "object",
  "wd.HeuteNacht.objekte": "objecten",

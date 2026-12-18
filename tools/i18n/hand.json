@@ -3872,6 +3872,250 @@
           "      {/* Wetter im Ausland (18.12.2026): Karte für alle, Mitteilungen aufs Handy mit Pro — nur, wenn der Server sie dort liefert */}\n      {app.id === 'winterdex' && orgCtx && guideImAusland(orgCtx.org.land) && !notOwner && !kaufFertig && kasseBetriebKlar && !suiteActive && !proActive && !viaOrg && (\n        <Suspense fallback={null}>\n          <AboWetterAusland sb={client} orgId={orgCtx.org.id} land={orgCtx.org.land} />\n        </Suspense>\n      )}\n\n      {/* Kauf-Karte: dieselbe Regel wie bisher (darfKaufen)"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/wetterQuelle.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellen als Liste aus dem Server-Wert — Verfahren des DWD (modell) und fertige Nennungen weiterer Quellen (nennungen), Vermerk in der Sprache der Oberfläche; Datensätze aus DE/AT/CH (auch „ICON-D2“) und ältere wie bisher",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "/** Zusatz, sobald ein staatlicher Dienst genannt wird",
+          "// ---------------------------------------------------------------------------------------------- Wetter im Ausland (18.12.2026)\n// Wie die App (mobile/src/lib/wetterQuelle.ts): Außerhalb von DE/AT/CH sagt der Server, welche Daten in der Antwort stecken —\n// Verfahren des DWD (`modell`: 'icon-eu', 'mosmix' …) und fertige Nennungen weiterer Quellen (`nennungen`: Eigenname + Lizenz,\n// gleich in allen Sprachen). Eine neue Quelle braucht damit kein neues Dashboard. In DE/AT/CH kommt am Momentwert nur `modell`\n// 'ICON-D2' vor (Deutschland, seit 16.12.2026) — solche Datensätze zeigen weiter genau den bisherigen Vermerk.\n\n/** Angaben des Servers, die kein Verfahren des DWD sind (Anbieter, „unbekannt“) — nie als Name in die Quellenzeile */\nconst KEIN_MODELL = new Set(['dwd', 'om', 'open-meteo', 'openmeteo', 'gemischt', 'unbekannt', 'null', 'none']);\n/**\n * Vorhersage-Verfahren des DWD im Ausland, so wie der Server sie nennt: 'icon-eu' (Europa), 'icon' (übrige Welt), 'mosmix'\n * (Stationsvorhersage) …, auch mit „dwd-“ davor; mehrere mit „+“ (auch als Liste) → „ICON-EU/MOSMIX“. Neue Namen erscheinen\n * von selbst in Großbuchstaben; ohne brauchbaren Namen null (dann nur der DWD, nie geraten).\n */\nexport const modellName = (x: unknown): string | null => {\n  const teile = (Array.isArray(x) ? x : [x]).flatMap((s) => (typeof s === 'string' ? s.toLowerCase().split(/[+,;/\\s]+/) : []));\n  const namen = teile\n    .map((s) => s.replace(/^dwd[-_:]/, ''))\n    .filter((s) => /^[a-z][a-z0-9_-]{1,23}$/.test(s) && !KEIN_MODELL.has(s))\n    .map((s) => (/^mosmix/.test(s) ? 'MOSMIX' : s.toUpperCase().replace(/_/g, '-')));\n  return [...new Set(namen)].slice(0, 4).join('/') || null;\n};\n\n/** Nennungen vom Server: einzeilig, höchstens 300 Zeichen, höchstens 6, ohne Doppel — sonst unverändert. */\nexport const nennungen = (x: unknown): string[] =>\n  [...new Set((Array.isArray(x) ? x : []).map((s) => (typeof s === 'string' ? s.replace(/\\s+/g, ' ').trim() : '')).filter((s) => s && s.length <= 300))].slice(0, 6);\n\n/** Kennung in `quellen`, hinter der Daten des DWD stehen ('dwd', 'dwd-mosmix', 'icon-eu' …) */\nexport const istDwdKennung = (q: string): boolean => /^(?:dwd(?:[-_:].+)?|icon(?:[-_].+)?|mosmix(?:[-_].+)?)$/i.test(q.trim());\n/** Werte in `quellen`, die einen Zustand nennen und keine Quelle */\nconst KEINE_QUELLE = new Set(['om', 'modell', 'staatlich', 'gemischt', 'unbekannt', 'null', 'none']);\n\n/**\n * Weitere Quellen neben den bekannten Diensten: die fertigen Nennungen des Servers; fehlen sie, unbekannte Kennungen aus\n * `quellen` in Großbuchstaben ('fmi' → „FMI“) — damit nie eine Quelle ungenannt bleibt.\n */\nexport function weitereQuellen(quellen: readonly string[] | null | undefined, fertig: readonly string[] | null | undefined): string[] {\n  if (fertig?.length) return [...fertig];\n  const fremd = (quellen ?? [])\n    .map((q) => q.trim())\n    .filter((q) => q && !istDwdKennung(q) && !(ANBIETER_REIHE as readonly string[]).includes(q) && !KEIN_MODELL.has(q.toLowerCase()) && !KEINE_QUELLE.has(q.toLowerCase()));\n  return [...new Set(fremd.map((q) => (/[A-Z\\s]/.test(q) ? q : q.toUpperCase().replace(/_/g, '-'))))].slice(0, 6);\n}\n\n/** Satz zum DWD mit Verfahren („Datenbasis: Deutscher Wetterdienst (Vorhersage ICON-EU), eigene Berechnungen (CC BY 4.0)“) */\nexport const dwdVermerk = (modell: string | null | undefined): string =>\n  modell ? `Datenbasis: Deutscher Wetterdienst (Vorhersage ${modell}), eigene Berechnungen (CC BY 4.0)` : 'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)';\n\n/** Herkunft eines Momentwerts aus dem Ausland; null = kein solcher Datensatz (DE/AT/CH samt 'ICON-D2', ältere) → wie bisher. */\nexport function auslandTeile(w: unknown): { modell: string | null; anbieter: WetterAnbieter[]; weitere: string[] } | null {\n  const modell = modellName(feld(w, 'modell'));\n  const weitere = nennungen(feld(w, 'nennungen'));\n  if (modell === 'ICON-D2' || (!modell && !weitere.length)) return null;\n  return { modell, anbieter: anbieterAus(feld(w, 'source')), weitere };\n}\n\n/** Vermerke dazu in der Sprache der Oberfläche — `quelle_text` des Servers ist Deutsch. */\nexport function auslandVermerke(w: unknown): string[] | null {\n  const a = auslandTeile(w);\n  return a && [...new Set([...a.anbieter.map((x) => (x === 'dwd' ? dwdVermerk(a.modell) : ANBIETER[x].vermerk)), ...a.weitere])];\n}\n\n/** Zusatz, sobald ein staatlicher Dienst genannt wird"
+        ],
+        [
+          "    if (serverVermerk(w)) return false;",
+          "    if (serverVermerk(w) || auslandTeile(w)) return false;"
+        ],
+        [
+          "    const sv = serverVermerk(w);\n    if (sv) {\n",
+          "    const aus = auslandVermerke(w);\n    const sv = serverVermerk(w);\n    if (aus) {\n      for (const x of aus) if (!extra.includes(x)) extra.push(x);\n    } else if (sv) {\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/heuteNachtDaten.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellenzeile der Karte als Liste aus dem Server-Wert (Verfahren des DWD, weitere Quellen mit eigener Nennung); ohne einen einzigen Wert „Wetter gerade nicht verfügbar“ und keine Quelle — nur außerhalb von DE/AT/CH, sonst dasselbe Objekt",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { ANBIETER_REIHE, karteQuelleText } from './wetterQuelle';",
+          "import { ANBIETER_REIHE, dwdVermerk, istDwdKennung, karteQuelleText, modellName, nennungen, weitereQuellen } from './wetterQuelle';"
+        ],
+        [
+          "  ausland_modell?: string;\n",
+          "  ausland_modell?: string;\n  /** Wetter im Ausland (optional): fertige Nennungen weiterer Quellen laut Server (`ausland.nennungen`) */\n  ausland_nennungen?: string[];\n  /** nur fuerLand: weitere Quellen hinter dem Satz zum DWD (wetterQuelle.ts weitereQuellen) */\n  weitere_quellen?: string[];\n  /** nur fuerLand: der Server hat für die Orte keinen einzigen Wert (neuer Ort, Wetterdienst gestört) */\n  ohne_werte?: boolean;\n"
+        ],
+        [
+          "/** Angaben des Servers, die kein Verfahren des DWD sind (Anbieter, „unbekannt“) — nie als Name in die Quellenzeile */\nconst KEIN_MODELL = new Set(['dwd', 'om', 'open-meteo', 'openmeteo', 'gemischt', 'unbekannt', 'null', 'none']);\n/**\n * Vorhersage-Verfahren des DWD im Ausland, so wie der Server sie nennt (wie die App, heuteNacht.ts modellName): 'icon-eu'\n * (Europa), 'icon' (übrige Welt), 'mosmix' (Stationsvorhersage) …; mehrere mit „+“ (auch als Liste) → „ICON-EU/MOSMIX“. Neue\n * Namen erscheinen von selbst in Großbuchstaben; ohne brauchbaren Namen null (dann nur der DWD, nie geraten).\n */\nexport const modellName = (x: unknown): string | null => {\n  const teile = (Array.isArray(x) ? x : [x]).flatMap((s) => (typeof s === 'string' ? s.toLowerCase().split(/[+,;/\\s]+/) : []));\n  const namen = teile\n    .filter((s) => /^[a-z][a-z0-9_-]{1,23}$/.test(s) && !KEIN_MODELL.has(s))\n    .map((s) => (/^mosmix/.test(s) ? 'MOSMIX' : s.toUpperCase().replace(/_/g, '-')));\n  return [...new Set(namen)].slice(0, 4).join('/') || null;\n};\n\n",
+          ""
+        ],
+        [
+          "  const modell = modellName((istObj(x.ausland) ? x.ausland.modell : null) ?? x.ausland_modell);\n",
+          "  const modell = modellName((istObj(x.ausland) ? x.ausland.modell : null) ?? x.ausland_modell);\n  const weitere = nennungen((istObj(x.ausland) ? x.ausland.nennungen : null) ?? x.ausland_nennungen);\n"
+        ],
+        [
+          "    ...(modell ? { ausland_modell: modell } : null),\n",
+          "    ...(modell ? { ausland_modell: modell } : null),\n    ...(weitere.length ? { ausland_nennungen: weitere } : null),\n"
+        ],
+        [
+          " * Nennt der Server einen anderen Dienst (z. B. Open-Meteo als Reserve), steht dieser da.\n",
+          " * Nennt der Server einen anderen Dienst (z. B. Open-Meteo als Reserve), steht dieser da; weitere Quellen stehen so dahinter, wie\n * er sie nennt (weitereQuellen). Ohne einen einzigen Wert: keine Quelle, dafür „Wetter gerade nicht verfügbar“ (ohne_werte).\n"
+        ],
+        [
+          "export function fuerLand(d: HeuteNacht, land: string | null | undefined): HeuteNacht {\n  const f = faehigFuer(land);\n  if (f.glaetteWeckung) return d;\n",
+          "export function fuerLand(d: HeuteNacht, land: string | null | undefined): HeuteNacht {\n  const f = faehigFuer(land);\n  if (f.glaetteWeckung) return d;\n  const ohne = d.gebiet.zellen > 0 && d.ampel_gesamt === null && d.stunden.every((s) => s.ampel === null && s.t === null && s.mm === null && s.art === null);\n  const weitere = ohne ? [] : weitereQuellen(d.quellen, d.ausland_nennungen);\n"
+        ],
+        [
+          "    ...d,\n    morgen: { ...d.morgen, erwartet: null, grund: null, gesendet_at: null },\n",
+          "    ...d,\n    ...(weitere.length ? { weitere_quellen: weitere } : null),\n    ...(ohne ? { ohne_werte: true } : null),\n    morgen: { ...d.morgen, erwartet: null, grund: null, gesendet_at: null },\n"
+        ],
+        [
+          "  const dwdText = x.ausland_modell ? `Datenbasis: Deutscher Wetterdienst (Vorhersage ${x.ausland_modell}), eigene Berechnungen (CC BY 4.0)` : 'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)';\n",
+          "  const dwd = !!x.ausland_modell || x.quellen.some(istDwdKennung) || !weitereQuellen(x.quellen, null).length;\n  const dwdText = dwd ? dwdVermerk(modellName([x.ausland_modell, ...x.quellen.filter(istDwdKennung)])) : null;\n"
+        ],
+        [
+          "  d: Pick<HeuteNacht, 'stand_at' | 'quelle'> & {",
+          "  d: Pick<HeuteNacht, 'stand_at' | 'quelle' | 'weitere_quellen' | 'ohne_werte'> & {"
+        ],
+        [
+          "`Vorhersage, ${stand}`, quelle, 'ohne Gewähr'",
+          "`Vorhersage, ${stand}`, ...(d.ohne_werte ? [] : [quelle, ...(d.weitere_quellen ?? [])]), 'ohne Gewähr'"
+        ],
+        [
+          "  | 'neu'\n",
+          "  | 'neu'\n  /** nur Ausland (fuerLand): kein einziger Wert — neuer Ort oder Wetterdienst gestört */\n  | 'ohne_werte'\n"
+        ],
+        [
+          "  if (d.gebiet.zellen === 0) return 'ohne_standort';\n",
+          "  if (d.gebiet.zellen === 0) return 'ohne_standort';\n  if (d.ohne_werte) return 'ohne_werte';\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/HeuteNacht.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Karte ohne einen einzigen Wert sagt „Wetter gerade nicht verfügbar – Wetterlage bitte selbst prüfen“ statt „wird geladen“ (dort sieht ein neuer Ort wie ein gestörter Wetterdienst aus) — DE/AT/CH wie bisher",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "      {zustand === 'neu' ? (\n",
+          "      {zustand === 'ohne_werte' ? (\n        gestoert === null && offlineSeit === null && (\n          <p className=\"hn-zustand hn-zustand-warn\" role=\"status\">\n            <CircleHelp className=\"i\" aria-hidden />\n            <span>Wetter gerade nicht verfügbar – Wetterlage bitte selbst prüfen. Bei neuen Orten kommt es nach kurzer Zeit.</span>\n          </p>\n        )\n      ) : zustand === 'neu' ? (\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/standortWetterDaten.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quelle eines Momentwerts aus dem Ausland mit Verfahren und Lizenz in der Sprache der Oberfläche",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { momentQuelleKurz } from './wetterQuelle';",
+          "import { auslandVermerke, momentQuelleKurz } from './wetterQuelle';"
+        ],
+        [
+          "  const quelle = (saetze ?",
+          "  const quelle = auslandVermerke(d.moment)?.join(' · ') || (saetze ?"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/types.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Verfahren und Nennungen weiterer Quellen am Momentwert",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "  quelle_text?: string | null;\n  fetched_at?: string;",
+          "  quelle_text?: string | null;\n  /** Verfahren des DWD: in Deutschland 'ICON-D2', außerhalb von DE/AT/CH 'ICON-EU', 'ICON' …; nennungen nur dort (wetterQuelle.ts) */\n  modell?: string | null;\n  nennungen?: string[] | null;\n  fetched_at?: string;"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/labels.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): quelleListe — im Ausland ohne einen einzigen Wetterwert keine Quelle (wie das App-PDF); DE/AT/CH und jede Liste mit Werten wie bisher",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { wetterQuelle, wetterQuelleHtml } from './wetterQuelle';\n",
+          "import { wetterQuelle, wetterQuelleHtml } from './wetterQuelle';\nimport { faehigFuer } from './wetterFaehig';\n"
+        ],
+        [
+          "/** Dasselbe als HTML mit Links (Druck-/PDF-Ansichten) */\n",
+          "/**\n * Quellenzeile unter einer Liste (Seiten, Excel): im Ausland ohne einen einzigen Wetterwert '' — dort gibt es nichts zu nennen\n * (wie das App-PDF, 18.12.2026). DE/AT/CH und Land unbekannt wie bisher immer quelleFuer.\n */\nexport const quelleListe = (ws: readonly unknown[], land: string | null | undefined): string =>\n  land && !faehigFuer(land).glaetteWeckung && !ws.some((w) => !!w && typeof w === 'object') ? '' : quelleFuer(ws);\n/** Dasselbe als HTML mit Links (Druck-/PDF-Ansichten) */\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/exportLists.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Zeile „Wetter“ im Info-Blatt — im Ausland ohne einen einzigen Wetterwert keine Quelle (wie das App-PDF); DE/AT/CH und jede Liste mit Werten wie bisher",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { quelleFuer, weatherLabel } from './labels';",
+          "import { quelleListe, weatherLabel } from './labels';"
+        ],
+        [
+          "const byStart = <T extends",
+          "/** Zeile „Wetter“ mit der Quelle der Momentwerte; im Ausland ohne Werte keine Zeile (labels.ts quelleListe) */\nfunction quellZeile(ws: readonly unknown[], land: string | null | undefined): [string, XlsxValue][] {\n  const q = quelleListe(ws, land);\n  return q ? [['Wetter', q]] : [];\n}\nconst byStart = <T extends"
+        ],
+        [
+          "      ['Wetter', quelleFuer(ops.map((o) => o.weather))],\n",
+          "      ...quellZeile(ops.map((o) => o.weather), input.org.land),\n"
+        ],
+        [
+          "      ['Wetter', quelleFuer(runs.map((r) => r.weather))],\n",
+          "      ...quellZeile(runs.map((r) => r.weather), input.org.land),\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Operations.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellenzeile unter der Tabelle — im Ausland ohne einen einzigen Wetterwert keine Quelle (wie das App-PDF); DE/AT/CH und jede Liste mit Werten wie bisher",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { gritLabel, propertyNameMap, quelleFuer, weatherLabel } from '../labels';",
+          "import { gritLabel, propertyNameMap, quelleListe, weatherLabel } from '../labels';"
+        ],
+        [
+          "<p className=\"muted small\">{quelleFuer(ops.map((op) => op.weather))}</p>",
+          "{quelleListe(ops.map((op) => op.weather), org?.org.land) && <p className=\"muted small\">{quelleListe(ops.map((op) => op.weather), org?.org.land)}</p>}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Overview.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellenzeile unter der Tabelle — im Ausland ohne einen einzigen Wetterwert keine Quelle (wie das App-PDF); DE/AT/CH und jede Liste mit Werten wie bisher",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { lastOpByProperty, propertyNameMap, quelleFuer, weatherLabel } from '../labels';",
+          "import { lastOpByProperty, propertyNameMap, quelleListe, weatherLabel } from '../labels';"
+        ],
+        [
+          "<p className=\"table-source muted small\">{quelleFuer(recentOps.map((op) => op.weather))}</p>",
+          "{quelleListe(recentOps.map((op) => op.weather), orgCtx?.org.land) && <p className=\"table-source muted small\">{quelleListe(recentOps.map((op) => op.weather), orgCtx?.org.land)}</p>}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/PropertyDetail.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellenzeile unter der Tabelle — im Ausland ohne einen einzigen Wetterwert keine Quelle (wie das App-PDF); DE/AT/CH und jede Liste mit Werten wie bisher",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { gritLabel, quelleFuer, weatherLabel } from '../labels';",
+          "import { gritLabel, quelleListe, weatherLabel } from '../labels';"
+        ],
+        [
+          "<p className=\"table-source muted small\">{quelleFuer(ops.map((op) => op.weather))}</p>",
+          "{quelleListe(ops.map((op) => op.weather), org?.org.land) && <p className=\"table-source muted small\">{quelleListe(ops.map((op) => op.weather), org?.org.land)}</p>}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Mitteilungen.tsx",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): weitere Quellen des Servers (ausland.nennungen der zuletzt geladenen Karte) hinter der Quellenzeile",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { quellenZeileFuer } from '../wetterGuide';\n",
+          "import { quellenZeileFuer } from '../wetterGuide';\nimport { weitereQuellen } from '../wetterQuelle';\n"
+        ],
+        [
+          "import { standText } from '../heuteNachtDaten';",
+          "import { letzterStand, standText } from '../heuteNachtDaten';"
+        ],
+        [
+          "import { faehigFuer } from '../wetterFaehig';",
+          "import { faehigFuer, guideImAusland } from '../wetterFaehig';"
+        ],
+        [
+          "  const land = useOrgOptional()?.data?.org.land ?? null;\n",
+          "  const org = useOrgOptional()?.data?.org;\n  const land = org?.land ?? null;\n"
+        ],
+        [
+          "  const jetzt = st.abgerufen ?? Date.now();\n",
+          "  const karte = org && guideImAusland(land) ? letzterStand(org.id)?.d : null;\n  const weitere = karte ? weitereQuellen(karte.quellen, karte.ausland_nennungen) : [];\n  const jetzt = st.abgerufen ?? Date.now();\n"
+        ],
+        [
+          "{quellenZeileFuer(land)}</p>",
+          "{[quellenZeileFuer(land), weitere.join(' · ')].filter(Boolean).join(' ')}</p>"
+        ]
+      ]
+    },
+    {
+      "datei": "src/kunden/kundenSprache.ts",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellenzeile der Kundenseite nennt Verfahren und weitere Quellen in der Sprache der Seite statt des deutschen Server-Textes",
+      "test": "tests/wetter-faehig.test.mjs",
+      "ersetzen": [
+        [
+          "import { anbieterAus, ANBIETER_REIHE, nurOpenMeteo, type WetterAnbieter }",
+          "import { anbieterAus, ANBIETER_REIHE, auslandTeile, nurOpenMeteo, type WetterAnbieter }"
+        ],
+        [
+          "    if (!w || typeof w !== 'object') continue;\n",
+          "    if (!w || typeof w !== 'object') continue;\n    const aus = auslandTeile(w); // Wert von außerhalb DE/AT/CH (18.12.2026)\n    if (aus) {\n      const dwd = aus.modell ? vermerk.dwd.replace('Deutscher Wetterdienst', `Deutscher Wetterdienst (${aus.modell})`) : vermerk.dwd;\n      for (const x of [...aus.anbieter.map((a) => (a === 'dwd' ? dwd : vermerk[a])), ...aus.weitere]) if (!extra.includes(x)) extra.push(x);\n      continue;\n    }\n"
+        ]
+      ]
     }
   ]
 }

@@ -22,7 +22,7 @@ import { gritLabel, quelleFuer, weatherLabel } from '../winterdex/labels';
 import { streuMengeText } from '../winterdex/streuUS';
 import { NACHWEIS_TZ, nachweisZone, utcVersatzMin, zonenHinweis } from '../winterdex/nachweisZeit';
 import type { OperationAction, WeatherSnapshot } from '../winterdex/types';
-import { anbieterAus, ANBIETER_REIHE, nurOpenMeteo, type WetterAnbieter } from '../winterdex/wetterQuelle';
+import { anbieterAus, ANBIETER_REIHE, auslandTeile, nurOpenMeteo, type WetterAnbieter } from '../winterdex/wetterQuelle';
 import {
   KUNDEN_TEXTE,
   SPRACHEN,
@@ -204,6 +204,12 @@ function quelleText(vermerk: WetterVermerke, ws: readonly unknown[]): string {
   const extra: string[] = [];
   for (const w of ws) {
     if (!w || typeof w !== 'object') continue;
+    const aus = auslandTeile(w); // Wert von außerhalb DE/AT/CH (18.12.2026)
+    if (aus) {
+      const dwd = aus.modell ? vermerk.dwd.replace('Deutscher Wetterdienst', `Deutscher Wetterdienst (${aus.modell})`) : vermerk.dwd;
+      for (const x of [...aus.anbieter.map((a) => (a === 'dwd' ? dwd : vermerk[a])), ...aus.weitere]) if (!extra.includes(x)) extra.push(x);
+      continue;
+    }
     const qt = (w as { quelle_text?: unknown }).quelle_text;
     const sv = typeof qt === 'string' ? qt.replace(/\s+/g, ' ').trim() : '';
     if (sv && sv.length <= 300) {

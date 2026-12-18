@@ -23,7 +23,7 @@ import { excelSerial, type XlsxCell, type XlsxSheet, type XlsxValue } from '../l
 import { fmtDateTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
 import { GPS_WEAK_M } from './einsatz/gps';
-import { quelleFuer, weatherLabel } from './labels';
+import { quelleListe, weatherLabel } from './labels';
 import { excelWetter, herkunftText, quellenTexte, wetterImBericht, type WetterBeleg, type WetterInfo } from './wetterBeleg';
 import type { RunMeta } from './routes';
 import {
@@ -143,6 +143,11 @@ function wetterInfo(w: Map<string, WetterInfo> | null | undefined, xs: Array<{ i
   const q = quellenTexte(belege);
   const herkunft = belege.length ? ` ${herkunftText(belege)}` : '';
   return [[$t('wd.exportLists.wetterverlauf'), $t('wd.exportLists.kurzsatzAusDemVersiegelten', { herkunft })], ...q.map((t, i): [string, XlsxValue] => [i === 0 ? $t('wd.exportLists.wetterdaten') : '', t])];
+}
+/** Zeile „Wetter“ mit der Quelle der Momentwerte; im Ausland ohne Werte keine Zeile (labels.ts quelleListe) */
+function quellZeile(ws: readonly unknown[], land: string | null | undefined): [string, XlsxValue][] {
+  const q = quelleListe(ws, land);
+  return q ? [[$t('wd.exportLists.wetter'), q]] : [];
 }
 const byStart = <T extends { started_at: string; id: string }>(a: T, b: T) =>
   a.started_at < b.started_at ? -1 : a.started_at > b.started_at ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
@@ -468,7 +473,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       [$t('wd.exportLists.objekteinsatz'), OBJEKTEINSATZ_REGEL],
       ...(mitAusf ? ([[$t('wd.exportLists.ausfuehrung'), AUSF_NOTE]] as [string, XlsxValue][]) : []),
       ...(streu.length ? ([[$t('wd.exportLists.streumittel'), STREU_NOTE]] as [string, XlsxValue][]) : []),
-      [$t('wd.exportLists.wetter'), quelleFuer(ops.map((o) => o.weather))],
+      ...quellZeile(ops.map((o) => o.weather), input.org.land),
       ...wetterInfo(input.wetter, valid),
     ]),
   );
@@ -693,7 +698,7 @@ export function runSheets(input: RunExportInput): XlsxSheet[] {
       [$t('wd.exportLists.hinweis'), EXPORT_NOTE],
       [$t('wd.exportLists.zeiten'), zeitHinweis(TIME_NOTE, DAUER_NOTE, exportZone(input.org))],
       [$t('wd.exportLists.abdeckung3'), $t('wd.exportLists.vomServerBeimEingang')],
-      [$t('wd.exportLists.wetter'), quelleFuer(runs.map((r) => r.weather))],
+      ...quellZeile(runs.map((r) => r.weather), input.org.land),
       ...wetterInfo(input.wetter, valid),
     ]),
   );

@@ -12,7 +12,7 @@
 //  - Ergebnis 30 Min. im Browser gemerkt, ohne Netz bis 12 Std. mit „Stand …“.
 // Reine Rechnung + Laden mit übergebener Umgebung (Browser-Teile austauschbar) — getestet in tests/standort-wetter.test.mjs.
 import { inSaison, ortsTeile, type HeuteNacht } from './heuteNachtDaten';
-import { momentQuelleKurz } from './wetterQuelle';
+import { auslandVermerke, momentQuelleKurz } from './wetterQuelle';
 import { schneeWert, tempWert, usMasse } from '../lib/masse.ts';
 import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
@@ -132,7 +132,7 @@ export function standortAnzeige(d: StandortWetterDaten, alt: boolean, tz: string
     schnee != null && schnee >= 0.2 ? $t('wd.standortWetterDaten.neuschneeCaCm', { cmText: cmText(schnee) }) : null,
   ].filter(Boolean);
   const kurz = momentQuelleKurz(d.moment);
-  const quelle = (saetze ? d.moment?.quelle_text?.trim() : null) || (kurz ? $t('wd.standortWetterDaten.wetterdaten', { kurz }) : null);
+  const quelle = auslandVermerke(d.moment)?.join(' · ') || (saetze ? d.moment?.quelle_text?.trim() : null) || (kurz ? $t('wd.standortWetterDaten.wetterdaten', { kurz }) : null);
   const { h, mi } = ortsTeile(d.at, tz);
   return {
     ampel,

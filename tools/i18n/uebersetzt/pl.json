@@ -1,4 +1,8 @@
 {
+ "wd.HeuteNacht.wetterGeradeNichtVerfuegbar": {
+  "de": "Wetter gerade nicht verfügbar – Wetterlage bitte selbst prüfen. Bei neuen Orten kommt es nach kurzer Zeit.",
+  "t": "Pogoda chwilowo niedostępna – sprawdź pogodę samodzielnie. Dla nowych miejsc pojawi się po krótkim czasie."
+ },
  "wd.AboWetterAusland.text": {
   "de": "Die Karte „Heute Nacht“ siehst du immer, hier und in der App. Mit Pro kommt zusätzlich eine Mitteilung aufs Handy, wenn bei deinen Objekten Schnee oder Eisregen vorhergesagt ist. Nicht jeder Schneefall wird vorher gemeldet, Eisregen nur tagsüber.",
   "t": "Kartę „Dziś w nocy” zawsze widzisz, tutaj i w aplikacji. Z Pro dostajesz też powiadomienie na telefon, gdy przy twoich obiektach prognozowany jest śnieg lub marznący deszcz. Nie o każdych opadach śniegu przyjdzie wcześniejsze powiadomienie, a o marznącym deszczu tylko w ciągu dnia."

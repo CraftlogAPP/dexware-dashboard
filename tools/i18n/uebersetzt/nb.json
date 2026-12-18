@@ -1,4 +1,8 @@
 {
+ "wd.HeuteNacht.wetterGeradeNichtVerfuegbar": {
+  "de": "Wetter gerade nicht verfügbar – Wetterlage bitte selbst prüfen. Bei neuen Orten kommt es nach kurzer Zeit.",
+  "t": "Været er ikke tilgjengelig akkurat nå – sjekk været selv. For nye steder vises det etter kort tid."
+ },
  "wd.AboWetterAusland.text": {
   "de": "Die Karte „Heute Nacht“ siehst du immer, hier und in der App. Mit Pro kommt zusätzlich eine Mitteilung aufs Handy, wenn bei deinen Objekten Schnee oder Eisregen vorhergesagt ist. Nicht jeder Schneefall wird vorher gemeldet, Eisregen nur tagsüber.",
   "t": "Kortet «I natt» ser du alltid, her og i appen. Med Pro får du også et varsel på telefonen når det er meldt snø eller isregn ved eiendommene dine. Ikke alle snøfall blir meldt på forhånd, isregn bare om dagen."

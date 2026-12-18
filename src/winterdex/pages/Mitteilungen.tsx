@@ -5,10 +5,11 @@ import { useEffect, useState } from 'react';
 import { useMitteilungen } from '../mitteilungenKontext';
 import { EintragInhalt } from '../MitteilungsCenter';
 import { EINSTELLEN_HINWEIS, GRUPPE_TEXT, gruppieren, istNeu, leerText, SEITE_TEXT } from '../mitteilungenDaten';
-import { standText } from '../heuteNachtDaten';
+import { letzterStand, standText } from '../heuteNachtDaten';
 import { quellenZeileFuer } from '../wetterGuide';
+import { weitereQuellen } from '../wetterQuelle';
 import { useOrgOptional } from '../../components/OrgContext';
-import { faehigFuer } from '../wetterFaehig';
+import { faehigFuer, guideImAusland } from '../wetterFaehig';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/wd-pages.ts';
 
@@ -27,7 +28,8 @@ function NichtDa() {
 export function MitteilungenSeite() {
   const st = useMitteilungen();
   // Land des Betriebs: in Deutschland nennt die Quellenzeile den Deutschen Wetterdienst zuerst (wetterGuide.ts)
-  const land = useOrgOptional()?.data?.org.land ?? null;
+  const org = useOrgOptional()?.data?.org;
+  const land = org?.land ?? null;
   // außerhalb DE/AT/CH (wetterFaehig.ts, wie die App): ohne „Glätte-Frühwarnung … (Pro)“-Versprechen; die Quelle (dort
   // der DWD) steht, sobald Mitteilungen da sind
   const faehig = faehigFuer(land);
@@ -42,6 +44,8 @@ export function MitteilungenSeite() {
   if (!st) return null;
   if (st.laedt && !st.da) return <Laedt />;
   if (!st.da) return <NichtDa />;
+  const karte = org && guideImAusland(land) ? letzterStand(org.id)?.d : null;
+  const weitere = karte ? weitereQuellen(karte.quellen, karte.ausland_nennungen) : [];
   const jetzt = st.abgerufen ?? Date.now();
   const gruppen = gruppieren(st.liste, jetzt, st.tz);
   return (
@@ -72,7 +76,7 @@ export function MitteilungenSeite() {
         ))
       )}
       <p className="muted small">{EINSTELLEN_HINWEIS}</p>
-      {(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className="muted small">{quellenZeileFuer(land)}</p>}
+      {(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className="muted small">{[quellenZeileFuer(land), weitere.join(' · ')].filter(Boolean).join(' ')}</p>}
     </div>
   );
 }

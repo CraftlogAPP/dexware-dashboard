@@ -224,6 +224,7 @@
  "wd.HeuteNacht.standOfflineOhneVerbindung": "Állapot: {{standText}}, offline – kapcsolat nélkül nincs friss előrejelzés erre az időpontra: {{weck}}.",
  "wd.HeuteNacht.standOfflineAusland": "Állapot: {{standText}}, offline – kapcsolat nélkül nincs friss előrejelzés.",
  "wd.HeuteNacht.wetterWirdGeladenIn": "Időjárás betöltése – kb. 15 perc múlva kész.",
+ "wd.HeuteNacht.wetterGeradeNichtVerfuegbar": "Az időjárás most nem érhető el – ellenőrizd magad az időjárást. Új helyeknél rövid idő múlva jelenik meg.",
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": " helyadat nélkül – nincs figyelve ›",
  "wd.HeuteNacht.objekt": "ingatlan",
  "wd.HeuteNacht.objekte": "ingatlan",

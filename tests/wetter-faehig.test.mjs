@@ -14,6 +14,8 @@
 //   [DWD]     Fußzeile „Heute Nacht“ in Deutschland: DWD-Warnungen eingerechnet, in jeder Sprache (Korrektur aus master)
 //   [Ausland] Wetter im Ausland (18.12.2026): Anzeige an, Frühwarnung/Wecken/amtlich aus; Guide-Mitteilungen erst mit Freigabe
 //             des Servers; keine deutschen Sätze und keine DACH-Quellen; USA in °F und Zoll — und DE/AT/CH vorher = nachher
+//   [Quellen] Quellenzeile als Liste aus dem Server-Wert (Verfahren des DWD, weitere Quellen mit eigener Nennung), Karte ohne
+//             Werte „nicht verfügbar“, Listen/Excel/Kundenseite im Ausland — DE/AT/CH (auch ICON-D2) wie bisher
 //   [Abo-Ausland] Pro im Ausland wie in DE/AT/CH (Alex 18.12.2026): Karte für alle, Mitteilungen aufs Handy mit Pro; die
 //             Abo-Seite nennt sie erst, wenn der Server Karte, Schnee und Eisregen freigegeben hat
 //   [Kunden]  Nachweis-Seite (Kunden-Link): Hinweis „Weitere Apps für Objektbetreuung und Prüfpflichten: dexware.app“ nach
@@ -101,7 +103,7 @@ console.log('\n[Stellen] jede Wetter-/Paket-Stelle fragt die Regel');
   hat('src/winterdex/MitteilungsCenter.tsx', 'if (!faehigFuer(land).glaetteWeckung && st.liste.length === 0) return null;',
     'const warnung = faehigFuer(org?.land ?? null).glaetteWeckung;', 'if (stand === null && st?.da && uid && warnung) setStand(', 'roh.liste.map((m) => mitteilungAnzeige(m, false))');
   hat('src/winterdex/pages/Mitteilungen.tsx', 'const wetter = faehig.glaetteWeckung;', 'leerText(wetter ? st.pro : null)',
-    '{(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className="muted small">{quellenZeileFuer(land)}</p>}', '{GRUPPE_TEXT[g.gruppe]}</h2>');
+    '{(wetter || (faehig.wetterGuide && st.liste.length > 0)) && <p className="muted small">{[quellenZeileFuer(land), weitere.join(\' · \')].filter(Boolean).join(\' \')}</p>}', '{GRUPPE_TEXT[g.gruppe]}</h2>');
   hat('src/components/AboPage.tsx', 'const angebote = dexwareAngeboteSichtbar(orgCtx?.org.land ?? null);', 'angebote && !kaufFertig && kasse', 'const paketInfo = angebote ? paketInfoText(');
   hat('src/winterdex/WinterdexArea.tsx', 'const angebote = dexwareAngeboteSichtbar(data?.org.land ?? null);', '{angebote && (dank.data === true', '{OBJEKTDEX_OEFFENTLICH && angebote && (');
   hat('src/winterdex/Onboarding.tsx', "if (!faehigFuer(beigetreten?.org.land ?? null).glaetteWeckung) {", "fertig === 'inhaber' && !faehigFuer(gewaehlt).glaetteWeckung");
@@ -355,9 +357,10 @@ console.log('\n[Ausland] Wetter als Vorhersage außerhalb DE/AT/CH; DE/AT/CH vor
   const DWD_OHNE = '· Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0) · ohne Gewähr';
   check('deutsche Oberfläche im Ausland (z. B. Luxemburg): Sätze des Servers bleiben, Quelle DWD mit Modell ICON-EU, ICON oder beiden',
     HN.fuerLand(d, 'LU').lage.satz === d.lage.satz && fuss({}, 'LU').endsWith(DWD_FUSS('ICON-EU')) && fuss({ ausland: { modell: 'icon' } }, 'US').endsWith(DWD_FUSS('ICON')) && fuss({ ausland: { modell: 'icon-eu+icon' } }, 'LU').endsWith(DWD_FUSS('ICON-EU/ICON')), fuss({}, 'LU'));
+  const WQ = await web('src/winterdex/wetterQuelle.ts');
   const NAMEN = [['mosmix', 'MOSMIX'], ['mosmix+icon-eu', 'MOSMIX/ICON-EU'], ['icon-eu+icon+mosmix', 'ICON-EU/ICON/MOSMIX'], ['MOSMIX_L', 'MOSMIX'], [['mosmix', 'icon'], 'MOSMIX/ICON'], ['icon-eu+icon-eu', 'ICON-EU'], ['aicon', 'AICON'], ['dwd+mosmix', 'MOSMIX']];
   check('Name flexibel aus dem Server-Wert (MOSMIX, Kombinationen, Liste, neue Namen; wie die App)',
-    NAMEN.every(([m, soll]) => HN.modellName(m) === soll && fuss({ ausland: { modell: m } }, 'LU').endsWith(DWD_FUSS(soll))), NAMEN.filter(([m, soll]) => HN.modellName(m) !== soll));
+    NAMEN.every(([m, soll]) => WQ.modellName(m) === soll && fuss({ ausland: { modell: m } }, 'LU').endsWith(DWD_FUSS(soll))), NAMEN.filter(([m, soll]) => WQ.modellName(m) !== soll));
   check('ohne brauchbaren Namen: im Ausland nur „Deutscher Wetterdienst“ (kein geratener Name), nie ohne Quelle',
     [{ ausland: null }, { ausland: { modell: 'dwd' } }, { ausland: { modell: '<b>x</b>' } }, { ausland: { modell: 7 } }, { ausland: null, quellen: [], quelle_text: null }, { ausland: {}, quellen: ['staatlich'] }].every((x) => fuss(x, 'LU').endsWith(DWD_OHNE)), fuss({ ausland: null }, 'LU'));
   check('aus dem gemerkten Stand des Browsers derselbe Name', HN.fussZeile(HN.fuerLand(HN.heuteNachtLesen(JSON.parse(JSON.stringify(HN.heuteNachtLesen({ ...roh, ausland: { modell: 'icon-eu+mosmix' } })))), 'FI'), jetzt, tz).includes('ICON-EU/MOSMIX') || HN.fussZeile(HN.fuerLand(HN.heuteNachtLesen(JSON.parse(JSON.stringify(HN.heuteNachtLesen({ ...roh, ausland: { modell: 'icon-eu+mosmix' } })))), 'FI'), jetzt, tz));
@@ -446,6 +449,78 @@ console.log('\n[Abo-Ausland] Pro im Ausland wie in DE/AT/CH; Abo-Seite nennt die
   const hn = lies('src/winterdex/HeuteNacht.tsx');
   check('Pro-Grenze der Karte im Ausland wie in DE/AT/CH: Pro sagt der Server (d.morgen.pro), ohne Pro nur der Weg zur Abo-Seite bzw. „Pro schließt der Inhaber ab“',
     /if \(guideImAusland\(land\)\) \{\s*if \(!guideMitteilungen\(land, d\.guide_live_arten\)\) return null;\s*if \(!d\.morgen\.pro\)\s*return \(\s*<Info icon=\{Bell\}>\s*\{rolle === 'owner' \? <Link to=\{links\.abo\}>/.test(hn));
+}
+
+// --------------------------------------------------------------------------------------------------------------- [Quellen]
+console.log('\n[Quellen] Wetter im Ausland: Quellen als Liste vom Server, ohne Werte „nicht verfügbar“, Listen ohne Wetterwerte ohne Quelle');
+{
+  const HN = await web('src/winterdex/heuteNachtDaten.ts');
+  const WQ = await web('src/winterdex/wetterQuelle.ts');
+  const LB = await web('src/winterdex/labels.ts');
+  const SW = await web('src/winterdex/standortWetterDaten.ts');
+  const KS = await web('src/kunden/kundenSprache.ts');
+  const XL = await web('src/winterdex/exportLists.ts');
+  const tz = 'Europe/Helsinki';
+  const jetzt = Date.parse('2026-12-18T16:00:00Z');
+  const ui = (s) => K.spracheFuerTest(s, s === 'de' ? null : JSON.parse(readFileSync(path.join(W, 'src/i18n', s, 'wd.json'), 'utf8')));
+  const FMI = 'Finnish Meteorological Institute (CC BY 4.0)';
+  const std = (x) => Array.from({ length: 12 }, (_, i) => ({ ts: new Date(jetzt + i * 3_600_000).toISOString(), t: -2, mm: 0, art: 'trocken', ampel: 0, ...x }));
+  const roh = (x) => ({ v: 1, karte_live: true, stand_at: '2026-12-18T15:45:00Z', quelle: null, quellen: ['dwd'], gebiet: { zellen: 1, objekte: 1 }, stunden: std({}), ampel_gesamt: 0, morgen: {}, lage: {}, ...x });
+  const karte = (x, land = 'FI') => HN.fuerLand(HN.heuteNachtLesen(roh(x)), land);
+  const fuss = (x, land) => HN.fussZeile(karte(x, land), jetzt, tz);
+  const DWD = (m) => `Datenbasis: Deutscher Wetterdienst (Vorhersage ${m}), eigene Berechnungen (CC BY 4.0)`;
+  ui('de');
+  check('weitere Quellen stehen unverändert und einmal hinter dem DWD', fuss({ ausland: { modell: 'icon-eu+mosmix', nennungen: [FMI, FMI, ' MET Norway (CC BY 4.0) ', 7] } }).endsWith(` · ${DWD('ICON-EU/MOSMIX')} · ${FMI} · MET Norway (CC BY 4.0) · ohne Gewähr`), fuss({ ausland: { modell: 'icon-eu+mosmix', nennungen: [FMI] } }));
+  check('Verfahren auch aus quellen; unbekannte Kennung ohne Nennung als Kürzel; Zustandswörter nie',
+    fuss({ quellen: ['dwd-icon-eu', 'dwd-mosmix'] }).endsWith(` · ${DWD('ICON-EU/MOSMIX')} · ohne Gewähr`) && fuss({ quellen: ['dwd', 'fmi'], ausland: { modell: 'icon' } }).endsWith(` · ${DWD('ICON')} · FMI · ohne Gewähr`) &&
+      fuss({ quellen: ['dwd', 'staatlich', 'modell'], ausland: { modell: 'icon' } }).endsWith(` · ${DWD('ICON')} · ohne Gewähr`) && !/Wetterdienst/.test(fuss({ quellen: ['fmi'] })), [fuss({ quellen: ['dwd', 'fmi'], ausland: { modell: 'icon' } }), fuss({ quellen: ['fmi'] })]);
+  check('gemerkter Stand des Browsers behält die Nennungen', HN.fussZeile(HN.fuerLand(HN.heuteNachtLesen(JSON.parse(JSON.stringify(HN.heuteNachtLesen(roh({ ausland: { modell: 'icon', nennungen: [FMI] } }))))), 'FI'), jetzt, tz).includes(FMI));
+  const falsch = [];
+  for (const s of K.SPRACHEN ?? ['de', 'en', 'bg', 'cs', 'da', 'fi', 'fr', 'hu', 'it', 'nb', 'nl', 'pl', 'ro', 'sv']) {
+    ui(s);
+    for (const [name, x] of [['ohne Stand', { stand_at: null }], ['mit Stand', {}], ['ohne Stunden', { stand_at: null, stunden: [] }]]) {
+      const d = karte({ quellen: [], ampel_gesamt: null, stunden: std({ t: null, mm: null, art: null, ampel: null }), ...x });
+      const k = HN.kartenKopf(d, jetzt, tz);
+      if (HN.hnZustand(d) !== 'ohne_werte' || k.amp.klasse !== 'hn-au' || /Wetterdienst|Open-Meteo/.test(HN.fussZeile(d, jetzt, tz)) || HN.szeneArt(d, jetzt, tz) !== 'ruhig') falsch.push([s, name, HN.hnZustand(d), k.amp, HN.fussZeile(d, jetzt, tz)]);
+    }
+  }
+  ui('de');
+  check('Karte ohne einen einzigen Wert (14 Sprachen): „nicht verfügbar“, Stufe unbekannt (nie grün), keine Quelle', falsch.length === 0, falsch.slice(0, 3));
+  const leer = roh({ quellen: [], stand_at: null, ampel_gesamt: null, stunden: std({ t: null, mm: null, art: null, ampel: null }) });
+  check('… DE/AT/CH: „Wetter wird geladen“ wie bisher, dasselbe Objekt', ['DE', 'AT', 'CH', null].every((l) => { const d = HN.heuteNachtLesen(leer); return HN.fuerLand(d, l) === d && HN.hnZustand(d) === 'neu'; }));
+  check('… ein Wert genügt: Karte wie sonst, mit Quelle', HN.hnZustand(karte({ ampel_gesamt: null, stunden: std({ mm: null, art: null, ampel: null }) })) === 'karte' && /Wetterdienst/.test(fuss({ quellen: [], ampel_gesamt: null, stunden: std({ mm: null, art: null, ampel: null }) })));
+  const hnq = lies('src/winterdex/HeuteNacht.tsx');
+  check('… Wortlaut und Stelle auf der Karte', K.deutscheTexte()['wd.HeuteNacht.wetterGeradeNichtVerfuegbar'].startsWith('Wetter gerade nicht verfügbar – Wetterlage bitte selbst prüfen.') && /zustand === 'ohne_werte' \? \(\s*gestoert === null && offlineSeit === null && \(/.test(hnq));
+
+  // Momentwert am Einsatz: Vermerk in der Sprache der Oberfläche bzw. der Kundenseite, nie der deutsche Satz des Servers
+  const W1 = { temp_c: -3, source: 'dwd', modell: 'ICON-EU', today_min_c: null, quelle_text: 'Datenbasis: Deutscher Wetterdienst (ICON-EU), eigene Berechnungen (CC BY 4.0)' };
+  const D2 = { temp_c: -1, source: 'dwd', modell: 'ICON-D2', quelle_text: 'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)' };
+  check('Deutschland (ICON-D2 am Datensatz): Vermerk Zeichen für Zeichen wie bisher', WQ.auslandTeile(D2) === null && JSON.stringify(WQ.momentVermerke([D2])) === JSON.stringify([D2.quelle_text]));
+  ui('en');
+  check('Englisch: „Data basis: … (ICON-EU forecast)“, weitere Quelle dahinter, kein deutscher Satz, kein Open-Meteo',
+    /^Data basis: Deutscher Wetterdienst \(ICON-EU forecast\), own calculations \(CC BY 4\.0\) · Finnish/.test(LB.quelleFuer([{ ...W1, source: 'dwd+fmi', nennungen: [FMI] }])) && !/Datenbasis|Open-Meteo/.test(LB.quelleFuer([W1]) + LB.quelleFuerHtml([W1])), LB.quelleFuer([W1]));
+  check('… Standort-Wetter nennt Verfahren und Lizenz', SW.standortAnzeige({ at: jetzt, lat: 60, lng: 25, risk: null, moment: W1 }, false, tz, false).fuss.includes('Deutscher Wetterdienst (ICON-EU forecast)'));
+  check('… Nennung im HTML escaped', !/<i>/.test(LB.quelleFuerHtml([{ ...W1, nennungen: ['<i>X</i>'] }])));
+  ui('de');
+  const kunden = [];
+  for (const s of ['en', 'bg', 'cs', 'da', 'fi', 'fr', 'hu', 'it', 'nb', 'nl', 'pl', 'ro', 'sv']) {
+    const q = KS.kundenFormat(s, 'FI', tz).quelle([{ ...W1, nennungen: [FMI] }]);
+    const ohneModell = KS.kundenFormat(s, 'FI', tz).quelle([{ temp_c: -3, source: 'dwd' }]); // so kommt es heute vom Server (nur source)
+    if (!q.includes('Deutscher Wetterdienst (ICON-EU)') || !q.includes(FMI) || /Datenbasis|eigene|Open-Meteo/.test(q) || !/Deutscher Wetterdienst/.test(ohneModell) || /Datenbasis|Open-Meteo/.test(ohneModell)) kunden.push([s, q, ohneModell]);
+  }
+  check('Kundenseite (13 Sprachen): DWD mit Verfahren und weitere Quelle in der Sprache der Seite', kunden.length === 0, kunden.slice(0, 3));
+
+  // Listen und Excel ohne einen einzigen Wetterwert
+  const ohne = [[], [null, undefined]];
+  check('Listen ohne Wetterwerte: Ausland (FI, US, LU, LI) keine Quelle', ['FI', 'US', 'LU', 'LI'].every((l) => ohne.every((ws) => LB.quelleListe(ws, l) === '')));
+  check('… DE/AT/CH und ohne Land genau wie bisher (quelleFuer)', ['DE', 'AT', 'CH', null, undefined, ''].every((l) => [...ohne, [W1], [{ source: 'open-meteo', temp_c: 1 }]].every((ws) => LB.quelleListe(ws, l) === LB.quelleFuer(ws) && LB.quelleListe(ws, l) !== '')));
+  check('… Ausland mit Werten: Quelle je Datensatz (neu DWD, alt Open-Meteo)', /Wetterdienst/.test(LB.quelleListe([null, W1], 'FI')) && /Open-Meteo/.test(LB.quelleListe([{ source: 'open-meteo', temp_c: 1 }], 'FI')));
+  const op = (weather) => ({ id: 'o1', org_id: 'x', property_id: 'p1', started_at: '2026-12-18T04:00:00Z', ended_at: '2026-12-18T04:30:00Z', action: 'cleared', canceled: false, performer_name: 'A', weather });
+  const blatt = (land, weather) => JSON.stringify(XL.operationSheets({ org: { id: 'x', name: 'Betrieb', land }, properties: [{ id: 'p1', name: 'Objekt' }], ops: [op(weather)], period: { from: '2026-12-01', to: '2026-12-31' }, propertyId: null, wetter: null }));
+  check('Excel-Info-Blatt: Ausland ohne Werte ohne Zeile „Wetter“ und ohne Open-Meteo; mit Wert DWD', !/Open-Meteo/.test(blatt('FI', null)) && /Deutscher Wetterdienst \(Vorhersage ICON-EU\)/.test(blatt('FI', W1)));
+  check('… DE/AT/CH ohne Werte wie bisher', ['DE', 'AT', 'CH', null].every((l) => /Open-Meteo\.com/.test(blatt(l, null))));
+  const seiten = ['Operations', 'Overview', 'PropertyDetail'].map((f) => lies(`src/winterdex/pages/${f}.tsx`));
+  check('Seiten mit Liste nehmen quelleListe mit dem Land des Betriebs (leere Zeile entfällt)', seiten.every((q) => /\{quelleListe\([^}]*org\.land\) && <p /.test(q) && !/quelleFuer\(/.test(q)));
 }
 
 // ---------------------------------------------------------------------------------------------------------------- [Kunden]

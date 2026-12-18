@@ -232,6 +232,7 @@
  "wd.HeuteNacht.standOfflineOhneVerbindung": "Stan: {{standText}}, offline – bez połączenia brak aktualnej prognozy dla {{weck}}.",
  "wd.HeuteNacht.standOfflineAusland": "Stan: {{standText}}, offline – bez połączenia brak aktualnej prognozy.",
  "wd.HeuteNacht.wetterWirdGeladenIn": "Wczytywanie pogody – gotowe za ok. 15 min.",
+ "wd.HeuteNacht.wetterGeradeNichtVerfuegbar": "Pogoda chwilowo niedostępna – sprawdź pogodę samodzielnie. Dla nowych miejsc pojawi się po krótkim czasie.",
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": " bez lokalizacji – bez monitorowania ›",
  "wd.HeuteNacht.objekt": "obiekt",
  "wd.HeuteNacht.objekte": "Obiekty",

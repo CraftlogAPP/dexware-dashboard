@@ -6,7 +6,7 @@ import { useOrg } from '../../components/OrgContext';
 import { fetchOperations, fetchProperty, savePropertyLocation } from '../api';
 import { ActionBadge, LoadGuard, StatusBadge, useAsync } from '../../components/ui';
 import { fmtDateTime, gpsLabel } from '../../lib/format';
-import { gritLabel, quelleFuer, weatherLabel } from '../labels';
+import { gritLabel, quelleListe, weatherLabel } from '../labels';
 import { PropertyDialog } from '../dialogs';
 import { ausfuehrungText, type Operation, type Property } from '../types';
 import { dutyLabel } from './Properties';
@@ -166,7 +166,7 @@ export function PropertyDetail() {
                     ))}
                   </tbody>
                 </table>
-                <p className="table-source muted small">{quelleFuer(ops.map((op) => op.weather))}</p>
+                {quelleListe(ops.map((op) => op.weather), org?.org.land) && <p className="table-source muted small">{quelleListe(ops.map((op) => op.weather), org?.org.land)}</p>}
               </div>
             )}
 

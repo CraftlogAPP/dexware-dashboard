@@ -224,6 +224,7 @@
  "wd.HeuteNacht.standOfflineOhneVerbindung": "Uppdaterad {{standText}}, offline – utan anslutning finns ingen aktuell prognos för {{weck}}.",
  "wd.HeuteNacht.standOfflineAusland": "Uppdaterad {{standText}}, offline – utan anslutning finns ingen aktuell prognos.",
  "wd.HeuteNacht.wetterWirdGeladenIn": "Vädret laddas – klart om ca 15 min.",
+ "wd.HeuteNacht.wetterGeradeNichtVerfuegbar": "Vädret är inte tillgängligt just nu – kontrollera vädret själv. För nya platser visas det efter en kort stund.",
  "wd.HeuteNacht.ohneStandortNichtUeberwacht": " utan plats – övervakas inte ›",
  "wd.HeuteNacht.objekt": "fastighet",
  "wd.HeuteNacht.objekte": "fastigheter",

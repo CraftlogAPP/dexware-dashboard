@@ -11,7 +11,7 @@ import { ActionBadge, LoadGuard, useAsync, useLiveRefresh } from '../../componen
 import { ErsteSchritte } from '../../components/ErsteSchritte';
 import type { ErsteSchritteAdapter } from '../../lib/ersteSchritte';
 import { fmtDateTime } from '../../lib/format';
-import { lastOpByProperty, propertyNameMap, quelleFuer, weatherLabel } from '../labels';
+import { lastOpByProperty, propertyNameMap, quelleListe, weatherLabel } from '../labels';
 import { HeuteNacht } from '../HeuteNacht';
 import { MorgenKopf } from '../MorgenKopf';
 import { RueckblickHinweis } from '../RueckblickHinweis';
@@ -238,7 +238,7 @@ export function Overview() {
                       ))}
                     </tbody>
                   </table>
-                  <p className="table-source muted small">{quelleFuer(recentOps.map((op) => op.weather))}</p>
+                  {quelleListe(recentOps.map((op) => op.weather), orgCtx?.org.land) && <p className="table-source muted small">{quelleListe(recentOps.map((op) => op.weather), orgCtx?.org.land)}</p>}
                 </div>
               )}
             </>
