@@ -10249,9 +10249,13 @@
   "de": "Wetter-Hinweise auf Ihrem Gerät schalten Sie in der App unter Einstellungen → Mitteilungen einstellen selbst ein oder aus.",
   "t": "A készülékén megjelenő időjárási jelzéseket az appban, a Beállítások → Értesítési beállítások alatt Ön kapcsolhatja be vagy ki."
  },
- "wd.wetterGuide.wetterdatenOpenMeteoAusland": {
-  "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0), ausgewertet von WinterDex; Open-Meteo ist daran nicht beteiligt.",
-  "t": "Időjárás: Open-Meteo.com (CC BY 4.0), a WinterDex feldolgozásában; az Open-Meteo ebben nem vesz részt."
+ "wd.wetterGuide.datenbasisDwdAusland": {
+  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersagemodelle ICON-EU und ICON), eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land.",
+  "t": "Adatalap: Deutscher Wetterdienst (ICON-EU és ICON előrejelzési modellek), saját számítások (CC BY 4.0). A kiértékelést a WinterDex végezte; a Deutscher Wetterdienst ebben nem vesz részt. Ezek előrejelzések, nem az országod hivatalos figyelmeztetései."
+ },
+ "wd.heuteNachtDaten.datenbasisDwdModell": {
+  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersagemodell {{modell}}), eigene Berechnungen (CC BY 4.0)",
+  "t": "Adatalap: Deutscher Wetterdienst ({{modell}} előrejelzési modell), saját számítások (CC BY 4.0)"
  },
  "wd.wetterGuide.wetterdatenOpenMeteoCom": {
   "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)",

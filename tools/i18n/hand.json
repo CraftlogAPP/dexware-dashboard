@@ -3505,11 +3505,11 @@
       "ersetzen": [
         [
           "import { karteQuelleText } from './wetterQuelle';\n",
-          "import { karteQuelleText } from './wetterQuelle';\nimport { AUSLAND_GUIDE_ARTEN, faehigFuer, serverSaetzeZeigen } from './wetterFaehig';\nimport { niederschlagZahl, schneeWert, tempWert, usMasse } from '../lib/masse.ts';\n"
+          "import { ANBIETER_REIHE, karteQuelleText } from './wetterQuelle';\nimport { AUSLAND_GUIDE_ARTEN, faehigFuer, serverSaetzeZeigen } from './wetterFaehig';\nimport { niederschlagZahl, schneeWert, tempWert, usMasse } from '../lib/masse.ts';\n"
         ],
         [
           "// ---------------------------------------------------------------------------------------------- Laden\n\nexport type HnLadung =",
-          "// ---------------------------------------------------------------------------------------------- Wetter im Ausland (18.12.2026)\n\n/**\n * Was der Server für einen Betrieb außerhalb von DE/AT/CH liefert, zeigt das Dashboard als Vorhersage — ohne alles, was dort\n * nicht gilt: Frühwarnung/Morgen-Satz, amtliche Warnungen, Guide-Arten außer K4/K5/K7/K8 (gleiche Regel wie die App,\n * WinterDex mobile/src/lib/heuteNacht.ts fuerLand). In nicht-deutscher Oberfläche außerdem ohne die deutschen Sätze des\n * Servers (Lage-Satz, Glätte-Art, Verlauf, Lage-Art, Grund je Ort, Wortlaut der Ereignisse, Quellen-Text) — die Codes\n * (Stunden, Ampel) bleiben, die Quelle bildet das Dashboard selbst (ohne Angabe im Ausland Open-Meteo, CC BY 4.0).\n * DE/AT/CH (und Deutsch ohne bekanntes Land): dasselbe Objekt unverändert zurück.\n */\nexport function fuerLand(d: HeuteNacht, land: string | null | undefined): HeuteNacht {\n  const f = faehigFuer(land);\n  if (f.glaetteWeckung) return d;\n  const x: HeuteNacht = {\n    ...d,\n    morgen: { ...d.morgen, erwartet: null, grund: null, gesendet_at: null },\n    amtlich: f.amtlicheWarnungen ? d.amtlich : null,\n    guide_live_arten: d.guide_live_arten.filter((a) => AUSLAND_GUIDE_ARTEN.includes(a)),\n    ereignisse: d.ereignisse && !f.amtlicheWarnungen ? d.ereignisse.filter((e) => e.art !== 'amtlich') : d.ereignisse,\n  };\n  // Quelle mit Lizenz: im Ausland ist die Karte oft die einzige Stelle im Dashboard, die sie nennt\n  const nurOpenMeteo = x.quelle === 'open-meteo' || (!x.quelle && x.quellen.every((q) => q === 'open-meteo'));\n  const quelleText = nurOpenMeteo ? `Wetterdaten: ${'Open-Meteo.com (CC BY 4.0)'}` : null;\n  if (serverSaetzeZeigen(land)) return { ...x, quelle_text: x.quelle_text ?? quelleText };\n  return {\n    ...x,\n    lage: { satz: null, betroffen_orte: null },\n    quelle_text: quelleText,\n    quelle: x.quelle ?? (x.quellen.length ? null : 'open-meteo'),\n    je_ort: x.je_ort.map((o) => ({ ...o, grund: null })),\n    ereignisse: x.ereignisse?.map((e) => ({ ...e, mitteilung: e.mitteilung ? { ...e.mitteilung, titel: null, text: null } : null })) ?? null,\n    glaette: x.glaette ? { ...x.glaette, titel: null, satz: null, umfang: null, phasen: [], streu: null, grenze: null, umfang_text: {}, arten: {} } : null,\n    lage_art: null,\n  };\n}\n\n/** Antwort von ladeHeuteNacht mit fuerLand (auch der letzte gemerkte Stand); DE/AT/CH unverändert dasselbe Objekt. */\nexport function ladungFuerLand(l: HnLadung, land: string | null | undefined): HnLadung {\n  if (faehigFuer(land).glaetteWeckung) return l;\n  if (l.art === 'ok') return { ...l, d: fuerLand(l.d, land) };\n  return l.art === 'fehler' && l.alt ? { ...l, alt: { ...l.alt, d: fuerLand(l.alt.d, land) } } : l;\n}\n\n// ---------------------------------------------------------------------------------------------- Laden\n\nexport type HnLadung ="
+          "// ---------------------------------------------------------------------------------------------- Wetter im Ausland (18.12.2026)\n\n/**\n * Was der Server für einen Betrieb außerhalb von DE/AT/CH liefert, zeigt das Dashboard als Vorhersage — ohne alles, was dort\n * nicht gilt: Frühwarnung/Morgen-Satz, amtliche Warnungen, Guide-Arten außer K4/K5/K7/K8 (gleiche Regel wie die App,\n * WinterDex mobile/src/lib/heuteNacht.ts fuerLand). In nicht-deutscher Oberfläche außerdem ohne die deutschen Sätze des\n * Servers (Lage-Satz, Glätte-Art, Verlauf, Lage-Art, Grund je Ort, Wortlaut der Ereignisse, Quellen-Text) — die Codes\n * (Stunden, Ampel) bleiben. Die Quelle bildet das Dashboard selbst, auch in deutscher Oberfläche: Die Vorhersage im Ausland\n * kommt vom Deutschen Wetterdienst (ICON-EU in Europa, sonst ICON) → „Datenbasis: Deutscher Wetterdienst (Vorhersagemodell …)“.\n * Nennt der Server einen anderen Dienst (z. B. Open-Meteo als Reserve), steht dieser da.\n * DE/AT/CH (und Deutsch ohne bekanntes Land): dasselbe Objekt unverändert zurück.\n */\nexport function fuerLand(d: HeuteNacht, land: string | null | undefined): HeuteNacht {\n  const f = faehigFuer(land);\n  if (f.glaetteWeckung) return d;\n  const x: HeuteNacht = {\n    ...d,\n    morgen: { ...d.morgen, erwartet: null, grund: null, gesendet_at: null },\n    amtlich: f.amtlicheWarnungen ? d.amtlich : null,\n    guide_live_arten: d.guide_live_arten.filter((a) => AUSLAND_GUIDE_ARTEN.includes(a)),\n    ereignisse: d.ereignisse && !f.amtlicheWarnungen ? d.ereignisse.filter((e) => e.art !== 'amtlich') : d.ereignisse,\n  };\n  // Quelle mit Lizenz (CC BY 4.0): im Ausland ist die Karte oft die einzige Stelle im Dashboard, die sie nennt. Ohne Angabe des\n  // Servers stammen die Werte dort vom DWD.\n  const andere = x.quelle === 'gemischt' || ANBIETER_REIHE.some((a) => a !== 'dwd' && (x.quellen.includes(a) || x.quelle === a));\n  const nurOpenMeteo = x.quelle === 'open-meteo' || (!x.quelle && x.quellen.every((q) => q === 'open-meteo'));\n  const quelleText = !andere ? `Datenbasis: Deutscher Wetterdienst (Vorhersagemodell ${x.ausland_modell ?? 'ICON'}), eigene Berechnungen (CC BY 4.0)` : nurOpenMeteo ? `Wetterdaten: ${'Open-Meteo.com (CC BY 4.0)'}` : null;\n  if (serverSaetzeZeigen(land)) return { ...x, quelle_text: andere ? x.quelle_text ?? quelleText : quelleText };\n  return {\n    ...x,\n    lage: { satz: null, betroffen_orte: null },\n    quelle_text: quelleText,\n    je_ort: x.je_ort.map((o) => ({ ...o, grund: null })),\n    ereignisse: x.ereignisse?.map((e) => ({ ...e, mitteilung: e.mitteilung ? { ...e.mitteilung, titel: null, text: null } : null })) ?? null,\n    glaette: x.glaette ? { ...x.glaette, titel: null, satz: null, umfang: null, phasen: [], streu: null, grenze: null, umfang_text: {}, arten: {} } : null,\n    lage_art: null,\n  };\n}\n\n/** Antwort von ladeHeuteNacht mit fuerLand (auch der letzte gemerkte Stand); DE/AT/CH unverändert dasselbe Objekt. */\nexport function ladungFuerLand(l: HnLadung, land: string | null | undefined): HnLadung {\n  if (faehigFuer(land).glaetteWeckung) return l;\n  if (l.art === 'ok') return { ...l, d: fuerLand(l.d, land) };\n  return l.art === 'fehler' && l.alt ? { ...l, alt: { ...l.alt, d: fuerLand(l.alt.d, land) } } : l;\n}\n\n// ---------------------------------------------------------------------------------------------- Laden\n\nexport type HnLadung ="
         ],
         [
           "    return lo === hi ? `${zahlDe(lo)} cm` : `${zahlDe(lo)}–${zahlDe(hi)} cm`;\n  }\n  if (s.mm !== null && s.mm > 0) return `${zahlDe(s.mm)} mm`;\n",
@@ -3546,6 +3546,22 @@
         [
           "const MENGE_KLASSE = ['0–1 cm', '1–3 cm', '3–5 cm', '5–10 cm', 'über 10 cm'];",
           "const MENGE_KLASSE = [...(usMasse() ? ['0–0.4 in', '0.4–1.2 in', '1.2–2 in', '2–4 in'] : ['0–1 cm', '1–3 cm', '3–5 cm', '5–10 cm']), 'über 10 cm'];"
+        ],
+        [
+          "  quellen: string[];\n  quelle_text: string | null;\n  gebiet: {",
+          "  quellen: string[];\n  quelle_text: string | null;\n  /** Wetter im Ausland (optional): Vorhersagemodell laut Server (`ausland.modell`), gezeigt in der Quellenzeile aus fuerLand */\n  ausland_modell?: string;\n  gebiet: {"
+        ],
+        [
+          "/** Antwort des Servers → Vertrag v1; unbekannte Fassung oder kaputte Antwort → null (dann keine Karte, nie ein Absturz). */\n",
+          "/** Vorhersagemodell des DWD im Ausland: 'icon-eu' (Europa), 'icon' (übrige Welt), 'icon-eu+icon' = Orte in beiden Gebieten (wie die App). */\nconst modellName = (x: unknown): string | null => {\n  const teile = typeof x === 'string' ? x.toLowerCase().split('+').map((s) => s.trim()) : [];\n  return [teile.includes('icon-eu') ? 'ICON-EU' : '', teile.includes('icon') ? 'ICON' : ''].filter(Boolean).join('/') || null;\n};\n\n/** Antwort des Servers → Vertrag v1; unbekannte Fassung oder kaputte Antwort → null (dann keine Karte, nie ein Absturz). */\n"
+        ],
+        [
+          "  const lm = istObj(x.letzte_mitteilung) ? x.letzte_mitteilung : null;\n",
+          "  const lm = istObj(x.letzte_mitteilung) ? x.letzte_mitteilung : null;\n  const modell = modellName(istObj(x.ausland) ? x.ausland.modell : null);\n"
+        ],
+        [
+          "    quelle_text: quellText(x.quelle_text),\n",
+          "    quelle_text: quellText(x.quelle_text),\n    ...(modell ? { ausland_modell: modell } : null),\n"
         ]
       ]
     },
@@ -3714,7 +3730,7 @@
     },
     {
       "datei": "src/winterdex/pages/Mitteilungen.tsx",
-      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellenzeile auch im Ausland, sobald Mitteilungen da sind (Open-Meteo, CC BY 4.0); Überschrift der Gruppe über GRUPPE_TEXT (auf Deutsch gleich)",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellenzeile auch im Ausland, sobald Mitteilungen da sind (DWD, CC BY 4.0); Überschrift der Gruppe über GRUPPE_TEXT (auf Deutsch gleich)",
       "test": "tests/wetter-faehig.test.mjs",
       "ersetzen": [
         [
@@ -3779,7 +3795,7 @@
     },
     {
       "datei": "src/winterdex/wetterGuide.ts",
-      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellenzeile für Betriebe außerhalb von DE/AT/CH nennt nur Open-Meteo (CC BY 4.0) — DE/AT/CH und ohne Land wie bisher",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Quellenzeile für Betriebe außerhalb von DE/AT/CH nennt nur den Deutschen Wetterdienst mit den Vorhersagemodellen ICON-EU/ICON (CC BY 4.0) — DE/AT/CH und ohne Land wie bisher",
       "test": "tests/wetter-faehig.test.mjs",
       "ersetzen": [
         [
@@ -3788,7 +3804,7 @@
         ],
         [
           "/** Quellen unter „Hinweis und Datenquellen“ je Land des Betriebs (org.land, ISO-Code):",
-          "const QUELLEN_ZEILE_AUSLAND = 'Wetterdaten: Open-Meteo.com (CC BY 4.0), ausgewertet von WinterDex; Open-Meteo ist daran nicht beteiligt.';\n\n/** Quellen unter „Hinweis und Datenquellen“ je Land des Betriebs (org.land, ISO-Code):"
+          "const QUELLEN_ZEILE_AUSLAND = 'Datenbasis: Deutscher Wetterdienst (Vorhersagemodelle ICON-EU und ICON), eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land.';\n\n/** Quellen unter „Hinweis und Datenquellen“ je Land des Betriebs (org.land, ISO-Code):"
         ],
         [
           "  return land === 'DE' ? QUELLEN_ZEILE_DE : QUELLEN_ZEILE;\n",

@@ -11,7 +11,7 @@
 // Getestet in tests/wetter-dashboard.test.mjs (Fixture = echte Antwort der PGlite-Probe aus WinterDex wetter-karte.test).
 import { sprache } from '../i18n/index.ts';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { karteQuelleText } from './wetterQuelle';
+import { ANBIETER_REIHE, karteQuelleText } from './wetterQuelle';
 import { AUSLAND_GUIDE_ARTEN, faehigFuer, serverSaetzeZeigen } from './wetterFaehig';
 import { niederschlagZahl, schneeWert, tempWert, usMasse } from '../lib/masse.ts';
 import { $t, $gebiet, $modulText } from '../i18n/index.ts';
@@ -104,6 +104,8 @@ export interface HeuteNacht {
    */
   quellen: string[];
   quelle_text: string | null;
+  /** Wetter im Ausland (optional): Vorhersagemodell laut Server (`ausland.modell`), gezeigt in der Quellenzeile aus fuerLand */
+  ausland_modell?: string;
   gebiet: { name: string | null; zellen: number; objekte: number; strecken: number; spanne_km: number | null };
   stunden: HnStunde[];
   ampel_gesamt: Ampel | null;
@@ -140,6 +142,12 @@ const quellText = (x: unknown): string | null => {
 };
 const art = (x: unknown): HnArt | null => (typeof x === 'string' && (ARTEN as readonly string[]).includes(x) ? (x as HnArt) : null);
 
+/** Vorhersagemodell des DWD im Ausland: 'icon-eu' (Europa), 'icon' (übrige Welt), 'icon-eu+icon' = Orte in beiden Gebieten (wie die App). */
+const modellName = (x: unknown): string | null => {
+  const teile = typeof x === 'string' ? x.toLowerCase().split('+').map((s) => s.trim()) : [];
+  return [teile.includes('icon-eu') ? 'ICON-EU' : '', teile.includes('icon') ? 'ICON' : ''].filter(Boolean).join('/') || null;
+};
+
 /** Antwort des Servers → Vertrag v1; unbekannte Fassung oder kaputte Antwort → null (dann keine Karte, nie ein Absturz). */
 export function heuteNachtLesen(x: unknown): HeuteNacht | null {
   if (!istObj(x) || x.v !== 1) return null;
@@ -149,6 +157,7 @@ export function heuteNachtLesen(x: unknown): HeuteNacht | null {
   const erw = m.erwartet === 'ja' || m.erwartet === 'nein' || m.erwartet === 'knapp' ? m.erwartet : null;
   const q = x.quelle === 'geosphere' || x.quelle === 'open-meteo' || x.quelle === 'gemischt' ? x.quelle : null;
   const lm = istObj(x.letzte_mitteilung) ? x.letzte_mitteilung : null;
+  const modell = modellName(istObj(x.ausland) ? x.ausland.modell : null);
   return {
     v: 1,
     karte_live: x.karte_live === true,
@@ -156,6 +165,7 @@ export function heuteNachtLesen(x: unknown): HeuteNacht | null {
     quelle: q,
     quellen: Array.isArray(x.quellen) ? x.quellen.filter((s): s is string => typeof s === 'string' && s.length <= 40).slice(0, 12) : [],
     quelle_text: quellText(x.quelle_text),
+    ...(modell ? { ausland_modell: modell } : null),
     gebiet: {
       name: text(g.name),
       zellen: zahl(g.zellen) ?? 0,
@@ -279,7 +289,9 @@ export function lageArtLesen(x: unknown): HnLageArt | null {
  * nicht gilt: Frühwarnung/Morgen-Satz, amtliche Warnungen, Guide-Arten außer K4/K5/K7/K8 (gleiche Regel wie die App,
  * WinterDex mobile/src/lib/heuteNacht.ts fuerLand). In nicht-deutscher Oberfläche außerdem ohne die deutschen Sätze des
  * Servers (Lage-Satz, Glätte-Art, Verlauf, Lage-Art, Grund je Ort, Wortlaut der Ereignisse, Quellen-Text) — die Codes
- * (Stunden, Ampel) bleiben, die Quelle bildet das Dashboard selbst (ohne Angabe im Ausland Open-Meteo, CC BY 4.0).
+ * (Stunden, Ampel) bleiben. Die Quelle bildet das Dashboard selbst, auch in deutscher Oberfläche: Die Vorhersage im Ausland
+ * kommt vom Deutschen Wetterdienst (ICON-EU in Europa, sonst ICON) → „Datenbasis: Deutscher Wetterdienst (Vorhersagemodell …)“.
+ * Nennt der Server einen anderen Dienst (z. B. Open-Meteo als Reserve), steht dieser da.
  * DE/AT/CH (und Deutsch ohne bekanntes Land): dasselbe Objekt unverändert zurück.
  */
 export function fuerLand(d: HeuteNacht, land: string | null | undefined): HeuteNacht {
@@ -292,15 +304,16 @@ export function fuerLand(d: HeuteNacht, land: string | null | undefined): HeuteN
     guide_live_arten: d.guide_live_arten.filter((a) => AUSLAND_GUIDE_ARTEN.includes(a)),
     ereignisse: d.ereignisse && !f.amtlicheWarnungen ? d.ereignisse.filter((e) => e.art !== 'amtlich') : d.ereignisse,
   };
-  // Quelle mit Lizenz: im Ausland ist die Karte oft die einzige Stelle im Dashboard, die sie nennt
+  // Quelle mit Lizenz (CC BY 4.0): im Ausland ist die Karte oft die einzige Stelle im Dashboard, die sie nennt. Ohne Angabe des
+  // Servers stammen die Werte dort vom DWD.
+  const andere = x.quelle === 'gemischt' || ANBIETER_REIHE.some((a) => a !== 'dwd' && (x.quellen.includes(a) || x.quelle === a));
   const nurOpenMeteo = x.quelle === 'open-meteo' || (!x.quelle && x.quellen.every((q) => q === 'open-meteo'));
-  const quelleText = nurOpenMeteo ? $t('wd.standortWetterDaten.wetterdaten', { kurz: 'Open-Meteo.com (CC BY 4.0)' }) : null;
-  if (serverSaetzeZeigen(land)) return { ...x, quelle_text: x.quelle_text ?? quelleText };
+  const quelleText = !andere ? $t('wd.heuteNachtDaten.datenbasisDwdModell', { modell: x.ausland_modell ?? 'ICON' }) : nurOpenMeteo ? $t('wd.standortWetterDaten.wetterdaten', { kurz: 'Open-Meteo.com (CC BY 4.0)' }) : null;
+  if (serverSaetzeZeigen(land)) return { ...x, quelle_text: andere ? x.quelle_text ?? quelleText : quelleText };
   return {
     ...x,
     lage: { satz: null, betroffen_orte: null },
     quelle_text: quelleText,
-    quelle: x.quelle ?? (x.quellen.length ? null : 'open-meteo'),
     je_ort: x.je_ort.map((o) => ({ ...o, grund: null })),
     ereignisse: x.ereignisse?.map((e) => ({ ...e, mitteilung: e.mitteilung ? { ...e.mitteilung, titel: null, text: null } : null })) ?? null,
     glaette: x.glaette ? { ...x.glaette, titel: null, satz: null, umfang: null, phasen: [], streu: null, grenze: null, umfang_text: {}, arten: {} } : null,

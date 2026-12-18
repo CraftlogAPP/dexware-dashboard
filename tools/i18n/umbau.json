@@ -312,7 +312,7 @@
     },
     {
       "datei": "src/winterdex/appRecht/lib/laender.ts",
-      "quelle": "WinterDex mobile/src/lib/laender.ts (c6576d5, Wetter im Ausland 18.12.2026)",
+      "quelle": "WinterDex mobile/src/lib/laender.ts (8e5746e, Wetter im Ausland 18.12.2026)",
       "pruefung": "tests/i18n-ausland.test.mjs [Recht]: Prüfsumme + byte-gleich mit der App (WINTERDEX_MOBILE)"
     },
     {

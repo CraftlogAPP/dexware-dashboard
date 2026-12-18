@@ -10485,9 +10485,13 @@
   "de": "Wetter-Hinweise auf Ihrem Gerät schalten Sie in der App unter Einstellungen → Mitteilungen einstellen selbst ein oder aus.",
   "t": "Vous activez ou désactivez vous-même les indications météo sur votre appareil dans l’application, sous Paramètres → Régler les notifications."
  },
- "wd.wetterGuide.wetterdatenOpenMeteoAusland": {
-  "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0), ausgewertet von WinterDex; Open-Meteo ist daran nicht beteiligt.",
-  "t": "Données météo : Open-Meteo.com (CC BY 4.0), analysées par WinterDex ; Open-Meteo n’y participe pas."
+ "wd.wetterGuide.datenbasisDwdAusland": {
+  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersagemodelle ICON-EU und ICON), eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land.",
+  "t": "Données sources : Deutscher Wetterdienst (modèles de prévision ICON-EU et ICON), calculs propres (CC BY 4.0). Analysé par WinterDex ; le Deutscher Wetterdienst n’y participe pas. Ce sont des prévisions, pas des alertes officielles pour votre pays."
+ },
+ "wd.heuteNachtDaten.datenbasisDwdModell": {
+  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersagemodell {{modell}}), eigene Berechnungen (CC BY 4.0)",
+  "t": "Données sources : Deutscher Wetterdienst (modèle de prévision {{modell}}), calculs propres (CC BY 4.0)"
  },
  "wd.wetterGuide.wetterdatenOpenMeteoCom": {
   "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)",

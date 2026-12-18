@@ -10152,9 +10152,13 @@
   "de": "Wetter-Hinweise auf Ihrem Gerät schalten Sie in der App unter Einstellungen → Mitteilungen einstellen selbst ein oder aus.",
   "t": "Vejrbemærkninger på din enhed slår du selv til eller fra i appen under Indstillinger → Notifikationsindstillinger."
  },
- "wd.wetterGuide.wetterdatenOpenMeteoAusland": {
-  "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0), ausgewertet von WinterDex; Open-Meteo ist daran nicht beteiligt.",
-  "t": "Vejrdata: Open-Meteo.com (CC BY 4.0), bearbejdet af WinterDex; Open-Meteo er ikke involveret."
+ "wd.wetterGuide.datenbasisDwdAusland": {
+  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersagemodelle ICON-EU und ICON), eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land.",
+  "t": "Datagrundlag: Deutscher Wetterdienst (prognosemodellerne ICON-EU og ICON), egne beregninger (CC BY 4.0). Bearbejdet af WinterDex; Deutscher Wetterdienst er ikke involveret. Det er prognoser, ikke officielle varsler for dit land."
+ },
+ "wd.heuteNachtDaten.datenbasisDwdModell": {
+  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersagemodell {{modell}}), eigene Berechnungen (CC BY 4.0)",
+  "t": "Datagrundlag: Deutscher Wetterdienst (prognosemodel {{modell}}), egne beregninger (CC BY 4.0)"
  },
  "wd.wetterGuide.wetterdatenOpenMeteoCom": {
   "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)",

@@ -241,9 +241,10 @@ console.log('\n[Ausland] Wetter als Vorhersage außerhalb DE/AT/CH; DE/AT/CH vor
   const roh = JSON.parse(JSON.stringify(DEMO.HN_PROBE)); // Österreich, mit amtlicher Warnung
   roh.karte_live = true;
   roh.guide_live_arten = ['K1', 'K2', 'K4', 'K5', 'K7', 'K8', 'K9', 'K10'];
-  roh.quellen = ['open-meteo'];
-  roh.quelle = 'open-meteo';
-  roh.quelle_text = 'Wetterdaten: Open-Meteo.com (CC BY 4.0)';
+  roh.quellen = ['dwd'];
+  roh.quelle = null;
+  roh.quelle_text = 'Datenbasis: Deutscher Wetterdienst, eigene Berechnungen';
+  roh.ausland = { land: 'FI', zone: 'Europe/Helsinki', modell: 'icon-eu' };
   roh.lage = { satz: 'In der Nacht Schneefall, danach Glätte', betroffen_orte: 2 };
   roh.morgen = { ...roh.morgen, pro: true, erwartet: 'ja', grund: 'Schneefall bis 04:00', gesendet_at: '2026-11-25T22:00:00Z' };
   const d = HN.heuteNachtLesen(roh);
@@ -322,7 +323,10 @@ console.log('\n[Ausland] Wetter als Vorhersage außerhalb DE/AT/CH; DE/AT/CH vor
   check('die Antwort selbst bleibt unverändert (fuerLand arbeitet auf einer Kopie)', d.amtlich.length === 3 && d.guide_live_arten.length === 8 && !!d.lage.satz && d.morgen.erwartet === 'ja');
 
   // --- keine deutschen Sätze des Servers, keine Quellen/Dienste aus DE/AT/CH
+  // (der Deutsche Wetterdienst ist im Ausland nur die Datenquelle: erlaubt allein als „Deutscher Wetterdienst (… ICON …)“ und in
+  // „… nicht beteiligt“ — ohneQuelle nimmt genau diese Stellen heraus)
   const DACH_WORT = /GeoSphere|ZAMG|DWD|Deutsche[rn]? Wetterdienst|MeteoSchweiz|MeteoSuisse|MeteoSvizzera/i;
+  const ohneQuelle = (s) => s.replace(/Deutscher Wetterdienst \([^)]*ICON[^)]*\)/g, '').replace(/(WinterDex[^.]*?; (?:der |le |il |a |de )?)Deutscher? Wetterdienst/g, '$1');
   const jetzt = Date.parse(d.stand_at) + 5 * 60_000;
   const tz = 'Europe/Helsinki';
   const texte = [];
@@ -334,16 +338,23 @@ console.log('\n[Ausland] Wetter als Vorhersage außerhalb DE/AT/CH; DE/AT/CH vor
       HN.vorleseSatz(x, jetzt, tz, jetzt), HN.fussZeile(x, jetzt, tz), HN.amtlichHinweis(x, 'FI'), HN.bandKernsatz(sp, tz), ...(x.ereignisse ?? []).map((e) => HN.ereignisZeile(e, jetzt, tz)),
       ...sp.flatMap((q) => Object.values(HN.stundenTipp(q, tz, x.glaette?.arten))), JSON.stringify({ l: x.lage, g: x.glaette, la: x.lage_art, o: x.je_ort.map((o) => o.grund), q: x.quelle_text }), WG.quellenZeileFuer('FI'),
     ].filter(Boolean).join(' | ');
-    if (DACH_WORT.test(alles)) texte.push(`${s}: DACH-Quelle: ${alles.match(DACH_WORT)[0]}`);
+    if (DACH_WORT.test(ohneQuelle(alles))) texte.push(`${s}: DACH-Quelle: ${ohneQuelle(alles).match(DACH_WORT)[0]}`);
     if (/\b(trocken|zeitweise|jetzt|und|Schnee|Schneefall|Frühwarnung|Wetterdaten|Uhr)\b|Glätte/.test(alles)) texte.push(`${s}: Deutsch: ${alles}`);
-    if (!HN.fussZeile(x, jetzt, tz).includes('Open-Meteo.com (CC BY 4.0)') || !WG.quellenZeileFuer('FI').includes('Open-Meteo.com (CC BY 4.0)')) texte.push(`${s}: Quelle fehlt`);
+    if (!/Deutscher Wetterdienst \([^)]*ICON-EU[^)]*\)[^·]*\(CC BY 4\.0\)/.test(HN.fussZeile(x, jetzt, tz)) || !/Deutscher Wetterdienst \([^)]*ICON-EU [^)]*ICON[^)]*\).*\(CC BY 4\.0\)/.test(WG.quellenZeileFuer('FI')) || /Open-Meteo/i.test(alles)) texte.push(`${s}: Quelle fehlt: ${HN.fussZeile(x, jetzt, tz)}`);
   }
-  check('13 Sprachen: kein deutscher Satz, kein Dienst aus DE/AT/CH; Quelle Open-Meteo (CC BY 4.0) genannt', texte.length === 0, texte.slice(0, 6));
+  check('13 Sprachen: kein deutscher Satz, kein Dienst aus DE/AT/CH; Quelle DWD mit Vorhersagemodell (CC BY 4.0) genannt, kein Open-Meteo', texte.length === 0, texte.slice(0, 6));
   ui('fi');
-  check('ohne Angabe der Quelle: im Ausland Open-Meteo', HN.fuerLand({ ...d, quelle: null, quellen: [], quelle_text: null }, 'FI').quelle === 'open-meteo');
+  const fuss = (x, land) => HN.fussZeile(HN.fuerLand(HN.heuteNachtLesen({ ...roh, ...x }), land), jetzt, tz);
+  check('anderer Dienst vom Server (Open-Meteo als Reserve): dieser steht da, auch neben dem DWD',
+    /Open-Meteo\.com \(CC BY 4\.0\)/.test(fuss({ quelle: 'open-meteo', quellen: ['open-meteo'] }, 'FI')) && !/Wetterdienst/.test(fuss({ quelle: 'open-meteo', quellen: [] }, 'FI')) && /Deutscher Wetterdienst.*Open-Meteo\.com/.test(fuss({ quellen: ['dwd', 'open-meteo'] }, 'FI')),
+    fuss({ quellen: ['dwd', 'open-meteo'] }, 'FI'));
   ui('de');
-  check('deutsche Oberfläche im Ausland (z. B. Luxemburg): Sätze des Servers bleiben, Quellenzeile nur Open-Meteo',
-    HN.fuerLand(d, 'LU').lage.satz === d.lage.satz && !DACH_WORT.test(WG.quellenZeileFuer('LU')) && WG.quellenZeileFuer('LU').includes('Open-Meteo.com (CC BY 4.0)'));
+  const DWD_FUSS = (m) => `· Datenbasis: Deutscher Wetterdienst (Vorhersagemodell ${m}), eigene Berechnungen (CC BY 4.0) · ohne Gewähr`;
+  check('deutsche Oberfläche im Ausland (z. B. Luxemburg): Sätze des Servers bleiben, Quelle DWD mit Modell ICON-EU, ICON oder beiden',
+    HN.fuerLand(d, 'LU').lage.satz === d.lage.satz && fuss({}, 'LU').endsWith(DWD_FUSS('ICON-EU')) && fuss({ ausland: { modell: 'icon' } }, 'US').endsWith(DWD_FUSS('ICON')) && fuss({ ausland: { modell: 'icon-eu+icon' } }, 'LU').endsWith(DWD_FUSS('ICON-EU/ICON')), fuss({}, 'LU'));
+  check('ohne Modell, ohne jede Angabe oder mit unbekanntem Wert: im Ausland DWD „ICON“, nie ohne Quelle',
+    [{ ausland: null }, { ausland: { modell: 'gfs' } }, { ausland: null, quellen: [], quelle_text: null }, { ausland: {}, quellen: ['staatlich'] }].every((x) => fuss(x, 'LU').endsWith(DWD_FUSS('ICON'))));
+  check('DE/AT/CH: Fußzeile ohne Modellname wie bisher', ['DE', 'AT', 'CH'].every((l) => fuss({}, l).endsWith('· Datenbasis: Deutscher Wetterdienst, eigene Berechnungen · ohne Gewähr')), fuss({}, 'AT'));
 
   // --- Mitteilungen in der Sprache der Oberfläche
   const mt = (kart, extra = {}) => ({ id: kart, kart, art_name: 'Schnee kommt', titel: 'Ab 22:00 Schnee', text: 'Deutscher Text', kurz: 'Deutscher Text', ms: 1, kritisch: false, ...extra });
@@ -363,7 +374,7 @@ console.log('\n[Ausland] Wetter als Vorhersage außerhalb DE/AT/CH; DE/AT/CH vor
   // --- neue Texte in allen Sprachen, auch im Übersetzungs-Speicher
   const NEU = ['wd.HeuteNacht.jetzt', 'wd.HeuteNacht.standOfflineAusland', 'wd.HeuteNacht.schneeEisregenAufsHandyMit', 'wd.HeuteNacht.schneeEisregenAufsHandyPro', 'wd.HeuteNacht.wetterGuideAktivAusland',
     'wd.heuteNachtDaten.trocken', 'wd.heuteNachtDaten.zeitweise2', 'wd.heuteNachtDaten.caMenge', 'wd.mitteilungenDaten.auslandSchneeKommt', 'wd.mitteilungenDaten.auslandEisregen',
-    'wd.mitteilungenDaten.auslandSchneefallVorbei', 'wd.mitteilungenDaten.auslandUpdate', 'wd.wetterGuide.wetterdatenOpenMeteoAusland'];
+    'wd.mitteilungenDaten.auslandSchneefallVorbei', 'wd.mitteilungenDaten.auslandUpdate', 'wd.wetterGuide.datenbasisDwdAusland', 'wd.heuteNachtDaten.datenbasisDwdModell'];
   const DE = K.deutscheTexte();
   const VERBOTEN = /Frühwarnung|early warning|préalerte|preallerta|garant|rechtssicher|lückenlos/i;
   const luecken = [];
@@ -372,7 +383,7 @@ console.log('\n[Ausland] Wetter als Vorhersage außerhalb DE/AT/CH; DE/AT/CH vor
     for (const s of SPRACHEN.filter((x) => x !== 'de')) {
       const v = WB[s][k];
       const platz = (x) => (String(x).match(/\{\{\w+\}\}/g) ?? []).sort().join();
-      if (!v || platz(v) !== platz(DE[k]) || VERBOTEN.test(v) || DACH_WORT.test(v)) luecken.push(`${s} ${k}: ${v}`);
+      if (!v || platz(v) !== platz(DE[k]) || VERBOTEN.test(v) || DACH_WORT.test(ohneQuelle(v.replace('{{modell}}', 'ICON')))) luecken.push(`${s} ${k}: ${v}`);
       if (s === 'en') continue;
       const e = JSON.parse(readFileSync(path.join(W, 'tools/i18n/uebersetzt', `${s}.json`), 'utf8'))[k];
       if (e?.de !== DE[k] || e?.t !== v) luecken.push(`${s} ${k}: nicht im Übersetzungs-Speicher`);

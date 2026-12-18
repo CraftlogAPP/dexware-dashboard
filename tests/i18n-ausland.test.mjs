@@ -66,7 +66,7 @@ console.log('\n[Recht] Kopie der App, Rechtstext je Land/Region');
 const KOPIE = {
   'lib/recht.ts': '225cab06d4b3b357ce370218802ba07238bbc72fd4d8e93d61c14a0bc9c91e2c', // App 7e9de9e (Sprach-Variante en-US)
   'lib/rechtLaender.ts': 'dc947dcac56d8d7262cbc182c1de3b9b1f9d89d7f6ff4d2ea131e1849980f544', // App 7e9de9e (NEUTRAL['en-US'])
-  'lib/laender.ts': '3d2fcca6d918be38c7cf58d1ef06196a018e26842fb789881a96b5e0dc232f74', // App c6576d5 (Wetter im Ausland 18.12.2026)
+  'lib/laender.ts': '375d22d4c440ad7010fc56b97a0988714fa2f1b4fbb84ee34822df2ea78b2991', // App 8e5746e (Wetter im Ausland 18.12.2026)
   'lib/regionen.ts': '64fadf4e46f852b7305b8fc057c85736ae8b87c319db46dede5f02b9bb6f195d',
   'data/laenderGrenzen.ts': '5eeb655dfdfdbba96dc80c832355530d3e7062408f84dc711993568229647dd0',
   'data/regionenGrenzen.ts': 'd713b3da77a858b5b1b275f30e066e5f2b252397bf1703ef1d79670901897343',

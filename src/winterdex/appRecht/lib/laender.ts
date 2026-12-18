@@ -58,9 +58,9 @@ export interface LandInfo {
  * Glätte-Frühwarnung, Vorabend-Lage, Glätte-/Schnee-Wecker, gemessene Glätte und die amtlichen Warnungen rechnet der
  * Server nur für DE/AT/CH (Wettermodelle, Messstationen, Warnquellen GeoSphere/DWD/MeteoSchweiz).
  * Wetter im Ausland (Alex 18.12.2026, Stufe 1 + 2): in den übrigen Ländern der Tabelle gibt es den Wetter-Guide als
- * VORHERSAGE (Open-Meteo) — Karte „Heute Nacht“ und die Mitteilungen „Schnee kommt“, Eisregen, „Schneefall vorbei“ und
+ * VORHERSAGE (DWD, ICON-EU/ICON) — Karte „Heute Nacht“ und die Mitteilungen „Schnee kommt“, Eisregen, „Schneefall vorbei“ und
  * „Update Schneefall“ (K4/K5/K7/K8), nie nachts weckend. Frühwarnung (K1/K2), Wecker (K10), gemessene Glätte, amtliche
- * Warnungen (K9) und die Kostprobe bleiben DE/AT/CH. Das Wetter im Nachweis (Open-Meteo) geht weltweit und ist hier nicht
+ * Warnungen (K9) und die Kostprobe bleiben DE/AT/CH. Das Wetter im Nachweis geht weltweit und ist hier nicht
  * gemeint.
  */
 export interface Faehigkeiten {

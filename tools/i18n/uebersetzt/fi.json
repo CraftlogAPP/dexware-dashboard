@@ -10243,9 +10243,13 @@
   "de": "Wetter-Hinweise auf Ihrem Gerät schalten Sie in der App unter Einstellungen → Mitteilungen einstellen selbst ein oder aus.",
   "t": "Säävihjeet laitteellasi kytket itse päälle tai pois sovelluksessa kohdassa Asetukset → Ilmoitusasetukset."
  },
- "wd.wetterGuide.wetterdatenOpenMeteoAusland": {
-  "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0), ausgewertet von WinterDex; Open-Meteo ist daran nicht beteiligt.",
-  "t": "Säätiedot: Open-Meteo.com (CC BY 4.0), WinterDexin käsittelemät; Open-Meteo ei osallistu tähän."
+ "wd.wetterGuide.datenbasisDwdAusland": {
+  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersagemodelle ICON-EU und ICON), eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land.",
+  "t": "Tietopohja: Deutscher Wetterdienst (ennustemallit ICON-EU ja ICON), omat laskelmat (CC BY 4.0). Käsitellyt WinterDex; Deutscher Wetterdienst ei osallistu tähän. Nämä ovat ennusteita, eivät maasi virallisia varoituksia."
+ },
+ "wd.heuteNachtDaten.datenbasisDwdModell": {
+  "de": "Datenbasis: Deutscher Wetterdienst (Vorhersagemodell {{modell}}), eigene Berechnungen (CC BY 4.0)",
+  "t": "Tietopohja: Deutscher Wetterdienst (ennustemalli {{modell}}), omat laskelmat (CC BY 4.0)"
  },
  "wd.wetterGuide.wetterdatenOpenMeteoCom": {
   "de": "Wetterdaten: Open-Meteo.com (CC BY 4.0; Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)",

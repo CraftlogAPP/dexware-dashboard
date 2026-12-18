@@ -706,8 +706,8 @@ console.log('\n[9] Team-Karte Wetter-Guide');
     WG.QUELLEN[0] === QUELLE_GS_BISHER && WG.QUELLEN_ZEILE === ZEILE_BISHER &&
       ['AT', 'CH', 'de', '', null, undefined].every((l) => WG.quellenFuer(l) === WG.QUELLEN && WG.quellenZeileFuer(l) === ZEILE_BISHER),
     ['AT', 'CH', 'de', '', null, undefined].filter((l) => WG.quellenFuer(l) !== WG.QUELLEN || WG.quellenZeileFuer(l) !== ZEILE_BISHER));
-  check('Quellenzeile im Ausland (18.12.2026): nur Open-Meteo (CC BY 4.0), kein Dienst aus DE/AT/CH',
-    ['IT', 'FI', 'US', 'LI'].every((l) => WG.quellenZeileFuer(l) === 'Wetterdaten: Open-Meteo.com (CC BY 4.0), ausgewertet von WinterDex; Open-Meteo ist daran nicht beteiligt.'));
+  check('Quellenzeile im Ausland (18.12.2026): nur der DWD mit ICON-EU/ICON (CC BY 4.0), Vorhersagen statt amtlicher Warnungen',
+    ['IT', 'FI', 'US', 'LI'].every((l) => WG.quellenZeileFuer(l) === 'Datenbasis: Deutscher Wetterdienst (Vorhersagemodelle ICON-EU und ICON), eigene Berechnungen (CC BY 4.0). Ausgewertet von WinterDex; der Deutsche Wetterdienst ist daran nicht beteiligt. Das sind Vorhersagen, keine amtlichen Warnungen für dein Land.'));
   const qDe = WG.quellenFuer('DE');
   check('Quellen DE: Deutscher Wetterdienst zuerst, dann Gemeindegrenzen (beide wortgleich wie bisher/Impressum)',
     qDe.length === 6 && qDe[0] === WG.QUELLEN[1] && qDe[0].startsWith('Datenbasis: Deutscher Wetterdienst') && qDe[1] === WG.QUELLEN[2], qDe);
