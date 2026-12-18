@@ -492,26 +492,33 @@ console.log('\n[Quellen] Wetter im Ausland: Quellen als Liste vom Server, ohne W
   const hnq = lies('src/winterdex/HeuteNacht.tsx');
   check('… Wortlaut und Stelle auf der Karte', K.deutscheTexte()['wd.HeuteNacht.wetterGeradeNichtVerfuegbar'].startsWith('Wetter gerade nicht verfügbar – Wetterlage bitte selbst prüfen.') && /zustand === 'ohne_werte' \? \(\s*gestoert === null && offlineSeit === null && \(/.test(hnq));
 
-  // Frost-Hinweis (ausland.frost): ab +1 °C „möglich“, unter 0 °C „vorhergesagt“; Ampel bleibt, DE/AT/CH nie (wie App)
+  // Frost-Hinweis (ausland.frost): ab +1 °C nur „möglich“, ohne Temperatur, nicht neben Glätte; DE/AT/CH nie (wie App)
   {
     const ab = '2026-12-18T20:00:00Z';
     const zl = (frost, x = {}, land = 'FI') => HN.frostZeile(karte({ ausland: { modell: 'icon-eu', frost }, ...x }, land), jetzt, tz);
-    check('Frost-Zeile: „Frost möglich ab ca. 22:00 …“, laufende Stunde ohne Uhrzeit, unter 0 °C „vorhergesagt“', zl({ ab, t: 0.8 }) === 'Frost möglich ab ca. 22:00 – tiefste Temperatur 1°' && zl({ ab: '2026-12-18T16:00:00Z', t: 1 }) === 'Frost möglich – tiefste Temperatur 1°' && zl({ ab, t: -4.2 }) === 'Frost vorhergesagt – tiefste Temperatur −4°', [zl({ ab, t: 0.8 }), zl({ ab, t: -4.2 })]);
-    check('… ohne Angabe, unbrauchbar, über +1 °C oder schon im Satz des Servers: nichts', [undefined, null, {}, { ab, t: 1.4 }, { ab: 'x', t: 0 }, 'ja'].every((f) => zl(f) === null) && zl({ ab, t: -2 }, { lage: { satz: 'Frost bis −2 °C.' } }) === null);
+    const spaeter = 'Frost möglich ab ca. 22:00';
+    check('Frost-Zeile: „Frost möglich ab ca. 22:00“, läuft die Stunde schon „Frost möglich“ — auch bei −15 °C nur „möglich“', zl({ ab, t: 0.8 }) === spaeter && zl({ ab, t: -15 }) === spaeter && zl({ ab: '2026-12-18T16:00:00Z', t: 1 }) === 'Frost möglich', [zl({ ab, t: 0.8 }), zl({ ab, t: -15 })]);
+    check('… ohne Angabe (alter Server), unbrauchbar oder über +1 °C: nichts', [undefined, null, {}, { ab, t: 1.4 }, { ab: 'x', t: 0 }, 'ja'].every((f) => zl(f) === null));
+    const basis = karte({ ausland: { modell: 'icon-eu', frost: { ab, t: -2 } } });
+    const eis = { art: 'eisregen', status: 'laeuft', beginn: '2026-12-18T15:00:00Z', ende: '2026-12-18T22:00:00Z', menge_klasse: null, mitteilung: null };
+    const nie = [{ ampel_gesamt: 1 }, { ampel_gesamt: 3 }, { glaette: { g: 'r', titel: 'Reif', umfang: null, satz: null } }, { lage_art: { k: 'b', titel: 'Bestehende Glätte', satz: null } }, { lage: { satz: 'Frost bis −2 °C.', betroffen_orte: null } }, { ereignisse: [eis] }];
+    check('… nicht doppelt: ab gelb, Glätte-Art, Lage-Art, laufender Eisregen oder Satz mit Frost', HN.frostZeile(basis, jetzt, tz) === spaeter && nie.every((x) => HN.frostZeile({ ...basis, ...x }, jetzt, tz) === null), nie.map((x) => HN.frostZeile({ ...basis, ...x }, jetzt, tz)));
+    check('… neben „Glätte unwahrscheinlich“, unbekannter Ampel oder vergangenem Eisregen steht sie', [{ ampel_gesamt: 0 }, { ampel_gesamt: null }, { ereignisse: [{ ...eis, status: 'beendet' }] }].every((x) => HN.frostZeile({ ...basis, ...x }, jetzt, tz) === spaeter));
     check('… DE/AT/CH/ohne Land: nie, dasselbe Objekt', ['DE', 'AT', 'CH', null].every((l) => { const d = HN.heuteNachtLesen(roh({ ausland: { frost: { ab, t: -3 } } })); return HN.fuerLand(d, l) === d && HN.frostZeile(d, jetzt, tz) === null; }));
-    const mit = karte({ ausland: { modell: 'icon-eu', frost: { ab, t: 0.8 } } });
-    check('… Ampel unverändert, gemerkter Stand gleich, Vorlese-Satz nennt die tiefste Temperatur einmal', mit.ampel_gesamt === 0 && HN.kartenKopf(mit, jetzt, tz).amp.klasse === HN.kartenKopf(karte({}), jetzt, tz).amp.klasse && HN.frostZeile(HN.fuerLand(HN.heuteNachtLesen(JSON.parse(JSON.stringify(HN.heuteNachtLesen(roh({ ausland: { frost: { ab, t: 0.8 } } }))))), 'FI'), jetzt, tz) === zl({ ab, t: 0.8 }) && (HN.vorleseSatz(mit, jetzt, tz).match(/tiefste Temperatur/gi) ?? []).length === 1, HN.vorleseSatz(mit, jetzt, tz));
-
+    const ohne = karte({ ausland: { modell: 'icon-eu' } });
+    const gemerkt = HN.fuerLand(HN.heuteNachtLesen(JSON.parse(JSON.stringify(HN.heuteNachtLesen(roh({ ausland: { frost: { ab, t: 0.8 } } }))))), 'FI');
+    const vor = HN.vorleseSatz(basis, jetzt, tz);
+    check('… Ampel unverändert, gemerkter Stand gleich, Vorlese-Satz sonst wie ohne', basis.ampel_gesamt === 0 && JSON.stringify(HN.kartenKopf(basis, jetzt, tz).amp) === JSON.stringify(HN.kartenKopf(ohne, jetzt, tz).amp) && HN.frostZeile(gemerkt, jetzt, tz) === spaeter && vor.includes(`${spaeter}. `) && vor.replace(`${spaeter}. `, '') === HN.vorleseSatz(ohne, jetzt, tz), vor);
     const schlecht = [];
     for (const s of ['en', 'bg', 'cs', 'da', 'fi', 'fr', 'hu', 'it', 'nb', 'nl', 'pl', 'ro', 'sv']) {
       ui(s);
-      const z = [zl({ ab, t: 0.8 }), zl({ ab: '2026-12-18T16:00:00Z', t: 0.8 }), zl({ ab, t: -4 })];
-
-      if (z.some((x) => !x || /\{\{|wd\.|möglich|tiefste/.test(x)) || new Set(z).size !== 3) schlecht.push([s, z]);
+      const z = [zl({ ab, t: -4 }), zl({ ab: '2026-12-18T16:00:00Z', t: -4 })];
+      if (z.some((x) => !x || /\{\{|wd\.|möglich\b|°/.test(x)) || z[0] === z[1] || /\d/.test(z[1])) schlecht.push([s, z]);
     }
     ui('de');
-    check('… 13 Sprachen vollständig, kein Deutsch', schlecht.length === 0, schlecht.slice(0, 2));
-    check('… Karte zeigt die Zeile nur im Zustand „karte“ und nicht bei altem Stand', /const frost = zustand === 'karte' && !zuAlt \? frostZeile\(d, jetzt, tz\) : null;/.test(hnq) && /<span>\{frost\}<\/span>/.test(hnq));
+    check('… 13 Sprachen vollständig, kein Deutsch, nirgends eine Temperatur', schlecht.length === 0, schlecht.slice(0, 2));
+    const block = /\{frost && \([\s\S]*?\n\s+\)\}/.exec(hnq)?.[0] ?? '';
+    check('… Karte zeigt die Zeile nur im Zustand „karte“, nicht bei altem Stand und ohne Ampelfarbe', /const frost = zustand === 'karte' && !zuAlt \? frostZeile\(d, jetzt, tz\) : null;/.test(hnq) && /<p className="hn-zustand">/.test(block) && !/hn-zustand-warn|hn-a\d|hn-[123]/.test(block), block);
   }
 
   // Momentwert am Einsatz: Vermerk in der Sprache der Oberfläche bzw. der Kundenseite, nie der deutsche Satz des Servers

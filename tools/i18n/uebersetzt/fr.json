@@ -10502,16 +10502,12 @@
   "t": "Données sources : Deutscher Wetterdienst (prévision {{modell}}), calculs propres (CC BY 4.0)"
  },
  "wd.heuteNachtDaten.frostMoeglichAb": {
-  "de": "Frost möglich ab ca. {{zeit}} – tiefste Temperatur {{temp}}",
-  "t": "Gel possible dès {{zeit}} environ – température minimale {{temp}}"
+  "de": "Frost möglich ab ca. {{zeit}}",
+  "t": "Gel possible dès {{zeit}} environ"
  },
  "wd.heuteNachtDaten.frostMoeglich": {
-  "de": "Frost möglich – tiefste Temperatur {{temp}}",
-  "t": "Gel possible – température minimale {{temp}}"
- },
- "wd.heuteNachtDaten.frostVorhergesagt": {
-  "de": "Frost vorhergesagt – tiefste Temperatur {{temp}}",
-  "t": "Gel prévu – température minimale {{temp}}"
+  "de": "Frost möglich",
+  "t": "Gel possible"
  },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",

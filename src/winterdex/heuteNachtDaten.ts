@@ -626,17 +626,18 @@ export function gradText(t: number | null): string {
 }
 
 /**
- * Frost-Hinweis der Karte außerhalb von DE/AT/CH (wie App frostZeile, 18.12.2026): schon ab +1 °C „Frost möglich ab ca. 21:00 –
- * tiefste Temperatur 1°“, unter 0 °C „Frost vorhergesagt – …“. Nur ein Hinweis, Ampel und Mitteilungen bleiben gleich. Fehlt die
- * Angabe des Servers, steht nichts da (das heißt NICHT „kein Frost“). Nennt ein Satz des Servers den Frost, nicht doppelt.
+ * Frost-Hinweis der Karte außerhalb von DE/AT/CH (wie App frostZeile, 18.12.2026): der Server nennt schon Stunden ab +1 °C —
+ * „Frost möglich ab ca. 21:00“. Immer nur „möglich“ und ohne Temperatur; keine Ampelfarbe, keine Mitteilung. Nicht doppelt:
+ * null, sobald die Karte schon Glätte zeigt (Ampel ab gelb, Glätte-Art, Lage-Art, laufender Eisregen) oder ein Satz des Servers
+ * den Frost nennt. Fehlt die Angabe des Servers, steht nichts da (das heißt NICHT „kein Frost“).
  */
-export function frostZeile(d: Pick<HeuteNacht, 'frost' | 'lage' | 'glaette'>, jetzt: number, tz: string): string | null {
-  if (!d.frost || [d.lage.satz, d.glaette?.titel, d.glaette?.satz].some((s) => /frost/i.test(s ?? ''))) return null;
-  const temp = gradText(d.frost.t);
-  if (Math.round(d.frost.t) < 0) return $t('wd.heuteNachtDaten.frostVorhergesagt', { temp });
+export function frostZeile(d: Pick<HeuteNacht, 'frost' | 'lage' | 'glaette' | 'lage_art' | 'ampel_gesamt' | 'ereignisse'>, jetzt: number, tz: string): string | null {
+  if (!d.frost || (d.ampel_gesamt ?? 0) >= 1 || /frost/i.test(d.lage.satz ?? '')) return null;
+  const art = artZeile(d, jetzt);
+  if (art || lageArtZeile(d, false, !!art) || aktuelleEreignisse(d.ereignisse, jetzt).zeigen.some((e) => e.art === 'eisregen')) return null;
   const ab = Date.parse(d.frost.ab);
   const zeit = uhrzeit(ab, tz);
-  return ab > jetzt ? $t('wd.heuteNachtDaten.frostMoeglichAb', { zeit, temp }) : $t('wd.heuteNachtDaten.frostMoeglich', { temp });
+  return ab > jetzt ? $t('wd.heuteNachtDaten.frostMoeglichAb', { zeit }) : $t('wd.heuteNachtDaten.frostMoeglich');
 }
 
 /**
@@ -1249,8 +1250,8 @@ export function vorleseSatz(d: HeuteNacht, jetzt: number, tz: string, abgerufen 
     `${amp.wort}.`,
     m ? `${m.satz.replace(' ✓', '')}.` : '',
   ];
-  const frostSatz = frostZeile(d, jetzt, tz);
-  if (frostSatz) teile[1] = `${frostSatz}.`; // nennt die tiefste Temperatur schon
+  const frost = frostZeile(d, jetzt, tz);
+  if (frost) teile.splice(1, 0, `${frost}.`);
   return teile.filter(Boolean).join(' ');
 }
 

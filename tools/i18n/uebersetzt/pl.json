@@ -10792,16 +10792,12 @@
   "t": "Podstawa danych: Deutscher Wetterdienst (prognoza {{modell}}), obliczenia własne (CC BY 4.0)"
  },
  "wd.heuteNachtDaten.frostMoeglichAb": {
-  "de": "Frost möglich ab ca. {{zeit}} – tiefste Temperatur {{temp}}",
-  "t": "Możliwy mróz od ok. {{zeit}} – najniższa temperatura {{temp}}"
+  "de": "Frost möglich ab ca. {{zeit}}",
+  "t": "Możliwy mróz od ok. {{zeit}}"
  },
  "wd.heuteNachtDaten.frostMoeglich": {
-  "de": "Frost möglich – tiefste Temperatur {{temp}}",
-  "t": "Możliwy mróz – najniższa temperatura {{temp}}"
- },
- "wd.heuteNachtDaten.frostVorhergesagt": {
-  "de": "Frost vorhergesagt – tiefste Temperatur {{temp}}",
-  "t": "Prognozowany mróz – najniższa temperatura {{temp}}"
+  "de": "Frost möglich",
+  "t": "Możliwy mróz"
  },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",

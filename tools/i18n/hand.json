@@ -4119,7 +4119,7 @@
     },
     {
       "datei": "src/winterdex/heuteNachtDaten.ts",
-      "grund": "Wetter im Ausland (Alex 18.12.2026): Frost-Hinweis ab +1 °C (ausland.frost) als ruhige Zeile, Ampel unverändert — nur außerhalb von DE/AT/CH, sonst dasselbe Objekt",
+      "grund": "Wetter im Ausland (Alex 18.12.2026): Frost-Hinweis ab +1 °C (ausland.frost) als neutrale Zeile, keine Ampelfarbe, nicht neben Glätte — nur außerhalb von DE/AT/CH, sonst dasselbe Objekt",
       "test": "tests/wetter-faehig.test.mjs",
       "ersetzen": [
         [
@@ -4144,11 +4144,11 @@
         ],
         [
           "/**\n * Hell [Sonnenaufgang, Sonnenuntergang]",
-          "/**\n * Frost-Hinweis der Karte außerhalb von DE/AT/CH (wie App frostZeile, 18.12.2026): schon ab +1 °C „Frost möglich ab ca. 21:00 –\n * tiefste Temperatur 1°“, unter 0 °C „Frost vorhergesagt – …“. Nur ein Hinweis, Ampel und Mitteilungen bleiben gleich. Fehlt die\n * Angabe des Servers, steht nichts da (das heißt NICHT „kein Frost“). Nennt ein Satz des Servers den Frost, nicht doppelt.\n */\nexport function frostZeile(d: Pick<HeuteNacht, 'frost' | 'lage' | 'glaette'>, jetzt: number, tz: string): string | null {\n  if (!d.frost || [d.lage.satz, d.glaette?.titel, d.glaette?.satz].some((s) => /frost/i.test(s ?? ''))) return null;\n  const temp = gradText(d.frost.t);\n  if (Math.round(d.frost.t) < 0) return `Frost vorhergesagt – tiefste Temperatur ${temp}`;\n  const ab = Date.parse(d.frost.ab);\n  const zeit = uhrzeit(ab, tz);\n  return ab > jetzt ? `Frost möglich ab ca. ${zeit} – tiefste Temperatur ${temp}` : `Frost möglich – tiefste Temperatur ${temp}`;\n}\n\n/**\n * Hell [Sonnenaufgang, Sonnenuntergang]"
+          "/**\n * Frost-Hinweis der Karte außerhalb von DE/AT/CH (wie App frostZeile, 18.12.2026): der Server nennt schon Stunden ab +1 °C —\n * „Frost möglich ab ca. 21:00“. Immer nur „möglich“ und ohne Temperatur; keine Ampelfarbe, keine Mitteilung. Nicht doppelt:\n * null, sobald die Karte schon Glätte zeigt (Ampel ab gelb, Glätte-Art, Lage-Art, laufender Eisregen) oder ein Satz des Servers\n * den Frost nennt. Fehlt die Angabe des Servers, steht nichts da (das heißt NICHT „kein Frost“).\n */\nexport function frostZeile(d: Pick<HeuteNacht, 'frost' | 'lage' | 'glaette' | 'lage_art' | 'ampel_gesamt' | 'ereignisse'>, jetzt: number, tz: string): string | null {\n  if (!d.frost || (d.ampel_gesamt ?? 0) >= 1 || /frost/i.test(d.lage.satz ?? '')) return null;\n  const art = artZeile(d, jetzt);\n  if (art || lageArtZeile(d, false, !!art) || aktuelleEreignisse(d.ereignisse, jetzt).zeigen.some((e) => e.art === 'eisregen')) return null;\n  const ab = Date.parse(d.frost.ab);\n  const zeit = uhrzeit(ab, tz);\n  return ab > jetzt ? `Frost möglich ab ca. ${zeit}` : 'Frost möglich';\n}\n\n/**\n * Hell [Sonnenaufgang, Sonnenuntergang]"
         ],
         [
           "    m ? `${m.satz.replace(' ✓', '')}.` : '',\n  ];",
-          "    m ? `${m.satz.replace(' ✓', '')}.` : '',\n  ];\n  const frostSatz = frostZeile(d, jetzt, tz);\n  if (frostSatz) teile[1] = `${frostSatz}.`; // nennt die tiefste Temperatur schon"
+          "    m ? `${m.satz.replace(' ✓', '')}.` : '',\n  ];\n  const frost = frostZeile(d, jetzt, tz);\n  if (frost) teile.splice(1, 0, `${frost}.`);"
         ]
       ]
     },

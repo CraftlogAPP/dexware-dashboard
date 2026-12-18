@@ -10260,16 +10260,12 @@
   "t": "Tietopohja: Deutscher Wetterdienst (ennuste {{modell}}), omat laskelmat (CC BY 4.0)"
  },
  "wd.heuteNachtDaten.frostMoeglichAb": {
-  "de": "Frost möglich ab ca. {{zeit}} – tiefste Temperatur {{temp}}",
-  "t": "Pakkanen mahdollinen noin klo {{zeit}} alkaen – alin lämpötila {{temp}}"
+  "de": "Frost möglich ab ca. {{zeit}}",
+  "t": "Pakkanen mahdollinen noin klo {{zeit}} alkaen"
  },
  "wd.heuteNachtDaten.frostMoeglich": {
-  "de": "Frost möglich – tiefste Temperatur {{temp}}",
-  "t": "Pakkanen mahdollinen – alin lämpötila {{temp}}"
- },
- "wd.heuteNachtDaten.frostVorhergesagt": {
-  "de": "Frost vorhergesagt – tiefste Temperatur {{temp}}",
-  "t": "Pakkasta ennustettu – alin lämpötila {{temp}}"
+  "de": "Frost möglich",
+  "t": "Pakkanen mahdollinen"
  },
  "wd.heuteNachtDaten.datenbasisDwd": {
   "de": "Datenbasis: Deutscher Wetterdienst, eigene Berechnungen (CC BY 4.0)",
