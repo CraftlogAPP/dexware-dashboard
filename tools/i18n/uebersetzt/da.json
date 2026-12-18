@@ -6238,8 +6238,8 @@
   "t": "Vind {{fmtNum}} km/t"
  },
  "wd.mitteilungenDaten.auslandEisregen": {
-  "de": "Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.",
-  "t": "Der er varslet isslag ved dine ejendomme – risiko for glat føre. Mere på kortet »I nat«."
+  "de": "Bei deinen Objekten besteht Glättegefahr durch Eisregen.",
+  "t": "Risiko for glat føre på grund af isslag ved dine ejendomme."
  },
  "wd.mitteilungenDaten.auslandSchneeKommt": {
   "de": "Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.",

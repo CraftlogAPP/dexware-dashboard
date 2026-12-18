@@ -6242,8 +6242,8 @@
   "t": "Vento {{fmtNum}} km/h"
  },
  "wd.mitteilungenDaten.auslandEisregen": {
-  "de": "Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.",
-  "t": "Presso i tuoi immobili è previsto gelicidio – pericolo di ghiaccio. Di più nella scheda «Stanotte»."
+  "de": "Bei deinen Objekten besteht Glättegefahr durch Eisregen.",
+  "t": "Pericolo di ghiaccio per gelicidio presso i tuoi immobili."
  },
  "wd.mitteilungenDaten.auslandSchneeKommt": {
   "de": "Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.",

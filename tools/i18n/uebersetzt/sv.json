@@ -6240,8 +6240,8 @@
   "t": "Vind {{fmtNum}} km/h"
  },
  "wd.mitteilungenDaten.auslandEisregen": {
-  "de": "Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.",
-  "t": "Underkylt regn är prognostiserat vid dina fastigheter – risk för halka. Mer på kortet ”I natt”."
+  "de": "Bei deinen Objekten besteht Glättegefahr durch Eisregen.",
+  "t": "Risk för halka på grund av underkylt regn vid dina fastigheter."
  },
  "wd.mitteilungenDaten.auslandSchneeKommt": {
   "de": "Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.",

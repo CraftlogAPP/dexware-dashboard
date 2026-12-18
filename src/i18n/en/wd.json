@@ -950,7 +950,7 @@
  "wd.mitteilungenDaten.dieselbenMitteilungenWieAm": "The same notifications as on your phone – here always with full text. The last 30 days are shown; one click opens the notification.",
  "wd.mitteilungenDaten.heuteNacht": "Tonight",
  "wd.mitteilungenDaten.auslandSchneeKommt": "Snow is forecast at your properties. More on the “Tonight” card.",
- "wd.mitteilungenDaten.auslandEisregen": "Freezing rain is forecast at your properties – risk of ice. More on the “Tonight” card.",
+ "wd.mitteilungenDaten.auslandEisregen": "Risk of ice from freezing rain at your properties.",
  "wd.mitteilungenDaten.auslandSchneefallVorbei": "According to the forecast, the snowfall at your properties is over.",
  "wd.mitteilungenDaten.auslandUpdate": "The snow forecast for your properties has changed. More on the “Tonight” card.",
  "wd.mitteilungenDaten.dieKarteAufDer": "The card on the overview shows what the night will be like for your properties: from when ice or snow is possible and which properties are affected – once they have a location.",

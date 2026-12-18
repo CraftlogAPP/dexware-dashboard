@@ -6258,8 +6258,8 @@
   "t": "Вятър {{fmtNum}} km/h"
  },
  "wd.mitteilungenDaten.auslandEisregen": {
-  "de": "Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.",
-  "t": "За вашите обекти се прогнозира леден дъжд – опасност от заледяване. Повече в картата „Тази нощ“."
+  "de": "Bei deinen Objekten besteht Glättegefahr durch Eisregen.",
+  "t": "Опасност от заледяване заради леден дъжд при вашите обекти."
  },
  "wd.mitteilungenDaten.auslandSchneeKommt": {
   "de": "Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.",

@@ -6554,8 +6554,8 @@
   "t": "Wiatr {{fmtNum}} km/h"
  },
  "wd.mitteilungenDaten.auslandEisregen": {
-  "de": "Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.",
-  "t": "Przy twoich obiektach prognozowany jest marznący deszcz – ryzyko gołoledzi. Więcej na karcie „Dziś w nocy”."
+  "de": "Bei deinen Objekten besteht Glättegefahr durch Eisregen.",
+  "t": "Przy twoich obiektach występuje ryzyko gołoledzi z powodu marznącego deszczu."
  },
  "wd.mitteilungenDaten.auslandSchneeKommt": {
   "de": "Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.",

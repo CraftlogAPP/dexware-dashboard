@@ -6237,8 +6237,8 @@
   "t": "Wind {{fmtNum}} km/u"
  },
  "wd.mitteilungenDaten.auslandEisregen": {
-  "de": "Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.",
-  "t": "Bij je objecten wordt ijzel voorspeld – kans op gladheid. Meer op de kaart ‘Vannacht’."
+  "de": "Bei deinen Objekten besteht Glättegefahr durch Eisregen.",
+  "t": "Kans op gladheid door ijzel bij je objecten."
  },
  "wd.mitteilungenDaten.auslandSchneeKommt": {
   "de": "Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.",

@@ -6426,8 +6426,8 @@
   "t": "Vent {{fmtNum}} km/h"
  },
  "wd.mitteilungenDaten.auslandEisregen": {
-  "de": "Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.",
-  "t": "De la pluie verglaçante est prévue sur vos sites – risque de verglas. Plus de détails sur la carte « Cette nuit »."
+  "de": "Bei deinen Objekten besteht Glättegefahr durch Eisregen.",
+  "t": "Risque de verglas sur vos sites en raison de pluie verglaçante."
  },
  "wd.mitteilungenDaten.auslandSchneeKommt": {
   "de": "Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.",

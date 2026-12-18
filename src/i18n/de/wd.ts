@@ -991,7 +991,7 @@ registrieren({
   'wd.mitteilungenDaten.dieselbenMitteilungenWieAm': 'Dieselben Mitteilungen wie am Handy – hier immer mit vollem Text. Gezeigt werden die letzten 30 Tage, ein Klick öffnet die Mitteilung.',
   'wd.mitteilungenDaten.heuteNacht': 'Heute Nacht',
   'wd.mitteilungenDaten.auslandSchneeKommt': 'Bei deinen Objekten ist Schnee vorhergesagt. Mehr auf der Karte „Heute Nacht“.',
-  'wd.mitteilungenDaten.auslandEisregen': 'Bei deinen Objekten ist Eisregen vorhergesagt – Glättegefahr. Mehr auf der Karte „Heute Nacht“.',
+  'wd.mitteilungenDaten.auslandEisregen': 'Bei deinen Objekten besteht Glättegefahr durch Eisregen.',
   'wd.mitteilungenDaten.auslandSchneefallVorbei': 'Der Schneefall bei deinen Objekten ist laut Vorhersage vorbei.',
   'wd.mitteilungenDaten.auslandUpdate': 'Die Schnee-Vorhersage für deine Objekte hat sich geändert. Mehr auf der Karte „Heute Nacht“.',
   'wd.mitteilungenDaten.dieKarteAufDer': 'Die Karte auf der Übersicht zeigt, wie die Nacht für deine Objekte wird: ab wann Glätte oder Schnee möglich ist und welche Objekte betroffen sind – sobald sie einen Standort haben.',
