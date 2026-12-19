@@ -214,6 +214,7 @@
  "wd.HeuteNacht.ohneNiederschlag": " без валежи",
  "wd.HeuteNacht.unguenstigsterOrt": " · най-лошото място",
  "wd.HeuteNacht.temperaturOrt": " (температура: {{ort}})",
+ "wd.HeuteNacht.temperaturHauptort": " (температура: мястото с най-много обекти)",
  "wd.HeuteNacht.glaettegefahrJeStunde": "Опасност от заледяване по часове",
  "wd.HeuteNacht.glaettegefahrJe2Std": "Опасност от заледяване на всеки 2 ч.",
  "wd.HeuteNacht.fuerDeineObjekteIst": "За вашите обекти още не е известно местоположение. ",

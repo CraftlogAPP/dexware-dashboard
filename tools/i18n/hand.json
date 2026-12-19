@@ -4359,7 +4359,7 @@
         ],
         [
           "${unguenstig ? ' · ungünstigster Ort' : ''}`}</p>",
-          "${unguenstig ? ' · ungünstigster Ort' + (hauptort ? ` (Temperatur: ${hauptort})` : '') : ''}`}</p>"
+          "${unguenstig ? ' · ungünstigster Ort' + (hauptort ? ` (Temperatur: ${hauptort})` : ' (Temperatur: Ort mit den meisten Objekten)') : ''}`}</p>"
         ],
         [
           "<Spalten spalten={breit} stunden={d.stunden} tz={tz} art=\"breit\" jetzt={jetzt} kern={kern} glaette={d.glaette} unguenstig={!!d.lage.betroffen_orte && (d.gebiet.spanne_km ?? 0) >= 10} />",

@@ -214,6 +214,7 @@
  "wd.HeuteNacht.ohneNiederschlag": " ilman sadetta",
  "wd.HeuteNacht.unguenstigsterOrt": " · epäedullisin paikka",
  "wd.HeuteNacht.temperaturOrt": " (lämpötila: {{ort}})",
+ "wd.HeuteNacht.temperaturHauptort": " (lämpötila: paikka, jossa on eniten kohteita)",
  "wd.HeuteNacht.glaettegefahrJeStunde": "Liukkausvaara tunneittain",
  "wd.HeuteNacht.glaettegefahrJe2Std": "Liukkausvaara 2 tunnin välein",
  "wd.HeuteNacht.fuerDeineObjekteIst": "Kohteidesi sijaintia ei vielä tiedetä. ",

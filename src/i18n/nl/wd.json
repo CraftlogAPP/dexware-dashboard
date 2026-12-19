@@ -214,6 +214,7 @@
  "wd.HeuteNacht.ohneNiederschlag": " zonder neerslag",
  "wd.HeuteNacht.unguenstigsterOrt": " · ongunstigste locatie",
  "wd.HeuteNacht.temperaturOrt": " (temperatuur: {{ort}})",
+ "wd.HeuteNacht.temperaturHauptort": " (temperatuur: plaats met de meeste objecten)",
  "wd.HeuteNacht.glaettegefahrJeStunde": "Gladheidsrisico per uur",
  "wd.HeuteNacht.glaettegefahrJe2Std": "Gladheidsrisico per 2 uur",
  "wd.HeuteNacht.fuerDeineObjekteIst": "Voor je objecten is nog geen locatie bekend. ",

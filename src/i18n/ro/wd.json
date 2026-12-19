@@ -218,6 +218,7 @@
  "wd.HeuteNacht.ohneNiederschlag": " fără precipitații",
  "wd.HeuteNacht.unguenstigsterOrt": " · locul cel mai expus",
  "wd.HeuteNacht.temperaturOrt": " (temperatură: {{ort}})",
+ "wd.HeuteNacht.temperaturHauptort": " (temperatură: locul cu cele mai multe obiective)",
  "wd.HeuteNacht.glaettegefahrJeStunde": "Risc de polei pe oră",
  "wd.HeuteNacht.glaettegefahrJe2Std": "Risc de polei pe intervale de 2 ore",
  "wd.HeuteNacht.fuerDeineObjekteIst": "Pentru obiectivele dumneavoastră nu se cunoaște încă nicio poziție. ",

@@ -578,7 +578,7 @@ function Spalten({ spalten, stunden, tz, art, jetzt, kern, glaette, unguenstig, 
       {/* Wie die App (lib/heuteNacht streifenAnsicht): bei mehreren Orten zeigt die Leiste den ungünstigsten (14.12.2026: sonst
           wirkt der Wert neben der Wetter-App am Handy-Standort „falsch“). Die Temperatur kommt aber vom Hauptort (gebiet.name) →
           seit 19.12.2026 „ungünstigster Ort (Temperatur: <Hauptort>)“, wortgleich mit der App */}
-      <p className="hn-zeit-titel">{$t('wd.HeuteNacht.naechsteStd', { n, w: trocken ? $t('wd.HeuteNacht.ohneNiederschlag') : '', w2: unguenstig ? $t('wd.HeuteNacht.unguenstigsterOrt') + (hauptort ? $t('wd.HeuteNacht.temperaturOrt', { ort: hauptort }) : '') : '' })}</p>
+      <p className="hn-zeit-titel">{$t('wd.HeuteNacht.naechsteStd', { n, w: trocken ? $t('wd.HeuteNacht.ohneNiederschlag') : '', w2: unguenstig ? $t('wd.HeuteNacht.unguenstigsterOrt') + (hauptort ? $t('wd.HeuteNacht.temperaturOrt', { ort: hauptort }) : $t('wd.HeuteNacht.temperaturHauptort')) : '' })}</p>
       <div className="hn-raster" onPointerLeave={(e) => e.pointerType === 'mouse' && setTipp(null)}>
         <div className="hn-streifen" style={raster}>
           {spalten.map((s, i) => {

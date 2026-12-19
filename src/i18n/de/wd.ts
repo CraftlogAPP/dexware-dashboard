@@ -227,6 +227,7 @@ registrieren({
   'wd.HeuteNacht.ohneNiederschlag': ' ohne Niederschlag',
   'wd.HeuteNacht.unguenstigsterOrt': ' · ungünstigster Ort',
   'wd.HeuteNacht.temperaturOrt': ' (Temperatur: {{ort}})',
+  'wd.HeuteNacht.temperaturHauptort': ' (Temperatur: Ort mit den meisten Objekten)',
   'wd.HeuteNacht.glaettegefahrJeStunde': 'Glättegefahr je Stunde',
   'wd.HeuteNacht.glaettegefahrJe2Std': 'Glättegefahr je 2 Std.',
   'wd.HeuteNacht.fuerDeineObjekteIst': 'Für deine Objekte ist noch kein Standort bekannt. ',

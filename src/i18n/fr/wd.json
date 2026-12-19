@@ -218,6 +218,7 @@
  "wd.HeuteNacht.ohneNiederschlag": " sans précipitations",
  "wd.HeuteNacht.unguenstigsterOrt": " · lieu le plus exposé",
  "wd.HeuteNacht.temperaturOrt": " (température : {{ort}})",
+ "wd.HeuteNacht.temperaturHauptort": " (température : lieu avec le plus de sites)",
  "wd.HeuteNacht.glaettegefahrJeStunde": "Risque de verglas par heure",
  "wd.HeuteNacht.glaettegefahrJe2Std": "Risque de verglas par 2 h",
  "wd.HeuteNacht.fuerDeineObjekteIst": "Aucune position n’est encore connue pour vos sites. ",
