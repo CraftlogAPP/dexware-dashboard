@@ -4370,6 +4370,25 @@
           "<Spalten spalten={schmal} stunden={d.stunden} tz={tz} art=\"schmal\" jetzt={jetzt} kern={kern} glaette={d.glaette} unguenstig={!!d.lage.betroffen_orte && (d.gebiet.spanne_km ?? 0) >= 10} hauptort={d.gebiet.name ?? null} />"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/Onboarding.tsx",
+      "grund": "Länderwahl (19.12.2026, wie die App): in deutscher Oberfläche weitere Länder erst nach dem Knopf „Anderes Land …“ (z. B. Italien für Südtirol) — ohne Klick sieht die Seite aus wie bisher (DE/AT/CH, Vorauswahl Deutschland)",
+      "test": "tests/onboarding-laender.test.mjs",
+      "ersetzen": [
+        [
+          "import { landAuswahlWeb, landNameWeb, nachDemAnlegen, startLand } from './onboardingLaender';",
+          "import { landAuswahlWeb, landAuswahlWeitereWeb, landNameWeb, nachDemAnlegen, startLand } from './onboardingLaender';"
+        ],
+        [
+          "  const auswahl = landAuswahlWeb(LANDS);\n  const gewaehlt = auswahl.includes(land) ? land : auswahl[0];\n",
+          "  // deutsche Oberfläche (19.12.2026): weitere Länder erst nach „Anderes Land …“ (z. B. Italien für Südtirol)\n  const weitere = landAuswahlWeitereWeb();\n  const [weitereOffen, setWeitereOffen] = useState(false);\n  const zeigeWeitere = weitereOffen || weitere.includes(land);\n  const auswahl = zeigeWeitere ? [...landAuswahlWeb(LANDS), ...weitere] : landAuswahlWeb(LANDS);\n  const gewaehlt = auswahl.includes(land) ? land : auswahl[0];\n"
+        ],
+        [
+          "                {landNameWeb(l)}\n              </button>\n            ))}\n          </div>\n",
+          "                {landNameWeb(l)}\n              </button>\n            ))}\n            {weitere.length > 0 && !zeigeWeitere && (\n              <button type=\"button\" className=\"ez-chip\" onClick={() => setWeitereOffen(true)}>\n                Anderes Land …\n              </button>\n            )}\n          </div>\n"
+        ]
+      ]
     }
   ]
 }

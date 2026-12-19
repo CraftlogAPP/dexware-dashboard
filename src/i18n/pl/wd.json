@@ -353,6 +353,7 @@
  "wd.Onboarding.adresseOptional": "Adres (opcjonalnie)",
  "wd.Onboarding.strasseNrPlzOrt": "Ulica nr, kod, miejscowość",
  "wd.Onboarding.land": "Kraj",
+ "wd.Onboarding.anderesLand": "Inny kraj …",
  "wd.Onboarding.empfehlungsCodeOptional": "Kod polecający (opcjonalnie)",
  "wd.Onboarding.wirdAngelegt": "Dodawanie …",
  "wd.Onboarding.loslegen": "Rozpocznij",

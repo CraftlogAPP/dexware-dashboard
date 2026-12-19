@@ -71,6 +71,7 @@ const client = (art = 'ok') => {
 console.log('\n[Deutsch] deutsche Oberfläche wie bisher');
 ui('de');
 check('Liste genau DE/AT/CH (wie bisher)', gleich(O.landAuswahlWeb(DACH), DACH), O.landAuswahlWeb(DACH));
+check('„Anderes Land …“ (19.12.2026): IT, LU, BE, FR dahinter, nicht DE/AT/CH', ['IT', 'LU', 'BE', 'FR'].every((c) => O.landAuswahlWeitereWeb().includes(c)) && !O.landAuswahlWeitereWeb().some((c) => DACH.includes(c)), O.landAuswahlWeitereWeb());
 check('Vorauswahl Deutschland — auch mit Browser fi-FI / en-US / de-AT', ['fi-FI', 'en-US', 'de-AT'].every((b) => O.startLand(DACH, [b]) === 'DE'));
 check('Namen wie bisher: Deutschland, Österreich, Schweiz (LAND_LABELS)',
   gleich(DACH.map(O.landNameWeb), ['Deutschland', 'Österreich', 'Schweiz']) && DACH.every((l) => O.landNameWeb(l) === T.LAND_LABELS[l]));
@@ -95,6 +96,7 @@ console.log('\n[Liste] wie die App (Länder-Tabelle, DE/AT/CH zuerst, dann nach 
   check('WAEHLBAR = Länder-Tabelle der App ohne „auswahl: false“ (18 Länder, mit LI)', gleich([...O.WAEHLBAR].sort(), app) && app.length === 18 && app.includes('LI'), { web: O.WAEHLBAR, app });
   check('… ohne die Länder, die raus sind (EE, HR, IS, LT, LV, NL, SI, SK)', ['EE', 'HR', 'IS', 'LT', 'LV', 'NL', 'SI', 'SK'].every((c) => !O.WAEHLBAR.includes(c)));
   ui('en');
+  check('Englisch: keine „Anderes Land“-Liste (alles steht schon in der Auswahl)', O.landAuswahlWeitereWeb().length === 0);
   check('Englisch: DE/AT/CH zuerst, dann nach englischem Namen', gleich(O.landAuswahlWeb(DACH), [
     'DE', 'AT', 'CH', 'BE', 'BG', 'CA', 'CZ', 'DK', 'FI', 'FR', 'HU', 'IE', 'IT', 'LI', 'LU', 'NO', 'PL', 'RO', 'SE', 'GB', 'US',
   ]), O.landAuswahlWeb(DACH));

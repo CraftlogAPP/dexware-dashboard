@@ -341,6 +341,7 @@
  "wd.Onboarding.adresseOptional": "Адрес (по желание)",
  "wd.Onboarding.strasseNrPlzOrt": "Улица и №, п.к., град",
  "wd.Onboarding.land": "Държава",
+ "wd.Onboarding.anderesLand": "Друга държава …",
  "wd.Onboarding.empfehlungsCodeOptional": "Код за препоръка (по желание)",
  "wd.Onboarding.wirdAngelegt": "Създава се …",
  "wd.Onboarding.loslegen": "Започнете",

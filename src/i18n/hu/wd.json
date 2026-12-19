@@ -341,6 +341,7 @@
  "wd.Onboarding.adresseOptional": "Cím (nem kötelező)",
  "wd.Onboarding.strasseNrPlzOrt": "Irsz. település, utca hsz.",
  "wd.Onboarding.land": "Ország",
+ "wd.Onboarding.anderesLand": "Más ország …",
  "wd.Onboarding.empfehlungsCodeOptional": "Ajánlókód (nem kötelező)",
  "wd.Onboarding.wirdAngelegt": "Létrehozás …",
  "wd.Onboarding.loslegen": "Indulás",

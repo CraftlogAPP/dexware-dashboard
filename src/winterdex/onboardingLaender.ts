@@ -37,6 +37,13 @@ export function landAuswahlWeb(dach: readonly string[]): string[] {
   return [...dach, ...[...WAEHLBAR].sort((a, b) => landNameWeb(a).localeCompare(landNameWeb(b)))];
 }
 
+/** Deutsche Oberfläche (19.12.2026, wie die App landAuswahlWeitere): weitere Länder hinter „Anderes Land …“, z. B. Italien
+ *  für Südtirol; DE/AT/CH bleiben vorn wie bisher. Andere Sprachen: leer (dort steht schon alles in landAuswahlWeb). */
+export function landAuswahlWeitereWeb(): string[] {
+  if (seitenSprache() !== 'de') return [];
+  return [...WAEHLBAR].sort((a, b) => landNameWeb(a).localeCompare(landNameWeb(b)));
+}
+
 /** Gebiet aus den Browser-Sprachen („fi-FI“ → FI), das zur Wahl steht; sonst null */
 function browserLand(auswahl: readonly string[], sprachen: readonly string[]): string | null {
   for (const s of sprachen) {

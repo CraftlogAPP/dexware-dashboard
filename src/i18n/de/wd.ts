@@ -360,6 +360,7 @@ registrieren({
   'wd.Onboarding.adresseOptional': 'Adresse (optional)',
   'wd.Onboarding.strasseNrPlzOrt': 'Straße Nr., PLZ Ort',
   'wd.Onboarding.land': 'Land',
+  'wd.Onboarding.anderesLand': 'Anderes Land …',
   'wd.Onboarding.empfehlungsCodeOptional': 'Empfehlungs-Code (optional)',
   'wd.Onboarding.wirdAngelegt': 'Wird angelegt …',
   'wd.Onboarding.loslegen': 'Loslegen',

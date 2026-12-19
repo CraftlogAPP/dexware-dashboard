@@ -341,6 +341,7 @@
  "wd.Onboarding.adresseOptional": "Address (optional)",
  "wd.Onboarding.strasseNrPlzOrt": "Street and number, postcode, city",
  "wd.Onboarding.land": "Country",
+ "wd.Onboarding.anderesLand": "Other country …",
  "wd.Onboarding.empfehlungsCodeOptional": "Referral code (optional)",
  "wd.Onboarding.wirdAngelegt": "Creating …",
  "wd.Onboarding.loslegen": "Get started",

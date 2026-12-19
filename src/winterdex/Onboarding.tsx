@@ -11,7 +11,7 @@ import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
 import { fetchOrgContext } from '../lib/orgApi';
 import { dutyHinweis } from './types';
-import { landAuswahlWeb, landNameWeb, nachDemAnlegen, startLand } from './onboardingLaender';
+import { landAuswahlWeb, landAuswahlWeitereWeb, landNameWeb, nachDemAnlegen, startLand } from './onboardingLaender';
 import { OhneWetterSchritt } from './OhneWetterSchritt';
 import { ErklaerListe } from './MitteilungsCenter';
 import { neuHinweisMerken, PRO_HINWEIS } from './mitteilungenDaten';
@@ -62,7 +62,11 @@ export function Onboarding() {
   const [fertig, setFertig] = useState<'inhaber' | 'team' | null>(null);
   const running = useRef(false);
   const uid = session?.user.id ?? null;
-  const auswahl = landAuswahlWeb(LANDS);
+  // deutsche Oberfläche (19.12.2026): weitere Länder erst nach „Anderes Land …“ (z. B. Italien für Südtirol)
+  const weitere = landAuswahlWeitereWeb();
+  const [weitereOffen, setWeitereOffen] = useState(false);
+  const zeigeWeitere = weitereOffen || weitere.includes(land);
+  const auswahl = zeigeWeitere ? [...landAuswahlWeb(LANDS), ...weitere] : landAuswahlWeb(LANDS);
   const gewaehlt = auswahl.includes(land) ? land : auswahl[0];
 
   const geschafft = (wie: 'inhaber' | 'team') => {
@@ -180,6 +184,11 @@ export function Onboarding() {
                 {landNameWeb(l)}
               </button>
             ))}
+            {weitere.length > 0 && !zeigeWeitere && (
+              <button type="button" className="ez-chip" onClick={() => setWeitereOffen(true)}>
+                {$t('wd.Onboarding.anderesLand')}
+              </button>
+            )}
           </div>
           <p className="muted small">{istLand(gewaehlt) ? DUTY_HINTS[gewaehlt] : dutyHinweis(gewaehlt)}</p>
           <label className="field">

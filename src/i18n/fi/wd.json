@@ -341,6 +341,7 @@
  "wd.Onboarding.adresseOptional": "Osoite (valinnainen)",
  "wd.Onboarding.strasseNrPlzOrt": "Katu 1, 00100 Kaupunki",
  "wd.Onboarding.land": "Maa",
+ "wd.Onboarding.anderesLand": "Muu maa …",
  "wd.Onboarding.empfehlungsCodeOptional": "Suosituskoodi (valinnainen)",
  "wd.Onboarding.wirdAngelegt": "Luodaan …",
  "wd.Onboarding.loslegen": "Aloita",
