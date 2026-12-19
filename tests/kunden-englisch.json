@@ -268,7 +268,11 @@
   "abm.fehler.titel": "Not possible right now",
   "abm.fehler.text": "Please try again in a few minutes.",
   "abm.zurueck": "Back",
-  "abm.fuss": "Record created with WinterDex"
+  "abm.fuss": "Record created with WinterDex",
+  "abm.od.start.text": "You automatically receive the service record for a property by email. Would you like to stop receiving these emails?",
+  "abm.od.aktiv.text": "You will receive the record emails{{vonBetrieb}} again.",
+  "abm.od.aktiv.text +werte": "You will receive the record emails from Sample LLC again.",
+  "abm.od.fuss": "Service record created with ObjektDex"
  },
  "seite": {
   "einsaetze n=0": "jobs",

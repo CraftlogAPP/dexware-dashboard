@@ -1,4 +1,5 @@
-// Abmelde-Seite der Nachweis-Mails (WinterDex Auftraggeber-Bericht): dashboard.dexware.app/abmelden#<Schlüssel> — ohne
+// Abmelde-Seite der Nachweis-Mails (Auftraggeber-Bericht): dashboard.dexware.app/abmelden#<Schlüssel> (WinterDex) bzw.
+// #o=<Schlüssel> (ObjektDex, 19.12.2026: Projekt, Texte abm.od.* und Rechtstexte von objektdex.dexware.app) — ohne
 // Konto. Abgemeldet wird erst mit dem Knopf (nicht beim Öffnen: Link-Prüfer öffnen Links). Danach „Doch wieder anmelden“.
 // Schlicht im Look der Nachweis-Seite (nachweis.css), noindex + no-referrer (auch als statische Seite abmelden.html).
 // Daten + Abruf: abmeldenDaten.ts. Die Seite nennt den Betrieb und die Adresse nur maskiert („v…@firma.at“).
@@ -8,8 +9,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { getApp } from '../apps/registry';
-import { DATENSCHUTZ_LINK, datenschutzBerichtLink, impressumLink, tokenAusHash } from './nachweisDaten';
-import { abmeldenSenden, type AbmeldenAntwort } from './abmeldenDaten';
+import { DATENSCHUTZ_LINK, datenschutzBerichtLink, impressumLink } from './nachweisDaten';
+import { abmeldenSenden, abmeldenZiel, objektdexRechtsUrl, type AbmeldenAntwort, type AbmeldenApp } from './abmeldenDaten';
 import { spracheAusLink } from './kundenSprache';
 import { texteIn, type Sprache } from './kundenTexte';
 import './nachweis.css';
@@ -50,16 +51,17 @@ function useSeitenRahmen(sprache: Sprache, titel: string) {
   }, [sprache, titel]);
 }
 
-function Fuss({ t, sprache }: { t: ReturnType<typeof texteIn>; sprache: Sprache }) {
+function Fuss({ t, sprache, app }: { t: ReturnType<typeof texteIn>; sprache: Sprache; app: AbmeldenApp }) {
+  const od = app === 'objektdex';
   return (
     <footer className="kl-fuss">
-      <p>{t('abm.fuss')}</p>
+      <p>{t(od ? 'abm.od.fuss' : 'abm.fuss')}</p>
       <p className="kl-recht">
-        <a href={datenschutzBerichtLink(sprache)} target="_blank" rel="noopener noreferrer">
+        <a href={od ? objektdexRechtsUrl('datenschutz', sprache, 'auftraggeber-bericht') : datenschutzBerichtLink(sprache)} target="_blank" rel="noopener noreferrer">
           {t('fuss.datenschutz')}
         </a>
         {' · '}
-        <a href={impressumLink(sprache)} target="_blank" rel="noopener noreferrer">
+        <a href={od ? objektdexRechtsUrl('impressum', sprache) : impressumLink(sprache)} target="_blank" rel="noopener noreferrer">
           {t('fuss.impressum')}
         </a>
       </p>
@@ -73,8 +75,12 @@ export default function AbmeldenSeite() {
   const t = useMemo(() => texteIn(sprache), [sprache]);
   const vonBetrieb = (b: string) => (b ? t('abm.vonBetrieb', { betrieb: b }) : '');
   useSeitenRahmen(sprache, t('abm.seitenTitel'));
-  const token = useMemo(() => tokenAusHash(window.location.hash), []);
-  const app = getApp('winterdex');
+  const ziel = useMemo(() => abmeldenZiel(window.location.hash), []);
+  const token = ziel?.token ?? null;
+  // ohne gültigen Anhang: WinterDex wie bisher
+  const appId: AbmeldenApp = ziel?.app ?? 'winterdex';
+  const od = appId === 'objektdex';
+  const app = getApp(appId);
   const [antwort, setAntwort] = useState<AbmeldenAntwort | null>(null);
   const [laeuft, setLaeuft] = useState(false);
 
@@ -97,7 +103,7 @@ export default function AbmeldenSeite() {
     inhalt = (
       <>
         <h1>{t('abm.start.titel')}</h1>
-        <p>{t('abm.start.text')}</p>
+        <p>{t(od ? 'abm.od.start.text' : 'abm.start.text')}</p>
         <button type="button" className="kl-btn kl-btn-haupt" onClick={() => void senden(false)} disabled={laeuft}>
           {laeuft ? t('abm.moment') : t('abm.knopf')}
         </button>
@@ -122,7 +128,7 @@ export default function AbmeldenSeite() {
     inhalt = (
       <>
         <h1>{t('abm.aktiv.titel')}</h1>
-        <p>{t('abm.aktiv.text', { vonBetrieb: vonBetrieb(antwort.betrieb) })}</p>
+        <p>{t(od ? 'abm.od.aktiv.text' : 'abm.aktiv.text', { vonBetrieb: vonBetrieb(antwort.betrieb) })}</p>
       </>
     );
   } else if (antwort.status === 'gesperrt') {
@@ -156,7 +162,7 @@ export default function AbmeldenSeite() {
       <div className="kl-zustand" role="status" aria-live="polite">
         {inhalt}
       </div>
-      <Fuss t={t} sprache={sprache} />
+      <Fuss t={t} sprache={sprache} app={appId} />
     </div>
   );
 }

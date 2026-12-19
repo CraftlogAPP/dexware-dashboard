@@ -127,6 +127,9 @@ export const texte: KundenTexte = {
   'abm.fehler.text': 'Riprovi tra qualche minuto.',
   'abm.zurueck': 'Indietro',
   'abm.fuss': 'Registro creato con WinterDex',
+  'abm.od.start.text': 'Riceve automaticamente via e-mail il registro dei servizi di un immobile. Non desidera più ricevere queste e-mail?',
+  'abm.od.aktiv.text': 'Riceverà di nuovo le e-mail con i registri{{vonBetrieb}}.',
+  'abm.od.fuss': 'Registro dei servizi creato con ObjektDex',
 };
 
 export const wetterVermerke: WetterVermerke = {

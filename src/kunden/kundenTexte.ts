@@ -148,6 +148,9 @@ const de = {
   'abm.fehler.text': 'Bitte versuchen Sie es in ein paar Minuten noch einmal.',
   'abm.zurueck': 'Zurück',
   'abm.fuss': 'Nachweis erstellt mit WinterDex',
+  'abm.od.start.text': 'Sie bekommen den Leistungsnachweis für ein Objekt automatisch per Mail. Möchten Sie diese Mails nicht mehr bekommen?',
+  'abm.od.aktiv.text': 'Sie bekommen die Nachweis-Mails{{vonBetrieb}} wieder.',
+  'abm.od.fuss': 'Nachweis erstellt mit ObjektDex',
 } as const;
 
 export type TextSchluessel = keyof typeof de;
@@ -268,6 +271,9 @@ const en: Record<TextSchluessel, string> = {
   'abm.fehler.text': 'Please try again in a few minutes.',
   'abm.zurueck': 'Back',
   'abm.fuss': 'Record created with WinterDex',
+  'abm.od.start.text': 'You automatically receive the service record for a property by email. Would you like to stop receiving these emails?',
+  'abm.od.aktiv.text': 'You will receive the record emails{{vonBetrieb}} again.',
+  'abm.od.fuss': 'Service record created with ObjektDex',
 };
 
 /**

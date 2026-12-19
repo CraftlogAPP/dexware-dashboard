@@ -4769,6 +4769,83 @@
           "      {/* Glätte-Vorschlag (19.12.2026): &vorschlag=1 — Glätte ab in 3 Std., Knopf füllt das Formular oben vor */}\n      {params.get('vorschlag') === '1' && <GlaetteVorschlagZeile wort=\"Glätte wahrscheinlich\" ab={Date.now() + 3 * 3_600_000} jetzt={Date.now()} tz={TZ} />}\n      {params.get('neu') === '1' && <NeuWeckerHinweisKarte"
         ]
       ]
+    },
+    {
+      "datei": "src/kunden/AbmeldenSeite.tsx",
+      "grund": "ObjektDex-Nachweis-Mails (19.12.2026): #o=<Schlüssel> wählt Projekt (getApp(appId)), Texte abm.od.* und Rechtstexte von objektdex.dexware.app; ohne #o= alles wie bisher (WinterDex)",
+      "test": "tests/auftraggeber-abmelden.test.mjs [4] [5] · tests/i18n-hand.test.mjs [Rechtstexte]",
+      "ersetzen": [
+        [
+          "import { abmeldenSenden, type AbmeldenAntwort } from './abmeldenDaten';",
+          "import { abmeldenSenden, abmeldenZiel, objektdexRechtsUrl, type AbmeldenAntwort, type AbmeldenApp } from './abmeldenDaten';"
+        ],
+        [
+          "import { DATENSCHUTZ_LINK, datenschutzBerichtLink, impressumLink, tokenAusHash } from './nachweisDaten';",
+          "import { DATENSCHUTZ_LINK, datenschutzBerichtLink, impressumLink } from './nachweisDaten';"
+        ],
+        [
+          "function Fuss({ t, sprache }: { t: ReturnType<typeof texteIn>; sprache: Sprache }) {\n  return (",
+          "function Fuss({ t, sprache, app }: { t: ReturnType<typeof texteIn>; sprache: Sprache; app: AbmeldenApp }) {\n  const od = app === 'objektdex';\n  return ("
+        ],
+        [
+          "<p>{t('abm.fuss')}</p>",
+          "<p>{t(od ? 'abm.od.fuss' : 'abm.fuss')}</p>"
+        ],
+        [
+          "<a href={datenschutzBerichtLink(sprache)} target=",
+          "<a href={od ? objektdexRechtsUrl('datenschutz', sprache, 'auftraggeber-bericht') : datenschutzBerichtLink(sprache)} target="
+        ],
+        [
+          "<a href={impressumLink(sprache)} target=",
+          "<a href={od ? objektdexRechtsUrl('impressum', sprache) : impressumLink(sprache)} target="
+        ],
+        [
+          "  const token = useMemo(() => tokenAusHash(window.location.hash), []);\n  const app = getApp('winterdex');",
+          "  const ziel = useMemo(() => abmeldenZiel(window.location.hash), []);\n  const token = ziel?.token ?? null;\n  // ohne gültigen Anhang: WinterDex wie bisher\n  const appId: AbmeldenApp = ziel?.app ?? 'winterdex';\n  const od = appId === 'objektdex';\n  const app = getApp(appId);"
+        ],
+        [
+          "<p>{t('abm.start.text')}</p>",
+          "<p>{t(od ? 'abm.od.start.text' : 'abm.start.text')}</p>"
+        ],
+        [
+          "<p>{t('abm.aktiv.text', { vonBetrieb: vonBetrieb(antwort.betrieb) })}</p>",
+          "<p>{t(od ? 'abm.od.aktiv.text' : 'abm.aktiv.text', { vonBetrieb: vonBetrieb(antwort.betrieb) })}</p>"
+        ],
+        [
+          "      <Fuss t={t} sprache={sprache} />",
+          "      <Fuss t={t} sprache={sprache} app={appId} />"
+        ]
+      ]
+    },
+    {
+      "datei": "src/kunden/kundenTexte.ts",
+      "grund": "ObjektDex-Abmeldung (19.12.2026): drei neue Texte abm.od.start.text / abm.od.aktiv.text / abm.od.fuss (Deutsch + Englisch; übrige Sprachen in texte/<code>.ts) — bestehende Texte unverändert",
+      "test": "tests/auftraggeber-abmelden.test.mjs [5] · tests/kunden-sprache.test.mjs",
+      "ersetzen": [
+        [
+          "  'abm.fuss': 'Nachweis erstellt mit WinterDex',\n",
+          "  'abm.fuss': 'Nachweis erstellt mit WinterDex',\n  'abm.od.start.text': 'Sie bekommen den Leistungsnachweis für ein Objekt automatisch per Mail. Möchten Sie diese Mails nicht mehr bekommen?',\n  'abm.od.aktiv.text': 'Sie bekommen die Nachweis-Mails{{vonBetrieb}} wieder.',\n  'abm.od.fuss': 'Nachweis erstellt mit ObjektDex',\n"
+        ],
+        [
+          "  'abm.fuss': 'Record created with WinterDex',\n",
+          "  'abm.fuss': 'Record created with WinterDex',\n  'abm.od.start.text': 'You automatically receive the service record for a property by email. Would you like to stop receiving these emails?',\n  'abm.od.aktiv.text': 'You will receive the record emails{{vonBetrieb}} again.',\n  'abm.od.fuss': 'Service record created with ObjektDex',\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/kunden/abmeldenDaten.ts",
+      "grund": "ObjektDex-Abmeldung (19.12.2026): abmeldenZiel (#o= → ObjektDex, sonst tokenAusHash wie bisher) und objektdexRechtsUrl (gleiche Regel wie lib/rechtsUrl.ts) — Abruf/Antwort unverändert",
+      "test": "tests/auftraggeber-abmelden.test.mjs [5]",
+      "ersetzen": [
+        [
+          "\nexport type AbmeldenAntwort =",
+          "\nimport { RECHT_WEB, rechtsUrl } from '../lib/rechtsUrl';\nimport { tokenAusHash } from './nachweisDaten';\n\nexport type AbmeldenAntwort ="
+        ],
+        [
+          "export function abmeldeAdresse(",
+          "export type AbmeldenApp = 'winterdex' | 'objektdex';\n\nconst OBJEKTDEX_RE = /^[A-Za-z0-9_-]{32}$/;\n\n/** App + Schlüssel aus dem #-Anhang; null = unvollständig/kaputt. */\nexport function abmeldenZiel(hash: string): { app: AbmeldenApp; token: string } | null {\n  let roh: string;\n  try {\n    roh = decodeURIComponent((hash ?? '').replace(/^#/, '').trim());\n  } catch {\n    return null; // kaputtes „%“ (abgeschnittener Link) → „Link unvollständig“\n  }\n  if (roh.startsWith('o=')) {\n    const t = roh.slice(2);\n    return OBJEKTDEX_RE.test(t) ? { app: 'objektdex', token: t } : null;\n  }\n  const t = tokenAusHash(hash);\n  return t ? { app: 'winterdex', token: t } : null;\n}\n\n/** Rechtstexte von ObjektDex (objektdex.dexware.app) nach derselben Regel wie WinterDex (lib/rechtsUrl.ts): Deutsch =\n *  datenschutz.html / impressum.html wie bisher, sonst /<sprache>/privacy.html bzw. imprint.html (sonst /en/), gleicher Anker. */\nexport const OBJEKTDEX_WEB = 'https://objektdex.dexware.app';\nexport function objektdexRechtsUrl(seite: 'datenschutz' | 'impressum', sprache?: string | null, anker?: string): string {\n  return OBJEKTDEX_WEB + rechtsUrl(seite, sprache, anker).slice(RECHT_WEB.length);\n}\n\nexport function abmeldeAdresse("
+        ]
+      ]
     }
   ]
 }

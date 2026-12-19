@@ -135,6 +135,9 @@ export const texte: KundenTexte = {
   'abm.fehler.text': 'Vă rugăm să încercați din nou peste câteva minute.',
   'abm.zurueck': 'Înapoi',
   'abm.fuss': 'Evidență creată cu WinterDex',
+  'abm.od.start.text': 'Primiți automat prin e-mail dovada serviciilor pentru un obiectiv. Nu mai doriți să primiți aceste e-mailuri?',
+  'abm.od.aktiv.text': 'Veți primi din nou e-mailurile cu dovezi{{vonBetrieb}}.',
+  'abm.od.fuss': 'Dovada serviciilor creată cu ObjektDex',
 };
 
 export const wetterVermerke: WetterVermerke = {

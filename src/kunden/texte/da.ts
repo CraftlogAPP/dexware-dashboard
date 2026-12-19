@@ -124,6 +124,9 @@ export const texte: KundenTexte = {
   'abm.fehler.text': 'Prøv igen om et par minutter.',
   'abm.zurueck': 'Tilbage',
   'abm.fuss': 'Dokumentation oprettet med WinterDex',
+  'abm.od.start.text': 'Du får automatisk ydelsesrapporten for en ejendom tilsendt pr. mail. Vil du ikke længere modtage disse mails?',
+  'abm.od.aktiv.text': 'Du modtager igen dokumentationsmails{{vonBetrieb}}.',
+  'abm.od.fuss': 'Ydelsesrapport oprettet med ObjektDex',
 };
 
 export const wetterVermerke: WetterVermerke = {

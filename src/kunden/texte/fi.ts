@@ -124,6 +124,9 @@ export const texte: KundenTexte = {
   'abm.fehler.text': 'Yrittäkää uudelleen muutaman minuutin kuluttua.',
   'abm.zurueck': 'Takaisin',
   'abm.fuss': 'Raportti luotu WinterDexillä',
+  'abm.od.start.text': 'Saatte kohteen tehtäväraportin automaattisesti sähköpostitse. Haluatteko lopettaa näiden sähköpostien vastaanottamisen?',
+  'abm.od.aktiv.text': 'Saatte taas raporttisähköpostit{{vonBetrieb}}.',
+  'abm.od.fuss': 'Tehtäväraportti luotu ObjektDexillä',
 };
 
 export const wetterVermerke: WetterVermerke = {

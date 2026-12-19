@@ -96,7 +96,7 @@ export function nachweisSeite(indexHtml) {
  * nachweis.html: noindex, no-referrer, kein canonical, eigener Titel.
  */
 export function abmeldeSeite(indexHtml) {
-  return geheimeSeite(indexHtml, 'abmelden.html', 'Nachweis-Mails abbestellen', 'Automatische Winterdienst-Nachweise per Mail abbestellen — WinterDex.');
+  return geheimeSeite(indexHtml, 'abmelden.html', 'Nachweis-Mails abbestellen', 'Automatische Nachweis-Mails abbestellen — WinterDex, ObjektDex.');
 }
 
 function geheimeSeite(indexHtml, datei, titel, beschreibung) {

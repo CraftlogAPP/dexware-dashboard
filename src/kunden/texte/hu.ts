@@ -126,6 +126,9 @@ export const texte: KundenTexte = {
   'abm.fehler.text': 'Kérjük, néhány perc múlva próbálja újra.',
   'abm.zurueck': 'Vissza',
   'abm.fuss': 'Az igazolás a WinterDexszel készült',
+  'abm.od.start.text': 'Egy ingatlan munkaigazolását automatikusan megkapja e-mailben. Nem szeretné többé megkapni ezeket az e-maileket?',
+  'abm.od.aktiv.text': 'Ismét megkapja az igazoló e-maileket{{vonBetrieb}}.',
+  'abm.od.fuss': 'A munkaigazolás az ObjektDexszel készült',
 };
 
 export const wetterVermerke: WetterVermerke = {

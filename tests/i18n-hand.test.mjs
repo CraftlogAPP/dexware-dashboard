@@ -596,8 +596,9 @@ console.log('\n[Rechtstexte] Rechtstexte je Sprache (lib/rechtsUrl.ts = App = Ed
   const ns = lies('src/kunden/NachweisSeite.tsx');
   check('Nachweis-Seite: Fuß nimmt die Sprache der Seite (f.sprache)', /href=\{datenschutzLink\(f\.sprache\)\}/.test(ns) && /href=\{impressumLink\(f\.sprache\)\}/.test(ns) && !/DATENSCHUTZ_LINK|IMPRESSUM_LINK/.test(ns));
   const ab = lies('src/kunden/AbmeldenSeite.tsx');
+  // seit 19.12.2026 je App: ObjektDex (#o=) verlinkt objektdex.dexware.app (tests/auftraggeber-abmelden.test.mjs [5]), WinterDex wie bisher
   check('Abmelde-Seite: Fuß nimmt die Sprache der Seite; Deutsch = DATENSCHUTZ_BERICHT_LINK wie bisher',
-    /<Fuss t=\{t\} sprache=\{sprache\} \/>/.test(ab) && /href=\{datenschutzBerichtLink\(sprache\)\}/.test(ab) && /href=\{impressumLink\(sprache\)\}/.test(ab)
+    /<Fuss t=\{t\} sprache=\{sprache\} app=\{appId\} \/>/.test(ab) && /: datenschutzBerichtLink\(sprache\)\}/.test(ab) && /: impressumLink\(sprache\)\}/.test(ab)
       && ND.datenschutzBerichtLink('de') === ND.DATENSCHUTZ_LINK.replace(/#.*$/, '#auftraggeber-bericht') && ND.datenschutzBerichtLink(null) === `${WEB}/datenschutz.html#auftraggeber-bericht`
       && SPRACHEN.every((s) => ND.datenschutzBerichtLink(s) === `${fassung(ORDNER[s], 'datenschutz')}#auftraggeber-bericht`));
 

@@ -125,6 +125,9 @@ export const texte: KundenTexte = {
   'abm.fehler.text': 'Моля, опитайте отново след няколко минути.',
   'abm.zurueck': 'Назад',
   'abm.fuss': 'Протоколът е създаден с WinterDex',
+  'abm.od.start.text': 'Автоматично получавате по имейл протокола за услугите за даден обект. Искате ли да спрете да получавате тези имейли?',
+  'abm.od.aktiv.text': 'Отново ще получавате имейлите с протоколи{{vonBetrieb}}.',
+  'abm.od.fuss': 'Протоколът за услугите е създаден с ObjektDex',
 };
 
 export const wetterVermerke: WetterVermerke = {

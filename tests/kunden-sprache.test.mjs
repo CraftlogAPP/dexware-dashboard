@@ -183,6 +183,10 @@ const DEUTSCH_EINGEFROREN = {
   'abm.fehler.text': 'Bitte versuchen Sie es in ein paar Minuten noch einmal.',
   'abm.zurueck': 'Zurück',
   'abm.fuss': 'Nachweis erstellt mit WinterDex',
+  // ObjektDex-Abmeldung (#o=, 19.12.2026)
+  'abm.od.start.text': 'Sie bekommen den Leistungsnachweis für ein Objekt automatisch per Mail. Möchten Sie diese Mails nicht mehr bekommen?',
+  'abm.od.aktiv.text': 'Sie bekommen die Nachweis-Mails{{vonBetrieb}} wieder.',
+  'abm.od.fuss': 'Nachweis erstellt mit ObjektDex',
 };
 {
   const de = KT.KUNDEN_TEXTE.de;

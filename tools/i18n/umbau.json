@@ -290,6 +290,7 @@
     "src/kunden/nachweisDaten.ts",
     "src/kunden/NachweisSeite.tsx",
     "src/kunden/AbmeldenSeite.tsx",
+    "src/kunden/abmeldenDaten.ts",
     "src/kunden/kundenTexte.ts",
     "src/kunden/kundenSprache.ts",
     "src/objektdex/jahresnachweisPdf.ts",
