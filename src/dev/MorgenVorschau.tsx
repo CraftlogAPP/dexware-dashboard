@@ -16,6 +16,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { EinsatzSteuerung } from '../winterdex/EinsatzSteuerung';
 import { KeinEinsatzKarte } from '../winterdex/KeinEinsatzKnopf';
 import { WetterLageZeile } from '../winterdex/WetterLageHinweis';
+import { GlaetteVorschlagZeile } from '../winterdex/GlaetteVorschlag';
 import { kontrolliertZeile, kopfLage, tagesBilanz, teamZeile, type TeamStand } from '../winterdex/morgenDaten';
 import { RueckblickHinweisKarte } from '../winterdex/RueckblickHinweis';
 import { NeuWeckerHinweisKarte } from '../winterdex/NeuWeckerHinweis';
@@ -201,6 +202,8 @@ export function MorgenVorschau({ params }: { params: URLSearchParams }) {
       )}
       {/* „Heute kein Einsatz nötig“ mit dem Knopf „Einsatz anordnen“ daneben (19.12.2026) — nur ohne laufende Anweisung */}
       {einsatz && einsatz !== '1' && rolle !== 'worker' && <KeinEinsatzKarte zeile={null} meldung={null} laeuft={false} onFesthalten={async () => true} zusatz={params.get('ruhig') === '1' || lage.klasse === 'hn-a0' ? <WetterLageZeile /> : null} />}
+      {/* Glätte-Vorschlag (19.12.2026): &vorschlag=1 — Glätte ab in 3 Std., Knopf füllt das Formular oben vor */}
+      {params.get('vorschlag') === '1' && <GlaetteVorschlagZeile wort="Glätte wahrscheinlich" ab={Date.now() + 3 * 3_600_000} jetzt={Date.now()} tz={TZ} />}
       {params.get('neu') === '1' && <NeuWeckerHinweisKarte team="/vorschau?app=winterdex&seite=wetter&teil=team" onZu={() => {}} />}
       {params.get('rb') === '1' && <RueckblickHinweisKarte r={rb} wir={rolle === 'worker'} ziel="/vorschau?app=winterdex&seite=rueckblick" weg={() => {}} />}
       {params.get('karte') === '1' && d && (

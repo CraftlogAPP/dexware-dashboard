@@ -1849,4 +1849,9 @@ registrieren({
   'wd.WiederholIntervall.gespeichert': 'Gespeichert.',
   // src/winterdex/WetterLageHinweis.tsx — nur Hinweis, keine automatische Freigabe (19.12.2026)
   'wd.WetterLageHinweis.text': 'Laut Wetterdaten derzeit keine Glätte erwartet – ohne Gewähr. Ob gefahren wird, entscheidest du.',
+  // src/winterdex/GlaetteVorschlag.tsx — Vorschlag „Einsatz ab … vorbereiten“ (19.12.2026)
+  'wd.GlaetteVorschlag.ab': '{{wort}} ab ca. {{uhr}} Uhr',
+  'wd.GlaetteVorschlag.text': 'Laut Wetterdaten, ohne Gewähr. Noch kein Einsatz angeordnet – der Knopf bereitet ihn nur vor, senden musst du selbst.',
+  'wd.GlaetteVorschlag.knopfAb': 'Einsatz ab {{uhr}} Uhr vorbereiten',
+  'wd.GlaetteVorschlag.knopfJetzt': 'Einsatz jetzt vorbereiten',
 });

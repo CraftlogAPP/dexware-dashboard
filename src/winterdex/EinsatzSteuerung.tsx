@@ -47,7 +47,8 @@ import {
   type Wecken,
 } from './einsatzDaten';
 import { kurzName, type Rolle, type TeamStand } from './morgenDaten';
-import { ANORDNEN_ID } from './AnordnenSprung';
+import { ANORDNEN_ID, useAnordnenVorwahl } from './AnordnenSprung';
+import { GlaetteVorschlag } from './GlaetteVorschlag';
 import { WiederholIntervall } from './WiederholIntervall';
 import { $t, $tj } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
@@ -207,6 +208,7 @@ export function EinsatzSteuerung({
       })}
       {zeigeChef && objekte && (
         <>
+          <GlaetteVorschlag client={client} orgId={orgId} tz={tz} laeuft={anweisungen.length > 0} />
           <Anordnen
             client={client}
             orgId={orgId}
@@ -284,6 +286,21 @@ function Anordnen({
   const [wahl, setWahl] = useState<Set<string>>(new Set());
   const [zeiten, setZeiten] = useState(() => beginnVorschlaege(Date.now(), tz));
   const [zeitIdx, setZeitIdx] = useState(0);
+  // Vorwahl von der Objektseite (?anordnen=) bzw. aus dem Glätte-Vorschlag (19.12.2026)
+  const vorwahl = useAnordnenVorwahl({
+    objekte,
+    offen,
+    tz,
+    auswahl: (id) => {
+      setAlle(!id);
+      setWahl(new Set(id ? [id] : []));
+    },
+    oeffnen: () => setOffen(true),
+    zeit: (z, i) => {
+      setZeiten(z);
+      setZeitIdx(i);
+    },
+  });
   // null = Standard (zur Einsatzzeit, wenn der Beginn mehr als 15 Min. voraus liegt, sonst sofort)
   const [weckenWahl, setWeckenWahl] = useState<Wecken | null>(null);
   const [an, setAn] = useState<An>('zustaendig');
@@ -341,8 +358,9 @@ function Anordnen({
         const o = (e.currentTarget as HTMLDetailsElement).open;
         setOffen(o);
         if (o) {
-          setZeiten(beginnVorschlaege(Date.now(), tz));
-          setZeitIdx(0);
+          const z = beginnVorschlaege(Date.now(), tz);
+          setZeiten(z);
+          setZeitIdx(vorwahl.index(z));
         }
       }}
     >

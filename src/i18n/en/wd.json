@@ -1780,5 +1780,9 @@
  "wd.WiederholIntervall.nachStd": "after {{n}} h",
  "wd.WiederholIntervall.erklaerung": "In snow or ice: after each clearing or gritting, the property is due again after this time – until someone records “{{kontrolle}}”. While a dispatch order is running, it always applies. At midnight the day starts over as usual.",
  "wd.WiederholIntervall.gespeichert": "Saved.",
- "wd.WetterLageHinweis.text": "Weather data currently shows no ice expected – no guarantee. Whether to go out is your call."
+ "wd.WetterLageHinweis.text": "Weather data currently shows no ice expected – no guarantee. Whether to go out is your call.",
+ "wd.GlaetteVorschlag.ab": "{{wort}} from approx. {{uhr}}",
+ "wd.GlaetteVorschlag.text": "According to weather data, no guarantee. No job assigned yet – the button only prepares it, you send it yourself.",
+ "wd.GlaetteVorschlag.knopfAb": "Prepare job from {{uhr}}",
+ "wd.GlaetteVorschlag.knopfJetzt": "Prepare job now"
 }

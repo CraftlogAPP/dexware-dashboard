@@ -1780,5 +1780,9 @@
  "wd.WiederholIntervall.nachStd": "dopo {{n}} h",
  "wd.WiederholIntervall.erklaerung": "Con neve o ghiaccio: dopo ogni sgombero o spargimento, il sito torna da fare dopo questo intervallo – finché qualcuno registra «{{kontrolle}}». Durante un intervento disposto vale sempre. A mezzanotte la giornata ricomincia come di consueto.",
  "wd.WiederholIntervall.gespeichert": "Salvato.",
- "wd.WetterLageHinweis.text": "Secondo i dati meteo, al momento non è previsto ghiaccio – senza garanzia. Decidi tu se uscire."
+ "wd.WetterLageHinweis.text": "Secondo i dati meteo, al momento non è previsto ghiaccio – senza garanzia. Decidi tu se uscire.",
+ "wd.GlaetteVorschlag.ab": "{{wort}} dalle {{uhr}} circa",
+ "wd.GlaetteVorschlag.text": "Secondo i dati meteo, senza garanzia. Nessun intervento disposto finora – il pulsante lo prepara soltanto, l’invio lo fai tu.",
+ "wd.GlaetteVorschlag.knopfAb": "Prepara intervento dalle {{uhr}}",
+ "wd.GlaetteVorschlag.knopfJetzt": "Prepara intervento ora"
 }

@@ -1832,5 +1832,9 @@
  "wd.WiederholIntervall.nachStd": "après {{n}} h",
  "wd.WiederholIntervall.erklaerung": "Par neige ou verglas : après chaque déneigement ou salage, le site est de nouveau à faire après ce délai – jusqu’à ce que quelqu’un saisisse « {{kontrolle}} ». Pendant une intervention ordonnée, cela s’applique toujours. À minuit, la journée recommence comme d’habitude.",
  "wd.WiederholIntervall.gespeichert": "Enregistré.",
- "wd.WetterLageHinweis.text": "Selon les données météo, pas de verglas attendu pour l’instant – sans garantie. C’est à vous de décider s’il faut intervenir."
+ "wd.WetterLageHinweis.text": "Selon les données météo, pas de verglas attendu pour l’instant – sans garantie. C’est à vous de décider s’il faut intervenir.",
+ "wd.GlaetteVorschlag.ab": "{{wort}} à partir d’env. {{uhr}}",
+ "wd.GlaetteVorschlag.text": "Selon les données météo, sans garantie. Aucune intervention ordonnée pour l’instant – le bouton la prépare seulement, c’est vous qui l’envoyez.",
+ "wd.GlaetteVorschlag.knopfAb": "Préparer l’intervention dès {{uhr}}",
+ "wd.GlaetteVorschlag.knopfJetzt": "Préparer l’intervention maintenant"
 }

@@ -11,7 +11,7 @@ import { useAppAuthOptional } from '../auth/AppAuthContext';
 import { useAsync } from '../components/ui';
 import { festgehaltenText, festhaltenFehlerText, heuteZeile, keinEinsatzFesthalten, ladeKeinEinsatz, tagesBeginn } from './keinEinsatz';
 import type { Rolle } from './morgenDaten';
-import { AnordnenSprung } from './AnordnenSprung';
+import { AnordnenObjekt, AnordnenSprung } from './AnordnenSprung';
 import { WetterLageHinweis } from './WetterLageHinweis';
 import type { ReactNode } from 'react';
 import { $t } from '../i18n/index.ts';
@@ -29,6 +29,7 @@ export function KeinEinsatzKarte({
   onFesthalten,
   einObjekt = false,
   zusatz = null,
+  objektAnordnen = null,
 }: {
   /** „Heute festgehalten um 05:42 Uhr von dir.“ — null = heute noch nicht */
   zeile: string | null;
@@ -40,6 +41,8 @@ export function KeinEinsatzKarte({
   einObjekt?: boolean;
   /** Zeile unter dem Text (Übersicht: Wetter-Hinweis) */
   zusatz?: ReactNode;
+  /** Objektseite: Knopf „Einsatz anordnen“ nur für dieses Objekt */
+  objektAnordnen?: ReactNode;
 }) {
   const [notiz, setNotiz] = useState('');
   return (
@@ -71,7 +74,7 @@ export function KeinEinsatzKarte({
           <ClipboardCheck className="i" aria-hidden />
           {$t('wd.KeinEinsatzKnopf.heuteKeinEinsatzNoetig')}
         </button>
-        {!einObjekt && <AnordnenSprung />}
+        {einObjekt ? objektAnordnen : <AnordnenSprung />}
       </div>
       {meldung ? (
         <p className={meldung.fehler ? 'wd-kein-fehler' : 'wd-kein-ok'} role="status">
@@ -130,5 +133,5 @@ export function KeinEinsatzKnopf({
     heute.refresh();
     return true;
   };
-  return <KeinEinsatzKarte zeile={zeile} meldung={meldung} laeuft={laeuft} onFesthalten={festhalten} einObjekt={!!objektId} zusatz={objektId ? null : <WetterLageHinweis client={client} orgId={orgId} tz={tz} />} />;
+  return <KeinEinsatzKarte zeile={zeile} meldung={meldung} laeuft={laeuft} onFesthalten={festhalten} einObjekt={!!objektId} zusatz={objektId ? null : <WetterLageHinweis client={client} orgId={orgId} tz={tz} />} objektAnordnen={objektId ? <AnordnenObjekt objektId={objektId} /> : null} />;
 }

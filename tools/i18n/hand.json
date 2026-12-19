@@ -4704,6 +4704,71 @@
           "          onObjekteNeu={() => {}}\n        />\n      )}\n      {/* „Heute kein Einsatz nötig“ mit dem Knopf „Einsatz anordnen“ daneben (19.12.2026) — nur ohne laufende Anweisung */}\n      {einsatz && einsatz !== '1' && rolle !== 'worker' && <KeinEinsatzKarte zeile={null} meldung={null} laeuft={false} onFesthalten={async () => true} zusatz={params.get('ruhig') === '1' || lage.klasse === 'hn-a0' ? <WetterLageZeile /> : null} />}\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/EinsatzSteuerung.tsx",
+      "grund": "Einsatz anordnen vorbereitet öffnen: von der Objektseite nur dieses Objekt, aus dem Glätte-Vorschlag alle Objekte + Uhrzeit (Alex 19.12.2026 „bau beide“) — Bausteine AnordnenSprung.tsx, GlaetteVorschlag.tsx",
+      "test": "tests/objekt-tour-browser.test.mjs [9]",
+      "ersetzen": [
+        [
+          "import { ANORDNEN_ID } from './AnordnenSprung';",
+          "import { ANORDNEN_ID, useAnordnenVorwahl } from './AnordnenSprung';\nimport { GlaetteVorschlag } from './GlaetteVorschlag';"
+        ],
+        [
+          "      {zeigeChef && objekte && (\n        <>\n          <Anordnen\n",
+          "      {zeigeChef && objekte && (\n        <>\n          <GlaetteVorschlag client={client} orgId={orgId} tz={tz} laeuft={anweisungen.length > 0} />\n          <Anordnen\n"
+        ],
+        [
+          "  const [zeitIdx, setZeitIdx] = useState(0);\n",
+          "  const [zeitIdx, setZeitIdx] = useState(0);\n  // Vorwahl von der Objektseite (?anordnen=) bzw. aus dem Glätte-Vorschlag (19.12.2026)\n  const vorwahl = useAnordnenVorwahl({\n    objekte,\n    offen,\n    tz,\n    auswahl: (id) => {\n      setAlle(!id);\n      setWahl(new Set(id ? [id] : []));\n    },\n    oeffnen: () => setOffen(true),\n    zeit: (z, i) => {\n      setZeiten(z);\n      setZeitIdx(i);\n    },\n  });\n"
+        ],
+        [
+          "          setZeiten(beginnVorschlaege(Date.now(), tz));\n          setZeitIdx(0);\n",
+          "          const z = beginnVorschlaege(Date.now(), tz);\n          setZeiten(z);\n          setZeitIdx(vorwahl.index(z));\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/KeinEinsatzKnopf.tsx",
+      "grund": "Objektseite: „Einsatz anordnen“ nur für dieses Objekt neben „Heute an diesem Objekt kein Einsatz nötig“ (Alex 19.12.2026)",
+      "test": "tests/objekt-tour-browser.test.mjs [9]",
+      "ersetzen": [
+        [
+          "import { AnordnenSprung } from './AnordnenSprung';",
+          "import { AnordnenObjekt, AnordnenSprung } from './AnordnenSprung';"
+        ],
+        [
+          "        {!einObjekt && <AnordnenSprung />}\n",
+          "        {einObjekt ? objektAnordnen : <AnordnenSprung />}\n"
+        ],
+        [
+          "  zusatz = null,\n",
+          "  zusatz = null,\n  objektAnordnen = null,\n"
+        ],
+        [
+          "  zusatz?: ReactNode;\n",
+          "  zusatz?: ReactNode;\n  /** Objektseite: Knopf „Einsatz anordnen“ nur für dieses Objekt */\n  objektAnordnen?: ReactNode;\n"
+        ],
+        [
+          "zusatz={objektId ? null : <WetterLageHinweis client={client} orgId={orgId} tz={tz} />} />;",
+          "zusatz={objektId ? null : <WetterLageHinweis client={client} orgId={orgId} tz={tz} />} objektAnordnen={objektId ? <AnordnenObjekt objektId={objektId} /> : null} />;"
+        ]
+      ]
+    },
+    {
+      "datei": "src/dev/MorgenVorschau.tsx",
+      "grund": "Vorschau (nur Entwicklung): Glätte-Vorschlag mit &vorschlag=1 (19.12.2026)",
+      "test": "tests/objekt-tour-browser.test.mjs [9]",
+      "ersetzen": [
+        [
+          "import { WetterLageZeile } from '../winterdex/WetterLageHinweis';\n",
+          "import { WetterLageZeile } from '../winterdex/WetterLageHinweis';\nimport { GlaetteVorschlagZeile } from '../winterdex/GlaetteVorschlag';\n"
+        ],
+        [
+          "      {params.get('neu') === '1' && <NeuWeckerHinweisKarte",
+          "      {/* Glätte-Vorschlag (19.12.2026): &vorschlag=1 — Glätte ab in 3 Std., Knopf füllt das Formular oben vor */}\n      {params.get('vorschlag') === '1' && <GlaetteVorschlagZeile wort=\"Glätte wahrscheinlich\" ab={Date.now() + 3 * 3_600_000} jetzt={Date.now()} tz={TZ} />}\n      {params.get('neu') === '1' && <NeuWeckerHinweisKarte"
+        ]
+      ]
     }
   ]
 }

@@ -573,6 +573,11 @@
       "datei": "src/winterdex/WetterLageHinweis.tsx",
       "grund": "Wetter-Hinweis bei „Heute kein Einsatz nötig“ (19.12.2026); nur über KeinEinsatzKnopf.tsx erreichbar (Handänderung)",
       "pruefung": "tests/objekt-tour-browser.test.mjs [8]"
+    },
+    {
+      "datei": "src/winterdex/GlaetteVorschlag.tsx",
+      "grund": "Glätte-Vorschlag „Einsatz ab … vorbereiten“ in der Einsatz-Steuerung (19.12.2026); nur über EinsatzSteuerung.tsx erreichbar (Handänderung)",
+      "pruefung": "tests/objekt-tour-browser.test.mjs [9]"
     }
   ]
 }

@@ -1780,5 +1780,9 @@
  "wd.WiederholIntervall.nachStd": "etter {{n}} t",
  "wd.WiederholIntervall.erklaerung": "Ved snø eller glatte: etter hver brøyting eller strøing er objektet igjen til utføring etter denne tiden – til noen registrerer «{{kontrolle}}». Under en beordret innsats gjelder det alltid. Ved midnatt begynner dagen på nytt som vanlig.",
  "wd.WiederholIntervall.gespeichert": "Lagret.",
- "wd.WetterLageHinweis.text": "Ifølge værdata ventes det for øyeblikket ingen glatte – uten garanti. Om dere skal ut, avgjør du."
+ "wd.WetterLageHinweis.text": "Ifølge værdata ventes det for øyeblikket ingen glatte – uten garanti. Om dere skal ut, avgjør du.",
+ "wd.GlaetteVorschlag.ab": "{{wort}} fra ca. kl. {{uhr}}",
+ "wd.GlaetteVorschlag.text": "Ifølge værdata, uten garanti. Ingen oppdrag tildelt ennå – knappen forbereder det bare, du sender selv.",
+ "wd.GlaetteVorschlag.knopfAb": "Forbered oppdrag fra kl. {{uhr}}",
+ "wd.GlaetteVorschlag.knopfJetzt": "Forbered oppdrag nå"
 }

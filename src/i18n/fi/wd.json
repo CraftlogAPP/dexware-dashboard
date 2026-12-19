@@ -1780,5 +1780,9 @@
  "wd.WiederholIntervall.nachStd": "{{n}} h kuluttua",
  "wd.WiederholIntervall.erklaerung": "Lumella tai liukkaalla: jokaisen aurauksen tai hiekoituksen jälkeen kohde on tämän ajan kuluttua taas vuorossa – kunnes joku kirjaa ”{{kontrolle}}”. Määrätyn toimeksiannon aikana se on aina voimassa. Keskiyöllä päivä alkaa tavalliseen tapaan alusta.",
  "wd.WiederholIntervall.gespeichert": "Tallennettu.",
- "wd.WetterLageHinweis.text": "Säätietojen mukaan liukkautta ei tällä hetkellä odoteta – ilman takuuta. Sinä päätät, lähdetäänkö liikkeelle."
+ "wd.WetterLageHinweis.text": "Säätietojen mukaan liukkautta ei tällä hetkellä odoteta – ilman takuuta. Sinä päätät, lähdetäänkö liikkeelle.",
+ "wd.GlaetteVorschlag.ab": "{{wort}} noin klo {{uhr}} alkaen",
+ "wd.GlaetteVorschlag.text": "Säätietojen mukaan, ilman takuuta. Käyntiä ei ole vielä määrätty – painike vain valmistelee sen, lähetät sen itse.",
+ "wd.GlaetteVorschlag.knopfAb": "Valmistele käynti klo {{uhr}} alkaen",
+ "wd.GlaetteVorschlag.knopfJetzt": "Valmistele käynti nyt"
 }

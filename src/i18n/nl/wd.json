@@ -1780,5 +1780,9 @@
  "wd.WiederholIntervall.nachStd": "na {{n}} uur",
  "wd.WiederholIntervall.erklaerung": "Bij sneeuw of gladheid: na elke ruim- of strooibeurt is het object na deze tijd weer aan de beurt – totdat iemand „{{kontrolle}}” invoert. Tijdens een opgedragen inzet geldt het altijd. Om middernacht begint de dag zoals gewoonlijk opnieuw.",
  "wd.WiederholIntervall.gespeichert": "Opgeslagen.",
- "wd.WetterLageHinweis.text": "Volgens de weergegevens wordt op dit moment geen gladheid verwacht – zonder garantie. Of er uitgerukt wordt, beslis je zelf."
+ "wd.WetterLageHinweis.text": "Volgens de weergegevens wordt op dit moment geen gladheid verwacht – zonder garantie. Of er uitgerukt wordt, beslis je zelf.",
+ "wd.GlaetteVorschlag.ab": "{{wort}} vanaf ca. {{uhr}}",
+ "wd.GlaetteVorschlag.text": "Volgens de weergegevens, zonder garantie. Nog geen inzet ingepland – de knop bereidt die alleen voor, versturen doe je zelf.",
+ "wd.GlaetteVorschlag.knopfAb": "Inzet vanaf {{uhr}} voorbereiden",
+ "wd.GlaetteVorschlag.knopfJetzt": "Inzet nu voorbereiden"
 }

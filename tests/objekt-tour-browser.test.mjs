@@ -197,7 +197,7 @@ console.log('\n[7] „Einsatz anordnen“ in der Übersicht (auch allein im Betr
   const sp = lies('src/winterdex/AnordnenSprung.tsx');
   check('Steuerung für Inhaber/Verwalter immer (nicht erst ab 2 Personen)', es.includes('const zeigeChef = chef && freigabe.data !== null && !!mitglieder;'));
   check('Formular hat die Sprung-Kennung', es.includes('id={ANORDNEN_ID}'));
-  check('Knopf neben „Heute kein Einsatz nötig“ (nur Übersicht)', ke.includes('{!einObjekt && <AnordnenSprung />}'));
+  check('Knopf neben „Heute kein Einsatz nötig“ (nur Übersicht)', ke.includes('{einObjekt ? objektAnordnen : <AnordnenSprung />}'));
   check('Knopf öffnet das Formular und scrollt hin, nur wenn es da ist', sp.includes('d.open = true') && sp.includes('scrollIntoView') && sp.includes('if (!da) return null'));
 }
 
@@ -212,6 +212,25 @@ console.log('\n[8] Wetter-Hinweis bei „Heute kein Einsatz nötig“ (nur Hinwe
     if (!JSON.parse(lies(`src/i18n/${l}/wd.json`))['wd.WetterLageHinweis.text']) check(`Text ${l}`, false);
   }
   check('Text in 13 Sprachen', true);
+}
+
+console.log('\n[9] Anordnen vorbereitet: Objektseite (nur dieses Objekt) + Glätte-Vorschlag (alle, Uhrzeit)');
+{
+  const es = lies('src/winterdex/EinsatzSteuerung.tsx');
+  const ke = lies('src/winterdex/KeinEinsatzKnopf.tsx');
+  const sp = lies('src/winterdex/AnordnenSprung.tsx');
+  const gv = lies('src/winterdex/GlaetteVorschlag.tsx');
+  check('Formular übernimmt die Vorwahl (Objekt/alle + Uhrzeit, auch beim Öffnen)', es.includes('useAnordnenVorwahl({') && es.includes('setZeitIdx(vorwahl.index(z));'));
+  check('Objektseite: Knopf springt zur Übersicht/Objektliste mit ?anordnen=', ke.includes('objektAnordnen={objektId ? <AnordnenObjekt objektId={objektId} /> : null}') && sp.includes("lastIndexOf('/objekte/')") && sp.includes('?anordnen='));
+  check('?anordnen= wird nach dem Übernehmen aus der Adresse entfernt', sp.includes("n.delete('anordnen')") && sp.includes('{ replace: true }'));
+  check('Vorschlag nur ab „wahrscheinlich“, frischer Stand, Wetter-Guide, ohne laufende Anordnung', gv.includes("lage.klasse !== 'hn-a2' && lage.klasse !== 'hn-a3'") && gv.includes('!l.d.karte_live') && gv.includes('faehigFuer(land).wetterGuide') && gv.includes('if (laeuft) return null'));
+  check('Vorschlag schickt nichts ab (nur Formular vorbereiten)', !/einsatzAnordnen|\.rpc\(/.test(gv) && gv.includes('anordnenVorbereiten({ ab: beginn })'));
+  check('Steuerung zeigt den Vorschlag über dem Formular', es.includes('<GlaetteVorschlag client={client} orgId={orgId} tz={tz} laeuft={anweisungen.length > 0} />'));
+  for (const l of ['en', 'fr', 'it', 'nl', 'pl', 'cs', 'hu', 'ro', 'bg', 'fi', 'sv', 'nb', 'da']) {
+    const j = JSON.parse(lies(`src/i18n/${l}/wd.json`));
+    if (!['ab', 'text', 'knopfAb', 'knopfJetzt'].every((k) => j['wd.GlaetteVorschlag.' + k]) || !j['wd.GlaetteVorschlag.ab'].includes('{{wort}}')) check(`Texte ${l}`, false);
+  }
+  check('Texte in 13 Sprachen', true);
 }
 
 console.log(`\n${fail ? 'FEHLER' : 'alles grün'}: ${ok} ok, ${fail} Fehler`);
