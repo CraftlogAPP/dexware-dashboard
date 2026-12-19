@@ -213,6 +213,7 @@
  "wd.HeuteNacht.naechsteStd": "Prossime {{n}} ore{{w}}{{w2}}",
  "wd.HeuteNacht.ohneNiederschlag": " senza precipitazioni",
  "wd.HeuteNacht.unguenstigsterOrt": " · luogo più critico",
+ "wd.HeuteNacht.temperaturOrt": " (temperatura: {{ort}})",
  "wd.HeuteNacht.glaettegefahrJeStunde": "Rischio ghiaccio per ora",
  "wd.HeuteNacht.glaettegefahrJe2Std": "Rischio ghiaccio ogni 2 ore",
  "wd.HeuteNacht.fuerDeineObjekteIst": "Per i tuoi immobili non è ancora nota una posizione. ",

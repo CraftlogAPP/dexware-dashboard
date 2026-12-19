@@ -217,6 +217,7 @@
  "wd.HeuteNacht.naechsteStd": "Příštích {{n}} hod.{{w}}{{w2}}",
  "wd.HeuteNacht.ohneNiederschlag": " bez srážek",
  "wd.HeuteNacht.unguenstigsterOrt": " · nejhorší místo",
+ "wd.HeuteNacht.temperaturOrt": " (teplota: {{ort}})",
  "wd.HeuteNacht.glaettegefahrJeStunde": "Riziko náledí po hodinách",
  "wd.HeuteNacht.glaettegefahrJe2Std": "Riziko náledí po 2 hod.",
  "wd.HeuteNacht.fuerDeineObjekteIst": "U vašich objektů zatím není známa poloha. ",

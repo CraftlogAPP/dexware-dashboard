@@ -213,6 +213,7 @@
  "wd.HeuteNacht.naechsteStd": "Närmaste {{n}} tim.{{w}}{{w2}}",
  "wd.HeuteNacht.ohneNiederschlag": " utan nederbörd",
  "wd.HeuteNacht.unguenstigsterOrt": " · sämsta platsen",
+ "wd.HeuteNacht.temperaturOrt": " (temperatur: {{ort}})",
  "wd.HeuteNacht.glaettegefahrJeStunde": "Halkrisk per timme",
  "wd.HeuteNacht.glaettegefahrJe2Std": "Halkrisk per 2 tim.",
  "wd.HeuteNacht.fuerDeineObjekteIst": "För dina fastigheter är ingen plats känd än. ",

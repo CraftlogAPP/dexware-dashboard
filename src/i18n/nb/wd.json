@@ -213,6 +213,7 @@
  "wd.HeuteNacht.naechsteStd": "Neste {{n}} t{{w}}{{w2}}",
  "wd.HeuteNacht.ohneNiederschlag": " uten nedbør",
  "wd.HeuteNacht.unguenstigsterOrt": " · verste sted",
+ "wd.HeuteNacht.temperaturOrt": " (temperatur: {{ort}})",
  "wd.HeuteNacht.glaettegefahrJeStunde": "Glattefare per time",
  "wd.HeuteNacht.glaettegefahrJe2Std": "Glattefare per 2 t",
  "wd.HeuteNacht.fuerDeineObjekteIst": "For eiendommene dine er ingen posisjon kjent ennå. ",

@@ -565,7 +565,7 @@ function Tipp({ s, tz, i, n, arten }: { s: HnSpalte; tz: string; i: number; n: n
  * mit Kernsatz und das Glätte-Band (Farbe + Höhe je Stunde), zuletzt die Legende (breit voll, schmal kompakt). Maus über
  * einer Spalte (bzw. Tippen) zeigt deren Werte; die ganze Spalte ist dabei leicht hinterlegt.
  */
-function Spalten({ spalten, stunden, tz, art, jetzt, kern, glaette, unguenstig }: { spalten: HnSpalte[]; stunden: HnStunde[]; tz: string; art: 'breit' | 'schmal'; jetzt: number; kern: string | null; glaette: HnGlaette | null; unguenstig: boolean }) {
+function Spalten({ spalten, stunden, tz, art, jetzt, kern, glaette, unguenstig, hauptort }: { spalten: HnSpalte[]; stunden: HnStunde[]; tz: string; art: 'breit' | 'schmal'; jetzt: number; kern: string | null; glaette: HnGlaette | null; unguenstig: boolean; hauptort: string | null }) {
   const trocken = alleTrocken(spalten);
   const menge = mitMenge(spalten);
   const n = spalten.reduce((a, s) => a + s.dauer, 0);
@@ -576,8 +576,9 @@ function Spalten({ spalten, stunden, tz, art, jetzt, kern, glaette, unguenstig }
   return (
     <div className={`hn-zeit hn-${art}`} aria-hidden="true">
       {/* Wie die App (lib/heuteNacht streifenAnsicht): bei mehreren Orten zeigt die Leiste den ungünstigsten (14.12.2026: sonst
-          wirkt der Wert neben der Wetter-App am Handy-Standort „falsch“) */}
-      <p className="hn-zeit-titel">{$t('wd.HeuteNacht.naechsteStd', { n, w: trocken ? $t('wd.HeuteNacht.ohneNiederschlag') : '', w2: unguenstig ? $t('wd.HeuteNacht.unguenstigsterOrt') : '' })}</p>
+          wirkt der Wert neben der Wetter-App am Handy-Standort „falsch“). Die Temperatur kommt aber vom Hauptort (gebiet.name) →
+          seit 19.12.2026 „ungünstigster Ort (Temperatur: <Hauptort>)“, wortgleich mit der App */}
+      <p className="hn-zeit-titel">{$t('wd.HeuteNacht.naechsteStd', { n, w: trocken ? $t('wd.HeuteNacht.ohneNiederschlag') : '', w2: unguenstig ? $t('wd.HeuteNacht.unguenstigsterOrt') + (hauptort ? $t('wd.HeuteNacht.temperaturOrt', { ort: hauptort }) : '') : '' })}</p>
       <div className="hn-raster" onPointerLeave={(e) => e.pointerType === 'mouse' && setTipp(null)}>
         <div className="hn-streifen" style={raster}>
           {spalten.map((s, i) => {
@@ -992,8 +993,8 @@ export function HeuteNachtKarte({
           {/* alles unbekannt → keine Zeitleiste (nie „? ? ? ?“), der Rest der Karte bleibt */}
           {auf && !leer && (
             <div className="hn-streifen-rahmen" role="img" aria-label={`${vorleseSatz(d, jetzt, tz, offlineSeit ?? jetzt)}${kern ? ` ${kern}.` : ''}`}>
-              <Spalten spalten={breit} stunden={d.stunden} tz={tz} art="breit" jetzt={jetzt} kern={kern} glaette={d.glaette} unguenstig={!!d.lage.betroffen_orte && (d.gebiet.spanne_km ?? 0) >= 10} />
-              <Spalten spalten={schmal} stunden={d.stunden} tz={tz} art="schmal" jetzt={jetzt} kern={kern} glaette={d.glaette} unguenstig={!!d.lage.betroffen_orte && (d.gebiet.spanne_km ?? 0) >= 10} />
+              <Spalten spalten={breit} stunden={d.stunden} tz={tz} art="breit" jetzt={jetzt} kern={kern} glaette={d.glaette} unguenstig={!!d.lage.betroffen_orte && (d.gebiet.spanne_km ?? 0) >= 10} hauptort={d.gebiet.name ?? null} />
+              <Spalten spalten={schmal} stunden={d.stunden} tz={tz} art="schmal" jetzt={jetzt} kern={kern} glaette={d.glaette} unguenstig={!!d.lage.betroffen_orte && (d.gebiet.spanne_km ?? 0) >= 10} hauptort={d.gebiet.name ?? null} />
             </div>
           )}
           <ul className="hn-infos">

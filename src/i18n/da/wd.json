@@ -213,6 +213,7 @@
  "wd.HeuteNacht.naechsteStd": "Næste {{n}} t.{{w}}{{w2}}",
  "wd.HeuteNacht.ohneNiederschlag": " uden nedbør",
  "wd.HeuteNacht.unguenstigsterOrt": " · mest udsatte sted",
+ "wd.HeuteNacht.temperaturOrt": " (temperatur: {{ort}})",
  "wd.HeuteNacht.glaettegefahrJeStunde": "Risiko for glatføre pr. time",
  "wd.HeuteNacht.glaettegefahrJe2Std": "Risiko for glatføre pr. 2 t.",
  "wd.HeuteNacht.fuerDeineObjekteIst": "For dine ejendomme kendes der endnu ingen placering. ",

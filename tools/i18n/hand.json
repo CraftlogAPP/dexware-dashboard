@@ -4347,6 +4347,29 @@
           "        {hoehenHinweis(d, land) && auf ? `. ${hoehenHinweis(d, land)}` : ''}\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/HeuteNacht.tsx",
+      "grund": "Wetter im Ausland (Befund Emulator 18.12., umgesetzt 19.12.2026): Stundenleiste „ungünstigster Ort“ nennt dazu den Ort der Temperatur (Hauptort = gebiet.name), wortgleich mit der App",
+      "test": "tests/wetter-dashboard.test.mjs",
+      "ersetzen": [
+        [
+          "function Spalten({ spalten, stunden, tz, art, jetzt, kern, glaette, unguenstig }: { spalten: HnSpalte[]; stunden: HnStunde[]; tz: string; art: 'breit' | 'schmal'; jetzt: number; kern: string | null; glaette: HnGlaette | null; unguenstig: boolean })",
+          "function Spalten({ spalten, stunden, tz, art, jetzt, kern, glaette, unguenstig, hauptort }: { spalten: HnSpalte[]; stunden: HnStunde[]; tz: string; art: 'breit' | 'schmal'; jetzt: number; kern: string | null; glaette: HnGlaette | null; unguenstig: boolean; hauptort: string | null })"
+        ],
+        [
+          "${unguenstig ? ' · ungünstigster Ort' : ''}`}</p>",
+          "${unguenstig ? ' · ungünstigster Ort' + (hauptort ? ` (Temperatur: ${hauptort})` : '') : ''}`}</p>"
+        ],
+        [
+          "<Spalten spalten={breit} stunden={d.stunden} tz={tz} art=\"breit\" jetzt={jetzt} kern={kern} glaette={d.glaette} unguenstig={!!d.lage.betroffen_orte && (d.gebiet.spanne_km ?? 0) >= 10} />",
+          "<Spalten spalten={breit} stunden={d.stunden} tz={tz} art=\"breit\" jetzt={jetzt} kern={kern} glaette={d.glaette} unguenstig={!!d.lage.betroffen_orte && (d.gebiet.spanne_km ?? 0) >= 10} hauptort={d.gebiet.name ?? null} />"
+        ],
+        [
+          "<Spalten spalten={schmal} stunden={d.stunden} tz={tz} art=\"schmal\" jetzt={jetzt} kern={kern} glaette={d.glaette} unguenstig={!!d.lage.betroffen_orte && (d.gebiet.spanne_km ?? 0) >= 10} />",
+          "<Spalten spalten={schmal} stunden={d.stunden} tz={tz} art=\"schmal\" jetzt={jetzt} kern={kern} glaette={d.glaette} unguenstig={!!d.lage.betroffen_orte && (d.gebiet.spanne_km ?? 0) >= 10} hauptort={d.gebiet.name ?? null} />"
+        ]
+      ]
     }
   ]
 }

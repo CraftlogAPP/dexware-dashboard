@@ -213,6 +213,7 @@
  "wd.HeuteNacht.naechsteStd": "Next {{n}} h{{w}}{{w2}}",
  "wd.HeuteNacht.ohneNiederschlag": " without precipitation",
  "wd.HeuteNacht.unguenstigsterOrt": " · worst-case location",
+ "wd.HeuteNacht.temperaturOrt": " (temperature: {{ort}})",
  "wd.HeuteNacht.glaettegefahrJeStunde": "Ice risk per hour",
  "wd.HeuteNacht.glaettegefahrJe2Std": "Ice risk per 2 h",
  "wd.HeuteNacht.fuerDeineObjekteIst": "No location is known for your properties yet. ",

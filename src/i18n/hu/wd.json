@@ -213,6 +213,7 @@
  "wd.HeuteNacht.naechsteStd": "Következő {{n}} óra{{w}}{{w2}}",
  "wd.HeuteNacht.ohneNiederschlag": " csapadék nélkül",
  "wd.HeuteNacht.unguenstigsterOrt": " · legrosszabb hely",
+ "wd.HeuteNacht.temperaturOrt": " (hőmérséklet: {{ort}})",
  "wd.HeuteNacht.glaettegefahrJeStunde": "Síkosságveszély óránként",
  "wd.HeuteNacht.glaettegefahrJe2Std": "Síkosságveszély 2 óránként",
  "wd.HeuteNacht.fuerDeineObjekteIst": "Az ingatlanjaidhoz még nincs ismert helyadat. ",

@@ -221,6 +221,7 @@
  "wd.HeuteNacht.naechsteStd": "Najbliższe {{n}} godz.{{w}}{{w2}}",
  "wd.HeuteNacht.ohneNiederschlag": " bez opadów",
  "wd.HeuteNacht.unguenstigsterOrt": " · najgorsze miejsce",
+ "wd.HeuteNacht.temperaturOrt": " (temperatura: {{ort}})",
  "wd.HeuteNacht.glaettegefahrJeStunde": "Ryzyko śliskości co godzinę",
  "wd.HeuteNacht.glaettegefahrJe2Std": "Ryzyko śliskości co 2 godz.",
  "wd.HeuteNacht.fuerDeineObjekteIst": "Dla twoich obiektów nie znamy jeszcze lokalizacji. ",
