@@ -1779,5 +1779,6 @@
  "wd.WiederholIntervall.aus": "kikapcsolva",
  "wd.WiederholIntervall.nachStd": "{{n}} óra után",
  "wd.WiederholIntervall.erklaerung": "Hó vagy síkosság esetén: minden takarítás vagy szórás után az objektum ennyi idő múlva újra esedékes – amíg valaki be nem írja: „{{kontrolle}}”. Elrendelt bevetés alatt mindig érvényes. Éjfélkor a nap a szokásos módon újraindul.",
- "wd.WiederholIntervall.gespeichert": "Mentve."
+ "wd.WiederholIntervall.gespeichert": "Mentve.",
+ "wd.WetterLageHinweis.text": "Az időjárási adatok szerint jelenleg nem várható síkosság – garancia nélkül. Hogy kimentek-e, te döntöd el."
 }

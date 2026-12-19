@@ -292,7 +292,8 @@
     "src/kunden/AbmeldenSeite.tsx",
     "src/kunden/kundenTexte.ts",
     "src/kunden/kundenSprache.ts",
-    "src/objektdex/jahresnachweisPdf.ts"
+    "src/objektdex/jahresnachweisPdf.ts",
+    "src/dev/MorgenVorschau.tsx"
   ],
   "kopien": [
     {
@@ -567,6 +568,11 @@
       "datei": "src/winterdex/AnordnenSprung.tsx",
       "grund": "Knopf „Einsatz anordnen“ neben „Heute kein Einsatz nötig“ (19.12.2026); nur über KeinEinsatzKnopf.tsx erreichbar (Handänderung)",
       "pruefung": "tests/objekt-tour-browser.test.mjs [7]"
+    },
+    {
+      "datei": "src/winterdex/WetterLageHinweis.tsx",
+      "grund": "Wetter-Hinweis bei „Heute kein Einsatz nötig“ (19.12.2026); nur über KeinEinsatzKnopf.tsx erreichbar (Handänderung)",
+      "pruefung": "tests/objekt-tour-browser.test.mjs [8]"
     }
   ]
 }

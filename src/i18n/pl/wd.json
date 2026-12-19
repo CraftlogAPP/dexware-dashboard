@@ -1883,5 +1883,6 @@
  "wd.WiederholIntervall.aus": "wyłączone",
  "wd.WiederholIntervall.nachStd": "po {{n}} godz.",
  "wd.WiederholIntervall.erklaerung": "Przy śniegu lub gołoledzi: po każdym odśnieżaniu lub posypywaniu obiekt jest ponownie do wykonania po tym czasie – aż ktoś wpisze „{{kontrolle}}”. W czasie zleconej akcji obowiązuje zawsze. O północy dzień zaczyna się jak zwykle od nowa.",
- "wd.WiederholIntervall.gespeichert": "Zapisano."
+ "wd.WiederholIntervall.gespeichert": "Zapisano.",
+ "wd.WetterLageHinweis.text": "Według danych pogodowych obecnie nie przewiduje się śliskości – bez gwarancji. O wyjeździe decydujesz ty."
 }

@@ -1831,5 +1831,6 @@
  "wd.WiederholIntervall.aus": "dezactivat",
  "wd.WiederholIntervall.nachStd": "după {{n}} h",
  "wd.WiederholIntervall.erklaerung": "La zăpadă sau polei: după fiecare deszăpezire sau împrăștiere, obiectivul devine din nou de făcut după acest timp – până când cineva înregistrează „{{kontrolle}}”. În timpul unei intervenții dispuse se aplică întotdeauna. La miezul nopții ziua începe din nou, ca de obicei.",
- "wd.WiederholIntervall.gespeichert": "Salvat."
+ "wd.WiederholIntervall.gespeichert": "Salvat.",
+ "wd.WetterLageHinweis.text": "Conform datelor meteo, momentan nu se așteaptă polei – fără garanție. Decizia de a interveni vă aparține."
 }

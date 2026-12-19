@@ -1779,5 +1779,6 @@
  "wd.WiederholIntervall.aus": "uit",
  "wd.WiederholIntervall.nachStd": "na {{n}} uur",
  "wd.WiederholIntervall.erklaerung": "Bij sneeuw of gladheid: na elke ruim- of strooibeurt is het object na deze tijd weer aan de beurt – totdat iemand „{{kontrolle}}” invoert. Tijdens een opgedragen inzet geldt het altijd. Om middernacht begint de dag zoals gewoonlijk opnieuw.",
- "wd.WiederholIntervall.gespeichert": "Opgeslagen."
+ "wd.WiederholIntervall.gespeichert": "Opgeslagen.",
+ "wd.WetterLageHinweis.text": "Volgens de weergegevens wordt op dit moment geen gladheid verwacht – zonder garantie. Of er uitgerukt wordt, beslis je zelf."
 }

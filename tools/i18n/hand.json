@@ -4662,6 +4662,48 @@
           "          Heute kein Einsatz nötig\n        </button>\n        {!einObjekt && <AnordnenSprung />}\n      </div>"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/KeinEinsatzKnopf.tsx",
+      "grund": "Wetter-Hinweis „laut Wetterdaten keine Glätte erwartet“ in der Karte „Heute kein Einsatz nötig“ (Alex 19.12.2026: nur Hinweis, keine automatische Freigabe) — Baustein WetterLageHinweis.tsx",
+      "test": "tests/objekt-tour-browser.test.mjs [8]",
+      "ersetzen": [
+        [
+          "import { AnordnenSprung } from './AnordnenSprung';",
+          "import { AnordnenSprung } from './AnordnenSprung';\nimport { WetterLageHinweis } from './WetterLageHinweis';\nimport type { ReactNode } from 'react';"
+        ],
+        [
+          "  einObjekt = false,\n",
+          "  einObjekt = false,\n  zusatz = null,\n"
+        ],
+        [
+          "  einObjekt?: boolean;\n",
+          "  einObjekt?: boolean;\n  /** Zeile unter dem Text (Übersicht: Wetter-Hinweis) */\n  zusatz?: ReactNode;\n"
+        ],
+        [
+          "Eine Einschätzung, ohne Besuch vor Ort.\n          </span>\n        </div>",
+          "Eine Einschätzung, ohne Besuch vor Ort.\n          </span>\n          {zusatz}\n        </div>"
+        ],
+        [
+          "onFesthalten={festhalten} einObjekt={!!objektId} />;",
+          "onFesthalten={festhalten} einObjekt={!!objektId} zusatz={objektId ? null : <WetterLageHinweis client={client} orgId={orgId} tz={tz} />} />;"
+        ]
+      ]
+    },
+    {
+      "datei": "src/dev/MorgenVorschau.tsx",
+      "grund": "Vorschau (nur Entwicklung): Karte „Heute kein Einsatz nötig“ mit „Einsatz anordnen“ und Wetter-Hinweis (&ruhig=1) unter der Einsatz-Steuerung (19.12.2026)",
+      "test": "tests/objekt-tour-browser.test.mjs [7] [8]",
+      "ersetzen": [
+        [
+          "import { EinsatzSteuerung } from '../winterdex/EinsatzSteuerung';\n",
+          "import { EinsatzSteuerung } from '../winterdex/EinsatzSteuerung';\nimport { KeinEinsatzKarte } from '../winterdex/KeinEinsatzKnopf';\nimport { WetterLageZeile } from '../winterdex/WetterLageHinweis';\n"
+        ],
+        [
+          "          onObjekteNeu={() => {}}\n        />\n      )}\n",
+          "          onObjekteNeu={() => {}}\n        />\n      )}\n      {/* „Heute kein Einsatz nötig“ mit dem Knopf „Einsatz anordnen“ daneben (19.12.2026) — nur ohne laufende Anweisung */}\n      {einsatz && einsatz !== '1' && rolle !== 'worker' && <KeinEinsatzKarte zeile={null} meldung={null} laeuft={false} onFesthalten={async () => true} zusatz={params.get('ruhig') === '1' || lage.klasse === 'hn-a0' ? <WetterLageZeile /> : null} />}\n"
+        ]
+      ]
     }
   ]
 }

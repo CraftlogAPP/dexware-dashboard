@@ -1779,5 +1779,6 @@
  "wd.WiederholIntervall.aus": "изключено",
  "wd.WiederholIntervall.nachStd": "след {{n}} ч",
  "wd.WiederholIntervall.erklaerung": "При сняг или поледица: след всяко почистване или опесъчаване обектът отново е за изпълнение след това време – докато някой не въведе „{{kontrolle}}“. По време на разпоредена акция важи винаги. В полунощ денят започва отначало, както обикновено.",
- "wd.WiederholIntervall.gespeichert": "Запазено."
+ "wd.WiederholIntervall.gespeichert": "Запазено.",
+ "wd.WetterLageHinweis.text": "Според метеорологичните данни в момента не се очаква заледяване – без гаранция. Дали ще се излиза, решавате вие."
 }

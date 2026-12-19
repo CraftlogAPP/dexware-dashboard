@@ -1847,4 +1847,6 @@ registrieren({
   'wd.WiederholIntervall.nachStd': 'nach {{n}} Std.',
   'wd.WiederholIntervall.erklaerung': 'Bei Schnee oder Glätte: Nach jedem Räumen oder Streuen wird das Objekt nach dieser Zeit wieder fällig – bis jemand „{{kontrolle}}“ einträgt. Während einer Einsatz-Anordnung gilt es immer. Um Mitternacht beginnt der Tag wie gewohnt neu.',
   'wd.WiederholIntervall.gespeichert': 'Gespeichert.',
+  // src/winterdex/WetterLageHinweis.tsx — nur Hinweis, keine automatische Freigabe (19.12.2026)
+  'wd.WetterLageHinweis.text': 'Laut Wetterdaten derzeit keine Glätte erwartet – ohne Gewähr. Ob gefahren wird, entscheidest du.',
 });

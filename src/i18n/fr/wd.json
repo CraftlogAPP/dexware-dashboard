@@ -1831,5 +1831,6 @@
  "wd.WiederholIntervall.aus": "désactivé",
  "wd.WiederholIntervall.nachStd": "après {{n}} h",
  "wd.WiederholIntervall.erklaerung": "Par neige ou verglas : après chaque déneigement ou salage, le site est de nouveau à faire après ce délai – jusqu’à ce que quelqu’un saisisse « {{kontrolle}} ». Pendant une intervention ordonnée, cela s’applique toujours. À minuit, la journée recommence comme d’habitude.",
- "wd.WiederholIntervall.gespeichert": "Enregistré."
+ "wd.WiederholIntervall.gespeichert": "Enregistré.",
+ "wd.WetterLageHinweis.text": "Selon les données météo, pas de verglas attendu pour l’instant – sans garantie. C’est à vous de décider s’il faut intervenir."
 }

@@ -1831,5 +1831,6 @@
  "wd.WiederholIntervall.aus": "vypnuto",
  "wd.WiederholIntervall.nachStd": "po {{n}} h",
  "wd.WiederholIntervall.erklaerung": "Při sněhu nebo náledí: po každém úklidu nebo posypu je objekt po této době znovu na řadě – dokud někdo nezapíše „{{kontrolle}}“. Během nařízeného zásahu platí vždy. O půlnoci začíná den jako obvykle znovu.",
- "wd.WiederholIntervall.gespeichert": "Uloženo."
+ "wd.WiederholIntervall.gespeichert": "Uloženo.",
+ "wd.WetterLageHinweis.text": "Podle údajů o počasí se nyní náledí neočekává – bez záruky. O výjezdu rozhodujete vy."
 }

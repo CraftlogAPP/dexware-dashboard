@@ -12,6 +12,8 @@ import { useAsync } from '../components/ui';
 import { festgehaltenText, festhaltenFehlerText, heuteZeile, keinEinsatzFesthalten, ladeKeinEinsatz, tagesBeginn } from './keinEinsatz';
 import type { Rolle } from './morgenDaten';
 import { AnordnenSprung } from './AnordnenSprung';
+import { WetterLageHinweis } from './WetterLageHinweis';
+import type { ReactNode } from 'react';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
@@ -26,6 +28,7 @@ export function KeinEinsatzKarte({
   laeuft,
   onFesthalten,
   einObjekt = false,
+  zusatz = null,
 }: {
   /** „Heute festgehalten um 05:42 Uhr von dir.“ — null = heute noch nicht */
   zeile: string | null;
@@ -35,6 +38,8 @@ export function KeinEinsatzKarte({
   onFesthalten: (notiz: string) => Promise<boolean>;
   /** Objekt-Seite: nur für dieses Objekt */
   einObjekt?: boolean;
+  /** Zeile unter dem Text (Übersicht: Wetter-Hinweis) */
+  zusatz?: ReactNode;
 }) {
   const [notiz, setNotiz] = useState('');
   return (
@@ -45,6 +50,7 @@ export function KeinEinsatzKarte({
           <span className="muted small">
             {$t('wd.KeinEinsatzKnopf.haeltZeitWetterlageUnd')}{einObjekt ? '' : $t('wd.KeinEinsatzKnopf.fuerAlleAktivenObjekte')}{$t('wd.KeinEinsatzKnopf.eineEinschaetzungOhneBesuch')}
           </span>
+          {zusatz}
         </div>
         <input
           className="wd-kein-notiz"
@@ -124,5 +130,5 @@ export function KeinEinsatzKnopf({
     heute.refresh();
     return true;
   };
-  return <KeinEinsatzKarte zeile={zeile} meldung={meldung} laeuft={laeuft} onFesthalten={festhalten} einObjekt={!!objektId} />;
+  return <KeinEinsatzKarte zeile={zeile} meldung={meldung} laeuft={laeuft} onFesthalten={festhalten} einObjekt={!!objektId} zusatz={objektId ? null : <WetterLageHinweis client={client} orgId={orgId} tz={tz} />} />;
 }

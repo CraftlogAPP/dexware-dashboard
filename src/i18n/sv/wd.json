@@ -1779,5 +1779,6 @@
  "wd.WiederholIntervall.aus": "av",
  "wd.WiederholIntervall.nachStd": "efter {{n}} tim",
  "wd.WiederholIntervall.erklaerung": "Vid snö eller halka: efter varje röjning eller sandning är objektet aktuellt igen efter denna tid – tills någon registrerar ”{{kontrolle}}”. Under en beordrad insats gäller det alltid. Vid midnatt börjar dagen om som vanligt.",
- "wd.WiederholIntervall.gespeichert": "Sparat."
+ "wd.WiederholIntervall.gespeichert": "Sparat.",
+ "wd.WetterLageHinweis.text": "Enligt väderdata väntas just nu ingen halka – utan garanti. Om ni ska ut avgör du."
 }

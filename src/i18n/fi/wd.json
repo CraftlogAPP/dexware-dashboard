@@ -1779,5 +1779,6 @@
  "wd.WiederholIntervall.aus": "pois",
  "wd.WiederholIntervall.nachStd": "{{n}} h kuluttua",
  "wd.WiederholIntervall.erklaerung": "Lumella tai liukkaalla: jokaisen aurauksen tai hiekoituksen jälkeen kohde on tämän ajan kuluttua taas vuorossa – kunnes joku kirjaa ”{{kontrolle}}”. Määrätyn toimeksiannon aikana se on aina voimassa. Keskiyöllä päivä alkaa tavalliseen tapaan alusta.",
- "wd.WiederholIntervall.gespeichert": "Tallennettu."
+ "wd.WiederholIntervall.gespeichert": "Tallennettu.",
+ "wd.WetterLageHinweis.text": "Säätietojen mukaan liukkautta ei tällä hetkellä odoteta – ilman takuuta. Sinä päätät, lähdetäänkö liikkeelle."
 }

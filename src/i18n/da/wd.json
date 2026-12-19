@@ -1779,5 +1779,6 @@
  "wd.WiederholIntervall.aus": "fra",
  "wd.WiederholIntervall.nachStd": "efter {{n}} t",
  "wd.WiederholIntervall.erklaerung": "Ved sne eller glat føre: efter hver rydning eller saltning er objektet igen til udførelse efter denne tid – indtil nogen registrerer „{{kontrolle}}“. Under en beordret indsats gælder det altid. Ved midnat starter dagen forfra som sædvanligt.",
- "wd.WiederholIntervall.gespeichert": "Gemt."
+ "wd.WiederholIntervall.gespeichert": "Gemt.",
+ "wd.WetterLageHinweis.text": "Ifølge vejrdata forventes der lige nu ikke glatføre – uden garanti. Om I skal ud, bestemmer du."
 }

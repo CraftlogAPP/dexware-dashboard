@@ -201,5 +201,18 @@ console.log('\n[7] „Einsatz anordnen“ in der Übersicht (auch allein im Betr
   check('Knopf öffnet das Formular und scrollt hin, nur wenn es da ist', sp.includes('d.open = true') && sp.includes('scrollIntoView') && sp.includes('if (!da) return null'));
 }
 
+console.log('\n[8] Wetter-Hinweis bei „Heute kein Einsatz nötig“ (nur Hinweis, keine Freigabe)');
+{
+  const wl = lies('src/winterdex/WetterLageHinweis.tsx');
+  const ke = lies('src/winterdex/KeinEinsatzKnopf.tsx');
+  check('nur Stufe „Glätte unwahrscheinlich“ (hn-a0), nur frischer Stand, nur mit Wetter-Guide', wl.includes("lage.klasse === 'hn-a0'") && wl.includes('!l.d.karte_live') && wl.includes('faehigFuer(land).wetterGuide'));
+  check('nur in der Übersicht-Karte (Leitung), nicht je Objekt', ke.includes('zusatz={objektId ? null : <WetterLageHinweis'));
+  check('gibt nichts frei (kein Schreiben, kein RPC)', !/\.rpc\(|\.insert\(|\.update\(/.test(wl));
+  for (const l of ['en', 'fr', 'it', 'nl', 'pl', 'cs', 'hu', 'ro', 'bg', 'fi', 'sv', 'nb', 'da']) {
+    if (!JSON.parse(lies(`src/i18n/${l}/wd.json`))['wd.WetterLageHinweis.text']) check(`Text ${l}`, false);
+  }
+  check('Text in 13 Sprachen', true);
+}
+
 console.log(`\n${fail ? 'FEHLER' : 'alles grün'}: ${ok} ok, ${fail} Fehler`);
 process.exit(fail ? 1 : 0);
