@@ -164,13 +164,13 @@ export function ObjektTour() {
                     </p>
                     <fieldset style={{ border: 0, padding: 0, margin: '0 0 14px' }}>
                       <legend className="muted small" style={{ marginBottom: 6 }}>{$t('wd.aussendienst.ObjektTour.reihenfolge')}</legend>
-                      <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '8px 0' }}>
-                        <input type="radio" name="ot-reihenfolge" checked={reihenfolge === 'auto'} onChange={() => setWahl('auto')} />
+                      <label style={{ display: 'flex', flexDirection: 'row', gap: 10, alignItems: 'flex-start', padding: '8px 0', textAlign: 'left', cursor: 'pointer' }}>
+                        <input type="radio" style={{ width: 18, height: 18, flex: 'none', margin: '2px 0 0' }} name="ot-reihenfolge" checked={reihenfolge === 'auto'} onChange={() => setWahl('auto')} />
                         <span>{$t('wd.aussendienst.ObjektTour.auto')}</span>
                       </label>
                       {gespeichertMoeglich && (
-                        <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '8px 0' }}>
-                          <input type="radio" name="ot-reihenfolge" checked={reihenfolge === 'gespeichert'} onChange={() => setWahl('gespeichert')} />
+                        <label style={{ display: 'flex', flexDirection: 'row', gap: 10, alignItems: 'flex-start', padding: '8px 0', textAlign: 'left', cursor: 'pointer' }}>
+                          <input type="radio" style={{ width: 18, height: 18, flex: 'none', margin: '2px 0 0' }} name="ot-reihenfolge" checked={reihenfolge === 'gespeichert'} onChange={() => setWahl('gespeichert')} />
                           <span>{$t('wd.aussendienst.ObjektTour.gespeichert')}</span>
                         </label>
                       )}
@@ -225,7 +225,7 @@ export function ObjektTour() {
                 <span className="muted small">{$t('wd.aussendienst.ObjektTour.naechstes')}</span>
                 <h2 style={{ margin: '4px 0 2px', fontSize: 24 }}>{ziel.name}</h2>
                 {ziel.address && <p style={{ margin: '0 0 6px' }}>{ziel.address}</p>}
-                <p className="muted small" style={{ margin: '0 0 14px' }}>
+                {(!mitPunkt || entfernung != null) && <p className="muted small" style={{ margin: '0 0 14px' }}>
                   <MapPin className="i" aria-hidden />{' '}
                   {!mitPunkt
                     ? $t('wd.aussendienst.ObjektTour.ohneKartenpunkt')
@@ -234,7 +234,8 @@ export function ObjektTour() {
                       : entfernung < 60
                         ? $t('wd.aussendienst.ObjektTour.duBistDa', { entfernung: fmtDistance(entfernung) })
                         : $t('wd.aussendienst.ObjektTour.luftlinie', { entfernung: fmtDistance(entfernung) })}
-                </p>
+                </p>}
+                {mitPunkt && entfernung == null && <div style={{ height: 8 }} />}
                 <div className="ez-actions" style={{ flexDirection: 'column', gap: 10 }}>
                   <Link to={`${base}/objekt/${ziel.id}`} className="btn ez-big" style={{ width: '100%' }}>
                     {$t('wd.aussendienst.ObjektTour.dokumentieren')}
