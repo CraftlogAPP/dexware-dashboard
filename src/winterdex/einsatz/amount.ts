@@ -70,6 +70,8 @@ export function formToRecord(v: FormValues) {
     grit_amount: grit && amount ? streuMengeSpeichern(amount, v.gritUnit) : null,
     notes: v.notes.trim() || null,
     performer_name: v.performerName.trim() || null,
+    // Zustand vor Ort: nur gesendet, wenn gewählt (Datenbank ohne die Spalte → backend.ts lässt ihn weg)
+    ...(v.zustand ? { zustand: v.zustand } : {}),
   };
 }
 

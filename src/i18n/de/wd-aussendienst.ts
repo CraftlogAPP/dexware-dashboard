@@ -486,4 +486,13 @@ registrieren({
   'wd.aussendienst.ObjektListe.meine': 'Meine ({{anzahl}})',
   'wd.aussendienst.ObjektListe.alle': 'Alle ({{anzahl}})',
   'wd.aussendienst.ObjektListe.meineZeile': 'Deine Objekte: {{erledigt}} von {{gesamt}} erledigt',
+  // src/winterdex/aussendienst/ZustandWahl.tsx — Zustand vor Ort wie die App (19.12.2026, Wortlaut der App)
+  'wd.aussendienst.ZustandWahl.titel': 'Zustand vor Ort',
+  'wd.aussendienst.ZustandWahl.hinweis': 'Was du auf der Fläche siehst — steht im Nachweis neben dem Wetter.',
+  // src/winterdex/aussendienst/MehrZusatz.tsx — wie die App-Einstellungen (19.12.2026, Wortlaut der App/des Dashboards)
+  'wd.aussendienst.MehrZusatz.mitteilungen': 'Alle Mitteilungen',
+  'wd.aussendienst.MehrZusatz.mitteilungenText': 'Was zuletzt gekommen ist',
+  'wd.aussendienst.MehrZusatz.rueckblick': 'Monatsrückblick',
+  'wd.aussendienst.MehrZusatz.rueckblickText': 'Einsätze, Objekte und Fahrten eines Monats als Bild zum Teilen',
+  'wd.aussendienst.MehrZusatz.kundenLinks': 'Kunden-Links',
 });

@@ -14,6 +14,7 @@ import {
 } from '../einsatz/amount';
 import { fileToPhoto } from '../einsatz/photo';
 import type { FormValues } from '../einsatz/store';
+import { ZustandWahl } from './ZustandWahl';
 import { useStreumittelAus } from '../einsatz/useStreumittel';
 import { streumittelName, streumittelZurAuswahl } from '../streumittel';
 import { $t } from '../../i18n/index.ts';
@@ -155,6 +156,7 @@ export function Felder({
         {$t('wd.aussendienst.Felder.notizOptional')}
         <textarea rows={3} value={form.notes} maxLength={2000} placeholder={notePlaceholder} onChange={(e) => set({ notes: e.target.value })} />
       </label>
+      <ZustandWahl value={form.zustand} onChange={(z) => set({ zustand: z })} />
     </>
   );
 }

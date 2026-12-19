@@ -469,5 +469,12 @@
  "wd.aussendienst.ObjektListe.meine": "Mine ({{anzahl}})",
  "wd.aussendienst.ObjektListe.alle": "Alle ({{anzahl}})",
  "wd.aussendienst.ObjektListe.meineZeile": "Dine eiendommer: {{erledigt}} av {{gesamt}} ferdig",
- "wd.aussendienst.ObjektTour.meine": "Min eiendomsrute: bare eiendommene du har ansvaret for."
+ "wd.aussendienst.ObjektTour.meine": "Min eiendomsrute: bare eiendommene du har ansvaret for.",
+ "wd.aussendienst.ZustandWahl.titel": "Forhold på stedet",
+ "wd.aussendienst.ZustandWahl.hinweis": "Det du ser på arealet – står i dokumentasjonen ved siden av været.",
+ "wd.aussendienst.MehrZusatz.mitteilungen": "Alle varsler",
+ "wd.aussendienst.MehrZusatz.mitteilungenText": "Det som har kommet nylig",
+ "wd.aussendienst.MehrZusatz.rueckblick": "Månedsoppsummering",
+ "wd.aussendienst.MehrZusatz.rueckblickText": "Oppdrag, eiendommer og kjøringer for en måned som bilde til deling",
+ "wd.aussendienst.MehrZusatz.kundenLinks": "Kundelenker"
 }

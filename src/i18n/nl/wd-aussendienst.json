@@ -469,5 +469,12 @@
  "wd.aussendienst.ObjektListe.meine": "Mijn ({{anzahl}})",
  "wd.aussendienst.ObjektListe.alle": "Alle ({{anzahl}})",
  "wd.aussendienst.ObjektListe.meineZeile": "Je objecten: {{erledigt}} van {{gesamt}} gedaan",
- "wd.aussendienst.ObjektTour.meine": "Mijn objectroute: alleen de objecten waarvoor jij verantwoordelijk bent."
+ "wd.aussendienst.ObjektTour.meine": "Mijn objectroute: alleen de objecten waarvoor jij verantwoordelijk bent.",
+ "wd.aussendienst.ZustandWahl.titel": "Toestand ter plaatse",
+ "wd.aussendienst.ZustandWahl.hinweis": "Wat je op het oppervlak ziet — staat in het verslag naast het weer.",
+ "wd.aussendienst.MehrZusatz.mitteilungen": "Alle meldingen",
+ "wd.aussendienst.MehrZusatz.mitteilungenText": "Wat er onlangs binnenkwam",
+ "wd.aussendienst.MehrZusatz.rueckblick": "Maandoverzicht",
+ "wd.aussendienst.MehrZusatz.rueckblickText": "Inzetten, objecten en ritten van een maand als afbeelding om te delen",
+ "wd.aussendienst.MehrZusatz.kundenLinks": "Klantlinks"
 }

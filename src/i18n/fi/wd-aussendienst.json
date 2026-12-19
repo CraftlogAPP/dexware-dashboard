@@ -469,5 +469,12 @@
  "wd.aussendienst.ObjektListe.meine": "Omat ({{anzahl}})",
  "wd.aussendienst.ObjektListe.alle": "Kaikki ({{anzahl}})",
  "wd.aussendienst.ObjektListe.meineZeile": "Omat kohteesi: {{erledigt}}/{{gesamt}} tehty",
- "wd.aussendienst.ObjektTour.meine": "Oma kohdereitti: vain kohteet, joista vastaat."
+ "wd.aussendienst.ObjektTour.meine": "Oma kohdereitti: vain kohteet, joista vastaat.",
+ "wd.aussendienst.ZustandWahl.titel": "Olosuhteet paikalla",
+ "wd.aussendienst.ZustandWahl.hinweis": "Mitä näet alueella — näkyy raportissa sään vieressä.",
+ "wd.aussendienst.MehrZusatz.mitteilungen": "Kaikki ilmoitukset",
+ "wd.aussendienst.MehrZusatz.mitteilungenText": "Mitä on tullut viimeksi",
+ "wd.aussendienst.MehrZusatz.rueckblick": "Kuukausikatsaus",
+ "wd.aussendienst.MehrZusatz.rueckblickText": "Kuukauden käynnit, kohteet ja ajot kuvana jaettavaksi",
+ "wd.aussendienst.MehrZusatz.kundenLinks": "Asiakaslinkit"
 }

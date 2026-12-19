@@ -480,5 +480,12 @@
  "wd.aussendienst.ObjektListe.alle": "Toate ({{anzahl}})",
  "wd.aussendienst.ObjektListe.meineZeile": "Obiectivele mele: {{erledigt}} din {{gesamt}} finalizate",
  "wd.aussendienst.ObjektTour.meine": "Traseul meu de obiective: doar obiectivele de care răspundeți.",
- "wd.aussendienst.ObjektListe.dortMehr#few": "👤 {{name}} +{{mehr}} acolo"
+ "wd.aussendienst.ObjektListe.dortMehr#few": "👤 {{name}} +{{mehr}} acolo",
+ "wd.aussendienst.ZustandWahl.titel": "Stare pe teren",
+ "wd.aussendienst.ZustandWahl.hinweis": "Ce vedeți pe suprafață – apare în dovadă lângă condițiile meteo.",
+ "wd.aussendienst.MehrZusatz.mitteilungen": "Toate notificările",
+ "wd.aussendienst.MehrZusatz.mitteilungenText": "Ce a sosit recent",
+ "wd.aussendienst.MehrZusatz.rueckblick": "Retrospectiva lunii",
+ "wd.aussendienst.MehrZusatz.rueckblickText": "Intervențiile, obiectivele și cursele unei luni, ca imagine de distribuit",
+ "wd.aussendienst.MehrZusatz.kundenLinks": "Linkuri client"
 }

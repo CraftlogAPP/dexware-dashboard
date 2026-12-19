@@ -480,5 +480,12 @@
  "wd.aussendienst.ObjektListe.alle": "Vše ({{anzahl}})",
  "wd.aussendienst.ObjektListe.meineZeile": "Vaše objekty: hotovo {{erledigt}} z {{gesamt}}",
  "wd.aussendienst.ObjektTour.meine": "Moje trasa objektů: jen objekty, za které odpovídáte.",
- "wd.aussendienst.ObjektListe.dortMehr#few": "👤 {{name}} +{{mehr}} tam"
+ "wd.aussendienst.ObjektListe.dortMehr#few": "👤 {{name}} +{{mehr}} tam",
+ "wd.aussendienst.ZustandWahl.titel": "Stav na místě",
+ "wd.aussendienst.ZustandWahl.hinweis": "Co vidíte na ploše – v dokladu se uvádí vedle počasí.",
+ "wd.aussendienst.MehrZusatz.mitteilungen": "Všechna oznámení",
+ "wd.aussendienst.MehrZusatz.mitteilungenText": "Co přišlo naposledy",
+ "wd.aussendienst.MehrZusatz.rueckblick": "Měsíční přehled",
+ "wd.aussendienst.MehrZusatz.rueckblickText": "Zásahy, objekty a jízdy za měsíc jako obrázek ke sdílení",
+ "wd.aussendienst.MehrZusatz.kundenLinks": "Zákaznické odkazy"
 }

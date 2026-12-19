@@ -469,5 +469,12 @@
  "wd.aussendienst.ObjektListe.meine": "Mina ({{anzahl}})",
  "wd.aussendienst.ObjektListe.alle": "Alla ({{anzahl}})",
  "wd.aussendienst.ObjektListe.meineZeile": "Dina fastigheter: {{erledigt}} av {{gesamt}} klara",
- "wd.aussendienst.ObjektTour.meine": "Min fastighetsrutt: bara de fastigheter du ansvarar för."
+ "wd.aussendienst.ObjektTour.meine": "Min fastighetsrutt: bara de fastigheter du ansvarar för.",
+ "wd.aussendienst.ZustandWahl.titel": "Underlag på plats",
+ "wd.aussendienst.ZustandWahl.hinweis": "Det du ser på ytan – står i rapporten bredvid vädret.",
+ "wd.aussendienst.MehrZusatz.mitteilungen": "Alla aviseringar",
+ "wd.aussendienst.MehrZusatz.mitteilungenText": "Vad som har kommit på sistone",
+ "wd.aussendienst.MehrZusatz.rueckblick": "Månadsöversikt",
+ "wd.aussendienst.MehrZusatz.rueckblickText": "En månads insatser, fastigheter och körningar som bild att dela",
+ "wd.aussendienst.MehrZusatz.kundenLinks": "Kundlänkar"
 }

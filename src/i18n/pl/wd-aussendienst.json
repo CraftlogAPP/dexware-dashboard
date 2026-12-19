@@ -491,5 +491,12 @@
  "wd.aussendienst.ObjektListe.meineZeile": "Twoje obiekty: obsłużono {{erledigt}} z {{gesamt}}",
  "wd.aussendienst.ObjektTour.meine": "Moja trasa po obiektach: tylko obiekty, za które odpowiadasz.",
  "wd.aussendienst.ObjektListe.dortMehr#few": "👤 {{name}} +{{mehr}} na miejscu",
- "wd.aussendienst.ObjektListe.dortMehr#many": "👤 {{name}} +{{mehr}} na miejscu"
+ "wd.aussendienst.ObjektListe.dortMehr#many": "👤 {{name}} +{{mehr}} na miejscu",
+ "wd.aussendienst.ZustandWahl.titel": "Stan na miejscu",
+ "wd.aussendienst.ZustandWahl.hinweis": "Co widzisz na powierzchni — w raporcie obok pogody.",
+ "wd.aussendienst.MehrZusatz.mitteilungen": "Wszystkie powiadomienia",
+ "wd.aussendienst.MehrZusatz.mitteilungenText": "Co przyszło ostatnio",
+ "wd.aussendienst.MehrZusatz.rueckblick": "Podsumowanie miesiąca",
+ "wd.aussendienst.MehrZusatz.rueckblickText": "Zlecenia, obiekty i przejazdy z miesiąca jako obraz do udostępnienia",
+ "wd.aussendienst.MehrZusatz.kundenLinks": "Linki dla klientów"
 }

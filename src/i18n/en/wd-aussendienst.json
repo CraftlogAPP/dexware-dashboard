@@ -469,5 +469,12 @@
  "wd.aussendienst.ObjektListe.meine": "Mine ({{anzahl}})",
  "wd.aussendienst.ObjektListe.alle": "All ({{anzahl}})",
  "wd.aussendienst.ObjektListe.meineZeile": "Your properties: {{erledigt}} of {{gesamt}} done",
- "wd.aussendienst.ObjektTour.meine": "My property route: only the properties you are responsible for."
+ "wd.aussendienst.ObjektTour.meine": "My property route: only the properties you are responsible for.",
+ "wd.aussendienst.ZustandWahl.titel": "Condition on site",
+ "wd.aussendienst.ZustandWahl.hinweis": "What you see on the surface — shown in the proof next to the weather.",
+ "wd.aussendienst.MehrZusatz.mitteilungen": "All notifications",
+ "wd.aussendienst.MehrZusatz.mitteilungenText": "What came in recently",
+ "wd.aussendienst.MehrZusatz.rueckblick": "Monthly review",
+ "wd.aussendienst.MehrZusatz.rueckblickText": "A month's jobs, properties and drives as an image to share",
+ "wd.aussendienst.MehrZusatz.kundenLinks": "Client links"
 }

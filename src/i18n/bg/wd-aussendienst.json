@@ -469,5 +469,12 @@
  "wd.aussendienst.ObjektListe.meine": "Моите ({{anzahl}})",
  "wd.aussendienst.ObjektListe.alle": "Всички ({{anzahl}})",
  "wd.aussendienst.ObjektListe.meineZeile": "Вашите обекти: обслужени {{erledigt}} от {{gesamt}}",
- "wd.aussendienst.ObjektTour.meine": "Моят маршрут по обекти: само обектите, за които отговаряте."
+ "wd.aussendienst.ObjektTour.meine": "Моят маршрут по обекти: само обектите, за които отговаряте.",
+ "wd.aussendienst.ZustandWahl.titel": "Състояние на място",
+ "wd.aussendienst.ZustandWahl.hinweis": "Какво виждате на площта — стои в протокола до метеоусловията.",
+ "wd.aussendienst.MehrZusatz.mitteilungen": "Всички известия",
+ "wd.aussendienst.MehrZusatz.mitteilungenText": "Какво е пристигнало наскоро",
+ "wd.aussendienst.MehrZusatz.rueckblick": "Месечен обзор",
+ "wd.aussendienst.MehrZusatz.rueckblickText": "Обслужвания, обекти и курсове за един месец като изображение за споделяне",
+ "wd.aussendienst.MehrZusatz.kundenLinks": "Линкове за клиенти"
 }

@@ -16,6 +16,9 @@ import { PropertyDetail } from '../pages/PropertyDetail';
 import { Report } from '../pages/Report';
 import { RunDetail } from '../pages/RunDetail';
 import { Mehr } from './Mehr';
+import { Rueckblick } from '../pages/Rueckblick';
+import { KundenLinks } from '../pages/KundenLinks';
+import { MitteilungenSeite } from '../pages/Mitteilungen';
 import { FeedbackForm } from '../../components/FeedbackForm';
 import { GratisBanner } from '../GratisHinweise';
 import { useAppAuthOptional } from '../../auth/AppAuthContext';
@@ -106,6 +109,9 @@ export function Aussendienst() {
             <Route path="team" element={<TeamPage />} />
             <Route path="abo" element={<AboPage />} />
             <Route path="mehr" element={<Mehr />} />
+            <Route path="mitteilungen" element={<MitteilungenSeite />} />
+            <Route path="rueckblick" element={<Rueckblick />} />
+            <Route path="kunden-links" element={<KundenLinks />} />
             <Route path="rueckmeldung" element={<FeedbackForm />} />
             <Route path="*" element={<Navigate to={base} replace />} />
           </Routes>

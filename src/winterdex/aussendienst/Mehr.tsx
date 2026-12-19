@@ -9,6 +9,7 @@ import { useOrg } from '../../components/OrgContext';
 import { roleLabel } from '../../lib/orgApi';
 import { useEinsatz } from '../einsatz/context';
 import { getPerformerName, setPerformerName } from '../einsatz/data';
+import { MehrZusatz } from './MehrZusatz';
 import { $t } from '../../i18n/index.ts';
 import '../../i18n/de/wd-aussendienst.ts';
 
@@ -68,6 +69,7 @@ export function Mehr() {
           </span>
           <ChevronRight className="i go" aria-hidden />
         </Link>
+        <MehrZusatz base={base} chef={owner || data?.role === 'admin'} />
         <Link to={`${base}/rueckmeldung`}>
           <MessageSquare className="i" aria-hidden />
           <span>

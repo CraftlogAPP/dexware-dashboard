@@ -469,5 +469,12 @@
  "wd.aussendienst.ObjektListe.meine": "Enyéim ({{anzahl}})",
  "wd.aussendienst.ObjektListe.alle": "Mind ({{anzahl}})",
  "wd.aussendienst.ObjektListe.meineZeile": "Ingatlanjaid: {{erledigt}}/{{gesamt}} kész",
- "wd.aussendienst.ObjektTour.meine": "Saját ingatlanköröm: csak azok az ingatlanok, amelyekért felelős vagy."
+ "wd.aussendienst.ObjektTour.meine": "Saját ingatlanköröm: csak azok az ingatlanok, amelyekért felelős vagy.",
+ "wd.aussendienst.ZustandWahl.titel": "Helyszíni állapot",
+ "wd.aussendienst.ZustandWahl.hinweis": "Amit a felületen látsz – az igazolásban az időjárás mellett szerepel.",
+ "wd.aussendienst.MehrZusatz.mitteilungen": "Összes értesítés",
+ "wd.aussendienst.MehrZusatz.mitteilungenText": "Ami legutóbb érkezett",
+ "wd.aussendienst.MehrZusatz.rueckblick": "Havi visszatekintés",
+ "wd.aussendienst.MehrZusatz.rueckblickText": "Egy hónap munkái, ingatlanjai és menetei képként, megosztáshoz",
+ "wd.aussendienst.MehrZusatz.kundenLinks": "Ügyféllinkek"
 }

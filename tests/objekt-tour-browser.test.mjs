@@ -160,5 +160,21 @@ console.log('\n[4] Objektliste mit Team-Stand (wie die App)');
   check('Objekt-Tour nutzt den Team-Stand, ohne „kein Einsatz“, Meine Objekt-Tour', tour.includes('useListenStand(orgId)') && tour.includes("status !== 'ruhig'") && tour.includes('ObjektTour.meine'));
 }
 
+console.log('\n[5] Zustand vor Ort + „Mehr“ wie die App');
+{
+  const erf = lies('src/winterdex/pages/EinsatzErfassen.tsx');
+  const fel = lies('src/winterdex/aussendienst/Felder.tsx');
+  const amt = lies('src/winterdex/einsatz/amount.ts');
+  const be = lies('src/winterdex/einsatz/backend.ts');
+  check('Zustand vor Ort beim Objekt-Einsatz und bei der Fahrt', erf.includes('<ZustandWahl') && fel.includes('<ZustandWahl'));
+  check('nur gesendet, wenn gewählt', amt.includes('...(v.zustand ? { zustand: v.zustand } : {})'));
+  check('Datenbank ohne Spalte: ohne Zustand speichern (Einsatz + Fahrt)', (be.match(/'zustand' in full && missingColumn\(error\)/g) ?? []).length === 2);
+  const zw = lies('src/winterdex/aussendienst/ZustandWahl.tsx');
+  check('fünf Zustände wie die App, nochmal tippen = keine Angabe', zw.includes('ZUSTAENDE.map') && zw.includes('value === z ? null : z'));
+  const ad = lies('src/winterdex/aussendienst/Aussendienst.tsx');
+  const mz = lies('src/winterdex/aussendienst/MehrZusatz.tsx');
+  check('Mehr: Mitteilungen, Rückblick, Kunden-Links (Seiten im Außendienst)', ['mitteilungen', 'rueckblick', 'kunden-links'].every((p) => ad.includes(`<Route path="${p}"`) && mz.includes(`\${base}/${p}`)) && lies('src/winterdex/aussendienst/Mehr.tsx').includes('<MehrZusatz'));
+}
+
 console.log(`\n${fail ? 'FEHLER' : 'alles grün'}: ${ok} ok, ${fail} Fehler`);
 process.exit(fail ? 1 : 0);

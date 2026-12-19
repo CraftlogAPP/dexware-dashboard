@@ -10,7 +10,7 @@ import { fetchRoute, fetchRoutes, fetchRun, fetchRuns } from '../routes';
 import { fetchStrassen, type StrassenStand } from '../strassen';
 import { orgProFuerGrenze } from '../pro';
 import { nachTour } from '../tour';
-import type { Ausfuehrung, OperationAction, Property, WeatherSnapshot } from '../types';
+import type { Ausfuehrung, OperationAction, Property, WeatherSnapshot, Zustand } from '../types';
 import { ausfuehrungSpalte, insertMitAusfuehrung } from '../api';
 import type { Gap, LatLng, Route, Run, RunMeta, Track } from '../routes';
 import { tourNotizKurz, type TourEintrag } from '../aussendienst/tour/strassenTour';
@@ -55,6 +55,8 @@ export interface OperationRow {
   created_at: string;
   /** Hand/Gerät/Fahrzeug (optional, NACHTRAG-AUSFUEHRUNG-2026-12-03) — nur gesendet, wenn angegeben; ältere Sicherungen ohne */
   ausfuehrung?: Ausfuehrung | null;
+  /** Zustand vor Ort (optional, NACHTRAG-BEWEISKRAFT-2026-12-11) — nur gesendet, wenn angegeben */
+  zustand?: Zustand | null;
 }
 
 export interface WeatherResult {
@@ -95,6 +97,8 @@ export interface RunRow {
   created_at: string;
   /** Straßen-Tour: Straßenliste (NACHTRAG-TOUREN — der Server rechnet die Straßen-% nach und nimmt sie in den Prüfcode) */
   abschnitte?: TourEintrag[];
+  /** Zustand vor Ort (optional, NACHTRAG-BEWEISKRAFT-2026-12-11) — nur gesendet, wenn angegeben */
+  zustand?: Zustand | null;
 }
 
 export interface EinsatzBackend {
@@ -238,6 +242,11 @@ export function supabaseBackend(
         for (const k of GPS_PROOF_COLS) delete full[k];
         ({ error } = await insertMitAusfuehrung(ins, full));
       }
+      // Datenbank noch ohne „Zustand vor Ort“: ohne ihn speichern (Nachweis nie blockieren)
+      if (error && 'zustand' in full && missingColumn(error)) {
+        delete full.zustand;
+        ({ error } = await insertMitAusfuehrung(ins, full));
+      }
       if (error && error.code !== '23505') throw error; // 23505 = ID schon vorhanden (Wiederholung)
     },
 
@@ -272,6 +281,10 @@ export function supabaseBackend(
         const kurz = deutsch(() => tourNotizKurz(row.abschnitte ?? []));
         delete full.abschnitte;
         if (kurz) full.notes = [row.notes, kurz].filter(Boolean).join(' ');
+        ({ error } = await ins());
+      }
+      if (error && 'zustand' in full && missingColumn(error)) {
+        delete full.zustand;
         ({ error } = await ins());
       }
       if (error && error.code !== '23505') throw error; // 23505 = ID schon vorhanden (Wiederholung)

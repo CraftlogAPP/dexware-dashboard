@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { tourAktiv } from '../aussendienst/objektTourRechnung';
+import { ZustandWahl } from '../aussendienst/ZustandWahl';
 import { ArrowLeft, Camera, Check, CloudOff, MapPin, TriangleAlert, X } from 'lucide-react';
 import { useUnsavedGuard } from '../../components/ui';
 import { Modal } from '../../components/form';
@@ -593,6 +594,8 @@ function Erfassen({ propertyId }: { propertyId: string }) {
           onChange={(e) => set({ notes: e.target.value })}
         />
       </label>
+
+      <ZustandWahl value={form.zustand} onChange={(z) => set({ zustand: z })} />
 
       {saveError && <div className="error-box">{$t('wd.pages.EinsatzErfassen.einsatzNichtGespeichert')}{saveError}</div>}
       <button type="button" className="btn ez-save" onClick={() => void save()} disabled={saving || photoBusy > 0}>

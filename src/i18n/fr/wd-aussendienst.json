@@ -480,5 +480,12 @@
  "wd.aussendienst.ObjektListe.alle": "Tous ({{anzahl}})",
  "wd.aussendienst.ObjektListe.meineZeile": "Vos sites : {{erledigt}} faits sur {{gesamt}}",
  "wd.aussendienst.ObjektTour.meine": "Ma tournée de sites : uniquement les sites dont vous êtes responsable.",
- "wd.aussendienst.ObjektListe.dortMehr#one": "👤 {{name}} +{{mehr}} sur place"
+ "wd.aussendienst.ObjektListe.dortMehr#one": "👤 {{name}} +{{mehr}} sur place",
+ "wd.aussendienst.ZustandWahl.titel": "État sur place",
+ "wd.aussendienst.ZustandWahl.hinweis": "Ce que vous voyez sur la surface — figure dans le justificatif à côté de la météo.",
+ "wd.aussendienst.MehrZusatz.mitteilungen": "Toutes les notifications",
+ "wd.aussendienst.MehrZusatz.mitteilungenText": "Ce qui est arrivé récemment",
+ "wd.aussendienst.MehrZusatz.rueckblick": "Bilan mensuel",
+ "wd.aussendienst.MehrZusatz.rueckblickText": "Interventions, sites et trajets d’un mois en image à partager",
+ "wd.aussendienst.MehrZusatz.kundenLinks": "Liens clients"
 }

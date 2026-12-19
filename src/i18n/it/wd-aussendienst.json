@@ -469,5 +469,12 @@
  "wd.aussendienst.ObjektListe.meine": "Miei ({{anzahl}})",
  "wd.aussendienst.ObjektListe.alle": "Tutti ({{anzahl}})",
  "wd.aussendienst.ObjektListe.meineZeile": "I tuoi immobili: {{erledigt}} di {{gesamt}} fatti",
- "wd.aussendienst.ObjektTour.meine": "Il mio percorso immobili: solo gli immobili di cui sei incaricato."
+ "wd.aussendienst.ObjektTour.meine": "Il mio percorso immobili: solo gli immobili di cui sei incaricato.",
+ "wd.aussendienst.ZustandWahl.titel": "Condizioni sul posto",
+ "wd.aussendienst.ZustandWahl.hinweis": "Ciò che vedi sulla superficie — compare nel registro accanto al meteo.",
+ "wd.aussendienst.MehrZusatz.mitteilungen": "Tutte le notifiche",
+ "wd.aussendienst.MehrZusatz.mitteilungenText": "Le più recenti",
+ "wd.aussendienst.MehrZusatz.rueckblick": "Riepilogo mensile",
+ "wd.aussendienst.MehrZusatz.rueckblickText": "Interventi, immobili e giri di un mese in un’immagine da condividere",
+ "wd.aussendienst.MehrZusatz.kundenLinks": "Link cliente"
 }

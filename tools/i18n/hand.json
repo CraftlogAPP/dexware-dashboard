@@ -4500,6 +4500,119 @@
           "                </ul>\n              )}\n              <RuhigListe liste={lage.ruhigListe} base={base} />\n            </>"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/einsatz/store.ts",
+      "grund": "„Zustand vor Ort“ im Außendienst wie die App (19.12.2026, Alex: „alles wie in der Android-App“) — optional, nur gesendet, wenn gewählt",
+      "test": "tests/objekt-tour-browser.test.mjs [5]",
+      "ersetzen": [
+        [
+          "import type { Ausfuehrung, OperationAction, WeatherSnapshot } from '../types';",
+          "import type { Ausfuehrung, OperationAction, WeatherSnapshot, Zustand } from '../types';"
+        ],
+        [
+          "  ausfuehrung?: Ausfuehrung | null;\n}",
+          "  ausfuehrung?: Ausfuehrung | null;\n  /** Zustand vor Ort (optional, wie die App) — Objekt-Einsatz und Fahrt; ältere Entwürfe ohne = nicht angegeben */\n  zustand?: Zustand | null;\n}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/einsatz/amount.ts",
+      "grund": "„Zustand vor Ort“ im Außendienst wie die App (19.12.2026, Alex: „alles wie in der Android-App“) — optional, nur gesendet, wenn gewählt",
+      "test": "tests/objekt-tour-browser.test.mjs [5]",
+      "ersetzen": [
+        [
+          "    performer_name: v.performerName.trim() || null,\n  };",
+          "    performer_name: v.performerName.trim() || null,\n    // Zustand vor Ort: nur gesendet, wenn gewählt (Datenbank ohne die Spalte → backend.ts lässt ihn weg)\n    ...(v.zustand ? { zustand: v.zustand } : {}),\n  };"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/einsatz/backend.ts",
+      "grund": "„Zustand vor Ort“ im Außendienst wie die App (19.12.2026, Alex: „alles wie in der Android-App“) — optional, nur gesendet, wenn gewählt",
+      "test": "tests/objekt-tour-browser.test.mjs [5]",
+      "ersetzen": [
+        [
+          "import type { Ausfuehrung, OperationAction, Property, WeatherSnapshot } from '../types';",
+          "import type { Ausfuehrung, OperationAction, Property, WeatherSnapshot, Zustand } from '../types';"
+        ],
+        [
+          "  ausfuehrung?: Ausfuehrung | null;\n}",
+          "  ausfuehrung?: Ausfuehrung | null;\n  /** Zustand vor Ort (optional, NACHTRAG-BEWEISKRAFT-2026-12-11) — nur gesendet, wenn angegeben */\n  zustand?: Zustand | null;\n}"
+        ],
+        [
+          "  abschnitte?: TourEintrag[];\n}",
+          "  abschnitte?: TourEintrag[];\n  /** Zustand vor Ort (optional, NACHTRAG-BEWEISKRAFT-2026-12-11) — nur gesendet, wenn angegeben */\n  zustand?: Zustand | null;\n}"
+        ],
+        [
+          "        for (const k of GPS_PROOF_COLS) delete full[k];\n        ({ error } = await insertMitAusfuehrung(ins, full));\n      }\n",
+          "        for (const k of GPS_PROOF_COLS) delete full[k];\n        ({ error } = await insertMitAusfuehrung(ins, full));\n      }\n      // Datenbank noch ohne „Zustand vor Ort“: ohne ihn speichern (Nachweis nie blockieren)\n      if (error && 'zustand' in full && missingColumn(error)) {\n        delete full.zustand;\n        ({ error } = await insertMitAusfuehrung(ins, full));\n      }\n"
+        ],
+        [
+          "        if (kurz) full.notes = [row.notes, kurz].filter(Boolean).join(' ');\n        ({ error } = await ins());\n      }\n",
+          "        if (kurz) full.notes = [row.notes, kurz].filter(Boolean).join(' ');\n        ({ error } = await ins());\n      }\n      if (error && 'zustand' in full && missingColumn(error)) {\n        delete full.zustand;\n        ({ error } = await ins());\n      }\n"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/EinsatzErfassen.tsx",
+      "grund": "„Zustand vor Ort“ im Außendienst wie die App (19.12.2026, Alex: „alles wie in der Android-App“) — optional, nur gesendet, wenn gewählt",
+      "test": "tests/objekt-tour-browser.test.mjs [5]",
+      "ersetzen": [
+        [
+          "import { tourAktiv } from '../aussendienst/objektTourRechnung';",
+          "import { tourAktiv } from '../aussendienst/objektTourRechnung';\nimport { ZustandWahl } from '../aussendienst/ZustandWahl';"
+        ],
+        [
+          "\n\n      {saveError && <div className=\"error-box\">Einsatz nicht gespeichert: {saveError}</div>}",
+          "\n\n      <ZustandWahl value={form.zustand} onChange={(z) => set({ zustand: z })} />\n\n      {saveError && <div className=\"error-box\">Einsatz nicht gespeichert: {saveError}</div>}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/aussendienst/Felder.tsx",
+      "grund": "„Zustand vor Ort“ im Außendienst wie die App (19.12.2026, Alex: „alles wie in der Android-App“) — optional, nur gesendet, wenn gewählt",
+      "test": "tests/objekt-tour-browser.test.mjs [5]",
+      "ersetzen": [
+        [
+          "import type { FormValues } from '../einsatz/store';",
+          "import type { FormValues } from '../einsatz/store';\nimport { ZustandWahl } from './ZustandWahl';"
+        ],
+        [
+          "onChange={(e) => set({ notes: e.target.value })} />\n      </label>\n    </>",
+          "onChange={(e) => set({ notes: e.target.value })} />\n      </label>\n      <ZustandWahl value={form.zustand} onChange={(z) => set({ zustand: z })} />\n    </>"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/aussendienst/Mehr.tsx",
+      "grund": "„Mehr“ im Außendienst wie die App-Einstellungen (19.12.2026): Mitteilungen, Monats-Rückblick, Kunden-Links",
+      "test": "tests/objekt-tour-browser.test.mjs [5]",
+      "ersetzen": [
+        [
+          "import { getPerformerName, setPerformerName } from '../einsatz/data';",
+          "import { getPerformerName, setPerformerName } from '../einsatz/data';\nimport { MehrZusatz } from './MehrZusatz';"
+        ],
+        [
+          "        <Link to={`${base}/rueckmeldung`}>",
+          "        <MehrZusatz base={base} chef={owner || data?.role === 'admin'} />\n        <Link to={`${base}/rueckmeldung`}>"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/aussendienst/Aussendienst.tsx",
+      "grund": "„Mehr“ im Außendienst wie die App-Einstellungen (19.12.2026): Mitteilungen, Monats-Rückblick, Kunden-Links",
+      "test": "tests/objekt-tour-browser.test.mjs [5]",
+      "ersetzen": [
+        [
+          "import { Mehr } from './Mehr';",
+          "import { Mehr } from './Mehr';\nimport { Rueckblick } from '../pages/Rueckblick';\nimport { KundenLinks } from '../pages/KundenLinks';\nimport { MitteilungenSeite } from '../pages/Mitteilungen';"
+        ],
+        [
+          "            <Route path=\"mehr\" element={<Mehr />} />",
+          "            <Route path=\"mehr\" element={<Mehr />} />\n            <Route path=\"mitteilungen\" element={<MitteilungenSeite />} />\n            <Route path=\"rueckblick\" element={<Rueckblick />} />\n            <Route path=\"kunden-links\" element={<KundenLinks />} />"
+        ]
+      ]
     }
   ]
 }
