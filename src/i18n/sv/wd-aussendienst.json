@@ -459,5 +459,15 @@
  "wd.aussendienst.ObjektTour.dokumentiertAnzahl": "Dokumenterade: {{n}}",
  "wd.aussendienst.ObjektTour.ueberspringen": "Hoppa över",
  "wd.aussendienst.ObjektTour.danach": "Därefter: {{n}}",
- "wd.aussendienst.ObjektTour.offline": "Ingen anslutning just nu – utan nät är det okänt vad som redan är klart i dag. Fastighetsrutten fungerar igen så snart det finns nät."
+ "wd.aussendienst.ObjektTour.offline": "Ingen anslutning just nu – utan nät är det okänt vad som redan är klart i dag. Fastighetsrutten fungerar igen så snart det finns nät.",
+ "wd.aussendienst.ObjektListe.wiederFaellig": "Öppen igen",
+ "wd.aussendienst.ObjektListe.keinEinsatz": "Ingen insats utkallad",
+ "wd.aussendienst.ObjektListe.dort": "👤 {{name}} där",
+ "wd.aussendienst.ObjektListe.dortMehr": "👤 {{name}} +{{mehr}} där",
+ "wd.aussendienst.ObjektListe.erledigtVon": "Klar kl. {{uhr}} av {{wer}}",
+ "wd.aussendienst.ObjektListe.erledigtVonDir": "Klar kl. {{uhr}} av dig",
+ "wd.aussendienst.ObjektListe.meine": "Mina ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.alle": "Alla ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.meineZeile": "Dina fastigheter: {{erledigt}} av {{gesamt}} klara",
+ "wd.aussendienst.ObjektTour.meine": "Min fastighetsrutt: bara de fastigheter du ansvarar för."
 }

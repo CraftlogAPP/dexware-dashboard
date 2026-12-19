@@ -439,7 +439,8 @@
     "wd.streumenge.einsaetze",
     "wd.streumenge.mengeInEinsaetzen",
     "wd.streumittel.und",
-    "wd.wetterQuelle.datenquellen"
+    "wd.wetterQuelle.datenquellen",
+    "wd.aussendienst.ObjektListe.dortMehr"
   ],
   "neu": [
     {
@@ -536,6 +537,16 @@
       "datei": "src/winterdex/aussendienst/tour/routenPlan.ts",
       "grund": "Objekt-Tour im Außendienst (19.12.2026, Kundenanruf iPhone/Safari): Seite + Rechnung (Reihenfolge = Kopie mobile/src/lib/routenPlan.ts); nur über Aussendienst.tsx/Einsatz.tsx/EinsatzErfassen.tsx/Strecken.tsx erreichbar (Handänderungen)",
       "pruefung": "tests/objekt-tour-browser.test.mjs"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/objektListeLage.ts",
+      "grund": "Objektliste im Außendienst wie die App (19.12.2026): Team-Stand, Meine/Alle, Einsatz-Steuerung; nur über Einsatz.tsx erreichbar (Handänderung)",
+      "pruefung": "tests/objekt-tour-browser.test.mjs [4]"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/ObjektListeStand.tsx",
+      "grund": "Objektliste im Außendienst wie die App (19.12.2026): Team-Stand, Meine/Alle, Einsatz-Steuerung; nur über Einsatz.tsx erreichbar (Handänderung)",
+      "pruefung": "tests/objekt-tour-browser.test.mjs [4]"
     }
   ]
 }

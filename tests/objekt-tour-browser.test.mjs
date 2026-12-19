@@ -125,5 +125,40 @@ console.log('\n[3] Einbau');
   check('keine verbotenen Wörter', !verboten.test(seite) && !verboten.test(de));
 }
 
+console.log('\n[4] Objektliste mit Team-Stand (wie die App)');
+{
+  const LL = await web('src/winterdex/aussendienst/objektListeLage.ts');
+  const jetzt = new Date('2026-12-19T09:00:00+01:00');
+  const P = (id, zustaendig = null, active = true) => ({ id, name: id, address: '', active, zustaendig });
+  const obj = [P('a', ['u1']), P('b', ['u2']), P('c'), P('d', ['u1']), P('x', null, false)];
+  const stand = {
+    mitglieder: 3, fm: true, ea: [], neuschnee: true,
+    o: [
+      { id: 'a', offen: false, wieder: false, l: { s: '2026-12-19T07:42:00+01:00', n: 'Max Huber', ich: false }, d: [], ruhig: false },
+      { id: 'b', offen: true, wieder: true, l: null, d: [{ n: 'Eva Berger', seit: '2026-12-19T08:50:00+01:00' }], ruhig: false },
+      { id: 'c', offen: true, wieder: false, l: null, d: [], ruhig: true },
+      { id: 'd', offen: true, wieder: false, l: null, d: [], ruhig: false },
+    ],
+  };
+  const l = LL.listenLage(obj, stand, [], [], 'u2', false, jetzt);
+  check('Server: a erledigt von M. Huber um 07:42', l.info.get('a').status === 'erledigt' && l.info.get('a').von === 'M. Huber' && l.doneAt.has('a'));
+  check('Server: b wieder fällig, E. Berger dort', l.info.get('b').status === 'wieder' && l.info.get('b').dort.join() === 'E. Berger');
+  check('Server: c kein Einsatz angeordnet → eigene Liste, nicht gezählt', l.ruhigListe.map((p) => p.id).join() === 'c' && !l.anzeigen.some((p) => p.id === 'c'));
+  check('pausierte nie in der Liste', !l.anzeigen.some((p) => p.id === 'x') && l.alleAnzahl === 3);
+  const m = LL.listenLage(obj, stand, [], [], 'u1', true, jetzt);
+  check('Meine: nur zuständige (a, d), Zähler', m.meineDa && m.nurMeineAktiv && m.anzeigen.map((p) => p.id).join() === 'a,d' && m.meineAnzahl === 2);
+  const n = LL.listenLage(obj, stand, [], [], 'u9', true, jetzt);
+  check('ohne eigene Zuständigkeit: keine Ansicht „Meine“, alle', !n.meineDa && n.anzeigen.length === 3);
+  const w = LL.listenLage(obj, stand, [], [{ property_id: 'd', started_at: '2026-12-19T08:59:00+01:00' }], 'u1', false, jetzt);
+  check('noch wartender eigener Einsatz zählt als erledigt (von dir)', w.info.get('d').status === 'erledigt' && w.info.get('d').ich && w.doneAt.has('d'));
+  const ohne = LL.listenLage(obj, null, [{ property_id: 'a', started_at: '2026-12-19T06:00:00+01:00' }, { property_id: 'b', started_at: '2026-12-18T23:00:00+01:00' }, { property_id: 'd', started_at: '2026-12-19T06:00:00+01:00', canceled: true }], [], 'u1', false, jetzt);
+  check('ohne Server-Stand: Einsätze seit Mitternacht (nicht gestern, nicht storniert)', ohne.quelle === 'einsaetze' && [...ohne.doneAt.keys()].join() === 'a' && ohne.ruhigListe.length === 0);
+  check('Sortierrang: offen/wieder vor erledigt', LL.listenRang(l.info.get('b')) < LL.listenRang(l.info.get('a')));
+  const ein = lies('src/winterdex/pages/Einsatz.tsx');
+  check('Objektliste nutzt den Team-Stand, Meine/Alle, Einsatz-Steuerung', ein.includes('useListenStand(orgId)') && ein.includes('<ListenKopf') && ein.includes('<RuhigListe') && ein.includes('<ListenZusatz'));
+  const tour = lies('src/winterdex/aussendienst/ObjektTour.tsx');
+  check('Objekt-Tour nutzt den Team-Stand, ohne „kein Einsatz“, Meine Objekt-Tour', tour.includes('useListenStand(orgId)') && tour.includes("status !== 'ruhig'") && tour.includes('ObjektTour.meine'));
+}
+
 console.log(`\n${fail ? 'FEHLER' : 'alles grün'}: ${ok} ok, ${fail} Fehler`);
 process.exit(fail ? 1 : 0);

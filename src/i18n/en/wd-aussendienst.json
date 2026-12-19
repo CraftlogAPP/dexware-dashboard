@@ -459,5 +459,15 @@
  "wd.aussendienst.ObjektTour.dokumentiertAnzahl": "Logged: {{n}}",
  "wd.aussendienst.ObjektTour.ueberspringen": "Skip",
  "wd.aussendienst.ObjektTour.danach": "Still to come: {{n}}",
- "wd.aussendienst.ObjektTour.offline": "No connection right now – without signal it is unknown what has already been done today. The property route works again as soon as there is signal."
+ "wd.aussendienst.ObjektTour.offline": "No connection right now – without signal it is unknown what has already been done today. The property route works again as soon as there is signal.",
+ "wd.aussendienst.ObjektListe.wiederFaellig": "Due again",
+ "wd.aussendienst.ObjektListe.keinEinsatz": "No job dispatched",
+ "wd.aussendienst.ObjektListe.dort": "👤 {{name}} there",
+ "wd.aussendienst.ObjektListe.dortMehr": "👤 {{name}} +{{mehr}} there",
+ "wd.aussendienst.ObjektListe.erledigtVon": "Done at {{uhr}} by {{wer}}",
+ "wd.aussendienst.ObjektListe.erledigtVonDir": "Done at {{uhr}} by you",
+ "wd.aussendienst.ObjektListe.meine": "Mine ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.alle": "All ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.meineZeile": "Your properties: {{erledigt}} of {{gesamt}} done",
+ "wd.aussendienst.ObjektTour.meine": "My property route: only the properties you are responsible for."
 }

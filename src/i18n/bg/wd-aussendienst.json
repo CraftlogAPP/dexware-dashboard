@@ -459,5 +459,15 @@
  "wd.aussendienst.ObjektTour.dokumentiertAnzahl": "Записани: {{n}}",
  "wd.aussendienst.ObjektTour.ueberspringen": "Пропуснете",
  "wd.aussendienst.ObjektTour.danach": "След това още: {{n}}",
- "wd.aussendienst.ObjektTour.offline": "В момента няма връзка – без мрежа не се знае какво вече е направено днес. Маршрутът по обекти работи отново, щом има мрежа."
+ "wd.aussendienst.ObjektTour.offline": "В момента няма връзка – без мрежа не се знае какво вече е направено днес. Маршрутът по обекти работи отново, щом има мрежа.",
+ "wd.aussendienst.ObjektListe.wiederFaellig": "Отново предстои",
+ "wd.aussendienst.ObjektListe.keinEinsatz": "Няма разпоредено обслужване",
+ "wd.aussendienst.ObjektListe.dort": "👤 {{name}} е там",
+ "wd.aussendienst.ObjektListe.dortMehr": "👤 {{name}} +{{mehr}} са там",
+ "wd.aussendienst.ObjektListe.erledigtVon": "Обслужено в {{uhr}} от {{wer}}",
+ "wd.aussendienst.ObjektListe.erledigtVonDir": "Обслужено в {{uhr}} от вас",
+ "wd.aussendienst.ObjektListe.meine": "Моите ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.alle": "Всички ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.meineZeile": "Вашите обекти: обслужени {{erledigt}} от {{gesamt}}",
+ "wd.aussendienst.ObjektTour.meine": "Моят маршрут по обекти: само обектите, за които отговаряте."
 }

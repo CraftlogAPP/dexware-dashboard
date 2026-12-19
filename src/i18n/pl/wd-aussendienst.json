@@ -479,5 +479,17 @@
  "wd.aussendienst.ObjektTour.dokumentiertAnzahl": "Udokumentowane: {{n}}",
  "wd.aussendienst.ObjektTour.ueberspringen": "Pomiń",
  "wd.aussendienst.ObjektTour.danach": "Potem jeszcze: {{n}}",
- "wd.aussendienst.ObjektTour.offline": "Brak połączenia – bez sieci nie wiadomo, co już dziś zrobiono. Trasa po obiektach zadziała, gdy tylko wróci sieć."
+ "wd.aussendienst.ObjektTour.offline": "Brak połączenia – bez sieci nie wiadomo, co już dziś zrobiono. Trasa po obiektach zadziała, gdy tylko wróci sieć.",
+ "wd.aussendienst.ObjektListe.wiederFaellig": "Do powtórzenia",
+ "wd.aussendienst.ObjektListe.keinEinsatz": "Nie przydzielono zlecenia",
+ "wd.aussendienst.ObjektListe.dort": "👤 {{name}} na miejscu",
+ "wd.aussendienst.ObjektListe.dortMehr": "👤 {{name}} +{{mehr}} na miejscu",
+ "wd.aussendienst.ObjektListe.erledigtVon": "Obsłużono o {{uhr}} ({{wer}})",
+ "wd.aussendienst.ObjektListe.erledigtVonDir": "Obsłużono o {{uhr}} przez ciebie",
+ "wd.aussendienst.ObjektListe.meine": "Moje ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.alle": "Wszystkie ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.meineZeile": "Twoje obiekty: obsłużono {{erledigt}} z {{gesamt}}",
+ "wd.aussendienst.ObjektTour.meine": "Moja trasa po obiektach: tylko obiekty, za które odpowiadasz.",
+ "wd.aussendienst.ObjektListe.dortMehr#few": "👤 {{name}} +{{mehr}} na miejscu",
+ "wd.aussendienst.ObjektListe.dortMehr#many": "👤 {{name}} +{{mehr}} na miejscu"
 }

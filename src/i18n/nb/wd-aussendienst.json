@@ -459,5 +459,15 @@
  "wd.aussendienst.ObjektTour.dokumentiertAnzahl": "Registrert: {{n}}",
  "wd.aussendienst.ObjektTour.ueberspringen": "Hopp over",
  "wd.aussendienst.ObjektTour.danach": "Deretter: {{n}}",
- "wd.aussendienst.ObjektTour.offline": "Ingen forbindelse akkurat nå – uten nett er det ukjent hva som allerede er gjort i dag. Eiendomsruten virker igjen så snart det er nett."
+ "wd.aussendienst.ObjektTour.offline": "Ingen forbindelse akkurat nå – uten nett er det ukjent hva som allerede er gjort i dag. Eiendomsruten virker igjen så snart det er nett.",
+ "wd.aussendienst.ObjektListe.wiederFaellig": "Må gjøres igjen",
+ "wd.aussendienst.ObjektListe.keinEinsatz": "Ingen oppdrag tildelt",
+ "wd.aussendienst.ObjektListe.dort": "👤 {{name}} der",
+ "wd.aussendienst.ObjektListe.dortMehr": "👤 {{name}} +{{mehr}} der",
+ "wd.aussendienst.ObjektListe.erledigtVon": "Utført kl. {{uhr}} av {{wer}}",
+ "wd.aussendienst.ObjektListe.erledigtVonDir": "Utført kl. {{uhr}} av deg",
+ "wd.aussendienst.ObjektListe.meine": "Mine ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.alle": "Alle ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.meineZeile": "Dine eiendommer: {{erledigt}} av {{gesamt}} ferdig",
+ "wd.aussendienst.ObjektTour.meine": "Min eiendomsrute: bare eiendommene du har ansvaret for."
 }

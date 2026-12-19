@@ -469,5 +469,16 @@
  "wd.aussendienst.ObjektTour.dokumentiertAnzahl": "Înregistrate: {{n}}",
  "wd.aussendienst.ObjektTour.ueberspringen": "Săriți",
  "wd.aussendienst.ObjektTour.danach": "Apoi încă: {{n}}",
- "wd.aussendienst.ObjektTour.offline": "Momentan fără conexiune – fără rețea nu se știe ce s-a făcut deja azi. Traseul de obiective merge din nou imediat ce revine rețeaua."
+ "wd.aussendienst.ObjektTour.offline": "Momentan fără conexiune – fără rețea nu se știe ce s-a făcut deja azi. Traseul de obiective merge din nou imediat ce revine rețeaua.",
+ "wd.aussendienst.ObjektListe.wiederFaellig": "De refăcut",
+ "wd.aussendienst.ObjektListe.keinEinsatz": "Nicio intervenție alocată",
+ "wd.aussendienst.ObjektListe.dort": "👤 {{name}} acolo",
+ "wd.aussendienst.ObjektListe.dortMehr": "👤 {{name}} +{{mehr}} acolo",
+ "wd.aussendienst.ObjektListe.erledigtVon": "Finalizat la {{uhr}} de {{wer}}",
+ "wd.aussendienst.ObjektListe.erledigtVonDir": "Finalizat la {{uhr}} de dumneavoastră",
+ "wd.aussendienst.ObjektListe.meine": "Ale mele ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.alle": "Toate ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.meineZeile": "Obiectivele mele: {{erledigt}} din {{gesamt}} finalizate",
+ "wd.aussendienst.ObjektTour.meine": "Traseul meu de obiective: doar obiectivele de care răspundeți.",
+ "wd.aussendienst.ObjektListe.dortMehr#few": "👤 {{name}} +{{mehr}} acolo"
 }

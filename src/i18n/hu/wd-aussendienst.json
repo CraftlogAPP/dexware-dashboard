@@ -459,5 +459,15 @@
  "wd.aussendienst.ObjektTour.dokumentiertAnzahl": "Rögzítve: {{n}}",
  "wd.aussendienst.ObjektTour.ueberspringen": "Kihagyás",
  "wd.aussendienst.ObjektTour.danach": "Utána még: {{n}}",
- "wd.aussendienst.ObjektTour.offline": "Most nincs kapcsolat – hálózat nélkül nem tudni, mi készült el ma. Az ingatlankör újra működik, amint van hálózat."
+ "wd.aussendienst.ObjektTour.offline": "Most nincs kapcsolat – hálózat nélkül nem tudni, mi készült el ma. Az ingatlankör újra működik, amint van hálózat.",
+ "wd.aussendienst.ObjektListe.wiederFaellig": "Újra esedékes",
+ "wd.aussendienst.ObjektListe.keinEinsatz": "Nincs elrendelt munka",
+ "wd.aussendienst.ObjektListe.dort": "👤 {{name}} ott van",
+ "wd.aussendienst.ObjektListe.dortMehr": "👤 {{name}} +{{mehr}} ott van",
+ "wd.aussendienst.ObjektListe.erledigtVon": "Kész: {{uhr}} ({{wer}})",
+ "wd.aussendienst.ObjektListe.erledigtVonDir": "Kész: {{uhr}} (te)",
+ "wd.aussendienst.ObjektListe.meine": "Enyéim ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.alle": "Mind ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.meineZeile": "Ingatlanjaid: {{erledigt}}/{{gesamt}} kész",
+ "wd.aussendienst.ObjektTour.meine": "Saját ingatlanköröm: csak azok az ingatlanok, amelyekért felelős vagy."
 }

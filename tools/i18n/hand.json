@@ -4449,6 +4449,57 @@
           "      {tourAktiv(userId) ? (\n        <div className=\"ez-actions\">\n          <Link to={`${base}/objekt-tour`} className=\"btn ez-big\">\n            ▶ Weiter mit der Objekt-Tour\n          </Link>\n        </div>\n      ) : open.length > 0 ? ("
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/pages/Einsatz.tsx",
+      "grund": "Objektliste im Außendienst wie die App (19.12.2026, Alex: „alles wie in der Android-App“): Team-Stand vom Server (erledigt von wem, wieder fällig, gerade dort, kein Einsatz angeordnet), Meine/Alle, Einsatz-Steuerung oben — Bausteine aussendienst/objektListeLage.ts + ObjektListeStand.tsx",
+      "test": "tests/objekt-tour-browser.test.mjs [4]",
+      "ersetzen": [
+        [
+          "import { isToday } from '../einsatz/amount';\n",
+          ""
+        ],
+        [
+          "import { tourAktiv } from '../aussendienst/objektTourRechnung';",
+          "import { tourAktiv } from '../aussendienst/objektTourRechnung';\nimport { listenLage, listenRang } from '../aussendienst/objektListeLage';\nimport { ListenKopf, ListenVon, ListenZusatz, RuhigListe, useListenStand } from '../aussendienst/ObjektListeStand';"
+        ],
+        [
+          "  const [query, setQuery] = useState('');",
+          "  const [query, setQuery] = useState('');\n  // Team-Stand vom Server wie in der App (19.12.2026): erledigt von wem, wieder fällig, gerade dort, kein Einsatz angeordnet\n  const liste = useListenStand(orgId);\n  const [nurMeine, setNurMeine] = useState(true);"
+        ],
+        [
+          "          const active = properties.filter((p) => p.active);\n          const doneAt = new Map<string, string>();\n          for (const o of todayOps) {\n            if (!o.canceled && isToday(o.started_at)) doneAt.set(o.property_id, o.started_at);\n          }\n          for (const p of pending) {\n            // Vom Server abgelehnte Einsätze zählen nicht als „heute erledigt“ — sonst steht ein grüner Haken da, obwohl\n            // am Server nichts liegt (20.11.2026).\n            if (!p.lastError && isToday(p.row.started_at)) doneAt.set(p.row.property_id, p.row.started_at);\n          }",
+          "          // Team-Stand vom Server wie in der App (sonst Einsätze seit Mitternacht); vom Server abgelehnte Einsätze zählen nicht\n          // als „heute erledigt“ (20.11.2026), noch wartende eigene schon\n          const lage = listenLage(properties, offline ? null : liste.stand, todayOps, pending.filter((p) => !p.lastError).map((p) => p.row), userId, nurMeine);\n          const active = lage.anzeigen;\n          const doneAt = lage.doneAt;"
+        ],
+        [
+          "            .sort((a, b) => Number(doneAt.has(a.id)) - Number(doneAt.has(b.id)) || nachTour(a, b));\n          const doneCount = active.filter((p) => doneAt.has(p.id)).length;\n",
+          "            .sort((a, b) => listenRang(lage.info.get(a.id)) - listenRang(lage.info.get(b.id)) || nachTour(a, b));\n"
+        ],
+        [
+          "          if (active.length === 0) {",
+          "          if (active.length === 0 && lage.ruhigListe.length === 0) {"
+        ],
+        [
+          "              {!offline && <div className=\"ez-day\">\n                {doneCount === active.length ? (\n                  <span className=\"ez-day-done\">\n                    <Check className=\"i\" aria-hidden /> Alle Objekte erledigt\n                  </span>\n                ) : (\n                  <span>\n                    Heute <b>{doneCount}</b> von <b>{active.length}</b> erledigt\n                  </span>\n                )}\n              </div>}",
+          "              <ListenKopf\n                lage={lage}\n                objekte={properties}\n                stand={offline ? null : liste.stand}\n                laedt={liste.laedt}\n                offline={offline}\n                nurMeine={nurMeine}\n                setNurMeine={setNurMeine}\n                onStandNeu={liste.refresh}\n                onObjekteNeu={state.refresh}\n              />"
+        ],
+        [
+          "              {shown.length === 0 ? (",
+          "              {shown.length === 0 && (!!q || lage.ruhigListe.length === 0) ? ("
+        ],
+        [
+          "                            <span className=\"muted\">{p.address}</span>",
+          "                            <span className=\"muted\">{p.address}</span>\n                            <ListenVon info={lage.info.get(p.id)} />"
+        ],
+        [
+          "{draftIds.has(p.id) && <span className=\"badge amber\">Angefangen</span>}",
+          "{draftIds.has(p.id) && <span className=\"badge amber\">Angefangen</span>}\n                            <ListenZusatz info={lage.info.get(p.id)} />"
+        ],
+        [
+          "                </ul>\n              )}\n            </>",
+          "                </ul>\n              )}\n              <RuhigListe liste={lage.ruhigListe} base={base} />\n            </>"
+        ]
+      ]
     }
   ]
 }

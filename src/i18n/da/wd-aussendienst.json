@@ -459,5 +459,15 @@
  "wd.aussendienst.ObjektTour.dokumentiertAnzahl": "Registreret: {{n}}",
  "wd.aussendienst.ObjektTour.ueberspringen": "Spring over",
  "wd.aussendienst.ObjektTour.danach": "Derefter: {{n}}",
- "wd.aussendienst.ObjektTour.offline": "Ingen forbindelse lige nu – uden net er det ukendt, hvad der allerede er gjort i dag. Ejendomsruten virker igen, så snart der er net."
+ "wd.aussendienst.ObjektTour.offline": "Ingen forbindelse lige nu – uden net er det ukendt, hvad der allerede er gjort i dag. Ejendomsruten virker igen, så snart der er net.",
+ "wd.aussendienst.ObjektListe.wiederFaellig": "Skal gøres igen",
+ "wd.aussendienst.ObjektListe.keinEinsatz": "Intet udkald",
+ "wd.aussendienst.ObjektListe.dort": "👤 {{name}} der",
+ "wd.aussendienst.ObjektListe.dortMehr": "👤 {{name}} +{{mehr}} der",
+ "wd.aussendienst.ObjektListe.erledigtVon": "Udført kl. {{uhr}} af {{wer}}",
+ "wd.aussendienst.ObjektListe.erledigtVonDir": "Udført kl. {{uhr}} af dig",
+ "wd.aussendienst.ObjektListe.meine": "Mine ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.alle": "Alle ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.meineZeile": "Dine ejendomme: {{erledigt}} af {{gesamt}} udført",
+ "wd.aussendienst.ObjektTour.meine": "Min ejendomsrute: kun de ejendomme, du er ansvarlig for."
 }

@@ -459,5 +459,15 @@
  "wd.aussendienst.ObjektTour.dokumentiertAnzahl": "Registrati: {{n}}",
  "wd.aussendienst.ObjektTour.ueberspringen": "Salta",
  "wd.aussendienst.ObjektTour.danach": "Dopo ancora: {{n}}",
- "wd.aussendienst.ObjektTour.offline": "Nessuna connessione – senza rete non si sa cosa è già stato fatto oggi. Il percorso immobili riprende appena torna la rete."
+ "wd.aussendienst.ObjektTour.offline": "Nessuna connessione – senza rete non si sa cosa è già stato fatto oggi. Il percorso immobili riprende appena torna la rete.",
+ "wd.aussendienst.ObjektListe.wiederFaellig": "Di nuovo da fare",
+ "wd.aussendienst.ObjektListe.keinEinsatz": "Nessun intervento disposto",
+ "wd.aussendienst.ObjektListe.dort": "👤 {{name}} sul posto",
+ "wd.aussendienst.ObjektListe.dortMehr": "👤 {{name}} +{{mehr}} sul posto",
+ "wd.aussendienst.ObjektListe.erledigtVon": "Fatto alle {{uhr}} da {{wer}}",
+ "wd.aussendienst.ObjektListe.erledigtVonDir": "Fatto alle {{uhr}} da te",
+ "wd.aussendienst.ObjektListe.meine": "Miei ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.alle": "Tutti ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.meineZeile": "I tuoi immobili: {{erledigt}} di {{gesamt}} fatti",
+ "wd.aussendienst.ObjektTour.meine": "Il mio percorso immobili: solo gli immobili di cui sei incaricato."
 }

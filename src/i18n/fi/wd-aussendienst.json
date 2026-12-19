@@ -459,5 +459,15 @@
  "wd.aussendienst.ObjektTour.dokumentiertAnzahl": "Kirjattu: {{n}}",
  "wd.aussendienst.ObjektTour.ueberspringen": "Ohita",
  "wd.aussendienst.ObjektTour.danach": "Sen jälkeen vielä: {{n}}",
- "wd.aussendienst.ObjektTour.offline": "Ei yhteyttä juuri nyt – ilman verkkoa ei tiedetä, mitä tänään on jo tehty. Kohdereitti toimii taas, kun verkko palaa."
+ "wd.aussendienst.ObjektTour.offline": "Ei yhteyttä juuri nyt – ilman verkkoa ei tiedetä, mitä tänään on jo tehty. Kohdereitti toimii taas, kun verkko palaa.",
+ "wd.aussendienst.ObjektListe.wiederFaellig": "Taas tekemättä",
+ "wd.aussendienst.ObjektListe.keinEinsatz": "Käyntiä ei määrätty",
+ "wd.aussendienst.ObjektListe.dort": "👤 {{name}} paikalla",
+ "wd.aussendienst.ObjektListe.dortMehr": "👤 {{name}} +{{mehr}} paikalla",
+ "wd.aussendienst.ObjektListe.erledigtVon": "Tehty klo {{uhr}}, {{wer}}",
+ "wd.aussendienst.ObjektListe.erledigtVonDir": "Tehty klo {{uhr}}, sinä",
+ "wd.aussendienst.ObjektListe.meine": "Omat ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.alle": "Kaikki ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.meineZeile": "Omat kohteesi: {{erledigt}}/{{gesamt}} tehty",
+ "wd.aussendienst.ObjektTour.meine": "Oma kohdereitti: vain kohteet, joista vastaat."
 }

@@ -469,5 +469,16 @@
  "wd.aussendienst.ObjektTour.dokumentiertAnzahl": "Enregistrés : {{n}}",
  "wd.aussendienst.ObjektTour.ueberspringen": "Passer",
  "wd.aussendienst.ObjektTour.danach": "Ensuite encore : {{n}}",
- "wd.aussendienst.ObjektTour.offline": "Pas de connexion – sans réseau, on ne sait pas ce qui a déjà été fait aujourd’hui. La tournée de sites refonctionne dès que le réseau revient."
+ "wd.aussendienst.ObjektTour.offline": "Pas de connexion – sans réseau, on ne sait pas ce qui a déjà été fait aujourd’hui. La tournée de sites refonctionne dès que le réseau revient.",
+ "wd.aussendienst.ObjektListe.wiederFaellig": "À refaire",
+ "wd.aussendienst.ObjektListe.keinEinsatz": "Aucune intervention ordonnée",
+ "wd.aussendienst.ObjektListe.dort": "👤 {{name}} sur place",
+ "wd.aussendienst.ObjektListe.dortMehr": "👤 {{name}} +{{mehr}} sur place",
+ "wd.aussendienst.ObjektListe.erledigtVon": "Fait à {{uhr}} par {{wer}}",
+ "wd.aussendienst.ObjektListe.erledigtVonDir": "Fait à {{uhr}} par vous",
+ "wd.aussendienst.ObjektListe.meine": "Mes sites ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.alle": "Tous ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.meineZeile": "Vos sites : {{erledigt}} faits sur {{gesamt}}",
+ "wd.aussendienst.ObjektTour.meine": "Ma tournée de sites : uniquement les sites dont vous êtes responsable.",
+ "wd.aussendienst.ObjektListe.dortMehr#one": "👤 {{name}} +{{mehr}} sur place"
 }

@@ -131,7 +131,7 @@ console.log('\n[6] Quelltext');
   check('fetchProperties sortiert aktiv + Tour', /\.sort\(aktivNachTour\)/.test(api));
   check('propertyRow schreibt KEIN tour_pos (Upsert lässt die Reihenfolge stehen)', !/tour_pos/.test(api.slice(api.indexOf('export function propertyRow'), api.indexOf('export async function saveProperty'))));
   check('Außendienst-Objekte nach Tour', /\.sort\(nachTour\)/.test(lies('src/winterdex/einsatz/backend.ts')));
-  check('Außendienst-Liste: offen zuerst, dann Tour', /doneAt\.has\(b\.id\)\) \|\| nachTour\(a, b\)/.test(lies('src/winterdex/pages/Einsatz.tsx')));
+  check('Außendienst-Liste: offen zuerst (Team-Stand wie die App, 19.12.2026), dann Tour', /listenRang\(lage\.info\.get\(b\.id\)\) \|\| nachTour\(a, b\)/.test(lies('src/winterdex/pages/Einsatz.tsx')));
   check('Banner im Dashboard', /<GratisBanner aboUrl=/.test(lies('src/winterdex/WinterdexArea.tsx')));
   check('Banner im Außendienst', /<GratisBanner aboUrl=/.test(lies('src/winterdex/aussendienst/Aussendienst.tsx')));
   for (const f of ['src/winterdex/pages/EinsatzErfassen.tsx', 'src/winterdex/pages/Operations.tsx', 'src/winterdex/aussendienst/StreckeFahren.tsx', 'src/winterdex/aussendienst/Strecken.tsx', 'src/winterdex/pages/Einsatz.tsx']) {

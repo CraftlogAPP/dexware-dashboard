@@ -469,5 +469,16 @@
  "wd.aussendienst.ObjektTour.dokumentiertAnzahl": "Zaznamenáno: {{n}}",
  "wd.aussendienst.ObjektTour.ueberspringen": "Přeskočit",
  "wd.aussendienst.ObjektTour.danach": "Potom ještě: {{n}}",
- "wd.aussendienst.ObjektTour.offline": "Právě není připojení – bez sítě není známo, co je dnes už hotovo. Trasa objektů zase půjde, jakmile bude síť."
+ "wd.aussendienst.ObjektTour.offline": "Právě není připojení – bez sítě není známo, co je dnes už hotovo. Trasa objektů zase půjde, jakmile bude síť.",
+ "wd.aussendienst.ObjektListe.wiederFaellig": "Znovu k vyřízení",
+ "wd.aussendienst.ObjektListe.keinEinsatz": "Žádný zásah nepřidělen",
+ "wd.aussendienst.ObjektListe.dort": "👤 {{name}} tam",
+ "wd.aussendienst.ObjektListe.dortMehr": "👤 {{name}} +{{mehr}} tam",
+ "wd.aussendienst.ObjektListe.erledigtVon": "Hotovo v {{uhr}} ({{wer}})",
+ "wd.aussendienst.ObjektListe.erledigtVonDir": "Hotovo v {{uhr}} (vy)",
+ "wd.aussendienst.ObjektListe.meine": "Moje ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.alle": "Vše ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.meineZeile": "Vaše objekty: hotovo {{erledigt}} z {{gesamt}}",
+ "wd.aussendienst.ObjektTour.meine": "Moje trasa objektů: jen objekty, za které odpovídáte.",
+ "wd.aussendienst.ObjektListe.dortMehr#few": "👤 {{name}} +{{mehr}} tam"
 }

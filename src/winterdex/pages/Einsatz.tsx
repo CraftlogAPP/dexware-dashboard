@@ -8,7 +8,6 @@ import { Modal } from '../../components/form';
 import { fmtDateTime, fmtTime } from '../../lib/format';
 import { useEinsatz, usePendingSync } from '../einsatz/context';
 import { loadEinsatzData } from '../einsatz/data';
-import { isToday } from '../einsatz/amount';
 import { deletePending, emitPendingChanged, listDraftPropertyIds, type Pending } from '../einsatz/store';
 import { nextTryLabel as nextLabel } from '../../lib/retryLater';
 import { isIOS, isStandalone } from '../../lib/pwa';
@@ -16,6 +15,8 @@ import { GratisFehler } from '../GratisHinweise';
 import { aufGratisAenderung, gratisArt } from '../gratisLage';
 import { nachTour } from '../tour';
 import { tourAktiv } from '../aussendienst/objektTourRechnung';
+import { listenLage, listenRang } from '../aussendienst/objektListeLage';
+import { ListenKopf, ListenVon, ListenZusatz, RuhigListe, useListenStand } from '../aussendienst/ObjektListeStand';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/wd-pages.ts';
 
@@ -30,6 +31,9 @@ export function Einsatz() {
   const { pending, sending, sendNow } = usePendingSync();
   const [draftPropIds, setDraftPropIds] = useState<string[]>([]);
   const [query, setQuery] = useState('');
+  // Team-Stand vom Server wie in der App (19.12.2026): erledigt von wem, wieder fällig, gerade dort, kein Einsatz angeordnet
+  const liste = useListenStand(orgId);
+  const [nurMeine, setNurMeine] = useState(true);
   const [discard, setDiscard] = useState<Pending | null>(null);
   const standalone = useMemo(() => isStandalone(), []);
   const iosSafari = useMemo(() => isIOS() && !standalone, [standalone]);
@@ -163,24 +167,18 @@ export function Einsatz() {
 
       <LoadGuard state={state}>
         {({ properties, todayOps, offline }) => {
-          const active = properties.filter((p) => p.active);
-          const doneAt = new Map<string, string>();
-          for (const o of todayOps) {
-            if (!o.canceled && isToday(o.started_at)) doneAt.set(o.property_id, o.started_at);
-          }
-          for (const p of pending) {
-            // Vom Server abgelehnte Einsätze zählen nicht als „heute erledigt“ — sonst steht ein grüner Haken da, obwohl
-            // am Server nichts liegt (20.11.2026).
-            if (!p.lastError && isToday(p.row.started_at)) doneAt.set(p.row.property_id, p.row.started_at);
-          }
+          // Team-Stand vom Server wie in der App (sonst Einsätze seit Mitternacht); vom Server abgelehnte Einsätze zählen nicht
+          // als „heute erledigt“ (20.11.2026), noch wartende eigene schon
+          const lage = listenLage(properties, offline ? null : liste.stand, todayOps, pending.filter((p) => !p.lastError).map((p) => p.row), userId, nurMeine);
+          const active = lage.anzeigen;
+          const doneAt = lage.doneAt;
           const q = query.trim().toLowerCase();
           const shown = active
             .filter((p) => !q || `${p.name} ${p.address} ${p.customer_name ?? ''}`.toLowerCase().includes(q))
             // heute offene zuerst, darin in Tour-Reihenfolge (teamweit, leere zuletzt), dann Name
-            .sort((a, b) => Number(doneAt.has(a.id)) - Number(doneAt.has(b.id)) || nachTour(a, b));
-          const doneCount = active.filter((p) => doneAt.has(p.id)).length;
+            .sort((a, b) => listenRang(lage.info.get(a.id)) - listenRang(lage.info.get(b.id)) || nachTour(a, b));
 
-          if (active.length === 0) {
+          if (active.length === 0 && lage.ruhigListe.length === 0) {
             return (
               <div className="card empty">
                 {owner ? (
@@ -200,17 +198,17 @@ export function Einsatz() {
                   {$t('wd.pages.Einsatz.keineVerbindungObjektlisteVom')}
                 </div>
               )}
-              {!offline && <div className="ez-day">
-                {doneCount === active.length ? (
-                  <span className="ez-day-done">
-                    <Check className="i" aria-hidden />{$t('wd.pages.Einsatz.alleObjekteErledigt')}
-                  </span>
-                ) : (
-                  <span>
-                    {$t('wd.pages.Einsatz.heute')}<b>{doneCount}</b>{$t('wd.pages.Einsatz.von')}<b>{active.length}</b>{$t('wd.pages.Einsatz.erledigt')}
-                  </span>
-                )}
-              </div>}
+              <ListenKopf
+                lage={lage}
+                objekte={properties}
+                stand={offline ? null : liste.stand}
+                laedt={liste.laedt}
+                offline={offline}
+                nurMeine={nurMeine}
+                setNurMeine={setNurMeine}
+                onStandNeu={liste.refresh}
+                onObjekteNeu={state.refresh}
+              />
 
               {active.length > 6 && (
                 <label className="ez-search">
@@ -225,7 +223,7 @@ export function Einsatz() {
                 </label>
               )}
 
-              {shown.length === 0 ? (
+              {shown.length === 0 && (!!q || lage.ruhigListe.length === 0) ? (
                 <div className="card empty">{$t('wd.pages.Einsatz.keinObjektGefunden')}</div>
               ) : (
                 <ul className="ez-list">
@@ -237,9 +235,11 @@ export function Einsatz() {
                           <span className="ez-prop-text">
                             <b>{p.name}</b>
                             <span className="muted">{p.address}</span>
+                            <ListenVon info={lage.info.get(p.id)} />
                           </span>
                           <span className="ez-prop-side">
                             {draftIds.has(p.id) && <span className="badge amber">{$t('wd.pages.Einsatz.angefangen')}</span>}
+                            <ListenZusatz info={lage.info.get(p.id)} />
                             {at ? (
                               <span className="badge green">
                                 <Check className="i" aria-hidden /> {fmtTime(at)}
@@ -256,6 +256,7 @@ export function Einsatz() {
                   })}
                 </ul>
               )}
+              <RuhigListe liste={lage.ruhigListe} base={base} />
             </>
           );
         }}

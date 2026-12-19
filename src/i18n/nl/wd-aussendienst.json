@@ -459,5 +459,15 @@
  "wd.aussendienst.ObjektTour.dokumentiertAnzahl": "Vastgelegd: {{n}}",
  "wd.aussendienst.ObjektTour.ueberspringen": "Overslaan",
  "wd.aussendienst.ObjektTour.danach": "Daarna nog: {{n}}",
- "wd.aussendienst.ObjektTour.offline": "Nu geen verbinding – zonder netwerk is onbekend wat vandaag al gedaan is. De objectroute werkt weer zodra er netwerk is."
+ "wd.aussendienst.ObjektTour.offline": "Nu geen verbinding – zonder netwerk is onbekend wat vandaag al gedaan is. De objectroute werkt weer zodra er netwerk is.",
+ "wd.aussendienst.ObjektListe.wiederFaellig": "Opnieuw nodig",
+ "wd.aussendienst.ObjektListe.keinEinsatz": "Geen inzet ingepland",
+ "wd.aussendienst.ObjektListe.dort": "👤 {{name}} daar",
+ "wd.aussendienst.ObjektListe.dortMehr": "👤 {{name}} +{{mehr}} daar",
+ "wd.aussendienst.ObjektListe.erledigtVon": "Gedaan om {{uhr}} door {{wer}}",
+ "wd.aussendienst.ObjektListe.erledigtVonDir": "Gedaan om {{uhr}} door jou",
+ "wd.aussendienst.ObjektListe.meine": "Mijn ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.alle": "Alle ({{anzahl}})",
+ "wd.aussendienst.ObjektListe.meineZeile": "Je objecten: {{erledigt}} van {{gesamt}} gedaan",
+ "wd.aussendienst.ObjektTour.meine": "Mijn objectroute: alleen de objecten waarvoor jij verantwoordelijk bent."
 }

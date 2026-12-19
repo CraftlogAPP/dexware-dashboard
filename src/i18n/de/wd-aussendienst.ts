@@ -468,6 +468,7 @@ registrieren({
   'wd.aussendienst.ObjektTour.erklaerung': 'WinterDex führt dich von Objekt zu Objekt: Ziel ansehen, navigieren, dokumentieren – danach kommt gleich das nächste.',
   'wd.aussendienst.ObjektTour.offenAnzahl': 'Heute noch offen: {{n}}',
   'wd.aussendienst.ObjektTour.reihenfolge': 'Reihenfolge',
+  'wd.aussendienst.ObjektTour.meine': 'Meine Objekt-Tour: nur die Objekte, für die du zuständig bist.',
   'wd.aussendienst.ObjektTour.starten': '▶ Objekt-Tour starten',
   'wd.aussendienst.ObjektTour.neueRunde': '🔁 Neue Runde starten',
   'wd.aussendienst.ObjektTour.neueRundeText': 'Für eine zweite Runde am selben Tag: wieder alle Objekte, erledigt zählt ab dem Start.',
@@ -475,4 +476,14 @@ registrieren({
   'wd.aussendienst.ObjektTour.ueberspringen': 'Überspringen',
   'wd.aussendienst.ObjektTour.danach': 'Danach noch: {{n}}',
   'wd.aussendienst.ObjektTour.offline': 'Gerade keine Verbindung – ohne Netz ist unbekannt, was heute schon erledigt ist. Die Objekt-Tour geht wieder, sobald Netz da ist.',
+  // src/winterdex/aussendienst/ObjektListeStand.tsx — Objektliste wie die App (19.12.2026, Wortlaut der App)
+  'wd.aussendienst.ObjektListe.wiederFaellig': 'Wieder fällig',
+  'wd.aussendienst.ObjektListe.keinEinsatz': 'Kein Einsatz angeordnet',
+  'wd.aussendienst.ObjektListe.dort': '👤 {{name}} dort',
+  'wd.aussendienst.ObjektListe.dortMehr': '👤 {{name}} +{{mehr}} dort',
+  'wd.aussendienst.ObjektListe.erledigtVon': 'Erledigt um {{uhr}} von {{wer}}',
+  'wd.aussendienst.ObjektListe.erledigtVonDir': 'Erledigt um {{uhr}} von dir',
+  'wd.aussendienst.ObjektListe.meine': 'Meine ({{anzahl}})',
+  'wd.aussendienst.ObjektListe.alle': 'Alle ({{anzahl}})',
+  'wd.aussendienst.ObjektListe.meineZeile': 'Deine Objekte: {{erledigt}} von {{gesamt}} erledigt',
 });
