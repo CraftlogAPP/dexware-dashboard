@@ -719,5 +719,9 @@
  "wd.pages.TourEditor.abbrechen": "Annuleren",
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "Eerdere ritten en verslagen blijven ongewijzigd — ze houden de lijn van toen.",
  "wd.pages.TourEditor.gefahrenWirdDieTour": "De route wordt gereden in de app of in de buitendienst-browser onder ‘Ritten’.",
- "wd.pages.TourEditor.openstreetmap": "OpenStreetMap"
+ "wd.pages.TourEditor.openstreetmap": "OpenStreetMap",
+ "wd.pages.Einsatz.objektTourStarten": "▶ Objectroute starten",
+ "wd.pages.Einsatz.objektTourFortsetzen": "▶ Objectroute hervatten",
+ "wd.pages.Einsatz.objektTourText": "Object na object, op volgorde – met navigatie.",
+ "wd.pages.EinsatzErfassen.weiterZurObjektTour": "▶ Verder met de objectroute"
 }

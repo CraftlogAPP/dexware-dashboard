@@ -719,5 +719,9 @@
  "wd.pages.TourEditor.abbrechen": "Peruuta",
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "Aiemmat ajot ja raportit pysyvät muuttumattomina — niissä säilyy silloinen linja.",
  "wd.pages.TourEditor.gefahrenWirdDieTour": "Reitti ajetaan sovelluksessa tai kenttätyön selainnäkymässä kohdassa ”Ajot”.",
- "wd.pages.TourEditor.openstreetmap": "OpenStreetMap"
+ "wd.pages.TourEditor.openstreetmap": "OpenStreetMap",
+ "wd.pages.Einsatz.objektTourStarten": "▶ Aloita kohdereitti",
+ "wd.pages.Einsatz.objektTourFortsetzen": "▶ Jatka kohdereittiä",
+ "wd.pages.Einsatz.objektTourText": "Kohde kerrallaan – navigoinnin kanssa.",
+ "wd.pages.EinsatzErfassen.weiterZurObjektTour": "▶ Jatka kohdereittiä"
 }

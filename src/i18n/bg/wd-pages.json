@@ -719,5 +719,9 @@
  "wd.pages.TourEditor.abbrechen": "Отказ",
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "Досегашните курсове и протоколи остават непроменени – те запазват линията от тогава.",
  "wd.pages.TourEditor.gefahrenWirdDieTour": "Маршрутът се минава в приложението или в браузъра за работа на терен в „Курсове“.",
- "wd.pages.TourEditor.openstreetmap": "OpenStreetMap"
+ "wd.pages.TourEditor.openstreetmap": "OpenStreetMap",
+ "wd.pages.Einsatz.objektTourStarten": "▶ Започнете маршрута по обекти",
+ "wd.pages.Einsatz.objektTourFortsetzen": "▶ Продължете маршрута по обекти",
+ "wd.pages.Einsatz.objektTourText": "Обект след обект – с навигация.",
+ "wd.pages.EinsatzErfassen.weiterZurObjektTour": "▶ Продължете маршрута по обекти"
 }

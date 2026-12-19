@@ -4729,8 +4729,8 @@
   "t": "Per marciapiedi, strade e piste ciclabili: registra ogni giro di sgombero con mappa, orario e metri percorsi."
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteAbarbeiten": {
-  "de": " Gehwege und Objekte abarbeiten? → Reiter „Objekte“",
-  "t": " Lavorare marciapiedi e immobili? → scheda «Immobili»"
+  "de": " Gehwege und Objekte abarbeiten? → Objekt-Tour",
+  "t": " Marciapiedi e immobili da sbrigare? → Percorso immobili"
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteDer": {
   "de": "Gehwege und Objekte der Reihe nach → Reiter „Objekte“.",

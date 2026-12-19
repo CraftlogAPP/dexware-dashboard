@@ -1,0 +1,129 @@
+// Objekt-Tour im Außendienst (19.12.2026, Kundenanruf: im iPhone-Browser keine Objekt-Tour).
+//   [1] Reihenfolge-Kopie tour/routenPlan.ts = App mobile/src/lib/routenPlan.ts (bis auf die Typ-Zeile) — Fingerabdruck,
+//       und mit WINTERDEX_LIB=…/mobile/src/lib zusätzlich gegen die App-Datei
+//   [2] Rechnung objektTour.ts: Planen, Erledigt (heute / seit Rundenstart), Überspringen, Lage, Speicher, Navigation
+//   [3] Einbau: Route, Start auf der Objektliste, Hinweis unter Fahrten, „Weiter mit der Objekt-Tour“ nach dem Speichern,
+//       alle Texte im Wörterbuch (14 Sprachen)
+//   node tests/objekt-tour-browser.test.mjs
+import './i18n-quelle.mjs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { registerHooks } from 'node:module';
+import { createHash } from 'node:crypto';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+process.env.TZ = 'Europe/Vienna';
+const here = path.dirname(fileURLToPath(import.meta.url));
+registerHooks({
+  resolve(spec, ctx, next) {
+    try {
+      return next(spec, ctx);
+    } catch (e) {
+      if (/^\.\.?\//.test(spec) && !/\.[a-z]+$/i.test(spec)) return next(`${spec}.ts`, ctx);
+      throw e;
+    }
+  },
+});
+const web = (f) => import(pathToFileURL(path.join(here, '..', f)).href);
+const lies = (f) => readFileSync(path.join(here, '..', f), 'utf8').replace(/\r\n/g, '\n');
+let ok = 0;
+let fail = 0;
+const check = (name, cond, extra = '') => {
+  cond ? ok++ : fail++;
+  console.log(`${cond ? '  ok  ' : 'FEHLER'}  ${name}${cond || !extra ? '' : '  → ' + String(typeof extra === 'string' ? extra : JSON.stringify(extra)).slice(0, 400)}`);
+};
+
+console.log('\n[1] Reihenfolge = App');
+{
+  const TYP_APP = "import type { Property } from '../types';";
+  const kopie = lies('src/winterdex/aussendienst/tour/routenPlan.ts');
+  const zeile = kopie.split('\n').find((l) => l.startsWith('type Property = '));
+  check('Kopie hat statt des App-Imports nur die Typ-Zeile', !!zeile && !kopie.includes(TYP_APP));
+  const alsApp = kopie.replace(zeile, TYP_APP);
+  const sha = createHash('sha256').update(alsApp).digest('hex');
+  // Fingerabdruck = App master d41d9a9 mobile/src/lib/routenPlan.ts (LF)
+  check('Fingerabdruck wie App d41d9a9', sha === 'bfbed0b69709ec5361633370613fb2b49f00ad75cdb473d5a50d50caf18c7c66', sha);
+  const lib = process.env.WINTERDEX_LIB;
+  if (lib) {
+    const f = path.join(lib, 'routenPlan.ts');
+    check('WINTERDEX_LIB: routenPlan.ts gleich der App', existsSync(f) && readFileSync(f, 'utf8').replace(/\r\n/g, '\n') === alsApp);
+  }
+}
+
+console.log('\n[2] Rechnung');
+const T = await web('src/winterdex/aussendienst/objektTourRechnung.ts');
+{
+  const jetzt = new Date('2026-12-19T09:00:00+01:00');
+  const O = (id, name, lat, lng, tour_pos = null, active = true) => ({ id, name, lat, lng, tour_pos, active });
+  const objekte = [O('a', 'Anna', 48.0, 16.0, 3), O('b', 'Bert', 48.1, 16.0, 1), O('c', 'Cäsar', 48.05, 16.0, 2), O('d', 'Dora', null, null), O('p', 'Pause', 48.0, 16.0, null, false)];
+  check('gespeicherte Reihenfolge erkannt', T.hatGespeicherteReihenfolge(objekte) && !T.hatGespeicherteReihenfolge([O('x', 'X', 1, 1)]));
+  check('gespeichert: tour_pos, leere zuletzt, pausierte nicht', JSON.stringify(T.tourPlanen(objekte, new Set(), 'gespeichert', null)) === '["b","c","a","d"]');
+  check('auto ab Standort: nächstes zuerst, ohne Kartenpunkt hinten', JSON.stringify(T.tourPlanen(objekte, new Set(), 'auto', { lat: 47.99, lng: 16 })) === '["a","c","b","d"]');
+  check('heute Erledigtes kommt nicht in die Tour', JSON.stringify(T.tourPlanen(objekte, new Set(['c']), 'gespeichert', null)) === '["b","a","d"]');
+
+  const ein = [
+    { property_id: 'a', started_at: '2026-12-19T06:00:00+01:00' },
+    { property_id: 'b', started_at: '2026-12-18T22:00:00+01:00' }, // gestern
+    { property_id: 'c', started_at: '2026-12-19T08:30:00+01:00', canceled: true },
+    { property_id: 'd', started_at: '2026-12-19T08:45:00+01:00' },
+  ];
+  const heute = T.erledigtSeit(ein, null, jetzt);
+  check('erledigt heute: a + d (nicht gestern, nicht storniert)', [...heute.keys()].sort().join() === 'a,d');
+  const runde = T.erledigtSeit(ein, '2026-12-19T07:00:00+01:00', jetzt);
+  check('neue Runde: erst ab Rundenstart', [...runde.keys()].join() === 'd');
+
+  let t = T.tourNeu(['b', 'c', 'a', 'd'], 'gespeichert', null, jetzt);
+  let l = T.tourLage(t, objekte, new Map());
+  check('Lage am Start: Ziel 1 = b, 4 gesamt', l.offen[0] === 'b' && l.gesamt === 4 && l.erledigt.length === 0);
+  t = T.tourUeberspringen(t, 'b');
+  l = T.tourLage(t, objekte, new Map());
+  check('überspringen: b ans Ende', JSON.stringify(l.offen) === '["c","a","d","b"]');
+  l = T.tourLage(t, objekte, new Map([['c', 'x'], ['a', 'y']]));
+  check('dokumentiert (auch von Kollegen) fällt raus', JSON.stringify(l.offen) === '["d","b"]' && l.erledigt.length === 2);
+  const ohneD = objekte.map((p) => (p.id === 'd' ? { ...p, active: false } : p));
+  l = T.tourLage(t, ohneD, new Map());
+  check('pausiert/gelöscht während der Tour: zählt nicht mehr', !l.offen.includes('d') && l.gesamt === 3 && l.weg.join() === 'd');
+
+  const mem = new Map();
+  const S = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+  T.tourSpeichern('u1', t, S);
+  check('Speicher: gleiche Tour zurück, je Nutzer', JSON.stringify(T.tourLesen('u1', jetzt, S)) === JSON.stringify(t) && T.tourLesen('u2', jetzt, S) === null);
+  check('tourAktiv heute', T.tourAktiv('u1', jetzt, S));
+  check('Tour von gestern ist vorbei (und wird gelöscht)', T.tourLesen('u1', new Date('2026-12-20T07:00:00+01:00'), S) === null && mem.size === 0);
+  S.setItem('wd-objekt-tour.u1', '{kaputt');
+  check('kaputter Speicher → keine Tour, kein Absturz', T.tourLesen('u1', jetzt, S) === null);
+
+  check('Navi iPhone → Apple Karten mit Koordinaten', T.naviUrl({ lat: 48.1, lng: 16.2 }, true) === 'https://maps.apple.com/?daddr=48.1%2C16.2&dirflg=d');
+  check('Navi sonst → Google Maps, ohne Punkt über die Adresse', T.naviUrl({ lat: null, lng: null, address: 'Hauptstr. 1, Wien' }, false) === 'https://www.google.com/maps/dir/?api=1&destination=Hauptstr.%201%2C%20Wien&travelmode=driving');
+  const m = T.luftlinieM({ lat: 48, lng: 16 }, { lat: 48.01, lng: 16 });
+  check('Luftlinie ~1,1 km', m > 1100 && m < 1125, m);
+}
+
+console.log('\n[3] Einbau');
+{
+  const ad = lies('src/winterdex/aussendienst/Aussendienst.tsx');
+  check('Route objekt-tour im Außendienst', ad.includes('<Route path="objekt-tour" element={<ObjektTour />} />'));
+  const ez = lies('src/winterdex/pages/Einsatz.tsx');
+  check('Objektliste: Start-/Fortsetzen-Knopf zur Objekt-Tour', ez.includes('/objekt-tour`}') && ez.includes('▶ Objekt-Tour starten') && ez.includes('▶ Objekt-Tour fortsetzen'));
+  const st = lies('src/winterdex/aussendienst/Strecken.tsx');
+  check('Fahrten: Hinweis führt direkt zur Objekt-Tour', /<Link to=\{`\$\{base\}\/objekt-tour`\} className="fa-hinweis">/.test(st));
+  const er = lies('src/winterdex/pages/EinsatzErfassen.tsx');
+  check('nach dem Speichern: „Weiter mit der Objekt-Tour“ bei laufender Tour', er.includes('tourAktiv(userId) ?') && er.includes('▶ Weiter mit der Objekt-Tour'));
+  const seite = lies('src/winterdex/aussendienst/ObjektTour.tsx');
+  const keys = [...seite.matchAll(/\$t\('([^']+)'/g), ...['wd.pages.Einsatz.objektTourStarten', 'wd.pages.Einsatz.objektTourFortsetzen', 'wd.pages.Einsatz.objektTourText', 'wd.pages.EinsatzErfassen.weiterZurObjektTour'].map((k) => [0, k])].map((m) => m[1]);
+  const de = lies('src/i18n/de/wd-aussendienst.ts') + lies('src/i18n/de/wd-pages.ts');
+  const fehlt = keys.filter((k) => !de.includes(`'${k}'`));
+  check(`alle ${new Set(keys).size} Texte auf Deutsch da`, fehlt.length === 0, fehlt);
+  const sprachen = readdirSync(path.join(here, '../src/i18n'), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== 'de' && existsSync(path.join(here, '../src/i18n', d.name, 'wd-pages.json'))).map((d) => d.name);
+  const luecken = [];
+  for (const s of sprachen) {
+    const j = { ...JSON.parse(lies(`src/i18n/${s}/wd-aussendienst.json`)), ...JSON.parse(lies(`src/i18n/${s}/wd-pages.json`)) };
+    for (const k of new Set(keys)) if (!j[k]) luecken.push(`${s}:${k}`);
+  }
+  check(`alle Texte in ${sprachen.length} weiteren Sprachen`, sprachen.length === 13 && luecken.length === 0, luecken.slice(0, 6));
+  const verboten = /rechtssicher|gerichtsfest|lückenlos|garantiert/i;
+  check('keine verbotenen Wörter', !verboten.test(seite) && !verboten.test(de));
+}
+
+console.log(`\n${fail ? 'FEHLER' : 'alles grün'}: ${ok} ok, ${fail} Fehler`);
+process.exit(fail ? 1 : 0);

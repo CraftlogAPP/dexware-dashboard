@@ -1,7 +1,7 @@
 // Fahrten im Außendienst — aufgebaut wie der Reiter „Fahrten“ der App (mobile/src/screens/RoutesScreen.tsx seit vc70,
 // Rundgang 15.12.2026): große Kachel „Tour starten“ mit Auswahl, wegklickbare Hilfe „Was passt für dich?“, je eine farbige
 // Karte für Straßen-Tour (blau) und Freie Fahrt (orange), darunter „Meine Straßen-Touren“ mit Fortschritt und „▶ Jetzt fahren“.
-// Die Objekt-Tour (App) gibt es im Browser nicht — dafür der Hinweis auf den Reiter „Objekte“.
+// Objekt-Tour: eigene Seite ./ObjektTour.tsx (19.12.2026) — der Hinweis führt direkt dorthin.
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Building2, Car, Check, ChevronRight, CloudOff, FastForward, FileText, HelpCircle, Map as MapIcon, Play, Plus, Route as RouteIcon, X } from 'lucide-react';
@@ -396,7 +396,7 @@ export function Strecken() {
                 )}
               </div>
 
-              <Link to={base} className="fa-hinweis">
+              <Link to={`${base}/objekt-tour`} className="fa-hinweis">
                 <Building2 aria-hidden />{$t('wd.aussendienst.Strecken.gehwegeUndObjekteAbarbeiten')}
               </Link>
               {hilfeZu && (

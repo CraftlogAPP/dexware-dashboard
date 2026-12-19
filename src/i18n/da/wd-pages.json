@@ -719,5 +719,9 @@
  "wd.pages.TourEditor.abbrechen": "Annuller",
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "Hidtidige kørsler og dokumentation forbliver uændrede – de beholder linjen fra dengang.",
  "wd.pages.TourEditor.gefahrenWirdDieTour": "Ruten køres i appen eller i feltarbejdet i browseren under »Kørsler«.",
- "wd.pages.TourEditor.openstreetmap": "OpenStreetMap"
+ "wd.pages.TourEditor.openstreetmap": "OpenStreetMap",
+ "wd.pages.Einsatz.objektTourStarten": "▶ Start ejendomsruten",
+ "wd.pages.Einsatz.objektTourFortsetzen": "▶ Fortsæt ejendomsruten",
+ "wd.pages.Einsatz.objektTourText": "Ejendom efter ejendom – med navigation.",
+ "wd.pages.EinsatzErfassen.weiterZurObjektTour": "▶ Fortsæt ejendomsruten"
 }

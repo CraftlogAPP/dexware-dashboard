@@ -4843,8 +4843,8 @@
   "t": "Pro chodníky, ulice a cyklostezky: každou jízdu údržby doložte mapou, časem a projetými metry."
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteAbarbeiten": {
-  "de": " Gehwege und Objekte abarbeiten? → Reiter „Objekte“",
-  "t": " Obsloužit chodníky a objekty? → karta „Objekty“"
+  "de": " Gehwege und Objekte abarbeiten? → Objekt-Tour",
+  "t": " Procházíte chodníky a objekty? → Trasa objektů"
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteDer": {
   "de": "Gehwege und Objekte der Reihe nach → Reiter „Objekte“.",

@@ -1,0 +1,280 @@
+// Objekt-Tour im Außendienst (Browser, iPhone-Übergang) — 19.12.2026, Kundenanruf: „in Safari finde ich die Objekt-Tour
+// nicht“. Ablauf wie der Tour-Modus der App: vor dem Start Reihenfolge wählen (kürzeste Strecke ab dem Standort oder die
+// gespeicherte des Betriebs), dann je Ziel groß Name/Adresse/Luftlinie, „Navigieren“ (Apple Karten bzw. Google Maps, ein
+// Ziel), „Dokumentieren“ (normale Erfassung; danach „Weiter mit der Objekt-Tour“), „Überspringen“ (kommt am Ende noch
+// einmal dran). Erledigt = heute dokumentiert (auch von Kollegen) bzw. seit dem Start einer neuen Runde.
+// Rechnung und Speicher: ./objektTourRechnung.ts (Node-Test tests/objekt-tour-browser.test.mjs).
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Check, CloudOff, MapPin } from 'lucide-react';
+import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
+import { useEinsatz, usePendingSync } from '../einsatz/context';
+import { loadEinsatzData } from '../einsatz/data';
+import { fmtDistance } from '../routes';
+import { isIOS } from '../../lib/pwa';
+import type { Property } from '../types';
+import {
+  erledigtSeit,
+  hatGespeicherteReihenfolge,
+  luftlinieM,
+  naviUrl,
+  tourLage,
+  tourLesen,
+  tourLoeschen,
+  tourNeu,
+  tourPlanen,
+  tourSpeichern,
+  tourUeberspringen,
+  type OtReihenfolge,
+  type OtStand,
+} from './objektTourRechnung';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/wd-aussendienst.ts';
+
+type Pos = { lat: number; lng: number };
+
+/** Standort einmal holen (für die Reihenfolge) — ohne Erlaubnis/Signal nach 8 s ohne Standort weiter */
+function standortEinmal(): Promise<Pos | null> {
+  return new Promise((res) => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(
+      (p) => res({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => res(null),
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
+    );
+  });
+}
+
+/** Standort laufend (nur solange die Seite offen ist) — für „x km Luftlinie“ / „Du bist da“ */
+function useStandort(an: boolean): Pos | null {
+  const [pos, setPos] = useState<Pos | null>(null);
+  useEffect(() => {
+    if (!an || typeof navigator === 'undefined' || !navigator.geolocation) return;
+    const id = navigator.geolocation.watchPosition(
+      (p) => setPos({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => undefined,
+      { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 },
+    );
+    return () => navigator.geolocation.clearWatch(id);
+  }, [an]);
+  return pos;
+}
+
+export function ObjektTour() {
+  const { be, userId, orgId, base } = useEinsatz();
+  const navigate = useNavigate();
+  const state = useAsync(() => loadEinsatzData(be, userId, orgId), [be, userId, orgId]);
+  useLiveRefresh([state.refresh]);
+  const { pending } = usePendingSync();
+  const [stand, setStand] = useState<OtStand | null>(() => tourLesen(userId));
+  const [ende, setEnde] = useState<{ dokumentiert: number; offen: number; geschafft: boolean } | null>(null);
+  const [wahl, setWahl] = useState<OtReihenfolge | null>(null);
+  const [rechnet, setRechnet] = useState(false);
+  const ios = useMemo(() => isIOS(), []);
+  const hier = useStandort(stand !== null && ende === null);
+
+  const merken = (t: OtStand | null) => {
+    setStand(t);
+    if (t) tourSpeichern(userId, t);
+    else tourLoeschen(userId);
+  };
+
+  const zurueck = (
+    <Link to={base} className="ez-back">
+      <ArrowLeft className="i" aria-hidden />
+      {$t('wd.aussendienst.ObjektTour.objekte')}
+    </Link>
+  );
+
+  return (
+    <div className="ez">
+      {zurueck}
+      <h1>{$t('wd.aussendienst.ObjektTour.titel')}</h1>
+      <LoadGuard state={state}>
+        {({ properties, todayOps, offline }) => {
+          const objekte = properties as Property[];
+          const einsaetze = [
+            ...todayOps,
+            // noch wartend auf die Übertragung zählt auch (nicht, was der Server abgelehnt hat)
+            ...pending.filter((p) => !p.lastError).map((p) => ({ property_id: p.row.property_id, started_at: p.row.started_at })),
+          ];
+          const name = (id: string) => objekte.find((p) => p.id === id);
+
+          // ---- Ende (beendet oder geschafft)
+          if (ende) {
+            return (
+              <div className="card" style={{ textAlign: 'center', padding: 20 }}>
+                <h2 style={{ marginTop: 0 }}>{ende.geschafft ? $t('wd.aussendienst.ObjektTour.geschafft') : $t('wd.aussendienst.ObjektTour.beendet')}</h2>
+                <p>{$t('wd.aussendienst.ObjektTour.dokumentiertAnzahl', { n: ende.dokumentiert })}</p>
+                {ende.offen > 0 && <p className="muted">{$t('wd.aussendienst.ObjektTour.nochOffen', { n: ende.offen })}</p>}
+                <div className="ez-actions">
+                  <button type="button" className="btn ez-big" onClick={() => navigate(base)}>
+                    {$t('wd.aussendienst.ObjektTour.fertig')}
+                  </button>
+                </div>
+              </div>
+            );
+          }
+
+          // ---- Ohne Netz unbekannt, was erledigt ist → kein Start (eine laufende Tour geht weiter)
+          if (offline && !stand) {
+            return (
+              <div className="info-box">
+                <CloudOff className="i" aria-hidden /> {$t('wd.aussendienst.ObjektTour.offline')}
+              </div>
+            );
+          }
+
+          // ---- Vor dem Start
+          if (!stand) {
+            const heute = erledigtSeit(einsaetze, null);
+            const aktive = objekte.filter((p) => p.active);
+            const offen = aktive.filter((p) => !heute.has(p.id));
+            const gespeichertMoeglich = hatGespeicherteReihenfolge(aktive);
+            const reihenfolge: OtReihenfolge = wahl ?? (gespeichertMoeglich ? 'gespeichert' : 'auto');
+            const starten = async (neueRunde: boolean) => {
+              setRechnet(true);
+              const start = reihenfolge === 'auto' ? await standortEinmal() : null;
+              const jetzt = new Date();
+              const ids = tourPlanen(objekte, neueRunde ? new Set<string>() : heute, reihenfolge, start);
+              setRechnet(false);
+              if (ids.length > 0) merken(tourNeu(ids, reihenfolge, neueRunde ? jetzt.toISOString() : null, jetzt));
+            };
+            return (
+              <>
+                <p className="muted" style={{ marginTop: -6 }}>{$t('wd.aussendienst.ObjektTour.erklaerung')}</p>
+                {offen.length === 0 ? (
+                  <div className="card">
+                    <p style={{ marginTop: 0 }}>
+                      <Check className="i" aria-hidden /> {$t('wd.aussendienst.ObjektTour.keinOffenes')}
+                    </p>
+                    {aktive.length > 0 && (
+                      <>
+                        <p className="muted small">{$t('wd.aussendienst.ObjektTour.neueRundeText')}</p>
+                        <button type="button" className="btn ez-big" disabled={rechnet} onClick={() => void starten(true)}>
+                          {rechnet ? $t('wd.aussendienst.ObjektTour.berechnet') : $t('wd.aussendienst.ObjektTour.neueRunde')}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <div className="card">
+                    <p style={{ marginTop: 0 }}>
+                      <b>{$t('wd.aussendienst.ObjektTour.offenAnzahl', { n: offen.length })}</b>
+                    </p>
+                    <fieldset style={{ border: 0, padding: 0, margin: '0 0 14px' }}>
+                      <legend className="muted small" style={{ marginBottom: 6 }}>{$t('wd.aussendienst.ObjektTour.reihenfolge')}</legend>
+                      <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '8px 0' }}>
+                        <input type="radio" name="ot-reihenfolge" checked={reihenfolge === 'auto'} onChange={() => setWahl('auto')} />
+                        <span>{$t('wd.aussendienst.ObjektTour.auto')}</span>
+                      </label>
+                      {gespeichertMoeglich && (
+                        <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '8px 0' }}>
+                          <input type="radio" name="ot-reihenfolge" checked={reihenfolge === 'gespeichert'} onChange={() => setWahl('gespeichert')} />
+                          <span>{$t('wd.aussendienst.ObjektTour.gespeichert')}</span>
+                        </label>
+                      )}
+                    </fieldset>
+                    <button type="button" className="btn ez-big" style={{ width: '100%' }} disabled={rechnet} onClick={() => void starten(false)}>
+                      {rechnet ? $t('wd.aussendienst.ObjektTour.berechnet') : $t('wd.aussendienst.ObjektTour.starten')}
+                    </button>
+                  </div>
+                )}
+              </>
+            );
+          }
+
+          // ---- Unterwegs
+          const erledigt = erledigtSeit(einsaetze, stand.rundeAb);
+          const lage = tourLage(stand, objekte, erledigt);
+          const beenden = (geschafft: boolean) => {
+            setEnde({ dokumentiert: lage.erledigt.length, offen: lage.offen.length, geschafft });
+            merken(null);
+          };
+          if (lage.offen.length === 0) {
+            return (
+              <div className="card" style={{ textAlign: 'center', padding: 20 }}>
+                <h2 style={{ marginTop: 0 }}>{$t('wd.aussendienst.ObjektTour.geschafft')}</h2>
+                <p>{$t('wd.aussendienst.ObjektTour.dokumentiertAnzahl', { n: lage.erledigt.length })}</p>
+                <div className="ez-actions">
+                  <button type="button" className="btn ez-big" onClick={() => { merken(null); navigate(base); }}>
+                    {$t('wd.aussendienst.ObjektTour.fertig')}
+                  </button>
+                </div>
+              </div>
+            );
+          }
+          const ziel = name(lage.offen[0])!;
+          const nr = lage.erledigt.length + 1;
+          const mitPunkt = ziel.lat != null && ziel.lng != null;
+          const entfernung = mitPunkt && hier ? luftlinieM(hier, { lat: ziel.lat!, lng: ziel.lng! }) : null;
+          const rest = lage.offen.slice(1);
+          return (
+            <>
+              <p className="muted" style={{ marginTop: -6 }}>
+                <b>{$t('wd.aussendienst.ObjektTour.kopf', { nr, gesamt: lage.gesamt })}</b>
+                {' · '}
+                {$t('wd.aussendienst.ObjektTour.dokumentiertAnzahl', { n: lage.erledigt.length })}
+              </p>
+              {offline && (
+                <div className="info-box">
+                  <CloudOff className="i" aria-hidden /> {$t('wd.aussendienst.ObjektTour.offline')}
+                </div>
+              )}
+              <div className="card" style={{ padding: 18 }}>
+                <span className="muted small">{$t('wd.aussendienst.ObjektTour.naechstes')}</span>
+                <h2 style={{ margin: '4px 0 2px', fontSize: 24 }}>{ziel.name}</h2>
+                {ziel.address && <p style={{ margin: '0 0 6px' }}>{ziel.address}</p>}
+                <p className="muted small" style={{ margin: '0 0 14px' }}>
+                  <MapPin className="i" aria-hidden />{' '}
+                  {!mitPunkt
+                    ? $t('wd.aussendienst.ObjektTour.ohneKartenpunkt')
+                    : entfernung == null
+                      ? ''
+                      : entfernung < 60
+                        ? $t('wd.aussendienst.ObjektTour.duBistDa', { entfernung: fmtDistance(entfernung) })
+                        : $t('wd.aussendienst.ObjektTour.luftlinie', { entfernung: fmtDistance(entfernung) })}
+                </p>
+                <div className="ez-actions" style={{ flexDirection: 'column', gap: 10 }}>
+                  <Link to={`${base}/objekt/${ziel.id}`} className="btn ez-big" style={{ width: '100%' }}>
+                    {$t('wd.aussendienst.ObjektTour.dokumentieren')}
+                  </Link>
+                  <a href={naviUrl(ziel, ios)} target="_blank" rel="noopener noreferrer" className="btn ghost ez-big" style={{ width: '100%' }}>
+                    {$t('wd.aussendienst.ObjektTour.navigieren')}
+                  </a>
+                  {lage.offen.length > 1 && (
+                    <button type="button" className="btn ghost" style={{ width: '100%' }} onClick={() => merken(tourUeberspringen(stand, ziel.id))}>
+                      {$t('wd.aussendienst.ObjektTour.ueberspringen')}
+                    </button>
+                  )}
+                </div>
+                {lage.offen.length > 1 && <p className="muted small" style={{ marginBottom: 0 }}>{$t('wd.aussendienst.ObjektTour.ueberspringenHinweis')}</p>}
+              </div>
+
+              {rest.length > 0 && (
+                <details className="card">
+                  <summary>{$t('wd.aussendienst.ObjektTour.danach', { n: rest.length })}</summary>
+                  <ol style={{ margin: '10px 0 0', paddingLeft: 22 }}>
+                    {rest.map((id) => {
+                      const p = name(id);
+                      return p ? (
+                        <li key={id} style={{ padding: '4px 0' }}>
+                          <b>{p.name}</b>
+                          {p.address ? <span className="muted"> · {p.address}</span> : null}
+                        </li>
+                      ) : null;
+                    })}
+                  </ol>
+                </details>
+              )}
+
+              <button type="button" className="btn ghost" style={{ width: '100%', marginTop: 8 }} onClick={() => beenden(false)}>
+                {$t('wd.aussendienst.ObjektTour.beenden')}
+              </button>
+            </>
+          );
+        }}
+      </LoadGuard>
+    </div>
+  );
+}

@@ -15,6 +15,7 @@ import { isIOS, isStandalone } from '../../lib/pwa';
 import { GratisFehler } from '../GratisHinweise';
 import { aufGratisAenderung, gratisArt } from '../gratisLage';
 import { nachTour } from '../tour';
+import { tourAktiv } from '../aussendienst/objektTourRechnung';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/wd-pages.ts';
 
@@ -77,6 +78,14 @@ export function Einsatz() {
       <p className="muted" style={{ marginTop: -6 }}>
         {$t('wd.pages.Einsatz.objektAntippenUhrzeitStandort')}
       </p>
+
+      {/* Objekt-Tour (19.12.2026, Kundenanruf iPhone/Safari): der Reihe nach von Objekt zu Objekt — wie „Tour starten“ in der App */}
+      <div className="card" style={{ marginBottom: 14 }}>
+        <Link to={`${base}/objekt-tour`} className="btn ez-big" style={{ width: '100%' }}>
+          {tourAktiv(userId) ? $t('wd.pages.Einsatz.objektTourFortsetzen') : $t('wd.pages.Einsatz.objektTourStarten')}
+        </Link>
+        <p className="muted small" style={{ margin: '8px 0 0' }}>{$t('wd.pages.Einsatz.objektTourText')}</p>
+      </div>
 
       {/* iPhone in Safari: einmal auffällig empfehlen, den Außendienst auf den Home-Bildschirm zu legen (Feldtest 24.11.) */}
       {iosSafari && !homeHintGone && (

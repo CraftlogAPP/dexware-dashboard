@@ -4853,8 +4853,8 @@
   "t": "Pentru trotuare, străzi și piste de biciclete: dovediți fiecare cursă de deszăpezire cu hartă, oră și metri parcurși."
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteAbarbeiten": {
-  "de": " Gehwege und Objekte abarbeiten? → Reiter „Objekte“",
-  "t": " Lucrați trotuare și obiective? → fila „Obiective”"
+  "de": " Gehwege und Objekte abarbeiten? → Objekt-Tour",
+  "t": " Lucrați trotuare și obiective? → Traseu de obiective"
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteDer": {
   "de": "Gehwege und Objekte der Reihe nach → Reiter „Objekte“.",

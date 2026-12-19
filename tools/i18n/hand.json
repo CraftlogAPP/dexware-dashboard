@@ -4389,6 +4389,66 @@
           "                {landNameWeb(l)}\n              </button>\n            ))}\n            {weitere.length > 0 && !zeigeWeitere && (\n              <button type=\"button\" className=\"ez-chip\" onClick={() => setWeitereOffen(true)}>\n                Anderes Land …\n              </button>\n            )}\n          </div>\n"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/aussendienst/Aussendienst.tsx",
+      "grund": "Objekt-Tour im Außendienst (19.12.2026, Kundenanruf: im iPhone-Browser keine Objekt-Tour): Seite ./aussendienst/ObjektTour.tsx, Start auf der Objektliste, Hinweis unter Fahrten führt dorthin, nach dem Speichern „Weiter mit der Objekt-Tour“",
+      "test": "tests/objekt-tour-browser.test.mjs",
+      "ersetzen": [
+        [
+          "import { StreckeDetail } from './StreckeDetail';",
+          "import { StreckeDetail } from './StreckeDetail';\nimport { ObjektTour } from './ObjektTour';"
+        ],
+        [
+          "            <Route path=\"objekt/:id\" element={<EinsatzErfassen />} />",
+          "            <Route path=\"objekt/:id\" element={<EinsatzErfassen />} />\n            <Route path=\"objekt-tour\" element={<ObjektTour />} />"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/Einsatz.tsx",
+      "grund": "Objekt-Tour im Außendienst (19.12.2026, Kundenanruf: im iPhone-Browser keine Objekt-Tour): Seite ./aussendienst/ObjektTour.tsx, Start auf der Objektliste, Hinweis unter Fahrten führt dorthin, nach dem Speichern „Weiter mit der Objekt-Tour“",
+      "test": "tests/objekt-tour-browser.test.mjs",
+      "ersetzen": [
+        [
+          "import { nachTour } from '../tour';",
+          "import { nachTour } from '../tour';\nimport { tourAktiv } from '../aussendienst/objektTourRechnung';"
+        ],
+        [
+          "        Objekt antippen — Uhrzeit, Standort und Fotos werden direkt vor Ort festgehalten.\n      </p>",
+          "        Objekt antippen — Uhrzeit, Standort und Fotos werden direkt vor Ort festgehalten.\n      </p>\n\n      {/* Objekt-Tour (19.12.2026, Kundenanruf iPhone/Safari): der Reihe nach von Objekt zu Objekt — wie „Tour starten“ in der App */}\n      <div className=\"card\" style={{ marginBottom: 14 }}>\n        <Link to={`${base}/objekt-tour`} className=\"btn ez-big\" style={{ width: '100%' }}>\n          {tourAktiv(userId) ? '▶ Objekt-Tour fortsetzen' : '▶ Objekt-Tour starten'}\n        </Link>\n        <p className=\"muted small\" style={{ margin: '8px 0 0' }}>Der Reihe nach von Objekt zu Objekt – mit Navigation.</p>\n      </div>"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/aussendienst/Strecken.tsx",
+      "grund": "Objekt-Tour im Außendienst (19.12.2026, Kundenanruf: im iPhone-Browser keine Objekt-Tour): Seite ./aussendienst/ObjektTour.tsx, Start auf der Objektliste, Hinweis unter Fahrten führt dorthin, nach dem Speichern „Weiter mit der Objekt-Tour“",
+      "test": "tests/objekt-tour-browser.test.mjs",
+      "ersetzen": [
+        [
+          "              <Link to={base} className=\"fa-hinweis\">\n                <Building2 aria-hidden /> Gehwege und Objekte abarbeiten? → Reiter „Objekte“",
+          "              <Link to={`${base}/objekt-tour`} className=\"fa-hinweis\">\n                <Building2 aria-hidden /> Gehwege und Objekte abarbeiten? → Objekt-Tour"
+        ],
+        [
+          "// Die Objekt-Tour (App) gibt es im Browser nicht — dafür der Hinweis auf den Reiter „Objekte“.",
+          "// Objekt-Tour: eigene Seite ./ObjektTour.tsx (19.12.2026) — der Hinweis führt direkt dorthin."
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/pages/EinsatzErfassen.tsx",
+      "grund": "Objekt-Tour im Außendienst (19.12.2026, Kundenanruf: im iPhone-Browser keine Objekt-Tour): Seite ./aussendienst/ObjektTour.tsx, Start auf der Objektliste, Hinweis unter Fahrten führt dorthin, nach dem Speichern „Weiter mit der Objekt-Tour“",
+      "test": "tests/objekt-tour-browser.test.mjs",
+      "ersetzen": [
+        [
+          "import { Link, useParams } from 'react-router-dom';",
+          "import { Link, useParams } from 'react-router-dom';\nimport { tourAktiv } from '../aussendienst/objektTourRechnung';"
+        ],
+        [
+          "      {open.length > 0 ? (",
+          "      {tourAktiv(userId) ? (\n        <div className=\"ez-actions\">\n          <Link to={`${base}/objekt-tour`} className=\"btn ez-big\">\n            ▶ Weiter mit der Objekt-Tour\n          </Link>\n        </div>\n      ) : open.length > 0 ? ("
+        ]
+      ]
     }
   ]
 }

@@ -521,6 +521,21 @@
       "datei": "src/winterdex/AboWetterAusland.tsx",
       "grund": "Wetter im Ausland (18.12.2026): Satz auf der Abo-Seite „Karte immer, Mitteilungen aufs Handy mit Pro“ für WinterDex-Betriebe außerhalb von DE/AT/CH, erst nach der Freigabe des Servers (wetterFaehig mitteilungenImAusland); nur über eine Handänderung (AboPage.tsx) erreichbar, in DE/AT/CH und ohne Land nie",
       "pruefung": "tests/wetter-faehig.test.mjs [Abo-Ausland]"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/ObjektTour.tsx",
+      "grund": "Objekt-Tour im Außendienst (19.12.2026, Kundenanruf iPhone/Safari): Seite + Rechnung (Reihenfolge = Kopie mobile/src/lib/routenPlan.ts); nur über Aussendienst.tsx/Einsatz.tsx/EinsatzErfassen.tsx/Strecken.tsx erreichbar (Handänderungen)",
+      "pruefung": "tests/objekt-tour-browser.test.mjs"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/objektTourRechnung.ts",
+      "grund": "Objekt-Tour im Außendienst (19.12.2026, Kundenanruf iPhone/Safari): Seite + Rechnung (Reihenfolge = Kopie mobile/src/lib/routenPlan.ts); nur über Aussendienst.tsx/Einsatz.tsx/EinsatzErfassen.tsx/Strecken.tsx erreichbar (Handänderungen)",
+      "pruefung": "tests/objekt-tour-browser.test.mjs"
+    },
+    {
+      "datei": "src/winterdex/aussendienst/tour/routenPlan.ts",
+      "grund": "Objekt-Tour im Außendienst (19.12.2026, Kundenanruf iPhone/Safari): Seite + Rechnung (Reihenfolge = Kopie mobile/src/lib/routenPlan.ts); nur über Aussendienst.tsx/Einsatz.tsx/EinsatzErfassen.tsx/Strecken.tsx erreichbar (Handänderungen)",
+      "pruefung": "tests/objekt-tour-browser.test.mjs"
     }
   ]
 }

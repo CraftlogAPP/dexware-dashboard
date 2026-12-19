@@ -4928,8 +4928,8 @@
   "t": "Dla chodników, ulic i ścieżek rowerowych: dokumentuj każdy przejazd odśnieżający z mapą, godziną i przejechanymi metrami."
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteAbarbeiten": {
-  "de": " Gehwege und Objekte abarbeiten? → Reiter „Objekte“",
-  "t": " Obsłużyć chodniki i obiekty? → karta „Obiekty”"
+  "de": " Gehwege und Objekte abarbeiten? → Objekt-Tour",
+  "t": " Chodniki i obiekty po kolei? → Trasa po obiektach"
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteDer": {
   "de": "Gehwege und Objekte der Reihe nach → Reiter „Objekte“.",

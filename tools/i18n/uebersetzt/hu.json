@@ -4738,8 +4738,8 @@
   "t": "Járdákhoz, utcákhoz és kerékpárutakhoz: minden hóeltakarítási menetet igazolj térképpel, időponttal és megtett méterekkel."
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteAbarbeiten": {
-  "de": " Gehwege und Objekte abarbeiten? → Reiter „Objekte“",
-  "t": " Járdákat és ingatlanokat dolgoznál le? → „Ingatlanok” fül"
+  "de": " Gehwege und Objekte abarbeiten? → Objekt-Tour",
+  "t": " Járdákat és ingatlanokat járnál végig? → Ingatlankör"
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteDer": {
   "de": "Gehwege und Objekte der Reihe nach → Reiter „Objekte“.",

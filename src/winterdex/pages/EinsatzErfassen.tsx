@@ -3,6 +3,7 @@
 // Einmal gespeichert, nie mehr änderbar (nur Storno mit Vermerk durch den Inhaber).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { tourAktiv } from '../aussendienst/objektTourRechnung';
 import { ArrowLeft, Camera, Check, CloudOff, MapPin, TriangleAlert, X } from 'lucide-react';
 import { useUnsavedGuard } from '../../components/ui';
 import { Modal } from '../../components/form';
@@ -764,7 +765,13 @@ function Done({
         <p>{hadGps ? $t('wd.pages.EinsatzErfassen.gpsZeitstempelDokumentiert') : $t('wd.pages.EinsatzErfassen.zeitstempelDokumentiert')}</p>
       )}
 
-      {open.length > 0 ? (
+      {tourAktiv(userId) ? (
+        <div className="ez-actions">
+          <Link to={`${base}/objekt-tour`} className="btn ez-big">
+            {$t('wd.pages.EinsatzErfassen.weiterZurObjektTour')}
+          </Link>
+        </div>
+      ) : open.length > 0 ? (
         <div className="card ez-next">
           <span className="muted small">
             {$t('wd.pages.EinsatzErfassen.naechstesOffenesObjekt')}{open.length > 1 ? $t('wd.pages.EinsatzErfassen.heuteNochOffen', { length: open.length, '#': open.length }) : ''}

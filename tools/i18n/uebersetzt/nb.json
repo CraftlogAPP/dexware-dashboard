@@ -4725,8 +4725,8 @@
   "t": "For fortau, veier og sykkelveier: dokumenter hver brøytetur med kart, klokkeslett og kjørte meter."
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteAbarbeiten": {
-  "de": " Gehwege und Objekte abarbeiten? → Reiter „Objekte“",
-  "t": " Gå gjennom fortau og eiendommer? → fanen «Eiendommer»"
+  "de": " Gehwege und Objekte abarbeiten? → Objekt-Tour",
+  "t": " Skal du ta fortau og eiendommer? → Eiendomsrute"
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteDer": {
   "de": "Gehwege und Objekte der Reihe nach → Reiter „Objekte“.",

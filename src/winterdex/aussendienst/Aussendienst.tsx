@@ -37,6 +37,7 @@ import { EinsatzErfassen } from '../pages/EinsatzErfassen';
 import { Strecken } from './Strecken';
 import { StreckeFahren } from './StreckeFahren';
 import { StreckeDetail } from './StreckeDetail';
+import { ObjektTour } from './ObjektTour';
 import { $t } from '../../i18n/index.ts';
 import '../../i18n/de/wd-aussendienst.ts';
 
@@ -90,6 +91,7 @@ export function Aussendienst() {
           <Routes>
             <Route index element={<Einsatz />} />
             <Route path="objekt/:id" element={<EinsatzErfassen />} />
+            <Route path="objekt-tour" element={<ObjektTour />} />
             <Route path="strecken" element={<Strecken />} />
             <Route path="strecken/frei" element={<StreckeFahren />} />
             <Route path="strecken/fahrten/:id" element={<RunDetail />} />

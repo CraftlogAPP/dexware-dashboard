@@ -719,5 +719,9 @@
  "wd.pages.TourEditor.abbrechen": "Cancel",
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "Existing drives and proofs stay unchanged — they keep the line as it was then.",
  "wd.pages.TourEditor.gefahrenWirdDieTour": "The route is driven in the app or in the field service browser under “Drives”.",
- "wd.pages.TourEditor.openstreetmap": "OpenStreetMap"
+ "wd.pages.TourEditor.openstreetmap": "OpenStreetMap",
+ "wd.pages.Einsatz.objektTourStarten": "▶ Start property route",
+ "wd.pages.Einsatz.objektTourFortsetzen": "▶ Continue property route",
+ "wd.pages.Einsatz.objektTourText": "One property after another – with navigation.",
+ "wd.pages.EinsatzErfassen.weiterZurObjektTour": "▶ Continue property route"
 }

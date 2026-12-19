@@ -4847,8 +4847,8 @@
   "t": "Pour les trottoirs, rues et pistes cyclables : justifier chaque passage de déneigement avec carte, heure et mètres parcourus."
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteAbarbeiten": {
-  "de": " Gehwege und Objekte abarbeiten? → Reiter „Objekte“",
-  "t": " Traiter les trottoirs et les sites ? → onglet « Sites »"
+  "de": " Gehwege und Objekte abarbeiten? → Objekt-Tour",
+  "t": " Trottoirs et sites à traiter ? → Tournée de sites"
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteDer": {
   "de": "Gehwege und Objekte der Reihe nach → Reiter „Objekte“.",

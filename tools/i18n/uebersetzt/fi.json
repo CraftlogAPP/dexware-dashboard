@@ -4738,8 +4738,8 @@
   "t": "Jalkakäytäville, kaduille ja pyöräteille: dokumentoi jokainen aurausajo kartan, kellonajan ja ajettujen metrien kanssa."
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteAbarbeiten": {
-  "de": " Gehwege und Objekte abarbeiten? → Reiter „Objekte“",
-  "t": " Jalkakäytävät ja kohteet hoidettavana? → välilehti ”Kohteet”"
+  "de": " Gehwege und Objekte abarbeiten? → Objekt-Tour",
+  "t": " Jalkakäytävät ja kohteet läpi? → Kohdereitti"
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteDer": {
   "de": "Gehwege und Objekte der Reihe nach → Reiter „Objekte“.",

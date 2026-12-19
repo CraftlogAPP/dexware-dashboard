@@ -4727,8 +4727,8 @@
   "t": "För trottoarer, gator och cykelvägar: dokumentera varje röjningskörning med karta, klockslag och körda meter."
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteAbarbeiten": {
-  "de": " Gehwege und Objekte abarbeiten? → Reiter „Objekte“",
-  "t": " Beta av trottoarer och fastigheter? → fliken ”Fastigheter”"
+  "de": " Gehwege und Objekte abarbeiten? → Objekt-Tour",
+  "t": " Beta av gångbanor och fastigheter? → Fastighetsrutt"
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteDer": {
   "de": "Gehwege und Objekte der Reihe nach → Reiter „Objekte“.",

@@ -4730,8 +4730,8 @@
   "t": "За тротоари, улици и велоалеи: документирайте всеки курс за почистване с карта, час и изминати метри."
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteAbarbeiten": {
-  "de": " Gehwege und Objekte abarbeiten? → Reiter „Objekte“",
-  "t": " Обслужване на тротоари и обекти? → раздел „Обекти“"
+  "de": " Gehwege und Objekte abarbeiten? → Objekt-Tour",
+  "t": " Обслужване на тротоари и обекти? → Маршрут по обекти"
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteDer": {
   "de": "Gehwege und Objekte der Reihe nach → Reiter „Objekte“.",

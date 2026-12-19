@@ -4724,8 +4724,8 @@
   "t": "Voor trottoirs, straten en fietspaden: elke ruimrit aantonen met kaart, tijdstip en gereden meters."
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteAbarbeiten": {
-  "de": " Gehwege und Objekte abarbeiten? → Reiter „Objekte“",
-  "t": " Trottoirs en objecten afwerken? → tabblad ‘Objecten’"
+  "de": " Gehwege und Objekte abarbeiten? → Objekt-Tour",
+  "t": " Trottoirs en objecten afwerken? → Objectroute"
  },
  "wd.aussendienst.Strecken.gehwegeUndObjekteDer": {
   "de": "Gehwege und Objekte der Reihe nach → Reiter „Objekte“.",
