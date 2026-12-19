@@ -1774,5 +1774,10 @@
  "wd.zeitenNeutral.importObjects.pflichtzeitenSamstag": "Servicetider lördag",
  "wd.zeitenNeutral.importObjects.pflichtzeitenSonnFeiertag": "Servicetider sön-/helgdag",
  "wd.zeitenNeutral.importObjects.pflichtzeitenSa": "Servicetider lör",
- "wd.zeitenNeutral.importObjects.pflichtzeitenSoFeiertag": "Servicetider sön/helgdag"
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSoFeiertag": "Servicetider sön/helgdag",
+ "wd.WiederholIntervall.titel": "Aktuellt igen efter röjning/sandning",
+ "wd.WiederholIntervall.aus": "av",
+ "wd.WiederholIntervall.nachStd": "efter {{n}} tim",
+ "wd.WiederholIntervall.erklaerung": "Vid snö eller halka: efter varje röjning eller sandning är objektet aktuellt igen efter denna tid – tills någon registrerar ”{{kontrolle}}”. Under en beordrad insats gäller det alltid. Vid midnatt börjar dagen om som vanligt.",
+ "wd.WiederholIntervall.gespeichert": "Sparat."
 }

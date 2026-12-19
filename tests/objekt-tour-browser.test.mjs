@@ -176,5 +176,19 @@ console.log('\n[5] Zustand vor Ort + „Mehr“ wie die App');
   check('Mehr: Mitteilungen, Rückblick, Kunden-Links (Seiten im Außendienst)', ['mitteilungen', 'rueckblick', 'kunden-links'].every((p) => ad.includes(`<Route path="${p}"`) && mz.includes(`\${base}/${p}`)) && lies('src/winterdex/aussendienst/Mehr.tsx').includes('<MehrZusatz'));
 }
 
+console.log('\n[6] Wieder fällig nach Räumen/Streuen (Einstellung)');
+{
+  const wi = lies('src/winterdex/WiederholIntervall.tsx');
+  const es = lies('src/winterdex/EinsatzSteuerung.tsx');
+  check('Schalter in der Einsatz-Steuerung (Dashboard + Außendienst)', es.includes('<WiederholIntervall client={client} orgId={orgId} onNeu={onStandNeu} />'));
+  check('Stufen 1–24 Std., aus = 0, über set_wiederhol_std', wi.includes('[1, 2, 3, 4, 6, 8, 12, 24]') && wi.includes("'set_wiederhol_std'") && wi.includes('<option value={0}>'));
+  check('ohne Nachtrag (Spalte fehlt): kein Schalter', wi.includes("st.data === 'fehlt') return null"));
+  for (const l of ['en', 'fr', 'it', 'nl', 'pl', 'cs', 'hu', 'ro', 'bg', 'fi', 'sv', 'nb', 'da']) {
+    const j = JSON.parse(lies(`src/i18n/${l}/wd.json`));
+    if (!['titel', 'aus', 'nachStd', 'erklaerung', 'gespeichert'].every((k) => j['wd.WiederholIntervall.' + k]) || !j['wd.WiederholIntervall.erklaerung'].includes('{{kontrolle}}') || !j['wd.WiederholIntervall.nachStd'].includes('{{n}}')) check(`Texte ${l}`, false);
+  }
+  check('Texte in 13 Sprachen mit {{n}} und {{kontrolle}}', true);
+}
+
 console.log(`\n${fail ? 'FEHLER' : 'alles grün'}: ${ok} ok, ${fail} Fehler`);
 process.exit(fail ? 1 : 0);

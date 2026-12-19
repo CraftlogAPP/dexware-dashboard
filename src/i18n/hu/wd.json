@@ -1774,5 +1774,10 @@
  "wd.zeitenNeutral.importObjects.pflichtzeitenSamstag": "Szolgáltatási idő szombaton",
  "wd.zeitenNeutral.importObjects.pflichtzeitenSonnFeiertag": "Szolgáltatási idő vasárnap/ünnepnap",
  "wd.zeitenNeutral.importObjects.pflichtzeitenSa": "Szolgáltatási idő Szo",
- "wd.zeitenNeutral.importObjects.pflichtzeitenSoFeiertag": "Szolgáltatási idő V/ünnepnap"
+ "wd.zeitenNeutral.importObjects.pflichtzeitenSoFeiertag": "Szolgáltatási idő V/ünnepnap",
+ "wd.WiederholIntervall.titel": "Újra esedékes takarítás/szórás után",
+ "wd.WiederholIntervall.aus": "kikapcsolva",
+ "wd.WiederholIntervall.nachStd": "{{n}} óra után",
+ "wd.WiederholIntervall.erklaerung": "Hó vagy síkosság esetén: minden takarítás vagy szórás után az objektum ennyi idő múlva újra esedékes – amíg valaki be nem írja: „{{kontrolle}}”. Elrendelt bevetés alatt mindig érvényes. Éjfélkor a nap a szokásos módon újraindul.",
+ "wd.WiederholIntervall.gespeichert": "Mentve."
 }

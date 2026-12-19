@@ -1841,4 +1841,10 @@ registrieren({
   'wd.zeitenNeutral.importObjects.pflichtzeitenSonnFeiertag': 'Räumzeiten Sonn-/Feiertag',
   'wd.zeitenNeutral.importObjects.pflichtzeitenSa': 'Räumzeiten Sa',
   'wd.zeitenNeutral.importObjects.pflichtzeitenSoFeiertag': 'Räumzeiten So/Feiertag',
+  // src/winterdex/WiederholIntervall.tsx — wieder fällig nach Räumen/Streuen (19.12.2026)
+  'wd.WiederholIntervall.titel': 'Wieder fällig nach Räumen/Streuen',
+  'wd.WiederholIntervall.aus': 'aus',
+  'wd.WiederholIntervall.nachStd': 'nach {{n}} Std.',
+  'wd.WiederholIntervall.erklaerung': 'Bei Schnee oder Glätte: Nach jedem Räumen oder Streuen wird das Objekt nach dieser Zeit wieder fällig – bis jemand „{{kontrolle}}“ einträgt. Während einer Einsatz-Anordnung gilt es immer. Um Mitternacht beginnt der Tag wie gewohnt neu.',
+  'wd.WiederholIntervall.gespeichert': 'Gespeichert.',
 });

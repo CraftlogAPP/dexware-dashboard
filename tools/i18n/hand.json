@@ -4613,6 +4613,21 @@
           "            <Route path=\"mehr\" element={<Mehr />} />\n            <Route path=\"mitteilungen\" element={<MitteilungenSeite />} />\n            <Route path=\"rueckblick\" element={<Rueckblick />} />\n            <Route path=\"kunden-links\" element={<KundenLinks />} />"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/EinsatzSteuerung.tsx",
+      "grund": "„Wieder fällig nach Räumen/Streuen“ (Alex 19.12.2026, Intervall bei Glätte/Schnee) neben „nur auf Anweisung“ — Baustein WiederholIntervall.tsx",
+      "test": "tests/objekt-tour-browser.test.mjs [6]",
+      "ersetzen": [
+        [
+          "import { kurzName, type Rolle, type TeamStand } from './morgenDaten';",
+          "import { kurzName, type Rolle, type TeamStand } from './morgenDaten';\nimport { WiederholIntervall } from './WiederholIntervall';"
+        ],
+        [
+          "              Nur auf Anweisung freigeben\n            </label>\n          </details>",
+          "              Nur auf Anweisung freigeben\n            </label>\n            <WiederholIntervall client={client} orgId={orgId} onNeu={onStandNeu} />\n          </details>"
+        ]
+      ]
     }
   ]
 }

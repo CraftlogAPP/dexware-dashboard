@@ -47,6 +47,7 @@ import {
   type Wecken,
 } from './einsatzDaten';
 import { kurzName, type Rolle, type TeamStand } from './morgenDaten';
+import { WiederholIntervall } from './WiederholIntervall';
 import { $t, $tj } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
@@ -250,6 +251,7 @@ export function EinsatzSteuerung({
               />
               {$t('wd.EinsatzSteuerung.nurAufAnweisungFreigeben')}
             </label>
+            <WiederholIntervall client={client} orgId={orgId} onNeu={onStandNeu} />
           </details>
         </>
       )}

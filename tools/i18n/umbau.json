@@ -557,6 +557,11 @@
       "datei": "src/winterdex/aussendienst/MehrZusatz.tsx",
       "grund": "„Mehr“ im Außendienst wie die App-Einstellungen (19.12.2026); nur über Mehr.tsx erreichbar (Handänderung)",
       "pruefung": "tests/objekt-tour-browser.test.mjs [5]"
+    },
+    {
+      "datei": "src/winterdex/WiederholIntervall.tsx",
+      "grund": "„Wieder fällig nach Räumen/Streuen“ (19.12.2026); nur über EinsatzSteuerung.tsx erreichbar (Handänderung)",
+      "pruefung": "tests/objekt-tour-browser.test.mjs [6]"
     }
   ]
 }
