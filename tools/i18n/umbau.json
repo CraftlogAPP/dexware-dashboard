@@ -562,6 +562,11 @@
       "datei": "src/winterdex/WiederholIntervall.tsx",
       "grund": "„Wieder fällig nach Räumen/Streuen“ (19.12.2026); nur über EinsatzSteuerung.tsx erreichbar (Handänderung)",
       "pruefung": "tests/objekt-tour-browser.test.mjs [6]"
+    },
+    {
+      "datei": "src/winterdex/AnordnenSprung.tsx",
+      "grund": "Knopf „Einsatz anordnen“ neben „Heute kein Einsatz nötig“ (19.12.2026); nur über KeinEinsatzKnopf.tsx erreichbar (Handänderung)",
+      "pruefung": "tests/objekt-tour-browser.test.mjs [7]"
     }
   ]
 }

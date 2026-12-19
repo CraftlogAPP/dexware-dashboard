@@ -47,6 +47,7 @@ import {
   type Wecken,
 } from './einsatzDaten';
 import { kurzName, type Rolle, type TeamStand } from './morgenDaten';
+import { ANORDNEN_ID } from './AnordnenSprung';
 import { WiederholIntervall } from './WiederholIntervall';
 import { $t, $tj } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
@@ -99,7 +100,8 @@ export function EinsatzSteuerung({
   const nachtragFehlt = lage.data === 'fehlt' || (team.data && !team.data.ok && team.data.fehler === 'fehlt');
   if (nachtragFehlt) return null;
   const fm = freigabe.data ?? stand?.fm ?? false;
-  const zeigeChef = chef && freigabe.data !== null && !!mitglieder && (mitglieder.length >= 2 || fm || anweisungen.length > 0);
+  // Inhaber/Verwalter sehen die Steuerung immer — auch allein im Betrieb (Alex 19.12.2026: „Einsatz anordnen“ fehlte)
+  const zeigeChef = chef && freigabe.data !== null && !!mitglieder;
   if (!zeigeChef && !anweisungen.length) return null;
 
   const melde = (text: string, fehler = false) => setMeldung({ text, fehler });
@@ -332,6 +334,7 @@ function Anordnen({
 
   return (
     <details
+      id={ANORDNEN_ID}
       className="wd-einsatz-teil"
       open={offen}
       onToggle={(e) => {

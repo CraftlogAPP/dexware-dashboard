@@ -4628,6 +4628,40 @@
           "              Nur auf Anweisung freigeben\n            </label>\n            <WiederholIntervall client={client} orgId={orgId} onNeu={onStandNeu} />\n          </details>"
         ]
       ]
+    },
+    {
+      "datei": "src/winterdex/EinsatzSteuerung.tsx",
+      "grund": "„Einsatz anordnen“ immer für Inhaber/Verwalter (auch allein im Betrieb) und als Knopf neben „Heute kein Einsatz nötig“ (Alex 19.12.2026)",
+      "test": "tests/objekt-tour-browser.test.mjs [7]",
+      "ersetzen": [
+        [
+          "import { kurzName, type Rolle, type TeamStand } from './morgenDaten';",
+          "import { kurzName, type Rolle, type TeamStand } from './morgenDaten';\nimport { ANORDNEN_ID } from './AnordnenSprung';"
+        ],
+        [
+          "  const zeigeChef = chef && freigabe.data !== null && !!mitglieder && (mitglieder.length >= 2 || fm || anweisungen.length > 0);",
+          "  // Inhaber/Verwalter sehen die Steuerung immer — auch allein im Betrieb (Alex 19.12.2026: „Einsatz anordnen“ fehlte)\n  const zeigeChef = chef && freigabe.data !== null && !!mitglieder;"
+        ],
+        [
+          "    <details\n      className=\"wd-einsatz-teil\"\n      open={offen}",
+          "    <details\n      id={ANORDNEN_ID}\n      className=\"wd-einsatz-teil\"\n      open={offen}"
+        ]
+      ]
+    },
+    {
+      "datei": "src/winterdex/KeinEinsatzKnopf.tsx",
+      "grund": "„Einsatz anordnen“ immer für Inhaber/Verwalter (auch allein im Betrieb) und als Knopf neben „Heute kein Einsatz nötig“ (Alex 19.12.2026)",
+      "test": "tests/objekt-tour-browser.test.mjs [7]",
+      "ersetzen": [
+        [
+          "import type { Rolle } from './morgenDaten';",
+          "import type { Rolle } from './morgenDaten';\nimport { AnordnenSprung } from './AnordnenSprung';"
+        ],
+        [
+          "          Heute kein Einsatz nötig\n        </button>\n      </div>",
+          "          Heute kein Einsatz nötig\n        </button>\n        {!einObjekt && <AnordnenSprung />}\n      </div>"
+        ]
+      ]
     }
   ]
 }

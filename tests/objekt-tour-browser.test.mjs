@@ -190,5 +190,16 @@ console.log('\n[6] Wieder fällig nach Räumen/Streuen (Einstellung)');
   check('Texte in 13 Sprachen mit {{n}} und {{kontrolle}}', true);
 }
 
+console.log('\n[7] „Einsatz anordnen“ in der Übersicht (auch allein im Betrieb)');
+{
+  const es = lies('src/winterdex/EinsatzSteuerung.tsx');
+  const ke = lies('src/winterdex/KeinEinsatzKnopf.tsx');
+  const sp = lies('src/winterdex/AnordnenSprung.tsx');
+  check('Steuerung für Inhaber/Verwalter immer (nicht erst ab 2 Personen)', es.includes('const zeigeChef = chef && freigabe.data !== null && !!mitglieder;'));
+  check('Formular hat die Sprung-Kennung', es.includes('id={ANORDNEN_ID}'));
+  check('Knopf neben „Heute kein Einsatz nötig“ (nur Übersicht)', ke.includes('{!einObjekt && <AnordnenSprung />}'));
+  check('Knopf öffnet das Formular und scrollt hin, nur wenn es da ist', sp.includes('d.open = true') && sp.includes('scrollIntoView') && sp.includes('if (!da) return null'));
+}
+
 console.log(`\n${fail ? 'FEHLER' : 'alles grün'}: ${ok} ok, ${fail} Fehler`);
 process.exit(fail ? 1 : 0);

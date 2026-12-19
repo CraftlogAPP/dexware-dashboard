@@ -11,6 +11,7 @@ import { useAppAuthOptional } from '../auth/AppAuthContext';
 import { useAsync } from '../components/ui';
 import { festgehaltenText, festhaltenFehlerText, heuteZeile, keinEinsatzFesthalten, ladeKeinEinsatz, tagesBeginn } from './keinEinsatz';
 import type { Rolle } from './morgenDaten';
+import { AnordnenSprung } from './AnordnenSprung';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
@@ -64,6 +65,7 @@ export function KeinEinsatzKarte({
           <ClipboardCheck className="i" aria-hidden />
           {$t('wd.KeinEinsatzKnopf.heuteKeinEinsatzNoetig')}
         </button>
+        {!einObjekt && <AnordnenSprung />}
       </div>
       {meldung ? (
         <p className={meldung.fehler ? 'wd-kein-fehler' : 'wd-kein-ok'} role="status">

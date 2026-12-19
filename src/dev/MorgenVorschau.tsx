@@ -14,6 +14,7 @@ import { HN_PROBE_FROST } from '../winterdex/wetterDemo';
 import { MorgenKopfKarte } from '../winterdex/MorgenKopf';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { EinsatzSteuerung } from '../winterdex/EinsatzSteuerung';
+import { KeinEinsatzKarte } from '../winterdex/KeinEinsatzKnopf';
 import { kontrolliertZeile, kopfLage, tagesBilanz, teamZeile, type TeamStand } from '../winterdex/morgenDaten';
 import { RueckblickHinweisKarte } from '../winterdex/RueckblickHinweis';
 import { NeuWeckerHinweisKarte } from '../winterdex/NeuWeckerHinweis';
@@ -197,6 +198,8 @@ export function MorgenVorschau({ params }: { params: URLSearchParams }) {
           onObjekteNeu={() => {}}
         />
       )}
+      {/* „Heute kein Einsatz nötig“ mit dem Knopf „Einsatz anordnen“ daneben (19.12.2026) — nur ohne laufende Anweisung */}
+      {einsatz && einsatz !== '1' && rolle !== 'worker' && <KeinEinsatzKarte zeile={null} meldung={null} laeuft={false} onFesthalten={async () => true} />}
       {params.get('neu') === '1' && <NeuWeckerHinweisKarte team="/vorschau?app=winterdex&seite=wetter&teil=team" onZu={() => {}} />}
       {params.get('rb') === '1' && <RueckblickHinweisKarte r={rb} wir={rolle === 'worker'} ziel="/vorschau?app=winterdex&seite=rueckblick" weg={() => {}} />}
       {params.get('karte') === '1' && d && (
