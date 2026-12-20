@@ -121,7 +121,7 @@ export function aboAnzeige(
               : appProServer && org.aussenPaket
                 ? $t('rahmen.lib.aboAnzeige.istFuerDeinKonto', { name: app.name, w: org.aussenPaket === 'team' ? $t('rahmen.lib.aboAnzeige.team') : $t('rahmen.lib.aboAnzeige.pro'), w2: info.appProBackendExpires ? $t('rahmen.lib.aboAnzeige.bis', { fmtAboDatum: fmtAboDatum(info.appProBackendExpires) }) : '' })
                 : appProServer
-                  ? $t('rahmen.lib.aboAnzeige.proIstFuerDein', { name: app.name, w: appProServer === 'gutschein' ? $t('rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen') : $t('rahmen.lib.aboAnzeige.ueberDieDexwareApp'), w2: info.appProBackendExpires ? $t('rahmen.lib.aboAnzeige.bis', { fmtAboDatum: fmtAboDatum(info.appProBackendExpires) }) : '' })
+                  ? $t('rahmen.lib.aboAnzeige.proIstFuerDein', { name: app.name, w: appProServer === 'gutschein' ? $t('rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen') : appProServer === 'weihnachten' ? $t('rahmen.lib.aboAnzeige.mitDeinemWeihnachtsgeschenk') : $t('rahmen.lib.aboAnzeige.ueberDieDexwareApp'), w2: info.appProBackendExpires ? $t('rahmen.lib.aboAnzeige.bis', { fmtAboDatum: fmtAboDatum(info.appProBackendExpires) }) : '' })
                   : $t('rahmen.lib.aboAnzeige.deinProAboFuer', { name: app.name })
         : !inSuite(app)
           ? org.kasseAn

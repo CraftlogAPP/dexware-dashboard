@@ -66,7 +66,7 @@ export interface AboInfo {
    * Seit 28.11.2026 (WinterDex/ObjektDex): Ganzjahres-Paket ('paket', in einer der beiden Apps gekauft) bzw. Kombi-Preis
    * ('kombi', in beiden Apps für Jahreskunden der jeweils anderen) — beides entscheidet der Server (paket_lage).
    */
-  appProBackend: 'sammelapp' | 'gutschein' | 'paket' | 'kombi' | null;
+  appProBackend: 'sammelapp' | 'gutschein' | 'weihnachten' | 'paket' | 'kombi' | null;
   appProBackendExpires: string | null;
   /** Ein Suite-Abo besteht, gilt aber NICHT für diese App (nach dem Stichtag abgeschlossen, kein Bestand) */
   suiteNichtHier: boolean;
@@ -182,6 +182,9 @@ export interface SuiteStatusAntwort {
   /** Eingelöster Dankeschön-Code für diese App — nur mit &app */
   bonus?: unknown;
   gutschein?: unknown;
+  /** Eingelöstes Weihnachtsgeschenk 2026 (1 Woche Pro) für diese App — nur mit &app (seit 20.12.2026). Geht vor app_pro: Für Apps,
+   *  die nur app_pro lesen, meldet der Server die Gratiswoche auch dort. */
+  weihnachten?: unknown;
   /** Kennung steht in der Stichtags-Liste suite_bestand (Suite-Umstellung 26.11.2026) */
   bestand?: unknown;
   /** Ganzjahres-Paket WinterDex + ObjektDex läuft: 'pro' | 'team' | null — nur mit &app=winterdex|objektdex (28.11.2026) */
@@ -197,7 +200,7 @@ export interface SuiteStand {
   aktiv: boolean;
   ablauf: string | null;
   /** Pro dieser App aus der Sammel-App, per Dankeschön-Code, Ganzjahres-Paket oder Kombi-Preis (nur mit &app bekannt) */
-  appPro: 'sammelapp' | 'gutschein' | 'paket' | 'kombi' | null;
+  appPro: 'sammelapp' | 'gutschein' | 'weihnachten' | 'paket' | 'kombi' | null;
   appProAblauf: string | null;
   /** Ein Suite-Abo besteht, gilt aber nicht für diese App */
   nichtHier: boolean;
@@ -222,7 +225,9 @@ export function suiteStand(r: SuiteStatusAntwort | null | undefined, mitApp: boo
       ? 'paket'
       : r.kombi === true
         ? 'kombi'
-        : r.app_pro === true
+        : r.weihnachten === true
+          ? 'weihnachten'
+          : r.app_pro === true
           ? 'sammelapp'
           : r.bonus === true || r.gutschein === true
             ? 'gutschein'

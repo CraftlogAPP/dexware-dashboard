@@ -511,6 +511,7 @@
  "rahmen.lib.aboAnzeige.istFuerDeinKonto": "{{name}} {{w}}: odblokowano dla twojego konta – przez Pakiet Tereny zewnętrzne{{w2}}.",
  "rahmen.lib.aboAnzeige.proIstFuerDein": "{{name}} Pro: odblokowano dla twojego konta – {{w}}{{w2}}.",
  "rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen": "zrealizowanym kodem prezentowym",
+ "rahmen.lib.aboAnzeige.mitDeinemWeihnachtsgeschenk": "dzięki prezentowi świątecznemu",
  "rahmen.lib.aboAnzeige.ueberDieDexwareApp": "przez aplikację Dexware",
  "rahmen.lib.aboAnzeige.deinProAboFuer": "Twoja subskrypcja Pro dla {{name}} jest aktywna.",
  "rahmen.lib.aboAnzeige.duNutztImFree": "Korzystasz z {{name}} w planie Free. Pro wykupisz tutaj w przeglądarce lub w aplikacji {{name2}} (Android). {{name3}} nie należy do pakietu kontrolnego (Dexware Suite) – {{name4}} ma własną subskrypcję.",

@@ -511,6 +511,7 @@
  "rahmen.lib.aboAnzeige.istFuerDeinKonto": "{{name}} {{w}} è attivo per il tuo account – tramite il Pacchetto Aree esterne{{w2}}.",
  "rahmen.lib.aboAnzeige.proIstFuerDein": "{{name}} Pro è attivo per il tuo account – {{w}}{{w2}}.",
  "rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen": "con un codice omaggio utilizzato",
+ "rahmen.lib.aboAnzeige.mitDeinemWeihnachtsgeschenk": "con il tuo regalo di Natale",
  "rahmen.lib.aboAnzeige.ueberDieDexwareApp": "tramite l’app Dexware",
  "rahmen.lib.aboAnzeige.deinProAboFuer": "Il tuo abbonamento Pro per {{name}} è attivo.",
  "rahmen.lib.aboAnzeige.duNutztImFree": "Usi {{name}} con il piano Free. Pro lo sottoscrivi qui nel browser o nell’app {{name2}} (Android). {{name3}} non fa parte del Pacchetto Controlli (Dexware Suite) – {{name4}} ha un abbonamento proprio.",

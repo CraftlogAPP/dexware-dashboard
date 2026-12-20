@@ -511,6 +511,7 @@
  "rahmen.lib.aboAnzeige.istFuerDeinKonto": "{{name}} {{w}} is activated for your account — via the outdoor facilities bundle{{w2}}.",
  "rahmen.lib.aboAnzeige.proIstFuerDein": "{{name}} Pro is activated for your account — {{w}}{{w2}}.",
  "rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen": "with a redeemed thank-you code",
+ "rahmen.lib.aboAnzeige.mitDeinemWeihnachtsgeschenk": "with your Christmas gift",
  "rahmen.lib.aboAnzeige.ueberDieDexwareApp": "via the Dexware app",
  "rahmen.lib.aboAnzeige.deinProAboFuer": "Your Pro subscription for {{name}} is active.",
  "rahmen.lib.aboAnzeige.duNutztImFree": "You’re using {{name}} on the Free plan. You can subscribe to Pro here in the browser or in the {{name2}} app (Android). {{name3}} is not part of the inspection bundle (Dexware Suite) – {{name4}} has its own subscription.",

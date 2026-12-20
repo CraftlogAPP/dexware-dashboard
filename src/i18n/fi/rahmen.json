@@ -511,6 +511,7 @@
  "rahmen.lib.aboAnzeige.istFuerDeinKonto": "{{name}} {{w}} on avattu tilillesi — ulkoaluepaketin kautta{{w2}}.",
  "rahmen.lib.aboAnzeige.proIstFuerDein": "{{name}} Pro on avattu tilillesi — {{w}}{{w2}}.",
  "rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen": "lunastetulla kiitoslahjakoodilla",
+ "rahmen.lib.aboAnzeige.mitDeinemWeihnachtsgeschenk": "joululahjasi ansiosta",
  "rahmen.lib.aboAnzeige.ueberDieDexwareApp": "Dexware-sovelluksen kautta",
  "rahmen.lib.aboAnzeige.deinProAboFuer": "{{name}}-sovelluksen Pro-tilauksesi on käytössä.",
  "rahmen.lib.aboAnzeige.duNutztImFree": "Käytät {{name}}-sovellusta Free-tasolla. Pro tilataan täällä selaimessa tai {{name2}}-sovelluksessa (Android). {{name3}} ei kuulu tarkastuspakettiin (Dexware Suite) – {{name4}}-sovelluksella on oma tilauksensa.",

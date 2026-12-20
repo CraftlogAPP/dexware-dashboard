@@ -511,6 +511,7 @@
  "rahmen.lib.aboAnzeige.istFuerDeinKonto": "{{name}} {{w}} is geactiveerd voor je account — via het buitenterreinpakket{{w2}}.",
  "rahmen.lib.aboAnzeige.proIstFuerDein": "{{name}} Pro is geactiveerd voor je account — {{w}}{{w2}}.",
  "rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen": "met een ingewisselde bedankjecode",
+ "rahmen.lib.aboAnzeige.mitDeinemWeihnachtsgeschenk": "met je kerstcadeau",
  "rahmen.lib.aboAnzeige.ueberDieDexwareApp": "via de Dexware-app",
  "rahmen.lib.aboAnzeige.deinProAboFuer": "Je Pro-abonnement voor {{name}} is actief.",
  "rahmen.lib.aboAnzeige.duNutztImFree": "Je gebruikt {{name}} in het Free-pakket. Pro sluit je hier in de browser of in de {{name2}}-app (Android) af. {{name3}} hoort niet bij het keuringspakket (Dexware Suite) – {{name4}} heeft een eigen abonnement.",

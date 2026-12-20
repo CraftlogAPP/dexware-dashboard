@@ -511,6 +511,7 @@
  "rahmen.lib.aboAnzeige.istFuerDeinKonto": "{{name}} {{w}} este activat pentru contul dumneavoastră – prin Pachetul Spații exterioare{{w2}}.",
  "rahmen.lib.aboAnzeige.proIstFuerDein": "{{name}} Pro este activat pentru contul dumneavoastră – {{w}}{{w2}}.",
  "rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen": "cu un cod cadou de mulțumire valorificat",
+ "rahmen.lib.aboAnzeige.mitDeinemWeihnachtsgeschenk": "cu cadoul tău de Crăciun",
  "rahmen.lib.aboAnzeige.ueberDieDexwareApp": "prin aplicația Dexware",
  "rahmen.lib.aboAnzeige.deinProAboFuer": "Abonamentul dumneavoastră Pro pentru {{name}} este activ.",
  "rahmen.lib.aboAnzeige.duNutztImFree": "Folosiți {{name}} cu planul Free. Pro îl încheiați aici, în browser, sau în aplicația {{name2}} (Android). {{name3}} nu face parte din Pachetul Inspecții (Dexware Suite) – {{name4}} are un abonament propriu.",

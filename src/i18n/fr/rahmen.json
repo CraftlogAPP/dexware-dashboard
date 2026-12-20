@@ -511,6 +511,7 @@
  "rahmen.lib.aboAnzeige.istFuerDeinKonto": "{{name}} {{w}} est débloqué pour votre compte — via le forfait Espaces extérieurs{{w2}}.",
  "rahmen.lib.aboAnzeige.proIstFuerDein": "{{name}} Pro est débloqué pour votre compte — {{w}}{{w2}}.",
  "rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen": "avec un code cadeau utilisé",
+ "rahmen.lib.aboAnzeige.mitDeinemWeihnachtsgeschenk": "grâce à ton cadeau de Noël",
  "rahmen.lib.aboAnzeige.ueberDieDexwareApp": "via l’application Dexware",
  "rahmen.lib.aboAnzeige.deinProAboFuer": "Votre abonnement Pro pour {{name}} est actif.",
  "rahmen.lib.aboAnzeige.duNutztImFree": "Vous utilisez {{name}} avec la formule Free. Vous pouvez souscrire Pro ici dans le navigateur ou dans l’application {{name2}} (Android). {{name3}} ne fait pas partie du forfait Contrôles (Dexware Suite) – {{name4}} a son propre abonnement.",

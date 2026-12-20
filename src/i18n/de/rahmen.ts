@@ -540,6 +540,7 @@ registrieren({
   'rahmen.lib.aboAnzeige.istFuerDeinKonto': '{{name}} {{w}} ist für dein Konto freigeschaltet — über das Außenanlagen-Paket{{w2}}.',
   'rahmen.lib.aboAnzeige.proIstFuerDein': '{{name}} Pro ist für dein Konto freigeschaltet — {{w}}{{w2}}.',
   'rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen': 'mit einem eingelösten Dankeschön-Code',
+  'rahmen.lib.aboAnzeige.mitDeinemWeihnachtsgeschenk': 'mit deinem Weihnachtsgeschenk',
   'rahmen.lib.aboAnzeige.ueberDieDexwareApp': 'über die Dexware-App',
   'rahmen.lib.aboAnzeige.deinProAboFuer': 'Dein Pro-Abo für {{name}} ist aktiv.',
   'rahmen.lib.aboAnzeige.duNutztImFree': 'Du nutzt {{name}} im Free-Tarif. Pro schließt du hier im Browser oder in der {{name2}}-App (Android) ab. {{name3}} gehört nicht zum Prüf-Paket (Dexware Suite) – {{name4}} hat ein eigenes Abo.',

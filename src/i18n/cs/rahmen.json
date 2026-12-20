@@ -511,6 +511,7 @@
  "rahmen.lib.aboAnzeige.istFuerDeinKonto": "{{name}} {{w}}: odemčeno pro váš účet – přes balíček Venkovní areály{{w2}}.",
  "rahmen.lib.aboAnzeige.proIstFuerDein": "{{name}} Pro: odemčeno pro váš účet – {{w}}{{w2}}.",
  "rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen": "uplatněným kódem dárku na poděkování",
+ "rahmen.lib.aboAnzeige.mitDeinemWeihnachtsgeschenk": "tvým vánočním dárkem",
  "rahmen.lib.aboAnzeige.ueberDieDexwareApp": "přes aplikaci Dexware",
  "rahmen.lib.aboAnzeige.deinProAboFuer": "Vaše předplatné Pro pro {{name}} je aktivní.",
  "rahmen.lib.aboAnzeige.duNutztImFree": "{{name}} používáte v tarifu Free. Pro si sjednáte zde v prohlížeči nebo v aplikaci {{name2}} (Android). {{name3}} nepatří do kontrolního balíčku (Dexware Suite) – {{name4}} má vlastní předplatné.",

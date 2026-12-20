@@ -511,6 +511,7 @@
  "rahmen.lib.aboAnzeige.istFuerDeinKonto": "{{name}} {{w}} er låst opp for kontoen din – via uteområdepakken{{w2}}.",
  "rahmen.lib.aboAnzeige.proIstFuerDein": "{{name}} Pro er låst opp for kontoen din – {{w}}{{w2}}.",
  "rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen": "med en innløst takkekode",
+ "rahmen.lib.aboAnzeige.mitDeinemWeihnachtsgeschenk": "med julegaven din",
  "rahmen.lib.aboAnzeige.ueberDieDexwareApp": "via Dexware-appen",
  "rahmen.lib.aboAnzeige.deinProAboFuer": "Pro-abonnementet ditt for {{name}} er aktivt.",
  "rahmen.lib.aboAnzeige.duNutztImFree": "Du bruker {{name}} med Free-planen. Pro tegner du her i nettleseren eller i {{name2}}-appen (Android). {{name3}} er ikke en del av kontrollpakken (Dexware Suite) – {{name4}} har et eget abonnement.",

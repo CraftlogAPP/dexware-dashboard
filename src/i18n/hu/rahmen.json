@@ -511,6 +511,7 @@
  "rahmen.lib.aboAnzeige.istFuerDeinKonto": "{{name}} {{w}} aktiválva a fiókodon – a Kültéri csomag révén{{w2}}.",
  "rahmen.lib.aboAnzeige.proIstFuerDein": "{{name}} Pro aktiválva a fiókodon – {{w}}{{w2}}.",
  "rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen": "beváltott köszönőajándék-kóddal",
+ "rahmen.lib.aboAnzeige.mitDeinemWeihnachtsgeschenk": "a karácsonyi ajándékoddal",
  "rahmen.lib.aboAnzeige.ueberDieDexwareApp": "a Dexware-appon keresztül",
  "rahmen.lib.aboAnzeige.deinProAboFuer": "{{name}}: a Pro-előfizetésed aktív.",
  "rahmen.lib.aboAnzeige.duNutztImFree": "A Free csomagot használod ({{name}}). A Pro-ra itt, a böngészőben vagy a mobilos {{name2}}-appban (Android) fizethetsz elő. {{name3}} nem része az Ellenőrző csomagnak (Dexware Suite) – {{name4}} saját előfizetéssel rendelkezik.",

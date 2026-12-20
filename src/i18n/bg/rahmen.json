@@ -511,6 +511,7 @@
  "rahmen.lib.aboAnzeige.istFuerDeinKonto": "{{name}} {{w}} е активиран за вашия профил – чрез пакета за външни площи{{w2}}.",
  "rahmen.lib.aboAnzeige.proIstFuerDein": "{{name}} Pro е активиран за вашия профил – {{w}}{{w2}}.",
  "rahmen.lib.aboAnzeige.mitEinemEingeloestenDankeschoen": "с активиран код за подарък",
+ "rahmen.lib.aboAnzeige.mitDeinemWeihnachtsgeschenk": "с твоя коледен подарък",
  "rahmen.lib.aboAnzeige.ueberDieDexwareApp": "чрез приложението Dexware",
  "rahmen.lib.aboAnzeige.deinProAboFuer": "Абонаментът ви Pro за {{name}} е активен.",
  "rahmen.lib.aboAnzeige.duNutztImFree": "Използвате {{name}} с плана Free. Pro сключвате тук в браузъра или в приложението {{name2}} (Android). {{name3}} не е част от пакета за проверки (Dexware Suite) – {{name4}} има собствен абонамент.",
