@@ -588,13 +588,14 @@ console.log('\n[Quellen] Wetter im Ausland: Quellen als Liste vom Server, ohne W
 
   // Listen und Excel ohne einen einzigen Wetterwert
   const ohne = [[], [null, undefined]];
-  check('Listen ohne Wetterwerte: Ausland (FI, US, LU, LI) keine Quelle', ['FI', 'US', 'LU', 'LI'].every((l) => ohne.every((ws) => LB.quelleListe(ws, l) === '')));
-  check('… DE/AT/CH und ohne Land genau wie bisher (quelleFuer)', ['DE', 'AT', 'CH', null, undefined, ''].every((l) => [...ohne, [W1], [{ source: 'open-meteo', temp_c: 1 }]].every((ws) => LB.quelleListe(ws, l) === LB.quelleFuer(ws) && LB.quelleListe(ws, l) !== '')));
+  check('Listen ohne Wetterwerte: keine Quelle – Ausland (FI, US, LU, LI) und seit 20.12. auch DE/AT/CH und ohne Land', ['FI', 'US', 'LU', 'LI', 'DE', 'AT', 'CH', null, undefined, ''].every((l) => ohne.every((ws) => LB.quelleListe(ws, l) === '')));
+  check('… DE/AT/CH und ohne Land mit Werten genau wie quelleFuer', ['DE', 'AT', 'CH', null, undefined, ''].every((l) => [[W1], [null, W1], [{ source: 'open-meteo', temp_c: 1 }]].every((ws) => LB.quelleListe(ws, l) === LB.quelleFuer(ws) && LB.quelleListe(ws, l) !== '')));
   check('… Ausland mit Werten: Quelle je Datensatz (neu DWD, alt Open-Meteo)', /Wetterdienst/.test(LB.quelleListe([null, W1], 'FI')) && /Open-Meteo/.test(LB.quelleListe([{ source: 'open-meteo', temp_c: 1 }], 'FI')));
   const op = (weather) => ({ id: 'o1', org_id: 'x', property_id: 'p1', started_at: '2026-12-18T04:00:00Z', ended_at: '2026-12-18T04:30:00Z', action: 'cleared', canceled: false, performer_name: 'A', weather });
   const blatt = (land, weather) => JSON.stringify(XL.operationSheets({ org: { id: 'x', name: 'Betrieb', land }, properties: [{ id: 'p1', name: 'Objekt' }], ops: [op(weather)], period: { from: '2026-12-01', to: '2026-12-31' }, propertyId: null, wetter: null }));
   check('Excel-Info-Blatt: Ausland ohne Werte ohne Zeile „Wetter“ und ohne Open-Meteo; mit Wert DWD', !/Open-Meteo/.test(blatt('FI', null)) && /Deutscher Wetterdienst \(Vorhersage ICON-EU\)/.test(blatt('FI', W1)));
-  check('… DE/AT/CH ohne Werte wie bisher', ['DE', 'AT', 'CH', null].every((l) => /Open-Meteo\.com/.test(blatt(l, null))));
+  check('… DE/AT/CH und ohne Land ohne Werte: keine Zeile „Wetter“, kein Open-Meteo (seit 20.12.)', ['DE', 'AT', 'CH', null].every((l) => !/Open-Meteo/.test(blatt(l, null))));
+  check('… DE/AT/CH mit altem Open-Meteo-Wert: Quelle bleibt genannt', ['DE', 'AT', 'CH'].every((l) => /Open-Meteo\.com/.test(blatt(l, { source: 'open-meteo', temp_c: 1 }))));
   const seiten = ['Operations', 'Overview', 'PropertyDetail'].map((f) => lies(`src/winterdex/pages/${f}.tsx`));
   check('Seiten mit Liste nehmen quelleListe mit dem Land des Betriebs (leere Zeile entfällt)', seiten.every((q) => /\{quelleListe\([^}]*org\.land\) && <p /.test(q) && !/quelleFuer\(/.test(q)));
 }

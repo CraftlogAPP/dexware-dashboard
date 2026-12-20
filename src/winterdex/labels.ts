@@ -3,7 +3,6 @@
 import { fmtNum } from '../lib/format';
 import type { WeatherSnapshot } from './types';
 import { wetterQuelle, wetterQuelleHtml } from './wetterQuelle';
-import { faehigFuer } from './wetterFaehig';
 import { streumittelName } from './streumittel';
 import { $t, $modulText } from '../i18n/index.ts';
 import { niederschlagZahl, schneeWert, usMasse, usTemp, windWert } from '../lib/masse.ts';
@@ -26,11 +25,13 @@ $modulText(() => (WEATHER_SOURCE_HTML = $WEATHER_SOURCE_HTML()));
 /** Quellenzeile für die GEZEIGTEN Momentwerte (Herkunft je Datensatz aus weather.source, wetterQuelle.ts) */
 export const quelleFuer = (ws: readonly unknown[] | unknown, zusatz = true): string => wetterQuelle(ws, WEATHER_SOURCE, zusatz);
 /**
- * Quellenzeile unter einer Liste (Seiten, Excel): im Ausland ohne einen einzigen Wetterwert '' — dort gibt es nichts zu nennen
- * (wie das App-PDF, 18.12.2026). DE/AT/CH und Land unbekannt wie bisher immer quelleFuer.
+ * Quellenzeile unter einer Liste (Seiten, Excel): ohne einen einzigen Wetterwert '' — dann gibt es nichts zu nennen
+ * (wie das App-PDF). Seit 18.12.2026 im Ausland, seit 20.12.2026 auch in DE/AT/CH und ohne Land (vorher stand dort
+ * „Wetterdaten: Open-Meteo.com“ unter Listen ganz ohne Wetterwerte). Mit Werten: Quelle je Datensatz (quelleFuer).
+ * `land` bleibt im Aufruf, damit die Seiten das Land des Betriebs weiterreichen (Länder-Regeln können folgen).
  */
-export const quelleListe = (ws: readonly unknown[], land: string | null | undefined): string =>
-  land && !faehigFuer(land).glaetteWeckung && !ws.some((w) => !!w && typeof w === 'object') ? '' : quelleFuer(ws);
+export const quelleListe = (ws: readonly unknown[], _land: string | null | undefined): string =>
+  !ws.some((w) => !!w && typeof w === 'object') ? '' : quelleFuer(ws);
 /** Dasselbe als HTML mit Links (Druck-/PDF-Ansichten) */
 export const quelleFuerHtml = (ws: readonly unknown[]): string => wetterQuelleHtml(ws, WEATHER_SOURCE_HTML);
 
