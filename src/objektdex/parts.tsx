@@ -5,6 +5,8 @@ import { isSafeImgSrc } from '../lib/imgSrc';
 import { useOd } from './context';
 import { STATUS_BADGE, STATUS_LABEL } from './types';
 import { dayOf, formatDay, isoDow, WEEKDAY_SHORT, type Day, type DayStatus } from './turnus';
+import { $t, $tj, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/od.ts';
 
 export function DayBadge({ status }: { status: DayStatus }) {
   return <span className={STATUS_BADGE[status]}>{STATUS_LABEL[status]}</span>;
@@ -12,22 +14,22 @@ export function DayBadge({ status }: { status: DayStatus }) {
 
 /** „4 von 4“ grün, „2 von 4“ orange, „0 von 0“ neutral „noch nicht fällig“, nach Bedarf „3×“ */
 export function SollIstBadge({ soll, ist }: { soll: number | null; ist: number }) {
-  if (soll == null) return <span className="badge">{ist}× nach Bedarf</span>;
-  if (soll === 0) return <span className="badge">noch nicht fällig{ist ? ` · ${ist}× erledigt` : ''}</span>;
+  if (soll == null) return <span className="badge">{ist}{$t('od.parts.nachBedarf')}</span>;
+  if (soll === 0) return <span className="badge">{$t('od.parts.nochNichtFaellig')}{ist ? $t('od.parts.erledigt', { ist }) : ''}</span>;
   const cls = ist >= soll ? 'badge green' : ist === 0 ? 'badge red' : 'badge amber';
   return (
     <span className={cls}>
-      {ist} von {soll}
+      {$tj('od.parts.von', { ist, soll })}
     </span>
   );
 }
 
-const timeFmt = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
-const dtFmt = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const timeFmt = new Intl.DateTimeFormat($gebiet('de-DE'), { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
+const dtFmt = new Intl.DateTimeFormat($gebiet('de-DE'), { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 /** Uhrzeit in Berliner Zeit */
 export const fmtTimeB = (iso: string | null | undefined) => (iso ? timeFmt.format(new Date(iso)) : '—');
 /** Datum + Uhrzeit in Berliner Zeit */
-export const fmtDateTimeB = (iso: string | null | undefined) => (iso ? `${dtFmt.format(new Date(iso))} Uhr` : '—');
+export const fmtDateTimeB = (iso: string | null | undefined) => (iso ? $t('od.parts.uhr', { format: dtFmt.format(new Date(iso)) }) : '—');
 /** „Mi, 11.11.2026“ aus einem Berliner Tag */
 export const fmtDayLong = (d: Day) => `${WEEKDAY_SHORT[isoDow(d)]}, ${formatDay(d)}`;
 /** Berliner Tag eines Zeitstempels als „TT.MM.JJJJ“ */
@@ -40,7 +42,7 @@ export function PhotoButton({ kind, id, count }: { kind: 'operation' | 'defect';
   return (
     <>
       <button className="btn ghost small" onClick={() => setOpen(true)}>
-        {count} {count === 1 ? 'Foto' : 'Fotos'}
+        {count} {count === 1 ? $t('od.parts.foto') : $t('od.parts.fotos', { '#': count })}
       </button>
       {open && <PhotoModal kind={kind} id={id} onClose={() => setOpen(false)} />}
     </>
@@ -58,18 +60,18 @@ function PhotoModal({ kind, id, onClose }: { kind: 'operation' | 'defect'; id: s
       .catch((e) => setErr(e instanceof Error ? e.message : String(e)));
   }, [data, kind, id]);
   return (
-    <Modal title="Fotos" onClose={onClose} dirty={false}>
+    <Modal title={$t('od.parts.fotos')} onClose={onClose} dirty={false}>
       {err && <div className="error-box">{err}</div>}
       {!urls && !err && (
         <div className="empty">
           <span className="spinner" />
         </div>
       )}
-      {urls && urls.length === 0 && <p className="muted">Keine Fotos verfügbar.</p>}
+      {urls && urls.length === 0 && <p className="muted">{$t('od.parts.keineFotosVerfuegbar')}</p>}
       <div className="od-photos">
         {(urls ?? []).map((u, i) => (
           <a key={i} href={u} target="_blank" rel="noreferrer">
-            <img src={u} alt={`Foto ${i + 1}`} />
+            <img src={u} alt={$t('od.parts.foto2', { w: i + 1 })} />
           </a>
         ))}
       </div>
@@ -78,7 +80,7 @@ function PhotoModal({ kind, id, onClose }: { kind: 'operation' | 'defect'; id: s
 }
 
 /** In die Zwischenablage kopieren, mit kurzer Bestätigung. */
-export function CopyButton({ text, label = 'Kopieren' }: { text: string; label?: string }) {
+export function CopyButton({ text, label = $t('od.parts.kopieren') }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
@@ -89,11 +91,11 @@ export function CopyButton({ text, label = 'Kopieren' }: { text: string; label?:
             setDone(true);
             setTimeout(() => setDone(false), 1800);
           },
-          () => window.prompt('Bitte kopieren:', text),
+          () => window.prompt($t('od.parts.bitteKopieren'), text),
         );
       }}
     >
-      {done ? 'Kopiert ✓' : label}
+      {done ? $t('od.parts.kopiert') : label}
     </button>
   );
 }

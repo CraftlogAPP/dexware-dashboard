@@ -1,0 +1,112 @@
+{
+  "basis": "86f189097ca43d97bcb9c3c003a06f833cdab49f",
+  "ausgenommen": [
+    {
+      "datei": "src/objektdex/pages/Rechnung.tsx",
+      "grund": "Rechnungen gibt es nur in deutscher Oberfläche für Betriebe in DE/AT/CH (wie die App lib/dach.ts rechnungenSichtbar: deutsche Umsatzsteuer-/Rechnungstexte) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
+    },
+    {
+      "datei": "src/objektdex/pages/RechnungEinrichtung.tsx",
+      "grund": "Rechnungen gibt es nur in deutscher Oberfläche für Betriebe in DE/AT/CH (wie die App lib/dach.ts rechnungenSichtbar: deutsche Umsatzsteuer-/Rechnungstexte) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
+    },
+    {
+      "datei": "src/objektdex/pages/Rechnungen.tsx",
+      "grund": "Rechnungen gibt es nur in deutscher Oberfläche für Betriebe in DE/AT/CH (wie die App lib/dach.ts rechnungenSichtbar: deutsche Umsatzsteuer-/Rechnungstexte) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
+    },
+    {
+      "datei": "src/objektdex/rechnung/kern.ts",
+      "grund": "Rechnungen gibt es nur in deutscher Oberfläche für Betriebe in DE/AT/CH (wie die App lib/dach.ts rechnungenSichtbar: deutsche Umsatzsteuer-/Rechnungstexte) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
+    },
+    {
+      "datei": "src/objektdex/rechnung/qr.ts",
+      "grund": "Rechnungen gibt es nur in deutscher Oberfläche für Betriebe in DE/AT/CH (wie die App lib/dach.ts rechnungenSichtbar: deutsche Umsatzsteuer-/Rechnungstexte) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
+    },
+    {
+      "datei": "src/objektdex/rechnung/vorlage.ts",
+      "grund": "Rechnungen gibt es nur in deutscher Oberfläche für Betriebe in DE/AT/CH (wie die App lib/dach.ts rechnungenSichtbar: deutsche Umsatzsteuer-/Rechnungstexte) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
+    },
+    {
+      "datei": "src/objektdex/rechnungDaten.ts",
+      "grund": "Rechnungen gibt es nur in deutscher Oberfläche für Betriebe in DE/AT/CH (wie die App lib/dach.ts rechnungenSichtbar: deutsche Umsatzsteuer-/Rechnungstexte) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
+    },
+    {
+      "datei": "src/objektdex/pages/AusWinterdex.tsx",
+      "grund": "Hinweise auf andere Dexware-Apps/Pakete (Übernahme aus WinterDex, Ganzjahres-Nachweis, Dankeschön-Code) nur in deutscher Oberfläche im DACH-Raum (wie die App lib/dach.ts dexwareAngeboteSichtbar) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
+    },
+    {
+      "datei": "src/objektdex/uebernahme.ts",
+      "grund": "Hinweise auf andere Dexware-Apps/Pakete (Übernahme aus WinterDex, Ganzjahres-Nachweis, Dankeschön-Code) nur in deutscher Oberfläche im DACH-Raum (wie die App lib/dach.ts dexwareAngeboteSichtbar) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
+    },
+    {
+      "datei": "src/objektdex/pages/Jahresnachweis.tsx",
+      "grund": "Hinweise auf andere Dexware-Apps/Pakete (Übernahme aus WinterDex, Ganzjahres-Nachweis, Dankeschön-Code) nur in deutscher Oberfläche im DACH-Raum (wie die App lib/dach.ts dexwareAngeboteSichtbar) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
+    },
+    {
+      "datei": "src/objektdex/jahresnachweis.ts",
+      "grund": "Hinweise auf andere Dexware-Apps/Pakete (Übernahme aus WinterDex, Ganzjahres-Nachweis, Dankeschön-Code) nur in deutscher Oberfläche im DACH-Raum (wie die App lib/dach.ts dexwareAngeboteSichtbar) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
+    },
+    {
+      "datei": "src/objektdex/jahresnachweisPdf.ts",
+      "grund": "Hinweise auf andere Dexware-Apps/Pakete (Übernahme aus WinterDex, Ganzjahres-Nachweis, Dankeschön-Code) nur in deutscher Oberfläche im DACH-Raum (wie die App lib/dach.ts dexwareAngeboteSichtbar) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
+    },
+    {
+      "datei": "src/components/CodeEinloesen.tsx",
+      "grund": "Hinweise auf andere Dexware-Apps/Pakete (Übernahme aus WinterDex, Ganzjahres-Nachweis, Dankeschön-Code) nur in deutscher Oberfläche im DACH-Raum (wie die App lib/dach.ts dexwareAngeboteSichtbar) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
+    },
+    {
+      "datei": "src/objektdex/demo.ts",
+      "grund": "Beispieldaten nur im Dev-Server (import.meta.env.DEV), nie im Produktions-Build"
+    },
+    {
+      "datei": "src/objektdex/DemoArea.tsx",
+      "grund": "Beispieldaten nur im Dev-Server (import.meta.env.DEV), nie im Produktions-Build"
+    }
+  ],
+  "rahmen": [
+    "src/components/ImportWizard.tsx",
+    "src/lib/completeQueries.ts",
+    "src/lib/fetchAll.ts",
+    "src/lib/imgSrc.ts"
+  ],
+  "dateien": [
+    "src/components/ImportWizard.tsx",
+    "src/objektdex/ObjektdexArea.tsx",
+    "src/objektdex/data.ts",
+    "src/objektdex/exportEinsaetze.ts",
+    "src/objektdex/grenze.ts",
+    "src/objektdex/importObjekte.ts",
+    "src/objektdex/pages/Defects.tsx",
+    "src/objektdex/pages/Leistungen.tsx",
+    "src/objektdex/pages/Links.tsx",
+    "src/objektdex/pages/ObjekteImport.tsx",
+    "src/objektdex/pages/Operations.tsx",
+    "src/objektdex/pages/Overview.tsx",
+    "src/objektdex/pages/Properties.tsx",
+    "src/objektdex/pages/PropertyDetail.tsx",
+    "src/objektdex/pages/Report.tsx",
+    "src/objektdex/pages/SollIst.tsx",
+    "src/objektdex/pages/Team.tsx",
+    "src/objektdex/parts.tsx",
+    "src/objektdex/report.ts",
+    "src/objektdex/turnus.ts",
+    "src/objektdex/types.ts"
+  ],
+  "teile": {
+    "od-rahmen": 57,
+    "od": 247,
+    "od-pages": 300
+  },
+  "jsxZeichen": {},
+  "mehrzahl": [
+    "od.importObjekte.dieErsten",
+    "od.importObjekte.werden",
+    "od.importObjekte.wurden",
+    "od.pages.Defects.seitTagen",
+    "od.pages.Leistungen.werden",
+    "od.pages.Leistungen.wurden",
+    "od.parts.fotos",
+    "od.turnus.woechentlich2",
+    "rahmen.components.ImportWizard.werden",
+    "rahmen.components.ImportWizard.zeilen2"
+  ]
+}

@@ -11,15 +11,23 @@ import { excelSerial, type XlsxCell, type XlsxSheet, type XlsxValue } from '../l
 import { fmtDateTime } from '../lib/format';
 import { formatDay, type Day } from './turnus';
 import type { OdOperation, OdProperty } from './types';
+import { $t, $gebiet, $modulText } from '../i18n/index.ts';
+import '../i18n/de/od.ts';
 
 export const EXPORT_TZ = 'Europe/Berlin';
 
-export const EXPORT_NOTE =
-  'Arbeitsliste zum Abrechnen und Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; als Nachweis dient das Nachweis-PDF aus ObjektDex (Soll/Ist, GPS-Stempel, Prüfcode).';
-const TIME_NOTE =
-  'Alle Zeiten in Ortszeit (Mitteleuropa). Dauer = Ende − Beginn in Stunden, auf 2 Stellen gerundet; Einsätze ohne Ende zählen ohne Stunden.';
-const KONTROLLE = 'Kontrolle vor Ort';
-const GONE = '(Objekt nicht mehr vorhanden)';
+const $EXPORT_NOTE = () => $t('od.exportEinsaetze.arbeitslisteZumAbrechnenUnd');
+export let EXPORT_NOTE = $EXPORT_NOTE();
+$modulText(() => (EXPORT_NOTE = $EXPORT_NOTE()));
+const $TIME_NOTE = () => $t('od.exportEinsaetze.alleZeitenInOrtszeit');
+let TIME_NOTE = $TIME_NOTE();
+$modulText(() => (TIME_NOTE = $TIME_NOTE()));
+const $KONTROLLE = () => $t('od.exportEinsaetze.kontrolleVorOrt');
+let KONTROLLE = $KONTROLLE();
+$modulText(() => (KONTROLLE = $KONTROLLE()));
+const $GONE = () => $t('od.exportEinsaetze.objektNichtMehrVorhanden');
+let GONE = $GONE();
+$modulText(() => (GONE = $GONE()));
 
 export interface EinsatzExportInput {
   orgName: string;
@@ -43,7 +51,7 @@ export function stunden(start: string, end: string | null | undefined): number |
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
-const cmpText = (a: string, b: string) => a.localeCompare(b, 'de', { sensitivity: 'base', numeric: true });
+const cmpText = (a: string, b: string) => a.localeCompare(b, $gebiet('de'), { sensitivity: 'base', numeric: true });
 const byStart = (a: OdOperation, b: OdOperation) => (a.started_at < b.started_at ? -1 : a.started_at > b.started_at ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 const proofCode = (hash: string | null | undefined) => (hash ? hash.slice(0, 12) : null);
 
@@ -59,13 +67,13 @@ export function leistungenText(o: Pick<OdOperation, 'services'>): string {
 }
 
 export function fotosText(n: number | null | undefined): string {
-  return n && n > 0 ? `ja (${n})` : 'nein';
+  return n && n > 0 ? $t('od.exportEinsaetze.ja', { n }) : 'nein';
 }
 
 export function gpsText(o: Pick<OdOperation, 'lat' | 'lng' | 'gps_accuracy_m' | 'gps_mocked'>): string {
-  if (o.gps_mocked) return 'Fake-GPS gemeldet';
+  if (o.gps_mocked) return $t('od.exportEinsaetze.fakeGpsGemeldet');
   if (o.lat == null || o.lng == null) return 'nein';
-  return o.gps_accuracy_m != null ? `ja (±${Math.round(o.gps_accuracy_m)} m)` : 'ja';
+  return o.gps_accuracy_m != null ? $t('od.exportEinsaetze.jaM', { round: Math.round(o.gps_accuracy_m) }) : 'ja';
 }
 
 export function periodLabel(from: Day, to: Day): string {
@@ -165,41 +173,41 @@ export function einsatzSheets(input: EinsatzExportInput): XlsxSheet[] {
     {
       name: 'Einsätze',
       columns: [
-        { header: 'Datum', kind: 'date' },
-        { header: 'Beginn', kind: 'time' },
-        { header: 'Ende', kind: 'time' },
-        { header: 'Dauer (Std.)', kind: 'dec2' },
-        { header: 'Objekt' },
-        { header: 'Adresse' },
-        { header: 'Auftraggeber' },
-        { header: 'Leistungen' },
-        { header: 'Durchgeführt von' },
-        { header: 'Fotos' },
+        { header: $t('od.exportEinsaetze.datum'), kind: 'date' },
+        { header: $t('od.exportEinsaetze.beginn'), kind: 'time' },
+        { header: $t('od.exportEinsaetze.ende'), kind: 'time' },
+        { header: $t('od.exportEinsaetze.dauerStd'), kind: 'dec2' },
+        { header: $t('od.exportEinsaetze.objekt') },
+        { header: $t('od.exportEinsaetze.adresse') },
+        { header: $t('od.exportEinsaetze.auftraggeber') },
+        { header: $t('od.exportEinsaetze.leistungen') },
+        { header: $t('od.exportEinsaetze.durchgefuehrtVon') },
+        { header: $t('od.exportEinsaetze.fotos') },
         { header: 'GPS-Stempel' },
-        { header: 'Notiz' },
-        { header: 'Prüfcode' },
+        { header: $t('od.exportEinsaetze.notiz') },
+        { header: $t('od.exportEinsaetze.pruefcode') },
       ],
       rows,
     },
     {
       name: 'Je Objekt',
       columns: [
-        { header: 'Objekt' },
-        { header: 'Adresse' },
-        { header: 'Auftraggeber' },
-        { header: 'Einsätze', kind: 'int' },
-        { header: 'Stunden', kind: 'dec2' },
-        { header: 'Ohne Ende (ohne Stunden)', kind: 'int' },
-        { header: 'Mit Fotos', kind: 'int' },
-        { header: 'Erster Einsatz', kind: 'datetime' },
-        { header: 'Letzter Einsatz', kind: 'datetime' },
-        { header: 'Storniert', kind: 'int' },
+        { header: $t('od.exportEinsaetze.objekt') },
+        { header: $t('od.exportEinsaetze.adresse') },
+        { header: $t('od.exportEinsaetze.auftraggeber') },
+        { header: $t('od.exportEinsaetze.einsaetze'), kind: 'int' },
+        { header: $t('od.exportEinsaetze.stunden'), kind: 'dec2' },
+        { header: $t('od.exportEinsaetze.ohneEndeOhneStunden'), kind: 'int' },
+        { header: $t('od.exportEinsaetze.mitFotos'), kind: 'int' },
+        { header: $t('od.exportEinsaetze.ersterEinsatz'), kind: 'datetime' },
+        { header: $t('od.exportEinsaetze.letzterEinsatz'), kind: 'datetime' },
+        { header: $t('od.exportEinsaetze.storniert'), kind: 'int' },
       ],
       rows: sumRows,
     },
     {
       name: 'Je Leistung',
-      columns: [{ header: 'Objekt' }, { header: 'Auftraggeber' }, { header: 'Leistung' }, { header: 'Erledigt (Einsätze)', kind: 'int' }, { header: 'Zuletzt', kind: 'datetime' }],
+      columns: [{ header: $t('od.exportEinsaetze.objekt') }, { header: $t('od.exportEinsaetze.auftraggeber') }, { header: $t('od.exportEinsaetze.leistung') }, { header: $t('od.exportEinsaetze.erledigtEinsaetze'), kind: 'int' }, { header: $t('od.exportEinsaetze.zuletzt'), kind: 'datetime' }],
       rows: serviceRows,
     },
   ];
@@ -207,41 +215,41 @@ export function einsatzSheets(input: EinsatzExportInput): XlsxSheet[] {
     sheets.push({
       name: 'Storniert',
       columns: [
-        { header: 'Datum', kind: 'date' },
-        { header: 'Beginn', kind: 'time' },
-        { header: 'Objekt' },
-        { header: 'Leistungen' },
-        { header: 'Durchgeführt von' },
-        { header: 'Storniert am', kind: 'datetime' },
-        { header: 'Storno-Grund' },
-        { header: 'Prüfcode' },
+        { header: $t('od.exportEinsaetze.datum'), kind: 'date' },
+        { header: $t('od.exportEinsaetze.beginn'), kind: 'time' },
+        { header: $t('od.exportEinsaetze.objekt') },
+        { header: $t('od.exportEinsaetze.leistungen') },
+        { header: $t('od.exportEinsaetze.durchgefuehrtVon') },
+        { header: $t('od.exportEinsaetze.storniertAm'), kind: 'datetime' },
+        { header: $t('od.exportEinsaetze.stornoGrund') },
+        { header: $t('od.exportEinsaetze.pruefcode') },
       ],
       rows: canceled.map((o) => [o.started_at, o.started_at, pName(o.property_id), leistungenText(o), o.performer_name, o.canceled_at, o.cancel_reason, proofCode(o.entry_hash)]),
     });
   }
   const info: [string, XlsxValue | XlsxCell][] = [
-    ['Betrieb', input.orgName],
-    ['Objekt', input.propertyId ? pName(input.propertyId) : 'Alle Objekte'],
-    ...(input.person.trim() ? ([['Person', `nur „${input.person.trim()}“`]] as [string, XlsxValue][]) : []),
-    ['Zeitraum', periodLabel(input.from, input.to)],
-    ['Erstellt', fmtDateTime(new Date().toISOString())],
-    ['Einsätze', { v: valid.length, kind: 'int' }],
-    ['Stunden gesamt', { v: totalHours, kind: 'dec2' }],
-    ['Storniert', canceled.length ? `${canceled.length} (eigenes Blatt „Storniert“, nicht in den Summen)` : 'keine'],
+    [$t('od.exportEinsaetze.betrieb'), input.orgName],
+    [$t('od.exportEinsaetze.objekt'), input.propertyId ? pName(input.propertyId) : $t('od.exportEinsaetze.alleObjekte')],
+    ...(input.person.trim() ? ([[$t('od.exportEinsaetze.person'), $t('od.exportEinsaetze.nur', { trim: input.person.trim() })]] as [string, XlsxValue][]) : []),
+    [$t('od.exportEinsaetze.zeitraum'), periodLabel(input.from, input.to)],
+    [$t('od.exportEinsaetze.erstellt'), fmtDateTime(new Date().toISOString())],
+    [$t('od.exportEinsaetze.einsaetze'), { v: valid.length, kind: 'int' }],
+    [$t('od.exportEinsaetze.stundenGesamt'), { v: totalHours, kind: 'dec2' }],
+    [$t('od.exportEinsaetze.storniert'), canceled.length ? $t('od.exportEinsaetze.eigenesBlattStorniertNicht', { length: canceled.length }) : 'keine'],
     ['', null],
-    ['Hinweis', EXPORT_NOTE],
-    ['Zeiten', TIME_NOTE],
-    ['Je Leistung', 'Ein Einsatz mit mehreren Leistungen zählt bei jeder Leistung einmal. Einsätze ohne Leistung stehen als „Kontrolle vor Ort“.'],
+    [$t('od.exportEinsaetze.hinweis'), EXPORT_NOTE],
+    [$t('od.exportEinsaetze.zeiten'), TIME_NOTE],
+    [$t('od.exportEinsaetze.jeLeistung'), $t('od.exportEinsaetze.einEinsatzMitMehreren')],
   ];
   sheets.push({
     name: 'Info',
     table: false,
     landscape: false,
     columns: [{ header: '', width: 24 }, { header: '', width: 90 }],
-    rows: [[{ v: 'ObjektDex · Einsatzliste', bold: true }], [], ...info.map(([k, v]) => (k ? [{ v: k, bold: true }, v] : []))],
+    rows: [[{ v: $t('od.exportEinsaetze.objektdexEinsatzliste'), bold: true }], [], ...info.map(([k, v]) => (k ? [{ v: k, bold: true }, v] : []))],
   });
   return sheets;
 }
 
 /** Dateiname ohne Endung, z. B. „ObjektDex_Einsaetze_2027-04-01_bis_2027-04-30“ */
-export const einsatzDateiname = (from: Day, to: Day) => `ObjektDex_Einsaetze_${from}_bis_${to}`;
+export const einsatzDateiname = (from: Day, to: Day) => $t('od.exportEinsaetze.objektdexEinsaetzeBis', { from, to });

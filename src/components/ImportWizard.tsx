@@ -18,8 +18,10 @@ import {
   type Mapping,
   type Table,
 } from '../lib/tableImport';
+import { $t, $tj, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/od-rahmen.ts';
 
-const plural = (n: number, one: string, many: string) => `${n.toLocaleString('de-DE')} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many: string) => `${n.toLocaleString($gebiet('de-DE'))} ${n === 1 ? one : many}`;
 
 interface Loaded {
   table: Table;
@@ -52,7 +54,7 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
   const [templateError, setTemplateError] = useState<string | null>(null);
   useUnsavedGuard(
     !!phase,
-    `Die ${noun.many} werden noch angelegt. Trotzdem verlassen? Schon Angelegtes bleibt — die Liste einfach noch einmal importieren, Vorhandenes wird erkannt.`,
+    $t('rahmen.components.ImportWizard.dieWerdenNochAngelegt', { many: noun.many }),
   );
 
   const table = loaded?.table ?? null;
@@ -106,7 +108,7 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
     setAppliedPaste(text);
     setFile(null);
     try {
-      applyTable(tableFromPaste(text), 'Eingefügte Tabelle');
+      applyTable(tableFromPaste(text), $t('rahmen.components.ImportWizard.eingefuegteTabelle'));
     } catch (e) {
       setLoaded(null);
       setLoadError(e instanceof Error ? e.message : String(e));
@@ -161,7 +163,7 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
     setResult(null);
     let created = 0;
     try {
-      setPhase({ label: 'Wird geprüft …', done: 0, total: 0 });
+      setPhase({ label: $t('rahmen.components.ImportWizard.wirdGeprueft'), done: 0, total: 0 });
       const res = await adapter.write(plan, new Set(plan.rows.filter(isSel).map((r) => r.i)), choiceNow, setPhase);
       created = res.created;
       setResult(res);
@@ -199,7 +201,7 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
   return (
     <div className="wd-imp">
       <div className="section-head">
-        <h2>1. Liste wählen</h2>
+        <h2>{$t('rahmen.components.ImportWizard.t1ListeWaehlen')}</h2>
       </div>
       <div
         className={`card wd-imp-drop${drag ? ' drag' : ''}`}
@@ -216,10 +218,10 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
       >
         <div className="row">
           <button type="button" className="btn" onClick={() => fileRef.current?.click()} disabled={!!phase || reading}>
-            <FileUp className="i" aria-hidden /> {reading ? 'Wird gelesen …' : 'Excel- oder CSV-Datei wählen'}
+            <FileUp className="i" aria-hidden /> {reading ? $t('rahmen.components.ImportWizard.wirdGelesen') : $t('rahmen.components.ImportWizard.excelOderCsvDatei')}
           </button>
           <button type="button" className="btn ghost" onClick={() => void onTemplate()}>
-            <Download className="i" aria-hidden /> Vorlage herunterladen
+            <Download className="i" aria-hidden />{$t('rahmen.components.ImportWizard.vorlageHerunterladen')}
           </button>
           <input
             ref={fileRef}
@@ -235,11 +237,11 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
         </div>
         {templateError && <div className="error-box">{templateError}</div>}
         <label className="field wd-imp-paste">
-          Oder in Excel die Zeilen markieren, kopieren (Strg+C) und hier einfügen (Strg+V):
+          {$t('rahmen.components.ImportWizard.oderInExcelDie')}
           <textarea
             rows={3}
             value={pasteText}
-            placeholder="Hier einfügen …"
+            placeholder={$t('rahmen.components.ImportWizard.hierEinfuegen')}
             disabled={!!phase}
             onChange={(e) => setPasteText(e.target.value)}
             onPaste={(e: ClipboardEvent<HTMLTextAreaElement>) => {
@@ -253,47 +255,46 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
         </label>
         {pasteText.trim() && pasteText !== appliedPaste && (
           <button type="button" className="btn ghost small" onClick={() => onPasteText(pasteText)} disabled={!!phase}>
-            Eingefügte Tabelle übernehmen
+            {$t('rahmen.components.ImportWizard.eingefuegteTabelleUebernehmen')}
           </button>
         )}
         {loadError && <div className="error-box">{loadError}</div>}
         {loaded && table && (
           <div className="wd-imp-file">
             <p style={{ margin: '14px 0 6px' }}>
-              <b>{loaded.source}</b> · {plural(dataCount, 'Zeile', 'Zeilen')}
-              {table.sheet && <span className="muted"> · Tabellenblatt „{table.sheet}“</span>}
+              <b>{loaded.source}</b> · {plural(dataCount, $t('rahmen.components.ImportWizard.zeile'), $t('rahmen.components.ImportWizard.zeilen'))}
+              {table.sheet && <span className="muted">{$tj('rahmen.components.ImportWizard.tabellenblatt', { sheet: table.sheet })}</span>}
             </p>
             {table.sheets && table.sheets.length > 1 && file ? (
               <p className="small" style={{ margin: '0 0 6px' }}>
                 <label>
-                  Anderes Tabellenblatt lesen:{' '}
+                  {$tj('rahmen.components.ImportWizard.anderesTabellenblattLesen', { w: ' ' })}
                   <select value={table.sheetIndex ?? 0} onChange={(e) => void onFile(file, Number(e.target.value))} disabled={!!phase || reading}>
                     {table.sheets.map((n, i) => (
                       <option key={i} value={i}>
-                        {n || `Blatt ${i + 1}`}
+                        {n || $t('rahmen.components.ImportWizard.blatt', { w: i + 1 })}
                       </option>
                     ))}
                   </select>
                 </label>{' '}
-                <span className="muted">Gelesen wird immer ein Blatt.</span>
+                <span className="muted">{$t('rahmen.components.ImportWizard.gelesenWirdImmerEin')}</span>
               </p>
             ) : (
               table.moreSheets && (
                 <p className="small muted" style={{ margin: '0 0 6px' }}>
-                  Gelesen wird nur das erste Tabellenblatt. Andere Blätter bitte einzeln speichern oder kopieren.
+                  {$t('rahmen.components.ImportWizard.gelesenWirdNurDas')}
                 </p>
               )
             )}
             {loaded.skipped > 0 && (
               <p className="small muted" style={{ margin: '0 0 6px' }}>
-                {loaded.skipped === 1 ? 'Die Zeile' : `${loaded.skipped} Zeilen`} über den Überschriften{' '}
-                {loaded.skipped === 1 ? 'wird' : 'werden'} nicht übernommen.
+                {loaded.skipped === 1 ? $t('rahmen.components.ImportWizard.dieZeile') : $t('rahmen.components.ImportWizard.zeilen2', { skipped: loaded.skipped, '#': loaded.skipped })}{$tj('rahmen.components.ImportWizard.ueberDenUeberschriftenNicht', { w: ' ', w2: loaded.skipped === 1 ? $t('rahmen.components.ImportWizard.wird') : $t('rahmen.components.ImportWizard.werden', { '#': loaded.skipped }) })}
               </p>
             )}
-            {table.ansi && <div className="info-box">Bitte kurz prüfen, ob die Umlaute (ä, ö, ü, ß) unten richtig aussehen.</div>}
+            {table.ansi && <div className="info-box">{$t('rahmen.components.ImportWizard.bitteKurzPruefenOb')}</div>}
             <label className="wd-check">
               <input type="checkbox" checked={hasHeader} onChange={(e) => changeHeader(e.target.checked)} disabled={!!phase} />
-              Erste Zeile enthält Überschriften
+              {$t('rahmen.components.ImportWizard.ersteZeileEnthaeltUeberschriften')}
             </label>
           </div>
         )}
@@ -301,44 +302,44 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
 
       {plan && table && dataCount === 0 && (
         <div className="info-box" style={{ marginTop: 12 }}>
-          Unter den Überschriften stehen keine Zeilen. Bitte die ganze Liste markieren und kopieren.
+          {$t('rahmen.components.ImportWizard.unterDenUeberschriftenStehen')}
         </div>
       )}
 
       {plan && table && dataCount > 0 && (
         <>
           <div className="section-head">
-            <h2>2. Prüfen</h2>
+            <h2>{$t('rahmen.components.ImportWizard.t2Pruefen')}</h2>
           </div>
           <p className="wd-imp-summary">
-            {plural(plan.count.ok, noun.one, noun.many)} neu erkannt.
-            {plan.count.skip > 0 && ` ${plural(plan.count.skip, 'Zeile wird', 'Zeilen werden')} übersprungen.`}
-            {plan.count.exists > 0 && ` ${plural(plan.count.exists, noun.one, noun.many)} gibt es schon — nicht angehakt.`}
-            {plan.count.dup > 0 && ` ${plural(plan.count.dup, 'Zeile steht', 'Zeilen stehen')} doppelt in der Liste — nicht angehakt.`}
+            {$tj('rahmen.components.ImportWizard.neuErkannt', { plural: plural(plan.count.ok, noun.one, noun.many) })}
+            {plan.count.skip > 0 && ` ${plural(plan.count.skip, $t('rahmen.components.ImportWizard.zeileWird'), $t('rahmen.components.ImportWizard.zeilenWerden'))} übersprungen.`}
+            {plan.count.exists > 0 && $t('rahmen.components.ImportWizard.gibtEsSchonNicht', { plural: plural(plan.count.exists, noun.one, noun.many) })}
+            {plan.count.dup > 0 && $t('rahmen.components.ImportWizard.doppeltInDerListe', { plural: plural(plan.count.dup, $t('rahmen.components.ImportWizard.zeileSteht'), $t('rahmen.components.ImportWizard.zeilenStehen')) })}
             {plan.notes.map((n) => ` ${n}`).join('')}
           </p>
           {adapter.notice && <div className="info-box">{adapter.notice}</div>}
 
           {missingRequired.length > 0 && (
             <div className="info-box">
-              Keine Spalte für {missingRequired.map((f) => `„${f.label}“`).join(', ')} erkannt — bitte unten unter „Spalten zuordnen“ festlegen.
+              {$t('rahmen.components.ImportWizard.keineSpalteFuer')}{missingRequired.map((f) => `„${f.label}“`).join(', ')}{$t('rahmen.components.ImportWizard.erkanntBitteUntenUnter')}
             </div>
           )}
           <details className="card wd-imp-map" open={mapOpen} onToggle={(e) => setMapOpen(e.currentTarget.open)}>
             <summary>
-              Spalten zuordnen{' '}
-              <span className="muted small">({mapped.length ? mapped.map((f) => f.label).join(', ') : 'nichts erkannt — bitte zuordnen'})</span>
+              {$tj('rahmen.components.ImportWizard.spaltenZuordnen', { w: ' ' })}
+              <span className="muted small">({mapped.length ? mapped.map((f) => f.label).join(', ') : $t('rahmen.components.ImportWizard.nichtsErkanntBitteZuordnen')})</span>
             </summary>
-            <p className="small muted">Welche Spalte der Liste gehört wohin? Nicht vorhandene Felder leer lassen.</p>
+            <p className="small muted">{$t('rahmen.components.ImportWizard.welcheSpalteDerListe')}</p>
             <div className="wd-imp-map-grid">
               {adapter.fields.map((f) => (
                 <label key={f.key} className="field">
                   {f.label}
                   <select value={mapping[f.key] ?? ''} onChange={(e) => setField(f.key, e.target.value)} disabled={!!phase}>
-                    <option value="">— nicht in der Liste —</option>
+                    <option value="">{$t('rahmen.components.ImportWizard.nichtInDerListe')}</option>
                     {Array.from({ length: colCount }, (_, i) => (
                       <option key={i} value={i}>
-                        {hasHeader ? `${colLetter(i)} · ${(header[i] ?? '').slice(0, 30) || '(ohne Überschrift)'}` : `Spalte ${colLetter(i)}`}
+                        {hasHeader ? `${colLetter(i)} · ${(header[i] ?? '').slice(0, 30) || $t('rahmen.components.ImportWizard.ohneUeberschrift')}` : $t('rahmen.components.ImportWizard.spalte', { colLetter: colLetter(i) })}
                         {firstData?.[i] ? ` — z. B. ${firstData[i].slice(0, 24)}` : ''}
                       </option>
                     ))}
@@ -370,19 +371,19 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
                   <th>
                     <input
                       type="checkbox"
-                      aria-label={`Alle neuen ${noun.many} anhaken`}
-                      title={`Alle neuen ${noun.many} anhaken`}
+                      aria-label={$t('rahmen.components.ImportWizard.alleNeuenAnhaken', { many: noun.many })}
+                      title={$t('rahmen.components.ImportWizard.alleNeuenAnhaken', { many: noun.many })}
                       checked={allOn}
                       disabled={!newRows.length || !!phase}
                       onChange={(e) => toggleAll(e.target.checked)}
                     />
                   </th>
-                  <th>Zeile</th>
+                  <th>{$t('rahmen.components.ImportWizard.zeile')}</th>
                   <th>{noun.one}</th>
                   {adapter.columns.map((c) => (
                     <th key={c}>{c}</th>
                   ))}
-                  <th className="wd-imp-st">Status</th>
+                  <th className="wd-imp-st">{$t('rahmen.components.ImportWizard.status')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -393,7 +394,7 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
                       <td>
                         <input
                           type="checkbox"
-                          aria-label={`Zeile ${r.line} anlegen`}
+                          aria-label={$t('rahmen.components.ImportWizard.zeileAnlegen', { line: r.line })}
                           checked={on}
                           disabled={!r.payload || !!phase}
                           onChange={(e) => toggle(r, e.target.checked)}
@@ -429,7 +430,7 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
           </div>
 
           <div className="section-head">
-            <h2>3. Anlegen</h2>
+            <h2>{$t('rahmen.components.ImportWizard.t3Anlegen')}</h2>
           </div>
           <div className="card">
             {limitMsg && <div className="info-box">{limitMsg}</div>}
@@ -437,9 +438,9 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
             {!doneNothingLeft && (
               <div className="row" style={{ marginTop: limited ? 16 : 0 }}>
                 <button type="button" className="btn" onClick={() => void run()} disabled={!!phase || toCreate === 0}>
-                  <Upload className="i" aria-hidden /> {plural(toCreate, noun.one, noun.many)} anlegen
+                  <Upload className="i" aria-hidden />{$tj('rahmen.components.ImportWizard.anlegen', { plural: plural(toCreate, noun.one, noun.many) })}
                 </button>
-                {!phase && toCreate === 0 && !limited && !result && <span className="small muted">Nichts angehakt.</span>}
+                {!phase && toCreate === 0 && !limited && !result && <span className="small muted">{$t('rahmen.components.ImportWizard.nichtsAngehakt')}</span>}
               </div>
             )}
 
@@ -456,20 +457,20 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
 function StatusBadge<P>({ row }: { row: ImportPlanRow<P> }) {
   switch (row.status) {
     case 'ok':
-      return <span className="badge green">neu</span>;
+      return <span className="badge green">{$t('rahmen.components.ImportWizard.neu')}</span>;
     case 'skip':
       return (
         <>
-          <span className="badge red">übersprungen</span>
+          <span className="badge red">{$t('rahmen.components.ImportWizard.uebersprungen')}</span>
           <span className="wd-imp-sub">{row.reason}</span>
         </>
       );
     case 'exists':
-      return <span className="badge">schon vorhanden</span>;
+      return <span className="badge">{$t('rahmen.components.ImportWizard.schonVorhanden')}</span>;
     case 'dup':
       return (
         <>
-          <span className="badge amber">doppelt</span>
+          <span className="badge amber">{$t('rahmen.components.ImportWizard.doppelt')}</span>
           <span className="wd-imp-sub">{row.reason.replace(/^doppelt in der Liste /, '')}</span>
         </>
       );
@@ -491,7 +492,7 @@ function Progress({ phase }: { phase: ImportProgress }) {
         <span style={{ width: `${pct}%` }} />
       </div>
       <span className="small">
-        {phase.label} {Math.min(phase.done, phase.total)} von {phase.total}
+        {$tj('rahmen.components.ImportWizard.von', { label: phase.label, min: Math.min(phase.done, phase.total), total: phase.total })}
       </span>
     </div>
   );
@@ -503,17 +504,17 @@ function ResultBox({ result, noun, done }: { result: ImportResult; noun: { one: 
     <div className="wd-imp-result" role="status">
       <p className="wd-imp-result-head">
         {created > 0 && <CheckCircle2 className="i" aria-hidden />}
-        {plural(created, noun.one, noun.many)} angelegt
-        {failed.length > 0 && `, ${failed.length} nicht`}.
+        {$tj('rahmen.components.ImportWizard.angelegt', { plural: plural(created, noun.one, noun.many) })}
+        {failed.length > 0 && $t('rahmen.components.ImportWizard.nicht', { length: failed.length })}.
       </p>
       {failed.length > 0 && (
         <ul className="small">
           {failed.slice(0, 10).map((f, k) => (
             <li key={`${f.line}-${k}`}>
-              {f.line ? `Zeile ${f.line} „${f.name}“` : f.name}: {f.reason}
+              {f.line ? $t('rahmen.components.ImportWizard.zeile2', { line: f.line, name: f.name }) : f.name}: {f.reason}
             </li>
           ))}
-          {failed.length > 10 && <li>… und {failed.length - 10} weitere</li>}
+          {failed.length > 10 && <li>{$tj('rahmen.components.ImportWizard.undWeitere', { w: failed.length - 10 })}</li>}
         </ul>
       )}
       {result.notes.map((n) => (
@@ -522,7 +523,7 @@ function ResultBox({ result, noun, done }: { result: ImportResult; noun: { one: 
         </p>
       ))}
       {failed.length > 0 && (
-        <p className="small muted">Die Liste einfach noch einmal importieren: schon Angelegtes wird erkannt und nicht doppelt angelegt.</p>
+        <p className="small muted">{$t('rahmen.components.ImportWizard.dieListeEinfachNoch')}</p>
       )}
       <div className="row">
         <Link className="btn small" to={done.to}>

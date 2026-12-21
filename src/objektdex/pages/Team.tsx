@@ -9,8 +9,12 @@ import { useOd } from '../context';
 import type { OdMember } from '../types';
 import { CopyButton, fmtDateTimeB, fmtDayOf } from '../parts';
 import { PRO_UNKLAR } from '../../lib/proStand';
+import { $t, $tj, $modulText } from '../../i18n/index.ts';
+import '../../i18n/de/od-pages.ts';
 
-const RENEW_TEXT = 'Neuen Team-Code erzeugen? Der bisherige wird sofort ungültig. Wer schon im Team ist, bleibt drin.';
+const $RENEW_TEXT = () => $t('od.pages.Team.neuenTeamCodeErzeugen');
+let RENEW_TEXT = $RENEW_TEXT();
+$modulText(() => (RENEW_TEXT = $RENEW_TEXT()));
 
 export function Team() {
   const { data, role } = useOd();
@@ -41,12 +45,12 @@ export function Team() {
   }
 
   async function remove(m: OdMember, codeActive: boolean) {
-    const ok = await act(() => data.removeMember(m.membership_id), `${m.email} aus dem Team entfernen? Bisherige Einsätze bleiben erhalten.`);
+    const ok = await act(() => data.removeMember(m.membership_id), $t('od.pages.Team.ausDemTeamEntfernen', { email: m.email }));
     // Der Team-Code gilt 30 Tage für beliebig viele Beitritte — wer entfernt wurde, kennt ihn meist (wie in der App).
     if (ok && codeActive) {
       await act(
         () => data.teamCode(true),
-        `${m.email} kennt vermutlich den aktuellen Team-Code und könnte damit wieder beitreten.\n\n${RENEW_TEXT}`,
+        $t('od.pages.Team.kenntVermutlichDenAktuellen', { email: m.email, RENEW_TEXT }),
       );
     }
   }
@@ -56,11 +60,9 @@ export function Team() {
 
   return (
     <>
-      <h1>Team</h1>
+      <h1>{$t('od.pages.Team.team')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Der Inhaber und die Verwalter (vom Inhaber ernannt) verwalten Objekte und Leistungen, Mitarbeiter dokumentieren in der App.
-        Verwalter teilen außerdem den Team-Code und entfernen Mitarbeiter. Abo, Plätze und Auftraggeber-Links bleiben beim Inhaber.
-        Team-Stufen: Pro 20 · Team 50 · Team XL 100 Plätze (Verwalter belegen einen Platz).
+        {$t('od.pages.Team.derInhaberUndDie')}
       </p>
       <LoadGuard state={state}>
         {({ members, code, ohnePro, proUnklar }) => {
@@ -69,30 +71,30 @@ export function Team() {
             <>
               {ohnePro && (
                 <div className="info-box">
-                  Mitarbeiter einladen gehört zu ObjektDex Pro — Pro schließt du in der ObjektDex-App unter „Mehr › ObjektDex Pro“ ab.
+                  {$t('od.pages.Team.mitarbeiterEinladenGehoertZu')}
                 </div>
               )}
               {proUnklar && (
                 <div className="info-box">
                   {PRO_UNKLAR}{" "}
                   <button className="btn ghost small" onClick={() => state.reload()}>
-                    Erneut prüfen
+                    {$t('od.pages.Team.erneutPruefen')}
                   </button>
                 </div>
               )}
               {manages && code && (
                 <div className="card od-code">
                   <div>
-                    <div className="muted small">Team-Code — in der App unter „Ich habe einen Team-Code“ eintippen</div>
+                    <div className="muted small">{$t('od.pages.Team.teamCodeInDer')}</div>
                     <div className="od-code-value mono">{code.code}</div>
                     <div className="muted small">
-                      gültig bis {fmtDayOf(code.expires_at)} · {code.use_count}× genutzt
+                      {$tj('od.pages.Team.gueltigBisGenutzt', { fmtDayOf: fmtDayOf(code.expires_at), use_count: code.use_count })}
                     </div>
                   </div>
                   <div className="row" style={{ gap: 8 }}>
                     <CopyButton text={code.code} />
                     <button className="btn ghost small" disabled={busy} onClick={() => void act(() => data.teamCode(true), RENEW_TEXT)}>
-                      Neuer Code
+                      {$t('od.pages.Team.neuerCode')}
                     </button>
                   </div>
                 </div>
@@ -101,9 +103,9 @@ export function Team() {
                 <table className="od-ops">
                   <thead>
                     <tr>
-                      <th>E-Mail</th>
-                      <th>Rolle</th>
-                      <th>Dabei seit</th>
+                      <th>{$t('od.pages.Team.eMail')}</th>
+                      <th>{$t('od.pages.Team.rolle')}</th>
+                      <th>{$t('od.pages.Team.dabeiSeit')}</th>
                       {manages && <th></th>}
                     </tr>
                   </thead>
@@ -113,11 +115,11 @@ export function Team() {
                         <td className="wrap">{m.email}</td>
                         <td>
                           {m.role === 'owner' ? (
-                            <span className="badge green">Inhaber</span>
+                            <span className="badge green">{$t('od.pages.Team.inhaber')}</span>
                           ) : m.role === 'admin' ? (
-                            <span className="badge">Verwalter</span>
+                            <span className="badge">{$t('od.pages.Team.verwalter')}</span>
                           ) : (
-                            <span className="badge">Mitarbeiter</span>
+                            <span className="badge">{$t('od.pages.Team.mitarbeiter')}</span>
                           )}
                         </td>
                         <td className="muted">{fmtDateTimeB(m.joined_at)}</td>
@@ -131,25 +133,25 @@ export function Team() {
                                   onClick={() =>
                                     void act(
                                       () => data.setMemberRole(m.user_id, 'admin'),
-                                      `${m.email} zum Verwalter machen?\n\nVerwalter dürfen zusätzlich Objekte und Leistungen anlegen und verwalten, den Team-Code teilen und erneuern und Mitarbeiter entfernen. Stornos, Auftraggeber-Links und das Abo bleiben bei dir.`,
+                                      $t('od.pages.Team.zumVerwalterMachenVerwalter', { email: m.email }),
                                     )
                                   }
                                 >
-                                  Zum Verwalter
+                                  {$t('od.pages.Team.zumVerwalter')}
                                 </button>
                               )}
                               {owner && m.role === 'admin' && (
                                 <button
                                   className="btn ghost small"
                                   disabled={busy}
-                                  onClick={() => void act(() => data.setMemberRole(m.user_id, 'worker'), `${m.email} die Verwalter-Rechte entziehen? Danach ist ${m.email} wieder Mitarbeiter.`)}
+                                  onClick={() => void act(() => data.setMemberRole(m.user_id, 'worker'), $t('od.pages.Team.dieVerwalterRechteEntziehen', { email: m.email, email2: m.email }))}
                                 >
-                                  Rechte entziehen
+                                  {$t('od.pages.Team.rechteEntziehen')}
                                 </button>
                               )}
                               {canRemove(m) && (
                                 <button className="btn ghost small od-danger" disabled={busy} onClick={() => void remove(m, codeActive)}>
-                                  Entfernen
+                                  {$t('od.pages.Team.entfernen')}
                                 </button>
                               )}
                             </div>

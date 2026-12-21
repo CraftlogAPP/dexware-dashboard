@@ -1,5 +1,7 @@
 // ObjektDex — Zeilen-Typen wie in der Datenbank (ObjektDex/supabase/schema.sql, Vertrag: ObjektDex/SCHEMA.md).
 import type { Cadence, Day, DayStatus } from './turnus';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/od.ts';
 
 export interface OdProperty {
   id: string;
@@ -138,10 +140,10 @@ export type ServiceInput = Pick<OdService, 'property_id' | 'name' | 'cadence' | 
 export const SHARE_BASE_URL = 'https://objektdex.dexware.app/nachweis/#';
 
 export const STATUS_LABEL: Record<DayStatus, string> = {
-  overdue: 'Überfällig',
-  open: 'Offen',
-  done: 'Erledigt',
-  none: 'Heute nichts fällig',
+  get overdue() { return $t('od.types.ueberfaellig'); },
+  get open() { return $t('od.types.offen'); },
+  get done() { return $t('od.types.erledigt'); },
+  get none() { return $t('od.types.heuteNichtsFaellig'); },
 };
 export const STATUS_BADGE: Record<DayStatus, string> = {
   overdue: 'badge red',

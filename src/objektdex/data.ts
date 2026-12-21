@@ -20,6 +20,8 @@ import type {
   ServiceInput,
 } from './types';
 import type { OdLeistungNeu, OdObjektNeu, OdStreckeKurz, OdStreckeNeu } from './uebernahme';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/od.ts';
 
 export interface OdData {
   listProperties(): Promise<OdProperty[]>;
@@ -102,12 +104,12 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
     const { error } = await sb.from(table).insert(rows.map((r) => ({ ...r, org_id: orgId })));
     if (!error) return;
     if (error.code === '23505' && rows.length === 1) return;
-    fail(`${what} konnten nicht angelegt werden`, error);
+    fail($t('od.data.konntenNichtAngelegtWerden', { what }), error);
   }
   return {
     async listProperties() {
       const { data, error } = await fetchAllRows<OdProperty>((a, b) => sb.from('property').select('*').order('name').order('id').range(a, b));
-      if (error) fail('Objekte konnten nicht geladen werden', error);
+      if (error) fail($t('od.data.objekteKonntenNichtGeladen'), error);
       return data;
     },
     async saveProperty(p) {
@@ -129,17 +131,17 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
           ? sb.from('property').upsert({ ...row, org_id: orgId, id: p.neu_id }).select('id')
           : sb.from('property').insert({ ...row, org_id: orgId }).select('id');
       const { data, error } = await q;
-      if (error) fail('Objekt nicht gespeichert', error);
-      if (!data?.length) throw new Error('Objekt nicht gespeichert: Objekte verwalten nur Inhaber und Verwalter.');
+      if (error) fail($t('od.data.objektNichtGespeichert'), error);
+      if (!data?.length) throw new Error($t('od.data.objektNichtGespeichertObjekte'));
     },
     async setPropertyActive(id, active) {
       const { data, error } = await sb.from('property').update({ active }).eq('id', id).select('id');
-      if (error) fail('Objekt nicht geändert', error);
-      if (!data?.length) throw new Error('Nicht geändert: nur Inhaber und Verwalter können Objekte pausieren.');
+      if (error) fail($t('od.data.objektNichtGeaendert'), error);
+      if (!data?.length) throw new Error($t('od.data.nichtGeaendertNurInhaber'));
     },
     async listServices() {
       const { data, error } = await fetchAllRows<OdService>((a, b) => sb.from('service').select('*').order('sort').order('name').order('id').range(a, b));
-      if (error) fail('Leistungen konnten nicht geladen werden', error);
+      if (error) fail($t('od.data.leistungenKonntenNichtGeladen'), error);
       return data.map((s) => ({ ...s, weekdays: (s.weekdays ?? []).map(Number) }));
     },
     async saveService(s) {
@@ -155,13 +157,13 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
         ? sb.from('service').update(row).eq('id', s.id).select('id')
         : sb.from('service').insert({ ...row, org_id: orgId, property_id: s.property_id, template_key: s.template_key ?? null }).select('id');
       const { data, error } = await q;
-      if (error) fail('Leistung nicht gespeichert', error);
-      if (!data?.length) throw new Error('Leistung nicht gespeichert: Leistungen verwalten nur Inhaber und Verwalter.');
+      if (error) fail($t('od.data.leistungNichtGespeichert'), error);
+      if (!data?.length) throw new Error($t('od.data.leistungNichtGespeichertLeistung'));
     },
     async setServiceActive(id, active) {
       const { data, error } = await sb.from('service').update({ active }).eq('id', id).select('id');
-      if (error) fail('Leistung nicht geändert', error);
-      if (!data?.length) throw new Error('Nicht geändert: Leistungen verwalten nur Inhaber und Verwalter.');
+      if (error) fail($t('od.data.leistungNichtGeaendert'), error);
+      if (!data?.length) throw new Error($t('od.data.nichtGeaendertLeistungenVerwalte'));
     },
     async listOperations({ from, to, propertyId }) {
       const fromIso = berlinStartIso(from);
@@ -171,21 +173,21 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
         if (propertyId) q = q.eq('property_id', propertyId);
         return q.order('started_at', { ascending: false }).order('id').range(a, b);
       });
-      if (error) fail('Einsätze konnten nicht geladen werden', error);
+      if (error) fail($t('od.data.einsaetzeKonntenNichtGeladen'), error);
       return data;
     },
     async cancelOperation(id, reason) {
       const { error } = await sb.rpc('cancel_operation', { p_operation: id, p_reason: reason });
-      if (error) fail('Nicht storniert', error);
+      if (error) fail($t('od.data.nichtStorniert'), error);
     },
     async listDefects() {
       const { data, error } = await fetchAllRows<OdDefect>((a, b) => sb.from('defect').select(DEFECT_COLS).order('created_at', { ascending: false }).order('id').range(a, b));
-      if (error) fail('Mängel konnten nicht geladen werden', error);
+      if (error) fail($t('od.data.maengelKonntenNichtGeladen'), error);
       return data;
     },
     async resolveDefect(id, note, name) {
       const { error } = await sb.rpc('resolve_defect', { p_defect: id, p_note: note.trim() || null, p_name: name.trim() || null });
-      if (error) fail('Nicht als erledigt gespeichert', error);
+      if (error) fail($t('od.data.nichtAlsErledigtGespeichert'), error);
     },
     async photos(kind, ids) {
       const out = new Map<string, string[]>();
@@ -193,7 +195,7 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
       const rows: { id: string; photo_urls: string[] }[] = [];
       for (let i = 0; i < ids.length; i += 100) {
         const { data, error } = await sb.from(kind).select('id, photo_urls').in('id', ids.slice(i, i + 100));
-        if (error) fail('Fotos konnten nicht geladen werden', error);
+        if (error) fail($t('od.data.fotosKonntenNichtGeladen'), error);
         rows.push(...((data ?? []) as { id: string; photo_urls: string[] }[]));
       }
       const paths = [...new Set(rows.flatMap((r) => (r.photo_urls ?? []).filter((u) => u.startsWith(STORAGE)).map((u) => u.slice(STORAGE.length))))];
@@ -214,67 +216,67 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
     },
     async todayOverview(day) {
       const { data, error } = await sb.rpc('today_overview', { p_day: day });
-      if (error) fail('Heute-Übersicht konnte nicht geladen werden', error);
+      if (error) fail($t('od.data.heuteUebersichtKonnteNicht'), error);
       return (data ?? []) as OdTodayRow[];
     },
     async sollIst(propertyId, from, to) {
       const { data, error } = await sb.rpc('soll_ist', { p_property: propertyId, p_from: from, p_to: to });
-      if (error) fail('Soll/Ist konnte nicht geladen werden', error);
+      if (error) fail($t('od.data.sollIstKonnteNicht'), error);
       return (data ?? []) as OdSollIstRow[];
     },
     async listShareLinks() {
       const { data, error } = await fetchAllRows<OdShareLink>((a, b) =>
         sb.from('share_link').select('id, property_id, label, created_at, revoked_at, last_viewed_at, view_count').order('created_at', { ascending: false }).order('id').range(a, b),
       );
-      if (error) fail('Links konnten nicht geladen werden', error);
+      if (error) fail($t('od.data.linksKonntenNichtGeladen'), error);
       return data;
     },
     async createShareLink(propertyId, label) {
       const { data, error } = await sb.rpc('create_share_link', { p_property: propertyId, p_label: label.trim() || null });
       if (error) {
-        if (/too many/i.test(error.message)) throw new Error('Höchstens 5 offene Links je Objekt — bitte zuerst einen alten widerrufen.');
-        fail('Link nicht erstellt', error);
+        if (/too many/i.test(error.message)) throw new Error($t('od.data.hoechstens5OffeneLinks'));
+        fail($t('od.data.linkNichtErstellt'), error);
       }
       return String(data);
     },
     async revokeShareLink(id) {
       const { error } = await sb.rpc('revoke_share_link', { p_link: id });
-      if (error) fail('Link nicht widerrufen', error);
+      if (error) fail($t('od.data.linkNichtWiderrufen'), error);
     },
     async listMembers() {
       const { data, error } = await sb.rpc('list_members');
-      if (error) fail('Team konnte nicht geladen werden', error);
+      if (error) fail($t('od.data.teamKonnteNichtGeladen'), error);
       return ((data ?? []) as OdMember[]).map((m) => ({ ...m, role: parseRole(m.role) }));
     },
     async teamCode(renew) {
       const { data, error } = await sb.rpc('team_code', { p_renew: renew });
-      if (error) fail('Team-Code nicht verfügbar', error);
+      if (error) fail($t('od.data.teamCodeNichtVerfuegbar'), error);
       const r = Array.isArray(data) ? data[0] : data;
       return r ?? null;
     },
     async removeMember(membershipId) {
       const { error } = await sb.rpc('remove_member', { p_membership: membershipId });
       if (error) {
-        if (/Verwalter kann nur der Inhaber/i.test(error.message)) throw new Error('Verwalter kann nur der Inhaber entfernen.');
-        fail('Mitglied nicht entfernt', error);
+        if (/Verwalter kann nur der Inhaber/i.test(error.message)) throw new Error($t('od.data.verwalterKannNurDer'));
+        fail($t('od.data.mitgliedNichtEntfernt'), error);
       }
     },
     async setMemberRole(userId, role) {
       const { error } = await sb.rpc('set_member_role', { p_user: userId, p_role: role });
       if (error) {
-        if (/nur der Inhaber/i.test(error.message)) throw new Error('Verwalter ernennen darf nur der Inhaber des Betriebs.');
-        fail('Rolle nicht geändert', error);
+        if (/nur der Inhaber/i.test(error.message)) throw new Error($t('od.data.verwalterErnennenDarfNur'));
+        fail($t('od.data.rolleNichtGeaendert'), error);
       }
     },
     // Grenzen und PDF: frische Server-Antwort, bei Störung der letzte sichere Stand (nie pauschal „Pro“)
     proStatus: () => orgProStand(sb, 'objektdex', true),
-    createProperties: (rows) => insertRows('property', rows, 'Objekte'),
+    createProperties: (rows) => insertRows('property', rows, $t('od.data.objekte')),
     async listRoutes() {
       const { data, error } = await fetchAllRows<OdStreckeKurz>((a, b) => sb.from('route').select('id, name').order('name').order('id').range(a, b));
-      if (error) fail('Runden konnten nicht geladen werden', error);
+      if (error) fail($t('od.data.rundenKonntenNichtGeladen'), error);
       return data;
     },
-    createRoutes: (rows) => insertRows('route', rows, 'Runden'),
-    createServices: (rows) => insertRows('service', rows, 'Leistungen'),
+    createRoutes: (rows) => insertRows('route', rows, $t('od.data.runden')),
+    createServices: (rows) => insertRows('service', rows, $t('od.data.leistungen')),
   };
 }

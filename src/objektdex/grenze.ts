@@ -5,15 +5,21 @@
 // (Node-testbar).
 
 import { PRO_UNKLAR } from '../lib/proStand.ts';
+import { $t, $modulText } from '../i18n/index.ts';
+import '../i18n/de/od.ts';
 
 /** Wie FREE_LIMITS in der App: 2 AKTIVE Objekte, keine Runden (Runden sind Pro) */
 export const GRATIS_OBJEKTE = 2;
 export const GRATIS_STRECKEN = 0;
 
 // ObjektDex gehört nicht zum Suite-Abo (Alex, 26.11.2026) — deshalb kein Suite-Hinweis.
-const PRO_WEG = 'Pro schließt du in der ObjektDex-App unter „Abo“ ab.';
+const $PRO_WEG = () => $t('od.grenze.proSchliesstDuIn');
+let PRO_WEG = $PRO_WEG();
+$modulText(() => (PRO_WEG = $PRO_WEG()));
 /** Verwalter legen seit 12.12.2026 Objekte an (NACHTRAG-VERWALTER-OBJEKTE), buchen aber kein Pro — statt des Kaufwegs. */
-export const PRO_WEG_VERWALTER = 'Pro bucht der Inhaber des Betriebs.';
+const $PRO_WEG_VERWALTER = () => $t('od.grenze.proBuchtDerInhaber');
+export let PRO_WEG_VERWALTER = $PRO_WEG_VERWALTER();
+$modulText(() => (PRO_WEG_VERWALTER = $PRO_WEG_VERWALTER()));
 /** Kaufweg-Satz je Rolle: der Inhaber bekommt den Weg zum Abo, Verwalter den Hinweis auf den Inhaber. */
 export const proWeg = (inhaber = true): string => (inhaber ? PRO_WEG : PRO_WEG_VERWALTER);
 
@@ -35,20 +41,22 @@ export function gratisRahmen(pro: boolean | null, aktiveObjekte: number): { obje
 export function objektGrenzeText(pro: boolean | null, aktiveObjekte: number, inhaber = true): string | null {
   if (pro === true || aktiveObjekte < GRATIS_OBJEKTE) return null;
   if (pro === null) return PRO_UNKLAR;
-  return `Ohne ObjektDex Pro sind ${GRATIS_OBJEKTE} aktive Objekte möglich — dein Betrieb hat ${aktiveObjekte}. ${proWeg(inhaber)} Alternativ ein anderes Objekt pausieren.`;
+  return $t('od.grenze.ohneObjektdexProSind', { GRATIS_OBJEKTE, aktiveObjekte, proWeg: proWeg(inhaber) });
 }
 
 /** Auftraggeber-Link (Pro wie in der App, ShareLinksScreen): null = erlaubt, sonst der Satz für die Meldung. */
 export function linkGrenzeText(pro: boolean | null): string | null {
   if (pro === true) return null;
   if (pro === null) return PRO_UNKLAR;
-  return `Auftraggeber-Links gehören zu ObjektDex Pro. ${PRO_WEG}`;
+  return $t('od.grenze.auftraggeberLinksGehoerenZu', { PRO_WEG });
 }
 
 /** Team-Code (Pro wie in der App, TeamScreen): Hinweis, wenn der Betrieb sicher kein Pro hat. */
-export const TEAM_PRO_TEXT = `Mitarbeiter einladen gehört zu ObjektDex Pro — ${PRO_WEG}`;
+const $TEAM_PRO_TEXT = () => $t('od.grenze.mitarbeiterEinladenGehoertZu', { PRO_WEG });
+export let TEAM_PRO_TEXT = $TEAM_PRO_TEXT();
+$modulText(() => (TEAM_PRO_TEXT = $TEAM_PRO_TEXT()));
 
 /** Ablehnung durch den Server (Auslöser) beim Objekt-Speichern → derselbe Satz wie an der Oberfläche (je Rolle). */
 export const objektGrenzeServer = (inhaber = true): string =>
-  `Ohne ObjektDex Pro sind ${GRATIS_OBJEKTE} aktive Objekte möglich. ${proWeg(inhaber)} Alternativ ein anderes Objekt pausieren.`;
+  $t('od.grenze.ohneObjektdexProSind2', { GRATIS_OBJEKTE, proWeg: proWeg(inhaber) });
 export const OBJEKT_GRENZE_SERVER = objektGrenzeServer(true);

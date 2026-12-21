@@ -7,6 +7,8 @@ import { useOd } from '../context';
 import { DayBadge } from '../parts';
 import { todayBerlin } from '../turnus';
 import { PropertyDialog } from './PropertyDetail';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/od-pages.ts';
 
 export function Properties() {
   const { data, role, base } = useOd();
@@ -24,31 +26,31 @@ export function Properties() {
   return (
     <>
       <div className="section-head">
-        <h1 style={{ margin: 0 }}>Objekte</h1>
+        <h1 style={{ margin: 0 }}>{$t('od.pages.Properties.objekte')}</h1>
         <div className="spacer" />
         {verwaltet && (
           <div className="row" style={{ gap: 8 }}>
             <Link className="btn ghost" to={`${base}/objekte/leistungen`}>
-              Leistungen für mehrere Objekte
+              {$t('od.pages.Properties.leistungenFuerMehrereObjekte')}
             </Link>
             <button className="btn" onClick={() => setAdding(true)}>
-              ＋ Objekt anlegen
+              {$t('od.pages.Properties.objektAnlegen')}
             </button>
           </div>
         )}
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Je Objekt die Leistungen mit Turnus — daraus entstehen „Heute“ und Soll/Ist.
+        {$t('od.pages.Properties.jeObjektDieLeistungen')}
       </p>
       {verwaltet && (
         <p className="small" style={{ marginTop: -4 }}>
-          Objekte übernehmen:{' '}
+          {$tj('od.pages.Properties.objekteUebernehmen', { w: ' ' })}
           {role === 'owner' && (
             <>
-              <Link to={`${base}/aus-winterdex`}>aus WinterDex</Link> ·{' '}
+              <Link to={`${base}/aus-winterdex`}>{$t('od.pages.Properties.ausWinterdex')}</Link> ·{' '}
             </>
           )}
-          <Link to={`${base}/objekte/import`}>aus einer Excel-Liste</Link>
+          <Link to={`${base}/objekte/import`}>{$t('od.pages.Properties.ausEinerExcelListe')}</Link>
         </p>
       )}
       {adding && (
@@ -67,11 +69,10 @@ export function Properties() {
           if (!props.length) {
             return (
               <div className="card empty">
-                Noch keine Objekte. Leg das erste Objekt an — oder in der App.
+                {$t('od.pages.Properties.nochKeineObjekteLeg')}
                 {role === 'owner' && (
                   <>
-                    {' '}
-                    Du nutzt WinterDex? <Link to={`${base}/aus-winterdex`}>Objekte und Strecken von dort übernehmen</Link>
+                    {$tj('od.pages.Properties.duNutztWinterdex', { w: ' ' })}<Link to={`${base}/aus-winterdex`}>{$t('od.pages.Properties.objekteUndStreckenVon')}</Link>
                   </>
                 )}
               </div>
@@ -83,11 +84,11 @@ export function Properties() {
                 <table>
                   <thead>
                     <tr>
-                      <th>Objekt</th>
-                      <th>Auftraggeber</th>
-                      <th>Heute</th>
-                      <th>Leistungen</th>
-                      <th>Offene Mängel</th>
+                      <th>{$t('od.pages.Properties.objekt')}</th>
+                      <th>{$t('od.pages.Properties.auftraggeber')}</th>
+                      <th>{$t('od.pages.Properties.heute')}</th>
+                      <th>{$t('od.pages.Properties.leistungen')}</th>
+                      <th>{$t('od.pages.Properties.offeneMaengel')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -104,8 +105,8 @@ export function Properties() {
                             <div className="muted small">{p.address || '—'}</div>
                           </td>
                           <td className="wrap muted">{p.customer_name ?? '—'}</td>
-                          <td>{!p.active ? <span className="badge">pausiert</span> : t ? <DayBadge status={t.status} /> : '—'}</td>
-                          <td>{n || <span className="badge amber">keine</span>}</td>
+                          <td>{!p.active ? <span className="badge">{$t('od.pages.Properties.pausiert')}</span> : t ? <DayBadge status={t.status} /> : '—'}</td>
+                          <td>{n || <span className="badge amber">{$t('od.pages.Properties.keine')}</span>}</td>
                           <td>{d ? <span className="badge red">{d}</span> : <span className="muted">—</span>}</td>
                         </tr>
                       );
@@ -115,7 +116,7 @@ export function Properties() {
               </div>
               {paused.length > 0 && (
                 <button className="btn ghost small" style={{ marginTop: 10 }} onClick={() => setShowPaused((v) => !v)}>
-                  {showPaused ? 'Pausierte ausblenden' : `Pausierte Objekte zeigen (${paused.length})`}
+                  {showPaused ? $t('od.pages.Properties.pausierteAusblenden') : $t('od.pages.Properties.pausierteObjekteZeigen', { length: paused.length })}
                 </button>
               )}
             </>

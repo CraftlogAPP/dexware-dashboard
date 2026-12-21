@@ -27,6 +27,8 @@ import type { OdData } from '../data';
 import { objektGrenzeServer, objektGrenzeText } from '../grenze';
 import { istGratisGrenze } from '../../lib/proStand';
 import { adresseGeaendertMitPunkt, kartenpunktLeeren } from '../nachweisRegeln';
+import { $t, $gebiet } from '../../i18n/index.ts';
+import '../../i18n/de/od-pages.ts';
 
 export function PropertyDetail() {
   const { id = '' } = useParams();
@@ -74,48 +76,47 @@ export function PropertyDetail() {
     <LoadGuard state={state}>
       {({ p, services, defects, ops, si, status }) =>
         !p ? (
-          <div className="info-box">Objekt nicht gefunden.</div>
+          <div className="info-box">{$t('od.pages.PropertyDetail.objektNichtGefunden')}</div>
         ) : (
           <>
             <p className="small">
-              <Link to={`${base}/objekte`}>← Objekte</Link>
+              <Link to={`${base}/objekte`}>{$t('od.pages.PropertyDetail.objekte')}</Link>
             </p>
             <div className="section-head">
               <h1 style={{ margin: 0 }}>{p.name}</h1>
               <div className="spacer" />
-              {p.active ? <DayBadge status={status} /> : <span className="badge">pausiert</span>}
+              {p.active ? <DayBadge status={status} /> : <span className="badge">{$t('od.pages.PropertyDetail.pausiert')}</span>}
             </div>
             <p className="muted" style={{ marginTop: -4 }}>
-              {p.address || 'ohne Adresse'}
-              {p.customer_name ? ` · für ${p.customer_name}` : ''}
+              {p.address || $t('od.pages.PropertyDetail.ohneAdresse')}
+              {p.customer_name ? $t('od.pages.PropertyDetail.fuer', { customer_name: p.customer_name }) : ''}
             </p>
             {p.address && (p.lat == null || p.lng == null) && (
               <p className="small muted" style={{ marginTop: -6 }}>
-                Noch kein Kartenpunkt – die ObjektDex-App bestimmt ihn aus der Adresse (meist beim nächsten Öffnen der
-                Objekte). Bis dahin steht bei neuen Einsätzen kein Abstand zum Objekt.
+                {$t('od.pages.PropertyDetail.nochKeinKartenpunktDie')}
               </p>
             )}
             <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
               <Link className="btn small" to={`${base}/nachweis?objekt=${p.id}`}>
-                PDF-Nachweis
+                {$t('od.pages.PropertyDetail.pdfNachweis')}
               </Link>
               <Link className="btn ghost small" to={`${base}/soll-ist?objekt=${p.id}`}>
-                Soll/Ist
+                {$t('od.pages.PropertyDetail.sollIst')}
               </Link>
               {role !== 'worker' && (
-                <Link className="btn ghost small" to={`${base}/jahresnachweis?objekt=${p.id}`} title="Winterdienst aus WinterDex und Objektbetreuung in einem PDF">
-                  Ganzjahres-Nachweis
+                <Link className="btn ghost small" to={`${base}/jahresnachweis?objekt=${p.id}`} title={$t('od.pages.PropertyDetail.winterdienstAusWinterdexUnd')}>
+                  {$t('od.pages.PropertyDetail.ganzjahresNachweis')}
                 </Link>
               )}
               {owner && (
                 <Link className="btn ghost small" to={`${base}/links?objekt=${p.id}`}>
-                  Auftraggeber-Link
+                  {$t('od.pages.PropertyDetail.auftraggeberLink')}
                 </Link>
               )}
               {verwaltet && (
                 <>
                   <button className="btn ghost small" onClick={() => setEditing(true)}>
-                    Objekt bearbeiten
+                    {$t('od.pages.PropertyDetail.objektBearbeiten')}
                   </button>
                   <button
                     className="btn ghost small"
@@ -126,36 +127,36 @@ export function PropertyDetail() {
                           if (!p.active) await grenzePruefen(data, owner);
                           await mitGrenzText(data.setPropertyActive(p.id, !p.active), owner);
                         },
-                        p.active ? 'Objekt pausieren? Es erscheint dann nicht mehr unter „Heute“. Nachweise bleiben erhalten.' : 'Objekt wieder aktivieren?',
+                        p.active ? $t('od.pages.PropertyDetail.objektPausierenEsErscheint') : $t('od.pages.PropertyDetail.objektWiederAktivieren'),
                       )
                     }
                   >
-                    {p.active ? 'Pausieren' : 'Wieder aktivieren'}
+                    {p.active ? $t('od.pages.PropertyDetail.pausieren') : $t('od.pages.PropertyDetail.wiederAktivieren')}
                   </button>
                 </>
               )}
             </div>
 
             <div className="section-head">
-              <h2>Leistungen · Soll/Ist {monthName(today)}</h2>
+              <h2>{$t('od.pages.PropertyDetail.leistungenSollIst')}{monthName(today)}</h2>
               <div className="spacer" />
               {verwaltet && (
                 <button className="btn small" onClick={() => setSvcEdit('new')}>
-                  ＋ Leistung
+                  {$t('od.pages.PropertyDetail.leistung')}
                 </button>
               )}
             </div>
             {services.length === 0 ? (
-              <div className="card empty">Noch keine Leistungen. Ohne Leistungen ist das Objekt nie „fällig“.</div>
+              <div className="card empty">{$t('od.pages.PropertyDetail.nochKeineLeistungenOhne')}</div>
             ) : (
               <div className="table-wrap">
                 <table className="od-ops">
                   <thead>
                     <tr>
-                      <th>Leistung</th>
-                      <th>Turnus</th>
-                      <th>Nächster Termin</th>
-                      <th>Soll/Ist</th>
+                      <th>{$t('od.pages.PropertyDetail.leistung2')}</th>
+                      <th>{$t('od.pages.PropertyDetail.turnus')}</th>
+                      <th>{$t('od.pages.PropertyDetail.naechsterTermin')}</th>
+                      <th>{$t('od.pages.PropertyDetail.sollIst')}</th>
                       {verwaltet && <th></th>}
                     </tr>
                   </thead>
@@ -170,7 +171,7 @@ export function PropertyDetail() {
                           <tr key={sv.id} className={sv.active ? undefined : 'od-ended'}>
                             <td className="wrap">
                               <b>{sv.name}</b>
-                              {!sv.active && <div className="muted small">beendet {sv.end_on ? `am ${formatDay(sv.end_on)}` : ''}</div>}
+                              {!sv.active && <div className="muted small">{$t('od.pages.PropertyDetail.beendet')}{sv.end_on ? `am ${formatDay(sv.end_on)}` : ''}</div>}
                             </td>
                             <td className="wrap muted">{cadenceText(spec)}</td>
                             <td className="muted">{nd ? formatDay(nd) : '—'}</td>
@@ -180,7 +181,7 @@ export function PropertyDetail() {
                                 {sv.active ? (
                                   <>
                                     <button className="btn ghost small" onClick={() => setSvcEdit(sv)}>
-                                      Ändern
+                                      {$t('od.pages.PropertyDetail.aendern')}
                                     </button>
                                     <button
                                       className="btn ghost small"
@@ -188,18 +189,18 @@ export function PropertyDetail() {
                                       onClick={() =>
                                         void toggle(
                                           () => data.setServiceActive(sv.id, false),
-                                          `„${sv.name}“ beenden? Ab heute nicht mehr fällig. Alte Nachweise behalten die Leistung.`,
+                                          $t('od.pages.PropertyDetail.beendenAbHeuteNicht', { name: sv.name }),
                                         )
                                       }
                                     >
-                                      Beenden
+                                      {$t('od.pages.PropertyDetail.beenden')}
                                     </button>
                                   </>
                                 ) : sv.replaced_by ? (
-                                  <span className="muted small">ersetzt</span>
+                                  <span className="muted small">{$t('od.pages.PropertyDetail.ersetzt')}</span>
                                 ) : (
-                                  <button className="btn ghost small" disabled={busy} onClick={() => void toggle(() => data.setServiceActive(sv.id, true), `„${sv.name}“ wieder aufnehmen?`)}>
-                                    Wieder aufnehmen
+                                  <button className="btn ghost small" disabled={busy} onClick={() => void toggle(() => data.setServiceActive(sv.id, true), $t('od.pages.PropertyDetail.wiederAufnehmen2', { name: sv.name }))}>
+                                    {$t('od.pages.PropertyDetail.wiederAufnehmen')}
                                   </button>
                                 )}
                               </td>
@@ -215,13 +216,13 @@ export function PropertyDetail() {
             <div className="od-two">
               <div>
                 <div className="section-head">
-                  <h2>Offene Mängel</h2>
+                  <h2>{$t('od.pages.PropertyDetail.offeneMaengel')}</h2>
                   <Link className="small" to={`${base}/maengel?objekt=${p.id}`}>
-                    Alle →
+                    {$t('od.pages.PropertyDetail.alle')}
                   </Link>
                 </div>
                 {defects.length === 0 ? (
-                  <div className="card empty">Keine offenen Mängel.</div>
+                  <div className="card empty">{$t('od.pages.PropertyDetail.keineOffenenMaengel')}</div>
                 ) : (
                   <div className="card">
                     {defects.map((d) => (
@@ -237,25 +238,25 @@ export function PropertyDetail() {
               </div>
               <div>
                 <div className="section-head">
-                  <h2>Objektdaten</h2>
+                  <h2>{$t('od.pages.PropertyDetail.objektdaten')}</h2>
                 </div>
                 <div className="card od-facts">
-                  <Fact k="Auftraggeber" v={p.customer_name} />
-                  <Fact k="Kontakt" v={p.customer_contact} />
-                  <Fact k="Ansprechpartner vor Ort" v={p.contact_person} />
-                  <Fact k="Notiz" v={p.notes} />
+                  <Fact k={$t('od.pages.PropertyDetail.auftraggeber')} v={p.customer_name} />
+                  <Fact k={$t('od.pages.PropertyDetail.kontakt')} v={p.customer_contact} />
+                  <Fact k={$t('od.pages.PropertyDetail.ansprechpartnerVorOrt')} v={p.contact_person} />
+                  <Fact k={$t('od.pages.PropertyDetail.notiz')} v={p.notes} />
                 </div>
               </div>
             </div>
 
             <div className="section-head">
-              <h2>Letzte Einsätze</h2>
+              <h2>{$t('od.pages.PropertyDetail.letzteEinsaetze')}</h2>
               <Link className="small" to={`${base}/einsaetze?objekt=${p.id}`}>
-                Alle →
+                {$t('od.pages.PropertyDetail.alle')}
               </Link>
             </div>
             {ops.length === 0 ? (
-              <div className="card empty">In den letzten 60 Tagen keine Einsätze.</div>
+              <div className="card empty">{$t('od.pages.PropertyDetail.inDenLetzten60')}</div>
             ) : (
               <div className="table-wrap">
                 <table className="od-ops">
@@ -263,7 +264,7 @@ export function PropertyDetail() {
                     {ops.map((o) => (
                       <tr key={o.id} className={o.canceled ? 'od-canceled' : undefined}>
                         <td>{fmtDateTimeB(o.started_at)}</td>
-                        <td className="wrap">{o.canceled ? <span className="badge red">Storniert</span> : o.services.map((x) => x.name).join(' · ') || 'Kontrolle vor Ort'}</td>
+                        <td className="wrap">{o.canceled ? <span className="badge red">{$t('od.pages.PropertyDetail.storniert')}</span> : o.services.map((x) => x.name).join(' · ') || $t('od.pages.PropertyDetail.kontrolleVorOrt')}</td>
                         <td className="muted">{o.performer_name ?? '—'}</td>
                       </tr>
                     ))}
@@ -289,7 +290,7 @@ export function PropertyDetail() {
   );
 }
 
-const monthName = (d: string) => new Date(`${d.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString('de-DE', { month: 'long', timeZone: 'Europe/Berlin' });
+const monthName = (d: string) => new Date(`${d.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString($gebiet('de-DE'), { month: 'long', timeZone: 'Europe/Berlin' });
 
 function Fact({ k, v }: { k: string; v: string | null }) {
   return (
@@ -347,28 +348,28 @@ export function PropertyDialog({ property, onClose, onSaved }: { property?: OdPr
   const mitPunkt = property?.lat != null && property?.lng != null;
   return (
     <FormDialog
-      title={property ? 'Objekt bearbeiten' : 'Objekt anlegen'}
-      submitLabel="Speichern"
+      title={property ? $t('od.pages.PropertyDetail.objektBearbeiten') : $t('od.pages.PropertyDetail.objektAnlegen')}
+      submitLabel={$t('od.pages.PropertyDetail.speichern')}
       onClose={onClose}
       onSave={onSave}
       fields={[
-        { key: 'name', label: 'Name', required: true, placeholder: 'z. B. WEG Lindenstraße 12' },
-        { key: 'address', label: 'Adresse', placeholder: 'Straße, PLZ Ort' },
+        { key: 'name', label: $t('od.pages.PropertyDetail.name'), required: true, placeholder: $t('od.pages.PropertyDetail.zBWegLindenstrasse') },
+        { key: 'address', label: $t('od.pages.PropertyDetail.adresse'), placeholder: $t('od.pages.PropertyDetail.strassePlzOrt') },
         ...(mitPunkt
           ? [
               {
                 key: 'kartenpunkt_neu',
-                label: 'Kartenpunkt neu aus der Adresse bestimmen',
+                label: $t('od.pages.PropertyDetail.kartenpunktNeuAusDer'),
                 kind: 'checkbox' as const,
-                hint: 'Die ObjektDex-App setzt den Punkt beim nächsten Öffnen der Objekte neu. Bis dahin steht bei neuen Einsätzen kein Abstand zum Objekt im Nachweis – besser als ein falscher. Nur abwählen, wenn sich bloß die Schreibweise geändert hat.',
+                hint: $t('od.pages.PropertyDetail.dieObjektdexAppSetzt'),
                 showIf: (cur: FormValues) => adresseGeaendertMitPunkt(property, typeof cur.address === 'string' ? cur.address : ''),
               },
             ]
           : []),
-        { key: 'customer_name', label: 'Auftraggeber / Hausverwaltung' },
-        { key: 'customer_contact', label: 'Kontakt Auftraggeber', placeholder: 'Telefon oder E-Mail' },
-        { key: 'contact_person', label: 'Ansprechpartner vor Ort' },
-        { key: 'notes', label: 'Notiz', kind: 'textarea' },
+        { key: 'customer_name', label: $t('od.pages.PropertyDetail.auftraggeberHausverwaltung') },
+        { key: 'customer_contact', label: $t('od.pages.PropertyDetail.kontaktAuftraggeber'), placeholder: $t('od.pages.PropertyDetail.telefonOderEMail') },
+        { key: 'contact_person', label: $t('od.pages.PropertyDetail.ansprechpartnerVorOrt') },
+        { key: 'notes', label: $t('od.pages.PropertyDetail.notiz'), kind: 'textarea' },
       ]}
       initial={{
         name: property?.name ?? '',
@@ -433,10 +434,10 @@ function ServiceDialog({
 
   async function save() {
     setErr(null);
-    if (!name.trim()) return setErr('Bitte einen Namen eingeben.');
-    if (!startDay) return setErr('„Gilt ab“ bitte als TT.MM.JJJJ eingeben.');
-    if ((cadence === 'weekly' || cadence === 'biweekly') && weekdays.length === 0) return setErr('Bitte mindestens einen Wochentag wählen.');
-    if (cadence === 'monthly' && (monthDay < 1 || monthDay > 31)) return setErr('Monatstag bitte zwischen 1 und 31.');
+    if (!name.trim()) return setErr($t('od.pages.PropertyDetail.bitteEinenNamenEingeben'));
+    if (!startDay) return setErr($t('od.pages.PropertyDetail.giltAbBitteAls'));
+    if ((cadence === 'weekly' || cadence === 'biweekly') && weekdays.length === 0) return setErr($t('od.pages.PropertyDetail.bitteMindestensEinenWochentag'));
+    if (cadence === 'monthly' && (monthDay < 1 || monthDay > 31)) return setErr($t('od.pages.PropertyDetail.monatstagBitteZwischen1'));
     setBusy(true);
     try {
       await data.saveService({
@@ -460,7 +461,7 @@ function ServiceDialog({
   }
 
   return (
-    <Modal title={service ? 'Leistung ändern' : 'Leistung anlegen'} onClose={onClose}>
+    <Modal title={service ? $t('od.pages.PropertyDetail.leistungAendern') : $t('od.pages.PropertyDetail.leistungAnlegen')} onClose={onClose}>
       {!service && (
         <div className="od-chips" style={{ marginBottom: 12 }}>
           {SERVICE_TEMPLATES.map((t) => (
@@ -477,11 +478,11 @@ function ServiceDialog({
         </div>
       )}
       <label className="field">
-        Leistung
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="z. B. Treppenhausreinigung" maxLength={80} />
+        {$t('od.pages.PropertyDetail.leistung2')}
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={$t('od.pages.PropertyDetail.zBTreppenhausreinigung')} maxLength={80} />
       </label>
       <div className="field">
-        Wie oft?
+        {$t('od.pages.PropertyDetail.wieOft')}
         <div className="od-chips">
           {(Object.keys(CADENCE_LABELS) as Cadence[]).map((c) => (
             <button key={c} type="button" className={`od-chip ${cadence === c ? 'on' : ''}`} onClick={() => setCadence(c)}>
@@ -492,7 +493,7 @@ function ServiceDialog({
       </div>
       {(cadence === 'weekly' || cadence === 'biweekly') && (
         <div className="field">
-          An welchen Tagen?
+          {$t('od.pages.PropertyDetail.anWelchenTagen')}
           <div className="od-chips">
             {[1, 2, 3, 4, 5, 6, 7].map((d) => (
               <button
@@ -505,14 +506,14 @@ function ServiceDialog({
               </button>
             ))}
             <button type="button" className="od-chip" onClick={() => setWeekdays([1, 2, 3, 4, 5])}>
-              Mo–Fr
+              {$t('od.pages.PropertyDetail.moFr')}
             </button>
           </div>
         </div>
       )}
       {cadence === 'monthly' && (
         <div className="field">
-          Am wievielten?
+          {$t('od.pages.PropertyDetail.amWievielten')}
           <div className="od-chips">
             {[1, 15].map((d) => (
               <button key={d} type="button" className={`od-chip ${monthDay === d ? 'on' : ''}`} onClick={() => setMonthDay(d)}>
@@ -520,7 +521,7 @@ function ServiceDialog({
               </button>
             ))}
             <button type="button" className={`od-chip ${monthDay === 31 ? 'on' : ''}`} onClick={() => setMonthDay(31)}>
-              Monatsletzter
+              {$t('od.pages.PropertyDetail.monatsletzter')}
             </button>
             <input
               type="number"
@@ -529,37 +530,37 @@ function ServiceDialog({
               value={monthDay}
               onChange={(e) => setMonthDay(Math.max(1, Math.min(31, Number(e.target.value) || 1)))}
               style={{ width: 80 }}
-              aria-label="Monatstag"
+              aria-label={$t('od.pages.PropertyDetail.monatstag')}
             />
           </div>
         </div>
       )}
       <div className="od-preview">
         <b>{cadenceText({ cadence, weekdays, monthDay })}</b>
-        <div className="muted small">{cadence === 'on_demand' ? 'Nie fällig — zählt nur, wenn erledigt.' : preview.length ? `Nächste Termine: ${preview.join(', ')}` : 'Kein Termin in Sicht.'}</div>
+        <div className="muted small">{cadence === 'on_demand' ? $t('od.pages.PropertyDetail.nieFaelligZaehltNur') : preview.length ? $t('od.pages.PropertyDetail.naechsteTermine', { join: preview.join(', ') }) : $t('od.pages.PropertyDetail.keinTerminInSicht')}</div>
       </div>
       <div className="row">
         <label className="field" style={{ flex: 1 }}>
-          Gilt ab
+          {$t('od.pages.PropertyDetail.giltAb')}
           <input value={start} onChange={(e) => setStart(e.target.value)} placeholder="TT.MM.JJJJ" />
         </label>
         <label className="field" style={{ flex: 2 }}>
-          Notiz
+          {$t('od.pages.PropertyDetail.notiz')}
           <input value={notes} onChange={(e) => setNotes(e.target.value)} />
         </label>
       </div>
       {err && <div className="error-box">{err}</div>}
       <div className="row" style={{ justifyContent: 'flex-end', gap: 8 }}>
         <button className="btn ghost" onClick={onClose}>
-          Abbrechen
+          {$t('od.pages.PropertyDetail.abbrechen')}
         </button>
         <button className="btn" disabled={busy} onClick={() => void save()}>
-          {busy ? 'Speichern …' : 'Speichern'}
+          {busy ? $t('od.pages.PropertyDetail.speichern2') : $t('od.pages.PropertyDetail.speichern')}
         </button>
       </div>
       <p className="muted small" style={{ marginTop: 8 }}>
-        Soll/Ist zählt ab „Gilt ab“. Endet die Leistung, bleibt sie in alten Nachweisen erhalten.
-        {service ? ' Ein geänderter Turnus gilt ab heute: Läuft die Leistung schon, wird sie ab heute neu geführt, frühere Nachweise behalten den bisherigen Turnus.' : ''}
+        {$t('od.pages.PropertyDetail.sollIstZaehltAb')}
+        {service ? $t('od.pages.PropertyDetail.einGeaenderterTurnusGilt') : ''}
       </p>
     </Modal>
   );

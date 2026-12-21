@@ -5,6 +5,8 @@ import { LoadGuard, useAsync } from '../../components/ui';
 import { useOd } from '../context';
 import { SollIstBadge } from '../parts';
 import { addMonths, cadenceText, lastOfMonth, todayBerlin } from '../turnus';
+import { $t, $tj, $gebiet } from '../../i18n/index.ts';
+import '../../i18n/de/od-pages.ts';
 
 export function SollIst() {
   const { data, base } = useOd();
@@ -28,18 +30,18 @@ export function SollIst() {
 
   return (
     <>
-      <h1>Soll/Ist</h1>
+      <h1>{$t('od.pages.SollIst.sollIst')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Wie oft war eine Leistung laut Turnus fällig — und wie oft wurde sie erledigt? Ein Tag zählt einmal, Stornos zählen nicht.
+        {$t('od.pages.SollIst.wieOftWarEine')}
       </p>
       <div className="card od-filter">
         <label className="field">
-          Monat
+          {$t('od.pages.SollIst.monat')}
           <select value={month} onChange={(e) => setMonth(e.target.value)}>
             {monthOptions.map((m) => (
               <option key={m} value={m}>
-                {new Date(`${m}-15T12:00:00Z`).toLocaleDateString('de-DE', { month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' })}
-                {m === today.slice(0, 7) ? ' (bis heute)' : ''}
+                {new Date(`${m}-15T12:00:00Z`).toLocaleDateString($gebiet('de-DE'), { month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' })}
+                {m === today.slice(0, 7) ? $t('od.pages.SollIst.bisHeute') : ''}
               </option>
             ))}
           </select>
@@ -47,9 +49,9 @@ export function SollIst() {
         <LoadGuard state={state}>
           {({ props }) => (
             <label className="field">
-              Objekt
+              {$t('od.pages.SollIst.objekt')}
               <select value={propertyId} onChange={(e) => setPropertyId(e.target.value)}>
-                <option value="">Alle aktiven Objekte</option>
+                <option value="">{$t('od.pages.SollIst.alleAktivenObjekte')}</option>
                 {props.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -65,8 +67,8 @@ export function SollIst() {
           chosen.length === 0 ? (
             // Leerzustand mit Weg statt leerer Seite (Qualitätsrunde 01.12.2026)
             <div className="card empty">
-              Noch keine aktiven Objekte – Soll/Ist entsteht aus den Leistungen je Objekt.{' '}
-              <Link to={`${base}/objekte`}>Zu den Objekten</Link>
+              {$tj('od.pages.SollIst.nochKeineAktivenObjekte', { w: ' ' })}
+              <Link to={`${base}/objekte`}>{$t('od.pages.SollIst.zuDenObjekten')}</Link>
             </div>
           ) : (
           <div className="od-sollist-grid">
@@ -82,10 +84,10 @@ export function SollIst() {
                       <Link to={`${base}/objekte/${p.id}`}>{p.name}</Link>
                     </h2>
                     <div className="spacer" />
-                    {pct != null && <span className={pct >= 100 ? 'badge green' : pct >= 75 ? 'badge amber' : 'badge red'}>{pct} % erfüllt</span>}
+                    {pct != null && <span className={pct >= 100 ? 'badge green' : pct >= 75 ? 'badge amber' : 'badge red'}>{pct}{$t('od.pages.SollIst.erfuellt')}</span>}
                   </div>
                   {r.length === 0 ? (
-                    <p className="muted">Keine Leistungen in diesem Monat.</p>
+                    <p className="muted">{$t('od.pages.SollIst.keineLeistungenInDiesem')}</p>
                   ) : (
                     <table className="od-sollist">
                       <tbody>

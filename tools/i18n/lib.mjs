@@ -304,11 +304,30 @@ export function schluesselStueck(text) {
 export function namensraum(rel) {
   const r = rel.replace(/\\/g, '/').replace(/\.(tsx?|mts)$/, '');
   if (r.startsWith('src/winterdex/')) return `wd.${r.slice('src/winterdex/'.length).replace(/\//g, '.')}`;
+  // ObjektDex-Bereich (21.12.2026, tools/i18n/umbau-od.mjs)
+  if (r.startsWith('src/objektdex/')) return `od.${r.slice('src/objektdex/'.length).replace(/\//g, '.')}`;
   return `rahmen.${r.replace(/^src\//, '').replace(/\//g, '.')}`;
+}
+let odRahmen = null;
+function OD_RAHMEN() {
+  if (!odRahmen) {
+    try {
+      odRahmen = new Set(JSON.parse(readFileSync(path.join(WURZEL, 'tools', 'i18n', 'umbau-od.json'), 'utf8')).rahmen ?? []);
+    } catch {
+      odRahmen = new Set();
+    }
+  }
+  return odRahmen;
 }
 /** Wörterbuch-Teil einer Datei (eine Datei src/i18n/de/<teil>.ts je Ordner) */
 export function teilVon(rel) {
   const r = rel.replace(/\\/g, '/');
+  if (r.startsWith('src/objektdex/')) {
+    const o = r.slice('src/objektdex/'.length).split('/');
+    return o.length === 1 ? 'od' : `od-${o[0]}`;
+  }
+  // Rahmen-Dateien, die erst der ObjektDex-Umbau erfasst (umbau-od.json „rahmen“) → eigener Teil (rahmen.ts gehört dem WinterDex-Umbau)
+  if (OD_RAHMEN().has(r)) return 'od-rahmen';
   if (!r.startsWith('src/winterdex/')) return 'rahmen';
   const ordner = r.slice('src/winterdex/'.length).split('/');
   return ordner.length === 1 ? 'wd' : `wd-${ordner[0]}`;

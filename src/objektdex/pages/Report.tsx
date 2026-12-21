@@ -9,6 +9,8 @@ import { useOd } from '../context';
 import { buildReportHtml } from '../report';
 import { addMonths, daysBetween, firstOfMonth, formatDay, lastOfMonth, parseGermanDay, todayBerlin } from '../turnus';
 import { maengelImZeitraum, monatsZeitraum, startZeitraum } from '../nachweisRegeln';
+import { $t, $tj, $gebiet } from '../../i18n/index.ts';
+import '../../i18n/de/od-pages.ts';
 
 /** Nächster Schritt nach dem Nachweis: „Als Rechnung abrechnen“ (nur Inhaber/Verwalter) — dezent, mit Pro-Hinweis. */
 function RechnungEintrag({ base, propertyId, per, pro }: { base: string; propertyId: string; per: { from: string; to: string } | null; pro: boolean | null }) {
@@ -17,17 +19,17 @@ function RechnungEintrag({ base, propertyId, per, pro }: { base: string; propert
     <div className="od-re-weiter">
       {ziel ? (
         <Link className="btn ghost" to={ziel}>
-          <Receipt className="i" aria-hidden /> Als Rechnung abrechnen
+          <Receipt className="i" aria-hidden />{$t('od.pages.Report.alsRechnungAbrechnen')}
         </Link>
       ) : (
         <button type="button" className="btn ghost" disabled>
-          <Receipt className="i" aria-hidden /> Als Rechnung abrechnen
+          <Receipt className="i" aria-hidden />{$t('od.pages.Report.alsRechnungAbrechnen')}
         </button>
       )}
-      {pro === false && <span className="badge amber">Pro</span>}
-      <span className="small muted">Nächster Schritt: Positionen aus diesem Zeitraum vorausgefüllt, Nachweis als Anlage.</span>
+      {pro === false && <span className="badge amber">{$t('od.pages.Report.pro')}</span>}
+      <span className="small muted">{$t('od.pages.Report.naechsterSchrittPositionenAus')}</span>
       <Link className="small" to={`${base}/rechnungen${propertyId ? `?objekt=${propertyId}` : ''}`}>
-        Erstellte Rechnungen
+        {$t('od.pages.Report.erstellteRechnungen')}
       </Link>
     </div>
   );
@@ -71,9 +73,9 @@ export function Report() {
   }, [data, propertyId, today]);
 
   const period = (): { from: string; to: string; label: string } | null => {
-    const mLabel = (d: string) => new Date(`${d.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString('de-DE', { month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' });
+    const mLabel = (d: string) => new Date(`${d.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString($gebiet('de-DE'), { month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' });
     if (scope === 'prev') return { from: prevFrom, to: lastOfMonth(prevFrom), label: mLabel(prevFrom) };
-    if (scope === 'month') return { from: firstOfMonth(today), to: today, label: `${mLabel(today)} (bis ${formatDay(today)})` };
+    if (scope === 'month') return { from: firstOfMonth(today), to: today, label: $t('od.pages.Report.bis', { mLabel: mLabel(today), formatDay: formatDay(today) }) };
     const f = parseGermanDay(from);
     const t = parseGermanDay(to);
     if (!f || !t || f > t || daysBetween(f, t) > 400) return null;
@@ -83,8 +85,8 @@ export function Report() {
   async function onGenerate() {
     const per = period();
     const property = propsState.data?.find((p) => p.id === propertyId);
-    if (!per) return setError('Zeitraum bitte als TT.MM.JJJJ (Von nicht nach Bis, höchstens 400 Tage).');
-    if (!property) return setError('Bitte ein Objekt wählen.');
+    if (!per) return setError($t('od.pages.Report.zeitraumBitteAlsTt'));
+    if (!property) return setError($t('od.pages.Report.bitteEinObjektWaehlen'));
     setBusy(true);
     setError(null);
     try {
@@ -111,7 +113,7 @@ export function Report() {
         const html = buildReportHtml({ orgName, property, periodLabel: per.label, sollIst, services, ops, defects: ds, opPhotos, defectPhotos, pro });
         return html;
       });
-      if (!opened) setError('Der Browser hat das Berichtsfenster blockiert. Bitte Pop-ups für diese Seite erlauben und erneut versuchen.');
+      if (!opened) setError($t('od.pages.Report.derBrowserHatDas'));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -121,24 +123,23 @@ export function Report() {
 
   return (
     <>
-      <h1>PDF-Nachweis</h1>
+      <h1>{$t('od.pages.Report.pdfNachweis')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Leistungsnachweis je Objekt: Soll/Ist, alle Einsätze mit Person, Standort-Hinweis und Prüfcode, Fotos und Mängel. {pdfSaveHint()}
+        {$tj('od.pages.Report.leistungsnachweisJeObjektSoll', { pdfSaveHint: pdfSaveHint() })}
       </p>
       {isOwnerOrAdmin(role) && (
         <p className="small muted">
-          Winter und Rest des Jahres in einem PDF für den Auftraggeber:{' '}
-          <Link to={`${base}/jahresnachweis${propertyId ? `?objekt=${propertyId}` : ''}`}>Ganzjahres-Nachweis</Link> (mit dem Winterdienst aus
-          WinterDex)
+          {$tj('od.pages.Report.winterUndRestDes', { w: ' ' })}
+          <Link to={`${base}/jahresnachweis${propertyId ? `?objekt=${propertyId}` : ''}`}>{$t('od.pages.Report.ganzjahresNachweis')}</Link>{$t('od.pages.Report.mitDemWinterdienstAus')}
         </p>
       )}
       <LoadGuard state={propsState}>
         {(props) => (
           <div className="card" style={{ maxWidth: 620 }}>
             <label className="field">
-              Objekt
+              {$t('od.pages.Report.objekt')}
               <select value={propertyId} onChange={(e) => setPropertyId(e.target.value)}>
-                <option value="">— Objekt wählen —</option>
+                <option value="">{$t('od.pages.Report.objektWaehlen')}</option>
                 {props.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -147,35 +148,35 @@ export function Report() {
               </select>
             </label>
             <div className="field">
-              Zeitraum
+              {$t('od.pages.Report.zeitraum')}
               <div className="od-chips">
                 <button type="button" className={`od-chip ${scope === 'prev' ? 'on' : ''}`} onClick={() => pickScope('prev')}>
-                  Vormonat
+                  {$t('od.pages.Report.vormonat')}
                 </button>
                 <button type="button" className={`od-chip ${scope === 'month' ? 'on' : ''}`} onClick={() => pickScope('month')}>
-                  Dieser Monat
+                  {$t('od.pages.Report.dieserMonat')}
                 </button>
                 <button type="button" className={`od-chip ${scope === 'free' ? 'on' : ''}`} onClick={() => pickScope('free')}>
-                  Frei wählen
+                  {$t('od.pages.Report.freiWaehlen')}
                 </button>
               </div>
             </div>
             {scope === 'free' && (
               <div className="row">
                 <label className="field" style={{ flex: 1 }}>
-                  Von
+                  {$t('od.pages.Report.von')}
                   <input value={from} onChange={(e) => setFrom(e.target.value)} placeholder="TT.MM.JJJJ" />
                 </label>
                 <label className="field" style={{ flex: 1 }}>
-                  Bis
+                  {$t('od.pages.Report.bis2')}
                   <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="TT.MM.JJJJ" />
                 </label>
               </div>
             )}
-            <p className="muted small">Zeitraum: {period()?.label ?? '—'}</p>
+            <p className="muted small">{$t('od.pages.Report.zeitraum2')}{period()?.label ?? '—'}</p>
             {error && <div className="error-box">{error}</div>}
             <button className="btn" disabled={busy || !propertyId} onClick={() => void onGenerate()}>
-              {busy ? 'Lade Einsätze & Fotos …' : <><FileDown className="i" aria-hidden /> Nachweis erstellen</>}
+              {busy ? $t('od.pages.Report.ladeEinsaetzeFotos') : <><FileDown className="i" aria-hidden />{$t('od.pages.Report.nachweisErstellen')}</>}
             </button>
             {isOwnerOrAdmin(role) && (
               <RechnungEintrag base={base} propertyId={propertyId} per={period()} pro={proState.data ?? null} />

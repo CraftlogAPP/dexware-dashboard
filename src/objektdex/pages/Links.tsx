@@ -9,6 +9,8 @@ import { CopyButton, fmtDateTimeB } from '../parts';
 import { SHARE_BASE_URL } from '../types';
 import { linkGrenzeText } from '../grenze';
 import { istGratisGrenze } from '../../lib/proStand';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/od-pages.ts';
 
 export function Links() {
   const { data, role, base, demo } = useOd();
@@ -24,10 +26,10 @@ export function Links() {
     return { links, props };
   }, [data]);
 
-  if (role !== 'owner') return <div className="info-box">Auftraggeber-Links verwaltet nur der Inhaber des Betriebs.</div>;
+  if (role !== 'owner') return <div className="info-box">{$t('od.pages.Links.auftraggeberLinksVerwaltetNur')}</div>;
 
   async function onCreate(name: string) {
-    if (!propertyId) return setError('Bitte ein Objekt wählen.');
+    if (!propertyId) return setError($t('od.pages.Links.bitteEinObjektWaehlen'));
     setBusy(true);
     setError(null);
     try {
@@ -47,7 +49,7 @@ export function Links() {
   }
 
   async function onRevoke(id: string) {
-    if (!window.confirm('Link widerrufen? Wer ihn hat, sieht danach nichts mehr. Das lässt sich nicht rückgängig machen.')) return;
+    if (!window.confirm($t('od.pages.Links.linkWiderrufenWerIhn'))) return;
     try {
       await data.revokeShareLink(id);
       state.reload();
@@ -58,10 +60,9 @@ export function Links() {
 
   return (
     <>
-      <h1>Auftraggeber-Links</h1>
+      <h1>{$t('od.pages.Links.auftraggeberLinks')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Die Hausverwaltung sieht im Browser die letzten Einsätze, Soll/Ist und Mängel ihres Objekts — ohne Konto. Personen nur mit Vorname und
-        Anfangsbuchstabe, keine Koordinaten. Jederzeit widerrufbar.
+        {$t('od.pages.Links.dieHausverwaltungSiehtIm')}
       </p>
       <LoadGuard state={state}>
         {({ links, props }) => {
@@ -73,9 +74,9 @@ export function Links() {
             <>
               <div className="card od-filter" style={{ alignItems: 'flex-end' }}>
                 <label className="field">
-                  Objekt
+                  {$t('od.pages.Links.objekt')}
                   <select value={propertyId} onChange={(e) => setPropertyId(e.target.value)}>
-                    <option value="">— Objekt wählen —</option>
+                    <option value="">{$t('od.pages.Links.objektWaehlen')}</option>
                     {props
                       .filter((p) => p.active)
                       .map((p) => (
@@ -86,30 +87,30 @@ export function Links() {
                   </select>
                 </label>
                 <label className="field">
-                  Bezeichnung (nur für dich)
-                  <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="z. B. Hausverwaltung Meier" maxLength={80} />
+                  {$t('od.pages.Links.bezeichnungNurFuerDich')}
+                  <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder={$t('od.pages.Links.zBHausverwaltungMeier')} maxLength={80} />
                 </label>
                 <button className="btn" disabled={busy || !propertyId} onClick={() => void onCreate(chosenName)} style={{ marginBottom: 14 }}>
-                  {busy ? 'Erstelle …' : 'Link erstellen'}
+                  {busy ? $t('od.pages.Links.erstelle') : $t('od.pages.Links.linkErstellen')}
                 </button>
               </div>
               {error && <div className="error-box">{error}</div>}
 
               <div className="section-head">
-                <h2>Aktive Links ({active.length})</h2>
+                <h2>{$tj('od.pages.Links.aktiveLinks', { length: active.length })}</h2>
               </div>
               {active.length === 0 ? (
-                <div className="card empty">Noch keine Links.</div>
+                <div className="card empty">{$t('od.pages.Links.nochKeineLinks')}</div>
               ) : (
                 <div className="table-wrap">
                   <table className="od-ops">
                     <thead>
                       <tr>
-                        <th>Objekt</th>
-                        <th>Bezeichnung</th>
-                        <th>Erstellt</th>
-                        <th>Zuletzt angesehen</th>
-                        <th>Aufrufe</th>
+                        <th>{$t('od.pages.Links.objekt')}</th>
+                        <th>{$t('od.pages.Links.bezeichnung')}</th>
+                        <th>{$t('od.pages.Links.erstellt')}</th>
+                        <th>{$t('od.pages.Links.zuletztAngesehen')}</th>
+                        <th>{$t('od.pages.Links.aufrufe')}</th>
                         <th></th>
                       </tr>
                     </thead>
@@ -121,11 +122,11 @@ export function Links() {
                           </td>
                           <td className="wrap">{l.label ?? <span className="muted">—</span>}</td>
                           <td className="muted">{fmtDateTimeB(l.created_at)}</td>
-                          <td className="muted">{l.last_viewed_at ? fmtDateTimeB(l.last_viewed_at) : 'noch nie'}</td>
+                          <td className="muted">{l.last_viewed_at ? fmtDateTimeB(l.last_viewed_at) : $t('od.pages.Links.nochNie')}</td>
                           <td>{l.view_count}</td>
                           <td>
                             <button className="btn ghost small od-danger" onClick={() => void onRevoke(l.id)}>
-                              Widerrufen
+                              {$t('od.pages.Links.widerrufen')}
                             </button>
                           </td>
                         </tr>
@@ -135,11 +136,11 @@ export function Links() {
                 </div>
               )}
               <p className="muted small">
-                Einen bestehenden Link kann das Dashboard nicht noch einmal anzeigen (gespeichert ist nur ein Fingerabdruck). Verloren? Neuen erstellen und den alten widerrufen.
+                {$t('od.pages.Links.einenBestehendenLinkKann')}
               </p>
               {revoked.length > 0 && (
                 <button className="btn ghost small" onClick={() => setShowRevoked((v) => !v)}>
-                  {showRevoked ? 'Widerrufene ausblenden' : `Widerrufene zeigen (${revoked.length})`}
+                  {showRevoked ? $t('od.pages.Links.widerrufeneAusblenden') : $t('od.pages.Links.widerrufeneZeigen', { length: revoked.length })}
                 </button>
               )}
               {showRevoked && (
@@ -150,8 +151,8 @@ export function Links() {
                         <tr key={l.id} className="od-canceled">
                           <td>{names.get(l.property_id) ?? '—'}</td>
                           <td>{l.label ?? '—'}</td>
-                          <td className="muted">widerrufen {fmtDateTimeB(l.revoked_at)}</td>
-                          <td className="muted">{l.view_count} Aufrufe</td>
+                          <td className="muted">{$t('od.pages.Links.widerrufen2')}{fmtDateTimeB(l.revoked_at)}</td>
+                          <td className="muted">{l.view_count}{$t('od.pages.Links.aufrufe2')}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -163,15 +164,15 @@ export function Links() {
         }}
       </LoadGuard>
       {created && (
-        <Modal title="Link erstellt" onClose={() => setCreated(null)} dirty={false}>
+        <Modal title={$t('od.pages.Links.linkErstellt')} onClose={() => setCreated(null)} dirty={false}>
           <p>
-            Link für <b>{created.name}</b> — <b>nur jetzt sichtbar</b>. Kopieren und an die Hausverwaltung schicken:
+            {$t('od.pages.Links.linkFuer')}<b>{created.name}</b> — <b>{$t('od.pages.Links.nurJetztSichtbar')}</b>{$t('od.pages.Links.kopierenUndAnDie')}
           </p>
           <div className="od-linkbox mono">{created.url}</div>
           <div className="row" style={{ gap: 8, marginTop: 10 }}>
-            <CopyButton text={created.url} label="Link kopieren" />
+            <CopyButton text={created.url} label={$t('od.pages.Links.linkKopieren')} />
             <a className="btn ghost small" href={`mailto:?subject=${encodeURIComponent(`Leistungsnachweis ${created.name}`)}&body=${encodeURIComponent(`Hier sehen Sie unsere Einsätze und Soll/Ist für ${created.name}:\n${created.url}`)}`}>
-              Per E-Mail
+              {$t('od.pages.Links.perEMail')}
             </a>
           </div>
           {demo && <p className="muted small">Beispieldaten: dieser Link funktioniert nicht.</p>}

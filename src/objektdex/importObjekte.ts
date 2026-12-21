@@ -32,8 +32,10 @@ import type { OdData } from './data';
 import type { OdProperty } from './types';
 import { GRATIS_OBJEKTE, gratisRahmen, koordinaten, notizMitFlaechen, type OdObjektNeu } from './uebernahme';
 import { proWeg } from './grenze';
+import { $t, $gebiet, $modulText } from '../i18n/index.ts';
+import '../i18n/de/od.ts';
 
-const plural = (n: number, one: string, many: string) => `${n.toLocaleString('de-DE')} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many: string) => `${n.toLocaleString($gebiet('de-DE'))} ${n === 1 ? one : many}`;
 const STRIP = /^[^:]+ konnten nicht angelegt werden: /;
 
 /** Eine Zeile für ObjektDex.property (ohne id/org_id) */
@@ -47,19 +49,19 @@ const WD_KEYS = ['name', 'address', 'street', 'houseNo', 'zip', 'city', 'custome
 export const OD_FIELDS: ImportField[] = [
   ...WD_KEYS.map((k): ImportField => {
     const f = WD_FIELDS.find((x) => x.key === k)!;
-    if (k === 'contact') return { ...f, label: 'Kontakt (Auftraggeber)', hint: 'Telefon und E-Mail kommen dazu' };
-    if (k === 'areas') return { ...f, hint: 'kommt in die Notiz („Flächen: …“)' };
+    if (k === 'contact') return { ...f, label: $t('od.importObjekte.kontaktAuftraggeber'), hint: $t('od.importObjekte.telefonUndEMail') };
+    if (k === 'areas') return { ...f, hint: $t('od.importObjekte.kommtInDieNotiz') };
     return f;
   }),
   {
     key: 'contactPerson',
-    label: 'Ansprechpartner vor Ort',
-    hint: 'z. B. Hausmeister, Beirat',
+    get label() { return $t('od.importObjekte.ansprechpartnerVorOrt'); },
+    get hint() { return $t('od.importObjekte.zBHausmeisterBeirat'); },
     exact: ['ansprechpartnervorort', 'kontaktvorort', 'vorort', 'ansprechpersonvorort', 'ansprechpartnerimobjekt', 'hausmeister', 'hauswart'],
     prefix: ['ansprechpartnervorort', 'kontaktvorort', 'ansprechpersonvorort'],
   },
-  { key: 'lat', label: 'Breitengrad', hint: 'mit Längengrad: Lage auf der Karte', exact: ['breitengrad', 'lat', 'latitude', 'geobreite'] },
-  { key: 'lng', label: 'Längengrad', exact: ['laengengrad', 'lng', 'lon', 'long', 'longitude', 'geolaenge'] },
+  { key: 'lat', get label() { return $t('od.importObjekte.breitengrad'); }, get hint() { return $t('od.importObjekte.mitLaengengradLageAuf'); }, exact: ['breitengrad', 'lat', 'latitude', 'geobreite'] },
+  { key: 'lng', get label() { return $t('od.importObjekte.laengengrad'); }, exact: ['laengengrad', 'lng', 'lon', 'long', 'longitude', 'geolaenge'] },
 ];
 
 /** Zahl aus einer Zelle („47,0707“ oder „47.0707“) — sonst null */
@@ -86,7 +88,7 @@ export function planObjekte(args: { table: Pick<Table, 'rows' | 'lines'>; hasHea
       const rawLng = cellOf(cells, args.mapping, 'lng');
       if (rawLat || rawLng) {
         ({ lat, lng } = koordinaten(zahl(rawLat), zahl(rawLng)));
-        if (lat === null) hints.push('Koordinaten unvollständig oder ungültig — ohne angelegt');
+        if (lat === null) hints.push($t('od.importObjekte.koordinatenUnvollstaendigOderUng'));
       }
     }
     const payload: OdImportZeile | null = r.input
@@ -115,7 +117,7 @@ export function planObjekte(args: { table: Pick<Table, 'rows' | 'lines'>; hasHea
   });
   const notes: string[] = [];
   const header = args.hasHeader ? (args.table.rows[0] ?? []) : [];
-  if (header.some((h) => /pflichtzeit|mo.?fr|samstag|sonn/i.test(h))) notes.push('Pflichtzeiten (Winterdienst) werden nicht übernommen.');
+  if (header.some((h) => /pflichtzeit|mo.?fr|samstag|sonn/i.test(h))) notes.push($t('od.importObjekte.pflichtzeitenWinterdienstWerdenN'));
   return { rows, count: countStatus(rows), notes };
 }
 
@@ -137,15 +139,15 @@ export async function ladeObjektImport(data: OdData): Promise<ObjektImportDaten>
   return { existing, pro, aktiv, allowance: gratisRahmen(pro, aktiv).objekte };
 }
 
-const proText = (inhaber: boolean) => `Ohne ObjektDex Pro sind ${GRATIS_OBJEKTE} aktive Objekte möglich. ${proWeg(inhaber)}`;
+const proText = (inhaber: boolean) => $t('od.importObjekte.ohneObjektdexProSind', { GRATIS_OBJEKTE, proWeg: proWeg(inhaber) });
 
 /** inhaber = false (Verwalter): statt des Kaufwegs „Pro bucht der Inhaber des Betriebs.“ */
 export function limitText(d: Pick<ObjektImportDaten, 'pro' | 'aktiv'>, allowance: number, inhaber = true): string {
-  const unklar = d.pro === null ? 'Ob dein Betrieb Pro hat, ließ sich gerade nicht prüfen — bis dahin gilt die Gratis-Grenze. ' : '';
+  const unklar = d.pro === null ? $t('od.importObjekte.obDeinBetriebPro') : '';
   const satz =
     allowance === 0
-      ? `Dein Betrieb hat die Gratis-Grenze schon erreicht (${plural(d.aktiv, 'aktives Objekt', 'aktive Objekte')}) — angelegt wird jetzt nichts.`
-      : `Angelegt ${allowance === 1 ? 'wird' : 'werden'} jetzt nur ${allowance === 1 ? 'das erste' : `die ersten ${allowance}`} der Auswahl.`;
+      ? $t('od.importObjekte.deinBetriebHatDie', { plural: plural(d.aktiv, $t('od.importObjekte.aktivesObjekt'), $t('od.importObjekte.aktiveObjekte')) })
+      : $t('od.importObjekte.angelegtJetztNurDer', { w: allowance === 1 ? $t('od.importObjekte.wird') : $t('od.importObjekte.werden', { '#': allowance }), w2: allowance === 1 ? $t('od.importObjekte.dasErste') : $t('od.importObjekte.dieErsten', { allowance, '#': allowance }) });
   return `${unklar}${satz} ${proText(inhaber)}`;
 }
 
@@ -179,19 +181,19 @@ export function endAuswahl(
 
 export function objektImportAdapter(data: OdData, d: ObjektImportDaten, inhaber = true): ImportAdapter<OdImportZeile> {
   return {
-    noun: { one: 'Objekt', many: 'Objekte' },
+    noun: { one: $t('od.importObjekte.objekt'), many: $t('od.importObjekte.objekte') },
     fields: OD_FIELDS,
     required: [],
     fallbackMapping: { name: 0, address: 1 },
-    columns: ['Auftraggeber', 'Koordinaten'],
+    columns: [$t('od.importObjekte.auftraggeber'), $t('od.importObjekte.koordinaten')],
     notice:
-      'Pflicht ist die Adresse. Flächen kommen in die Notiz („Flächen: …“). Alle Objekte werden aktiv angelegt — Objekte, die du im Sommer nicht betreust, einfach abwählen. Leistungen mit Turnus legst du danach unter „Leistungen für mehrere Objekte“ an.',
+      $t('od.importObjekte.pflichtIstDieAdresse'),
     plan: ({ table, hasHeader, mapping }) => planObjekte({ table, hasHeader, mapping, existing: d.existing }),
     allowance: d.allowance,
     limitText: (allowance) => limitText(d, allowance, inhaber),
-    template: () => downloadXlsx('ObjektDex_Objekte_Vorlage', vorlageSheets(), { title: 'ObjektDex Vorlage Objekte', creator: 'Dexware ObjektDex' }),
+    template: () => downloadXlsx('ObjektDex_Objekte_Vorlage', vorlageSheets(), { title: $t('od.importObjekte.objektdexVorlageObjekte'), creator: 'Dexware ObjektDex' }),
     async write(plan, selected, _choice, progress) {
-      progress({ label: 'Objekte werden geprüft …', done: 0, total: 0 });
+      progress({ label: $t('od.importObjekte.objekteWerdenGeprueft'), done: 0, total: 0 });
       const frisch = await ladeObjektImport(data);
       const fin = endAuswahl(plan, selected, frisch.existing, frisch.allowance);
       const items = fin.rows.map((r) => ({ r, row: { id: crypto.randomUUID(), ...r.payload! } }));
@@ -199,11 +201,11 @@ export function objektImportAdapter(data: OdData, d: ObjektImportDaten, inhaber 
         items,
         (part) => data.createProperties(part.map((x) => x.row)),
         (x) => ({ line: x.r.line, name: x.r.title }),
-        { strip: STRIP, progress: (done) => progress({ label: 'Objekte werden angelegt …', done, total: items.length }) },
+        { strip: STRIP, progress: (done) => progress({ label: $t('od.importObjekte.objekteWerdenAngelegt'), done, total: items.length }) },
       );
       const notes: string[] = [];
-      if (fin.already) notes.push(`${plural(fin.already, 'Objekt war', 'Objekte waren')} inzwischen schon vorhanden und ${fin.already === 1 ? 'wurde' : 'wurden'} nicht noch einmal angelegt.`);
-      if (fin.overLimit) notes.push(`${plural(fin.overLimit, 'Objekt', 'Objekte')} nicht angelegt — Gratis-Grenze erreicht.`);
+      if (fin.already) notes.push($t('od.importObjekte.inzwischenSchonVorhandenUnd', { plural: plural(fin.already, $t('od.importObjekte.objektWar'), $t('od.importObjekte.objekteWaren')), w: fin.already === 1 ? $t('od.importObjekte.wurde') : $t('od.importObjekte.wurden', { '#': fin.already }) }));
+      if (fin.overLimit) notes.push($t('od.importObjekte.nichtAngelegtGratisGrenze', { plural: plural(fin.overLimit, $t('od.importObjekte.objekt'), $t('od.importObjekte.objekte')) }));
       return { created: res.ok.length, failed: res.failed, notes };
     },
   };
@@ -211,7 +213,9 @@ export function objektImportAdapter(data: OdData, d: ObjektImportDaten, inhaber 
 
 // ---------------------------------------------------------------------------- Vorlage
 
-export const VORLAGE_SPALTEN = ['Name', 'Straße', 'Hausnummer', 'PLZ', 'Ort', 'Auftraggeber', 'Kontakt', 'Ansprechpartner vor Ort', 'Flächen', 'Notizen'];
+const $VORLAGE_SPALTEN = () => [$t('od.importObjekte.name'), $t('od.importObjekte.strasse'), $t('od.importObjekte.hausnummer'), $t('od.importObjekte.plz'), $t('od.importObjekte.ort'), $t('od.importObjekte.auftraggeber'), $t('od.importObjekte.kontakt'), $t('od.importObjekte.ansprechpartnerVorOrt'), $t('od.importObjekte.flaechen'), $t('od.importObjekte.notizen')];
+export let VORLAGE_SPALTEN = $VORLAGE_SPALTEN();
+$modulText(() => (VORLAGE_SPALTEN = $VORLAGE_SPALTEN()));
 
 export function vorlageSheets(): XlsxSheet[] {
   return [
@@ -219,8 +223,8 @@ export function vorlageSheets(): XlsxSheet[] {
       name: 'Objekte',
       columns: VORLAGE_SPALTEN.map((header) => ({ header })),
       rows: [
-        ['Wohnanlage Beispielgasse', 'Beispielgasse', '12', '8020', 'Graz', 'Hausverwaltung Muster GmbH', 'office@example.com', 'Herr Berger (Hausmeister)', 'Rasen 200 m², Hecke, Stiegenhaus', 'Schlüssel im Schaukasten'],
-        ['Volksschule Musterdorf', 'Schulweg', '3', '8200', 'Musterdorf', 'Gemeinde Musterdorf', '0664 0000000', null, 'Pausenhof, Gehweg', null],
+        [$t('od.importObjekte.wohnanlageBeispielgasse'), $t('od.importObjekte.beispielgasse'), '12', '8020', $t('od.importObjekte.graz'), $t('od.importObjekte.hausverwaltungMusterGmbh'), 'office@example.com', $t('od.importObjekte.herrBergerHausmeister'), $t('od.importObjekte.rasen200MHecke'), $t('od.importObjekte.schluesselImSchaukasten')],
+        [$t('od.importObjekte.volksschuleMusterdorf'), $t('od.importObjekte.schulweg'), '3', '8200', $t('od.importObjekte.musterdorf'), $t('od.importObjekte.gemeindeMusterdorf'), '0664 0000000', null, $t('od.importObjekte.pausenhofGehweg'), null],
       ],
     },
     {
@@ -229,12 +233,12 @@ export function vorlageSheets(): XlsxSheet[] {
       landscape: false,
       columns: [{ header: '', width: 26 }, { header: '', width: 90 }],
       rows: [
-        [{ v: 'ObjektDex · Vorlage für den Objekt-Import', bold: true }],
+        [{ v: $t('od.importObjekte.objektdexVorlageFuerDen'), bold: true }],
         [],
-        [{ v: 'So geht es', bold: true }, 'Je Objekt eine Zeile, die Beispielzeilen überschreiben. Danach im Dashboard unter „Objekte“ → „aus einer Excel-Liste“ die Datei wählen.'],
-        [{ v: 'Pflicht', bold: true }, 'nur die Adresse (Straße und Hausnummer oder eine Spalte „Adresse“). Fehlt der Name, heißt das Objekt wie die Straße.'],
-        [{ v: 'Aus WinterDex', bold: true }, 'Die Objektliste aus WinterDex (Excel, Blatt „Objekte“) passt direkt. Flächen kommen in die Notiz, Pflichtzeiten entfallen.'],
-        [{ v: 'Vorhandenes', bold: true }, 'Objekte mit gleichem Namen und gleicher Adresse werden erkannt und nicht doppelt angelegt.'],
+        [{ v: $t('od.importObjekte.soGehtEs'), bold: true }, $t('od.importObjekte.jeObjektEineZeile')],
+        [{ v: $t('od.importObjekte.pflicht'), bold: true }, $t('od.importObjekte.nurDieAdresseStrasse')],
+        [{ v: $t('od.importObjekte.ausWinterdex'), bold: true }, $t('od.importObjekte.dieObjektlisteAusWinterdex')],
+        [{ v: $t('od.importObjekte.vorhandenes'), bold: true }, $t('od.importObjekte.objekteMitGleichemNamen')],
       ],
     },
   ];

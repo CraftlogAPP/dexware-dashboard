@@ -7,6 +7,8 @@ import { isSafeImgSrc } from '../lib/imgSrc';
 import { fmtDateTimeB, fmtTimeB } from './parts';
 import { cadenceText, dayOf, formatDay, isoDow, WEEKDAY_SHORT } from './turnus';
 import type { OdDefect, OdOperation, OdProperty, OdService, OdSollIstRow } from './types';
+import { $t, $sprache, $modulText } from '../i18n/index.ts';
+import '../i18n/de/od.ts';
 
 const esc = (v: unknown) =>
   String(v ?? '')
@@ -30,18 +32,20 @@ export interface ReportInput {
 }
 
 /** Wie die App ohne Pro (ObjektDex/mobile/src/pdf/report.ts) */
-export const GRATIS_HINWEIS = 'Erstellt mit ObjektDex – Gratis-Version · objektdex.dexware.app';
+const $GRATIS_HINWEIS = () => $t('od.report.erstelltMitObjektdexGratis');
+export let GRATIS_HINWEIS = $GRATIS_HINWEIS();
+$modulText(() => (GRATIS_HINWEIS = $GRATIS_HINWEIS()));
 
 /** Erklärung des Prüfcodes (ohne Fußzeile) */
-export const PRUEFCODE_HINWEIS = `<b>Zum Prüfcode:</b> Jeder Einsatz wird beim Eingang auf dem Server versiegelt — mit Serverzeit, Abstand zum Objekt und einem
-Prüfcode (SHA-256 über die Nachweisfelder). Einsätze lassen sich danach nicht mehr ändern; Korrekturen sind nur als Storno mit Begründung möglich
-und bleiben sichtbar. Ein Tag zählt im Soll/Ist einmal, auch bei mehreren Einsätzen.`;
+const $PRUEFCODE_HINWEIS = () => `<b>${$t('od.report.zumPruefcodeJederEinsatz', { tag1: '</b>' })}`;
+export let PRUEFCODE_HINWEIS = $PRUEFCODE_HINWEIS();
+$modulText(() => (PRUEFCODE_HINWEIS = $PRUEFCODE_HINWEIS()));
 
 function sollIstCell(r: OdSollIstRow): string {
-  if (r.soll == null) return `${r.ist}× (nach Bedarf)`;
-  if (r.soll === 0) return `noch nicht fällig${r.ist ? ` · ${r.ist}× erledigt` : ''}`;
+  if (r.soll == null) return $t('od.report.nachBedarf', { ist: r.ist });
+  if (r.soll === 0) return $t('od.report.nochNichtFaellig', { w: r.ist ? $t('od.report.erledigt', { ist: r.ist }) : '' });
   const color = r.ist >= r.soll ? '#047857' : r.ist === 0 ? '#B91C1C' : '#C2410C';
-  return `<b style="color:${color}">${r.ist} von ${r.soll}</b>`;
+  return `<b style="color:${color}">${$t('od.report.von', { ist: r.ist, soll: r.soll })}</b>`;
 }
 
 /** Soll/Ist je Leistung als Tabelle (oder „Keine Leistungen im Zeitraum.“) */
@@ -53,8 +57,8 @@ export function sollIstTabelle(sollIst: OdSollIstRow[], services: OdService[]): 
     })
     .join('');
   return siRows
-    ? `<table><thead><tr><th>Leistung</th><th>Turnus</th><th style="text-align:right">erledigt</th></tr></thead><tbody>${siRows}</tbody></table>`
-    : '<p class="muted">Keine Leistungen im Zeitraum.</p>';
+    ? `<table><thead><tr><th>${$t('od.report.leistung')}</th><th>${$t('od.report.turnus')}</th><th style="text-align:right">${$t('od.report.erledigt2')}</th></tr></thead><tbody>${siRows}</tbody></table>`
+    : `<p class="muted">${$t('od.report.keineLeistungenImZeitraum')}</p>`;
 }
 
 /** Einsätze (Datum, Leistungen, Person, Standort, Prüfcode) als Tabelle, älteste zuerst. Klassen: cx, small, mono. */
@@ -64,18 +68,18 @@ export function einsatzTabelle(ops: OdOperation[]): string {
     .map((o) => {
       const d = dayOf(o.started_at);
       const what = o.canceled
-        ? `<s>${esc(o.services.map((s) => s.name).join(', '))}</s><br><b style="color:#B91C1C">STORNIERT</b> — ${esc(o.cancel_reason)}`
-        : esc(o.services.map((s) => s.name).join(', ') || 'Kontrolle vor Ort') + (o.notes ? `<div class="small">${esc(o.notes)}</div>` : '');
+        ? `<s>${esc(o.services.map((s) => s.name).join(', '))}</s><br><b style="color:#B91C1C">${$t('od.report.storniert')}</b> — ${esc(o.cancel_reason)}`
+        : esc(o.services.map((s) => s.name).join(', ') || $t('od.report.kontrolleVorOrt')) + (o.notes ? `<div class="small">${esc(o.notes)}</div>` : '');
       const gps =
         o.lat == null
-          ? '<span style="color:#B45309">kein GPS-Stempel</span>'
-          : `vor Ort (±${Math.round(o.gps_accuracy_m ?? 0)} m${o.distance_m != null ? `, ${Math.round(o.distance_m)} m vom Objekt` : ''})${o.gps_mocked ? '<br><b style="color:#B91C1C">Fake-GPS gemeldet</b>' : ''}`;
+          ? `<span style="color:#B45309">${$t('od.report.keinGpsStempel')}</span>`
+          : $t('od.report.vorOrtM', { round: Math.round(o.gps_accuracy_m ?? 0), w: o.distance_m != null ? $t('od.report.mVomObjekt', { round: Math.round(o.distance_m) }) : '', w2: o.gps_mocked ? `<br><b style="color:#B91C1C">${$t('od.report.fakeGpsGemeldet')}</b>` : '' });
       return `<tr${o.canceled ? ' class="cx"' : ''}><td>${WEEKDAY_SHORT[isoDow(d)]} ${formatDay(d)}<br><span class="small">${fmtTimeB(o.started_at)}${o.ended_at ? `–${fmtTimeB(o.ended_at)}` : ''}</span></td><td>${what}</td><td>${esc(o.performer_name ?? '—')}</td><td class="small">${gps}</td><td class="mono small">${esc((o.entry_hash ?? '').slice(0, 12))}</td></tr>`;
     })
     .join('');
   return opRows
-    ? `<table><thead><tr><th>Datum</th><th>Leistungen</th><th>Person</th><th>Standort</th><th>Prüfcode</th></tr></thead><tbody>${opRows}</tbody></table>`
-    : '<p class="muted">Keine Einsätze im Zeitraum.</p>';
+    ? `<table><thead><tr><th>${$t('od.report.datum')}</th><th>${$t('od.report.leistungen')}</th><th>${$t('od.report.person')}</th><th>${$t('od.report.standort')}</th><th>${$t('od.report.pruefcode')}</th></tr></thead><tbody>${opRows}</tbody></table>`
+    : `<p class="muted">${$t('od.report.keineEinsaetzeImZeitraum')}</p>`;
 }
 
 /** Fotos je Einsatz (leer, wenn keine anzeigbaren). Klassen: pg, small. */
@@ -98,13 +102,13 @@ export function maengelTabelle(defects: OdDefect[], defectPhotos: Map<string, st
     .map((d) => {
       const imgs = (defectPhotos.get(d.id) ?? []).filter(isSafeImgSrc).map((u) => `<img class="dimg" src="${esc(u)}" alt="">`).join('');
       return `<tr><td>${fmtDateTimeB(d.created_at)}</td><td>${esc(d.text)}${imgs ? `<div>${imgs}</div>` : ''}</td><td>${
-        d.status === 'done' ? `<b style="color:#047857">erledigt</b> ${fmtDateTimeB(d.resolved_at)}${d.resolved_note ? `<div class="small">${esc(d.resolved_note)}</div>` : ''}` : '<b style="color:#C2410C">offen</b>'
+        d.status === 'done' ? `<b style="color:#047857">${$t('od.report.erledigt2')}</b> ${fmtDateTimeB(d.resolved_at)}${d.resolved_note ? `<div class="small">${esc(d.resolved_note)}</div>` : ''}` : `<b style="color:#C2410C">${$t('od.report.offen')}</b>`
       }</td></tr>`;
     })
     .join('');
   return defectRows
-    ? `<table><thead><tr><th>Gemeldet</th><th>Mangel</th><th>Stand</th></tr></thead><tbody>${defectRows}</tbody></table>`
-    : '<p class="muted">Keine Mängel im Zeitraum.</p>';
+    ? `<table><thead><tr><th>${$t('od.report.gemeldet')}</th><th>${$t('od.report.mangel')}</th><th>${$t('od.report.stand')}</th></tr></thead><tbody>${defectRows}</tbody></table>`
+    : `<p class="muted">${$t('od.report.keineMaengelImZeitraum')}</p>`;
 }
 
 export function buildReportHtml(x: ReportInput): string {
@@ -112,7 +116,7 @@ export function buildReportHtml(x: ReportInput): string {
   const valid = x.ops.filter((o) => !o.canceled);
   const photoBlocks = fotoBloecke(x.ops, x.opPhotos);
 
-  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Leistungsnachweis ${esc(p.name)} ${esc(x.periodLabel)}</title>
+  return `<!doctype html><html lang="${$sprache()}"><head><meta charset="utf-8"><title>${$t('od.report.leistungsnachweis', { esc: esc(p.name), esc2: esc(x.periodLabel) })}</title>
 <style>
   body{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#0E2421;margin:28px;font-size:12.5px}
   h1{font-size:22px;margin:0 0 2px} h2{font-size:15px;margin:22px 0 8px;color:#0B3B36;border-bottom:2px solid #0B8A68;padding-bottom:4px}
@@ -126,18 +130,16 @@ export function buildReportHtml(x: ReportInput): string {
   .free{margin-top:6px;font-size:10px;color:#55706A}
   @page{margin:14mm}
 </style></head><body>
-<div class="head"><div><h1>Leistungsnachweis</h1><div class="muted">${esc(x.orgName)}</div></div>
-<div style="text-align:right"><b>${esc(p.name)}</b><div class="muted">${esc(p.address)}</div>${p.customer_name ? `<div class="muted">für ${esc(p.customer_name)}</div>` : ''}<div><b>Zeitraum:</b> ${esc(x.periodLabel)}</div></div></div>
-<div class="kpis"><div class="kpi"><span class="small">Einsätze</span><b>${valid.length}</b></div><div class="kpi"><span class="small">storniert</span><b>${x.ops.length - valid.length}</b></div><div class="kpi"><span class="small">Mängel (offen + im Zeitraum)</span><b>${x.defects.length}</b></div></div>
-<h2>Soll/Ist je Leistung</h2>
+<div class="head"><div><h1>${$t('od.report.leistungsnachweis2')}</h1><div class="muted">${esc(x.orgName)}</div></div>
+<div style="text-align:right"><b>${esc(p.name)}</b><div class="muted">${esc(p.address)}</div>${p.customer_name ? `<div class="muted">${$t('od.report.fuer', { esc: esc(p.customer_name) })}</div>` : ''}<div><b>${$t('od.report.zeitraum')}</b> ${esc(x.periodLabel)}</div></div></div>
+<div class="kpis"><div class="kpi"><span class="small">${$t('od.report.einsaetze')}</span><b>${valid.length}</b></div><div class="kpi"><span class="small">${$t('od.report.storniert2')}</span><b>${x.ops.length - valid.length}</b></div><div class="kpi"><span class="small">${$t('od.report.maengelOffenImZeitraum')}</span><b>${x.defects.length}</b></div></div>
+<h2>${$t('od.report.sollIstJeLeistung')}</h2>
 ${sollIstTabelle(x.sollIst, x.services)}
-<h2>Einsätze</h2>
+<h2>${$t('od.report.einsaetze')}</h2>
 ${einsatzTabelle(x.ops)}
-${photoBlocks ? `<h2>Fotos</h2>${photoBlocks}` : ''}
-<h2>Mängel</h2>
+${photoBlocks ? `<h2>${$t('od.report.fotos')}</h2>${photoBlocks}` : ''}
+<h2>${$t('od.report.maengel')}</h2>
 ${maengelTabelle(x.defects, x.defectPhotos)}
-<div class="note small">${PRUEFCODE_HINWEIS} Erstellt mit ObjektDex · ${esc(fmtDateTimeB(new Date().toISOString()))}${
-    x.pro === false ? `<div class="free">${GRATIS_HINWEIS}</div>` : ''
-  }</div>
+<div class="note small">${$t('od.report.erstelltMitObjektdex', { PRUEFCODE_HINWEIS, esc7: esc(fmtDateTimeB(new Date().toISOString())), w4: x.pro === false ? `<div class="free">${GRATIS_HINWEIS}</div>` : '' })}</div>
 </body></html>`;
 }

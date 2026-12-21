@@ -5,6 +5,9 @@
 // Kalendertage sind Texte „JJJJ-MM-TT“ und immer BERLINER Tage (Suite-Regel: nie toISOString().slice(0,10)).
 // Rechnen mit Tagen über Date.UTC — so spielen Sommer-/Winterzeit keine Rolle.
 
+import { $t, $modulText } from '../i18n/index.ts';
+import '../i18n/de/od.ts';
+
 export type Cadence = 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'on_demand';
 export type Day = string; // 'YYYY-MM-DD'
 
@@ -219,15 +222,19 @@ export function propertyToday(services: ServiceLike[], ops: OpLike[], day: Day):
 
 // ---------------------------------------------------------------------------- Texte
 
-export const WEEKDAY_SHORT = ['', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-const WEEKDAY_LONG = ['', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+const $WEEKDAY_SHORT = () => ['', $t('od.turnus.mo'), $t('od.turnus.di'), $t('od.turnus.mi'), $t('od.turnus.do'), $t('od.turnus.fr'), $t('od.turnus.sa'), $t('od.turnus.so')];
+export let WEEKDAY_SHORT = $WEEKDAY_SHORT();
+$modulText(() => (WEEKDAY_SHORT = $WEEKDAY_SHORT()));
+const $WEEKDAY_LONG = () => ['', $t('od.turnus.montag'), $t('od.turnus.dienstag'), $t('od.turnus.mittwoch'), $t('od.turnus.donnerstag'), $t('od.turnus.freitag'), $t('od.turnus.samstag'), $t('od.turnus.sonntag')];
+let WEEKDAY_LONG = $WEEKDAY_LONG();
+$modulText(() => (WEEKDAY_LONG = $WEEKDAY_LONG()));
 
 export const CADENCE_LABELS: Record<Cadence, string> = {
-  daily: 'Täglich',
-  weekly: 'Wöchentlich',
-  biweekly: 'Alle 14 Tage',
-  monthly: 'Monatlich',
-  on_demand: 'Nach Bedarf',
+  get daily() { return $t('od.turnus.taeglich'); },
+  get weekly() { return $t('od.turnus.woechentlich'); },
+  get biweekly() { return $t('od.turnus.alle14Tage'); },
+  get monthly() { return $t('od.turnus.monatlich'); },
+  get on_demand() { return $t('od.turnus.nachBedarf'); },
 };
 
 function dayList(w: number[]): string {
@@ -242,22 +249,22 @@ function dayList(w: number[]): string {
 export function cadenceText(s: Pick<TurnusSpec, 'cadence' | 'weekdays' | 'monthDay'>): string {
   switch (s.cadence) {
     case 'daily':
-      return 'Täglich';
+      return $t('od.turnus.taeglich');
     case 'weekly':
-      return s.weekdays.length === 1 ? `Jeden ${WEEKDAY_LONG[s.weekdays[0]]}` : `Wöchentlich · ${dayList(s.weekdays)}`;
+      return s.weekdays.length === 1 ? $t('od.turnus.jeden', { w: WEEKDAY_LONG[s.weekdays[0]] }) : $t('od.turnus.woechentlich2', { dayList: dayList(s.weekdays), '#': s.weekdays.length });
     case 'biweekly':
-      return `Alle 14 Tage · ${dayList(s.weekdays)}`;
+      return $t('od.turnus.alle14Tage2', { dayList: dayList(s.weekdays) });
     case 'monthly':
-      return !s.monthDay ? 'Monatlich' : s.monthDay >= 31 ? 'Monatlich am Monatsletzten' : `Monatlich am ${s.monthDay}.`;
+      return !s.monthDay ? $t('od.turnus.monatlich') : s.monthDay >= 31 ? $t('od.turnus.monatlichAmMonatsletzten') : $t('od.turnus.monatlichAm', { monthDay: s.monthDay });
     default:
-      return 'Nach Bedarf';
+      return $t('od.turnus.nachBedarf');
   }
 }
 
 /** „4 von 4“ bzw. „3 (nach Bedarf)“ */
 export function sollIstText(x: SollIst): string {
-  if (x.soll == null) return `${x.ist}× (nach Bedarf)`;
-  if (x.soll === 0) return x.ist > 0 ? `${x.ist}× (noch nicht fällig)` : 'noch nicht fällig';
+  if (x.soll == null) return $t('od.turnus.nachBedarf2', { ist: x.ist });
+  if (x.soll === 0) return x.ist > 0 ? $t('od.turnus.nochNichtFaellig', { ist: x.ist }) : $t('od.turnus.nochNichtFaellig2');
   return `${x.ist} von ${x.soll}`;
 }
 

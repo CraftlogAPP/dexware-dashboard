@@ -11,6 +11,8 @@ import { einsatzDateiname, einsatzSheets, EXPORT_TZ } from '../exportEinsaetze';
 import { fmtDayLong, fmtTimeB, PhotoButton } from '../parts';
 import { addDays, dayOf, formatDay, parseGermanDay, todayBerlin } from '../turnus';
 import type { OdOperation } from '../types';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/od-pages.ts';
 
 export function Operations() {
   const { data, role, orgName } = useOd();
@@ -34,16 +36,16 @@ export function Operations() {
 
   /** Excel-Liste zum Abrechnen: dieselben Filter wie die Liste (Objekt, Zeitraum, Person), vollständig neu geladen */
   async function exportExcel() {
-    if (!rangeOk) throw new ExportNotice('Zeitraum bitte als TT.MM.JJJJ eingeben (Von nicht nach Bis).');
+    if (!rangeOk) throw new ExportNotice($t('od.pages.Operations.zeitraumBitteAlsTt'));
     const [ops, properties] = await Promise.all([
       data.listOperations({ from: fromDay!, to: toDay!, propertyId: propertyId || undefined }),
       data.listProperties(),
     ]);
     const q = person.trim().toLowerCase();
     const list = q ? ops.filter((o) => (o.performer_name ?? '').toLowerCase().includes(q)) : ops;
-    if (!list.length) throw new ExportNotice('Keine Einsätze im gewählten Zeitraum — die Liste wäre leer.');
+    if (!list.length) throw new ExportNotice($t('od.pages.Operations.keineEinsaetzeImGewaehlten'));
     const sheets = einsatzSheets({ orgName, properties, ops: list, from: fromDay!, to: toDay!, propertyId: propertyId || null, person });
-    await downloadXlsx(einsatzDateiname(fromDay!, toDay!), sheets, { title: 'ObjektDex Einsatzliste', creator: 'Dexware ObjektDex', timeZone: EXPORT_TZ });
+    await downloadXlsx(einsatzDateiname(fromDay!, toDay!), sheets, { title: $t('od.pages.Operations.objektdexEinsatzliste'), creator: 'Dexware ObjektDex', timeZone: EXPORT_TZ });
   }
 
   async function onCancel(v: FormValues) {
@@ -55,20 +57,20 @@ export function Operations() {
   return (
     <>
       <div className="section-head">
-        <h1 style={{ margin: 0 }}>Einsätze</h1>
+        <h1 style={{ margin: 0 }}>{$t('od.pages.Operations.einsaetze')}</h1>
         <ExcelButton
           onExport={exportExcel}
-          title="Einsätze mit den gewählten Filtern als Excel-Datei: zum Abrechnen, mit Summen je Objekt und je Leistung"
+          title={$t('od.pages.Operations.einsaetzeMitDenGewaehlten')}
         />
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Unveränderliches Protokoll aus der App — Stornos bleiben sichtbar und gekennzeichnet.
+        {$t('od.pages.Operations.unveraenderlichesProtokollAusDer')}
       </p>
       <div className="card od-filter">
         <label className="field">
-          Objekt
+          {$t('od.pages.Operations.objekt')}
           <select value={propertyId} onChange={(e) => setPropertyId(e.target.value)}>
-            <option value="">Alle Objekte</option>
+            <option value="">{$t('od.pages.Operations.alleObjekte')}</option>
             {(propsState.data ?? []).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -77,25 +79,25 @@ export function Operations() {
           </select>
         </label>
         <label className="field">
-          Von
+          {$t('od.pages.Operations.von')}
           <input value={from} onChange={(e) => setFrom(e.target.value)} placeholder="TT.MM.JJJJ" />
         </label>
         <label className="field">
-          Bis
+          {$t('od.pages.Operations.bis')}
           <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="TT.MM.JJJJ" />
         </label>
         <label className="field">
-          Person
-          <input type="search" value={person} onChange={(e) => setPerson(e.target.value)} placeholder="Name" />
+          {$t('od.pages.Operations.person')}
+          <input type="search" value={person} onChange={(e) => setPerson(e.target.value)} placeholder={$t('od.pages.Operations.name')} />
         </label>
       </div>
-      {!rangeOk && <div className="error-box">Zeitraum bitte als TT.MM.JJJJ eingeben (Von nicht nach Bis).</div>}
+      {!rangeOk && <div className="error-box">{$t('od.pages.Operations.zeitraumBitteAlsTt')}</div>}
       <LoadGuard state={state}>
         {(ops) => {
           const names = new Map((propsState.data ?? []).map((p) => [p.id, p.name]));
           const q = person.trim().toLowerCase();
           const list = q ? ops.filter((o) => (o.performer_name ?? '').toLowerCase().includes(q)) : ops;
-          if (!list.length) return <div className="card empty">Keine Einsätze im gewählten Zeitraum.</div>;
+          if (!list.length) return <div className="card empty">{$t('od.pages.Operations.keineEinsaetzeImGewaehlten2')}</div>;
           const days: string[] = [];
           for (const o of list) {
             const d = dayOf(o.started_at);
@@ -104,22 +106,22 @@ export function Operations() {
           return (
             <>
               <p className="muted small">
-                {list.filter((o) => !o.canceled).length} Einsätze{list.some((o) => o.canceled) ? `, ${list.filter((o) => o.canceled).length} storniert` : ''}
+                {$tj('od.pages.Operations.einsaetze2', { length: list.filter((o) => !o.canceled).length })}{list.some((o) => o.canceled) ? $t('od.pages.Operations.storniert', { length: list.filter((o) => o.canceled).length }) : ''}
               </p>
               {days.map((d) => (
                 <section key={d}>
-                  <h3 className="od-dayhead">{d === today ? 'Heute' : d === addDays(today, -1) ? 'Gestern' : fmtDayLong(d)}</h3>
+                  <h3 className="od-dayhead">{d === today ? $t('od.pages.Operations.heute') : d === addDays(today, -1) ? $t('od.pages.Operations.gestern') : fmtDayLong(d)}</h3>
                   <div className="table-wrap">
                     <table className="od-ops">
                       <thead>
                         <tr>
-                          <th>Zeit</th>
-                          <th>Objekt</th>
-                          <th>Leistungen</th>
-                          <th>Von</th>
-                          <th>Vor Ort</th>
-                          <th>Fotos</th>
-                          <th>Prüfcode</th>
+                          <th>{$t('od.pages.Operations.zeit')}</th>
+                          <th>{$t('od.pages.Operations.objekt')}</th>
+                          <th>{$t('od.pages.Operations.leistungen')}</th>
+                          <th>{$t('od.pages.Operations.von')}</th>
+                          <th>{$t('od.pages.Operations.vorOrt')}</th>
+                          <th>{$t('od.pages.Operations.fotos')}</th>
+                          <th>{$t('od.pages.Operations.pruefcode')}</th>
                           {role === 'owner' && <th></th>}
                         </tr>
                       </thead>
@@ -136,21 +138,21 @@ export function Operations() {
                               <td className="wrap">
                                 {o.canceled ? (
                                   <>
-                                    <span className="badge red">Storniert</span> <span className="muted small">{o.cancel_reason}</span>
+                                    <span className="badge red">{$t('od.pages.Operations.storniert2')}</span> <span className="muted small">{o.cancel_reason}</span>
                                   </>
                                 ) : (
-                                  o.services.map((x) => x.name).join(' · ') || <span className="muted">Kontrolle vor Ort</span>
+                                  o.services.map((x) => x.name).join(' · ') || <span className="muted">{$t('od.pages.Operations.kontrolleVorOrt')}</span>
                                 )}
                                 {o.notes && !o.canceled && <div className="muted small">{o.notes}</div>}
                               </td>
                               <td className="muted">{o.performer_name ?? '—'}</td>
                               <td className="muted">
                                 {o.lat == null ? (
-                                  <span className="badge amber">kein GPS</span>
+                                  <span className="badge amber">{$t('od.pages.Operations.keinGps')}</span>
                                 ) : (
                                   <>
-                                    ±{Math.round(o.gps_accuracy_m ?? 0)} m{o.distance_m != null ? ` · ${Math.round(o.distance_m)} m vom Objekt` : ''}
-                                    {o.gps_mocked && <div className="badge red">Fake-GPS</div>}
+                                    {$tj('od.pages.Operations.m', { round: Math.round(o.gps_accuracy_m ?? 0) })}{o.distance_m != null ? $t('od.pages.Operations.mVomObjekt', { round: Math.round(o.distance_m) }) : ''}
+                                    {o.gps_mocked && <div className="badge red">{$t('od.pages.Operations.fakeGps')}</div>}
                                   </>
                                 )}
                               </td>
@@ -163,8 +165,8 @@ export function Operations() {
                               {role === 'owner' && (
                                 <td>
                                   {!o.canceled && (
-                                    <button className="btn ghost small od-storno" onClick={() => setCanceling(o)} title="Einsatz stornieren (bleibt sichtbar und gekennzeichnet)">
-                                      Stornieren
+                                    <button className="btn ghost small od-storno" onClick={() => setCanceling(o)} title={$t('od.pages.Operations.einsatzStornierenBleibtSichtbar')}>
+                                      {$t('od.pages.Operations.stornieren')}
                                     </button>
                                   )}
                                 </td>
@@ -182,11 +184,11 @@ export function Operations() {
       </LoadGuard>
       {canceling && (
         <FormDialog
-          title={`Einsatz stornieren — ${fmtDayLong(dayOf(canceling.started_at))}, ${fmtTimeB(canceling.started_at)}`}
-          submitLabel="Stornieren"
+          title={$t('od.pages.Operations.einsatzStornieren', { fmtDayLong: fmtDayLong(dayOf(canceling.started_at)), fmtTimeB: fmtTimeB(canceling.started_at) })}
+          submitLabel={$t('od.pages.Operations.stornieren')}
           onClose={() => setCanceling(null)}
           onSave={onCancel}
-          fields={[{ key: 'reason', label: 'Storno-Grund', kind: 'textarea', required: true, hint: 'Der Einsatz bleibt im Protokoll sichtbar, nur gekennzeichnet. Storno ist endgültig.' }]}
+          fields={[{ key: 'reason', label: $t('od.pages.Operations.stornoGrund'), kind: 'textarea', required: true, hint: $t('od.pages.Operations.derEinsatzBleibtIm') }]}
         />
       )}
     </>

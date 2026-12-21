@@ -24,6 +24,8 @@ import { Report } from './pages/Report';
 import { Links } from './pages/Links';
 import { Team } from './pages/Team';
 import './objektdex.css';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/od.ts';
 
 // Beispieldaten nur im Dev-Server (lazy → nie im Produktions-Build)
 const DemoArea = import.meta.env.DEV ? lazy(() => import('./DemoArea').then((m) => ({ default: m.DemoArea }))) : null;
@@ -124,12 +126,11 @@ function OhneBetrieb() {
   return (
     <div className="page">
       <div className="info-box">
-        Dieses Konto gehört noch zu keinem Betrieb. Lege den Betrieb zuerst in der {app.name}-App am Handy an (oder tritt per
-        Einladungscode bei) — danach steht das Dashboard hier bereit.
+        {$tj('od.ObjektdexArea.diesesKontoGehoertNoch', { name: app.name })}
       </div>
       <p className="muted">
-        Du nutzt schon WinterDex? Dann übernimm Betrieb, Objekte und Strecken direkt:{' '}
-        <Link to={`${base}/aus-winterdex`}>Aus WinterDex übernehmen</Link>
+        {$tj('od.ObjektdexArea.duNutztSchonWinterdex', { w: ' ' })}
+        <Link to={`${base}/aus-winterdex`}>{$t('od.ObjektdexArea.ausWinterdexUebernehmen')}</Link>
       </p>
     </div>
   );
@@ -186,28 +187,28 @@ function Shell() {
     <div className="app-shell od-scope">
       <nav className="app-nav">
         <NavLink to={base} end>
-          <LayoutDashboard className="i" aria-hidden /> Heute
+          <LayoutDashboard className="i" aria-hidden />{$t('od.ObjektdexArea.heute')}
         </NavLink>
-        <NavLink to={`${base}/objekte`}><Building2 className="i" aria-hidden /> Objekte</NavLink>
-        <NavLink to={`${base}/einsaetze`}><CheckCheck className="i" aria-hidden /> Einsätze</NavLink>
-        <NavLink to={`${base}/maengel`}><TriangleAlert className="i" aria-hidden /> Mängel</NavLink>
-        <NavLink to={`${base}/soll-ist`}><ListChecks className="i" aria-hidden /> Soll/Ist</NavLink>
-        <NavLink to={`${base}/nachweis`}><FileDown className="i" aria-hidden /> PDF-Nachweis</NavLink>
+        <NavLink to={`${base}/objekte`}><Building2 className="i" aria-hidden />{$t('od.ObjektdexArea.objekte')}</NavLink>
+        <NavLink to={`${base}/einsaetze`}><CheckCheck className="i" aria-hidden />{$t('od.ObjektdexArea.einsaetze')}</NavLink>
+        <NavLink to={`${base}/maengel`}><TriangleAlert className="i" aria-hidden />{$t('od.ObjektdexArea.maengel')}</NavLink>
+        <NavLink to={`${base}/soll-ist`}><ListChecks className="i" aria-hidden />{$t('od.ObjektdexArea.sollIst')}</NavLink>
+        <NavLink to={`${base}/nachweis`}><FileDown className="i" aria-hidden />{$t('od.ObjektdexArea.pdfNachweis')}</NavLink>
         {(role === 'owner' || role === 'admin') && (
-          <NavLink to={`${base}/jahresnachweis`}><CalendarRange className="i" aria-hidden /> Ganzjahres-Nachweis</NavLink>
+          <NavLink to={`${base}/jahresnachweis`}><CalendarRange className="i" aria-hidden />{$t('od.ObjektdexArea.ganzjahresNachweis')}</NavLink>
         )}
-        {role === 'owner' && <NavLink to={`${base}/links`}><Link2 className="i" aria-hidden /> Auftraggeber-Links</NavLink>}
-        <NavLink to={`${base}/team`}><Users className="i" aria-hidden /> Team</NavLink>
-        <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
+        {role === 'owner' && <NavLink to={`${base}/links`}><Link2 className="i" aria-hidden />{$t('od.ObjektdexArea.auftraggeberLinks')}</NavLink>}
+        <NavLink to={`${base}/team`}><Users className="i" aria-hidden />{$t('od.ObjektdexArea.team')}</NavLink>
+        <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden />{$t('od.ObjektdexArea.abo')}</NavLink>
         {/* Hilfe: die ObjektDex-Einführung als PDF (10 Folien, alle Funktionen mit Bildern), öffnet sich in einem neuen Tab.
             Dieselbe Datei wie auf objektdex.dexware.app (Repo objektdex-web, assets/). */}
-        <a href="https://objektdex.dexware.app/assets/einfuehrung.pdf" target="_blank" rel="noopener noreferrer" title="ObjektDex-Einführung als PDF">
-          <BookOpen className="i" aria-hidden /> Einführung (PDF)
+        <a href="https://objektdex.dexware.app/assets/einfuehrung.pdf" target="_blank" rel="noopener noreferrer" title={$t('od.ObjektdexArea.objektdexEinfuehrungAlsPdf')}>
+          <BookOpen className="i" aria-hidden />{$t('od.ObjektdexArea.einfuehrungPdf')}
         </a>
         <div className="nav-footer">
           <b>{orgName}</b>
           <br />
-          Rolle: {role === 'owner' ? 'Inhaber' : role === 'admin' ? 'Verwalter' : 'Mitarbeiter'}
+          {$t('od.ObjektdexArea.rolle')}{role === 'owner' ? $t('od.ObjektdexArea.inhaber') : role === 'admin' ? $t('od.ObjektdexArea.verwalter') : $t('od.ObjektdexArea.mitarbeiter')}
         </div>
       </nav>
       <main className="app-main">
@@ -238,8 +239,7 @@ function NotConnected({ app }: { app: AppConfig }) {
       </header>
       <div className="page">
         <div className="info-box">
-          Das {app.name}-Dashboard ist noch nicht verbunden. Sobald die App startet, siehst du hier Heute, Objekte,
-          Einsätze, Mängel und Soll/Ist deines Betriebs.
+          {$tj('od.ObjektdexArea.dasDashboardIstNoch', { name: app.name })}
         </div>
       </div>
     </div>

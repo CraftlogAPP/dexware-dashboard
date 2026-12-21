@@ -7,6 +7,8 @@ import { useOd } from '../context';
 import { fmtDateTimeB, PhotoButton } from '../parts';
 import { daysBetween, dayOf, todayBerlin } from '../turnus';
 import type { OdDefect } from '../types';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/od-pages.ts';
 
 export function Defects() {
   const { data, base } = useOd();
@@ -30,9 +32,9 @@ export function Defects() {
 
   return (
     <>
-      <h1>Mängel</h1>
+      <h1>{$t('od.pages.Defects.maengel')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Gemeldet in der App mit Foto und Text — offen, bis jemand sie als erledigt markiert.
+        {$t('od.pages.Defects.gemeldetInDerApp')}
       </p>
       <LoadGuard state={state}>
         {({ defects: alle, names }) => {
@@ -45,19 +47,19 @@ export function Defects() {
             <>
               {nurObjekt && (
                 <p className="small" style={{ marginTop: -4 }}>
-                  Nur <b>{names.get(nurObjekt)}</b> · <Link to={`${base}/maengel`}>alle Objekte zeigen</Link>
+                  {$t('od.pages.Defects.nur')}<b>{names.get(nurObjekt)}</b> · <Link to={`${base}/maengel`}>{$t('od.pages.Defects.alleObjekteZeigen')}</Link>
                 </p>
               )}
               <div className="od-seg" role="tablist">
                 <button role="tab" aria-selected={tab === 'open'} className={tab === 'open' ? 'on' : ''} onClick={() => setTab('open')}>
-                  Offen ({open.length})
+                  {$tj('od.pages.Defects.offen', { length: open.length })}
                 </button>
                 <button role="tab" aria-selected={tab === 'done'} className={tab === 'done' ? 'on' : ''} onClick={() => setTab('done')}>
-                  Erledigt ({done.length})
+                  {$tj('od.pages.Defects.erledigt', { length: done.length })}
                 </button>
               </div>
               {list.length === 0 ? (
-                <div className="card empty">{tab === 'open' ? 'Keine offenen Mängel. 👍' : 'Noch nichts erledigt.'}</div>
+                <div className="card empty">{tab === 'open' ? $t('od.pages.Defects.keineOffenenMaengel') : $t('od.pages.Defects.nochNichtsErledigt')}</div>
               ) : (
                 <div className="od-defects">
                   {list.map((d) => {
@@ -65,16 +67,16 @@ export function Defects() {
                     return (
                       <div key={d.id} className={`card od-defect od-defect-${d.status}`}>
                         <div className="muted small">
-                          <Link to={`${base}/objekte/${d.property_id}`}>{names.get(d.property_id) ?? 'Objekt'}</Link>
+                          <Link to={`${base}/objekte/${d.property_id}`}>{names.get(d.property_id) ?? $t('od.pages.Defects.objekt')}</Link>
                         </div>
                         <div className="od-defect-text">{d.text}</div>
                         <div className="muted small">
-                          gemeldet {fmtDateTimeB(d.created_at)} · {d.reporter_name ?? '—'}
-                          {d.status === 'open' ? ` · ${age === 0 ? 'seit heute' : age === 1 ? 'seit gestern' : `seit ${age} Tagen`}` : ''}
+                          {$tj('od.pages.Defects.gemeldet', { fmtDateTimeB: fmtDateTimeB(d.created_at), w: d.reporter_name ?? '—' })}
+                          {d.status === 'open' ? ` · ${age === 0 ? $t('od.pages.Defects.seitHeute') : age === 1 ? $t('od.pages.Defects.seitGestern') : $t('od.pages.Defects.seitTagen', { age, '#': age })}` : ''}
                         </div>
                         {d.status === 'done' && (
                           <div className="od-resolved">
-                            ✓ erledigt {fmtDateTimeB(d.resolved_at)}
+                            {$tj('od.pages.Defects.erledigt2', { fmtDateTimeB: fmtDateTimeB(d.resolved_at) })}
                             {d.resolved_name ? ` · ${d.resolved_name}` : ''}
                             {d.resolved_note ? <div>{d.resolved_note}</div> : null}
                           </div>
@@ -83,7 +85,7 @@ export function Defects() {
                           <PhotoButton kind="defect" id={d.id} count={d.photo_count} />
                           {d.status === 'open' && (
                             <button className="btn small" onClick={() => setResolving(d)}>
-                              Als erledigt markieren
+                              {$t('od.pages.Defects.alsErledigtMarkieren')}
                             </button>
                           )}
                         </div>
@@ -98,13 +100,13 @@ export function Defects() {
       </LoadGuard>
       {resolving && (
         <FormDialog
-          title="Mangel erledigt?"
-          submitLabel="Als erledigt markieren"
+          title={$t('od.pages.Defects.mangelErledigt')}
+          submitLabel={$t('od.pages.Defects.alsErledigtMarkieren')}
           onClose={() => setResolving(null)}
           onSave={onResolve}
           fields={[
-            { key: 'note', label: 'Was wurde gemacht? (optional)', kind: 'textarea' },
-            { key: 'name', label: 'Erledigt von (optional)' },
+            { key: 'note', label: $t('od.pages.Defects.wasWurdeGemachtOptional'), kind: 'textarea' },
+            { key: 'name', label: $t('od.pages.Defects.erledigtVonOptional') },
           ]}
         />
       )}

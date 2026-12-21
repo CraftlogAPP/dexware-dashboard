@@ -1,0 +1,37 @@
+{
+  "dateien": {
+    "src/objektdex/ObjektdexArea.tsx": {
+      "technisch": [
+        "Dex",
+        "ware",
+        "Abo-Anzeige gibt es nur mit echtem Konto (RevenueCat).",
+        "Code einlösen gibt es nur mit echtem Konto (Vorschau: /vorschau?app=spieldex&seite=code-einloesen)."
+      ],
+      "_warum": "Markenname im Kopf; Hinweise, die nur die Beispieldaten im Dev-Server zeigen"
+    },
+    "src/objektdex/context.tsx": {
+      "technisch": [
+        "useOd außerhalb von OdProvider"
+      ],
+      "_warum": "Programmierfehler-Meldung (nie für Nutzer)"
+    },
+    "src/objektdex/pages/Links.tsx": {
+      "technisch": [
+        "Beispieldaten: dieser Link funktioniert nicht."
+      ],
+      "_warum": "Hinweis nur mit Beispieldaten (Dev-Server)"
+    },
+    "src/objektdex/pages/Operations.tsx": {
+      "technisch": [
+        "Dexware ObjektDex"
+      ],
+      "_warum": "Ersteller-Feld der Excel-Datei (Markenname)"
+    },
+    "src/objektdex/importObjekte.ts": {
+      "technisch": [
+        "Dexware ObjektDex"
+      ],
+      "_warum": "Ersteller-Feld der Excel-Datei (Markenname)"
+    }
+  }
+}

@@ -14,8 +14,10 @@ import { useOd } from '../context';
 import { CADENCE_LABELS, cadenceText, formatDay, parseGermanDay, todayBerlin, WEEKDAY_SHORT, type Cadence } from '../turnus';
 import { SERVICE_TEMPLATES, type OdProperty, type OdService } from '../types';
 import { planLeistungen, vorlageFehler, type VorlageWahl } from '../uebernahme';
+import { $t, $tj, $gebiet } from '../../i18n/index.ts';
+import '../../i18n/de/od-pages.ts';
 
-const plural = (n: number, one: string, many: string) => `${n.toLocaleString('de-DE')} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many: string) => `${n.toLocaleString($gebiet('de-DE'))} ${n === 1 ? one : many}`;
 const STRIP = /^[^:]+ konnten nicht angelegt werden: /;
 /** „Sonstiges“ ohne eigenen Namen ergibt keine sinnvolle Leistung für viele Objekte */
 const VORLAGEN = SERVICE_TEMPLATES.filter((t) => t.key !== 'other');
@@ -31,9 +33,9 @@ export function LeistungenSeite() {
   return (
     <>
       <p className="small" style={{ marginBottom: 4 }}>
-        <Link to={`${base}/objekte`}>← Objekte</Link>
+        <Link to={`${base}/objekte`}>{$t('od.pages.Leistungen.objekte')}</Link>
       </p>
-      <h1>Leistungen für mehrere Objekte</h1>
+      <h1>{$t('od.pages.Leistungen.leistungenFuerMehrereObjekte')}</h1>
       <LeistungenSammel />
     </>
   );
@@ -48,18 +50,17 @@ export function LeistungenSammel({ vorauswahl }: { vorauswahl?: readonly string[
     const [props, services] = await Promise.all([data.listProperties(), data.listServices()]);
     return { props: props.filter((p) => p.active), services };
   }, [data]);
-  if (!isOwnerOrAdmin(role)) return <div className="info-box">Leistungen legen in ObjektDex der Inhaber und die Verwalter an.</div>;
+  if (!isOwnerOrAdmin(role)) return <div className="info-box">{$t('od.pages.Leistungen.leistungenLegenInObjektdex')}</div>;
   return (
     <>
       <p className="muted" style={{ marginTop: -6 }}>
-        Eine oder mehrere Leistungen mit Turnus für alle gewählten Objekte anlegen. Läuft die Leistung an einem Objekt schon, wird sie
-        dort übersprungen.
+        {$t('od.pages.Leistungen.eineOderMehrereLeistungen')}
       </p>
       <LoadGuard state={state}>
         {({ props, services }) =>
           props.length === 0 ? (
             <div className="card empty">
-              Noch keine aktiven Objekte. <Link to={`${base}/objekte`}>Objekte anlegen</Link>
+              {$t('od.pages.Leistungen.nochKeineAktivenObjekte')}<Link to={`${base}/objekte`}>{$t('od.pages.Leistungen.objekteAnlegen')}</Link>
             </div>
           ) : (
             <Formular props={props} services={services} vorauswahl={vorauswahl} onSaved={state.refresh} />
@@ -95,7 +96,7 @@ function Formular({
   const [busy, setBusy] = useState<{ done: number; total: number } | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
-  useUnsavedGuard(!!busy, 'Die Leistungen werden noch angelegt. Trotzdem verlassen? Schon Angelegtes bleibt — beim nächsten Mal wird es übersprungen.');
+  useUnsavedGuard(!!busy, $t('od.pages.Leistungen.dieLeistungenWerdenNoch'));
   const startDay = parseGermanDay(start);
   const fehlerVorlage = vorlagen.map(vorlageFehler).find(Boolean) ?? null;
   const vorschau = useMemo(
@@ -114,7 +115,7 @@ function Formular({
   async function anlegen() {
     setFehler(null);
     setErgebnis(null);
-    if (!startDay) return setFehler('„Gilt ab“ bitte als TT.MM.JJJJ eingeben.');
+    if (!startDay) return setFehler($t('od.pages.Leistungen.giltAbBitteAls'));
     if (fehlerVorlage) return setFehler(fehlerVorlage);
     setBusy({ done: 0, total: 0 });
     try {
@@ -142,7 +143,7 @@ function Formular({
   return (
     <div className="wd-imp">
       <div className="section-head">
-        <h2>1. Objekte</h2>
+        <h2>{$t('od.pages.Leistungen.t1Objekte')}</h2>
       </div>
       <div className="table-wrap wd-imp-table">
         <table>
@@ -151,15 +152,15 @@ function Formular({
               <th>
                 <input
                   type="checkbox"
-                  aria-label="Alle Objekte anhaken"
-                  title="Alle Objekte anhaken"
+                  aria-label={$t('od.pages.Leistungen.alleObjekteAnhaken')}
+                  title={$t('od.pages.Leistungen.alleObjekteAnhaken')}
                   checked={alle}
                   disabled={!!busy}
                   onChange={(e) => setObjekte(e.target.checked ? new Set(props.map((p) => p.id)) : new Set())}
                 />
               </th>
-              <th>Objekt</th>
-              <th>Leistungen</th>
+              <th>{$t('od.pages.Leistungen.objekt')}</th>
+              <th>{$t('od.pages.Leistungen.leistungen')}</th>
             </tr>
           </thead>
           <tbody>
@@ -186,9 +187,9 @@ function Formular({
                   </td>
                   <td className="wrap">
                     <b>{p.name}</b>
-                    <span className="wd-imp-sub">{p.address || 'ohne Adresse'}</span>
+                    <span className="wd-imp-sub">{p.address || $t('od.pages.Leistungen.ohneAdresse')}</span>
                   </td>
-                  <td>{n ? n : <span className="badge amber">keine</span>}</td>
+                  <td>{n ? n : <span className="badge amber">{$t('od.pages.Leistungen.keine')}</span>}</td>
                 </tr>
               );
             })}
@@ -197,7 +198,7 @@ function Formular({
       </div>
 
       <div className="section-head">
-        <h2>2. Leistungen</h2>
+        <h2>{$t('od.pages.Leistungen.t2Leistungen')}</h2>
       </div>
       <div className="card">
         <div className="od-chips" style={{ marginTop: 0 }}>
@@ -214,24 +215,24 @@ function Formular({
             </button>
           ))}
         </div>
-        {vorlagen.length === 0 && <p className="muted small" style={{ marginBottom: 0 }}>Vorlagen antippen — der Turnus lässt sich danach je Leistung anpassen.</p>}
+        {vorlagen.length === 0 && <p className="muted small" style={{ marginBottom: 0 }}>{$t('od.pages.Leistungen.vorlagenAntippenDerTurnus')}</p>}
         {vorlagen.map((v) => (
           <TurnusZeile key={v.key ?? v.name} v={v} onChange={(patch) => aendern(v.key, patch)} />
         ))}
         <label className="field" style={{ maxWidth: 220, marginTop: 14, marginBottom: 0 }}>
-          Gilt ab
+          {$t('od.pages.Leistungen.giltAb')}
           <input value={start} onChange={(e) => setStart(e.target.value)} placeholder="TT.MM.JJJJ" inputMode="numeric" />
         </label>
       </div>
 
       <div className="section-head">
-        <h2>3. Anlegen</h2>
+        <h2>{$t('od.pages.Leistungen.t3Anlegen')}</h2>
       </div>
       <div className="card">
         {objekte.size > 0 && vorlagen.length > 0 && (
           <p style={{ marginTop: 0 }}>
-            {plural(vorschau.zeilen.length, 'Leistung wird', 'Leistungen werden')} angelegt
-            {vorschau.doppelt > 0 && ` — ${plural(vorschau.doppelt, 'läuft', 'laufen')} schon und ${vorschau.doppelt === 1 ? 'wird' : 'werden'} übersprungen`}.
+            {plural(vorschau.zeilen.length, $t('od.pages.Leistungen.leistungWird'), $t('od.pages.Leistungen.leistungenWerden'))}{$t('od.pages.Leistungen.angelegt')}
+            {vorschau.doppelt > 0 && $t('od.pages.Leistungen.schonUndUebersprungen', { plural: plural(vorschau.doppelt, 'läuft', 'laufen'), w: vorschau.doppelt === 1 ? $t('od.pages.Leistungen.wird') : $t('od.pages.Leistungen.werden', { '#': vorschau.doppelt }) })}.
           </p>
         )}
         <div className="row">
@@ -241,13 +242,13 @@ function Formular({
             disabled={!!busy || vorschau.zeilen.length === 0 || !startDay || !!fehlerVorlage}
             onClick={() => void anlegen()}
           >
-            <Upload className="i" aria-hidden /> {plural(vorschau.zeilen.length, 'Leistung', 'Leistungen')} anlegen
+            <Upload className="i" aria-hidden /> {plural(vorschau.zeilen.length, $t('od.pages.Leistungen.leistung'), $t('od.pages.Leistungen.leistungen'))}{$t('od.pages.Leistungen.anlegen')}
           </button>
           {!busy && (objekte.size === 0 || vorlagen.length === 0) && (
-            <span className="small muted">{objekte.size === 0 ? 'Bitte Objekte anhaken.' : 'Bitte Leistungen wählen.'}</span>
+            <span className="small muted">{objekte.size === 0 ? $t('od.pages.Leistungen.bitteObjekteAnhaken') : $t('od.pages.Leistungen.bitteLeistungenWaehlen')}</span>
           )}
         </div>
-        {!startDay && <div className="error-box">„Gilt ab“ bitte als TT.MM.JJJJ eingeben.</div>}
+        {!startDay && <div className="error-box">{$t('od.pages.Leistungen.giltAbBitteAls')}</div>}
         {fehlerVorlage && <div className="error-box">{fehlerVorlage}</div>}
         {busy && busy.total > 0 && (
           <div className="wd-imp-progress" role="status">
@@ -255,7 +256,7 @@ function Formular({
               <span style={{ width: `${Math.round((Math.min(busy.done, busy.total) / busy.total) * 100)}%` }} />
             </div>
             <span className="small">
-              Leistungen werden angelegt … {Math.min(busy.done, busy.total)} von {busy.total}
+              {$tj('od.pages.Leistungen.leistungenWerdenAngelegtVon', { min: Math.min(busy.done, busy.total), total: busy.total })}
             </span>
           </div>
         )}
@@ -264,10 +265,10 @@ function Formular({
           <div className="wd-imp-result" role="status">
             <p className="wd-imp-result-head">
               {ergebnis.angelegt > 0 && <CheckCircle2 className="i" aria-hidden />}
-              {plural(ergebnis.angelegt, 'Leistung', 'Leistungen')} angelegt
-              {ergebnis.failed.length > 0 && `, ${ergebnis.failed.length} nicht`}.
+              {plural(ergebnis.angelegt, $t('od.pages.Leistungen.leistung'), $t('od.pages.Leistungen.leistungen'))}{$t('od.pages.Leistungen.angelegt')}
+              {ergebnis.failed.length > 0 && $t('od.pages.Leistungen.nicht', { length: ergebnis.failed.length })}.
             </p>
-            {ergebnis.doppelt > 0 && <p className="small muted">{plural(ergebnis.doppelt, 'Leistung lief', 'Leistungen liefen')} schon und {ergebnis.doppelt === 1 ? 'wurde' : 'wurden'} übersprungen.</p>}
+            {ergebnis.doppelt > 0 && <p className="small muted">{plural(ergebnis.doppelt, $t('od.pages.Leistungen.leistungLief'), $t('od.pages.Leistungen.leistungenLiefen'))}{$tj('od.pages.Leistungen.schonUndUebersprungen2', { w: ergebnis.doppelt === 1 ? $t('od.pages.Leistungen.wurde') : $t('od.pages.Leistungen.wurden', { '#': ergebnis.doppelt }) })}</p>}
             {ergebnis.failed.length > 0 && (
               <ul className="small">
                 {ergebnis.failed.slice(0, 10).map((f, k) => (
@@ -279,10 +280,10 @@ function Formular({
             )}
             <div className="row">
               <Link className="btn small" to={`${base}/objekte`}>
-                Zu den Objekten
+                {$t('od.pages.Leistungen.zuDenObjekten')}
               </Link>
               <Link className="btn ghost small" to={base}>
-                Zu „Heute“
+                {$t('od.pages.Leistungen.zuHeute')}
               </Link>
             </div>
           </div>
@@ -342,7 +343,7 @@ function TurnusZeile({ v, onChange }: { v: VorlageWahl; onChange: (patch: Partia
             </button>
           ))}
           <button type="button" className={`od-chip ${v.monthDay === 31 ? 'on' : ''}`} onClick={() => onChange({ monthDay: 31 })}>
-            Monatsletzter
+            {$t('od.pages.Leistungen.monatsletzter')}
           </button>
         </div>
       )}

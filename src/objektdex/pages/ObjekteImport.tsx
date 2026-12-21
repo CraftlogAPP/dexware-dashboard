@@ -8,6 +8,8 @@ import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { useOd } from '../context';
 import { ladeObjektImport, objektImportAdapter } from '../importObjekte';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/od-pages.ts';
 
 export function ObjekteImport() {
   const { data, role, base } = useOd();
@@ -17,18 +19,17 @@ export function ObjekteImport() {
   return (
     <>
       <p className="small" style={{ marginBottom: 4 }}>
-        <Link to={`${base}/objekte`}>← Objekte</Link>
+        <Link to={`${base}/objekte`}>{$t('od.pages.ObjekteImport.objekte')}</Link>
       </p>
-      <h1>Objekte aus Excel</h1>
+      <h1>{$t('od.pages.ObjekteImport.objekteAusExcel')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Deine Objektliste aus Excel übernehmen — statt jedes Objekt einzeln anzulegen. Die Objektliste aus WinterDex (Excel) passt
-        direkt. Du nutzt WinterDex? Noch einfacher: <Link to={`${base}/aus-winterdex`}>Aus WinterDex übernehmen</Link>.
+        {$t('od.pages.ObjekteImport.deineObjektlisteAusExcel')}<Link to={`${base}/aus-winterdex`}>{$t('od.pages.ObjekteImport.ausWinterdexUebernehmen')}</Link>.
       </p>
       {!isOwnerOrAdmin(role) ? (
-        <div className="info-box">Objekte legen in ObjektDex der Inhaber und die Verwalter an.</div>
+        <div className="info-box">{$t('od.pages.ObjekteImport.objekteLegenInObjektdex')}</div>
       ) : (
         <LoadGuard state={state}>
-          {() => adapter && <ImportWizard adapter={adapter} done={{ to: `${base}/objekte`, label: 'Zu den Objekten' }} onSaved={state.refresh} />}
+          {() => adapter && <ImportWizard adapter={adapter} done={{ to: `${base}/objekte`, label: $t('od.pages.ObjekteImport.zuDenObjekten') }} onSaved={state.refresh} />}
         </LoadGuard>
       )}
     </>
