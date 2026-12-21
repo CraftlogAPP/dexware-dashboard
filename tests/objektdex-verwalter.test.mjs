@@ -3,6 +3,7 @@
 // was beim Inhaber bleibt (Auftraggeber-Links, Stornos, Übernahme aus WinterDex), Gratis-Grenze je Rolle
 // („Pro bucht der Inhaber des Betriebs.“ statt Kaufweg) und die Texte.
 //   Aufruf:  node tests/objektdex-verwalter.test.mjs   (Node ab 22.18, liest die .ts-Dateien direkt)
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau ObjektDex 21.12.2026)
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -42,7 +43,7 @@ check('Import: limitText(d, allowance, inhaber) mit proWeg(inhaber)', /export fu
 const props = ohneKommentar(lies('src/objektdex/pages/Properties.tsx'));
 check('Objekte: „Objekt anlegen“ und „Leistungen für mehrere Objekte“ für Verwalter', /const verwaltet = isOwnerOrAdmin\(role\);/.test(props) &&
   /\{verwaltet && \(\s*<div className="row" style=\{\{ gap: 8 \}\}>\s*<Link className="btn ghost" to=\{`\$\{base\}\/objekte\/leistungen`\}>/.test(props));
-check('Objekte: Excel-Import für Verwalter, „aus WinterDex“ nur Inhaber', /\{verwaltet && \(\s*<p className="small"[\s\S]{0,120}\{role === 'owner' && \(\s*<>\s*<Link to=\{`\$\{base\}\/aus-winterdex`\}>aus WinterDex<\/Link>/.test(props) &&
+check('Objekte: Excel-Import für Verwalter, „aus WinterDex“ nur Inhaber', /\{verwaltet && \(\s*<p className="small"[\s\S]{0,120}\{role === 'owner' && dexwareAngeboteSichtbar\(\) && \(\s*<>\s*<Link to=\{`\$\{base\}\/aus-winterdex`\}>aus WinterDex<\/Link>/.test(props) &&
   /<Link to=\{`\$\{base\}\/objekte\/import`\}>aus einer Excel-Liste<\/Link>/.test(props));
 const imPage = ohneKommentar(lies('src/objektdex/pages/ObjekteImport.tsx'));
 check('Excel-Import-Seite: Inhaber und Verwalter, Grenze je Rolle', /\{!isOwnerOrAdmin\(role\) \? \(\s*<div className="info-box">Objekte legen in ObjektDex der Inhaber und die Verwalter an\.<\/div>/.test(imPage) &&
@@ -51,7 +52,7 @@ const leist = ohneKommentar(lies('src/objektdex/pages/Leistungen.tsx'));
 check('Leistungen für mehrere Objekte: Inhaber und Verwalter', /if \(!isOwnerOrAdmin\(role\)\) return <div className="info-box">Leistungen legen in ObjektDex der Inhaber und die Verwalter an\.<\/div>;/.test(leist));
 const ov = ohneKommentar(lies('src/objektdex/pages/Overview.tsx'));
 check('Heute leer: „Objekt anlegen“/Excel für Verwalter, WinterDex-Übernahme nur Inhaber', /\{isOwnerOrAdmin\(role\) \? \(\s*<div className="od-empty-wege">/.test(ov) &&
-  /\{role === 'owner' && \(\s*<Link className="btn ghost small" to=\{`\$\{base\}\/aus-winterdex`\}>/.test(ov) && /Der Inhaber oder ein Verwalter legt sie/.test(ov));
+  /\{role === 'owner' && dexwareAngeboteSichtbar\(\) && \(\s*<Link className="btn ghost small" to=\{`\$\{base\}\/aus-winterdex`\}>/.test(ov) && /Der Inhaber oder ein Verwalter legt sie/.test(ov));
 const pd = ohneKommentar(lies('src/objektdex/pages/PropertyDetail.tsx'));
 check('Objekt: Bearbeiten, Pausieren/Aktivieren, Leistungen (＋, Ändern, Beenden) für Verwalter', /const verwaltet = isOwnerOrAdmin\(role\);/.test(pd) &&
   /\{verwaltet && \(\s*<>\s*<button className="btn ghost small" onClick=\{\(\) => setEditing\(true\)\}>/.test(pd) &&

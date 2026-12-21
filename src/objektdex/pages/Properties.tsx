@@ -8,6 +8,7 @@ import { DayBadge } from '../parts';
 import { todayBerlin } from '../turnus';
 import { PropertyDialog } from './PropertyDetail';
 import { $t, $tj } from '../../i18n/index.ts';
+import { dexwareAngeboteSichtbar } from '../betrieb.ts';
 import '../../i18n/de/od-pages.ts';
 
 export function Properties() {
@@ -45,7 +46,7 @@ export function Properties() {
       {verwaltet && (
         <p className="small" style={{ marginTop: -4 }}>
           {$tj('od.pages.Properties.objekteUebernehmen', { w: ' ' })}
-          {role === 'owner' && (
+          {role === 'owner' && dexwareAngeboteSichtbar() && (
             <>
               <Link to={`${base}/aus-winterdex`}>{$t('od.pages.Properties.ausWinterdex')}</Link> ·{' '}
             </>
@@ -70,7 +71,7 @@ export function Properties() {
             return (
               <div className="card empty">
                 {$t('od.pages.Properties.nochKeineObjekteLeg')}
-                {role === 'owner' && (
+                {role === 'owner' && dexwareAngeboteSichtbar() && (
                   <>
                     {$tj('od.pages.Properties.duNutztWinterdex', { w: ' ' })}<Link to={`${base}/aus-winterdex`}>{$t('od.pages.Properties.objekteUndStreckenVon')}</Link>
                   </>

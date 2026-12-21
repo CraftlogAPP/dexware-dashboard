@@ -89,18 +89,23 @@ console.log(`\n[1] Rückbau = Ausgangsstand ${manifest.basis.slice(0, 7)} (${man
   // Texte, die nur eine neue Datei benutzt (umbau.json „neu“ mit Grund + Test — z. B. aussendienst/tourTexte.ts, setzt die
   // Text-Tabellen der Tour-Kopien), zählen auch als benutzt
   for (const k of manifest.neu ?? []) if (k.grund && k.pruefung && existsInWork(k.datei)) for (const m of lies(k.datei).matchAll(/\$t(?:j|De)?\('([^']+)'/g)) benutzt.add(m[1]);
-  const unbenutzt = Object.keys(DE).filter((k) => !benutzt.has(k));
+  // Teile des ObjektDex-Bereichs (od*, tools/i18n/umbau-od.json): Benutzung prüft tests/i18n-od-deutsch-unveraendert.test.mjs [2]
+  const odTeile = deutschLaden(deDateien.filter((f) => /^od/.test(path.basename(f))));
+  const unbenutzt = Object.keys(DE).filter((k) => !benutzt.has(k) && !(k in odTeile));
   check(`jeder deutsche Text wird benutzt (${benutzt.size})`, unbenutzt.length === 0, unbenutzt.slice(0, 8));
   // nicht umgebaute Dateien sind unverändert (außer dem Kern selbst und den Wörterbüchern)
   const geaendert = git('diff', '--name-only', manifest.basis, '--', 'src').split('\n').filter(Boolean);
   // Kopien der App-Quelle (z. B. Auftraggeber-Mail) prüft ihr eigener Test (Fingerabdruck = App-Stand)
   // neue Dateien (umbau.json „neu“: Grund + Test) gab es im Ausgangsstand nicht — sie erreicht nur eine geprüfte Handänderung
   const neu = (manifest.neu ?? []).filter((k) => k.grund && k.pruefung && existsSync(path.join(W, k.pruefung.split(' ')[0])) && !git('ls-tree', '--name-only', manifest.basis, '--', k.datei).trim());
-  const erlaubt = new Set([...PRUEF, ...(manifest.kopien ?? []).map((k) => k.datei), ...neu.map((k) => k.datei)]);
+  // ObjektDex-Bereich (21.12.2026): eigener Umbau mit eigenem Beweis (tests/i18n-od-deutsch-unveraendert.test.mjs) —
+  // seine Dateien unter src/objektdex/ und seine Rahmen-Dateien (umbau-od.json „rahmen“) zählen hier nicht als fremd
+  const od = JSON.parse(readFileSync(path.join(W, 'tools/i18n/umbau-od.json'), 'utf8'));
+  const erlaubt = new Set([...PRUEF, ...(manifest.kopien ?? []).map((k) => k.datei), ...neu.map((k) => k.datei), ...(od.rahmen ?? [])]);
   // Übersetzungen der Kunden-Seiten (src/kunden/texte/<code>.ts: nur die 12 weiteren Sprachen, Deutsch + Englisch stehen in
   // kundenTexte.ts und bleiben hier geprüft; Wortlaut prüfen tests/kunden-sprache(n).test.mjs) zählen wie src/i18n/
   const uebersetzung = (f) => f.startsWith('src/i18n/') || /^src\/kunden\/texte\/[a-z]{2}\.ts$/.test(f);
-  const fremd = geaendert.filter((f) => !erlaubt.has(f) && !uebersetzung(f) && existsInWork(f));
+  const fremd = geaendert.filter((f) => !erlaubt.has(f) && !uebersetzung(f) && !f.startsWith('src/objektdex/') && existsInWork(f));
   check('sonst keine Datei unter src/ geändert (außer src/i18n/ und src/kunden/texte/, den Zusätzen aus tools/i18n/zusaetze.json, den App-Kopien und neuen Dateien mit Grund + Test)', fremd.length === 0, fremd);
 }
 function existsInWork(f) {
@@ -136,8 +141,8 @@ console.log('\n[4] Sprache: Deutsch bleibt, wo es war');
 {
   const { spracheErmitteln } = await import(pathToFileURL(path.join(W, 'src/i18n/wahl.ts')).href);
   const u = (x) => spracheErmitteln({ pfad: '/app/winterdex', suche: '', gespeichert: null, browser: ['en-US', 'en'], zone: 'America/New_York', ...x });
-  check('außerhalb von WinterDex immer Deutsch (Start, andere Apps, Kunden-Seiten), auch mit ?l=en und gespeicherter Wahl',
-    ['/', '/app/objektdex', '/app/feuerdex/x', '/nachweis', '/abmelden', '/app/winterdexx'].every((pfad) => u({ pfad, suche: '?l=en', gespeichert: 'en' }) === 'de'));
+  check('außerhalb von WinterDex und ObjektDex immer Deutsch (Start, andere Apps, Kunden-Seiten), auch mit ?l=en und gespeicherter Wahl',
+    ['/', '/app/objektdexx', '/app/feuerdex/x', '/nachweis', '/abmelden', '/app/winterdexx'].every((pfad) => u({ pfad, suche: '?l=en', gespeichert: 'en' }) === 'de'));
   check('DACH-Zeitzone → Deutsch, auch bei englischem/französischem Browser', ['Europe/Vienna', 'Europe/Berlin', 'Europe/Zurich', 'Europe/Vaduz', 'Europe/Busingen'].every((zone) => u({ zone }) === 'de' && u({ zone, browser: ['fr-CH'] }) === 'de'));
   check('deutscher Browser → Deutsch (überall)', u({ browser: ['de-AT', 'en'], zone: 'Europe/Madrid' }) === 'de' && u({ browser: ['de'] }) === 'de');
   check('ohne Browser-Angabe → Deutsch', u({ browser: [], zone: '' }) === 'de');

@@ -7,6 +7,7 @@
 
 import { $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
+import { betriebZone } from './betrieb.ts';
 
 export type Cadence = 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'on_demand';
 export type Day = string; // 'YYYY-MM-DD'
@@ -61,16 +62,22 @@ export function addMonths(d: Day, n: number): Day {
   return `${ny}-${pad(nm)}-${pad(Math.min(dd, daysInMonth(first)))}`;
 }
 
-let berlinFmt: Intl.DateTimeFormat | null | undefined;
-/** Berliner Kalendertag eines Zeitpunkts (Rückfall: Gerätezeit, falls Intl ohne Zeitzonen). */
+const tagFmt = new Map<string, Intl.DateTimeFormat | null>();
+/**
+ * Berliner Kalendertag eines Zeitpunkts — für Betriebe außerhalb DE/AT/CH/LI der Kalendertag in der Zone des Betriebs
+ * (betrieb.ts, wie die App). Rückfall: Gerätezeit, falls Intl ohne Zeitzonen.
+ */
 export function berlinDay(date: Date = new Date()): Day {
+  const zone = betriebZone();
+  let berlinFmt = tagFmt.get(zone);
   if (berlinFmt === undefined) {
     try {
-      berlinFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' });
+      berlinFmt = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(berlinFmt.format(new Date(0)))) berlinFmt = null;
     } catch {
       berlinFmt = null;
     }
+    tagFmt.set(zone, berlinFmt);
   }
   if (berlinFmt) {
     try {
@@ -239,8 +246,8 @@ export const CADENCE_LABELS: Record<Cadence, string> = {
 
 function dayList(w: number[]): string {
   const s = [...w].sort((a, b) => a - b);
-  if (s.join() === '1,2,3,4,5') return 'Mo–Fr';
-  if (s.join() === '1,2,3,4,5,6') return 'Mo–Sa';
+  if (s.join() === '1,2,3,4,5') return `${WEEKDAY_SHORT[1]}–${WEEKDAY_SHORT[5]}`;
+  if (s.join() === '1,2,3,4,5,6') return `${WEEKDAY_SHORT[1]}–${WEEKDAY_SHORT[6]}`;
   if (s.length === 1) return WEEKDAY_LONG[s[0]];
   return s.map((d) => WEEKDAY_SHORT[d]).join(' + ');
 }
@@ -265,7 +272,7 @@ export function cadenceText(s: Pick<TurnusSpec, 'cadence' | 'weekdays' | 'monthD
 export function sollIstText(x: SollIst): string {
   if (x.soll == null) return $t('od.turnus.nachBedarf2', { ist: x.ist });
   if (x.soll === 0) return x.ist > 0 ? $t('od.turnus.nochNichtFaellig', { ist: x.ist }) : $t('od.turnus.nochNichtFaellig2');
-  return `${x.ist} von ${x.soll}`;
+  return $t('od.turnus.von', { ist: x.ist, soll: x.soll });
 }
 
 /** „JJJJ-MM-TT“ → „TT.MM.JJJJ“ */

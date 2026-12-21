@@ -11,6 +11,11 @@ import { linkGrenzeText } from '../grenze';
 import { istGratisGrenze } from '../../lib/proStand';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/od-pages.ts';
+import { imBericht } from '../betrieb.ts';
+
+/** Mail an den Auftraggeber (Betreff + Text) — in der Berichtssprache des Betriebs (betrieb.ts), nicht der der Oberfläche */
+const mailLink = (name: string, url: string) =>
+  imBericht(() => `mailto:?subject=${encodeURIComponent($t('od.pages.Links.mailBetreff', { name }))}&body=${encodeURIComponent($t('od.pages.Links.mailText', { name, url }))}`);
 
 export function Links() {
   const { data, role, base, demo } = useOd();
@@ -171,7 +176,7 @@ export function Links() {
           <div className="od-linkbox mono">{created.url}</div>
           <div className="row" style={{ gap: 8, marginTop: 10 }}>
             <CopyButton text={created.url} label={$t('od.pages.Links.linkKopieren')} />
-            <a className="btn ghost small" href={`mailto:?subject=${encodeURIComponent(`Leistungsnachweis ${created.name}`)}&body=${encodeURIComponent(`Hier sehen Sie unsere Einsätze und Soll/Ist für ${created.name}:\n${created.url}`)}`}>
+            <a className="btn ghost small" href={mailLink(created.name, created.url)}>
               {$t('od.pages.Links.perEMail')}
             </a>
           </div>

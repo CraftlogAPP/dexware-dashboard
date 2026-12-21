@@ -7,6 +7,7 @@ import { DayBadge, fmtDayLong, fmtTimeB } from '../parts';
 import { addDays, dayOf, todayBerlin, type DayStatus } from '../turnus';
 import type { OdOperation, OdTodayRow } from '../types';
 import { $t, $tj } from '../../i18n/index.ts';
+import { dexwareAngeboteSichtbar } from '../betrieb.ts';
 import '../../i18n/de/od-pages.ts';
 
 const ORDER: DayStatus[] = ['overdue', 'open', 'done', 'none'];
@@ -82,7 +83,7 @@ export function Overview() {
                       <Link className="btn ghost small" to={`${base}/objekte/import`}>
                         {$t('od.pages.Overview.ausEinerExcelListe')}
                       </Link>
-                      {role === 'owner' && (
+                      {role === 'owner' && dexwareAngeboteSichtbar() && (
                         <Link className="btn ghost small" to={`${base}/aus-winterdex`}>
                           {$t('od.pages.Overview.ausWinterdexUebernehmen')}
                         </Link>

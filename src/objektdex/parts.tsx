@@ -6,6 +6,7 @@ import { useOd } from './context';
 import { STATUS_BADGE, STATUS_LABEL } from './types';
 import { dayOf, formatDay, isoDow, WEEKDAY_SHORT, type Day, type DayStatus } from './turnus';
 import { $t, $tj, $gebiet } from '../i18n/index.ts';
+import { betriebZone } from './betrieb.ts';
 import '../i18n/de/od.ts';
 
 export function DayBadge({ status }: { status: DayStatus }) {
@@ -24,12 +25,24 @@ export function SollIstBadge({ soll, ist }: { soll: number | null; ist: number }
   );
 }
 
-const timeFmt = new Intl.DateTimeFormat($gebiet('de-DE'), { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
-const dtFmt = new Intl.DateTimeFormat($gebiet('de-DE'), { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-/** Uhrzeit in Berliner Zeit */
-export const fmtTimeB = (iso: string | null | undefined) => (iso ? timeFmt.format(new Date(iso)) : '—');
-/** Datum + Uhrzeit in Berliner Zeit */
-export const fmtDateTimeB = (iso: string | null | undefined) => (iso ? $t('od.parts.uhr', { format: dtFmt.format(new Date(iso)) }) : '—');
+// Zeit des Betriebs (DE/AT/CH: Berliner Zeit wie bisher; Ausland: Zone des Betriebs, betrieb.ts) in der Form der Sprache —
+// je Sprache/Zone einmal gebaut (Nachweise in der Berichtssprache wechseln beides vorübergehend)
+const fmtCache = new Map<string, Intl.DateTimeFormat>();
+function fmt(art: 'zeit' | 'datumZeit'): Intl.DateTimeFormat {
+  const gebiet = $gebiet('de-DE');
+  const timeZone = betriebZone();
+  const k = `${art}|${gebiet}|${timeZone}`;
+  let f = fmtCache.get(k);
+  if (!f) {
+    f = new Intl.DateTimeFormat(gebiet, art === 'zeit' ? { timeZone, hour: '2-digit', minute: '2-digit' } : { timeZone, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    fmtCache.set(k, f);
+  }
+  return f;
+}
+/** Uhrzeit in der Zeit des Betriebs (DACH: Berliner Zeit) */
+export const fmtTimeB = (iso: string | null | undefined) => (iso ? fmt('zeit').format(new Date(iso)) : '—');
+/** Datum + Uhrzeit in der Zeit des Betriebs (DACH: Berliner Zeit) */
+export const fmtDateTimeB = (iso: string | null | undefined) => (iso ? $t('od.parts.uhr', { format: fmt('datumZeit').format(new Date(iso)) }) : '—');
 /** „Mi, 11.11.2026“ aus einem Berliner Tag */
 export const fmtDayLong = (d: Day) => `${WEEKDAY_SHORT[isoDow(d)]}, ${formatDay(d)}`;
 /** Berliner Tag eines Zeitstempels als „TT.MM.JJJJ“ */

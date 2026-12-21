@@ -172,7 +172,7 @@ function Formular({
                   <td>
                     <input
                       type="checkbox"
-                      aria-label={`${p.name} wählen`}
+                      aria-label={$t('od.pages.Leistungen.objektWaehlen', { name: p.name })}
                       checked={an}
                       disabled={!!busy}
                       onChange={(e) =>
@@ -232,7 +232,7 @@ function Formular({
         {objekte.size > 0 && vorlagen.length > 0 && (
           <p style={{ marginTop: 0 }}>
             {plural(vorschau.zeilen.length, $t('od.pages.Leistungen.leistungWird'), $t('od.pages.Leistungen.leistungenWerden'))}{$t('od.pages.Leistungen.angelegt')}
-            {vorschau.doppelt > 0 && $t('od.pages.Leistungen.schonUndUebersprungen', { plural: plural(vorschau.doppelt, 'läuft', 'laufen'), w: vorschau.doppelt === 1 ? $t('od.pages.Leistungen.wird') : $t('od.pages.Leistungen.werden', { '#': vorschau.doppelt }) })}.
+            {vorschau.doppelt > 0 && $t('od.pages.Leistungen.schonUndUebersprungen', { plural: plural(vorschau.doppelt, $t('od.pages.Leistungen.laeuft'), $t('od.pages.Leistungen.laufen', { '#': vorschau.doppelt })), w: vorschau.doppelt === 1 ? $t('od.pages.Leistungen.wird') : $t('od.pages.Leistungen.werden', { '#': vorschau.doppelt }) })}.
           </p>
         )}
         <div className="row">

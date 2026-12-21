@@ -15,7 +15,11 @@ const W = path.join(here, '..');
 const orig = fs.readFileSync;
 const manifest = JSON.parse(orig(path.join(W, 'tools/i18n/umbau.json'), 'utf8'));
 const norm = (p) => path.resolve(String(p)).replace(/\\/g, '/').toLowerCase();
-const umgebaut = new Map([...manifest.dateien, ...(manifest.vonHand ?? [])].map((f) => [norm(path.join(W, f)), f]));
+// ObjektDex-Bereich (21.12.2026, tools/i18n/umbau-od.json): seine umgebauten Dateien genauso — Beweis in
+// tests/i18n-od-deutsch-unveraendert.test.mjs
+const od = JSON.parse(orig(path.join(W, 'tools/i18n/umbau-od.json'), 'utf8'));
+const jsxZeichen = { ...(manifest.jsxZeichen ?? {}), ...(od.jsxZeichen ?? {}) };
+const umgebaut = new Map([...manifest.dateien, ...(manifest.vonHand ?? []), ...od.dateien].map((f) => [norm(path.join(W, f)), f]));
 const TESTS = norm(here) + '/';
 let DE = null;
 const deutsch = () => {
@@ -43,7 +47,7 @@ fs.readFileSync = function readFileSync(p, ...rest) {
   const rel = umgebaut.get(norm(p instanceof URL ? fileURLToPath(p) : p));
   if (!rel || !ausTest()) return out;
   const text = typeof out === 'string' ? out : out.toString('utf8');
-  const r = rueckbauen(text, rel, deutsch(), { jsxNatuerlich: true, jsxZeichen: manifest.jsxZeichen ?? {} }).text;
+  const r = rueckbauen(text, rel, deutsch(), { jsxNatuerlich: true, jsxZeichen }).text;
   return typeof out === 'string' ? r : Buffer.from(r, 'utf8');
 };
 syncBuiltinESMExports();

@@ -31,8 +31,12 @@ interface Loaded {
   skipped: number;
 }
 
-export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAdapter<P>; done: { to: string; label: string }; onSaved: () => void }) {
+/** Überschrift in einer anderen Sprache → deutsche (ObjektDex im Ausland, objektdex/importObjekte.ts); ohne: wie bisher */
+type MitKopf = { kopf?: (ueberschrift: string) => string };
+
+export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAdapter<P> & MitKopf; done: { to: string; label: string }; onSaved: () => void }) {
   const { noun } = adapter;
+  const kopf = adapter.kopf;
   const fileRef = useRef<HTMLInputElement>(null);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   /** gewählte Datei — für ein anderes Tabellenblatt noch einmal gelesen */
@@ -74,7 +78,9 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
   const limited = !!limitMsg;
 
   function applyTable(t: Table, source: string) {
-    const layout = detectFieldLayout(adapter.fields, t, adapter.fallbackMapping);
+    // Überschriften in einer anderen Sprache (adapter.kopf): nur für die Erkennung auf Deutsch gelesen, die Tabelle bleibt
+    const erkannt = kopf ? detectFieldLayout(adapter.fields, { ...t, rows: t.rows.map((r) => r.map(kopf)) }, adapter.fallbackMapping) : null;
+    const layout = erkannt ? { ...erkannt, table: erkannt.skipped ? { ...t, rows: t.rows.slice(erkannt.skipped), lines: t.lines.slice(erkannt.skipped) } : t } : detectFieldLayout(adapter.fields, t, adapter.fallbackMapping);
     setLoaded({ table: layout.table, source, skipped: layout.skipped });
     setHasHeader(layout.hasHeader);
     setMapping(layout.mapping);
@@ -132,7 +138,7 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
   function changeHeader(on: boolean) {
     if (!table) return;
     setHasHeader(on);
-    setMapping(on ? guessFieldMapping(adapter.fields, table.rows[0] ?? []) : { ...(adapter.fallbackMapping ?? {}) });
+    setMapping(on ? guessFieldMapping(adapter.fields, (table.rows[0] ?? []).map((h) => (kopf ? kopf(h) : h))) : { ...(adapter.fallbackMapping ?? {}) });
     setToggled(new Map());
   }
 
@@ -313,7 +319,7 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
           </div>
           <p className="wd-imp-summary">
             {$tj('rahmen.components.ImportWizard.neuErkannt', { plural: plural(plan.count.ok, noun.one, noun.many) })}
-            {plan.count.skip > 0 && ` ${plural(plan.count.skip, $t('rahmen.components.ImportWizard.zeileWird'), $t('rahmen.components.ImportWizard.zeilenWerden'))} übersprungen.`}
+            {plan.count.skip > 0 && $t('rahmen.components.ImportWizard.zeilenUebersprungen', { plural: plural(plan.count.skip, $t('rahmen.components.ImportWizard.zeileWird'), $t('rahmen.components.ImportWizard.zeilenWerden')) })}
             {plan.count.exists > 0 && $t('rahmen.components.ImportWizard.gibtEsSchonNicht', { plural: plural(plan.count.exists, noun.one, noun.many) })}
             {plan.count.dup > 0 && $t('rahmen.components.ImportWizard.doppeltInDerListe', { plural: plural(plan.count.dup, $t('rahmen.components.ImportWizard.zeileSteht'), $t('rahmen.components.ImportWizard.zeilenStehen')) })}
             {plan.notes.map((n) => ` ${n}`).join('')}

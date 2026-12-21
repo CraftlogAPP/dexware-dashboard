@@ -7,7 +7,7 @@ import { FormDialog, s, type FormValues } from '../../components/form';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { downloadXlsx, ExportNotice } from '../../lib/xlsx';
 import { useOd } from '../context';
-import { einsatzDateiname, einsatzSheets, EXPORT_TZ } from '../exportEinsaetze';
+import { einsatzDateiname, einsatzSheets, exportZone } from '../exportEinsaetze';
 import { fmtDayLong, fmtTimeB, PhotoButton } from '../parts';
 import { addDays, dayOf, formatDay, parseGermanDay, todayBerlin } from '../turnus';
 import type { OdOperation } from '../types';
@@ -45,7 +45,7 @@ export function Operations() {
     const list = q ? ops.filter((o) => (o.performer_name ?? '').toLowerCase().includes(q)) : ops;
     if (!list.length) throw new ExportNotice($t('od.pages.Operations.keineEinsaetzeImGewaehlten'));
     const sheets = einsatzSheets({ orgName, properties, ops: list, from: fromDay!, to: toDay!, propertyId: propertyId || null, person });
-    await downloadXlsx(einsatzDateiname(fromDay!, toDay!), sheets, { title: $t('od.pages.Operations.objektdexEinsatzliste'), creator: 'Dexware ObjektDex', timeZone: EXPORT_TZ });
+    await downloadXlsx(einsatzDateiname(fromDay!, toDay!), sheets, { title: $t('od.pages.Operations.objektdexEinsatzliste'), creator: 'Dexware ObjektDex', timeZone: exportZone() });
   }
 
   async function onCancel(v: FormValues) {

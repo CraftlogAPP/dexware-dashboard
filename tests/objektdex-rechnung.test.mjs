@@ -6,6 +6,7 @@
 //   • Quelltext-Wächter: Routen, Einstieg im PDF-Nachweis, nur Inhaber/Verwalter, keine Absolutaussagen, RPC-Namen = SQL
 //
 //   Aufruf:  node tests/objektdex-rechnung.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau ObjektDex 21.12.2026)
 import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -192,7 +193,7 @@ const area = liesWeb('src/objektdex/ObjektdexArea.tsx');
 for (const r of ['rechnung', 'rechnungen', 'rechnungen/firmendaten']) check(`Route ${r}`, area.includes(`path="${r}"`));
 check('Rechnungen NICHT in der Hauptnavigation', !/NavLink to=\{`\$\{base\}\/rechnung/.test(area));
 const report = liesWeb('src/objektdex/pages/Report.tsx');
-check('Einstieg „Als Rechnung abrechnen“ im PDF-Nachweis', report.includes('Als Rechnung abrechnen') && report.includes('isOwnerOrAdmin(role) && (\n              <RechnungEintrag'));
+check('Einstieg „Als Rechnung abrechnen“ im PDF-Nachweis', report.includes('Als Rechnung abrechnen') && report.includes('isOwnerOrAdmin(role) && rechnungenSichtbar() && (\n              <RechnungEintrag'));
 check('ohne Pro führt der Einstieg zur Abo-Seite', report.includes("pro === false ? `${base}/abo`"));
 const seiten = ['Rechnung', 'Rechnungen', 'RechnungEinrichtung'].map((f) => [f, liesWeb(`src/objektdex/pages/${f}.tsx`)]);
 for (const [f, s] of seiten) check(`${f}: nur Inhaber/Verwalter`, s.includes('if (!isOwnerOrAdmin(role)) return'));

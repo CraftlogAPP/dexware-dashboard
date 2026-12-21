@@ -7,6 +7,7 @@
 //
 //   Aufruf:  node tests/jahresnachweis.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
 // Das PDF selbst (HTML aus beiden Apps) prüft der Klick-Test im Browser: tests/browser/jahresnachweis-klick.mjs.
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau ObjektDex 21.12.2026)
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -175,7 +176,7 @@ teil('Quelltext: Einbindung, Wortwahl, Regeln');
   const area = lies('src/objektdex/ObjektdexArea.tsx');
   check('Route …/jahresnachweis im ObjektDex-Bereich (nachgeladen)', /path="jahresnachweis"/.test(area) && /import\('\.\/pages\/Jahresnachweis'\)/.test(area));
   const detail = lies('src/objektdex/pages/PropertyDetail.tsx');
-  check('Objekt-Detail verlinkt den Nachweis mit Objekt, nicht für Mitarbeiter', /role !== 'worker' && \(\s*<Link[^>]*jahresnachweis\?objekt=\$\{p\.id\}/.test(detail));
+  check('Objekt-Detail verlinkt den Nachweis mit Objekt, nicht für Mitarbeiter', /role !== 'worker' && dexwareAngeboteSichtbar\(\) && \(\s*<Link[^>]*jahresnachweis\?objekt=\$\{p\.id\}/.test(detail));
   const ndw = lies('src/winterdex/pages/NachDemWinter.tsx');
   check('„Nach dem Winter“ verlinkt den Nachweis (Inhaber/Verwalter)', /\(inhaber \|\| verwalter\) && [\s\S]{0,200}JAHRESNACHWEIS_PFAD/.test(ndw));
   const wdArea = lies('src/winterdex/WinterdexArea.tsx');

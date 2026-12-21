@@ -152,18 +152,18 @@ export const STATUS_BADGE: Record<DayStatus, string> = {
   none: 'badge',
 };
 
-/** Vorlagen wie in der App (types.ts SERVICE_TEMPLATES) */
+/** Vorlagen wie in der App (types.ts SERVICE_TEMPLATES): Name in der Sprache der Oberfläche — so wird er gespeichert */
 export const SERVICE_TEMPLATES: { key: string; name: string; cadence: Cadence; weekdays: number[]; monthDay?: number }[] = [
-  { key: 'stairs', name: 'Treppenhausreinigung', cadence: 'weekly', weekdays: [1] },
-  { key: 'bins', name: 'Mülltonnen raus/rein', cadence: 'weekly', weekdays: [2] },
-  { key: 'mow', name: 'Rasen mähen', cadence: 'biweekly', weekdays: [3] },
-  { key: 'hedge', name: 'Hecke schneiden', cadence: 'on_demand', weekdays: [] },
-  { key: 'leaves', name: 'Laub entfernen', cadence: 'on_demand', weekdays: [] },
-  { key: 'sweep', name: 'Kehren', cadence: 'weekly', weekdays: [5] },
-  { key: 'patrol', name: 'Kontrollgang', cadence: 'weekly', weekdays: [1, 4] },
-  { key: 'lights', name: 'Leuchtmittel prüfen', cadence: 'monthly', weekdays: [], monthDay: 1 },
-  { key: 'playground', name: 'Spielplatz-Sichtkontrolle', cadence: 'weekly', weekdays: [1] },
-  { key: 'meters', name: 'Zählerstände', cadence: 'monthly', weekdays: [], monthDay: 31 },
-  { key: 'special', name: 'Sonderreinigung', cadence: 'on_demand', weekdays: [] },
-  { key: 'other', name: 'Sonstiges', cadence: 'on_demand', weekdays: [] },
+  { key: 'stairs', get name() { return $t('od.types.vorlage.stairs'); }, cadence: 'weekly', weekdays: [1] },
+  { key: 'bins', get name() { return $t('od.types.vorlage.bins'); }, cadence: 'weekly', weekdays: [2] },
+  { key: 'mow', get name() { return $t('od.types.vorlage.mow'); }, cadence: 'biweekly', weekdays: [3] },
+  { key: 'hedge', get name() { return $t('od.types.vorlage.hedge'); }, cadence: 'on_demand', weekdays: [] },
+  { key: 'leaves', get name() { return $t('od.types.vorlage.leaves'); }, cadence: 'on_demand', weekdays: [] },
+  { key: 'sweep', get name() { return $t('od.types.vorlage.sweep'); }, cadence: 'weekly', weekdays: [5] },
+  { key: 'patrol', get name() { return $t('od.types.vorlage.patrol'); }, cadence: 'weekly', weekdays: [1, 4] },
+  { key: 'lights', get name() { return $t('od.types.vorlage.lights'); }, cadence: 'monthly', weekdays: [], monthDay: 1 },
+  { key: 'playground', get name() { return $t('od.types.vorlage.playground'); }, cadence: 'weekly', weekdays: [1] },
+  { key: 'meters', get name() { return $t('od.types.vorlage.meters'); }, cadence: 'monthly', weekdays: [], monthDay: 31 },
+  { key: 'special', get name() { return $t('od.types.vorlage.special'); }, cadence: 'on_demand', weekdays: [] },
+  { key: 'other', get name() { return $t('od.types.vorlage.other'); }, cadence: 'on_demand', weekdays: [] },
 ];

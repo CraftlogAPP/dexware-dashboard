@@ -13,8 +13,10 @@ import { formatDay, type Day } from './turnus';
 import type { OdOperation, OdProperty } from './types';
 import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
+import { betriebZone, imDach } from './betrieb.ts';
 
-export const EXPORT_TZ = 'Europe/Berlin';
+/** Zone der Zeiten in der Excel-Datei: wie bisher Europe/Berlin, für Betriebe im Ausland die Zone des Betriebs (betrieb.ts) */
+export const exportZone = (): string => betriebZone();
 
 const $EXPORT_NOTE = () => $t('od.exportEinsaetze.arbeitslisteZumAbrechnenUnd');
 export let EXPORT_NOTE = $EXPORT_NOTE();
@@ -58,7 +60,7 @@ const proofCode = (hash: string | null | undefined) => (hash ? hash.slice(0, 12)
 /** Ende als Uhrzeit — an einem anderen Kalendertag mit Datum */
 function endCell(start: string, end: string | null): XlsxValue | XlsxCell {
   if (!end) return null;
-  return excelSerial(start, EXPORT_TZ, true) === excelSerial(end, EXPORT_TZ, true) ? end : { v: end, kind: 'datetime' };
+  return excelSerial(start, exportZone(), true) === excelSerial(end, exportZone(), true) ? end : { v: end, kind: 'datetime' };
 }
 
 export function leistungenText(o: Pick<OdOperation, 'services'>): string {
@@ -67,13 +69,13 @@ export function leistungenText(o: Pick<OdOperation, 'services'>): string {
 }
 
 export function fotosText(n: number | null | undefined): string {
-  return n && n > 0 ? $t('od.exportEinsaetze.ja', { n }) : 'nein';
+  return n && n > 0 ? $t('od.exportEinsaetze.ja', { n }) : $t('od.exportEinsaetze.nein');
 }
 
 export function gpsText(o: Pick<OdOperation, 'lat' | 'lng' | 'gps_accuracy_m' | 'gps_mocked'>): string {
   if (o.gps_mocked) return $t('od.exportEinsaetze.fakeGpsGemeldet');
-  if (o.lat == null || o.lng == null) return 'nein';
-  return o.gps_accuracy_m != null ? $t('od.exportEinsaetze.jaM', { round: Math.round(o.gps_accuracy_m) }) : 'ja';
+  if (o.lat == null || o.lng == null) return $t('od.exportEinsaetze.nein');
+  return o.gps_accuracy_m != null ? $t('od.exportEinsaetze.jaM', { round: Math.round(o.gps_accuracy_m) }) : $t('od.exportEinsaetze.jaNur');
 }
 
 export function periodLabel(from: Day, to: Day): string {
@@ -171,7 +173,7 @@ export function einsatzSheets(input: EinsatzExportInput): XlsxSheet[] {
   const totalHours = round2(valid.reduce((a, o) => a + (stunden(o.started_at, o.ended_at) ?? 0), 0));
   const sheets: XlsxSheet[] = [
     {
-      name: 'Einsätze',
+      name: $t('od.exportEinsaetze.blattEinsaetze'),
       columns: [
         { header: $t('od.exportEinsaetze.datum'), kind: 'date' },
         { header: $t('od.exportEinsaetze.beginn'), kind: 'time' },
@@ -190,7 +192,7 @@ export function einsatzSheets(input: EinsatzExportInput): XlsxSheet[] {
       rows,
     },
     {
-      name: 'Je Objekt',
+      name: $t('od.exportEinsaetze.blattJeObjekt'),
       columns: [
         { header: $t('od.exportEinsaetze.objekt') },
         { header: $t('od.exportEinsaetze.adresse') },
@@ -206,14 +208,14 @@ export function einsatzSheets(input: EinsatzExportInput): XlsxSheet[] {
       rows: sumRows,
     },
     {
-      name: 'Je Leistung',
+      name: $t('od.exportEinsaetze.blattJeLeistung'),
       columns: [{ header: $t('od.exportEinsaetze.objekt') }, { header: $t('od.exportEinsaetze.auftraggeber') }, { header: $t('od.exportEinsaetze.leistung') }, { header: $t('od.exportEinsaetze.erledigtEinsaetze'), kind: 'int' }, { header: $t('od.exportEinsaetze.zuletzt'), kind: 'datetime' }],
       rows: serviceRows,
     },
   ];
   if (canceled.length) {
     sheets.push({
-      name: 'Storniert',
+      name: $t('od.exportEinsaetze.blattStorniert'),
       columns: [
         { header: $t('od.exportEinsaetze.datum'), kind: 'date' },
         { header: $t('od.exportEinsaetze.beginn'), kind: 'time' },
@@ -235,10 +237,10 @@ export function einsatzSheets(input: EinsatzExportInput): XlsxSheet[] {
     [$t('od.exportEinsaetze.erstellt'), fmtDateTime(new Date().toISOString())],
     [$t('od.exportEinsaetze.einsaetze'), { v: valid.length, kind: 'int' }],
     [$t('od.exportEinsaetze.stundenGesamt'), { v: totalHours, kind: 'dec2' }],
-    [$t('od.exportEinsaetze.storniert'), canceled.length ? $t('od.exportEinsaetze.eigenesBlattStorniertNicht', { length: canceled.length }) : 'keine'],
+    [$t('od.exportEinsaetze.storniert'), canceled.length ? $t('od.exportEinsaetze.eigenesBlattStorniertNicht', { length: canceled.length }) : $t('od.exportEinsaetze.keine')],
     ['', null],
     [$t('od.exportEinsaetze.hinweis'), EXPORT_NOTE],
-    [$t('od.exportEinsaetze.zeiten'), TIME_NOTE],
+    [$t('od.exportEinsaetze.zeiten'), imDach() ? TIME_NOTE : $t('od.exportEinsaetze.zeitenAusland', { zone: betriebZone() })],
     [$t('od.exportEinsaetze.jeLeistung'), $t('od.exportEinsaetze.einEinsatzMitMehreren')],
   ];
   sheets.push({

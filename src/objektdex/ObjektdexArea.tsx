@@ -1,8 +1,8 @@
 // ObjektDex-Bereich: Leistungsnachweis für Hausbetreuung, Grünpflege und Reinigung.
 // Echter Betrieb: Anmeldung + Betrieb wie alle Dex-Apps (AppArea/OrgProvider), Daten über supabaseData.
 // Ohne Supabase-Eintrag (Projekt noch nicht angelegt): im Dev-Server Beispieldaten, im Produktions-Build „noch nicht verbunden“.
-import { lazy, Suspense, useMemo, type ReactNode } from 'react';
-import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useMemo, type ReactNode } from 'react';
+import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { BookOpen, Building2, CalendarRange, CheckCheck, FileDown, LayoutDashboard, Link2, ListChecks, TriangleAlert, Users, CreditCard } from 'lucide-react';
 import { appIcon, type AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
@@ -24,7 +24,8 @@ import { Report } from './pages/Report';
 import { Links } from './pages/Links';
 import { Team } from './pages/Team';
 import './objektdex.css';
-import { $t, $tj } from '../i18n/index.ts';
+import { berichtVorbereiten, betriebSetzen, dexwareAngeboteSichtbar, rechnungenSichtbar, type BetriebAngaben } from './betrieb.ts';
+import { $t, $tj, $sprache } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
 
 // Beispieldaten nur im Dev-Server (lazy → nie im Produktions-Build)
@@ -89,6 +90,15 @@ export function ObjektdexArea({ app }: { app: AppConfig }) {
 function LiveBridge({ children }: { children: React.ReactNode }) {
   const { client, app } = useAppAuth();
   const { data: org } = useOrg();
+  // Land, Zeitzone und Berichtssprache des Betriebs (betrieb.ts) — gesetzt, bevor die Seiten das erste Mal rechnen;
+  // das Wörterbuch der Berichtssprache lädt vorab (PDF-Nachweis, Text zum Auftraggeber-Link). DACH auf Deutsch: nichts.
+  const angaben = org?.org as unknown as BetriebAngaben | undefined;
+  betriebSetzen(angaben);
+  useEffect(() => {
+    betriebSetzen(angaben);
+    void berichtVorbereiten();
+  }, [angaben]);
+  useEffect(() => () => betriebSetzen(null), []);
   const value = useMemo(
     () => ({
       data: supabaseData(client, org!.org.id),
@@ -112,7 +122,7 @@ function OhneBetrieb() {
   const { reload } = useOrg();
   const { pathname } = useLocation();
   const base = `/app/${app.id}`;
-  if (pathname.replace(/\/+$/, '') === `${base}/aus-winterdex`) {
+  if (dexwareAngeboteSichtbar() && pathname.replace(/\/+$/, '') === `${base}/aus-winterdex`) {
     return (
       <div className="page">
         <ErrorBoundary resetKey={pathname}>
@@ -128,10 +138,12 @@ function OhneBetrieb() {
       <div className="info-box">
         {$tj('od.ObjektdexArea.diesesKontoGehoertNoch', { name: app.name })}
       </div>
-      <p className="muted">
-        {$tj('od.ObjektdexArea.duNutztSchonWinterdex', { w: ' ' })}
-        <Link to={`${base}/aus-winterdex`}>{$t('od.ObjektdexArea.ausWinterdexUebernehmen')}</Link>
-      </p>
+      {dexwareAngeboteSichtbar() && (
+        <p className="muted">
+          {$tj('od.ObjektdexArea.duNutztSchonWinterdex', { w: ' ' })}
+          <Link to={`${base}/aus-winterdex`}>{$t('od.ObjektdexArea.ausWinterdexUebernehmen')}</Link>
+        </p>
+      )}
     </div>
   );
 }
@@ -149,19 +161,31 @@ export function OdRoutes() {
         <Route path="maengel" element={<Defects />} />
         <Route path="soll-ist" element={<SollIst />} />
         <Route path="nachweis" element={<Report />} />
-        <Route path="jahresnachweis" element={<Lazy><Jahresnachweis /></Lazy>} />
-        <Route path="rechnung" element={<Lazy><RechnungSeite /></Lazy>} />
-        <Route path="rechnungen" element={<Lazy><RechnungenSeite /></Lazy>} />
-        <Route path="rechnungen/firmendaten" element={<Lazy><RechnungEinrichtungSeite /></Lazy>} />
+        <Route path="jahresnachweis" element={<NurDach art="angebote"><Lazy><Jahresnachweis /></Lazy></NurDach>} />
+        <Route path="rechnung" element={<NurDach art="rechnung"><Lazy><RechnungSeite /></Lazy></NurDach>} />
+        <Route path="rechnungen" element={<NurDach art="rechnung"><Lazy><RechnungenSeite /></Lazy></NurDach>} />
+        <Route path="rechnungen/firmendaten" element={<NurDach art="rechnung"><Lazy><RechnungEinrichtungSeite /></Lazy></NurDach>} />
         <Route path="links" element={<Links />} />
         <Route path="team" element={<Team />} />
         <Route path="abo" element={<AboOrHint />} />
-        <Route path="code-einloesen" element={<CodeOrHint />} />
-        <Route path="aus-winterdex" element={<Lazy><AusWinterdex /></Lazy>} />
+        <Route path="code-einloesen" element={<NurDach art="angebote"><CodeOrHint /></NurDach>} />
+        <Route path="aus-winterdex" element={<NurDach art="angebote"><Lazy><AusWinterdex /></Lazy></NurDach>} />
       </Route>
     </Routes>
   );
 }
+
+/**
+ * Seiten, die es nur in deutscher Oberfläche gibt (betrieb.ts, wie die App): Rechnungen (DE/AT/CH) und die Hinweise auf
+ * andere Dexware-Apps — Übernahme aus WinterDex, Ganzjahres-Nachweis, Dankeschön-Code (DE/AT/CH/LI). Sonst zurück zu „Heute“.
+ */
+function NurDach({ art, children }: { art: 'rechnung' | 'angebote'; children: ReactNode }) {
+  const { base } = useOd();
+  return (art === 'rechnung' ? rechnungenSichtbar() : dexwareAngeboteSichtbar()) ? <>{children}</> : <Navigate to={base} replace />;
+}
+
+/** Einführung als PDF in der Sprache der Oberfläche (objektdex.dexware.app/assets/einfuehrung[-<sprache>].pdf, 14 Sprachen) */
+const einfuehrungPdf = () => `https://objektdex.dexware.app/assets/einfuehrung${$sprache() === 'de' ? '' : `-${$sprache()}`}.pdf`;
 
 function AboOrHint() {
   const { demo } = useOd();
@@ -194,15 +218,15 @@ function Shell() {
         <NavLink to={`${base}/maengel`}><TriangleAlert className="i" aria-hidden />{$t('od.ObjektdexArea.maengel')}</NavLink>
         <NavLink to={`${base}/soll-ist`}><ListChecks className="i" aria-hidden />{$t('od.ObjektdexArea.sollIst')}</NavLink>
         <NavLink to={`${base}/nachweis`}><FileDown className="i" aria-hidden />{$t('od.ObjektdexArea.pdfNachweis')}</NavLink>
-        {(role === 'owner' || role === 'admin') && (
+        {(role === 'owner' || role === 'admin') && dexwareAngeboteSichtbar() && (
           <NavLink to={`${base}/jahresnachweis`}><CalendarRange className="i" aria-hidden />{$t('od.ObjektdexArea.ganzjahresNachweis')}</NavLink>
         )}
         {role === 'owner' && <NavLink to={`${base}/links`}><Link2 className="i" aria-hidden />{$t('od.ObjektdexArea.auftraggeberLinks')}</NavLink>}
         <NavLink to={`${base}/team`}><Users className="i" aria-hidden />{$t('od.ObjektdexArea.team')}</NavLink>
         <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden />{$t('od.ObjektdexArea.abo')}</NavLink>
         {/* Hilfe: die ObjektDex-Einführung als PDF (10 Folien, alle Funktionen mit Bildern), öffnet sich in einem neuen Tab.
-            Dieselbe Datei wie auf objektdex.dexware.app (Repo objektdex-web, assets/). */}
-        <a href="https://objektdex.dexware.app/assets/einfuehrung.pdf" target="_blank" rel="noopener noreferrer" title={$t('od.ObjektdexArea.objektdexEinfuehrungAlsPdf')}>
+            Dieselbe Datei wie auf objektdex.dexware.app (Repo objektdex-web, assets/), in der Sprache der Oberfläche. */}
+        <a href={einfuehrungPdf()} target="_blank" rel="noopener noreferrer" title={$t('od.ObjektdexArea.objektdexEinfuehrungAlsPdf')}>
           <BookOpen className="i" aria-hidden />{$t('od.ObjektdexArea.einfuehrungPdf')}
         </a>
         <div className="nav-footer">

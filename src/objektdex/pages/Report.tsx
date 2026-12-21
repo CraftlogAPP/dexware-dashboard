@@ -10,6 +10,7 @@ import { buildReportHtml } from '../report';
 import { addMonths, daysBetween, firstOfMonth, formatDay, lastOfMonth, parseGermanDay, todayBerlin } from '../turnus';
 import { maengelImZeitraum, monatsZeitraum, startZeitraum } from '../nachweisRegeln';
 import { $t, $tj, $gebiet } from '../../i18n/index.ts';
+import { berichtVorbereiten, dexwareAngeboteSichtbar, imBericht, rechnungenSichtbar } from '../betrieb.ts';
 import '../../i18n/de/od-pages.ts';
 
 /** Nächster Schritt nach dem Nachweis: „Als Rechnung abrechnen“ (nur Inhaber/Verwalter) — dezent, mit Pro-Hinweis. */
@@ -110,7 +111,10 @@ export function Report() {
           data.photos('operation', ops.filter((o) => o.photo_count > 0 && !o.canceled).map((o) => o.id)),
           data.photos('defect', ds.filter((d) => d.photo_count > 0).map((d) => d.id)),
         ]);
-        const html = buildReportHtml({ orgName, property, periodLabel: per.label, sollIst, services, ops, defects: ds, opPhotos, defectPhotos, pro });
+        // Der Nachweis geht an den Auftraggeber: Texte, Monatsnamen und Datumsform in der Berichtssprache des Betriebs
+        // (betrieb.ts, wie die App) — DACH auf Deutsch unverändert
+        await berichtVorbereiten();
+        const html = imBericht(() => buildReportHtml({ orgName, property, periodLabel: period()?.label ?? per.label, sollIst, services, ops, defects: ds, opPhotos, defectPhotos, pro }));
         return html;
       });
       if (!opened) setError($t('od.pages.Report.derBrowserHatDas'));
@@ -127,7 +131,7 @@ export function Report() {
       <p className="muted" style={{ marginTop: -6 }}>
         {$tj('od.pages.Report.leistungsnachweisJeObjektSoll', { pdfSaveHint: pdfSaveHint() })}
       </p>
-      {isOwnerOrAdmin(role) && (
+      {isOwnerOrAdmin(role) && dexwareAngeboteSichtbar() && (
         <p className="small muted">
           {$tj('od.pages.Report.winterUndRestDes', { w: ' ' })}
           <Link to={`${base}/jahresnachweis${propertyId ? `?objekt=${propertyId}` : ''}`}>{$t('od.pages.Report.ganzjahresNachweis')}</Link>{$t('od.pages.Report.mitDemWinterdienstAus')}
@@ -178,7 +182,7 @@ export function Report() {
             <button className="btn" disabled={busy || !propertyId} onClick={() => void onGenerate()}>
               {busy ? $t('od.pages.Report.ladeEinsaetzeFotos') : <><FileDown className="i" aria-hidden />{$t('od.pages.Report.nachweisErstellen')}</>}
             </button>
-            {isOwnerOrAdmin(role) && (
+            {isOwnerOrAdmin(role) && rechnungenSichtbar() && (
               <RechnungEintrag base={base} propertyId={propertyId} per={period()} pro={proState.data ?? null} />
             )}
           </div>

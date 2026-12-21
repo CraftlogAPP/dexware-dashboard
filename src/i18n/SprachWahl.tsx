@@ -1,4 +1,4 @@
-// Sprachwahl im Kopf des WinterDex-Bereichs (Mehrsprachigkeit, 16.12.2026) — eingesetzt von tools/i18n/umbau.mjs
+// Sprachwahl im Kopf des WinterDex-Bereichs (Mehrsprachigkeit, 16.12.2026; seit 21.12.2026 auch ObjektDex) — eingesetzt von tools/i18n/umbau.mjs
 // (tools/i18n/zusaetze.json), damit der Rückbau-Beweis sie wieder herausnehmen kann.
 //
 // Für deutsche Nutzer bleibt der Kopf, wie er war: Die Auswahl erscheint nur, wenn schon eine andere Sprache läuft oder der
@@ -10,7 +10,7 @@ import { useLocation } from 'react-router-dom';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { kontoSprache, sprache, spracheWaehlen, SPRACHEN, SPRACHNAME, type Sprache } from './index.ts';
 
-const imWinterdex = (pfad: string) => /^\/app\/winterdex(\/|$)/.test(pfad);
+const imWinterdex = (pfad: string) => /^\/app\/(winterdex|objektdex)(\/|$)/.test(pfad);
 
 /** Gibt der Browser eine andere Sprache als Deutsch an? */
 function fremdeBrowserSprache(): boolean {

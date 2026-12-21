@@ -22,6 +22,7 @@ import type {
 import type { OdLeistungNeu, OdObjektNeu, OdStreckeKurz, OdStreckeNeu } from './uebernahme';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
+import { betriebZone } from './betrieb.ts';
 
 export interface OdData {
   listProperties(): Promise<OdProperty[]>;
@@ -67,19 +68,29 @@ export interface OdData {
 
 // ---------------------------------------------------------------------------- Berliner Tagesgrenzen
 
-const berlinParts = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'Europe/Berlin',
-  hourCycle: 'h23',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-});
-/** Abstand Berlin ↔ UTC in Minuten zu einem Zeitpunkt (Sommerzeit 120, Winterzeit 60). */
+// Zone des Betriebs (betrieb.ts): DE/AT/CH/LI und unbekanntes Land wie bisher Europe/Berlin, Ausland die Zone des Betriebs
+const zonenParts = new Map<string, Intl.DateTimeFormat>();
+function berlinParts(): Intl.DateTimeFormat {
+  const timeZone = betriebZone();
+  let f = zonenParts.get(timeZone);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    zonenParts.set(timeZone, f);
+  }
+  return f;
+}
+/** Abstand Berlin (bzw. Zone des Betriebs) ↔ UTC in Minuten zu einem Zeitpunkt (Berlin: Sommerzeit 120, Winterzeit 60). */
 function berlinOffsetMin(ms: number): number {
-  const p = berlinParts.formatToParts(new Date(ms));
+  const p = berlinParts().formatToParts(new Date(ms));
   const g = (t: string) => Number(p.find((x) => x.type === t)?.value ?? 0);
   return Math.round((Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute'), g('second')) - ms) / 60000);
 }

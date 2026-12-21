@@ -4,6 +4,7 @@
 //   • Quelltext-Wächter: Dialog fragt nach, Speichern schreibt lat/lng null, Report/Jahresnachweis nutzen die Regeln,
 //     Menü mit Ganzjahres-Nachweis, Texte „PDF-Nachweis“ und „Mehr › ObjektDex Pro“
 //   Aufruf:  node tests/objektdex-qualitaet.test.mjs   (Node ab 22.18, liest die .ts-Dateien direkt)
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau ObjektDex 21.12.2026)
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -101,7 +102,7 @@ check('Report: Chips merken die eigene Wahl', (report.match(/pickScope\('(prev|m
 const jahr = lies('src/objektdex/pages/Jahresnachweis.tsx');
 check('Jahresnachweis: Mängel wie App (Regel 1)', /maengelImZeitraum\(/.test(jahr) && !/d\.status === 'open' \|\|/.test(jahr));
 const area = lies('src/objektdex/ObjektdexArea.tsx');
-check('Menü: Ganzjahres-Nachweis für Inhaber/Verwalter', /role === 'owner' \|\| role === 'admin'\) && \([\s\S]{0,120}jahresnachweis[\s\S]{0,120}Ganzjahres-Nachweis/.test(area));
+check('Menü: Ganzjahres-Nachweis für Inhaber/Verwalter (nur deutsche Oberfläche im DACH-Raum, betrieb.ts)', /role === 'owner' \|\| role === 'admin'\) && dexwareAngeboteSichtbar\(\) && \([\s\S]{0,120}jahresnachweis[\s\S]{0,120}Ganzjahres-Nachweis/.test(area));
 check('Menü: „PDF-Nachweis“ (wie App)', area.includes('PDF-Nachweis') && !area.includes('Nachweis-PDF</NavLink>'));
 for (const f of ['src/objektdex/pages/Team.tsx', 'src/objektdex/pages/AusWinterdex.tsx'])
   check(`${f}: kein App-Punkt „Abo“ mehr`, !lies(f).includes('unter „Abo“'));

@@ -315,4 +315,11 @@ registrieren({
   'od.pages.Team.rechteEntziehen': 'Rechte entziehen',
   'od.pages.Team.dieVerwalterRechteEntziehen': '{{email}} die Verwalter-Rechte entziehen? Danach ist {{email2}} wieder Mitarbeiter.',
   'od.pages.Team.entfernen': 'Entfernen',
+  // von Hand (21.12.2026, nach dem Umbau): Texte, die der Umbau als technisch ansah, und der Einleitungssatz ohne den WinterDex-Hinweis (Ausland)
+  'od.pages.Leistungen.objektWaehlen': '{{name}} wählen',
+  'od.pages.Leistungen.laeuft': 'läuft',
+  'od.pages.Leistungen.laufen': 'laufen',
+  'od.pages.Links.mailBetreff': 'Leistungsnachweis {{name}}',
+  'od.pages.Links.mailText': 'Hier sehen Sie unsere Einsätze und Soll/Ist für {{name}}:\n{{url}}',
+  'od.pages.ObjekteImport.ohneWinterdex': 'Deine Objektliste aus Excel übernehmen — statt jedes Objekt einzeln anzulegen.',
 });

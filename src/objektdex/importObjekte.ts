@@ -34,6 +34,8 @@ import { GRATIS_OBJEKTE, gratisRahmen, koordinaten, notizMitFlaechen, type OdObj
 import { proWeg } from './grenze';
 import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
+import { $deutsch } from '../i18n/index.ts';
+import { kopfAufDeutsch, kopfForm } from '../i18n/spalten.ts';
 
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString($gebiet('de-DE'))} ${n === 1 ? one : many}`;
 const STRIP = /^[^:]+ konnten nicht angelegt werden: /;
@@ -110,14 +112,14 @@ export function planObjekte(args: { table: Pick<Table, 'rows' | 'lines'>; hasHea
       reason: r.reason,
       title: r.name,
       sub: r.address,
-      cells: [r.customer, lat !== null ? 'ja' : ''],
+      cells: [r.customer, lat !== null ? $t('od.importObjekte.koordinatenJa') : ''],
       hints,
       payload,
     };
   });
   const notes: string[] = [];
   const header = args.hasHeader ? (args.table.rows[0] ?? []) : [];
-  if (header.some((h) => /pflichtzeit|mo.?fr|samstag|sonn/i.test(h))) notes.push($t('od.importObjekte.pflichtzeitenWinterdienstWerdenN'));
+  if (header.some((h) => /pflichtzeit|mo.?fr|samstag|sonn/i.test(kopfDeutsch(h)))) notes.push($t('od.importObjekte.pflichtzeitenWinterdienstWerdenN'));
   return { rows, count: countStatus(rows), notes };
 }
 
@@ -179,8 +181,9 @@ export function endAuswahl(
   return { rows, already, overLimit: wanted.length - rows.length };
 }
 
-export function objektImportAdapter(data: OdData, d: ObjektImportDaten, inhaber = true): ImportAdapter<OdImportZeile> {
+export function objektImportAdapter(data: OdData, d: ObjektImportDaten, inhaber = true): ImportAdapter<OdImportZeile> & { kopf: (ueberschrift: string) => string } {
   return {
+    kopf: kopfDeutsch,
     noun: { one: $t('od.importObjekte.objekt'), many: $t('od.importObjekte.objekte') },
     fields: OD_FIELDS,
     required: [],
@@ -191,7 +194,7 @@ export function objektImportAdapter(data: OdData, d: ObjektImportDaten, inhaber 
     plan: ({ table, hasHeader, mapping }) => planObjekte({ table, hasHeader, mapping, existing: d.existing }),
     allowance: d.allowance,
     limitText: (allowance) => limitText(d, allowance, inhaber),
-    template: () => downloadXlsx('ObjektDex_Objekte_Vorlage', vorlageSheets(), { title: $t('od.importObjekte.objektdexVorlageObjekte'), creator: 'Dexware ObjektDex' }),
+    template: () => downloadXlsx($t('od.importObjekte.dateiVorlage'), vorlageSheets(), { title: $t('od.importObjekte.objektdexVorlageObjekte'), creator: 'Dexware ObjektDex' }),
     async write(plan, selected, _choice, progress) {
       progress({ label: $t('od.importObjekte.objekteWerdenGeprueft'), done: 0, total: 0 });
       const frisch = await ladeObjektImport(data);
@@ -217,10 +220,21 @@ const $VORLAGE_SPALTEN = () => [$t('od.importObjekte.name'), $t('od.importObjekt
 export let VORLAGE_SPALTEN = $VORLAGE_SPALTEN();
 $modulText(() => (VORLAGE_SPALTEN = $VORLAGE_SPALTEN()));
 
+/**
+ * Überschrift in einer anderen Sprache → deutsche, damit die Erkennung (OD_FIELDS, deutsch) sie findet: die eigene Vorlage in
+ * der Sprache der Oberfläche und die Objektliste aus WinterDex in jeder Sprache (src/i18n/spalten.ts). Unbekannt/deutsch: unverändert.
+ */
+export function kopfDeutsch(ueberschrift: string): string {
+  const k = kopfForm(ueberschrift);
+  const i = VORLAGE_SPALTEN.findIndex((x) => kopfForm(x) === k);
+  if (i >= 0) return $deutsch(() => $VORLAGE_SPALTEN())[i];
+  return kopfAufDeutsch(ueberschrift);
+}
+
 export function vorlageSheets(): XlsxSheet[] {
   return [
     {
-      name: 'Objekte',
+      name: $t('od.importObjekte.blattObjekte'),
       columns: VORLAGE_SPALTEN.map((header) => ({ header })),
       rows: [
         [$t('od.importObjekte.wohnanlageBeispielgasse'), $t('od.importObjekte.beispielgasse'), '12', '8020', $t('od.importObjekte.graz'), $t('od.importObjekte.hausverwaltungMusterGmbh'), 'office@example.com', $t('od.importObjekte.herrBergerHausmeister'), $t('od.importObjekte.rasen200MHecke'), $t('od.importObjekte.schluesselImSchaukasten')],

@@ -1,5 +1,6 @@
 {
   "basis": "86f189097ca43d97bcb9c3c003a06f833cdab49f",
+  "umbau": "020784eafcb42617cb20c135dcbbbc00fa4c30f3",
   "ausgenommen": [
     {
       "datei": "src/objektdex/pages/Rechnung.tsx",

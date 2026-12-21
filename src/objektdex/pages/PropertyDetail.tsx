@@ -28,6 +28,7 @@ import { objektGrenzeServer, objektGrenzeText } from '../grenze';
 import { istGratisGrenze } from '../../lib/proStand';
 import { adresseGeaendertMitPunkt, kartenpunktLeeren } from '../nachweisRegeln';
 import { $t, $gebiet } from '../../i18n/index.ts';
+import { dexwareAngeboteSichtbar } from '../betrieb.ts';
 import '../../i18n/de/od-pages.ts';
 
 export function PropertyDetail() {
@@ -103,7 +104,7 @@ export function PropertyDetail() {
               <Link className="btn ghost small" to={`${base}/soll-ist?objekt=${p.id}`}>
                 {$t('od.pages.PropertyDetail.sollIst')}
               </Link>
-              {role !== 'worker' && (
+              {role !== 'worker' && dexwareAngeboteSichtbar() && (
                 <Link className="btn ghost small" to={`${base}/jahresnachweis?objekt=${p.id}`} title={$t('od.pages.PropertyDetail.winterdienstAusWinterdexUnd')}>
                   {$t('od.pages.PropertyDetail.ganzjahresNachweis')}
                 </Link>

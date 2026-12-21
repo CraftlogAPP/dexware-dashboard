@@ -104,8 +104,12 @@ console.log('\n[2] index.html: Sprache entscheiden, Wörterbuch laden');
   check('Deutsch (Wien, deutscher Browser): nichts geladen, lang bleibt de', de.gewollt === 'de' && de.geschrieben.length === 0 && de.lang === 'de');
   const dachEn = lauf({ pfad: '/app/winterdex/objekte', browser: ['en-US'], zone: 'Europe/Berlin' });
   check('Deutschland mit englischem Browser: Deutsch, nichts geladen', dachEn.gewollt === 'de' && dachEn.geschrieben.length === 0);
-  const andere = lauf({ pfad: '/app/objektdex', browser: ['en-US'], zone: 'America/New_York' });
-  check('andere App (ObjektDex) in New York: Deutsch, nichts geladen', andere.gewollt === 'de' && andere.geschrieben.length === 0);
+  const andere = lauf({ pfad: '/app/feuerdex', browser: ['en-US'], zone: 'America/New_York' });
+  check('andere App (FeuerDex) in New York: Deutsch, nichts geladen', andere.gewollt === 'de' && andere.geschrieben.length === 0);
+  // ObjektDex ist seit 21.12.2026 mehrsprachig wie WinterDex (tests/i18n-od-deutsch-unveraendert.test.mjs [3])
+  const odDe = lauf({ pfad: '/app/objektdex', browser: ['en-US'], zone: 'Europe/Vienna' });
+  const odFi = lauf({ pfad: '/app/objektdex/objekte', browser: ['fi-FI'], zone: 'Europe/Helsinki' });
+  check('ObjektDex: in Wien Deutsch (nichts geladen), in Helsinki Finnisch (ein Wörterbuch, lang=fi)', odDe.gewollt === 'de' && odDe.geschrieben.length === 0 && odFi.gewollt === 'fi' && odFi.geschrieben.length === 1 && odFi.lang === 'fi');
   const en = lauf({ pfad: '/app/winterdex', browser: ['en-US', 'en'], zone: 'America/New_York' });
   const enDatei = [...dateien.keys()].find((f) => f.includes('/sprache-en-'));
   check('WinterDex in New York (englischer Browser): englisches Wörterbuch geladen, lang=en', en.gewollt === 'en' && en.geschrieben.length === 1 && en.geschrieben[0] === `<script src="${enDatei}"></script>` && en.lang === 'en', en);

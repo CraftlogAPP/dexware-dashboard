@@ -62,4 +62,6 @@ registrieren({
   'rahmen.components.ImportWizard.zeile2': 'Zeile {{line}} „{{name}}“',
   'rahmen.components.ImportWizard.undWeitere': '… und {{w}} weitere',
   'rahmen.components.ImportWizard.dieListeEinfachNoch': 'Die Liste einfach noch einmal importieren: schon Angelegtes wird erkannt und nicht doppelt angelegt.',
+  // von Hand (21.12.2026, nach dem Umbau)
+  'rahmen.components.ImportWizard.zeilenUebersprungen': ' {{plural}} übersprungen.',
 });
