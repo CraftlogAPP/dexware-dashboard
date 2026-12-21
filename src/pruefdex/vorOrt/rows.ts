@@ -6,7 +6,7 @@
 // des Geräts fort (Trigger inspection_set_device_due; eine neuere Prüfung gewinnt). Von hier wird die Frist am
 // Gerät deshalb NICHT zusätzlich gesetzt (wie in der App seit 10.11.).
 
-import { VISUAL_CHECKS, nextDueDate, type Measurements, type Result, type VisualChecks } from './dguv.ts';
+import { FUNKTIONSPRUEFUNG, VISUAL_CHECKS, nextDueDate, type Measurements, type Result, type VisualChecks } from './dguv.ts';
 
 /** Gratis-Grenzen wie in der App (mobile/src/lib/entitlement.ts → FREE_LIMITS): 3 Geräte, 5 Prüfungen. */
 export const FREE_LIMITS = { devices: 3, inspections: 5 } as const;
@@ -91,8 +91,8 @@ export function buildInspectionRow(i: InspectionInput): InspectionRow {
     device_id: i.deviceId,
     inspected_at: i.inspectedAt,
     inspector_name: inspectorWithQualification(i.inspectorName, i.qualification),
-    // genau die Punkte der Sichtprüfung, jeder mit true/false (Vorbelegung: in Ordnung)
-    visual_checks: Object.fromEntries(VISUAL_CHECKS.map((c) => [c.key, i.visual[c.key] !== false])),
+    // genau die Punkte der Sichtprüfung + die Funktionsprüfung (A6), jeder mit true/false (Vorbelegung: in Ordnung)
+    visual_checks: Object.fromEntries([...VISUAL_CHECKS, FUNKTIONSPRUEFUNG].map((c) => [c.key, i.visual[c.key] !== false])),
     // Messwerte als Text, so wie eingegeben (die App speichert den Zustand der Felder)
     measurements: { ...i.measurements },
     result: i.result,

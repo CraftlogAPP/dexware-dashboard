@@ -26,6 +26,14 @@ export const VISUAL_CHECKS: VisualCheckDef[] = [
   { key: 'kennzeichnung', label: 'Kennzeichnung/Aufschriften lesbar' },
 ];
 
+// Funktionsprüfung (Prüfrunde 21.12.2026, A6) — wortgleich zur App (mobile lib/dguv.ts): letzter Prüfschritt nach Sichtprüfung
+// und Messungen, gespeichert im selben JSON-Feld visual_checks unter eigenem Schlüssel (kein SQL). Fehlt der Schlüssel
+// (ältere Prüfungen), wird dazu nichts angezeigt. Bewusst NICHT in VISUAL_CHECKS (Zähler „9/9 i. O.“ bleibt).
+export const FUNKTIONSPRUEFUNG: VisualCheckDef = {
+  key: 'funktionspruefung',
+  label: 'Gerät im Betrieb geprüft: arbeitet bestimmungsgemäß',
+};
+
 export interface MeasurementDef {
   key: string;
   label: string;

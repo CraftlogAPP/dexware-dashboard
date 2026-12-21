@@ -24,6 +24,7 @@ import { usePd, usePendingSync, withPending } from './context';
 import {
   MEASUREMENTS,
   VISUAL_CHECKS,
+  FUNKTIONSPRUEFUNG,
   anyMeasurementFail,
   anyVisualFail,
   dueStatus,
@@ -65,7 +66,7 @@ interface DoneInfo {
 function initialForm(name: string, qualification: string, signature: string): DraftForm {
   return {
     // Vorbelegung „in Ordnung“: abweichende Punkte werden aktiv umgestellt (wie in der App)
-    visual: Object.fromEntries(VISUAL_CHECKS.map((c) => [c.key, true])),
+    visual: Object.fromEntries([...VISUAL_CHECKS, FUNKTIONSPRUEFUNG].map((c) => [c.key, true])),
     measurements: {},
     result: 'passed',
     userChoice: null,
@@ -160,7 +161,7 @@ function Formular({ deviceId }: { deviceId: string }) {
     // Entwurf von einem früheren Tag: Eingaben bleiben, Beginn und GPS-Stempel gelten ab jetzt (die Prüfung trägt das heutige Datum)
     openedAtRef.current = sameDay ? d.openedAt : new Date().toISOString();
     setRestoredStart(sameDay ? d.start : null);
-    setForm({ ...d.form, visual: Object.fromEntries(VISUAL_CHECKS.map((c) => [c.key, d.form.visual[c.key] !== false])) });
+    setForm({ ...d.form, visual: Object.fromEntries([...VISUAL_CHECKS, FUNKTIONSPRUEFUNG].map((c) => [c.key, d.form.visual[c.key] !== false])) });
     setPhotos(d.photos);
     setMoreOpen(d.form.notes.trim() !== '' || d.photos.length > 0);
     setFound(null);
@@ -176,9 +177,11 @@ function Formular({ deviceId }: { deviceId: string }) {
 
   // --- Bewertung und Ergebnis (Regeln der App) ---------------------------------------------------
   const sk = protectionClassOf(device?.protection_class);
-  const visualFail = anyVisualFail(form.visual);
+  // Sichtprüfung und Funktionsprüfung (A6) getrennt, damit die Begründung stimmt; beide liegen in form.visual
+  const funktionFail = form.visual[FUNKTIONSPRUEFUNG.key] === false;
+  const visualFail = anyVisualFail(Object.fromEntries(VISUAL_CHECKS.map((c) => [c.key, form.visual[c.key] !== false])));
   const measFail = anyMeasurementFail(form.measurements, sk);
-  const anyFail = visualFail || measFail;
+  const anyFail = visualFail || measFail || funktionFail;
   // Der Vorschlag folgt den Eingaben, solange du nicht selbst gewählt hast; ein neuer Mangel hebt „bestanden“ auf.
   useEffect(() => {
     setForm((f) => {
@@ -219,7 +222,7 @@ function Formular({ deviceId }: { deviceId: string }) {
   // --- Entwurf auf dem Gerät sichern ----------------------------------------------------------
   // wie in der App: ungespeichert = Sichtprüfung n. i. O., ein Messwert, eine Bemerkung oder ein Foto
   const dirty =
-    visualFail || Object.values(form.measurements).some((v) => String(v ?? '').trim() !== '') || form.notes.trim() !== '' || photos.length > 0;
+    visualFail || funktionFail || Object.values(form.measurements).some((v) => String(v ?? '').trim() !== '') || form.notes.trim() !== '' || photos.length > 0;
   // Kamera geöffnet: Entwurf auch ohne Eingaben sichern (Safari kann die Seite dabei neu laden)
   const [forceDraft, setForceDraft] = useState(false);
   const [draftOnDevice, setDraftOnDevice] = useState(true);
@@ -615,6 +618,29 @@ function Formular({ deviceId }: { deviceId: string }) {
           : 'Keine automatische Bewertung: Schutzklasse am Gerät nicht eingetragen (Gerät bearbeiten → Schutzklasse).'}
       </p>
 
+      <h2 className="ez-section" aria-live="polite">
+        Funktionsprüfung{' '}
+        <span className={funktionFail ? 'pv-bad' : 'kf-ok'} data-testid="pd-funktion">
+          · {funktionFail ? 'n. i. O.' : 'i. O.'}
+        </span>
+      </h2>
+      <p className="muted small" style={{ marginTop: -4 }}>
+        Zum Schluss das Gerät einschalten und kurz bestimmungsgemäß betreiben; Sicherheitseinrichtungen prüfen, soweit vorhanden.
+      </p>
+      <ul className="pv-checks">
+        <li className={`pv-check${funktionFail ? ' defect' : ''}`}>
+          <b className="pv-check-text">{FUNKTIONSPRUEFUNG.label}</b>
+          <div className="pv-seg" role="group" aria-label="Funktionsprüfung: Ergebnis">
+            <button type="button" className={`pv-seg-btn${funktionFail ? '' : ' on ok'}`} aria-pressed={!funktionFail} onClick={() => setVisual(FUNKTIONSPRUEFUNG.key, true)}>
+              i. O.
+            </button>
+            <button type="button" className={`pv-seg-btn${funktionFail ? ' on defect' : ''}`} aria-pressed={funktionFail} onClick={() => setVisual(FUNKTIONSPRUEFUNG.key, false)}>
+              n. i. O.
+            </button>
+          </div>
+        </li>
+      </ul>
+
       <h2 className="ez-section">Gesamtergebnis</h2>
       <div className="pd-result" role="group" aria-label="Gesamtergebnis">
         <button type="button" className={`pd-result-btn passed${form.result === 'passed' ? ' on' : ''}`} aria-pressed={form.result === 'passed'} onClick={() => chooseResult('passed')}>
@@ -626,7 +652,7 @@ function Formular({ deviceId }: { deviceId: string }) {
       </div>
       {anyFail && (
         <p className="pv-bad small" data-testid="pd-why">
-          {[measFail ? 'Mindestens ein Messwert überschreitet den Grenzwert' : '', visualFail ? 'Die Sichtprüfung hat Punkte „nicht in Ordnung“' : '']
+          {[measFail ? 'Mindestens ein Messwert überschreitet den Grenzwert' : '', visualFail ? 'Die Sichtprüfung hat Punkte „nicht in Ordnung“' : '', funktionFail ? 'Die Funktionsprüfung ist „nicht in Ordnung“' : '']
             .filter(Boolean)
             .join('. ')}
           .
@@ -762,7 +788,7 @@ function Formular({ deviceId }: { deviceId: string }) {
       {ask === 'passed-anyway' && (
         <Modal title="Trotzdem „Bestanden“?" onClose={() => setAsk(null)} dirty={false}>
           <p data-testid="pd-ask-passed">
-            {[measFail ? 'Mindestens ein Messwert überschreitet den Grenzwert' : '', visualFail ? 'Die Sichtprüfung hat Punkte „nicht in Ordnung“' : '']
+            {[measFail ? 'Mindestens ein Messwert überschreitet den Grenzwert' : '', visualFail ? 'Die Sichtprüfung hat Punkte „nicht in Ordnung“' : '', funktionFail ? 'Die Funktionsprüfung ist „nicht in Ordnung“' : '']
               .filter(Boolean)
               .join('. ')}
             . Trotzdem als BESTANDEN speichern?

@@ -30,6 +30,7 @@ async function mitGrenzText<T>(arbeit: Promise<T>, text: string): Promise<T> {
 import {
   MEASUREMENTS,
   VISUAL_CHECKS,
+  FUNKTIONSPRUEFUNG,
   type Customer,
   type Device,
   type Inspection,
@@ -188,8 +189,14 @@ export function InspectionDialog({
       const val = s(v[`m_${m.key}`]);
       if (val) measurements[m.key] = val;
     }
-    const checks: Record<string, boolean> = {};
+    // Vorhandene Schlüssel behalten (z. B. künftige Punkte der App), dann die Felder dieses Dialogs darüber
+    const checks: Record<string, boolean> = { ...(inspection?.visual_checks ?? {}) };
     for (const c of VISUAL_CHECKS) checks[c.key] = v[`vc_${c.key}`] === true;
+    // Funktionsprüfung (A6): „nicht erfasst“ = Schlüssel weglassen (ältere Prüfungen)
+    const fp = s(v.funktionspruefung);
+    if (fp === 'ok') checks[FUNKTIONSPRUEFUNG.key] = true;
+    else if (fp === 'nok') checks[FUNKTIONSPRUEFUNG.key] = false;
+    else delete checks[FUNKTIONSPRUEFUNG.key];
     if (inspectedAt > todayISO()) throw new Error('Das Prüfdatum darf nicht in der Zukunft liegen.');
     // Ergebnis folgt den Eingaben wie in der App (followResult): Sichtprüfung n. i. O. oder Messwert über Grenzwert
     // → „nicht bestanden“. Nicht bestanden = sofort wieder fällig (Nachprüfung nach Instandsetzung, App nextDueDate).
@@ -256,6 +263,16 @@ export function InspectionDialog({
       label: c.label,
       kind: 'checkbox' as const,
     })),
+    {
+      key: 'funktionspruefung',
+      label: `Funktionsprüfung (${FUNKTIONSPRUEFUNG.label})`,
+      kind: 'select' as const,
+      options: [
+        { value: 'ok', label: 'in Ordnung' },
+        { value: 'nok', label: 'nicht in Ordnung' },
+        { value: '', label: 'nicht erfasst' },
+      ],
+    },
     ...MEASUREMENTS.map((m) => ({
       key: `m_${m.key}`,
       label: `${m.label} (${m.unit})`,
@@ -282,6 +299,8 @@ export function InspectionDialog({
         ...Object.fromEntries(
           VISUAL_CHECKS.map((c) => [`vc_${c.key}`, inspection.visual_checks[c.key] === true]),
         ),
+        funktionspruefung:
+          inspection.visual_checks?.[FUNKTIONSPRUEFUNG.key] === undefined ? '' : inspection.visual_checks[FUNKTIONSPRUEFUNG.key] ? 'ok' : 'nok',
         ...Object.fromEntries(
           MEASUREMENTS.map((m) => [`m_${m.key}`, inspection.measurements[m.key] ?? '']),
         ),
@@ -292,6 +311,7 @@ export function InspectionDialog({
         qualification: userId ? getPrefs('pruefdex', userId).qualification : '',
         result: 'passed',
         ...Object.fromEntries(VISUAL_CHECKS.map((c) => [`vc_${c.key}`, true])),
+        funktionspruefung: 'ok',
       };
 
   return (

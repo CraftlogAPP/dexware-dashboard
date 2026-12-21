@@ -16,6 +16,7 @@ import {
   MEASUREMENTS,
   RESULT_LABELS,
   VISUAL_CHECKS,
+  FUNKTIONSPRUEFUNG,
   type Customer,
   type Device,
   type Inspection,
@@ -215,10 +216,10 @@ export function measureValue(raw: unknown): XlsxValue {
   return t;
 }
 
-/** Nicht erfüllte Punkte der Sichtprüfung (in der Reihenfolge der App). */
+/** Nicht erfüllte Punkte der Sichtprüfung und der Funktionsprüfung (in der Reihenfolge der App). */
 function visualFails(v: Record<string, boolean> | null | undefined): string | null {
   if (!v) return null;
-  const f = VISUAL_CHECKS.filter((c) => v[c.key] === false).map((c) => c.label);
+  const f = [...VISUAL_CHECKS, FUNKTIONSPRUEFUNG].filter((c) => v[c.key] === false).map((c) => c.label);
   return f.length ? f.join('; ') : null;
 }
 

@@ -13,6 +13,7 @@ import { evaluateMeasurement, skLabel, type MeasureEval } from '../labels';
 import {
   MEASUREMENTS,
   VISUAL_CHECKS,
+  FUNKTIONSPRUEFUNG,
   type Device,
   type InspectionWithPhotos,
 } from '../types';
@@ -200,6 +201,31 @@ export function InspectionDetail() {
                 </tbody>
               </table>
             </div>
+
+            {i.visual_checks?.[FUNKTIONSPRUEFUNG.key] !== undefined && (
+              // Funktionsprüfung (A6, App seit 21.12.2026) — nur wenn erfasst
+              <>
+                <div className="section-head">
+                  <h2>Funktionsprüfung</h2>
+                </div>
+                <div className="table-wrap">
+                  <table>
+                    <tbody>
+                      <tr>
+                        <td className="wrap">{FUNKTIONSPRUEFUNG.label}</td>
+                        <td>
+                          {i.visual_checks[FUNKTIONSPRUEFUNG.key] ? (
+                            <span className="badge green">OK</span>
+                          ) : (
+                            <span className="badge red">Mangel</span>
+                          )}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
 
             {i.notes && (
               <>

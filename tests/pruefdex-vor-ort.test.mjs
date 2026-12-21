@@ -79,6 +79,7 @@ async function gegenApp() {
   const APP = await import(pathToFileURL(kopie).href);
 
   check('Sichtprüfung: 9 Punkte, Kennung und Bezeichnung wortgleich zur App', WEB.VISUAL_CHECKS.length === 9 && gleich(WEB.VISUAL_CHECKS, APP.VISUAL_CHECKS));
+  check('Funktionsprüfung (A6): Kennung und Bezeichnung wortgleich zur App', WEB.FUNKTIONSPRUEFUNG?.key === 'funktionspruefung' && gleich(WEB.FUNKTIONSPRUEFUNG, APP.FUNKTIONSPRUEFUNG));
   check('Messungen: 4 Felder mit Einheit und Hinweistext wortgleich zur App', WEB.MEASUREMENTS.length === 4 && gleich(WEB.MEASUREMENTS, APP.MEASUREMENTS));
 
   // --- Zahlen lesen
@@ -158,7 +159,8 @@ async function gegenApp() {
     KEYS.every((key) => ['I', 'II', 'III'].every((sk) => key === 'leitungslaenge' || WEB.notNeeded(key, sk) === (ev(key, '1', sk) === 'na'))));
 
   check('Ergebnis-Regel steht so in der App (Mangel → nicht bestanden; eigenes „bestanden“ wird durch einen neuen Mangel aufgehoben)',
-    screen.includes(`const anyVisualFail = Object.values(visual).some((v) => !v);`) && screen.includes(`const anyFail = anyVisualFail || anyMeasFail;`) &&
+    screen.includes(`const anyVisualFail = Object.values(visual).some((v) => !v);`) && // seit 21.12.2026 (A6) zählt die Funktionsprüfung mit
+    screen.includes(`const anyFail = anyVisualFail || anyMeasFail || funktionFail;`) && screen.includes(`const funktionFail = !funktionOk;`) &&
       screen.includes(`    if (anyFail) {\n      if (userChoice.current === 'passed') userChoice.current = null;\n      setResult('failed');\n    } else setResult(userChoice.current ?? 'passed');`));
   // derselbe Ablauf, in beiden Fassungen durchgespielt: [anyFail, eigene Wahl davor]
   const appRegel = (anyFail, choice) => (anyFail ? { result: 'failed', userChoice: choice === 'passed' ? null : choice } : { result: choice ?? 'passed', userChoice: choice });
@@ -212,8 +214,8 @@ async function gegenApp() {
     signature: '', visual: {}, measurements: {}, result: 'failed', notes: '', start: null, end: null });
   check('Ohne Unterschrift und ohne GPS fehlen diese Spalten ganz (wie in der App), Rest bleibt',
     !('signature' in schmal) && GPS_PROOF_KEYS.every((k) => !(k in schmal)) && Object.keys(schmal).length === 11 && schmal.inspector_name === '' && schmal.notes === '', Object.keys(schmal));
-  check('Sichtprüfung in der Zeile: genau die 9 Punkte, jeder true/false (Vorbelegung in Ordnung)',
-    Object.keys(voll.visual_checks).length === 9 && voll.visual_checks.leitung === false && voll.visual_checks.gehaeuse === true && Object.values(schmal.visual_checks).every((v) => v === true));
+  check('Sichtprüfung in der Zeile: genau die 9 Punkte + Funktionsprüfung, jeder true/false (Vorbelegung in Ordnung)',
+    Object.keys(voll.visual_checks).length === 10 && voll.visual_checks.funktionspruefung === true && voll.visual_checks.leitung === false && voll.visual_checks.gehaeuse === true && Object.values(schmal.visual_checks).every((v) => v === true));
   check('Messwerte bleiben Text wie eingegeben; Prüfer mit Qualifikation; Frist bestanden +12 Monate, nicht bestanden sofort',
     voll.measurements.isolationswiderstand === '> 300' && voll.inspector_name === 'Max Huber (Elektrofachkraft)' && voll.next_due_date === WEB.addMonthsISO(HEUTE, 12) && schmal.next_due_date === HEUTE);
   check('GPS-Stempel: Beginn und Ende, Fake-GPS-Spalten leer (der Browser meldet keines)',
@@ -288,7 +290,7 @@ async function pruefe({ voll, schmal }, nachtraege = []) {
   check('Prüfung des Prüfers mit Unterschrift, GPS-Stempel und 2 Fotos wird angenommen', r === null, r);
   let row = (await q(`select * from public.inspection where id = $1`, [I1]))[0];
   check('Gespeichert wie gesendet: Gerät, Prüfdatum heute, Ergebnis, Sichtprüfung, Messwerte, Prüfer, Bemerkung',
-    row?.device_id === G1 && tag(row.inspected_at) === HEUTE && row.result === 'passed' && row.visual_checks?.leitung === false && Object.keys(row.visual_checks).length === 9 &&
+    row?.device_id === G1 && tag(row.inspected_at) === HEUTE && row.result === 'passed' && row.visual_checks?.leitung === false && Object.keys(row.visual_checks).length === 10 &&
       row.measurements?.isolationswiderstand === '> 300' && row.inspector_name === 'Max Huber (Elektrofachkraft)' && row.notes === 'ok', row);
   check('Unterschrift (PNG-Daten-URI) und Foto-Pfade <org>/inspection/<id>/<n>.jpg gespeichert',
     row?.signature === SIG && row.photo_urls?.length === 2 && row.photo_urls[0] === `storage:${ORG}/inspection/${I1}/1.jpg`, row?.photo_urls);
