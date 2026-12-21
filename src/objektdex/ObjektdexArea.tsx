@@ -3,7 +3,7 @@
 // Ohne Supabase-Eintrag (Projekt noch nicht angelegt): im Dev-Server Beispieldaten, im Produktions-Build „noch nicht verbunden“.
 import { lazy, Suspense, useMemo, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { Building2, CalendarRange, CheckCheck, FileDown, LayoutDashboard, Link2, ListChecks, TriangleAlert, Users, CreditCard } from 'lucide-react';
+import { BookOpen, Building2, CalendarRange, CheckCheck, FileDown, LayoutDashboard, Link2, ListChecks, TriangleAlert, Users, CreditCard } from 'lucide-react';
 import { appIcon, type AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
 import { ErrorBoundary } from '../components/ErrorBoundary';
@@ -199,6 +199,11 @@ function Shell() {
         {role === 'owner' && <NavLink to={`${base}/links`}><Link2 className="i" aria-hidden /> Auftraggeber-Links</NavLink>}
         <NavLink to={`${base}/team`}><Users className="i" aria-hidden /> Team</NavLink>
         <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
+        {/* Hilfe: die ObjektDex-Einführung als PDF (10 Folien, alle Funktionen mit Bildern), öffnet sich in einem neuen Tab.
+            Dieselbe Datei wie auf objektdex.dexware.app (Repo objektdex-web, assets/). */}
+        <a href="https://objektdex.dexware.app/assets/einfuehrung.pdf" target="_blank" rel="noopener noreferrer" title="ObjektDex-Einführung als PDF">
+          <BookOpen className="i" aria-hidden /> Einführung (PDF)
+        </a>
         <div className="nav-footer">
           <b>{orgName}</b>
           <br />
