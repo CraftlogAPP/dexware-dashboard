@@ -189,6 +189,9 @@ function Formular({ deviceId }: { deviceId: string }) {
       return next.result === f.result && next.userChoice === f.userChoice ? f : { ...f, ...next };
     });
   }, [anyFail]);
+  // B13 wie in der App (Prüfrunde 21.12.2026): ohne Messwert (und ohne Mangel, ohne eigene Wahl) steht das Gesamtergebnis
+  // auf „offen“ statt grün auf „Bestanden“ — das Ergebnis kommt nicht mehr vor der Messung. Schutzklasse III misst nicht.
+  const ergebnisOffen = !anyFail && form.userChoice === null && sk !== 'III' && !hasAnyMeasurement(form.measurements);
   const chooseResult = (r: Result) => {
     confirmedPassedRef.current = false;
     confirmedNoMeasureRef.current = false;
@@ -643,13 +646,22 @@ function Formular({ deviceId }: { deviceId: string }) {
 
       <h2 className="ez-section">Gesamtergebnis</h2>
       <div className="pd-result" role="group" aria-label="Gesamtergebnis">
-        <button type="button" className={`pd-result-btn passed${form.result === 'passed' ? ' on' : ''}`} aria-pressed={form.result === 'passed'} onClick={() => chooseResult('passed')}>
+        <button type="button" className={`pd-result-btn passed${!ergebnisOffen && form.result === 'passed' ? ' on' : ''}`} aria-pressed={!ergebnisOffen && form.result === 'passed'} onClick={() => chooseResult('passed')}>
           BESTANDEN
         </button>
         <button type="button" className={`pd-result-btn failed${failed ? ' on' : ''}`} aria-pressed={failed} onClick={() => chooseResult('failed')}>
           NICHT BESTANDEN
         </button>
       </div>
+      {anyFail && form.userChoice === null ? null : (
+        <p className="muted small" data-testid="pd-ergebnis-hinweis">
+          {ergebnisOffen
+            ? 'Ergebnis offen – es ergibt sich nach den Messungen von selbst aus Sichtprüfung, Messwerten und Funktionsprüfung.'
+            : form.userChoice
+              ? 'Von dir gewählt.'
+              : 'Automatisch aus Sichtprüfung, Messwerten und Funktionsprüfung. Zum Überstimmen antippen.'}
+        </p>
+      )}
       {anyFail && (
         <p className="pv-bad small" data-testid="pd-why">
           {[measFail ? 'Mindestens ein Messwert überschreitet den Grenzwert' : '', visualFail ? 'Die Sichtprüfung hat Punkte „nicht in Ordnung“' : '', funktionFail ? 'Die Funktionsprüfung ist „nicht in Ordnung“' : '']
