@@ -55,7 +55,7 @@ export function PhotoButton({ kind, id, count }: { kind: 'operation' | 'defect';
   return (
     <>
       <button className="btn ghost small" onClick={() => setOpen(true)}>
-        {count} {count === 1 ? $t('od.parts.foto') : $t('od.parts.fotos', { '#': count })}
+        {count} {count === 1 ? $t('od.parts.foto') : $t('od.parts.fotosZahl', { '#': count })}
       </button>
       {open && <PhotoModal kind={kind} id={id} onClose={() => setOpen(false)} />}
     </>

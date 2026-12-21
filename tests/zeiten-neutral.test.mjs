@@ -65,6 +65,8 @@ const BLEIBT = {
   'wd.wetterGuide.objektZBEnde': 'Zweck-Angabe der Karte „Glätte-Frühwarnung“ (Nachweis der Räum- und Streupflicht) — nur DE/AT/CH',
   'rahmen.lib.webOnboarding.dieTrbs21211': 'Prüf-Apps (Dexware-Rahmen), deutsche Rechtsgrundlagen, nur DE',
   'rahmen.lib.webOnboarding.dieDinEn131': 'Prüf-Apps (Dexware-Rahmen), deutsche Rechtsgrundlagen, nur DE',
+  'od.importObjekte.pflicht': 'ObjektDex-Import: Pflichtfeld der Excel-Vorlage (Adresse) — Formular-Pflicht, keine Rechtspflicht',
+  'od.importObjekte.pflichtIstDieAdresse': 'ObjektDex-Import: Pflichtfeld der Excel-Vorlage (Adresse) — Formular-Pflicht, keine Rechtspflicht',
 };
 
 const K = await web('src/i18n/index.ts');

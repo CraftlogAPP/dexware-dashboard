@@ -231,7 +231,7 @@ function Formular({
       <div className="card">
         {objekte.size > 0 && vorlagen.length > 0 && (
           <p style={{ marginTop: 0 }}>
-            {plural(vorschau.zeilen.length, $t('od.pages.Leistungen.leistungWird'), $t('od.pages.Leistungen.leistungenWerden'))}{$t('od.pages.Leistungen.angelegt')}
+            {plural(vorschau.zeilen.length, $t('od.pages.Leistungen.leistungWird'), $t('od.pages.Leistungen.leistungenWerden', { '#': vorschau.zeilen.length }))}{$t('od.pages.Leistungen.angelegtBald')}
             {vorschau.doppelt > 0 && $t('od.pages.Leistungen.schonUndUebersprungen', { plural: plural(vorschau.doppelt, $t('od.pages.Leistungen.laeuft'), $t('od.pages.Leistungen.laufen', { '#': vorschau.doppelt })), w: vorschau.doppelt === 1 ? $t('od.pages.Leistungen.wird') : $t('od.pages.Leistungen.werden', { '#': vorschau.doppelt }) })}.
           </p>
         )}
@@ -242,7 +242,7 @@ function Formular({
             disabled={!!busy || vorschau.zeilen.length === 0 || !startDay || !!fehlerVorlage}
             onClick={() => void anlegen()}
           >
-            <Upload className="i" aria-hidden /> {plural(vorschau.zeilen.length, $t('od.pages.Leistungen.leistung'), $t('od.pages.Leistungen.leistungen'))}{$t('od.pages.Leistungen.anlegen')}
+            <Upload className="i" aria-hidden /> {$tj('od.pages.Leistungen.nAnlegen', { plural: plural(vorschau.zeilen.length, $t('od.pages.Leistungen.leistung'), $t('od.pages.Leistungen.leistungenZahl', { '#': vorschau.zeilen.length })) })}
           </button>
           {!busy && (objekte.size === 0 || vorlagen.length === 0) && (
             <span className="small muted">{objekte.size === 0 ? $t('od.pages.Leistungen.bitteObjekteAnhaken') : $t('od.pages.Leistungen.bitteLeistungenWaehlen')}</span>
@@ -265,10 +265,10 @@ function Formular({
           <div className="wd-imp-result" role="status">
             <p className="wd-imp-result-head">
               {ergebnis.angelegt > 0 && <CheckCircle2 className="i" aria-hidden />}
-              {plural(ergebnis.angelegt, $t('od.pages.Leistungen.leistung'), $t('od.pages.Leistungen.leistungen'))}{$t('od.pages.Leistungen.angelegt')}
+              {plural(ergebnis.angelegt, $t('od.pages.Leistungen.leistung'), $t('od.pages.Leistungen.leistungenZahl', { '#': ergebnis.angelegt }))}{$t('od.pages.Leistungen.angelegt')}
               {ergebnis.failed.length > 0 && $t('od.pages.Leistungen.nicht', { length: ergebnis.failed.length })}.
             </p>
-            {ergebnis.doppelt > 0 && <p className="small muted">{plural(ergebnis.doppelt, $t('od.pages.Leistungen.leistungLief'), $t('od.pages.Leistungen.leistungenLiefen'))}{$tj('od.pages.Leistungen.schonUndUebersprungen2', { w: ergebnis.doppelt === 1 ? $t('od.pages.Leistungen.wurde') : $t('od.pages.Leistungen.wurden', { '#': ergebnis.doppelt }) })}</p>}
+            {ergebnis.doppelt > 0 && <p className="small muted">{plural(ergebnis.doppelt, $t('od.pages.Leistungen.leistungLief'), $t('od.pages.Leistungen.leistungenLiefen', { '#': ergebnis.doppelt }))}{$tj('od.pages.Leistungen.schonUndUebersprungen2', { w: ergebnis.doppelt === 1 ? $t('od.pages.Leistungen.wurde') : $t('od.pages.Leistungen.wurden', { '#': ergebnis.doppelt }) })}</p>}
             {ergebnis.failed.length > 0 && (
               <ul className="small">
                 {ergebnis.failed.slice(0, 10).map((f, k) => (

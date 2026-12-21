@@ -102,7 +102,7 @@ export function maengelTabelle(defects: OdDefect[], defectPhotos: Map<string, st
     .map((d) => {
       const imgs = (defectPhotos.get(d.id) ?? []).filter(isSafeImgSrc).map((u) => `<img class="dimg" src="${esc(u)}" alt="">`).join('');
       return `<tr><td>${fmtDateTimeB(d.created_at)}</td><td>${esc(d.text)}${imgs ? `<div>${imgs}</div>` : ''}</td><td>${
-        d.status === 'done' ? `<b style="color:#047857">${$t('od.report.erledigt2')}</b> ${fmtDateTimeB(d.resolved_at)}${d.resolved_note ? `<div class="small">${esc(d.resolved_note)}</div>` : ''}` : `<b style="color:#C2410C">${$t('od.report.offen')}</b>`
+        d.status === 'done' ? `<b style="color:#047857">${$t('od.report.mangelErledigt')}</b> ${fmtDateTimeB(d.resolved_at)}${d.resolved_note ? `<div class="small">${esc(d.resolved_note)}</div>` : ''}` : `<b style="color:#C2410C">${$t('od.report.offen')}</b>`
       }</td></tr>`;
     })
     .join('');

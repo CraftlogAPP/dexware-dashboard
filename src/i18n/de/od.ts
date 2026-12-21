@@ -285,4 +285,10 @@ registrieren({
   'od.types.vorlage.meters': 'Zählerstände',
   'od.types.vorlage.special': 'Sonderreinigung',
   'od.types.vorlage.other': 'Sonstiges',
+  // Mehrzahl im Satz („Die Objekte werden …“) — getrennt von der Form hinter einer Zahl
+  'od.importObjekte.objekteSatz': 'Objekte',
+  // Zählwort hinter der Zahl („3 Fotos“), getrennt von der Überschrift „Fotos“
+  'od.parts.fotosZahl': 'Fotos',
+  // Stand eines Mangels im Nachweis, getrennt von der Spalte „erledigt“ (Soll/Ist)
+  'od.report.mangelErledigt': 'erledigt',
 });

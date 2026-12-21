@@ -64,4 +64,6 @@ registrieren({
   'rahmen.components.ImportWizard.dieListeEinfachNoch': 'Die Liste einfach noch einmal importieren: schon Angelegtes wird erkannt und nicht doppelt angelegt.',
   // von Hand (21.12.2026, nach dem Umbau)
   'rahmen.components.ImportWizard.zeilenUebersprungen': ' {{plural}} übersprungen.',
+  // Spaltenkopf „Zeile“ (eigener Schlüssel: in anderen Sprachen groß geschrieben)
+  'rahmen.components.ImportWizard.zeileKopf': 'Zeile',
 });

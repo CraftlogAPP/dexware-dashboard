@@ -74,7 +74,9 @@ console.log('\n[2] Englisch britisch (wie die App)');
     .filter((us) => !/^(salt|salts)$/i.test(us)); // „salt“ als Streumittel-Name ist britisch wie amerikanisch
   const muster = (s) => new RegExp(`(?<![\\p{L}\\p{N}/.-])${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}/])`, 'iu');
   const treffer = [];
-  for (const [k, v] of Object.entries(EN)) for (const us of usWoerter) if (muster(us).test(v)) treffer.push(`${k}: „${us}“ in ${v.slice(0, 80)}`);
+  // „Meter readings“ (Zählerstände, Wort der ObjektDex-App) meint das Messgerät — britisch wie amerikanisch „meter“
+  const ohneZaehler = (v) => v.replace(/\bmeter readings?\b/gi, '');
+  for (const [k, v] of Object.entries(EN)) for (const us of usWoerter) if (muster(us).test(ohneZaehler(v))) treffer.push(`${k}: „${us}“ in ${v.slice(0, 80)}`);
   check(`kein amerikanisches Wort der Liste im Wörterbuch (${Object.keys(EN).length} Texte)`, treffer.length === 0, treffer.slice(0, 8));
   const tagVorn = Object.entries(V.DATUM_US).filter(([k, [gb]]) => !EN[k]?.includes(gb));
   check(`Datums-Vorlagen Tag vor Monat (${Object.keys(V.DATUM_US).length})`, tagVorn.length === 0, tagVorn.map(([k]) => `${k}: ${EN[k]}`));

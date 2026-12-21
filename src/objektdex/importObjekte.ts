@@ -102,7 +102,7 @@ export function planObjekte(args: { table: Pick<Table, 'rows' | 'lines'>; hasHea
           customer_name: r.input.customer_name,
           customer_contact: r.input.customer_contact,
           contact_person: cap(oneLine(cellOf(cells, args.mapping, 'contactPerson')), 200) || null,
-          notes: notizMitFlaechen(r.input.notes, r.input.areas),
+          notes: notizMitFlaechen(r.input.notes, r.input.areas, $t('od.importObjekte.flaechen')),
         }
       : null;
     return {
@@ -181,9 +181,10 @@ export function endAuswahl(
   return { rows, already, overLimit: wanted.length - rows.length };
 }
 
-export function objektImportAdapter(data: OdData, d: ObjektImportDaten, inhaber = true): ImportAdapter<OdImportZeile> & { kopf: (ueberschrift: string) => string } {
+export function objektImportAdapter(data: OdData, d: ObjektImportDaten, inhaber = true): ImportAdapter<OdImportZeile> & { kopf: (ueberschrift: string) => string; mehrzahlImSatz: string } {
   return {
     kopf: kopfDeutsch,
+    mehrzahlImSatz: $t('od.importObjekte.objekteSatz'),
     noun: { one: $t('od.importObjekte.objekt'), many: $t('od.importObjekte.objekte') },
     fields: OD_FIELDS,
     required: [],

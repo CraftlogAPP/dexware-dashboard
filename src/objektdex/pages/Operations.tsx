@@ -118,7 +118,7 @@ export function Operations() {
                           <th>{$t('od.pages.Operations.zeit')}</th>
                           <th>{$t('od.pages.Operations.objekt')}</th>
                           <th>{$t('od.pages.Operations.leistungen')}</th>
-                          <th>{$t('od.pages.Operations.von')}</th>
+                          <th>{$t('od.pages.Operations.vonPerson')}</th>
                           <th>{$t('od.pages.Operations.vorOrt')}</th>
                           <th>{$t('od.pages.Operations.fotos')}</th>
                           <th>{$t('od.pages.Operations.pruefcode')}</th>

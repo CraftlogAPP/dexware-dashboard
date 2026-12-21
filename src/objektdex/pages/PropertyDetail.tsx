@@ -172,7 +172,7 @@ export function PropertyDetail() {
                           <tr key={sv.id} className={sv.active ? undefined : 'od-ended'}>
                             <td className="wrap">
                               <b>{sv.name}</b>
-                              {!sv.active && <div className="muted small">{$t('od.pages.PropertyDetail.beendet')}{sv.end_on ? `am ${formatDay(sv.end_on)}` : ''}</div>}
+                              {!sv.active && <div className="muted small">{sv.end_on ? $t('od.pages.PropertyDetail.beendetAm', { tag: formatDay(sv.end_on) }) : $t('od.pages.PropertyDetail.beendet')}</div>}
                             </td>
                             <td className="wrap muted">{cadenceText(spec)}</td>
                             <td className="muted">{nd ? formatDay(nd) : '—'}</td>

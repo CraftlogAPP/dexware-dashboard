@@ -48,7 +48,6 @@ registrieren({
   'od.pages.Leistungen.schonUndUebersprungen': ' — {{plural}} schon und {{w}} übersprungen',
   'od.pages.Leistungen.wird': 'wird',
   'od.pages.Leistungen.werden': 'werden',
-  'od.pages.Leistungen.anlegen': ' anlegen',
   'od.pages.Leistungen.leistung': 'Leistung',
   'od.pages.Leistungen.bitteObjekteAnhaken': 'Bitte Objekte anhaken.',
   'od.pages.Leistungen.bitteLeistungenWaehlen': 'Bitte Leistungen wählen.',
@@ -291,7 +290,7 @@ registrieren({
   'od.pages.SollIst.alleAktivenObjekte': 'Alle aktiven Objekte',
   'od.pages.SollIst.nochKeineAktivenObjekte': 'Noch keine aktiven Objekte – Soll/Ist entsteht aus den Leistungen je Objekt.{{w}}',
   'od.pages.SollIst.zuDenObjekten': 'Zu den Objekten',
-  'od.pages.SollIst.erfuellt': ' % erfüllt',
+  'od.pages.SollIst.erfuelltProzent': '{{pct}} % erfüllt',
   'od.pages.SollIst.keineLeistungenInDiesem': 'Keine Leistungen in diesem Monat.',
   // src/objektdex/pages/Team.tsx
   'od.pages.Team.neuenTeamCodeErzeugen': 'Neuen Team-Code erzeugen? Der bisherige wird sofort ungültig. Wer schon im Team ist, bleibt drin.',
@@ -322,4 +321,11 @@ registrieren({
   'od.pages.Links.mailBetreff': 'Leistungsnachweis {{name}}',
   'od.pages.Links.mailText': 'Hier sehen Sie unsere Einsätze und Soll/Ist für {{name}}:\n{{url}}',
   'od.pages.ObjekteImport.ohneWinterdex': 'Deine Objektliste aus Excel übernehmen — statt jedes Objekt einzeln anzulegen.',
+  // Eigene Schlüssel, wo ein deutscher Text zwei Bedeutungen trägt oder der Satz in anderen Sprachen anders gebaut ist (21.12.2026)
+  'od.pages.Operations.vonPerson': 'Von',
+  'od.pages.Leistungen.angelegtBald': ' angelegt',
+  'od.pages.Leistungen.nAnlegen': '{{plural}} anlegen',
+  'od.pages.PropertyDetail.beendetAm': 'beendet am {{tag}}',
+  // Mehrzahl hinter einer Zahl („3 Leistungen“) — getrennt vom Spaltenkopf
+  'od.pages.Leistungen.leistungenZahl': 'Leistungen',
 });

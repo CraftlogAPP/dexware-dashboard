@@ -32,11 +32,13 @@ interface Loaded {
 }
 
 /** Überschrift in einer anderen Sprache → deutsche (ObjektDex im Ausland, objektdex/importObjekte.ts); ohne: wie bisher */
-type MitKopf = { kopf?: (ueberschrift: string) => string };
+type MitKopf = { kopf?: (ueberschrift: string) => string; mehrzahlImSatz?: string };
 
 export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAdapter<P> & MitKopf; done: { to: string; label: string }; onSaved: () => void }) {
   const { noun } = adapter;
   const kopf = adapter.kopf;
+  // Mehrzahl im Satz („Die Objekte werden …“) — in manchen Sprachen eine andere Form als hinter einer Zahl („5 objektů“)
+  const vieleImSatz = adapter.mehrzahlImSatz ?? noun.many;
   const fileRef = useRef<HTMLInputElement>(null);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   /** gewählte Datei — für ein anderes Tabellenblatt noch einmal gelesen */
@@ -58,7 +60,7 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
   const [templateError, setTemplateError] = useState<string | null>(null);
   useUnsavedGuard(
     !!phase,
-    $t('rahmen.components.ImportWizard.dieWerdenNochAngelegt', { many: noun.many }),
+    $t('rahmen.components.ImportWizard.dieWerdenNochAngelegt', { many: vieleImSatz }),
   );
 
   const table = loaded?.table ?? null;
@@ -377,14 +379,14 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
                   <th>
                     <input
                       type="checkbox"
-                      aria-label={$t('rahmen.components.ImportWizard.alleNeuenAnhaken', { many: noun.many })}
-                      title={$t('rahmen.components.ImportWizard.alleNeuenAnhaken', { many: noun.many })}
+                      aria-label={$t('rahmen.components.ImportWizard.alleNeuenAnhaken', { many: vieleImSatz })}
+                      title={$t('rahmen.components.ImportWizard.alleNeuenAnhaken', { many: vieleImSatz })}
                       checked={allOn}
                       disabled={!newRows.length || !!phase}
                       onChange={(e) => toggleAll(e.target.checked)}
                     />
                   </th>
-                  <th>{$t('rahmen.components.ImportWizard.zeile')}</th>
+                  <th>{$t('rahmen.components.ImportWizard.zeileKopf')}</th>
                   <th>{noun.one}</th>
                   {adapter.columns.map((c) => (
                     <th key={c}>{c}</th>

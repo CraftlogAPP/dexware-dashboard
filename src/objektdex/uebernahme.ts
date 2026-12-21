@@ -128,11 +128,14 @@ const orNull = (s: string | null | undefined) => {
   return t ? t : null;
 };
 
-/** Notiz in ObjektDex: „Flächen: …“ (WinterDex-Spalte areas, ObjektDex hat keine) und darunter die bisherige Notiz. */
-export function notizMitFlaechen(notes: string | null | undefined, areas: string | null | undefined): string | null {
+/**
+ * Notiz in ObjektDex: „Flächen: …“ (WinterDex-Spalte areas, ObjektDex hat keine) und darunter die bisherige Notiz.
+ * `wort`: das Wort vor dem Doppelpunkt — der Excel-Import (importObjekte.ts) gibt es in der Sprache der Oberfläche mit.
+ */
+export function notizMitFlaechen(notes: string | null | undefined, areas: string | null | undefined, wort = 'Flächen'): string | null {
   const a = oneLine(areas ?? '');
   const n = (notes ?? '').trim();
-  const out = [a ? `Flächen: ${a}` : '', n].filter(Boolean).join('\n');
+  const out = [a ? `${wort}: ${a}` : '', n].filter(Boolean).join('\n');
   return out ? cap(out, 2000) : null;
 }
 

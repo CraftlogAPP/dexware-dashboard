@@ -84,7 +84,7 @@ export function SollIst() {
                       <Link to={`${base}/objekte/${p.id}`}>{p.name}</Link>
                     </h2>
                     <div className="spacer" />
-                    {pct != null && <span className={pct >= 100 ? 'badge green' : pct >= 75 ? 'badge amber' : 'badge red'}>{pct}{$t('od.pages.SollIst.erfuellt')}</span>}
+                    {pct != null && <span className={pct >= 100 ? 'badge green' : pct >= 75 ? 'badge amber' : 'badge red'}>{$t('od.pages.SollIst.erfuelltProzent', { pct })}</span>}
                   </div>
                   {r.length === 0 ? (
                     <p className="muted">{$t('od.pages.SollIst.keineLeistungenInDiesem')}</p>
