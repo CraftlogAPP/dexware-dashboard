@@ -954,7 +954,7 @@ tbody tr:last-child td {
   .table-wrap > table[data-karten] > * > tr > [data-zelle='status'] {
     order: -1;
     flex: none;
-    max-width: 100%;
+    max-width: 100% !important; /* hebt das „none“ oben wieder auf: langer Status bricht um statt rechts abgeschnitten zu werden */
   }
   .table-wrap > table[data-karten] > * > tr > [data-zelle='wahl'] {
     order: -3;
