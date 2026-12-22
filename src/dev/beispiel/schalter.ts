@@ -27,6 +27,7 @@ export const BEISPIEL_APPS: Record<string, () => Promise<{ daten: BeispielDaten 
   dokudex: () => import('./dokudex'),
   wechselzeit: () => import('./wechselzeit'),
   mietzeuge: () => import('./mietzeuge'),
+  winterdex: () => import('./winterdex'),
 };
 
 const SCHLUESSEL = 'dex-beispiel-zugang';
