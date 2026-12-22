@@ -7,6 +7,7 @@ import { FormDialog, Modal, orNull, s, type FormValues } from '../../components/
 import { LoadGuard, useAsync } from '../../components/ui';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { useOd } from '../context';
+import { heuteObjekt } from '../heute';
 import { DayBadge, fmtDateTimeB, SollIstBadge } from '../parts';
 import {
   addDays,
@@ -51,13 +52,17 @@ export function PropertyDetail() {
       data.sollIst(id, firstOfMonth(today), today),
       data.todayOverview(today),
     ]);
+    const heute = t.find((x) => x.property_id === id);
+    const letzte = new Map(si.map((r) => [r.service_id, r.last_done]));
     return {
       p: props.find((x) => x.id === id) ?? null,
       services: services.filter((x) => x.property_id === id),
+      // was heute ansteht oder überfällig ist, je Leistung (wie auf „Heute“)
+      aufgaben: new Map((heute ? heuteObjekt(heute, services, ops, today, addDays(today, -60), letzte).aufgaben : null)?.map((a) => [a.id, a])),
       defects: defects.filter((x) => x.property_id === id && x.status === 'open'),
       ops: ops.slice(0, 10),
       si: new Map(si.map((r) => [r.service_id, r])),
-      status: t.find((x) => x.property_id === id)?.status ?? 'none',
+      status: heute?.status ?? 'none',
     };
   }, [data, id, today]);
   const owner = role === 'owner';
@@ -79,15 +84,15 @@ export function PropertyDetail() {
 
   return (
     <LoadGuard state={state}>
-      {({ p, services, defects, ops, si, status }) =>
+      {({ p, services, defects, ops, si, status, aufgaben }) =>
         !p ? (
           <div className="info-box">{$t('od.pages.PropertyDetail.objektNichtGefunden')}</div>
         ) : (
           <>
-            <p className="small">
+            <p className="small" style={{ marginTop: 0 }}>
               <Link to={`${base}/objekte`}>{$t('od.pages.PropertyDetail.objekte')}</Link>
             </p>
-            <div className="section-head">
+            <div className="section-head od-kopf">
               <h1 style={{ margin: 0 }}>{p.name}</h1>
               <div className="spacer" />
               {p.active ? <DayBadge status={status} /> : <span className="badge">{$t('od.pages.PropertyDetail.pausiert')}</span>}
@@ -155,7 +160,7 @@ export function PropertyDetail() {
               <div className="card empty">{$t('od.pages.PropertyDetail.nochKeineLeistungenOhne')}</div>
             ) : (
               <div className="table-wrap">
-                <table className="od-ops">
+                <table className="od-ops od-mit-text">
                   <thead>
                     <tr>
                       <th>{$t('od.pages.PropertyDetail.leistung2')}</th>
@@ -172,6 +177,7 @@ export function PropertyDetail() {
                         const spec = { cadence: sv.cadence, weekdays: sv.weekdays, monthDay: sv.month_day, monthInterval: sv.month_interval, startOn: sv.start_on, endOn: sv.end_on };
                         const nd = sv.active ? nextDue(spec, today) : null;
                         const r = si.get(sv.id);
+                        const a = aufgaben.get(sv.id);
                         return (
                           <tr key={sv.id} className={sv.active ? undefined : 'od-ended'}>
                             <td className="wrap">
@@ -179,8 +185,13 @@ export function PropertyDetail() {
                               {!sv.active && <div className="muted small">{sv.end_on ? $t('od.pages.PropertyDetail.beendetAm', { tag: formatDay(sv.end_on) }) : $t('od.pages.PropertyDetail.beendet')}</div>}
                             </td>
                             <td className="wrap muted">{cadenceText(spec)}</td>
-                            <td className="muted">{nd ? formatDay(nd) : '—'}</td>
-                            <td>{r ? <SollIstBadge soll={r.soll} ist={r.ist} /> : '—'}</td>
+                            <td className={`muted${nd ? '' : ' od-leer'}`} data-l={$t('od.pages.PropertyDetail.naechsterTermin')}>
+                              {nd ? formatDay(nd) : '—'}
+                              {a?.art === 'overdue' && <div className="od-seit">{$t('od.pages.Overview.ueberfaelligSeit', { tag: formatTagKurz(a.seit ?? '') })}</div>}
+                            </td>
+                            <td className={r ? undefined : 'od-leer'} data-l={$t('od.pages.PropertyDetail.sollIst')}>
+                              {r ? <SollIstBadge soll={r.soll} ist={r.ist} /> : '—'}
+                            </td>
                             {verwaltet && (
                               <td className="od-actions">
                                 {sv.active ? (

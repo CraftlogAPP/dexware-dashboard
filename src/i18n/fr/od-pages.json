@@ -168,6 +168,8 @@
  "od.pages.Properties.heute": "Aujourd’hui",
  "od.pages.Properties.leistungen": "Prestations",
  "od.pages.Properties.offeneMaengel": "Défauts en cours",
+ "od.pages.Properties.objektSuchen": "Rechercher un site",
+ "od.pages.Properties.nichtsGefundenFuer": "Aucun résultat pour « {{suche}} ».",
  "od.pages.Properties.pausiert": "suspendue",
  "od.pages.Properties.keine": "aucun",
  "od.pages.Properties.pausierteAusblenden": "Masquer les sites en pause",

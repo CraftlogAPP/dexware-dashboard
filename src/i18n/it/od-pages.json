@@ -168,6 +168,8 @@
  "od.pages.Properties.heute": "Oggi",
  "od.pages.Properties.leistungen": "Servizi",
  "od.pages.Properties.offeneMaengel": "Difetti aperti",
+ "od.pages.Properties.objektSuchen": "Cerca immobile",
+ "od.pages.Properties.nichtsGefundenFuer": "Nessun risultato per “{{suche}}”.",
  "od.pages.Properties.pausiert": "in pausa",
  "od.pages.Properties.keine": "nessuno",
  "od.pages.Properties.pausierteAusblenden": "Nascondi quelli in pausa",

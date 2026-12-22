@@ -168,6 +168,8 @@
  "od.pages.Properties.heute": "Dziś",
  "od.pages.Properties.leistungen": "Usługi",
  "od.pages.Properties.offeneMaengel": "Otwarte usterki",
+ "od.pages.Properties.objektSuchen": "Szukaj obiektu",
+ "od.pages.Properties.nichtsGefundenFuer": "Nic nie znaleziono dla „{{suche}}”.",
  "od.pages.Properties.pausiert": "wstrzymana",
  "od.pages.Properties.keine": "brak",
  "od.pages.Properties.pausierteAusblenden": "Ukryj wstrzymane",

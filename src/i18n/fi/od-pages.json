@@ -168,6 +168,8 @@
  "od.pages.Properties.heute": "Tänään",
  "od.pages.Properties.leistungen": "Tehtävät",
  "od.pages.Properties.offeneMaengel": "Avoimet viat",
+ "od.pages.Properties.objektSuchen": "Hae kohdetta",
+ "od.pages.Properties.nichtsGefundenFuer": "Haulla ”{{suche}}” ei löytynyt mitään.",
  "od.pages.Properties.pausiert": "tauolla",
  "od.pages.Properties.keine": "ei",
  "od.pages.Properties.pausierteAusblenden": "Piilota keskeytetyt",

@@ -168,6 +168,8 @@
  "od.pages.Properties.heute": "Ma",
  "od.pages.Properties.leistungen": "Feladatok",
  "od.pages.Properties.offeneMaengel": "Nyitott hibák",
+ "od.pages.Properties.objektSuchen": "Ingatlan keresése",
+ "od.pages.Properties.nichtsGefundenFuer": "Nincs találat erre: „{{suche}}”.",
  "od.pages.Properties.pausiert": "szünetel",
  "od.pages.Properties.keine": "nincs",
  "od.pages.Properties.pausierteAusblenden": "Szüneteltetettek elrejtése",

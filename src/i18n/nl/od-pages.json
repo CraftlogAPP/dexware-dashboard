@@ -168,6 +168,8 @@
  "od.pages.Properties.heute": "Vandaag",
  "od.pages.Properties.leistungen": "Diensten",
  "od.pages.Properties.offeneMaengel": "Openstaande gebreken",
+ "od.pages.Properties.objektSuchen": "Object zoeken",
+ "od.pages.Properties.nichtsGefundenFuer": "Niets gevonden voor ‘{{suche}}’.",
  "od.pages.Properties.pausiert": "gepauzeerd",
  "od.pages.Properties.keine": "geen",
  "od.pages.Properties.pausierteAusblenden": "Gepauzeerde verbergen",

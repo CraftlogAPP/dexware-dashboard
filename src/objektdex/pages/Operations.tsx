@@ -56,7 +56,7 @@ export function Operations() {
 
   return (
     <>
-      <div className="section-head">
+      <div className="section-head od-kopf">
         <h1 style={{ margin: 0 }}>{$t('od.pages.Operations.einsaetze')}</h1>
         <ExcelButton
           onExport={exportExcel}
@@ -66,7 +66,7 @@ export function Operations() {
       <p className="muted" style={{ marginTop: -6 }}>
         {$t('od.pages.Operations.unveraenderlichesProtokollAusDer')}
       </p>
-      <div className="card od-filter">
+      <div className="card od-filter od-filter-zeitraum">
         <label className="field">
           {$t('od.pages.Operations.objekt')}
           <select value={propertyId} onChange={(e) => setPropertyId(e.target.value)}>
@@ -108,12 +108,18 @@ export function Operations() {
               <p className="muted small">
                 {$tj('od.pages.Operations.einsaetze2', { length: list.filter((o) => !o.canceled).length })}{list.some((o) => o.canceled) ? $t('od.pages.Operations.storniert', { length: list.filter((o) => o.canceled).length }) : ''}
               </p>
-              {days.map((d) => (
+              {days.map((d, i) => (
                 <section key={d}>
                   <h3 className="od-dayhead">{d === today ? $t('od.pages.Operations.heute') : d === addDays(today, -1) ? $t('od.pages.Operations.gestern') : fmtDayLong(d)}</h3>
                   <div className="table-wrap">
-                    <table className="od-ops">
-                      <thead>
+                    <table className="od-ops od-einsaetze">
+                      {/* Spalten in allen Tagen gleich breit, Überschriften sichtbar nur über dem ersten Tag */}
+                      <colgroup>
+                        {['10%', '17%', null, '11%', '14%', '9%', '10%', ...(role === 'owner' ? ['10.5%'] : [])].map((w, k) => (
+                          <col key={k} style={w ? { width: w } : undefined} />
+                        ))}
+                      </colgroup>
+                      <thead className={i ? 'od-nur-vorlesen' : undefined}>
                         <tr>
                           <th>{$t('od.pages.Operations.zeit')}</th>
                           <th>{$t('od.pages.Operations.objekt')}</th>
@@ -145,8 +151,8 @@ export function Operations() {
                                 )}
                                 {o.notes && !o.canceled && <div className="muted small">{o.notes}</div>}
                               </td>
-                              <td className="muted">{o.performer_name ?? '—'}</td>
-                              <td className="muted">
+                              <td className="muted od-wer">{o.performer_name ?? '—'}</td>
+                              <td className="muted od-gps wrap">
                                 {o.lat == null ? (
                                   <span className="badge amber">{$t('od.pages.Operations.keinGps')}</span>
                                 ) : (
@@ -156,14 +162,14 @@ export function Operations() {
                                   </>
                                 )}
                               </td>
-                              <td>
+                              <td className={o.photo_count ? 'od-fotozelle' : 'od-fotozelle od-leer'}>
                                 <PhotoButton kind="operation" id={o.id} count={o.photo_count} />
                               </td>
-                              <td className="mono small muted" title={o.entry_hash ?? ''}>
+                              <td className="mono small muted od-code-zelle" title={o.entry_hash ?? ''}>
                                 {o.entry_hash ? o.entry_hash.slice(0, 10) : '—'}
                               </td>
                               {role === 'owner' && (
-                                <td>
+                                <td className="od-storno-zelle">
                                   {!o.canceled && (
                                     <button className="btn ghost small od-storno" onClick={() => setCanceling(o)} title={$t('od.pages.Operations.einsatzStornierenBleibtSichtbar')}>
                                       {$t('od.pages.Operations.stornieren')}

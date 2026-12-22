@@ -168,6 +168,8 @@
  "od.pages.Properties.heute": "I dag",
  "od.pages.Properties.leistungen": "Tjänster",
  "od.pages.Properties.offeneMaengel": "Öppna brister",
+ "od.pages.Properties.objektSuchen": "Sök fastighet",
+ "od.pages.Properties.nichtsGefundenFuer": "Inget hittades för ”{{suche}}”.",
  "od.pages.Properties.pausiert": "pausad",
  "od.pages.Properties.keine": "ingen",
  "od.pages.Properties.pausierteAusblenden": "Dölj pausade",

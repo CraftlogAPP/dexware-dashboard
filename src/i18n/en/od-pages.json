@@ -168,6 +168,8 @@
  "od.pages.Properties.heute": "Today",
  "od.pages.Properties.leistungen": "Services",
  "od.pages.Properties.offeneMaengel": "Open defects",
+ "od.pages.Properties.objektSuchen": "Search properties",
+ "od.pages.Properties.nichtsGefundenFuer": "Nothing found for “{{suche}}”.",
  "od.pages.Properties.pausiert": "paused",
  "od.pages.Properties.keine": "none",
  "od.pages.Properties.pausierteAusblenden": "Hide paused",

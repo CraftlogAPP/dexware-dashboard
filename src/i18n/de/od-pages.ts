@@ -180,6 +180,8 @@ registrieren({
   'od.pages.Properties.heute': 'Heute',
   'od.pages.Properties.leistungen': 'Leistungen',
   'od.pages.Properties.offeneMaengel': 'Offene Mängel',
+  'od.pages.Properties.objektSuchen': 'Objekt suchen',
+  'od.pages.Properties.nichtsGefundenFuer': 'Nichts gefunden für „{{suche}}“.',
   'od.pages.Properties.pausiert': 'pausiert',
   'od.pages.Properties.keine': 'keine',
   'od.pages.Properties.pausierteAusblenden': 'Pausierte ausblenden',

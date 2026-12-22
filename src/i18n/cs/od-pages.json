@@ -168,6 +168,8 @@
  "od.pages.Properties.heute": "Dnes",
  "od.pages.Properties.leistungen": "Služby",
  "od.pages.Properties.offeneMaengel": "Otevřené závady",
+ "od.pages.Properties.objektSuchen": "Hledat objekt",
+ "od.pages.Properties.nichtsGefundenFuer": "Pro „{{suche}}“ nebylo nic nalezeno.",
  "od.pages.Properties.pausiert": "pozastaveno",
  "od.pages.Properties.keine": "žádné",
  "od.pages.Properties.pausierteAusblenden": "Skrýt pozastavené",

@@ -168,6 +168,8 @@
  "od.pages.Properties.heute": "Днес",
  "od.pages.Properties.leistungen": "Услуги",
  "od.pages.Properties.offeneMaengel": "Отворени дефекти",
+ "od.pages.Properties.objektSuchen": "Търсене на обект",
+ "od.pages.Properties.nichtsGefundenFuer": "Нищо не е намерено за „{{suche}}“.",
  "od.pages.Properties.pausiert": "на пауза",
  "od.pages.Properties.keine": "няма",
  "od.pages.Properties.pausierteAusblenden": "Скриване на обектите на пауза",

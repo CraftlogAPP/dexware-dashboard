@@ -168,6 +168,8 @@
  "od.pages.Properties.heute": "I dag",
  "od.pages.Properties.leistungen": "Ydelser",
  "od.pages.Properties.offeneMaengel": "Åbne mangler",
+ "od.pages.Properties.objektSuchen": "Søg efter ejendom",
+ "od.pages.Properties.nichtsGefundenFuer": "Intet fundet for »{{suche}}«.",
  "od.pages.Properties.pausiert": "på pause",
  "od.pages.Properties.keine": "ingen",
  "od.pages.Properties.pausierteAusblenden": "Skjul dem på pause",

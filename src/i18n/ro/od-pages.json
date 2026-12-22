@@ -168,6 +168,8 @@
  "od.pages.Properties.heute": "Azi",
  "od.pages.Properties.leistungen": "Servicii",
  "od.pages.Properties.offeneMaengel": "Defecte deschise",
+ "od.pages.Properties.objektSuchen": "Căutați obiectivul",
+ "od.pages.Properties.nichtsGefundenFuer": "Nimic găsit pentru „{{suche}}”.",
  "od.pages.Properties.pausiert": "suspendat",
  "od.pages.Properties.keine": "fără",
  "od.pages.Properties.pausierteAusblenden": "Ascundeți obiectivele pe pauză",

@@ -168,6 +168,8 @@
  "od.pages.Properties.heute": "I dag",
  "od.pages.Properties.leistungen": "Tjenester",
  "od.pages.Properties.offeneMaengel": "Åpne avvik",
+ "od.pages.Properties.objektSuchen": "Søk etter eiendom",
+ "od.pages.Properties.nichtsGefundenFuer": "Fant ingenting for «{{suche}}».",
  "od.pages.Properties.pausiert": "på pause",
  "od.pages.Properties.keine": "ingen",
  "od.pages.Properties.pausierteAusblenden": "Skjul de på pause",
