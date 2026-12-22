@@ -1,7 +1,8 @@
 // Betriebsportal mit Beispieldaten, ohne Anmeldung — NUR im Dev-Server (npm run dev, /app/installateurdex?demo). Wird per lazy import nur im Dev geladen (siehe InstallateurdexArea.tsx),
 // damit die erfundenen Daten nie im Produktions-Build landen.
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useHandyAnsicht } from '../components/handyAnsicht';
 import { Link } from 'react-router-dom';
 import { LayoutGrid } from 'lucide-react';
 import { appIcon, type AppConfig } from '../apps/registry';
@@ -14,6 +15,10 @@ import type { InstOrg } from './types';
 import { ALL_PERMS, type Perm } from './rechte';
 
 export function DemoArea({ app }: { app: AppConfig }) {
+  // Handy-Karten für breite Tabellen wie mit echter Anmeldung (AppArea): die Beispiel-Ansicht läuft an AppArea vorbei,
+  // sonst sähen Vorschau und Bildschirmfotos anders aus als beim Kunden
+  const wurzel = useRef<HTMLDivElement>(null);
+  useHandyAnsicht(wurzel);
   // „Stellvertreter“ = Mitarbeiter mit allen Team-Rechten (NACHTRAG-TEAMRECHTE)
   const [role, setRole] = useState<Role | 'deputy'>('owner');
   const [plan, setPlan] = useState<'free' | 'pro'>('pro');
@@ -24,7 +29,7 @@ export function DemoArea({ app }: { app: AppConfig }) {
   } as React.CSSProperties;
 
   return (
-    <div className="app-scope idx-scope" style={style}>
+    <div className="app-scope idx-scope" style={style} ref={wurzel}>
       <header className="site-header">
         <Link className="brand" to="/" aria-label="Dexware Dashboard – alle Apps">
           <img src="/dexware.webp" alt="" width="28" height="28" />
