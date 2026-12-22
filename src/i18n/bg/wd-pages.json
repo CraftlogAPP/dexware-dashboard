@@ -339,6 +339,8 @@
  "wd.pages.Properties.verstanden": "Разбрах",
  "wd.pages.Properties.sa": "съб. {{sa}}",
  "wd.pages.Properties.so": "нед. {{so}}",
+
+ "wd.pages.Properties.taeglich": "ежедневно {{z}}",
  "wd.pages.PropertyDetail.objektNichtGefunden": "Обектът не е намерен.",
  "wd.pages.PropertyDetail.alleObjekte": "← Всички обекти",
  "wd.pages.PropertyDetail.bearbeiten": "Редактиране",

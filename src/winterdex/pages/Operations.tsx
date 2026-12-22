@@ -268,13 +268,13 @@ export function Operations() {
                 {/* Liste lädt höchstens die neuesten 500 (fetch…-Standardlimit) — dann Hinweis statt still gekürzt. */}
                 {ops.length >= 500 ? $t('wd.pages.Operations.nurDieNeuesten500') : ''}
               </p>
-              <div className="table-wrap">
+              <div className="table-wrap karten-kurz">
                 <table>
                   <thead>
                     <tr>
                       <th>{$t('wd.pages.Operations.zeitpunkt')}</th>
-                      <th>{$t('wd.pages.Operations.objekt')}</th>
-                      <th>{$t('wd.pages.Operations.massnahme')}</th>
+                      <th className="titel">{$t('wd.pages.Operations.objekt')}</th>
+                      <th className="st">{$t('wd.pages.Operations.massnahme')}</th>
                       <th>{$t('wd.pages.Operations.streumittel')}</th>
                       <th>{$t('wd.pages.Operations.wetterArchiviert')}</th>
                       <th>{$t('wd.pages.Operations.dokumentiertVon')}</th>
@@ -295,7 +295,7 @@ export function Operations() {
                             </>
                           )}
                         </td>
-                        <td className="wrap">{names.get(op.property_id) ?? '—'}</td>
+                        <td className="wrap eng">{names.get(op.property_id) ?? '—'}</td>
                         <td>
                           <ActionBadge action={op.action} canceled={op.canceled} />
                           {ausfuehrungText(op.ausfuehrung) && <div className="muted small">{ausfuehrungText(op.ausfuehrung)}</div>}
@@ -303,7 +303,7 @@ export function Operations() {
                         <td className="muted">
                           {gritLabel(op.grit_material, op.grit_amount)}
                         </td>
-                        <td className="muted">{weatherLabel(op.weather)}</td>
+                        <td className="wrap eng muted">{weatherLabel(op.weather)}</td>
                         <td className="muted">{op.performer_name ?? '—'}</td>
                         <td>
                           {!op.canceled && org?.role === 'owner' && (

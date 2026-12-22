@@ -339,6 +339,8 @@
  "wd.pages.Properties.verstanden": "Selvä",
  "wd.pages.Properties.sa": "la {{sa}}",
  "wd.pages.Properties.so": "su {{so}}",
+
+ "wd.pages.Properties.taeglich": "päivittäin {{z}}",
  "wd.pages.PropertyDetail.objektNichtGefunden": "Kohdetta ei löytynyt.",
  "wd.pages.PropertyDetail.alleObjekte": "← Kaikki kohteet",
  "wd.pages.PropertyDetail.bearbeiten": "Muokkaa",

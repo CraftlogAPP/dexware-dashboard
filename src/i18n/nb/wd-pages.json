@@ -339,6 +339,8 @@
  "wd.pages.Properties.verstanden": "Skjønner",
  "wd.pages.Properties.sa": "lør {{sa}}",
  "wd.pages.Properties.so": "søn {{so}}",
+
+ "wd.pages.Properties.taeglich": "daglig {{z}}",
  "wd.pages.PropertyDetail.objektNichtGefunden": "Eiendommen ble ikke funnet.",
  "wd.pages.PropertyDetail.alleObjekte": "← Alle eiendommer",
  "wd.pages.PropertyDetail.bearbeiten": "Rediger",

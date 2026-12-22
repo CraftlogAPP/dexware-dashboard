@@ -209,8 +209,9 @@ export const daten: BeispielDaten = {
   tabellen: { org: B.org, membership: B.membership, property, operation, route, route_run, route_run_strassen: [], wetter_push: [], wetter_beleg: [], kein_einsatz: [] },
   rpc: {
     list_members: () => B.mitglieder,
-    team_code: () => [{ code: 'WINTER-4821', expires_at: iso(JETZT + 21 * TAG) }],
-    sync_seat_limit: () => 4,
+    team_code: () => [{ code: 'WINTER-4821', expires_at: iso(JETZT + 21 * TAG), use_count: 3 }],
+    team_namen: () => ({ m: TEAM.map((m) => ({ u: m.id, n: m.name, rolle: m.role })) }),
+    sync_seat_limit: () => [{ seat_limit: 20, members: 3 }],
     gratis_lage: () => ({ pro: true, aktive_objekte: 15, aktive_strecken: 2, limit_objekte: 2, limit_strecken: 1, frist_bis: null, bestandsschutz: false, gesperrt_objekte: false, gesperrt_strecken: false }),
     heute_nacht: () => heuteNacht(),
     team_stand: (_a, t) => teamStand(t),
@@ -228,3 +229,17 @@ export const daten: BeispielDaten = {
     }),
   },
 };
+
+// Ganz neuer Betrieb (noch kein Objekt, kein Einsatz, niemand im Team): vor dem Laden `__beispielNeu = true` setzen
+if ((globalThis as { __beispielNeu?: boolean }).__beispielNeu) {
+  for (const t of ['property', 'operation', 'route', 'route_run']) daten.tabellen[t] = [];
+  Object.assign(daten.rpc!, {
+    kunden_link_liste: () => [],
+    kunden_link_stand: () => null,
+    tour_lauf_stand: () => [],
+    list_members: () => [(B.mitglieder as unknown[])[0]],
+    team_namen: () => ({ m: [{ u: TEAM[0].id, n: TEAM[0].name, rolle: 'owner' }] }),
+    team_stand: () => ({ mitglieder: 1 }),
+    meine_mitteilungen: () => ({ v: 1, mitteilungen: [] }),
+  });
+}

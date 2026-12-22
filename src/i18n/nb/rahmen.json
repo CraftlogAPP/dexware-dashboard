@@ -474,6 +474,7 @@
  "rahmen.components.form.speichern2": "Lagrer…",
  "rahmen.components.form.bitteWaehlen": "Velg …",
  "rahmen.components.ui.esGibtUngespeicherteAenderungen": "Det finnes ulagrede endringer. Forlate siden likevel? Endringene går da tapt.",
+ "rahmen.components.ui.weitereAnzeigen": "Vis {{n}} til",
  "rahmen.components.ui.erneutVersuchen": "Prøv igjen",
  "rahmen.components.ui.aktiv": "aktiv",
  "rahmen.components.ui.storniert": "Annullert",

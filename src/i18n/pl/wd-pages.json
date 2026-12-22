@@ -347,6 +347,8 @@
  "wd.pages.Properties.verstanden": "Rozumiem",
  "wd.pages.Properties.sa": "sob. {{sa}}",
  "wd.pages.Properties.so": "niedz. {{so}}",
+
+ "wd.pages.Properties.taeglich": "codziennie {{z}}",
  "wd.pages.PropertyDetail.objektNichtGefunden": "Nie znaleziono obiektu.",
  "wd.pages.PropertyDetail.alleObjekte": "← Wszystkie obiekty",
  "wd.pages.PropertyDetail.bearbeiten": "Edytuj",

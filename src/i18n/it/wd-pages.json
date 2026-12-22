@@ -339,6 +339,8 @@
  "wd.pages.Properties.verstanden": "Ho capito",
  "wd.pages.Properties.sa": "sab {{sa}}",
  "wd.pages.Properties.so": "dom {{so}}",
+
+ "wd.pages.Properties.taeglich": "ogni giorno {{z}}",
  "wd.pages.PropertyDetail.objektNichtGefunden": "Immobile non trovato.",
  "wd.pages.PropertyDetail.alleObjekte": "← Tutti gli immobili",
  "wd.pages.PropertyDetail.bearbeiten": "Modifica",

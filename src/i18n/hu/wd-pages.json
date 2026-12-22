@@ -339,6 +339,8 @@
  "wd.pages.Properties.verstanden": "Értem",
  "wd.pages.Properties.sa": "Szo {{sa}}",
  "wd.pages.Properties.so": "V {{so}}",
+
+ "wd.pages.Properties.taeglich": "naponta {{z}}",
  "wd.pages.PropertyDetail.objektNichtGefunden": "Az ingatlan nem található.",
  "wd.pages.PropertyDetail.alleObjekte": "← Összes ingatlan",
  "wd.pages.PropertyDetail.bearbeiten": "Szerkesztés",

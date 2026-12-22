@@ -474,6 +474,7 @@
  "rahmen.components.form.speichern2": "Sparar…",
  "rahmen.components.form.bitteWaehlen": "Välj …",
  "rahmen.components.ui.esGibtUngespeicherteAenderungen": "Det finns osparade ändringar. Lämna sidan ändå? Ändringarna går då förlorade.",
+ "rahmen.components.ui.weitereAnzeigen": "Visa {{n}} till",
  "rahmen.components.ui.erneutVersuchen": "Försök igen",
  "rahmen.components.ui.aktiv": "aktiv",
  "rahmen.components.ui.storniert": "Makulerad",

@@ -318,6 +318,7 @@ registrieren({
   'wd.MorgenKopf.aussendienstOeffnenOffen': 'Außendienst öffnen · {{offen}} offen',
   'wd.MorgenKopf.t1OffenesObjektAnzeigen': '1 offenes Objekt anzeigen',
   'wd.MorgenKopf.offeneObjekteAnzeigen': '{{offen}} offene Objekte anzeigen',
+  'wd.MorgenKopf.nochOffen': 'Noch offen',
   'wd.MorgenKopf.objekt': 'Objekt',
   'wd.MorgenKopf.weitere': '+ {{w}} weitere',
   // src/winterdex/NeuWeckerHinweis.tsx

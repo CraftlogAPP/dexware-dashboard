@@ -179,7 +179,7 @@ export function AuftraggeberBerichtTeil({
 
   // ------------------------------------------------------------------------------------------------- Ansicht
   const kopf = (
-    <div className="kpi-label">
+    <div className="karten-kopf">
       <Mail className="i" aria-hidden />{$t('wd.AuftraggeberBerichtTeil.nachweisAutomatischPerMail')}
     </div>
   );

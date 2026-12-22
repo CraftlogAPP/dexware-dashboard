@@ -339,6 +339,8 @@
  "wd.pages.Properties.verstanden": "Uppfattat",
  "wd.pages.Properties.sa": "Lör {{sa}}",
  "wd.pages.Properties.so": "Sön {{so}}",
+
+ "wd.pages.Properties.taeglich": "dagligen {{z}}",
  "wd.pages.PropertyDetail.objektNichtGefunden": "Fastigheten hittades inte.",
  "wd.pages.PropertyDetail.alleObjekte": "← Alla fastigheter",
  "wd.pages.PropertyDetail.bearbeiten": "Redigera",

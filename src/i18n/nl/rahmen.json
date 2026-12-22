@@ -474,6 +474,7 @@
  "rahmen.components.form.speichern2": "Opslaan…",
  "rahmen.components.form.bitteWaehlen": "Kies…",
  "rahmen.components.ui.esGibtUngespeicherteAenderungen": "Er zijn niet-opgeslagen wijzigingen. Pagina toch verlaten? De wijzigingen gaan dan verloren.",
+ "rahmen.components.ui.weitereAnzeigen": "Nog {{n}} tonen",
  "rahmen.components.ui.erneutVersuchen": "Opnieuw proberen",
  "rahmen.components.ui.aktiv": "actief",
  "rahmen.components.ui.storniert": "Geannuleerd",

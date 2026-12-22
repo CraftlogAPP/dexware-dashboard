@@ -343,6 +343,8 @@
  "wd.pages.Properties.verstanden": "Am înțeles",
  "wd.pages.Properties.sa": "sâm. {{sa}}",
  "wd.pages.Properties.so": "dum. {{so}}",
+
+ "wd.pages.Properties.taeglich": "zilnic {{z}}",
  "wd.pages.PropertyDetail.objektNichtGefunden": "Obiectivul nu a fost găsit.",
  "wd.pages.PropertyDetail.alleObjekte": "← Toate obiectivele",
  "wd.pages.PropertyDetail.bearbeiten": "Editați",

@@ -76,6 +76,14 @@ export function Overview() {
           {$tj('wd.pages.Overview.saisonImBlickLive', { name: orgCtx.org.name })}{chef && <> <Link to="rueckblick">{$t('wd.pages.Overview.monatsrueckblick')}</Link></>}
         </p>
       )}
+      {/* neuer Betrieb: Wegweiser ganz oben (stand bis 22.12.2026 unter der Wetterkarte, am Handy 3000 px tief) */}
+      {state.data && (
+        <ErsteSchritte
+          adapter={START}
+          stock={state.data.properties.length}
+          first={state.data.meta.some((o) => !o.canceled) || state.data.recentOps.some((o) => !o.canceled)}
+        />
+      )}
       {/* Morgen-Übersicht (Alex 02.12.2026): der Tag auf einen Blick — Lage, Fortschritt, EIN Knopf (gleich wie die App) */}
       {orgCtx && (
         <MorgenKopf
@@ -87,75 +95,36 @@ export function Overview() {
           ops={state.data?.meta}
           links={{ aussendienst: 'aussendienst', objekt: (id) => `objekte/${id}` }}
           onObjekteNeu={state.refresh}
-        />
-      )}
-      {/* Monatsrückblick „Dein November“ — nur vom 1. bis 7. des Folgemonats, nur Inhaber/Verwalter */}
-      {orgCtx && chef && <RueckblickHinweis client={client} orgId={orgCtx.org.id} tz={betriebsZone(orgCtx.org)} rolle={orgCtx.role} />}
-      {/* EINMAL „Neu: Einsatz-Wecker und „Wecken bei““ — nur Inhaber/Verwalter, erst nach dem Hinweis „Neu: Heute Nacht“;
-          „Wecken bei“ gehört zur Glätte-Frühwarnung → nur Betriebe mit Wetter-Funktionen (wetterFaehig.ts) */}
-      {orgCtx && chef && faehigFuer(orgCtx.org.land).glaetteWeckung && <NeuWeckerHinweis team="team" />}
-      {/* Wetter-Guide: Karte „Heute Nacht“ über den Kennzahlen — nur wenn der Server sie für den Betrieb freigibt;
-          darüber EINMAL der Hinweis „Neu: Heute Nacht und Mitteilungen“ (nur Bestand, nur wenn die Karte zu sehen ist) */}
-      {orgCtx && (
-        <HeuteNacht
-          client={client}
-          orgId={orgCtx.org.id}
-          land={orgCtx.org.land}
-          rolle={orgCtx.role}
-          tz={betriebsZone(orgCtx.org)}
-          ops={state.data?.meta}
-          links={{ objekte: 'objekte', team: 'team', abo: 'abo', mitteilungen: mt?.da ? 'mitteilungen' : null }}
-          aufklappen={zurKarte}
-          davor={(d) => <NeuHinweis wecker={weckerFrei(d.guide_live_arten)} />}
-        />
+          rechts={state.data && state.data.properties.length > 0 && <Kennzahlen properties={state.data.properties} meta={state.data.meta} />}
+        >
+          {/* Monatsrückblick „Dein November“ — nur vom 1. bis 7. des Folgemonats, nur Inhaber/Verwalter */}
+          {chef && <RueckblickHinweis client={client} orgId={orgCtx.org.id} tz={betriebsZone(orgCtx.org)} rolle={orgCtx.role} />}
+          {/* EINMAL „Neu: Einsatz-Wecker und „Wecken bei““ — nur Inhaber/Verwalter, erst nach dem Hinweis „Neu: Heute Nacht“;
+              „Wecken bei“ gehört zur Glätte-Frühwarnung → nur Betriebe mit Wetter-Funktionen (wetterFaehig.ts) */}
+          {chef && (state.data?.properties.length ?? 0) > 0 && faehigFuer(orgCtx.org.land).glaetteWeckung && <NeuWeckerHinweis team="team" />}
+          {/* Wetter-Guide: Karte „Heute Nacht“ über den Kennzahlen — nur wenn der Server sie für den Betrieb freigibt;
+              darüber EINMAL der Hinweis „Neu: Heute Nacht und Mitteilungen“ (nur Bestand, nur wenn die Karte zu sehen ist) */}
+          <HeuteNacht
+            client={client}
+            orgId={orgCtx.org.id}
+            land={orgCtx.org.land}
+            rolle={orgCtx.role}
+            tz={betriebsZone(orgCtx.org)}
+            ops={state.data?.meta}
+            links={{ objekte: 'objekte', team: 'team', abo: 'abo', mitteilungen: mt?.da ? 'mitteilungen' : null }}
+            aufklappen={zurKarte}
+            davor={(d) => <NeuHinweis wecker={weckerFrei(d.guide_live_arten)} />}
+          />
+        </MorgenKopf>
       )}
 
       <LoadGuard state={state}>
         {({ properties, meta, recentOps }) => {
-          const activeProps = properties.filter((p) => p.active);
           const names = propertyNameMap(properties);
-          const now = Date.now();
-          const dayMs = 24 * 60 * 60 * 1000;
-          const valid = meta.filter((o) => !o.canceled);
-          const ops7 = valid.filter(
-            (o) => now - new Date(o.started_at).getTime() <= 7 * dayMs,
-          );
-          const ops24 = ops7.filter(
-            (o) => now - new Date(o.started_at).getTime() <= dayMs,
-          );
-
-          const lastByProp = lastOpByProperty(meta);
-          const staleProps = activeProps.filter((p) => {
-            const last = lastByProp.get(p.id);
-            return !last || now - new Date(last.started_at).getTime() > 2 * dayMs;
-          });
+          const { lastByProp, staleProps } = zahlen(properties, meta);
 
           return (
             <>
-              <ErsteSchritte adapter={START} stock={properties.length} first={valid.length > 0 || recentOps.some((o) => !o.canceled)} />
-              <div className="kpi-grid">
-                <div className="kpi">
-                  <div className="kpi-label">{$t('wd.pages.Overview.aktiveObjekte')}</div>
-                  <div className="kpi-value">{activeProps.length}</div>
-                  <div className="kpi-sub">{properties.length}{$t('wd.pages.Overview.insgesamt')}</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">{$t('wd.pages.Overview.einsaetze24H')}</div>
-                  <div className="kpi-value">{ops24.length}</div>
-                  <div className="kpi-sub">{$t('wd.pages.Overview.ohneStornos')}</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">{$t('wd.pages.Overview.einsaetze7Tage')}</div>
-                  <div className="kpi-value">{ops7.length}</div>
-                  <div className="kpi-sub">{$t('wd.pages.Overview.ohneStornos')}</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">{$t('wd.pages.Overview.t48HOhneEinsatz')}</div>
-                  <div className="kpi-value">{staleProps.length}</div>
-                  <div className="kpi-sub">{$tj('wd.pages.Overview.vonAktivenObjekten', { length: activeProps.length })}</div>
-                </div>
-              </div>
-
               {staleProps.length > 0 && (
                 <>
                   <div className="section-head">
@@ -246,5 +215,49 @@ export function Overview() {
         }}
       </LoadGuard>
     </>
+  );
+}
+
+/** Zahlen der Übersicht aus den schmalen Metadaten (Stornos zählen nicht) */
+function zahlen(properties: Property[], meta: OpMeta[]) {
+  const now = Date.now();
+  const dayMs = 24 * 60 * 60 * 1000;
+  const activeProps = properties.filter((p) => p.active);
+  const valid = meta.filter((o) => !o.canceled);
+  const ops7 = valid.filter((o) => now - new Date(o.started_at).getTime() <= 7 * dayMs);
+  const ops24 = ops7.filter((o) => now - new Date(o.started_at).getTime() <= dayMs);
+  const lastByProp = lastOpByProperty(meta);
+  const staleProps = activeProps.filter((p) => {
+    const last = lastByProp.get(p.id);
+    return !last || now - new Date(last.started_at).getTime() > 2 * dayMs;
+  });
+  return { activeProps, valid, ops7, ops24, lastByProp, staleProps };
+}
+
+function Kennzahlen({ properties, meta }: { properties: Property[]; meta: OpMeta[] }) {
+  const { activeProps, ops7, ops24, staleProps } = zahlen(properties, meta);
+  return (
+    <div className="kpi-grid">
+      <div className="kpi">
+        <div className="kpi-label">{$t('wd.pages.Overview.aktiveObjekte')}</div>
+        <div className="kpi-value">{activeProps.length}</div>
+        <div className="kpi-sub">{properties.length}{$t('wd.pages.Overview.insgesamt')}</div>
+      </div>
+      <div className="kpi">
+        <div className="kpi-label">{$t('wd.pages.Overview.einsaetze24H')}</div>
+        <div className="kpi-value">{ops24.length}</div>
+        <div className="kpi-sub">{$t('wd.pages.Overview.ohneStornos')}</div>
+      </div>
+      <div className="kpi">
+        <div className="kpi-label">{$t('wd.pages.Overview.einsaetze7Tage')}</div>
+        <div className="kpi-value">{ops7.length}</div>
+        <div className="kpi-sub">{$t('wd.pages.Overview.ohneStornos')}</div>
+      </div>
+      <div className="kpi">
+        <div className="kpi-label">{$t('wd.pages.Overview.t48HOhneEinsatz')}</div>
+        <div className="kpi-value">{staleProps.length}</div>
+        <div className="kpi-sub">{$tj('wd.pages.Overview.vonAktivenObjekten', { length: activeProps.length })}</div>
+      </div>
+    </div>
   );
 }

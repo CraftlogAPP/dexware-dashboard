@@ -474,6 +474,7 @@
  "rahmen.components.form.speichern2": "Zapisywanie…",
  "rahmen.components.form.bitteWaehlen": "Wybierz…",
  "rahmen.components.ui.esGibtUngespeicherteAenderungen": "Są niezapisane zmiany. Opuścić stronę mimo to? Zmiany zostaną wtedy utracone.",
+ "rahmen.components.ui.weitereAnzeigen": "Pokaż kolejne ({{n}})",
  "rahmen.components.ui.erneutVersuchen": "Spróbuj ponownie",
  "rahmen.components.ui.aktiv": "aktywne",
  "rahmen.components.ui.storniert": "Anulowano",

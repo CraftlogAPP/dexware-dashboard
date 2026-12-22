@@ -339,6 +339,8 @@
  "wd.pages.Properties.verstanden": "Got it",
  "wd.pages.Properties.sa": "Sat {{sa}}",
  "wd.pages.Properties.so": "Sun {{so}}",
+
+ "wd.pages.Properties.taeglich": "daily {{z}}",
  "wd.pages.PropertyDetail.objektNichtGefunden": "Property not found.",
  "wd.pages.PropertyDetail.alleObjekte": "← All properties",
  "wd.pages.PropertyDetail.bearbeiten": "Edit",
