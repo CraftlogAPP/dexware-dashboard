@@ -15,6 +15,8 @@ import { DueBadge } from '../badges';
 import { dueStatus, lastInspectionByDevice, nameMap, skLabel, type DueStatus } from '../labels';
 import type { Device } from '../types';
 import { PdCtx } from '../vorOrt/context';
+import { sucheTrifft } from '../../pruefen/ortsStand';
+import '../../pruefen/dashListen.css';
 
 export function Devices() {
   const { client } = useAppAuth();
@@ -23,7 +25,12 @@ export function Devices() {
   const inVorOrt = useContext(PdCtx) !== null;
   const [params] = useSearchParams();
   const [customerId, setCustomerId] = useState(params.get('kunde') ?? '');
-  const [due, setDue] = useState<'' | DueStatus>('');
+  // Kacheln der Übersicht führen mit ?faellig=overdue bzw. soon hierher
+  const [due, setDue] = useState<'' | DueStatus>(() => {
+    const f = params.get('faellig');
+    return f === 'overdue' || f === 'soon' ? f : '';
+  });
+  const [suche, setSuche] = useState('');
   const [editing, setEditing] = useState<Device | 'new' | null>(null);
 
   // Kundenliste ändert sich durch Filter nicht — einmal laden.
@@ -33,6 +40,10 @@ export function Devices() {
     () => fetchDevices(client, { customerId: customerId || undefined, includeRetired: true }),
     [client, customerId],
   );
+
+  /** Suchfeld: Bezeichnung, Etikett, Geräteart oder Kunde — für Tabelle und Excel gleich */
+  const gesucht = (d: Device, kunden: ReadonlyMap<string, string>) =>
+    sucheTrifft(suche, d.name, d.qr_code, d.device_type, d.customer_id ? kunden.get(d.customer_id) : null);
 
   /** Geräteliste (Prüfbuch) als Excel — frisch geladen, mit denselben Filtern wie die Tabelle. */
   async function exportExcel() {
@@ -50,7 +61,7 @@ export function Devices() {
       deviceSheets({
         org: org.org,
         customers,
-        devices,
+        devices: devices.filter((d) => gesucht(d, new Map(customers.map((c) => [c.id, c.name])))),
         lastByDevice: lastInspectionByDevice(meta),
         customerId: customerId || null,
         due,
@@ -108,6 +119,10 @@ export function Devices() {
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="row">
           <label className="field" style={{ flex: 2, minWidth: 200, marginBottom: 0 }}>
+            Suchen
+            <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder="Gerät, Etikett oder Kunde" />
+          </label>
+          <label className="field" style={{ flex: 2, minWidth: 200, marginBottom: 0 }}>
             Kunde/Standort
             <select value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
               <option value="">Alle Kunden</option>
@@ -134,13 +149,13 @@ export function Devices() {
       <LoadGuard state={devState}>
         {(allDevices) => {
           const custNames = nameMap(custState.data ?? []);
-          const devices = filterByDue(allDevices, due);
+          const devices = filterByDue(allDevices, due).filter((d) => gesucht(d, custNames));
           return devices.length === 0 ? (
-            <div className="card empty">Keine Geräte mit den gewählten Filtern.</div>
+            <div className="card empty">{suche.trim() ? `Kein Gerät gefunden für „${suche.trim()}“.` : 'Keine Geräte mit den gewählten Filtern.'}</div>
           ) : (
             <>
-              <p className="muted small">{devices.length} Geräte</p>
-              <div className="table-wrap">
+              <p className="muted small">{devices.length === 1 ? '1 Gerät' : `${devices.length} Geräte`}</p>
+              <div className="table-wrap pruef-liste">
                 <table>
                   <thead>
                     <tr>

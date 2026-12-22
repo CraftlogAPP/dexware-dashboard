@@ -9,10 +9,12 @@ import { FormDialog, orNull, s, type FormValues } from '../../components/form';
 import { fmtDateTime, gpsLabel } from '../../lib/format';
 import {
   fetchDamages,
+  fetchInspectionMeta,
   fetchInspections,
   fetchScaffolds,
   fetchSite,
   saveScaffold,
+  type InspMeta,
 } from '../api';
 import { DamageStatusBadge, InspectionBadge, SeverityBadge } from '../badges';
 import { checklistSummary, classLabel, erectedLabel, scaffoldNameMap } from '../labels';
@@ -26,11 +28,17 @@ import {
   type Scaffold,
   type Site,
 } from '../types';
+import { GERUESTDEX_VOR_ORT } from '../vorOrt';
+import { GERUESTDEX_EXPORT } from '../exportLists';
+import { dueOverview } from '../../lib/pruefExport';
+import { gesperrteEinheiten, maengelReihenfolge } from '../../pruefen/ortsStand';
+import { EinheitStatus, Ergebnis, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
   site: Site | null;
   scaffolds: Scaffold[];
   inspections: Inspection[];
+  meta: InspMeta[];
   damages: Damage[];
 }
 
@@ -45,13 +53,15 @@ export function SiteDetail() {
   const [editingSite, setEditingSite] = useState(false);
 
   const state = useAsync<Data>(async () => {
-    const [site, scaffolds, inspections, damages] = await Promise.all([
+    const [site, scaffolds, inspections, meta, damages] = await Promise.all([
       fetchSite(client, id!),
       fetchScaffolds(client, id),
       fetchInspections(client, { siteId: id, limit: 300 }),
+      // jüngste Prüfung je Einheit und Art vollständig (die Liste oben endet bei 300): für „Nächste Prüfung“
+      fetchInspectionMeta(client),
       fetchDamages(client, { siteId: id, limit: 300 }),
     ]);
-    return { site, scaffolds, inspections, damages };
+    return { site, scaffolds, inspections, meta, damages };
   }, [client, id]);
 
   async function onSaveScaffold(v: FormValues) {
@@ -78,12 +88,15 @@ export function SiteDetail() {
 
   return (
     <LoadGuard state={state}>
-      {({ site, scaffolds, inspections, damages }) => {
+      {({ site, scaffolds, inspections, meta, damages }) => {
         if (!site) {
           return <div className="error-box">Baustelle nicht gefunden.</div>;
         }
         const scaffoldNames = scaffoldNameMap(scaffolds);
         const openDamages = damages.filter((d) => d.status === 'open');
+        // dieselbe Rechnung wie Übersicht, Excel-Prüfbuch und „Vor Ort“
+        const stand = dueOverview(GERUESTDEX_EXPORT, { org: org?.org, sites: [site], units: scaffolds, inspections: meta, openDefects: openDamages });
+        const gesperrt = gesperrteEinheiten(GERUESTDEX_VOR_ORT, openDamages);
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
@@ -117,6 +130,7 @@ export function SiteDetail() {
             )}
 
             <div className="kpi-grid">
+              <PruefstandKarte cfg={GERUESTDEX_VOR_ORT} due={stand} ort={site} inaktiv="abgeschlossen" />
               <div className="card">
                 <div className="kpi-label">Auftraggeber / Bauherr</div>
                 <div>{site.operator_name ?? '—'}</div>
@@ -147,7 +161,7 @@ export function SiteDetail() {
             {scaffolds.length === 0 ? (
               <div className="card empty">Noch keine Gerüste erfasst.</div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap pruef-einheiten">
                 <table>
                   <thead>
                     <tr>
@@ -173,11 +187,7 @@ export function SiteDetail() {
                           {erectedLabel(sc.erected_at, sc.erected_by)}
                         </td>
                         <td>
-                          {sc.retired ? (
-                            <span className="badge">abgebaut</span>
-                          ) : (
-                            <span className="badge green">steht</span>
-                          )}
+                          <EinheitStatus weg={sc.retired} wegText="abgebaut" gesperrt={gesperrt.has(sc.id)} betriebText="steht" />
                         </td>
                         <td>
                           {verwaltet && (
@@ -264,19 +274,19 @@ export function SiteDetail() {
                     Alle Mängel →
                   </Link>
                 </div>
-                <div className="table-wrap">
+                <div className="table-wrap pruef-maengel">
                   <table>
                     <thead>
                       <tr>
                         <th>Gemeldet</th>
-                        <th>Mangel</th>
+                        <th className="titel">Mangel</th>
                         <th>Gerüst</th>
                         <th>Einstufung</th>
                         <th className="st">Status</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {damages.map((d) => (
+                      {[...damages].sort(maengelReihenfolge(GERUESTDEX_VOR_ORT.severities)).map((d) => (
                         <tr key={d.id}>
                           <td>{fmtDateTime(d.created_at)}</td>
                           <td className="wrap">{d.title}</td>
@@ -311,7 +321,7 @@ export function SiteDetail() {
                 Für diese Baustelle ist noch keine Prüfung dokumentiert.
               </div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap pruef-liste">
                 <table>
                   <thead>
                     <tr>
@@ -333,7 +343,9 @@ export function SiteDetail() {
                         <td>
                           <InspectionBadge type={i.type} canceled={i.canceled} />
                         </td>
-                        <td className="muted wrap">{checklistSummary(i.checklist)}</td>
+                        <td className="wrap eng">
+                          <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                        </td>
                         <td className="muted mono small">
                           {gpsLabel(i.lat, i.lng, i.gps_accuracy_m)}
                         </td>

@@ -10,9 +10,11 @@ import { fmtDateTime, gpsLabel } from '../../lib/format';
 import {
   fetchDefects,
   fetchGates,
+  fetchInspectionMeta,
   fetchInspections,
   fetchSite,
   saveGate,
+  type InspMeta,
 } from '../api';
 import { DefectStatusBadge, InspectionBadge, SeverityBadge } from '../badges';
 import { checklistSummary, gateNameMap, buildLabel } from '../labels';
@@ -27,11 +29,16 @@ import {
   type Inspection,
   type Site,
 } from '../types';
+import { TOREDEX_EXPORT } from '../exportLists';
+import { dueOverview } from '../../lib/pruefExport';
+import { gesperrteEinheiten, maengelReihenfolge } from '../../pruefen/ortsStand';
+import { Doppelt, EinheitStatus, Ergebnis, NaechstePruefung, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
   site: Site | null;
   gates: Gate[];
   inspections: Inspection[];
+  meta: InspMeta[];
   defects: Defect[];
 }
 
@@ -65,13 +72,15 @@ export function SiteDetail() {
   }
 
   const state = useAsync<Data>(async () => {
-    const [site, gates, inspections, defects] = await Promise.all([
+    const [site, gates, inspections, meta, defects] = await Promise.all([
       fetchSite(client, id!),
       fetchGates(client, id),
       fetchInspections(client, { siteId: id, limit: 300 }),
+      // jüngste Prüfung je Einheit und Art vollständig (die Liste oben endet bei 300): für „Nächste Prüfung“
+      fetchInspectionMeta(client),
       fetchDefects(client, { siteId: id, limit: 300 }),
     ]);
-    return { site, gates, inspections, defects };
+    return { site, gates, inspections, meta, defects };
   }, [client, id]);
 
   async function onSaveGate(v: FormValues) {
@@ -107,12 +116,16 @@ export function SiteDetail() {
 
   return (
     <LoadGuard state={state}>
-      {({ site, gates, inspections, defects }) => {
+      {({ site, gates, inspections, meta, defects }) => {
         if (!site) {
           return <div className="error-box">Objekt nicht gefunden.</div>;
         }
         const gateNames = gateNameMap(gates);
         const openDefects = defects.filter((d) => d.status === 'open');
+        // dieselbe Rechnung wie Übersicht, Excel-Prüfbuch und „Vor Ort“
+        const stand = dueOverview(TOREDEX_EXPORT, { org: org?.org, sites: [site], units: gates, inspections: meta, openDefects });
+        const jeEinheit = new Map(stand.rows.map((r) => [r.id, r]));
+        const gesperrt = gesperrteEinheiten(TOREDEX_VOR_ORT, openDefects);
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
@@ -146,6 +159,7 @@ export function SiteDetail() {
             )}
 
             <div className="kpi-grid">
+              <PruefstandKarte cfg={TOREDEX_VOR_ORT} due={stand} ort={site} />
               <div className="card">
                 <div className="kpi-label">Betreiber / Auftraggeber</div>
                 <div>{site.operator_name ?? '—'}</div>
@@ -176,15 +190,14 @@ export function SiteDetail() {
             {gates.length === 0 ? (
               <div className="card empty">Noch keine Tore erfasst.</div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap pruef-einheiten">
                 <table>
                   <thead>
                     <tr>
                       <th>Tor</th>
-                      <th>Torart</th>
-                      <th>Antrieb</th>
-                      <th>Hersteller</th>
-                      <th>Baujahr / Maße</th>
+                      <th>Torart / Antrieb</th>
+                      <th>Hersteller / Baujahr</th>
+                      <th>Nächste Prüfung</th>
                       <th className="st">Status</th>
                       <th></th>
                     </tr>
@@ -193,25 +206,21 @@ export function SiteDetail() {
                     {gates.map((e) => (
                       <tr key={e.id}>
                         <td>{e.name}</td>
-                        <td className="muted">{e.category}</td>
-                        <td className="muted">{e.drive_type}</td>
-                        <td className="muted">{e.manufacturer ?? '—'}</td>
-                        <td className="muted small">
-                          {buildLabel(e.build_year, e.dimensions)}
+                        <td className="wrap muted eng">
+                          <Doppelt oben={e.category} unten={e.drive_type} />
+                        </td>
+                        <td className="wrap muted eng">
+                          <Doppelt oben={e.manufacturer} unten={buildLabel(e.build_year, e.dimensions)} />
                         </td>
                         <td>
-                          {e.retired ? (
-                            <span className="badge">stillgelegt</span>
-                          ) : (
-                            <span className="badge green">in Betrieb</span>
-                          )}
+                          <NaechstePruefung zeile={jeEinheit.get(e.id)} />
+                        </td>
+                        <td>
+                          <EinheitStatus weg={e.retired} wegText="stillgelegt" gesperrt={gesperrt.has(e.id)} />
                         </td>
                         <td>
                           {verwaltet && (
-                            <button
-                              className="btn ghost small"
-                              onClick={() => setEditingGate(e)}
-                            >
+                            <button className="btn ghost small" onClick={() => setEditingGate(e)}>
                               Bearbeiten
                             </button>
                           )}
@@ -297,19 +306,19 @@ export function SiteDetail() {
                     Alle Mängel →
                   </Link>
                 </div>
-                <div className="table-wrap">
+                <div className="table-wrap pruef-maengel">
                   <table>
                     <thead>
                       <tr>
                         <th>Gemeldet</th>
-                        <th>Mangel</th>
+                        <th className="titel">Mangel</th>
                         <th>Tor</th>
                         <th>Einstufung</th>
                         <th className="st">Status</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {defects.map((d) => (
+                      {[...defects].sort(maengelReihenfolge(TOREDEX_VOR_ORT.severities)).map((d) => (
                         <tr key={d.id}>
                           <td>{fmtDateTime(d.created_at)}</td>
                           <td className="wrap">{d.title}</td>
@@ -342,7 +351,7 @@ export function SiteDetail() {
                 Für dieses Objekt ist noch keine Prüfung dokumentiert.
               </div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap pruef-liste">
                 <table>
                   <thead>
                     <tr>
@@ -368,7 +377,9 @@ export function SiteDetail() {
                         <td>
                           <InspectionBadge type={i.type} canceled={i.canceled} />
                         </td>
-                        <td className="muted wrap">{checklistSummary(i.checklist)}</td>
+                        <td className="wrap eng">
+                          <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                        </td>
                         <td className="muted mono small">
                           {gpsLabel(i.lat, i.lng, i.gps_accuracy_m)}
                         </td>

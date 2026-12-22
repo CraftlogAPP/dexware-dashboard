@@ -20,6 +20,7 @@ import { LEITERDEX_EXPORT } from '../exportLists';
 import { checklistSummary, ladderNameMap, siteNameMap } from '../labels';
 import type { Defect, Inspection, Ladder, Site } from '../types';
 import { NichtsFaellig } from '../../pruefen/Leer';
+import { DringendeMaengel, Ergebnis, PruefKacheln } from '../../pruefen/DashListen';
 
 interface OverviewData {
   sites: Site[];
@@ -57,7 +58,6 @@ export function Overview() {
 
       <LoadGuard state={state}>
         {({ sites, ladders, meta, recentInspections, openDefects }) => {
-          const activeSites = sites.filter((s) => s.active);
           const siteNames = siteNameMap(sites);
           const ladderNames = ladderNameMap(ladders);
           const now = Date.now();
@@ -66,7 +66,6 @@ export function Overview() {
           const insp30 = valid.filter(
             (i) => now - new Date(i.started_at).getTime() <= 30 * dayMs,
           );
-          const redCount = openDefects.filter((d) => d.severity === 'red').length;
 
           // Fälligkeit wie App, „Vor Ort“ und Excel-Prüfbuch: regelmäßige Prüfung, Frist des Betriebs, Kalendertage
           const due = dueOverview(LEITERDEX_EXPORT, { org: orgCtx?.org, sites, units: ladders, inspections: meta, openDefects });
@@ -74,34 +73,21 @@ export function Overview() {
           return (
             <>
               <PruefErsteSchritte cfg={LEITERDEX_VOR_ORT} stock={ladders.length} first={valid.length > 0} />
-              <div className="kpi-grid">
-                <div className="kpi">
-                  <div className="kpi-label">Aktive Standorte</div>
-                  <div className="kpi-value">{activeSites.length}</div>
-                  <div className="kpi-sub">{sites.length} insgesamt</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Prüfungen 30 Tage</div>
-                  <div className="kpi-value">{insp30.length}</div>
-                  <div className="kpi-sub">ohne Stornos</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Offene Mängel</div>
-                  <div className="kpi-value">{openDefects.length}</div>
-                  <div className="kpi-sub">
-                    {redCount > 0
-                      ? `davon ${redCount}× Rot — aussondern!`
-                      : 'keine roten Mängel'}
-                  </div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Prüfung fällig</div>
-                  <div className="kpi-value">{due.due}</div>
-                  <div className="kpi-sub">
+              <PruefKacheln
+                cfg={LEITERDEX_VOR_ORT}
+                due={due}
+                faelligText={
+                  <>
                     {dueKpiPrefix(due)}von {due.total} aktiven Leitern
-                  </div>
-                </div>
-              </div>
+                  </>
+                }
+                offen={openDefects}
+                schwerRat="aussondern"
+                geprueft={insp30.length}
+                tage={30}
+                orte={sites}
+              />
+              <DringendeMaengel cfg={LEITERDEX_VOR_ORT} offen={openDefects} orte={sites} einheiten={ladderNames} />
 
               {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
               {due.list.length > 0 && (
@@ -127,7 +113,7 @@ export function Overview() {
                   Noch keine Prüfungen dokumentiert. Sobald dein Team in der App oder unter „Vor Ort“ prüft, erscheint hier alles live.
                 </div>
               ) : (
-                <div className="table-wrap">
+                <div className="table-wrap pruef-liste">
                   <table>
                     <thead>
                       <tr>
@@ -154,7 +140,9 @@ export function Overview() {
                           <td>
                             <InspectionBadge type={i.type} canceled={i.canceled} />
                           </td>
-                          <td className="muted wrap">{checklistSummary(i.checklist)}</td>
+                          <td className="wrap eng">
+                            <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                          </td>
                           <td className="muted">{i.inspector_name ?? '—'}</td>
                         </tr>
                       ))}

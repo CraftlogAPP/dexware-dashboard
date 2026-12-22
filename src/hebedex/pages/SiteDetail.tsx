@@ -36,6 +36,10 @@ import {
   type Inspection,
   type Site,
 } from '../types';
+import { HEBEDEX_EXPORT } from '../exportLists';
+import { dueOverview } from '../../lib/pruefExport';
+import { maengelReihenfolge } from '../../pruefen/ortsStand';
+import { Ergebnis, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
   site: Site | null;
@@ -142,6 +146,8 @@ export function SiteDetail() {
         const lastByType = lastInspectionByType(meta);
         const land = org?.org.land;
         const openDefects = defects.filter((d) => d.status === 'open');
+        // dieselbe Rechnung wie Übersicht, Excel-Prüfbuch und „Vor Ort“
+        const stand = dueOverview(HEBEDEX_EXPORT, { org: org?.org, sites: [site], units: items, inspections: meta, openDefects });
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
@@ -175,6 +181,7 @@ export function SiteDetail() {
             )}
 
             <div className="kpi-grid">
+              <PruefstandKarte cfg={HEBEDEX_VOR_ORT} due={stand} ort={site} />
               <div className="card">
                 <div className="kpi-label">Betreiber / Auftraggeber</div>
                 <div>{site.operator_name ?? '—'}</div>
@@ -205,7 +212,7 @@ export function SiteDetail() {
             {items.length === 0 ? (
               <div className="card empty">Noch keine Teile erfasst.</div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap pruef-einheiten">
                 <table>
                   <thead>
                     <tr>
@@ -384,19 +391,19 @@ export function SiteDetail() {
                     Alle Mängel →
                   </Link>
                 </div>
-                <div className="table-wrap">
+                <div className="table-wrap pruef-maengel">
                   <table>
                     <thead>
                       <tr>
                         <th>Gemeldet</th>
-                        <th>Mangel</th>
+                        <th className="titel">Mangel</th>
                         <th>Teil</th>
                         <th>Einstufung</th>
                         <th className="st">Status</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {defects.map((d) => (
+                      {[...defects].sort(maengelReihenfolge(HEBEDEX_VOR_ORT.severities)).map((d) => (
                         <tr key={d.id}>
                           <td>{fmtDateTime(d.created_at)}</td>
                           <td className="wrap">{d.title}</td>
@@ -429,7 +436,7 @@ export function SiteDetail() {
                 Für diesen Standort ist noch keine Prüfung dokumentiert.
               </div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap pruef-liste">
                 <table>
                   <thead>
                     <tr>
@@ -455,7 +462,9 @@ export function SiteDetail() {
                         <td>
                           <InspectionBadge type={i.type} canceled={i.canceled} />
                         </td>
-                        <td className="muted wrap">{checklistSummary(i.checklist)}</td>
+                        <td className="wrap eng">
+                          <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                        </td>
                         <td className="muted mono small">
                           {gpsLabel(i.lat, i.lng, i.gps_accuracy_m)}
                         </td>

@@ -9,10 +9,12 @@ import { FormDialog, Modal, orNull, s, type FormValues } from '../../components/
 import { fmtDateTime, gpsLabel } from '../../lib/format';
 import {
   fetchDefects,
+  fetchInspectionMeta,
   fetchInspections,
   fetchLadders,
   fetchSite,
   saveLadder,
+  type InspMeta,
 } from '../api';
 import { DefectStatusBadge, InspectionBadge, SeverityBadge } from '../badges';
 import { checklistSummary, dimensionLabel, ladderNameMap } from '../labels';
@@ -27,11 +29,16 @@ import {
   type Ladder,
   type Site,
 } from '../types';
+import { LEITERDEX_EXPORT } from '../exportLists';
+import { dueOverview } from '../../lib/pruefExport';
+import { gesperrteEinheiten, maengelReihenfolge } from '../../pruefen/ortsStand';
+import { Doppelt, EinheitStatus, Ergebnis, NaechstePruefung, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
   site: Site | null;
   ladders: Ladder[];
   inspections: Inspection[];
+  meta: InspMeta[];
   defects: Defect[];
 }
 
@@ -63,13 +70,15 @@ export function SiteDetail() {
   }
 
   const state = useAsync<Data>(async () => {
-    const [site, ladders, inspections, defects] = await Promise.all([
+    const [site, ladders, inspections, meta, defects] = await Promise.all([
       fetchSite(client, id!),
       fetchLadders(client, id),
       fetchInspections(client, { siteId: id, limit: 300 }),
+      // jüngste Prüfung je Einheit und Art vollständig (die Liste oben endet bei 300): für „Nächste Prüfung“
+      fetchInspectionMeta(client),
       fetchDefects(client, { siteId: id, limit: 300 }),
     ]);
-    return { site, ladders, inspections, defects };
+    return { site, ladders, inspections, meta, defects };
   }, [client, id]);
 
   async function onSaveLadder(v: FormValues) {
@@ -105,12 +114,16 @@ export function SiteDetail() {
 
   return (
     <LoadGuard state={state}>
-      {({ site, ladders, inspections, defects }) => {
+      {({ site, ladders, inspections, meta, defects }) => {
         if (!site) {
           return <div className="error-box">Standort nicht gefunden.</div>;
         }
         const ladderNames = ladderNameMap(ladders);
         const openDefects = defects.filter((d) => d.status === 'open');
+        // dieselbe Rechnung wie Übersicht, Excel-Prüfbuch und „Vor Ort“
+        const stand = dueOverview(LEITERDEX_EXPORT, { org: org?.org, sites: [site], units: ladders, inspections: meta, openDefects });
+        const jeEinheit = new Map(stand.rows.map((r) => [r.id, r]));
+        const gesperrt = gesperrteEinheiten(LEITERDEX_VOR_ORT, openDefects);
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
@@ -144,6 +157,7 @@ export function SiteDetail() {
             )}
 
             <div className="kpi-grid">
+              <PruefstandKarte cfg={LEITERDEX_VOR_ORT} due={stand} ort={site} />
               <div className="card">
                 <div className="kpi-label">Betreiber / Auftraggeber</div>
                 <div>{site.operator_name ?? '—'}</div>
@@ -174,15 +188,14 @@ export function SiteDetail() {
             {ladders.length === 0 ? (
               <div className="card empty">Noch keine Leitern erfasst.</div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap pruef-einheiten">
                 <table>
                   <thead>
                     <tr>
                       <th>Leiter / Tritt</th>
-                      <th>Bauart</th>
-                      <th>Material</th>
-                      <th>Hersteller</th>
-                      <th>Maße</th>
+                      <th>Bauart / Material</th>
+                      <th>Hersteller / Maße</th>
+                      <th>Nächste Prüfung</th>
                       <th className="st">Status</th>
                       <th></th>
                     </tr>
@@ -191,25 +204,21 @@ export function SiteDetail() {
                     {ladders.map((l) => (
                       <tr key={l.id}>
                         <td>{l.name}</td>
-                        <td className="muted">{l.category}</td>
-                        <td className="muted">{l.material}</td>
-                        <td className="muted">{l.manufacturer ?? '—'}</td>
-                        <td className="muted small">
-                          {dimensionLabel(l.length_m, l.rung_count)}
+                        <td className="wrap muted eng">
+                          <Doppelt oben={l.category} unten={l.material} />
+                        </td>
+                        <td className="wrap muted eng">
+                          <Doppelt oben={l.manufacturer} unten={dimensionLabel(l.length_m, l.rung_count)} />
                         </td>
                         <td>
-                          {l.retired ? (
-                            <span className="badge">ausgesondert</span>
-                          ) : (
-                            <span className="badge green">in Betrieb</span>
-                          )}
+                          <NaechstePruefung zeile={jeEinheit.get(l.id)} />
+                        </td>
+                        <td>
+                          <EinheitStatus weg={l.retired} wegText="ausgesondert" gesperrt={gesperrt.has(l.id)} />
                         </td>
                         <td>
                           {verwaltet && (
-                            <button
-                              className="btn ghost small"
-                              onClick={() => setEditingLadder(l)}
-                            >
+                            <button className="btn ghost small" onClick={() => setEditingLadder(l)}>
                               Bearbeiten
                             </button>
                           )}
@@ -295,19 +304,19 @@ export function SiteDetail() {
                     Alle Mängel →
                   </Link>
                 </div>
-                <div className="table-wrap">
+                <div className="table-wrap pruef-maengel">
                   <table>
                     <thead>
                       <tr>
                         <th>Gemeldet</th>
-                        <th>Mangel</th>
+                        <th className="titel">Mangel</th>
                         <th>Leiter</th>
                         <th>Gefährdung</th>
                         <th className="st">Status</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {defects.map((d) => (
+                      {[...defects].sort(maengelReihenfolge(LEITERDEX_VOR_ORT.severities)).map((d) => (
                         <tr key={d.id}>
                           <td>{fmtDateTime(d.created_at)}</td>
                           <td className="wrap">{d.title}</td>
@@ -340,7 +349,7 @@ export function SiteDetail() {
                 Für diesen Standort ist noch keine Prüfung dokumentiert.
               </div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap pruef-liste">
                 <table>
                   <thead>
                     <tr>
@@ -364,7 +373,9 @@ export function SiteDetail() {
                         <td>
                           <InspectionBadge type={i.type} canceled={i.canceled} />
                         </td>
-                        <td className="muted wrap">{checklistSummary(i.checklist)}</td>
+                        <td className="wrap eng">
+                          <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                        </td>
                         <td className="muted mono small">
                           {gpsLabel(i.lat, i.lng, i.gps_accuracy_m)}
                         </td>

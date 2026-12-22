@@ -15,6 +15,7 @@ import {
 import { DueBadge, ResultBadge } from '../badges';
 import { dueStatus, lastInspectionByDevice, nameMap } from '../labels';
 import type { Customer, Device } from '../types';
+import { Kachel } from '../../pruefen/DashListen';
 
 interface OverviewData {
   devices: Device[];
@@ -75,32 +76,23 @@ export function Overview() {
           return (
             <>
               <ErsteSchritte adapter={START} stock={devices.length} first={meta.length > 0} />
-              <div className="kpi-grid">
-                <div className="kpi">
-                  <div className="kpi-label">Geräte</div>
-                  <div className="kpi-value">{devices.length}</div>
-                  <div className="kpi-sub">{customers.length} Kunden/Standorte</div>
+              {/* leerer Betrieb: keine Reihe aus Nullen — dort führen die „Ersten Schritte“ weiter */}
+              {(devices.length > 0 || customers.length > 0 || meta.length > 0) && (
+                <div className="kpi-grid">
+                  <Kachel zu="geraete?faellig=overdue" name="Überfällig" wert={overdue.length} ton={overdue.length > 0 ? 'rot' : undefined}>
+                    Prüffrist überschritten
+                  </Kachel>
+                  <Kachel zu="geraete?faellig=soon" name="Bald fällig" wert={soon.length} ton={soon.length > 0 ? 'gelb' : undefined}>
+                    innerhalb 1 Monat
+                  </Kachel>
+                  <Kachel zu="pruefungen" name="Prüfungen 30 Tage" wert={insp30.length}>
+                    {failed30.length > 0 ? `davon ${failed30.length} nicht bestanden` : insp30.length > 0 ? 'alle bestanden' : 'noch keine'}
+                  </Kachel>
+                  <Kachel zu="geraete" name="Geräte" wert={devices.length}>
+                    {customers.length} Kunden/Standorte
+                  </Kachel>
                 </div>
-                <div className="kpi">
-                  <div className="kpi-label">Überfällig</div>
-                  <div className="kpi-value">{overdue.length}</div>
-                  <div className="kpi-sub">Prüffrist überschritten</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Bald fällig</div>
-                  <div className="kpi-value">{soon.length}</div>
-                  <div className="kpi-sub">innerhalb 1 Monat</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Prüfungen 30 Tage</div>
-                  <div className="kpi-value">{insp30.length}</div>
-                  <div className="kpi-sub">
-                    {failed30.length > 0
-                      ? `davon ${failed30.length} nicht bestanden`
-                      : 'alle bestanden'}
-                  </div>
-                </div>
-              </div>
+              )}
 
               {dueDevices.length > 0 && (
                 <>
@@ -110,7 +102,7 @@ export function Overview() {
                       Alle Geräte →
                     </Link>
                   </div>
-                  <div className="table-wrap">
+                  <div className="table-wrap pruef-liste">
                     <table>
                       <thead>
                         <tr>
@@ -160,7 +152,7 @@ export function Overview() {
                   erscheint hier alles live.
                 </div>
               ) : (
-                <div className="table-wrap">
+                <div className="table-wrap pruef-liste">
                   <table>
                     <thead>
                       <tr>

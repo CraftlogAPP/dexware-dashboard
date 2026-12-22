@@ -25,6 +25,7 @@ import {
   type Site,
 } from '../types';
 import { NichtsFaellig } from '../../pruefen/Leer';
+import { DringendeMaengel, Ergebnis, PruefKacheln } from '../../pruefen/DashListen';
 
 interface OverviewData {
   sites: Site[];
@@ -75,7 +76,6 @@ export function Overview() {
           const insp30 = valid.filter(
             (i) => now - new Date(i.started_at).getTime() <= 30 * dayMs,
           );
-          const redCount = openDamages.filter((d) => d.severity === 'red').length;
 
           // Fälligkeit wie App, „Vor Ort“ und Excel-Prüfbuch: Prüfung durch die befähigte Person alle 30 Tage, „bald fällig“ ab 14 Tagen, Kalendertage
           const due = dueOverview(GERUESTDEX_EXPORT, { org: orgCtx?.org, sites, units: scaffolds, inspections: meta, openDefects: openDamages });
@@ -83,35 +83,21 @@ export function Overview() {
           return (
             <>
               <PruefErsteSchritte cfg={GERUESTDEX_VOR_ORT} stock={sites.length} first={valid.length > 0} />
-              <div className="kpi-grid">
-                <div className="kpi">
-                  <div className="kpi-label">Aktive Baustellen</div>
-                  <div className="kpi-value">{activeSites.length}</div>
-                  <div className="kpi-sub">{sites.length} insgesamt</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Prüfungen 30 Tage</div>
-                  <div className="kpi-value">{insp30.length}</div>
-                  <div className="kpi-sub">ohne Stornos</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Offene Mängel</div>
-                  <div className="kpi-value">{openDamages.length}</div>
-                  <div className="kpi-sub">
-                    {redCount > 0
-                      ? `davon ${redCount}× Rot — Gerüst sperren!`
-                      : 'keine roten Mängel'}
-                  </div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Prüfung fällig</div>
-                  <div className="kpi-value">{due.due}</div>
-                  <div className="kpi-sub">
-                    {dueKpiPrefix(due)}von {due.total} aktiven Baustellen ·{' '}
-                    {activeScaffolds.length} Gerüste
-                  </div>
-                </div>
-              </div>
+              <PruefKacheln
+                cfg={GERUESTDEX_VOR_ORT}
+                due={due}
+                faelligText={
+                  <>
+                    {dueKpiPrefix(due)}von {due.total} aktiven Baustellen · {activeScaffolds.length} Gerüste
+                  </>
+                }
+                offen={openDamages}
+                schwerRat="Gerüst sperren"
+                geprueft={insp30.length}
+                tage={30}
+                orte={sites}
+              />
+              <DringendeMaengel cfg={GERUESTDEX_VOR_ORT} offen={openDamages} orte={sites} einheiten={new Map(scaffolds.map((s) => [s.id, s.name]))} />
 
               {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
               {due.list.length > 0 && (
@@ -137,7 +123,7 @@ export function Overview() {
                   Noch keine Prüfungen dokumentiert. Sobald dein Team in der App oder unter „Vor Ort“ prüft, erscheint hier alles live.
                 </div>
               ) : (
-                <div className="table-wrap">
+                <div className="table-wrap pruef-liste">
                   <table>
                     <thead>
                       <tr>
@@ -160,7 +146,9 @@ export function Overview() {
                           <td>
                             <InspectionBadge type={i.type} canceled={i.canceled} />
                           </td>
-                          <td className="muted wrap">{checklistSummary(i.checklist)}</td>
+                          <td className="wrap eng">
+                            <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                          </td>
                           <td className="muted">{i.inspector_name ?? '—'}</td>
                         </tr>
                       ))}

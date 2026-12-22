@@ -23,6 +23,8 @@ import {
 import { sperreBeimMelden } from '../../pruefen/bueroMangel';
 import { REGALDEX_VOR_ORT } from '../vorOrt';
 import { meldenVorwahl } from '../../pruefen/bueroPruefung';
+import { maengelReihenfolge } from '../../pruefen/ortsStand';
+import '../../pruefen/dashListen.css';
 
 export function Damages() {
   const { client, session } = useAppAuth();
@@ -142,21 +144,21 @@ export function Damages() {
           ) : (
             <>
               <p className="muted small">{damages.length} Schäden</p>
-              <div className="table-wrap">
+              <div className="table-wrap pruef-maengel">
                 <table>
                   <thead>
                     <tr>
                       <th>Gemeldet</th>
                       <th>Lager</th>
-                      <th>Schaden</th>
+                      <th className="titel">Schaden</th>
                       <th>Ort / Regalzeile</th>
-                      <th>Gefährdung</th>
-                      <th className="st">Status</th>
+                      <th className={status === 'open' ? 'st' : undefined}>Gefährdung</th>
+                      {status !== 'open' && <th className="st">Status</th>}
                       <th></th>
                     </tr>
                   </thead>
                   <tbody>
-                    {damages.map((d) => (
+                    {[...damages].sort(maengelReihenfolge(REGALDEX_VOR_ORT.severities)).map((d) => (
                       <tr key={d.id}>
                         <td>
                           {fmtDateTime(d.created_at)}
@@ -188,16 +190,19 @@ export function Damages() {
                         <td>
                           <SeverityBadge severity={d.severity} />
                         </td>
-                        <td>
-                          <DamageStatusBadge status={d.status} />
-                          {d.status === 'resolved' && (
-                            <div className="muted small">
-                              {fmtDateTime(d.resolved_at)}
-                              {d.resolver_name ? ` · ${d.resolver_name}` : ''}
-                              {d.resolution_note ? ` — ${d.resolution_note}` : ''}
-                            </div>
-                          )}
-                        </td>
+                        {/* „Nur offene“: die Spalte stünde in jeder Zeile gleich da */}
+                        {status !== 'open' && (
+                          <td>
+                            <DamageStatusBadge status={d.status} />
+                            {d.status === 'resolved' && (
+                              <div className="muted small">
+                                {fmtDateTime(d.resolved_at)}
+                                {d.resolver_name ? ` · ${d.resolver_name}` : ''}
+                                {d.resolution_note ? ` — ${d.resolution_note}` : ''}
+                              </div>
+                            )}
+                          </td>
+                        )}
                         <td>
                           {d.status === 'open' && (
                             <button

@@ -23,6 +23,8 @@ import {
 import { sperreBeimMelden } from '../../pruefen/bueroMangel';
 import { HEBEDEX_VOR_ORT } from '../vorOrt';
 import { meldenVorwahl } from '../../pruefen/bueroPruefung';
+import { maengelReihenfolge } from '../../pruefen/ortsStand';
+import '../../pruefen/dashListen.css';
 
 export function Defects() {
   const { client, session } = useAppAuth();
@@ -146,21 +148,21 @@ export function Defects() {
           ) : (
             <>
               <p className="muted small">{defects.length} Mängel</p>
-              <div className="table-wrap">
+              <div className="table-wrap pruef-maengel">
                 <table>
                   <thead>
                     <tr>
                       <th>Gemeldet</th>
                       <th>Standort</th>
-                      <th>Mangel</th>
+                      <th className="titel">Mangel</th>
                       <th>Teil</th>
-                      <th>Einstufung</th>
-                      <th className="st">Status</th>
+                      <th className={status === 'open' ? 'st' : undefined}>Einstufung</th>
+                      {status !== 'open' && <th className="st">Status</th>}
                       <th></th>
                     </tr>
                   </thead>
                   <tbody>
-                    {defects.map((d) => (
+                    {[...defects].sort(maengelReihenfolge(HEBEDEX_VOR_ORT.severities)).map((d) => (
                       <tr key={d.id}>
                         <td>
                           {fmtDateTime(d.created_at)}
@@ -190,16 +192,19 @@ export function Defects() {
                         <td>
                           <SeverityBadge severity={d.severity} />
                         </td>
-                        <td>
-                          <DefectStatusBadge status={d.status} />
-                          {d.status === 'resolved' && (
-                            <div className="muted small">
-                              {fmtDateTime(d.resolved_at)}
-                              {d.resolver_name ? ` · ${d.resolver_name}` : ''}
-                              {d.resolution_note ? ` — ${d.resolution_note}` : ''}
-                            </div>
-                          )}
-                        </td>
+                        {/* „Nur offene“: die Spalte stünde in jeder Zeile gleich da */}
+                        {status !== 'open' && (
+                          <td>
+                            <DefectStatusBadge status={d.status} />
+                            {d.status === 'resolved' && (
+                              <div className="muted small">
+                                {fmtDateTime(d.resolved_at)}
+                                {d.resolver_name ? ` · ${d.resolver_name}` : ''}
+                                {d.resolution_note ? ` — ${d.resolution_note}` : ''}
+                              </div>
+                            )}
+                          </td>
+                        )}
                         <td>
                           {d.status === 'open' && (
                             <button

@@ -27,6 +27,7 @@ import {
 } from '../types';
 import { mangelNachfrage, meldenPfad, pruefeZeitpunkt } from '../../pruefen/bueroPruefung';
 import { SPIELDEX_VOR_ORT } from '../vorOrt';
+import { Ergebnis } from '../../pruefen/DashListen';
 
 const CHECK_OPTIONS: { value: CheckResult; label: string }[] = [
   { value: 'ok', label: 'In Ordnung' },
@@ -218,7 +219,7 @@ export function Inspections() {
                 {/* Liste lädt höchstens die neuesten 500 (fetch…-Standardlimit) — dann Hinweis statt still gekürzt. */}
                 {inspections.length >= 500 ? ' — nur die neuesten 500 angezeigt, bitte den Zeitraum eingrenzen' : ''}
               </p>
-              <div className="table-wrap">
+              <div className="table-wrap pruef-liste">
                 <table>
                   <thead>
                     <tr>
@@ -240,7 +241,9 @@ export function Inspections() {
                         <td>
                           <InspectionBadge type={i.type} canceled={i.canceled} />
                         </td>
-                        <td className="muted wrap">{checklistSummary(i.checklist)}</td>
+                        <td className="wrap eng">
+                          <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                        </td>
                         <td className="muted">{i.inspector_name ?? '—'}</td>
                         <td>
                           {!i.canceled && (

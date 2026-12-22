@@ -5,9 +5,8 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { ExcelButton } from '../../components/ExcelButton';
 import { useOrg } from '../../components/OrgContext';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
-import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
+import { LoadGuard, useAsync } from '../../components/ui';
 import { Modal } from '../../components/form';
-import { fmtDateTime } from '../../lib/format';
 import { PruefCtx } from '../../pruefen/context';
 import { siteGate, siteGateText, zeigeGrenzFehler } from '../../pruefen/pro';
 import { REGALDEX_VOR_ORT } from '../vorOrt';
@@ -19,14 +18,17 @@ import {
   fetchWarehouses,
   type InspMeta,
 } from '../api';
-import { savePruefbuch } from '../exportLists';
+import { REGALDEX_EXPORT, savePruefbuch } from '../exportLists';
 import { lastInspectionByWarehouse } from '../labels';
 import { WarehouseDialog } from '../dialogs';
 import type { Damage, Warehouse } from '../types';
 import { OrteLeer } from '../../pruefen/Leer';
+import { OrtsTabelle } from '../../pruefen/DashListen';
+import { dueOverview } from '../../lib/pruefExport';
 
 interface Data {
   warehouses: Warehouse[];
+  meta: InspMeta[];
   lastByWh: Map<string, InspMeta>;
   openDamages: Damage[];
 }
@@ -57,7 +59,7 @@ export function Warehouses() {
       fetchInspectionMeta(client),
       fetchDamages(client, { status: 'open' }),
     ]);
-    return { warehouses, lastByWh: lastInspectionByWarehouse(meta), openDamages };
+    return { warehouses, meta, lastByWh: lastInspectionByWarehouse(meta), openDamages };
   }, [client]);
 
   const { data: org } = useOrg();
@@ -109,62 +111,19 @@ export function Warehouses() {
       </p>
 
       <LoadGuard state={state}>
-        {({ warehouses, lastByWh, openDamages }) =>
+        {({ warehouses, meta, lastByWh, openDamages }) =>
           warehouses.length === 0 ? (
             <OrteLeer plural="Lager" ersten="das erste" knopf="＋ Lager anlegen" importKnopf="Lager importieren" appName="RegalDex" verwaltet={verwaltet} kannImport={canImport} />
           ) : (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Lager</th>
-                    <th>Adresse</th>
-                    <th>Betreiber</th>
-                    <th>Letzte Inspektion</th>
-                    <th>Offene Schäden</th>
-                    <th className="st">Status</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {warehouses.map((w) => {
-                    const last = lastByWh.get(w.id);
-                    const open = openDamages.filter((d) => d.warehouse_id === w.id);
-                    const red = open.some((d) => d.severity === 'red');
-                    return (
-                      <tr key={w.id}>
-                        <td>
-                          <Link to={w.id}>{w.name}</Link>
-                        </td>
-                        <td className="wrap muted eng">{w.address}</td>
-                        <td className="wrap muted eng">{w.operator_name ?? '—'}</td>
-                        <td>{last ? fmtDateTime(last.started_at) : '—'}</td>
-                        <td>
-                          {open.length === 0 ? (
-                            <span className="muted">—</span>
-                          ) : (
-                            <span className={`badge ${red ? 'red' : 'amber'}`}>
-                              {open.length}
-                              {red ? ' · Rot!' : ''}
-                            </span>
-                          )}
-                        </td>
-                        <td>
-                          <StatusBadge active={w.active} inaktiv="stillgelegt" />
-                        </td>
-                        <td>
-                          {verwaltet && (
-                            <button className="btn ghost small" onClick={() => setEditing(w)}>
-                              Bearbeiten
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <OrtsTabelle
+              cfg={REGALDEX_VOR_ORT}
+              due={dueOverview(REGALDEX_EXPORT, { org: org?.org, sites: warehouses, units: [], inspections: meta, openDefects: openDamages })}
+              orte={warehouses}
+              offen={openDamages}
+              letzte={(id) => lastByWh.get(id)?.started_at}
+              inaktiv="stillgelegt"
+              bearbeiten={verwaltet ? setEditing : undefined}
+            />
           )
         }
       </LoadGuard>

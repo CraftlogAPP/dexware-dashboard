@@ -20,6 +20,7 @@ import { HEBEDEX_EXPORT } from '../exportLists';
 import { checklistSummary, itemNameMap, siteNameMap } from '../labels';
 import type { Defect, LiftingItem, Inspection, Site } from '../types';
 import { NichtsFaellig } from '../../pruefen/Leer';
+import { DringendeMaengel, Ergebnis, PruefKacheln } from '../../pruefen/DashListen';
 
 interface OverviewData {
   sites: Site[];
@@ -58,7 +59,6 @@ export function Overview() {
 
       <LoadGuard state={state}>
         {({ sites, items, meta, recentInspections, openDefects }) => {
-          const activeSites = sites.filter((s) => s.active);
           const siteNames = siteNameMap(sites);
           const itemNames = itemNameMap(items);
           const now = Date.now();
@@ -67,7 +67,6 @@ export function Overview() {
           const insp30 = valid.filter(
             (i) => now - new Date(i.started_at).getTime() <= 30 * dayMs,
           );
-          const redCount = openDefects.filter((d) => d.severity === 'red').length;
 
           // Fristen wie in der App (expertDue/crackDue): DE 12 Monate, AT Kalenderjahr/15 Monate; Ketten + Rissprüfung 3 J.
           // Dieselbe Rechnung wie Excel-Prüfbuch und „Vor Ort“ (lib/pruefExport.ts → dueOverview).
@@ -77,43 +76,22 @@ export function Overview() {
           return (
             <>
               <PruefErsteSchritte cfg={HEBEDEX_VOR_ORT} stock={items.length} first={valid.length > 0} />
-              <div className="kpi-grid">
-                <div className="kpi">
-                  <div className="kpi-label">Aktive Standorte</div>
-                  <div className="kpi-value">{activeSites.length}</div>
-                  <div className="kpi-sub">{sites.length} insgesamt</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Prüfungen 30 Tage</div>
-                  <div className="kpi-value">{insp30.length}</div>
-                  <div className="kpi-sub">ohne Stornos</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Offene Mängel</div>
-                  <div className="kpi-value">{openDefects.length}</div>
-                  <div className="kpi-sub">
-                    {redCount > 0
-                      ? `davon ${redCount}× Rot — Benutzung entziehen!`
-                      : 'keine roten Mängel'}
-                  </div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Prüfung fällig</div>
-                  <div className="kpi-value">{due.due}</div>
-                  <div className="kpi-sub">
+              <PruefKacheln
+                cfg={HEBEDEX_VOR_ORT}
+                due={due}
+                faelligText={
+                  <>
                     {dueKpiPrefix(due)}von {due.total} aktiven Teilen
-                  </div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Gesperrt</div>
-                  <div className="kpi-value">{due.blocked}</div>
-                  <div className="kpi-sub">
-                    {due.blocked > 0
-                      ? 'nicht benutzen — instand setzen oder aussondern'
-                      : 'kein Teil gesperrt'}
-                  </div>
-                </div>
-              </div>
+                  </>
+                }
+                offen={openDefects}
+                schwerRat="Benutzung entziehen"
+                geprueft={insp30.length}
+                tage={30}
+                orte={sites}
+                extra={{ name: 'Gesperrt', wert: due.blocked, text: due.blocked > 0 ? 'nicht benutzen — instand setzen oder aussondern' : 'kein Teil gesperrt' }}
+              />
+              <DringendeMaengel cfg={HEBEDEX_VOR_ORT} offen={openDefects} orte={sites} einheiten={itemNames} />
 
               {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
               {due.list.length > 0 && (
@@ -139,7 +117,7 @@ export function Overview() {
                   Noch keine Prüfungen dokumentiert. Sobald dein Team in der App oder unter „Vor Ort“ prüft, erscheint hier alles live.
                 </div>
               ) : (
-                <div className="table-wrap">
+                <div className="table-wrap pruef-liste">
                   <table>
                     <thead>
                       <tr>
@@ -166,7 +144,9 @@ export function Overview() {
                           <td>
                             <InspectionBadge type={i.type} canceled={i.canceled} />
                           </td>
-                          <td className="muted wrap">{checklistSummary(i.checklist)}</td>
+                          <td className="wrap eng">
+                            <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                          </td>
                           <td className="muted">{i.inspector_name ?? '—'}</td>
                         </tr>
                       ))}

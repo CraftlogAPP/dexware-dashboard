@@ -5,9 +5,8 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { ExcelButton } from '../../components/ExcelButton';
 import { useOrg } from '../../components/OrgContext';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
-import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
+import { LoadGuard, useAsync } from '../../components/ui';
 import { Modal } from '../../components/form';
-import { fmtDateTime } from '../../lib/format';
 import { PruefCtx } from '../../pruefen/context';
 import { siteGate, siteGateText, zeigeGrenzFehler } from '../../pruefen/pro';
 import { GERUESTDEX_VOR_ORT } from '../vorOrt';
@@ -19,15 +18,18 @@ import {
   fetchSites,
   type InspMeta,
 } from '../api';
-import { savePruefbuch } from '../exportLists';
+import { GERUESTDEX_EXPORT, savePruefbuch } from '../exportLists';
 import { lastInspectionBySite } from '../labels';
 import { SiteDialog } from '../dialogs';
 import type { Damage, Scaffold, Site } from '../types';
 import { OrteLeer } from '../../pruefen/Leer';
+import { OrtsTabelle } from '../../pruefen/DashListen';
+import { dueOverview } from '../../lib/pruefExport';
 
 interface Data {
   sites: Site[];
   scaffolds: Scaffold[];
+  meta: InspMeta[];
   lastBySite: Map<string, InspMeta>;
   openDamages: Damage[];
 }
@@ -59,7 +61,7 @@ export function Sites() {
       fetchInspectionMeta(client),
       fetchDamages(client, { status: 'open' }),
     ]);
-    return { sites, scaffolds, lastBySite: lastInspectionBySite(meta), openDamages };
+    return { sites, scaffolds, meta, lastBySite: lastInspectionBySite(meta), openDamages };
   }, [client]);
 
   const { data: org } = useOrg();
@@ -111,70 +113,21 @@ export function Sites() {
       </p>
 
       <LoadGuard state={state}>
-        {({ sites, scaffolds, lastBySite, openDamages }) =>
+        {({ sites, scaffolds, meta, lastBySite, openDamages }) =>
           sites.length === 0 ? (
             <OrteLeer plural="Baustellen" ersten="die erste" knopf="＋ Baustelle anlegen" importKnopf="Baustellen importieren" appName="GerüstDex" verwaltet={verwaltet} kannImport={canImport} />
           ) : (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Baustelle</th>
-                    <th>Adresse</th>
-                    <th>Auftraggeber</th>
-                    <th>Gerüste</th>
-                    <th>Letzte Prüfung</th>
-                    <th>Offene Mängel</th>
-                    <th className="st">Status</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sites.map((s) => {
-                    const last = lastBySite.get(s.id);
-                    const open = openDamages.filter((d) => d.site_id === s.id);
-                    const red = open.some((d) => d.severity === 'red');
-                    const scaffoldCount = scaffolds.filter(
-                      (sc) => sc.site_id === s.id && !sc.retired,
-                    ).length;
-                    return (
-                      <tr key={s.id}>
-                        <td>
-                          <Link to={s.id}>{s.name}</Link>
-                        </td>
-                        <td className="wrap muted eng">{s.address}</td>
-                        <td className="wrap muted eng">{s.operator_name ?? '—'}</td>
-                        <td>{scaffoldCount}</td>
-                        <td>{last ? fmtDateTime(last.started_at) : '—'}</td>
-                        <td>
-                          {open.length === 0 ? (
-                            <span className="muted">—</span>
-                          ) : (
-                            <span className={`badge ${red ? 'red' : 'amber'}`}>
-                              {open.length}
-                              {red ? ' · Rot!' : ''}
-                            </span>
-                          )}
-                        </td>
-                        <td>
-                          <StatusBadge active={s.active} inaktiv="abgeschlossen" />
-                        </td>
-                        <td>
-                          {verwaltet && (
-                            <button
-                              className="btn ghost small"
-                              onClick={() => setEditing(s)}
-                            >
-                              Bearbeiten
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <OrtsTabelle
+              cfg={GERUESTDEX_VOR_ORT}
+              due={dueOverview(GERUESTDEX_EXPORT, { org: org?.org, sites, units: scaffolds, inspections: meta, openDefects: openDamages })}
+              orte={sites}
+              offen={openDamages}
+              letzte={(id) => lastBySite.get(id)?.started_at}
+              bestand={{ kopf: 'Gerüste', anzahl: (id) => scaffolds.filter((e) => e.site_id === id && !e.retired).length }}
+              betreiber="Auftraggeber"
+              inaktiv="abgeschlossen"
+              bearbeiten={verwaltet ? setEditing : undefined}
+            />
           )
         }
       </LoadGuard>

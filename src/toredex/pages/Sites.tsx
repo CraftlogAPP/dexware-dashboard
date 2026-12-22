@@ -5,8 +5,7 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { ExcelButton } from '../../components/ExcelButton';
 import { useOrg } from '../../components/OrgContext';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
-import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
-import { fmtDateTime } from '../../lib/format';
+import { LoadGuard, useAsync } from '../../components/ui';
 import { PruefCtx } from '../../pruefen/context';
 import {
   fetchDefects,
@@ -16,15 +15,19 @@ import {
   fetchSites,
   type InspMeta,
 } from '../api';
-import { savePruefbuch } from '../exportLists';
+import { TOREDEX_EXPORT, savePruefbuch } from '../exportLists';
 import { lastInspectionBySite } from '../labels';
 import { SiteDialog } from '../dialogs';
 import type { Defect, Gate, Site } from '../types';
 import { OrteLeer } from '../../pruefen/Leer';
+import { TOREDEX_VOR_ORT } from '../vorOrt';
+import { OrtsTabelle } from '../../pruefen/DashListen';
+import { dueOverview } from '../../lib/pruefExport';
 
 interface Data {
   sites: Site[];
   gates: Gate[];
+  meta: InspMeta[];
   lastBySite: Map<string, InspMeta>;
   openDefects: Defect[];
 }
@@ -40,7 +43,7 @@ export function Sites() {
       fetchInspectionMeta(client),
       fetchDefects(client, { status: 'open' }),
     ]);
-    return { sites, gates, lastBySite: lastInspectionBySite(meta), openDefects };
+    return { sites, gates, meta, lastBySite: lastInspectionBySite(meta), openDefects };
   }, [client]);
 
   const { data: org } = useOrg();
@@ -91,70 +94,20 @@ export function Sites() {
       </p>
 
       <LoadGuard state={state}>
-        {({ sites, gates, lastBySite, openDefects }) =>
+        {({ sites, gates, meta, lastBySite, openDefects }) =>
           sites.length === 0 ? (
             <OrteLeer plural="Objekte" ersten="das erste" knopf="＋ Objekt anlegen" importKnopf="Tore importieren" appName="ToreDex" verwaltet={verwaltet} kannImport={canImport} />
           ) : (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Objekt</th>
-                    <th>Adresse</th>
-                    <th>Betreiber</th>
-                    <th>Tore</th>
-                    <th>Letzte Prüfung</th>
-                    <th>Offene Mängel</th>
-                    <th className="st">Status</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sites.map((s) => {
-                    const last = lastBySite.get(s.id);
-                    const open = openDefects.filter((d) => d.site_id === s.id);
-                    const red = open.some((d) => d.severity === 'red');
-                    const gateCount = gates.filter(
-                      (e) => e.site_id === s.id && !e.retired,
-                    ).length;
-                    return (
-                      <tr key={s.id}>
-                        <td>
-                          <Link to={s.id}>{s.name}</Link>
-                        </td>
-                        <td className="wrap muted eng">{s.address}</td>
-                        <td className="wrap muted eng">{s.operator_name ?? '—'}</td>
-                        <td>{gateCount}</td>
-                        <td>{last ? fmtDateTime(last.started_at) : '—'}</td>
-                        <td>
-                          {open.length === 0 ? (
-                            <span className="muted">—</span>
-                          ) : (
-                            <span className={`badge ${red ? 'red' : 'amber'}`}>
-                              {open.length}
-                              {red ? ' · Rot!' : ''}
-                            </span>
-                          )}
-                        </td>
-                        <td>
-                          <StatusBadge active={s.active} inaktiv="stillgelegt" />
-                        </td>
-                        <td>
-                          {verwaltet && (
-                            <button
-                              className="btn ghost small"
-                              onClick={() => setEditing(s)}
-                            >
-                              Bearbeiten
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <OrtsTabelle
+              cfg={TOREDEX_VOR_ORT}
+              due={dueOverview(TOREDEX_EXPORT, { org: org?.org, sites, units: gates, inspections: meta, openDefects })}
+              orte={sites}
+              offen={openDefects}
+              letzte={(id) => lastBySite.get(id)?.started_at}
+              bestand={{ kopf: 'Tore', anzahl: (id) => gates.filter((e) => e.site_id === id && !e.retired).length }}
+              inaktiv="stillgelegt"
+              bearbeiten={verwaltet ? setEditing : undefined}
+            />
           )
         }
       </LoadGuard>

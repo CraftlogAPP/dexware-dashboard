@@ -12,6 +12,7 @@ import { InspectionDialog } from '../dialogs';
 import { ResultBadge } from '../badges';
 import { nameMap } from '../labels';
 import { type Inspection, type InspectionResult } from '../types';
+import '../../pruefen/dashListen.css';
 
 export function Inspections() {
   const { client } = useAppAuth();
@@ -151,7 +152,7 @@ export function Inspections() {
                 {/* Liste lädt höchstens die neuesten 500 (fetch…-Standardlimit) — dann Hinweis statt still gekürzt. */}
                 {inspections.length >= 500 ? ' — nur die neuesten 500 angezeigt, bitte den Zeitraum eingrenzen' : ''}
               </p>
-              <div className="table-wrap">
+              <div className="table-wrap pruef-liste">
                 <table>
                   <thead>
                     <tr>

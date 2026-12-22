@@ -468,6 +468,8 @@ export interface DueOverview<U> {
   blocked: number;
   /** gezählt: Einheiten in Betrieb an aktiven Standorten bzw. aktive Orte */
   total: number;
+  /** alle gezählten Einheiten bzw. Orte, auch „in Ordnung“ (Orts-Listen und Standort-Seiten), ohne Reihenfolge */
+  rows: DueListRow<U>[];
   /** alles außer „in Ordnung“, das Dringendste zuerst */
   list: DueListRow<U>[];
   /** Spaltenköpfe und Kurznamen der Fristen für die Tabelle */
@@ -545,6 +547,7 @@ export function dueOverview<U extends RawUnit, I extends RawInspection>(
     soon: rows.filter((r) => r.state === 'soon').length,
     blocked: rows.filter((r) => r.state === 'blocked').length,
     total: rows.length,
+    rows,
     list,
     nameHeader: siteMode ? S.one : cfg.labels.unit.one,
     placeHeader: siteMode ? 'Adresse' : S.one,

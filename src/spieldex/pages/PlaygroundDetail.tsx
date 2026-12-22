@@ -10,19 +10,27 @@ import { fmtDateTime, gpsLabel } from '../../lib/format';
 import {
   fetchDefects,
   fetchEquipment,
+  fetchInspectionMeta,
   fetchInspections,
   fetchPlayground,
   saveEquipment,
+  type InspMeta,
 } from '../api';
 import { DefectStatusBadge, InspectionBadge, SeverityBadge } from '../badges';
 import { checklistSummary, equipmentNameMap } from '../labels';
 import { PlaygroundDialog } from '../dialogs';
 import type { Defect, Equipment, Inspection, Playground } from '../types';
+import { SPIELDEX_VOR_ORT } from '../vorOrt';
+import { SPIELDEX_EXPORT } from '../exportLists';
+import { dueOverview } from '../../lib/pruefExport';
+import { gesperrteEinheiten, maengelReihenfolge } from '../../pruefen/ortsStand';
+import { EinheitStatus, Ergebnis, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
   playground: Playground | null;
   equipment: Equipment[];
   inspections: Inspection[];
+  meta: InspMeta[];
   defects: Defect[];
 }
 
@@ -37,13 +45,15 @@ export function PlaygroundDetail() {
   const [editingPg, setEditingPg] = useState(false);
 
   const state = useAsync<Data>(async () => {
-    const [playground, equipment, inspections, defects] = await Promise.all([
+    const [playground, equipment, inspections, meta, defects] = await Promise.all([
       fetchPlayground(client, id!),
       fetchEquipment(client, id),
       fetchInspections(client, { playgroundId: id, limit: 300 }),
+      // jüngste Prüfung je Einheit und Art vollständig (die Liste oben endet bei 300): für „Nächste Prüfung“
+      fetchInspectionMeta(client),
       fetchDefects(client, { playgroundId: id, limit: 300 }),
     ]);
-    return { playground, equipment, inspections, defects };
+    return { playground, equipment, inspections, meta, defects };
   }, [client, id]);
 
   async function onSaveEq(v: FormValues) {
@@ -67,12 +77,15 @@ export function PlaygroundDetail() {
 
   return (
     <LoadGuard state={state}>
-      {({ playground, equipment, inspections, defects }) => {
+      {({ playground, equipment, inspections, meta, defects }) => {
         if (!playground) {
           return <div className="error-box">Spielplatz nicht gefunden.</div>;
         }
         const eqNames = equipmentNameMap(equipment);
         const openDefects = defects.filter((d) => d.status === 'open');
+        // dieselbe Rechnung wie Übersicht, Excel-Prüfbuch und „Vor Ort“
+        const stand = dueOverview(SPIELDEX_EXPORT, { org: org?.org, sites: [playground], units: [], inspections: meta, openDefects });
+        const gesperrt = gesperrteEinheiten(SPIELDEX_VOR_ORT, openDefects);
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
@@ -103,6 +116,7 @@ export function PlaygroundDetail() {
             )}
 
             <div className="kpi-grid">
+              <PruefstandKarte cfg={SPIELDEX_VOR_ORT} due={stand} ort={playground} />
               <div className="card">
                 <div className="kpi-label">Betreiber / Auftraggeber</div>
                 <div>{playground.operator_name ?? '—'}</div>
@@ -135,7 +149,7 @@ export function PlaygroundDetail() {
             {equipment.length === 0 ? (
               <div className="card empty">Noch keine Spielgeräte erfasst.</div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap pruef-einheiten">
                 <table>
                   <thead>
                     <tr>
@@ -155,11 +169,7 @@ export function PlaygroundDetail() {
                         <td className="muted">{e.manufacturer ?? '—'}</td>
                         <td className="muted">{e.install_year ?? '—'}</td>
                         <td>
-                          {e.retired ? (
-                            <span className="badge">abgebaut</span>
-                          ) : (
-                            <span className="badge green">in Betrieb</span>
-                          )}
+                          <EinheitStatus weg={e.retired} wegText="abgebaut" gesperrt={gesperrt.has(e.id)} />
                         </td>
                         <td>
                           {verwaltet && (
@@ -218,19 +228,19 @@ export function PlaygroundDetail() {
                     Alle Mängel →
                   </Link>
                 </div>
-                <div className="table-wrap">
+                <div className="table-wrap pruef-maengel">
                   <table>
                     <thead>
                       <tr>
                         <th>Gemeldet</th>
-                        <th>Mangel</th>
+                        <th className="titel">Mangel</th>
                         <th>Ort / Gerät</th>
                         <th>Schweregrad</th>
                         <th className="st">Status</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {defects.map((d) => (
+                      {[...defects].sort(maengelReihenfolge(SPIELDEX_VOR_ORT.severities)).map((d) => (
                         <tr key={d.id}>
                           <td>{fmtDateTime(d.created_at)}</td>
                           <td className="wrap">{d.title}</td>
@@ -265,7 +275,7 @@ export function PlaygroundDetail() {
                 Für diesen Spielplatz ist noch keine Kontrolle dokumentiert.
               </div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap pruef-liste">
                 <table>
                   <thead>
                     <tr>
@@ -287,7 +297,9 @@ export function PlaygroundDetail() {
                         <td>
                           <InspectionBadge type={i.type} canceled={i.canceled} />
                         </td>
-                        <td className="muted wrap">{checklistSummary(i.checklist)}</td>
+                        <td className="wrap eng">
+                          <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                        </td>
                         <td className="muted mono small">
                           {gpsLabel(i.lat, i.lng, i.gps_accuracy_m)}
                         </td>

@@ -5,9 +5,8 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { ExcelButton } from '../../components/ExcelButton';
 import { useOrg } from '../../components/OrgContext';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
-import { LoadGuard, StatusBadge, useAsync } from '../../components/ui';
+import { LoadGuard, useAsync } from '../../components/ui';
 import { Modal } from '../../components/form';
-import { fmtDateTime } from '../../lib/format';
 import { PruefCtx } from '../../pruefen/context';
 import { siteGate, siteGateText, zeigeGrenzFehler } from '../../pruefen/pro';
 import { SPIELDEX_VOR_ORT } from '../vorOrt';
@@ -19,14 +18,17 @@ import {
   fetchPlaygrounds,
   type InspMeta,
 } from '../api';
-import { savePruefbuch } from '../exportLists';
+import { SPIELDEX_EXPORT, savePruefbuch } from '../exportLists';
 import { lastInspectionByPlayground } from '../labels';
 import { PlaygroundDialog } from '../dialogs';
 import type { Defect, Playground } from '../types';
 import { OrteLeer } from '../../pruefen/Leer';
+import { OrtsTabelle } from '../../pruefen/DashListen';
+import { dueOverview } from '../../lib/pruefExport';
 
 interface Data {
   playgrounds: Playground[];
+  meta: InspMeta[];
   lastByPg: Map<string, InspMeta>;
   openDefects: Defect[];
 }
@@ -57,7 +59,7 @@ export function Playgrounds() {
       fetchInspectionMeta(client),
       fetchDefects(client, { status: 'open' }),
     ]);
-    return { playgrounds, lastByPg: lastInspectionByPlayground(meta), openDefects };
+    return { playgrounds, meta, lastByPg: lastInspectionByPlayground(meta), openDefects };
   }, [client]);
 
   const { data: org } = useOrg();
@@ -109,62 +111,19 @@ export function Playgrounds() {
       </p>
 
       <LoadGuard state={state}>
-        {({ playgrounds, lastByPg, openDefects }) =>
+        {({ playgrounds, meta, lastByPg, openDefects }) =>
           playgrounds.length === 0 ? (
             <OrteLeer plural="Spielplätze" ersten="den ersten" knopf="＋ Spielplatz anlegen" importKnopf="Spielplätze importieren" appName="SpielDex" verwaltet={verwaltet} kannImport={canImport} />
           ) : (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Spielplatz</th>
-                    <th>Adresse</th>
-                    <th>Betreiber</th>
-                    <th>Letzte Kontrolle</th>
-                    <th>Offene Mängel</th>
-                    <th className="st">Status</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {playgrounds.map((p) => {
-                    const last = lastByPg.get(p.id);
-                    const open = openDefects.filter((d) => d.playground_id === p.id);
-                    const danger = open.some((d) => d.severity === 'danger');
-                    return (
-                      <tr key={p.id}>
-                        <td>
-                          <Link to={p.id}>{p.name}</Link>
-                        </td>
-                        <td className="wrap muted eng">{p.address}</td>
-                        <td className="wrap muted eng">{p.operator_name ?? '—'}</td>
-                        <td>{last ? fmtDateTime(last.started_at) : '—'}</td>
-                        <td>
-                          {open.length === 0 ? (
-                            <span className="muted">—</span>
-                          ) : (
-                            <span className={`badge ${danger ? 'red' : 'amber'}`}>
-                              {open.length}
-                              {danger ? ' · Gefahr!' : ''}
-                            </span>
-                          )}
-                        </td>
-                        <td>
-                          <StatusBadge active={p.active} inaktiv="stillgelegt" />
-                        </td>
-                        <td>
-                          {verwaltet && (
-                            <button className="btn ghost small" onClick={() => setEditing(p)}>
-                              Bearbeiten
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <OrtsTabelle
+              cfg={SPIELDEX_VOR_ORT}
+              due={dueOverview(SPIELDEX_EXPORT, { org: org?.org, sites: playgrounds, units: [], inspections: meta, openDefects })}
+              orte={playgrounds}
+              offen={openDefects}
+              letzte={(id) => lastByPg.get(id)?.started_at}
+              inaktiv="stillgelegt"
+              bearbeiten={verwaltet ? setEditing : undefined}
+            />
           )
         }
       </LoadGuard>

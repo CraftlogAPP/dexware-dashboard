@@ -1,0 +1,136 @@
+/* Dashboard-Listen der Prüf-Apps (22.12.2026): Kacheln, Suche und Filter, kompakte Handy-Zeilen.
+   Baut auf den Handy-Karten aus index.css auf (components/handyAnsicht.ts setzt data-karten / data-zelle). */
+
+/* ---------- Kacheln der Übersicht: Dringendes zuerst, jede führt in ihre Liste ---------- */
+a.kpi.pruef-kachel {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s;
+}
+a.kpi.pruef-kachel:hover {
+  border-color: var(--accent);
+}
+.pruef-kachel.rot .kpi-value {
+  color: var(--red);
+}
+.pruef-kachel.gelb .kpi-value {
+  color: var(--amber);
+}
+[data-theme='light'] .pruef-kachel.gelb .kpi-value {
+  color: #b45309;
+}
+
+/* ---------- Suche und Filter über der Orts-Liste ---------- */
+.pruef-suche {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  margin: 4px 0 14px;
+}
+.pruef-suche input {
+  flex: 0 1 300px;
+  min-width: 0;
+  margin: 0;
+}
+.pruef-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pruef-chip {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.pruef-chip:hover {
+  border-color: var(--accent);
+}
+.pruef-chip.an {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.pruef-chip > span {
+  margin-left: 4px;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Zellen ---------- */
+.pruef-stand {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pruef-unter {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* am Handy fehlt in den kompakten Zeilen die Spaltenüberschrift */
+.pruef-nur-handy {
+  display: none;
+}
+
+/* ---------- Handy: lange Listen kompakt — Titel und Stand oben, darunter die Werte in einer Zeile ---------- */
+@media screen and (max-width: 640px) {
+  .pruef-suche input {
+    flex: 1 1 100%;
+  }
+  .table-wrap[class*='pruef-'] > table[data-karten] > * > tr > [data-zelle='status'] {
+    max-width: 100% !important; /* langer Text bricht um statt rechts abgeschnitten zu werden */
+  }
+  .table-wrap.pruef-liste > table[data-karten] .pruef-nur-handy {
+    display: inline;
+    color: var(--muted);
+  }
+  /* Knopf rechts neben den letzten Wert statt in eine eigene Zeile */
+  .table-wrap:is(.pruef-orte, .pruef-einheiten) > table[data-karten] > * > tr > [data-zelle='knopf'] {
+    flex: none;
+    order: 2;
+    align-self: flex-end;
+    margin-left: auto;
+  }
+  .table-wrap.pruef-maengel > table[data-karten] > * > tr > [data-zelle='titel'] .small {
+    margin-top: 2px;
+    font-weight: 400;
+  }
+  .table-wrap.pruef-liste > table[data-karten] > * > tr {
+    gap: 3px 12px;
+    padding: 11px 14px 12px;
+    align-items: baseline;
+  }
+  .table-wrap.pruef-liste > table[data-karten] > * > tr > [data-zelle='wert'] {
+    flex: none;
+    max-width: 100% !important;
+    font-size: 13px;
+  }
+  .table-wrap.pruef-liste > table[data-karten] > * > tr > [data-zelle='wert']::before {
+    content: none;
+  }
+  /* ein Datum allein sagt nicht, welches: „Letzte Prüfung: …“, „Nächste Fälligkeit: …“, „Gemeldet: …“ in der Zeile */
+  .table-wrap.pruef-liste > table[data-karten] > * > tr > [data-zelle='wert']:is([data-spalte*='Prüfung'], [data-spalte*='Fälligkeit'], [data-spalte='Gemeldet'])::before {
+    content: attr(data-spalte) ': ';
+    display: inline;
+    font-size: 13px;
+  }
+  .table-wrap.pruef-liste > table[data-karten] > * > tr > [data-zelle='knopf'] {
+    flex: none;
+    order: 2;
+    margin-left: auto;
+  }
+  /* die einzelnen Punkte stehen auf der Seite der Prüfung */
+  .table-wrap.pruef-liste > table[data-karten] > * > tr > [data-zelle='status'] > .pruef-unter {
+    display: none;
+  }
+}

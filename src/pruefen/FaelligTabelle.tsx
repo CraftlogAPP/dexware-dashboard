@@ -4,6 +4,7 @@
 import { Link } from 'react-router-dom';
 import type { DueOverview } from '../lib/pruefExport';
 import { dueLine, type DueInfo } from './due';
+import './dashListen.css';
 
 /**
  * Fälligkeitstext mit Abzeichen. Gesperrt: rotes Abzeichen vorn (`lock` = „gesperrt“ bzw. die Warnung wie „Ablegereif“),
@@ -29,7 +30,7 @@ export function FaelligTabelle<U>({ due, limit = 8 }: { due: DueOverview<U>; lim
   const rows = due.list.slice(0, limit);
   return (
     <>
-      <div className="table-wrap">
+      <div className="table-wrap pruef-liste">
         <table>
           <thead>
             <tr>
@@ -55,7 +56,10 @@ export function FaelligTabelle<U>({ due, limit = 8 }: { due: DueOverview<U>; lim
                     <td className="wrap">
                       {r.stand.second ? (
                         // bei „gesperrt“ steht das Abzeichen schon vorn — hier nur der Text
-                        <DueCell info={r.stand.second} short={due.secondShort ?? ''} plain={blocked} />
+                        <>
+                          <span className="pruef-nur-handy">{due.secondShort}: </span>
+                          <DueCell info={r.stand.second} short={due.secondShort ?? ''} plain={blocked} />
+                        </>
                       ) : (
                         <span className="muted">—</span>
                       )}

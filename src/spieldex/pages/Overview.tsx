@@ -26,6 +26,7 @@ import {
   type Playground,
 } from '../types';
 import { NichtsFaellig } from '../../pruefen/Leer';
+import { DringendeMaengel, Ergebnis, PruefKacheln } from '../../pruefen/DashListen';
 
 interface OverviewData {
   playgrounds: Playground[];
@@ -61,7 +62,6 @@ export function Overview() {
 
       <LoadGuard state={state}>
         {({ playgrounds, meta, recentInspections, openDefects }) => {
-          const activePgs = playgrounds.filter((p) => p.active);
           const names = playgroundNameMap(playgrounds);
           const now = Date.now();
           const dayMs = 24 * 60 * 60 * 1000;
@@ -69,7 +69,6 @@ export function Overview() {
           const insp7 = valid.filter(
             (i) => now - new Date(i.started_at).getTime() <= 7 * dayMs,
           );
-          const dangerCount = openDefects.filter((d) => d.severity === 'danger').length;
 
           // Fälligkeit wie App, „Vor Ort“ und Excel-Prüfbuch: Hauptinspektion jährlich und operative Kontrolle alle 90 Tage (wie „Vor Ort“), Kalendertage
           const due = dueOverview(SPIELDEX_EXPORT, { org: orgCtx?.org, sites: playgrounds, units: [], inspections: meta, openDefects });
@@ -77,30 +76,21 @@ export function Overview() {
           return (
             <>
               <PruefErsteSchritte cfg={SPIELDEX_VOR_ORT} stock={playgrounds.length} first={valid.length > 0} />
-              <div className="kpi-grid">
-                <div className="kpi">
-                  <div className="kpi-label">Aktive Spielplätze</div>
-                  <div className="kpi-value">{activePgs.length}</div>
-                  <div className="kpi-sub">{playgrounds.length} insgesamt</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Kontrollen 7 Tage</div>
-                  <div className="kpi-value">{insp7.length}</div>
-                  <div className="kpi-sub">ohne Stornos</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Offene Mängel</div>
-                  <div className="kpi-value">{openDefects.length}</div>
-                  <div className="kpi-sub">
-                    {dangerCount > 0 ? `davon ${dangerCount}× Gefahr!` : 'keine Gefahrenstufe'}
-                  </div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Kontrolle fällig</div>
-                  <div className="kpi-value">{due.due}</div>
-                  <div className="kpi-sub">{dueKpiPrefix(due)}von {due.total} aktiven Spielplätzen</div>
-                </div>
-              </div>
+              <PruefKacheln
+                cfg={SPIELDEX_VOR_ORT}
+                due={due}
+                faelligText={
+                  <>
+                    {dueKpiPrefix(due)}von {due.total} aktiven Spielplätzen
+                  </>
+                }
+                offen={openDefects}
+                schwerRat="Bereich absperren"
+                geprueft={insp7.length}
+                tage={7}
+                orte={playgrounds}
+              />
+              <DringendeMaengel cfg={SPIELDEX_VOR_ORT} offen={openDefects} orte={playgrounds} />
 
               {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
               {due.list.length > 0 && (
@@ -126,7 +116,7 @@ export function Overview() {
                   Noch keine Kontrollen dokumentiert. Sobald dein Team in der App oder unter „Vor Ort“ prüft, erscheint hier alles live.
                 </div>
               ) : (
-                <div className="table-wrap">
+                <div className="table-wrap pruef-liste">
                   <table>
                     <thead>
                       <tr>
@@ -149,7 +139,9 @@ export function Overview() {
                           <td>
                             <InspectionBadge type={i.type} canceled={i.canceled} />
                           </td>
-                          <td className="muted wrap">{checklistSummary(i.checklist)}</td>
+                          <td className="wrap eng">
+                            <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                          </td>
                           <td className="muted">{i.inspector_name ?? '—'}</td>
                         </tr>
                       ))}

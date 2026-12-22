@@ -47,8 +47,9 @@ export const RETIRED_TEXT = 'ausgesondert';
 const DUE_FILTER: Record<DueStatus, string> = { overdue: 'Überfällig', soon: 'Bald fällig', ok: 'Frist ok', none: 'Ungeprüft' };
 
 /** Fälligkeits-Filter der Geräte-Seite — EINE Quelle für Tabelle und Excel-Liste. */
-export function filterByDue<T extends Pick<Device, 'next_due_date'>>(devices: T[], due: '' | DueStatus): T[] {
-  return due ? devices.filter((d) => dueStatus(d.next_due_date) === due) : devices;
+export function filterByDue<T extends Pick<Device, 'next_due_date' | 'retired'>>(devices: T[], due: '' | DueStatus): T[] {
+  // ausgesonderte haben keine Frist mehr — so zählt auch die Übersicht
+  return due ? devices.filter((d) => !d.retired && dueStatus(d.next_due_date) === due) : devices;
 }
 
 const NO_CUSTOMER = '(ohne Kunde)';

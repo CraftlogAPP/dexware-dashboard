@@ -9,20 +9,28 @@ import { FormDialog, orNull, s, type FormValues } from '../../components/form';
 import { fmtDateTime, gpsLabel } from '../../lib/format';
 import {
   fetchDamages,
+  fetchInspectionMeta,
   fetchInspections,
   fetchRacks,
   fetchWarehouse,
   saveRack,
+  type InspMeta,
 } from '../api';
 import { DamageStatusBadge, InspectionBadge, SeverityBadge } from '../badges';
 import { checklistSummary, loadLabel, rackNameMap } from '../labels';
 import { WarehouseDialog } from '../dialogs';
 import type { Damage, Inspection, Rack, Warehouse } from '../types';
+import { REGALDEX_VOR_ORT } from '../vorOrt';
+import { REGALDEX_EXPORT } from '../exportLists';
+import { dueOverview } from '../../lib/pruefExport';
+import { gesperrteEinheiten, maengelReihenfolge } from '../../pruefen/ortsStand';
+import { EinheitStatus, Ergebnis, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
   warehouse: Warehouse | null;
   racks: Rack[];
   inspections: Inspection[];
+  meta: InspMeta[];
   damages: Damage[];
 }
 
@@ -37,13 +45,15 @@ export function WarehouseDetail() {
   const [editingWh, setEditingWh] = useState(false);
 
   const state = useAsync<Data>(async () => {
-    const [warehouse, racks, inspections, damages] = await Promise.all([
+    const [warehouse, racks, inspections, meta, damages] = await Promise.all([
       fetchWarehouse(client, id!),
       fetchRacks(client, id),
       fetchInspections(client, { warehouseId: id, limit: 300 }),
+      // jüngste Prüfung je Einheit und Art vollständig (die Liste oben endet bei 300): für „Nächste Prüfung“
+      fetchInspectionMeta(client),
       fetchDamages(client, { warehouseId: id, limit: 300 }),
     ]);
-    return { warehouse, racks, inspections, damages };
+    return { warehouse, racks, inspections, meta, damages };
   }, [client, id]);
 
   async function onSaveRack(v: FormValues) {
@@ -69,12 +79,15 @@ export function WarehouseDetail() {
 
   return (
     <LoadGuard state={state}>
-      {({ warehouse, racks, inspections, damages }) => {
+      {({ warehouse, racks, inspections, meta, damages }) => {
         if (!warehouse) {
           return <div className="error-box">Lager nicht gefunden.</div>;
         }
         const rackNames = rackNameMap(racks);
         const openDamages = damages.filter((d) => d.status === 'open');
+        // dieselbe Rechnung wie Übersicht, Excel-Prüfbuch und „Vor Ort“
+        const stand = dueOverview(REGALDEX_EXPORT, { org: org?.org, sites: [warehouse], units: [], inspections: meta, openDefects: openDamages });
+        const gesperrt = gesperrteEinheiten(REGALDEX_VOR_ORT, openDamages);
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
@@ -105,6 +118,7 @@ export function WarehouseDetail() {
             )}
 
             <div className="kpi-grid">
+              <PruefstandKarte cfg={REGALDEX_VOR_ORT} due={stand} ort={warehouse} />
               <div className="card">
                 <div className="kpi-label">Betreiber / Auftraggeber</div>
                 <div>{warehouse.operator_name ?? '—'}</div>
@@ -137,7 +151,7 @@ export function WarehouseDetail() {
             {racks.length === 0 ? (
               <div className="card empty">Noch keine Regalzeilen erfasst.</div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap pruef-einheiten">
                 <table>
                   <thead>
                     <tr>
@@ -161,11 +175,7 @@ export function WarehouseDetail() {
                           {loadLabel(r.bay_load_kg, r.field_load_kg)}
                         </td>
                         <td>
-                          {r.retired ? (
-                            <span className="badge">abgebaut</span>
-                          ) : (
-                            <span className="badge green">in Betrieb</span>
-                          )}
+                          <EinheitStatus weg={r.retired} wegText="abgebaut" gesperrt={gesperrt.has(r.id)} />
                         </td>
                         <td>
                           {verwaltet && (
@@ -228,19 +238,19 @@ export function WarehouseDetail() {
                     Alle Schäden →
                   </Link>
                 </div>
-                <div className="table-wrap">
+                <div className="table-wrap pruef-maengel">
                   <table>
                     <thead>
                       <tr>
                         <th>Gemeldet</th>
-                        <th>Schaden</th>
+                        <th className="titel">Schaden</th>
                         <th>Ort / Regalzeile</th>
                         <th>Gefährdung</th>
                         <th className="st">Status</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {damages.map((d) => (
+                      {[...damages].sort(maengelReihenfolge(REGALDEX_VOR_ORT.severities)).map((d) => (
                         <tr key={d.id}>
                           <td>{fmtDateTime(d.created_at)}</td>
                           <td className="wrap">{d.title}</td>
@@ -275,7 +285,7 @@ export function WarehouseDetail() {
                 Für dieses Lager ist noch keine Inspektion dokumentiert.
               </div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap pruef-liste">
                 <table>
                   <thead>
                     <tr>
@@ -297,7 +307,9 @@ export function WarehouseDetail() {
                         <td>
                           <InspectionBadge type={i.type} canceled={i.canceled} />
                         </td>
-                        <td className="muted wrap">{checklistSummary(i.checklist)}</td>
+                        <td className="wrap eng">
+                          <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                        </td>
                         <td className="muted mono small">
                           {gpsLabel(i.lat, i.lng, i.gps_accuracy_m)}
                         </td>

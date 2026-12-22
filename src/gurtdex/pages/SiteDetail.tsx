@@ -10,9 +10,11 @@ import { fmtDateTime, gpsLabel } from '../../lib/format';
 import {
   fetchDefects,
   fetchItems,
+  fetchInspectionMeta,
   fetchInspections,
   fetchSite,
   saveItem,
+  type InspMeta,
 } from '../api';
 import { DefectStatusBadge, InspectionBadge, SeverityBadge } from '../badges';
 import { checklistSummary, itemNameMap, itemMetaLabel } from '../labels';
@@ -28,11 +30,16 @@ import {
   type Inspection,
   type Site,
 } from '../types';
+import { GURTDEX_EXPORT } from '../exportLists';
+import { dueOverview } from '../../lib/pruefExport';
+import { gesperrteEinheiten, maengelReihenfolge } from '../../pruefen/ortsStand';
+import { Doppelt, EinheitStatus, Ergebnis, NaechstePruefung, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
   site: Site | null;
   items: PsaItem[];
   inspections: Inspection[];
+  meta: InspMeta[];
   defects: Defect[];
 }
 
@@ -66,13 +73,15 @@ export function SiteDetail() {
   }
 
   const state = useAsync<Data>(async () => {
-    const [site, items, inspections, defects] = await Promise.all([
+    const [site, items, inspections, meta, defects] = await Promise.all([
       fetchSite(client, id!),
       fetchItems(client, id),
       fetchInspections(client, { siteId: id, limit: 300 }),
+      // jüngste Prüfung je Einheit und Art vollständig (die Liste oben endet bei 300): für „Nächste Prüfung“
+      fetchInspectionMeta(client),
       fetchDefects(client, { siteId: id, limit: 300 }),
     ]);
-    return { site, items, inspections, defects };
+    return { site, items, inspections, meta, defects };
   }, [client, id]);
 
   async function onSaveItem(v: FormValues) {
@@ -110,12 +119,17 @@ export function SiteDetail() {
 
   return (
     <LoadGuard state={state}>
-      {({ site, items, inspections, defects }) => {
+      {({ site, items, inspections, meta, defects }) => {
         if (!site) {
           return <div className="error-box">Standort nicht gefunden.</div>;
         }
         const itemNames = itemNameMap(items);
         const openDefects = defects.filter((d) => d.status === 'open');
+        // dieselbe Rechnung wie Übersicht, Excel-Prüfbuch und „Vor Ort“
+        const stand = dueOverview(GURTDEX_EXPORT, { org: org?.org, sites: [site], units: items, inspections: meta, openDefects });
+        const jeEinheit = new Map(stand.rows.map((r) => [r.id, r]));
+        // ablegereife Artikel zählen wie gesperrte (Vor Ort, Übersicht)
+        const gesperrt = gesperrteEinheiten(GURTDEX_VOR_ORT, openDefects);
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
@@ -149,6 +163,7 @@ export function SiteDetail() {
             )}
 
             <div className="kpi-grid">
+              <PruefstandKarte cfg={GURTDEX_VOR_ORT} due={stand} ort={site} />
               <div className="card">
                 <div className="kpi-label">Betreiber / Auftraggeber</div>
                 <div>{site.operator_name ?? '—'}</div>
@@ -179,15 +194,14 @@ export function SiteDetail() {
             {items.length === 0 ? (
               <div className="card empty">Noch keine PSA-Artikel erfasst.</div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap pruef-einheiten">
                 <table>
                   <thead>
                     <tr>
                       <th>Artikel</th>
-                      <th>Ausrüstungsart</th>
-                      <th>Hersteller / Modell</th>
+                      <th>Ausrüstungsart / Modell</th>
                       <th>Stammdaten</th>
-                      <th>Ablegereife</th>
+                      <th>Nächste Prüfung</th>
                       <th className="st">Status</th>
                       <th></th>
                     </tr>
@@ -198,35 +212,21 @@ export function SiteDetail() {
                       return (
                         <tr key={e.id}>
                           <td>{e.name}</td>
-                          <td className="muted">{e.category}</td>
-                          <td className="muted">
-                            {[e.manufacturer, e.model].filter(Boolean).join(' ') || '—'}
+                          <td className="wrap muted eng">
+                            <Doppelt oben={e.category} unten={[e.manufacturer, e.model].filter(Boolean).join(' ')} />
                           </td>
-                          <td className="muted small">
-                            {itemMetaLabel(e.manufacture_date, e.max_life_years, e.wearer_name)}
+                          <td className="wrap muted">
+                            <Doppelt unten={itemMetaLabel(e.manufacture_date, e.max_life_years, e.wearer_name)} />
                           </td>
-                          <td className="small wrap">
-                            {warn ? (
-                              <span className={warn.startsWith('Ablegereif seit') ? 'badge red' : 'badge amber'}>
-                                {warn}
-                              </span>
-                            ) : (
-                              <span className="muted">—</span>
-                            )}
+                          <td className="wrap">
+                            <NaechstePruefung zeile={jeEinheit.get(e.id)} warnung={warn ? { text: warn, rot: warn.startsWith('Ablegereif seit') } : undefined} />
                           </td>
                           <td>
-                            {e.retired ? (
-                              <span className="badge">ausgesondert</span>
-                            ) : (
-                              <span className="badge green">in Benutzung</span>
-                            )}
+                            <EinheitStatus weg={e.retired} wegText="ausgesondert" gesperrt={gesperrt.has(e.id) || jeEinheit.get(e.id)?.state === 'blocked'} betriebText="in Benutzung" />
                           </td>
                           <td>
                             {verwaltet && (
-                              <button
-                                className="btn ghost small"
-                                onClick={() => setEditingItem(e)}
-                              >
+                              <button className="btn ghost small" onClick={() => setEditingItem(e)}>
                                 Bearbeiten
                               </button>
                             )}
@@ -311,19 +311,19 @@ export function SiteDetail() {
                     Alle Mängel →
                   </Link>
                 </div>
-                <div className="table-wrap">
+                <div className="table-wrap pruef-maengel">
                   <table>
                     <thead>
                       <tr>
                         <th>Gemeldet</th>
-                        <th>Mangel</th>
+                        <th className="titel">Mangel</th>
                         <th>Artikel</th>
                         <th>Einstufung</th>
                         <th className="st">Status</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {defects.map((d) => (
+                      {[...defects].sort(maengelReihenfolge(GURTDEX_VOR_ORT.severities)).map((d) => (
                         <tr key={d.id}>
                           <td>{fmtDateTime(d.created_at)}</td>
                           <td className="wrap">{d.title}</td>
@@ -356,7 +356,7 @@ export function SiteDetail() {
                 Für diesen Standort ist noch keine Prüfung dokumentiert.
               </div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap pruef-liste">
                 <table>
                   <thead>
                     <tr>
@@ -382,7 +382,9 @@ export function SiteDetail() {
                         <td>
                           <InspectionBadge type={i.type} canceled={i.canceled} />
                         </td>
-                        <td className="muted wrap">{checklistSummary(i.checklist)}</td>
+                        <td className="wrap eng">
+                          <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                        </td>
                         <td className="muted mono small">
                           {gpsLabel(i.lat, i.lng, i.gps_accuracy_m)}
                         </td>

@@ -26,6 +26,7 @@ import {
   type Warehouse,
 } from '../types';
 import { NichtsFaellig } from '../../pruefen/Leer';
+import { DringendeMaengel, Ergebnis, PruefKacheln } from '../../pruefen/DashListen';
 
 interface OverviewData {
   warehouses: Warehouse[];
@@ -61,7 +62,6 @@ export function Overview() {
 
       <LoadGuard state={state}>
         {({ warehouses, meta, recentInspections, openDamages }) => {
-          const activeWhs = warehouses.filter((w) => w.active);
           const names = warehouseNameMap(warehouses);
           const now = Date.now();
           const dayMs = 24 * 60 * 60 * 1000;
@@ -69,7 +69,6 @@ export function Overview() {
           const insp7 = valid.filter(
             (i) => now - new Date(i.started_at).getTime() <= 7 * dayMs,
           );
-          const redCount = openDamages.filter((d) => d.severity === 'red').length;
 
           // Fälligkeit wie App, „Vor Ort“ und Excel-Prüfbuch: Experteninspektion jährlich, Kalendertage
           const due = dueOverview(REGALDEX_EXPORT, { org: orgCtx?.org, sites: warehouses, units: [], inspections: meta, openDefects: openDamages });
@@ -77,30 +76,21 @@ export function Overview() {
           return (
             <>
               <PruefErsteSchritte cfg={REGALDEX_VOR_ORT} stock={warehouses.length} first={valid.length > 0} />
-              <div className="kpi-grid">
-                <div className="kpi">
-                  <div className="kpi-label">Aktive Lager</div>
-                  <div className="kpi-value">{activeWhs.length}</div>
-                  <div className="kpi-sub">{warehouses.length} insgesamt</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Inspektionen 7 Tage</div>
-                  <div className="kpi-value">{insp7.length}</div>
-                  <div className="kpi-sub">ohne Stornos</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Offene Schäden</div>
-                  <div className="kpi-value">{openDamages.length}</div>
-                  <div className="kpi-sub">
-                    {redCount > 0 ? `davon ${redCount}× Rot — sperren!` : 'keine roten Schäden'}
-                  </div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Inspektion fällig</div>
-                  <div className="kpi-value">{due.due}</div>
-                  <div className="kpi-sub">{dueKpiPrefix(due)}von {due.total} aktiven Lagern</div>
-                </div>
-              </div>
+              <PruefKacheln
+                cfg={REGALDEX_VOR_ORT}
+                due={due}
+                faelligText={
+                  <>
+                    {dueKpiPrefix(due)}von {due.total} aktiven Lagern
+                  </>
+                }
+                offen={openDamages}
+                schwerRat="sperren"
+                geprueft={insp7.length}
+                tage={7}
+                orte={warehouses}
+              />
+              <DringendeMaengel cfg={REGALDEX_VOR_ORT} offen={openDamages} orte={warehouses} />
 
               {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
               {due.list.length > 0 && (
@@ -126,7 +116,7 @@ export function Overview() {
                   Noch keine Inspektionen dokumentiert. Sobald dein Team in der App oder unter „Vor Ort“ prüft, erscheint hier alles live.
                 </div>
               ) : (
-                <div className="table-wrap">
+                <div className="table-wrap pruef-liste">
                   <table>
                     <thead>
                       <tr>
@@ -149,7 +139,9 @@ export function Overview() {
                           <td>
                             <InspectionBadge type={i.type} canceled={i.canceled} />
                           </td>
-                          <td className="muted wrap">{checklistSummary(i.checklist)}</td>
+                          <td className="wrap eng">
+                            <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                          </td>
                           <td className="muted">{i.inspector_name ?? '—'}</td>
                         </tr>
                       ))}
