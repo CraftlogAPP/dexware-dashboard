@@ -281,6 +281,7 @@
  "od.pages.SollIst.nochKeineAktivenObjekte": "Ingen aktive ejendomme endnu – planlagt/udført opstår ud fra ydelserne pr. ejendom.{{w}}",
  "od.pages.SollIst.zuDenObjekten": "Til ejendommene",
  "od.pages.SollIst.erfuelltProzent": "{{pct}} % udført",
+ "od.pages.SollIst.nichtErledigt": "Ikke udført: {{tage}}",
  "od.pages.SollIst.keineLeistungenInDiesem": "Ingen ydelser i denne måned.",
  "od.pages.Team.neuenTeamCodeErzeugen": "Opret en ny teamkode? Den hidtidige bliver straks ugyldig. De, der allerede er med i teamet, bliver.",
  "od.pages.Team.ausDemTeamEntfernen": "Fjern {{email}} fra teamet? Hidtidige opgaver bevares.",

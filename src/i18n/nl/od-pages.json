@@ -281,6 +281,7 @@
  "od.pages.SollIst.nochKeineAktivenObjekte": "Nog geen actieve objecten – gepland/uitgevoerd ontstaat uit de diensten per object.{{w}}",
  "od.pages.SollIst.zuDenObjekten": "Naar de objecten",
  "od.pages.SollIst.erfuelltProzent": "{{pct}}% uitgevoerd",
+ "od.pages.SollIst.nichtErledigt": "Niet uitgevoerd: {{tage}}",
  "od.pages.SollIst.keineLeistungenInDiesem": "Geen diensten in deze maand.",
  "od.pages.Team.neuenTeamCodeErzeugen": "Nieuwe teamcode maken? De huidige wordt direct ongeldig. Wie al in het team zit, blijft erin.",
  "od.pages.Team.ausDemTeamEntfernen": "{{email}} uit het team verwijderen? Eerdere inzetten blijven bewaard.",

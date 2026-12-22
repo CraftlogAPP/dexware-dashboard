@@ -281,6 +281,7 @@
  "od.pages.SollIst.nochKeineAktivenObjekte": "Inga aktiva fastigheter än – planerat/utfört skapas utifrån tjänsterna per fastighet.{{w}}",
  "od.pages.SollIst.zuDenObjekten": "Till fastigheterna",
  "od.pages.SollIst.erfuelltProzent": "{{pct}} % utfört",
+ "od.pages.SollIst.nichtErledigt": "Ej utfört: {{tage}}",
  "od.pages.SollIst.keineLeistungenInDiesem": "Inga tjänster den här månaden.",
  "od.pages.Team.neuenTeamCodeErzeugen": "Skapa en ny teamkod? Den nuvarande blir ogiltig direkt. De som redan är med i teamet är kvar.",
  "od.pages.Team.ausDemTeamEntfernen": "Ta bort {{email}} ur teamet? Tidigare insatser finns kvar.",

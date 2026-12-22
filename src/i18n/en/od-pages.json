@@ -281,6 +281,7 @@
  "od.pages.SollIst.nochKeineAktivenObjekte": "No active properties yet – planned vs. done is built from the services per property.{{w}}",
  "od.pages.SollIst.zuDenObjekten": "Go to properties",
  "od.pages.SollIst.erfuelltProzent": "{{pct}}% completed",
+ "od.pages.SollIst.nichtErledigt": "Not done: {{tage}}",
  "od.pages.SollIst.keineLeistungenInDiesem": "No services this month.",
  "od.pages.Team.neuenTeamCodeErzeugen": "Generate a new team code? The current one becomes invalid immediately. Anyone already in the team stays in.",
  "od.pages.Team.ausDemTeamEntfernen": "Remove {{email}} from the team? Previous jobs are kept.",

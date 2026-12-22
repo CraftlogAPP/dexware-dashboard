@@ -281,6 +281,7 @@
  "od.pages.SollIst.nochKeineAktivenObjekte": "Încă niciun obiectiv activ – planificat/efectuat rezultă din serviciile fiecărui obiectiv.{{w}}",
  "od.pages.SollIst.zuDenObjekten": "Spre obiective",
  "od.pages.SollIst.erfuelltProzent": "{{pct}}% îndeplinit",
+ "od.pages.SollIst.nichtErledigt": "Neefectuat: {{tage}}",
  "od.pages.SollIst.keineLeistungenInDiesem": "Niciun serviciu în această lună.",
  "od.pages.Team.neuenTeamCodeErzeugen": "Generați un cod de echipă nou? Cel actual devine imediat nevalabil. Cine este deja în echipă rămâne.",
  "od.pages.Team.ausDemTeamEntfernen": "Eliminați {{email}} din echipă? Intervențiile de până acum rămân.",

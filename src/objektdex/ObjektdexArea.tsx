@@ -6,6 +6,7 @@ import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'rea
 import { BookOpen, Building2, CalendarRange, CheckCheck, FileDown, LayoutDashboard, Link2, ListChecks, TriangleAlert, Users, CreditCard } from 'lucide-react';
 import { appIcon, type AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
+import { useHomeScreenIcon } from '../pruefen/homeScreen';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { OrgGate, OrgProvider, useOrg } from '../components/OrgContext';
@@ -63,6 +64,7 @@ function demoWanted(): boolean {
 }
 
 export function ObjektdexArea({ app }: { app: AppConfig }) {
+  useHomeScreenIcon('ObjektDex', '/icons/objektdex-180.png'); // Name im Browser-Tab, Symbol auf dem Home-Bildschirm
   // ?demo bleibt für die Sitzung gemerkt (Navigation im Bereich verliert die Abfrage sonst)
   const wantsDemo = demoWanted();
   if (DemoArea && (wantsDemo || !app.supabase)) {

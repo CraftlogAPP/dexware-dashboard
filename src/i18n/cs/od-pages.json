@@ -281,6 +281,7 @@
  "od.pages.SollIst.nochKeineAktivenObjekte": "Zatím žádné aktivní objekty – plán/skutečnost vzniká ze služeb u každého objektu.{{w}}",
  "od.pages.SollIst.zuDenObjekten": "K objektům",
  "od.pages.SollIst.erfuelltProzent": "{{pct}} % splněno",
+ "od.pages.SollIst.nichtErledigt": "Neprovedeno: {{tage}}",
  "od.pages.SollIst.keineLeistungenInDiesem": "V tomto měsíci žádné služby.",
  "od.pages.Team.neuenTeamCodeErzeugen": "Vytvořit nový kód týmu? Dosavadní okamžitě přestane platit. Kdo už v týmu je, zůstává.",
  "od.pages.Team.ausDemTeamEntfernen": "Odebrat {{email}} z týmu? Dosavadní zásahy zůstanou.",

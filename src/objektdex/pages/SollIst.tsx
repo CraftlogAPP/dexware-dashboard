@@ -3,10 +3,28 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { useOd } from '../context';
+import { fehlendeTermine } from '../heute';
 import { SollIstBadge } from '../parts';
-import { addMonths, cadenceText, lastOfMonth, todayBerlin } from '../turnus';
+import { addMonths, cadenceText, formatTagKurz, lastOfMonth, todayBerlin, type Day } from '../turnus';
 import { $t, $tj, $gebiet } from '../../i18n/index.ts';
 import '../../i18n/de/od-pages.ts';
+
+/** So viele fehlende Tage stehen einzeln da, der Rest als „+ n“ */
+const HOECHSTENS = 8;
+
+/** „Nicht erledigt: 03.12., 10.12. · heute fällig“ */
+function Fehlt({ tage, heute }: { tage: Day[] | null; heute: Day }) {
+  if (!tage?.length) return null;
+  const vorher = tage.filter((d) => d < heute);
+  const rest = vorher.length - HOECHSTENS;
+  const liste = vorher.slice(0, HOECHSTENS).map(formatTagKurz).join(', ') + (rest > 0 ? ` + ${rest}` : '');
+  return (
+    <div className="small od-fehlt">
+      {vorher.length > 0 && <span>{$t('od.pages.SollIst.nichtErledigt', { tage: liste })}</span>}
+      {tage.includes(heute) && <span className="muted">{$t('od.pages.Overview.heuteFaellig')}</span>}
+    </div>
+  );
+}
 
 export function SollIst() {
   const { data, base } = useOd();
@@ -25,6 +43,12 @@ export function SollIst() {
     const rows = future ? [] : await Promise.all(chosen.map((p) => data.sollIst(p.id, from, to)));
     return { props, chosen, rows, services };
   }, [data, from, to, propertyId, future]);
+
+  // Fehlt etwas, die Einsätze des Monats dazu holen und die Tage nennen. Klappt das nicht, bleiben einfach die Zahlen.
+  const geladen = state.data;
+  const luecke = !!geladen?.rows.some((r) => r.some((x) => x.soll != null && x.ist < x.soll));
+  const einsaetze = useAsync(async () => (luecke ? { von: from, bis: to, ops: await data.listOperations({ from, to, propertyId: propertyId || undefined }) } : null), [data, geladen, luecke]);
+  const ops = einsaetze.data?.von === from && einsaetze.data.bis === to ? einsaetze.data.ops : null;
 
   const monthOptions = Array.from({ length: 13 }, (_, i) => addMonths(`${today.slice(0, 7)}-01`, -i).slice(0, 7));
 
@@ -98,6 +122,7 @@ export function SollIst() {
                               <td className="wrap">
                                 <b>{x.name}</b>
                                 <div className="muted small">{sv ? cadenceText({ cadence: sv.cadence, weekdays: sv.weekdays, monthDay: sv.month_day, monthInterval: sv.month_interval, startOn: sv.start_on }) : ''}</div>
+                                {ops && <Fehlt tage={fehlendeTermine(x, sv, ops, from, to)} heute={today} />}
                               </td>
                               <td style={{ textAlign: 'right' }}>
                                 <SollIstBadge soll={x.soll} ist={x.ist} />

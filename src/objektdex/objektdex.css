@@ -348,11 +348,42 @@ tr.od-ended td {
 @media (max-width: 420px) {
   .od-sollist-grid,
   .od-defects {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr); /* Karten nie breiter als der Schirm */
   }
 }
 table.od-sollist td {
   padding: 8px 4px;
+}
+table.od-sollist td.wrap {
+  min-width: 0;
+}
+/* langer Objektname bricht um, das Schild bleibt rechts oben */
+.od-sollist-card > .section-head {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.od-sollist-card > .section-head > h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.od-sollist-card > .section-head > .badge {
+  flex: none;
+}
+.od-fehlt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin-top: 3px;
+  color: #fbbf24;
+}
+
+/* Leistungen für mehrere Objekte: Gewähltes hervorheben statt den Rest auszugrauen (sah gesperrt aus) */
+.wd-imp-table tr.od-an td {
+  background: color-mix(in oklab, var(--accent) 9%, transparent);
+}
+.wd-imp-table label.od-wahl {
+  display: block;
+  cursor: pointer;
 }
 
 /* Fotos, Links, Team-Code */

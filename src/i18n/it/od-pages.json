@@ -281,6 +281,7 @@
  "od.pages.SollIst.nochKeineAktivenObjekte": "Ancora nessun immobile attivo – il previsto/svolto nasce dai servizi di ogni immobile.{{w}}",
  "od.pages.SollIst.zuDenObjekten": "Agli immobili",
  "od.pages.SollIst.erfuelltProzent": "{{pct}}% svolto",
+ "od.pages.SollIst.nichtErledigt": "Non svolto: {{tage}}",
  "od.pages.SollIst.keineLeistungenInDiesem": "Nessun servizio in questo mese.",
  "od.pages.Team.neuenTeamCodeErzeugen": "Generare un nuovo codice team? Quello attuale smette subito di valere. Chi è già nel team ci resta.",
  "od.pages.Team.ausDemTeamEntfernen": "Rimuovere {{email}} dal team? Gli interventi già registrati restano.",

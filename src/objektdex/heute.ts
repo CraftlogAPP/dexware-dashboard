@@ -1,8 +1,8 @@
 // „Heute“ im Klartext: WELCHE Leistung ist überfällig, offen oder erledigt — die Datenbank (today_overview) liefert je Objekt
 // nur Zahlen. Gleiche Regeln wie dort (turnus.ts); passt die eigene Rechnung nicht zu den Zahlen des Servers, gibt es keine
 // Aufgabenliste (die Seite zeigt dann wie früher nur die Zahlen), nie eine falsche.
-import { dayOf, erledigtAb, isDue, lastDueBefore, type Day, type ServiceLike } from './turnus.ts';
-import type { OdOperation, OdService, OdTodayRow } from './types.ts';
+import { addDays, dayOf, erledigtAb, isDue, lastDueBefore, type Day, type ServiceLike } from './turnus.ts';
+import type { OdOperation, OdService, OdSollIstRow, OdTodayRow } from './types.ts';
 
 export interface HeuteAufgabe {
   id: string;
@@ -77,3 +77,29 @@ export function heuteObjekt(row: OdTodayRow, services: OdService[], ops: OdOpera
 
 /** Ältester verpasster Termin eines Objekts (zum Sortieren: am längsten überfällig zuerst). */
 export const aeltesterTermin = (a: HeuteAufgabe[] | null | undefined): Day => a?.find((x) => x.art === 'overdue')?.seit ?? '9999-12-31';
+
+/**
+ * Soll/Ist im Klartext: WELCHE Termine fehlen („21 von 22“ → 17.12.). Ein Termin gilt als erledigt, wenn die Leistung bis zum
+ * Tag vor dem nächsten Termin gemacht wurde (nachgeholt zählt, wie bei „überfällig“). Nur, wenn Soll, Ist und Fehlzahl genau
+ * zu den Zahlen des Servers passen — sonst null (dann stehen nur die Zahlen da), nie ein falscher Tag.
+ * @param ops Einsätze des Zeitraums (auch anderer Objekte)
+ */
+export function fehlendeTermine(row: Pick<OdSollIstRow, 'service_id' | 'soll' | 'ist'>, s: OdService | undefined, ops: OdOperation[], from: Day, to: Day): Day[] | null {
+  if (!s || row.soll == null || row.ist >= row.soll) return null;
+  const t = alsTurnus(s);
+  const termine: Day[] = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) if (isDue(t, d)) termine.push(d);
+  const erledigt = new Set<Day>();
+  for (const o of ops) {
+    if (o.canceled || o.property_id !== s.property_id || !o.service_ids.includes(s.id)) continue;
+    const d = dayOf(o.started_at);
+    if (d >= from && d <= to) erledigt.add(d);
+  }
+  if (termine.length !== row.soll || erledigt.size !== row.ist) return null;
+  const fehlt = termine.filter((termin, i) => {
+    const ab = erledigtAb(t, termin);
+    const vor = termine[i + 1] ? erledigtAb(t, termine[i + 1]) : null;
+    return ![...erledigt].some((d) => d >= ab && (vor === null || d < vor));
+  });
+  return fehlt.length === row.soll - row.ist ? fehlt : null;
+}

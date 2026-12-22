@@ -281,6 +281,7 @@
  "od.pages.SollIst.nochKeineAktivenObjekte": "Nie ma jeszcze aktywnych obiektów – plan/wykonanie powstaje z usług każdego obiektu.{{w}}",
  "od.pages.SollIst.zuDenObjekten": "Do obiektów",
  "od.pages.SollIst.erfuelltProzent": "{{pct}}% wykonania",
+ "od.pages.SollIst.nichtErledigt": "Nie wykonano: {{tage}}",
  "od.pages.SollIst.keineLeistungenInDiesem": "Brak usług w tym miesiącu.",
  "od.pages.Team.neuenTeamCodeErzeugen": "Wygenerować nowy kod zespołu? Dotychczasowy od razu przestanie działać. Kto już jest w zespole, zostaje.",
  "od.pages.Team.ausDemTeamEntfernen": "Usunąć {{email}} z zespołu? Dotychczasowe zlecenia zostają.",

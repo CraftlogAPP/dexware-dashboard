@@ -168,10 +168,11 @@ function Formular({
               const an = objekte.has(p.id);
               const n = zahl(p.id);
               return (
-                <tr key={p.id} className={an ? undefined : 'wd-imp-off'}>
+                <tr key={p.id} className={an ? 'od-an' : undefined}>
                   <td>
                     <input
                       type="checkbox"
+                      id={`od-wahl-${p.id}`}
                       aria-label={$t('od.pages.Leistungen.objektWaehlen', { name: p.name })}
                       checked={an}
                       disabled={!!busy}
@@ -186,8 +187,10 @@ function Formular({
                     />
                   </td>
                   <td className="wrap">
-                    <b>{p.name}</b>
-                    <span className="wd-imp-sub">{p.address || $t('od.pages.Leistungen.ohneAdresse')}</span>
+                    <label className="od-wahl" htmlFor={`od-wahl-${p.id}`}>
+                      <b>{p.name}</b>
+                      <span className="wd-imp-sub">{p.address || $t('od.pages.Leistungen.ohneAdresse')}</span>
+                    </label>
                   </td>
                   <td>{n ? n : <span className="badge amber">{$t('od.pages.Leistungen.keine')}</span>}</td>
                 </tr>

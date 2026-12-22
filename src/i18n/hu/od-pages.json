@@ -281,6 +281,7 @@
  "od.pages.SollIst.nochKeineAktivenObjekte": "Még nincs aktív ingatlan – a tervezett/elvégzett az ingatlanonkénti feladatokból áll össze.{{w}}",
  "od.pages.SollIst.zuDenObjekten": "Tovább az ingatlanokhoz",
  "od.pages.SollIst.erfuelltProzent": "{{pct}}% teljesítve",
+ "od.pages.SollIst.nichtErledigt": "Elmaradt: {{tage}}",
  "od.pages.SollIst.keineLeistungenInDiesem": "Ebben a hónapban nincs feladat.",
  "od.pages.Team.neuenTeamCodeErzeugen": "Új csapatkódot hozol létre? Az eddigi azonnal érvénytelenné válik. Aki már a csapatban van, benne marad.",
  "od.pages.Team.ausDemTeamEntfernen": "Eltávolítod a csapatból: {{email}}? Az eddigi munkák megmaradnak.",

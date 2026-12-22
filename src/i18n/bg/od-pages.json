@@ -281,6 +281,7 @@
  "od.pages.SollIst.nochKeineAktivenObjekte": "Все още няма активни обекти – план/изпълнение се получава от услугите за всеки обект.{{w}}",
  "od.pages.SollIst.zuDenObjekten": "Към обектите",
  "od.pages.SollIst.erfuelltProzent": "{{pct}}% изпълнение",
+ "od.pages.SollIst.nichtErledigt": "Неизпълнено: {{tage}}",
  "od.pages.SollIst.keineLeistungenInDiesem": "Няма услуги през този месец.",
  "od.pages.Team.neuenTeamCodeErzeugen": "Да създадете ли нов код на екипа? Досегашният веднага става невалиден. Който вече е в екипа, остава.",
  "od.pages.Team.ausDemTeamEntfernen": "Да премахнете ли {{email}} от екипа? Досегашните обслужвания остават.",

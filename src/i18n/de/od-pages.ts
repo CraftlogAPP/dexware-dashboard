@@ -296,6 +296,7 @@ registrieren({
   'od.pages.SollIst.nochKeineAktivenObjekte': 'Noch keine aktiven Objekte – Soll/Ist entsteht aus den Leistungen je Objekt.{{w}}',
   'od.pages.SollIst.zuDenObjekten': 'Zu den Objekten',
   'od.pages.SollIst.erfuelltProzent': '{{pct}} % erfüllt',
+  'od.pages.SollIst.nichtErledigt': 'Nicht erledigt: {{tage}}',
   'od.pages.SollIst.keineLeistungenInDiesem': 'Keine Leistungen in diesem Monat.',
   // src/objektdex/pages/Team.tsx
   'od.pages.Team.neuenTeamCodeErzeugen': 'Neuen Team-Code erzeugen? Der bisherige wird sofort ungültig. Wer schon im Team ist, bleibt drin.',

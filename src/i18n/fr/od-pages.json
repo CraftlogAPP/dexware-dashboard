@@ -281,6 +281,7 @@
  "od.pages.SollIst.nochKeineAktivenObjekte": "Aucun site actif pour l’instant – le prévu/réalisé se construit à partir des prestations de chaque site.{{w}}",
  "od.pages.SollIst.zuDenObjekten": "Vers les sites",
  "od.pages.SollIst.erfuelltProzent": "{{pct}} % réalisé",
+ "od.pages.SollIst.nichtErledigt": "Non réalisé : {{tage}}",
  "od.pages.SollIst.keineLeistungenInDiesem": "Aucune prestation ce mois-ci.",
  "od.pages.Team.neuenTeamCodeErzeugen": "Générer un nouveau code d’équipe ? L’ancien devient aussitôt invalide. Les personnes déjà dans l’équipe y restent.",
  "od.pages.Team.ausDemTeamEntfernen": "Retirer {{email}} de l’équipe ? Les interventions déjà enregistrées sont conservées.",
