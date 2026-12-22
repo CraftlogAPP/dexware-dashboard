@@ -253,7 +253,7 @@ console.log('\n[8] Quelltext-Wächter');
   check('Karte „Heute Nacht“ lädt geteilt (ein Abruf je Seite)', /ladeHeuteNachtGeteilt\(client, orgId\)/.test(lies('src/winterdex/HeuteNacht.tsx')) && /ladeHeuteNachtGeteilt/.test(lies('src/winterdex/MorgenKopf.tsx')));
   // Alex 02.12.: Karte am Monatsanfang und Link „Monatsrückblick“ nur für Inhaber/Verwalter (App: gar nicht mehr für Mitarbeiter)
   check('Übersicht: chef = Inhaber/Verwalter', /const chef = orgCtx\?\.role === 'owner' \|\| orgCtx\?\.role === 'admin';/.test(ov));
-  check('Übersicht: Karte „Dein <Monat>“ nur für chef', /\{orgCtx && chef && <RueckblickHinweis /.test(ov) && (ov.match(/<RueckblickHinweis /g) ?? []).length === 1);
+  check('Übersicht: Karte „Dein <Monat>“ nur für chef', /\{orgCtx && \(\s*<MorgenKopf[\s\S]*\{chef && <RueckblickHinweis /.test(ov) && (ov.match(/<RueckblickHinweis /g) ?? []).length === 1);
   check('Übersicht: dauerhafter Link „Monatsrückblick“ nur für chef', /\{chef && <> <Link to="rueckblick">Monatsrückblick<\/Link><\/>\}/.test(ov) && (ov.match(/to="rueckblick"/g) ?? []).length === 1);
   check('Route „rueckblick“ im WinterDex-Bereich',/<Route path="rueckblick" element=\{<Rueckblick \/>\} \/>/.test(lies('src/winterdex/WinterdexArea.tsx')));
   for (const f of ['src/winterdex/morgenDaten.ts', 'src/winterdex/MorgenKopf.tsx', 'src/winterdex/monatsRueckblick.ts', 'src/winterdex/rueckblickDaten.ts', 'src/winterdex/RueckblickHinweis.tsx', 'src/winterdex/pages/Rueckblick.tsx'])

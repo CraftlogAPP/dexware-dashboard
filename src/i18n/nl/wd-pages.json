@@ -339,6 +339,8 @@
  "wd.pages.Properties.verstanden": "Begrepen",
  "wd.pages.Properties.sa": "za {{sa}}",
  "wd.pages.Properties.so": "zo {{so}}",
+
+ "wd.pages.Properties.taeglich": "dagelijks {{z}}",
  "wd.pages.PropertyDetail.objektNichtGefunden": "Object niet gevonden.",
  "wd.pages.PropertyDetail.alleObjekte": "← Alle objecten",
  "wd.pages.PropertyDetail.bearbeiten": "Bewerken",

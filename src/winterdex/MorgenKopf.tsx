@@ -5,6 +5,7 @@
 // Einsätze seit Mitternacht). MorgenKopfKarte ist rein (Vorschau /vorschau?app=winterdex&seite=morgen).
 // Darunter die Einsatz-Steuerung (06.12.2026) — sie nutzt denselben Team-Stand (laufende Anweisungen, Schalter) — und für
 // Inhaber/Verwalter „Heute kein Einsatz nötig“ (11.12.2026, nur ohne angeordneten Einsatz).
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { Coffee, Moon, Snowflake, Sun, Thermometer, Users } from 'lucide-react';
@@ -126,7 +127,20 @@ export function MorgenKopfKarte({
               {$tj('wd.MorgenKopf.aussendienstOeffnenOffen', { offen: bilanz.offen })}
             </Link>
           )}
-          {knopf === 'offene' && (
+          {/* wenige offene Objekte stehen gleich mit Namen da, viele erst auf Wunsch */}
+          {knopf === 'offene' && bilanz.offeneIds.length <= 8 && (
+            <div className="wd-morgen-offen">
+              <span className="wd-morgen-offen-titel">{$t('wd.MorgenKopf.nochOffen')}</span>
+              <ul>
+                {bilanz.offeneIds.map((id) => (
+                  <li key={id}>
+                    <Link to={links.objekt(id)}>{namen.get(id) ?? $t('wd.MorgenKopf.objekt')}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {knopf === 'offene' && bilanz.offeneIds.length > 8 && (
             <details className="wd-morgen-offen">
               <summary className="btn ghost wd-morgen-knopf">
                 {bilanz.offen === 1 ? $t('wd.MorgenKopf.t1OffenesObjektAnzeigen') : $t('wd.MorgenKopf.offeneObjekteAnzeigen', { offen: bilanz.offen, '#': bilanz.offen })}
@@ -158,6 +172,8 @@ export function MorgenKopf({
   ops,
   links,
   onObjekteNeu,
+  children,
+  rechts,
 }: {
   client: SupabaseClient;
   orgId: string;
@@ -167,6 +183,10 @@ export function MorgenKopf({
   objekte: ReadonlyArray<SteuerObjekt> | null;
   /** Zuständigkeit geändert → Objekte neu laden */
   onObjekteNeu?: () => void;
+  /** Hinweise und Karte „Heute Nacht“: am PC links unter dem Kopf (Einsatz-Steuerung rechts daneben), am Handy ganz unten */
+  children?: ReactNode;
+  /** Kennzahlen: am PC rechts unter der Einsatz-Steuerung, am Handy unter dem Wetter */
+  rechts?: ReactNode;
   ops: ReadonlyArray<{ property_id: string; started_at: string; canceled: boolean; action?: string | null }> | null | undefined;
   links: { aussendienst: string; objekt: (id: string) => string };
 }) {
@@ -191,8 +211,15 @@ export function MorgenKopf({
   const kontrolliert = bilanz && objekte ? kontrolliertZeile(nurKontrolliert(bilanz, objekte.map((o) => o.id), ops, jetzt, tz)) : null;
   const namen = new Map((objekte ?? []).map((o) => [o.id, o.name]));
   return (
-    <>
+    <div className="wd-tag">
+      <div className="wd-tag-links">
       <MorgenKopfKarte jetzt={jetzt} tz={tz} lage={lage} bilanz={bilanz} team={team} kontrolliert={kontrolliert} rolle={rolle} namen={namen} links={links} />
+      {children}
+      </div>
+      <div className="wd-tag-rechts">
+      {/* ohne ein einziges Objekt gibt es nichts anzuordnen und nichts festzuhalten */}
+      {objekte?.length !== 0 && (
+      <>
       <EinsatzSteuerung
         client={client}
         orgId={orgId}
@@ -205,6 +232,10 @@ export function MorgenKopf({
         onObjekteNeu={onObjekteNeu ?? (() => {})}
       />
       <KeinEinsatzKnopf client={client} orgId={orgId} tz={tz} rolle={rolle} angeordnet={stand.loading || (stand.data?.ea?.length ?? 0) > 0} />
-    </>
+      </>
+      )}
+      {rechts}
+      </div>
+    </div>
   );
 }

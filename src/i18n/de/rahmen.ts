@@ -502,6 +502,8 @@ registrieren({
   // src/components/ui.tsx
   'rahmen.components.ui.esGibtUngespeicherteAenderungen': 'Es gibt ungespeicherte Änderungen. Seite trotzdem verlassen? Die Änderungen gehen dann verloren.',
   'rahmen.components.ui.erneutVersuchen': 'Erneut versuchen',
+  // Handy: lange Listen zeigen zuerst 40 Karten (components/handyAnsicht.ts)
+  'rahmen.components.ui.weitereAnzeigen': 'Noch {{n}} anzeigen',
   'rahmen.components.ui.aktiv': 'aktiv',
   'rahmen.components.ui.storniert': 'Storniert',
   // src/lib/abo.ts

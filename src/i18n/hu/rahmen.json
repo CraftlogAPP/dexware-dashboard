@@ -474,6 +474,7 @@
  "rahmen.components.form.speichern2": "Mentés…",
  "rahmen.components.form.bitteWaehlen": "Válassz…",
  "rahmen.components.ui.esGibtUngespeicherteAenderungen": "Vannak nem mentett módosítások. Mégis elhagyod az oldalt? A módosítások elvesznek.",
+ "rahmen.components.ui.weitereAnzeigen": "További {{n}} megjelenítése",
  "rahmen.components.ui.erneutVersuchen": "Próbáld újra",
  "rahmen.components.ui.aktiv": "aktív",
  "rahmen.components.ui.storniert": "Sztornózva",

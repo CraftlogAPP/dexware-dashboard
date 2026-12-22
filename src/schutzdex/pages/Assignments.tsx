@@ -8,6 +8,7 @@ import { addAssignment, fetchAssignments, fetchBriefings, fetchMembers } from '.
 import { AssignmentBadge } from '../badges';
 import { briefingTitleMap, isOverdue, nameMap } from '../labels';
 import type { Assignment } from '../types';
+import { WIEDERHOLUNG } from '../exportLists';
 
 type StatusFilter = '' | 'offen' | 'ueberfaellig' | 'erledigt';
 
@@ -165,7 +166,7 @@ export function Assignments() {
                           {briefingTitles.get(a.briefing_id) ?? '—'}
                         </td>
                         <td>{a.faellig_am ? fmtDate(a.faellig_am) : '—'}</td>
-                        <td className="muted">{a.wiederholung}</td>
+                        <td className="muted">{WIEDERHOLUNG[a.wiederholung ?? ''] ?? a.wiederholung}</td>
                         <td>
                           <AssignmentBadge assignment={a} />
                         </td>

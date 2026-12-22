@@ -474,6 +474,7 @@
  "rahmen.components.form.speichern2": "Запазване…",
  "rahmen.components.form.bitteWaehlen": "Моля, изберете…",
  "rahmen.components.ui.esGibtUngespeicherteAenderungen": "Има незапазени промени. Да напуснете страницата въпреки това? Тогава промените ще бъдат загубени.",
+ "rahmen.components.ui.weitereAnzeigen": "Покажете още {{n}}",
  "rahmen.components.ui.erneutVersuchen": "Опитайте отново",
  "rahmen.components.ui.aktiv": "активно",
  "rahmen.components.ui.storniert": "Анулирано",

@@ -474,6 +474,7 @@
  "rahmen.components.form.speichern2": "Salvataggio…",
  "rahmen.components.form.bitteWaehlen": "Scegli…",
  "rahmen.components.ui.esGibtUngespeicherteAenderungen": "Ci sono modifiche non salvate. Lasciare comunque la pagina? Le modifiche andranno perse.",
+ "rahmen.components.ui.weitereAnzeigen": "Mostra altri {{n}}",
  "rahmen.components.ui.erneutVersuchen": "Riprova",
  "rahmen.components.ui.aktiv": "attivo",
  "rahmen.components.ui.storniert": "Annullato",

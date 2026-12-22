@@ -39,7 +39,7 @@ export interface BriefingExportInput {
   now?: Date;
 }
 
-const WIEDERHOLUNG: Record<string, string> = { jaehrlich: 'Jährlich', halbjaehrlich: 'Halbjährlich', einmalig: 'Einmalig' };
+export const WIEDERHOLUNG: Record<string, string> = { jaehrlich: 'Jährlich', halbjaehrlich: 'Halbjährlich', einmalig: 'Einmalig' };
 
 const cmpText = (a: string, b: string) => a.localeCompare(b, 'de', { sensitivity: 'base', numeric: true });
 const cmpStr = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);

@@ -378,6 +378,7 @@ function Shell() {
         <NavLink to={`${base}/einsaetze`}><Snowflake className="i" aria-hidden />{$t('wd.WinterdexArea.einsaetze')}</NavLink>
         <NavLink to={`${base}/strecken`}><RouteIcon className="i" aria-hidden />{$t('wd.WinterdexArea.fahrten')}</NavLink>
         <NavLink to={`${base}/team`}><Users className="i" aria-hidden />{$t('wd.WinterdexArea.team')}</NavLink>
+        <span className="nav-trenner" aria-hidden />
         <NavLink to={`${base}/bericht`}><FileDown className="i" aria-hidden />{$t('wd.WinterdexArea.nachweisPdf')}</NavLink>
         {(data?.role === 'owner' || data?.role === 'admin') && (
           <NavLink to={`${base}/kunden-links`}><Link2 className="i" aria-hidden />{$t('wd.WinterdexArea.kundenLinks')}</NavLink>
@@ -385,6 +386,7 @@ function Shell() {
         {(data?.role === 'owner' || data?.role === 'admin') && (
           <NavLink to={`${base}/schadenfall-akte`}><FileSearch className="i" aria-hidden />{$t('wd.WinterdexArea.schadenfallAkte')}</NavLink>
         )}
+        <span className="nav-trenner" aria-hidden />
         <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden />{$t('wd.WinterdexArea.abo')}</NavLink>
         {/* Dankeschön (Gutschein für eine andere Dexware-App) und „Nach dem Winter“ (ObjektDex) nur für Betriebe in DE/AT/CH/LI
             in deutscher Oberfläche (wetterFaehig.ts wie die App) */}
@@ -394,6 +396,7 @@ function Shell() {
         {OBJEKTDEX_OEFFENTLICH && angebote && (
           <NavLink to={`${base}/nach-dem-winter`}><Sprout className="i" aria-hidden />{$t('wd.WinterdexArea.nachDemWinter')}</NavLink>
         )}
+        <span className="nav-trenner" aria-hidden />
         {/* Hilfe: die Einführung als PDF (alle Funktionen mit Bildern), öffnet sich in einem neuen Tab */}
         <a href={EINFUEHRUNG_URL} target="_blank" rel="noopener noreferrer" title={$t('wd.WinterdexArea.winterdexEinfuehrungAlsPdf')}>
           <BookOpen className="i" aria-hidden />{$t('wd.WinterdexArea.einfuehrungPdf')}

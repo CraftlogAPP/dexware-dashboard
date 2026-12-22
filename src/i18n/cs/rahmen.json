@@ -474,6 +474,7 @@
  "rahmen.components.form.speichern2": "Ukládá se…",
  "rahmen.components.form.bitteWaehlen": "Vyberte prosím…",
  "rahmen.components.ui.esGibtUngespeicherteAenderungen": "Máte neuložené změny. Přesto stránku opustit? Změny se pak ztratí.",
+ "rahmen.components.ui.weitereAnzeigen": "Zobrazit další ({{n}})",
  "rahmen.components.ui.erneutVersuchen": "Zkusit znovu",
  "rahmen.components.ui.aktiv": "aktivní",
  "rahmen.components.ui.storniert": "Stornováno",

@@ -474,6 +474,7 @@
  "rahmen.components.form.speichern2": "Gemmer…",
  "rahmen.components.form.bitteWaehlen": "Vælg …",
  "rahmen.components.ui.esGibtUngespeicherteAenderungen": "Der er ændringer, som ikke er gemt. Vil du forlade siden alligevel? Så går ændringerne tabt.",
+ "rahmen.components.ui.weitereAnzeigen": "Vis {{n}} mere",
  "rahmen.components.ui.erneutVersuchen": "Prøv igen",
  "rahmen.components.ui.aktiv": "aktiv",
  "rahmen.components.ui.storniert": "Annulleret",

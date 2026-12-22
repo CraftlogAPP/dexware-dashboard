@@ -86,7 +86,7 @@ export function Properties() {
         <h1 style={{ margin: 0 }}>{$t('wd.pages.Properties.objekte')}</h1>
         <div className="spacer" />
         {/* Knöpfe zusammen rechts (sonst verteilt section-head sie über die Breite) */}
-        <div className="row" style={{ justifyContent: 'flex-end' }}>
+        <div className="row kopf-knoepfe">
           {/* Objektliste für alle Rollen und gratis: die eigenen Daten gehören dem Betrieb */}
           <ExcelButton
             label={$t('wd.pages.Properties.objektliste')}
@@ -252,6 +252,8 @@ export function Properties() {
 
 export function dutyLabel(d: DutyTimes | null | undefined): string {
   if (!d) return '—';
+  // an allen Tagen dieselbe Zeit (Vorgabe in AT): einmal statt dreimal
+  if (d.mo_fr && d.mo_fr === d.sa && d.sa === d.so) return $t('wd.pages.Properties.taeglich', { z: d.mo_fr });
   const parts: string[] = [];
   if (d.mo_fr) parts.push(`Mo–Fr ${d.mo_fr}`);
   if (d.sa) parts.push($t('wd.pages.Properties.sa', { sa: d.sa }));

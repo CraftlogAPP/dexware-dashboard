@@ -638,6 +638,13 @@ button.badge:hover {
 .app-nav a.active .i {
   color: var(--accent-text);
 }
+/* Gruppen im Menü (tägliche Arbeit · Nachweise · Konto · Hilfe): eine feine Linie statt 13 gleicher Zeilen */
+.app-nav .nav-trenner {
+  flex: none;
+  height: 1px;
+  margin: 7px 12px;
+  background: var(--border);
+}
 .app-nav .nav-footer {
   margin-top: auto;
   padding: 14px 12px 0;
@@ -688,6 +695,11 @@ button.badge:hover {
     white-space: nowrap;
     padding: 7px 11px;
   }
+  .app-nav .nav-trenner {
+    width: 1px;
+    height: auto;
+    margin: 9px 4px;
+  }
   .app-nav .nav-footer {
     display: none;
   }
@@ -722,6 +734,26 @@ button.badge:hover {
   font-size: 13px;
   color: var(--muted);
   font-weight: 500;
+}
+/* Detailseiten (Objekt, Einsatz, Gerät …): Beschriftung klein und gedämpft, der Wert trägt — vorher sah beides gleich aus */
+.kpi-grid > .card > .kpi-label {
+  margin-bottom: 3px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+/* Überschrift einer Karte mit Symbol davor */
+.karten-kopf {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 15.5px;
+  font-weight: 650;
+}
+.karten-kopf > .i {
+  flex: none;
+  color: var(--accent-text);
 }
 .kpi .kpi-value {
   margin-top: 4px;
@@ -837,6 +869,120 @@ tbody tr:last-child td {
     /* höchstens gut die halbe Breite, Text bricht um — links bleibt der Name lesbar */
     max-width: 52vw;
     white-space: normal;
+  }
+}
+
+/* „Noch n anzeigen“ gibt es nur in der Karten-Ansicht (Fenster wieder breit → weg) */
+.table-wrap > .btn.karten-mehr {
+  display: none;
+}
+/* ---------- Tabellen als Karten (Handy, 22.12.2026) ----------
+   components/handyAnsicht.ts setzt data-karten an Tabellen, die nicht auf den Schirm passen, und beschriftet die Zellen:
+   Titel · Status daneben · darunter je Wert die Spaltenüberschrift. Gilt für alle Bereiche. */
+@media screen and (max-width: 640px) {
+  .table-wrap > table[data-karten],
+  .table-wrap > table[data-karten] > tbody,
+  .table-wrap > table[data-karten] > tfoot {
+    display: block;
+  }
+  .table-wrap > table[data-karten] > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .table-wrap > table[data-karten] > * > tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    padding: 13px 14px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .table-wrap > table[data-karten] > :last-child > tr:last-child {
+    border-bottom: none;
+  }
+  .table-wrap > table[data-karten] > * > tr > [data-zelle] {
+    display: block;
+    position: static !important; /* gegen die feste Status-Spalte (th.st) oben */
+    flex: 0 0 calc(50% - 7px);
+    order: 1;
+    min-width: 0;
+    max-width: none !important;
+    padding: 0;
+    border: 0;
+    background: none !important;
+    box-shadow: none !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    text-align: left !important;
+  }
+  /* lange Listen: erst 40 Karten, dann „Noch n anzeigen“ (ZUERST in handyAnsicht.ts) */
+  .table-wrap > table[data-karten][data-gekuerzt] > tbody > tr:nth-child(n + 41) {
+    display: none;
+  }
+  .table-wrap > .btn.karten-mehr {
+    display: flex;
+    justify-content: center;
+    width: calc(100% - 28px);
+    margin: 14px;
+  }
+  .table-wrap > table[data-karten] > * > tr > [data-spalte]::before {
+    content: attr(data-spalte);
+    display: block;
+    margin-bottom: 1px;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 11.5px;
+    line-height: 1.35;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  /* langes Abzeichen („Kontrolliert — keine Maßnahme nötig“) bricht um statt in den Nachbarwert zu ragen */
+  .table-wrap > table[data-karten] .badge {
+    max-width: 100%;
+    border-radius: 13px;
+    white-space: normal;
+  }
+  .table-wrap > table[data-karten] > * > tr > [data-zelle='titel'] {
+    order: -2;
+    flex: 1 1 0;
+    min-width: 55%;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .table-wrap > table[data-karten] > * > tr > [data-zelle='status'] {
+    order: -1;
+    flex: none;
+    max-width: 100%;
+  }
+  .table-wrap > table[data-karten] > * > tr > [data-zelle='wahl'] {
+    order: -3;
+    flex: none;
+  }
+  .table-wrap > table[data-karten] > * > tr > [data-zelle='knopf'],
+  .table-wrap > table[data-karten] > * > tr > [data-zelle='breit'] {
+    flex: 1 1 100%;
+  }
+  .table-wrap > table[data-karten] > * > tr > [data-zelle='leer'] {
+    display: none;
+  }
+  /* lange Listen (WinterDex „Einsätze“): Titel + Status, darunter alles in einem Satz; Knöpfe stehen auf der Detailseite */
+  .table-wrap.karten-kurz > table[data-karten] > * > tr {
+    gap: 2px 12px;
+    padding: 11px 14px 12px;
+  }
+  .table-wrap.karten-kurz > table[data-karten] > * > tr > [data-zelle='wert'] {
+    flex: none;
+    max-width: 100%;
+    font-size: 13px;
+  }
+  .table-wrap.karten-kurz > table[data-karten] > * > tr > [data-zelle='wert']::before {
+    content: none;
+  }
+  .table-wrap.karten-kurz > table[data-karten] > * > tr > [data-zelle='status'] > .small,
+  .table-wrap.karten-kurz > table[data-karten] > * > tr > [data-zelle='knopf'] {
+    display: none;
   }
 }
 
@@ -1279,6 +1425,43 @@ select option {
   font-weight: 650;
   letter-spacing: -0.015em;
   margin: 0;
+}
+
+/* Seitentitel mit Knöpfen daneben: gleich hoch wie auf Seiten ohne Knöpfe (vorher 30 px tiefer) */
+.section-head:has(> h1) {
+  margin-top: 0;
+  align-items: center;
+}
+.kopf-knoepfe {
+  justify-content: flex-end;
+}
+/* „← Alle …“ über dem Titel sitzt auf derselben Höhe wie der Titel anderer Seiten */
+.app-main > p.small:first-child {
+  margin-top: 0;
+}
+@media (max-width: 640px) {
+  /* mehrere Knöpfe neben dem Titel: der wichtigste zuerst und breit, der Rest zu zweit statt fünf Zeilen am rechten Rand */
+  .section-head:has(> h1) > .row:has(> .btn:nth-of-type(n + 2)),
+  .kopf-knoepfe {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+  .section-head:has(> h1) > .row:has(> .btn:nth-of-type(n + 2)) > .btn,
+  .kopf-knoepfe > .btn {
+    justify-content: center;
+    padding-inline: 8px;
+    font-size: 13px;
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .section-head:has(> h1) > .row:has(> .btn:nth-of-type(n + 2)) > .btn:not(.ghost),
+  .kopf-knoepfe > .btn:not(.ghost) {
+    order: -1;
+    grid-column: 1 / -1;
+    font-size: 15px;
+  }
 }
 
 /* Abo-Seite: Karten untereinander mit gleichmäßigem Abstand */
@@ -5769,6 +5952,51 @@ input {
 [data-theme='light'] .mt-eintrag:focus-visible {
   background: rgba(0, 0, 0, 0.04);
 }
+/* Sprachwahl im Kopf (nur andere Sprachen bzw. fremdsprachiger Browser): am PC Symbol + Name, am Handy nur das Symbol —
+   die Auswahl liegt unsichtbar darüber und bleibt so ein normales Auswahlfeld */
+.sprach-wahl-huelle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.sprach-wahl-huelle > .i {
+  position: absolute;
+  left: 9px;
+  pointer-events: none;
+  color: var(--muted);
+}
+.sprach-wahl-huelle > select.sprach-wahl {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  min-height: 34px;
+  padding: 4px 8px 4px 31px;
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  .sprach-wahl-huelle {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .sprach-wahl-huelle > .i {
+    position: static;
+    color: var(--text);
+  }
+  .sprach-wahl-huelle > select.sprach-wahl {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+  }
+  .sprach-wahl-huelle:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
 /* Kopfzeile mit Glocke am Handy: nichts ragt heraus (gemessen 320–1000 px) — erst weicht der Schriftzug „Dexware“, dann
    der Text „WinterDex“ (das Symbol bleibt), am ganz schmalen Handy (≤ 340 px) auch das Symbol. Glocke, „Außendienst“ und
    „Abmelden“ bleiben immer ganz sichtbar (Abmelden schrumpft nicht mehr aus dem Bild). */
@@ -6149,6 +6377,17 @@ input {
   padding: 0;
   list-style: none;
 }
+.wd-morgen-offen-titel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+div.wd-morgen-offen {
+  margin-top: 10px;
+}
+div.wd-morgen-offen ul {
+  margin-top: 6px;
+}
 .wd-morgen-offen li a {
   display: inline-block;
   padding: 4px 11px;
@@ -6160,6 +6399,61 @@ input {
 }
 .wd-morgen-offen li a:hover {
   border-color: var(--border-strong);
+}
+
+/* Übersicht (22.12.2026): Am PC steht alles für den Morgen auf dem ersten Bildschirm — links Tag und Wetter, rechts, was der
+   Chef tun kann. Am Handy die alte Reihenfolge untereinander: Tag, Einsatz-Steuerung, Wetter. */
+.wd-tag {
+  display: flex;
+  flex-direction: column;
+}
+.wd-tag-links {
+  display: contents;
+}
+.wd-tag-rechts {
+  display: contents;
+}
+.wd-tag-rechts > * {
+  order: 1;
+}
+.wd-tag-rechts > .kpi-grid {
+  order: 3;
+}
+.wd-tag-links > :not(.wd-morgen) {
+  order: 2;
+}
+@media (min-width: 1200px) {
+  .wd-tag:not(:has(> .wd-tag-rechts:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 372px;
+    align-items: start;
+    column-gap: 18px;
+  }
+  .wd-tag-links,
+  .wd-tag-rechts {
+    display: block;
+    min-width: 0;
+  }
+  .wd-tag-rechts > .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+    margin: 0;
+  }
+  .wd-tag-rechts > .card:first-child {
+    margin-top: 0;
+  }
+  /* schmale Spalte: Text oben, Feld und Knöpfe über die ganze Breite */
+  .wd-tag-rechts .wd-kein {
+    padding: 16px 20px 18px;
+  }
+  .wd-tag-rechts .wd-kein-text,
+  .wd-tag-rechts .wd-kein-notiz,
+  .wd-tag-rechts .wd-kein-zeile > .btn {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .wd-tag-rechts .wd-kein-zeile > .btn {
+    justify-content: center;
+  }
 }
 
 /* Einsatz-Steuerung (06.12.2026): Karte unter dem Tageskopf — laufende Anweisungen, anordnen, Zuständigkeit, Schalter */

@@ -474,6 +474,7 @@
  "rahmen.components.form.speichern2": "Tallennetaan…",
  "rahmen.components.form.bitteWaehlen": "Valitse…",
  "rahmen.components.ui.esGibtUngespeicherteAenderungen": "Muutoksia ei ole tallennettu. Poistutaanko sivulta silti? Muutokset menetetään.",
+ "rahmen.components.ui.weitereAnzeigen": "Näytä vielä {{n}}",
  "rahmen.components.ui.erneutVersuchen": "Yritä uudelleen",
  "rahmen.components.ui.aktiv": "käytössä",
  "rahmen.components.ui.storniert": "Mitätöity",

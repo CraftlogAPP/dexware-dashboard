@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
-import { fetchOperationWithPhotos, fetchProperty } from '../api';
+import { cancelOperation, fetchOperationWithPhotos, fetchProperty } from '../api';
+import { FormDialog, s } from '../../components/form';
 import { ActionBadge, LoadGuard, useAsync } from '../../components/ui';
 import { fmtDateTime, fmtNum, fmtTime, gpsLabel } from '../../lib/format';
 import { VerifyProof } from '../../components/VerifyProof';
@@ -34,6 +36,8 @@ export function OperationDetail() {
   }, [client, id]);
   // Wetterverlauf (wetter_beleg, nur Pro — der Server entscheidet); „wird ermittelt“ → fragt selbst nach
   const wetter = useWetterNachladen(client, 'operation', id);
+  // Stornieren auch hier (wie in der Liste, nur Inhaber) — am Handy zeigt die kurze Liste den Knopf nicht mehr
+  const [storno, setStorno] = useState(false);
 
   return (
     <LoadGuard state={state}>
@@ -46,8 +50,35 @@ export function OperationDetail() {
             </p>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <h1 style={{ marginBottom: 0 }}>{$t('wd.pages.OperationDetail.einsatz')}{fmtDateTime(op.started_at, tz)}</h1>
-              <ActionBadge action={op.action} canceled={op.canceled} />
+              <div className="row" style={{ gap: 10 }}>
+                <ActionBadge action={op.action} canceled={op.canceled} />
+                {!op.canceled && orgData?.role === 'owner' && (
+                  <button className="btn ghost small" onClick={() => setStorno(true)}>
+                    {$t('wd.pages.Operations.stornieren')}
+                  </button>
+                )}
+              </div>
             </div>
+            {storno && (
+              <FormDialog
+                title={$t('wd.pages.Operations.einsatzStornieren', { fmtDateTime: fmtDateTime(op.started_at, tz) })}
+                submitLabel={$t('wd.pages.Operations.stornieren')}
+                onClose={() => setStorno(false)}
+                onSave={async (v) => {
+                  await cancelOperation(client, op.id, s(v.reason));
+                  state.reload();
+                }}
+                fields={[
+                  {
+                    key: 'reason',
+                    label: $t('wd.pages.Operations.stornoGrund'),
+                    kind: 'textarea',
+                    required: true,
+                    hint: $t('wd.pages.Operations.derEinsatzBleibtIm'),
+                  },
+                ]}
+              />
+            )}
             <p className="muted">
               {property ? (
                 <Link to={`../objekte/${property.id}`}>{property.name}</Link>

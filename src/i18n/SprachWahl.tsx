@@ -6,6 +6,7 @@
 // Außerdem: Sprache des App-Kontos (user_metadata.sprache, schreibt die WinterDex-App) übernehmen, solange im Dashboard
 // nichts selbst gewählt wurde.
 import { useEffect } from 'react';
+import { Languages } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { kontoSprache, sprache, spracheWaehlen, SPRACHEN, SPRACHNAME, type Sprache } from './index.ts';
@@ -30,13 +31,15 @@ export function SprachWahl() {
   if (!wd) return null;
   const jetzt = sprache();
   if (jetzt === 'de' && !fremdeBrowserSprache()) return null;
+  // Am Handy nur das Symbol (index.css „.sprach-wahl-huelle“): mit dem ganzen Wort ragte die Kopfzeile 43 px aus dem Bild
   return (
+    <span className="sprach-wahl-huelle">
+    <Languages className="i" aria-hidden />
     <select
       className="sprach-wahl"
       aria-label="Sprache · Language"
       value={jetzt}
       onChange={(e) => spracheWaehlen(e.target.value as Sprache)}
-      style={{ width: 'auto', minWidth: 0, padding: '4px 8px', fontSize: 13, marginRight: 4 }}
     >
       {SPRACHEN.map((s) => (
         <option key={s} value={s}>
@@ -44,5 +47,6 @@ export function SprachWahl() {
         </option>
       ))}
     </select>
+    </span>
   );
 }

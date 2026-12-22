@@ -343,6 +343,8 @@
  "wd.pages.Properties.verstanden": "Rozumím",
  "wd.pages.Properties.sa": "So {{sa}}",
  "wd.pages.Properties.so": "Ne {{so}}",
+
+ "wd.pages.Properties.taeglich": "denně {{z}}",
  "wd.pages.PropertyDetail.objektNichtGefunden": "Objekt nenalezen.",
  "wd.pages.PropertyDetail.alleObjekte": "← Všechny objekty",
  "wd.pages.PropertyDetail.bearbeiten": "Upravit",

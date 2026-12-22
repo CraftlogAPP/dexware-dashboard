@@ -290,7 +290,7 @@ function Standort({ property, owner, onSaved }: { property: Property; owner: boo
 
   return (
     <div className="card" style={{ margin: '16px 0' }}>
-      <div className="kpi-label">
+      <div className="karten-kopf">
         <MapPin className="i" aria-hidden />{$t('wd.pages.PropertyDetail.standortFuerDenGps')}
       </div>
       {has ? (

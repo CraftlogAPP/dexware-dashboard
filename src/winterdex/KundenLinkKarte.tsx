@@ -101,7 +101,7 @@ export function KundenLinkKarteInhalt({
   return (
     <div className="card" style={{ margin: '16px 0' }} data-kunden-link>
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <div className="kpi-label">
+        <div className="karten-kopf">
           <Link2 className="i" aria-hidden />{$t('wd.KundenLinkKarte.kundenLinkFuerDen')}
         </div>
         {!pro && <span className="badge amber">{$t('wd.KundenLinkKarte.pro')}</span>}

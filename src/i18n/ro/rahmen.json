@@ -474,6 +474,7 @@
  "rahmen.components.form.speichern2": "Se salvează…",
  "rahmen.components.form.bitteWaehlen": "Alegeți…",
  "rahmen.components.ui.esGibtUngespeicherteAenderungen": "Există modificări nesalvate. Părăsiți totuși pagina? Modificările se vor pierde.",
+ "rahmen.components.ui.weitereAnzeigen": "Afișați încă {{n}}",
  "rahmen.components.ui.erneutVersuchen": "Reîncercați",
  "rahmen.components.ui.aktiv": "activ",
  "rahmen.components.ui.storniert": "Anulat",

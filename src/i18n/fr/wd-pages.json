@@ -343,6 +343,8 @@
  "wd.pages.Properties.verstanden": "Compris",
  "wd.pages.Properties.sa": "sam {{sa}}",
  "wd.pages.Properties.so": "dim {{so}}",
+
+ "wd.pages.Properties.taeglich": "tous les jours {{z}}",
  "wd.pages.PropertyDetail.objektNichtGefunden": "Site introuvable.",
  "wd.pages.PropertyDetail.alleObjekte": "← Tous les sites",
  "wd.pages.PropertyDetail.bearbeiten": "Modifier",

@@ -474,6 +474,7 @@
  "rahmen.components.form.speichern2": "Saving…",
  "rahmen.components.form.bitteWaehlen": "Please choose…",
  "rahmen.components.ui.esGibtUngespeicherteAenderungen": "There are unsaved changes. Leave the page anyway? The changes will be lost.",
+ "rahmen.components.ui.weitereAnzeigen": "Show {{n}} more",
  "rahmen.components.ui.erneutVersuchen": "Try again",
  "rahmen.components.ui.aktiv": "active",
  "rahmen.components.ui.storniert": "Cancelled",

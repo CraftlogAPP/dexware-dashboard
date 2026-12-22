@@ -1,8 +1,9 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { CircleCheck, Info, LayoutGrid, LogOut, X } from 'lucide-react';
 import { appIcon, type AppConfig } from '../apps/registry';
 import { AppAuthProvider, useAppAuth } from '../auth/AppAuthContext';
+import { useHandyAnsicht } from './handyAnsicht';
 import { LoginScreen, forgetReturnPath, takeReturnPath } from '../auth/LoginScreen';
 import { CONFIRM_TEXT } from '../auth/confirmReturn';
 import { $t } from '../i18n/index.ts';
@@ -37,8 +38,11 @@ export function AppArea({
     '--bg': app.theme.bg,
   } as React.CSSProperties;
 
+  // Handy: breite Tabellen als Karten, gewählter Menüpunkt im Bild (für alle Bereiche, handyAnsicht.ts)
+  const wurzel = useRef<HTMLDivElement>(null);
+  useHandyAnsicht(wurzel);
   return (
-    <div className="app-scope" style={style}>
+    <div className="app-scope" style={style} ref={wurzel}>
       <AppAuthProvider app={app}>
         <Gate app={app} headerAction={headerAction} dexwareLinks={dexwareLinks}>{children}</Gate>
       </AppAuthProvider>

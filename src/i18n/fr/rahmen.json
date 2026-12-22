@@ -474,6 +474,7 @@
  "rahmen.components.form.speichern2": "Enregistrement…",
  "rahmen.components.form.bitteWaehlen": "Veuillez choisir…",
  "rahmen.components.ui.esGibtUngespeicherteAenderungen": "Il y a des modifications non enregistrées. Quitter quand même la page ? Les modifications seront perdues.",
+ "rahmen.components.ui.weitereAnzeigen": "Afficher {{n}} de plus",
  "rahmen.components.ui.erneutVersuchen": "Réessayer",
  "rahmen.components.ui.aktiv": "actif",
  "rahmen.components.ui.storniert": "Annulé",

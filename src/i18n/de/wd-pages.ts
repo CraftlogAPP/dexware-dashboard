@@ -353,6 +353,7 @@ registrieren({
   'wd.pages.Properties.verstanden': 'Verstanden',
   'wd.pages.Properties.sa': 'Sa {{sa}}',
   'wd.pages.Properties.so': 'So {{so}}',
+  'wd.pages.Properties.taeglich': 'täglich {{z}}',
   // src/winterdex/pages/PropertyDetail.tsx
   'wd.pages.PropertyDetail.objektNichtGefunden': 'Objekt nicht gefunden.',
   'wd.pages.PropertyDetail.alleObjekte': '← Alle Objekte',
