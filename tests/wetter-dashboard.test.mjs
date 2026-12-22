@@ -727,7 +727,8 @@ console.log('\n[9] Team-Karte Wetter-Guide');
   check('… keine Bewertungs-Wörter in den neuen Texten', !VERBOTEN.test(qDe[2]) && !VERBOTEN.test(zDe));
   // Gegenprobe Wortlaut mit dem Impressum (Copernicus = Stufe A0, live; DWD/MeteoSchweiz/Open-Meteo = Fassung B1), falls da
   const nurText = (s) => s.replace(/<br\s*\/?>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
-  const impTexte = ['C:/Users/2easy/Desktop/winterdex-web-wt-recht-b1/impressum.html', 'C:/Users/2easy/Desktop/winterdex-web/impressum.html']
+  // aktueller Stand zuerst; die Arbeitskopie „recht-b1“ ist vom 27.11. (ohne Straßenwetter und Warnungen)
+  const impTexte = ['C:/Users/2easy/Desktop/winterdex-web/impressum.html', 'C:/Users/2easy/Desktop/winterdex-web-wt-recht-b1/impressum.html']
     .filter(existsSync).map((f) => nurText(readFileSync(f, 'utf8')));
   const impCop = impTexte.find((s) => s.includes('Copernicus WorldDEM-30'));
   if (impCop) check('… Copernicus-Vermerk wortgleich mit dem Impressum (A0)', impCop.includes(WG.QUELLEN[5].replace(/ \(Copernicus-Höhenmodell[^)]*\)$/, '')));
@@ -735,7 +736,7 @@ console.log('\n[9] Team-Karte Wetter-Guide');
   const impB1 = impTexte.find((s) => s.includes('Vorhersage Modell ICON-D2'));
   if (impB1)
     check('… Klammern DWD/MeteoSchweiz/Open-Meteo wortgleich mit dem Impressum B1',
-      ['(Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte, Straßenwetter, amtliche Warnungen und Schnee-Wecker in Deutschland)', '(Messwerte für Orte in der Schweiz)',
+      ['(Vorhersage Modell ICON-D2 für Orte in Deutschland und der Schweiz, Messwerte, Straßenwetter, amtliche Warnungen und Schnee-Wecker in Deutschland', '(Messwerte für Orte in der Schweiz)', // danach im Impressum: „; … ICON-EU … außerhalb“
         '(Momentwerte im Einsatz, ersatzweise und in älteren Nachweisen)'].every((w) => impB1.includes(w)));
   else console.log('  --    (Gegenprobe Impressum B1 übersprungen: keine winterdex-web-Arbeitskopie mit Fassung B1 gefunden)');
   const impBkg = impTexte.find((s) => s.includes('GeoBasis-DE'));

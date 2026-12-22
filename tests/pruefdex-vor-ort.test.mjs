@@ -13,6 +13,7 @@
 //
 // NICHT geprüft wird hier (läuft nicht in PGlite): PostgREST selbst, der Foto-Speicher (nur dessen Zugriffsregeln an
 // einer nachgebauten Tabelle storage.objects) und die Erweiterung http (als Attrappe, die „nicht erreichbar“ antwortet).
+import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -31,7 +32,14 @@ const R = await import(pathToFileURL(path.join(here, '../src/pruefdex/vorOrt/row
 const { buildInspectionRow, inspectorWithQualification, photoPath, FREE_LIMITS, GPS_PROOF_KEYS, STORAGE_PREFIX, withinFree } = R;
 
 const lies = (n) => readFileSync(path.join(REPO, 'supabase', n), 'utf8').replace(/\r\n/g, '\n');
-const liesApp = (n) => readFileSync(path.join(REPO, 'mobile/src', n), 'utf8').replace(/\r\n/g, '\n');
+// App-Quelltext vom Hauptzweig (origin/master), nicht aus dem Arbeitsordner: der hinkt oft viele Commits nach und meldete
+// dann Abweichungen, die es nicht gibt (22.12.2026). Mit PRUEFDEX_REPO gelten die Dateien im angegebenen Ordner.
+const liesApp = (n) => {
+  const text = process.env.PRUEFDEX_REPO
+    ? readFileSync(path.join(REPO, 'mobile/src', n), 'utf8')
+    : execFileSync('git', ['-C', REPO, 'show', `origin/master:mobile/src/${n}`], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
+  return text.replace(/\r\n/g, '\n');
+};
 const liesWeb = (n) => readFileSync(path.join(here, '..', n), 'utf8').replace(/\r\n/g, '\n');
 const ohneErweiterungen = (sql) => sql.replace(/^create extension if not exists [^;]+;/gim, '');
 const KEY = 'goog_TESTschluesselABCDEFGHIJKLMN';

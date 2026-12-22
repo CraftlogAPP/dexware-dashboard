@@ -1,5 +1,6 @@
 {
   "basis": "9c27b61cc1b6fe488aeb978b11884d4255bfc198",
+  "umbau": "47df26ca7c7fdf8b995eb781181ca46ee711582d",
   "ausgenommen": [
     {
       "datei": "src/winterdex/auftraggeberMail.ts",
