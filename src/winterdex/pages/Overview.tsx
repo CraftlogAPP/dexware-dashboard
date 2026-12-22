@@ -178,13 +178,13 @@ export function Overview() {
                   {$t('wd.pages.Overview.nochKeineEinsaetzeDokumentiert')}
                 </div>
               ) : (
-                <div className="table-wrap">
+                <div className="table-wrap karten-kurz">
                   <table>
                     <thead>
                       <tr>
                         <th>{$t('wd.pages.Overview.zeitpunkt')}</th>
-                        <th>{$t('wd.pages.Overview.objekt')}</th>
-                        <th>{$t('wd.pages.Overview.massnahme')}</th>
+                        <th className="titel">{$t('wd.pages.Overview.objekt')}</th>
+                        <th className="st">{$t('wd.pages.Overview.massnahme')}</th>
                         <th>{$t('wd.pages.Overview.wetter')}</th>
                         <th>{$t('wd.pages.Overview.dokumentiertVon')}</th>
                       </tr>

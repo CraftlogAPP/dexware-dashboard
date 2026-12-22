@@ -984,6 +984,15 @@ tbody tr:last-child td {
   .table-wrap.karten-kurz > table[data-karten] > * > tr > [data-zelle='knopf'] {
     display: none;
   }
+  /* viele kurze Werte (Arbeitszeit je Tag): drei nebeneinander, jeder mit seiner Überschrift */
+  .table-wrap.karten-dicht > table[data-karten] > * > tr {
+    gap: 4px 10px;
+    padding: 10px 14px 11px;
+  }
+  .table-wrap.karten-dicht > table[data-karten] > * > tr > [data-zelle='wert'] {
+    flex: 0 0 calc((100% - 20px) / 3);
+    font-size: 13.5px;
+  }
 }
 
 /* ---------- Formulare, Knöpfe ---------- */

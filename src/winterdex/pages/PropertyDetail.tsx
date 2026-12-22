@@ -130,12 +130,12 @@ export function PropertyDetail() {
                 {$t('wd.pages.PropertyDetail.fuerDiesesObjektIst')}
               </div>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap karten-kurz">
                 <table>
                   <thead>
                     <tr>
                       <th>{$t('wd.pages.PropertyDetail.zeitpunkt')}</th>
-                      <th>{$t('wd.pages.PropertyDetail.massnahme')}</th>
+                      <th className="st">{$t('wd.pages.PropertyDetail.massnahme')}</th>
                       <th>{$t('wd.pages.PropertyDetail.streumittel')}</th>
                       <th>{$t('wd.pages.PropertyDetail.wetterArchiviert')}</th>
                       <th>{$t('wd.pages.PropertyDetail.gps')}</th>
