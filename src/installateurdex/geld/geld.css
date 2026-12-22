@@ -68,7 +68,10 @@
   display: none;
 }
 @media (max-width: 640px) {
-  .idx-scope .idx-geld-betrag-spalte {
+  .idx-scope .idx-geld-betrag-spalte,
+  .idx-scope .table-wrap > table[data-karten] td.idx-geld-betrag-spalte {
+    /* zweite Zeile: auch in der Handy-Karte (index.css „Tabellen als Karten“ setzt Zellen sichtbar) — der Betrag steht
+       dort schon rechts oben unter dem Status, nicht noch einmal als Feld „Betrag“ */
     display: none;
   }
   .idx-scope .idx-geld-betrag-sm {
