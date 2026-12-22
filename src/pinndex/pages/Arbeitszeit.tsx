@@ -272,7 +272,7 @@ function Arbeitszeitbuch() {
                 <div className="info-box">Arbeitszeit fürs Büro gibt es ab Team 5 — im Gratis-Tarif stempelt das Büro nicht, und Chef oder Büro tragen hier nichts nach.</div>
               )}
 
-              <div className="table-wrap pinn-table zt-table">
+              <div className="table-wrap pinn-table zt-table karten-dicht">
                 <table>
                   <thead>
                     <tr>
