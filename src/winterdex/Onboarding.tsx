@@ -6,6 +6,8 @@
 // hat, bekommt den Hinweis „Neu: Heute Nacht und Mitteilungen“ für Bestandsnutzer nicht (Merker neuHinweisMerken).
 // Länder (17.12.2026): deutsche Oberfläche wie bisher DE/AT/CH; sonst alle Länder der App, Berichtssprache/Zeitzone wie die
 // App, ohne Wetter-Dienste kein Schritt „Wetter-Guide & Mitteilungen“ (onboardingLaender.tsx).
+// Wie der Erststart der App ab 1.1.8 (22.12.2026): Name aus dem Google-Konto vorgeschlagen, Knopf sagt „Betrieb anlegen“,
+// Adresse und Empfehlungs-Code zugeklappt darunter. Jedes dritte neue Google-Konto kam am leeren Pflichtfeld nicht vorbei.
 import { useRef, useState } from 'react';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
@@ -16,6 +18,7 @@ import { OhneWetterSchritt } from './OhneWetterSchritt';
 import { ErklaerListe } from './MitteilungsCenter';
 import { neuHinweisMerken, PRO_HINWEIS } from './mitteilungenDaten';
 import { faehigFuer } from './wetterFaehig';
+import { namensVorschlag } from './namensVorschlag';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
@@ -49,7 +52,8 @@ export function Onboarding() {
   const { client, session } = useAppAuth();
   const org = useOrg();
   const [mode, setMode] = useState<'create' | 'join'>('create');
-  const [name, setName] = useState('');
+  const [vorschlag] = useState(() => namensVorschlag(session?.user.user_metadata));
+  const [name, setName] = useState(vorschlag);
   const [land, setLand] = useState<string>(() => startLand(LANDS));
   const [address, setAddress] = useState('');
   const [refCode, setRefCode] = useState('');
@@ -168,14 +172,19 @@ export function Onboarding() {
             void create();
           }}
         >
-          <p className="muted small">{$t('wd.Onboarding.einmaligEinrichtenDeinTeam')}</p>
+          <p className="muted small">{vorschlag ? $t('wd.Onboarding.nameVorschlag') : $t('wd.Onboarding.einmaligEinrichtenDeinTeam')}</p>
           <label className="field">
             {$t('wd.Onboarding.betriebsname')}
-            <input value={name} maxLength={120} autoComplete="organization" placeholder={$t('wd.Onboarding.zBHausmeisterserviceMuster')} onChange={(e) => setName(e.target.value)} />
-          </label>
-          <label className="field">
-            {$t('wd.Onboarding.adresseOptional')}
-            <input value={address} maxLength={200} autoComplete="street-address" placeholder={$t('wd.Onboarding.strasseNrPlzOrt')} onChange={(e) => setAddress(e.target.value)} />
+            <input
+              value={name}
+              maxLength={120}
+              autoComplete="organization"
+              placeholder={$t('wd.Onboarding.zBHausmeisterserviceMuster')}
+              // unveränderter Vorschlag: das erste Tippen ersetzt ihn ganz
+              onFocus={(e) => { if (vorschlag && name === vorschlag) e.target.select(); }}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <span className="field-hint">{$t('wd.Onboarding.nameHinweis')}</span>
           </label>
           <div className="field" style={{ marginBottom: 6 }}>{$t('wd.Onboarding.land')}</div>
           <div className="ez-chips" role="group" aria-label={$t('wd.Onboarding.land')}>
@@ -191,14 +200,21 @@ export function Onboarding() {
             )}
           </div>
           <p className="muted small">{istLand(gewaehlt) ? DUTY_HINTS[gewaehlt] : dutyHinweis(gewaehlt)}</p>
-          <label className="field">
-            {$t('wd.Onboarding.empfehlungsCodeOptional')}
-            <input value={refCode} maxLength={20} autoCapitalize="characters" autoComplete="off" placeholder="WD-EMPF-XXXXX" onChange={(e) => setRefCode(e.target.value)} />
-          </label>
           {error && <div className="error-box">{error}</div>}
           <button className="btn ez-save" disabled={busy}>
-            {busy ? $t('wd.Onboarding.wirdAngelegt') : $t('wd.Onboarding.loslegen')}
+            {busy ? $t('wd.Onboarding.wirdAngelegt') : $t('wd.Onboarding.betriebAnlegen')}
           </button>
+          <details className="wd-weitere">
+            <summary>{$t('wd.Onboarding.weitereAngaben')}</summary>
+            <label className="field">
+              {$t('wd.Onboarding.adresseOptional')}
+              <input value={address} maxLength={200} autoComplete="street-address" placeholder={$t('wd.Onboarding.strasseNrPlzOrt')} onChange={(e) => setAddress(e.target.value)} />
+            </label>
+            <label className="field">
+              {$t('wd.Onboarding.empfehlungsCodeOptional')}
+              <input value={refCode} maxLength={20} autoCapitalize="characters" autoComplete="off" placeholder="WD-EMPF-XXXXX" onChange={(e) => setRefCode(e.target.value)} />
+            </label>
+          </details>
         </form>
       ) : (
         <form

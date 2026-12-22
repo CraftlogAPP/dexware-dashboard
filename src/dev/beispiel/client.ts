@@ -497,7 +497,7 @@ export function beispielSitzung(daten: BeispielDaten): Session {
       email: daten.nutzer.email,
       email_confirmed_at: seit,
       app_metadata: { provider: 'email', providers: ['email'] },
-      user_metadata: {},
+      user_metadata: daten.nutzer.name ? { full_name: daten.nutzer.name } : {},
       created_at: seit,
     },
   } as Session;

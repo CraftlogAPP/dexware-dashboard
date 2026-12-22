@@ -590,6 +590,11 @@
       "datei": "src/auth/startModus.ts",
       "grund": "22.12.2026: ?konto=neu beginnt mit „Konto anlegen“",
       "pruefung": "tests/anmeldung-start.test.mjs"
+    },
+    {
+      "datei": "src/winterdex/namensVorschlag.ts",
+      "grund": "22.12.2026: Name aus dem Google-Konto vorschlagen (1:1-Kopie der App), nur über Onboarding.tsx erreichbar",
+      "pruefung": "tests/web-erststart.test.mjs"
     }
   ]
 }

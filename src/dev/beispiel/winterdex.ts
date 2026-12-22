@@ -230,8 +230,15 @@ export const daten: BeispielDaten = {
   },
 };
 
-// Ganz neuer Betrieb (noch kein Objekt, kein Einsatz, niemand im Team): vor dem Laden `__beispielNeu = true` setzen
-if ((globalThis as { __beispielNeu?: boolean }).__beispielNeu) {
+// Ganz neuer Betrieb (noch kein Objekt, kein Einsatz, niemand im Team): vor dem Laden `__beispielNeu = true` setzen;
+// `__beispielNeu = 'konto'` = frisches Google-Konto ganz ohne Betrieb (Erststart)
+const beispielNeu = (globalThis as { __beispielNeu?: boolean | 'konto' }).__beispielNeu;
+if (beispielNeu === 'konto') {
+  daten.tabellen.org = [];
+  daten.tabellen.membership = [];
+  daten.nutzer = { ...daten.nutzer, name: 'Max Huber' };
+}
+if (beispielNeu) {
   for (const t of ['property', 'operation', 'route', 'route_run']) daten.tabellen[t] = [];
   Object.assign(daten.rpc!, {
     kunden_link_liste: () => [],
