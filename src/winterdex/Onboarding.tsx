@@ -13,7 +13,7 @@ import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
 import { fetchOrgContext } from '../lib/orgApi';
 import { dutyHinweis } from './types';
-import { landAuswahlWeb, landAuswahlWeitereWeb, landNameWeb, nachDemAnlegen, startLand } from './onboardingLaender';
+import { landAuswahlWeb, landAuswahlWeitereWeb, landNameWeb, landVorwahl, nachDemAnlegen } from './onboardingLaender';
 import { OhneWetterSchritt } from './OhneWetterSchritt';
 import { ErklaerListe } from './MitteilungsCenter';
 import { neuHinweisMerken, PRO_HINWEIS } from './mitteilungenDaten';
@@ -54,7 +54,8 @@ export function Onboarding() {
   const [mode, setMode] = useState<'create' | 'join'>('create');
   const [vorschlag] = useState(() => namensVorschlag(session?.user.user_metadata));
   const [name, setName] = useState(vorschlag);
-  const [land, setLand] = useState<string>(() => startLand(LANDS));
+  const [vorwahl] = useState(() => landVorwahl(LANDS));
+  const [land, setLand] = useState<string>(vorwahl ?? LANDS[0]);
   const [address, setAddress] = useState('');
   const [refCode, setRefCode] = useState('');
   const [code, setCode] = useState('');
@@ -70,7 +71,9 @@ export function Onboarding() {
   const weitere = landAuswahlWeitereWeb();
   const [weitereOffen, setWeitereOffen] = useState(false);
   const zeigeWeitere = weitereOffen || weitere.includes(land);
-  const auswahl = zeigeWeitere ? [...landAuswahlWeb(LANDS), ...weitere] : landAuswahlWeb(LANDS);
+  // andere Sprachen: steht das Land schon fest, nur dieses zeigen — gut 20 Länder schoben den Knopf aus dem Bild (wie die App)
+  const nurVorwahl = weitere.length === 0 && !weitereOffen && !!vorwahl;
+  const auswahl = nurVorwahl ? [vorwahl] : zeigeWeitere ? [...landAuswahlWeb(LANDS), ...weitere] : landAuswahlWeb(LANDS);
   const gewaehlt = auswahl.includes(land) ? land : auswahl[0];
 
   const geschafft = (wie: 'inhaber' | 'team') => {
@@ -151,7 +154,7 @@ export function Onboarding() {
   if (fertig) return <WetterGuideSchritt inhaber={fertig === 'inhaber'} refNote={refNote} onWeiter={org.reload} />;
 
   return (
-    <div className="page ez" style={{ margin: "0 auto", paddingTop: 24 }}>
+    <div className="page ez wd-erststart" style={{ margin: "0 auto", paddingTop: 24 }}>
       <h1>{$t('wd.Onboarding.willkommenBeiWinterdex')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
         {$t('wd.Onboarding.angemeldetAls')}{session?.user.email ?? $t('wd.Onboarding.deinKonto')}{$t('wd.Onboarding.nochEinSchrittBetrieb')}
@@ -193,7 +196,7 @@ export function Onboarding() {
                 {landNameWeb(l)}
               </button>
             ))}
-            {weitere.length > 0 && !zeigeWeitere && (
+            {(nurVorwahl || (weitere.length > 0 && !zeigeWeitere)) && (
               <button type="button" className="ez-chip" onClick={() => setWeitereOffen(true)}>
                 {$t('wd.Onboarding.anderesLand')}
               </button>
@@ -248,7 +251,7 @@ export function Onboarding() {
  */
 export function WetterGuideSchritt({ inhaber, refNote = null, onWeiter }: { inhaber: boolean; refNote?: string | null; onWeiter: () => void }) {
   return (
-    <div className="page ez mt-schritt" style={{ margin: '0 auto', paddingTop: 24 }}>
+    <div className="page ez mt-schritt wd-erststart" style={{ margin: '0 auto', paddingTop: 24 }}>
       <h1>{$t('wd.Onboarding.wetterGuideMitteilungen')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
         {inhaber ? $t('wd.Onboarding.deinBetriebIstAngelegt2') : $t('wd.Onboarding.duBistDemTeam')}{$t('wd.Onboarding.nochKurzWoDu')}

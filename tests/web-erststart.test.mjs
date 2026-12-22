@@ -16,5 +16,6 @@ const formular = s.slice(s.indexOf("{mode === 'create' ? ("), s.indexOf('void jo
 const stelle = (t) => formular.indexOf(t);
 check('Name steht schon im Feld, erstes Tippen ersetzt ihn', /const \[name, setName\] = useState\(vorschlag\);/.test(s) && /if \(vorschlag && name === vorschlag\) e\.target\.select\(\);/.test(formular));
 check('Reihenfolge: Name, Land, Knopf „Betrieb anlegen“, dann erst Adresse und Empfehlungs-Code', stelle('value={name}') > 0 && stelle('value={name}') < stelle('auswahl.map') && stelle('auswahl.map') < stelle('wd.Onboarding.betriebAnlegen') && stelle('wd.Onboarding.betriebAnlegen') < stelle('<details className="wd-weitere">') && stelle('<details className="wd-weitere">') < stelle('value={address}') && stelle('value={address}') < stelle('value={refCode}'));
+check('andere Sprachen: nur das erkannte Land und „Anderes Land …“, sonst die ganze Liste', /const auswahl = nurVorwahl \? \[vorwahl\] :/.test(s) && /\{\(nurVorwahl \|\| \(weitere\.length > 0 && !zeigeWeitere\)\) && \(/.test(s));
 check('ohne Namen weiter eine klare Meldung', /if \(!name\.trim\(\)\) return setError\(\$t\('wd\.Onboarding\.bitteDenBetriebsnamenEingeben'\)\);/.test(s));
 ende();
