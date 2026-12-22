@@ -4,9 +4,14 @@ import './index.css'
 import App from './App.tsx'
 import { installChunkReload } from './lib/chunkReload'
 import { fremdEingebettet } from './lib/einbettSchutz'
+import { seitenSprache } from './i18n/index.ts'
 
 // Nach einem Deploy fehlen die alten nachgeladenen Teile → bei Netz einmal neu laden (statt weißer Seite)
 installChunkReload()
+
+// index.html sagt fest „de“: Sonst bietet der Browser bei englischer Oberfläche „Aus dem Deutschen übersetzen“ an, und
+// Vorleseprogramme lesen in der falschen Sprache.
+document.documentElement.lang = seitenSprache()
 
 const root = document.getElementById('root')!
 if (fremdEingebettet()) {

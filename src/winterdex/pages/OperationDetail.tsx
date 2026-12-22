@@ -13,7 +13,7 @@ import { gritLabel, quelleFuer } from '../labels';
 import { ausfuehrungText, zustandText, type OperationWithPhotos, type Property } from '../types';
 import { WetterVerlauf } from '../WetterZeitleiste';
 import { useWetterNachladen } from '../wetterNachladen';
-import { $t, $tj } from '../../i18n/index.ts';
+import { $sprache, $t, $tj } from '../../i18n/index.ts';
 import { laengeWert, niederschlagZahl, schneeWert, tempWert, usMasse, usNiederschlag, usSchnee, usTemp, usWind } from '../../lib/masse.ts';
 import '../../i18n/de/wd-pages.ts';
 
@@ -99,7 +99,7 @@ export function OperationDetail() {
                 <div className="kpi-label">{$t('wd.pages.OperationDetail.zeitraum')}</div>
                 <div>
                   {fmtTime(op.started_at, tz)}
-                  {op.ended_at ? ` – ${fmtTime(op.ended_at, tz)}` : ' (offen)'}
+                  {op.ended_at ? ` – ${fmtTime(op.ended_at, tz)}` : $sprache() === 'de' ? ' (offen)' : ' – …'}
                 </div>
               </div>
               <div className="card">
