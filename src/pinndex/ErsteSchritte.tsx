@@ -55,7 +55,7 @@ export function LaufzettelErsteSchritte({ onNewJob }: { onNewJob: () => void }) 
   }
 
   return (
-    <section className="card" aria-label="Erste Schritte" style={{ marginBottom: 20, padding: '16px 18px' }}>
+    <section className="card" aria-label="Erste Schritte" style={{ margin: '16px 0 20px', padding: '16px 18px' }}>
       <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <h2 style={{ margin: 0 }}>Erste Schritte</h2>
