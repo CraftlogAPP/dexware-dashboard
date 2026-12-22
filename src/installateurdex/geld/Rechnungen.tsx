@@ -298,8 +298,9 @@ function Liste() {
                             <th>Kunde</th>
                             <th>Datum</th>
                             <th className="idx-hide-sm">Fällig</th>
-                            <th className="idx-num">Betrag</th>
-                            <th>Status</th>
+                            <th className="idx-num idx-geld-betrag-spalte">Betrag</th>
+                            {/* st: Am Handy bleibt die Status-Spalte rechts stehen, der Betrag steht darunter */}
+                            <th className="st">Status</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -320,9 +321,12 @@ function Liste() {
                                   <span className="idx-sub">{['', 'erinnert', '1. Mahnung', '2. Mahnung'][x.reminderLevel ?? 0]}</span>
                                 )}
                               </td>
-                              <td className={`idx-num ${x.status === 'canceled' ? 'idx-geld-strike' : ''}`}>{euro(x.kind === 'invoice' && x.status !== 'canceled' ? openCents(x) : x.grossCents)}</td>
+                              <td className={`idx-num idx-geld-betrag-spalte ${x.status === 'canceled' ? 'idx-geld-strike' : ''}`}>{euro(x.kind === 'invoice' && x.status !== 'canceled' ? openCents(x) : x.grossCents)}</td>
                               <td>
                                 <InvoiceBadge x={x} />
+                                <span className={`idx-geld-betrag-sm${x.status === 'canceled' ? ' storniert' : ''}`}>
+                                  {euro(x.kind === 'invoice' && x.status !== 'canceled' ? openCents(x) : x.grossCents)}
+                                </span>
                               </td>
                             </tr>
                           ))}
