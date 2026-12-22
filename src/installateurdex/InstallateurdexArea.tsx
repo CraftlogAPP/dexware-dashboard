@@ -6,6 +6,7 @@ import { lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import type { AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
+import { useHomeScreenIcon } from '../pruefen/homeScreen';
 import { OrgGate, OrgProvider } from '../components/OrgContext';
 import { RealInstProvider } from './context';
 import { PortalRoutes } from './Portal';
@@ -30,6 +31,7 @@ function wantsDemo(): boolean {
 }
 
 export function InstallateurdexArea({ app }: { app: AppConfig }) {
+  useHomeScreenIcon('AngebotDex', '/icons/installateurdex-180.png'); // Name im Browser-Tab, Symbol auf dem Home-Bildschirm
   if (!app.supabase || wantsDemo()) {
     return DemoArea ? (
       <Suspense
