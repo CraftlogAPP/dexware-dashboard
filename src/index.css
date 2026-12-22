@@ -2260,6 +2260,18 @@ tr.fk-z-luecke td.wrap {
   flex-wrap: wrap;
   gap: 8px;
 }
+/* Erststart: ohne Betrieb gibt es noch keinen Außendienst — der grüne Knopf im Kopf lenkte vom Anlegen ab */
+.app-scope:has(.wd-erststart) .mode-field {
+  display: none;
+}
+/* Erststart: Seltenes (Adresse, Empfehlungs-Code) zugeklappt unter dem Knopf */
+.wd-weitere > summary {
+  min-height: 44px;
+  padding: 12px 0;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
 .ez-chip {
   min-height: 44px;
   padding: 8px 16px;

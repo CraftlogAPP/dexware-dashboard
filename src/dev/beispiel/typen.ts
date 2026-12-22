@@ -12,7 +12,8 @@ export interface BeispielDaten {
   /** App-Kennung wie in src/apps/registry.ts */
   app: string;
   /** Nutzer der Beispiel-Sitzung (Inhaber) */
-  nutzer: { id: string; email: string };
+  /** name = Name aus dem Google-Konto (nur für den Erststart ohne Betrieb) */
+  nutzer: { id: string; email: string; name?: string };
   /** Tabellen mit Zeilen in DB-Schreibweise (snake_case), wie PostgREST sie liefern würde */
   tabellen: Tabellen;
   /** RPCs dieser App — ergänzen bzw. überschreiben die Standard-RPCs (org_pro_active, list_members …) in client.ts */

@@ -72,7 +72,10 @@ console.log('\n[Deutsch] deutsche Oberfläche wie bisher');
 ui('de');
 check('Liste genau DE/AT/CH (wie bisher)', gleich(O.landAuswahlWeb(DACH), DACH), O.landAuswahlWeb(DACH));
 check('„Anderes Land …“ (19.12.2026): IT, LU, BE, FR dahinter, nicht DE/AT/CH', ['IT', 'LU', 'BE', 'FR'].every((c) => O.landAuswahlWeitereWeb().includes(c)) && !O.landAuswahlWeitereWeb().some((c) => DACH.includes(c)), O.landAuswahlWeitereWeb());
-check('Vorauswahl Deutschland — auch mit Browser fi-FI / en-US / de-AT', ['fi-FI', 'en-US', 'de-AT'].every((b) => O.startLand(DACH, [b]) === 'DE'));
+check('Vorauswahl Deutschland — auch mit Browser fi-FI / en-US / de', ['fi-FI', 'en-US', 'de', 'de-DE'].every((b) => O.startLand(DACH, [b], 'Europe/Berlin') === 'DE' && O.startLand(DACH, [b], null) === 'DE'));
+check('Österreich und die Schweiz: das eigene Land — aus der Sprache (de-AT, de-CH) oder der Zeitzone (Browser „de-DE“ in Wien/Zürich)',
+  O.startLand(DACH, ['de-AT', 'de'], null) === 'AT' && O.startLand(DACH, ['de-CH'], 'Europe/Berlin') === 'CH' && O.startLand(DACH, ['de-DE', 'de', 'en-US'], 'Europe/Vienna') === 'AT' && O.startLand(DACH, ['de'], 'Europe/Zurich') === 'CH');
+check('deutsche Oberfläche bleibt bei DE/AT/CH (Rom, Helsinki, unbekannte Zone → Deutschland)', ['Europe/Rome', 'Europe/Helsinki', 'Asia/Tokyo'].every((z) => O.startLand(DACH, ['de'], z) === 'DE'));
 check('Namen wie bisher: Deutschland, Österreich, Schweiz (LAND_LABELS)',
   gleich(DACH.map(O.landNameWeb), ['Deutschland', 'Österreich', 'Schweiz']) && DACH.every((l) => O.landNameWeb(l) === T.LAND_LABELS[l]));
 {
@@ -110,11 +113,14 @@ console.log('\n[Liste] wie die App (Länder-Tabelle, DE/AT/CH zuerst, dann nach 
   check('alle 13 anderen Oberflächen: DE/AT/CH + 18 Länder nach den Namen der App', falsch.length === 0, falsch);
   ui('en');
   check('Vorauswahl aus dem Browser: en-US → US, en-GB → GB, de-AT → AT, fr-CA → CA',
-    O.startLand(DACH, ['en-US']) === 'US' && O.startLand(DACH, ['en-GB', 'en']) === 'GB' && O.startLand(DACH, ['de-AT']) === 'AT' && O.startLand(DACH, ['fr-CA']) === 'CA');
+    O.startLand(DACH, ['en-US'], 'America/New_York') === 'US' && O.startLand(DACH, ['en-GB', 'en'], null) === 'GB' && O.startLand(DACH, ['de-AT'], null) === 'AT' && O.startLand(DACH, ['fr-CA'], 'America/Toronto') === 'CA');
+  check('Browser nur auf „en-US“ gestellt, Rechner in Helsinki/London → Finnland/Großbritannien; „da-DK“ schlägt eine ungenaue Zone',
+    O.startLand(DACH, ['en-US', 'en'], 'Europe/Helsinki') === 'FI' && O.startLand(DACH, ['en-US'], 'Europe/London') === 'GB' && O.startLand(DACH, ['da-DK', 'en-US'], 'Europe/Paris') === 'DK');
   check('… ohne Gebiet oder nicht wählbar (en, nl-NL, ja-JP) → erstes Land der Liste (Deutschland, wie die App)',
-    O.startLand(DACH, ['en']) === 'DE' && O.startLand(DACH, ['nl-NL']) === 'DE' && O.startLand(DACH, ['ja-JP', 'ja']) === 'DE' && O.startLand(DACH, []) === 'DE');
+    [['en'], ['nl-NL'], ['ja-JP', 'ja'], []].every((b) => O.startLand(DACH, b, null) === 'DE' && O.landVorwahl(DACH, b, 'Europe/Amsterdam') === null));
+  check('jedes Land der Zeitzonen steht zur Wahl', ['Europe/Oslo', 'Europe/Warsaw', 'Europe/Prague', 'Europe/Budapest', 'Europe/Bucharest', 'Europe/Sofia', 'Europe/Rome', 'Europe/Dublin', 'Europe/Brussels', 'Europe/Luxembourg', 'Europe/Vaduz', 'Europe/Stockholm', 'Europe/Copenhagen', 'Europe/Paris'].every((z) => O.landAuswahlWeb(DACH).includes(O.landVorwahl(DACH, [], z))));
   ui('fi');
-  check('Finnisch, Browser fi-FI → Suomi vorgewählt', O.startLand(DACH, ['fi-FI', 'fi', 'en-US']) === 'FI' && O.landNameWeb('FI') === 'Suomi');
+  check('Finnisch, Browser fi-FI → Suomi vorgewählt', O.startLand(DACH, ['fi-FI', 'fi', 'en-US'], null) === 'FI' && O.landNameWeb('FI') === 'Suomi');
 }
 
 console.log('\n[Namen] wie die App');

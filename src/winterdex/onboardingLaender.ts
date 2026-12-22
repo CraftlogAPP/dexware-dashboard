@@ -53,11 +53,35 @@ function browserLand(auswahl: readonly string[], sprachen: readonly string[]): s
   return null;
 }
 
-/** Vorauswahl: deutsche Oberfläche Deutschland (wie bisher); sonst das Land des Browsers, wenn wählbar, sonst das erste. */
-export function startLand(dach: readonly string[], sprachen: readonly string[] = browserSprachen()): string {
-  if (seitenSprache() === 'de') return dach[0];
+/** Land der Zeitzone, wo sie eindeutig ist (USA/Kanada: nicht, dort entscheidet das Gebiet der Browser-Sprache) */
+const ZONE_LAND: Readonly<Record<string, string>> = {
+  'Europe/Berlin': 'DE', 'Europe/Busingen': 'DE', 'Europe/Vienna': 'AT', 'Europe/Zurich': 'CH', 'Europe/Vaduz': 'LI',
+  'Europe/Brussels': 'BE', 'Europe/Sofia': 'BG', 'Europe/Prague': 'CZ', 'Europe/Copenhagen': 'DK', 'Europe/Helsinki': 'FI',
+  'Europe/Paris': 'FR', 'Europe/Budapest': 'HU', 'Europe/Dublin': 'IE', 'Europe/Rome': 'IT', 'Europe/Luxembourg': 'LU',
+  'Europe/Oslo': 'NO', 'Europe/Warsaw': 'PL', 'Europe/Bucharest': 'RO', 'Europe/Stockholm': 'SE', 'Europe/London': 'GB',
+};
+/** Gebiete, die oft nur die Voreinstellung des Browsers sind und nichts über den Betrieb sagen */
+const VOREINSTELLUNG = /^(en[-_]|de[-_]DE)/i;
+
+/**
+ * Land des Betriebs, wie es der Browser verrät — null, wenn er nichts Brauchbares sagt. Reihenfolge: Gebiet der Sprache
+ * („de-AT“, „fi-FI“), dann die Zeitzone (ein Wiener Browser mit „de-DE“ → AT), zuletzt en-US/en-GB/de-DE. Deutsche
+ * Oberfläche: nur DE/AT/CH. Vom Land hängen Rechtstexte und Wetterdienst ab, es darf nicht still falsch stehen (wie die
+ * App, lib/onboardingLand startLandOnboarding).
+ */
+export function landVorwahl(dach: readonly string[], sprachen: readonly string[] = browserSprachen(), zone: string | null = browserZone()): string | null {
   const auswahl = landAuswahlWeb(dach);
-  return browserLand(auswahl, sprachen) ?? auswahl[0];
+  const ausZone = zone ? ZONE_LAND[zone] : undefined;
+  return (
+    browserLand(auswahl, sprachen.filter((s) => !VOREINSTELLUNG.test(String(s)))) ??
+    (ausZone && auswahl.includes(ausZone) ? ausZone : null) ??
+    browserLand(auswahl, sprachen)
+  );
+}
+
+/** Vorauswahl beim Anlegen: landVorwahl, sonst das erste Land der Liste (Deutschland). */
+export function startLand(dach: readonly string[], sprachen: readonly string[] = browserSprachen(), zone: string | null = browserZone()): string {
+  return landVorwahl(dach, sprachen, zone) ?? dach[0];
 }
 
 function browserSprachen(): readonly string[] {
