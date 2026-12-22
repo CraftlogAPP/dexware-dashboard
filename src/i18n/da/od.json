@@ -169,7 +169,7 @@
  "od.parts.nochNichtFaellig": "ikke aktuelt endnu",
  "od.parts.erledigt": " · udført {{ist}}×",
  "od.parts.von": "{{ist}} af {{soll}}",
- "od.parts.uhr": "kl. {{format}}",
+ "od.parts.uhr": "{{format}}",
  "od.parts.foto": "foto",
  "od.parts.fotos": "Fotos",
  "od.parts.keineFotosVerfuegbar": "Ingen fotos tilgængelige.",

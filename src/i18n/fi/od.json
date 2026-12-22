@@ -169,7 +169,7 @@
  "od.parts.nochNichtFaellig": "ei vielä vuorossa",
  "od.parts.erledigt": " · tehty {{ist}}×",
  "od.parts.von": "{{ist}}/{{soll}}",
- "od.parts.uhr": "klo {{format}}",
+ "od.parts.uhr": "{{format}}",
  "od.parts.foto": "kuva",
  "od.parts.fotos": "Kuvat",
  "od.parts.keineFotosVerfuegbar": "Kuvia ei ole saatavilla.",

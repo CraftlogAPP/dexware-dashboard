@@ -169,7 +169,7 @@
  "od.parts.nochNichtFaellig": "inte aktuellt än",
  "od.parts.erledigt": " · utfört {{ist}}×",
  "od.parts.von": "{{ist}} av {{soll}}",
- "od.parts.uhr": "kl. {{format}}",
+ "od.parts.uhr": "{{format}}",
  "od.parts.foto": "foto",
  "od.parts.fotos": "Foton",
  "od.parts.keineFotosVerfuegbar": "Inga foton tillgängliga.",

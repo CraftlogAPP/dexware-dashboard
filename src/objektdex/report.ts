@@ -17,6 +17,11 @@ const esc = (v: unknown) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
+/** Unteilbares Stück in schmalen Spalten („Di 01.12.2026“, „02.12.2026, 09:20 Uhr“). Stil direkt am Element: Die Tabellen stehen auch im Ganzjahres-Nachweis. */
+const nw = (html: string) => `<span style="white-space:nowrap">${html}</span>`;
+/** Zahl und Einheit bleiben zusammen („12 m vom Objekt“) */
+const fest = (text: string) => text.replace(/(\d) (?=\p{L})/gu, '$1\u00a0');
+
 export interface ReportInput {
   orgName: string;
   property: OdProperty;
@@ -73,8 +78,8 @@ export function einsatzTabelle(ops: OdOperation[]): string {
       const gps =
         o.lat == null
           ? `<span style="color:#B45309">${$t('od.report.keinGpsStempel')}</span>`
-          : $t('od.report.vorOrtM', { round: Math.round(o.gps_accuracy_m ?? 0), w: o.distance_m != null ? $t('od.report.mVomObjekt', { round: Math.round(o.distance_m) }) : '', w2: o.gps_mocked ? `<br><b style="color:#B91C1C">${$t('od.report.fakeGpsGemeldet')}</b>` : '' });
-      return `<tr${o.canceled ? ' class="cx"' : ''}><td>${WEEKDAY_SHORT[isoDow(d)]} ${formatDay(d)}<br><span class="small">${fmtTimeB(o.started_at)}${o.ended_at ? `–${fmtTimeB(o.ended_at)}` : ''}</span></td><td>${what}</td><td>${esc(o.performer_name ?? '—')}</td><td class="small">${gps}</td><td class="mono small">${esc((o.entry_hash ?? '').slice(0, 12))}</td></tr>`;
+          : fest($t('od.report.vorOrtM', { round: Math.round(o.gps_accuracy_m ?? 0), w: o.distance_m != null ? $t('od.report.mVomObjekt', { round: Math.round(o.distance_m) }) : '', w2: o.gps_mocked ? `<br><b style="color:#B91C1C">${$t('od.report.fakeGpsGemeldet')}</b>` : '' }));
+      return `<tr${o.canceled ? ' class="cx"' : ''}><td>${nw(`${WEEKDAY_SHORT[isoDow(d)]} ${formatDay(d)}`)}<br><span class="small">${nw(`${fmtTimeB(o.started_at)}${o.ended_at ? `–${fmtTimeB(o.ended_at)}` : ''}`)}</span></td><td>${what}</td><td>${esc(o.performer_name ?? '—')}</td><td class="small">${gps}</td><td class="mono small">${esc((o.entry_hash ?? '').slice(0, 12))}</td></tr>`;
     })
     .join('');
   return opRows
@@ -101,8 +106,8 @@ export function maengelTabelle(defects: OdDefect[], defectPhotos: Map<string, st
   const defectRows = defects
     .map((d) => {
       const imgs = (defectPhotos.get(d.id) ?? []).filter(isSafeImgSrc).map((u) => `<img class="dimg" src="${esc(u)}" alt="">`).join('');
-      return `<tr><td>${fmtDateTimeB(d.created_at)}</td><td>${esc(d.text)}${imgs ? `<div>${imgs}</div>` : ''}</td><td>${
-        d.status === 'done' ? `<b style="color:#047857">${$t('od.report.mangelErledigt')}</b> ${fmtDateTimeB(d.resolved_at)}${d.resolved_note ? `<div class="small">${esc(d.resolved_note)}</div>` : ''}` : `<b style="color:#C2410C">${$t('od.report.offen')}</b>`
+      return `<tr><td>${nw(fmtDateTimeB(d.created_at))}</td><td>${esc(d.text)}${imgs ? `<div>${imgs}</div>` : ''}</td><td>${
+        d.status === 'done' ? `<b style="color:#047857">${$t('od.report.mangelErledigt')}</b> ${nw(fmtDateTimeB(d.resolved_at))}${d.resolved_note ? `<div class="small">${esc(d.resolved_note)}</div>` : ''}` : `<b style="color:#C2410C">${$t('od.report.offen')}</b>`
       }</td></tr>`;
     })
     .join('');
