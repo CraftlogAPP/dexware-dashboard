@@ -42,7 +42,7 @@ check('Import: limitText(d, allowance, inhaber) mit proWeg(inhaber)', /export fu
 // ── Seiten: Inhaber + Verwalter ──────────────────────────────────────────────
 const props = ohneKommentar(lies('src/objektdex/pages/Properties.tsx'));
 check('Objekte: „Objekt anlegen“ und „Leistungen für mehrere Objekte“ für Verwalter', /const verwaltet = isOwnerOrAdmin\(role\);/.test(props) &&
-  /\{verwaltet && \(\s*<div className="row" style=\{\{ gap: 8 \}\}>\s*<Link className="btn ghost" to=\{`\$\{base\}\/objekte\/leistungen`\}>/.test(props));
+  /\{verwaltet && \(\s*<div className="row kopf-knoepfe" style=\{\{ gap: 8 \}\}>\s*<Link className="btn ghost" to=\{`\$\{base\}\/objekte\/leistungen`\}>/.test(props));
 check('Objekte: Excel-Import für Verwalter, „aus WinterDex“ nur Inhaber', /\{verwaltet && \(\s*<p className="small"[\s\S]{0,120}\{role === 'owner' && dexwareAngeboteSichtbar\(\) && \(\s*<>\s*<Link to=\{`\$\{base\}\/aus-winterdex`\}>aus WinterDex<\/Link>/.test(props) &&
   /<Link to=\{`\$\{base\}\/objekte\/import`\}>aus einer Excel-Liste<\/Link>/.test(props));
 const imPage = ohneKommentar(lies('src/objektdex/pages/ObjekteImport.tsx'));
