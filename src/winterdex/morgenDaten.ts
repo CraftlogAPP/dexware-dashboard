@@ -12,7 +12,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { abschnitte, artZeile, kartenKopf, ortsTeile, type HeuteNacht } from './heuteNachtDaten';
 import { tempWert, usMasse } from '../lib/masse.ts';
-import { $t, $modulText } from '../i18n/index.ts';
+import { $gebiet, $sprache, $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export type Phase = 'morgen' | 'tag' | 'abend' | 'nacht';
@@ -33,6 +33,13 @@ $modulText(() => (MONAT_KURZ = $MONAT_KURZ()));
 
 /** „Mittwoch, 2. Dez.“ — Kalendertag des Betriebs; Tag und Monat mit geschütztem Leerzeichen (bleiben zusammen) */
 export function datumText(ms: number, tz: string): string {
+  if ($sprache() !== 'de') {
+    // Reihenfolge und Punkte wie im Land üblich („Tuesday, Dec 22“, „mardi 22 décembre“ …), vorn groß wie im Deutschen
+    const teil = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat($gebiet('de-DE'), { ...o, timeZone: tz }).format(new Date(ms));
+    const tagMonat = teil({ day: 'numeric', month: 'short' });
+    const voll = teil({ weekday: 'long', day: 'numeric', month: 'short' }).replace(tagMonat, tagMonat.replace(/ /g, '\u00a0'));
+    return voll.charAt(0).toLocaleUpperCase($sprache()) + voll.slice(1);
+  }
   const z = ortsTeile(ms, tz);
   return `${WOCHENTAG[new Date(Date.UTC(z.j, z.mo - 1, z.t)).getUTCDay()]}, ${z.t}. ${MONAT_KURZ[z.mo - 1]}`;
 }

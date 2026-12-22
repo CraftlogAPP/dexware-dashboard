@@ -7,7 +7,7 @@
 // (WinterDex mobile/src/lib/kundenLinkText.ts). Getestet in tests/kunden-link.test.mjs.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { $t, $modulText } from '../i18n/index.ts';
+import { $gebiet, $sprache, $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export const KUNDEN_LINK_BASIS = 'https://dashboard.dexware.app/nachweis';
@@ -214,10 +214,12 @@ export function kundenLinkApi(sb: SupabaseClient): KundenLinkApi {
 // ---------------------------------------------------------------------------------------------------- Anzeige
 const zwei = (n: number) => String(n).padStart(2, '0');
 
-/** JJJJ-MM-TT → „30.04.2027“ */
+/** JJJJ-MM-TT → „30.04.2027“; in anderen Sprachen wie im Land üblich („04/30/2027“, „30/04/2027“ …) */
 export function datumText(iso: string): string {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
+  if (!m) return iso;
+  if ($sprache() !== 'de') return new Intl.DateTimeFormat($gebiet('de-DE'), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return `${m[3]}.${m[2]}.${m[1]}`;
 }
 
 /** Ende der Winter-Saison: 30.04. — Jan–Apr dieses Jahr, sonst nächstes Jahr (wie die App). */
