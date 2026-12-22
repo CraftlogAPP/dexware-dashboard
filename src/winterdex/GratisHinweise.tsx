@@ -9,6 +9,7 @@ import { useOrgOptional } from '../components/OrgContext';
 import { Modal } from '../components/form';
 import { useAsync, useLiveRefresh } from '../components/ui';
 import { fmtDateTime } from '../lib/format';
+import { readableDbError } from '../lib/orgApi';
 import { fetchOperationMeta, fetchProperties } from './api';
 import { fetchRecentRuns, fetchRoutes } from './routes';
 import {
@@ -226,12 +227,12 @@ export function GratisAuswahl({
       for (let i = 0; i < stilllegen.length; i += TEIL) {
         const teil = stilllegen.slice(i, i + TEIL);
         const { data, error } = await client.from(tabelle).update({ active: false }).in('id', teil).select('id');
-        if (error) throw new Error(error.message);
+        if (error) throw new Error(readableDbError(error));
         if ((data ?? []).length !== teil.length) throw new Error($t('wd.GratisHinweise.stilllegenKannNurDer'));
       }
       for (const id of aktivieren) {
         const { data, error } = await client.from(tabelle).update({ active: true }).eq('id', id).select('id');
-        if (error) throw new Error(error.message.replace(/^Gratis-Grenze:\s*/, ''));
+        if (error) throw new Error(readableDbError(error).replace(/^Gratis-Grenze:\s*/, ''));
         if ((data ?? []).length !== 1) throw new Error($t('wd.GratisHinweise.aktivierenKannNurDer'));
       }
       meldeGratisAenderung();
@@ -318,7 +319,7 @@ export function TourReihenfolge({ objekte, onClose, onSaved }: { objekte: Proper
           plaetze.slice(i, i + 8).map((p) => client.from('property').update({ tour_pos: p.tour_pos }).eq('id', p.id).select('id')),
         );
         const err = res.find((r) => r.error)?.error;
-        if (err) throw new Error(err.message);
+        if (err) throw new Error(readableDbError(err));
         if (res.some((r) => (r.data ?? []).length !== 1)) throw new Error($t('wd.GratisHinweise.dieReihenfolgeAendernKann'));
       }
       onSaved();
