@@ -207,11 +207,6 @@ tr.od-ended td {
 .od-actions {
   white-space: nowrap;
 }
-.od-dayhead {
-  margin: 18px 0 8px;
-  font-size: 14px;
-  color: var(--accent-text);
-}
 .od-danger {
   color: #fca5a5 !important;
 }
@@ -530,19 +525,35 @@ table.od-sollist td {
   }
 }
 
-/* Einsätze: gleiche Spalten an jedem Tag */
-@media (min-width: 1200px) {
-  table.od-einsaetze {
-    table-layout: fixed;
-  }
+/* Einsätze: der Tag als Zwischenzeile */
+table.od-einsaetze .od-tagzeile th {
+  padding: 12px 16px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-text);
+  background: rgba(255, 255, 255, 0.025);
 }
-.od-nur-vorlesen {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+/* Schmalere Fenster: enger setzen, damit „Stornieren“ ohne seitliches Rollen erreichbar bleibt */
+@media (min-width: 641px) and (max-width: 1500px) {
+  table.od-einsaetze thead th {
+    white-space: normal;
+    vertical-align: bottom;
+  }
+  table.od-einsaetze th,
+  table.od-einsaetze td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  table.od-einsaetze :is(th, td):first-child,
+  table.od-einsaetze .od-tagzeile th {
+    padding-left: 14px;
+  }
+  table.od-einsaetze td.wrap {
+    min-width: 120px;
+  }
+  table.od-einsaetze td.od-gps {
+    min-width: 92px;
+  }
 }
 @media (max-width: 640px) {
   /* Zahlen und Daten brauchen am Handy ihre Überschrift („Nächster Termin 22.12.2026“) */
@@ -563,6 +574,18 @@ table.od-sollist td {
   }
   table.od-ops td.od-leer {
     display: none;
+  }
+  table.od-ops.od-einsaetze tr.od-tagzeile {
+    display: block;
+    padding: 0;
+  }
+  table.od-einsaetze .od-tagzeile th {
+    display: block;
+    padding: 10px 14px;
+    white-space: normal;
+  }
+  table.od-ops.od-einsaetze tbody:not(:last-child) tr:last-child {
+    border-bottom: 1px solid var(--border);
   }
   /* Einsatz als kompakte Karte: Zeit + Fotos, Objekt, Leistung, dann eine leise Zeile mit Person und Ort */
   table.od-ops.od-einsaetze tr {
