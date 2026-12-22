@@ -989,6 +989,9 @@ tbody tr:last-child td {
     gap: 4px 10px;
     padding: 10px 14px 11px;
   }
+  .table-wrap.karten-dicht > table[data-karten] > * > tr > [data-zelle='titel'] {
+    min-width: 68%; /* der Tag steht allein, die Werte beginnen gemeinsam darunter */
+  }
   .table-wrap.karten-dicht > table[data-karten] > * > tr > [data-zelle='wert'] {
     flex: 0 0 calc((100% - 20px) / 3);
     font-size: 13.5px;
@@ -6568,6 +6571,16 @@ div.wd-morgen-offen ul {
 .wd-kein {
   margin: -6px 0 18px;
   padding: 12px 20px;
+}
+@media (max-width: 640px) {
+  /* langer Knopftext („Aucune intervention nécessaire …“) bricht um statt über den Rand zu ragen */
+  .wd-kein .btn {
+    max-width: 100%;
+    height: auto;
+    min-height: 40px;
+    padding-block: 6px;
+    white-space: normal;
+  }
 }
 .wd-kein-zeile {
   display: flex;
