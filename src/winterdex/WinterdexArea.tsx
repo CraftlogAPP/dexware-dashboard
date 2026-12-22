@@ -28,7 +28,7 @@ import { RunDetail } from './pages/RunDetail';
 import { Rueckblick } from './pages/Rueckblick';
 import { Aussendienst, EinsatzRedirect } from './aussendienst/Aussendienst';
 import { Onboarding } from './Onboarding';
-import { EINFUEHRUNG_URL, FAHRER_URL } from './hilfeLinks';
+import { einfuehrungUrl, fahrerUrl } from './hilfeLinks';
 import { supabaseBackend } from './einsatz/backend';
 import { EinsatzCtx } from './einsatz/context';
 import { listDraftPropertyIds, listPending } from './einsatz/store';
@@ -398,11 +398,11 @@ function Shell() {
         )}
         <span className="nav-trenner" aria-hidden />
         {/* Hilfe: die Einführung als PDF (alle Funktionen mit Bildern), öffnet sich in einem neuen Tab */}
-        <a href={EINFUEHRUNG_URL} target="_blank" rel="noopener noreferrer" title={$t('wd.WinterdexArea.winterdexEinfuehrungAlsPdf')}>
+        <a href={einfuehrungUrl()} target="_blank" rel="noopener noreferrer" title={$t('wd.WinterdexArea.winterdexEinfuehrungAlsPdf')}>
           <BookOpen className="i" aria-hidden />{$t('wd.WinterdexArea.einfuehrungPdf')}
         </a>
         {/* Anleitung für Fahrer (Du-Form, zum Ausdrucken fürs Fahrzeug), ebenfalls als PDF in einem neuen Tab */}
-        <a href={FAHRER_URL} target="_blank" rel="noopener noreferrer" title={$t('wd.WinterdexArea.anleitungFuerFahrerAls')}>
+        <a href={fahrerUrl()} target="_blank" rel="noopener noreferrer" title={$t('wd.WinterdexArea.anleitungFuerFahrerAls')}>
           <Car className="i" aria-hidden />{$t('wd.WinterdexArea.anleitungFuerFahrerPdf')}
         </a>
         <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden />{$t('wd.WinterdexArea.fehlerMelden')}</NavLink>

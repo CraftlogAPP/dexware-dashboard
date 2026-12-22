@@ -202,16 +202,6 @@ export function TeamPage() {
         </div>
       )}
 
-      {/* WinterDex: Uhrzeit der Glätte-Frühwarnung (Inhaber + Verwalter ändern; unsichtbar, solange die Spalte fehlt) — nur für
-          Betriebe mit Wetter-Funktionen (DE/AT/CH, wetterFaehig.ts wie die App) */}
-      {app.id === 'winterdex' && orgCtx && faehigFuer(orgCtx.org.land).glaetteWeckung && <GlaetteFruehwarnung client={client} orgId={orgCtx.org.id} darf={canTeam} />}
-
-      {/* WinterDex: Streumittel ausblenden, die der Betrieb nicht verwendet (nur Inhaber + Verwalter; ohne Server-Update mit Hinweis) */}
-      {app.id === 'winterdex' && orgCtx && <StreumittelKarte client={client} orgId={orgCtx.org.id} darf={canTeam} />}
-
-      {/* WinterDex: beim Erfassen „Hand / Gerät / Fahrzeug“ fragen (Standard aus; nur Inhaber + Verwalter; ohne Server-Update mit Hinweis) */}
-      {app.id === 'winterdex' && orgCtx && <ErfassungKarte client={client} orgId={orgCtx.org.id} darf={canTeam} />}
-
       {canTeam && team.data?.needsPro && (
         <div className="card" style={{ marginBottom: 18 }}>
           <div className="section-head" style={{ margin: 0 }}>
@@ -362,7 +352,10 @@ export function TeamPage() {
               <tbody>
                 {members.map((m) => (
                   <tr key={m.membership_id}>
-                    <td>{m.email}</td>
+                    <td>
+                      {/* lange Adressen brechen am Handy vor dem @ um statt mitten im Wort */}
+                      {m.email.split('@')[0]}<wbr />{m.email.slice(m.email.split('@')[0].length)}
+                    </td>
                     <td>
                       {m.role === 'owner' ? (
                         <span className="badge live">{$t('rahmen.components.TeamPage.inhaber')}</span>
@@ -401,6 +394,19 @@ export function TeamPage() {
           </div>
         )}
       </LoadGuard>
+
+      {/* Einstellungen für den ganzen Betrieb stehen unter den Personen (22.12.2026): Wer „Team“ öffnet, sucht zuerst Leute. */}
+      {app.id === 'winterdex' && <div style={{ marginTop: 18 }}>
+      {/* WinterDex: Uhrzeit der Glätte-Frühwarnung (Inhaber + Verwalter ändern; unsichtbar, solange die Spalte fehlt) — nur für
+          Betriebe mit Wetter-Funktionen (DE/AT/CH, wetterFaehig.ts wie die App) */}
+      {app.id === 'winterdex' && orgCtx && faehigFuer(orgCtx.org.land).glaetteWeckung && <GlaetteFruehwarnung client={client} orgId={orgCtx.org.id} darf={canTeam} />}
+
+      {/* WinterDex: Streumittel ausblenden, die der Betrieb nicht verwendet (nur Inhaber + Verwalter; ohne Server-Update mit Hinweis) */}
+      {app.id === 'winterdex' && orgCtx && <StreumittelKarte client={client} orgId={orgCtx.org.id} darf={canTeam} />}
+
+      {/* WinterDex: beim Erfassen „Hand / Gerät / Fahrzeug“ fragen (Standard aus; nur Inhaber + Verwalter; ohne Server-Update mit Hinweis) */}
+      {app.id === 'winterdex' && orgCtx && <ErfassungKarte client={client} orgId={orgCtx.org.id} darf={canTeam} />}
+      </div>}
 
       {editingOrg && orgCtx && (
         <FormDialog

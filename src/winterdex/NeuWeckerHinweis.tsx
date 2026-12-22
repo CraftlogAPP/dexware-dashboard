@@ -8,7 +8,7 @@ import { Sparkles } from 'lucide-react';
 import { useAppAuthOptional } from '../auth/AppAuthContext';
 import { useOrgOptional } from '../components/OrgContext';
 import { neuWeckerFaellig, neuWeckerMerken } from './mitteilungenDaten';
-import { EINFUEHRUNG_URL } from './hilfeLinks';
+import { einfuehrungUrl } from './hilfeLinks';
 import { WECK_TITEL } from './weckEmpfindlichkeit';
 import { $t, $tj } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
@@ -32,10 +32,10 @@ export function NeuWeckerHinweisKarte({ team, onZu }: { team: string; onZu: () =
         <button type="button" className="btn" onClick={onZu}>
           {$t('wd.NeuWeckerHinweis.allesKlar')}
         </button>
-        <Link className="btn ghost" to={team}>
+        <Link className="btn ghost" to={`${team}#wecken`}>
           {$tj('wd.NeuWeckerHinweis.zu', { WECK_TITEL })}
         </Link>
-        <a className="btn ghost" href={EINFUEHRUNG_URL} target="_blank" rel="noopener noreferrer">
+        <a className="btn ghost" href={einfuehrungUrl()} target="_blank" rel="noopener noreferrer">
           {$t('wd.NeuWeckerHinweis.einfuehrungPdf')}
         </a>
       </div>

@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Building2, Car, Check, ChevronRight, CloudOff, FastForward, FileText, HelpCircle, Map as MapIcon, Play, Plus, Route as RouteIcon, X } from 'lucide-react';
-import { FAHRER_URL } from '../hilfeLinks';
+import { fahrerUrl } from '../hilfeLinks';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { Modal } from '../../components/form';
 import { fmtDateTime, fmtTime } from '../../lib/format';
@@ -332,7 +332,7 @@ export function Strecken() {
                       {$t('wd.aussendienst.Strecken.wirdDieSeiteVerlassen')}
                     </p>
                   </details>
-                  <a className="fa-link" href={FAHRER_URL} target="_blank" rel="noreferrer">
+                  <a className="fa-link" href={fahrerUrl()} target="_blank" rel="noreferrer">
                     <FileText aria-hidden />{$t('wd.aussendienst.Strecken.anleitungFuerFahrerPdf')}<ChevronRight aria-hidden />
                   </a>
                 </div>

@@ -155,6 +155,15 @@ const $WECK_FRAGE = () => $t('wd.GlaetteFruehwarnung.eineWahlFuerDen');
 let WECK_FRAGE = $WECK_FRAGE();
 $modulText(() => (WECK_FRAGE = $WECK_FRAGE()));
 
+/** Sprung von der Übersicht („Zu ‚Wecken bei‘“ → team#wecken): die Karte steht unter der Personenliste, also hinrollen –
+ *  ein zweites Mal, sobald die Liste darüber geladen ist. */
+function hinrollen(el: HTMLElement | null) {
+  if (!el || window.location.hash !== '#wecken') return;
+  const rollen = () => el.scrollIntoView({ block: 'center' });
+  rollen();
+  window.setTimeout(rollen, 600);
+}
+
 /**
  * „Wecken bei“: Inhaber/Verwalter wählen (3 Knöpfe wie die Chips der App) und sehen unter JEDER Stufe gleich, was sie
  * bedeutet; Mitarbeiter sehen die Wahl nur, mit der Erklärung zur gewählten Stufe.
@@ -172,7 +181,7 @@ export function WeckWahl({ wert, darf, busy, aendern }: { wert: WeckStufe; darf:
       </>
     );
   return (
-    <fieldset className="wg-weck" disabled={busy} aria-describedby="wg-weck-hilfe">
+    <fieldset ref={hinrollen} className="wg-weck" disabled={busy} aria-describedby="wg-weck-hilfe">
       <legend>{WECK_TITEL}</legend>
       <p className="muted small wg-weck-frage">{WECK_FRAGE}</p>
       {WECK_STUFEN.map((s) => (
