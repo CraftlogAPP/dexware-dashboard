@@ -6,8 +6,36 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 @media (max-width: 560px) {
+  /* Handy (Abendrunde 22.12.2026): offen + überfällig nebeneinander, „bezahlt im Monat“ darunter über die volle Breite —
+     vorher drei volle Zeilen, die den ersten Bildschirm füllten */
   .idx-scope .idx-geld-tiles {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .idx-scope .idx-geld-tiles > .idx-geld-tile:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .idx-scope .idx-geld-tiles .kpi-value {
+    font-size: 24px;
+  }
+}
+
+/* ---------- Kopfleiste: am Handy Nebensachen hinter „Mehr“ ---------- */
+.idx-scope .idx-geld-mehr {
+  display: contents;
+}
+.idx-scope .idx-geld-mehr-knopf {
+  display: none;
+}
+@media (max-width: 560px) {
+  .idx-scope .idx-geld-mehr {
+    display: none;
+  }
+  .idx-scope .idx-geld-mehr.offen {
+    display: contents;
+  }
+  .idx-scope .btn.idx-geld-mehr-knopf {
+    display: inline-flex;
   }
 }
 .idx-scope button.kpi.idx-geld-tile {
@@ -32,6 +60,29 @@
 .idx-scope td.idx-geld-strike {
   text-decoration: line-through;
   color: var(--muted);
+}
+/* Belege am Handy (Abendrunde 22.12.2026): Vorher waren nur Beleg und Kunde zu sehen, Betrag und Status erst nach
+   seitlichem Wischen. Jetzt bleibt die Status-Spalte rechts stehen (th.st, index.css) und trägt den Betrag darunter;
+   die eigene Betragsspalte entfällt dort. Am PC bleibt alles wie bisher. */
+.idx-scope .idx-geld-betrag-sm {
+  display: none;
+}
+@media (max-width: 640px) {
+  .idx-scope .idx-geld-betrag-spalte {
+    display: none;
+  }
+  .idx-scope .idx-geld-betrag-sm {
+    display: block;
+    margin-top: 5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .idx-scope .idx-geld-betrag-sm.storniert {
+    text-decoration: line-through;
+    color: var(--muted);
+    font-weight: 600;
+  }
 }
 .idx-scope .idx-geld-export {
   display: grid;

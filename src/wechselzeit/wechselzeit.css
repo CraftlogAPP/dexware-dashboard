@@ -55,8 +55,8 @@
   --border-strong: #4a4136;
   --text: #f2ebdf;
   --muted: #bdb2a2;
-  --accent: #f2ebdf;
-  --on-accent: #1a1714;
+  --accent: #f2ebdf !important; /* !important: AppArea setzt --accent/--on-accent inline (helle Tinte) — sonst Knöpfe im Dunkeln dunkel auf dunkel */
+  --on-accent: #1a1714 !important;
   --accent-text: #f2ebdf;
   --accent-soft: rgba(242, 235, 223, 0.08);
   --hover: rgba(242, 235, 223, 0.05);
@@ -203,6 +203,92 @@
 }
 .wz-empty-card h2 {
   font-size: 22px;
+}
+/* Erster Besuch ohne Familie (Abendrunde 22.12.2026): Abstand zum Kopf, zwei Wege, QR am PC, Knopf tintenfarben (nie Elternfarbe) */
+.wz-keine-familie {
+  max-width: 640px;
+  margin: 32px auto 0;
+}
+.wz-keine-familie-intro {
+  max-width: 480px;
+  margin: 8px auto 0;
+  line-height: 1.55;
+}
+.wz-wege {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 22px 0 0;
+  text-align: left;
+}
+.wz-weg {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--wz-sunk);
+}
+.wz-weg > div {
+  display: grid;
+  gap: 3px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.wz-weg-nr {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  font-size: 13px;
+}
+.wz-keine-familie-los {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 24px;
+}
+.wz-qr {
+  width: 104px;
+  height: 104px;
+  padding: 7px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--border);
+  flex: none;
+}
+.wz-keine-familie-knoepfe {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.wz-keine-familie-los:has(.wz-qr) .wz-keine-familie-knoepfe {
+  justify-items: start;
+}
+.wz-scope .btn.wz-btn-los {
+  height: 44px;
+  padding: 0 22px;
+}
+.wz-keine-familie-fuss {
+  margin: 22px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .wz-keine-familie {
+    margin-top: 16px;
+  }
+  .wz-wege {
+    grid-template-columns: 1fr;
+  }
 }
 .wz-label {
   font-size: 12.5px;

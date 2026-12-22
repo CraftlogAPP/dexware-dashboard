@@ -17,6 +17,7 @@ import { Avatar, LiveDot, Segmented, useNow } from '../parts';
 import { bandAchse, bandSegmente, fmtStd, jetztText, jetztVon, uhr, zeitAktiv, type JetztArt } from '../zeit/logic';
 import { BandLegende, Bahnen, type Bahn } from '../zeit/Tagesband';
 import type { MapPin } from '../LiveMap';
+import { LaufzettelErsteSchritte } from '../ErsteSchritte';
 import type { Job, JobEvent, PinnMember } from '../types';
 
 const LiveMap = lazy(() => import('../LiveMap'));
@@ -258,6 +259,9 @@ export function Overview() {
           </button>
         )}
       </div>
+
+      {/* Neuer Betrieb: was als Nächstes zu tun ist (nur Chef, verschwindet, wenn alles erledigt ist) */}
+      <LaufzettelErsteSchritte onNewJob={() => sheet.newJob({ day: todayKey })} />
 
       {(state.data?.probleme.length ?? 0) > 0 && (
         <div className="pinn-probleme" role="region" aria-label="Probleme der letzten 7 Tage">

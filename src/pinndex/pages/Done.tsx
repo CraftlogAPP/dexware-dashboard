@@ -185,7 +185,8 @@ export function Done() {
                       <th>Kunde</th>
                       <th>Monteur</th>
                       <th className="num">Zeit</th>
-                      <th>Ergebnis</th>
+                      {/* st: Am Handy bleibt das Ergebnis (Problem/Nacharbeit) rechts stehen statt erst nach Wischen */}
+                      <th className="st">Ergebnis</th>
                     </tr>
                   </thead>
                   <tbody>

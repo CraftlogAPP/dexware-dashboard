@@ -17,7 +17,8 @@ export function DemoArea({ app }: { app: AppConfig }) {
   });
   // …&sauber blendet den Beispieldaten-Hinweis aus (nur für Bildschirmfotos, z. B. Landing)
   const [clean] = useState(() => new URLSearchParams(window.location.search).has('sauber'));
-  const [store] = useState(() => createDemoStore());
+  // …&leer: frisch angelegter Betrieb ohne Aufträge und Team (erster Besuch prüfen)
+  const [store] = useState(() => createDemoStore({ leer: new URLSearchParams(window.location.search).has('leer') }));
   useEffect(() => () => store.stop(), [store]);
   // Betrachter vor dem ersten Laden der Seiten setzen (Effekte der Kinder liefen sonst zuerst)
   const me = useMemo(() => {

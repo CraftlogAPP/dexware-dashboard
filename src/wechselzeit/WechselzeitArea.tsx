@@ -27,6 +27,8 @@ import { VerlaufPage } from './pages/Verlauf';
 import { AboPage } from './pages/Abo';
 import { einzelKonfig } from '../lib/einzelKasse';
 import { LegalLinks } from '../components/LegalLinks';
+import { playUrl } from '../lib/ersteSchritte';
+import { qrSvg } from '../installateurdex/geld/qr';
 import './wechselzeit.css';
 
 /** Hell/Dunkel wie das Gerät (die App macht es genauso) — ohne Umschalter, damit es einfach bleibt. */
@@ -143,23 +145,85 @@ function Loader({ app, children }: { app: AppConfig; children: ReactNode }) {
       </div>
     );
   }
-  if (!value) {
-    return (
-      <div className="page wz-page">
-        <div className="wz-card wz-empty-card">
-          <h2>Noch keine Familie</h2>
-          <p className="muted">
-            Dieses Konto gehört noch zu keiner Familie. Lege die Familie in der {app.name}-App an oder tritt mit dem Einladungs-Code des anderen
-            Elternteils bei — danach siehst du sie hier.
-          </p>
-          <a className="btn" href={app.landingUrl} target="_blank" rel="noreferrer">
-            {app.name}-App laden
-          </a>
-        </div>
-      </div>
-    );
-  }
+  if (!value) return <KeineFamilie app={app} email={session?.user.email ?? ''} />;
   return <WzProvider value={value}>{children}</WzProvider>;
+}
+
+/** Erster Besuch ohne Familie (Abendrunde 22.12.2026): vorher ein Satz und ein blasser Knopf, klebte oben am Kopf.
+ *  Jetzt die zwei Wege (anlegen / beitreten), QR-Code am PC, mit welchem Konto man angemeldet ist (häufigster Grund:
+ *  in der App mit einem anderen Konto) und dass die Familie von selbst erscheint (Loader frischt jede Minute und beim
+ *  Zurückwechseln in den Tab auf). */
+function KeineFamilie({ app, email }: { app: AppConfig; email: string }) {
+  const store = app.playId ? playUrl(app.playId) : app.landingUrl;
+  const qr = useMemo(() => {
+    if (!app.playId) return '';
+    try {
+      return window.matchMedia('(max-width: 760px)').matches ? '' : qrSvg(playUrl(app.playId));
+    } catch {
+      return '';
+    }
+  }, [app.playId]);
+  return (
+    <div className="page wz-page">
+      <div className="wz-card wz-empty-card wz-keine-familie">
+        <h2>Noch keine Familie</h2>
+        <p className="muted wz-keine-familie-intro">
+          Die Familie legt ihr in der {app.name}-App an – das dauert eine Minute. Danach siehst du hier am Computer Plan, Termine, Nachrichten und
+          Ausgaben.
+        </p>
+        <div className="wz-wege">
+          <div className="wz-weg">
+            <span className="wz-weg-nr" aria-hidden>
+              1
+            </span>
+            <div>
+              <b>Familie neu anlegen</b>
+              <span className="muted">Du legst die Familie an und lädst den anderen Elternteil mit einem Code ein.</span>
+            </div>
+          </div>
+          <div className="wz-weg">
+            <span className="wz-weg-nr" aria-hidden>
+              2
+            </span>
+            <div>
+              <b>Einer Familie beitreten</b>
+              <span className="muted">Der andere Elternteil hat schon angelegt? Gib in der App seinen Einladungs-Code ein.</span>
+            </div>
+          </div>
+        </div>
+        <div className="wz-keine-familie-los">
+          {qr && (
+            <div
+              className="wz-qr"
+              aria-label={`QR-Code: ${app.name} bei Google Play`}
+              role="img"
+              dangerouslySetInnerHTML={{ __html: qr }}
+            />
+          )}
+          <div className="wz-keine-familie-knoepfe">
+            {qr && <span className="small muted">Mit dem Handy scannen oder:</span>}
+            <a className="btn wz-btn-los" href={store} target="_blank" rel="noreferrer">
+              {app.name}-App laden
+            </a>
+            {app.playId && (
+              <a className="small muted" href={app.landingUrl} target="_blank" rel="noreferrer">
+                Mehr über {app.name}
+              </a>
+            )}
+          </div>
+        </div>
+        <p className="small muted wz-keine-familie-fuss">
+          Sobald die Familie steht, erscheint sie hier von selbst.
+          {email && (
+            <>
+              <br />
+              Angemeldet als <b>{email}</b> – in der App dasselbe Konto nutzen.
+            </>
+          )}
+        </p>
+      </div>
+    </div>
+  );
 }
 
 /** Bezugsperson: nur Plan und Termine, Hinweis „nur lesen“; ruht der Zugang, nur dieser Hinweis. */

@@ -6,7 +6,7 @@
 
 import { useMemo, useState } from 'react';
 import { Link, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
-import { Download, FilePlus2, FileText, Landmark, MessageSquareText, Settings2 } from 'lucide-react';
+import { Download, FilePlus2, FileText, Landmark, MessageSquareText, MoreHorizontal, Settings2 } from 'lucide-react';
 import { Modal } from '../../components/form';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { useInst } from '../context';
@@ -127,6 +127,8 @@ function Liste() {
   const zeitraum = (ZEITRAUM.some((z) => z.id === params.get('z')) ? params.get('z') : 'latest') as Zeitraum;
   const [query, setQuery] = useState('');
   const [exportOpen, setExportOpen] = useState(false);
+  // Handy: Export, Kontoauszug, Firmendaten hinter „Mehr“ (am PC immer sichtbar)
+  const [mehr, setMehr] = useState(false);
   const [bankOpen, setBankOpen] = useState(false);
 
   // Kacheln aus einer eigenen, vollständigen Abfrage (alle offenen + im Monat bezahlten Rechnungen) — die Liste aus den
@@ -196,6 +198,12 @@ function Liste() {
     </button>
   );
 
+  const nf = (
+    <Link className={`btn small ${quoteDue ? '' : 'ghost'}`} to={`${base}/rechnungen/nachfassen`}>
+      <MessageSquareText className="i" aria-hidden /> Angebote nachfassen{quoteDue ? ` (${quoteDue})` : ''}
+    </Link>
+  );
+
   return (
     <>
       <div className="idx-head">
@@ -207,18 +215,24 @@ function Liste() {
           <Link className="btn ghost small" to={`${base}/rechnungen/neu`}>
             <FilePlus2 className="i" aria-hidden /> Neue Rechnung
           </Link>
-          <Link className={`btn small ${quoteDue ? '' : 'ghost'}`} to={`${base}/rechnungen/nachfassen`}>
-            <MessageSquareText className="i" aria-hidden /> Angebote nachfassen{quoteDue ? ` (${quoteDue})` : ''}
-          </Link>
-          <button type="button" className="btn ghost small" onClick={() => setExportOpen(true)} disabled={!invoices.some((x) => x.status !== 'draft') && zeitraum === 'latest'}>
-            <Download className="i" aria-hidden /> Export für Steuerberater
+          {/* Handy (Abendrunde 22.12.2026): vorne nur Neues Angebot / Neue Rechnung (+ Nachfassen, wenn etwas fällig ist),
+              der Rest hinter „Mehr“ — am PC (display: contents) unverändert in einer Reihe */}
+          {quoteDue > 0 && nf}
+          <span className={`idx-geld-mehr${mehr ? ' offen' : ''}`} id="idx-geld-mehr">
+            {quoteDue === 0 && nf}
+            <button type="button" className="btn ghost small" onClick={() => setExportOpen(true)} disabled={!invoices.some((x) => x.status !== 'draft') && zeitraum === 'latest'}>
+              <Download className="i" aria-hidden /> Export für Steuerberater
+            </button>
+            <button type="button" className="btn ghost small" onClick={() => setBankOpen(true)}>
+              <Landmark className="i" aria-hidden /> Kontoauszug abgleichen
+            </button>
+            <Link className="btn ghost small" to={`${base}/rechnungen/firmendaten`}>
+              <Settings2 className="i" aria-hidden /> Firmendaten
+            </Link>
+          </span>
+          <button type="button" className="btn ghost small idx-geld-mehr-knopf" aria-expanded={mehr} aria-controls="idx-geld-mehr" onClick={() => setMehr((v) => !v)}>
+            <MoreHorizontal className="i" aria-hidden /> {mehr ? 'Weniger' : 'Mehr'}
           </button>
-          <button type="button" className="btn ghost small" onClick={() => setBankOpen(true)}>
-            <Landmark className="i" aria-hidden /> Kontoauszug abgleichen
-          </button>
-          <Link className="btn ghost small" to={`${base}/rechnungen/firmendaten`}>
-            <Settings2 className="i" aria-hidden /> Firmendaten
-          </Link>
         </div>
       </div>
       <p className="muted" style={{ marginTop: 6 }}>
@@ -298,8 +312,9 @@ function Liste() {
                             <th>Kunde</th>
                             <th>Datum</th>
                             <th className="idx-hide-sm">Fällig</th>
-                            <th className="idx-num">Betrag</th>
-                            <th>Status</th>
+                            <th className="idx-num idx-geld-betrag-spalte">Betrag</th>
+                            {/* st: Am Handy bleibt die Status-Spalte rechts stehen, der Betrag steht darunter */}
+                            <th className="st">Status</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -320,9 +335,12 @@ function Liste() {
                                   <span className="idx-sub">{['', 'erinnert', '1. Mahnung', '2. Mahnung'][x.reminderLevel ?? 0]}</span>
                                 )}
                               </td>
-                              <td className={`idx-num ${x.status === 'canceled' ? 'idx-geld-strike' : ''}`}>{euro(x.kind === 'invoice' && x.status !== 'canceled' ? openCents(x) : x.grossCents)}</td>
+                              <td className={`idx-num idx-geld-betrag-spalte ${x.status === 'canceled' ? 'idx-geld-strike' : ''}`}>{euro(x.kind === 'invoice' && x.status !== 'canceled' ? openCents(x) : x.grossCents)}</td>
                               <td>
                                 <InvoiceBadge x={x} />
+                                <span className={`idx-geld-betrag-sm${x.status === 'canceled' ? ' storniert' : ''}`}>
+                                  {euro(x.kind === 'invoice' && x.status !== 'canceled' ? openCents(x) : x.grossCents)}
+                                </span>
                               </td>
                             </tr>
                           ))}

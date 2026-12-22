@@ -14,7 +14,8 @@ import {
   fetchVehicles,
 } from '../api';
 import { DueBadge, dueLabel, ResultBadge } from '../badges';
-import { fleetHealth, licenseDue, uvvDue } from '../due';
+import { CheckCircle2 } from 'lucide-react';
+import { fleetHealth, licenseDue, SOON_DAYS, uvvDue } from '../due';
 import type { Driver, LicenseCheck, UvvInspection, Vehicle } from '../types';
 import { VEHICLE_TYPE_LABEL } from '../types';
 
@@ -87,44 +88,63 @@ export function Overview() {
           };
           const driverName = (id: string) =>
             drivers.find((x) => x.id === id)?.name ?? '—';
+          // Abendrunde 22.12.2026: Leerer Fuhrpark → keine Kacheln 0 / 0 / 0 / — (sagen nichts, „Erste Schritte“ führt);
+          // alles erledigt → ausdrücklich sagen statt nur nichts zu zeigen
+          const leer = vehicles.length === 0 && drivers.length === 0;
+          const allesGut = !leer && dueVehicles.length === 0 && dueDrivers.length === 0;
 
           return (
             <>
               <ErsteSchritte adapter={START} stock={vehicles.length + drivers.length} first={inspections.length + checks.length > 0} />
-              <div className="kpi-grid">
-                <div className="kpi">
-                  <div className="kpi-label">Fahrzeuge</div>
-                  <div className="kpi-value">{vehicles.length}</div>
-                  <div className="kpi-sub">im Fuhrpark</div>
-                </div>
-                <div className="kpi">
-                  <div className="kpi-label">Aktive Fahrer</div>
-                  <div className="kpi-value">{activeDrivers.length}</div>
-                  <div className="kpi-sub">
-                    {drivers.length - activeDrivers.length > 0
-                      ? `+ ${drivers.length - activeDrivers.length} inaktiv`
-                      : 'alle aktiv'}
+              {!leer && (
+                <div className="kpi-grid">
+                  <div className="kpi">
+                    <div className="kpi-label">Fahrzeuge</div>
+                    <div className="kpi-value">{vehicles.length}</div>
+                    <div className="kpi-sub">im Fuhrpark</div>
+                  </div>
+                  <div className="kpi">
+                    <div className="kpi-label">Aktive Fahrer</div>
+                    <div className="kpi-value">{activeDrivers.length}</div>
+                    <div className="kpi-sub">
+                      {drivers.length - activeDrivers.length > 0
+                        ? `+ ${drivers.length - activeDrivers.length} inaktiv`
+                        : 'alle aktiv'}
+                    </div>
+                  </div>
+                  <div className="kpi">
+                    <div className="kpi-label">Überfällig</div>
+                    <div className="kpi-value" style={health.overdue > 0 ? { color: 'var(--red)' } : undefined}>
+                      {health.overdue}
+                    </div>
+                    <div className="kpi-sub">
+                      {health.soon > 0 ? (
+                        <span style={{ color: 'var(--amber)' }}>+ {health.soon} bald fällig</span>
+                      ) : (
+                        'UVV + Kontrollen'
+                      )}
+                    </div>
+                  </div>
+                  <div className="kpi">
+                    <div className="kpi-label">Fuhrpark-Gesundheit</div>
+                    <div className="kpi-value">
+                      {health.score == null ? '—' : `${Math.round(health.score * 100)} %`}
+                    </div>
+                    <div className="kpi-sub">
+                      {health.total} Pflichten (UVV + Kontrollen)
+                    </div>
                   </div>
                 </div>
-                <div className="kpi">
-                  <div className="kpi-label">Überfällig</div>
-                  <div className="kpi-value">{health.overdue}</div>
-                  <div className="kpi-sub">
-                    {health.soon > 0
-                      ? `+ ${health.soon} bald fällig`
-                      : 'UVV + Kontrollen'}
-                  </div>
+              )}
+
+              {allesGut && (
+                <div className="card" role="status" style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '14px 18px' }}>
+                  <CheckCircle2 className="i" aria-hidden style={{ color: 'var(--green)', flex: 'none' }} />
+                  <span>
+                    Alles im grünen Bereich: keine UVV-Prüfung und keine Führerscheinkontrolle überfällig oder in den nächsten {SOON_DAYS} Tagen fällig.
+                  </span>
                 </div>
-                <div className="kpi">
-                  <div className="kpi-label">Fuhrpark-Gesundheit</div>
-                  <div className="kpi-value">
-                    {health.score == null ? '—' : `${Math.round(health.score * 100)} %`}
-                  </div>
-                  <div className="kpi-sub">
-                    {health.total} Pflichten (UVV + Kontrollen)
-                  </div>
-                </div>
-              </div>
+              )}
 
               {dueVehicles.length > 0 && (
                 <>

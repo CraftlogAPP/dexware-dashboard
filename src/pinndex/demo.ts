@@ -278,8 +278,18 @@ export interface DemoStore {
   stop: () => void;
 }
 
-export function createDemoStore(): DemoStore {
+export function createDemoStore(opts: { leer?: boolean } = {}): DemoStore {
   const s = seed();
+  // …?demo&leer: frisch angelegter Betrieb (vor 2 Tagen, nur der Chef, keine Aufträge) — erster Besuch, „Erste Schritte“
+  if (opts.leer) {
+    s.org.created_at = ago(60 * 24 * 2);
+    s.members = s.members.filter((x) => x.role === 'owner');
+    s.customers = [];
+    s.jobs = [];
+    s.events = [];
+    s.zeit = [];
+    s.verlauf = [];
+  }
   const listeners = new Set<() => void>();
   let viewer = { uid: 'u-chef', role: 'owner' as PinnRole };
   const emit = () => listeners.forEach((f) => f());
@@ -395,6 +405,8 @@ export function createDemoStore(): DemoStore {
 
   const data: PinnData = {
     members: () => delay(s.members),
+    startStand: () =>
+      delay({ auftraege: s.jobs.some((j) => !j.deleted_at), gestempelt: s.jobs.some((j) => !j.deleted_at && j.started_at != null) }),
     customers: () => delay(s.customers.filter((c) => !c.deleted_at).sort((a, b) => a.name.localeCompare(b.name, 'de'))),
     boardJobs: (from, to) =>
       delay(
