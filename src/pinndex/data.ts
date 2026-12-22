@@ -116,6 +116,8 @@ export interface PinnData {
   customers(): Promise<Customer[]>;
   /** Pinnwand: Karten mit Termin im Zeitraum + alle offenen ohne Termin oder von früher. */
   boardJobs(from: Date, to: Date): Promise<Job[]>;
+  /** „Erste Schritte“ (neuer Betrieb): gibt es schon einen Auftrag, und hat schon jemand gestempelt? Je eine Zeile. */
+  startStand(): Promise<{ auftraege: boolean; gestempelt: boolean }>;
   /** Erledigt (und auf Wunsch abgesagt) im Zeitraum, neueste zuerst. */
   doneJobs(from: Date, to: Date, withCanceled: boolean): Promise<Job[]>;
   /** Für Zeiten: erledigt im Zeitraum + gerade laufende/pausierte. */
@@ -252,6 +254,13 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
       const byId = new Map<string, Job>();
       for (const j of [...inRange, ...undated, ...overdue]) byId.set(j.id, j);
       return [...byId.values()];
+    },
+
+    async startStand() {
+      const [a, g] = await Promise.all([jobs().limit(1), jobs().not('started_at', 'is', null).limit(1)]);
+      if (a.error) fail('Aufträge konnten nicht geladen werden', a.error);
+      if (g.error) fail('Aufträge konnten nicht geladen werden', g.error);
+      return { auftraege: (a.data ?? []).length > 0, gestempelt: (g.data ?? []).length > 0 };
     },
 
     async doneJobs(from, to, withCanceled) {
