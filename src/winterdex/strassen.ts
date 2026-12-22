@@ -11,7 +11,7 @@
 // bzw. „wird ermittelt“. Reine Rechnung bis auf fetchStrassen — getestet in tests/strassen-verlauf.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { positionZu, type FahrtDaten } from './fahrtZeit';
-import { $t, $gebiet, $modulText } from '../i18n/index.ts';
+import { $t, $gebiet, $modulText, $sprache } from '../i18n/index.ts';
 import { usDistanz, usMasse } from '../lib/masse.ts';
 import '../i18n/de/wd.ts';
 
@@ -146,6 +146,10 @@ export function strassenOffen(stand: StrassenStand | null | undefined, run?: { c
 export function strassenPdfNochOffen(erstelltMs: number, timeZone?: string): string {
   const t: Record<string, string> = {};
   try {
+    if ($sprache() !== 'de') {
+      const wann = new Intl.DateTimeFormat($gebiet('de-DE'), { timeZone, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(erstelltMs));
+      return $t('wd.strassen.strassenverlaufWurdeBeiErstellun', { wann });
+    }
     const f = new Intl.DateTimeFormat($gebiet('de-DE'), { timeZone, day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     for (const p of f.formatToParts(new Date(erstelltMs))) t[p.type] = p.value;
   } catch {

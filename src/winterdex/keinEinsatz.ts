@@ -12,7 +12,7 @@ import { ortsTeile, rpcFehlt, uhrzeit } from './heuteNachtDaten';
 import type { LageZeile } from './report';
 import { dienstName, gradText, HERKUNFT, mmText, warnungWort } from './schadenfallAkte';
 import { ANBIETER } from './wetterQuelle';
-import { $t, $modulText } from '../i18n/index.ts';
+import { $gebiet, $sprache, $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 export interface KePrognose {
@@ -231,6 +231,7 @@ function esc(s: string): string {
 }
 const zwei = (n: number) => String(n).padStart(2, '0');
 function tagUhr(ms: number, tz: string): string {
+  if ($sprache() !== 'de') return `${new Intl.DateTimeFormat($gebiet('de-DE'), { timeZone: tz, day: '2-digit', month: '2-digit' }).format(new Date(ms))} ${uhrzeit(ms, tz)}`;
   const z = ortsTeile(ms, tz);
   return `${zwei(z.t)}.${zwei(z.mo)}. ${uhrzeit(ms, tz)}`;
 }
