@@ -7,6 +7,7 @@ import { Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-
 import { BookUser, CircleCheck, Clock, CreditCard, MapPinned, SquareKanban, Users } from 'lucide-react';
 import type { AppConfig } from '../apps/registry';
 import { AppArea } from '../components/AppArea';
+import { useHomeScreenIcon } from '../pruefen/homeScreen';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useAsync, useLiveRefresh } from '../components/ui';
 import { PinnProvider, ThemeProvider, usePinn, useThemeChoice } from './context';
@@ -56,6 +57,7 @@ export function ThemeScope({ children }: { children: ReactNode }) {
 }
 
 export function PinndexArea({ app }: { app: AppConfig }) {
+  useHomeScreenIcon('Laufzettel', '/icons/pinndex-180.png'); // Name im Browser-Tab, Symbol auf dem Home-Bildschirm
   if (!app.supabase || wantsDemo()) {
     return DemoArea ? (
       <Suspense
