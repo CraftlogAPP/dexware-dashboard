@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { CircleCheck, LayoutGrid } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { appIcon } from '../apps/registry';
+import { startModus } from './startModus';
 import { useAppAuth } from './AppAuthContext';
 import { CONFIRM_TEXT } from './confirmReturn';
 import { LegalLinks } from '../components/LegalLinks';
@@ -40,7 +41,8 @@ export function LoginScreen({ returnTo }: {
   returnTo?: string;
 } = {}) {
   const { app, client, confirmReturn, dismissConfirm } = useAppAuth();
-  const [mode, setMode] = useState<Mode>('login');
+  // …?konto=neu (Startseiten „Im Browser starten“, 22.12.2026): gleich „Konto anlegen“ — sonst wie bisher die Anmeldung
+  const [mode, setMode] = useState<Mode>(() => startModus(window.location.search, !!confirmReturn));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
