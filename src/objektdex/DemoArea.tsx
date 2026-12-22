@@ -1,9 +1,10 @@
 // ObjektDex mit Beispieldaten, ohne Anmeldung — NUR im Dev-Server (lazy aus ObjektdexArea.tsx).
 // …&sauber blendet den Beispieldaten-Hinweis aus (Bildschirmfotos), …&rolle=worker zeigt die Mitarbeiter-Sicht.
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LayoutGrid } from 'lucide-react';
 import { appIcon, type AppConfig } from '../apps/registry';
+import { useHandyAnsicht } from '../components/handyAnsicht';
 import { OdProvider } from './context';
 import { createDemoStore } from './demo';
 import { rechnungDemo } from './rechnungDaten';
@@ -31,8 +32,12 @@ export function DemoArea({ app }: { app: AppConfig }) {
   );
   const style = { '--accent': app.theme.accent, '--on-accent': app.theme.onAccent, '--bg': app.theme.bg } as React.CSSProperties;
 
+  // Handy-Ansicht wie im echten Bereich (AppArea)
+  const wurzel = useRef<HTMLDivElement>(null);
+  useHandyAnsicht(wurzel);
+
   return (
-    <div className="app-scope" style={style}>
+    <div className="app-scope" style={style} ref={wurzel}>
       <header className="site-header">
         <Link className="brand" to="/" aria-label="Dexware Dashboard – alle Apps">
           <img src="/dexware.webp" alt="" width="28" height="28" />

@@ -43,7 +43,7 @@ export function Properties() {
         <h1 style={{ margin: 0 }}>{$t('od.pages.Properties.objekte')}</h1>
         <div className="spacer" />
         {verwaltet && (
-          <div className="row" style={{ gap: 8 }}>
+          <div className="row kopf-knoepfe" style={{ gap: 8 }}>
             <Link className="btn ghost" to={`${base}/objekte/leistungen`}>
               {$t('od.pages.Properties.leistungenFuerMehrereObjekte')}
             </Link>

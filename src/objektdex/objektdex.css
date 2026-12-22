@@ -17,6 +17,12 @@
 .section-head.od-kopf {
   margin: 0 0 12px;
 }
+@media (max-width: 640px) {
+  /* nur zwei Knöpfe: beide über die ganze Breite */
+  .od-kopf > .kopf-knoepfe > .btn.ghost {
+    grid-column: 1 / -1;
+  }
+}
 
 div.field {
   display: block;

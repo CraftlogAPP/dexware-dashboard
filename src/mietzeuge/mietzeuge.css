@@ -299,6 +299,7 @@
 }
 .mz-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* Karten nie breiter als der Schirm */
   gap: 0;
 }
 .mz-proto {
@@ -316,8 +317,9 @@
 }
 .mz-proto-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 10px;
+  gap: 0 10px;
   font-size: 16px;
 }
 .mz-proto-meta {
