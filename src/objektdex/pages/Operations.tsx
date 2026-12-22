@@ -56,7 +56,7 @@ export function Operations() {
 
   return (
     <>
-      <div className="section-head">
+      <div className="section-head od-kopf">
         <h1 style={{ margin: 0 }}>{$t('od.pages.Operations.einsaetze')}</h1>
         <ExcelButton
           onExport={exportExcel}
@@ -66,7 +66,7 @@ export function Operations() {
       <p className="muted" style={{ marginTop: -6 }}>
         {$t('od.pages.Operations.unveraenderlichesProtokollAusDer')}
       </p>
-      <div className="card od-filter">
+      <div className="card od-filter od-filter-zeitraum">
         <label className="field">
           {$t('od.pages.Operations.objekt')}
           <select value={propertyId} onChange={(e) => setPropertyId(e.target.value)}>
@@ -108,76 +108,79 @@ export function Operations() {
               <p className="muted small">
                 {$tj('od.pages.Operations.einsaetze2', { length: list.filter((o) => !o.canceled).length })}{list.some((o) => o.canceled) ? $t('od.pages.Operations.storniert', { length: list.filter((o) => o.canceled).length }) : ''}
               </p>
-              {days.map((d) => (
-                <section key={d}>
-                  <h3 className="od-dayhead">{d === today ? $t('od.pages.Operations.heute') : d === addDays(today, -1) ? $t('od.pages.Operations.gestern') : fmtDayLong(d)}</h3>
-                  <div className="table-wrap">
-                    <table className="od-ops">
-                      <thead>
-                        <tr>
-                          <th>{$t('od.pages.Operations.zeit')}</th>
-                          <th>{$t('od.pages.Operations.objekt')}</th>
-                          <th>{$t('od.pages.Operations.leistungen')}</th>
-                          <th>{$t('od.pages.Operations.vonPerson')}</th>
-                          <th>{$t('od.pages.Operations.vorOrt')}</th>
-                          <th>{$t('od.pages.Operations.fotos')}</th>
-                          <th>{$t('od.pages.Operations.pruefcode')}</th>
-                          {role === 'owner' && <th></th>}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {list
-                          .filter((o) => dayOf(o.started_at) === d)
-                          .map((o) => (
-                            <tr key={o.id} className={o.canceled ? 'od-canceled' : undefined}>
-                              <td>
-                                {fmtTimeB(o.started_at)}
-                                {o.ended_at ? `–${fmtTimeB(o.ended_at)}` : ''}
-                              </td>
-                              <td className="wrap">{names.get(o.property_id) ?? '—'}</td>
-                              <td className="wrap">
-                                {o.canceled ? (
-                                  <>
-                                    <span className="badge red">{$t('od.pages.Operations.storniert2')}</span> <span className="muted small">{o.cancel_reason}</span>
-                                  </>
-                                ) : (
-                                  o.services.map((x) => x.name).join(' · ') || <span className="muted">{$t('od.pages.Operations.kontrolleVorOrt')}</span>
-                                )}
-                                {o.notes && !o.canceled && <div className="muted small">{o.notes}</div>}
-                              </td>
-                              <td className="muted">{o.performer_name ?? '—'}</td>
-                              <td className="muted">
-                                {o.lat == null ? (
-                                  <span className="badge amber">{$t('od.pages.Operations.keinGps')}</span>
-                                ) : (
-                                  <>
-                                    {$tj('od.pages.Operations.m', { round: Math.round(o.gps_accuracy_m ?? 0) })}{o.distance_m != null ? $t('od.pages.Operations.mVomObjekt', { round: Math.round(o.distance_m) }) : ''}
-                                    {o.gps_mocked && <div className="badge red">{$t('od.pages.Operations.fakeGps')}</div>}
-                                  </>
-                                )}
-                              </td>
-                              <td>
-                                <PhotoButton kind="operation" id={o.id} count={o.photo_count} />
-                              </td>
-                              <td className="mono small muted" title={o.entry_hash ?? ''}>
-                                {o.entry_hash ? o.entry_hash.slice(0, 10) : '—'}
-                              </td>
-                              {role === 'owner' && (
-                                <td>
-                                  {!o.canceled && (
-                                    <button className="btn ghost small od-storno" onClick={() => setCanceling(o)} title={$t('od.pages.Operations.einsatzStornierenBleibtSichtbar')}>
-                                      {$t('od.pages.Operations.stornieren')}
-                                    </button>
-                                  )}
-                                </td>
+              {/* Eine Tabelle für alle Tage: gleiche Spalten überall, der Tag steht als Zwischenzeile */}
+              <div className="table-wrap">
+                <table className="od-ops od-einsaetze">
+                  <thead>
+                    <tr>
+                      <th>{$t('od.pages.Operations.zeit')}</th>
+                      <th>{$t('od.pages.Operations.objekt')}</th>
+                      <th>{$t('od.pages.Operations.leistungen')}</th>
+                      <th>{$t('od.pages.Operations.vonPerson')}</th>
+                      <th>{$t('od.pages.Operations.vorOrt')}</th>
+                      <th>{$t('od.pages.Operations.fotos')}</th>
+                      <th>{$t('od.pages.Operations.pruefcode')}</th>
+                      {role === 'owner' && <th></th>}
+                    </tr>
+                  </thead>
+                  {days.map((d) => (
+                    <tbody key={d}>
+                      <tr className="od-tagzeile">
+                        <th colSpan={role === 'owner' ? 8 : 7} scope="rowgroup">
+                          {d === today ? $t('od.pages.Operations.heute') : d === addDays(today, -1) ? $t('od.pages.Operations.gestern') : fmtDayLong(d)}
+                        </th>
+                      </tr>
+                      {list
+                        .filter((o) => dayOf(o.started_at) === d)
+                        .map((o) => (
+                          <tr key={o.id} className={o.canceled ? 'od-canceled' : undefined}>
+                            <td>
+                              {fmtTimeB(o.started_at)}
+                              {o.ended_at ? `–${fmtTimeB(o.ended_at)}` : ''}
+                            </td>
+                            <td className="wrap">{names.get(o.property_id) ?? '—'}</td>
+                            <td className="wrap">
+                              {o.canceled ? (
+                                <>
+                                  <span className="badge red">{$t('od.pages.Operations.storniert2')}</span> <span className="muted small">{o.cancel_reason}</span>
+                                </>
+                              ) : (
+                                o.services.map((x) => x.name).join(' · ') || <span className="muted">{$t('od.pages.Operations.kontrolleVorOrt')}</span>
                               )}
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              ))}
+                              {o.notes && !o.canceled && <div className="muted small">{o.notes}</div>}
+                            </td>
+                            <td className="muted od-wer">{o.performer_name ?? '—'}</td>
+                            <td className="muted od-gps wrap">
+                              {o.lat == null ? (
+                                <span className="badge amber">{$t('od.pages.Operations.keinGps')}</span>
+                              ) : (
+                                <>
+                                  {$tj('od.pages.Operations.m', { round: Math.round(o.gps_accuracy_m ?? 0) })}{o.distance_m != null ? $t('od.pages.Operations.mVomObjekt', { round: Math.round(o.distance_m) }) : ''}
+                                  {o.gps_mocked && <div className="badge red">{$t('od.pages.Operations.fakeGps')}</div>}
+                                </>
+                              )}
+                            </td>
+                            <td className={o.photo_count ? 'od-fotozelle' : 'od-fotozelle od-leer'}>
+                              <PhotoButton kind="operation" id={o.id} count={o.photo_count} />
+                            </td>
+                            <td className="mono small muted od-code-zelle" title={o.entry_hash ?? ''}>
+                              {o.entry_hash ? o.entry_hash.slice(0, 10) : '—'}
+                            </td>
+                            {role === 'owner' && (
+                              <td className="od-storno-zelle">
+                                {!o.canceled && (
+                                  <button className="btn ghost small od-storno" onClick={() => setCanceling(o)} title={$t('od.pages.Operations.einsatzStornierenBleibtSichtbar')}>
+                                    {$t('od.pages.Operations.stornieren')}
+                                  </button>
+                                )}
+                              </td>
+                            )}
+                          </tr>
+                        ))}
+                    </tbody>
+                  ))}
+                </table>
+              </div>
             </>
           );
         }}

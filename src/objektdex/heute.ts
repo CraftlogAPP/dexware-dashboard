@@ -1,0 +1,79 @@
+// „Heute“ im Klartext: WELCHE Leistung ist überfällig, offen oder erledigt — die Datenbank (today_overview) liefert je Objekt
+// nur Zahlen. Gleiche Regeln wie dort (turnus.ts); passt die eigene Rechnung nicht zu den Zahlen des Servers, gibt es keine
+// Aufgabenliste (die Seite zeigt dann wie früher nur die Zahlen), nie eine falsche.
+import { dayOf, erledigtAb, isDue, lastDueBefore, type Day, type ServiceLike } from './turnus.ts';
+import type { OdOperation, OdService, OdTodayRow } from './types.ts';
+
+export interface HeuteAufgabe {
+  id: string;
+  name: string;
+  art: 'overdue' | 'open' | 'done';
+  /** überfällig: der verpasste Termin (wie in der App) */
+  seit: Day | null;
+  /** erledigt: der Einsatz dazu, wenn er geladen ist */
+  einsatz: OdOperation | null;
+}
+export interface HeuteObjekt {
+  /** null = nicht sicher bestimmbar → nur die Zahlen des Servers zeigen */
+  aufgaben: HeuteAufgabe[] | null;
+  /** Der geladene Zeitraum reicht nicht (alle 14 Tage, monatlich …): letzte Erledigung je Leistung nachladen (soll_ist) */
+  nachladen: boolean;
+}
+
+export const alsTurnus = (s: OdService): ServiceLike => ({ id: s.id, active: s.active, cadence: s.cadence, weekdays: s.weekdays, monthDay: s.month_day, monthInterval: s.month_interval, startOn: s.start_on, endOn: s.end_on });
+
+const RANG = { overdue: 0, open: 1, done: 2 };
+
+/**
+ * @param ops     Einsätze ab opsAb (neueste zuerst), auch anderer Objekte
+ * @param letzte  letzte Erledigung je Leistung (soll_ist.last_done), wenn nachgeladen
+ */
+export function heuteObjekt(row: OdTodayRow, services: OdService[], ops: OdOperation[], heute: Day, opsAb: Day, letzte?: Map<string, string | null>): HeuteObjekt {
+  const eigene = ops.filter((o) => o.property_id === row.property_id && !o.canceled);
+  const liste: { s: OdService; mit: OdOperation[]; heuteFaellig: boolean; heuteErledigt: boolean | null; termin: Day | null; terminErledigt: boolean | null }[] = [];
+  for (const s of services) {
+    if (s.property_id !== row.property_id || !s.active) continue;
+    const t = alsTurnus(s);
+    const mit = eigene.filter((o) => o.service_ids.includes(s.id));
+    /** seit diesem Tag erledigt? null = der geladene Zeitraum reicht dafür nicht */
+    const seitErledigt = (ab: Day): boolean | null => {
+      if (mit.some((o) => dayOf(o.started_at) >= ab && dayOf(o.started_at) <= heute)) return true;
+      if (ab >= opsAb) return false;
+      if (!letzte?.has(s.id)) return null;
+      const l = letzte.get(s.id);
+      return !!l && dayOf(l) >= ab;
+    };
+    const heuteFaellig = isDue(t, heute);
+    const termin = lastDueBefore(t, heute);
+    liste.push({ s, mit, heuteFaellig, heuteErledigt: heuteFaellig ? seitErledigt(erledigtAb(t, heute)) : false, termin, terminErledigt: termin ? seitErledigt(erledigtAb(t, termin)) : true });
+  }
+  // Offene Fragen klären meist schon die Zahlen des Servers: sind alle überfälligen gefunden, sind die übrigen erledigt
+  // (bzw. umgekehrt). Nur wenn mehrere Antworten möglich sind, muss nachgeladen werden.
+  const klaeren = (feld: 'heuteErledigt' | 'terminErledigt', wert: boolean, soll: number) => {
+    const offen = liste.filter((x) => x[feld] === null);
+    const rest = soll - liste.filter((x) => (feld === 'heuteErledigt' ? x.heuteFaellig : x.termin) && x[feld] === wert).length;
+    if (rest === 0) offen.forEach((x) => (x[feld] = !wert));
+    else if (rest === offen.length) offen.forEach((x) => (x[feld] = wert));
+  };
+  klaeren('heuteErledigt', true, row.done);
+  klaeren('terminErledigt', false, row.overdue);
+  if (liste.some((x) => x.heuteErledigt === null || x.terminErledigt === null)) return { aufgaben: null, nachladen: !letzte };
+
+  const aufgaben: HeuteAufgabe[] = [];
+  for (const { s, mit, heuteFaellig, heuteErledigt, termin, terminErledigt } of liste) {
+    const vonHeute = mit.find((o) => dayOf(o.started_at) === heute) ?? null;
+    if (!terminErledigt) aufgaben.push({ id: s.id, name: s.name, art: 'overdue', seit: termin, einsatz: null });
+    else if (heuteFaellig && !heuteErledigt) aufgaben.push({ id: s.id, name: s.name, art: 'open', seit: null, einsatz: null });
+    else if (heuteFaellig || vonHeute) aufgaben.push({ id: s.id, name: s.name, art: 'done', seit: null, einsatz: vonHeute });
+  }
+  const passt =
+    liste.filter((x) => x.heuteFaellig).length === row.due &&
+    liste.filter((x) => x.heuteFaellig && x.heuteErledigt).length === row.done &&
+    aufgaben.filter((a) => a.art === 'overdue').length === row.overdue;
+  // überfällig zuerst (ältester Termin oben), dann offen, dann erledigt; sonst die Reihenfolge der Leistungen
+  aufgaben.sort((a, b) => RANG[a.art] - RANG[b.art] || (a.seit ?? '').localeCompare(b.seit ?? ''));
+  return { aufgaben: passt ? aufgaben : null, nachladen: false };
+}
+
+/** Ältester verpasster Termin eines Objekts (zum Sortieren: am längsten überfällig zuerst). */
+export const aeltesterTermin = (a: HeuteAufgabe[] | null | undefined): Day => a?.find((x) => x.art === 'overdue')?.seit ?? '9999-12-31';

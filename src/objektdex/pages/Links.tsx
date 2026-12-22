@@ -108,7 +108,7 @@ export function Links() {
                 <div className="card empty">{$t('od.pages.Links.nochKeineLinks')}</div>
               ) : (
                 <div className="table-wrap">
-                  <table className="od-ops">
+                  <table className="od-ops od-mit-text">
                     <thead>
                       <tr>
                         <th>{$t('od.pages.Links.objekt')}</th>
@@ -125,11 +125,11 @@ export function Links() {
                           <td className="wrap">
                             <Link to={`${base}/objekte/${l.property_id}`}>{names.get(l.property_id) ?? '—'}</Link>
                           </td>
-                          <td className="wrap">{l.label ?? <span className="muted">—</span>}</td>
-                          <td className="muted">{fmtDateTimeB(l.created_at)}</td>
-                          <td className="muted">{l.last_viewed_at ? fmtDateTimeB(l.last_viewed_at) : $t('od.pages.Links.nochNie')}</td>
-                          <td>{l.view_count}</td>
-                          <td>
+                          <td className={`wrap${l.label ? '' : ' od-leer'}`}>{l.label ?? <span className="muted">—</span>}</td>
+                          <td className="muted" data-l={$t('od.pages.Links.erstellt')}>{fmtDateTimeB(l.created_at)}</td>
+                          <td className="muted" data-l={$t('od.pages.Links.zuletztAngesehen')}>{l.last_viewed_at ? fmtDateTimeB(l.last_viewed_at) : $t('od.pages.Links.nochNie')}</td>
+                          <td data-l={$t('od.pages.Links.aufrufe')}>{l.view_count}</td>
+                          <td className="od-knoepfe">
                             <button className="btn ghost small od-danger" onClick={() => void onRevoke(l.id)}>
                               {$t('od.pages.Links.widerrufen')}
                             </button>

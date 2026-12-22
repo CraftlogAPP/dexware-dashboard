@@ -100,7 +100,7 @@ export function Team() {
                 </div>
               )}
               <div className="table-wrap">
-                <table className="od-ops">
+                <table className="od-ops od-mit-text">
                   <thead>
                     <tr>
                       <th>{$t('od.pages.Team.eMail')}</th>
@@ -122,10 +122,10 @@ export function Team() {
                             <span className="badge">{$t('od.pages.Team.mitarbeiter')}</span>
                           )}
                         </td>
-                        <td className="muted">{fmtDateTimeB(m.joined_at)}</td>
+                        <td className="muted" data-l={$t('od.pages.Team.dabeiSeit')}>{fmtDateTimeB(m.joined_at)}</td>
                         {manages && (
-                          <td>
-                            <div className="row" style={{ gap: 6, justifyContent: 'flex-end' }}>
+                          <td className="od-knoepfe">
+                            <div className="row" style={{ gap: 6 }}>
                               {owner && m.role === 'worker' && (
                                 <button
                                   className="btn ghost small"

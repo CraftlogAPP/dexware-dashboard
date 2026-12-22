@@ -364,9 +364,15 @@ function vorlage(sprache: Sprache, schluessel: TextSchluessel, zahl: number | nu
   return amerikanisch?.[schluessel] ?? tabelle[schluessel] ?? KUNDEN_TEXTE.de[schluessel];
 }
 
+// Endet ein Wert selbst mit Punkt („Huber e.U.“, bulgarisch „01.12.2026 г.“), entfällt der Satzpunkt direkt dahinter (22.12.2026,
+// wie src/i18n/index.ts einsetzen) — nur am Satzende, nie in Dateinamen; Platzhalter ohne Wert behalten ihren Punkt.
 function fuellen(text: string, werte?: Readonly<Record<string, string | number>>): string {
   if (!werte) return text;
-  return text.replace(/\{\{(\w+)\}\}/g, (ganz, k: string) => (k in werte ? String(werte[k]) : ganz));
+  return text.replace(/\{\{(\w+)\}\}(\.(?=\s|$|[“”"’»)<]))?/g, (ganz, k: string, punkt: string = '') => {
+    if (!(k in werte)) return ganz;
+    const wert = String(werte[k]);
+    return wert + (wert.endsWith('.') ? '' : punkt);
+  });
 }
 
 /**

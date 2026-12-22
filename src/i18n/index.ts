@@ -5,7 +5,9 @@
 // DEUTSCH UNVERÄNDERT (Beweis: tests/i18n-deutsch-unveraendert.test.mjs):
 //  - Deutsch ist die Quelle: src/i18n/de/<teil>.ts, erzeugt von tools/i18n/umbau.mjs aus den bisherigen Texten.
 //  - t() gibt auf Deutsch GENAU den bisherigen Text zurück; Platzhalter werden wie in einem Template-Literal eingesetzt
-//    (String(wert), auch null/undefined) — `Noch ${n} Tage` und t('…', { n }) ergeben dasselbe.
+//    (String(wert), auch null/undefined) — `Noch ${n} Tage` und t('…', { n }) ergeben dasselbe. Einzige Ausnahme (22.12.2026,
+//    wie die App): endet ein Wert selbst mit Punkt („Huber e.U.“), entfällt der Satzpunkt direkt dahinter (sonst „e.U..“) —
+//    nicht in gespeicherten Texten (tDe, $deutsch), Beweis tests/i18n-satzpunkt.test.mjs.
 //  - tDe() = immer Deutsch: für alles, was gespeichert wird (Datenbank-Werte bleiben sprachneutral = deutscher Wortlaut).
 //  - gebiet('de-DE') = Gebietsschema für Datum/Zahl: auf Deutsch genau das übergebene, sonst das der Sprache — in einem
 //    Nachweis (mitRegion, src/i18n/bericht.ts) das der Sprache im Land des Betriebs (en-US, en-CA, fr-CA, sv-FI …).
@@ -133,25 +135,47 @@ function modulTexteNeu(): void {
  * bis zum ersten await) — der Typ verbietet ein Promise als Ergebnis.
  */
 export function inSprache<T>(s: Sprache, baue: () => T): T extends PromiseLike<unknown> ? never : T {
+  return wechseln(s, baue, false);
+}
+
+/** Gespeicherte Werte: alles darin Deutsch (Platzhalter-Teile, Getter-Tabellen) — auf Deutsch ohne Wirkung. */
+export function deutsch<T>(baue: () => T): T extends PromiseLike<unknown> ? never : T {
+  return wechseln('de', baue, true);
+}
+
+/**
+ * Läuft gerade $deutsch (Text wird gespeichert)? Dann setzt einsetzen() Werte Zeichen für Zeichen wie bisher ein (auch der
+ * Satzpunkt hinter „Huber e.U.“ bleibt). Gesetzt VOR dem Neubilden der Modul-Texte beim Hinweg und zurückgenommen VOR dem
+ * beim Rückweg — sonst behielten die Text-Konstanten der Oberfläche nach einem $deutsch den doppelten Punkt.
+ */
+let gespeichert = false;
+
+function wechseln<T>(s: Sprache, baue: () => T, speichern: boolean): T extends PromiseLike<unknown> ? never : T {
   type R = T extends PromiseLike<unknown> ? never : T;
   const ziel: Sprache = istSprache(s) && spracheBereit(s) ? s : aktiv;
-  if (ziel === aktiv) return baue() as R;
+  const altGespeichert = gespeichert;
+  const neuGespeichert = altGespeichert || speichern;
+  if (ziel === aktiv) {
+    gespeichert = neuGespeichert;
+    try {
+      return baue() as R;
+    } finally {
+      gespeichert = altGespeichert;
+    }
+  }
   const alt = { s: aktiv, w: FREMD };
   aktiv = ziel;
   FREMD = woerterbuch(ziel);
+  gespeichert = neuGespeichert;
   modulTexteNeu();
   try {
     return baue() as R;
   } finally {
     aktiv = alt.s;
     FREMD = alt.w;
+    gespeichert = altGespeichert;
     modulTexteNeu();
   }
-}
-
-/** Gespeicherte Werte: alles darin Deutsch (Platzhalter-Teile, Getter-Tabellen) — auf Deutsch ohne Wirkung. */
-export function deutsch<T>(baue: () => T): T extends PromiseLike<unknown> ? never : T {
-  return inSprache('de', baue);
 }
 
 /** Deutsche Texte eines Teils anmelden (src/i18n/de/<teil>.ts ruft das beim Laden auf). */
@@ -169,8 +193,19 @@ export function seitenSprache(): Sprache {
   return seite.s;
 }
 
-const einsetzen = (s: string, werte?: Readonly<Record<string, unknown>>): string =>
-  werte ? s.replace(/\{\{(\w+)\}\}/g, (m, name: string) => (Object.prototype.hasOwnProperty.call(werte, name) ? String(werte[name]) : m)) : s;
+/**
+ * Werte einsetzen. Endet ein Wert selbst mit Punkt (Firma „Huber e.U.“, bulgarisch „01.12.2026 г.“, ungarisch
+ * „2026. 12. 01.“), entfällt der Satzpunkt direkt dahinter (22.12.2026, wie die App) — nur am Satzende (danach Leerraum,
+ * Textende oder ein schließendes Zeichen), nie in Dateinamen („{{name}}.pdf“) und nie in gespeicherten Texten (tDe, $deutsch).
+ */
+const einsetzen = (s: string, werte?: Readonly<Record<string, unknown>>, satzpunkt = !gespeichert): string =>
+  werte
+    ? s.replace(/\{\{(\w+)\}\}(\.(?=\s|$|[“”"’»)<]))?/g, (m, name: string, punkt: string = '') => {
+        if (!Object.prototype.hasOwnProperty.call(werte, name)) return m;
+        const wert = String(werte[name]);
+        return wert + (satzpunkt && wert.endsWith('.') ? '' : punkt);
+      })
+    : s;
 
 const pluralRegeln = new Map<string, Intl.PluralRules>();
 
@@ -228,7 +263,7 @@ export function textErsatzSetzen(e: Readonly<Record<string, () => string>> | nul
 /** Text IMMER auf Deutsch — für Werte, die gespeichert werden (Notizen, Vermerke, Namen in der Datenbank). */
 export function tDe(key: string, werte?: Readonly<Record<string, unknown>>): string {
   const s = DE[key];
-  return s === undefined ? key : einsetzen(s, werte);
+  return s === undefined ? key : einsetzen(s, werte, false);
 }
 
 /** Englisch-Varianten mit eigenen Formaten (wie die App, i18n/format.ts EN_REGIONEN); andere Länder → britisches Englisch */

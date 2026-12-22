@@ -1501,7 +1501,7 @@ export function berichtModell(d: BerichtDaten): BerichtModell {
     anrede: T.anrede,
     einleitung,
     objekte,
-    antwort: T.antwort(betrieb),
+    antwort: T.antwort(betrieb).replace(/\.\.$/, '.'), // Firma mit Punkt am Ende („Huber e.U.“): kein zweiter Punkt
     warum: T.warum(betrieb, objekte.length === 1),
     wetterHinweis: mitWetter ? T.wetterHinweis : null,
     abmeldenText: T.abmelden,

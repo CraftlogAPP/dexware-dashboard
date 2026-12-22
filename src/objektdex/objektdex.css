@@ -13,6 +13,11 @@
   border-bottom: 1px solid rgba(52, 216, 166, 0.25);
 }
 
+/* Seitenkopf mit Knöpfen: Überschrift auf derselben Höhe wie auf den Seiten ohne Knöpfe */
+.section-head.od-kopf {
+  margin: 0 0 12px;
+}
+
 div.field {
   display: block;
   margin-bottom: 14px;
@@ -72,34 +77,118 @@ div.field {
 .od-dot-done {
   background: #34d399;
 }
-.od-today-grid {
+/* je Status eine Liste: Objekt links, seine Leistungen mit „seit wann“ rechts */
+.od-tag {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  overflow: hidden;
+}
+.od-tag-zeile {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 12px;
-}
-.od-today-card {
-  display: block;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr) 14px;
+  gap: 4px 28px;
+  align-items: center;
+  padding: 14px 18px 14px 22px;
   color: var(--text);
-  border-left: 4px solid var(--border-strong);
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease;
 }
-.od-today-card:hover {
+.od-tag-zeile + .od-tag-zeile {
+  border-top: 1px solid var(--border);
+}
+.od-tag-zeile:hover {
   text-decoration: none;
-  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.03);
 }
-.od-today-card.od-overdue {
-  border-left-color: var(--red);
+.od-tag-zeile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
-.od-today-card.od-open {
-  border-left-color: #fb923c;
+.od-tag-zeile::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: #34d399;
 }
-.od-today-card.od-done {
-  border-left-color: #34d399;
+.od-tag-zeile.od-overdue::before {
+  background: var(--red);
 }
-.od-today-name {
-  font-weight: 800;
+.od-tag-zeile.od-open::before {
+  background: #fb923c;
+}
+.od-tag-objekt,
+.od-tag-aufgaben {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.od-tag-objekt b {
   font-size: 16px;
-  margin-bottom: 8px;
+}
+.od-tag-aufgaben {
+  gap: 7px;
+}
+.od-tag-aufgabe {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  align-items: baseline;
+  font-size: 14.5px;
+}
+.od-tag-aufgabe .od-dot {
+  width: 8px;
+  height: 8px;
+  align-self: center;
+}
+.od-tag-leistung {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.od-tag-wann {
+  font-size: 13.5px;
+  color: var(--muted);
+  text-align: right;
+}
+.od-tag-aufgabe.od-overdue .od-tag-wann {
+  color: #fca5a5;
+  font-weight: 600;
+}
+.od-tag-aufgabe.od-done .od-tag-leistung {
+  color: var(--muted);
+}
+.od-tag-pfeil {
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+}
+@media (max-width: 760px) {
+  .od-tag-zeile {
+    grid-template-columns: minmax(0, 1fr) 14px;
+    gap: 10px 12px;
+    padding: 14px 14px 14px 18px;
+  }
+  .od-tag-aufgaben {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .od-tag-aufgabe {
+    grid-template-columns: 8px minmax(0, 1fr);
+  }
+  .od-tag-aufgabe .od-dot {
+    align-self: start;
+    margin-top: 7px;
+  }
+  .od-tag-wann {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .od-tag-zeile {
+    transition: none;
+  }
 }
 
 /* Tabellen */
@@ -117,11 +206,6 @@ tr.od-ended td {
 }
 .od-actions {
   white-space: nowrap;
-}
-.od-dayhead {
-  margin: 18px 0 8px;
-  font-size: 14px;
-  color: var(--accent-text);
 }
 .od-danger {
   color: #fca5a5 !important;
@@ -257,8 +341,7 @@ tr.od-ended td {
 }
 @media (max-width: 420px) {
   .od-sollist-grid,
-  .od-defects,
-  .od-today-grid {
+  .od-defects {
     grid-template-columns: 1fr;
   }
 }
@@ -330,6 +413,215 @@ table.od-sollist td {
   }
   table.od-ops td:empty {
     display: none;
+  }
+}
+
+/* Objekte: Suche und Filter über der Liste */
+.od-objektsuche {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  margin: 4px 0 14px;
+}
+.od-objektsuche input {
+  flex: 0 1 300px;
+  min-width: 0;
+  margin: 0;
+}
+.od-filterwahl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.od-chip-zahl {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+/* Objekte am Handy: je Objekt eine Karte (Name, Status rechts oben, darunter Auftraggeber, Leistungen, Mängel) */
+@media (max-width: 640px) {
+  .od-objektsuche input {
+    flex: 1 1 100%;
+  }
+  table.od-objekte thead {
+    display: none;
+  }
+  table.od-objekte,
+  table.od-objekte tbody {
+    display: block;
+  }
+  table.od-objekte tr {
+    display: grid;
+    /* Name über 1–2, Status in 3, Mängel über 2–3: der Name bekommt allen Platz bis zum Status */
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 4px 0;
+    align-items: start;
+    padding: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  table.od-objekte tr:last-child {
+    border-bottom: 0;
+  }
+  table.od-objekte td {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  table.od-objekte td:nth-child(1) {
+    grid-column: 1 / 3;
+    padding-right: 12px;
+    font-size: 15px;
+  }
+  table.od-objekte td.od-objekt-status {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+  }
+  table.od-objekte td:nth-child(5) {
+    grid-column: 2 / 4;
+    text-align: right;
+  }
+  /* „Heute nichts fällig“ braucht am Handy kein eigenes Schild */
+  table.od-objekte tr[data-st='none'] td.od-objekt-status {
+    display: none;
+  }
+  table.od-objekte tr[data-st='none'] td:nth-child(1) {
+    grid-column: 1 / -1;
+  }
+  table.od-objekte td:nth-child(2) {
+    grid-column: 1 / -1;
+    font-size: 13.5px;
+  }
+  table.od-objekte td[data-l] {
+    font-size: 13.5px;
+  }
+  table.od-objekte td[data-l]::before {
+    content: attr(data-l) " ";
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  table.od-objekte td.od-leer {
+    display: none;
+  }
+}
+
+.od-seit {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fca5a5;
+}
+.od-actions .btn + .btn {
+  margin-left: 8px;
+}
+/* Zeitraum am Handy: „Von“ und „Bis“ nebeneinander */
+@media (max-width: 480px) {
+  .od-filter-zeitraum {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .od-filter-zeitraum > .field:first-child,
+  .od-filter-zeitraum > .field:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Einsätze: der Tag als Zwischenzeile */
+table.od-einsaetze .od-tagzeile th {
+  padding: 12px 16px 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-text);
+  background: rgba(255, 255, 255, 0.025);
+}
+/* Schmalere Fenster: enger setzen, damit „Stornieren“ ohne seitliches Rollen erreichbar bleibt */
+@media (min-width: 641px) and (max-width: 1500px) {
+  table.od-einsaetze thead th {
+    white-space: normal;
+    vertical-align: bottom;
+  }
+  table.od-einsaetze th,
+  table.od-einsaetze td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  table.od-einsaetze :is(th, td):first-child,
+  table.od-einsaetze .od-tagzeile th {
+    padding-left: 14px;
+  }
+  table.od-einsaetze td.wrap {
+    min-width: 120px;
+  }
+  table.od-einsaetze td.od-gps {
+    min-width: 92px;
+  }
+}
+@media (max-width: 640px) {
+  /* Zahlen und Daten brauchen am Handy ihre Überschrift („Nächster Termin 22.12.2026“) */
+  table.od-mit-text td[data-l] {
+    font-size: 14px;
+  }
+  table.od-mit-text td[data-l]::before {
+    content: attr(data-l) " ";
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  table.od-mit-text td.muted[data-l] {
+    color: var(--text);
+  }
+  table.od-mit-text td.od-knoepfe,
+  table.od-mit-text td.od-actions {
+    padding: 8px 12px 4px !important;
+  }
+  table.od-ops td.od-leer {
+    display: none;
+  }
+  table.od-ops.od-einsaetze tr.od-tagzeile {
+    display: block;
+    padding: 0;
+  }
+  table.od-einsaetze .od-tagzeile th {
+    display: block;
+    padding: 10px 14px;
+    white-space: normal;
+  }
+  table.od-ops.od-einsaetze tbody:not(:last-child) tr:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+  /* Einsatz als kompakte Karte: Zeit + Fotos, Objekt, Leistung, dann eine leise Zeile mit Person und Ort */
+  table.od-ops.od-einsaetze tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 10px;
+    align-items: center;
+    padding: 12px 14px;
+  }
+  table.od-ops.od-einsaetze td {
+    width: auto;
+    padding: 1px 0 !important;
+    grid-column: 1 / -1;
+  }
+  table.od-ops.od-einsaetze td:first-child {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+  table.od-ops.od-einsaetze td.od-fotozelle {
+    grid-column: 3;
+    grid-row: 1;
+    text-align: right;
+  }
+  table.od-ops.od-einsaetze td.od-wer {
+    grid-column: 1;
+    font-size: 13.5px;
+  }
+  table.od-ops.od-einsaetze td.od-gps {
+    grid-column: 2 / 4;
+    font-size: 13.5px;
+  }
+  table.od-ops.od-einsaetze td.od-code-zelle {
+    grid-column: 1 / 3;
+  }
+  table.od-ops.od-einsaetze td.od-storno-zelle {
+    grid-column: 3;
   }
 }
 
