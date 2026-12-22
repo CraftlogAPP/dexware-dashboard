@@ -97,7 +97,7 @@ export function SollIst() {
                             <tr key={x.service_id}>
                               <td className="wrap">
                                 <b>{x.name}</b>
-                                <div className="muted small">{sv ? cadenceText({ cadence: sv.cadence, weekdays: sv.weekdays, monthDay: sv.month_day }) : ''}</div>
+                                <div className="muted small">{sv ? cadenceText({ cadence: sv.cadence, weekdays: sv.weekdays, monthDay: sv.month_day, monthInterval: sv.month_interval, startOn: sv.start_on }) : ''}</div>
                               </td>
                               <td style={{ textAlign: 'right' }}>
                                 <SollIstBadge soll={x.soll} ist={x.ist} />

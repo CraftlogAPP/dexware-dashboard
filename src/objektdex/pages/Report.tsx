@@ -7,7 +7,7 @@ import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { useOd } from '../context';
 import { buildReportHtml } from '../report';
-import { addMonths, daysBetween, firstOfMonth, formatDay, lastOfMonth, parseGermanDay, todayBerlin } from '../turnus';
+import { addMonths, datumsMuster, daysBetween, firstOfMonth, formatDay, lastOfMonth, parseDay, todayBerlin } from '../turnus';
 import { maengelImZeitraum, monatsZeitraum, startZeitraum } from '../nachweisRegeln';
 import { $t, $tj, $gebiet } from '../../i18n/index.ts';
 import { berichtVorbereiten, dexwareAngeboteSichtbar, imBericht, rechnungenSichtbar } from '../betrieb.ts';
@@ -77,8 +77,8 @@ export function Report() {
     const mLabel = (d: string) => new Date(`${d.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString($gebiet('de-DE'), { month: 'long', year: 'numeric', timeZone: 'Europe/Berlin' });
     if (scope === 'prev') return { from: prevFrom, to: lastOfMonth(prevFrom), label: mLabel(prevFrom) };
     if (scope === 'month') return { from: firstOfMonth(today), to: today, label: $t('od.pages.Report.bis', { mLabel: mLabel(today), formatDay: formatDay(today) }) };
-    const f = parseGermanDay(from);
-    const t = parseGermanDay(to);
+    const f = parseDay(from);
+    const t = parseDay(to);
     if (!f || !t || f > t || daysBetween(f, t) > 400) return null;
     return { from: f, to: t, label: `${formatDay(f)} – ${formatDay(t)}` };
   };
@@ -86,7 +86,7 @@ export function Report() {
   async function onGenerate() {
     const per = period();
     const property = propsState.data?.find((p) => p.id === propertyId);
-    if (!per) return setError($t('od.pages.Report.zeitraumBitteAlsTt'));
+    if (!per) return setError($t('od.pages.Report.zeitraumBitteAlsTt', { muster: datumsMuster() }));
     if (!property) return setError($t('od.pages.Report.bitteEinObjektWaehlen'));
     setBusy(true);
     setError(null);
@@ -169,11 +169,11 @@ export function Report() {
               <div className="row">
                 <label className="field" style={{ flex: 1 }}>
                   {$t('od.pages.Report.von')}
-                  <input value={from} onChange={(e) => setFrom(e.target.value)} placeholder="TT.MM.JJJJ" />
+                  <input value={from} onChange={(e) => setFrom(e.target.value)} placeholder={datumsMuster()} />
                 </label>
                 <label className="field" style={{ flex: 1 }}>
                   {$t('od.pages.Report.bis2')}
-                  <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="TT.MM.JJJJ" />
+                  <input value={to} onChange={(e) => setTo(e.target.value)} placeholder={datumsMuster()} />
                 </label>
               </div>
             )}

@@ -58,7 +58,7 @@ export function sollIstTabelle(sollIst: OdSollIstRow[], services: OdService[]): 
   const siRows = sollIst
     .map((r) => {
       const sv = services.find((s) => s.id === r.service_id);
-      return `<tr><td>${esc(r.name)}</td><td>${esc(sv ? cadenceText({ cadence: sv.cadence, weekdays: sv.weekdays, monthDay: sv.month_day }) : '')}</td><td style="text-align:right">${sollIstCell(r)}</td></tr>`;
+      return `<tr><td>${esc(r.name)}</td><td>${esc(sv ? cadenceText({ cadence: sv.cadence, weekdays: sv.weekdays, monthDay: sv.month_day, monthInterval: sv.month_interval, startOn: sv.start_on }) : '')}</td><td style="text-align:right">${sollIstCell(r)}</td></tr>`;
     })
     .join('');
   return siRows

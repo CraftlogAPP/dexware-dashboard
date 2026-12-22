@@ -9,7 +9,7 @@ import { downloadXlsx, ExportNotice } from '../../lib/xlsx';
 import { useOd } from '../context';
 import { einsatzDateiname, einsatzSheets, exportZone } from '../exportEinsaetze';
 import { fmtDayLong, fmtTimeB, PhotoButton } from '../parts';
-import { addDays, dayOf, formatDay, parseGermanDay, todayBerlin } from '../turnus';
+import { addDays, datumsMuster, dayOf, formatDay, parseDay, todayBerlin } from '../turnus';
 import type { OdOperation } from '../types';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/od-pages.ts';
@@ -23,8 +23,8 @@ export function Operations() {
   const [to, setTo] = useState(formatDay(today));
   const [person, setPerson] = useState('');
   const [canceling, setCanceling] = useState<OdOperation | null>(null);
-  const fromDay = parseGermanDay(from);
-  const toDay = parseGermanDay(to);
+  const fromDay = parseDay(from);
+  const toDay = parseDay(to);
   const rangeOk = !!fromDay && !!toDay && fromDay <= toDay;
 
   const propsState = useAsync(() => data.listProperties(), [data]);
@@ -36,7 +36,7 @@ export function Operations() {
 
   /** Excel-Liste zum Abrechnen: dieselben Filter wie die Liste (Objekt, Zeitraum, Person), vollständig neu geladen */
   async function exportExcel() {
-    if (!rangeOk) throw new ExportNotice($t('od.pages.Operations.zeitraumBitteAlsTt'));
+    if (!rangeOk) throw new ExportNotice($t('od.pages.Operations.zeitraumBitteAlsTt', { muster: datumsMuster() }));
     const [ops, properties] = await Promise.all([
       data.listOperations({ from: fromDay!, to: toDay!, propertyId: propertyId || undefined }),
       data.listProperties(),
@@ -80,18 +80,18 @@ export function Operations() {
         </label>
         <label className="field">
           {$t('od.pages.Operations.von')}
-          <input value={from} onChange={(e) => setFrom(e.target.value)} placeholder="TT.MM.JJJJ" />
+          <input value={from} onChange={(e) => setFrom(e.target.value)} placeholder={datumsMuster()} />
         </label>
         <label className="field">
           {$t('od.pages.Operations.bis')}
-          <input value={to} onChange={(e) => setTo(e.target.value)} placeholder="TT.MM.JJJJ" />
+          <input value={to} onChange={(e) => setTo(e.target.value)} placeholder={datumsMuster()} />
         </label>
         <label className="field">
           {$t('od.pages.Operations.person')}
           <input type="search" value={person} onChange={(e) => setPerson(e.target.value)} placeholder={$t('od.pages.Operations.name')} />
         </label>
       </div>
-      {!rangeOk && <div className="error-box">{$t('od.pages.Operations.zeitraumBitteAlsTt')}</div>}
+      {!rangeOk && <div className="error-box">{$t('od.pages.Operations.zeitraumBitteAlsTt', { muster: datumsMuster() })}</div>}
       <LoadGuard state={state}>
         {(ops) => {
           const names = new Map((propsState.data ?? []).map((p) => [p.id, p.name]));

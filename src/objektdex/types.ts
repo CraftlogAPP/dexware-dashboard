@@ -27,6 +27,8 @@ export interface OdService {
   cadence: Cadence;
   weekdays: number[];
   month_day: number | null;
+  /** „monatlich“ alle n Monate (1, 2, 3, 6, 12) — seit 06.12.2026 */
+  month_interval?: number | null;
   start_on: Day;
   end_on: Day | null;
   active: boolean;
@@ -131,7 +133,7 @@ export type PropertyInput = Pick<OdProperty, 'name' | 'address' | 'customer_name
   /** Adresse geändert → alten Kartenpunkt leeren (die App bestimmt ihn neu; nachweisRegeln.kartenpunktLeeren) */
   kartenpunkt_leeren?: boolean;
 };
-export type ServiceInput = Pick<OdService, 'property_id' | 'name' | 'cadence' | 'weekdays' | 'month_day' | 'start_on' | 'notes'> & {
+export type ServiceInput = Pick<OdService, 'property_id' | 'name' | 'cadence' | 'weekdays' | 'month_day' | 'month_interval' | 'start_on' | 'notes'> & {
   id?: string;
   template_key?: string | null;
 };

@@ -161,6 +161,8 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
         cadence: s.cadence,
         weekdays: s.cadence === 'weekly' || s.cadence === 'biweekly' ? s.weekdays : [],
         month_day: s.cadence === 'monthly' ? s.month_day ?? 1 : null,
+        // nur mitschicken, wenn gewählt — sonst behält der Server den Rhythmus aus der App
+        ...(s.cadence === 'monthly' && s.month_interval != null ? { month_interval: s.month_interval } : {}),
         start_on: s.start_on,
         notes: s.notes,
       };

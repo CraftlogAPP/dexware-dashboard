@@ -11,7 +11,7 @@ import { CheckCircle2, Upload } from 'lucide-react';
 import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { insertInChunks, type InsertFailure } from '../../lib/tableImport';
 import { useOd } from '../context';
-import { CADENCE_LABELS, cadenceText, formatDay, parseGermanDay, todayBerlin, WEEKDAY_SHORT, type Cadence } from '../turnus';
+import { CADENCE_LABELS, cadenceText, datumsMuster, formatDay, parseDay, todayBerlin, WEEKDAY_SHORT, type Cadence } from '../turnus';
 import { SERVICE_TEMPLATES, type OdProperty, type OdService } from '../types';
 import { planLeistungen, vorlageFehler, type VorlageWahl } from '../uebernahme';
 import { $t, $tj, $gebiet } from '../../i18n/index.ts';
@@ -97,7 +97,7 @@ function Formular({
   const [fehler, setFehler] = useState<string | null>(null);
   const [ergebnis, setErgebnis] = useState<Ergebnis | null>(null);
   useUnsavedGuard(!!busy, $t('od.pages.Leistungen.dieLeistungenWerdenNoch'));
-  const startDay = parseGermanDay(start);
+  const startDay = parseDay(start);
   const fehlerVorlage = vorlagen.map(vorlageFehler).find(Boolean) ?? null;
   const vorschau = useMemo(
     () => planLeistungen({ objektIds: [...objekte], vorlagen, vorhandene: services, startOn: startDay ?? today, neueId: () => '' }),
@@ -115,7 +115,7 @@ function Formular({
   async function anlegen() {
     setFehler(null);
     setErgebnis(null);
-    if (!startDay) return setFehler($t('od.pages.Leistungen.giltAbBitteAls'));
+    if (!startDay) return setFehler($t('od.pages.Leistungen.giltAbBitteAls', { muster: datumsMuster() }));
     if (fehlerVorlage) return setFehler(fehlerVorlage);
     setBusy({ done: 0, total: 0 });
     try {
@@ -221,7 +221,7 @@ function Formular({
         ))}
         <label className="field" style={{ maxWidth: 220, marginTop: 14, marginBottom: 0 }}>
           {$t('od.pages.Leistungen.giltAb')}
-          <input value={start} onChange={(e) => setStart(e.target.value)} placeholder="TT.MM.JJJJ" inputMode="numeric" />
+          <input value={start} onChange={(e) => setStart(e.target.value)} placeholder={datumsMuster()} inputMode="numeric" />
         </label>
       </div>
 
@@ -248,7 +248,7 @@ function Formular({
             <span className="small muted">{objekte.size === 0 ? $t('od.pages.Leistungen.bitteObjekteAnhaken') : $t('od.pages.Leistungen.bitteLeistungenWaehlen')}</span>
           )}
         </div>
-        {!startDay && <div className="error-box">{$t('od.pages.Leistungen.giltAbBitteAls')}</div>}
+        {!startDay && <div className="error-box">{$t('od.pages.Leistungen.giltAbBitteAls', { muster: datumsMuster() })}</div>}
         {fehlerVorlage && <div className="error-box">{fehlerVorlage}</div>}
         {busy && busy.total > 0 && (
           <div className="wd-imp-progress" role="status">

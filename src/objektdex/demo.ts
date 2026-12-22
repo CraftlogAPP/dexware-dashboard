@@ -86,7 +86,7 @@ const NOTES: Record<string, string> = {
 const at = (day: Day, hh: number, mm: number) => new Date(`${day}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`).toISOString();
 const hash = (n: number) => (n * 2654435761 % 4294967296).toString(16).padStart(8, '0').repeat(8);
 
-const toSpec = (s: OdService): ServiceLike => ({ id: s.id, active: s.active, cadence: s.cadence, weekdays: s.weekdays, monthDay: s.month_day, startOn: s.start_on, endOn: s.end_on });
+const toSpec = (s: OdService): ServiceLike => ({ id: s.id, active: s.active, cadence: s.cadence, weekdays: s.weekdays, monthDay: s.month_day, monthInterval: s.month_interval, startOn: s.start_on, endOn: s.end_on });
 const toOp = (o: OdOperation) => ({ startedAt: o.started_at, serviceIds: o.service_ids, canceled: o.canceled });
 
 /** Beispielfoto (JPEG aus einer Zeichenfläche) — nur Optik der Vorschau. */
@@ -429,7 +429,7 @@ export function createDemoStore(opts: { pro?: boolean; wdPro?: boolean } = {}): 
     async saveService(s) {
       if (s.id) {
         const x = services.find((q) => q.id === s.id);
-        if (x) Object.assign(x, { name: s.name, cadence: s.cadence, weekdays: s.weekdays, month_day: s.month_day, start_on: s.start_on, notes: s.notes });
+        if (x) Object.assign(x, { name: s.name, cadence: s.cadence, weekdays: s.weekdays, month_day: s.month_day, month_interval: s.month_interval, start_on: s.start_on, notes: s.notes });
       } else {
         services.push({
           ...s,

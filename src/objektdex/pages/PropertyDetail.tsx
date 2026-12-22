@@ -13,11 +13,15 @@ import {
   CADENCE_LABELS,
   cadenceText,
   firstOfMonth,
+  datumsMuster,
   formatDay,
+  formatTagKurz,
+  INTERVALL_LABELS,
+  INTERVALLE,
   isDue,
   isoDow,
   nextDue,
-  parseGermanDay,
+  parseDay,
   todayBerlin,
   WEEKDAY_SHORT,
   type Cadence,
@@ -165,7 +169,7 @@ export function PropertyDetail() {
                     {[...services]
                       .sort((a, b) => Number(b.active) - Number(a.active) || a.sort - b.sort)
                       .map((sv) => {
-                        const spec = { cadence: sv.cadence, weekdays: sv.weekdays, monthDay: sv.month_day, startOn: sv.start_on, endOn: sv.end_on };
+                        const spec = { cadence: sv.cadence, weekdays: sv.weekdays, monthDay: sv.month_day, monthInterval: sv.month_interval, startOn: sv.start_on, endOn: sv.end_on };
                         const nd = sv.active ? nextDue(spec, today) : null;
                         const r = si.get(sv.id);
                         return (
@@ -406,22 +410,24 @@ function ServiceDialog({
   const [cadence, setCadence] = useState<Cadence>(service?.cadence ?? 'weekly');
   const [weekdays, setWeekdays] = useState<number[]>(service?.weekdays ?? [1]);
   const [monthDay, setMonthDay] = useState<number>(service?.month_day ?? 1);
+  const [monthInterval, setMonthInterval] = useState<number>(service?.month_interval ?? 1);
   const [start, setStart] = useState(formatDay(service?.start_on ?? today));
   const [notes, setNotes] = useState(service?.notes ?? '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const startDay = parseGermanDay(start);
+  const startDay = parseDay(start);
 
   const preview = useMemo(() => {
     if (cadence === 'on_demand' || !startDay) return [];
-    const spec = { cadence, weekdays, monthDay, startOn: startDay, endOn: null };
+    const spec = { cadence, weekdays, monthDay, monthInterval, startOn: startDay, endOn: null };
     const out: string[] = [];
-    for (let i = 0; i < 400 && out.length < 5; i++) {
+    const jahre = cadence === 'monthly' && monthInterval > 1;
+    for (let i = 0; i < (jahre ? 800 : 400) && out.length < (jahre ? 3 : 5); i++) {
       const d = addDays(today, i);
-      if (isDue(spec, d)) out.push(`${WEEKDAY_SHORT[isoDow(d)]} ${formatDay(d).slice(0, 6)}`);
+      if (isDue(spec, d)) out.push(`${WEEKDAY_SHORT[isoDow(d)]} ${jahre ? formatDay(d) : formatTagKurz(d)}`);
     }
     return out;
-  }, [cadence, weekdays, monthDay, startDay, today]);
+  }, [cadence, weekdays, monthDay, monthInterval, startDay, today]);
 
   function pickTemplate(key: string) {
     setTemplate(key);
@@ -436,7 +442,7 @@ function ServiceDialog({
   async function save() {
     setErr(null);
     if (!name.trim()) return setErr($t('od.pages.PropertyDetail.bitteEinenNamenEingeben'));
-    if (!startDay) return setErr($t('od.pages.PropertyDetail.giltAbBitteAls'));
+    if (!startDay) return setErr($t('od.pages.PropertyDetail.giltAbBitteAls', { muster: datumsMuster() }));
     if ((cadence === 'weekly' || cadence === 'biweekly') && weekdays.length === 0) return setErr($t('od.pages.PropertyDetail.bitteMindestensEinenWochentag'));
     if (cadence === 'monthly' && (monthDay < 1 || monthDay > 31)) return setErr($t('od.pages.PropertyDetail.monatstagBitteZwischen1'));
     setBusy(true);
@@ -449,6 +455,7 @@ function ServiceDialog({
         cadence,
         weekdays: [...weekdays].sort((a, b) => a - b),
         month_day: cadence === 'monthly' ? monthDay : null,
+        month_interval: cadence === 'monthly' && (monthInterval > 1 || service?.month_interval != null) ? monthInterval : undefined,
         start_on: startDay,
         notes: notes.trim() || null,
       });
@@ -536,14 +543,26 @@ function ServiceDialog({
           </div>
         </div>
       )}
+      {cadence === 'monthly' && (
+        <div className="field">
+          {$t('od.pages.PropertyDetail.wieOftImJahr')}
+          <div className="od-chips">
+            {INTERVALLE.map((n) => (
+              <button key={n} type="button" className={`od-chip ${monthInterval === n ? 'on' : ''}`} onClick={() => setMonthInterval(n)}>
+                {INTERVALL_LABELS[n]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="od-preview">
-        <b>{cadenceText({ cadence, weekdays, monthDay })}</b>
+        <b>{cadenceText({ cadence, weekdays, monthDay, monthInterval, startOn: startDay ?? undefined })}</b>
         <div className="muted small">{cadence === 'on_demand' ? $t('od.pages.PropertyDetail.nieFaelligZaehltNur') : preview.length ? $t('od.pages.PropertyDetail.naechsteTermine', { join: preview.join(', ') }) : $t('od.pages.PropertyDetail.keinTerminInSicht')}</div>
       </div>
       <div className="row">
         <label className="field" style={{ flex: 1 }}>
           {$t('od.pages.PropertyDetail.giltAb')}
-          <input value={start} onChange={(e) => setStart(e.target.value)} placeholder="TT.MM.JJJJ" />
+          <input value={start} onChange={(e) => setStart(e.target.value)} placeholder={datumsMuster()} />
         </label>
         <label className="field" style={{ flex: 2 }}>
           {$t('od.pages.PropertyDetail.notiz')}

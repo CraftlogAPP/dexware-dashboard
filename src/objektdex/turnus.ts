@@ -5,7 +5,7 @@
 // Kalendertage sind Texte „JJJJ-MM-TT“ und immer BERLINER Tage (Suite-Regel: nie toISOString().slice(0,10)).
 // Rechnen mit Tagen über Date.UTC — so spielen Sommer-/Winterzeit keine Rolle.
 
-import { $t, $modulText } from '../i18n/index.ts';
+import { $t, $gebiet, $modulText, sprache } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
 import { betriebZone } from './betrieb.ts';
 
@@ -16,6 +16,8 @@ export interface TurnusSpec {
   cadence: Cadence;
   weekdays: number[]; // 1 = Mo … 7 = So
   monthDay?: number | null; // 1–31 (31 = Monatsletzter)
+  /** „monatlich“ alle n Monate (1, 2, 3, 6, 12); Rhythmus ab dem Monat von startOn (Server: service.month_interval) */
+  monthInterval?: number | null;
   startOn: Day;
   endOn?: Day | null; // fällig nur VOR diesem Tag
 }
@@ -99,6 +101,27 @@ export function todayBerlin(): Day {
   return berlinDay(new Date());
 }
 
+/** Monate von a nach b (nur Jahr/Monat zählen). */
+export function monatsAbstand(a: Day, b: Day): number {
+  return Number(b.slice(0, 4)) * 12 + Number(b.slice(5, 7)) - (Number(a.slice(0, 4)) * 12 + Number(a.slice(5, 7)));
+}
+/** Wahl im Leistungs-Formular: „monatlich“ alle n Monate. */
+export const INTERVALLE = [1, 2, 3, 6, 12] as const;
+/** „alle n Monate“ (1 = jeden Monat bzw. kein Monats-Turnus). */
+export function intervallMonate(s: Pick<TurnusSpec, 'cadence' | 'monthInterval'>): number {
+  const n = s.cadence === 'monthly' ? Number(s.monthInterval ?? 1) : 1;
+  return [2, 3, 6, 12].includes(n) ? n : 1;
+}
+/**
+ * Ab welchem Tag zählt ein Einsatz für den Termin? Alle 2–12 Monate: der ganze Monat des Termins (die vierteljährliche
+ * Kontrolle am 10. erfüllt den Termin am 15.); sonst nur der Termin-Tag. Wie od_done_from in der Datenbank.
+ */
+export function erledigtAb(s: TurnusSpec, termin: Day): Day {
+  if (intervallMonate(s) <= 1) return termin;
+  const m = firstOfMonth(termin);
+  return m > s.startOn ? m : s.startOn;
+}
+
 /** Ist die Leistung an diesem Tag fällig? */
 export function isDue(s: TurnusSpec, day: Day): boolean {
   if (day < s.startOn) return false;
@@ -117,7 +140,9 @@ export function isDue(s: TurnusSpec, day: Day): boolean {
     case 'monthly': {
       if (!s.monthDay) return false;
       const dd = Number(day.slice(8, 10));
-      return dd === Math.min(s.monthDay, daysInMonth(day));
+      if (dd !== Math.min(s.monthDay, daysInMonth(day))) return false;
+      const n = intervallMonate(s);
+      return n <= 1 || monatsAbstand(s.startOn, day) % n === 0;
     }
     default:
       return false;
@@ -132,8 +157,10 @@ export function dueCount(s: TurnusSpec, from: Day, to: Day): number | null {
   return n;
 }
 
-/** Letzter Soll-Termin VOR day (höchstens lookback Tage zurück). */
-export function lastDueBefore(s: TurnusSpec, day: Day, lookback = 62): Day | null {
+/** Letzter Soll-Termin VOR day (höchstens lookback Tage zurück; bei „alle n Monate“ n Monate + 1). */
+export function lastDueBefore(s: TurnusSpec, day: Day, lookback?: number): Day | null {
+  const n = intervallMonate(s);
+  lookback ??= n > 1 ? 31 * n + 31 : 62;
   for (let i = 1; i <= lookback; i++) {
     const d = addDays(day, -i);
     if (isDue(s, d)) return d;
@@ -185,21 +212,32 @@ export function sollIst(s: ServiceLike, ops: OpLike[], from: Day, to: Day): Soll
 export interface ServiceToday {
   dueToday: boolean;
   doneToday: boolean;
+  /** heutiger Termin erfüllt (= doneToday; bei „alle n Monate“ ein Einsatz im Termin-Monat bis heute) */
+  terminErledigt: boolean;
   /** seit einem früheren Termin nicht erledigt */
   overdue: boolean;
+  /** war bis gestern überfällig, ist heute nicht fällig und wurde heute nachgeholt */
+  nachgeholt: boolean;
   lastDue: Day | null;
 }
 export function serviceToday(s: ServiceLike, ops: OpLike[], day: Day): ServiceToday {
   const done = doneDays(s.id, ops);
   const dueToday = s.active && isDue(s, day);
   const doneToday = done.has(day);
+  const ab = erledigtAb(s, day);
+  let terminErledigt = doneToday;
+  for (const d of done) if (d >= ab && d <= day) terminErledigt = true;
   const lastDue = s.active ? lastDueBefore(s, day) : null;
   let overdue = false;
+  let nachgeholt = false;
   if (lastDue) {
-    overdue = true;
-    for (const d of done) if (d >= lastDue && d <= day) overdue = false;
+    const von = erledigtAb(s, lastDue);
+    let vorherErledigt = false;
+    for (const d of done) if (d >= von && d < day) vorherErledigt = true;
+    overdue = !vorherErledigt && !doneToday;
+    nachgeholt = !vorherErledigt && doneToday && !dueToday;
   }
-  return { dueToday, doneToday, overdue, lastDue };
+  return { dueToday, doneToday, terminErledigt, overdue, nachgeholt, lastDue };
 }
 
 export type DayStatus = 'overdue' | 'open' | 'done' | 'none';
@@ -208,23 +246,26 @@ export interface PropertyToday {
   due: number;
   done: number;
   overdue: number;
+  /** heute nachgeholt, obwohl nicht heute fällig — das Objekt gilt damit als erledigt statt als „nichts fällig“ */
+  nachgeholt: number;
   /** IDs der Leistungen, die man jetzt vorwählt (heute fällig oder überfällig, noch nicht erledigt) */
   preselect: string[];
 }
 /** Status eines Objekts für „Heute“ (Rangfolge wie in der Datenbank: überfällig > offen > erledigt > nichts). */
 export function propertyToday(services: ServiceLike[], ops: OpLike[], day: Day): PropertyToday {
-  let due = 0, done = 0, overdue = 0;
+  let due = 0, done = 0, overdue = 0, nachgeholt = 0;
   const preselect: string[] = [];
   for (const s of services) {
     if (!s.active) continue;
     const t = serviceToday(s, ops, day);
     if (t.dueToday) due++;
-    if (t.dueToday && t.doneToday) done++;
+    if (t.dueToday && t.terminErledigt) done++;
     if (t.overdue) overdue++;
-    if ((t.dueToday && !t.doneToday) || t.overdue) preselect.push(s.id);
+    if (t.nachgeholt) nachgeholt++;
+    if ((t.dueToday && !t.terminErledigt) || t.overdue) preselect.push(s.id);
   }
-  const status: DayStatus = overdue > 0 ? 'overdue' : due > done ? 'open' : due > 0 ? 'done' : 'none';
-  return { status, due, done, overdue, preselect };
+  const status: DayStatus = overdue > 0 ? 'overdue' : due > done ? 'open' : due + nachgeholt > 0 ? 'done' : 'none';
+  return { status, due, done, overdue, nachgeholt, preselect };
 }
 
 // ---------------------------------------------------------------------------- Texte
@@ -252,8 +293,37 @@ function dayList(w: number[]): string {
   return s.map((d) => WEEKDAY_SHORT[d]).join(' + ');
 }
 
-/** „Jeden Montag“, „Mo + Do“, „Alle 14 Tage · Mo“, „Monatlich am 15.“, „Monatlich am Monatsletzten“ … */
-export function cadenceText(s: Pick<TurnusSpec, 'cadence' | 'weekdays' | 'monthDay'>): string {
+export const INTERVALL_LABELS: Record<number, string> = {
+  get 1() { return $t('od.turnus.monatlich'); },
+  get 2() { return $t('od.turnus.alle2Monate'); },
+  get 3() { return $t('od.turnus.vierteljaehrlich'); },
+  get 6() { return $t('od.turnus.halbjaehrlich'); },
+  get 12() { return $t('od.turnus.jaehrlich'); },
+};
+const monatKurz = () => ['', $t('od.turnus.monatKurz.jan'), $t('od.turnus.monatKurz.feb'), $t('od.turnus.monatKurz.mrz'), $t('od.turnus.monatKurz.apr'), $t('od.turnus.monatKurz.mai'), $t('od.turnus.monatKurz.jun'), $t('od.turnus.monatKurz.jul'), $t('od.turnus.monatKurz.aug'), $t('od.turnus.monatKurz.sep'), $t('od.turnus.monatKurz.okt'), $t('od.turnus.monatKurz.nov'), $t('od.turnus.monatKurz.dez')];
+/** Grundform („Dezember“) */
+const monatName = () => ['', $t('od.turnus.monatName.jan'), $t('od.turnus.monatName.feb'), $t('od.turnus.monatName.mrz'), $t('od.turnus.monatName.apr'), $t('od.turnus.monatName.mai'), $t('od.turnus.monatName.jun'), $t('od.turnus.monatName.jul'), $t('od.turnus.monatName.aug'), $t('od.turnus.monatName.sep'), $t('od.turnus.monatName.okt'), $t('od.turnus.monatName.nov'), $t('od.turnus.monatName.dez')];
+/** Form im Datum („15. Dezember“; andere Sprachen beugen: „15 grudnia“) */
+const monatImDatum = () => ['', $t('od.turnus.monatImDatum.jan'), $t('od.turnus.monatImDatum.feb'), $t('od.turnus.monatImDatum.mrz'), $t('od.turnus.monatImDatum.apr'), $t('od.turnus.monatImDatum.mai'), $t('od.turnus.monatImDatum.jun'), $t('od.turnus.monatImDatum.jul'), $t('od.turnus.monatImDatum.aug'), $t('od.turnus.monatImDatum.sep'), $t('od.turnus.monatImDatum.okt'), $t('od.turnus.monatImDatum.nov'), $t('od.turnus.monatImDatum.dez')];
+/** Monate im Rhythmus (1–12, aufsteigend), z. B. vierteljährlich ab März → [3, 6, 9, 12]. */
+export function rhythmusMonate(startOn: Day, n: number): number[] {
+  const m0 = Number(startOn.slice(5, 7));
+  const out: number[] = [];
+  for (let k = 0; k < 12; k += n) out.push(((m0 - 1 + k) % 12) + 1);
+  return out.sort((a, b) => a - b);
+}
+
+/** „Jeden Montag“, „Mo + Do“, „Alle 14 Tage · Mo“, „Monatlich am 15.“, „Monatlich am Monatsletzten“, „Vierteljährlich am 15. · Mär · Jun · Sep · Dez“ … */
+export function cadenceText(s: Pick<TurnusSpec, 'cadence' | 'weekdays' | 'monthDay' | 'monthInterval'> & { startOn?: Day }): string {
+  const n = intervallMonate(s);
+  if (n > 1 && s.monthDay && s.startOn) {
+    const monate = rhythmusMonate(s.startOn, n);
+    if (n === 12)
+      return s.monthDay >= 31 ? $t('od.turnus.jaehrlichLetzten', { monat: monatName()[monate[0]] }) : $t('od.turnus.jaehrlichAm', { monthDay: s.monthDay, monat: monatImDatum()[monate[0]] });
+    const tag = s.monthDay >= 31 ? $t('od.turnus.monatsletzten') : $t('od.turnus.amTag', { monthDay: s.monthDay });
+    const kurz = monatKurz();
+    return `${INTERVALL_LABELS[n]} ${tag} · ${monate.map((m) => kurz[m]).join(' · ')}`;
+  }
   switch (s.cadence) {
     case 'daily':
       return $t('od.turnus.taeglich');
@@ -275,10 +345,59 @@ export function sollIstText(x: SollIst): string {
   return $t('od.turnus.von', { ist: x.ist, soll: x.soll });
 }
 
-/** „JJJJ-MM-TT“ → „TT.MM.JJJJ“ */
+const TAG_VOLL: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' };
+const tagFormate = new Map<string, Intl.DateTimeFormat>();
+/** Datumsform des Landes wie lib/format.ts fmtDate (Kalendertag, darum UTC). */
+function tagFormat(ohneJahr = false): Intl.DateTimeFormat {
+  const gebiet = $gebiet('de-DE');
+  const k = `${gebiet}|${ohneJahr}`;
+  let f = tagFormate.get(k);
+  if (!f) {
+    f = new Intl.DateTimeFormat(gebiet, ohneJahr ? { day: '2-digit', month: '2-digit', timeZone: 'UTC' } : TAG_VOLL);
+    tagFormate.set(k, f);
+  }
+  return f;
+}
+
+/** „JJJJ-MM-TT“ → „TT.MM.JJJJ“; andere Sprachen in der Form des Landes („22/12/2026“, „12/22/2026“, „2026-12-22“). */
 export function formatDay(d: Day): string {
+  if (sprache() !== 'de') return tagFormat().format(dayToUTC(d));
   return `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
 }
+/** Kurz ohne Jahr: „22.12.“; andere Sprachen Tag/Monat in der Form des Landes („22/12“, „12/22“). */
+export function formatTagKurz(d: Day): string {
+  return sprache() === 'de' ? formatDay(d).slice(0, 6) : tagFormat(true).format(dayToUTC(d));
+}
+
+/** Eingabemuster fürs Datumsfeld: „TT.MM.JJJJ“; andere Sprachen nach Land, z. B. „DD/MM/YYYY“, „MM/DD/YYYY“. */
+export function datumsMuster(): string {
+  if (sprache() === 'de') return 'TT.MM.JJJJ';
+  return tagFormat()
+    .formatToParts(Date.UTC(2026, 11, 19))
+    .map((p) => (p.type === 'day' ? $t('od.turnus.muster.tag') : p.type === 'month' ? $t('od.turnus.muster.monat') : p.type === 'year' ? $t('od.turnus.muster.jahr') : p.value))
+    .join('');
+}
+
+/**
+ * Datumseingabe → „JJJJ-MM-TT“ oder null. Deutsch genau wie bisher (parseGermanDay). Andere Sprachen: Reihenfolge wie die
+ * Anzeige (formatDay), Trenner . , / - oder Leerzeichen, zweistelliges Jahr = 20JJ; Jahr zuerst („2026-12-19“) immer.
+ */
+export function parseDay(text: string): Day | null {
+  if (sprache() === 'de') return parseGermanDay(text);
+  const e = text.trim().replace(/\D+$/, ''); // Ungarisch „2026. 12. 19.“, Bulgarisch „19.12.2026 г.“
+  const z = /^(\d{1,4})[\s.,/-]+(\d{1,4})[\s.,/-]+(\d{1,4})$/.exec(e);
+  if (!z) return null;
+  const folge = z[1].length === 4 ? ['year', 'month', 'day'] : tagFormat().formatToParts(Date.UTC(2026, 11, 19)).map((p) => p.type).filter((x) => x === 'day' || x === 'month' || x === 'year');
+  const w: Record<string, string> = {};
+  folge.forEach((k, i) => (w[k] = z[i + 1]));
+  if (w.day.length > 2 || w.month.length > 2 || (w.year.length !== 2 && w.year.length !== 4)) return null;
+  const y = w.year.length === 2 ? 2000 + Number(w.year) : Number(w.year);
+  const mo = Number(w.month);
+  const d = Number(w.day);
+  if (mo < 1 || mo > 12 || d < 1 || d > daysInMonth(`${y}-${pad(mo)}-01`)) return null;
+  return `${y}-${pad(mo)}-${pad(d)}`;
+}
+
 /** „TT.MM.JJJJ“ (auch „T.M.JJ“) → „JJJJ-MM-TT“ oder null */
 export function parseGermanDay(text: string): Day | null {
   const m = /^\s*(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})\s*$/.exec(text);
