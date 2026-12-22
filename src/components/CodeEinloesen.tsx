@@ -104,8 +104,8 @@ export function CodeEinloesenInhalt({
         <Ticket className="i gs-h1-icon" aria-hidden /> Code einlösen
       </h1>
       <p className="muted gs-lead">
-        Dein Dankeschön-Code aus WinterDex: <b>1 Monat {name} Pro</b>, ab dem Einlösen. Melde dich dafür mit derselben
-        E-Mail-Adresse an wie in WinterDex.
+        Löse hier deinen Code aus WinterDex ein (Dankeschön- oder Weihnachts-Code) – für <b>{name} Pro</b> ab dem Einlösen.
+        Wie lange Pro gilt, siehst du direkt danach. Melde dich dafür mit derselben E-Mail-Adresse an wie in WinterDex.
       </p>
       {!inhaber && (
         <div className="info-box">
