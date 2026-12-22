@@ -76,6 +76,18 @@ I.spracheFuerTest('en', tabelle('en'));
 t('en-US: 12/01 ist der 1. Dezember, 13/01 ungültig', I.mitRegion('US', () => `${T.parseDay('12/1/26')} ${T.parseDay('13/01/2026')}`), '2026-12-01 null');
 t('en-GB: 1/12 ist der 1. Dezember', I.mitRegion('GB', () => T.parseDay('1/12/2026')), '2026-12-01');
 
+// Zweideutige Tage: „4/3/2027“ ist in den USA der 3. April, in Großbritannien der 4. März
+t('en-US: 4/3/2027 = 3. April', I.mitRegion('US', () => ['4/3/2027', '04/03/27', '4-3-2027'].map((x) => T.parseDay(x)).join()), '2027-04-03,2027-04-03,2027-04-03');
+t('en-GB: 4/3/2027 = 4. März', I.mitRegion('GB', () => T.parseDay('4/3/2027')), '2027-03-04');
+for (const land of ['US', 'GB', 'CA']) {
+  let falsch = 0;
+  for (let m = 1; m <= 12; m++) for (let d = 1; d <= 12; d++) {
+    const x = `2027-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    if (I.mitRegion(land, () => T.parseDay(T.formatDay(x))) !== x) falsch++;
+  }
+  t(`en-${land}: alle 144 zweideutigen Tage lesen sich zurück`, falsch, 0);
+}
+
 // [3] alle n Monate
 I.spracheFuerTest('de', null);
 const Q = (n, tag, start) => ({ id: 'Q', active: true, cadence: 'monthly', weekdays: [], monthDay: tag, monthInterval: n, startOn: start, endOn: null });
