@@ -1,6 +1,7 @@
 // App-neutraler Druck-Helfer: Bericht-HTML in neuem Fenster öffnen und den
 // Browser-Druckdialog starten (dort „Als PDF speichern").
 import { isIOS } from './pwa';
+import { festeStuecke } from './festeStuecke.ts';
 import { $t, $sprache } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
@@ -16,7 +17,7 @@ export function pdfSaveHint(): string {
 
 function writeAndPrint(win: Window, html: string): void {
   win.document.open();
-  win.document.write(html);
+  win.document.write(festeStuecke(html)); // „06:20 Uhr“, „13,8 km“ brechen in schmalen Spalten nicht mittendrin um
   win.document.close();
   // Nicht nur aufs load-Event verlassen — je nach Browser hat es nach
   // document.close() bereits gefeuert und der Listener käme zu spät.
