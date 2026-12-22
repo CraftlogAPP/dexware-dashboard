@@ -1,7 +1,8 @@
 // PinnDex mit Beispieldaten, ohne Anmeldung — NUR im Dev-Server (npm run dev → /app/pinndex?demo oder /vorschau?app=pinndex).
 // Per lazy import nur im Dev geladen (PinndexArea.tsx), damit die erfundenen Daten nie im Produktions-Build landen.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useHandyAnsicht } from '../components/handyAnsicht';
 import { Link } from 'react-router-dom';
 import { LayoutGrid } from 'lucide-react';
 import { appIcon, type AppConfig } from '../apps/registry';
@@ -11,6 +12,10 @@ import { PinnRoutes, ThemeScope } from './PinndexArea';
 import { ROLE_LABEL, type PinnRole } from './types';
 
 export function DemoArea({ app }: { app: AppConfig }) {
+  // Handy-Karten für breite Tabellen wie mit echter Anmeldung (AppArea): die Beispiel-Ansicht läuft an AppArea vorbei,
+  // sonst sähen Vorschau und Bildschirmfotos anders aus als beim Kunden
+  const wurzel = useRef<HTMLDivElement>(null);
+  useHandyAnsicht(wurzel);
   const [role, setRole] = useState<PinnRole>(() => {
     const r = new URLSearchParams(window.location.search).get('rolle');
     return r === 'worker' || r === 'dispatcher' ? r : 'owner';
@@ -35,7 +40,7 @@ export function DemoArea({ app }: { app: AppConfig }) {
 
   return (
     <ThemeScope>
-      <div className="app-scope" style={style}>
+      <div className="app-scope" style={style} ref={wurzel}>
         <header className="site-header">
           {/* Eigenständige Marke (A2) — wie AppArea */}
           <span className="brand brand-eigen">
