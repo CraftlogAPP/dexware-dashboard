@@ -1,11 +1,14 @@
-// Heute: welche Objekte sind heute fällig — grün erledigt, orange offen, rot überfällig (Datenbank: today_overview).
+// Heute: was ist zu tun — je Objekt die Leistungen: rot überfällig (seit wann), orange offen, grün erledigt (wann, von wem).
+// Zahlen und Status: Datenbank (today_overview); welche Leistung dahintersteckt: ../heute.ts.
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { useOd } from '../context';
-import { DayBadge, fmtDayLong, fmtTimeB } from '../parts';
-import { addDays, dayOf, todayBerlin, type DayStatus } from '../turnus';
-import type { OdOperation, OdTodayRow } from '../types';
+import { fmtDayLong, fmtTimeB } from '../parts';
+import { aeltesterTermin, heuteObjekt, type HeuteAufgabe } from '../heute';
+import { addDays, dayOf, formatTagKurz, todayBerlin, type DayStatus } from '../turnus';
+import type { OdOperation, OdProperty, OdService, OdTodayRow } from '../types';
 import { $t, $tj } from '../../i18n/index.ts';
 import { dexwareAngeboteSichtbar } from '../betrieb.ts';
 import '../../i18n/de/od-pages.ts';
@@ -13,16 +16,52 @@ import '../../i18n/de/od-pages.ts';
 const ORDER: DayStatus[] = ['overdue', 'open', 'done', 'none'];
 const HEAD: Record<DayStatus, string> = { get overdue() { return $t('od.pages.Overview.ueberfaellig'); }, get open() { return $t('od.pages.Overview.offen'); }, get done() { return $t('od.pages.Overview.erledigt'); }, get none() { return $t('od.pages.Overview.heuteNichtsFaellig'); } };
 
+// Objekte, Leistungen und ältere Erledigungen ändern sich selten: höchstens alle 5 Minuten neu laden, nicht bei jeder
+// Live-Aktualisierung (alle 30 s).
+const STAMM_MS = 5 * 60_000;
+/** höchstens so viele Objekte einzeln nachfragen; bei den übrigen stehen die Zahlen des Servers */
+const NACHLADEN_MAX = 24;
+interface Stamm {
+  bis: number;
+  props: Map<string, OdProperty>;
+  services: OdService[];
+  letzte: Map<string, Map<string, string | null>>;
+}
+
 export function Overview() {
   const { data, orgName, base, role } = useOd();
   const today = todayBerlin();
+  const stamm = useRef<{ data: typeof data; today: string; wert: Stamm } | null>(null);
   const state = useAsync(async () => {
-    const [rows, ops, defects] = await Promise.all([
+    const opsAb = addDays(today, -7);
+    const alt = stamm.current;
+    const frisch = alt && alt.data === data && alt.today === today && alt.wert.bis > Date.now() ? alt.wert : null;
+    const [rows, ops, defects, st] = await Promise.all([
       data.todayOverview(today),
-      data.listOperations({ from: addDays(today, -6), to: today }),
+      data.listOperations({ from: opsAb, to: today }),
       data.listDefects(),
+      frisch ??
+        Promise.all([data.listProperties(), data.listServices()]).then(
+          ([props, services]): Stamm => ({ bis: Date.now() + STAMM_MS, props: new Map(props.map((p) => [p.id, p])), services, letzte: new Map() }),
+        ),
     ]);
-    return { rows, ops, openDefects: defects.filter((d) => d.status === 'open').length };
+    stamm.current = { data, today, wert: st };
+    const rechne = (r: OdTodayRow) => heuteObjekt(r, st.services, ops, today, opsAb, st.letzte.get(r.property_id));
+    const aufgaben = new Map(rows.map((r) => [r.property_id, rechne(r)]));
+    const fehlt = rows.filter((r) => r.status !== 'none' && aufgaben.get(r.property_id)?.nachladen).slice(0, NACHLADEN_MAX);
+    for (let i = 0; i < fehlt.length; i += 6) {
+      await Promise.all(
+        fehlt.slice(i, i + 6).map(async (r) => {
+          try {
+            st.letzte.set(r.property_id, new Map((await data.sollIst(r.property_id, today, today)).map((x) => [x.service_id, x.last_done])));
+            aufgaben.set(r.property_id, rechne(r));
+          } catch {
+            /* dann stehen bei diesem Objekt nur die Zahlen */
+          }
+        }),
+      );
+    }
+    return { rows, ops, props: st.props, aufgaben: new Map([...aufgaben].map(([id, a]) => [id, a.aufgaben])), openDefects: defects.filter((d) => d.status === 'open').length };
   }, [data, today]);
   useLiveRefresh([state.refresh]);
 
@@ -33,7 +72,7 @@ export function Overview() {
         {$tj('od.pages.Overview.liveAusDerObjektdex', { orgName, fmtDayLong: fmtDayLong(today) })}
       </p>
       <LoadGuard state={state}>
-        {({ rows, ops, openDefects }) => {
+        {({ rows, ops, props, aufgaben, openDefects }) => {
           const withDue = rows.filter((r) => r.status !== 'none');
           const done = rows.filter((r) => r.status === 'done').length;
           const overdue = rows.filter((r) => r.status === 'overdue').length;
@@ -97,6 +136,8 @@ export function Overview() {
                 ORDER.map((st) => {
                   const list = rows.filter((r) => r.status === st);
                   if (!list.length) return null;
+                  // am längsten überfällig zuerst
+                  if (st === 'overdue') list.sort((a, b) => aeltesterTermin(aufgaben.get(a.property_id)).localeCompare(aeltesterTermin(aufgaben.get(b.property_id))));
                   // „Heute nichts fällig“ ruhig als eine Zeile (aufklappbar) — offen nur, wenn heute gar nichts fällig ist
                   if (st === 'none')
                     return (
@@ -120,9 +161,9 @@ export function Overview() {
                           <span className={`od-dot od-dot-${st}`} aria-hidden /> {HEAD[st]} <span className="muted">{list.length}</span>
                         </h2>
                       </div>
-                      <div className="od-today-grid">
+                      <div className="od-tag">
                         {list.map((r) => (
-                          <TodayCard key={r.property_id} r={r} />
+                          <TagZeile key={r.property_id} r={r} adresse={props.get(r.property_id)?.address} aufgaben={aufgaben.get(r.property_id) ?? null} />
                         ))}
                       </div>
                     </section>
@@ -145,20 +186,46 @@ export function Overview() {
   );
 }
 
-function TodayCard({ r }: { r: OdTodayRow }) {
+function TagZeile({ r, adresse, aufgaben }: { r: OdTodayRow; adresse?: string | null; aufgaben: HeuteAufgabe[] | null }) {
   const { base } = useOd();
   return (
-    <Link to={`${base}/objekte/${r.property_id}`} className={`card od-today-card od-${r.status}`}>
-      <div className="od-today-name">{r.name}</div>
-      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-        <DayBadge status={r.status} />
-        {r.due > 0 && (
-          <span className="muted small">
-            {$tj('od.pages.Overview.vonLeistungenHeute', { done: r.done, due: r.due })}
-          </span>
-        )}
-        {r.overdue > 0 && <span className="muted small">{r.overdue}{$t('od.pages.Overview.ueberfaellig2')}</span>}
-      </div>
+    <Link to={`${base}/objekte/${r.property_id}`} className={`od-tag-zeile od-${r.status}`}>
+      <span className="od-tag-objekt">
+        <b>{r.name}</b>
+        {adresse && adresse !== r.name && <span className="muted small">{adresse}</span>}
+      </span>
+      {aufgaben?.length ? (
+        <span className="od-tag-aufgaben">
+          {aufgaben.map((a) => (
+            <span key={a.id} className={`od-tag-aufgabe od-${a.art}`}>
+              <span className={`od-dot od-dot-${a.art}`} aria-hidden />
+              <span className="od-tag-leistung">{a.name}</span>
+              <span className="od-tag-wann">
+                {a.art === 'overdue'
+                  ? $t('od.pages.Overview.ueberfaelligSeit', { tag: formatTagKurz(a.seit ?? '') })
+                  : a.art === 'open'
+                    ? $t('od.pages.Overview.heuteFaellig')
+                    : a.einsatz
+                      ? [fmtTimeB(a.einsatz.started_at), a.einsatz.performer_name].filter(Boolean).join(' · ')
+                      : $t('od.pages.Overview.erledigt')}
+              </span>
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span className="od-tag-aufgaben muted small">
+          {r.due > 0 && <span>{$tj('od.pages.Overview.vonLeistungenHeute', { done: r.done, due: r.due })}</span>}
+          {r.overdue > 0 && (
+            <span>
+              {r.overdue}
+              {$t('od.pages.Overview.ueberfaellig2')}
+            </span>
+          )}
+        </span>
+      )}
+      <span className="od-tag-pfeil" aria-hidden>
+        ›
+      </span>
     </Link>
   );
 }

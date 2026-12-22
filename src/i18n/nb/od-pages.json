@@ -145,6 +145,8 @@
  "od.pages.Overview.alleEinsaetze": "Alle oppdrag →",
  "od.pages.Overview.vonLeistungenHeute": "{{done}} av {{due}} tjenester i dag",
  "od.pages.Overview.ueberfaellig2": " forfalt",
+ "od.pages.Overview.ueberfaelligSeit": "forfalt siden {{tag}}",
+ "od.pages.Overview.heuteFaellig": "i dag",
  "od.pages.Overview.dieseWocheNochKeine": "Ingen oppdrag ennå denne uken.",
  "od.pages.Overview.zeit": "Tid",
  "od.pages.Overview.objekt": "Eiendom",

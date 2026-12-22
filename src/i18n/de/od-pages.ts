@@ -156,6 +156,8 @@ registrieren({
   'od.pages.Overview.alleEinsaetze': 'Alle Einsätze →',
   'od.pages.Overview.vonLeistungenHeute': '{{done}} von {{due}} Leistungen heute',
   'od.pages.Overview.ueberfaellig2': ' überfällig',
+  'od.pages.Overview.ueberfaelligSeit': 'überfällig seit {{tag}}',
+  'od.pages.Overview.heuteFaellig': 'heute fällig',
   'od.pages.Overview.dieseWocheNochKeine': 'Diese Woche noch keine Einsätze.',
   'od.pages.Overview.zeit': 'Zeit',
   'od.pages.Overview.objekt': 'Objekt',

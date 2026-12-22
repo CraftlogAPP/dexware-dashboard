@@ -145,6 +145,8 @@
  "od.pages.Overview.alleEinsaetze": "Tutti gli interventi →",
  "od.pages.Overview.vonLeistungenHeute": "{{done}} servizi su {{due}} oggi",
  "od.pages.Overview.ueberfaellig2": " in ritardo",
+ "od.pages.Overview.ueberfaelligSeit": "in ritardo dal {{tag}}",
+ "od.pages.Overview.heuteFaellig": "da fare oggi",
  "od.pages.Overview.dieseWocheNochKeine": "Questa settimana ancora nessun intervento.",
  "od.pages.Overview.zeit": "Tempo",
  "od.pages.Overview.objekt": "Immobile",

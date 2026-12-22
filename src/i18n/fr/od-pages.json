@@ -145,6 +145,8 @@
  "od.pages.Overview.alleEinsaetze": "Toutes les interventions →",
  "od.pages.Overview.vonLeistungenHeute": "{{done}} prestations sur {{due}} aujourd’hui",
  "od.pages.Overview.ueberfaellig2": " en retard",
+ "od.pages.Overview.ueberfaelligSeit": "en retard depuis le {{tag}}",
+ "od.pages.Overview.heuteFaellig": "à faire aujourd’hui",
  "od.pages.Overview.dieseWocheNochKeine": "Aucune intervention cette semaine pour l’instant.",
  "od.pages.Overview.zeit": "Durée",
  "od.pages.Overview.objekt": "Site",

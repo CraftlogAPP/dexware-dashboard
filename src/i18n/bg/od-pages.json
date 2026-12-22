@@ -145,6 +145,8 @@
  "od.pages.Overview.alleEinsaetze": "Всички обслужвания →",
  "od.pages.Overview.vonLeistungenHeute": "Услуги днес: {{done}} от {{due}}",
  "od.pages.Overview.ueberfaellig2": " просрочени",
+ "od.pages.Overview.ueberfaelligSeit": "просрочено от {{tag}}",
+ "od.pages.Overview.heuteFaellig": "за днес",
  "od.pages.Overview.dieseWocheNochKeine": "Тази седмица все още няма обслужвания.",
  "od.pages.Overview.zeit": "Време",
  "od.pages.Overview.objekt": "Обект",

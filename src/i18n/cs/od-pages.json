@@ -145,6 +145,8 @@
  "od.pages.Overview.alleEinsaetze": "Všechny zásahy →",
  "od.pages.Overview.vonLeistungenHeute": "Služby dnes: {{done}} z {{due}}",
  "od.pages.Overview.ueberfaellig2": " po termínu",
+ "od.pages.Overview.ueberfaelligSeit": "po termínu od {{tag}}",
+ "od.pages.Overview.heuteFaellig": "na dnes",
  "od.pages.Overview.dieseWocheNochKeine": "Tento týden zatím žádné zásahy.",
  "od.pages.Overview.zeit": "Čas",
  "od.pages.Overview.objekt": "Objekt",

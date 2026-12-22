@@ -145,6 +145,8 @@
  "od.pages.Overview.alleEinsaetze": "Alle inzetten →",
  "od.pages.Overview.vonLeistungenHeute": "{{done}} van {{due}} diensten vandaag",
  "od.pages.Overview.ueberfaellig2": " achterstallig",
+ "od.pages.Overview.ueberfaelligSeit": "achterstallig sinds {{tag}}",
+ "od.pages.Overview.heuteFaellig": "vandaag te doen",
  "od.pages.Overview.dieseWocheNochKeine": "Deze week nog geen inzetten.",
  "od.pages.Overview.zeit": "Tijd",
  "od.pages.Overview.objekt": "Object",

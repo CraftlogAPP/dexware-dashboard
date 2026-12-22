@@ -145,6 +145,8 @@
  "od.pages.Overview.alleEinsaetze": "Alle opgaver →",
  "od.pages.Overview.vonLeistungenHeute": "{{done}} af {{due}} ydelser i dag",
  "od.pages.Overview.ueberfaellig2": " forfaldne",
+ "od.pages.Overview.ueberfaelligSeit": "forfalden siden {{tag}}",
+ "od.pages.Overview.heuteFaellig": "i dag",
  "od.pages.Overview.dieseWocheNochKeine": "Ingen opgaver endnu i denne uge.",
  "od.pages.Overview.zeit": "Tid",
  "od.pages.Overview.objekt": "Ejendom",
