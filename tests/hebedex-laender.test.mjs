@@ -119,6 +119,7 @@ const info = (land, was) => buch(land).find((b) => b.name === 'Info').rows.find(
 check('Prüfbuch: Rissprüfung nur in DE, AT, CH', ['DE', 'AT', 'CH'].every((l) => buch(l)[0].columns.some((c) => c.header === 'Rissprüfung') && info(l, 'Rissprüfung')) && ['GB', 'FR', 'LI'].every((l) => !buch(l)[0].columns.some((c) => /Riss/.test(c.header)) && !info(l, 'Rissprüfung')));
 check('Prüfbuch: gleich viele Werte wie Spalten', ['DE', 'GB', 'FR'].every((l) => buch(l)[0].rows.every((r) => r.length === buch(l)[0].columns.length)));
 check('Prüfbuch GB nennt die Frist', /alle 6 Monate \(Anschlag- und Lastaufnahmemittel\), sonst alle 12 Monate ab der letzten gültigen Prüfung dieser Art, mit Prüfplan zum Termin aus dem Plan;/.test(info('GB', 'Frist')), info('GB', 'Frist'));
+check('Prüfbuch: Vorausschau, in Rumänien mit kurzer Frist', /in den nächsten 30 Tagen \(bei der kürzeren Frist 15\)\./.test(info('RO', 'Frist')) && ['DE', 'AT', 'GB', 'FR'].every((l) => /in den nächsten 30 Tagen\./.test(info(l, 'Frist'))), info('RO', 'Frist'));
 check('Prüfbuch IT nennt die Typen', /alle 3 Monate \(Rundstahlkette, Drahtseil\), sonst alle 12 Monate ab/.test(info('IT', 'Frist')), info('IT', 'Frist'));
 
 console.log('Seiten');

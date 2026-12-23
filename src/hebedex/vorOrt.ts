@@ -20,6 +20,7 @@ import {
   type RechnerTeil,
 } from './rechner.ts';
 import { landVon } from '../pruefen/abstand.ts';
+import { RECHT } from './recht.ts';
 import { PLAN_TERMIN, planTag } from '../pruefen/due.ts';
 import {
   CHECK_HINTS,
@@ -219,6 +220,8 @@ export const HEBEDEX_VOR_ORT: PruefConfig = {
   // Wie in der App (lib/due.ts → nextExpertDate): DE +12 Monate; AT der frühere Termin von +15 Monaten bzw. 31.12. des Folgejahres;
   // andere Länder je nach Teil-Typ (recht.ts), Großbritannien außerdem mit dem Termin aus einem Prüfplan.
   dueDate: (last, org, row) => planTag(String(row?.[PLAN_TERMIN] ?? '')) ?? nextExpertDate(last, landVon(org), typeof row?.kind === 'string' ? row.kind : undefined),
+  // Nur für die Texte zur Vorausschau (abstand.ts → vorlaufTage), gerechnet wird mit dueDate
+  landRecht: { tabelle: RECHT },
   planTermin: true,
   severities: (Object.keys(SEVERITY_LABELS) as DefectSeverity[]).map((id) => ({
     id,

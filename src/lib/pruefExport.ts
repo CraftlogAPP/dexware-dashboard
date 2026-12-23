@@ -20,7 +20,7 @@
 import { downloadXlsx, ExportNotice, type XlsxCell, type XlsxColumn, type XlsxSheet, type XlsxValue } from './xlsx';
 import { fmtDateTime, toInputDate, todayLocalISO } from './format';
 import type { Org } from './orgApi';
-import { fristRegel, landFristText, mitPlan, vorlaufTage } from '../pruefen/abstand';
+import { fristRegel, landFristText, mitPlan, vorlaufTage, vorlaufText } from '../pruefen/abstand';
 import { isSiteMode, siteFkOf, sitesPathOf, wordsOf, type PruefConfig } from '../pruefen/config';
 import {
   DUE_SOON_DAYS,
@@ -262,7 +262,7 @@ function setup<U extends RawUnit, I extends RawInspection>(spec: PruefExportSpec
   const ruleLines: [string, string][] = [
     [
       'Frist',
-      `${spec.dueRuleText ? spec.dueRuleText(org) : `${kindLabel(cfg.dueKind)} ${landFristText(cfg, orgRow, every(intervalDays)) ?? every(intervalDays)} ab der letzten gültigen ${W.insp.one} dieser Art`}; „bald fällig“ = in den nächsten ${vorlaufTage(cfg, orgRow, soonDays)} Tagen. Stornierte ${W.insp.many} zählen nicht.`,
+      `${spec.dueRuleText ? spec.dueRuleText(org) : `${kindLabel(cfg.dueKind)} ${landFristText(cfg, orgRow, every(intervalDays)) ?? every(intervalDays)} ab der letzten gültigen ${W.insp.one} dieser Art`}; „bald fällig“ = in den nächsten ${vorlaufText(cfg, orgRow, soonDays)}. Stornierte ${W.insp.many} zählen nicht.`,
     ],
   ];
   if (isSiteMode(cfg) && cfg.extraDue) {
@@ -472,7 +472,7 @@ export interface DueListRow<U> {
 
 /** Kennzahl „Prüfung fällig“ und Liste „Fällige Prüfungen“ der Übersichtsseite. */
 export interface DueOverview<U> {
-  /** so viele Tage schaut „bald fällig“ voraus (30, GerüstDex 14, bei kurzer Frist eines Landes weniger) */
+  /** so viele Tage schaut „bald fällig“ voraus: 30, GerüstDex 14, SpielDex 14 (kürzere der beiden Fristen), bei kurzer Frist eines Landes weniger */
   soonDays: number;
   /** fällig = überfällig (auch heute fällig) oder noch nie geprüft, ohne gesperrte — wie „Fälligkeit heute“ im Excel-Prüfbuch */
   due: number;
@@ -558,7 +558,7 @@ export function dueOverview<U extends RawUnit, I extends RawInspection>(
     ? x && { title: `${x.label} (alle ${x.intervalDays} Tage)`, short: x.label }
     : zweite && { title: `${zweite.label} (${zweite.rule})`, short: zweite.label };
   return {
-    soonDays: vorlaufTage(cfg, d.orgRow, d.soonDays),
+    soonDays: Math.min(vorlaufTage(cfg, d.orgRow, d.soonDays), x?.soonDays ?? d.soonDays),
     due: rows.filter(isDue).length,
     soon: rows.filter((r) => r.state === 'soon').length,
     blocked: rows.filter((r) => r.state === 'blocked').length,

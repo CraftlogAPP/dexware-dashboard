@@ -3,7 +3,7 @@
 // den Block wortlos wegzulassen; PrüfDex-Kunden und SchutzDex-Listen nennen den Weg (Unterweisungen + Nachweise
 // entstehen in der App).
 //   Aufruf:  node tests/leerzustaende.test.mjs
-import { check, ende, quelle } from './q-helfer.mjs';
+import { check, ende, lade, quelle } from './q-helfer.mjs';
 
 const ORTE = {
   'leiterdex/pages/Sites.tsx': ['Standorte', '＋ Standort anlegen', 'Leitern importieren'],
@@ -23,15 +23,30 @@ for (const [f, [plural, knopf, imp]] of Object.entries(ORTE)) {
   check(`${f}: genannte Knöpfe gibt es wirklich`, leer.includes(`knopf="${knopf}"`) && leer.includes(`importKnopf="${imp}"`) && q.split(knopf).length >= 3 && q.split(imp).length >= 3);
   check(`${f}: alter Kurztext weg`, !/card empty">Noch keine \S+ angelegt\.</.test(q));
 }
-for (const app of ['leiterdex', 'feuerdex', 'gurtdex', 'hebedex', 'toredex', 'regaldex', 'spieldex']) {
+for (const app of ['leiterdex', 'feuerdex', 'gurtdex', 'hebedex', 'toredex', 'geruestdex', 'regaldex', 'spieldex']) {
   const q = quelle(`src/${app}/pages/Overview.tsx`);
-  check(`${app}: „Nichts fällig“ statt verschwundenem Block`, q.includes('{due.list.length === 0 && due.total > 0 && <NichtsFaellig />}'));
+  // GerüstDex (Frist 30 Tage) und SpielDex (operative Kontrolle) schauen nur 14 Tage voraus, HebeDex in Rumänien (monatlich) 15:
+  // „in den nächsten 30 Tagen“ wäre dort falsch
+  const tage = ['geruestdex', 'spieldex', 'hebedex'].includes(app) ? ' tage={due.soonDays}' : '';
+  check(`${app}: „Nichts fällig“ statt verschwundenem Block`, q.includes(`{due.list.length === 0 && due.total > 0 && <NichtsFaellig${tage} />}`));
 }
-// GerüstDex schaut nur 14 Tage voraus (Frist 30 Tage, in anderen Ländern 7): „in den nächsten 30 Tagen“ wäre falsch
-check('geruestdex: „Nichts fällig“ mit der eigenen Vorausschau', quelle('src/geruestdex/pages/Overview.tsx').includes('{due.list.length === 0 && due.total > 0 && <NichtsFaellig tage={due.soonDays} />}'));
 const leer = quelle('src/pruefen/Leer.tsx');
 check('Mitarbeiter: „legen der Inhaber und die Verwalter an“', leer.includes('legen der Inhaber und die Verwalter an — in der {appName}-App oder hier im Dashboard.') && !leer.includes('isOwner'));
 check('Nichts fällig nennt die 30-Tage-Grenze aus due.ts', leer.includes('NichtsFaellig({ tage = DUE_SOON_DAYS }') && leer.includes('in den nächsten {tage} Tagen'));
+{
+  const PX = await lade('src/lib/pruefExport.ts');
+  const org = { id: 'o', name: 'Muster', land: 'DE' };
+  for (const [app, soll] of [['geruestdex', 14], ['spieldex', 14], ['leiterdex', 30], ['regaldex', 30], ['toredex', 30], ['feuerdex', 30], ['gurtdex', 30], ['hebedex', 30]]) {
+    const spec = (await lade(`src/${app}/exportLists.ts`))[`${app.toUpperCase()}_EXPORT`];
+    const tage = PX.dueOverview(spec, { org, sites: [], units: [], inspections: [], openDefects: [] }).soonDays;
+    check(`${app}: „bald fällig“ schaut ${soll} Tage voraus`, tage === soll, tage);
+  }
+  for (const [app, land, soll] of [['geruestdex', 'GB', 3], ['hebedex', 'RO', 15], ['hebedex', 'GB', 30], ['toredex', 'FR', 30]]) {
+    const spec = (await lade(`src/${app}/exportLists.ts`))[`${app.toUpperCase()}_EXPORT`];
+    const tage = PX.dueOverview(spec, { org: { ...org, land }, sites: [], units: [], inspections: [], openDefects: [] }).soonDays;
+    check(`${app} ${land}: „bald fällig“ schaut ${soll} Tage voraus`, tage === soll, tage);
+  }
+}
 check('PrüfDex-Kunden: Weg', quelle('src/pruefdex/pages/Customers.tsx').includes('Noch keine Kunden. Leg oben mit „＋ Kunde anlegen“ den ersten an'));
 check('SchutzDex-Unterweisungen: Leerzustand nennt Browser + App', quelle('src/schutzdex/pages/Briefings.tsx').includes('Du erstellst sie oben mit „Neue Unterweisung (KI)“ oder in der SchutzDex-App'));
 const comp = quelle('src/schutzdex/pages/Completions.tsx');

@@ -93,11 +93,21 @@ export function abstandText(a: Abstand): string {
   return a.monate > 12 && a.monate % 12 === 0 ? `alle ${a.monate / 12} Jahre` : `alle ${a.monate} Monate`;
 }
 
-/** Tage, ab denen eine Prüfung im Land dieses Betriebs „bald fällig“ ist — für Texte; gerechnet wird je Termin (due.ts → vorlauf). */
+/**
+ * Tage, ab denen eine Prüfung im Land dieses Betriebs „bald fällig“ ist — für Texte; gerechnet wird je Termin (due.ts → vorlauf).
+ * Gilt die kurze Frist nur für bestimmte Arten, zählt sie trotzdem: Der Satz „in den nächsten … Tagen nichts fällig“ muss für alle stimmen.
+ */
 export function vorlaufTage(cfg: FristCfg, org: Record<string, unknown>, soonDays: number): number {
   const land = landVon(org);
   const v = land && !istDach(land) ? cfg.landRecht?.tabelle[land]?.vorgabe?.[cfg.dueKind] : undefined;
-  return v && !v.gilt ? Math.min(soonDays, Math.floor((v.tage ?? (v.monate ?? 0) * 30) / 2)) : soonDays;
+  return v ? Math.min(soonDays, Math.floor((v.tage ?? (v.monate ?? 0) * 30) / 2)) : soonDays;
+}
+
+/** Dasselbe als Text für die Regelzeile im Excel: „30 Tagen“, bei kurzer Frist für bestimmte Arten „30 Tagen (bei der kürzeren Frist 15)“ */
+export function vorlaufText(cfg: FristCfg, org: Record<string, unknown>, soonDays: number): string {
+  const tage = vorlaufTage(cfg, org, soonDays);
+  const gilt = cfg.landRecht?.tabelle[landVon(org) ?? '']?.vorgabe?.[cfg.dueKind]?.gilt;
+  return gilt && tage < soonDays ? `${soonDays} Tagen (bei der kürzeren Frist ${tage})` : `${tage} Tagen`;
 }
 
 /**
