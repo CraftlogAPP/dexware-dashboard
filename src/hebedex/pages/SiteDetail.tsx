@@ -38,8 +38,8 @@ import {
 } from '../types';
 import { HEBEDEX_EXPORT } from '../exportLists';
 import { dueOverview } from '../../lib/pruefExport';
-import { maengelReihenfolge } from '../../pruefen/ortsStand';
-import { Ergebnis, PruefstandKarte } from '../../pruefen/DashListen';
+import { maengelReihenfolge, mangelStufen } from '../../pruefen/ortsStand';
+import { Ergebnis, MangelOffen, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
   site: Site | null;
@@ -146,6 +146,7 @@ export function SiteDetail() {
         const lastByType = lastInspectionByType(meta);
         const land = org?.org.land;
         const openDefects = defects.filter((d) => d.status === 'open');
+        const mangel = mangelStufen(HEBEDEX_VOR_ORT, openDefects);
         // dieselbe Rechnung wie Übersicht, Excel-Prüfbuch und „Vor Ort“
         const stand = dueOverview(HEBEDEX_EXPORT, { org: org?.org, sites: [site], units: items, inspections: meta, openDefects });
         return (
@@ -267,7 +268,10 @@ export function SiteDetail() {
                             ) : blocked ? (
                               <span className="badge red">gesperrt</span>
                             ) : (
-                              <span className="badge green">in Benutzung</span>
+                              <>
+                                <span className="badge green">in Benutzung</span>
+                                <MangelOffen stufe={mangel.get(e.id)} />
+                              </>
                             )}
                           </td>
                           <td>

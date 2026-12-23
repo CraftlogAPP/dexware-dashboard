@@ -31,7 +31,7 @@ import {
 } from '../types';
 import { TOREDEX_EXPORT } from '../exportLists';
 import { dueOverview } from '../../lib/pruefExport';
-import { gesperrteEinheiten, maengelReihenfolge } from '../../pruefen/ortsStand';
+import { gesperrteEinheiten, maengelReihenfolge, mangelStufen } from '../../pruefen/ortsStand';
 import { Doppelt, EinheitStatus, Ergebnis, NaechstePruefung, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
@@ -126,6 +126,7 @@ export function SiteDetail() {
         const stand = dueOverview(TOREDEX_EXPORT, { org: org?.org, sites: [site], units: gates, inspections: meta, openDefects });
         const jeEinheit = new Map(stand.rows.map((r) => [r.id, r]));
         const gesperrt = gesperrteEinheiten(TOREDEX_VOR_ORT, openDefects);
+        const mangel = mangelStufen(TOREDEX_VOR_ORT, openDefects);
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
@@ -216,7 +217,7 @@ export function SiteDetail() {
                           <NaechstePruefung zeile={jeEinheit.get(e.id)} />
                         </td>
                         <td>
-                          <EinheitStatus weg={e.retired} wegText="stillgelegt" gesperrt={gesperrt.has(e.id)} />
+                          <EinheitStatus weg={e.retired} wegText="stillgelegt" gesperrt={gesperrt.has(e.id)} mangel={mangel.get(e.id)} />
                         </td>
                         <td>
                           {verwaltet && (
