@@ -121,7 +121,10 @@ async function gegenApp() {
   const ev = (key, v, sk, all) => WEB.evaluateMeasurement(key, v, sk, all);
   check('… Grenzwerte SK I: Schutzleiter ≤ 0,3 Ω · Isolation ≥ 1,0 MΩ · Ableitstrom ≤ 3,5 mA',
     ev('schutzleiterwiderstand', '0,3', 'I') === 'ok' && ev('schutzleiterwiderstand', '0,31', 'I') === 'fail' && ev('isolationswiderstand', '1', 'I') === 'ok' &&
-      ev('isolationswiderstand', '0,99', 'I') === 'fail' && ev('ableitstrom', '3,5', 'I') === 'ok' && ev('ableitstrom', '3,51', 'I') === 'fail');
+      ev('isolationswiderstand', '0,29', 'I') === 'fail' && ev('ableitstrom', '3,5', 'I') === 'ok' && ev('ableitstrom', '3,51', 'I') === 'fail');
+  check('… SK I mit Heizelementen: Isolation 0,3 bis unter 1,0 MΩ = „selbst bewerten“, bei SK II, III und ohne Schutzklasse nie',
+    ['0,3', '0,5', '0,99'].every((v) => ev('isolationswiderstand', v, 'I') === 'selbst' && ['II', 'III', null].every((sk) => ev('isolationswiderstand', v, sk) !== 'selbst')) &&
+      WEB.anyMeasurementFail({ isolationswiderstand: '0,5' }, 'I') === false && WEB.anyMeasurementSelbst({ isolationswiderstand: '0,5' }, 'I') === true);
   check('… Grenzwerte SK II: Isolation ≥ 2,0 MΩ · Berührstrom ≤ 0,5 mA · Schutzleiter nicht erforderlich',
     ev('isolationswiderstand', '2,0', 'II') === 'ok' && ev('isolationswiderstand', '1,99', 'II') === 'fail' && ev('ableitstrom', '0,5', 'II') === 'ok' &&
       ev('ableitstrom', '0,51', 'II') === 'fail' && ev('schutzleiterwiderstand', '5', 'II') === 'na');
@@ -140,9 +143,9 @@ async function gegenApp() {
   abw = [];
   for (const m of MESSUNGEN) {
     if (WEB.hasAnyMeasurement(m) !== APP.hasAnyMeasurement(m)) abw.push({ hasAny: m });
-    for (const sk of SK) if (WEB.anyMeasurementFail(m, sk) !== APP.anyMeasurementFail(m, sk)) abw.push({ m, sk });
+    for (const sk of SK) if (WEB.anyMeasurementFail(m, sk) !== APP.anyMeasurementFail(m, sk) || WEB.anyMeasurementSelbst(m, sk) !== APP.anyMeasurementSelbst(m, sk)) abw.push({ m, sk });
   }
-  check(`anyMeasurementFail / hasAnyMeasurement: ${MESSUNGEN.length} Messreihen × 4 Schutzklassen wie in der App`, abw.length === 0, abw.slice(0, 5));
+  check(`anyMeasurementFail / anyMeasurementSelbst / hasAnyMeasurement: ${MESSUNGEN.length} Messreihen × 4 Schutzklassen wie in der App`, abw.length === 0, abw.slice(0, 5));
   check('… die Leitungslänge allein zählt nicht als Messwert', WEB.hasAnyMeasurement({ leitungslaenge: '10' }) === false && WEB.hasAnyMeasurement({ ableitstrom: '0,1' }) === true);
 
   // --- Fristen und Datum
@@ -196,6 +199,19 @@ async function gegenApp() {
       webForm.includes(`if (form.result === 'passed' && sk !== 'III' && !hasAnyMeasurement(form.measurements) && !confirmedNoMeasureRef.current) return setAsk('no-measure');`));
   check('Texte der Bewertung wie in der App („✓ im Grenzwert“ / „✗ Grenzwert nicht eingehalten“ / „für diese Schutzklasse nicht erforderlich“)',
     ['✓ im Grenzwert', '✗ Grenzwert nicht eingehalten', 'für diese Schutzklasse nicht erforderlich'].every((t) => screen.includes(`text: '${t}'`) && webForm.includes(`text: '${t}'`)));
+
+  check('„Selbst bewerten“ wie in der App: gleicher Text, Ergebnis bleibt offen, ohne eigene Wahl wird nicht gespeichert',
+    [screen, webForm].every((q) => q.includes(`text: 'Nur mit Heizelementen zulässig – bitte selbst bewerten'`) && q.includes(`'Ergebnis offen – bitte selbst „Bestanden“ oder „Nicht bestanden“ wählen: Der Isolationswiderstand ist nur bei Geräten mit Heizelementen zulässig.'`)) &&
+      screen.includes(`if (selbstBewerten && !anyFail && !eigeneWahl) {`) && webForm.includes(`if (selbstBewerten && !anyFail && form.userChoice === null) return setAsk('selbst');`));
+  // Entwurf aus der Fassung vor den Heizelementen: 0,5 MΩ stand als „nicht bestanden“ drin, ohne eigene Wahl des Prüfers
+  check('… angefangene Prüfung von vorher: Ergebnis wird beim Fortsetzen neu berechnet, kein altes „nicht bestanden“ bleibt hängen',
+    webForm.includes(`  }, [anyFail, fortgesetzt]);`) && /const resume = [\s\S]{0,900}?setFortgesetzt\(true\);/.test(webForm) &&
+      gleich(WEB.followResult(WEB.anyMeasurementFail({ isolationswiderstand: '0,5' }, 'I'), null), { result: 'passed', userChoice: null }));
+  check('Betrieb anlegen: Qualifikation ist wie in der App nur ein Beispiel, nie vorausgefüllt (sie steht im Protokoll)',
+    liesApp('screens/OnboardingScreen.tsx').includes(`const [qualification, setQualification] = useState('');`) &&
+      !/initial/.test(liesWeb('src/lib/webOnboarding.ts').match(/const PRUEFDEX[\s\S]*?\n\};/)[0]));
+  check('… Protokoll der App und Detailseite im Dashboard: „nur mit Heizelementen zulässig“',
+    liesApp('pdf/protocol.ts').includes('nur mit Heizelementen zulässig') && liesWeb('src/pruefdex/pages/InspectionDetail.tsx').includes(`label: 'nur mit Heizelementen zulässig'`));
 
   // --- Prüfer + Qualifikation
   const qText = liesApp('lib/qualification.ts').match(/export function inspectorWithQualification\(name: string, qualification: string\): string \{\n([\s\S]*?)\n\}/)?.[1];

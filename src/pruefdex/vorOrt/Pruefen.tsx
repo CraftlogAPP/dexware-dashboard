@@ -26,6 +26,7 @@ import {
   VISUAL_CHECKS,
   FUNKTIONSPRUEFUNG,
   anyMeasurementFail,
+  anyMeasurementSelbst,
   anyVisualFail,
   dueStatus,
   evaluateMeasurement,
@@ -52,7 +53,7 @@ export function Pruefen() {
 }
 
 type Phase = 'loading' | 'gate' | 'ask' | 'form' | 'done';
-type Ask = null | 'gps' | 'name' | 'passed-anyway' | 'no-measure';
+type Ask = null | 'gps' | 'name' | 'passed-anyway' | 'no-measure' | 'selbst';
 
 interface DoneInfo {
   outcome: SubmitOutcome;
@@ -78,9 +79,10 @@ function initialForm(name: string, qualification: string, signature: string): Dr
 }
 
 /** Macht aus der Grenzwert-Bewertung eine farbige Status-Zeile unterm Messwertfeld — Texte wie in der App. */
-function measureStatus(e: MeasureEval): { tone: 'ok' | 'fail' | 'na'; text: string } | null {
+function measureStatus(e: MeasureEval): { tone: 'ok' | 'fail' | 'selbst' | 'na'; text: string } | null {
   if (e === 'ok') return { tone: 'ok', text: '✓ im Grenzwert' };
   if (e === 'fail') return { tone: 'fail', text: '✗ Grenzwert nicht eingehalten' };
+  if (e === 'selbst') return { tone: 'selbst', text: 'Nur mit Heizelementen zulässig – bitte selbst bewerten' };
   if (e === 'na') return { tone: 'na', text: 'für diese Schutzklasse nicht erforderlich' };
   return null;
 }
@@ -107,6 +109,7 @@ function Formular({ deviceId }: { deviceId: string }) {
     return initialForm(p.name || orgInspector, p.qualification, p.signature);
   });
   const [photos, setPhotos] = useState<string[]>([]);
+  const [fortgesetzt, setFortgesetzt] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(0);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -163,6 +166,7 @@ function Formular({ deviceId }: { deviceId: string }) {
     setRestoredStart(sameDay ? d.start : null);
     setForm({ ...d.form, visual: Object.fromEntries([...VISUAL_CHECKS, FUNKTIONSPRUEFUNG].map((c) => [c.key, d.form.visual[c.key] !== false])) });
     setPhotos(d.photos);
+    setFortgesetzt(true);
     setMoreOpen(d.form.notes.trim() !== '' || d.photos.length > 0);
     setFound(null);
     setPhase('form');
@@ -188,10 +192,17 @@ function Formular({ deviceId }: { deviceId: string }) {
       const next = followResult(anyFail, f.userChoice);
       return next.result === f.result && next.userChoice === f.userChoice ? f : { ...f, ...next };
     });
-  }, [anyFail]);
+    // Auch beim Fortsetzen: Ein Entwurf von vor einer Regeländerung kann ein Ergebnis tragen, das nicht mehr zu den Messwerten passt
+  }, [anyFail, fortgesetzt]);
+  // Wie in der App: Isolationswiderstand nur mit Heizelementen zulässig (SK I, 0,3 bis unter 1,0 MΩ) → kein Vorschlag, der
+  // Prüfer wählt. Ein vorher gewähltes „bestanden“ gilt dann nicht mehr.
+  const selbstBewerten = anyMeasurementSelbst(form.measurements, sk);
+  useEffect(() => {
+    if (selbstBewerten) setForm((f) => (f.userChoice === 'passed' ? { ...f, userChoice: null } : f));
+  }, [selbstBewerten]);
   // B13 wie in der App (Prüfrunde 21.12.2026): ohne Messwert (und ohne Mangel, ohne eigene Wahl) steht das Gesamtergebnis
   // auf „offen“ statt grün auf „Bestanden“ — das Ergebnis kommt nicht mehr vor der Messung. Schutzklasse III misst nicht.
-  const ergebnisOffen = !anyFail && form.userChoice === null && sk !== 'III' && !hasAnyMeasurement(form.measurements);
+  const ergebnisOffen = !anyFail && form.userChoice === null && (selbstBewerten || (sk !== 'III' && !hasAnyMeasurement(form.measurements)));
   const chooseResult = (r: Result) => {
     confirmedPassedRef.current = false;
     confirmedNoMeasureRef.current = false;
@@ -317,7 +328,9 @@ function Formular({ deviceId }: { deviceId: string }) {
   // --- Speichern ------------------------------------------------------------------------------
   const save = async () => {
     if (saving || !device) return;
-    // Reihenfolge der Rückfragen wie in der App: GPS → Prüfer → „Bestanden“ trotz Mangel → „Bestanden“ ohne Messwert
+    // Nur mit Heizelementen zulässig: ohne eigene Wahl nie still als „Bestanden“ speichern (wie in der App).
+    if (selbstBewerten && !anyFail && form.userChoice === null) return setAsk('selbst');
+    // Reihenfolge der Rückfragen wie in der App: selbst bewerten → GPS → Prüfer → „Bestanden“ trotz Mangel → „Bestanden“ ohne Messwert
     if (gpsWeak && !confirmedGpsRef.current) return setAsk('gps');
     // Ein DGUV-Protokoll ohne Prüfer ist als Nachweis wertlos → einmal nachfragen.
     if (!form.inspectorName.trim() && !confirmedNameRef.current) return setAsk('name');
@@ -503,7 +516,7 @@ function Formular({ deviceId }: { deviceId: string }) {
         <span className="muted">{deviceInfo(device)}</span>
         {(customer || device.location_note) && <span className="muted">{[customer?.name, device.location_note].filter(Boolean).join(' · ')}</span>}
         <span className="muted small">
-          DGUV V3 · VDE 0702 / VDE 0701 · Prüfdatum heute, {formatDE(todayISO())} · Prüfintervall {device.interval_months} Monate
+          DGUV V3 (Deutschland) · DIN EN 50699 (VDE 0702) / DIN EN 50678 (VDE 0701) · Prüfdatum heute, {formatDE(todayISO())} · Prüfintervall {device.interval_months} Monate
         </span>
         <Link to={`${base}/geraete/${device.id}`} className="small">
           Gerät ansehen (Stammdaten, Prüf-Historie)
@@ -617,7 +630,7 @@ function Formular({ deviceId }: { deviceId: string }) {
       )}
       <p className="muted small">
         {sk
-          ? `Bewertung automatisch gegen die Grenzwerte der Schutzklasse ${sk}.`
+          ? `Vorschlag anhand der Grenzwerte der Schutzklasse ${sk} – die Bewertung trifft die Elektrofachkraft.`
           : 'Keine automatische Bewertung: Schutzklasse am Gerät nicht eingetragen (Gerät bearbeiten → Schutzklasse).'}
       </p>
 
@@ -655,11 +668,13 @@ function Formular({ deviceId }: { deviceId: string }) {
       </div>
       {anyFail && form.userChoice === null ? null : (
         <p className="muted small" data-testid="pd-ergebnis-hinweis">
-          {ergebnisOffen
-            ? 'Ergebnis offen – es ergibt sich nach den Messungen von selbst aus Sichtprüfung, Messwerten und Funktionsprüfung.'
-            : form.userChoice
-              ? 'Von dir gewählt.'
-              : 'Automatisch aus Sichtprüfung, Messwerten und Funktionsprüfung. Zum Überstimmen antippen.'}
+          {ergebnisOffen && selbstBewerten
+            ? 'Ergebnis offen – bitte selbst „Bestanden“ oder „Nicht bestanden“ wählen: Der Isolationswiderstand ist nur bei Geräten mit Heizelementen zulässig.'
+            : ergebnisOffen
+              ? 'Ergebnis offen – es ergibt sich nach den Messungen von selbst aus Sichtprüfung, Messwerten und Funktionsprüfung.'
+              : form.userChoice
+                ? 'Von dir gewählt.'
+                : 'Automatisch aus Sichtprüfung, Messwerten und Funktionsprüfung. Zum Überstimmen antippen.'}
         </p>
       )}
       {anyFail && (
@@ -815,6 +830,19 @@ function Formular({ deviceId }: { deviceId: string }) {
           </div>
         </Modal>
       )}
+      {ask === 'selbst' && (
+        <Modal title="Bitte selbst bewerten" onClose={() => setAsk(null)} dirty={false}>
+          <p data-testid="pd-ask-selbst">
+            Der Isolationswiderstand liegt zwischen 0,3 und 1,0 MΩ. Das ist bei Schutzklasse I nur bei Geräten mit Heizelementen zulässig.
+            Bitte wähle unter „Gesamtergebnis“ selbst „Bestanden“ oder „Nicht bestanden“.
+          </p>
+          <div className="ez-actions">
+            <button type="button" className="btn ez-big" onClick={() => setAsk(null)}>
+              Zurück
+            </button>
+          </div>
+        </Modal>
+      )}
       {ask === 'no-measure' && (
         <Modal title="Ohne Messwerte „Bestanden“?" onClose={() => setAsk(null)} dirty={false}>
           <p data-testid="pd-ask-nomeasure">
@@ -929,7 +957,7 @@ function Fertig({ device, customer, info }: { device: Device; customer: Customer
         </div>
       )}
       {passed ? (
-        <p className="muted">Gültig bis {formatDE(info.nextDue)} — dann erneut prüfen</p>
+        <p className="muted">Nächste Prüfung fällig am {formatDE(info.nextDue)}</p>
       ) : (
         <p className="pv-bad">Mangel erfasst — Nachprüfung fällig</p>
       )}

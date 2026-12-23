@@ -26,6 +26,8 @@ interface Data {
 const EVAL_BADGE: Record<MeasureEval, { className: string; label: string } | null> = {
   ok: { className: 'badge green', label: 'im Grenzwert' },
   fail: { className: 'badge red', label: 'Grenzwert überschritten' },
+  // SK I, 0,3 bis unter 1,0 MΩ: nur mit Heizelementen zulässig. Neutral formuliert, weil auch ältere Prüfungen so erscheinen
+  selbst: { className: 'badge', label: 'nur mit Heizelementen zulässig' },
   na: { className: 'badge', label: 'nicht erforderlich' },
   none: null,
 };

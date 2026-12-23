@@ -4089,6 +4089,9 @@ button.kasse-plan:disabled {
 .pd-eval.fail {
   color: #fca5a5;
 }
+.pd-eval.selbst {
+  color: var(--amber);
+}
 .pd-eval.na {
   color: var(--muted);
   font-weight: 400;

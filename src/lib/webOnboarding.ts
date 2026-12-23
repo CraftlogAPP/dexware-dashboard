@@ -123,13 +123,14 @@ function standard(i: StandardInput): OnbSpec {
   };
 }
 
+// Qualifikation nicht vorausgefüllt: Sie steht im Protokoll, der Prüfer trägt sie selbst ein (wie App 1.3.25)
 const PRUEFDEX: OnbSpec = {
   modes: [$t('rahmen.lib.webOnboarding.eigenerBetrieb'), $t('rahmen.lib.webOnboarding.ichHabeEinenTeam')],
   get intro() { return $t('rahmen.lib.webOnboarding.legeEinmaligDeinenPruefbetrieb'); },
   fields: [
     { key: 'name', get label() { return $t('rahmen.lib.webOnboarding.betriebsname'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.zBElektroMueller'); }, required: true, maxLength: 120, autoComplete: 'organization' },
     { key: 'inspector', get label() { return $t('rahmen.lib.webOnboarding.prueferName'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.vorUndNachname'); }, maxLength: 120, autoComplete: 'name' },
-    { key: 'qualification', get label() { return $t('rahmen.lib.webOnboarding.qualifikation'); }, get initial() { return $t('rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3'); }, maxLength: 160 },
+    { key: 'qualification', get label() { return $t('rahmen.lib.webOnboarding.qualifikation'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3'); }, maxLength: 160 },
     { key: 'address', get label() { return $t('rahmen.lib.webOnboarding.adresse'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.strassePlzOrt'); }, maxLength: 200, autoComplete: 'street-address' },
   ],
   get createButton() { return $t('rahmen.lib.webOnboarding.betriebAnlegenLoslegen'); },

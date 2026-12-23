@@ -13,7 +13,7 @@ import {
 import { fmtDate, toInputDate } from '../lib/format';
 import { addInspection, findDeviceByQR, saveDevice } from './api';
 import { geraeteId, idVergebenText, inspectorWithQualification, splitInspector } from './pruefer';
-import { anyMeasurementFail, anyVisualFail, nextDueDate, protectionClassOf, todayISO } from './vorOrt/dguv';
+import { anyMeasurementFail, anyMeasurementSelbst, anyVisualFail, nextDueDate, protectionClassOf, todayISO } from './vorOrt/dguv';
 import { nurGeaendert } from '../lib/nurGeaendert';
 import { GATE_TEXT, deviceGate, inspectionGate } from './gate';
 import { istGratisGrenze } from '../lib/proStand';
@@ -200,7 +200,8 @@ export function InspectionDialog({
     if (inspectedAt > todayISO()) throw new Error('Das Prüfdatum darf nicht in der Zukunft liegen.');
     // Ergebnis folgt den Eingaben wie in der App (followResult): Sichtprüfung n. i. O. oder Messwert über Grenzwert
     // → „nicht bestanden“. Nicht bestanden = sofort wieder fällig (Nachprüfung nach Instandsetzung, App nextDueDate).
-    const auffaellig = anyVisualFail(checks) || anyMeasurementFail(measurements, protectionClassOf(device?.protection_class));
+    const sk = protectionClassOf(device?.protection_class);
+    const auffaellig = anyVisualFail(checks) || anyMeasurementFail(measurements, sk);
     let result = s(v.result) as InspectionResult;
     if (auffaellig && result === 'passed') {
       if (
@@ -210,6 +211,9 @@ export function InspectionDialog({
       )
         return;
       result = 'failed';
+    } else if (result === 'passed' && anyMeasurementSelbst(measurements, sk)) {
+      // „Bestanden“ ist hier vorbelegt: bei Heizelementen nie still übernehmen (App: Ergebnis bleibt offen)
+      if (!window.confirm('Der Isolationswiderstand liegt zwischen 0,3 und 1,0 MΩ. Das ist bei Schutzklasse I nur bei Geräten mit Heizelementen zulässig. Trotzdem als „Bestanden“ speichern?')) return;
     }
     const due =
       result === 'failed'
