@@ -1,6 +1,6 @@
 // „Nachweis automatisch per Mail“ (Auftraggeber-Bericht, 15.12.2026) — Teil der Karte „Kunden-Link“ auf der Objekt-Seite.
-// Der Betrieb trägt die Mailadresse des Auftraggebers ein und schaltet ein; dann kommt nach jedem Tag mit Einsatz gegen
-// 18 Uhr eine Mail mit den Einsätzen und dem Link zur Nachweis-Seite (eine Sammelmail je Adresse). Gleiche Einstellung,
+// Der Betrieb trägt die Mailadresse des Auftraggebers ein und schaltet ein; dann kommt nach jedem Tag mit Einsatz
+// abends eine Mail mit den Einsätzen und dem Link zur Nachweis-Seite (eine Sammelmail je Adresse). Gleiche Einstellung,
 // gleiche Server-Funktionen und Texte wie in der App (WinterDex mobile/src/components/AuftraggeberBerichtKarte.tsx).
 // Nur Inhaber/Verwalter (die Karte blendet sich sonst aus; der Server prüft selbst). Einschalten nur mit Pro (prüft der
 // Server; Gratis sieht den Hinweis mit Weg zu „Abo“). Vorschau „So sieht die Mail aus“: die echte Mail-HTML aus

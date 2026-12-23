@@ -2704,8 +2704,8 @@
   "t": "Met de inzetten van {{tagLang}} – zo zou de mail op de avond van die dag komen."
  },
  "wd.AuftraggeberBerichtTeil.nachJedemTagMit": {
-  "de": " nach jedem Tag mit Einsatz gegen 18 Uhr den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.",
-  "t": " na elke dag met een inzet rond 18 uur het verslag per mail – met tijdstip, GPS-bevestiging en link naar de foto’s. Zonder account, zonder app."
+  "de": " nach jedem Tag mit Einsatz abends den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.",
+  "t": " na elke dag met een inzet ’s avonds het verslag per mail – met tijdstip, GPS-bevestiging en link naar de foto’s. Zonder account, zonder app."
  },
  "wd.AuftraggeberBerichtTeil.nachweisAutomatischPerMail": {
   "de": " Nachweis automatisch per Mail",
@@ -3894,8 +3894,8 @@
   "t": "{{mails}} mails"
  },
  "wd.auftraggeberBericht.nachweisAutomatischSchickenAb": {
-  "de": "Nachweis automatisch schicken?\n\nAb heute bekommt {{adresse}} nach jedem Tag mit Einsatz gegen {{MAIL_UHRZEIT}} den Nachweis für ",
-  "t": "Verslag automatisch sturen?\n\nVanaf vandaag krijgt {{adresse}} na elke dag met een inzet rond {{MAIL_UHRZEIT}} het verslag voor "
+  "de": "Nachweis automatisch schicken?\n\nAb heute bekommt {{adresse}} nach jedem Tag mit Einsatz {{MAIL_UHRZEIT}} den Nachweis für ",
+  "t": "Verslag automatisch sturen?\n\nVanaf vandaag krijgt {{adresse}} na elke dag met een inzet {{MAIL_UHRZEIT}} het verslag voor "
  },
  "wd.auftraggeberBericht.t1Mail": {
   "de": "1 Mail",

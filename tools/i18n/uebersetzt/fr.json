@@ -2746,8 +2746,8 @@
   "t": "Avec les interventions du {{tagLang}} – voici l’e-mail tel qu’il arriverait le soir de ce jour."
  },
  "wd.AuftraggeberBerichtTeil.nachJedemTagMit": {
-  "de": " nach jedem Tag mit Einsatz gegen 18 Uhr den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.",
-  "t": " après chaque jour d’intervention, vers 18 h, le justificatif par e-mail – avec l’heure, la confirmation GPS et un lien vers les photos. Sans compte, sans application."
+  "de": " nach jedem Tag mit Einsatz abends den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.",
+  "t": " le justificatif par e-mail le soir de chaque jour avec intervention – avec l’heure, la confirmation GPS et un lien vers les photos. Sans compte, sans application."
  },
  "wd.AuftraggeberBerichtTeil.nachweisAutomatischPerMail": {
   "de": " Nachweis automatisch per Mail",
@@ -3985,8 +3985,8 @@
   "t": "{{mails}} e-mail"
  },
  "wd.auftraggeberBericht.nachweisAutomatischSchickenAb": {
-  "de": "Nachweis automatisch schicken?\n\nAb heute bekommt {{adresse}} nach jedem Tag mit Einsatz gegen {{MAIL_UHRZEIT}} den Nachweis für ",
-  "t": "Envoyer le justificatif automatiquement ?\n\nÀ partir d’aujourd’hui, {{adresse}} reçoit, après chaque jour d’intervention, vers {{MAIL_UHRZEIT}}, le justificatif pour "
+  "de": "Nachweis automatisch schicken?\n\nAb heute bekommt {{adresse}} nach jedem Tag mit Einsatz {{MAIL_UHRZEIT}} den Nachweis für ",
+  "t": "Envoyer le justificatif automatiquement ?\n\nÀ partir d’aujourd’hui, {{adresse}} reçoit, {{MAIL_UHRZEIT}} de chaque jour avec intervention, le justificatif pour "
  },
  "wd.auftraggeberBericht.t1Mail": {
   "de": "1 Mail",

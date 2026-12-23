@@ -2751,7 +2751,7 @@
   "t": "Cu intervențiile din {{tagLang}} – așa ar sosi e-mailul în seara acelei zile."
  },
  "wd.AuftraggeberBerichtTeil.nachJedemTagMit": {
-  "de": " nach jedem Tag mit Einsatz gegen 18 Uhr den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.",
+  "de": " nach jedem Tag mit Einsatz abends den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.",
   "t": " seara, după fiecare zi cu intervenții, dovada prin e-mail – cu oră, confirmare GPS și link la fotografii. Fără cont, fără aplicație."
  },
  "wd.AuftraggeberBerichtTeil.nachweisAutomatischPerMail": {
@@ -3991,7 +3991,7 @@
   "t": "{{mails}} e-mailuri"
  },
  "wd.auftraggeberBericht.nachweisAutomatischSchickenAb": {
-  "de": "Nachweis automatisch schicken?\n\nAb heute bekommt {{adresse}} nach jedem Tag mit Einsatz gegen {{MAIL_UHRZEIT}} den Nachweis für ",
+  "de": "Nachweis automatisch schicken?\n\nAb heute bekommt {{adresse}} nach jedem Tag mit Einsatz {{MAIL_UHRZEIT}} den Nachweis für ",
   "t": "Trimiteți dovada automat?\n\nDe azi, {{adresse}} primește {{MAIL_UHRZEIT}}, după fiecare zi cu intervenții, dovada pentru "
  },
  "wd.auftraggeberBericht.t1Mail": {
