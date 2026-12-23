@@ -23,13 +23,15 @@ for (const [f, [plural, knopf, imp]] of Object.entries(ORTE)) {
   check(`${f}: genannte Knöpfe gibt es wirklich`, leer.includes(`knopf="${knopf}"`) && leer.includes(`importKnopf="${imp}"`) && q.split(knopf).length >= 3 && q.split(imp).length >= 3);
   check(`${f}: alter Kurztext weg`, !/card empty">Noch keine \S+ angelegt\.</.test(q));
 }
-for (const app of ['leiterdex', 'feuerdex', 'gurtdex', 'hebedex', 'toredex', 'geruestdex', 'regaldex', 'spieldex']) {
+for (const app of ['leiterdex', 'feuerdex', 'gurtdex', 'hebedex', 'toredex', 'regaldex', 'spieldex']) {
   const q = quelle(`src/${app}/pages/Overview.tsx`);
   check(`${app}: „Nichts fällig“ statt verschwundenem Block`, q.includes('{due.list.length === 0 && due.total > 0 && <NichtsFaellig />}'));
 }
+// GerüstDex schaut nur 14 Tage voraus (Frist 30 Tage, in anderen Ländern 7): „in den nächsten 30 Tagen“ wäre falsch
+check('geruestdex: „Nichts fällig“ mit der eigenen Vorausschau', quelle('src/geruestdex/pages/Overview.tsx').includes('{due.list.length === 0 && due.total > 0 && <NichtsFaellig tage={due.soonDays} />}'));
 const leer = quelle('src/pruefen/Leer.tsx');
 check('Mitarbeiter: „legen der Inhaber und die Verwalter an“', leer.includes('legen der Inhaber und die Verwalter an — in der {appName}-App oder hier im Dashboard.') && !leer.includes('isOwner'));
-check('Nichts fällig nennt die 30-Tage-Grenze aus due.ts', leer.includes('in den nächsten {DUE_SOON_DAYS} Tagen'));
+check('Nichts fällig nennt die 30-Tage-Grenze aus due.ts', leer.includes('NichtsFaellig({ tage = DUE_SOON_DAYS }') && leer.includes('in den nächsten {tage} Tagen'));
 check('PrüfDex-Kunden: Weg', quelle('src/pruefdex/pages/Customers.tsx').includes('Noch keine Kunden. Leg oben mit „＋ Kunde anlegen“ den ersten an'));
 check('SchutzDex-Unterweisungen: Leerzustand nennt Browser + App', quelle('src/schutzdex/pages/Briefings.tsx').includes('Du erstellst sie oben mit „Neue Unterweisung (KI)“ oder in der SchutzDex-App'));
 const comp = quelle('src/schutzdex/pages/Completions.tsx');
