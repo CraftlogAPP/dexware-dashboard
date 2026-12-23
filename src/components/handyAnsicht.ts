@@ -14,6 +14,8 @@ import { $t } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
 const SCHMAL = '(max-width: 640px)';
+/** Ab hier läuft das Menü waagrecht (index.css .app-nav) — breiter als SCHMAL, z. B. Handy quer oder kleines Tablet */
+const MENUE_WAAGRECHT = '(max-width: 760px)';
 const LEER = new Set(['', '—', '–', '-']);
 const AUSNAHME = '.keine-karten, .wd-imp-table';
 
@@ -103,16 +105,25 @@ function tabellen(wurzel: HTMLElement, neuMessen: boolean) {
   }
 }
 
-/** Gewählten Menüpunkt in die Mitte der Leiste rücken — nur, wenn er sich geändert hat (sonst wischt man gegen die Leiste an) */
-function navigation(wurzel: HTMLElement, zuletzt: { ziel: string | null }) {
+/**
+ * Gewählten Menüpunkt in die Mitte der Leiste rücken — nur, wenn er sich geändert hat (sonst wischt man gegen die Leiste an)
+ * oder die Leiste selbst: Punkte kommen erst mit der Rolle dazu (Team, Abo), dann stünde der gewählte wieder draußen. Hat
+ * jemand seither von Hand gewischt, bleibt die Leiste stehen.
+ */
+type Zuletzt = { ziel: string | null; laenge: number; stand: number };
+function navigation(wurzel: HTMLElement, zuletzt: Zuletzt) {
   const leiste = wurzel.querySelector<HTMLElement>('.app-nav');
   const an = leiste?.querySelector<HTMLElement>('a.active');
   if (!leiste || !an) return;
   const ziel = an.getAttribute('href');
-  if (ziel === zuletzt.ziel) return;
+  const laenge = leiste.scrollWidth;
+  const gewischt = Math.abs(leiste.scrollLeft - zuletzt.stand) > 2;
+  if (ziel === zuletzt.ziel && (laenge === zuletzt.laenge || gewischt)) return;
   zuletzt.ziel = ziel;
+  zuletzt.laenge = laenge;
   const l = leiste.getBoundingClientRect(), a = an.getBoundingClientRect();
   leiste.scrollLeft += a.left - l.left - (l.width - a.width) / 2;
+  zuletzt.stand = leiste.scrollLeft;
 }
 
 export function useHandyAnsicht(wurzelRef: { current: HTMLElement | null }) {
@@ -120,14 +131,15 @@ export function useHandyAnsicht(wurzelRef: { current: HTMLElement | null }) {
     const wurzel = wurzelRef.current;
     if (!wurzel || typeof matchMedia === 'undefined') return;
     const schmal = matchMedia(SCHMAL);
-    const zuletzt: { ziel: string | null } = { ziel: null };
+    const waagrecht = matchMedia(MENUE_WAAGRECHT);
+    const zuletzt: Zuletzt = { ziel: null, laenge: 0, stand: 0 };
     let bild = 0, breite = window.innerWidth, neu = false;
     const lauf = () => {
       bild = 0;
+      if (waagrecht.matches) navigation(wurzel, zuletzt);
       if (!schmal.matches) return;
       tabellen(wurzel, neu);
       neu = false;
-      navigation(wurzel, zuletzt);
     };
     const anstossen = () => { if (!bild) bild = requestAnimationFrame(lauf); };
     const gedreht = () => {

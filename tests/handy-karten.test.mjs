@@ -16,7 +16,8 @@ check('lange Listen: Skript und CSS zählen gleich', zuerst > 0 && karten.includ
 check('… mit Knopf in der Sprache der Oberfläche, nach dem Antippen alles', /\$t\('rahmen\.components\.ui\.weitereAnzeigen', \{ n: mehr \}\)/.test(ts) && /setze\(jetzt, 'data-alle', ''\)/.test(ts));
 check('feste Status-Spalte (th.st) wird in der Karte gelöst', /position: static !important;/.test(karten) && /max-width: none !important;/.test(karten));
 for (const a of ['titel', 'status', 'wahl', 'knopf', 'breit', 'leer']) check(`Zelle „${a}“ hat eine Regel`, karten.includes(`[data-zelle='${a}']`));
-check('Menü: rückt nur bei neuem Ziel (nicht gegen den Finger)', /if \(ziel === zuletzt\.ziel\) return;/.test(ts));
+check('Menü: rückt bei neuem Ziel oder längerer Leiste, nie nach dem Wischen von Hand', /const gewischt = Math\.abs\(leiste\.scrollLeft - zuletzt\.stand\) > 2;/.test(ts) && /if \(ziel === zuletzt\.ziel && \(laenge === zuletzt\.laenge \|\| gewischt\)\) return;/.test(ts) && /zuletzt\.stand = leiste\.scrollLeft;/.test(ts));
+check('Menü: rückt, solange es waagrecht läuft – Skript und CSS mit derselben Breite', /const MENUE_WAAGRECHT = '\(max-width: 760px\)';/.test(ts) && /@media \(max-width: 760px\) \{\n  \.app-shell \{\n    flex-direction: column;/.test(quelle('src/index.css')));
 check('Kopfzeile: Sprachwahl am Handy 44 px statt ganzes Wort', /\.sprach-wahl-huelle \{\s*justify-content: center;\s*width: 44px;/.test(css) && !/style=\{\{ width: 'auto'/.test(quelle('src/i18n/SprachWahl.tsx')));
 
 const liste = quelle('src/winterdex/pages/Operations.tsx');
