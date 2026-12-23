@@ -1,6 +1,6 @@
-// TourDex-Übersicht zählt wie die App (AppContext.tsx monthlyStats): „geschäftlich“ = Geschäftlich + Arbeitsweg,
+// TourDex-Übersicht zählt wie die App (AppContext.tsx monthlyStats): „geschäftlich“ = nur Geschäftlich, Arbeitsweg daneben,
 // stornierte Fahrten zählen nirgends (auch nicht als unbestätigt), Monat in lokaler Zeit.
-//   Aufruf:  node tests/tourdex-kennzahlen.test.mjs
+//   Aufruf:  node tests/tourdex-kennzahlen.test.mjs   (TOURDEX_APP=<Arbeitskopie> vergleicht mit einem anderen App-Stand)
 import { existsSync, readFileSync } from 'node:fs';
 import { check, ende, lade, quelle } from './q-helfer.mjs';
 
@@ -17,18 +17,20 @@ const trips = [
 ];
 const k = K.fahrtKennzahlen(trips, jetzt);
 check('gesamt ohne Storno: 40+12+25+30+5 = 112', k.totalKm === 112, k.totalKm);
-check('geschäftlich = Geschäftlich + Arbeitsweg (40+12+30 = 82)', k.geschaeftlichKm === 82, k.geschaeftlichKm);
+check('geschäftlich ohne Arbeitsweg (40+30 = 70)', k.geschaeftlichKm === 70, k.geschaeftlichKm);
+check('Monat nur mit Arbeitsweg: geschäftlich 0', K.fahrtKennzahlen([f({ category: 'commute' })], jetzt).geschaeftlichKm === 0);
 check('Arbeitsweg getrennt ausgewiesen (12)', k.arbeitswegKm === 12);
-check('diesen Monat gesamt 82, geschäftlich 52', k.monatTotalKm === 82 && k.monatGeschaeftlichKm === 52, `${k.monatTotalKm}/${k.monatGeschaeftlichKm}`);
+check('diesen Monat gesamt 82, geschäftlich 40', k.monatTotalKm === 82 && k.monatGeschaeftlichKm === 40, `${k.monatTotalKm}/${k.monatGeschaeftlichKm}`);
 check('unbestätigt ohne stornierte Fahrt (2 statt 3)', k.unbestaetigt.length === 2);
 check('Monatswechsel in lokaler Zeit: 1.12. 00:30 zählt zum Dezember', K.monatVon(new Date(2026, 11, 1, 0, 30).toISOString()) === '2026-12');
 
-const APP = 'C:/Users/2easy/Desktop/TourDex/src/context/AppContext.tsx';
+const ORDNER = process.env.TOURDEX_APP ?? 'C:/Users/2easy/Desktop/TourDex';
+const APP = `${ORDNER}/src/context/AppContext.tsx`;
 if (existsSync(APP)) {
   const a = readFileSync(APP, 'utf8');
-  check('App: deductibleKm = businessKm + commuteKm', a.includes('const deductibleKm = businessKm + commuteKm;'));
+  check('App: deductibleKm = businessKm (ohne Arbeitsweg)', a.includes('const deductibleKm = businessKm;'));
   check('App: stornierte Fahrten raus', a.includes("monthKey(t.startTime) === key && !t.canceled"));
-  const d = readFileSync('C:/Users/2easy/Desktop/TourDex/src/screens/DashboardScreen.tsx', 'utf8');
+  const d = readFileSync(`${ORDNER}/src/screens/DashboardScreen.tsx`, 'utf8');
   check('App-Start zeigt deductibleKm als „geschäftlich“', d.includes('business: formatDistance(stats.deductibleKm'));
 }
 const ov = quelle('src/tourdex/pages/Overview.tsx');

@@ -1,13 +1,12 @@
-// TourDex-Übersicht: Kilometer wie die App zählen (AppContext.tsx monthlyStats): „geschäftlich“ = Geschäftlich + Arbeitsweg
-// (absetzbar, so steht es auf dem App-Start: „… gesamt · … geschäftlich“), stornierte Fahrten zählen nirgends mit, auch
-// nicht bei „unbestätigt“. Vorher zählte das Dashboard nur „Geschäftlich“ und stornierte Fahrten als unbestätigt — die
-// Zahl passte nie zur App. Dazu der laufende Monat (Monat wie die App: lokale Zeit des Fahrtbeginns). Getestet in
+// TourDex-Übersicht: Kilometer wie die App zählen (AppContext.tsx monthlyStats): „geschäftlich“ = nur
+// Geschäftlich. Der Arbeitsweg steht daneben: Er zählt seit 23.12.2026 auch in der App nicht mehr zum absetzbaren Betrag,
+// weil dafür eigene Regeln gelten. Stornierte Fahrten zählen nirgends mit, auch nicht bei „unbestätigt“. Dazu der laufende Monat (Monat wie die App: lokale Zeit des Fahrtbeginns). Getestet in
 // tests/tourdex-kennzahlen.test.mjs.
 import type { TripSummary } from './types';
 
 export interface FahrtKennzahlen {
   totalKm: number;
-  /** Geschäftlich + Arbeitsweg — wie „geschäftlich“ in der App */
+  /** Nur Geschäftlich, ohne Arbeitsweg — wie „geschäftlich“ in der App */
   geschaeftlichKm: number;
   arbeitswegKm: number;
   monatTotalKm: number;
@@ -30,11 +29,10 @@ export function fahrtKennzahlen(trips: TripSummary[], now: Date = new Date()): F
     if (t.canceled) continue;
     if (!t.confirmed) k.unbestaetigt.push(t);
     const km = t.distance_km ?? 0;
-    const absetzbar = t.category === 'business' || t.category === 'commute';
     const imMonat = monatVon(t.start_time) === monat;
     k.totalKm += km;
     if (imMonat) k.monatTotalKm += km;
-    if (absetzbar) {
+    if (t.category === 'business') {
       k.geschaeftlichKm += km;
       if (imMonat) k.monatGeschaeftlichKm += km;
     }

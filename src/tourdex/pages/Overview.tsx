@@ -32,7 +32,7 @@ export function Overview() {
         {({ trips, vehicles }) => {
           const vehicleName = (id: string | null) =>
             vehicles.find((v) => v.id === id)?.name ?? '—';
-          // Zählung wie die App: „geschäftlich“ = Geschäftlich + Arbeitsweg, stornierte Fahrten zählen nirgends
+          // Zählung wie die App: „geschäftlich“ ohne Arbeitsweg (steht daneben), stornierte Fahrten zählen nirgends
           const k = fahrtKennzahlen(trips);
           const totalKm = k.totalKm;
           const businessKm = k.geschaeftlichKm;
@@ -62,7 +62,7 @@ export function Overview() {
                     {totalKm > 0
                       ? ` · ${fmtNum((businessKm / totalKm) * 100)} % Anteil`
                       : ''}
-                    {k.arbeitswegKm > 0 ? ` · inkl. ${fmtNum(k.arbeitswegKm)} km Arbeitsweg` : ''}
+                    {k.arbeitswegKm > 0 ? ` · dazu ${fmtNum(k.arbeitswegKm)} km Arbeitsweg` : ''}
                     {` · diesen Monat ${fmtNum(k.monatGeschaeftlichKm)}`}
                   </div>
                 </div>
