@@ -9,9 +9,10 @@ Er dient für Bilder der Landing-Seiten (Dashboard-Block) und zum Durchklicken o
 - **Leerzustände prüfen:** `?beispiel&leer` — Betrieb und Mitgliedschaft bleiben, alle anderen Tabellen sind leer; `?leer=aus` schaltet zurück.
 - **Nicht `?demo`:** Bei `?demo` springen die Prüf-Apps in die Handy-Ansicht „Vor Ort“ mit eigenen Beispieldaten.
 - **Apps mit Beispieldaten (26.11.2026):** die 9 Suite-Apps `gurtdex`, `toredex`, `geruestdex`, `feuerdex`, `leiterdex`,
-  `regaldex`, `hebedex`, `pruefdex`, `schutzdex` sowie `spieldex`, `kfzdex`, `tourdex`, `craftdex`, `dokudex`.
+  `regaldex`, `hebedex`, `pruefdex`, `schutzdex` sowie `spieldex`, `kfzdex`, `tourdex`, `craftdex`, `dokudex`;
+  seit Dezember 2026 auch `wechselzeit`, `mietzeuge` und `winterdex` (Liste: `BEISPIEL_APPS` in `schalter.ts`).
   Andere Apps zeigen bei `?beispiel` die normale Anmeldung, die Konsole meldet dann „noch keine Beispieldaten“.
-  WinterDex, ObjektDex, AngebotDex (`installateurdex`) und Laufzettel (`pinndex`) haben eigene Demos über `?demo`.
+  ObjektDex, AngebotDex (`installateurdex`) und Laufzettel (`pinndex`) haben eigene Demos über `?demo`, WinterDex zusätzlich für den Außendienst (`/app/winterdex/aussendienst?demo`).
 - **JSON-Pfade:** TourDex, CraftDex und DokuDex lesen über PostgREST-Pfade (`title:data->>title`, `.gte('data->>startTime', …)`);
   der Speicher-Client wertet sie mit `feld()` aus (`->` liefert JSON, `->>` Text).
 
