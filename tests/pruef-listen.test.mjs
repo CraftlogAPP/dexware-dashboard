@@ -53,6 +53,19 @@ const cols = { cols: { blocked: 'item_blocked', unitFk: 'item_id' } };
 const sperre = S.gesperrteEinheiten(cols, [{ item_id: 'a', item_blocked: true }, { item_id: 'b', item_blocked: false }, { item_id: null, item_blocked: true }]);
 check('nur mit Sperr-Vermerk und Einheit', sperre.size === 1 && sperre.has('a'), [...sperre]);
 
+console.log('Offener Mangel je Einheit (zweites Abzeichen neben „in Betrieb“)');
+const stufe = S.mangelStufen(cols, [
+  { item_id: 'a', severity: 'green' },
+  { item_id: 'b', severity: 'green' },
+  { item_id: 'b', severity: 'amber' },
+  { item_id: 'c', severity: 'red' },
+  { item_id: 'c', severity: 'green' },
+  { item_id: null, severity: 'red' },
+]);
+check('nur Grün → „Grün“, sonst „offen“, Reihenfolge egal, ohne Einheit nichts', [...stufe].join(' ') === 'a,gruen b,offen c,offen', [...stufe]);
+const D = quelle('src/pruefen/DashListen.tsx');
+check('Wortlaut wie in App und Prüfbericht', D.includes("stufe === 'gruen' ? 'Mangel offen (Grün)' : 'Mangel offen'"));
+
 console.log('Filter');
 check('„fällig“ zählt überfällig und nie geprüft', S.ortPasst('faellig', st('a'), 0) && !S.ortPasst('faellig', st('b'), 9));
 check('„offene Mängel“ aus der Zahl', S.ortPasst('maengel', st('b'), 1) && !S.ortPasst('maengel', st('b'), 0));
@@ -114,6 +127,14 @@ for (const [app, a] of Object.entries(APPS)) {
   const ueb = quelle(`src/${app}/pages/Overview.tsx`);
   check('Orts-Liste, Übersicht und Standort-Seite nutzen die gemeinsamen Bausteine', orte.includes('<OrtsTabelle') && ueb.includes('<PruefKacheln') && ueb.includes('<DringendeMaengel') && detail.includes('<PruefstandKarte'));
   check('gesperrte Einheiten stehen auf der Standort-Seite nicht grün da', app === 'hebedex' ? detail.includes('badge red">gesperrt<') : detail.includes('<EinheitStatus') && detail.includes('gesperrt.has('));
+  // die fünf Apps, deren Liste am Standort „Mangel offen“ zeigt
+  if (['leiterdex', 'toredex', 'gurtdex', 'feuerdex', 'hebedex'].includes(app)) {
+    const cfg = (await lade(`src/${app}/vorOrt.ts`))[`${app.toUpperCase()}_VOR_ORT`];
+    const stufen = S.mangelStufen(cfg, open);
+    const fk = cfg.cols.unitFk;
+    check('offener Mangel: jede betroffene Einheit hat eine Stufe', open.every((d) => !d[fk] || stufen.has(d[fk])) && open.some((d) => d[fk]), [...stufen]);
+    check('Standort-Seite zeigt „Mangel offen“ in der Zeile', detail.includes(`mangelStufen(${app.toUpperCase()}_VOR_ORT, openDefects)`) && (app === 'hebedex' ? /<MangelOffen stufe=\{mangel\.get\(e\.id\)\}/ : /<EinheitStatus [^>]*mangel=\{mangel\.get\((l|e)\.id\)\}/).test(detail));
+  }
   check('„Bearbeiten“ nur für Inhaber und Verwalter', orte.includes('bearbeiten={verwaltet ? setEditing : undefined}'));
   check('Mängel: Schweres zuerst, am Handy ist der Mangel die Überschrift', maengel.includes('.sort(maengelReihenfolge(') && /<th className="titel">(Mangel|Schaden)<\/th>/.test(maengel));
   check('Ergebnis in allen drei Prüfungslisten als Abzeichen', [ueb, detail, quelle(`src/${app}/pages/Inspections.tsx`)].every((q) => q.includes('<Ergebnis text=')));

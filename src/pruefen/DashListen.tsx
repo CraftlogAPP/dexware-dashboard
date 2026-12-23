@@ -8,7 +8,7 @@ import { fmtDate, fmtDateTime } from '../lib/format';
 import { dueStatusText, type DueListRow, type DueOverview } from '../lib/pruefExport';
 import { countWord, defectsPathOf, inspectionsPathOf, isSiteMode, siteFkOf, sitesPathOf, wordsOf, type PruefConfig } from './config';
 import { fmtDay } from './due';
-import { ergebnisTeile, ortPasst, ortsReihenfolge, ortsStaende, sucheTrifft, type OrtFilter, type OrtStand, type OrtZeile } from './ortsStand';
+import { ergebnisTeile, ortPasst, ortsReihenfolge, ortsStaende, sucheTrifft, type MangelStufe, type OrtFilter, type OrtStand, type OrtZeile } from './ortsStand';
 import './dashListen.css';
 
 /** Ab so vielen Orten: Suche und Filter */
@@ -372,10 +372,39 @@ export function NaechstePruefung({ zeile, warnung }: { zeile?: Pick<DueListRow<u
   );
 }
 
-/** Status einer Einheit: ausgesondert · gesperrt (offener Sperr-Vermerk) · in Betrieb. */
-export function EinheitStatus({ weg, wegText, gesperrt, betriebText = 'in Betrieb' }: { weg: boolean; wegText: string; gesperrt: boolean; betriebText?: string }) {
+/** Status einer Einheit: ausgesondert · gesperrt (offener Sperr-Vermerk) · in Betrieb, dort auch ein offener Mangel ohne Sperre. */
+export function EinheitStatus({
+  weg,
+  wegText,
+  gesperrt,
+  mangel,
+  betriebText = 'in Betrieb',
+}: {
+  weg: boolean;
+  wegText: string;
+  gesperrt: boolean;
+  /** offener Mangel ohne Sperre (mangelStufen) */
+  mangel?: MangelStufe;
+  betriebText?: string;
+}) {
   if (weg) return <span className="badge">{wegText}</span>;
-  return gesperrt ? <span className="badge red">gesperrt</span> : <span className="badge green">{betriebText}</span>;
+  if (gesperrt) return <span className="badge red">gesperrt</span>;
+  return (
+    <>
+      <span className="badge green">{betriebText}</span>
+      <MangelOffen stufe={mangel} />
+    </>
+  );
+}
+
+/** Zweites Abzeichen unter dem Status, Wortlaut wie in App und Prüfbericht. */
+export function MangelOffen({ stufe }: { stufe?: MangelStufe }) {
+  if (!stufe) return null;
+  return (
+    <div style={{ marginTop: 4 }}>
+      <span className="badge amber">{stufe === 'gruen' ? 'Mangel offen (Grün)' : 'Mangel offen'}</span>
+    </div>
+  );
 }
 
 /** Zwei zusammengehörige Angaben in einer Spalte, die zweite klein darunter; leere fallen weg. */

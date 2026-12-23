@@ -31,7 +31,7 @@ import {
 } from '../types';
 import { LEITERDEX_EXPORT } from '../exportLists';
 import { dueOverview } from '../../lib/pruefExport';
-import { gesperrteEinheiten, maengelReihenfolge } from '../../pruefen/ortsStand';
+import { gesperrteEinheiten, maengelReihenfolge, mangelStufen } from '../../pruefen/ortsStand';
 import { Doppelt, EinheitStatus, Ergebnis, NaechstePruefung, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
@@ -124,6 +124,7 @@ export function SiteDetail() {
         const stand = dueOverview(LEITERDEX_EXPORT, { org: org?.org, sites: [site], units: ladders, inspections: meta, openDefects });
         const jeEinheit = new Map(stand.rows.map((r) => [r.id, r]));
         const gesperrt = gesperrteEinheiten(LEITERDEX_VOR_ORT, openDefects);
+        const mangel = mangelStufen(LEITERDEX_VOR_ORT, openDefects);
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
@@ -214,7 +215,7 @@ export function SiteDetail() {
                           <NaechstePruefung zeile={jeEinheit.get(l.id)} />
                         </td>
                         <td>
-                          <EinheitStatus weg={l.retired} wegText="ausgesondert" gesperrt={gesperrt.has(l.id)} />
+                          <EinheitStatus weg={l.retired} wegText="ausgesondert" gesperrt={gesperrt.has(l.id)} mangel={mangel.get(l.id)} />
                         </td>
                         <td>
                           {verwaltet && (
