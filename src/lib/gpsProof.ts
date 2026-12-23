@@ -47,6 +47,10 @@ export async function withGpsProof<T>(sb: SupabaseClient, table: string, data: T
 }
 
 const GPS_WEAK_M = 50;
+/** Bezugsorte mit weiblichem Artikel („von der Baustelle“); alle übrigen sind männlich oder sächlich („vom Standort“, „vom Lager“). */
+const WEIBLICH: ReadonlySet<string> = new Set(['Baustelle']);
+const vom = (place: string) => `${WEIBLICH.has(place) ? 'von der' : 'vom'} ${place}`;
+const zumHinterlegten = (place: string) => `${WEIBLICH.has(place) ? 'zur' : 'zum'} hinterlegten ${place}`;
 const fmtT = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
 const mapLink = (lat: number, lng: number) =>
@@ -57,11 +61,11 @@ function stamp(label: string, place: string, lat?: number | null, lng?: number |
   if (lat == null || lng == null) return `<div><b>${label}:</b> kein GPS</div>`;
   const warn: string[] = [];
   if (acc != null && acc > GPS_WEAK_M) warn.push(`Ortung ungenau (±${Math.round(acc)} m)`);
-  if (dist != null && dist > Math.max(100, (acc ?? 0) * 2)) warn.push(`${Math.round(dist)} m vom ${place} entfernt`);
+  if (dist != null && dist > Math.max(100, (acc ?? 0) * 2)) warn.push(`${Math.round(dist)} m ${vom(place)} entfernt`);
   if (mocked) warn.push('Fake-GPS gemeldet (Android)');
   return `<div><b>${label}</b>${at ? ` ${fmtT(at)}` : ''} · ${lat.toFixed(5)}, ${lng.toFixed(5)}${
     acc != null ? ` · ±${Math.round(acc)} m` : ''
-  }${dist != null ? ` · ${Math.round(dist)} m vom ${place}` : ''} · <a href="${mapLink(lat, lng)}" target="_blank" rel="noreferrer">Karte</a></div>${warn
+  }${dist != null ? ` · ${Math.round(dist)} m ${vom(place)}` : ''} · <a href="${mapLink(lat, lng)}" target="_blank" rel="noreferrer">Karte</a></div>${warn
     .map((w) => `<div class="gps-warn" style="color:#B91C1C;font-weight:700">Achtung: ${w}</div>`)
     .join('')}`;
 }
@@ -86,8 +90,8 @@ export function gpsProofNote(rows: GpsProofFields[], place = 'Standort'): string
   if (!rows.some((r) => r.entry_hash)) return '';
   return `<p class="small" style="border:1.5px solid #AFC1D2;border-radius:8px;padding:8px 12px;page-break-inside:avoid">
   <b>GPS- und Zeitnachweis.</b> Jede Prüfung trägt GPS-Stempel (Beginn und Speichern) mit Uhrzeit der Ortung und Genauigkeit.
-  Abstand zum hinterlegten ${place} und Server-Eingang berechnet der Server selbst — unabhängig von Handy-Uhr und App.
+  Abstand ${zumHinterlegten(place)} und Server-Eingang berechnet der Server selbst — unabhängig von Handy-Uhr und App.
   Jede Prüfung erhält beim Eingang einen Prüfcode (SHA-256 über alle Felder); eine spätere Änderung ist technisch gesperrt.
-  Hinweise in Rot: Ortung ungenauer als ±${GPS_WEAK_M} m, mehr als 100 m vom ${place} entfernt oder Fake-GPS gemeldet.
+  Hinweise in Rot: Ortung ungenauer als ±${GPS_WEAK_M} m, mehr als 100 m ${vom(place)} entfernt oder Fake-GPS gemeldet.
   Einträge ohne Prüfcode wurden vor Einführung des Prüfcodes erfasst.</p>`;
 }
