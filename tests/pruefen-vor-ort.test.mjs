@@ -747,7 +747,7 @@ async function toredexExtra({ cfg }) {
 
 // ---------------------------------------------------------------- HebeDex: Messwerte-JSON, Prüfcode, Checkliste je Teil-Typ, Rissprüfung, Gratis-Grenze
 async function hebedexExtra({ t, cfg, mod, T }) {
-  const { measurementsForRow } = await import(pathToFileURL(path.join(here, '../src/pruefen/rows.ts')).href);
+  const { measurementsForRow, letzteMessung } = await import(pathToFileURL(path.join(here, '../src/pruefen/rows.ts')).href);
   const app = APPS.hebedex;
   const SEIL = '00000000-0000-4000-8000-0000000000c5';
   const HAKEN = '00000000-0000-4000-8000-0000000000c6';
@@ -832,6 +832,9 @@ async function hebedexExtra({ t, cfg, mod, T }) {
   // ---- Vorbelegung beim nächsten Mal: Messwerte der jüngsten gültigen Prüfung (Abfrage wie src/pruefen/backend.ts)
   row = (await t.als(W, () => t.db.query(`select measurements from ${T.insp} where item_id = '${HAKEN}' and canceled = false order by started_at desc limit 1`))).rows[0];
   check('Jüngste Messwerte je Teil sind für den Mitarbeiter lesbar → nächstes Mal ist „Maulweite neu“ vorbelegt', gleich(cfg.measure(zeile(HAKEN)).prefill(row?.measurements ?? {}), { openingNew: '25', nominal: '' }), row);
+
+  check('Prüfung ohne Messung dazwischen zählt nicht: Vorbelegung aus der letzten echten Messung (wie die App)',
+    gleich(letzteMessung([{ measurements: {} }, { measurements: null }, {}, { measurements: { openingNew: '25' } }, { measurements: { openingNew: '24' } }]), { openingNew: '25' }) && letzteMessung([{ measurements: {} }]) === undefined && letzteMessung([]) === undefined);
 
   // ---- Rissprüfungs-Frist (Kette: 3 Jahre ab letzter Rissprüfung, sonst ab Herstelljahr)
   check('Rissprüfung: Kette Bj. 2020 ohne Rissprüfung → überfällig; nach einer Rissprüfung heute → nicht fällig; Haken → keine',

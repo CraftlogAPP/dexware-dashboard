@@ -804,7 +804,7 @@ registrieren({
   'rahmen.lib.webOnboarding.zBDachdeckereiMueller': 'z. B. Dachdeckerei Müller GmbH',
   'rahmen.lib.webOnboarding.dieWahlSteuertDie2': 'Die Wahl steuert die Rechtsgrundlagen im PDF. PSA gegen Absturz wird nach Bedarf, mindestens einmal jährlich geprüft: DE durch eine sachkundige Person (DGUV Regel 112-198), AT durch eine fachkundige Person (§ 14 PSA-V), CH nach VUV, Suva und Herstellerangaben (üblich jährlich).',
   'rahmen.lib.webOnboarding.zBMetallbauMueller': 'z. B. Metallbau Müller GmbH',
-  'rahmen.lib.webOnboarding.dieWahlSteuertFristen': 'Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: mindestens alle 12 Monate durch eine befähigte Person (DGUV Regel 109-017, BetrSichV), Rundstahlketten zusätzlich alle 3 Jahre Rissprüfung. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Bewerten darf nur die befähigte Person — HebeDex dokumentiert.',
+  'rahmen.lib.webOnboarding.dieWahlSteuertFristen': 'Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: Frist laut Gefährdungsbeurteilung, die DGUV Regel 109-017 nennt längstens 12 Monate (Rundstahlketten zusätzlich Rissprüfung, längstens 3 Jahre), Prüfung durch eine befähigte Person. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand, durch eine fachkundige Person (AM-VO § 8). Die Bewertung trifft diese Person — HebeDex dokumentiert.',
   'rahmen.lib.webOnboarding.zBGeruestbauMueller': 'z. B. Gerüstbau Müller GmbH',
   'rahmen.lib.webOnboarding.dieTrbs21211': 'Die TRBS 2121-1 konkretisiert die Prüfpflichten der BetrSichV — ergänzt durch die DGUV Information 201-011 (Verwendung von Arbeits-, Schutz- und Montagegerüsten).',
   'rahmen.lib.webOnboarding.inspektionen': 'Inspektionen',

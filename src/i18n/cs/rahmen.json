@@ -766,7 +766,7 @@
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "např. Pokrývačství Novák s.r.o.",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Volba určuje právní základy v PDF. OOP proti pádu z výšky se kontrolují podle potřeby, alespoň jednou ročně: DE odborně způsobilou osobou (pravidlo DGUV 112-198), AT odborně znalou osobou (§ 14 PSA-V), CH podle VUV, Suva a údajů výrobce (obvykle jednou ročně).",
  "rahmen.lib.webOnboarding.zBMetallbauMueller": "např. Kovovýroba Novák s.r.o.",
- "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "Volba určuje lhůty a právní základy v knize kontrol. DE: alespoň každých 12 měsíců způsobilou osobou (pravidlo DGUV 109-017, BetrSichV), řetězy z kruhové oceli navíc každé 3 roky zkouška na trhliny. AT: alespoň jednou za kalendářní rok, nejvýše 15 měsíců odstup (AM-VO § 8). Hodnotit smí jen způsobilá osoba – HebeDex dokumentuje.",
+ "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "Volba určuje lhůty a právní základy v knize kontrol. DE: lhůta podle posouzení rizik, pravidlo DGUV 109-017 uvádí nejvýše 12 měsíců (řetězy z kruhové oceli navíc zkouška na trhliny, nejvýše 3 roky), kontrola způsobilou osobou. AT: alespoň jednou za kalendářní rok, nejvýše 15 měsíců odstup, odborně znalou osobou (AM-VO § 8). Hodnotí tato osoba – HebeDex dokumentuje.",
  "rahmen.lib.webOnboarding.zBGeruestbauMueller": "např. Lešení Novák s.r.o.",
  "rahmen.lib.webOnboarding.dieTrbs21211": "TRBS 2121-1 upřesňuje povinnosti kontrol podle BetrSichV – doplněno DGUV Information 201-011 (používání pracovních, ochranných a montážních lešení).",
  "rahmen.lib.webOnboarding.inspektionen": "inspekce",

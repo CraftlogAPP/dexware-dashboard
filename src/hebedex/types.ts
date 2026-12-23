@@ -16,7 +16,7 @@ export type InspectionType = 'visual' | 'expert' | 'crack';
 
 export const INSPECTION_LABELS: Record<InspectionType, string> = {
   visual: 'Sichtkontrolle vor Gebrauch',
-  expert: 'Wiederkehrende Prüfung (befähigte Person)',
+  expert: 'Wiederkehrende Prüfung',
   crack: 'Rissprüfung (Kette)',
 };
 
@@ -31,9 +31,9 @@ export const INSPECTION_HINTS: Record<InspectionType, string> = {
   visual:
     'Kurze Sicht- und Funktionskontrolle durch die anschlagende Person vor dem Einsatz: Etikett, sichtbare Schäden, Haken-Sicherung. Dokumentation freiwillig, z. B. zu Einsatzbeginn.',
   expert:
-    'Prüfung durch eine befähigte Person: in Deutschland mindestens alle 12 Monate (DGUV Regel 109-017, BetrSichV), in Österreich mindestens einmal im Kalenderjahr und höchstens 15 Monate Abstand (AM-VO § 8). Zusätzlich nach Schadensfällen oder besonderen Vorkommnissen.',
+    'Prüfung durch eine befähigte Person (in Österreich: fachkundige Person). Frist laut Gefährdungsbeurteilung: in Deutschland nennt die DGUV Regel 109-017 längstens 12 Monate; in Österreich mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Zusätzlich nach Schadensfällen oder besonderen Vorkommnissen.',
   crack:
-    'Rissprüfung von Rundstahlketten (z. B. Magnetpulver- oder Farbeindringverfahren) mindestens alle 3 Jahre (DGUV Regel 109-017) — meist durch einen Fachbetrieb. Ergebnis hier mit Bescheinigung (Foto) festhalten.',
+    'Rissprüfung von Rundstahlketten (z. B. Magnetpulver- oder Farbeindringverfahren): Frist laut Gefährdungsbeurteilung, die DGUV Regel 109-017 nennt längstens 3 Jahre — meist durch einen Fachbetrieb. Ergebnis hier mit Bescheinigung (Foto) festhalten.',
 };
 
 const DAY_MS = 86_400_000;
@@ -527,7 +527,7 @@ export interface DefectWithPhotos extends Defect {
 
 // Rechtsgrundlage je Land — Berichtskopf, wortgleich mit der App (mobile/src/pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
-  DE: 'Grundlage: Betriebssicherheitsverordnung (BetrSichV §§ 3, 14) i. V. m. TRBS 1201/1203 und DGUV Regel 109-017 — Lastaufnahme- und Anschlagmittel mindestens alle 12 Monate durch eine befähigte Person prüfen und das Ergebnis aufzeichnen; Rundstahlketten zusätzlich mindestens alle 3 Jahre auf Rissfreiheit prüfen. Zurrmittel: Arbeitsmittel nach BetrSichV, Prüfung durch eine befähigte Person (Praxis: jährlich, VDI 2700 Blatt 3.1). Ablegekriterien u. a. nach DGUV Information 209-013 und Herstellerangaben.',
-  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) i. V. m. Arbeitsmittelverordnung (AM-VO) § 8 Abs. 1 Z 13 — Lastaufnahmeeinrichtungen und Anschlagmittel mindestens einmal im Kalenderjahr, längstens im Abstand von 15 Monaten wiederkehrend prüfen; Prüfbefund nach § 11 AM-VO. Zurrmittel nach Herstellerangaben und Stand der Technik (Empfehlung: jährlich). Ablegekriterien nach Herstellerangaben.',
+  DE: 'Grundlage: Betriebssicherheitsverordnung (BetrSichV §§ 3, 14) i. V. m. TRBS 1201/1203 und DGUV Regel 109-017 — Lastaufnahme- und Anschlagmittel durch eine befähigte Person prüfen und das Ergebnis aufzeichnen; Frist laut Gefährdungsbeurteilung, die DGUV Regel 109-017 nennt längstens 12\u00a0Monate, für die Rissprüfung von Rundstahlketten längstens 3\u00a0Jahre. Zurrmittel: Arbeitsmittel nach BetrSichV, Prüfung durch eine befähigte Person (Praxis: jährlich, VDI 2700 Blatt 3.1). Ablegekriterien u. a. nach DGUV Information 209-013 und Herstellerangaben.',
+  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) i. V. m. Arbeitsmittelverordnung (AM-VO) § 8 Abs. 1 Z 13 — Lastaufnahmeeinrichtungen und Anschlagmittel mindestens einmal im Kalenderjahr, längstens im Abstand von 15\u00a0Monaten durch eine fachkundige Person wiederkehrend prüfen; Prüfbefund nach § 11 AM-VO. Zurrmittel nach Herstellerangaben und Stand der Technik (Empfehlung: jährlich). Ablegekriterien nach Herstellerangaben.',
   CH: 'Grundlage: Verordnung über die Unfallverhütung (VUV) — Instandhaltungs- und Prüfpflichten für Arbeitsmittel — i. V. m. Herstellerangaben (periodische Prüfung von Anschlagmitteln, üblich jährlich).',
 };
