@@ -35,7 +35,7 @@ const EIGEN = {
 };
 const NEUTRAL = 'Maßgeblich sind die örtlichen Vorschriften und die Angaben des Herstellers.';
 const DE_FEST = {
-  spieldex: ['(Checkliste DIN EN 1176-7)'],
+  spieldex: ['(Checkliste angelehnt an DIN EN 1176-7)'],
   regaldex: ['(Checkliste angelehnt an DIN EN 15635)'],
   leiterdex: ['(Checkliste angelehnt an DGUV-I 208-016)'],
   toredex: ['(Checkliste ASR A1.7 / DGUV I 208-022)', '<td>Sachkundigen-Prüfung (ASR A1.7)</td>', '— Sachkundigen-Prüfung (ASR A1.7)</h3>'],
