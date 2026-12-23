@@ -37,7 +37,7 @@ function dueLine(due: DueInfo, noun: string, verb: string): string {
     const d = due.days ?? 0;
     return d === 0 ? `Heute fällig — am ${date}` : `Fällig in ${d} ${d === 1 ? 'Tag' : 'Tagen'} — am ${date}`;
   }
-  return `Gültig bis ${date} — dann erneut ${verb}`;
+  return `Nächste ${noun} fällig am ${date}${verb === 'prüfen' ? ' — bei Schäden sofort prüfen' : ''}`;
 }
 
 /** Fuhrpark laden (mit gemerktem Stand fürs Funkloch) und nach dem Nachsenden auffrischen. */
