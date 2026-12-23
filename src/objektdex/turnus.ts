@@ -9,7 +9,11 @@ import { $t, $gebiet, $modulText, sprache } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
 import { betriebZone } from './betrieb.ts';
 
-export type Cadence = 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'on_demand';
+/**
+ * „dates“ = feste Termine (Abfuhrkalender, 23.12.2026). In der Datenbank steht dafür cadence = on_demand samt Spalte due_dates:
+ * Ältere App-Versionen kennen die Spalte nicht und zeigen die Leistung als „Nach Bedarf“ — nie etwas Falsches.
+ */
+export type Cadence = 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'on_demand' | 'dates';
 export type Day = string; // 'YYYY-MM-DD'
 
 export interface TurnusSpec {
@@ -18,6 +22,10 @@ export interface TurnusSpec {
   monthDay?: number | null; // 1–31 (31 = Monatsletzter)
   /** „monatlich“ alle n Monate (1, 2, 3, 6, 12); Rhythmus ab dem Monat von startOn (Server: service.month_interval) */
   monthInterval?: number | null;
+  /** nur bei „dates“: Tage, an denen die Arbeit fällig ist, aufsteigend ohne Doppelte (Server: service.due_dates) */
+  dueDates?: Day[] | null;
+  /** Teil von dueDates: Vorabend-Tage, die Abfuhr ist am Tag danach (Server: service.due_eve) */
+  eveDates?: Day[] | null;
   startOn: Day;
   endOn?: Day | null; // fällig nur VOR diesem Tag
 }
@@ -122,6 +130,11 @@ export function erledigtAb(s: TurnusSpec, termin: Day): Day {
   return m > s.startOn ? m : s.startOn;
 }
 
+/** Vorabend-Termin: An diesem Tag wird hergerichtet, die Abfuhr ist erst am Tag danach. */
+export function istVorabend(s: TurnusSpec, day: Day): boolean {
+  return s.cadence === 'dates' && (s.eveDates ?? []).includes(day) && isDue(s, day);
+}
+
 /** Ist die Leistung an diesem Tag fällig? */
 export function isDue(s: TurnusSpec, day: Day): boolean {
   if (day < s.startOn) return false;
@@ -144,6 +157,8 @@ export function isDue(s: TurnusSpec, day: Day): boolean {
       const n = intervallMonate(s);
       return n <= 1 || monatsAbstand(s.startOn, day) % n === 0;
     }
+    case 'dates':
+      return (s.dueDates ?? []).includes(day);
     default:
       return false;
   }
@@ -157,13 +172,16 @@ export function dueCount(s: TurnusSpec, from: Day, to: Day): number | null {
   return n;
 }
 
-/** Letzter Soll-Termin VOR day (höchstens lookback Tage zurück; bei „alle n Monate“ n Monate + 1). */
+/**
+ * Letzter Soll-Termin VOR day (höchstens lookback Tage zurück; bei „alle n Monate“ n Monate + 1).
+ * Ein Vorabend-Termin von gestern zählt noch nicht: Die Abfuhr ist erst heute, die Tonne kann noch hinaus.
+ */
 export function lastDueBefore(s: TurnusSpec, day: Day, lookback?: number): Day | null {
   const n = intervallMonate(s);
   lookback ??= n > 1 ? 31 * n + 31 : 62;
   for (let i = 1; i <= lookback; i++) {
     const d = addDays(day, -i);
-    if (isDue(s, d)) return d;
+    if (isDue(s, d) && !(i === 1 && istVorabend(s, d))) return d;
   }
   return null;
 }
@@ -222,7 +240,9 @@ export interface ServiceToday {
 }
 export function serviceToday(s: ServiceLike, ops: OpLike[], day: Day): ServiceToday {
   const done = doneDays(s.id, ops);
-  const dueToday = s.active && isDue(s, day);
+  // Vorabend verpasst: Am Abfuhrtag selbst ist die Arbeit noch „heute offen“, erst danach überfällig
+  const gestern = addDays(day, -1);
+  const dueToday = s.active && (isDue(s, day) || (istVorabend(s, gestern) && !done.has(gestern)));
   const doneToday = done.has(day);
   const ab = erledigtAb(s, day);
   let terminErledigt = doneToday;
