@@ -108,3 +108,16 @@ export function gesperrteEinheiten(cfg: Pick<PruefConfig, 'cols'>, offen: readon
   const wert = (m: object, spalte: string) => (m as Record<string, unknown>)[spalte];
   return new Set(offen.filter((m) => wert(m, cfg.cols.blocked) === true && wert(m, cfg.cols.unitFk)).map((m) => String(wert(m, cfg.cols.unitFk))));
 }
+
+/** Offener Mangel je Einheit, Stufen wie in App und Prüfbericht: „gruen“ nur, wenn alle offenen Mängel grün sind (beobachten). */
+export type MangelStufe = 'offen' | 'gruen';
+export function mangelStufen(cfg: Pick<PruefConfig, 'cols'>, offen: readonly { severity: string }[]): Map<string, MangelStufe> {
+  const stufen = new Map<string, MangelStufe>();
+  for (const m of offen) {
+    const id = (m as unknown as Record<string, unknown>)[cfg.cols.unitFk];
+    if (!id) continue;
+    if (m.severity !== 'green') stufen.set(String(id), 'offen');
+    else if (!stufen.has(String(id))) stufen.set(String(id), 'gruen');
+  }
+  return stufen;
+}

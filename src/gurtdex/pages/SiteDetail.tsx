@@ -32,7 +32,7 @@ import {
 } from '../types';
 import { GURTDEX_EXPORT } from '../exportLists';
 import { dueOverview } from '../../lib/pruefExport';
-import { gesperrteEinheiten, maengelReihenfolge } from '../../pruefen/ortsStand';
+import { gesperrteEinheiten, maengelReihenfolge, mangelStufen } from '../../pruefen/ortsStand';
 import { Doppelt, EinheitStatus, Ergebnis, NaechstePruefung, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
@@ -130,6 +130,7 @@ export function SiteDetail() {
         const jeEinheit = new Map(stand.rows.map((r) => [r.id, r]));
         // ablegereife Artikel zählen wie gesperrte (Vor Ort, Übersicht)
         const gesperrt = gesperrteEinheiten(GURTDEX_VOR_ORT, openDefects);
+        const mangel = mangelStufen(GURTDEX_VOR_ORT, openDefects);
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
@@ -222,7 +223,7 @@ export function SiteDetail() {
                             <NaechstePruefung zeile={jeEinheit.get(e.id)} warnung={warn ? { text: warn, rot: warn.startsWith('Ablegereif seit') } : undefined} />
                           </td>
                           <td>
-                            <EinheitStatus weg={e.retired} wegText="ausgesondert" gesperrt={gesperrt.has(e.id) || jeEinheit.get(e.id)?.state === 'blocked'} betriebText="in Benutzung" />
+                            <EinheitStatus weg={e.retired} wegText="ausgesondert" gesperrt={gesperrt.has(e.id) || jeEinheit.get(e.id)?.state === 'blocked'} mangel={mangel.get(e.id)} betriebText="in Benutzung" />
                           </td>
                           <td>
                             {verwaltet && (
