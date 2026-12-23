@@ -324,5 +324,7 @@
  "od.turnus.nochTermine": "nog {{n}}, laatste op {{tag}}",
  "od.turnus.keineTermineMehr": "geen data meer",
  "od.turnus.abfuhrHeute": "vandaag ophaaldag",
- "od.turnus.rausAbfuhr": "buitenzetten, ophaaldag {{tag}}"
+ "od.turnus.rausAbfuhr": "buitenzetten, ophaaldag {{tag}}",
+ "od.turnus.zuTunTermin": "te doen, datum {{tag}}",
+ "od.turnus.terminHeute": "datum is vandaag"
 }

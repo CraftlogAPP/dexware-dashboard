@@ -319,7 +319,7 @@
  "od.pages.TerminKalender.amTagSelbst": "В самия ден",
  "od.pages.TerminKalender.amAbfuhrtag": "В деня на извозването",
  "od.pages.TerminKalender.amVortag": "Предния ден",
- "od.pages.TerminKalender.amArbeitstag": "В последния работен ден преди извозването",
+ "od.pages.TerminKalender.amArbeitstag": "В последния работен ден преди това",
  "od.pages.TerminKalender.tageAuswaehlen": "Изберете дните, например по графика за извозване. Минали дни не могат да се променят.",
  "od.pages.TerminKalender.weiterAusfuellen": "Попълнете нататък от {{tag}} до {{bis}}:",
  "od.pages.TerminKalender.alle3Wochen": "На всеки 3 седмици",
@@ -388,5 +388,9 @@
  "od.pages.TerminKalender.dazugekommen": "Добавени: {{n}}, последната на {{tag}}",
  "od.pages.TerminKalender.rueckgaengig": "Отмяна",
  "od.pages.AbfuhrEinlesen.nurNachricht": "В този файл няма дати, а само съобщение от сметоизвозващата фирма:",
- "od.pages.TerminKalender.fruehRaus": "Първо проверете дали във вашата община контейнерите може да се изкарват толкова рано."
+ "od.pages.TerminKalender.fruehRaus": "Първо проверете дали във вашата община контейнерите може да се изкарват толкова рано.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Внимание: „{{name}}“ ще се изкарва в други дни, а не както досега. Променени дати: {{n}}. Например извозване {{abfuhr}}: досега {{bisher}}, сега {{jetzt}}. За да остане както досега, изберете по-горе „{{regel}}“.",
+ "od.pages.TerminKalender.zuTunUndTermin": "За изпълнение: {{raus}}. Срок: {{abfuhr}}.",
+ "od.pages.TerminKalender.tagFrueher": "Един ден по-рано",
+ "od.pages.TerminKalender.tagSpaeter": "Един ден по-късно"
 }

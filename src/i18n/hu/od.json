@@ -324,5 +324,7 @@
  "od.turnus.nochTermine": "még {{n}}, az utolsó: {{tag}}",
  "od.turnus.keineTermineMehr": "nincs több időpont",
  "od.turnus.abfuhrHeute": "ma elszállítás",
- "od.turnus.rausAbfuhr": "ki kell tenni, elszállítás: {{tag}}"
+ "od.turnus.rausAbfuhr": "ki kell tenni, elszállítás: {{tag}}",
+ "od.turnus.zuTunTermin": "teendő, időpont: {{tag}}",
+ "od.turnus.terminHeute": "az időpont ma van"
 }

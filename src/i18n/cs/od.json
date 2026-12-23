@@ -329,5 +329,7 @@
  "od.turnus.nochTermine": "zbývá {{n}}, poslední {{tag}}",
  "od.turnus.keineTermineMehr": "žádné další termíny",
  "od.turnus.abfuhrHeute": "svoz dnes",
- "od.turnus.rausAbfuhr": "dát ven, svoz {{tag}}"
+ "od.turnus.rausAbfuhr": "dát ven, svoz {{tag}}",
+ "od.turnus.zuTunTermin": "udělat, termín {{tag}}",
+ "od.turnus.terminHeute": "termín dnes"
 }

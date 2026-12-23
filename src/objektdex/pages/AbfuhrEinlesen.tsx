@@ -6,11 +6,11 @@ import { Modal } from '../../components/form';
 import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { useOd } from '../context';
 import type { OdData } from '../data';
-import { leseKalender, rausstellTag, ueblicherAbstand, type KalenderErgebnis, type Rausstellen, type Tonnenart } from '../abfuhrkalender';
-import { alteGruppen, ersterRausstellTag, gleicheAnObjekten, NUR_DAZU, planSpeichern, tageVerschieben, type AbfallZeile } from '../abfuhrPlan';
-import { listeVon, wannVon } from '../festeTermine';
+import { leseKalender, rausstellenVon, rausstellTag, ueblicherAbstand, type KalenderErgebnis, type Rausstellen, type Tonnenart } from '../abfuhrkalender';
+import { alteGruppen, andereTage, ersterRausstellTag, gleicheAnObjekten, NUR_DAZU, planSpeichern, tageVerschieben, tonnenTermine, type AbfallZeile } from '../abfuhrPlan';
+import { gemerktesRausstellen, rausstellenMerken } from '../festeTermine';
 import { ObjektWahl } from '../ObjektWahl';
-import { TerminKalender, WannWahl } from '../TerminKalender';
+import { TerminKalender, WannWahl, wannText } from '../TerminKalender';
 import { addDays, dayOf, formatDay, isoDow, todayBerlin, WEEKDAY_SHORT, type Day } from '../turnus';
 import type { OdProperty, OdService } from '../types';
 import { $t } from '../../i18n/index.ts';
@@ -87,10 +87,10 @@ function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { o
   const [zeilen, setZeilen] = useState<AbfallZeile[]>([]);
   /** Zeile mit aufgeklapptem Monatskalender */
   const [kalender, setKalender] = useState<string | null>(null);
-  const [wann, setWann] = useState<Rausstellen>(() => {
-    const plan = services.find((s) => s.active && s.cadence === 'dates' && s.template_key === 'bins' && (!propertyId || s.property_id === propertyId));
-    return (plan && wannVon(listeVon(plan), heute)) ?? 'vortag';
-  });
+  const [gemerkt] = useState(gemerktesRausstellen);
+  // Vorgewählt ist, was hier schon gilt: zuerst an diesem Objekt, sonst im ganzen Betrieb. Eine einzelne Tonne reicht dafür nicht,
+  // ohne Montagsabfuhr sind „am Tag davor“ und „am letzten Arbeitstag davor“ derselbe Tag.
+  const [wann, setWann] = useState<Rausstellen>(() => rausstellenVon(tonnenTermine(services, propertyId), heute, tonnenTermine(services), gemerkt));
   const [amVorabend, setAmVorabend] = useState<boolean | null>(false);
   const [wahl, setWahl] = useState<ReadonlySet<string>>(() => new Set(propertyId ? [propertyId] : objekte.length === 1 ? [objekte[0].id] : []));
   // Alte Leistung „Mülltonnen“ mit Wochentag: muss beantwortet werden — sonst wäre alles doppelt fällig, ohne dass es auffällt
@@ -99,6 +99,10 @@ function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { o
   // Dieselbe Tonne läuft schon unter anderem Namen („Restmüll“, jetzt „Restabfalltonne“): ebenso
   const [dieselbe, setDieselbe] = useState<Record<string, boolean>>({});
   const gleiche = useMemo(() => gleicheAnObjekten([...wahl], services, zeilen, dieselbe), [wahl, services, zeilen, dieselbe]);
+  const anders = useMemo(
+    () => andereTage({ objektIds: wahl, services, zeilen, wann, heute, heuteGetan: stand.heuteGetan, antworten: dieselbe, gemerkt }),
+    [wahl, services, zeilen, wann, heute, stand.heuteGetan, dieselbe, gemerkt]
+  );
   // Der neue Kalender gilt oft erst ab Jänner: Wer die alte Leistung heute beendet, hat bis dahin eine Lücke
   const erster = useMemo(() => ersterRausstellTag(zeilen, wann, heute), [zeilen, wann, heute]);
   const [busy, setBusy] = useState<{ n: number; m: number } | null>(null);
@@ -197,6 +201,7 @@ function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { o
         data,
         fortschritt: (n) => setBusy({ n, m: objektIds.length }),
       });
+      if (r.fertig.length) rausstellenMerken(wann);
       const alle = new Set([...fertig, ...r.fertig]);
       setFertig(alle);
       if (!r.offen.length) {
@@ -344,6 +349,11 @@ function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { o
             </div>
           ))}
           {gleiche.bekommen.length > 0 && <div className="small od-abfuhr-da">{$t('od.pages.AbfuhrEinlesen.laeuftSchon', { namen: gleiche.bekommen.join(', ') })}</div>}
+          {anders.map((a) => (
+            <div key={a.name} className="info-box od-andere-tage" role="status">
+              {$t('od.pages.AbfuhrEinlesen.andereTage', { name: a.name, n: a.n, abfuhr: mitTag(a.abfuhr), bisher: mitTag(a.bisher), jetzt: mitTag(a.jetzt), regel: wannText(a.regel) })}
+            </div>
+          ))}
           {alte.map((g) => (
             <div key={g.key} className="field">
               {g.liste.length > 1 ? $t('od.pages.AbfuhrEinlesen.alteFrageMehrere', { name: g.name, turnus: g.turnus, n: g.liste.length }) : $t('od.pages.AbfuhrEinlesen.alteFrage', { name: g.name, turnus: g.turnus })}

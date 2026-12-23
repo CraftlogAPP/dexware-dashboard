@@ -324,5 +324,7 @@
  "od.turnus.nochTermine": "{{n}} jäljellä, viimeinen {{tag}}",
  "od.turnus.keineTermineMehr": "ei enää päiviä",
  "od.turnus.abfuhrHeute": "tyhjennys tänään",
- "od.turnus.rausAbfuhr": "vie ulos, tyhjennys {{tag}}"
+ "od.turnus.rausAbfuhr": "vie ulos, tyhjennys {{tag}}",
+ "od.turnus.zuTunTermin": "tehtävä, päivämäärä {{tag}}",
+ "od.turnus.terminHeute": "päivämäärä on tänään"
 }

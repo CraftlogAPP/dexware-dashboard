@@ -1,6 +1,7 @@
 // „Heute“ im Klartext: WELCHE Leistung ist überfällig, offen oder erledigt — die Datenbank (today_overview) liefert je Objekt
 // nur Zahlen. Gleiche Regeln wie dort (turnus.ts); passt die eigene Rechnung nicht zu den Zahlen des Servers, gibt es keine
 // Aufgabenliste (die Seite zeigt dann wie früher nur die Zahlen), nie eine falsche.
+import { istTonne } from './festeTermine.ts';
 import { abfuhrTagZu, addDays, dayOf, erledigtAb, isDue, lastDueBefore, nochOffenVon, type Day, type ServiceLike } from './turnus.ts';
 import type { OdOperation, OdService, OdSollIstRow, OdTodayRow } from './types.ts';
 
@@ -14,6 +15,8 @@ export interface HeuteAufgabe {
   einsatz: OdOperation | null;
   /** nur feste Termine mit Vorlauf, offen: Tag der Abfuhr (heute oder später) */
   abfuhr?: Day;
+  /** dazu: Es ist keine Tonne, „rausstellen“ und „Abfuhr“ passen nicht */
+  keineTonne?: true;
 }
 export interface HeuteObjekt {
   /** null = nicht sicher bestimmbar → nur die Zahlen des Servers zeigen */
@@ -69,7 +72,7 @@ export function heuteObjekt(row: OdTodayRow, services: OdService[], ops: OdOpera
   for (const { s, mit, heuteFaellig, abfuhr, heuteErledigt, termin, terminErledigt } of liste) {
     const vonHeute = mit.find((o) => dayOf(o.started_at) === heute) ?? null;
     if (!terminErledigt) aufgaben.push({ id: s.id, name: s.name, art: 'overdue', seit: termin, einsatz: null });
-    else if (heuteFaellig && !heuteErledigt) aufgaben.push({ id: s.id, name: s.name, art: 'open', seit: null, einsatz: null, ...(abfuhr ? { abfuhr } : {}) });
+    else if (heuteFaellig && !heuteErledigt) aufgaben.push({ id: s.id, name: s.name, art: 'open', seit: null, einsatz: null, ...(abfuhr ? { abfuhr, ...(istTonne(s) ? {} : { keineTonne: true as const }) } : {}) });
     else if (heuteFaellig || vonHeute) aufgaben.push({ id: s.id, name: s.name, art: 'done', seit: null, einsatz: vonHeute });
   }
   const passt =

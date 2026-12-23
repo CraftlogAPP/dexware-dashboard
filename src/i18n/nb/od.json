@@ -324,5 +324,7 @@
  "od.turnus.nochTermine": "{{n}} igjen, siste {{tag}}",
  "od.turnus.keineTermineMehr": "ingen datoer igjen",
  "od.turnus.abfuhrHeute": "henting i dag",
- "od.turnus.rausAbfuhr": "settes ut, henting {{tag}}"
+ "od.turnus.rausAbfuhr": "settes ut, henting {{tag}}",
+ "od.turnus.zuTunTermin": "å gjøre, dato {{tag}}",
+ "od.turnus.terminHeute": "datoen er i dag"
 }

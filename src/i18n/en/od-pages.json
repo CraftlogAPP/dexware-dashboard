@@ -388,5 +388,9 @@
  "od.pages.TerminKalender.dazugekommen": "Added: {{n}}, last date {{tag}}",
  "od.pages.TerminKalender.rueckgaengig": "Undo",
  "od.pages.AbfuhrEinlesen.nurNachricht": "This file contains no dates, only a message from the waste company:",
- "od.pages.TerminKalender.fruehRaus": "Check first whether bins may be put out that early in your area."
+ "od.pages.TerminKalender.fruehRaus": "Check first whether bins may be put out that early in your area.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Note: “{{name}}” will then be put out on different days than before. Dates changed: {{n}}. For example, collection {{abfuhr}}: until now {{bisher}}, now {{jetzt}}. To keep it as it was, choose “{{regel}}” above.",
+ "od.pages.TerminKalender.zuTunUndTermin": "To do: {{raus}}. Date: {{abfuhr}}.",
+ "od.pages.TerminKalender.tagFrueher": "One day earlier",
+ "od.pages.TerminKalender.tagSpaeter": "One day later"
 }

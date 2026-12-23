@@ -10,6 +10,10 @@ import '../i18n/de/od-pages.ts';
 const MONATE = 13;
 const MONATE_MAX = 37;
 
+const WANN_TEXT: Record<Rausstellen, string> = { tag: 'od.pages.TerminKalender.amAbfuhrtag', vortag: 'od.pages.TerminKalender.amVortag', arbeitstag: 'od.pages.TerminKalender.amArbeitstag' };
+/** So heißt die Einstellung im Knopf (bei Tonnen) */
+export const wannText = (w: Rausstellen): string => $t(WANN_TEXT[w]);
+
 /** „Am Abfuhrtag · Am Tag davor · Am letzten Arbeitstag davor“ (Arbeitstag = Montag bis Freitag) */
 export function WannWahl({ titel, amTag, hinweis, tonnen, wert, onChange }: { titel: string; amTag: string; /** was „Arbeitstag“ heißt, und dass Feiertage nicht zählen */ hinweis: string; /** es geht um Tonnen: Manche Orte erlauben das Rausstellen erst am Vorabend */ tonnen: boolean; wert: Rausstellen; onChange: (w: Rausstellen) => void }) {
   const wahl: [Rausstellen, string][] = [
@@ -36,12 +40,14 @@ export function WannWahl({ titel, amTag, hinweis, tonnen, wert, onChange }: { ti
 const mitTag = (d: Day) => `${WEEKDAY_SHORT[isoDow(d)]} ${formatTagKurz(d)}`;
 
 /** Kommende Termine mit beiden Tagen; ein einzelner Rausstelltag lässt sich verschieben (Feiertag). */
-export function NaechsteTermine({ liste, heute, heuteErledigt, onChange }: { liste: TerminListe; heute: Day; heuteErledigt: boolean; onChange: (l: TerminListe) => void }) {
+export function NaechsteTermine({ liste, tonnen, heute, heuteErledigt, onChange }: { liste: TerminListe; /** sonst neutral: Eine Reinigung wird nicht „rausgestellt“ */ tonnen: boolean; heute: Day; heuteErledigt: boolean; onChange: (l: TerminListe) => void }) {
   const kommend = paare(liste).filter(([, abfuhr]) => abfuhr >= heute);
   if (!kommend.length) return null;
+  const frueher = tonnen ? $t('od.pages.TerminKalender.frueher') : $t('od.pages.TerminKalender.tagFrueher');
+  const spaeter = tonnen ? $t('od.pages.TerminKalender.spaeter') : $t('od.pages.TerminKalender.tagSpaeter');
   const knopf = (raus: Day, n: 1 | -1) => {
     const neu = rausVerschieben(liste, raus, n, heute, heuteErledigt);
-    const text = n < 0 ? $t('od.pages.TerminKalender.frueher') : $t('od.pages.TerminKalender.spaeter');
+    const text = n < 0 ? frueher : spaeter;
     return (
       <button type="button" className="btn ghost small" disabled={!neu} title={text} aria-label={text} onClick={() => neu && onChange(neu)}>
         {n < 0 ? '−' : '+'}
@@ -52,13 +58,13 @@ export function NaechsteTermine({ liste, heute, heuteErledigt, onChange }: { lis
     <div className="field">
       {$t('od.pages.TerminKalender.naechste')}
       <div className="od-hinweis">
-        <b>−</b> {$t('od.pages.TerminKalender.frueher')} · <b>+</b> {$t('od.pages.TerminKalender.spaeter')}
+        <b>−</b> {frueher} · <b>+</b> {spaeter}
       </div>
       <div className="od-termine">
         {kommend.map(([raus, abfuhr], i) => (
           // Stelle statt Tag als Kennung: So bleibt der Knopf beim Verschieben unter dem Finger
           <div key={i} className="od-termin">
-            <span>{$t('od.pages.TerminKalender.rausUndAbfuhr', { raus: mitTag(raus), abfuhr: mitTag(abfuhr) })}</span>
+            <span>{tonnen ? $t('od.pages.TerminKalender.rausUndAbfuhr', { raus: mitTag(raus), abfuhr: mitTag(abfuhr) }) : $t('od.pages.TerminKalender.zuTunUndTermin', { raus: mitTag(raus), abfuhr: mitTag(abfuhr) })}</span>
             {knopf(raus, -1)}
             {knopf(raus, 1)}
           </div>

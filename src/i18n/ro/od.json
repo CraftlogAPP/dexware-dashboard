@@ -329,5 +329,7 @@
  "od.turnus.nochTermine": "încă {{n}}, ultima pe {{tag}}",
  "od.turnus.keineTermineMehr": "nu mai sunt date",
  "od.turnus.abfuhrHeute": "colectare azi",
- "od.turnus.rausAbfuhr": "de scos, colectare {{tag}}"
+ "od.turnus.rausAbfuhr": "de scos, colectare {{tag}}",
+ "od.turnus.zuTunTermin": "de făcut, termen {{tag}}",
+ "od.turnus.terminHeute": "termen azi"
 }

@@ -388,5 +388,9 @@
  "od.pages.TerminKalender.dazugekommen": "Lagt til: {{n}}, siste {{tag}}",
  "od.pages.TerminKalender.rueckgaengig": "Angre",
  "od.pages.AbfuhrEinlesen.nurNachricht": "Filen inneholder ingen datoer, bare en melding fra renovasjonsselskapet:",
- "od.pages.TerminKalender.fruehRaus": "Sjekk først om dunkene kan stå ute så tidlig i din kommune."
+ "od.pages.TerminKalender.fruehRaus": "Sjekk først om dunkene kan stå ute så tidlig i din kommune.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Merk: «{{name}}» settes da ut på andre dager enn før. Endrede datoer: {{n}}. For eksempel henting {{abfuhr}}: hittil {{bisher}}, nå {{jetzt}}. Skal det være som før, velg «{{regel}}» ovenfor.",
+ "od.pages.TerminKalender.zuTunUndTermin": "Å gjøre: {{raus}}. Dato: {{abfuhr}}.",
+ "od.pages.TerminKalender.tagFrueher": "Én dag tidligere",
+ "od.pages.TerminKalender.tagSpaeter": "Én dag senere"
 }

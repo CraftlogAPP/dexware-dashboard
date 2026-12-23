@@ -8,8 +8,9 @@ import { LoadGuard, useAsync } from '../../components/ui';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { useOd } from '../context';
 import { alsTurnus, heuteObjekt } from '../heute';
-import { abfuhrTage, terminEnde, tonnenart, type Rausstellen, type TerminListe } from '../abfuhrkalender';
-import { alsSpalten, festeTage, listeVon, tageSetzen, terminVorrat, wannUmstellen, wannVon } from '../festeTermine';
+import { abfuhrTage, rausstellenVon, terminEnde, type Rausstellen, type TerminListe } from '../abfuhrkalender';
+import { tonnenTermine } from '../abfuhrPlan';
+import { alsSpalten, festeTage, gemerktesRausstellen, istTonne, listeVon, rausstellenMerken, tageSetzen, terminVorrat, wannUmstellen } from '../festeTermine';
 import { NaechsteTermine, TerminKalender, WannWahl } from '../TerminKalender';
 import { AbfuhrEinlesen } from './AbfuhrEinlesen';
 import { DayBadge, fmtDateTimeB, SollIstBadge } from '../parts';
@@ -29,6 +30,7 @@ import {
   isoDow,
   nextDue,
   parseDay,
+  terminZusatz,
   todayBerlin,
   WEEKDAY_SHORT,
   type Cadence,
@@ -76,6 +78,8 @@ export function PropertyDetail() {
       si: new Map(si.map((r) => [r.service_id, r])),
       status: heute?.status ?? 'none',
       festeTermine,
+      /** alle Tonnen des Betriebs: zeigen, wann hier rausgestellt wird */
+      tonnen: tonnenTermine(services),
     };
   }, [data, id, today]);
   const owner = role === 'owner';
@@ -97,7 +101,7 @@ export function PropertyDetail() {
 
   return (
     <LoadGuard state={state}>
-      {({ p, services, defects, ops, si, status, aufgaben, festeTermine, heuteGetan }) =>
+      {({ p, services, defects, ops, si, status, aufgaben, festeTermine, heuteGetan, tonnen }) =>
         !p ? (
           <div className="info-box">{$t('od.pages.PropertyDetail.objektNichtGefunden')}</div>
         ) : (
@@ -210,9 +214,9 @@ export function PropertyDetail() {
                             </td>
                             <td className={`muted${nd ? '' : ' od-leer'}`} data-l={$t('od.pages.PropertyDetail.naechsterTermin')}>
                               {nd ? formatDay(nd) : '—'}
-                              {nd && abfuhrTagZu(spec, nd) !== nd && <div className="small">{$t('od.turnus.rausAbfuhr', { tag: kurzTag(abfuhrTagZu(spec, nd)) })}</div>}
+                              {nd && abfuhrTagZu(spec, nd) !== nd && <div className="small">{terminZusatz(abfuhrTagZu(spec, nd), nd, istTonne(sv))}</div>}
                               {a?.art === 'open' && a.abfuhr && nd !== today && (
-                                <div className="od-heute-abfuhr">{a.abfuhr === today ? $t('od.turnus.abfuhrHeute') : $t('od.turnus.rausAbfuhr', { tag: kurzTag(a.abfuhr) })}</div>
+                                <div className="od-heute-abfuhr">{terminZusatz(a.abfuhr, today, istTonne(sv))}</div>
                               )}
                               {a?.art === 'overdue' && <div className="od-seit">{$t('od.pages.Overview.ueberfaelligSeit', { tag: formatTagKurz(a.seit ?? '') })}</div>}
                             </td>
@@ -332,6 +336,7 @@ export function PropertyDetail() {
                 // Tonnen mit festen Terminen gibt es mehrmals (Restmüll, Papier …)
                 existing={services.filter((x) => x.active && x.cadence !== 'dates').map((x) => x.template_key ?? '')}
                 festeTermine={festeTermine}
+                tonnenImBetrieb={tonnen}
                 onClose={() => setSvcEdit(null)}
                 onSaved={state.reload}
               />
@@ -437,8 +442,6 @@ export function PropertyDialog({ property, onClose, onSaved }: { property?: OdPr
   );
 }
 
-/** „Mo 11.01.“ */
-const kurzTag = (d: Day) => `${WEEKDAY_SHORT[isoDow(d)]} ${formatTagKurz(d)}`;
 /** „noch 24, letzter am 28.12.2027“ — damit auffällt, wenn der Plan ausläuft */
 function vorratText(spec: TurnusSpec, heute: Day): string {
   const v = terminVorrat(spec, heute);
@@ -451,6 +454,7 @@ function ServiceDialog({
   service,
   existing,
   festeTermine,
+  tonnenImBetrieb,
   heuteErledigt,
   onClose,
   onSaved,
@@ -461,6 +465,8 @@ function ServiceDialog({
   heuteErledigt: boolean;
   /** Die Datenbank kennt feste Termine (Abfuhrkalender) */
   festeTermine: boolean;
+  /** Termine aller laufenden Tonnen des Betriebs */
+  tonnenImBetrieb: TerminListe[];
   existing: string[];
   onClose: () => void;
   onSaved: () => void;
@@ -478,7 +484,10 @@ function ServiceDialog({
   const [liste, setListe] = useState(alteListe);
   /** im Kalender stehen die Abfuhrtage aus dem Plan */
   const tage = useMemo(() => abfuhrTage(liste), [liste]);
-  const [wann, setWann] = useState<Rausstellen>(() => wannVon(alteListe, today) ?? (template === 'bins' ? 'vortag' : 'tag'));
+  // Tonne ohne Montagsabfuhr: „am Tag davor“ und „am letzten Arbeitstag davor“ sind gleich — dann gilt, was im Betrieb üblich ist
+  const wannTonne = (l: TerminListe) => rausstellenVon(l, today, tonnenImBetrieb, gemerktesRausstellen());
+  const tonne = istTonne({ template_key: template || null, name });
+  const [wann, setWann] = useState<Rausstellen>(() => (tonne ? wannTonne(alteListe) : rausstellenVon(alteListe, today, [], 'tag')));
   /** an den Terminen etwas geändert? Nur dann gehen sie beim Speichern mit. */
   const [termineNeu, setTermineNeu] = useState(service?.cadence !== 'dates');
   const termineSetzen = (l: TerminListe) => {
@@ -515,7 +524,7 @@ function ServiceDialog({
     if (t.weekdays.length) setWeekdays(t.weekdays);
     if (t.monthDay) setMonthDay(t.monthDay);
     // Tonnen stehen meist schon am Tag vor der Abfuhr draußen; alles andere ist am Tag selbst zu tun
-    if (!tage.length) setWann(key === 'bins' ? 'vortag' : 'tag');
+    if (!tage.length) setWann(key === 'bins' ? wannTonne(alteListe) : 'tag');
   }
 
   async function save() {
@@ -544,6 +553,7 @@ function ServiceDialog({
         // Termine nur mitschicken, wenn hier geändert — sonst bleibt, was inzwischen in der App dazukam. null = keine festen Termine mehr
         ...(cadence === 'dates' ? (termineNeu ? alsSpalten(liste) : {}) : service?.cadence === 'dates' ? { due_dates: null, due_until: null } : {}),
       });
+      if (cadence === 'dates' && tonne && termineNeu) rausstellenMerken(wann);
       onSaved();
       onClose();
     } catch (e) {
@@ -652,7 +662,7 @@ function ServiceDialog({
             titel={$t('od.pages.TerminKalender.wannZuTun')}
             amTag={$t('od.pages.TerminKalender.amTagSelbst')}
             hinweis={$t('od.pages.TerminKalender.arbeitstageHier')}
-            tonnen={template === 'bins' || tonnenart(name) !== 'sonst'}
+            tonnen={tonne}
             wert={wann}
             onChange={(w) => {
               if (w === wann) return;
@@ -660,7 +670,7 @@ function ServiceDialog({
               termineSetzen(wannUmstellen(liste, w, today, heuteErledigt));
             }}
           />
-          {mitVorlauf && <NaechsteTermine liste={liste} heute={today} heuteErledigt={heuteErledigt} onChange={termineSetzen} />}
+          {mitVorlauf && <NaechsteTermine liste={liste} tonnen={tonne} heute={today} heuteErledigt={heuteErledigt} onChange={termineSetzen} />}
         </>
       )}
       <div className="od-preview">

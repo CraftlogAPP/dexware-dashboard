@@ -6,7 +6,8 @@
 //   [5] Soll/Ist nennt die fehlenden Tage, Vorrat (noch n, letzter am)
 //   [6] Kalenderdatei einlesen: neue Leistungen, vorhandene bekommen die Tage, nichts doppelt
 //   [7] ein Plan für mehrere Objekte: je Objekt dieselbe Regel, Abbruch mittendrin, zweiter Versuch legt nichts doppelt an
-//   [8] Texte in allen Sprachen, Sammel-Anlage bietet feste Termine nicht an
+//   [8] „Wann rausstellen?“: richtig vorgewählt (auch ohne Montagsabfuhr), Warnung, wenn vorhandene Termine rücken
+//   [9] Texte in allen Sprachen, Sammel-Anlage bietet feste Termine nicht an
 //   Die Rechnung selbst (App = Dashboard = Datenbank) prüft ObjektDex/supabase/tests/feste-termine.test.mjs.
 //   node tests/objektdex-feste-termine.test.mjs
 import { readFileSync } from 'node:fs';
@@ -129,8 +130,8 @@ console.log('[3] Formular');
   t('derselbe Plan noch einmal: verschobener Rausstelltag bleibt', F.terminSpalten(verschoben, ['2027-01-07', '2027-01-21'], 'vortag', heute, false, { von: '2027-01-01', bis: '2027-12-31' }), { due_dates: ['2027-01-05', '2027-01-20'], due_until: ['2027-01-07', '2027-01-21'] });
   t('„Wann rausstellen?“ umgestellt: alles Offene neu, auch das Verschobene', [F.wannUmstellen(verschoben, 'tag', heute), F.wannUmstellen(verschoben, 'arbeitstag', heute).dueDates], [{ dueDates: ['2027-01-07'], dueUntil: ['2027-01-07'] }, ['2027-01-06']]);
   t('umgestellt: Vergangenes und heute Erledigtes bleibt', [F.wannUmstellen(alt, 'tag', heute), F.wannUmstellen(F.listeVon({ due_dates: [heute], due_until: ['2026-12-24'] }), 'tag', heute, true)], [{ dueDates: ['2026-12-08', '2026-12-22', '2027-01-11'], dueUntil: ['2026-12-09', '2026-12-23', '2027-01-11'] }, { dueDates: [heute], dueUntil: ['2026-12-24'] }]);
-  t('Regel erkannt: letzter Arbeitstag davor', F.wannVon(alt, heute), 'arbeitstag');
-  t('ohne Termine keine Regel', F.wannVon(F.listeVon(null), heute), null);
+  t('Regel erkannt: letzter Arbeitstag davor', K.rausstellenVon(alt, heute), 'arbeitstag');
+  t('ohne Termine: am Tag davor', K.rausstellenVon(F.listeVon(null), heute), 'vortag');
   t('unverändert gespeichert bleibt alles gleich', F.terminSpalten(alt, K.abfuhrTage(alt), 'arbeitstag', heute), { due_dates: alt.dueDates, due_until: alt.dueUntil });
   t('Abfuhr von heute wird nicht noch einmal fällig', F.terminSpalten(alt, [...K.abfuhrTage(alt), '2027-01-25'], 'arbeitstag', heute), { due_dates: ['2026-12-08', '2026-12-22', '2027-01-08', '2027-01-22'], due_until: ['2026-12-09', '2026-12-23', '2027-01-11', '2027-01-25'] });
   t('Montag: am Tag davor ist Sonntag, am Arbeitstag davor Freitag', ['tag', 'vortag', 'arbeitstag'].map((w) => F.terminSpalten(F.listeVon(null), ['2027-01-11'], w, heute).due_dates[0]), ['2027-01-11', '2027-01-10', '2027-01-08']);
@@ -413,11 +414,65 @@ console.log('[7] ein Plan für mehrere Objekte');
   t('Suche: Wörter in Name, Adresse, Auftraggeber', [O.trifft({ name: 'WEG Süd', address: 'Weg 1, 82418 Murnau', customer_name: 'Müller' }, 'murnau muller'), O.trifft({ name: 'WEG Süd', address: '', customer_name: null }, 'nord'), O.trifft({ name: 'A', address: '', customer_name: null }, ' ')], [true, false, true]);
 }
 
-console.log('[8] Texte');
+console.log('[8] Wann rausstellen? Vorauswahl und Warnung');
+{
+  const heute = '2026-12-23';
+  const alle = (ab, n, w = 28) => Array.from({ length: n }, (_, i) => T.addDays(ab, w * i));
+  const z = (name, art, tage) => ({ schluessel: name, art, name, tage, von: tage[0], bis: tage.at(-1), an: true });
+  // Plan wie in Bad Bayersoien: Restmüll immer am Dienstag, Papier 13-mal am Montag
+  const datei = [z('Restmüll', 'rest', alle('2027-01-05', 26, 14)), z('Papier', 'papier', alle('2027-01-11', 13))];
+  const gespeichert = (wann, pid = 'p', zeilen = datei, extra = {}) =>
+    P.abfuhrAuftraege({ zeilen, wann, services: [], propertyId: pid, heute, neueId: (k) => `${pid}-${k}`, antworten: {}, heuteGetan: new Set() }).map((a) => F.leistungLesen(zeile({ ...a.zeile, property_id: pid, ...extra })));
+  const vorauswahl = (services, pid, gemerkt = null, tag = heute) => K.rausstellenVon(P.tonnenTermine(services, pid), tag, P.tonnenTermine(services), gemerkt);
+
+  for (const w of K.RAUSSTELLEN) t(`zweites Einlesen: ${w} bleibt vorgewählt`, vorauswahl(gespeichert(w), 'p'), w);
+  t('neues Objekt: so wie im übrigen Betrieb', [vorauswahl(gespeichert('arbeitstag'), 'q'), vorauswahl(gespeichert('tag'), undefined)], ['arbeitstag', 'tag']);
+  const nurDienstag = [datei[0]];
+  t('Objekt ohne Montagsabfuhr: der übrige Betrieb entscheidet', vorauswahl([...gespeichert('arbeitstag', 'q', nurDienstag), ...gespeichert('arbeitstag')], 'q'), 'arbeitstag');
+  t('das eigene Objekt zählt mehr als der Betrieb', vorauswahl([...gespeichert('vortag', 'q'), ...gespeichert('arbeitstag'), ...gespeichert('arbeitstag', 'r')], 'q'), 'vortag');
+  t('nirgends eine Montagsabfuhr: zuletzt gewählt, sonst am Tag davor', ['arbeitstag', 'vortag', null].map((g) => vorauswahl(gespeichert('arbeitstag', 'q', nurDienstag), 'q', g)), ['arbeitstag', 'vortag', 'vortag']);
+  t('zuletzt gewählt zählt nicht gegen die Termine', [vorauswahl(gespeichert('arbeitstag'), 'p', 'tag'), vorauswahl(gespeichert('tag', 'q', nurDienstag), 'q', 'vortag'), vorauswahl(gespeichert('vortag', 'q', nurDienstag), 'q', 'tag')], ['arbeitstag', 'tag', 'vortag']);
+  t('noch gar keine Tonne', [vorauswahl([], 'p'), vorauswahl([], undefined, 'arbeitstag')], ['vortag', 'arbeitstag']);
+  t('im Jänner danach: der abgelaufene Plan zeigt es noch', vorauswahl(gespeichert('arbeitstag'), 'p', null, '2028-01-10'), 'arbeitstag');
+  t('Beendetes und Leistungen ohne Tonne zählen nicht', [vorauswahl(gespeichert('arbeitstag').map((s) => ({ ...s, active: false })), 'p'), vorauswahl(gespeichert('tag', 'p', datei.map((x) => ({ ...x, name: `Reinigung ${x.name === 'Papier' ? 1 : 2}` })), { template_key: null }), 'p')], ['vortag', 'vortag']);
+  t('ohne Browserspeicher kein Absturz', [F.gemerktesRausstellen(), F.rausstellenMerken('tag')], [null, undefined]);
+  {
+    const m = new Map();
+    globalThis.localStorage = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+    F.rausstellenMerken('arbeitstag');
+    const gelesen = F.gemerktesRausstellen();
+    m.set([...m.keys()][0], 'unsinn');
+    t('gemerkt und gelesen, Unbekanntes zählt nicht', [gelesen, F.gemerktesRausstellen()], ['arbeitstag', null]);
+    delete globalThis.localStorage;
+  }
+
+  const warnung = (services, wann, o = {}) => P.andereTage({ objektIds: ['p'], services, zeilen: datei, wann, heute, heuteGetan: new Set(), antworten: {}, gemerkt: null, ...o });
+  t('dieselbe Einstellung: keine Warnung', K.RAUSSTELLEN.map((w) => warnung(gespeichert(w), w)), [[], [], []]);
+  t('Arbeitstag → Tag davor: alle 13 Papier-Termine rücken von Freitag auf Sonntag', warnung(gespeichert('arbeitstag'), 'vortag'), [{ name: 'Papier', n: 13, abfuhr: '2027-01-11', bisher: '2027-01-08', jetzt: '2027-01-10', regel: 'arbeitstag' }]);
+  t('zwei Objekte: eine Zeile je Tonne', warnung([...gespeichert('arbeitstag'), ...gespeichert('arbeitstag', 'q')], 'vortag', { objektIds: ['p', 'q'] }).map((x) => [x.name, x.n]), [['Papier', 26]]);
+  t('auf „am Abfuhrtag“: jede Tonne', warnung(gespeichert('arbeitstag'), 'tag').map((x) => [x.name, x.n]), [['Restmüll', 26], ['Papier', 13]]);
+  t('neue Tonne und nicht angekreuzte: keine Warnung', [warnung([], 'vortag'), warnung(gespeichert('arbeitstag'), 'vortag', { zeilen: datei.map((x) => ({ ...x, an: false })) })], [[], []]);
+  t('ein von Hand verschobener Tag bleibt: keine Warnung', (() => {
+    const s = gespeichert('arbeitstag');
+    const l = K.rausVerschieben(F.listeVon(s[1]), '2027-01-08', -1, heute);
+    return warnung([s[0], { ...s[1], ...F.alsSpalten(l) }], 'arbeitstag');
+  })(), []);
+  t('Warnung = was gespeichert wird', (() => {
+    const s = gespeichert('arbeitstag');
+    const [, papier] = P.abfuhrAuftraege({ zeilen: datei, wann: 'vortag', services: s, propertyId: 'p', heute, neueId: (k) => k, antworten: {}, heuteGetan: new Set() });
+    return papier.eingabe.due_dates[0];
+  })(), '2027-01-10');
+
+  // keine Tonne: „rausstellen“ und „Abfuhr“ passen nicht
+  t('Tonne erkannt an Vorlage oder Name', [['bins', 'x'], [null, 'Restmüll'], [null, 'Treppenhausreinigung'], ['stairs', 'Treppenhaus']].map(([template_key, name]) => F.istTonne({ template_key, name })), [true, true, false, false]);
+  t('Zusatz zum Termin', [T.terminZusatz('2027-01-11', '2027-01-08', true), T.terminZusatz('2027-01-11', '2027-01-11', true), T.terminZusatz('2027-01-11', '2027-01-08', false), T.terminZusatz('2027-01-11', '2027-01-11', false)], ['rausstellen, Abfuhr Mo 11.01.', 'Abfuhr heute', 'zu tun, Termin Mo 11.01.', 'Termin heute']);
+}
+
+console.log('[9] Texte');
 {
   const DE = Object.assign({}, ...['od', 'od-pages'].map((d) => Object.fromEntries([...readFileSync(path.join(S, 'i18n/de', `${d}.ts`), 'utf8').matchAll(/^  '([^']+)':/gm)].map((m) => [m[1], 1]))));
-  const SCHLUESSEL = Object.keys(DE).filter((k) => /^od\.pages\.(TerminKalender|AbfuhrEinlesen)\.|^od\.turnus\.(festeTermine|nochTermine|keineTermineMehr|abfuhrHeute|rausAbfuhr)$/.test(k));
-  t('Texte gefunden', SCHLUESSEL.length, 79);
+  const SCHLUESSEL = Object.keys(DE).filter((k) => /^od\.pages\.(TerminKalender|AbfuhrEinlesen)\.|^od\.turnus\.(festeTermine|nochTermine|keineTermineMehr|abfuhrHeute|rausAbfuhr|zuTunTermin|terminHeute)$/.test(k));
+  t('Texte gefunden', SCHLUESSEL.length, 85);
   t('de: Rhythmus', T.cadenceText(H.alsTurnus(F.leistungLesen(zeile({ due_dates: [], due_until: [] })))), 'Feste Termine');
   for (const s of I.SPRACHEN.filter((x) => x !== 'de')) {
     const tab = Object.assign({}, ...['od', 'od-pages'].map((d) => JSON.parse(readFileSync(path.join(S, 'i18n', s, `${d}.json`), 'utf8'))));

@@ -388,5 +388,9 @@
  "od.pages.TerminKalender.dazugekommen": "Tilføjet: {{n}}, sidste {{tag}}",
  "od.pages.TerminKalender.rueckgaengig": "Fortryd",
  "od.pages.AbfuhrEinlesen.nurNachricht": "Filen indeholder ingen datoer, kun en besked fra affaldsselskabet:",
- "od.pages.TerminKalender.fruehRaus": "Tjek først, om beholderne må stå ude så tidligt i din kommune."
+ "od.pages.TerminKalender.fruehRaus": "Tjek først, om beholderne må stå ude så tidligt i din kommune.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Bemærk: »{{name}}« sættes så ud på andre dage end før. Ændrede datoer: {{n}}. For eksempel afhentning {{abfuhr}}: hidtil {{bisher}}, nu {{jetzt}}. Skal det være som før, så vælg »{{regel}}« ovenfor.",
+ "od.pages.TerminKalender.zuTunUndTermin": "Skal gøres: {{raus}}. Dato: {{abfuhr}}.",
+ "od.pages.TerminKalender.tagFrueher": "Én dag tidligere",
+ "od.pages.TerminKalender.tagSpaeter": "Én dag senere"
 }

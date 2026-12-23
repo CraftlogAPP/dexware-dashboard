@@ -333,7 +333,7 @@
  "od.pages.TerminKalender.amTagSelbst": "Tego samego dnia",
  "od.pages.TerminKalender.amAbfuhrtag": "W dniu wywozu",
  "od.pages.TerminKalender.amVortag": "Dzień wcześniej",
- "od.pages.TerminKalender.amArbeitstag": "W ostatni dzień roboczy przed wywozem",
+ "od.pages.TerminKalender.amArbeitstag": "W ostatni dzień roboczy przed tym terminem",
  "od.pages.TerminKalender.tageAuswaehlen": "Wybierz dni, na przykład według harmonogramu wywozu. Minionych dni nie można zmienić.",
  "od.pages.TerminKalender.weiterAusfuellen": "Uzupełnij dalej od {{tag}} do {{bis}}:",
  "od.pages.TerminKalender.alle3Wochen": "Co 3 tygodnie",
@@ -361,7 +361,7 @@
  "od.pages.AbfuhrEinlesen.letzte": "ostatni wywóz {{tag}}",
  "od.pages.AbfuhrEinlesen.laeuftSchon": "Otrzymają nowe terminy: {{namen}}",
  "od.pages.AbfuhrEinlesen.wannRausstellen": "Kiedy wystawić?",
- "od.pages.AbfuhrEinlesen.alteFrage": "„{{name}}” ({{turnus}}) już tu jest. Czy zakończyć od dziś?",
+ "od.pages.AbfuhrEinlesen.alteFrage": "„{{name}}” ({{turnus}}) już tu jest. Czy zakończyć ją od dziś?",
  "od.pages.AbfuhrEinlesen.alteJa": "Tak, zakończ",
  "od.pages.AbfuhrEinlesen.alteNein": "Nie, zachowaj obie",
  "od.pages.AbfuhrEinlesen.alteAntwortFehlt": "Najpierw odpowiedz, czy zakończyć „{{name}}”.",
@@ -385,7 +385,7 @@
  "od.pages.AbfuhrEinlesen.objekteAlle": "Zaznacz wszystkie",
  "od.pages.AbfuhrEinlesen.objekteKeine": "Odznacz wszystkie",
  "od.pages.AbfuhrEinlesen.objekteFehlt": "Wybierz co najmniej jeden obiekt.",
- "od.pages.AbfuhrEinlesen.alteFrageMehrere": "„{{name}}” ({{turnus}}) już istnieje, liczba obiektów: {{n}}. Czy zakończyć tam od dziś?",
+ "od.pages.AbfuhrEinlesen.alteFrageMehrere": "„{{name}}” ({{turnus}}) już istnieje, liczba obiektów: {{n}}. Czy zakończyć ją tam od dziś?",
  "od.pages.AbfuhrEinlesen.fertigTitel": "Harmonogram wywozu wczytany",
  "od.pages.AbfuhrEinlesen.wasRausstellen": "Co wystawiasz?",
  "od.pages.AbfuhrEinlesen.eigenerName": "Własna nazwa",
@@ -402,5 +402,9 @@
  "od.pages.TerminKalender.dazugekommen": "Dodano: {{n}}, ostatni {{tag}}",
  "od.pages.TerminKalender.rueckgaengig": "Cofnij",
  "od.pages.AbfuhrEinlesen.nurNachricht": "W tym pliku nie ma terminów, jest tylko wiadomość od firmy odbierającej odpady:",
- "od.pages.TerminKalender.fruehRaus": "Sprawdź najpierw, czy w twojej gminie można wystawić pojemniki tak wcześnie."
+ "od.pages.TerminKalender.fruehRaus": "Sprawdź najpierw, czy w twojej gminie można wystawić pojemniki tak wcześnie.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Uwaga: „{{name}}” będzie wtedy wystawiane w inne dni niż dotąd. Zmienione terminy: {{n}}. Na przykład wywóz {{abfuhr}}: dotąd {{bisher}}, teraz {{jetzt}}. Jeśli ma zostać tak, jak było, wybierz powyżej „{{regel}}”.",
+ "od.pages.TerminKalender.zuTunUndTermin": "Do zrobienia: {{raus}}. Termin: {{abfuhr}}.",
+ "od.pages.TerminKalender.tagFrueher": "Dzień wcześniej",
+ "od.pages.TerminKalender.tagSpaeter": "Dzień później"
 }

@@ -319,7 +319,7 @@
  "od.pages.TerminKalender.amTagSelbst": "Aznap",
  "od.pages.TerminKalender.amAbfuhrtag": "Az elszállítás napján",
  "od.pages.TerminKalender.amVortag": "Előző nap",
- "od.pages.TerminKalender.amArbeitstag": "Az elszállítás előtti utolsó munkanapon",
+ "od.pages.TerminKalender.amArbeitstag": "Az azt megelőző utolsó munkanapon",
  "od.pages.TerminKalender.tageAuswaehlen": "Válaszd ki a napokat, például a hulladéknaptár alapján. A múltbeli napok nem módosíthatók.",
  "od.pages.TerminKalender.weiterAusfuellen": "Kitöltés tovább {{tag}} és {{bis}} között:",
  "od.pages.TerminKalender.alle3Wochen": "3 hetente",
@@ -388,5 +388,9 @@
  "od.pages.TerminKalender.dazugekommen": "Hozzáadva: {{n}}, az utolsó: {{tag}}",
  "od.pages.TerminKalender.rueckgaengig": "Visszavonás",
  "od.pages.AbfuhrEinlesen.nurNachricht": "Ebben a fájlban nincsenek időpontok, csak a hulladékszállító üzenete:",
- "od.pages.TerminKalender.fruehRaus": "Előbb nézz utána, hogy nálatok ki lehet-e tenni a kukákat ilyen korán."
+ "od.pages.TerminKalender.fruehRaus": "Előbb nézz utána, hogy nálatok ki lehet-e tenni a kukákat ilyen korán.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Figyelem: „{{name}}” ezután más napokon kerül ki, mint eddig. Módosult időpontok: {{n}}. Például elszállítás: {{abfuhr}}, eddig: {{bisher}}, most: {{jetzt}}. Ha maradjon úgy, ahogy volt, fent ezt válaszd: „{{regel}}”.",
+ "od.pages.TerminKalender.zuTunUndTermin": "Teendő: {{raus}}. Időpont: {{abfuhr}}.",
+ "od.pages.TerminKalender.tagFrueher": "Egy nappal korábban",
+ "od.pages.TerminKalender.tagSpaeter": "Egy nappal később"
 }

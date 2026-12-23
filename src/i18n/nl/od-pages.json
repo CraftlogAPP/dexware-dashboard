@@ -388,5 +388,9 @@
  "od.pages.TerminKalender.dazugekommen": "Toegevoegd: {{n}}, laatste op {{tag}}",
  "od.pages.TerminKalender.rueckgaengig": "Ongedaan maken",
  "od.pages.AbfuhrEinlesen.nurNachricht": "In dit bestand staan geen data, alleen een bericht van de afvalinzamelaar:",
- "od.pages.TerminKalender.fruehRaus": "Controleer eerst of de containers in jouw gemeente al zo vroeg buiten mogen staan."
+ "od.pages.TerminKalender.fruehRaus": "Controleer eerst of de containers in jouw gemeente al zo vroeg buiten mogen staan.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Let op: ‘{{name}}’ gaat dan op andere dagen naar buiten dan tot nu toe. Gewijzigde data: {{n}}. Bijvoorbeeld ophaaldag {{abfuhr}}: tot nu toe {{bisher}}, nu {{jetzt}}. Moet het blijven zoals het was, kies dan hierboven ‘{{regel}}’.",
+ "od.pages.TerminKalender.zuTunUndTermin": "Te doen: {{raus}}. Datum: {{abfuhr}}.",
+ "od.pages.TerminKalender.tagFrueher": "Een dag eerder",
+ "od.pages.TerminKalender.tagSpaeter": "Een dag later"
 }

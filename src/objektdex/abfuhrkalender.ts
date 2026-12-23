@@ -573,11 +573,27 @@ export function ausAbfuhrTagen(abfuhr: Day[], regel: Rausstellen, heute: Day): T
   );
 }
 
-/** Welche der drei Möglichkeiten gilt für die kommenden Termine? (die, die am häufigsten passt) */
-export function rausstellenVon(l: Liste, heute: Day): Rausstellen {
-  return RAUSSTELLEN.reduce((a, b) => (passt(l, b, heute) > passt(l, a, heute) ? b : a), 'tag' as Rausstellen);
+/**
+ * Welche der drei Möglichkeiten gilt für die kommenden Termine? Die, die am häufigsten passt. Ohne eine Abfuhr am Sonntag oder
+ * Montag sind „Tag davor“ und „letzter Arbeitstag davor“ derselbe Tag: Dann entscheiden der Reihe nach `weitere` und `gemerkt`,
+ * dann die vergangenen Termine (im Jänner ist der alte Plan schon abgelaufen), zuletzt gilt der Tag davor. Entschieden wird immer
+ * nur unter denen, die vorher gleich gut passten.
+ * @param l        die Leistung, um die es geht (oder mehrere, zusammen gezählt)
+ * @param weitere  alle laufenden Tonnen des Betriebs
+ * @param gemerkt  zuletzt gewählte Einstellung
+ */
+export function rausstellenVon(l: Liste | Liste[], heute: Day, weitere: Liste[] = [], gemerkt: Rausstellen | null = null): Rausstellen {
+  const eigen = Array.isArray(l) ? l : [l];
+  const beste = (von: Rausstellen[], listen: Liste[], vorbei: boolean): Rausstellen[] => {
+    const treffer = von.map((r) => listen.reduce((n, x) => n + passt(x, r, heute, vorbei), 0));
+    return von.filter((_, i) => treffer[i] === Math.max(...treffer));
+  };
+  let offen = beste(beste([...RAUSSTELLEN], eigen, false), weitere, false);
+  if (gemerkt && offen.includes(gemerkt)) return gemerkt;
+  offen = beste(beste(offen, eigen, true), weitere, true);
+  return offen.includes('vortag') ? 'vortag' : offen[0];
 }
-const passt = (l: Liste, r: Rausstellen, heute: Day): number => paare(l).filter(([d, u]) => d > heute && rausstellTag(u, r) === d).length;
+const passt = (l: Liste, r: Rausstellen, heute: Day, vorbei = false): number => paare(l).filter(([d, u]) => d > heute !== vorbei && rausstellTag(u, r) === d).length;
 
 /** Termine, die nicht mehr geändert werden: Rausstelltag vorbei (oder heute, wenn heute schon erledigt) */
 const fest = (alt: Liste | null, ab: Day): Paar[] => paare(alt).filter(([d]) => d < ab);

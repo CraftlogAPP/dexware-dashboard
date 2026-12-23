@@ -319,7 +319,7 @@
  "od.pages.TerminKalender.amTagSelbst": "Samana päivänä",
  "od.pages.TerminKalender.amAbfuhrtag": "Tyhjennyspäivänä",
  "od.pages.TerminKalender.amVortag": "Edellisenä päivänä",
- "od.pages.TerminKalender.amArbeitstag": "Viimeisenä työpäivänä ennen tyhjennystä",
+ "od.pages.TerminKalender.amArbeitstag": "Viimeisenä työpäivänä sitä ennen",
  "od.pages.TerminKalender.tageAuswaehlen": "Valitse päivät esimerkiksi tyhjennyskalenterin mukaan. Menneitä päiviä ei voi muuttaa.",
  "od.pages.TerminKalender.weiterAusfuellen": "Täydennä {{tag}}–{{bis}}:",
  "od.pages.TerminKalender.alle3Wochen": "Joka 3. viikko",
@@ -388,5 +388,9 @@
  "od.pages.TerminKalender.dazugekommen": "Lisätty: {{n}}, viimeinen {{tag}}",
  "od.pages.TerminKalender.rueckgaengig": "Kumoa",
  "od.pages.AbfuhrEinlesen.nurNachricht": "Tiedostossa ei ole päiviä, vain jätehuoltoyhtiön viesti:",
- "od.pages.TerminKalender.fruehRaus": "Tarkista ensin, saako astiat viedä kunnassasi ulos näin aikaisin."
+ "od.pages.TerminKalender.fruehRaus": "Tarkista ensin, saako astiat viedä kunnassasi ulos näin aikaisin.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Huomaa: ”{{name}}” viedään silloin ulos eri päivinä kuin ennen. Muuttuneita päiviä: {{n}}. Esimerkiksi tyhjennys {{abfuhr}}: tähän asti {{bisher}}, nyt {{jetzt}}. Jos haluat pitää entisen, valitse yltä ”{{regel}}”.",
+ "od.pages.TerminKalender.zuTunUndTermin": "Tehtävä: {{raus}}. Päivämäärä: {{abfuhr}}.",
+ "od.pages.TerminKalender.tagFrueher": "Päivää aiemmin",
+ "od.pages.TerminKalender.tagSpaeter": "Päivää myöhemmin"
 }

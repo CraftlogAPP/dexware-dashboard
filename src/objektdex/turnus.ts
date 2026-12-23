@@ -408,6 +408,13 @@ export function formatTagKurz(d: Day): string {
   return sprache() === 'de' ? formatDay(d).slice(0, 6) : tagFormat(true).format(dayToUTC(d));
 }
 
+/** Zusatz zu einem Termin mit Vorlauf: „rausstellen, Abfuhr Mo 11.01.“ oder „Abfuhr heute“ — ohne Tonne „zu tun, Termin …“ */
+export function terminZusatz(abfuhr: Day, heute: Day, tonne: boolean): string {
+  if (abfuhr <= heute) return tonne ? $t('od.turnus.abfuhrHeute') : $t('od.turnus.terminHeute');
+  const tag = `${WEEKDAY_SHORT[isoDow(abfuhr)]} ${formatTagKurz(abfuhr)}`;
+  return tonne ? $t('od.turnus.rausAbfuhr', { tag }) : $t('od.turnus.zuTunTermin', { tag });
+}
+
 /** Eingabemuster fürs Datumsfeld: „TT.MM.JJJJ“; andere Sprachen nach Land, z. B. „DD/MM/YYYY“, „MM/DD/YYYY“. */
 export function datumsMuster(): string {
   if (sprache() === 'de') return 'TT.MM.JJJJ';

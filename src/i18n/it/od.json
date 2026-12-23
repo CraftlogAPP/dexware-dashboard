@@ -324,5 +324,7 @@
  "od.turnus.nochTermine": "ancora {{n}}, ultima il {{tag}}",
  "od.turnus.keineTermineMehr": "nessuna data rimasta",
  "od.turnus.abfuhrHeute": "raccolta oggi",
- "od.turnus.rausAbfuhr": "da portare fuori, raccolta {{tag}}"
+ "od.turnus.rausAbfuhr": "da portare fuori, raccolta {{tag}}",
+ "od.turnus.zuTunTermin": "da fare, scadenza {{tag}}",
+ "od.turnus.terminHeute": "scadenza oggi"
 }

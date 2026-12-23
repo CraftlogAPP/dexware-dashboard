@@ -409,4 +409,8 @@ registrieren({
   'od.pages.TerminKalender.rueckgaengig': 'Rückgängig',
   'od.pages.AbfuhrEinlesen.nurNachricht': 'In dieser Datei stehen keine Termine, nur eine Nachricht des Entsorgers:',
   'od.pages.TerminKalender.fruehRaus': 'Prüf vorher, ob die Tonnen bei dir so früh draußen stehen dürfen.',
+  'od.pages.AbfuhrEinlesen.andereTage': 'Achtung: „{{name}}“ wird dann an anderen Tagen rausgestellt als bisher. Geänderte Termine: {{n}}. Zum Beispiel Abfuhr {{abfuhr}}: bisher {{bisher}}, jetzt {{jetzt}}. Soll es bleiben wie bisher, wähle oben „{{regel}}“.',
+  'od.pages.TerminKalender.zuTunUndTermin': 'Zu tun: {{raus}}. Termin: {{abfuhr}}.',
+  'od.pages.TerminKalender.tagFrueher': 'Einen Tag früher',
+  'od.pages.TerminKalender.tagSpaeter': 'Einen Tag später',
 });

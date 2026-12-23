@@ -324,5 +324,7 @@
  "od.turnus.nochTermine": "{{n}} tilbage, sidste {{tag}}",
  "od.turnus.keineTermineMehr": "ingen datoer tilbage",
  "od.turnus.abfuhrHeute": "afhentning i dag",
- "od.turnus.rausAbfuhr": "sættes ud, afhentning {{tag}}"
+ "od.turnus.rausAbfuhr": "sættes ud, afhentning {{tag}}",
+ "od.turnus.zuTunTermin": "skal gøres, dato {{tag}}",
+ "od.turnus.terminHeute": "datoen er i dag"
 }

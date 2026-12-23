@@ -1,7 +1,7 @@
 // ObjektDex — feste Termine (Abfuhrkalender): Zeile der Datenbank ↔ Leistung, Kalendertag (Abfuhr) ↔ Arbeitstag.
 // In der Datenbank bleibt die Leistung cadence = 'on_demand'; die Tage stehen in service.due_dates (rausstellen) und
 // gleich lang in service.due_until (Abfuhrtag dazu, NACHTRAG-FESTE-TERMINE-2026-12-23). So zeigen ältere App-Versionen „Nach Bedarf“ und verlieren nichts.
-import { abfuhrTage, neueTermine, rausstellenVon, tagUmschalten, type Rausstellen, type TerminListe } from './abfuhrkalender.ts';
+import { abfuhrTage, neueTermine, RAUSSTELLEN, tagUmschalten, tonnenart, type Rausstellen, type TerminListe } from './abfuhrkalender.ts';
 import { abfuhrTagZu, isDue, type Cadence, type Day, type TurnusSpec } from './turnus.ts';
 
 /** Rhythmus, wie ihn die Datenbank kennt (ohne „dates“) */
@@ -43,8 +43,26 @@ export function turnusSpalten(s: ZeileMitTurnus & { month_day: number | null; mo
 
 export const listeVon = (s: { due_dates?: Day[] | null; due_until?: Day[] | null } | null | undefined): TerminListe => ({ dueDates: s?.due_dates ?? [], dueUntil: s?.due_until ?? s?.due_dates ?? [] });
 
-/** Wie bisher rausgestellt wird; null = noch gar keine Termine. */
-export const wannVon = (liste: TerminListe, heute: Day): Rausstellen | null => (liste.dueDates.length ? rausstellenVon(liste, heute) : null);
+/** Geht es um eine Tonne? Alles andere mit festen Terminen (Treppenhausreinigung) wird nicht „rausgestellt“. */
+export const istTonne = (s: Pick<OdService, 'template_key' | 'name'>): boolean => s.template_key === 'bins' || tonnenart(s.name) !== 'sonst';
+
+const MERKER = 'od.rausstellen';
+/** Zuletzt in diesem Browser gespeicherte Einstellung „Wann rausstellen?“ — zählt nur, wenn die Termine selbst nichts verraten */
+export function gemerktesRausstellen(): Rausstellen | null {
+  try {
+    const w = localStorage.getItem(MERKER);
+    return RAUSSTELLEN.find((r) => r === w) ?? null;
+  } catch {
+    return null;
+  }
+}
+export function rausstellenMerken(wann: Rausstellen): void {
+  try {
+    localStorage.setItem(MERKER, wann);
+  } catch {
+    // ohne Browserspeicher bleibt es bei der üblichen Vorauswahl
+  }
+}
 
 /**
  * Abfuhrtage, die feststehen, weil ihr Arbeitstag vorbei ist (Server: service_biu) — auch die Abfuhr von heute, wenn gestern

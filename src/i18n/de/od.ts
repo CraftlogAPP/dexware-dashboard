@@ -344,4 +344,6 @@ registrieren({
   'od.turnus.keineTermineMehr': 'keine Termine mehr',
   'od.turnus.abfuhrHeute': 'Abfuhr heute',
   'od.turnus.rausAbfuhr': 'rausstellen, Abfuhr {{tag}}',
+  'od.turnus.zuTunTermin': 'zu tun, Termin {{tag}}',
+  'od.turnus.terminHeute': 'Termin heute',
 });

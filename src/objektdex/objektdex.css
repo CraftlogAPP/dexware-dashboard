@@ -364,6 +364,11 @@ tr.od-ended td {
   color: var(--muted);
 }
 
+.od-andere-tage {
+  margin: 8px 0;
+  font-size: 14px;
+}
+
 /* kommende Termine, einzeln verschiebbar */
 .od-termine {
   max-height: 220px;

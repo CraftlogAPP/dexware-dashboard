@@ -324,5 +324,7 @@
  "od.turnus.nochTermine": "{{n}} kvar, sista {{tag}}",
  "od.turnus.keineTermineMehr": "inga datum kvar",
  "od.turnus.abfuhrHeute": "hämtning i dag",
- "od.turnus.rausAbfuhr": "ställ ut, hämtning {{tag}}"
+ "od.turnus.rausAbfuhr": "ställ ut, hämtning {{tag}}",
+ "od.turnus.zuTunTermin": "att göra, datum {{tag}}",
+ "od.turnus.terminHeute": "datumet är i dag"
 }

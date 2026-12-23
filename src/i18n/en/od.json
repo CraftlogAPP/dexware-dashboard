@@ -324,5 +324,7 @@
  "od.turnus.nochTermine": "{{n}} left, last on {{tag}}",
  "od.turnus.keineTermineMehr": "no dates left",
  "od.turnus.abfuhrHeute": "collection today",
- "od.turnus.rausAbfuhr": "put out, collection {{tag}}"
+ "od.turnus.rausAbfuhr": "put out, collection {{tag}}",
+ "od.turnus.zuTunTermin": "to do, date {{tag}}",
+ "od.turnus.terminHeute": "date is today"
 }

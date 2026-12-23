@@ -334,5 +334,7 @@
  "od.turnus.nochTermine": "pozostało {{n}}, ostatni {{tag}}",
  "od.turnus.keineTermineMehr": "brak kolejnych terminów",
  "od.turnus.abfuhrHeute": "wywóz dziś",
- "od.turnus.rausAbfuhr": "wystawić, wywóz {{tag}}"
+ "od.turnus.rausAbfuhr": "wystawić, wywóz {{tag}}",
+ "od.turnus.zuTunTermin": "do zrobienia, termin {{tag}}",
+ "od.turnus.terminHeute": "termin dziś"
 }

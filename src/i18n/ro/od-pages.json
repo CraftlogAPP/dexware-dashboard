@@ -395,5 +395,9 @@
  "od.pages.TerminKalender.dazugekommen": "Adăugate: {{n}}, ultima pe {{tag}}",
  "od.pages.TerminKalender.rueckgaengig": "Anulați",
  "od.pages.AbfuhrEinlesen.nurNachricht": "Acest fișier nu conține date, ci doar un mesaj de la firma de salubritate:",
- "od.pages.TerminKalender.fruehRaus": "Verificați mai întâi dacă în localitatea dumneavoastră pubelele pot fi scoase atât de devreme."
+ "od.pages.TerminKalender.fruehRaus": "Verificați mai întâi dacă în localitatea dumneavoastră pubelele pot fi scoase atât de devreme.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Atenție: „{{name}}” va fi de scos în alte zile decât până acum. Date modificate: {{n}}. De exemplu, colectare {{abfuhr}}: până acum {{bisher}}, acum {{jetzt}}. Ca să rămână ca înainte, alegeți mai sus „{{regel}}”.",
+ "od.pages.TerminKalender.zuTunUndTermin": "De făcut: {{raus}}. Termen: {{abfuhr}}.",
+ "od.pages.TerminKalender.tagFrueher": "Cu o zi mai devreme",
+ "od.pages.TerminKalender.tagSpaeter": "Cu o zi mai târziu"
 }

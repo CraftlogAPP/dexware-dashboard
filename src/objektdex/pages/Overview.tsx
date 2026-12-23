@@ -7,7 +7,7 @@ import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { useOd } from '../context';
 import { fmtDayLong, fmtTimeB } from '../parts';
 import { aeltesterTermin, heuteObjekt, type HeuteAufgabe } from '../heute';
-import { addDays, dayOf, formatTagKurz, isoDow, todayBerlin, WEEKDAY_SHORT, type Day, type DayStatus } from '../turnus';
+import { addDays, dayOf, formatTagKurz, terminZusatz, todayBerlin, type Day, type DayStatus } from '../turnus';
 import type { OdOperation, OdProperty, OdService, OdTodayRow } from '../types';
 import { $t, $tj } from '../../i18n/index.ts';
 import { dexwareAngeboteSichtbar } from '../betrieb.ts';
@@ -205,7 +205,7 @@ function TagZeile({ r, adresse, aufgaben, heute }: { r: OdTodayRow; adresse?: st
                   ? $t('od.pages.Overview.ueberfaelligSeit', { tag: formatTagKurz(a.seit ?? '') })
                   : a.art === 'open'
                     ? a.abfuhr
-                      ? a.abfuhr > heute ? $t('od.turnus.rausAbfuhr', { tag: `${WEEKDAY_SHORT[isoDow(a.abfuhr)]} ${formatTagKurz(a.abfuhr)}` }) : $t('od.turnus.abfuhrHeute')
+                      ? terminZusatz(a.abfuhr, heute, !a.keineTonne)
                       : $t('od.pages.Overview.heuteFaellig')
                     : a.einsatz
                       ? [fmtTimeB(a.einsatz.started_at), a.einsatz.performer_name].filter(Boolean).join(' · ')
