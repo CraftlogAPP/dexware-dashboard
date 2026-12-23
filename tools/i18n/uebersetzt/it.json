@@ -316,8 +316,8 @@
   "t": "Hai acquistato questo abbonamento "
  },
  "rahmen.components.AboPage.duHastEinenDankeschoen": {
-  "de": " Du hast einen Dankeschön-Code aus WinterDex (WD-…)? ",
-  "t": " Hai un codice omaggio di WinterDex (WD-…)? "
+  "de": " Du hast einen Code aus WinterDex (WD-…)? ",
+  "t": " Hai un codice di WinterDex (WD-…)? "
  },
  "rahmen.components.AboPage.einHierImBrowser": {
   "de": "Ein hier im Browser gekauftes Abo verwaltest und kündigst du später auf dieser Seite, ein Abo aus der{{w}}",

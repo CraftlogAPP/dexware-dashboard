@@ -316,8 +316,8 @@
   "t": "Този абонамент сте купили "
  },
  "rahmen.components.AboPage.duHastEinenDankeschoen": {
-  "de": " Du hast einen Dankeschön-Code aus WinterDex (WD-…)? ",
-  "t": " Имате код за подарък от WinterDex (WD-…)? "
+  "de": " Du hast einen Code aus WinterDex (WD-…)? ",
+  "t": " Имате код от WinterDex (WD-…)? "
  },
  "rahmen.components.AboPage.einHierImBrowser": {
   "de": "Ein hier im Browser gekauftes Abo verwaltest und kündigst du später auf dieser Seite, ein Abo aus der{{w}}",

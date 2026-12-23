@@ -107,7 +107,7 @@
  "rahmen.components.AboPage.googlePlay": "Google Play",
  "rahmen.components.AboPage.playStoreProfilbildZahlungen": "Play Kauppa → profiilikuva → Maksut ja tilaukset → Tilaukset",
  "rahmen.components.AboPage.nachEinerKuendigungBleibt3": "Irtisanomisen jälkeen taso on voimassa maksetun jakson loppuun ja päättyy sitten automaattisesti.",
- "rahmen.components.AboPage.duHastEinenDankeschoen": " Onko sinulla WinterDexin kiitoslahjakoodi (WD-…)? ",
+ "rahmen.components.AboPage.duHastEinenDankeschoen": " Onko sinulla WinterDexin koodi (WD-…)? ",
  "rahmen.components.AboPage.codeEinloesen": "Lunasta koodi",
  "rahmen.components.AboPage.einHierImBrowser": "Täällä selaimessa ostettua tilausta hallitset ja irtisanot myöhemmin tällä sivulla, sovelluksesta{{w}}",
  "rahmen.components.AboPage.inDeinem": " ostettua tilausta{{w}}",

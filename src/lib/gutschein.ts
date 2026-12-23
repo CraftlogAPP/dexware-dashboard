@@ -41,7 +41,8 @@ export type GutscheinFehlerCode =
 /** Fehler des Servers mit Code und den Zusatzfeldern (app, pro_bis, grund, probe_bis). */
 export class GutscheinFehler extends Error {
   code: GutscheinFehlerCode;
-  extra: { app?: GutscheinApp | null; pro_bis?: string | null; grund?: string; probe_bis?: string };
+  /** weihnachten: der Server meldet es bei Codes vom Weihnachtsgeschenk 2026 (andere Frist als das Dankeschön) */
+  extra: { app?: GutscheinApp | null; pro_bis?: string | null; grund?: string; probe_bis?: string; weihnachten?: boolean };
   constructor(code: GutscheinFehlerCode, extra: GutscheinFehler['extra'] = {}) {
     super(code);
     this.code = code;
@@ -108,6 +109,10 @@ export function formatiereEingabe(eingabe: string): string {
   const roh = (s.startsWith('WD') ? s.slice(2) : s).slice(0, 8);
   return `WD-${roh.slice(0, 4)}${roh.length > 4 ? '-' + roh.slice(4) : ''}`;
 }
+
+/** Weihnachtsgeschenk 2026: Codes lassen sich bis 31.12.2026, 23:59 Uhr (Wien) einlösen — danach verschwindet der Hinweis dazu. */
+export const WEIHNACHTEN_ENDE = Date.parse('2027-01-01T00:00:00+01:00');
+export const weihnachtenLaeuft = (jetzt: number = Date.now()): boolean => jetzt < WEIHNACHTEN_ENDE;
 
 /** Datum in Wien (die Fristen enden um 23:59:59 Ortszeit — angezeigt wird dieser Tag). */
 export function datumWien(iso: string | null | undefined): string {
@@ -181,6 +186,7 @@ export async function gutscheinAufruf<T>(
       pro_bis: (j?.pro_bis as string | undefined) ?? null,
       grund: j?.grund as string | undefined,
       probe_bis: j?.probe_bis as string | undefined,
+      weihnachten: j?.weihnachten === true,
     });
   }
   return j as T;

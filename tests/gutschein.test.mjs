@@ -102,6 +102,12 @@ console.log('\n[2] Texte');
   check('fremder Fehler → allgemeiner Satz', /nicht geklappt/.test(G.fehlerText(new Error('x'))));
   const texte = lies('src/lib/gutschein.ts') + lies('src/winterdex/pages/Dankeschoen.tsx') + lies('src/components/CodeEinloesen.tsx');
   check('Wortwahl: kein „rechtssicher“/„lückenlos“', !/rechtssicher|lückenlos/i.test(texte));
+  // Weihnachtsgeschenk 2026: anderer Ort und andere Frist als beim Dankeschön
+  check('Weihnachtsaktion läuft bis 31.12.2026, 23:59 Uhr (Wien), dann nicht mehr', G.weihnachtenLaeuft(Date.parse('2026-12-31T23:59:59+01:00')) && !G.weihnachtenLaeuft(Date.parse('2027-01-01T00:00:00+01:00')));
+  const seite = lies('src/components/CodeEinloesen.tsx');
+  check('Code-Seite: Fundort und Frist beider Codes, Weihnachten nur solange die Aktion läuft', /weihnachtenLaeuft\(\) && \([\s\S]{0,260}Dein Weihnachtsgeschenk[\s\S]{0,120}bis 31\.12\.2026/.test(seite) && /Dankeschön-Code zum Jahresabo:[\s\S]{0,140}gilt ein Jahr/.test(seite));
+  check('abgelaufener Weihnachts-Code: nicht „Codes gelten ein Jahr“', /err\.code === 'abgelaufen' && err\.extra\.weihnachten/.test(seite) && /Die Weihnachtsaktion ist vorbei/.test(seite));
+  check('Abo-Seite: Hinweis passt für beide Codes', /Du hast einen Code aus WinterDex \(WD-…\)\?/.test(lies('src/i18n/de/rahmen.ts')));
   check('Datum in Wien: 23:59:59 Ortszeit bleibt derselbe Tag', G.datumWien('2027-11-25T22:59:59.000Z') === '25.11.2027' && G.datumWien('2027-03-31T21:59:59.000Z') === '31.03.2027' && G.datumWien(null) === '–');
 }
 
