@@ -19,6 +19,7 @@ import { InspectionBadge } from '../badges';
 import { HEBEDEX_EXPORT } from '../exportLists';
 import { checklistSummary, itemNameMap, siteNameMap } from '../labels';
 import type { Defect, LiftingItem, Inspection, Site } from '../types';
+import { mitPlan } from '../../pruefen/abstand';
 import { NichtsFaellig } from '../../pruefen/Leer';
 import { DringendeMaengel, Ergebnis, PruefKacheln } from '../../pruefen/DashListen';
 
@@ -35,18 +36,19 @@ interface OverviewData {
 export function Overview() {
   const { client } = useAppAuth();
   const { data: orgCtx } = useOrg();
+  const plan = mitPlan(HEBEDEX_VOR_ORT, orgCtx?.org);
 
   const state = useAsync<OverviewData>(async () => {
     const [sites, items, meta, recentInspections, openDefects] =
       await Promise.all([
         fetchSites(client),
         fetchItems(client),
-        fetchInspectionMeta(client),
+        fetchInspectionMeta(client, plan),
         fetchInspections(client, { limit: 10 }),
         fetchDefects(client, { status: 'open' }),
       ]);
     return { sites, items, meta, recentInspections, openDefects };
-  }, [client]);
+  }, [client, plan]);
 
   return (
     <>

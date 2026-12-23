@@ -19,6 +19,8 @@ import {
   wireLimitText,
   type RechnerTeil,
 } from './rechner.ts';
+import { landVon } from '../pruefen/abstand.ts';
+import { PLAN_TERMIN, planTag } from '../pruefen/due.ts';
 import {
   CHECK_HINTS,
   CRACK_INTERVAL_YEARS,
@@ -165,8 +167,8 @@ export function rechnerFuer(row: Record<string, unknown>): MeasureSpec | null {
 }
 
 /** Rissprüfung (nur Rundstahlketten): Zeile für die Liste — wie crackLabel in der App. */
-export function rissFrist(row: Record<string, unknown>, lastOf: (kind: string) => string | undefined): UnitExtraDue | null {
-  const info = crackDue(teil(row), lastOf('crack'));
+export function rissFrist(row: Record<string, unknown>, lastOf: (kind: string) => string | undefined, org?: Record<string, unknown>): UnitExtraDue | null {
+  const info = crackDue(teil(row), lastOf('crack'), landVon(org));
   if (!info || !info.dueAt || info.state === 'never') return null;
   const day = fmtDate(info.dueAt);
   if (info.state === 'overdue') return { state: 'overdue', text: `Rissprüfung überfällig (seit ${day})` };
@@ -214,8 +216,10 @@ export const HEBEDEX_VOR_ORT: PruefConfig = {
   dueKind: 'expert',
   // Nur dafür, wie weit die Prüf-Daten zurück geladen werden — die Fälligkeit selbst rechnet dueDate.
   dueIntervalDays: (org) => (org.land === 'AT' ? 457 : 365),
-  // Wie in der App (lib/due.ts → nextExpertDate): DE +12 Monate; AT der frühere Termin von +15 Monaten bzw. 31.12. des Folgejahres.
-  dueDate: (last, org) => nextExpertDate(last, typeof org.land === 'string' ? org.land : null),
+  // Wie in der App (lib/due.ts → nextExpertDate): DE +12 Monate; AT der frühere Termin von +15 Monaten bzw. 31.12. des Folgejahres;
+  // andere Länder je nach Teil-Typ (recht.ts), Großbritannien außerdem mit dem Termin aus einem Prüfplan.
+  dueDate: (last, org, row) => planTag(String(row?.[PLAN_TERMIN] ?? '')) ?? nextExpertDate(last, landVon(org), typeof row?.kind === 'string' ? row.kind : undefined),
+  planTermin: true,
   severities: (Object.keys(SEVERITY_LABELS) as DefectSeverity[]).map((id) => ({
     id,
     label: SEVERITY_LABELS[id],
