@@ -1,6 +1,6 @@
 // ObjektDex — feste Termine auswählen: Jahresübersicht zum Antippen, „ab hier weiter ausfüllen“ für Pläne ohne Datei, und die
 // Wahl, wann die Arbeit zu tun ist. Gewählt wird immer der Tag, der im Plan steht (Abfuhrtag).
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { paare, rausVerschieben, vorausfuellen, type Rausstellen, type TerminListe } from './abfuhrkalender';
 import { addDays, addMonths, daysInMonth, formatDay, formatTagKurz, isoDow, WEEKDAY_SHORT, type Day } from './turnus';
 import { $t, $gebiet } from '../i18n/index.ts';
@@ -11,7 +11,7 @@ const MONATE = 13;
 const MONATE_MAX = 37;
 
 /** „Am Abfuhrtag · Am Tag davor · Am letzten Arbeitstag davor“ (Arbeitstag = Montag bis Freitag) */
-export function WannWahl({ titel, amTag, hinweis, wert, onChange }: { titel: string; amTag: string; /** was „Arbeitstag“ heißt, und dass Feiertage nicht zählen */ hinweis: string; wert: Rausstellen; onChange: (w: Rausstellen) => void }) {
+export function WannWahl({ titel, amTag, hinweis, tonnen, wert, onChange }: { titel: string; amTag: string; /** was „Arbeitstag“ heißt, und dass Feiertage nicht zählen */ hinweis: string; /** es geht um Tonnen: Manche Orte erlauben das Rausstellen erst am Vorabend */ tonnen: boolean; wert: Rausstellen; onChange: (w: Rausstellen) => void }) {
   const wahl: [Rausstellen, string][] = [
     ['tag', amTag],
     ['vortag', $t('od.pages.TerminKalender.amVortag')],
@@ -28,6 +28,7 @@ export function WannWahl({ titel, amTag, hinweis, wert, onChange }: { titel: str
         ))}
       </div>
       {wert !== 'tag' && <div className="od-hinweis">{hinweis}</div>}
+      {wert === 'arbeitstag' && tonnen && <div className="od-hinweis">{$t('od.pages.TerminKalender.fruehRaus')}</div>}
     </div>
   );
 }
@@ -50,6 +51,9 @@ export function NaechsteTermine({ liste, heute, heuteErledigt, onChange }: { lis
   return (
     <div className="field">
       {$t('od.pages.TerminKalender.naechste')}
+      <div className="od-hinweis">
+        <b>−</b> {$t('od.pages.TerminKalender.frueher')} · <b>+</b> {$t('od.pages.TerminKalender.spaeter')}
+      </div>
       <div className="od-termine">
         {kommend.map(([raus, abfuhr], i) => (
           // Stelle statt Tag als Kennung: So bleibt der Knopf beim Verschieben unter dem Finger
@@ -64,7 +68,7 @@ export function NaechsteTermine({ liste, heute, heuteErledigt, onChange }: { lis
   );
 }
 
-export function TerminKalender({ tage, fest, heute, onChange }: { tage: Day[]; /** nicht mehr änderbar */ fest: Set<Day>; heute: Day; onChange: (tage: Day[]) => void }) {
+export function TerminKalender({ tage, fest, heute, onChange }: { tage: Day[]; /** nicht mehr änderbar */ fest: ReadonlySet<Day>; heute: Day; onChange: (tage: Day[]) => void }) {
   const gewaehlt = useMemo(() => new Set(tage), [tage]);
   const letzter = tage.at(-1) ?? heute;
   const monate = useMemo(() => {
@@ -78,6 +82,14 @@ export function TerminKalender({ tage, fest, heute, onChange }: { tage: Day[]; /
     return out;
   }, [heute, letzter]);
   const kuenftig = tage.some((d) => d >= heute && !fest.has(d));
+  /** Ausfüllen und Abwählen ändern viele Tage mit einem Klick: sagen, was dazukam, und einmal zurücknehmen lassen */
+  const [zurueck, setZurueck] = useState<{ vorher: Day[]; jetzt: Day[]; dazu: number } | null>(null);
+  const viele = (jetzt: Day[]) => {
+    setZurueck({ vorher: tage, jetzt, dazu: jetzt.length - tage.length });
+    onChange(jetzt);
+  };
+  // danach einzeln weitergewählt: Zurücknehmen würde auch das verwerfen
+  const letzterSchritt = zurueck && zurueck.jetzt.join() === tage.join() ? zurueck : null;
   // ab dem letzten gewählten Tag bis Jahresende; ist das schon fast erreicht, bis Ende des nächsten Jahres
   const jahr = Number(letzter.slice(0, 4));
   const bis = letzter > `${jahr}-12-03` ? `${jahr + 1}-12-31` : `${jahr}-12-31`;
@@ -125,15 +137,30 @@ export function TerminKalender({ tage, fest, heute, onChange }: { tage: Day[]; /
           </div>
           <div className="od-chips">
             {[1, 2, 3, 4].map((n) => (
-              <button key={n} type="button" className="od-chip" onClick={() => onChange([...new Set([...tage, ...vorausfuellen(letzter, n, bis)])].sort())}>
+              <button key={n} type="button" className="od-chip" onClick={() => viele([...new Set([...tage, ...vorausfuellen(letzter, n, bis)])].sort())}>
                 {n === 1 ? $t('od.turnus.woechentlich') : n === 2 ? $t('od.turnus.alle14Tage') : n === 3 ? $t('od.pages.TerminKalender.alle3Wochen') : $t('od.pages.TerminKalender.alle4Wochen')}
               </button>
             ))}
-            <button type="button" className="btn ghost small" onClick={() => onChange(tage.filter((d) => d < heute || fest.has(d)))}>
+            <button type="button" className="btn ghost small" onClick={() => viele(tage.filter((d) => d < heute || fest.has(d)))}>
               {$t('od.pages.TerminKalender.alleAbwaehlen')}
             </button>
           </div>
         </>
+      )}
+      {letzterSchritt && letzterSchritt.dazu !== 0 && (
+        <div className="od-kal-zurueck" role="status">
+          {letzterSchritt.dazu > 0 && <span>{$t('od.pages.TerminKalender.dazugekommen', { n: letzterSchritt.dazu, tag: formatDay(letzter) })}</span>}
+          <button
+            type="button"
+            className="btn ghost small"
+            onClick={() => {
+              setZurueck(null);
+              onChange(letzterSchritt.vorher);
+            }}
+          >
+            {$t('od.pages.TerminKalender.rueckgaengig')}
+          </button>
+        </div>
       )}
     </div>
   );

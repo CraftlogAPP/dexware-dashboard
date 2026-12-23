@@ -390,6 +390,18 @@ tr.od-ended td {
   min-width: 40px;
 }
 
+/* „Dazugekommen: 13 … Rückgängig“ unter dem Monatskalender */
+.od-kal-zurueck {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
 /* Abfuhrkalender einlesen: je Abfall eine Zeile */
 .od-abfuhr {
   display: grid;
@@ -422,6 +434,72 @@ tr.od-ended td {
 .od-abfuhr-da {
   margin-top: 2px;
   color: var(--accent-text);
+}
+
+.od-abfuhr-titel {
+  margin-bottom: 8px;
+}
+.od-abfuhr-tage {
+  margin-top: 8px;
+}
+.od-abfuhr-kalender {
+  grid-column: 1 / -1;
+}
+/* Plan für mehrere Objekte: ankreuzen, nach Ort geordnet */
+.od-objektwahl {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+.od-objektwahl > legend {
+  padding: 0;
+}
+.od-objektwahl-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.od-objektwahl-kopf input {
+  flex: 1 1 200px;
+  min-width: 0;
+  margin: 0;
+}
+.od-objektwahl-liste {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.od-objektwahl-ort + .od-objektwahl-ort {
+  border-top: 1px solid var(--border);
+}
+.od-objektwahl-ort label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+  cursor: pointer;
+}
+.od-objektwahl-ort label:hover {
+  background: color-mix(in oklab, var(--accent) 7%, transparent);
+}
+.od-objektwahl-ort .muted {
+  display: block;
+}
+.od-objektwahl-ort input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+  box-shadow: none;
 }
 
 /* Mängel */

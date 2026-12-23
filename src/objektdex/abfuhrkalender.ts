@@ -33,6 +33,8 @@ export interface KalenderErgebnis {
   warVorabend: boolean;
   /** „Restmüll 14-täglich“ und „Restmüll 4-wöchentlich“: von diesen Arten stehen mehrere zur Wahl */
   mehrfach: Tonnenart[];
+  /** Statt Terminen steht nur eine Nachricht des Entsorgers in der Datei („Bitte neu herunterladen“): ihr Wortlaut, sonst null */
+  nurHinweis: string | null;
 }
 
 // ---------- Datei lesen ----------
@@ -204,17 +206,20 @@ function naechsterMonat(d: Day, n: number): Day {
 // ---------- Titel aufräumen und Tonnenart erkennen ----------
 
 const ohneUmlaut = (s: string) =>
-  s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  s.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/ł/g, 'l').replace(/ø/g, 'o').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 /** Einträge, die keine Tonne vor dem Haus sind */
 const KEINE_TONNE =
   /schadstoff|problem|sonderm|sonderabf|giftmobil|sperr|elektro|schrott|weihnacht|christb|tannenb|baumsamm|baumabf|reinig|wertstoffhof|recyclinghof|recyclingcenter|sammelzentrum|sammelstelle|altstoffsamm|annahme|haecksel|altkleider|altholz|altmetall|metallsamm|kuehlger|silofolie|feiertag|ruhetag|windel|asche\b|bauschutt|tonnentausch|flickwerk|repair|hazardous|bulky|encombrant|ingombrant|grofvuil|wielkogabaryt/;
+// ü und ö werden zu ue und oe (deutsch), deshalb „ue?veg“ und „foe?rpackn“
 const MATERIAL: [Tonnenart, RegExp][] = [
+  // Glas zuerst, wo es Verpackung heißt: „Glasförpackningar“, „Glass- og metallemballasje“, „Lasipakkaukset“, „Opakowania szklane“
+  ['glas', /glasfoe?rpackn|glasemballa|glass\S* (?:og|och|&) metall?emballa|\blasi|szkl|\bskl[oe]|emballages? (?:en|de) verre|imballaggi (?:in|di) vetro/],
   ['rest', /restm|restab|resta[bf]|restbeh|resttonn|restcont|\brest\b|hausm|hausabf|kehricht|siedlungsabf|schwarzabf|general waste|refuse|rubbish|garbage|\btrash\b|residual|ordures|menager|indifferenziat|secco residuo|restavf|sekaj|zmieszan|smesn|komunaln|vegyes|kommunal|rezidual|menajer|смесен|битов/],
   ['bio', /\bbio|biom|bioab|biot|kompost|speiserest|kuechenabf|organi[cks]|food waste|\bgft\b|umido|matavf|madaff|biojat|bioodp|szerves|биоот/],
-  ['papier', /papier|\bpapp|pappe|karton|kartona|\bppk\b|paper|cardboard|\bcarta\b|papper|papir|paperi|hartie|hirtie|хартия/],
-  ['verpackung', /leichtver|leichtstoff|verpack|\blvp\b|leichtfrak|wertstoff|gruener punkt|\bdsd\b|das gelbe|plastik|kunststoff|packaging|recycling|plasti[ck]|emballage|imballag|\bpmd\b|forpackn|pakkau|opakow|tworzyw|plast\b|obaly|csomagol|ambalaj|опаков/],
-  ['glas', /altglas|\bglas\b|glascont|glastonn|glass|\bverre\b|\bvetro\b|szklo|\bsklo\b|\buveg\b|sticla|стъкло/],
+  ['papier', /papier|\bpapp|pappe|karton|kartona|\bppk\b|paper|cardboard|\bcarta\b|papper|\bpap\b|papir|paperi|hartie|hirtie|хартия/],
+  ['verpackung', /leichtver|leichtstoff|verpac?kk?|\blvp\b|leichtfrak|wertstoff|gruener punkt|\bdsd\b|das gelbe|plastik|kunststoff|packaging|recycling|plasti[ck]|emballa[gs]|imballag|\bpmd\b|foe?rpackn|muanyag|pakkau|opakow|tworzyw|plast\b|obaly|csomagol|ambalaj|опаков/],
+  ['glas', /altglas|\bglas\b|glascont|glastonn|glass|\bverre\b|\bvetro\b|\bue?veg|sticla|стъкло/],
 ];
 const GRUEN = /gruengut|gruenabf|gruenschn|gartenab|laubs|dechets verts|garden waste/;
 /** Farben sind je Ort verschieden, deshalb nur, wenn kein Stoff genannt ist. Grün fehlt absichtlich: mal Bio, mal Papier, mal Verpackung. */
@@ -238,6 +243,8 @@ export function tonnenart(name: string): Tonnenart {
   return suche(s.replace(/\([^)]*\)/g, ' ')) ?? suche(s) ?? 'sonst';
 }
 
+/** Klingt nach einer Nachricht statt nach einer Tonne */
+const NACHRICHT = /hinweis|aender|aktualis|verfuegbar|achtung|wichtig|inform|mitteilung|abgelaufen|ungueltig|nicht gefunden|herunterlad|notice|warning|expired|update/;
 const VERSCHOBEN = /verschob|verleg|vorgezog|nachgeholt|nachhol|ersatz|feiertag|geaendert|abweichend|achtung|statt /;
 const MORGEN = /^\s*(?:erinnerung|reminder|hinweis)?\s*[:!–-]?\s*morgen\s*[:!–-]?\s+/i;
 
@@ -252,8 +259,8 @@ function aufgeraeumt(titel: string): string {
 }
 /** „Restmuell“, „Papierbehaelter“ (Programme ohne Umlaute) → richtig geschrieben. Nur bekannte Wörter: „Steuer“ bleibt „Steuer“. */
 const UMLAUT: [RegExp, string][] = [
-  [/muell/gi, 'müll'], [/behaelt/gi, 'behält'], [/abfaell/gi, 'abfäll'], [/gruen/gi, 'grün'], [/woechent/gi, 'wöchent'], [/saeck/gi, 'säck'],
-  [/baeume/gi, 'bäume'], [/haecksel/gi, 'häcksel'], [/kuehl/gi, 'kühl'], [/geraet/gi, 'gerät'], [/kuebel/gi, 'kübel'],
+  [/muell/gi, 'müll'], [/behaelt/gi, 'behält'], [/abfaell/gi, 'abfäll'], [/gruen/gi, 'grün'], [/woechent/gi, 'wöchent'], [/saeck/gi, 'säck'], // i18n-ok: Wörter aus Kalenderdateien, keine Anzeige-Texte
+  [/baeume/gi, 'bäume'], [/haecksel/gi, 'häcksel'], [/kuehl/gi, 'kühl'], [/geraet/gi, 'gerät'], [/kuebel/gi, 'kübel'], // i18n-ok: Wörter aus Kalenderdateien
 ];
 function mitUmlaut(s: string): string {
   for (const [re, neu] of UMLAUT)
@@ -342,7 +349,7 @@ const HORIZONT = 800;
 
 export function leseKalender(datei: Uint8Array | string, heute: Day): KalenderErgebnis {
   const alle = eintraege(typeof datei === 'string' ? datei : dateiText(datei));
-  const erg: KalenderErgebnis = { gruppen: [], termine: 0, gelesen: 0, vorbei: 0, abgesagt: 0, nichtGelesen: [], abendStunde: null, warVorabend: false, mehrfach: [] };
+  const erg: KalenderErgebnis = { gruppen: [], termine: 0, gelesen: 0, vorbei: 0, abgesagt: 0, nichtGelesen: [], abendStunde: null, warVorabend: false, mehrfach: [], nurHinweis: null };
   // geänderte Einzeltermine einer Serie: der ursprüngliche Tag entfällt
   const ersetzt = new Map<string, Set<Day>>();
   for (const e of alle) if (e.ersetzt && e.uid) ersetzt.set(e.uid, (ersetzt.get(e.uid) ?? new Set<Day>()).add(e.ersetzt));
@@ -356,6 +363,11 @@ export function leseKalender(datei: Uint8Array | string, heute: Day): KalenderEr
     const titel = e.titel.replace(/\s+/g, ' ').trim();
     if (!e.start || !titel) {
       erg.termine++;
+      // Leere Einträge von früher (oft 01.01.1970) muss niemand nachtragen
+      if (e.start && !e.rrule && e.start.tag < heute) {
+        erg.vorbei++;
+        continue;
+      }
       erg.nichtGelesen.push(titel || (e.start?.tag ?? '?'));
       continue;
     }
@@ -416,12 +428,82 @@ export function leseKalender(datei: Uint8Array | string, heute: Day): KalenderEr
       }
   // „Grüne Tonne“ kann vieles sein, aber es ist eine Tonne: lieber vorschlagen als vergessen
   for (const g of liste) if (g.art === 'sonst' && g.tage.length >= 6 && /tonne|sack|saeck|container/.test(ohneUmlaut(g.name)) && !KEINE_TONNE.test(ohneUmlaut(g.name))) g.vorschlag = true;
+  // Keine Tonne, höchstens drei Tage und es klingt nach einer Nachricht des Entsorgers („Bitte neu herunterladen“): kein Kalender
+  if (liste.length && !liste.some((g) => g.vorschlag) && liste.every((g) => g.art === 'sonst') && liste.reduce((n, g) => n + g.tage.length, 0) <= 3 && liste.every((g) => !KEINE_TONNE.test(ohneUmlaut(g.name)) && (g.name.length >= 60 || NACHRICHT.test(ohneUmlaut(g.name))))) {
+    const texte = alle.filter((e) => e.start && !e.abgesagt && e.start.tag >= heute).map((e) => e.titel.replace(/\s+/g, ' ').trim());
+    erg.nurHinweis = ([...new Set(texte)].join(' · ') || liste[0].name).slice(0, 400);
+    return erg;
+  }
   // Keine Tonne erkannt (andere Sprache, eigene Namen): alles vorschlagen, was sich wiederholt
   if (!liste.some((g) => g.vorschlag)) for (const g of liste) g.vorschlag = g.tage.length >= 4;
   liste.sort((a, b) => RANG.indexOf(a.art) - RANG.indexOf(b.art) || b.tage.length - a.tage.length || a.name.localeCompare(b.name));
   erg.gruppen = liste;
   erg.mehrfach = RANG.filter((a) => a !== 'sonst' && liste.filter((g) => g.art === a && g.vorschlag).length > 1);
   return erg;
+}
+
+// ---------- Dieselbe Tonne unter anderem Namen (24.12.2026, gleich in App und Dashboard) ----------
+
+export const gleicherName = (a: string, b: string): boolean => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** „Ist ‚Restabfalltonne‘ dieselbe Tonne wie ‚Restmüll‘?“ Eine Frage gilt für alle Objekte, an denen beide vorkommen. */
+export interface TonnenFrage {
+  key: string;
+  /** neue Tonne */
+  id: string;
+  neu: string;
+  /** Name der Leistung, die schon feste Termine hat */
+  da: string;
+  objekte: string[];
+  /** true = dieselbe, false = beide behalten, undefined = noch offen (dann nicht speichern) */
+  antwort: boolean | undefined;
+}
+/**
+ * Ein neuer Kalender nennt die Tonne oft anders, als sie am Objekt schon heißt. Ohne Frage liefe beides weiter und die Tonne wäre
+ * doppelt fällig.
+ *  · Gleicher Name: dieselbe Leistung, ohne Frage.
+ *  · Sonst gleiche erkannte Art (nie bei „sonst“): fragen. Ja = die vorhandene bekommt die Termine und behält ihren Namen,
+ *    Nein = beide laufen. Zwei Restmülltonnen mit verschiedenem Rhythmus gibt es.
+ *  · Jede vorhandene Leistung bekommt nur eine neue Tonne. Passen zwei, kommt die zweite Frage erst nach einem Nein.
+ * @param tonnen   die gewählten neuen Tonnen, in der Reihenfolge am Bildschirm
+ * @param laufend  laufende Leistungen mit festen Terminen und Vorlage „Mülltonnen“
+ */
+export function gleicheTonnen<S extends { id: string; name: string; propertyId: string }>(
+  tonnen: { id: string; name: string; art: Tonnenart }[],
+  laufend: S[],
+  objekte: string[],
+  antworten: Record<string, boolean | undefined>,
+): { fragen: TonnenFrage[]; offen: boolean; ziel: (tonne: string, objekt: string) => S | null } {
+  const fragen = new Map<string, TonnenFrage>();
+  const ziel = new Map<string, S>();
+  for (const o of objekte) {
+    const hier = laufend.filter((s) => s.propertyId === o).sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.id < b.id ? -1 : 1));
+    // vergeben oder gerade gefragt: für die nächste neue Tonne nicht mehr zu haben
+    const belegt = new Set<string>();
+    for (const t of tonnen) {
+      const s = hier.find((x) => !belegt.has(x.id) && gleicherName(x.name, t.name));
+      if (!s) continue;
+      ziel.set(`${t.id}|${o}`, s);
+      belegt.add(s.id);
+    }
+    for (const t of tonnen) {
+      if (t.art === 'sonst' || ziel.has(`${t.id}|${o}`)) continue;
+      for (const s of hier) {
+        if (belegt.has(s.id) || tonnenart(s.name) !== t.art) continue;
+        const key = `${t.id}|${s.name.trim().toLowerCase()}`;
+        const antwort = antworten[key];
+        const f = fragen.get(key) ?? { key, id: t.id, neu: t.name, da: s.name.trim(), objekte: [], antwort };
+        if (!f.objekte.includes(o)) f.objekte.push(o);
+        fragen.set(key, f);
+        if (antwort === false) continue;
+        belegt.add(s.id);
+        if (antwort) ziel.set(`${t.id}|${o}`, s);
+        break;
+      }
+    }
+  }
+  const liste = [...fragen.values()];
+  return { fragen: liste, offen: liste.some((f) => f.antwort === undefined), ziel: (t, o) => ziel.get(`${t}|${o}`) ?? null };
 }
 
 // ---------- Termin-Listen bearbeiten ----------
@@ -493,10 +575,9 @@ export function ausAbfuhrTagen(abfuhr: Day[], regel: Rausstellen, heute: Day): T
 
 /** Welche der drei Möglichkeiten gilt für die kommenden Termine? (die, die am häufigsten passt) */
 export function rausstellenVon(l: Liste, heute: Day): Rausstellen {
-  const kommend = paare(l).filter(([d]) => d > heute);
-  const passt = (r: Rausstellen) => kommend.filter(([d, u]) => rausstellTag(u, r) === d).length;
-  return RAUSSTELLEN.reduce((a, b) => (passt(b) > passt(a) ? b : a), 'tag' as Rausstellen);
+  return RAUSSTELLEN.reduce((a, b) => (passt(l, b, heute) > passt(l, a, heute) ? b : a), 'tag' as Rausstellen);
 }
+const passt = (l: Liste, r: Rausstellen, heute: Day): number => paare(l).filter(([d, u]) => d > heute && rausstellTag(u, r) === d).length;
 
 /** Termine, die nicht mehr geändert werden: Rausstelltag vorbei (oder heute, wenn heute schon erledigt) */
 const fest = (alt: Liste | null, ab: Day): Paar[] => paare(alt).filter(([d]) => d < ab);
@@ -510,7 +591,8 @@ export const offeneAbfuhren = (l: Liste, heute: Day, heuteErledigt = false): Day
 
 /**
  * Neue Abfuhrtage in eine vorhandene Liste. Vergangenes bleibt, wie es war (der Server lässt es auch nicht anders zu), und eine
- * Abfuhr, deren Rausstelltag schon vorbei ist, kommt nicht ein zweites Mal hinein.
+ * Abfuhr, deren Rausstelltag schon vorbei ist, kommt nicht ein zweites Mal hinein. Bleibt die Einstellung zum Rausstellen dieselbe,
+ * behält ein Abfuhrtag, den es schon gab, seinen Rausstelltag (auch den von Hand verschobenen).
  * @param zeitraum       Ein neuer Kalender ersetzt nur den Zeitraum, den er selbst nennt (KalenderGruppe von/bis); null = alles Künftige
  * @param heuteErledigt  heute schon ein Einsatz mit dieser Leistung: dann bleibt auch der heutige Termin
  */
@@ -518,7 +600,9 @@ export function neueTermine(alt: Liste | null, abfuhr: Day[], regel: Rausstellen
   const ab = heuteErledigt ? addDays(heute, 1) : heute;
   const bleibt = fest(alt, ab);
   const weg = new Set(bleibt.map(([, u]) => u));
-  const neu = paare(ausAbfuhrTagen(abfuhr.filter((d) => !weg.has(d)), regel, ab));
+  const gleicheRegel = !!alt && passt(alt, regel, heute) === passt(alt, rausstellenVon(alt, heute), heute);
+  const schonDa = new Map(gleicheRegel ? paare(alt).filter(([d]) => d >= ab).map(([d, u]) => [u, d]) : []);
+  const neu = paare(ausAbfuhrTagen(abfuhr.filter((d) => !weg.has(d)), regel, ab)).map(([d, u]): Paar => [schonDa.get(u) ?? d, u]);
   const daneben = zeitraum ? paare(alt).filter(([d, u]) => d >= ab && (u < zeitraum.von || u > zeitraum.bis)) : [];
   return ausPaaren([...bleibt, ...daneben, ...neu]);
 }

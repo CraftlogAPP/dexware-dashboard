@@ -1,136 +1,225 @@
-// ObjektDex — „Abfuhrkalender einlesen“ am Objekt: Kalenderdatei (.ics) des Entsorgers wählen, Abfälle ankreuzen, fertig.
-// Die Datei bleibt im Browser; gespeichert werden nur die Tage. Ohne Datei führt der Weg zum Antippen der Tage.
-import { useMemo, useRef, useState } from 'react';
+// ObjektDex — „Abfuhrkalender übernehmen“, für ein Objekt oder mehrere auf einmal: Kalenderdatei (.ics) des Entsorgers wählen
+// oder die Tage selbst auswählen, Tonnen ankreuzen, Objekte ankreuzen, fertig. Gleiche Regeln wie in der App
+// (AbfuhrkalenderScreen). Die Datei bleibt im Browser; gespeichert werden nur die Tage.
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal } from '../../components/form';
+import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { useOd } from '../context';
-import { leseKalender, rausstellTag, ueblicherAbstand, type KalenderErgebnis, type Rausstellen } from '../abfuhrkalender';
-import { abfuhrAuftraege, alteTonnenLeistungen, ersterRausstellTag, laufende, type AbfallZeile } from '../abfuhrPlan';
+import type { OdData } from '../data';
+import { leseKalender, rausstellTag, ueblicherAbstand, type KalenderErgebnis, type Rausstellen, type Tonnenart } from '../abfuhrkalender';
+import { alteGruppen, ersterRausstellTag, gleicheAnObjekten, NUR_DAZU, planSpeichern, tageVerschieben, type AbfallZeile } from '../abfuhrPlan';
 import { listeVon, wannVon } from '../festeTermine';
-import { alsTurnus } from '../heute';
-import { WannWahl } from '../TerminKalender';
-import { addDays, cadenceText, formatDay, isoDow, todayBerlin, WEEKDAY_SHORT, type Day } from '../turnus';
-import type { OdService } from '../types';
+import { ObjektWahl } from '../ObjektWahl';
+import { TerminKalender, WannWahl } from '../TerminKalender';
+import { addDays, dayOf, formatDay, isoDow, todayBerlin, WEEKDAY_SHORT, type Day } from '../turnus';
+import type { OdProperty, OdService } from '../types';
 import { $t } from '../../i18n/index.ts';
 import '../../i18n/de/od-pages.ts';
 
 /** größer ist kein Abfuhrkalender (die größten echten haben unter 1 MB) */
 const MAX_BYTES = 5 * 1024 * 1024;
+const KEINE: ReadonlySet<Day> = new Set();
+const mitTag = (d: Day) => `${WEEKDAY_SHORT[isoDow(d)]} ${formatDay(d)}`;
 
-export function AbfuhrEinlesen({
-  propertyId,
-  services: anfangs,
-  heuteGetan,
-  onClose,
-  onSaved,
-  onOhneDatei,
-}: {
-  propertyId: string;
-  /** alle Leistungen dieses Objekts */
+const tonnen = (): [Tonnenart, string][] => [
+  ['rest', $t('od.pages.AbfuhrEinlesen.tonneRest')],
+  ['bio', $t('od.pages.AbfuhrEinlesen.tonneBio')],
+  ['papier', $t('od.pages.AbfuhrEinlesen.tonnePapier')],
+  ['verpackung', $t('od.pages.AbfuhrEinlesen.tonneVerpackung')],
+  ['glas', $t('od.pages.AbfuhrEinlesen.tonneGlas')],
+];
+
+interface Stand {
   services: OdService[];
   /** Leistungen, die heute schon erledigt sind */
-  heuteGetan: ReadonlySet<string>;
+  heuteGetan: Set<string>;
+}
+async function standLesen(data: OdData, heute: Day): Promise<Stand> {
+  const [services, ops] = await Promise.all([data.listServices(), data.listOperations({ from: heute, to: heute })]);
+  return { services, heuteGetan: new Set(ops.filter((o) => !o.canceled && dayOf(o.started_at) === heute).flatMap((o) => o.service_ids)) };
+}
+
+interface Rahmen {
+  /** vom Objekt aus geöffnet: ist schon angekreuzt */
+  propertyId?: string;
   onClose: () => void;
   onSaved: () => void;
-  onOhneDatei: () => void;
-}) {
+}
+
+function JaNein({ ja, nein, wert, onChange }: { ja: string; nein: string; wert: boolean | undefined; onChange: (v: boolean) => void }) {
+  return (
+    <div className="od-chips">
+      {[true, false].map((v) => (
+        <button key={String(v)} type="button" aria-pressed={wert === v} className={`od-chip ${wert === v ? 'on' : ''}`} onClick={() => onChange(v)}>
+          {v ? ja : nein}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function AbfuhrEinlesen(props: Rahmen) {
+  const { data } = useOd();
+  const state = useAsync(async () => {
+    const [objekte, stand] = await Promise.all([data.listProperties(), standLesen(data, todayBerlin())]);
+    return { objekte: objekte.filter((p) => p.active || p.id === props.propertyId), stand };
+  }, [data, props.propertyId]);
+  if (state.data) return <Formular {...props} {...state.data} />;
+  return (
+    <Modal title={$t('od.pages.AbfuhrEinlesen.abfuhrkalenderEinlesen')} onClose={props.onClose}>
+      <LoadGuard state={state}>{() => null}</LoadGuard>
+    </Modal>
+  );
+}
+
+function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { objekte: OdProperty[]; stand: Stand }) {
   const { data } = useOd();
   const heute = todayBerlin();
-  const [services, setServices] = useState(anfangs);
+  const [services, setServices] = useState(stand.services);
   const dateiRef = useRef<HTMLInputElement>(null);
+  /** feste Kennung je Objekt und Abfall, falls beim ersten Versuch nur die Antwort verloren ging */
   const ids = useRef(new Map<string, string>());
-  const fertig = useRef(new Set<string>());
-  const teilweise = useRef(false);
+  /** schon etwas zum Server geschickt: beim Schließen neu laden */
+  const gesendet = useRef(false);
+
+  const [offen, setOffen] = useState<'start' | 'plan' | 'fertig'>('start');
   const [erg, setErg] = useState<KalenderErgebnis | null>(null);
   const [zeilen, setZeilen] = useState<AbfallZeile[]>([]);
+  /** Zeile mit aufgeklapptem Monatskalender */
+  const [kalender, setKalender] = useState<string | null>(null);
   const [wann, setWann] = useState<Rausstellen>(() => {
-    const plan = services.find((s) => s.active && s.cadence === 'dates');
+    const plan = services.find((s) => s.active && s.cadence === 'dates' && s.template_key === 'bins' && (!propertyId || s.property_id === propertyId));
     return (plan && wannVon(listeVon(plan), heute)) ?? 'vortag';
   });
-  const [amVorabend, setAmVorabend] = useState<boolean | null>(null);
+  const [amVorabend, setAmVorabend] = useState<boolean | null>(false);
+  const [wahl, setWahl] = useState<ReadonlySet<string>>(() => new Set(propertyId ? [propertyId] : objekte.length === 1 ? [objekte[0].id] : []));
   // Alte Leistung „Mülltonnen“ mit Wochentag: muss beantwortet werden — sonst wäre alles doppelt fällig, ohne dass es auffällt
-  const alte = useMemo(() => alteTonnenLeistungen(propertyId, services, zeilen), [propertyId, services, zeilen]);
+  const alte = useMemo(() => alteGruppen(wahl, services, zeilen), [wahl, services, zeilen]);
   const [beenden, setBeenden] = useState<Record<string, boolean>>({});
+  // Dieselbe Tonne läuft schon unter anderem Namen („Restmüll“, jetzt „Restabfalltonne“): ebenso
+  const [dieselbe, setDieselbe] = useState<Record<string, boolean>>({});
+  const gleiche = useMemo(() => gleicheAnObjekten([...wahl], services, zeilen, dieselbe), [wahl, services, zeilen, dieselbe]);
   // Der neue Kalender gilt oft erst ab Jänner: Wer die alte Leistung heute beendet, hat bis dahin eine Lücke
-  const erster = useMemo(() => ersterRausstellTag(zeilen, wann, amVorabend === true, heute), [zeilen, wann, amVorabend, heute]);
-  const [busy, setBusy] = useState(false);
+  const erster = useMemo(() => ersterRausstellTag(zeilen, wann, heute), [zeilen, wann, heute]);
+  const [busy, setBusy] = useState<{ n: number; m: number } | null>(null);
+  const [fertig, setFertig] = useState<ReadonlySet<string>>(new Set());
+  const [abbruch, setAbbruch] = useState<{ offen: string[]; grund: string | null } | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  // Wer etwas ändert oder eine Frage beantwortet, soll die alte Meldung nicht weiter sehen
+  useEffect(() => setErr(null), [zeilen, amVorabend, wahl, beenden, dieselbe]);
+  useUnsavedGuard(!!busy, $t('od.pages.Leistungen.dieLeistungenWerdenNoch'));
+
+  const namen = (welche: Iterable<string>) => {
+    const s = new Set(welche);
+    return objekte.filter((p) => s.has(p.id)).map((p) => p.name).join(', ');
+  };
+  const an = zeilen.filter((z) => z.an);
+  const aendern = (schluessel: string, patch: Partial<AbfallZeile>) => setZeilen((z) => z.map((x) => (x.schluessel === schluessel ? { ...x, ...patch } : x)));
 
   async function lesen(datei: File | undefined) {
     if (!datei) return;
     setErr(null);
-    setErg(null);
     if (datei.size > MAX_BYTES) return setErr($t('od.pages.AbfuhrEinlesen.keineKalenderdatei'));
     try {
       const e = leseKalender(new Uint8Array(await datei.arrayBuffer()), heute);
       if (!e.termine) return setErr($t('od.pages.AbfuhrEinlesen.keineKalenderdatei'));
+      if (e.nurHinweis) return setErr(`${$t('od.pages.AbfuhrEinlesen.nurNachricht')} ${e.nurHinweis}`);
       if (!e.gruppen.length) return setErr($t('od.pages.AbfuhrEinlesen.keineKuenftigen'));
       setAmVorabend(e.abendStunde === null ? false : null);
       setZeilen(e.gruppen.map((g) => ({ schluessel: g.name, art: g.art, tage: g.tage, von: g.von, bis: g.bis, an: g.vorschlag, name: g.name })));
       setErg(e);
+      setKalender(null);
+      // ein anderer Plan: Was mit dem vorigen gespeichert wurde, zählt hier nicht mit
+      setAbbruch(null);
+      setFertig(new Set());
+      setOffen('plan');
     } catch {
       setErr($t('od.pages.AbfuhrEinlesen.keineKalenderdatei'));
     }
   }
-  const aendern = (schluessel: string, patch: Partial<AbfallZeile>) => setZeilen((z) => z.map((x) => (x.schluessel === schluessel ? { ...x, ...patch } : x)));
-  const abfuhr = (d: Day) => (amVorabend ? addDays(d, 1) : d);
-  const mitTag = (d: Day) => `${WEEKDAY_SHORT[isoDow(d)]} ${formatDay(d)}`;
+  function vorabend(ja: boolean) {
+    setZeilen((z) => tageVerschieben(z, (ja ? 1 : 0) - (amVorabend ? 1 : 0), heute));
+    setAmVorabend(ja);
+  }
+  function dazunehmen(art: Tonnenart, name: string) {
+    const schluessel = crypto.randomUUID();
+    setZeilen((z) => [...z, { schluessel, art, name, tage: [], ...NUR_DAZU, an: true }]);
+    setKalender(schluessel);
+  }
 
-  /** nach einem Abbruch mittendrin: schon Gespeichertes auf der Seite zeigen */
   const schliessen = () => {
-    if (teilweise.current) onSaved();
+    if (busy) return;
+    if (gesendet.current) onSaved();
     onClose();
   };
 
   async function speichern() {
     setErr(null);
-    const an = zeilen.filter((z) => z.an);
     if (!an.length) return setErr($t('od.pages.AbfuhrEinlesen.nichtsGewaehlt'));
     if (an.some((z) => !z.name.trim())) return setErr($t('od.pages.PropertyDetail.bitteEinenNamenEingeben'));
+    const ohneTage = an.find((z) => !z.tage.length);
+    if (ohneTage) {
+      setKalender(ohneTage.schluessel);
+      return setErr($t('od.pages.AbfuhrEinlesen.fehltTage', { name: ohneTage.name.trim() }));
+    }
     if (amVorabend === null) return setErr($t('od.pages.AbfuhrEinlesen.abendAntwortFehlt'));
-    const offen = alte.find((s) => beenden[s.id] === undefined);
-    if (offen) return setErr($t('od.pages.AbfuhrEinlesen.alteAntwortFehlt', { name: offen.name }));
-    const auftraege = abfuhrAuftraege({
-      zeilen,
-      wann,
-      amVorabend,
-      services,
-      propertyId,
-      heute,
-      heuteGetan,
-      neueId: (k) => ids.current.get(k) ?? (ids.current.set(k, crypto.randomUUID()), ids.current.get(k)!),
-    });
-    setBusy(true);
+    if (!wahl.size) return setErr($t('od.pages.AbfuhrEinlesen.objekteFehlt'));
+    const objektIds = objekte.filter((p) => wahl.has(p.id)).map((p) => p.id);
+    setBusy({ n: 0, m: objektIds.length });
     try {
-      // einzeln: „gibt es schon“ zählt bei einer Zeile als angelegt, und nach einem Abbruch geht es genau dort weiter
-      for (const a of auftraege) {
-        const id = a.art === 'neu' ? a.zeile.id : a.eingabe.id;
-        if (fertig.current.has(id)) continue;
-        if (a.art === 'neu') await data.createServices([a.zeile]);
-        else await data.saveService(a.eingabe);
-        fertig.current.add(id);
+      // frisch lesen: Was ein früherer Versuch, ein anderer Tab oder die App inzwischen angelegt hat, wird ergänzt statt verdoppelt
+      const tag = todayBerlin();
+      const jetzt = await standLesen(data, tag);
+      setServices(jetzt.services);
+      const offeneFrage = gleicheAnObjekten(objektIds, jetzt.services, zeilen, dieselbe).fragen.find((f) => f.antwort === undefined);
+      if (offeneFrage) return setErr($t('od.pages.AbfuhrEinlesen.gleicheFehlt', { neu: offeneFrage.neu, da: offeneFrage.da }));
+      const fragen = alteGruppen(objektIds, jetzt.services, zeilen);
+      const ohneAntwort = fragen.find((g) => beenden[g.key] === undefined);
+      if (ohneAntwort) return setErr($t('od.pages.AbfuhrEinlesen.alteAntwortFehlt', { name: ohneAntwort.name }));
+      const vorhanden = new Set(jetzt.services.map((s) => s.id));
+      for (const [k, id] of ids.current) if (vorhanden.has(id)) ids.current.delete(k);
+      gesendet.current = true;
+      const r = await planSpeichern({
+        objektIds,
+        zeilen,
+        wann,
+        services: jetzt.services,
+        heute: tag,
+        heuteGetan: jetzt.heuteGetan,
+        beenden: new Set(fragen.filter((g) => beenden[g.key]).flatMap((g) => g.liste.map((s) => s.id))),
+        neueId: (pid, k) => {
+          const key = `${pid}|${k}`;
+          const id = ids.current.get(key) ?? crypto.randomUUID();
+          ids.current.set(key, id);
+          return id;
+        },
+        antworten: dieselbe,
+        data,
+        fortschritt: (n) => setBusy({ n, m: objektIds.length }),
+      });
+      const alle = new Set([...fertig, ...r.fertig]);
+      setFertig(alle);
+      if (!r.offen.length) {
+        if (alle.size > 1 || !propertyId) return setOffen('fertig');
+        onSaved();
+        return onClose();
       }
-      for (const s of alte) if (beenden[s.id]) await data.setServiceActive(s.id, false);
-      onSaved();
-      onClose();
+      // weiter geht es mit dem, was noch fehlt
+      setWahl(new Set(r.offen));
+      setAbbruch(r);
+      const danach = await data.listServices().catch(() => null);
+      if (danach) setServices(danach);
     } catch (e) {
-      const grund = e instanceof Error ? e.message : String(e);
-      setErr(fertig.current.size ? `${$t('od.pages.AbfuhrEinlesen.teilweise', { n: fertig.current.size, m: auftraege.length })} ${grund}` : grund);
-      if (fertig.current.size) teilweise.current = true;
-      // frisch lesen, was es jetzt gibt: Der nächste Versuch (auch mit einer anderen Datei) ergänzt es dann, statt es noch einmal anzulegen
-      try {
-        setServices((await data.listServices()).filter((s) => s.property_id === propertyId));
-        ids.current.clear();
-        fertig.current.clear();
-      } catch {
-        // ohne Verbindung geht es mit den gemerkten Kennungen weiter
-      }
+      setErr(e instanceof Error ? e.message : String(e));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
+  const freieTonnen = tonnen().filter(([art]) => !zeilen.some((z) => z.art === art));
+
   return (
-    <Modal title={$t('od.pages.AbfuhrEinlesen.abfuhrkalenderEinlesen')} onClose={schliessen} dirty={!!erg}>
+    <Modal title={$t('od.pages.AbfuhrEinlesen.abfuhrkalenderEinlesen')} onClose={schliessen} dirty={offen === 'plan' && !busy}>
       <input
         ref={dateiRef}
         type="file"
@@ -142,92 +231,151 @@ export function AbfuhrEinlesen({
           void lesen(f);
         }}
       />
-      {!erg ? (
+      {offen === 'start' && (
         <>
           <p style={{ marginTop: 0 }}>{$t('od.pages.AbfuhrEinlesen.woher')}</p>
-          {err && <div className="error-box">{err}</div>}
+          {err && <div className="error-box" role="alert">{err}</div>}
           <button type="button" className="btn" onClick={() => dateiRef.current?.click()}>
             {$t('od.pages.AbfuhrEinlesen.dateiAuswaehlen')}
           </button>
           <p className="muted small" style={{ marginTop: 18, marginBottom: 6 }}>
             {$t('od.pages.AbfuhrEinlesen.ohneDatei')}
           </p>
-          <button type="button" className="btn ghost small" onClick={onOhneDatei}>
+          <button
+            type="button"
+            className="btn ghost small"
+            onClick={() => {
+              setErr(null);
+              setOffen('plan');
+            }}
+          >
             {$t('od.pages.AbfuhrEinlesen.tageSelbstAuswaehlen')}
           </button>
         </>
-      ) : (
+      )}
+      {offen === 'fertig' && (
+        <div role="status">
+          <h3 style={{ marginTop: 0 }}>{$t('od.pages.AbfuhrEinlesen.fertigTitel')}</h3>
+          <p>{$t('od.pages.AbfuhrEinlesen.objekteFertig', { namen: namen(fertig) })}</p>
+          <div className="row" style={{ justifyContent: 'flex-end' }}>
+            <button type="button" className="btn" onClick={schliessen}>
+              {$t('rahmen.components.form.schliessen')}
+            </button>
+          </div>
+        </div>
+      )}
+      {offen === 'plan' && (
         <>
-          {erg.nichtGelesen.length > 0 && (
+          {erg && erg.nichtGelesen.length > 0 && (
             <div className="info-box">{$t('od.pages.AbfuhrEinlesen.nichtGelesen', { titel: [...new Set(erg.nichtGelesen)].slice(0, 8).join(', ') })}</div>
           )}
-          {erg.mehrfach.length > 0 && (
+          {erg && erg.mehrfach.length > 0 && (
             <div className="info-box">
               {$t('od.pages.AbfuhrEinlesen.mehrfach', { namen: erg.gruppen.filter((g) => erg.mehrfach.includes(g.art) && g.vorschlag).map((g) => g.name).join(', ') })}
             </div>
           )}
-          {erg.abendStunde !== null && (
+          {erg && erg.abendStunde !== null && (
             <div className="field">
               {$t('od.pages.AbfuhrEinlesen.abendFrage', { zeit: `${erg.abendStunde}:00` })}
-              <div className="od-chips">
-                {[true, false].map((v) => (
-                  <button key={String(v)} type="button" aria-pressed={amVorabend === v} className={`od-chip ${amVorabend === v ? 'on' : ''}`} onClick={() => setAmVorabend(v)}>
-                    {v ? $t('od.pages.AbfuhrEinlesen.abendJa') : $t('od.pages.AbfuhrEinlesen.abendNein')}
-                  </button>
-                ))}
-              </div>
+              <JaNein ja={$t('od.pages.AbfuhrEinlesen.abendJa')} nein={$t('od.pages.AbfuhrEinlesen.abendNein')} wert={amVorabend ?? undefined} onChange={vorabend} />
             </div>
           )}
+          <div className="field od-abfuhr-titel">{$t('od.pages.AbfuhrEinlesen.wasRausstellen')}</div>
           <div className="od-abfuhr">
             {zeilen.map((z) => {
-              const da = laufende(z.name, propertyId, services);
               const abstand = ueblicherAbstand(z.tage);
-              const erste = abfuhr(z.tage[0]);
-              const raus = rausstellTag(erste, wann);
+              const erste = z.tage[0];
+              const raus = erste && rausstellTag(erste, wann);
+              const auf = kalender === z.schluessel;
               return (
                 <div key={z.schluessel} className={`od-abfuhr-zeile${z.an ? ' on' : ''}`}>
                   <input type="checkbox" checked={z.an} onChange={(e) => aendern(z.schluessel, { an: e.target.checked })} aria-label={z.name} />
                   <div>
                     <input value={z.name} maxLength={80} disabled={!z.an} onChange={(e) => aendern(z.schluessel, { name: e.target.value })} aria-label={$t('od.pages.PropertyDetail.leistung2')} />
                     <div className="muted small">
-                      {[
-                        $t('od.pages.AbfuhrEinlesen.termine', { n: z.tage.length }),
-                        ...(abstand ? [$t('od.pages.AbfuhrEinlesen.meistAlle', { n: abstand })] : []),
-                        ...(z.tage.length > 1 ? [$t('od.pages.AbfuhrEinlesen.letzte', { tag: mitTag(abfuhr(z.tage[z.tage.length - 1])) })] : []),
-                      ].join(' · ')}
+                      {erste
+                        ? [
+                            $t('od.pages.AbfuhrEinlesen.termine', { n: z.tage.length }),
+                            ...(abstand ? [$t('od.pages.AbfuhrEinlesen.meistAlle', { n: abstand })] : []),
+                          ].join(' · ')
+                        : $t('od.pages.AbfuhrEinlesen.keineTage')}
                     </div>
-                    <div className="muted small">
-                      {[
-                        $t('od.pages.AbfuhrEinlesen.naechste', { tag: mitTag(erste) }),
-                        ...(raus < erste && raus >= heute ? [$t('od.pages.AbfuhrEinlesen.raus', { tag: mitTag(raus) })] : []),
-                      ].join(' · ')}
-                    </div>
-                    {z.an && da && <div className="small od-abfuhr-da">{$t('od.pages.AbfuhrEinlesen.laeuftSchon', { turnus: cadenceText(alsTurnus(da)) })}</div>}
+                    {erste && (
+                      <div className="muted small">
+                        {[
+                          $t('od.pages.AbfuhrEinlesen.naechste', { tag: mitTag(erste) }),
+                          ...(raus < erste && raus >= heute ? [$t('od.pages.AbfuhrEinlesen.raus', { tag: mitTag(raus) })] : []),
+                          ...(z.tage.length > 1 ? [$t('od.pages.AbfuhrEinlesen.letzte', { tag: mitTag(z.tage[z.tage.length - 1]) })] : []),
+                        ].join(' · ')}
+                      </div>
+                    )}
+                    {z.an && (
+                      <button type="button" className="btn ghost small od-abfuhr-tage" aria-expanded={auf} onClick={() => setKalender(auf ? null : z.schluessel)}>
+                        {$t('od.pages.AbfuhrEinlesen.tageAendern')}
+                      </button>
+                    )}
                   </div>
+                  {z.an && auf && (
+                    <div className="od-abfuhr-kalender">
+                      <TerminKalender tage={z.tage} fest={KEINE} heute={heute} onChange={(tage) => aendern(z.schluessel, { tage })} />
+                    </div>
+                  )}
                 </div>
               );
             })}
+            <div className="od-chips" style={{ marginTop: 0 }}>
+              {freieTonnen.map(([art, name]) => (
+                <button key={art} type="button" className="od-chip" onClick={() => dazunehmen(art, name)}>
+                  + {name}
+                </button>
+              ))}
+              <button type="button" className="od-chip" onClick={() => dazunehmen('sonst', '')}>
+                + {$t('od.pages.AbfuhrEinlesen.eigenerName')}
+              </button>
+            </div>
           </div>
-          <WannWahl titel={$t('od.pages.AbfuhrEinlesen.wannRausstellen')} amTag={$t('od.pages.TerminKalender.amAbfuhrtag')} hinweis={$t('od.pages.AbfuhrEinlesen.arbeitstage')} wert={wann} onChange={setWann} />
-          {alte.map((s) => (
-            <div key={s.id} className="field">
-              {$t('od.pages.AbfuhrEinlesen.alteFrage', { name: s.name, turnus: cadenceText(alsTurnus(s)) })}
-              {s.cadence !== 'on_demand' && erster && erster > addDays(heute, 7) && <div className="od-hinweis">{$t('od.pages.AbfuhrEinlesen.luecke', { tag: mitTag(erster) })}</div>}
-              <div className="od-chips">
-                {[true, false].map((v) => (
-                  <button key={String(v)} type="button" aria-pressed={beenden[s.id] === v} className={`od-chip ${beenden[s.id] === v ? 'on' : ''}`} onClick={() => setBeenden((b) => ({ ...b, [s.id]: v }))}>
-                    {v ? $t('od.pages.AbfuhrEinlesen.alteJa') : $t('od.pages.AbfuhrEinlesen.alteNein')}
-                  </button>
-                ))}
-              </div>
+          <WannWahl titel={$t('od.pages.AbfuhrEinlesen.wannRausstellen')} amTag={$t('od.pages.TerminKalender.amAbfuhrtag')} hinweis={$t('od.pages.AbfuhrEinlesen.arbeitstage')} tonnen wert={wann} onChange={setWann} />
+          {objekte.length > 1 && <ObjektWahl objekte={objekte} zuerst={propertyId} wahl={wahl} disabled={!!busy} onChange={setWahl} />}
+          {gleiche.fragen.map((f) => (
+            <div key={f.key} className="field">
+              {f.objekte.length > 1 ? $t('od.pages.AbfuhrEinlesen.gleicheFrageMehrere', { da: f.da, neu: f.neu, n: f.objekte.length }) : $t('od.pages.AbfuhrEinlesen.gleicheFrage', { da: f.da, neu: f.neu })}
+              {wahl.size > 1 && <div className="od-hinweis">{namen(f.objekte)}</div>}
+              <JaNein ja={$t('od.pages.AbfuhrEinlesen.gleicheJa')} nein={$t('od.pages.AbfuhrEinlesen.alteNein')} wert={f.antwort} onChange={(v) => setDieselbe((x) => ({ ...x, [f.key]: v }))} />
             </div>
           ))}
-          {err && <div className="error-box">{err}</div>}
+          {gleiche.bekommen.length > 0 && <div className="small od-abfuhr-da">{$t('od.pages.AbfuhrEinlesen.laeuftSchon', { namen: gleiche.bekommen.join(', ') })}</div>}
+          {alte.map((g) => (
+            <div key={g.key} className="field">
+              {g.liste.length > 1 ? $t('od.pages.AbfuhrEinlesen.alteFrageMehrere', { name: g.name, turnus: g.turnus, n: g.liste.length }) : $t('od.pages.AbfuhrEinlesen.alteFrage', { name: g.name, turnus: g.turnus })}
+              {wahl.size > 1 && <div className="od-hinweis">{namen(g.liste.map((s) => s.property_id))}</div>}
+              {!g.nachBedarf && erster && erster > addDays(heute, 7) && <div className="od-hinweis">{$t('od.pages.AbfuhrEinlesen.luecke', { tag: mitTag(erster) })}</div>}
+              <JaNein ja={$t('od.pages.AbfuhrEinlesen.alteJa')} nein={$t('od.pages.AbfuhrEinlesen.alteNein')} wert={beenden[g.key]} onChange={(v) => setBeenden((b) => ({ ...b, [g.key]: v }))} />
+            </div>
+          ))}
+          {err && <div className="error-box" role="alert">{err}</div>}
+          {abbruch && !busy && (
+            <div className="error-box" role="alert">
+              {abbruch.grund && <div>{abbruch.grund}</div>}
+              {$t('od.pages.AbfuhrEinlesen.teilweise', { n: fertig.size, m: fertig.size + abbruch.offen.length })}
+              {fertig.size > 0 && <div>{$t('od.pages.AbfuhrEinlesen.objekteFertig', { namen: namen(fertig) })}</div>}
+              <div>{$t('od.pages.AbfuhrEinlesen.objekteOffen', { namen: namen(abbruch.offen) })}</div>
+            </div>
+          )}
+          {busy && busy.m > 1 && (
+            <div className="wd-imp-progress" role="status">
+              <div className="wd-imp-bar">
+                <span style={{ width: `${Math.round((busy.n / busy.m) * 100)}%` }} />
+              </div>
+              <span className="small">
+                {busy.n} / {busy.m}
+              </span>
+            </div>
+          )}
           <div className="row" style={{ justifyContent: 'flex-end', gap: 8 }}>
-            <button type="button" className="btn ghost" disabled={busy} onClick={() => dateiRef.current?.click()}>
-              {$t('od.pages.AbfuhrEinlesen.andereDatei')}
+            <button type="button" className="btn ghost" disabled={!!busy} onClick={() => dateiRef.current?.click()}>
+              {erg ? $t('od.pages.AbfuhrEinlesen.andereDatei') : $t('od.pages.AbfuhrEinlesen.dateiAuswaehlen')}
             </button>
-            <button type="button" className="btn" disabled={busy} onClick={() => void speichern()}>
+            <button type="button" className="btn" disabled={!!busy} onClick={() => void speichern()}>
               {busy ? $t('od.pages.PropertyDetail.speichern2') : $t('od.pages.AbfuhrEinlesen.uebernehmen')}
             </button>
           </div>

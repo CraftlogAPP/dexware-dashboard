@@ -5,7 +5,8 @@
 //   [4] „Heute“ mit Zufalls-Plänen = Rechnung der App (turnus.ts) — offen bis zum Abfuhrtag, erst danach überfällig
 //   [5] Soll/Ist nennt die fehlenden Tage, Vorrat (noch n, letzter am)
 //   [6] Kalenderdatei einlesen: neue Leistungen, vorhandene bekommen die Tage, nichts doppelt
-//   [7] Texte in allen Sprachen, Sammel-Anlage bietet feste Termine nicht an
+//   [7] ein Plan für mehrere Objekte: je Objekt dieselbe Regel, Abbruch mittendrin, zweiter Versuch legt nichts doppelt an
+//   [8] Texte in allen Sprachen, Sammel-Anlage bietet feste Termine nicht an
 //   Die Rechnung selbst (App = Dashboard = Datenbank) prüft ObjektDex/supabase/tests/feste-termine.test.mjs.
 //   node tests/objektdex-feste-termine.test.mjs
 import { readFileSync } from 'node:fs';
@@ -32,6 +33,7 @@ const H = await lade('objektdex/heute.ts');
 const F = await lade('objektdex/festeTermine.ts');
 const K = await lade('objektdex/abfuhrkalender.ts');
 const P = await lade('objektdex/abfuhrPlan.ts');
+const O = await lade('objektdex/objektSuche.ts');
 const { supabaseData } = await lade('objektdex/data.ts');
 let ok = 0;
 let fail = 0;
@@ -124,6 +126,9 @@ console.log('[3] Formular');
   t('verschobener Rausstelltag bleibt', F.tageSetzen(verschoben, ['2027-01-07', '2027-01-21'], 'vortag', heute), { dueDates: ['2027-01-05', '2027-01-20'], dueUntil: ['2027-01-07', '2027-01-21'] });
   t('einen Tag später', K.rausVerschieben(verschoben, '2027-01-05', 1, heute), { dueDates: ['2027-01-06'], dueUntil: ['2027-01-07'] });
   t('nicht nach der Abfuhr, nicht mehr als 7 Tage davor, nicht vor heute', [K.rausVerschieben({ dueDates: ['2027-01-07'], dueUntil: ['2027-01-07'] }, '2027-01-07', 1, heute), K.rausVerschieben({ dueDates: ['2026-12-31'], dueUntil: ['2027-01-07'] }, '2026-12-31', -1, heute), K.rausVerschieben({ dueDates: [heute], dueUntil: ['2026-12-24'] }, heute, -1, heute)], [null, null, null]);
+  t('derselbe Plan noch einmal: verschobener Rausstelltag bleibt', F.terminSpalten(verschoben, ['2027-01-07', '2027-01-21'], 'vortag', heute, false, { von: '2027-01-01', bis: '2027-12-31' }), { due_dates: ['2027-01-05', '2027-01-20'], due_until: ['2027-01-07', '2027-01-21'] });
+  t('„Wann rausstellen?“ umgestellt: alles Offene neu, auch das Verschobene', [F.wannUmstellen(verschoben, 'tag', heute), F.wannUmstellen(verschoben, 'arbeitstag', heute).dueDates], [{ dueDates: ['2027-01-07'], dueUntil: ['2027-01-07'] }, ['2027-01-06']]);
+  t('umgestellt: Vergangenes und heute Erledigtes bleibt', [F.wannUmstellen(alt, 'tag', heute), F.wannUmstellen(F.listeVon({ due_dates: [heute], due_until: ['2026-12-24'] }), 'tag', heute, true)], [{ dueDates: ['2026-12-08', '2026-12-22', '2027-01-11'], dueUntil: ['2026-12-09', '2026-12-23', '2027-01-11'] }, { dueDates: [heute], dueUntil: ['2026-12-24'] }]);
   t('Regel erkannt: letzter Arbeitstag davor', F.wannVon(alt, heute), 'arbeitstag');
   t('ohne Termine keine Regel', F.wannVon(F.listeVon(null), heute), null);
   t('unverändert gespeichert bleibt alles gleich', F.terminSpalten(alt, K.abfuhrTage(alt), 'arbeitstag', heute), { due_dates: alt.dueDates, due_until: alt.dueUntil });
@@ -132,7 +137,7 @@ console.log('[3] Formular');
   t('Abfuhr heute, am Tag davor ist vorbei: heute', F.terminSpalten(F.listeVon(null), [heute], 'vortag', heute), { due_dates: [heute], due_until: [heute] });
   const morgen = F.listeVon({ due_dates: [heute], due_until: ['2026-12-24'] });
   t('heute schon rausgestellt: andere Regel macht es nicht morgen noch einmal fällig', F.terminSpalten(morgen, ['2026-12-24'], 'tag', heute, true), { due_dates: [heute], due_until: ['2026-12-24'] });
-  t('heute noch nicht erledigt: andere Regel gilt sofort', F.terminSpalten(morgen, ['2026-12-24'], 'tag', heute), { due_dates: ['2026-12-24'], due_until: ['2026-12-24'] });
+  t('heute noch nicht erledigt: andere Regel gilt sofort', F.alsSpalten(F.wannUmstellen(morgen, 'tag', heute)), { due_dates: ['2026-12-24'], due_until: ['2026-12-24'] });
   for (let r = 0; r < 600; r++) {
     const wann = K.RAUSSTELLEN[zufall(3)];
     const erledigt = !zufall(3);
@@ -228,13 +233,17 @@ console.log('[6] Kalenderdatei einlesen');
   const e = K.leseKalender(new TextEncoder().encode(datei), heute);
   t('gelesen: Abfälle und Vorschlag', e.gruppen.map((g) => [g.name, g.tage.length, g.vorschlag]), [['Restmüll', 10, true], ['Biotonne', 10, true], ['Schadstoffmobil', 1, false]]);
   const zeilen = e.gruppen.map((g) => ({ schluessel: g.name, art: g.art, tage: g.tage, von: g.von, bis: g.bis, an: g.vorschlag, name: g.name }));
-  const plan = (o = {}) => P.abfuhrAuftraege({ zeilen, wann: 'arbeitstag', amVorabend: false, services: [], propertyId: 'p', heute, neueId: (k) => `id-${k}`, heuteGetan: new Set(), ...o });
+  const plan = (o = {}) => P.abfuhrAuftraege({ zeilen, wann: 'arbeitstag', services: [], propertyId: 'p', heute, neueId: (k) => `id-${k}`, antworten: {}, heuteGetan: new Set(), ...o });
 
   const neu = plan();
   t('neu: nur Angekreuztes', neu.map((a) => [a.art, a.zeile.id, a.zeile.name, a.zeile.cadence, a.zeile.template_key, a.zeile.sort]), [['neu', 'id-Restmüll', 'Restmüll', 'on_demand', 'bins', 0], ['neu', 'id-Biotonne', 'Biotonne', 'on_demand', 'bins', 1]]);
   t('Montag abgeholt, Freitag rausstellen', [neu[0].zeile.due_dates[0], neu[0].zeile.due_until[0]], ['2026-12-25', '2026-12-28']);
   t('Zeile wird als feste Termine gelesen', F.leistungLesen(zeile(neu[0].zeile)).cadence, 'dates');
-  t('Datei nennt den Abend davor: ein Tag später', plan({ amVorabend: true, wann: 'vortag' })[0].zeile.due_dates[0], '2026-12-28');
+  t('Datei nennt den Abend davor: ein Tag später', plan({ zeilen: P.tageVerschieben(zeilen, 1, heute), wann: 'vortag' })[0].zeile.due_dates[0], '2026-12-28');
+  t('anders beantwortet: wieder wie in der Datei', P.tageVerschieben(P.tageVerschieben(zeilen, 1, heute), -1, heute), zeilen);
+  const hand = { schluessel: 'h', art: 'glas', name: 'Glas', tage: ['2027-02-01'], ...P.NUR_DAZU, an: true };
+  t('von Hand ausgewählte Tage verschiebt die Antwort nicht', P.tageVerschieben([hand], 1, heute), [hand]);
+  t('von Hand ausgewählte Tage kommen nur dazu', plan({ zeilen: [hand], services: [F.leistungLesen(zeile({ name: 'Glas', due_dates: ['2027-01-04', '2027-03-01'], due_until: ['2027-01-04', '2027-03-01'] }))], wann: 'tag' })[0].eingabe.due_dates, ['2027-01-04', '2027-02-01', '2027-03-01']);
   t('nichts angekreuzt: nichts zu tun', plan({ zeilen: zeilen.map((z) => ({ ...z, an: false })) }), []);
 
   // Leistung gibt es schon: gleiche Leistung, neue Tage; Termine außerhalb der Datei bleiben
@@ -259,19 +268,161 @@ console.log('[6] Kalenderdatei einlesen');
   t('auch eine eigene mit gleichem Namen wie ein angekreuzter Abfall', alte([{ ...woche, id: 'e', template_key: null, name: ' restmüll' }, { ...woche, id: 'n', template_key: null, name: 'Schadstoffmobil' }]), ['e']);
   t('nicht, wenn beendet, anderes Objekt oder schon feste Termine', alte([{ ...woche, active: false }, { ...woche, property_id: 'q' }, { ...woche, cadence: 'dates' }]), []);
   t('gleicher Name ohne feste Termine: neue Leistung, die alte wird gefragt', plan({ services: [{ ...woche, name: 'Restmüll' }] }).map((a) => a.art), ['neu', 'neu']);
-  t('ab wann wieder rauszustellen ist', [P.ersterRausstellTag(zeilen, 'arbeitstag', false, heute), P.ersterRausstellTag(zeilen, 'tag', true, heute), P.ersterRausstellTag([], 'tag', false, heute)], ['2026-12-25', '2026-12-29', null]);
+  t('ab wann wieder rauszustellen ist', [P.ersterRausstellTag(zeilen, 'arbeitstag', heute), P.ersterRausstellTag(P.tageVerschieben(zeilen, 1, heute), 'tag', heute), P.ersterRausstellTag([], 'tag', heute)], ['2026-12-25', '2026-12-29', null]);
   t('keine Kalenderdatei', K.leseKalender('<html>Seite</html>', heute).termine, 0);
+  t('nur eine Nachricht des Entsorgers', K.leseKalender(ics([['2027-01-04', 'Achtung: Bitte laden Sie den Kalender neu herunter']]), heute).nurHinweis, 'Achtung: Bitte laden Sie den Kalender neu herunter');
   t('nur Vergangenes', K.leseKalender(ics(alle14('2025-01-07', 'Restmüll', 5)), heute).gruppen, []);
 }
 
-console.log('[7] Texte');
+console.log('[7] ein Plan für mehrere Objekte');
+{
+  const heute = '2026-12-23';
+  const z = (name, tage) => ({ schluessel: name, art: 'rest', name, tage, von: tage[0], bis: tage.at(-1), an: true });
+  const zeilen = [z('Restmüll', ['2027-01-05', '2027-01-19', '2027-02-02']), z('Papier', ['2027-01-12', '2027-02-09'])];
+  /** Ersatz für die Datenbank: 35 Objekte, jedes zweite mit alter Wochen-Leistung, eines schon mit Restmüll-Terminen */
+  const objektIds = Array.from({ length: 35 }, (_, i) => `o${i}`);
+  const neueDb = () => {
+    const tab = new Map();
+    for (const [i, o] of objektIds.entries()) if (i % 2 === 0) tab.set(`w${i}`, zeile({ id: `w${i}`, property_id: o, name: 'Mülltonnen raus/rein', template_key: 'bins', cadence: 'weekly', weekdays: [i % 4 ? 2 : 5] }));
+    tab.set('r3', zeile({ id: 'r3', property_id: 'o3', name: 'Restmüll', template_key: 'bins', due_dates: ['2026-12-21', '2027-01-08'], due_until: ['2026-12-22', '2027-01-09'] }));
+    const db = {
+      tab,
+      schritte: 0,
+      stoerung: () => null,
+      async schritt(was, id, tun) {
+        db.schritte++;
+        const s = db.stoerung(was, id, db.schritte);
+        if (s === 'vorher') throw new Error('keine Verbindung');
+        tun();
+        if (s === 'nachher') throw new Error('Antwort verloren');
+      },
+      createServices: (rows) =>
+        db.schritt('neu', rows[0].property_id, () => {
+          for (const r of rows) if (tab.has(r.id)) throw new Error('gibt es schon');
+          for (const r of rows) tab.set(r.id, zeile({ ...r }));
+        }),
+      saveService: (e) => db.schritt('aendern', e.property_id, () => tab.set(e.id, { ...tab.get(e.id), ...F.turnusSpalten(e) })),
+      setServiceActive: (id, active) => db.schritt('ende', tab.get(id).property_id, () => tab.set(id, { ...tab.get(id), active })),
+      lesen: () => [...tab.values()].map(F.leistungLesen),
+    };
+    return db;
+  };
+  const ids = new Map();
+  let laufend = 0;
+  const lauf = (db, welche = objektIds, o = {}) =>
+    P.planSpeichern({
+      objektIds: welche,
+      zeilen,
+      wann: 'vortag',
+      services: db.lesen(),
+      heute,
+      heuteGetan: new Set(),
+      beenden: new Set(db.lesen().filter((s) => s.cadence === 'weekly' && s.active).map((s) => s.id)),
+      antworten: {},
+      neueId: (p, k) => ids.get(p + k) ?? (ids.set(p + k, `n${laufend++}`), ids.get(p + k)),
+      data: db,
+      ...o,
+    });
+  /** Endstand ohne Kennungen */
+  const bild = (db) => objektIds.map((o) => db.lesen().filter((s) => s.property_id === o).map((s) => [s.name, s.active, s.cadence, s.due_dates, s.due_until]).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+
+  const gut = neueDb();
+  const stand = [];
+  t('alle Objekte fertig', await lauf(gut, objektIds, { fortschritt: (n) => stand.push(n) }), { fertig: objektIds, offen: [], grund: null });
+  t('Fortschritt zählt Objekte', [stand.length, stand.at(-1)], [35, 35]);
+  const soll = bild(gut);
+  t('je Objekt eine Leistung je Tonne', soll.every((l) => l.filter((s) => s[2] === 'dates' && s[1]).length === 2), true);
+  t('neue Leistung: Tage und Abfuhr', soll[1][1], ['Restmüll', true, 'dates', ['2027-01-04', '2027-01-18', '2027-02-01'], ['2027-01-05', '2027-01-19', '2027-02-02']]);
+  t('vorhandene Leistung behält Kennung und Vergangenes', [gut.tab.get('r3').due_dates, bild(gut)[3].length], [['2026-12-21', '2027-01-04', '2027-01-18', '2027-02-01'], 2]);
+  t('alte Leistungen beendet', gut.lesen().filter((s) => s.cadence === 'weekly' && s.active).length, 0);
+  t('noch einmal derselbe Plan: ändert nichts', (await lauf(gut), bild(gut)), soll);
+
+  t('ohne Antwort „beenden“ bleibt die alte Leistung', await (async () => {
+    const db = neueDb();
+    await lauf(db, ['o0'], { beenden: new Set() });
+    return db.tab.get('w0').active;
+  })(), true);
+
+  // Abbruch an jeder einzelnen Stelle, vor oder nach dem Speichern: Bericht stimmt, zweiter Versuch ergibt genau denselben Endstand
+  const schritte = await (async () => {
+    const db = neueDb();
+    await lauf(db);
+    return db.schritte;
+  })();
+  let bericht = 0;
+  let luecke = 0;
+  let gleich = 0;
+  for (let k = 1; k <= schritte; k++)
+    for (const art of ['vorher', 'nachher']) {
+      ids.clear();
+      const db = neueDb();
+      db.stoerung = (_w, _i, n) => (n === k ? art : n > k ? 'vorher' : null);
+      const r = await lauf(db);
+      const jetzt = bild(db);
+      // „fertig“ heißt wirklich fertig, und nichts ist verschwunden
+      if (r.fertig.every((o) => JSON.stringify(jetzt[objektIds.indexOf(o)]) === JSON.stringify(soll[objektIds.indexOf(o)])) && r.fertig.length + r.offen.length === 35 && r.offen.length > 0 && r.grund) bericht++;
+      if (jetzt.every((l, i) => i % 2 || l.some((s) => s[1]))) luecke++;
+      db.stoerung = () => null;
+      const r2 = await lauf(db, r.offen);
+      if (!r2.offen.length && JSON.stringify(bild(db)) === JSON.stringify(soll)) gleich++;
+    }
+  t(`Abbruch an allen ${schritte} Stellen: Bericht stimmt`, bericht, 2 * schritte);
+  t('nach einem Abbruch hat kein Objekt eine Lücke', luecke, 2 * schritte);
+  t('zweiter Versuch: nichts doppelt, nichts vergessen', gleich, 2 * schritte);
+
+  // hakt es nur bei einem Objekt, kommen die anderen trotzdem dran
+  ids.clear();
+  const eines = neueDb();
+  eines.stoerung = (_w, o) => (o === 'o5' ? 'vorher' : null);
+  const r = await lauf(eines);
+  t('ein Objekt klappt nicht: nur dieses bleibt offen', [r.offen, r.fertig.length, r.grund], [['o5'], 34, 'keine Verbindung']);
+  // Verbindung weg: nicht 35-mal vergeblich versuchen
+  const weg = neueDb();
+  weg.stoerung = () => 'vorher';
+  const r3 = await lauf(weg);
+  t('Verbindung weg: nach zwei Fehlern Schluss', [weg.schritte, r3.offen.length, r3.fertig.length], [2, 35, 0]);
+
+  // Frage nach alten Leistungen: je Name und Rhythmus einmal
+  const g = P.alteGruppen(objektIds, neueDb().lesen(), zeilen);
+  t('alte Leistungen: eine Frage je Rhythmus', g.map((x) => [x.name, x.turnus, x.liste.length]), [['Mülltonnen raus/rein', 'Jeden Freitag', 9], ['Mülltonnen raus/rein', 'Jeden Dienstag', 9]]);
+  t('nur gewählte Objekte werden gefragt', P.alteGruppen(['o1', 'o2'], neueDb().lesen(), zeilen).map((x) => x.liste.length), [1]);
+
+  // Dieselbe Tonne unter anderem Namen: „Restmüll“ läuft, die neue Datei sagt „Restabfalltonne(14tgl.)“
+  const neueNamen = [z('Restabfalltonne(14tgl.)', zeilen[0].tage), { ...z('Papier', zeilen[1].tage), art: 'papier' }];
+  const frage = (antwort, services = neueDb().lesen(), ids = objektIds) => P.gleicheAnObjekten(ids, services, neueNamen, antwort);
+  const KEY = 'Restabfalltonne(14tgl.)|restmüll';
+  t('gefragt wird einmal, mit den Objekten dazu', frage({}).fragen.map(({ key, neu, da, objekte }) => ({ key, neu, da, objekte })), [{ key: KEY, neu: 'Restabfalltonne(14tgl.)', da: 'Restmüll', objekte: ['o3'] }]);
+  const mitAntwort = async (a) => {
+    ids.clear();
+    const db = neueDb();
+    await lauf(db, ['o3'], { zeilen: neueNamen, antworten: { [KEY]: a } });
+    return db.lesen().filter((s) => s.property_id === 'o3').map((s) => [s.name, s.due_until]);
+  };
+  t('Ja: vorhandene Leistung bekommt die Termine und behält ihren Namen', await mitAntwort(true), [['Restmüll', ['2026-12-22', ...zeilen[0].tage]], ['Papier', zeilen[1].tage]]);
+  t('Nein: beide laufen', await mitAntwort(false), [['Restmüll', ['2026-12-22', '2027-01-09']], ['Restabfalltonne(14tgl.)', zeilen[0].tage], ['Papier', zeilen[1].tage]]);
+  t('nach „Ja“ steht sie bei „bekommen die neuen Termine“', frage({ [KEY]: true }).bekommen, ['Restmüll']);
+  t('eigener Name mit erkennbarer Art wird auch gefragt', P.gleicheAnObjekten(['o3'], neueDb().lesen(), [{ ...z('Restabfall', ['2027-01-05']), art: 'sonst' }], {}).fragen.length, 1);
+  t('unklare Art: keine Frage', P.gleicheAnObjekten(['o3'], neueDb().lesen(), [{ ...z('Tonne hinten', ['2027-01-05']), art: 'sonst' }], {}).fragen, []);
+  t('auch eine Leistung ohne Vorlage zählt', P.gleicheAnObjekten(['x'], [F.leistungLesen(zeile({ property_id: 'x', name: 'Restmüll', template_key: null, due_dates: ['2027-01-05'], due_until: ['2027-01-05'] }))], zeilen, {}).bekommen, ['Restmüll']);
+  t('kyrillische Namen bleiben verschieden', P.abfuhrAuftraege({ zeilen: [z('Смесени отпадъци', ['2027-01-05']), z('Хартия', ['2027-01-06'])], wann: 'tag', services: [], propertyId: 'p', heute, heuteGetan: new Set(), antworten: {}, neueId: (k) => k }).map((a) => a.zeile.name), ['Смесени отпадъци', 'Хартия']);
+
+  // Ort aus der Adresse
+  t('Ort aus der Adresse', ['Lindenstraße 12, 80331 München', 'Hauptplatz 1, A-1010 Wien', '80331 München, Lindenstr. 12', 'Lindenstraße 12 82418 Murnau a. Staffelsee', 'ul. Długa 3, 00-001 Warszawa', 'Storgatan 1, 123 45 Stockholm', 'Damrak 1, 1012 AB Amsterdam', 'Via Roma 1, 20121 Milano (MI)', '1200 Main Street, Springfield, IL 62701', '10 Downing Street, London SW1A 2AA', 'Lindenstraße 12', '', null].map(O.ortVon), ['München', 'Wien', 'München', 'Murnau a. Staffelsee', 'Warszawa', 'Stockholm', 'Amsterdam', 'Milano (MI)', null, null, null, null, null]);
+  const p = (name, address) => ({ name, address });
+  t('nach Ort geordnet, ohne Ort am Ende', O.nachOrt([p('C', 'x'), p('B', 'Weg 1, 82418 Murnau'), p('Z', 'Weg 2, 82433 Bad Kohlgrub'), p('A', 'Weg 3, 82418 MURNAU')]).map((x) => [x.ort, x.objekte.map((o) => o.name)]), [['Bad Kohlgrub', ['Z']], ['Murnau', ['A', 'B']], [null, ['C']]]);
+  t('Suche: Wörter in Name, Adresse, Auftraggeber', [O.trifft({ name: 'WEG Süd', address: 'Weg 1, 82418 Murnau', customer_name: 'Müller' }, 'murnau muller'), O.trifft({ name: 'WEG Süd', address: '', customer_name: null }, 'nord'), O.trifft({ name: 'A', address: '', customer_name: null }, ' ')], [true, false, true]);
+}
+
+console.log('[8] Texte');
 {
   const DE = Object.assign({}, ...['od', 'od-pages'].map((d) => Object.fromEntries([...readFileSync(path.join(S, 'i18n/de', `${d}.ts`), 'utf8').matchAll(/^  '([^']+)':/gm)].map((m) => [m[1], 1]))));
   const SCHLUESSEL = Object.keys(DE).filter((k) => /^od\.pages\.(TerminKalender|AbfuhrEinlesen)\.|^od\.turnus\.(festeTermine|nochTermine|keineTermineMehr|abfuhrHeute|rausAbfuhr)$/.test(k));
-  t('Texte gefunden', SCHLUESSEL.length, 57);
+  t('Texte gefunden', SCHLUESSEL.length, 79);
   t('de: Rhythmus', T.cadenceText(H.alsTurnus(F.leistungLesen(zeile({ due_dates: [], due_until: [] })))), 'Feste Termine');
   for (const s of I.SPRACHEN.filter((x) => x !== 'de')) {
     const tab = Object.assign({}, ...['od', 'od-pages'].map((d) => JSON.parse(readFileSync(path.join(S, 'i18n', s, `${d}.json`), 'utf8'))));
+    // Namen der Tonnen zum Antippen müssen als ihre Art erkannt werden, sonst fehlt nächstes Jahr die Frage „dieselbe Tonne?“
+    for (const [k, art] of [['Rest', 'rest'], ['Bio', 'bio'], ['Papier', 'papier'], ['Verpackung', 'verpackung'], ['Glas', 'glas']]) t(`${s}: Tonne ${k}`, [tab[`od.pages.AbfuhrEinlesen.tonne${k}`], K.tonnenart(tab[`od.pages.AbfuhrEinlesen.tonne${k}`])].at(-1), art);
     for (const k of SCHLUESSEL) t(`${s}: ${k}`, typeof tab[k] === 'string' && tab[k].length > 2, true);
   }
   const quelle = readFileSync(path.join(S, 'objektdex/pages/Leistungen.tsx'), 'utf8');

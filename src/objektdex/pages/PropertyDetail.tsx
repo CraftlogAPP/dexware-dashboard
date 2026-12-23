@@ -8,8 +8,8 @@ import { LoadGuard, useAsync } from '../../components/ui';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { useOd } from '../context';
 import { alsTurnus, heuteObjekt } from '../heute';
-import { abfuhrTage, neueTermine, terminEnde, type Rausstellen, type TerminListe } from '../abfuhrkalender';
-import { alsSpalten, festeTage, listeVon, tageSetzen, terminVorrat, wannVon } from '../festeTermine';
+import { abfuhrTage, terminEnde, tonnenart, type Rausstellen, type TerminListe } from '../abfuhrkalender';
+import { alsSpalten, festeTage, listeVon, tageSetzen, terminVorrat, wannUmstellen, wannVon } from '../festeTermine';
 import { NaechsteTermine, TerminKalender, WannWahl } from '../TerminKalender';
 import { AbfuhrEinlesen } from './AbfuhrEinlesen';
 import { DayBadge, fmtDateTimeB, SollIstBadge } from '../parts';
@@ -49,7 +49,7 @@ export function PropertyDetail() {
   const { data, role, base } = useOd();
   const today = todayBerlin();
   const [editing, setEditing] = useState(false);
-  const [svcEdit, setSvcEdit] = useState<OdService | 'new' | 'termine' | null>(null);
+  const [svcEdit, setSvcEdit] = useState<OdService | 'new' | null>(null);
   const [einlesen, setEinlesen] = useState(false);
   const [busy, setBusy] = useState(false);
   const state = useAsync(async () => {
@@ -320,21 +320,14 @@ export function PropertyDetail() {
             {einlesen && (
               <AbfuhrEinlesen
                 propertyId={p.id}
-                services={services}
-                heuteGetan={heuteGetan}
                 onClose={() => setEinlesen(false)}
                 onSaved={state.reload}
-                onOhneDatei={() => {
-                  setEinlesen(false);
-                  setSvcEdit('termine');
-                }}
               />
             )}
             {svcEdit && (
               <ServiceDialog
                 propertyId={p.id}
                 service={typeof svcEdit === 'string' ? null : svcEdit}
-                mitTerminen={svcEdit === 'termine'}
                 heuteErledigt={typeof svcEdit !== 'string' && heuteGetan.has(svcEdit.id)}
                 // Tonnen mit festen Terminen gibt es mehrmals (Restmüll, Papier …)
                 existing={services.filter((x) => x.active && x.cadence !== 'dates').map((x) => x.template_key ?? '')}
@@ -458,15 +451,12 @@ function ServiceDialog({
   service,
   existing,
   festeTermine,
-  mitTerminen,
   heuteErledigt,
   onClose,
   onSaved,
 }: {
   propertyId: string;
   service: OdService | null;
-  /** neu: gleich mit „Feste Termine“ öffnen (Abfuhrkalender ohne Datei) */
-  mitTerminen: boolean;
   /** heute schon gemacht: dann bleibt auch der heutige Termin, wie er ist */
   heuteErledigt: boolean;
   /** Die Datenbank kennt feste Termine (Abfuhrkalender) */
@@ -477,9 +467,9 @@ function ServiceDialog({
 }) {
   const { data } = useOd();
   const today = todayBerlin();
-  const [template, setTemplate] = useState<string>(service?.template_key ?? (mitTerminen ? 'bins' : ''));
+  const [template, setTemplate] = useState<string>(service?.template_key ?? '');
   const [name, setName] = useState(service?.name ?? '');
-  const [cadence, setCadence] = useState<Cadence>(service?.cadence ?? (mitTerminen ? 'dates' : 'weekly'));
+  const [cadence, setCadence] = useState<Cadence>(service?.cadence ?? 'weekly');
   const [weekdays, setWeekdays] = useState<number[]>(service?.weekdays ?? [1]);
   const [monthDay, setMonthDay] = useState<number>(service?.month_day ?? 1);
   const [monthInterval, setMonthInterval] = useState<number>(service?.month_interval ?? 1);
@@ -565,16 +555,7 @@ function ServiceDialog({
 
   return (
     <Modal title={service ? $t('od.pages.PropertyDetail.leistungAendern') : $t('od.pages.PropertyDetail.leistungAnlegen')} onClose={onClose}>
-      {mitTerminen && (
-        <div className="od-chips" style={{ marginBottom: 12 }}>
-          {[$t('od.pages.AbfuhrEinlesen.tonneRest'), $t('od.pages.AbfuhrEinlesen.tonneBio'), $t('od.pages.AbfuhrEinlesen.tonnePapier'), $t('od.pages.AbfuhrEinlesen.tonneVerpackung'), $t('od.pages.AbfuhrEinlesen.tonneGlas')].map((n) => (
-            <button key={n} type="button" aria-pressed={name === n} className={`od-chip ${name === n ? 'on' : ''}`} onClick={() => setName(n)}>
-              {n}
-            </button>
-          ))}
-        </div>
-      )}
-      {!service && !mitTerminen && (
+      {!service && (
         <div className="od-chips" style={{ marginBottom: 12 }}>
           {SERVICE_TEMPLATES.map((t) => (
             <button
@@ -591,7 +572,7 @@ function ServiceDialog({
       )}
       <label className="field">
         {$t('od.pages.PropertyDetail.leistung2')}
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={mitTerminen ? undefined : $t('od.pages.PropertyDetail.zBTreppenhausreinigung')} maxLength={80} />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={$t('od.pages.PropertyDetail.zBTreppenhausreinigung')} maxLength={80} />
       </label>
       <div className="field">
         {$t('od.pages.PropertyDetail.wieOft')}
@@ -671,10 +652,12 @@ function ServiceDialog({
             titel={$t('od.pages.TerminKalender.wannZuTun')}
             amTag={$t('od.pages.TerminKalender.amTagSelbst')}
             hinweis={$t('od.pages.TerminKalender.arbeitstageHier')}
+            tonnen={template === 'bins' || tonnenart(name) !== 'sonst'}
             wert={wann}
             onChange={(w) => {
+              if (w === wann) return;
               setWann(w);
-              termineSetzen(neueTermine(liste, tage, w, today, null, heuteErledigt));
+              termineSetzen(wannUmstellen(liste, w, today, heuteErledigt));
             }}
           />
           {mitVorlauf && <NaechsteTermine liste={liste} heute={today} heuteErledigt={heuteErledigt} onChange={termineSetzen} />}

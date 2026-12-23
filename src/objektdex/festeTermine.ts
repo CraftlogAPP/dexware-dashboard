@@ -62,6 +62,10 @@ export function tageSetzen(liste: TerminListe, tage: readonly Day[], wann: Rauss
   return anders.reduce((l, d) => tagUmschalten(l, d, wann, heute, heuteErledigt), liste);
 }
 
+/** „Wann rausstellen?“ in der Leistung umgestellt: alle offenen Termine neu, auch von Hand verschobene (sonst behielten sie ihren Tag) */
+export const wannUmstellen = (liste: TerminListe, wann: Rausstellen, heute: Day, heuteErledigt = false): TerminListe =>
+  neueTermine(neueTermine(liste, [], wann, heute, null, heuteErledigt), abfuhrTage(liste), wann, heute, null, heuteErledigt);
+
 export const alsSpalten = (l: TerminListe) => ({ due_dates: l.dueDates, due_until: l.dueUntil });
 
 /**
