@@ -193,6 +193,16 @@ ok('Arbeitszeitbuch: Fußnoten + Fußtext', /Ende 11:30 → 12:00/.test(html) &&
 const offenFR = [B('auftrag', T(2026, 11, 24, 8, 0), null)];
 const htmlFR = D.arbeitszeitbuchHtml({ orgName: 'Muster', monat: new Date(2026, 10, 1), land: 'XX', soll: null, personen: [{ name: 'Tom', tage: Z.tageDerPerson(offenFR, new Date(2026, 10, 1), new Date(2026, 11, 1), { land: 'FR' }, NOW), blocks: offenFR, verlauf: [] }], now: NOW });
 ok('Arbeitszeitbuch FR: Hinweis „Ende fehlt“ bleibt, kein Paragraf, keine leere Klammer', /Hinweise Arbeitszeit — ohne Gewähr/.test(htmlFR) && /Ende fehlt/.test(htmlFR) && !/§|Art\.|AZG|ArbZG|\(\)|undefined/.test(htmlFR));
+// Land nicht gewählt (23.12.2026): am Bildschirm nach der Zeitzone, Druck und Excel auf jedem Gerät gleich und neutral
+ok('Land der Zeitzone: Wien, Berlin, Zürich, sonst keine Angabe', ['Europe/Vienna', 'Europe/Berlin', 'Europe/Zurich', 'Europe/Rome'].map((z) => Z.zeitzonenLand(z)).join() === 'AT,DE,CH,');
+ok('gewähltes Land gewinnt, ohne Angabe zählt die Zeitzone', Z.mitLand({ land: 'AT' }, 'Europe/Berlin').land === 'AT' && Z.mitLand({ land: null }, 'Europe/Berlin').land === 'DE' && Z.lawLandOf(Z.mitLand({ land: null }, 'Europe/Rome').land) === 'AT');
+const ohne = Z.buchOrg({ ...ORG_AT, land: null, soll_woche_min: 2400 });
+ok('Arbeitszeitbuch ohne Land: neutral und ohne Soll; mit Land unverändert', ohne.land === 'XX' && ohne.soll_woche_min === null && Z.buchOrg(ORG_DE) === ORG_DE);
+const ohneTage = Z.tageDerPerson(mitStrich, new Date(2026, 10, 1), new Date(2026, 11, 1), ohne, NOW);
+const htmlOhne = D.arbeitszeitbuchHtml({ orgName: 'Muster', monat: new Date(2026, 10, 1), land: Z.lawLandOf(ohne.land), soll: Z.sollOf(ohne), ohneLand: true, personen: [{ name: 'Tom', tage: ohneTage, blocks: mitStrich, verlauf }], now: NOW });
+ok('Druck ohne Land: kein Paragraf, keine Feiertage, kein Soll, Grund im Fuß', !/§|AZG|ArbZG|Allerheiligen|class="n">Soll</.test(htmlOhne) && /Für den Betrieb ist kein Land gewählt/.test(htmlOhne) && !/kein Land gewählt/.test(html));
+const infoOhne = JSON.stringify(X.zeitSheets({ orgName: 'Muster', zeitraum: 'November 2026', land: 'XX', ohneLand: true, personen: [{ name: 'Tom', tage: ohneTage, blocks: mitStrich }], now: NOW }));
+ok('Excel ohne Land: neutrale Grundlage mit Grund', /Arbeitszeitaufzeichnung\. Für den Betrieb ist kein Land gewählt/.test(infoOhne) && !/26 AZG|ArbZG/.test(infoOhne));
 const zhtml = D.stundenzettelHtml({ orgName: 'Muster', titel: 'Familie Maier', unter: 'Hauptstraße 5', zeilen: Z.stundenzettel(zettel, { jobId: 'j1' }, true, 'u1', NOW), notiz: 'Leitung <neu>', now: NOW });
 ok('Stundenzettel: Summe 2 Stellen (0,33 + 4,67 + 4,83 = 9,83), Unterschrift Kunde, maskiert', /9,83/.test(zhtml) && /Unterschrift Kunde/.test(zhtml) && /Leitung &lt;neu&gt;/.test(zhtml), zhtml.match(/Summe[^<]*<[^>]*>[^<]*/)?.[0]);
 const sheets = X.zeitSheets({ orgName: 'Muster', zeitraum: 'November 2026', land: 'DE', personen: [{ name: 'Tom', tage: Z.tageDerPerson(mitStrich, new Date(2026, 10, 1), new Date(2026, 11, 1), ORG_DE, NOW), blocks: mitStrich }], now: NOW });
