@@ -706,7 +706,7 @@
  "rahmen.lib.webOnboarding.dasTeamIstVoll": "A csapat megtelt. Kérd meg {{who}}, hogy az appban ({{appName}}) {{where}} oldjon fel további helyeket.",
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": "Eltávolítottak ebből a csapatból. Kérd meg {{who}}, hogy küldjön új csapatkódot.",
  "rahmen.lib.webOnboarding.eigenerBetrieb": "Saját cég",
- "rahmen.lib.webOnboarding.ichWurdeEingeladen": "Meghívtak",
+ "rahmen.lib.webOnboarding.ichWurdeEingeladen": "Meghívást kaptam",
  "rahmen.lib.webOnboarding.einmaligEinrichtenDeinTeam": "Egyszeri beállítás – utána a csapatod {{docs}} mind ennél a cégnél rögzíti.",
  "rahmen.lib.webOnboarding.betriebsname": "Cégnév *",
  "rahmen.lib.webOnboarding.adresseOptional": "Cím (nem kötelező)",

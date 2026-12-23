@@ -74,8 +74,8 @@ console.log('\n[2] Stand, Adresse, Zustand');
   check('Adresse: zu lang → null', B.adresseNormal(`${'a'.repeat(250)}@b.at`) === null);
   check('Zustand aus', B.zustandText(leer).ton === 'muted' && B.zustandText(leer).text === 'Aus – dein Auftraggeber bekommt keine Mails.' && B.plakette(leer).text === 'Aus');
   const aktiv = { ...st, status: 'aktiv' };
-  check('Zustand aktiv: „gegen 18 Uhr“, „An Tagen ohne Einsatz kommt keine“ → Plakette „Aktiv“',
-    B.zustandText(aktiv).text === 'Aktiv – nach jedem Tag mit Einsatz kommt gegen 18 Uhr eine Mail. An Tagen ohne Einsatz kommt keine.' && B.plakette(aktiv).text === 'Aktiv' && B.plakette(aktiv).ton === 'green');
+  check('Zustand aktiv: „abends“, „An Tagen ohne Einsatz kommt keine“ → Plakette „Aktiv“',
+    B.zustandText(aktiv).text === 'Aktiv – nach jedem Tag mit Einsatz kommt abends eine Mail. An Tagen ohne Einsatz kommt keine.' && B.plakette(aktiv).text === 'Aktiv' && B.plakette(aktiv).ton === 'green');
   check('Rücklauf: prüfen + erneut / nach 3×: andere Adresse → „Gestoppt“',
     /erneut versuchen/.test(B.zustandText(st).text) && /andere Adresse/.test(B.zustandText({ ...st, ruecklaufN: 3 }).text) && B.plakette(st).text === 'Gestoppt');
   check('abgemeldet / Beschwerde → „Abbestellt“',
@@ -87,7 +87,7 @@ console.log('\n[2] Stand, Adresse, Zustand');
   check('Mail-Zeile: 1 Mail / keine', B.mailZeile({ mails: 1, letzteMailAt: '2026-12-15T17:02:00Z' }, W).startsWith('Bisher 1 Mail ·') && B.mailZeile({ mails: 0, letzteMailAt: null }, W) === '');
   const frage = B.einschaltFrage('a@b.at', 'WEG Lindenweg 4');
   check('Rückfrage wie die App: Adresse, Objekt, „Frühere Einsätze werden nicht geschickt“',
-    frage.startsWith('Nachweis automatisch schicken?\n\nAb heute bekommt a@b.at nach jedem Tag mit Einsatz gegen 18 Uhr den Nachweis für „WEG Lindenweg 4“.') && /Frühere Einsätze werden nicht geschickt/.test(frage) && /Bitte nur einschalten/.test(frage));
+    frage.startsWith('Nachweis automatisch schicken?\n\nAb heute bekommt a@b.at nach jedem Tag mit Einsatz abends den Nachweis für „WEG Lindenweg 4“.') && /Frühere Einsätze werden nicht geschickt/.test(frage) && /Bitte nur einschalten/.test(frage));
   check('Rückfrage ohne Objektname → „dieses Objekt“', /„dieses Objekt“/.test(B.einschaltFrage('a@b.at', ' ')));
 }
 
@@ -237,7 +237,7 @@ if (mobil && existsSync(path.join(mobil, 'src/lib/auftraggeberMail.ts'))) {
   const saetze = [B.zustandText({ email: 'a@b.at', an: false }).text];
   for (const st of [{ status: 'abgemeldet' }, { status: 'beschwerde' }, { status: 'ruecklauf', ruecklaufN: 1 }, { status: 'ruecklauf', ruecklaufN: 3 }, { status: 'aktiv', linkAbgelaufen: true, link: true }, { status: 'aktiv', link: false }])
     saetze.push(B.zustandText({ email: 'a@b.at', an: true, ...st }).text);
-  const fehlt = saetze.filter((s) => !inApp(s.replace('18 Uhr', '${MAIL_UHRZEIT}')) && !inApp(s));
+  const fehlt = saetze.filter((s) => !inApp(s.replace('kommt abends', 'kommt ${MAIL_UHRZEIT}')) && !inApp(s));
   check('Zustands-Sätze wortgleich mit der App', fehlt.length === 0, fehlt);
   const feste = [B.TEXT_BERICHT_PRO, B.TEXT_BERICHT_FREISCHALTUNG, B.TEXT_BERICHT_ROLLE, B.TEXT_ADRESSE_AUFTRAGGEBER, B.TEXT_ADRESSE, B.TEXT_ADRESSE_ANTWORT];
   const fehltFest = feste.filter((s) => !inApp(s));
@@ -245,18 +245,20 @@ if (mobil && existsSync(path.join(mobil, 'src/lib/auftraggeberMail.ts'))) {
   check('Absender in beiden Vorschauen aus dem Mail-Modul', /\{absenderAnzeige\(modell\.betrieb[,)]/.test(vorschau0) && /\{absenderAnzeige\(vorschau\.modell\.betrieb[,)]/.test(lies('src/winterdex/AuftraggeberBerichtTeil.tsx')));
   const rueck = B.einschaltFrage('${a}', '').split('\n\n');
   check('Rückfrage wortgleich mit der App (Titel + Text)', inApp(rueck[0]) && inApp('Frühere Einsätze werden nicht geschickt.') && inApp(rueck[2]));
-  for (const s of ['Gemeinsame Mail mit', 'Ohne WinterDex Pro gehen keine Mails raus, bis Pro wieder aktiv ist.', 'Aus „Kontakt“ des Objekts übernommen – bitte prüfen.', 'Die Mail kommt von Dexware im Namen deines Betriebs. Dein Auftraggeber kann sie mit einem Klick abbestellen – dann kannst du sie nicht wieder einschalten.', 'nach jedem Tag mit Einsatz gegen 18 Uhr den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.', 'Beispiel – sobald es an diesem Objekt Einsätze gibt, zeigt die Vorschau die echten des letzten Einsatztags.'])
+  for (const s of ['Gemeinsame Mail mit', 'Ohne WinterDex Pro gehen keine Mails raus, bis Pro wieder aktiv ist.', 'Aus „Kontakt“ des Objekts übernommen – bitte prüfen.', 'Die Mail kommt von Dexware im Namen deines Betriebs. Dein Auftraggeber kann sie mit einem Klick abbestellen – dann kannst du sie nicht wieder einschalten.', 'nach jedem Tag mit Einsatz abends den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.', 'Beispiel – sobald es an diesem Objekt Einsätze gibt, zeigt die Vorschau die echten des letzten Einsatztags.'])
     check(`Satz auch in der App: „${s.slice(0, 50)}…“`, inApp(s));
 } else console.log('\n[7] Abgleich mit der App übersprungen (WINTERDEX_MOBILE nicht gesetzt)');
 
-console.log('\n[8] Versand 17:00 UTC: en/fi/ro/bg nennen keine feste Uhrzeit (dort 17 bzw. 19 Uhr), sondern „abends“');
+console.log('\n[8] Versand 17:00 UTC: alle 14 Sprachen nennen keine feste Uhrzeit (je nach Land und Sommerzeit 17 bis 20 Uhr), sondern „abends“');
 {
-  const W = { en: 'in the evening', fi: 'illalla', ro: 'seara', bg: 'вечер' };
+  const W = { de: 'abends', en: 'in the evening', fr: 'le soir', it: 'la sera', nl: '’s avonds', sv: 'på kvällen', nb: 'om kvelden', da: 'om aftenen', fi: 'illalla', pl: 'wieczorem', cs: 'večer', hu: 'este', ro: 'seara', bg: 'вечер' };
+  const VORWORT = /\d|\b(gegen|around|vers(?! les photos)|verso|rond|runt|rundt|omkring|noin|około|kolem|în jurul)\b|körül|около/;
+  const deWorte = Object.fromEntries([...lies('src/i18n/de/wd.ts').matchAll(/^ +'(wd\.[aA]uftraggeberBericht[\w.]+)': '(.*)',$/gm)].map((m) => [m[1], m[2]]));
   for (const [s, abends] of Object.entries(W)) {
-    const j = JSON.parse(lies(`src/i18n/${s}/wd.json`));
+    const j = s === 'de' ? deWorte : JSON.parse(lies(`src/i18n/${s}/wd.json`));
     const uhr = j['wd.auftraggeberBericht.t18Uhr'];
     const saetze = ['wd.AuftraggeberBerichtTeil.nachJedemTagMit', 'wd.auftraggeberBericht.aktivNachJedemTag', 'wd.auftraggeberBericht.nachweisAutomatischSchickenAb'].map((k) => j[k].replaceAll('{{MAIL_UHRZEIT}}', uhr));
-    check(`${s}: alle drei Sätze mit „${abends}“, ohne Uhrzeit und ohne „gegen“`, saetze.every((x) => x.includes(abends) && !/\d|around|noin|în jurul|около/.test(x)), saetze);
+    check(`${s}: alle drei Sätze mit „${abends}“, ohne Uhrzeit und ohne „gegen“`, saetze.every((x) => x.includes(abends) && !VORWORT.test(x)), saetze);
   }
 }
 
