@@ -29,6 +29,9 @@ import {
   istAktiv,
   kennzeichen,
   lawLandOf,
+  LAND_NAME,
+  buchOrg,
+  mitLand,
   minutenOf,
   monatName,
   monatsZeitraum,
@@ -96,12 +99,15 @@ interface Person {
 const personKey = (b: Pick<ZeitBlock, 'user_id' | 'user_name'>) => b.user_id ?? `name:${b.user_name}`;
 
 function Arbeitszeitbuch() {
-  const { data, org, members, me, role, canManage, isOwner, version, refreshOrg } = usePinn();
+  const { data, org: orgRoh, members, me, role, canManage, isOwner, version, refreshOrg } = usePinn();
   const sheet = useJobSheet();
   const [params, setParams] = useSearchParams();
   const [anker, setAnker] = useState(() => new Date());
   const { from, to } = monatsZeitraum(anker);
   const now = useNow(true, 60000);
+  // Am Bildschirm: gewähltes Land, sonst das der Zeitzone. Druck und Excel müssen auf jedem Gerät gleich sein: ohne Land neutral
+  const org = useMemo(() => mitLand(orgRoh), [orgRoh]);
+  const buch = buchOrg(orgRoh);
   const land = lawLandOf(org.land);
   const soll = sollOf(org);
   const teamAbo = Math.max(org.seat_limit, org.seat_override ?? 0) > 1;
@@ -160,9 +166,10 @@ function Arbeitszeitbuch() {
       return arbeitszeitbuchHtml({
         orgName: org.name,
         monat: from,
-        land,
-        soll,
-        personen: liste.map((p) => ({ name: p.name, tage: tageDerPerson(blocksVon(p), from, to, org, Date.now()), blocks: monatsBlocks(p), verlauf })),
+        land: lawLandOf(buch.land),
+        soll: sollOf(buch),
+        ohneLand: !orgRoh.land,
+        personen: liste.map((p) => ({ name: p.name, tage: tageDerPerson(blocksVon(p), from, to, buch, Date.now()), blocks: monatsBlocks(p), verlauf })),
         now: Date.now(),
       });
     })
@@ -176,8 +183,9 @@ function Arbeitszeitbuch() {
     const sheets = zeitSheets({
       orgName: org.name,
       zeitraum: titel,
-      land,
-      personen: liste.map((p) => ({ name: p.name, tage: tageDerPerson(blocksVon(p), from, to, org, n), blocks: monatsBlocks(p).filter((b) => Date.parse(b.beginn) >= from.getTime()) })),
+      land: lawLandOf(buch.land),
+      ohneLand: !orgRoh.land,
+      personen: liste.map((p) => ({ name: p.name, tage: tageDerPerson(blocksVon(p), from, to, buch, n), blocks: monatsBlocks(p).filter((b) => Date.parse(b.beginn) >= from.getTime()) })),
       now: n,
     });
     await downloadXlsx(`Laufzettel_Arbeitszeiten_${dayKey(from).slice(0, 7)}`, sheets, { title: `Laufzettel Arbeitszeiten ${titel}`, creator: 'Laufzettel', timeZone: ZEIT_TZ });
@@ -191,6 +199,11 @@ function Arbeitszeitbuch() {
         <div className="info-box">
           Die Zeiterfassung ist für diesen Betrieb ausgeschaltet — die App stempelt keine neuen Zeiten. {isOwner ? 'Einschalten kannst du unten bei „Einstellungen Zeiterfassung“.' : 'Einschalten kann der Chef.'}
           {' '}Bisherige Zeiten bleiben hier lesbar.
+        </div>
+      )}
+      {zeitAktiv(org) && !orgRoh.land && role !== 'worker' && (
+        <div className="info-box">
+          <b>In welchem Land arbeitet dein Betrieb?</b> {isOwner ? 'Wähle es unten bei „Einstellungen Zeiterfassung“.' : 'Einstellen kann es der Chef.'} Bis dahin stehen Arbeitszeitbuch und Excel ohne Feiertage, Soll und Gesetzes-Hinweise.
         </div>
       )}
 
@@ -858,7 +871,7 @@ function Einstellungen({ onSaved }: { onSaved: () => void }) {
         <b>
           <Settings2 className="i" aria-hidden /> Einstellungen Zeiterfassung
         </b>
-        <span className="muted small"> — {org.zeit_an ? 'an' : 'aus'} · {org.land || 'AT'} · {sollText(sollOf(org))}</span>
+        <span className="muted small"> — {org.zeit_an ? 'an' : 'aus'} · {org.land ? LAND_NAME[org.land] : 'Land nicht gewählt'} · {sollText(sollOf(org))}</span>
       </summary>
       <div style={{ marginTop: 12 }}>
         <button type="button" role="switch" aria-checked={an} className={`pinn-switch plain${an ? ' on' : ''}`} onClick={() => setAn(!an)}>
@@ -873,7 +886,7 @@ function Einstellungen({ onSaved }: { onSaved: () => void }) {
           <label className="field">
             Land (Gesetzes-Hinweise, Feiertage)
             <select value={land} onChange={(e) => setLand(e.target.value as typeof land)}>
-              <option value="">Österreich (Standard)</option>
+              <option value="">Bitte wählen</option>
               <option value="AT">Österreich</option>
               <option value="DE">Deutschland</option>
               <option value="CH">Schweiz</option>
