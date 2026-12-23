@@ -317,15 +317,17 @@ export interface InspMeta {
   type: InspectionType;
   started_at: string;
   canceled: boolean;
+  /** nur mit `mitPlan` geladen: darin kann der Termin aus einem Prüfplan stehen */
+  measurements?: Record<string, unknown> | null;
 }
 
-export async function fetchInspectionMeta(sb: SupabaseClient): Promise<InspMeta[]> {
+export async function fetchInspectionMeta(sb: SupabaseClient, mitPlan = false): Promise<InspMeta[]> {
   // Vollständig: alle Prüfungen der letzten 1126 Tage (längster Prüfabstand + Puffer) und je
   // Einheit/Prüfart, die darin fehlt, die jüngste ältere — „letzte Prüfung" und Fälligkeit wie mit kompletter Historie.
   const { data, error } = await fetchLatestWindow<InspMeta>({
     sb,
     table: 'inspection',
-    cols: 'id, site_id, item_id, type, started_at, canceled',
+    cols: `id, site_id, item_id, type, started_at, canceled${mitPlan ? ', measurements' : ''}`,
     dateCol: 'started_at',
     unitCol: 'item_id',
     units: { table: 'lifting_item' },

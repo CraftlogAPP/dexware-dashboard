@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { crackDue, expertDue, fmtDate, type DueInfo, type LiftingItem } from '../hebedex/types';
+import { HEBEDEX_VOR_ORT } from '../hebedex/vorOrt';
+import { mitPlan } from '../pruefen/abstand';
 import { loadAll, loadDueMeta, throwOnError } from './shared';
 import type { DueItem, DueResult } from './types';
 
@@ -7,7 +9,8 @@ type ItemRow = Pick<LiftingItem, 'id' | 'site_id' | 'name' | 'kind' | 'build_yea
 
 // HebeDex: Fälligkeit je Teil wie in der App — wiederkehrende Prüfung DE alle 12 Monate,
 // AT jedes Kalenderjahr / längstens 15 Monate; Rundstahlketten zusätzlich Rissprüfung
-// alle 3 Jahre. Nur nicht-ausgesonderte Teile an aktiven Standorten; Sichtkontrollen
+// alle 3 Jahre. Andere Länder je nach Teil-Typ (hebedex/recht.ts), dort ohne Rissprüfung; ein Termin
+// aus dem Prüfplan (Großbritannien) geht vor. Nur nicht-ausgesonderte Teile an aktiven Standorten; Sichtkontrollen
 // vor Gebrauch sind freiwillig dokumentiert und lösen nichts aus.
 // Vollständig (auch über 1.000 Zeilen): Standorte, Teile und die nötigen Prüfungen.
 export async function hebedexDue(sb: SupabaseClient): Promise<DueResult> {
@@ -23,12 +26,12 @@ export async function hebedexDue(sb: SupabaseClient): Promise<DueResult> {
   const siteName = new Map(sites.map((s) => [s.id, s.name as string]));
   const activeItems = items.filter((it) => !it.retired && activeSiteIds.has(it.site_id));
   // Fenster: längstens 15 Monate (AT) bzw. 3 Jahre Rissprüfung — ältere jüngste Prüfungen werden nachgeladen.
-  const insp = await loadDueMeta(sb, 'item_id', activeItems.map((it) => it.id), { expert: 15 * 31, crack: 3 * 365 });
-  const last = new Map<string, string>(); // `${item_id}:${type}` → jüngstes started_at
+  const insp = await loadDueMeta(sb, 'item_id', activeItems.map((it) => it.id), { expert: 15 * 31, crack: 3 * 365 }, mitPlan(HEBEDEX_VOR_ORT, { land }));
+  const last = new Map<string, (typeof insp)[number]>(); // `${item_id}:${type}` → jüngste Prüfung
   for (const i of insp) {
     if (i.canceled) continue;
     const key = `${i.unitId}:${i.type}`;
-    if (!last.has(key)) last.set(key, i.startedAt);
+    if (!last.has(key)) last.set(key, i);
   }
 
   const scored: (DueItem & { sort: number })[] = [];
@@ -45,8 +48,9 @@ export async function hebedexDue(sb: SupabaseClient): Promise<DueResult> {
     });
   };
   for (const it of activeItems) {
-    push(it, 'Wiederkehrende Prüfung', expertDue(last.get(`${it.id}:expert`), land));
-    push(it, 'Rissprüfung', crackDue(it, last.get(`${it.id}:crack`)));
+    const letzte = last.get(`${it.id}:expert`);
+    push(it, 'Wiederkehrende Prüfung', expertDue(letzte?.startedAt, land, it.kind, letzte?.plan));
+    push(it, 'Rissprüfung', crackDue(it, last.get(`${it.id}:crack`)?.startedAt, land));
   }
   scored.sort((a, b) => b.sort - a.sort);
   const list = scored.map(({ sort: _sort, ...item }) => item);

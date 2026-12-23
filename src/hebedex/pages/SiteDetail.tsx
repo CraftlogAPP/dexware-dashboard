@@ -38,6 +38,8 @@ import {
 } from '../types';
 import { HEBEDEX_EXPORT } from '../exportLists';
 import { dueOverview } from '../../lib/pruefExport';
+import { mitPlan } from '../../pruefen/abstand';
+import { planTermin } from '../../pruefen/due';
 import { maengelReihenfolge } from '../../pruefen/ortsStand';
 import { Ergebnis, PruefstandKarte } from '../../pruefen/DashListen';
 
@@ -79,6 +81,7 @@ export function SiteDetail() {
     }
   }
 
+  const plan = mitPlan(HEBEDEX_VOR_ORT, org?.org);
   const state = useAsync<Data>(async () => {
     const [site, items, inspections, meta, defects] = await Promise.all([
       fetchSite(client, id!),
@@ -86,11 +89,11 @@ export function SiteDetail() {
       fetchInspections(client, { siteId: id, limit: 300 }),
       // Fälligkeit nie aus der begrenzten Historie: bei vielen Sichtkontrollen fiele die letzte wiederkehrende
       // Prüfung heraus und das Teil stünde fälschlich auf „noch nie geprüft“ (wie Übersicht/Vor Ort: vollständig)
-      fetchInspectionMeta(client),
+      fetchInspectionMeta(client, plan),
       fetchDefects(client, { siteId: id, limit: 300 }),
     ]);
     return { site, items, inspections, meta, defects };
-  }, [client, id]);
+  }, [client, id, plan]);
 
   async function onSaveItem(v: FormValues) {
     if (!org || !id) throw new Error('Kein Betrieb geladen');
@@ -226,8 +229,9 @@ export function SiteDetail() {
                   </thead>
                   <tbody>
                     {items.map((e) => {
-                      const due = expertDue(lastByType.get(`${e.id}:expert`)?.started_at, land);
-                      const crack = crackDue(e, lastByType.get(`${e.id}:crack`)?.started_at);
+                      const last = lastByType.get(`${e.id}:expert`);
+                      const due = expertDue(last?.started_at, land, e.kind, planTermin(last?.measurements));
+                      const crack = crackDue(e, lastByType.get(`${e.id}:crack`)?.started_at, land);
                       const blocked = openDefects.some((d) => d.item_id === e.id && d.item_blocked);
                       const tone = (st: string) =>
                         st === 'ok' ? 'muted' : st === 'soon' ? 'badge amber' : 'badge red';

@@ -5,9 +5,14 @@
 //      12 Monate durch eine befähigte Person; Rundstahlketten zusätzlich alle 3 Jahre
 //      Rissprüfung. Zurrmittel: BetrSichV, Praxis VDI 2700 Blatt 3.1 (jährlich).
 //  AT: AM-VO § 8 Abs. 1 Z 13 — mindestens einmal im Kalenderjahr, längstens 15 Monate.
+//  Andere Länder: Abstand je nach Teil-Typ aus recht.ts (z. B. Großbritannien 6 Monate für Anschlagmittel), sonst 12
+//      Monate. Die Rissprüfung ist eine deutsche Regel und hat dort keinen Termin.
 //  Ablegereife: DGUV Information 209-013 (Kette −10 % / 5 %, Drahtbruch-Tabelle, Haken 10 %).
 
 import type { Org } from '../lib/orgApi';
+import { istDach, landVon, landVorgabe, naechsterTag } from '../pruefen/abstand.ts';
+import { planTag, vorlauf } from '../pruefen/due.ts';
+import { RECHT } from './recht.ts';
 
 // ---------------------------------------------------------------------------
 // Prüfarten
@@ -58,15 +63,16 @@ export const AT_HEBEZEUG_HINWEIS =
 
 /**
  * Nächster Termin der wiederkehrenden Prüfung (wie die App, lib/due.ts):
- * DE +12 Monate; AT der frühere Termin von +15 Monaten bzw. 31.12. des Folgejahres.
+ * DE +12 Monate; AT der frühere Termin von +15 Monaten bzw. 31.12. des Folgejahres; andere Länder je nach Teil-Typ (recht.ts).
  */
-export function nextExpertDate(last: Date, land: string | null | undefined): Date {
+export function nextExpertDate(last: Date, land: string | null | undefined, kind?: string): Date {
   if (land === 'AT') {
     const by15 = addMonths(last, 15);
     const endNextYear = new Date(last.getFullYear() + 1, 11, 31, 23, 59);
     return by15 < endNextYear ? by15 : endNextYear;
   }
-  return addMonths(last, 12);
+  const eigen = kind ? landVorgabe(RECHT, landVon({ land }), 'expert', kindInfo(kind).id) : null;
+  return eigen ? naechsterTag(last, eigen) : addMonths(last, 12);
 }
 
 export type DueState = 'never' | 'overdue' | 'soon' | 'ok';
@@ -77,38 +83,50 @@ export interface DueInfo {
   daysLeft: number | null;
 }
 
-function infoFor(dueAt: Date): DueInfo {
+function infoFor(dueAt: Date, last: Date): DueInfo {
   // Kalendertage (wie die App): sonst "Fällig in 1 Tag" am Fälligkeitstag selbst.
   const n = new Date();
   const today = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
   const day = new Date(dueAt.getFullYear(), dueAt.getMonth(), dueAt.getDate()).getTime();
   const daysLeft = Math.round((day - today) / DAY_MS);
-  const state: DueState = daysLeft <= 0 ? 'overdue' : daysLeft <= DUE_SOON_DAYS ? 'soon' : 'ok';
+  const state: DueState = daysLeft <= 0 ? 'overdue' : daysLeft <= vorlauf(last, dueAt, DUE_SOON_DAYS) ? 'soon' : 'ok';
   return { state, dueAt, daysLeft };
 }
 
-/** Fälligkeit der wiederkehrenden Prüfung aus der letzten Prüfung (undefined = nie geprüft). */
-export function expertDue(lastExpertAt: string | undefined, land: string | null | undefined): DueInfo {
+/**
+ * Fälligkeit der wiederkehrenden Prüfung aus der letzten Prüfung (undefined = nie geprüft). `kind` = Teil-Typ, `plan` =
+ * Termin aus dem Prüfplan dieser letzten Prüfung (nur Großbritannien), er geht der Frist vor.
+ */
+export function expertDue(lastExpertAt: string | undefined, land: string | null | undefined, kind?: string, plan?: string): DueInfo {
   if (!lastExpertAt) return { state: 'never', dueAt: null, daysLeft: null };
-  return infoFor(nextExpertDate(new Date(lastExpertAt), land));
+  const last = new Date(lastExpertAt);
+  return infoFor((plan && planTag(plan)) || nextExpertDate(last, land, kind), last);
 }
 
 /**
  * Rissprüfung (nur Typen mit crackTest): letzte Rissprüfung + 3 Jahre; ohne Rissprüfung
- * zählt das Herstelljahr bzw. das Anlagedatum als Start. undefined = für den Typ nicht nötig.
+ * zählt das Herstelljahr bzw. das Anlagedatum als Start. undefined = für den Typ nicht nötig oder Betrieb außerhalb von
+ * DE, AT, CH (deutsche Regel, wie crackInfo in der App); ohne Land wie bisher.
  */
 export function crackDue(
   item: Pick<LiftingItem, 'kind' | 'build_year' | 'created_at'>,
   lastCrackAt: string | undefined,
+  land?: string | null,
 ): DueInfo | undefined {
-  if (!kindInfo(item.kind).crackTest) return undefined;
+  if (!kindInfo(item.kind).crackTest || !mitRissfrist(land)) return undefined;
   let base: Date;
   if (lastCrackAt) base = new Date(lastCrackAt);
   else {
     const y = parseInt(item.build_year ?? '', 10);
     base = y > 1950 && y < 2100 ? new Date(y, 0, 1) : new Date(item.created_at);
   }
-  return infoFor(addMonths(base, CRACK_INTERVAL_YEARS * 12));
+  return infoFor(addMonths(base, CRACK_INTERVAL_YEARS * 12), base);
+}
+
+/** Hat die Rissprüfung im Land dieses Betriebs einen Termin? */
+export function mitRissfrist(land: string | null | undefined): boolean {
+  const l = landVon({ land });
+  return !l || istDach(l);
 }
 
 export function fmtDate(d: Date): string {

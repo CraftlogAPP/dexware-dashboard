@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
+import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDateTime } from '../../lib/format';
 import { gpsProofHtml, proofStampHtml } from '../../lib/gpsProof';
@@ -10,6 +11,7 @@ import {
   fetchInspectionWithPhotos,
   fetchSite,
 } from '../api';
+import { angabenLand, angabenZeilen, hatMangel } from '../berichtAngaben';
 import { DefectStatusBadge, InspectionBadge, SeverityBadge } from '../badges';
 import {
   checklistFor,
@@ -40,6 +42,7 @@ const RESULT_BADGE: Record<CheckResult, { className: string; label: string }> = 
 export function InspectionDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
+  const { data: org } = useOrg();
 
   const state = useAsync<Data>(async () => {
     const inspection = await fetchInspectionWithPhotos(client, id!);
@@ -168,6 +171,35 @@ export function InspectionDetail() {
               </table>
             </div>
           )}
+
+          {(() => {
+            // Großbritannien und Irland: was das Gesetz im Prüfbericht verlangt (in der App erfasst)
+            const land = angabenLand(org?.org.land, i, item?.kind);
+            if (!land) return null;
+            return (
+              <>
+                <div className="section-head">
+                  <h2>Angaben für den Bericht</h2>
+                </div>
+                <div className="table-wrap">
+                  <table>
+                    <tbody>
+                      {angabenZeilen(land, i, { mangel: hatMangel(i, defects), kind: item?.kind, betrieb: org?.org.name }).map(([text, wert]) => (
+                        <tr key={text}>
+                          <td className="wrap">
+                            <b>{text}</b>
+                          </td>
+                          <td className="wrap" style={{ whiteSpace: 'pre-line' }}>
+                            {wert}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            );
+          })()}
 
           {defects.length > 0 && (
             <>
