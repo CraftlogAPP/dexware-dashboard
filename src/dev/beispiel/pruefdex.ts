@@ -1,6 +1,6 @@
 // PrüfDex-Beispieldaten für den Beispiel-Zugang (NUR Dev-Server: /app/pruefdex?beispiel, docs/beispiel-zugang.md).
 // Ein erfundener Elektrobetrieb „Elektro Muster GmbH“ in Musterstadt prüft ortsveränderliche elektrische Betriebsmittel
-// (DGUV Vorschrift 3, DIN VDE 0701-0702 — src/pruefdex/types.ts) bei 8 Kunden: 58 Geräte, Prüfintervalle nach dem
+// (DGUV Vorschrift 3, DIN EN 50678 / DIN EN 50699 — src/pruefdex/types.ts) bei 8 Kunden: 58 Geräte, Prüfintervalle nach dem
 // Richtwert im Geräte-Formular (src/pruefdex/dialogs.tsx: 6 Monate, Baustelle 3, Büro 24, sonst 12).
 // Messwerte und Sichtprüfung mit den Schlüsseln der App (types.ts → VISUAL_CHECKS, MEASUREMENTS), Grenzwerte wie
 // vorOrt/dguv.ts. Die Frist am Gerät ist die der jüngsten gültigen Prüfung (wie der Server-Trigger), „nicht bestanden“

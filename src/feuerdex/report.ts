@@ -200,7 +200,7 @@ export function buildReportHtml(
         <th>Datum / Uhrzeit</th>
         <th>Feuerlöscher</th>
         <th>Prüfart</th>
-        <th>Ergebnis (Checkliste${nurDE(org.land, ' ASR A2.2 / DIN 14406-4')})</th>
+        <th>Ergebnis (Checkliste${nurDE(org.land, ' angelehnt an ASR A2.2 / DIN 14406-4')})</th>
         <th>GPS-Stempel</th>
         <th>Geprüft von</th>
         <th>Fotos</th>
@@ -232,7 +232,7 @@ export function buildReportHtml(
 
   ${gpsProofNote(inspections, 'Standort')}
   <div class="footer">
-    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit FeuerDex — feuerdex.dexware.app</span>
+    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit FeuerDex — feuerdex.dexware.app. FeuerDex ist ein privates Produkt von Dexware, keine Behörden-App und keine Rechtsberatung.</span>
     <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
   </div>
 </body>

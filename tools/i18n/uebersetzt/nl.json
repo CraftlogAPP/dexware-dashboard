@@ -2500,28 +2500,28 @@
   "t": "De DIN EN 131 geldt in heel Europa — in Duitsland werken TRBS 2121-2 en de DGUV Information 208-016 de keuringsplicht nader uit."
  },
  "rahmen.lib.webOnboarding.dieDinEn15635": {
-  "de": "Die DIN EN 15635 gilt europaweit als anerkannte Regel der Technik — in Deutschland ergänzt durch die DGUV Regel 108-007.",
-  "t": "De DIN EN 15635 geldt in heel Europa als erkende regel van de techniek — in Duitsland aangevuld door de DGUV Regel 108-007."
+  "de": "Die DIN EN 15635 gilt europaweit als anerkannte Regel der Technik — in Deutschland ergänzt durch die DGUV Information 208-061.",
+  "t": "De DIN EN 15635 geldt in heel Europa als erkende regel van de techniek — in Duitsland aangevuld door de DGUV Information 208-061."
  },
  "rahmen.lib.webOnboarding.dieTrbs21211": {
-  "de": "Die TRBS 2121-1 konkretisiert die Prüfpflichten der BetrSichV — ergänzt durch die DGUV Information 201-011 (Arbeiten auf Gerüsten).",
-  "t": "De TRBS 2121-1 werkt de keuringsplichten van de BetrSichV nader uit — aangevuld door de DGUV Information 201-011 (werken op steigers)."
+  "de": "Die TRBS 2121-1 konkretisiert die Prüfpflichten der BetrSichV — ergänzt durch die DGUV Information 201-011 (Verwendung von Arbeits-, Schutz- und Montagegerüsten).",
+  "t": "De TRBS 2121-1 werkt de keuringsplichten van de BetrSichV nader uit — aangevuld door de DGUV Information 201-011 (gebruik van werk-, veiligheids- en montagesteigers)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: kraftbetätigte Tore sind im gesamten DACH-Raum mindestens jährlich durch einen Sachkundigen zu prüfen (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-Praxis).",
-  "t": "De keuze bepaalt de wettelijke basis in de PDF: aangedreven poorten moeten in de hele DACH-regio minstens jaarlijks door een deskundige worden gekeurd (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-praktijk)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. Kraftbetätigte Tore werden wiederkehrend geprüft: DE in der Regel mindestens einmal jährlich durch einen Sachkundigen (ASR A1.7 / DGUV I 208-022), AT mindestens einmal im Kalenderjahr, spätestens nach 15 Monaten, durch eine fachkundige Person (§ 8 AM-VO), CH nach VUV und Herstellerangaben.",
+  "t": "De keuze bepaalt de wettelijke basis in de PDF. Aangedreven poorten worden periodiek gekeurd: DE in de regel minstens eenmaal per jaar door een deskundige (ASR A1.7 / DGUV I 208-022), AT minstens eenmaal per kalenderjaar, uiterlijk na 15 maanden, door een vakbekwaam persoon (§ 8 AM-VO), CH volgens de VUV en de instructies van de fabrikant."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: PSA gegen Absturz ist im gesamten DACH-Raum mindestens alle 12 Monate durch eine sachkundige Person zu prüfen (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-Praxis — jeweils plus Herstellerangaben, EN 365).",
-  "t": "De keuze bepaalt de wettelijke basis in de PDF: PBM tegen vallen moeten in de hele DACH-regio minstens om de 12 maanden door een deskundige persoon worden gekeurd (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-praktijk — telkens plus instructies van de fabrikant, EN 365)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. PSA gegen Absturz wird nach Bedarf, mindestens einmal jährlich geprüft: DE durch eine sachkundige Person (DGUV Regel 112-198), AT durch eine fachkundige Person (§ 14 PSA-V), CH nach VUV, Suva und Herstellerangaben (üblich jährlich).",
+  "t": "De keuze bepaalt de wettelijke basis in de PDF. PBM tegen vallen worden naar behoefte gekeurd, minstens eenmaal per jaar: DE door een deskundige persoon (DGUV Regel 112-198), AT door een vakbekwaam persoon (§ 14 PSA-V), CH volgens de VUV, Suva en de instructies van de fabrikant (gebruikelijk jaarlijks)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertFristen": {
-  "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: mindestens alle 12 Monate durch eine befähigte Person (DGUV Regel 109-017, BetrSichV), Rundstahlketten zusätzlich alle 3 Jahre Rissprüfung. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Bewerten darf nur die befähigte Person — HebeDex dokumentiert.",
-  "t": "De keuze bepaalt termijnen en wettelijke basis in het keuringsboek. DE: minstens om de 12 maanden door een bekwaam persoon (DGUV Regel 109-017, BetrSichV), rondstalen kettingen daarnaast om de 3 jaar scheurcontrole. AT: minstens eenmaal per kalenderjaar, hoogstens 15 maanden ertussen (AM-VO § 8). Beoordelen mag alleen de bekwame persoon — HebeDex legt vast."
+  "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: Frist laut Gefährdungsbeurteilung, die DGUV Regel 109-017 nennt längstens 12 Monate (Rundstahlketten zusätzlich Rissprüfung, längstens 3 Jahre), Prüfung durch eine befähigte Person. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand, durch eine fachkundige Person (AM-VO § 8). Die Bewertung trifft diese Person — HebeDex dokumentiert.",
+  "t": "De keuze bepaalt termijnen en wettelijke basis in het keuringsboek. DE: termijn volgens de risicobeoordeling, de DGUV Regel 109-017 noemt hoogstens 12 maanden (rondstalen kettingen daarnaast scheurcontrole, hoogstens 3 jaar), keuring door een bekwaam persoon. AT: minstens eenmaal per kalenderjaar, hoogstens 15 maanden ertussen, door een vakbekwaam persoon (AM-VO § 8). Deze persoon beoordeelt — HebeDex legt vast."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).",
-  "t": "De keuze bepaalt de wettelijke basis en de keuringstermijn: DE/AT onderhoud door deskundigen uiterlijk om de 2 jaar (DIN 14406-4 resp. TRVB F 124 / ÖNORM F 1053), CH gebruikelijk om de 3 jaar (VKF-praktijk)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet mit 3 Jahren).",
+  "t": "De keuze bepaalt de gegevens in de PDF en de keuringstermijn: DE onderhoud door deskundigen uiterlijk om de 2 jaar (DIN 14406-4), AT minstens elk tweede kalenderjaar, hoogstens 27 maanden (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH volgens de instructies van de fabrikant (FeuerDex rekent met 3 jaar)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",

@@ -100,7 +100,7 @@ export function InspectionDetail() {
           </div>
 
           <div className="section-head">
-            <h2>Checkliste (DIN EN 15635 / DGUV Regel 108-007)</h2>
+            <h2>Checkliste (DIN EN 15635 / DGUV Information 208-061)</h2>
           </div>
           {Object.keys(i.checklist).length === 0 ? (
             <div className="card empty">

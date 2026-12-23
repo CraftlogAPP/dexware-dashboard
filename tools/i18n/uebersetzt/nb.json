@@ -2502,28 +2502,28 @@
   "t": "DIN EN 131 gjelder i hele Europa – i Tyskland konkretiserer TRBS 2121-2 og DGUV Information 208-016 kontrollplikten."
  },
  "rahmen.lib.webOnboarding.dieDinEn15635": {
-  "de": "Die DIN EN 15635 gilt europaweit als anerkannte Regel der Technik — in Deutschland ergänzt durch die DGUV Regel 108-007.",
-  "t": "DIN EN 15635 gjelder i hele Europa som anerkjent teknisk regel – i Tyskland supplert av DGUV Regel 108-007."
+  "de": "Die DIN EN 15635 gilt europaweit als anerkannte Regel der Technik — in Deutschland ergänzt durch die DGUV Information 208-061.",
+  "t": "DIN EN 15635 gjelder i hele Europa som anerkjent teknisk regel – i Tyskland supplert av DGUV Information 208-061."
  },
  "rahmen.lib.webOnboarding.dieTrbs21211": {
-  "de": "Die TRBS 2121-1 konkretisiert die Prüfpflichten der BetrSichV — ergänzt durch die DGUV Information 201-011 (Arbeiten auf Gerüsten).",
-  "t": "TRBS 2121-1 konkretiserer kontrollpliktene i BetrSichV – supplert av DGUV Information 201-011 (arbeid på stillaser)."
+  "de": "Die TRBS 2121-1 konkretisiert die Prüfpflichten der BetrSichV — ergänzt durch die DGUV Information 201-011 (Verwendung von Arbeits-, Schutz- und Montagegerüsten).",
+  "t": "TRBS 2121-1 konkretiserer kontrollpliktene i BetrSichV – supplert av DGUV Information 201-011 (bruk av arbeids-, beskyttelses- og montasjestillaser)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: kraftbetätigte Tore sind im gesamten DACH-Raum mindestens jährlich durch einen Sachkundigen zu prüfen (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-Praxis).",
-  "t": "Valget styrer rettsgrunnlagene i PDF-en: maskindrevne porter skal i hele DACH-regionen kontrolleres minst én gang i året av en sakkyndig (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-praksis)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. Kraftbetätigte Tore werden wiederkehrend geprüft: DE in der Regel mindestens einmal jährlich durch einen Sachkundigen (ASR A1.7 / DGUV I 208-022), AT mindestens einmal im Kalenderjahr, spätestens nach 15 Monaten, durch eine fachkundige Person (§ 8 AM-VO), CH nach VUV und Herstellerangaben.",
+  "t": "Valget styrer rettsgrunnlagene i PDF-en. Maskindrevne porter kontrolleres jevnlig: DE som regel minst én gang i året av en sakkyndig (ASR A1.7 / DGUV I 208-022), AT minst én gang per kalenderår, senest etter 15 måneder, av en fagkyndig person (§ 8 AM-VO), CH etter VUV og produsentens anvisninger."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: PSA gegen Absturz ist im gesamten DACH-Raum mindestens alle 12 Monate durch eine sachkundige Person zu prüfen (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-Praxis — jeweils plus Herstellerangaben, EN 365).",
-  "t": "Valget styrer rettsgrunnlagene i PDF-en: personlig verneutstyr mot fall skal i hele DACH-regionen kontrolleres minst hver 12. måned av en sakkyndig person (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-praksis – i alle tilfeller i tillegg til produsentens anvisninger, EN 365)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. PSA gegen Absturz wird nach Bedarf, mindestens einmal jährlich geprüft: DE durch eine sachkundige Person (DGUV Regel 112-198), AT durch eine fachkundige Person (§ 14 PSA-V), CH nach VUV, Suva und Herstellerangaben (üblich jährlich).",
+  "t": "Valget styrer rettsgrunnlagene i PDF-en. Personlig verneutstyr mot fall kontrolleres ved behov, minst én gang i året: DE av en sakkyndig person (DGUV Regel 112-198), AT av en fagkyndig person (§ 14 PSA-V), CH etter VUV, Suva og produsentens anvisninger (vanligvis én gang i året)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertFristen": {
-  "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: mindestens alle 12 Monate durch eine befähigte Person (DGUV Regel 109-017, BetrSichV), Rundstahlketten zusätzlich alle 3 Jahre Rissprüfung. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Bewerten darf nur die befähigte Person — HebeDex dokumentiert.",
-  "t": "Valget styrer intervaller og rettsgrunnlag i kontrollboken. DE: minst hver 12. måned av en kompetent person (DGUV Regel 109-017, BetrSichV), rundstålkjettinger i tillegg sprekkontroll hvert 3. år. AT: minst én gang per kalenderår, høyst 15 måneders mellomrom (AM-VO § 8). Bare den kompetente personen kan vurdere – HebeDex dokumenterer."
+  "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: Frist laut Gefährdungsbeurteilung, die DGUV Regel 109-017 nennt längstens 12 Monate (Rundstahlketten zusätzlich Rissprüfung, längstens 3 Jahre), Prüfung durch eine befähigte Person. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand, durch eine fachkundige Person (AM-VO § 8). Die Bewertung trifft diese Person — HebeDex dokumentiert.",
+  "t": "Valget styrer intervaller og rettsgrunnlag i kontrollboken. DE: intervall etter risikovurderingen, DGUV Regel 109-017 angir høyst 12 måneder (rundstålkjettinger i tillegg sprekkontroll, høyst 3 år), kontroll av en kompetent person. AT: minst én gang per kalenderår, høyst 15 måneders mellomrom, av en fagkyndig person (AM-VO § 8). Denne personen gjør vurderingen – HebeDex dokumenterer."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).",
-  "t": "Valget styrer rettsgrunnlag og kontrollintervall: DE/AT vedlikehold av sakkyndig senest hvert 2. år (DIN 14406-4 eller TRVB F 124 / ÖNORM F 1053), CH vanligvis hvert 3. år (VKF-praksis)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet mit 3 Jahren).",
+  "t": "Valget styrer opplysningene i PDF-en og kontrollintervallet: DE vedlikehold av sakkyndig senest hvert 2. år (DIN 14406-4), AT minst hvert andre kalenderår, høyst 27 måneder (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH etter produsentens anvisninger (FeuerDex regner med 3 år)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",

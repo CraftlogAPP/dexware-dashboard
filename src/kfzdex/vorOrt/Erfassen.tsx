@@ -224,7 +224,7 @@ function UvvForm({ vehicle }: { vehicle: Vehicle }) {
       </ul>
 
       <label className="field" style={{ marginTop: 18 }}>
-        Geprüft von (befähigte Person) *
+        Geprüft von (Sachkundiger) *
         <input value={inspector} maxLength={80} autoComplete="name" placeholder="z. B. Max Huber" onChange={(e) => setInspector(e.target.value)} />
       </label>
       {!ok && (

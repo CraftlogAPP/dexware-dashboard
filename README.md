@@ -64,7 +64,7 @@ Kachel pro App, dahinter pro App ein Dashboard auf das jeweilige Supabase-Projek
   bei SpielDex nie in Listen laden.
 - **PrüfDex** (`src/pruefdex/`): Kunden/Standorte, Geräte mit
   Prüffristen-Ampel (überfällig/bald fällig/ok), DGUV-V3-Prüfungen mit
-  Sichtprüfung + Messwert-Bewertung nach VDE 0701-0702, Prüflisten-PDF je
+  Sichtprüfung + Messwert-Bewertung nach DIN EN 50678 (VDE 0701) / DIN EN 50699 (VDE 0702), Prüflisten-PDF je
   Kunde. **Kein** Team-Bereich (App hat kein Invite-System); org hat kein
   `land` — `fetchOrgContext` lädt deshalb `select('*')`.
 - **SchutzDex** (`src/schutzdex/`): anderes Mandanten-Modell — org gehört dem

@@ -20,8 +20,8 @@ export const INSPECTION_SHORT: Record<InspectionType, string> = {
 
 /** Erklärung je Prüfart — wortgleich zur App (mobile/src/types.ts), erscheint beim Erfassen „Vor Ort“. */
 export const INSPECTION_HINTS: Record<InspectionType, string> = {
-  visual: 'Regelmäßige Sichtprüfung durch eine beauftragte Person (Sicherheitsbeauftragter Lager) — üblich: wöchentlich, dokumentiert.',
-  expert: 'Inspektion durch eine fachkundige Person nach DIN EN 15635 — mindestens alle 12 Monate. RegalDex dokumentiert Termin und Ergebnis.',
+  visual: 'Regelmäßige Sichtkontrolle durch eine beauftragte, unterwiesene Person des Betriebs (z. B. Lagerleitung). Frist laut Gefährdungsbeurteilung; DIN EN 15635 empfiehlt wöchentlich.',
+  expert: 'Inspektion durch eine zur Prüfung befähigte Person (DE: BetrSichV, TRBS 1203; AT/CH: fachkundige Person). Frist laut Gefährdungsbeurteilung; DIN EN 15635 empfiehlt mindestens alle 12 Monate. RegalDex dokumentiert Termin und Ergebnis.',
 };
 
 /** Empfohlenes Intervall in Tagen je Inspektionsart (Fälligkeits-Anzeige). */
@@ -31,7 +31,7 @@ export const INSPECTION_INTERVAL_DAYS: Record<InspectionType, number> = {
 };
 
 // ---------------------------------------------------------------------------
-// Checkliste der Regalinspektion (DIN EN 15635 / DGUV Regel 108-007) —
+// Checkliste der Regalinspektion (DIN EN 15635 / DGUV Information 208-061) —
 // identisch zur App, damit die gespeicherten checklist-Keys aufgelöst werden.
 // ---------------------------------------------------------------------------
 export type CheckResult = 'ok' | 'defect' | 'na';
@@ -177,7 +177,7 @@ export interface DamageWithPhotos extends Damage {
 
 // Rechtsgrundlage je Land — erscheint im Berichtskopf (wie mobile pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
-  DE: 'Grundlage: Prüfpflicht des Arbeitgebers (BetrSichV §§ 3, 14; ArbSchG) i. V. m. DIN EN 15635 (Ortsfeste Regalsysteme — Anwendung und Wartung) und DGUV Information 208-061 (Lagereinrichtungen und Ladungsträger).',
-  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Arbeitsmittelverordnung (AM-VO) i. V. m. ÖNORM EN 15635 — Anwendung und Wartung ortsfester Regalsysteme.',
+  DE: 'Grundlage: Prüfpflicht des Arbeitgebers (BetrSichV §§ 3, 14; ArbSchG) i. V. m. DIN EN 15635 (Ortsfeste Regalsysteme — Anwendung und Wartung) und DGUV Information 208-061 (Lagereinrichtungen und Ladungsträger) — Fristen legt der Arbeitgeber in der Gefährdungsbeurteilung fest; DIN EN 15635 empfiehlt eine wöchentliche Sichtkontrolle und mindestens alle 12 Monate eine Experteninspektion durch eine zur Prüfung befähigte Person (BetrSichV, TRBS 1203).',
+  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Arbeitsmittelverordnung (AM-VO) i. V. m. ÖNORM EN 15635 — Anwendung und Wartung ortsfester Regalsysteme; Fristen laut Arbeitsplatzevaluierung (§ 4 ASchG), die Norm empfiehlt eine wöchentliche Sichtkontrolle und mindestens alle 12 Monate eine Inspektion durch eine fachkundige Person.',
   CH: 'Grundlage: Arbeitsmittel-Pflichten nach VUV (Art. 32b) und EKAS-Richtlinien i. V. m. SN EN 15635 sowie den Empfehlungen der Suva zur Regalsicherheit.',
 };

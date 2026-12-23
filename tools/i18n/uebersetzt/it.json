@@ -2500,28 +2500,28 @@
   "t": "La DIN EN 131 vale in tutta Europa – in Germania la TRBS 2121-2 e la DGUV Information 208-016 precisano l’obbligo di controllo."
  },
  "rahmen.lib.webOnboarding.dieDinEn15635": {
-  "de": "Die DIN EN 15635 gilt europaweit als anerkannte Regel der Technik — in Deutschland ergänzt durch die DGUV Regel 108-007.",
-  "t": "La DIN EN 15635 vale in tutta Europa come regola tecnica riconosciuta – in Germania integrata dalla DGUV Regel 108-007."
+  "de": "Die DIN EN 15635 gilt europaweit als anerkannte Regel der Technik — in Deutschland ergänzt durch die DGUV Information 208-061.",
+  "t": "La DIN EN 15635 vale in tutta Europa come regola tecnica riconosciuta – in Germania integrata dalla DGUV Information 208-061."
  },
  "rahmen.lib.webOnboarding.dieTrbs21211": {
-  "de": "Die TRBS 2121-1 konkretisiert die Prüfpflichten der BetrSichV — ergänzt durch die DGUV Information 201-011 (Arbeiten auf Gerüsten).",
-  "t": "La TRBS 2121-1 precisa gli obblighi di controllo della BetrSichV – integrata dalla DGUV Information 201-011 (lavori sui ponteggi)."
+  "de": "Die TRBS 2121-1 konkretisiert die Prüfpflichten der BetrSichV — ergänzt durch die DGUV Information 201-011 (Verwendung von Arbeits-, Schutz- und Montagegerüsten).",
+  "t": "La TRBS 2121-1 precisa gli obblighi di controllo della BetrSichV – integrata dalla DGUV Information 201-011 (uso di ponteggi di lavoro, di protezione e di montaggio)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: kraftbetätigte Tore sind im gesamten DACH-Raum mindestens jährlich durch einen Sachkundigen zu prüfen (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-Praxis).",
-  "t": "La scelta determina le basi giuridiche nel PDF: i portoni motorizzati devono essere controllati in tutta l’area DACH almeno una volta all’anno da una persona esperta (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: prassi VUV/EKAS)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. Kraftbetätigte Tore werden wiederkehrend geprüft: DE in der Regel mindestens einmal jährlich durch einen Sachkundigen (ASR A1.7 / DGUV I 208-022), AT mindestens einmal im Kalenderjahr, spätestens nach 15 Monaten, durch eine fachkundige Person (§ 8 AM-VO), CH nach VUV und Herstellerangaben.",
+  "t": "La scelta determina le basi giuridiche nel PDF. I portoni motorizzati vengono controllati periodicamente: DE di norma almeno una volta all’anno da una persona esperta (ASR A1.7 / DGUV I 208-022), AT almeno una volta per anno solare, al più tardi dopo 15 mesi, da una persona competente (§ 8 AM-VO), CH secondo la VUV e le indicazioni del produttore."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: PSA gegen Absturz ist im gesamten DACH-Raum mindestens alle 12 Monate durch eine sachkundige Person zu prüfen (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-Praxis — jeweils plus Herstellerangaben, EN 365).",
-  "t": "La scelta determina le basi giuridiche nel PDF: i DPI anticaduta devono essere controllati in tutta l’area DACH almeno ogni 12 mesi da una persona esperta (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: prassi VUV/EKAS – in ciascun caso più le indicazioni del produttore, EN 365)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. PSA gegen Absturz wird nach Bedarf, mindestens einmal jährlich geprüft: DE durch eine sachkundige Person (DGUV Regel 112-198), AT durch eine fachkundige Person (§ 14 PSA-V), CH nach VUV, Suva und Herstellerangaben (üblich jährlich).",
+  "t": "La scelta determina le basi giuridiche nel PDF. I DPI anticaduta vengono controllati secondo necessità, almeno una volta all’anno: DE da una persona esperta (DGUV Regel 112-198), AT da una persona competente (§ 14 PSA-V), CH secondo la VUV, la Suva e le indicazioni del produttore (di solito una volta all’anno)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertFristen": {
-  "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: mindestens alle 12 Monate durch eine befähigte Person (DGUV Regel 109-017, BetrSichV), Rundstahlketten zusätzlich alle 3 Jahre Rissprüfung. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Bewerten darf nur die befähigte Person — HebeDex dokumentiert.",
-  "t": "La scelta determina scadenze e basi giuridiche nel registro dei controlli. DE: almeno ogni 12 mesi da una persona abilitata (DGUV Regel 109-017, BetrSichV), per le catene in acciaio tondo in più ogni 3 anni il controllo delle cricche. AT: almeno una volta per anno solare, al massimo 15 mesi di intervallo (AM-VO § 8). Valutare può solo la persona abilitata – HebeDex documenta."
+  "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: Frist laut Gefährdungsbeurteilung, die DGUV Regel 109-017 nennt längstens 12 Monate (Rundstahlketten zusätzlich Rissprüfung, längstens 3 Jahre), Prüfung durch eine befähigte Person. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand, durch eine fachkundige Person (AM-VO § 8). Die Bewertung trifft diese Person — HebeDex dokumentiert.",
+  "t": "La scelta determina scadenze e basi giuridiche nel registro dei controlli. DE: scadenza secondo la valutazione dei rischi, la DGUV Regel 109-017 indica al massimo 12 mesi (per le catene in acciaio tondo in più il controllo delle cricche, al massimo 3 anni), controllo da parte di una persona abilitata. AT: almeno una volta per anno solare, al massimo 15 mesi di intervallo, da una persona competente (AM-VO § 8). La valutazione spetta a questa persona – HebeDex documenta."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).",
-  "t": "La scelta determina la base giuridica e la scadenza del controllo: DE/AT manutenzione da parte di persone esperte al più tardi ogni 2 anni (DIN 14406-4 o TRVB F 124 / ÖNORM F 1053), CH di solito ogni 3 anni (prassi VKF)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet mit 3 Jahren).",
+  "t": "La scelta determina i dati nel PDF e la scadenza del controllo: DE manutenzione da parte di persone esperte al più tardi ogni 2 anni (DIN 14406-4), AT almeno ogni secondo anno solare, al massimo 27 mesi (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH secondo le indicazioni del produttore (FeuerDex calcola 3 anni)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",

@@ -195,7 +195,7 @@ export function buildReportHtml(
       <tr>
         <th>Datum / Uhrzeit</th>
         <th>Kontrollart</th>
-        <th>Ergebnis (Checkliste ${nurDE(org.land, 'DIN ')}EN 1176-7)</th>
+        <th>Ergebnis (Checkliste angelehnt an ${nurDE(org.land, 'DIN ')}EN 1176-7)</th>
         <th>GPS-Stempel</th>
         <th>Kontrolliert von</th>
         <th>Fotos</th>
@@ -227,7 +227,7 @@ export function buildReportHtml(
 
   ${gpsProofNote(inspections, 'Spielplatz')}
   <div class="footer">
-    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit SpielDex — spieldex.dexware.app</span>
+    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit SpielDex — spieldex.dexware.app. SpielDex ist ein privates Produkt von Dexware, keine Behörden-App und keine Rechtsberatung.</span>
     <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
   </div>
 </body>

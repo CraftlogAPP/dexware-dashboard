@@ -24,8 +24,8 @@ export const INSPECTION_SHORT: Record<InspectionType, string> = {
 
 /** Erklärung je Prüfart — wortgleich zur App (mobile/src/types.ts), erscheint beim Erfassen „Vor Ort“. */
 export const INSPECTION_HINTS: Record<InspectionType, string> = {
-  visual: 'Sicht- und Zustandskontrolle durch den Betreiber bzw. eine beauftragte Person (ASR A2.2): Standort, Zugänglichkeit, Plombe, Druckanzeige, äußerer Zustand — dokumentiert empfohlen z. B. vierteljährlich.',
-  expert: 'Instandhaltung durch einen Sachkundigen nach DIN 14406-4 — spätestens alle 2 Jahre. Zusätzlich gelten die Druckbehälter-Fristen der BetrSichV (innere Prüfung alle 5 Jahre, Festigkeitsprüfung alle 10 Jahre). FeuerDex dokumentiert Termin und Ergebnis.',
+  visual: 'Sicht- und Zustandskontrolle durch den Betreiber bzw. eine beauftragte Person: Standort, Zugänglichkeit, Plombe, Druckanzeige, äußerer Zustand. Eine eigene Sichtkontrolle ist empfohlen, eine feste Vorgabe dafür gibt es nicht — FeuerDex rechnet mit einem Vierteljahr, die Erinnerung (wöchentlich, montags) ist nur ein Anstoß.',
+  expert: 'Instandhaltung durch einen Sachkundigen — die Frist legt der Arbeitgeber in der Gefährdungsbeurteilung fest; DIN 14406-4 nennt spätestens alle 2 Jahre (AT: § 13 AStV mindestens jedes zweite Kalenderjahr, längstens nach 27 Monaten; CH: nach Herstellerangaben). Zusätzlich gelten in Deutschland die Druckbehälter-Prüfungen der BetrSichV (innere Prüfung und Festigkeitsprüfung, Anhang 2 Abschnitt 4 Nr. 7.10): Die Fristen legt der Arbeitgeber fest, sie hängen von Prüfzuständigkeit und Bauart ab (mit Ausnahmen, z. B. für Aufladelöscher). FeuerDex dokumentiert Termin und Ergebnis.',
 };
 
 /** Empfohlenes Intervall in Tagen je Prüfart (Fälligkeits-Anzeige). */
@@ -36,7 +36,7 @@ export const INSPECTION_INTERVAL_DAYS: Record<InspectionType, number> = {
 
 /**
  * Sachkundigen-Intervall je Land (wie in der Mobile-App): DE/AT 2 Jahre
- * (DIN 14406-4 / ÖNORM F 1053), CH üblich 3 Jahre (VKF-Praxis).
+ * (DIN 14406-4 bzw. § 13 AStV), CH nach Herstellerangaben — gerechnet wird dort mit 3 Jahren.
  */
 export function expertIntervalDays(land: string | null | undefined): number {
   return land === 'CH' ? 1095 : 730;
@@ -66,7 +66,7 @@ export const CHECKLIST: ChecklistItem[] = [
   { id: 'valve', label: 'Armatur / Auslösehebel', hint: 'Ventil, Schlagknopf bzw. Auslösehebel unbeschädigt und nicht verbogen? Hebel nicht bereits betätigt?' },
   { id: 'label', label: 'Etikett / Bedienanleitung', hint: 'Typenschild und Bedienaufdruck vollständig lesbar? Brandklassen (A/B/C/D/F) und Löschmittelmenge erkennbar?' },
   { id: 'badge', label: 'Prüfplakette / Instandhaltungsnachweis', hint: 'Plakette des Sachkundigen vorhanden und lesbar? Letzte Instandhaltung nicht länger als 2 Jahre her (DIN 14406-4)?' },
-  { id: 'pressure_dates', label: 'Druckprüffristen (BetrSichV)', hint: 'Innere Prüfung (alle 5 Jahre) und Festigkeitsprüfung (alle 10 Jahre) laut Plakette/Nachweis nicht überschritten?' },
+  { id: 'pressure_dates', label: 'Druckprüffristen (BetrSichV)', hint: 'Innere Prüfung und Festigkeitsprüfung laut Plakette/Nachweis nicht überfällig (Fristen nach BetrSichV Anhang 2 Abschnitt 4 Nr. 7.10, je nach Prüfzuständigkeit und Bauart)?' },
   { id: 'cleanliness', label: 'Verschmutzung / Umgebung', hint: 'Löscher sauber und ablesbar? Keine aggressive Umgebung (Nässe, Chemikalien)? Bei Frostgefahr: frostsicheres Löschmittel bzw. geschützter Standort?' },
 ];
 
@@ -212,7 +212,7 @@ export interface DefectWithPhotos extends Defect {
 
 // Rechtsgrundlage je Land — erscheint im Berichtskopf (wie mobile pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
-  DE: 'Grundlage: Bereitstellungs- und Kontrollpflichten des Arbeitgebers (ArbSchG; ASR A2.2 „Maßnahmen gegen Brände") i. V. m. DIN 14406-4 (Instandhaltung tragbarer Feuerlöscher durch Sachkundige, spätestens alle 2\u00a0Jahre) und BetrSichV (Druckbehälter: innere Prüfung und Festigkeitsprüfung, Höchstfristen je nach Prüfzuständigkeit 5 bzw. 10\u00a0Jahre).',
-  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und § 13 Arbeitsstättenverordnung (AStV) — Überprüfung von Löschgeräten mindestens alle zwei Kalenderjahre, längstens nach 27\u00a0Monaten, durch fachkundige Personen — i. V. m. TRVB 124 F bzw. ÖNORM F 1053.',
+  DE: 'Grundlage: Bereitstellungs- und Kontrollpflichten des Arbeitgebers (ArbSchG; ASR A2.2 „Maßnahmen gegen Brände"). Die Prüffristen legt der Arbeitgeber in der Gefährdungsbeurteilung fest; DIN 14406-4 nennt für die Instandhaltung tragbarer Feuerlöscher durch Sachkundige spätestens alle 2\u00a0Jahre. Für die Druckbehälter gelten die Prüfungen nach BetrSichV Anhang 2 Abschnitt 4 Nr. 7.10 (innere Prüfung und Festigkeitsprüfung; Fristen je nach Prüfzuständigkeit und Bauart, mit Ausnahmen).',
+  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und § 13 Arbeitsstättenverordnung (AStV) — Überprüfung von Löschgeräten mindestens jedes zweite Kalenderjahr, längstens nach 27\u00a0Monaten, durch geeignete, fachkundige und berechtigte Personen — i. V. m. TRVB 124 F bzw. ÖNORM F 1053. Aufzeichnungen mindestens drei Jahre in der Arbeitsstätte aufbewahren; bei Löschgeräten genügt ein Aufkleber mit Prüfdatum und Mängelfreiheit (§ 13 Abs. 5 AStV).',
   CH: 'Grundlage: Brandschutzvorschriften der VKF und Arbeitsmittel-Pflichten nach VUV; die periodische Wartung richtet sich nach den Herstellerangaben.',
 };
