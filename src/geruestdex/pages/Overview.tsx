@@ -99,7 +99,7 @@ export function Overview() {
               />
               <DringendeMaengel cfg={GERUESTDEX_VOR_ORT} offen={openDamages} orte={sites} einheiten={new Map(scaffolds.map((s) => [s.id, s.name]))} />
 
-              {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
+              {due.list.length === 0 && due.total > 0 && <NichtsFaellig tage={due.soonDays} />}
               {due.list.length > 0 && (
                 <>
                   <div className="section-head">
