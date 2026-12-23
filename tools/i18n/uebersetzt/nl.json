@@ -2520,8 +2520,8 @@
   "t": "De keuze bepaalt termijnen en wettelijke basis in het keuringsboek. DE: termijn volgens de risicobeoordeling, de DGUV Regel 109-017 noemt hoogstens 12 maanden (rondstalen kettingen daarnaast scheurcontrole, hoogstens 3 jaar), keuring door een bekwaam persoon. AT: minstens eenmaal per kalenderjaar, hoogstens 15 maanden ertussen, door een vakbekwaam persoon (AM-VO § 8). Deze persoon beoordeelt — HebeDex legt vast."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet mit 3 Jahren).",
-  "t": "De keuze bepaalt de gegevens in de PDF en de keuringstermijn: DE onderhoud door deskundigen uiterlijk om de 2 jaar (DIN 14406-4), AT minstens elk tweede kalenderjaar, hoogstens 27 maanden (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH volgens de instructies van de fabrikant (FeuerDex rekent met 3 jaar)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet vorsichtshalber mit 2 Jahren).",
+  "t": "De keuze bepaalt de gegevens in de PDF en de keuringstermijn: DE onderhoud door deskundigen uiterlijk om de 2 jaar (DIN 14406-4), AT minstens elk tweede kalenderjaar, hoogstens 27 maanden (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH volgens de instructies van de fabrikant (FeuerDex rekent voor de zekerheid met 2 jaar)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",

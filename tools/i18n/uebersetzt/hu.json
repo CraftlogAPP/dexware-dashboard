@@ -2530,8 +2530,8 @@
   "t": "A választás határozza meg a határidőket és a jogalapokat a felülvizsgálati naplóban. DE: határidő a kockázatértékelés szerint, a DGUV Regel 109-017 legfeljebb 12 hónapot ad meg (a köracél láncoknál emellett repedésvizsgálat, legfeljebb 3 év), a vizsgálatot képesített személy végzi. AT: naptári évenként legalább egyszer, legfeljebb 15 hónapos időközzel, szakképzett személy által (AM-VO § 8). Az értékelést ez a személy végzi – a HebeDex dokumentál."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet mit 3 Jahren).",
-  "t": "A választás határozza meg a PDF adatait és a felülvizsgálati határidőt: DE karbantartás szakértő által legalább 2 évente (DIN 14406-4), AT legalább minden második naptári évben, legfeljebb 27 hónap (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH a gyártói előírások szerint (a FeuerDex 3 évvel számol)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet vorsichtshalber mit 2 Jahren).",
+  "t": "A választás határozza meg a PDF adatait és a felülvizsgálati határidőt: DE karbantartás szakértő által legalább 2 évente (DIN 14406-4), AT legalább minden második naptári évben, legfeljebb 27 hónap (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH a gyártói előírások szerint (a FeuerDex a biztonság kedvéért 2 évvel számol)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",

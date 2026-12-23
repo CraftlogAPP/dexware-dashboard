@@ -2522,8 +2522,8 @@
   "t": "Valget styrer intervaller og rettsgrunnlag i kontrollboken. DE: intervall etter risikovurderingen, DGUV Regel 109-017 angir høyst 12 måneder (rundstålkjettinger i tillegg sprekkontroll, høyst 3 år), kontroll av en kompetent person. AT: minst én gang per kalenderår, høyst 15 måneders mellomrom, av en fagkyndig person (AM-VO § 8). Denne personen gjør vurderingen – HebeDex dokumenterer."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet mit 3 Jahren).",
-  "t": "Valget styrer opplysningene i PDF-en og kontrollintervallet: DE vedlikehold av sakkyndig senest hvert 2. år (DIN 14406-4), AT minst hvert andre kalenderår, høyst 27 måneder (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH etter produsentens anvisninger (FeuerDex regner med 3 år)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet vorsichtshalber mit 2 Jahren).",
+  "t": "Valget styrer opplysningene i PDF-en og kontrollintervallet: DE vedlikehold av sakkyndig senest hvert 2. år (DIN 14406-4), AT minst hvert andre kalenderår, høyst 27 måneder (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH etter produsentens anvisninger (FeuerDex regner for sikkerhets skyld med 2 år)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",

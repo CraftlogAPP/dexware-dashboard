@@ -2595,8 +2595,8 @@
   "t": "Wybór określa terminy i podstawy prawne w książce przeglądów. DE: termin według oceny ryzyka, reguła DGUV 109-017 podaje maksymalnie 12 miesięcy (łańcuchy ze stali okrągłej dodatkowo badanie na pęknięcia, maksymalnie 3 lata), przegląd przez osobę uprawnioną. AT: co najmniej raz w roku kalendarzowym, maksymalnie 15 miesięcy odstępu, przez osobę wykwalifikowaną (AM-VO § 8). Oceny dokonuje ta osoba – HebeDex dokumentuje."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet mit 3 Jahren).",
-  "t": "Wybór określa dane w PDF i termin przeglądu: DE konserwacja przez osoby kompetentne najpóźniej co 2 lata (DIN 14406-4), AT co najmniej w co drugim roku kalendarzowym, maksymalnie 27 miesięcy (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH według zaleceń producenta (FeuerDex liczy 3 lata)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet vorsichtshalber mit 2 Jahren).",
+  "t": "Wybór określa dane w PDF i termin przeglądu: DE konserwacja przez osoby kompetentne najpóźniej co 2 lata (DIN 14406-4), AT co najmniej w co drugim roku kalendarzowym, maksymalnie 27 miesięcy (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH według zaleceń producenta (FeuerDex liczy na wszelki wypadek 2 lata)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",

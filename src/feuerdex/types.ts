@@ -36,10 +36,10 @@ export const INSPECTION_INTERVAL_DAYS: Record<InspectionType, number> = {
 
 /**
  * Sachkundigen-Intervall je Land (wie in der Mobile-App): DE/AT 2 Jahre
- * (DIN 14406-4 bzw. § 13 AStV), CH nach Herstellerangaben — gerechnet wird dort mit 3 Jahren.
+ * (DIN 14406-4 bzw. § 13 AStV), CH nach Herstellerangaben — gerechnet wird vorsichtshalber ebenfalls mit 2 Jahren.
  */
-export function expertIntervalDays(land: string | null | undefined): number {
-  return land === 'CH' ? 1095 : 730;
+export function expertIntervalDays(_land: string | null | undefined): number {
+  return 730;
 }
 
 // ---------------------------------------------------------------------------

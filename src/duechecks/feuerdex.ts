@@ -8,7 +8,7 @@ import { buildIntervalDue, loadAll, loadDueMeta, throwOnError, type DueUnit } fr
 import type { DueResult } from './types';
 
 // FeuerDex: Prüfung hängt am einzelnen Feuerlöscher (Sichtkontrolle 90 T /
-// Sachkundigen-Prüfung land-abhängig: DE/AT 730 T, CH 1095 T).
+// Sachkundigen-Prüfung 730 T, in der Schweiz vorsichtshalber ebenso).
 // Nur nicht-ausgesonderte Löscher an aktiven Standorten.
 // Alles vollständig (auch über 1.000 Zeilen): Standorte, Löscher und die nötigen Prüfungen.
 export async function feuerdexDue(sb: SupabaseClient): Promise<DueResult> {

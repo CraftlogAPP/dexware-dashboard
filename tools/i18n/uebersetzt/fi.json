@@ -2530,8 +2530,8 @@
   "t": "Valinta määrää tarkastuskirjan määräajat ja oikeusperustat. DE: määräaika riskinarvioinnin mukaan, DGUV Regel 109-017 mainitsee enintään 12 kuukautta (pyöröteräsketjuille lisäksi halkeamatarkastus, enintään 3 vuotta), tarkastajana pätevä henkilö. AT: vähintään kerran kalenterivuodessa, enintään 15 kuukauden välein, asiantuntevan henkilön toimesta (AM-VO § 8). Arvion tekee tämä henkilö — HebeDex dokumentoi."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet mit 3 Jahren).",
-  "t": "Valinta määrää PDF:n tiedot ja tarkastusvälin: DE kunnossapito pätevän henkilön toimesta viimeistään 2 vuoden välein (DIN 14406-4), AT vähintään joka toinen kalenterivuosi, enintään 27 kuukautta (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH valmistajan ohjeiden mukaan (FeuerDex laskee 3 vuotta)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet vorsichtshalber mit 2 Jahren).",
+  "t": "Valinta määrää PDF:n tiedot ja tarkastusvälin: DE kunnossapito pätevän henkilön toimesta viimeistään 2 vuoden välein (DIN 14406-4), AT vähintään joka toinen kalenterivuosi, enintään 27 kuukautta (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH valmistajan ohjeiden mukaan (FeuerDex laskee varmuuden vuoksi 2 vuotta)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",
