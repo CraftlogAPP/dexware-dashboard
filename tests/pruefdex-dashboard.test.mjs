@@ -14,6 +14,9 @@ check('nicht bestanden → sofort fällig (Prüfdatum)', D.nextDueDate('failed',
 check('bestanden → Prüfdatum + Intervall', D.nextDueDate('passed', '2026-11-30', 6) === '2027-05-30');
 check('Sichtprüfung mit einem n. i. O. = auffällig', D.anyVisualFail({ gehaeuse: true, leitung: false }));
 check('Isolationswiderstand 0,1 MΩ bei SK I = Grenzwert verletzt', D.anyMeasurementFail({ isolationswiderstand: '0,1' }, 'I'));
+check('0,5 MΩ bei SK I (Heizelemente): nicht verletzt, Büro-Formular fragt vor „Bestanden“ nach',
+  !D.anyMeasurementFail({ isolationswiderstand: '0,5' }, 'I') && D.anyMeasurementSelbst({ isolationswiderstand: '0,5' }, 'I') &&
+    /else if \(result === 'passed' && anyMeasurementSelbst\(measurements, sk\)\) \{[\s\S]{0,200}?if \(!window\.confirm\(/.test(quelle('src/pruefdex/dialogs.tsx')));
 const dlg = quelle('src/pruefdex/dialogs.tsx');
 const insp = dlg.slice(dlg.indexOf('export function InspectionDialog'));
 check('Büro-Dialog: nicht bestanden → next_due_date = Prüfdatum', /result === 'failed'\s*\? inspectedAt/.test(insp));

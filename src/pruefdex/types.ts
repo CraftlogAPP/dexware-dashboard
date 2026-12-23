@@ -118,7 +118,8 @@ export const MEASUREMENTS: MeasurementDef[] = [
     key: 'isolationswiderstand',
     label: 'Isolationswiderstand',
     unit: 'MΩ',
-    hint: '≥ 1,0 MΩ (SK I) · ≥ 2,0 MΩ (SK II) · ≥ 0,25 MΩ (SK III)',
+    // Heizelemente: DGUV Information 203-070 (Ausgabe April 2026), Tabelle 2
+    hint: '≥ 1,0 MΩ (SK I, mit Heizelementen ≥ 0,3 MΩ) · ≥ 2,0 MΩ (SK II) · ≥ 0,25 MΩ (SK III)',
   },
   {
     key: 'ableitstrom',

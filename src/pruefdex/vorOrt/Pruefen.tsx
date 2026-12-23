@@ -26,6 +26,7 @@ import {
   VISUAL_CHECKS,
   FUNKTIONSPRUEFUNG,
   anyMeasurementFail,
+  anyMeasurementSelbst,
   anyVisualFail,
   dueStatus,
   evaluateMeasurement,
@@ -52,7 +53,7 @@ export function Pruefen() {
 }
 
 type Phase = 'loading' | 'gate' | 'ask' | 'form' | 'done';
-type Ask = null | 'gps' | 'name' | 'passed-anyway' | 'no-measure';
+type Ask = null | 'gps' | 'name' | 'passed-anyway' | 'no-measure' | 'selbst';
 
 interface DoneInfo {
   outcome: SubmitOutcome;
@@ -78,9 +79,10 @@ function initialForm(name: string, qualification: string, signature: string): Dr
 }
 
 /** Macht aus der Grenzwert-Bewertung eine farbige Status-Zeile unterm Messwertfeld — Texte wie in der App. */
-function measureStatus(e: MeasureEval): { tone: 'ok' | 'fail' | 'na'; text: string } | null {
+function measureStatus(e: MeasureEval): { tone: 'ok' | 'fail' | 'selbst' | 'na'; text: string } | null {
   if (e === 'ok') return { tone: 'ok', text: '✓ im Grenzwert' };
   if (e === 'fail') return { tone: 'fail', text: '✗ Grenzwert nicht eingehalten' };
+  if (e === 'selbst') return { tone: 'selbst', text: 'Nur mit Heizelementen zulässig – bitte selbst bewerten' };
   if (e === 'na') return { tone: 'na', text: 'für diese Schutzklasse nicht erforderlich' };
   return null;
 }
@@ -189,9 +191,15 @@ function Formular({ deviceId }: { deviceId: string }) {
       return next.result === f.result && next.userChoice === f.userChoice ? f : { ...f, ...next };
     });
   }, [anyFail]);
+  // Wie in der App: Isolationswiderstand nur mit Heizelementen zulässig (SK I, 0,3 bis unter 1,0 MΩ) → kein Vorschlag, der
+  // Prüfer wählt. Ein vorher gewähltes „bestanden“ gilt dann nicht mehr.
+  const selbstBewerten = anyMeasurementSelbst(form.measurements, sk);
+  useEffect(() => {
+    if (selbstBewerten) setForm((f) => (f.userChoice === 'passed' ? { ...f, userChoice: null } : f));
+  }, [selbstBewerten]);
   // B13 wie in der App (Prüfrunde 21.12.2026): ohne Messwert (und ohne Mangel, ohne eigene Wahl) steht das Gesamtergebnis
   // auf „offen“ statt grün auf „Bestanden“ — das Ergebnis kommt nicht mehr vor der Messung. Schutzklasse III misst nicht.
-  const ergebnisOffen = !anyFail && form.userChoice === null && sk !== 'III' && !hasAnyMeasurement(form.measurements);
+  const ergebnisOffen = !anyFail && form.userChoice === null && (selbstBewerten || (sk !== 'III' && !hasAnyMeasurement(form.measurements)));
   const chooseResult = (r: Result) => {
     confirmedPassedRef.current = false;
     confirmedNoMeasureRef.current = false;
@@ -317,7 +325,9 @@ function Formular({ deviceId }: { deviceId: string }) {
   // --- Speichern ------------------------------------------------------------------------------
   const save = async () => {
     if (saving || !device) return;
-    // Reihenfolge der Rückfragen wie in der App: GPS → Prüfer → „Bestanden“ trotz Mangel → „Bestanden“ ohne Messwert
+    // Nur mit Heizelementen zulässig: ohne eigene Wahl nie still als „Bestanden“ speichern (wie in der App).
+    if (selbstBewerten && !anyFail && form.userChoice === null) return setAsk('selbst');
+    // Reihenfolge der Rückfragen wie in der App: selbst bewerten → GPS → Prüfer → „Bestanden“ trotz Mangel → „Bestanden“ ohne Messwert
     if (gpsWeak && !confirmedGpsRef.current) return setAsk('gps');
     // Ein DGUV-Protokoll ohne Prüfer ist als Nachweis wertlos → einmal nachfragen.
     if (!form.inspectorName.trim() && !confirmedNameRef.current) return setAsk('name');
@@ -655,11 +665,13 @@ function Formular({ deviceId }: { deviceId: string }) {
       </div>
       {anyFail && form.userChoice === null ? null : (
         <p className="muted small" data-testid="pd-ergebnis-hinweis">
-          {ergebnisOffen
-            ? 'Ergebnis offen – es ergibt sich nach den Messungen von selbst aus Sichtprüfung, Messwerten und Funktionsprüfung.'
-            : form.userChoice
-              ? 'Von dir gewählt.'
-              : 'Automatisch aus Sichtprüfung, Messwerten und Funktionsprüfung. Zum Überstimmen antippen.'}
+          {ergebnisOffen && selbstBewerten
+            ? 'Ergebnis offen – bitte selbst „Bestanden“ oder „Nicht bestanden“ wählen: Der Isolationswiderstand ist nur bei Geräten mit Heizelementen zulässig.'
+            : ergebnisOffen
+              ? 'Ergebnis offen – es ergibt sich nach den Messungen von selbst aus Sichtprüfung, Messwerten und Funktionsprüfung.'
+              : form.userChoice
+                ? 'Von dir gewählt.'
+                : 'Automatisch aus Sichtprüfung, Messwerten und Funktionsprüfung. Zum Überstimmen antippen.'}
         </p>
       )}
       {anyFail && (
@@ -811,6 +823,19 @@ function Formular({ deviceId }: { deviceId: string }) {
             </button>
             <button type="button" className="btn ghost ez-big" onClick={() => confirmAnd(confirmedPassedRef)}>
               Bestanden speichern
+            </button>
+          </div>
+        </Modal>
+      )}
+      {ask === 'selbst' && (
+        <Modal title="Bitte selbst bewerten" onClose={() => setAsk(null)} dirty={false}>
+          <p data-testid="pd-ask-selbst">
+            Der Isolationswiderstand liegt zwischen 0,3 und 1,0 MΩ. Das ist bei Schutzklasse I nur bei Geräten mit Heizelementen zulässig.
+            Bitte wähle unter „Gesamtergebnis“ selbst „Bestanden“ oder „Nicht bestanden“.
+          </p>
+          <div className="ez-actions">
+            <button type="button" className="btn ez-big" onClick={() => setAsk(null)}>
+              Zurück
             </button>
           </div>
         </Modal>

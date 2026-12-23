@@ -58,7 +58,8 @@ export const MEASUREMENTS: MeasurementDef[] = [
     key: 'isolationswiderstand',
     label: 'Isolationswiderstand',
     unit: 'MΩ',
-    hint: '≥ 1,0 MΩ (SK I) · ≥ 2,0 MΩ (SK II) · ≥ 0,25 MΩ (SK III)',
+    // Heizelemente: DGUV Information 203-070 (Ausgabe April 2026), Tabelle 2
+    hint: '≥ 1,0 MΩ (SK I, mit Heizelementen ≥ 0,3 MΩ) · ≥ 2,0 MΩ (SK II) · ≥ 0,25 MΩ (SK III)',
   },
   {
     key: 'ableitstrom',
@@ -71,7 +72,8 @@ export const MEASUREMENTS: MeasurementDef[] = [
 // --- Automatische Grenzwert-Bewertung der Messwerte (schutzklassen-abhängig) ---
 // 'ok'   = innerhalb Grenzwert · 'fail' = Grenzwert überschritten
 // 'na'   = für diese Schutzklasse nicht erforderlich · 'none' = kein/ungültiger Wert
-export type MeasureEval = 'ok' | 'fail' | 'na' | 'none';
+// 'selbst' = nur bei Geräten mit Heizelementen zulässig, das Dashboard kennt das Gerät nicht → der Prüfer bewertet selbst
+export type MeasureEval = 'ok' | 'fail' | 'selbst' | 'na' | 'none';
 
 /**
  * Deutschen Messwert tolerant in eine Zahl wandeln: '0,32' → 0,32 · '> 300' → 300 · '1.234,5' → 1234,5 ·
@@ -103,7 +105,8 @@ export function schutzleiterLimit(lengthRaw: string | undefined): number {
  * Bewertet einen Messwert gegen die Grenzwerte nach DIN EN 50699 (VDE 0702, Wiederholungsprüfung) bzw. DIN EN 50678
  * (VDE 0701, nach Reparatur):
  *  - Schutzleiterwiderstand: ≤ 0,3 Ω bis 5 m Leitung, sonst siehe schutzleiterLimit (nur Schutzklasse I)
- *  - Isolationswiderstand:   ≥ 1,0 MΩ (SK I) · ≥ 2,0 MΩ (SK II) · ≥ 0,25 MΩ (SK III)
+ *  - Isolationswiderstand:   ≥ 1,0 MΩ (SK I) · ≥ 2,0 MΩ (SK II) · ≥ 0,25 MΩ (SK III);
+ *    SK I mit Heizelementen (Heizlüfter, Kaffeemaschine): ≥ 0,3 MΩ → 0,3 bis unter 1,0 MΩ = 'selbst' (Alex 23.12.2026)
  *  - Schutzleiter-/Ersatzableitstrom: ≤ 3,5 mA (SK I) · Berührstrom ≤ 0,5 mA (SK II)
  */
 export function evaluateMeasurement(key: string, raw: string | undefined, sk: ProtectionClass, all?: Measurements): MeasureEval {
@@ -122,6 +125,7 @@ export function evaluateMeasurement(key: string, raw: string | undefined, sk: Pr
       return v <= schutzleiterLimit(all?.leitungslaenge) ? 'ok' : 'fail';
     case 'isolationswiderstand': {
       const min = sk === 'II' ? 2.0 : sk === 'III' ? 0.25 : 1.0;
+      if (sk === 'I' && v >= 0.3 && v < min) return 'selbst';
       return v >= min ? 'ok' : 'fail';
     }
     case 'ableitstrom': {
@@ -137,6 +141,11 @@ export function evaluateMeasurement(key: string, raw: string | undefined, sk: Pr
 /** True, wenn mindestens ein eingetragener Messwert den Grenzwert überschreitet. */
 export function anyMeasurementFail(meas: Measurements, sk: ProtectionClass): boolean {
   return MEASUREMENTS.some((m) => evaluateMeasurement(m.key, meas[m.key], sk, meas) === 'fail');
+}
+
+/** True, wenn ein Messwert nur mit Heizelementen zulässig ist: kein Vorschlag, der Prüfer wählt das Ergebnis selbst. */
+export function anyMeasurementSelbst(meas: Measurements, sk: ProtectionClass): boolean {
+  return MEASUREMENTS.some((m) => evaluateMeasurement(m.key, meas[m.key], sk, meas) === 'selbst');
 }
 
 /** True, wenn mindestens ein lesbarer Messwert (ohne die Leitungslänge) eingetragen ist. */
