@@ -338,4 +338,10 @@ registrieren({
   'od.parts.fotosZahl': 'Fotos',
   // Stand eines Mangels im Nachweis, getrennt von der Spalte „erledigt“ (Soll/Ist)
   'od.report.mangelErledigt': 'erledigt',
+  // Feste Termine (Abfuhrkalender, 23.12.2026)
+  'od.turnus.festeTermine': 'Feste Termine',
+  'od.turnus.nochTermine': 'noch {{n}}, letzter am {{tag}}',
+  'od.turnus.keineTermineMehr': 'keine Termine mehr',
+  'od.turnus.abfuhrHeute': 'Abfuhr heute',
+  'od.turnus.rausAbfuhr': 'rausstellen, Abfuhr {{tag}}',
 });

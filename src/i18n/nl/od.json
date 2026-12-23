@@ -319,5 +319,10 @@
  "od.types.vorlage.other": "Overig",
  "od.importObjekte.objekteSatz": "objecten",
  "od.parts.fotosZahl": "foto’s",
- "od.report.mangelErledigt": "afgehandeld"
+ "od.report.mangelErledigt": "afgehandeld",
+ "od.turnus.festeTermine": "Vaste data",
+ "od.turnus.nochTermine": "nog {{n}}, laatste op {{tag}}",
+ "od.turnus.keineTermineMehr": "geen data meer",
+ "od.turnus.abfuhrHeute": "vandaag ophaaldag",
+ "od.turnus.rausAbfuhr": "buitenzetten, ophaaldag {{tag}}"
 }

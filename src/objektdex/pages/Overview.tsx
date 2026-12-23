@@ -7,7 +7,7 @@ import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { useOd } from '../context';
 import { fmtDayLong, fmtTimeB } from '../parts';
 import { aeltesterTermin, heuteObjekt, type HeuteAufgabe } from '../heute';
-import { addDays, dayOf, formatTagKurz, todayBerlin, type DayStatus } from '../turnus';
+import { addDays, dayOf, formatTagKurz, isoDow, todayBerlin, WEEKDAY_SHORT, type Day, type DayStatus } from '../turnus';
 import type { OdOperation, OdProperty, OdService, OdTodayRow } from '../types';
 import { $t, $tj } from '../../i18n/index.ts';
 import { dexwareAngeboteSichtbar } from '../betrieb.ts';
@@ -163,7 +163,7 @@ export function Overview() {
                       </div>
                       <div className="od-tag">
                         {list.map((r) => (
-                          <TagZeile key={r.property_id} r={r} adresse={props.get(r.property_id)?.address} aufgaben={aufgaben.get(r.property_id) ?? null} />
+                          <TagZeile key={r.property_id} r={r} adresse={props.get(r.property_id)?.address} aufgaben={aufgaben.get(r.property_id) ?? null} heute={today} />
                         ))}
                       </div>
                     </section>
@@ -186,7 +186,7 @@ export function Overview() {
   );
 }
 
-function TagZeile({ r, adresse, aufgaben }: { r: OdTodayRow; adresse?: string | null; aufgaben: HeuteAufgabe[] | null }) {
+function TagZeile({ r, adresse, aufgaben, heute }: { r: OdTodayRow; adresse?: string | null; aufgaben: HeuteAufgabe[] | null; heute: Day }) {
   const { base } = useOd();
   return (
     <Link to={`${base}/objekte/${r.property_id}`} className={`od-tag-zeile od-${r.status}`}>
@@ -204,7 +204,9 @@ function TagZeile({ r, adresse, aufgaben }: { r: OdTodayRow; adresse?: string | 
                 {a.art === 'overdue'
                   ? $t('od.pages.Overview.ueberfaelligSeit', { tag: formatTagKurz(a.seit ?? '') })
                   : a.art === 'open'
-                    ? $t('od.pages.Overview.heuteFaellig')
+                    ? a.abfuhr
+                      ? a.abfuhr > heute ? $t('od.turnus.rausAbfuhr', { tag: `${WEEKDAY_SHORT[isoDow(a.abfuhr)]} ${formatTagKurz(a.abfuhr)}` }) : $t('od.turnus.abfuhrHeute')
+                      : $t('od.pages.Overview.heuteFaellig')
                     : a.einsatz
                       ? [fmtTimeB(a.einsatz.started_at), a.einsatz.performer_name].filter(Boolean).join(' · ')
                       : $t('od.pages.Overview.erledigt')}

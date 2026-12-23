@@ -319,5 +319,10 @@
  "od.types.vorlage.other": "Annet",
  "od.importObjekte.objekteSatz": "eiendommer",
  "od.parts.fotosZahl": "bilder",
- "od.report.mangelErledigt": "utbedret"
+ "od.report.mangelErledigt": "utbedret",
+ "od.turnus.festeTermine": "Faste datoer",
+ "od.turnus.nochTermine": "{{n}} igjen, siste {{tag}}",
+ "od.turnus.keineTermineMehr": "ingen datoer igjen",
+ "od.turnus.abfuhrHeute": "henting i dag",
+ "od.turnus.rausAbfuhr": "settes ut, henting {{tag}}"
 }

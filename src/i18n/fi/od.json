@@ -319,5 +319,10 @@
  "od.types.vorlage.other": "Muu",
  "od.importObjekte.objekteSatz": "kohteet",
  "od.parts.fotosZahl": "kuvaa",
- "od.report.mangelErledigt": "korjattu"
+ "od.report.mangelErledigt": "korjattu",
+ "od.turnus.festeTermine": "Kiinteät päivät",
+ "od.turnus.nochTermine": "{{n}} jäljellä, viimeinen {{tag}}",
+ "od.turnus.keineTermineMehr": "ei enää päiviä",
+ "od.turnus.abfuhrHeute": "tyhjennys tänään",
+ "od.turnus.rausAbfuhr": "vie ulos, tyhjennys {{tag}}"
 }

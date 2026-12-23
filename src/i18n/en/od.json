@@ -319,5 +319,10 @@
  "od.types.vorlage.other": "Other",
  "od.importObjekte.objekteSatz": "properties",
  "od.parts.fotosZahl": "photos",
- "od.report.mangelErledigt": "resolved"
+ "od.report.mangelErledigt": "resolved",
+ "od.turnus.festeTermine": "Fixed dates",
+ "od.turnus.nochTermine": "{{n}} left, last on {{tag}}",
+ "od.turnus.keineTermineMehr": "no dates left",
+ "od.turnus.abfuhrHeute": "collection today",
+ "od.turnus.rausAbfuhr": "put out, collection {{tag}}"
 }

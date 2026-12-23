@@ -329,5 +329,10 @@
  "od.parts.fotosZahl#few": "zdjęcia",
  "od.parts.fotosZahl#many": "zdjęć",
  "od.turnus.woechentlich2#few": "Co tydzień · {{dayList}}",
- "od.turnus.woechentlich2#many": "Co tydzień · {{dayList}}"
+ "od.turnus.woechentlich2#many": "Co tydzień · {{dayList}}",
+ "od.turnus.festeTermine": "Ustalone terminy",
+ "od.turnus.nochTermine": "pozostało {{n}}, ostatni {{tag}}",
+ "od.turnus.keineTermineMehr": "brak kolejnych terminów",
+ "od.turnus.abfuhrHeute": "wywóz dziś",
+ "od.turnus.rausAbfuhr": "wystawić, wywóz {{tag}}"
 }

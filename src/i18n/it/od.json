@@ -319,5 +319,10 @@
  "od.types.vorlage.other": "Altro",
  "od.importObjekte.objekteSatz": "immobili",
  "od.parts.fotosZahl": "foto",
- "od.report.mangelErledigt": "risolto"
+ "od.report.mangelErledigt": "risolto",
+ "od.turnus.festeTermine": "Date fisse",
+ "od.turnus.nochTermine": "ancora {{n}}, ultima il {{tag}}",
+ "od.turnus.keineTermineMehr": "nessuna data rimasta",
+ "od.turnus.abfuhrHeute": "raccolta oggi",
+ "od.turnus.rausAbfuhr": "da portare fuori, raccolta {{tag}}"
 }

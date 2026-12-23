@@ -319,5 +319,10 @@
  "od.types.vorlage.other": "Andet",
  "od.importObjekte.objekteSatz": "ejendomme",
  "od.parts.fotosZahl": "fotos",
- "od.report.mangelErledigt": "udbedret"
+ "od.report.mangelErledigt": "udbedret",
+ "od.turnus.festeTermine": "Faste datoer",
+ "od.turnus.nochTermine": "{{n}} tilbage, sidste {{tag}}",
+ "od.turnus.keineTermineMehr": "ingen datoer tilbage",
+ "od.turnus.abfuhrHeute": "afhentning i dag",
+ "od.turnus.rausAbfuhr": "sættes ud, afhentning {{tag}}"
 }

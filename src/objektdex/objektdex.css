@@ -291,6 +291,138 @@ tr.od-ended td {
 .od-preview b {
   color: var(--accent-text);
 }
+/* Feste Termine (Abfuhrkalender): Jahresübersicht zum Antippen */
+.od-kalender {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+  gap: 16px 20px;
+  max-height: 380px;
+  overflow-y: auto;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.od-kal-monat > b {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.od-kal-tage {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  text-align: center;
+  font-size: 13px;
+}
+.od-kal-tage > span {
+  font-size: 12px;
+  padding-bottom: 2px;
+}
+.od-kal-tag {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  min-height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.od-kal-tag:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.od-kal-tag.od-kal-heute {
+  border-color: var(--border-strong);
+}
+.od-kal-tag.on {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.od-kal-tag:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (max-width: 560px) {
+  .od-kalender {
+    grid-template-columns: 1fr;
+  }
+  .od-kal-tag {
+    min-height: 40px;
+    font-size: 15px;
+  }
+}
+
+/* Erklärung unter einer Frage im Formular (die Frage selbst ist fett) */
+.od-hinweis {
+  margin: 6px 0;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* kommende Termine, einzeln verschiebbar */
+.od-termine {
+  max-height: 220px;
+  overflow-y: auto;
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.od-termin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.od-termin + .od-termin {
+  border-top: 1px solid var(--border);
+}
+.od-termin > span {
+  flex: 1;
+}
+.od-termin > .btn {
+  min-width: 40px;
+}
+
+/* Abfuhrkalender einlesen: je Abfall eine Zeile */
+.od-abfuhr {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.od-abfuhr-zeile {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.od-abfuhr-zeile.on {
+  border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+}
+.od-abfuhr-zeile > input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  margin: 10px 0 0;
+  accent-color: var(--accent);
+  box-shadow: none;
+}
+.od-abfuhr-zeile > div > input {
+  margin: 0 0 4px;
+  font-weight: 600;
+}
+.od-abfuhr-da {
+  margin-top: 2px;
+  color: var(--accent-text);
+}
 
 /* Mängel */
 .od-seg {
@@ -543,6 +675,11 @@ table.od-sollist td.wrap {
   }
 }
 
+.od-heute-abfuhr {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fbbf24;
+}
 .od-seit {
   font-size: 13px;
   font-weight: 600;

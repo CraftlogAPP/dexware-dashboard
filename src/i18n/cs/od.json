@@ -324,5 +324,10 @@
  "od.importObjekte.dieErsten#few": "první {{allowance}}",
  "od.importObjekte.wurden#few": "existovaly a nebyly znovu založeny",
  "od.parts.fotosZahl#few": "fotky",
- "od.turnus.woechentlich2#few": "Týdně · {{dayList}}"
+ "od.turnus.woechentlich2#few": "Týdně · {{dayList}}",
+ "od.turnus.festeTermine": "Pevné termíny",
+ "od.turnus.nochTermine": "zbývá {{n}}, poslední {{tag}}",
+ "od.turnus.keineTermineMehr": "žádné další termíny",
+ "od.turnus.abfuhrHeute": "svoz dnes",
+ "od.turnus.rausAbfuhr": "dát ven, svoz {{tag}}"
 }

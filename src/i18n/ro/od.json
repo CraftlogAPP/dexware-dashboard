@@ -324,5 +324,10 @@
  "od.importObjekte.dieErsten#few": "create doar primele {{allowance}}",
  "od.importObjekte.wurden#few": "nu au fost create",
  "od.parts.fotosZahl#few": "fotografii",
- "od.turnus.woechentlich2#few": "Săptămânal · {{dayList}}"
+ "od.turnus.woechentlich2#few": "Săptămânal · {{dayList}}",
+ "od.turnus.festeTermine": "Date fixe",
+ "od.turnus.nochTermine": "încă {{n}}, ultima pe {{tag}}",
+ "od.turnus.keineTermineMehr": "nu mai sunt date",
+ "od.turnus.abfuhrHeute": "colectare azi",
+ "od.turnus.rausAbfuhr": "de scos, colectare {{tag}}"
 }

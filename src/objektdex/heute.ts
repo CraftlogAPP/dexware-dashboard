@@ -1,7 +1,7 @@
 // „Heute“ im Klartext: WELCHE Leistung ist überfällig, offen oder erledigt — die Datenbank (today_overview) liefert je Objekt
 // nur Zahlen. Gleiche Regeln wie dort (turnus.ts); passt die eigene Rechnung nicht zu den Zahlen des Servers, gibt es keine
 // Aufgabenliste (die Seite zeigt dann wie früher nur die Zahlen), nie eine falsche.
-import { addDays, dayOf, erledigtAb, isDue, lastDueBefore, type Day, type ServiceLike } from './turnus.ts';
+import { abfuhrTagZu, addDays, dayOf, erledigtAb, isDue, lastDueBefore, nochOffenVon, type Day, type ServiceLike } from './turnus.ts';
 import type { OdOperation, OdService, OdSollIstRow, OdTodayRow } from './types.ts';
 
 export interface HeuteAufgabe {
@@ -12,6 +12,8 @@ export interface HeuteAufgabe {
   seit: Day | null;
   /** erledigt: der Einsatz dazu, wenn er geladen ist */
   einsatz: OdOperation | null;
+  /** nur feste Termine mit Vorlauf, offen: Tag der Abfuhr (heute oder später) */
+  abfuhr?: Day;
 }
 export interface HeuteObjekt {
   /** null = nicht sicher bestimmbar → nur die Zahlen des Servers zeigen */
@@ -20,7 +22,7 @@ export interface HeuteObjekt {
   nachladen: boolean;
 }
 
-export const alsTurnus = (s: OdService): ServiceLike => ({ id: s.id, active: s.active, cadence: s.cadence, weekdays: s.weekdays, monthDay: s.month_day, monthInterval: s.month_interval, startOn: s.start_on, endOn: s.end_on });
+export const alsTurnus = (s: OdService): ServiceLike => ({ id: s.id, active: s.active, cadence: s.cadence, weekdays: s.weekdays, monthDay: s.month_day, monthInterval: s.month_interval, startOn: s.start_on, endOn: s.end_on, ...(s.cadence === 'dates' ? { dueDates: s.due_dates, dueUntil: s.due_until } : {}) });
 
 const RANG = { overdue: 0, open: 1, done: 2 };
 
@@ -30,7 +32,7 @@ const RANG = { overdue: 0, open: 1, done: 2 };
  */
 export function heuteObjekt(row: OdTodayRow, services: OdService[], ops: OdOperation[], heute: Day, opsAb: Day, letzte?: Map<string, string | null>): HeuteObjekt {
   const eigene = ops.filter((o) => o.property_id === row.property_id && !o.canceled);
-  const liste: { s: OdService; mit: OdOperation[]; heuteFaellig: boolean; heuteErledigt: boolean | null; termin: Day | null; terminErledigt: boolean | null }[] = [];
+  const liste: { s: OdService; mit: OdOperation[]; heuteFaellig: boolean; abfuhr: Day | null; heuteErledigt: boolean | null; termin: Day | null; terminErledigt: boolean | null }[] = [];
   for (const s of services) {
     if (s.property_id !== row.property_id || !s.active) continue;
     const t = alsTurnus(s);
@@ -43,9 +45,13 @@ export function heuteObjekt(row: OdTodayRow, services: OdService[], ops: OdOpera
       const l = letzte.get(s.id);
       return !!l && dayOf(l) >= ab;
     };
-    const heuteFaellig = isDue(t, heute);
+    // Rausstellen verpasst: bis zum Abfuhrtag ist die Arbeit noch offen, erst danach überfällig (wie today_overview)
+    const offenVon = nochOffenVon(t, new Set(mit.map((o) => dayOf(o.started_at))), heute);
+    const heuteFaellig = isDue(t, heute) || offenVon !== null;
+    const bis = heuteFaellig ? abfuhrTagZu(t, offenVon ?? heute) : heute;
+    const abfuhr = offenVon !== null || bis > heute ? bis : null;
     const termin = lastDueBefore(t, heute);
-    liste.push({ s, mit, heuteFaellig, heuteErledigt: heuteFaellig ? seitErledigt(erledigtAb(t, heute)) : false, termin, terminErledigt: termin ? seitErledigt(erledigtAb(t, termin)) : true });
+    liste.push({ s, mit, heuteFaellig, abfuhr, heuteErledigt: heuteFaellig ? seitErledigt(erledigtAb(t, heute)) : false, termin, terminErledigt: termin ? seitErledigt(erledigtAb(t, termin)) : true });
   }
   // Offene Fragen klären meist schon die Zahlen des Servers: sind alle überfälligen gefunden, sind die übrigen erledigt
   // (bzw. umgekehrt). Nur wenn mehrere Antworten möglich sind, muss nachgeladen werden.
@@ -60,10 +66,10 @@ export function heuteObjekt(row: OdTodayRow, services: OdService[], ops: OdOpera
   if (liste.some((x) => x.heuteErledigt === null || x.terminErledigt === null)) return { aufgaben: null, nachladen: !letzte };
 
   const aufgaben: HeuteAufgabe[] = [];
-  for (const { s, mit, heuteFaellig, heuteErledigt, termin, terminErledigt } of liste) {
+  for (const { s, mit, heuteFaellig, abfuhr, heuteErledigt, termin, terminErledigt } of liste) {
     const vonHeute = mit.find((o) => dayOf(o.started_at) === heute) ?? null;
     if (!terminErledigt) aufgaben.push({ id: s.id, name: s.name, art: 'overdue', seit: termin, einsatz: null });
-    else if (heuteFaellig && !heuteErledigt) aufgaben.push({ id: s.id, name: s.name, art: 'open', seit: null, einsatz: null });
+    else if (heuteFaellig && !heuteErledigt) aufgaben.push({ id: s.id, name: s.name, art: 'open', seit: null, einsatz: null, ...(abfuhr ? { abfuhr } : {}) });
     else if (heuteFaellig || vonHeute) aufgaben.push({ id: s.id, name: s.name, art: 'done', seit: null, einsatz: vonHeute });
   }
   const passt =
@@ -99,7 +105,8 @@ export function fehlendeTermine(row: Pick<OdSollIstRow, 'service_id' | 'soll' | 
   const fehlt = termine.filter((termin, i) => {
     const ab = erledigtAb(t, termin);
     const vor = termine[i + 1] ? erledigtAb(t, termine[i + 1]) : null;
-    return ![...erledigt].some((d) => d >= ab && (vor === null || d < vor));
+    const bis = abfuhrTagZu(t, termin); // feste Termine: bis zum Abfuhrtag zählt jeder Einsatz
+    return ![...erledigt].some((d) => d >= ab && (vor === null || d < vor || d <= bis));
   });
   return fehlt.length === row.soll - row.ist ? fehlt : null;
 }

@@ -324,5 +324,10 @@
  "od.importObjekte.dieErsten#one": "seul le {{allowance}} premier",
  "od.importObjekte.wurden#one": "n’a",
  "od.parts.fotosZahl#one": "photo",
- "od.turnus.woechentlich2#one": "Chaque semaine · {{dayList}}"
+ "od.turnus.woechentlich2#one": "Chaque semaine · {{dayList}}",
+ "od.turnus.festeTermine": "Dates fixes",
+ "od.turnus.nochTermine": "encore {{n}}, dernière le {{tag}}",
+ "od.turnus.keineTermineMehr": "plus aucune date",
+ "od.turnus.abfuhrHeute": "collecte aujourd’hui",
+ "od.turnus.rausAbfuhr": "à sortir, collecte {{tag}}"
 }

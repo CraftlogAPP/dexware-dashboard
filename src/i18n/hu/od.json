@@ -319,5 +319,10 @@
  "od.types.vorlage.other": "Egyéb",
  "od.importObjekte.objekteSatz": "ingatlanok",
  "od.parts.fotosZahl": "fotó",
- "od.report.mangelErledigt": "elvégezve"
+ "od.report.mangelErledigt": "elvégezve",
+ "od.turnus.festeTermine": "Rögzített időpontok",
+ "od.turnus.nochTermine": "még {{n}}, az utolsó: {{tag}}",
+ "od.turnus.keineTermineMehr": "nincs több időpont",
+ "od.turnus.abfuhrHeute": "ma elszállítás",
+ "od.turnus.rausAbfuhr": "ki kell tenni, elszállítás: {{tag}}"
 }
