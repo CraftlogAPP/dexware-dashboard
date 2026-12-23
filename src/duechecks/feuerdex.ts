@@ -4,11 +4,15 @@ import {
   INSPECTION_INTERVAL_DAYS,
   INSPECTION_SHORT,
 } from '../feuerdex/types';
-import { buildIntervalDue, loadAll, loadDueMeta, throwOnError, type DueUnit } from './shared';
+import { RECHT } from '../feuerdex/recht';
+import { landVon } from '../pruefen/abstand';
+import { buildIntervalDue, landTermin, loadAll, loadDueMeta, throwOnError, type DueUnit } from './shared';
 import type { DueResult } from './types';
 
 // FeuerDex: Prüfung hängt am einzelnen Feuerlöscher (Sichtkontrolle 90 T /
-// Sachkundigen-Prüfung 730 T, in der Schweiz vorsichtshalber ebenso).
+// Sachkundigen-Prüfung 730 T, in der Schweiz vorsichtshalber ebenso). Andere
+// Länder nach feuerdex/recht.ts: Prüfung meist alle 12 Monate, in Rumänien und
+// Bulgarien die eigene Kontrolle jeden Monat bzw. alle 30 Tage.
 // Nur nicht-ausgesonderte Löscher an aktiven Standorten.
 // Alles vollständig (auch über 1.000 Zeilen): Standorte, Löscher und die nötigen Prüfungen.
 export async function feuerdexDue(sb: SupabaseClient): Promise<DueResult> {
@@ -38,5 +42,6 @@ export async function feuerdexDue(sb: SupabaseClient): Promise<DueResult> {
     intervals,
     INSPECTION_SHORT,
     '/app/feuerdex',
+    landTermin(RECHT, landVon(org.data)),
   );
 }

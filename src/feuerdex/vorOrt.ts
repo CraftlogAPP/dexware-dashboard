@@ -15,6 +15,7 @@ import {
   type DefectSeverity,
   type InspectionType,
 } from './types.ts';
+import { RECHT } from './recht.ts';
 
 /** Gratis-Grenze wie in der App (mobile/src/lib/entitlement.ts → FREE_LIMITS.extinguishers). */
 export const FREE_EXTINGUISHERS = 2;
@@ -55,8 +56,10 @@ export const FEUERDEX_VOR_ORT: PruefConfig = {
     hint: INSPECTION_HINTS[id],
   })),
   dueKind: 'expert',
-  // Frist der Sachkundigen-Prüfung je Land des Betriebs: 2 Jahre (730 Tage), in der Schweiz vorsichtshalber ebenso.
+  // Frist der Sachkundigen-Prüfung je Land des Betriebs: 2 Jahre (730 Tage), in der Schweiz vorsichtshalber ebenso; in den
+  // meisten anderen Ländern 12 Monate (recht.ts).
   dueIntervalDays: (org) => expertIntervalDays(typeof org.land === 'string' ? org.land : null),
+  landRecht: { tabelle: RECHT },
   severities: (Object.keys(SEVERITY_LABELS) as DefectSeverity[]).map((id) => ({
     id,
     label: SEVERITY_LABELS[id],
