@@ -3,18 +3,21 @@ import {
   INSPECTION_INTERVAL_DAYS,
   INSPECTION_SHORT,
 } from '../geruestdex/types';
-import { buildIntervalDue, loadAll, loadDueMeta, mitNeuZuPruefen, neuZuPruefen, type DueUnit, type NeuGrund } from './shared';
+import { buildIntervalDue, loadAll, loadDueMeta, mitNeuZuPruefen, neuZuPruefen, type DueUnit, type NeuGrund, ladeLand, landTermin } from './shared';
 import { GERUESTDEX_VOR_ORT } from '../geruestdex/vorOrt';
 import { neuSeitPruefung } from '../pruefen/due';
+import { RECHT } from '../geruestdex/recht';
 import type { DueResult } from './types';
 
 // GerüstDex: Prüfung hängt an der Baustelle (Inaugenscheinnahme arbeitstäglich
-// 1 T / Prüfung durch befähigte Person 30 T). Nur aktive Baustellen.
+// 1 T / Prüfung durch befähigte Person 30 T, in Großbritannien, Irland und
+// Finnland alle 7 Tage — geruestdex/recht.ts). Nur aktive Baustellen.
 export async function geruestdexDue(sb: SupabaseClient): Promise<DueResult> {
   // Vollständig (auch über 1.000 Zeilen): alle Objekte und die nötigen Prüfungen.
-  const [sites, scaffolds] = await Promise.all([
+  const [sites, scaffolds, land] = await Promise.all([
     loadAll(sb, 'site', 'id, name, active'),
     loadAll(sb, 'scaffold', 'id, site_id, retired, created_at'),
+    ladeLand(sb),
   ]);
 
   const units: DueUnit[] = sites
@@ -39,7 +42,7 @@ export async function geruestdexDue(sb: SupabaseClient): Promise<DueResult> {
       ...(await neuZuPruefen(sb, GERUESTDEX_VOR_ORT, units, meta)),
       ...units.filter((u) => neue.has(u.id)).map((teil): NeuGrund => ({ teil, art: 'neues-geruest', grund: GERUESTDEX_VOR_ORT.neuSeit!.ort })),
     ],
-    buildIntervalDue(units, meta, INSPECTION_INTERVAL_DAYS, INSPECTION_SHORT, route),
+    buildIntervalDue(units, meta, INSPECTION_INTERVAL_DAYS, INSPECTION_SHORT, route, landTermin(RECHT, land)),
     GERUESTDEX_VOR_ORT.dueKind,
     route,
   );
