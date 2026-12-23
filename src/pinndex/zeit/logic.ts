@@ -21,12 +21,15 @@ import type { PinnOrg, ZeitAenderung, ZeitArt, ZeitBlock } from '../types';
 export const ART_LABEL: Record<ZeitArt, string> = { auftrag: 'Beim Kunden', fahrt: 'Fahrt & Sonstiges', sonst: 'Arbeit', pause: 'Pause' };
 export const ARTEN: ZeitArt[] = ['auftrag', 'fahrt', 'sonst', 'pause'];
 
-export type LawLand = 'AT' | 'DE' | 'CH';
-export const lawLandOf = (land: string | null | undefined): LawLand => (land === 'DE' || land === 'CH' ? land : 'AT');
+/** XX = Land, dessen Arbeitszeitrecht hier nicht hinterlegt ist: keine Gesetzes-Hinweise, keine Feiertage, neutraler Titel */
+export type LawLand = 'AT' | 'DE' | 'CH' | 'XX';
+/** Ohne Angabe (ältere Betriebe) gilt wie bisher Österreich; jedes andere Land bekommt nie fremdes Recht, sondern XX. */
+export const lawLandOf = (land: string | null | undefined): LawLand => (!land || land === 'AT' ? 'AT' : land === 'DE' || land === 'CH' ? land : 'XX');
 const LAW = {
   AT: { pause: '§ 11 AZG', rest: '§ 12 AZG', max: '§ 9 AZG', maxMin: 720, name: 'AZG', buch: 'Arbeitszeitaufzeichnung nach § 26 AZG' },
   DE: { pause: '§ 4 ArbZG', rest: '§ 5 ArbZG', max: '§ 3 ArbZG', maxMin: 600, name: 'ArbZG', buch: 'Arbeitszeitaufzeichnung (Beginn, Ende, Dauer; BAG 13.09.2022, § 16 Abs. 2 ArbZG)' },
   CH: { pause: 'Art. 15 ArG', rest: 'Art. 15a ArG', max: '', maxMin: 0, name: 'ArG', buch: 'Arbeitszeiterfassung nach Art. 73 ArGV 1' },
+  XX: { pause: '', rest: '', max: '', maxMin: 0, name: '', buch: 'Arbeitszeitaufzeichnung' },
 } as const;
 export const lawName = (l: LawLand) => LAW[l].name;
 export const lawBuch = (l: LawLand) => LAW[l].buch;
@@ -145,12 +148,14 @@ export function summen(blocks: ZeitBlock[], now: number): Summen {
 
 /** Mindestpause je Arbeitszeit (Minuten) — wie AngebotDex pauseNeed. */
 export function pauseNoetig(arbeit: number, land: LawLand): number {
+  if (land === 'XX') return 0;
   if (land === 'CH') return arbeit > 9 * 60 ? 60 : arbeit > 7 * 60 ? 30 : arbeit > 5.5 * 60 ? 15 : 0;
   return arbeit > 9 * 60 && land === 'DE' ? 45 : arbeit > 6 * 60 ? 30 : 0;
 }
 
 /** Gesetzliche Feiertage bundesweit (JJJJ-MM-TT → Name) — gleiche Liste wie AngebotDex holidays() ohne Bundesland. */
 export function feiertage(year: number, land: LawLand): Map<string, string> {
+  if (land === 'XX') return new Map();
   const e = osterSonntag(year);
   const rel = (n: number) => dayKey(addDays(e, n));
   const fix = (m: number, d: number) => `${year}-${pad(m)}-${pad(d)}`;
@@ -288,7 +293,7 @@ export function tageDerPerson(blocks: ZeitBlock[], from: Date, to: Date, org: Pi
       const vorher = ks.filter((k) => k.ende <= erste.beginn && summen(k.blocks, now).arbeit > 0).pop();
       if (vorher) {
         const luecke = Math.round((erste.beginn - vorher.ende) / MIN);
-        if (luecke < 11 * 60) hinweise.push(`Nur ${fmtStd(luecke)} Ruhezeit seit dem letzten Arbeitstag — vorgesehen sind mindestens 11 Stunden (${LAW[land].rest}).`);
+        if (LAW[land].rest && luecke < 11 * 60) hinweise.push(`Nur ${fmtStd(luecke)} Ruhezeit seit dem letzten Arbeitstag — vorgesehen sind mindestens 11 Stunden (${LAW[land].rest}).`);
       }
     }
     const uebers = list.some((b) => ueber.has(b.id));
