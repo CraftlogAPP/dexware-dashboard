@@ -2595,8 +2595,8 @@
   "t": "Wybór określa terminy i podstawy prawne w książce przeglądów. DE: co najmniej co 12 miesięcy przez osobę uprawnioną (reguła DGUV 109-017, BetrSichV), łańcuchy ze stali okrągłej dodatkowo co 3 lata badanie na pęknięcia. AT: co najmniej raz w roku kalendarzowym, maksymalnie 15 miesięcy odstępu (AM-VO § 8). Ocenić może tylko osoba uprawniona – HebeDex dokumentuje."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).",
-  "t": "Wybór określa podstawę prawną i termin przeglądu: DE/AT konserwacja przez osoby kompetentne najpóźniej co 2 lata (DIN 14406-4 lub TRVB F 124 / ÖNORM F 1053), CH zwykle co 3 lata (praktyka VKF)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet vorsichtshalber mit 2 Jahren).",
+  "t": "Wybór określa dane w PDF i termin przeglądu: DE konserwacja przez osoby kompetentne najpóźniej co 2 lata (DIN 14406-4), AT co najmniej w co drugim roku kalendarzowym, maksymalnie 27 miesięcy (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH według zaleceń producenta (FeuerDex liczy na wszelki wypadek 2 lata)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",

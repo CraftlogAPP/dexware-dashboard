@@ -40,7 +40,7 @@ const DE_FEST = {
   leiterdex: ['(Checkliste angelehnt an DGUV-I 208-016)'],
   toredex: ['(Checkliste ASR A1.7 / DGUV I 208-022)', '<td>Sachkundigen-Prüfung (ASR A1.7)</td>', '— Sachkundigen-Prüfung (ASR A1.7)</h3>'],
   hebedex: ['(Ablegekriterien DGUV I 209-013)'],
-  feuerdex: ['(Checkliste ASR A2.2 / DIN 14406-4)', '<td>Sachkundigen-Prüfung (DIN 14406-4)</td>', '— Sachkundigen-Prüfung (DIN 14406-4)</h3>', 'Druckprüffristen (BetrSichV)'],
+  feuerdex: ['(Checkliste angelehnt an ASR A2.2 / DIN 14406-4)', '<td>Sachkundigen-Prüfung (DIN 14406-4)</td>', '— Sachkundigen-Prüfung (DIN 14406-4)</h3>', 'Druckprüffristen (BetrSichV)'],
   geruestdex: ['(Checkliste TRBS 2121-1)'],
   gurtdex: ['(Checkliste DGUV G 312-906 / EN 365)', '<td>Sachkundigen-Prüfung (DGUV 312-906)</td>', '— Sachkundigen-Prüfung (DGUV 312-906)</h3>'],
 };

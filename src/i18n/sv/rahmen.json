@@ -753,7 +753,7 @@
  "rahmen.lib.webOnboarding.pruefungen": "besiktningar",
  "rahmen.lib.webOnboarding.zBGebaeudeserviceMueller": "t.ex. Anderssons Fastighetsservice AB",
  "rahmen.lib.webOnboarding.dieDinEn131": "DIN EN 131 gäller i hela Europa – i Tyskland konkretiserar TRBS 2121-2 och DGUV Information 208-016 besiktningsskyldigheten.",
- "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": "Valet styr rättslig grund och besiktningsintervall: DE/AT underhåll av sakkunnig senast vartannat år (DIN 14406-4 resp. TRVB F 124 / ÖNORM F 1053), CH vanligtvis vart tredje år (VKF-praxis).",
+ "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": "Valet styr uppgifterna i PDF:en och besiktningsintervallet: DE underhåll av sakkunnig senast vartannat år (DIN 14406-4), AT minst vartannat kalenderår, högst 27 månader (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH enligt tillverkarens anvisningar (FeuerDex räknar för säkerhets skull med 2 år).",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie": "Valet styr de rättsliga grunderna i PDF:en: maskindrivna portar ska i hela DACH-regionen besiktigas minst en gång per år av en sakkunnig (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-praxis).",
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "t.ex. Anderssons Takläggeri AB",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Valet styr de rättsliga grunderna i PDF:en: personlig skyddsutrustning mot fall ska i hela DACH-regionen besiktigas minst var 12:e månad av en sakkunnig person (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-praxis – i samtliga fall plus tillverkarens anvisningar, EN 365).",

@@ -2562,8 +2562,8 @@
   "t": "Volba určuje lhůty a právní základy v knize kontrol. DE: alespoň každých 12 měsíců způsobilou osobou (pravidlo DGUV 109-017, BetrSichV), řetězy z kruhové oceli navíc každé 3 roky zkouška na trhliny. AT: alespoň jednou za kalendářní rok, nejvýše 15 měsíců odstup (AM-VO § 8). Hodnotit smí jen způsobilá osoba – HebeDex dokumentuje."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).",
-  "t": "Volba určuje právní základ a lhůtu kontroly: DE/AT údržba odborně způsobilými osobami nejpozději každé 2 roky (DIN 14406-4 resp. TRVB F 124 / ÖNORM F 1053), CH obvykle každé 3 roky (praxe VKF)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet vorsichtshalber mit 2 Jahren).",
+  "t": "Volba určuje údaje v PDF a lhůtu kontroly: DE údržba odborně způsobilými osobami nejpozději každé 2 roky (DIN 14406-4), AT alespoň každý druhý kalendářní rok, nejvýše 27 měsíců (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH podle údajů výrobce (FeuerDex počítá pro jistotu se 2 roky)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",

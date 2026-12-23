@@ -1,6 +1,6 @@
 // FeuerDex — Excel-Listen im Dashboard: Prüfbuch-Übersicht (alle Feuerlöscher mit Fälligkeit der Sachkundigen-Prüfung
 // und offenen Mängeln) und Prüfungen im Zeitraum. Reine Logik ohne React; Aufbau der Blätter und Fälligkeit in
-// lib/pruefExport.ts, Wörter und Frist (DE/AT 2 Jahre, CH 3 Jahre) aus vorOrt.ts — hier nur die FeuerDex-Spalten.
+// lib/pruefExport.ts, Wörter und Frist (2 Jahre) aus vorOrt.ts — hier nur die FeuerDex-Spalten.
 
 import {
   buildInspectionList,

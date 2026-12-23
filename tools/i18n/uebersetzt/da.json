@@ -2521,8 +2521,8 @@
   "t": "Valget styrer intervaller og retsgrundlag i kontrolbogen. DE: mindst hver 12. måned af en kompetent person (DGUV Regel 109-017, BetrSichV), rundstålskæder desuden revnekontrol hvert 3. år. AT: mindst én gang pr. kalenderår, højst 15 måneders mellemrum (AM-VO § 8). Kun den kompetente person må vurdere – HebeDex dokumenterer."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).",
-  "t": "Valget styrer retsgrundlag og kontrolinterval: DE/AT vedligeholdelse ved sagkyndige senest hvert 2. år (DIN 14406-4 eller TRVB F 124 / ÖNORM F 1053), CH normalt hvert 3. år (VKF-praksis)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet vorsichtshalber mit 2 Jahren).",
+  "t": "Valget styrer oplysningerne i PDF’en og kontrolintervallet: DE vedligeholdelse ved sagkyndige senest hvert 2. år (DIN 14406-4), AT mindst hvert andet kalenderår, højst 27 måneder (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH efter producentens anvisninger (FeuerDex regner for en sikkerheds skyld med 2 år)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",

@@ -2531,8 +2531,8 @@
   "t": "Изборът определя сроковете и правните основания в дневника на проверките. DE: поне на всеки 12 месеца от правоспособно лице (DGUV Regel 109-017, BetrSichV), за кръглозвенни вериги допълнително на всеки 3 години проверка за пукнатини. AT: поне веднъж в календарната година, с интервал най-много 15 месеца (AM-VO § 8). Оценка може да прави само правоспособното лице – HebeDex документира."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).",
-  "t": "Изборът определя правното основание и срока за проверка: DE/AT поддръжка от компетентни лица най-късно на всеки 2 години (DIN 14406-4, съответно TRVB F 124 / ÖNORM F 1053), CH обичайно на всеки 3 години (практика на VKF)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet vorsichtshalber mit 2 Jahren).",
+  "t": "Изборът определя данните в PDF и срока за проверка: DE поддръжка от компетентни лица най-късно на всеки 2 години (DIN 14406-4), AT поне всяка втора календарна година, най-много 27 месеца (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH по указанията на производителя (FeuerDex изчислява за по-сигурно с 2 години)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",

@@ -55,7 +55,7 @@ export const FEUERDEX_VOR_ORT: PruefConfig = {
     hint: INSPECTION_HINTS[id],
   })),
   dueKind: 'expert',
-  // Frist der Sachkundigen-Prüfung je Land des Betriebs: DE/AT 2 Jahre (730 Tage), Schweiz 3 Jahre (1095).
+  // Frist der Sachkundigen-Prüfung je Land des Betriebs: 2 Jahre (730 Tage), in der Schweiz vorsichtshalber ebenso.
   dueIntervalDays: (org) => expertIntervalDays(typeof org.land === 'string' ? org.land : null),
   severities: (Object.keys(SEVERITY_LABELS) as DefectSeverity[]).map((id) => ({
     id,

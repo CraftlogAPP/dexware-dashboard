@@ -769,7 +769,7 @@
  "rahmen.lib.webOnboarding.pruefungen": "przeglądy",
  "rahmen.lib.webOnboarding.zBGebaeudeserviceMueller": "np. Usługi Budynkowe Nowak sp. z o.o.",
  "rahmen.lib.webOnboarding.dieDinEn131": "Norma DIN EN 131 obowiązuje w całej Europie – w Niemczech obowiązek przeglądów precyzują TRBS 2121-2 i DGUV Information 208-016.",
- "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": "Wybór określa podstawę prawną i termin przeglądu: DE/AT konserwacja przez osoby kompetentne najpóźniej co 2 lata (DIN 14406-4 lub TRVB F 124 / ÖNORM F 1053), CH zwykle co 3 lata (praktyka VKF).",
+ "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": "Wybór określa dane w PDF i termin przeglądu: DE konserwacja przez osoby kompetentne najpóźniej co 2 lata (DIN 14406-4), AT co najmniej w co drugim roku kalendarzowym, maksymalnie 27 miesięcy (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH według zaleceń producenta (FeuerDex liczy na wszelki wypadek 2 lata).",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie": "Wybór określa podstawy prawne w PDF: bramy z napędem w całym regionie DACH muszą być sprawdzane przez osobę kompetentną co najmniej raz w roku (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: praktyka VUV/EKAS).",
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "np. Dekarstwo Nowak sp. z o.o.",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Wybór określa podstawy prawne w PDF: ŚOI chroniące przed upadkiem z wysokości w całym regionie DACH muszą być sprawdzane przez osobę kompetentną co najmniej co 12 miesięcy (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: praktyka VUV/EKAS – każdorazowo plus zalecenia producenta, EN 365).",
