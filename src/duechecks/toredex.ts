@@ -1,16 +1,19 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { INSPECTION_INTERVAL_DAYS, INSPECTION_SHORT } from '../toredex/types';
-import { buildIntervalDue, loadAll, loadDueMeta, type DueUnit } from './shared';
+import { RECHT } from '../toredex/recht';
+import { buildIntervalDue, ladeLand, landTermin, loadAll, loadDueMeta, type DueUnit } from './shared';
 import type { DueResult } from './types';
 
 // ToreDex: Prüfung hängt am einzelnen Tor (Sichtkontrolle 30 T /
-// Sachkundigen-Prüfung 365 T, ASR A1.7 — landesunabhängig).
+// Sachkundigen-Prüfung 365 T, ASR A1.7). In Frankreich kraftbetätigte Tore
+// alle 6 Monate (Land des Betriebs und Antrieb des Tors, toredex/recht.ts).
 // Nur nicht-stillgelegte Tore an aktiven Objekten.
 export async function toredexDue(sb: SupabaseClient): Promise<DueResult> {
   // Vollständig (auch über 1.000 Zeilen): Standorte, Objekte und die nötigen Prüfungen.
-  const [sites, gates] = await Promise.all([
+  const [sites, gates, land] = await Promise.all([
     loadAll(sb, 'site', 'id, name, active'),
-    loadAll(sb, 'gate', 'id, site_id, name, retired'),
+    loadAll(sb, 'gate', 'id, site_id, name, drive_type, retired'),
+    ladeLand(sb),
   ]);
 
   const activeSiteIds = new Set(
@@ -20,7 +23,7 @@ export async function toredexDue(sb: SupabaseClient): Promise<DueResult> {
 
   const units: DueUnit[] = gates
     .filter((g) => !g.retired && activeSiteIds.has(g.site_id))
-    .map((g) => ({ id: g.id, label: g.name, context: siteName.get(g.site_id) }));
+    .map((g) => ({ id: g.id, label: g.name, context: siteName.get(g.site_id), art: g.drive_type }));
 
   const meta = await loadDueMeta(sb, 'gate_id', units.map((u) => u.id), INSPECTION_INTERVAL_DAYS);
 
@@ -30,5 +33,6 @@ export async function toredexDue(sb: SupabaseClient): Promise<DueResult> {
     INSPECTION_INTERVAL_DAYS,
     INSPECTION_SHORT,
     '/app/toredex',
+    landTermin(RECHT, land),
   );
 }
