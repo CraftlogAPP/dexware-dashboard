@@ -34,8 +34,10 @@ export interface PruefCtxValue {
   verwaltet: boolean;
   /** Frist der Fälligkeits-Prüfart dieses Betriebs in Tagen */
   intervalDays: number;
-  /** Nur Apps mit eigener Frist-Regel (cfg.dueDate, HebeDex): Fälligkeitstag für diesen Betrieb. Sonst undefined. */
+  /** Eigene Frist-Regel dieses Betriebs (HebeDex oder Abstand eines anderen Landes, abstand.ts → fristRegel). Sonst undefined. */
   dueDate?: DueDateFn;
+  /** Zeile des Betriebs (Land für Fristen) */
+  org: Record<string, unknown>;
   /** Adresse der Handy-Ansicht, z. B. /app/leiterdex/vor-ort */
   base: string;
   /** Adresse des Dashboards, z. B. /app/leiterdex */

@@ -11,9 +11,11 @@ import { useMemo, useState } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
 import type { AppConfig } from '../apps/registry';
 import type { OpenDefect, PruefBackend, Site, Unit } from './backend';
+import { fristRegel } from './abstand';
 import { dueFkOf, inspectionsPathOf, isSiteMode, needsUnitRow, siteFkOf, sitesPathOf, wordsOf, type PruefConfig } from './config';
 import { PruefCtx, type PruefCtxValue, type VorOrtPages } from './context';
 import type { InspMeta } from './due';
+import { ohneBericht } from './rows';
 import { VOR_ORT_PATH } from './Scope';
 import { VorOrt } from './VorOrt';
 
@@ -116,7 +118,7 @@ function createBackend(
         return { signatureDropped: false };
       }
       inspectionIds.add(row.id);
-      if (row.measurements && Object.keys(row.measurements).length) lastMeasured.set(String(row[dueFk]), row.measurements);
+      if (row.measurements && Object.keys(ohneBericht(row.measurements)).length) lastMeasured.set(String(row[dueFk]), row.measurements);
       meta.push({ unitId: String(row[dueFk]), type: row.type, startedAt: row.started_at, canceled: false });
       const { signature, ...rest } = row;
       log(
@@ -227,7 +229,8 @@ export function VorOrtDemoArea({ app, cfg, rows = NO_ROWS }: { app: AppConfig; c
       owner: new URLSearchParams(window.location.search).get('rolle') !== 'mitarbeiter',
       verwaltet: new URLSearchParams(window.location.search).get('rolle') !== 'mitarbeiter',
       intervalDays: cfg.dueIntervalDays({}),
-      ...(cfg.dueDate ? { dueDate: (last: Date) => cfg.dueDate!(last, {}) } : {}),
+      dueDate: fristRegel(cfg, {}),
+      org: {},
       base: `${base}/${VOR_ORT_PATH}`,
       dashboardUrl: base,
       signOut: () => undefined,

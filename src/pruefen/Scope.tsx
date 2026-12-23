@@ -3,6 +3,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
+import { fristRegel, mitPlan } from './abstand';
 import { supabasePruefBackend } from './backend';
 import type { PruefConfig } from './config';
 import { PruefCtx, type PruefCtxValue } from './context';
@@ -27,10 +28,10 @@ export function VorOrtScope({ cfg, children }: { cfg: PruefConfig; children: Rea
     if (!userId || !org) return null;
     const orgRow = org as unknown as Record<string, unknown>;
     const intervalDays = cfg.dueIntervalDays(orgRow);
-    const dueDate = cfg.dueDate;
+    const dueDate = fristRegel(cfg, orgRow);
     return {
       cfg,
-      be: supabasePruefBackend(client, cfg, intervalDays),
+      be: supabasePruefBackend(client, cfg, intervalDays, mitPlan(cfg, orgRow)),
       userId,
       orgId: org.id,
       orgName: org.name,
@@ -38,7 +39,8 @@ export function VorOrtScope({ cfg, children }: { cfg: PruefConfig; children: Rea
       owner: role === 'owner',
       verwaltet: isOwnerOrAdmin(role),
       intervalDays,
-      ...(dueDate ? { dueDate: (last: Date) => dueDate(last, orgRow) } : {}),
+      ...(dueDate ? { dueDate } : {}),
+      org: orgRow,
       base: `/app/${app.id}/${VOR_ORT_PATH}`,
       dashboardUrl: `/app/${app.id}`,
       signOut: () => void signOut(),

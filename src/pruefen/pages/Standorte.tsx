@@ -7,12 +7,12 @@ import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { sitesPathOf, unitAlertOf } from '../config';
 import { usePruef, usePendingSync } from '../context';
 import { loadPruefData, withPendingMeta } from '../data';
-import { DUE_SOON_DAYS, dueInfo, lastDueByUnit, unitState, type UnitState } from '../due';
+import { DUE_SOON_DAYS, dueInfo, lastDueByUnit, planByUnit, unitState, zeileMitPlan, type UnitState } from '../due';
 import { listDrafts, type Draft } from '../store';
 import { Wartend } from './Wartend';
 
 export function Standorte() {
-  const { be, cfg, userId, base, verwaltet, intervalDays, dueDate } = usePruef();
+  const { be, cfg, userId, base, verwaltet, intervalDays, dueDate, org } = usePruef();
   const state = useAsync(() => loadPruefData(be, cfg.appId, userId), [be, cfg.appId, userId]);
   useLiveRefresh([state.refresh], 60000);
   const { pending, sending, sendNow } = usePendingSync();
@@ -72,6 +72,7 @@ export function Standorte() {
           }
           const allMeta = withPendingMeta(meta, pending, cfg.cols.unitFk);
           const last = lastDueByUnit(allMeta, cfg.dueKind);
+          const plan = planByUnit(allMeta, cfg.dueKind);
           // Zweite Frist je Einheit (HebeDex: Rissprüfung) — zählt hier wie in der App mit zu „fällig“ / „bald fällig“
           const lastByKind = new Map<string, Map<string, string>>();
           const lastOf = (unitId: string) => (kind: string) => {
@@ -85,8 +86,8 @@ export function Standorte() {
             const c = bySite.get(u.siteId) ?? { total: 0, blocked: 0, overdue: 0, never: 0, soon: 0, ok: 0 };
             c.total++;
             // Einheiten mit Warnung aus den Stammdaten (z. B. ablegereif) zählen hier wie gesperrte — wie in der App.
-            let st = unitState(dueInfo(last.get(u.id), intervalDays, DUE_SOON_DAYS, dueDate), blocked.has(u.id) || !!unitAlertOf(cfg, u));
-            const extra = cfg.unitExtraDue && u.row && st !== 'blocked' ? cfg.unitExtraDue(u.row, lastOf(u.id)) : null;
+            let st = unitState(dueInfo(last.get(u.id), intervalDays, DUE_SOON_DAYS, dueDate, zeileMitPlan(u.row, plan.get(u.id))), blocked.has(u.id) || !!unitAlertOf(cfg, u));
+            const extra = cfg.unitExtraDue && u.row && st !== 'blocked' ? cfg.unitExtraDue(u.row, lastOf(u.id), org) : null;
             if (extra?.state === 'overdue' && (st === 'ok' || st === 'soon')) st = 'overdue';
             else if (extra?.state === 'soon' && st === 'ok') st = 'soon';
             c[st]++;

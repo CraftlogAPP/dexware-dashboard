@@ -20,12 +20,15 @@
 import { downloadXlsx, ExportNotice, type XlsxCell, type XlsxColumn, type XlsxSheet, type XlsxValue } from './xlsx';
 import { fmtDateTime, toInputDate, todayLocalISO } from './format';
 import type { Org } from './orgApi';
+import { fristRegel, landFristText, mitPlan, vorlaufTage } from '../pruefen/abstand';
 import { isSiteMode, siteFkOf, sitesPathOf, wordsOf, type PruefConfig } from '../pruefen/config';
 import {
   DUE_SOON_DAYS,
   STATE_ORDER,
   dueInfo,
   lastDueByUnit,
+  planByUnit,
+  planTermin,
   unitState,
   type DueInfo,
   type DueState,
@@ -131,6 +134,8 @@ export interface PruefExportSpec<U extends RawUnit, I extends RawInspection> {
   };
   /** Optional: weitere Spalten der Prüfung hinter dem Ergebnis (HebeDex: Messwerte des Ablegereife-Rechners) */
   inspectionExtra?: { columns: XlsxColumn[]; cells: (i: I, unit: U | undefined) => Cell[] };
+  /** Optional: eine weitere Spalte dahinter, die nur Betriebe bestimmter Länder brauchen (HebeDex: Angaben für den Bericht in GB und IE) */
+  inspectionLand?: { header: string; fuer: (org: Org) => boolean; cell: (i: I, unit: U | undefined, org: Org) => Cell };
   /**
    * Optional, nur Einheiten-Modus: Fälligkeit mit dem eigenen Helfer der App statt der Vor-Ort-Regel
    * (HebeDex: expertDue aus types.ts — dieselbe Rechnung wie Übersicht und Standort-Seite der App im Dashboard).
@@ -142,7 +147,7 @@ export interface PruefExportSpec<U extends RawUnit, I extends RawInspection> {
    * undefined = für diese Einheit nicht nötig. Verschärft die Fälligkeit wie „Vor Ort“ (Standorte.tsx). Im Orts-Modus
    * kommt die zweite Frist aus cfg.extraDue (SpielDex: operative Kontrolle).
    */
-  secondDue?: { label: string; rule: string; due: (u: U, ctx: DueCtx) => DueInfo | undefined };
+  secondDue?: { label: string; rule: string; due: (u: U, ctx: DueCtx) => DueInfo | undefined; /** gilt nur in diesen Betrieben (Standard: überall) */ fuer?: (org: Record<string, unknown>) => boolean };
   /** Optional: Beschreibung der Frist im Info-Blatt, wenn sie sich nicht in Tagen ausdrückt (HebeDex Österreich) */
   dueRuleText?: (org: Org) => string;
   /** Optional: Frist kurz für den Spaltenkopf der Übersicht, z. B. „jedes Kalenderjahr, max. 15 Monate“ (Standard: „alle 12 Monate“ …) */
@@ -153,13 +158,15 @@ export interface PruefExportSpec<U extends RawUnit, I extends RawInspection> {
    */
   alertNote?: string;
   /** Optional: weitere Zeilen zu Fristen im Info-Blatt (HebeDex: Rissprüfung) */
-  extraRules?: [string, string][];
+  extraRules?: [string, string][] | ((org: Org) => [string, string][]);
 }
 
 export interface DueCtx {
   org: Record<string, unknown>;
   /** jüngste gültige Prüfung dieser Art an der Einheit (ISO) */
   lastOf: (kind: string) => string | undefined;
+  /** Termin aus dem Prüfplan der jüngsten Prüfung der Fälligkeits-Art (HebeDex in Großbritannien) */
+  plan?: string;
 }
 
 export interface PruefbuchInput<U, I, D> {
@@ -238,17 +245,16 @@ function infoSheet(title: string, lines: [string, Cell][]): XlsxSheet {
 function dueSetup(cfg: PruefConfig, org: Org | null | undefined) {
   const orgRow = (org ?? {}) as unknown as Record<string, unknown>;
   const intervalDays = cfg.dueIntervalDays(orgRow);
-  const custom = cfg.dueDate;
-  const dueDate = custom ? (last: Date) => custom(last, orgRow) : undefined;
+  const dueDate = fristRegel(cfg, orgRow);
   const soonDays = cfg.dueSoonDays ?? DUE_SOON_DAYS;
-  return { orgRow, intervalDays, soonDays, due: (lastAt: string | undefined) => dueInfo(lastAt, intervalDays, soonDays, dueDate) };
+  return { orgRow, intervalDays, soonDays, due: (lastAt: string | undefined, row?: object) => dueInfo(lastAt, intervalDays, soonDays, dueDate, row as Record<string, unknown>) };
 }
 
 /** Gemeinsames je App: Wörter, Spaltennamen, Frist des Betriebs, Ampel-Rang. */
 function setup<U extends RawUnit, I extends RawInspection>(spec: PruefExportSpec<U, I>, org: Org) {
   const { cfg } = spec;
   const W = wordsOf(cfg);
-  const { intervalDays, soonDays, due } = dueSetup(cfg, org);
+  const { orgRow, intervalDays, soonDays, due } = dueSetup(cfg, org);
   const rank = (severity: string) => cfg.severities.findIndex((s) => s.id === severity);
   const sevShort = (severity: string) => cfg.severities.find((s) => s.id === severity)?.short ?? severity;
   const sevLabel = (severity: string) => cfg.severities.find((s) => s.id === severity)?.label ?? severity;
@@ -256,7 +262,7 @@ function setup<U extends RawUnit, I extends RawInspection>(spec: PruefExportSpec
   const ruleLines: [string, string][] = [
     [
       'Frist',
-      `${spec.dueRuleText ? spec.dueRuleText(org) : `${kindLabel(cfg.dueKind)} ${every(intervalDays)} ab der letzten gültigen ${W.insp.one} dieser Art`}; „bald fällig“ = in den nächsten ${soonDays} Tagen. Stornierte ${W.insp.many} zählen nicht.`,
+      `${spec.dueRuleText ? spec.dueRuleText(org) : `${kindLabel(cfg.dueKind)} ${landFristText(cfg, orgRow, every(intervalDays)) ?? every(intervalDays)} ab der letzten gültigen ${W.insp.one} dieser Art`}; „bald fällig“ = in den nächsten ${vorlaufTage(cfg, orgRow, soonDays)} Tagen. Stornierte ${W.insp.many} zählen nicht.`,
     ],
   ];
   if (isSiteMode(cfg) && cfg.extraDue) {
@@ -266,7 +272,7 @@ function setup<U extends RawUnit, I extends RawInspection>(spec: PruefExportSpec
       `${x.label} alle ${x.intervalDays} Tage (es zählen: ${x.kinds.map(kindLabel).join(' und ')}); „bald fällig“ = in den nächsten ${x.soonDays} Tagen.`,
     ]);
   }
-  ruleLines.push(...(spec.extraRules ?? []));
+  ruleLines.push(...((typeof spec.extraRules === 'function' ? spec.extraRules(org) : spec.extraRules) ?? []));
   return {
     cfg,
     W,
@@ -291,7 +297,8 @@ function metaOf(list: DueInspection[], keyCol: string): InspMeta[] {
   const out: InspMeta[] = [];
   for (const i of list) {
     const unitId = idOf(i, keyCol);
-    if (unitId) out.push({ unitId, type: i.type, startedAt: i.started_at, canceled: i.canceled === true });
+    const plan = planTermin(field(i, 'measurements'));
+    if (unitId) out.push({ unitId, type: i.type, startedAt: i.started_at, canceled: i.canceled === true, ...(plan ? { plan } : {}) });
   }
   return out;
 }
@@ -387,6 +394,7 @@ function dueEvaluator<U extends RawUnit, I extends RawInspection>(
   const siteMode = isSiteMode(cfg);
   const meta = metaOf(inspections, siteMode ? siteFkOf(cfg) : cfg.cols.unitFk);
   const lastDue = lastDueByUnit(meta, cfg.dueKind);
+  const plan = mitPlan(cfg, d.orgRow) ? planByUnit(meta, cfg.dueKind) : new Map<string, string>();
   const byKind = new Map<string, Map<string, string>>();
   const lastOf = (key: string) => (kind: string) => {
     let m = byKind.get(kind);
@@ -398,10 +406,10 @@ function dueEvaluator<U extends RawUnit, I extends RawInspection>(
   return {
     lastOf,
     unit(u: U): DueStand {
-      const ctx: DueCtx = { org: d.orgRow, lastOf: lastOf(u.id) };
+      const ctx: DueCtx = { org: d.orgRow, lastOf: lastOf(u.id), plan: plan.get(u.id) };
       const lastMain = lastDue.get(u.id);
-      const main = spec.unitDue ? spec.unitDue(u, ctx) : d.due(lastMain);
-      const second = spec.secondDue?.due(u, ctx);
+      const main = spec.unitDue ? spec.unitDue(u, ctx) : d.due(lastMain, u);
+      const second = zweiteFrist(spec, d.orgRow)?.due(u, ctx);
       return { main, lastMain, second, ...combine(main, second) };
     },
     site(siteId: string): DueStand {
@@ -412,6 +420,10 @@ function dueEvaluator<U extends RawUnit, I extends RawInspection>(
     },
   };
 }
+
+/** Zweite Frist je Einheit, wenn es sie im Land dieses Betriebs gibt */
+const zweiteFrist = <U extends RawUnit, I extends RawInspection>(spec: PruefExportSpec<U, I>, org: Record<string, unknown>) =>
+  spec.secondDue && (spec.secondDue.fuer?.(org) ?? true) ? spec.secondDue : undefined;
 
 /** Wie „Vor Ort“ und die Übersicht: gezählt werden Einheiten in Betrieb an aktiven Standorten (bzw. aktive Orte). */
 function unitCounts(cfg: PruefConfig, u: object, sites: Map<string, RawSite>): boolean {
@@ -460,6 +472,8 @@ export interface DueListRow<U> {
 
 /** Kennzahl „Prüfung fällig“ und Liste „Fällige Prüfungen“ der Übersichtsseite. */
 export interface DueOverview<U> {
+  /** so viele Tage schaut „bald fällig“ voraus (30, GerüstDex 14, bei kurzer Frist eines Landes weniger) */
+  soonDays: number;
   /** fällig = überfällig (auch heute fällig) oder noch nie geprüft, ohne gesperrte — wie „Fälligkeit heute“ im Excel-Prüfbuch */
   due: number;
   /** bald fällig (noch nicht fällig), ohne gesperrte */
@@ -539,10 +553,12 @@ export function dueOverview<U extends RawUnit, I extends RawInspection>(
   const d = dueSetup(cfg, input.org);
   const kindShort = cfg.kinds.find((k) => k.id === cfg.dueKind)?.short ?? spec.dueName;
   const x = siteMode ? cfg.extraDue : undefined;
+  const zweite = zweiteFrist(spec, d.orgRow);
   const second = siteMode
     ? x && { title: `${x.label} (alle ${x.intervalDays} Tage)`, short: x.label }
-    : spec.secondDue && { title: `${spec.secondDue.label} (${spec.secondDue.rule})`, short: spec.secondDue.label };
+    : zweite && { title: `${zweite.label} (${zweite.rule})`, short: zweite.label };
   return {
+    soonDays: vorlaufTage(cfg, d.orgRow, d.soonDays),
     due: rows.filter(isDue).length,
     soon: rows.filter((r) => r.state === 'soon').length,
     blocked: rows.filter((r) => r.state === 'blocked').length,
@@ -551,7 +567,7 @@ export function dueOverview<U extends RawUnit, I extends RawInspection>(
     list,
     nameHeader: siteMode ? S.one : cfg.labels.unit.one,
     placeHeader: siteMode ? 'Adresse' : S.one,
-    mainTitle: `${spec.dueName} (${spec.dueRuleShort ? spec.dueRuleShort(d.orgRow) : every(d.intervalDays)})`,
+    mainTitle: `${spec.dueName} (${spec.dueRuleShort ? spec.dueRuleShort(d.orgRow) : (landFristText(cfg, d.orgRow, every(d.intervalDays)) ?? every(d.intervalDays))})`,
     mainShort: kindShort,
     ...(second ? { secondTitle: second.title, secondShort: second.short } : {}),
     sitesPath: sitesPathOf(cfg),
@@ -594,7 +610,7 @@ function unitBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
   const open = openStats(input.openDefects, c.unitFk, cfg.cols.blocked, c.rank);
   const retiredOf = (u: U) => field(u, cfg.cols.retired) === true;
   const siteOf = (u: U) => sites.get(idOf(u, c.siteFk) ?? '');
-  const second = spec.secondDue;
+  const second = zweiteFrist(spec, input.org as unknown as Record<string, unknown>);
 
   const units = [...input.units].sort(
     (a, b) => cmpSites(siteOf(a), siteOf(b)) || Number(retiredOf(a)) - Number(retiredOf(b)) || cmpText(a.name, b.name) || cmpId(a.id, b.id),
@@ -930,6 +946,7 @@ export function buildInspectionList<U extends RawUnit, I extends RawInspection>(
   const valid = all.filter((i) => !i.canceled);
   const canceled = all.filter((i) => i.canceled);
   const results = new Map(valid.map((i) => [i.id, spec.result(i, unitOf(i))]));
+  const land = spec.inspectionLand?.fuer(input.org) ? spec.inspectionLand : undefined;
 
   const rows = valid.map((i) => {
     const r = results.get(i.id)!;
@@ -942,6 +959,7 @@ export function buildInspectionList<U extends RawUnit, I extends RawInspection>(
       r.summary,
       r.defects,
       ...(spec.inspectionExtra ? spec.inspectionExtra.cells(i, unitOf(i)) : []),
+      ...(land ? [land.cell(i, unitOf(i), input.org)] : []),
       i.inspector_name,
       i.notes,
       proofCode(i.entry_hash),
@@ -1013,6 +1031,7 @@ export function buildInspectionList<U extends RawUnit, I extends RawInspection>(
         { header: 'Ergebnis' },
         { header: `${W.defect.many} lt. Checkliste`, kind: 'int' },
         ...(spec.inspectionExtra?.columns ?? []),
+        ...(land ? [{ header: land.header }] : []),
         { header: W.by },
         { header: 'Notiz' },
         { header: 'Prüfcode' },

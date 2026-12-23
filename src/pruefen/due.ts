@@ -28,27 +28,43 @@ function dueDay(fromIso: string, days: number): Date {
   return new Date(f.getFullYear(), f.getMonth(), f.getDate() + days);
 }
 
-function calendarDaysUntil(day: Date): number {
+/** Ganze Kalendertage von heute bis zum Tag (0 = heute, negativ = vorbei). */
+export function calendarDaysUntil(day: Date): number {
   const n = new Date();
   const today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
   const d = new Date(day.getFullYear(), day.getMonth(), day.getDate());
   return Math.round((d.getTime() - today.getTime()) / DAY_MS);
 }
 
-/** Eigene Frist-Regel einer App: Fälligkeitstag nach einer Prüfung am Tag `last` (HebeDex: Monate, in Österreich mit Jahresgrenze). */
-export type DueDateFn = (last: Date) => Date;
+/**
+ * Eigene Frist-Regel: Fälligkeitstag nach einer Prüfung am Tag `last` (HebeDex: Monate, in Österreich mit Jahresgrenze;
+ * andere Länder: Abstand des Landes, abstand.ts → fristRegel). `row` = Stammdaten der Einheit, null = feste Frist in Tagen.
+ */
+export type DueDateFn = (last: Date, row?: Record<string, unknown>) => Date | null;
+
+/**
+ * „Bald fällig“ ab so vielen Tagen Rest: höchstens die halbe Frist, sonst stünde ein Betrieb mit kurzen Abständen immer auf
+ * „bald fällig“ (7 Tage → ab 3 Tagen, wie vorlaufTage in der GerüstDex-App). Ab zwei Monaten bleibt es bei `soonDays`.
+ */
+export function vorlauf(last: Date, dueAt: Date, soonDays: number): number {
+  const t = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.min(soonDays, Math.max(0, Math.floor((t(dueAt) - t(last)) / DAY_MS / 2)));
+}
 
 export function dueInfo(
   lastAt: string | undefined,
   intervalDays: number,
   soonDays: number = DUE_SOON_DAYS,
   custom?: DueDateFn,
+  row?: Record<string, unknown>,
 ): DueInfo {
   if (!lastAt) return { state: 'never', dueAt: null, daysLeft: null };
   const days = Number.isFinite(intervalDays) && intervalDays > 0 ? intervalDays : 365;
-  const dueAt = custom ? custom(new Date(lastAt)) : dueDay(lastAt, days);
+  const eigen = custom?.(new Date(lastAt), row);
+  const dueAt = eigen ?? dueDay(lastAt, days);
   const daysLeft = calendarDaysUntil(dueAt);
-  const state: DueState = daysLeft <= 0 ? 'overdue' : daysLeft <= soonDays ? 'soon' : 'ok';
+  const soon = eigen ? vorlauf(new Date(lastAt), eigen, soonDays) : soonDays;
+  const state: DueState = daysLeft <= 0 ? 'overdue' : daysLeft <= soon ? 'soon' : 'ok';
   return { state, dueAt, daysLeft };
 }
 
@@ -61,6 +77,38 @@ export interface InspMeta {
   type: string;
   startedAt: string;
   canceled: boolean;
+  /** Termin der nächsten Prüfung laut Prüfplan (JJJJ-MM-TT), nur HebeDex in Großbritannien → planTermin */
+  plan?: string;
+}
+
+/** Dieser Termin liegt bei den Messwerten der Prüfung (App: types.ts → PLAN_TERMIN) und geht der Frist vor. */
+export const PLAN_TERMIN = 'bericht.naechste';
+
+/** Termin aus dem Prüfplan einer Prüfung oder undefined (keiner eingetragen oder kein gültiges Datum) */
+export function planTermin(measurements: unknown): string | undefined {
+  const v = measurements && typeof measurements === 'object' ? (measurements as Record<string, unknown>)[PLAN_TERMIN] : undefined;
+  return typeof v === 'string' && planTag(v) ? v : undefined;
+}
+
+/** „2027-03-31“ → Mittag dieses Tages in Ortszeit; kein gültiges Datum → null */
+export function planTag(tag: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(tag);
+  if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3], 12);
+  return d.getMonth() === +m[2] - 1 && d.getDate() === +m[3] ? d : null;
+}
+
+/** Stammdaten-Zeile samt Termin aus dem Prüfplan für die Frist-Regel; ohne Termin unverändert */
+export const zeileMitPlan = (row: Record<string, unknown> | undefined, plan: string | undefined): Record<string, unknown> | undefined =>
+  plan ? { ...row, [PLAN_TERMIN]: plan } : row;
+
+/** Termin aus dem Prüfplan je Einheit — nur, wenn er in der jüngsten gültigen Prüfung dieser Art steht. */
+export function planByUnit(meta: InspMeta[], kind: string): Map<string, string> {
+  const map = new Map<string, string>();
+  if (!meta.some((i) => i.plan)) return map;
+  const last = lastDueByUnit(meta, kind);
+  for (const i of meta) if (i.plan && !i.canceled && i.type === kind && last.get(i.unitId) === i.startedAt) map.set(i.unitId, i.plan);
+  return map;
 }
 
 /**
@@ -101,7 +149,7 @@ export function dueLine(info: DueInfo, kindShort: string): string {
  * Serienprüfung: nächste fällige Einheit (überfällig vor nie geprüft vor bald fällig) — ohne die gerade geprüfte
  * und ohne gesperrte. null = nichts mehr fällig.
  */
-export function nextDueAfter<T extends { id: string; retired: boolean }>(
+export function nextDueAfter<T extends { id: string; retired: boolean; row?: Record<string, unknown> }>(
   units: T[],
   last: Map<string, string>,
   intervalDays: number,
@@ -111,7 +159,7 @@ export function nextDueAfter<T extends { id: string; retired: boolean }>(
 ): { next: T; count: number } | null {
   const due = units
     .filter((u) => !excludeIds.has(u.id) && !u.retired && !blocked.has(u.id))
-    .map((u) => ({ u, info: dueInfo(last.get(u.id), intervalDays, DUE_SOON_DAYS, custom) }))
+    .map((u) => ({ u, info: dueInfo(last.get(u.id), intervalDays, DUE_SOON_DAYS, custom, u.row) }))
     .filter((e) => e.info.state !== 'ok')
     .sort((a, b) => STATE_ORDER[a.info.state] - STATE_ORDER[b.info.state]);
   return due.length ? { next: due[0].u, count: due.length } : null;

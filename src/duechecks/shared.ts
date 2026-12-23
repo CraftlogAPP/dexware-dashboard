@@ -3,6 +3,8 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchAllOf, fetchLatestWindow, type OrderKey } from '../lib/completeQueries';
+import { landVorgabe, landVon, naechsterTag, type RechtTabelle } from '../pruefen/abstand';
+import { calendarDaysUntil, planTermin } from '../pruefen/due';
 import type { DueItem, DueResult } from './types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -35,12 +37,14 @@ export async function loadDueMeta(
   unitCol: string,
   unitIds: string[],
   intervalDays: Record<string, number>,
+  /** Termin aus dem Prüfplan mitladen (nur HebeDex außerhalb von DE, AT, CH) */
+  mitPlan = false,
 ): Promise<InspMetaRow[]> {
   const types = Object.keys(intervalDays);
   const { data, error } = await fetchLatestWindow<Record<string, unknown>>({
     sb,
     table: 'inspection',
-    cols: `id, ${unitCol}, type, started_at, canceled`,
+    cols: `id, ${unitCol}, type, started_at, canceled${mitPlan ? ', measurements' : ''}`,
     dateCol: 'started_at',
     unitCol,
     units: unitIds,
@@ -55,6 +59,7 @@ export async function loadDueMeta(
     type: i.type as string,
     startedAt: i.started_at as string,
     canceled: i.canceled as boolean,
+    ...(mitPlan ? { plan: planTermin(i.measurements) } : {}),
   }));
 }
 
@@ -63,6 +68,8 @@ export interface DueUnit {
   id: string;
   label: string;
   context?: string;
+  /** gespeicherte Art, von der der Abstand eines Landes abhängen kann (ToreDex: Antrieb) */
+  art?: string | null;
 }
 
 /** Schmale Prüf-Metazeile — nur die Spalten für die Fälligkeit. */
@@ -71,11 +78,33 @@ export interface InspMetaRow {
   type: string;
   startedAt: string;
   canceled: boolean;
+  plan?: string;
+}
+
+/**
+ * Land des Betriebs für den Prüfabstand (pruefen/abstand.ts). Kein Betrieb, kein Land oder die Spalte fehlt noch in der
+ * Datenbank → null, dann gilt die Frist der App wie bisher. Andere Fehler überspringen die App still (throwOnError).
+ */
+export async function ladeLand(sb: SupabaseClient): Promise<string | null> {
+  const { data, error } = await sb.from('org').select('land').limit(1).maybeSingle();
+  if (error && (error.code === '42703' || error.code === 'PGRST204')) return null;
+  throwOnError(error);
+  return landVon(data);
+}
+
+/** Abstand des Landes je Prüfart und Einheit: nächster Termin oder null (dann die Frist der App in Tagen). */
+export type LandTermin = (type: string, last: Date, unit: DueUnit) => Date | null;
+export function landTermin(tabelle: RechtTabelle, land: string | null): LandTermin {
+  return (type, last, unit) => {
+    const v = landVorgabe(tabelle, land, type, unit.art);
+    return v ? naechsterTag(last, v) : null;
+  };
 }
 
 /**
  * Baut die fälligen Punkte: je Objekt und Prüfart überfällig, wenn die jüngste
  * nicht-stornierte Prüfung älter als das Intervall ist (oder nie stattfand).
+ * Hat das Land einen eigenen Abstand (`termin`), zählt dessen Kalendertag wie in der App (am Tag selbst „heute fällig“).
  * Sortierung: am längsten überfällig zuerst (nie geprüft ganz oben).
  */
 export function buildIntervalDue(
@@ -84,6 +113,7 @@ export function buildIntervalDue(
   intervalDays: Record<string, number>,
   shortLabels: Record<string, string>,
   route: string,
+  termin?: LandTermin,
 ): DueResult {
   const now = Date.now();
   const lastByKey = new Map<string, string>(); // `${unitId}:${type}` -> jüngstes startedAt
@@ -98,14 +128,16 @@ export function buildIntervalDue(
     for (const type of Object.keys(intervalDays)) {
       const last = lastByKey.get(`${u.id}:${type}`);
       const ageDays = last ? (now - new Date(last).getTime()) / DAY_MS : Infinity;
-      if (ageDays > intervalDays[type]) {
-        const state = last ? 'überfällig' : 'noch nie geprüft';
+      const tag = last ? termin?.(type, new Date(last), u) : null;
+      const drueber = tag ? -calendarDaysUntil(tag) : ageDays - intervalDays[type];
+      if (tag ? drueber >= 0 : drueber > 0) {
+        const state = !last ? 'noch nie geprüft' : tag && drueber === 0 ? 'heute fällig' : 'überfällig';
         scored.push({
           id: `${u.id}:${type}`,
           label: u.label,
           sublabel: `${u.context ? `${u.context} — ` : ''}${shortLabels[type]} ${state}`,
           route,
-          sort: last ? ageDays - intervalDays[type] : Number.MAX_SAFE_INTEGER,
+          sort: last ? drueber : Number.MAX_SAFE_INTEGER,
         });
       }
     }
