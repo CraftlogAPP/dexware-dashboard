@@ -3,6 +3,7 @@
 // gleich lang in service.due_until (Abfuhrtag dazu, NACHTRAG-FESTE-TERMINE-2026-12-23). So zeigen ältere App-Versionen „Nach Bedarf“ und verlieren nichts.
 import { abfuhrTage, neueTermine, RAUSSTELLEN, tagUmschalten, tonnenart, type Rausstellen, type TerminListe } from './abfuhrkalender.ts';
 import { abfuhrTagZu, isDue, type Cadence, type Day, type TurnusSpec } from './turnus.ts';
+import type { OdService } from './types.ts';
 
 /** Rhythmus, wie ihn die Datenbank kennt (ohne „dates“) */
 export type CadenceZeile = Exclude<Cadence, 'dates'>;
