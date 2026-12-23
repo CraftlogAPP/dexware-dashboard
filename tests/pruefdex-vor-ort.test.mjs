@@ -209,6 +209,13 @@ async function gegenApp() {
   check('„Selbst bewerten“ wie in der App: gleicher Text, Ergebnis bleibt offen, ohne eigene Wahl wird nicht gespeichert',
     [screen, webForm].every((q) => q.includes(`text: 'Nur mit Heizelementen zulässig – bitte selbst bewerten'`) && q.includes(`'Ergebnis offen – bitte selbst „Bestanden“ oder „Nicht bestanden“ wählen: Der Isolationswiderstand ist nur bei Geräten mit Heizelementen zulässig.'`)) &&
       screen.includes(`if (selbstBewerten && !anyFail && !eigeneWahl) {`) && webForm.includes(`if (selbstBewerten && !anyFail && form.userChoice === null) return setAsk('selbst');`));
+  // Entwurf aus der Fassung vor den Heizelementen: 0,5 MΩ stand als „nicht bestanden“ drin, ohne eigene Wahl des Prüfers
+  check('… angefangene Prüfung von vorher: Ergebnis wird beim Fortsetzen neu berechnet, kein altes „nicht bestanden“ bleibt hängen',
+    webForm.includes(`  }, [anyFail, fortgesetzt]);`) && /const resume = [\s\S]{0,900}?setFortgesetzt\(true\);/.test(webForm) &&
+      gleich(WEB.followResult(WEB.anyMeasurementFail({ isolationswiderstand: '0,5' }, 'I'), null), { result: 'passed', userChoice: null }));
+  check('Betrieb anlegen: Qualifikation ist wie in der App nur ein Beispiel, nie vorausgefüllt (sie steht im Protokoll)',
+    liesApp('screens/OnboardingScreen.tsx').includes(`const [qualification, setQualification] = useState('');`) &&
+      !/initial/.test(liesWeb('src/lib/webOnboarding.ts').match(/const PRUEFDEX[\s\S]*?\n\};/)[0]));
   check('… Protokoll der App und Detailseite im Dashboard: „nur mit Heizelementen zulässig“',
     liesApp('pdf/protocol.ts').includes('nur mit Heizelementen zulässig') && liesWeb('src/pruefdex/pages/InspectionDetail.tsx').includes(`label: 'nur mit Heizelementen zulässig'`));
 

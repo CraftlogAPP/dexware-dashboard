@@ -109,6 +109,7 @@ function Formular({ deviceId }: { deviceId: string }) {
     return initialForm(p.name || orgInspector, p.qualification, p.signature);
   });
   const [photos, setPhotos] = useState<string[]>([]);
+  const [fortgesetzt, setFortgesetzt] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(0);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -165,6 +166,7 @@ function Formular({ deviceId }: { deviceId: string }) {
     setRestoredStart(sameDay ? d.start : null);
     setForm({ ...d.form, visual: Object.fromEntries([...VISUAL_CHECKS, FUNKTIONSPRUEFUNG].map((c) => [c.key, d.form.visual[c.key] !== false])) });
     setPhotos(d.photos);
+    setFortgesetzt(true);
     setMoreOpen(d.form.notes.trim() !== '' || d.photos.length > 0);
     setFound(null);
     setPhase('form');
@@ -190,7 +192,8 @@ function Formular({ deviceId }: { deviceId: string }) {
       const next = followResult(anyFail, f.userChoice);
       return next.result === f.result && next.userChoice === f.userChoice ? f : { ...f, ...next };
     });
-  }, [anyFail]);
+    // Auch beim Fortsetzen: Ein Entwurf von vor einer Regeländerung kann ein Ergebnis tragen, das nicht mehr zu den Messwerten passt
+  }, [anyFail, fortgesetzt]);
   // Wie in der App: Isolationswiderstand nur mit Heizelementen zulässig (SK I, 0,3 bis unter 1,0 MΩ) → kein Vorschlag, der
   // Prüfer wählt. Ein vorher gewähltes „bestanden“ gilt dann nicht mehr.
   const selbstBewerten = anyMeasurementSelbst(form.measurements, sk);

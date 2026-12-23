@@ -27,7 +27,7 @@ export interface ZeitExportPerson {
   blocks: ZeitBlock[];
 }
 
-export function zeitSheets(o: { orgName: string; zeitraum: string; land: LawLand; personen: ZeitExportPerson[]; now: number }): XlsxSheet[] {
+export function zeitSheets(o: { orgName: string; zeitraum: string; land: LawLand; /** Betrieb hat kein Land gewählt (buchOrg) */ ohneLand?: boolean; personen: ZeitExportPerson[]; now: number }): XlsxSheet[] {
   const tageRows: (XlsxValue | XlsxCell)[][] = [];
   const blockRows: (XlsxValue | XlsxCell)[][] = [];
   const strichRows: (XlsxValue | XlsxCell)[][] = [];
@@ -124,7 +124,7 @@ export function zeitSheets(o: { orgName: string; zeitraum: string; land: LawLand
       [{ v: 'Arbeitszeit', bold: true }, 'Beginn bis Ende ohne Pausen; Fahrten zwischen Kunden zählen zur Arbeitszeit. Ein Arbeitstag gehört zum Tag seines Beginns. Stunden je Zeile auf 2 Stellen gerundet, Summen aus den gerundeten Tageszeilen.'],
       [{ v: 'Gestrichen', bold: true }, strichRows.length ? 'Gestrichene Blöcke stehen im eigenen Blatt und zählen nicht.' : 'keine'],
       [{ v: 'Ende fehlt', bold: true }, 'Offene Blöcke, deren Ende fehlt, zählen erst, wenn Chef oder Büro das Ende eintragen.'],
-      [{ v: 'Grundlage', bold: true }, lawBuch(o.land)],
+      [{ v: 'Grundlage', bold: true }, lawBuch(o.land) + (o.ohneLand ? '. Für den Betrieb ist kein Land gewählt, deshalb ohne Feiertage, Soll und Gesetzes-Hinweise.' : '')],
     ],
   });
   return sheets;

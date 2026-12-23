@@ -62,7 +62,7 @@ export interface BuchPerson {
 }
 
 /** Arbeitszeitbuch eines Monats: eine Seite je Person, jeder Kalendertag, Fußnoten je Korrektur/Nachreichung, Unterschriften. */
-export function arbeitszeitbuchHtml(o: { orgName: string; monat: Date; land: LawLand; soll: Soll | null; personen: BuchPerson[]; now: number }): string {
+export function arbeitszeitbuchHtml(o: { orgName: string; monat: Date; land: LawLand; soll: Soll | null; /** Betrieb hat kein Land gewählt (buchOrg) */ ohneLand?: boolean; personen: BuchPerson[]; now: number }): string {
   const titel = `${monatName(o.monat.getMonth(), o.land)} ${o.monat.getFullYear()}`;
   const mitSoll = !!o.soll;
   const heuteKey = dayKey(new Date(o.now));
@@ -103,7 +103,7 @@ export function arbeitszeitbuchHtml(o: { orgName: string; monat: Date; land: Law
       <tfoot><tr class="tot"><td colspan="4">Summe ${esc(titel)}</td><td class="n">${fmtHM(summe.arbeit)}</td><td class="n">${fmtHM(summe.kunde)}</td>${mitSoll ? `<td class="n">${summe.soll !== null ? fmtHM(summe.soll) : ''}</td>` : ''}<td>${summe.saldo !== null ? `Saldo ${esc(fmtSaldo(summe.saldo))}` : ''}</td></tr></tfoot></table>
       ${fnBox}${hinweisBox}
       <div class="sig"><div><div class="line"></div><div class="lab">Datum, Unterschrift Mitarbeiter/in</div></div><div><div class="line"></div><div class="lab">Datum, Unterschrift Arbeitgeber/in</div></div></div>
-      <footer>${esc(lawBuch(o.land))} — Beginn, Ende, Pausen und Dauer der Arbeitszeit je Tag, gestempelt in der Laufzettel-App. Arbeitszeit = Beginn bis Ende ohne Pausen; Fahrten zwischen Kunden zählen zur Arbeitszeit. Ein Arbeitstag gehört zum Tag seines Beginns (+1 = Ende am Folgetag). Gestrichene Zeiten zählen nicht.${sollLaeuft ? ' Der laufende Tag zählt beim Soll höchstens die schon gearbeitete Zeit, nach Feierabend voll.' : ''} Hochgestellte Zahlen verweisen auf „Änderungen und Nachreichungen“ (wer, wann, alter und neuer Wert, Grund) — nichts wird still geändert.${p.blocks.some((b) => b.nachgetragen && !b.korrigiert_am) ? ' Einzelne Uhrzeiten hat die Person selbst nachgetragen (in der App vermerkt).' : ''} Hinweise ohne Gewähr, keine Rechtsberatung. Erstellt am ${esc(heuteText(o.now))} mit Laufzettel.</footer>
+      <footer>${esc(lawBuch(o.land))} — Beginn, Ende, Pausen und Dauer der Arbeitszeit je Tag, gestempelt in der Laufzettel-App. Arbeitszeit = Beginn bis Ende ohne Pausen; Fahrten zwischen Kunden zählen zur Arbeitszeit. Ein Arbeitstag gehört zum Tag seines Beginns (+1 = Ende am Folgetag). Gestrichene Zeiten zählen nicht.${o.ohneLand ? ' Für den Betrieb ist kein Land gewählt, deshalb ohne Feiertage, Soll und Gesetzes-Hinweise.' : ''}${sollLaeuft ? ' Der laufende Tag zählt beim Soll höchstens die schon gearbeitete Zeit, nach Feierabend voll.' : ''} Hochgestellte Zahlen verweisen auf „Änderungen und Nachreichungen“ (wer, wann, alter und neuer Wert, Grund) — nichts wird still geändert.${p.blocks.some((b) => b.nachgetragen && !b.korrigiert_am) ? ' Einzelne Uhrzeiten hat die Person selbst nachgetragen (in der App vermerkt).' : ''} Hinweise ohne Gewähr, keine Rechtsberatung. Erstellt am ${esc(heuteText(o.now))} mit Laufzettel.</footer>
     </section>`;
   });
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"/><title>${esc(`Arbeitszeitbuch ${titel} – ${o.orgName}`)}</title><style>${css}</style></head><body>${sections.join('') || '<p>Keine Zeiten.</p>'}</body></html>`;

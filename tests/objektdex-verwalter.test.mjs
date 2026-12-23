@@ -56,7 +56,7 @@ check('Heute leer: „Objekt anlegen“/Excel für Verwalter, WinterDex-Übernah
 const pd = ohneKommentar(lies('src/objektdex/pages/PropertyDetail.tsx'));
 check('Objekt: Bearbeiten, Pausieren/Aktivieren, Leistungen (＋, Ändern, Beenden) für Verwalter', /const verwaltet = isOwnerOrAdmin\(role\);/.test(pd) &&
   /\{verwaltet && \(\s*<>\s*<button className="btn ghost small" onClick=\{\(\) => setEditing\(true\)\}>/.test(pd) &&
-  /\{verwaltet && \(\s*<button className="btn small" onClick=\{\(\) => setSvcEdit\('new'\)\}>/.test(pd) && /\{verwaltet && <th><\/th>\}/.test(pd) &&
+  /\{verwaltet && \(\s*<div className="row"[^>]*>\s*\{festeTermine && \([\s\S]{0,260}?\)\}\s*<button className="btn small" onClick=\{\(\) => setSvcEdit\('new'\)\}>/.test(pd) && /\{verwaltet && <th><\/th>\}/.test(pd) &&
   /\{verwaltet && \(\s*<td className="od-actions">/.test(pd));
 check('Objekt: Auftraggeber-Link bleibt beim Inhaber', /\{owner && \(\s*<Link className="btn ghost small" to=\{`\$\{base\}\/links\?objekt=\$\{p\.id\}`\}>\s*Auftraggeber-Link/.test(pd));
 check('Objekt: Gratis-Grenze/Server-Ablehnung mit der Rolle', /grenzePruefen\(data, owner\)/.test(pd) && /mitGrenzText\(data\.setPropertyActive\(p\.id, !p\.active\), owner\)/.test(pd) &&

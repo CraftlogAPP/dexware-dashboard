@@ -19,6 +19,7 @@ import type {
   PropertyInput,
   ServiceInput,
 } from './types';
+import { hatTerminSpalten, leistungLesen, turnusSpalten } from './festeTermine';
 import type { OdLeistungNeu, OdObjektNeu, OdStreckeKurz, OdStreckeNeu } from './uebernahme';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
@@ -32,6 +33,8 @@ export interface OdData {
   listServices(): Promise<OdService[]>;
   saveService(s: ServiceInput): Promise<void>;
   setServiceActive(id: string, active: boolean): Promise<void>;
+  /** Kennt die Datenbank feste Termine (Abfuhrkalender)? Sonst bietet die Oberfläche sie nicht an. */
+  festeTermineMoeglich(): Promise<boolean>;
   /** Einsätze im Zeitraum (Berliner Tage, beide einschließlich), neueste zuerst, ohne Fotodaten */
   listOperations(opts: { from: Day; to: Day; propertyId?: string }): Promise<OdOperation[]>;
   cancelOperation(id: string, reason: string): Promise<void>;
@@ -110,6 +113,8 @@ const DEFECT_COLS =
 
 export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
   const STORAGE = 'storage:';
+  /** Spalte service.due_dates vorhanden? null = noch nicht bekannt */
+  let terminSpalten: boolean | null = null;
   async function insertRows(table: string, rows: object[], what: string): Promise<void> {
     if (!rows.length) return;
     const { error } = await sb.from(table).insert(rows.map((r) => ({ ...r, org_id: orgId })));
@@ -153,16 +158,13 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
     async listServices() {
       const { data, error } = await fetchAllRows<OdService>((a, b) => sb.from('service').select('*').order('sort').order('name').order('id').range(a, b));
       if (error) fail($t('od.data.leistungenKonntenNichtGeladen'), error);
-      return data.map((s) => ({ ...s, weekdays: (s.weekdays ?? []).map(Number) }));
+      if (data.length) terminSpalten = hatTerminSpalten(data[0]);
+      return data.map(leistungLesen);
     },
     async saveService(s) {
       const row = {
         name: s.name.trim(),
-        cadence: s.cadence,
-        weekdays: s.cadence === 'weekly' || s.cadence === 'biweekly' ? s.weekdays : [],
-        month_day: s.cadence === 'monthly' ? s.month_day ?? 1 : null,
-        // nur mitschicken, wenn gewählt — sonst behält der Server den Rhythmus aus der App
-        ...(s.cadence === 'monthly' && s.month_interval != null ? { month_interval: s.month_interval } : {}),
+        ...turnusSpalten(s),
         start_on: s.start_on,
         notes: s.notes,
       };
@@ -177,6 +179,15 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
       const { data, error } = await sb.from('service').update({ active }).eq('id', id).select('id');
       if (error) fail($t('od.data.leistungNichtGeaendert'), error);
       if (!data?.length) throw new Error($t('od.data.nichtGeaendertLeistungenVerwalte'));
+    },
+    async festeTermineMoeglich() {
+      // noch keine Leistung im Betrieb: die Spalte selbst fragen; ein Fehler heißt „nicht anbieten“, nie eine Störung der Seite
+      if (terminSpalten === null) {
+        const { error } = await sb.from('service').select('due_dates').limit(1);
+        if (error) return false;
+        terminSpalten = true;
+      }
+      return terminSpalten;
     },
     async listOperations({ from, to, propertyId }) {
       const fromIso = berlinStartIso(from);

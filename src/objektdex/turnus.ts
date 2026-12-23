@@ -9,7 +9,11 @@ import { $t, $gebiet, $modulText, sprache } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
 import { betriebZone } from './betrieb.ts';
 
-export type Cadence = 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'on_demand';
+/**
+ * „dates“ = feste Termine (Abfuhrkalender, 23.12.2026). In der Datenbank steht dafür cadence = on_demand samt Spalte due_dates:
+ * Ältere App-Versionen kennen die Spalte nicht und zeigen die Leistung als „Nach Bedarf“ — nie etwas Falsches.
+ */
+export type Cadence = 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'on_demand' | 'dates';
 export type Day = string; // 'YYYY-MM-DD'
 
 export interface TurnusSpec {
@@ -18,6 +22,10 @@ export interface TurnusSpec {
   monthDay?: number | null; // 1–31 (31 = Monatsletzter)
   /** „monatlich“ alle n Monate (1, 2, 3, 6, 12); Rhythmus ab dem Monat von startOn (Server: service.month_interval) */
   monthInterval?: number | null;
+  /** nur bei „dates“: Tage, an denen rausgestellt wird, aufsteigend ohne Doppelte (Server: service.due_dates) */
+  dueDates?: Day[] | null;
+  /** gleich lang wie dueDates: der Abfuhrtag dazu, am selben Tag oder bis 7 Tage später (Server: service.due_until) */
+  dueUntil?: Day[] | null;
   startOn: Day;
   endOn?: Day | null; // fällig nur VOR diesem Tag
 }
@@ -122,6 +130,14 @@ export function erledigtAb(s: TurnusSpec, termin: Day): Day {
   return m > s.startOn ? m : s.startOn;
 }
 
+/** So viele Tage darf das Rausstellen höchstens vor der Abfuhr liegen (Montag → Freitag sind 3) */
+export const MAX_VORLAUF = 7;
+/** Feste Termine: der Abfuhrtag zu einem Rausstelltag. Ohne Vorlauf derselbe Tag. */
+export function abfuhrTagZu(s: Pick<TurnusSpec, 'dueDates' | 'dueUntil'>, day: Day): Day {
+  const bis = s.dueUntil?.[(s.dueDates ?? []).indexOf(day)];
+  return bis && bis > day ? bis : day;
+}
+
 /** Ist die Leistung an diesem Tag fällig? */
 export function isDue(s: TurnusSpec, day: Day): boolean {
   if (day < s.startOn) return false;
@@ -144,6 +160,8 @@ export function isDue(s: TurnusSpec, day: Day): boolean {
       const n = intervallMonate(s);
       return n <= 1 || monatsAbstand(s.startOn, day) % n === 0;
     }
+    case 'dates':
+      return (s.dueDates ?? []).includes(day);
     default:
       return false;
   }
@@ -157,13 +175,16 @@ export function dueCount(s: TurnusSpec, from: Day, to: Day): number | null {
   return n;
 }
 
-/** Letzter Soll-Termin VOR day (höchstens lookback Tage zurück; bei „alle n Monate“ n Monate + 1). */
+/**
+ * Letzter Soll-Termin VOR day (höchstens lookback Tage zurück; bei „alle n Monate“ n Monate + 1).
+ * Feste Termine zählen erst nach dem Abfuhrtag: Bis dahin kann die Tonne noch hinaus.
+ */
 export function lastDueBefore(s: TurnusSpec, day: Day, lookback?: number): Day | null {
   const n = intervallMonate(s);
   lookback ??= n > 1 ? 31 * n + 31 : 62;
   for (let i = 1; i <= lookback; i++) {
     const d = addDays(day, -i);
-    if (isDue(s, d)) return d;
+    if (isDue(s, d) && (s.cadence !== 'dates' || abfuhrTagZu(s, d) < day)) return d;
   }
   return null;
 }
@@ -209,6 +230,21 @@ export function sollIst(s: ServiceLike, ops: OpLike[], from: Day, to: Day): Soll
   return { soll: dueCount(s, from, to), ist };
 }
 
+/**
+ * Feste Termine: Vom Rausstelltag bis zum Abfuhrtag ist die Arbeit offen, erst danach überfällig (Freitag nicht erledigt,
+ * Abfuhr Montag: Samstag, Sonntag und Montag noch offen). Gibt den Rausstelltag eines solchen Termins von früher zurück.
+ */
+export function nochOffenVon(s: TurnusSpec, done: Set<Day>, day: Day): Day | null {
+  if (s.cadence !== 'dates') return null;
+  let erledigt = false;
+  for (let i = 1; i <= MAX_VORLAUF; i++) {
+    const d = addDays(day, -i);
+    if (done.has(d)) erledigt = true;
+    if (!erledigt && isDue(s, d) && abfuhrTagZu(s, d) >= day) return d;
+  }
+  return null;
+}
+
 export interface ServiceToday {
   dueToday: boolean;
   doneToday: boolean;
@@ -222,7 +258,7 @@ export interface ServiceToday {
 }
 export function serviceToday(s: ServiceLike, ops: OpLike[], day: Day): ServiceToday {
   const done = doneDays(s.id, ops);
-  const dueToday = s.active && isDue(s, day);
+  const dueToday = s.active && (isDue(s, day) || nochOffenVon(s, done, day) !== null);
   const doneToday = done.has(day);
   const ab = erledigtAb(s, day);
   let terminErledigt = doneToday;
@@ -282,6 +318,7 @@ export const CADENCE_LABELS: Record<Cadence, string> = {
   get weekly() { return $t('od.turnus.woechentlich'); },
   get biweekly() { return $t('od.turnus.alle14Tage'); },
   get monthly() { return $t('od.turnus.monatlich'); },
+  get dates() { return $t('od.turnus.festeTermine'); },
   get on_demand() { return $t('od.turnus.nachBedarf'); },
 };
 
@@ -333,6 +370,8 @@ export function cadenceText(s: Pick<TurnusSpec, 'cadence' | 'weekdays' | 'monthD
       return $t('od.turnus.alle14Tage2', { dayList: dayList(s.weekdays) });
     case 'monthly':
       return !s.monthDay ? $t('od.turnus.monatlich') : s.monthDay >= 31 ? $t('od.turnus.monatlichAmMonatsletzten') : $t('od.turnus.monatlichAm', { monthDay: s.monthDay });
+    case 'dates':
+      return $t('od.turnus.festeTermine');
     default:
       return $t('od.turnus.nachBedarf');
   }
@@ -367,6 +406,13 @@ export function formatDay(d: Day): string {
 /** Kurz ohne Jahr: „22.12.“; andere Sprachen Tag/Monat in der Form des Landes („22/12“, „12/22“). */
 export function formatTagKurz(d: Day): string {
   return sprache() === 'de' ? formatDay(d).slice(0, 6) : tagFormat(true).format(dayToUTC(d));
+}
+
+/** Zusatz zu einem Termin mit Vorlauf: „rausstellen, Abfuhr Mo 11.01.“ oder „Abfuhr heute“ — ohne Tonne „zu tun, Termin …“ */
+export function terminZusatz(abfuhr: Day, heute: Day, tonne: boolean): string {
+  if (abfuhr <= heute) return tonne ? $t('od.turnus.abfuhrHeute') : $t('od.turnus.terminHeute');
+  const tag = `${WEEKDAY_SHORT[isoDow(abfuhr)]} ${formatTagKurz(abfuhr)}`;
+  return tonne ? $t('od.turnus.rausAbfuhr', { tag }) : $t('od.turnus.zuTunTermin', { tag });
 }
 
 /** Eingabemuster fürs Datumsfeld: „TT.MM.JJJJ“; andere Sprachen nach Land, z. B. „DD/MM/YYYY“, „MM/DD/YYYY“. */

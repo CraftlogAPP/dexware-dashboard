@@ -23,7 +23,7 @@ export const ARTEN: ZeitArt[] = ['auftrag', 'fahrt', 'sonst', 'pause'];
 
 /** XX = Land, dessen Arbeitszeitrecht hier nicht hinterlegt ist: keine Gesetzes-Hinweise, keine Feiertage, neutraler Titel */
 export type LawLand = 'AT' | 'DE' | 'CH' | 'XX';
-/** Ohne Angabe (ältere Betriebe) gilt wie bisher Österreich; jedes andere Land bekommt nie fremdes Recht, sondern XX. */
+/** Ohne Angabe gilt Österreich — die Aufrufer setzen vorher mitLand/buchOrg ein; jedes andere Land bekommt nie fremdes Recht, sondern XX. */
 export const lawLandOf = (land: string | null | undefined): LawLand => (!land || land === 'AT' ? 'AT' : land === 'DE' || land === 'CH' ? land : 'XX');
 const LAW = {
   AT: { pause: '§ 11 AZG', rest: '§ 12 AZG', max: '§ 9 AZG', maxMin: 720, name: 'AZG', buch: 'Arbeitszeitaufzeichnung nach § 26 AZG' },
@@ -33,6 +33,28 @@ const LAW = {
 } as const;
 export const lawName = (l: LawLand) => LAW[l].name;
 export const lawBuch = (l: LawLand) => LAW[l].buch;
+
+/** Länder, die der Betrieb wählen kann (Spalte org.land) */
+export type OrgLand = 'AT' | 'DE' | 'CH';
+export const LAENDER: readonly OrgLand[] = ['AT', 'DE', 'CH'];
+export const LAND_NAME: Record<OrgLand, string> = { AT: 'Österreich', DE: 'Deutschland', CH: 'Schweiz' };
+const ZONE_LAND: Record<string, OrgLand | undefined> = { 'Europe/Vienna': 'AT', 'Europe/Berlin': 'DE', 'Europe/Zurich': 'CH' };
+function geraeteZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
+  } catch {
+    return '';
+  }
+}
+/** Land nach der Zeitzone des Geräts, sonst null. Nie nach der Region: In Österreich stehen viele Handys auf „Deutsch (Deutschland)“. */
+export const zeitzonenLand = (zone: string = geraeteZone()): OrgLand | null => ZONE_LAND[zone] ?? null;
+/** Für Hinweise am Bildschirm: Solange der Betrieb kein Land gewählt hat, gilt das der Zeitzone (andere Zone: wie bisher Österreich). */
+export const mitLand = <T extends Pick<PinnOrg, 'land'>>(org: T, zone?: string): T => (org.land ? org : { ...org, land: zeitzonenLand(zone) });
+/**
+ * Für das Arbeitszeitbuch: muss für alle Personen eines Betriebs gleich sein, darf also nie vom Gerät abhängen. Ohne gewähltes
+ * Land daher neutral: kein Paragraf, keine Gesetzes-Hinweise, keine Feiertage und deshalb auch kein Soll/Saldo.
+ */
+export const buchOrg = <T extends PinnOrg>(org: T): T => (org.land ? org : { ...org, land: 'XX', soll_woche_min: null });
 
 /** Nachtrag eingespielt? (die Spalte org.zeit_an gibt es) */
 export const zeitVerfuegbar = (org: Pick<PinnOrg, 'zeit_an'>) => typeof org.zeit_an === 'boolean';

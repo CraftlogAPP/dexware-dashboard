@@ -1,5 +1,6 @@
 // ObjektDex — Zeilen-Typen wie in der Datenbank (ObjektDex/supabase/schema.sql, Vertrag: ObjektDex/SCHEMA.md).
 import type { Cadence, Day, DayStatus } from './turnus';
+import type { CadenceZeile } from './festeTermine';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
 
@@ -31,6 +32,12 @@ export interface OdService {
   month_interval?: number | null;
   start_on: Day;
   end_on: Day | null;
+  /**
+   * Feste Termine (Abfuhrkalender, seit 23.12.2026): Tage, an denen rausgestellt wird, und an derselben Stelle der Abfuhrtag dazu
+   * (gleich lang). Gelesen wird die Leistung dann mit cadence = 'dates' (festeTermine.ts); in der Datenbank steht 'on_demand'.
+   */
+  due_dates?: Day[] | null;
+  due_until?: Day[] | null;
   active: boolean;
   /** Nur Server: Nachfolgerin nach Turnus-Wechsel/Wiederaufnahme — dann nur noch Historie (SCHEMA.md) */
   replaced_by?: string | null;
@@ -136,6 +143,9 @@ export type PropertyInput = Pick<OdProperty, 'name' | 'address' | 'customer_name
 export type ServiceInput = Pick<OdService, 'property_id' | 'name' | 'cadence' | 'weekdays' | 'month_day' | 'month_interval' | 'start_on' | 'notes'> & {
   id?: string;
   template_key?: string | null;
+  /** Feste Termine: nur angeben, wenn sie geändert wurden; null = keine mehr. Ohne Angabe behält der Server seine Liste. */
+  due_dates?: Day[] | null;
+  due_until?: Day[] | null;
 };
 
 /** Web-Ansicht für den Auftraggeber (baut die Landing, Token hinter # landet nie in Server-Protokollen). */
@@ -155,7 +165,7 @@ export const STATUS_BADGE: Record<DayStatus, string> = {
 };
 
 /** Vorlagen wie in der App (types.ts SERVICE_TEMPLATES): Name in der Sprache der Oberfläche — so wird er gespeichert */
-export const SERVICE_TEMPLATES: { key: string; name: string; cadence: Cadence; weekdays: number[]; monthDay?: number }[] = [
+export const SERVICE_TEMPLATES: { key: string; name: string; cadence: CadenceZeile; weekdays: number[]; monthDay?: number }[] = [
   { key: 'stairs', get name() { return $t('od.types.vorlage.stairs'); }, cadence: 'weekly', weekdays: [1] },
   { key: 'bins', get name() { return $t('od.types.vorlage.bins'); }, cadence: 'weekly', weekdays: [2] },
   { key: 'mow', get name() { return $t('od.types.vorlage.mow'); }, cadence: 'biweekly', weekdays: [3] },

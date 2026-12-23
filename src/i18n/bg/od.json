@@ -319,5 +319,12 @@
  "od.types.vorlage.other": "Друго",
  "od.importObjekte.objekteSatz": "обекти",
  "od.parts.fotosZahl": "снимки",
- "od.report.mangelErledigt": "отстранен"
+ "od.report.mangelErledigt": "отстранен",
+ "od.turnus.festeTermine": "Фиксирани дати",
+ "od.turnus.nochTermine": "още {{n}}, последната на {{tag}}",
+ "od.turnus.keineTermineMehr": "няма повече дати",
+ "od.turnus.abfuhrHeute": "извозване днес",
+ "od.turnus.rausAbfuhr": "изкарайте, извозване {{tag}}",
+ "od.turnus.zuTunTermin": "за изпълнение, срок {{tag}}",
+ "od.turnus.terminHeute": "срокът е днес"
 }

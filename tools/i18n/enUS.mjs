@@ -107,6 +107,9 @@ export const STREU_US = {
   'wd.rueckblickDaten.gestreutMeist2': [['Gritted · mostly', 'Treated · mostly']],
   'wd.heuteNachtDaten.gestreut': [['{{gestreut}} gritted', '{{gestreut}} treated']],
   'wd.wetterDemo.aufAllenUngestreutenFlaechen': [['ungritted', 'untreated']],
+  // Mülltonnen (ObjektDex, wie die App): „Trash“ für Restmüll, „Trash cans“ für Tonnen
+  'od.types.vorlage.bins': [['Bins', 'Trash cans']],
+  'od.pages.AbfuhrEinlesen.tonneRest': [['General waste', 'Trash']],
 };
 
 /** Maße der USA (Update 2, U7 — wie die App und die Kunden-Seite): je Schlüssel [britisches Stück, amerikanisches Stück], jedes
