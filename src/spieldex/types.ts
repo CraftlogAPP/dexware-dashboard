@@ -172,6 +172,6 @@ export interface DefectWithPhotos extends Defect {
 // Rechtsgrundlage je Land — erscheint im Berichtskopf (wie mobile pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
   DE: 'Grundlage: Verkehrssicherungspflicht (§ 823 BGB) i. V. m. DIN EN 1176 (Spielplatzgeräte) und DIN EN 1176-7 (Anleitung für Inspektion und Wartung).',
-  AT: 'Grundlage: Haftung des Halters (§ 1319 ABGB) i. V. m. ÖNORM EN 1176 — Inspektion und Wartung von Spielplatzgeräten.',
+  AT: 'Grundlage: Haftung des Besitzers (§ 1319 ABGB) i. V. m. ÖNORM EN 1176 — Inspektion und Wartung von Spielplatzgeräten.',
   CH: 'Grundlage: Werkeigentümerhaftung (Art. 58 OR) i. V. m. SN EN 1176 sowie den Empfehlungen der BFU.',
 };

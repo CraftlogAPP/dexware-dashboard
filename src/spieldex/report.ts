@@ -15,6 +15,7 @@ import {
   type Playground,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { nurDE, rechtssatz } from '../pruefen/berichtLand';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
 function esc(s: string): string {
@@ -187,14 +188,14 @@ export function buildReportHtml(
       : ''
   }</div>
   ${inventory}
-  <div class="legal">${esc(LEGAL_BASIS[org.land])}</div>
+  <div class="legal">${esc(rechtssatz(LEGAL_BASIS, org.land))}</div>
 
   <table>
     <thead>
       <tr>
         <th>Datum / Uhrzeit</th>
         <th>Kontrollart</th>
-        <th>Ergebnis (Checkliste DIN EN 1176-7)</th>
+        <th>Ergebnis (Checkliste ${nurDE(org.land, 'DIN ')}EN 1176-7)</th>
         <th>GPS-Stempel</th>
         <th>Kontrolliert von</th>
         <th>Fotos</th>

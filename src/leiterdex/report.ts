@@ -15,6 +15,7 @@ import {
   type Site,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { nurDE, rechtssatz } from '../pruefen/berichtLand';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
 function esc(s: string): string {
@@ -185,7 +186,7 @@ export function buildReportHtml(
       : ''
   }</div>
   ${inventory}
-  <div class="legal">${esc(LEGAL_BASIS[org.land])}</div>
+  <div class="legal">${esc(rechtssatz(LEGAL_BASIS, org.land))}</div>
 
   <table>
     <thead>
@@ -193,7 +194,7 @@ export function buildReportHtml(
         <th>Datum / Uhrzeit</th>
         <th>Leiter</th>
         <th>Prüfart</th>
-        <th>Ergebnis (Checkliste DGUV 208-016)</th>
+        <th>Ergebnis (Checkliste${nurDE(org.land, ' DGUV 208-016')})</th>
         <th>GPS-Stempel</th>
         <th>Geprüft von</th>
         <th>Fotos</th>

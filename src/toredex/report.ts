@@ -15,6 +15,7 @@ import {
   type Site,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { nurDE, ohneVorschrift, rechtssatz } from '../pruefen/berichtLand';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
 function esc(s: string): string {
@@ -36,7 +37,7 @@ function gateName(id: string | null, gates: Gate[]): string {
   return gates.find((e) => e.id === id)?.name ?? 'Tor';
 }
 
-function inspectionRow(i: InspectionWithPhotos, gates: Gate[]): string {
+function inspectionRow(i: InspectionWithPhotos, gates: Gate[], land: string): string {
   const storno = i.canceled
     ? `<div class="storno">STORNIERT: ${esc(i.cancel_reason ?? '')}${
         i.canceled_at ? ` (${fmtDateTime(i.canceled_at)})` : ''
@@ -45,7 +46,7 @@ function inspectionRow(i: InspectionWithPhotos, gates: Gate[]): string {
   return `<tr class="${i.canceled ? 'canceled' : ''}">
     <td>${fmtDateTime(i.started_at)}${proofStampHtml(i, fmtDateTime)}</td>
     <td>${esc(gateName(i.gate_id, gates))}</td>
-    <td>${esc(INSPECTION_LABELS[i.type])}${storno}</td>
+    <td>${esc(ohneVorschrift(land, INSPECTION_LABELS[i.type]))}${storno}</td>
     <td>${esc(checklistSummary(i.checklist))}${
       i.notes ? `<div class="note">Notiz: ${esc(i.notes)}</div>` : ''
     }</td>
@@ -74,12 +75,13 @@ function defectRow(d: DefectWithPhotos, gates: Gate[]): string {
 function photoAppendix(
   inspections: InspectionWithPhotos[],
   defects: DefectWithPhotos[],
+  land: string,
 ): string {
   const blocks: string[] = [];
   for (const i of inspections) {
     if (i.photo_urls.length === 0) continue;
     blocks.push(`<div class="photo-group">
-      <h3>${fmtDateTime(i.started_at)} — ${esc(INSPECTION_LABELS[i.type])}${
+      <h3>${fmtDateTime(i.started_at)} — ${esc(ohneVorschrift(land, INSPECTION_LABELS[i.type]))}${
         i.canceled ? ' (STORNIERT)' : ''
       }</h3>
       <div class="photos">
@@ -110,7 +112,7 @@ export function buildReportHtml(
   /** Gratis-Betrieb: Wasserzeichen „Erstellt mit ToreDex Free“ wie im App-PDF (Standard Pro = ohne) */
   pro = true,
 ): string {
-  const rows = inspections.map((i) => inspectionRow(i, gates)).join('');
+  const rows = inspections.map((i) => inspectionRow(i, gates, org.land)).join('');
   const active = inspections.filter((i) => !i.canceled).length;
   const openCount = defects.filter((d) => d.status === 'open').length;
 
@@ -190,7 +192,7 @@ export function buildReportHtml(
       : ''
   }</div>
   ${inventory}
-  <div class="legal">${esc(LEGAL_BASIS[org.land])}</div>
+  <div class="legal">${esc(rechtssatz(LEGAL_BASIS, org.land))}</div>
 
   <table>
     <thead>
@@ -198,7 +200,7 @@ export function buildReportHtml(
         <th>Datum / Uhrzeit</th>
         <th>Tor</th>
         <th>Prüfart</th>
-        <th>Ergebnis (Checkliste ASR A1.7 / DGUV I 208-022)</th>
+        <th>Ergebnis (Checkliste${nurDE(org.land, ' ASR A1.7 / DGUV I 208-022')})</th>
         <th>GPS-Stempel</th>
         <th>Geprüft von</th>
         <th>Fotos</th>
@@ -209,7 +211,7 @@ export function buildReportHtml(
 
   ${defectTable}
 
-  ${photoAppendix(inspections, defects)}
+  ${photoAppendix(inspections, defects, org.land)}
 
   ${(() => {
     // Unterschriftsfeld je prüfender Person im Zeitraum (Prüfaufzeichnung: Name + Unterschrift)

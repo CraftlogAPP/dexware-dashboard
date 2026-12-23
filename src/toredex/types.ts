@@ -215,6 +215,6 @@ export interface DefectWithPhotos extends Defect {
 // Rechtsgrundlage je Land — erscheint im Berichtskopf (wie mobile pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
   DE: 'Grundlage: BetrSichV (Prüfpflicht für Arbeitsmittel) i. V. m. ASR A1.7 „Türen und Tore" und DGUV Information 208-022 — kraftbetätigte Tore mindestens jährlich durch einen Sachkundigen prüfen, außerdem vor der ersten Inbetriebnahme und nach wesentlichen Änderungen (Sicherheitsanforderungen: EN 12453 / EN 13241).',
-  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Arbeitsstättenverordnung (AStV) i. V. m. Arbeitsmittelverordnung (AM-VO) — wiederkehrende Prüfung kraftbetätigter Tore und Türen mindestens jährlich nach Herstellerangaben und Stand der Technik (EN 12453).',
+  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Arbeitsstättenverordnung (AStV) i. V. m. § 8 Arbeitsmittelverordnung (AM-VO) — kraftbetriebene Türen und Tore mindestens einmal im Kalenderjahr, spätestens nach 15\u00a0Monaten, wiederkehrend prüfen; Herstellerangaben und Stand der Technik beachten (EN 12453).',
   CH: 'Grundlage: Verordnung über die Unfallverhütung (VUV) — Instandhaltungs- und Prüfpflichten für Arbeitsmittel — i. V. m. EKAS-Richtlinien und Hersteller-Vorgaben (periodische Prüfung kraftbetätigter Tore, üblich jährlich; EN 12453).',
 };

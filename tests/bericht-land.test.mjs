@@ -1,0 +1,79 @@
+// Prüfberichte der acht Prüf-Apps: Jeder Bericht nennt nur Vorschriften aus dem Land des Betriebs (src/pruefen/berichtLand.ts).
+// Vorher standen deutsche Quellen (DGUV, ASR, TRBS, DIN …) auch in Berichten für Österreich und die Schweiz.
+//   [1] AT/CH: eigener Rechtssatz, nichts aus einem anderen Land
+//   [2] DE: Wortlaut in Tabelle und Prüfart unverändert
+//   [3] Land ohne Rechtssatz: neutraler Satz, kein „undefined“, keine Vorschrift aus DE/AT/CH
+//   Nur erfundene Daten, kein Netz.   Aufruf:  node tests/bericht-land.test.mjs
+import { registerHooks } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const ROOT = process.env.BERICHT_ROOT ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+registerHooks({
+  resolve(spec, ctx, next) {
+    try {
+      return next(spec, ctx);
+    } catch (e) {
+      if (/^\.\.?\//.test(spec) && !/\.[a-z]+$/i.test(spec)) return next(`${spec}.ts`, ctx);
+      throw e;
+    }
+  },
+});
+const web = (f) => import(pathToFileURL(path.join(ROOT, f)).href);
+let ok = 0;
+let bad = 0;
+const check = (name, cond, detail) => {
+  if (cond) ok++;
+  else bad++;
+  console.log(`  ${cond ? 'ok  ' : 'FEHL'}  ${name}${cond || detail === undefined ? '' : `  → ${detail}`}`);
+};
+
+const EIGEN = {
+  DE: /DGUV|BetrSichV|TRBS|ASR A|ArbSchG|DIN |(?<!A)BGB/,
+  AT: /ASchG|AStV|AM-VO|BauV|PSA-V\b|ÖNORM|TRVB|ABGB/,
+  CH: /VUV|EKAS|Suva|SN EN|BauAV|VKF|BFU|Art\. ?\d/,
+};
+const NEUTRAL = 'Maßgeblich sind die örtlichen Vorschriften und die Angaben des Herstellers.';
+const DE_FEST = {
+  spieldex: ['(Checkliste DIN EN 1176-7)'],
+  regaldex: ['(Checkliste DIN EN 15635)'],
+  leiterdex: ['(Checkliste DGUV 208-016)'],
+  toredex: ['(Checkliste ASR A1.7 / DGUV I 208-022)', '<td>Sachkundigen-Prüfung (ASR A1.7)</td>', '— Sachkundigen-Prüfung (ASR A1.7)</h3>'],
+  hebedex: ['(Ablegekriterien DGUV I 209-013)'],
+  feuerdex: ['(Checkliste ASR A2.2 / DIN 14406-4)', '<td>Sachkundigen-Prüfung (DIN 14406-4)</td>', '— Sachkundigen-Prüfung (DIN 14406-4)</h3>', 'Druckprüffristen (BetrSichV)'],
+  geruestdex: ['(Checkliste TRBS 2121-1)'],
+  gurtdex: ['(Checkliste DGUV G 312-906 / EN 365)', '<td>Sachkundigen-Prüfung (DGUV 312-906)</td>', '— Sachkundigen-Prüfung (DGUV 312-906)</h3>'],
+};
+
+/** Bericht mit je einer Prüfung pro Prüfart: alle Checklisten-Punkte bemängelt, ein Foto (Anhang). */
+export async function bericht(app, land) {
+  const { buildReportHtml } = await web(`src/${app}/report.ts`);
+  const T = await web(`src/${app}/types.ts`);
+  const checklist = Object.fromEntries((T.CHECKLIST ?? []).map((c) => [c.id, 'defect']));
+  const org = { id: 'o', name: 'Muster GmbH', land, address: 'Musterweg 1', created_at: '2026-01-01T08:00:00Z' };
+  const ort = { id: 's', name: 'Standort 1', address: 'Musterweg 1', operator_name: null };
+  const pruefungen = Object.keys(T.INSPECTION_LABELS).map((type, n) => ({
+    id: `i${n}`, type, checklist, started_at: '2026-12-01T08:00:00Z', finished_at: '2026-12-01T08:20:00Z', canceled: false,
+    notes: null, inspector_name: 'Max Muster', photo_urls: ['https://beispiel.supabase.co/storage/v1/foto.jpg'],
+  }));
+  return buildReportHtml(org, ort, pruefungen, [], [], 'Dezember 2026');
+}
+const satz = (html) => (html.match(/<div class="legal">([^]*?)<\/div>/) ?? [])[1] ?? '';
+const stelle = (html, muster) => html.match(new RegExp(`.{0,50}(?:${muster.source}).{0,50}`))?.[0];
+
+for (const app of Object.keys(DE_FEST)) {
+  console.log(app);
+  for (const land of ['AT', 'CH']) {
+    const html = await bericht(app, land);
+    check(`${land}: eigener Rechtssatz`, satz(html).startsWith('Grundlage: ') && EIGEN[land].test(satz(html)), satz(html));
+    for (const fremd of ['DE', 'AT', 'CH'].filter((x) => x !== land)) check(`${land}: keine Vorschrift aus ${fremd}`, !stelle(html, EIGEN[fremd]), stelle(html, EIGEN[fremd]));
+  }
+  const de = await bericht(app, 'DE');
+  check('DE: Wortlaut unverändert', DE_FEST[app].every((x) => de.includes(x)), DE_FEST[app].find((x) => !de.includes(x)));
+  const fr = await bericht(app, 'FR');
+  check('anderes Land: neutraler Satz, kein „undefined“', satz(fr) === NEUTRAL && !fr.includes('undefined'), satz(fr));
+  const fund = Object.values(EIGEN).map((m) => stelle(fr, m)).find(Boolean);
+  check('anderes Land: keine Vorschrift aus DE/AT/CH', !fund, fund);
+}
+console.log(`\n${ok} ok, ${bad} Fehler`);
+process.exitCode = bad ? 1 : 0;

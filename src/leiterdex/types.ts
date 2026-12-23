@@ -200,6 +200,6 @@ export interface DefectWithPhotos extends Defect {
 // Rechtsgrundlage je Land — erscheint im Berichtskopf (wie mobile pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
   DE: 'Grundlage: Prüfpflicht des Arbeitgebers (BetrSichV §§ 4, 14; ArbSchG) i. V. m. TRBS 2121-2 (Gefährdungen durch Absturz — Leitern), DGUV Information 208-016 (Handlungsanleitung für den Umgang mit Leitern und Tritten) und DIN EN 131 (Leitern).',
-  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Arbeitsmittelverordnung (AM-VO) i. V. m. ÖNORM EN 131 sowie den AUVA-Empfehlungen zur sicheren Verwendung von Leitern und Tritten.',
-  CH: 'Grundlage: Arbeitsmittel-Pflichten nach VUV (Art. 32b) und EKAS-Richtlinien i. V. m. SN EN 131 sowie den Empfehlungen der Suva zur sicheren Benutzung von Leitern und Tritten.',
+  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Arbeitsmittelverordnung (AM-VO, §§ 34 ff.) — Pflicht des Arbeitgebers, Leitern und Tritte in sicherem Zustand zu halten (Pflichtprüfung nach § 8 AM-VO nur für mechanische Leitern) — i. V. m. ÖNORM EN 131.',
+  CH: 'Grundlage: Arbeitsmittel-Pflichten nach VUV (Art. 32b) und EKAS-Richtlinien i. V. m. SN EN 131 sowie den Empfehlungen der Suva zum sicheren Umgang mit Leitern.',
 };
