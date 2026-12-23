@@ -368,6 +368,12 @@ tr.od-ended td {
   margin: 8px 0;
   font-size: 14px;
 }
+.od-andere-tage p {
+  margin: 0;
+}
+.od-andere-tage p + p {
+  margin-top: 8px;
+}
 
 /* kommende Termine, einzeln verschiebbar */
 .od-termine {

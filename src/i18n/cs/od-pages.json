@@ -396,7 +396,8 @@
  "od.pages.TerminKalender.rueckgaengig": "Vrátit zpět",
  "od.pages.AbfuhrEinlesen.nurNachricht": "V tomto souboru nejsou žádné termíny, jen zpráva svozové firmy:",
  "od.pages.TerminKalender.fruehRaus": "Nejdřív si ověřte, zda u vás popelnice smějí být venku tak brzy.",
- "od.pages.AbfuhrEinlesen.andereTage": "Pozor: „{{name}}“ se pak bude dávat ven v jiné dny než dosud. Změněné termíny: {{n}}. Například svoz {{abfuhr}}: dosud {{bisher}}, nyní {{jetzt}}. Má-li to zůstat jako dosud, vyberte výše „{{regel}}“.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Pozor: „{{name}}“ se pak bude dávat ven v jiné dny než dosud. Změněné termíny: {{n}}. Například svoz {{abfuhr}}: dosud {{bisher}}, nyní {{jetzt}}.",
+ "od.pages.AbfuhrEinlesen.wieBisher": "Má-li vše zůstat jako dosud, vyberte výše „{{regel}}“.",
  "od.pages.TerminKalender.zuTunUndTermin": "Udělat: {{raus}}. Termín: {{abfuhr}}.",
  "od.pages.TerminKalender.tagFrueher": "O den dřív",
  "od.pages.TerminKalender.tagSpaeter": "O den později"

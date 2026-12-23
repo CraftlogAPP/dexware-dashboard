@@ -7,7 +7,7 @@ import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { useOd } from '../context';
 import type { OdData } from '../data';
 import { leseKalender, rausstellenVon, rausstellTag, ueblicherAbstand, type KalenderErgebnis, type Rausstellen, type Tonnenart } from '../abfuhrkalender';
-import { alteGruppen, andereTage, ersterRausstellTag, gleicheAnObjekten, NUR_DAZU, planSpeichern, tageVerschieben, tonnenTermine, type AbfallZeile } from '../abfuhrPlan';
+import { alteGruppen, andereTage, bleibtBei, ersterRausstellTag, gleicheAnObjekten, NUR_DAZU, planSpeichern, tageVerschieben, tonnenTermine, type AbfallZeile } from '../abfuhrPlan';
 import { gemerktesRausstellen, rausstellenMerken } from '../festeTermine';
 import { ObjektWahl } from '../ObjektWahl';
 import { TerminKalender, WannWahl, wannText } from '../TerminKalender';
@@ -99,8 +99,13 @@ function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { o
   // Dieselbe Tonne läuft schon unter anderem Namen („Restmüll“, jetzt „Restabfalltonne“): ebenso
   const [dieselbe, setDieselbe] = useState<Record<string, boolean>>({});
   const gleiche = useMemo(() => gleicheAnObjekten([...wahl], services, zeilen, dieselbe), [wahl, services, zeilen, dieselbe]);
+  // Vorhandene Termine rücken durch die gewählte Einstellung auf andere Tage: vorher sagen
   const anders = useMemo(
-    () => andereTage({ objektIds: wahl, services, zeilen, wann, heute, heuteGetan: stand.heuteGetan, antworten: dieselbe, gemerkt }),
+    () => {
+      const plan = { objektIds: [...wahl], services, zeilen, wann, heute, heuteGetan: stand.heuteGetan, antworten: dieselbe };
+      const tonnen = andereTage(plan);
+      return { tonnen, bleibt: tonnen.length ? bleibtBei(plan, gemerkt) : null };
+    },
     [wahl, services, zeilen, wann, heute, stand.heuteGetan, dieselbe, gemerkt]
   );
   // Der neue Kalender gilt oft erst ab Jänner: Wer die alte Leistung heute beendet, hat bis dahin eine Lücke
@@ -349,11 +354,14 @@ function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { o
             </div>
           ))}
           {gleiche.bekommen.length > 0 && <div className="small od-abfuhr-da">{$t('od.pages.AbfuhrEinlesen.laeuftSchon', { namen: gleiche.bekommen.join(', ') })}</div>}
-          {anders.map((a) => (
-            <div key={a.name} className="info-box od-andere-tage" role="status">
-              {$t('od.pages.AbfuhrEinlesen.andereTage', { name: a.name, n: a.n, abfuhr: mitTag(a.abfuhr), bisher: mitTag(a.bisher), jetzt: mitTag(a.jetzt), regel: wannText(a.regel) })}
+          {anders.tonnen.length > 0 && (
+            <div className="info-box od-andere-tage" role="status">
+              {anders.tonnen.map((a) => (
+                <p key={a.name}>{$t('od.pages.AbfuhrEinlesen.andereTage', { name: a.name, n: a.n, abfuhr: mitTag(a.abfuhr), bisher: mitTag(a.bisher), jetzt: mitTag(a.jetzt) })}</p>
+              ))}
+              {anders.bleibt && <p>{$t('od.pages.AbfuhrEinlesen.wieBisher', { regel: wannText(anders.bleibt) })}</p>}
             </div>
-          ))}
+          )}
           {alte.map((g) => (
             <div key={g.key} className="field">
               {g.liste.length > 1 ? $t('od.pages.AbfuhrEinlesen.alteFrageMehrere', { name: g.name, turnus: g.turnus, n: g.liste.length }) : $t('od.pages.AbfuhrEinlesen.alteFrage', { name: g.name, turnus: g.turnus })}

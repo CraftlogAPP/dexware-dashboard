@@ -446,9 +446,12 @@ console.log('[8] Wann rausstellen? Vorauswahl und Warnung');
     delete globalThis.localStorage;
   }
 
-  const warnung = (services, wann, o = {}) => P.andereTage({ objektIds: ['p'], services, zeilen: datei, wann, heute, heuteGetan: new Set(), antworten: {}, gemerkt: null, ...o });
+  const warnung = (services, wann, o = {}) => P.andereTage({ objektIds: ['p'], services, zeilen: datei, wann, heute, heuteGetan: new Set(), antworten: {}, ...o });
+  const bleibt = (services, objektIds, gemerkt = null) => P.bleibtBei({ objektIds, services, zeilen: datei, wann: 'vortag', heute, heuteGetan: new Set(), antworten: {} }, gemerkt);
   t('dieselbe Einstellung: keine Warnung', K.RAUSSTELLEN.map((w) => warnung(gespeichert(w), w)), [[], [], []]);
-  t('Arbeitstag → Tag davor: alle 13 Papier-Termine rücken von Freitag auf Sonntag', warnung(gespeichert('arbeitstag'), 'vortag'), [{ name: 'Papier', n: 13, abfuhr: '2027-01-11', bisher: '2027-01-08', jetzt: '2027-01-10', regel: 'arbeitstag' }]);
+  t('Arbeitstag → Tag davor: alle 13 Papier-Termine rücken von Freitag auf Sonntag', warnung(gespeichert('arbeitstag'), 'vortag'), [{ name: 'Papier', n: 13, abfuhr: '2027-01-11', bisher: '2027-01-08', jetzt: '2027-01-10' }]);
+  t('dazu die Einstellung, bei der alles bleibt', [bleibt(gespeichert('arbeitstag'), ['p']), bleibt(gespeichert('tag'), ['p']), bleibt([...gespeichert('arbeitstag'), ...gespeichert('arbeitstag', 'q', nurDienstag)], ['q', 'p'])], ['arbeitstag', 'tag', 'arbeitstag']);
+  t('Objekte verschieden eingestellt: kein Rat, der nicht stimmt', bleibt([...gespeichert('vortag'), ...gespeichert('arbeitstag', 'q')], ['p', 'q']), null);
   t('zwei Objekte: eine Zeile je Tonne', warnung([...gespeichert('arbeitstag'), ...gespeichert('arbeitstag', 'q')], 'vortag', { objektIds: ['p', 'q'] }).map((x) => [x.name, x.n]), [['Papier', 26]]);
   t('auf „am Abfuhrtag“: jede Tonne', warnung(gespeichert('arbeitstag'), 'tag').map((x) => [x.name, x.n]), [['Restmüll', 26], ['Papier', 13]]);
   t('neue Tonne und nicht angekreuzte: keine Warnung', [warnung([], 'vortag'), warnung(gespeichert('arbeitstag'), 'vortag', { zeilen: datei.map((x) => ({ ...x, an: false })) })], [[], []]);
@@ -472,7 +475,7 @@ console.log('[9] Texte');
 {
   const DE = Object.assign({}, ...['od', 'od-pages'].map((d) => Object.fromEntries([...readFileSync(path.join(S, 'i18n/de', `${d}.ts`), 'utf8').matchAll(/^  '([^']+)':/gm)].map((m) => [m[1], 1]))));
   const SCHLUESSEL = Object.keys(DE).filter((k) => /^od\.pages\.(TerminKalender|AbfuhrEinlesen)\.|^od\.turnus\.(festeTermine|nochTermine|keineTermineMehr|abfuhrHeute|rausAbfuhr|zuTunTermin|terminHeute)$/.test(k));
-  t('Texte gefunden', SCHLUESSEL.length, 85);
+  t('Texte gefunden', SCHLUESSEL.length, 86);
   t('de: Rhythmus', T.cadenceText(H.alsTurnus(F.leistungLesen(zeile({ due_dates: [], due_until: [] })))), 'Feste Termine');
   for (const s of I.SPRACHEN.filter((x) => x !== 'de')) {
     const tab = Object.assign({}, ...['od', 'od-pages'].map((d) => JSON.parse(readFileSync(path.join(S, 'i18n', s, `${d}.json`), 'utf8'))));

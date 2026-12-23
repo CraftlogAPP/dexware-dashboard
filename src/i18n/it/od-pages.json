@@ -389,7 +389,8 @@
  "od.pages.TerminKalender.rueckgaengig": "Annulla",
  "od.pages.AbfuhrEinlesen.nurNachricht": "In questo file non ci sono date, solo un messaggio dell’azienda dei rifiuti:",
  "od.pages.TerminKalender.fruehRaus": "Controlla prima se nel tuo comune i bidoni possono stare fuori così presto.",
- "od.pages.AbfuhrEinlesen.andereTage": "Attenzione: “{{name}}” andrà portato fuori in giorni diversi da prima. Date cambiate: {{n}}. Per esempio, raccolta {{abfuhr}}: finora {{bisher}}, ora {{jetzt}}. Per lasciare tutto com’era, scegli “{{regel}}” qui sopra.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Attenzione: “{{name}}” sarà da portare fuori in giorni diversi da prima. Date cambiate: {{n}}. Per esempio, raccolta {{abfuhr}}: finora {{bisher}}, ora {{jetzt}}.",
+ "od.pages.AbfuhrEinlesen.wieBisher": "Per lasciare tutto com’era, scegli “{{regel}}” qui sopra.",
  "od.pages.TerminKalender.zuTunUndTermin": "Da fare: {{raus}}. Scadenza: {{abfuhr}}.",
  "od.pages.TerminKalender.tagFrueher": "Un giorno prima",
  "od.pages.TerminKalender.tagSpaeter": "Un giorno dopo"

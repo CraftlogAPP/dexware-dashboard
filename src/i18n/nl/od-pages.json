@@ -345,7 +345,7 @@
  "od.pages.AbfuhrEinlesen.naechste": "volgende ophaaldag {{tag}}",
  "od.pages.AbfuhrEinlesen.raus": "buitenzetten {{tag}}",
  "od.pages.AbfuhrEinlesen.letzte": "laatste ophaaldag {{tag}}",
- "od.pages.AbfuhrEinlesen.laeuftSchon": "Krijgen de nieuwe data erbij: {{namen}}",
+ "od.pages.AbfuhrEinlesen.laeuftSchon": "Krijgen de nieuwe data: {{namen}}",
  "od.pages.AbfuhrEinlesen.wannRausstellen": "Wanneer buitenzetten?",
  "od.pages.AbfuhrEinlesen.alteFrage": "‘{{name}}’ ({{turnus}}) bestaat hier al. Moet die vandaag eindigen?",
  "od.pages.AbfuhrEinlesen.alteJa": "Ja, beëindigen",
@@ -389,7 +389,8 @@
  "od.pages.TerminKalender.rueckgaengig": "Ongedaan maken",
  "od.pages.AbfuhrEinlesen.nurNachricht": "In dit bestand staan geen data, alleen een bericht van de afvalinzamelaar:",
  "od.pages.TerminKalender.fruehRaus": "Controleer eerst of de containers in jouw gemeente al zo vroeg buiten mogen staan.",
- "od.pages.AbfuhrEinlesen.andereTage": "Let op: ‘{{name}}’ gaat dan op andere dagen naar buiten dan tot nu toe. Gewijzigde data: {{n}}. Bijvoorbeeld ophaaldag {{abfuhr}}: tot nu toe {{bisher}}, nu {{jetzt}}. Moet het blijven zoals het was, kies dan hierboven ‘{{regel}}’.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Let op: ‘{{name}}’ gaat dan op andere dagen naar buiten dan tot nu toe. Gewijzigde data: {{n}}. Bijvoorbeeld ophaaldag {{abfuhr}}: tot nu toe {{bisher}}, nu {{jetzt}}.",
+ "od.pages.AbfuhrEinlesen.wieBisher": "Moet alles blijven zoals het was, kies dan hierboven ‘{{regel}}’.",
  "od.pages.TerminKalender.zuTunUndTermin": "Te doen: {{raus}}. Datum: {{abfuhr}}.",
  "od.pages.TerminKalender.tagFrueher": "Een dag eerder",
  "od.pages.TerminKalender.tagSpaeter": "Een dag later"

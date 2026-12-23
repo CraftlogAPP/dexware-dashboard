@@ -389,7 +389,8 @@
  "od.pages.TerminKalender.rueckgaengig": "Ångra",
  "od.pages.AbfuhrEinlesen.nurNachricht": "Filen innehåller inga datum, bara ett meddelande från avfallsbolaget:",
  "od.pages.TerminKalender.fruehRaus": "Kontrollera först om kärlen får stå ute så tidigt i din kommun.",
- "od.pages.AbfuhrEinlesen.andereTage": "Obs: ”{{name}}” ställs då ut andra dagar än hittills. Ändrade datum: {{n}}. Till exempel hämtning {{abfuhr}}: hittills {{bisher}}, nu {{jetzt}}. Ska det vara som förut, välj ”{{regel}}” ovan.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Obs: ”{{name}}” ställs då ut andra dagar än hittills. Ändrade datum: {{n}}. Till exempel hämtning {{abfuhr}}: hittills {{bisher}}, nu {{jetzt}}.",
+ "od.pages.AbfuhrEinlesen.wieBisher": "Ska allt vara som förut, välj ”{{regel}}” ovan.",
  "od.pages.TerminKalender.zuTunUndTermin": "Att göra: {{raus}}. Datum: {{abfuhr}}.",
  "od.pages.TerminKalender.tagFrueher": "En dag tidigare",
  "od.pages.TerminKalender.tagSpaeter": "En dag senare"

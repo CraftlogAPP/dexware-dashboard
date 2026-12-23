@@ -389,7 +389,8 @@
  "od.pages.TerminKalender.rueckgaengig": "Kumoa",
  "od.pages.AbfuhrEinlesen.nurNachricht": "Tiedostossa ei ole päiviä, vain jätehuoltoyhtiön viesti:",
  "od.pages.TerminKalender.fruehRaus": "Tarkista ensin, saako astiat viedä kunnassasi ulos näin aikaisin.",
- "od.pages.AbfuhrEinlesen.andereTage": "Huomaa: ”{{name}}” viedään silloin ulos eri päivinä kuin ennen. Muuttuneita päiviä: {{n}}. Esimerkiksi tyhjennys {{abfuhr}}: tähän asti {{bisher}}, nyt {{jetzt}}. Jos haluat pitää entisen, valitse yltä ”{{regel}}”.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Huomaa: ”{{name}}” viedään silloin ulos eri päivinä kuin ennen. Muuttuneita päiviä: {{n}}. Esimerkiksi tyhjennys {{abfuhr}}: tähän asti {{bisher}}, nyt {{jetzt}}.",
+ "od.pages.AbfuhrEinlesen.wieBisher": "Jos haluat, että kaikki pysyy ennallaan, valitse yltä ”{{regel}}”.",
  "od.pages.TerminKalender.zuTunUndTermin": "Tehtävä: {{raus}}. Päivämäärä: {{abfuhr}}.",
  "od.pages.TerminKalender.tagFrueher": "Päivää aiemmin",
  "od.pages.TerminKalender.tagSpaeter": "Päivää myöhemmin"

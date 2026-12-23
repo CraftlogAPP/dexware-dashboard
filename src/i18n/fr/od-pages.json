@@ -396,7 +396,8 @@
  "od.pages.TerminKalender.rueckgaengig": "Annuler",
  "od.pages.AbfuhrEinlesen.nurNachricht": "Ce fichier ne contient aucune date, seulement un message du service de collecte :",
  "od.pages.TerminKalender.fruehRaus": "Vérifiez d’abord si les bacs peuvent être sortis aussi tôt dans votre commune.",
- "od.pages.AbfuhrEinlesen.andereTage": "Attention : « {{name}} » sera alors à sortir d’autres jours qu’avant. Dates modifiées : {{n}}. Par exemple, collecte {{abfuhr}} : jusqu’ici {{bisher}}, maintenant {{jetzt}}. Pour ne rien changer, choisissez « {{regel}} » ci-dessus.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Attention : « {{name}} » sera alors à sortir d’autres jours qu’avant. Dates modifiées : {{n}}. Par exemple, collecte {{abfuhr}} : jusqu’ici {{bisher}}, maintenant {{jetzt}}.",
+ "od.pages.AbfuhrEinlesen.wieBisher": "Pour ne rien changer, choisissez « {{regel}} » ci-dessus.",
  "od.pages.TerminKalender.zuTunUndTermin": "À faire : {{raus}}. Échéance : {{abfuhr}}.",
  "od.pages.TerminKalender.tagFrueher": "Un jour plus tôt",
  "od.pages.TerminKalender.tagSpaeter": "Un jour plus tard"

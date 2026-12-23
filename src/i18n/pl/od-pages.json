@@ -403,7 +403,8 @@
  "od.pages.TerminKalender.rueckgaengig": "Cofnij",
  "od.pages.AbfuhrEinlesen.nurNachricht": "W tym pliku nie ma terminów, jest tylko wiadomość od firmy odbierającej odpady:",
  "od.pages.TerminKalender.fruehRaus": "Sprawdź najpierw, czy w twojej gminie można wystawić pojemniki tak wcześnie.",
- "od.pages.AbfuhrEinlesen.andereTage": "Uwaga: „{{name}}” będzie wtedy wystawiane w inne dni niż dotąd. Zmienione terminy: {{n}}. Na przykład wywóz {{abfuhr}}: dotąd {{bisher}}, teraz {{jetzt}}. Jeśli ma zostać tak, jak było, wybierz powyżej „{{regel}}”.",
+ "od.pages.AbfuhrEinlesen.andereTage": "Uwaga: przy „{{name}}” zmienią się dni wystawiania. Zmienione terminy: {{n}}. Na przykład wywóz {{abfuhr}}: dotąd {{bisher}}, teraz {{jetzt}}.",
+ "od.pages.AbfuhrEinlesen.wieBisher": "Jeśli wszystko ma zostać tak, jak było, wybierz powyżej „{{regel}}”.",
  "od.pages.TerminKalender.zuTunUndTermin": "Do zrobienia: {{raus}}. Termin: {{abfuhr}}.",
  "od.pages.TerminKalender.tagFrueher": "Dzień wcześniej",
  "od.pages.TerminKalender.tagSpaeter": "Dzień później"

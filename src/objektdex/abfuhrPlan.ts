@@ -1,7 +1,7 @@
 // ObjektDex — Abfuhrkalender einlesen: aus den gelesenen Abfällen (abfuhrkalender.ts) wird je Abfall eine Leistung mit festen
 // Terminen. Hat das Objekt schon feste Termine mit diesem Namen, kommen die neuen Tage dort hinein, statt dass eine zweite Leistung
 // entsteht. Heißt dieselbe Tonne dort anders, wird gefragt. Gleich wie in der App (AbfuhrkalenderScreen). Ein Plan kann für mehrere Objekte auf einmal gelten.
-import { ausAbfuhrTagen, gleicherName, gleicheTonnen, paare, rausstellenVon, tonnenart, type Rausstellen, type TerminListe, type Tonnenart, type TonnenFrage } from './abfuhrkalender.ts';
+import { ausAbfuhrTagen, gleicherName, gleicheTonnen, paare, RAUSSTELLEN, rausstellenVon, tonnenart, type Rausstellen, type TerminListe, type Tonnenart, type TonnenFrage } from './abfuhrkalender.ts';
 import type { OdData } from './data.ts';
 import { istTonne, listeVon, terminSpalten } from './festeTermine.ts';
 import { alsTurnus } from './heute.ts';
@@ -157,16 +157,14 @@ export interface AndereTage {
   abfuhr: Day;
   bisher: Day;
   jetzt: Day;
-  /** Einstellung, mit der alles bliebe */
-  regel: Rausstellen;
 }
+type PlanFuerObjekte = Omit<Parameters<typeof abfuhrAuftraege>[0], 'propertyId' | 'neueId'> & { objektIds: readonly string[] };
 /**
  * Vorhandene Tonnen, die nach dem Übernehmen an anderen Tagen rausgestellt werden als bisher, weil oben eine andere Einstellung
  * gewählt ist. Gerechnet aus dem, was wirklich gespeichert würde. Je Name eine Zeile, auch bei mehreren Objekten.
  */
-export function andereTage(x: Omit<Parameters<typeof abfuhrAuftraege>[0], 'propertyId' | 'neueId'> & { objektIds: Iterable<string>; gemerkt: Rausstellen | null }): AndereTage[] {
+export function andereTage(x: PlanFuerObjekte): AndereTage[] {
   const m = new Map<string, AndereTage>();
-  const weitere = tonnenTermine(x.services);
   for (const propertyId of x.objektIds)
     for (const a of abfuhrAuftraege({ ...x, propertyId, neueId: (k) => k })) {
       if (a.art !== 'ersetzen') continue;
@@ -177,9 +175,14 @@ export function andereTage(x: Omit<Parameters<typeof abfuhrAuftraege>[0], 'prope
       const name = a.bisher.name.trim();
       const da = m.get(name);
       if (da) da.n += anders.length;
-      else m.set(name, { name, n: anders.length, abfuhr: anders[0][1], bisher: anders[0][0], jetzt: jetzt.get(anders[0][1])!, regel: rausstellenVon(vorher, x.heute, weitere, x.gemerkt) });
+      else m.set(name, { name, n: anders.length, abfuhr: anders[0][1], bisher: anders[0][0], jetzt: jetzt.get(anders[0][1])! });
     }
   return [...m.values()];
+}
+/** Die Einstellung, bei der alle vorhandenen Termine bleiben, wie sie sind. null = gibt es nicht, die Objekte sind verschieden eingestellt */
+export function bleibtBei(x: PlanFuerObjekte, gemerkt: Rausstellen | null): Rausstellen | null {
+  const ueblich = rausstellenVon(x.objektIds.flatMap((id) => tonnenTermine(x.services, id)), x.heute, tonnenTermine(x.services), gemerkt);
+  return [ueblich, ...RAUSSTELLEN].find((wann) => !andereTage({ ...x, wann }).length) ?? null;
 }
 
 /** Nach zwei Fehlern hintereinander liegt es nicht am Objekt, sondern an der Verbindung oder am Konto */
