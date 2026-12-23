@@ -107,6 +107,8 @@
  "rahmen.components.AboPage.googlePlay": "Google Play",
  "rahmen.components.AboPage.playStoreProfilbildZahlungen": "Magazin Play → fotografia de profil → Plăți și abonamente → Abonamente",
  "rahmen.components.AboPage.nachEinerKuendigungBleibt3": "După reziliere, planul rămâne activ până la sfârșitul perioadei plătite și apoi expiră automat.",
+ "rahmen.components.AboPage.ganzjahresPaketHierKuendigen": "Ați cumpărat Pachetul pe tot anul (WinterDex + ObjektDex) în browser? Atunci îl reziliați aici:{{w}}",
+ "rahmen.components.AboPage.objektdexBeiPlayKuendigen": ". Abonamentul separat ObjektDex și orice altceva din Google Play se reziliază în Google Play.",
  "rahmen.components.AboPage.duHastEinenDankeschoen": " Aveți un cod de la WinterDex (WD-…)? ",
  "rahmen.components.AboPage.codeEinloesen": "Valorificați codul",
  "rahmen.components.AboPage.einHierImBrowser": "Un abonament cumpărat aici în browser îl gestionați și îl reziliați ulterior pe această pagină, un abonament din{{w}}",

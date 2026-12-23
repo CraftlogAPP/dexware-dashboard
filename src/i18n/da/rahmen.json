@@ -107,6 +107,8 @@
  "rahmen.components.AboPage.googlePlay": "Google Play",
  "rahmen.components.AboPage.playStoreProfilbildZahlungen": "Play Butik → profilbillede → Betalinger og abonnementer → Abonnementer",
  "rahmen.components.AboPage.nachEinerKuendigungBleibt3": "Efter en opsigelse forbliver planen aktiv til udgangen af den betalte periode og udløber derefter automatisk.",
+ "rahmen.components.AboPage.ganzjahresPaketHierKuendigen": "Har du købt Helårspakken (WinterDex + ObjektDex) i browseren? Så opsiger du pakken her:{{w}}",
+ "rahmen.components.AboPage.objektdexBeiPlayKuendigen": ". ObjektDex alene og alt andet fra Google Play opsiger du i Google Play.",
  "rahmen.components.AboPage.duHastEinenDankeschoen": " Har du en kode fra WinterDex (WD-…)? ",
  "rahmen.components.AboPage.codeEinloesen": "Indløs kode",
  "rahmen.components.AboPage.einHierImBrowser": "Et abonnement købt her i browseren administrerer og opsiger du senere på denne side, et abonnement fra{{w}}",

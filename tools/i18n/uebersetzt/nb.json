@@ -395,6 +395,14 @@
   "de": "Nach einer Kündigung bleibt der Tarif bis zum Ende des bezahlten Zeitraums aktiv und läuft dann automatisch aus.",
   "t": "Etter en oppsigelse er planen aktiv til slutten av den betalte perioden og utløper deretter automatisk."
  },
+ "rahmen.components.AboPage.ganzjahresPaketHierKuendigen": {
+  "de": "Hast du das Ganzjahres-Paket (WinterDex + ObjektDex) im Browser gekauft? Dann kündigst du es hier:{{w}}",
+  "t": "Kjøpte du Helårspakken (WinterDex + ObjektDex) i nettleseren? Da sier du opp pakken her:{{w}}"
+ },
+ "rahmen.components.AboPage.objektdexBeiPlayKuendigen": {
+  "de": ". ObjektDex allein und alles andere aus Google Play kündigst du bei Google Play.",
+  "t": ". ObjektDex alene og alt annet fra Google Play sier du opp på Google Play."
+ },
  "rahmen.components.AboPage.obFuerDeinenBetrieb": {
   "de": "Ob für deinen Betrieb schon Pro freigeschaltet ist (z. B. auf Rechnung), konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du ein Abo abschließt.",
   "t": "Vi kunne ikke sjekke akkurat nå om Pro allerede er låst opp for bedriften din (f.eks. mot faktura). Last inn siden på nytt senere før du tegner et abonnement."

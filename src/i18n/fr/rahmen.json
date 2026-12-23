@@ -107,6 +107,8 @@
  "rahmen.components.AboPage.googlePlay": "Google Play",
  "rahmen.components.AboPage.playStoreProfilbildZahlungen": "Play Store → photo de profil → Paiements et abonnements → Abonnements",
  "rahmen.components.AboPage.nachEinerKuendigungBleibt3": "Après une résiliation, la formule reste active jusqu’à la fin de la période payée, puis expire automatiquement.",
+ "rahmen.components.AboPage.ganzjahresPaketHierKuendigen": "Vous avez acheté le Forfait toute l’année (WinterDex + ObjektDex) dans le navigateur ? Vous le résiliez ici :{{w}}",
+ "rahmen.components.AboPage.objektdexBeiPlayKuendigen": ". ObjektDex seul et tout autre achat via Google Play se résilient dans Google Play.",
  "rahmen.components.AboPage.duHastEinenDankeschoen": " Vous avez un code de WinterDex (WD-…) ? ",
  "rahmen.components.AboPage.codeEinloesen": "Utiliser le code",
  "rahmen.components.AboPage.einHierImBrowser": "Un abonnement acheté ici dans le navigateur se gère et se résilie plus tard sur cette page ; un abonnement acheté dans la{{w}}",

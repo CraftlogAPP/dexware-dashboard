@@ -107,6 +107,8 @@
  "rahmen.components.AboPage.googlePlay": "Google Play",
  "rahmen.components.AboPage.playStoreProfilbildZahlungen": "Play Store → profile picture → Payments & subscriptions → Subscriptions",
  "rahmen.components.AboPage.nachEinerKuendigungBleibt3": "After cancellation, the plan stays active until the end of the paid period and then expires automatically.",
+ "rahmen.components.AboPage.ganzjahresPaketHierKuendigen": "Did you buy the Year-round bundle (WinterDex + ObjektDex) in the browser? Then cancel it here:{{w}}",
+ "rahmen.components.AboPage.objektdexBeiPlayKuendigen": ". Cancel ObjektDex on its own, and anything else from Google Play, in Google Play.",
  "rahmen.components.AboPage.duHastEinenDankeschoen": " Got a code from WinterDex (WD-…)? ",
  "rahmen.components.AboPage.codeEinloesen": "Redeem code",
  "rahmen.components.AboPage.einHierImBrowser": "A subscription bought here in the browser is managed and cancelled on this page later; one from the{{w}}",

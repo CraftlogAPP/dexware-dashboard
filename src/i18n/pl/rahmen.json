@@ -107,6 +107,8 @@
  "rahmen.components.AboPage.googlePlay": "Google Play",
  "rahmen.components.AboPage.playStoreProfilbildZahlungen": "Sklep Play → zdjęcie profilowe → Płatności i subskrypcje → Subskrypcje",
  "rahmen.components.AboPage.nachEinerKuendigungBleibt3": "Po wypowiedzeniu plan pozostaje aktywny do końca opłaconego okresu, a potem automatycznie wygasa.",
+ "rahmen.components.AboPage.ganzjahresPaketHierKuendigen": "Pakiet całoroczny (WinterDex + ObjektDex) kupiono w przeglądarce? Wtedy wypowiadasz go tutaj:{{w}}",
+ "rahmen.components.AboPage.objektdexBeiPlayKuendigen": ". Sam ObjektDex i wszystko inne z Google Play wypowiadasz w Google Play.",
  "rahmen.components.AboPage.duHastEinenDankeschoen": " Masz kod z WinterDex (WD-…)? ",
  "rahmen.components.AboPage.codeEinloesen": "Zrealizuj kod",
  "rahmen.components.AboPage.einHierImBrowser": "Subskrypcją kupioną tutaj w przeglądarce zarządzasz i wypowiadasz ją później na tej stronie, a subskrypcją z{{w}}",

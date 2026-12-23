@@ -6,6 +6,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Mail, Smartphone } from 'lucide-react';
 import { SUITE_APPS, appIcon } from '../apps/registry';
 import { LegalLinks } from '../components/LegalLinks';
+import { paketKuendigenUrl } from '../lib/einzelKasse';
 import { PRUEFPAKET_PREISE, playAdresse, pruefpaketKonfig } from '../lib/pruefpaket';
 
 export function PruefpaketKaufen() {
@@ -95,7 +96,7 @@ export function PruefpaketKaufen() {
             </a>
           </div>
         </section>
-        <LegalLinks />
+        <LegalLinks kuendigen={paketKuendigenUrl('dexware')} />
       </main>
     </>
   );

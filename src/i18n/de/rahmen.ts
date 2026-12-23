@@ -115,6 +115,8 @@ registrieren({
   'rahmen.components.AboPage.googlePlay': 'Google Play',
   'rahmen.components.AboPage.playStoreProfilbildZahlungen': 'Play Store → Profilbild → Zahlungen & Abos → Abos',
   'rahmen.components.AboPage.nachEinerKuendigungBleibt3': 'Nach einer Kündigung bleibt der Tarif bis zum Ende des bezahlten Zeitraums aktiv und läuft dann automatisch aus.',
+  'rahmen.components.AboPage.ganzjahresPaketHierKuendigen': 'Hast du das Ganzjahres-Paket (WinterDex + ObjektDex) im Browser gekauft? Dann kündigst du es hier:{{w}}',
+  'rahmen.components.AboPage.objektdexBeiPlayKuendigen': '. ObjektDex allein und alles andere aus Google Play kündigst du bei Google Play.',
   'rahmen.components.AboPage.duHastEinenDankeschoen': ' Du hast einen Code aus WinterDex (WD-…)? ',
   'rahmen.components.AboPage.codeEinloesen': 'Code einlösen',
   'rahmen.components.AboPage.einHierImBrowser': 'Ein hier im Browser gekauftes Abo verwaltest und kündigst du später auf dieser Seite, ein Abo aus der{{w}}',

@@ -448,7 +448,23 @@ teil('11 Verträge hier kündigen: Link nur mit Kündigungsseite und live verkau
   check('Anmeldeseite: LegalLinks mit kuendigenUrl(app) (ohne Anmeldung erreichbar)',
     /<LegalLinks base=\{app\.privatApp \? app\.landingUrl : undefined\} kuendigen=\{kuendigenUrl\(app\)\} seiten=\{fussRecht\(app\.landingUrl\)\} \/>/.test(lies('src/auth/LoginScreen.tsx')));
   check('Abo-Seite: „Verträge hier kündigen“ in der Karte zum Kauf im Browser',
-    /\{kuendigenUrl\(app\) && \(\s*<>\s*<a href=\{kuendigenUrl\(app\)\} target="_blank" rel="noreferrer">\s*Verträge hier kündigen\s*<\/a>/.test(abo));
+    /\{kuendigen && \(\s*<>\s*<a href=\{kuendigen\} target="_blank" rel="noreferrer">\s*Verträge hier kündigen\s*<\/a>/.test(abo));
+  // Pakete aus dem Browser (23.12.2026): eigene Schlüssel der zentralen Seite, nicht die einzelne App
+  check('Pakete: Ziel dexware.app/kuendigen.html?app=ganzjahr | aussen | dexware',
+    ['ganzjahr', 'aussen', 'dexware'].every((p) => E.paketKuendigenUrl(p) === `https://dexware.app/kuendigen.html?app=${p}`), E.paketKuendigenUrl('ganzjahr'));
+  check('Abo-Seite: Prüf-Paket bzw. Ganzjahres-Paket aus dem Browser → Kündigung des Pakets, sonst der App',
+    /const kuendigen =\s*webPaket && verwalten !== 'paddle'\s*\? paketKuendigenUrl\('dexware'\)\s*: info\.appProBackend === 'paket'\s*\? paketKuendigenUrl\('ganzjahr'\)\s*: kuendigenUrl\(app\);/.test(abo));
+  {
+    const ab = abo.indexOf("verwalten === 'paket' ? (");
+    const play = abo.indexOf('Abos laufen über ', ab);
+    const aussenKarte = abo.slice(ab, play);
+    check('Abo-Seite: Karte zum Außenanlagen-Paket verlinkt dessen Kündigung', ab > 0 && play > ab && /href=\{paketKuendigenUrl\('aussen'\)\}/.test(aussenKarte));
+    const playKarte = abo.slice(play, abo.indexOf('Jahresabo-Dankeschön aus WinterDex'));
+    check('ObjektDex: Link nur für das Ganzjahres-Paket aus dem Browser, ObjektDex aus Google Play wird dort gekündigt',
+      /\{app\.id === 'objektdex' && \([\s\S]*Ganzjahres-Paket \(WinterDex \+ ObjektDex\) im Browser gekauft\?[\s\S]*href=\{paketKuendigenUrl\('ganzjahr'\)\}[\s\S]*ObjektDex allein und alles andere aus Google Play kündigst du bei Google Play\./.test(playKarte));
+  }
+  check('Kaufseiten Außenanlagen- und Prüf-Paket: Kündigung in der Fußzeile, ohne Anmeldung erreichbar',
+    lies('src/pages/AussenanlagenKaufen.tsx').includes("<LegalLinks kuendigen={paketKuendigenUrl('aussen')} />") && lies('src/pages/PruefpaketKaufen.tsx').includes("<LegalLinks kuendigen={paketKuendigenUrl('dexware')} />"));
 }
 
 console.log(`\n${bad === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${bad} Fehler`);

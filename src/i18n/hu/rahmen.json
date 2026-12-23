@@ -107,6 +107,8 @@
  "rahmen.components.AboPage.googlePlay": "Google Play",
  "rahmen.components.AboPage.playStoreProfilbildZahlungen": "Play Áruház → profilkép → Fizetések és előfizetések → Előfizetések",
  "rahmen.components.AboPage.nachEinerKuendigungBleibt3": "Felmondás után a csomag a kifizetett időszak végéig aktív marad, majd automatikusan lejár.",
+ "rahmen.components.AboPage.ganzjahresPaketHierKuendigen": "A böngészőben vásároltad meg az Egész éves csomagot (WinterDex + ObjektDex)? Akkor itt mondod fel:{{w}}",
+ "rahmen.components.AboPage.objektdexBeiPlayKuendigen": ". Az önálló ObjektDexet és minden mást, amit a Google Playen vásároltál, a Google Playen mondod fel.",
  "rahmen.components.AboPage.duHastEinenDankeschoen": " Van kódod a WinterDexből (WD-…)? ",
  "rahmen.components.AboPage.codeEinloesen": "Kód beváltása",
  "rahmen.components.AboPage.einHierImBrowser": "Az itt, a böngészőben vásárolt előfizetést később ezen az oldalon kezeled és mondod fel, az appban vásároltat pedig –{{w}}",

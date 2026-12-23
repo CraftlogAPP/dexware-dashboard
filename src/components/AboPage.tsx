@@ -23,7 +23,7 @@ import { useOrgOptional } from './OrgContext';
 import { KaufDanke, PaddleKasse, type GekauftInfo } from './PaddleKasse';
 import { betriebOhneProKlar, darfKaufen, kasseKonfig, warteAufPro, type KasseKonfig } from '../lib/paddleKasse';
 import { pruefpaketKonfig } from '../lib/pruefpaket';
-import { einzelKasseFuer, einzelKonfig, kuendigenUrl, stufenName } from '../lib/einzelKasse';
+import { einzelKasseFuer, einzelKonfig, kuendigenUrl, paketKuendigenUrl, stufenName } from '../lib/einzelKasse';
 import { dexwareRechtUrl } from '../lib/dexwareRecht';
 import { ladeEinzelServer, ladeEinzelWebKauf } from '../lib/einzelKasseStand';
 import { EinzelKasse, EinzelWebHinweis } from './EinzelKaufweg';
@@ -257,6 +257,13 @@ function AboContent({
       : webPaket
         ? (webPaket.verwaltenUrl ?? 'https://paddle.net')
         : null;
+  // „Verträge hier kündigen“ (§ 312k BGB) zum Kauf im Browser: das Paket, wenn der Tarif daraus kommt, sonst die App selbst
+  const kuendigen =
+    webPaket && verwalten !== 'paddle'
+      ? paketKuendigenUrl('dexware')
+      : info.appProBackend === 'paket'
+        ? paketKuendigenUrl('ganzjahr')
+        : kuendigenUrl(app);
   // Vorbereitete Web-Tarife ohne Kauf-Link (z. B. KfzDex, SpielDex): statt ausgegrauter Preis-Kacheln der Weg in der App
   const nurPreise = groups.length > 0 && !groups.some((g) => g.offer.link.startsWith('https://'));
   // Paket/Kombi im Browser (GanzjahrKasse) möglich? Dieselbe Bedingung steuert die Kasse unten und den Info-Text
@@ -416,10 +423,10 @@ function AboContent({
           </a>
           <p className="muted small" style={{ marginBottom: 0, marginTop: 10 }}>
             {$tj('rahmen.components.AboPage.nachEinerKuendigungBleibt', { w: ' ' })}
-            {/* Verbraucher-Apps mit Kündigungsseite (DokuDex, TourDex, CraftDex; § 312k BGB) */}
-            {kuendigenUrl(app) && (
+            {/* Apps und Pakete mit Kauf im Browser (§ 312k BGB) */}
+            {kuendigen && (
               <>
-                <a href={kuendigenUrl(app)} target="_blank" rel="noreferrer">
+                <a href={kuendigen} target="_blank" rel="noreferrer">
                   {$t('rahmen.components.AboPage.vertraegeHierKuendigen')}
                 </a>
                 {' · '}
@@ -448,6 +455,10 @@ function AboContent({
           </div>
           <p className="muted small" style={{ marginBottom: 0, marginTop: 10 }}>
             {$tj('rahmen.components.AboPage.nachEinerKuendigungBleibt2', { w: ' ' })}
+            <a href={paketKuendigenUrl('aussen')} target="_blank" rel="noreferrer">
+              {$t('rahmen.components.AboPage.vertraegeHierKuendigen')}
+            </a>
+            {' · '}
             <a href={dexwareRechtUrl('erstattung')} target="_blank" rel="noreferrer">{$t('rahmen.components.AboPage.widerrufErstattung')}</a>
             {' · '}
             <a href={dexwareRechtUrl('agb')} target="_blank" rel="noreferrer">{$t('rahmen.components.AboPage.agb')}</a>
@@ -470,6 +481,16 @@ function AboContent({
           <p className="muted small" style={{ marginBottom: 0, marginTop: 10 }}>
             {$t('rahmen.components.AboPage.nachEinerKuendigungBleibt3')}
           </p>
+          {/* Ganzjahres-Paket aus dem Browser: Der Knopf oben führt nur zu Google Play, das Paket dort zu suchen wäre vergeblich */}
+          {app.id === 'objektdex' && (
+            <p className="muted small" style={{ marginBottom: 0, marginTop: 10 }}>
+              {$tj('rahmen.components.AboPage.ganzjahresPaketHierKuendigen', { w: ' ' })}
+              <a href={paketKuendigenUrl('ganzjahr')} target="_blank" rel="noreferrer">
+                {$t('rahmen.components.AboPage.vertraegeHierKuendigen')}
+              </a>
+              {$t('rahmen.components.AboPage.objektdexBeiPlayKuendigen')}
+            </p>
+          )}
         </div>
       )}
 

@@ -107,6 +107,8 @@
  "rahmen.components.AboPage.googlePlay": "Google Play",
  "rahmen.components.AboPage.playStoreProfilbildZahlungen": "Play Store → снимка на профила → Плащания и абонаменти → Абонаменти",
  "rahmen.components.AboPage.nachEinerKuendigungBleibt3": "След прекратяване планът остава активен до края на платения период и след това изтича автоматично.",
+ "rahmen.components.AboPage.ganzjahresPaketHierKuendigen": "Купихте ли Целогодишния пакет (WinterDex + ObjektDex) в браузъра? Тогава го прекратявате тук:{{w}}",
+ "rahmen.components.AboPage.objektdexBeiPlayKuendigen": ". Отделен абонамент за ObjektDex и всичко друго от Google Play се прекратява в Google Play.",
  "rahmen.components.AboPage.duHastEinenDankeschoen": " Имате код от WinterDex (WD-…)? ",
  "rahmen.components.AboPage.codeEinloesen": "Активирайте код",
  "rahmen.components.AboPage.einHierImBrowser": "Абонамент, купен тук в браузъра, управлявате и прекратявате по-късно на тази страница, а абонамент от{{w}}",

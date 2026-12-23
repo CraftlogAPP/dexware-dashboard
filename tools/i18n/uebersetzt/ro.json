@@ -395,6 +395,14 @@
   "de": "Nach einer Kündigung bleibt der Tarif bis zum Ende des bezahlten Zeitraums aktiv und läuft dann automatisch aus.",
   "t": "După reziliere, planul rămâne activ până la sfârșitul perioadei plătite și apoi expiră automat."
  },
+ "rahmen.components.AboPage.ganzjahresPaketHierKuendigen": {
+  "de": "Hast du das Ganzjahres-Paket (WinterDex + ObjektDex) im Browser gekauft? Dann kündigst du es hier:{{w}}",
+  "t": "Ați cumpărat Pachetul pe tot anul (WinterDex + ObjektDex) în browser? Atunci îl reziliați aici:{{w}}"
+ },
+ "rahmen.components.AboPage.objektdexBeiPlayKuendigen": {
+  "de": ". ObjektDex allein und alles andere aus Google Play kündigst du bei Google Play.",
+  "t": ". Abonamentul separat ObjektDex și orice altceva din Google Play se reziliază în Google Play."
+ },
  "rahmen.components.AboPage.obFuerDeinenBetrieb": {
   "de": "Ob für deinen Betrieb schon Pro freigeschaltet ist (z. B. auf Rechnung), konnten wir gerade nicht prüfen. Bitte lade die Seite später neu, bevor du ein Abo abschließt.",
   "t": "Nu am putut verifica momentan dacă Pro este deja activat pentru firma dumneavoastră (de ex. pe bază de factură). Reîncărcați pagina mai târziu, înainte de a încheia un abonament."

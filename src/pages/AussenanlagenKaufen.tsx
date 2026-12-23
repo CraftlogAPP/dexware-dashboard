@@ -6,6 +6,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Mail } from 'lucide-react';
 import { appIcon, getApp } from '../apps/registry';
 import { LegalLinks } from '../components/LegalLinks';
+import { paketKuendigenUrl } from '../lib/einzelKasse';
 import { AUSSEN_PREISE, aussenKonfig } from '../lib/aussenPaket';
 
 const RECHNUNG_MAIL = 'mailto:support@dexware.app?subject=Au%C3%9Fenanlagen-Paket%20(SpielDex%20%2B%20BaumDex)%20auf%20Jahresrechnung';
@@ -83,7 +84,7 @@ export function AussenanlagenKaufen() {
             </a>
           </div>
         </section>
-        <LegalLinks />
+        <LegalLinks kuendigen={paketKuendigenUrl('aussen')} />
       </main>
     </>
   );

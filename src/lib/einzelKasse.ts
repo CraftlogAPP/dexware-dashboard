@@ -225,6 +225,14 @@ export function kuendigenUrl(app: { id: string; landingUrl: string }): string | 
   return KUENDIGUNG_SEITE.includes(app.id) ? `${app.landingUrl}/kuendigen.html` : dexwareRechtUrl('kuendigen', `?app=${kuerzel}`);
 }
 
+/**
+ * „Verträge hier kündigen“ für Pakete aus dem Browser (23.12.2026): Schlüssel in vertrag-kuendigen APPS —
+ * ganzjahr = WinterDex + ObjektDex, aussen = SpielDex + BaumDex, dexware = Prüf-Paket (Dexware Suite).
+ */
+export function paketKuendigenUrl(paket: 'ganzjahr' | 'aussen' | 'dexware'): string {
+  return dexwareRechtUrl('kuendigen', `?app=${paket}`);
+}
+
 /** Ziel des Links „Vertrag widerrufen“ (zentrale Seite, App vorgewählt) — nur mit Kauf im Browser, sonst undefined */
 export function widerrufenUrl(app: { id: string }): string | undefined {
   const kuerzel = browserKuerzel(app.id);
