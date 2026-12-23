@@ -77,7 +77,8 @@ export type MeasureEval = 'ok' | 'fail' | 'selbst' | 'na' | 'none';
 
 /**
  * Deutschen Messwert tolerant in eine Zahl wandeln: '0,32' → 0,32 · '> 300' → 300 · '1.234,5' → 1234,5 ·
- * '1.500' → 1,5 (ohne Komma ist der Punkt ein Dezimalpunkt) · '0.3' → 0,3 · '1.000.000' ohne Komma → null.
+ * '1.500' → 1,5 (ohne Komma ist der Punkt ein Dezimalpunkt) · '0.3' → 0,3 · '1.000.000' ohne Komma → null ·
+ * englisch '1,234.5' → 1234,5 (wie die App; vorher wurde daraus 1,2345).
  * Nicht Lesbares ('1,2,3', Text) → null.
  */
 export function parseMeasure(raw?: string | null): number | null {
@@ -86,6 +87,8 @@ export function parseMeasure(raw?: string | null): number | null {
   if (!m) return null;
   let t = m[0].replace(/[.,]+$/, '');
   if (/^[.,]/.test(t)) t = '0' + t; // ',5' / '.5'
+  // Eindeutig englische Schreibweise (Tausender-Komma, Dezimalpunkt)
+  if (/^\d{1,3}(,\d{3})+\.\d+$/.test(t)) t = t.replace(/,/g, '');
   if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
   // Ohne Komma bleibt der Punkt ein Dezimalpunkt: '1.500' = 1,5 (Messgeräte zeigen drei Nachkommastellen).
   // Als Tausender gelesen würde ein SK-II-Gerät mit 1,5 MΩ fälschlich bestehen — im Zweifel die strengere Lesart.

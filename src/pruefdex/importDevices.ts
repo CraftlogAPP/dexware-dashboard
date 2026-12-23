@@ -59,6 +59,7 @@ import {
   type DeviceRow,
 } from './api';
 import { GATE_TEXT, deviceGate } from './gate';
+import { intervallLeer, startIntervall } from './intervall';
 import { skLabel } from './labels';
 import { FREE_LIMITS } from './vorOrt/rows';
 import type { Customer, Device, ProtectionClass } from './types';
@@ -81,7 +82,7 @@ export const F = {
   retired: 'retired',
 } as const;
 
-/** Vorgabe des Formulars „Gerät anlegen“ (Richtwert DGUV Vorschrift 3) */
+/** Vorgabe des Formulars „Gerät anlegen“ (Richtwert DGUV Vorschrift 3); in einigen Ländern gilt ein anderer Wert (intervall.ts) */
 export const INTERVAL_DEFAULT = 6;
 
 // ---------------------------------------------------------------------------- Felder
@@ -271,6 +272,8 @@ export interface DevicePlanArgs {
   customers: readonly Customer[];
   /** alle Geräte des Betriebs (auch ausgesonderte — ihr Etikett ist weiter vergeben) */
   devices: readonly Device[];
+  /** Prüfintervall ohne Angabe in der Liste (Standard: INTERVAL_DEFAULT) */
+  intervall?: number;
 }
 
 export function planDevices(args: DevicePlanArgs): DevicePlan {
@@ -281,6 +284,7 @@ export function planDevices(args: DevicePlanArgs): DevicePlan {
   const inFile: { k: Ident; line: number }[] = [];
   const newCustomers = new Map<string, NewCustomer>();
   const intervalColumn = args.mapping[F.interval] !== undefined;
+  const ohneAngabe = args.intervall ?? INTERVAL_DEFAULT;
 
   const rows = dataRows(args.table, args.hasHeader).map(({ cells, line }, i): ImportPlanRow<DevicePayload> => {
     const get = (key: string) => cellOf(cells, args.mapping, key);
@@ -322,10 +326,10 @@ export function planDevices(args: DevicePlanArgs): DevicePlan {
     const sk = protectionClassOf(get(F.sk));
     if (sk.how === 'unknown') row.hints.push(`Schutzklasse „${oneLine(get(F.sk))}“ nicht erkannt — leer gelassen`);
     const intervalRaw = oneLine(get(F.interval));
-    let interval = INTERVAL_DEFAULT;
+    let interval = ohneAngabe;
     if (intervalRaw) {
       const n = monthsFromCell(intervalRaw);
-      if (n === null) row.hints.push(`Prüfintervall „${intervalRaw}“ nicht erkannt → ${INTERVAL_DEFAULT} Monate`);
+      if (n === null) row.hints.push(`Prüfintervall „${intervalRaw}“ nicht erkannt → ${ohneAngabe} Monate`);
       else interval = n;
     }
     const input: DeviceData = {
@@ -461,7 +465,7 @@ export const DEVICE_EXAMPLES: Record<string, string>[] = [
 const TEMPLATE_KEYS = [F.customer, F.customerAddress, F.location, F.name, F.qr, F.type, F.manufacturer, F.serial, F.sk, F.interval];
 
 /** Vorlage als echte .xlsx: Spalten wie die Geräteliste, Beispielzeilen, Blatt „Info“ mit Erklärung. */
-export function deviceTemplateSheets(): XlsxSheet[] {
+export function deviceTemplateSheets(org?: Org): XlsxSheet[] {
   const cols = TEMPLATE_KEYS.map((k) => DEVICE_FIELDS.find((f) => f.key === k)!);
   return [
     {
@@ -482,7 +486,7 @@ export function deviceTemplateSheets(): XlsxSheet[] {
         [{ v: 'Kunde/Standort', bold: true }, 'Name wie im Dashboard. Unbekannte Kunden werden mit angelegt — die Adresse dazu aus „Kunde-Adresse“. Ohne Kunde wählst du beim Import einen aus der Liste (oder keinen).'],
         [{ v: 'QR/Etikett', bold: true }, 'Die Nummer auf dem Prüfetikett. Sie gibt es im Betrieb nur einmal — ein Gerät mit einem schon vergebenen Etikett wird nicht noch einmal angelegt.'],
         [{ v: 'Schutzklasse', bold: true }, 'I, II oder III. Auch „SK 1“, „Schutzklasse II“ oder „schutzisoliert“ werden erkannt.'],
-        [{ v: 'Prüfintervall', bold: true }, `In Monaten, z. B. 6, 12 oder 24. Leer = ${INTERVAL_DEFAULT} Monate (Richtwert DGUV Vorschrift 3). Die Frist legt der Arbeitgeber fest.`],
+        [{ v: 'Prüfintervall', bold: true }, `In Monaten, z. B. 6, 12 oder 24. Leer = ${intervallLeer(org)}. Die Frist legt der Arbeitgeber fest.`],
         [{ v: 'Bisherige Prüfungen', bold: true }, 'Bisherige Prüfungen und Fristen werden nicht übernommen — Prüfungen sind Nachweise mit Messwerten, GPS-Stempel und Prüfcode und entstehen nur in der App. Die Geräte stehen bis zur ersten Prüfung in PrüfDex auf „ungeprüft“. Deine Excel-Liste bleibt dafür deine Quelle.'],
         [{ v: 'Wieder einlesen', bold: true }, 'Auch die Geräteliste aus PrüfDex (Excel) lässt sich einlesen. Was es schon gibt (gleiches Etikett, gleiche Seriennummer oder gleiche Bezeichnung beim selben Kunden), wird erkannt und nicht doppelt angelegt.'],
       ],
@@ -522,6 +526,12 @@ export async function loadDeviceImport(sb: SupabaseClient, api: DeviceImportApi 
   return { customers, devices, count: gate.count, pro, allowance: deviceAllowance(pro, gate.count) };
 }
 
+/** Felder der Zuordnung mit dem Startintervall dieses Betriebs */
+export function deviceFields(org?: Org): ImportField[] {
+  const n = startIntervall(org);
+  return n === INTERVAL_DEFAULT ? DEVICE_FIELDS : DEVICE_FIELDS.map((f) => (f.key === F.interval ? { ...f, hint: `leer = ${n} Monate (wie im Formular)` } : f));
+}
+
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString('de-DE')} ${n === 1 ? one : many}`;
 const STRIP = /^[^:]+ konnten nicht angelegt werden: /;
 
@@ -530,7 +540,7 @@ export function deviceImportAdapter(sb: SupabaseClient, org: Org, data: DeviceIm
   const sorted = [...data.customers].sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }));
   return {
     noun: { one: 'Gerät', many: 'Geräte' },
-    fields: DEVICE_FIELDS,
+    fields: deviceFields(org),
     required: [F.name],
     fallbackMapping: { [F.name]: 0 },
     columns: ['Kunde/Standort', 'QR/Etikett'],
@@ -550,7 +560,7 @@ export function deviceImportAdapter(sb: SupabaseClient, org: Org, data: DeviceIm
         value: !hasCol && options.length === 1 ? options[0].value : '',
       };
     },
-    plan: ({ table, hasHeader, mapping, choice }) => planDevices({ table, hasHeader, mapping, target: choice, customers: data.customers, devices: data.devices }),
+    plan: ({ table, hasHeader, mapping, choice }) => planDevices({ table, hasHeader, mapping, target: choice, customers: data.customers, devices: data.devices, intervall: startIntervall(org) }),
     allowance: data.allowance,
     limitText: (allowance) =>
       `${
@@ -558,7 +568,7 @@ export function deviceImportAdapter(sb: SupabaseClient, org: Org, data: DeviceIm
           ? `Dein Betrieb hat die Gratis-Grenze schon erreicht (${plural(data.count, 'Gerät', 'Geräte')}) — angelegt wird jetzt nichts.`
           : `Angelegt ${allowance === 1 ? 'wird' : 'werden'} jetzt nur ${allowance === 1 ? 'das erste' : `die ersten ${allowance}`} der Auswahl.`
       } ${GATE_TEXT.devices}`,
-    template: () => downloadXlsx('PruefDex_Geraete_Vorlage', deviceTemplateSheets(), { title: 'PrüfDex Vorlage Geräte', creator: 'Dexware PrüfDex' }),
+    template: () => downloadXlsx('PruefDex_Geraete_Vorlage', deviceTemplateSheets(org), { title: 'PrüfDex Vorlage Geräte', creator: 'Dexware PrüfDex' }),
     async write(plan, selected, _choice, progress) {
       progress({ label: 'Geräte werden geprüft …', done: 0, total: 0 });
       const fresh = await loadDeviceImport(sb, api);

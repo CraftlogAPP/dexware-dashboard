@@ -16,6 +16,7 @@ import { geraeteId, idVergebenText, inspectorWithQualification, splitInspector }
 import { anyMeasurementFail, anyMeasurementSelbst, anyVisualFail, nextDueDate, protectionClassOf, todayISO } from './vorOrt/dguv';
 import { nurGeaendert } from '../lib/nurGeaendert';
 import { GATE_TEXT, deviceGate, inspectionGate } from './gate';
+import { intervallHinweis, startIntervall } from './intervall';
 import { istGratisGrenze } from '../lib/proStand';
 
 /** Lehnt der Server wegen der Gratis-Grenze ab (NACHTRAG-PAYWALL-2026-11-25, z. B. zweiter Tab): derselbe Hinweis. */
@@ -45,6 +46,7 @@ import {
 export function DeviceDialog({
   client,
   orgId,
+  org,
   customers,
   device,
   onClose,
@@ -52,6 +54,8 @@ export function DeviceDialog({
 }: {
   client: SupabaseClient;
   orgId: string;
+  /** Zeile des Betriebs — sein Land bestimmt das vorgeschlagene Prüfintervall (intervall.ts) */
+  org: object;
   customers: Customer[];
   device: Device | 'new';
   onClose: () => void;
@@ -77,7 +81,7 @@ export function DeviceDialog({
         protection_class:
           (orNull(v.protection_class) as ProtectionClass | null) ?? null,
         location_note: orNull(v.location_note),
-        interval_months: num(v.interval_months) ?? 6,
+        interval_months: num(v.interval_months) ?? startIntervall(org),
         next_due_date: orNull(v.next_due_date),
       };
     // Bearbeiten schickt nur Geändertes: die Frist schreibt sonst ein offenes Formular über die Frist einer
@@ -122,7 +126,7 @@ export function DeviceDialog({
           label: 'Prüfintervall (Monate)',
           kind: 'number',
           required: true,
-          hint: 'Richtwert DGUV Vorschrift 3: 6 Monate, Baustelle 3. 12 bzw. 24 Monate (Büro) nur als Höchstwert bei Fehlerquote unter 2 % — die Frist legt der Arbeitgeber fest.',
+          hint: intervallHinweis(org),
         },
         {
           key: 'next_due_date',
@@ -133,7 +137,7 @@ export function DeviceDialog({
       ]}
       initial={
         device === 'new'
-          ? { interval_months: '6' }
+          ? { interval_months: String(startIntervall(org)) }
           : {
               name: device.name,
               device_type: device.device_type ?? '',

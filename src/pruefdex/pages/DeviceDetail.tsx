@@ -135,6 +135,7 @@ export function DeviceDetail() {
               <DeviceDialog
                 client={client}
                 orgId={org.org.id}
+                org={org.org}
                 customers={customers}
                 device={device}
                 onClose={() => setEditingDevice(false)}

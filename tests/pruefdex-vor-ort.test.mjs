@@ -97,6 +97,12 @@ async function gegenApp() {
   check(`parseMeasure: ${TEXTE.length} Eingaben wie in der App gelesen`, abw.length === 0, abw);
   check('… Stichprobe: „1.234,5“ = 1234,5 · „1.500“ = 1,5 · „> 300“ = 300 · „1.000.000“ unlesbar',
     WEB.parseMeasure('1.234,5') === 1234.5 && WEB.parseMeasure('1.500') === 1.5 && WEB.parseMeasure('> 300') === 300 && WEB.parseMeasure('1.000.000') === null);
+  // Englische Schreibweise: Komma als Tausenderzeichen und Punkt als Dezimalzeichen. Die mehrsprachige App liest sie, die Fassung
+  // davor noch nicht — verglichen wird, sobald die App sie kennt.
+  const ENGLISCH = [['1,234.5', 1234.5], ['12,345.67', 12345.67], ['> 1,234.5', 1234.5], ['1,234,567.8', 1234567.8], ['1,234', 1.234], ['1234.5', 1234.5], ['1234,5', 1234.5]];
+  check('englische Schreibweise: „1,234.5“ = 1234,5, „1,234“ bleibt 1,234', ENGLISCH.every(([t, soll]) => WEB.parseMeasure(t) === soll), ENGLISCH.map(([t]) => [t, WEB.parseMeasure(t)]));
+  if (APP.parseMeasure('1,234.5') === 1234.5)
+    check('englische Schreibweise wie in der App', ENGLISCH.every(([t]) => WEB.parseMeasure(t) === APP.parseMeasure(t)), ENGLISCH.map(([t]) => [t, APP.parseMeasure(t)]));
 
   // --- Grenzwert Schutzleiterwiderstand je Leitungslänge
   const LAENGEN = [undefined, '', '0', '3', '5', '5,01', '6', '12,5', '12,51', '20', '20,01', '27,5', '35', '42,5', '50', '57,5', '57,6', '100', '1000', 'abc'];

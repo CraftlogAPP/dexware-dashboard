@@ -214,6 +214,7 @@ export function Devices() {
         <DeviceDialog
           client={client}
           orgId={org.org.id}
+          org={org.org}
           customers={custState.data ?? []}
           device={editing}
           onClose={() => setEditing(null)}
