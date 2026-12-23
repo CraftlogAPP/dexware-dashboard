@@ -1,6 +1,6 @@
 // TourDex-Übersicht: Kilometer wie die App zählen (AppContext.tsx monthlyStats): „geschäftlich“ = nur
-// Geschäftlich. Der Arbeitsweg steht daneben: Er zählt seit 23.12.2026 auch in der App nicht mehr zum absetzbaren Betrag,
-// weil dafür eigene Regeln gelten. Stornierte Fahrten zählen nirgends mit, auch nicht bei „unbestätigt“. Dazu der laufende Monat (Monat wie die App: lokale Zeit des Fahrtbeginns). Getestet in
+// Geschäftlich. Der Arbeitsweg steht daneben, wie im PDF der App (seit 23.12.2026). Ob er zum absetzbaren Betrag zählt, entscheidet
+// die App je Land (AT und NL mit Schalter, sonst nicht); das Dashboard zeigt nur Kilometer, keinen Betrag. Stornierte Fahrten zählen nirgends mit, auch nicht bei „unbestätigt“. Dazu der laufende Monat (Monat wie die App: lokale Zeit des Fahrtbeginns). Getestet in
 // tests/tourdex-kennzahlen.test.mjs.
 import type { TripSummary } from './types';
 
