@@ -2523,8 +2523,8 @@
   "t": "Изборът определя правните основания в PDF: задвижваните врати трябва в цяла Германия, Австрия и Швейцария да се проверяват поне веднъж годишно от компетентно лице (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: практика по VUV/EKAS)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: PSA gegen Absturz ist im gesamten DACH-Raum mindestens alle 12 Monate durch eine sachkundige Person zu prüfen (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-Praxis — jeweils plus Herstellerangaben, EN 365).",
-  "t": "Изборът определя правните основания в PDF: ЛПС срещу падане от височина трябва в цяла Германия, Австрия и Швейцария да се проверяват поне на всеки 12 месеца от компетентно лице (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: практика по VUV/EKAS – във всеки случай плюс указанията на производителя, EN 365)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. PSA gegen Absturz wird nach Bedarf, mindestens einmal jährlich geprüft: DE durch eine sachkundige Person (DGUV Regel 112-198), AT durch eine fachkundige Person (§ 14 PSA-V), CH nach VUV, Suva und Herstellerangaben (üblich jährlich).",
+  "t": "Изборът определя правните основания в PDF. ЛПС срещу падане от височина се проверяват при нужда, поне веднъж годишно: DE от компетентно лице (DGUV Regel 112-198), AT от специалист (§ 14 PSA-V), CH според VUV, Suva и указанията на производителя (обичайно веднъж годишно)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertFristen": {
   "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: mindestens alle 12 Monate durch eine befähigte Person (DGUV Regel 109-017, BetrSichV), Rundstahlketten zusätzlich alle 3 Jahre Rissprüfung. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Bewerten darf nur die befähigte Person — HebeDex dokumentiert.",
