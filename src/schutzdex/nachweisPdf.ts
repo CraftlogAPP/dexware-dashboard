@@ -12,7 +12,7 @@ const LAND_LABEL: Record<string, string> = { DE: 'Deutschland', AT: 'Österreich
 
 const LEGAL_UNTERWEISUNG: Record<string, string> = {
   DE: 'Rechtsgrundlage: § 12 ArbSchG i. V. m. § 4 DGUV Vorschrift 1 — Unterweisung vor Aufnahme der Tätigkeit, bei Veränderungen im Aufgabenbereich und wiederkehrend (mindestens jährlich); der Nachweis dokumentiert Inhalt, Teilnehmer und Zeitpunkt.',
-  AT: 'Rechtsgrundlage: § 14 ASchG — Unterweisung der Arbeitnehmer über Sicherheit und Gesundheitsschutz, nachweislich und in verständlicher Form; wiederkehrend sowie bei geänderten Arbeitsbedingungen.',
+  AT: 'Rechtsgrundlage: § 14 ASchG — Unterweisung der Arbeitnehmer über Sicherheit und Gesundheitsschutz, nachweislich und in verständlicher Form; bei geänderten Arbeitsbedingungen und erforderlichenfalls in regelmäßigen Abständen.',
   CH: 'Rechtsgrundlage: Art. 6 VUV — Information und Anleitung der Arbeitnehmer über die Gefahren bei ihrer Tätigkeit; Wirksamkeit und Wiederholung nach EKAS-Praxis dokumentieren.',
 };
 

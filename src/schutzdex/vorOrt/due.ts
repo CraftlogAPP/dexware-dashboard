@@ -143,7 +143,7 @@ export function memberStatusLabel(s: MemberStatus): string {
       return 'Noch keine Unterweisung angelegt';
     case 'ok':
       return s.total === 1
-        ? `Unterwiesen — gültig bis ${fmtDate(s.nextDue!)}`
+        ? `Unterwiesen — nächste Unterweisung fällig am ${fmtDate(s.nextDue!)}`
         : `Alle ${s.total} Unterweisungen aktuell — nächste fällig am ${fmtDate(s.nextDue!)}`;
     case 'soon':
       return `Nächste Unterweisung fällig am ${fmtDate(s.nextDue!)}`;
@@ -198,6 +198,6 @@ export function dueLabel(info: DueInfo): string {
   if (info.state === 'soon') {
     return `Fällig in ${info.daysLeft} ${info.daysLeft === 1 ? 'Tag' : 'Tagen'} — am ${fmtDate(info.dueAt!)}`;
   }
-  return `Gültig bis ${fmtDate(info.dueAt!)} — dann erneut unterweisen`;
+  return `Nächste Unterweisung fällig am ${fmtDate(info.dueAt!)}`;
 }
 

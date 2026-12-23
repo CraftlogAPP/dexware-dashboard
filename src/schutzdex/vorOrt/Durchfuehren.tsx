@@ -474,7 +474,7 @@ function Lauf({ briefing, members, back }: { briefing: SdBriefing; members: Memb
         Die Unterweisung „{briefing.titel}“ wurde für {last.member.name} dokumentiert.
       </p>
       {last.hadCheck && !last.passed && <p className="pv-bad">Nicht bestanden — bitte wiederholen. Die Jahresfrist wird dadurch nicht erneuert.</p>}
-      {last.validUntil && <p className="kf-ok">Gültig bis {fmtDate(last.validUntil)} — dann erneut unterweisen.</p>}
+      {last.validUntil && <p className="kf-ok">Nächste Unterweisung fällig am {fmtDate(last.validUntil)} — bei neuen Aufgaben oder Geräten schon früher.</p>}
       <Hinweis outcome={last.outcome} />
 
       {more ? (
