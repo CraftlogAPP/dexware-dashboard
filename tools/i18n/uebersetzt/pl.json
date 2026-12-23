@@ -2583,8 +2583,8 @@
   "t": "TRBS 2121-1 precyzuje obowiązki przeglądów z BetrSichV – uzupełniona przez DGUV Information 201-011 (stosowanie rusztowań roboczych, ochronnych i montażowych)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: kraftbetätigte Tore sind im gesamten DACH-Raum mindestens jährlich durch einen Sachkundigen zu prüfen (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-Praxis).",
-  "t": "Wybór określa podstawy prawne w PDF: bramy z napędem w całym regionie DACH muszą być sprawdzane przez osobę kompetentną co najmniej raz w roku (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: praktyka VUV/EKAS)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. Kraftbetätigte Tore werden wiederkehrend geprüft: DE in der Regel mindestens einmal jährlich durch einen Sachkundigen (ASR A1.7 / DGUV I 208-022), AT mindestens einmal im Kalenderjahr, spätestens nach 15 Monaten, durch eine fachkundige Person (§ 8 AM-VO), CH nach VUV und Herstellerangaben.",
+  "t": "Wybór określa podstawy prawne w PDF. Bramy z napędem są sprawdzane okresowo: DE z reguły co najmniej raz w roku przez osobę kompetentną (ASR A1.7 / DGUV I 208-022), AT co najmniej raz w roku kalendarzowym, najpóźniej po 15 miesiącach, przez osobę wykwalifikowaną (§ 8 AM-VO), CH według VUV i zaleceń producenta."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": {
   "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. PSA gegen Absturz wird nach Bedarf, mindestens einmal jährlich geprüft: DE durch eine sachkundige Person (DGUV Regel 112-198), AT durch eine fachkundige Person (§ 14 PSA-V), CH nach VUV, Suva und Herstellerangaben (üblich jährlich).",

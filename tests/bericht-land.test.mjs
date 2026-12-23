@@ -38,7 +38,7 @@ const DE_FEST = {
   spieldex: ['(Checkliste angelehnt an DIN EN 1176-7)'],
   regaldex: ['(Checkliste angelehnt an DIN EN 15635)'],
   leiterdex: ['(Checkliste angelehnt an DGUV-I 208-016)'],
-  toredex: ['(Checkliste ASR A1.7 / DGUV I 208-022)', '<td>Sachkundigen-Prüfung (ASR A1.7)</td>', '— Sachkundigen-Prüfung (ASR A1.7)</h3>'],
+  toredex: ['(Checkliste angelehnt an ASR A1.7 / DGUV I 208-022)', '<td>Sachkundigen-Prüfung (ASR A1.7)</td>', '— Sachkundigen-Prüfung (ASR A1.7)</h3>'],
   hebedex: ['(Ablegekriterien DGUV I 209-013)'],
   feuerdex: ['(Checkliste angelehnt an ASR A2.2 / DIN 14406-4)', '<td>Sachkundigen-Prüfung (DIN 14406-4)</td>', '— Sachkundigen-Prüfung (DIN 14406-4)</h3>', 'Druckprüffristen (BetrSichV)'],
   geruestdex: ['(Checkliste angelehnt an TRBS 2121-1)'],

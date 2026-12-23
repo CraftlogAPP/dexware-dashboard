@@ -24,7 +24,7 @@ export const INSPECTION_SHORT: Record<InspectionType, string> = {
 /** Erklärung je Prüfart — wortgleich zur App (mobile/src/types.ts), erscheint beim Erfassen „Vor Ort“. */
 export const INSPECTION_HINTS: Record<InspectionType, string> = {
   visual: 'Sicht- und Funktionskontrolle durch den Betreiber bzw. eine beauftragte Person: Torlauf, Schließkanten, Lichtschranke, Notentriegelung, äußerer Zustand — dokumentiert empfohlen z. B. monatlich.',
-  expert: 'Prüfung durch einen Sachkundigen (zur Prüfung befähigte Person) nach ASR A1.7 / DGUV Information 208-022 — kraftbetätigte Tore mindestens jährlich, außerdem vor der ersten Inbetriebnahme und nach wesentlichen Änderungen. ToreDex dokumentiert Termin und Ergebnis.',
+  expert: 'Prüfung durch einen Sachkundigen (zur Prüfung befähigte Person) nach ASR A1.7 / DGUV Information 208-022 — kraftbetätigte Tore vor der ersten Inbetriebnahme, nach wesentlichen Änderungen und wiederkehrend. Die Frist legt der Arbeitgeber in der Gefährdungsbeurteilung fest; ASR A1.7 Nr. 10.2 nennt mindestens einmal jährlich (AT: § 8 AM-VO mindestens einmal im Kalenderjahr, durch eine fachkundige Person). ToreDex dokumentiert Termin und Ergebnis.',
 };
 
 /** Empfohlenes Intervall in Tagen je Prüfart (Fälligkeits-Anzeige). */
@@ -36,7 +36,7 @@ export const INSPECTION_INTERVAL_DAYS: Record<InspectionType, number> = {
 /**
  * Sachkundigen-Intervall je Land (wie in der Mobile-App): im gesamten
  * DACH-Raum ist die jährliche Prüfung kraftbetätigter Tore der Maßstab
- * (DE: ASR A1.7 / DGUV I 208-022, AT: AStV/AM-VO, CH: VUV/EKAS-Praxis).
+ * (DE: ASR A1.7 / DGUV I 208-022, AT: § 8 AM-VO, CH: VUV + Herstellerangaben).
  */
 export function expertIntervalDays(_land: string | null | undefined): number {
   return 365;
@@ -214,7 +214,7 @@ export interface DefectWithPhotos extends Defect {
 
 // Rechtsgrundlage je Land — erscheint im Berichtskopf (wie mobile pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
-  DE: 'Grundlage: BetrSichV (Prüfpflicht für Arbeitsmittel) i. V. m. ASR A1.7 „Türen und Tore“ und DGUV Information 208-022 — kraftbetätigte Tore vor der ersten Inbetriebnahme, nach wesentlichen Änderungen und wiederkehrend durch einen Sachkundigen prüfen; die wiederkehrende Prüfung sollte mindestens einmal jährlich erfolgen (ASR A1.7 Punkt 10.2; Sicherheitsanforderungen: EN 12453 / EN 13241).',
-  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Arbeitsstättenverordnung (AStV) i. V. m. § 8 Arbeitsmittelverordnung (AM-VO) — kraftbetriebene Türen und Tore mindestens einmal im Kalenderjahr, spätestens nach 15\u00a0Monaten, wiederkehrend prüfen; Herstellerangaben und Stand der Technik beachten (EN 12453).',
+  DE: 'Grundlage: BetrSichV (Prüfpflicht für Arbeitsmittel) i. V. m. ASR A1.7 „Türen und Tore“ und DGUV Information 208-022 — kraftbetätigte Tore vor der ersten Inbetriebnahme, nach wesentlichen Änderungen und wiederkehrend durch einen Sachkundigen prüfen. Die Frist legt der Arbeitgeber in der Gefährdungsbeurteilung fest; ASR A1.7 Nr. 10.2 nennt mindestens einmal jährlich (Sicherheitsanforderungen: EN 12453 / EN 13241).',
+  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Arbeitsstättenverordnung (AStV) i. V. m. § 8 Arbeitsmittelverordnung (AM-VO) — kraftbetriebene Türen und Tore mindestens einmal im Kalenderjahr, spätestens nach 15\u00a0Monaten, durch eine fachkundige Person wiederkehrend prüfen; prüfen fachkundige Betriebsangehörige, ist mindestens jedes vierte Jahr eine Prüfperson nach § 7 Abs. 3 oder 4 AM-VO heranzuziehen (§ 8 Abs. 4 AM-VO). Herstellerangaben und Stand der Technik beachten (EN 12453).',
   CH: 'Grundlage: Verordnung über die Unfallverhütung (VUV) — Instandhaltungs- und Prüfpflichten für Arbeitsmittel — i. V. m. EKAS-Richtlinien und Hersteller-Vorgaben (periodische Prüfung kraftbetätigter Tore, üblich jährlich; EN 12453).',
 };
