@@ -17,6 +17,7 @@ import {
   type DamageSeverity,
   type InspectionType,
 } from './types.ts';
+import { RECHT } from './recht.ts';
 
 /** Gratis-Grenze wie in der App (mobile/src/lib/entitlement.ts → FREE_LIMITS.warehouses): 1 aktives Lager. */
 export const FREE_WAREHOUSES = 1;
@@ -76,9 +77,10 @@ export const REGALDEX_VOR_ORT: PruefConfig = {
     short: INSPECTION_SHORT[id],
     hint: INSPECTION_HINTS[id],
   })),
-  // Die Fälligkeit des Lagers hängt an der Experteninspektion (DIN EN 15635: mindestens alle 12 Monate).
+  // Die Fälligkeit des Lagers hängt an der Experteninspektion (DIN EN 15635: mindestens alle 12 Monate; Bulgarien 6: recht.ts).
   dueKind: 'expert',
   dueIntervalDays: () => INSPECTION_INTERVAL_DAYS.expert,
+  landRecht: { tabelle: RECHT },
   severities: (Object.keys(SEVERITY_LABELS) as DamageSeverity[]).map((id) => ({
     id,
     label: SEVERITY_LABELS[id],
