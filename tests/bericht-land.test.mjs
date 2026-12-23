@@ -2,7 +2,8 @@
 // Vorher standen deutsche Quellen (DGUV, ASR, TRBS, DIN …) auch in Berichten für Österreich und die Schweiz.
 //   [1] AT/CH: eigener Rechtssatz, nichts aus einem anderen Land
 //   [2] DE: Wortlaut in Tabelle und Prüfart unverändert, Rechtssatz wie in den Apps (dort am 19.11.2026 berichtigt)
-//   [3] Land ohne Rechtssatz: neutraler Satz, kein „undefined“, keine Vorschrift aus DE/AT/CH
+//   [3] Andere Länder: Rechtssatz aus src/<app>/recht.ts in der Sprache des Landes, Hinweis fett darunter; Land ohne Rechtssatz:
+//       neutraler Satz, kein „undefined“, keine Vorschrift aus DE/AT/CH
 //   Nur erfundene Daten, kein Netz.   Aufruf:  node tests/bericht-land.test.mjs
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -72,10 +73,33 @@ for (const app of Object.keys(DE_FEST)) {
   check('DE: Wortlaut unverändert', DE_FEST[app].every((x) => de.includes(x)), DE_FEST[app].find((x) => !de.includes(x)));
   check('DE: eigener Rechtssatz, nichts aus AT/CH', satz(de).startsWith('Grundlage: ') && !stelle(de, EIGEN.AT) && !stelle(de, EIGEN.CH), stelle(de, EIGEN.AT) ?? stelle(de, EIGEN.CH));
   check('DE: keine zurückgezogene DGUV Regel 108-007', !de.includes('108-007'));
-  const fr = await bericht(app, 'FR');
-  check('anderes Land: neutraler Satz, kein „undefined“', satz(fr) === NEUTRAL && !fr.includes('undefined'), satz(fr));
-  const fund = Object.values(EIGEN).map((m) => stelle(fr, m)).find(Boolean);
-  check('anderes Land: keine Vorschrift aus DE/AT/CH', !fund, fund);
+  for (const land of ['LU', 'XX', undefined]) {
+    const html = await bericht(app, land);
+    check(`${land ?? 'ohne Land'}: neutraler Satz, kein „undefined“`, satz(html) === NEUTRAL && !html.includes('undefined'), satz(html));
+  }
+  const { RECHT } = await web(`src/${app}/recht.ts`);
+  const e = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  for (const land of Object.keys(RECHT).filter((l) => RECHT[l].satz)) {
+    const html = await bericht(app, land);
+    const { satz: s, hinweis: h } = RECHT[land];
+    const soll = [...Object.entries(s).map(([l, t]) => `<span lang="${l}">${e(t)}</span>`), ...Object.entries(h ?? {}).map(([l, t]) => `<span lang="${l}"><b>${e(t)}</b></span>`)].join('<br />');
+    check(`${land}: Rechtssatz des Landes${h ? ' mit Hinweis' : ''}, Wort für Wort`, satz(html) === soll && !html.includes('undefined'), satz(html));
+    const rest = html.replace(satz(html), '');
+    const fund = Object.values(EIGEN).map((m) => stelle(rest, m)).find(Boolean) ?? stelle(satz(html), /DGUV|BetrSichV|ASchG|EKAS/);
+    check(`${land}: keine Vorschrift aus DE/AT/CH`, !fund, fund);
+  }
+}
+console.log('pruefdex');
+{
+  const { buildReportHtml } = await web('src/pruefdex/report.ts');
+  const { LEGAL_BASIS } = await web('src/pruefdex/types.ts');
+  const { RECHT } = await web('src/pruefdex/recht.ts');
+  const liste = (land) => buildReportHtml({ id: 'o', name: 'Muster GmbH', address: null, ...(land === undefined ? {} : { land }) }, null, []);
+  const alt = liste(undefined);
+  check('ohne Land, DE, AT, CH: Liste unverändert', [null, 'DE', 'AT', 'CH'].every((l) => liste(l) === alt) && satz(alt) === LEGAL_BASIS && alt.includes('<h1>DGUV-V3-Prüfliste</h1>'));
+  check('anderes Land: ohne DGUV, Rechtssatz des Landes', !/DGUV|BetrSichV/.test(liste('FR')) && satz(liste('FR')).includes('lang="fr"') && liste('FR').includes('<h1>Prüfliste</h1>'), satz(liste('FR')));
+  check('Belgien: beide Fassungen', Object.keys(RECHT.BE.satz).every((l) => satz(liste('BE')).includes(`lang="${l}"`)) && Object.keys(RECHT.BE.satz).length === 2);
+  check('Land ohne Rechtssatz: neutral', satz(liste('LU')) === NEUTRAL && satz(liste('XX')) === NEUTRAL);
 }
 console.log(`\n${ok} ok, ${bad} Fehler`);
 process.exitCode = bad ? 1 : 0;

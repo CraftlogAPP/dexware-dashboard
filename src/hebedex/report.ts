@@ -18,6 +18,7 @@ import {
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { nurDE, rechtssatz } from '../pruefen/berichtLand';
+import { RECHT } from './recht';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 import { RECHTSSATZ_VOLL, angabenLand, angabenLesen, angabenLuecke, angabenZeilen, hatMangel, stammdatenLuecke, type AngabenLand } from './berichtAngaben';
 
@@ -240,7 +241,7 @@ export function buildReportHtml(
       : ''
   }</div>
   ${inventory}
-  <div class="legal">${esc(angaben.voll ? RECHTSSATZ_VOLL[angaben.voll] : rechtssatz(LEGAL_BASIS, org.land))}</div>
+  <div class="legal">${angaben.voll ? esc(RECHTSSATZ_VOLL[angaben.voll]) : rechtssatz(LEGAL_BASIS, RECHT, org.land, esc)}</div>
 
   <table>
     <thead>

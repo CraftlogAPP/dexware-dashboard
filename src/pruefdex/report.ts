@@ -5,7 +5,10 @@
 
 import { fmtDate, fmtDateTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
+import { istDach, landVon } from '../pruefen/abstand';
+import { rechtssatz } from '../pruefen/berichtLand';
 import { dueStatus, skLabel, type DueStatus } from './labels';
+import { RECHT } from './recht';
 import {
   LEGAL_BASIS,
   RESULT_LABELS,
@@ -41,6 +44,10 @@ export function buildReportHtml(
   rows: DeviceRow[],
 ): string {
   const overdue = rows.filter((r) => dueStatus(r.device.next_due_date) === 'overdue');
+  // Ohne Land (Spalte fehlt oder ist leer) und in DE, AT, CH wie bisher; sonst Titel ohne DGUV und der Rechtssatz des Landes
+  const land = landVon(org as unknown as Record<string, unknown>);
+  const fremd = land && !istDach(land) ? land : null;
+  const titel = fremd ? 'Prüfliste' : 'DGUV-V3-Prüfliste';
 
   const tableRows = rows
     .map(({ device: d, lastInspectedAt, lastResult }) => {
@@ -63,7 +70,7 @@ export function buildReportHtml(
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>DGUV-V3-Prüfliste — ${esc(customer?.name ?? 'Alle Geräte')}</title>
+<title>${titel} — ${esc(customer?.name ?? 'Alle Geräte')}</title>
 <style>thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}
   body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #16202b; margin: 32px; font-size: 12px; }
   h1 { font-size: 20px; margin: 0 0 2px; color: #1d4ed8; }
@@ -80,7 +87,7 @@ export function buildReportHtml(
 </style>
 </head>
 <body>
-  <h1>DGUV-V3-Prüfliste</h1>
+  <h1>${titel}</h1>
   <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
   ${
     customer
@@ -92,7 +99,7 @@ export function buildReportHtml(
   <div class="meta">Geräte: ${rows.length}${
     overdue.length > 0 ? ` · davon ${overdue.length} ÜBERFÄLLIG` : ' · keine überfällig'
   }</div>
-  <div class="legal">${esc(LEGAL_BASIS)}</div>
+  <div class="legal">${fremd ? rechtssatz({}, RECHT, fremd, esc) : esc(LEGAL_BASIS)}</div>
 
   <table>
     <thead>
