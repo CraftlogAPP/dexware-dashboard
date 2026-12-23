@@ -16,6 +16,7 @@ const APP = await import(pathToFileURL(path.join(REPO, 'mobile/src/types.ts')).h
 const WEB = await import(pathToFileURL(path.join(here, '../src/hebedex/rechner.ts')).href);
 const TYPES = await import(pathToFileURL(path.join(here, '../src/hebedex/types.ts')).href);
 const VORORT = await import(pathToFileURL(path.join(here, '../src/hebedex/vorOrt.ts')).href);
+const ROWS = await import(pathToFileURL(path.join(here, '../src/pruefen/rows.ts')).href);
 
 let ok = 0;
 let fail = 0;
@@ -158,9 +159,19 @@ const felder = (row) => spec(row).rows.flat().map((f) => f.key);
 check('Felder (= Schlüssel im JSON) wie in der App: nominal/d1/d2/pitchNew/pitchMeasured, b3/b6/b30 (+ropeKind), openingNew/openingMeasured',
   gleich(felder({ kind: 'chain' }), ['nominal', 'd1', 'd2', 'pitchNew', 'pitchMeasured']) && gleich(felder({ kind: 'wire_rope' }), ['b3', 'b6', 'b30']) && spec({ kind: 'wire_rope' }).choice.key === 'ropeKind' &&
     gleich(felder({ kind: 'hook' }), ['openingNew', 'openingMeasured']) && [...felder({ kind: 'chain' }), ...felder({ kind: 'wire_rope' }), 'ropeKind', ...felder({ kind: 'hook' })].every((k) => new RegExp(`measure\\.${k}\\b|'${k}'`).test(schirm)));
-check('„Gemessen“-Felder wie in der App (nur dann werden Messwerte gespeichert)',
-  gleich(spec({ kind: 'chain' }).measuredKeys, ['d1', 'pitchMeasured', 'b3', 'b6', 'b30', 'openingMeasured']) &&
-    schirm.includes('const hasMeasured = !!(filled.d1 || filled.pitchMeasured || filled.b3 || filled.b6 || filled.b30 || filled.openingMeasured);'));
+// Seit HebeDex 1.0.26 steht die Regel in types.ts der App (MEASURED_KEYS, hatMesswerte), davor als Zeile „hasMeasured“ im
+// Prüfschirm. Aus beiden Ständen kommt hier dieselbe Frage „wurde gemessen?“, verglichen wird das Verhalten je Feld.
+const alteZeile = /const hasMeasured = !!\(([^)]*)\);/.exec(schirm)?.[1];
+const appFelder = APP.MEASURED_KEYS ? [...APP.MEASURED_KEYS] : [...(alteZeile ?? '').matchAll(/filled\.(\w+)/g)].map((m) => m[1]);
+const appGemessen = APP.hatMesswerte ?? ((m) => appFelder.some((k) => String(m[k] ?? '').trim() !== ''));
+const appSpeichert = APP.hatMesswerte ? 'measurements: hatMesswerte(filled) ? filled : undefined' : 'measurements: hasMeasured ? filled : undefined';
+check('„Gemessen“-Felder gleich mit der App, die App speichert Messwerte nur dann', appFelder.length === 6 && gleich(spec({ kind: 'chain' }).measuredKeys, appFelder) && schirm.includes(appSpeichert), { appFelder, web: spec({ kind: 'chain' }).measuredKeys });
+{
+  const alle = [...new Set(['chain', 'wire_rope', 'hook'].flatMap((kind) => [...felder({ kind }), spec({ kind }).choice?.key]).filter(Boolean))];
+  const faelle = [{}, ...alle.map((k) => ({ [k]: '5' })), ...alle.map((k) => ({ [k]: ' ' })), Object.fromEntries(alle.filter((k) => !appFelder.includes(k)).map((k) => [k, '5']))];
+  const anders = faelle.filter((m) => appGemessen(m) !== !!Object.keys(ROWS.measurementsForRow(m, spec({ kind: 'chain' }).measuredKeys)).length);
+  check(`… dasselbe Ergebnis für jedes Feld einzeln, leer und nur mit Bezugswerten (${faelle.length} Fälle)`, alle.length === 11 && anders.length === 0, { alle, anders });
+}
 const s = spec({ kind: 'chain', nominal_mm: '10' });
 let o = s.evaluate({ nominal: '10', d1: '9', d2: '9' });
 check('Rechner-Karte Kette: rot, Text, Balken an der Grenze („10 % von 10 %“)', o.red && o.complete && o.text === 'Glieddicke −10 %' && o.ratio === 1 && o.ratioLabel === '10 % von 10 %', o);
