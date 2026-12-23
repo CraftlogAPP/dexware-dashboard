@@ -26,7 +26,7 @@ export const INSPECTION_SHORT: Record<InspectionType, string> = {
 
 /** Erklärung je Prüfart — wortgleich zur App (mobile/src/types.ts), erscheint beim Erfassen „Vor Ort“. */
 export const INSPECTION_HINTS: Record<InspectionType, string> = {
-  visual: 'Sicht- und Funktionskontrolle durch den Gerüstnutzer vor jeder Verwendung — arbeitstäglich, dokumentiert.',
+  visual: 'Sicht- und Funktionskontrolle durch den Gerüstnutzer vor jeder Verwendung, dokumentiert.',
   expert: 'Prüfung durch eine zur Prüfung befähigte Person — nach der Montage, nach wesentlichen Änderungen und nach außergewöhnlichen Ereignissen (z. B. Sturm, starker Frost). Bei längerer Standzeit regelmäßig wiederholen.',
 };
 
@@ -214,6 +214,6 @@ export interface DamageWithPhotos extends Damage {
 // Rechtsgrundlage je Land — erscheint im Berichtskopf (wie mobile pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
   DE: 'Grundlage: Prüfpflicht des Arbeitgebers (BetrSichV §§ 3, 14; ArbSchG) i. V. m. TRBS 2121-1 (Gefährdung durch Absturz — Gerüste) und DGUV Information 201-011 (Verwendung von Arbeits-, Schutz- und Montagegerüsten); Ausführung nach DIN EN 12811-1.',
-  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Bauarbeiterschutzverordnung (BauV, §§ 55–73 Gerüste; Prüfung durch eine fachkundige Person nach § 61) i. V. m. ÖNORM EN 12811-1.',
+  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Bauarbeiterschutzverordnung (BauV, §§ 55–73 Gerüste; Prüfung durch eine fachkundige Person nach § 61: vor der ersten Benützung, nach längeren Unterbrechungen und Schlechtwetter, bei sonstigen Gerüsten mindestens wöchentlich, bei Systemgerüsten mindestens monatlich) i. V. m. ÖNORM EN 12811-1.',
   CH: 'Grundlage: Bauarbeitenverordnung (BauAV, Kapitel Gerüste) und VUV i. V. m. SN EN 12811-1 sowie den Suva-Regeln für Gerüstarbeiten.',
 };
