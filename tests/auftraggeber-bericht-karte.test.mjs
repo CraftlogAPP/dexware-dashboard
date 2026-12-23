@@ -249,5 +249,16 @@ if (mobil && existsSync(path.join(mobil, 'src/lib/auftraggeberMail.ts'))) {
     check(`Satz auch in der App: „${s.slice(0, 50)}…“`, inApp(s));
 } else console.log('\n[7] Abgleich mit der App übersprungen (WINTERDEX_MOBILE nicht gesetzt)');
 
+console.log('\n[8] Versand 17:00 UTC: en/fi/ro/bg nennen keine feste Uhrzeit (dort 17 bzw. 19 Uhr), sondern „abends“');
+{
+  const W = { en: 'in the evening', fi: 'illalla', ro: 'seara', bg: 'вечер' };
+  for (const [s, abends] of Object.entries(W)) {
+    const j = JSON.parse(lies(`src/i18n/${s}/wd.json`));
+    const uhr = j['wd.auftraggeberBericht.t18Uhr'];
+    const saetze = ['wd.AuftraggeberBerichtTeil.nachJedemTagMit', 'wd.auftraggeberBericht.aktivNachJedemTag', 'wd.auftraggeberBericht.nachweisAutomatischSchickenAb'].map((k) => j[k].replaceAll('{{MAIL_UHRZEIT}}', uhr));
+    check(`${s}: alle drei Sätze mit „${abends}“, ohne Uhrzeit und ohne „gegen“`, saetze.every((x) => x.includes(abends) && !/\d|around|noin|în jurul|около/.test(x)), saetze);
+  }
+}
+
 console.log(`\n${fail === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${fail} Fehler`);
 process.exit(fail === 0 ? 0 : 1);

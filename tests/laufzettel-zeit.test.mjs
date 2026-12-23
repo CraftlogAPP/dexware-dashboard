@@ -97,6 +97,10 @@ ok('CH 11 h: 60 Min. Pause (Art. 15 ArG), keine Tagesgrenze', t.hinweise.some((h
 const ruhe = [B('sonst', T(2026, 11, 17, 12, 0), T(2026, 11, 17, 23, 0)), B('sonst', T(2026, 11, 18, 6, 0), T(2026, 11, 18, 10, 0))];
 tage = Z.tageDerPerson(ruhe, new Date(2026, 10, 17), new Date(2026, 10, 19), ORG_AT, NOW);
 ok('Ruhezeit 7 h statt 11 h (§ 12 AZG) am zweiten Tag', tage[1].hinweise.some((h) => /Nur 7:00 h Ruhezeit.*§ 12 AZG/.test(h)), tage[1].hinweise.join(' | '));
+// Unbekanntes Land (23.12.2026): nie österreichisches Recht als Rückfall
+ok('Land: ohne Angabe wie bisher AT, DE/AT/CH unverändert, sonst XX', [null, undefined, '', 'AT', 'DE', 'CH', 'FR', 'XX'].map(Z.lawLandOf).join() === 'AT,AT,AT,AT,DE,CH,XX,XX');
+ok('FR: 11 h ohne Pause und kurze Ruhezeit → kein Gesetzes-Hinweis', Z.tageDerPerson(lang, new Date(2026, 10, 19), new Date(2026, 10, 20), { land: 'FR' }, NOW)[0].hinweise.length === 0 && Z.tageDerPerson(ruhe, new Date(2026, 10, 17), new Date(2026, 10, 19), { land: 'FR' }, NOW).every((x) => x.hinweise.length === 0));
+ok('FR: keine Feiertage, keine Pflicht-Pause, neutraler Titel', Z.feiertage(2026, 'XX').size === 0 && Z.pauseNoetig(13 * 60, 'XX') === 0 && Z.lawBuch('XX') === 'Arbeitszeitaufzeichnung' && Z.lawName('XX') === '');
 const offenAlt = [B('fahrt', T(2026, 11, 24, 7, 0), T(2026, 11, 24, 8, 0)), B('auftrag', T(2026, 11, 24, 8, 0), null)];
 tage = Z.tageDerPerson(offenAlt, new Date(2026, 10, 24), new Date(2026, 10, 25), ORG_AT, NOW);
 ok('offen seit gestern (über 16 Std.): „Ende fehlt“, zählt nicht', tage[0].endeFehlt && tage[0].summen.arbeit === 60 && /Ende fehlt/.test(tage[0].hinweise[0] ?? ''), JSON.stringify(tage[0].summen));
@@ -186,6 +190,9 @@ const html = D.arbeitszeitbuchHtml({
 ok('Arbeitszeitbuch: jeder Kalendertag (30 Zeilen) + Unterschriften', (html.match(/<tr class="(tag|frei)/g) ?? []).length === 30 && /Unterschrift Mitarbeiter\/in/.test(html) && /Unterschrift Arbeitgeber\/in/.test(html));
 ok('Arbeitszeitbuch: Werte maskiert (kein rohes < oder ")', /Muster &lt;GmbH&gt;/.test(html) && /Tom &quot;Berger&quot;/.test(html) && !/<GmbH>/.test(html));
 ok('Arbeitszeitbuch: Fußnoten + Fußtext', /Ende 11:30 → 12:00/.test(html) && /Fahrten zwischen Kunden zählen zur Arbeitszeit/.test(html) && /nachgereicht am 03\.12\.2026/.test(html));
+const offenFR = [B('auftrag', T(2026, 11, 24, 8, 0), null)];
+const htmlFR = D.arbeitszeitbuchHtml({ orgName: 'Muster', monat: new Date(2026, 10, 1), land: 'XX', soll: null, personen: [{ name: 'Tom', tage: Z.tageDerPerson(offenFR, new Date(2026, 10, 1), new Date(2026, 11, 1), { land: 'FR' }, NOW), blocks: offenFR, verlauf: [] }], now: NOW });
+ok('Arbeitszeitbuch FR: Hinweis „Ende fehlt“ bleibt, kein Paragraf, keine leere Klammer', /Hinweise Arbeitszeit — ohne Gewähr/.test(htmlFR) && /Ende fehlt/.test(htmlFR) && !/§|Art\.|AZG|ArbZG|\(\)|undefined/.test(htmlFR));
 const zhtml = D.stundenzettelHtml({ orgName: 'Muster', titel: 'Familie Maier', unter: 'Hauptstraße 5', zeilen: Z.stundenzettel(zettel, { jobId: 'j1' }, true, 'u1', NOW), notiz: 'Leitung <neu>', now: NOW });
 ok('Stundenzettel: Summe 2 Stellen (0,33 + 4,67 + 4,83 = 9,83), Unterschrift Kunde, maskiert', /9,83/.test(zhtml) && /Unterschrift Kunde/.test(zhtml) && /Leitung &lt;neu&gt;/.test(zhtml), zhtml.match(/Summe[^<]*<[^>]*>[^<]*/)?.[0]);
 const sheets = X.zeitSheets({ orgName: 'Muster', zeitraum: 'November 2026', land: 'DE', personen: [{ name: 'Tom', tage: Z.tageDerPerson(mitStrich, new Date(2026, 10, 1), new Date(2026, 11, 1), ORG_DE, NOW), blocks: mitStrich }], now: NOW });

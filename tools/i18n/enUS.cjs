@@ -77,7 +77,6 @@ const WERTE_US = {
   'einfuehrung.einsatz.splitt': 'Sand',
   'einsatz.formular.streumittel': 'Material',
   'einsatz.formular.mengeA11y': 'Material amount in {{einheit}}',
-  'einsatz.liste.suche': 'Property, route, action or material',
   'einstellungen.streu.titel': 'Materials',
   'einstellungen.streu.text': 'Which materials are offered when logging',
   'pdf.bericht.spalteStreumittel': 'Material',

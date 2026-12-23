@@ -858,7 +858,7 @@ function Einstellungen({ onSaved }: { onSaved: () => void }) {
         <b>
           <Settings2 className="i" aria-hidden /> Einstellungen Zeiterfassung
         </b>
-        <span className="muted small"> — {org.zeit_an ? 'an' : 'aus'} · {lawLandOf(org.land)} · {sollText(sollOf(org))}</span>
+        <span className="muted small"> — {org.zeit_an ? 'an' : 'aus'} · {org.land || 'AT'} · {sollText(sollOf(org))}</span>
       </summary>
       <div style={{ marginTop: 12 }}>
         <button type="button" role="switch" aria-checked={an} className={`pinn-switch plain${an ? ' on' : ''}`} onClick={() => setAn(!an)}>

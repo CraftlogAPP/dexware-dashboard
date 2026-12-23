@@ -40,7 +40,7 @@ export interface BerichtStand {
 
 /** Höchstens so oft darf der Betrieb eine Adresse nach Rücklauf wieder freigeben (Server: 3). */
 export const MAX_RUECKLAUF = 3;
-/** Ungefähre Uhrzeit der Mail (Ortszeit) — Server: pg_cron 17:00/17:30 UTC. */
+/** Ungefähre Uhrzeit der Mail (Ortszeit) — Server: pg_cron 17:00/17:30 UTC = 18 Uhr MEZ. en/fi/ro/bg sagen „abends“ (dort 17 bzw. 19 Uhr). */
 const $MAIL_UHRZEIT = () => $t('wd.auftraggeberBericht.t18Uhr');
 export let MAIL_UHRZEIT = $MAIL_UHRZEIT();
 $modulText(() => (MAIL_UHRZEIT = $MAIL_UHRZEIT()));

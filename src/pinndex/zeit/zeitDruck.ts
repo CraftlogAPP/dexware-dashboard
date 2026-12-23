@@ -89,7 +89,7 @@ export function arbeitszeitbuchHtml(o: { orgName: string; monat: Date; land: Law
       .join('');
     const kpiSoll = summe.soll !== null ? `<div class="kpi">Soll bis heute / Saldo<b>${fmtHM(summe.soll)} · ${esc(fmtSaldo(summe.saldo ?? 0))}</b></div>` : '';
     const hinweisBox = hinweise.length
-      ? `<div class="box"><b class="t">Hinweise Arbeitszeit (${esc(lawName(o.land))}) — ohne Gewähr</b><ul>${hinweise.map((t) => `<li><b>${esc(tagText(t.key))}</b>: ${t.hinweise.map(esc).join(' ')}</li>`).join('')}</ul></div>`
+      ? `<div class="box"><b class="t">Hinweise Arbeitszeit${lawName(o.land) ? ` (${esc(lawName(o.land))})` : ''} — ohne Gewähr</b><ul>${hinweise.map((t) => `<li><b>${esc(tagText(t.key))}</b>: ${t.hinweise.map(esc).join(' ')}</li>`).join('')}</ul></div>`
       : '';
     const fnBox = fn.liste.length ? `<div class="box"><b class="t">Änderungen und Nachreichungen</b><ol>${fn.liste.map((f) => `<li value="${f.nr}">${esc(f.text)}</li>`).join('')}</ol></div>` : '';
     return `<section>
