@@ -52,7 +52,7 @@ export const MEASUREMENTS: MeasurementDef[] = [
     key: 'schutzleiterwiderstand',
     label: 'Schutzleiterwiderstand',
     unit: 'Ω',
-    hint: '≤ 0,3 Ω bis 5 m Leitung, je weitere 7,5 m + 0,1 Ω (max. 1 Ω) — nur Schutzklasse I',
+    hint: '≤ 0,3 Ω bis 5 m Leitung, je weitere 7,5 m + 0,1 Ω (max. 1 Ω) — nur Schutzklasse I; bei Leitungsquerschnitt über 1,5 mm² gelten strengere Werte (Bewertung durch die Elektrofachkraft)',
   },
   {
     key: 'isolationswiderstand',
@@ -241,5 +241,5 @@ export function dueLabel(nextDue?: string | null): string {
   }
   if (days === 0) return `Prüfung heute fällig (${date})`;
   if (status === 'soon') return `Fällig in ${days} ${days === 1 ? 'Tag' : 'Tagen'} — am ${date}`;
-  return `Gültig bis ${date} — dann erneut prüfen`;
+  return `Nächste Prüfung fällig am ${date} (bei Schäden sofort prüfen)`;
 }

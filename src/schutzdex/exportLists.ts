@@ -174,7 +174,7 @@ export function briefingSheets(input: BriefingExportInput): XlsxSheet[] {
     c.briefing_version,
     c.check_passed ? 'bestanden' : 'nicht bestanden',
     c.check_score,
-    // eine durchgefallene Unterweisung erneuert die Frist nicht (lastPassedByPair) → kein „gültig bis“
+    // eine durchgefallene Unterweisung erneuert die Frist nicht (lastPassedByPair) → kein Datum
     c.check_passed ? day(dueInfo(c.abgeschlossen_am, now).dueAt) : null,
     c.signed_name,
     c.unterwiesen_von ?? null,
@@ -217,7 +217,7 @@ export function briefingSheets(input: BriefingExportInput): XlsxSheet[] {
         { header: 'Version', kind: 'int' },
         { header: 'Verständnis-Check' },
         { header: 'Richtig (%)', kind: 'int' },
-        { header: 'Gültig bis / fällig am', kind: 'date' },
+        { header: 'Nächste Unterweisung fällig am', kind: 'date' },
         { header: 'Unterschrieben als' },
         { header: 'Unterwiesen von' },
         { header: 'Gerät' },

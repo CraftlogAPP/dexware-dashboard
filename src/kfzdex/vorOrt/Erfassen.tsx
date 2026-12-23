@@ -159,7 +159,7 @@ function UvvForm({ vehicle }: { vehicle: Vehicle }) {
         title={done.passed ? 'UVV bestanden!' : 'Prüfung dokumentiert'}
         subtitle={
           done.passed
-            ? `${vehicle.plate} · gültig bis ${day(addMonths(done.date, UVV_INTERVAL_MONTHS))}`
+            ? `${vehicle.plate} · nächste Prüfung fällig am ${day(addMonths(done.date, UVV_INTERVAL_MONTHS))}`
             : `${vehicle.plate} · Mängel erfasst — Nachweis gespeichert`
         }
         what="UVV-Prüfung"
@@ -313,7 +313,7 @@ function KontrolleForm({ driver, back }: { driver: Driver; back: string }) {
         proofKey={idRef.current}
         outcome={done.outcome}
         title="Kontrolle dokumentiert!"
-        subtitle={`${driver.name} · gültig bis ${day(addMonths(done.date, driver.check_interval_months))}`}
+        subtitle={`${driver.name} · nächste Kontrolle fällig am ${day(addMonths(done.date, driver.check_interval_months))}`}
         what="Kontrolle"
         backTo={back}
       />

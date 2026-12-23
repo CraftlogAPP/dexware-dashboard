@@ -503,7 +503,7 @@ function Formular({ deviceId }: { deviceId: string }) {
         <span className="muted">{deviceInfo(device)}</span>
         {(customer || device.location_note) && <span className="muted">{[customer?.name, device.location_note].filter(Boolean).join(' · ')}</span>}
         <span className="muted small">
-          DGUV V3 · VDE 0702 / VDE 0701 · Prüfdatum heute, {formatDE(todayISO())} · Prüfintervall {device.interval_months} Monate
+          DGUV V3 (Deutschland) · DIN EN 50699 (VDE 0702) / DIN EN 50678 (VDE 0701) · Prüfdatum heute, {formatDE(todayISO())} · Prüfintervall {device.interval_months} Monate
         </span>
         <Link to={`${base}/geraete/${device.id}`} className="small">
           Gerät ansehen (Stammdaten, Prüf-Historie)
@@ -617,7 +617,7 @@ function Formular({ deviceId }: { deviceId: string }) {
       )}
       <p className="muted small">
         {sk
-          ? `Bewertung automatisch gegen die Grenzwerte der Schutzklasse ${sk}.`
+          ? `Vorschlag anhand der Grenzwerte der Schutzklasse ${sk} – die Bewertung trifft die Elektrofachkraft.`
           : 'Keine automatische Bewertung: Schutzklasse am Gerät nicht eingetragen (Gerät bearbeiten → Schutzklasse).'}
       </p>
 
@@ -929,7 +929,7 @@ function Fertig({ device, customer, info }: { device: Device; customer: Customer
         </div>
       )}
       {passed ? (
-        <p className="muted">Gültig bis {formatDE(info.nextDue)} — dann erneut prüfen</p>
+        <p className="muted">Nächste Prüfung fällig am {formatDE(info.nextDue)}</p>
       ) : (
         <p className="pv-bad">Mangel erfasst — Nachprüfung fällig</p>
       )}
