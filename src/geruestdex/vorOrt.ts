@@ -18,6 +18,7 @@ import {
   type DamageSeverity,
   type InspectionType,
 } from './types.ts';
+import { RECHT } from './recht.ts';
 
 /** Gratis-Grenze wie in der App (mobile/src/lib/entitlement.ts → FREE_LIMITS.sites): 1 aktive Baustelle. */
 export const FREE_SITES = 1;
@@ -77,9 +78,11 @@ export const GERUESTDEX_VOR_ORT: PruefConfig = {
     short: INSPECTION_SHORT[id],
     hint: INSPECTION_HINTS[id],
   })),
-  // Die Fälligkeit der Baustelle hängt an der Prüfung durch die befähigte Person (bei längerer Standzeit alle 30 Tage).
+  // Die Fälligkeit der Baustelle hängt an der Prüfung durch die befähigte Person (bei längerer Standzeit alle 30 Tage;
+  // in Großbritannien, Irland und Finnland alle 7 Tage, recht.ts).
   dueKind: 'expert',
   dueIntervalDays: () => INSPECTION_INTERVAL_DAYS.expert,
+  landRecht: { tabelle: RECHT },
   dueSoonDays: DUE_SOON_DAYS,
   severities: (Object.keys(SEVERITY_LABELS) as DamageSeverity[]).map((id) => ({
     id,

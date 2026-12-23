@@ -3,14 +3,16 @@ import {
   INSPECTION_INTERVAL_DAYS,
   INSPECTION_SHORT,
 } from '../geruestdex/types';
-import { buildIntervalDue, loadAll, loadDueMeta, type DueUnit } from './shared';
+import { RECHT } from '../geruestdex/recht';
+import { buildIntervalDue, ladeLand, landTermin, loadAll, loadDueMeta, type DueUnit } from './shared';
 import type { DueResult } from './types';
 
 // GerüstDex: Prüfung hängt an der Baustelle (Inaugenscheinnahme arbeitstäglich
-// 1 T / Prüfung durch befähigte Person 30 T). Nur aktive Baustellen.
+// 1 T / Prüfung durch befähigte Person 30 T, in Großbritannien, Irland und
+// Finnland alle 7 Tage — geruestdex/recht.ts). Nur aktive Baustellen.
 export async function geruestdexDue(sb: SupabaseClient): Promise<DueResult> {
   // Vollständig (auch über 1.000 Zeilen): alle Objekte und die nötigen Prüfungen.
-  const sites = await loadAll(sb, 'site', 'id, name, active');
+  const [sites, land] = await Promise.all([loadAll(sb, 'site', 'id, name, active'), ladeLand(sb)]);
 
   const units: DueUnit[] = sites
     .filter((s) => s.active)
@@ -24,5 +26,6 @@ export async function geruestdexDue(sb: SupabaseClient): Promise<DueResult> {
     INSPECTION_INTERVAL_DAYS,
     INSPECTION_SHORT,
     '/app/geruestdex',
+    landTermin(RECHT, land),
   );
 }
