@@ -107,7 +107,7 @@
  "rahmen.components.AboPage.googlePlay": "Google Play",
  "rahmen.components.AboPage.playStoreProfilbildZahlungen": "Play Butik → profilbild → Betalningar och prenumerationer → Prenumerationer",
  "rahmen.components.AboPage.nachEinerKuendigungBleibt3": "Efter en uppsägning är planen aktiv till slutet av den betalda perioden och löper sedan ut automatiskt.",
- "rahmen.components.AboPage.duHastEinenDankeschoen": " Har du en tackkod från WinterDex (WD-…)? ",
+ "rahmen.components.AboPage.duHastEinenDankeschoen": " Har du en kod från WinterDex (WD-…)? ",
  "rahmen.components.AboPage.codeEinloesen": "Lös in kod",
  "rahmen.components.AboPage.einHierImBrowser": "En prenumeration som du köper här i webbläsaren hanterar och säger du upp senare på den här sidan, en prenumeration från{{w}}",
  "rahmen.components.AboPage.inDeinem": " i ditt{{w}}",

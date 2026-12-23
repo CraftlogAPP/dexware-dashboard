@@ -1,6 +1,7 @@
 // „Code einlösen“ (Jahresabo-Dankeschön, 25.11.2026) — gemeinsame Seite für den ObjektDex- und den SpielDex-Bereich.
 // Der Code (WD-XXXX-XXXX) stammt aus WinterDex („Dein Dankeschön“) und gehört zur Person mit derselben E-Mail.
-// Einlösen = 30 Tage Pro in dieser App ab heute; der Server (Funktion „gutschein“) prüft Anmeldung, Besitz, App und Frist.
+// Seit 23.12.2026 auch der Code vom Weihnachtsgeschenk (7 Tage Pro, in jeder App einmal, einlösbar bis 31.12.2026).
+// Dankeschön-Code = 30 Tage Pro in dieser App ab heute; der Server (Funktion „gutschein“) prüft Anmeldung, Besitz, App und Frist.
 // Danach meldet suite-status für diese App Pro → org_pro_active schaltet den Betrieb frei, wenn der Inhaber einlöst.
 // BaumDex löst im eigenen Portal ein (baumdex.dexware.app/subscribe#gutschein).
 import { useId, useMemo, useState, type FormEvent } from 'react';
@@ -13,8 +14,10 @@ import {
   datumWien,
   einloesenApi,
   fehlerText,
+  GutscheinFehler,
   formatiereEingabe,
   normalisiereCode,
+  weihnachtenLaeuft,
   type EinloesenApi,
   type GutscheinApp,
 } from '../lib/gutschein';
@@ -65,7 +68,9 @@ export function CodeEinloesenInhalt({
       const r = await api.einloesen(code);
       setProBis(r.pro_bis);
     } catch (err) {
-      setFehler(fehlerText(err as Error, 'einloesen'));
+      // Weihnachts-Codes gelten nicht ein Jahr, sondern bis 31.12.2026
+      const weihnachtenVorbei = err instanceof GutscheinFehler && err.code === 'abgelaufen' && err.extra.weihnachten;
+      setFehler(weihnachtenVorbei ? 'Die Weihnachtsaktion ist vorbei. Einlösen ging bis 31.12.2026.' : fehlerText(err as Error, 'einloesen'));
     } finally {
       setBusy(false);
     }
@@ -145,8 +150,15 @@ export function CodeEinloesenInhalt({
             {fehler}
           </div>
         )}
+        {weihnachtenLaeuft() && (
+          <p className="muted small" style={{ marginBottom: 0 }}>
+            <b>Weihnachts-Code:</b> Du findest ihn in der WinterDex-App unter Einstellungen → „Dein Weihnachtsgeschenk“. Du kannst ihn
+            bis 31.12.2026 in jeder App einmal einlösen.
+          </p>
+        )}
         <p className="muted small" style={{ marginBottom: 0 }}>
-          Den Code findest du in WinterDex unter „Dein Dankeschön“. Er gilt ein Jahr und lässt sich einmal einlösen.
+          <b>Dankeschön-Code zum Jahresabo:</b> Du findest ihn in WinterDex unter „Dein Dankeschön“. Er gilt ein Jahr und lässt
+          sich einmal einlösen.
         </p>
       </form>
     </div>
