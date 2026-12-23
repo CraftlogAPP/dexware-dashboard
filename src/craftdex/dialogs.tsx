@@ -1,9 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { FormDialog, isoFromLocal, localFromIso, num, orNull, s, type FormValues } from '../components/form';
-import { insertProject, updateProjectHead, type ProjectHeadInput } from './api';
+import { fetchWaehrungVorgabe, insertProject, updateProjectHead, type ProjectHeadInput } from './api';
 import { statusAusFormular } from './kopfRegeln';
 import { CATEGORY_LABELS, STATUS_LABELS, type ProjectStatus } from './types';
+import { useAsync } from '../components/ui';
 import { useAppAuth } from '../auth/AppAuthContext';
+import { waehrungZeichen } from './waehrung';
 import { standHinweis, standVorSpeichern, useStand, type StandOrt } from '../lib/zuletztGeaendert';
 import { istGratisGrenze } from '../lib/proStand';
 import { PROJECT_GATE_TEXT, craftProStand, projectGate } from './pro';
@@ -23,6 +25,8 @@ export interface ProjectHead {
   customerName: string | null;
   estimatedHours: number | null;
   budget: number | null;
+  /** Währung der vorhandenen Beträge; null = noch keine Beträge, dann gilt die Vorgabe */
+  waehrung: string | null;
   deadlineMs: number | null;
   /** Nur aus dem vollen Blob (Detailseite) verfügbar; aus der Liste null. */
   description: string | null;
@@ -52,7 +56,7 @@ const FIELDS = [
   },
   { key: 'customerName', label: 'Kunde' },
   { key: 'estimatedHours', label: 'Geschätzte Stunden', kind: 'number' as const },
-  { key: 'budget', label: 'Budget (€)', kind: 'number' as const },
+  { key: 'budget', label: 'Budget', kind: 'number' as const },
   // Datum + Uhrzeit wie in der App; ein unveränderter Termin behält seine Erinnerung (kopfRegeln.ts)
   { key: 'deadline', label: 'Frist', kind: 'datetime' as const },
   { key: 'description', label: 'Beschreibung', kind: 'textarea' as const },
@@ -76,6 +80,9 @@ export function ProjectDialog({
   // Stand beim Öffnen: frisch geändert → Hinweis; beim Speichern inzwischen geändert → Rückfrage
   const ort: StandOrt | null = editing === 'new' ? null : { tabelle: 'projects', filter: { id: editing.id } };
   const stand = useStand(client, ort);
+  const fest = editing === 'new' ? null : editing.waehrung;
+  const vorgabe = useAsync<string>(() => (fest ? Promise.resolve(fest) : fetchWaehrungVorgabe(client)), [client, fest]);
+  const zeichen = vorgabe.data ? ` (${waehrungZeichen(vorgabe.data)})` : '';
   async function onSave(v: FormValues) {
     const deadline = isoFromLocal(v.deadline);
     const input: ProjectHeadInput = {
@@ -115,7 +122,7 @@ export function ProjectDialog({
       }
       onClose={onClose}
       onSave={onSave}
-      fields={FIELDS}
+      fields={FIELDS.map((f) => (f.key === 'budget' ? { ...f, label: `Budget${zeichen}` } : f))}
       hinweis={standHinweis(stand, 'dieses Projekt', 'das ganze Projekt', false)}
       initial={
         editing === 'new'

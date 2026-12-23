@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail } from '../lib/orgApi';
 import { fetchAllOf } from '../lib/completeQueries';
 import { deletedRowData, naechsteFrist } from './kopfRegeln';
+import { browserLand, hatBetraege, mitWaehrung, waehrungVorgabe, type WaehrungZeile } from './waehrung';
 import type {
   MaterialCost,
   ProjectData,
@@ -25,6 +26,7 @@ const SUMMARY_COLS = [
   'estimated_hours:data->estimatedHours',
   'logged_hours:data->loggedHours',
   'budget:data->budget',
+  'currency:data->>currency',
   'deadline_ms:data->deadline->date',
   'customer_name:data->customer->>name',
   'created_ms:data->createdAt',
@@ -40,6 +42,18 @@ export async function fetchProjectSummaries(
   );
   if (error) fail('Projekte konnten nicht geladen werden', error);
   return (data ?? []) as unknown as ProjectSummary[];
+}
+
+/** Währung für den ersten Betrag eines Projekts: wie das neueste Projekt mit Beträgen, sonst nach Land des Browsers. */
+export async function fetchWaehrungVorgabe(sb: SupabaseClient): Promise<string> {
+  const { data, error } = await sb
+    .from('projects')
+    .select('id, created_ms:data->createdAt, currency:data->>currency, budget:data->budget, erster_preis:data->costs->0->price')
+    .eq('deleted', false)
+    .order('updated_at', { ascending: false })
+    .limit(200);
+  if (error) fail('Währung konnte nicht geladen werden', error);
+  return waehrungVorgabe((data ?? []) as unknown as WaehrungZeile[], browserLand(globalThis.navigator?.language));
 }
 
 // ── Schreiben (Sync-Format wie App storage/sync.ts, "neueste Änderung gewinnt")
@@ -68,6 +82,8 @@ async function mutateProject(
   sb: SupabaseClient,
   id: string,
   fn: (prev: ProjectData) => ProjectData,
+  /** true = es kommt ein Betrag dazu: beim ersten im Projekt wird die Währung festgehalten */
+  mitBetrag = false,
 ): Promise<void> {
   const { data, error } = await sb
     .from('projects')
@@ -75,8 +91,10 @@ async function mutateProject(
     .eq('id', id)
     .single();
   if (error) fail('Projekt konnte nicht geladen werden', error);
+  let prev = data!.data as ProjectData;
+  if (mitBetrag && !hatBetraege(prev)) prev = mitWaehrung(prev, await fetchWaehrungVorgabe(sb));
   const now = Date.now();
-  const merged: ProjectData = { ...fn(data!.data as ProjectData), updatedAt: now };
+  const merged: ProjectData = { ...fn(prev), updatedAt: now };
   const { error: upError } = await sb
     .from('projects')
     .update({ data: merged, updated_at: new Date(now).toISOString() })
@@ -102,7 +120,7 @@ export async function updateProjectHead(
     customer: input.customerName
       ? { ...prev.customer, name: input.customerName }
       : prev.customer,
-  }));
+  }), input.budget != null);
 }
 
 // ── Blob-Mutationen (Schritte/Material/Kosten/Stunden) — Format wie App ──
@@ -170,7 +188,7 @@ export async function addCost(
   await mutateProject(sb, projectId, (p) => ({
     ...p,
     costs: [...(p.costs ?? []), { id: uid('c_'), name: name.trim(), price } as MaterialCost],
-  }));
+  }), true);
 }
 
 export async function removeCost(
@@ -215,6 +233,7 @@ export async function insertProject(
   userId: string,
   input: ProjectHeadInput,
 ): Promise<void> {
+  const waehrung = input.budget != null ? await fetchWaehrungVorgabe(sb) : 'EUR';
   const now = Date.now();
   const project: ProjectData = {
     id: crypto.randomUUID(),
@@ -228,6 +247,7 @@ export async function insertProject(
     materials: [],
     costs: [],
     budget: input.budget ?? undefined,
+    currency: waehrung === 'EUR' ? undefined : waehrung,
     deadline: input.deadlineMs != null ? { date: input.deadlineMs } : undefined,
     customer: input.customerName ? { name: input.customerName } : undefined,
     createdAt: now,

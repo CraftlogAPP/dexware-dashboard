@@ -7,14 +7,13 @@ import { fetchProject, fetchProjectSummaries, softDeleteProject } from '../api';
 import { PROJECT_GATE_TEXT, craftProStand, projectGate } from '../pro';
 import { ProjectDialog, type ProjectHead } from '../dialogs';
 import { ProjectStatusBadge } from '../badges';
+import { formatBetrag, hatBetraege, projektWaehrung } from '../waehrung';
 import {
   CATEGORY_LABELS,
   STATUS_LABELS,
   type ProjectStatus,
   type ProjectSummary,
 } from '../types';
-
-const eur = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 
 export function Projects() {
   const { app, client, session } = useAppAuth();
@@ -55,6 +54,7 @@ export function Projects() {
         customerName: full?.customer?.name ?? p.customer_name,
         estimatedHours: full?.estimatedHours ?? p.estimated_hours,
         budget: full?.budget ?? p.budget,
+        waehrung: full && hatBetraege(full) ? projektWaehrung(full) : null,
         deadlineMs: full?.deadline?.date ?? p.deadline_ms,
         description: full?.description ?? null,
       });
@@ -166,7 +166,7 @@ export function Projects() {
                           {p.estimated_hours ? ` / ${fmtNum(p.estimated_hours)}` : ''} h
                         </td>
                         <td className="muted">
-                          {p.budget != null ? eur.format(p.budget) : '—'}
+                          {p.budget != null ? formatBetrag(p.budget, projektWaehrung(p)) : '—'}
                         </td>
                         <td className="muted">
                           {p.deadline_ms != null

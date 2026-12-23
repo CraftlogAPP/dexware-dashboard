@@ -32,6 +32,8 @@ export interface ProjectSummary {
   estimated_hours: number | null;
   logged_hours: number | null;
   budget: number | null;
+  /** Währung der Beträge; fehlt sie, ist es Euro (waehrung.ts) */
+  currency: string | null;
   deadline_ms: number | null;
   customer_name: string | null;
   created_ms: number | null;
@@ -71,6 +73,8 @@ export interface ProjectData {
   materials: Material[];
   costs: MaterialCost[];
   budget?: number;
+  /** Währung der Beträge, z. B. „CHF“; fehlt sie, ist es Euro (App src/lib/waehrung.ts) */
+  currency?: string;
   /** notificationId = geplante Erinnerung auf dem Gerät (App) — beim Speichern eines unveränderten Termins erhalten */
   deadline?: { date: number; notificationId?: string };
   customer?: { name?: string; phone?: string; address?: string };

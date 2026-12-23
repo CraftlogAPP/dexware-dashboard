@@ -10,6 +10,7 @@ import {
   addMaterial,
   addStep,
   fetchProject,
+  fetchWaehrungVorgabe,
   removeCost,
   setLoggedHours,
   toggleMaterial,
@@ -17,9 +18,8 @@ import {
 } from '../api';
 import { ProjectDialog } from '../dialogs';
 import { ProjectStatusBadge } from '../badges';
+import { formatBetrag, hatBetraege, projektWaehrung, waehrungZeichen } from '../waehrung';
 import { CATEGORY_LABELS, type ProjectData } from '../types';
-
-const eur = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 
 export function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -29,6 +29,9 @@ export function ProjectDetail() {
     () => fetchProject(client, id!),
     [client, id],
   );
+
+  // Noch keine Beträge im Projekt → Vorgabe für das erste Betragsfeld
+  const vorgabe = useAsync<string>(() => fetchWaehrungVorgabe(client), [client]);
 
   const [editingHead, setEditingHead] = useState(false);
   const [addingStep, setAddingStep] = useState(false);
@@ -59,6 +62,8 @@ export function ProjectDetail() {
         }
         const doneSteps = p.steps.filter((st) => st.done).length;
         const costSum = p.costs.reduce((sum, c) => sum + (c.price ?? 0), 0);
+        const waehrung = projektWaehrung(p, vorgabe.data ?? 'EUR');
+        const geld = (n: number) => formatBetrag(n, waehrung);
         const overBudget = p.budget != null && costSum > p.budget;
         const photos: { label: string; src: string }[] = [];
         // Die App speichert reines Base64 ohne „data:“-Kopf (CraftDex storage/photos.ts photoToBase64)
@@ -119,8 +124,8 @@ export function ProjectDetail() {
               <div className="card">
                 <div className="kpi-label">Kosten / Budget</div>
                 <div className={overBudget ? 'badge red' : undefined}>
-                  {eur.format(costSum)}
-                  {p.budget != null ? ` / ${eur.format(p.budget)}` : ''}
+                  {geld(costSum)}
+                  {p.budget != null ? ` / ${geld(p.budget)}` : ''}
                 </div>
               </div>
             </div>
@@ -240,7 +245,7 @@ export function ProjectDetail() {
                     {p.costs.map((c) => (
                       <tr key={c.id}>
                         <td className="wrap">{c.name}</td>
-                        <td>{eur.format(c.price ?? 0)}</td>
+                        <td>{geld(c.price ?? 0)}</td>
                         <td>
                           <button
                             className="btn ghost small"
@@ -257,7 +262,7 @@ export function ProjectDetail() {
                         <b>Summe</b>
                       </td>
                       <td>
-                        <b>{eur.format(costSum)}</b>
+                        <b>{geld(costSum)}</b>
                       </td>
                       <td></td>
                     </tr>
@@ -303,6 +308,7 @@ export function ProjectDetail() {
                   customerName: p.customer?.name ?? null,
                   estimatedHours: p.estimatedHours ?? null,
                   budget: p.budget ?? null,
+                  waehrung: hatBetraege(p) ? waehrung : null,
                   deadlineMs: p.deadline?.date ?? null,
                   description: p.description ?? null,
                 }}
@@ -353,7 +359,7 @@ export function ProjectDetail() {
                 }}
                 fields={[
                   { key: 'name', label: 'Position', required: true },
-                  { key: 'price', label: 'Preis (€)', kind: 'number', required: true },
+                  { key: 'price', label: `Preis (${waehrungZeichen(waehrung)})`, kind: 'number', required: true },
                 ]}
                 initial={{}}
               />
