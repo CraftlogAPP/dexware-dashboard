@@ -203,8 +203,8 @@ async function gegenApp() {
   check('„Selbst bewerten“ wie in der App: gleicher Text, Ergebnis bleibt offen, ohne eigene Wahl wird nicht gespeichert',
     [screen, webForm].every((q) => q.includes(`text: 'Nur mit Heizelementen zulässig – bitte selbst bewerten'`) && q.includes(`'Ergebnis offen – bitte selbst „Bestanden“ oder „Nicht bestanden“ wählen: Der Isolationswiderstand ist nur bei Geräten mit Heizelementen zulässig.'`)) &&
       screen.includes(`if (selbstBewerten && !anyFail && !eigeneWahl) {`) && webForm.includes(`if (selbstBewerten && !anyFail && form.userChoice === null) return setAsk('selbst');`));
-  check('… Protokoll der App und Detailseite im Dashboard: „vom Prüfer bewertet“',
-    liesApp('pdf/protocol.ts').includes('vom Prüfer bewertet') && liesWeb('src/pruefdex/pages/InspectionDetail.tsx').includes(`label: 'vom Prüfer bewertet'`));
+  check('… Protokoll der App und Detailseite im Dashboard: „nur mit Heizelementen zulässig“',
+    liesApp('pdf/protocol.ts').includes('nur mit Heizelementen zulässig') && liesWeb('src/pruefdex/pages/InspectionDetail.tsx').includes(`label: 'nur mit Heizelementen zulässig'`));
 
   // --- Prüfer + Qualifikation
   const qText = liesApp('lib/qualification.ts').match(/export function inspectorWithQualification\(name: string, qualification: string\): string \{\n([\s\S]*?)\n\}/)?.[1];
