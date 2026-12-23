@@ -23,7 +23,7 @@ export const INSPECTION_SHORT: Record<InspectionType, string> = {
 /** Erklärung je Prüfart — wortgleich zur App (mobile/src/types.ts), erscheint beim Erfassen „Vor Ort“. */
 export const INSPECTION_HINTS: Record<InspectionType, string> = {
   visual: 'Sicht- und Funktionskontrolle durch den Benutzer bzw. eine beauftragte Person — vor der Benutzung; dokumentiert empfohlen z. B. monatlich.',
-  expert: 'Wiederkehrende Prüfung durch eine zur Prüfung befähigte Person (BetrSichV § 14) — Frist aus der Gefährdungsbeurteilung, üblich: alle 12 Monate. LeiterDex dokumentiert Termin und Ergebnis.',
+  expert: 'Wiederkehrende Prüfung durch eine dafür qualifizierte Person (DE: befähigte, AT: fachkundige, CH: sachkundige Person) — Frist laut Gefährdungsbeurteilung, Voreinstellung 12 Monate. LeiterDex dokumentiert Termin und Ergebnis.',
 };
 
 /** Empfohlenes Intervall in Tagen je Prüfart (Fälligkeits-Anzeige). */
@@ -200,6 +200,6 @@ export interface DefectWithPhotos extends Defect {
 // Rechtsgrundlage je Land — erscheint im Berichtskopf (wie mobile pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
   DE: 'Grundlage: Prüfpflicht des Arbeitgebers (BetrSichV §§ 4, 14; ArbSchG) i. V. m. TRBS 2121-2 (Gefährdung durch Absturz — Leitern), DGUV Information 208-016 (Die Verwendung von Leitern und Tritten) und DIN EN 131.',
-  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Arbeitsmittelverordnung (AM-VO, §§ 34 ff.) — Pflicht des Arbeitgebers, Leitern und Tritte in sicherem Zustand zu halten (Pflichtprüfung nach § 8 AM-VO nur für mechanische Leitern) — i. V. m. ÖNORM EN 131.',
+  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Arbeitsmittelverordnung (AM-VO, §§ 34 ff.) — Pflicht des Arbeitgebers, Leitern und Tritte in sicherem Zustand zu halten (Pflichtprüfung nach § 8 Abs. 1 Z 19 AM-VO nur für mechanische Leitern: mindestens einmal im Kalenderjahr, längstens alle 15 Monate; prüfen fachkundige Betriebsangehörige, ist mindestens jedes vierte Jahr eine Person nach § 7 Abs. 3 oder 4 AM-VO heranzuziehen, § 8 Abs. 4) — i. V. m. ÖNORM EN 131.',
   CH: 'Grundlage: Arbeitsmittel-Pflichten nach VUV (Art. 32b) und EKAS-Richtlinien i. V. m. SN EN 131 sowie den Empfehlungen der Suva zum sicheren Umgang mit Leitern.',
 };

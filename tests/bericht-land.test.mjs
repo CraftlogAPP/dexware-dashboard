@@ -37,7 +37,7 @@ const NEUTRAL = 'Maßgeblich sind die örtlichen Vorschriften und die Angaben de
 const DE_FEST = {
   spieldex: ['(Checkliste DIN EN 1176-7)'],
   regaldex: ['(Checkliste DIN EN 15635)'],
-  leiterdex: ['(Checkliste DGUV 208-016)'],
+  leiterdex: ['(Checkliste angelehnt an DGUV-I 208-016)'],
   toredex: ['(Checkliste ASR A1.7 / DGUV I 208-022)', '<td>Sachkundigen-Prüfung (ASR A1.7)</td>', '— Sachkundigen-Prüfung (ASR A1.7)</h3>'],
   hebedex: ['(Ablegekriterien DGUV I 209-013)'],
   feuerdex: ['(Checkliste ASR A2.2 / DIN 14406-4)', '<td>Sachkundigen-Prüfung (DIN 14406-4)</td>', '— Sachkundigen-Prüfung (DIN 14406-4)</h3>', 'Druckprüffristen (BetrSichV)'],
