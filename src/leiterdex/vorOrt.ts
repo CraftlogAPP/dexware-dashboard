@@ -26,6 +26,15 @@ const BLOCK_QUESTION: Partial<Record<DefectSeverity, string>> = {
   red: 'Bei Rot muss die Leiter unverzüglich ausgesondert und unbrauchbar gemacht werden. Ist das erledigt?',
 };
 
+/**
+ * Frist der regelmäßigen Prüfung je Betrieb (org.expert_interval_days, 1–3650 Tage); ungültig → Standard 365. Eine Regel für
+ * „Vor Ort“ und die Fälligkeiten auf der Startseite (duechecks/leiterdex.ts).
+ */
+export function leiterFristTage(org: Record<string, unknown> | null | undefined): number {
+  const n = Number(org?.expert_interval_days);
+  return Number.isInteger(n) && n >= 1 && n <= 3650 ? n : INSPECTION_INTERVAL_DAYS.expert;
+}
+
 export const LEITERDEX_VOR_ORT: PruefConfig = {
   appId: 'leiterdex',
   appName: 'LeiterDex',
@@ -57,11 +66,7 @@ export const LEITERDEX_VOR_ORT: PruefConfig = {
     hint: INSPECTION_HINTS[id],
   })),
   dueKind: 'expert',
-  // Frist der regelmäßigen Prüfung je Betrieb (org.expert_interval_days, 1–3650 Tage); ungültig → Standard 365.
-  dueIntervalDays: (org) => {
-    const n = Number(org.expert_interval_days);
-    return Number.isInteger(n) && n >= 1 && n <= 3650 ? n : INSPECTION_INTERVAL_DAYS.expert;
-  },
+  dueIntervalDays: leiterFristTage,
   severities: (Object.keys(SEVERITY_LABELS) as DefectSeverity[]).map((id) => ({
     id,
     label: SEVERITY_LABELS[id],
