@@ -2716,7 +2716,7 @@
  },
  "wd.AuftraggeberBerichtTeil.nachJedemTagMit": {
   "de": " nach jedem Tag mit Einsatz gegen 18 Uhr den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.",
-  "t": " след всеки ден с обслужване около 18:00 ч. протокола по имейл – с часове, GPS потвърждение и линк към снимките. Без профил, без приложение."
+  "t": " вечер след всеки ден с обслужване протокола по имейл – с часове, GPS потвърждение и линк към снимките. Без профил, без приложение."
  },
  "wd.AuftraggeberBerichtTeil.nachweisAutomatischPerMail": {
   "de": " Nachweis automatisch per Mail",
@@ -3902,7 +3902,7 @@
  },
  "wd.auftraggeberBericht.nachweisAutomatischSchickenAb": {
   "de": "Nachweis automatisch schicken?\n\nAb heute bekommt {{adresse}} nach jedem Tag mit Einsatz gegen {{MAIL_UHRZEIT}} den Nachweis für ",
-  "t": "Автоматично изпращане на протокола?\n\nОт днес {{adresse}} получава след всеки ден с обслужване около {{MAIL_UHRZEIT}} протокола за "
+  "t": "Автоматично изпращане на протокола?\n\nОт днес {{adresse}} получава {{MAIL_UHRZEIT}} след всеки ден с обслужване протокола за "
  },
  "wd.auftraggeberBericht.t1Mail": {
   "de": "1 Mail",

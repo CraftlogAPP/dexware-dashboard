@@ -2715,7 +2715,7 @@
  },
  "wd.AuftraggeberBerichtTeil.nachJedemTagMit": {
   "de": " nach jedem Tag mit Einsatz gegen 18 Uhr den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.",
-  "t": " jokaisen käyntipäivän jälkeen noin klo 18 raportin sähköpostitse – kellonaika, GPS-vahvistus ja linkki kuviin. Ilman tiliä, ilman sovellusta."
+  "t": " jokaisen käyntipäivän jälkeen illalla raportin sähköpostitse – kellonaika, GPS-vahvistus ja linkki kuviin. Ilman tiliä, ilman sovellusta."
  },
  "wd.AuftraggeberBerichtTeil.nachweisAutomatischPerMail": {
   "de": " Nachweis automatisch per Mail",
@@ -3910,7 +3910,7 @@
  },
  "wd.auftraggeberBericht.nachweisAutomatischSchickenAb": {
   "de": "Nachweis automatisch schicken?\n\nAb heute bekommt {{adresse}} nach jedem Tag mit Einsatz gegen {{MAIL_UHRZEIT}} den Nachweis für ",
-  "t": "Lähetetäänkö raportti automaattisesti?\n\nTästä päivästä alkaen {{adresse}} saa jokaisen käyntipäivän jälkeen noin {{MAIL_UHRZEIT}} raportin kohteesta "
+  "t": "Lähetetäänkö raportti automaattisesti?\n\nTästä päivästä alkaen {{adresse}} saa jokaisen käyntipäivän jälkeen {{MAIL_UHRZEIT}} raportin kohteesta "
  },
  "wd.auftraggeberBericht.t1Mail": {
   "de": "1 Mail",
