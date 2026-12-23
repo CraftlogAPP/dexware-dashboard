@@ -393,6 +393,13 @@ registrieren({
   'wd.pages.PropertyDetail.verwerfen': 'Verwerfen',
   'wd.pages.PropertyDetail.standortNeuBestimmenHier': 'Standort neu bestimmen (hier stehe ich)',
   'wd.pages.PropertyDetail.hierSteheIchStandort': 'Hier stehe ich — Standort ermitteln',
+  'wd.pages.PropertyDetail.nochKeinStandortFehlen': 'Noch kein Standort. Ohne ihn fehlen für dieses Objekt das Wetter, die Glätte-Frühwarnung und im Nachweis „… m vom Objekt“.',
+  'wd.pages.PropertyDetail.ausDerAdresseBestimmen': 'Aus der Adresse bestimmen',
+  'wd.pages.PropertyDetail.adresseWirdGesucht': 'Adresse wird gesucht …',
+  'wd.pages.PropertyDetail.zuDieserAdresseLiess': 'Zu dieser Adresse ließ sich gerade kein genauer Standort finden. Prüfe Straße, Hausnummer, PLZ und Ort oder lege den Standort direkt am Objekt fest.',
+  'wd.pages.PropertyDetail.standortAusDerAdresse': 'Standort aus der Adresse übernommen.',
+  'wd.pages.PropertyDetail.adresseBearbeiten': 'Adresse bearbeiten',
+  'wd.pages.PropertyDetail.plzUndOrtErgaenzen': 'PLZ und Ort ergänzen',
   // src/winterdex/pages/PropertyImport.tsx
   'wd.pages.PropertyImport.alleObjekte': '← Alle Objekte',
   'wd.pages.PropertyImport.objekteImportieren': 'Objekte importieren',
@@ -499,6 +506,7 @@ registrieren({
   'wd.pages.PropertyImport.ohneStandortInDer': 'Ohne Standort (in der App vor Ort festlegen): {{join}}{{w}}.',
   'wd.pages.PropertyImport.undWeitere2': ' und {{w}} weitere',
   'wd.pages.PropertyImport.tippMitPlzUnd': ' Tipp: Mit PLZ und Ort in der Adresse wird der Standort automatisch bestimmt.',
+  'wd.pages.PropertyImport.bisDahinFehlenDort': 'Bis dahin fehlen dort das Wetter, die Glätte-Frühwarnung und der Abstand im Nachweis.',
   'wd.pages.PropertyImport.dieListeEinfachNoch': 'Die Liste einfach noch einmal importieren: schon Angelegtes wird erkannt und nicht doppelt angelegt.',
   'wd.pages.PropertyImport.zurObjektliste': 'Zur Objektliste',
   // src/winterdex/pages/Report.tsx

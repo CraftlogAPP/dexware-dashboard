@@ -8,6 +8,7 @@ import { ActionBadge, LoadGuard, StatusBadge, useAsync } from '../../components/
 import { fmtDateTime, gpsLabel } from '../../lib/format';
 import { gritLabel, quelleListe, weatherLabel } from '../labels';
 import { PropertyDialog } from '../dialogs';
+import { hatOrt, locateAddress, standortSucheMoeglich } from '../geo';
 import { ausfuehrungText, type Operation, type Property } from '../types';
 import { dutyLabel } from './Properties';
 import { KundenLinkKarte } from '../KundenLinkKarte';
@@ -100,7 +101,7 @@ export function PropertyDetail() {
               </div>
             </div>
 
-            <Standort property={property} owner={owner} onSaved={state.reload} />
+            <Standort property={property} owner={owner} land={org?.org.land ?? null} onSaved={state.reload} onAdresse={() => setEditing(true)} />
 
             {/* Kunden-Link für den Auftraggeber (nur Inhaber/Verwalter; Karte blendet sich sonst selbst aus) — darin
                 „Nachweis automatisch per Mail“; die Einsätze dienen der Vorschau (letzter Einsatztag) */}
@@ -222,13 +223,46 @@ const LOC_WAIT_MS = 20000;
  * Standort des Objekts — Grundlage für „… m vom Objekt“ im GPS-Nachweis, die Wetterlage und die Glätte-Frühwarnung.
  * Im Browser angelegte Objekte hatten bisher keinen (die App ermittelt ihn aus der Adresse oder per „Hier stehe ich“).
  * Hier wie in der App: vor Ort stehen, Position ermitteln (bis ±10 m oder 20 s), dann übernehmen.
+ * Ohne Standort (24.12.2026): sagen, was dadurch fehlt, und gleich nachtragen — aus der Adresse, wenn PLZ und Ort darin stehen,
+ * sonst zuerst die Adresse ergänzen.
  */
-function Standort({ property, owner, onSaved }: { property: Property; owner: boolean; onSaved: () => void }) {
+function Standort({
+  property,
+  owner,
+  land,
+  onSaved,
+  onAdresse,
+}: {
+  property: Property;
+  owner: boolean;
+  land: string | null;
+  onSaved: () => void;
+  /** Formular öffnen (Adresse ergänzen) */
+  onAdresse: () => void;
+}) {
   const { client } = useAppAuth();
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ tone: 'error' | 'info'; text: string } | null>(null);
   const [found, setFound] = useState<{ lat: number; lng: number; acc: number } | null>(null);
   const has = property.lat != null && property.lng != null;
+  const dachLand = !land || land === 'DE' || land === 'AT' || land === 'CH';
+  const suchbar = standortSucheMoeglich(land) && hatOrt(property.address, land);
+
+  const ausAdresse = async () => {
+    setMsg(null);
+    setBusy($t('wd.pages.PropertyDetail.adresseWirdGesucht'));
+    try {
+      const { point } = await locateAddress(property.address, land);
+      if (!point) return setMsg({ tone: 'error', text: $t('wd.pages.PropertyDetail.zuDieserAdresseLiess') });
+      await savePropertyLocation(client, property, point.lat, point.lng);
+      setMsg({ tone: 'info', text: $t('wd.pages.PropertyDetail.standortAusDerAdresse') });
+      onSaved();
+    } catch (e) {
+      setMsg({ tone: 'error', text: e instanceof Error ? e.message : String(e) });
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const locate = () => {
     if (!('geolocation' in navigator)) return setMsg({ tone: 'error', text: $t('wd.pages.PropertyDetail.dieserBrowserKannKeinen') });
@@ -297,8 +331,20 @@ function Standort({ property, owner, onSaved }: { property: Property; owner: boo
         <div className="mono small">{gpsLabel(property.lat, property.lng, null)}</div>
       ) : (
         <div className="small">
-          {$t('wd.pages.PropertyDetail.nochKeinStandortIm')}
+          {dachLand ? $t('wd.pages.PropertyDetail.nochKeinStandortFehlen') : $t('wd.pages.PropertyDetail.nochKeinStandortIm')}
           {!owner && $t('wd.pages.PropertyDetail.denStandortSetztDer')}
+        </div>
+      )}
+      {owner && !has && !found && (
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+          {suchbar && (
+            <button className="btn small" disabled={!!busy} onClick={() => void ausAdresse()}>
+              {$t('wd.pages.PropertyDetail.ausDerAdresseBestimmen')}
+            </button>
+          )}
+          <button className={suchbar ? 'btn ghost small' : 'btn small'} disabled={!!busy} onClick={onAdresse}>
+            {suchbar || !standortSucheMoeglich(land) ? $t('wd.pages.PropertyDetail.adresseBearbeiten') : $t('wd.pages.PropertyDetail.plzUndOrtErgaenzen')}
+          </button>
         </div>
       )}
       {owner && (

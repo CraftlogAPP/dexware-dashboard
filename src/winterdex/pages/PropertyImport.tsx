@@ -670,7 +670,7 @@ function ImportFlow({
               />
             )}
             {runError && <div className="error-box">{runError}</div>}
-            {result && <ResultBox result={result} />}
+            {result && <ResultBox dachLand={dachBetrieb} result={result} />}
           </div>
         </>
       )}
@@ -739,7 +739,7 @@ function Progress({ phase, onCancel }: { phase: Phase; onCancel: () => void }) {
   );
 }
 
-function ResultBox({ result }: { result: Result }) {
+function ResultBox({ result, dachLand }: { result: Result; dachLand: boolean }) {
   const { created, failed, noLocation } = result;
   return (
     <div className="wd-imp-result" role="status">
@@ -771,6 +771,7 @@ function ResultBox({ result }: { result: Result }) {
           {result.geo
             ? $t('wd.pages.PropertyImport.ohneStandortInDer', { join: noLocation.slice(0, 15).join(', '), w: noLocation.length > 15 ? $t('wd.pages.PropertyImport.undWeitere2', { w: noLocation.length - 15 }) : '' })
             : $t('wd.pages.PropertyImport.denStandortLegstDu')}
+          {dachLand && ` ${$t('wd.pages.PropertyImport.bisDahinFehlenDort')}`}
           {result.geo && result.noPlace > 0 && $t('wd.pages.PropertyImport.tippMitPlzUnd')}
         </p>
       )}

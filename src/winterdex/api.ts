@@ -224,6 +224,7 @@ export function propertyRow(
   orgId: string,
   input: PropertyInput,
   existing?: Property,
+  /** Punkt = setzen · null = leeren · nicht angegeben = der bisherige */
   location?: { lat: number; lng: number } | null,
   neu?: NeuesObjekt,
 ): Property {
@@ -232,8 +233,8 @@ export function propertyRow(
     org_id: orgId,
     name: input.name,
     address: input.address,
-    lat: location?.lat ?? existing?.lat ?? null,
-    lng: location?.lng ?? existing?.lng ?? null,
+    lat: location === null ? null : (location?.lat ?? existing?.lat ?? null),
+    lng: location === null ? null : (location?.lng ?? existing?.lng ?? null),
     customer_name: input.customer_name,
     customer_contact: input.customer_contact,
     areas: input.areas,
@@ -250,12 +251,19 @@ export async function saveProperty(
   orgId: string,
   input: PropertyInput,
   existing?: Property,
-  /** neuer Standort (z. B. „Hier stehe ich“) — sonst bleibt der bisherige */
-  location?: { lat: number; lng: number },
+  /** neuer Standort (z. B. „Hier stehe ich“), null = leeren (Adresse geändert und nicht gefunden) — sonst bleibt der bisherige */
+  location?: { lat: number; lng: number } | null,
   /** neues Objekt: im Formular einmal festgelegte Kennung (neuesObjekt()) — Wiederholen legt nichts doppelt an */
   neu?: NeuesObjekt,
 ): Promise<void> {
-  const { error } = await sb.from('property').upsert(propertyRow(orgId, input, existing, location, neu));
+  const zeile: Partial<Property> = propertyRow(orgId, input, existing, location, neu);
+  // Standort nicht geändert → gar nicht mitschicken: Sonst schriebe ein länger offenes Formular den Stand von damals zurück und
+  // löschte einen Standort, den inzwischen die App vor Ort oder der Server aus der Adresse gesetzt hat (24.12.2026).
+  if (existing && location === undefined) {
+    delete zeile.lat;
+    delete zeile.lng;
+  }
+  const { error } = await sb.from('property').upsert(zeile);
   if (error) fail($t('wd.api.objektKonnteNichtGespeichert'), error);
 }
 
