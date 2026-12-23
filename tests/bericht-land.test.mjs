@@ -1,7 +1,7 @@
 // Prüfberichte der acht Prüf-Apps: Jeder Bericht nennt nur Vorschriften aus dem Land des Betriebs (src/pruefen/berichtLand.ts).
 // Vorher standen deutsche Quellen (DGUV, ASR, TRBS, DIN …) auch in Berichten für Österreich und die Schweiz.
 //   [1] AT/CH: eigener Rechtssatz, nichts aus einem anderen Land
-//   [2] DE: Wortlaut in Tabelle und Prüfart unverändert
+//   [2] DE: Wortlaut in Tabelle und Prüfart unverändert, Rechtssatz wie in den Apps (dort am 19.11.2026 berichtigt)
 //   [3] Land ohne Rechtssatz: neutraler Satz, kein „undefined“, keine Vorschrift aus DE/AT/CH
 //   Nur erfundene Daten, kein Netz.   Aufruf:  node tests/bericht-land.test.mjs
 import { registerHooks } from 'node:module';
@@ -70,6 +70,8 @@ for (const app of Object.keys(DE_FEST)) {
   }
   const de = await bericht(app, 'DE');
   check('DE: Wortlaut unverändert', DE_FEST[app].every((x) => de.includes(x)), DE_FEST[app].find((x) => !de.includes(x)));
+  check('DE: eigener Rechtssatz, nichts aus AT/CH', satz(de).startsWith('Grundlage: ') && !stelle(de, EIGEN.AT) && !stelle(de, EIGEN.CH), stelle(de, EIGEN.AT) ?? stelle(de, EIGEN.CH));
+  check('DE: keine zurückgezogene DGUV Regel 108-007', !de.includes('108-007'));
   const fr = await bericht(app, 'FR');
   check('anderes Land: neutraler Satz, kein „undefined“', satz(fr) === NEUTRAL && !fr.includes('undefined'), satz(fr));
   const fund = Object.values(EIGEN).map((m) => stelle(fr, m)).find(Boolean);

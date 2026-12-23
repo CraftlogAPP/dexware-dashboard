@@ -212,7 +212,7 @@ export interface DefectWithPhotos extends Defect {
 
 // Rechtsgrundlage je Land — erscheint im Berichtskopf (wie mobile pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
-  DE: 'Grundlage: Bereitstellungs- und Kontrollpflichten des Arbeitgebers (ArbSchG; ASR A2.2 „Maßnahmen gegen Brände") i. V. m. DIN 14406-4 (Instandhaltung tragbarer Feuerlöscher durch Sachkundige, spätestens alle 2 Jahre) und BetrSichV (innere Prüfung alle 5 Jahre, Festigkeitsprüfung alle 10 Jahre).',
+  DE: 'Grundlage: Bereitstellungs- und Kontrollpflichten des Arbeitgebers (ArbSchG; ASR A2.2 „Maßnahmen gegen Brände") i. V. m. DIN 14406-4 (Instandhaltung tragbarer Feuerlöscher durch Sachkundige, spätestens alle 2\u00a0Jahre) und BetrSichV (Druckbehälter: innere Prüfung und Festigkeitsprüfung, Höchstfristen je nach Prüfzuständigkeit 5 bzw. 10\u00a0Jahre).',
   AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und § 13 Arbeitsstättenverordnung (AStV) — Überprüfung von Löschgeräten mindestens alle zwei Kalenderjahre, längstens nach 27\u00a0Monaten, durch fachkundige Personen — i. V. m. TRVB 124 F bzw. ÖNORM F 1053.',
   CH: 'Grundlage: Brandschutzvorschriften der VKF und Arbeitsmittel-Pflichten nach VUV; die periodische Wartung richtet sich nach den Herstellerangaben.',
 };

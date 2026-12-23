@@ -80,7 +80,7 @@ export function Report() {
       <h1>Prüfbericht-PDF</h1>
       <p className="muted" style={{ marginTop: -6 }}>
         Prüfbericht Regalinspektion je Lager und Zeitraum — mit Rechtsgrundlage
-        (DIN EN 15635 / DGUV Regel 108-007), Checklisten-Ergebnissen, Regal-Inventar,
+        (DIN EN 15635 / DGUV Information 208-061), Checklisten-Ergebnissen, Regal-Inventar,
         Schadens-Liste im Ampelverfahren, GPS-Stempeln und Foto-Anhang. {pdfSaveHint()}
       </p>
 

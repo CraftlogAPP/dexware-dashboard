@@ -305,7 +305,7 @@ export interface DefectWithPhotos extends Defect {
 
 // Rechtsgrundlage je Land — erscheint im Berichtskopf (wie mobile pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
-  DE: 'Grundlage: BetrSichV i. V. m. PSA-Benutzungsverordnung — Pflicht zur sicheren Bereitstellung und Prüfung von PSA gegen Absturz — sowie DGUV Regel 112-198/112-199 und DGUV Grundsatz 312-906: Sicht-/Funktionskontrolle durch die Benutzerin/den Benutzer vor jeder Benutzung, mindestens alle 12 Monate Prüfung durch eine sachkundige Person (EN 365), außerdem nach Sturzbelastung oder erkennbarer Beschädigung. Ablegereife nach Herstellerangabe.',
+  DE: 'Grundlage: PSA-Benutzungsverordnung und DGUV Vorschrift 1 i. V. m. DGUV Regel 112-198/112-199 und DGUV Grundsatz 312-906 — PSA gegen Absturz mindestens alle 12\u00a0Monate durch eine sachkundige Person prüfen (EN 365), außerdem nach Sturzbelastung oder erkennbarer Beschädigung; Ablegereife nach Herstellerangaben (Produktnormen u. a. EN 361 / EN 354 / EN 355 / EN 360 / EN 362).',
   AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) i. V. m. § 14 der Verordnung Persönliche Schutzausrüstung (PSA-V) — PSA gegen Absturz nach Bedarf, mindestens jedoch einmal jährlich, durch eine fachkundige Person prüfen und das Ergebnis in einem Prüfbefund festhalten (§ 14 Abs. 7 PSA-V); Herstellerangaben und Stand der Technik beachten (EN 365).',
   CH: 'Grundlage: Verordnung über die Unfallverhütung (VUV) — Instandhaltungs- und Prüfpflichten für Arbeitsmittel/PSA — i. V. m. EKAS-Richtlinien und Hersteller-Vorgaben (periodische Prüfung von PSA gegen Absturz, üblich jährlich; EN 365).',
 };
