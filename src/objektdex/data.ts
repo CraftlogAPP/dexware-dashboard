@@ -19,6 +19,7 @@ import type {
   PropertyInput,
   ServiceInput,
 } from './types';
+import { leseWahl, type FeiertagWahl } from './feiertagWahl';
 import { hatTerminSpalten, leistungLesen, turnusSpalten } from './festeTermine';
 import type { OdLeistungNeu, OdObjektNeu, OdStreckeKurz, OdStreckeNeu } from './uebernahme';
 import { $t } from '../i18n/index.ts';
@@ -67,6 +68,13 @@ export interface OdData {
   listRoutes(): Promise<OdStreckeKurz[]>;
   createRoutes(rows: OdStreckeNeu[]): Promise<void>;
   createServices(rows: OdLeistungNeu[]): Promise<void>;
+  /**
+   * Gewählte Feiertage (Abfuhrkalender): stehen im Konto des Nutzers, dieselben wie in der App. null = gerade nicht bekannt, dann wird
+   * keine Auswahl angeboten. Wirft nie.
+   */
+  feiertageLesen(): Promise<FeiertagWahl | null>;
+  /** Wahl ändern, immer vom Stand im Konto aus: Sonst ginge verloren, was inzwischen am Handy gewählt wurde. Wirft, wenn es nicht klappt. */
+  feiertageAendern(neu: (bisher: FeiertagWahl) => FeiertagWahl): Promise<FeiertagWahl>;
 }
 
 // ---------------------------------------------------------------------------- Berliner Tagesgrenzen
@@ -122,7 +130,23 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
     if (error.code === '23505' && rows.length === 1) return;
     fail($t('od.data.konntenNichtAngelegtWerden', { what }), error);
   }
+  /** Feld in user_metadata, wie in der App (lib/feiertagKonto.ts) */
+  const FEIERTAGE = 'feiertage';
+  async function feiertageLesen(): Promise<FeiertagWahl | null> {
+    // getUser fragt den Server: Die Sitzung im Browser kennt nicht, was am Handy gewählt wurde
+    const user = await Promise.race([sb.auth.getUser().then((r) => r.data.user, () => null), new Promise<null>((r) => setTimeout(() => r(null), 5000))]);
+    return user ? leseWahl(user.user_metadata?.[FEIERTAGE]) : null;
+  }
   return {
+    feiertageLesen,
+    async feiertageAendern(neu) {
+      const bisher = await feiertageLesen();
+      if (!bisher) throw new Error($t('rahmen.auth.LoginScreen.keineVerbindungZumServer'));
+      const wahl = neu(bisher);
+      const { error } = await sb.auth.updateUser({ data: { [FEIERTAGE]: wahl } });
+      if (error) fail($t('od.data.feiertageNichtGespeichert'), error);
+      return wahl;
+    },
     async listProperties() {
       const { data, error } = await fetchAllRows<OdProperty>((a, b) => sb.from('property').select('*').order('name').order('id').range(a, b));
       if (error) fail($t('od.data.objekteKonntenNichtGeladen'), error);

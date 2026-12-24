@@ -1,9 +1,11 @@
 // ObjektDex — Abfuhrkalender einlesen: aus den gelesenen Abfällen (abfuhrkalender.ts) wird je Abfall eine Leistung mit festen
 // Terminen. Hat das Objekt schon feste Termine mit diesem Namen, kommen die neuen Tage dort hinein, statt dass eine zweite Leistung
 // entsteht. Heißt dieselbe Tonne dort anders, wird gefragt. Gleich wie in der App (AbfuhrkalenderScreen). Ein Plan kann für mehrere Objekte auf einmal gelten.
-import { ausAbfuhrTagen, gleicherName, gleicheTonnen, paare, RAUSSTELLEN, rausstellenVon, tonnenart, type Rausstellen, type TerminListe, type Tonnenart, type TonnenFrage } from './abfuhrkalender.ts';
+import { artVon, ausAbfuhrTagen, gleicherName, gleicheTonnen, mitGebiet, paare, RAUSSTELLEN, rausstellenVon, tonnenart, type Rausstellart, type Rausstellen, type TerminListe, type Tonnenart, type TonnenFrage } from './abfuhrkalender.ts';
 import type { OdData } from './data.ts';
-import { istTonne, listeVon, terminSpalten } from './festeTermine.ts';
+import type { Gebiet } from './feiertage.ts';
+import { angepasst, bekannteGebiete, gebietFuer, LEERE_WAHL, type FeiertagWahl, type Frage } from './feiertagWahl.ts';
+import { alsSpalten, alsTonnenleistung, istTonne, listeVon, terminSpalten, type Tonnenleistung } from './festeTermine.ts';
 import { alsTurnus } from './heute.ts';
 import { addDays, cadenceText, type Day } from './turnus.ts';
 import type { OdService, ServiceInput } from './types.ts';
@@ -23,7 +25,11 @@ export interface AbfallZeile {
 }
 /** Feste Termine aller laufenden Tonnen (eines Objekts oder des ganzen Betriebs): Daran zeigt sich, wann hier rausgestellt wird */
 export const tonnenTermine = (services: readonly OdService[], propertyId?: string): TerminListe[] =>
-  services.filter((s) => s.active && s.cadence === 'dates' && istTonne(s) && (!propertyId || s.property_id === propertyId)).map(listeVon);
+  laufendeTonnen(services).filter((s) => !propertyId || s.property_id === propertyId).map(listeVon);
+const laufendeTonnen = (services: readonly OdService[]) => services.filter((s) => s.active && s.cadence === 'dates' && istTonne(s));
+/** Laufende Tonnen dieser Objekte, wie feiertagWahl.ts sie braucht */
+export const tonnenAn = (services: readonly OdService[], objektIds: readonly string[]): Tonnenleistung[] =>
+  laufendeTonnen(services).filter((s) => objektIds.includes(s.property_id)).map(alsTonnenleistung);
 
 /** Von Hand ausgewählte Tage ersetzen keinen Zeitraum, sie kommen nur dazu */
 export const NUR_DAZU: { von: Day; bis: Day } = { von: '9999-12-31', bis: '0000-01-01' };
@@ -32,6 +38,23 @@ const ausDatei = (z: AbfallZeile) => z.von <= z.bis;
 /** Die Datei nennt den Abend davor (n = 1, zurück −1): Abfuhr ist jeweils am Tag danach. Von Hand Angelegtes bleibt. */
 export const tageVerschieben = (zeilen: readonly AbfallZeile[], n: number, heute: Day): AbfallZeile[] =>
   zeilen.map((z) => (n && ausDatei(z) ? { ...z, tage: z.tage.map((d) => addDays(d, n)).filter((d) => d >= heute), von: addDays(z.von, n), bis: addDays(z.bis, n) } : z));
+
+/** Vorhandene Leistung mit anderen Terminen: Alles andere bleibt, wie es ist */
+const mitTerminen = (s: OdService, termine: { due_dates: Day[]; due_until: Day[] }): ServiceInput & { id: string } => ({
+  id: s.id,
+  property_id: s.property_id,
+  name: s.name,
+  cadence: 'dates',
+  weekdays: [],
+  month_day: null,
+  start_on: s.start_on,
+  notes: s.notes,
+  ...termine,
+});
+/** „Termine anpassen?“ mit Ja beantwortet. `services` frisch gelesen: Geändert wird nur, was noch so dasteht wie gezeigt. */
+export async function termineAnpassen(services: readonly OdService[], ja: Frage[], data: Pick<OdData, 'saveService'>): Promise<void> {
+  for (const neu of angepasst(services.map(alsTonnenleistung), ja)) await data.saveService(mitTerminen(services.find((s) => s.id === neu.id)!, alsSpalten(neu)));
+}
 
 export type Auftrag = { art: 'neu'; zeile: OdLeistungNeu } | { art: 'ersetzen'; eingabe: ServiceInput & { id: string }; bisher: OdService };
 
@@ -98,7 +121,11 @@ export const ersterRausstellTag = (zeilen: readonly AbfallZeile[], wann: Rausste
 /** @param neueId feste Kennung je Abfall — ein zweiter Versuch nach verlorener Antwort legt nichts doppelt an */
 export function abfuhrAuftraege(x: {
   zeilen: readonly AbfallZeile[];
-  wann: Rausstellen;
+  wann: Rausstellart;
+  /** Feiertage, die der Nutzer hier für alle gewählten Objekte ausgesucht hat. null = jedes Objekt behält seine */
+  gebiet?: Gebiet | null;
+  /** gewählte Feiertage aus dem Konto */
+  feier?: FeiertagWahl;
   services: readonly OdService[];
   propertyId: string;
   heute: Day;
@@ -109,6 +136,8 @@ export function abfuhrAuftraege(x: {
 }): Auftrag[] {
   const neu = angekreuzt(x.zeilen);
   const { ziel } = gleicheTonnen(neu, laufende(x.services), [x.propertyId], x.antworten);
+  const feier = x.feier ?? LEERE_WAHL;
+  const regel = mitGebiet(x.wann, x.gebiet ?? gebietFuer(feier, x.propertyId));
   const sort = 1 + Math.max(-1, ...x.services.filter((s) => s.property_id === x.propertyId).map((s) => s.sort));
   let n = 0;
   return neu.map((z): Auftrag => {
@@ -117,18 +146,8 @@ export function abfuhrAuftraege(x: {
       return {
         art: 'ersetzen',
         bisher,
-        eingabe: {
-          id: bisher.id,
-          property_id: bisher.property_id,
-          name: bisher.name,
-          cadence: 'dates',
-          weekdays: [],
-          month_day: null,
-          start_on: bisher.start_on,
-          notes: bisher.notes,
-          // ein neuer Kalender ersetzt nur den Zeitraum, den er selbst nennt
-          ...terminSpalten(listeVon(bisher), z.tage, x.wann, x.heute, x.heuteGetan.has(bisher.id), z),
-        },
+        // ein neuer Kalender ersetzt nur den Zeitraum, den er selbst nennt
+        eingabe: mitTerminen(bisher, terminSpalten(listeVon(bisher), z.tage, regel, x.heute, x.heuteGetan.has(bisher.id), z, bekannteGebiete(feier))),
       };
     return {
       art: 'neu',
@@ -143,7 +162,7 @@ export function abfuhrAuftraege(x: {
         start_on: x.heute,
         sort: sort + n++,
         notes: null,
-        ...terminSpalten(listeVon(null), z.tage, x.wann, x.heute),
+        ...terminSpalten(listeVon(null), z.tage, regel, x.heute),
       },
     };
   });
@@ -179,10 +198,25 @@ export function andereTage(x: PlanFuerObjekte): AndereTage[] {
     }
   return [...m.values()];
 }
-/** Die Einstellung, bei der alle vorhandenen Termine bleiben, wie sie sind. null = gibt es nicht, die Objekte sind verschieden eingestellt */
-export function bleibtBei(x: PlanFuerObjekte, gemerkt: Rausstellen | null): Rausstellen | null {
-  const ueblich = rausstellenVon(x.objektIds.flatMap((id) => tonnenTermine(x.services, id)), x.heute, tonnenTermine(x.services), gemerkt);
-  return [ueblich, ...RAUSSTELLEN].find((wann) => !andereTage({ ...x, wann }).length) ?? null;
+/** Was im Formular eingestellt ist. gebiet null = jedes Objekt behält die Feiertage, die für es gelten */
+export interface Einstellung {
+  wann: Rausstellart;
+  gebiet: Gebiet | null;
+}
+/**
+ * Die erste Einstellung, bei der alle vorhandenen Termine bleiben, wie sie sind: zuerst eine andere Zeit zum Rausstellen, dann andere
+ * Feiertage. null = gibt es nicht, die Objekte sind verschieden eingestellt
+ * @param mitFeiertagen  Der Betrieb kann Feiertage wählen
+ */
+export function bleibtBei(x: PlanFuerObjekte, gemerkt: Rausstellart | null, mitFeiertagen = false): Einstellung | null {
+  const feier = x.feier ?? LEERE_WAHL;
+  const gebiet = x.gebiet ?? null;
+  const ueblich = artVon(rausstellenVon(x.objektIds.flatMap((id) => tonnenTermine(x.services, id)), x.heute, tonnenTermine(x.services), gemerkt, gebietFuer(feier, x.objektIds[0])));
+  const moeglich: Einstellung[] = [
+    ...[ueblich, ...RAUSSTELLEN].map((wann) => ({ wann, gebiet })),
+    ...(mitFeiertagen && x.wann === 'arbeitstag' ? ['', ...bekannteGebiete(feier)].map((g): Einstellung => ({ wann: 'arbeitstag', gebiet: g })) : []),
+  ];
+  return moeglich.find((e) => !andereTage({ ...x, ...e }).length) ?? null;
 }
 
 /** Nach zwei Fehlern hintereinander liegt es nicht am Objekt, sondern an der Verbindung oder am Konto */
@@ -204,7 +238,9 @@ export interface Uebernahme {
 export async function planSpeichern(x: {
   objektIds: readonly string[];
   zeilen: readonly AbfallZeile[];
-  wann: Rausstellen;
+  wann: Rausstellart;
+  gebiet?: Gebiet | null;
+  feier?: FeiertagWahl;
   services: readonly OdService[];
   heute: Day;
   heuteGetan: ReadonlySet<string>;

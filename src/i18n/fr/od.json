@@ -331,5 +331,6 @@
  "od.turnus.abfuhrHeute": "collecte aujourd’hui",
  "od.turnus.rausAbfuhr": "à sortir, collecte {{tag}}",
  "od.turnus.zuTunTermin": "à faire, échéance {{tag}}",
- "od.turnus.terminHeute": "échéance aujourd’hui"
+ "od.turnus.terminHeute": "échéance aujourd’hui",
+ "od.data.feiertageNichtGespeichert": "Jours fériés non enregistrés"
 }

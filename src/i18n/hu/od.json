@@ -326,5 +326,6 @@
  "od.turnus.abfuhrHeute": "ma elszállítás",
  "od.turnus.rausAbfuhr": "ki kell tenni, elszállítás: {{tag}}",
  "od.turnus.zuTunTermin": "teendő, időpont: {{tag}}",
- "od.turnus.terminHeute": "az időpont ma van"
+ "od.turnus.terminHeute": "az időpont ma van",
+ "od.data.feiertageNichtGespeichert": "Az ünnepnapok nincsenek mentve"
 }

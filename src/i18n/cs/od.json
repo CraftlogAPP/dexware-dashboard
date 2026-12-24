@@ -331,5 +331,6 @@
  "od.turnus.abfuhrHeute": "svoz dnes",
  "od.turnus.rausAbfuhr": "dát ven, svoz {{tag}}",
  "od.turnus.zuTunTermin": "udělat, termín {{tag}}",
- "od.turnus.terminHeute": "termín dnes"
+ "od.turnus.terminHeute": "termín dnes",
+ "od.data.feiertageNichtGespeichert": "Svátky neuloženy"
 }

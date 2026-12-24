@@ -19,8 +19,8 @@ const prof = mkdtempSync(path.join(tmpdir(), 'edge-jn-'));
 const edge = spawn(EDGE, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const WEG = '00001000-0000-4000-8000-000000000001'; // WEG Lindenstraße 12 — gleiche Adresse in WinterDex
-const RING = '00001000-0000-4000-8000-000000000003'; // Bürohaus Am Ring 5 — kein WinterDex-Objekt
+const WEG = '00001001-0000-4000-8000-000000000001'; // WEG Lindenstraße 12 — gleiche Adresse in WinterDex
+const RING = '00001003-0000-4000-8000-000000000003'; // Bürohaus Am Ring 5 — kein WinterDex-Objekt
 
 let ok = 0;
 let fail = 0;

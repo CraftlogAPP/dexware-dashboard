@@ -375,6 +375,34 @@ tr.od-ended td {
   margin-top: 8px;
 }
 
+/* Feiertage: Auswahl unter „Am letzten Arbeitstag davor“, auf der ersten Seite als Vorgabe für alle Objekte */
+.od-feiertage {
+  margin-top: 12px;
+}
+.od-feiertage .field {
+  margin-bottom: 0;
+}
+.od-feiertage-alle {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.od-feiertage-voll:not(.lang) {
+  display: none;
+}
+@media (max-width: 600px) {
+  .od-feiertage-voll:not(.lang) {
+    display: block;
+  }
+}
+.od-andere-tage > .btn {
+  margin-top: 10px;
+}
+.od-termine-lang {
+  max-height: 46vh;
+  margin-bottom: 14px;
+}
+
 /* kommende Termine, einzeln verschiebbar */
 .od-termine {
   max-height: 220px;

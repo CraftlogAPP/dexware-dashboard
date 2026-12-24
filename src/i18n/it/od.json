@@ -326,5 +326,6 @@
  "od.turnus.abfuhrHeute": "raccolta oggi",
  "od.turnus.rausAbfuhr": "da portare fuori, raccolta {{tag}}",
  "od.turnus.zuTunTermin": "da fare, scadenza {{tag}}",
- "od.turnus.terminHeute": "scadenza oggi"
+ "od.turnus.terminHeute": "scadenza oggi",
+ "od.data.feiertageNichtGespeichert": "Giorni festivi non salvati"
 }

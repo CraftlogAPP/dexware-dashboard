@@ -346,4 +346,5 @@ registrieren({
   'od.turnus.rausAbfuhr': 'rausstellen, Abfuhr {{tag}}',
   'od.turnus.zuTunTermin': 'zu tun, Termin {{tag}}',
   'od.turnus.terminHeute': 'Termin heute',
+  'od.data.feiertageNichtGespeichert': 'Feiertage nicht gespeichert',
 });

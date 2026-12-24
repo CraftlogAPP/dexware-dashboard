@@ -1,7 +1,8 @@
 // ObjektDex — feste Termine (Abfuhrkalender): Zeile der Datenbank ↔ Leistung, Kalendertag (Abfuhr) ↔ Arbeitstag.
 // In der Datenbank bleibt die Leistung cadence = 'on_demand'; die Tage stehen in service.due_dates (rausstellen) und
 // gleich lang in service.due_until (Abfuhrtag dazu, NACHTRAG-FESTE-TERMINE-2026-12-23). So zeigen ältere App-Versionen „Nach Bedarf“ und verlieren nichts.
-import { abfuhrTage, neueTermine, RAUSSTELLEN, tagUmschalten, tonnenart, type Rausstellen, type TerminListe } from './abfuhrkalender.ts';
+import { abfuhrTage, neueTermine, RAUSSTELLEN, tagUmschalten, tonnenart, type Rausstellart, type Rausstellen, type TerminListe } from './abfuhrkalender.ts';
+import type { Gebiet } from './feiertage.ts';
 import { abfuhrTagZu, isDue, type Cadence, type Day, type TurnusSpec } from './turnus.ts';
 import type { OdService } from './types.ts';
 
@@ -44,12 +45,22 @@ export function turnusSpalten(s: ZeileMitTurnus & { month_day: number | null; mo
 
 export const listeVon = (s: { due_dates?: Day[] | null; due_until?: Day[] | null } | null | undefined): TerminListe => ({ dueDates: s?.due_dates ?? [], dueUntil: s?.due_until ?? s?.due_dates ?? [] });
 
+/** Eine Leistung mit den Feldnamen der App: So bleibt feiertagWahl.ts hier dieselbe Datei wie dort */
+export interface Tonnenleistung extends TerminListe {
+  id: string;
+  propertyId: string;
+  name: string;
+  active: boolean;
+  cadence: Cadence;
+}
+export const alsTonnenleistung = (s: OdService): Tonnenleistung => ({ id: s.id, propertyId: s.property_id, name: s.name, active: s.active, cadence: s.cadence, ...listeVon(s) });
+
 /** Geht es um eine Tonne? Alles andere mit festen Terminen (Treppenhausreinigung) wird nicht „rausgestellt“. */
 export const istTonne = (s: Pick<OdService, 'template_key' | 'name'>): boolean => s.template_key === 'bins' || tonnenart(s.name) !== 'sonst';
 
 const MERKER = 'od.rausstellen';
 /** Zuletzt in diesem Browser gespeicherte Einstellung „Wann rausstellen?“ — zählt nur, wenn die Termine selbst nichts verraten */
-export function gemerktesRausstellen(): Rausstellen | null {
+export function gemerktesRausstellen(): Rausstellart | null {
   try {
     const w = localStorage.getItem(MERKER);
     return RAUSSTELLEN.find((r) => r === w) ?? null;
@@ -57,7 +68,7 @@ export function gemerktesRausstellen(): Rausstellen | null {
     return null;
   }
 }
-export function rausstellenMerken(wann: Rausstellen): void {
+export function rausstellenMerken(wann: Rausstellart): void {
   try {
     localStorage.setItem(MERKER, wann);
   } catch {
@@ -91,9 +102,10 @@ export const alsSpalten = (l: TerminListe) => ({ due_dates: l.dueDates, due_unti
  * Abfuhrtage → Spalten der Datenbank. Vergangenes bleibt, wie es war.
  * @param heuteErledigt heute schon ein Einsatz mit dieser Leistung
  * @param zeitraum      nur diesen Zeitraum ersetzen (neue Kalenderdatei); null = alles Künftige
+ * @param vorher        Gebiete, mit deren Feiertagen die vorhandenen Termine gerechnet sein können (feiertagWahl.ts)
  */
-export function terminSpalten(alt: TerminListe, tage: readonly Day[], wann: Rausstellen, heute: Day, heuteErledigt = false, zeitraum: { von: Day; bis: Day } | null = null): { due_dates: Day[]; due_until: Day[] } {
-  return alsSpalten(neueTermine(alt, [...tage], wann, heute, zeitraum, heuteErledigt));
+export function terminSpalten(alt: TerminListe, tage: readonly Day[], wann: Rausstellen, heute: Day, heuteErledigt = false, zeitraum: { von: Day; bis: Day } | null = null, vorher: readonly Gebiet[] = []): { due_dates: Day[]; due_until: Day[] } {
+  return alsSpalten(neueTermine(alt, [...tage], wann, heute, zeitraum, heuteErledigt, vorher));
 }
 
 /** Wie viele Termine noch kommen (ab heute) und der letzte Abfuhrtag — damit niemand übersieht, dass der Plan ausläuft. */

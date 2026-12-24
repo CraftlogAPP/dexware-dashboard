@@ -2,6 +2,7 @@
 // Gleicher Beispiel-Betrieb wie die App (ObjektDex/mobile/src/lib/demo.ts): 6 Objekte, Leistungen, 6 Wochen Einsätze,
 // Mängel. Alles im Speicher — nach dem Neuladen wieder wie vorher. Wird nur per lazy import im Dev geladen.
 import type { OdData } from './data';
+import { LEERE_WAHL, type FeiertagWahl } from './feiertagWahl';
 import {
   addDays,
   dayOf,
@@ -17,7 +18,8 @@ import type { OdStreckeKurz, WdQuelle } from './uebernahme';
 import type { WdNachweisQuelle } from './jahresnachweis';
 import type { OperationAction, OperationWithPhotos } from '../winterdex/types';
 
-const did = (kind: number, n: number) => `0000${kind}000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+// auch die ersten acht Zeichen verschieden wie bei echten Kennungen: Die Wahl der Feiertage merkt sich nur diese
+const did = (kind: number, n: number) => `0000${kind}${String(n % 1000).padStart(3, '0')}-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const ORG = '00000000-0000-4000-8000-0000000000aa';
 
 type P = Pick<OdProperty, 'name' | 'address' | 'lat' | 'lng' | 'customer_name'> & Partial<OdProperty>;
@@ -415,6 +417,7 @@ export function createDemoStore(opts: { pro?: boolean; wdPro?: boolean } = {}): 
 
   const wait = <T,>(v: T) => new Promise<T>((r) => setTimeout(() => r(v), 120));
   const photoCache = new Map<string, string[]>();
+  let feiertage: FeiertagWahl = LEERE_WAHL;
 
   const data: OdData = {
     listProperties: () => wait([...properties].sort((a, b) => a.name.localeCompare(b.name, 'de'))),
@@ -450,6 +453,8 @@ export function createDemoStore(opts: { pro?: boolean; wdPro?: boolean } = {}): 
       await wait(null);
     },
     festeTermineMoeglich: () => wait(true),
+    feiertageLesen: () => wait(feiertage),
+    feiertageAendern: (neu) => wait((feiertage = neu(feiertage))),
     async setServiceActive(id, active) {
       const x = services.find((q) => q.id === id);
       if (x) {

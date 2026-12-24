@@ -1,7 +1,7 @@
 // ObjektDex — feste Termine auswählen: Jahresübersicht zum Antippen, „ab hier weiter ausfüllen“ für Pläne ohne Datei, und die
 // Wahl, wann die Arbeit zu tun ist. Gewählt wird immer der Tag, der im Plan steht (Abfuhrtag).
-import { useMemo, useState } from 'react';
-import { paare, rausVerschieben, vorausfuellen, type Rausstellen, type TerminListe } from './abfuhrkalender';
+import { useMemo, useState, type ReactNode } from 'react';
+import { paare, rausVerschieben, vorausfuellen, type Rausstellart, type TerminListe } from './abfuhrkalender';
 import { addDays, addMonths, daysInMonth, formatDay, formatTagKurz, isoDow, WEEKDAY_SHORT, type Day } from './turnus';
 import { $t, $gebiet } from '../i18n/index.ts';
 import '../i18n/de/od-pages.ts';
@@ -10,13 +10,13 @@ import '../i18n/de/od-pages.ts';
 const MONATE = 13;
 const MONATE_MAX = 37;
 
-const WANN_TEXT: Record<Rausstellen, string> = { tag: 'od.pages.TerminKalender.amAbfuhrtag', vortag: 'od.pages.TerminKalender.amVortag', arbeitstag: 'od.pages.TerminKalender.amArbeitstag' };
+const WANN_TEXT: Record<Rausstellart, string> = { tag: 'od.pages.TerminKalender.amAbfuhrtag', vortag: 'od.pages.TerminKalender.amVortag', arbeitstag: 'od.pages.TerminKalender.amArbeitstag' };
 /** So heißt die Einstellung im Knopf (bei Tonnen) */
-export const wannText = (w: Rausstellen): string => $t(WANN_TEXT[w]);
+export const wannText = (w: Rausstellart): string => $t(WANN_TEXT[w]);
 
 /** „Am Abfuhrtag · Am Tag davor · Am letzten Arbeitstag davor“ (Arbeitstag = Montag bis Freitag) */
-export function WannWahl({ titel, amTag, hinweis, tonnen, wert, onChange }: { titel: string; amTag: string; /** was „Arbeitstag“ heißt, und dass Feiertage nicht zählen */ hinweis: string; /** es geht um Tonnen: Manche Orte erlauben das Rausstellen erst am Vorabend */ tonnen: boolean; wert: Rausstellen; onChange: (w: Rausstellen) => void }) {
-  const wahl: [Rausstellen, string][] = [
+export function WannWahl({ titel, amTag, hinweis, tonnen, wert, feiertage, onChange }: { titel: string; amTag: string; /** was „Arbeitstag“ heißt und welche Feiertage zählen */ hinweis: string; /** es geht um Tonnen: Manche Orte erlauben das Rausstellen erst am Vorabend */ tonnen: boolean; wert: Rausstellart; /** Auswahl der Feiertage, steht nur beim letzten Arbeitstag */ feiertage?: ReactNode; onChange: (w: Rausstellart) => void }) {
+  const wahl: [Rausstellart, string][] = [
     ['tag', amTag],
     ['vortag', $t('od.pages.TerminKalender.amVortag')],
     ['arbeitstag', $t('od.pages.TerminKalender.amArbeitstag')],
@@ -31,6 +31,7 @@ export function WannWahl({ titel, amTag, hinweis, tonnen, wert, onChange }: { ti
           </button>
         ))}
       </div>
+      {wert === 'arbeitstag' && feiertage && <div className="od-feiertage">{feiertage}</div>}
       {wert !== 'tag' && <div className="od-hinweis">{hinweis}</div>}
       {wert === 'arbeitstag' && tonnen && <div className="od-hinweis">{$t('od.pages.TerminKalender.fruehRaus')}</div>}
     </div>

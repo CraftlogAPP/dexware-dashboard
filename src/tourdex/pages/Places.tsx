@@ -5,6 +5,7 @@ import { FormDialog, orNull, s, type FormValues } from '../../components/form';
 import { gpsLabel } from '../../lib/format';
 import { deletePlace, fetchPlaces, insertPlace, updatePlace } from '../api';
 import { CategoryBadge } from '../badges';
+import { standortAenderung, standortFrage } from '../ortStandort';
 import {
   CATEGORY_LABELS,
   PLACE_TYPE_LABELS,
@@ -34,7 +35,7 @@ export function Places() {
       if (!session) throw new Error($t('td.pages.Places.nichtAngemeldet'));
       await insertPlace(client, session.user.id, input);
     } else {
-      await updatePlace(client, editing.id, input);
+      await updatePlace(client, editing.id, { ...input, ...standortAenderung(editing, v) });
     }
     state.reload();
   }
@@ -160,6 +161,7 @@ export function Places() {
                   ? $t('td.pages.Places.koordinatenKommenAusDer')
                   : undefined,
             },
+            ...standortFrage(editing),
             {
               key: 'defaultCategory',
               label: $t('td.pages.Places.standardKategorie'),

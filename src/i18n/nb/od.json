@@ -326,5 +326,6 @@
  "od.turnus.abfuhrHeute": "henting i dag",
  "od.turnus.rausAbfuhr": "settes ut, henting {{tag}}",
  "od.turnus.zuTunTermin": "å gjøre, dato {{tag}}",
- "od.turnus.terminHeute": "datoen er i dag"
+ "od.turnus.terminHeute": "datoen er i dag",
+ "od.data.feiertageNichtGespeichert": "Helligdagene ble ikke lagret"
 }

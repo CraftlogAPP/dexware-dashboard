@@ -6,8 +6,12 @@ import { Modal } from '../../components/form';
 import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { useOd } from '../context';
 import type { OdData } from '../data';
-import { leseKalender, rausstellenVon, rausstellTag, ueblicherAbstand, type KalenderErgebnis, type Rausstellen, type Tonnenart } from '../abfuhrkalender';
-import { alteGruppen, andereTage, bleibtBei, ersterRausstellTag, gleicheAnObjekten, NUR_DAZU, planSpeichern, tageVerschieben, tonnenTermine, type AbfallZeile } from '../abfuhrPlan';
+import { artVon, leseKalender, mitGebiet, rausstellenVon, rausstellTag, ueblicherAbstand, type KalenderErgebnis, type Rausstellart, type Tonnenart } from '../abfuhrkalender';
+import { alteGruppen, andereTage, bleibtBei, ersterRausstellTag, gleicheAnObjekten, NUR_DAZU, planSpeichern, tageVerschieben, termineAnpassen, tonnenAn, tonnenTermine, type AbfallZeile } from '../abfuhrPlan';
+import { betriebsLand } from '../betrieb.ts';
+import { FeiertagFeld, gebietText, gelasseneLesen, gelasseneMerken, TermineAnpassen, vorbeiText } from '../FeiertagAuswahl';
+import type { Gebiet } from '../feiertage';
+import { feiertageMoeglich, frageKey, frageZeilen, gebietFuer, LEERE_WAHL, mitObjekten, mitVorgabe, offeneFragen, type FeiertagWahl, type Frage } from '../feiertagWahl';
 import { gemerktesRausstellen, rausstellenMerken } from '../festeTermine';
 import { ObjektWahl } from '../ObjektWahl';
 import { TerminKalender, WannWahl, wannText } from '../TerminKalender';
@@ -61,8 +65,8 @@ function JaNein({ ja, nein, wert, onChange }: { ja: string; nein: string; wert: 
 export function AbfuhrEinlesen(props: Rahmen) {
   const { data } = useOd();
   const state = useAsync(async () => {
-    const [objekte, stand] = await Promise.all([data.listProperties(), standLesen(data, todayBerlin())]);
-    return { objekte: objekte.filter((p) => p.active || p.id === props.propertyId), stand };
+    const [objekte, stand, feiertage] = await Promise.all([data.listProperties(), standLesen(data, todayBerlin()), data.feiertageLesen()]);
+    return { objekte: objekte.filter((p) => p.active || p.id === props.propertyId), stand, feiertage };
   }, [data, props.propertyId]);
   if (state.data) return <Formular {...props} {...state.data} />;
   return (
@@ -72,7 +76,7 @@ export function AbfuhrEinlesen(props: Rahmen) {
   );
 }
 
-function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { objekte: OdProperty[]; stand: Stand }) {
+function Formular({ propertyId, objekte, stand, feiertage, onClose, onSaved }: Rahmen & { objekte: OdProperty[]; stand: Stand; feiertage: FeiertagWahl | null }) {
   const { data } = useOd();
   const heute = todayBerlin();
   const [services, setServices] = useState(stand.services);
@@ -82,17 +86,36 @@ function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { o
   /** schon etwas zum Server geschickt: beim Schließen neu laden */
   const gesendet = useRef(false);
 
-  const [offen, setOffen] = useState<'start' | 'plan' | 'fertig'>('start');
+  const [offen, setOffen] = useState<'start' | 'plan' | 'fertig' | 'anpassen'>('start');
   const [erg, setErg] = useState<KalenderErgebnis | null>(null);
   const [zeilen, setZeilen] = useState<AbfallZeile[]>([]);
   /** Zeile mit aufgeklapptem Monatskalender */
   const [kalender, setKalender] = useState<string | null>(null);
   const [gemerkt] = useState(gemerktesRausstellen);
+  // Feiertage: Die Vorgabe für alle Objekte steht auf der ersten Seite, beim Übernehmen lässt sie sich für die gewählten Objekte ändern
+  const land = betriebsLand() ?? '';
+  const [feier, setFeier] = useState(feiertage ?? LEERE_WAHL);
+  // Wahl gerade nicht ladbar: keine Auswahl anbieten
+  const feiertageDa = !!feiertage && feiertageMoeglich(land, feier);
+  /** Beim Übernehmen andere Feiertage für die gewählten Objekte. null = nichts geändert */
+  const [gebietNeu, setGebietNeu] = useState<Gebiet | null>(null);
+  /** „So lassen“: Danach wird zu diesen Terminen nicht noch einmal gefragt */
+  const [gelassen, setGelassen] = useState<ReadonlySet<string>>(() => gelasseneLesen(heute));
+  /** „Termine anpassen?“ */
+  const [fragen, setFragen] = useState<Frage[]>([]);
+  const [laeuft, setLaeuft] = useState(false);
+  const [meldung, setMeldung] = useState<string | null>(null);
   // Vorgewählt ist, was hier schon gilt: zuerst an diesem Objekt, sonst im ganzen Betrieb. Eine einzelne Tonne reicht dafür nicht,
   // ohne Montagsabfuhr sind „am Tag davor“ und „am letzten Arbeitstag davor“ derselbe Tag.
-  const [wann, setWann] = useState<Rausstellen>(() => rausstellenVon(tonnenTermine(services, propertyId), heute, tonnenTermine(services), gemerkt));
+  const [wann, setWann] = useState<Rausstellart>(() => artVon(rausstellenVon(tonnenTermine(services, propertyId), heute, tonnenTermine(services), gemerkt, gebietFuer(feier, propertyId))));
   const [amVorabend, setAmVorabend] = useState<boolean | null>(false);
   const [wahl, setWahl] = useState<ReadonlySet<string>>(() => new Set(propertyId ? [propertyId] : objekte.length === 1 ? [objekte[0].id] : []));
+  const tonnenDa = useMemo(() => tonnenAn(services, objekte.filter((p) => p.active).map((p) => p.id)), [services, objekte]);
+  /** Was mit den gewählten Feiertagen noch offen ist: ohne die Termine, die so bleiben sollen */
+  const offeneTermine = useMemo(() => offeneFragen(tonnenDa, feier, heute, stand.heuteGetan, gelassen).filter((f) => f.tage.length), [tonnenDa, feier, heute, stand.heuteGetan, gelassen]);
+  /** Feiertage der gewählten Objekte, meist eine einzige Wahl */
+  const gebieteHier = gebietNeu !== null ? [gebietNeu] : [...new Set((wahl.size ? [...wahl] : [propertyId]).map((id) => gebietFuer(feier, id)))];
+  const regelHier = mitGebiet(wann, gebieteHier[0]);
   // Alte Leistung „Mülltonnen“ mit Wochentag: muss beantwortet werden — sonst wäre alles doppelt fällig, ohne dass es auffällt
   const alte = useMemo(() => alteGruppen(wahl, services, zeilen), [wahl, services, zeilen]);
   const [beenden, setBeenden] = useState<Record<string, boolean>>({});
@@ -102,14 +125,14 @@ function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { o
   // Vorhandene Termine rücken durch die gewählte Einstellung auf andere Tage: vorher sagen
   const anders = useMemo(
     () => {
-      const plan = { objektIds: [...wahl], services, zeilen, wann, heute, heuteGetan: stand.heuteGetan, antworten: dieselbe };
+      const plan = { objektIds: [...wahl], services, zeilen, wann, gebiet: gebietNeu, feier, heute, heuteGetan: stand.heuteGetan, antworten: dieselbe };
       const tonnen = andereTage(plan);
-      return { tonnen, bleibt: tonnen.length ? bleibtBei(plan, gemerkt) : null };
+      return { tonnen, bleibt: tonnen.length ? bleibtBei(plan, gemerkt, feiertageDa) : null };
     },
-    [wahl, services, zeilen, wann, heute, stand.heuteGetan, dieselbe, gemerkt]
+    [wahl, services, zeilen, wann, gebietNeu, feier, feiertageDa, heute, stand.heuteGetan, dieselbe, gemerkt]
   );
   // Der neue Kalender gilt oft erst ab Jänner: Wer die alte Leistung heute beendet, hat bis dahin eine Lücke
-  const erster = useMemo(() => ersterRausstellTag(zeilen, wann, heute), [zeilen, wann, heute]);
+  const erster = useMemo(() => ersterRausstellTag(zeilen, regelHier, heute), [zeilen, regelHier, heute]);
   const [busy, setBusy] = useState<{ n: number; m: number } | null>(null);
   const [fertig, setFertig] = useState<ReadonlySet<string>>(new Set());
   const [abbruch, setAbbruch] = useState<{ offen: string[]; grund: string | null } | null>(null);
@@ -156,8 +179,54 @@ function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { o
     setKalender(schluessel);
   }
 
+  /** Vorgabe für alle Objekte. Gespeicherte Termine ändern sich dadurch nie von selbst, es wird gefragt. */
+  async function vorgabeWaehlen(g: Gebiet) {
+    setErr(null);
+    setMeldung(null);
+    setLaeuft(true);
+    try {
+      const w = await data.feiertageAendern((x) => mitVorgabe(x, g));
+      setFeier(w);
+      // Bewusst gewählt: Hier kommen auch Termine, die zuletzt so bleiben sollten. Von selbst wird danach nicht mehr gefragt.
+      const l = offeneFragen(tonnenDa, w, heute, stand.heuteGetan);
+      if (l.some((f) => f.tage.length)) {
+        setFragen(l);
+        setOffen('anpassen');
+      } else if (l.length) setMeldung(frageZeilen(l, 'vorbei').map(vorbeiText).join(' '));
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLaeuft(false);
+    }
+  }
+  async function anpassen(ja: Frage[]) {
+    setErr(null);
+    setMeldung(null);
+    setLaeuft(true);
+    try {
+      if (ja.length) {
+        // Frisch laden: Hat im Team inzwischen jemand etwas geändert, wird nur angepasst, was noch so dasteht wie gezeigt
+        const frisch = await data.listServices();
+        gesendet.current = true;
+        await termineAnpassen(frisch, ja, data);
+        setServices(await data.listServices());
+        setMeldung($t('od.pages.Feiertage.angepasst'));
+      }
+      // Alles, was nicht angepasst wurde, bleibt so und wird nicht noch einmal gefragt
+      const rest = new Set(gelassen);
+      for (const f of fragen) if (!ja.includes(f)) for (const x of f.tage) rest.add(frageKey(f.service, x));
+      setGelassen(rest);
+      gelasseneMerken(rest);
+      setOffen('start');
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setLaeuft(false);
+    }
+  }
+
   const schliessen = () => {
-    if (busy) return;
+    if (busy || laeuft) return;
     if (gesendet.current) onSaved();
     onClose();
   };
@@ -187,11 +256,19 @@ function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { o
       if (ohneAntwort) return setErr($t('od.pages.AbfuhrEinlesen.alteAntwortFehlt', { name: ohneAntwort.name }));
       const vorhanden = new Set(jetzt.services.map((s) => s.id));
       for (const [k, id] of ids.current) if (vorhanden.has(id)) ids.current.delete(k);
+      // Die Feiertage zuerst ins Konto: Ohne sie hielte die App die neuen Tage später für von Hand verschoben
+      let gewaehlt = feier;
+      if (gebietNeu !== null && wann === 'arbeitstag') {
+        gewaehlt = await data.feiertageAendern((x) => mitObjekten(x, objektIds, gebietNeu));
+        setFeier(gewaehlt);
+      }
       gesendet.current = true;
       const r = await planSpeichern({
         objektIds,
         zeilen,
         wann,
+        gebiet: gebietNeu,
+        feier: gewaehlt,
         services: jetzt.services,
         heute: tag,
         heuteGetan: jetzt.heuteGetan,
@@ -261,6 +338,49 @@ function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { o
           >
             {$t('od.pages.AbfuhrEinlesen.tageSelbstAuswaehlen')}
           </button>
+          {feiertageDa && tonnenDa.length > 0 && (
+            <div className="od-feiertage od-feiertage-alle">
+              <FeiertagFeld gebiete={[feier.g ?? '']} land={land} disabled={laeuft} onChange={(g) => void vorgabeWaehlen(g)} />
+              <div className="od-hinweis">{$t('od.pages.Feiertage.vorgabe')}</div>
+              {Object.keys(feier.o).map((g) => {
+                const dort = namen(objekte.filter((p) => gebietFuer(feier, p.id) === g).map((p) => p.id));
+                return dort && g !== feier.g ? (
+                  <div key={g} className="od-hinweis">
+                    {gebietText(g)}: {dort}
+                  </div>
+                ) : null;
+              })}
+              {meldung && (
+                <div className="info-box od-andere-tage" role="status">
+                  {meldung}
+                </div>
+              )}
+              {offeneTermine.length > 0 && (
+                <div className="info-box od-andere-tage">
+                  <p>{$t('od.pages.Feiertage.offen', { n: offeneTermine.reduce((n, f) => n + f.tage.length, 0) })}</p>
+                  <button
+                    type="button"
+                    className="btn ghost small"
+                    disabled={laeuft}
+                    onClick={() => {
+                      setErr(null);
+                      setMeldung(null);
+                      setFragen(offeneTermine);
+                      setOffen('anpassen');
+                    }}
+                  >
+                    {$t('od.pages.Feiertage.ansehen')}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
+      {offen === 'anpassen' && (
+        <>
+          <TermineAnpassen fragen={fragen} objekte={objekte} busy={laeuft} onFertig={(ja) => void anpassen(ja)} />
+          {err && <div className="error-box" role="alert">{err}</div>}
         </>
       )}
       {offen === 'fertig' && (
@@ -295,7 +415,7 @@ function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { o
             {zeilen.map((z) => {
               const abstand = ueblicherAbstand(z.tage);
               const erste = z.tage[0];
-              const raus = erste && rausstellTag(erste, wann);
+              const raus = erste && rausstellTag(erste, regelHier);
               const auf = kalender === z.schluessel;
               return (
                 <div key={z.schluessel} className={`od-abfuhr-zeile${z.an ? ' on' : ''}`}>
@@ -344,7 +464,24 @@ function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { o
               </button>
             </div>
           </div>
-          <WannWahl titel={$t('od.pages.AbfuhrEinlesen.wannRausstellen')} amTag={$t('od.pages.TerminKalender.amAbfuhrtag')} hinweis={$t('od.pages.AbfuhrEinlesen.arbeitstage')} tonnen wert={wann} onChange={setWann} />
+          <WannWahl
+            titel={$t('od.pages.AbfuhrEinlesen.wannRausstellen')}
+            amTag={$t('od.pages.TerminKalender.amAbfuhrtag')}
+            hinweis={$t(wann !== 'arbeitstag' || !feiertageDa ? 'od.pages.AbfuhrEinlesen.arbeitstage' : gebieteHier.some(Boolean) ? 'od.pages.Feiertage.hinweis' : 'od.pages.Feiertage.hinweisNur')}
+            tonnen
+            wert={wann}
+            feiertage={
+              feiertageDa && (
+                <>
+                  <FeiertagFeld gebiete={gebieteHier} land={land} disabled={!!busy} onChange={setGebietNeu} />
+                  {gebietNeu !== null && gebietNeu !== feier.g && (
+                    <div className="od-hinweis">{feier.g === null ? $t('od.pages.Feiertage.vorgabe') : $t('od.pages.Feiertage.nurGewaehlte', { gebiet: gebietText(feier.g) })}</div>
+                  )}
+                </>
+              )
+            }
+            onChange={setWann}
+          />
           {objekte.length > 1 && <ObjektWahl objekte={objekte} zuerst={propertyId} wahl={wahl} disabled={!!busy} onChange={setWahl} />}
           {gleiche.fragen.map((f) => (
             <div key={f.key} className="field">
@@ -359,7 +496,13 @@ function Formular({ propertyId, objekte, stand, onClose, onSaved }: Rahmen & { o
               {anders.tonnen.map((a) => (
                 <p key={a.name}>{$t('od.pages.AbfuhrEinlesen.andereTage', { name: a.name, n: a.n, abfuhr: mitTag(a.abfuhr), bisher: mitTag(a.bisher), jetzt: mitTag(a.jetzt) })}</p>
               ))}
-              {anders.bleibt && <p>{$t('od.pages.AbfuhrEinlesen.wieBisher', { regel: wannText(anders.bleibt) })}</p>}
+              {anders.bleibt && (
+                <p>
+                  {anders.bleibt.gebiet === gebietNeu
+                    ? $t('od.pages.AbfuhrEinlesen.wieBisher', { regel: wannText(anders.bleibt.wann) })
+                    : $t('od.pages.Feiertage.wieBisher', { gebiet: gebietText(anders.bleibt.gebiet ?? '') })}
+                </p>
+              )}
             </div>
           )}
           {alte.map((g) => (

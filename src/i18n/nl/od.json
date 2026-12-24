@@ -326,5 +326,6 @@
  "od.turnus.abfuhrHeute": "vandaag ophaaldag",
  "od.turnus.rausAbfuhr": "buitenzetten, ophaaldag {{tag}}",
  "od.turnus.zuTunTermin": "te doen, datum {{tag}}",
- "od.turnus.terminHeute": "datum is vandaag"
+ "od.turnus.terminHeute": "datum is vandaag",
+ "od.data.feiertageNichtGespeichert": "Feestdagen niet opgeslagen"
 }
