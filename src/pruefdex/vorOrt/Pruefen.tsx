@@ -16,6 +16,7 @@ import { fmtDateTime, fmtTime } from '../../lib/format';
 import { getPrefs, newId, setPrefs } from '../../pruefen/data';
 import { Unterschrift } from '../../pruefen/Unterschrift';
 import { GPS_GOOD_M, GPS_WEAK_M, useGpsStamp } from '../../winterdex/einsatz/gps';
+import { frischeEndPosition } from '../../pruefen/endPosition';
 import { fileToPhoto } from '../../winterdex/einsatz/photo';
 import { GATE_TEXT } from '../gate';
 import type { Customer, Device } from '../types';
@@ -359,7 +360,7 @@ function Formular({ deviceId }: { deviceId: string }) {
         result: form.result,
         notes: form.notes,
         start: startFix,
-        end: lastFixRef.current,
+        end: frischeEndPosition(lastFixRef.current),
       });
       finishedRef.current = true;
       const outcome = await submit(be, {

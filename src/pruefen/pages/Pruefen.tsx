@@ -21,6 +21,7 @@ import { useUnsavedGuard } from '../../components/ui';
 import { Modal } from '../../components/form';
 import { fmtDateTime, fmtTime } from '../../lib/format';
 import { GPS_GOOD_M, GPS_WEAK_M, useGpsStamp } from '../../winterdex/einsatz/gps';
+import { frischeEndPosition } from '../endPosition';
 import { fileToPhoto } from '../../winterdex/einsatz/photo';
 import type { Site, Unit } from '../backend';
 import {
@@ -546,7 +547,7 @@ function Formular({ unitId }: { unitId: string }) {
         type: form.type,
         at,
         start: startFix,
-        end: lastFixRef.current,
+        end: frischeEndPosition(lastFixRef.current),
         // genau die Punkte dieser Checkliste (bei HebeDex die des Teil-Typs), in ihrer Reihenfolge
         checklist: Object.fromEntries(checks.map((c) => [c.id, form.checklist[c.id] ?? 'ok'])),
         notes: form.notes,
