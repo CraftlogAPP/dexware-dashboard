@@ -15,6 +15,7 @@ import {
   type Playground,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { istDach } from '../pruefen/abstand';
 import { nurDE, rechtssatz } from '../pruefen/berichtLand';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
@@ -227,8 +228,7 @@ export function buildReportHtml(
 
   ${gpsProofNote(inspections, 'Spielplatz')}
   <div class="footer">
-    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit SpielDex — spieldex.dexware.app</span>
-    <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
+    <span>Prüfung und Bewertung erfolgen durch ${istDach(org.land) ? 'eine sachkundige' : 'die prüfende'} Person; SpielDex dient der Dokumentation. Einträge sind unveränderlich; Korrekturen nur als gekennzeichnete Stornierung mit Begründung, Mangel-Behebungen mit Vermerk, Name und Zeitstempel. Erstellt am ${fmtDateTime(new Date().toISOString())}. SpielDex ist ein privates Produkt von Dexware, keine Behörden-App und keine Rechtsberatung.</span>
   </div>
 </body>
 </html>`;

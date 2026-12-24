@@ -15,9 +15,9 @@ import {
   type Site,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { artImBericht, nurDE, ohneVorschrift, rechtssatzLand } from '../pruefen/berichtLand';
+import { artImBericht, fusszeile, ohneVorschrift, rechtssatzLand, spalteErgebnis, vorschriftImKopf } from '../pruefen/berichtLand';
+import { BERICHT_TEXTE } from './berichtTexte';
 import { RECHT } from './recht';
-import { FEUERDEX_VOR_ORT } from './vorOrt';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
 function esc(s: string): string {
@@ -48,7 +48,7 @@ function inspectionRow(i: InspectionWithPhotos, extinguishers: Extinguisher[], l
   return `<tr class="${i.canceled ? 'canceled' : ''}">
     <td>${fmtDateTime(i.started_at)}${proofStampHtml(i, fmtDateTime)}</td>
     <td>${esc(extinguisherName(i.extinguisher_id, extinguishers))}</td>
-    <td>${esc(artImBericht(FEUERDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type]))}${storno}</td>
+    <td>${esc(artImBericht(BERICHT_TEXTE, land, i.type, INSPECTION_LABELS[i.type]))}${storno}</td>
     <td>${esc(ohneVorschrift(land, checklistSummary(i.checklist, land)))}${
       i.notes ? `<div class="note">Notiz: ${esc(i.notes)}</div>` : ''
     }</td>
@@ -83,7 +83,7 @@ function photoAppendix(
   for (const i of inspections) {
     if (i.photo_urls.length === 0) continue;
     blocks.push(`<div class="photo-group">
-      <h3>${fmtDateTime(i.started_at)} — ${esc(artImBericht(FEUERDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type]))}${
+      <h3>${fmtDateTime(i.started_at)} — ${esc(artImBericht(BERICHT_TEXTE, land, i.type, INSPECTION_LABELS[i.type]))}${
         i.canceled ? ' (STORNIERT)' : ''
       }</h3>
       <div class="photos">
@@ -188,7 +188,7 @@ export function buildReportHtml(
       ? `<div class="meta">Betreiber/Auftraggeber: ${esc(site.operator_name)}</div>`
       : ''
   }
-  <div class="meta">Zeitraum: ${esc(periodLabel)} · Prüfungen: ${active}${
+  <div class="meta">Zeitraum: ${esc(periodLabel)}${esc(vorschriftImKopf(BERICHT_TEXTE, RECHT, org.land))} · Prüfungen: ${active}${
     inspections.length !== active
       ? ` (zzgl. ${inspections.length - active} stornierte Einträge, gekennzeichnet)`
       : ''
@@ -202,7 +202,7 @@ export function buildReportHtml(
         <th>Datum / Uhrzeit</th>
         <th>Feuerlöscher</th>
         <th>Prüfart</th>
-        <th>Ergebnis (Checkliste${nurDE(org.land, ' angelehnt an ASR A2.2 / DIN 14406-4')})</th>
+        <th>${esc(spalteErgebnis(BERICHT_TEXTE, org.land))}</th>
         <th>GPS-Stempel</th>
         <th>Geprüft von</th>
         <th>Fotos</th>
@@ -234,8 +234,7 @@ export function buildReportHtml(
 
   ${gpsProofNote(inspections, 'Standort')}
   <div class="footer">
-    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit FeuerDex — feuerdex.dexware.app. FeuerDex ist ein privates Produkt von Dexware, keine Behörden-App und keine Rechtsberatung.</span>
-    <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
+    <span>${esc(fusszeile(BERICHT_TEXTE, org.land, fmtDateTime(new Date().toISOString())))}</span>
   </div>
 </body>
 </html>`;

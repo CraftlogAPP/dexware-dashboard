@@ -3,8 +3,6 @@
 // auch in Berichten für Österreich und die Schweiz. Für beide gilt der Rechtssatz ihres Landes (LEGAL_BASIS in types.ts),
 // für andere Länder der aus src/<app>/recht.ts, in der Sprache des Landes und nie übersetzt.
 import { istDach, type RechtTabelle } from './abstand.ts';
-import type { PruefConfig } from './config.ts';
-import { artName } from './landTexte.ts';
 
 /** Für andere Länder ist kein Rechtssatz hinterlegt: neutral bleiben, nie die Vorschrift eines fremden Landes nennen. */
 const RECHTSSATZ_NEUTRAL = 'Maßgeblich sind die örtlichen Vorschriften und die Angaben des Herstellers.';
@@ -32,10 +30,42 @@ export function nurDE(land: string, text: string): string {
   return land === 'DE' ? text : '';
 }
 
-/** Name der Prüfart im Bericht: in Österreich und der Schweiz der bisherige ohne die deutsche Vorschrift, in anderen Ländern der neutrale. */
-export function artImBericht(cfg: Pick<PruefConfig, 'neutral'>, land: string, art: string, label: string): string {
-  return ohneVorschrift(land, istDach(land) ? label : artName(cfg, land, art, label));
+/** Worte des Berichts in einem Land, wörtlich aus dem PDF der App (src/<app>/berichtTexte.ts) */
+interface BerichtWorte {
+  /** Vorschriften neben dem Zeitraum, mit „ · “ davor */
+  kopf: string;
+  /** Spaltenkopf der Ergebnisse */
+  spalte: string;
+  /** Name jeder Prüfart */
+  arten: Readonly<Record<string, string>>;
+  /** Fußzeile: wer prüft, was aufzubewahren ist; {{jetzt}} = Zeitpunkt */
+  fuss: string;
 }
+/** sonst = alle anderen Länder und ohne Land; die Vorschrift neben dem Zeitraum kommt dort aus recht.ts */
+export interface BerichtTexte {
+  DE: BerichtWorte;
+  AT: BerichtWorte;
+  CH: BerichtWorte;
+  sonst: Omit<BerichtWorte, 'kopf'>;
+}
+
+const worte = (texte: BerichtTexte, land: string): BerichtTexte['sonst'] => (land === 'DE' || land === 'AT' || land === 'CH' ? texte[land] : texte.sonst);
+
+/** Vorschriften des Landes neben dem Zeitraum: „ · § 14 PSA-V · EN 365“, leer ohne Angabe. Belgien nennt beide Fassungen. */
+export function vorschriftImKopf(texte: BerichtTexte, tabelle: RechtTabelle, land: string): string {
+  if (land === 'DE' || land === 'AT' || land === 'CH') return texte[land].kopf;
+  const kopf = tabelle[land]?.kopf ?? '';
+  return typeof kopf === 'string' ? kopf : Object.values(kopf).join('');
+}
+
+/** Spaltenkopf der Ergebnisse */
+export const spalteErgebnis = (texte: BerichtTexte, land: string): string => worte(texte, land).spalte;
+
+/** Name der Prüfart im Bericht; `label` = der auf den Seiten */
+export const artImBericht = (texte: BerichtTexte, land: string, art: string, label: string): string => worte(texte, land).arten[art] ?? label;
+
+/** Fußzeile des Berichts */
+export const fusszeile = (texte: BerichtTexte, land: string, jetzt: string): string => worte(texte, land).fuss.replace('{{jetzt}}', jetzt);
 
 /** Bezeichnungen außerhalb Deutschlands ohne die angehängte deutsche Vorschrift: „Prüfung (DIN 1234)“ → „Prüfung“. */
 export function ohneVorschrift(land: string, text: string): string {

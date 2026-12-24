@@ -15,8 +15,9 @@ import {
   type Warehouse,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { nurDE, rechtssatzLand } from '../pruefen/berichtLand';
+import { artImBericht, fusszeile, rechtssatzLand, spalteErgebnis, vorschriftImKopf } from '../pruefen/berichtLand';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
+import { BERICHT_TEXTE, ampelText } from './berichtTexte';
 import { RECHT } from './recht';
 
 function esc(s: string): string {
@@ -33,7 +34,7 @@ function imgSrc(u: string | null | undefined): string {
   return isSafeImgSrc(u) ? esc(u) : '';
 }
 
-function inspectionRow(i: InspectionWithPhotos): string {
+function inspectionRow(i: InspectionWithPhotos, land: string): string {
   const storno = i.canceled
     ? `<div class="storno">STORNIERT: ${esc(i.cancel_reason ?? '')}${
         i.canceled_at ? ` (${fmtDateTime(i.canceled_at)})` : ''
@@ -41,7 +42,7 @@ function inspectionRow(i: InspectionWithPhotos): string {
     : '';
   return `<tr class="${i.canceled ? 'canceled' : ''}">
     <td>${fmtDateTime(i.started_at)}${proofStampHtml(i, fmtDateTime)}</td>
-    <td>${esc(INSPECTION_LABELS[i.type])}${storno}</td>
+    <td>${esc(artImBericht(BERICHT_TEXTE, land, i.type, INSPECTION_LABELS[i.type]))}${storno}</td>
     <td>${esc(checklistSummary(i.checklist))}${
       i.notes ? `<div class="note">Notiz: ${esc(i.notes)}</div>` : ''
     }</td>
@@ -73,12 +74,13 @@ function damageRow(d: DamageWithPhotos, racks: Rack[]): string {
 function photoAppendix(
   inspections: InspectionWithPhotos[],
   damages: DamageWithPhotos[],
+  land: string,
 ): string {
   const blocks: string[] = [];
   for (const i of inspections) {
     if (i.photo_urls.length === 0) continue;
     blocks.push(`<div class="photo-group">
-      <h3>${fmtDateTime(i.started_at)} — ${esc(INSPECTION_LABELS[i.type])}${
+      <h3>${fmtDateTime(i.started_at)} — ${esc(artImBericht(BERICHT_TEXTE, land, i.type, INSPECTION_LABELS[i.type]))}${
         i.canceled ? ' (STORNIERT)' : ''
       }</h3>
       <div class="photos">
@@ -109,7 +111,7 @@ export function buildReportHtml(
   /** Gratis-Betrieb: Wasserzeichen „Erstellt mit RegalDex Free“ wie im App-PDF (Standard Pro = ohne) */
   pro = true,
 ): string {
-  const rows = inspections.map(inspectionRow).join('');
+  const rows = inspections.map((i) => inspectionRow(i, org.land)).join('');
   const active = inspections.filter((i) => !i.canceled).length;
   const openCount = damages.filter((d) => d.status === 'open').length;
 
@@ -183,20 +185,21 @@ export function buildReportHtml(
       ? `<div class="meta">Betreiber/Auftraggeber: ${esc(warehouse.operator_name)}</div>`
       : ''
   }
-  <div class="meta">Zeitraum: ${esc(periodLabel)} · Inspektionen: ${active}${
+  <div class="meta">Zeitraum: ${esc(periodLabel)}${esc(vorschriftImKopf(BERICHT_TEXTE, RECHT, org.land))} · Inspektionen: ${active}${
     inspections.length !== active
       ? ` (zzgl. ${inspections.length - active} stornierte Einträge, gekennzeichnet)`
       : ''
   }</div>
   ${inventory}
   <div class="legal">${rechtssatzLand(LEGAL_BASIS, RECHT, org.land, esc)}</div>
+  <div class="meta" style="margin-bottom:12px">${esc(ampelText(org.land))}</div>
 
   <table>
     <thead>
       <tr>
         <th>Datum / Uhrzeit</th>
         <th>Inspektionsart</th>
-        <th>Ergebnis (Checkliste angelehnt an ${nurDE(org.land, 'DIN ')}EN 15635)</th>
+        <th>${esc(spalteErgebnis(BERICHT_TEXTE, org.land))}</th>
         <th>GPS-Stempel</th>
         <th>Kontrolliert von</th>
         <th>Fotos</th>
@@ -207,7 +210,7 @@ export function buildReportHtml(
 
   ${damageTable}
 
-  ${photoAppendix(inspections, damages)}
+  ${photoAppendix(inspections, damages, org.land)}
 
   ${(() => {
     // Unterschriftsfeld je prüfender Person im Zeitraum (Prüfaufzeichnung: Name + Unterschrift)
@@ -228,8 +231,7 @@ export function buildReportHtml(
 
   ${gpsProofNote(inspections, 'Lager')}
   <div class="footer">
-    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit RegalDex — regaldex.dexware.app. RegalDex ist ein privates Produkt von Dexware, keine Behörden-App und keine Rechtsberatung.</span>
-    <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
+    <span>${esc(fusszeile(BERICHT_TEXTE, org.land, fmtDateTime(new Date().toISOString())))}</span>
   </div>
 </body>
 </html>`;

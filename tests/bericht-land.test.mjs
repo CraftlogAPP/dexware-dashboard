@@ -1,7 +1,7 @@
 // Prüfberichte der acht Prüf-Apps: Jeder Bericht nennt nur Vorschriften aus dem Land des Betriebs (src/pruefen/berichtLand.ts).
 // Vorher standen deutsche Quellen (DGUV, ASR, TRBS, DIN …) auch in Berichten für Österreich und die Schweiz.
 //   [1] AT/CH: eigener Rechtssatz, nichts aus einem anderen Land
-//   [2] DE: Wortlaut in Tabelle und Prüfart unverändert, Rechtssatz wie in den Apps (dort am 19.11.2026 berichtigt)
+//   [2] DE: Vorschriften in Tabelle und Prüfart, Rechtssatz wie in den Apps (dort am 19.11.2026 berichtigt)
 //   [3] Andere Länder: Rechtssatz aus src/<app>/recht.ts in der Sprache des Landes, Hinweis fett darunter; Land ohne Rechtssatz:
 //       neutraler Satz, kein „undefined“, keine Vorschrift aus DE/AT/CH
 //   [4] Österreich: Angaben, die der Nachweis dort braucht (GurtDex Prüfstelle mit Anschrift, HebeDex Hebezeuge), nur dort
@@ -47,7 +47,7 @@ const DE_FEST = {
 
   toredex: ['(Checkliste angelehnt an ASR A1.7 / DGUV I 208-022)', '<td>Sachkundigen-Prüfung (ASR A1.7)</td>', '— Sachkundigen-Prüfung (ASR A1.7)</h3>'],
 
-  hebedex: ['(Ablegekriterien DGUV I 209-013)'],
+  hebedex: ['(Checkliste / Messwerte)', 'DGUV Regel 109-017 · BetrSichV'],
 
   feuerdex: ['(Checkliste angelehnt an ASR A2.2 / DIN 14406-4)', '<td>Sachkundigen-Prüfung (DIN 14406-4)</td>', '— Sachkundigen-Prüfung (DIN 14406-4)</h3>', 'Druckprüffristen (BetrSichV)'],
 
@@ -125,7 +125,6 @@ for (const app of Object.keys(DE_FEST)) {
   console.log(app);
   for (const land of ['AT', 'CH']) {
     const html = await bericht(app, land);
-    if (DE_FEST[app].some((x) => x.startsWith('<td>Sachkundigen-Prüfung'))) check(`${land}: Name der Prüfart wie bisher, ohne die deutsche Vorschrift`, html.includes('<td>Sachkundigen-Prüfung</td>') && html.includes('— Sachkundigen-Prüfung</h3>'));
     check(`${land}: eigener Rechtssatz`, satz(html).startsWith('Grundlage: ') && EIGEN[land].test(satz(html)), satz(html));
     for (const fremd of ['DE', 'AT', 'CH'].filter((x) => x !== land)) check(`${land}: keine Vorschrift aus ${fremd}`, !stelle(html, EIGEN[fremd]), stelle(html, EIGEN[fremd]));
   }
@@ -134,7 +133,7 @@ for (const app of Object.keys(DE_FEST)) {
     const [at, ch] = [await bericht(app, 'AT'), await bericht(app, 'CH')];
     check('AT, CH: Druckprüfung neutral, DE weiter „Druckprüffristen (BetrSichV)“', [at, ch].every((h) => h.includes('Druckprüfung des Behälters') && !h.includes('Druckprüffristen')) && !de.includes('Druckprüfung des Behälters'));
   }
-  check('DE: Wortlaut unverändert', DE_FEST[app].every((x) => de.includes(x)), DE_FEST[app].find((x) => !de.includes(x)));
+  check('DE: Vorschriften in Tabelle und Prüfart', DE_FEST[app].every((x) => de.includes(x)), DE_FEST[app].find((x) => !de.includes(x)));
   check('DE: eigener Rechtssatz, nichts aus AT/CH', satz(de).startsWith('Grundlage: ') && !stelle(de, EIGEN.AT) && !stelle(de, EIGEN.CH), stelle(de, EIGEN.AT) ?? stelle(de, EIGEN.CH));
   check('DE: keine zurückgezogene DGUV Regel 108-007', !de.includes('108-007'));
   if (existsSync(path.join(ROOT, `src/${app}/recht.ts`))) {
@@ -149,7 +148,9 @@ for (const app of Object.keys(DE_FEST)) {
       const { satz: s, hinweis: h } = RECHT[land];
       const soll = [...Object.entries(s).map(([l, t]) => `<span lang="${l}">${e(t)}</span>`), ...Object.entries(h ?? {}).map(([l, t]) => `<span lang="${l}"><b>${e(t)}</b></span>`)].join('<br />');
       check(`${land}: Rechtssatz des Landes${h ? ' mit Hinweis' : ''}, Wort für Wort`, satz(html) === soll && !html.includes('undefined'), satz(html));
-      const rest = html.replace(satz(html), '');
+      // Rechtssatz und Kopfzeile des eigenen Landes stehen in recht.ts; gesucht wird, was sonst noch dasteht
+      const { kopf } = RECHT[land];
+      const rest = [satz(html), ...(typeof kopf === 'string' ? [kopf] : Object.values(kopf)).map(e)].reduce((h2, t) => h2.replace(t, ''), html);
       const fund = Object.values(EIGEN).map((m) => stelle(rest, m)).find(Boolean) ?? stelle(satz(html), /DGUV|BetrSichV|ASchG|EKAS/);
       check(`${land}: keine Vorschrift aus DE/AT/CH`, !fund, fund);
     }
