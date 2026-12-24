@@ -25,6 +25,7 @@
 // Foto-Speicher (nur dessen Zugriffsregeln an einer nachgebauten Tabelle storage.objects) und die Erweiterung http
 // (als Attrappe, die „nicht erreichbar“ antwortet).
 import { existsSync, readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
@@ -445,6 +446,20 @@ function appZeile(app, fn) {
   return { keys: keys.sort(), ordner, tabelle };
 }
 
+// Mehrsprachige Apps laden ihre Dateien ohne Endung und Ordner über index.ts
+registerHooks({
+  resolve(s, c, n) {
+    if (/^\.\.?(\/|$)/.test(s) && c.parentURL?.startsWith('file:') && !/\.([cm]?[jt]sx?|json)$/.test(s)) {
+      const p = path.resolve(path.dirname(fileURLToPath(c.parentURL)), s);
+      const f = [`${p}.ts`, `${p}.tsx`, path.join(p, 'index.ts')].find((x) => existsSync(x));
+      if (f) return n(pathToFileURL(f).href, c);
+    }
+    return n(s, c);
+  },
+});
+/** Die types.ts einer mehrsprachigen App als Modul (Texte kommen dort aus i18n, Grundsprache Deutsch); sonst null */
+const mehrsprachig = async (datei) => (/from '\.\/i18n'/.test(readFileSync(datei, 'utf8')) ? import(pathToFileURL(datei).href) : null);
+
 /** Ein Block `export const NAME… = …;` aus der types.ts der App bzw. des Dashboards — ohne Leerraum-Unterschiede. */
 function typBlock(datei, name) {
   const text = readFileSync(datei, 'utf8').replace(/\r\n/g, '\n');
@@ -476,9 +491,11 @@ async function pruefeOrt(app) {
     { kinds: cfg.kinds.map((k) => k.id), sev: cfg.severities.map((s) => s.id), due: cfg.dueKind, def: cfg.defaultSeverity });
   const dash = path.join(here, '..', path.dirname(app.cfgModule.file), 'types.ts');
   const mobil = path.join(app.repo, 'mobile/src/types.ts');
+  const appTypen = await mehrsprachig(mobil);
+  const webTypen = appTypen && (await import(pathToFileURL(dash).href));
   for (const name of ['CHECKLIST', 'INSPECTION_LABELS', 'INSPECTION_HINTS', 'SEVERITY_LABELS', 'SEVERITY_HINTS', 'INSPECTION_INTERVAL_DAYS']) {
-    const a = typBlock(dash, name);
-    check(`types.ts: ${name} ist wortgleich zur App (mobile/src/types.ts)`, a !== '' && a === typBlock(mobil, name), a.slice(0, 120));
+    const [a, b] = appTypen ? [webTypen, appTypen].map((m) => JSON.stringify(m[name]) ?? '') : [dash, mobil].map((d) => typBlock(d, name));
+    check(`types.ts: ${name} ist wortgleich zur App (mobile/src/types.ts)`, a !== '' && a === b, a.slice(0, 120));
   }
   const frei = readFileSync(path.join(app.repo, 'mobile/src/lib/entitlement.ts'), 'utf8');
   check(`Gratis-Grenze: 1 aktiver Ort — wie FREE_LIMITS der App ({ ${O.frei} }); keine Einheiten-Grenze`,
