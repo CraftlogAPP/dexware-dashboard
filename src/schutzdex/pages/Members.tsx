@@ -111,7 +111,6 @@ export function Members() {
                   <tr>
                     <th>Name</th>
                     <th>Tätigkeit</th>
-                    <th>Eintritt</th>
                     <th>Unterweisungen</th>
                     <th>Letzter Nachweis</th>
                     <th className="st">Status</th>
@@ -128,13 +127,13 @@ export function Members() {
                     const last = completions.find((c) => c.member_id === m.id);
                     return (
                       <tr key={m.id}>
-                        <td>
+                        <td className="wrap eng">
                           {m.name}
-                          {m.email && <div className="muted small">{m.email}</div>}
+                          {m.email && <div className="muted small" style={{ overflowWrap: 'anywhere' }}>{m.email}</div>}
                         </td>
-                        <td className="muted">{m.taetigkeit ?? '—'}</td>
-                        <td className="muted">
-                          {m.eintritt_am ? fmtDate(m.eintritt_am) : '—'}
+                        <td className="wrap eng muted">
+                          {m.taetigkeit || (m.eintritt_am ? null : '—')}
+                          {m.eintritt_am && <div className="small">Eintritt {fmtDate(m.eintritt_am)}</div>}
                         </td>
                         <td className="wrap">
                           {!st || st.state === 'none' ? (
@@ -146,9 +145,7 @@ export function Members() {
                             </>
                           )}
                         </td>
-                        <td className="muted">
-                          {last ? fmtDateTime(last.abgeschlossen_am) : '—'}
-                        </td>
+                        <td className="wrap eng muted">{last ? fmtDateTime(last.abgeschlossen_am) : '—'}</td>
                         <td>
                           <StatusBadge active={m.aktiv} />
                         </td>
