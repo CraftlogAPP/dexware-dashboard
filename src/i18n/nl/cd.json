@@ -94,7 +94,7 @@
  "cd.pages.ProjectDetail.kostenpunktHinzufuegen": "Kostenpost toevoegen",
  "cd.pages.ProjectDetail.bitteEinenBetragGroesser": "Voer een bedrag groter dan 0 in.",
  "cd.pages.ProjectDetail.preis": "Prijs ({{waehrungZeichen}})",
- "cd.pages.ProjectDetail.uebernehmen": "Overnemen",
+ "cd.pages.ProjectDetail.uebernehmen": "Toepassen",
  "cd.pages.ProjectDetail.erfassteStunden": "Geregistreerde uren",
  "cd.pages.ProjectDetail.wirdAuf05": "Wordt afgerond op stappen van 0,5",
  "cd.pages.Projects.projektWirklichLoeschenDas": "Project ‘{{w}}’ echt verwijderen? Het wordt ook in de app verwijderd.",

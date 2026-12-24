@@ -95,7 +95,7 @@
  "cd.pages.ProjectDetail.kostenpunktHinzufuegen": "Přidat náklad",
  "cd.pages.ProjectDetail.bitteEinenBetragGroesser": "Zadejte částku větší než 0.",
  "cd.pages.ProjectDetail.preis": "Cena ({{waehrungZeichen}})",
- "cd.pages.ProjectDetail.uebernehmen": "Převzít",
+ "cd.pages.ProjectDetail.uebernehmen": "Použít",
  "cd.pages.ProjectDetail.erfassteStunden": "Zapsané hodiny",
  "cd.pages.ProjectDetail.wirdAuf05": "Zaokrouhluje se po 0,5",
  "cd.pages.Projects.projektWirklichLoeschenDas": "Opravdu smazat projekt „{{w}}“? Smaže se i v aplikaci.",
