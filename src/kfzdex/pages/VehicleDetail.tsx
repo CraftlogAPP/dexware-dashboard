@@ -8,6 +8,7 @@ import { deleteVehicle, fetchUvvInspections, fetchVehicles } from '../api';
 import { DueBadge, dueLabel, ResultBadge } from '../badges';
 import { UvvDialog, VehicleDialog } from '../dialogs';
 import { uvvDue } from '../due';
+import { UVV_GRUNDLAGE } from '../recht';
 import type { UvvInspection, Vehicle } from '../types';
 import { checklistSummary, VEHICLE_TYPE_LABEL } from '../types';
 
@@ -94,7 +95,7 @@ export function VehicleDetail() {
               <div className="card">
                 <div className="kpi-label">UVV fällig</div>
                 <div>{dueLabel(due)}</div>
-                <div className="muted small">Intervall: 12 Monate (DGUV Vorschrift 70)</div>
+                <div className="muted small">Intervall: 12 Monate · {UVV_GRUNDLAGE}</div>
               </div>
               <div className="card">
                 <div className="kpi-label">Prüfungen</div>

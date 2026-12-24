@@ -17,6 +17,7 @@ import { CHECK_ITEMS, VEHICLE_TYPE_LABEL, type Driver, type Vehicle } from '../t
 import { loadFleet } from './backend';
 import { useKfz, useProofSync, withWaiting } from './context';
 import { submitProof, type SubmitOutcome } from './queue';
+import { CHECKLISTE_HINWEIS } from '../recht';
 import { UVV_INTERVAL_MONTHS, addMonths, allOk, buildLicenseRow, buildUvvRow, todayIso } from './rows';
 
 const POINT_IDS = CHECK_ITEMS.map((c) => c.id);
@@ -176,7 +177,7 @@ function UvvForm({ vehicle }: { vehicle: Vehicle }) {
         <span className="muted small">Fahrzeug</span>
         <b>{vehicle.plate}</b>
         <span className="muted">{[vehicle.name, VEHICLE_TYPE_LABEL[vehicle.type]].filter(Boolean).join(' · ')}</span>
-        <span className="muted small">Sicht- und Funktionsprüfung nach DGUV Vorschrift 70 · Prüfdatum heute, {fmtDate(todayIso())}</span>
+        <span className="muted small">Sicht- und Funktionsprüfung · Prüfdatum heute, {fmtDate(todayIso())}</span>
       </div>
       {draft && (
         <div className="info-box" style={{ marginTop: 12 }}>
@@ -203,6 +204,7 @@ function UvvForm({ vehicle }: { vehicle: Vehicle }) {
       <p className="muted small" style={{ marginTop: -4 }}>
         Jeden geprüften Punkt antippen, wenn er in Ordnung ist. Was offen bleibt, zählt als Mangel.
       </p>
+      <p className="muted small">{CHECKLISTE_HINWEIS}</p>
       <ul className="pv-checks">
         {CHECK_ITEMS.map((item) => {
           const on = checked[item.id] === true;
