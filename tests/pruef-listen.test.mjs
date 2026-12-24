@@ -106,7 +106,7 @@ for (const [app, a] of Object.entries(APPS)) {
     return JSON.stringify(S.ortsStaende(eigene.rows)(s.id)) === JSON.stringify(stand(s.id));
   });
   check('Standort-Seite zeigt denselben Stand wie die Liste', gleich);
-  const texte = insp.map((i) => S.ergebnisTeile(labels.checklistSummary(i.checklist)));
+  const texte = insp.map((i) => S.ergebnisTeile(labels.checklistSummary(i.checklist, 'DE')));
   const mitMangel = insp.map((i) => Object.values(i.checklist ?? {}).includes('defect'));
   check('Ergebnis-Abzeichen passt zur Checkliste', texte.length > 0 && texte.every((t, i) => t.mangel === mitMangel[i] && (t.punkte !== '') === t.mangel), texte.length);
 

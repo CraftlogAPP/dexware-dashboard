@@ -1,11 +1,12 @@
 // FeuerDex-spezifische Anzeige-Helfer (Domänenwissen bleibt im feuerdex-Ordner).
 
-import { CHECKLIST, type CheckResult } from './types';
+import { punktName } from '../pruefen/landTexte';
+import { CHECKLIST, NEUTRAL, type CheckResult } from './types';
 
-/** Kurzfassung: „Alle Punkte in Ordnung (12× OK)" oder „Mängel bei: Plombe, …". */
-export function checklistSummary(checklist: Record<string, CheckResult>): string {
+/** Kurzfassung: „Alle Punkte in Ordnung (12× OK)" oder „Mängel bei: Plombe, …". Namen der Punkte nach dem Land des Betriebs. */
+export function checklistSummary(checklist: Record<string, CheckResult>, land: string | null | undefined): string {
   const defectLabels = CHECKLIST.filter((c) => checklist[c.id] === 'defect').map(
-    (c) => c.label,
+    (c) => punktName({ neutral: NEUTRAL }, land, c.id, c.label),
   );
   if (defectLabels.length === 0) {
     const okCount = CHECKLIST.filter((c) => (checklist[c.id] ?? 'ok') === 'ok').length;

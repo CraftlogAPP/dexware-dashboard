@@ -32,7 +32,7 @@ export const FEUERDEX_EXPORT: PruefExportSpec<Extinguisher, Inspection> = {
     { header: 'Löschmitteleinheiten (LE)' },
   ],
   unitCells: (e) => [e.category || null, e.build_type || null, e.manufacturer, e.purchase_year, e.filling_kg, e.rating_le],
-  result: (i) => ({ summary: checklistSummary(i.checklist ?? {}), defects: countDefects(i.checklist, CHECKLIST) }),
+  result: (i, _e, org) => ({ summary: checklistSummary(i.checklist ?? {}, org.land), defects: countDefects(i.checklist, CHECKLIST) }),
 };
 
 type BookInput = PruefbuchInput<Extinguisher, Inspection, Defect>;
