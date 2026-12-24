@@ -157,7 +157,7 @@ export function Team() {
               if (
                 !org.share_location &&
                 !window.confirm(
-                  'Standort beim Starten/Beenden einschalten?\n\nJeweils einmal beim Tippen auf „Arbeit starten“, „Weiter“ und „Fertig“ — sonst nie, keine Dauer-Ortung.\n\nBitte dein Team vorher informieren bzw. die Zustimmung einholen (AT: § 10 AVRAG, mit Betriebsrat § 96 ArbVG; DE: § 87 Abs. 1 Nr. 6 BetrVG). Die Zeiterfassung selbst nutzt nie einen Standort.',
+                  'Standort beim Starten/Beenden einschalten?\n\nJeweils einmal beim Tippen auf „Arbeit starten“, „Weiter“ und „Fertig“ — sonst nie, keine Dauer-Ortung.\n\nBitte informiere dein Team vorher und hol die Zustimmung ein. In Österreich braucht das je nach Betrieb die Zustimmung jedes Mitarbeiters (§ 10 AVRAG), mit Betriebsrat eine Betriebsvereinbarung (§ 96 ArbVG). In Deutschland bestimmt ein Betriebsrat mit (§ 87 Abs. 1 Nr. 6 BetrVG). In der Schweiz darf es nicht dazu dienen, das Verhalten der Mitarbeiter zu überwachen (Art. 26 ArGV 3).\n\nDie Zeiterfassung selbst speichert nie einen Standort.',
                 )
               )
                 return;
@@ -189,8 +189,10 @@ export function Team() {
           </button>
           <p className="muted small">
             Jeweils <b>einmal</b> beim Tippen auf „Arbeit starten“, „Weiter“ und „Fertig“ — sonst nie, keine Dauer-Ortung. So steht der Pin auf der
-            Übersicht dort, wo die Arbeit begonnen hat („angekommen 08:03“). Vor dem Einschalten das Team informieren bzw. die Zustimmung einholen
-            (AT: § 10 AVRAG, mit Betriebsrat § 96 ArbVG; DE: § 87 Abs. 1 Nr. 6 BetrVG). Die Arbeitszeit-Stempel speichern nie einen Standort.
+            Übersicht dort, wo die Arbeit begonnen hat („angekommen 08:03“).
+            Bitte informiere dein Team vorher und hol die Zustimmung ein. In Österreich braucht das je nach Betrieb die Zustimmung jedes Mitarbeiters (§ 10 AVRAG), mit Betriebsrat eine Betriebsvereinbarung (§ 96 ArbVG).
+            In Deutschland bestimmt ein Betriebsrat mit (§ 87 Abs. 1 Nr. 6 BetrVG).
+            In der Schweiz darf es nicht dazu dienen, das Verhalten der Mitarbeiter zu überwachen (Art. 26 ArGV 3). Die Zeiterfassung selbst speichert nie einen Standort.
           </p>
         </div>
       )}
