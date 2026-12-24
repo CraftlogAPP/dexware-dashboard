@@ -134,3 +134,15 @@ a.kpi.pruef-kachel:hover {
     display: none;
   }
 }
+
+/* Büro-Nachtrag: ein Kasten je Punkt auf „Mangel“ (BueroMaengel.tsx) */
+.buero-mangel {
+  margin: 12px 0 0;
+  padding: 10px 12px 2px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.buero-mangel legend {
+  padding: 0 6px;
+  font-weight: 600;
+}

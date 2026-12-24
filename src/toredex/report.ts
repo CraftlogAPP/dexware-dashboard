@@ -16,7 +16,9 @@ import {
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { nurDE, ohneVorschrift, rechtssatz } from '../pruefen/berichtLand';
+import { altePruefungText } from '../pruefen/ohneEintrag';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
+import { TOREDEX_VOR_ORT } from './vorOrt';
 
 function esc(s: string): string {
   return s
@@ -49,7 +51,7 @@ function inspectionRow(i: InspectionWithPhotos, gates: Gate[], land: string): st
     <td>${esc(ohneVorschrift(land, INSPECTION_LABELS[i.type]))}${storno}</td>
     <td>${esc(checklistSummary(i.checklist))}${
       i.notes ? `<div class="note">Notiz: ${esc(i.notes)}</div>` : ''
-    }</td>
+    }${i.ohneEintrag ? `<div class="open">${esc(altePruefungText(TOREDEX_VOR_ORT))}</div>` : ''}</td>
     <td class="small">${gpsProofHtml(i, 'Standort')}</td>
     <td>${esc(i.inspector_name ?? '—')}</td>
     <td>${i.photo_urls.length || '—'}</td>
@@ -132,7 +134,7 @@ export function buildReportHtml(
   const defectTable =
     defects.length > 0
       ? `<h2>Mängel im Zeitraum (${defects.length}${
-          openCount > 0 ? `, davon ${openCount} offen` : ', alle behoben'
+          openCount > 0 ? `, davon ${openCount} offen` : inspections.some((i) => i.ohneEintrag) ? '' : ', alle behoben'
         })</h2>
   <table>
     <thead><tr>

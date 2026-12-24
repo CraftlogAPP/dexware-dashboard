@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -26,7 +26,6 @@ import {
 } from '../types';
 import { sperreBeimMelden } from '../../pruefen/bueroMangel';
 import { REGALDEX_VOR_ORT } from '../vorOrt';
-import { meldenVorwahl } from '../../pruefen/bueroPruefung';
 import { maengelReihenfolge } from '../../pruefen/ortsStand';
 import '../../pruefen/dashListen.css';
 
@@ -36,9 +35,6 @@ export function Damages() {
   const [warehouseId, setWarehouseId] = useState('');
   const [status, setStatus] = useState<'' | DamageStatus>('open');
   const [adding, setAdding] = useState(false);
-  // Aus „Prüfung erfassen“ mit Mangel-Punkten: Dialog „melden“ mit Vorwahl öffnen (pruefen/bueroPruefung.ts)
-  const [params, setParams] = useSearchParams();
-  const vorwahl = meldenVorwahl(params);
   const [resolving, setResolving] = useState<Damage | null>(null);
 
   // Stammdaten für Namens-Auflösung — einmal laden, nicht pro Filterwechsel.
@@ -65,15 +61,6 @@ export function Damages() {
     [client, warehouseId, status],
   );
 
-  useEffect(() => {
-    if (vorwahl && baseState.data) setAdding(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [baseState.data, params]);
-  const schliesseMelden = () => {
-    setAdding(false);
-    if (vorwahl) setParams({}, { replace: true });
-  };
-
   async function onAdd(v: FormValues) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
     // Abgleich wie GerüstDex/App: die Regalzeile muss zum gewählten Lager gehören (sonst Schaden am falschen Ort)
@@ -93,7 +80,6 @@ export function Damages() {
       reporter_name: orNull(v.reporter_name),
     });
     damagesState.reload();
-    if (vorwahl) setParams({}, { replace: true });
   }
 
   async function onResolve(v: FormValues) {
@@ -253,7 +239,7 @@ export function Damages() {
         <FormDialog
           title="Schaden melden"
           submitLabel="Schaden speichern"
-          onClose={schliesseMelden}
+          onClose={() => setAdding(false)}
           onSave={onAdd}
           fields={[
             {
@@ -295,7 +281,7 @@ export function Damages() {
             { key: 'rack_blocked', label: 'Feld/Zeile gesperrt', kind: 'checkbox' },
             { key: 'reporter_name', label: 'Gemeldet von' },
           ]}
-          initial={{ severity: 'amber', warehouse_id: vorwahl?.ort ?? '' }}
+          initial={{ severity: 'amber' }}
         />
       )}
 

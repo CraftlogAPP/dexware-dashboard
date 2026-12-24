@@ -3,7 +3,7 @@ import { signPhotos } from '../lib/photos';
 import { withGpsProof } from '../lib/gpsProof';
 import { fail } from '../lib/orgApi';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
-import { markiereOhneEintrag } from '../pruefen/ohneEintrag';
+import { markiereOhneEintrag, mitOhneEintrag } from '../pruefen/ohneEintrag';
 import { REGALDEX_VOR_ORT } from './vorOrt';
 import { INSPECTION_LABELS } from './types';
 import type {
@@ -166,6 +166,8 @@ export async function insertRacks(sb: SupabaseClient, rows: Rack[]): Promise<voi
 }
 
 export interface InspectionInput {
+  /** Feste Kennung für einen zweiten Versuch („gibt es schon“ zählt als gespeichert) */
+  id?: string;
   warehouse_id: string;
   type: InspectionType;
   started_at: string;
@@ -182,7 +184,7 @@ export async function addInspection(
   input: InspectionInput,
 ): Promise<void> {
   const { error } = await sb.from('inspection').insert({
-    id: crypto.randomUUID(),
+    id: input.id ?? crypto.randomUUID(),
     org_id: orgId,
     warehouse_id: input.warehouse_id,
     type: input.type,
@@ -197,7 +199,7 @@ export async function addInspection(
     inspector_name: input.inspector_name,
     created_at: new Date().toISOString(),
   });
-  if (error) fail('Inspektion konnte nicht gespeichert werden', error);
+  if (error && error.code !== '23505') fail('Inspektion konnte nicht gespeichert werden', error);
 }
 
 /** Inspektion stornieren — bleibt sichtbar, wird nur gekennzeichnet (RPC wie die App). */
@@ -214,6 +216,9 @@ export async function cancelInspection(
 }
 
 export interface DamageInput {
+  id?: string;
+  /** Prüfung, bei der er gefunden wurde */
+  inspection_id?: string;
   warehouse_id: string;
   rack_id: string | null;
   title: string;
@@ -224,28 +229,30 @@ export interface DamageInput {
 }
 
 /** Schaden melden (wie app-seitiges addDamage — ohne Fotos). */
-export async function addDamage(
-  sb: SupabaseClient,
-  orgId: string,
-  userId: string,
-  input: DamageInput,
-): Promise<void> {
-  const { error } = await sb.from('damage').insert({
-    id: crypto.randomUUID(),
-    org_id: orgId,
-    warehouse_id: input.warehouse_id,
-    inspection_id: null,
-    rack_id: input.rack_id,
-    title: input.title,
-    description: input.description,
-    severity: input.severity,
-    rack_blocked: input.rack_blocked,
-    photo_urls: [],
-    reported_by: userId,
-    reporter_name: input.reporter_name,
-    created_at: new Date().toISOString(),
-  });
-  if (error) fail('Schaden konnte nicht gespeichert werden', error);
+export async function addDamage(sb: SupabaseClient, orgId: string, userId: string, input: DamageInput): Promise<void> {
+  await addDamages(sb, orgId, userId, [input]);
+}
+
+/** Mehrere auf einmal: Der Server speichert alle oder keinen. */
+export async function addDamages(sb: SupabaseClient, orgId: string, userId: string, inputs: DamageInput[]): Promise<void> {
+  const { error } = await sb.from('damage').insert(
+    inputs.map((input) => ({
+      id: input.id ?? crypto.randomUUID(),
+      org_id: orgId,
+      warehouse_id: input.warehouse_id,
+      inspection_id: input.inspection_id ?? null,
+      rack_id: input.rack_id,
+      title: input.title,
+      description: input.description,
+      severity: input.severity,
+      rack_blocked: input.rack_blocked,
+      photo_urls: [],
+      reported_by: userId,
+      reporter_name: input.reporter_name,
+      created_at: new Date().toISOString(),
+    })),
+  );
+  if (error && error.code !== '23505') fail('Schaden konnte nicht gespeichert werden', error);
 }
 
 /** Schaden als instandgesetzt markieren (additiv, RPC wie die App). */
@@ -424,7 +431,8 @@ export async function fetchInspectionsForReport(
     ({ data, error } = await query(`${INSPECTION_COLS}, photo_urls`));
   }
   if (error) fail('Berichtsdaten konnten nicht geladen werden', error);
-  return (await withGpsProof(sb, 'inspection', await signPhotos(sb, data ?? []))) as unknown as InspectionWithPhotos[];
+  const zeilen = (await withGpsProof(sb, 'inspection', await signPhotos(sb, data ?? []))) as unknown as InspectionWithPhotos[];
+  return mitOhneEintrag(zeilen, () => fetchInspectionMeta(sb));
 }
 
 /** Schäden eines Lagers im Zeitraum inkl. Fotos — nur für den PDF-Bericht. */

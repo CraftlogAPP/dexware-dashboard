@@ -58,6 +58,16 @@ export async function markiereOhneEintrag<T extends Zeile>(sb: SupabaseClient, c
   return zeilen.map((z) => (markiert.has(z.id) ? { ...z, ohneEintrag: true as const } : z));
 }
 
+/** Überträgt das Kennzeichen auf die Prüfungen eines Berichts. `meta` = Fälligkeits-Daten, nur geholt, wenn etwas auf „Mangel“ steht. */
+export async function mitOhneEintrag<T extends { id: string; canceled: boolean; checklist: Record<string, unknown> }>(
+  pruefungen: T[],
+  meta: () => Promise<readonly { id: string; ohneEintrag?: true }[]>,
+): Promise<(T & { ohneEintrag?: true })[]> {
+  if (!pruefungen.some((p) => !p.canceled && Object.values(p.checklist ?? {}).includes('defect'))) return pruefungen;
+  const ohne = new Set((await meta()).filter((m) => m.ohneEintrag).map((m) => m.id));
+  return pruefungen.map((p) => (ohne.has(p.id) ? { ...p, ohneEintrag: true as const } : p));
+}
+
 /** Kennungen der Teile (Einheiten, im Orts-Modus Orte) mit so einer Prüfung. */
 export function teileOhneEintrag(cfg: Pick<PruefConfig, 'cols' | 'mode'>, zeilen: readonly object[]): Set<string> {
   const fk = dueFkOf(cfg);

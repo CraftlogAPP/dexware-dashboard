@@ -27,7 +27,7 @@ for (const app of ['leiterdex', 'feuerdex', 'gurtdex', 'hebedex', 'toredex', 'ge
   const q = quelle(`src/${app}/pages/Overview.tsx`);
   // GerüstDex (Frist 30 Tage) und SpielDex (operative Kontrolle) schauen nur 14 Tage voraus, „in den nächsten 30 Tagen“ wäre dort falsch
   const tage = ['geruestdex', 'spieldex'].includes(app) ? ' tage={due.soonDays}' : '';
-  check(`${app}: „Nichts fällig“ statt verschwundenem Block`, q.includes(`{due.list.length === 0 && due.total > 0 && <NichtsFaellig${tage} />}`));
+  check(`${app}: „Nichts fällig“ statt verschwundenem Block`, q.includes(`{due.list.length === 0 && due.neuZuPruefen.length === 0 && due.total > 0 && <NichtsFaellig${tage} />}`));
 }
 const leer = quelle('src/pruefen/Leer.tsx');
 check('Mitarbeiter: „legen der Inhaber und die Verwalter an“', leer.includes('legen der Inhaber und die Verwalter an — in der {appName}-App oder hier im Dashboard.') && !leer.includes('isOwner'));

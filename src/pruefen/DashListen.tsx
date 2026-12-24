@@ -384,6 +384,12 @@ export function OffeneAnzahl({ zahl, mangel }: { zahl: number; mangel?: MangelSt
   return <div>{zahl > 0 ? zahl : mangel?.alt ? 'nicht erfasst' : 'keine'}</div>;
 }
 
+/** Karte „Gemeldete Mängel“ einer einzelnen Prüfung: „keine“ nur, wenn auch kein Punkt auf „Mangel“ steht. */
+export function GemeldeteAnzahl({ zahl, pruefung }: { zahl: number; pruefung: { canceled: boolean; checklist: Record<string, unknown> } }) {
+  const nichtErfasst = !pruefung.canceled && Object.values(pruefung.checklist ?? {}).includes('defect');
+  return <div>{zahl > 0 ? zahl : nichtErfasst ? 'nicht erfasst' : 'keine'}</div>;
+}
+
 /** Zelle „Nächste Prüfung“ einer Einheit; ohne Zeile (ausgesondert, Standort stillgelegt) nur ein Strich. */
 export function NaechstePruefung({ zeile, warnung }: { zeile?: Pick<DueListRow<unknown>, 'stand'>; warnung?: { text: string; rot: boolean } }) {
   if (!zeile) return <span className="muted">—</span>;

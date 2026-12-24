@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -15,6 +15,7 @@ import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { ExcelButton } from '../../components/ExcelButton';
 import { checkPeriod } from '../../lib/pruefExport';
 import {
+  addDefects,
   addInspection,
   cancelInspection,
   fetchItems,
@@ -31,10 +32,12 @@ import {
   INSPECTION_LABELS,
   kindInfo,
   type CheckResult,
+  type Defect,
   type Inspection,
   type InspectionType,
 } from '../types';
-import { mangelNachfrage, meldenPfad, pruefeZeitpunkt } from '../../pruefen/bueroPruefung';
+import { useBueroMaengel } from '../../pruefen/BueroMaengel';
+import { pruefeZeitpunkt } from '../../pruefen/bueroPruefung';
 import { HEBEDEX_VOR_ORT } from '../vorOrt';
 import { Ergebnis } from '../../pruefen/DashListen';
 
@@ -44,10 +47,10 @@ const ALL_CHECKS = ITEM_KINDS.flatMap((k) => checklistFor(k.id)).filter(
 );
 
 export function Inspections() {
-  const { app, client, session } = useAppAuth();
-  const navigate = useNavigate();
+  const { client, session } = useAppAuth();
   const { data: org } = useOrg();
   const [adding, setAdding] = useState(false);
+  const buero = useBueroMaengel(HEBEDEX_VOR_ORT, adding);
   const [canceling, setCanceling] = useState<Inspection | null>(null);
   const [siteId, setSiteId] = useState('');
   const [type, setType] = useState('');
@@ -95,22 +98,43 @@ export function Inspections() {
     const checklist: Record<string, CheckResult> = {};
     if (type === 'expert' || type === 'visual') {
       for (const c of checklistFor(item.kind)) checklist[c.id] = 'ok';
-      const bad = s(v.defect_at);
-      if (bad) checklist[bad] = 'defect';
     }
-    // „Mangel“-Punkte melden keinen Mangel von selbst (App: Mangel-Dialog) → nachfragen, danach „melden“ öffnen
-    const gleichMelden = mangelNachfrage(HEBEDEX_VOR_ORT, checklist);
-    await addInspection(client, org.org.id, session.user.id, {
-      site_id: item.site_id,
-      item_id: item.id,
-      type,
-      started_at: started,
-      checklist,
-      notes: orNull(v.notes),
-      inspector_name: orNull(v.inspector_name),
+    // auch bei der Rissprüfung: Der gewählte Punkt ging dort bisher verloren
+    const bad = s(v.defect_at);
+    if (bad) checklist[bad] = 'defect';
+    // Jeder Punkt auf „Mangel“ wird mit der Prüfung als offener Mangel gespeichert, sonst wäre danach alles grün
+    await buero.speichern({
+      punkte: ALL_CHECKS.filter((c) => checklist[c.id] === 'defect'),
+      pruefung: (id) =>
+        addInspection(client, org.org.id, session.user.id, {
+          id,
+          site_id: item.site_id,
+          item_id: item.id,
+          type,
+          started_at: started,
+          checklist,
+          notes: orNull(v.notes),
+          inspector_name: orNull(v.inspector_name),
+        }),
+      maengel: (inspectionId, liste) =>
+        addDefects(
+          client,
+          org.org.id,
+          session.user.id,
+          liste.map((m) => ({
+            id: m.id,
+            inspection_id: inspectionId,
+            site_id: item.site_id,
+            item_id: item.id,
+            title: m.title,
+            description: m.description,
+            severity: m.severity as Defect['severity'],
+            item_blocked: m.blocked,
+            reporter_name: orNull(v.inspector_name),
+          })),
+        ),
     });
     inspState.reload();
-    if (gleichMelden) navigate(meldenPfad(HEBEDEX_VOR_ORT, app.id, { einheit: item.id, ort: item.site_id }));
   }
 
   /** Excel-Liste: alle Prüfungen im gewählten Zeitraum und Filter (auch über 500), Summen je Standort, Stornos getrennt. */
@@ -197,7 +221,7 @@ export function Inspections() {
               key: 'defect_at',
               label: 'Mangel bei (leer = alles in Ordnung)',
               kind: 'select',
-              hint: 'Die übrigen Punkte der Checkliste des Teil-Typs werden als „in Ordnung“ gespeichert. Den Mangel selbst unter „Mängel“ mit Ampel-Einstufung erfassen. Messwerte für den Ablegereife-Rechner nur in der App.',
+              hint: 'Die übrigen Punkte der Checkliste des Teil-Typs werden als „in Ordnung“ gespeichert. Den Mangel stufst du beim Speichern ein. Messwerte für den Ablegereife-Rechner nur in der App.',
               options: ALL_CHECKS.map((c) => ({ value: c.id, label: c.label })),
             },
             { key: 'notes', label: 'Notizen', kind: 'textarea' },
@@ -208,6 +232,8 @@ export function Inspections() {
           }}
         />
       )}
+
+      {buero.dialog}
 
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="row" style={{ alignItems: 'flex-end' }}>

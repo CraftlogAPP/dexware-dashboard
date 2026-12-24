@@ -3,7 +3,7 @@ import { signPhotos } from '../lib/photos';
 import { withGpsProof } from '../lib/gpsProof';
 import { fail } from '../lib/orgApi';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
-import { markiereOhneEintrag } from '../pruefen/ohneEintrag';
+import { markiereOhneEintrag, mitOhneEintrag } from '../pruefen/ohneEintrag';
 import { FEUERDEX_VOR_ORT } from './vorOrt';
 import { INSPECTION_LABELS } from './types';
 import type {
@@ -164,6 +164,8 @@ export async function insertExtinguishers(sb: SupabaseClient, rows: Extinguisher
 }
 
 export interface InspectionInput {
+  /** Feste Kennung für einen zweiten Versuch („gibt es schon“ zählt als gespeichert) */
+  id?: string;
   site_id: string;
   extinguisher_id: string;
   type: InspectionType;
@@ -181,7 +183,7 @@ export async function addInspection(
   input: InspectionInput,
 ): Promise<void> {
   const { error } = await sb.from('inspection').insert({
-    id: crypto.randomUUID(),
+    id: input.id ?? crypto.randomUUID(),
     org_id: orgId,
     site_id: input.site_id,
     extinguisher_id: input.extinguisher_id,
@@ -197,7 +199,7 @@ export async function addInspection(
     inspector_name: input.inspector_name,
     created_at: new Date().toISOString(),
   });
-  if (error) fail('Prüfung konnte nicht gespeichert werden', error);
+  if (error && error.code !== '23505') fail('Prüfung konnte nicht gespeichert werden', error);
 }
 
 /** Prüfung stornieren — bleibt sichtbar, wird nur gekennzeichnet (RPC wie die App). */
@@ -214,6 +216,9 @@ export async function cancelInspection(
 }
 
 export interface DefectInput {
+  id?: string;
+  /** Prüfung, bei der er gefunden wurde */
+  inspection_id?: string;
   site_id: string;
   extinguisher_id: string;
   title: string;
@@ -224,28 +229,30 @@ export interface DefectInput {
 }
 
 /** Mangel melden (wie app-seitiges addDefect — ohne Fotos). */
-export async function addDefect(
-  sb: SupabaseClient,
-  orgId: string,
-  userId: string,
-  input: DefectInput,
-): Promise<void> {
-  const { error } = await sb.from('defect').insert({
-    id: crypto.randomUUID(),
-    org_id: orgId,
-    site_id: input.site_id,
-    inspection_id: null,
-    extinguisher_id: input.extinguisher_id,
-    title: input.title,
-    description: input.description,
-    severity: input.severity,
-    extinguisher_blocked: input.extinguisher_blocked,
-    photo_urls: [],
-    reported_by: userId,
-    reporter_name: input.reporter_name,
-    created_at: new Date().toISOString(),
-  });
-  if (error) fail('Mangel konnte nicht gespeichert werden', error);
+export async function addDefect(sb: SupabaseClient, orgId: string, userId: string, input: DefectInput): Promise<void> {
+  await addDefects(sb, orgId, userId, [input]);
+}
+
+/** Mehrere auf einmal: Der Server speichert alle oder keinen. */
+export async function addDefects(sb: SupabaseClient, orgId: string, userId: string, inputs: DefectInput[]): Promise<void> {
+  const { error } = await sb.from('defect').insert(
+    inputs.map((input) => ({
+      id: input.id ?? crypto.randomUUID(),
+      org_id: orgId,
+      site_id: input.site_id,
+      inspection_id: input.inspection_id ?? null,
+      extinguisher_id: input.extinguisher_id,
+      title: input.title,
+      description: input.description,
+      severity: input.severity,
+      extinguisher_blocked: input.extinguisher_blocked,
+      photo_urls: [],
+      reported_by: userId,
+      reporter_name: input.reporter_name,
+      created_at: new Date().toISOString(),
+    })),
+  );
+  if (error && error.code !== '23505') fail('Mangel konnte nicht gespeichert werden', error);
 }
 
 /** Mangel als instandgesetzt markieren (additiv, RPC wie die App). */
@@ -429,7 +436,8 @@ export async function fetchInspectionsForReport(
     ({ data, error } = await query(`${INSPECTION_COLS}, photo_urls`));
   }
   if (error) fail('Berichtsdaten konnten nicht geladen werden', error);
-  return (await withGpsProof(sb, 'inspection', await signPhotos(sb, data ?? []))) as unknown as InspectionWithPhotos[];
+  const zeilen = (await withGpsProof(sb, 'inspection', await signPhotos(sb, data ?? []))) as unknown as InspectionWithPhotos[];
+  return mitOhneEintrag(zeilen, () => fetchInspectionMeta(sb));
 }
 
 /** Mängel eines Standorts im Zeitraum inkl. Fotos — nur für den PDF-Bericht. */

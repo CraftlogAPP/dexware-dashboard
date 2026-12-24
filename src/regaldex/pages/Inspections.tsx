@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -14,7 +14,7 @@ import {
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { ExcelButton } from '../../components/ExcelButton';
 import { checkPeriod } from '../../lib/pruefExport';
-import { addInspection, cancelInspection, fetchInspections, fetchInspectionsAll, fetchWarehouses } from '../api';
+import { addDamages, addInspection, cancelInspection, fetchInspections, fetchInspectionsAll, fetchRacks, fetchWarehouses } from '../api';
 import { saveInspections } from '../exportLists';
 import { InspectionBadge } from '../badges';
 import { checklistSummary, warehouseNameMap } from '../labels';
@@ -22,10 +22,12 @@ import {
   CHECKLIST,
   INSPECTION_LABELS,
   type CheckResult,
+  type Damage,
   type Inspection,
   type InspectionType,
 } from '../types';
-import { mangelNachfrage, meldenPfad, pruefeZeitpunkt } from '../../pruefen/bueroPruefung';
+import { useBueroMaengel } from '../../pruefen/BueroMaengel';
+import { pruefeZeitpunkt } from '../../pruefen/bueroPruefung';
 import { REGALDEX_VOR_ORT } from '../vorOrt';
 import { Ergebnis } from '../../pruefen/DashListen';
 
@@ -36,10 +38,10 @@ const CHECK_OPTIONS: { value: CheckResult; label: string }[] = [
 ];
 
 export function Inspections() {
-  const { app, client, session } = useAppAuth();
-  const navigate = useNavigate();
+  const { client, session } = useAppAuth();
   const { data: org } = useOrg();
   const [adding, setAdding] = useState(false);
+  const buero = useBueroMaengel(REGALDEX_VOR_ORT, adding);
   const [canceling, setCanceling] = useState<Inspection | null>(null);
   const [warehouseId, setWarehouseId] = useState('');
   const [type, setType] = useState('');
@@ -71,18 +73,39 @@ export function Inspections() {
     pruefeZeitpunkt(started); // Büro-Nachtrag: nicht in der Zukunft (verschöbe die Fälligkeit)
     const checklist: Record<string, CheckResult> = {};
     for (const item of CHECKLIST) checklist[item.id] = s(v[`chk_${item.id}`]) as CheckResult;
-    // „Mangel“-Punkte melden keinen Mangel von selbst (App: Mangel-Dialog) → nachfragen, danach „melden“ öffnen
-    const gleichMelden = mangelNachfrage(REGALDEX_VOR_ORT, checklist);
-    await addInspection(client, org.org.id, session.user.id, {
-      warehouse_id: s(v.warehouse_id),
-      type: s(v.type) as InspectionType,
-      started_at: started,
-      checklist,
-      notes: orNull(v.notes),
-      inspector_name: orNull(v.inspector_name),
+    // Jeder Punkt auf „Schaden“ wird mit der Inspektion als offener Schaden gespeichert, sonst wäre danach alles grün
+    await buero.speichern({
+      punkte: CHECKLIST.filter((c) => checklist[c.id] === 'defect'),
+      einheiten: async () => (await fetchRacks(client, s(v.warehouse_id))).filter((u) => !u.retired).map((u) => ({ value: u.id, label: u.name })),
+      pruefung: (id) =>
+        addInspection(client, org.org.id, session.user.id, {
+          id,
+          warehouse_id: s(v.warehouse_id),
+          type: s(v.type) as InspectionType,
+          started_at: started,
+          checklist,
+          notes: orNull(v.notes),
+          inspector_name: orNull(v.inspector_name),
+        }),
+      maengel: (inspectionId, liste) =>
+        addDamages(
+          client,
+          org.org.id,
+          session.user.id,
+          liste.map((m) => ({
+            id: m.id,
+            inspection_id: inspectionId,
+            warehouse_id: s(v.warehouse_id),
+            rack_id: m.einheit,
+            title: m.title,
+            description: m.description,
+            severity: m.severity as Damage['severity'],
+            rack_blocked: m.blocked,
+            reporter_name: orNull(v.inspector_name),
+          })),
+        ),
     });
     inspState.reload();
-    if (gleichMelden) navigate(meldenPfad(REGALDEX_VOR_ORT, app.id, { ort: s(v.warehouse_id) }));
   }
 
   /** Excel-Liste: alle Inspektionen im gewählten Zeitraum und Filter (auch über 500), Summen je Lager, Stornos getrennt. */
@@ -164,6 +187,8 @@ export function Inspections() {
           }}
         />
       )}
+
+      {buero.dialog}
 
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="row" style={{ alignItems: 'flex-end' }}>
