@@ -168,6 +168,7 @@ console.log('\n[4] Objektliste mit Team-Stand (wie die App)');
   const ka = lies('src/winterdex/aussendienst/Karte.tsx');
   check('Karte nimmt den Team-Stand wie die Objektliste', ka.includes('useListenStand(orgId)') && ka.includes('listenLage(roh.properties') && !/doneAt/.test(ka));
   check('Karte: ohne Stand weder „offen“ noch „erledigt“, beim alten Stand mit Hinweis', ka.includes("data.unbekannt ? 'unbekannt'") && ka.includes('standHinweis(liste') && ka.includes('open === 0 && !hinweis'));
+  check('Karte ohne Stand: „Offen –“ statt „Offen 0“; Tour mit altem Stand ohne Häkchen', ka.includes("<b>{data.unbekannt ? '–' : n}</b>") && lies('src/winterdex/aussendienst/ObjektTour.tsx').includes('{!hinweis && <Check '));
   check('Liste und Tour behaupten nichts, solange der Stand lädt', /ohneStand = liste\.laedt \|\| liste\.unbekannt/.test(lies('src/winterdex/pages/Einsatz.tsx')) && /ohneStand = liste\.laedt \|\| liste\.unbekannt/.test(lies('src/winterdex/aussendienst/ObjektTour.tsx')));
   check('frischer Stand: der Server entscheidet allein', LL.listenLage(obj, st5, seither, [], 'u9', false, jetzt).info.get('b').status === 'offen');
   check('Sortierrang: offen/wieder vor erledigt', LL.listenRang(l.info.get('b')) < LL.listenRang(l.info.get('a')));

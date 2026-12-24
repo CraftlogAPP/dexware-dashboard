@@ -161,6 +161,7 @@ console.log('\n[4] Bilanz');
   check('alter Stand: „6 von 6 …“ ohne „Alle“ und ohne Häkchen', M.fortschrittText({ ...b, erledigt: 6, offen: 0 }, true) === '6 von 6 Objekten erledigt' && M.fortschrittText(b, true) === '3 von 6 Objekten erledigt');
   check('alles erledigt / nichts erledigt', M.fortschrittText({ ...b, erledigt: 6, offen: 0 }) === 'Alle 6 Objekte erledigt ✓' && M.fortschrittText({ ...b, erledigt: 0 }) === '6 Objekte offen');
   check('Knopf: Mitarbeiter → Außendienst, Chef → offene Objekte, fertig → keiner', M.knopfArt(b, 'worker') === 'aussendienst' && M.knopfArt(b, 'owner') === 'offene' && M.knopfArt({ ...b, offen: 0 }, 'owner') === null);
+  check('Knopf ohne Stand: Mitarbeiter kommen trotzdem in den Außendienst, Chef ohne Knopf', M.knopfArt(null, 'worker') === 'aussendienst' && M.knopfArt(null, 'owner') === null && M.knopfArt(null, 'admin') === null);
   // „davon n nur kontrolliert“ (team-lead 02.12.): letzter Einsatz heute (Wien) = checked_no_action, nur erledigte aktive Objekte
   const kops = [
     { property_id: 'A', started_at: '2026-12-02T05:00:00Z', canceled: false, action: 'gritted' },
@@ -275,7 +276,7 @@ console.log('\n[8] Quelltext-Wächter');
   const rb = lies('src/winterdex/pages/Rueckblick.tsx');
   check('Bild als <img> mit kodierter SVG-Adresse, kein dangerouslySetInnerHTML', /encodeURIComponent\(rueckblickSvg/.test(rb) && !/dangerouslySetInnerHTML/.test(rb + lies('src/winterdex/MorgenKopf.tsx') + lies('src/winterdex/RueckblickHinweis.tsx')));
   const mk = lies('src/winterdex/MorgenKopf.tsx');
-  const knopfTeil = mk.slice(mk.indexOf("{knopf === 'aussendienst'"), mk.indexOf('</details>'));
+  const knopfTeil = mk.slice(mk.lastIndexOf("{knopf === 'aussendienst'"), mk.indexOf('</details>'));
   check('nur EINE Wetteraussage: Knöpfe ohne Wetter (kein Lage-Satz, keine Glätte-Wörter)', knopfTeil.length > 200 && !/lage\.|satz|Glätte|°C/.test(knopfTeil));
   const r = R.rueckblickRechnen({ j: 2026, m: 11 }, [], []);
   check('Rückblick: Nächte = Einsatztage → frühester Start statt Einsatztage', (() => {

@@ -165,7 +165,7 @@ export function ObjektTour() {
                 {offen.length === 0 ? (
                   <div className="card">
                     <p style={{ marginTop: 0 }}>
-                      <Check className="i" aria-hidden /> {$t('wd.aussendienst.ObjektTour.keinOffenes')}
+                      {!hinweis && <Check className="i" aria-hidden />} {$t('wd.aussendienst.ObjektTour.keinOffenes')}
                     </p>
                     {aktive.length > 0 && (
                       <>

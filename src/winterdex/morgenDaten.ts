@@ -349,10 +349,12 @@ export function teamZeile(b: TagesBilanz, rolle: Rolle, mitglieder: number): str
 
 /**
  * Der EINE Knopf im Browser: Mitarbeiter → „Außendienst öffnen“ (dort erfassen sie Einsätze); Inhaber/Verwalter → die
- * offenen Objekte aufklappen (Namen mit Link). Alles erledigt: kein Knopf.
+ * offenen Objekte aufklappen (Namen mit Link). Alles erledigt: kein Knopf. Ohne Stand (null) kommen Mitarbeiter trotzdem in
+ * den Außendienst, dann ohne Zahl.
  */
 export type KnopfArt = 'aussendienst' | 'offene' | null;
-export function knopfArt(b: TagesBilanz, rolle: Rolle): KnopfArt {
+export function knopfArt(b: TagesBilanz | null, rolle: Rolle): KnopfArt {
+  if (!b) return istChef(rolle) ? null : 'aussendienst';
   if (!b.offen) return null;
   return istChef(rolle) ? 'offene' : 'aussendienst';
 }

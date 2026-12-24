@@ -332,7 +332,7 @@ function MapView({ roh, liste, userId, base }: { roh: MapRoh; liste: TeamStandLa
       onClick={() => waehle(f)}
       title={filter === f ? $t('wd.aussendienst.Karte.nochmalTippenWiederAlle') : $t('wd.aussendienst.Karte.aufDieObjekteZoomen', { w: f === 'offen' ? $t('wd.aussendienst.Karte.heuteOffenen') : $t('wd.aussendienst.Karte.heuteErledigten') })}
     >
-      <i style={{ background: f === 'offen' ? ORANGE : GREEN }} /> {f === 'offen' ? $t('wd.aussendienst.Karte.offen') : $t('wd.aussendienst.Karte.erledigt')} <b>{n}</b>
+      <i style={{ background: f === 'offen' ? ORANGE : GREEN }} /> {f === 'offen' ? $t('wd.aussendienst.Karte.offen') : $t('wd.aussendienst.Karte.erledigt')} <b>{data.unbekannt ? '–' : n}</b>
     </button>
   );
 

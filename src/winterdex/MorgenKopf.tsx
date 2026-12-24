@@ -69,8 +69,8 @@ export function MorgenKopfKarte({
   const Icon = SYMBOL[phase];
   const fort = bilanz ? fortschrittText(bilanz, !!hinweis) : null;
   const eigene = bilanz ? eigeneZeile(bilanz, rolle) : null;
-  const knopf = bilanz ? knopfArt(bilanz, rolle) : null;
-  const anteil = bilanz && bilanz.gesamt ? Math.round((bilanz.erledigt / bilanz.gesamt) * 100) : 0;
+  const knopf = knopfArt(bilanz, rolle);
+  const anteil = !bilanz?.gesamt ? 0 : bilanz.erledigt >= bilanz.gesamt ? 100 : Math.min(99, Math.round((bilanz.erledigt / bilanz.gesamt) * 100));
   const fertig = !hinweis && !!bilanz && bilanz.gesamt > 0 && bilanz.erledigt >= bilanz.gesamt;
   const ruhig = bilanz ? ruhigZeile(bilanz) : null;
   return (
@@ -101,6 +101,11 @@ export function MorgenKopfKarte({
       {!bilanz && hinweis && (
         <div className="wd-morgen-tag-teil">
           <div className="wd-morgen-kontrolliert" role="status">{hinweis}</div>
+          {knopf === 'aussendienst' && (
+            <Link className="btn wd-morgen-knopf" to={links.aussendienst}>
+              {$t('wd.WinterdexArea.aussendienst').trim()}
+            </Link>
+          )}
         </div>
       )}
       {bilanz && (bilanz.gesamt > 0 || bilanz.ruhig > 0) && (
