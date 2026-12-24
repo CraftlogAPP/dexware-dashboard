@@ -5,9 +5,9 @@ import { Link } from 'react-router-dom';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { DueCell } from '../badges';
 import { useInst } from '../context';
-import { startOfWeek } from '../portfolio';
+import { ohneFristSatz, startOfWeek } from '../portfolio';
 import { fmtDay, kindInfo, leakDueLabel } from '../types';
-import { fmtEuro, weeklyBriefing } from './logic';
+import { fmtEuro, weeklyBriefing, wochenTitel } from './logic';
 
 export function Woche() {
   const { data, org, base } = useInst();
@@ -30,6 +30,7 @@ export function Woche() {
         const sunday = new Date(monday);
         sunday.setDate(sunday.getDate() + 6);
         const w = weeklyBriefing(org, assets, sites, lastService, lastLeak, followUps, monday);
+        const ohneFrist = ohneFristSatz(w.ohneWartung, w.ohneDichtheit);
         return (
           <>
             <section className="idx-hero" aria-label="Diese Woche">
@@ -37,8 +38,19 @@ export function Woche() {
                 📋 Woche {fmtDay(monday)} – {fmtDay(sunday)}
               </div>
               <div className="idx-hero-value aw-week-text">
-                {w.body ?? 'Diese Woche ist nichts fällig ✓'}
+                {wochenTitel(w)}
               </div>
+              {ohneFrist && (
+                <div className="idx-hero-sub">
+                  {ohneFrist}
+                  {w.ohneWartung > 0 && (
+                    <>
+                      {' '}
+                      <Link to={`${base}/wartung?f=never`}>Anlagen ohne Datum ansehen</Link>
+                    </>
+                  )}
+                </div>
+              )}
               <div className="idx-hero-sub">
                 Derselbe Überblick wie im Wochenbriefing der App (Montag früh). Überfällige Rechnungen stehen unter{' '}
                 <Link to={`${base}/rechnungen`}>Rechnungen</Link>.

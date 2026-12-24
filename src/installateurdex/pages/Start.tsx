@@ -7,7 +7,7 @@ import { DueCell, JobBadge, LeakLine, RequestKindBadge, WarrantyRiskBadge } from
 import { useInst } from '../context';
 import { readMerk, writeMerk } from '../merk';
 import { requestTitle } from '../parts';
-import { buildDueRows, byDue, contractStatsOf, counts, onlyDemo, potentialOf, startOfWeek } from '../portfolio';
+import { buildDueRows, byDue, contractStatsOf, counts, ohneFristSatz, onlyDemo, potentialOf, startOfWeek } from '../portfolio';
 import {
   REQUEST_KIND_LABELS,
   byRequestRank,
@@ -131,6 +131,8 @@ export function Start() {
           const leak30 = leakIn('d30');
           // Für den Preis-Hinweis nur Wartungen (das Potenzial rechnet mit Wartungspreisen)
           const maintDue = rows.filter((r) => r.bucket === 'overdue' || r.bucket === 'd30' || r.bucket === 'd90').length;
+          const ohneWartung = rows.filter((r) => r.bucket === 'never').length;
+          const ohneFrist = ohneFristSatz(ohneWartung, rows.filter((r) => r.leak?.state === 'never').length);
           const next = rows.filter((r) => r.worst === 'overdue' || r.worst === 'd30').sort(byDue);
           const siteById = new Map<string, Site>(sites.map((s) => [s.id, s]));
           const assetById = new Map<string, Asset>(assets.map((a) => [a.id, a]));
@@ -421,6 +423,17 @@ export function Start() {
                 </div>
 
                 <h3 className="idx-subhead">Als Nächstes fällig</h3>
+                {ohneFrist && (
+                  <p className="idx-sum" style={{ margin: '0 2px 10px' }}>
+                    {ohneFrist}
+                    {ohneWartung > 0 && (
+                      <>
+                        {' '}
+                        <Link to={`${base}/wartung?f=never`}>Anlagen ohne Datum ansehen</Link>
+                      </>
+                    )}
+                  </p>
+                )}
                 {next.length === 0 ? (
                   <div className="card empty">In den nächsten 30 Tagen ist keine Wartung fällig.</div>
                 ) : (

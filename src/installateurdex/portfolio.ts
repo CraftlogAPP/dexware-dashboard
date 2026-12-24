@@ -91,6 +91,19 @@ export function buildDueRows(
   });
 }
 
+/**
+ * Satz zu Anlagen ohne Frist; null = alle haben eine. Wartung und Dichtheitskontrolle zählen nur mit Datum: bis 24.12.2026
+ * stand „nichts fällig ✓“ da, auch wenn Anlagen noch nie gewartet wurden.
+ */
+export function ohneFristSatz(wartung: number, dichtheit: number): string | null {
+  const saetze = [
+    wartung > 0 &&
+      `${wartung === 1 ? '1 Anlage ist' : `${wartung} Anlagen sind`} ohne Wartung und ohne Datum der Inbetriebnahme, dafür gibt es keine Frist.`,
+    dichtheit > 0 && `Bei ${dichtheit === 1 ? '1 Anlage' : `${dichtheit} Anlagen`} ist noch keine Dichtheitskontrolle (F-Gas) dokumentiert.`,
+  ].filter(Boolean);
+  return saetze.length > 0 ? saetze.join(' ') : null;
+}
+
 /** Für Sortierung: frühestes relevantes Datum (Wartung bzw. eine anstehende Dichtheitskontrolle). */
 function soonest(r: DueRow): number {
   const m = r.due.dueAt?.getTime() ?? Infinity;

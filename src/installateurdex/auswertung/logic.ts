@@ -352,9 +352,24 @@ export interface Week {
   follow: number;
   euro: number;
   warranty: number;
+  /** Anlagen, die hier mitzählen (in Betrieb, Objekt aktiv, kein Beispiel) */
+  anlagen: number;
+  /** davon ohne Wartung und ohne Datum der Inbetriebnahme → keine Frist */
+  ohneWartung: number;
+  /** davon mit Pflicht-Dichtheitskontrolle, aber ohne Kontrolle und ohne Datum → keine Frist */
+  ohneDichtheit: number;
   /** Text wie in der Montags-Benachrichtigung der App (ohne Rechnungen) */
   body: string | null;
   items: WeekItem[];
+}
+
+/** Überschrift der Woche. Den Haken gibt es nur, wenn jede Anlage eine Frist hat. */
+export function wochenTitel(w: Pick<Week, 'body' | 'anlagen' | 'ohneWartung' | 'ohneDichtheit'>): string {
+  if (w.body) return w.body;
+  if (w.anlagen === 0) return 'Noch keine eigenen Anlagen angelegt';
+  return w.ohneWartung + w.ohneDichtheit > 0
+    ? 'Diese Woche läuft keine Frist ab'
+    : 'Diese Woche ist keine Wartung und keine Dichtheitskontrolle fällig ✓';
 }
 
 export function weeklyBriefing(
@@ -380,6 +395,8 @@ export function weeklyBriefing(
   let leak = 0;
   let euro = 0;
   let warranty = 0;
+  let ohneWartung = 0;
+  let ohneDichtheit = 0;
   const items: WeekItem[] = [];
   for (const a of active) {
     const s = dueInfo(lastService.get(a.id), a);
@@ -393,6 +410,8 @@ export function weeklyBriefing(
       if (price !== undefined) euro += price;
     }
     if (leakThisWeek) leak++;
+    if (s.state === 'never') ohneWartung++;
+    if (l?.state === 'never') ohneDichtheit++;
     const w = warrantyInfo(a, s);
     const atRisk = w.active && (s.state === 'overdue' || (s.state === 'never' && needsService(a.warranty_note)));
     if (atRisk) warranty++;
@@ -420,7 +439,7 @@ export function weeklyBriefing(
 
   const t = (x: WeekItem) => Math.min(x.service?.dueAt?.getTime() ?? Infinity, x.leak?.dueAt?.getTime() ?? Infinity);
   items.sort((x, y) => t(x) - t(y) || x.asset.name.localeCompare(y.asset.name, 'de', { numeric: true }));
-  return { due, overdue, leak, follow, euro, warranty, body, items };
+  return { due, overdue, leak, follow, euro, warranty, anlagen: active.length, ohneWartung, ohneDichtheit, body, items };
 }
 
 // ---------------------------------------------------------------------------
