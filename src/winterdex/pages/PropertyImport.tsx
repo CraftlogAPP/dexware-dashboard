@@ -502,9 +502,9 @@ function ImportFlow({
           )}
           {offen.length > 0 && (
             <div className="info-box">
-              {offen.length === 1
-                ? $t('wd.pages.PropertyImport.spalteNichtUebernommen', { spalten: offen[0] })
-                : $t('wd.pages.PropertyImport.spaltenNichtUebernommen', { spalten: offen.join(' · ') })}
+              {offen[1] !== undefined
+                ? $t('wd.pages.PropertyImport.spaltenNichtUebernommen', { spalten: offen.join(' · ') })
+                : $t('wd.pages.PropertyImport.spalteNichtUebernommen', { spalten: offen[0] })}
             </div>
           )}
           <details className="card wd-imp-map" open={mapOpen} onToggle={(e) => setMapOpen(e.currentTarget.open)}>
