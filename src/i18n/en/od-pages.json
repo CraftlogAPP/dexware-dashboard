@@ -117,8 +117,6 @@
  "od.pages.Operations.storniert2": "Cancelled",
  "od.pages.Operations.kontrolleVorOrt": "On-site check",
  "od.pages.Operations.keinGps": "no GPS",
- "od.pages.Operations.m": "±{{round}} m",
- "od.pages.Operations.mVomObjekt": " · {{round}} m from the property",
  "od.pages.Operations.fakeGps": "Fake GPS",
  "od.pages.Operations.stornieren": "Cancel entry",
  "od.pages.Operations.einsatzStornierenBleibtSichtbar": "Cancel job (stays visible and marked)",

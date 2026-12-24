@@ -4,6 +4,7 @@
 // Ohne Pro wie die App: Hinweis „Erstellt mit ObjektDex – Gratis-Version“ (GRATIS_HINWEIS). Die Tabellen-Bausteine nutzt
 // auch der Ganzjahres-Nachweis (jahresnachweisPdf.ts).
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { standortText, standortWarnungen } from './gpsOrt';
 import { fmtDateTimeB, fmtTimeB } from './parts';
 import { cadenceText, dayOf, formatDay, isoDow, WEEKDAY_SHORT } from './turnus';
 import type { OdDefect, OdOperation, OdProperty, OdService, OdSollIstRow } from './types';
@@ -78,7 +79,9 @@ export function einsatzTabelle(ops: OdOperation[]): string {
       const gps =
         o.lat == null
           ? `<span style="color:#B45309">${$t('od.report.keinGpsStempel')}</span>`
-          : fest($t('od.report.vorOrtM', { round: Math.round(o.gps_accuracy_m ?? 0), w: o.distance_m != null ? $t('od.report.mVomObjekt', { round: Math.round(o.distance_m) }) : '', w2: o.gps_mocked ? `<br><b style="color:#B91C1C">${$t('od.report.fakeGpsGemeldet')}</b>` : '' }));
+          : fest(esc(standortText(o))) +
+            standortWarnungen(o).map((w) => `<br><b style="color:#B45309">${esc(w)}</b>`).join('') +
+            (o.gps_mocked ? `<br><b style="color:#B91C1C">${$t('od.report.fakeGpsGemeldet')}</b>` : '');
       return `<tr${o.canceled ? ' class="cx"' : ''}><td>${nw(`${WEEKDAY_SHORT[isoDow(d)]} ${formatDay(d)}`)}<br><span class="small">${nw(`${fmtTimeB(o.started_at)}${o.ended_at ? `–${fmtTimeB(o.ended_at)}` : ''}`)}</span></td><td>${what}</td><td>${esc(o.performer_name ?? '—')}</td><td class="small">${gps}</td><td class="mono small">${esc((o.entry_hash ?? '').slice(0, 12))}</td></tr>`;
     })
     .join('');

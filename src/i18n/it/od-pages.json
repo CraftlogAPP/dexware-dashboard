@@ -117,8 +117,6 @@
  "od.pages.Operations.storniert2": "Annullato",
  "od.pages.Operations.kontrolleVorOrt": "Controllo sul posto",
  "od.pages.Operations.keinGps": "nessun GPS",
- "od.pages.Operations.m": "±{{round}} m",
- "od.pages.Operations.mVomObjekt": " · a {{round}} m dall’immobile",
  "od.pages.Operations.fakeGps": "GPS falso",
  "od.pages.Operations.stornieren": "Annulla voce",
  "od.pages.Operations.einsatzStornierenBleibtSichtbar": "Annulla intervento (resta visibile e contrassegnato)",

@@ -117,8 +117,6 @@
  "od.pages.Operations.storniert2": "Stornováno",
  "od.pages.Operations.kontrolleVorOrt": "Kontrola na místě",
  "od.pages.Operations.keinGps": "bez GPS",
- "od.pages.Operations.m": "±{{round}} m",
- "od.pages.Operations.mVomObjekt": " · {{round}} m od objektu",
  "od.pages.Operations.fakeGps": "Falešné GPS",
  "od.pages.Operations.stornieren": "Stornovat",
  "od.pages.Operations.einsatzStornierenBleibtSichtbar": "Stornovat zásah (zůstane viditelný a označený)",

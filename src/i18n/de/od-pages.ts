@@ -127,8 +127,6 @@ registrieren({
   'od.pages.Operations.storniert2': 'Storniert',
   'od.pages.Operations.kontrolleVorOrt': 'Kontrolle vor Ort',
   'od.pages.Operations.keinGps': 'kein GPS',
-  'od.pages.Operations.m': '±{{round}} m',
-  'od.pages.Operations.mVomObjekt': ' · {{round}} m vom Objekt',
   'od.pages.Operations.fakeGps': 'Fake-GPS',
   'od.pages.Operations.stornieren': 'Stornieren',
   'od.pages.Operations.einsatzStornierenBleibtSichtbar': 'Einsatz stornieren (bleibt sichtbar und gekennzeichnet)',

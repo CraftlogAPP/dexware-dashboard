@@ -117,8 +117,6 @@
  "od.pages.Operations.storniert2": "Anulat",
  "od.pages.Operations.kontrolleVorOrt": "Control la fața locului",
  "od.pages.Operations.keinGps": "fără GPS",
- "od.pages.Operations.m": "±{{round}} m",
- "od.pages.Operations.mVomObjekt": " · la {{round}} m de obiectiv",
  "od.pages.Operations.fakeGps": "GPS fals",
  "od.pages.Operations.stornieren": "Anulați",
  "od.pages.Operations.einsatzStornierenBleibtSichtbar": "Anulați intervenția (rămâne vizibilă și marcată)",

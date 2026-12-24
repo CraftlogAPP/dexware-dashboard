@@ -117,8 +117,6 @@
  "od.pages.Operations.storniert2": "Makulerad",
  "od.pages.Operations.kontrolleVorOrt": "Kontroll på plats",
  "od.pages.Operations.keinGps": "ingen GPS",
- "od.pages.Operations.m": "±{{round}} m",
- "od.pages.Operations.mVomObjekt": " · {{round}} m från fastigheten",
  "od.pages.Operations.fakeGps": "Falsk GPS",
  "od.pages.Operations.stornieren": "Makulera",
  "od.pages.Operations.einsatzStornierenBleibtSichtbar": "Makulera insats (förblir synlig och markerad)",

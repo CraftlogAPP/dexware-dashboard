@@ -117,8 +117,6 @@
  "od.pages.Operations.storniert2": "Annulé",
  "od.pages.Operations.kontrolleVorOrt": "Contrôle sur place",
  "od.pages.Operations.keinGps": "pas de GPS",
- "od.pages.Operations.m": "±{{round}} m",
- "od.pages.Operations.mVomObjekt": " · à {{round}} m du site",
  "od.pages.Operations.fakeGps": "Faux GPS",
  "od.pages.Operations.stornieren": "Annuler l’entrée",
  "od.pages.Operations.einsatzStornierenBleibtSichtbar": "Annuler l’intervention (elle reste visible et signalée)",

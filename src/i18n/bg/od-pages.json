@@ -117,8 +117,6 @@
  "od.pages.Operations.storniert2": "Анулирано",
  "od.pages.Operations.kontrolleVorOrt": "Проверка на място",
  "od.pages.Operations.keinGps": "без GPS",
- "od.pages.Operations.m": "±{{round}} м",
- "od.pages.Operations.mVomObjekt": " · {{round}} m от обекта",
  "od.pages.Operations.fakeGps": "Фалшив GPS",
  "od.pages.Operations.stornieren": "Анулирайте",
  "od.pages.Operations.einsatzStornierenBleibtSichtbar": "Анулирайте обслужването (остава видимо и отбелязано)",

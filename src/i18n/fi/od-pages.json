@@ -117,8 +117,6 @@
  "od.pages.Operations.storniert2": "Mitätöity",
  "od.pages.Operations.kontrolleVorOrt": "Tarkastus paikan päällä",
  "od.pages.Operations.keinGps": "ei GPS:ää",
- "od.pages.Operations.m": "±{{round}} m",
- "od.pages.Operations.mVomObjekt": " · {{round}} m kohteesta",
  "od.pages.Operations.fakeGps": "Väärennetty GPS",
  "od.pages.Operations.stornieren": "Mitätöi",
  "od.pages.Operations.einsatzStornierenBleibtSichtbar": "Mitätöi käynti (pysyy näkyvissä ja merkittynä)",

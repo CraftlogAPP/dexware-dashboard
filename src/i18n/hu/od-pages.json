@@ -117,8 +117,6 @@
  "od.pages.Operations.storniert2": "Sztornózva",
  "od.pages.Operations.kontrolleVorOrt": "Helyszíni ellenőrzés",
  "od.pages.Operations.keinGps": "nincs GPS",
- "od.pages.Operations.m": "±{{round}} m",
- "od.pages.Operations.mVomObjekt": " · {{round}} m-re az ingatlantól",
  "od.pages.Operations.fakeGps": "Hamis GPS",
  "od.pages.Operations.stornieren": "Sztornózás",
  "od.pages.Operations.einsatzStornierenBleibtSichtbar": "Munka sztornózása (látható és megjelölt marad)",

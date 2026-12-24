@@ -117,8 +117,6 @@
  "od.pages.Operations.storniert2": "Anulowano",
  "od.pages.Operations.kontrolleVorOrt": "Kontrola na miejscu",
  "od.pages.Operations.keinGps": "brak GPS",
- "od.pages.Operations.m": "±{{round}} m",
- "od.pages.Operations.mVomObjekt": " · {{round}} m od obiektu",
  "od.pages.Operations.fakeGps": "Fałszywy GPS",
  "od.pages.Operations.stornieren": "Anuluj wpis",
  "od.pages.Operations.einsatzStornierenBleibtSichtbar": "Anuluj zlecenie (pozostaje widoczne i oznaczone)",

@@ -8,6 +8,7 @@ import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { downloadXlsx, ExportNotice } from '../../lib/xlsx';
 import { useOd } from '../context';
 import { einsatzDateiname, einsatzSheets, exportZone } from '../exportEinsaetze';
+import { gpsAngaben, istWeitWeg } from '../gpsOrt';
 import { fmtDayLong, fmtTimeB, PhotoButton } from '../parts';
 import { addDays, datumsMuster, dayOf, formatDay, parseDay, todayBerlin } from '../turnus';
 import type { OdOperation } from '../types';
@@ -155,7 +156,8 @@ export function Operations() {
                                 <span className="badge amber">{$t('od.pages.Operations.keinGps')}</span>
                               ) : (
                                 <>
-                                  {$tj('od.pages.Operations.m', { round: Math.round(o.gps_accuracy_m ?? 0) })}{o.distance_m != null ? $t('od.pages.Operations.mVomObjekt', { round: Math.round(o.distance_m) }) : ''}
+                                  {gpsAngaben(o).join(' · ') || $t('od.report.gpsStempelVorhanden')}
+                                  {istWeitWeg(o) && <div className="badge amber">{$t('od.report.weitVomObjekt')}</div>}
                                   {o.gps_mocked && <div className="badge red">{$t('od.pages.Operations.fakeGps')}</div>}
                                 </>
                               )}

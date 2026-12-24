@@ -117,8 +117,6 @@
  "od.pages.Operations.storniert2": "Geannuleerd",
  "od.pages.Operations.kontrolleVorOrt": "Controle ter plaatse",
  "od.pages.Operations.keinGps": "geen GPS",
- "od.pages.Operations.m": "±{{round}} m",
- "od.pages.Operations.mVomObjekt": " · {{round}} m van het object",
  "od.pages.Operations.fakeGps": "Nep-GPS",
  "od.pages.Operations.stornieren": "Annuleren",
  "od.pages.Operations.einsatzStornierenBleibtSichtbar": "Inzet annuleren (blijft zichtbaar en gemarkeerd)",

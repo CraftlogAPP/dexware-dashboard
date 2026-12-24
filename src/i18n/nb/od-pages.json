@@ -117,8 +117,6 @@
  "od.pages.Operations.storniert2": "Annullert",
  "od.pages.Operations.kontrolleVorOrt": "Kontroll på stedet",
  "od.pages.Operations.keinGps": "ingen GPS",
- "od.pages.Operations.m": "±{{round}} m",
- "od.pages.Operations.mVomObjekt": " · {{round}} m fra eiendommen",
  "od.pages.Operations.fakeGps": "Falsk GPS",
  "od.pages.Operations.stornieren": "Annuller",
  "od.pages.Operations.einsatzStornierenBleibtSichtbar": "Annuller oppdrag (forblir synlig og merket)",
