@@ -1,10 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
+import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { GemeldeteAnzahl } from '../../pruefen/DashListen';
 import { fmtDateTime } from '../../lib/format';
 import { gpsProofHtml, proofStampHtml } from '../../lib/gpsProof';
 import { VerifyProof } from '../../components/VerifyProof';
+import { artKurz, artName, mitLand, ohneQuelle } from '../../pruefen/landTexte';
 import {
   fetchDefects,
   fetchExtinguishers,
@@ -13,14 +15,15 @@ import {
 } from '../api';
 import { DefectStatusBadge, InspectionBadge, SeverityBadge } from '../badges';
 import {
-  CHECKLIST,
   INSPECTION_LABELS,
+  INSPECTION_SHORT,
   type CheckResult,
   type Defect,
   type Extinguisher,
   type InspectionWithPhotos,
   type Site,
 } from '../types';
+import { FEUERDEX_VOR_ORT } from '../vorOrt';
 
 interface Data {
   inspection: InspectionWithPhotos;
@@ -38,6 +41,9 @@ const RESULT_BADGE: Record<CheckResult, { className: string; label: string }> = 
 export function InspectionDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
+  const { data: org } = useOrg();
+  const land = org?.org.land;
+  const punkte = mitLand(FEUERDEX_VOR_ORT, { land }).checklist;
 
   const state = useAsync<Data>(async () => {
     const inspection = await fetchInspectionWithPhotos(client, id!);
@@ -60,7 +66,7 @@ export function InspectionDetail() {
           </p>
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <h1 style={{ marginBottom: 0 }}>
-              {INSPECTION_LABELS[i.type]} · {fmtDateTime(i.started_at)}
+              {artName(FEUERDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type])} · {fmtDateTime(i.started_at)}
             </h1>
             <InspectionBadge type={i.type} canceled={i.canceled} />
           </div>
@@ -118,11 +124,11 @@ export function InspectionDetail() {
           </div>
 
           <div className="section-head">
-            <h2>Checkliste (ASR A2.2 / DIN 14406-4)</h2>
+            <h2>{ohneQuelle(land, 'Checkliste (ASR A2.2 / DIN 14406-4)')}</h2>
           </div>
           {Object.keys(i.checklist).length === 0 ? (
             <div className="card empty">
-              Keine Checkliste erfasst (z. B. Sachkundigen-Prüfung — nur Termin und
+              Keine Checkliste erfasst (z. B. {artKurz(FEUERDEX_VOR_ORT, land, 'expert', INSPECTION_SHORT.expert)} — nur Termin und
               Ergebnis dokumentiert).
             </div>
           ) : (
@@ -135,7 +141,7 @@ export function InspectionDetail() {
                   </tr>
                 </thead>
                 <tbody>
-                  {CHECKLIST.map((c) => {
+                  {punkte.map((c) => {
                     const r = i.checklist[c.id];
                     if (!r) return null;
                     const badge = RESULT_BADGE[r];

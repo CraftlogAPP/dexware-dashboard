@@ -6,6 +6,7 @@
 // Festigkeitsprüfung 10 J) + DGUV Information 205-001.
 
 import type { Org } from '../lib/orgApi';
+import type { NeutraleTexte } from '../pruefen/landTexte.ts';
 
 // ---------------------------------------------------------------------------
 // Prüfarten nach ASR A2.2 / DIN 14406-4 / BetrSichV
@@ -32,6 +33,32 @@ export const INSPECTION_HINTS: Record<InspectionType, string> = {
 export const INSPECTION_INTERVAL_DAYS: Record<InspectionType, number> = {
   visual: 90,
   expert: 730,
+};
+
+/** Außerhalb von Deutschland, Österreich und der Schweiz — wortgleich zu den neutralen Texten der App (pruefen/landTexte.ts). */
+export const NEUTRAL: NeutraleTexte = {
+  arten: {
+    visual: {
+      hint: 'Eigene Kontrolle durch den Betrieb oder eine beauftragte Person: Standort, Zugänglichkeit, Plombe, Druckanzeige, äußerer Zustand. Abstand in der App: {{abstand}}. Maßgeblich sind die örtlichen Vorschriften und die Angaben des Herstellers. Die Erinnerung (wöchentlich, montags) ist nur ein Anstoß.',
+      tage: INSPECTION_INTERVAL_DAYS.visual,
+    },
+    expert: {
+      label: 'Prüfung durch eine fachkundige Person',
+      short: 'Fachprüfung',
+      hint: 'Prüfung oder Wartung durch eine fachkundige Person oder eine Fachfirma. Wer sie machen darf und wie oft sie nötig ist, regeln die örtlichen Vorschriften und die Angaben des Herstellers. Abstand in der App: {{abstand}}. FeuerDex dokumentiert Termin und Ergebnis.',
+      tage: INSPECTION_INTERVAL_DAYS.expert,
+    },
+  },
+  punkte: {
+    location: { hint: 'Löscher am vorgesehenen, gekennzeichneten Platz? Frei zugänglich, nicht zugestellt oder verhängt? Griff gut erreichbar?' },
+    body: { hint: 'Korrosion, Dellen, Risse oder großflächige Lackschäden am Behälter? Beschädigte Druckbehälter nicht weiterverwenden — fachkundige Person hinzuziehen.' },
+    badge: { label: 'Prüfaufkleber / Wartungsnachweis', hint: 'Aufkleber oder Nachweis der letzten Wartung vorhanden und lesbar? Nächster Termin nicht überschritten?' },
+    pressure_dates: { label: 'Druckprüfung des Behälters', hint: 'Druckprüfung laut Aufkleber oder Nachweis nicht überfällig? Es gelten die örtlichen Vorschriften und die Angaben des Herstellers.' },
+  },
+  stufen: {
+    amber: 'Einsatzbereitschaft nicht sichergestellt — Löscher der Benutzung entziehen, von einer fachkundigen Person instand setzen lassen und für die Übergangszeit gleichwertigen Ersatz bereitstellen.',
+  },
+  qualifikation: 'z. B. fachkundige Person oder Fachfirma',
 };
 
 /**

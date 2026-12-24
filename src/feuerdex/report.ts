@@ -20,9 +20,10 @@ import { nurDE, ohneVorschrift, rechtssatzLand } from '../pruefen/berichtLand';
 import { altePruefungText } from '../pruefen/ohneEintrag';
 import { sonstNichtsOffen, weiterOffenHtml, type WeiterOffen } from '../pruefen/weiterOffen';
 import type { InspMeta } from './api';
+import { artName } from '../pruefen/landTexte';
 import { RECHT } from './recht';
-import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 import { FEUERDEX_VOR_ORT } from './vorOrt';
+import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
 function esc(s: string): string {
   return s
@@ -52,7 +53,7 @@ function inspectionRow(i: InspectionWithPhotos, extinguishers: Extinguisher[], l
   return `<tr class="${i.canceled ? 'canceled' : ''}">
     <td>${fmtDateTime(i.started_at)}${proofStampHtml(i, fmtDateTime)}</td>
     <td>${esc(extinguisherName(i.extinguisher_id, extinguishers))}</td>
-    <td>${esc(ohneVorschrift(land, INSPECTION_LABELS[i.type]))}${storno}</td>
+    <td>${esc(ohneVorschrift(land, artName(FEUERDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type])))}${storno}</td>
     <td>${esc(ohneVorschrift(land, checklistSummary(i.checklist)))}${
       i.notes ? `<div class="note">Notiz: ${esc(i.notes)}</div>` : ''
     }${i.ohneEintrag ? `<div class="open">${esc(altePruefungText(FEUERDEX_VOR_ORT))}</div>` : ''}</td>
@@ -87,7 +88,7 @@ function photoAppendix(
   for (const i of inspections) {
     if (i.photo_urls.length === 0) continue;
     blocks.push(`<div class="photo-group">
-      <h3>${fmtDateTime(i.started_at)} — ${esc(ohneVorschrift(land, INSPECTION_LABELS[i.type]))}${
+      <h3>${fmtDateTime(i.started_at)} — ${esc(ohneVorschrift(land, artName(FEUERDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type])))}${
         i.canceled ? ' (STORNIERT)' : ''
       }</h3>
       <div class="photos">
