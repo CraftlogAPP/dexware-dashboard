@@ -33,6 +33,7 @@ import {
   type NachweisEinsatz,
   type ZeitraumWahl,
 } from './nachweisDaten';
+import { nachAbruf, standAnfang, type Anfrage, type NachweisStand } from './nachweisStand';
 import './nachweis.css';
 
 /** noindex + kein Referrer + eigener Titel + Sprache (lang), solange die Seite offen ist (auch wenn sie über 404.html kam). */
@@ -224,6 +225,7 @@ function Daten({
   setWahl,
   laedt,
   drucken,
+  nochmal,
 }: {
   d: NachweisDaten;
   f: KundenFormat;
@@ -233,6 +235,8 @@ function Daten({
   setWahl: (w: ZeitraumWahl, von?: string, bis?: string) => void;
   laedt: boolean;
   drucken: () => void;
+  /** der letzte Abruf ist gescheitert: noch einmal versuchen; null = der Nachweis unten ist der gewählte */
+  nochmal: (() => void) | null;
 }) {
   const tz = f.zone;
   const tage = useMemo(() => nachTagen(d.einsaetze, tz), [d.einsaetze, tz]);
@@ -313,6 +317,14 @@ function Daten({
         )}
       </div>
       <p className="kl-druckhinweis">{pdfHinweis(f)}</p>
+      {nochmal && (
+        <div className="kl-hinweis kl-nicht-druck" role="alert">
+          <b>{f.t('fehler.titel')}</b> {f.t('fehler.text')}{' '}
+          <button type="button" className="kl-btn" onClick={nochmal} disabled={laedt}>
+            {f.t('fehler.knopf')}
+          </button>
+        </div>
+      )}
 
       <div className="kl-zahlen">
         <div className="kl-zahl">
@@ -378,25 +390,32 @@ export default function NachweisSeite() {
   const wahl = useMemo(() => zeitraumWahl(heute), [heute]);
   // „?l=<code>“ (Sprache aus dem Link, eine der 14) — der Schlüssel steht weiter nur hinter „#“
   const suche = useMemo(() => window.location.search, []);
-  const [wahlId, setWahlId] = useState<ZeitraumWahl['id']>('saison');
-  const [antwort, setAntwort] = useState<NachweisAntwort | null>(null);
+  const [stand, setStand] = useState<NachweisStand>(() => standAnfang(wahl[0]));
+  // die angetippte Auswahl; nach dem Abruf gilt wieder die, deren Nachweis wirklich zu sehen ist (nachweisStand.ts)
+  const [wahlId, setWahlId] = useState<ZeitraumWahl['id']>(wahl[0].id);
   const [laedt, setLaedt] = useState(true);
   const geladenAm = useRef(0);
-  const zeitraum = useRef<{ von: string | null; bis: string | null }>({ von: wahl[0].von, bis: wahl[0].bis });
+  const standRef = useRef(stand);
+  const antwort = stand.antwort;
   const app = getApp('winterdex');
 
   const laden = useCallback(
-    async (von: string | null, bis: string | null): Promise<NachweisAntwort> => {
+    async (anfrage: Anfrage): Promise<NachweisAntwort> => {
+      const { von, bis } = anfrage;
       setLaedt(true);
-      zeitraum.current = { von, bis };
+      setWahlId(anfrage.id);
       let a: NachweisAntwort;
       if (demo && demoLaden) a = (await demoLaden()).demoAntwort(demo, von, bis);
       else if (!token) a = { status: 'kein_link' };
       else if (!app?.supabase) a = { status: 'fehler' };
       else a = await ladeNachweis({ supabaseUrl: app.supabase.url, anonKey: app.supabase.anonKey, token, von, bis });
-      // Bei einem Zeitraum-Wechsel nicht die ganze Seite gegen eine Meldung tauschen, wenn nur das Nachladen scheitert
-      setAntwort((alt) => (alt?.status === 'ok' && a.status === 'fehler' ? alt : a));
-      geladenAm.current = Date.now();
+      // Bei einem Zeitraum-Wechsel nicht die ganze Seite gegen eine Meldung tauschen, wenn nur das Nachladen scheitert:
+      // der bisherige Nachweis bleibt unter SEINER Auswahl stehen, darüber ein Hinweis
+      const neu = nachAbruf(standRef.current, anfrage, a);
+      standRef.current = neu;
+      setStand(neu);
+      setWahlId(neu.gezeigt.id);
+      if (a.status !== 'fehler') geladenAm.current = Date.now();
       setLaedt(false);
       return a;
     },
@@ -404,7 +423,7 @@ export default function NachweisSeite() {
   );
 
   useEffect(() => {
-    void laden(wahl[0].von, wahl[0].bis);
+    void laden(wahl[0]);
   }, [laden, wahl]);
 
   // Anderer Link in derselben Seite (z. B. zweite Nachricht geöffnet) → neu laden
@@ -423,19 +442,19 @@ export default function NachweisSeite() {
   useSeitenRahmen(d ? f.t('nachweis.titelObjekt', { objekt: d.objekt.name }) : f.t('nachweis.titel'), sprache);
 
   const setWahl = (w: ZeitraumWahl, von?: string, bis?: string) => {
-    setWahlId(w.id);
     if (w.id === 'eigen') {
-      if (von && bis) void laden(von <= bis ? von : bis, von <= bis ? bis : von);
+      if (von && bis) void laden({ id: w.id, von: von <= bis ? von : bis, bis: von <= bis ? bis : von });
+      else setWahlId(w.id); // erst die Tage wählen
       return;
     }
-    void laden(w.von, w.bis);
+    void laden(w);
   };
 
   // Fotos sind 15 Minuten abrufbar — vor dem Drucken frisch laden, wenn die Seite schon länger offen ist
   const drucken = async () => {
     if (Date.now() - geladenAm.current > 10 * 60 * 1000) {
-      const a = await laden(zeitraum.current.von, zeitraum.current.bis);
-      if (a.status !== 'ok') return;
+      const a = await laden(standRef.current.gezeigt);
+      if (a.status !== 'ok') return; // der Hinweis über dem Nachweis bzw. die Meldung sagt, warum nichts passiert
       await new Promise((r) => setTimeout(r, 900));
     }
     window.print();
@@ -452,7 +471,7 @@ export default function NachweisSeite() {
   }
   switch (antwort.status) {
     case 'ok':
-      return <Daten d={antwort} f={f} heute={heute} wahl={wahl} wahlId={wahlId} setWahl={setWahl} laedt={laedt} drucken={() => void drucken()} />;
+      return <Daten d={antwort} f={f} heute={heute} wahl={wahl} wahlId={wahlId} setWahl={setWahl} laedt={laedt} drucken={() => void drucken()} nochmal={stand.offen ? () => void laden(stand.offen!) : null} />;
     case 'ruht':
       return (
         <Zustand titel={f.t('ruht.titel')} f={f}>
@@ -483,7 +502,7 @@ export default function NachweisSeite() {
       return (
         <Zustand titel={f.t('fehler.titel')} f={f}>
           <p>{f.t('fehler.text')}</p>
-          <button type="button" className="kl-btn" onClick={() => void laden(zeitraum.current.von, zeitraum.current.bis)}>
+          <button type="button" className="kl-btn" onClick={() => void laden(stand.gezeigt)}>
             {f.t('fehler.knopf')}
           </button>
         </Zustand>
