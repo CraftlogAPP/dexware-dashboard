@@ -11,6 +11,8 @@ import type {
   TripSummary,
   Vehicle,
 } from './types';
+import { $t, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/td.ts';
 
 /**
  * ID-Erzeugung exakt wie mobile utils/id.ts (`uid`) — der App-Merge läuft über
@@ -52,7 +54,7 @@ export async function fetchTripSummaries(sb: SupabaseClient): Promise<TripSummar
     [['data->>startTime', false]],
     'item_id',
   );
-  if (error) fail('Fahrten konnten nicht geladen werden', error);
+  if (error) fail($t('td.api.fahrtenKonntenNichtGeladen'), error);
   return (data ?? []) as unknown as TripSummary[];
 }
 
@@ -81,7 +83,7 @@ export async function fetchTripsForReport(
     [['data->>startTime', true]],
     'item_id',
   );
-  if (error) fail('Fahrten konnten nicht geladen werden', error);
+  if (error) fail($t('td.api.fahrtenKonntenNichtGeladen'), error);
   return (data ?? []) as unknown as TripSummary[];
 }
 
@@ -108,7 +110,7 @@ export async function fetchTripsForExport(
     [['data->>startTime', true]],
     'item_id',
   );
-  if (error) fail('Fahrten konnten nicht geladen werden', error);
+  if (error) fail($t('td.api.fahrtenKonntenNichtGeladen'), error);
   return (data ?? []) as unknown as TripSummary[];
 }
 
@@ -123,7 +125,7 @@ export async function fetchTrip(
     .eq('collection', 'trips')
     .eq('item_id', id)
     .maybeSingle();
-  if (error) fail('Fahrt konnte nicht geladen werden', error);
+  if (error) fail($t('td.api.fahrtKonnteNichtGeladen'), error);
   if (!data || data.deleted) return null;
   return data.data as TripData;
 }
@@ -240,7 +242,7 @@ export async function insertTrip(
     },
     { onConflict: 'user_id,collection,item_id' },
   );
-  if (error) fail('Fahrt konnte nicht angelegt werden', error);
+  if (error) fail($t('td.api.fahrtKonnteNichtAngelegt'), error);
 }
 
 /**
@@ -303,7 +305,7 @@ export async function updateTripFull(
       else delete next.purpose;
       return next;
     },
-    'Fahrt konnte nicht gespeichert werden',
+    $t('td.api.fahrtKonnteNichtGespeichert'),
   );
 }
 
@@ -316,7 +318,7 @@ export async function cancelTrip(sb: SupabaseClient, id: string, reason: string)
     'trips',
     id,
     (prev) => ({ ...prev, canceled: true, cancelReason: reason.trim(), canceledAt: new Date().toISOString() }),
-    'Fahrt konnte nicht storniert werden',
+    $t('td.api.fahrtKonnteNichtStorniert'),
   );
 }
 
@@ -340,7 +342,7 @@ export async function fetchTripsBefore(
     [['data->>startTime', true]],
     'item_id',
   );
-  if (error) fail('Fahrten konnten nicht geladen werden', error);
+  if (error) fail($t('td.api.fahrtenKonntenNichtGeladen'), error);
   return (data ?? []) as unknown as TripSummary[];
 }
 
@@ -361,7 +363,7 @@ export async function deleteTrip(
     .eq('collection', 'trips')
     .eq('item_id', id)
     .maybeSingle();
-  if (leseFehler) fail('Fahrt konnte nicht gelöscht werden', leseFehler);
+  if (leseFehler) fail($t('td.api.fahrtKonnteNichtGeloescht'), leseFehler);
   if (!jetzt || jetzt.deleted) return; // schon gelöscht — nichts zu tun
   if (!darfLoeschen(jetzt.data as Record<string, unknown>)) throw new Error(LOESCHEN_GESPERRT_TEXT);
   const { error } = await sb.from('sync_items').upsert(
@@ -375,7 +377,7 @@ export async function deleteTrip(
     },
     { onConflict: 'user_id,collection,item_id' },
   );
-  if (error) fail('Fahrt konnte nicht gelöscht werden', error);
+  if (error) fail($t('td.api.fahrtKonnteNichtGeloescht'), error);
 }
 
 export interface VehicleInput {
@@ -400,7 +402,7 @@ export async function saveVehicle(
       'vehicles',
       existing.id,
       { ...input },
-      'Fahrzeug konnte nicht gespeichert werden',
+      $t('td.api.fahrzeugKonnteNichtGespeichert'),
     );
     return;
   }
@@ -421,7 +423,7 @@ export async function saveVehicle(
     },
     { onConflict: 'user_id,collection,item_id' },
   );
-  if (error) fail('Fahrzeug konnte nicht angelegt werden', error);
+  if (error) fail($t('td.api.fahrzeugKonnteNichtAngelegt'), error);
 }
 
 /** Standard-Fahrzeug setzen — genau eines, wie app-seitiges setDefaultVehicle. */
@@ -440,7 +442,7 @@ export async function setDefaultVehicle(
     'vehicles',
     id,
     { isDefault: true },
-    'Standard-Fahrzeug konnte nicht gesetzt werden',
+    $t('td.api.standardFahrzeugKonnteNicht'),
   );
   const results = await Promise.allSettled(
     vehicles
@@ -451,7 +453,7 @@ export async function setDefaultVehicle(
           'vehicles',
           v.id,
           { isDefault: false },
-          'Bisheriges Standard-Fahrzeug konnte nicht zurückgesetzt werden',
+          $t('td.api.bisherigesStandardFahrzeugKonnte'),
         ),
       ),
   );
@@ -470,7 +472,7 @@ export async function updatePlace(
     defaultCategory: TripCategory | undefined;
   },
 ): Promise<void> {
-  await patchSyncItem(sb, 'places', id, patch, 'Ort konnte nicht gespeichert werden');
+  await patchSyncItem(sb, 'places', id, patch, $t('td.api.ortKonnteNichtGespeichert'));
 }
 
 export interface PlaceInput {
@@ -514,7 +516,7 @@ export async function insertPlace(
     },
     { onConflict: 'user_id,collection,item_id' },
   );
-  if (error) fail('Ort konnte nicht angelegt werden', error);
+  if (error) fail($t('td.api.ortKonnteNichtAngelegt'), error);
 }
 
 /** Ort löschen — Tombstone wie mobile pushDeletions. */
@@ -534,7 +536,7 @@ export async function deletePlace(
     },
     { onConflict: 'user_id,collection,item_id' },
   );
-  if (error) fail('Ort konnte nicht gelöscht werden', error);
+  if (error) fail($t('td.api.ortKonnteNichtGeloescht'), error);
 }
 
 async function fetchCollection<T>(
@@ -555,13 +557,13 @@ export async function fetchVehicles(sb: SupabaseClient): Promise<Vehicle[]> {
   const vehicles = await fetchCollection<Vehicle>(
     sb,
     'vehicles',
-    'Fahrzeuge konnten nicht geladen werden',
+    $t('td.api.fahrzeugeKonntenNichtGeladen'),
   );
   // Standard-Fahrzeug zuerst, danach nach Name
   return vehicles.sort(
     (a, b) =>
       Number(b.isDefault) - Number(a.isDefault) ||
-      (a.name ?? '').localeCompare(b.name ?? '', 'de'),
+      (a.name ?? '').localeCompare(b.name ?? '', $gebiet('de')),
   );
 }
 
@@ -569,7 +571,7 @@ export async function fetchPlaces(sb: SupabaseClient): Promise<SavedPlace[]> {
   const places = await fetchCollection<SavedPlace>(
     sb,
     'places',
-    'Orte konnten nicht geladen werden',
+    $t('td.api.orteKonntenNichtGeladen'),
   );
-  return places.sort((a, b) => (a.label ?? '').localeCompare(b.label ?? '', 'de'));
+  return places.sort((a, b) => (a.label ?? '').localeCompare(b.label ?? '', $gebiet('de')));
 }

@@ -15,6 +15,8 @@ import { standHinweis, standVorSpeichern, useStand, type StandOrt } from '../lib
 import { istGratisGrenze } from '../lib/proStand';
 import { TRIP_GATE_TEXT, monatVon, tourdexProStand, tripGate } from './pro';
 import { CATEGORY_LABELS, type TripCategory, type Vehicle } from './types';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/td.ts';
 
 /**
  * Gemeinsame Vorbelegung für den Fahrt-Dialog — deckt Nachtragen (existing =
@@ -68,38 +70,38 @@ export function TripDialog({
   const vehicleOptions = vehicles.map((v) => ({ value: v.id, label: v.name }));
 
   const fields: FieldDef[] = [
-    { key: 'vehicleId', label: 'Fahrzeug', kind: 'select', required: true, options: vehicleOptions },
-    { key: 'startAddress', label: 'Start-Adresse', required: true },
-    { key: 'endAddress', label: 'Ziel-Adresse', required: true },
-    { key: 'startTime', label: 'Start', kind: 'datetime', required: true },
-    { key: 'endTime', label: 'Ende', kind: 'datetime', required: true },
-    { key: 'distanceKm', label: 'Strecke (km)', kind: 'number', required: true },
-    { key: 'category', label: 'Kategorie', kind: 'select', required: true, options: categoryOptions },
-    { key: 'purpose', label: 'Zweck', placeholder: 'z. B. Kundentermin Fa. Muster' },
+    { key: 'vehicleId', label: $t('td.dialogs.fahrzeug'), kind: 'select', required: true, options: vehicleOptions },
+    { key: 'startAddress', label: $t('td.dialogs.startAdresse'), required: true },
+    { key: 'endAddress', label: $t('td.dialogs.zielAdresse'), required: true },
+    { key: 'startTime', label: $t('td.dialogs.start'), kind: 'datetime', required: true },
+    { key: 'endTime', label: $t('td.dialogs.ende'), kind: 'datetime', required: true },
+    { key: 'distanceKm', label: $t('td.dialogs.streckeKm'), kind: 'number', required: true },
+    { key: 'category', label: $t('td.dialogs.kategorie'), kind: 'select', required: true, options: categoryOptions },
+    { key: 'purpose', label: $t('td.dialogs.zweck'), placeholder: $t('td.dialogs.zBKundenterminFa') },
   ];
   // Nur beim Bearbeiten einer UNBESTÄTIGTEN Fahrt — nachgetragene Fahrten sind (wie in der App) sofort bestätigt,
   // und eine Bestätigung ist endgültig (GoBD): kein Häkchen zum Zurücknehmen (api.ts hält sie zusätzlich fest).
   if (existing && !existing.confirmed) {
     fields.push({
       key: 'confirmed',
-      label: 'Bestätigt (fürs Fahrtenbuch freigegeben)',
+      label: $t('td.dialogs.bestaetigtFuersFahrtenbuchFreige'),
       kind: 'checkbox',
-      hint: 'Einmal bestätigt, bleibt die Fahrt im Fahrtenbuch — danach nur noch stornieren, nicht löschen.',
+      hint: $t('td.dialogs.einmalBestaetigtBleibtDie'),
     });
   }
 
   async function onSave(v: FormValues) {
     const vehicleId = s(v.vehicleId);
-    if (!vehicleId) throw new Error('Bitte ein Fahrzeug wählen.');
+    if (!vehicleId) throw new Error($t('td.dialogs.bitteEinFahrzeugWaehlen'));
     const startTime = isoFromLocal(v.startTime);
     const endTime = isoFromLocal(v.endTime);
-    if (!startTime || !endTime) throw new Error('Bitte Start- und Endzeit angeben.');
+    if (!startTime || !endTime) throw new Error($t('td.dialogs.bitteStartUndEndzeit'));
     if (new Date(endTime).getTime() <= new Date(startTime).getTime()) {
-      throw new Error('Das Ende muss nach dem Start liegen.');
+      throw new Error($t('td.dialogs.dasEndeMussNach'));
     }
     const distance = num(v.distanceKm);
     if (distance == null || distance <= 0) {
-      throw new Error('Bitte eine gültige Strecke (km) angeben.');
+      throw new Error($t('td.dialogs.bitteEineGueltigeStrecke'));
     }
     const input = {
       vehicleId,
@@ -118,7 +120,7 @@ export function TripDialog({
     if (zaehlt && !(await tripGate(client, () => tourdexProStand(app, session), startTime, existing?.id)).allowed) {
       throw new Error(TRIP_GATE_TEXT);
     }
-    await standVorSpeichern(client, ort, stand, 'Diese Fahrt');
+    await standVorSpeichern(client, ort, stand, $t('td.dialogs.dieseFahrt'));
     try {
       if (existing) {
         await updateTripFull(client, existing.id, { ...input, confirmed: existing.confirmed || v.confirmed === true });
@@ -133,8 +135,8 @@ export function TripDialog({
   }
 
   const title = existing
-    ? `Fahrt bearbeiten — ${fmtDate(existing.startTime)}, ${fmtTime(existing.startTime)}`
-    : 'Fahrt nachtragen';
+    ? $t('td.dialogs.fahrtBearbeiten', { fmtDate: fmtDate(existing.startTime), fmtTime: fmtTime(existing.startTime) })
+    : $t('td.dialogs.fahrtNachtragen');
 
   return (
     <FormDialog
@@ -142,7 +144,7 @@ export function TripDialog({
       onClose={onClose}
       onSave={onSave}
       fields={fields}
-      hinweis={standHinweis(stand, 'diese Fahrt', 'die ganze Fahrt', true)}
+      hinweis={standHinweis(stand, $t('td.dialogs.dieseFahrt2'), $t('td.dialogs.dieGanzeFahrt'), true)}
       initial={{
         vehicleId: existing?.vehicleId ?? '',
         startAddress: existing?.startAddress ?? '',

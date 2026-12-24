@@ -5,31 +5,34 @@
 // `path` (GPS-Breadcrumbs, potenziell groß) — Listen selektieren deshalb nur
 // skalare JSON-Felder, nie den ganzen Blob (siehe api.ts).
 
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/td.ts';
+
 export type TripCategory = 'business' | 'private' | 'commute';
 
 // Labels wie in der App (mobile i18n)
 export const CATEGORY_LABELS: Record<TripCategory, string> = {
-  business: 'Geschäftlich',
-  private: 'Privat',
-  commute: 'Arbeitsweg',
+  get business() { return $t('td.types.geschaeftlich'); },
+  get private() { return $t('td.types.privat'); },
+  get commute() { return $t('td.types.arbeitsweg'); },
 };
 
 export type VehicleType = 'car' | 'van' | 'motorcycle' | 'truck';
 
 export const VEHICLE_TYPE_LABELS: Record<VehicleType, string> = {
-  car: '🚗 PKW',
-  van: '🚐 Transporter',
-  motorcycle: '🏍️ Motorrad',
-  truck: '🚛 LKW',
+  get car() { return $t('td.types.pkw'); },
+  get van() { return $t('td.types.transporter'); },
+  get motorcycle() { return $t('td.types.motorrad'); },
+  get truck() { return $t('td.types.lkw'); },
 };
 
 export type PlaceType = 'home' | 'office' | 'client' | 'other';
 
 export const PLACE_TYPE_LABELS: Record<PlaceType, string> = {
-  home: '🏠 Zuhause',
-  office: '🏢 Büro',
-  client: '🤝 Kunde',
-  other: '📍 Sonstiges',
+  get home() { return $t('td.types.zuhause'); },
+  get office() { return $t('td.types.buero'); },
+  get client() { return $t('td.types.kunde'); },
+  get other() { return $t('td.types.sonstiges'); },
 };
 
 /** Schmale Fahrten-Zeile — nur skalare Felder aus dem data-jsonb. */

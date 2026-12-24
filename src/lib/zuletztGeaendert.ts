@@ -5,6 +5,8 @@
 // und beim Speichern nachfragen, wenn sich der Eintrag inzwischen geändert hat. Getestet in tests/zuletzt-geaendert.test.mjs.
 import { useEffect, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { $t, $gebiet, $modulText } from '../i18n/index.ts';
+import '../i18n/de/td-rahmen.ts';
 
 /** Wo der Stand (updated_at) eines Eintrags steht */
 export interface StandOrt {
@@ -29,11 +31,11 @@ export function vorText(iso: string, jetzt: number = Date.now()): string {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return '';
   const min = Math.max(0, Math.floor((jetzt - t) / 60000));
-  if (min < 1) return 'gerade eben';
-  if (min < 60) return `vor ${min} Min.`;
+  if (min < 1) return $t('rahmen.lib.zuletztGeaendert.geradeEben');
+  if (min < 60) return $t('rahmen.lib.zuletztGeaendert.vorMin', { min });
   const std = Math.floor(min / 60);
-  if (std < 24) return `vor ${std} Std.`;
-  return `am ${new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
+  if (std < 24) return $t('rahmen.lib.zuletztGeaendert.vorStd', { std });
+  return $t('rahmen.lib.zuletztGeaendert.am', { toLocaleDateString: new Date(t).toLocaleDateString($gebiet('de-DE'), { day: '2-digit', month: '2-digit', year: 'numeric' }) });
 }
 
 export function istFrisch(iso: string | null | undefined, jetzt: number = Date.now()): boolean {
@@ -49,9 +51,9 @@ export function istFrisch(iso: string | null | undefined, jetzt: number = Date.n
 export function standHinweis(iso: string | null | undefined, was: string, ganz: string, appGewinnt: boolean, jetzt: number = Date.now()): string | null {
   if (!iso || !istFrisch(iso, jetzt)) return null;
   const regel = appGewinnt
-    ? `überschreibt die App beim Abgleich ${ganz} — auch deine Änderung hier`
-    : `gilt beim Abgleich der zuletzt gespeicherte Stand für ${ganz}`;
-  return `Zuletzt geändert ${vorText(iso, jetzt)} (in der App oder hier). Bearbeitet jemand ${was} gerade in der App, ${regel}. Im Zweifel kurz abstimmen.`;
+    ? $t('rahmen.lib.zuletztGeaendert.ueberschreibtDieAppBeim', { ganz })
+    : $t('rahmen.lib.zuletztGeaendert.giltBeimAbgleichDer', { ganz });
+  return $t('rahmen.lib.zuletztGeaendert.zuletztGeaendertInDer', { vorText: vorText(iso, jetzt), was, regel });
 }
 
 /** Hat sich der Eintrag seit dem Öffnen geändert? (unbekannt → nein, um niemanden grundlos aufzuhalten) */
@@ -62,10 +64,11 @@ export function inzwischenGeaendert(beimOeffnen: string | null | undefined, jetz
 
 /** Rückfrage beim Speichern, wenn inzwischen geändert */
 export function inzwischenFrage(jetzt: string, was: string): string {
-  return `${was} wurde inzwischen geändert (${vorText(jetzt)}) — vermutlich in der App. Trotzdem speichern? Die Felder dieses Dialogs ersetzen dann den neueren Stand; alles andere bleibt.`;
+  return $t('rahmen.lib.zuletztGeaendert.wurdeInzwischenGeaendertVermutli', { was, vorText: vorText(jetzt) });
 }
-export const NICHT_GESPEICHERT =
-  'Nicht gespeichert. Schließe den Dialog und öffne ihn neu, dann siehst du den neuen Stand.';
+const $NICHT_GESPEICHERT = () => $t('rahmen.lib.zuletztGeaendert.nichtGespeichertSchliesseDen');
+export let NICHT_GESPEICHERT = $NICHT_GESPEICHERT();
+$modulText(() => (NICHT_GESPEICHERT = $NICHT_GESPEICHERT()));
 
 /** Stand beim Öffnen des Dialogs (undefined = lädt noch, null = unbekannt/neu) */
 export function useStand(sb: SupabaseClient, ort: StandOrt | null): string | null | undefined {

@@ -306,18 +306,21 @@ export function namensraum(rel) {
   if (r.startsWith('src/winterdex/')) return `wd.${r.slice('src/winterdex/'.length).replace(/\//g, '.')}`;
   // ObjektDex-Bereich (21.12.2026, tools/i18n/umbau-od.mjs)
   if (r.startsWith('src/objektdex/')) return `od.${r.slice('src/objektdex/'.length).replace(/\//g, '.')}`;
+  // TourDex-Bereich (24.12.2026, tools/i18n/umbau-td.mjs)
+  if (r.startsWith('src/tourdex/')) return `td.${r.slice('src/tourdex/'.length).replace(/\//g, '.')}`;
   return `rahmen.${r.replace(/^src\//, '').replace(/\//g, '.')}`;
 }
-let odRahmen = null;
-function OD_RAHMEN() {
-  if (!odRahmen) {
+const rahmenListen = {};
+/** „rahmen“ aus umbau-od.json bzw. umbau-td.json */
+function RAHMEN(app) {
+  if (!rahmenListen[app]) {
     try {
-      odRahmen = new Set(JSON.parse(readFileSync(path.join(WURZEL, 'tools', 'i18n', 'umbau-od.json'), 'utf8')).rahmen ?? []);
+      rahmenListen[app] = new Set(JSON.parse(readFileSync(path.join(WURZEL, 'tools', 'i18n', `umbau-${app}.json`), 'utf8')).rahmen ?? []);
     } catch {
-      odRahmen = new Set();
+      rahmenListen[app] = new Set();
     }
   }
-  return odRahmen;
+  return rahmenListen[app];
 }
 /** Wörterbuch-Teil einer Datei (eine Datei src/i18n/de/<teil>.ts je Ordner) */
 export function teilVon(rel) {
@@ -326,8 +329,13 @@ export function teilVon(rel) {
     const o = r.slice('src/objektdex/'.length).split('/');
     return o.length === 1 ? 'od' : `od-${o[0]}`;
   }
+  if (r.startsWith('src/tourdex/')) {
+    const o = r.slice('src/tourdex/'.length).split('/');
+    return o.length === 1 ? 'td' : `td-${o[0]}`;
+  }
+  if (RAHMEN('td').has(r)) return 'td-rahmen';
   // Rahmen-Dateien, die erst der ObjektDex-Umbau erfasst (umbau-od.json „rahmen“) → eigener Teil (rahmen.ts gehört dem WinterDex-Umbau)
-  if (OD_RAHMEN().has(r)) return 'od-rahmen';
+  if (RAHMEN('od').has(r)) return 'od-rahmen';
   if (!r.startsWith('src/winterdex/')) return 'rahmen';
   const ordner = r.slice('src/winterdex/'.length).split('/');
   return ordner.length === 1 ? 'wd' : `wd-${ordner[0]}`;

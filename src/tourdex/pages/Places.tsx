@@ -12,6 +12,8 @@ import {
   type SavedPlace,
   type TripCategory,
 } from '../types';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/td-pages.ts';
 
 export function Places() {
   const { client, session } = useAppAuth();
@@ -21,7 +23,7 @@ export function Places() {
   const state = useAsync<SavedPlace[]>(() => fetchPlaces(client), [client]);
 
   async function onSave(v: FormValues) {
-    if (!editing) throw new Error('Kein Ort gewählt');
+    if (!editing) throw new Error($t('td.pages.Places.keinOrtGewaehlt'));
     const input = {
       label: s(v.label),
       type: s(v.type) as PlaceType,
@@ -29,7 +31,7 @@ export function Places() {
       defaultCategory: (orNull(v.defaultCategory) as TripCategory | null) ?? undefined,
     };
     if (editing === 'new') {
-      if (!session) throw new Error('Nicht angemeldet');
+      if (!session) throw new Error($t('td.pages.Places.nichtAngemeldet'));
       await insertPlace(client, session.user.id, input);
     } else {
       await updatePlace(client, editing.id, input);
@@ -41,7 +43,7 @@ export function Places() {
     if (!session) return;
     if (
       !window.confirm(
-        `Ort „${p.label}" wirklich löschen? Er wird beim nächsten Sync auch aus der App entfernt.`,
+        $t('td.pages.Places.ortWirklichLoeschenEr', { label: p.label }),
       )
     ) {
       return;
@@ -60,32 +62,30 @@ export function Places() {
   return (
     <>
       <div className="section-head">
-        <h1 style={{ margin: 0 }}>Orte</h1>
+        <h1 style={{ margin: 0 }}>{$t('td.pages.Places.orte')}</h1>
         <div className="spacer" />
         <button className="btn" onClick={() => setEditing('new')}>
-          ＋ Ort anlegen
+          {$t('td.pages.Places.ortAnlegen')}
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Gespeicherte Orte — Fahrten, die hier starten oder enden, bekommen
-        automatisch die hinterlegte Kategorie. Das klappt nur mit GPS-Koordinaten: Die setzt
-        du am Ort selbst in der TourDex-App (Ort öffnen → „Aktuellen Standort verwenden“).
+        {$t('td.pages.Places.gespeicherteOrteFahrtenDie')}
       </p>
 
       <LoadGuard state={state}>
         {(places) =>
           places.length === 0 ? (
-            <div className="card empty">Noch keine Orte. Häufige Ziele (Büro, Kunden, Zuhause) legst du oben an — Fahrten von und zu ihnen bekommen dann ihre Kategorie automatisch.</div>
+            <div className="card empty">{$t('td.pages.Places.nochKeineOrteHaeufige')}</div>
           ) : (
             <div className="table-wrap">
               <table>
                 <thead>
                   <tr>
-                    <th>Ort</th>
-                    <th>Typ</th>
-                    <th>Adresse</th>
-                    <th>GPS</th>
-                    <th>Standard-Kategorie</th>
+                    <th>{$t('td.pages.Places.ort')}</th>
+                    <th>{$t('td.pages.Places.typ')}</th>
+                    <th>{$t('td.pages.Places.adresse')}</th>
+                    <th>{$t('td.pages.Places.gps')}</th>
+                    <th>{$t('td.pages.Places.standardKategorie')}</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -98,8 +98,8 @@ export function Places() {
                       <td className="muted">
                         {/* 0/0 = noch keine Koordinaten (im Dashboard angelegt) — nicht als „0.00000, 0.00000“ zeigen */}
                         {p.latitude === 0 && p.longitude === 0 ? (
-                          <span className="badge amber" title="In der TourDex-App am Ort: Ort öffnen → „Aktuellen Standort verwenden“">
-                            noch keine
+                          <span className="badge amber" title={$t('td.pages.Places.inDerTourdexApp')}>
+                            {$t('td.pages.Places.nochKeine')}
                           </span>
                         ) : (
                           gpsLabel(p.latitude, p.longitude, null)
@@ -115,14 +115,14 @@ export function Places() {
                       <td>
                         <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
                           <button className="btn ghost small" onClick={() => setEditing(p)}>
-                            Bearbeiten
+                            {$t('td.pages.Places.bearbeiten')}
                           </button>
                           <button
                             className="btn ghost small"
                             disabled={deleting}
                             onClick={() => onDelete(p)}
                           >
-                            Löschen
+                            {$t('td.pages.Places.loeschen')}
                           </button>
                         </span>
                       </td>
@@ -137,14 +137,14 @@ export function Places() {
 
       {editing && (
         <FormDialog
-          title={editing === 'new' ? 'Ort anlegen' : `${editing.label} bearbeiten`}
+          title={editing === 'new' ? $t('td.pages.Places.ortAnlegen2') : $t('td.pages.Places.bearbeiten2', { label: editing.label })}
           onClose={() => setEditing(null)}
           onSave={onSave}
           fields={[
-            { key: 'label', label: 'Bezeichnung', required: true },
+            { key: 'label', label: $t('td.pages.Places.bezeichnung'), required: true },
             {
               key: 'type',
-              label: 'Typ',
+              label: $t('td.pages.Places.typ'),
               kind: 'select',
               required: true,
               options: (Object.keys(PLACE_TYPE_LABELS) as PlaceType[]).map((t) => ({
@@ -154,17 +154,17 @@ export function Places() {
             },
             {
               key: 'address',
-              label: 'Adresse',
+              label: $t('td.pages.Places.adresse'),
               hint:
                 editing === 'new'
-                  ? 'Koordinaten kommen aus der TourDex-App: am Ort den Ort öffnen → „Aktuellen Standort verwenden“. Bis dahin ist der Ort nur Vorlage für Adressen.'
+                  ? $t('td.pages.Places.koordinatenKommenAusDer')
                   : undefined,
             },
             {
               key: 'defaultCategory',
-              label: 'Standard-Kategorie',
+              label: $t('td.pages.Places.standardKategorie'),
               kind: 'select',
-              hint: 'Fahrten von/zu diesem Ort werden automatisch so kategorisiert',
+              hint: $t('td.pages.Places.fahrtenVonZuDiesem'),
               options: (Object.keys(CATEGORY_LABELS) as TripCategory[]).map((c) => ({
                 value: c,
                 label: CATEGORY_LABELS[c],

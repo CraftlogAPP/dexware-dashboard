@@ -12,6 +12,8 @@ import { checkPeriod, EXPORT_TZ, needsHistory, periodLabel, tripSheets } from '.
 import { buildFahrtenbuchHtml } from '../report';
 import { tourdexPdfAllowed } from '../pro';
 import type { Vehicle } from '../types';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/td-pages.ts';
 
 export function Report() {
   const { client, session, app } = useAppAuth();
@@ -66,7 +68,7 @@ export function Report() {
       });
       if (!opened) {
         setError(
-          'Der Browser hat das Berichtsfenster blockiert. Bitte Pop-ups für diese Seite erlauben und erneut versuchen.',
+          $t('td.pages.Report.derBrowserHatDas'),
         );
       }
     } catch (e) {
@@ -84,8 +86,8 @@ export function Report() {
     const period = checkPeriod(from, to);
     if (pdfErlaubt === false) {
       throw new ExportNotice(
-        'Die Excel-Liste gehört zu TourDex Pro — genau wie das Fahrtenbuch-PDF. Pro schließt du hier im Browser unter „Abo“ ab oder in der TourDex-App unter „Mehr“.',
-        { href: pathname.replace(/\/bericht\/?$/, '/abo'), label: 'Zum Abo' },
+        $t('td.pages.Report.dieExcelListeGehoert'),
+        { href: pathname.replace(/\/bericht\/?$/, '/abo'), label: $t('td.pages.Report.zumAbo') },
       );
     }
     const vehicles = vehiclesState.data ?? (await fetchVehicles(client));
@@ -108,8 +110,8 @@ export function Report() {
       vehicleId: vehicleId || null,
     });
     const one = vehicleId ? vehicles.find((v) => v.id === vehicleId)?.name : undefined;
-    await downloadXlsx(`TourDex_Fahrten_${one ? `${one}_` : ''}${period.from}_bis_${period.to}`, sheets, {
-      title: `TourDex Fahrtenliste ${periodLabel(period)}`,
+    await downloadXlsx($t('td.pages.Report.tourdexFahrtenBis', { w: one ? `${one}_` : '', from: period.from, to: period.to }), sheets, {
+      title: $t('td.pages.Report.tourdexFahrtenliste', { periodLabel: periodLabel(period) }),
       creator: 'Dexware TourDex',
       timeZone: EXPORT_TZ,
     });
@@ -117,30 +119,28 @@ export function Report() {
 
   return (
     <>
-      <h1>Fahrtenbuch-PDF</h1>
+      <h1>{$t('td.pages.Report.fahrtenbuchPdf')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Fahrtenbuch je Fahrzeug und Zeitraum — mit Start/Ziel, Anlass, Kategorie,
-        Kilometern und Zusammenfassung nach Kategorien. {pdfSaveHint()}
+        {$tj('td.pages.Report.fahrtenbuchJeFahrzeugUnd', { pdfSaveHint: pdfSaveHint() })}
       </p>
 
       <LoadGuard state={vehiclesState}>
         {(vehicles) => pdfErlaubt === false ? (
           <div className="card" style={{ maxWidth: 560 }}>
             <p style={{ marginTop: 0 }}>
-              <Crown className="i" aria-hidden /> <strong>Das Fahrtenbuch-PDF gehört zu TourDex Pro</strong> — genau wie in der App.
+              <Crown className="i" aria-hidden /> <strong>{$t('td.pages.Report.dasFahrtenbuchPdfGehoert')}</strong>{$t('td.pages.Report.genauWieInDer')}
             </p>
             <p className="muted">
-              Pro schließt du hier im Browser unter „Abo“ ab oder in der TourDex-App unter „Mehr“. Danach stehen der Bericht und die Excel-Liste hier sofort
-              bereit. Deine Fahrten siehst und bearbeitest du weiterhin kostenlos.
+              {$t('td.pages.Report.proSchliesstDuHier')}
             </p>
-            <Link className="btn" to={pathname.replace(/\/bericht\/?$/, '/abo')}>Zum Abo</Link>
+            <Link className="btn" to={pathname.replace(/\/bericht\/?$/, '/abo')}>{$t('td.pages.Report.zumAbo')}</Link>
           </div>
         ) : (
           <div className="card" style={{ maxWidth: 560 }}>
             <label className="field">
-              Fahrzeug
+              {$t('td.pages.Report.fahrzeug')}
               <select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)}>
-                <option value="">— Fahrzeug wählen —</option>
+                <option value="">{$t('td.pages.Report.fahrzeugWaehlen')}</option>
                 {vehicles.map((v) => (
                   <option key={v.id} value={v.id}>
                     {v.name}
@@ -151,7 +151,7 @@ export function Report() {
             </label>
             <div className="row">
               <label className="field" style={{ flex: 1 }}>
-                Von
+                {$t('td.pages.Report.von')}
                 <input
                   type="date"
                   value={from}
@@ -159,7 +159,7 @@ export function Report() {
                 />
               </label>
               <label className="field" style={{ flex: 1 }}>
-                Bis
+                {$t('td.pages.Report.bis')}
                 <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
               </label>
             </div>
@@ -170,18 +170,16 @@ export function Report() {
                 disabled={busy || !vehicleId || pdfErlaubt === null}
                 onClick={() => void onGenerate()}
               >
-                {busy ? 'Lade Fahrten …' : <><FileDown className="i" aria-hidden /> Fahrtenbuch erstellen</>}
+                {busy ? $t('td.pages.Report.ladeFahrten') : <><FileDown className="i" aria-hidden />{$t('td.pages.Report.fahrtenbuchErstellen')}</>}
               </button>
               <ExcelButton
                 onExport={exportExcel}
                 disabled={pdfErlaubt === null}
-                title="Fahrten im Zeitraum als Excel-Datei für Reisekosten/Steuerberatung, mit km je Fahrzeug und Monat (Pro)"
+                title={$t('td.pages.Report.fahrtenImZeitraumAls')}
               />
             </div>
             <p className="muted small" style={{ marginTop: 10 }}>
-              Unbestätigte Fahrten sind im Bericht gelb markiert — für ein sauberes
-              Fahrtenbuch vorher bestätigen (unter „Fahrten“ oder in der App). Die Excel-Liste (für Reisekosten
-              und Steuerberatung, kein Fahrtenbuch-Ersatz) nimmt ohne Fahrzeug-Auswahl alle Fahrzeuge.
+              {$t('td.pages.Report.unbestaetigteFahrtenSindIm')}
             </p>
           </div>
         )}

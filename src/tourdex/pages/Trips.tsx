@@ -12,6 +12,8 @@ import {
   type TripSummary,
   type Vehicle,
 } from '../types';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/td-pages.ts';
 
 /** TripSummary → Vorbelegung für den Fahrt-Dialog. */
 function toInitial(t: TripSummary): TripFormInitial {
@@ -51,7 +53,7 @@ export function Trips() {
   async function onDelete(t: TripSummary) {
     if (!session) return;
     if (t.confirmed) {
-      const reason = window.prompt('Bestätigte Fahrten werden nicht gelöscht, sondern storniert — sie bleiben im Fahrtenbuch gekennzeichnet stehen (geschlossene Form).\n\nGrund der Stornierung:');
+      const reason = window.prompt($t('td.pages.Trips.bestaetigteFahrtenWerdenNicht'));
       if (!reason?.trim()) return;
       setDeleting(true);
       try {
@@ -66,7 +68,7 @@ export function Trips() {
     }
     if (
       !window.confirm(
-        `Fahrt vom ${fmtDate(t.start_time)} wirklich löschen? Sie wird beim nächsten Sync auch aus der App entfernt.`,
+        $t('td.pages.Trips.fahrtVomWirklichLoeschen', { fmtDate: fmtDate(t.start_time) }),
       )
     ) {
       return;
@@ -85,16 +87,14 @@ export function Trips() {
   return (
     <>
       <div className="section-head">
-        <h1 style={{ margin: 0 }}>Fahrten</h1>
+        <h1 style={{ margin: 0 }}>{$t('td.pages.Trips.fahrten')}</h1>
         <div className="spacer" />
         <button className="btn" onClick={() => setDialog('new')}>
-          ＋ Fahrt nachtragen
+          {$t('td.pages.Trips.fahrtNachtragen')}
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Alle erfassten Fahrten mit Strecke, Kategorie und Status — hier
-        klassifizieren, bestätigen, nachtragen und bearbeiten. Automatisch
-        erfasst wird in der App.
+        {$t('td.pages.Trips.alleErfasstenFahrtenMit')}
       </p>
 
       <LoadGuard state={state}>
@@ -120,12 +120,12 @@ export function Trips() {
                     className="field"
                     style={{ flex: 1, minWidth: 160, marginBottom: 0 }}
                   >
-                    Kategorie
+                    {$t('td.pages.Trips.kategorie')}
                     <select
                       value={category}
                       onChange={(e) => setCategory(e.target.value as '' | TripCategory)}
                     >
-                      <option value="">Alle Kategorien</option>
+                      <option value="">{$t('td.pages.Trips.alleKategorien')}</option>
                       {(Object.keys(CATEGORY_LABELS) as TripCategory[]).map((c) => (
                         <option key={c} value={c}>
                           {CATEGORY_LABELS[c]}
@@ -137,12 +137,12 @@ export function Trips() {
                     className="field"
                     style={{ flex: 1, minWidth: 160, marginBottom: 0 }}
                   >
-                    Fahrzeug
+                    {$t('td.pages.Trips.fahrzeug')}
                     <select
                       value={vehicleId}
                       onChange={(e) => setVehicleId(e.target.value)}
                     >
-                      <option value="">Alle Fahrzeuge</option>
+                      <option value="">{$t('td.pages.Trips.alleFahrzeuge')}</option>
                       {vehicles.map((v) => (
                         <option key={v.id} value={v.id}>
                           {v.name}
@@ -154,40 +154,40 @@ export function Trips() {
                     className="field"
                     style={{ flex: 1, minWidth: 160, marginBottom: 0 }}
                   >
-                    Status
+                    {$t('td.pages.Trips.status')}
                     <select
                       value={status}
                       onChange={(e) =>
                         setStatus(e.target.value as '' | 'confirmed' | 'unconfirmed')
                       }
                     >
-                      <option value="">Alle</option>
-                      <option value="confirmed">Bestätigt</option>
-                      <option value="unconfirmed">Unbestätigt</option>
+                      <option value="">{$t('td.pages.Trips.alle')}</option>
+                      <option value="confirmed">{$t('td.pages.Trips.bestaetigt')}</option>
+                      <option value="unconfirmed">{$t('td.pages.Trips.unbestaetigt')}</option>
                     </select>
                   </label>
                 </div>
               </div>
 
               {trips.length === 0 ? (
-                <div className="card empty">Keine Fahrten mit den gewählten Filtern.</div>
+                <div className="card empty">{$t('td.pages.Trips.keineFahrtenMitDen')}</div>
               ) : (
                 <>
                   <p className="muted small">
-                    {trips.length} Fahrten · {fmtNum(totalKm)} km
+                    {$tj('td.pages.Trips.fahrtenKm', { length: trips.length, fmtNum: fmtNum(totalKm) })}
                   </p>
                   <div className="table-wrap">
                     <table>
                       <thead>
                         <tr>
-                          <th>Datum</th>
-                          <th>Start</th>
-                          <th>Ziel</th>
-                          <th>Fahrzeug</th>
-                          <th>Kategorie</th>
-                          <th>Zweck</th>
-                          <th>km</th>
-                          <th className="st">Status</th>
+                          <th>{$t('td.pages.Trips.datum')}</th>
+                          <th>{$t('td.pages.Trips.start')}</th>
+                          <th>{$t('td.pages.Trips.ziel')}</th>
+                          <th>{$t('td.pages.Trips.fahrzeug')}</th>
+                          <th>{$t('td.pages.Trips.kategorie')}</th>
+                          <th>{$t('td.pages.Trips.zweck')}</th>
+                          <th>{$t('td.pages.Trips.km')}</th>
+                          <th className="st">{$t('td.pages.Trips.status')}</th>
                           <th></th>
                         </tr>
                       </thead>
@@ -210,7 +210,7 @@ export function Trips() {
                             <td>
                               {t.canceled ? (
                                 <span className="badge red" title={t.cancel_reason ?? ''}>
-                                  storniert
+                                  {$t('td.pages.Trips.storniert')}
                                 </span>
                               ) : (
                                 <ConfirmedBadge confirmed={t.confirmed} />
@@ -223,14 +223,14 @@ export function Trips() {
                                   className="btn ghost small"
                                   onClick={() => setDialog(t)}
                                 >
-                                  Bearbeiten
+                                  {$t('td.pages.Trips.bearbeiten')}
                                 </button>
                                 <button
                                   className="btn ghost small"
                                   disabled={deleting}
                                   onClick={() => onDelete(t)}
                                 >
-                                  {t.confirmed ? 'Stornieren' : 'Löschen'}
+                                  {t.confirmed ? $t('td.pages.Trips.stornieren') : $t('td.pages.Trips.loeschen')}
                                 </button>
                               </span>
                               )}

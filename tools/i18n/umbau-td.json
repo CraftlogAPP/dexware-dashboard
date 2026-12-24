@@ -1,0 +1,35 @@
+{
+  "basis": "5455e15d5292e4c421566ff0ac988b469d03583b",
+  "umbau": null,
+  "ausgenommen": [],
+  "rahmen": [
+    "src/lib/aboProStand.ts",
+    "src/lib/feedbackZentral.ts",
+    "src/lib/zuletztGeaendert.ts"
+  ],
+  "dateien": [
+    "src/lib/zuletztGeaendert.ts",
+    "src/tourdex/TourdexArea.tsx",
+    "src/tourdex/api.ts",
+    "src/tourdex/badges.tsx",
+    "src/tourdex/dialogs.tsx",
+    "src/tourdex/exportLists.ts",
+    "src/tourdex/pages/Overview.tsx",
+    "src/tourdex/pages/Places.tsx",
+    "src/tourdex/pages/Report.tsx",
+    "src/tourdex/pages/TripDetail.tsx",
+    "src/tourdex/pages/Trips.tsx",
+    "src/tourdex/pages/Vehicles.tsx",
+    "src/tourdex/pro.ts",
+    "src/tourdex/report.ts",
+    "src/tourdex/tripRules.ts",
+    "src/tourdex/types.ts"
+  ],
+  "teile": {
+    "td-rahmen": 9,
+    "td": 149,
+    "td-pages": 136
+  },
+  "jsxZeichen": {},
+  "mehrzahl": []
+}

@@ -1,0 +1,73 @@
+{
+  "dateien": {
+    "src/lib/feedbackZentral.ts": {
+      "technisch": [
+        "Browser"
+      ],
+      "_warum": "Versionsangabe, die mit der Rückmeldung gespeichert wird (der Support liest Deutsch)"
+    },
+    "src/tourdex/pages/Report.tsx": {
+      "technisch": [
+        "Dexware TourDex"
+      ],
+      "_warum": "Ersteller-Feld der Excel-Datei (Markenname)"
+    },
+    "src/tourdex/types.ts": {
+      "uebersetzen": [
+        "🚗 PKW",
+        "🚛 LKW"
+      ],
+      "_warum": "Anzeige-Namen der Fahrzeugart (Abkürzung ohne kleine Buchstaben)"
+    },
+    "src/tourdex/pages/Vehicles.tsx": {
+      "uebersetzen": [
+        "km-Stand initial",
+        "{{x}} bearbeiten"
+      ],
+      "_warum": "Feldname, beginnt klein"
+    },
+    "src/tourdex/report.ts": {
+      "uebersetzen": [
+        "bestätigt",
+        "unbestätigt",
+        "manuell",
+        "{{x}}, {{x}} – {{x}}, {{x}} km"
+      ],
+      "_warum": "Spalte Status im Fahrtenbuch, kleine Wörter"
+    },
+    "src/tourdex/exportLists.ts": {
+      "uebersetzen": [
+        "bestätigt",
+        "unbestätigt",
+        "manuell",
+        "ja",
+        "keine",
+        "Fahrten",
+        "Je Fahrzeug und Monat",
+        "Storniert",
+        "Info",
+        "km-Stand",
+        "km {{x}}"
+      ],
+      "_warum": "Zellen und Blattnamen der Excel-Liste (reine Anzeige, wird nirgends zurückgelesen)"
+    },
+    "src/tourdex/pages/Places.tsx": {
+      "uebersetzen": [
+        "{{x}} bearbeiten"
+      ],
+      "_warum": "Titel des Dialogs"
+    },
+    "src/tourdex/pages/TripDetail.tsx": {
+      "uebersetzen": [
+        " am {{x}}"
+      ],
+      "_warum": "„Storniert am …“"
+    },
+    "src/lib/zuletztGeaendert.ts": {
+      "uebersetzen": [
+        "am {{x}}"
+      ],
+      "_warum": "„Zuletzt geändert am …“"
+    }
+  }
+}

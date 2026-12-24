@@ -15,6 +15,8 @@ import {
   type Vehicle,
   type VehicleType,
 } from '../types';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/td-pages.ts';
 
 export function Vehicles() {
   const { client, session } = useAppAuth();
@@ -33,7 +35,7 @@ export function Vehicles() {
   );
 
   async function onSave(v: FormValues) {
-    if (!session) throw new Error('Nicht angemeldet');
+    if (!session) throw new Error($t('td.pages.Vehicles.nichtAngemeldet'));
     await saveVehicle(
       client,
       session.user.id,
@@ -66,20 +68,20 @@ export function Vehicles() {
   return (
     <>
       <div className="section-head">
-        <h1 style={{ margin: 0 }}>Fahrzeuge</h1>
+        <h1 style={{ margin: 0 }}>{$t('td.pages.Vehicles.fahrzeuge')}</h1>
         <div className="spacer" />
         <button className="btn" onClick={() => setEditing('new')}>
-          ＋ Fahrzeug anlegen
+          {$t('td.pages.Vehicles.fahrzeugAnlegen')}
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Alle Fahrzeuge mit Fahrten und Kilometern.
+        {$t('td.pages.Vehicles.alleFahrzeugeMitFahrten')}
       </p>
 
       <LoadGuard state={state}>
         {({ vehicles, trips }) => {
           if (vehicles.length === 0) {
-            return <div className="card empty">Noch keine Fahrzeuge. Lege oben das erste an — oder in der TourDex-App.</div>;
+            return <div className="card empty">{$t('td.pages.Vehicles.nochKeineFahrzeugeLege')}</div>;
           }
           const statsFor = (id: string) => {
             const own = trips.filter((t) => t.vehicle_id === id && !t.canceled);
@@ -93,14 +95,14 @@ export function Vehicles() {
               <table>
                 <thead>
                   <tr>
-                    <th>Fahrzeug</th>
-                    <th>Typ</th>
-                    <th>Kennzeichen</th>
-                    <th>Marke / Modell</th>
-                    <th>Fahrten</th>
-                    <th>km erfasst</th>
-                    <th>km-Stand initial</th>
-                    <th>Angelegt</th>
+                    <th>{$t('td.pages.Vehicles.fahrzeug')}</th>
+                    <th>{$t('td.pages.Vehicles.typ')}</th>
+                    <th>{$t('td.pages.Vehicles.kennzeichen')}</th>
+                    <th>{$t('td.pages.Vehicles.markeModell')}</th>
+                    <th>{$t('td.pages.Vehicles.fahrten')}</th>
+                    <th>{$t('td.pages.Vehicles.kmErfasst')}</th>
+                    <th>{$t('td.pages.Vehicles.kmStandInitial')}</th>
+                    <th>{$t('td.pages.Vehicles.angelegt')}</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -111,7 +113,7 @@ export function Vehicles() {
                       <tr key={v.id}>
                         <td>
                           {v.name}{' '}
-                          {v.isDefault && <span className="badge green">Standard</span>}
+                          {v.isDefault && <span className="badge green">{$t('td.pages.Vehicles.standard')}</span>}
                         </td>
                         <td className="muted">
                           {VEHICLE_TYPE_LABELS[v.type] ?? v.type}
@@ -131,7 +133,7 @@ export function Vehicles() {
                         <td>
                           <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
                             <button className="btn ghost small" onClick={() => setEditing(v)}>
-                              Bearbeiten
+                              {$t('td.pages.Vehicles.bearbeiten')}
                             </button>
                             {!v.isDefault && (
                               <button
@@ -139,7 +141,7 @@ export function Vehicles() {
                                 disabled={settingDefault}
                                 onClick={() => onSetDefault(vehicles, v.id)}
                               >
-                                Als Standard
+                                {$t('td.pages.Vehicles.alsStandard')}
                               </button>
                             )}
                           </span>
@@ -156,14 +158,14 @@ export function Vehicles() {
 
       {editing && (
         <FormDialog
-          title={editing === 'new' ? 'Fahrzeug anlegen' : `${editing.name} bearbeiten`}
+          title={editing === 'new' ? $t('td.pages.Vehicles.fahrzeugAnlegen2') : $t('td.pages.Vehicles.bearbeiten2', { name: editing.name })}
           onClose={() => setEditing(null)}
           onSave={onSave}
           fields={[
-            { key: 'name', label: 'Name', required: true, placeholder: 'z. B. Firmenwagen' },
+            { key: 'name', label: $t('td.pages.Vehicles.name'), required: true, placeholder: $t('td.pages.Vehicles.zBFirmenwagen') },
             {
               key: 'type',
-              label: 'Typ',
+              label: $t('td.pages.Vehicles.typ'),
               kind: 'select',
               required: true,
               options: (Object.keys(VEHICLE_TYPE_LABELS) as VehicleType[]).map((t) => ({
@@ -171,14 +173,14 @@ export function Vehicles() {
                 label: VEHICLE_TYPE_LABELS[t],
               })),
             },
-            { key: 'licensePlate', label: 'Kennzeichen' },
-            { key: 'make', label: 'Marke' },
-            { key: 'model', label: 'Modell' },
+            { key: 'licensePlate', label: $t('td.pages.Vehicles.kennzeichen') },
+            { key: 'make', label: $t('td.pages.Vehicles.marke') },
+            { key: 'model', label: $t('td.pages.Vehicles.modell') },
             {
               key: 'initialOdometerKm',
-              label: 'km-Stand initial',
+              label: $t('td.pages.Vehicles.kmStandInitial'),
               kind: 'number',
-              hint: 'Kilometerstand beim Anlegen des Fahrzeugs (optional)',
+              hint: $t('td.pages.Vehicles.kilometerstandBeimAnlegenDes'),
             },
           ]}
           initial={

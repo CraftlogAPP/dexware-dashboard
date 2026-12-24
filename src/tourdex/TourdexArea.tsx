@@ -14,6 +14,8 @@ import { Places } from './pages/Places';
 import { Report } from './pages/Report';
 import { FeedbackForm } from '../components/FeedbackForm';
 import { ZENTRAL_FEEDBACK_FREI, zentralImMenue } from '../lib/feedbackZentral';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/td.ts';
 
 // TourDex ist Single-User wie CraftDex (kein Betrieb/Team/OrgGate): nach dem
 // Login hängen alle Fahrten/Fahrzeuge/Orte direkt am Konto.
@@ -49,22 +51,22 @@ function Shell() {
     <div className="app-shell">
       <nav className="app-nav">
         <NavLink to={base} end>
-          <LayoutDashboard className="i" aria-hidden /> Übersicht
+          <LayoutDashboard className="i" aria-hidden />{$t('td.TourdexArea.uebersicht')}
         </NavLink>
-        <NavLink to={`${base}/fahrten`}><RouteIcon className="i" aria-hidden /> Fahrten</NavLink>
-        <NavLink to={`${base}/fahrzeuge`}><Car className="i" aria-hidden /> Fahrzeuge</NavLink>
-        <NavLink to={`${base}/orte`}><MapPin className="i" aria-hidden /> Orte</NavLink>
-        <NavLink to={`${base}/bericht`}><FileDown className="i" aria-hidden /> Fahrtenbuch-PDF</NavLink>
-        <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
+        <NavLink to={`${base}/fahrten`}><RouteIcon className="i" aria-hidden />{$t('td.TourdexArea.fahrten')}</NavLink>
+        <NavLink to={`${base}/fahrzeuge`}><Car className="i" aria-hidden />{$t('td.TourdexArea.fahrzeuge')}</NavLink>
+        <NavLink to={`${base}/orte`}><MapPin className="i" aria-hidden />{$t('td.TourdexArea.orte')}</NavLink>
+        <NavLink to={`${base}/bericht`}><FileDown className="i" aria-hidden />{$t('td.TourdexArea.fahrtenbuchPdf')}</NavLink>
+        <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden />{$t('td.TourdexArea.abo')}</NavLink>
         {zentralImMenue(app.id) && (
-          <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden /> Fehler melden</NavLink>
+          <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden />{$t('td.TourdexArea.fehlerMelden')}</NavLink>
         )}
         <div className="nav-footer">
           {session && (
             <>
               <b>{session.user.email}</b>
               <br />
-              Persönliches Konto
+              {$t('td.TourdexArea.persoenlichesKonto')}
             </>
           )}
         </div>

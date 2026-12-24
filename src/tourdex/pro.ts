@@ -2,6 +2,8 @@ import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import type { AppConfig } from '../apps/registry';
 import { aboProStand } from '../lib/aboProStand';
 import { GRENZE_UNKLAR, ProUnklarError, proFuerAnzeige, proFuerGrenze } from '../lib/proStand';
+import { $t, $modulText } from '../i18n/index.ts';
+import '../i18n/de/td.ts';
 
 // Pro wie in der TourDex-App (services/subscription.ts): TourDex Pro (RevenueCat), Dexware Suite oder TourDex Pro aus der
 // Sammel-App „Dexware“ (suite-status &app=tourdex). Seit 25.11.2026 mit letztem sicherem Stand (src/lib/proStand.ts).
@@ -25,7 +27,9 @@ export async function tourdexPdfAllowed(app: AppConfig, session: Session): Promi
 /** Gratis-Grenze wie FREE_TRIP_LIMIT der App (src/types/index.ts): 10 Fahrten je Kalendermonat, stornierte zählen nicht. */
 export const FREE_TRIP_LIMIT = 10;
 
-export const TRIP_GATE_TEXT = `Im Gratis-Paket sind ${FREE_TRIP_LIMIT} Fahrten pro Monat möglich (stornierte zählen nicht) — unbegrenzt viele gibt es mit TourDex Pro. Pro schließt du hier im Browser unter „Abo“ ab oder in der TourDex-App unter „Mehr“.`;
+const $TRIP_GATE_TEXT = () => $t('td.pro.imGratisPaketSind', { FREE_TRIP_LIMIT });
+export let TRIP_GATE_TEXT = $TRIP_GATE_TEXT();
+$modulText(() => (TRIP_GATE_TEXT = $TRIP_GATE_TEXT()));
 
 /** Monat einer Fahrt wie monthKey() der App: Ortszeit des Geräts (hier: des Browsers). */
 export function monatVon(iso: string): { start: string; ende: string; key: string } {

@@ -9,6 +9,8 @@ import {
   type TripSummary,
   type Vehicle,
 } from './types';
+import { $t, $gebiet, $sprache } from '../i18n/index.ts';
+import '../i18n/de/td.ts';
 
 function esc(s: string): string {
   return s
@@ -19,11 +21,11 @@ function esc(s: string): string {
 }
 
 function tripRow(t: TripSummary, odo: { startKm: number; endKm: number; corrected: boolean } | undefined): string {
-  const status = t.confirmed ? 'bestätigt' : 'unbestätigt';
-  const source = t.manual ? 'manuell' : 'GPS';
+  const status = t.confirmed ? $t('td.report.bestaetigt') : $t('td.report.unbestaetigt');
+  const source = t.manual ? $t('td.report.manuell') : 'GPS';
   // * = nachträglich bearbeitet (Änderungsnachweis unten), Pausen verbundener Fahrten unter der Uhrzeit — wie das App-PDF
   const pausen = (t.pauses ?? [])
-    .map((p) => `<div class="note">Pause ${fmtTime(p.from)} – ${fmtTime(p.to)}</div>`)
+    .map((p) => `<div class="note">${$t('td.report.pause', { fmtTime: fmtTime(p.from), fmtTime2: fmtTime(p.to) })}</div>`)
     .join('');
   return `<tr class="${t.confirmed ? '' : 'unconfirmed'}">
     <td>${fmtDate(t.start_time)}${t.edits?.length ? ' *' : ''}<div class="note">${fmtTime(t.start_time)} – ${fmtTime(t.end_time)}</div>${pausen}</td>
@@ -31,8 +33,8 @@ function tripRow(t: TripSummary, odo: { startKm: number; endKm: number; correcte
     <td class="wrap">${esc(t.end_address ?? '—')}</td>
     <td class="wrap">${esc(t.purpose ?? '—')}</td>
     <td>${t.category ? esc(CATEGORY_LABELS[t.category] ?? t.category) : '—'}</td>
-    <td class="num">${odo ? Math.round(odo.startKm).toLocaleString('de-DE') : '—'}</td>
-    <td class="num">${odo ? Math.round(odo.endKm).toLocaleString('de-DE') + (odo.corrected ? ' *' : '') : '—'}</td>
+    <td class="num">${odo ? Math.round(odo.startKm).toLocaleString($gebiet('de-DE')) : '—'}</td>
+    <td class="num">${odo ? Math.round(odo.endKm).toLocaleString($gebiet('de-DE')) + (odo.corrected ? ' *' : '') : '—'}</td>
     <td class="num">${fmtNum(t.distance_km)}</td>
     <td>${status}<div class="note">${source}</div></td>
   </tr>`;
@@ -40,16 +42,16 @@ function tripRow(t: TripSummary, odo: { startKm: number; endKm: number; correcte
 
 /** Feldnamen im Änderungsnachweis — wortgleich mit dem App-PDF (de.json export.*) */
 const FELD: Record<string, string> = {
-  startTime: 'Startzeit',
-  endTime: 'Endzeit',
-  start: 'Start',
-  end: 'Ziel',
+  get startTime() { return $t('td.report.startzeit'); },
+  get endTime() { return $t('td.report.endzeit'); },
+  get start() { return $t('td.report.start'); },
+  get end() { return $t('td.report.ziel'); },
   distanceKm: 'km',
-  category: 'Art',
-  purpose: 'Zweck',
-  vehicleId: 'Fahrzeug',
-  odometerEndKm: 'km-Stand Ende',
-  mergedTrip: 'Verbunden mit Folgefahrt',
+  get category() { return $t('td.report.art'); },
+  get purpose() { return $t('td.report.zweck'); },
+  get vehicleId() { return $t('td.report.fahrzeug'); },
+  get odometerEndKm() { return $t('td.report.kmStandEnde'); },
+  get mergedTrip() { return $t('td.report.verbundenMitFolgefahrt'); },
 };
 
 /** Wert eines Protokoll-Eintrags lesbar: Zeiten als Datum/Uhrzeit, Art als Wort, verbundene Fahrt als Zeitraum + km. */
@@ -59,7 +61,7 @@ function feldWert(field: string, v: string | undefined): string {
   if ((field === 'startTime' || field === 'endTime') && !Number.isNaN(new Date(v).getTime())) return fmtDateTime(v);
   if (field === 'mergedTrip') {
     const [a, b, km] = v.split('|');
-    if (a && b && Number.isFinite(Number(km))) return `${fmtDate(a)}, ${fmtTime(a)} – ${fmtTime(b)}, ${fmtNum(Number(km))} km`;
+    if (a && b && Number.isFinite(Number(km))) return $t('td.report.km', { fmtDate: fmtDate(a), fmtTime: fmtTime(a), fmtTime2: fmtTime(b), fmtNum: fmtNum(Number(km)) });
   }
   return v;
 }
@@ -84,7 +86,7 @@ export function aenderungsnachweisHtml(trips: TripSummary[]): string {
         .join('')}</ul></li>`,
     )
     .join('');
-  return `<h2>Änderungsnachweis (nachträglich bearbeitete Fahrten *)</h2><div class="note">Nachträgliche Änderungen werden automatisch mit Zeitstempel dokumentiert — das Fahrtenbuch bleibt in geschlossener Form.</div><ul>${eintraege}</ul>`;
+  return `<h2>${$t('td.report.aenderungsnachweisNachtraeglichB')}</h2><div class="note">${$t('td.report.nachtraeglicheAenderungenWerdenA')}</div><ul>${eintraege}</ul>`;
 }
 
 export interface OdometerEntry {
@@ -134,9 +136,9 @@ export function buildFahrtenbuchHtml(
   const canceledRows = canceledTrips
     .map(
       (t) =>
-        `<li><b>${fmtDate(t.start_time)} ${fmtTime(t.start_time)}</b> — ${esc(t.start_address ?? '—')} → ${esc(
+        `<li><b>${fmtDate(t.start_time)} ${fmtTime(t.start_time)}</b> ${$t('td.report.kmStorniert', { esc: esc(t.start_address ?? '—'), esc2: esc(
           t.end_address ?? '—',
-        )}, ${fmtNum(t.distance_km)} km · storniert ${t.canceled_at ? fmtDate(t.canceled_at) : ''}: ${esc(t.cancel_reason ?? '—')}</li>`,
+        ), fmtNum: fmtNum(t.distance_km), w: t.canceled_at ? fmtDate(t.canceled_at) : '', esc3: esc(t.cancel_reason ?? '—') })}</li>`,
     )
     .join('');
 
@@ -163,10 +165,10 @@ export function buildFahrtenbuchHtml(
     .join(' · ');
 
   return `<!doctype html>
-<html lang="de">
+<html lang="${$sprache()}">
 <head>
 <meta charset="utf-8">
-<title>Fahrtenbuch — ${esc(vehicle.name)}</title>
+<title>${$t('td.report.fahrtenbuch', { esc: esc(vehicle.name) })}</title>
 <style>thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}
   body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #16202b; margin: 32px; font-size: 12px; }
   h1 { font-size: 20px; margin: 0 0 2px; color: #1d4ed8; }
@@ -188,54 +190,46 @@ export function buildFahrtenbuchHtml(
 </style>
 </head>
 <body>
-  <h1>Fahrtenbuch</h1>
-  <div class="meta">Fahrzeug: <b>${esc(vehicleLabel)}</b> (${esc(
+  <h1>${$t('td.report.fahrtenbuch2')}</h1>
+  <div class="meta">${$t('td.report.fahrzeug2')} <b>${esc(vehicleLabel)}</b> (${esc(
     VEHICLE_TYPE_LABELS[vehicle.type] ?? vehicle.type,
   )})</div>
-  <div class="meta">Konto: ${esc(accountEmail)}</div>
-  <div class="meta">Zeitraum: ${esc(periodLabel)} · Fahrten: ${trips.length}${
-    unconfirmed > 0 ? ` (davon ${unconfirmed} unbestätigt, gelb markiert)` : ''
-  }</div>
-  <div class="legal">Elektronisch geführtes Fahrtenbuch. Die Fahrten wurden zeitnah
-  erfasst (GPS-gestützt bzw. manuell, je Eintrag gekennzeichnet) und sind fortlaufend
-  dokumentiert. Nachträgliche Änderungen werden mit Zeitstempel protokolliert; bestätigte
-  Fahrten werden nicht gelöscht, sondern gekennzeichnet storniert.</div>
+  <div class="meta">${$t('td.report.konto', { esc4: esc(accountEmail) })}</div>
+  <div class="meta">${$t('td.report.zeitraumFahrten', { esc5: esc(periodLabel), length: trips.length, w: unconfirmed > 0 ? $t('td.report.davonUnbestaetigtGelbMarkiert', { unconfirmed }) : '' })}</div>
+  <div class="legal">${$t('td.report.elektronischGefuehrtesFahrtenbuc')}</div>
 
   <table>
     <thead>
       <tr>
-        <th>Datum / Zeit</th>
-        <th>Start</th>
-        <th>Ziel</th>
-        <th>Anlass / Zweck</th>
-        <th>Kategorie</th>
-        <th class="num">km-Stand Beginn</th>
-        <th class="num">km-Stand Ende</th>
+        <th>${$t('td.report.datumZeit')}</th>
+        <th>${$t('td.report.start')}</th>
+        <th>${$t('td.report.ziel')}</th>
+        <th>${$t('td.report.anlassZweck')}</th>
+        <th>${$t('td.report.kategorie')}</th>
+        <th class="num">${$t('td.report.kmStandBeginn')}</th>
+        <th class="num">${$t('td.report.kmStandEnde')}</th>
         <th class="num">km</th>
-        <th>Status</th>
+        <th>${$t('td.report.status')}</th>
       </tr>
     </thead>
-    <tbody>${rows || '<tr><td colspan="9">Keine Fahrten im Zeitraum.</td></tr>'}</tbody>
+    <tbody>${rows || `<tr><td colspan="9">${$t('td.report.keineFahrtenImZeitraum')}</td></tr>`}</tbody>
   </table>
-  <div class="note">${
-    odo.size > 0
-      ? 'km-Stand fortlaufend aus Anfangsstand und gefahrenen Kilometern; * = Tachostand eingetragen.'
-      : 'Kein Anfangs-Kilometerstand beim Fahrzeug hinterlegt — km-Stände fehlen.'
-  }</div>
-  ${canceledRows ? `<h2>Stornierte Fahrten</h2><div class="note">Zählen nicht in den Summen, bleiben zur Nachvollziehbarkeit aufgeführt.</div><ul>${canceledRows}</ul>` : ''}
+  <div class="note">${odo.size > 0
+      ? $t('td.report.kmStandFortlaufendAus')
+      : $t('td.report.keinAnfangsKilometerstandBeim')}</div>
+  ${canceledRows ? `<h2>${$t('td.report.stornierteFahrten')}</h2><div class="note">${$t('td.report.zaehlenNichtInDen')}</div><ul>${canceledRows}</ul>` : ''}
   ${aenderungsnachweisHtml(allTrips)}
 
-  <h2>Zusammenfassung</h2>
+  <h2>${$t('td.report.zusammenfassung')}</h2>
   <div class="summary">
-    <div><b>${fmtNum(totalKm)} km</b>Gesamt im Zeitraum</div>
-    <div><b>${fmtNum(kmByCategory.business)} km</b>Geschäftlich (${fmtNum(businessShare)} %)</div>
-    <div><b>${fmtNum(kmByCategory.commute)} km</b>Arbeitsweg</div>
-    <div><b>${fmtNum(kmByCategory.private)} km</b>Privat</div>
+    <div><b>${$t('td.report.kmGesamtImZeitraum', { fmtNum: fmtNum(totalKm), tag1: '</b>' })}</div>
+    <div><b>${$t('td.report.kmGeschaeftlich', { fmtNum2: fmtNum(kmByCategory.business), tag1: '</b>', fmtNum3: fmtNum(businessShare) })}</div>
+    <div><b>${$t('td.report.kmArbeitsweg', { fmtNum4: fmtNum(kmByCategory.commute), tag1: '</b>' })}</div>
+    <div><b>${$t('td.report.kmPrivat', { fmtNum5: fmtNum(kmByCategory.private), tag1: '</b>' })}</div>
   </div>
 
   <div class="footer">
-    <span>Erstellt mit TourDex — tourdex.dexware.app</span>
-    <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
+    <span>${$t('td.report.erstelltMitTourdexTourdex', { tag1: '</span>', tag2: '<span>', fmtDateTime: fmtDateTime(new Date().toISOString()) })}</span>
   </div>
 </body>
 </html>`;
