@@ -338,5 +338,7 @@
  "od.turnus.terminHeute": "termín dnes",
  "od.data.feiertageNichtGespeichert": "Svátky neuloženy",
  "od.report.mangelGemeldet": "Závada nahlášena",
+ "od.report.ohneLeistung": "Bez služby",
+ "od.exportEinsaetze.gpsStempel": "Razítko GPS",
  "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (vlastní list „Závada nahlášena“, nepočítá se jako zásah)"
 }

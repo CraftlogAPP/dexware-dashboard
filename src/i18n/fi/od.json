@@ -333,5 +333,7 @@
  "od.turnus.terminHeute": "päivämäärä on tänään",
  "od.data.feiertageNichtGespeichert": "Pyhäpäiviä ei tallennettu",
  "od.report.mangelGemeldet": "Vika ilmoitettu",
+ "od.report.ohneLeistung": "Ilman tehtävää",
+ "od.exportEinsaetze.gpsStempel": "GPS-leima",
  "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (oma välilehti ”Vika ilmoitettu”, ei lasketa käynniksi)"
 }

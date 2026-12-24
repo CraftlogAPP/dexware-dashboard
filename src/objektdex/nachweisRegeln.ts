@@ -37,7 +37,8 @@ export function nurMangel(o: { id: string; service_ids?: readonly string[] | nul
   return ohneLeistung(o) && mitMangel.has(o.id);
 }
 
-const ohneLeistung = (o: { service_ids?: readonly string[] | null; services?: readonly unknown[] | null }) => !o.services?.length && !o.service_ids?.length;
+/** Eintrag ganz ohne Leistung: eine Kontrolle oder eine reine Mangel-Meldung */
+export const ohneLeistung = (o: { service_ids?: readonly string[] | null; services?: readonly unknown[] | null }) => !o.services?.length && !o.service_ids?.length;
 
 /**
  * Rechnung: Ist der Eintrag von selbst angehakt? Eine reine Mangel-Meldung nie. Ließen sich die Mängel nicht laden (null),

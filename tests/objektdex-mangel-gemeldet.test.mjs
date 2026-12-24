@@ -97,12 +97,17 @@ for (const [seite, n] of [['Operations', 2], ['PropertyDetail', 1], ['Overview',
   const q = quelle(`src/objektdex/pages/${seite}.tsx`);
   check(`${seite}: Name und Zählung über nurMangel`, (q.match(/nurMangel\(o, mitMangel\)/g) ?? []).length === n && /od\.report\.mangelGemeldet/.test(q) && /einsaetzeMitMangel\(defects\)/.test(q));
 }
+const einsaetze = quelle('src/objektdex/pages/Operations.tsx');
+check('Einsätze: ohne geladene Mängel bleibt die Liste, „Ohne Leistung“ und ein Hinweis', /data\.listDefects\(\)\.catch\(/.test(einsaetze) && /!mitMangel \? 'od\.report\.ohneLeistung'/.test(einsaetze) && /!mitMangel && list\.some\(ohneLeistung\)/.test(einsaetze));
+check('Excel-Liste und Nachweise brechen dann ab (kein catch)', /data\.listProperties\(\),\n      data\.listDefects\(\),\n/.test(einsaetze) && ['Report', 'Jahresnachweis'].every((s) => /data\.listDefects\(\),/.test(quelle(`src/objektdex/pages/${s}.tsx`))));
 for (const seite of ['Report', 'Jahresnachweis']) check(`${seite}: alle Mängel des Objekts, nicht nur die des Zeitraums`, /mitMangel: einsaetzeMitMangel\(defects\)/.test(quelle(`src/objektdex/pages/${seite}.tsx`)));
 
 // ── Texte: Wort für Wort wie in der App (ObjektDex einsatz.mangelGemeldet) ───
 const WORT = { en: 'Defect reported', fr: 'Défaut signalé', it: 'Difetto segnalato', nl: 'Gebrek gemeld', pl: 'Zgłoszono usterkę', cs: 'Závada nahlášena', hu: 'Hiba jelentve', ro: 'Defect raportat', bg: 'Съобщен дефект', fi: 'Vika ilmoitettu', sv: 'Brist rapporterad', nb: 'Avvik meldt', da: 'Mangel anmeldt' };
 for (const [l, w] of Object.entries(WORT)) {
   const j = JSON.parse(readFileSync(new URL(`../src/i18n/${l}/od.json`, import.meta.url), 'utf8'));
+  check(`${l}: „Ohne Leistung“ übersetzt`, !!j['od.report.ohneLeistung']?.trim() && j['od.report.ohneLeistung'] !== 'Ohne Leistung');
+  check(`${l}: Spalte „GPS-Stempel“ nicht mehr fest deutsch`, /GPS/.test(j['od.exportEinsaetze.gpsStempel'] ?? '') && j['od.exportEinsaetze.gpsStempel'] !== 'GPS-Stempel');
   const blatt = j['od.exportEinsaetze.eigenesBlattMangelGemeldet'] ?? '';
   check(`${l}: Wort wie in der App, Blattname passt, höchstens 31 Zeichen`, j['od.report.mangelGemeldet'] === w && blatt.startsWith('{{length}} (') && blatt.includes(w) && w.length <= 31, [j['od.report.mangelGemeldet'], blatt]);
 }

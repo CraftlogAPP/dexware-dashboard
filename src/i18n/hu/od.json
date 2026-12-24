@@ -333,5 +333,7 @@
  "od.turnus.terminHeute": "az időpont ma van",
  "od.data.feiertageNichtGespeichert": "Az ünnepnapok nincsenek mentve",
  "od.report.mangelGemeldet": "Hiba jelentve",
+ "od.report.ohneLeistung": "Feladat nélkül",
+ "od.exportEinsaetze.gpsStempel": "GPS-bélyegző",
  "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (külön „Hiba jelentve” munkalap, nem számít munkának)"
 }

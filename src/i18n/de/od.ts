@@ -196,6 +196,8 @@ registrieren({
   'od.report.erledigt': ' · {{ist}}× erledigt',
   'od.report.kontrolleVorOrt': 'Kontrolle vor Ort',
   'od.report.mangelGemeldet': 'Mangel gemeldet',
+  'od.report.ohneLeistung': 'Ohne Leistung',
+  'od.exportEinsaetze.gpsStempel': 'GPS-Stempel',
   'od.report.vorOrt': 'vor Ort',
   'od.report.gpsStempelVorhanden': 'GPS-Stempel vorhanden',
   'od.report.genauigkeitM': '±{{round}} m',

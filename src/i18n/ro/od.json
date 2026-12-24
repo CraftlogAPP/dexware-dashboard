@@ -338,5 +338,7 @@
  "od.turnus.terminHeute": "termen azi",
  "od.data.feiertageNichtGespeichert": "Sărbătorile legale nu au fost salvate",
  "od.report.mangelGemeldet": "Defect raportat",
+ "od.report.ohneLeistung": "Fără serviciu",
+ "od.exportEinsaetze.gpsStempel": "Ștampilă GPS",
  "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (foaie separată „Defect raportat”, nu se numără ca intervenție)"
 }

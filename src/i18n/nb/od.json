@@ -333,5 +333,7 @@
  "od.turnus.terminHeute": "datoen er i dag",
  "od.data.feiertageNichtGespeichert": "Helligdagene ble ikke lagret",
  "od.report.mangelGemeldet": "Avvik meldt",
+ "od.report.ohneLeistung": "Uten tjeneste",
+ "od.exportEinsaetze.gpsStempel": "GPS-stempel",
  "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (eget ark «Avvik meldt», teller ikke som oppdrag)"
 }

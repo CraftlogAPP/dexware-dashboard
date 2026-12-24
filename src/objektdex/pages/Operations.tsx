@@ -10,7 +10,7 @@ import { downloadXlsx, ExportNotice } from '../../lib/xlsx';
 import { useOd } from '../context';
 import { einsatzDateiname, einsatzSheets, exportZone } from '../exportEinsaetze';
 import { gpsAngaben, istWeitWeg } from '../gpsOrt';
-import { einsaetzeMitMangel, nurMangel } from '../nachweisRegeln';
+import { einsaetzeMitMangel, nurMangel, ohneLeistung } from '../nachweisRegeln';
 import { fmtDayLong, fmtTimeB, PhotoButton } from '../parts';
 import { addDays, datumsMuster, dayOf, formatDay, parseDay, todayBerlin } from '../turnus';
 import type { OdOperation } from '../types';
@@ -33,9 +33,17 @@ export function Operations() {
   const propsState = useAsync(() => data.listProperties(), [data]);
   const state = useAsync(
     async () => {
-      if (!rangeOk) return { ops: [] as OdOperation[], mitMangel: new Set<string>() };
-      const [ops, defects] = await Promise.all([data.listOperations({ from: fromDay!, to: toDay!, propertyId: propertyId || undefined }), data.listDefects()]);
-      return { ops, mitMangel: einsaetzeMitMangel(defects) };
+      if (!rangeOk) return { ops: [] as OdOperation[], mitMangel: new Set<string>(), maengelFehler: '' };
+      let maengelFehler = '';
+      const [ops, defects] = await Promise.all([
+        data.listOperations({ from: fromDay!, to: toDay!, propertyId: propertyId || undefined }),
+        // Fehlen nur die Mängel, bleibt die Liste stehen. Ein Eintrag ohne Leistung heißt dann „Ohne Leistung“, denn was er war, ist gerade offen.
+        data.listDefects().catch((e: unknown) => {
+          maengelFehler = e instanceof Error ? e.message : String(e);
+          return null;
+        }),
+      ]);
+      return { ops, mitMangel: defects && einsaetzeMitMangel(defects), maengelFehler };
     },
     [data, fromDay, toDay, propertyId, rangeOk],
   );
@@ -101,13 +109,13 @@ export function Operations() {
       </div>
       {!rangeOk && <div className="error-box">{$t('od.pages.Operations.zeitraumBitteAlsTt', { muster: datumsMuster() })}</div>}
       <LoadGuard state={state}>
-        {({ ops, mitMangel }) => {
+        {({ ops, mitMangel, maengelFehler }) => {
           const names = new Map((propsState.data ?? []).map((p) => [p.id, p.name]));
           const q = person.trim().toLowerCase();
           const list = q ? ops.filter((o) => (o.performer_name ?? '').toLowerCase().includes(q)) : ops;
           if (!list.length) return <div className="card empty">{$t('od.pages.Operations.keineEinsaetzeImGewaehlten2')}</div>;
           // Wer nur einen Mangel gemeldet hat, steht in der Liste, zählt aber nicht als Einsatz (wie die App)
-          const gezaehlt = list.filter((o) => !nurMangel(o, mitMangel));
+          const gezaehlt = list.filter((o) => !mitMangel || !nurMangel(o, mitMangel));
           const days: string[] = [];
           for (const o of list) {
             const d = dayOf(o.started_at);
@@ -118,6 +126,7 @@ export function Operations() {
               <p className="muted small">
                 {$tj('od.pages.Operations.einsaetze2', { length: gezaehlt.filter((o) => !o.canceled).length })}{gezaehlt.some((o) => o.canceled) ? $t('od.pages.Operations.storniert', { length: gezaehlt.filter((o) => o.canceled).length }) : ''}
               </p>
+              {!mitMangel && list.some(ohneLeistung) && <div className="info-box">{maengelFehler}</div>}
               {/* Eine Tabelle für alle Tage: gleiche Spalten überall, der Tag steht als Zwischenzeile */}
               <div className="table-wrap">
                 <table className="od-ops od-einsaetze">
@@ -155,7 +164,7 @@ export function Operations() {
                                   <span className="badge red">{$t('od.pages.Operations.storniert2')}</span> <span className="muted small">{o.cancel_reason}</span>
                                 </>
                               ) : (
-                                o.services.map((x) => x.name).join(' · ') || <span className="muted">{$t(nurMangel(o, mitMangel) ? 'od.report.mangelGemeldet' : 'od.pages.Operations.kontrolleVorOrt')}</span>
+                                o.services.map((x) => x.name).join(' · ') || <span className="muted">{$t(!mitMangel ? 'od.report.ohneLeistung' : nurMangel(o, mitMangel) ? 'od.report.mangelGemeldet' : 'od.pages.Operations.kontrolleVorOrt')}</span>
                               )}
                               {o.notes && !o.canceled && <div className="muted small">{o.notes}</div>}
                             </td>

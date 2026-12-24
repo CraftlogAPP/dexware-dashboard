@@ -343,5 +343,7 @@
  "od.turnus.terminHeute": "termin dziś",
  "od.data.feiertageNichtGespeichert": "Nie zapisano świąt",
  "od.report.mangelGemeldet": "Zgłoszono usterkę",
+ "od.report.ohneLeistung": "Bez usługi",
+ "od.exportEinsaetze.gpsStempel": "Pieczątka GPS",
  "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (osobny arkusz „Zgłoszono usterkę”, nie liczone jako zlecenia)"
 }

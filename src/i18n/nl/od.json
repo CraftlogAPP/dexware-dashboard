@@ -333,5 +333,7 @@
  "od.turnus.terminHeute": "datum is vandaag",
  "od.data.feiertageNichtGespeichert": "Feestdagen niet opgeslagen",
  "od.report.mangelGemeldet": "Gebrek gemeld",
+ "od.report.ohneLeistung": "Zonder dienst",
+ "od.exportEinsaetze.gpsStempel": "GPS-stempel",
  "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (eigen blad ‘Gebrek gemeld’, niet meegeteld als inzet)"
 }

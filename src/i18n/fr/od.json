@@ -338,5 +338,7 @@
  "od.turnus.terminHeute": "échéance aujourd’hui",
  "od.data.feiertageNichtGespeichert": "Jours fériés non enregistrés",
  "od.report.mangelGemeldet": "Défaut signalé",
+ "od.report.ohneLeistung": "Sans prestation",
+ "od.exportEinsaetze.gpsStempel": "Tampon GPS",
  "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (feuille séparée « Défaut signalé », hors nombre d’interventions)"
 }

@@ -333,5 +333,7 @@
  "od.turnus.terminHeute": "scadenza oggi",
  "od.data.feiertageNichtGespeichert": "Giorni festivi non salvati",
  "od.report.mangelGemeldet": "Difetto segnalato",
+ "od.report.ohneLeistung": "Senza servizio",
+ "od.exportEinsaetze.gpsStempel": "Timbro GPS",
  "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (foglio a parte «Difetto segnalato», non contati come interventi)"
 }
