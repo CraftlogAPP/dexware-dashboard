@@ -58,7 +58,7 @@ check('unbekannter Typ = „Sonstiges“ wie in der App', typVon('fax') === 'oth
 check('Filter und Formular rechnen mit demselben Typ', liste.includes('typVon(d.type) === type') && quelle('src/dokudex/dialogs.tsx').includes('typVon(editing.type)'));
 check('Suche findet auch Notizen (wie die App)', /\(d\.notes \?\? ''\)\.toLowerCase\(\)\.includes\(q\)/.test(liste));
 
-for (const [schluessel, text] of [['whatIsIt', 'Was ist das?'], ['keyPoints', 'Das Wichtigste'], ['deadlines', 'Fristen & Termine'], ['noDeadlines', 'Keine konkreten Fristen ✓'], ['actions', 'Was musst du tun?'], ['notes', 'Meine Notizen']]) {
+for (const [schluessel, text] of [['whatIsIt', 'Was ist das?'], ['keyPoints', 'Das Wichtigste'], ['deadlines', 'Fristen & Termine'], ['noDeadlinesFoundMsg', 'In diesem Dokument wurden keine Fristen gefunden.'], ['actions', 'Was musst du tun?'], ['notes', 'Meine Notizen']]) {
   check(`Detail: „${text}“`, detail.includes(text));
   const appText = `${APPDIR}/src/i18n/de/detail.ts`;
   if (existsSync(appText)) check(`  … steht so in der App (detail.${schluessel})`, readFileSync(appText, 'utf8').includes(`'detail.${schluessel}': '${text}'`));

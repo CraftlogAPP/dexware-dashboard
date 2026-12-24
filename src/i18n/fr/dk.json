@@ -35,7 +35,7 @@
  "dk.pages.DocumentDetail.wasIstDas": "De quoi s’agit-il ?",
  "dk.pages.DocumentDetail.dasWichtigste": "L’essentiel",
  "dk.pages.DocumentDetail.fristenTermine": "Échéances et dates",
- "dk.pages.DocumentDetail.keineKonkretenFristen": "Aucune échéance précise ✓",
+ "dk.pages.DocumentDetail.keineKonkretenFristen": "Aucune échéance n’a été trouvée dans ce document.",
  "dk.pages.DocumentDetail.erkanntesDatum": "Date reconnue : {{formatDay}}{{w}}",
  "dk.pages.DocumentDetail.jahrAngenommen": " (année supposée)",
  "dk.pages.DocumentDetail.keinDatumErkannt": "Aucune date reconnue",

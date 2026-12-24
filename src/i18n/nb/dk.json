@@ -35,7 +35,7 @@
  "dk.pages.DocumentDetail.wasIstDas": "Hva er dette?",
  "dk.pages.DocumentDetail.dasWichtigste": "Det viktigste",
  "dk.pages.DocumentDetail.fristenTermine": "Frister og datoer",
- "dk.pages.DocumentDetail.keineKonkretenFristen": "Ingen konkrete frister ✓",
+ "dk.pages.DocumentDetail.keineKonkretenFristen": "Det ble ikke funnet noen frister i dette dokumentet.",
  "dk.pages.DocumentDetail.erkanntesDatum": "Gjenkjent dato: {{formatDay}}{{w}}",
  "dk.pages.DocumentDetail.jahrAngenommen": " (året er antatt)",
  "dk.pages.DocumentDetail.keinDatumErkannt": "Ingen dato gjenkjent",

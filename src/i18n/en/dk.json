@@ -35,7 +35,7 @@
  "dk.pages.DocumentDetail.wasIstDas": "What is this?",
  "dk.pages.DocumentDetail.dasWichtigste": "Key Points",
  "dk.pages.DocumentDetail.fristenTermine": "Deadlines & Dates",
- "dk.pages.DocumentDetail.keineKonkretenFristen": "No specific deadlines ✓",
+ "dk.pages.DocumentDetail.keineKonkretenFristen": "No deadlines were found in this document.",
  "dk.pages.DocumentDetail.erkanntesDatum": "Detected date: {{formatDay}}{{w}}",
  "dk.pages.DocumentDetail.jahrAngenommen": " (year assumed)",
  "dk.pages.DocumentDetail.keinDatumErkannt": "No date recognised",

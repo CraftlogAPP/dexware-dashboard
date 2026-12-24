@@ -35,7 +35,7 @@
  "dk.pages.DocumentDetail.wasIstDas": "Какво е това?",
  "dk.pages.DocumentDetail.dasWichtigste": "Най-важното",
  "dk.pages.DocumentDetail.fristenTermine": "Срокове и дати",
- "dk.pages.DocumentDetail.keineKonkretenFristen": "Няма конкретни срокове ✓",
+ "dk.pages.DocumentDetail.keineKonkretenFristen": "В този документ не са намерени срокове.",
  "dk.pages.DocumentDetail.erkanntesDatum": "Разпозната дата: {{formatDay}}{{w}}",
  "dk.pages.DocumentDetail.jahrAngenommen": " (годината е предположена)",
  "dk.pages.DocumentDetail.keinDatumErkannt": "Няма разпозната дата",

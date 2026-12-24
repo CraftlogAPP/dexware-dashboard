@@ -35,7 +35,7 @@
  "dk.pages.DocumentDetail.wasIstDas": "Co to jest?",
  "dk.pages.DocumentDetail.dasWichtigste": "Najważniejsze",
  "dk.pages.DocumentDetail.fristenTermine": "Terminy i daty",
- "dk.pages.DocumentDetail.keineKonkretenFristen": "Brak konkretnych terminów ✓",
+ "dk.pages.DocumentDetail.keineKonkretenFristen": "W tym dokumencie nie znaleziono terminów.",
  "dk.pages.DocumentDetail.erkanntesDatum": "Rozpoznana data: {{formatDay}}{{w}}",
  "dk.pages.DocumentDetail.jahrAngenommen": " (rok przyjęto domyślnie)",
  "dk.pages.DocumentDetail.keinDatumErkannt": "Nie rozpoznano daty",

@@ -35,7 +35,7 @@
  "dk.pages.DocumentDetail.wasIstDas": "Mikä tämä on?",
  "dk.pages.DocumentDetail.dasWichtigste": "Tärkeimmät kohdat",
  "dk.pages.DocumentDetail.fristenTermine": "Määräajat ja päivämäärät",
- "dk.pages.DocumentDetail.keineKonkretenFristen": "Ei tarkkoja määräaikoja ✓",
+ "dk.pages.DocumentDetail.keineKonkretenFristen": "Tästä asiakirjasta ei löytynyt määräaikoja.",
  "dk.pages.DocumentDetail.erkanntesDatum": "Tunnistettu päivämäärä: {{formatDay}}{{w}}",
  "dk.pages.DocumentDetail.jahrAngenommen": " (vuosi oletettu)",
  "dk.pages.DocumentDetail.keinDatumErkannt": "Päivämäärää ei tunnistettu",

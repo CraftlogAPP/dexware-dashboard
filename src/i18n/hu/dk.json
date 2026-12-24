@@ -35,7 +35,7 @@
  "dk.pages.DocumentDetail.wasIstDas": "Mi ez?",
  "dk.pages.DocumentDetail.dasWichtigste": "A legfontosabbak",
  "dk.pages.DocumentDetail.fristenTermine": "Határidők és időpontok",
- "dk.pages.DocumentDetail.keineKonkretenFristen": "Nincs konkrét határidő ✓",
+ "dk.pages.DocumentDetail.keineKonkretenFristen": "Ebben a dokumentumban nem találtunk határidőt.",
  "dk.pages.DocumentDetail.erkanntesDatum": "Felismert dátum: {{formatDay}}{{w}}",
  "dk.pages.DocumentDetail.jahrAngenommen": " (feltételezett év)",
  "dk.pages.DocumentDetail.keinDatumErkannt": "Nincs felismert dátum",

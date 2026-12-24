@@ -35,7 +35,7 @@
  "dk.pages.DocumentDetail.wasIstDas": "Ce este?",
  "dk.pages.DocumentDetail.dasWichtigste": "Pe scurt",
  "dk.pages.DocumentDetail.fristenTermine": "Termene și programări",
- "dk.pages.DocumentDetail.keineKonkretenFristen": "Niciun termen concret ✓",
+ "dk.pages.DocumentDetail.keineKonkretenFristen": "În acest document nu s-au găsit termene.",
  "dk.pages.DocumentDetail.erkanntesDatum": "Dată recunoscută: {{formatDay}}{{w}}",
  "dk.pages.DocumentDetail.jahrAngenommen": " (an presupus)",
  "dk.pages.DocumentDetail.keinDatumErkannt": "Nicio dată recunoscută",

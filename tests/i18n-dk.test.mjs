@@ -39,7 +39,7 @@ if (existsSync(`${APP}/fr`)) {
   const WORTE = {
     'DokudexArea.dokumente': 'documents.tabDocs', 'DokudexArea.projekte': 'documents.tabProjects', 'dialogs.projekt': 'detail.project', 'dialogs.meineNotizen': 'detail.notes',
     'pages.DocumentDetail.wasIstDas': 'detail.whatIsIt', 'pages.DocumentDetail.dasWichtigste': 'detail.keyPoints', 'pages.DocumentDetail.fristenTermine': 'detail.deadlines',
-    'pages.DocumentDetail.keineKonkretenFristen': 'detail.noDeadlines', 'pages.DocumentDetail.wasMusstDuTun': 'detail.actions', 'pages.DocumentDetail.kiAuswertungBitteAm': 'analysis.aiHint',
+    'pages.DocumentDetail.keineKonkretenFristen': 'detail.noDeadlinesFoundMsg', 'pages.DocumentDetail.wasMusstDuTun': 'detail.actions', 'pages.DocumentDetail.kiAuswertungBitteAm': 'analysis.aiHint',
     'pages.DocumentDetail.erkanntesDatum': 'analysis.deadlineDetected', 'pages.DocumentDetail.jahrAngenommen': 'analysis.deadlineYearAssumed', 'pages.Overview.naechsteFristen': 'home.nextDeadlines', 'pages.Overview.zuletztHinzugefuegt': 'home.recentTitle',
     'types.vertrag': 'scan.types.contract', 'types.rechnung': 'scan.types.invoice', 'types.arztbrief': 'scan.types.doctor', 'types.behoerdenbrief': 'scan.types.authority', 'types.sonstiges': 'scan.types.other',
   };

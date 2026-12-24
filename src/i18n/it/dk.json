@@ -35,7 +35,7 @@
  "dk.pages.DocumentDetail.wasIstDas": "Che cos’è?",
  "dk.pages.DocumentDetail.dasWichtigste": "I punti principali",
  "dk.pages.DocumentDetail.fristenTermine": "Scadenze e date",
- "dk.pages.DocumentDetail.keineKonkretenFristen": "Nessuna scadenza precisa ✓",
+ "dk.pages.DocumentDetail.keineKonkretenFristen": "In questo documento non sono state trovate scadenze.",
  "dk.pages.DocumentDetail.erkanntesDatum": "Data riconosciuta: {{formatDay}}{{w}}",
  "dk.pages.DocumentDetail.jahrAngenommen": " (anno presunto)",
  "dk.pages.DocumentDetail.keinDatumErkannt": "Nessuna data riconosciuta",

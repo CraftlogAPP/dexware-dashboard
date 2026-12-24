@@ -35,7 +35,7 @@
  "dk.pages.DocumentDetail.wasIstDas": "Vad är det här?",
  "dk.pages.DocumentDetail.dasWichtigste": "Det viktigaste",
  "dk.pages.DocumentDetail.fristenTermine": "Tidsfrister och datum",
- "dk.pages.DocumentDetail.keineKonkretenFristen": "Inga tydliga tidsfrister ✓",
+ "dk.pages.DocumentDetail.keineKonkretenFristen": "Inga tidsfrister hittades i det här dokumentet.",
  "dk.pages.DocumentDetail.erkanntesDatum": "Hittat datum: {{formatDay}}{{w}}",
  "dk.pages.DocumentDetail.jahrAngenommen": " (året är antaget)",
  "dk.pages.DocumentDetail.keinDatumErkannt": "Inget datum hittades",

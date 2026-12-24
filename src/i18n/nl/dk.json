@@ -35,7 +35,7 @@
  "dk.pages.DocumentDetail.wasIstDas": "Wat is dit?",
  "dk.pages.DocumentDetail.dasWichtigste": "Het belangrijkste",
  "dk.pages.DocumentDetail.fristenTermine": "Termijnen en datums",
- "dk.pages.DocumentDetail.keineKonkretenFristen": "Geen concrete termijnen ✓",
+ "dk.pages.DocumentDetail.keineKonkretenFristen": "In dit document zijn geen termijnen gevonden.",
  "dk.pages.DocumentDetail.erkanntesDatum": "Herkende datum: {{formatDay}}{{w}}",
  "dk.pages.DocumentDetail.jahrAngenommen": " (jaar aangenomen)",
  "dk.pages.DocumentDetail.keinDatumErkannt": "Geen datum herkend",

@@ -43,7 +43,7 @@ registrieren({
   'dk.pages.DocumentDetail.wasIstDas': 'Was ist das?',
   'dk.pages.DocumentDetail.dasWichtigste': 'Das Wichtigste',
   'dk.pages.DocumentDetail.fristenTermine': 'Fristen & Termine',
-  'dk.pages.DocumentDetail.keineKonkretenFristen': 'Keine konkreten Fristen ✓',
+  'dk.pages.DocumentDetail.keineKonkretenFristen': 'In diesem Dokument wurden keine Fristen gefunden.',
   'dk.pages.DocumentDetail.erkanntesDatum': 'Erkanntes Datum: {{formatDay}}{{w}}',
   'dk.pages.DocumentDetail.jahrAngenommen': ' (Jahr angenommen)',
   'dk.pages.DocumentDetail.keinDatumErkannt': 'Kein Datum erkannt',

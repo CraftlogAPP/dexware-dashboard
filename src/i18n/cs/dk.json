@@ -35,7 +35,7 @@
  "dk.pages.DocumentDetail.wasIstDas": "Co to je?",
  "dk.pages.DocumentDetail.dasWichtigste": "To nejdůležitější",
  "dk.pages.DocumentDetail.fristenTermine": "Lhůty a termíny",
- "dk.pages.DocumentDetail.keineKonkretenFristen": "Žádné konkrétní termíny ✓",
+ "dk.pages.DocumentDetail.keineKonkretenFristen": "V tomto dokumentu nebyly nalezeny žádné termíny.",
  "dk.pages.DocumentDetail.erkanntesDatum": "Rozpoznané datum: {{formatDay}}{{w}}",
  "dk.pages.DocumentDetail.jahrAngenommen": " (rok je odhadnutý)",
  "dk.pages.DocumentDetail.keinDatumErkannt": "Datum nerozpoznáno",

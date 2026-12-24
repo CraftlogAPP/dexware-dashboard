@@ -123,7 +123,7 @@ export function DocumentDetail() {
                 </div>
                 <div className="card">
                   {fristen.length === 0 ? (
-                    $t('dk.pages.DocumentDetail.keineKonkretenFristen')
+                    <span className="muted">{$t('dk.pages.DocumentDetail.keineKonkretenFristen')}</span>
                   ) : (
                     <ul style={{ margin: 0, paddingLeft: 18 }}>
                       {fristen.map((f, n) => (
