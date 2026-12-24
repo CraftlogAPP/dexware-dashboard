@@ -99,6 +99,18 @@ check('gilt auch für Angebote', I.validate({ ...de.draft, kind: 'quote', lines:
 const an = await oeffnen(beleg({ kind: 'quote', status: 'issued', number: 'AN-1' }, { kind: 'quote' }), 'DE');
 check('ausgestelltes Angebot bleibt, wie es ist', saetze(an.draft) === '0 0 10 0', saetze(an.draft));
 
+// … beim Umwandeln zur Rechnung zählt der Satz des Betriebs (vorher: Rechnung mit 0 % ohne Hinweis)
+const re = I.rechnungAusAngebot(an.inv, an.p, '2026-12-24');
+check('verschicktes Angebot ohne Satz → Rechnung mit 19 %, eingetragene 0 % und 10 % bleiben', saetze(re.draft) === '19 0 10 19' && re.draft.kind === 'invoice' && re.draft.fromQuote === 'AN-1', saetze(re.draft));
+const ohneNbsp = (s) => (s ?? '').replace(/[\u00a0\u202f]/g, ' ');
+check('… mit Hinweis auf die andere Summe', ohneNbsp(re.hinweis) === 'Im Angebot AN-1 fehlte bei 2 Positionen der USt-Satz. Eingesetzt sind 19 %. Dadurch wurden aus 410,00 € im Angebot 448,00 €. Bitte vor dem Ausstellen prüfen.', re.hinweis);
+check('… das Angebot selbst ändert sich dabei nicht', saetze(an.inv.data) === '0 0 10 0' && J(an.inv.ohneSatz) === '[0,3]');
+const komplett = await oeffnen(beleg({ kind: 'quote', status: 'issued', number: 'AN-2' }, { kind: 'quote', lines: [pos({ vatRate: 0 }), pos({ vatRate: 20 })] }), 'AT');
+const reVoll = I.rechnungAusAngebot(komplett.inv, komplett.p, '2026-12-24');
+check('Angebot mit allen Sätzen: kein Hinweis, Sätze wie im Angebot', saetze(reVoll.draft) === '0 20' && !reVoll.hinweis && !('ohneSatz' in komplett.inv));
+const klein = await oeffnen(beleg({ kind: 'quote', status: 'issued', number: 'AN-3' }, { kind: 'quote', vatMode: 'kleinunternehmer' }), 'AT');
+check('Kleinunternehmer: kein Hinweis, keine Umsatzsteuer', !I.rechnungAusAngebot(klein.inv, klein.p, '2026-12-24').hinweis && I.totals(I.rechnungAusAngebot(klein.inv, klein.p, '2026-12-24').draft).vatCents === 0);
+
 const seite = quelle('src/installateurdex/geld/Beleg.tsx');
-check('Editor ergänzt nur Entwürfe, beim Öffnen und nach dem Speichern', seite.includes("draft: inv.status === 'draft' ? entwurfErgaenzen(inv.data, profile) : inv.data,") && seite.includes("setDraft(next.status === 'draft' ? entwurfErgaenzen(next.data, profile) : next.data);") && seite.includes('entwurfErgaenzen(invoiceDraftFromQuote('));
+check('Editor ergänzt nur Entwürfe, beim Öffnen und nach dem Speichern', seite.includes("draft: inv.status === 'draft' ? entwurfErgaenzen(inv.data, profile) : inv.data,") && seite.includes("setDraft(next.status === 'draft' ? entwurfErgaenzen(next.data, profile) : next.data);") && seite.includes('...rechnungAusAngebot(q, profile, localDay()),') && seite.includes('${initial.hinweis ? `') && /idx-geld-achtung">\s*<b>⚠️ Achtung:<\/b> \{initial\.hinweis\}/.test(seite));
 ende();

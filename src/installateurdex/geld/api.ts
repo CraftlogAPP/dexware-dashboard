@@ -33,6 +33,8 @@ export interface StoredInvoice {
   inspectionId?: string;
   cancelsId?: string;
   data: InvoiceDraft;
+  /** Verschicktes: Positionen (ab 0), zu denen kein USt-Satz gespeichert ist. In `data` stehen sie mit 0 %, wie sie hinausgingen */
+  ohneSatz?: number[];
   profile?: InvoiceProfile;
   netCents: number;
   vatCents: number;
@@ -422,6 +424,8 @@ function totalDiscountOf(v: unknown): { pct?: number; amountCents?: number } | u
 }
 
 function fromRow(r: Row): StoredInvoice {
+  const roh = r.status === 'draft' ? null : normalizeDraft(r.data, true);
+  const ohneSatz = roh?.vatMode === 'normal' ? roh.lines.flatMap((l, i) => (satzGueltig(l.vatRate) ? [] : [i])) : [];
   return {
     id: String(r.id),
     kind: r.kind as InvoiceKind,
@@ -437,6 +441,7 @@ function fromRow(r: Row): StoredInvoice {
     inspectionId: str(r.inspection_id),
     cancelsId: str(r.cancels_id),
     data: normalizeDraft(r.data, r.status === 'draft'),
+    ...(ohneSatz.length ? { ohneSatz } : {}),
     profile: (r.profile as InvoiceProfile | null) ?? undefined,
     netCents: Number(r.net_cents ?? 0),
     vatCents: Number(r.vat_cents ?? 0),

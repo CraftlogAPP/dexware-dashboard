@@ -351,6 +351,22 @@ export function invoiceDraftFromQuote(q: InvoiceDraft, quoteNumber: string | und
   };
 }
 
+/**
+ * Angebot → Rechnung im Editor. Ein verschicktes Angebot zeigt eine Position ohne gespeicherten Satz mit 0 % (so ging es hinaus);
+ * auf der Rechnung gilt dafür der Satz des Betriebs, sonst käme sie ohne Umsatzsteuer heraus. `ohneSatz` nennt diese Positionen,
+ * eingetragene 0 % bleiben. Der Hinweis nennt beide Summen, gleicher Wortlaut wie in der App.
+ */
+export function rechnungAusAngebot(q: { data: InvoiceDraft; number?: string; ohneSatz?: number[] }, p: Pick<InvoiceProfile, 'land' | 'vatRate'>, serviceDate: string): { draft: InvoiceDraft; hinweis?: string } {
+  const offen = q.ohneSatz ?? [];
+  const data = offen.length ? { ...q.data, lines: q.data.lines.map((l, i) => (offen.includes(i) ? { ...l, vatRate: NaN } : l)) } : q.data;
+  const draft = entwurfErgaenzen(invoiceDraftFromQuote(data, q.number, serviceDate), p);
+  if (!offen.length) return { draft };
+  const satz = String(draft.lines[offen[0]].vatRate).replace('.', ',');
+  const vorher = totals(q.data).grossCents, jetzt = totals(draft).grossCents;
+  const summe = vorher === jetzt ? '' : ` Dadurch wurden aus ${euro(vorher)} im Angebot ${euro(jetzt)}.`;
+  return { draft, hinweis: `Im Angebot${q.number ? ` ${q.number}` : ''} fehlte bei ${offen.length === 1 ? '1 Position' : `${offen.length} Positionen`} der USt-Satz. Eingesetzt sind ${satz} %.${summe} Bitte vor dem Ausstellen prüfen.` };
+}
+
 /** Abzug aus einer ausgestellten Abschlagsrechnung bauen (Netto + USt je Steuersatz, wie auf deren Beleg). */
 export function deductionFromInvoice(src: { id?: string; number?: string; issuedAt?: string; data: InvoiceDraft }): InvoiceDeduction {
   const t = totals({ ...src.data, final: false });

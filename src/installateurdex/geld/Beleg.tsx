@@ -18,7 +18,6 @@ import {
   advanceCandidates,
   deductionIssues,
   deductionProblem,
-  invoiceDraftFromQuote,
   preselectAdvances,
   calendarDaysBetween,
   deductionFromInvoice,
@@ -28,6 +27,7 @@ import {
   lineNet,
   linesFromInspection,
   mengeFehlt,
+  rechnungAusAngebot,
   REMINDER_LABELS,
   reminderText,
   totals,
@@ -63,6 +63,7 @@ interface Loaded {
   draft: InvoiceDraft;
   siteId?: string;
   inspectionId?: string;
+  hinweis?: string;
 }
 
 export function Beleg() {
@@ -92,7 +93,7 @@ export function Beleg() {
           stored: null,
           siteId: q.siteId,
           // Abschlag/Schlussrechnung/Zahlungen des Angebots nie mitnehmen (invoice.ts invoiceDraftFromQuote, wie App)
-          draft: entwurfErgaenzen(invoiceDraftFromQuote(q.data, q.number, localDay()), profile),
+          ...rechnungAusAngebot(q, profile, localDay()),
         };
       }
     }
@@ -300,7 +301,7 @@ function Editor({ initial }: { initial: Loaded }) {
       return;
     }
     const gratisHinweis = quote && !pro ? `\n\nOhne Pro sind ${GRATIS_ANGEBOTE_JE_MONAT} Angebote im Monat kostenlos (neue Versionen eines Angebots zählen nicht).` : '';
-    if (!window.confirm(`${quote ? 'Angebot' : 'Rechnung'} ausstellen?\n\nDie Nummer wird vergeben. Danach lässt sich der Beleg nicht mehr ändern — nur stornieren.${gratisHinweis}`)) return;
+    if (!window.confirm(`${quote ? 'Angebot' : 'Rechnung'} ausstellen?\n\nDie Nummer wird vergeben. Danach lässt sich der Beleg nicht mehr ändern — nur stornieren.${initial.hinweis ? `\n\n${initial.hinweis}` : ''}${gratisHinweis}`)) return;
     void run('issue', async () => {
       // Schlussrechnung: Abzüge unmittelbar vor dem Ausstellen gegen FRISCH geladene Belege prüfen (wie App) — z. B. hat
       // eine zweite Schlussrechnung dieselbe Abschlagsrechnung schon abgezogen
@@ -475,6 +476,12 @@ function Editor({ initial }: { initial: Loaded }) {
       </div>
 
       {notice && <div className={notice.tone === 'ok' ? 'info-box' : 'error-box'}>{notice.text}</div>}
+      {/* Angebot ohne USt-Satz umgewandelt: bleibt stehen, bis ausgestellt ist, auch neben anderen Meldungen */}
+      {editable && initial.hinweis && (
+        <div className="info-box idx-geld-achtung">
+          <b>⚠️ Achtung:</b> {initial.hinweis}
+        </div>
+      )}
 
       <div className="idx-cols" style={{ marginTop: 14 }}>
         <div className="idx-stack">

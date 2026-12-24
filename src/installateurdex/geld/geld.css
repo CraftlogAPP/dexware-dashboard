@@ -271,6 +271,12 @@
   text-decoration: line-through;
   color: var(--muted);
 }
+/* Bitte prüfen, kein Fehler: orange wie ein fehlender Preis (die Schrift bleibt die normale, auch im hellen Design lesbar) */
+.idx-scope .info-box.idx-geld-achtung {
+  border-color: rgba(245, 158, 11, 0.7);
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--text);
+}
 .idx-scope .idx-geld-check.warn {
   border-color: rgba(245, 158, 11, 0.55);
 }
