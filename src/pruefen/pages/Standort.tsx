@@ -7,7 +7,7 @@ import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { kindOf, sitesPathOf, unitAlertOf } from '../config';
 import { usePruef, usePendingSync } from '../context';
 import { loadPruefData, withPendingMeta } from '../data';
-import { DUE_SOON_DAYS, STATE_ORDER, dueInfo, dueLine, lastDueByUnit, unitState, type UnitState } from '../due';
+import { DUE_SOON_DAYS, STATE_ORDER, dueInfo, dueLine, lastDueByUnit, planByUnit, unitState, zeileMitPlan, type UnitState } from '../due';
 import { listDrafts, type Draft } from '../store';
 import { Wartend } from './Wartend';
 
@@ -21,7 +21,7 @@ const BADGE: Record<UnitState, { cls: string; label: string }> = {
 
 export function Standort() {
   const { id } = useParams();
-  const { be, cfg, userId, base, verwaltet, intervalDays, dueDate } = usePruef();
+  const { be, cfg, userId, base, verwaltet, intervalDays, dueDate, org } = usePruef();
   const state = useAsync(() => loadPruefData(be, cfg.appId, userId), [be, cfg.appId, userId]);
   useLiveRefresh([state.refresh], 60000);
   const { pending, sending, sendNow } = usePendingSync();
@@ -71,6 +71,7 @@ export function Standort() {
           if (!site) return <div className="error-box">{S.one} nicht gefunden — gelöscht oder aus einem anderen Betrieb?</div>;
           const allMeta = withPendingMeta(meta, pending, cfg.cols.unitFk);
           const last = lastDueByUnit(allMeta, cfg.dueKind);
+          const plan = planByUnit(allMeta, cfg.dueKind);
           // Zweite Frist je Einheit (HebeDex: Rissprüfung der Kette) — eigene Zeile, wenn fällig oder bald fällig
           const lastByKind = new Map<string, Map<string, string>>();
           const lastOf = (unitId: string) => (kind: string) => {
@@ -83,8 +84,8 @@ export function Standort() {
           const here = units
             .filter((u) => u.siteId === site.id && !u.retired)
             .map((u) => {
-              const info = dueInfo(last.get(u.id), intervalDays, DUE_SOON_DAYS, dueDate);
-              const extra = cfg.unitExtraDue && u.row ? cfg.unitExtraDue(u.row, lastOf(u.id)) : null;
+              const info = dueInfo(last.get(u.id), intervalDays, DUE_SOON_DAYS, dueDate, zeileMitPlan(u.row, plan.get(u.id)));
+              const extra = cfg.unitExtraDue && u.row ? cfg.unitExtraDue(u.row, lastOf(u.id), org) : null;
               // Warnung aus den Stammdaten (z. B. GurtDex: ablegereif) — nur wenn nicht ohnehin gesperrt
               const alert = blocked.has(u.id) ? null : unitAlertOf(cfg, u);
               return { u, info, alert, extra, st: unitState(info, blocked.has(u.id)) };

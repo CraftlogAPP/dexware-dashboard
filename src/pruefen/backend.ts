@@ -5,7 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import { dueFkOf, isSiteMode, needsUnitRow, siteFkOf, type PruefConfig } from './config';
-import type { InspMeta } from './due';
+import { planTermin, type InspMeta } from './due';
 import { fetchOrgPro } from './pro';
 import type { DefectRow, InspectionRow } from './rows';
 
@@ -117,7 +117,7 @@ export function textValues(v: unknown): Record<string, string> | null {
 /**
  * @param dueIntervalDays Frist der Fälligkeits-Prüfart dieses Betriebs — bestimmt, wie weit die Prüf-Daten zurückreichen.
  */
-export function supabasePruefBackend(sb: SupabaseClient, cfg: PruefConfig, dueIntervalDays: number): PruefBackend {
+export function supabasePruefBackend(sb: SupabaseClient, cfg: PruefConfig, dueIntervalDays: number, mitPlan = false): PruefBackend {
   const { tables, cols } = cfg;
   const siteFk = siteFkOf(cfg);
   // Spalte, an der die Fälligkeit hängt: die Einheit — im Orts-Modus der Ort
@@ -146,7 +146,7 @@ export function supabasePruefBackend(sb: SupabaseClient, cfg: PruefConfig, dueIn
       const { data, error } = await fetchLatestWindow<Record<string, unknown>>({
         sb,
         table: tables.inspection,
-        cols: `id, ${dueFk}, type, started_at, canceled`,
+        cols: `id, ${dueFk}, type, started_at, canceled${mitPlan ? ', measurements' : ''}`,
         dateCol: 'started_at',
         unitCol: dueFk,
         units: { table: isSiteMode(cfg) ? tables.site : tables.unit },
@@ -160,6 +160,7 @@ export function supabasePruefBackend(sb: SupabaseClient, cfg: PruefConfig, dueIn
         type: i.type as string,
         startedAt: i.started_at as string,
         canceled: i.canceled === true,
+        ...(mitPlan ? { plan: planTermin(i.measurements) } : {}),
       }));
     },
 
