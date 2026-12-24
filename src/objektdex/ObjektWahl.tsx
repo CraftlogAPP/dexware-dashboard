@@ -23,7 +23,7 @@ function Haken({ ids, wahl, name, onChange }: { ids: string[]; wahl: ReadonlySet
   );
 }
 
-export function ObjektWahl({ objekte, zuerst, wahl, disabled, onChange }: { objekte: OdProperty[]; /** dieses Objekt (und sein Ort) steht oben */ zuerst?: string; wahl: ReadonlySet<string>; disabled: boolean; onChange: (wahl: ReadonlySet<string>) => void }) {
+export function ObjektWahl({ objekte, zuerst, wahl, disabled, hinweis = true, onChange }: { objekte: OdProperty[]; /** dieses Objekt (und sein Ort) steht oben */ zuerst?: string; wahl: ReadonlySet<string>; disabled: boolean; /** „Kreuze nur Objekte an, für die dieser Plan gilt.“ */ hinweis?: boolean; onChange: (wahl: ReadonlySet<string>) => void }) {
   const [suche, setSuche] = useState('');
   const sichtbar = useMemo(() => objekte.filter((p) => trifft(p, suche)), [objekte, suche]);
   const gruppen = useMemo(() => {
@@ -45,7 +45,7 @@ export function ObjektWahl({ objekte, zuerst, wahl, disabled, onChange }: { obje
       <legend>
         {$t('od.pages.AbfuhrEinlesen.objekteTitel')} <span className="od-chip-zahl">{wahl.size}</span>
       </legend>
-      <div className="od-hinweis">{$t('od.pages.AbfuhrEinlesen.planGiltFuer')}</div>
+      {hinweis && <div className="od-hinweis">{$t('od.pages.AbfuhrEinlesen.planGiltFuer')}</div>}
       <div className="od-objektwahl-kopf">
         {objekte.length >= SUCHE_AB && (
           <input type="search" value={suche} onChange={(e) => setSuche(e.target.value)} placeholder={$t('od.pages.Properties.objektSuchen')} aria-label={$t('od.pages.Properties.objektSuchen')} />

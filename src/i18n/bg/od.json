@@ -326,5 +326,6 @@
  "od.turnus.abfuhrHeute": "извозване днес",
  "od.turnus.rausAbfuhr": "изкарайте, извозване {{tag}}",
  "od.turnus.zuTunTermin": "за изпълнение, срок {{tag}}",
- "od.turnus.terminHeute": "срокът е днес"
+ "od.turnus.terminHeute": "срокът е днес",
+ "od.data.feiertageNichtGespeichert": "Празниците не са запазени"
 }

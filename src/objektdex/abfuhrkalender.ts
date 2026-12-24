@@ -2,6 +2,7 @@
 // Ohne React, ohne Texte, ohne Netz. Das Dashboard hat dieselbe Datei (src/objektdex/abfuhrkalender.ts), bitte gleich halten.
 // Geprüft an echten Dateien von über 100 Entsorgern aus DE, AT und CH (scripts/test-abfuhrkalender.mjs hat nachgebaute Beispiele).
 import { addDays, dayOf, daysBetween, isoDow, MAX_VORLAUF, type Day } from './turnus';
+import { type Gebiet, istFeiertag, istGebiet } from './feiertage';
 
 export type Tonnenart = 'rest' | 'bio' | 'papier' | 'verpackung' | 'glas' | 'sonst';
 
@@ -528,16 +529,19 @@ export function vorausfuellen(ab: Day, wochen: number, bis: Day): Day[] {
 }
 
 /** Wann rausgestellt wird: am Abfuhrtag, am Tag davor oder am letzten Arbeitstag davor (Montag → Freitag) */
-export type Rausstellen = 'tag' | 'vortag' | 'arbeitstag';
-export const RAUSSTELLEN: Rausstellen[] = ['tag', 'vortag', 'arbeitstag'];
+export type Rausstellart = 'tag' | 'vortag' | 'arbeitstag';
+export const RAUSSTELLEN: Rausstellart[] = ['tag', 'vortag', 'arbeitstag'];
+/** Die Art und, beim letzten Arbeitstag, das Gebiet mit seinen Feiertagen: 'arbeitstag:DE-NW'. Ohne Gebiet zählen nur 25.12. und 01.01. */
+export type Rausstellen = Rausstellart | `arbeitstag:${Gebiet}`;
+export const artVon = (r: Rausstellen): Rausstellart => (r === 'tag' || r === 'vortag' ? r : 'arbeitstag');
+export const gebietVon = (r: Rausstellen): Gebiet => (r.startsWith('arbeitstag:') ? r.slice(11) : '');
+export const mitGebiet = (r: Rausstellen, g: Gebiet): Rausstellen => (artVon(r) !== 'arbeitstag' ? artVon(r) : istGebiet(g) ? `arbeitstag:${g}` : 'arbeitstag');
 
-/** Weihnachtstag und Neujahr sind in jedem Land der App frei. Alle anderen Feiertage hängen vom Land ab, die verschiebt man von Hand. */
-const FREI = ['12-25', '01-01'];
-/** Rausstelltag zu einem Abfuhrtag. Arbeitstag = Montag bis Freitag, außer am 25.12. und am 01.01. */
+/** Rausstelltag zu einem Abfuhrtag. Arbeitstag = Montag bis Freitag, außer an Feiertagen (lib/feiertage.ts) */
 export function rausstellTag(abfuhr: Day, regel: Rausstellen): Day {
   if (regel === 'tag') return abfuhr;
   let d = addDays(abfuhr, -1);
-  if (regel === 'arbeitstag') while (isoDow(d) > 5 || FREI.includes(d.slice(5))) d = addDays(d, -1);
+  if (regel !== 'vortag') while (isoDow(d) > 5 || istFeiertag(d, gebietVon(regel))) d = addDays(d, -1);
   return d;
 }
 /** So rechneten die App bis 1.1.10 und das Dashboard bis dahin: ganz ohne Feiertage. Solche Termine sind gespeichert. */
@@ -546,8 +550,14 @@ function arbeitstagBisher(abfuhr: Day): Day {
   while (isoDow(d) > 5) d = addDays(d, -1);
   return d;
 }
-/** Passt der gespeicherte Rausstelltag zur Einstellung, nach der heutigen oder der früheren Rechnung? */
-const passtZu = (raus: Day, abfuhr: Day, r: Rausstellen): boolean => raus === rausstellTag(abfuhr, r) || (r === 'arbeitstag' && raus === arbeitstagBisher(abfuhr));
+/**
+ * Hat die App diesen Tag als letzten Arbeitstag gerechnet: mit einem dieser Gebiete, ohne Gebiet oder nach der früheren Rechnung?
+ * Alles andere hat jemand von Hand verschoben.
+ */
+export const istArbeitstagRechnung = (raus: Day, abfuhr: Day, gebiete: readonly Gebiet[] = []): boolean =>
+  raus === arbeitstagBisher(abfuhr) || raus === rausstellTag(abfuhr, 'arbeitstag') || gebiete.some((g) => raus === rausstellTag(abfuhr, mitGebiet('arbeitstag', g)));
+/** Passt der gespeicherte Rausstelltag zur Einstellung, nach der heutigen oder einer früheren Rechnung? */
+const passtZu = (raus: Day, abfuhr: Day, r: Rausstellen): boolean => raus === rausstellTag(abfuhr, r) || (artVon(r) === 'arbeitstag' && istArbeitstagRechnung(raus, abfuhr));
 
 /** Termine, wie sie gespeichert werden: Rausstelltage und an derselben Stelle der Abfuhrtag dazu */
 export interface TerminListe {
@@ -591,15 +601,17 @@ export function ausAbfuhrTagen(abfuhr: Day[], regel: Rausstellen, heute: Day): T
  * @param l        die Leistung, um die es geht (oder mehrere, zusammen gezählt)
  * @param weitere  alle laufenden Tonnen des Betriebs
  * @param gemerkt  zuletzt gewählte Einstellung
+ * @param gebiet   gewählte Feiertage: Auch damit gerechnete Tage zählen für den letzten Arbeitstag, und das Ergebnis trägt sie
  */
-export function rausstellenVon(l: Liste | Liste[], heute: Day, weitere: Liste[] = [], gemerkt: Rausstellen | null = null): Rausstellen {
+export function rausstellenVon(l: Liste | Liste[], heute: Day, weitere: Liste[] = [], gemerkt: Rausstellen | null = null, gebiet: Gebiet = ''): Rausstellen {
   const eigen = Array.isArray(l) ? l : [l];
   const beste = (von: Rausstellen[], listen: Liste[], vorbei: boolean): Rausstellen[] => {
     const treffer = von.map((r) => listen.reduce((n, x) => n + passt(x, r, heute, vorbei), 0));
     return von.filter((_, i) => treffer[i] === Math.max(...treffer));
   };
-  let offen = beste(beste([...RAUSSTELLEN], eigen, false), weitere, false);
-  if (gemerkt && offen.includes(gemerkt)) return gemerkt;
+  let offen = beste(beste(RAUSSTELLEN.map((r) => mitGebiet(r, gebiet)), eigen, false), weitere, false);
+  const wie = gemerkt && mitGebiet(gemerkt, gebiet);
+  if (wie && offen.includes(wie)) return wie;
   offen = beste(beste(offen, eigen, true), weitere, true);
   return offen.includes('vortag') ? 'vortag' : offen[0];
 }
@@ -618,21 +630,63 @@ export const offeneAbfuhren = (l: Liste, heute: Day, heuteErledigt = false): Day
 /**
  * Neue Abfuhrtage in eine vorhandene Liste. Vergangenes bleibt, wie es war (der Server lässt es auch nicht anders zu), und eine
  * Abfuhr, deren Rausstelltag schon vorbei ist, kommt nicht ein zweites Mal hinein. Bleibt die Einstellung zum Rausstellen dieselbe,
- * behält ein Abfuhrtag, den es schon gab, seinen Rausstelltag (auch den von Hand verschobenen). Nur was die frühere Rechnung auf
- * den 25.12. oder 01.01. gelegt hat, wird neu gerechnet; die Warnung beim Übernehmen nennt es (lib/abfuhrPlan.ts).
+ * behält ein Abfuhrtag, den es schon gab, seinen Rausstelltag (auch den von Hand verschobenen). Nur was die App selbst mit anderen
+ * Feiertagen gerechnet hat, wird neu gerechnet; die Warnung beim Übernehmen nennt es (lib/abfuhrPlan.ts). Wäre der neue Tag schon
+ * vorbei, bleibt der alte.
  * @param zeitraum       Ein neuer Kalender ersetzt nur den Zeitraum, den er selbst nennt (KalenderGruppe von/bis); null = alles Künftige
  * @param heuteErledigt  heute schon ein Einsatz mit dieser Leistung: dann bleibt auch der heutige Termin
+ * @param vorher         Gebiete, mit denen die vorhandenen Termine gerechnet sein können (lib/feiertagWahl.ts)
  */
-export function neueTermine(alt: Liste | null, abfuhr: Day[], regel: Rausstellen, heute: Day, zeitraum: { von: Day; bis: Day } | null = null, heuteErledigt = false): TerminListe {
+export function neueTermine(alt: Liste | null, abfuhr: Day[], regel: Rausstellen, heute: Day, zeitraum: { von: Day; bis: Day } | null = null, heuteErledigt = false, vorher: readonly Gebiet[] = []): TerminListe {
   const ab = heuteErledigt ? addDays(heute, 1) : heute;
   const bleibt = fest(alt, ab);
   const weg = new Set(bleibt.map(([, u]) => u));
-  const gleicheRegel = !!alt && passt(alt, regel, heute) === passt(alt, rausstellenVon(alt, heute), heute);
-  const veraltet = ([d, u]: Paar) => regel === 'arbeitstag' && d === arbeitstagBisher(u) && d !== rausstellTag(u, regel);
+  const gleicheRegel = !!alt && passt(alt, regel, heute) === passt(alt, rausstellenVon(alt, heute, [], null, gebietVon(regel)), heute);
+  const veraltet = ([d, u]: Paar) => rechnetAnders(d, u, regel, vorher) && rausstellTag(u, regel) >= ab;
   const schonDa = new Map(gleicheRegel ? paare(alt).filter((p) => p[0] >= ab && !veraltet(p)).map(([d, u]) => [u, d]) : []);
   const neu = paare(ausAbfuhrTagen(abfuhr.filter((d) => !weg.has(d)), regel, ab)).map(([d, u]): Paar => [schonDa.get(u) ?? d, u]);
   const daneben = zeitraum ? paare(alt).filter(([d, u]) => d >= ab && (u < zeitraum.von || u > zeitraum.bis)) : [];
   return ausPaaren([...bleibt, ...daneben, ...neu]);
+}
+
+/** Hat die App diesen Tag mit anderen Feiertagen gerechnet, als jetzt gelten? */
+const rechnetAnders = (raus: Day, abfuhr: Day, regel: Rausstellen, vorher: readonly Gebiet[]): boolean =>
+  raus !== rausstellTag(abfuhr, regel) &&
+  (artVon(regel) === 'arbeitstag' ? istArbeitstagRechnung(raus, abfuhr, vorher) : raus !== rausstellTag(abfuhr, 'arbeitstag') && raus !== arbeitstagBisher(abfuhr) && istArbeitstagRechnung(raus, abfuhr, vorher));
+
+/** Ein Termin, bei dem sich mit anderen Feiertagen das Rausstellen ändert */
+export interface Umstellung {
+  abfuhr: Day;
+  bisher: Day;
+  jetzt: Day;
+}
+/**
+ * Andere Feiertage gewählt: Welche Termine lägen damit an einem anderen Tag? Geändert wird hier nichts, das macht umstellen() nach
+ * einem Ja. Von Hand Verschobenes und Tonnen, die „Am Tag davor“ rauskommen, sind nicht dabei.
+ * @returns tage: lassen sich ändern · vorbei: der neue Tag wäre schon vorbei oder ist belegt, es bleibt beim bisherigen
+ */
+export function umstellungen(l: Liste, gebiet: Gebiet, heute: Day, heuteErledigt = false, vorher: readonly Gebiet[] = []): { tage: Umstellung[]; vorbei: Umstellung[] } {
+  const ab = heuteErledigt ? addDays(heute, 1) : heute;
+  const regel = mitGebiet('arbeitstag', gebiet);
+  const alle = paare(l);
+  // Zeigen die Termine deutlich „Am Tag davor“ oder „Am Abfuhrtag“, gibt es nichts zu fragen
+  const zaehl = (f: (p: Paar) => boolean) => alle.filter(([d]) => d > heute).filter(f).length;
+  const arbeitstag = zaehl(([d, u]) => istArbeitstagRechnung(d, u, [gebiet, ...vorher]));
+  if ((['tag', 'vortag'] as const).some((r) => zaehl(([d, u]) => d === rausstellTag(u, r)) > arbeitstag)) return { tage: [], vorbei: [] };
+  const aus = { tage: [] as Umstellung[], vorbei: [] as Umstellung[] };
+  const belegt = new Set(alle.map(([d]) => d));
+  for (const [bisher, abfuhr] of alle) {
+    if (bisher < ab || !rechnetAnders(bisher, abfuhr, regel, vorher)) continue;
+    const jetzt = rausstellTag(abfuhr, regel);
+    const geht = jetzt >= ab && !belegt.has(jetzt);
+    (geht ? aus.tage : aus.vorbei).push({ abfuhr, bisher, jetzt });
+    if (geht) belegt.add(jetzt);
+  }
+  return aus;
+}
+/** Die bestätigten Änderungen eintragen. Alles andere bleibt, wie es ist. */
+export function umstellen(l: Liste, tage: readonly Umstellung[]): TerminListe {
+  return ausPaaren(paare(l).map(([d, u]): Paar => [tage.find((x) => x.bisher === d && x.abfuhr === u)?.jetzt ?? d, u]));
 }
 
 /** Einen Abfuhrtag im Monatskalender antippen: kommt dazu oder geht weg. Feste (vergangene) Termine bleiben. */

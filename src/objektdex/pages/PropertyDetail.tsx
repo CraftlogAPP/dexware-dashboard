@@ -1,16 +1,19 @@
 // Objekt im Detail: Stammdaten, Leistungen mit Turnus (anlegen, ändern, beenden — nie löschen), Soll/Ist dieser Monat,
 // offene Mängel, letzte Einsätze. Ändern dürfen Inhaber und Verwalter (seit 12.12.2026, RLS prüft zusätzlich);
 // der Auftraggeber-Link bleibt beim Inhaber.
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FormDialog, Modal, orNull, s, type FormValues } from '../../components/form';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { useOd } from '../context';
 import { alsTurnus, heuteObjekt } from '../heute';
-import { abfuhrTage, rausstellenVon, terminEnde, type Rausstellen, type TerminListe } from '../abfuhrkalender';
+import { abfuhrTage, artVon, gebietVon, mitGebiet, rausstellenVon, terminEnde, umstellen, umstellungen, type Rausstellart, type TerminListe, type Umstellung } from '../abfuhrkalender';
 import { tonnenTermine } from '../abfuhrPlan';
 import { alsSpalten, festeTage, gemerktesRausstellen, istTonne, listeVon, rausstellenMerken, tageSetzen, terminVorrat, wannUmstellen } from '../festeTermine';
+import { FeiertagFeld, gebietText, vorbeiText } from '../FeiertagAuswahl';
+import type { Gebiet } from '../feiertage';
+import { bekannteGebiete, feiertageMoeglich, gebietFuer, LEERE_WAHL, mitObjekten, type FeiertagWahl } from '../feiertagWahl';
 import { NaechsteTermine, TerminKalender, WannWahl } from '../TerminKalender';
 import { AbfuhrEinlesen } from './AbfuhrEinlesen';
 import { DayBadge, fmtDateTimeB, SollIstBadge } from '../parts';
@@ -43,7 +46,7 @@ import { objektGrenzeServer, objektGrenzeText } from '../grenze';
 import { istGratisGrenze } from '../../lib/proStand';
 import { adresseGeaendertMitPunkt, kartenpunktLeeren } from '../nachweisRegeln';
 import { $t, $gebiet } from '../../i18n/index.ts';
-import { dexwareAngeboteSichtbar } from '../betrieb.ts';
+import { betriebsLand, dexwareAngeboteSichtbar } from '../betrieb.ts';
 import '../../i18n/de/od-pages.ts';
 
 export function PropertyDetail() {
@@ -484,15 +487,44 @@ function ServiceDialog({
   const [liste, setListe] = useState(alteListe);
   /** im Kalender stehen die Abfuhrtage aus dem Plan */
   const tage = useMemo(() => abfuhrTage(liste), [liste]);
+  // Feiertage dieses Objekts: Eine andere Wahl gilt nur hier und wird erst mit „Speichern“ gemerkt. undefined = lädt noch
+  const land = betriebsLand() ?? '';
+  const [ausKonto, setAusKonto] = useState<FeiertagWahl | null | undefined>(undefined);
+  useEffect(() => {
+    let da = true;
+    void data.feiertageLesen().then((w) => da && setAusKonto(w));
+    return () => {
+      da = false;
+    };
+  }, [data]);
+  const feier = ausKonto ?? LEERE_WAHL;
+  // Wahl gerade nicht ladbar: keine Auswahl anbieten
+  const feiertageDa = !!ausKonto && feiertageMoeglich(land, feier);
+  const [gebietNeu, setGebietNeu] = useState<Gebiet | null>(null);
+  const gebietAlt = gebietFuer(feier, propertyId);
+  const gebiet = gebietNeu ?? gebietAlt;
+  /** Termine, bei denen der neue Tag schon vorbei wäre: Sie bleiben, das wird gesagt */
+  const [vorbei, setVorbei] = useState<Umstellung[]>([]);
   // Tonne ohne Montagsabfuhr: „am Tag davor“ und „am letzten Arbeitstag davor“ sind gleich — dann gilt, was im Betrieb üblich ist
-  const wannTonne = (l: TerminListe) => rausstellenVon(l, today, tonnenImBetrieb, gemerktesRausstellen());
+  const wannTonne = (l: TerminListe) => artVon(rausstellenVon(l, today, tonnenImBetrieb, gemerktesRausstellen(), gebietAlt));
   const tonne = istTonne({ template_key: template || null, name });
-  const [wann, setWann] = useState<Rausstellen>(() => (tonne ? wannTonne(alteListe) : rausstellenVon(alteListe, today, [], 'tag')));
+  const [tonneBeimOeffnen] = useState(tonne);
+  const [wannNeu, setWann] = useState<Rausstellart | null>(null);
+  const wann = wannNeu ?? (tonneBeimOeffnen ? wannTonne(alteListe) : artVon(rausstellenVon(alteListe, today, [], 'tag', gebietAlt)));
+  const regel = mitGebiet(wann, gebiet);
   /** an den Terminen etwas geändert? Nur dann gehen sie beim Speichern mit. */
   const [termineNeu, setTermineNeu] = useState(service?.cadence !== 'dates');
   const termineSetzen = (l: TerminListe) => {
     setListe(l);
     setTermineNeu(true);
+  };
+  /** Andere Feiertage: nur neu rechnen, was die App gerechnet hat. Von Hand Verschobenes bleibt. */
+  const gebietWaehlen = (g: Gebiet) => {
+    if (g === gebiet) return;
+    setGebietNeu(g);
+    const u = umstellungen(liste, g, today, heuteErledigt, [gebiet, ...bekannteGebiete(feier)]);
+    if (u.tage.length) termineSetzen(umstellen(liste, u.tage));
+    setVorbei(u.vorbei);
   };
   const [start, setStart] = useState(formatDay(service?.start_on ?? today));
   const [notes, setNotes] = useState(service?.notes ?? '');
@@ -539,6 +571,8 @@ function ServiceDialog({
     if (weg && !window.confirm($t('od.pages.TerminKalender.termineFallenWeg', { name: service!.name, n: weg }))) return;
     setBusy(true);
     try {
+      // Die Feiertage zuerst ins Konto: Ohne sie hielte die App die neuen Tage später für von Hand verschoben
+      if (cadence === 'dates' && wann === 'arbeitstag' && gebietNeu !== null) await data.feiertageAendern((w) => mitObjekten(w, [propertyId], gebietNeu));
       await data.saveService({
         id: service?.id,
         property_id: propertyId,
@@ -650,24 +684,47 @@ function ServiceDialog({
           </div>
         </div>
       )}
-      {cadence === 'dates' && (
+      {cadence === 'dates' && ausKonto === undefined && (
+        <div className="empty">
+          <span className="spinner" />
+        </div>
+      )}
+      {cadence === 'dates' && ausKonto !== undefined && (
         <>
           <TerminKalender
             tage={tage}
             fest={fest}
             heute={today}
-            onChange={(neu) => termineSetzen(tageSetzen(liste, neu, wann, today, heuteErledigt))}
+            onChange={(neu) => termineSetzen(tageSetzen(liste, neu, regel, today, heuteErledigt))}
           />
           <WannWahl
             titel={$t('od.pages.TerminKalender.wannZuTun')}
             amTag={$t('od.pages.TerminKalender.amTagSelbst')}
-            hinweis={$t('od.pages.TerminKalender.arbeitstageHier')}
+            hinweis={$t(gebietVon(regel) ? 'od.pages.Feiertage.hinweisForm' : wann === 'arbeitstag' && feiertageDa ? 'od.pages.Feiertage.hinweisNur' : 'od.pages.TerminKalender.arbeitstageHier')}
             tonnen={tonne}
             wert={wann}
+            feiertage={
+              feiertageDa && (
+                <>
+                  <FeiertagFeld gebiete={[gebiet]} land={land} disabled={busy} onChange={gebietWaehlen} />
+                  {gebietNeu !== null && gebietNeu !== feier.g && (
+                    <div className="od-hinweis">{feier.g === null ? $t('od.pages.Feiertage.vorgabe') : $t('od.pages.Feiertage.nurHier', { gebiet: gebietText(feier.g) })}</div>
+                  )}
+                  {vorbei.length > 0 && (
+                    <div className="info-box od-andere-tage" role="status">
+                      {vorbei.map((x) => (
+                        <p key={x.abfuhr}>{vorbeiText({ ...x, name: name.trim() })}</p>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )
+            }
             onChange={(w) => {
               if (w === wann) return;
               setWann(w);
-              termineSetzen(wannUmstellen(liste, w, today, heuteErledigt));
+              setVorbei([]);
+              termineSetzen(wannUmstellen(liste, mitGebiet(w, gebiet), today, heuteErledigt));
             }}
           />
           {mitVorlauf && <NaechsteTermine liste={liste} tonnen={tonne} heute={today} heuteErledigt={heuteErledigt} onChange={termineSetzen} />}
@@ -679,7 +736,7 @@ function ServiceDialog({
         {cadence === 'dates' && preview.length > 0 && <div className="muted small">{vorratText(spec, today)}</div>}
       </div>
       <div className="row">
-        <label className="field" style={{ flex: 1 }}>
+        <label className="field" style={{ flex: '1 0 132px' }}>
           {$t('od.pages.PropertyDetail.giltAb')}
           <input value={start} onChange={(e) => setStart(e.target.value)} placeholder={datumsMuster()} />
         </label>

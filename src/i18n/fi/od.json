@@ -326,5 +326,6 @@
  "od.turnus.abfuhrHeute": "tyhjennys tänään",
  "od.turnus.rausAbfuhr": "vie ulos, tyhjennys {{tag}}",
  "od.turnus.zuTunTermin": "tehtävä, päivämäärä {{tag}}",
- "od.turnus.terminHeute": "päivämäärä on tänään"
+ "od.turnus.terminHeute": "päivämäärä on tänään",
+ "od.data.feiertageNichtGespeichert": "Pyhäpäiviä ei tallennettu"
 }

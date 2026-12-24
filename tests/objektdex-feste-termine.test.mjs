@@ -9,6 +9,8 @@
 //   [8] „Wann rausstellen?“: richtig vorgewählt (auch ohne Montagsabfuhr), Warnung, wenn vorhandene Termine rücken
 //   [9] Texte in allen Sprachen, Sammel-Anlage bietet feste Termine nicht an
 //   [10] Der 25.12. und der 01.01. sind keine Arbeitstage; früher Gespeichertes wird erkannt und nicht still geändert (wie App 1.1.11)
+//   [11] Gewählte Feiertage (Bundesland, Österreich): je Objekt die eigenen, Gespeichertes ändert sich nur nach einem Ja, die Wahl steht im Konto
+//        Mit OBJEKTDEX_REPO=<Ordner der App> zusätzlich: die gemeinsamen Dateien sind gleich.
 //   Die Rechnung selbst (App = Dashboard = Datenbank) prüft ObjektDex/supabase/tests/feste-termine.test.mjs.
 //   node tests/objektdex-feste-termine.test.mjs
 import { readFileSync } from 'node:fs';
@@ -35,6 +37,7 @@ const H = await lade('objektdex/heute.ts');
 const F = await lade('objektdex/festeTermine.ts');
 const K = await lade('objektdex/abfuhrkalender.ts');
 const P = await lade('objektdex/abfuhrPlan.ts');
+const W = await lade('objektdex/feiertagWahl.ts');
 const O = await lade('objektdex/objektSuche.ts');
 const { supabaseData } = await lade('objektdex/data.ts');
 let ok = 0;
@@ -448,7 +451,7 @@ console.log('[8] Wann rausstellen? Vorauswahl und Warnung');
   }
 
   const warnung = (services, wann, o = {}) => P.andereTage({ objektIds: ['p'], services, zeilen: datei, wann, heute, heuteGetan: new Set(), antworten: {}, ...o });
-  const bleibt = (services, objektIds, gemerkt = null) => P.bleibtBei({ objektIds, services, zeilen: datei, wann: 'vortag', heute, heuteGetan: new Set(), antworten: {} }, gemerkt);
+  const bleibt = (services, objektIds, gemerkt = null) => P.bleibtBei({ objektIds, services, zeilen: datei, wann: 'vortag', heute, heuteGetan: new Set(), antworten: {} }, gemerkt)?.wann ?? null;
   t('dieselbe Einstellung: keine Warnung', K.RAUSSTELLEN.map((w) => warnung(gespeichert(w), w)), [[], [], []]);
   t('Arbeitstag → Tag davor: alle 13 Papier-Termine rücken von Freitag auf Sonntag', warnung(gespeichert('arbeitstag'), 'vortag'), [{ name: 'Papier', n: 13, abfuhr: '2027-01-11', bisher: '2027-01-08', jetzt: '2027-01-10' }]);
   t('dazu die Einstellung, bei der alles bleibt', [bleibt(gespeichert('arbeitstag'), ['p']), bleibt(gespeichert('tag'), ['p']), bleibt([...gespeichert('arbeitstag'), ...gespeichert('arbeitstag', 'q', nurDienstag)], ['q', 'p'])], ['arbeitstag', 'tag', 'arbeitstag']);
@@ -475,8 +478,8 @@ console.log('[8] Wann rausstellen? Vorauswahl und Warnung');
 console.log('[9] Texte');
 {
   const DE = Object.assign({}, ...['od', 'od-pages'].map((d) => Object.fromEntries([...readFileSync(path.join(S, 'i18n/de', `${d}.ts`), 'utf8').matchAll(/^  '([^']+)':/gm)].map((m) => [m[1], 1]))));
-  const SCHLUESSEL = Object.keys(DE).filter((k) => /^od\.pages\.(TerminKalender|AbfuhrEinlesen)\.|^od\.turnus\.(festeTermine|nochTermine|keineTermineMehr|abfuhrHeute|rausAbfuhr|zuTunTermin|terminHeute)$/.test(k));
-  t('Texte gefunden', SCHLUESSEL.length, 86);
+  const SCHLUESSEL = Object.keys(DE).filter((k) => /^od\.pages\.(TerminKalender|AbfuhrEinlesen|Feiertage)\.|^od\.turnus\.(festeTermine|nochTermine|keineTermineMehr|abfuhrHeute|rausAbfuhr|zuTunTermin|terminHeute)$/.test(k));
+  t('Texte gefunden', SCHLUESSEL.length, 111);
   t('de: Rhythmus', T.cadenceText(H.alsTurnus(F.leistungLesen(zeile({ due_dates: [], due_until: [] })))), 'Feste Termine');
   for (const s of I.SPRACHEN.filter((x) => x !== 'de')) {
     const tab = Object.assign({}, ...['od', 'od-pages'].map((d) => JSON.parse(readFileSync(path.join(S, 'i18n', s, `${d}.json`), 'utf8'))));
@@ -521,6 +524,87 @@ console.log('[9] Texte');
   t('von Hand auf Mittwoch verschoben: bleibt', P.abfuhrAuftraege({ ...plan, services: [hand], propertyId: 'p', neueId: () => 'n' })[0].eingabe.due_dates, ['2026-12-30', '2027-01-15']);
   const texte = readFileSync(path.join(S, 'i18n/de/od-pages.ts'), 'utf8');
   t('der Hinweis nennt beide Tage', (texte.match(/außer am 25\. Dezember und an Neujahr\. Andere Feiertage rechnet die App nicht ein\./g) ?? []).length, 2);
+}
+
+console.log('[11] Feiertage');
+{
+  const heute = '2026-12-24';
+  // Nordrhein-Westfalen: Fronleichnam 27.05.2027 und Allerheiligen 01.11.2027 frei, in Hamburg nicht
+  const NW = 'DE-NW';
+  const HH = 'DE-HH';
+  const P1 = '11111111-0000-4000-8000-000000000001';
+  const P2 = '22222222-0000-4000-8000-000000000002';
+  const tage = ['2027-05-18', '2027-05-28', '2027-06-07', '2027-11-02'];
+  const zeilen = [{ schluessel: 'r', art: 'rest', tage, von: '2027-01-01', bis: '2027-12-31', an: true, name: 'Restmüll' }];
+  const plan = (o = {}) => ({ zeilen, wann: 'arbeitstag', services: [], heute, antworten: {}, heuteGetan: new Set(), ...o });
+  const raus = (pid, o) => P.abfuhrAuftraege({ ...plan(o), propertyId: pid, neueId: (k) => k }).map((a) => (a.art === 'neu' ? a.zeile : a.eingabe).due_dates)[0];
+  const ohne = ['2027-05-17', '2027-05-27', '2027-06-04', '2027-11-01'];
+  const mitNW = ['2027-05-14', '2027-05-26', '2027-06-04', '2027-10-29'];
+  const mitHH = ['2027-05-14', '2027-05-27', '2027-06-04', '2027-11-01'];
+  const nw = W.mitVorgabe(W.LEERE_WAHL, NW);
+  const beide = W.mitObjekten(nw, [P2], HH);
+  t('nichts gewählt: wie bisher', [raus(P1), raus(P1, { feier: W.LEERE_WAHL, gebiet: null })], [ohne, ohne]);
+  t('Vorgabe gilt für alle, ein Objekt mit eigener Wahl behält seine', [raus(P1, { feier: beide }), raus(P2, { feier: beide })], [mitNW, mitHH]);
+  t('hier für alle gewählten Objekte ausgesucht', [raus(P2, { feier: beide, gebiet: NW }), raus(P1, { feier: beide, gebiet: '' })], [mitNW, ohne]);
+  t('Feiertage zählen nur beim letzten Arbeitstag', [raus(P1, { feier: nw, wann: 'vortag' })[1], raus(P1, { feier: nw, wann: 'tag' })[1]], ['2027-05-27', '2027-05-28']);
+
+  const s = (id, pid, due, o = {}) => ({ id, org_id: 'o', property_id: pid, name: 'Restmüll', template_key: 'bins', cadence: 'dates', active: true, weekdays: [], month_day: null, start_on: '2026-01-01', end_on: null, sort: 0, notes: 'Hof', due_dates: due, due_until: tage, created_at: '', ...o });
+  const da = [s('a', P1, ohne), s('b', P2, ohne)];
+  t('neuer Plan mit anderen Feiertagen: die Warnung nennt, was rückt', P.andereTage({ ...plan({ services: da, feier: nw }), objektIds: [P1] }), [{ name: 'Restmüll', n: 3, abfuhr: '2027-05-18', bisher: '2027-05-17', jetzt: '2027-05-14' }]);
+  t('… und welche Feiertage alles lassen, wie es ist', P.bleibtBei({ ...plan({ services: da, feier: nw }), objektIds: [P1] }, null, true), { wann: 'arbeitstag', gebiet: '' });
+  t('… ohne Auswahl im Betrieb kein solcher Rat', P.bleibtBei({ ...plan({ services: da, feier: nw }), objektIds: [P1] }, null), null);
+  const verschoben = [s('a', P1, ['2027-05-17', '2027-05-25', '2027-06-04', '2027-11-01'])];
+  t('von Hand verschoben: bleibt, der Rest rückt', raus(P1, { services: verschoben, feier: nw }), ['2027-05-14', '2027-05-25', '2027-06-04', '2027-10-29']);
+
+  // „Termine anpassen?“
+  const tonnen = (l, ids = [P1, P2]) => P.tonnenAn(l, ids);
+  t('nie gewählt: keine Frage', W.offeneFragen(tonnen(da), W.LEERE_WAHL, heute, new Set()), []);
+  const fragen = W.offeneFragen(tonnen(da), beide, heute, new Set());
+  t('Frage je Objekt mit dessen Feiertagen', fragen.map((f) => [f.service.id, f.tage.map((x) => x.jetzt)]), [['a', ['2027-05-14', '2027-05-26', '2027-10-29']], ['b', ['2027-05-14']]]);
+  t('gleiche Tonne, gleicher Termin: eine Zeile mit der Zahl der Objekte', W.frageZeilen(fragen).map((x) => [x.abfuhr, x.n]), [['2027-05-18', 2], ['2027-05-28', 1], ['2027-11-02', 1]]);
+  t('„So lassen“ gilt nur für genau diese Termine', W.offeneFragen(tonnen(da), beide, heute, new Set(), new Set(fragen[0].tage.map((x) => W.frageKey(fragen[0].service, x)))).map((f) => f.service.id), ['b']);
+  t('keine Tonne, beendet oder anderes Objekt: nicht dabei', [tonnen([s('c', P1, ohne, { name: 'Treppenhaus', template_key: null }), s('d', P1, ohne, { active: false })]), tonnen(da, [P2]).map((x) => x.id)], [[], ['b']]);
+  const gespeichert = [];
+  const speicher = { saveService: async (x) => void gespeichert.push(x) };
+  const inzwischen = [s('a', P1, ohne), s('b', P2, ['2027-05-13', '2027-05-27', '2027-06-04', '2027-11-01'])];
+  await P.termineAnpassen(inzwischen, fragen, speicher);
+  t('Ja: genau die gezeigten Termine, alles andere der Leistung bleibt; inzwischen Geändertes auch', gespeichert, [{ id: 'a', property_id: P1, name: 'Restmüll', cadence: 'dates', weekdays: [], month_day: null, start_on: '2026-01-01', notes: 'Hof', due_dates: mitNW, due_until: tage }]);
+  gespeichert.length = 0;
+  await P.termineAnpassen([s('a', P1, mitNW)], fragen, speicher);
+  t('zweiter Versuch ändert nichts mehr', gespeichert, []);
+
+  // Konto: dasselbe Feld wie die App, immer vom Stand auf dem Server aus
+  const konto = (meta, { updateFehler = null, ohneNetz = false } = {}) => {
+    const geschrieben = [];
+    const sb = { auth: { getUser: async () => (ohneNetz ? { data: { user: null }, error: {} } : { data: { user: { user_metadata: meta } }, error: null }), updateUser: async (x) => (geschrieben.push(x), { data: {}, error: updateFehler }) } };
+    return { d: supabaseData(sb, 'o'), geschrieben };
+  };
+  t('noch nie gewählt', await konto({}).d.feiertageLesen(), W.LEERE_WAHL);
+  t('Wahl aus der App', await konto({ feiertage: beide }).d.feiertageLesen(), beide);
+  t('Unbekanntes aus einer neueren Fassung zählt nicht', (await konto({ feiertage: { g: 'XX', v: ['YY', NW], o: { ZZ: ['1'] } } }).d.feiertageLesen()), { g: null, v: [NW], o: {} });
+  t('nicht erreichbar: unbekannt, nicht leer', await konto({}, { ohneNetz: true }).d.feiertageLesen(), null);
+  {
+    const k = konto({ feiertage: beide, sprache: 'fr' });
+    const neu = await k.d.feiertageAendern((w) => W.mitVorgabe(w, HH));
+    t('ändern: die Wahl einzelner Objekte vom Handy bleibt, sonst wird nichts im Konto angefasst', [neu, k.geschrieben], [{ g: HH, v: [NW], o: { [HH]: ['22222222'] } }, [{ data: { feiertage: neu } }]]);
+  }
+  {
+    const k = konto({ feiertage: beide }, { ohneNetz: true });
+    t('nicht erreichbar: es wird nichts überschrieben, sondern gemeldet', [await k.d.feiertageAendern((w) => w).then(() => 'still', () => 'gemeldet'), k.geschrieben], ['gemeldet', []]);
+    t('Speichern abgelehnt: gemeldet', await konto({}, { updateFehler: { message: 'x' } }).d.feiertageAendern((w) => w).then(() => 'still', (e) => /^Feiertage nicht gespeichert/.test(e.message)), true);
+  }
+
+  t('Auswahl nur für DE und AT, oder wenn schon gewählt wurde', [['DE', W.LEERE_WAHL], ['AT', W.LEERE_WAHL], ['CH', W.LEERE_WAHL], ['', W.LEERE_WAHL], ['CH', nw]].map(([l, w]) => W.feiertageMoeglich(l, w)), [true, true, false, false, true]);
+  const einlesen = readFileSync(path.join(S, 'objektdex/pages/AbfuhrEinlesen.tsx'), 'utf8');
+  const seite = readFileSync(path.join(S, 'objektdex/pages/PropertyDetail.tsx'), 'utf8');
+  t('Wahl nicht ladbar: keine Auswahl', [/feiertageDa = !!feiertage && /.test(einlesen), /feiertageDa = !!ausKonto && /.test(seite)], [true, true]);
+  t('die Wahl kommt vor den Terminen ins Konto', [einlesen.indexOf('mitObjekten(x, objektIds') < einlesen.indexOf('await planSpeichern('), seite.indexOf('mitObjekten(w, [propertyId]') < seite.indexOf('await data.saveService(')], [true, true]);
+
+  if (process.env.OBJEKTDEX_REPO)
+    for (const f of ['abfuhrkalender.ts', 'feiertage.ts', 'feiertagWahl.ts']) {
+      const ohneImport = (p) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n').replace(/^import type \{[^\n]*Service[^\n]*$/m, '');
+      t(`${f} gleich wie in der App`, ohneImport(path.join(S, 'objektdex', f)) === ohneImport(path.join(process.env.OBJEKTDEX_REPO, 'mobile/src/lib', f)), true);
+    }
 }
 
 console.log(`${ok} ok, ${fail} Fehler`);

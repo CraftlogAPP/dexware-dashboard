@@ -336,5 +336,6 @@
  "od.turnus.abfuhrHeute": "wywóz dziś",
  "od.turnus.rausAbfuhr": "wystawić, wywóz {{tag}}",
  "od.turnus.zuTunTermin": "do zrobienia, termin {{tag}}",
- "od.turnus.terminHeute": "termin dziś"
+ "od.turnus.terminHeute": "termin dziś",
+ "od.data.feiertageNichtGespeichert": "Nie zapisano świąt"
 }

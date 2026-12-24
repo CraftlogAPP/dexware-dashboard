@@ -326,5 +326,6 @@
  "od.turnus.abfuhrHeute": "collection today",
  "od.turnus.rausAbfuhr": "put out, collection {{tag}}",
  "od.turnus.zuTunTermin": "to do, due {{tag}}",
- "od.turnus.terminHeute": "due today"
+ "od.turnus.terminHeute": "due today",
+ "od.data.feiertageNichtGespeichert": "Public holidays not saved"
 }
