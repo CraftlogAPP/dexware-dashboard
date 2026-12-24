@@ -10,6 +10,7 @@ import { kuendigenUrl } from '../lib/einzelKasse';
 import { WEB_ONBOARDING } from '../lib/webOnboarding';
 import { RECHT_WEB, rechtDeutsch, rechtsUrl } from '../lib/rechtsUrl';
 import { dexwareAngeboteSichtbar } from '../winterdex/wetterFaehig';
+import { anmeldeSprache } from './anmeldeSprache';
 import { sprache } from '../i18n/index.ts';
 import { $t, $tj } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
@@ -108,7 +109,7 @@ export function LoginScreen({ returnTo }: {
       // Der Bestätigungslink kehrt zur Startseite des Bereichs zurück — die Unterseite (z. B. …/vor-ort) so lange merken,
       // wie der Link gilt (24 Stunden), nicht nur die 10 Minuten einer Google-Anmeldung.
       rememberReturnPath(app.id, SIGNUP_RETURN_MS, returnTo);
-      const { data, error: err } = await client.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: confirmUrl } });
+      const { data, error: err } = await client.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: confirmUrl, ...anmeldeSprache(sprache()) } });
       if (err) throw new Error(signupErrorText(err.message));
       // Schon registrierte Adresse: der Server antwortet aus Datenschutzgründen ohne Fehler, aber ohne Identität.
       if (data.user && (data.user.identities?.length ?? 0) === 0) {
