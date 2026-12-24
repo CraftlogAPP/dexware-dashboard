@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Check, SlidersHorizontal } from 'lucide-react
 import { APPS, STATUS_ORDER, appIcon, type AppConfig } from '../apps/registry';
 import { DueBell } from '../duechecks/DueBell';
 import { DueCockpit } from '../duechecks/DueCockpit';
+import { aufzaehlung } from '../duechecks/stand';
 import { useDueChecks } from '../duechecks/useDueChecks';
 import { useHiddenApps } from '../lib/appPrefs';
 import { LegalLinks } from '../components/LegalLinks';
@@ -47,7 +48,7 @@ export function Home() {
         </Link>
         <div className="spacer" />
         <div className="home-actions">
-          <AuthStatus signedIn={due.signedInCount} total={due.appCount} />
+          <AuthStatus signedIn={due.signedInCount} total={due.appCount} mitFristen={due.mitFristen} />
           <DueBell {...due} />
           <AppsMenu apps={apps} hidden={hidden} toggle={toggle} reset={reset} />
           <a
@@ -118,7 +119,7 @@ export function Home() {
  * Dezenter Anmelde-Status neben der Glocke: zeigt, ob überhaupt eine App
  * angemeldet ist — nur dann kann die Glocke Fälligkeiten melden.
  */
-function AuthStatus({ signedIn, total }: { signedIn: number | null; total: number }) {
+function AuthStatus({ signedIn, total, mitFristen }: { signedIn: number | null; total: number; mitFristen: string[] }) {
   if (signedIn === null) return null; // Session-Prüfung läuft noch — kein Flackern
   const on = signedIn > 0;
   return (
@@ -126,7 +127,7 @@ function AuthStatus({ signedIn, total }: { signedIn: number | null; total: numbe
       className={`auth-status${on ? ' on' : ''}`}
       title={
         on
-          ? `In ${signedIn} von ${total} Apps angemeldet — die Glocke prüft deren Fälligkeiten.`
+          ? `In ${signedIn} von ${total} Apps angemeldet.${mitFristen.length > 0 ? ` Die Glocke prüft die Fälligkeiten in ${aufzaehlung(mitFristen)}.` : ''}`
           : 'In keiner App angemeldet — Fälligkeiten erscheinen erst nach Anmeldung in einem Dashboard.'
       }
     >

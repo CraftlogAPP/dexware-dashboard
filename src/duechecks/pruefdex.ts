@@ -6,7 +6,8 @@ import { throwOnError } from './shared';
 import type { DueItem, DueResult } from './types';
 
 // PrüfDex: je Gerät ein gespeichertes next_due_date. Fällig = überfällig
-// (Datum < heute) oder bald fällig (≤ 1 Monat) — analog Übersichts-Ampel.
+// (Datum < heute), noch nie geprüft (kein Datum, also jetzt fällig) oder bald fällig (≤ 1 Monat) — wie die Geräteliste
+// unter „Vor Ort“, auch in dieser Reihenfolge. Nie geprüfte Geräte fehlten bis 24.12.2026, die Startseite sagte dann „Alles erledigt“.
 // Ausgesonderte Geräte zählen nicht (Spalte retired seit DB-Update 2026-10-29;
 // fehlt sie noch, wird ohne Filter gelesen).
 // Vollständig (auch über 1.000 Geräte/Kunden), seitenweise mit id-Sortierung.
@@ -26,18 +27,16 @@ export async function pruefdexDue(sb: SupabaseClient): Promise<DueResult> {
   for (const d of (devices.data ?? []) as Array<Record<string, any>>) {
     if (d.retired === true) continue;
     const status = dueStatus(d.next_due_date);
-    if (status !== 'overdue' && status !== 'soon') continue;
+    if (status === 'ok') continue;
     const cust = d.customer_id ? custName.get(d.customer_id) : null;
-    const state = status === 'overdue' ? 'überfällig' : 'bald fällig';
+    const text = status === 'none' ? 'noch nie geprüft' : `Prüfung ${status === 'overdue' ? 'überfällig' : 'bald fällig'} (${fmtDate(d.next_due_date)})`;
     scored.push({
       id: d.id,
       label: d.name,
-      sublabel: `${cust ? `${cust} — ` : ''}Prüfung ${state} (${fmtDate(d.next_due_date)})`,
+      sublabel: `${cust ? `${cust} — ` : ''}${text}`,
       route: '/app/pruefdex',
-      // überfällig vor bald fällig, innerhalb dessen frühestes Datum zuerst
-      sort:
-        (status === 'overdue' ? 2e13 : 1e13) -
-        new Date(d.next_due_date + 'T00:00:00').getTime(),
+      // überfällig vor nie geprüft vor bald fällig, innerhalb dessen frühestes Datum zuerst
+      sort: status === 'none' ? 1.5e13 : (status === 'overdue' ? 3e13 : 1e13) - new Date(d.next_due_date + 'T00:00:00').getTime(),
     });
   }
   scored.sort((a, b) => b.sort - a.sort);

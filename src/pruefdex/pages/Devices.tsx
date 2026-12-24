@@ -25,10 +25,10 @@ export function Devices() {
   const inVorOrt = useContext(PdCtx) !== null;
   const [params] = useSearchParams();
   const [customerId, setCustomerId] = useState(params.get('kunde') ?? '');
-  // Kacheln der Übersicht führen mit ?faellig=overdue bzw. soon hierher
+  // Kacheln der Übersicht führen mit ?faellig=overdue, soon bzw. none hierher
   const [due, setDue] = useState<'' | DueStatus>(() => {
     const f = params.get('faellig');
-    return f === 'overdue' || f === 'soon' ? f : '';
+    return f === 'overdue' || f === 'soon' || f === 'none' ? f : '';
   });
   const [suche, setSuche] = useState('');
   const [editing, setEditing] = useState<Device | 'new' | null>(null);

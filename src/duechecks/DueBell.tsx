@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Bell } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { APPS, appIcon } from '../apps/registry';
+import { entwarnung, lueckenSaetze } from './stand';
 import type { DueChecksState } from './useDueChecks';
 
 const MAX_PER_APP = 5;
 
 /** Glocke im Entry-Header: Gesamtzähler + Popup mit Fälligkeiten je App. */
-export function DueBell({ results, totalCount, loading }: DueChecksState) {
+export function DueBell({ results, totalCount, loading, signedInCount, liste }: DueChecksState) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -30,6 +31,9 @@ export function DueBell({ results, totalCount, loading }: DueChecksState) {
   }, [open]);
 
   const groups = APPS.filter((a) => (results[a.id]?.count ?? 0) > 0);
+  const e = entwarnung(liste);
+  // Punkt am Satzende auch nach dem Titel: In der Glocke steht alles in einer Zeile hintereinander
+  const nichts = signedInCount ? [e.titel.replace(/\.?$/, '.'), ...e.saetze].join(' ') : 'Melde dich in einem Dashboard an, dann stehen hier die Fälligkeiten.';
 
   function go(route: string) {
     setOpen(false);
@@ -58,7 +62,7 @@ export function DueBell({ results, totalCount, loading }: DueChecksState) {
 
           {groups.length === 0 ? (
             <div className="due-pop-empty">
-              {loading ? 'Prüfe Fälligkeiten…' : 'Nichts fällig.'}
+              {loading ? 'Prüfe Fälligkeiten…' : nichts}
             </div>
           ) : (
             <div className="due-pop-body">
@@ -98,6 +102,12 @@ export function DueBell({ results, totalCount, loading }: DueChecksState) {
                   </div>
                 );
               })}
+              {!loading &&
+                lueckenSaetze(liste).map((s) => (
+                  <p className="due-pop-hinweis" key={s}>
+                    {s}
+                  </p>
+                ))}
             </div>
           )}
         </div>
