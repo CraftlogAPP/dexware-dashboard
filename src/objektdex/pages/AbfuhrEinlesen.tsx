@@ -286,6 +286,8 @@ function Formular({ propertyId, weitereIds = [], objekte, stand, feiertage, onCl
         fortschritt: (n) => setBusy({ n, m: objektIds.length }),
       });
       if (r.fertig.length) rausstellenMerken(wann);
+      // Hängt eine Tonne an einem Kalender-Link, gilt „Wann rausstellen?“ von hier auch für ihre neuen Termine
+      await data.rausstellenNachziehen(r.geaendert, wann);
       const alle = new Set([...fertig, ...r.fertig]);
       setFertig(alle);
       if (!r.offen.length) {

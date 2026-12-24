@@ -21,7 +21,8 @@ import type {
 } from './types';
 import { leseWahl, type FeiertagWahl } from './feiertagWahl';
 import { hatTerminSpalten, leistungLesen, turnusSpalten } from './festeTermine';
-import { feiertageNachziehen, type KalenderLink, type LinkGruppe } from './kalenderLink';
+import type { Rausstellart } from './abfuhrkalender';
+import { feiertageNachziehen, rausNachziehen, type KalenderLink, type LinkGruppe, type Service as LinkLeistung } from './kalenderLink';
 import type { OdLeistungNeu, OdObjektNeu, OdStreckeKurz, OdStreckeNeu } from './uebernahme';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
@@ -42,6 +43,8 @@ export interface OdData {
    * bekannt. Wirft nie. Der Link selbst ist vertraulich und darf nirgends angezeigt werden.
    */
   kalenderLinks(): Promise<KalenderLink[] | null>;
+  /** „Wann rausstellen?“ bei diesen Leistungen gewählt: Kalender-Links rechnen neue Termine ab jetzt auch so. Nach dem Speichern der Leistungen aufrufen; scheitert nie */
+  rausstellenNachziehen(serviceIds: readonly string[], wann: Rausstellart): Promise<void>;
   /** Einsätze im Zeitraum (Berliner Tage, beide einschließlich), neueste zuerst, ohne Fotodaten */
   listOperations(opts: { from: Day; to: Day; propertyId?: string }): Promise<OdOperation[]>;
   cancelOperation(id: string, reason: string): Promise<void>;
@@ -139,6 +142,9 @@ const linkLesen = (r: { id: string; url?: string; groups?: unknown; checked_at: 
 /** Höchstens so lange auf etwas warten, das die Seite nicht unbedingt braucht */
 const hoechstens = <T,>(ms: number, p: PromiseLike<T>): Promise<T | null> => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
 
+/** Neue Gruppen eines Links, null = dort ist nichts zu ändern */
+type LinkRechnung = (gruppen: LinkGruppe[], leistungen: Pick<LinkLeistung, 'id' | 'propertyId' | 'active' | 'replacedBy' | 'cadence'>[]) => LinkGruppe[] | null;
+
 export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
   const STORAGE = 'storage:';
   /** Spalte service.due_dates vorhanden? null = noch nicht bekannt */
@@ -158,23 +164,25 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
     return user ? leseWahl(user.user_metadata?.[FEIERTAGE]) : null;
   }
   /**
-   * Andere Feiertage gewählt: Auch die Kalender-Links rechnen neue Termine ab jetzt damit, sonst nähme die App weiter die alten. Geschrieben
-   * wird nur `groups`; die Zeiten setzt der Server, sonst hielte er es für eine Prüfung des Links. War die App inzwischen am Link,
-   * passt checked_at nicht mehr: neu lesen und noch einmal.
+   * Andere Feiertage oder „Wann rausstellen?“ gewählt: Auch die Kalender-Links rechnen neue Termine ab jetzt damit, sonst nähme die App
+   * weiter die alte Wahl. Geschrieben wird nur `groups`; die Zeiten setzt der Server, sonst hielte er es für eine Prüfung des Links. War
+   * die App inzwischen am Link, passt checked_at nicht mehr: neu lesen und noch einmal. Klappt es nicht, ist die Wahl trotzdem
+   * gespeichert: Daran darf nichts scheitern.
    */
-  async function linksNachziehen(alt: FeiertagWahl, neu: FeiertagWahl): Promise<void> {
-    let leistungen: { id: string; propertyId: string }[] | null = null;
+  const linksNachziehen = (rechnen: LinkRechnung): Promise<void | null> => hoechstens(5000, linksSchreiben(rechnen).catch(() => {}));
+  async function linksSchreiben(rechnen: LinkRechnung): Promise<void> {
+    let leistungen: Parameters<LinkRechnung>[1] | null = null;
     for (let versuch = 0; versuch < 3; versuch++) {
       const { data, error } = await sb.from('waste_link').select('id, groups, checked_at').order('id').limit(200);
       if (error || !data?.length) return;
       if (!leistungen) {
-        const r = await fetchAllRows<Pick<OdService, 'id' | 'property_id'>>((a, b) => sb.from('service').select('id, property_id').order('id').range(a, b));
+        const r = await fetchAllRows<Pick<OdService, 'id' | 'property_id' | 'active' | 'replaced_by' | 'cadence'>>((a, b) => sb.from('service').select('id, property_id, active, replaced_by, cadence').order('id').range(a, b));
         if (r.error) return;
-        leistungen = r.data.map((s) => ({ id: s.id, propertyId: s.property_id }));
+        leistungen = r.data.map((s) => ({ id: s.id, propertyId: s.property_id, active: s.active, replacedBy: s.replaced_by, cadence: s.cadence }));
       }
       let besetzt = false;
       for (const l of data.map(linkLesen)) {
-        const groups = feiertageNachziehen(l.gruppen, leistungen, alt, neu);
+        const groups = rechnen(l.gruppen, leistungen);
         if (!groups) continue;
         const r = await sb.from('waste_link').update({ groups }).eq('id', l.id).eq('checked_at', l.geprueftAm).select('id');
         if (r.error || !r.data?.length) besetzt = true;
@@ -190,8 +198,7 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
       const wahl = neu(bisher);
       const { error } = await sb.auth.updateUser({ data: { [FEIERTAGE]: wahl } });
       if (error) fail($t('od.data.feiertageNichtGespeichert'), error);
-      // Klappt das nicht, ist die Wahl trotzdem gespeichert: Daran darf weder sie noch die Leistung scheitern, die danach kommt
-      await hoechstens(5000, linksNachziehen(bisher, wahl).catch(() => null));
+      await linksNachziehen((g, l) => feiertageNachziehen(g, l, bisher, wahl));
       return wahl;
     },
     async listProperties() {
@@ -250,6 +257,9 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
       const { data, error } = await sb.from('service').update({ active }).eq('id', id).select('id');
       if (error) fail($t('od.data.leistungNichtGeaendert'), error);
       if (!data?.length) throw new Error($t('od.data.nichtGeaendertLeistungenVerwalte'));
+    },
+    async rausstellenNachziehen(ids, wann) {
+      if (ids.length) await linksNachziehen((g, l) => rausNachziehen(g, l, [...ids], wann));
     },
     async kalenderLinks() {
       try {

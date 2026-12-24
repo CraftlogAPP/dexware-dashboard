@@ -229,6 +229,8 @@ export interface Uebernahme {
   offen: string[];
   /** erste Meldung dazu */
   grund: string | null;
+  /** vorhandene Leistungen, deren Termine jetzt gespeichert sind */
+  geaendert: string[];
 }
 /**
  * Plan für mehrere Objekte speichern, eines nach dem anderen: neue Leistungen in einem Schritt, vorhandene bekommen die Tage,
@@ -252,7 +254,7 @@ export async function planSpeichern(x: {
   /** nach jedem Objekt */
   fortschritt?: (erledigt: number) => void;
 }): Promise<Uebernahme> {
-  const erg: Uebernahme = { fertig: [], offen: [], grund: null };
+  const erg: Uebernahme = { fertig: [], offen: [], grund: null, geaendert: [] };
   let hintereinander = 0;
   for (const [i, pid] of x.objektIds.entries()) {
     if (hintereinander >= FEHLER_AM_STUECK) {
@@ -263,7 +265,11 @@ export async function planSpeichern(x: {
       const auftraege = abfuhrAuftraege({ ...x, propertyId: pid, neueId: (k) => x.neueId(pid, k) });
       const neu = auftraege.flatMap((a) => (a.art === 'neu' ? [a.zeile] : []));
       if (neu.length) await x.data.createServices(neu);
-      for (const a of auftraege) if (a.art === 'ersetzen') await x.data.saveService(a.eingabe);
+      for (const a of auftraege) {
+        if (a.art !== 'ersetzen') continue;
+        await x.data.saveService(a.eingabe);
+        if (a.eingabe.id) erg.geaendert.push(a.eingabe.id);
+      }
       for (const s of alteTonnenLeistungen(pid, x.services, x.zeilen)) if (x.beenden.has(s.id)) await x.data.setServiceActive(s.id, false);
       erg.fertig.push(pid);
       hintereinander = 0;

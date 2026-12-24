@@ -10,10 +10,11 @@ import { useOd } from '../context';
 import { alsTurnus, heuteObjekt } from '../heute';
 import { abfuhrTage, artVon, gebietVon, mitGebiet, rausstellenVon, terminEnde, umstellen, umstellungen, type Rausstellart, type TerminListe, type Umstellung } from '../abfuhrkalender';
 import { tonnenTermine } from '../abfuhrPlan';
-import { alsSpalten, festeTage, gemerktesRausstellen, istTonne, listeVon, rausstellenMerken, tageSetzen, terminVorrat, wannUmstellen } from '../festeTermine';
+import { alsSpalten, alsTonnenleistung, festeTage, gemerktesRausstellen, istTonne, listeVon, rausstellenMerken, tageSetzen, terminVorrat, wannUmstellen } from '../festeTermine';
 import { FeiertagFeld, gebietText, vorbeiText } from '../FeiertagAuswahl';
 import type { Gebiet } from '../feiertage';
 import { bekannteGebiete, feiertageMoeglich, gebietFuer, LEERE_WAHL, mitObjekten, type FeiertagWahl } from '../feiertagWahl';
+import { linkWahl } from '../kalenderLink';
 import { NaechsteTermine, TerminKalender, WannWahl } from '../TerminKalender';
 import { AbfuhrEinlesen } from './AbfuhrEinlesen';
 import { DayBadge, fmtDateTimeB, SollIstBadge } from '../parts';
@@ -340,6 +341,7 @@ export function PropertyDetail() {
                 existing={services.filter((x) => x.active && x.cadence !== 'dates').map((x) => x.template_key ?? '')}
                 festeTermine={festeTermine}
                 tonnenImBetrieb={tonnen}
+                leistungen={services}
                 onClose={() => setSvcEdit(null)}
                 onSaved={state.reload}
               />
@@ -458,6 +460,7 @@ function ServiceDialog({
   existing,
   festeTermine,
   tonnenImBetrieb,
+  leistungen,
   heuteErledigt,
   onClose,
   onSaved,
@@ -470,6 +473,8 @@ function ServiceDialog({
   festeTermine: boolean;
   /** Termine aller laufenden Tonnen des Betriebs */
   tonnenImBetrieb: TerminListe[];
+  /** alle Leistungen des Objekts, auch beendete */
+  leistungen: readonly OdService[];
   existing: string[];
   onClose: () => void;
   onSaved: () => void;
@@ -505,12 +510,22 @@ function ServiceDialog({
   const gebiet = gebietNeu ?? gebietAlt;
   /** Termine, bei denen der neue Tag schon vorbei wäre: Sie bleiben, das wird gesagt */
   const [vorbei, setVorbei] = useState<Umstellung[]>([]);
+  // Termine aus einem Kalender-Link (App): Sieht man ihnen die Wahl nicht an, gilt die am Link vermerkte. undefined = lädt noch
+  const [amLink, setAmLink] = useState<{ raus: Rausstellart | null } | null | undefined>(service?.cadence === 'dates' ? undefined : null);
+  useEffect(() => {
+    if (service?.cadence !== 'dates') return;
+    let da = true;
+    void data.kalenderLinks().then((l) => da && setAmLink(l?.length ? linkWahl(l, leistungen.map((s) => ({ ...alsTonnenleistung(s), replacedBy: s.replaced_by })), service.id) : null));
+    return () => {
+      da = false;
+    };
+  }, [data, service, leistungen]);
   // Tonne ohne Montagsabfuhr: „am Tag davor“ und „am letzten Arbeitstag davor“ sind gleich — dann gilt, was im Betrieb üblich ist
   const wannTonne = (l: TerminListe) => artVon(rausstellenVon(l, today, tonnenImBetrieb, gemerktesRausstellen(), gebietAlt));
   const tonne = istTonne({ template_key: template || null, name });
   const [tonneBeimOeffnen] = useState(tonne);
   const [wannNeu, setWann] = useState<Rausstellart | null>(null);
-  const wann = wannNeu ?? (tonneBeimOeffnen ? wannTonne(alteListe) : artVon(rausstellenVon(alteListe, today, [], 'tag', gebietAlt)));
+  const wann = wannNeu ?? (amLink ? artVon(rausstellenVon(alteListe, today, [], amLink.raus, gebietAlt)) : tonneBeimOeffnen ? wannTonne(alteListe) : artVon(rausstellenVon(alteListe, today, [], 'tag', gebietAlt)));
   const regel = mitGebiet(wann, gebiet);
   /** an den Terminen etwas geändert? Nur dann gehen sie beim Speichern mit. */
   const [termineNeu, setTermineNeu] = useState(service?.cadence !== 'dates');
@@ -588,6 +603,8 @@ function ServiceDialog({
         ...(cadence === 'dates' ? (termineNeu ? alsSpalten(liste) : {}) : service?.cadence === 'dates' ? { due_dates: null, due_until: null } : {}),
       });
       if (cadence === 'dates' && tonne && termineNeu) rausstellenMerken(wann);
+      // Auch wenn sich dadurch kein Termin geändert hat: Genau dann sieht man die Wahl den Terminen nicht an
+      if (cadence === 'dates' && service && wannNeu !== null) await data.rausstellenNachziehen([service.id], wannNeu);
       onSaved();
       onClose();
     } catch (e) {
@@ -689,7 +706,7 @@ function ServiceDialog({
           <span className="spinner" />
         </div>
       )}
-      {cadence === 'dates' && ausKonto !== undefined && (
+      {cadence === 'dates' && ausKonto !== undefined && amLink !== undefined && (
         <>
           <TerminKalender
             tage={tage}

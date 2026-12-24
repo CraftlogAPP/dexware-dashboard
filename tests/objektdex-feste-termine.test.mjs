@@ -333,7 +333,7 @@ console.log('[7] ein Plan für mehrere Objekte');
 
   const gut = neueDb();
   const stand = [];
-  t('alle Objekte fertig', await lauf(gut, objektIds, { fortschritt: (n) => stand.push(n) }), { fertig: objektIds, offen: [], grund: null });
+  t('alle Objekte fertig', await lauf(gut, objektIds, { fortschritt: (n) => stand.push(n) }), { fertig: objektIds, offen: [], grund: null, geaendert: ['r3'] });
   t('Fortschritt zählt Objekte', [stand.length, stand.at(-1)], [35, 35]);
   const soll = bild(gut);
   t('je Objekt eine Leistung je Tonne', soll.every((l) => l.filter((s) => s[2] === 'dates' && s[1]).length === 2), true);
