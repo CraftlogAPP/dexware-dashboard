@@ -88,7 +88,7 @@ export const GERUESTDEX_VOR_ORT: PruefConfig = {
     // Großbritannien und Irland verlangen im Bericht auch die Funktion der prüfenden Person
     prueferAngabe: (land) =>
       berichtMitPflichtangaben(land)
-        ? { label: 'Funktion und Qualifikation (steht im Prüfbericht)', beispiel: 'z. B. Bauleitung, geprüft für Gerüstkontrollen' }
+        ? { label: 'Funktion und Qualifikation (steht im Prüfbericht)', beispiel: 'z. B. Bauleitung, Gerüstschulung' }
         : null,
   },
   dueSoonDays: DUE_SOON_DAYS,
