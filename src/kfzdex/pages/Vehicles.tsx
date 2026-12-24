@@ -135,7 +135,7 @@ export function Vehicles() {
                         <td className="muted">{fmtDate(v.last_uvv)}</td>
                         <td className="muted">{dueLabel(due)}</td>
                         <td>
-                          <DueBadge status={due.status} />
+                          <DueBadge due={due} />
                         </td>
                         <td>
                           <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>

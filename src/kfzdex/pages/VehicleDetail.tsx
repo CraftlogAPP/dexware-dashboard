@@ -75,7 +75,7 @@ export function VehicleDetail() {
                     Löschen
                   </button>
                 )}
-                <DueBadge status={due.status} />
+                <DueBadge due={due} />
               </span>
             </div>
             <p className="muted">

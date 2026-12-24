@@ -122,7 +122,7 @@ export function Drivers() {
                         <td className="muted">{dueLabel(due)}</td>
                         <td>
                           {/* Fällige Kontrolle nur für aktive Fahrer relevant. */}
-                          {d.active ? <DueBadge status={due.status} /> : '—'}
+                          {d.active ? <DueBadge due={due} /> : '—'}
                         </td>
                         <td>
                           {d.active ? (

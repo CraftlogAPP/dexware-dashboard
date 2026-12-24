@@ -15,10 +15,11 @@ import { newId } from '../../pruefen/data';
 import { licenseDue } from '../due';
 import { CHECK_ITEMS, VEHICLE_TYPE_LABEL, type Driver, type Vehicle } from '../types';
 import { loadFleet } from './backend';
-import { useKfz, useProofSync, withWaiting } from './context';
+import { useKfz, useProofSync } from './context';
 import { submitProof, type SubmitOutcome } from './queue';
 import { CHECKLISTE_HINWEIS } from '../recht';
 import { UVV_INTERVAL_MONTHS, addMonths, allOk, buildLicenseRow, buildUvvRow, todayIso } from './rows';
+import { withWaiting } from './wartend';
 
 const POINT_IDS = CHECK_ITEMS.map((c) => c.id);
 const day = (d: Date) => d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -245,8 +246,8 @@ function UvvForm({ vehicle }: { vehicle: Vehicle }) {
         {ok
           ? 'Bestanden: Die UVV-Frist des Fahrzeugs startet heute neu (12 Monate).'
           : defects.trim()
-            ? 'Ergebnis: „Mängel festgestellt“ — die UVV-Frist des Fahrzeugs bleibt, wie sie ist.'
-            : 'Ergebnis: „Nicht bestanden“ — die UVV-Frist des Fahrzeugs bleibt, wie sie ist. Mit Mängeltext heißt das Ergebnis „Mängel festgestellt“.'}{' '}
+            ? 'Ergebnis: „Mängel festgestellt“ — das Fahrzeug steht rot in der Liste, bis eine neue Prüfung bestanden ist.'
+            : 'Ergebnis: „Nicht bestanden“ — das Fahrzeug steht rot in der Liste, bis eine neue Prüfung bestanden ist. Mit Mängeltext heißt das Ergebnis „Mängel festgestellt“.'}{' '}
         Ein gespeicherter Nachweis lässt sich nicht mehr ändern.
       </p>
     </>

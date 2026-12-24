@@ -6,20 +6,23 @@ import { ChevronRight, CloudOff, Search, Smartphone } from 'lucide-react';
 import { Modal } from '../../components/form';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { fmtDate } from '../../lib/format';
-import { licenseDue, uvvDue, type DueInfo, type DueStatus } from '../due';
+import { dueLabel } from '../badges';
+import { dueStatusText, istRot, licenseDue, uvvDue, type DueInfo, type DueStatus } from '../due';
 import { VEHICLE_TYPE_LABEL } from '../types';
 import { loadFleet } from './backend';
-import { useKfz, useProofSync, withWaiting } from './context';
+import { useKfz, useProofSync } from './context';
 import { emitProofsChanged, removeProof, type Proof } from './queue';
+import { withWaiting } from './wartend';
 
-const BADGE: Record<DueStatus, { cls: string; label: string }> = {
+const BADGE: Record<Exclude<DueStatus, 'befund'>, { cls: string; label: string }> = {
   overdue: { cls: 'badge red', label: 'Überfällig' },
   missing: { cls: 'badge amber', label: 'Noch nie' },
   soon: { cls: 'badge amber', label: 'Bald fällig' },
   ok: { cls: 'badge green', label: 'Gültig' },
 };
+const badge = (due: DueInfo) => (due.status === 'befund' ? { cls: 'badge red', label: dueStatusText(due) } : BADGE[due.status]);
 /** Reihenfolge in den Listen: Dringendes zuerst. */
-const ORDER: Record<DueStatus, number> = { overdue: 0, missing: 1, soon: 2, ok: 3 };
+const ORDER: Record<DueStatus, number> = { befund: 0, overdue: 1, missing: 2, soon: 3, ok: 4 };
 
 const day = (d: Date) => d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
@@ -27,6 +30,7 @@ const day = (d: Date) => d.toLocaleDateString('de-DE', { day: '2-digit', month: 
  * Eine Zeile: „bis wann gilt es / wann muss ich wieder?“ — wortgleich zur App (src/lib/due.ts → dueLabel).
  */
 function dueLine(due: DueInfo, noun: string, verb: string): string {
+  if (due.status === 'befund') return dueLabel(due);
   if (due.status === 'missing' || !due.dueDate) return `Noch keine ${noun} — jetzt fällig`;
   const date = day(due.dueDate);
   if (due.status === 'overdue') {
@@ -115,11 +119,11 @@ export function Fahrzeuge() {
                         <span className="ez-prop-text">
                           <b>{v.plate}</b>
                           <span className="muted">{[v.name, VEHICLE_TYPE_LABEL[v.type]].filter(Boolean).join(' · ')}</span>
-                          <span className={due.status === 'overdue' ? 'pv-bad' : 'muted'}>{dueLine(due, 'UVV-Prüfung', 'prüfen')}</span>
+                          <span className={istRot(due) ? 'pv-bad' : 'muted'}>{dueLine(due, 'UVV-Prüfung', 'prüfen')}</span>
                         </span>
                         <span className="ez-prop-side">
                           {waitingIds.has(v.id) && <span className="badge amber">Wartet auf Netz</span>}
-                          <span className={BADGE[due.status].cls}>{BADGE[due.status].label}</span>
+                          <span className={badge(due).cls}>{badge(due).label}</span>
                           <ChevronRight className="i" aria-hidden />
                         </span>
                       </Link>
@@ -219,7 +223,7 @@ export function FahrerListe() {
                         </span>
                         <span className="ez-prop-side">
                           {waitingIds.has(d.id) && <span className="badge amber">Wartet auf Netz</span>}
-                          {d.active ? <span className={BADGE[due.status].cls}>{BADGE[due.status].label}</span> : <span className="badge">Inaktiv</span>}
+                          {d.active ? <span className={badge(due).cls}>{badge(due).label}</span> : <span className="badge">Inaktiv</span>}
                           <ChevronRight className="i" aria-hidden />
                         </span>
                       </Link>

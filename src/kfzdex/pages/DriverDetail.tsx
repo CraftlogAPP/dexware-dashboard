@@ -78,7 +78,7 @@ export function DriverDetail() {
                 ) : (
                   <span className="badge">inaktiv</span>
                 )}
-                {d.active && <DueBadge status={due.status} />}
+                {d.active && <DueBadge due={due} />}
               </span>
             </div>
             <p className="muted">

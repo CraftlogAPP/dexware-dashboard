@@ -1,10 +1,8 @@
 // Kontext von „Vor Ort“ (KfzDex): Server-Zugriff, Betrieb, Rolle, Adressen — und die Warteschlange der Nachweise
 // (automatisches Nachsenden). Den Kontext füllt Scope.tsx (angemeldet) bzw. demo.tsx (Beispieldaten).
 import { createContext, useContext, useEffect, useState } from 'react';
-import type { Driver, Vehicle } from '../types';
-import type { Fleet, KfzBackend } from './backend';
+import type { KfzBackend } from './backend';
 import { flushProofs, listProofs, onProofsChanged, type Proof } from './queue';
-import { dueBump, newerDay } from './rows';
 
 export interface KfzCtxValue {
   be: KfzBackend;
@@ -67,19 +65,4 @@ export function useProofSync(): { waiting: Proof[]; sending: boolean; sendNow: (
   };
 
   return { waiting, sending, sendNow };
-}
-
-/**
- * Wartende Nachweise zählen für die Fristen schon mit (wie in der App): eine bestandene UVV bzw. eine Kontrolle zieht
- * das Datum am Fahrzeug bzw. Fahrer vor, bis der Server so weit ist.
- */
-export function withWaiting(fleet: Fleet, waiting: Proof[]): Fleet {
-  if (waiting.length === 0) return fleet;
-  const bumps = waiting.map((p) => dueBump(p.kind, p.row)).filter((b) => b !== null);
-  const day = (table: 'vehicle' | 'driver', id: string, cur: string | null) =>
-    bumps.filter((b) => b.table === table && b.id === id).reduce<string | null>((acc, b) => newerDay(acc, b.date), cur);
-  return {
-    vehicles: fleet.vehicles.map((v): Vehicle => ({ ...v, last_uvv: day('vehicle', v.id, v.last_uvv) })),
-    drivers: fleet.drivers.map((d): Driver => ({ ...d, last_check: day('driver', d.id, d.last_check) })),
-  };
 }

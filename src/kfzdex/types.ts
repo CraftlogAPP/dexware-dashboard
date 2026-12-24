@@ -18,6 +18,8 @@ export interface Vehicle {
   first_registration: string | null;
   /** Letzte bestandene UVV-Prüfung (YYYY-MM-DD); UVV gilt 12 Monate. */
   last_uvv: string | null;
+  /** Keine Spalte: die jüngste UVV-Prüfung, egal mit welchem Ergebnis (mitLetzterUvv in due.ts). Fehlt = noch keine. */
+  uvv_letzte?: LetzteUvv;
   created_at: string;
   updated_at: string;
 }
@@ -36,6 +38,14 @@ export interface Driver {
 }
 
 export type UvvResult = 'bestanden' | 'maengel' | 'nicht_bestanden';
+
+export interface LetzteUvv {
+  date: string;
+  result: UvvResult;
+  created_at: string;
+  /** Vor Ort erfasst, wartet noch auf die Übertragung */
+  pending?: boolean;
+}
 
 export interface UvvInspection {
   id: string;

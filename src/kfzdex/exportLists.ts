@@ -10,7 +10,7 @@
 import { ExportNotice, type XlsxCell, type XlsxSheet, type XlsxValue } from '../lib/xlsx';
 import { fmtDateTime, toInputDate } from '../lib/format';
 import type { Org } from '../lib/orgApi';
-import { DUE_STATUS_LABEL, SOON_DAYS, UVV_INTERVAL_MONTHS, licenseDue, uvvDue, type DueInfo, type DueStatus } from './due';
+import { SOON_DAYS, UVV_INTERVAL_MONTHS, dueStatusText, istRot, licenseDue, mitLetzterUvv, uvvDue, type DueInfo, type DueStatus } from './due';
 import { LAENDER_HINWEIS, UVV_GRUNDLAGE } from './recht';
 import {
   checklistSummary,
@@ -29,6 +29,7 @@ export const EXPORT_NOTE =
 
 const DUE_NOTE =
   `UVV-Prüfung alle ${UVV_INTERVAL_MONTHS} Monate ab der letzten BESTANDENEN Prüfung, ${UVV_GRUNDLAGE} — Prüfungen mit Mängeln oder „nicht bestanden“ verlängern die Frist nicht. ` +
+  'War die letzte Prüfung nicht bestanden oder ergab sie Mängel, steht dieses Ergebnis als Status da und keine Frist, bis eine neuere Prüfung bestanden ist. ' +
   `Führerscheinkontrolle im Intervall je Fahrer. „bald fällig“ = in höchstens ${SOON_DAYS} Tagen; Monatsende gekappt (31.08. + 6 Monate = 28./29.02.). ` +
   'Tage bis fällig: negativ = überfällig, 0 = heute. Inaktive Fahrer ohne Status (wie im Dashboard) und nicht in den Summen.';
 
@@ -58,8 +59,8 @@ const newestFirst = <T extends { id: string; date: string; created_at: string }>
 const dueDay = (due: DueInfo): string | null => (due.dueDate ? toInputDate(due.dueDate) : null);
 /** Tage bis fällig — -0 (Math.ceil knapp unter null) als 0 schreiben. */
 const dueDays = (due: DueInfo): number | null => (due.days == null ? null : due.days || 0);
-/** Status-Wort wie die Ampel der Seiten; überfällig fett. */
-const statusCell = (s: DueStatus): XlsxCell => ({ v: DUE_STATUS_LABEL[s], bold: s === 'overdue' });
+/** Status-Wort wie die Ampel der Seiten; überfällig und durchgefallen fett. */
+const statusCell = (due: DueInfo): XlsxCell => ({ v: dueStatusText(due), bold: istRot(due) });
 
 function infoSheet(title: string, lines: [string, XlsxValue | XlsxCell][]): XlsxSheet {
   return {
@@ -103,10 +104,12 @@ export function fleetSheets(input: FleetExportInput): XlsxSheet[] {
   const checkCount = countBy(checks, (c) => c.driver_id);
   const lastCheck = firstBy(checks, (c) => c.driver_id);
 
-  const uvvCount: Record<DueStatus, number> = { ok: 0, soon: 0, overdue: 0, missing: 0 };
-  const vehicleRows = vehicles.map((v) => {
+  const uvvCount: Record<DueStatus, number> = { ok: 0, soon: 0, overdue: 0, missing: 0, befund: 0 };
+  const durchgefallen = { nicht_bestanden: 0, maengel: 0 };
+  const vehicleRows = mitLetzterUvv(vehicles, inspections).map((v) => {
     const due = uvvDue(v, now);
     uvvCount[due.status]++;
+    if (due.befund) durchgefallen[due.befund.result]++;
     const last = lastInsp.get(v.id);
     return [
       v.plate,
@@ -116,14 +119,14 @@ export function fleetSheets(input: FleetExportInput): XlsxSheet[] {
       v.last_uvv,
       dueDay(due),
       dueDays(due),
-      statusCell(due.status),
+      statusCell(due),
       inspCount.get(v.id) ?? 0,
       last?.date ?? null,
       last ? (UVV_RESULT_LABEL[last.result] ?? last.result) : null,
     ];
   });
 
-  const licCount: Record<DueStatus, number> = { ok: 0, soon: 0, overdue: 0, missing: 0 };
+  const licCount: Record<DueStatus, number> = { ok: 0, soon: 0, overdue: 0, missing: 0, befund: 0 };
   const driverRows = drivers.map((d) => {
     const due = licenseDue(d, now);
     // wie Fahrer-Seite und Übersicht: Frist-Status nur für aktive Fahrer
@@ -136,7 +139,7 @@ export function fleetSheets(input: FleetExportInput): XlsxSheet[] {
       d.last_check,
       dueDay(due),
       dueDays(due),
-      d.active ? statusCell(due.status) : null,
+      d.active ? statusCell(due) : null,
       checkCount.get(d.id) ?? 0,
       lastCheck.get(d.id)?.checked_by ?? null,
     ];
@@ -228,6 +231,7 @@ export function fleetSheets(input: FleetExportInput): XlsxSheet[] {
       ['Auswahl', 'Ganzer Fuhrpark: alle Fahrzeuge und Fahrer, UVV- und Kontroll-Historie komplett (Suche und Typ-Filter der Seite gelten nicht)'],
       ['Erstellt', fmtDateTime(now.toISOString())],
       ['Fahrzeuge', int(vehicles.length)],
+      ...(['nicht_bestanden', 'maengel'] as const).map((r): [string, XlsxCell] => [`UVV: ${UVV_RESULT_LABEL[r]}`, { v: durchgefallen[r], kind: 'int', bold: durchgefallen[r] > 0 }]),
       ['UVV überfällig', { v: uvvCount.overdue, kind: 'int', bold: uvvCount.overdue > 0 }],
       ['UVV bald fällig', int(uvvCount.soon)],
       ['UVV nie geprüft', int(uvvCount.missing)],

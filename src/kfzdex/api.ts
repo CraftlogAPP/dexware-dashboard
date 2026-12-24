@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail, type OrgContextData, VERWALTER_NICHT_BEREIT, verwalterNichtBereit } from '../lib/orgApi';
 import { fetchAllOf } from '../lib/completeQueries';
+import { mitLetzterUvv, UVV_STAND_COLS, type UvvStand } from './due';
 import type {
   Driver,
   LicenseCheck,
@@ -96,10 +97,15 @@ export async function fetchOrgMembers(sb: SupabaseClient): Promise<OrgMember[]> 
 }
 
 // Fahrzeuge/Fahrer vollständig (seitenweise): Übersicht und Fälligkeiten zählen sonst ab 1.000 still zu wenig.
+// Fahrzeuge immer mit ihrer jüngsten UVV-Prüfung: Ohne sie stünde ein durchgefallenes Fahrzeug grün da.
 export async function fetchVehicles(sb: SupabaseClient): Promise<Vehicle[]> {
-  const { data, error } = await fetchAllOf<Vehicle>(() => sb.from('vehicle').select('*'), [['plate']]);
-  if (error) fail('Fahrzeuge konnten nicht geladen werden', error);
-  return (data ?? []) as Vehicle[];
+  const [fahrzeuge, pruefungen] = await Promise.all([
+    fetchAllOf<Vehicle>(() => sb.from('vehicle').select('*'), [['plate']]),
+    fetchAllOf<UvvStand>(() => sb.from('uvv_inspection').select(UVV_STAND_COLS)),
+  ]);
+  if (fahrzeuge.error) fail('Fahrzeuge konnten nicht geladen werden', fahrzeuge.error);
+  if (pruefungen.error) fail('UVV-Prüfungen konnten nicht geladen werden', pruefungen.error);
+  return mitLetzterUvv(fahrzeuge.data ?? [], pruefungen.data ?? []);
 }
 
 export async function fetchDrivers(sb: SupabaseClient): Promise<Driver[]> {

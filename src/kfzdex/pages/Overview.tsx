@@ -15,7 +15,7 @@ import {
 } from '../api';
 import { DueBadge, dueLabel, ResultBadge } from '../badges';
 import { CheckCircle2 } from 'lucide-react';
-import { fleetHealth, licenseDue, SOON_DAYS, uvvDue } from '../due';
+import { fleetHealth, licenseDue, offeneTeile, SOON_DAYS, uvvDue } from '../due';
 import type { Driver, LicenseCheck, UvvInspection, Vehicle } from '../types';
 import { VEHICLE_TYPE_LABEL } from '../types';
 
@@ -66,12 +66,15 @@ export function Overview() {
         {({ vehicles, drivers, inspections, checks }) => {
           const activeDrivers = drivers.filter((d) => d.active);
           const health = fleetHealth(vehicles, activeDrivers);
+          const offen = offeneTeile(health);
 
           const dueVehicles = vehicles
             .map((v) => ({ v, due: uvvDue(v) }))
             .filter(({ due }) => due.status !== 'ok')
             .sort(
               (a, b) =>
+                // Durchgefallene ganz oben: Die Liste zeigt nur die ersten zehn
+                Number(b.due.status === 'befund') - Number(a.due.status === 'befund') ||
                 (a.due.dueDate?.getTime() ?? 0) - (b.due.dueDate?.getTime() ?? 0),
             );
           const dueDrivers = activeDrivers
@@ -118,10 +121,11 @@ export function Overview() {
                       {health.overdue}
                     </div>
                     <div className="kpi-sub">
+                      {offen.length > 0 && <div style={{ color: 'var(--red)' }}>{offen.join(' · ')}</div>}
                       {health.soon > 0 ? (
                         <span style={{ color: 'var(--amber)' }}>+ {health.soon} bald fällig</span>
                       ) : (
-                        'UVV + Kontrollen'
+                        offen.length === 0 && 'UVV + Kontrollen'
                       )}
                     </div>
                   </div>
@@ -177,7 +181,7 @@ export function Overview() {
                             <td className="muted">{fmtDate(v.last_uvv)}</td>
                             <td className="muted">{dueLabel(due)}</td>
                             <td>
-                              <DueBadge status={due.status} />
+                              <DueBadge due={due} />
                             </td>
                           </tr>
                         ))}
@@ -216,7 +220,7 @@ export function Overview() {
                             <td className="muted">{fmtDate(d.last_check)}</td>
                             <td className="muted">{dueLabel(due)}</td>
                             <td>
-                              <DueBadge status={due.status} />
+                              <DueBadge due={due} />
                             </td>
                           </tr>
                         ))}

@@ -61,6 +61,10 @@ function createBackend(netz: () => Netz, log: (line: string) => void): KfzBacken
       }
       if (ids.has(row.id)) return log(`Nachweis ${row.id} gibt es schon (Wiederholung) — nichts doppelt`);
       ids.add(row.id);
+      if ('vehicle_id' in row) {
+        const x = vehicles.find((y) => y.id === row.vehicle_id);
+        if (x) x.uvv_letzte = { date: row.date, result: row.result, created_at: new Date().toISOString() };
+      }
       log(`${kind === 'uvv' ? 'uvv_inspection' : 'license_check'} ${JSON.stringify(row)}`);
     },
     async bumpDue(b) {
