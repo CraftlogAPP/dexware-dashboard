@@ -4,6 +4,7 @@
 //   Aufruf:  node tests/gurtdex-formulare.test.mjs
 import { existsSync, readFileSync } from 'node:fs';
 import { check, ende, lade, quelle } from './q-helfer.mjs';
+import { appOrdner } from './app-stand.mjs';
 
 const R = await lade('src/gurtdex/formRegeln.ts');
 const wirft = (fn, re) => { try { fn(); return false; } catch (e) { return re.test(e.message); } };
@@ -24,10 +25,10 @@ check('Wechsel auf gültigen Artikel → eigene Vorbelegung zurück auf „ok“
 p = R.ablegereifVorbelegung(null, 'a2', false, 'defect');
 check('ohne eigene Vorbelegung: Mangel des Prüfers bleibt', p.lifetime === undefined);
 
-const APP = 'C:/Users/2easy/Desktop/GurtDex/mobile/src/screens';
+const APP = `${appOrdner('GurtDex')}/mobile/src/screens`;
 if (existsSync(APP)) {
   const form = readFileSync(`${APP}/ItemFormScreen.tsx`, 'utf8');
-  check('App-Formular prüft genauso (1–2-stellige Jahre, normalizeIsoMonth)', form.includes(String.raw`if (years && !/^\d{1,2}$/.test(years))`) && form.includes('normalizeIsoMonth(l.manufactureDate)'));
+  check('App-Formular prüft genauso (1–2-stellige Jahre, normalizeIsoMonth)', form.includes(String.raw`if (years && !/^\d{1,2}$/.test(years))`) && /normalizeIsoMonth\((?:jahrZuMonat\()?l\.manufactureDate\)/.test(form));
   const insp = readFileSync(`${APP}/InspectionScreen.tsx`, 'utf8');
   check('App belegt genauso vor', insp.includes("if (expired) return { ...prev, lifetime: 'defect' };") && insp.includes("if (hadPrefill && prev.lifetime === 'defect') return { ...prev, lifetime: 'ok' };"));
 }

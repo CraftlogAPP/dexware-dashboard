@@ -4,6 +4,7 @@
 //   Aufruf:  node tests/pruefdex-dialoge.test.mjs
 import { existsSync, readFileSync } from 'node:fs';
 import { check, ende, fakeClient, lade, quelle } from './q-helfer.mjs';
+import { appOrdner, deTexte } from './app-stand.mjs';
 
 const P = await lade('src/pruefdex/pruefer.ts');
 const API = await lade('src/pruefdex/api.ts');
@@ -28,11 +29,11 @@ check('Meldung wie die App', /Geräte-ID schon vergeben: „E-0815“ gehört be
 await API.saveDevice(sb, 'org1', { customer_id: null, qr_code: 'PD-AAAAA', name: 'Neu', device_type: null, manufacturer: null, serial_number: null, protection_class: null, location_note: null, interval_months: 6, next_due_date: null }, undefined, 'fest-id-aaaaa');
 check('neues Gerät bekommt die feste id des Dialogs', tab.device.some((d) => d.id === 'fest-id-aaaaa' && d.qr_code === 'PD-AAAAA'));
 
-const APP = 'C:/Users/2easy/Desktop/PruefDex/mobile/src';
+const APP = `${appOrdner('PruefDex')}/mobile/src`;
 if (existsSync(APP)) {
   const form = readFileSync(`${APP}/screens/DeviceFormScreen.tsx`, 'utf8');
   check('App: leere ID → PD- + letzte 5', form.includes('d.qrCode.trim() || `PD-${d.id.slice(-5).toUpperCase()}`'));
-  check('App: Meldung „schon vergeben“', form.includes('Bitte eine andere ID wählen oder das Feld leer lassen.'));
+  check('App: Meldung „schon vergeben“', form.includes("t('geraete.gehoertBereitsBitteAndere'") && /Bitte eine andere ID wählen oder das Feld leer lassen\.$/.test(deTexte(APP)['geraete.gehoertBereitsBitteAndere'] ?? ''));
   const q = readFileSync(`${APP}/lib/qualification.ts`, 'utf8');
   check('App: splitInspector wortgleich', q.includes(String.raw`const m = /^(.*\S)\s*\(([^()]+)\)$/.exec(s);`));
 }

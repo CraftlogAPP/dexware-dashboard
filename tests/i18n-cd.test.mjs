@@ -10,6 +10,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { deutschLaden } from '../tools/i18n/lib.mjs';
 import { check, ende, lade, WURZEL } from './q-helfer.mjs';
+import { appOrdner } from './app-stand.mjs';
 
 const K = await lade('src/i18n/index.ts');
 await lade('src/i18n/de/cd.ts');
@@ -33,7 +34,7 @@ const fehlt = SPRACHEN.flatMap((s) => Object.keys(DE).filter((k) => !String(WB[s
 check(`${SPRACHEN.length} Sprachen vollständig`, SPRACHEN.length >= 13 && fehlt.length === 0, fehlt.slice(0, 5));
 const kauf = SPRACHEN.filter((s) => /browser|navigateur|przeglądar|prohlíže|böngész|браузър|nettleser|webbläsar|selaim/i.test(WB[s]['cd.pro.imGratisPaketSind']));
 check('andere Sprachen: Hinweis zum Gratis-Paket verspricht keinen Kauf im Browser', kauf.length === 0, kauf);
-const APP = `${process.env.CRAFTDEX_APP ?? 'C:/Users/2easy/Desktop/CraftDex'}/src/i18n/locales`;
+const APP = `${appOrdner('CraftDex', 'CRAFTDEX_APP')}/src/i18n/locales`;
 if (existsSync(`${APP}/fr.ts`)) {
   const anders = [];
   // Wort, das die App erst mit der nächsten Fassung zeigt (vorher „Matériel“ = Werkzeug und Gerät)

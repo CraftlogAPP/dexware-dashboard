@@ -20,6 +20,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { appOrdner } from './app-stand.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 registerHooks({
@@ -325,7 +326,7 @@ check('webOffers: kein Suite-Angebot vorbereitet', !/suite\s*:/.test(webOffers.r
 
 // ============================================================================ [8] Suite-Server (optional)
 teil('8 Abgleich mit dem Suite-Server (optional)');
-const SUITE = process.env.SUITE_REPO ?? 'C:/Users/2easy/Desktop/dexware-suite';
+const SUITE = appOrdner('dexware-suite', 'SUITE_REPO');
 const fn = path.join(SUITE, 'supabase/functions/suite-status/index.ts');
 const server_ = existsSync(fn) ? readFileSync(fn, 'utf8') : '';
 const m = /NUR_BESTAND\s*=\s*new Set\(\[([^\]]*)\]/.exec(server_);

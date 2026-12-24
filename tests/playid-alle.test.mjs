@@ -7,6 +7,7 @@ import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { appOrdner } from './app-stand.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..');
@@ -61,7 +62,7 @@ const ohne = R.APPS.filter((a) => a.status !== 'external' && a.unlisted !== true
 check('keine sichtbare App ohne playId (außer noch nicht bei Play)', ohne.length === 0, ohne);
 
 // Gleich wie die Landing (landing-system/apps/<datei>.js), wenn der Baukasten auf diesem Rechner liegt
-const landing = 'C:/Users/2easy/Desktop/dexware-suite/landing-system/apps';
+const landing = `${appOrdner('dexware-suite')}/landing-system/apps`;
 const DATEI = { pinndex: 'laufzettel' };
 if (existsSync(landing)) {
   const abweichend = [];

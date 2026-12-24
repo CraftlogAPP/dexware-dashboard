@@ -4,6 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { check, ende, lade, quelle, WURZEL } from './q-helfer.mjs';
+import { appOrdner } from './app-stand.mjs';
 
 const R = await lade('src/kfzdex/recht.ts');
 const EX = await lade('src/kfzdex/exportLists.ts');
@@ -26,7 +27,7 @@ const blaetter = EX.fleetSheets({ org: { id: 'o1', name: 'Huber GmbH' }, vehicle
 const text = JSON.stringify(blaetter);
 check('Excel-Liste: „(Deutschland)“ bei der Frist und der Geltungsbereich als eigene Zeile', text.includes('BESTANDENEN Prüfung, DGUV Vorschrift 70 (Deutschland) —') && text.includes('Geltungsbereich') && text.includes(R.LAENDER_HINWEIS));
 
-const APP = process.env.KFZDEX_APP ?? 'C:/Users/2easy/Desktop/KfzDex';
+const APP = appOrdner('KfzDex', 'KFZDEX_APP');
 if (existsSync(`${APP}/src/lib/quellen.ts`)) {
   const alles = dateien(path.join(APP, 'src')).map((f) => readFileSync(f, 'utf8')).join('\n');
   check('Wortlaut wie in der App', alles.includes(R.LAENDER_HINWEIS) && alles.includes('Checkliste angelehnt an DGUV Vorschrift 70 – den Prüfumfang legt der Sachkundige fest (DGUV Grundsatz 314-003).') && alles.includes(R.UVV_GRUNDLAGE));

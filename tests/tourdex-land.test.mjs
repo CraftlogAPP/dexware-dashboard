@@ -8,6 +8,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { check, ende, lade, quelle, WURZEL } from './q-helfer.mjs';
+import { appOrdner } from './app-stand.mjs';
 
 const K = await lade('src/i18n/index.ts');
 const L = await lade('src/tourdex/land.ts');
@@ -30,7 +31,7 @@ check('deutsche Oberfläche, Browser nennt zuerst ein anderes Land oder keines: 
 check('Feld auf Deutsch: Bozen und London mit de-DE ja; Berlin, Wien, Vaduz, Zürich und unbekannte Zeitzone nein', L.feldNoetig('Europe/Rome', 'DE') && L.feldNoetig('Europe/London', 'DE') && L.feldNoetig('', 'FR') && !L.feldNoetig('Europe/Berlin', 'DE') && !L.feldNoetig('Europe/Vienna', 'AT') && !L.feldNoetig('Europe/Vaduz', 'LI') && !L.feldNoetig('Europe/Zurich', 'CH') && !L.feldNoetig('', 'DE') && !L.feldNoetig('America/New_York', 'DE'));
 check('ohne bekannte Zeitzone die Region der Browsersprache', v('America/New_York', ['en-US', 'fr-FR'], 'fr') === 'FR' && v('UTC', ['en-GB'], 'en') === 'GB' && v('Asia/Tokyo', ['de-AT'], 'de') === 'AT');
 check('dann Land zur Sprache, sonst Deutschland', v('America/New_York', ['en-US', 'fr-FR'], 'fr') === 'FR' && v('UTC', ['pl'], 'pl') === 'PL' && v('', ['en-US'], 'en') === 'DE' && v('Asia/Tokyo', [''], 'de') === 'DE');
-const APP = `${process.env.TOURDEX_APP ?? 'C:/Users/2easy/Desktop/TourDex'}/src/constants/countries.ts`;
+const APP = `${appOrdner('TourDex', 'TOURDEX_APP')}/src/constants/countries.ts`;
 if (existsSync(APP) && /neutral\?: boolean/.test(readFileSync(APP, 'utf8'))) {
   const a = readFileSync(APP, 'utf8');
   const neutral = [...a.matchAll(/^\s+([A-Z]{2}): neutral\(/gm)].map((m) => m[1]);

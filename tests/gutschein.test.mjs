@@ -21,6 +21,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { createServer } from 'vite';
+import { appOrdner } from './app-stand.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 registerHooks({
@@ -148,7 +149,7 @@ console.log('\n[3] Code-Eingabe');
   check('Rücktaste kommt durch „WD-“ hindurch', G.formatiereEingabe('WD-') === 'WD' && G.formatiereEingabe('WD-ABCD-') === 'WD-ABCD');
   check('Einfügen mit Bindestrichen/Leerzeichen, höchstens 8 Zeichen', G.formatiereEingabe('wd-7k3m-9p2x-zzz') === 'WD-7K3M-9P2X' && G.formatiereEingabe('WD 7K3M 9P2X') === 'WD-7K3M-9P2X');
 
-  const SUITE = process.env.SUITE_REPO ?? 'C:/Users/2easy/Desktop/dexware-suite';
+  const SUITE = appOrdner('dexware-suite', 'SUITE_REPO');
   const fn = path.join(SUITE, 'supabase/functions/gutschein/index.ts');
   if (existsSync(fn)) {
     globalThis.Deno = { env: { get: () => undefined }, serve: () => {} };
@@ -178,7 +179,7 @@ console.log('\n[4] Einbau');
   check('Erfolg ohne Dauer-Animation (Ring nur einmal)', /animation: gs-ring [^;]* 1 both/.test(css) && !/infinite/.test(css));
   const weg = G.einloeseWeg('baumdex');
   check('BaumDex: Einlösen im Portal (Abo-Seite, Abschnitt #gutschein)', weg.web === 'https://baumdex.dexware.app/subscribe#gutschein');
-  const BD = process.env.BAUMDEX_REPO ?? 'C:/Users/2easy/Desktop/BaumDex';
+  const BD = appOrdner('BaumDex', 'BAUMDEX_REPO');
   const seite = path.join(BD, 'apps/portal/src/app/(dashboard)/subscribe/page.tsx');
   if (existsSync(seite)) check('… den Abschnitt id="gutschein" gibt es im BaumDex-Portal', /id="gutschein"/.test(readFileSync(seite, 'utf8')));
   else console.log('  (übersprungen: BaumDex nicht gefunden)');

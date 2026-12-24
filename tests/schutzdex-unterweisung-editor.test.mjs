@@ -3,12 +3,13 @@
 //   Aufruf:  node tests/schutzdex-unterweisung-editor.test.mjs
 import { existsSync, readFileSync } from 'node:fs';
 import { check, ende, fakeClient, lade, quelle } from './q-helfer.mjs';
+import { appOrdner } from './app-stand.mjs';
 
 const E = await lade('src/schutzdex/unterweisungEditor.ts');
 const U = await lade('src/schutzdex/unterweisungNeu.ts');
 
 // ── gleich wie die App (wenn das App-Projekt auf diesem Rechner liegt)
-const APP = 'C:/Users/2easy/Desktop/SchutzDex/src/lib/briefingEditor.ts';
+const APP = `${appOrdner('SchutzDex')}/src/lib/briefingEditor.ts`;
 if (existsSync(APP)) {
   const app = readFileSync(APP, 'utf8');
   const grenzen = (q) => q.match(/export const GRENZEN = \{[\s\S]*?\} as const;/)?.[0].replace(/\s+/g, ' ');

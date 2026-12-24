@@ -9,9 +9,10 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { appOrdner } from './app-stand.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const REPO = process.env.HEBEDEX_REPO ?? 'C:/Users/2easy/Desktop/HebeDex';
+const REPO = appOrdner('HebeDex', 'HEBEDEX_REPO');
 const APP = await import(pathToFileURL(path.join(REPO, 'mobile/src/types.ts')).href);
 const WEB = await import(pathToFileURL(path.join(here, '../src/hebedex/rechner.ts')).href);
 const TYPES = await import(pathToFileURL(path.join(here, '../src/hebedex/types.ts')).href);

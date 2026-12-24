@@ -14,6 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { appOrdner, deTexte } from './app-stand.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 registerHooks({
@@ -28,8 +29,8 @@ registerHooks({
 });
 const web = (f) => import(pathToFileURL(path.join(here, '..', f)).href);
 const liesWeb = (f) => readFileSync(path.join(here, '..', f), 'utf8').replace(/\r\n/g, '\n');
-const OD = process.env.OBJEKTDEX_REPO ?? 'C:/Users/2easy/Desktop/ObjektDex';
-const WD = process.env.WINTERDEX_REPO ?? 'C:/Users/2easy/Desktop/WinterDex';
+const OD = appOrdner('ObjektDex', 'OBJEKTDEX_REPO');
+const WD = appOrdner('WinterDex', 'WINTERDEX_REPO');
 const liesRepo = (repo, f) => readFileSync(path.join(repo, f), 'utf8').replace(/\r\n/g, '\n');
 
 const U = await web('src/objektdex/uebernahme.ts');
@@ -318,8 +319,10 @@ check('monatlich: month_day gesetzt, keine Wochentage; nach Bedarf: keine Tage',
 check('Zeile hat genau die Spalten für ObjektDex.service (ohne org_id)', gleich(Object.keys(st).sort(), ['cadence', 'id', 'month_day', 'name', 'notes', 'property_id', 'sort', 'start_on', 'template_key', 'weekdays']));
 if (existsSync(path.join(OD, 'mobile/src/types.ts'))) {
   const appTypes = liesRepo(OD, 'mobile/src/types.ts');
-  const keys = [...appTypes.matchAll(/\{ key: '([a-z]+)', name: '([^']+)',[^}]*?cadence: '([a-z_]+)', weekdays: \[([\d, ]*)\](?:, monthDay: (\d+))? \}/g)].map(
-    (m) => `${m[1]}|${m[2]}|${m[3]}|${m[4].replace(/ /g, '')}|${m[5] ?? ''}`,
+  // Seit der Fassung in 14 Sprachen steht der Name im Wörterbuch: get name() { return t('…'); }
+  const deutsch = deTexte(path.join(OD, 'mobile/src'));
+  const keys = [...appTypes.matchAll(/\{ key: '([a-z]+)', (?:name: '([^']+)'|get name\(\) \{ return t\('([\w.]+)'\); \}),[^}]*?cadence: '([a-z_]+)', weekdays: \[([\d, ]*)\](?:, monthDay: (\d+))? \}/g)].map(
+    (m) => `${m[1]}|${m[2] ?? deutsch[m[3]]}|${m[4]}|${m[5].replace(/ /g, '')}|${m[6] ?? ''}`,
   );
   const unsere = SERVICE_TEMPLATES.map((t) => `${t.key}|${t.name}|${t.cadence}|${t.weekdays.join(',')}|${t.monthDay ?? ''}`);
   check('Vorlagen = SERVICE_TEMPLATES der App (Schlüssel, Name, Turnus, Tage)', keys.length === 12 && gleich(keys, unsere), { app: keys, dashboard: unsere });

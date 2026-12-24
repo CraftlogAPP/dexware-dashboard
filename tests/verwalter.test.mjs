@@ -5,6 +5,7 @@
 import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { existsSync, readFileSync } from 'node:fs';
 import { check, ende, fakeClient, lade, quelle } from './q-helfer.mjs';
+import { appOrdner } from './app-stand.mjs';
 
 const O = await lade('src/lib/orgApi.ts');
 const K = await lade('src/kfzdex/api.ts');
@@ -48,10 +49,10 @@ check('Team-Seite: Beschriftung wie die App', tp.includes("m.role === 'admin' ? 
 const kt = quelle('src/kfzdex/pages/Team.tsx');
 check('KfzDex-Team: Knopf nur für Inhaber, nie man selbst/Inhaber', kt.includes("{!me && m.role !== 'owner' && (") && kt.includes('{isOwner && ('));
 
-const APP = 'C:/Users/2easy/Desktop/LeiterDex/mobile/src';
+const APP = `${appOrdner('LeiterDex')}/mobile/src`;
 if (existsSync(APP)) {
   check('LeiterDex-App ruft set_member_role(p_user, p_role)', readFileSync(`${APP}/data/supabaseRepository.ts`, 'utf8').includes("supabase.rpc('set_member_role', { p_user: userId, p_role: role })"));
 }
-const KFZ = 'C:/Users/2easy/Desktop/KfzDex/src/lib/queries.ts';
+const KFZ = `${appOrdner('KfzDex')}/src/lib/queries.ts`;
 if (existsSync(KFZ)) check('KfzDex-App ruft set_member_admin(p_member, p_admin)', readFileSync(KFZ, 'utf8').includes("supabase.rpc('set_member_admin', { p_member: memberId, p_admin: admin })"));
 ende();

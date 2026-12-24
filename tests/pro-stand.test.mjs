@@ -16,6 +16,7 @@ import { registerHooks } from 'node:module';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { appOrdner } from './app-stand.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 registerHooks({
@@ -340,9 +341,9 @@ teil('6 Apps ohne org_pro_active: Abo-Quelle (RevenueCat/Suite) und ihre Grenzen
   check('TourDex: Pro unklar → ProUnklarError', (await wirft(() => TD.tripGate(sb({ tabellen: { sync_items: fahrten(10) } }), async () => null, '2026-11-15T10:00:00.000Z'))) instanceof P.ProUnklarError);
   check('TourDex: Zählung kaputt → ProUnklarError', (await wirft(() => TD.tripGate(sb({ tabellen: { sync_items: () => ({ data: null, error: { message: 'x' } }) } }), async () => true, '2026-11-15T10:00:00.000Z'))) instanceof P.ProUnklarError);
   check('TourDex: mit Pro unbegrenzt', (await TD.tripGate(sb({ tabellen: { sync_items: fahrten(50) } }), async () => true, '2026-11-15T10:00:00.000Z')).allowed === true);
-  const tdApp = readFileSync('C:/Users/2easy/Desktop/TourDex/src/types/index.ts', 'utf8');
+  const tdApp = readFileSync(`${appOrdner('TourDex')}/src/types/index.ts`, 'utf8');
   check('TourDex: Grenze wie FREE_TRIP_LIMIT der App', new RegExp(`FREE_TRIP_LIMIT = ${TD.FREE_TRIP_LIMIT};`).test(tdApp));
-  const cdApp = readFileSync('C:/Users/2easy/Desktop/CraftDex/src/context/SubscriptionContext.tsx', 'utf8');
+  const cdApp = readFileSync(`${appOrdner('CraftDex')}/src/context/SubscriptionContext.tsx`, 'utf8');
   check('CraftDex: Grenze wie FREE_PROJECT_LIMIT der App', new RegExp(`FREE_PROJECT_LIMIT = ${CD.FREE_PROJECT_LIMIT};`).test(cdApp));
 }
 

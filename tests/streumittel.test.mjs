@@ -15,6 +15,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { appOrdner } from './app-stand.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 registerHooks({
@@ -47,13 +48,13 @@ console.log('\n[1] Schlüssel = gespeicherte Werte von grit_material (App und Da
   check('Streumittel-Schlüssel: Splitt, Salz, Sole, Granulat, Sonstiges', gleich([...S.STREUMITTEL], SCHLUESSEL), S.STREUMITTEL);
   check('Dashboard-Auswahl (amount.ts GRIT_MATERIALS) ist dieselbe Liste', A.GRIT_MATERIALS === S.STREUMITTEL);
   check('ausblendbar: die vier echten, „Sonstiges“ bleibt immer', gleich([...S.AUSBLENDBAR], ['Splitt', 'Salz', 'Sole', 'Granulat']) && S.IMMER_DA === 'Sonstiges');
-  // App (nur lesen): Arbeitskopie der App-Runde, sonst das Haupt-Checkout
-  const appDateien = ['C:/Users/2easy/Desktop/WinterDex-wt-app/mobile/src/types.ts', 'C:/Users/2easy/Desktop/WinterDex/mobile/src/types.ts'].filter((f) => existsSync(f));
+  // App (nur lesen): veröffentlichter Stand
+  const appDateien = [`${appOrdner('WinterDex')}/mobile/src/types.ts`].filter((f) => existsSync(f));
   if (!appDateien.length) console.log('  –     App-Quelltext nicht gefunden — Abgleich übersprungen');
   for (const f of appDateien) {
     const m = readFileSync(f, 'utf8').match(/export const GRIT_MATERIALS = \[([^\]]*)\] as const;/);
     const app = m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : null;
-    check(`App ${f.includes('wt-app') ? '(feat/wetter-app)' : '(Haupt-Checkout)'}: GRIT_MATERIALS gleich`, gleich(app, SCHLUESSEL), app);
+    check('App: GRIT_MATERIALS gleich', gleich(app, SCHLUESSEL), app);
   }
 }
 
@@ -170,7 +171,7 @@ console.log('\n[8] Quelltext-Wächter');
 
 console.log('\n[9] Gegenprobe mit dem SQL-Nachtrag der Server-Runde');
 {
-  const ordner = ['C:/Users/2easy/Desktop/WinterDex-wt-mitteilungen/supabase', 'C:/Users/2easy/Desktop/WinterDex/supabase'].filter((d) => existsSync(d));
+  const ordner = [`${appOrdner('WinterDex')}/supabase`].filter((d) => existsSync(d));
   const sql = ordner.flatMap((d) => readdirSync(d).filter((f) => f.endsWith('.sql')).map((f) => path.join(d, f))).map((f) => [f, readFileSync(f, 'utf8')]).filter(([, t]) => /set_streumittel_aus/.test(t));
   if (!sql.length) console.log('  –     noch kein Nachtrag mit set_streumittel_aus gefunden — Gegenprobe übersprungen (Rückfall im Dashboard getestet)');
   for (const [f, t] of sql) {

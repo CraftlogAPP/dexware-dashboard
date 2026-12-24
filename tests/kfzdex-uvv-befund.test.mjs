@@ -5,6 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { check, ende, lade, quelle, WURZEL } from './q-helfer.mjs';
+import { appOrdner } from './app-stand.mjs';
 
 const D = await lade('src/kfzdex/due.ts');
 const EX = await lade('src/kfzdex/exportLists.ts');
@@ -43,7 +44,7 @@ for (const [name, last, p, soll] of FAELLE) {
 
 // Dieselben Fälle durch den Code der App (ab der Fassung mit dieser Regel)
 {
-  const app = path.join(process.env.KFZDEX_APP ?? 'C:/Users/2easy/Desktop/KfzDex', 'src/lib/due.ts');
+  const app = path.join(appOrdner('KfzDex', 'KFZDEX_APP'), 'src/lib/due.ts');
   const text = existsSync(app) ? readFileSync(app, 'utf8').replace(/\r\n/g, '\n') : '';
   if (!text.includes('export function mitUvvBefund')) console.log('  —     App nicht da oder noch ohne diese Regel: Vergleich übersprungen (KFZDEX_APP setzen)');
   else {

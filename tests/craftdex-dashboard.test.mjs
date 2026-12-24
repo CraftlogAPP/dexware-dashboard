@@ -5,6 +5,7 @@
 //   Aufruf:  node tests/craftdex-dashboard.test.mjs
 import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { check, ende, fakeClient, lade, quelle } from './q-helfer.mjs';
+import { appOrdner } from './app-stand.mjs';
 
 const K = await lade('src/craftdex/kopfRegeln.ts');
 const API = await lade('src/craftdex/api.ts');
@@ -68,7 +69,7 @@ check('gültiges leeres Projekt wie die App', z.data.title === '' && Array.isArr
 // Gleich wie die App-Funktion (falls das App-Repo daliegt)
 try {
   const { readFileSync } = await import('node:fs');
-  const app = readFileSync('C:/Users/2easy/Desktop/CraftDex/src/storage/merge.ts', 'utf8').replace(/\r\n/g, '\n');
+  const app = readFileSync(`${appOrdner('CraftDex')}/src/storage/merge.ts`, 'utf8').replace(/\r\n/g, '\n');
   const koerper = (t) => /export function deletedRowData\(\): Record<string, unknown> \{([\s\S]*?)\n\}/.exec(t)?.[1].replace(/\s+/g, ' ').trim();
   check('deletedRowData wortgleich mit CraftDex/src/storage/merge.ts', koerper(app) && koerper(app) === koerper(quelle('src/craftdex/kopfRegeln.ts')));
 } catch {

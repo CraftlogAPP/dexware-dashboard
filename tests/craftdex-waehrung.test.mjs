@@ -1,6 +1,8 @@
 // CraftDex im Dashboard: Beträge in der Währung des Projekts (wie App src/lib/waehrung.ts, International 24.12.2026) —
 // Speicher-Nachbau, kein Server.   Aufruf:  node tests/craftdex-waehrung.test.mjs
 import { check, ende, fakeClient, lade, quelle } from './q-helfer.mjs';
+import { pathToFileURL } from 'node:url';
+import { appOrdner } from './app-stand.mjs';
 
 const W = await lade('src/craftdex/waehrung.ts');
 const API = await lade('src/craftdex/api.ts');
@@ -48,9 +50,10 @@ console.log('Teil 3 — kein festes „€“ mehr');
 for (const f of ['src/craftdex/dialogs.tsx', 'src/craftdex/pages/Projects.tsx', 'src/craftdex/pages/ProjectDetail.tsx']) check(f, !/€|'EUR' \}/.test(quelle(f)));
 try {
   const { readFileSync } = await import('node:fs');
-  const app = readFileSync('C:/Users/2easy/Desktop/CraftDex-wt-intl/src/lib/waehrung.ts', 'utf8');
+  const APP = `${appOrdner('CraftDex')}/src/lib/waehrung.ts`;
+  const app = readFileSync(APP, 'utf8');
   const land = (t) => /JE_LAND[^=]*= \{([\s\S]*?)\};/.exec(t)?.[1].replace(/\s+/g, ' ').trim();
-  const A = await import('file:///C:/Users/2easy/Desktop/CraftDex-wt-intl/src/lib/waehrung.ts');
+  const A = await import(pathToFileURL(APP).href);
   const anders = [];
   for (const s of ['de', 'en', 'fr', 'it', 'nl', 'pl', 'cs', 'hu', 'ro', 'bg', 'fi', 'sv', 'nb', 'da'])
     for (const w of A.WAEHRUNGEN) for (const n of [0, 5, 12.5, 1500, 1234567.89, -40]) if (A.formatBetrag(n, w, s) !== W.formatBetrag(n, w, s)) anders.push([s, w, n]);

@@ -4,6 +4,7 @@
 import './i18n-quelle.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { check, ende, lade, quelle } from './q-helfer.mjs';
+import { appOrdner } from './app-stand.mjs';
 
 const K = await lade('src/tourdex/kennzahlen.ts');
 const jetzt = new Date(2026, 11, 15, 12, 0); // 15.12.2026 lokal
@@ -25,7 +26,7 @@ check('diesen Monat gesamt 82, geschäftlich 40', k.monatTotalKm === 82 && k.mon
 check('unbestätigt ohne stornierte Fahrt (2 statt 3)', k.unbestaetigt.length === 2);
 check('Monatswechsel in lokaler Zeit: 1.12. 00:30 zählt zum Dezember', K.monatVon(new Date(2026, 11, 1, 0, 30).toISOString()) === '2026-12');
 
-const ORDNER = process.env.TOURDEX_APP ?? 'C:/Users/2easy/Desktop/TourDex';
+const ORDNER = appOrdner('TourDex', 'TOURDEX_APP');
 const APP = `${ORDNER}/src/context/AppContext.tsx`;
 if (existsSync(APP)) {
   const a = readFileSync(APP, 'utf8');
