@@ -487,6 +487,9 @@ export function legalNotes(d: InvoiceDraft, p: InvoiceProfile): string[] {
   return out;
 }
 
+/** Position mit Preis, aber leerer oder unlesbarer Menge (wie App): Sie stünde still mit 0 € auf dem Beleg. Reine Textzeilen zählen nicht. */
+export const mengeFehlt = (l: InvoiceLine) => !l.qty && (l.kind !== 'other' || l.unitPriceCents !== 0);
+
 /** Fehlende Pflichtangaben / Plausibilität. Leere Liste = vollständig (keine Rechtsberatung). */
 export function validate(d: InvoiceDraft, p: InvoiceProfile): string[] {
   const issues: string[] = [];
@@ -501,6 +504,7 @@ export function validate(d: InvoiceDraft, p: InvoiceProfile): string[] {
   d.lines.forEach((l, i) => {
     if (!l.text.trim()) issues.push(`Position ${i + 1}: Bezeichnung fehlt.`);
     if (l.unitPriceCents <= 0 && l.kind !== 'other') issues.push(`Position ${i + 1} („${l.text.slice(0, 30)}“): Preis fehlt.`);
+    if (mengeFehlt(l)) issues.push(`Position ${i + 1} („${l.text.slice(0, 30)}“): Menge fehlt.`);
     if (d.vatMode === 'normal' && !satzGueltig(l.vatRate)) issues.push(`Position ${i + 1} („${l.text.slice(0, 30)}“): USt-Satz fehlt.`);
   });
   if (d.kind === 'quote') return issues;

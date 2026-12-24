@@ -88,6 +88,14 @@ const fest = await oeffnen(beleg({ status: 'issued', number: 'RE-1', profile: al
 check('ausgestellter Beleg behält sein gespeichertes Profil', J(fest.inv.profile) === J(alt), fest.inv.profile);
 check('Firmendaten bieten nur Sätze des Landes an', J(I.steuersaetze('DE')) === '[19,7]' && J(I.steuersaetze('AT')) === '[20,13,10]' && quelle('src/installateurdex/geld/Firmendaten.tsx').includes('{steuersaetze(p.land).map('));
 
+// Menge leer oder unlesbar: melden und nicht ausstellen, statt die Position still mit 0 € zu drucken (wie App mengeFehlt)
+const { toQty } = await lade('src/installateurdex/geld/util.ts');
+const mitMenge = (menge, x = {}) => I.validate({ ...de.draft, lines: [pos({ vatRate: 19, qty: toQty(menge), ...x })] }, de.p).filter((t) => /Menge/.test(t));
+check('leere, unlesbare und 0 als Menge werden gemeldet', ['', 'x', '0', '0,0'].every((m) => J(mitMenge(m)) === J(['Position 1 („Rohr“): Menge fehlt.'])), mitMenge(''));
+check('lesbare Mengen nicht: 1, 2,5, 0,25, 1.500', ['1', '2,5', '0,25', '1.500'].every((m) => !mitMenge(m).length) && toQty('1.500') === 1500);
+check('reine Textzeile ohne Preis und Menge bleibt erlaubt, mit Preis nicht', !mitMenge('', { kind: 'other', unitPriceCents: 0 }).length && mitMenge('', { kind: 'other', unitPriceCents: 500 }).length === 1);
+check('gilt auch für Angebote', I.validate({ ...de.draft, kind: 'quote', lines: [pos({ vatRate: 19, qty: 0 })] }, de.p).some((t) => /Menge fehlt/.test(t)));
+
 const an = await oeffnen(beleg({ kind: 'quote', status: 'issued', number: 'AN-1' }, { kind: 'quote' }), 'DE');
 check('ausgestelltes Angebot bleibt, wie es ist', saetze(an.draft) === '0 0 10 0', saetze(an.draft));
 

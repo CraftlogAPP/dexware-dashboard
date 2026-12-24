@@ -27,6 +27,7 @@ import {
   euro,
   lineNet,
   linesFromInspection,
+  mengeFehlt,
   REMINDER_LABELS,
   reminderText,
   totals,
@@ -1060,7 +1061,7 @@ function LineRow({ index, line, onChange, onRemove }: { index: number; line: Inv
   const missing = line.unitPriceCents <= 0 && line.kind !== 'other';
   const icon = line.kind === 'labor' ? '🕐' : line.kind === 'travel' ? '🚐' : line.kind === 'material' ? '🔩' : '📌';
   return (
-    <div className={`idx-geld-line ${missing ? 'missing' : ''}`}>
+    <div className={`idx-geld-line ${missing ? 'missing' : ''} ${mengeFehlt(line) ? 'ohne-menge' : ''}`}>
       <span className="pos" title={`Position ${index + 1}`}>
         {icon}
       </span>
@@ -1078,6 +1079,7 @@ function LineRow({ index, line, onChange, onRemove }: { index: number; line: Inv
         <input
           value={qty}
           inputMode="decimal"
+          placeholder="0"
           onChange={(e) => {
             setQty(e.target.value);
             onChange({ qty: toQty(e.target.value) });

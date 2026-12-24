@@ -185,7 +185,8 @@
 .idx-scope .idx-geld-line .price input {
   text-align: right;
 }
-.idx-scope .idx-geld-line.missing .price input {
+.idx-scope .idx-geld-line.missing .price input,
+.idx-scope .idx-geld-line.ohne-menge .qty input {
   border-color: rgba(245, 158, 11, 0.7);
 }
 .idx-scope .idx-geld-line .l {
