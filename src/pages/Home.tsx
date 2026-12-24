@@ -243,14 +243,14 @@ function AppTile({
 
   const body = (
     <>
-      {dueCount > 0 && (
-        <span className="tile-due" title="Fällige Prüfungen">
-          {dueCount} fällig
-        </span>
-      )}
       <div className="tile-head">
         <img className="tile-icon" src={appIcon(app.id)} alt="" loading="lazy" />
         <h3>{app.name}</h3>
+        {dueCount > 0 && (
+          <span className="tile-due" title="Fällige Prüfungen">
+            {dueCount} fällig
+          </span>
+        )}
         {app.status !== 'soon' && (
           <span className="tile-arrow" aria-hidden>
             {app.status === 'external' ? (

@@ -501,6 +501,9 @@ a.tile:hover {
   color: var(--muted);
   transition: color 0.15s, transform 0.15s;
 }
+.tile .tile-due + .tile-arrow {
+  margin-left: 0;
+}
 a.tile:hover .tile-arrow {
   color: var(--tile-text);
   transform: translateX(2px);
@@ -1501,10 +1504,9 @@ select option {
 
 /* ---------- Fälligkeiten (Glocke + Kachel-Badge) ---------- */
 .tile-due {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 2;
+  /* in der Kopfzeile vor dem Pfeil; bis 24.12.2026 lag das Schild darüber */
+  margin-left: auto;
+  flex: none;
   display: inline-flex;
   align-items: center;
   padding: 3px 9px;
