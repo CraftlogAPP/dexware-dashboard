@@ -102,7 +102,7 @@ export const VEHICLE_TYPE_DEFAULT: VehicleType = 'pkw';
 /** Andere Schreibweisen der Fahrzeugtypen (Fuhrpark-Listen, Fahrzeugschein-Klassen) */
 const TYPE_SYNONYMS: Record<VehicleType, string[]> = {
   pkw: ['pkw', 'auto', 'personenkraftwagen', 'personenwagen', 'kombi', 'limousine', 'suv', 'kleinwagen', 'dienstwagen', 'firmenwagen', 'eauto', 'elektroauto', 'm1'],
-  transporter: ['transporter', 'kleintransporter', 'lieferwagen', 'kastenwagen', 'kleinbus', 'minibus', 'bus', 'van', 'sprinter', 'pritschenwagen', 'kleinlaster', 'n1'],
+  transporter: ['transporter', 'kleintransporter', 'lieferwagen', 'kastenwagen', 'kleinbus', 'minibus', 'bus', 'autobus', 'van', 'sprinter', 'pritschenwagen', 'kleinlaster', 'n1'],
   lkw: ['lkw', 'lastkraftwagen', 'lastwagen', 'laster', 'sattelzug', 'sattelzugmaschine', 'zugmaschine', 'kipper', 'muellwagen', 'n2', 'n3'],
   anhaenger: ['anhaenger', 'haenger', 'auflieger', 'sattelauflieger', 'trailer', 'wohnwagen', 'caravan', 'tieflader', 'o1', 'o2', 'o3', 'o4'],
   stapler: ['stapler', 'gabelstapler', 'flurfoerderzeug', 'hubwagen', 'elektrostapler', 'dieselstapler', 'teleskopstapler', 'hochhubwagen', 'kommissionierer'],

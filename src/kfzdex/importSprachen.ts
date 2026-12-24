@@ -67,6 +67,8 @@ const TYP_WOERTER: Readonly<Record<VehicleType, readonly string[]>> = {
   transporter: [
     'van', 'panel van', 'light van', 'fourgon', 'fourgonnette', 'utilitaire', 'camionnette', 'furgone', 'bestelwagen', 'bestelbus', 'bestelauto', 'skåpbil', 'transportbil', 'varebil', 'kassevogn', 'pakettiauto',
     'samochód dostawczy', 'dostawczy', 'furgon', 'dodávka', 'kisteherautó', 'furgonetă', 'utilitară', 'dubă', 'бус', 'микробус', 'ван', 'лекотоварен',
+    // Busse wie das deutsche „Bus“
+    'autocar', 'autobus', 'autokar', 'autobuz', 'autóbusz', 'автобус',
   ],
   lkw: [
     'truck', 'lorry', 'hgv', 'camion', 'poids lourd', 'autocarro', 'vrachtwagen', 'vrachtauto', 'lastbil', 'kuorma-auto', 'ciężarówka', 'samochód ciężarowy', 'ciężarowy', 'nákladní automobil', 'nákladní auto', 'nákladní',
@@ -75,6 +77,8 @@ const TYP_WOERTER: Readonly<Record<VehicleType, readonly string[]>> = {
   anhaenger: [
     'trailer', 'semi-trailer', 'remorque', 'semi-remorque', 'rimorchio', 'semirimorchio', 'aanhanger', 'aanhangwagen', 'oplegger', 'släp', 'släpvagn', 'tilhenger', 'henger', 'påhængsvogn', 'anhænger', 'peräkärry', 'perävaunu', 'przyczepa', 'naczepa',
     'přívěs', 'návěs', 'pótkocsi', 'utánfutó', 'remorcă', 'semiremorcă', 'ремарке', 'полуремарке',
+    // Wohnwagen wie im Deutschen
+    'caravan', 'caravane', 'karavan', 'karaván', 'каравана', 'roulotte', 'rulotă', 'husvagn', 'campingvogn', 'asuntovaunu', 'lakókocsi',
   ],
   stapler: [
     'forklift', 'fork-lift', 'forklift truck', 'fork-lift truck', 'lift truck', 'chariot élévateur', 'carrello elevatore', 'muletto', 'heftruck', 'vorkheftruck', 'gaffeltruck', 'motviktstruck', 'trukki', 'haarukkatrukki',
@@ -86,6 +90,8 @@ const TYP_WOERTER: Readonly<Record<VehicleType, readonly string[]>> = {
   ],
 };
 const TYP_FORM = (Object.entries(TYP_WOERTER) as [VehicleType, readonly string[]][]).flatMap(([t, w]) => w.map((x) => ({ t, w: kopfForm(x) })));
+/** Die einzelnen Wörter einer Zelle: kurze wie „car“ und „van“ stecken auch in „carrello“ und „karavan“ */
+const einzelWoerter = (raw: string): Set<string> => new Set(raw.normalize('NFKC').split(/[^\p{L}\p{N}]+/u).map(kopfForm));
 
 /**
  * Fahrzeugtyp aus einer Zelle. Deutsche Oberfläche: wie bisher, nur bisher Unbekanntes wird zusätzlich in anderen Sprachen
@@ -99,7 +105,8 @@ export function typAusZelle(raw: string, options: readonly { value: string; labe
   if (eigen) return { value: eigen.value, how: 'exact' };
   const genau = TYP_FORM.find((x) => x.w === k);
   if (genau) return { value: genau.t, how: 'synonym' };
-  const teil = TYP_FORM.filter((x) => x.w.length >= 3 && k.includes(x.w)).sort((a, b) => b.w.length - a.w.length)[0];
+  const einzeln = einzelWoerter(raw);
+  const teil = TYP_FORM.filter((x) => (x.w.length > 3 ? k.includes(x.w) : einzeln.has(x.w))).sort((a, b) => b.w.length - a.w.length)[0];
   if (teil) return { value: teil.t, how: 'contains' };
   return de.how === 'empty' ? { value: ersatz, how: 'unknown' } : de;
 }

@@ -229,7 +229,7 @@ registrieren({
   'kd.importFleet.nurKennzeichenAlleAnderen': 'nur „Kennzeichen“. Alle anderen Spalten dürfen leer bleiben oder fehlen.',
   'kd.importFleet.wirdGrossGeschriebenSchreibweise': 'Wird groß geschrieben. Schreibweisen wie „W-12345 A“ und „w 12345a“ gelten als dasselbe Fahrzeug — Vorhandenes wird nicht doppelt angelegt.',
   'kd.importFleet.pkwTransporterLkwAnhaenger2': 'Pkw, Transporter, Lkw, Anhänger, Stapler oder Sonstiges. Andere Wörter wie „Kastenwagen“ oder „Gabelstapler“ werden erkannt. Leer = Pkw.',
-  'kd.importFleet.datumDerLetztenBestandenen': 'Datum der letzten BESTANDENEN UVV-Prüfung, wie im Formular. Es wird keine Prüfung angelegt — Prüfungen entstehen nur in der App. Aus dem Datum rechnet KfzDex die nächste Fälligkeit (alle {{UVV_INTERVAL_MONTHS}} Monate). Leer = nie geprüft.',
+  'kd.importFleet.datumDerLetztenBestandenen': 'Datum der letzten BESTANDENEN UVV-Prüfung, wie im Formular. Es wird keine Prüfung angelegt — Prüfungen entstehen nur in der App oder unter „Vor Ort“. Aus dem Datum rechnet KfzDex die nächste Fälligkeit (alle {{UVV_INTERVAL_MONTHS}} Monate). Leer = nie geprüft.',
   'kd.importFleet.wiederEinlesen': 'Wieder einlesen',
   'kd.importFleet.auchDieFuhrparkListe': 'Auch die Fuhrpark-Liste aus KfzDex (Excel, Blatt „Fahrzeuge“) lässt sich einlesen.',
   'kd.importFleet.nachname': 'Nachname',
@@ -238,7 +238,7 @@ registrieren({
   'kd.importFleet.nurDerNameVor': 'nur der Name. Vor- und Nachname dürfen auch zusammen in einer Spalte „Name“ stehen.',
   'kd.importFleet.intervall': 'Intervall',
   'kd.importFleet.alleWieVieleMonate': 'Alle wie viele Monate der Führerschein kontrolliert wird. Leer = {{CHECK_INTERVAL_DEFAULT}} Monate.',
-  'kd.importFleet.datumDerLetztenFuehrerscheinkont': 'Datum der letzten Führerscheinkontrolle, wie im Formular. Es wird keine Kontrolle angelegt — Kontrollen entstehen nur in der App. Leer = nie kontrolliert.',
+  'kd.importFleet.datumDerLetztenFuehrerscheinkont': 'Datum der letzten Führerscheinkontrolle, wie im Formular. Es wird keine Kontrolle angelegt — Kontrollen entstehen nur in der App oder unter „Vor Ort“. Leer = nie kontrolliert.',
   'kd.importFleet.leerOderAktivAktiv': 'Leer oder „aktiv“ = aktiv. „inaktiv“ oder „nein“ = inaktiv (keine Kontrollen fällig).',
   'kd.importFleet.ausDerFuhrparkListe': 'Aus der Fuhrpark-Liste von KfzDex das Blatt „Fahrer“ öffnen, die Tabelle markieren, kopieren und beim Import einfügen. Vorhandene Fahrer (gleicher Name) werden erkannt.',
   // src/kfzdex/pages/DriverDetail.tsx

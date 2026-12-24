@@ -46,6 +46,8 @@ const appWorte = (s) => Object.fromEntries(readdirSync(`${APP}/${s}`).filter((f)
 if (existsSync(`${APP}/fr/uvv.ts`)) {
   // Ergebnisse und alles, was in App und Dashboard auf Deutsch gleich heißt, heißt auch in jeder Sprache gleich
   const ANDERS = /uebersicht$|[fF]ahrer|fahrzeuge2|fahrzeugeSatz|pruefHistorie/; // Reiter „Übersicht“ wie in den anderen Apps; Einzahl/Mehrzahl
+  // Im Dashboard schon berichtigt („Импорт на …“ wie bei den Fahrern), in der App erst mit ihrer nächsten Fassung
+  const VORAUS = new Set(['bg kd.pages.FleetImport.fahrzeugeImportieren', 'bg kd.pages.Vehicles.fahrzeugeImportieren']);
   const app = Object.fromEntries(['de', ...SPRACHEN].map((s) => [s, appWorte(s)]));
   const anders = [];
   let n = 0;
@@ -53,7 +55,7 @@ if (existsSync(`${APP}/fr/uvv.ts`)) {
     const a = Object.keys(app.de).filter((x) => app.de[x] === d.trim());
     if (!a.length || ANDERS.test(k)) continue;
     n += 1;
-    for (const s of SPRACHEN) if (!a.some((x) => app[s][x]?.trim() === WB[s][k].trim())) anders.push(`${s} ${k}: „${WB[s][k]}“ statt „${app[s][a[0]]}“`);
+    for (const s of SPRACHEN) if (!VORAUS.has(`${s} ${k}`) && !a.some((x) => app[s][x]?.trim() === WB[s][k].trim())) anders.push(`${s} ${k}: „${WB[s][k]}“ statt „${app[s][a[0]]}“`);
   }
   check(`Worte wie in der App (${n})`, n > 100 && anders.length === 0, anders.slice(0, 5));
 }
@@ -105,7 +107,7 @@ const liste = () => X.fleetSheets({ org: { id: 'o', name: 'Muster' }, vehicles: 
 auf('de');
 const sollV = ohneNamen(einlesen('vehicle', tabelle(I.vehicleTemplateSheets()[0]), 'de').zeilen);
 auf('de');
-const sollF = ohneNamen(einlesen('driver', tabelle(I.driverTemplateSheets()[0]), 'de').zeilen);
+const sollF = JSON.stringify(einlesen('driver', tabelle(I.driverTemplateSheets()[0]), 'de').zeilen); // mit Namen: Vor- und Nachname dürfen nicht verloren gehen
 check('Vorlage Deutsch: 4 Fahrzeuge mit Typ und Datum, 3 Fahrer', /"last_uvv":"2026-02-10"/.test(sollV) && /"stapler"/.test(sollV) && /"check_interval_months":12/.test(sollF) && /"active":false/.test(sollF), [sollV, sollF]);
 const schlecht = [];
 const blatt = [];
@@ -122,7 +124,7 @@ for (const s of ['de', ...SPRACHEN]) {
     const a = einlesen('vehicle', v, s);
     if (ohneNamen(a.zeilen) !== sv) schlecht.push(`${von} in ${s}: Vorlage Fahrzeuge ${ohneNamen(a.zeilen)}`);
     const b = einlesen('driver', f, s);
-    if (ohneNamen(b.zeilen) !== sf) schlecht.push(`${von} in ${s}: Vorlage Fahrer ${ohneNamen(b.zeilen)}`);
+    if (JSON.stringify(b.zeilen) !== sf) schlecht.push(`${von} in ${s}: Vorlage Fahrer ${JSON.stringify(b.zeilen)}`);
     const c = einlesen('vehicle', lv, s);
     if (c.zeilen.map((z) => `${z?.plate} ${z?.type} ${z?.first_registration} ${z?.last_uvv} ${z?.name}`).join() !== FAHRZEUGE.map((z) => `${z.plate} ${z.type} ${z.first_registration} ${z.last_uvv} ${z.name}`).join()) schlecht.push(`${von} in ${s}: Liste Fahrzeuge ${JSON.stringify(c.zeilen)}`);
     const d = einlesen('driver', lf, s);
@@ -154,6 +156,19 @@ check('zwei bulgarische Namen sind zwei Personen, ein Name mit gedrehter Reihenf
 auf('de');
 const typen = einlesen('vehicle', tab(['Kennzeichen', 'Typ'], ['G-1 A', 'Auto'], ['G-2 A', 'camion'], ['G-3 A', 'Gabelstapler']), 'de').zeilen.map((z) => z.type).join();
 check('Deutsche Oberfläche: Typen wie bisher, dazu bisher Unbekanntes in anderen Sprachen', typen === 'pkw,lkw,stapler', typen);
+
+// „car“ steckt in „carrello“, „van“ in „karavan“: kurze Wörter zählen nur einzeln (Fund T5)
+const typVon = (s, wort) => einlesen('vehicle', tab(['Kennzeichen', 'Typ'], ['G-1 A', wort]), s);
+const falscherTyp = [
+  ['fr', 'caravane', 'anhaenger'], ['fr', 'autocar', 'transporter'], ['it', 'carrello', 'sonstig'], ['it', 'carro attrezzi', 'sonstig'], ['it', 'roulotte', 'anhaenger'],
+  ['cs', 'karavan', 'anhaenger'], ['hu', 'karaván', 'anhaenger'], ['bg', 'каравана', 'anhaenger'], ['bg', 'автобус', 'transporter'], ['ro', 'rulotă', 'anhaenger'], ['sv', 'husvagn', 'anhaenger'],
+  ['en', 'company car', 'pkw'], ['en', 'Car (electric)', 'pkw'], ['en', 'Ford van', 'transporter'], ['en', 'Caravan', 'anhaenger'], ['it', 'carrello elevatore', 'stapler'], ['bg', 'ван', 'transporter'],
+  ['de', 'Autobus', 'transporter'], ['de', 'Firmenauto', 'pkw'], ['de', 'Wohnwagen', 'anhaenger'],
+].flatMap(([s, w, soll]) => { const e = typVon(s, w); return e.zeilen[0]?.type === soll && (soll !== 'sonstig' || e.hinweise.some((h) => h.includes(w))) ? [] : [`${s} ${w} → ${e.zeilen[0]?.type}`]; });
+check('Fahrzeugtyp: Wohnwagen, Reisebus, Handwagen; Unbekanntes mit Hinweis', falscherTyp.length === 0, falscherTyp);
+const namen = [['it', 'Nome', 'Cognome'], ['bg', 'Име', 'Фамилия'], ['cs', 'Jméno', 'Příjmení'], ['pl', 'Imię', 'Nazwisko']].filter(([s, v, n]) => einlesen('driver', tab([v, n], ['Max', 'Huber']), s).zeilen[0]?.name !== 'Max Huber');
+check('Vorname und Nachname in zwei Spalten ergeben den ganzen Namen', namen.length === 0, namen);
+auf('de');
 
 console.log('[7] Einzahl und Mehrzahl');
 const n = (s, x) => (auf(s), K.$t('kd.importFleet.fahrzeuge', { zahl: String(x), '#': x }));
