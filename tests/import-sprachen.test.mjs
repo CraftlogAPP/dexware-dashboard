@@ -121,6 +121,10 @@ for (const [app, s, kopf, zeile, soll] of LISTEN) {
     ...['2 years', '2 ans', '2 anni', '2 jaar', '2 år', '2 vuotta', '2 lata', '2 roky', '2 év', '2 ani', '2 години', 'every 2 years', 'tous les 2 ans'].map((z) => ['Prüfintervall', z, 24]),
     ...['6 months', '6 mois', '6 mesi', '6 maanden', '6 måneder', '6 månader', '6 kuukautta', '6 miesięcy', '6 měsíců', '6 hónap', '6 luni', '6 месеца'].map((z) => ['Prüfintervall', z, 6]),
     ['Interval (years)', '2', 24], ['Intervall (Jahre)', '1', 12], ['Időköz (év)', '2', 24], ['Interval (months)', '6', 6], ['Interval (weeks)', '26', null],
+    // Brüche und Abkürzungen; bei zwei Angaben in einer Zelle lieber der Hinweis
+    ...['½ Jahr', '1/2 Jahr', '1/2 year'].map((z) => ['Prüfintervall', z, 6]), ['Prüfintervall', '¼ Jahr', 3], ['Prüfintervall', '1/4 Jahr', 3], ['Prüfintervall', '1½ Jahre', 18], ['Prüfintervall', '1 1/2 Jahre', 18],
+    ...['12 mån', '12 mdr', '12 Mte', '12 Mt.', '12 mnd', '12 mnt', '12-monatlich', '12 Monate (DGUV V3)', '12 Monate DGUV V3'].map((z) => ['Prüfintervall', z, 12]),
+    ...['1-2 Jahre', '2-jährlich', '1/Jahr', '1 Jahr 6 Monate', '6-12 Monate', '2x jährlich', '2 x jährlich', '½', '1/2'].map((z) => ['Prüfintervall', z, null]),
     ['Prüfintervall', '3 xyz', null], ['Prüfintervall', '4 Wochen', null], ['Prüfintervall', '26 weeks', null], ['Prüfintervall', 'annual', null],
   ]);
   pruefe('LeiterDex Länge: Meter, cm, mm; Fuß mit Hinweis', 'leiterdex', 'length_m', [['Länge (m)', '2,5', '2,5'], ['Länge', '2.5 m', '2.5'], ['Länge (cm)', '250', '2,5'], ['Length', '2500 mm', '2,5'], ['Länge', '3x9', '3x9'], ['Length (ft)', '10', null], ['Length', '10 ft', null], ['Length (in)', '100', null]]);

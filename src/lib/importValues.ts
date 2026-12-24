@@ -44,9 +44,11 @@ const INTERVAL_WORDS: Record<string, number> = {
 
 /** Jahr und Monat in den anderen Sprachen (ohne Akzente): „1 year“, „2 ans“, „1 rok“, „6 měsíců“, „12 месеца“ */
 const JAHR = /^(years?|yrs?|y|ans?|annees?|ann[oi]|jaar|jaren|ar|vuosi|vuotta|vuoden|rok|roky|roku|lata?|leta?|ev|evente|eves|ani|година|години|год|г)$/;
-const MONAT = /^(months?|mths?|mois|mes[ei]|maand|maanden|mnd|maned|maneder|manad|manader|kuukausi|kuukautta|kuukauden|kk|miesiac|miesiace|miesiecy|mies|mesic|mesice|mesicu|honap|honapos|honaponta|ho|luna|luni|месец|месеца|месеци|мес)$/;
+const MONAT = /^(months?|mths?|mois|mes[ei]|maand|maanden|mnd|mnder|mdr?|mdl|mdn|mte?n?|mnt|man|maned|maneder|manad|manader|kuukausi|kuukautta|kuukauden|kk|miesiac|miesiace|miesiecy|mies|mesic|mesice|mesicu|honap|honapos|honaponta|ho|luna|luni|месец|месеца|месеци|мес)$/;
 const JAHR_DE = /^(jahr|jahre|jahren|j|a)$/;
 const MONAT_DE = /^(monat|monate|monaten|monatlich|mon|mo|m)$/;
+/** Teile eines Jahres: „½ Jahr“, „1/2 Jahr“, „1/4 year“ */
+const BRUCH: Readonly<Record<string, number>> = { '1/2': 6, '1/4': 3, '3/4': 9 };
 const ohneAkzent = (s: string) => s.normalize('NFD').replace(/\p{M}+/gu, '').normalize('NFC');
 /** Einheit im Spaltenkopf („Interval (years)“, „Turnus in Jahren“): für Zahlen, bei denen keine steht. null = keine oder eine andere */
 function monateJe(ueberschrift: string): number | null {
@@ -66,12 +68,17 @@ function monateJe(ueberschrift: string): number | null {
 export function monthsFromCell(raw: string, max = 120, ueberschrift = ''): number | null {
   const t = norm(oneLine(raw));
   if (!t) return null;
+  const s = ohneAkzent(t).replace(/[½¼¾]/g, (z) => ` ${{ '½': '1/2', '¼': '1/4', '¾': '3/4' }[z]} `).trim();
+  const bruch = /^(?:alle )?(\d)?\s*(1\/2|1\/4|3\/4)\s*(\p{L}+)\.?$/u.exec(s);
+  if (bruch) return JAHR_DE.test(bruch[3]) || JAHR.test(bruch[3]) ? Number(bruch[1] ?? 0) * 12 + BRUCH[bruch[2]] : null;
   const word = INTERVAL_WORDS[headerKey(t)];
   if (word) return word;
   if (/woche|tag/.test(t)) return null;
-  const m = /^([^\d]{0,20}?)(\d+(?:[.,]\d+)?)\s*(\p{L}*)/u.exec(ohneAkzent(t));
+  const m = /^([^\d]{0,20}?)(\d+(?:[.,]\d+)?)(\s*-?\s*)(\p{L}*)(.*)$/u.exec(s);
   if (!m) return null;
-  const wort = m[3];
+  const wort = m[4];
+  // „1-2 Jahre“, „1/Jahr“, „2-jährlich“, „1 Jahr 6 Monate“: mehr als eine Zahl mit Einheit → nicht raten. „12-monatlich“ ist klar.
+  if ((m[3].includes('-') && !/^monat/.test(wort)) || (!wort && /^\s*[-–/+x×]/.test(m[5])) || /\d\s*(?:jahr|monat|year|month|mon?\b|j\b|m\b)/.test(m[5])) return null;
   const je = !wort ? (monateJe(ueberschrift) ?? 1) : JAHR_DE.test(wort) || JAHR.test(wort) ? 12 : MONAT_DE.test(wort) || MONAT.test(wort) ? 1 : NaN;
   // vor der Zahl nur „alle“, „every“, „tous les“ … und nur, wenn danach eine Einheit steht
   if (m[1].trim() && !(m[1].trim() === 'alle' || (wort && /^\p{L}[\p{L} ]*$/u.test(m[1].trim())))) return null;

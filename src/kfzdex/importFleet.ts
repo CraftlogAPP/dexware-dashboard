@@ -337,7 +337,7 @@ export function planDrivers(args: DriverPlanArgs): ImportPlan<DriverInput> {
     const intervalRaw = oneLine(get(D.interval));
     let interval = CHECK_INTERVAL_DEFAULT;
     if (intervalRaw) {
-      const n = monthsFromCell(intervalRaw, 60);
+      const n = monthsFromCell(intervalRaw, 60, args.hasHeader ? (args.table.rows[0]?.[args.mapping[D.interval] ?? -1] ?? '') : '');
       if (n === null) row.hints.push(`Intervall „${intervalRaw}“ nicht erkannt → ${CHECK_INTERVAL_DEFAULT} Monate`);
       else interval = n;
     }
