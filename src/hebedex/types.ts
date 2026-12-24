@@ -52,6 +52,10 @@ function addMonths(d: Date, months: number): Date {
   return r;
 }
 
+/** Nur Österreich, bei Hebezeugen: im Bericht, wortgleich mit der App (types.ts). */
+export const AT_HEBEZEUG_HINWEIS =
+  'Österreich: Kraftbetriebene Hebezeuge (z. B. Elektrokettenzug, Winde) gehören in der Regel zu § 8 Abs. 1 Z 2 AM-VO. Prüfen eigene fachkundige Mitarbeiter, ist mindestens jedes vierte Jahr eine externe Stelle beizuziehen (§ 8 Abs. 4 i. V. m. § 7 Abs. 3 AM-VO, z. B. Ziviltechniker, zugelassene oder akkreditierte Prüfstelle). Handbetriebene Kettenzüge nennt die Verordnung nicht ausdrücklich – im Zweifel mit der Prüfstelle klären.';
+
 /**
  * Nächster Termin der wiederkehrenden Prüfung (wie die App, lib/due.ts):
  * DE +12 Monate; AT der frühere Termin von +15 Monaten bzw. 31.12. des Folgejahres.

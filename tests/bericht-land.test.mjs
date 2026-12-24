@@ -3,10 +3,13 @@
 //   [1] AT/CH: eigener Rechtssatz, nichts aus einem anderen Land
 //   [2] DE: Wortlaut in Tabelle und Prüfart unverändert, Rechtssatz wie in den Apps (dort am 19.11.2026 berichtigt)
 //   [3] Land ohne Rechtssatz: neutraler Satz, kein „undefined“, keine Vorschrift aus DE/AT/CH
+//   [4] Österreich: Angaben, die der Nachweis dort braucht (GurtDex Prüfstelle mit Anschrift, HebeDex Hebezeuge), nur dort
 //   Nur erfundene Daten, kein Netz.   Aufruf:  node tests/bericht-land.test.mjs
+//   Mit GURTDEX_REPO / HEBEDEX_REPO=<Ordner der App> zusätzlich: wortgleich mit der App
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { readFileSync } from 'node:fs';
 
 const ROOT = process.env.BERICHT_ROOT ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 registerHooks({
@@ -58,6 +61,29 @@ export async function bericht(app, land) {
   }));
   return buildReportHtml(org, ort, pruefungen, [], [], 'Dezember 2026');
 }
+/** [4] */
+async function oesterreich() {
+  const app = (name, datei, muster) => {
+    const ordner = process.env[`${name}_REPO`];
+    return ordner ? readFileSync(path.join(ordner, 'mobile/src', datei), 'utf8').match(muster)?.[1] : null;
+  };
+  const ANSCHRIFT = '<b>Anschrift der prüfenden Person bzw. Prüfstelle</b> (Prüfbefund nach § 14 Abs. 7 PSA-V): ______________________________';
+  for (const land of ['AT', 'DE', 'CH', 'LI', undefined]) {
+    const h = await bericht('gurtdex', land);
+    check(`GurtDex ${land ?? 'ohne Land'}: Prüfstelle und Anschrift ${land === 'AT' ? 'stehen da' : 'nur in Österreich'}`, land === 'AT' ? h.includes('<div class="meta">Prüfstelle: <b>Muster GmbH</b> · Musterweg 1</div>') && h.includes(`<div class="meta">${ANSCHRIFT}</div>`) : h.includes('<div class="meta"><b>Muster GmbH</b> · Musterweg 1</div>') && !h.includes('Prüfstelle'));
+  }
+  const zeile = app('GURTDEX', 'pdf/report.ts', /const ANSCHRIFT_AT = '<div>(.*)<\/div>'/);
+  if (zeile) check('GurtDex: wie in der App', zeile === ANSCHRIFT, zeile);
+
+  const { AT_HEBEZEUG_HINWEIS } = await web('src/hebedex/types.ts');
+  const { buildReportHtml } = await web('src/hebedex/report.ts');
+  const teil = (kind) => ({ id: 't', site_id: 's', name: 'KZ-001', kind, color: null, wll_kg: 1000, length_m: null, nominal_mm: null, rope_kind: null, build_year: null, retired: false, created_at: '2026-01-01T08:00:00Z' });
+  const h = (land, kind) => buildReportHtml({ id: 'o', name: 'Muster GmbH', land, address: null }, { id: 's', name: 'Halle', address: 'Weg 1', operator_name: null }, [], [], [teil(kind)], 'Dezember 2026');
+  check('HebeDex AT mit Hebezeug: Hinweis direkt nach dem Rechtssatz', satz(h('AT', 'hoist')).endsWith(`Ablegekriterien nach Herstellerangaben. ${AT_HEBEZEUG_HINWEIS}`), satz(h('AT', 'hoist')));
+  check('… nicht ohne Hebezeug und nicht in anderen Ländern', ![h('AT', 'chain'), h('DE', 'hoist'), h('CH', 'hoist'), h('GB', 'hoist'), h(undefined, 'hoist')].some((x) => x.includes('Hebezeuge (z. B.')));
+  const text = app('HEBEDEX', 'types.ts', /AT_HEBEZEUG_HINWEIS =\s*'([^']+)'/);
+  if (text) check('HebeDex: wie in der App', text === AT_HEBEZEUG_HINWEIS, text);
+}
 const satz = (html) => (html.match(/<div class="legal">([^]*?)<\/div>/) ?? [])[1] ?? '';
 const stelle = (html, muster) => html.match(new RegExp(`.{0,50}(?:${muster.source}).{0,50}`))?.[0];
 
@@ -77,5 +103,7 @@ for (const app of Object.keys(DE_FEST)) {
   const fund = Object.values(EIGEN).map((m) => stelle(fr, m)).find(Boolean);
   check('anderes Land: keine Vorschrift aus DE/AT/CH', !fund, fund);
 }
+console.log('Österreich: gurtdex, hebedex');
+await oesterreich();
 console.log(`\n${ok} ok, ${bad} Fehler`);
 process.exitCode = bad ? 1 : 0;

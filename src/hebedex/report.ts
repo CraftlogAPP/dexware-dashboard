@@ -6,6 +6,7 @@ import { gpsProofHtml, gpsProofNote, proofStampHtml } from '../lib/gpsProof';
 import type { Org } from '../lib/orgApi';
 import { checklistSummary, itemMetaLabel } from './labels';
 import {
+  AT_HEBEZEUG_HINWEIS,
   INSPECTION_LABELS,
   itemSubtitle,
   measureResult,
@@ -209,7 +210,7 @@ export function buildReportHtml(
       : ''
   }</div>
   ${inventory}
-  <div class="legal">${esc(rechtssatz(LEGAL_BASIS, org.land))}</div>
+  <div class="legal">${esc(rechtssatz(LEGAL_BASIS, org.land))}${org.land === 'AT' && items.some((l) => l.kind === 'hoist') ? ` ${esc(AT_HEBEZEUG_HINWEIS)}` : ''}</div>
 
   <table>
     <thead>

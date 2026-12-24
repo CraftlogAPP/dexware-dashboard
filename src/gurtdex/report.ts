@@ -19,6 +19,10 @@ import { isSafeImgSrc } from '../lib/imgSrc';
 import { nurDE, ohneVorschrift, rechtssatz } from '../pruefen/berichtLand';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
+/** Nur Österreich: Der Prüfbefund nennt Name und Anschrift der prüfenden Person bzw. Prüfstelle (wie in der App, mobile/src/pdf/report.ts). */
+const PRUEFSTELLE_AT = 'Prüfstelle: ';
+const ANSCHRIFT_AT = '<div class="meta"><b>Anschrift der prüfenden Person bzw. Prüfstelle</b> (Prüfbefund nach § 14 Abs. 7 PSA-V): ______________________________</div>';
+
 function esc(s: string): string {
   return s
     .replace(/&/g, '&amp;')
@@ -180,7 +184,8 @@ export function buildReportHtml(
 <body>
   ${wasserzeichenHtml('gurtdex', 'GurtDex', pro)}
   <h1>Prüfbericht PSA gegen Absturz (PSAgA)</h1>
-  <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
+  <div class="meta">${org.land === 'AT' ? PRUEFSTELLE_AT : ''}<b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
+  ${org.land === 'AT' ? ANSCHRIFT_AT : ''}
   <div class="meta">Standort: <b>${esc(site.name)}</b> · ${esc(site.address)}</div>
   ${
     site.operator_name
