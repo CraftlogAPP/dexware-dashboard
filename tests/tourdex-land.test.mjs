@@ -1,5 +1,5 @@
 // TourDex im Dashboard: Land, Meilen, Sprache (24.12.2026) —
-//   • Vorbelegung des Lands wie die App (Liste countries.ts), im Browser aus Zeitzone, Browsersprache, Sprache
+//   • Vorbelegung des Lands wie die App (Liste countries.ts), im Browser aus Region der Browsersprache, Zeitzone, Sprache
 //   • Großbritannien in Meilen, überall sonst Kilometer; gespeichert wird immer in Kilometern
 //   • PDF: Kasten „Elektronisch geführtes Fahrtenbuch“ nur auf Deutsch, Schlusssatz nach dem eingestellten Land
 //   • Excel: deutsche Oberfläche in Ortszeit Mitteleuropa wie bisher, sonst Zeitzone des Computers und ohne „Finanzamt“
@@ -22,8 +22,10 @@ const auf = (s) => K.spracheFuerTest(s, s === 'de' ? null : { ...WB.en, ...WB[s]
 
 console.log('Teil 1 — Land');
 const v = (zone, browser, sprache) => L.vorbelegtesLand({ zone, browser, sprache });
-check('Zeitzone zuerst: London GB, Budapest HU, Wien AT, Berlin DE (auch bei dänischer Oberfläche)', v('Europe/London', ['hu'], 'hu') === 'GB' && v('Europe/Budapest', ['en-GB'], 'en') === 'HU' && v('Europe/Vienna', ['de'], 'de') === 'AT' && v('Europe/Berlin', ['da'], 'da') === 'DE');
-check('dann Region der Browsersprache, dann Land zur Sprache, sonst Deutschland', v('America/New_York', ['en-US', 'fr-FR'], 'fr') === 'FR' && v('UTC', ['pl'], 'pl') === 'PL' && v('', ['en-US'], 'en') === 'DE' && v('Asia/Tokyo', [''], 'de') === 'DE');
+check('Region der Browsersprache zuerst, wie die App: auf Reisen in London bleiben de-DE, de-AT und hu-HU bei Kilometern', v('Europe/London', ['de-DE', 'de', 'en-US', 'en'], 'de') === 'DE' && v('Europe/London', ['de-AT'], 'de') === 'AT' && v('Europe/London', ['en-GB', 'hu-HU'], 'hu') === 'HU' && v('Europe/Paris', ['nl-BE'], 'nl') === 'BE');
+check('Englisch sagt nichts über das Land: erst die Zeitzone, dann en-GB', v('Europe/Vienna', ['en-GB', 'en'], 'en') === 'AT' && v('Europe/London', ['en-US'], 'en') === 'GB' && v('UTC', ['en-GB'], 'en') === 'GB');
+check('ohne Region die Zeitzone: London GB, Budapest HU, Wien AT, Berlin DE (auch bei dänischer Oberfläche)', v('Europe/London', ['hu'], 'hu') === 'GB' && v('Europe/Budapest', ['en-GB'], 'en') === 'HU' && v('Europe/Vienna', ['de'], 'de') === 'AT' && v('Europe/Berlin', ['da'], 'da') === 'DE');
+check('dann Land zur Sprache, sonst Deutschland', v('America/New_York', ['en-US', 'fr-FR'], 'fr') === 'FR' && v('UTC', ['pl'], 'pl') === 'PL' && v('', ['en-US'], 'en') === 'DE' && v('Asia/Tokyo', [''], 'de') === 'DE');
 const APP = `${process.env.TOURDEX_APP ?? 'C:/Users/2easy/Desktop/TourDex'}/src/constants/countries.ts`;
 if (existsSync(APP) && /neutral\?: boolean/.test(readFileSync(APP, 'utf8'))) {
   const a = readFileSync(APP, 'utf8');

@@ -5,8 +5,10 @@
 // Beträge und km-Sätze rechnet nur die App.
 //
 // Die App speichert ihr Land auf dem Handy, das Dashboard kennt es nicht. Darum die eigene Wahl auf der Seite „Fahrtenbuch“
-// (localStorage, je Browser), sonst eine Vorbelegung: Zeitzone des Computers → Region der Browsersprache → Land zur Sprache →
-// Deutschland. Deutsche Oberfläche in DE/AT/CH/LI: kein Feld, alles wie bisher.
+// (localStorage, je Browser), sonst eine Vorbelegung: Region der Browsersprache (wie die App mit der Region des Handys: Auf Reisen
+// ändert sich die Zeitzone, nicht das Land des Betriebs) → Zeitzone des Computers → Land zur Sprache → Deutschland. Englisch zählt
+// erst nach der Zeitzone: en-GB oder en-US steht auf vielen Computern außerhalb dieser Länder.
+// Deutsche Oberfläche in DE/AT/CH/LI: kein Feld, alles wie bisher.
 // Getestet in tests/tourdex-land.test.mjs.
 import { $gebiet, $sprache } from '../i18n/index.ts';
 
@@ -66,12 +68,15 @@ export const istLand = (x: unknown): x is Land => typeof x === 'string' && Objec
 
 /** Vorbelegung ohne eigene Wahl */
 export function vorbelegtesLand(u: { zone: string; browser: readonly string[]; sprache: string }): Land {
-  if (Object.prototype.hasOwnProperty.call(ZONE_LAND, u.zone)) return ZONE_LAND[u.zone];
-  for (const b of u.browser) {
-    const r = /-([A-Za-z]{2})$/.exec(b)?.[1]?.toUpperCase();
-    if (istLand(r)) return r;
-  }
-  return SPRACHE_LAND[u.sprache] ?? 'DE';
+  const region = (englisch: boolean): Land | null => {
+    for (const b of u.browser) {
+      const r = /-([A-Za-z]{2})$/.exec(b)?.[1]?.toUpperCase();
+      if (/^en\b/i.test(b) === englisch && istLand(r)) return r;
+    }
+    return null;
+  };
+  const zone = Object.prototype.hasOwnProperty.call(ZONE_LAND, u.zone) ? ZONE_LAND[u.zone] : null;
+  return region(false) ?? zone ?? region(true) ?? SPRACHE_LAND[u.sprache] ?? 'DE';
 }
 
 export const LAND_SPEICHER = 'dexware.tourdex.land';
