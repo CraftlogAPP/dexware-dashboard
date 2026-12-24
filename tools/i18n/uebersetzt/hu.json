@@ -6944,8 +6944,8 @@
   "t": "dexware.app/kommunal"
  },
  "wd.pages.NachDemWinter.fuerGemeindenGibtEs": {
-  "de": "Für Gemeinden gibt es alle Prüf- und Nachweis-Apps in einem Abo, auf Wunsch auf Rechnung:{{w}}",
-  "t": "Önkormányzatoknak minden ellenőrző és igazoló app elérhető egyetlen előfizetésben, kérésre számlára:{{w}}"
+  "de": "Für Gemeinden: alle Apps von Dexware für Bauhof und Verwaltung im Überblick.{{w}}",
+  "t": "Önkormányzatoknak: a Dexware összes appja településüzemeltetéshez és hivatali munkához egy helyen.{{w}}"
  },
  "wd.pages.NachDemWinter.ganzjahresNachweis": {
   "de": "Ganzjahres-Nachweis",

@@ -6944,8 +6944,8 @@
   "t": "dexware.app/kommunal"
  },
  "wd.pages.NachDemWinter.fuerGemeindenGibtEs": {
-  "de": "Für Gemeinden gibt es alle Prüf- und Nachweis-Apps in einem Abo, auf Wunsch auf Rechnung:{{w}}",
-  "t": "Kunnille kaikki tarkastus- ja raportointisovellukset ovat saatavilla yhdellä tilauksella, haluttaessa laskulla:{{w}}"
+  "de": "Für Gemeinden: alle Apps von Dexware für Bauhof und Verwaltung im Überblick.{{w}}",
+  "t": "Kunnille: kaikki Dexwaren sovellukset kuntatekniikalle ja hallinnolle yhdellä silmäyksellä.{{w}}"
  },
  "wd.pages.NachDemWinter.ganzjahresNachweis": {
   "de": "Ganzjahres-Nachweis",

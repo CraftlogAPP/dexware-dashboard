@@ -200,7 +200,7 @@
  "wd.pages.NachDemWinter.objektdexAnsehen": "Katso ObjektDex",
  "wd.pages.NachDemWinter.ansehen": "Katso",
  "wd.pages.NachDemWinter.tippObjekteUndStrassen": "Vinkki: keskeytä kohteet ja katureitit, joita et tarvitse kesällä — syksyllä ne ovat yhdellä napsautuksella taas aktiivisia.",
- "wd.pages.NachDemWinter.fuerGemeindenGibtEs": "Kunnille kaikki tarkastus- ja raportointisovellukset ovat saatavilla yhdellä tilauksella, haluttaessa laskulla:{{w}}",
+ "wd.pages.NachDemWinter.fuerGemeindenGibtEs": "Kunnille: kaikki Dexwaren sovellukset kuntatekniikalle ja hallinnolle yhdellä silmäyksellä.{{w}}",
  "wd.pages.NachDemWinter.dexwareAppKommunal": "dexware.app/kommunal",
  "wd.pages.OperationDetail.alleEinsaetze": "← Kaikki käynnit",
  "wd.pages.OperationDetail.einsatz": "Käynti · ",

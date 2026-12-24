@@ -210,7 +210,7 @@ registrieren({
   'wd.pages.NachDemWinter.objektdexAnsehen': 'ObjektDex ansehen',
   'wd.pages.NachDemWinter.ansehen': 'Ansehen',
   'wd.pages.NachDemWinter.tippObjekteUndStrassen': 'Tipp: Objekte und Straßen-Touren, die du im Sommer nicht brauchst, pausieren — im Herbst mit einem Klick wieder aktiv.',
-  'wd.pages.NachDemWinter.fuerGemeindenGibtEs': 'Für Gemeinden gibt es alle Prüf- und Nachweis-Apps in einem Abo, auf Wunsch auf Rechnung:{{w}}',
+  'wd.pages.NachDemWinter.fuerGemeindenGibtEs': 'Für Gemeinden: alle Apps von Dexware für Bauhof und Verwaltung im Überblick.{{w}}',
   'wd.pages.NachDemWinter.dexwareAppKommunal': 'dexware.app/kommunal',
   // src/winterdex/pages/OperationDetail.tsx
   'wd.pages.OperationDetail.alleEinsaetze': '← Alle Einsätze',
