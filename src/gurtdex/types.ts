@@ -6,6 +6,7 @@
 // alle 12 Monate) + Produktnormen EN 361/354/355/360/353/362/1891/397.
 
 import type { Org } from '../lib/orgApi';
+import type { NeutraleTexte } from '../pruefen/landTexte.ts';
 
 // ---------------------------------------------------------------------------
 // Prüfarten nach DGUV R 112-198 / DGUV G 312-906 / EN 365
@@ -23,6 +24,18 @@ export const INSPECTION_SHORT: Record<InspectionType, string> = {
 };
 
 /** Erklärung je Prüfart — wortgleich zur App (mobile/src/types.ts), erscheint beim Erfassen „Vor Ort“. */
+/** Außerhalb von Deutschland, Österreich und der Schweiz — wortgleich zu den neutralen Texten der App (pruefen/landTexte.ts). */
+export const NEUTRAL: NeutraleTexte = {
+  arten: {
+    expert: {
+      label: 'Prüfung durch eine fachkundige Person',
+      short: 'Fachprüfung',
+      hint: 'Prüfung durch eine fachkundige Person nach den Angaben des Herstellers und EN 365. Die App rechnet mit {{abstandDativ}}. Maßgeblich sind die örtlichen Vorschriften. Nach einem Sturz oder bei erkennbarer Beschädigung sofort prüfen, bis dahin nicht benutzen.',
+      tage: 365,
+    },
+  },
+  qualifikation: 'z. B. fachkundige Person für PSA gegen Absturz',
+};
 export const INSPECTION_HINTS: Record<InspectionType, string> = {
   visual:
     'Sicht- und Funktionskontrolle durch Benutzerin/Benutzer vor jeder Benutzung: Gurtband, Nähte, Beschläge, Karabiner-Funktion, Falldämpfer-Indikator, Kennzeichnung — dokumentiert empfohlen z. B. monatlich oder zu Einsatzbeginn.',

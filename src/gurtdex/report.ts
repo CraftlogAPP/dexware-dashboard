@@ -17,7 +17,9 @@ import {
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { nurDE, ohneVorschrift, rechtssatzLand } from '../pruefen/berichtLand';
+import { artName } from '../pruefen/landTexte';
 import { RECHT } from './recht';
+import { GURTDEX_VOR_ORT } from './vorOrt';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
 /** Nur Österreich: Der Prüfbefund nennt Name und Anschrift der prüfenden Person bzw. Prüfstelle (wie in der App, mobile/src/pdf/report.ts). */
@@ -52,7 +54,7 @@ function inspectionRow(i: InspectionWithPhotos, items: PsaItem[], land: string):
   return `<tr class="${i.canceled ? 'canceled' : ''}">
     <td>${fmtDateTime(i.started_at)}${proofStampHtml(i, fmtDateTime)}</td>
     <td>${esc(itemName(i.item_id, items))}</td>
-    <td>${esc(ohneVorschrift(land, INSPECTION_LABELS[i.type]))}${storno}</td>
+    <td>${esc(ohneVorschrift(land, artName(GURTDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type])))}${storno}</td>
     <td>${esc(checklistSummary(i.checklist))}${
       i.notes ? `<div class="note">Notiz: ${esc(i.notes)}</div>` : ''
     }</td>
@@ -87,7 +89,7 @@ function photoAppendix(
   for (const i of inspections) {
     if (i.photo_urls.length === 0) continue;
     blocks.push(`<div class="photo-group">
-      <h3>${fmtDateTime(i.started_at)} — ${esc(ohneVorschrift(land, INSPECTION_LABELS[i.type]))}${
+      <h3>${fmtDateTime(i.started_at)} — ${esc(ohneVorschrift(land, artName(GURTDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type])))}${
         i.canceled ? ' (STORNIERT)' : ''
       }</h3>
       <div class="photos">

@@ -3,6 +3,7 @@ import { FileDown } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { ohneQuelle } from '../../pruefen/landTexte';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDate, parseLocalDate, toInputDate } from '../../lib/format';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
@@ -79,8 +80,8 @@ export function Report() {
     <>
       <h1>Prüfbericht-PDF</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Prüfbericht PSA gegen Absturz je Standort und Zeitraum — mit Rechtsgrundlage
-        (DE: PSA-BV / DGUV R 112-198, AT: § 14 PSA-V; EN 365), Checklisten-Ergebnissen,
+        Prüfbericht PSA gegen Absturz je Standort und Zeitraum —{' '}
+        {ohneQuelle(orgCtx?.org.land, 'mit Rechtsgrundlage (DE: PSA-BV / DGUV R 112-198, AT: § 14 PSA-V; EN 365)')}, Checklisten-Ergebnissen,
         PSA-Inventar inkl. Herstellungsdatum/Gebrauchsdauer/Ablegereife, Mängel-Liste im
         Ampelverfahren, GPS-Stempeln und Foto-Anhang. {pdfSaveHint()}
       </p>
