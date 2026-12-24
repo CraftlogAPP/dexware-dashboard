@@ -248,10 +248,11 @@ function Editor({ initial }: { initial: Loaded }) {
   function adopt(next: StoredInvoice | null) {
     if (!next) return;
     setStored(next);
-    setDraft(next.status === 'draft' ? entwurfErgaenzen(next.data, profile) : next.data);
+    const d = next.status === 'draft' ? entwurfErgaenzen(next.data, profile) : next.data; // Rabatt je Satz: kann eine Zeile mehr haben
+    setDraft(d);
     setSiteId(next.siteId);
-    setKeys(next.data.lines.map((_, i) => i));
-    nextKey.current = next.data.lines.length;
+    setKeys(d.lines.map((_, i) => i));
+    nextKey.current = d.lines.length;
     setDirty(false);
   }
 

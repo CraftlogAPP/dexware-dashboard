@@ -170,7 +170,7 @@ export const satzGueltig = (r: unknown): r is number => typeof r === 'number' &&
  * Entwurf, in dem einer Position der Steuersatz oder dem Kunden das Land fehlt (AngebotDex bis 1.0.33: nach dem ersten „Als Entwurf
  * speichern“): Er bekommt den Satz des Betriebs, sonst den Normalsatz des Betriebslandes, nie still 0 %, und das Land des Betriebs.
  * Fehlt nichts, kommt derselbe Entwurf zurück. Nur für Entwürfe: Ausgestelltes bleibt, wie es verschickt wurde.
- * Steuersatz wie App saetzeErgaenzen; ein Rabatt aufs Ganze steht hier als eigene Zeile je Satz und braucht keine neue Verteilung.
+ * Ein Rabatt aufs Ganze steht als eigene Zeile je Satz und zieht mit um (rabattVerteilen), sonst bliebe er bei 0 %. Wie App entwurfErgaenzen.
  */
 export function entwurfErgaenzen(d: InvoiceDraft, p: Pick<InvoiceProfile, 'land' | 'vatRate'>): InvoiceDraft {
   const ohneSatz = d.vatMode === 'normal' && d.lines.some((l) => !satzGueltig(l.vatRate));
@@ -179,8 +179,65 @@ export function entwurfErgaenzen(d: InvoiceDraft, p: Pick<InvoiceProfile, 'land'
   return {
     ...d,
     recipient: { ...d.recipient, land: d.recipient.land ?? p.land },
-    lines: ohneSatz ? d.lines.map((l) => (satzGueltig(l.vatRate) ? l : { ...l, vatRate: satz })) : d.lines,
+    lines: ohneSatz ? rabattVerteilen(d, d.lines.map((l) => (satzGueltig(l.vatRate) ? l : { ...l, vatRate: satz }))) : d.lines,
   };
+}
+
+const pctClamp = (p: unknown, max = 100) => {
+  const n = Math.round(Number(p) * 100) / 100; // höchstens 2 Nachkommastellen
+  return Number.isFinite(n) ? Math.min(max, Math.max(0, n)) : 0;
+};
+const pctLabel = (p: number) => String(p).replace('.', ',');
+
+/**
+ * Rabatt aufs Ganze neu berechnen: alte Rabatt-Zeilen weg, dann je Steuersatz eine Zeile (% exakt je Satz; ein Betrag
+ * wird anteilig auf die Sätze verteilt, Rest-Cent auf den größten). Nie mehr als die Summe der Positionen.
+ * Ohne Rabatt (leer/0) kommen nur die Positionen zurück. Rabatt-Zeilen stehen immer am Ende.
+ */
+function applyTotalDiscount(lines: InvoiceLine[], vatMode: VatMode, disc?: { pct?: number; amountCents?: number }): InvoiceLine[] {
+  const items = lines.filter((l) => !l.totalDiscount);
+  const pct = pctClamp(disc?.pct ?? 0);
+  const amount = Math.max(0, Math.round(Number(disc?.amountCents) || 0));
+  if (!(pct > 0) && !(amount > 0)) return items;
+  const noVat = vatMode !== 'normal';
+  const groups = new Map<number, number>();
+  for (const l of items) {
+    const r = noVat ? 0 : Number(l.vatRate) || 0;
+    groups.set(r, (groups.get(r) ?? 0) + lineNet(l));
+  }
+  const rates = [...groups.entries()].filter(([, b]) => b > 0).sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+  const totalBase = rates.reduce((s, [, b]) => s + b, 0);
+  if (totalBase <= 0) return items;
+  const want = pct > 0 ? null : Math.min(amount, totalBase);
+  const parts: [number, number][] = rates.map(([r, b]) => [r, pct > 0 ? round((b * pct) / 100) : Math.floor(((want as number) * b) / totalBase)]);
+  if (want != null) parts[0][1] += want - parts.reduce((s, [, c]) => s + c, 0); // Rest-Cent auf den größten Satz
+  const many = parts.filter(([, c]) => c > 0).length > 1;
+  const label = pct > 0 ? `Rabatt ${pctLabel(pct)} %` : 'Rabatt';
+  const out: InvoiceLine[] = parts
+    .filter(([, c]) => c > 0)
+    .map(([r, c]) => ({
+      kind: 'other' as const,
+      text: many ? `${label} (Positionen mit ${pctLabel(r)} % USt)` : `${label} auf alle Positionen`,
+      qty: 1,
+      unit: 'pauschal',
+      unitPriceCents: -c,
+      vatRate: r,
+      totalDiscount: true as const,
+    }));
+  return [...items, ...out];
+}
+
+/**
+ * Rabatt aufs Ganze auf die ergänzten Steuersätze verteilen: Die App speichert ihn für Positionen ohne Satz mit 0 %. Der Betrag bleibt.
+ * Wurde er im Portal von Hand geändert, zählt der geänderte Betrag; ist er gelöscht, kommt er nicht zurück.
+ */
+function rabattVerteilen(d: InvoiceDraft, lines: InvoiceLine[]): InvoiceLine[] {
+  const summe = (x: InvoiceLine[]) => -x.filter((l) => l.totalDiscount).reduce((s, l) => s + lineNet(l), 0);
+  const betrag = summe(d.lines);
+  if (!(betrag > 0)) return lines;
+  const neu = applyTotalDiscount(lines, d.vatMode, d.totalDiscount);
+  // je Steuersatz wird einmal gerundet, darum darf die Summe um einzelne Cent abweichen
+  return Math.abs(summe(neu) - betrag) <= neu.filter((l) => l.totalDiscount).length ? neu : applyTotalDiscount(lines, d.vatMode, { amountCents: betrag });
 }
 
 /** Letztes Netz für Summen ohne Firmendaten (Listen): Normalsatz des Landes auf dem Beleg, sonst der höchste Satz darauf. */

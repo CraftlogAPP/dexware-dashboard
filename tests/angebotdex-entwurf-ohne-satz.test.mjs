@@ -111,6 +111,24 @@ check('Angebot mit allen Sätzen: kein Hinweis, Sätze wie im Angebot', saetze(r
 const klein = await oeffnen(beleg({ kind: 'quote', status: 'issued', number: 'AN-3' }, { kind: 'quote', vatMode: 'kleinunternehmer' }), 'AT');
 check('Kleinunternehmer: kein Hinweis, keine Umsatzsteuer', !I.rechnungAusAngebot(klein.inv, klein.p, '2026-12-24').hinweis && I.totals(I.rechnungAusAngebot(klein.inv, klein.p, '2026-12-24').draft).vatCents === 0);
 
+// Rabatt aufs Ganze: Die App legt ihn für Positionen ohne Satz mit 0 % ab. Er muss mit umziehen, sonst steht zu viel Umsatzsteuer da
+const rabatt = (cent, mehr = {}) => ({ kind: 'other', text: 'Rabatt 10 % auf alle Positionen', qty: 1, unit: 'pauschal', unitPriceCents: -cent, vatRate: 0, totalDiscount: true, ...mehr });
+const mitRabatt = async (lines, totalDiscount = { pct: 10 }) => {
+  const q = await oeffnen(beleg({ kind: 'quote', status: 'issued', number: 'AN-4' }, { kind: 'quote', totalDiscount, lines }), 'DE');
+  const r = I.rechnungAusAngebot(q.inv, q.p, '2026-12-24');
+  return { ...r, t: I.totals(r.draft), zeilen: r.draft.lines.filter((l) => l.totalDiscount).map((l) => [l.vatRate, l.unitPriceCents, l.text]) };
+};
+const r1 = await mitRabatt([pos({}), rabatt(1000)]);
+check('10 % Rabatt auf eine Position ohne Satz: 107,10 € statt 109,00 €', r1.t.grossCents === 10710 && J(r1.zeilen) === J([[19, -1000, 'Rabatt 10 % auf alle Positionen']]), [r1.t.byRate, r1.zeilen]);
+check('… der Hinweis nennt dieselben Summen', ohneNbsp(r1.hinweis).includes('aus 90,00 € im Angebot 107,10 €'), r1.hinweis);
+const r2 = await mitRabatt([pos({}), pos({ vatRate: 0 }), rabatt(2000)]);
+check('mit eingetragenen 0 % daneben: je Satz eine Rabatt-Zeile, Betrag gleich', r2.t.grossCents === 10710 + 9000 && J(r2.zeilen.map((x) => x.slice(0, 2))) === J([[19, -1000], [0, -1000]]), r2.zeilen);
+const r3 = await mitRabatt([pos({}), rabatt(2500)]);
+check('Rabatt von Hand geändert: der geänderte Betrag zählt', r3.t.netCents === 7500 && r3.zeilen[0][0] === 19, r3.zeilen);
+check('Rabatt gelöscht: er kommt nicht zurück', (await mitRabatt([pos({})])).zeilen.length === 0);
+const r4 = await mitRabatt([pos({ vatRate: 19 }), rabatt(1000, { vatRate: 19 })]);
+check('Angebot mit allen Sätzen: Rabatt bleibt, wie er ist', J(r4.draft.lines[1]) === J({ ...rabatt(1000, { vatRate: 19 }) }) && r4.t.grossCents === 10710, r4.draft.lines[1]);
+
 const seite = quelle('src/installateurdex/geld/Beleg.tsx');
-check('Editor ergänzt nur Entwürfe, beim Öffnen und nach dem Speichern', seite.includes("draft: inv.status === 'draft' ? entwurfErgaenzen(inv.data, profile) : inv.data,") && seite.includes("setDraft(next.status === 'draft' ? entwurfErgaenzen(next.data, profile) : next.data);") && seite.includes('...rechnungAusAngebot(q, profile, localDay()),') && seite.includes('${initial.hinweis ? `') && /idx-geld-achtung">\s*<b>⚠️ Achtung:<\/b> \{initial\.hinweis\}/.test(seite));
+check('Editor ergänzt nur Entwürfe, beim Öffnen und nach dem Speichern', seite.includes("draft: inv.status === 'draft' ? entwurfErgaenzen(inv.data, profile) : inv.data,") && seite.includes("const d = next.status === 'draft' ? entwurfErgaenzen(next.data, profile) : next.data;") && seite.includes('...rechnungAusAngebot(q, profile, localDay()),') && seite.includes('${initial.hinweis ? `') && /idx-geld-achtung">\s*<b>⚠️ Achtung:<\/b> \{initial\.hinweis\}/.test(seite));
 ende();
