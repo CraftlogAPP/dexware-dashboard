@@ -166,6 +166,9 @@ export const steuersaetze = (land: Land): readonly number[] => (land === 'DE' ? 
 /** Gültiger Steuersatz? 0 % gehört dazu (z. B. Photovoltaik in DE), „fehlt“ nicht. */
 export const satzGueltig = (r: unknown): r is number => typeof r === 'number' && Number.isFinite(r) && r >= 0;
 
+/** Satz aus den Firmendaten, sonst der Normalsatz des Landes */
+export const satzDesBetriebs = (p: Pick<InvoiceProfile, 'land' | 'vatRate'>): number => (satzGueltig(p.vatRate) ? p.vatRate : defaultVatRate(p.land));
+
 /**
  * Entwurf, in dem einer Position der Steuersatz oder dem Kunden das Land fehlt (AngebotDex bis 1.0.33: nach dem ersten „Als Entwurf
  * speichern“): Er bekommt den Satz des Betriebs, sonst den Normalsatz des Betriebslandes, nie still 0 %, und das Land des Betriebs.
@@ -175,7 +178,7 @@ export const satzGueltig = (r: unknown): r is number => typeof r === 'number' &&
 export function entwurfErgaenzen(d: InvoiceDraft, p: Pick<InvoiceProfile, 'land' | 'vatRate'>): InvoiceDraft {
   const ohneSatz = d.vatMode === 'normal' && d.lines.some((l) => !satzGueltig(l.vatRate));
   if (!ohneSatz && d.recipient.land) return d;
-  const satz = satzGueltig(p.vatRate) ? p.vatRate : defaultVatRate(p.land);
+  const satz = satzDesBetriebs(p);
   return {
     ...d,
     recipient: { ...d.recipient, land: d.recipient.land ?? p.land },
@@ -408,21 +411,84 @@ export function invoiceDraftFromQuote(q: InvoiceDraft, quoteNumber: string | und
   };
 }
 
+export interface AngebotQuelle {
+  data: InvoiceDraft;
+  number?: string;
+  ohneSatz?: number[];
+}
+type SatzProfil = Pick<InvoiceProfile, 'land' | 'vatRate'>;
+
+function offeneSaetze(q: AngebotQuelle): number[] {
+  if (q.data.vatMode !== 'normal') return [];
+  return q.ohneSatz ?? q.data.lines.flatMap((l, i) => (satzGueltig(l.vatRate) ? [] : [i]));
+}
+const alsFehlend = (d: InvoiceDraft, welche: number[]): InvoiceDraft =>
+  welche.length ? { ...d, lines: d.lines.map((l, i) => (welche.includes(i) ? { ...l, vatRate: NaN } : l)) } : d;
+
 /**
  * Angebot → Rechnung im Editor. Ein verschicktes Angebot zeigt eine Position ohne gespeicherten Satz mit 0 % (so ging es hinaus);
- * auf der Rechnung gilt dafür der Satz des Betriebs, sonst käme sie ohne Umsatzsteuer heraus. `ohneSatz` nennt diese Positionen,
- * eingetragene 0 % bleiben. Der Hinweis nennt beide Summen, gleicher Wortlaut wie in der App.
+ * auf der Rechnung gilt dafür der Satz des Betriebs, sonst käme sie ohne Umsatzsteuer heraus. Eingetragene 0 % bleiben.
+ * Gleiche Regel wie in der App (lib/invoice.ts rechnungAusAngebot).
  */
-export function rechnungAusAngebot(q: { data: InvoiceDraft; number?: string; ohneSatz?: number[] }, p: Pick<InvoiceProfile, 'land' | 'vatRate'>, serviceDate: string): { draft: InvoiceDraft; hinweis?: string } {
-  const offen = q.ohneSatz ?? [];
-  const data = offen.length ? { ...q.data, lines: q.data.lines.map((l, i) => (offen.includes(i) ? { ...l, vatRate: NaN } : l)) } : q.data;
-  const draft = entwurfErgaenzen(invoiceDraftFromQuote(data, q.number, serviceDate), p);
-  if (!offen.length) return { draft };
-  const satz = String(draft.lines[offen[0]].vatRate).replace('.', ',');
-  const vorher = totals(q.data).grossCents, jetzt = totals(draft).grossCents;
-  const summe = vorher === jetzt ? '' : ` Dadurch wurden aus ${euro(vorher)} im Angebot ${euro(jetzt)}.`;
-  return { draft, hinweis: `Im Angebot${q.number ? ` ${q.number}` : ''} fehlte bei ${offen.length === 1 ? '1 Position' : `${offen.length} Positionen`} der USt-Satz. Eingesetzt sind ${satz} %.${summe} Bitte vor dem Ausstellen prüfen.` };
+export const rechnungAusAngebot = (q: AngebotQuelle, p: SatzProfil, serviceDate: string): InvoiceDraft =>
+  entwurfErgaenzen(invoiceDraftFromQuote(alsFehlend(q.data, offeneSaetze(q)), q.number, serviceDate), p);
+
+/**
+ * Wo stehen die Positionen ohne gespeicherten Satz jetzt im Entwurf? Der Betrieb kann inzwischen Zeilen geändert, gelöscht oder ergänzt
+ * haben. Jede Zeile zählt nur einmal, die gleiche Stelle geht vor. Reihenfolge: zuerst alles, was im Angebot einen Satz hatte (Text und
+ * Satz, dann nur Text), danach die Lücken: gleicher Text, sonst gleiche Stelle (umbenannt), sonst irgendeine übrige Zeile mit 0 %.
+ */
+function lueckenImEntwurf(q: AngebotQuelle, entwurf: InvoiceDraft): number[] {
+  const offen = offeneSaetze(q);
+  const alt = q.data.lines.map((l, i) => ({ l, i })).filter((x) => !x.l.totalDiscount);
+  const frei = new Set(entwurf.lines.flatMap((l, i) => (l.totalDiscount ? [] : [i])));
+  const nimm = (stelle: number, passt: (l: InvoiceLine, i: number) => boolean): number | undefined => {
+    const at = [stelle, ...frei].find((i) => frei.has(i) && passt(entwurf.lines[i], i));
+    if (at !== undefined) frei.delete(at);
+    return at;
+  };
+  /** nimmt Zeilen in dieser Reihenfolge und gibt zurück, was übrig blieb */
+  const runde = (rest: typeof alt, passt: (von: InvoiceLine, l: InvoiceLine, gleicheStelle: boolean) => boolean, treffer?: number[]) =>
+    rest.filter(({ l: von, i }) => {
+      const at = nimm(i, (l, j) => passt(von, l, i === j));
+      if (at !== undefined) treffer?.push(at);
+      return at === undefined;
+    });
+  const text = (von: InvoiceLine, l: InvoiceLine) => von.text.trim() === l.text.trim();
+  runde(runde(alt.filter((x) => !offen.includes(x.i)), (von, l) => text(von, l) && von.vatRate === l.vatRate), text);
+  const wo: number[] = [];
+  runde(runde(runde(alt.filter((x) => offen.includes(x.i)), text, wo), (_v, _l, gleicheStelle) => gleicheStelle, wo), (_v, l) => l.vatRate === 0, wo);
+  return wo.sort((a, b) => a - b);
 }
+
+/**
+ * Was der Betrieb vor dem Ausstellen wissen muss, wenn im Angebot ein Steuersatz fehlte: Satz und beide Summen, wortgleich mit der
+ * App. `nullen` sind Positionen, die im Entwurf noch mit 0 % stehen (nullenErsetzen trägt den Satz des Betriebs ein).
+ * Wird jedes Mal aus dem Angebot gebildet, gilt also auch für gespeicherte Entwürfe. Hat der Betrieb einen anderen Satz gewählt, zählt die
+ * Position nicht mehr mit. Von selbst ändert der Hinweis nichts: Ob 0 % gewollt sind, entscheidet der Betrieb.
+ */
+export function ohneSatzHinweis(q: AngebotQuelle | null | undefined, entwurf: InvoiceDraft, p: SatzProfil): { text: string; nullen: number[] } | undefined {
+  if (!q || entwurf.vatMode !== 'normal') return undefined;
+  const offen = offeneSaetze(q);
+  if (!offen.length) return undefined;
+  const stellen = lueckenImEntwurf(q, entwurf);
+  const zahl = (n: number) => (n === 1 ? '1 Position' : `${n} Positionen`);
+  const wo = `Im Angebot${q.number ? ` ${q.number}` : ''} fehlte bei`;
+  const version = entwurf.kind === 'quote';
+  const ende = `Bitte vor dem ${version ? 'Verschicken' : 'Ausstellen'} prüfen.`;
+  const nullen = stellen.filter((i) => entwurf.lines[i].vatRate === 0);
+  if (nullen.length)
+    return { text: `${wo} ${zahl(nullen.length)} der USt-Satz. In ${version ? 'diesem Angebot' : 'dieser Rechnung'} ${nullen.length === 1 ? 'steht sie' : 'stehen sie'} mit 0 %. ${ende}`, nullen };
+  const satz = satzDesBetriebs(p);
+  const eingesetzt = stellen.filter((i) => entwurf.lines[i].vatRate === satz).length;
+  if (!eingesetzt) return undefined;
+  const vorher = totals(q.data).grossCents, jetzt = totals(entwurfErgaenzen(alsFehlend(q.data, offen), p)).grossCents;
+  const summe = vorher === jetzt || eingesetzt < offen.filter((i) => !q.data.lines[i].totalDiscount).length ? '' : ` Dadurch wurden aus ${euro(vorher)} im Angebot ${euro(jetzt)}.`;
+  return { text: `${wo} ${zahl(eingesetzt)} der USt-Satz. Eingesetzt sind ${String(satz).replace('.', ',')} %.${summe} ${ende}`, nullen };
+}
+
+/** Diese Positionen bekommen den Satz des Betriebs, alle anderen bleiben (Knopf im Hinweis) */
+export const nullenErsetzen = (d: InvoiceDraft, nullen: number[], p: SatzProfil): InvoiceDraft => entwurfErgaenzen(alsFehlend(d, nullen), p);
 
 /** Abzug aus einer ausgestellten Abschlagsrechnung bauen (Netto + USt je Steuersatz, wie auf deren Beleg). */
 export function deductionFromInvoice(src: { id?: string; number?: string; issuedAt?: string; data: InvoiceDraft }): InvoiceDeduction {

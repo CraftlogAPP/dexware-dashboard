@@ -27,9 +27,12 @@ import {
   lineNet,
   linesFromInspection,
   mengeFehlt,
+  nullenErsetzen,
+  ohneSatzHinweis,
   rechnungAusAngebot,
   REMINDER_LABELS,
   reminderText,
+  satzDesBetriebs,
   totals,
   validate,
   type AdvanceSource,
@@ -63,7 +66,8 @@ interface Loaded {
   draft: InvoiceDraft;
   siteId?: string;
   inspectionId?: string;
-  hinweis?: string;
+  /** Angebot, aus dem dieser Entwurf entstand: fehlte dort ein USt-Satz, sagt es die Seite oben und vor dem Ausstellen */
+  angebot?: StoredInvoice | null;
 }
 
 export function Beleg() {
@@ -81,7 +85,9 @@ export function Beleg() {
     if (id) {
       const inv = await geld.invoice(id);
       if (!inv) throw new Error('Diesen Beleg gibt es nicht (mehr).');
-      return { profile, stored: inv, draft: inv.status === 'draft' ? entwurfErgaenzen(inv.data, profile) : inv.data, siteId: inv.siteId, inspectionId: inv.inspectionId };
+      // nicht gefunden oder keine Verbindung: Der Entwurf öffnet trotzdem, issue() fragt noch einmal
+      const angebot = inv.status === 'draft' ? await geld.angebotZu(org.id, inv.data).catch(() => null) : null;
+      return { profile, stored: inv, angebot, draft: inv.status === 'draft' ? entwurfErgaenzen(inv.data, profile) : inv.data, siteId: inv.siteId, inspectionId: inv.inspectionId };
     }
     if (fromQuote) {
       // Angebot → Rechnung: gleiche Positionen und Empfänger, Leistungsdatum heute — wie App InvoiceScreen (fromQuoteId):
@@ -92,8 +98,9 @@ export function Beleg() {
           profile,
           stored: null,
           siteId: q.siteId,
+          angebot: q,
           // Abschlag/Schlussrechnung/Zahlungen des Angebots nie mitnehmen (invoice.ts invoiceDraftFromQuote, wie App)
-          ...rechnungAusAngebot(q, profile, localDay()),
+          draft: rechnungAusAngebot(q, profile, localDay()),
         };
       }
     }
@@ -150,6 +157,9 @@ function Editor({ initial }: { initial: Loaded }) {
   const [profile, setProfile] = useState(initial.profile);
   const [stored, setStored] = useState(initial.stored);
   const [draft, setDraft] = useState(initial.draft);
+  const [angebot, setAngebot] = useState(initial.angebot ?? null);
+  const aktuell = useRef(draft);
+  aktuell.current = draft;
   const [siteId, setSiteId] = useState(initial.siteId);
   const [keys, setKeys] = useState<number[]>(() => initial.draft.lines.map((_, i) => i));
   const nextKey = useRef(initial.draft.lines.length);
@@ -173,6 +183,7 @@ function Editor({ initial }: { initial: Loaded }) {
   const credit = draft.kind === 'credit';
   const t = totals(draft);
   const issues = editable ? validate(draft, profile) : [];
+  const ustHinweis = editable ? ohneSatzHinweis(angebot, draft, profile) : undefined;
   const docProfile = (stored?.profile as StoredProfile | undefined) ?? profile;
 
   // Schlussrechnung (wie App InvoiceScreen): mit Objekt NUR Abschläge dieses Objekts, ohne Objekt nach Kundenname, noch
@@ -207,6 +218,14 @@ function Editor({ initial }: { initial: Loaded }) {
   const setD = (patch: Partial<InvoiceDraft>) => {
     setDirty(true);
     setDraft((d) => ({ ...d, ...patch }));
+  };
+  /** Knopf im Hinweis: Neue Sätze können eine Rabatt-Zeile mehr oder weniger ergeben. Die Positionen behalten ihren Schlüssel, Rabatt-Zeilen bekommen neue */
+  const setSaetze = (next: InvoiceDraft) => {
+    setD(next);
+    setKeys((k) => {
+      const positionen = k.filter((_, j) => !draft.lines[j].totalDiscount);
+      return next.lines.map((l) => (l.totalDiscount ? nextKey.current++ : positionen.shift()!));
+    });
   };
   const setLine = (i: number, patch: Partial<InvoiceLine>) => {
     setDirty(true);
@@ -291,7 +310,8 @@ function Editor({ initial }: { initial: Loaded }) {
       if (!stored) navigate(`${base}/rechnungen/${id}`, { replace: true, state: { notice: 'Entwurf gespeichert.' } });
     });
 
-  const issue = () => {
+  const issue = async () => {
+    if (busy) return;
     if (issues.length) {
       setNotice({ tone: 'error', text: `Noch nicht vollständig: ${issues.join(' ')}` });
       return;
@@ -301,8 +321,20 @@ function Editor({ initial }: { initial: Loaded }) {
       setNotice({ tone: 'error', text: <>Rechnungen ausstellen gibt es mit {app.name} Pro (wie in der App). Der Entwurf bleibt gespeichert. <Link to={`${base}/abo`}>Zum Abo</Link></> });
       return;
     }
+    let ust = ustHinweis?.text;
+    if (!angebot && (quote ? draft.replacesQuote : draft.fromQuote)) {
+      setBusy('issue');
+      const a = await geld.angebotZu(org.id, draft).catch(() => null);
+      setBusy(null);
+      setAngebot(a);
+      if (aktuell.current !== draft) {
+        setNotice({ tone: 'error', text: 'Der Entwurf wurde gerade noch geändert. Bitte noch einmal ausstellen.' });
+        return;
+      }
+      ust = ohneSatzHinweis(a, draft, profile)?.text;
+    }
     const gratisHinweis = quote && !pro ? `\n\nOhne Pro sind ${GRATIS_ANGEBOTE_JE_MONAT} Angebote im Monat kostenlos (neue Versionen eines Angebots zählen nicht).` : '';
-    if (!window.confirm(`${quote ? 'Angebot' : 'Rechnung'} ausstellen?\n\nDie Nummer wird vergeben. Danach lässt sich der Beleg nicht mehr ändern — nur stornieren.${initial.hinweis ? `\n\n${initial.hinweis}` : ''}${gratisHinweis}`)) return;
+    if (!window.confirm(`${quote ? 'Angebot' : 'Rechnung'} ausstellen?\n\nDie Nummer wird vergeben. Danach lässt sich der Beleg nicht mehr ändern — nur stornieren.${ust ? `\n\n${ust}` : ''}${gratisHinweis}`)) return;
     void run('issue', async () => {
       // Schlussrechnung: Abzüge unmittelbar vor dem Ausstellen gegen FRISCH geladene Belege prüfen (wie App) — z. B. hat
       // eine zweite Schlussrechnung dieselbe Abschlagsrechnung schon abgezogen
@@ -478,9 +510,15 @@ function Editor({ initial }: { initial: Loaded }) {
 
       {notice && <div className={notice.tone === 'ok' ? 'info-box' : 'error-box'}>{notice.text}</div>}
       {/* Angebot ohne USt-Satz umgewandelt: bleibt stehen, bis ausgestellt ist, auch neben anderen Meldungen */}
-      {editable && initial.hinweis && (
+      {ustHinweis && (
         <div className="info-box idx-geld-achtung">
-          <b>⚠️ Achtung:</b> {initial.hinweis}
+          <b>⚠️ Achtung:</b> {ustHinweis.text}
+          {/* alter Entwurf mit festen 0 %: Ob sie gewollt sind, entscheidet der Betrieb, eingesetzt wird nur auf Klick */}
+          {ustHinweis.nullen.length > 0 && (
+            <button type="button" className="btn ghost small" disabled={!!busy} onClick={() => setSaetze(nullenErsetzen(draft, ustHinweis.nullen, profile))}>
+              {String(satzDesBetriebs(profile)).replace('.', ',')} % einsetzen
+            </button>
+          )}
         </div>
       )}
 

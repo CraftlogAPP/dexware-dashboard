@@ -98,6 +98,8 @@ export interface GeldData {
    */
   tileInvoices(paidSince: string): Promise<StoredInvoice[]>;
   invoice(id: string): Promise<StoredInvoice | null>;
+  /** Angebot, aus dem dieser Entwurf entstand (data.fromQuote, neue Version aus der App: data.replacesQuote), gesucht nach der Nummer */
+  angebotZu(orgId: string, d: InvoiceDraft): Promise<StoredInvoice | null>;
   /** Stornorechnung zu einer stornierten Rechnung (cancels_id) — gezielt, nicht nur unter den neuesten 500 Belegen. */
   creditFor(id: string): Promise<StoredInvoice | null>;
   /** Entwurf anlegen/ändern (nur Status „draft“, RLS invoice_insert/update). Liefert die ID. */
@@ -537,6 +539,13 @@ export function supabaseGeld(sb: SupabaseClient): GeldData {
       return [...open, ...paid];
     },
     invoice: getInvoice,
+    async angebotZu(orgId, d) {
+      const nummer = d.kind === 'quote' ? d.replacesQuote : d.fromQuote;
+      if (!nummer) return null;
+      const { data, error } = await sb.from('invoice').select(LIST_COLS).eq('org_id', orgId).eq('kind', 'quote').eq('number', nummer).limit(1).maybeSingle();
+      if (error) dbError('Angebot konnte nicht geladen werden', error);
+      return data ? fromRow(data as Row) : null;
+    },
     async creditFor(id) {
       const { data, error } = await sb.from('invoice').select(LIST_COLS).eq('kind', 'credit').eq('cancels_id', id).limit(1).maybeSingle();
       if (error) dbError('Stornobeleg konnte nicht geladen werden', error);

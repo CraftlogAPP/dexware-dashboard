@@ -100,27 +100,62 @@ const an = await oeffnen(beleg({ kind: 'quote', status: 'issued', number: 'AN-1'
 check('ausgestelltes Angebot bleibt, wie es ist', saetze(an.draft) === '0 0 10 0', saetze(an.draft));
 
 // … beim Umwandeln zur Rechnung zählt der Satz des Betriebs (vorher: Rechnung mit 0 % ohne Hinweis)
-const re = I.rechnungAusAngebot(an.inv, an.p, '2026-12-24');
-check('verschicktes Angebot ohne Satz → Rechnung mit 19 %, eingetragene 0 % und 10 % bleiben', saetze(re.draft) === '19 0 10 19' && re.draft.kind === 'invoice' && re.draft.fromQuote === 'AN-1', saetze(re.draft));
 const ohneNbsp = (s) => (s ?? '').replace(/[\u00a0\u202f]/g, ' ');
-check('… mit Hinweis auf die andere Summe', ohneNbsp(re.hinweis) === 'Im Angebot AN-1 fehlte bei 2 Positionen der USt-Satz. Eingesetzt sind 19 %. Dadurch wurden aus 410,00 € im Angebot 448,00 €. Bitte vor dem Ausstellen prüfen.', re.hinweis);
+const hinweis = (q, d, p) => ohneNbsp(I.ohneSatzHinweis(q, d, p)?.text);
+const DE = 'Im Angebot AN-1 fehlte bei 2 Positionen der USt-Satz. Eingesetzt sind 19 %. Dadurch wurden aus 410,00 € im Angebot 448,00 €. Bitte vor dem Ausstellen prüfen.';
+const re = I.rechnungAusAngebot(an.inv, an.p, '2026-12-24');
+check('verschicktes Angebot ohne Satz → Rechnung mit 19 %, eingetragene 0 % und 10 % bleiben', saetze(re) === '19 0 10 19' && re.kind === 'invoice' && re.fromQuote === 'AN-1', saetze(re));
+check('… mit Hinweis auf die andere Summe', hinweis(an.inv, re, an.p) === DE, hinweis(an.inv, re, an.p));
+check('… kein Knopf nötig, es ist schon eingesetzt', J(I.ohneSatzHinweis(an.inv, re, an.p).nullen) === '[]');
 check('… das Angebot selbst ändert sich dabei nicht', saetze(an.inv.data) === '0 0 10 0' && J(an.inv.ohneSatz) === '[0,3]');
 const komplett = await oeffnen(beleg({ kind: 'quote', status: 'issued', number: 'AN-2' }, { kind: 'quote', lines: [pos({ vatRate: 0 }), pos({ vatRate: 20 })] }), 'AT');
 const reVoll = I.rechnungAusAngebot(komplett.inv, komplett.p, '2026-12-24');
-check('Angebot mit allen Sätzen: kein Hinweis, Sätze wie im Angebot', saetze(reVoll.draft) === '0 20' && !reVoll.hinweis && !('ohneSatz' in komplett.inv));
-const klein = await oeffnen(beleg({ kind: 'quote', status: 'issued', number: 'AN-3' }, { kind: 'quote', vatMode: 'kleinunternehmer' }), 'AT');
-check('Kleinunternehmer: kein Hinweis, keine Umsatzsteuer', !I.rechnungAusAngebot(klein.inv, klein.p, '2026-12-24').hinweis && I.totals(I.rechnungAusAngebot(klein.inv, klein.p, '2026-12-24').draft).vatCents === 0);
+check('Angebot mit allen Sätzen: kein Hinweis, Sätze wie im Angebot', saetze(reVoll) === '0 20' && !I.ohneSatzHinweis(komplett.inv, reVoll, komplett.p) && !('ohneSatz' in komplett.inv));
+for (const vatMode of ['kleinunternehmer', 'reverseCharge']) {
+  const q = await oeffnen(beleg({ kind: 'quote', status: 'issued', number: 'AN-3' }, { kind: 'quote', vatMode }), 'AT');
+  const r = I.rechnungAusAngebot(q.inv, q.p, '2026-12-24');
+  check(`${vatMode}: kein Hinweis, keine Umsatzsteuer`, !I.ohneSatzHinweis(q.inv, r, q.p) && I.totals(r).vatCents === 0);
+}
+check('ohne Angebot kein Hinweis', I.ohneSatzHinweis(null, re, an.p) === undefined);
+
+// Gespeicherter Entwurf: Das Angebot wird über seine Nummer gesucht, der Hinweis kommt jedes Mal wieder (gleiche Fälle wie App)
+const suche = (d) => server(beleg({ kind: 'quote', status: 'issued', number: 'AN-1' }, { kind: 'quote' })).angebotZu('o', d);
+check('Rechnung findet ihr Angebot über fromQuote', (await suche({ kind: 'invoice', fromQuote: 'AN-1', lines: [] }))?.id === 'b');
+check('neue Version findet das alte Angebot über replacesQuote', (await suche({ kind: 'quote', replacesQuote: 'AN-1', lines: [] }))?.id === 'b');
+check('andere Nummer oder keine: nichts', (await suche({ kind: 'invoice', fromQuote: 'AN-9', lines: [] })) === null && (await suche({ kind: 'invoice', lines: [] })) === null);
+check('gleiche Nummer bei einem anderen Betrieb: nichts', (await server(beleg({ kind: 'quote', status: 'issued', number: 'AN-1', org_id: 'x' })).angebotZu('o', { kind: 'invoice', fromQuote: 'AN-1', lines: [] })) === null);
+const abgelegt = await oeffnen(beleg({}, JSON.parse(J(re))), 'DE');
+check('gespeicherte Rechnung geöffnet: derselbe Hinweis', hinweis(an.inv, abgelegt.draft, an.p) === DE);
+
+// Entwurf von vor der Korrektur: fest mit 0 % gespeichert. Von selbst ändert sich nichts, nur der Knopf setzt ein
+const altD = (await oeffnen(beleg({}, { fromQuote: 'AN-1', lines: LUECKE.map((l) => ({ ...l, vatRate: l.vatRate ?? 0 })) }), 'DE')).draft;
+const altH = I.ohneSatzHinweis(an.inv, altD, an.p);
+check('alter Entwurf: Hinweis nennt die 0 %, nichts geändert', saetze(altD) === '0 0 10 0' && altH.text === 'Im Angebot AN-1 fehlte bei 2 Positionen der USt-Satz. In dieser Rechnung stehen sie mit 0 %. Bitte vor dem Ausstellen prüfen.' && J(altH.nullen) === '[0,3]', altH);
+const drin = I.nullenErsetzen(altD, altH.nullen, an.p);
+check('Knopf: nur diese Positionen, die echte 0 % bleibt, danach beide Summen', saetze(drin) === '19 0 10 19' && hinweis(an.inv, drin, an.p) === DE, [saetze(drin), hinweis(an.inv, drin, an.p)]);
+
+const zwei = { number: 'AN-1', data: { ...an.inv.data, lines: [pos({ text: 'A', vatRate: null }), pos({ text: 'B', vatRate: 0 }), pos({ text: 'A', vatRate: 0 }), pos({ text: 'C', vatRate: null })] } };
+const mit = (...l) => I.ohneSatzHinweis(zwei, { ...an.inv.data, kind: 'invoice', lines: l.map(([text, vatRate, mehr]) => pos({ text, vatRate, ...mehr })) }, an.p);
+for (const [name, zeilen, soll] of [
+  ['gleicher Text, einmal mit echten 0 %: die richtige Zeile', [['A', 0], ['B', 0], ['A', 0], ['C', 0]], '[0,3]'],
+  ['Zeile davor gelöscht, Preis und Menge geändert', [['B', 0], ['A', 0], ['C', 0, { unitPriceCents: 1, qty: 4 }]], '[2]'],
+  ['neue Zeile mit gewollten 0 %, Lücken schon gefüllt: kein Knopf', [['A', 19], ['B', 0], ['A', 0], ['C', 19], ['Neu', 0]], '[]'],
+  ['verschoben und umbenannt: beide gefunden, die echte 0 % bleibt', [['B', 0], ['A', 0], ['A', 0], ['Pumpe neu', 0]], '[1,3]'],
+]) check(name, J(mit(...zeilen)?.nullen) === soll, mit(...zeilen));
+check('alle Lücken gelöscht oder selbst auf 7 % gestellt: kein Hinweis', !mit(['B', 0], ['A', 0]) && !mit(['A', 7], ['B', 0], ['A', 0], ['C', 7]));
+check('eine selbst geändert: zählt nicht mehr mit, dann ohne Summen', mit(['A', 7], ['B', 0], ['A', 0], ['C', 19])?.text === 'Im Angebot AN-1 fehlte bei 1 Position der USt-Satz. Eingesetzt sind 19 %. Bitte vor dem Ausstellen prüfen.');
+check('neue Version eines Angebots: „vor dem Verschicken“', I.ohneSatzHinweis(an.inv, { ...altD, kind: 'quote', replacesQuote: 'AN-1' }, an.p).text === 'Im Angebot AN-1 fehlte bei 2 Positionen der USt-Satz. In diesem Angebot stehen sie mit 0 %. Bitte vor dem Verschicken prüfen.');
 
 // Rabatt aufs Ganze: Die App legt ihn für Positionen ohne Satz mit 0 % ab. Er muss mit umziehen, sonst steht zu viel Umsatzsteuer da
 const rabatt = (cent, mehr = {}) => ({ kind: 'other', text: 'Rabatt 10 % auf alle Positionen', qty: 1, unit: 'pauschal', unitPriceCents: -cent, vatRate: 0, totalDiscount: true, ...mehr });
 const mitRabatt = async (lines, totalDiscount = { pct: 10 }) => {
   const q = await oeffnen(beleg({ kind: 'quote', status: 'issued', number: 'AN-4' }, { kind: 'quote', totalDiscount, lines }), 'DE');
   const r = I.rechnungAusAngebot(q.inv, q.p, '2026-12-24');
-  return { ...r, t: I.totals(r.draft), zeilen: r.draft.lines.filter((l) => l.totalDiscount).map((l) => [l.vatRate, l.unitPriceCents, l.text]) };
+  return { draft: r, hinweis: hinweis(q.inv, r, q.p), t: I.totals(r), zeilen: r.lines.filter((l) => l.totalDiscount).map((l) => [l.vatRate, l.unitPriceCents, l.text]) };
 };
 const r1 = await mitRabatt([pos({}), rabatt(1000)]);
 check('10 % Rabatt auf eine Position ohne Satz: 107,10 € statt 109,00 €', r1.t.grossCents === 10710 && J(r1.zeilen) === J([[19, -1000, 'Rabatt 10 % auf alle Positionen']]), [r1.t.byRate, r1.zeilen]);
-check('… der Hinweis nennt dieselben Summen', ohneNbsp(r1.hinweis).includes('aus 90,00 € im Angebot 107,10 €'), r1.hinweis);
+check('… der Hinweis nennt dieselben Summen', r1.hinweis.includes('aus 90,00 € im Angebot 107,10 €'), r1.hinweis);
 const r2 = await mitRabatt([pos({}), pos({ vatRate: 0 }), rabatt(2000)]);
 check('mit eingetragenen 0 % daneben: je Satz eine Rabatt-Zeile, Betrag gleich', r2.t.grossCents === 10710 + 9000 && J(r2.zeilen.map((x) => x.slice(0, 2))) === J([[19, -1000], [0, -1000]]), r2.zeilen);
 const r3 = await mitRabatt([pos({}), rabatt(2500)]);
@@ -128,7 +163,13 @@ check('Rabatt von Hand geändert: der geänderte Betrag zählt', r3.t.netCents =
 check('Rabatt gelöscht: er kommt nicht zurück', (await mitRabatt([pos({})])).zeilen.length === 0);
 const r4 = await mitRabatt([pos({ vatRate: 19 }), rabatt(1000, { vatRate: 19 })]);
 check('Angebot mit allen Sätzen: Rabatt bleibt, wie er ist', J(r4.draft.lines[1]) === J({ ...rabatt(1000, { vatRate: 19 }) }) && r4.t.grossCents === 10710, r4.draft.lines[1]);
+const altR = { ...an.inv.data, kind: 'invoice', totalDiscount: { pct: 10 }, lines: [pos({ text: 'A', vatRate: 0 }), pos({ text: 'B', vatRate: 0 }), rabatt(2000)] };
+const altK = I.nullenErsetzen(altR, [0], an.p);
+check('Knopf nimmt den Rabatt mit: je Satz eine Zeile, Betrag gleich', J(altK.lines.map((l) => [l.vatRate, l.unitPriceCents])) === J([[19, 10000], [0, 10000], [19, -1000], [0, -1000]]) && I.totals(altK).grossCents === 19710, altK.lines);
 
 const seite = quelle('src/installateurdex/geld/Beleg.tsx');
-check('Editor ergänzt nur Entwürfe, beim Öffnen und nach dem Speichern', seite.includes("draft: inv.status === 'draft' ? entwurfErgaenzen(inv.data, profile) : inv.data,") && seite.includes("const d = next.status === 'draft' ? entwurfErgaenzen(next.data, profile) : next.data;") && seite.includes('...rechnungAusAngebot(q, profile, localDay()),') && seite.includes('${initial.hinweis ? `') && /idx-geld-achtung">\s*<b>⚠️ Achtung:<\/b> \{initial\.hinweis\}/.test(seite));
+check('Hinweis lebt mit dem Entwurf, steht auch in der Rückfrage, Angebot wird vor dem Ausstellen noch einmal gesucht', seite.includes('const ustHinweis = editable ? ohneSatzHinweis(angebot, draft, profile) : undefined;') && seite.includes('let ust = ustHinweis?.text;') && seite.includes('const a = await geld.angebotZu(org.id, draft).catch(() => null);') && /window\.confirm\([\s\S]{0,900}\$\{ust \?/.test(seite));
+check('während der Suche geändert: nicht den alten Stand ausstellen', /if \(aktuell\.current !== draft\) \{\s*setNotice\([^;]*;\s*return;/.test(seite));
+check('Knopf nur bei Positionen mit 0 %', /ustHinweis\.nullen\.length > 0 && \(\s*<button/.test(seite) && /idx-geld-achtung">\s*<b>⚠️ Achtung:<\/b> \{ustHinweis\.text\}/.test(seite));
+check('Editor ergänzt nur Entwürfe, beim Öffnen und nach dem Speichern', seite.includes("draft: inv.status === 'draft' ? entwurfErgaenzen(inv.data, profile) : inv.data,") && seite.includes("const d = next.status === 'draft' ? entwurfErgaenzen(next.data, profile) : next.data;") && seite.includes('draft: rechnungAusAngebot(q, profile, localDay()),'));
 ende();

@@ -200,6 +200,10 @@ export function demoGeld(): GeldData {
     tileInvoices: (paidSince) =>
       wait(invoices.filter((x) => x.kind === 'invoice' && (x.status === 'issued' || (x.status === 'paid' && !!x.paidAt && x.paidAt >= paidSince)))),
     invoice: (id) => wait(find(id) ?? null),
+    angebotZu: (_org, d) => {
+      const nummer = d.kind === 'quote' ? d.replacesQuote : d.fromQuote;
+      return wait(invoices.find((x) => x.kind === 'quote' && !!nummer && x.number === nummer) ?? null);
+    },
     creditFor: (id) => wait(invoices.find((x) => x.kind === 'credit' && x.cancelsId === id) ?? null),
     async saveDraft(inv) {
       const id = inv.id ?? crypto.randomUUID();

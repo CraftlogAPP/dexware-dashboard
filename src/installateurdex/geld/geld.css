@@ -277,6 +277,10 @@
   background: rgba(245, 158, 11, 0.12);
   color: var(--text);
 }
+.idx-scope .idx-geld-achtung .btn {
+  display: block;
+  margin-top: 10px;
+}
 .idx-scope .idx-geld-check.warn {
   border-color: rgba(245, 158, 11, 0.55);
 }
