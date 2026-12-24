@@ -50,7 +50,8 @@ function PortalSwitch({ site, onChanged }: { site: Site; onChanged: () => void }
           {on ? <>🏠 freigegeben für <b>{email}</b></> : 'Kundenportal freigeben'}
           <span className="small muted" style={{ display: 'block' }}>
             Der Kunde meldet sich mit genau dieser E-Mail an (Code per Mail) und sieht Anlagen, Fristen, Einsätze und
-            Anfragen — ohne Unterschriften und Fotos. Den Zugang schickst du in der App beim Objekt.
+            Anfragen. Er sieht auch die Einsatzfotos und seine Unterschrift. Fotos mit der Beschriftung „Nur intern“ sieht
+            er nicht. Den Zugang schickst du in der App beim Objekt.
           </span>
         </span>
       </label>
