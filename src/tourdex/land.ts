@@ -5,10 +5,11 @@
 // Beträge und km-Sätze rechnet nur die App.
 //
 // Die App speichert ihr Land auf dem Handy, das Dashboard kennt es nicht. Darum die eigene Wahl auf der Seite „Fahrtenbuch“
-// (localStorage, je Browser), sonst eine Vorbelegung: Region der Browsersprache (wie die App mit der Region des Handys: Auf Reisen
-// ändert sich die Zeitzone, nicht das Land des Betriebs) → Zeitzone des Computers → Land zur Sprache → Deutschland. Englisch zählt
-// erst nach der Zeitzone: en-GB oder en-US steht auf vielen Computern außerhalb dieser Länder.
-// Deutsche Oberfläche in DE/AT/CH/LI: kein Feld, alles wie bisher.
+// (localStorage, je Browser), sonst eine Vorbelegung: Zeitzone des Computers → Region der Browsersprache → Land zur Sprache →
+// Deutschland. Die Zeitzone zählt zuerst, weil nl-NL, fr-FR und de-DE auch auf vielen Computern in Belgien, der Schweiz oder
+// Österreich stehen. Ausnahme deutsche Oberfläche: Steht die Zeitzone außerhalb von DE/AT/CH/LI und nennt der Browser eines dieser
+// vier Länder, gilt dieses. So bleiben Kilometer und Bericht eines deutschen Betriebs auf Reisen wie bisher.
+// Deutsche Oberfläche, Zeitzone und Land in DE/AT/CH/LI: kein Feld „Land“, alles wie bisher.
 // Getestet in tests/tourdex-land.test.mjs.
 import { $gebiet, $sprache } from '../i18n/index.ts';
 
@@ -66,17 +67,23 @@ const DACH: readonly Land[] = ['DE', 'AT', 'CH', 'LI'];
 
 export const istLand = (x: unknown): x is Land => typeof x === 'string' && Object.prototype.hasOwnProperty.call(LAENDER, x);
 
+const landDerZone = (zone: string): Land | null => (Object.prototype.hasOwnProperty.call(ZONE_LAND, zone) ? ZONE_LAND[zone] : null);
+
 /** Vorbelegung ohne eigene Wahl */
 export function vorbelegtesLand(u: { zone: string; browser: readonly string[]; sprache: string }): Land {
-  const region = (englisch: boolean): Land | null => {
-    for (const b of u.browser) {
-      const r = /-([A-Za-z]{2})$/.exec(b)?.[1]?.toUpperCase();
-      if (/^en\b/i.test(b) === englisch && istLand(r)) return r;
-    }
-    return null;
-  };
-  const zone = Object.prototype.hasOwnProperty.call(ZONE_LAND, u.zone) ? ZONE_LAND[u.zone] : null;
-  return region(false) ?? zone ?? region(true) ?? SPRACHE_LAND[u.sprache] ?? 'DE';
+  const regionen = u.browser.map((b) => ({ englisch: /^en\b/i.test(b), land: /-([A-Za-z]{2})$/.exec(b)?.[1]?.toUpperCase() }));
+  const zone = landDerZone(u.zone);
+  if (u.sprache === 'de' && zone && !DACH.includes(zone)) {
+    const heimat = regionen.find((r) => !r.englisch && istLand(r.land))?.land;
+    if (istLand(heimat) && DACH.includes(heimat)) return heimat;
+  }
+  const region = regionen.find((r) => istLand(r.land))?.land;
+  return zone ?? (istLand(region) ? region : null) ?? SPRACHE_LAND[u.sprache] ?? 'DE';
+}
+
+/** Feld „Land“ in deutscher Oberfläche ohne eigene Wahl: sobald Zeitzone oder erkanntes Land außerhalb von DE/AT/CH/LI liegt (z. B. Südtirol) */
+export function feldNoetig(zone: string, erkannt: Land): boolean {
+  return !DACH.includes(erkannt) || !DACH.includes(landDerZone(zone) ?? erkannt);
 }
 
 export const LAND_SPEICHER = 'dexware.tourdex.land';
@@ -94,7 +101,7 @@ function umgebung(): { zone: string; browser: readonly string[]; sprache: string
 
 /** eigene Wahl (null = keine); undefined = noch nicht gelesen */
 let wahl: Land | null | undefined;
-let vorgabe: { sprache: string; land: Land } | undefined;
+let vorgabe: { sprache: string; zone: string; land: Land } | undefined;
 
 function eigeneWahl(): Land | null {
   if (wahl === undefined) {
@@ -108,14 +115,18 @@ function eigeneWahl(): Land | null {
   return wahl;
 }
 
-/** Das eingestellte Land: eigene Wahl, sonst die Vorbelegung */
-export function land(): Land {
-  const w = eigeneWahl();
-  if (w) return w;
+/** Vorbelegung samt Zeitzone, je Sprache einmal ermittelt */
+function erkannt(): { zone: string; land: Land } {
   const s = $sprache();
-  if (vorgabe?.sprache !== s) vorgabe = { sprache: s, land: vorbelegtesLand(umgebung()) };
-  return vorgabe.land;
+  if (vorgabe?.sprache !== s) {
+    const u = umgebung();
+    vorgabe = { sprache: s, zone: u.zone, land: vorbelegtesLand(u) };
+  }
+  return vorgabe;
 }
+
+/** Das eingestellte Land: eigene Wahl, sonst die Vorbelegung */
+export const land = (): Land => eigeneWahl() ?? erkannt().land;
 
 export function landWaehlen(l: Land): void {
   wahl = l;
@@ -127,14 +138,14 @@ export function landWaehlen(l: Land): void {
 }
 
 /** Nur für Tests: Wahl und Vorbelegung festlegen (null = keine eigene Wahl, undefined = neu ermitteln) */
-export function landFuerTest(l: Land | null | undefined, vorbelegt?: Land): void {
+export function landFuerTest(l: Land | null | undefined, vorbelegt?: Land, zone = ''): void {
   wahl = l;
-  vorgabe = vorbelegt ? { sprache: $sprache(), land: vorbelegt } : undefined;
+  vorgabe = vorbelegt ? { sprache: $sprache(), zone, land: vorbelegt } : undefined;
 }
 
 /** Feld „Land“ zeigen? Nicht in deutscher Oberfläche in DE/AT/CH/LI (dort bleibt alles wie bisher), außer es wurde schon gewählt. */
 export function landWaehlbar(): boolean {
-  return $sprache() !== 'de' || eigeneWahl() !== null || !DACH.includes(land());
+  return $sprache() !== 'de' || eigeneWahl() !== null || feldNoetig(erkannt().zone, erkannt().land);
 }
 
 /** Auswahlliste, nach dem Namen in der eingestellten Sprache sortiert */

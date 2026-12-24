@@ -1,5 +1,5 @@
 // TourDex im Dashboard: Land, Meilen, Sprache (24.12.2026) —
-//   • Vorbelegung des Lands wie die App (Liste countries.ts), im Browser aus Region der Browsersprache, Zeitzone, Sprache
+//   • Vorbelegung des Lands wie die App (Liste countries.ts), im Browser aus Zeitzone, Browsersprache, Sprache
 //   • Großbritannien in Meilen, überall sonst Kilometer; gespeichert wird immer in Kilometern
 //   • PDF: Kasten „Elektronisch geführtes Fahrtenbuch“ nur auf Deutsch, Schlusssatz nach dem eingestellten Land
 //   • Excel: deutsche Oberfläche in Ortszeit Mitteleuropa wie bisher, sonst Zeitzone des Computers und ohne „Finanzamt“
@@ -22,9 +22,13 @@ const auf = (s) => K.spracheFuerTest(s, s === 'de' ? null : { ...WB.en, ...WB[s]
 
 console.log('Teil 1 — Land');
 const v = (zone, browser, sprache) => L.vorbelegtesLand({ zone, browser, sprache });
-check('Region der Browsersprache zuerst, wie die App: auf Reisen in London bleiben de-DE, de-AT und hu-HU bei Kilometern', v('Europe/London', ['de-DE', 'de', 'en-US', 'en'], 'de') === 'DE' && v('Europe/London', ['de-AT'], 'de') === 'AT' && v('Europe/London', ['en-GB', 'hu-HU'], 'hu') === 'HU' && v('Europe/Paris', ['nl-BE'], 'nl') === 'BE');
-check('Englisch sagt nichts über das Land: erst die Zeitzone, dann en-GB', v('Europe/Vienna', ['en-GB', 'en'], 'en') === 'AT' && v('Europe/London', ['en-US'], 'en') === 'GB' && v('UTC', ['en-GB'], 'en') === 'GB');
-check('ohne Region die Zeitzone: London GB, Budapest HU, Wien AT, Berlin DE (auch bei dänischer Oberfläche)', v('Europe/London', ['hu'], 'hu') === 'GB' && v('Europe/Budapest', ['en-GB'], 'en') === 'HU' && v('Europe/Vienna', ['de'], 'de') === 'AT' && v('Europe/Berlin', ['da'], 'da') === 'DE');
+check('Zeitzone zuerst: London GB, Budapest HU, Wien AT, Berlin DE (auch bei dänischer Oberfläche)', v('Europe/London', ['hu'], 'hu') === 'GB' && v('Europe/Budapest', ['en-GB'], 'en') === 'HU' && v('Europe/Vienna', ['de'], 'de') === 'AT' && v('Europe/Berlin', ['da'], 'da') === 'DE');
+check('Browsersprache aus dem Nachbarland ändert nichts: Brüssel nl-NL BE, Vaduz de-DE LI, Zürich fr-FR CH, Wien de-DE AT, London pl-PL GB', v('Europe/Brussels', ['nl-NL', 'nl'], 'nl') === 'BE' && v('Europe/Vaduz', ['de-DE', 'de'], 'de') === 'LI' && v('Europe/Zurich', ['fr-FR', 'fr'], 'fr') === 'CH' && v('Europe/Vienna', ['de-DE', 'de'], 'de') === 'AT' && v('Europe/London', ['pl-PL', 'pl'], 'pl') === 'GB');
+check('London en-GB: GB', v('Europe/London', ['en-GB', 'en'], 'en') === 'GB' && v('Europe/London', ['en-US'], 'en') === 'GB');
+check('deutsche Oberfläche auf Reisen: London und Rom mit de-DE bleiben DE, mit de-AT AT, auch wenn Englisch davor steht', v('Europe/London', ['de-DE', 'de', 'en-US', 'en'], 'de') === 'DE' && v('Europe/London', ['en-GB', 'de-DE'], 'de') === 'DE' && v('Europe/Rome', ['de-DE'], 'de') === 'DE' && v('Europe/London', ['de-AT'], 'de') === 'AT');
+check('deutsche Oberfläche, Browser nennt zuerst ein anderes Land oder keines: Zeitzone', v('Europe/Rome', ['de-IT'], 'de') === 'IT' && v('Europe/Rome', ['it-IT', 'de-DE'], 'de') === 'IT' && v('Europe/London', ['de', 'en-GB'], 'de') === 'GB');
+check('Feld auf Deutsch: Bozen und London mit de-DE ja; Berlin, Wien, Vaduz, Zürich und unbekannte Zeitzone nein', L.feldNoetig('Europe/Rome', 'DE') && L.feldNoetig('Europe/London', 'DE') && L.feldNoetig('', 'FR') && !L.feldNoetig('Europe/Berlin', 'DE') && !L.feldNoetig('Europe/Vienna', 'AT') && !L.feldNoetig('Europe/Vaduz', 'LI') && !L.feldNoetig('Europe/Zurich', 'CH') && !L.feldNoetig('', 'DE') && !L.feldNoetig('America/New_York', 'DE'));
+check('ohne bekannte Zeitzone die Region der Browsersprache', v('America/New_York', ['en-US', 'fr-FR'], 'fr') === 'FR' && v('UTC', ['en-GB'], 'en') === 'GB' && v('Asia/Tokyo', ['de-AT'], 'de') === 'AT');
 check('dann Land zur Sprache, sonst Deutschland', v('America/New_York', ['en-US', 'fr-FR'], 'fr') === 'FR' && v('UTC', ['pl'], 'pl') === 'PL' && v('', ['en-US'], 'en') === 'DE' && v('Asia/Tokyo', [''], 'de') === 'DE');
 const APP = `${process.env.TOURDEX_APP ?? 'C:/Users/2easy/Desktop/TourDex'}/src/constants/countries.ts`;
 if (existsSync(APP) && /neutral\?: boolean/.test(readFileSync(APP, 'utf8'))) {
@@ -39,6 +43,8 @@ L.landFuerTest(null, 'AT');
 check('deutsche Oberfläche in Österreich: kein Feld, Kilometer, Finanzamt-Satz', !L.landWaehlbar() && L.einheit() === 'km' && !L.landNeutral());
 L.landFuerTest('GB');
 check('schon gewählt: Feld bleibt sichtbar', L.landWaehlbar());
+L.landFuerTest(null, 'DE', 'Europe/Rome');
+check('deutsche Oberfläche in Südtirol mit de-DE: Feld sichtbar, bis zur Wahl Bericht wie bisher', L.landWaehlbar() && L.einheit() === 'km' && !L.landNeutral());
 L.landFuerTest(null, 'FR');
 check('deutsche Oberfläche in Frankreich: Feld sichtbar', L.landWaehlbar());
 auf('da');
