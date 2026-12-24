@@ -8,6 +8,7 @@ import {
   INSPECTION_HINTS,
   INSPECTION_LABELS,
   INSPECTION_SHORT,
+  NEUTRAL,
   SEVERITY_HINTS,
   SEVERITY_LABELS,
   SEVERITY_SHORT,
@@ -56,6 +57,7 @@ export const FEUERDEX_VOR_ORT: PruefConfig = {
     hint: INSPECTION_HINTS[id],
   })),
   dueKind: 'expert',
+  neutral: NEUTRAL,
   // Frist der Sachkundigen-Prüfung je Land des Betriebs: 2 Jahre (730 Tage), in der Schweiz vorsichtshalber ebenso; in den
   // meisten anderen Ländern 12 Monate (recht.ts).
   dueIntervalDays: (org) => expertIntervalDays(typeof org.land === 'string' ? org.land : null),

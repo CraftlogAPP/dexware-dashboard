@@ -3,6 +3,7 @@ import { FileDown } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { ohneQuelle } from '../../pruefen/landTexte';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDate, parseLocalDate, toInputDate } from '../../lib/format';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
@@ -79,8 +80,8 @@ export function Report() {
     <>
       <h1>Prüfbericht-PDF</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Prüfbericht Feuerlöscher je Standort und Zeitraum — mit Rechtsgrundlage
-        (ASR A2.2 / DIN 14406-4 / BetrSichV), Checklisten-Ergebnissen,
+        Prüfbericht Feuerlöscher je Standort und Zeitraum —{' '}
+        {ohneQuelle(orgCtx?.org.land, 'mit Rechtsgrundlage (ASR A2.2 / DIN 14406-4 / BetrSichV)')}, Checklisten-Ergebnissen,
         Feuerlöscher-Inventar inkl. Löschmitteleinheiten, Mängel-Liste im
         Ampelverfahren, GPS-Stempeln und Foto-Anhang. {pdfSaveHint()}
       </p>
