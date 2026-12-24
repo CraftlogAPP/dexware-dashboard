@@ -377,7 +377,8 @@ export function spracheWaehlen(s: Sprache): void {
  * Deutsch ohne Angabe: nichts.
  */
 export function kontoSprache(meta: unknown): void {
-  const c = typeof meta === 'string' ? (meta === 'no' || meta === 'nn' ? 'nb' : meta.toLowerCase()) : '';
+  // Spanisch gibt es nur in der CraftDex-App: im Dashboard Englisch, nicht Deutsch
+  const c = typeof meta === 'string' ? (meta === 'no' || meta === 'nn' ? 'nb' : /^es(-|$)/i.test(meta) ? 'en' : meta.toLowerCase()) : '';
   if (!istSprache(c)) return;
   const sp = speicher();
   if (!sp) return;

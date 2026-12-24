@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent,
 import { X } from 'lucide-react';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
+import { brauchtLeerEintrag } from '../lib/formWerte';
 
 /**
  * Generische Formular-Infrastruktur für die Bearbeiten-Funktionen:
@@ -275,8 +276,7 @@ function FieldInput({
       {def.required && ' *'}
       {kind === 'select' ? (
         <select value={str} required={def.required} onChange={(e) => onChange(e.target.value)}>
-          {/* „—“ nur, wenn das Feld keinen eigenen leeren Eintrag hat (z. B. „— kein Status —“) */}
-          {!def.required && !(def.options ?? []).some((o) => o.value === '') && <option value="">—</option>}
+          {brauchtLeerEintrag(def) && <option value="">—</option>}
           {def.required && str === '' && <option value="">{$t('rahmen.components.form.bitteWaehlen')}</option>}
           {(def.options ?? []).map((o) => (
             <option key={o.value} value={o.value}>

@@ -27,13 +27,15 @@ export function spracheErmitteln(u: SprachUmgebung): string {
     const n = c === 'no' || c === 'nn' ? 'nb' : c;
     return SPR.indexOf(n) >= 0 ? n : '';
   };
+  // Ausdrücklich gewünscht (Adresse, Konto, gemerkte Wahl), aber nur in einer App vorhanden (Spanisch in CraftDex): Englisch, nicht Deutsch
+  const wunsch = (x: unknown): string => code(x) || (/^(konto:)?es(-|$)/i.test(String(x == null ? '' : x)) ? 'en' : '');
   // Bereiche in mehreren Sprachen — die EINE Liste (Sprachwahl im Kopf: mehrsprachigerBereich unten)
   const BEREICHE = ['winterdex', 'objektdex', 'tourdex', 'craftdex'];
   const bereich = /^\/app\/([a-z0-9-]+)(\/|$)/.exec(String(u.pfad));
   if (!bereich || BEREICHE.indexOf(bereich[1]) < 0) return 'de';
   const l = /[?&]l=([A-Za-z-]{2,10})(&|$)/.exec(String(u.suche));
-  if (l && code(l[1])) return code(l[1]);
-  if (u.gespeichert && code(u.gespeichert)) return code(u.gespeichert);
+  if (l && wunsch(l[1])) return wunsch(l[1]);
+  if (u.gespeichert && wunsch(u.gespeichert)) return wunsch(u.gespeichert);
   const DACH = ['Europe/Vienna', 'Europe/Berlin', 'Europe/Zurich', 'Europe/Vaduz', 'Europe/Busingen'];
   if (DACH.indexOf(String(u.zone)) >= 0) return 'de';
   const liste = u.browser || [];

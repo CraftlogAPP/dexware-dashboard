@@ -50,6 +50,23 @@ if (existsSync(`${APP}/fr.ts`)) {
 console.log('[3] Sprachwahl');
 const wahl = (x) => W.spracheErmitteln({ pfad: '/app/craftdex/projekte', suche: '', gespeichert: null, browser: ['fr-FR'], zone: 'Europe/Paris', ...x });
 check('Frankreich Französisch, Wien und Berlin Deutsch, Link ?l=pl Polnisch', wahl({}) === 'fr' && wahl({ zone: 'Europe/Vienna' }) === 'de' && wahl({ zone: 'Europe/Berlin', browser: ['en-US'] }) === 'de' && wahl({ suche: '?l=pl' }) === 'pl');
+// Die CraftDex-App gibt es auch auf Spanisch, das Dashboard nicht: Englisch, nie Deutsch
+check('Spanisch → Englisch: Browser in Madrid, Link ?l=es, gemerkte Wahl und App-Konto (auch in Berlin)', wahl({ browser: ['es-ES', 'es', 'en'], zone: 'Europe/Madrid' }) === 'en' && wahl({ browser: ['es-ES'], zone: 'Europe/Madrid' }) === 'en' && wahl({ suche: '?l=es', zone: 'Europe/Berlin' }) === 'en' && wahl({ gespeichert: 'konto:es', zone: 'Europe/Berlin' }) === 'en');
+check('Spanisch auch in den anderen Bereichen Englisch, außerhalb Deutsch', ['winterdex', 'objektdex', 'tourdex'].every((b) => wahl({ pfad: `/app/${b}`, suche: '?l=es' }) === 'en') && wahl({ pfad: '/app/gurtdex', suche: '?l=es' }) === 'de');
+check('ohne spanischen Wunsch wie bisher: Berlin Deutsch, unbekannte Sprache im Link ohne Wirkung', wahl({ browser: ['es-ES'], zone: 'Europe/Berlin' }) === 'de' && wahl({ suche: '?l=xx', zone: 'Europe/Berlin' }) === 'de');
+{
+  const merk = new Map();
+  let neu = 0;
+  globalThis.localStorage = { getItem: (k) => merk.get(k) ?? null, setItem: (k, v) => merk.set(k, v) };
+  globalThis.location = { reload: () => (neu += 1) };
+  auf('de');
+  K.kontoSprache('es');
+  check('App-Konto auf Spanisch: Dashboard merkt Englisch und lädt einmal neu', merk.get(W.SPRACH_SPEICHER) === 'konto:en' && neu === 1, [...merk]);
+  K.kontoSprache('es');
+  check('keine Schleife', neu === 1);
+  delete globalThis.localStorage;
+  delete globalThis.location;
+}
 check('Sprachwahl im Kopf: CraftDex ja, GurtDex nein', W.mehrsprachigerBereich('/app/craftdex') && !W.mehrsprachigerBereich('/app/gurtdex'));
 
 console.log('[4] Kaufen nur auf Deutsch, alles andere in jeder Sprache');

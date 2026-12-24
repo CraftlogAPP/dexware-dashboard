@@ -35,3 +35,11 @@ export function localFromIso(iso: string | null | undefined): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
+
+/**
+ * Auswahlfeld: braucht es den allgemeinen leeren Eintrag „—“? Ja bei jedem freiwilligen Feld, außer es bringt selbst einen
+ * leeren Eintrag mit (z. B. „— kein Status —“, „— unbekannt —“). So lässt sich eine Angabe immer wieder entfernen, und es
+ * stehen nie zwei leere Einträge untereinander. Test: tests/form-auswahl.test.mjs.
+ */
+export const brauchtLeerEintrag = (def: { required?: boolean; options?: readonly { value: string }[] }): boolean =>
+  !def.required && !(def.options ?? []).some((o) => o.value === '');
