@@ -11,6 +11,7 @@ import {
   INSPECTION_HINTS,
   INSPECTION_LABELS,
   INSPECTION_SHORT,
+  NEUTRAL,
   SEVERITY_HINTS,
   SEVERITY_LABELS,
   SEVERITY_SHORT,
@@ -91,6 +92,7 @@ export const GURTDEX_VOR_ORT: PruefConfig = {
     hint: INSPECTION_HINTS[id],
   })),
   dueKind: 'expert',
+  neutral: NEUTRAL,
   // Sachkundigen-Prüfung von PSA gegen Absturz: im ganzen DACH-Raum jährlich (365 Tage); Großbritannien alle 6 Monate (recht.ts).
   dueIntervalDays: (org) => expertIntervalDays(typeof org.land === 'string' ? org.land : null),
   landRecht: { tabelle: RECHT },
