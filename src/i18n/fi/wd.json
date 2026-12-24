@@ -435,7 +435,7 @@
  "wd.api.einsatzKonnteNichtStorniert": "Käyntiä ei voitu mitätöidä",
  "wd.api.berichtsdatenKonntenNichtGeladen": "Raportin tietoja ei voitu ladata",
  "wd.api.winterdienstEinsaetzeKonntenNich": "Talvihoidon käyntejä ei voitu ladata",
- "wd.auftraggeberBericht.t18Uhr": "illalla",
+ "wd.auftraggeberBericht.mailUhrzeit": "illalla",
  "wd.auftraggeberBericht.ausDeinAuftraggeberBekommt": "Pois – tilaajasi ei saa sähköposteja.",
  "wd.auftraggeberBericht.deinAuftraggeberHatDie": "Tilaajasi on perunut raporttiviestien tilauksen. Hän voi tilata ne uudelleen itse viimeisen viestin linkistä.",
  "wd.auftraggeberBericht.derEmpfaengerHatEine": "Vastaanottaja merkitsi raporttiviestin roskapostiksi. Tähän osoitteeseen ei lähetetä enää viestejä.",

@@ -145,7 +145,7 @@ try {
   check('Browser wirklich auf UTC', (await main.ev(`new Date('2026-12-14T17:02:00Z').getHours()`)) === 17);
   check('Reihenfolge: erst Kunden-Link, dann Mail', await main.ev(`(() => { const k = document.querySelector('[data-kunden-link]'); return k.contains(${T}) && !!k.querySelector('code') && (k.querySelector('code').compareDocumentPosition(${T}) & 4) > 0; })()`));
   const t0 = await text();
-  check('Überschrift + Erklärung mit Auftraggeber-Name', /^Nachweis automatisch per Mail/.test(t0.trim()) && t0.includes('Hausverwaltung Beispiel GmbH bekommt nach jedem Tag mit Einsatz gegen 18 Uhr den Nachweis per Mail'), t0.slice(0, 200));
+  check('Überschrift + Erklärung mit Auftraggeber-Name', /^Nachweis automatisch per Mail/.test(t0.trim()) && t0.includes('Hausverwaltung Beispiel GmbH bekommt nach jedem Tag mit Einsatz abends den Nachweis per Mail'), t0.slice(0, 200));
   check('Adresse aus „Kontakt“ vorgeschlagen + Hinweis', (await main.ev(`${mailFeld}.value`)) === 'verwaltung@hv-beispiel.example' && t0.includes('Aus „Kontakt“ des Objekts übernommen – bitte prüfen.'));
   check('Schalter aus, keine Plakette ohne gespeicherte Adresse', (await main.ev(`${schalter}.checked`)) === false && (await plakette()) === null);
   await setze(mailFeld, 'verwaltung@hv-beispiel');
@@ -157,12 +157,12 @@ try {
   await klick(schalter);
   await sleep(400);
   check('Rückfrage wie in der App (Adresse klein, Objektname, frühere Einsätze nicht)',
-    dialoge.length === 1 && dialoge[0].typ === 'confirm' && dialoge[0].text.startsWith('Nachweis automatisch schicken?\n\nAb heute bekommt verwaltung@hv-beispiel.example nach jedem Tag mit Einsatz gegen 18 Uhr den Nachweis für „WEG Lindenweg 4“.') && dialoge[0].text.includes('Frühere Einsätze werden nicht geschickt.'),
+    dialoge.length === 1 && dialoge[0].typ === 'confirm' && dialoge[0].text.startsWith('Nachweis automatisch schicken?\n\nAb heute bekommt verwaltung@hv-beispiel.example nach jedem Tag mit Einsatz abends den Nachweis für „WEG Lindenweg 4“.') && dialoge[0].text.includes('Frühere Einsätze werden nicht geschickt.'),
     dialoge);
   check('… abgebrochen: bleibt aus', (await zustand()) === 'aus' && (await main.ev(`${schalter}.checked`)) === false);
   dialogAntwort = true;
   await klick(schalter);
-  check('… bestätigt: eingeschaltet, Plakette „Aktiv“, Satz mit 18 Uhr', (await warteAuf(`${T}?.getAttribute('data-bericht') === 'an'`)) && (await plakette()) === 'Aktiv' && (await text()).includes('Aktiv – nach jedem Tag mit Einsatz kommt gegen 18 Uhr eine Mail. An Tagen ohne Einsatz kommt keine.'), await text());
+  check('… bestätigt: eingeschaltet, Plakette „Aktiv“, Satz mit „abends“', (await warteAuf(`${T}?.getAttribute('data-bericht') === 'an'`)) && (await plakette()) === 'Aktiv' && (await text()).includes('Aktiv – nach jedem Tag mit Einsatz kommt abends eine Mail. An Tagen ohne Einsatz kommt keine.'), await text());
   check('… Meldung „eingeschaltet“, Schalter an, Adresse normalisiert', (await meldung()) === 'I: Nachweis per Mail eingeschaltet.' && (await main.ev(`${schalter}.checked`)) && (await main.ev(`${mailFeld}.value`)) === 'verwaltung@hv-beispiel.example', await meldung());
   check('kein „Neue Adresse speichern“ ohne Änderung', !(await main.ev(`!!${knopf('Neue Adresse speichern', T)}`)));
   console.log('  Bild:', await bild('A-pc-eingeschaltet.png'));

@@ -2705,8 +2705,8 @@
   "t": "Med opgaverne fra {{tagLang}} – sådan ville mailen komme om aftenen den dag."
  },
  "wd.AuftraggeberBerichtTeil.nachJedemTagMit": {
-  "de": " nach jedem Tag mit Einsatz gegen 18 Uhr den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.",
-  "t": " efter hver dag med opgaver dokumentationen pr. mail omkring kl. 18 – med klokkeslæt, GPS-bekræftelse og link til fotoene. Uden konto, uden app."
+  "de": " nach jedem Tag mit Einsatz abends den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.",
+  "t": " dokumentationen pr. mail om aftenen på dage med opgaver – med klokkeslæt, GPS-bekræftelse og link til fotoene. Uden konto, uden app."
  },
  "wd.AuftraggeberBerichtTeil.nachweisAutomatischPerMail": {
   "de": " Nachweis automatisch per Mail",
@@ -3895,8 +3895,8 @@
   "t": "{{mails}} mails"
  },
  "wd.auftraggeberBericht.nachweisAutomatischSchickenAb": {
-  "de": "Nachweis automatisch schicken?\n\nAb heute bekommt {{adresse}} nach jedem Tag mit Einsatz gegen {{MAIL_UHRZEIT}} den Nachweis für ",
-  "t": "Send dokumentationen automatisk?\n\nFra i dag får {{adresse}} efter hver dag med opgaver omkring {{MAIL_UHRZEIT}} dokumentationen for "
+  "de": "Nachweis automatisch schicken?\n\nAb heute bekommt {{adresse}} nach jedem Tag mit Einsatz {{MAIL_UHRZEIT}} den Nachweis für ",
+  "t": "Send dokumentationen automatisk?\n\nFra i dag får {{adresse}} {{MAIL_UHRZEIT}} på dage med opgaver dokumentationen for "
  },
  "wd.auftraggeberBericht.t1Mail": {
   "de": "1 Mail",

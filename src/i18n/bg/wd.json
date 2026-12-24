@@ -435,7 +435,7 @@
  "wd.api.einsatzKonnteNichtStorniert": "Обслужването не можа да бъде анулирано",
  "wd.api.berichtsdatenKonntenNichtGeladen": "Данните за отчета не можаха да бъдат заредени",
  "wd.api.winterdienstEinsaetzeKonntenNich": "Обслужванията по зимното поддържане не можаха да бъдат заредени",
- "wd.auftraggeberBericht.t18Uhr": "вечерта",
+ "wd.auftraggeberBericht.mailUhrzeit": "вечерта",
  "wd.auftraggeberBericht.ausDeinAuftraggeberBekommt": "Изкл. – възложителят ви не получава имейли.",
  "wd.auftraggeberBericht.deinAuftraggeberHatDie": "Възложителят ви се е отписал от имейлите с протоколи. Може да се запише отново сам чрез линка в последния имейл.",
  "wd.auftraggeberBericht.derEmpfaengerHatEine": "Получателят е отбелязал имейл с протокол като спам. На този адрес вече не се изпращат имейли.",

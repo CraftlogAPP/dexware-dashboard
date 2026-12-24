@@ -2746,8 +2746,8 @@
   "t": "Se zásahy ze dne {{tagLang}} – takto by e-mail přišel večer toho dne."
  },
  "wd.AuftraggeberBerichtTeil.nachJedemTagMit": {
-  "de": " nach jedem Tag mit Einsatz gegen 18 Uhr den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.",
-  "t": " po každém dni se zásahem kolem 18:00 doklad e-mailem – s časem, potvrzením GPS a odkazem na fotky. Bez účtu, bez aplikace."
+  "de": " nach jedem Tag mit Einsatz abends den Nachweis per Mail – mit Uhrzeit, GPS-Bestätigung und Link zu den Fotos. Ohne Konto, ohne App.",
+  "t": " po každém dni se zásahem večer doklad e-mailem – s časem, potvrzením GPS a odkazem na fotky. Bez účtu, bez aplikace."
  },
  "wd.AuftraggeberBerichtTeil.nachweisAutomatischPerMail": {
   "de": " Nachweis automatisch per Mail",
@@ -3986,8 +3986,8 @@
   "t": "{{mails}} e-maily"
  },
  "wd.auftraggeberBericht.nachweisAutomatischSchickenAb": {
-  "de": "Nachweis automatisch schicken?\n\nAb heute bekommt {{adresse}} nach jedem Tag mit Einsatz gegen {{MAIL_UHRZEIT}} den Nachweis für ",
-  "t": "Posílat doklad automaticky?\n\nOd dneška dostane {{adresse}} po každém dni se zásahem kolem {{MAIL_UHRZEIT}} doklad pro "
+  "de": "Nachweis automatisch schicken?\n\nAb heute bekommt {{adresse}} nach jedem Tag mit Einsatz {{MAIL_UHRZEIT}} den Nachweis für ",
+  "t": "Posílat doklad automaticky?\n\nOd dneška dostane {{adresse}} po každém dni se zásahem {{MAIL_UHRZEIT}} doklad pro "
  },
  "wd.auftraggeberBericht.t1Mail": {
   "de": "1 Mail",

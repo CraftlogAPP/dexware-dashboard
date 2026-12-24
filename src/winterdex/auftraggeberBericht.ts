@@ -1,5 +1,5 @@
 // Auftraggeber-Bericht (15.12.2026) im Dashboard: Der Betrieb schaltet je Objekt ein, dass der Auftraggeber nach jedem Tag
-// mit Einsatz automatisch den Nachweis per Mail bekommt (eine Sammelmail je Adresse, gegen 18 Uhr Ortszeit des Betriebs).
+// mit Einsatz automatisch den Nachweis per Mail bekommt (eine Sammelmail je Adresse, abends).
 // Dieselbe Einstellung wie in der App, dieselben Server-Funktionen und Texte (WinterDex mobile/src/lib/auftraggeberBericht.ts +
 // auftraggeberBerichtText.ts). Server: WinterDex supabase/NACHTRAG-AUFTRAGGEBER-BERICHT-2026-12-15.sql (Verwalten nur Inhaber
 // und Verwalter, Einschalten nur mit Pro — prüft der Server) + Edge Function „auftraggeber-bericht“ (Versand, Abmelden).
@@ -40,8 +40,8 @@ export interface BerichtStand {
 
 /** Höchstens so oft darf der Betrieb eine Adresse nach Rücklauf wieder freigeben (Server: 3). */
 export const MAX_RUECKLAUF = 3;
-/** Ungefähre Uhrzeit der Mail (Ortszeit) — Server: pg_cron 17:00/17:30 UTC = 18 Uhr MEZ. en/fi/ro/bg sagen „abends“ (dort 17 bzw. 19 Uhr). */
-const $MAIL_UHRZEIT = () => $t('wd.auftraggeberBericht.t18Uhr');
+/** Wann die Mail kommt: „abends“, keine feste Uhrzeit (wie die App) — Server: pg_cron 17:00/17:30 UTC = 18 Uhr MEZ, 19 Uhr Sommerzeit, je Land 17–20 Uhr. */
+const $MAIL_UHRZEIT = () => $t('wd.auftraggeberBericht.mailUhrzeit');
 export let MAIL_UHRZEIT = $MAIL_UHRZEIT();
 $modulText(() => (MAIL_UHRZEIT = $MAIL_UHRZEIT()));
 // Absender der Mail („{Betrieb} über WinterDex“ <support@dexware.app>): absenderAnzeige() in auftraggeberMail.ts — dieselbe

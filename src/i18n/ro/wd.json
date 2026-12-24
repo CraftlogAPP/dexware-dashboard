@@ -444,7 +444,7 @@
  "wd.api.einsatzKonnteNichtStorniert": "Intervenția nu a putut fi anulată",
  "wd.api.berichtsdatenKonntenNichtGeladen": "Datele raportului nu au putut fi încărcate",
  "wd.api.winterdienstEinsaetzeKonntenNich": "Intervențiile de deszăpezire nu au putut fi încărcate",
- "wd.auftraggeberBericht.t18Uhr": "seara",
+ "wd.auftraggeberBericht.mailUhrzeit": "seara",
  "wd.auftraggeberBericht.ausDeinAuftraggeberBekommt": "Dezactivat – clientul nu primește e-mailuri.",
  "wd.auftraggeberBericht.deinAuftraggeberHatDie": "Clientul s-a dezabonat de la e-mailurile cu dovezi. Se poate abona din nou singur, prin linkul din ultimul e-mail.",
  "wd.auftraggeberBericht.derEmpfaengerHatEine": "Destinatarul a raportat un e-mail cu dovezi ca spam. La această adresă nu se mai trimit e-mailuri.",

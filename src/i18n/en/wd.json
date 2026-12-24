@@ -435,7 +435,7 @@
  "wd.api.einsatzKonnteNichtStorniert": "Job could not be cancelled",
  "wd.api.berichtsdatenKonntenNichtGeladen": "Report data could not be loaded",
  "wd.api.winterdienstEinsaetzeKonntenNich": "Winter service jobs could not be loaded",
- "wd.auftraggeberBericht.t18Uhr": "in the evening",
+ "wd.auftraggeberBericht.mailUhrzeit": "in the evening",
  "wd.auftraggeberBericht.ausDeinAuftraggeberBekommt": "Off – your client doesn't receive any emails.",
  "wd.auftraggeberBericht.deinAuftraggeberHatDie": "Your client has unsubscribed from the record emails. They can subscribe again themselves using the link in the last email.",
  "wd.auftraggeberBericht.derEmpfaengerHatEine": "The recipient reported a record email as spam. No more emails will be sent to this address.",
