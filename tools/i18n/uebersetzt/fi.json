@@ -385,7 +385,7 @@
  },
  "rahmen.components.AboPage.nachEinerKuendigungBleibt": {
   "de": "Nach einer Kündigung bleibt der Tarif bis zum Ende des bezahlten Zeitraums aktiv. Widerruf und Erstattung laufen über Paddle (Link in der Kaufbestätigung) nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle; Hilfe: support@dexware.app.{{w}}",
-  "t": "Irtisanomisen jälkeen taso on voimassa maksetun jakson loppuun. Peruuttaminen ja maksun palautus hoidetaan Paddlen kautta lakisääteisen peruuttamisoikeuden ja Paddlen ostoehtojen mukaisesti; apua: support@dexware.app.{{w}}"
+  "t": "Irtisanomisen jälkeen taso on voimassa maksetun jakson loppuun. Peruuttaminen ja maksun palautus hoidetaan Paddlen kautta (linkki ostovahvistuksessa) lakisääteisen peruuttamisoikeuden ja Paddlen ostoehtojen mukaisesti; apua: support@dexware.app.{{w}}"
  },
  "rahmen.components.AboPage.nachEinerKuendigungBleibt2": {
   "de": "Nach einer Kündigung bleibt das Paket bis zum Ende des bezahlten Zeitraums aktiv. Widerruf und Erstattung bei einem Kauf im Browser laufen über Paddle nach dem gesetzlichen Widerrufsrecht und den Kaufbedingungen von Paddle; Hilfe: support@dexware.app.{{w}}",
