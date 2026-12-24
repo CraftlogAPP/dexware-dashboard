@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { FormDialog, isoFromLocal, localFromIso, num, orNull, s, type FormValues } from '../components/form';
 import { fetchWaehrungVorgabe, insertProject, updateProjectHead, type ProjectHeadInput } from './api';
-import { statusAusFormular } from './kopfRegeln';
-import { CATEGORY_LABELS, STATUS_LABELS, type ProjectStatus } from './types';
+import { positiverBetrag, statusAusFormular } from './kopfRegeln';
+import { CATEGORY_LABELS, STATUS_LABELS, bereichVon, type ProjectStatus } from './types';
 import { useAsync } from '../components/ui';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { waehrungZeichen } from './waehrung';
@@ -85,13 +85,17 @@ export function ProjectDialog({
   const zeichen = vorgabe.data ? ` (${waehrungZeichen(vorgabe.data)})` : '';
   async function onSave(v: FormValues) {
     const deadline = isoFromLocal(v.deadline);
+    const budget = num(v.budget);
+    if (budget != null && positiverBetrag(budget) == null) throw new Error('Bitte ein Budget größer als 0 eingeben oder das Feld leer lassen.');
+    const stunden = num(v.estimatedHours);
+    if (stunden != null && stunden < 0) throw new Error('Die geschätzten Stunden dürfen nicht unter 0 liegen.');
     const input: ProjectHeadInput = {
       title: s(v.title),
       category: s(v.category),
       status: statusAusFormular<ProjectStatus>(s(v.status)),
       description: orNull(v.description) ?? undefined,
-      estimatedHours: num(v.estimatedHours),
-      budget: num(v.budget),
+      estimatedHours: stunden,
+      budget: positiverBetrag(budget),
       customerName: orNull(v.customerName) ?? undefined,
       deadlineMs: deadline ? new Date(deadline).getTime() : null,
     };
@@ -129,7 +133,7 @@ export function ProjectDialog({
           ? { category: 'handwerk', status: '' }
           : {
               title: editing.title,
-              category: editing.category ?? 'handwerk',
+              category: bereichVon(editing.category),
               status: editing.status ?? '',
               customerName: editing.customerName ?? '',
               estimatedHours:

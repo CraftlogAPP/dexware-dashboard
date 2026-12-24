@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, num, orNull, s } from '../../components/form';
-import { fmtDate, fmtNum } from '../../lib/format';
+import { fmtDateTime, fmtNum } from '../../lib/format';
 import { datenBild, oeffneDatenBild } from '../../lib/datenBild';
 import {
   addCost,
@@ -18,8 +18,9 @@ import {
 } from '../api';
 import { ProjectDialog } from '../dialogs';
 import { ProjectStatusBadge } from '../badges';
+import { positiverBetrag } from '../kopfRegeln';
 import { formatBetrag, hatBetraege, projektWaehrung, waehrungZeichen } from '../waehrung';
-import { CATEGORY_LABELS, type ProjectData } from '../types';
+import { bereichText, type ProjectData } from '../types';
 
 export function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -83,12 +84,12 @@ export function ProjectDetail() {
                 <button className="btn ghost small" onClick={() => setEditingHead(true)}>
                   Bearbeiten
                 </button>
-                <ProjectStatusBadge status={p.status ?? null} />
+                {p.status && <ProjectStatusBadge status={p.status} />}
               </span>
             </div>
             <p className="muted">
-              {CATEGORY_LABELS[p.category] ?? p.category}
-              {p.deadline ? ` · Frist ${fmtDate(new Date(p.deadline.date).toISOString())}` : ''}
+              {bereichText(p)}
+              {p.deadline ? ` · Frist ${fmtDateTime(new Date(p.deadline.date).toISOString())}` : ''}
             </p>
 
             <div className="kpi-grid">
@@ -343,7 +344,7 @@ export function ProjectDetail() {
                 }}
                 fields={[
                   { key: 'name', label: 'Material', required: true },
-                  { key: 'amount', label: 'Menge', hint: 'optional, z. B. „5 m" oder „2 Stück"' },
+                  { key: 'amount', label: 'Menge', hint: 'optional, z. B. „5 m“ oder „2 Stück“' },
                 ]}
                 initial={{}}
               />
@@ -354,7 +355,9 @@ export function ProjectDetail() {
                 title="Kostenpunkt hinzufügen"
                 onClose={() => setAddingCost(false)}
                 onSave={async (v) => {
-                  await addCost(client, id!, s(v.name), num(v.price) ?? 0);
+                  const preis = positiverBetrag(num(v.price));
+                  if (preis == null) throw new Error('Bitte einen Betrag größer als 0 eingeben.');
+                  await addCost(client, id!, s(v.name), preis);
                   state.reload();
                 }}
                 fields={[

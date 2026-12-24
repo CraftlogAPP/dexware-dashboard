@@ -22,12 +22,36 @@ export const CATEGORY_LABELS: Record<string, string> = {
   sonstiges: '✦ Sonstiges',
 };
 
+/** Unterkategorien, nur im Bereich „Arbeit“ (App src/types CATEGORIES, getSubLabel) */
+const SUB_LABELS: Record<string, string> = {
+  buero: 'Büro',
+  material: 'Material',
+  projekt: 'Projekt',
+  meeting: 'Meeting',
+  admin: 'Admin',
+  kunde: 'Kunde',
+};
+
+/** Bereich wie in der App (migrateProject): alte flache Werte gehören zu „Handwerk“, Unbekanntes zu „Sonstiges“. */
+export function bereichVon(category: string | null | undefined): string {
+  if (category && CATEGORY_LABELS[category]) return category;
+  return ['holz', 'metall', 'elektronik', 'textil'].includes(category ?? '') ? 'handwerk' : 'sonstiges';
+}
+
+/** „💼 Arbeit · Büro“ oder nur „🛠️ Handwerk“ (App categoryLabel) */
+export function bereichText(p: { category: string | null; subcategory?: string | null }): string {
+  const bereich = bereichVon(p.category);
+  const unter = bereich === 'arbeit' ? SUB_LABELS[p.subcategory ?? ''] : undefined;
+  return unter ? `${CATEGORY_LABELS[bereich]} · ${unter}` : CATEGORY_LABELS[bereich];
+}
+
 /** Schmale Listen-Zeile — nur skalare Felder aus dem data-jsonb. */
 export interface ProjectSummary {
   id: string;
   updated_at: string;
   title: string | null;
   category: string | null;
+  subcategory?: string | null;
   status: ProjectStatus | null;
   estimated_hours: number | null;
   logged_hours: number | null;

@@ -15,7 +15,7 @@ check('neuestes Projekt mit Beträgen zählt', W.waehrungVorgabe([z('a', { budge
 check('bestehender Betrieb in der Schweiz bleibt bei Euro', W.waehrungVorgabe([z('a', { budget: 1 })], 'CH') === 'EUR');
 check('Beispiel-Projekte zählen nicht', W.waehrungVorgabe([z('seed-1', { budget: 1 })], 'CH') === 'CHF');
 check('ohne Beträge: Land des Browsers, sonst Euro', W.waehrungVorgabe([], W.browserLand('de-CH')) === 'CHF' && W.waehrungVorgabe([], W.browserLand('de')) === 'EUR' && W.waehrungVorgabe([], null) === 'EUR');
-check('Anzeige', W.formatBetrag(1500, 'EUR').replace(/\s/g, ' ') === '1.500,00 €' && W.formatBetrag(1500, 'CHF').replace(/\s/g, ' ') === '1.500,00 CHF');
+check('Anzeige', W.formatBetrag(1500, 'EUR').replace(/\s/g, ' ') === '1.500,00 €' && W.formatBetrag(1500, 'CHF').replace(/\s/g, ' ') === 'CHF 1’500.00' && W.formatBetrag(1500, 'PLN').replace(/\s/g, ' ') === '1.500,00 zł' && W.waehrungZeichen('SEK') === 'kr');
 
 console.log('Teil 2 — Speichern');
 const leer = { title: 'T', category: 'handwerk', estimatedHours: 1, loggedHours: 0, steps: [], materials: [], costs: [], createdAt: 5, updatedAt: 5 };
@@ -50,6 +50,11 @@ try {
   const { readFileSync } = await import('node:fs');
   const app = readFileSync('C:/Users/2easy/Desktop/CraftDex-wt-intl/src/lib/waehrung.ts', 'utf8');
   const land = (t) => /JE_LAND[^=]*= \{([\s\S]*?)\};/.exec(t)?.[1].replace(/\s+/g, ' ').trim();
+  const A = await import('file:///C:/Users/2easy/Desktop/CraftDex-wt-intl/src/lib/waehrung.ts');
+  const anders = [];
+  for (const s of ['de', 'en', 'fr', 'it', 'nl', 'pl', 'cs', 'hu', 'ro', 'bg', 'fi', 'sv', 'nb', 'da'])
+    for (const w of A.WAEHRUNGEN) for (const n of [0, 5, 12.5, 1500, 1234567.89, -40]) if (A.formatBetrag(n, w, s) !== W.formatBetrag(n, w, s)) anders.push([s, w, n]);
+  check('Beträge in 14 Sprachen und allen Währungen Zeichen für Zeichen wie die App', anders.length === 0 && A.WAEHRUNGEN.every((w) => A.waehrungZeichen(w) === W.waehrungZeichen(w)), anders.slice(0, 4));
   check('Länder wie in der App', !!land(app) && land(app) === land(quelle('src/craftdex/waehrung.ts')));
 } catch {
   console.log('  (App-Zweig nicht gefunden — Vergleich übersprungen)');

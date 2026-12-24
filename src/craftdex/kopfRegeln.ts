@@ -25,6 +25,29 @@ export function statusAusFormular<S extends string>(wert: string): S | undefined
   return wert ? (wert as S) : undefined;
 }
 
+export interface Kunde {
+  name?: string;
+  phone?: string;
+  address?: string;
+}
+
+/** Kunde nach dem Speichern: Ein geleerter Name wird entfernt, Telefon und Adresse aus der App bleiben; ganz leer = kein Kunde. */
+export function kundeMitName(vorher: Kunde | undefined, name: string | undefined): Kunde | undefined {
+  const k: Kunde = { ...vorher, name };
+  return k.name || k.phone || k.address ? k : undefined;
+}
+
+/** Unterkategorie gibt es nur im Bereich „Arbeit“; beim Wechsel des Bereichs fällt sie weg (App EditProjectScreen.selectMain). */
+export function unterkategorieNach(vorher: { category: string; subcategory?: string }, category: string): string | undefined {
+  return category === 'arbeit' && vorher.category === 'arbeit' ? vorher.subcategory : undefined;
+}
+
+/** Beträge wie in der App (src/lib/money.ts parsePositiveMoney): größer als 0, auf Cent gerundet; sonst null. */
+export function positiverBetrag(wert: number | null): number | null {
+  const cent = wert == null ? 0 : Math.round(wert * 100) / 100;
+  return cent > 0 ? cent : null;
+}
+
 /**
  * Inhalt einer gelöschten Cloud-Zeile — wortgleich mit der App (CraftDex src/storage/merge.ts deletedRowData): ein
  * gültiges, leeres Projekt OHNE Fotos und ohne Kundendaten. Vorher blieb beim Löschen im Dashboard der ganze Auftrag
