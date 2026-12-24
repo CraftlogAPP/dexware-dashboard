@@ -32,6 +32,29 @@ check('Frist-Feld mit Uhrzeit (App-Wort „Frist“)', /key: 'deadline', label: 
 check('Status-Feld nicht Pflicht, Option „— kein Status —“', /key: 'status',[\s\S]{0,140}options: \[\s*\{ value: '', label: '— kein Status —' \}/.test(dlg) && !/key: 'status',[^}]*required: true/.test(dlg));
 check('Neuer Auftrag ohne Status-Vorgabe (wie App)', dlg.includes("{ category: 'handwerk', status: '' }"));
 
+console.log('Teil 1b — Angaben ändern wie in der App (24.12.2026)');
+{
+  const arbeit = { ...blob, category: 'arbeit', subcategory: 'buero', customer: { name: 'Fam. Huber', phone: '0664 1234567' } };
+  const kopf = { title: 'Küche', category: 'arbeit', status: undefined, description: undefined, estimatedHours: 8, budget: null, customerName: 'Fam. Huber', deadlineMs: null };
+  const nach = async (start, aend) => {
+    const c = fakeClient({ projects: [{ id: 'p1', user_id: 'u1', deleted: false, data: structuredClone(start) }] });
+    await API.updateProjectHead(c, 'p1', { ...kopf, ...aend });
+    return c.tabellen.projects[0].data;
+  };
+  let d = await nach(arbeit, { customerName: undefined });
+  check('Kunde geleert → Name weg, Telefon aus der App bleibt', d.customer && d.customer.name === undefined && d.customer.phone === '0664 1234567', d.customer);
+  d = await nach({ ...arbeit, customer: { name: 'Fam. Huber' } }, { customerName: undefined });
+  check('Kunde nur mit Name geleert → kein Kunde', d.customer === undefined, d.customer);
+  d = await nach(arbeit, { estimatedHours: null });
+  check('geschätzte Stunden geleert → 0 statt still der alte Wert', d.estimatedHours === 0);
+  check('gleicher Bereich → Unterkategorie bleibt', d.subcategory === 'buero');
+  d = await nach(arbeit, { category: 'handwerk' });
+  check('anderer Bereich → Unterkategorie fällt weg', d.subcategory === undefined);
+  check('Betrag: nur größer als 0, auf Cent', K.positiverBetrag(0) === null && K.positiverBetrag(-5) === null && K.positiverBetrag(null) === null && K.positiverBetrag(12.345) === 12.35 && K.positiverBetrag(0.001) === null);
+  const T = await lade('src/craftdex/types.ts');
+  check('Bereich wie in der App: „Arbeit · Büro“, alte Werte zu Handwerk, Unbekanntes zu Sonstiges', T.bereichText({ category: 'arbeit', subcategory: 'buero' }) === '💼 Arbeit · Büro' && T.bereichText({ category: 'sport', subcategory: 'reha' }) === '🏃 Sport' && T.bereichVon('holz') === 'handwerk' && T.bereichVon('garten') === 'sonstiges' && T.bereichVon(null) === 'sonstiges');
+}
+
 console.log('Teil 2 — Löschen leert den Inhalt');
 const voll = { ...blob, customer: { name: 'Fam. Huber', phone: '0664 1234567', address: 'Hauptstraße 1' }, photoBase64: 'iVBORw0KGgo…', description: 'Küche' };
 const sb2 = fakeClient({ projects: [{ id: 'p1', user_id: 'u1', deleted: false, data: voll }] });

@@ -4,6 +4,8 @@
 //   • Es wird nie umgerechnet. Der erste Betrag eines Projekts legt die Währung fest.
 //   • Vorgabe für den ersten Betrag: neuestes Projekt mit Beträgen → Land des Browsers → Euro.
 
+import { sprache } from '../i18n/index.ts';
+
 const JE_LAND: Record<string, string> = {
   CH: 'CHF', LI: 'CHF', GB: 'GBP', GG: 'GBP', JE: 'GBP', IM: 'GBP', PL: 'PLN', CZ: 'CZK', HU: 'HUF', RO: 'RON',
   SE: 'SEK', NO: 'NOK', SJ: 'NOK', DK: 'DKK', GL: 'DKK', FO: 'DKK',
@@ -49,9 +51,31 @@ export function waehrungVorgabe(zeilen: WaehrungZeile[], land: string | null): s
 /** Land aus der Browser-Sprache („de-CH“ → CH), sonst null. */
 export const browserLand = (sprache: string | undefined): string | null => /[-_]([A-Za-z]{2})\b/.exec(sprache ?? '')?.[1] ?? null;
 
-export function formatBetrag(wert: number, waehrung: string): string {
-  return new Intl.NumberFormat('de-DE', { style: 'currency', currency: waehrung }).format(wert);
+const ZEICHEN: Record<string, string> = {
+  EUR: '€', CHF: 'CHF', GBP: '£', PLN: 'zł', CZK: 'Kč', HUF: 'Ft', RON: 'lei', SEK: 'kr', NOK: 'kr', DKK: 'kr',
+};
+
+/** Zeichen der Währung wie in der App; ein unbekanntes Kürzel bleibt sichtbar. */
+export const waehrungZeichen = (w: string): string => ZEICHEN[w] ?? w;
+
+const MIT_LEERZEICHEN = ['fr', 'pl', 'cs', 'hu', 'bg', 'fi', 'sv', 'nb'];
+
+/** Zahl eines Betrags wie in der App (src/lib/money.ts formatMoney): „1.500,00“, „1,500.00“, Franken „1’500.00“, „1 500,00“. */
+function betragZahl(wert: number, s: string, stellen: number, waehrung: string): string {
+  const [ganz, rest] = wert.toFixed(stellen).split('.');
+  const trenner = s === 'en' ? ',' : waehrung === 'CHF' ? '’' : MIT_LEERZEICHEN.includes(s) ? '\u00A0' : '.';
+  const gruppen = ganz.replace(/\B(?=(\d{3})+(?!\d))/g, trenner);
+  return gruppen + (rest ? (s === 'en' || waehrung === 'CHF' ? '.' : ',') + rest : '');
 }
 
-/** Zeichen für Feldnamen: „€“, „CHF“, „PLN“. */
-export const waehrungZeichen = (w: string): string => (w === 'EUR' ? '€' : w === 'GBP' ? '£' : w);
+/** Betrag mit Zeichen wie in der App (src/lib/waehrung.ts formatBetrag): „1.500,00 €“, „CHF 1’500.00“, „£1,500.00“, „1 500,00 zł“. */
+export function formatBetrag(wert: number, waehrung: string, s: string = sprache()): string {
+  const n = Number.isFinite(wert) ? wert : 0;
+  const minus = n < 0 ? '-' : '';
+  // Forint wird ohne Nachkommastellen geschrieben, außer jemand hat welche eingegeben
+  const zahl = betragZahl(Math.abs(n), s, waehrung === 'HUF' && Number.isInteger(n) ? 0 : 2, waehrung);
+  const z = waehrungZeichen(waehrung);
+  if (waehrung === 'GBP') return `${minus}${z}${zahl}`;
+  if (waehrung === 'CHF' || (waehrung === 'EUR' && s === 'nl')) return `${minus}${z}\u00A0${zahl}`;
+  return `${minus}${zahl}\u00A0${z}`;
+}

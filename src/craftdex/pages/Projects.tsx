@@ -11,6 +11,8 @@ import { formatBetrag, hatBetraege, projektWaehrung } from '../waehrung';
 import {
   CATEGORY_LABELS,
   STATUS_LABELS,
+  bereichText,
+  bereichVon,
   type ProjectStatus,
   type ProjectSummary,
 } from '../types';
@@ -66,7 +68,7 @@ export function Projects() {
   async function onDelete(p: ProjectSummary) {
     if (
       !window.confirm(
-        `Projekt „${p.title ?? 'ohne Titel'}" wirklich löschen? Das Projekt wird auch in der App gelöscht.`,
+        `Projekt „${p.title ?? 'ohne Titel'}“ wirklich löschen? Das Projekt wird auch in der App gelöscht.`,
       )
     )
       return;
@@ -88,8 +90,8 @@ export function Projects() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Alle Projekte mit Status, Stunden und Budget — Schritte,
-        Material und Fotos pflegt die App.
+        Alle Projekte mit Status, Stunden und Budget. Schritte, Material und Kosten findest du im
+        Projekt, Fotos kommen aus der App.
       </p>
 
       <div className="card" style={{ marginBottom: 16 }}>
@@ -127,7 +129,7 @@ export function Projects() {
           const projects = allProjects.filter(
             (p) =>
               (!status || p.status === status) &&
-              (!category || p.category === category),
+              (!category || bereichVon(p.category) === category),
           );
           return projects.length === 0 ? (
             <div className="card empty">Keine Projekte mit den gewählten Filtern.</div>
@@ -155,7 +157,7 @@ export function Projects() {
                           <Link to={p.id}>{p.title ?? '—'}</Link>
                         </td>
                         <td className="muted">
-                          {p.category ? (CATEGORY_LABELS[p.category] ?? p.category) : '—'}
+                          {bereichText(p)}
                         </td>
                         <td className="wrap muted">{p.customer_name ?? '—'}</td>
                         <td>

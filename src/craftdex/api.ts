@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail } from '../lib/orgApi';
 import { fetchAllOf } from '../lib/completeQueries';
-import { deletedRowData, naechsteFrist } from './kopfRegeln';
+import { deletedRowData, kundeMitName, naechsteFrist, unterkategorieNach } from './kopfRegeln';
 import { browserLand, hatBetraege, mitWaehrung, waehrungVorgabe, type WaehrungZeile } from './waehrung';
 import type {
   MaterialCost,
@@ -22,6 +22,7 @@ const SUMMARY_COLS = [
   'updated_at',
   'title:data->>title',
   'category:data->>category',
+  'subcategory:data->>subcategory',
   'status:data->>status',
   'estimated_hours:data->estimatedHours',
   'logged_hours:data->loggedHours',
@@ -111,15 +112,14 @@ export async function updateProjectHead(
     ...prev,
     title: input.title,
     category: input.category,
+    subcategory: unterkategorieNach(prev, input.category),
     status: input.status,
     description: input.description,
-    estimatedHours: input.estimatedHours ?? prev.estimatedHours ?? 0,
+    estimatedHours: input.estimatedHours ?? 0,
     budget: input.budget ?? undefined,
     // Unveränderter Termin bleibt samt notificationId (Erinnerung in der App), neuer ohne — die App plant nach.
     deadline: naechsteFrist(prev.deadline, input.deadlineMs),
-    customer: input.customerName
-      ? { ...prev.customer, name: input.customerName }
-      : prev.customer,
+    customer: kundeMitName(prev.customer, input.customerName),
   }), input.budget != null);
 }
 
