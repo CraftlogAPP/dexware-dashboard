@@ -158,9 +158,17 @@ function Editor({ initial }: { initial: Loaded }) {
   const [stored, setStored] = useState(initial.stored);
   const [draft, setDraft] = useState(initial.draft);
   const [angebot, setAngebot] = useState(initial.angebot ?? null);
-  const aktuell = useRef(draft);
-  aktuell.current = draft;
   const [siteId, setSiteId] = useState(initial.siteId);
+  /** zuletzt gezeigter Stand und ob der Beleg noch offen ist, für die Zeit, in der vor dem Ausstellen das Angebot gesucht wird */
+  const aktuell = useRef({ draft, siteId });
+  aktuell.current = { draft, siteId };
+  const offen = useRef(true);
+  useEffect(() => {
+    offen.current = true;
+    return () => {
+      offen.current = false;
+    };
+  }, []);
   const [keys, setKeys] = useState<number[]>(() => initial.draft.lines.map((_, i) => i));
   const nextKey = useRef(initial.draft.lines.length);
   const [dirty, setDirty] = useState(false);
@@ -325,9 +333,10 @@ function Editor({ initial }: { initial: Loaded }) {
     if (!angebot && (quote ? draft.replacesQuote : draft.fromQuote)) {
       setBusy('issue');
       const a = await geld.angebotZu(org.id, draft).catch(() => null);
+      if (!offen.current) return;
       setBusy(null);
       setAngebot(a);
-      if (aktuell.current !== draft) {
+      if (aktuell.current.draft !== draft || aktuell.current.siteId !== siteId) {
         setNotice({ tone: 'error', text: 'Der Entwurf wurde gerade noch geändert. Bitte noch einmal ausstellen.' });
         return;
       }

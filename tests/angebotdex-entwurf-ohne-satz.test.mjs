@@ -169,7 +169,7 @@ check('Knopf nimmt den Rabatt mit: je Satz eine Zeile, Betrag gleich', J(altK.li
 
 const seite = quelle('src/installateurdex/geld/Beleg.tsx');
 check('Hinweis lebt mit dem Entwurf, steht auch in der Rückfrage, Angebot wird vor dem Ausstellen noch einmal gesucht', seite.includes('const ustHinweis = editable ? ohneSatzHinweis(angebot, draft, profile) : undefined;') && seite.includes('let ust = ustHinweis?.text;') && seite.includes('const a = await geld.angebotZu(org.id, draft).catch(() => null);') && /window\.confirm\([\s\S]{0,900}\$\{ust \?/.test(seite));
-check('während der Suche geändert: nicht den alten Stand ausstellen', /if \(aktuell\.current !== draft\) \{\s*setNotice\([^;]*;\s*return;/.test(seite));
+check('während der Suche geändert: nicht den alten Stand ausstellen', /if \(!offen\.current\) return;[^]*?if \(aktuell\.current\.draft !== draft \|\| aktuell\.current\.siteId !== siteId\) \{\s*setNotice\([^;]*;\s*return;/.test(seite));
 check('Knopf nur bei Positionen mit 0 %', /ustHinweis\.nullen\.length > 0 && \(\s*<button/.test(seite) && /idx-geld-achtung">\s*<b>⚠️ Achtung:<\/b> \{ustHinweis\.text\}/.test(seite));
 check('Editor ergänzt nur Entwürfe, beim Öffnen und nach dem Speichern', seite.includes("draft: inv.status === 'draft' ? entwurfErgaenzen(inv.data, profile) : inv.data,") && seite.includes("const d = next.status === 'draft' ? entwurfErgaenzen(next.data, profile) : next.data;") && seite.includes('draft: rechnungAusAngebot(q, profile, localDay()),'));
 ende();
