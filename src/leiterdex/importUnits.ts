@@ -2,6 +2,7 @@
 // pruefen/importUnits.ts + components/ImportWizard.tsx. Hier nur die LeiterDex-Felder (wie Formular und Prüfbuch-Export)
 // und das Schreiben über api.ts (siteRow/ladderRow = dieselben Zeilen wie beim Anlegen von Hand).
 
+import { laengeInMetern } from '../lib/importValues';
 import { cap, oneLine, pickOption, type ImportField } from '../lib/tableImport';
 import type { UnitImportDef, UnitImportSpec } from '../pruefen/importUnits';
 import { fetchLadders, fetchSites, insertLadders, insertSites, ladderRow, siteRow, type LadderInput } from './api';
@@ -74,8 +75,10 @@ export const LEITERDEX_IMPORT_SPEC: UnitImportSpec<Ladder, LadderData> = {
   nameLabel: 'Bezeichnung',
   nameHeaders: ['leiternummer', 'leiternr', 'inventarnummer', 'inventarnr', 'nummer'],
   fields: FIELDS,
-  build(get) {
+  build(get, headerOf) {
     const hints: string[] = [];
+    const length = laengeInMetern(get('length_m'), headerOf('length_m'));
+    if (length.note) hints.push(length.note);
     const cat = pickOption(get('category'), options(LADDER_CATEGORIES), CATEGORY_SYNONYMS, CATEGORY_DEFAULT);
     if (cat.how === 'unknown') hints.push(`Bauart „${oneLine(get('category'))}“ unbekannt → ${CATEGORY_DEFAULT}`);
     if (cat.how === 'empty') hints.push(`Bauart fehlt → ${CATEGORY_DEFAULT}`);
@@ -91,7 +94,7 @@ export const LEITERDEX_IMPORT_SPEC: UnitImportSpec<Ladder, LadderData> = {
         material: mat.value,
         manufacturer: text(get('manufacturer'), 120),
         purchase_year: text(get('purchase_year'), 10),
-        length_m: text(get('length_m'), 20),
+        length_m: length.value,
         rung_count: text(get('rung_count'), 20),
       },
       hints,

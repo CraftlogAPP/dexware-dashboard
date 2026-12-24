@@ -34,7 +34,6 @@ import {
   dataRows,
   insertInChunks,
   oneLine,
-  parseDay,
   yesNo,
   type ImportAdapter,
   type ImportField,
@@ -45,8 +44,8 @@ import {
   type Mapping,
   type Table,
 } from '../lib/tableImport';
-import { monthsFromCell, textOrNull } from '../lib/importValues';
-import { kopfLeser, wertLeser } from '../pruefen/importSprachen';
+import { monthsFromCell, tagVorbei, textOrNull } from '../lib/importValues';
+import { istStatus, kopfLeser, wertLeser } from '../pruefen/importSprachen';
 import { downloadXlsx, type XlsxSheet } from '../lib/xlsx';
 import {
   customerRow,
@@ -210,10 +209,10 @@ export function protectionClassOf(raw: string): { value: ProtectionClass | null;
   return { value: null, how: 'unknown' };
 }
 
-/** Ausgesondert laut Liste? „ja“, „ausgesondert“ (Status der Geräteliste), ein Datum (Spalte „Ausgesondert am“) … */
+/** Ausgesondert laut Liste? „ja“, „ausgesondert“ (Status der Geräteliste), ein Datum bis heute (Spalte „Ausgesondert am“) … */
 export function isRetiredCell(raw: string): boolean {
   if (!raw.trim()) return false;
-  if (yesNo(raw) === true || parseDay(raw)) return true;
+  if (yesNo(raw) === true || tagVorbei(raw)) return true;
   return /ausgesondert|ausgemustert|verschrottet|stillgelegt|ausser betrieb|entsorgt/.test(cmpKey(raw));
 }
 
@@ -287,9 +286,10 @@ export function planDevices(args: DevicePlanArgs): DevicePlan {
   const intervalColumn = args.mapping[F.interval] !== undefined;
   // „ausgesondert“ in einer anderen Sprache → deutsch
   const deutsch = wertLeser('pruefdex', { weg: F.retired });
+  const headerOf = (key: string) => (args.hasHeader ? (args.table.rows[0]?.[args.mapping[key] ?? -1] ?? '') : '');
 
   const rows = dataRows(args.table, args.hasHeader).map(({ cells, line }, i): ImportPlanRow<DevicePayload> => {
-    const get = (key: string) => deutsch(key, cellOf(cells, args.mapping, key));
+    const get = (key: string) => deutsch(key, cellOf(cells, args.mapping, key), headerOf(key));
     const name = cap(oneLine(get(F.name)), 200);
     const row: ImportPlanRow<DevicePayload> = { i, line, status: 'ok', reason: '', title: name, sub: '', cells: ['', ''], hints: [], payload: null };
     const skip = (reason: string) => {
@@ -298,7 +298,10 @@ export function planDevices(args: DevicePlanArgs): DevicePlan {
       return row;
     };
     if (!name) return skip('Bezeichnung fehlt');
-    if (isRetiredCell(get(F.retired))) return skip('ausgesondert — wird nicht übernommen');
+    const weg = get(F.retired);
+    if (isRetiredCell(weg)) return skip('ausgesondert — wird nicht übernommen');
+    // Spalte „Ausgesondert“ mit etwas anderem als ja/nein (auch ein späteres Datum); in „Status“ steht sonst meist die Fälligkeit
+    if (yesNo(weg) === null && !istStatus(headerOf(F.retired))) row.hints.push(`Ausgesondert: „${oneLine(weg)}“ unklar → wird übernommen`);
 
     // Kunde: vorhandener, neuer oder der gewählte für Zeilen ohne Kunde
     const custText = cap(oneLine(get(F.customer)), 200);
@@ -330,7 +333,7 @@ export function planDevices(args: DevicePlanArgs): DevicePlan {
     const intervalRaw = oneLine(get(F.interval));
     let interval = INTERVAL_DEFAULT;
     if (intervalRaw) {
-      const n = monthsFromCell(intervalRaw);
+      const n = monthsFromCell(intervalRaw, 120, headerOf(F.interval));
       if (n === null) row.hints.push(`Prüfintervall „${intervalRaw}“ nicht erkannt → ${INTERVAL_DEFAULT} Monate`);
       else interval = n;
     }

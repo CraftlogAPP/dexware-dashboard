@@ -47,6 +47,7 @@ import {
 } from '../lib/tableImport';
 import { downloadXlsx, type XlsxSheet } from '../lib/xlsx';
 import { isSiteMode, siteFkOf, wordsOf, type PruefConfig } from './config';
+import { tagVorbei } from '../lib/importValues';
 import { kopfLeser, wertLeser } from './importSprachen';
 import { gateText, importPro, siteGate, siteGateText, unitGate } from './pro';
 
@@ -354,7 +355,7 @@ export function planUnits<U extends { id: string; name: string }, I>(spec: UnitI
   const deutsch = wertLeser(cfg.appId, { weg: BASE.retired, status: BASE.siteStatus });
 
   const rows = dataRows(args.table, args.hasHeader).map(({ cells, line }, i): ImportPlanRow<UnitPayload<I>> => {
-    const get = (key: string) => deutsch(key, cellOf(cells, args.mapping, key));
+    const get = (key: string) => deutsch(key, cellOf(cells, args.mapping, key), headerOf(key));
     const name = cap(oneLine(get(BASE.name)), 120);
     const row: ImportPlanRow<UnitPayload<I>> = { i, line, status: 'ok', reason: '', title: name, sub: '', cells: [''], hints: [], payload: null };
     const skip = (reason: string) => {
@@ -365,9 +366,9 @@ export function planUnits<U extends { id: string; name: string }, I>(spec: UnitI
     const siteText = cap(oneLine(get(BASE.site)), 120);
     if (!name && !siteMode) return skip(`${spec.nameLabel} fehlt`);
     if (!name && !siteText) return skip(`${S.one} fehlt`);
-    // ein Datum heißt „ausgesondert am …“; was sich nicht lesen lässt, wird übernommen — mit Hinweis
+    // ein Datum bis heute heißt „ausgesondert am …“; was noch kommt oder sich nicht lesen lässt, wird übernommen — mit Hinweis
     const weg = get(BASE.retired);
-    if (name && (yesNo(weg) === true || parseDay(weg))) return skip(`${spec.retiredHeader.toLowerCase()} — wird nicht übernommen`);
+    if (name && (yesNo(weg) === true || tagVorbei(weg))) return skip(`${spec.retiredHeader.toLowerCase()} — wird nicht übernommen`);
     if (name && yesNo(weg) === null) row.hints.push(`${spec.retiredHeader}: „${oneLine(weg)}“ unklar → wird übernommen`);
 
     // Standort: vorhandener, neuer oder der gewählte für Zeilen ohne Standort

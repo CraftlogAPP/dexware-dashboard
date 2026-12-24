@@ -77,10 +77,13 @@ export function extinguisherTypeLabel(category: string, buildType: string): stri
   return [category, buildType].filter(Boolean).join(' · ') || '—';
 }
 
+/** „10“ → „10 LE“; andere Angaben („21A 113B“) bleiben, wie sie sind */
+export const leText = (le: string): string => (/^\d+(?:[.,]\d+)?$/.test(le.trim()) ? `${le} LE` : le);
+
 /** Füllmengen-Label fürs Inventar (z. B. „6 kg · 10 LE"). */
 export function fillingLabel(fillingKg: string | null, ratingLE: string | null): string {
   const parts: string[] = [];
   if (fillingKg) parts.push(`${fillingKg} kg/l`);
-  if (ratingLE) parts.push(`${ratingLE} LE`);
+  if (ratingLE) parts.push(leText(ratingLE));
   return parts.length ? parts.join(' · ') : '—';
 }

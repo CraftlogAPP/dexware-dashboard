@@ -100,6 +100,49 @@ for (const [app, s, kopf, zeile, soll] of LISTEN) {
   check('unklare Angabe → übernommen, aber mit Hinweis', status('vielleicht').status === 'ok' && unklar('vielleicht'));
 }
 
+// ------------------------------------------------------------------------------------------------ Zahlen und Einheiten
+{
+  const wert = (app, kopf, z, key) => {
+    const r = lies(app, [[app === 'regaldex' ? 'Regalzeile' : 'Name', app === 'pruefdex' ? 'Kunde' : 'Standort', kopf], ['X-1', 'Ort', z]]).plan.rows[0];
+    return { w: (r.payload.input ?? r.payload)[key], h: r.hints.filter((h) => /nicht erkannt|nicht in Metern/.test(h)).length };
+  };
+  const pruefe = (name, app, key, faelle) => {
+    const f = faelle.filter(([k, z, soll]) => { const { w, h } = wert(app, k, z, key); return soll === null ? !h : w !== soll || h; });
+    check(name, !f.length, f.map(([k, z, soll]) => `${k} „${z}“: ${JSON.stringify(wert(app, k, z, key))}, soll ${soll}`).join(' · '));
+  };
+  pruefe('HebeDex Tragfähigkeit: Tausender und Einheiten', 'hebedex', 'wll_kg', [
+    ['Tragfähigkeit', '2.000 kg', 2000], ['Tragfähigkeit', '2,000 kg', 2000], ['Tragfähigkeit', '2 000 kg', 2000], ['Tragfähigkeit', '2’000 kg', 2000], ['WLL (kg)', '1,500', 1500], ['WLL (kg)', '12,500', 12500], ['WLL (kg)', '50', 50],
+    ['Tragfähigkeit', '2 t', 2000], ['Tragfähigkeit', '2,5t', 2500], ['Tragfähigkeit', '2.500 t', 2500], ['Tragfähigkeit', '750 kg', 750], ['Tragfähigkeit', '2000', 2000], ['Tragfähigkeit', '2', 2000], ['Tragfähigkeit', '0,5', 500], ['Tragfähigkeit', '0,500', 500],
+    ['WLL (t)', '1,12', 1120], ['Capacité (kg)', '1000', 1000], ['Товароносимост', '750 кг', 750], ['Zurrkraft LC (daN)', '2500', 2500], ['Tragfähigkeit', '2500 daN', 2500], ['WLL (lbs)', '4400', null], ['WLL', '2000 lbs', null],
+  ]);
+  pruefe('PrüfDex Prüfintervall: Jahre und Monate in anderen Sprachen, Unbekanntes mit Hinweis', 'pruefdex', 'interval_months', [
+    ...['6', '6 Monate', '12 M', '1 Jahr', '2 Jahre', '1,5 Jahre', 'jährlich', 'halbjährlich', '24 Monate (Büro)', 'alle 12 Monate', '1 J.', '6.'].map((z, i) => ['Prüfintervall', z, [6, 6, 12, 12, 24, 18, 12, 6, 24, 12, 12, 6][i]]),
+    ...['1 year', '1 an', '1 anno', '1 jaar', '1 år', '1 vuosi', '1 rok', '1 év', '1 година'].map((z) => ['Prüfintervall', z, 12]),
+    ...['2 years', '2 ans', '2 anni', '2 jaar', '2 år', '2 vuotta', '2 lata', '2 roky', '2 év', '2 ani', '2 години', 'every 2 years', 'tous les 2 ans'].map((z) => ['Prüfintervall', z, 24]),
+    ...['6 months', '6 mois', '6 mesi', '6 maanden', '6 måneder', '6 månader', '6 kuukautta', '6 miesięcy', '6 měsíců', '6 hónap', '6 luni', '6 месеца'].map((z) => ['Prüfintervall', z, 6]),
+    ['Interval (years)', '2', 24], ['Intervall (Jahre)', '1', 12], ['Időköz (év)', '2', 24], ['Interval (months)', '6', 6], ['Interval (weeks)', '26', null],
+    ['Prüfintervall', '3 xyz', null], ['Prüfintervall', '4 Wochen', null], ['Prüfintervall', '26 weeks', null], ['Prüfintervall', 'annual', null],
+  ]);
+  pruefe('LeiterDex Länge: Meter, cm, mm; Fuß mit Hinweis', 'leiterdex', 'length_m', [['Länge (m)', '2,5', '2,5'], ['Länge', '2.5 m', '2.5'], ['Länge (cm)', '250', '2,5'], ['Length', '2500 mm', '2,5'], ['Länge', '3x9', '3x9'], ['Length (ft)', '10', null], ['Length', '10 ft', null], ['Length (in)', '100', null]]);
+  pruefe('RegalDex Fachlast', 'regaldex', 'bay_load_kg', [['Fachlast (kg)', '2,000', '2000'], ['Fachlast', '2.000 kg', '2000'], ['Fachlast', '2 t', '2000'], ['Fachlast', '1,5 t', '1500'], ['Fachlast', '750 кг', '750'], ['Fachlast (kg)', '350,5', '350,5']]);
+  const { fillingLabel } = await lade('src/feuerdex/labels.ts');
+  check('FeuerDex: „LE“ nur hinter Zahlen', fillingLabel('6', '10') === '6 kg/l · 10 LE' && fillingLabel(null, '21A 113B') === '21A 113B', fillingLabel(null, '21A 113B'));
+}
+
+// ------------------------------------------------------------------------------------------------ Datum und Status bei „ausgesondert“
+{
+  const { tagVorbei } = await lade('src/lib/importValues.ts');
+  const am = new Date(2026, 11, 24, 9);
+  check('Datum bis heute zählt, späteres nicht', [['24.12.2026', true], ['25.12.2026', false], ['01.06.2031', false], ['2025-03-14', true], ['14/03/2025', true], ['12/24/2026', true], ['14-3-2025', true], ['2031', null], ['', null]].every(([z, soll]) => tagVorbei(z, am) === soll));
+  const gurt = (z) => lies('gurtdex', [['Name', 'Site', 'Retired'], ['H-1', 'Depot', z]]).plan.rows[0];
+  check('späteres Datum → übernommen mit Hinweis (GurtDex, PrüfDex)', gurt('01.06.2099').status === 'ok' && gurt('01.06.2099').hints.some((h) => /unklar/.test(h)) && (() => { const r = lies('pruefdex', [['Gerät', 'Kunde', 'Ausgesondert'], ['B', 'H', '01.06.2099']]).plan.rows[0]; return r.status === 'ok' && r.hints.some((h) => /unklar/.test(h)); })());
+  const status = (kopf, z) => lies('pruefdex', [['Gerät', 'Kunde', kopf], ['B', 'H', z]]).plan.rows[0];
+  const bleibt = [['Status', 'da'], ['Status', 'afgekeurd'], ['Tila', 'hylätty'], ['Tila', 'Hylätty'], ['Stato', 'sì'], ['Stan', 'tak'], ['Status', 'überfällig'], ['Status', 'OK']];
+  check('Spalte „Status“: „da“, „tak“ und durchgefallen sind nicht ausgesondert, ohne Hinweis', bleibt.every(([k, z]) => status(k, z).status === 'ok' && !status(k, z).hints.some((h) => /Ausgesondert/.test(h))), bleibt.filter(([k, z]) => status(k, z).status !== 'ok' || status(k, z).hints.length).join(' · '));
+  const weg = [['Status', 'ausgesondert'], ['Status', 'retired'], ['Tila', 'poistettu käytöstä'], ['Stan', 'wycofany'], ['Ausgesondert', 'da'], ['Ausgesondert', 'hylätty'], ['Ausgesondert', 'ja']];
+  check('… „retired“, „wycofany“ und die Spalte „Ausgesondert“ schon', weg.every(([k, z]) => status(k, z).status === 'skip'), weg.filter(([k, z]) => status(k, z).status !== 'skip').join(' · '));
+}
+
 // ------------------------------------------------------------------------------------------------ Namen in anderer Schrift
 {
   const { plan } = lies('leiterdex', [['Наименование', 'Обект'], ['Стълба А', 'Склад Изток'], ['Стълба Б', 'Склад Запад'], ['Стълба А', 'Склад Изток']]);

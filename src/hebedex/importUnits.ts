@@ -3,7 +3,8 @@
 // Prüfbuch-Export) und das Schreiben über api.ts (siteRow/itemRow = dieselben Zeilen wie beim Anlegen von Hand).
 // Wie das Formular: Nenndicke nur bei Ketten und Drahtseilen, Seilart nur bei Drahtseilen, Tragfähigkeit „2 t“/„750 kg“.
 
-import { cap, headerKey, oneLine, pickOption, type ImportField } from '../lib/tableImport';
+import { laengeInMetern } from '../lib/importValues';
+import { cap, oneLine, pickOption, type ImportField } from '../lib/tableImport';
 import type { UnitImportDef, UnitImportSpec } from '../pruefen/importUnits';
 import { fetchItems, fetchSites, insertItems, insertSites, itemRow, siteRow, type ItemInput } from './api';
 import { HEBEDEX_EXPORT } from './exportLists';
@@ -90,12 +91,13 @@ const text = (s: string, n: number) => {
 export function wllFromCell(raw: string, header: string): number | null | undefined {
   const t = oneLine(raw);
   if (!t) return null;
-  if (/^\d+(?:[.,]\d+)?$/.test(t)) {
-    const n = parseFloat(t.replace(',', '.'));
-    if (/kg/.test(headerKey(header)) && n > 0) return Math.round(n);
-    if (/\(\s*t\s*\)/i.test(header) && n > 0) return Math.round(n * 1000);
+  if (/\d$/.test(t)) {
+    // 1 daN ≈ 1 kg (Zurrkraft LC); Pfund und kN rechnen wir nicht um
+    if (/kg|кг|dan(?![a-z])/i.test(header)) return parseWll(`${t} kg`);
+    if (/\(\s*(?:t|т|to|tons?|tonnes?|tonnen)\s*\)/i.test(header)) return parseWll(`${t} t`);
+    if (/\b(?:lbs?|pounds?|kn)\b/i.test(header)) return undefined;
   }
-  return parseWll(t);
+  return parseWll(t.replace(/dan$/i, 'kg'));
 }
 
 export const HEBEDEX_IMPORT_SPEC: UnitImportSpec<LiftingItem, ItemData> = {
@@ -120,6 +122,8 @@ export const HEBEDEX_IMPORT_SPEC: UnitImportSpec<LiftingItem, ItemData> = {
     const wll = wllFromCell(wllRaw, headerOf('wll'));
     if (wll === undefined) hints.push(`Tragfähigkeit „${oneLine(wllRaw)}“ nicht erkannt — leer gelassen`);
 
+    const length = laengeInMetern(get('length_m'), headerOf('length_m'));
+    if (length.note) hints.push(length.note);
     const nominalRaw = text(get('nominal_mm'), 20);
     if (nominalRaw && !info.sizeLabel) hints.push('Nenndicke nur bei Ketten und Drahtseilen — weggelassen');
 
@@ -142,7 +146,7 @@ export const HEBEDEX_IMPORT_SPEC: UnitImportSpec<LiftingItem, ItemData> = {
         name: cap(oneLine(get('name')), 120),
         kind,
         wll_kg: wll ?? null,
-        length_m: text(get('length_m'), 20),
+        length_m: length.value,
         nominal_mm: info.sizeLabel ? nominalRaw : null,
         rope_kind: rope,
         manufacturer: text(get('manufacturer'), 120),

@@ -8,6 +8,7 @@ import { cap, oneLine, pickOption, type ImportField, type OptionPick } from '../
 import type { UnitImportDef, UnitImportSpec } from '../pruefen/importUnits';
 import { extinguisherRow, fetchExtinguishers, fetchSites, insertExtinguishers, insertSites, siteRow, type ExtinguisherInput } from './api';
 import { FEUERDEX_EXPORT } from './exportLists';
+import { leText } from './labels';
 import { FEUERDEX_VOR_ORT } from './vorOrt';
 import { EXTINGUISHER_BUILD_TYPES, EXTINGUISHER_CATEGORIES, type Extinguisher, type Site } from './types';
 
@@ -128,7 +129,7 @@ export const FEUERDEX_IMPORT_SPEC: UnitImportSpec<Extinguisher, ExtinguisherData
       hints,
     };
   },
-  describe: (e) => [e.category, e.build_type !== BUILD_DEFAULT ? e.build_type : '', e.filling_kg ? `${e.filling_kg} kg/l` : '', e.rating_le ? `${e.rating_le} LE` : '']
+  describe: (e) => [e.category, e.build_type !== BUILD_DEFAULT ? e.build_type : '', e.filling_kg ? `${e.filling_kg} kg/l` : '', e.rating_le ? leText(e.rating_le) : '']
     .filter(Boolean)
     .join(' · '),
   example: [

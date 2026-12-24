@@ -28,7 +28,9 @@ const text = (s: string, n: number) => {
 export function kgOf(raw: string, header: string, label: string): { value: string | null; note: string } {
   const t = oneLine(raw);
   if (!t) return { value: null, note: '' };
-  const r = /^(\d{1,3}(?:[.\s']\d{3})+|\d+)(?:[,.](\d{1,2}))?\s*(kg|t|to|tonnen)?\.?$/i.exec(t);
+  // „2,000 kg“ (Tausender mit Komma) und „кг“/„т“ aus anderen Sprachen; „1,500 t“ bleibt wörtlich mit Hinweis
+  const s = t.replace(/кг\.?$/i, 'kg').replace(/т\.?$/i, 't');
+  const r = /^(\d{1,3}(?:[.\s'’]\d{3})+|\d+)(?:[,.](\d{1,2}))?\s*(kg|t|to|tonnen)?\.?$/i.exec(/t[o.]?$/i.test(s) || /\(t\)|tonne/i.test(header) ? s : s.replace(/(\d),(?=\d{3}(?!\d))/g, '$1'));
   if (r) {
     const n = Number(`${r[1].replace(/[.\s']/g, '')}.${r[2] ?? '0'}`);
     const tons = r[3] ? /^t/i.test(r[3]) : /\(t\)|tonne/i.test(header);

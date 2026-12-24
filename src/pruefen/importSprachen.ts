@@ -40,11 +40,10 @@ function verzeichnis(paare: Iterable<readonly [string, string]>, mehrere = false
       else if (!da.includes(ziel)) da.push(ziel);
     }
   return (s) => {
-    for (const [i, { form, ziele }] of stufen.entries()) {
-      const da = ziele.get(form(s));
-      if (da && (mehrere || i === 0 || da.length === 1)) return mehrere ? da : da.slice(0, 1);
-    }
-    return [];
+    const alle = stufen.map(({ form, ziele }) => ziele.get(form(s)) ?? []);
+    // „Capacité (kg)“ ist die Füllmenge, „Capacité“ die Tragfähigkeit: bei mehreren Bedeutungen alle anbieten, die genaue zuerst
+    if (mehrere) return alle.flat();
+    return alle[0].length ? alle[0].slice(0, 1) : (alle.find((da) => da.length === 1) ?? []);
   };
 }
 
@@ -75,18 +74,22 @@ export function kopfLeser(appId: string, fields: readonly ImportField[]): (ueber
   };
 }
 
+/** Spalte „Status“ (Stato, Stan, Tila …)? Dort steht oft das Prüfergebnis oder „da“ für vorhanden, nicht „ausgesondert: ja“. */
+const STATUS = new Set(['Status', 'Zustand', 'État', 'Tila', 'Kunto', 'Toestand', 'Tillstånd', 'Tilstand', ...(UEBLICHE_KOEPFE.Status ?? [])].map(kopfForm));
+export const istStatus = (ueberschrift: string): boolean => STATUS.has(kopfForm(ueberschrift));
+/** finnisch „ausgesondert“ und „durchgefallen“ in einem */
+const DURCHGEFALLEN = new Set(['hylätty'].map(kopfForm));
+
 /** Zelle eines Auswahlfelds → deutscher Wert. `weg`/`status`: Schlüssel der Spalten „ausgesondert“ und „Status“ (des Orts). */
-export function wertLeser(appId: string, { weg, status }: { weg: string; status?: string }): (key: string, zelle: string) => string {
+export function wertLeser(appId: string, { weg, status }: { weg: string; status?: string }): (key: string, zelle: string, ueberschrift?: string) => string {
   const je = new Map(Object.entries(WERTE_JE_APP[appId] ?? {}).map(([key, o]) => [key, verzeichnis(Object.entries(o).flatMap(([de, w]) => w.map((x) => [x, de] as const)))]));
-  const antwort = verzeichnis([
-    ...JA.map((x) => [x, 'ja'] as const),
-    ...NEIN.map((x) => [x, 'nein'] as const),
-    ...[...AUSGESONDERT, ...(KOEPFE_JE_APP[appId]?.[weg] ?? [])].map((x) => [x, 'ausgesondert'] as const),
-  ]);
+  const wegWorte = [...AUSGESONDERT, ...(KOEPFE_JE_APP[appId]?.[weg] ?? [])];
+  const antwort = verzeichnis([...JA.map((x) => [x, 'ja'] as const), ...NEIN.map((x) => [x, 'nein'] as const), ...wegWorte.map((x) => [x, 'ausgesondert'] as const)]);
+  const antwortStatus = verzeichnis(wegWorte.filter((x) => !DURCHGEFALLEN.has(kopfForm(x))).map((x) => [x, 'ausgesondert'] as const));
   const ort = verzeichnis([...[...ORT_AKTIV, ...JA].map((x) => [x, 'aktiv'] as const), ...[...ORT_PAUSIERT, ...NEIN].map((x) => [x, 'pausiert'] as const)]);
-  return (key, zelle) => {
+  return (key, zelle, ueberschrift = '') => {
     if (!zelle) return zelle;
-    if (key === weg) return yesNo(zelle) === null ? (antwort(zelle)[0] ?? zelle) : zelle;
+    if (key === weg) return yesNo(zelle) === null ? ((istStatus(ueberschrift) ? antwortStatus : antwort)(zelle)[0] ?? zelle) : zelle;
     if (key === status) return ort(zelle)[0] ?? zelle;
     return je.get(key)?.(zelle)[0] ?? zelle;
   };

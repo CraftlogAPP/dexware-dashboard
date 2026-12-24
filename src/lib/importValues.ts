@@ -42,18 +42,68 @@ const INTERVAL_WORDS: Record<string, number> = {
   allevierjahre: 48,
 };
 
+/** Jahr und Monat in den anderen Sprachen (ohne Akzente): „1 year“, „2 ans“, „1 rok“, „6 měsíců“, „12 месеца“ */
+const JAHR = /^(years?|yrs?|y|ans?|annees?|ann[oi]|jaar|jaren|ar|vuosi|vuotta|vuoden|rok|roky|roku|lata?|leta?|ev|evente|eves|ani|година|години|год|г)$/;
+const MONAT = /^(months?|mths?|mois|mes[ei]|maand|maanden|mnd|maned|maneder|manad|manader|kuukausi|kuukautta|kuukauden|kk|miesiac|miesiace|miesiecy|mies|mesic|mesice|mesicu|honap|honapos|honaponta|ho|luna|luni|месец|месеца|месеци|мес)$/;
+const JAHR_DE = /^(jahr|jahre|jahren|j|a)$/;
+const MONAT_DE = /^(monat|monate|monaten|monatlich|mon|mo|m)$/;
+const ohneAkzent = (s: string) => s.normalize('NFD').replace(/\p{M}+/gu, '').normalize('NFC');
+/** Einheit im Spaltenkopf („Interval (years)“, „Turnus in Jahren“): für Zahlen, bei denen keine steht. null = keine oder eine andere */
+function monateJe(ueberschrift: string): number | null {
+  const w = ohneAkzent(ueberschrift.toLowerCase()).split(/[^\p{L}]+/u);
+  // „m“, „a“, „an“ … sind im Kopf keine Einheit, „år“ und „év“ schon
+  const eine = (r: RegExp, de: RegExp) => w.some((x) => x.length > 1 && !['an', 'mo', 'ho'].includes(x) && (r.test(x) || de.test(x)));
+  if (eine(MONAT, MONAT_DE)) return 1;
+  if (eine(JAHR, JAHR_DE)) return 12;
+  return w.some((x) => /^(wochen?|tagen?|weeks?|days?|semaines?|jours?|settimane|giorni|weken|dagen|uger|dage|veckor|dagar|uker|viikkoa?|paivaa?|tygodnie|dni|tydny|dny|het|hetek|nap|napok|saptamani|zile|седмици|дни)$/.test(x)) ? NaN : null;
+}
+
 /**
  * Intervall in Monaten aus einer Zelle: „6“, „6 Monate“, „12 M“, „1 Jahr“, „2 Jahre“, „1,5 Jahre“, „jährlich“,
- * „halbjährlich“, „24 Monate (Büro)“. Ganze Monate von 1 bis `max`; sonst null (nicht erkannt).
+ * „halbjährlich“, „24 Monate (Büro)“, „1 year“, „every 2 years“. Ganze Monate von 1 bis `max`; sonst null (nicht erkannt).
+ * Steht nach der Zahl ein unbekanntes Wort, wird nicht geraten; reine Zahlen zählen in der Einheit des Spaltenkopfs.
  */
-export function monthsFromCell(raw: string, max = 120): number | null {
+export function monthsFromCell(raw: string, max = 120, ueberschrift = ''): number | null {
   const t = norm(oneLine(raw));
   if (!t) return null;
   const word = INTERVAL_WORDS[headerKey(t)];
   if (word) return word;
   if (/woche|tag/.test(t)) return null;
-  const m = /^(?:alle\s*)?(\d+(?:[.,]\d+)?)\s*(monat(?:e|en|lich)?|mon|mo|m|jahr(?:e|en)?|j|a)?\.?(?![a-z0-9])/.exec(t);
+  const m = /^([^\d]{0,20}?)(\d+(?:[.,]\d+)?)\s*(\p{L}*)/u.exec(ohneAkzent(t));
   if (!m) return null;
-  const n = Number(m[1].replace(',', '.')) * (m[2] && /^(j|a)/.test(m[2]) ? 12 : 1);
+  const wort = m[3];
+  const je = !wort ? (monateJe(ueberschrift) ?? 1) : JAHR_DE.test(wort) || JAHR.test(wort) ? 12 : MONAT_DE.test(wort) || MONAT.test(wort) ? 1 : NaN;
+  // vor der Zahl nur „alle“, „every“, „tous les“ … und nur, wenn danach eine Einheit steht
+  if (m[1].trim() && !(m[1].trim() === 'alle' || (wort && /^\p{L}[\p{L} ]*$/u.test(m[1].trim())))) return null;
+  const n = Number(m[2].replace(',', '.')) * je;
   return Number.isInteger(n) && n >= 1 && n <= max ? n : null;
+}
+
+/** Datum in der Zelle, das schon war (true) oder noch kommt (false); null = kein Datum. Auch „14/03/2025“ und „14-3-2025“. */
+export function tagVorbei(raw: string, heute: Date = new Date()): boolean | null {
+  const s = raw.trim();
+  const z = /^(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{4})\.?$/.exec(s);
+  const tag = dayIso(s) ?? (z ? (dayIso(`${z[1]}.${z[2]}.${z[3]}`) ?? dayIso(`${z[2]}.${z[1]}.${z[3]}`)) : null);
+  if (!tag) return null;
+  const p = (n: number) => String(n).padStart(2, '0');
+  return tag <= `${heute.getFullYear()}-${p(heute.getMonth() + 1)}-${p(heute.getDate())}`;
+}
+
+const LAENGE_JE_M: Readonly<Record<string, number>> = { m: 1, м: 1, cm: 100, см: 100, mm: 1000, мм: 1000 };
+const FUSS = /^(ft|foot|feet|in|inch|inches|zoll|yd|yards?|фута?)$/;
+/**
+ * Länge in Metern als Text wie im Formular: „2,5“, „2,5 m“, „250 cm“, bei reinen Zahlen gilt die Einheit im Spaltenkopf.
+ * Fuß und Zoll rechnen wir nicht um (Hinweis); was keine Zahl ist („3x9“), bleibt wörtlich.
+ */
+export function laengeInMetern(raw: string, ueberschrift: string): { value: string | null; note: string } {
+  const t = oneLine(raw);
+  const z = /^(\d+(?:[.,]\d+)?)\s*(\p{L}*|["'′″])\.?$/u.exec(t);
+  if (!z) return { value: textOrNull(t, 20), note: '' };
+  const imKopf = ueberschrift.toLowerCase().split(/[^\p{L}]+/u).find((w) => w !== 'in' && w !== 'm' && (w in LAENGE_JE_M || FUSS.test(w)));
+  const klammer = /[([]\s*(in)\s*[)\]]/i.test(ueberschrift) ? 'in' : undefined;
+  const einheit = z[2].toLowerCase() || imKopf || klammer || 'm';
+  if (/["'′″]/.test(einheit) || FUSS.test(einheit)) return { value: null, note: `Länge „${z[2] ? t : `${t} ${einheit}`}“ ist nicht in Metern angegeben — leer gelassen` };
+  const je = LAENGE_JE_M[einheit];
+  if (!je) return { value: textOrNull(t, 20), note: '' };
+  return { value: je === 1 ? z[1] : String(Math.round((Number(z[1].replace(',', '.')) / je) * 1000) / 1000).replace('.', ','), note: '' };
 }

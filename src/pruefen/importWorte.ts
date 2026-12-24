@@ -775,10 +775,10 @@ export const JA: readonly string[] = ['yes', 'y', 'oui', 'sì', 'si', 'ja', 'kyl
 export const NEIN: readonly string[] = ['no', 'non', 'nee', 'nej', 'nei', 'ei', 'nie', 'ne', 'nem', 'nu', 'не', 'faux', 'falso', 'onwaar', 'falskt', 'epätosi', 'fałsz', 'nepravda', 'hamis', 'fals', 'лъжа'];
 export const AUSGESONDERT: readonly string[] = [
   'retired', 'scrapped', 'disposed', 'withdrawn', 'out of service', 'decommissioned', 'hors service', 'réformé', 'mis au rebut', 'retiré', 'fuori servizio', 'dismesso', 'dismessa',
-  'rottamato', 'buiten gebruik', 'afgekeurd', 'afgevoerd', 'udgået', 'ude af drift', 'kasseret', 'skrottet', 'kasserad', 'ur bruk', 'utrangerad', 'skrotad', 'kassert', 'utrangert',
-  'ute av drift', 'skrotet', 'poistettu', 'poistettu käytöstä', 'käytöstä poistettu', 'romutettu', 'wycofany', 'wycofana', 'wycofane', 'wycofany z użytku', 'złomowany', 'vyřazeno', 'vyřazen',
-  'vyřazená', 'mimo provoz', 'selejtezve', 'selejt', 'kivonva', 'leselejtezve', 'scos din uz', 'casat', 'casată', 'retras', 'бракуван', 'бракувана', 'изведен от употреба',
-  'изведена от употреба', 'извън употреба',
+  'rottamato', 'buiten gebruik', 'afgevoerd', 'udgået', 'ude af drift', 'kasseret', 'skrottet', 'kasserad', 'ur bruk', 'utrangerad', 'skrotad', 'kassert', 'utrangert', 'ute av drift',
+  'skrotet', 'poistettu', 'poistettu käytöstä', 'käytöstä poistettu', 'romutettu', 'wycofany', 'wycofana', 'wycofane', 'wycofany z użytku', 'złomowany', 'vyřazeno', 'vyřazen', 'vyřazená',
+  'mimo provoz', 'selejtezve', 'selejt', 'kivonva', 'leselejtezve', 'scos din uz', 'casat', 'casată', 'retras', 'бракуван', 'бракувана', 'изведен от употреба', 'изведена от употреба',
+  'извън употреба',
 ];
 
 /** Spalte „Status“ eines Orts */
