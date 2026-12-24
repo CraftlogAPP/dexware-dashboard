@@ -107,14 +107,14 @@ export function strassenMeterHinweis(t: Pick<StrassenTabelle, 'mAusSpur' | 'abwe
   return teile.join(' ');
 }
 
-/** Straßenverlauf frisch laden mit Frist (PDF-Knopf: nicht ewig warten); Fehler/Frist → null (dann gilt der bisherige Stand). */
+/** Straßenverlauf frisch laden mit Frist (PDF-Knopf: nicht ewig warten); Störung/Frist → null, siehe strassenFuerPdf. */
 export function strassenFrisch(laden: () => Promise<StrassenStand | null>, ms = 3000): Promise<StrassenStand | null> {
   return new Promise((ok) => {
     const t = setTimeout(() => ok(null), ms);
     laden().then(
       (s) => {
         clearTimeout(t);
-        ok(s && s.status !== 'fehlt' && s.status !== 'stoerung' ? s : null);
+        ok(s && s.status !== 'stoerung' ? s : null);
       },
       () => {
         clearTimeout(t);
@@ -123,6 +123,13 @@ export function strassenFrisch(laden: () => Promise<StrassenStand | null>, ms = 
     );
   });
 }
+
+/** Stand fürs PDF: frisch geladen, sonst der bisherige. Kam beides nicht, fehlt der Abschnitt mit Hinweis und nicht still. */
+export function strassenFuerPdf(frisch: StrassenStand | null, bisher: StrassenStand | null): StrassenStand {
+  if (frisch && frisch.status !== 'fehlt') return frisch;
+  return bisher ?? frisch ?? STOERUNG;
+}
+
 // Seit 25.11.2026 ermittelt der Worker JEDE Minute (vorher alle 10 min) → eine neue Fahrt hat ihre Straßen nach 1–3 min.
 // Die Ansicht fragt solange selbst nach (useStrassenNachladen, alle 20 s, höchstens 10 min) — kein Neuladen nötig.
 // Dieselben Texte bekommt die App (WinterDex-App-Runde).

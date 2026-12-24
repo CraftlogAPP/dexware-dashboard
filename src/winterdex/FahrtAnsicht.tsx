@@ -305,7 +305,7 @@ function Ansicht(props: FahrtAnsichtProps) {
           {STRASSEN_ERMITTELT}
         </p>
       )}
-      {str?.art === 'stoerung' && <p className="small muted fk-strassen-hinweis">{$t('wd.routeReport.strassenverlaufNichtVerfuegbar')}</p>}
+      {str?.art === 'stoerung' && <p className="small muted fk-strassen-hinweis">{$t('wd.FahrtAnsicht.strassenverlaufNichtGeladen')}</p>}
       {strTab && (
         <section className="fk-strassen" aria-label={$t('wd.FahrtAnsicht.strassenverlauf')}>
           <h2 className="fk-strassen-titel">{$t('wd.FahrtAnsicht.strassenverlaufWannAufWelcher')}</h2>

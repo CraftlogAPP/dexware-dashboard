@@ -151,7 +151,7 @@ console.log('\n[10] Straßenverlauf frisch fürs PDF');
 {
   const fertig = { status: 'fertig', abschnitte: [{ sek_von: 0, sek_bis: 60, strasse: 'Hauptstraße', ort: 'Musterstadt', m: 100 }], quelle: 'osm-overpass' };
   check('frisch geladen → neuer Stand', (await S.strassenFrisch(async () => fertig, 500))?.status === 'fertig');
-  check('Lesefehler („fehlt“) → null (bisheriger Stand bleibt)', (await S.strassenFrisch(async () => ({ status: 'fehlt', abschnitte: [], quelle: null }), 500)) === null);
+  check('Lesefehler („stoerung“) → null (bisheriger Stand bleibt)', (await S.strassenFrisch(async () => ({ status: 'stoerung', abschnitte: [], quelle: null }), 500)) === null);
   check('Fehler → null', (await S.strassenFrisch(async () => { throw new Error('Netz'); }, 500)) === null);
   const t0 = Date.now();
   check('hängt der Server → nach der Frist null (PDF wartet nicht ewig)', (await S.strassenFrisch(() => new Promise(() => {}), 300)) === null && Date.now() - t0 < 1500);

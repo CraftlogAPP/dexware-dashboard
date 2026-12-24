@@ -10,6 +10,7 @@ import { FormDialog, s, type FormValues } from '../../components/form';
 import { ActionBadge, LoadGuard, useAsync } from '../../components/ui';
 import { VerifyProof } from '../../components/VerifyProof';
 import { isSafeImgSrc } from '../../lib/imgSrc';
+import { istFoto } from '../../lib/photos';
 import { fmtDateTime } from '../../lib/format';
 import type { Org } from '../../lib/orgApi';
 import { openReportWindowAfter } from '../../lib/print';
@@ -21,7 +22,7 @@ import { fahrtDaten } from '../fahrtZeit';
 import { fetchOrgPro, withWatermark } from '../pro';
 import { cancelRun, fetchRun, fmtDistance, fmtDuration, fmtTimeSpan, type Run } from '../routes';
 import { nachweisZahlen, nachweisZeilen, STATUS_ZEICHEN, strassenWort, uhrIn } from '../strassenTour';
-import { fetchStrassen, STRASSEN_PDF_HINWEIS, strassenFrisch, strassenOffen, type StrassenStand } from '../strassen';
+import { fetchStrassen, STRASSEN_PDF_HINWEIS, strassenFrisch, strassenFuerPdf, strassenOffen, type StrassenStand } from '../strassen';
 import { useStrassenNachladen } from '../strassenNachladen';
 import { betriebsZone } from '../nachweisZeit';
 import { WetterVerlauf } from '../WetterZeitleiste';
@@ -130,10 +131,8 @@ export function RunView({
       let str = strAnzeige ?? null;
       if (ladeStrassen && !run.canceled) {
         const neu = await strassenFrisch(ladeStrassen, 3000);
-        if (neu) {
-          str = neu;
-          setFrisch({ id: run.id, stand: neu });
-        }
+        str = strassenFuerPdf(neu, str);
+        if (neu && neu.status !== 'fehlt') setFrisch({ id: run.id, stand: neu });
       }
       const istPro = ladePro ? await ladePro().catch(() => pro) : pro;
       // Wetterverlauf noch nicht da oder gescheitert → jetzt laden (≤ 5 s); klappt es nicht, steht das im PDF
@@ -342,7 +341,7 @@ export function RunView({
           <div className="section-head">
             <h2>{$tj('wd.pages.RunDetail.beweisfotos', { max: Math.max(run.photo_total ?? 0, run.photo_urls.length) })}</h2>
           </div>
-          {(run.photo_total ?? 0) > run.photo_urls.filter(isSafeImgSrc).length && (
+          {(run.photo_total ?? 0) > run.photo_urls.filter(istFoto).length && (
             <p className="muted small">
               {$t('wd.pages.RunDetail.nichtAlleFotosLiessen')}
             </p>

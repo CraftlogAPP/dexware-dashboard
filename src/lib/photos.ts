@@ -7,6 +7,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
+import { isSafeImgSrc } from './imgSrc';
 
 const BUCKET = 'photos';
 const PREFIX = 'storage:';
@@ -15,6 +16,10 @@ const FIELDS = ['photo_urls', 'resolution_photo_urls', 'photo_url'];
 /** 1 × 1 grau, falls der Browser nicht zeichnen kann: Auch dann fehlt das Foto nicht unbemerkt. */
 const GRAU = 'data:image/gif;base64,R0lGODlhAQABAIAAAMzMzP///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==';
 let platzhalter: { text: string; bild: string } | null = null;
+const PLATZHALTER = new Set([GRAU]);
+
+/** Ein wirklich geladenes Foto? Der Platzhalter wird angezeigt, zählt im Nachweis aber nicht als Foto. */
+export const istFoto = (u: unknown): u is string => isSafeImgSrc(u) && !PLATZHALTER.has(u);
 
 /**
  * Steht für ein Foto, dessen Link wegen einer Störung nicht kam. Als Rasterbild gezeichnet (imgSrc.ts lässt kein SVG zu),
@@ -39,6 +44,7 @@ export function fotoFehltBild(): string {
   g.font = '600 40px system-ui, sans-serif';
   g.fillText(text, 240, 240, 440);
   platzhalter = { text, bild: flaeche.toDataURL('image/png') };
+  PLATZHALTER.add(platzhalter.bild);
   return platzhalter.bild;
 }
 

@@ -5,6 +5,7 @@ import { imBericht } from '../i18n/bericht.ts';
 import { fmtDate, fmtDateTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { istFoto } from '../lib/photos';
 import { gritLabel, quelleFuerHtml, weatherLabel } from './labels';
 import { ACTION_LABELS, PRUEF_SEITE, rechtsBasis, zustandText } from './types';
 import { ersterOrt } from './rechtBetrieb';
@@ -135,7 +136,7 @@ function strassenFussnote(quellen: readonly (string | null)[]): string {
 function strassenTabelle(str: StrassenAnzeige | null, timeZone?: string, kompakt = false): string {
   if (!str) return '';
   if (str.art === 'stoerung')
-    return `${kompakt ? '' : `<h2>${$t('wd.routeReport.strassenverlauf')}</h2>`}<div class="hinweis">${$t('wd.routeReport.strassenverlaufNichtVerfuegbar')}</div>`;
+    return `${kompakt ? '' : `<h2>${$t('wd.routeReport.strassenverlauf')}</h2>`}<div class="hinweis">${$t('wd.routeReport.strassenverlaufNichtGeladen')}</div>`;
   if (str.art === 'ermittelt')
     return `${kompakt ? '' : `<h2>${$t('wd.routeReport.strassenverlauf')}</h2>`}<div class="hinweis">${esc(strassenPdfNochOffen(Date.now(), timeZone))}</div>`;
   const rows = str.zeilen
@@ -304,7 +305,7 @@ ${WETTER_PDF_STYLE}
 
 /** Nicht alle gespeicherten Fotos im Bericht (nicht ladbar, unsichere Quelle): ehrlich zählen — wie die App. */
 function photoNote(run: Run): string {
-  const drin = run.photo_urls.filter(isSafeImgSrc).length;
+  const drin = run.photo_urls.filter(istFoto).length;
   const gesamt = Math.max(drin, run.photo_total ?? 0);
   if (gesamt <= drin) return '';
   return gesamt === 1

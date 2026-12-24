@@ -2,7 +2,8 @@
 //   [1] Fotos: Platzhalter statt still zu fehlen; ein gelöschtes Foto fehlt wie bisher
 //   [2] GPS-Nachweis: nur ohne die Spalten geht es ohne Angaben weiter
 //   [3] Betrieb: Antwortet die Anmeldung nicht, heißt das nicht „kein Betrieb“
-//   [4] Straßenverlauf einer Fahrt: „nicht verfügbar“ statt gar nichts
+//   [4] Straßenverlauf einer Fahrt: „konnte nicht geladen werden“ statt gar nichts
+//   [5] WinterDex-Nachweis: Der Platzhalter zählt nicht als Foto
 //   Aufruf:  node tests/ladefehler-klein.test.mjs
 import { check, ende, lade, quelle } from './q-helfer.mjs';
 
@@ -43,7 +44,7 @@ const zeile = { id: 'p1', photo_urls: ['storage:a.jpg', 'storage:weg.jpg', 'stor
   check('einmal gestört: Der zweite Versuch holt die Fotos', (await F.signPhotos(einmal, zeile)).photo_urls.every((u) => u.includes('/sign/')) && einmal.fragen.length === 2);
   const nie = await F.signPhotos(speicher(['stoerung', 'stoerung']), zeile);
   check('dauerhaft gestört: je Foto ein Platzhalter', nie.photo_urls.length === 3 && nie.photo_urls.every((u) => u === F.fotoFehltBild()), nie.photo_urls);
-  check('der Platzhalter ist als Bildquelle erlaubt', isSafeImgSrc(F.fotoFehltBild()));
+  check('der Platzhalter ist als Bildquelle erlaubt, zählt aber nicht als Foto', isSafeImgSrc(F.fotoFehltBild()) && !F.istFoto(F.fotoFehltBild()) && F.istFoto(gut.photo_urls[0]) && !F.istFoto('javascript:1'));
   const viele = { photo_urls: Array.from({ length: 150 }, (_, i) => `storage:f${i}.jpg`) };
   const halb = await F.signPhotos(speicher(['ok', 'stoerung', 'stoerung']), viele);
   check('zweite Hundert gestört: 100 Fotos, 50 Platzhalter', halb.photo_urls.filter((u) => u.includes('/sign/')).length === 100 && halb.photo_urls.length === 150);
@@ -103,6 +104,26 @@ console.log('[4] Straßenverlauf einer Fahrt');
   check('Störung: Anzeige sagt es', (await zeigt({ data: null, error: NETZ }))?.art === 'stoerung');
   check('Tabelle fehlt noch: nichts, wie bisher', (await zeigt({ data: null, error: { code: 'PGRST205', message: "Could not find the table 'public.route_run_strassen' in the schema cache" } })) === null);
   check('noch keine Zeile: „wird ermittelt“, wie bisher', (await zeigt({ data: null, error: null }))?.art === 'ermittelt');
-  check('PDF-Knopf: Eine Störung verdrängt den schon geladenen Verlauf nicht', (await S.strassenFrisch(async () => S.fetchStrassen(frage({ data: null, error: NETZ }), 'f1'), 500)) === null);
+  const FEHLT = { data: null, error: { code: 'PGRST205', message: "Could not find the table 'public.route_run_strassen' in the schema cache" } };
+  const FERTIG = { status: 'fertig', abschnitte: [], quelle: null };
+  const pdf = async (antwort, bisher) => S.strassenFuerPdf(await S.strassenFrisch(() => (antwort ? S.fetchStrassen(frage(antwort), 'f1') : new Promise(() => {})), 200), bisher).status;
+  check('PDF: Eine Störung verdrängt den schon geladenen Verlauf nicht', (await pdf({ data: null, error: NETZ }, FERTIG)) === 'fertig' && (await pdf(FEHLT, FERTIG)) === 'fertig');
+  check('PDF, beim Klick noch nichts geladen: Störung und Frist stehen im Bericht', (await pdf({ data: null, error: NETZ }, null)) === 'stoerung' && (await pdf(null, null)) === 'stoerung');
+  check('PDF: Tabelle fehlt noch → nichts, wie bisher', (await pdf(FEHLT, null)) === 'fehlt');
+  check('Fahrt-Seite nimmt genau das', /str = strassenFuerPdf\(neu, str\)/.test(quelle('src/winterdex/pages/RunDetail.tsx')));
+}
+
+console.log('[5] WinterDex-Nachweise mit gestörten Fotos und gestörtem Straßenverlauf');
+{
+  const R = await lade('src/winterdex/report.ts');
+  const L = await lade('src/lib/photos.ts');
+  const EINSATZ = { id: 'e1', org_id: 'o', property_id: 'p1', started_at: '2026-12-24T05:00:00Z', ended_at: null, lat: 47.07, lng: 15.44, gps_accuracy_m: 8, gps_at: '2026-12-24T05:00:00Z', action: 'cleared_gritted', grit_material: 'Splitt', grit_amount: null, weather: { temp_c: -2.2 }, notes: null, performed_by: null, performer_name: 'Muster', canceled: false, cancel_reason: null, canceled_at: null, created_at: '2026-12-24T05:01:00Z', entry_hash: null };
+  const einsatz = async (antworten) => {
+    const zwei = await L.signPhotos(speicher(antworten), { id: 'e1', photo_urls: ['storage:a.jpg', 'storage:b.jpg'] });
+    return R.einsatzTabelle([{ ...EINSATZ, ...zwei, photo_total: 2 }]);
+  };
+  const ROT = /in diesem Bericht nicht enthalten/;
+  check('beide Fotos gestört: Der rote Satz steht da', ROT.test(await einsatz(['stoerung', 'stoerung'])));
+  check('beide geladen: kein roter Satz', !ROT.test(await einsatz([])));
 }
 ende();

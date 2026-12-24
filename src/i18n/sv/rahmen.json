@@ -639,7 +639,7 @@
  "rahmen.lib.orgApi.betriebKonnteNichtGespeichert": "Företaget kunde inte sparas",
  "rahmen.lib.orgApi.teamCodeKonnteNicht": "Teamkoden kunde inte laddas",
  "rahmen.lib.orgApi.einladungscodeKonnteNichtErstell": "Inbjudningskoden kunde inte skapas",
- "rahmen.lib.photos.fotoNichtGeladen": "Fotot lästes inte in",
+ "rahmen.lib.photos.fotoNichtGeladen": "Fotot laddades inte",
  "rahmen.lib.paddleKasse.proJahr": "per år",
  "rahmen.lib.paddleKasse.fuerJahre": "för {{n}} år",
  "rahmen.lib.paddleKasse.proMonat": "per månad",

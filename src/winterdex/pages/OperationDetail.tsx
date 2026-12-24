@@ -9,6 +9,7 @@ import { VerifyProof } from '../../components/VerifyProof';
 import { useOrg } from '../../components/OrgContext';
 import { betriebsZone } from '../nachweisZeit';
 import { isSafeImgSrc } from '../../lib/imgSrc';
+import { istFoto } from '../../lib/photos';
 import { gritLabel, quelleFuer } from '../labels';
 import { ausfuehrungText, zustandText, type OperationWithPhotos, type Property } from '../types';
 import { WetterVerlauf } from '../WetterZeitleiste';
@@ -243,7 +244,7 @@ export function OperationDetail() {
             <div className="section-head">
               <h2>{$tj('wd.pages.OperationDetail.beweisfotos', { max: Math.max(op.photo_total ?? 0, op.photo_urls.length) })}</h2>
             </div>
-            {(op.photo_total ?? 0) > op.photo_urls.filter(isSafeImgSrc).length && (
+            {(op.photo_total ?? 0) > op.photo_urls.filter(istFoto).length && (
               <p className="muted small">
                 {$t('wd.pages.OperationDetail.nichtAlleFotosLiessen')}
               </p>

@@ -5,6 +5,7 @@ import { imBericht } from '../i18n/bericht.ts';
 import { fmtDate, fmtDateTime, fmtTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { istFoto } from '../lib/photos';
 import { gritLabel, quelleFuerHtml, weatherLabel } from './labels';
 import { betriebsZone, zonenHinweis } from './nachweisZeit';
 import { WETTER_PDF_STYLE, wetterAnhangHtml, wetterFehlerHtml, wetterKarte, wetterZelleHtml, type WetterBeleg, type WetterInfo, type WetterJe } from './wetterBeleg';
@@ -86,7 +87,7 @@ $modulText(() => (LAGE_FEHLER = $LAGE_FEHLER()));
 /** Foto-Spalte: nennt die WIRKLICHE Zahl. Fehlen im Bericht welche (nicht ladbar, unsichere Quelle), steht das da —
  *  sonst sähe es aus, als hätte der Einsatz keine Fotos. Gleicher Wortlaut wie die App (pdf/report.ts fotoZelle). */
 function fotoZelle(op: OperationWithPhotos, ohneAnhang = false): string {
-  const drin = op.photo_urls.filter(isSafeImgSrc).length;
+  const drin = op.photo_urls.filter(istFoto).length;
   const gesamt = Math.max(drin, op.photo_total ?? 0);
   if (gesamt === 0) return '—';
   // Bericht bewusst ohne Foto-Anhang (z. B. Ganzjahres-Nachweis „ohne Fotos“): nur die Zahl, kein Warnhinweis
