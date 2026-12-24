@@ -3,7 +3,8 @@ import {
   INSPECTION_INTERVAL_DAYS,
   INSPECTION_SHORT,
 } from '../spieldex/types';
-import { buildIntervalDue, loadAll, loadDueMeta, type DueUnit } from './shared';
+import { buildIntervalDue, loadAll, loadDueMeta, mitNeuZuPruefen, neuZuPruefen, type DueUnit } from './shared';
+import { SPIELDEX_VOR_ORT } from '../spieldex/vorOrt';
 import type { DueResult } from './types';
 
 // SpielDex: Kontrolle je Spielplatz (visuell 7 T / operativ 90 T /
@@ -18,11 +19,9 @@ export async function spieldexDue(sb: SupabaseClient): Promise<DueResult> {
 
   const meta = await loadDueMeta(sb, 'playground_id', units.map((u) => u.id), INSPECTION_INTERVAL_DAYS);
 
-  return buildIntervalDue(
-    units,
-    meta,
-    INSPECTION_INTERVAL_DAYS,
-    INSPECTION_SHORT,
-    '/app/spieldex',
+  const route = '/app/spieldex';
+  return mitNeuZuPruefen(
+    await neuZuPruefen(sb, SPIELDEX_VOR_ORT, units, meta, route),
+    buildIntervalDue(units, meta, INSPECTION_INTERVAL_DAYS, INSPECTION_SHORT, route),
   );
 }

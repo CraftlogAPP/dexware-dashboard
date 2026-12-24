@@ -3,6 +3,9 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchAllOf, fetchLatestWindow, type OrderKey } from '../lib/completeQueries';
+import { dueFkOf, type PruefConfig } from '../pruefen/config';
+import { markiereOhneEintrag, teileOhneEintrag } from '../pruefen/ohneEintrag';
+import { mangelSchild } from '../pruefen/ortsStand';
 import type { DueItem, DueResult } from './types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -51,6 +54,7 @@ export async function loadDueMeta(
   });
   throwOnError(error);
   return data.map((i) => ({
+    id: i.id as string,
     unitId: i[unitCol] as string,
     type: i.type as string,
     startedAt: i.started_at as string,
@@ -67,11 +71,55 @@ export interface DueUnit {
 
 /** Schmale Prüf-Metazeile — nur die Spalten für die Fälligkeit. */
 export interface InspMetaRow {
+  id: string;
   unitId: string;
   type: string;
   startedAt: string;
   canceled: boolean;
 }
+
+/** So viele Kennungen je Abfrage (sonst wird die Adresse zu lang). */
+const HAEPPCHEN = 100;
+
+/**
+ * Teile, die neu zu prüfen sind, obwohl die Frist noch läuft: Bei der letzten Prüfung stand ein Punkt auf „Mangel“, erfasst wurde
+ * er nie (pruefen/ohneEintrag.ts). Die Übersicht der App nennt sie unter „Neu zu prüfen“, auf der Startseite stand bis 24.12.2026
+ * trotzdem „Nichts fällig“. Checklisten werden nur für die jüngste gültige Prüfung je Teil und Art geladen, ältere sind überholt.
+ */
+export async function neuZuPruefen(
+  sb: SupabaseClient,
+  cfg: PruefConfig,
+  units: readonly DueUnit[],
+  meta: readonly InspMetaRow[],
+  route: string,
+): Promise<DueItem[]> {
+  const juengste = new Map<string, InspMetaRow>();
+  for (const i of meta) {
+    const key = `${i.unitId}:${i.type}`;
+    const da = juengste.get(key);
+    if (!i.canceled && (!da || Date.parse(i.startedAt) > Date.parse(da.startedAt))) juengste.set(key, i);
+  }
+  const zeilen = [...juengste.values()];
+  const checklisten = new Map<string, unknown>();
+  for (let i = 0; i < zeilen.length; i += HAEPPCHEN) {
+    const { data, error } = await sb.from('inspection').select('id, checklist').in('id', zeilen.slice(i, i + HAEPPCHEN).map((z) => z.id));
+    throwOnError(error);
+    for (const z of (data ?? []) as { id: string; checklist: unknown }[]) checklisten.set(z.id, z.checklist);
+  }
+  const fk = dueFkOf(cfg);
+  const markiert = await markiereOhneEintrag(
+    sb,
+    cfg,
+    zeilen.map((z) => ({ id: z.id, type: z.type, started_at: z.startedAt, canceled: false, [fk]: z.unitId, checklist: checklisten.get(z.id) })),
+  );
+  const teile = teileOhneEintrag(cfg, markiert);
+  return units
+    .filter((u) => teile.has(u.id))
+    .map((u) => ({ id: `${u.id}:neu`, label: u.label, sublabel: `${u.context ? `${u.context} — ` : ''}${mangelSchild(cfg, 'offen')}, neu zu prüfen`, route }));
+}
+
+/** Neu zu prüfende Teile stehen vor den Fristen. */
+export const mitNeuZuPruefen = (neu: DueItem[], fristen: DueResult): DueResult => ({ count: neu.length + fristen.count, items: [...neu, ...fristen.items] });
 
 /**
  * Baut die fälligen Punkte: je Objekt und Prüfart überfällig, wenn die jüngste

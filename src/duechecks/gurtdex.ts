@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { INSPECTION_INTERVAL_DAYS, INSPECTION_SHORT } from '../gurtdex/types';
-import { buildIntervalDue, loadAll, loadDueMeta, type DueUnit } from './shared';
+import { buildIntervalDue, loadAll, loadDueMeta, mitNeuZuPruefen, neuZuPruefen, type DueUnit } from './shared';
+import { GURTDEX_VOR_ORT } from '../gurtdex/vorOrt';
 import type { DueResult } from './types';
 
 // GurtDex: Prüfung hängt am einzelnen PSA-Artikel (Sicht-/Funktionskontrolle
@@ -24,11 +25,9 @@ export async function gurtdexDue(sb: SupabaseClient): Promise<DueResult> {
 
   const meta = await loadDueMeta(sb, 'item_id', units.map((u) => u.id), INSPECTION_INTERVAL_DAYS);
 
-  return buildIntervalDue(
-    units,
-    meta,
-    INSPECTION_INTERVAL_DAYS,
-    INSPECTION_SHORT,
-    '/app/gurtdex',
+  const route = '/app/gurtdex';
+  return mitNeuZuPruefen(
+    await neuZuPruefen(sb, GURTDEX_VOR_ORT, units, meta, route),
+    buildIntervalDue(units, meta, INSPECTION_INTERVAL_DAYS, INSPECTION_SHORT, route),
   );
 }

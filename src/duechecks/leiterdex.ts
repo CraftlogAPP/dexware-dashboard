@@ -3,8 +3,8 @@ import {
   INSPECTION_INTERVAL_DAYS,
   INSPECTION_SHORT,
 } from '../leiterdex/types';
-import { leiterFristTage } from '../leiterdex/vorOrt';
-import { buildIntervalDue, loadAll, loadDueMeta, throwOnError, type DueUnit } from './shared';
+import { LEITERDEX_VOR_ORT, leiterFristTage } from '../leiterdex/vorOrt';
+import { buildIntervalDue, loadAll, loadDueMeta, mitNeuZuPruefen, neuZuPruefen, throwOnError, type DueUnit } from './shared';
 import type { DueResult } from './types';
 
 // LeiterDex: Prüfung hängt an der einzelnen Leiter (Sichtkontrolle 30 T /
@@ -32,11 +32,9 @@ export async function leiterdexDue(sb: SupabaseClient): Promise<DueResult> {
 
   const meta = await loadDueMeta(sb, 'ladder_id', units.map((u) => u.id), intervals);
 
-  return buildIntervalDue(
-    units,
-    meta,
-    intervals,
-    INSPECTION_SHORT,
-    '/app/leiterdex',
+  const route = '/app/leiterdex';
+  return mitNeuZuPruefen(
+    await neuZuPruefen(sb, LEITERDEX_VOR_ORT, units, meta, route),
+    buildIntervalDue(units, meta, intervals, INSPECTION_SHORT, route),
   );
 }

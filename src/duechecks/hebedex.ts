@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { crackDue, expertDue, fmtDate, type DueInfo, type LiftingItem } from '../hebedex/types';
-import { loadAll, loadDueMeta, throwOnError } from './shared';
+import { HEBEDEX_VOR_ORT } from '../hebedex/vorOrt';
+import { loadAll, loadDueMeta, mitNeuZuPruefen, neuZuPruefen, throwOnError } from './shared';
 import type { DueItem, DueResult } from './types';
 
 type ItemRow = Pick<LiftingItem, 'id' | 'site_id' | 'name' | 'kind' | 'build_year' | 'created_at' | 'retired'>;
@@ -8,7 +9,7 @@ type ItemRow = Pick<LiftingItem, 'id' | 'site_id' | 'name' | 'kind' | 'build_yea
 // HebeDex: Fälligkeit je Teil wie in der App — wiederkehrende Prüfung DE alle 12 Monate,
 // AT jedes Kalenderjahr / längstens 15 Monate; Rundstahlketten zusätzlich Rissprüfung
 // alle 3 Jahre. Nur nicht-ausgesonderte Teile an aktiven Standorten; Sichtkontrollen
-// vor Gebrauch sind freiwillig dokumentiert und lösen nichts aus.
+// vor Gebrauch sind freiwillig dokumentiert und lösen keine Frist aus, ein nie erfasster Mangel darin zählt aber.
 // Vollständig (auch über 1.000 Zeilen): Standorte, Teile und die nötigen Prüfungen.
 export async function hebedexDue(sb: SupabaseClient): Promise<DueResult> {
   const [org, sites, items] = await Promise.all([
@@ -23,7 +24,11 @@ export async function hebedexDue(sb: SupabaseClient): Promise<DueResult> {
   const siteName = new Map(sites.map((s) => [s.id, s.name as string]));
   const activeItems = items.filter((it) => !it.retired && activeSiteIds.has(it.site_id));
   // Fenster: längstens 15 Monate (AT) bzw. 3 Jahre Rissprüfung — ältere jüngste Prüfungen werden nachgeladen.
-  const insp = await loadDueMeta(sb, 'item_id', activeItems.map((it) => it.id), { expert: 15 * 31, crack: 3 * 365 });
+  const ids = activeItems.map((it) => it.id);
+  const [insp, sicht] = await Promise.all([
+    loadDueMeta(sb, 'item_id', ids, { expert: 15 * 31, crack: 3 * 365 }),
+    loadDueMeta(sb, 'item_id', ids, { visual: 60 }),
+  ]);
   const last = new Map<string, string>(); // `${item_id}:${type}` → jüngstes started_at
   for (const i of insp) {
     if (i.canceled) continue;
@@ -50,5 +55,12 @@ export async function hebedexDue(sb: SupabaseClient): Promise<DueResult> {
   }
   scored.sort((a, b) => b.sort - a.sort);
   const list = scored.map(({ sort: _sort, ...item }) => item);
-  return { count: list.length, items: list };
+  const neu = await neuZuPruefen(
+    sb,
+    HEBEDEX_VOR_ORT,
+    activeItems.map((it) => ({ id: it.id, label: it.name, context: siteName.get(it.site_id) })),
+    [...insp, ...sicht],
+    '/app/hebedex',
+  );
+  return mitNeuZuPruefen(neu, { count: list.length, items: list });
 }

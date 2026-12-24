@@ -3,7 +3,8 @@ import {
   INSPECTION_INTERVAL_DAYS,
   INSPECTION_SHORT,
 } from '../regaldex/types';
-import { buildIntervalDue, loadAll, loadDueMeta, type DueUnit } from './shared';
+import { buildIntervalDue, loadAll, loadDueMeta, mitNeuZuPruefen, neuZuPruefen, type DueUnit } from './shared';
+import { REGALDEX_VOR_ORT } from '../regaldex/vorOrt';
 import type { DueResult } from './types';
 
 // RegalDex: Inspektion je Lager (Sichtkontrolle 7 T / Experteninspektion 365 T).
@@ -18,11 +19,9 @@ export async function regaldexDue(sb: SupabaseClient): Promise<DueResult> {
 
   const meta = await loadDueMeta(sb, 'warehouse_id', units.map((u) => u.id), INSPECTION_INTERVAL_DAYS);
 
-  return buildIntervalDue(
-    units,
-    meta,
-    INSPECTION_INTERVAL_DAYS,
-    INSPECTION_SHORT,
-    '/app/regaldex',
+  const route = '/app/regaldex';
+  return mitNeuZuPruefen(
+    await neuZuPruefen(sb, REGALDEX_VOR_ORT, units, meta, route),
+    buildIntervalDue(units, meta, INSPECTION_INTERVAL_DAYS, INSPECTION_SHORT, route),
   );
 }

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { INSPECTION_INTERVAL_DAYS, INSPECTION_SHORT } from '../toredex/types';
-import { buildIntervalDue, loadAll, loadDueMeta, type DueUnit } from './shared';
+import { buildIntervalDue, loadAll, loadDueMeta, mitNeuZuPruefen, neuZuPruefen, type DueUnit } from './shared';
+import { TOREDEX_VOR_ORT } from '../toredex/vorOrt';
 import type { DueResult } from './types';
 
 // ToreDex: Prüfung hängt am einzelnen Tor (Sichtkontrolle 30 T /
@@ -24,11 +25,9 @@ export async function toredexDue(sb: SupabaseClient): Promise<DueResult> {
 
   const meta = await loadDueMeta(sb, 'gate_id', units.map((u) => u.id), INSPECTION_INTERVAL_DAYS);
 
-  return buildIntervalDue(
-    units,
-    meta,
-    INSPECTION_INTERVAL_DAYS,
-    INSPECTION_SHORT,
-    '/app/toredex',
+  const route = '/app/toredex';
+  return mitNeuZuPruefen(
+    await neuZuPruefen(sb, TOREDEX_VOR_ORT, units, meta, route),
+    buildIntervalDue(units, meta, INSPECTION_INTERVAL_DAYS, INSPECTION_SHORT, route),
   );
 }

@@ -4,7 +4,8 @@ import {
   INSPECTION_INTERVAL_DAYS,
   INSPECTION_SHORT,
 } from '../feuerdex/types';
-import { buildIntervalDue, loadAll, loadDueMeta, throwOnError, type DueUnit } from './shared';
+import { buildIntervalDue, loadAll, loadDueMeta, mitNeuZuPruefen, neuZuPruefen, throwOnError, type DueUnit } from './shared';
+import { FEUERDEX_VOR_ORT } from '../feuerdex/vorOrt';
 import type { DueResult } from './types';
 
 // FeuerDex: Prüfung hängt am einzelnen Feuerlöscher (Sichtkontrolle 90 T /
@@ -32,11 +33,9 @@ export async function feuerdexDue(sb: SupabaseClient): Promise<DueResult> {
 
   const meta = await loadDueMeta(sb, 'extinguisher_id', units.map((u) => u.id), intervals);
 
-  return buildIntervalDue(
-    units,
-    meta,
-    intervals,
-    INSPECTION_SHORT,
-    '/app/feuerdex',
+  const route = '/app/feuerdex';
+  return mitNeuZuPruefen(
+    await neuZuPruefen(sb, FEUERDEX_VOR_ORT, units, meta, route),
+    buildIntervalDue(units, meta, intervals, INSPECTION_SHORT, route),
   );
 }
