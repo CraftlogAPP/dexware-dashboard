@@ -770,5 +770,6 @@
  "rahmen.lib.webOnboarding.dieDinEn1176": "DIN EN 1176 важи в цяла Германия, Австрия и Швейцария като признато техническо правило.",
  "rahmen.lib.xlsx.blatt": "Лист {{w}}",
  "rahmen.lib.xlsx.keineTabelleZumExportieren": "Няма таблица за експортиране.",
- "rahmen.lib.xlsx.seiteVon": "Страница {{tag1}} от"
+ "rahmen.lib.xlsx.seiteVon": "Страница {{tag1}} от",
+ "rahmen.components.AboPage.freischaltungPromo": "Активиране/промоция"
 }

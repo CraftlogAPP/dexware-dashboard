@@ -1,0 +1,11 @@
+{
+ "rahmen.lib.zuletztGeaendert.geradeEben": "juuri äsken",
+ "rahmen.lib.zuletztGeaendert.vorMin": "{{min}} min sitten",
+ "rahmen.lib.zuletztGeaendert.vorStd": "{{std}} t sitten",
+ "rahmen.lib.zuletztGeaendert.am": "{{toLocaleDateString}}",
+ "rahmen.lib.zuletztGeaendert.ueberschreibtDieAppBeim": "sovellus korvaa seuraavassa synkronoinnissa kohteen: {{ganz}} – myös täällä tekemäsi muutoksen",
+ "rahmen.lib.zuletztGeaendert.giltBeimAbgleichDer": "seuraavassa synkronoinnissa viimeksi tallennettu versio jää voimaan ({{ganz}})",
+ "rahmen.lib.zuletztGeaendert.zuletztGeaendertInDer": "Viimeksi muutettu {{vorText}} (sovelluksessa tai täällä). Jos joku muokkaa samaa kohdetta ({{was}}) juuri nyt sovelluksessa, {{regel}}. Sopikaa asiasta keskenänne, jos olette epävarmoja.",
+ "rahmen.lib.zuletztGeaendert.wurdeInzwischenGeaendertVermutli": "{{was}}: tietoja on sillä välin muutettu ({{vorText}}) – luultavasti sovelluksessa. Tallennetaanko silti? Tämän ikkunan kentät korvaavat silloin uudemman version; kaikki muu säilyy.",
+ "rahmen.lib.zuletztGeaendert.nichtGespeichertSchliesseDen": "Ei tallennettu. Sulje ikkuna ja avaa se uudelleen, niin näet uusimman version."
+}

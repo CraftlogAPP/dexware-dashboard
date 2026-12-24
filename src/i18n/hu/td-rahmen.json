@@ -1,0 +1,11 @@
+{
+ "rahmen.lib.zuletztGeaendert.geradeEben": "az imént",
+ "rahmen.lib.zuletztGeaendert.vorMin": "{{min}} perce",
+ "rahmen.lib.zuletztGeaendert.vorStd": "{{std}} órája",
+ "rahmen.lib.zuletztGeaendert.am": "{{toLocaleDateString}}",
+ "rahmen.lib.zuletztGeaendert.ueberschreibtDieAppBeim": "a szinkronizáláskor az app felülírja a teljes bejegyzést ({{ganz}}) – az itteni módosításodat is",
+ "rahmen.lib.zuletztGeaendert.giltBeimAbgleichDer": "a szinkronizáláskor az utoljára mentett változat érvényes ({{ganz}})",
+ "rahmen.lib.zuletztGeaendert.zuletztGeaendertInDer": "Utoljára módosítva: {{vorText}} (az appban vagy itt). Ha valaki éppen szerkeszti az appban ({{was}}), {{regel}}. Ha bizonytalan vagy, egyeztessetek röviden.",
+ "rahmen.lib.zuletztGeaendert.wurdeInzwischenGeaendertVermutli": "{{was}} időközben módosult ({{vorText}}) – valószínűleg az appban. Mégis mented? Ennek az ablaknak a mezői ekkor felülírják az újabb változatot; minden más megmarad.",
+ "rahmen.lib.zuletztGeaendert.nichtGespeichertSchliesseDen": "Nincs mentve. Zárd be az ablakot, és nyisd meg újra, akkor látod a legújabb változatot."
+}

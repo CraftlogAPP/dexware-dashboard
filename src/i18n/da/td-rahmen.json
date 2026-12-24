@@ -1,0 +1,11 @@
+{
+ "rahmen.lib.zuletztGeaendert.geradeEben": "lige nu",
+ "rahmen.lib.zuletztGeaendert.vorMin": "for {{min}} min. siden",
+ "rahmen.lib.zuletztGeaendert.vorStd": "for {{std}} t. siden",
+ "rahmen.lib.zuletztGeaendert.am": "den {{toLocaleDateString}}",
+ "rahmen.lib.zuletztGeaendert.ueberschreibtDieAppBeim": "overskriver appen {{ganz}} ved næste synkronisering – også din ændring her",
+ "rahmen.lib.zuletztGeaendert.giltBeimAbgleichDer": "gælder den senest gemte version for {{ganz}} ved næste synkronisering",
+ "rahmen.lib.zuletztGeaendert.zuletztGeaendertInDer": "Senest ændret {{vorText}} (i appen eller her). Hvis nogen er ved at redigere {{was}} i appen, {{regel}}. Aftal det kort med hinanden, hvis I er i tvivl.",
+ "rahmen.lib.zuletztGeaendert.wurdeInzwischenGeaendertVermutli": "{{was}} er blevet ændret i mellemtiden ({{vorText}}) – sandsynligvis i appen. Vil du gemme alligevel? Felterne i denne dialog erstatter så den nyere version; alt andet bliver.",
+ "rahmen.lib.zuletztGeaendert.nichtGespeichertSchliesseDen": "Ikke gemt. Luk dialogen, og åbn den igen, så ser du den nyeste version."
+}

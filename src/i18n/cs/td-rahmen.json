@@ -1,0 +1,11 @@
+{
+ "rahmen.lib.zuletztGeaendert.geradeEben": "právě teď",
+ "rahmen.lib.zuletztGeaendert.vorMin": "před {{min}} min",
+ "rahmen.lib.zuletztGeaendert.vorStd": "před {{std}} h",
+ "rahmen.lib.zuletztGeaendert.am": "{{toLocaleDateString}}",
+ "rahmen.lib.zuletztGeaendert.ueberschreibtDieAppBeim": "aplikace při synchronizaci přepíše celý záznam ({{ganz}}) – i vaši změnu tady",
+ "rahmen.lib.zuletztGeaendert.giltBeimAbgleichDer": "při synchronizaci platí naposledy uložená verze ({{ganz}})",
+ "rahmen.lib.zuletztGeaendert.zuletztGeaendertInDer": "Naposledy změněno {{vorText}} (v aplikaci nebo tady). Pokud to někdo právě upravuje v aplikaci ({{was}}), {{regel}}. Pokud si nejste jistí, domluvte se.",
+ "rahmen.lib.zuletztGeaendert.wurdeInzwischenGeaendertVermutli": "{{was}}: mezitím došlo ke změně ({{vorText}}) – pravděpodobně v aplikaci. Přesto uložit? Pole tohoto okna pak nahradí novější verzi; všechno ostatní zůstane.",
+ "rahmen.lib.zuletztGeaendert.nichtGespeichertSchliesseDen": "Neuloženo. Zavřete okno a znovu ho otevřete, pak uvidíte nejnovější verzi."
+}

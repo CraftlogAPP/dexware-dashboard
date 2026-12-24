@@ -1,0 +1,11 @@
+{
+ "rahmen.lib.zuletztGeaendert.geradeEben": "chiar acum",
+ "rahmen.lib.zuletztGeaendert.vorMin": "acum {{min}} min",
+ "rahmen.lib.zuletztGeaendert.vorStd": "acum {{std}} h",
+ "rahmen.lib.zuletztGeaendert.am": "la {{toLocaleDateString}}",
+ "rahmen.lib.zuletztGeaendert.ueberschreibtDieAppBeim": "aplicația va suprascrie {{ganz}} la sincronizare – inclusiv modificarea dumneavoastră de aici",
+ "rahmen.lib.zuletztGeaendert.giltBeimAbgleichDer": "la sincronizare se aplică ultima versiune salvată pentru {{ganz}}",
+ "rahmen.lib.zuletztGeaendert.zuletztGeaendertInDer": "Ultima modificare: {{vorText}} (în aplicație sau aici). Dacă cineva editează {{was}} chiar acum în aplicație, {{regel}}. Dacă aveți îndoieli, puneți-vă de acord.",
+ "rahmen.lib.zuletztGeaendert.wurdeInzwischenGeaendertVermutli": "{{was}} a fost modificat între timp ({{vorText}}) – probabil în aplicație. Salvați totuși? Câmpurile din această fereastră înlocuiesc atunci versiunea mai nouă; restul rămâne.",
+ "rahmen.lib.zuletztGeaendert.nichtGespeichertSchliesseDen": "Nu s-a salvat. Închideți fereastra și deschideți-o din nou, apoi veți vedea cea mai nouă versiune."
+}

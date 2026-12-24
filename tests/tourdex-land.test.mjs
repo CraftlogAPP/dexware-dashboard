@@ -128,7 +128,7 @@ check('andere Sprachen: „Verträge hier kündigen“ und Widerruf bleiben', re
 check('andere Sprachen: Abo aus dem Browser sichtbar und bei Paddle zu verwalten', verwalten.length === 0, verwalten.slice(0, 2));
 check('andere Apps: Kasse von der Sprache unberührt', EK.einzelKonfig('gurtdex', { env: {}, search: '' }) !== null);
 const texte = ['td.pro.imGratisPaketSind', 'td.pages.Report.dieExcelListeGehoert', 'td.pages.Report.proSchliesstDuHier'];
-const imBrowser = SPRACHEN.flatMap((s) => texte.filter((k) => /browser|navigateur|przeglądar|prohlíže|böngész|браузър|nettleser|webbläsar|selaim/i.test(WB[s][k] ?? '')).map((k) => `${s} ${k}`));
+const imBrowser = SPRACHEN.flatMap((s) => texte.filter((k) => /browser|navigateur|przeglądar|prohlížeč|böngész|браузър|nettleser|webbläsar|selaim/i.test(WB[s][k] ?? '')).map((k) => `${s} ${k}`));
 check('andere Sprachen: Texte versprechen keinen Kauf im Browser', imBrowser.length === 0, imBrowser);
 const seite = quelle('src/components/AboPage.tsx');
 check('Abo-Seite: Bestandsabo hängt an einzelKasseFuer, nur die Kaufkarte an einzelKonfig', seite.includes('const einzel = einzelKasseFuer(app.id);') && seite.includes('const einzelKonf = einzelKonfig(app.id,') && seite.includes('einzelKonf && onGekauft ?'));

@@ -1,0 +1,11 @@
+{
+ "rahmen.lib.zuletztGeaendert.geradeEben": "zojuist",
+ "rahmen.lib.zuletztGeaendert.vorMin": "{{min}} min geleden",
+ "rahmen.lib.zuletztGeaendert.vorStd": "{{std}} uur geleden",
+ "rahmen.lib.zuletztGeaendert.am": "op {{toLocaleDateString}}",
+ "rahmen.lib.zuletztGeaendert.ueberschreibtDieAppBeim": "overschrijft de app {{ganz}} bij de volgende synchronisatie — ook je wijziging hier",
+ "rahmen.lib.zuletztGeaendert.giltBeimAbgleichDer": "geldt voor {{ganz}} bij de volgende synchronisatie de laatst opgeslagen versie",
+ "rahmen.lib.zuletztGeaendert.zuletztGeaendertInDer": "Laatst gewijzigd {{vorText}} (in de app of hier). Als iemand {{was}} op dit moment in de app bewerkt, {{regel}}. Stem bij twijfel even met elkaar af.",
+ "rahmen.lib.zuletztGeaendert.wurdeInzwischenGeaendertVermutli": "{{was}} is intussen gewijzigd ({{vorText}}) — waarschijnlijk in de app. Toch opslaan? De velden in dit venster vervangen dan de nieuwere versie; al het andere blijft.",
+ "rahmen.lib.zuletztGeaendert.nichtGespeichertSchliesseDen": "Niet opgeslagen. Sluit het venster en open het opnieuw, dan zie je de nieuwste versie."
+}

@@ -770,5 +770,6 @@
  "rahmen.lib.webOnboarding.dieDinEn1176": "De DIN EN 1176 geldt in de hele DACH-regio als erkende regel van de techniek.",
  "rahmen.lib.xlsx.blatt": "Blad {{w}}",
  "rahmen.lib.xlsx.keineTabelleZumExportieren": "Geen tabel om te exporteren.",
- "rahmen.lib.xlsx.seiteVon": "Pagina {{tag1}} van"
+ "rahmen.lib.xlsx.seiteVon": "Pagina {{tag1}} van",
+ "rahmen.components.AboPage.freischaltungPromo": "Activering/actie"
 }

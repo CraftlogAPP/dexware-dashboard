@@ -70,6 +70,9 @@ function feldWert(field: string, v: string | undefined, fahrzeuge: readonly Pick
   return v;
 }
 
+/** Französisch setzt vor den Doppelpunkt ein (geschütztes) Leerzeichen */
+const doppelpunkt = () => ($sprache() === 'fr' ? '\u00a0: ' : ': ');
+
 /** Änderungsnachweis wie im App-PDF: jede nachträgliche Änderung mit Zeitstempel (geschlossene Form). */
 export function aenderungsnachweisHtml(trips: TripSummary[], fahrzeuge: readonly Pick<Vehicle, 'id' | 'name'>[] = []): string {
   const bearbeitet = trips.filter((t) => t.edits?.length);
@@ -82,8 +85,8 @@ export function aenderungsnachweisHtml(trips: TripSummary[], fahrzeuge: readonly
             `<li>${fmtDateTime(e.at)} — ${e.changes
               .map((c) =>
                 c.field === 'mergedTrip'
-                  ? `${esc(FELD.mergedTrip)}: ${esc(feldWert(c.field, c.from, fahrzeuge))}`
-                  : `${esc(FELD[c.field] ?? c.field)}: ${esc(feldWert(c.field, c.from, fahrzeuge))} → ${esc(feldWert(c.field, c.to, fahrzeuge))}`,
+                  ? `${esc(FELD.mergedTrip)}${doppelpunkt()}${esc(feldWert(c.field, c.from, fahrzeuge))}`
+                  : `${esc(FELD[c.field] ?? c.field)}${doppelpunkt()}${esc(feldWert(c.field, c.from, fahrzeuge))} → ${esc(feldWert(c.field, c.to, fahrzeuge))}`,
               )
               .join('; ')}</li>`,
         )

@@ -770,5 +770,6 @@
  "rahmen.lib.webOnboarding.dieDinEn1176": "DIN EN 1176 on koko DACH-alueella tunnustettu tekniikan sääntö.",
  "rahmen.lib.xlsx.blatt": "Taulukko {{w}}",
  "rahmen.lib.xlsx.keineTabelleZumExportieren": "Ei vietävää taulukkoa.",
- "rahmen.lib.xlsx.seiteVon": "Sivu {{tag1}} /"
+ "rahmen.lib.xlsx.seiteVon": "Sivu {{tag1}} /",
+ "rahmen.components.AboPage.freischaltungPromo": "Aktivointi/kampanja"
 }

@@ -1,0 +1,11 @@
+{
+ "rahmen.lib.zuletztGeaendert.geradeEben": "proprio ora",
+ "rahmen.lib.zuletztGeaendert.vorMin": "{{min}} min fa",
+ "rahmen.lib.zuletztGeaendert.vorStd": "{{std}} h fa",
+ "rahmen.lib.zuletztGeaendert.am": "il {{toLocaleDateString}}",
+ "rahmen.lib.zuletztGeaendert.ueberschreibtDieAppBeim": "alla prossima sincronizzazione l’app sovrascriverà {{ganz}}, compresa la tua modifica qui",
+ "rahmen.lib.zuletztGeaendert.giltBeimAbgleichDer": "alla prossima sincronizzazione per {{ganz}} varrà l’ultima versione salvata",
+ "rahmen.lib.zuletztGeaendert.zuletztGeaendertInDer": "Ultima modifica {{vorText}} (nell’app o qui). Se qualcuno sta modificando {{was}} nell’app, {{regel}}. In caso di dubbio, mettetevi prima d’accordo.",
+ "rahmen.lib.zuletztGeaendert.wurdeInzwischenGeaendertVermutli": "{{was}}: nel frattempo ci sono state modifiche ({{vorText}}), probabilmente nell’app. Salvare comunque? I campi di questa finestra sostituiranno la versione più recente; tutto il resto rimane.",
+ "rahmen.lib.zuletztGeaendert.nichtGespeichertSchliesseDen": "Non salvato. Chiudi la finestra e riaprila per vedere la versione più recente."
+}

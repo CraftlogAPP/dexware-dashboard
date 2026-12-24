@@ -1,0 +1,11 @@
+{
+ "rahmen.lib.zuletztGeaendert.geradeEben": "nyss",
+ "rahmen.lib.zuletztGeaendert.vorMin": "för {{min}} min sedan",
+ "rahmen.lib.zuletztGeaendert.vorStd": "för {{std}} tim sedan",
+ "rahmen.lib.zuletztGeaendert.am": "den {{toLocaleDateString}}",
+ "rahmen.lib.zuletztGeaendert.ueberschreibtDieAppBeim": "skriver appen över {{ganz}} vid nästa synkronisering – även din ändring här",
+ "rahmen.lib.zuletztGeaendert.giltBeimAbgleichDer": "gäller den senast sparade versionen för {{ganz}} vid nästa synkronisering",
+ "rahmen.lib.zuletztGeaendert.zuletztGeaendertInDer": "Senast ändrad {{vorText}} (i appen eller här). Om någon redigerar {{was}} i appen just nu {{regel}}. Stäm av med varandra om ni är osäkra.",
+ "rahmen.lib.zuletztGeaendert.wurdeInzwischenGeaendertVermutli": "{{was}} har ändrats under tiden ({{vorText}}) – troligen i appen. Vill du spara ändå? Fälten i den här dialogrutan ersätter då den nyare versionen; allt annat finns kvar.",
+ "rahmen.lib.zuletztGeaendert.nichtGespeichertSchliesseDen": "Inte sparat. Stäng dialogrutan och öppna den igen, så ser du den senaste versionen."
+}

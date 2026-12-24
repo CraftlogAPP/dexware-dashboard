@@ -778,5 +778,6 @@
  "rahmen.lib.webOnboarding.dieDinEn1176": "Norma DIN EN 1176 platí v celém regionu DACH jako uznávané technické pravidlo.",
  "rahmen.lib.xlsx.blatt": "List {{w}}",
  "rahmen.lib.xlsx.keineTabelleZumExportieren": "Žádná tabulka k exportu.",
- "rahmen.lib.xlsx.seiteVon": "Strana {{tag1}} z"
+ "rahmen.lib.xlsx.seiteVon": "Strana {{tag1}} z",
+ "rahmen.components.AboPage.freischaltungPromo": "Aktivace/promo"
 }

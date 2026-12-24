@@ -770,5 +770,6 @@
  "rahmen.lib.webOnboarding.dieDinEn1176": "La DIN EN 1176 vale in tutta l’area DACH come regola tecnica riconosciuta.",
  "rahmen.lib.xlsx.blatt": "Foglio {{w}}",
  "rahmen.lib.xlsx.keineTabelleZumExportieren": "Nessuna tabella da esportare.",
- "rahmen.lib.xlsx.seiteVon": "Pagina {{tag1}} di"
+ "rahmen.lib.xlsx.seiteVon": "Pagina {{tag1}} di",
+ "rahmen.components.AboPage.freischaltungPromo": "Attivazione/promo"
 }

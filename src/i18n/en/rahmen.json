@@ -770,5 +770,6 @@
  "rahmen.lib.webOnboarding.dieDinEn1176": "DIN EN 1176 is a recognised code of practice throughout Germany, Austria and Switzerland.",
  "rahmen.lib.xlsx.blatt": "Sheet {{w}}",
  "rahmen.lib.xlsx.keineTabelleZumExportieren": "No table to export.",
- "rahmen.lib.xlsx.seiteVon": "Page {{tag1}} of"
+ "rahmen.lib.xlsx.seiteVon": "Page {{tag1}} of",
+ "rahmen.components.AboPage.freischaltungPromo": "Activation/promo"
 }

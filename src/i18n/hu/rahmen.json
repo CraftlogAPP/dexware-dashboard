@@ -770,5 +770,6 @@
  "rahmen.lib.webOnboarding.dieDinEn1176": "A DIN EN 1176 az egész DACH-régióban elismert műszaki szabály.",
  "rahmen.lib.xlsx.blatt": "Munkalap {{w}}",
  "rahmen.lib.xlsx.keineTabelleZumExportieren": "Nincs exportálható táblázat.",
- "rahmen.lib.xlsx.seiteVon": "Oldal: {{tag1}} /"
+ "rahmen.lib.xlsx.seiteVon": "Oldal: {{tag1}} /",
+ "rahmen.components.AboPage.freischaltungPromo": "Aktiválás/promóció"
 }

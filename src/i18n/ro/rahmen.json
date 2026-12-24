@@ -778,5 +778,6 @@
  "rahmen.lib.webOnboarding.dieDinEn1176": "DIN EN 1176 se aplică în întreaga regiune DACH ca regulă tehnică recunoscută.",
  "rahmen.lib.xlsx.blatt": "Foaia {{w}}",
  "rahmen.lib.xlsx.keineTabelleZumExportieren": "Niciun tabel de exportat.",
- "rahmen.lib.xlsx.seiteVon": "Pagina {{tag1}} din"
+ "rahmen.lib.xlsx.seiteVon": "Pagina {{tag1}} din",
+ "rahmen.components.AboPage.freischaltungPromo": "Activare/promoție"
 }

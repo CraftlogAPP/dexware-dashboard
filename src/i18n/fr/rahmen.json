@@ -778,5 +778,6 @@
  "rahmen.lib.webOnboarding.dieDinEn1176": "La norme DIN EN 1176 est reconnue dans toute la région DACH comme règle de l’art.",
  "rahmen.lib.xlsx.blatt": "Feuille {{w}}",
  "rahmen.lib.xlsx.keineTabelleZumExportieren": "Aucun tableau à exporter.",
- "rahmen.lib.xlsx.seiteVon": "Page {{tag1}} sur"
+ "rahmen.lib.xlsx.seiteVon": "Page {{tag1}} sur",
+ "rahmen.components.AboPage.freischaltungPromo": "Activation/promo"
 }

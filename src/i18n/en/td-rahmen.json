@@ -1,0 +1,11 @@
+{
+ "rahmen.lib.zuletztGeaendert.geradeEben": "just now",
+ "rahmen.lib.zuletztGeaendert.vorMin": "{{min}} min ago",
+ "rahmen.lib.zuletztGeaendert.vorStd": "{{std}} h ago",
+ "rahmen.lib.zuletztGeaendert.am": "on {{toLocaleDateString}}",
+ "rahmen.lib.zuletztGeaendert.ueberschreibtDieAppBeim": "the app will overwrite {{ganz}} at the next sync — including your change here",
+ "rahmen.lib.zuletztGeaendert.giltBeimAbgleichDer": "the last saved version applies to {{ganz}} at the next sync",
+ "rahmen.lib.zuletztGeaendert.zuletztGeaendertInDer": "Last changed {{vorText}} (in the app or here). If someone is editing {{was}} in the app right now, {{regel}}. If in doubt, check with each other first.",
+ "rahmen.lib.zuletztGeaendert.wurdeInzwischenGeaendertVermutli": "{{was}} has been changed in the meantime ({{vorText}}) — probably in the app. Save anyway? The fields in this dialog will then replace the newer version; everything else stays.",
+ "rahmen.lib.zuletztGeaendert.nichtGespeichertSchliesseDen": "Not saved. Close the dialog and open it again to see the latest version."
+}

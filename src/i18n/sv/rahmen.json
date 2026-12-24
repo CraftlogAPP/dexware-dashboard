@@ -770,5 +770,6 @@
  "rahmen.lib.webOnboarding.dieDinEn1176": "DIN EN 1176 gäller i hela DACH-regionen som erkänd teknisk regel.",
  "rahmen.lib.xlsx.blatt": "Blad {{w}}",
  "rahmen.lib.xlsx.keineTabelleZumExportieren": "Ingen tabell att exportera.",
- "rahmen.lib.xlsx.seiteVon": "Sida {{tag1}} av"
+ "rahmen.lib.xlsx.seiteVon": "Sida {{tag1}} av",
+ "rahmen.components.AboPage.freischaltungPromo": "Aktivering/kampanj"
 }

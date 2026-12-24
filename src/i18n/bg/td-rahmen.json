@@ -1,0 +1,11 @@
+{
+ "rahmen.lib.zuletztGeaendert.geradeEben": "току-що",
+ "rahmen.lib.zuletztGeaendert.vorMin": "преди {{min}} мин",
+ "rahmen.lib.zuletztGeaendert.vorStd": "преди {{std}} ч",
+ "rahmen.lib.zuletztGeaendert.am": "на {{toLocaleDateString}}",
+ "rahmen.lib.zuletztGeaendert.ueberschreibtDieAppBeim": "при синхронизацията приложението ще презапише {{ganz}} – включително промяната ви тук",
+ "rahmen.lib.zuletztGeaendert.giltBeimAbgleichDer": "при синхронизацията важи последно запазената версия за {{ganz}}",
+ "rahmen.lib.zuletztGeaendert.zuletztGeaendertInDer": "Последна промяна {{vorText}} (в приложението или тук). Ако някой в момента редактира {{was}} в приложението, {{regel}}. При съмнение се уточнете помежду си.",
+ "rahmen.lib.zuletztGeaendert.wurdeInzwischenGeaendertVermutli": "{{was}} междувременно е променено ({{vorText}}) – вероятно в приложението. Да се запази ли въпреки това? Полетата в този прозорец ще заменят по-новата версия; всичко останало остава.",
+ "rahmen.lib.zuletztGeaendert.nichtGespeichertSchliesseDen": "Не е запазено. Затворете прозореца и го отворете отново, за да видите най-новата версия."
+}
