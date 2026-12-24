@@ -4,15 +4,18 @@
 // löscht hart. documents.data enthält imageBase64 (Dokument-Scan) — Listen
 // selektieren nur skalare JSON-Felder, nie den ganzen Blob (siehe api.ts).
 
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/dk.ts';
+
 export type DocType = 'contract' | 'invoice' | 'doctor' | 'authority' | 'other';
 
 // Labels wie in der App (src/i18n/strings.js, de)
 export const TYPE_LABELS: Record<DocType, string> = {
-  contract: '📄 Vertrag',
-  invoice: '🧾 Rechnung',
-  doctor: '🏥 Arztbrief',
-  authority: '🏛️ Behördenbrief',
-  other: '📋 Sonstiges',
+  get contract() { return $t('dk.types.vertrag'); },
+  get invoice() { return $t('dk.types.rechnung'); },
+  get doctor() { return $t('dk.types.arztbrief'); },
+  get authority() { return $t('dk.types.behoerdenbrief'); },
+  get other() { return $t('dk.types.sonstiges'); },
 };
 
 /** Unbekannter oder fehlender Typ = „Sonstiges“, wie in der App (utils/helpers.js getDocType) */

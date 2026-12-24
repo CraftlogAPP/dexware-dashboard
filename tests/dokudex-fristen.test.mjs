@@ -2,6 +2,7 @@
 // nur erkannte Daten ab heute, früheste zuerst. Vorher zählte jedes Dokument mit irgendeiner Frist, auch längst
 // abgelaufenen („Mit Fristen“). Die Datums-Erkennung ist eine unveränderte Kopie der App-Datei.
 //   Aufruf:  node tests/dokudex-fristen.test.mjs
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { existsSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { check, ende, lade, quelle } from './q-helfer.mjs';
@@ -92,7 +93,7 @@ check('heute fällig zählt noch', u.some((x) => x.doc.id === 'heute'));
 check('KI-Datum wird genutzt (28.02.2027)', u.some((x) => x.doc.id === 'ki' && x.date.getFullYear() === 2027));
 check('früheste zuerst: heute → 05.12. → 20.12. → 2027', ids.join(',') === 'heute:1.12.,bald:5.12.,bald:20.12.,ki:28.2.', ids);
 const ov = quelle('src/dokudex/pages/Overview.tsx');
-check('Übersicht nutzt naechsteFristen, nicht mehr „Mit Fristen“', ov.includes('naechsteFristen(docs)') && !ov.includes('withDeadlines'));
+check('Übersicht nutzt naechsteFristen, nicht mehr „Mit Fristen“', ov.includes('naechsteFristen(docs') && !ov.includes('withDeadlines'));
 check('Abfrage lädt die KI-Daten der Fristen', quelle('src/dokudex/api.ts').includes("'deadline_dates:data->analysis->deadlineDates'"));
 
 ende();

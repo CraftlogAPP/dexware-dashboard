@@ -11,6 +11,8 @@ import {
   saveProject,
 } from '../api';
 import type { DocumentSummary, Project } from '../types';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/dk.ts';
 
 export function Projects() {
   const { client, session } = useAppAuth();
@@ -28,7 +30,7 @@ export function Projects() {
   );
 
   async function onSave(v: FormValues) {
-    if (!session) throw new Error('Nicht angemeldet');
+    if (!session) throw new Error($t('dk.pages.Projects.nichtAngemeldet'));
     await saveProject(
       client,
       session.user.id,
@@ -42,7 +44,7 @@ export function Projects() {
     if (!session) return;
     if (
       !window.confirm(
-        `Projekt „${p.name}“ wirklich löschen? Die zugeordneten Dokumente bleiben erhalten, verlieren aber die Projekt-Zuordnung.`,
+        $t('dk.pages.Projects.projektWirklichLoeschenDie', { name: p.name }),
       )
     )
       return;
@@ -57,20 +59,20 @@ export function Projects() {
   return (
     <>
       <div className="section-head">
-        <h1 style={{ margin: 0 }}>Projekte</h1>
+        <h1 style={{ margin: 0 }}>{$t('dk.pages.Projects.projekte')}</h1>
         <div className="spacer" />
         <button className="btn" onClick={() => setEditing('new')}>
-          ＋ Projekt anlegen
+          {$t('dk.pages.Projects.projektAnlegen')}
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Ordner zum Gruppieren von Dokumenten — z. B. „Umzug“ oder „Steuer 2026“.
+        {$t('dk.pages.Projects.ordnerZumGruppierenVon')}
       </p>
 
       <LoadGuard state={state}>
         {({ projects, docs }) => {
           if (projects.length === 0) {
-            return <div className="card empty">Noch keine Projekte. Lege oben das erste an und ordne Dokumente zu.</div>;
+            return <div className="card empty">{$t('dk.pages.Projects.nochKeineProjekteLege')}</div>;
           }
           const unassigned = docs.filter((d) => !d.project_id).length;
           return (
@@ -79,9 +81,9 @@ export function Projects() {
                 <table>
                   <thead>
                     <tr>
-                      <th>Projekt</th>
-                      <th>Dokumente</th>
-                      <th>Angelegt</th>
+                      <th>{$t('dk.pages.Projects.projekt')}</th>
+                      <th>{$t('dk.pages.Projects.dokumente')}</th>
+                      <th>{$t('dk.pages.Projects.angelegt')}</th>
                       <th></th>
                     </tr>
                   </thead>
@@ -106,13 +108,13 @@ export function Projects() {
                                 className="btn ghost small"
                                 onClick={() => setEditing(p)}
                               >
-                                Umbenennen
+                                {$t('dk.pages.Projects.umbenennen')}
                               </button>
                               <button
                                 className="btn ghost small"
                                 onClick={() => onDelete(p, memberDocs)}
                               >
-                                Löschen
+                                {$t('dk.pages.Projects.loeschen')}
                               </button>
                             </span>
                           </td>
@@ -124,7 +126,7 @@ export function Projects() {
               </div>
               {unassigned > 0 && (
                 <p className="muted small">
-                  {unassigned} Dokument{unassigned === 1 ? '' : 'e'} ohne Projekt.
+                  {unassigned === 1 ? $t('dk.pages.Projects.t1DokumentOhneProjekt') : $t('dk.pages.Projects.dokumenteOhneProjekt', { unassigned, '#': unassigned })}
                 </p>
               )}
             </>
@@ -134,10 +136,10 @@ export function Projects() {
 
       {editing && (
         <FormDialog
-          title={editing === 'new' ? 'Projekt anlegen' : `${editing.name} umbenennen`}
+          title={editing === 'new' ? $t('dk.pages.Projects.projektAnlegen2') : $t('dk.pages.Projects.umbenennen2', { name: editing.name })}
           onClose={() => setEditing(null)}
           onSave={onSave}
-          fields={[{ key: 'name', label: 'Name', required: true }]}
+          fields={[{ key: 'name', label: $t('dk.pages.Projects.name'), required: true }]}
           initial={editing === 'new' ? {} : { name: editing.name }}
         />
       )}

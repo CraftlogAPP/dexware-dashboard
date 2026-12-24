@@ -13,6 +13,8 @@ import {
   type DocumentSummary,
   type Project,
 } from '../types';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/dk.ts';
 
 export function Documents() {
   const { client } = useAppAuth();
@@ -36,7 +38,7 @@ export function Documents() {
   async function onDelete(d: DocumentSummary) {
     if (
       !window.confirm(
-        `Dokument „${d.title || 'ohne Titel'}“ wirklich löschen? Es wird auch in der App gelöscht.`,
+        $t('dk.pages.Documents.dokumentWirklichLoeschenEs', { w: d.title || $t('dk.pages.Documents.ohneTitel') }),
       )
     )
       return;
@@ -50,10 +52,9 @@ export function Documents() {
 
   return (
     <>
-      <h1>Dokumente</h1>
+      <h1>{$t('dk.pages.Documents.dokumente')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Alle archivierten Dokumente mit KI-Zusammenfassung und Fristen — Titel,
-        Typ und Projekt hier pflegbar; Scannen und Analysieren läuft in der App.
+        {$t('dk.pages.Documents.alleArchiviertenDokumenteMit')}
       </p>
 
       <LoadGuard state={state}>
@@ -80,10 +81,10 @@ export function Documents() {
                     className="field"
                     style={{ flex: 2, minWidth: 200, marginBottom: 0 }}
                   >
-                    Suche
+                    {$t('dk.pages.Documents.suche')}
                     <input
                       type="search"
-                      placeholder="Titel, Inhalt, Dokumenttyp, Notizen …"
+                      placeholder={$t('dk.pages.Documents.titelInhaltDokumenttypNotizen')}
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                     />
@@ -92,12 +93,12 @@ export function Documents() {
                     className="field"
                     style={{ flex: 1, minWidth: 160, marginBottom: 0 }}
                   >
-                    Typ
+                    {$t('dk.pages.Documents.typ')}
                     <select
                       value={type}
                       onChange={(e) => setType(e.target.value as '' | DocType)}
                     >
-                      <option value="">Alle Typen</option>
+                      <option value="">{$t('dk.pages.Documents.alleTypen')}</option>
                       {(Object.keys(TYPE_LABELS) as DocType[]).map((t) => (
                         <option key={t} value={t}>
                           {TYPE_LABELS[t]}
@@ -109,12 +110,12 @@ export function Documents() {
                     className="field"
                     style={{ flex: 1, minWidth: 160, marginBottom: 0 }}
                   >
-                    Projekt
+                    {$t('dk.pages.Documents.projekt')}
                     <select
                       value={projectId}
                       onChange={(e) => setProjectId(e.target.value)}
                     >
-                      <option value="">Alle Projekte</option>
+                      <option value="">{$t('dk.pages.Documents.alleProjekte')}</option>
                       {projects.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.name}
@@ -128,22 +129,22 @@ export function Documents() {
               {docs.length === 0 ? (
                 <div className="card empty">
                   {!type && !projectId && !search.trim()
-                    ? 'Noch keine Dokumente. Scanne Briefe, Rechnungen und Verträge in der DokuDex-App — die KI erkennt Fristen, dann erscheinen sie hier.'
-                    : 'Keine Dokumente mit den gewählten Filtern.'}
+                    ? $t('dk.pages.Documents.nochKeineDokumenteScanne')
+                    : $t('dk.pages.Documents.keineDokumenteMitDen')}
                 </div>
               ) : (
                 <>
-                  <p className="muted small">{docs.length === 1 ? '1 Dokument' : `${docs.length} Dokumente`}</p>
+                  <p className="muted small">{docs.length === 1 ? $t('dk.pages.Documents.t1Dokument') : $t('dk.pages.Documents.dokumente2', { length: docs.length, '#': docs.length })}</p>
                   <div className="table-wrap">
                     <table>
                       <thead>
                         <tr>
-                          <th>Dokument</th>
-                          <th>Typ</th>
-                          <th>KI-Typ</th>
-                          <th>Projekt</th>
-                          <th>Fristen</th>
-                          <th>Hinzugefügt</th>
+                          <th>{$t('dk.pages.Documents.dokument')}</th>
+                          <th>{$t('dk.pages.Documents.typ')}</th>
+                          <th>{$t('dk.pages.Documents.kiTyp')}</th>
+                          <th>{$t('dk.pages.Documents.projekt')}</th>
+                          <th>{$t('dk.pages.Documents.fristen')}</th>
+                          <th>{$t('dk.pages.Documents.hinzugefuegt')}</th>
                           <th></th>
                         </tr>
                       </thead>
@@ -170,13 +171,13 @@ export function Documents() {
                                   className="btn ghost small"
                                   onClick={() => setEditing(d)}
                                 >
-                                  Bearbeiten
+                                  {$t('dk.pages.Documents.bearbeiten')}
                                 </button>
                                 <button
                                   className="btn ghost small"
                                   onClick={() => onDelete(d)}
                                 >
-                                  Löschen
+                                  {$t('dk.pages.Documents.loeschen')}
                                 </button>
                               </span>
                             </td>
