@@ -46,6 +46,7 @@ import {
   type Table,
 } from '../lib/tableImport';
 import { monthsFromCell, textOrNull } from '../lib/importValues';
+import { kopfLeser, wertLeser } from '../pruefen/importSprachen';
 import { downloadXlsx, type XlsxSheet } from '../lib/xlsx';
 import {
   customerRow,
@@ -200,6 +201,9 @@ export function protectionClassOf(raw: string): { value: ProtectionClass | null;
   const m = /^(?:schutz ?klasse|schutzkl|sk|klasse|kl)? ?(iii|ii|i|3|2|1)(?: |$)/.exec(k);
   const roman: Record<string, ProtectionClass> = { i: 'I', '1': 'I', ii: 'II', '2': 'II', iii: 'III', '3': 'III' };
   if (m) return { value: roman[m[1]], how: 'ok' };
+  // „Class II“, „Classe de protection I“, „Клас III“
+  const n = /^(?:\p{L}{2,} ){1,3}(iii|ii|i|3|2|1)$/u.exec(k);
+  if (n) return { value: roman[n[1]], how: 'ok' };
   if (/schutzleiter|schutzerde/.test(k)) return { value: 'I', how: 'ok' };
   if (/schutzisol|isoliert|doppelt isol/.test(k)) return { value: 'II', how: 'ok' };
   if (/kleinspannung|selv|pelv/.test(k)) return { value: 'III', how: 'ok' };
@@ -281,9 +285,11 @@ export function planDevices(args: DevicePlanArgs): DevicePlan {
   const inFile: { k: Ident; line: number }[] = [];
   const newCustomers = new Map<string, NewCustomer>();
   const intervalColumn = args.mapping[F.interval] !== undefined;
+  // „ausgesondert“ in einer anderen Sprache → deutsch
+  const deutsch = wertLeser('pruefdex', { weg: F.retired });
 
   const rows = dataRows(args.table, args.hasHeader).map(({ cells, line }, i): ImportPlanRow<DevicePayload> => {
-    const get = (key: string) => cellOf(cells, args.mapping, key);
+    const get = (key: string) => deutsch(key, cellOf(cells, args.mapping, key));
     const name = cap(oneLine(get(F.name)), 200);
     const row: ImportPlanRow<DevicePayload> = { i, line, status: 'ok', reason: '', title: name, sub: '', cells: ['', ''], hints: [], payload: null };
     const skip = (reason: string) => {
@@ -531,6 +537,7 @@ export function deviceImportAdapter(sb: SupabaseClient, org: Org, data: DeviceIm
   return {
     noun: { one: 'Gerät', many: 'Geräte' },
     fields: DEVICE_FIELDS,
+    kopf: kopfLeser('pruefdex', DEVICE_FIELDS),
     required: [F.name],
     fallbackMapping: { [F.name]: 0 },
     columns: ['Kunde/Standort', 'QR/Etikett'],

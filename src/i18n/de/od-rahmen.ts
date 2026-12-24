@@ -42,6 +42,8 @@ registrieren({
   'rahmen.components.ImportWizard.erkanntBitteUntenUnter': ' erkannt — bitte unten unter „Spalten zuordnen“ festlegen.',
   'rahmen.components.ImportWizard.spaltenZuordnen': 'Spalten zuordnen{{w}}',
   'rahmen.components.ImportWizard.nichtsErkanntBitteZuordnen': 'nichts erkannt — bitte zuordnen',
+  'rahmen.components.ImportWizard.spalteNichtUebernommen': 'Diese Spalte wird nicht übernommen: {{spalten}}. Gehört sie zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.',
+  'rahmen.components.ImportWizard.spaltenNichtUebernommen': 'Diese Spalten werden nicht übernommen: {{spalten}}. Gehört eine davon zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.',
   'rahmen.components.ImportWizard.welcheSpalteDerListe': 'Welche Spalte der Liste gehört wohin? Nicht vorhandene Felder leer lassen.',
   'rahmen.components.ImportWizard.nichtInDerListe': '— nicht in der Liste —',
   'rahmen.components.ImportWizard.ohneUeberschrift': '(ohne Überschrift)',

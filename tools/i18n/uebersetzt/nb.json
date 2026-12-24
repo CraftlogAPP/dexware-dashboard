@@ -7654,6 +7654,14 @@
   "de": "nichts erkannt — bitte zuordnen",
   "t": "ingenting gjenkjent – tilordne"
  },
+ "wd.pages.PropertyImport.spalteNichtUebernommen": {
+  "de": "Diese Spalte wird nicht übernommen: {{spalten}}. Gehört sie zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Denne kolonnen blir ikke importert: {{spalten}}. Hører den til et felt, angi det nedenfor under «Tilordne kolonner»."
+ },
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": {
+  "de": "Diese Spalten werden nicht übernommen: {{spalten}}. Gehört eine davon zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Disse kolonnene blir ikke importert: {{spalten}}. Hører en av dem til et felt, angi det nedenfor under «Tilordne kolonner»."
+ },
  "wd.pages.PropertyImport.nochEtwaS": {
   "de": "noch etwa {{left}} s",
   "t": "ca. {{left}} s igjen"

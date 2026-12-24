@@ -429,6 +429,8 @@
  "wd.pages.PropertyImport.keineAdressSpalteErkannt": "No address column detected — please set it below under “Map columns”.",
  "wd.pages.PropertyImport.spaltenZuordnen": "Map columns{{w}}",
  "wd.pages.PropertyImport.nichtsErkanntBitteZuordnen": "nothing detected — please map",
+ "wd.pages.PropertyImport.spalteNichtUebernommen": "This column will not be imported: {{spalten}}. If it belongs to a field, set it below under “Map columns”.",
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": "These columns will not be imported: {{spalten}}. If one of them belongs to a field, set it below under “Map columns”.",
  "wd.pages.PropertyImport.welcheSpalteDerListe": "Which column of the list goes where? Leave fields that don’t exist empty.",
  "wd.pages.PropertyImport.nichtInDerListe": "— not in the list —",
  "wd.pages.PropertyImport.ohneUeberschrift": "(no header)",

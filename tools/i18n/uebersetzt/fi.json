@@ -7672,6 +7672,14 @@
   "de": "nichts erkannt — bitte zuordnen",
   "t": "mitään ei tunnistettu — määritä sarakkeet"
  },
+ "wd.pages.PropertyImport.spalteNichtUebernommen": {
+  "de": "Diese Spalte wird nicht übernommen: {{spalten}}. Gehört sie zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Tätä saraketta ei tuoda: {{spalten}}. Jos se kuuluu johonkin kenttään, määritä se alla kohdassa ”Määritä sarakkeet”."
+ },
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": {
+  "de": "Diese Spalten werden nicht übernommen: {{spalten}}. Gehört eine davon zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Näitä sarakkeita ei tuoda: {{spalten}}. Jos jokin niistä kuuluu johonkin kenttään, määritä se alla kohdassa ”Määritä sarakkeet”."
+ },
  "wd.pages.PropertyImport.nochEtwaS": {
   "de": "noch etwa {{left}} s",
   "t": "vielä noin {{left}} s"

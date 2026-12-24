@@ -7657,6 +7657,14 @@
   "de": "nichts erkannt — bitte zuordnen",
   "t": "nulla riconosciuto – associa le colonne"
  },
+ "wd.pages.PropertyImport.spalteNichtUebernommen": {
+  "de": "Diese Spalte wird nicht übernommen: {{spalten}}. Gehört sie zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Questa colonna non verrà importata: {{spalten}}. Se corrisponde a un campo, indicala qui sotto in “Associa le colonne”."
+ },
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": {
+  "de": "Diese Spalten werden nicht übernommen: {{spalten}}. Gehört eine davon zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Queste colonne non verranno importate: {{spalten}}. Se una di queste corrisponde a un campo, indicala qui sotto in “Associa le colonne”."
+ },
  "wd.pages.PropertyImport.nochEtwaS": {
   "de": "noch etwa {{left}} s",
   "t": "ancora circa {{left}} s"

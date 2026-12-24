@@ -21,11 +21,13 @@ import {
   readImportFile,
   tableFromPaste,
   templateCsv,
+  staatSpalte,
   type FieldKey,
   type Mapping,
   type PlanRow,
   type Table,
 } from '../importObjects';
+import { offeneSpalten } from '../../lib/tableImport';
 import { FREE_PROPERTIES, GRENZE_OBJEKTE, PRO_HOW, PRO_MAILTO, PRO_UNKLAR, fetchOrgPro, istGratisGrenze, orgProFuerGrenze, orgProStand } from '../pro';
 import { DbFehler } from '../../lib/orgApi';
 import { LAND_LABELS, dutyHinweis, dutyVorgabe, landLabel, type DutyTimes, type Land, type Property } from '../types';
@@ -375,6 +377,10 @@ function ImportFlow({
   const firstData = table ? table.rows[hasHeader ? 1 : 0] : undefined;
   const colCount = table ? Math.max(...table.rows.slice(0, 50).map((r) => r.length)) : 0;
   const mapped = FIELDS.filter((f) => mapping[f.key] !== undefined);
+  /** Spalten mit Inhalt, die nirgends hinkommen — vor dem Einlesen gesagt, nichts fällt still weg (Bundesstaat: buildPlan) */
+  const offen = table
+    ? offeneSpalten(table, hasHeader, mapping, hasHeader ? [staatSpalte(header, land, mapping)] : []).map((i) => header[i]?.trim() || $t('wd.pages.PropertyImport.spalte', { colLetter: colLetter(i) }))
+    : [];
   const dataCount = table ? table.rows.length - (hasHeader ? 1 : 0) : 0;
   const newRows = plan ? plan.rows.filter((r) => r.status === 'ok') : [];
   const allOn = newRows.length > 0 && newRows.every(isSel);
@@ -493,6 +499,13 @@ function ImportFlow({
 
           {!hasAddressCol && (
             <div className="info-box">{$t('wd.pages.PropertyImport.keineAdressSpalteErkannt')}</div>
+          )}
+          {offen.length > 0 && (
+            <div className="info-box">
+              {offen.length === 1
+                ? $t('wd.pages.PropertyImport.spalteNichtUebernommen', { spalten: offen[0] })
+                : $t('wd.pages.PropertyImport.spaltenNichtUebernommen', { spalten: offen.join(' · ') })}
+            </div>
           )}
           <details className="card wd-imp-map" open={mapOpen} onToggle={(e) => setMapOpen(e.currentTarget.open)}>
             <summary>

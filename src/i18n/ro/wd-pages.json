@@ -435,6 +435,8 @@
  "wd.pages.PropertyImport.keineAdressSpalteErkannt": "Nicio coloană de adresă recunoscută – stabiliți-o mai jos, la „Asociați coloanele”.",
  "wd.pages.PropertyImport.spaltenZuordnen": "Asociați coloanele{{w}}",
  "wd.pages.PropertyImport.nichtsErkanntBitteZuordnen": "nimic recunoscut – asociați",
+ "wd.pages.PropertyImport.spalteNichtUebernommen": "Această coloană nu va fi importată: {{spalten}}. Dacă îi corespunde un câmp, indicați-l mai jos, la „Asociați coloanele”.",
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": "Aceste coloane nu vor fi importate: {{spalten}}. Dacă uneia dintre ele îi corespunde un câmp, indicați-l mai jos, la „Asociați coloanele”.",
  "wd.pages.PropertyImport.welcheSpalteDerListe": "Ce coloană a listei corespunde fiecărui câmp? Lăsați goale câmpurile care lipsesc.",
  "wd.pages.PropertyImport.nichtInDerListe": "– nu există în listă –",
  "wd.pages.PropertyImport.ohneUeberschrift": "(fără antet)",

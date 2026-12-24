@@ -444,6 +444,8 @@ registrieren({
   'wd.pages.PropertyImport.keineAdressSpalteErkannt': 'Keine Adress-Spalte erkannt — bitte unten unter „Spalten zuordnen“ festlegen.',
   'wd.pages.PropertyImport.spaltenZuordnen': 'Spalten zuordnen{{w}}',
   'wd.pages.PropertyImport.nichtsErkanntBitteZuordnen': 'nichts erkannt — bitte zuordnen',
+  'wd.pages.PropertyImport.spalteNichtUebernommen': 'Diese Spalte wird nicht übernommen: {{spalten}}. Gehört sie zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.',
+  'wd.pages.PropertyImport.spaltenNichtUebernommen': 'Diese Spalten werden nicht übernommen: {{spalten}}. Gehört eine davon zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.',
   'wd.pages.PropertyImport.welcheSpalteDerListe': 'Welche Spalte der Liste gehört wohin? Nicht vorhandene Felder leer lassen.',
   'wd.pages.PropertyImport.nichtInDerListe': '— nicht in der Liste —',
   'wd.pages.PropertyImport.ohneUeberschrift': '(ohne Überschrift)',

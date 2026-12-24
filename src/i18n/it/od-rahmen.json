@@ -36,6 +36,8 @@
  "rahmen.components.ImportWizard.erkanntBitteUntenUnter": " — indicala qui sotto in “Associa le colonne”.",
  "rahmen.components.ImportWizard.spaltenZuordnen": "Associa le colonne{{w}}",
  "rahmen.components.ImportWizard.nichtsErkanntBitteZuordnen": "nulla riconosciuto – associa le colonne",
+ "rahmen.components.ImportWizard.spalteNichtUebernommen": "Questa colonna non verrà importata: {{spalten}}. Se corrisponde a un campo, indicala qui sotto in “Associa le colonne”.",
+ "rahmen.components.ImportWizard.spaltenNichtUebernommen": "Queste colonne non verranno importate: {{spalten}}. Se una di queste corrisponde a un campo, indicala qui sotto in “Associa le colonne”.",
  "rahmen.components.ImportWizard.welcheSpalteDerListe": "Quale colonna della lista va dove? Lascia vuoti i campi non presenti.",
  "rahmen.components.ImportWizard.nichtInDerListe": "– non nella lista –",
  "rahmen.components.ImportWizard.ohneUeberschrift": "(senza intestazione)",

@@ -25,6 +25,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Org } from '../lib/orgApi';
 import {
+  andereSchrift,
   cap,
   cellOf,
   cmpKey,
@@ -46,6 +47,7 @@ import {
 } from '../lib/tableImport';
 import { downloadXlsx, type XlsxSheet } from '../lib/xlsx';
 import { isSiteMode, siteFkOf, wordsOf, type PruefConfig } from './config';
+import { kopfLeser, wertLeser } from './importSprachen';
 import { gateText, importPro, siteGate, siteGateText, unitGate } from './pro';
 
 /** Felder, die jeder Import hat (Schlüssel in der Zuordnung); Betreiber/Kontakt/Status nur im Orts-Modus */
@@ -310,6 +312,7 @@ function knownUnits<U extends { id: string; name: string }, I>(spec: UnitImportS
 
 /** „pausiert“, „inaktiv“, „abgeschlossen“, „nein“ … = nicht aktiv; sonst aktiv (null = unklar → aktiv mit Hinweis) */
 function siteActive(raw: string): boolean | null {
+  if (andereSchrift(raw)) return null;
   const k = headerKey(raw);
   if (!k || ['aktiv', 'ja', 'j', 'x', '1', 'true', 'inbetrieb', 'offen', 'laufend'].includes(k)) return true;
   if (['pausiert', 'inaktiv', 'nichtaktiv', 'abgeschlossen', 'stillgelegt', 'beendet', 'nein', 'n', '0', 'false', 'abgebaut', 'geschlossen', 'ruhend'].includes(k)) return false;
@@ -347,9 +350,11 @@ export function planUnits<U extends { id: string; name: string }, I>(spec: UnitI
   const siteRowsSeen = new Map<string, number>();
   const newSites = new Map<string, NewSite>();
   const siteColumn = args.mapping[BASE.site] !== undefined;
+  // Auswahl-Werte, „ja/nein“ und Status in einer anderen Sprache → deutsch
+  const deutsch = wertLeser(cfg.appId, { weg: BASE.retired, status: BASE.siteStatus });
 
   const rows = dataRows(args.table, args.hasHeader).map(({ cells, line }, i): ImportPlanRow<UnitPayload<I>> => {
-    const get = (key: string) => cellOf(cells, args.mapping, key);
+    const get = (key: string) => deutsch(key, cellOf(cells, args.mapping, key));
     const name = cap(oneLine(get(BASE.name)), 120);
     const row: ImportPlanRow<UnitPayload<I>> = { i, line, status: 'ok', reason: '', title: name, sub: '', cells: [''], hints: [], payload: null };
     const skip = (reason: string) => {
@@ -360,7 +365,10 @@ export function planUnits<U extends { id: string; name: string }, I>(spec: UnitI
     const siteText = cap(oneLine(get(BASE.site)), 120);
     if (!name && !siteMode) return skip(`${spec.nameLabel} fehlt`);
     if (!name && !siteText) return skip(`${S.one} fehlt`);
-    if (name && yesNo(get(BASE.retired)) === true) return skip(`${spec.retiredHeader.toLowerCase()} — wird nicht übernommen`);
+    // ein Datum heißt „ausgesondert am …“; was sich nicht lesen lässt, wird übernommen — mit Hinweis
+    const weg = get(BASE.retired);
+    if (name && (yesNo(weg) === true || parseDay(weg))) return skip(`${spec.retiredHeader.toLowerCase()} — wird nicht übernommen`);
+    if (name && yesNo(weg) === null) row.hints.push(`${spec.retiredHeader}: „${oneLine(weg)}“ unklar → wird übernommen`);
 
     // Standort: vorhandener, neuer oder der gewählte für Zeilen ohne Standort
     let siteId: string | null = null;
@@ -685,6 +693,7 @@ export function unitImportAdapter<U extends { id: string; name: string }, S exte
   return {
     noun,
     fields,
+    kopf: kopfLeser(cfg.appId, fields),
     required: siteMode ? [] : [BASE.name],
     fallbackMapping: { [siteMode ? BASE.site : BASE.name]: 0 },
     columns: [S.one],

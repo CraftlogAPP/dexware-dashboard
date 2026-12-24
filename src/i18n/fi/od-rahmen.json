@@ -36,6 +36,8 @@
  "rahmen.components.ImportWizard.erkanntBitteUntenUnter": " — määritä se alla kohdassa ”Määritä sarakkeet”.",
  "rahmen.components.ImportWizard.spaltenZuordnen": "Määritä sarakkeet{{w}}",
  "rahmen.components.ImportWizard.nichtsErkanntBitteZuordnen": "mitään ei tunnistettu — määritä sarakkeet",
+ "rahmen.components.ImportWizard.spalteNichtUebernommen": "Tätä saraketta ei tuoda: {{spalten}}. Jos se kuuluu johonkin kenttään, määritä se alla kohdassa ”Määritä sarakkeet”.",
+ "rahmen.components.ImportWizard.spaltenNichtUebernommen": "Näitä sarakkeita ei tuoda: {{spalten}}. Jos jokin niistä kuuluu johonkin kenttään, määritä se alla kohdassa ”Määritä sarakkeet”.",
  "rahmen.components.ImportWizard.welcheSpalteDerListe": "Mikä luettelon sarake kuuluu mihinkin? Jätä puuttuvat kentät tyhjiksi.",
  "rahmen.components.ImportWizard.nichtInDerListe": "— ei luettelossa —",
  "rahmen.components.ImportWizard.ohneUeberschrift": "(ei otsikkoa)",

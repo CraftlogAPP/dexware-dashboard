@@ -7651,6 +7651,14 @@
   "de": "nichts erkannt — bitte zuordnen",
   "t": "ingenting identifierat – mappa"
  },
+ "wd.pages.PropertyImport.spalteNichtUebernommen": {
+  "de": "Diese Spalte wird nicht übernommen: {{spalten}}. Gehört sie zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Den här kolumnen importeras inte: {{spalten}}. Hör den till ett fält, ange det nedan under ”Mappa kolumner”."
+ },
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": {
+  "de": "Diese Spalten werden nicht übernommen: {{spalten}}. Gehört eine davon zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "De här kolumnerna importeras inte: {{spalten}}. Hör någon av dem till ett fält, ange det nedan under ”Mappa kolumner”."
+ },
  "wd.pages.PropertyImport.nochEtwaS": {
   "de": "noch etwa {{left}} s",
   "t": "ca {{left}} s kvar"

@@ -429,6 +429,8 @@
  "wd.pages.PropertyImport.keineAdressSpalteErkannt": "Osoitesaraketta ei tunnistettu — määritä se alla kohdassa ”Määritä sarakkeet”.",
  "wd.pages.PropertyImport.spaltenZuordnen": "Määritä sarakkeet{{w}}",
  "wd.pages.PropertyImport.nichtsErkanntBitteZuordnen": "mitään ei tunnistettu — määritä sarakkeet",
+ "wd.pages.PropertyImport.spalteNichtUebernommen": "Tätä saraketta ei tuoda: {{spalten}}. Jos se kuuluu johonkin kenttään, määritä se alla kohdassa ”Määritä sarakkeet”.",
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": "Näitä sarakkeita ei tuoda: {{spalten}}. Jos jokin niistä kuuluu johonkin kenttään, määritä se alla kohdassa ”Määritä sarakkeet”.",
  "wd.pages.PropertyImport.welcheSpalteDerListe": "Mikä luettelon sarake kuuluu mihinkin? Jätä puuttuvat kentät tyhjiksi.",
  "wd.pages.PropertyImport.nichtInDerListe": "— ei luettelossa —",
  "wd.pages.PropertyImport.ohneUeberschrift": "(ei otsikkoa)",

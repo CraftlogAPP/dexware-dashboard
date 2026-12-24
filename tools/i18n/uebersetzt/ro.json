@@ -7881,6 +7881,14 @@
   "de": "nichts erkannt — bitte zuordnen",
   "t": "nimic recunoscut – asociați"
  },
+ "wd.pages.PropertyImport.spalteNichtUebernommen": {
+  "de": "Diese Spalte wird nicht übernommen: {{spalten}}. Gehört sie zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Această coloană nu va fi importată: {{spalten}}. Dacă îi corespunde un câmp, indicați-l mai jos, la „Asociați coloanele”."
+ },
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": {
+  "de": "Diese Spalten werden nicht übernommen: {{spalten}}. Gehört eine davon zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Aceste coloane nu vor fi importate: {{spalten}}. Dacă uneia dintre ele îi corespunde un câmp, indicați-l mai jos, la „Asociați coloanele”."
+ },
  "wd.pages.PropertyImport.nochEtwaS": {
   "de": "noch etwa {{left}} s",
   "t": "încă cca {{left}} s"

@@ -22,6 +22,7 @@ import {
   type PlanRow,
 } from '../importer';
 import { isProOrg, type Asset, type ItemKind, type Site } from '../types';
+import { offeneSpalten } from '../../lib/tableImport';
 
 /** „1 Objekt“ / „2 Objekte“ */
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
@@ -88,6 +89,8 @@ function ImportFlow({ sites, assets, onImported }: { sites: Site[]; assets: Asse
   const header = file ? (hasHeader ? file.rows[0] : file.rows[0].map((_, i) => `Spalte ${colLetter(i)}`)) : [];
   const firstData = file ? (hasHeader ? file.rows[1] : file.rows[0]) : undefined;
   const colCount = file ? Math.max(...file.rows.slice(0, 50).map((r) => r.length)) : 0;
+  /** Spalten mit Inhalt, die nirgends hinkommen — vor dem Einlesen gesagt, nichts fällt still weg */
+  const offen = file ? offeneSpalten(file, hasHeader, mapping).map((i) => header[i]?.trim() || `Spalte ${colLetter(i)}`) : [];
 
   const kinds = useMemo(() => (file ? kindValues(file.rows, hasHeader, mapping) : []), [file, hasHeader, mapping]);
 
@@ -257,6 +260,11 @@ function ImportFlow({ sites, assets, onImported }: { sites: Site[]; assets: Asse
             <p className="small muted" style={{ marginTop: 0 }}>
               Erkannte Spalten sind schon eingetragen. Nicht vorhandene Felder einfach leer lassen.
             </p>
+            {offen.length > 0 && (
+              <div className="info-box">
+                {offen.length === 1 ? 'Diese Spalte wird nicht übernommen' : 'Diese Spalten werden nicht übernommen'}: {offen.join(' · ')}. {offen.length === 1 ? 'Gehört sie' : 'Gehört eine davon'} zu einem Feld, trag sie hier ein.
+              </div>
+            )}
             {(['site', 'asset'] as const).map((group) => (
               <div key={group}>
                 <h3 className="idx-card-title" style={{ marginTop: group === 'asset' ? 16 : 4 }}>

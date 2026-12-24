@@ -441,6 +441,8 @@
  "wd.pages.PropertyImport.keineAdressSpalteErkannt": "Nie rozpoznano kolumny adresu – ustal ją poniżej w „Przypisz kolumny”.",
  "wd.pages.PropertyImport.spaltenZuordnen": "Przypisz kolumny{{w}}",
  "wd.pages.PropertyImport.nichtsErkanntBitteZuordnen": "nic nie rozpoznano – przypisz",
+ "wd.pages.PropertyImport.spalteNichtUebernommen": "Ta kolumna nie zostanie zaimportowana: {{spalten}}. Jeśli pasuje do któregoś pola, wskaż to poniżej w „Przypisz kolumny”.",
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": "Te kolumny nie zostaną zaimportowane: {{spalten}}. Jeśli któraś z nich pasuje do jednego z pól, wskaż to poniżej w „Przypisz kolumny”.",
  "wd.pages.PropertyImport.welcheSpalteDerListe": "Która kolumna listy gdzie należy? Pola, których nie ma, zostaw puste.",
  "wd.pages.PropertyImport.nichtInDerListe": "– nie ma na liście –",
  "wd.pages.PropertyImport.ohneUeberschrift": "(bez nagłówka)",

@@ -7668,6 +7668,14 @@
   "de": "nichts erkannt — bitte zuordnen",
   "t": "нищо не е разпознато – моля, съпоставете"
  },
+ "wd.pages.PropertyImport.spalteNichtUebernommen": {
+  "de": "Diese Spalte wird nicht übernommen: {{spalten}}. Gehört sie zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Тази колона няма да бъде импортирана: {{spalten}}. Ако отговаря на някое поле, посочете го по-долу в „Съпоставяне на колоните“."
+ },
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": {
+  "de": "Diese Spalten werden nicht übernommen: {{spalten}}. Gehört eine davon zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Тези колони няма да бъдат импортирани: {{spalten}}. Ако някоя от тях отговаря на поле, посочете го по-долу в „Съпоставяне на колоните“."
+ },
  "wd.pages.PropertyImport.nochEtwaS": {
   "de": "noch etwa {{left}} s",
   "t": "още ок. {{left}} s"

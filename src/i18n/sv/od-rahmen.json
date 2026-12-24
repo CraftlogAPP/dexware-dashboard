@@ -36,6 +36,8 @@
  "rahmen.components.ImportWizard.erkanntBitteUntenUnter": " — ange den nedan under ”Mappa kolumner”.",
  "rahmen.components.ImportWizard.spaltenZuordnen": "Mappa kolumner{{w}}",
  "rahmen.components.ImportWizard.nichtsErkanntBitteZuordnen": "ingenting identifierat – mappa",
+ "rahmen.components.ImportWizard.spalteNichtUebernommen": "Den här kolumnen importeras inte: {{spalten}}. Hör den till ett fält, ange det nedan under ”Mappa kolumner”.",
+ "rahmen.components.ImportWizard.spaltenNichtUebernommen": "De här kolumnerna importeras inte: {{spalten}}. Hör någon av dem till ett fält, ange det nedan under ”Mappa kolumner”.",
  "rahmen.components.ImportWizard.welcheSpalteDerListe": "Vilken kolumn i listan hör hemma var? Lämna fält som saknas tomma.",
  "rahmen.components.ImportWizard.nichtInDerListe": "– finns inte i listan –",
  "rahmen.components.ImportWizard.ohneUeberschrift": "(utan rubrik)",

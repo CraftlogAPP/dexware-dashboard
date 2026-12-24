@@ -36,6 +36,8 @@
  "rahmen.components.ImportWizard.erkanntBitteUntenUnter": " — wskaż ją poniżej w „Przypisz kolumny”.",
  "rahmen.components.ImportWizard.spaltenZuordnen": "Przypisz kolumny{{w}}",
  "rahmen.components.ImportWizard.nichtsErkanntBitteZuordnen": "nic nie rozpoznano – przypisz",
+ "rahmen.components.ImportWizard.spalteNichtUebernommen": "Ta kolumna nie zostanie zaimportowana: {{spalten}}. Jeśli pasuje do któregoś pola, wskaż to poniżej w „Przypisz kolumny”.",
+ "rahmen.components.ImportWizard.spaltenNichtUebernommen": "Te kolumny nie zostaną zaimportowane: {{spalten}}. Jeśli któraś z nich pasuje do jednego z pól, wskaż to poniżej w „Przypisz kolumny”.",
  "rahmen.components.ImportWizard.welcheSpalteDerListe": "Która kolumna listy gdzie należy? Pola, których nie ma, zostaw puste.",
  "rahmen.components.ImportWizard.nichtInDerListe": "– nie ma na liście –",
  "rahmen.components.ImportWizard.ohneUeberschrift": "(bez nagłówka)",

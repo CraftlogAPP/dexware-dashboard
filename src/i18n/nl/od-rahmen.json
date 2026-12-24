@@ -36,6 +36,8 @@
  "rahmen.components.ImportWizard.erkanntBitteUntenUnter": " — leg dit hieronder vast onder ‘Kolommen toewijzen’.",
  "rahmen.components.ImportWizard.spaltenZuordnen": "Kolommen toewijzen{{w}}",
  "rahmen.components.ImportWizard.nichtsErkanntBitteZuordnen": "niets herkend — wijs ze toe",
+ "rahmen.components.ImportWizard.spalteNichtUebernommen": "Deze kolom wordt niet geïmporteerd: {{spalten}}. Hoort die bij een veld, leg dit dan hieronder vast onder ‘Kolommen toewijzen’.",
+ "rahmen.components.ImportWizard.spaltenNichtUebernommen": "Deze kolommen worden niet geïmporteerd: {{spalten}}. Hoort een ervan bij een veld, leg dit dan hieronder vast onder ‘Kolommen toewijzen’.",
  "rahmen.components.ImportWizard.welcheSpalteDerListe": "Welke kolom van de lijst hoort waar? Laat velden die er niet zijn leeg.",
  "rahmen.components.ImportWizard.nichtInDerListe": "— niet in de lijst —",
  "rahmen.components.ImportWizard.ohneUeberschrift": "(zonder kop)",

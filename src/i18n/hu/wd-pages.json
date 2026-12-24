@@ -429,6 +429,8 @@
  "wd.pages.PropertyImport.keineAdressSpalteErkannt": "Nem ismerhető fel címoszlop – add meg lent, az „Oszlopok hozzárendelése” alatt.",
  "wd.pages.PropertyImport.spaltenZuordnen": "Oszlopok hozzárendelése{{w}}",
  "wd.pages.PropertyImport.nichtsErkanntBitteZuordnen": "semmi sem ismerhető fel – rendeld hozzá",
+ "wd.pages.PropertyImport.spalteNichtUebernommen": "Ezt az oszlopot nem importáljuk: {{spalten}}. Ha valamelyik mezőhöz tartozik, add meg lent, az „Oszlopok hozzárendelése” alatt.",
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": "Ezeket az oszlopokat nem importáljuk: {{spalten}}. Ha valamelyikük egy mezőhöz tartozik, add meg lent, az „Oszlopok hozzárendelése” alatt.",
  "wd.pages.PropertyImport.welcheSpalteDerListe": "A lista melyik oszlopa hova tartozik? A nem létező mezőket hagyd üresen.",
  "wd.pages.PropertyImport.nichtInDerListe": "– nincs a listában –",
  "wd.pages.PropertyImport.ohneUeberschrift": "(fejléc nélkül)",

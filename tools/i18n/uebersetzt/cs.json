@@ -7872,6 +7872,14 @@
   "de": "nichts erkannt — bitte zuordnen",
   "t": "nic nerozpoznáno – přiřaďte prosím"
  },
+ "wd.pages.PropertyImport.spalteNichtUebernommen": {
+  "de": "Diese Spalte wird nicht übernommen: {{spalten}}. Gehört sie zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Tento sloupec se neimportuje: {{spalten}}. Pokud patří k některému poli, určete to prosím níže v části „Přiřadit sloupce“."
+ },
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": {
+  "de": "Diese Spalten werden nicht übernommen: {{spalten}}. Gehört eine davon zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Tyto sloupce se neimportují: {{spalten}}. Pokud některý z nich patří k některému poli, určete to prosím níže v části „Přiřadit sloupce“."
+ },
  "wd.pages.PropertyImport.nochEtwaS": {
   "de": "noch etwa {{left}} s",
   "t": "ještě asi {{left}} s"

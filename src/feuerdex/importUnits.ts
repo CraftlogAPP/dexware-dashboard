@@ -63,7 +63,8 @@ const text = (s: string, n: number) => {
 /** Felder in der Reihenfolge des Formulars — Überschriften wie Formular und Prüfbuch-Export */
 const FIELDS: ImportField[] = [
   { key: 'category', label: 'Löschmittel', exact: ['loeschmittel', 'loeschmittelart', 'art', 'typ', 'loeschertyp', 'loescherart', 'kategorie', 'brandklasse'], prefix: ['loeschmittel', 'loescherart', 'loeschertyp'] },
-  { key: 'build_type', label: 'Bauart', exact: ['bauart', 'bauform', 'prinzip', 'funktionsprinzip', 'druckart'], prefix: ['bauart', 'funktionsprinzip'] },
+  // weak: „Type“, „Tipo“ … (importWorte.ts, „build_type?“) — ohne eigene Löschmittel-Spalte gehört das Wort über prefix zum Löschmittel
+  { key: 'build_type', label: 'Bauart', exact: ['bauart', 'bauform', 'prinzip', 'funktionsprinzip', 'druckart'], prefix: ['bauart', 'funktionsprinzip'], weak: ['loeschertypoderbauart'] },
   { key: 'manufacturer', label: 'Hersteller', exact: ['hersteller', 'marke', 'fabrikat', 'firma'], prefix: ['hersteller', 'fabrikat'] },
   {
     key: 'purchase_year',

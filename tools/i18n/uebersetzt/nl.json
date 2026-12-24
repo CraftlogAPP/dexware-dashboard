@@ -7647,6 +7647,14 @@
   "de": "nichts erkannt — bitte zuordnen",
   "t": "niets herkend — wijs ze toe"
  },
+ "wd.pages.PropertyImport.spalteNichtUebernommen": {
+  "de": "Diese Spalte wird nicht übernommen: {{spalten}}. Gehört sie zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Deze kolom wordt niet geïmporteerd: {{spalten}}. Hoort die bij een veld, leg dit dan hieronder vast onder ‘Kolommen toewijzen’."
+ },
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": {
+  "de": "Diese Spalten werden nicht übernommen: {{spalten}}. Gehört eine davon zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Deze kolommen worden niet geïmporteerd: {{spalten}}. Hoort een ervan bij een veld, leg dit dan hieronder vast onder ‘Kolommen toewijzen’."
+ },
  "wd.pages.PropertyImport.nochEtwaS": {
   "de": "noch etwa {{left}} s",
   "t": "nog ongeveer {{left}} s"

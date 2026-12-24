@@ -500,11 +500,18 @@ export function colLetter(i: number): string {
 // ---------------------------------------------------------------------------
 // Vergleichen
 // ---------------------------------------------------------------------------
-/** Für Vergleiche: klein, Umlaute ausgeschrieben, „Straße“ = „Str.“, nur Buchstaben/Ziffern durch Leerzeichen getrennt. */
+/**
+ * Für Vergleiche: klein, Umlaute ausgeschrieben, „Straße“ = „Str.“, nur Buchstaben/Ziffern durch Leerzeichen getrennt.
+ * Buchstaben aller Schriften bleiben und Akzente zählen nicht (wie vergleichsForm in winterdex/importObjects.ts): Aus „Склад А“
+ * und „Склад Б“ blieb sonst nichts übrig, beide wären gleich.
+ */
 export function cmpKey(s: string): string {
   return norm(s)
+    .normalize('NFD')
+    .replace(/\p{M}+/gu, '')
+    .normalize('NFC')
     .replace(/strasse/g, 'str')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}0-9]+/gu, ' ')
     .trim();
 }
 
@@ -570,7 +577,7 @@ export function guessFieldMapping(fields: readonly ImportField[], header: string
 }
 
 /** So weit unten wird die Überschriften-Zeile noch gesucht (darüber stehen oft Titel wie „Inventarliste 2026“). */
-const HEADER_SCAN = 10;
+export const HEADER_SCAN = 10;
 
 /**
  * Zeile mit den Überschriften: unter den ersten Zeilen die mit den meisten erkannten Spalten (mindestens zwei);
@@ -618,6 +625,17 @@ export function cellOf(cells: string[], mapping: Mapping, key: string): string {
   return c === undefined ? '' : (cells[c] ?? '').trim();
 }
 
+/**
+ * Spalten mit Inhalt, die keinem Feld zugeordnet sind (Nummern ab 0): Die Import-Seiten nennen sie vor dem Einlesen, damit
+ * nichts still wegfällt. `auch`: Spalten, die der Import neben der Zuordnung liest.
+ */
+export function offeneSpalten(table: Pick<Table, 'rows'>, hasHeader: boolean, mapping: Mapping, auch: readonly number[] = []): number[] {
+  const benutzt = new Set([...Object.values(mapping), ...auch]);
+  const voll = new Set<number>();
+  for (const r of hasHeader ? table.rows.slice(1) : table.rows) r.forEach((c, i) => c.trim() && voll.add(i));
+  return [...voll].filter((i) => !benutzt.has(i)).sort((a, b) => a - b);
+}
+
 // ---------------------------------------------------------------------------
 // Werte
 // ---------------------------------------------------------------------------
@@ -627,7 +645,11 @@ export const oneLine = (s: string) => s.replace(/\s*[\r\n]+\s*/g, ' ').replace(/
 export const cap = (s: string, n: number) => (s.length > n ? s.slice(0, n).trimEnd() : s);
 
 /** „ja“/„x“/„1“ → true, „nein“/„0“/leer → false, sonst null (unklar). */
+/** Steht etwas in einer anderen Schrift da? headerKey kennt nur a–z und Ziffern und ließe davon nichts übrig („leer“) */
+export const andereSchrift = (raw: string): boolean => !headerKey(raw) && /\p{L}/u.test(raw);
+
 export function yesNo(raw: string): boolean | null {
+  if (andereSchrift(raw)) return null;
   const k = headerKey(raw);
   if (!k || ['nein', 'n', 'no', '0', 'false', 'falsch', 'inbetrieb', 'aktiv'].includes(k)) return false;
   if (['ja', 'j', 'x', 'yes', 'y', '1', 'true', 'wahr', 'ausgesondert', 'stillgelegt', 'abgebaut', 'ausserbetrieb'].includes(k)) return true;
@@ -677,7 +699,7 @@ export function pickOption(
   fallback: string,
 ): OptionPick {
   const k = headerKey(raw);
-  if (!k) return { value: fallback, how: 'empty' };
+  if (!k) return { value: fallback, how: andereSchrift(raw) ? 'unknown' : 'empty' };
   for (const o of options) if (headerKey(o.value) === k || headerKey(o.label) === k) return { value: o.value, how: 'exact' };
   const words: { w: string; value: string }[] = [];
   for (const o of options) {
@@ -817,6 +839,8 @@ export interface ImportAdapter<P> {
   noun: { one: string; many: string };
   /** Felder zum Zuordnen (Reihenfolge = Anzeige) */
   fields: readonly ImportField[];
+  /** Überschrift in einer anderen Sprache → deutsche, nur für die Erkennung (die Tabelle bleibt, wie sie ist) */
+  kopf?(ueberschrift: string): string;
   /** ohne diese Felder geht nichts (Hinweis „bitte zuordnen“) */
   required: readonly string[];
   /** Vorschlag, wenn die Liste keine Überschriften hat */

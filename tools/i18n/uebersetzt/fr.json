@@ -7879,6 +7879,14 @@
   "de": "nichts erkannt — bitte zuordnen",
   "t": "rien de reconnu — veuillez associer"
  },
+ "wd.pages.PropertyImport.spalteNichtUebernommen": {
+  "de": "Diese Spalte wird nicht übernommen: {{spalten}}. Gehört sie zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Cette colonne ne sera pas importée : {{spalten}}. Si elle correspond à un champ, veuillez l’indiquer ci-dessous sous « Associer les colonnes »."
+ },
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": {
+  "de": "Diese Spalten werden nicht übernommen: {{spalten}}. Gehört eine davon zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Ces colonnes ne seront pas importées : {{spalten}}. Si l’une d’elles correspond à un champ, veuillez l’indiquer ci-dessous sous « Associer les colonnes »."
+ },
  "wd.pages.PropertyImport.nochEtwaS": {
   "de": "noch etwa {{left}} s",
   "t": "encore environ {{left}} s"

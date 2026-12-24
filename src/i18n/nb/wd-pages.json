@@ -429,6 +429,8 @@
  "wd.pages.PropertyImport.keineAdressSpalteErkannt": "Ingen adressekolonne gjenkjent – angi den nedenfor under «Tilordne kolonner».",
  "wd.pages.PropertyImport.spaltenZuordnen": "Tilordne kolonner{{w}}",
  "wd.pages.PropertyImport.nichtsErkanntBitteZuordnen": "ingenting gjenkjent – tilordne",
+ "wd.pages.PropertyImport.spalteNichtUebernommen": "Denne kolonnen blir ikke importert: {{spalten}}. Hører den til et felt, angi det nedenfor under «Tilordne kolonner».",
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": "Disse kolonnene blir ikke importert: {{spalten}}. Hører en av dem til et felt, angi det nedenfor under «Tilordne kolonner».",
  "wd.pages.PropertyImport.welcheSpalteDerListe": "Hvilken kolonne i listen hører hjemme hvor? La felt som ikke finnes, stå tomme.",
  "wd.pages.PropertyImport.nichtInDerListe": "– ikke i listen –",
  "wd.pages.PropertyImport.ohneUeberschrift": "(uten overskrift)",

@@ -36,6 +36,8 @@
  "rahmen.components.ImportWizard.erkanntBitteUntenUnter": " — indicați-o mai jos, la „Asociați coloanele”.",
  "rahmen.components.ImportWizard.spaltenZuordnen": "Asociați coloanele{{w}}",
  "rahmen.components.ImportWizard.nichtsErkanntBitteZuordnen": "nimic recunoscut – asociați",
+ "rahmen.components.ImportWizard.spalteNichtUebernommen": "Această coloană nu va fi importată: {{spalten}}. Dacă îi corespunde un câmp, indicați-l mai jos, la „Asociați coloanele”.",
+ "rahmen.components.ImportWizard.spaltenNichtUebernommen": "Aceste coloane nu vor fi importate: {{spalten}}. Dacă uneia dintre ele îi corespunde un câmp, indicați-l mai jos, la „Asociați coloanele”.",
  "rahmen.components.ImportWizard.welcheSpalteDerListe": "Ce coloană a listei corespunde fiecărui câmp? Lăsați goale câmpurile care lipsesc.",
  "rahmen.components.ImportWizard.nichtInDerListe": "– nu există în listă –",
  "rahmen.components.ImportWizard.ohneUeberschrift": "(fără antet)",

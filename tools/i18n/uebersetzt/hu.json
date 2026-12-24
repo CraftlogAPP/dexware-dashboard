@@ -7671,6 +7671,14 @@
   "de": "nichts erkannt — bitte zuordnen",
   "t": "semmi sem ismerhető fel – rendeld hozzá"
  },
+ "wd.pages.PropertyImport.spalteNichtUebernommen": {
+  "de": "Diese Spalte wird nicht übernommen: {{spalten}}. Gehört sie zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Ezt az oszlopot nem importáljuk: {{spalten}}. Ha valamelyik mezőhöz tartozik, add meg lent, az „Oszlopok hozzárendelése” alatt."
+ },
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": {
+  "de": "Diese Spalten werden nicht übernommen: {{spalten}}. Gehört eine davon zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Ezeket az oszlopokat nem importáljuk: {{spalten}}. Ha valamelyikük egy mezőhöz tartozik, add meg lent, az „Oszlopok hozzárendelése” alatt."
+ },
  "wd.pages.PropertyImport.nochEtwaS": {
   "de": "noch etwa {{left}} s",
   "t": "még kb. {{left}} s"

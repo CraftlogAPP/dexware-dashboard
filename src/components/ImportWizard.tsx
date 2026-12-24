@@ -6,9 +6,11 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, Download, FileUp, Upload } from 'lucide-react';
 import { useUnsavedGuard } from './ui';
 import {
+  HEADER_SCAN,
   colLetter,
   detectFieldLayout,
   guessFieldMapping,
+  offeneSpalten,
   readImportFile,
   tableFromPaste,
   type ImportAdapter,
@@ -81,7 +83,7 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
 
   function applyTable(t: Table, source: string) {
     // Überschriften in einer anderen Sprache (adapter.kopf): nur für die Erkennung auf Deutsch gelesen, die Tabelle bleibt
-    const erkannt = kopf ? detectFieldLayout(adapter.fields, { ...t, rows: t.rows.map((r) => r.map(kopf)) }, adapter.fallbackMapping) : null;
+    const erkannt = kopf ? detectFieldLayout(adapter.fields, { ...t, rows: t.rows.map((r, i) => (i < HEADER_SCAN ? r.map(kopf) : r)) }, adapter.fallbackMapping) : null;
     const layout = erkannt ? { ...erkannt, table: erkannt.skipped ? { ...t, rows: t.rows.slice(erkannt.skipped), lines: t.lines.slice(erkannt.skipped) } : t } : detectFieldLayout(adapter.fields, t, adapter.fallbackMapping);
     setLoaded({ table: layout.table, source, skipped: layout.skipped });
     setHasHeader(layout.hasHeader);
@@ -199,6 +201,8 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
   const firstData = table ? table.rows[hasHeader ? 1 : 0] : undefined;
   const colCount = table ? Math.max(...table.rows.slice(0, 50).map((r) => r.length)) : 0;
   const mapped = adapter.fields.filter((f) => mapping[f.key] !== undefined);
+  /** Spalten mit Inhalt, die nirgends hinkommen — vor dem Einlesen gesagt, nichts fällt still weg */
+  const offen = table ? offeneSpalten(table, hasHeader, mapping).map((i) => header[i]?.trim() || $t('rahmen.components.ImportWizard.spalte', { colLetter: colLetter(i) })) : [];
   const missingRequired = adapter.fields.filter((f) => adapter.required.includes(f.key) && mapping[f.key] === undefined);
   const dataCount = table ? table.rows.length - (hasHeader ? 1 : 0) : 0;
   const newRows = plan ? plan.rows.filter((r) => r.status === 'ok') : [];
@@ -331,6 +335,13 @@ export function ImportWizard<P>({ adapter, done, onSaved }: { adapter: ImportAda
           {missingRequired.length > 0 && (
             <div className="info-box">
               {$t('rahmen.components.ImportWizard.keineSpalteFuer')}{missingRequired.map((f) => `„${f.label}“`).join(', ')}{$t('rahmen.components.ImportWizard.erkanntBitteUntenUnter')}
+            </div>
+          )}
+          {offen.length > 0 && (
+            <div className="info-box">
+              {offen.length === 1
+                ? $t('rahmen.components.ImportWizard.spalteNichtUebernommen', { spalten: offen[0] })
+                : $t('rahmen.components.ImportWizard.spaltenNichtUebernommen', { spalten: offen.join(' · ') })}
             </div>
           )}
           <details className="card wd-imp-map" open={mapOpen} onToggle={(e) => setMapOpen(e.currentTarget.open)}>

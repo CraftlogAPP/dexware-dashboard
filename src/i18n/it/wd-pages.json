@@ -429,6 +429,8 @@
  "wd.pages.PropertyImport.keineAdressSpalteErkannt": "Nessuna colonna indirizzo riconosciuta – impostala qui sotto in «Associa le colonne».",
  "wd.pages.PropertyImport.spaltenZuordnen": "Associa le colonne{{w}}",
  "wd.pages.PropertyImport.nichtsErkanntBitteZuordnen": "nulla riconosciuto – associa le colonne",
+ "wd.pages.PropertyImport.spalteNichtUebernommen": "Questa colonna non verrà importata: {{spalten}}. Se corrisponde a un campo, indicala qui sotto in “Associa le colonne”.",
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": "Queste colonne non verranno importate: {{spalten}}. Se una di queste corrisponde a un campo, indicala qui sotto in “Associa le colonne”.",
  "wd.pages.PropertyImport.welcheSpalteDerListe": "Quale colonna della lista va dove? Lascia vuoti i campi non presenti.",
  "wd.pages.PropertyImport.nichtInDerListe": "– non nella lista –",
  "wd.pages.PropertyImport.ohneUeberschrift": "(senza intestazione)",

@@ -36,6 +36,8 @@
  "rahmen.components.ImportWizard.erkanntBitteUntenUnter": " — angi den nedenfor under «Tilordne kolonner».",
  "rahmen.components.ImportWizard.spaltenZuordnen": "Tilordne kolonner{{w}}",
  "rahmen.components.ImportWizard.nichtsErkanntBitteZuordnen": "ingenting gjenkjent – tilordne",
+ "rahmen.components.ImportWizard.spalteNichtUebernommen": "Denne kolonnen blir ikke importert: {{spalten}}. Hører den til et felt, angi det nedenfor under «Tilordne kolonner».",
+ "rahmen.components.ImportWizard.spaltenNichtUebernommen": "Disse kolonnene blir ikke importert: {{spalten}}. Hører en av dem til et felt, angi det nedenfor under «Tilordne kolonner».",
  "rahmen.components.ImportWizard.welcheSpalteDerListe": "Hvilken kolonne i listen hører hjemme hvor? La felt som ikke finnes, stå tomme.",
  "rahmen.components.ImportWizard.nichtInDerListe": "– ikke i listen –",
  "rahmen.components.ImportWizard.ohneUeberschrift": "(uten overskrift)",

@@ -435,6 +435,8 @@
  "wd.pages.PropertyImport.keineAdressSpalteErkannt": "Nebyl rozpoznán sloupec s adresou – určete ho prosím níže v části „Přiřadit sloupce“.",
  "wd.pages.PropertyImport.spaltenZuordnen": "Přiřadit sloupce{{w}}",
  "wd.pages.PropertyImport.nichtsErkanntBitteZuordnen": "nic nerozpoznáno – přiřaďte prosím",
+ "wd.pages.PropertyImport.spalteNichtUebernommen": "Tento sloupec se neimportuje: {{spalten}}. Pokud patří k některému poli, určete to prosím níže v části „Přiřadit sloupce“.",
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": "Tyto sloupce se neimportují: {{spalten}}. Pokud některý z nich patří k některému poli, určete to prosím níže v části „Přiřadit sloupce“.",
  "wd.pages.PropertyImport.welcheSpalteDerListe": "Který sloupec seznamu patří kam? Pole, která v seznamu nejsou, nechte prázdná.",
  "wd.pages.PropertyImport.nichtInDerListe": "– není v seznamu –",
  "wd.pages.PropertyImport.ohneUeberschrift": "(bez nadpisu)",

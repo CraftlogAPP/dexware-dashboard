@@ -36,6 +36,8 @@
  "rahmen.components.ImportWizard.erkanntBitteUntenUnter": " — посочете я по-долу в „Съпоставяне на колоните“.",
  "rahmen.components.ImportWizard.spaltenZuordnen": "Съпоставяне на колоните{{w}}",
  "rahmen.components.ImportWizard.nichtsErkanntBitteZuordnen": "нищо не е разпознато – моля, съпоставете",
+ "rahmen.components.ImportWizard.spalteNichtUebernommen": "Тази колона няма да бъде импортирана: {{spalten}}. Ако отговаря на някое поле, посочете го по-долу в „Съпоставяне на колоните“.",
+ "rahmen.components.ImportWizard.spaltenNichtUebernommen": "Тези колони няма да бъдат импортирани: {{spalten}}. Ако някоя от тях отговаря на поле, посочете го по-долу в „Съпоставяне на колоните“.",
  "rahmen.components.ImportWizard.welcheSpalteDerListe": "Коя колона от списъка къде отива? Оставете празни полетата, които липсват.",
  "rahmen.components.ImportWizard.nichtInDerListe": "– няма я в списъка –",
  "rahmen.components.ImportWizard.ohneUeberschrift": "(без заглавие)",

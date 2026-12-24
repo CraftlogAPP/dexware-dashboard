@@ -36,6 +36,8 @@
  "rahmen.components.ImportWizard.erkanntBitteUntenUnter": " — určete ho prosím níže v části „Přiřadit sloupce“.",
  "rahmen.components.ImportWizard.spaltenZuordnen": "Přiřadit sloupce{{w}}",
  "rahmen.components.ImportWizard.nichtsErkanntBitteZuordnen": "nic nerozpoznáno – přiřaďte prosím",
+ "rahmen.components.ImportWizard.spalteNichtUebernommen": "Tento sloupec se neimportuje: {{spalten}}. Pokud patří k některému poli, určete to prosím níže v části „Přiřadit sloupce“.",
+ "rahmen.components.ImportWizard.spaltenNichtUebernommen": "Tyto sloupce se neimportují: {{spalten}}. Pokud některý z nich patří k některému poli, určete to prosím níže v části „Přiřadit sloupce“.",
  "rahmen.components.ImportWizard.welcheSpalteDerListe": "Který sloupec seznamu patří kam? Pole, která v seznamu nejsou, nechte prázdná.",
  "rahmen.components.ImportWizard.nichtInDerListe": "– není v seznamu –",
  "rahmen.components.ImportWizard.ohneUeberschrift": "(bez nadpisu)",

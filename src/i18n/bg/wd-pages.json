@@ -429,6 +429,8 @@
  "wd.pages.PropertyImport.keineAdressSpalteErkannt": "Не е разпозната колона с адрес – моля, задайте я по-долу в „Съпоставяне на колоните“.",
  "wd.pages.PropertyImport.spaltenZuordnen": "Съпоставяне на колоните{{w}}",
  "wd.pages.PropertyImport.nichtsErkanntBitteZuordnen": "нищо не е разпознато – моля, съпоставете",
+ "wd.pages.PropertyImport.spalteNichtUebernommen": "Тази колона няма да бъде импортирана: {{spalten}}. Ако отговаря на някое поле, посочете го по-долу в „Съпоставяне на колоните“.",
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": "Тези колони няма да бъдат импортирани: {{spalten}}. Ако някоя от тях отговаря на поле, посочете го по-долу в „Съпоставяне на колоните“.",
  "wd.pages.PropertyImport.welcheSpalteDerListe": "Коя колона от списъка къде отива? Оставете празни полетата, които липсват.",
  "wd.pages.PropertyImport.nichtInDerListe": "– няма я в списъка –",
  "wd.pages.PropertyImport.ohneUeberschrift": "(без заглавие)",

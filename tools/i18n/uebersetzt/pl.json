@@ -8032,6 +8032,14 @@
   "de": "nichts erkannt — bitte zuordnen",
   "t": "nic nie rozpoznano – przypisz"
  },
+ "wd.pages.PropertyImport.spalteNichtUebernommen": {
+  "de": "Diese Spalte wird nicht übernommen: {{spalten}}. Gehört sie zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Ta kolumna nie zostanie zaimportowana: {{spalten}}. Jeśli pasuje do któregoś pola, wskaż to poniżej w „Przypisz kolumny”."
+ },
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": {
+  "de": "Diese Spalten werden nicht übernommen: {{spalten}}. Gehört eine davon zu einem Feld, lege das unten unter „Spalten zuordnen“ fest.",
+  "t": "Te kolumny nie zostaną zaimportowane: {{spalten}}. Jeśli któraś z nich pasuje do jednego z pól, wskaż to poniżej w „Przypisz kolumny”."
+ },
  "wd.pages.PropertyImport.nochEtwaS": {
   "de": "noch etwa {{left}} s",
   "t": "jeszcze ok. {{left}} s"

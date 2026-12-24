@@ -429,6 +429,8 @@
  "wd.pages.PropertyImport.keineAdressSpalteErkannt": "Ingen adresskolumn identifierad – ange den nedan under ”Mappa kolumner”.",
  "wd.pages.PropertyImport.spaltenZuordnen": "Mappa kolumner{{w}}",
  "wd.pages.PropertyImport.nichtsErkanntBitteZuordnen": "ingenting identifierat – mappa",
+ "wd.pages.PropertyImport.spalteNichtUebernommen": "Den här kolumnen importeras inte: {{spalten}}. Hör den till ett fält, ange det nedan under ”Mappa kolumner”.",
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": "De här kolumnerna importeras inte: {{spalten}}. Hör någon av dem till ett fält, ange det nedan under ”Mappa kolumner”.",
  "wd.pages.PropertyImport.welcheSpalteDerListe": "Vilken kolumn i listan hör hemma var? Lämna fält som saknas tomma.",
  "wd.pages.PropertyImport.nichtInDerListe": "– finns inte i listan –",
  "wd.pages.PropertyImport.ohneUeberschrift": "(utan rubrik)",

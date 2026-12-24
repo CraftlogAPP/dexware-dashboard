@@ -429,6 +429,8 @@
  "wd.pages.PropertyImport.keineAdressSpalteErkannt": "Geen adreskolom herkend — leg dat hieronder vast onder ‘Kolommen toewijzen’.",
  "wd.pages.PropertyImport.spaltenZuordnen": "Kolommen toewijzen{{w}}",
  "wd.pages.PropertyImport.nichtsErkanntBitteZuordnen": "niets herkend — wijs ze toe",
+ "wd.pages.PropertyImport.spalteNichtUebernommen": "Deze kolom wordt niet geïmporteerd: {{spalten}}. Hoort die bij een veld, leg dit dan hieronder vast onder ‘Kolommen toewijzen’.",
+ "wd.pages.PropertyImport.spaltenNichtUebernommen": "Deze kolommen worden niet geïmporteerd: {{spalten}}. Hoort een ervan bij een veld, leg dit dan hieronder vast onder ‘Kolommen toewijzen’.",
  "wd.pages.PropertyImport.welcheSpalteDerListe": "Welke kolom van de lijst hoort waar? Laat velden die er niet zijn leeg.",
  "wd.pages.PropertyImport.nichtInDerListe": "— niet in de lijst —",
  "wd.pages.PropertyImport.ohneUeberschrift": "(zonder kop)",

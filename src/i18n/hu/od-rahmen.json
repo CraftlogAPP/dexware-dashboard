@@ -36,6 +36,8 @@
  "rahmen.components.ImportWizard.erkanntBitteUntenUnter": " — add meg lent, az „Oszlopok hozzárendelése” alatt.",
  "rahmen.components.ImportWizard.spaltenZuordnen": "Oszlopok hozzárendelése{{w}}",
  "rahmen.components.ImportWizard.nichtsErkanntBitteZuordnen": "semmi sem ismerhető fel – rendeld hozzá",
+ "rahmen.components.ImportWizard.spalteNichtUebernommen": "Ezt az oszlopot nem importáljuk: {{spalten}}. Ha valamelyik mezőhöz tartozik, add meg lent, az „Oszlopok hozzárendelése” alatt.",
+ "rahmen.components.ImportWizard.spaltenNichtUebernommen": "Ezeket az oszlopokat nem importáljuk: {{spalten}}. Ha valamelyikük egy mezőhöz tartozik, add meg lent, az „Oszlopok hozzárendelése” alatt.",
  "rahmen.components.ImportWizard.welcheSpalteDerListe": "A lista melyik oszlopa hova tartozik? A nem létező mezőket hagyd üresen.",
  "rahmen.components.ImportWizard.nichtInDerListe": "– nincs a listában –",
  "rahmen.components.ImportWizard.ohneUeberschrift": "(fejléc nélkül)",
