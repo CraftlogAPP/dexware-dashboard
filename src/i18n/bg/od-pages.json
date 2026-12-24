@@ -424,5 +424,12 @@
  "od.pages.Feiertage.wieBisher": "За да остане всичко както досега, изберете по-горе при празниците „{{gebiet}}“.",
  "od.pages.Overview.kalenderFehlt": "Липсва нов график за извозване",
  "od.pages.Overview.letzteAbfuhr": "Последно извозване по графика на {{tag}}: {{namen}}",
- "od.pages.Overview.keineAbfuhrMehr": "Няма повече дати за извозване: {{namen}}"
+ "od.pages.Overview.keineAbfuhrMehr": "Няма повече дати за извозване: {{namen}}",
+ "od.pages.Links.pauseJetzt": "ObjektDex Pro приключи, затова линковете ви за клиента са на пауза от {{datum}}. В момента клиентите ви не виждат там обслужвания. Нищо не е изтрито: щом Pro отново стане активен, същите линкове веднага показват пак всичко.",
+ "od.pages.Links.pauseBald": "ObjektDex Pro приключи. Линковете ви за клиента работят още до {{datum}}, след това минават на пауза. Нищо не се изтрива: щом Pro отново стане активен, същите линкове веднага показват пак всичко.",
+ "od.pages.Links.pauseMails": "През това време спират и имейлите с протоколи.",
+ "od.pages.Links.pausiertSeit": "На пауза от {{datum}}",
+ "od.pages.Links.pausiertAb": "Минава на пауза на {{datum}}",
+ "od.pages.Overview.linksPausierenSeit": "Линковете за клиента са на пауза от {{datum}}",
+ "od.pages.Overview.linksPausierenAb": "Линковете за клиента минават на пауза на {{datum}}"
 }

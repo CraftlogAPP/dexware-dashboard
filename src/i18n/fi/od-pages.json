@@ -424,5 +424,12 @@
  "od.pages.Feiertage.wieBisher": "Jos haluat, että kaikki pysyy ennallaan, valitse yltä pyhäpäivien kohdalta ”{{gebiet}}”.",
  "od.pages.Overview.kalenderFehlt": "Uusi tyhjennyskalenteri puuttuu",
  "od.pages.Overview.letzteAbfuhr": "Kalenterin viimeinen tyhjennys {{tag}}: {{namen}}",
- "od.pages.Overview.keineAbfuhrMehr": "Tyhjennyspäiviä ei ole enää: {{namen}}"
+ "od.pages.Overview.keineAbfuhrMehr": "Tyhjennyspäiviä ei ole enää: {{namen}}",
+ "od.pages.Links.pauseJetzt": "ObjektDex Pro on päättynyt, joten asiakaslinkkisi ovat olleet tauolla {{datum}} alkaen. Asiakkaasi eivät näe siellä nyt käyntejä. Mitään ei ole poistettu: heti kun Pro on taas voimassa, samat linkit näyttävät jälleen kaiken.",
+ "od.pages.Links.pauseBald": "ObjektDex Pro on päättynyt. Asiakaslinkkisi toimivat vielä {{datum}} asti, sen jälkeen ne jäävät tauolle. Mitään ei poisteta: heti kun Pro on taas voimassa, samat linkit näyttävät jälleen kaiken.",
+ "od.pages.Links.pauseMails": "Myös raporttisähköpostit ovat sen ajan tauolla.",
+ "od.pages.Links.pausiertSeit": "Tauolla {{datum}} alkaen",
+ "od.pages.Links.pausiertAb": "Jää tauolle {{datum}}",
+ "od.pages.Overview.linksPausierenSeit": "Asiakaslinkit tauolla {{datum}} alkaen",
+ "od.pages.Overview.linksPausierenAb": "Asiakaslinkit jäävät tauolle {{datum}}"
 }

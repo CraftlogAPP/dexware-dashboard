@@ -424,5 +424,12 @@
  "od.pages.Feiertage.wieBisher": "To keep everything as it was, choose “{{gebiet}}” under public holidays above.",
  "od.pages.Overview.kalenderFehlt": "New collection calendar missing",
  "od.pages.Overview.letzteAbfuhr": "Last collection in the calendar on {{tag}}: {{namen}}",
- "od.pages.Overview.keineAbfuhrMehr": "No collection dates left: {{namen}}"
+ "od.pages.Overview.keineAbfuhrMehr": "No collection dates left: {{namen}}",
+ "od.pages.Links.pauseJetzt": "ObjektDex Pro has ended, so your client links have been paused since {{datum}}. Your clients currently see no jobs there. Nothing has been deleted: as soon as Pro is active again, the same links show everything again right away.",
+ "od.pages.Links.pauseBald": "ObjektDex Pro has ended. Your client links keep working until {{datum}}, then they pause. Nothing is deleted: as soon as Pro is active again, the same links show everything again right away.",
+ "od.pages.Links.pauseMails": "The record emails are on hold until then as well.",
+ "od.pages.Links.pausiertSeit": "Paused since {{datum}}",
+ "od.pages.Links.pausiertAb": "Pauses on {{datum}}",
+ "od.pages.Overview.linksPausierenSeit": "Client links paused since {{datum}}",
+ "od.pages.Overview.linksPausierenAb": "Client links pause on {{datum}}"
 }

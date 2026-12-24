@@ -7,7 +7,9 @@ import { LoadGuard, useAsync } from '../../components/ui';
 import { useOd } from '../context';
 import { CopyButton, fmtDateTimeB } from '../parts';
 import { SHARE_BASE_URL, type OdShareLink } from '../types';
-import { linkGrenzeText } from '../grenze';
+import { linkGrenzeText, proWeg } from '../grenze';
+import { pauseHinweis } from '../linkPause';
+import { dayOf, formatDay } from '../turnus';
 import { istMailLink, linkName } from '../mailLink.ts';
 import { useAusAdresse } from '../../lib/ausAdresse';
 import { istGratisGrenze } from '../../lib/proStand';
@@ -32,6 +34,9 @@ export function Links() {
     const [links, props] = await Promise.all([data.listShareLinks(), data.listProperties()]);
     return { links, props };
   }, [data]);
+
+  // eigener Abruf: Der Server fragt dafür den Anbieter, darauf wartet die Liste nicht
+  const pausen = useAsync(() => (role === 'owner' ? data.linkPausen() : Promise.resolve([])), [data, role]).data ?? [];
 
   if (role !== 'owner') return <div className="info-box">{$t('od.pages.Links.auftraggeberLinksVerwaltetNur')}</div>;
 
@@ -79,8 +84,17 @@ export function Links() {
           const active = links.filter((l) => !l.revoked_at);
           const revoked = links.filter((l) => l.revoked_at);
           const chosenName = names.get(propertyId) ?? '';
+          const offene = new Map(pausen.filter((p) => active.some((l) => l.id === p.id)).map((p) => [p.id, p]));
+          const hinweis = pauseHinweis([...offene.values()]);
           return (
             <>
+              {hinweis && (
+                <div className="info-box" role="status">
+                  {$t(hinweis.pausiert ? 'od.pages.Links.pauseJetzt' : 'od.pages.Links.pauseBald', { datum: formatDay(dayOf(hinweis.ab)) })}{' '}
+                  {active.some((l) => istMailLink(l)) && `${$t('od.pages.Links.pauseMails')} `}
+                  {proWeg()}
+                </div>
+              )}
               <div className="card od-filter" style={{ alignItems: 'flex-end' }}>
                 <label className="field">
                   {$t('od.pages.Links.objekt')}
@@ -124,22 +138,28 @@ export function Links() {
                       </tr>
                     </thead>
                     <tbody>
-                      {active.map((l) => (
-                        <tr key={l.id}>
-                          <td className="wrap">
-                            <Link to={`${base}/objekte/${l.property_id}`}>{names.get(l.property_id) ?? '—'}</Link>
-                          </td>
-                          <td className={`wrap${l.label ? '' : ' od-leer'}`}>{linkName(l) || <span className="muted">—</span>}</td>
-                          <td className="muted" data-l={$t('od.pages.Links.erstellt')}>{fmtDateTimeB(l.created_at)}</td>
-                          <td className="muted" data-l={$t('od.pages.Links.zuletztAngesehen')}>{l.last_viewed_at ? fmtDateTimeB(l.last_viewed_at) : $t('od.pages.Links.nochNie')}</td>
-                          <td data-l={$t('od.pages.Links.aufrufe')}>{l.view_count}</td>
-                          <td className="od-knoepfe">
-                            <button className="btn ghost small od-danger" onClick={() => void onRevoke(l)}>
-                              {$t('od.pages.Links.widerrufen')}
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
+                      {active.map((l) => {
+                        const pause = offene.get(l.id);
+                        return (
+                          <tr key={l.id}>
+                            <td className="wrap">
+                              <Link to={`${base}/objekte/${l.property_id}`}>{names.get(l.property_id) ?? '—'}</Link>
+                            </td>
+                            <td className={`wrap${l.label || pause ? '' : ' od-leer'}`}>
+                              {linkName(l) || <span className="muted">—</span>}
+                              {pause && <div className="muted small">{$t(pause.pausiert ? 'od.pages.Links.pausiertSeit' : 'od.pages.Links.pausiertAb', { datum: formatDay(dayOf(pause.ab)) })}</div>}
+                            </td>
+                            <td className="muted" data-l={$t('od.pages.Links.erstellt')}>{fmtDateTimeB(l.created_at)}</td>
+                            <td className="muted" data-l={$t('od.pages.Links.zuletztAngesehen')}>{l.last_viewed_at ? fmtDateTimeB(l.last_viewed_at) : $t('od.pages.Links.nochNie')}</td>
+                            <td data-l={$t('od.pages.Links.aufrufe')}>{l.view_count}</td>
+                            <td className="od-knoepfe">
+                              <button className="btn ghost small od-danger" onClick={() => void onRevoke(l)}>
+                                {$t('od.pages.Links.widerrufen')}
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>

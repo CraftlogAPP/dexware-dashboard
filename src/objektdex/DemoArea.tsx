@@ -16,7 +16,7 @@ export function DemoArea({ app }: { app: AppConfig }) {
   const [clean] = useState(() => params.has('sauber'));
   const [role, setRole] = useState<OdRole>(() => { const r = params.get('rolle'); return r === 'worker' || r === 'admin' ? r : 'owner'; });
   // …&gratis: ohne Pro (Gratis-Grenze bei Übernahme und Import sichtbar); …&wdgratis: WinterDex ohne Pro (Ganzjahres-Nachweis)
-  const [store] = useState(() => createDemoStore({ pro: !params.has('gratis'), wdPro: !params.has('wdgratis') }));
+  const [store] = useState(() => createDemoStore({ pro: !params.has('gratis'), pauseBald: params.get('gratis') === 'bald', wdPro: !params.has('wdgratis') }));
   const value = useMemo(
     () => ({
       data: store.data,

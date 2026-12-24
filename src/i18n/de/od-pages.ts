@@ -446,4 +446,12 @@ registrieren({
   'od.pages.Overview.kalenderFehlt': 'Neuer Abfuhrkalender fehlt',
   'od.pages.Overview.letzteAbfuhr': 'Letzte Abfuhr laut Kalender am {{tag}}: {{namen}}',
   'od.pages.Overview.keineAbfuhrMehr': 'Keine Abfuhrtermine mehr: {{namen}}',
+  // Auftraggeber-Links pausieren nach dem Ende von Pro (24.12.2026)
+  'od.pages.Links.pauseJetzt': 'ObjektDex Pro ist beendet, deshalb pausieren deine Auftraggeber-Links seit {{datum}}. Deine Auftraggeber sehen dort gerade keine Einsätze. Gelöscht ist nichts: Sobald Pro wieder aktiv ist, zeigen dieselben Links sofort wieder alles.',
+  'od.pages.Links.pauseBald': 'ObjektDex Pro ist beendet. Deine Auftraggeber-Links laufen noch bis {{datum}}, danach pausieren sie. Gelöscht wird nichts: Sobald Pro wieder aktiv ist, zeigen dieselben Links sofort wieder alles.',
+  'od.pages.Links.pauseMails': 'Auch die Nachweis-Mails ruhen so lange.',
+  'od.pages.Links.pausiertSeit': 'Pausiert seit {{datum}}',
+  'od.pages.Links.pausiertAb': 'Pausiert ab {{datum}}',
+  'od.pages.Overview.linksPausierenSeit': 'Auftraggeber-Links pausieren seit {{datum}}',
+  'od.pages.Overview.linksPausierenAb': 'Auftraggeber-Links pausieren ab {{datum}}',
 });

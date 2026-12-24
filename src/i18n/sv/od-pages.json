@@ -424,5 +424,12 @@
  "od.pages.Feiertage.wieBisher": "Ska allt vara som förut, välj ”{{gebiet}}” ovan under helgdagar.",
  "od.pages.Overview.kalenderFehlt": "Ny hämtningskalender saknas",
  "od.pages.Overview.letzteAbfuhr": "Sista hämtning enligt kalendern {{tag}}: {{namen}}",
- "od.pages.Overview.keineAbfuhrMehr": "Inga hämtningsdatum kvar: {{namen}}"
+ "od.pages.Overview.keineAbfuhrMehr": "Inga hämtningsdatum kvar: {{namen}}",
+ "od.pages.Links.pauseJetzt": "ObjektDex Pro har upphört, därför är dina kundlänkar pausade sedan {{datum}}. Dina kunder ser inga insatser där just nu. Inget har raderats: så snart Pro är aktivt igen visar samma länkar genast allt igen.",
+ "od.pages.Links.pauseBald": "ObjektDex Pro har upphört. Dina kundlänkar fungerar fram till {{datum}}, sedan pausas de. Inget raderas: så snart Pro är aktivt igen visar samma länkar genast allt igen.",
+ "od.pages.Links.pauseMails": "Även rapportmejlen är pausade så länge.",
+ "od.pages.Links.pausiertSeit": "Pausad sedan {{datum}}",
+ "od.pages.Links.pausiertAb": "Pausas från {{datum}}",
+ "od.pages.Overview.linksPausierenSeit": "Kundlänkar pausade sedan {{datum}}",
+ "od.pages.Overview.linksPausierenAb": "Kundlänkar pausas från {{datum}}"
 }

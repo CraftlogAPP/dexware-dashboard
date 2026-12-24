@@ -438,5 +438,12 @@
  "od.pages.Feiertage.wieBisher": "Jeśli wszystko ma zostać tak, jak było, wybierz powyżej przy świętach „{{gebiet}}”.",
  "od.pages.Overview.kalenderFehlt": "Brakuje nowego harmonogramu wywozu",
  "od.pages.Overview.letzteAbfuhr": "Ostatni wywóz według harmonogramu {{tag}}: {{namen}}",
- "od.pages.Overview.keineAbfuhrMehr": "Brak kolejnych terminów wywozu: {{namen}}"
+ "od.pages.Overview.keineAbfuhrMehr": "Brak kolejnych terminów wywozu: {{namen}}",
+ "od.pages.Links.pauseJetzt": "ObjektDex Pro się zakończył, dlatego twoje linki dla klienta są wstrzymane od {{datum}}. Klienci nie widzą tam teraz żadnych zleceń. Nic nie zostało usunięte: gdy tylko Pro znów będzie aktywny, te same linki od razu znowu pokażą wszystko.",
+ "od.pages.Links.pauseBald": "ObjektDex Pro się zakończył. Twoje linki dla klienta działają jeszcze do {{datum}}, potem zostaną wstrzymane. Nic nie zostanie usunięte: gdy tylko Pro znów będzie aktywny, te same linki od razu znowu pokażą wszystko.",
+ "od.pages.Links.pauseMails": "W tym czasie wstrzymane są także e-maile z raportem.",
+ "od.pages.Links.pausiertSeit": "Wstrzymany od {{datum}}",
+ "od.pages.Links.pausiertAb": "Zostanie wstrzymany {{datum}}",
+ "od.pages.Overview.linksPausierenSeit": "Linki dla klienta wstrzymane od {{datum}}",
+ "od.pages.Overview.linksPausierenAb": "Linki dla klienta zostaną wstrzymane {{datum}}"
 }

@@ -424,5 +424,12 @@
  "od.pages.Feiertage.wieBisher": "Moet alles blijven zoals het was, kies dan hierboven bij de feestdagen ‘{{gebiet}}’.",
  "od.pages.Overview.kalenderFehlt": "Nieuwe afvalkalender ontbreekt",
  "od.pages.Overview.letzteAbfuhr": "Laatste ophaaldag volgens de kalender op {{tag}}: {{namen}}",
- "od.pages.Overview.keineAbfuhrMehr": "Geen ophaaldagen meer: {{namen}}"
+ "od.pages.Overview.keineAbfuhrMehr": "Geen ophaaldagen meer: {{namen}}",
+ "od.pages.Links.pauseJetzt": "ObjektDex Pro is afgelopen, daarom zijn je klantlinks sinds {{datum}} gepauzeerd. Je klanten zien daar nu geen inzetten. Er is niets verwijderd: zodra Pro weer actief is, tonen dezelfde links meteen weer alles.",
+ "od.pages.Links.pauseBald": "ObjektDex Pro is afgelopen. Je klantlinks werken nog tot {{datum}}, daarna pauzeren ze. Er wordt niets verwijderd: zodra Pro weer actief is, tonen dezelfde links meteen weer alles.",
+ "od.pages.Links.pauseMails": "Ook de verslag-e-mails pauzeren zolang.",
+ "od.pages.Links.pausiertSeit": "Gepauzeerd sinds {{datum}}",
+ "od.pages.Links.pausiertAb": "Gepauzeerd vanaf {{datum}}",
+ "od.pages.Overview.linksPausierenSeit": "Klantlinks gepauzeerd sinds {{datum}}",
+ "od.pages.Overview.linksPausierenAb": "Klantlinks pauzeren vanaf {{datum}}"
 }

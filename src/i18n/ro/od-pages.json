@@ -431,5 +431,12 @@
  "od.pages.Feiertage.wieBisher": "Ca totul să rămână ca înainte, alegeți mai sus la sărbători „{{gebiet}}”.",
  "od.pages.Overview.kalenderFehlt": "Lipsește noul calendar de colectare",
  "od.pages.Overview.letzteAbfuhr": "Ultima colectare din calendar pe {{tag}}: {{namen}}",
- "od.pages.Overview.keineAbfuhrMehr": "Nu mai sunt date de colectare: {{namen}}"
+ "od.pages.Overview.keineAbfuhrMehr": "Nu mai sunt date de colectare: {{namen}}",
+ "od.pages.Links.pauseJetzt": "ObjektDex Pro s-a încheiat, de aceea linkurile dumneavoastră pentru client sunt pe pauză din {{datum}}. Momentan, clienții nu văd acolo nicio intervenție. Nu s-a șters nimic: imediat ce Pro este din nou activ, aceleași linkuri afișează din nou totul.",
+ "od.pages.Links.pauseBald": "ObjektDex Pro s-a încheiat. Linkurile dumneavoastră pentru client mai funcționează până la {{datum}}, apoi intră pe pauză. Nu se șterge nimic: imediat ce Pro este din nou activ, aceleași linkuri afișează din nou totul.",
+ "od.pages.Links.pauseMails": "În acest timp sunt suspendate și e-mailurile cu dovezi.",
+ "od.pages.Links.pausiertSeit": "Pe pauză din {{datum}}",
+ "od.pages.Links.pausiertAb": "Intră pe pauză la {{datum}}",
+ "od.pages.Overview.linksPausierenSeit": "Linkurile pentru client sunt pe pauză din {{datum}}",
+ "od.pages.Overview.linksPausierenAb": "Linkurile pentru client intră pe pauză la {{datum}}"
 }

@@ -424,5 +424,12 @@
  "od.pages.Feiertage.wieBisher": "Ha azt szeretnéd, hogy minden maradjon a régiben, fent az ünnepnapoknál ezt válaszd: „{{gebiet}}”.",
  "od.pages.Overview.kalenderFehlt": "Hiányzik az új hulladéknaptár",
  "od.pages.Overview.letzteAbfuhr": "Az utolsó elszállítás a naptár szerint: {{tag}}, {{namen}}",
- "od.pages.Overview.keineAbfuhrMehr": "Nincs több elszállítási időpont: {{namen}}"
+ "od.pages.Overview.keineAbfuhrMehr": "Nincs több elszállítási időpont: {{namen}}",
+ "od.pages.Links.pauseJetzt": "Az ObjektDex Pro lejárt, ezért az ügyféllinkjeid {{datum}} óta szünetelnek. Az ügyfeleid ott most nem látnak munkákat. Semmi sem törlődött: amint a Pro újra aktív, ugyanezek a linkek azonnal újra mindent mutatnak.",
+ "od.pages.Links.pauseBald": "Az ObjektDex Pro lejárt. Az ügyféllinkjeid rövid ideig még működnek, utána szünetelnek (a szünet kezdete: {{datum}}). Semmi sem törlődik: amint a Pro újra aktív, ugyanezek a linkek azonnal újra mindent mutatnak.",
+ "od.pages.Links.pauseMails": "Addig az igazolás-e-mailek is szünetelnek.",
+ "od.pages.Links.pausiertSeit": "{{datum}} óta szünetel",
+ "od.pages.Links.pausiertAb": "A szünet kezdete: {{datum}}",
+ "od.pages.Overview.linksPausierenSeit": "Az ügyféllinkek {{datum}} óta szünetelnek",
+ "od.pages.Overview.linksPausierenAb": "Az ügyféllinkek szünetének kezdete: {{datum}}"
 }

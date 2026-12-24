@@ -424,5 +424,12 @@
  "od.pages.Feiertage.wieBisher": "Skal alt være som før, så vælg »{{gebiet}}« ovenfor under helligdage.",
  "od.pages.Overview.kalenderFehlt": "Ny afhentningskalender mangler",
  "od.pages.Overview.letzteAbfuhr": "Sidste afhentning ifølge kalenderen {{tag}}: {{namen}}",
- "od.pages.Overview.keineAbfuhrMehr": "Ingen afhentningsdatoer tilbage: {{namen}}"
+ "od.pages.Overview.keineAbfuhrMehr": "Ingen afhentningsdatoer tilbage: {{namen}}",
+ "od.pages.Links.pauseJetzt": "ObjektDex Pro er ophørt, derfor har dine kundelinks været på pause siden {{datum}}. Dine kunder ser ingen opgaver der lige nu. Intet er slettet: Så snart Pro er aktivt igen, viser de samme links straks alt igen.",
+ "od.pages.Links.pauseBald": "ObjektDex Pro er ophørt. Dine kundelinks virker stadig indtil {{datum}}, derefter sættes de på pause. Intet slettes: Så snart Pro er aktivt igen, viser de samme links straks alt igen.",
+ "od.pages.Links.pauseMails": "Dokumentations-e-mailene er også på pause så længe.",
+ "od.pages.Links.pausiertSeit": "På pause siden {{datum}}",
+ "od.pages.Links.pausiertAb": "På pause fra {{datum}}",
+ "od.pages.Overview.linksPausierenSeit": "Kundelinks på pause siden {{datum}}",
+ "od.pages.Overview.linksPausierenAb": "Kundelinks på pause fra {{datum}}"
 }

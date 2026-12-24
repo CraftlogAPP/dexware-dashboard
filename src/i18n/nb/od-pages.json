@@ -424,5 +424,12 @@
  "od.pages.Feiertage.wieBisher": "Skal alt være som før, velg «{{gebiet}}» ovenfor under helligdager.",
  "od.pages.Overview.kalenderFehlt": "Ny hentekalender mangler",
  "od.pages.Overview.letzteAbfuhr": "Siste henting ifølge kalenderen {{tag}}: {{namen}}",
- "od.pages.Overview.keineAbfuhrMehr": "Ingen hentedatoer igjen: {{namen}}"
+ "od.pages.Overview.keineAbfuhrMehr": "Ingen hentedatoer igjen: {{namen}}",
+ "od.pages.Links.pauseJetzt": "ObjektDex Pro er avsluttet, derfor har kundelenkene dine vært på pause siden {{datum}}. Kundene dine ser ingen oppdrag der akkurat nå. Ingenting er slettet: Så snart Pro er aktivt igjen, viser de samme lenkene straks alt igjen.",
+ "od.pages.Links.pauseBald": "ObjektDex Pro er avsluttet. Kundelenkene dine virker fortsatt til {{datum}}, deretter settes de på pause. Ingenting slettes: Så snart Pro er aktivt igjen, viser de samme lenkene straks alt igjen.",
+ "od.pages.Links.pauseMails": "Dokumentasjons-e-postene er også på pause så lenge.",
+ "od.pages.Links.pausiertSeit": "På pause siden {{datum}}",
+ "od.pages.Links.pausiertAb": "På pause fra {{datum}}",
+ "od.pages.Overview.linksPausierenSeit": "Kundelenker på pause siden {{datum}}",
+ "od.pages.Overview.linksPausierenAb": "Kundelenker på pause fra {{datum}}"
 }

@@ -299,7 +299,7 @@ function demoWinterdex(): WdQuelle {
   };
 }
 
-export function createDemoStore(opts: { pro?: boolean; wdPro?: boolean } = {}): DemoStore {
+export function createDemoStore(opts: { pro?: boolean; wdPro?: boolean; pauseBald?: boolean } = {}): DemoStore {
   const today = todayBerlin();
   const start = addDays(today, -70);
   const properties: OdProperty[] = [];
@@ -526,6 +526,8 @@ export function createDemoStore(opts: { pro?: boolean; wdPro?: boolean } = {}): 
       if (l) l.revoked_at = new Date().toISOString();
       await wait(null);
     },
+    // …&gratis: Pro seit 5 Tagen beendet, die Links pausieren seit 2 Tagen (…&gratis=bald: noch einen Tag)
+    linkPausen: () => wait(opts.pro === false ? links.filter((l) => !l.revoked_at).map((l) => ({ id: l.id, ab: new Date(Date.now() + (opts.pauseBald ? 1 : -2) * 864e5).toISOString(), pausiert: !opts.pauseBald })) : []),
     listMembers: () => wait([...members]),
     async teamCode(renew) {
       if (renew) code = { code: 'OD-' + Math.random().toString(36).slice(2, 6).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(), expires_at: at(addDays(today, 30), 12, 0), use_count: 0 };

@@ -431,5 +431,12 @@
  "od.pages.Feiertage.wieBisher": "Má-li vše zůstat jako dosud, vyberte výše u svátků „{{gebiet}}“.",
  "od.pages.Overview.kalenderFehlt": "Chybí nový kalendář svozu",
  "od.pages.Overview.letzteAbfuhr": "Poslední svoz podle kalendáře {{tag}}: {{namen}}",
- "od.pages.Overview.keineAbfuhrMehr": "Žádné další termíny svozu: {{namen}}"
+ "od.pages.Overview.keineAbfuhrMehr": "Žádné další termíny svozu: {{namen}}",
+ "od.pages.Links.pauseJetzt": "ObjektDex Pro skončil, proto jsou vaše zákaznické odkazy od {{datum}} pozastavené. Zákazníci tam teď nevidí žádné zásahy. Nic nebylo smazáno: jakmile bude Pro znovu aktivní, stejné odkazy hned zase ukážou všechno.",
+ "od.pages.Links.pauseBald": "ObjektDex Pro skončil. Vaše zákaznické odkazy fungují ještě do {{datum}}, potom se pozastaví. Nic se nesmaže: jakmile bude Pro znovu aktivní, stejné odkazy hned zase ukážou všechno.",
+ "od.pages.Links.pauseMails": "Po tu dobu jsou pozastavené i e-maily s doklady.",
+ "od.pages.Links.pausiertSeit": "Pozastaveno od {{datum}}",
+ "od.pages.Links.pausiertAb": "Pozastaví se {{datum}}",
+ "od.pages.Overview.linksPausierenSeit": "Zákaznické odkazy pozastavené od {{datum}}",
+ "od.pages.Overview.linksPausierenAb": "Zákaznické odkazy se pozastaví {{datum}}"
 }

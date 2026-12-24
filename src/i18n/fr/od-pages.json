@@ -431,5 +431,12 @@
  "od.pages.Feiertage.wieBisher": "Pour garder les mêmes jours qu’avant, choisissez « {{gebiet}} » ci-dessus pour les jours fériés.",
  "od.pages.Overview.kalenderFehlt": "Nouveau calendrier de collecte manquant",
  "od.pages.Overview.letzteAbfuhr": "Dernière collecte du calendrier le {{tag}} : {{namen}}",
- "od.pages.Overview.keineAbfuhrMehr": "Plus aucune date de collecte : {{namen}}"
+ "od.pages.Overview.keineAbfuhrMehr": "Plus aucune date de collecte : {{namen}}",
+ "od.pages.Links.pauseJetzt": "ObjektDex Pro est terminé, vos liens client sont donc en pause depuis le {{datum}}. Vos clients n’y voient actuellement aucune intervention. Rien n’a été supprimé : dès que Pro est de nouveau actif, les mêmes liens affichent aussitôt tout à nouveau.",
+ "od.pages.Links.pauseBald": "ObjektDex Pro est terminé. Vos liens client fonctionnent encore jusqu’au {{datum}}, puis ils sont mis en pause. Rien n’est supprimé : dès que Pro est de nouveau actif, les mêmes liens affichent aussitôt tout à nouveau.",
+ "od.pages.Links.pauseMails": "Les e-mails de relevé sont également suspendus pendant ce temps.",
+ "od.pages.Links.pausiertSeit": "En pause depuis le {{datum}}",
+ "od.pages.Links.pausiertAb": "En pause à partir du {{datum}}",
+ "od.pages.Overview.linksPausierenSeit": "Liens client en pause depuis le {{datum}}",
+ "od.pages.Overview.linksPausierenAb": "Liens client en pause à partir du {{datum}}"
 }

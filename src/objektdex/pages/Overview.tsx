@@ -10,6 +10,7 @@ import { fmtDayLong, fmtTimeB } from '../parts';
 import { aeltesterTermin, heuteObjekt, type HeuteAufgabe } from '../heute';
 import { kalenderEnden, type KalenderEnde, vomLinkVersorgt } from '../kalenderEnde';
 import type { KalenderLink } from '../kalenderLink';
+import { pauseHinweis, type LinkPause } from '../linkPause';
 import { addDays, dayOf, formatDay, formatTagKurz, terminZusatz, todayBerlin, type Day, type DayStatus } from '../turnus';
 import type { OdOperation, OdProperty, OdService, OdTodayRow } from '../types';
 import { $t, $tj } from '../../i18n/index.ts';
@@ -37,6 +38,9 @@ interface Stamm {
   /** erst geladen, wenn ein Abfuhrkalender zu Ende geht. null = gerade nicht bekannt */
   links?: KalenderLink[] | null;
 }
+/** Hinweis auf pausierte Auftraggeber-Links: höchstens alle 5 Minuten fragen, der Server fragt dafür den Anbieter */
+const PAUSE_MS = 5 * 60_000;
+let pausenStand: { data: unknown; bis: number; wert: Promise<LinkPause[]> } | null = null;
 
 export function Overview() {
   const { data, orgName, base, role } = useOd();
@@ -82,6 +86,12 @@ export function Overview() {
     return { rows, ops, props: st.props, enden, aufgaben: new Map([...aufgaben].map(([id, a]) => [id, a.aufgaben])), openDefects: defects.filter((d) => d.status === 'open').length, mitMangel: einsaetzeMitMangel(defects) };
   }, [data, today, role]);
   useLiveRefresh([state.refresh]);
+  // nebenbei: Auf diesen Hinweis wartet die Seite nicht
+  const pause = useAsync(async () => {
+    if (role !== 'owner') return null;
+    if (pausenStand?.data !== data || pausenStand.bis < Date.now()) pausenStand = { data, bis: Date.now() + PAUSE_MS, wert: data.linkPausen() };
+    return pauseHinweis(await pausenStand.wert);
+  }, [data, role]).data;
 
   return (
     <>
@@ -138,6 +148,13 @@ export function Overview() {
                   </div>
                 </div>
               </div>
+
+              {pause && (
+                <div className="info-box" role="status" style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 14px' }}>
+                  <span>{$t(pause.pausiert ? 'od.pages.Overview.linksPausierenSeit' : 'od.pages.Overview.linksPausierenAb', { datum: formatDay(dayOf(pause.ab)) })}</span>
+                  <Link to={`${base}/links`}>{$t('od.pages.Overview.ansehen')}</Link>
+                </div>
+              )}
 
               {enden.length > 0 && <KalenderFehlt enden={enden} onEinlesen={setEinlesen} />}
 

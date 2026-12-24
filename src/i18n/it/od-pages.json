@@ -424,5 +424,12 @@
  "od.pages.Feiertage.wieBisher": "Per lasciare tutto com’era, scegli “{{gebiet}}” qui sopra nei giorni festivi.",
  "od.pages.Overview.kalenderFehlt": "Manca il nuovo calendario della raccolta",
  "od.pages.Overview.letzteAbfuhr": "Ultima raccolta in calendario il {{tag}}: {{namen}}",
- "od.pages.Overview.keineAbfuhrMehr": "Nessuna data di raccolta rimasta: {{namen}}"
+ "od.pages.Overview.keineAbfuhrMehr": "Nessuna data di raccolta rimasta: {{namen}}",
+ "od.pages.Links.pauseJetzt": "ObjektDex Pro è terminato, per questo i tuoi link cliente sono in pausa dal {{datum}}. Al momento i tuoi clienti non vi vedono alcun intervento. Non è stato eliminato nulla: appena Pro torna attivo, gli stessi link mostrano subito di nuovo tutto.",
+ "od.pages.Links.pauseBald": "ObjektDex Pro è terminato. I tuoi link cliente funzionano ancora fino al {{datum}}, poi vanno in pausa. Non viene eliminato nulla: appena Pro torna attivo, gli stessi link mostrano subito di nuovo tutto.",
+ "od.pages.Links.pauseMails": "Nel frattempo sono ferme anche le e-mail del registro.",
+ "od.pages.Links.pausiertSeit": "In pausa dal {{datum}}",
+ "od.pages.Links.pausiertAb": "Va in pausa il {{datum}}",
+ "od.pages.Overview.linksPausierenSeit": "Link cliente in pausa dal {{datum}}",
+ "od.pages.Overview.linksPausierenAb": "I link cliente vanno in pausa il {{datum}}"
 }

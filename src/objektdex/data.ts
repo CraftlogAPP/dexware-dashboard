@@ -23,6 +23,7 @@ import { leseWahl, type FeiertagWahl } from './feiertagWahl';
 import { hatTerminSpalten, leistungLesen, turnusSpalten } from './festeTermine';
 import type { Rausstellart } from './abfuhrkalender';
 import { feiertageNachziehen, rausNachziehen, type KalenderLink, type LinkGruppe, type Service as LinkLeistung } from './kalenderLink';
+import { lesePausen, type LinkPause } from './linkPause';
 import type { OdLeistungNeu, OdObjektNeu, OdStreckeKurz, OdStreckeNeu } from './uebernahme';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
@@ -58,6 +59,8 @@ export interface OdData {
   /** liefert den Token GENAU EINMAL */
   createShareLink(propertyId: string, label: string): Promise<string>;
   revokeShareLink(id: string): Promise<void>;
+  /** Pro beendet: welche offenen Links pausieren, und ab wann (nur Inhaber). Leer: kein Hinweis, auch bei Störung oder älterer Datenbank. Wirft nie. */
+  linkPausen(): Promise<LinkPause[]>;
   listMembers(): Promise<OdMember[]>;
   teamCode(renew: boolean): Promise<{ code: string; expires_at: string; use_count: number } | null>;
   removeMember(membershipId: string): Promise<void>;
@@ -356,6 +359,14 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
     async revokeShareLink(id) {
       const { error } = await sb.rpc('revoke_share_link', { p_link: id });
       if (error) fail($t('od.data.linkNichtWiderrufen'), error);
+    },
+    async linkPausen() {
+      try {
+        const r = await hoechstens(8000, sb.rpc('auftraggeber_link_pause'));
+        return !r || r.error ? [] : lesePausen(r.data);
+      } catch {
+        return [];
+      }
     },
     async listMembers() {
       const { data, error } = await sb.rpc('list_members');
