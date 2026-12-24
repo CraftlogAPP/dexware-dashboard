@@ -4,6 +4,7 @@ import { withGpsProof } from '../lib/gpsProof';
 import { fail } from '../lib/orgApi';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import { markiereOhneEintrag, mitOhneEintrag } from '../pruefen/ohneEintrag';
+import { weiterOffen, type WeiterOffen } from '../pruefen/weiterOffen';
 import { GERUESTDEX_VOR_ORT } from './vorOrt';
 import { INSPECTION_LABELS } from './types';
 import type {
@@ -453,4 +454,15 @@ export async function fetchDamagesForReport(
     [['created_at']]);
   if (error) fail('Mängel für den Bericht konnten nicht geladen werden', error);
   return (await signPhotos(sb, data ?? [])) as DamageWithPhotos[];
+}
+
+/** Was an diesem Ort außerhalb des Berichts-Zeitraums noch offen ist: „Weiter offen aus früherer Zeit“ im PDF-Bericht. */
+export async function fetchWeiterOffen(
+  sb: SupabaseClient,
+  siteId: string,
+  from: Date,
+  to: Date,
+): Promise<WeiterOffen<Damage, InspMeta>> {
+  const [offene, pruefungen] = await Promise.all([fetchDamages(sb, { siteId, status: 'open' }), fetchInspectionMeta(sb)]);
+  return weiterOffen(offene, pruefungen.filter((p) => p.site_id === siteId), from, to);
 }

@@ -9,6 +9,7 @@ import {
   INSPECTION_LABELS,
   LEGAL_BASIS,
   SEVERITY_LABELS,
+  type Damage,
   type DamageWithPhotos,
   type InspectionWithPhotos,
   type Scaffold,
@@ -17,6 +18,8 @@ import {
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { nurDE, rechtssatz } from '../pruefen/berichtLand';
 import { altePruefungText } from '../pruefen/ohneEintrag';
+import { sonstNichtsOffen, weiterOffenHtml, type WeiterOffen } from '../pruefen/weiterOffen';
+import type { InspMeta } from './api';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 import { GERUESTDEX_VOR_ORT } from './vorOrt';
 
@@ -57,7 +60,7 @@ function inspectionRow(i: InspectionWithPhotos): string {
   </tr>`;
 }
 
-function damageRow(d: DamageWithPhotos, scaffolds: Scaffold[]): string {
+function damageRow(d: Damage, scaffolds: Scaffold[]): string {
   const resolution =
     d.status === 'resolved'
       ? `<div class="resolved">✓ Behoben${d.resolved_at ? ` ${fmtDateTime(d.resolved_at)}` : ''}${
@@ -67,7 +70,7 @@ function damageRow(d: DamageWithPhotos, scaffolds: Scaffold[]): string {
   return `<tr>
     <td>${fmtDateTime(d.created_at)}</td>
     <td>${esc(d.title)}${d.description ? `<div class="note">${esc(d.description)}</div>` : ''}${resolution}</td>
-    <td>${esc(scaffoldName(d.scaffold_id, scaffolds))}${d.scaffold_blocked ? '<div class="storno">Gesperrt — Benutzung untersagt</div>' : ''}</td>
+    <td>${esc(scaffoldName(d.scaffold_id, scaffolds))}${scaffolds.find((x) => x.id === d.scaffold_id)?.retired ? '<div class="note">abgebaut</div>' : ''}${d.scaffold_blocked ? '<div class="storno">Gesperrt — Benutzung untersagt</div>' : ''}</td>
     <td>${esc(SEVERITY_LABELS[d.severity])}</td>
     <td>${esc(d.reporter_name ?? '—')}</td>
   </tr>`;
@@ -111,6 +114,8 @@ export function buildReportHtml(
   periodLabel: string,
   /** Gratis-Betrieb: Wasserzeichen „Erstellt mit GerüstDex Free“ wie im App-PDF (Standard Pro = ohne) */
   pro = true,
+  /** Was außerhalb des Zeitraums offen ist (fetchWeiterOffen). Fehlt die Angabe, steht nirgends „alle behoben“. */
+  offen?: WeiterOffen<Damage, InspMeta>,
 ): string {
   const rows = inspections.map((i) => inspectionRow(i)).join('');
   const active = inspections.filter((i) => !i.canceled).length;
@@ -135,18 +140,26 @@ export function buildReportHtml(
           .join(' · ')}</div>`
       : '';
 
+  const kopf = `<thead><tr>
+      <th>Gemeldet</th><th>Mangel / Behebung</th><th>Gerüst</th><th>Einstufung (Ampel)</th><th>Gemeldet von</th>
+    </tr></thead>`;
   const damageTable =
     damages.length > 0
       ? `<h2>Mängel im Zeitraum (${damages.length}${
-          openCount > 0 ? `, davon ${openCount} offen` : inspections.some((i) => i.ohneEintrag) ? '' : ', alle behoben'
+          openCount > 0 ? `, davon ${openCount} offen` : inspections.some((i) => i.ohneEintrag) || !sonstNichtsOffen(offen) ? '' : ', alle behoben'
         })</h2>
   <table>
-    <thead><tr>
-      <th>Gemeldet</th><th>Mangel / Behebung</th><th>Gerüst</th><th>Einstufung (Ampel)</th><th>Gemeldet von</th>
-    </tr></thead>
+    ${kopf}
     <tbody>${damages.map((d) => damageRow(d, scaffolds)).join('')}</tbody>
   </table>`
       : '';
+  const frueher = weiterOffenHtml(offen, {
+    kopf,
+    zeile: (d) => damageRow(d, scaffolds),
+    teil: () => 'Baustelle allgemein',
+    datum: fmtDateTime,
+    satz: esc(altePruefungText(GERUESTDEX_VOR_ORT)),
+  });
 
   return `<!doctype html>
 <html lang="de">
@@ -214,7 +227,7 @@ export function buildReportHtml(
     <tbody>${rows || '<tr><td colspan="6">Keine Prüfungen im Zeitraum.</td></tr>'}</tbody>
   </table>
 
-  ${damageTable}
+  ${damageTable}${frueher && `\n\n  ${frueher}`}
 
   ${photoAppendix(inspections, damages)}
 

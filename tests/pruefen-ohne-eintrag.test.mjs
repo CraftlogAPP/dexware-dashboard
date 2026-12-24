@@ -133,8 +133,9 @@ for (const [a, x] of Object.entries(APPS)) {
   const unit = { id: 't1', name: 'Teil 1', [x.siteFk]: 's1', retired: false, category: 'x', material: 'x', kind: 'chain', created_at: tag(400) };
   const lauf = async (maengel) => {
     const sb = server(x, [{ id: 'p1', teil, vor: 2, liste: ROT }], maengel);
-    const [meta, bericht] = [await x.api.fetchInspectionMeta(sb), await x.api.fetchInspectionsForReport(sb, 's1', new Date(Date.now() - 30 * 86_400_000), new Date(Date.now() + 86_400_000))];
-    return { due: PX.dueOverview(x.spec, { org, sites: [site], units: [unit], inspections: meta, openDefects: [] }), meta, bericht };
+    const zeitraum = [new Date(Date.now() - 30 * 86_400_000), new Date(Date.now() + 86_400_000)];
+    const [meta, bericht, offen] = [await x.api.fetchInspectionMeta(sb), await x.api.fetchInspectionsForReport(sb, 's1', ...zeitraum), await x.api.fetchWeiterOffen(sb, 's1', ...zeitraum)];
+    return { due: PX.dueOverview(x.spec, { org, sites: [site], units: [unit], inspections: meta, openDefects: [] }), meta, bericht, offen };
   };
   const alt = await lauf([]);
   const gut = await lauf([{ zu: 'p1', behoben: true }]);
@@ -146,7 +147,7 @@ for (const [a, x] of Object.entries(APPS)) {
 
   const { buildReportHtml } = await lade(`src/${a}/report.ts`);
   const mangel = { id: 'm9', title: 'Alter Mangel', description: null, severity: x.cfg.severities[0].id, status: 'resolved', created_at: tag(20), resolved_at: tag(19), resolver_name: null, resolution_note: null, reporter_name: null, photo_urls: [], resolution_photo_urls: [], [x.cfg.cols.unitFk]: 't1' };
-  const html = (l) => buildReportHtml(org, site, l.bericht, [mangel], [unit], 'Dezember 2026');
+  const html = (l) => buildReportHtml(org, site, l.bericht, [mangel], [unit], 'Dezember 2026', true, l.offen);
   const satz = O.altePruefungText(x.cfg);
   check(`${a}: Bericht nennt den Satz und behauptet nicht „alle behoben“`, html(alt).includes(satz) && !html(alt).includes('alle behoben'));
   check(`${a}: Bericht sonst wie bisher`, !html(gut).includes(satz) && html(gut).includes('alle behoben'));

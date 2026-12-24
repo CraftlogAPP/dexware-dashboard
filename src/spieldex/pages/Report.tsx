@@ -9,6 +9,7 @@ import { fmtDate, parseLocalDate, toInputDate } from '../../lib/format';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import {
   fetchDefectsForReport,
+  fetchWeiterOffen,
   fetchEquipment,
   fetchInspectionsForReport,
   fetchPlaygrounds,
@@ -45,12 +46,14 @@ export function Report() {
       const opened = await openReportWindowAfter(async () => {
         const fromDate = parseLocalDate(from);
         const toDate = parseLocalDate(to);
-        const [inspections, defects, equipment, pro] = await Promise.all([
+        const [inspections, defects, equipment, pro, offen] = await Promise.all([
           fetchInspectionsForReport(client, playgroundId, fromDate, toDate),
           fetchDefectsForReport(client, playgroundId, fromDate, toDate),
           fetchEquipment(client, playgroundId),
           // Gratis-Betrieb → Wasserzeichen wie im App-PDF (Pro unklar → letzter sicherer Stand, sonst ohne)
           fetchOrgPro(client, app.id),
+          // Älteres, das noch offen ist: eigener Abschnitt, und „alle behoben“ nur, wenn es nichts gibt
+          fetchWeiterOffen(client, playgroundId, fromDate, toDate),
         ]);
         const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;
         const html = buildReportHtml(
@@ -61,6 +64,7 @@ export function Report() {
           equipment,
           periodLabel,
           pro,
+          offen,
         );
         return html;
       });

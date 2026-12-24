@@ -9,6 +9,7 @@ import {
   INSPECTION_LABELS,
   LEGAL_BASIS,
   SEVERITY_LABELS,
+  type Defect,
   type DefectWithPhotos,
   type Equipment,
   type InspectionWithPhotos,
@@ -17,6 +18,8 @@ import {
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { nurDE, rechtssatz } from '../pruefen/berichtLand';
 import { altePruefungText } from '../pruefen/ohneEintrag';
+import { sonstNichtsOffen, weiterOffenHtml, type WeiterOffen } from '../pruefen/weiterOffen';
+import type { InspMeta } from './api';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 import { SPIELDEX_VOR_ORT } from './vorOrt';
 
@@ -52,7 +55,7 @@ function inspectionRow(i: InspectionWithPhotos): string {
   </tr>`;
 }
 
-function defectRow(d: DefectWithPhotos, equipment: Equipment[]): string {
+function defectRow(d: Defect, equipment: Equipment[]): string {
   const where = d.equipment_id
     ? (equipment.find((e) => e.id === d.equipment_id)?.name ?? 'Gerät')
     : 'Fläche allgemein';
@@ -65,7 +68,7 @@ function defectRow(d: DefectWithPhotos, equipment: Equipment[]): string {
   return `<tr>
     <td>${fmtDateTime(d.created_at)}</td>
     <td>${esc(d.title)}${d.description ? `<div class="note">${esc(d.description)}</div>` : ''}${resolution}</td>
-    <td>${esc(where)}${d.equipment_blocked ? '<div class="storno">Gerät gesperrt</div>' : ''}</td>
+    <td>${esc(where)}${equipment.find((x) => x.id === d.equipment_id)?.retired ? '<div class="note">abgebaut</div>' : ''}${d.equipment_blocked ? '<div class="storno">Gerät gesperrt</div>' : ''}</td>
     <td>${esc(SEVERITY_LABELS[d.severity])}</td>
     <td>${esc(d.reporter_name ?? '—')}</td>
   </tr>`;
@@ -109,6 +112,8 @@ export function buildReportHtml(
   periodLabel: string,
   /** Gratis-Betrieb: Wasserzeichen „Erstellt mit SpielDex Free“ wie im App-PDF (Standard Pro = ohne) */
   pro = true,
+  /** Was außerhalb des Zeitraums offen ist (fetchWeiterOffen). Fehlt die Angabe, steht nirgends „alle behoben“. */
+  offen?: WeiterOffen<Defect, InspMeta>,
 ): string {
   const rows = inspections.map(inspectionRow).join('');
   const active = inspections.filter((i) => !i.canceled).length;
@@ -127,18 +132,26 @@ export function buildReportHtml(
           .join(' · ')}</div>`
       : '';
 
+  const kopf = `<thead><tr>
+      <th>Gemeldet</th><th>Mangel / Behebung</th><th>Ort / Gerät</th><th>Schweregrad</th><th>Gemeldet von</th>
+    </tr></thead>`;
   const defectTable =
     defects.length > 0
       ? `<h2>Mängel im Zeitraum (${defects.length}${
-          openCount > 0 ? `, davon ${openCount} offen` : inspections.some((i) => i.ohneEintrag) ? '' : ', alle behoben'
+          openCount > 0 ? `, davon ${openCount} offen` : inspections.some((i) => i.ohneEintrag) || !sonstNichtsOffen(offen) ? '' : ', alle behoben'
         })</h2>
   <table>
-    <thead><tr>
-      <th>Gemeldet</th><th>Mangel / Behebung</th><th>Ort / Gerät</th><th>Schweregrad</th><th>Gemeldet von</th>
-    </tr></thead>
+    ${kopf}
     <tbody>${defects.map((d) => defectRow(d, equipment)).join('')}</tbody>
   </table>`
       : '';
+  const frueher = weiterOffenHtml(offen, {
+    kopf,
+    zeile: (d) => defectRow(d, equipment),
+    teil: () => 'Fläche allgemein',
+    datum: fmtDateTime,
+    satz: esc(altePruefungText(SPIELDEX_VOR_ORT)),
+  });
 
   return `<!doctype html>
 <html lang="de">
@@ -206,7 +219,7 @@ export function buildReportHtml(
     <tbody>${rows || '<tr><td colspan="6">Keine Kontrollen im Zeitraum.</td></tr>'}</tbody>
   </table>
 
-  ${defectTable}
+  ${defectTable}${frueher && `\n\n  ${frueher}`}
 
   ${photoAppendix(inspections, defects)}
 

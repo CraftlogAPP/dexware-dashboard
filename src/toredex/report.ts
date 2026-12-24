@@ -9,6 +9,7 @@ import {
   INSPECTION_LABELS,
   LEGAL_BASIS,
   SEVERITY_LABELS,
+  type Defect,
   type DefectWithPhotos,
   type Gate,
   type InspectionWithPhotos,
@@ -17,6 +18,8 @@ import {
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { nurDE, ohneVorschrift, rechtssatz } from '../pruefen/berichtLand';
 import { altePruefungText } from '../pruefen/ohneEintrag';
+import { sonstNichtsOffen, weiterOffenHtml, type WeiterOffen } from '../pruefen/weiterOffen';
+import type { InspMeta } from './api';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 import { TOREDEX_VOR_ORT } from './vorOrt';
 
@@ -58,7 +61,7 @@ function inspectionRow(i: InspectionWithPhotos, gates: Gate[], land: string): st
   </tr>`;
 }
 
-function defectRow(d: DefectWithPhotos, gates: Gate[]): string {
+function defectRow(d: Defect, gates: Gate[]): string {
   const resolution =
     d.status === 'resolved'
       ? `<div class="resolved">✓ Behoben${d.resolved_at ? ` ${fmtDateTime(d.resolved_at)}` : ''}${
@@ -68,7 +71,7 @@ function defectRow(d: DefectWithPhotos, gates: Gate[]): string {
   return `<tr>
     <td>${fmtDateTime(d.created_at)}</td>
     <td>${esc(d.title)}${d.description ? `<div class="note">${esc(d.description)}</div>` : ''}${resolution}</td>
-    <td>${esc(gateName(d.gate_id, gates))}${d.gate_blocked ? '<div class="storno">Stillgelegt — gegen Benutzung gesichert</div>' : ''}</td>
+    <td>${esc(gateName(d.gate_id, gates))}${gates.find((x) => x.id === d.gate_id)?.retired ? '<div class="note">stillgelegt</div>' : ''}${d.gate_blocked ? '<div class="storno">Stillgelegt — gegen Benutzung gesichert</div>' : ''}</td>
     <td>${esc(SEVERITY_LABELS[d.severity])}</td>
     <td>${esc(d.reporter_name ?? '—')}</td>
   </tr>`;
@@ -113,6 +116,8 @@ export function buildReportHtml(
   periodLabel: string,
   /** Gratis-Betrieb: Wasserzeichen „Erstellt mit ToreDex Free“ wie im App-PDF (Standard Pro = ohne) */
   pro = true,
+  /** Was außerhalb des Zeitraums offen ist (fetchWeiterOffen). Fehlt die Angabe, steht nirgends „alle behoben“. */
+  offen?: WeiterOffen<Defect, InspMeta>,
 ): string {
   const rows = inspections.map((i) => inspectionRow(i, gates, org.land)).join('');
   const active = inspections.filter((i) => !i.canceled).length;
@@ -131,18 +136,26 @@ export function buildReportHtml(
           .join(' · ')}</div>`
       : '';
 
+  const kopf = `<thead><tr>
+      <th>Gemeldet</th><th>Mangel / Instandsetzung</th><th>Tor</th><th>Einstufung (Ampel)</th><th>Gemeldet von</th>
+    </tr></thead>`;
   const defectTable =
     defects.length > 0
       ? `<h2>Mängel im Zeitraum (${defects.length}${
-          openCount > 0 ? `, davon ${openCount} offen` : inspections.some((i) => i.ohneEintrag) ? '' : ', alle behoben'
+          openCount > 0 ? `, davon ${openCount} offen` : inspections.some((i) => i.ohneEintrag) || !sonstNichtsOffen(offen) ? '' : ', alle behoben'
         })</h2>
   <table>
-    <thead><tr>
-      <th>Gemeldet</th><th>Mangel / Instandsetzung</th><th>Tor</th><th>Einstufung (Ampel)</th><th>Gemeldet von</th>
-    </tr></thead>
+    ${kopf}
     <tbody>${defects.map((d) => defectRow(d, gates)).join('')}</tbody>
   </table>`
       : '';
+  const frueher = weiterOffenHtml(offen, {
+    kopf,
+    zeile: (d) => defectRow(d, gates),
+    teil: (i) => (gates.find((e) => e.id === i.gate_id)?.retired ? null : esc(gateName(i.gate_id, gates))),
+    datum: fmtDateTime,
+    satz: esc(altePruefungText(TOREDEX_VOR_ORT)),
+  });
 
   return `<!doctype html>
 <html lang="de">
@@ -211,7 +224,7 @@ export function buildReportHtml(
     <tbody>${rows || '<tr><td colspan="7">Keine Prüfungen im Zeitraum.</td></tr>'}</tbody>
   </table>
 
-  ${defectTable}
+  ${defectTable}${frueher && `\n\n  ${frueher}`}
 
   ${photoAppendix(inspections, defects, org.land)}
 
