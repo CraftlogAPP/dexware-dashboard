@@ -150,6 +150,10 @@ console.log('\n[2] Spalten-Frage scheitert');
   check('Fahrten: ebenso', ['nachgetragen', 'zustand'].every((s) => liste(a, 'route_run').includes(s)), liste(a, 'route_run'));
   await ro1.fetchRoutes(a);
   check('Strecken: Straßenliste wird mitgeladen', liste(a, 'route').includes('abschnitte'), liste(a, 'route'));
+  // Der Tour-Editor lädt eine einzelne Tour. Ohne ihre Straßen würde er beim Speichern die Straßenliste überschreiben.
+  a.gefragt.length = 0;
+  await ro1.fetchRoute(a, 'r1');
+  check('Tour bearbeiten: Straßenliste wird mitgeladen', liste(a, 'route').includes('abschnitte'), liste(a, 'route'));
 
   const b = server({ stoert: fehlt });
   await api2.fetchOperations(b, {});
