@@ -5,7 +5,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchMembers, fail, type Member } from '../lib/orgApi';
-import { signPhotos } from '../lib/photos';
+import { signierteLinks, signPhotos } from '../lib/photos';
 import { withGpsProof } from '../lib/gpsProof';
 import { fetchAllRows } from './fetchAll';
 import {
@@ -175,10 +175,8 @@ export function supabaseData(sb: SupabaseClient): InstData {
     const missing = [
       ...new Set(rows.map((r) => pathOf(r.photo_url)).filter((p): p is string => !!p && !((signed.get(p)?.until ?? 0) > now + 600_000))),
     ];
-    for (let i = 0; i < missing.length; i += 100) {
-      const { data } = await sb.storage.from('photos').createSignedUrls(missing.slice(i, i + 100), SIGN_SECONDS);
-      for (const s of data ?? []) if (s.path && s.signedUrl) signed.set(s.path, { url: s.signedUrl, until: now + SIGN_SECONDS * 1000 });
-    }
+    // Platzhalter (Störung) nicht merken: Beim nächsten Neuladen wird wieder nach dem Foto gefragt.
+    for (const [p, url] of await signierteLinks(sb, 'photos', missing, SIGN_SECONDS)) signed.set(p, { url, until: url.startsWith('data:') ? 0 : now + SIGN_SECONDS * 1000 });
     return rows.map((r) => {
       const p = pathOf(r.photo_url);
       if (p) return { ...r, photo_url: signed.get(p)?.url ?? null };

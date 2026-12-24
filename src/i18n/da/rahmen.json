@@ -639,6 +639,7 @@
  "rahmen.lib.orgApi.betriebKonnteNichtGespeichert": "Virksomheden kunne ikke gemmes",
  "rahmen.lib.orgApi.teamCodeKonnteNicht": "Teamkoden kunne ikke indlæses",
  "rahmen.lib.orgApi.einladungscodeKonnteNichtErstell": "Invitationskoden kunne ikke oprettes",
+ "rahmen.lib.photos.fotoNichtGeladen": "Foto ikke indlæst",
  "rahmen.lib.paddleKasse.proJahr": "om året",
  "rahmen.lib.paddleKasse.fuerJahre": "i {{n}} år",
  "rahmen.lib.paddleKasse.proMonat": "om måneden",

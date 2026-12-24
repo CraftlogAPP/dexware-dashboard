@@ -6,6 +6,7 @@ import type { Parent } from './lib/web';
 import { useWz } from './context';
 import { signedUrls } from './data';
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { fotoFehltBild } from '../lib/photos';
 
 /** Runder Punkt in der Elternfarbe mit Buchstaben (Farbe + Buchstabe: auch bei Farbschwäche lesbar). */
 export function ParentDot({ p, size = 28 }: { p: Parent; size?: number }) {
@@ -76,7 +77,7 @@ export function Photos({ paths, label }: { paths: string[]; label: string }) {
     if (!paths.length) return;
     signedUrls(client, paths)
       .then((u) => alive && setUrls(u))
-      .catch(() => undefined);
+      .catch(() => alive && setUrls(Object.fromEntries(paths.map((p) => [p, fotoFehltBild()]))));
     return () => {
       alive = false;
     };

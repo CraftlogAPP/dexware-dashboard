@@ -7,7 +7,7 @@
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import { fetchAllOf } from '../lib/completeQueries';
 import { fetchAllRows } from '../lib/fetchAll';
-import { fail as failRoh } from '../lib/orgApi';
+import { fail as failRoh, kontoId } from '../lib/orgApi';
 import { geocodeAddress, type GeoPoint } from './geocode';
 import { NICHTS_GEAENDERT, newId, officeRuleMessage, serverText, umhaengenGesperrt, UMHAENGEN_TEXT } from './logic';
 import type {
@@ -187,8 +187,7 @@ const OPEN = '(new,seen,running,paused)';
 
 /** Betrieb + eigene Mitgliedschaft des angemeldeten Kontos (1 Konto = 1 Betrieb, wie WinterDex). */
 export async function loadPinnContext(sb: SupabaseClient): Promise<PinnContextData | null> {
-  const { data: auth } = await sb.auth.getUser();
-  const uid = auth.user?.id;
+  const uid = await kontoId(sb);
   if (!uid) return null;
   const { data: ms, error: mErr } = await selectMembers((cols) => sb.from('member').select(cols).eq('user_id', uid).eq('active', true).limit(1));
   if (mErr) fail('Mitgliedschaft konnte nicht geladen werden', mErr);

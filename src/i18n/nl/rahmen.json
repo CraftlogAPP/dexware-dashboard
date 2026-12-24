@@ -639,6 +639,7 @@
  "rahmen.lib.orgApi.betriebKonnteNichtGespeichert": "Bedrijf kon niet worden opgeslagen",
  "rahmen.lib.orgApi.teamCodeKonnteNicht": "Teamcode kon niet worden geladen",
  "rahmen.lib.orgApi.einladungscodeKonnteNichtErstell": "Uitnodigingscode kon niet worden gemaakt",
+ "rahmen.lib.photos.fotoNichtGeladen": "Foto niet geladen",
  "rahmen.lib.paddleKasse.proJahr": "per jaar",
  "rahmen.lib.paddleKasse.fuerJahre": "voor {{n}} jaar",
  "rahmen.lib.paddleKasse.proMonat": "per maand",

@@ -641,6 +641,7 @@
  "rahmen.lib.orgApi.betriebKonnteNichtGespeichert": "Impossible d’enregistrer l’entreprise",
  "rahmen.lib.orgApi.teamCodeKonnteNicht": "Impossible de charger le code d’équipe",
  "rahmen.lib.orgApi.einladungscodeKonnteNichtErstell": "Impossible de créer le code d’invitation",
+ "rahmen.lib.photos.fotoNichtGeladen": "Photo non chargée",
  "rahmen.lib.paddleKasse.proJahr": "par an",
  "rahmen.lib.paddleKasse.proJahr#one": "par an",
  "rahmen.lib.paddleKasse.fuerJahre": "pour {{n}} ans",

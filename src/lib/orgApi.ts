@@ -88,6 +88,18 @@ export function fail(msg: string, error: { message: string; code?: string } | nu
 }
 
 /**
+ * Kennung des angemeldeten Kontos, null = nicht angemeldet. Antwortet der Anmeldedienst nicht, ist das ein Ladefehler:
+ * Als „kein Betrieb“ gelesen böte die Seite einem Kunden „Betrieb anlegen“ an.
+ */
+export async function kontoId(sb: SupabaseClient): Promise<string | null> {
+  const { data, error } = await sb.auth.getUser();
+  if (data.user) return data.user.id;
+  const abgemeldet = !error || (error.status != null && error.status >= 400 && error.status < 500 && error.status !== 429);
+  if (!abgemeldet) fail($t('rahmen.lib.orgApi.betriebKonnteNichtGeladen'), error);
+  return null;
+}
+
+/**
  * Org + eigene Rolle des eingeloggten Users (Modell: 1 User = 1 Betrieb).
  * select('*') statt fester Spaltenliste: die org-Tabellen der Apps sind
  * ähnlich, aber nicht identisch (z. B. hat PrüfDex kein `land`).
@@ -95,8 +107,7 @@ export function fail(msg: string, error: { message: string; code?: string } | nu
 export async function fetchOrgContext(
   sb: SupabaseClient,
 ): Promise<OrgContextData | null> {
-  const { data: auth } = await sb.auth.getUser();
-  const uid = auth.user?.id;
+  const uid = await kontoId(sb);
   if (!uid) return null;
 
   const { data: ms, error: mErr } = await sb
@@ -125,8 +136,7 @@ export async function fetchOrgContext(
 export async function fetchOwnerOrgContext(
   sb: SupabaseClient,
 ): Promise<OrgContextData | null> {
-  const { data: auth } = await sb.auth.getUser();
-  const uid = auth.user?.id;
+  const uid = await kontoId(sb);
   if (!uid) return null;
 
   const { data, error } = await sb

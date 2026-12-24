@@ -204,7 +204,8 @@ export async function signedUrls(sb: SupabaseClient, paths: string[]): Promise<R
   const out: Record<string, string> = {};
   const list = [...new Set(paths.filter((p) => typeof p === 'string' && p && !p.startsWith('file:')))];
   for (let i = 0; i < list.length; i += 100) {
-    const { data } = await sb.storage.from(BUCKET).createSignedUrls(list.slice(i, i + 100), 3600);
+    const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(list.slice(i, i + 100), 3600);
+    if (error) throw new Error(error.message);
     for (const r of data ?? []) if (r.signedUrl && r.path) out[r.path] = r.signedUrl;
   }
   return out;

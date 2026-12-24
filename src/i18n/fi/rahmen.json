@@ -639,6 +639,7 @@
  "rahmen.lib.orgApi.betriebKonnteNichtGespeichert": "Yritystä ei voitu tallentaa",
  "rahmen.lib.orgApi.teamCodeKonnteNicht": "Tiimikoodia ei voitu ladata",
  "rahmen.lib.orgApi.einladungscodeKonnteNichtErstell": "Kutsukoodia ei voitu luoda",
+ "rahmen.lib.photos.fotoNichtGeladen": "Kuvaa ei ladattu",
  "rahmen.lib.paddleKasse.proJahr": "vuodessa",
  "rahmen.lib.paddleKasse.fuerJahre": "{{n}} vuodeksi",
  "rahmen.lib.paddleKasse.proMonat": "kuukaudessa",

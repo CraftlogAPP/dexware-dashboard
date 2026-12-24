@@ -6,6 +6,7 @@ import { signedUrls } from './data';
 import { filePaths, shortHash } from './lib/akte';
 import { marksOk, MARK_COLOR, MARK_W, strokePath } from './lib/marks';
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { fotoFehltBild } from '../lib/photos';
 import type { FileRef } from './types';
 
 /** Signierte Links für alle Pfade (1 Stunde). Bleibt leer, solange sie laden. */
@@ -18,7 +19,7 @@ export function useSigned(paths: string[]): Record<string, string> {
     if (!paths.length) return;
     signedUrls(client, paths)
       .then((u) => alive && setUrls(u))
-      .catch(() => undefined);
+      .catch(() => alive && setUrls(Object.fromEntries(paths.map((p) => [p, fotoFehltBild()]))));
     return () => {
       alive = false;
     };

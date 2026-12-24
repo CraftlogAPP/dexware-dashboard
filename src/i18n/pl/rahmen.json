@@ -643,6 +643,7 @@
  "rahmen.lib.orgApi.betriebKonnteNichtGespeichert": "Nie udało się zapisać firmy",
  "rahmen.lib.orgApi.teamCodeKonnteNicht": "Nie udało się wczytać kodu zespołu",
  "rahmen.lib.orgApi.einladungscodeKonnteNichtErstell": "Nie udało się utworzyć kodu zaproszenia",
+ "rahmen.lib.photos.fotoNichtGeladen": "Nie wczytano zdjęcia",
  "rahmen.lib.paddleKasse.proJahr": "za rok",
  "rahmen.lib.paddleKasse.proJahr#few": "za rok",
  "rahmen.lib.paddleKasse.proJahr#many": "za rok",

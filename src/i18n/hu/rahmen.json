@@ -639,6 +639,7 @@
  "rahmen.lib.orgApi.betriebKonnteNichtGespeichert": "A céget nem sikerült menteni",
  "rahmen.lib.orgApi.teamCodeKonnteNicht": "A csapatkódot nem sikerült betölteni",
  "rahmen.lib.orgApi.einladungscodeKonnteNichtErstell": "A meghívókódot nem sikerült létrehozni",
+ "rahmen.lib.photos.fotoNichtGeladen": "A fotó nem töltődött be",
  "rahmen.lib.paddleKasse.proJahr": "évente",
  "rahmen.lib.paddleKasse.fuerJahre": "{{n}} évre",
  "rahmen.lib.paddleKasse.proMonat": "havonta",

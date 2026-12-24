@@ -6,6 +6,7 @@ import { Ban, CalendarClock, Camera, Check, Clock, History, MapPin, Navigation, 
 import { fotoFuerSpeicher } from './fotoWeb';
 import { useSearchParams } from 'react-router-dom';
 import { LoadGuard, useAsync } from '../components/ui';
+import { fotoFehltBild } from '../lib/photos';
 import type { GeoPoint } from './geocode';
 import { usePinn } from './context';
 import { darfStempeln, zeitNachAuftrag } from './zeit/stempeln';
@@ -124,8 +125,8 @@ function JobDetail({ id, onClose, onEdit }: { id: string; onClose: () => void; o
     if (!job) return null;
     const [events, photos, results] = await Promise.all([
       data.events(id),
-      data.photoUrls(job.photos ?? []).catch(() => [] as string[]),
-      data.photoUrls(job.result_photos ?? []).catch(() => [] as string[]),
+      data.photoUrls(job.photos ?? []).catch(() => (job.photos ?? []).map(fotoFehltBild)),
+      data.photoUrls(job.result_photos ?? []).catch(() => (job.result_photos ?? []).map(fotoFehltBild)),
     ]);
     return { job, events, photos, results };
   }, [data, id]);

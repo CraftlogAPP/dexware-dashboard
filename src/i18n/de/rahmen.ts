@@ -678,6 +678,7 @@ registrieren({
   'rahmen.lib.orgApi.teamCodeKonnteNicht': 'Team-Code konnte nicht geladen werden',
   'rahmen.lib.orgApi.einladungscodeKonnteNichtErstell': 'Einladungscode konnte nicht erstellt werden',
   // src/lib/paddleKasse.ts
+  'rahmen.lib.photos.fotoNichtGeladen': 'Foto nicht geladen',
   'rahmen.lib.paddleKasse.proJahr': 'pro Jahr',
   'rahmen.lib.paddleKasse.fuerJahre': 'für {{n}} Jahre',
   'rahmen.lib.paddleKasse.proMonat': 'pro Monat',

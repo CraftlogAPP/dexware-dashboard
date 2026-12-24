@@ -641,6 +641,7 @@
  "rahmen.lib.orgApi.betriebKonnteNichtGespeichert": "Firmu se nepodařilo uložit",
  "rahmen.lib.orgApi.teamCodeKonnteNicht": "Kód týmu se nepodařilo načíst",
  "rahmen.lib.orgApi.einladungscodeKonnteNichtErstell": "Kód pozvánky se nepodařilo vytvořit",
+ "rahmen.lib.photos.fotoNichtGeladen": "Fotka se nenačetla",
  "rahmen.lib.paddleKasse.proJahr": "za rok",
  "rahmen.lib.paddleKasse.proJahr#few": "za rok",
  "rahmen.lib.paddleKasse.fuerJahre": "za {{n}} let",

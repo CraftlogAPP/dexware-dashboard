@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { fail, type OrgContextData, VERWALTER_NICHT_BEREIT, verwalterNichtBereit } from '../lib/orgApi';
+import { fail, kontoId, type OrgContextData, VERWALTER_NICHT_BEREIT, verwalterNichtBereit } from '../lib/orgApi';
 import { fetchAllOf } from '../lib/completeQueries';
 import { mitLetzterUvv, UVV_STAND_COLS, type UvvStand } from './due';
 import type {
@@ -22,8 +22,7 @@ import '../i18n/de/kd.ts';
 export async function fetchKfzOrgContext(
   sb: SupabaseClient,
 ): Promise<OrgContextData | null> {
-  const { data: auth } = await sb.auth.getUser();
-  const uid = auth.user?.id;
+  const uid = await kontoId(sb);
   if (!uid) return null;
 
   const { data, error } = await sb.from('org').select('*').limit(1).maybeSingle();

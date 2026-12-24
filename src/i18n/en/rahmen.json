@@ -639,6 +639,7 @@
  "rahmen.lib.orgApi.betriebKonnteNichtGespeichert": "Couldn’t save business",
  "rahmen.lib.orgApi.teamCodeKonnteNicht": "Couldn’t load team code",
  "rahmen.lib.orgApi.einladungscodeKonnteNichtErstell": "Couldn’t create invite code",
+ "rahmen.lib.photos.fotoNichtGeladen": "Photo not loaded",
  "rahmen.lib.paddleKasse.proJahr": "per year",
  "rahmen.lib.paddleKasse.fuerJahre": "for {{n}} years",
  "rahmen.lib.paddleKasse.proMonat": "per month",

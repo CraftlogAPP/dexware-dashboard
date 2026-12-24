@@ -641,6 +641,7 @@
  "rahmen.lib.orgApi.betriebKonnteNichtGespeichert": "Firma nu a putut fi salvată",
  "rahmen.lib.orgApi.teamCodeKonnteNicht": "Codul de echipă nu a putut fi încărcat",
  "rahmen.lib.orgApi.einladungscodeKonnteNichtErstell": "Codul de invitație nu a putut fi creat",
+ "rahmen.lib.photos.fotoNichtGeladen": "Fotografia nu s-a încărcat",
  "rahmen.lib.paddleKasse.proJahr": "pe an",
  "rahmen.lib.paddleKasse.proJahr#few": "pe an",
  "rahmen.lib.paddleKasse.fuerJahre": "pentru {{n}} de ani",

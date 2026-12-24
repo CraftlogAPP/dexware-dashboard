@@ -134,6 +134,8 @@ function strassenFussnote(quellen: readonly (string | null)[]): string {
  */
 function strassenTabelle(str: StrassenAnzeige | null, timeZone?: string, kompakt = false): string {
   if (!str) return '';
+  if (str.art === 'stoerung')
+    return `${kompakt ? '' : `<h2>${$t('wd.routeReport.strassenverlauf')}</h2>`}<div class="hinweis">${$t('wd.routeReport.strassenverlaufNichtVerfuegbar')}</div>`;
   if (str.art === 'ermittelt')
     return `${kompakt ? '' : `<h2>${$t('wd.routeReport.strassenverlauf')}</h2>`}<div class="hinweis">${esc(strassenPdfNochOffen(Date.now(), timeZone))}</div>`;
   const rows = str.zeilen

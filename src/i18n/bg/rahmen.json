@@ -639,6 +639,7 @@
  "rahmen.lib.orgApi.betriebKonnteNichtGespeichert": "Фирмата не можа да бъде запазена",
  "rahmen.lib.orgApi.teamCodeKonnteNicht": "Кодът на екипа не можа да бъде зареден",
  "rahmen.lib.orgApi.einladungscodeKonnteNichtErstell": "Кодът за покана не можа да бъде създаден",
+ "rahmen.lib.photos.fotoNichtGeladen": "Снимката не е заредена",
  "rahmen.lib.paddleKasse.proJahr": "на година",
  "rahmen.lib.paddleKasse.fuerJahre": "за {{n}} години",
  "rahmen.lib.paddleKasse.proMonat": "на месец",

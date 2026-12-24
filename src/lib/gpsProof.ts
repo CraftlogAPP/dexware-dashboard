@@ -4,6 +4,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { IN_CHUNK } from './completeQueries';
+import { fail } from './orgApi';
 
 const PROOF_COLS =
   'id, gps_at, gps_mocked, end_lat, end_lng, end_accuracy_m, end_gps_at, end_mocked, distance_m, end_distance_m, received_at, entry_hash';
@@ -27,6 +28,9 @@ export interface GpsProofFields {
   entry_hash?: string | null;
 }
 
+const spalteFehlt = (e: { message?: string; code?: string }) =>
+  e.code === '42703' || e.code === 'PGRST204' || /column .* does not exist|schema cache/i.test(e.message ?? '');
+
 /** Nachweis-Felder zu Prüfungen ergänzen (gleiche Form wie Eingabe: Zeile oder Liste). */
 export async function withGpsProof<T>(sb: SupabaseClient, table: string, data: T): Promise<T> {
   if (!data) return data;
@@ -36,10 +40,12 @@ export async function withGpsProof<T>(sb: SupabaseClient, table: string, data: T
   const byId = new Map<string, Record<string, unknown>>();
   // Häppchen à IN_CHUNK (150) ids — hält die URL des .in()-Filters kurz.
   for (let i = 0; i < ids.length; i += IN_CHUNK) {
-    let { data: extra, error }: { data: unknown[] | null; error: unknown } = await sb.from(table).select(PROOF_COLS).in('id', ids.slice(i, i + IN_CHUNK));
+    let { data: extra, error }: { data: unknown[] | null; error: { message: string; code?: string } | null } = await sb.from(table).select(PROOF_COLS).in('id', ids.slice(i, i + IN_CHUNK));
     // PrüfDex hat keinen Bezugsort → ohne Abstandsspalten erneut
-    if (error) ({ data: extra, error } = await sb.from(table).select(PROOF_COLS_NO_DIST).in('id', ids.slice(i, i + IN_CHUNK)));
-    if (error) return data; // Spalten fehlen (noch) → unverändert
+    if (error && spalteFehlt(error)) ({ data: extra, error } = await sb.from(table).select(PROOF_COLS_NO_DIST).in('id', ids.slice(i, i + IN_CHUNK)));
+    if (error && spalteFehlt(error)) return data; // Nachtrag noch nicht eingespielt → unverändert
+    // Störung: Ohne diese Angaben stünde ein geprüfter Standort ohne Abstand und ohne Prüfcode im Bericht.
+    if (error) fail('GPS-Nachweis konnte nicht geladen werden', error);
     for (const e of (extra ?? []) as unknown as Record<string, unknown>[]) byId.set(e.id as string, e);
   }
   const out = rows.map((r) => ({ ...r, ...(byId.get(r.id as string) ?? {}) }));

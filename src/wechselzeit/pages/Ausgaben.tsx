@@ -223,21 +223,26 @@ export function AusgabenPage() {
 function Beleg({ path }: { path: string }) {
   const { client } = useWz();
   const [busy, setBusy] = useState(false);
+  const [fehler, setFehler] = useState(false);
   async function open() {
     // Fenster sofort im Klick öffnen (sonst blockt der Browser es als Pop-up), Link danach setzen
     const win = window.open('', '_blank');
     setBusy(true);
+    setFehler(false);
     try {
       const u = (await signedUrls(client, [path]))[path];
       if (win && isSafeImgSrc(u)) win.location.href = u;
       else win?.close();
+    } catch {
+      win?.close();
+      setFehler(true);
     } finally {
       setBusy(false);
     }
   }
   return (
     <button type="button" className="btn ghost small wz-beleg" disabled={busy} onClick={() => void open()}>
-      <Receipt className="i" aria-hidden /> Beleg ansehen
+      <Receipt className="i" aria-hidden /> {fehler ? 'Beleg nicht geladen, noch einmal versuchen' : 'Beleg ansehen'}
     </button>
   );
 }

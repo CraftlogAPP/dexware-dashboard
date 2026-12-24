@@ -318,7 +318,8 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
       const paths = [...new Set(rows.flatMap((r) => (r.photo_urls ?? []).filter((u) => u.startsWith(STORAGE)).map((u) => u.slice(STORAGE.length))))];
       const signed = new Map<string, string>();
       for (let i = 0; i < paths.length; i += 100) {
-        const { data } = await sb.storage.from('photos').createSignedUrls(paths.slice(i, i + 100), 600);
+        const { data, error } = await sb.storage.from('photos').createSignedUrls(paths.slice(i, i + 100), 600);
+        if (error) fail($t('od.data.fotosKonntenNichtGeladen'), error);
         for (const d of data ?? []) if (d.path && d.signedUrl) signed.set(d.path, d.signedUrl);
       }
       for (const r of rows) {

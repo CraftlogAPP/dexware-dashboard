@@ -5,10 +5,56 @@
 // Berichte merken davon nichts.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/rahmen.ts';
 
 const BUCKET = 'photos';
 const PREFIX = 'storage:';
 const FIELDS = ['photo_urls', 'resolution_photo_urls', 'photo_url'];
+
+/** 1 × 1 grau, falls der Browser nicht zeichnen kann: Auch dann fehlt das Foto nicht unbemerkt. */
+const GRAU = 'data:image/gif;base64,R0lGODlhAQABAIAAAMzMzP///yH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==';
+let platzhalter: { text: string; bild: string } | null = null;
+
+/**
+ * Steht für ein Foto, dessen Link wegen einer Störung nicht kam. Als Rasterbild gezeichnet (imgSrc.ts lässt kein SVG zu),
+ * damit es in Listen, Berichten und PDF an der Stelle des Fotos erscheint.
+ */
+export function fotoFehltBild(): string {
+  const text = $t('rahmen.lib.photos.fotoNichtGeladen');
+  if (platzhalter?.text === text) return platzhalter.bild;
+  const flaeche = typeof document === 'undefined' ? null : document.createElement('canvas');
+  const g = flaeche?.getContext('2d');
+  if (!flaeche || !g) return GRAU;
+  flaeche.width = 480;
+  flaeche.height = 480;
+  g.fillStyle = '#F1F5F9';
+  g.fillRect(0, 0, 480, 480);
+  g.strokeStyle = '#94A3B8';
+  g.lineWidth = 4;
+  g.strokeRect(2, 2, 476, 476);
+  g.fillStyle = '#334155';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.font = '600 40px system-ui, sans-serif';
+  g.fillText(text, 240, 240, 440);
+  platzhalter = { text, bild: flaeche.toDataURL('image/png') };
+  return platzhalter.bild;
+}
+
+/** Signierte Links je Pfad. Scheitert die Anfrage auch beim zweiten Mal, steht dort der Platzhalter; gelöschte Fotos fehlen wie bisher. */
+export async function signierteLinks(sb: SupabaseClient, bucket: string, pfade: readonly string[], sekunden = 3600): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  for (let i = 0; i < pfade.length; i += 100) {
+    const teil = pfade.slice(i, i + 100);
+    const frage = () => sb.storage.from(bucket).createSignedUrls(teil, sekunden);
+    let r = await frage();
+    if (r.error) r = await frage();
+    if (r.error) for (const p of teil) out.set(p, fotoFehltBild());
+    for (const s of r.data ?? []) if (s.path && s.signedUrl) out.set(s.path, s.signedUrl);
+  }
+  return out;
+}
 
 export async function signPhotos<T>(sb: SupabaseClient, data: T): Promise<T> {
   if (!data) return data;
@@ -21,12 +67,7 @@ export async function signPhotos<T>(sb: SupabaseClient, data: T): Promise<T> {
         if (typeof x === 'string' && x.startsWith(PREFIX)) paths.add(x.slice(PREFIX.length));
     }
   if (!paths.size) return data;
-  const map = new Map<string, string>();
-  const list = [...paths];
-  for (let i = 0; i < list.length; i += 100) {
-    const { data: signed } = await sb.storage.from(BUCKET).createSignedUrls(list.slice(i, i + 100), 3600);
-    for (const s of signed ?? []) if (s.path && s.signedUrl) map.set(s.path, s.signedUrl);
-  }
+  const map = await signierteLinks(sb, BUCKET, [...paths]);
   const conv = (x: unknown) =>
     typeof x === 'string' && x.startsWith(PREFIX) ? map.get(x.slice(PREFIX.length)) ?? '' : x;
   const out = rows.map((r) => {

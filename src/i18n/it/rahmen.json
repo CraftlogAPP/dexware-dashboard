@@ -639,6 +639,7 @@
  "rahmen.lib.orgApi.betriebKonnteNichtGespeichert": "Non è stato possibile salvare l’azienda",
  "rahmen.lib.orgApi.teamCodeKonnteNicht": "Non è stato possibile caricare il codice del team",
  "rahmen.lib.orgApi.einladungscodeKonnteNichtErstell": "Non è stato possibile creare il codice del team",
+ "rahmen.lib.photos.fotoNichtGeladen": "Foto non caricata",
  "rahmen.lib.paddleKasse.proJahr": "all’anno",
  "rahmen.lib.paddleKasse.fuerJahre": "per {{n}} anni",
  "rahmen.lib.paddleKasse.proMonat": "al mese",

@@ -24,7 +24,7 @@ export interface StrassenAbschnitt {
   m?: number | null;
 }
 
-export type StrassenStatus = 'fertig' | 'in_arbeit' | 'leer' | 'aufgegeben' | 'fehlt';
+export type StrassenStatus = 'fertig' | 'in_arbeit' | 'leer' | 'aufgegeben' | 'fehlt' | 'stoerung';
 
 export interface StrassenStand {
   status: StrassenStatus;
@@ -56,7 +56,7 @@ export interface StrassenTabelle {
   /** Summe weicht auch danach noch > 2 % von den gefahrenen Metern ab (z. B. Wegstücke ohne Straßenzuordnung) */
   abweichung: boolean;
 }
-export type StrassenAnzeige = { art: 'ermittelt' } | StrassenTabelle;
+export type StrassenAnzeige = { art: 'ermittelt' } | { art: 'stoerung' } | StrassenTabelle;
 
 /** Quellenangabe (ODbL) — überall, wo Straßennamen erscheinen; gleich für jedes OSM-Verfahren (Nominatim, Overpass). */
 const $STRASSEN_QUELLE = () => $t('wd.strassen.openstreetmapMitwirkende');
@@ -114,7 +114,7 @@ export function strassenFrisch(laden: () => Promise<StrassenStand | null>, ms = 
     laden().then(
       (s) => {
         clearTimeout(t);
-        ok(s && s.status !== 'fehlt' ? s : null);
+        ok(s && s.status !== 'fehlt' && s.status !== 'stoerung' ? s : null);
       },
       () => {
         clearTimeout(t);
@@ -160,6 +160,8 @@ export function strassenPdfNochOffen(erstelltMs: number, timeZone?: string): str
 }
 
 const FEHLT: StrassenStand = { status: 'fehlt', abschnitte: [], quelle: null };
+const STOERUNG: StrassenStand = { status: 'stoerung', abschnitte: [], quelle: null };
+const tabelleFehlt = (e: { message?: string; code?: string }) => e.code === '42P01' || e.code === 'PGRST205' || /does not exist|schema cache/i.test(e.message ?? '');
 const STATUS = new Set<StrassenStatus>(['fertig', 'in_arbeit', 'leer', 'aufgegeben']);
 
 const text = (v: unknown, max = 120): string | null => {
@@ -198,14 +200,14 @@ export function strassenStandAus(row: unknown): StrassenStand {
   return { status, abschnitte: cleanAbschnitte(r.abschnitte), quelle: text(r.quelle, 60) };
 }
 
-/** Straßenverlauf einer Fahrt laden. Wirft nie: keine Zeile = „wird ermittelt“, Tabelle fehlt/Fehler = „fehlt“. */
+/** Straßenverlauf einer Fahrt laden. Wirft nie: keine Zeile = „wird ermittelt“, Tabelle fehlt = „fehlt“, sonst ein Fehler = „stoerung“. */
 export async function fetchStrassen(sb: SupabaseClient, runId: string): Promise<StrassenStand> {
   try {
     const { data, error } = await sb.from('route_run_strassen').select('status, abschnitte, quelle').eq('run_id', runId).maybeSingle();
-    if (error) return FEHLT;
+    if (error) return tabelleFehlt(error) ? FEHLT : STOERUNG;
     return strassenStandAus(data);
   } catch {
-    return FEHLT;
+    return STOERUNG;
   }
 }
 
@@ -272,6 +274,7 @@ export function strassenAnzeige(
     };
   }
   if (stand.status === 'in_arbeit') return run.canceled ? null : { art: 'ermittelt' };
+  if (stand.status === 'stoerung') return { art: 'stoerung' };
   return null;
 }
 
