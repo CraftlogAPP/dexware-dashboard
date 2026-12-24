@@ -900,10 +900,10 @@ function Fertig({ device, customer, info }: { device: Device; customer: Customer
       (data) => {
         // ohne Netz ist unbekannt, was inzwischen geprüft wurde → kein Vorschlag
         if (!alive || data.offline) return;
-        const { devices } = withPending(data.devices, data.failed, pending);
+        const { devices, failed } = withPending(data.devices, data.failed, pending);
         const due = devices
           .filter((d) => d.id !== device.id && (d.customer_id ?? null) === (device.customer_id ?? null))
-          .filter((d) => dueStatus(d.next_due_date) !== 'ok' && !pending.some((p) => p.inspection.device_id === d.id))
+          .filter((d) => (failed.has(d.id) || dueStatus(d.next_due_date) !== 'ok') && !pending.some((p) => p.inspection.device_id === d.id))
           .sort((a, b) => (a.next_due_date ?? '').localeCompare(b.next_due_date ?? '') || a.name.localeCompare(b.name, 'de', { numeric: true }));
         setNext(due.length ? { device: due[0], count: due.length } : null);
       },
