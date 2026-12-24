@@ -8,6 +8,7 @@
 //     Tippen (inkl. Rücktaste), Datum in Wien
 //   • Einbau: Routen, Abo-Hinweis, BaumDex-Weg zeigt auf den Abschnitt im BaumDex-Portal, ruhige Animation mit
 //     prefers-reduced-motion
+//   • „Weihnachts-Code“ verschwindet an Neujahr von selbst (die Seite wird mit vorgestellter Uhr dargestellt)
 //
 //   Aufruf:  node tests/gutschein.test.mjs        (Node ab 22.18, liest die .ts-Dateien direkt)
 //   Optional: dexware-suite und BaumDex neben dem Dashboard (sonst SUITE_REPO / BAUMDEX_REPO setzen) — sonst werden die
@@ -16,6 +17,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
+import { createServer } from 'vite';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 registerHooks({
@@ -106,6 +111,25 @@ console.log('\n[2] Texte');
   check('Weihnachtsaktion läuft bis 31.12.2026, 23:59 Uhr (Wien), dann nicht mehr', G.weihnachtenLaeuft(Date.parse('2026-12-31T23:59:59+01:00')) && !G.weihnachtenLaeuft(Date.parse('2027-01-01T00:00:00+01:00')));
   const seite = lies('src/components/CodeEinloesen.tsx');
   check('Code-Seite: Fundort und Frist beider Codes, Weihnachten nur solange die Aktion läuft', /weihnachtenLaeuft\(\) && \([\s\S]{0,260}Dein Weihnachtsgeschenk[\s\S]{0,120}bis 31\.12\.2026/.test(seite) && /Dankeschön-Code zum Jahresabo:[\s\S]{0,140}gilt ein Jahr/.test(seite));
+  {
+    // Die Seite wirklich darstellen, einmal mit der Uhrzeit kurz vor Neujahr und einmal um Mitternacht: Am 01.01. muss niemand etwas hochladen
+    const v = await createServer({ root: path.join(here, '..'), configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+    const { CodeEinloesenInhalt } = await v.ssrLoadModule('/src/components/CodeEinloesen.tsx');
+    const echt = Date.now;
+    const um = (zeit) => {
+      Date.now = () => Date.parse(zeit);
+      try {
+        return renderToStaticMarkup(createElement(MemoryRouter, null, createElement(CodeEinloesenInhalt, { app: 'spieldex', api: {}, inhaber: true }))).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+      } finally {
+        Date.now = echt;
+      }
+    };
+    const silvester = um('2026-12-31T23:59:59+01:00');
+    const neujahr = um('2027-01-01T00:00:00+01:00');
+    await v.close();
+    check('Silvester 23:59 Uhr (Wien): beide Codes', silvester.includes('Löse hier deinen Code aus WinterDex ein (Dankeschön- oder Weihnachts-Code) – für SpielDex Pro ab dem Einlösen.') && silvester.includes('Weihnachts-Code: Du findest ihn'), silvester);
+    check('Neujahr 0:00 Uhr (Wien): nirgends mehr „Weihnachten“', neujahr.includes('Löse hier deinen Dankeschön-Code aus WinterDex ein – für SpielDex Pro ab dem Einlösen.') && neujahr.includes('Dankeschön-Code zum Jahresabo:') && !/weihnacht/i.test(neujahr), neujahr);
+  }
   check('abgelaufener Weihnachts-Code: nicht „Codes gelten ein Jahr“', /err\.code === 'abgelaufen' && err\.extra\.weihnachten/.test(seite) && /Die Weihnachtsaktion ist vorbei/.test(seite));
   check('Abo-Seite: Hinweis passt für beide Codes', /Du hast einen Code aus WinterDex \(WD-…\)\?/.test(lies('src/i18n/de/rahmen.ts')));
   check('Datum in Wien: 23:59:59 Ortszeit bleibt derselbe Tag', G.datumWien('2027-11-25T22:59:59.000Z') === '25.11.2027' && G.datumWien('2027-03-31T21:59:59.000Z') === '31.03.2027' && G.datumWien(null) === '–');
