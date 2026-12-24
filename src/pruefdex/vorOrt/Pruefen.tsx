@@ -879,7 +879,7 @@ function Formular({ deviceId }: { deviceId: string }) {
 function Fertig({ device, customer, info }: { device: Device; customer: Customer | null; info: DoneInfo }) {
   const { be, userId, base } = usePd();
   const { pending, loaded } = usePendingSync();
-  const [next, setNext] = useState<{ device: Device; count: number } | null>(null);
+  const [next, setNext] = useState<{ device: Device; count: number; failed: boolean } | null>(null);
   const { outcome } = info;
   const key = outcome.pending.key;
   const rejectedAtSave = typeof outcome.result === 'object' ? outcome.result.rejected : null;
@@ -904,8 +904,9 @@ function Fertig({ device, customer, info }: { device: Device; customer: Customer
         const due = devices
           .filter((d) => d.id !== device.id && (d.customer_id ?? null) === (device.customer_id ?? null))
           .filter((d) => (failed.has(d.id) || dueStatus(d.next_due_date) !== 'ok') && !pending.some((p) => p.inspection.device_id === d.id))
-          .sort((a, b) => (a.next_due_date ?? '').localeCompare(b.next_due_date ?? '') || a.name.localeCompare(b.name, 'de', { numeric: true }));
-        setNext(due.length ? { device: due[0], count: due.length } : null);
+          // nicht bestandene ans Ende: sie müssen erst repariert werden
+          .sort((a, b) => Number(failed.has(a.id)) - Number(failed.has(b.id)) || (a.next_due_date ?? '').localeCompare(b.next_due_date ?? '') || a.name.localeCompare(b.name, 'de', { numeric: true }));
+        setNext(due.length ? { device: due[0], count: due.length, failed: failed.has(due[0].id) } : null);
       },
       () => undefined,
     );
@@ -977,8 +978,9 @@ function Fertig({ device, customer, info }: { device: Device; customer: Customer
       {next ? (
         <div className="card ez-next">
           <span className="muted small">
-            Als Nächstes fällig{customer ? ` bei ${customer.name}` : ''}
-            {next.count > 1 ? ` — hier noch ${next.count} fällig` : ''}
+            {next.failed ? 'Nachprüfung nötig' : 'Als Nächstes fällig'}
+            {customer ? ` bei ${customer.name}` : ''}
+            {next.count > 1 ? ` — hier noch ${next.count} ${next.failed ? 'nicht bestanden' : 'fällig'}` : ''}
           </span>
           <b>{next.device.name}</b>
           <div className="ez-actions">
