@@ -20,6 +20,7 @@ import {
   INSPECTION_LABELS,
   itemSubtitle,
   measureResult,
+  RECHNER_QUELLE,
   type CheckResult,
   type Defect,
   type LiftingItem,
@@ -134,6 +135,7 @@ export function InspectionDetail() {
               <div className={m.red ? 'error-box' : 'card'} style={{ marginBottom: 12 }}>
                 <b>Ablegereife-Rechner:</b> {m.text}
                 {m.red ? ' — Ablegekriterium erreicht' : ' — innerhalb der Grenzwerte'}
+                <div className="muted small">{RECHNER_QUELLE}</div>
               </div>
             ) : null;
           })()}

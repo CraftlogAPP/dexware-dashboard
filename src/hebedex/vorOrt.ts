@@ -40,6 +40,7 @@ import {
   type InspectionType,
   type ItemKind,
   NEUTRAL,
+  RECHNER_QUELLE,
 } from './types.ts';
 import { RECHT } from './recht.ts';
 
@@ -114,6 +115,7 @@ const TEXTS: MeasureSpec['texts'] = {
   redAskTitle: 'Ablegekriterium erreicht',
   redAsk: (t) => `${t}. Das Teil ist ablegereif — als roten Mangel erfassen und sperren?`,
   defectTitle: (t) => `Ablegereif: ${t}`,
+  source: RECHNER_QUELLE,
 };
 
 /** Ablegereife-Rechner dieses Teils — null, wenn der Teil-Typ keinen hat (z. B. Hebeband, Schäkel). */

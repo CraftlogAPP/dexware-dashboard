@@ -128,6 +128,8 @@ export interface MeasureSpec {
     redAsk: (text: string) => string;
     /** Titel des vorbelegten Mangels, z. B. „Ablegereif: …“ */
     defectTitle: (text: string) => string;
+    /** Optional: woher die Grenzwerte stammen — steht in jedem Land und bei jedem Ergebnis darunter */
+    source?: string;
   };
   /** Stufe des vorbelegten Mangels bei Rot, z. B. 'red' */
   redSeverity: string;

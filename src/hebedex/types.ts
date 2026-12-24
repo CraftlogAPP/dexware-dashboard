@@ -48,6 +48,10 @@ export const DUE_SOON_DAYS = 30;
 /** Rissprüfungs-Intervall für Rundstahlketten. */
 export const CRACK_INTERVAL_YEARS = 3;
 
+/** Woher die Grenzwerte des Ablegereife-Rechners stammen — wortgleich zur App (pruefung.rechner.quelle), in jedem Land. */
+export const RECHNER_QUELLE =
+  'Grenzwerte nach DGUV Information 209-013 (Deutschland). Strengere Angaben des Herstellers oder örtliche Vorschriften gehen vor.';
+
 /** Außerhalb von Deutschland, Österreich und der Schweiz — wortgleich zu den neutralen Texten der App (pruefen/landTexte.ts). */
 export const NEUTRAL: NeutraleTexte = {
   arten: {

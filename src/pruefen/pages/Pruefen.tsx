@@ -1340,6 +1340,7 @@ function MeasureCard({
               {outcome.ratioLabel && <span className="muted small">{outcome.ratioLabel}</span>}
             </>
           )}
+          {spec.texts.source && <span className="muted small">{spec.texts.source}</span>}
           {outcome.red && (
             <button type="button" className="btn ez-danger ez-big" onClick={() => onDefect(outcome.text)}>
               {spec.texts.redAction}
