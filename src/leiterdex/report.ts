@@ -15,8 +15,9 @@ import {
   type Site,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { nurDE, rechtssatz } from '../pruefen/berichtLand';
+import { nurDE, rechtssatzLand } from '../pruefen/berichtLand';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
+import { RECHT } from './recht';
 
 function esc(s: string): string {
   return s
@@ -186,7 +187,7 @@ export function buildReportHtml(
       : ''
   }</div>
   ${inventory}
-  <div class="legal">${esc(rechtssatz(LEGAL_BASIS, org.land))}</div>
+  <div class="legal">${rechtssatzLand(LEGAL_BASIS, RECHT, org.land, esc)}</div>
 
   <table>
     <thead>
