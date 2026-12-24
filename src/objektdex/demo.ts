@@ -453,6 +453,7 @@ export function createDemoStore(opts: { pro?: boolean; wdPro?: boolean } = {}): 
       await wait(null);
     },
     festeTermineMoeglich: () => wait(true),
+    kalenderLinks: () => wait([]),
     feiertageLesen: () => wait(feiertage),
     feiertageAendern: (neu) => wait((feiertage = neu(feiertage))),
     async setServiceActive(id, active) {

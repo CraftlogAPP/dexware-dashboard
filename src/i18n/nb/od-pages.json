@@ -418,5 +418,8 @@
  "od.pages.Feiertage.titel": "Helligdager",
  "od.pages.Feiertage.vorbei": "«{{name}}», henting {{abfuhr}}: Dette kan ikke endres lenger. Det blir stående på {{bisher}}.",
  "od.pages.Feiertage.vorgabe": "Gjelder alle eiendommer når du setter ut «Siste arbeidsdag før».",
- "od.pages.Feiertage.wieBisher": "Skal alt være som før, velg «{{gebiet}}» ovenfor under helligdager."
+ "od.pages.Feiertage.wieBisher": "Skal alt være som før, velg «{{gebiet}}» ovenfor under helligdager.",
+ "od.pages.Overview.kalenderFehlt": "Ny hentekalender mangler",
+ "od.pages.Overview.letzteAbfuhr": "Siste henting ifølge kalenderen {{tag}}: {{namen}}",
+ "od.pages.Overview.keineAbfuhrMehr": "Ingen hentedatoer igjen: {{namen}}"
 }

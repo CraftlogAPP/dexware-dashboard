@@ -951,6 +951,36 @@ table.od-einsaetze .od-tagzeile th {
   text-decoration: none;
   font-weight: 600;
 }
+/* Übersicht: Der Abfuhrkalender geht zu Ende */
+.od-kal-ende {
+  margin: -8px 0 28px;
+  padding: 16px 18px;
+  border-color: rgba(251, 191, 36, 0.45);
+}
+.od-kal-ende h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.od-kal-ende summary {
+  padding: 8px 0;
+  color: var(--muted);
+  cursor: pointer;
+}
+.od-kal-ende-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+}
+.od-kal-ende-zeile + .od-kal-ende-zeile {
+  border-top: 1px solid var(--border);
+}
+.od-kal-ende-zeile > div {
+  flex: 1 1 260px;
+  min-width: 0;
+}
 .od-empty-wege {
   display: flex;
   flex-wrap: wrap;

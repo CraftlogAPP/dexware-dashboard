@@ -418,5 +418,8 @@
  "od.pages.Feiertage.titel": "Празници",
  "od.pages.Feiertage.vorbei": "„{{name}}“, извозване {{abfuhr}}: Това вече не може да се промени. Остава {{bisher}}.",
  "od.pages.Feiertage.vorgabe": "Важи за всички обекти, когато изкарвате „В последния работен ден преди извозването“.",
- "od.pages.Feiertage.wieBisher": "За да остане всичко както досега, изберете по-горе при празниците „{{gebiet}}“."
+ "od.pages.Feiertage.wieBisher": "За да остане всичко както досега, изберете по-горе при празниците „{{gebiet}}“.",
+ "od.pages.Overview.kalenderFehlt": "Липсва нов график за извозване",
+ "od.pages.Overview.letzteAbfuhr": "Последно извозване по графика на {{tag}}: {{namen}}",
+ "od.pages.Overview.keineAbfuhrMehr": "Няма повече дати за извозване: {{namen}}"
 }

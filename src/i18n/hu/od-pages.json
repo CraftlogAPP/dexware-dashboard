@@ -418,5 +418,8 @@
  "od.pages.Feiertage.titel": "Ünnepnapok",
  "od.pages.Feiertage.vorbei": "„{{name}}”, elszállítás: {{abfuhr}}. Ez már nem módosítható, marad: {{bisher}}.",
  "od.pages.Feiertage.vorgabe": "Minden ingatlanra érvényes, ha a kihelyezés „Az elszállítás előtti utolsó munkanapon” történik.",
- "od.pages.Feiertage.wieBisher": "Ha azt szeretnéd, hogy minden maradjon a régiben, fent az ünnepnapoknál ezt válaszd: „{{gebiet}}”."
+ "od.pages.Feiertage.wieBisher": "Ha azt szeretnéd, hogy minden maradjon a régiben, fent az ünnepnapoknál ezt válaszd: „{{gebiet}}”.",
+ "od.pages.Overview.kalenderFehlt": "Hiányzik az új hulladéknaptár",
+ "od.pages.Overview.letzteAbfuhr": "Az utolsó elszállítás a naptár szerint: {{tag}}, {{namen}}",
+ "od.pages.Overview.keineAbfuhrMehr": "Nincs több elszállítási időpont: {{namen}}"
 }

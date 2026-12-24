@@ -418,5 +418,8 @@
  "od.pages.Feiertage.titel": "Feestdagen",
  "od.pages.Feiertage.vorbei": "‘{{name}}’, ophaaldag {{abfuhr}}: dit kan niet meer worden gewijzigd. Het blijft {{bisher}}.",
  "od.pages.Feiertage.vorgabe": "Geldt voor alle objecten als je ‘Op de laatste werkdag ervoor’ buitenzet.",
- "od.pages.Feiertage.wieBisher": "Moet alles blijven zoals het was, kies dan hierboven bij de feestdagen ‘{{gebiet}}’."
+ "od.pages.Feiertage.wieBisher": "Moet alles blijven zoals het was, kies dan hierboven bij de feestdagen ‘{{gebiet}}’.",
+ "od.pages.Overview.kalenderFehlt": "Nieuwe afvalkalender ontbreekt",
+ "od.pages.Overview.letzteAbfuhr": "Laatste ophaaldag volgens de kalender op {{tag}}: {{namen}}",
+ "od.pages.Overview.keineAbfuhrMehr": "Geen ophaaldagen meer: {{namen}}"
 }

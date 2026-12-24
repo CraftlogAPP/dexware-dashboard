@@ -418,5 +418,8 @@
  "od.pages.Feiertage.titel": "Helligdage",
  "od.pages.Feiertage.vorbei": "»{{name}}«, afhentning {{abfuhr}}: Det kan ikke længere ændres. Det bliver ved {{bisher}}.",
  "od.pages.Feiertage.vorgabe": "Gælder alle ejendomme, når du sætter ud »Sidste arbejdsdag før«.",
- "od.pages.Feiertage.wieBisher": "Skal alt være som før, så vælg »{{gebiet}}« ovenfor under helligdage."
+ "od.pages.Feiertage.wieBisher": "Skal alt være som før, så vælg »{{gebiet}}« ovenfor under helligdage.",
+ "od.pages.Overview.kalenderFehlt": "Ny afhentningskalender mangler",
+ "od.pages.Overview.letzteAbfuhr": "Sidste afhentning ifølge kalenderen {{tag}}: {{namen}}",
+ "od.pages.Overview.keineAbfuhrMehr": "Ingen afhentningsdatoer tilbage: {{namen}}"
 }

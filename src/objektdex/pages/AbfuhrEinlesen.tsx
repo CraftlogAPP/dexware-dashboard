@@ -46,6 +46,8 @@ async function standLesen(data: OdData, heute: Day): Promise<Stand> {
 interface Rahmen {
   /** vom Objekt aus geöffnet: ist schon angekreuzt */
   propertyId?: string;
+  /** aus der Übersicht geöffnet: weitere Objekte mit demselben Plan, auch schon angekreuzt */
+  weitereIds?: readonly string[];
   onClose: () => void;
   onSaved: () => void;
 }
@@ -76,7 +78,7 @@ export function AbfuhrEinlesen(props: Rahmen) {
   );
 }
 
-function Formular({ propertyId, objekte, stand, feiertage, onClose, onSaved }: Rahmen & { objekte: OdProperty[]; stand: Stand; feiertage: FeiertagWahl | null }) {
+function Formular({ propertyId, weitereIds = [], objekte, stand, feiertage, onClose, onSaved }: Rahmen & { objekte: OdProperty[]; stand: Stand; feiertage: FeiertagWahl | null }) {
   const { data } = useOd();
   const heute = todayBerlin();
   const [services, setServices] = useState(stand.services);
@@ -109,7 +111,7 @@ function Formular({ propertyId, objekte, stand, feiertage, onClose, onSaved }: R
   // ohne Montagsabfuhr sind „am Tag davor“ und „am letzten Arbeitstag davor“ derselbe Tag.
   const [wann, setWann] = useState<Rausstellart>(() => artVon(rausstellenVon(tonnenTermine(services, propertyId), heute, tonnenTermine(services), gemerkt, gebietFuer(feier, propertyId))));
   const [amVorabend, setAmVorabend] = useState<boolean | null>(false);
-  const [wahl, setWahl] = useState<ReadonlySet<string>>(() => new Set(propertyId ? [propertyId] : objekte.length === 1 ? [objekte[0].id] : []));
+  const [wahl, setWahl] = useState<ReadonlySet<string>>(() => new Set(propertyId ? [propertyId, ...weitereIds.filter((id) => objekte.some((p) => p.id === id))] : objekte.length === 1 ? [objekte[0].id] : []));
   const tonnenDa = useMemo(() => tonnenAn(services, objekte.filter((p) => p.active).map((p) => p.id)), [services, objekte]);
   /** Was mit den gewählten Feiertagen noch offen ist: ohne die Termine, die so bleiben sollen */
   const offeneTermine = useMemo(() => offeneFragen(tonnenDa, feier, heute, stand.heuteGetan, gelassen).filter((f) => f.tage.length), [tonnenDa, feier, heute, stand.heuteGetan, gelassen]);

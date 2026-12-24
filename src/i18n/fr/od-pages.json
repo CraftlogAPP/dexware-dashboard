@@ -425,5 +425,8 @@
  "od.pages.Feiertage.titel": "Jours fériés",
  "od.pages.Feiertage.vorbei": "« {{name}} », collecte {{abfuhr}} : ce n’est plus modifiable. La date reste {{bisher}}.",
  "od.pages.Feiertage.vorgabe": "Vaut pour tous les sites lorsque vous sortez les bacs « Le dernier jour ouvré précédent ».",
- "od.pages.Feiertage.wieBisher": "Pour garder les mêmes jours qu’avant, choisissez « {{gebiet}} » ci-dessus pour les jours fériés."
+ "od.pages.Feiertage.wieBisher": "Pour garder les mêmes jours qu’avant, choisissez « {{gebiet}} » ci-dessus pour les jours fériés.",
+ "od.pages.Overview.kalenderFehlt": "Nouveau calendrier de collecte manquant",
+ "od.pages.Overview.letzteAbfuhr": "Dernière collecte du calendrier le {{tag}} : {{namen}}",
+ "od.pages.Overview.keineAbfuhrMehr": "Plus aucune date de collecte : {{namen}}"
 }

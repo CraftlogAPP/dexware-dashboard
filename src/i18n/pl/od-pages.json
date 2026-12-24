@@ -432,5 +432,8 @@
  "od.pages.Feiertage.titel": "Święta",
  "od.pages.Feiertage.vorbei": "„{{name}}”, wywóz {{abfuhr}}: tego nie można już zmienić. Pozostaje {{bisher}}.",
  "od.pages.Feiertage.vorgabe": "Dotyczy wszystkich obiektów, gdy wystawiasz „W ostatni dzień roboczy przed wywozem”.",
- "od.pages.Feiertage.wieBisher": "Jeśli wszystko ma zostać tak, jak było, wybierz powyżej przy świętach „{{gebiet}}”."
+ "od.pages.Feiertage.wieBisher": "Jeśli wszystko ma zostać tak, jak było, wybierz powyżej przy świętach „{{gebiet}}”.",
+ "od.pages.Overview.kalenderFehlt": "Brakuje nowego harmonogramu wywozu",
+ "od.pages.Overview.letzteAbfuhr": "Ostatni wywóz według harmonogramu {{tag}}: {{namen}}",
+ "od.pages.Overview.keineAbfuhrMehr": "Brak kolejnych terminów wywozu: {{namen}}"
 }

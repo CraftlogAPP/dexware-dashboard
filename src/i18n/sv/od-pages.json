@@ -418,5 +418,8 @@
  "od.pages.Feiertage.titel": "Helgdagar",
  "od.pages.Feiertage.vorbei": "”{{name}}”, hämtning {{abfuhr}}: Det går inte längre att ändra. Det blir kvar {{bisher}}.",
  "od.pages.Feiertage.vorgabe": "Gäller alla fastigheter när du ställer ut ”Sista arbetsdagen innan”.",
- "od.pages.Feiertage.wieBisher": "Ska allt vara som förut, välj ”{{gebiet}}” ovan under helgdagar."
+ "od.pages.Feiertage.wieBisher": "Ska allt vara som förut, välj ”{{gebiet}}” ovan under helgdagar.",
+ "od.pages.Overview.kalenderFehlt": "Ny hämtningskalender saknas",
+ "od.pages.Overview.letzteAbfuhr": "Sista hämtning enligt kalendern {{tag}}: {{namen}}",
+ "od.pages.Overview.keineAbfuhrMehr": "Inga hämtningsdatum kvar: {{namen}}"
 }

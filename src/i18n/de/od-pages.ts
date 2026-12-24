@@ -439,4 +439,8 @@ registrieren({
   'od.pages.Feiertage.vorbei': '„{{name}}“, Abfuhr {{abfuhr}}: Das lässt sich nicht mehr ändern. Es bleibt bei {{bisher}}.',
   'od.pages.Feiertage.vorgabe': 'Gilt für alle Objekte, wenn du „Am letzten Arbeitstag davor“ rausstellst.',
   'od.pages.Feiertage.wieBisher': 'Soll alles bleiben wie bisher, wähle oben bei den Feiertagen „{{gebiet}}“.',
+  // Übersicht: Abfuhrkalender geht zu Ende (24.12.2026)
+  'od.pages.Overview.kalenderFehlt': 'Neuer Abfuhrkalender fehlt',
+  'od.pages.Overview.letzteAbfuhr': 'Letzte Abfuhr laut Kalender am {{tag}}: {{namen}}',
+  'od.pages.Overview.keineAbfuhrMehr': 'Keine Abfuhrtermine mehr: {{namen}}',
 });

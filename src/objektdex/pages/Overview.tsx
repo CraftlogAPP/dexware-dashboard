@@ -1,17 +1,21 @@
 // Heute: was ist zu tun — je Objekt die Leistungen: rot überfällig (seit wann), orange offen, grün erledigt (wann, von wem).
 // Zahlen und Status: Datenbank (today_overview); welche Leistung dahintersteckt: ../heute.ts.
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { useOd } from '../context';
 import { fmtDayLong, fmtTimeB } from '../parts';
 import { aeltesterTermin, heuteObjekt, type HeuteAufgabe } from '../heute';
-import { addDays, dayOf, formatTagKurz, terminZusatz, todayBerlin, type Day, type DayStatus } from '../turnus';
+import { kalenderEnden, type KalenderEnde, vomLinkVersorgt } from '../kalenderEnde';
+import type { KalenderLink } from '../kalenderLink';
+import { addDays, dayOf, formatDay, formatTagKurz, terminZusatz, todayBerlin, type Day, type DayStatus } from '../turnus';
 import type { OdOperation, OdProperty, OdService, OdTodayRow } from '../types';
 import { $t, $tj } from '../../i18n/index.ts';
 import { dexwareAngeboteSichtbar } from '../betrieb.ts';
+import { AbfuhrEinlesen } from './AbfuhrEinlesen';
 import '../../i18n/de/od-pages.ts';
+import '../../i18n/de/od-rahmen.ts';
 
 const ORDER: DayStatus[] = ['overdue', 'open', 'done', 'none'];
 const HEAD: Record<DayStatus, string> = { get overdue() { return $t('od.pages.Overview.ueberfaellig'); }, get open() { return $t('od.pages.Overview.offen'); }, get done() { return $t('od.pages.Overview.erledigt'); }, get none() { return $t('od.pages.Overview.heuteNichtsFaellig'); } };
@@ -21,17 +25,24 @@ const HEAD: Record<DayStatus, string> = { get overdue() { return $t('od.pages.Ov
 const STAMM_MS = 5 * 60_000;
 /** höchstens so viele Objekte einzeln nachfragen; bei den übrigen stehen die Zahlen des Servers */
 const NACHLADEN_MAX = 24;
+/** so viele Pläne und Objekte je Plan stehen beim Abfuhrkalender offen da, der Rest klappt auf */
+const PLAENE_OFFEN = 3;
+const OBJEKTE_OFFEN = 12;
 interface Stamm {
   bis: number;
   props: Map<string, OdProperty>;
   services: OdService[];
   letzte: Map<string, Map<string, string | null>>;
+  /** erst geladen, wenn ein Abfuhrkalender zu Ende geht. null = gerade nicht bekannt */
+  links?: KalenderLink[] | null;
 }
 
 export function Overview() {
   const { data, orgName, base, role } = useOd();
   const today = todayBerlin();
   const stamm = useRef<{ data: typeof data; today: string; wert: Stamm } | null>(null);
+  /** Abfuhrkalender übernehmen: für diese Objekte (alle mit demselben Plan) */
+  const [einlesen, setEinlesen] = useState<string[] | null>(null);
   const state = useAsync(async () => {
     const opsAb = addDays(today, -7);
     const alt = stamm.current;
@@ -61,8 +72,14 @@ export function Overview() {
         }),
       );
     }
-    return { rows, ops, props: st.props, aufgaben: new Map([...aufgaben].map(([id, a]) => [id, a.aufgaben])), openDefects: defects.filter((d) => d.status === 'open').length };
-  }, [data, today]);
+    let enden = isOwnerOrAdmin(role) ? kalenderEnden(st.services, st.props.values(), today) : [];
+    if (enden.length) {
+      st.links ??= await data.kalenderLinks();
+      // Links gerade nicht ladbar: lieber kein Hinweis als einer, der nicht stimmt
+      enden = st.links ? kalenderEnden(st.services, st.props.values(), today, vomLinkVersorgt(st.links, st.services, today, Date.now())) : [];
+    }
+    return { rows, ops, props: st.props, enden, aufgaben: new Map([...aufgaben].map(([id, a]) => [id, a.aufgaben])), openDefects: defects.filter((d) => d.status === 'open').length };
+  }, [data, today, role]);
   useLiveRefresh([state.refresh]);
 
   return (
@@ -71,8 +88,19 @@ export function Overview() {
       <p className="muted" style={{ marginTop: -6 }}>
         {$tj('od.pages.Overview.liveAusDerObjektdex', { orgName, fmtDayLong: fmtDayLong(today) })}
       </p>
+      {einlesen && (
+        <AbfuhrEinlesen
+          propertyId={einlesen[0]}
+          weitereIds={einlesen.slice(1)}
+          onClose={() => setEinlesen(null)}
+          onSaved={() => {
+            stamm.current = null; // sonst stünde der Hinweis bis zu 5 Minuten weiter da
+            state.reload();
+          }}
+        />
+      )}
       <LoadGuard state={state}>
-        {({ rows, ops, props, aufgaben, openDefects }) => {
+        {({ rows, ops, props, enden, aufgaben, openDefects }) => {
           const withDue = rows.filter((r) => r.status !== 'none');
           const done = rows.filter((r) => r.status === 'done').length;
           const overdue = rows.filter((r) => r.status === 'overdue').length;
@@ -109,6 +137,8 @@ export function Overview() {
                   </div>
                 </div>
               </div>
+
+              {enden.length > 0 && <KalenderFehlt enden={enden} onEinlesen={setEinlesen} />}
 
               {rows.length === 0 ? (
                 <div className="card empty">
@@ -183,6 +213,56 @@ export function Overview() {
         }}
       </LoadGuard>
     </>
+  );
+}
+
+/** Abfuhrkalender geht zu Ende (ab 30 Tage vorher, wie in der App): bleibt stehen, bis neue Termine da sind. */
+function KalenderFehlt({ enden, onEinlesen }: { enden: KalenderEnde[]; onEinlesen: (ids: string[]) => void }) {
+  const zeile = (e: KalenderEnde) => <KalenderZeile key={e.objekte[0].id} ende={e} onEinlesen={onEinlesen} />;
+  const rest = enden.slice(PLAENE_OFFEN);
+  return (
+    <section className="card od-kal-ende">
+      <h2>{$t('od.pages.Overview.kalenderFehlt')}</h2>
+      {enden.slice(0, PLAENE_OFFEN).map(zeile)}
+      {rest.length > 0 && (
+        <details>
+          <summary>{$tj('rahmen.components.ImportWizard.undWeitere', { w: rest.length })}</summary>
+          {rest.map(zeile)}
+        </details>
+      )}
+    </section>
+  );
+}
+
+function KalenderZeile({ ende, onEinlesen }: { ende: KalenderEnde; onEinlesen: (ids: string[]) => void }) {
+  const { base } = useOd();
+  const objekte = (
+    <div className="od-none-list">
+      {ende.objekte.map((p) => (
+        <Link key={p.id} className="od-chip" to={`${base}/objekte/${p.id}`}>
+          {p.name}
+        </Link>
+      ))}
+    </div>
+  );
+  return (
+    <div className="od-kal-ende-zeile">
+      <div>
+        {ende.vorbei.length > 0 && <div className="od-heute-abfuhr">{$t('od.pages.Overview.keineAbfuhrMehr', { namen: ende.vorbei.join(', ') })}</div>}
+        {ende.bald && <div className="od-heute-abfuhr">{$t('od.pages.Overview.letzteAbfuhr', { tag: formatDay(ende.bald.tag), namen: ende.bald.namen.join(', ') })}</div>}
+        {ende.objekte.length > OBJEKTE_OFFEN ? (
+          <details>
+            <summary>{$t('od.pages.Feiertage.objekte', { n: ende.objekte.length })}</summary>
+            {objekte}
+          </details>
+        ) : (
+          objekte
+        )}
+      </div>
+      <button className="btn small" onClick={() => onEinlesen(ende.objekte.map((p) => p.id))}>
+        {$t('od.pages.AbfuhrEinlesen.abfuhrkalenderEinlesen')}
+      </button>
+    </div>
   );
 }
 

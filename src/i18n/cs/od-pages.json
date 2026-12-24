@@ -425,5 +425,8 @@
  "od.pages.Feiertage.titel": "Svátky",
  "od.pages.Feiertage.vorbei": "„{{name}}“, svoz {{abfuhr}}: To už nelze změnit. Zůstává {{bisher}}.",
  "od.pages.Feiertage.vorgabe": "Platí pro všechny objekty, když dáváte popelnice ven „Poslední pracovní den předtím“.",
- "od.pages.Feiertage.wieBisher": "Má-li vše zůstat jako dosud, vyberte výše u svátků „{{gebiet}}“."
+ "od.pages.Feiertage.wieBisher": "Má-li vše zůstat jako dosud, vyberte výše u svátků „{{gebiet}}“.",
+ "od.pages.Overview.kalenderFehlt": "Chybí nový kalendář svozu",
+ "od.pages.Overview.letzteAbfuhr": "Poslední svoz podle kalendáře {{tag}}: {{namen}}",
+ "od.pages.Overview.keineAbfuhrMehr": "Žádné další termíny svozu: {{namen}}"
 }

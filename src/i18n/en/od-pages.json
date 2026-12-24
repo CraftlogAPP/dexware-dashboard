@@ -418,5 +418,8 @@
  "od.pages.Feiertage.titel": "Public holidays",
  "od.pages.Feiertage.vorbei": "“{{name}}”, collection {{abfuhr}}: This can no longer be changed. It stays at {{bisher}}.",
  "od.pages.Feiertage.vorgabe": "Applies to all properties when you put out “On the last working day before”.",
- "od.pages.Feiertage.wieBisher": "To keep everything as it was, choose “{{gebiet}}” under public holidays above."
+ "od.pages.Feiertage.wieBisher": "To keep everything as it was, choose “{{gebiet}}” under public holidays above.",
+ "od.pages.Overview.kalenderFehlt": "New collection calendar missing",
+ "od.pages.Overview.letzteAbfuhr": "Last collection in the calendar on {{tag}}: {{namen}}",
+ "od.pages.Overview.keineAbfuhrMehr": "No collection dates left: {{namen}}"
 }

@@ -418,5 +418,8 @@
  "od.pages.Feiertage.titel": "Pyhäpäivät",
  "od.pages.Feiertage.vorbei": "”{{name}}”, tyhjennys {{abfuhr}}: tätä ei voi enää muuttaa. Päivä pysyy: {{bisher}}.",
  "od.pages.Feiertage.vorgabe": "Koskee kaikkia kohteita, kun viet astiat ulos ”Viimeisenä työpäivänä ennen tyhjennystä”.",
- "od.pages.Feiertage.wieBisher": "Jos haluat, että kaikki pysyy ennallaan, valitse yltä pyhäpäivien kohdalta ”{{gebiet}}”."
+ "od.pages.Feiertage.wieBisher": "Jos haluat, että kaikki pysyy ennallaan, valitse yltä pyhäpäivien kohdalta ”{{gebiet}}”.",
+ "od.pages.Overview.kalenderFehlt": "Uusi tyhjennyskalenteri puuttuu",
+ "od.pages.Overview.letzteAbfuhr": "Kalenterin viimeinen tyhjennys {{tag}}: {{namen}}",
+ "od.pages.Overview.keineAbfuhrMehr": "Tyhjennyspäiviä ei ole enää: {{namen}}"
 }

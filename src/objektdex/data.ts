@@ -21,6 +21,7 @@ import type {
 } from './types';
 import { leseWahl, type FeiertagWahl } from './feiertagWahl';
 import { hatTerminSpalten, leistungLesen, turnusSpalten } from './festeTermine';
+import type { KalenderLink, LinkGruppe } from './kalenderLink';
 import type { OdLeistungNeu, OdObjektNeu, OdStreckeKurz, OdStreckeNeu } from './uebernahme';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
@@ -36,6 +37,11 @@ export interface OdData {
   setServiceActive(id: string, active: boolean): Promise<void>;
   /** Kennt die Datenbank feste Termine (Abfuhrkalender)? Sonst bietet die Oberfläche sie nicht an. */
   festeTermineMoeglich(): Promise<boolean>;
+  /**
+   * Kalender-Links der Entsorger (App ab 1.1.12). Leer: keine Links, oder die Datenbank kennt sie noch nicht. null = gerade nicht
+   * bekannt. Wirft nie. Der Link selbst ist vertraulich und darf nirgends angezeigt werden.
+   */
+  kalenderLinks(): Promise<KalenderLink[] | null>;
   /** Einsätze im Zeitraum (Berliner Tage, beide einschließlich), neueste zuerst, ohne Fotodaten */
   listOperations(opts: { from: Day; to: Day; propertyId?: string }): Promise<OdOperation[]>;
   cancelOperation(id: string, reason: string): Promise<void>;
@@ -118,6 +124,20 @@ const OP_COLS =
   'performer_name, received_at, distance_m, entry_hash, canceled, cancel_reason, canceled_at';
 const DEFECT_COLS =
   'id, property_id, operation_id, text, photo_count, reporter_name, created_at, entry_hash, status, resolved_at, resolved_name, resolved_note';
+
+/** Die Tabelle waste_link fehlt noch oder ist gesperrt: Dann gibt es keine Links */
+const ohneTabelle = (e: { code?: string; message?: string }) =>
+  ['42P01', 'PGRST205', '42501'].includes(e.code ?? '') || /relation .* does not exist|could not find the table/i.test(e.message ?? '');
+/** Zeilen von waste_link. Unbekannte Felder einer Gruppe bleiben stehen, sie gehören einer neueren App. */
+const linkLesen = (r: { id: string; url?: string; groups?: unknown; checked_at: string; read_at?: string }): KalenderLink => ({
+  id: r.id,
+  url: r.url ?? '',
+  gruppen: (Array.isArray(r.groups) ? (r.groups as LinkGruppe[]) : []).map((g) => ({ ...g, services: Array.isArray(g?.services) ? g.services : [] })),
+  geprueftAm: r.checked_at,
+  gelesenAm: r.read_at ?? '',
+});
+/** Höchstens so lange auf etwas warten, das die Seite nicht unbedingt braucht */
+const hoechstens = <T,>(ms: number, p: PromiseLike<T>): Promise<T | null> => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
 
 export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
   const STORAGE = 'storage:';
@@ -203,6 +223,15 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
       const { data, error } = await sb.from('service').update({ active }).eq('id', id).select('id');
       if (error) fail($t('od.data.leistungNichtGeaendert'), error);
       if (!data?.length) throw new Error($t('od.data.nichtGeaendertLeistungenVerwalte'));
+    },
+    async kalenderLinks() {
+      try {
+        const r = await hoechstens(5000, sb.from('waste_link').select('id, url, groups, checked_at, read_at').order('id').limit(200));
+        if (!r || (r.error && !ohneTabelle(r.error))) return null;
+        return (r.data ?? []).map(linkLesen);
+      } catch {
+        return null;
+      }
     },
     async festeTermineMoeglich() {
       // noch keine Leistung im Betrieb: die Spalte selbst fragen; ein Fehler heißt „nicht anbieten“, nie eine Störung der Seite

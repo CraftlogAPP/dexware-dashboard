@@ -418,5 +418,8 @@
  "od.pages.Feiertage.titel": "Giorni festivi",
  "od.pages.Feiertage.vorbei": "“{{name}}”, raccolta {{abfuhr}}: non si può più cambiare. Resta {{bisher}}.",
  "od.pages.Feiertage.vorgabe": "Vale per tutti gli immobili quando porti fuori “L’ultimo giorno lavorativo precedente”.",
- "od.pages.Feiertage.wieBisher": "Per lasciare tutto com’era, scegli “{{gebiet}}” qui sopra nei giorni festivi."
+ "od.pages.Feiertage.wieBisher": "Per lasciare tutto com’era, scegli “{{gebiet}}” qui sopra nei giorni festivi.",
+ "od.pages.Overview.kalenderFehlt": "Manca il nuovo calendario della raccolta",
+ "od.pages.Overview.letzteAbfuhr": "Ultima raccolta in calendario il {{tag}}: {{namen}}",
+ "od.pages.Overview.keineAbfuhrMehr": "Nessuna data di raccolta rimasta: {{namen}}"
 }

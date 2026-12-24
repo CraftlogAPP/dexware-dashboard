@@ -425,5 +425,8 @@
  "od.pages.Feiertage.titel": "Sărbători legale",
  "od.pages.Feiertage.vorbei": "„{{name}}”, colectare {{abfuhr}}: nu se mai poate modifica. Rămâne {{bisher}}.",
  "od.pages.Feiertage.vorgabe": "Se aplică tuturor obiectivelor când scoateți pubelele „În ultima zi lucrătoare de dinainte”.",
- "od.pages.Feiertage.wieBisher": "Ca totul să rămână ca înainte, alegeți mai sus la sărbători „{{gebiet}}”."
+ "od.pages.Feiertage.wieBisher": "Ca totul să rămână ca înainte, alegeți mai sus la sărbători „{{gebiet}}”.",
+ "od.pages.Overview.kalenderFehlt": "Lipsește noul calendar de colectare",
+ "od.pages.Overview.letzteAbfuhr": "Ultima colectare din calendar pe {{tag}}: {{namen}}",
+ "od.pages.Overview.keineAbfuhrMehr": "Nu mai sunt date de colectare: {{namen}}"
 }
