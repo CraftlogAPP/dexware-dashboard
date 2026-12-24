@@ -8,6 +8,7 @@ import { DocumentDialog } from '../dialogs';
 import { TypeBadge } from '../badges';
 import {
   TYPE_LABELS,
+  typVon,
   type DocType,
   type DocumentSummary,
   type Project,
@@ -35,7 +36,7 @@ export function Documents() {
   async function onDelete(d: DocumentSummary) {
     if (
       !window.confirm(
-        `Dokument „${d.title ?? 'ohne Titel'}" wirklich löschen? Es wird auch in der App gelöscht.`,
+        `Dokument „${d.title || 'ohne Titel'}“ wirklich löschen? Es wird auch in der App gelöscht.`,
       )
     )
       return;
@@ -60,12 +61,13 @@ export function Documents() {
           const q = search.trim().toLowerCase();
           const docs = allDocs.filter(
             (d) =>
-              (!type || d.type === type) &&
+              (!type || typVon(d.type) === type) &&
               (!projectId || d.project_id === projectId) &&
               (!q ||
                 (d.title ?? '').toLowerCase().includes(q) ||
                 (d.summary ?? '').toLowerCase().includes(q) ||
-                (d.ai_type ?? '').toLowerCase().includes(q)),
+                (d.ai_type ?? '').toLowerCase().includes(q) ||
+                (d.notes ?? '').toLowerCase().includes(q)),
           );
           const projectName = (id: string | null) =>
             projects.find((p) => p.id === id)?.name ?? '—';
@@ -81,7 +83,7 @@ export function Documents() {
                     Suche
                     <input
                       type="search"
-                      placeholder="Titel, Zusammenfassung, Dokumenttyp …"
+                      placeholder="Titel, Inhalt, Dokumenttyp, Notizen …"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                     />
@@ -131,7 +133,7 @@ export function Documents() {
                 </div>
               ) : (
                 <>
-                  <p className="muted small">{docs.length} Dokumente</p>
+                  <p className="muted small">{docs.length === 1 ? '1 Dokument' : `${docs.length} Dokumente`}</p>
                   <div className="table-wrap">
                     <table>
                       <thead>
