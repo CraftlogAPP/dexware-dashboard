@@ -14,7 +14,8 @@
 // NICHT geprüft wird hier (läuft nicht in PGlite): PostgREST selbst, der Foto-Speicher (nur dessen Zugriffsregeln an
 // einer nachgebauten Tabelle storage.objects) und die Erweiterung http (als Attrappe, die „nicht erreichbar“ antwortet).
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire, registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -34,12 +35,47 @@ const { buildInspectionRow, inspectorWithQualification, photoPath, FREE_LIMITS, 
 const lies = (n) => readFileSync(path.join(REPO, 'supabase', n), 'utf8').replace(/\r\n/g, '\n');
 // App-Quelltext vom Hauptzweig (origin/master), nicht aus dem Arbeitsordner: der hinkt oft viele Commits nach und meldete
 // dann Abweichungen, die es nicht gibt (22.12.2026). Mit PRUEFDEX_REPO gelten die Dateien im angegebenen Ordner.
-const liesApp = (n) => {
-  const text = process.env.PRUEFDEX_REPO
-    ? readFileSync(path.join(REPO, 'mobile/src', n), 'utf8')
-    : execFileSync('git', ['-C', REPO, 'show', `origin/master:mobile/src/${n}`], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
-  return text.replace(/\r\n/g, '\n');
-};
+// Seit 1.3.26 (24.12.2026) ist die App mehrsprachig: lib/dguv.ts holt ihre Texte aus src/i18n. Darum liegt eine Kopie der App im
+// Temp-Ordner, dort läuft die Datei unverändert, und liesApp() setzt die deutschen Texte ein (mit dem Werkzeug der App selbst).
+const tmp = mkdtempSync(path.join(tmpdir(), 'pruefdex-test-'));
+process.on('exit', () => rmSync(tmp, { recursive: true, force: true }));
+const APPDIR = path.join(tmp, 'mobile');
+if (process.env.PRUEFDEX_REPO) {
+  for (const o of ['src', 'scripts/lib']) if (existsSync(path.join(REPO, 'mobile', o))) cpSync(path.join(REPO, 'mobile', o), path.join(APPDIR, o), { recursive: true });
+} else {
+  const tar = path.join(tmp, 'app.tar');
+  execFileSync('git', ['-C', REPO, 'archive', '-o', tar, 'origin/master', 'mobile/src', 'mobile/scripts/lib']);
+  execFileSync('tar', ['-xf', 'app.tar'], { cwd: tmp });
+}
+writeFileSync(path.join(APPDIR, 'package.json'), '{"type":"module"}');
+const MIT_TEXTEN = path.join(APPDIR, 'scripts/lib/mitTexten.js');
+const mehrsprachig = existsSync(path.join(APPDIR, 'src/i18n/index.ts')) && existsSync(MIT_TEXTEN);
+let liesDeutsch = null;
+if (mehrsprachig) {
+  writeFileSync(path.join(APPDIR, 'scripts/package.json'), '{"type":"commonjs"}');
+  const braucht = createRequire(import.meta.url);
+  // das Werkzeug sucht TypeScript bei der App; hier tut es das des Dashboards
+  mkdirSync(path.join(APPDIR, 'node_modules/typescript'), { recursive: true });
+  writeFileSync(path.join(APPDIR, 'node_modules/typescript/package.json'), '{"type":"commonjs","main":"index.js"}');
+  writeFileSync(path.join(APPDIR, 'node_modules/typescript/index.js'), `module.exports = require(${JSON.stringify(braucht.resolve('typescript'))});`);
+  liesDeutsch = braucht(MIT_TEXTEN).lies(APPDIR);
+}
+const liesApp = (n) => (liesDeutsch ? liesDeutsch(`src/${n}`) : readFileSync(path.join(APPDIR, 'src', n), 'utf8')).replace(/\r\n/g, '\n');
+// Importe wie Metro: ohne Endung, Ordner mit index.ts
+registerHooks({
+  resolve(spec, ctx, next) {
+    try {
+      return next(spec, ctx);
+    } catch (e) {
+      if (!/^\.\.?\//.test(spec) || /\.[a-z]+$/i.test(spec)) throw e;
+      try {
+        return next(`${spec}.ts`, ctx);
+      } catch {
+        return next(`${spec}/index.ts`, ctx);
+      }
+    }
+  },
+});
 const liesWeb = (n) => readFileSync(path.join(here, '..', n), 'utf8').replace(/\r\n/g, '\n');
 const ohneErweiterungen = (sql) => sql.replace(/^create extension if not exists [^;]+;/gim, '');
 const KEY = 'goog_TESTschluesselABCDEFGHIJKLMN';
@@ -75,16 +111,15 @@ const START = { lat: 47.10471, lng: 15.70912, accuracy: 6.5, at: '2026-11-19T08:
 const ENDE = { lat: 47.10473, lng: 15.70915, accuracy: 4, at: '2026-11-19T08:12:40.000Z' };
 
 // ================================================================ 0) Web-Code gegen den Quelltext der App
-const tmp = mkdtempSync(path.join(tmpdir(), 'pruefdex-test-'));
 async function gegenApp() {
   console.log(`\n=== PrüfDex — Web gegen den Quelltext der App (${path.join(REPO, 'mobile/src')})`);
-  // Die App-Datei importiert nur Typen aus ../types — die Zeile entfällt, der Rest läuft unverändert.
-  const quelle = liesApp('lib/dguv.ts');
+  // Aus ../types kommen nur Typen — die Zeile entfällt, der Rest läuft unverändert.
+  const datei = path.join(APPDIR, 'src/lib/dguv.ts');
+  const quelle = readFileSync(datei, 'utf8').replace(/\r\n/g, '\n');
   const ohneImport = quelle.replace(/^import \{[^}]*\} from '\.\.\/types';\n/m, '');
-  check('App-Datei lib/dguv.ts gefunden (nur die Typ-Importzeile entfernt)', ohneImport !== quelle && !/^import /m.test(ohneImport));
-  const kopie = path.join(tmp, 'app-dguv.ts');
-  writeFileSync(kopie, ohneImport);
-  const APP = await import(pathToFileURL(kopie).href);
+  check('App-Datei lib/dguv.ts gefunden (nur die Typ-Importzeile entfernt)', ohneImport !== quelle && (mehrsprachig || !/^import /m.test(ohneImport)));
+  writeFileSync(datei, ohneImport);
+  const APP = await import(pathToFileURL(datei).href);
 
   check('Sichtprüfung: 9 Punkte, Kennung und Bezeichnung wortgleich zur App', WEB.VISUAL_CHECKS.length === 9 && gleich(WEB.VISUAL_CHECKS, APP.VISUAL_CHECKS));
   check('Funktionsprüfung (A6): Kennung und Bezeichnung wortgleich zur App', WEB.FUNKTIONSPRUEFUNG?.key === 'funktionspruefung' && gleich(WEB.FUNKTIONSPRUEFUNG, APP.FUNKTIONSPRUEFUNG));
@@ -392,7 +427,6 @@ await pruefe(zeilen);
 console.log('--- PrüfDex: mit den Nachträgen Verwalter (13.11.) und Team-Code (14.11.)');
 marke = '[Nachträge] ';
 await pruefe(zeilen, ['NACHTRAG-VERWALTER-2026-11-13.sql', 'NACHTRAG-TEAMCODE-2026-11-14.sql']);
-rmSync(tmp, { recursive: true, force: true });
 
 console.log(`\n${ok} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);
