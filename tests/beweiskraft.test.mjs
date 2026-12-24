@@ -57,9 +57,9 @@ check('unbekannt / leer / null → nicht angegeben', T.zustandText('matsch') ===
 {
   // Gegenprobe mit der Prüfregel im Server-Nachtrag, falls die WinterDex-Arbeitskopie daneben liegt
   let sql = null;
-  for (const p of ['../../WinterDex']) {
+  for (const p of [process.env.WINTERDEX_DIR, path.join(here, '../../WinterDex')].filter(Boolean)) {
     try {
-      sql = readFileSync(path.join(here, p, 'supabase/NACHTRAG-BEWEISKRAFT-2026-12-11.sql'), 'utf8');
+      sql = readFileSync(path.join(p, 'supabase/NACHTRAG-BEWEISKRAFT-2026-12-11.sql'), 'utf8');
       break;
     } catch {
       /* nächste */

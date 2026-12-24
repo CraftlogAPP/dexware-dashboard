@@ -56,7 +56,9 @@ check('Team-Pakete bestätigen aussen_team, Pro-Pakete aussen', A.aussenBerechti
 const inGruppen = A.AUSSEN_GRUPPEN.flatMap((g) => g.pakete).sort().join();
 check('jede Paket-Kennung steht genau in einer Gruppe und in den Plänen', inGruppen === A.AUSSEN_PLAENE.map((p) => p.pkg).sort().join(), inGruppen);
 check('kein Preis fest im Plan (Preise nur aus RevenueCat)', A.AUSSEN_PLAENE.every((p) => p.price === ''));
-const bald = readFileSync(path.join(root, '../dexware-suite/landing-system/aussenanlagen-paket-bald.js'), 'utf8');
+// Suite-Ordner: SUITE_REPO oder neben dem Dashboard, auch aus einer Arbeitskopie heraus (…/_Arbeitskopien/dexware-dashboard/<Kopie>)
+const suite = [process.env.SUITE_REPO, path.join(root, '../dexware-suite'), path.join(root, '../../../dexware-suite')].filter(Boolean).find((p) => existsSync(p)) ?? path.join(root, '../dexware-suite');
+const bald = readFileSync(path.join(suite, 'landing-system/aussenanlagen-paket-bald.js'), 'utf8');
 check('Preise wie auf Hub/Landing (aussenanlagen-paket-bald.js)', [A.AUSSEN_PREISE.pro.jahr, A.AUSSEN_PREISE.pro.monat, A.AUSSEN_PREISE.team.jahr, A.AUSSEN_PREISE.team.monat].every((p) => bald.includes(`'${p}'`)));
 check('Summe einzeln 169,98 € (89,99 + 79,99)', A.AUSSEN_PREISE.pro.einzelJahr === '169,98 €');
 check('Abo-Seite nur SpielDex (BaumDex hat sein Portal)', A.AUSSEN_ABO_APPS.join() === 'spieldex');

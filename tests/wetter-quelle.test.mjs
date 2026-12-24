@@ -21,7 +21,13 @@ registerHooks({
     try {
       return next(spec, ctx);
     } catch (e) {
-      if (/^\.\.?\//.test(spec) && !/\.[a-z]+$/i.test(spec)) return next(`${spec}.ts`, ctx);
+      if (/^\.\.?\//.test(spec) && !/\.[a-z]+$/i.test(spec)) {
+        try {
+          return next(`${spec}.ts`, ctx);
+        } catch {
+          return next(`${spec}/index.ts`, ctx); // App: Ordner mit index.ts (src/i18n)
+        }
+      }
       throw e;
     }
   },
@@ -150,7 +156,7 @@ else {
   const misch = quellen.map((s) => W(s));
   if (JSON.stringify(A.momentVermerke(misch)) !== JSON.stringify(Q.momentVermerke(misch))) abw.push('momentVermerke(alle)');
   check(`App ${path.relative(path.join(here, '..', '..'), appDatei)} und Dashboard: gleiche Herkunft, Namen, Titel und Vermerke (${quellen.length} Quellwerte)`, abw.length === 0, abw.join(' | '));
-  check('… gleiche Dienst-Tabelle (Kurzname + Vermerk) und „nicht beteiligt“', A.NICHT_BETEILIGT === Q.NICHT_BETEILIGT && A.ANBIETER_REIHE.every((k) => A.ANBIETER[k].kurz === Q.ANBIETER[k].kurz && A.ANBIETER[k].vermerk === Q.ANBIETER[k].vermerk));
+  check('… gleiche Dienst-Tabelle (Kurzname + Vermerk) und „nicht beteiligt“', String(A.NICHT_BETEILIGT) === String(Q.NICHT_BETEILIGT) && A.ANBIETER_REIHE.every((k) => A.ANBIETER[k].kurz === Q.ANBIETER[k].kurz && A.ANBIETER[k].vermerk === Q.ANBIETER[k].vermerk));
   if (typeof A.karteQuelleText !== 'function') console.log('  übersprungen: App-Stand ohne karteQuelleText (vor dem Feinschliff vc48)');
   else {
     const listen = [['dwd'], ['meteoschweiz', 'dwd'], ['geosphere'], ['open-meteo'], ['geosphere', 'open-meteo'], ['open-meteo', 'meteoschweiz', 'dwd', 'geosphere'], ['staatlich'], ['modell', 'dwd'], [], null, ['DWD'], [3, 'dwd']];
