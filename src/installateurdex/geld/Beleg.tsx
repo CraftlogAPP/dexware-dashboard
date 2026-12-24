@@ -23,6 +23,7 @@ import {
   calendarDaysBetween,
   deductionFromInvoice,
   deductionGross,
+  entwurfErgaenzen,
   euro,
   lineNet,
   linesFromInspection,
@@ -78,7 +79,7 @@ export function Beleg() {
     if (id) {
       const inv = await geld.invoice(id);
       if (!inv) throw new Error('Diesen Beleg gibt es nicht (mehr).');
-      return { profile, stored: inv, draft: inv.data, siteId: inv.siteId, inspectionId: inv.inspectionId };
+      return { profile, stored: inv, draft: inv.status === 'draft' ? entwurfErgaenzen(inv.data, profile) : inv.data, siteId: inv.siteId, inspectionId: inv.inspectionId };
     }
     if (fromQuote) {
       // Angebot → Rechnung: gleiche Positionen und Empfänger, Leistungsdatum heute — wie App InvoiceScreen (fromQuoteId):
@@ -90,7 +91,7 @@ export function Beleg() {
           stored: null,
           siteId: q.siteId,
           // Abschlag/Schlussrechnung/Zahlungen des Angebots nie mitnehmen (invoice.ts invoiceDraftFromQuote, wie App)
-          draft: invoiceDraftFromQuote(q.data, q.number, localDay()),
+          draft: entwurfErgaenzen(invoiceDraftFromQuote(q.data, q.number, localDay()), profile),
         };
       }
     }
@@ -245,7 +246,7 @@ function Editor({ initial }: { initial: Loaded }) {
   function adopt(next: StoredInvoice | null) {
     if (!next) return;
     setStored(next);
-    setDraft(next.data);
+    setDraft(next.status === 'draft' ? entwurfErgaenzen(next.data, profile) : next.data);
     setSiteId(next.siteId);
     setKeys(next.data.lines.map((_, i) => i));
     nextKey.current = next.data.lines.length;

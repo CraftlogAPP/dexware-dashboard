@@ -13,7 +13,7 @@ import { quoteLinkUrl } from './angebotLink';
 import { localDay } from './util';
 import { getApp } from '../../apps/registry';
 import { proFehlerText } from '../modusRegel';
-import { defaultVatRate, totals, type InvoiceDeduction, type InvoiceDraft, type InvoiceKind, type InvoiceProfile, type InvoiceLine, type Land, type MaterialLine } from './invoice';
+import { defaultVatRate, LANDS, satzGueltig, totals, type InvoiceDeduction, type InvoiceDraft, type InvoiceKind, type InvoiceProfile, type InvoiceLine, type Land, type MaterialLine } from './invoice';
 
 export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'canceled';
 
@@ -177,6 +177,13 @@ export function emptyProfile(land: Land, name = ''): StoredProfile {
   return { legalName: name, street: '', zip: '', city: '', land, vatRate: defaultVatRate(land), paymentDays: 14, laborStepMinutes: 15, prefix: 'RE', quotePrefix: 'AN', materialPrices: {} };
 }
 
+/** Gespeicherte Firmendaten über den Vorgaben, wie App vollesProfil: Leeres (null) und ein ungültiger Steuersatz verdecken keine Vorgabe. */
+export function vollesProfil(land: Land, name: string, p?: Partial<StoredProfile> | null): StoredProfile {
+  const eigene = Object.fromEntries(Object.entries(p ?? {}).filter(([, v]) => v != null)) as Partial<StoredProfile>;
+  const voll: StoredProfile = { ...emptyProfile(LANDS.includes(eigene.land as Land) ? eigene.land! : land, name), ...eigene };
+  return satzGueltig(voll.vatRate) ? voll : { ...voll, vatRate: defaultVatRate(voll.land) };
+}
+
 /**
  * Schnappschuss fürs Ausstellen: ohne Preisliste/Preisregel/Buchhaltungskonten (wie App issueInvoice). Seit 22.11.2026
  * auch ohne die AngebotDex-Felder, die die App ins Firmenprofil schreibt und nie auf einen Beleg gehören: Gewerk,
@@ -323,9 +330,8 @@ const oneOf = <T extends string>(v: unknown, allowed: readonly T[], fallback: T)
   allowed.includes(v as T) ? (v as T) : fallback;
 const isoDay = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : undefined);
 const LINE_KINDS = ['labor', 'travel', 'material', 'flat', 'other'] as const;
-const LANDS = ['DE', 'AT', 'CH'] as const;
 
-export function normalizeDraft(raw: unknown): InvoiceDraft {
+export function normalizeDraft(raw: unknown, entwurf = false): InvoiceDraft {
   const d = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const r = (d.recipient && typeof d.recipient === 'object' ? d.recipient : {}) as Record<string, unknown>;
   const lines = Array.isArray(d.lines) ? d.lines : [];
@@ -336,7 +342,7 @@ export function normalizeDraft(raw: unknown): InvoiceDraft {
       street: opt(r.street),
       zip: opt(r.zip),
       city: opt(r.city),
-      land: LANDS.includes(r.land as (typeof LANDS)[number]) ? (r.land as (typeof LANDS)[number]) : undefined,
+      land: LANDS.includes(r.land as Land) ? (r.land as Land) : undefined,
       uid: opt(r.uid),
       email: opt(r.email),
       private: r.private === true,
@@ -351,7 +357,8 @@ export function normalizeDraft(raw: unknown): InvoiceDraft {
         qty: num(l.qty, 1),
         unit: txt(l.unit),
         unitPriceCents: Math.round(num(l.unitPriceCents)),
-        vatRate: num(l.vatRate),
+        // Entwurf ohne Steuersatz: als fehlend weitergeben (entwurfErgaenzen setzt den des Betriebs), nicht still 0 % daraus machen (wie App)
+        vatRate: num(l.vatRate, entwurf ? NaN : 0),
         // AngebotDex-Editor der App (Rabatt je Position / Rabatt-Zeile) — wie App data/invoices.ts normalizeDraft
         ...(l.listPriceCents != null && Number.isFinite(num(l.listPriceCents, NaN)) ? { listPriceCents: Math.round(num(l.listPriceCents)) } : {}),
         ...(l.discountPct != null && Number.isFinite(num(l.discountPct, NaN)) ? { discountPct: num(l.discountPct) } : {}),
@@ -424,7 +431,7 @@ function fromRow(r: Row): StoredInvoice {
     siteId: str(r.site_id),
     inspectionId: str(r.inspection_id),
     cancelsId: str(r.cancels_id),
-    data: normalizeDraft(r.data),
+    data: normalizeDraft(r.data, r.status === 'draft'),
     profile: (r.profile as InvoiceProfile | null) ?? undefined,
     netCents: Number(r.net_cents ?? 0),
     vatCents: Number(r.vat_cents ?? 0),
@@ -462,7 +469,7 @@ export function supabaseGeld(sb: SupabaseClient): GeldData {
     const { data, error } = await sb.from('org').select('invoice_profile, name').eq('id', orgId).maybeSingle();
     if (error) dbError('Rechnungsdaten konnten nicht geladen werden', error);
     const row = (data ?? {}) as { invoice_profile?: Partial<StoredProfile> | null; name?: string };
-    return { ...emptyProfile(land, row.name ?? fallbackName), ...(row.invoice_profile ?? {}) };
+    return vollesProfil(land, row.name ?? fallbackName, row.invoice_profile);
   }
 
   async function getInvoice(id: string): Promise<StoredInvoice | null> {
@@ -551,6 +558,8 @@ export function supabaseGeld(sb: SupabaseClient): GeldData {
     async issue(id, profile) {
       const inv = await getInvoice(id);
       if (!inv) throw new Error('Beleg nicht gefunden.');
+      // Letzte Sperre: Der Editor hat ergänzt gespeichert. Fehlt der Satz hier, hat ein anderes Gerät dazwischen gespeichert
+      if (inv.data.vatMode === 'normal' && inv.data.lines.some((l) => !satzGueltig(l.vatRate))) throw new Error('Bei mindestens einer Position fehlt der USt-Satz. Bitte lade den Beleg neu und prüfe die Summe.');
       const t = totals(inv.data);
       const send = async () => {
         const { data, error } = await sb.rpc('invoice_issue', { p_id: id, p_net: t.netCents, p_vat: t.vatCents, p_gross: t.grossCents, p_profile: profileSnapshot(profile) });

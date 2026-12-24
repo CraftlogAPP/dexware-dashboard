@@ -154,8 +154,37 @@ export function billableHours(minutes: number, step = 15): number {
   return Math.round(((Math.ceil(minutes / s) * s) / 60) * 100) / 100;
 }
 
+export const LANDS: readonly Land[] = ['DE', 'AT', 'CH'];
+
 export function defaultVatRate(land: Land): number {
   return land === 'DE' ? 19 : 20;
+}
+
+/** Gültiger Steuersatz? 0 % gehört dazu (z. B. Photovoltaik in DE), „fehlt“ nicht. */
+export const satzGueltig = (r: unknown): r is number => typeof r === 'number' && Number.isFinite(r) && r >= 0;
+
+/**
+ * Entwurf, in dem einer Position der Steuersatz oder dem Kunden das Land fehlt (AngebotDex bis 1.0.33: nach dem ersten „Als Entwurf
+ * speichern“): Er bekommt den Satz des Betriebs, sonst den Normalsatz des Betriebslandes, nie still 0 %, und das Land des Betriebs.
+ * Fehlt nichts, kommt derselbe Entwurf zurück. Nur für Entwürfe: Ausgestelltes bleibt, wie es verschickt wurde.
+ * Steuersatz wie App saetzeErgaenzen; ein Rabatt aufs Ganze steht hier als eigene Zeile je Satz und braucht keine neue Verteilung.
+ */
+export function entwurfErgaenzen(d: InvoiceDraft, p: Pick<InvoiceProfile, 'land' | 'vatRate'>): InvoiceDraft {
+  const ohneSatz = d.vatMode === 'normal' && d.lines.some((l) => !satzGueltig(l.vatRate));
+  if (!ohneSatz && d.recipient.land) return d;
+  const satz = satzGueltig(p.vatRate) ? p.vatRate : defaultVatRate(p.land);
+  return {
+    ...d,
+    recipient: { ...d.recipient, land: d.recipient.land ?? p.land },
+    lines: ohneSatz ? d.lines.map((l) => (satzGueltig(l.vatRate) ? l : { ...l, vatRate: satz })) : d.lines,
+  };
+}
+
+/** Letztes Netz für Summen ohne Firmendaten (Listen): Normalsatz des Landes auf dem Beleg, sonst der höchste Satz darauf. */
+function ersatzSatz(d: InvoiceDraft): number {
+  if (d.recipient?.land) return defaultVatRate(d.recipient.land);
+  const hoechster = Math.max(0, ...d.lines.map((l) => (satzGueltig(l.vatRate) ? l.vatRate : 0)));
+  return hoechster > 0 ? hoechster : defaultVatRate('AT');
 }
 
 /**
@@ -248,8 +277,13 @@ export const deductionGross = (x: InvoiceDeduction) => x.byRate.reduce((s, p) =>
 /** Summen je Steuersatz (Steuer je Satz auf die Summe gerundet — wie in EN 16931 vorgesehen). */
 export function totals(d: InvoiceDraft): InvoiceTotals {
   const noVat = d.vatMode !== 'normal';
+  // Fehlt ein Steuersatz, darf die Summe weder „NaN €“ noch zu niedrig sein (wie App). Belege mit Zahlen als Satz: dieselben Zeilen wie bisher.
+  const istZahl = (r: unknown) => typeof r === 'number' && Number.isFinite(r);
+  const lines = noVat || d.lines.every((l) => istZahl(l.vatRate))
+    ? d.lines
+    : d.lines.map((l) => (istZahl(l.vatRate) ? l : { ...l, vatRate: l.vatRate == null || Number.isNaN(l.vatRate) ? ersatzSatz(d) : 0 }));
   const groups = new Map<number, number>();
-  for (const l of d.lines) {
+  for (const l of lines) {
     const r = noVat ? 0 : l.vatRate;
     groups.set(r, (groups.get(r) ?? 0) + lineNet(l));
   }
@@ -258,10 +292,10 @@ export function totals(d: InvoiceDraft): InvoiceTotals {
   const vatCents = byRate.reduce((s, g) => s + g.vatCents, 0);
   const grossCents = netCents + vatCents;
   // § 35a: brutto je Zeile mit IHREM Steuersatz (wie App) — ohne Arbeitszeit-Zeile kam sonst 0 % USt heraus
-  const laborLines = d.lines.filter((l) => l.kind === 'labor' || l.kind === 'travel');
+  const laborLines = lines.filter((l) => l.kind === 'labor' || l.kind === 'travel');
   // „Rabatt aufs Ganze“ aus der App (Zeilen mit totalDiscount) kürzt Arbeits-/Fahrtkosten anteilig je Steuersatz —
   // gleiche Rechnung wie App lib/invoice.ts totalDiscountFactors; ohne solche Zeilen Faktor 1 (alle alten Belege)
-  const labFactor = totalDiscountFactors(d.lines, noVat);
+  const labFactor = totalDiscountFactors(lines, noVat);
   const laborGrossCents = noVat
     ? round(laborLines.reduce((s, l) => s + lineNet(l) * labFactor(0), 0))
     : round(laborLines.reduce((s, l) => s + lineNet(l) * labFactor(Number(l.vatRate) || 0) * (1 + (Number(l.vatRate) || 0) / 100), 0));
@@ -458,10 +492,13 @@ export function validate(d: InvoiceDraft, p: InvoiceProfile): string[] {
   const small = at ? t.grossCents <= 40000 : t.grossCents <= 25000; // Kleinbetragsrechnung
   if (!p.legalName.trim()) issues.push('Firmenname fehlt (Einstellungen → Rechnung).');
   if (!p.street.trim() || !p.zip.trim() || !p.city.trim()) issues.push('Firmenanschrift fehlt.');
+  // Ohne Land gälte jeder Betrieb als österreichisch (Paragrafen, Kleinbetrag) — dann lieber nicht ausstellen
+  if (!LANDS.includes(p.land)) issues.push('Land des Betriebs fehlt.');
   if (d.lines.length === 0) issues.push('Keine Positionen.');
   d.lines.forEach((l, i) => {
     if (!l.text.trim()) issues.push(`Position ${i + 1}: Bezeichnung fehlt.`);
     if (l.unitPriceCents <= 0 && l.kind !== 'other') issues.push(`Position ${i + 1} („${l.text.slice(0, 30)}“): Preis fehlt.`);
+    if (d.vatMode === 'normal' && !satzGueltig(l.vatRate)) issues.push(`Position ${i + 1} („${l.text.slice(0, 30)}“): USt-Satz fehlt.`);
   });
   if (d.kind === 'quote') return issues;
   if (!d.serviceDate) issues.push('Leistungsdatum fehlt.');
