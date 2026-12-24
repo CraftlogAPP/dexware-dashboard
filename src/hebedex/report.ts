@@ -18,8 +18,9 @@ import {
   type Site,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { nurDE, rechtssatz } from '../pruefen/berichtLand';
+import { nurDE, rechtssatzLand } from '../pruefen/berichtLand';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
+import { RECHT } from './recht';
 import { RECHTSSATZ_VOLL, angabenLand, angabenLesen, angabenLuecke, angabenZeilen, hatMangel, stammdatenLuecke, type AngabenLand } from './berichtAngaben';
 
 function esc(s: string): string {
@@ -241,7 +242,7 @@ export function buildReportHtml(
       : ''
   }</div>
   ${inventory}
-  <div class="legal">${esc(angaben.voll ? RECHTSSATZ_VOLL[angaben.voll] : rechtssatz(LEGAL_BASIS, org.land))}${org.land === 'AT' && items.some((l) => l.kind === 'hoist') ? ` ${esc(AT_HEBEZEUG_HINWEIS)}` : ''}</div>
+  <div class="legal">${angaben.voll ? esc(RECHTSSATZ_VOLL[angaben.voll]) : rechtssatzLand(LEGAL_BASIS, RECHT, org.land, esc)}${org.land === 'AT' && items.some((l) => l.kind === 'hoist') ? ` ${esc(AT_HEBEZEUG_HINWEIS)}` : ''}</div>
 
   <table>
     <thead>
