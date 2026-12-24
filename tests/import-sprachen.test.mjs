@@ -124,11 +124,20 @@ for (const [app, s, kopf, zeile, soll] of LISTEN) {
     // Brüche und Abkürzungen; bei zwei Angaben in einer Zelle lieber der Hinweis
     ...['½ Jahr', '1/2 Jahr', '1/2 year'].map((z) => ['Prüfintervall', z, 6]), ['Prüfintervall', '¼ Jahr', 3], ['Prüfintervall', '1/4 Jahr', 3], ['Prüfintervall', '1½ Jahre', 18], ['Prüfintervall', '1 1/2 Jahre', 18],
     ...['12 mån', '12 mdr', '12 Mte', '12 Mt.', '12 mnd', '12 mnt', '12-monatlich', '12 Monate (DGUV V3)', '12 Monate DGUV V3'].map((z) => ['Prüfintervall', z, 12]),
-    ...['1-2 Jahre', '2-jährlich', '1/Jahr', '1 Jahr 6 Monate', '6-12 Monate', '2x jährlich', '2 x jährlich', '½', '1/2'].map((z) => ['Prüfintervall', z, null]),
+    ...['1-2 Jahre', '2-jährlich', '1/Jahr', '1 Jahr 6 Monate', '6-12 Monate', '2x jährlich', '2 x jährlich', '½', '1/2', '1 an 6 mois', '1 rok 6 měsíců', '1 year and 6 months', '12 Monate (2 Jahre)', '1x wöchentlich', '1x xyz'].map((z) => ['Prüfintervall', z, null]),
+    ...['1x jährlich', '1 x jährlich', '1× jährlich', '1x pro Jahr', '1x im Jahr', '1x/Jahr', '1x par an', 'einmal im Jahr', 'jedes Jahr', '12 měs.', '12 Monate (1 Jahr)', '12 mois (1 an)'].map((z) => ['Prüfintervall', z, 12]), ['Prüfintervall', '1x monatlich', 1],
     ['Prüfintervall', '3 xyz', null], ['Prüfintervall', '4 Wochen', null], ['Prüfintervall', '26 weeks', null], ['Prüfintervall', 'annual', null],
   ]);
   pruefe('LeiterDex Länge: Meter, cm, mm; Fuß mit Hinweis', 'leiterdex', 'length_m', [['Länge (m)', '2,5', '2,5'], ['Länge', '2.5 m', '2.5'], ['Länge (cm)', '250', '2,5'], ['Length', '2500 mm', '2,5'], ['Länge', '3x9', '3x9'], ['Length (ft)', '10', null], ['Length', '10 ft', null], ['Length (in)', '100', null]]);
   pruefe('RegalDex Fachlast', 'regaldex', 'bay_load_kg', [['Fachlast (kg)', '2,000', '2000'], ['Fachlast', '2.000 kg', '2000'], ['Fachlast', '2 t', '2000'], ['Fachlast', '1,5 t', '1500'], ['Fachlast', '750 кг', '750'], ['Fachlast (kg)', '350,5', '350,5']]);
+  // KfzDex-Fahrerliste: Die reine Zahl zählt in der Einheit der Überschrift, höchstens 60 Monate
+  const KF = await lade('src/kfzdex/importFleet.ts');
+  const turnus = (kopf, z) => {
+    const r = KF.planDrivers({ table: { rows: [['Name', kopf], ['Anna Berger', z]], lines: [1, 2] }, hasHeader: true, mapping: { [KF.D.name]: 0, [KF.D.interval]: 1 }, drivers: [] }).rows[0];
+    return `${r.payload?.check_interval_months}${r.hints.some((h) => /nicht erkannt/.test(h)) ? ' Hinweis' : ''}`;
+  };
+  const kf = [['Turnus (Jahre)', '2', '24'], ['Turnus (Jahre)', '1', '12'], ['Turnus (Monate)', '6', '6'], ['Prüfintervall', '3', '3'], ['Prüfintervall', '2 Jahre', '24'], ['Turnus (Jahre)', '6', '6 Hinweis'], ['Turnus (Wochen)', '26', '6 Hinweis']].filter(([k, z, soll]) => turnus(k, z) !== soll);
+  check('KfzDex Fahrer: Kontroll-Intervall mit der Einheit aus der Überschrift', !kf.length, kf.map(([k, z, soll]) => `${k} „${z}“: ${turnus(k, z)}, soll ${soll}`).join(' · '));
   const { fillingLabel } = await lade('src/feuerdex/labels.ts');
   check('FeuerDex: „LE“ nur hinter Zahlen', fillingLabel('6', '10') === '6 kg/l · 10 LE' && fillingLabel(null, '21A 113B') === '21A 113B', fillingLabel(null, '21A 113B'));
 }
