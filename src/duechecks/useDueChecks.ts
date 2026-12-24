@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { APPS } from '../apps/registry';
 import { getClient } from '../lib/supabaseClients';
 import { ADAPTERS } from './adapters';
+import { pruefeApp, type AppStand, type GeprueftListe } from './stand';
 import type { DueResult } from './types';
 
 export interface DueChecksState {
@@ -18,6 +19,10 @@ export interface DueChecksState {
   sessions: Record<string, boolean>;
   /** true sobald der Anmelde-Status aller Apps feststeht. */
   sessionsChecked: boolean;
+  /** Namen der angemeldeten Apps: geprüft, nicht geladen, ohne Fristen-Prüfung (vollständig erst nach dem Laden) */
+  liste: GeprueftListe;
+  /** Namen der angemeldeten Apps mit Fristen-Prüfung, sobald der Anmelde-Status feststeht */
+  mitFristen: string[];
 }
 
 /** Apps mit eigenem Login (Supabase-Backend) — deren Anmeldung wird geprüft. */
@@ -26,8 +31,9 @@ const BACKEND_APPS = APPS.filter((a) => a.status === 'dashboard' && a.supabase &
 /**
  * Prüft appübergreifend die Fälligkeiten aller Apps mit Supabase-Backend +
  * Adapter. Nutzt den gecachten Client je App (getClient) — kein paralleler
- * GoTrue-Client auf denselben storageKey. Ohne persistierte Session oder bei
- * Fehler wird die App still übersprungen (kein Fehler-UI auf dem Entry-Screen).
+ * GoTrue-Client auf denselben storageKey. Ohne persistierte Session wird die App
+ * übersprungen. Eine App, die nicht lädt oder hier keine Fristen-Prüfung hat, steht in `liste`:
+ * Startseite und Glocke nennen sie, statt „Alles erledigt“ zu sagen (stand.ts).
  * Ergebnisse landen einzeln im State, sobald sie da sind (nicht blockierend).
  */
 export function useDueChecks(): DueChecksState {
@@ -35,6 +41,7 @@ export function useDueChecks(): DueChecksState {
   const [loading, setLoading] = useState(true);
   const [sessions, setSessions] = useState<Record<string, boolean>>({});
   const [sessionsChecked, setSessionsChecked] = useState(false);
+  const [staende, setStaende] = useState<Record<string, AppStand>>({});
 
   useEffect(() => {
     let mounted = true;
@@ -48,38 +55,20 @@ export function useDueChecks(): DueChecksState {
     let sessionsRemaining = apps.length;
 
     for (const app of apps) {
-      // Zählt die Session-Prüfung dieser App genau einmal ab (auch im Fehlerfall).
-      let sessionCounted = false;
       const markSession = (hasSession: boolean) => {
-        if (sessionCounted || !mounted) return;
-        sessionCounted = true;
+        if (!mounted) return;
         setSessions((prev) => ({ ...prev, [app.id]: hasSession }));
         sessionsRemaining -= 1;
         if (sessionsRemaining === 0) setSessionsChecked(true);
       };
 
-      (async (): Promise<DueResult | null> => {
-        const client = getClient(app);
-        const { data } = await client.auth.getSession();
-        markSession(Boolean(data.session));
-        // keine Anmeldung oder kein Fälligkeits-Adapter → App überspringen
-        if (!data.session || !ADAPTERS[app.id]) return null;
-        return ADAPTERS[app.id](client);
-      })()
-        .then((res) => {
-          if (mounted && res && res.count > 0) {
-            setResults((prev) => ({ ...prev, [app.id]: res }));
-          }
-        })
-        .catch(() => {
-          // abgelaufene Session / RLS / Netzwerk → still überspringen
-          markSession(false);
-        })
-        .finally(() => {
-          if (!mounted) return;
-          remaining -= 1;
-          if (remaining === 0) setLoading(false);
-        });
+      void pruefeApp(getClient(app), ADAPTERS[app.id], markSession).then(({ stand, result }) => {
+        if (!mounted) return;
+        setStaende((prev) => ({ ...prev, [app.id]: stand }));
+        if (result && result.count > 0) setResults((prev) => ({ ...prev, [app.id]: result }));
+        remaining -= 1;
+        if (remaining === 0) setLoading(false);
+      });
     }
 
     return () => {
@@ -89,6 +78,7 @@ export function useDueChecks(): DueChecksState {
 
   const totalCount = Object.values(results).reduce((n, r) => n + r.count, 0);
   const signedIn = Object.values(sessions).filter(Boolean).length;
+  const namen = (stand: AppStand) => BACKEND_APPS.filter((a) => staende[a.id] === stand).map((a) => a.name);
   return {
     results,
     totalCount,
@@ -97,5 +87,7 @@ export function useDueChecks(): DueChecksState {
     appCount: BACKEND_APPS.length,
     sessions,
     sessionsChecked,
+    liste: { geprueft: namen('geprueft'), fehler: namen('fehler'), ohne: namen('ohne') },
+    mitFristen: sessionsChecked ? BACKEND_APPS.filter((a) => sessions[a.id] && ADAPTERS[a.id]).map((a) => a.name) : [],
   };
 }

@@ -62,6 +62,8 @@ export function Overview() {
           const custNames = nameMap(customers);
           const overdue = devices.filter((d) => dueStatus(d.next_due_date) === 'overdue');
           const soon = devices.filter((d) => dueStatus(d.next_due_date) === 'soon');
+          // ohne Prüfung: jetzt fällig, also vor „bald fällig“ (Reihenfolge wie unter „Vor Ort“)
+          const nie = devices.filter((d) => dueStatus(d.next_due_date) === 'none');
           const now = Date.now();
           const dayMs = 24 * 60 * 60 * 1000;
           const insp30 = meta.filter(
@@ -69,7 +71,7 @@ export function Overview() {
           );
           const failed30 = insp30.filter((i) => i.result === 'failed');
           const lastByDevice = lastInspectionByDevice(meta);
-          const dueDevices = [...overdue, ...soon];
+          const dueDevices = [...overdue, ...nie, ...soon];
           const recent = meta.slice(0, 10);
           const devNames = nameMap(devices);
 
@@ -85,6 +87,11 @@ export function Overview() {
                   <Kachel zu="geraete?faellig=soon" name="Bald fällig" wert={soon.length} ton={soon.length > 0 ? 'gelb' : undefined}>
                     innerhalb 1 Monat
                   </Kachel>
+                  {nie.length > 0 && (
+                    <Kachel zu="geraete?faellig=none" name="Noch nie geprüft" wert={nie.length} ton="gelb">
+                      jetzt fällig
+                    </Kachel>
+                  )}
                   <Kachel zu="pruefungen" name="Prüfungen 30 Tage" wert={insp30.length}>
                     {failed30.length > 0 ? `davon ${failed30.length} nicht bestanden` : insp30.length > 0 ? 'alle bestanden' : 'noch keine'}
                   </Kachel>
@@ -127,7 +134,7 @@ export function Overview() {
                                   : '—'}
                               </td>
                               <td>{last ? fmtDate(last.inspected_at) : '—'}</td>
-                              <td>{fmtDate(d.next_due_date)}</td>
+                              <td>{d.next_due_date ? fmtDate(d.next_due_date) : '—'}</td>
                               <td>
                                 <DueBadge status={dueStatus(d.next_due_date)} />
                               </td>

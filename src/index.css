@@ -1761,6 +1761,25 @@ a.due-row:hover {
   color: var(--muted);
   font-size: 14px;
 }
+/* eine App ließ sich nicht laden: keine Entwarnung in Grün */
+.cockpit-luecke {
+  border-color: rgba(245, 158, 11, 0.32);
+  background: linear-gradient(180deg, rgba(245, 158, 11, 0.07), rgba(245, 158, 11, 0.02)), var(--surface);
+}
+.cockpit-luecke > .i {
+  color: #f59e0b;
+}
+.cockpit-hinweis {
+  margin: 10px 4px 0;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.due-pop-hinweis {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
 .group-title.more {
   margin-top: 36px;
 }

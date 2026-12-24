@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, CircleCheck } from 'lucide-react';
+import { ArrowRight, CircleAlert, CircleCheck } from 'lucide-react';
 import { APPS, appIcon } from '../apps/registry';
+import { entwarnung, lueckenSaetze } from './stand';
 import type { DueChecksState } from './useDueChecks';
 
 const MAX_PER_APP = 3;
@@ -8,22 +9,26 @@ const MAX_PER_APP = 3;
 /**
  * Startseite = Cockpit: sobald man in mindestens einer App angemeldet ist, stehen die Fälligkeiten ALLER
  * angemeldeten Apps oben (bisher nur hinter der Glocke). Gleiche Daten wie die Glocke (useDueChecks).
+ * „Nichts fällig“ nur über Apps, die wirklich geprüft wurden, mit Namen (stand.ts). Ist man nur in Apps ohne
+ * Fristen-Prüfung angemeldet, bleibt der Kasten weg.
  */
-export function DueCockpit({ results, totalCount, loading, signedInCount }: DueChecksState) {
-  if (!signedInCount) return null;
+export function DueCockpit({ results, totalCount, loading, signedInCount, liste, mitFristen }: DueChecksState) {
+  if (!signedInCount || mitFristen.length === 0) return null;
   const groups = APPS.filter((a) => (results[a.id]?.count ?? 0) > 0);
 
   if (groups.length === 0) {
+    const e = loading
+      ? { haken: true, titel: 'Prüfe Fälligkeiten …', saetze: [`In ${signedInCount} ${signedInCount === 1 ? 'App' : 'Apps'} angemeldet.`] }
+      : entwarnung(liste);
+    const Zeichen = e.haken ? CircleCheck : CircleAlert;
     return (
-      <section className="cockpit cockpit-ok" aria-live="polite">
-        <CircleCheck className="i" aria-hidden />
+      <section className={`cockpit cockpit-ok${e.haken ? '' : ' cockpit-luecke'}`} aria-live="polite">
+        <Zeichen className="i" aria-hidden />
         <div>
-          <b>{loading ? 'Prüfe Fälligkeiten …' : 'Alles erledigt'}</b>
-          <span>
-            {loading
-              ? `In ${signedInCount} ${signedInCount === 1 ? 'App' : 'Apps'} angemeldet.`
-              : `Nichts fällig in deinen ${signedInCount === 1 ? 'einen App' : `${signedInCount} Apps`}.`}
-          </span>
+          <b>{e.titel}</b>
+          {e.saetze.map((s) => (
+            <span key={s}>{s}</span>
+          ))}
         </div>
       </section>
     );
@@ -62,6 +67,12 @@ export function DueCockpit({ results, totalCount, loading, signedInCount }: DueC
           );
         })}
       </div>
+      {!loading &&
+        lueckenSaetze(liste).map((s) => (
+          <p className="cockpit-hinweis" key={s}>
+            {s}
+          </p>
+        ))}
     </section>
   );
 }
