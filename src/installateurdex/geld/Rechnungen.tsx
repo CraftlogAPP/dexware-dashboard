@@ -146,7 +146,7 @@ function Liste() {
     return geld.invoices({ from, to });
   }, [geld, zeitraum]);
   // Angebote nachfassen: Zahl der fälligen für den Knopf oben (gleiche Regel wie die Seite „Nachfassen“)
-  const nachfass = useAsync(() => loadNachfassDaten(geld, true), [geld]);
+  const nachfass = useAsync(() => loadNachfassDaten(geld), [geld]);
   useLiveRefresh([latest.refresh, ranged.refresh, tiles.refresh, nachfass.refresh], 60000);
   const quoteDue = nachfass.data ? followUps(nachfass.data.all, nachfass.data.marks ?? {}, localDay(), readFollowUpDays()).due.length : 0;
 
@@ -173,14 +173,15 @@ function Liste() {
   const rows = useMemo(() => {
     // „Neueste“: dazu alle offenen/im Monat bezahlten aus der Kachel-Abfrage — ein Klick auf „offen“ zeigt dann auch
     // ältere offene Rechnungen, die nicht unter den neuesten 500 sind (gleiche Zahl wie die Kachel).
-    const base = (zeitraum === 'latest' ? latest.data : ranged.data) ?? [];
+    // Nach einem Ladefehler steht in ranged.data noch der Zeitraum davor → nicht unter dem neuen mitzählen
+    const base = (zeitraum === 'latest' ? latest.data : ranged.error ? null : ranged.data) ?? [];
     const extra = zeitraum === 'latest' ? (tiles.data ?? []).filter((t) => !base.some((x) => x.id === t.id)) : [];
     const list = extra.length ? [...base, ...extra].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) : base;
     const q = query.trim().toLowerCase();
     return q
       ? list.filter((x) => [x.number, x.data?.recipient?.name, x.data?.cancels].filter(Boolean).some((v) => String(v).toLowerCase().includes(q)))
       : list;
-  }, [zeitraum, latest.data, ranged.data, tiles.data, query]);
+  }, [zeitraum, latest.data, ranged.data, ranged.error, tiles.data, query]);
   // ?f=overdue&alter=31-60 (Cockpit „Offene Posten nach Alter“): nur Rechnungen dieser Altersstufe
   const alterRaw = params.get('alter');
   const alter = filter === 'overdue' && isAgeId(alterRaw) ? alterRaw : null;
@@ -248,6 +249,14 @@ function Liste() {
               {tile('überfällig', sum(overdue), overdue.length, 'overdue', 'idx-kpi-red')}
               {tile('bezahlt im Monat', sum(paidMonth), paidMonth.length, 'paid', 'idx-geld-green')}
             </div>
+            {tiles.error && !tiles.data && (
+              <div className="info-box" role="status">
+                Diese drei Zahlen kommen gerade nur aus den neuesten 500 Belegen, ältere offene Rechnungen können fehlen.{' '}
+                <button type="button" className="btn ghost small" onClick={tiles.reload}>
+                  Erneut versuchen
+                </button>
+              </div>
+            )}
 
             <div className="idx-tabs" role="tablist" aria-label="Status">
               {FILTERS.map((f) => (

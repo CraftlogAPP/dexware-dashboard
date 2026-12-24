@@ -702,7 +702,11 @@ export function supabaseGeld(sb: SupabaseClient): GeldData {
       const { data, error } = await fetchAllRows<QuoteLinkRow>((a, b) =>
         sb.from('quote_link').select('invoice_id, viewed_at, views, decided_at, decision, signer_name, decline_reason, early_start').order('invoice_id').range(a, b),
       );
-      if (error) return null; // fehlt (SQL) oder vorübergehend — dann eben ohne Online-Stand
+      if (error) {
+        if (isMissingQuoteLink(error)) return null; // SQL noch nicht eingespielt → ohne Online-Stand
+        // Eine Störung nicht als „gibt es nicht“ lesen: Sonst gilt ein online angenommenes Angebot weiter als offen
+        dbError('Antworten der Kunden konnten nicht geladen werden', error);
+      }
       const out: Record<string, OnlineQuote> = {};
       for (const r of data) out[r.invoice_id] = onlineFromRow(r, (d) => localDay(d));
       return out;
@@ -719,7 +723,8 @@ export function supabaseGeld(sb: SupabaseClient): GeldData {
       return url;
     },
     async quoteSignature(invoiceId) {
-      const { data } = await sb.from('quote_link').select('signature').eq('invoice_id', invoiceId).maybeSingle();
+      const { data, error } = await sb.from('quote_link').select('signature').eq('invoice_id', invoiceId).maybeSingle();
+      if (error) dbError('Unterschrift konnte nicht geladen werden', error);
       const sig = (data as { signature?: string | null } | null)?.signature;
       return typeof sig === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(sig) ? sig : null;
     },

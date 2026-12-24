@@ -30,13 +30,18 @@ export function AngebotOnline(props: {
   const [sig, setSig] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fehler, setFehler] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const all = await geld.quoteLinks().catch(() => null);
-    if (!all) return setState(null);
-    const o = all[invoiceId];
-    setState({ online: o, hasLink: !!o });
-    if (o?.decision === 'accepted') setSig(await geld.quoteSignature(invoiceId).catch(() => null));
+    try {
+      const all = await geld.quoteLinks();
+      const o = all?.[invoiceId];
+      setState(all ? { online: o, hasLink: !!o } : null);
+      if (o?.decision === 'accepted') setSig(await geld.quoteSignature(invoiceId));
+      setFehler(null);
+    } catch (e) {
+      setFehler(errText(e)); // der letzte bekannte Stand bleibt stehen, mit Hinweis
+    }
   }, [geld, invoiceId]);
 
   useEffect(() => {
@@ -46,7 +51,22 @@ export function AngebotOnline(props: {
     return () => window.removeEventListener('focus', onFocus);
   }, [load]);
 
-  if (!state) return null;
+  const stoerung = fehler && (
+    <p className="small" role="alert">
+      ⚠️ {fehler}{' '}
+      <button type="button" className="btn ghost small" onClick={() => void load()}>
+        Erneut versuchen
+      </button>
+    </p>
+  );
+  if (!state)
+    return stoerung ? (
+      <div className="card ql-card">
+        <h3 style={{ margin: 0 }}>Antwort des Kunden</h3>
+        <p className="small">Ob der Kunde schon online geantwortet hat, ist gerade nicht bekannt.</p>
+        {stoerung}
+      </div>
+    ) : null;
   const o = state.online;
   const hasLink = state.hasLink || !!url;
   const st = onlineStatus(o, hasLink);
@@ -76,6 +96,7 @@ export function AngebotOnline(props: {
     <div className={`card ql-card ${st.tone === 'accepted' ? 'accepted' : st.tone === 'declined' ? 'declined' : ''}`}>
       <h3 style={{ margin: 0 }}>{decided ? 'Antwort des Kunden' : '✍️ Online annehmen lassen'}</h3>
       {st.text && <div className="ql-status">{st.text}</div>}
+      {stoerung}
       {!hasLink && (
         <p className="small muted" style={{ margin: '6px 0' }}>
           Der Kunde sieht das Angebot am Handy und nimmt es mit seiner Unterschrift an — ohne Ausdrucken, ohne Konto.

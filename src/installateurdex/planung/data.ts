@@ -49,6 +49,9 @@ let nachgereichtColumn = true;
 const isMissing = (e: PgError) =>
   !!e && (['42P01', '42703', 'PGRST205', 'PGRST204'].includes(e.code ?? '') || /does not exist|could not find/i.test(e.message ?? ''));
 
+/** Die Tabelle gibt es auf dem Server noch nicht. Alles andere (Netz, Anmeldung, Zeitüberschreitung) ist eine Störung. */
+export class NichtEingerichtet extends Error {}
+
 type PgError = { message: string; code?: string; details?: string | null; hint?: string | null } | null;
 
 /** Häufige englische Server-/Netzwerkmeldungen verständlich machen; den Rohtext nur in die Konsole (Fehlersuche). */
@@ -72,7 +75,7 @@ function apptError(msg: string, e: PgError): never {
   }
   if (e.code === '23514') throw new Error(`${msg}: Zeit oder Text ungültig (Ende nach Beginn, höchstens 14 Stunden, Titel bis 120 Zeichen).`);
   if (e.code === '23503') throw new Error(`${msg}: Objekt, Anlage oder Anfrage gibt es nicht mehr — bitte neu laden.`);
-  if (e.code === '42P01' || e.code === 'PGRST205') throw new Error(`${msg}: Die Plantafel ist in der Datenbank noch nicht eingerichtet (plantafel.sql).`);
+  if (e.code === '42P01' || e.code === 'PGRST205') throw new NichtEingerichtet(`${msg}: Die Plantafel ist in der Datenbank noch nicht eingerichtet (plantafel.sql).`);
   throw new Error(`${msg}: ${plain(e)}`);
 }
 
@@ -81,7 +84,7 @@ function timeError(msg: string, e: PgError): never {
   // RLS time_insert/time_update (zeit.sql): eigene Einträge nur mit Beginn zwischen vor 8 Tagen und morgen
   if (e.code === '42501') throw new Error(`${msg}: Keine Berechtigung — eigene Zeiten gehen nur bis 7 Tage zurück und nicht in die Zukunft; ältere korrigiert der Inhaber.`);
   if (e.code === '23514') throw new Error(`${msg}: Ende muss nach dem Beginn liegen, höchstens 24 Stunden je Eintrag.`);
-  if (e.code === '42P01' || e.code === 'PGRST205') throw new Error(`${msg}: Die Zeiterfassung ist in der Datenbank noch nicht eingerichtet (zeit.sql).`);
+  if (e.code === '42P01' || e.code === 'PGRST205') throw new NichtEingerichtet(`${msg}: Die Zeiterfassung ist in der Datenbank noch nicht eingerichtet (zeit.sql).`);
   throw new Error(`${msg}: ${plain(e)}`);
 }
 

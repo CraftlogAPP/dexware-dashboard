@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { useInst } from '../context';
 import type { StoredInvoice } from '../geld/api';
+import { NichtEingerichtet } from '../planung/data';
 import { addDays, planMembers, type Appt, type TimeEntry, type TimeTarget } from '../planung/logic';
 import { holidays, lawLandOf } from '../planung/zeitbuch';
 import { buildDueRows, contractStatsOf, counts, onlyDemo } from '../portfolio';
@@ -29,6 +30,9 @@ import {
 import './cockpitAnsicht.css';
 
 const LOAD_DAYS = 28;
+
+/** Teile der Auslastung, die einzeln ausfallen können */
+type PlanTeil = 'Zeitbuch' | 'Sollzeiten' | 'Plantafel';
 
 // ---------------------------------------------------------------------------
 // Diagramm-Bausteine
@@ -173,6 +177,13 @@ export function Cockpit() {
     const loadFrom = addDays(today0, -(LOAD_DAYS - 1));
     const loadTo = addDays(today0, 1);
     const soft = <T,>(p: Promise<T>): Promise<T | null> => p.catch(() => null);
+    // Nicht eingerichtet = Teil bleibt leer; eine Störung wird beim Namen genannt, statt als „0 h“ dazustehen
+    const stoerung: PlanTeil[] = [];
+    const plan = <T,>(teil: PlanTeil, p: Promise<T>): Promise<T | null> =>
+      p.catch((e) => {
+        if (!(e instanceof NichtEingerichtet)) stoerung.push(teil);
+        return null;
+      });
     const [sites, assets, lastService, lastLeak, members, invoices, openInv, entries, targets, appts] = await Promise.all([
       data.sites(),
       data.assets(),
@@ -183,11 +194,11 @@ export function Cockpit() {
       soft(ext.geld.invoices(range)),
       soft(ext.geld.tileInvoices(now.toISOString())),
       // Zeitbuch / Sollzeit / Plantafel — fehlt eine Tabelle, bleibt der Teil leer statt Fehlerseite
-      soft(ext.planung.timeEntries(loadFrom, loadTo)),
-      soft(ext.planung.timeTargets()),
-      soft(ext.planung.appointments(loadFrom, loadTo)),
+      plan('Zeitbuch', ext.planung.timeEntries(loadFrom, loadTo)),
+      plan('Sollzeiten', ext.planung.timeTargets()),
+      plan('Plantafel', ext.planung.appointments(loadFrom, loadTo)),
     ]);
-    return { now, months, sites, assets, lastService, lastLeak, members, invoices, openInv, entries, targets, appts, loadFrom, loadTo };
+    return { now, months, sites, assets, lastService, lastLeak, members, invoices, openInv, entries, targets, appts, stoerung, loadFrom, loadTo };
   }, [data, ext]);
   useLiveRefresh([state.refresh], 120000);
 
@@ -352,10 +363,18 @@ export function Cockpit() {
                   </>
                 }
               >
-                {d.entries === null && d.appts === null ? (
+                {d.stoerung.length > 0 && (
+                  <div className="info-box" role="status">
+                    Gerade nicht geladen: {d.stoerung.join(', ')}.{' '}
+                    <button type="button" className="btn ghost small" onClick={state.reload}>
+                      Erneut versuchen
+                    </button>
+                  </div>
+                )}
+                {d.entries === null && d.appts === null ? d.stoerung.length === 0 && (
                   <div className="info-box">Zeitbuch und Plantafel sind in der Datenbank noch nicht eingerichtet.</div>
                 ) : (
-                  <LoadBars loads={loads} hasTargets={d.targets !== null} base={base} />
+                  <LoadBars loads={loads} hasTargets={d.targets !== null} stoerung={d.stoerung} base={base} />
                 )}
               </Section>
             </div>
@@ -401,7 +420,12 @@ function AgingBars({ aging, to, openTo }: { aging: ReturnType<typeof agingOf>; t
   );
 }
 
-function LoadBars({ loads, hasTargets, base }: { loads: Load[]; hasTargets: boolean; base: string }) {
+function LoadBars({ loads: alle, hasTargets, stoerung, base }: { loads: Load[]; hasTargets: boolean; stoerung: PlanTeil[]; base: string }) {
+  // Nicht Geladenes als „—“. Die Sollzeit rechnet mit den Einträgen im Zeitbuch, ohne sie stimmt sie nicht
+  const ohneIst = stoerung.includes('Zeitbuch');
+  const loads = ohneIst ? alle.map((l) => ({ ...l, soll: null })) : alle;
+  const ist = (l: Load) => (ohneIst ? '—' : hours(l.ist));
+  const verplant = (l: Load) => (stoerung.includes('Plantafel') ? '—' : hours(l.planned));
   const max = niceMax(Math.max(60, ...loads.flatMap((l) => [l.ist, l.planned, l.soll ?? 0])));
   const pct = (v: number) => `${Math.min(100, (v / max) * 100)}%`;
   if (!loads.length) return <div className="empty">Kein Team geladen.</div>;
@@ -417,15 +441,15 @@ function LoadBars({ loads, hasTargets, base }: { loads: Load[]; hasTargets: bool
       <div className="ck-loads">
         {loads.map((l) => {
           const q = l.soll ? Math.round((l.ist / l.soll) * 100) : null;
-          const title = `${l.name}: Ist ${hours(l.ist)}${l.soll !== null ? ` · Soll ${hours(l.soll)} (${q} %)` : ''} · verplant ${hours(l.planned)}`;
+          const title = `${l.name}: Ist ${ist(l)}${l.soll !== null ? ` · Soll ${hours(l.soll)} (${q} %)` : ''} · verplant ${verplant(l)}`;
           return (
             <div key={l.userId} className="ck-load" title={title}>
               <div className="ck-load-name">
                 <span className="pt-dot" style={{ background: l.color }} aria-hidden />
                 <b>{l.name}</b>
                 <span className="muted small">
-                  {hours(l.ist)}
-                  {l.soll !== null && <> von {hours(l.soll)} Soll{q !== null && <> · {q} %</>}</>} · verplant {hours(l.planned)}
+                  {ist(l)}
+                  {l.soll !== null && <> von {hours(l.soll)} Soll{q !== null && <> · {q} %</>}</>} · verplant {verplant(l)}
                 </span>
               </div>
               <svg className="ck-load-svg" width="100%" height="26" aria-hidden focusable="false">
@@ -441,7 +465,7 @@ function LoadBars({ loads, hasTargets, base }: { loads: Load[]; hasTargets: bool
           );
         })}
       </div>
-      {!hasTargets && (
+      {!hasTargets && !stoerung.includes('Sollzeiten') && (
         <p className="ck-note">
           Sollzeiten gibt es erst mit der Zeitbuch-SQL vom 07.11.; danach unter <Link to={`${base}/zeiten`}>Zeiten</Link> → „Je Person“ eintragen.
         </p>
@@ -449,7 +473,7 @@ function LoadBars({ loads, hasTargets, base }: { loads: Load[]; hasTargets: bool
       <SrTable
         caption="Auslastung je Monteur, letzte 4 Wochen"
         head={['Person', 'Ist', 'Soll bis heute', 'verplant']}
-        rows={loads.map((l) => [l.name, hours(l.ist), l.soll === null ? 'keine Sollzeit' : hours(l.soll), hours(l.planned)])}
+        rows={loads.map((l) => [l.name, ist(l), l.soll !== null ? hours(l.soll) : ohneIst || stoerung.includes('Sollzeiten') ? '—' : 'keine Sollzeit', verplant(l)])}
       />
     </>
   );

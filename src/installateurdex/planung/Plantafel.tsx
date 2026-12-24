@@ -183,7 +183,7 @@ export function Plantafel() {
       data.assets(),
       data.members(),
       ext.planung.myUserId(role),
-      ext.planung.openRequests().catch(() => [] as PlanRequest[]),
+      ext.planung.openRequests(),
     ]);
     return { sites, assets, me, openReqs, team: planMembers(members, me) };
   }, [data, ext, role]);
@@ -1111,7 +1111,7 @@ export function Plantafel() {
                   </div>
                   <div className="pt-daylist" data-drop-day={day}>
                     {forDay(shown, day).map((it) => card(it, team.length > 1))}
-                    {!weekState.loading && forDay(shown, day).length === 0 && (
+                    {!weekState.loading && !weekState.error && forDay(shown, day).length === 0 && (
                       <div className="empty pt-empty">
                         <b>Noch frei</b>
                         <span className="muted">Termin anlegen — oder fällige Anlagen aus „Fällige Wartungen“ einplanen.</span>

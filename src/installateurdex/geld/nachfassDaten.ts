@@ -17,16 +17,17 @@ export interface NachfassDaten {
 }
 
 /**
+ * Ein Ladefehler bricht ab: Ohne Merker oder Kundenantworten stünden angenommene Angebote als „offen, jetzt nachfassen“ da.
  * Belege vollständig: alle mit Belegdatum in den letzten 400 Tagen (seitenweise) + die neuesten 500 (dort stecken die
  * Entwürfe — ein Rechnungsentwurf „aus Angebot“ zählt wie in der App schon als angenommen). Doppelte zusammengeführt.
  */
-export async function loadNachfassDaten(geld: GeldData, softMarks = false): Promise<NachfassDaten> {
+export async function loadNachfassDaten(geld: GeldData): Promise<NachfassDaten> {
   const today = localDay();
   const [ranged, latest, rawMarks, links] = await Promise.all([
     geld.invoices({ from: addDaysYmd(today, -LOOKBACK_DAYS), to: addDaysYmd(today, 1) }),
     geld.invoices(),
-    softMarks ? geld.followUpMarks().catch(() => null) : geld.followUpMarks(),
-    geld.quoteLinks().catch(() => null), // Angebot online annehmen — ohne SQL einfach ohne
+    geld.followUpMarks(),
+    geld.quoteLinks(), // Angebot online annehmen — ohne SQL null, dann einfach ohne
   ]);
   // online angenommen/abgelehnt zählt im Nachfassen wie in der App (nachfassLogik withOnline)
   const marks = rawMarks ? withOnline(rawMarks, links) : null;

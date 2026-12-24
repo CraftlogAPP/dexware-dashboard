@@ -332,9 +332,14 @@ function Editor({ initial }: { initial: Loaded }) {
     let ust = ustHinweis?.text;
     if (!angebot && (quote ? draft.replacesQuote : draft.fromQuote)) {
       setBusy('issue');
-      const a = await geld.angebotZu(org.id, draft).catch(() => null);
+      const a = await geld.angebotZu(org.id, draft).catch(() => undefined);
       if (!offen.current) return;
       setBusy(null);
+      if (a === undefined) {
+        // Ohne das Angebot fehlte der Hinweis zur Umsatzsteuer, und ein ausgestellter Beleg lässt sich nicht mehr ändern
+        setNotice({ tone: 'error', text: 'Das Angebot zu diesem Entwurf konnte nicht geladen werden. Es ist noch nichts ausgestellt. Bitte noch einmal versuchen.' });
+        return;
+      }
       setAngebot(a);
       if (aktuell.current.draft !== draft || aktuell.current.siteId !== siteId) {
         setNotice({ tone: 'error', text: 'Der Entwurf wurde gerade noch geändert. Bitte noch einmal ausstellen.' });

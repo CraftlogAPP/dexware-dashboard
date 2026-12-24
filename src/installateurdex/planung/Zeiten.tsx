@@ -101,13 +101,13 @@ export function Zeiten() {
   const monthTitle = `${land === 'AT' && month.getMonth() === 0 ? 'Jänner' : MONTHS[month.getMonth()]} ${month.getFullYear()}`;
 
   const fixed = useAsync(async () => {
-    const [members, me, sites] = await Promise.all([data.members(), ext.planung.myUserId(role), data.sites().catch(() => [] as Site[])]);
+    const [members, me, sites] = await Promise.all([data.members(), ext.planung.myUserId(role), data.sites()]);
     return { me, team: planMembers(members, me), sites };
   }, [data, ext, role]);
 
   const entries = useAsync(() => ext.planung.timeEntries(month, monthEnd), [ext, month.getTime()]);
-  // Sollzeiten (SQL vom 07.11.) — fehlt die Tabelle noch oder schlägt das Laden fehl, bleibt Soll/Saldo einfach weg
-  const targets = useAsync(() => ext.planung.timeTargets().catch(() => null), [ext]);
+  // Sollzeiten (SQL vom 07.11.) — fehlt die Tabelle noch, bleibt Soll/Saldo einfach weg; ein Ladefehler steht als Hinweis da
+  const targets = useAsync(() => ext.planung.timeTargets(), [ext]);
   // laufende Einträge zählen mit — still jede Minute neu laden
   useLiveRefresh([entries.refresh], 60000);
 
@@ -137,7 +137,9 @@ export function Zeiten() {
 
       <LoadGuard state={fixed}>
         {({ me, team, sites }) => {
-          const all = entries.data ?? [];
+          // Beim Wechsel des Monats steht bis zur Antwort (und nach einem Ladefehler) noch der Monat davor in entries.data —
+          // seine Zeiten dürfen nie unter dem neuen Monat stehen, auch nicht in Datei und Ausdruck
+          const all = (entries.data ?? []).filter((e) => Date.parse(e.started_at) >= month.getTime() && Date.parse(e.started_at) < monthEnd.getTime());
           // Monteur: nur eigene (RLS liefert ohnehin nur diese — hier zusätzlich, auch für die Beispieldaten)
           const visible = allTimes ? all : all.filter((e) => e.user_id === me);
           const memberOf = (id: string) => team.find((m) => m.userId === id);
@@ -283,12 +285,14 @@ export function Zeiten() {
                   <PrintButton
                     label={person === 'all' && allTimes ? 'Arbeitszeitbuch (alle) drucken / PDF' : 'Arbeitszeitbuch drucken / PDF'}
                     build={async () => {
+                      if (entries.error) throw new Error(entries.error);
+                      if (entries.loading) throw new Error('Die Zeiten werden noch geladen. Bitte gleich noch einmal versuchen.');
                       const ppl = bookPeople();
                       if (!ppl.length) throw new Error('In diesem Monat gibt es noch keine Zeiten.');
                       return buildArbeitszeitbuchHtml({ org, month, people: ppl, land, siteName });
                     }}
                   />
-                  <button type="button" className="btn ghost small" onClick={exportCsv} disabled={entries.loading || shown.length === 0}>
+                  <button type="button" className="btn ghost small" onClick={exportCsv} disabled={entries.loading || !!entries.error || shown.length === 0}>
                     <Download className="i" aria-hidden /> CSV (Excel)
                   </button>
                 </div>
@@ -308,14 +312,23 @@ export function Zeiten() {
                 )}
               </div>
 
-              {entries.error && (
+              {targets.error && (
+                <div className="info-box" role="status">
+                  {targets.error} Soll und Saldo fehlen deshalb.{' '}
+                  <button type="button" className="btn ghost small" onClick={targets.reload}>
+                    Erneut versuchen
+                  </button>
+                </div>
+              )}
+              {entries.error ? (
                 <div>
                   <div className="error-box">{entries.error}</div>
                   <button className="btn ghost small" onClick={entries.reload}>
                     Erneut versuchen
                   </button>
                 </div>
-              )}
+              ) : (
+              <>
 
               <div className="kpi-grid">
                 <div className="kpi idx-kpi-accent">
@@ -610,6 +623,8 @@ export function Zeiten() {
                     targets.reload();
                   }}
                 />
+              )}
+              </>
               )}
             </>
           );

@@ -20,6 +20,7 @@ import {
   type ServiceRequest,
   type Site,
 } from '../types';
+import { NichtEingerichtet } from '../planung/data';
 import type { Appt } from '../planung/logic';
 import { loadNachfassDaten, readFollowUpDays } from '../geld/nachfassDaten';
 import { followUps as quoteFollowUps } from '../geld/nachfassLogik';
@@ -88,12 +89,16 @@ export function Start() {
       data.appointments(today),
       data.openFollowUps(),
     ]);
-    // Plantafel-Termine der nächsten 60 Tage (fehlt plantafel.sql → nur die Kundentermine, keine Fehlerseite)
-    const planned = await ext.planung.appointments(today, new Date(today.getTime() + 60 * 86_400_000)).catch(() => [] as Appt[]);
+    // Plantafel-Termine der nächsten 60 Tage (fehlt plantafel.sql → nur die Kundentermine). Eine Störung bricht ab wie bei
+    // den anderen Abfragen: Sonst stünde hier „keine Termine“
+    const planned = await ext.planung.appointments(today, new Date(today.getTime() + 60 * 86_400_000)).catch((e): Appt[] => {
+      if (e instanceof NichtEingerichtet) return [];
+      throw e;
+    });
     return { sites, assets, lastService, lastLeak, week, newRequests, openDefects, appointments: upcomingOf(planned, appointments), followUps };
   }, [data, ext, requestsVersion]);
-  // Angebote nachfassen (nur Inhaber — Rechnungen & Angebote sind Inhaber-Sache): eigene, stille Abfrage, blockiert Start nicht
-  const nachfass = useAsync(async () => (isOwner ? loadNachfassDaten(ext.geld, true).catch(() => null) : null), [ext, isOwner, requestsVersion]);
+  // Angebote nachfassen (nur Inhaber — Rechnungen & Angebote sind Inhaber-Sache): eigene Abfrage, blockiert Start nicht; Fehler als Hinweis
+  const nachfass = useAsync(async () => (isOwner ? loadNachfassDaten(ext.geld) : null), [ext, isOwner, requestsVersion]);
   useLiveRefresh([state.refresh, nachfass.refresh]);
 
   // „Zahlen“: standardmäßig offen, Zustand je Nutzer gemerkt
@@ -298,9 +303,17 @@ export function Start() {
                   </a>
                 </div>
 
+                {nachfass.error && !nachfass.data && (
+                  <div className="info-box" role="status">
+                    Ob Angebote zum Nachfassen fällig sind, konnte nicht geladen werden.{' '}
+                    <button type="button" className="btn ghost small" onClick={nachfass.reload}>
+                      Erneut versuchen
+                    </button>
+                  </div>
+                )}
                 {todos.length === 0 ? (
                   <div className="card empty idx-todo-empty" id="idx-todo">
-                    ✓ Heute ist nichts offen — keine neuen Anfragen, keine Termine und keine Folgeeinsätze.
+                    {nachfass.error && !nachfass.data ? 'Sonst ist heute nichts offen:' : '✓ Heute ist nichts offen —'} keine neuen Anfragen, keine Termine und keine Folgeeinsätze.
                     <span className="small">
                       Kunden fragen über den QR-Anlagenpass an der Anlage an; Termine planst du in der{' '}
                       <Link to={`${base}/plantafel`}>Plantafel</Link>.

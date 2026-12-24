@@ -544,7 +544,10 @@ export function supabaseData(sb: SupabaseClient): InstData {
         .select('id, asset_id, site_id, due_date, email, sent_at')
         .order('sent_at', { ascending: false })
         .limit(limit);
-      if (error) return []; // Tabelle fehlt (anfragen.sql noch nicht eingespielt) → einfach leer
+      if (error) {
+        if (error.code === '42P01' || error.code === 'PGRST205') return []; // Tabelle fehlt (anfragen.sql noch nicht eingespielt) → einfach leer
+        fail('Verschickte Erinnerungen konnten nicht geladen werden', error);
+      }
       return (data ?? []) as ReminderLog[];
     },
 
