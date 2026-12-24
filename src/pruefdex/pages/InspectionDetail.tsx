@@ -9,7 +9,7 @@ import { VerifyProof } from '../../components/VerifyProof';
 import { cancelInspection, fetchDevice, fetchInspectionWithPhotos } from '../api';
 import { InspectionDialog } from '../dialogs';
 import { ResultBadge } from '../badges';
-import { evaluateMeasurement, skLabel, type MeasureEval } from '../labels';
+import { evaluateMeasurement, nichtBewertet, skLabel, type MeasureEval } from '../labels';
 import {
   MEASUREMENTS,
   VISUAL_CHECKS,
@@ -192,6 +192,8 @@ export function InspectionDetail() {
                         <td>
                           {badge ? (
                             <span className={badge.className}>{badge.label}</span>
+                          ) : nichtBewertet(m.key, raw, sk) ? (
+                            <span className="muted">nicht bewertet</span>
                           ) : (
                             <span className="muted">—</span>
                           )}

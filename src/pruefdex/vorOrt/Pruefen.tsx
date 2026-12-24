@@ -30,10 +30,11 @@ import {
   anyMeasurementSelbst,
   anyVisualFail,
   dueStatus,
+  anyMeasurementBewertet,
   evaluateMeasurement,
   followResult,
   formatDE,
-  hasAnyMeasurement,
+  nichtBewertet,
   notNeeded,
   protectionClassOf,
   todayISO,
@@ -80,11 +81,14 @@ function initialForm(name: string, qualification: string, signature: string): Dr
 }
 
 /** Macht aus der Grenzwert-Bewertung eine farbige Status-Zeile unterm Messwertfeld — Texte wie in der App. */
-function measureStatus(e: MeasureEval): { tone: 'ok' | 'fail' | 'selbst' | 'na'; text: string } | null {
+function measureStatus(e: MeasureEval, ohne: ReturnType<typeof nichtBewertet>): { tone: 'ok' | 'fail' | 'selbst' | 'na'; text: string } | null {
+  // Eingetragen, aber nicht bewertet: das steht sichtbar dabei, mit dem Grund
+  if (ohne === 'ohneKlasse') return { tone: 'na', text: 'Nicht bewertet – Schutzklasse fehlt' };
+  if (ohne === 'unlesbar') return { tone: 'na', text: 'Nicht bewertet – Zahl nicht lesbar' };
   if (e === 'ok') return { tone: 'ok', text: '✓ im Grenzwert' };
   if (e === 'fail') return { tone: 'fail', text: '✗ Grenzwert nicht eingehalten' };
   if (e === 'selbst') return { tone: 'selbst', text: 'Nur mit Heizelementen zulässig – bitte selbst bewerten' };
-  if (e === 'na') return { tone: 'na', text: 'für diese Schutzklasse nicht erforderlich' };
+  if (e === 'na') return { tone: 'na', text: 'Nicht bewertet – für diese Schutzklasse nicht erforderlich' };
   return null;
 }
 
@@ -203,7 +207,11 @@ function Formular({ deviceId }: { deviceId: string }) {
   }, [selbstBewerten]);
   // B13 wie in der App (Prüfrunde 21.12.2026): ohne Messwert (und ohne Mangel, ohne eigene Wahl) steht das Gesamtergebnis
   // auf „offen“ statt grün auf „Bestanden“ — das Ergebnis kommt nicht mehr vor der Messung. Schutzklasse III misst nicht.
-  const ergebnisOffen = !anyFail && form.userChoice === null && (selbstBewerten || (sk !== 'III' && !hasAnyMeasurement(form.measurements)));
+  // Es zählen nur Werte, die gegen einen Grenzwert geprüft wurden (24.12.2026): Schutzklasse II mit nur dem
+  // Schutzleiterwiderstand oder ein Gerät ohne Schutzklasse sprang vorher auf „Bestanden“.
+  const nichtsBewertet = sk !== 'III' && !anyMeasurementBewertet(form.measurements, sk);
+  const unbewerteteWerte = MEASUREMENTS.some((m) => nichtBewertet(m.key, form.measurements[m.key], sk));
+  const ergebnisOffen = !anyFail && form.userChoice === null && (selbstBewerten || nichtsBewertet);
   const chooseResult = (r: Result) => {
     confirmedPassedRef.current = false;
     confirmedNoMeasureRef.current = false;
@@ -337,8 +345,8 @@ function Formular({ deviceId }: { deviceId: string }) {
     if (!form.inspectorName.trim() && !confirmedNameRef.current) return setAsk('name');
     // „Bestanden“ trotz roter Messzeile / Sichtprüfung n. i. O. → bewusst bestätigen lassen.
     if (form.result === 'passed' && anyFail && !confirmedPassedRef.current) return setAsk('passed-anyway');
-    // „Bestanden“ ganz ohne Messwert (Schutzklasse I/II bzw. unbekannt): nachfragen, nicht verbieten.
-    if (form.result === 'passed' && sk !== 'III' && !hasAnyMeasurement(form.measurements) && !confirmedNoMeasureRef.current) return setAsk('no-measure');
+    // „Bestanden“ ohne einen geprüften Messwert (Schutzklasse I/II bzw. unbekannt): nachfragen, nicht verbieten.
+    if (form.result === 'passed' && nichtsBewertet && !confirmedNoMeasureRef.current) return setAsk('no-measure');
     setSaving(true);
     setSaveError(null);
     try {
@@ -483,7 +491,7 @@ function Formular({ deviceId }: { deviceId: string }) {
   const optional = MEASUREMENTS.filter((m) => notNeeded(m.key, sk));
   const optionalFilled = optional.filter((m) => String(form.measurements[m.key] ?? '').trim() !== '').length;
   const field = (m: MeasurementDef) => {
-    const status = measureStatus(evaluateMeasurement(m.key, form.measurements[m.key], sk, form.measurements));
+    const status = measureStatus(evaluateMeasurement(m.key, form.measurements[m.key], sk, form.measurements), nichtBewertet(m.key, form.measurements[m.key], sk));
     return (
       <label className="field" key={m.key}>
         {m.label} ({m.unit})
@@ -672,7 +680,9 @@ function Formular({ deviceId }: { deviceId: string }) {
           {ergebnisOffen && selbstBewerten
             ? 'Ergebnis offen – bitte selbst „Bestanden“ oder „Nicht bestanden“ wählen: Der Isolationswiderstand ist nur bei Geräten mit Heizelementen zulässig.'
             : ergebnisOffen
-              ? 'Ergebnis offen – es ergibt sich nach den Messungen von selbst aus Sichtprüfung, Messwerten und Funktionsprüfung.'
+              ? unbewerteteWerte || !sk
+                ? 'Ergebnis offen – bisher wurde kein Messwert gegen einen Grenzwert geprüft. Bitte die Messungen ansehen oder das Ergebnis selbst wählen.'
+                : 'Ergebnis offen – es ergibt sich nach den Messungen von selbst aus Sichtprüfung, Messwerten und Funktionsprüfung.'
               : form.userChoice
                 ? 'Von dir gewählt.'
                 : 'Automatisch aus Sichtprüfung, Messwerten und Funktionsprüfung. Zum Überstimmen antippen.'}
@@ -845,17 +855,18 @@ function Formular({ deviceId }: { deviceId: string }) {
         </Modal>
       )}
       {ask === 'no-measure' && (
-        <Modal title="Ohne Messwerte „Bestanden“?" onClose={() => setAsk(null)} dirty={false}>
+        <Modal title={unbewerteteWerte ? 'Trotzdem „Bestanden“?' : 'Ohne Messwerte „Bestanden“?'} onClose={() => setAsk(null)} dirty={false}>
           <p data-testid="pd-ask-nomeasure">
-            Es ist kein einziger Messwert eingetragen{sk ? ` (Schutzklasse ${sk})` : ' und am Gerät fehlt die Schutzklasse'}. Das Protokoll weist dann nur
-            die Sichtprüfung nach. Trotzdem als BESTANDEN speichern?
+            {unbewerteteWerte
+              ? 'Kein Messwert wurde gegen einen Grenzwert geprüft. Die eingetragenen Werte stehen ohne Bewertung im Protokoll. Trotzdem als „Bestanden“ speichern?'
+              : `Es ist kein einziger Messwert eingetragen${sk ? ` (Schutzklasse ${sk})` : ' und am Gerät fehlt die Schutzklasse'}. Das Protokoll weist dann nur die Sichtprüfung nach. Trotzdem als BESTANDEN speichern?`}
           </p>
           <div className="ez-actions">
             <button type="button" className="btn ez-big" onClick={() => setAsk(null)}>
               Zurück
             </button>
             <button type="button" className="btn ghost ez-big" onClick={() => confirmAnd(confirmedNoMeasureRef)}>
-              Ohne Messwerte speichern
+              {unbewerteteWerte ? 'Bestanden speichern' : 'Ohne Messwerte speichern'}
             </button>
           </div>
         </Modal>

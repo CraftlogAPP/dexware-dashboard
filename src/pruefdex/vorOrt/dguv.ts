@@ -148,9 +148,21 @@ export function anyMeasurementSelbst(meas: Measurements, sk: ProtectionClass): b
   return MEASUREMENTS.some((m) => evaluateMeasurement(m.key, meas[m.key], sk, meas) === 'selbst');
 }
 
-/** True, wenn mindestens ein lesbarer Messwert (ohne die Leitungslänge) eingetragen ist. */
-export function hasAnyMeasurement(meas: Measurements): boolean {
-  return MEASUREMENTS.some((m) => m.key !== 'leitungslaenge' && parseMeasure(meas[m.key]) !== null);
+/**
+ * True, wenn mindestens ein Messwert wirklich gegen einen Grenzwert geprüft wurde. Ein Wert, der für die Schutzklasse nicht
+ * erforderlich ist, ohne Schutzklasse oder unlesbar zählt nicht — sonst stünde ohne geprüfte Messung „Bestanden“ da.
+ */
+export function anyMeasurementBewertet(meas: Measurements, sk: ProtectionClass): boolean {
+  return MEASUREMENTS.some((m) => ['ok', 'fail', 'selbst'].includes(evaluateMeasurement(m.key, meas[m.key], sk, meas)));
+}
+
+/** Warum ein eingetragener Messwert nicht bewertet ist; null = bewertet, leer oder die Leitungslänge (nur eine Angabe). */
+export function nichtBewertet(key: string, raw: string | undefined, sk: ProtectionClass): 'unnoetig' | 'ohneKlasse' | 'unlesbar' | null {
+  if (key === 'leitungslaenge' || !String(raw ?? '').trim()) return null;
+  const ev = evaluateMeasurement(key, raw, sk);
+  if (ev === 'na') return 'unnoetig';
+  if (ev !== 'none') return null;
+  return parseMeasure(raw) === null ? 'unlesbar' : 'ohneKlasse';
 }
 
 /**

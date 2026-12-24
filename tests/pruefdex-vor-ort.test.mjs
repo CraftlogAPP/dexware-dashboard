@@ -175,13 +175,24 @@ async function gegenApp() {
   const MESSUNGEN = [{}, { isolationswiderstand: '0,5' }, { isolationswiderstand: '2,5' }, { schutzleiterwiderstand: '0,5' }, { schutzleiterwiderstand: '0,5', leitungslaenge: '25' },
     { ableitstrom: '1' }, { ableitstrom: '4' }, { leitungslaenge: '10' }, { isolationswiderstand: 'abc' }, { isolationswiderstand: '', ableitstrom: ' ' },
     { schutzleiterwiderstand: '0,2', isolationswiderstand: '> 300', ableitstrom: '0,1' }, { schutzleiterwiderstand: '0,2', isolationswiderstand: '1,5', ableitstrom: '0,6' }];
+  // Seit d363c9c (24.12.2026) zählt die App nur Werte, die gegen einen Grenzwert geprüft wurden. Bis das auf ihrem Hauptzweig ist,
+  // vergleicht dieser Test die neue Regel nicht mit der App (Hinweis unten); die eigenen Erwartungen gelten immer.
+  const NEUE_APP = typeof APP.anyMeasurementBewertet === 'function';
+  if (!NEUE_APP) console.log('  (Hinweis: App-Stand vor „nur bewertete Messwerte“, Vergleich dieser Regel ausgelassen)');
   abw = [];
   for (const m of MESSUNGEN) {
-    if (WEB.hasAnyMeasurement(m) !== APP.hasAnyMeasurement(m)) abw.push({ hasAny: m });
+    for (const sk of SK) if (NEUE_APP && (WEB.anyMeasurementBewertet(m, sk) !== APP.anyMeasurementBewertet(m, sk) || KEYS.some((k) => WEB.nichtBewertet(k, m[k], sk) !== APP.nichtBewertet(k, m[k], sk)))) abw.push({ bewertet: m, sk });
     for (const sk of SK) if (WEB.anyMeasurementFail(m, sk) !== APP.anyMeasurementFail(m, sk) || WEB.anyMeasurementSelbst(m, sk) !== APP.anyMeasurementSelbst(m, sk)) abw.push({ m, sk });
   }
-  check(`anyMeasurementFail / anyMeasurementSelbst / hasAnyMeasurement: ${MESSUNGEN.length} Messreihen × 4 Schutzklassen wie in der App`, abw.length === 0, abw.slice(0, 5));
-  check('… die Leitungslänge allein zählt nicht als Messwert', WEB.hasAnyMeasurement({ leitungslaenge: '10' }) === false && WEB.hasAnyMeasurement({ ableitstrom: '0,1' }) === true);
+  check(`anyMeasurementFail / anyMeasurementSelbst / anyMeasurementBewertet / nichtBewertet: ${MESSUNGEN.length} Messreihen × 4 Schutzklassen wie in der App`, abw.length === 0, abw.slice(0, 5));
+  const bew = (m, sk) => WEB.anyMeasurementBewertet(m, sk);
+  check('… „Bestanden“ braucht einen Wert, der gegen einen Grenzwert geprüft wurde: Schutzleiter bei SK II, Wert ohne Schutzklasse, Unlesbares und die Leitungslänge zählen nicht',
+    !bew({ schutzleiterwiderstand: '0,2' }, 'II') && !bew({ isolationswiderstand: '2,5' }, null) && !bew({ isolationswiderstand: 'abc' }, 'I') && !bew({ leitungslaenge: '10' }, 'I') && !bew({}, 'I'));
+  check('… geprüfte Werte zählen: im Grenzwert, darüber, nur mit Heizelementen und der grobe Verstoß ohne Schutzklasse',
+    bew({ schutzleiterwiderstand: '0,2' }, 'I') && bew({ ableitstrom: '9' }, 'II') && bew({ isolationswiderstand: '0,5' }, 'I') && bew({ isolationswiderstand: '0,5' }, null) && bew({ schutzleiterwiderstand: '0,2', ableitstrom: '0,1' }, 'II'));
+  check('… und der Grund steht dabei',
+    gleich([WEB.nichtBewertet('schutzleiterwiderstand', '0,2', 'II'), WEB.nichtBewertet('isolationswiderstand', '2,5', null), WEB.nichtBewertet('isolationswiderstand', 'abc', 'I'), WEB.nichtBewertet('isolationswiderstand', '2,5', 'I'), WEB.nichtBewertet('isolationswiderstand', ' ', 'I'), WEB.nichtBewertet('leitungslaenge', '10', 'I')],
+      ['unnoetig', 'ohneKlasse', 'unlesbar', null, null, null]));
 
   // --- Fristen und Datum
   const TAGE = ['2026-08-31', '2024-02-29', '2026-11-19', '2026-01-31', '2026-12-31', '2026-03-30'];
@@ -227,13 +238,21 @@ async function gegenApp() {
     screen.includes(`nextDueDate: result === 'passed' ? addMonthsISO(inspectedAt, device.intervalMonths) : inspectedAt,`) &&
       WEB.nextDueDate('passed', '2026-08-31', 6) === '2027-02-28' && WEB.nextDueDate('failed', '2026-08-31', 6) === '2026-08-31');
   check('Rückfragen vor dem Speichern stehen so in der App („Bestanden“ trotz Mangel; „Bestanden“ ohne Messwert außer bei SK III)',
-    screen.includes(`if (result === 'passed' && anyFail) {`) && screen.includes(`      result === 'passed' &&\n      sk !== 'III' &&\n      !hasAnyMeasurement(meas) &&`));
+    screen.includes(`if (result === 'passed' && anyFail) {`) && (NEUE_APP
+      ? screen.includes(`      result === 'passed' &&\n      nichtsBewertet &&`) && screen.includes(`const nichtsBewertet = sk !== 'III' && !anyMeasurementBewertet(meas, sk);`)
+      : screen.includes(`      result === 'passed' &&\n      sk !== 'III' &&\n      !hasAnyMeasurement(meas) &&`)));
   const webForm = liesWeb('src/pruefdex/vorOrt/Pruefen.tsx');
   check('… und genauso im Browser-Formular',
     webForm.includes(`if (form.result === 'passed' && anyFail && !confirmedPassedRef.current) return setAsk('passed-anyway');`) &&
-      webForm.includes(`if (form.result === 'passed' && sk !== 'III' && !hasAnyMeasurement(form.measurements) && !confirmedNoMeasureRef.current) return setAsk('no-measure');`));
-  check('Texte der Bewertung wie in der App („✓ im Grenzwert“ / „✗ Grenzwert nicht eingehalten“ / „für diese Schutzklasse nicht erforderlich“)',
-    ['✓ im Grenzwert', '✗ Grenzwert nicht eingehalten', 'für diese Schutzklasse nicht erforderlich'].every((t) => screen.includes(`text: '${t}'`) && webForm.includes(`text: '${t}'`)));
+      webForm.includes(`const nichtsBewertet = sk !== 'III' && !anyMeasurementBewertet(form.measurements, sk);`) && webForm.includes(`(selbstBewerten || nichtsBewertet);`) &&
+      webForm.includes(`if (form.result === 'passed' && nichtsBewertet && !confirmedNoMeasureRef.current) return setAsk('no-measure');`));
+  check('Texte der Bewertung wie in der App („✓ im Grenzwert“ / „✗ Grenzwert nicht eingehalten“)',
+    ['✓ im Grenzwert', '✗ Grenzwert nicht eingehalten'].every((t) => screen.includes(`text: '${t}'`) && webForm.includes(`text: '${t}'`)));
+  const NICHT_BEWERTET = ['Nicht bewertet – für diese Schutzklasse nicht erforderlich', 'Nicht bewertet – Schutzklasse fehlt', 'Nicht bewertet – Zahl nicht lesbar',
+    'Kein Messwert wurde gegen einen Grenzwert geprüft. Die eingetragenen Werte stehen ohne Bewertung im Protokoll. Trotzdem als „Bestanden“ speichern?',
+    'Ergebnis offen – bisher wurde kein Messwert gegen einen Grenzwert geprüft. Bitte die Messungen ansehen oder das Ergebnis selbst wählen.'];
+  check('Nicht bewertete Werte: dieselben fünf Sätze wie in der App', NICHT_BEWERTET.every((t) => webForm.includes(`'${t}'`) && (!NEUE_APP || screen.includes(`'${t}'`))),
+    NICHT_BEWERTET.filter((t) => !webForm.includes(`'${t}'`) || (NEUE_APP && !screen.includes(`'${t}'`))));
 
   check('„Selbst bewerten“ wie in der App: gleicher Text, Ergebnis bleibt offen, ohne eigene Wahl wird nicht gespeichert',
     [screen, webForm].every((q) => q.includes(`text: 'Nur mit Heizelementen zulässig – bitte selbst bewerten'`) && q.includes(`'Ergebnis offen – bitte selbst „Bestanden“ oder „Nicht bestanden“ wählen: Der Isolationswiderstand ist nur bei Geräten mit Heizelementen zulässig.'`)) &&

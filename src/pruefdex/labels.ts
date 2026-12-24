@@ -21,7 +21,7 @@ export function dueStatus(nextDueDate?: string | null): DueStatus {
 // EINE Quelle: vorOrt/dguv.ts — 1:1 aus der App (mobile/src/lib/dguv.ts) und per Test gegen deren Quelltext
 // abgesichert (tests/pruefdex-vor-ort.test.mjs). Vorher stand hier eine ältere Kopie: '1.234,5' wurde als 1,234
 // gelesen, und ohne Schutzklasse galten still die milden SK-I-Grenzen.
-export { anyMeasurementFail, evaluateMeasurement, parseMeasure, schutzleiterLimit, type MeasureEval } from './vorOrt/dguv';
+export { anyMeasurementFail, evaluateMeasurement, nichtBewertet, parseMeasure, schutzleiterLimit, type MeasureEval } from './vorOrt/dguv';
 
 /**
  * Jüngste Prüfung je Gerät.
