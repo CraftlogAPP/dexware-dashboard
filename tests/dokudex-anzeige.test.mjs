@@ -2,6 +2,7 @@
 // vorher waren Rechnung/Arztbrief/Behörde vertauscht), kein toter Abschnitt „Empfehlung“ (die Dokument-Analyse der App
 // liefert keine, nur der Vergleich), Leerzustand der Liste ohne Filter mit Weg statt „Keine Dokumente mit den gewählten Filtern“.
 //   Aufruf:  node tests/dokudex-anzeige.test.mjs
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { check, ende, fakeClient, lade, quelle } from './q-helfer.mjs';

@@ -135,6 +135,8 @@ console.log('\n[1b] Heute: Schlüssel und Wörterbuch passen zusammen, andere Be
   const td = JSON.parse(readFileSync(path.join(W, 'tools/i18n/umbau-td.json'), 'utf8'));
   // CraftDex-Bereich (24.12.2026): ebenso (tests/i18n-cd.test.mjs)
   const cd = JSON.parse(readFileSync(path.join(W, 'tools/i18n/umbau-cd.json'), 'utf8'));
+  // DokuDex-Bereich (24.12.2026): ebenso (tests/i18n-dk.test.mjs)
+  const dk = JSON.parse(readFileSync(path.join(W, 'tools/i18n/umbau-dk.json'), 'utf8'));
   // KfzDex-Bereich (24.12.2026): ebenso (tests/i18n-kd.test.mjs)
   const kd = JSON.parse(readFileSync(path.join(W, 'tools/i18n/umbau-kd.json'), 'utf8'));
   const quellen = readdirSync(path.join(W, 'src'), { recursive: true })
@@ -153,13 +155,13 @@ console.log('\n[1b] Heute: Schlüssel und Wörterbuch passen zusammen, andere Be
     }
   }
   check(`jeder benutzte Schlüssel hat einen deutschen Text (${benutzt.size} in ${mitTexten.length} Dateien)`, benutzt.size > 3000 && fehlt.length === 0, fehlt.slice(0, 8));
-  // Teile od*, td*, cd und kd*: Benutzung prüft der eigene Test (auch Schlüssel-Tabellen)
-  const odTeile = deutschLaden(deDateien.filter((f) => /^(od|td|cd|kd)/.test(path.basename(f))));
+  // Teile od*, td*, cd, dk und kd*: Benutzung prüft der eigene Test (auch Schlüssel-Tabellen)
+  const odTeile = deutschLaden(deDateien.filter((f) => /^(od|td|cd|dk|kd)/.test(path.basename(f))));
   const unbenutzt = Object.keys(DE).filter((k) => !benutzt.has(k) && !(k in odTeile));
   check('jeder deutsche Text wird benutzt', unbenutzt.length === 0, unbenutzt.slice(0, 8));
-  const bekannt = new Set([...PRUEF, ...(manifest.kopien ?? []).map((k) => k.datei), ...(manifest.neu ?? []).map((k) => k.datei), ...od.dateien, ...(od.rahmen ?? []), ...td.dateien, ...(td.rahmen ?? []), ...cd.dateien, ...kd.dateien]);
-  const fremd = mitTexten.filter((f) => !bekannt.has(f) && !/^src\/(winterdex|objektdex|tourdex|craftdex|kfzdex)\//.test(f));
-  check('Übersetzungen nur in WinterDex, ObjektDex, TourDex, CraftDex, KfzDex und den angemeldeten Rahmen-Dateien (andere Apps bleiben Deutsch)', fremd.length === 0, fremd);
+  const bekannt = new Set([...PRUEF, ...(manifest.kopien ?? []).map((k) => k.datei), ...(manifest.neu ?? []).map((k) => k.datei), ...od.dateien, ...(od.rahmen ?? []), ...td.dateien, ...(td.rahmen ?? []), ...cd.dateien, ...dk.dateien, ...kd.dateien]);
+  const fremd = mitTexten.filter((f) => !bekannt.has(f) && !/^src\/(winterdex|objektdex|tourdex|craftdex|dokudex|kfzdex)\//.test(f));
+  check('Übersetzungen nur in WinterDex, ObjektDex, TourDex, CraftDex, DokuDex, KfzDex und den angemeldeten Rahmen-Dateien (andere Apps bleiben Deutsch)', fremd.length === 0, fremd);
 }
 
 console.log('\n[2] Kern: Deutsch genau wie bisher');

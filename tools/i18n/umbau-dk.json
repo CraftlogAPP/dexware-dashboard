@@ -1,0 +1,18 @@
+{
+  "rahmen": [],
+  "dateien": [
+    "src/dokudex/DokudexArea.tsx",
+    "src/dokudex/api.ts",
+    "src/dokudex/dialogs.tsx",
+    "src/dokudex/pages/DocumentDetail.tsx",
+    "src/dokudex/pages/Documents.tsx",
+    "src/dokudex/pages/Overview.tsx",
+    "src/dokudex/pages/Projects.tsx",
+    "src/dokudex/types.ts"
+  ],
+  "jsxZeichen": {},
+  "mehrzahl": [
+    "dk.pages.Documents.dokumente2",
+    "dk.pages.Projects.dokumenteOhneProjekt"
+  ]
+}

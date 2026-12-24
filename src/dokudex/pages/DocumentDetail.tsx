@@ -9,6 +9,8 @@ import { DocumentDialog } from '../dialogs';
 import { TypeBadge } from '../badges';
 import { describeDeadlines, formatDay } from '../deadlineDate';
 import type { DocumentData, Project } from '../types';
+import { $sprache, $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/dk.ts';
 
 export function DocumentDetail() {
   const { id } = useParams<{ id: string }>();
@@ -31,12 +33,12 @@ export function DocumentDetail() {
     <LoadGuard state={state}>
       {({ doc: d, projects }) => {
         if (!d) {
-          return <div className="error-box">Dokument nicht gefunden.</div>;
+          return <div className="error-box">{$t('dk.pages.DocumentDetail.dokumentNichtGefunden')}</div>;
         }
         const a = d.analysis;
         const auswertung = !!(a && (a.documentType || a.summary || a.keyPoints?.length || a.deadlines?.length || a.actionItems?.length));
         // Erkanntes Datum je Frist wie in der App; Bezug für Texte ohne Jahr ist das Anlagedatum
-        const fristen = auswertung ? describeDeadlines(a, d.createdAt ? new Date(d.createdAt) : new Date()) : [];
+        const fristen = auswertung ? describeDeadlines(a, d.createdAt ? new Date(d.createdAt) : new Date(), $sprache()) : [];
         const project = d.projectId
           ? projects.find((p) => p.id === d.projectId)
           : undefined;
@@ -47,20 +49,20 @@ export function DocumentDetail() {
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
-              <Link to="../dokumente">← Alle Dokumente</Link>
+              <Link to="../dokumente">{$t('dk.pages.DocumentDetail.alleDokumente')}</Link>
             </p>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <h1 style={{ marginBottom: 0 }}>{d.title}</h1>
               <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
                 <button className="btn ghost small" onClick={() => setEditing(true)}>
-                  Bearbeiten
+                  {$t('dk.pages.DocumentDetail.bearbeiten')}
                 </button>
                 <button
                   className="btn ghost small"
                   onClick={async () => {
                     if (
                       !window.confirm(
-                        `Dokument „${d.title || 'ohne Titel'}“ wirklich löschen? Es wird auch in der App gelöscht.`,
+                        $t('dk.pages.DocumentDetail.dokumentWirklichLoeschenEs', { w: d.title || $t('dk.pages.DocumentDetail.ohneTitel') }),
                       )
                     )
                       return;
@@ -72,25 +74,25 @@ export function DocumentDetail() {
                     }
                   }}
                 >
-                  Löschen
+                  {$t('dk.pages.DocumentDetail.loeschen')}
                 </button>
                 <TypeBadge type={d.type} />
               </span>
             </div>
             <p className="muted">
-              Hinzugefügt {fmtDate(d.createdAt)}
-              {project ? ` · Projekt: ${project.name}` : ''}
+              {$tj('dk.pages.DocumentDetail.hinzugefuegt', { fmtDate: fmtDate(d.createdAt) })}
+              {project ? $t('dk.pages.DocumentDetail.projekt', { name: project.name }) : ''}
               {d.updatedAt && d.updatedAt !== d.createdAt
-                ? ` · Aktualisiert ${fmtDateTime(d.updatedAt)}`
+                ? $t('dk.pages.DocumentDetail.aktualisiert', { fmtDateTime: fmtDateTime(d.updatedAt) })
                 : ''}
             </p>
 
-            {auswertung && <p className="muted small">ⓘ KI-Auswertung – bitte am Dokument prüfen</p>}
+            {auswertung && <p className="muted small">{$t('dk.pages.DocumentDetail.kiAuswertungBitteAm')}</p>}
 
             {(a?.documentType || a?.summary) && (
               <>
                 <div className="section-head">
-                  <h2>Was ist das?</h2>
+                  <h2>{$t('dk.pages.DocumentDetail.wasIstDas')}</h2>
                 </div>
                 <div className="card">
                   {a.documentType && <span className="badge external">{a.documentType}</span>}
@@ -102,7 +104,7 @@ export function DocumentDetail() {
             {(a?.keyPoints?.length ?? 0) > 0 && (
               <>
                 <div className="section-head">
-                  <h2>Das Wichtigste</h2>
+                  <h2>{$t('dk.pages.DocumentDetail.dasWichtigste')}</h2>
                 </div>
                 <div className="card">
                   <ul style={{ margin: 0, paddingLeft: 18 }}>
@@ -117,18 +119,18 @@ export function DocumentDetail() {
             {auswertung && (
               <>
                 <div className="section-head">
-                  <h2>Fristen & Termine</h2>
+                  <h2>{$t('dk.pages.DocumentDetail.fristenTermine')}</h2>
                 </div>
                 <div className="card">
                   {fristen.length === 0 ? (
-                    'Keine konkreten Fristen ✓'
+                    $t('dk.pages.DocumentDetail.keineKonkretenFristen')
                   ) : (
                     <ul style={{ margin: 0, paddingLeft: 18 }}>
                       {fristen.map((f, n) => (
                         <li key={n} style={{ marginBottom: 6 }}>
                           {f.text}
                           <div className="muted small">
-                            {f.date ? `Erkanntes Datum: ${formatDay(f.date)}${f.guessedYear ? ' (Jahr angenommen)' : ''}` : 'Kein Datum erkannt'}
+                            {f.date ? $t('dk.pages.DocumentDetail.erkanntesDatum', { formatDay: formatDay(f.date, $sprache()), w: f.guessedYear ? $t('dk.pages.DocumentDetail.jahrAngenommen') : '' }) : $t('dk.pages.DocumentDetail.keinDatumErkannt')}
                           </div>
                         </li>
                       ))}
@@ -141,7 +143,7 @@ export function DocumentDetail() {
             {(a?.actionItems?.length ?? 0) > 0 && (
               <>
                 <div className="section-head">
-                  <h2>Was musst du tun?</h2>
+                  <h2>{$t('dk.pages.DocumentDetail.wasMusstDuTun')}</h2>
                 </div>
                 <div className="card">
                   <ol style={{ margin: 0, paddingLeft: 20 }}>
@@ -156,14 +158,14 @@ export function DocumentDetail() {
             {d.notes && (
               <>
                 <div className="section-head">
-                  <h2>Meine Notizen</h2>
+                  <h2>{$t('dk.pages.DocumentDetail.meineNotizen')}</h2>
                 </div>
                 <div className="card" style={{ whiteSpace: 'pre-line' }}>{d.notes}</div>
               </>
             )}
 
             <div className="section-head">
-              <h2>Dokument-Scan</h2>
+              <h2>{$t('dk.pages.DocumentDetail.dokumentScan')}</h2>
             </div>
             {imageSrc ? (
               <a href={imageSrc} target="_blank" rel="noreferrer" onClick={(e) => oeffneDatenBild(e, imageSrc)}>
@@ -179,7 +181,7 @@ export function DocumentDetail() {
                 />
               </a>
             ) : (
-              <div className="card empty">Kein Scan-Bild in der Cloud.</div>
+              <div className="card empty">{$t('dk.pages.DocumentDetail.keinScanBildIn')}</div>
             )}
 
             {editing && (

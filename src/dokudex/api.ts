@@ -3,6 +3,8 @@ import { fail } from '../lib/orgApi';
 import { fetchAllOf } from '../lib/completeQueries';
 import { normalizeAnalysis, toDeadlines } from './analyse';
 import type { DocType, DocumentData, DocumentSummary, Project } from './types';
+import { $t, $gebiet } from '../i18n/index.ts';
+import '../i18n/de/dk.ts';
 
 // Listen-Select: NUR skalare/kleine Felder aus dem data-jsonb — der volle
 // Blob enthält den Dokument-Scan als Base64 (imageBase64).
@@ -30,7 +32,7 @@ export async function fetchDocumentSummaries(
     [['data->>createdAt', false]],
     'client_id',
   );
-  if (error) fail('Dokumente konnten nicht geladen werden', error);
+  if (error) fail($t('dk.api.dokumenteKonntenNichtGeladen'), error);
   // Fristen in fester Form wie in der App (die KI liefert nicht immer eine Liste aus Texten)
   return ((data ?? []) as unknown as DocumentSummary[]).map((d) => {
     const f = toDeadlines(d.deadlines, d.deadline_dates);
@@ -48,7 +50,7 @@ export async function fetchDocument(
     .select('client_id, data')
     .eq('client_id', id)
     .maybeSingle();
-  if (error) fail('Dokument konnte nicht geladen werden', error);
+  if (error) fail($t('dk.api.dokumentKonnteNichtGeladen'), error);
   if (!data) return null;
   const doc = data.data as DocumentData;
   // Nur für die Anzeige: gespeichert wird immer der Stand aus der Datenbank (updateDocumentHead liest neu)
@@ -78,7 +80,7 @@ export async function updateDocumentHead(
     .select('data')
     .eq('client_id', id)
     .single();
-  if (error) fail('Dokument konnte nicht geladen werden', error);
+  if (error) fail($t('dk.api.dokumentKonnteNichtGeladen'), error);
   const now = new Date().toISOString();
   const merged = {
     ...(data!.data as DocumentData),
@@ -92,13 +94,13 @@ export async function updateDocumentHead(
     .from('documents')
     .update({ data: merged, updated_at: now })
     .eq('client_id', id);
-  if (upError) fail('Dokument konnte nicht gespeichert werden', upError);
+  if (upError) fail($t('dk.api.dokumentKonnteNichtGespeichert'), upError);
 }
 
 /** Dokument hart löschen — wie App SyncService.removeDocument (RLS scoped den User). */
 export async function deleteDocument(sb: SupabaseClient, id: string): Promise<void> {
   const { error } = await sb.from('documents').delete().eq('client_id', id);
-  if (error) fail('Dokument konnte nicht gelöscht werden', error);
+  if (error) fail($t('dk.api.dokumentKonnteNichtGeloescht'), error);
 }
 
 /**
@@ -118,7 +120,7 @@ export async function deleteProject(
       .select('data')
       .eq('client_id', doc.id)
       .single();
-    if (error) fail('Dokument konnte nicht geladen werden', error);
+    if (error) fail($t('dk.api.dokumentKonnteNichtGeladen'), error);
     const now = new Date().toISOString();
     const merged = {
       ...(data!.data as DocumentData),
@@ -129,14 +131,14 @@ export async function deleteProject(
       .from('documents')
       .update({ data: merged, updated_at: now })
       .eq('client_id', doc.id);
-    if (upError) fail('Dokument konnte nicht gespeichert werden', upError);
+    if (upError) fail($t('dk.api.dokumentKonnteNichtGespeichert'), upError);
   }
   const { error } = await sb
     .from('projects')
     .delete()
     .eq('user_id', userId)
     .eq('client_id', project.id);
-  if (error) fail('Projekt konnte nicht gelöscht werden', error);
+  if (error) fail($t('dk.api.projektKonnteNichtGeloescht'), error);
 }
 
 /** Projekt (Dokumenten-Ordner) anlegen/umbenennen — Upsert wie app-seitiges pushProject. */
@@ -163,13 +165,13 @@ export async function saveProject(
     },
     { onConflict: 'user_id,client_id' },
   );
-  if (error) fail('Projekt konnte nicht gespeichert werden', error);
+  if (error) fail($t('dk.api.projektKonnteNichtGespeichert'), error);
 }
 
 export async function fetchProjects(sb: SupabaseClient): Promise<Project[]> {
   const { data, error } = await fetchAllOf<{ data: unknown }>(() => sb.from('projects').select('data'), [], 'client_id');
-  if (error) fail('Projekte konnten nicht geladen werden', error);
+  if (error) fail($t('dk.api.projekteKonntenNichtGeladen'), error);
   return data
     .map((row) => row.data as Project)
-    .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', 'de'));
+    .sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '', $gebiet('de')));
 }

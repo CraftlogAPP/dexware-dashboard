@@ -53,6 +53,8 @@ const MANIFEST_OD = JSON.parse(lies('tools/i18n/umbau-od.json'));
 const MANIFEST_TD = JSON.parse(lies('tools/i18n/umbau-td.json'));
 // CraftDex-Dashboard (24.12.2026): genauso
 const MANIFEST_CD = JSON.parse(lies('tools/i18n/umbau-cd.json'));
+// DokuDex-Dashboard (24.12.2026): genauso
+const MANIFEST_DK = JSON.parse(lies('tools/i18n/umbau-dk.json'));
 // KfzDex-Dashboard (24.12.2026): genauso
 const MANIFEST_KD = JSON.parse(lies('tools/i18n/umbau-kd.json'));
 
@@ -118,8 +120,8 @@ console.log('\n[Umbau] Zählwert an jedem Mehrzahl-Zweig');
   check('Markierer: === 1 / !== 1 / > 1 / >= 2 / < 2; nichts bei Aufrufen, anderen Zahlen, Index-Vergleich ohne $t', m("a = n === 1 ? $t('a') : $t('b', { n });") === "a = n === 1 ? $t('a') : $t('b', { n, '#': n });" && m("a = x.length !== 1 ? $t('b') : $t('a');") === "a = x.length !== 1 ? $t('b', { '#': x.length }) : $t('a');" && m("a = n > 1 ? $t('b', {}) : '';") === "a = n > 1 ? $t('b', { '#': n }) : '';" && m("a = n >= 2 ? $t('b') : $t('a');") === "a = n >= 2 ? $t('b', { '#': n }) : $t('a');" && m("a = n < 2 ? $t('a') : $t('b');") === "a = n < 2 ? $t('a') : $t('b', { '#': n });" && m("a = f() === 1 ? $t('a') : $t('b');") === "a = f() === 1 ? $t('a') : $t('b');" && m("a = n === 2 ? $t('a') : $t('b');") === "a = n === 2 ? $t('a') : $t('b');" && m("a = i === 1 ? 'x' : 'y';") === "a = i === 1 ? 'x' : 'y';");
 }
 
-// ---------------------------------------------------------------------------------------------------------------- [ObjektDex, TourDex, CraftDex, KfzDex]
-for (const [name, datei, M, mindestens] of [['ObjektDex', 'umbau-od.json', MANIFEST_OD, 10], ['TourDex', 'umbau-td.json', MANIFEST_TD, 3], ['CraftDex', 'umbau-cd.json', MANIFEST_CD, 2], ['KfzDex', 'umbau-kd.json', MANIFEST_KD, 10]]) {
+// ---------------------------------------------------------------------------------------------------------------- [ObjektDex, TourDex, CraftDex, DokuDex, KfzDex]
+for (const [name, datei, M, mindestens] of [['ObjektDex', 'umbau-od.json', MANIFEST_OD, 10], ['TourDex', 'umbau-td.json', MANIFEST_TD, 3], ['CraftDex', 'umbau-cd.json', MANIFEST_CD, 2], ['DokuDex', 'umbau-dk.json', MANIFEST_DK, 2], ['KfzDex', 'umbau-kd.json', MANIFEST_KD, 10]]) {
   console.log(`\n[${name}] Zählwert-Schlüssel der ${name}-Dateien`);
   const gefunden = new Set();
   for (const rel of new Set([...M.dateien, ...M.rahmen])) {
@@ -143,7 +145,7 @@ console.log('\n[Wörterbuch] Formen');
 {
   const enFormen = Object.keys(EIGEN.en).filter((k) => formSchluessel(k));
   check('Englisch ohne Formen (sonst erbten sie die übrigen Sprachen über das englische Grundwörterbuch)', enFormen.length === 0, enFormen.slice(0, 5));
-  const liste = new Set([...MANIFEST.mehrzahl, ...MANIFEST_OD.mehrzahl, ...MANIFEST_TD.mehrzahl, ...MANIFEST_CD.mehrzahl, ...MANIFEST_KD.mehrzahl]);
+  const liste = new Set([...MANIFEST.mehrzahl, ...MANIFEST_OD.mehrzahl, ...MANIFEST_TD.mehrzahl, ...MANIFEST_CD.mehrzahl, ...MANIFEST_DK.mehrzahl, ...MANIFEST_KD.mehrzahl]);
   const ph = (s) => [...String(s).matchAll(/\{\{(\w+)\}\}/g)].map((x) => x[1]).sort().join(',');
   const fehler = [];
   const stand = [];

@@ -124,7 +124,7 @@ console.log('\n[2] index.html: Sprache entscheiden, Wörterbuch laden');
   // Sprache aus einem Link (24.12.2026): gilt in diesem Tab weiter, wenn „?l=“ nach dem nächsten Klick nicht mehr dasteht
   {
     const wien = { browser: ['de-AT'], zone: 'Europe/Vienna' };
-    for (const b of ['winterdex', 'objektdex', 'tourdex', 'craftdex', 'kfzdex']) {
+    for (const b of ['winterdex', 'objektdex', 'tourdex', 'craftdex', 'dokudex', 'kfzdex']) {
       const tab = {};
       const erst = lauf({ pfad: `/app/${b}`, suche: '?l=hu', ...wien, tab });
       const klick = lauf({ pfad: `/app/${b}/x`, ...wien, tab });

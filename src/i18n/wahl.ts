@@ -1,10 +1,10 @@
-// Sprache des WinterDex-Bereichs im Dashboard (Mehrsprachigkeit, 16.12.2026) — seit 21.12.2026 genauso im ObjektDex-Bereich, seit 24.12.2026 im TourDex-, CraftDex- und KfzDex-Bereich.
+// Sprache des WinterDex-Bereichs im Dashboard (Mehrsprachigkeit, 16.12.2026) — seit 21.12.2026 genauso im ObjektDex-Bereich, seit 24.12.2026 im TourDex-, CraftDex-, DokuDex- und KfzDex-Bereich.
 //
 // Die Sprache steht pro Seitenaufruf fest: index.html entscheidet VOR dem App-Code (Inline-Skript aus dieser Funktion, siehe
 // vite.config.ts „dexSprache“) und lädt nur für eine andere Sprache als Deutsch deren Wörterbuch. Deshalb sind auch Texte
 // auf Modulebene in der richtigen Sprache. Wechsel der Sprache = Seite neu laden.
 //
-// DEUTSCH BLEIBT, WIE ES WAR: Alles außerhalb von /app/winterdex, /app/objektdex, /app/tourdex, /app/craftdex und /app/kfzdex ist immer Deutsch. In diesen gilt:
+// DEUTSCH BLEIBT, WIE ES WAR: Alles außerhalb von /app/winterdex, /app/objektdex, /app/tourdex, /app/craftdex, /app/dokudex und /app/kfzdex ist immer Deutsch. In diesen gilt:
 //   1. ?l=<code> in der Adresse (Links aus Mails). Gilt in diesem Tab weiter, bis jemand oben selbst eine Sprache wählt
 //      (24.12.2026, LINK_SPEICHER): Sonst sprang die Seite beim nächsten Klick in die Browser-Sprache zurück.
 //   2. gespeicherte Wahl (Sprachwahl im Kopf, oder die Sprache des App-Kontos — „konto:<code>“)
@@ -34,7 +34,7 @@ export function spracheErmitteln(u: SprachUmgebung): string {
   // Ausdrücklich gewünscht (Adresse, Konto, gemerkte Wahl), aber nur in einer App vorhanden (Spanisch in CraftDex): Englisch, nicht Deutsch
   const wunsch = (x: unknown): string => code(x) || (/^(konto:)?es(-|$)/i.test(String(x == null ? '' : x)) ? 'en' : '');
   // Bereiche in mehreren Sprachen — die EINE Liste (Sprachwahl im Kopf: mehrsprachigerBereich unten)
-  const BEREICHE = ['winterdex', 'objektdex', 'tourdex', 'craftdex', 'kfzdex'];
+  const BEREICHE = ['winterdex', 'objektdex', 'tourdex', 'craftdex', 'dokudex', 'kfzdex'];
   const bereich = /^\/app\/([a-z0-9-]+)(\/|$)/.exec(String(u.pfad));
   if (!bereich || BEREICHE.indexOf(bereich[1]) < 0) return 'de';
   const l = /[?&]l=([A-Za-z-]{2,10})(&|$)/.exec(String(u.suche));

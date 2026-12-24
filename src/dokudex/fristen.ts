@@ -10,13 +10,13 @@ export interface KommendeFrist {
   date: Date;
 }
 
-export function naechsteFristen(docs: DocumentSummary[], now: Date = new Date()): KommendeFrist[] {
+export function naechsteFristen(docs: DocumentSummary[], now: Date = new Date(), sprache = 'de'): KommendeFrist[] {
   const heute = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const out: KommendeFrist[] = [];
   for (const doc of docs) {
     if (!doc.deadlines?.length) continue;
     const ref = doc.created_at ? new Date(doc.created_at) : now;
-    for (const d of describeDeadlines({ deadlines: doc.deadlines, deadlineDates: doc.deadline_dates ?? [] }, ref)) {
+    for (const d of describeDeadlines({ deadlines: doc.deadlines, deadlineDates: doc.deadline_dates ?? [] }, ref, sprache)) {
       if (d.date instanceof Date && !Number.isNaN(d.date.getTime()) && d.date >= heute) out.push({ doc, text: d.text, date: d.date });
     }
   }
