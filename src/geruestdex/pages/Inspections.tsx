@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { artName, mitLand } from '../../pruefen/landTexte';
 import { LoadGuard, useAsync } from '../../components/ui';
 import {
   FormDialog,
@@ -41,6 +42,8 @@ const CHECK_OPTIONS: { value: CheckResult; label: string }[] = [
 export function Inspections() {
   const { client, session } = useAppAuth();
   const { data: org } = useOrg();
+  const land = org?.org.land;
+  const punkte = mitLand(GERUESTDEX_VOR_ORT, { land }).checklist;
   const [adding, setAdding] = useState(false);
   const buero = useBueroMaengel(GERUESTDEX_VOR_ORT, adding);
   const [canceling, setCanceling] = useState<Inspection | null>(null);
@@ -174,12 +177,12 @@ export function Inspections() {
               required: true,
               options: (Object.keys(INSPECTION_LABELS) as InspectionType[]).map((t) => ({
                 value: t,
-                label: INSPECTION_LABELS[t],
+                label: artName(GERUESTDEX_VOR_ORT, land, t, INSPECTION_LABELS[t]),
               })),
             },
             { key: 'started_at', label: 'Zeitpunkt', kind: 'datetime', required: true },
             { key: 'inspector_name', label: 'Geprüft von' },
-            ...CHECKLIST.map((item) => ({
+            ...punkte.map((item) => ({
               key: `chk_${item.id}`,
               label: item.label,
               kind: 'select' as const,
@@ -217,7 +220,7 @@ export function Inspections() {
               <option value="">Alle Prüfarten</option>
               {(Object.keys(INSPECTION_LABELS) as InspectionType[]).map((t) => (
                 <option key={t} value={t}>
-                  {INSPECTION_LABELS[t]}
+                  {artName(GERUESTDEX_VOR_ORT, land, t, INSPECTION_LABELS[t])}
                 </option>
               ))}
             </select>

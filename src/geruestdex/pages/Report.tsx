@@ -3,6 +3,7 @@ import { FileDown } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { ohneQuelle } from '../../pruefen/landTexte';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { useAusAdresse } from '../../lib/ausAdresse';
 import { fmtDate, parseLocalDate, toInputDate } from '../../lib/format';
@@ -88,8 +89,8 @@ export function Report() {
     <>
       <h1>Prüfbericht-PDF</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Prüfbericht Gerüst je Baustelle und Zeitraum — mit Rechtsgrundlage
-        (BetrSichV / TRBS 2121-1 / DGUV Information 201-011), Checklisten-Ergebnissen,
+        Prüfbericht Gerüst je Baustelle und Zeitraum —{' '}
+        {ohneQuelle(orgCtx?.org.land, 'mit Rechtsgrundlage (BetrSichV / TRBS 2121-1 / DGUV Information 201-011)')}, Checklisten-Ergebnissen,
         Gerüst-Inventar inkl. Last-/Breitenklasse, Mängel-Liste im Ampelverfahren,
         GPS-Stempeln und Foto-Anhang. {pdfSaveHint()}
       </p>

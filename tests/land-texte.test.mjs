@@ -85,8 +85,8 @@ for (const app of readdirSync(path.join(WURZEL, 'src'))) {
     const texte = [...c.kinds, ...c.checklist, ...c.severities].flatMap((x) => [x.label, x.short, x.hint]).concat(c.labels.checklist, c.labels.qualificationExample).filter(Boolean);
     const falsch = texte.filter((t) => FREMD.test(t));
     check(`${land}: keine deutsche Regel, kein festes Maß`, falsch.length === 0, falsch);
-    const neu = c.kinds.filter((k) => n.arten?.[k.id]?.label).flatMap((k) => [k.label, k.short, k.hint]);
-    if (neu.length) check(`${land}: Name der Prüfart ohne Begriffe aus DE, AT und CH`, !neu.concat(c.labels.qualificationExample).some((t) => RECHTSBEGRIFF.test(t)), neu);
+    const neu = c.kinds.flatMap((k) => [k.label, k.short, k.hint]);
+    check(`${land}: Name der Prüfart ohne Begriffe aus DE, AT und CH`, !neu.concat(c.labels.qualificationExample).some((t) => RECHTSBEGRIFF.test(t)), neu);
     const ids = (l) => l.map((x) => x.id).join();
     check(`${land}: dieselben Arten, Punkte und Stufen`, ids(c.kinds) === ids(cfg.kinds) && ids(c.checklist) === ids(cfg.checklist) && ids(c.severities) === ids(cfg.severities));
   }

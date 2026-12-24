@@ -8,6 +8,7 @@
 // regelmäßig wiederholt).
 
 import type { Org } from '../lib/orgApi';
+import type { NeutraleTexte } from '../pruefen/landTexte.ts';
 
 // ---------------------------------------------------------------------------
 // Prüfarten nach TRBS 2121-1 Abschnitt 5
@@ -34,6 +35,23 @@ export const INSPECTION_HINTS: Record<InspectionType, string> = {
 export const INSPECTION_INTERVAL_DAYS: Record<InspectionType, number> = {
   visual: 1,
   expert: 30,
+};
+
+/** Außerhalb von Deutschland, Österreich und der Schweiz — wortgleich zu den neutralen Texten der App (pruefen/landTexte.ts). */
+export const NEUTRAL: NeutraleTexte = {
+  arten: {
+    visual: { label: 'Kontrolle vor der Benutzung (Nutzer)', short: 'Kontrolle vor der Benutzung', tage: INSPECTION_INTERVAL_DAYS.visual },
+    expert: {
+      label: 'Gründliche Prüfung (prüfende Person)',
+      short: 'Gründliche Prüfung',
+      hint: 'Gründliche Prüfung durch eine prüfende Person mit Fachkenntnis — nach der Montage, nach wesentlichen Änderungen und nach außergewöhnlichen Ereignissen (z. B. Sturm, starker Frost). GerüstDex plant sie {{takt}}. Maßgeblich sind die Vorschriften deines Landes.',
+      tage: INSPECTION_INTERVAL_DAYS.expert,
+    },
+  },
+  punkte: {
+    wall_distance: { hint: 'Abstand zwischen Belag und Fassade so klein wie möglich und innerhalb der örtlichen Vorschrift — sonst innenliegender Seitenschutz vorhanden?' },
+  },
+  qualifikation: 'z. B. geprüft für Gerüstkontrollen',
 };
 
 // ---------------------------------------------------------------------------

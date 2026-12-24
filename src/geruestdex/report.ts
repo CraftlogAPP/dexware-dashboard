@@ -21,9 +21,10 @@ import { nurDE, rechtssatzLand } from '../pruefen/berichtLand';
 import { altePruefungText } from '../pruefen/ohneEintrag';
 import { sonstNichtsOffen, weiterOffenHtml, type WeiterOffen } from '../pruefen/weiterOffen';
 import type { InspMeta } from './api';
+import { artName } from '../pruefen/landTexte';
 import { RECHT } from './recht';
-import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 import { GERUESTDEX_VOR_ORT } from './vorOrt';
+import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
 function esc(s: string): string {
   return s
@@ -44,7 +45,7 @@ function scaffoldName(id: string | null, scaffolds: Scaffold[]): string {
   return scaffolds.find((sc) => sc.id === id)?.name ?? 'Gerüst';
 }
 
-function inspectionRow(i: InspectionWithPhotos): string {
+function inspectionRow(i: InspectionWithPhotos, land: string): string {
   const storno = i.canceled
     ? `<div class="storno">STORNIERT: ${esc(i.cancel_reason ?? '')}${
         i.canceled_at ? ` (${fmtDateTime(i.canceled_at)})` : ''
@@ -52,7 +53,7 @@ function inspectionRow(i: InspectionWithPhotos): string {
     : '';
   return `<tr class="${i.canceled ? 'canceled' : ''}">
     <td>${fmtDateTime(i.started_at)}${proofStampHtml(i, fmtDateTime)}</td>
-    <td>${esc(INSPECTION_LABELS[i.type])}${storno}</td>
+    <td>${esc(artName(GERUESTDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type]))}${storno}</td>
     <td>${esc(checklistSummary(i.checklist))}${
       i.notes ? `<div class="note">Notiz: ${esc(i.notes)}</div>` : ''
     }${i.ohneEintrag ? `<div class="open">${esc(altePruefungText(GERUESTDEX_VOR_ORT))}</div>` : ''}</td>
@@ -81,12 +82,13 @@ function damageRow(d: Damage, scaffolds: Scaffold[]): string {
 function photoAppendix(
   inspections: InspectionWithPhotos[],
   damages: DamageWithPhotos[],
+  land: string,
 ): string {
   const blocks: string[] = [];
   for (const i of inspections) {
     if (i.photo_urls.length === 0) continue;
     blocks.push(`<div class="photo-group">
-      <h3>${fmtDateTime(i.started_at)} — ${esc(INSPECTION_LABELS[i.type])}${
+      <h3>${fmtDateTime(i.started_at)} — ${esc(artName(GERUESTDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type]))}${
         i.canceled ? ' (STORNIERT)' : ''
       }</h3>
       <div class="photos">
@@ -138,7 +140,7 @@ export function buildReportHtml(
       : '<div>Keine. Es ist kein offener Mangel erfasst.</div>'
   }`
     : '';
-  const rows = inspections.map((i) => inspectionRow(i)).join('');
+  const rows = inspections.map((i) => inspectionRow(i, org.land)).join('');
   const active = inspections.filter((i) => !i.canceled).length;
   const openCount = damages.filter((d) => d.status === 'open').length;
 
@@ -254,7 +256,7 @@ export function buildReportHtml(
 ${massnahmen ? `
   ${massnahmen}
 ` : ''}
-  ${photoAppendix(inspections, damages)}
+  ${photoAppendix(inspections, damages, org.land)}
 
   ${(() => {
     // Unterschriftsfeld je prüfender Person im Zeitraum (Prüfaufzeichnung: Name + Unterschrift)

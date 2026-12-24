@@ -1,10 +1,12 @@
 import { Link, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
+import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { GemeldeteAnzahl } from '../../pruefen/DashListen';
 import { fmtDateTime } from '../../lib/format';
 import { gpsProofHtml, proofStampHtml } from '../../lib/gpsProof';
 import { VerifyProof } from '../../components/VerifyProof';
+import { artName, mitLand, ohneQuelle } from '../../pruefen/landTexte';
 import {
   fetchDamages,
   fetchInspectionWithPhotos,
@@ -14,7 +16,6 @@ import {
 import { DamageStatusBadge, InspectionBadge, SeverityBadge } from '../badges';
 import { scaffoldNameMap } from '../labels';
 import {
-  CHECKLIST,
   INSPECTION_LABELS,
   type CheckResult,
   type Damage,
@@ -22,6 +23,7 @@ import {
   type Scaffold,
   type Site,
 } from '../types';
+import { GERUESTDEX_VOR_ORT } from '../vorOrt';
 
 interface Data {
   inspection: InspectionWithPhotos;
@@ -39,6 +41,9 @@ const RESULT_BADGE: Record<CheckResult, { className: string; label: string }> = 
 export function InspectionDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
+  const { data: org } = useOrg();
+  const land = org?.org.land;
+  const punkte = mitLand(GERUESTDEX_VOR_ORT, { land }).checklist;
 
   const state = useAsync<Data>(async () => {
     const inspection = await fetchInspectionWithPhotos(client, id!);
@@ -61,7 +66,7 @@ export function InspectionDetail() {
             </p>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <h1 style={{ marginBottom: 0 }}>
-                {INSPECTION_LABELS[i.type]} · {fmtDateTime(i.started_at)}
+                {artName(GERUESTDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type])} · {fmtDateTime(i.started_at)}
               </h1>
               <InspectionBadge type={i.type} canceled={i.canceled} />
             </div>
@@ -113,7 +118,7 @@ export function InspectionDetail() {
             </div>
 
             <div className="section-head">
-              <h2>Checkliste (TRBS 2121-1 / DGUV Information 201-011)</h2>
+              <h2>{ohneQuelle(land, 'Checkliste (TRBS 2121-1 / DGUV Information 201-011)')}</h2>
             </div>
             {Object.keys(i.checklist).length === 0 ? (
               <div className="card empty">Keine Checkliste erfasst.</div>
@@ -127,7 +132,7 @@ export function InspectionDetail() {
                     </tr>
                   </thead>
                   <tbody>
-                    {CHECKLIST.map((c) => {
+                    {punkte.map((c) => {
                       const r = i.checklist[c.id];
                       if (!r) return null;
                       const badge = RESULT_BADGE[r];
