@@ -189,5 +189,11 @@ check('… AT: 15 Monate (10.03.2026 → 10.06.2027), aber spätestens 31.12. de
 const frei = readFileSync(path.join(REPO, 'mobile/src/lib/entitlement.ts'), 'utf8');
 check('Gratis-Grenze wie in der App: 3 aktive Teile (ausgesonderte und Beispieldaten zählen nicht)', cfg.freeUnits === 3 && frei.includes('FREE_LIMITS = { items: 3 }') && cfg.cols.demo === 'is_demo' && frei.includes('!l.retired && !l.isDemo'));
 
+// ---------------------------------------------------------------- Tragfähigkeit eintippen („1.000 kg“ wurde als 1 kg gespeichert)
+const wll = [['1.000 kg', 1000], ['2.500 kg', 2500], ['12.500 kg', 12500], ['12.500', 12500], ['750 kg', 750], ['50 kg', 50], ['2 t', 2000], ['2,5t', 2500], ['2.500 t', 2500], ['1,12 t', 1120], ['0,5', 500], ['0,500', 500], ['2', 2000], ['2000', 2000], ['0', undefined], ['', undefined], ['zwei', undefined]];
+check('Tragfähigkeit wie in der App: Tausenderpunkt, Tonnen, Kilogramm', wll.every(([z, soll]) => TYPES.parseWll(z) === soll && APP.parseWll(z) === soll), wll.filter(([z, soll]) => TYPES.parseWll(z) !== soll || APP.parseWll(z) !== soll).map(([z]) => [z, TYPES.parseWll(z), APP.parseWll(z)]));
+check('… auch mit Leerzeichen, Komma und Hochkomma als Tausender', ['1 000 kg', '1\u00a0000 kg', '1,000 kg', '1’000 kg'].every((z) => TYPES.parseWll(z) === 1000));
+check('… Öffnen und Speichern ändert die Zahl nicht', [50, 250, 750, 1000, 1120, 1500, 2000, 3150, 4750, 11200, 12500, 100000].every((kg) => TYPES.parseWll(TYPES.fmtWll(kg)) === kg), [50, 250, 750, 1000, 1120, 1500, 2000, 3150, 4750, 11200, 12500, 100000].filter((kg) => TYPES.parseWll(TYPES.fmtWll(kg)) !== kg));
+
 console.log(`\n${ok} bestanden, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);

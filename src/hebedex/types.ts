@@ -376,9 +376,15 @@ export function fmtWll(kg?: number | null): string {
   return `${kg} kg`;
 }
 
-/** Eingabe „2 t", „2,5t", „750 kg", „2000" → kg (Zahl ≤ 100 ohne Einheit = Tonnen). */
+/** Eingabe „2 t", „2,5t", „750 kg", „2000", „1.000 kg" → kg (Zahl ≤ 100 ohne Einheit = Tonnen). */
 export function parseWll(s: string): number | undefined {
-  const t = s.trim().toLowerCase().replace(',', '.');
+  // Kyrillische Einheiten („2 т“, „750 кг“) wie in der App
+  let t = s.trim().toLowerCase().replace(/кг$/, 'kg').replace(/т$/, 't');
+  // Tausender: „1.000 kg“, „1,000 kg“, „1 000 kg“, „1’000 kg“ — sonst wurde „1.000 kg“ als 1 kg gespeichert. Drei
+  // Nachkommastellen hat eine Tragfähigkeit in kg nie; bei „t“ bleibt „2.500 t“ 2,5 t.
+  t = t.replace(/(\d)[\s\u00A0\u202F'’](?=\d{3}(?!\d))/g, '$1');
+  if (!/t$/.test(t) && !/^0[.,]/.test(t)) t = t.replace(/(\d)[.,](?=\d{3}(?!\d))/g, '$1');
+  t = t.replace(',', '.');
   if (!t) return undefined;
   const m = /^(\d+(?:\.\d+)?)\s*(t|kg)?$/.exec(t);
   if (!m) return undefined;
