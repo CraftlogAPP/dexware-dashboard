@@ -92,10 +92,10 @@ console.log('\n[2] index.html: Sprache entscheiden, Wörterbuch laden');
   const skript = tagListe[0].children;
   check('je Sprache außer Deutsch eine Wörterbuch-Datei unter /assets/', dateien.size === sprachen.length && [...dateien.keys()].every((f) => /^\/assets\/sprache-[a-z]{2}-[0-9a-f]{10}\.js$/.test(f)));
   check('Skript ganz oben im <head>', tagListe[0].tag === 'script' && tagListe[0].injectTo === 'head-prepend');
-  const lauf = ({ pfad, suche = '', gespeichert = null, browser, zone }) => {
+  const lauf = ({ pfad, suche = '', gespeichert = null, browser, zone, tab }) => {
     const geschrieben = [];
     const doc = { documentElement: { lang: 'de' }, write: (x) => geschrieben.push(x) };
-    const win = { location: { pathname: pfad, search: suche }, navigator: { languages: browser, language: browser[0] }, localStorage: { getItem: () => gespeichert }, document: doc };
+    const win = { location: { pathname: pfad, search: suche }, navigator: { languages: browser, language: browser[0] }, localStorage: { getItem: () => gespeichert }, document: doc, ...(tab ? { sessionStorage: { getItem: (k) => tab[k] ?? null, setItem: (k, w) => { tab[k] = w; } } } : {}) };
     const ctx = vm.createContext({ ...win, window: win, Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: zone }) }) } });
     vm.runInContext(skript, ctx);
     return { gewollt: win.__dexwareSpracheGewollt, geschrieben, lang: doc.documentElement.lang, datei: win.__dexwareSprachDateien };
@@ -121,6 +121,30 @@ console.log('\n[2] index.html: Sprache entscheiden, Wörterbuch laden');
   check('Finnland: finnisches Wörterbuch', fi.gewollt === 'fi' && fi.geschrieben[0]?.includes('/sprache-fi-'));
   const wahl = lauf({ pfad: '/app/winterdex', gespeichert: 'de', browser: ['en-US'], zone: 'America/New_York' });
   check('selbst gewählt Deutsch: nichts geladen', wahl.gewollt === 'de' && wahl.geschrieben.length === 0);
+  // Sprache aus einem Link (24.12.2026): gilt in diesem Tab weiter, wenn „?l=“ nach dem nächsten Klick nicht mehr dasteht
+  {
+    const wien = { browser: ['de-AT'], zone: 'Europe/Vienna' };
+    for (const b of ['winterdex', 'objektdex', 'tourdex', 'craftdex']) {
+      const tab = {};
+      const erst = lauf({ pfad: `/app/${b}`, suche: '?l=hu', ...wien, tab });
+      const klick = lauf({ pfad: `/app/${b}/x`, ...wien, tab });
+      const trotzWahl = lauf({ pfad: `/app/${b}/x`, gespeichert: 'de', ...wien, tab });
+      const neuerTab = lauf({ pfad: `/app/${b}/x`, ...wien, tab: {} });
+      check(`${b}: „?l=hu“ gilt nach dem nächsten Klick weiter, nur in diesem Tab`, erst.gewollt === 'hu' && klick.gewollt === 'hu' && klick.geschrieben.length === 1 && trotzWahl.gewollt === 'hu' && neuerTab.gewollt === 'de', { erst, klick, neuerTab, tab });
+    }
+    const tab = {};
+    lauf({ pfad: '/app/winterdex', suche: '?l=hu', ...wien, tab });
+    check('ein neuer Link gewinnt (auch Deutsch), ein ungültiger ändert nichts', lauf({ pfad: '/app/winterdex', suche: '?l=xx', ...wien, tab }).gewollt === 'hu' && lauf({ pfad: '/app/winterdex', suche: '?x=1&l=de', browser: ['fi-FI'], zone: 'Europe/Helsinki', tab }).gewollt === 'de' && lauf({ pfad: '/app/winterdex', browser: ['fi-FI'], zone: 'Europe/Helsinki', tab }).gewollt === 'de');
+    const es = {};
+    lauf({ pfad: '/app/craftdex', suche: '?l=es', ...wien, tab: es });
+    check('Link auf Spanisch (nur in der CraftDex-App vorhanden): Englisch, auch nach dem nächsten Klick', es['dexware.sprache.link'] === 'en' && lauf({ pfad: '/app/craftdex/x', ...wien, tab: es }).gewollt === 'en', es);
+    const kunde = {};
+    lauf({ pfad: '/nachweis', suche: '?l=fi', ...wien, tab: kunde });
+    lauf({ pfad: '/app/feuerdex', suche: '?l=fi', ...wien, tab: kunde });
+    lauf({ pfad: '/app/winterdex', ...wien, tab: kunde });
+    check('Kunden-Seiten und Bereiche nur auf Deutsch merken nichts; ohne Link wird nichts gespeichert', Object.keys(kunde).length === 0, kunde);
+    check('gesperrter Tab-Speicher: „?l=“ wirkt wie bisher', lauf({ pfad: '/app/winterdex', suche: '?l=hu', ...wien }).gewollt === 'hu' && lauf({ pfad: '/app/winterdex', ...wien }).gewollt === 'de');
+  }
   // Wörterbuch-Datei ausführen
   const fenster = { __dexwareSpracheGewollt: 'en' };
   vm.runInContext(dateien.get(enDatei), vm.createContext({ window: fenster }));
@@ -149,6 +173,27 @@ console.log('\n[3] Kern mit englischem Wörterbuch');
   check('$gebiet: Englisch → en-GB (ohne Browser in Node)', K.$gebiet('de-DE') === 'en-GB' && K.$gebiet('de-AT') === 'en-GB');
   K.spracheFuerTest('de', null);
   check('zurück: Deutsch', K.$t(k) === DE[k] && K.$gebiet('de-AT') === 'de-AT');
+}
+
+console.log('\n[4] Sprache im Kopf wählen, wenn sie aus einem Link kam');
+{
+  const K = await import(pathToFileURL(path.join(W, 'src/i18n/index.ts')).href);
+  const lager = (o) => ({ getItem: (k) => o[k] ?? null, setItem: (k, w) => { o[k] = w; }, removeItem: (k) => { delete o[k]; } });
+  const tab = { 'dexware.sprache.link': 'hu' };
+  const dauer = {};
+  let geladen = 0;
+  let adresse = 'https://dashboard.example/app/tourdex/bericht?l=hu&von=2026-12-01#x';
+  const setze = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+  setze('sessionStorage', lager(tab));
+  setze('localStorage', lager(dauer));
+  setze('location', { get href() { return adresse; }, reload: () => { geladen += 1; } });
+  setze('history', { state: null, replaceState: (_s, _t, u) => { adresse = new URL(u, adresse).href; } });
+  K.spracheFuerTest('hu', EN);
+  K.kontoSprache('pl');
+  check('Konto-Sprache wird gemerkt, lädt aber nicht neu, solange der Link gilt', dauer['dexware.sprache.winterdex'] === 'konto:pl' && geladen === 0);
+  K.spracheWaehlen('de');
+  check('selbst gewählt: Link vergessen, „?l=“ aus der Adresse, einmal neu geladen, übrige Angaben bleiben', dauer['dexware.sprache.winterdex'] === 'de' && !('dexware.sprache.link' in tab) && adresse === 'https://dashboard.example/app/tourdex/bericht?von=2026-12-01#x' && geladen === 1, { adresse, geladen, tab, dauer });
+  K.spracheFuerTest('de', null);
 }
 
 console.log(`\n${fail === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${fail} Fehler`);

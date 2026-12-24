@@ -105,13 +105,16 @@ function wahlSkript(dateien: Record<string, string>): string {
   const quelle = readFileSync(new URL('./wahl.ts', I18N), 'utf8')
   const js = ts.transpileModule(quelle, { compilerOptions: { target: ts.ScriptTarget.ES2017, module: ts.ModuleKind.ESNext, removeComments: true } }).outputText
   const fn = /export function spracheErmitteln[\s\S]*?\n}\n/.exec(js)?.[0]?.replace(/^export /, '')
+  const linkFn = /export function linkSprache[\s\S]*?\n}\n/.exec(js)?.[0]?.replace(/^export /, '')
   const speicher = /export const SPRACH_SPEICHER = ('[^']+')/.exec(js)?.[1]
-  if (!fn || !speicher) throw new Error('dexSprache: spracheErmitteln/SPRACH_SPEICHER in src/i18n/wahl.ts nicht gefunden')
+  const linkSpeicher = /export const LINK_SPEICHER = ('[^']+')/.exec(js)?.[1]
+  if (!fn || !linkFn || !speicher || !linkSpeicher) throw new Error('dexSprache: spracheErmitteln/linkSprache/SPRACH_SPEICHER/LINK_SPEICHER in src/i18n/wahl.ts nicht gefunden')
   return (
-    `(function(){try{${fn}var D=${JSON.stringify(dateien)};var g=null;try{g=localStorage.getItem(${speicher})}catch(e){}` +
+    `(function(){try{${fn}${linkFn}var D=${JSON.stringify(dateien)};var g=null;try{g=localStorage.getItem(${speicher})}catch(e){}` +
     `var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}` +
     `var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];` +
-    `var s=spracheErmitteln({pfad:location.pathname,suche:location.search,gespeichert:g,browser:n,zone:z});` +
+    `var k=null;try{var l=linkSprache(location.pathname,location.search);if(l)sessionStorage.setItem(${linkSpeicher},l);k=sessionStorage.getItem(${linkSpeicher})}catch(e){}` +
+    `var s=spracheErmitteln({pfad:location.pathname,suche:location.search,link:k,gespeichert:g,browser:n,zone:z});` +
     `window.__dexwareSpracheGewollt=s;window.__dexwareSprachDateien=D;if(s!=='de'&&D[s]){document.documentElement.lang=s;document.write('<script src="'+D[s]+'"><\\/script>')}` +
     `}catch(e){}})();`
   )

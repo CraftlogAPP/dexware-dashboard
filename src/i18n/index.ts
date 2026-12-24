@@ -24,7 +24,7 @@
 //    Wörterbuch von s vorher mit spracheLaden(s) holen — fehlt es, bleibt die eingestellte Sprache (nie ein halbes Gemisch
 //    aus zwei Fremdsprachen).
 
-import { SPRACH_SPEICHER } from './wahl.ts';
+import { LINK_SPEICHER, linkGemerkt, SPRACH_SPEICHER } from './wahl.ts';
 
 export type Sprache = 'de' | 'en' | 'cs' | 'da' | 'fr' | 'it' | 'hu' | 'nl' | 'nb' | 'pl' | 'ro' | 'fi' | 'sv' | 'bg';
 /** Sprachen wie in der App. Reihenfolge = Anzeige in der Auswahl. */
@@ -364,10 +364,28 @@ const speicher = (): Storage | null => {
   }
 };
 
+/** Selbst gewählt geht vor: gemerkte Sprache aus einem Link vergessen und „?l=“ aus der Adresse nehmen (sonst gewänne es beim Neuladen) */
+function linkSpracheVergessen(): void {
+  try {
+    sessionStorage.removeItem(LINK_SPEICHER);
+  } catch {
+    /* gesperrter Speicher: nichts gemerkt */
+  }
+  try {
+    const u = new URL(location.href);
+    if (!u.searchParams.has('l')) return;
+    u.searchParams.delete('l');
+    history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+  } catch {
+    /* ohne Browser (Tests) */
+  }
+}
+
 /** Sprache im Kopf gewählt: merken und Seite neu laden (Texte auf Modulebene folgen erst so). */
 export function spracheWaehlen(s: Sprache): void {
   if (!istSprache(s)) return;
   speicher()?.setItem(SPRACH_SPEICHER, s);
+  linkSpracheVergessen();
   if (s !== seite.s && typeof location !== 'undefined') location.reload();
 }
 
@@ -387,6 +405,7 @@ export function kontoSprache(meta: unknown): void {
   if (alt === `konto:${c}`) return;
   if (!alt && c === seite.s) return; // nichts zu merken (z. B. Deutsch wie bisher)
   sp.setItem(SPRACH_SPEICHER, `konto:${c}`);
+  if (linkGemerkt()) return; // Sprache aus einem Link gilt in diesem Tab weiter: neu laden änderte nichts
   if (c !== seite.s && typeof location !== 'undefined') location.reload();
 }
 
