@@ -73,6 +73,12 @@ const defects = [
   m('alt-im-erledigt', 'done', '2026-10-02T08:00:00Z', '2026-11-15T08:00:00Z'),
   m('alt-vorher-erledigt', 'done', '2026-09-02T08:00:00Z', '2026-10-15T08:00:00Z'),
   m('gemeldet-im-danach-erledigt', 'done', '2026-11-28T08:00:00Z', '2026-12-01T08:00:00Z'),
+  m('ganzer-zeitraum-offen', 'done', '2026-10-02T08:00:00Z', '2026-12-05T08:00:00Z'),
+  m('danach-gemeldet-erledigt', 'done', '2026-12-02T08:00:00Z', '2026-12-05T08:00:00Z'),
+  // Ortstag Berlin: 31.10. 23:30 UTC = 01.11. 00:30 → am ersten Tag des Zeitraums erledigt
+  m('am-ersten-tag-erledigt', 'done', '2026-10-02T08:00:00Z', '2026-10-31T23:30:00Z'),
+  m('am-letzten-tag-gemeldet', 'done', '2026-11-30T22:30:00Z', '2026-12-05T08:00:00Z'),
+  m('erledigt-ohne-datum-alt', 'done', '2026-10-02T08:00:00Z'),
 ];
 const ids = R.maengelImZeitraum(defects, '2026-11-01', '2026-11-30').map((d) => d.id);
 check('offen, vor dem Zeitraum gemeldet → drin', ids.includes('offen-alt'), ids);
@@ -82,6 +88,11 @@ check('im Zeitraum gemeldet und erledigt → drin', ids.includes('erledigt-im'),
 check('älter, im Zeitraum erledigt → drin', ids.includes('alt-im-erledigt'), ids);
 check('älter, vorher erledigt → nicht drin', !ids.includes('alt-vorher-erledigt'), ids);
 check('im Zeitraum gemeldet, danach erledigt → drin', ids.includes('gemeldet-im-danach-erledigt'), ids);
+check('davor gemeldet, danach erledigt (die ganze Zeit offen) → drin', ids.includes('ganzer-zeitraum-offen'), ids);
+check('danach gemeldet und erledigt → nicht drin', !ids.includes('danach-gemeldet-erledigt'), ids);
+check('am ersten Tag erledigt (Ortstag) → drin', ids.includes('am-ersten-tag-erledigt'), ids);
+check('am letzten Tag gemeldet (Ortstag) → drin', ids.includes('am-letzten-tag-gemeldet'), ids);
+check('erledigt ohne Datum, davor gemeldet → nicht drin', !ids.includes('erledigt-ohne-datum-alt'), ids);
 
 // ── Quelltext-Wächter ────────────────────────────────────────────────────────
 const detail = lies('src/objektdex/pages/PropertyDetail.tsx');

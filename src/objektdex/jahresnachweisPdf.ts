@@ -39,7 +39,7 @@ export interface JahresnachweisInput {
     sollIst: OdSollIstRow[];
     services: OdService[];
     ops: OdOperation[];
-    /** offen + im Zeitraum gemeldet (wie das ObjektDex-PDF) */
+    /** alle, die im Zeitraum irgendwann offen waren (maengelImZeitraum, wie das ObjektDex-PDF) */
     defects: OdDefect[];
     opPhotos: Map<string, string[]>;
     defectPhotos: Map<string, string[]>;

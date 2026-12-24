@@ -190,7 +190,7 @@ function Formular({ wd }: { wd: WdZustand }) {
           winter ? winter.quelle.einsaetze(winter.objekt.id, abIso, bisVorIso, mitFotos) : Promise.resolve(null),
           winter ? winter.quelle.pro() : Promise.resolve(true),
         ]);
-        // Mängel wie im PDF-Nachweis der App (ReportScreen): offen und bis zum Ende gemeldet, oder im Zeitraum gemeldet/erledigt
+        // Mängel wie im PDF-Nachweis der App (ReportScreen): alle, die im Zeitraum irgendwann offen waren
         const ds = maengelImZeitraum(
           defects.filter((d) => d.property_id === prop.id),
           per.from,

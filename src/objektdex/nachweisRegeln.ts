@@ -48,15 +48,14 @@ export function startZeitraum(ops: { started_at: string; canceled?: boolean | nu
 }
 
 /**
- * Mängel im Nachweis wie in der App: offene, die bis zum Ende des Zeitraums gemeldet waren, und erledigte, die im
- * Zeitraum gemeldet ODER erledigt wurden. (Vorher im Web: alle offenen — auch nach dem Zeitraum gemeldete — und im
- * Zeitraum erledigte ältere fehlten.)
+ * Mängel im Nachweis wie in der App: jeder, der im Zeitraum irgendwann offen war — gemeldet bis zum Ende und erledigt
+ * erst ab dem Anfang oder gar nicht. (Bis 24.12.2026 fehlte ein Mangel, der vor dem Zeitraum gemeldet und erst danach
+ * erledigt wurde: „Keine Mängel im Zeitraum“, obwohl er die ganze Zeit offen war.) Später Erledigtes steht mit dem
+ * Erledigt-Datum da. Erledigt ohne Datum (gibt es vom Server nicht) zählt mit dem Tag der Meldung.
  */
 export function maengelImZeitraum<T extends { status: 'open' | 'done'; created_at: string; resolved_at: string | null }>(defects: T[], from: Day, to: Day): T[] {
   return defects.filter((d) => {
     const c = dayOf(d.created_at);
-    if (d.status === 'open') return c <= to;
-    const r = d.resolved_at ? dayOf(d.resolved_at) : null;
-    return (c >= from && c <= to) || (r != null && r >= from && r <= to);
+    return c <= to && (d.status === 'open' || dayOf(d.resolved_at ?? d.created_at) >= from);
   });
 }

@@ -102,7 +102,7 @@ export function Report() {
           // ohne Pro trägt das PDF den Gratis-Hinweis wie in der App
           data.proStatus(),
         ]);
-        // Mängel wie in der App (ReportScreen): offen und bis zum Ende des Zeitraums gemeldet, oder im Zeitraum gemeldet/erledigt
+        // Mängel wie in der App (ReportScreen): alle, die im Zeitraum irgendwann offen waren
         const ds = maengelImZeitraum(
           defects.filter((d) => d.property_id === propertyId),
           per.from,
