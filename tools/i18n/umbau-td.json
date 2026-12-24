@@ -1,6 +1,6 @@
 {
   "basis": "5455e15d5292e4c421566ff0ac988b469d03583b",
-  "umbau": null,
+  "umbau": "5a907e30b027fe9259150ffec6ed1583d1f4af3f",
   "ausgenommen": [],
   "rahmen": [
     "src/lib/aboProStand.ts",
