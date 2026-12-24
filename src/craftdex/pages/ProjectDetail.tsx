@@ -164,7 +164,7 @@ export function ProjectDetail() {
                       <tr key={st.id}>
                         <td className="wrap">{st.title}</td>
                         <td>
-                          <label className="row" style={{ gap: 6, margin: 0 }}>
+                          <label className="checkbox-field" style={{ margin: 0 }}>
                             <input
                               type="checkbox"
                               checked={st.done}
@@ -207,7 +207,7 @@ export function ProjectDetail() {
                         <td className="wrap">{m.name}</td>
                         <td className="muted">{m.amount ?? '—'}</td>
                         <td>
-                          <label className="row" style={{ gap: 6, margin: 0 }}>
+                          <label className="checkbox-field" style={{ margin: 0 }}>
                             <input
                               type="checkbox"
                               checked={m.done}

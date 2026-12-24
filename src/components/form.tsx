@@ -275,7 +275,8 @@ function FieldInput({
       {def.required && ' *'}
       {kind === 'select' ? (
         <select value={str} required={def.required} onChange={(e) => onChange(e.target.value)}>
-          {!def.required && <option value="">—</option>}
+          {/* „—“ nur, wenn das Feld keinen eigenen leeren Eintrag hat (z. B. „— kein Status —“) */}
+          {!def.required && !(def.options ?? []).some((o) => o.value === '') && <option value="">—</option>}
           {def.required && str === '' && <option value="">{$t('rahmen.components.form.bitteWaehlen')}</option>}
           {(def.options ?? []).map((o) => (
             <option key={o.value} value={o.value}>
