@@ -1,13 +1,14 @@
 // GPS-Stempel im Browser — gleiche Regeln wie die App (mobile/src/screens/OperationScreen.tsx):
 // Die Ortung läuft, solange die Erfassung offen ist. Beginn = genaueste Position der ersten 20 s
 // (früher fertig, sobald ±10 m erreicht), Ende = letzte Position beim Speichern. Ist der Beginn nach
-// 20 s noch ungenauer als ±50 m, wird er weiter verbessert, bis er brauchbar ist.
+// 20 s noch ungenauer als ±50 m, wird er weiter verbessert, bis er brauchbar ist. Meldet ein ruhendes Gerät nichts mehr,
+// wird etwa jede Minute nachgefragt (ortung.ts), damit „Ende“ beim Speichern nicht fehlt.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { GPS_GOOD_M, GPS_WEAK_M, starteOrtung, waehleBeginn } from './ortung';
 import type { GpsFix } from './store';
 
-export const GPS_GOOD_M = 20; // ab hier gilt die Position als genau
-export const GPS_WEAK_M = 50; // ungenauer = schwacher Nachweis (PDF warnt ab hier)
+export { GPS_GOOD_M, GPS_WEAK_M };
 const GPS_REFINE_MS = 20000;
 
 export type GpsState =
@@ -74,25 +75,25 @@ export function useGpsStamp(active: boolean, restored: GpsFix | null, onFirstFix
         askedRef.current = true;
         onFirstFixRef.current(fix);
       }
-      const best = bestRef.current;
-      if (!lockedRef.current && (!best || acc < (best.accuracy ?? 9999))) bestRef.current = fix;
-      const bAcc = bestRef.current?.accuracy ?? 9999;
       const slow = Date.now() - firstAtRef.current > GPS_REFINE_MS;
-      if (!lockedRef.current && (bAcc <= 10 || (slow && bAcc <= GPS_WEAK_M))) lockedRef.current = true;
-      const b = bestRef.current;
-      if (b) setGps({ status: 'ok', refining: !lockedRef.current && bAcc > GPS_GOOD_M, slow, ...b });
+      const { beginn, fest } = waehleBeginn(bestRef.current, lockedRef.current, fix, slow);
+      bestRef.current = beginn;
+      lockedRef.current = fest;
+      setGps({ status: 'ok', refining: !fest && (beginn.accuracy ?? 9999) > GPS_GOOD_M, slow, ...beginn });
     };
 
-    const id = navigator.geolocation.watchPosition(
-      (pos) => onFix(toFix(pos)),
-      (err) => {
+    const stopp = starteOrtung({
+      geo: navigator.geolocation,
+      sichtbar: () => document.visibilityState === 'visible',
+      letzteAt: () => lastFixRef.current?.at ?? null,
+      onPosition: (pos) => onFix(toFix(pos)),
+      onFehler: (err) => {
         if (!alive) return;
         // Nicht erlaubt: ohne Position bleibt nur „kein GPS-Stempel“. Ein schon erfasster Beginn bleibt stehen.
         if (err.code === err.PERMISSION_DENIED && !bestRef.current) setGps({ status: 'denied' });
         // Zeitüberschreitung / gerade nicht verfügbar: die Ortung läuft weiter, siehe Zeitgrenze unten.
       },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 },
-    );
+    });
     // Nach 30 s ohne jede Position: ehrlich melden (die Ortung läuft im Hintergrund weiter).
     const timer = setTimeout(() => {
       if (alive && !lastFixRef.current && !bestRef.current) {
@@ -102,7 +103,7 @@ export function useGpsStamp(active: boolean, restored: GpsFix | null, onFirstFix
     return () => {
       alive = false;
       clearTimeout(timer);
-      navigator.geolocation.clearWatch(id);
+      stopp();
     };
   }, [active, attempt, rewatch]);
 
