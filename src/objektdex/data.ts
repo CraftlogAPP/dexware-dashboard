@@ -21,7 +21,7 @@ import type {
 } from './types';
 import { leseWahl, type FeiertagWahl } from './feiertagWahl';
 import { hatTerminSpalten, leistungLesen, turnusSpalten } from './festeTermine';
-import type { KalenderLink, LinkGruppe } from './kalenderLink';
+import { feiertageNachziehen, type KalenderLink, type LinkGruppe } from './kalenderLink';
 import type { OdLeistungNeu, OdObjektNeu, OdStreckeKurz, OdStreckeNeu } from './uebernahme';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
@@ -157,6 +157,31 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
     const user = await Promise.race([sb.auth.getUser().then((r) => r.data.user, () => null), new Promise<null>((r) => setTimeout(() => r(null), 5000))]);
     return user ? leseWahl(user.user_metadata?.[FEIERTAGE]) : null;
   }
+  /**
+   * Andere Feiertage gewählt: Auch die Kalender-Links rechnen neue Termine ab jetzt damit, sonst nähme die App weiter die alten. Geschrieben
+   * wird nur `groups`; die Zeiten setzt der Server, sonst hielte er es für eine Prüfung des Links. War die App inzwischen am Link,
+   * passt checked_at nicht mehr: neu lesen und noch einmal.
+   */
+  async function linksNachziehen(alt: FeiertagWahl, neu: FeiertagWahl): Promise<void> {
+    let leistungen: { id: string; propertyId: string }[] | null = null;
+    for (let versuch = 0; versuch < 3; versuch++) {
+      const { data, error } = await sb.from('waste_link').select('id, groups, checked_at').order('id').limit(200);
+      if (error || !data?.length) return;
+      if (!leistungen) {
+        const r = await fetchAllRows<Pick<OdService, 'id' | 'property_id'>>((a, b) => sb.from('service').select('id, property_id').order('id').range(a, b));
+        if (r.error) return;
+        leistungen = r.data.map((s) => ({ id: s.id, propertyId: s.property_id }));
+      }
+      let besetzt = false;
+      for (const l of data.map(linkLesen)) {
+        const groups = feiertageNachziehen(l.gruppen, leistungen, alt, neu);
+        if (!groups) continue;
+        const r = await sb.from('waste_link').update({ groups }).eq('id', l.id).eq('checked_at', l.geprueftAm).select('id');
+        if (r.error || !r.data?.length) besetzt = true;
+      }
+      if (!besetzt) return;
+    }
+  }
   return {
     feiertageLesen,
     async feiertageAendern(neu) {
@@ -165,6 +190,8 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
       const wahl = neu(bisher);
       const { error } = await sb.auth.updateUser({ data: { [FEIERTAGE]: wahl } });
       if (error) fail($t('od.data.feiertageNichtGespeichert'), error);
+      // Klappt das nicht, ist die Wahl trotzdem gespeichert: Daran darf weder sie noch die Leistung scheitern, die danach kommt
+      await hoechstens(5000, linksNachziehen(bisher, wahl).catch(() => null));
       return wahl;
     },
     async listProperties() {

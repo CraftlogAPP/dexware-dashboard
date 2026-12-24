@@ -3,7 +3,8 @@
 // Alles unter dem Strich ist Zeile für Zeile dasselbe wie in der App (lib/kalenderLink.ts). Bitte immer dort ändern und übernehmen.
 // Der Link ist vertraulich (oft stecken Straße und Hausnummer darin): nie anzeigen und nie in Meldungen oder Protokolle.
 import type { Rausstellart, Tonnenart } from './abfuhrkalender.ts';
-import type { Gebiet } from './feiertage.ts';
+import { type Gebiet, istGebiet } from './feiertage.ts';
+import { type FeiertagWahl, gebietFuer } from './feiertagWahl.ts';
 import type { Tonnenleistung } from './festeTermine.ts';
 import type { Day } from './turnus.ts';
 
@@ -63,4 +64,31 @@ export function jetzige<S extends Pick<Service, 'id' | 'active' | 'replacedBy' |
     s = services.find((x) => x.id === nach);
   }
   return s && s.active && s.cadence === 'dates' ? s : null;
+}
+
+export const gebietIn = (g: Pick<LinkGruppe, 'gebiete'>, id: string): Gebiet => Object.keys(g.gebiete ?? {}).find((k) => g.gebiete![k].includes(id)) ?? '';
+/** Feld „gebiete“ neu zusammenstellen; ohne Feiertage fehlt es ganz */
+function gebieteAus(ids: string[], gebiet: (id: string) => Gebiet): Pick<LinkGruppe, 'gebiete'> {
+  const m: Record<Gebiet, string[]> = {};
+  for (const id of ids) {
+    const k = gebiet(id);
+    if (istGebiet(k)) (m[k] ??= []).push(id);
+  }
+  return Object.keys(m).length ? { gebiete: m } : {};
+}
+
+/** Andere Feiertage gewählt: nur bei den Objekten ändern, für die sich die Wahl geändert hat. null = nichts zu speichern */
+export function feiertageNachziehen(gruppen: LinkGruppe[], services: Pick<Service, 'id' | 'propertyId'>[], alt: FeiertagWahl, neu: FeiertagWahl): LinkGruppe[] | null {
+  let anders = false;
+  const l = gruppen.map(({ gebiete, ...g }) => ({
+    ...g,
+    ...gebieteAus(g.services, (id) => {
+      const war = gebietIn({ gebiete }, id);
+      const p = services.find((s) => s.id === id)?.propertyId;
+      if (!p || gebietFuer(alt, p) === gebietFuer(neu, p)) return war;
+      if (gebietFuer(neu, p) !== war) anders = true;
+      return gebietFuer(neu, p);
+    }),
+  }));
+  return anders ? l : null;
 }
