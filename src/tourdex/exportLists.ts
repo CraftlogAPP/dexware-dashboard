@@ -14,11 +14,20 @@
 import { excelSerial, ExportNotice, type XlsxCell, type XlsxSheet, type XlsxValue } from '../lib/xlsx';
 import { fmtDateTime } from '../lib/format';
 import { odometerById, type OdometerEntry } from './report';
+import { einheit, inMeilen, strecke } from './land';
 import { CATEGORY_LABELS, type TripCategory, type TripSummary, type Vehicle } from './types';
-import { $t, $modulText } from '../i18n/index.ts';
+import { $gebiet, $modulText, $sprache, $t } from '../i18n/index.ts';
 import '../i18n/de/td.ts';
 
-export const EXPORT_TZ = 'Europe/Berlin';
+/** Zeitzone der Liste: deutsche Oberfläche wie bisher Mitteleuropa, sonst die des Computers (sie steht im Blatt „Info“). */
+export function exportZone(): string {
+  if ($sprache() === 'de') return 'Europe/Berlin';
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Berlin';
+  } catch {
+    return 'Europe/Berlin';
+  }
+}
 
 const $EXPORT_NOTE = () => $t('td.exportLists.auswertungFuerReisekostenSteuerb');
 export let EXPORT_NOTE = $EXPORT_NOTE();
@@ -39,7 +48,8 @@ export function checkPeriod(from: string, to: string): ExportPeriod {
 
 /** „01.11.2026 – 22.11.2026“ — Kalendertage ohne Zeitzonen-Verschiebung. */
 export function periodLabel(p: ExportPeriod): string {
-  const d = (s: string) => s.split('-').reverse().join('.');
+  const f = new Intl.DateTimeFormat($gebiet('de-DE'), { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+  const d = (s: string) => f.format(new Date(`${s}T00:00:00Z`));
   return `${d(p.from)} – ${d(p.to)}`;
 }
 
@@ -50,27 +60,27 @@ export function needsHistory(vehicles: Vehicle[], vehicleId: string | null): boo
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-/** km einer Fahrt auf 1 Stelle (wie App/PDF); fehlend/ungültig = leer. */
+/** Strecke einer Fahrt in der eingestellten Einheit auf 1 Stelle (wie App/PDF); fehlend/ungültig = leer. */
 function km1(v: unknown): number | null {
   const n = typeof v === 'string' ? Number(v) : v;
-  return typeof n === 'number' && Number.isFinite(n) ? round1(n) : null;
+  return typeof n === 'number' && Number.isFinite(n) ? round1(strecke(n)) : null;
 }
 
-const dayFmt = new Intl.DateTimeFormat('en-GB', { timeZone: EXPORT_TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
-
-/** Monat einer Fahrt in Ortszeit als [Sortierschlüssel „2026-11“, Anzeige „11.2026“]. */
+/** Monat einer Fahrt in Ortszeit als [Sortierschlüssel „2026-11“, Anzeige „11.2026“, in anderen Sprachen wie dort üblich]. */
 function monthOf(iso: string): [string, string] {
   const ms = Date.parse(iso);
   if (!Number.isFinite(ms)) return ['', '—'];
   const p: Record<string, string> = {};
-  for (const part of dayFmt.formatToParts(new Date(ms))) if (part.type !== 'literal') p[part.type] = part.value;
-  return [`${p.year}-${p.month}`, `${p.month}.${p.year}`];
+  const timeZone = exportZone();
+  for (const part of new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(ms))) if (part.type !== 'literal') p[part.type] = part.value;
+  const anzeige = $sprache() === 'de' ? `${p.month}.${p.year}` : new Intl.DateTimeFormat($gebiet('de-DE'), { timeZone, year: 'numeric', month: '2-digit' }).format(new Date(ms));
+  return [`${p.year}-${p.month}`, anzeige];
 }
 
 /** Ende als Uhrzeit — an einem anderen Kalendertag mit Datum (sonst wäre „00:20“ mehrdeutig). */
 function endCell(start: string, end: string | null | undefined): XlsxValue | XlsxCell {
   if (!end) return null;
-  return excelSerial(start, EXPORT_TZ, true) === excelSerial(end, EXPORT_TZ, true) ? end : { v: end, kind: 'datetime' };
+  return excelSerial(start, exportZone(), true) === excelSerial(end, exportZone(), true) ? end : { v: end, kind: 'datetime' };
 }
 
 const byStart = (a: TripSummary, b: TripSummary) => {
@@ -79,12 +89,15 @@ const byStart = (a: TripSummary, b: TripSummary) => {
   return x < y ? -1 : x > y ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 };
 
+/** „km geschäftlich“, „km Arbeitsweg“: Im Deutschen steht die Art mitten im Satz und darum klein (außer dem Hauptwort) */
+const artImSatz = (c: TripCategory) => ($sprache() === 'de' && c !== 'commute' ? CATEGORY_LABELS[c].toLowerCase() : CATEGORY_LABELS[c]);
+const kmArt = (c: TripCategory) => $t('td.exportLists.kmArt', { einheit: einheit(), art: artImSatz(c) });
 const categoryLabel = (c: TripCategory | null) => (c ? (CATEGORY_LABELS[c] ?? c) : null);
 const isKnownCategory = (c: TripCategory | null): c is TripCategory => !!c && c in CATEGORY_LABELS;
 
 function infoSheet(title: string, lines: [string, XlsxValue | XlsxCell][]): XlsxSheet {
   return {
-    name: 'Info',
+    name: $t('td.exportLists.blattInfo'),
     table: false,
     landscape: false,
     columns: [{ header: '', width: 26 }, { header: '', width: 90 }],
@@ -151,8 +164,8 @@ export function tripSheets(input: TripExportInput): XlsxSheet[] {
       km1(t.distance_km),
       categoryLabel(t.category),
       t.purpose,
-      o ? Math.round(o.startKm) : null,
-      o ? Math.round(o.endKm) : null,
+      o ? Math.round(strecke(o.startKm)) : null,
+      o ? Math.round(strecke(o.endKm)) : null,
       o?.corrected ? $t('td.exportLists.ja') : null,
       t.confirmed ? $t('td.exportLists.bestaetigt') : $t('td.exportLists.unbestaetigt'),
       t.manual ? $t('td.exportLists.manuell') : 'GPS',
@@ -203,7 +216,7 @@ export function tripSheets(input: TripExportInput): XlsxSheet[] {
 
   const sheets: XlsxSheet[] = [
     {
-      name: 'Fahrten',
+      name: $t('td.exportLists.fahrten'),
       columns: [
         { header: $t('td.exportLists.datum'), kind: 'date' },
         { header: $t('td.exportLists.beginn'), kind: 'time' },
@@ -212,11 +225,11 @@ export function tripSheets(input: TripExportInput): XlsxSheet[] {
         { header: $t('td.exportLists.kennzeichen') },
         { header: $t('td.exportLists.start') },
         { header: $t('td.exportLists.ziel') },
-        { header: 'km', kind: 'dec1' },
+        { header: einheit(), kind: 'dec1' },
         { header: $t('td.exportLists.art') },
         { header: $t('td.exportLists.zweckAnlass') },
-        { header: $t('td.exportLists.kmStandBeginn'), kind: 'int' },
-        { header: $t('td.exportLists.kmStandEnde'), kind: 'int' },
+        { header: $t('td.exportLists.kmStandBeginn', { einheit: einheit() }), kind: 'int' },
+        { header: $t('td.exportLists.kmStandEnde', { einheit: einheit() }), kind: 'int' },
         { header: $t('td.exportLists.tachostandEingetragen') },
         { header: $t('td.exportLists.status') },
         { header: $t('td.exportLists.erfassung') },
@@ -224,18 +237,18 @@ export function tripSheets(input: TripExportInput): XlsxSheet[] {
       rows,
     },
     {
-      name: 'Je Fahrzeug und Monat',
+      name: $t('td.exportLists.blattJeFahrzeugUndMonat'),
       columns: [
         { header: $t('td.exportLists.fahrzeug') },
         { header: $t('td.exportLists.kennzeichen') },
         { header: $t('td.exportLists.monat') },
         { header: $t('td.exportLists.fahrten'), kind: 'int' },
-        { header: $t('td.exportLists.kmGesamt'), kind: 'dec1' },
-        { header: $t('td.exportLists.km', { toLowerCase: CATEGORY_LABELS.business.toLowerCase() }), kind: 'dec1' },
-        { header: $t('td.exportLists.km', { toLowerCase: CATEGORY_LABELS.private.toLowerCase() }), kind: 'dec1' },
-        { header: $t('td.exportLists.km2', { commute: CATEGORY_LABELS.commute }), kind: 'dec1' },
-        ...(hasNone ? [{ header: $t('td.exportLists.kmOhneArt'), kind: 'dec1' as const }] : []),
-        { header: $t('td.exportLists.anteil', { toLowerCase: CATEGORY_LABELS.business.toLowerCase() }), kind: 'dec1' },
+        { header: $t('td.exportLists.kmGesamt', { einheit: einheit() }), kind: 'dec1' },
+        { header: kmArt('business'), kind: 'dec1' },
+        { header: kmArt('private'), kind: 'dec1' },
+        { header: kmArt('commute'), kind: 'dec1' },
+        ...(hasNone ? [{ header: $t('td.exportLists.kmOhneArt', { einheit: einheit() }), kind: 'dec1' as const }] : []),
+        { header: $t('td.exportLists.anteilGeschaeftlich'), kind: 'dec1' },
         { header: $t('td.exportLists.davonUnbestaetigt'), kind: 'int' },
       ],
       rows: sumList.map((s) => [
@@ -255,14 +268,14 @@ export function tripSheets(input: TripExportInput): XlsxSheet[] {
   ];
   if (canceled.length) {
     sheets.push({
-      name: 'Storniert',
+      name: $t('td.exportLists.storniert'),
       columns: [
         { header: $t('td.exportLists.datum'), kind: 'date' },
         { header: $t('td.exportLists.beginn'), kind: 'time' },
         { header: $t('td.exportLists.fahrzeug') },
         { header: $t('td.exportLists.start') },
         { header: $t('td.exportLists.ziel') },
-        { header: 'km', kind: 'dec1' },
+        { header: einheit(), kind: 'dec1' },
         { header: $t('td.exportLists.art') },
         { header: $t('td.exportLists.zweckAnlass') },
         { header: $t('td.exportLists.storniertAm'), kind: 'datetime' },
@@ -296,19 +309,19 @@ export function tripSheets(input: TripExportInput): XlsxSheet[] {
       [$t('td.exportLists.erstellt'), fmtDateTime((input.now ?? new Date()).toISOString())],
       [$t('td.exportLists.fahrten'), { v: valid.length, kind: 'int' }],
       [$t('td.exportLists.davonUnbestaetigt'), unconfirmed ? $t('td.exportLists.fuerEinSauberesFahrtenbuch', { unconfirmed }) : $t('td.exportLists.keine')],
-      kmLine($t('td.exportLists.kmGesamt'), totals.total),
-      kmLine($t('td.exportLists.km', { toLowerCase: CATEGORY_LABELS.business.toLowerCase() }), totals.business),
-      kmLine($t('td.exportLists.km', { toLowerCase: CATEGORY_LABELS.private.toLowerCase() }), totals.private),
-      kmLine($t('td.exportLists.km2', { commute: CATEGORY_LABELS.commute }), totals.commute),
-      ...(hasNone ? [kmLine($t('td.exportLists.kmOhneArt'), totals.none)] : []),
-      [$t('td.exportLists.anteil', { toLowerCase: CATEGORY_LABELS.business.toLowerCase() }), { v: share(totals.business, totals.total), kind: 'dec1' }],
-      [$t('td.exportLists.storniert'), canceled.length ? $t('td.exportLists.eigenesBlattStorniertNicht', { length: canceled.length }) : $t('td.exportLists.keine')],
+      kmLine($t('td.exportLists.kmGesamt', { einheit: einheit() }), totals.total),
+      kmLine(kmArt('business'), totals.business),
+      kmLine(kmArt('private'), totals.private),
+      kmLine(kmArt('commute'), totals.commute),
+      ...(hasNone ? [kmLine($t('td.exportLists.kmOhneArt', { einheit: einheit() }), totals.none)] : []),
+      [$t('td.exportLists.anteilGeschaeftlich'), { v: share(totals.business, totals.total), kind: 'dec1' }],
+      [$t('td.exportLists.storniert'), canceled.length ? $t('td.exportLists.eigenesBlattStorniertNicht', { length: canceled.length, blatt: $t('td.exportLists.storniert') }) : $t('td.exportLists.keine')],
       ['', null],
       [$t('td.exportLists.hinweis'), EXPORT_NOTE],
-      [$t('td.exportLists.zeiten'), $t('td.exportLists.alleZeitenInOrtszeit')],
-      [$t('td.exportLists.kilometer'), $t('td.exportLists.jeFahrtAuf1')],
+      [$t('td.exportLists.zeiten'), $sprache() === 'de' ? $t('td.exportLists.alleZeitenInOrtszeit') : $t('td.exportLists.zeitenDiesesComputers', { zone: exportZone() })],
+      [inMeilen() ? $t('td.exportLists.strecke') : $t('td.exportLists.kilometer'), $t('td.exportLists.jeFahrtAuf1')],
       [
-        $t('td.exportLists.kmStand'),
+        $t('td.exportLists.kmStand', { einheit: einheit() }),
         $t('td.exportLists.fortlaufendAusDemAnfangs'),
       ],
     ]),

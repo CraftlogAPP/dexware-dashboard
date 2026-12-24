@@ -49,6 +49,8 @@ const auf = (s, woerter) => K.spracheFuerTest(s, s === 'de' ? null : (woerter ??
 const MANIFEST = JSON.parse(lies('tools/i18n/umbau.json'));
 // ObjektDex-Dashboard (21.12.2026): eigene Liste; die Dateien sind nach dem einmaligen Umbau von Hand gepflegt
 const MANIFEST_OD = JSON.parse(lies('tools/i18n/umbau-od.json'));
+// TourDex-Dashboard (24.12.2026): genauso
+const MANIFEST_TD = JSON.parse(lies('tools/i18n/umbau-td.json'));
 
 // ---------------------------------------------------------------------------------------------------------------- [Kern]
 console.log('\n[Kern] Form je Sprache');
@@ -112,11 +114,11 @@ console.log('\n[Umbau] Zählwert an jedem Mehrzahl-Zweig');
   check('Markierer: === 1 / !== 1 / > 1 / >= 2 / < 2; nichts bei Aufrufen, anderen Zahlen, Index-Vergleich ohne $t', m("a = n === 1 ? $t('a') : $t('b', { n });") === "a = n === 1 ? $t('a') : $t('b', { n, '#': n });" && m("a = x.length !== 1 ? $t('b') : $t('a');") === "a = x.length !== 1 ? $t('b', { '#': x.length }) : $t('a');" && m("a = n > 1 ? $t('b', {}) : '';") === "a = n > 1 ? $t('b', { '#': n }) : '';" && m("a = n >= 2 ? $t('b') : $t('a');") === "a = n >= 2 ? $t('b', { '#': n }) : $t('a');" && m("a = n < 2 ? $t('a') : $t('b');") === "a = n < 2 ? $t('a') : $t('b', { '#': n });" && m("a = f() === 1 ? $t('a') : $t('b');") === "a = f() === 1 ? $t('a') : $t('b');" && m("a = n === 2 ? $t('a') : $t('b');") === "a = n === 2 ? $t('a') : $t('b');" && m("a = i === 1 ? 'x' : 'y';") === "a = i === 1 ? 'x' : 'y';");
 }
 
-// ---------------------------------------------------------------------------------------------------------------- [ObjektDex]
-console.log('\n[ObjektDex] Zählwert-Schlüssel der ObjektDex-Dateien');
-{
+// ---------------------------------------------------------------------------------------------------------------- [ObjektDex, TourDex]
+for (const [name, datei, M, mindestens] of [['ObjektDex', 'umbau-od.json', MANIFEST_OD, 10], ['TourDex', 'umbau-td.json', MANIFEST_TD, 3]]) {
+  console.log(`\n[${name}] Zählwert-Schlüssel der ${name}-Dateien`);
   const gefunden = new Set();
-  for (const rel of new Set([...MANIFEST_OD.dateien, ...MANIFEST_OD.rahmen])) {
+  for (const rel of new Set([...M.dateien, ...M.rahmen])) {
     const text = lies(rel);
     const sf = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, /x$/.test(rel) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
     const lauf = (n) => {
@@ -126,9 +128,9 @@ console.log('\n[ObjektDex] Zählwert-Schlüssel der ObjektDex-Dateien');
     };
     lauf(sf);
   }
-  const od = new Set(MANIFEST_OD.mehrzahl);
+  const od = new Set(M.mehrzahl);
   const fremd = new Set(MANIFEST.mehrzahl);
-  check(`umbau-od.json „mehrzahl“ = alle Schlüssel mit Zählwert in den ObjektDex-Dateien (${od.size})`, od.size >= 10 && [...gefunden].every((k) => od.has(k) || fremd.has(k)) && [...od].every((k) => gefunden.has(k)),
+  check(`${datei} „mehrzahl“ = alle Schlüssel mit Zählwert in den ${name}-Dateien (${od.size})`, od.size >= mindestens && [...gefunden].every((k) => od.has(k) || fremd.has(k)) && [...od].every((k) => gefunden.has(k)),
     { fehlt: [...gefunden].filter((k) => !od.has(k) && !fremd.has(k)), zuviel: [...od].filter((k) => !gefunden.has(k)) });
 }
 
@@ -137,7 +139,7 @@ console.log('\n[Wörterbuch] Formen');
 {
   const enFormen = Object.keys(EIGEN.en).filter((k) => formSchluessel(k));
   check('Englisch ohne Formen (sonst erbten sie die übrigen Sprachen über das englische Grundwörterbuch)', enFormen.length === 0, enFormen.slice(0, 5));
-  const liste = new Set([...MANIFEST.mehrzahl, ...MANIFEST_OD.mehrzahl]);
+  const liste = new Set([...MANIFEST.mehrzahl, ...MANIFEST_OD.mehrzahl, ...MANIFEST_TD.mehrzahl]);
   const ph = (s) => [...String(s).matchAll(/\{\{(\w+)\}\}/g)].map((x) => x[1]).sort().join(',');
   const fehler = [];
   const stand = [];

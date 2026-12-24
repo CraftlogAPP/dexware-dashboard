@@ -1,6 +1,7 @@
 // TourDex-Übersicht zählt wie die App (AppContext.tsx monthlyStats): „geschäftlich“ = nur Geschäftlich, Arbeitsweg daneben,
 // stornierte Fahrten zählen nirgends (auch nicht als unbestätigt), Monat in lokaler Zeit.
 //   Aufruf:  node tests/tourdex-kennzahlen.test.mjs   (TOURDEX_APP=<Arbeitskopie> vergleicht mit einem anderen App-Stand)
+import './i18n-quelle.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { check, ende, lade, quelle } from './q-helfer.mjs';
 
@@ -35,5 +36,5 @@ if (existsSync(APP)) {
 }
 const ov = quelle('src/tourdex/pages/Overview.tsx');
 check('Übersicht nutzt fahrtKennzahlen', ov.includes('const k = fahrtKennzahlen(trips);') && !ov.includes("t.category === 'business'"));
-check('Übersicht nennt Arbeitsweg und laufenden Monat', ov.includes('km Arbeitsweg') && ov.includes('diesen Monat ${fmtNum(k.monatGeschaeftlichKm)}'));
+check('Übersicht nennt Arbeitsweg und laufenden Monat', ov.includes('${einheit()} Arbeitsweg') && ov.includes('diesen Monat ${fmtNum(strecke(k.monatGeschaeftlichKm))}'));
 ende();

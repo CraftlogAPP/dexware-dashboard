@@ -127,6 +127,8 @@ console.log('\n[3] Sprache: TourDex wie WinterDex — Deutsch bleibt, wo es war'
   check('deutscher Browser → Deutsch (überall); ohne Browser-Angabe → Deutsch', u({ browser: ['de-AT', 'en'], zone: 'Europe/Madrid' }) === 'de' && u({ browser: [], zone: '' }) === 'de');
   check('englischer Browser in New York → Englisch; finnischer in Helsinki → Finnisch; Unterseiten ebenso', u({}) === 'en' && u({ browser: ['fi-FI'], zone: 'Europe/Helsinki' }) === 'fi' && u({ pfad: '/app/tourdex/objekte', browser: ['pl'], zone: 'Europe/Warsaw' }) === 'pl');
   check('Wahl/?l= gehen vor (auch Deutsch)', u({ gespeichert: 'de' }) === 'de' && u({ suche: '?l=sv' }) === 'sv' && u({ gespeichert: 'konto:pl' }) === 'pl');
+  const { mehrsprachigerBereich } = await import(pathToFileURL(path.join(W, 'src/i18n/wahl.ts')).href);
+  check('Sprachwahl im Kopf: dieselben Bereiche', ['/app/winterdex', '/app/objektdex/x', '/app/tourdex/bericht'].every(mehrsprachigerBereich) && !['/', '/app/feuerdex', '/app/tourdexx', '/vorschau'].some(mehrsprachigerBereich));
   check('andere Bereiche bleiben Deutsch', ['/', '/app/feuerdex/x', '/app/tourdexx', '/nachweis'].every((pfad) => u({ pfad, suche: '?l=en', gespeichert: 'en' }) === 'de'));
 }
 

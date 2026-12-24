@@ -4,6 +4,8 @@
 // wird bei „neu bestimmen“ der Standort geleert (0/0 = keiner), und gesetzt wird er in der App.
 // Getestet in tests/tourdex-orte.test.mjs.
 import type { FieldDef, FormValues } from '../components/form';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/td.ts';
 
 export interface OrtStand {
   address?: string;
@@ -29,14 +31,14 @@ export function standortFrage(ort: OrtStand | 'new'): FieldDef[] {
   return [
     {
       key: 'standort',
-      label: 'Standort des Orts',
+      label: $t('td.ortStandort.standortDesOrts'),
       kind: 'select',
       required: true,
       options: [
-        { value: 'behalten', label: 'Standort behalten' },
-        { value: 'neu', label: 'Neu bestimmen' },
+        { value: 'behalten', label: $t('td.ortStandort.standortBehalten') },
+        { value: 'neu', label: $t('td.ortStandort.neuBestimmen') },
       ],
-      hint: 'Der gespeicherte Standort gehört noch zur alten Adresse, und TourDex rechnet damit die Kilometer. Bei „Neu bestimmen“ hat der Ort erst einmal keinen Standort: Öffne ihn dann in der App und tippe einen Adressvorschlag an, oder wähle vor Ort „Aktuellen Standort verwenden“.',
+      hint: $t('td.ortStandort.derGespeicherteStandortGehoert'),
       showIf: (v) => fragtNachStandort(ort, v.address),
     },
   ];

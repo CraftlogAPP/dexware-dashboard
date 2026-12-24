@@ -130,6 +130,7 @@ registrieren({
   'rahmen.components.AboPage.verlaengertSichAutomatisch': 'verlängert sich automatisch',
   'rahmen.components.AboPage.gekuendigtLaeuftAus': 'gekündigt — läuft aus',
   'rahmen.components.AboPage.abgelaufen': 'abgelaufen',
+  'rahmen.components.AboPage.freischaltungPromo': 'Freischaltung/Promo',
   'rahmen.components.AboPage.bezogenUeber': 'Bezogen über',
   'rahmen.components.AboPage.teamBisMonteure': 'Team {{w}} · bis {{w2}} Monteure · ',
   'rahmen.components.AboPage.teamXlBis100': 'Team XL · bis 100 Mitarbeiter · ',

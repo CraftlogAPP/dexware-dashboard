@@ -1,9 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
   FormDialog,
-  isoFromLocal,
   localFromIso,
-  num,
   s,
   type FieldDef,
   type FormValues,
@@ -13,6 +11,8 @@ import { insertTrip, updateTripFull } from './api';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { standHinweis, standVorSpeichern, useStand, type StandOrt } from '../lib/zuletztGeaendert';
 import { istGratisGrenze } from '../lib/proStand';
+import { einheit, streckeFeld } from './land';
+import { endeVorStart, kmAusFeld, textAusFeld, zeitAusFeld } from './fahrtEingabe';
 import { TRIP_GATE_TEXT, monatVon, tourdexProStand, tripGate } from './pro';
 import { CATEGORY_LABELS, type TripCategory, type Vehicle } from './types';
 import { $t } from '../i18n/index.ts';
@@ -75,7 +75,7 @@ export function TripDialog({
     { key: 'endAddress', label: $t('td.dialogs.zielAdresse'), required: true },
     { key: 'startTime', label: $t('td.dialogs.start'), kind: 'datetime', required: true },
     { key: 'endTime', label: $t('td.dialogs.ende'), kind: 'datetime', required: true },
-    { key: 'distanceKm', label: $t('td.dialogs.streckeKm'), kind: 'number', required: true },
+    { key: 'distanceKm', label: $t('td.dialogs.streckeKm', { einheit: einheit() }), kind: 'number', required: true },
     { key: 'category', label: $t('td.dialogs.kategorie'), kind: 'select', required: true, options: categoryOptions },
     { key: 'purpose', label: $t('td.dialogs.zweck'), placeholder: $t('td.dialogs.zBKundenterminFa') },
   ];
@@ -93,25 +93,25 @@ export function TripDialog({
   async function onSave(v: FormValues) {
     const vehicleId = s(v.vehicleId);
     if (!vehicleId) throw new Error($t('td.dialogs.bitteEinFahrzeugWaehlen'));
-    const startTime = isoFromLocal(v.startTime);
-    const endTime = isoFromLocal(v.endTime);
+    const startTime = zeitAusFeld(v.startTime, existing?.startTime);
+    const endTime = zeitAusFeld(v.endTime, existing?.endTime);
     if (!startTime || !endTime) throw new Error($t('td.dialogs.bitteStartUndEndzeit'));
-    if (new Date(endTime).getTime() <= new Date(startTime).getTime()) {
+    if (endeVorStart(startTime, endTime, existing)) {
       throw new Error($t('td.dialogs.dasEndeMussNach'));
     }
-    const distance = num(v.distanceKm);
-    if (distance == null || distance <= 0) {
-      throw new Error($t('td.dialogs.bitteEineGueltigeStrecke'));
+    const distanceKm = kmAusFeld(v.distanceKm, existing?.distanceKm);
+    if (distanceKm == null) {
+      throw new Error($t('td.dialogs.bitteEineGueltigeStrecke', { einheit: einheit() }));
     }
     const input = {
       vehicleId,
       startTime,
       endTime,
-      startAddress: s(v.startAddress),
-      endAddress: s(v.endAddress),
-      distanceKm: Number(distance.toFixed(1)),
+      startAddress: textAusFeld(v.startAddress, existing?.startAddress),
+      endAddress: textAusFeld(v.endAddress, existing?.endAddress),
+      distanceKm,
       category: s(v.category) as TripCategory,
-      purpose: s(v.purpose) || undefined,
+      purpose: textAusFeld(v.purpose, existing?.purpose) || undefined,
     };
     // Gratis-Grenze wie in der App: 10 Fahrten je Monat (stornierte zählen nicht) — vorher im Dashboard gar nicht geprüft.
     // Gezählt wird der Monat der Fahrt (wie beim Speichern einer Aufzeichnung in der App); beim Bearbeiten nur, wenn die
@@ -151,7 +151,7 @@ export function TripDialog({
         endAddress: existing?.endAddress ?? '',
         startTime: localFromIso(existing?.startTime),
         endTime: localFromIso(existing?.endTime),
-        distanceKm: existing?.distanceKm != null ? String(existing.distanceKm) : '',
+        distanceKm: streckeFeld(existing?.distanceKm, 1),
         category: existing?.category ?? 'business',
         purpose: existing?.purpose ?? '',
         confirmed: existing?.confirmed === true,

@@ -56,6 +56,32 @@ const dlg = quelle('src/tourdex/dialogs.tsx');
 check('Häkchen „Bestätigt“ nur bei unbestätigter Fahrt', /if \(existing && !existing\.confirmed\) \{\s*fields\.push\(\{\s*key: 'confirmed'/.test(dlg));
 check('Speichern hält eine Bestätigung fest', dlg.includes('confirmed: existing.confirmed || v.confirmed === true'));
 
+console.log('Teil 2c — unberührte Felder bleiben genau so gespeichert (kein Eintrag im Änderungsnachweis)');
+{
+  const E = await lade('src/tourdex/fahrtEingabe.ts');
+  const F = await lade('src/lib/formWerte.ts');
+  const alt = '2026-11-30T07:05:23.456Z';
+  const altEnde = '2026-11-30T07:05:51.000Z';
+  check('Zeit unberührt: Sekunden bleiben', E.zeitAusFeld(F.localFromIso(alt), alt) === alt);
+  check('nur das Ende geändert: Beginn bleibt genau, Ende ist neu', E.zeitAusFeld(F.localFromIso(alt), alt) === alt && E.zeitAusFeld('2026-11-30T09:30', altEnde) === new Date('2026-11-30T09:30').toISOString());
+  check('doppelte Stunde der Zeitumstellung: gespeicherter Zeitpunkt bleibt (beide 02:30)', ['2026-10-25T00:30:12.000Z', '2026-10-25T01:30:12.000Z'].every((t) => E.zeitAusFeld(F.localFromIso(t), t) === t));
+  check('leeres Zeitfeld: keine Zeit', E.zeitAusFeld('', alt) === null);
+  check('Strecke unberührt: 12,34 / 0,04 / 0 km bleiben', E.kmAusFeld('12.34', 12.34) === 12.34 && E.kmAusFeld('0.04', 0.04) === 0.04 && E.kmAusFeld('0', 0) === 0);
+  check('Strecke geändert: eine Stelle wie bisher; sehr kurz nicht auf 0', E.kmAusFeld('12,37', 12.34) === 12.4 && E.kmAusFeld('0.04', null) === 0.04);
+  check('Strecke leer, 0 oder negativ: ungültig', ['', '0', '-3', 'x'].every((x) => E.kmAusFeld(x, 12.34) === null) && E.kmAusFeld('0', null) === null);
+  check('Text unberührt: Leerzeichen am Rand sind keine Änderung', E.textAusFeld('Kunde Huber', 'Kunde Huber ') === 'Kunde Huber ' && E.textAusFeld(' Neu ', 'Alt') === 'Neu' && E.textAusFeld('', 'Alt') === '');
+  check('Fahrt unter einer Minute oder ohne Dauer: bearbeitbar, solange die Zeiten unberührt sind', !E.endeVorStart(alt, alt, { startTime: alt, endTime: alt }) && !E.endeVorStart(alt, altEnde, { startTime: alt, endTime: altEnde }) && E.endeVorStart(alt, alt, null) && E.endeVorStart(altEnde, alt, { startTime: alt, endTime: altEnde }));
+  const sb4 = fakeClient({ sync_items: [fahrt('t4', true)] });
+  Object.assign(sb4.tabellen.sync_items[0].data, { startTime: alt, endTime: altEnde, distanceKm: 0.04, purpose: 'Kunde' });
+  const d = sb4.tabellen.sync_items[0].data;
+  const auf = { vehicleId: 'v1', startTime: E.zeitAusFeld(F.localFromIso(alt), alt), endTime: E.zeitAusFeld(F.localFromIso(altEnde), altEnde), startAddress: 'A', endAddress: d.end.address, distanceKm: E.kmAusFeld('0.04', 0.04), category: 'business', purpose: 'Kunde', confirmed: true };
+  await API.updateTripFull(sb4, 't4', auf);
+  check('Öffnen und Speichern ohne Änderung schreibt keinen Eintrag', (sb4.tabellen.sync_items[0].data.edits ?? []).length === 0, sb4.tabellen.sync_items[0].data.edits);
+  await API.updateTripFull(sb4, 't4', { ...auf, purpose: 'Baustelle' });
+  const e = sb4.tabellen.sync_items[0].data.edits;
+  check('nur der Zweck geändert: genau ein Eintrag mit genau diesem Feld', e.length === 1 && e[0].changes.map((c) => c.field).join() === 'purpose', e);
+}
+
 console.log('Teil 3 — PDF hält, was es verspricht (Änderungsprotokoll, Pausen)');
 const REP = await lade('src/tourdex/report.ts');
 const basis = { updated_at: '', vehicle_id: 'v1', start_address: 'Werkstraße 7', end_address: 'Birkenweg 3', distance_km: 7.3, category: 'business', purpose: 'Kunde Huber', confirmed: true, manual: false, canceled: false, cancel_reason: null, canceled_at: null, odometer_end_km: null };
@@ -78,7 +104,7 @@ check('… und der Änderungsnachweis wird gedruckt', html.includes('Änderungsn
 check('Änderung lesbar: Art Privat → Geschäftlich', /Art: Privat → Geschäftlich/.test(html), html.slice(html.indexOf('Änderungsnachweis'), html.indexOf('Änderungsnachweis') + 600));
 check('Verbundene Fahrt mit Zeitraum und km', /Verbunden mit Folgefahrt: 25\.11\.2026, [0-9:]+ Uhr – [0-9:]+ Uhr, 4,2 km/.test(html));
 // Seit 24.12.2026 wie die App: kein „zeitnah“ (von Hand Nachgetragenes ist es nicht), Schlusssatz, lesbare Werte
-check('Kasten behauptet nicht mehr „zeitnah“', !/zeitnah/.test(html) && /Die Fahrten wurden\s+erfasst \(GPS-gestützt bzw\. manuell, je Eintrag gekennzeichnet\)/.test(html));
+check('Kasten behauptet nicht mehr „zeitnah“', !/zeitnah/.test(html) && /Die Fahrten wurden\s+GPS-gestützt oder von Hand erfasst \(je Eintrag gekennzeichnet\) und sind/.test(html));
 check('Schlusssatz der App: vor Abgabe beim Finanzamt prüfen', html.includes('Bitte Einträge vor Abgabe beim Finanzamt prüfen.'));
 {
   const um = { ...basis, id: 'c', start_time: '2026-11-27T07:00:00.000Z', end_time: '2026-11-27T07:20:00.000Z', edits: [{ at: '2026-11-28T09:00:00.000Z', changes: [{ field: 'vehicleId', from: 'v2', to: 'v1' }, { field: 'distanceKm', from: '7.3', to: '1207.5' }, { field: 'odometerEndKm', from: undefined, to: '45210' }] }] };
@@ -86,7 +112,7 @@ check('Schlusssatz der App: vor Abgabe beim Finanzamt prüfen', html.includes('B
   check('Änderungsnachweis: Fahrzeug mit Namen, nie die interne Kennung', h.includes('Fahrzeug: Transporter Blau → Firmenwagen') && !/Fahrzeug: v2|→ v1/.test(h));
   check('Änderungsnachweis: Strecke und Zählerstand als Zahl mit km', h.includes('Strecke: 7,3 km → 1.207,5 km') && h.includes('km-Stand Ende: — → 45.210 km'));
   const weg = REP.buildFahrtenbuchHtml('chef@muster.example', fz, [um], 'November 2026');
-  check('… gelöschtes Fahrzeug: Klartext statt Kennung', weg.includes('Fahrzeug: (Fahrzeug nicht mehr vorhanden) → Firmenwagen'));
+  check('… gelöschtes Fahrzeug: Klartext statt Kennung', weg.includes('Fahrzeug: gelöschtes Fahrzeug → Firmenwagen'));
 }
 check('Pause unter der Uhrzeit', /Pause [0-9]{2}:[0-9]{2} Uhr – [0-9]{2}:[0-9]{2} Uhr/.test(html));
 check('Sternchen an der bearbeiteten Fahrt', html.includes('25.11.2026 *'));

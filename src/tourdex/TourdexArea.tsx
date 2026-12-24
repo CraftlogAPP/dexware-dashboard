@@ -14,14 +14,15 @@ import { Places } from './pages/Places';
 import { Report } from './pages/Report';
 import { FeedbackForm } from '../components/FeedbackForm';
 import { ZENTRAL_FEEDBACK_FREI, zentralImMenue } from '../lib/feedbackZentral';
-import { $t } from '../i18n/index.ts';
+import { $sprache, $t } from '../i18n/index.ts';
 import '../i18n/de/td.ts';
 
 // TourDex ist Single-User wie CraftDex (kein Betrieb/Team/OrgGate): nach dem
 // Login hängen alle Fahrten/Fahrzeuge/Orte direkt am Konto.
 export function TourdexArea({ app }: { app: AppConfig }) {
   return (
-    <AppArea app={app}>
+    // Die Dexware-Übersicht gibt es nur auf Deutsch: Logo-Link und „Alle Dashboards“ nur in deutscher Oberfläche (wie WinterDex)
+    <AppArea app={app} dexwareLinks={$sprache() === 'de'}>
       <Routes>
         <Route element={<Shell />}>
           <Route index element={<Overview />} />

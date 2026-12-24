@@ -15,6 +15,7 @@ import {
   type Vehicle,
   type VehicleType,
 } from '../types';
+import { einheit, strecke, streckeAusFeld, streckeFeld } from '../land';
 import { $t } from '../../i18n/index.ts';
 import '../../i18n/de/td-pages.ts';
 
@@ -36,6 +37,7 @@ export function Vehicles() {
 
   async function onSave(v: FormValues) {
     if (!session) throw new Error($t('td.pages.Vehicles.nichtAngemeldet'));
+    const stand = num(v.initialOdometerKm);
     await saveVehicle(
       client,
       session.user.id,
@@ -45,7 +47,7 @@ export function Vehicles() {
         model: orNull(v.model) ?? undefined,
         licensePlate: orNull(v.licensePlate) ?? undefined,
         type: s(v.type) as VehicleType,
-        initialOdometerKm: num(v.initialOdometerKm) ?? undefined,
+        initialOdometerKm: stand == null ? undefined : streckeAusFeld(stand, editing === 'new' ? null : editing?.initialOdometerKm, 0),
       },
       editing === 'new' ? undefined : (editing ?? undefined),
     );
@@ -100,8 +102,8 @@ export function Vehicles() {
                     <th>{$t('td.pages.Vehicles.kennzeichen')}</th>
                     <th>{$t('td.pages.Vehicles.markeModell')}</th>
                     <th>{$t('td.pages.Vehicles.fahrten')}</th>
-                    <th>{$t('td.pages.Vehicles.kmErfasst')}</th>
-                    <th>{$t('td.pages.Vehicles.kmStandInitial')}</th>
+                    <th>{$t('td.pages.Vehicles.kmErfasst', { einheit: einheit() })}</th>
+                    <th>{$t('td.pages.Vehicles.kmStandInitial', { einheit: einheit() })}</th>
                     <th>{$t('td.pages.Vehicles.angelegt')}</th>
                     <th></th>
                   </tr>
@@ -123,10 +125,10 @@ export function Vehicles() {
                           {[v.make, v.model].filter(Boolean).join(' ') || '—'}
                         </td>
                         <td className="muted">{stats.count}</td>
-                        <td className="muted">{fmtNum(stats.km)}</td>
+                        <td className="muted">{fmtNum(strecke(stats.km))}</td>
                         <td className="muted">
                           {v.initialOdometerKm != null
-                            ? fmtNum(v.initialOdometerKm)
+                            ? fmtNum(strecke(v.initialOdometerKm))
                             : '—'}
                         </td>
                         <td className="muted">{fmtDate(v.createdAt)}</td>
@@ -178,7 +180,7 @@ export function Vehicles() {
             { key: 'model', label: $t('td.pages.Vehicles.modell') },
             {
               key: 'initialOdometerKm',
-              label: $t('td.pages.Vehicles.kmStandInitial'),
+              label: $t('td.pages.Vehicles.kmStandInitial', { einheit: einheit() }),
               kind: 'number',
               hint: $t('td.pages.Vehicles.kilometerstandBeimAnlegenDes'),
             },
@@ -192,10 +194,7 @@ export function Vehicles() {
                   licensePlate: editing.licensePlate ?? '',
                   make: editing.make ?? '',
                   model: editing.model ?? '',
-                  initialOdometerKm:
-                    editing.initialOdometerKm != null
-                      ? String(editing.initialOdometerKm)
-                      : '',
+                  initialOdometerKm: streckeFeld(editing.initialOdometerKm, 0),
                 }
           }
         />

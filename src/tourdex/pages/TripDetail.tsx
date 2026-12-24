@@ -7,6 +7,7 @@ import { cancelTrip, deleteTrip, fetchTrip, fetchVehicles } from '../api';
 import { TripDialog, type TripFormInitial } from '../dialogs';
 import { CategoryBadge, ConfirmedBadge } from '../badges';
 import { CATEGORY_LABELS, type TripData, type Vehicle } from '../types';
+import { einheit, strecke } from '../land';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/td-pages.ts';
 
@@ -102,7 +103,7 @@ export function TripDetail() {
             </div>
             <p className="muted">
               {fmtDateTime(t.startTime)} – {fmtDateTime(t.endTime)}
-              {t.manual ? $t('td.pages.TripDetail.manuellErfasst') : ' · GPS-erfasst'}
+              {t.manual ? $t('td.pages.TripDetail.manuellErfasst') : $t('td.pages.TripDetail.gpsErfasst')}
             </p>
 
             {t.canceled ? (
@@ -127,7 +128,7 @@ export function TripDetail() {
             <div className="kpi-grid">
               <div className="card">
                 <div className="kpi-label">{$t('td.pages.TripDetail.strecke')}</div>
-                <div>{fmtNum(t.distanceKm)}{$t('td.pages.TripDetail.km')}</div>
+                <div>{`${fmtNum(strecke(t.distanceKm))} ${einheit()}`}</div>
                 <div className="muted small">
                   {durationMin > 0 ? $t('td.pages.TripDetail.minFahrzeit', { fmtNum: fmtNum(durationMin) }) : ''}
                 </div>
@@ -190,7 +191,7 @@ export function TripDetail() {
             )}
 
             <div className="section-head">
-              <h2>{t.path && t.path.length > 0 ? 'GPS-Pfad' : $t('td.pages.TripDetail.erfassung')}</h2>
+              <h2>{t.path && t.path.length > 0 ? $t('td.pages.TripDetail.gpsPfad') : $t('td.pages.TripDetail.erfassung')}</h2>
             </div>
             {!t.path || t.path.length === 0 ? (
               // Die App speichert seit der Speicher-Reparatur keinen Streckenverlauf mehr (AppContext withoutPath) —
@@ -202,7 +203,9 @@ export function TripDetail() {
               </div>
             ) : (
               <div className="card">
-                {$tj('td.pages.TripDetail.aufgezeichneteGpsPunkte', { length: t.path.length })}
+                {t.path.length === 1
+                  ? $t('td.pages.TripDetail.einGpsPunkt')
+                  : $t('td.pages.TripDetail.aufgezeichneteGpsPunkte', { n: t.path.length, '#': t.path.length })}
                 <div className="muted small">
                   {$tj('td.pages.TripDetail.ersterPunktLetzterPunkt', { w: ' ', gpsLabel: gpsLabel(t.path[0].latitude, t.path[0].longitude, null), w2: ' ', gpsLabel2: gpsLabel(
                     t.path[t.path.length - 1].latitude,

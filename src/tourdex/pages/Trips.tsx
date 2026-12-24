@@ -12,7 +12,8 @@ import {
   type TripSummary,
   type Vehicle,
 } from '../types';
-import { $t, $tj } from '../../i18n/index.ts';
+import { einheit, strecke } from '../land';
+import { $t } from '../../i18n/index.ts';
 import '../../i18n/de/td-pages.ts';
 
 /** TripSummary → Vorbelegung für den Fahrt-Dialog. */
@@ -174,7 +175,9 @@ export function Trips() {
               ) : (
                 <>
                   <p className="muted small">
-                    {$tj('td.pages.Trips.fahrtenKm', { length: trips.length, fmtNum: fmtNum(totalKm) })}
+                    {trips.length === 1
+                      ? $t('td.pages.Trips.eineFahrtKm', { fmtNum: fmtNum(strecke(totalKm)), einheit: einheit() })
+                      : $t('td.pages.Trips.fahrtenKm', { n: trips.length, fmtNum: fmtNum(strecke(totalKm)), einheit: einheit(), '#': trips.length })}
                   </p>
                   <div className="table-wrap">
                     <table>
@@ -186,7 +189,7 @@ export function Trips() {
                           <th>{$t('td.pages.Trips.fahrzeug')}</th>
                           <th>{$t('td.pages.Trips.kategorie')}</th>
                           <th>{$t('td.pages.Trips.zweck')}</th>
-                          <th>{$t('td.pages.Trips.km')}</th>
+                          <th>{einheit()}</th>
                           <th className="st">{$t('td.pages.Trips.status')}</th>
                           <th></th>
                         </tr>
@@ -206,7 +209,7 @@ export function Trips() {
                               <CategoryBadge category={t.category} />
                             </td>
                             <td className="wrap muted eng">{t.purpose ?? '—'}</td>
-                            <td className="muted">{fmtNum(t.distance_km)}</td>
+                            <td className="muted">{fmtNum(strecke(t.distance_km))}</td>
                             <td>
                               {t.canceled ? (
                                 <span className="badge red" title={t.cancel_reason ?? ''}>

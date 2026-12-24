@@ -1,4 +1,4 @@
-// Sprachwahl im Kopf des WinterDex-Bereichs (Mehrsprachigkeit, 16.12.2026; seit 21.12.2026 auch ObjektDex) — eingesetzt von tools/i18n/umbau.mjs
+// Sprachwahl im Kopf des WinterDex-Bereichs (Mehrsprachigkeit, 16.12.2026; seit 21.12.2026 auch ObjektDex, seit 24.12.2026 TourDex) — eingesetzt von tools/i18n/umbau.mjs
 // (tools/i18n/zusaetze.json), damit der Rückbau-Beweis sie wieder herausnehmen kann.
 //
 // Für deutsche Nutzer bleibt der Kopf, wie er war: Die Auswahl erscheint nur, wenn schon eine andere Sprache läuft oder der
@@ -10,8 +10,7 @@ import { Languages } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { kontoSprache, sprache, spracheWaehlen, SPRACHEN, SPRACHNAME, type Sprache } from './index.ts';
-
-const imWinterdex = (pfad: string) => /^\/app\/(winterdex|objektdex)(\/|$)/.test(pfad);
+import { mehrsprachigerBereich } from './wahl.ts';
 
 /** Gibt der Browser eine andere Sprache als Deutsch an? */
 function fremdeBrowserSprache(): boolean {
@@ -24,7 +23,7 @@ export function SprachWahl() {
   const { pathname } = useLocation();
   const { session } = useAppAuth();
   const meta = (session?.user.user_metadata as { sprache?: unknown } | undefined)?.sprache;
-  const wd = imWinterdex(pathname);
+  const wd = mehrsprachigerBereich(pathname);
   useEffect(() => {
     if (wd) kontoSprache(meta);
   }, [wd, meta]);

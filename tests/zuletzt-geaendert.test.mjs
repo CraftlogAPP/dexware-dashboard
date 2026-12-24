@@ -2,6 +2,7 @@
 // TourDex, CraftDex und DokuDex zeigen einen frischen Stand an und fragen beim Speichern nach, wenn der Eintrag
 // inzwischen (meist in der App) geändert wurde — sonst ginge beim Abgleich eine Seite still verloren.
 //   Aufruf:  node tests/zuletzt-geaendert.test.mjs
+import './i18n-quelle.mjs';
 import { check, ende, fakeClient, lade, quelle } from './q-helfer.mjs';
 
 const Z = await lade('src/lib/zuletztGeaendert.ts');

@@ -131,6 +131,8 @@ console.log('\n[1b] Heute: Schlüssel und Wörterbuch passen zusammen, andere Be
 {
   // ObjektDex-Bereich (21.12.2026): eigener Umbau mit eigenem Beweis (tests/i18n-od-deutsch-unveraendert.test.mjs)
   const od = JSON.parse(readFileSync(path.join(W, 'tools/i18n/umbau-od.json'), 'utf8'));
+  // TourDex-Bereich (24.12.2026): ebenso (tests/i18n-td-deutsch-unveraendert.test.mjs)
+  const td = JSON.parse(readFileSync(path.join(W, 'tools/i18n/umbau-td.json'), 'utf8'));
   const quellen = readdirSync(path.join(W, 'src'), { recursive: true })
     .map((f) => 'src/' + String(f).replace(/\\/g, '/'))
     .filter((f) => /\.tsx?$/.test(f) && !f.startsWith('src/i18n/'));
@@ -147,13 +149,13 @@ console.log('\n[1b] Heute: Schlüssel und Wörterbuch passen zusammen, andere Be
     }
   }
   check(`jeder benutzte Schlüssel hat einen deutschen Text (${benutzt.size} in ${mitTexten.length} Dateien)`, benutzt.size > 3000 && fehlt.length === 0, fehlt.slice(0, 8));
-  // Teile od*: Benutzung prüft der eigene Test (auch Schlüssel-Tabellen)
-  const odTeile = deutschLaden(deDateien.filter((f) => /^od/.test(path.basename(f))));
+  // Teile od* und td*: Benutzung prüft der eigene Test (auch Schlüssel-Tabellen)
+  const odTeile = deutschLaden(deDateien.filter((f) => /^(od|td)/.test(path.basename(f))));
   const unbenutzt = Object.keys(DE).filter((k) => !benutzt.has(k) && !(k in odTeile));
   check('jeder deutsche Text wird benutzt', unbenutzt.length === 0, unbenutzt.slice(0, 8));
-  const bekannt = new Set([...PRUEF, ...(manifest.kopien ?? []).map((k) => k.datei), ...(manifest.neu ?? []).map((k) => k.datei), ...od.dateien, ...(od.rahmen ?? [])]);
-  const fremd = mitTexten.filter((f) => !bekannt.has(f) && !/^src\/(winterdex|objektdex)\//.test(f));
-  check('Übersetzungen nur in WinterDex, ObjektDex und den angemeldeten Rahmen-Dateien (andere Apps bleiben Deutsch)', fremd.length === 0, fremd);
+  const bekannt = new Set([...PRUEF, ...(manifest.kopien ?? []).map((k) => k.datei), ...(manifest.neu ?? []).map((k) => k.datei), ...od.dateien, ...(od.rahmen ?? []), ...td.dateien, ...(td.rahmen ?? [])]);
+  const fremd = mitTexten.filter((f) => !bekannt.has(f) && !/^src\/(winterdex|objektdex|tourdex)\//.test(f));
+  check('Übersetzungen nur in WinterDex, ObjektDex, TourDex und den angemeldeten Rahmen-Dateien (andere Apps bleiben Deutsch)', fremd.length === 0, fremd);
 }
 
 console.log('\n[2] Kern: Deutsch genau wie bisher');

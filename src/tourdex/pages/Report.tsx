@@ -8,7 +8,8 @@ import { fmtDate, parseLocalDate, toInputDate } from '../../lib/format';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { downloadXlsx, ExportNotice } from '../../lib/xlsx';
 import { fetchTripsBefore, fetchTripsForExport, fetchTripsForReport, fetchVehicles } from '../api';
-import { checkPeriod, EXPORT_TZ, needsHistory, periodLabel, tripSheets } from '../exportLists';
+import { checkPeriod, exportZone, needsHistory, periodLabel, tripSheets } from '../exportLists';
+import { einheit, land, landOptionen, landWaehlbar, landWaehlen, type Land } from '../land';
 import { buildFahrtenbuchHtml } from '../report';
 import { tourdexPdfAllowed } from '../pro';
 import type { Vehicle } from '../types';
@@ -34,6 +35,7 @@ export function Report() {
     return toInputDate(d);
   });
   const [to, setTo] = useState(() => toInputDate(new Date()));
+  const [meinLand, setMeinLand] = useState<Land>(land);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -114,7 +116,7 @@ export function Report() {
     await downloadXlsx($t('td.pages.Report.tourdexFahrtenBis', { w: one ? `${one}_` : '', from: period.from, to: period.to }), sheets, {
       title: $t('td.pages.Report.tourdexFahrtenliste', { periodLabel: periodLabel(period) }),
       creator: 'Dexware TourDex',
-      timeZone: EXPORT_TZ,
+      timeZone: exportZone(),
     });
   }
 
@@ -164,6 +166,26 @@ export function Report() {
                 <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
               </label>
             </div>
+            {/* nicht in deutscher Oberfläche in DE/AT/CH/LI (land.ts) */}
+            {landWaehlbar() && (
+              <label className="field">
+                {$t('td.pages.Report.land')}
+                <select
+                  value={meinLand}
+                  onChange={(e) => {
+                    landWaehlen(e.target.value as Land);
+                    setMeinLand(e.target.value as Land);
+                  }}
+                >
+                  {landOptionen().map((l) => (
+                    <option key={l.value} value={l.value}>
+                      {l.label}
+                    </option>
+                  ))}
+                </select>
+                <span className="muted small">{$t('td.pages.Report.landSteuert')}</span>
+              </label>
+            )}
             {error && <div className="error-box">{error}</div>}
             <div className="row" style={{ gap: 8 }}>
               <button
@@ -176,7 +198,7 @@ export function Report() {
               <ExcelButton
                 onExport={exportExcel}
                 disabled={pdfErlaubt === null}
-                title={$t('td.pages.Report.fahrtenImZeitraumAls')}
+                title={$t('td.pages.Report.fahrtenImZeitraumAls', { einheit: einheit() })}
               />
             </div>
             <p className="muted small" style={{ marginTop: 10 }}>

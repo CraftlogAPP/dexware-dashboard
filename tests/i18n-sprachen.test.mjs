@@ -110,6 +110,10 @@ console.log('\n[2] index.html: Sprache entscheiden, Wörterbuch laden');
   const odDe = lauf({ pfad: '/app/objektdex', browser: ['en-US'], zone: 'Europe/Vienna' });
   const odFi = lauf({ pfad: '/app/objektdex/objekte', browser: ['fi-FI'], zone: 'Europe/Helsinki' });
   check('ObjektDex: in Wien Deutsch (nichts geladen), in Helsinki Finnisch (ein Wörterbuch, lang=fi)', odDe.gewollt === 'de' && odDe.geschrieben.length === 0 && odFi.gewollt === 'fi' && odFi.geschrieben.length === 1 && odFi.lang === 'fi');
+  // TourDex seit 24.12.2026 (tests/i18n-td-deutsch-unveraendert.test.mjs [3])
+  const tdDe = lauf({ pfad: '/app/tourdex', browser: ['en-US'], zone: 'Europe/Berlin' });
+  const tdHu = lauf({ pfad: '/app/tourdex/bericht', browser: ['hu-HU'], zone: 'Europe/Budapest' });
+  check('TourDex: in Berlin Deutsch (nichts geladen), in Budapest Ungarisch (ein Wörterbuch, lang=hu)', tdDe.gewollt === 'de' && tdDe.geschrieben.length === 0 && tdHu.gewollt === 'hu' && tdHu.geschrieben.length === 1 && tdHu.lang === 'hu');
   const en = lauf({ pfad: '/app/winterdex', browser: ['en-US', 'en'], zone: 'America/New_York' });
   const enDatei = [...dateien.keys()].find((f) => f.includes('/sprache-en-'));
   check('WinterDex in New York (englischer Browser): englisches Wörterbuch geladen, lang=en', en.gewollt === 'en' && en.geschrieben.length === 1 && en.geschrieben[0] === `<script src="${enDatei}"></script>` && en.lang === 'en', en);

@@ -30,7 +30,7 @@
 import { APPS, type WebPlan } from '../apps/registry';
 import { kasseKonfig, type KasseKonfig, type PaddleKasseEinstellung } from './paddleKasse';
 import { dexwareRechtUrl } from './dexwareRecht';
-import { $t } from '../i18n/index.ts';
+import { $sprache, $t } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
 export interface EinzelStufe {
@@ -267,7 +267,16 @@ export function einzelEinstellung(k: Pick<EinzelKasse, 'kuerzel'>): PaddleKasseE
 }
 
 /**
+ * Bereiche in mehreren Sprachen, in denen wir im Browser nur in deutscher Oberfläche verkaufen (24.12.2026: neue Länder erst
+ * mit Freigabe; in den Ländern der App läuft der Kauf über Google Play). Das betrifft NUR die Kaufkarte: Wer schon ein Abo aus
+ * dem Browser hat, sieht, verwaltet und kündigt es in jeder Sprache (ladeEinzelServer, kuendigenUrl, widerrufenUrl hängen nicht
+ * daran). Test: tests/tourdex-land.test.mjs.
+ */
+export const KAUF_NUR_DEUTSCH: ReadonlySet<string> = new Set(['tourdex']);
+
+/**
  * Kasse der App an — und womit? null = aus.
+ *  · KAUF_NUR_DEUTSCH: in anderen Sprachen immer aus, auch die Sandbox.
  *  · ?kasse=sandbox: nur mit Sandbox-Schlüssel (auch bei Schalter aus — für den Probekauf vor dem Start), nie Live.
  *  · sonst Live nur mit Schalter an, mindestens einer verkaufbaren Stufe UND gültigem pdl_-Schlüssel.
  */
@@ -278,6 +287,7 @@ export function einzelKonfig(
 ): KasseKonfig | null {
   const k = Object.prototype.hasOwnProperty.call(kassen, appId) ? kassen[appId] : null;
   if (!k) return null;
+  if (KAUF_NUR_DEUTSCH.has(appId) && $sprache() !== 'de') return null;
   const sandbox = new URLSearchParams(opt.search ?? '').get('kasse') === 'sandbox';
   if (!sandbox && (!k.live || stufenZumVerkauf(k, 'live').length === 0)) return null;
   return kasseKonfig(einzelEinstellung(k), opt);

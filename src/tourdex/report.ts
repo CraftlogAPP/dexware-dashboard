@@ -9,6 +9,7 @@ import {
   type TripSummary,
   type Vehicle,
 } from './types';
+import { einheit, landNeutral, strecke } from './land';
 import { $t, $gebiet, $sprache } from '../i18n/index.ts';
 import '../i18n/de/td.ts';
 
@@ -33,9 +34,9 @@ function tripRow(t: TripSummary, odo: { startKm: number; endKm: number; correcte
     <td class="wrap">${esc(t.end_address ?? '—')}</td>
     <td class="wrap">${esc(t.purpose ?? '—')}</td>
     <td>${t.category ? esc(CATEGORY_LABELS[t.category] ?? t.category) : '—'}</td>
-    <td class="num">${odo ? Math.round(odo.startKm).toLocaleString($gebiet('de-DE')) : '—'}</td>
-    <td class="num">${odo ? Math.round(odo.endKm).toLocaleString($gebiet('de-DE')) + (odo.corrected ? ' *' : '') : '—'}</td>
-    <td class="num">${fmtNum(t.distance_km)}</td>
+    <td class="num">${odo ? Math.round(strecke(odo.startKm)).toLocaleString($gebiet('de-DE')) : '—'}</td>
+    <td class="num">${odo ? Math.round(strecke(odo.endKm)).toLocaleString($gebiet('de-DE')) + (odo.corrected ? ' *' : '') : '—'}</td>
+    <td class="num">${fmtNum(strecke(t.distance_km))}</td>
     <td>${status}<div class="note">${source}</div></td>
   </tr>`;
 }
@@ -50,21 +51,21 @@ const FELD: Record<string, string> = {
   get category() { return $t('td.report.art'); },
   get purpose() { return $t('td.report.zweck'); },
   get vehicleId() { return $t('td.report.fahrzeug'); },
-  get odometerEndKm() { return $t('td.report.kmStandEnde'); },
+  get odometerEndKm() { return $t('td.report.kmStandEnde', { einheit: einheit() }); },
   get mergedTrip() { return $t('td.report.verbundenMitFolgefahrt'); },
 };
 
-/** Wert eines Protokoll-Eintrags lesbar: Zeiten als Datum/Uhrzeit, Art als Wort, Fahrzeug mit Namen, Strecke und Zählerstand mit km, verbundene Fahrt als Zeitraum + km. */
+/** Wert eines Protokoll-Eintrags lesbar: Zeiten als Datum/Uhrzeit, Art als Wort, Fahrzeug mit Namen, Strecke und Zählerstand mit Einheit, verbundene Fahrt als Zeitraum + Strecke. */
 function feldWert(field: string, v: string | undefined, fahrzeuge: readonly Pick<Vehicle, 'id' | 'name'>[]): string {
   if (!v) return '—';
   // Gespeichert ist die Kennung des Fahrzeugs — gedruckt wird sein Name (24.12.2026)
   if (field === 'vehicleId') return fahrzeuge.find((f) => f.id === v)?.name ?? $t('td.report.fahrzeugNichtMehrVorhanden');
-  if ((field === 'distanceKm' || field === 'odometerEndKm') && Number.isFinite(Number(v))) return $t('td.report.wertKm', { fmtNum: fmtNum(Number(v)) });
+  if ((field === 'distanceKm' || field === 'odometerEndKm') && Number.isFinite(Number(v))) return `${fmtNum(strecke(Number(v)))} ${einheit()}`;
   if (field === 'category') return CATEGORY_LABELS[v as TripCategory] ?? v;
   if ((field === 'startTime' || field === 'endTime') && !Number.isNaN(new Date(v).getTime())) return fmtDateTime(v);
   if (field === 'mergedTrip') {
     const [a, b, km] = v.split('|');
-    if (a && b && Number.isFinite(Number(km))) return $t('td.report.km', { fmtDate: fmtDate(a), fmtTime: fmtTime(a), fmtTime2: fmtTime(b), fmtNum: fmtNum(Number(km)) });
+    if (a && b && Number.isFinite(Number(km))) return $t('td.report.km', { fmtDate: fmtDate(a), fmtTime: fmtTime(a), fmtTime2: fmtTime(b), fmtNum: fmtNum(strecke(Number(km))), einheit: einheit() });
   }
   return v;
 }
@@ -143,7 +144,7 @@ export function buildFahrtenbuchHtml(
       (t) =>
         `<li><b>${fmtDate(t.start_time)} ${fmtTime(t.start_time)}</b> ${$t('td.report.kmStorniert', { esc: esc(t.start_address ?? '—'), esc2: esc(
           t.end_address ?? '—',
-        ), fmtNum: fmtNum(t.distance_km), w: t.canceled_at ? fmtDate(t.canceled_at) : '', esc3: esc(t.cancel_reason ?? '—') })}</li>`,
+        ), fmtNum: fmtNum(strecke(t.distance_km)), einheit: einheit(), w: t.canceled_at ? fmtDate(t.canceled_at) : '', esc3: esc(t.cancel_reason ?? '—') })}</li>`,
     )
     .join('');
 
@@ -201,7 +202,7 @@ export function buildFahrtenbuchHtml(
   )})</div>
   <div class="meta">${$t('td.report.konto', { esc4: esc(accountEmail) })}</div>
   <div class="meta">${$t('td.report.zeitraumFahrten', { esc5: esc(periodLabel), length: trips.length, w: unconfirmed > 0 ? $t('td.report.davonUnbestaetigtGelbMarkiert', { unconfirmed }) : '' })}</div>
-  <div class="legal">${$t('td.report.elektronischGefuehrtesFahrtenbuc')}</div>
+  ${$sprache() === 'de' ? `<div class="legal">${$t('td.report.elektronischGefuehrtesFahrtenbuc')}</div>` : ''}
 
   <table>
     <thead>
@@ -211,9 +212,9 @@ export function buildFahrtenbuchHtml(
         <th>${$t('td.report.ziel')}</th>
         <th>${$t('td.report.anlassZweck')}</th>
         <th>${$t('td.report.kategorie')}</th>
-        <th class="num">${$t('td.report.kmStandBeginn')}</th>
-        <th class="num">${$t('td.report.kmStandEnde')}</th>
-        <th class="num">km</th>
+        <th class="num">${$t('td.report.kmStandBeginn', { einheit: einheit() })}</th>
+        <th class="num">${$t('td.report.kmStandEnde', { einheit: einheit() })}</th>
+        <th class="num">${einheit()}</th>
         <th>${$t('td.report.status')}</th>
       </tr>
     </thead>
@@ -227,13 +228,13 @@ export function buildFahrtenbuchHtml(
 
   <h2>${$t('td.report.zusammenfassung')}</h2>
   <div class="summary">
-    <div><b>${$t('td.report.kmGesamtImZeitraum', { fmtNum: fmtNum(totalKm), tag1: '</b>' })}</div>
-    <div><b>${$t('td.report.kmGeschaeftlich', { fmtNum2: fmtNum(kmByCategory.business), tag1: '</b>', fmtNum3: fmtNum(businessShare) })}</div>
-    <div><b>${$t('td.report.kmArbeitsweg', { fmtNum4: fmtNum(kmByCategory.commute), tag1: '</b>' })}</div>
-    <div><b>${$t('td.report.kmPrivat', { fmtNum5: fmtNum(kmByCategory.private), tag1: '</b>' })}</div>
+    <div><b>${$t('td.report.kmGesamtImZeitraum', { fmtNum: fmtNum(strecke(totalKm)), einheit: einheit(), tag1: '</b>' })}</div>
+    <div><b>${$t('td.report.kmGeschaeftlich', { fmtNum2: fmtNum(strecke(kmByCategory.business)), einheit: einheit(), tag1: '</b>', fmtNum3: fmtNum(businessShare) })}</div>
+    <div><b>${$t('td.report.kmArbeitsweg', { fmtNum4: fmtNum(strecke(kmByCategory.commute)), einheit: einheit(), tag1: '</b>' })}</div>
+    <div><b>${$t('td.report.kmPrivat', { fmtNum5: fmtNum(strecke(kmByCategory.private)), einheit: einheit(), tag1: '</b>' })}</div>
   </div>
 
-  <div class="note" style="margin-top:22px">${$t('td.report.schlussFinanzamt')}</div>
+  <div class="note" style="margin-top:22px">${landNeutral() ? $t('td.report.schlussNeutral') : $t('td.report.schlussFinanzamt')}</div>
   <div class="footer" style="margin-top:8px">
     <span>${$t('td.report.erstelltMitTourdexTourdex', { tag1: '</span>', tag2: '<span>', fmtDateTime: fmtDateTime(new Date().toISOString()) })}</span>
   </div>

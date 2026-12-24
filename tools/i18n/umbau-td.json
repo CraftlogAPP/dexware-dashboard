@@ -31,5 +31,9 @@
     "td-pages": 136
   },
   "jsxZeichen": {},
-  "mehrzahl": []
+  "mehrzahl": [
+    "td.pages.Overview.mehrereFahrzeuge",
+    "td.pages.TripDetail.aufgezeichneteGpsPunkte",
+    "td.pages.Trips.fahrtenKm"
+  ]
 }

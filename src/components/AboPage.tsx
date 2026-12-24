@@ -563,7 +563,7 @@ function storeLabel(store: string | null): string {
     case 'app_store':
       return $t('rahmen.components.AboPage.appleAppStore');
     case 'promotional':
-      return 'Freischaltung/Promo';
+      return $t('rahmen.components.AboPage.freischaltungPromo');
     case 'stripe':
       return $t('rahmen.components.AboPage.webStripe');
     case 'paddle':
