@@ -16,8 +16,10 @@ import {
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { nurDE, rechtssatzLand } from '../pruefen/berichtLand';
+import { artName } from '../pruefen/landTexte';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 import { RECHT } from './recht';
+import { LEITERDEX_VOR_ORT } from './vorOrt';
 
 function esc(s: string): string {
   return s
@@ -38,7 +40,7 @@ function ladderName(id: string | null, ladders: Ladder[]): string {
   return ladders.find((l) => l.id === id)?.name ?? 'Leiter';
 }
 
-function inspectionRow(i: InspectionWithPhotos, ladders: Ladder[]): string {
+function inspectionRow(i: InspectionWithPhotos, ladders: Ladder[], land: string): string {
   const storno = i.canceled
     ? `<div class="storno">STORNIERT: ${esc(i.cancel_reason ?? '')}${
         i.canceled_at ? ` (${fmtDateTime(i.canceled_at)})` : ''
@@ -47,7 +49,7 @@ function inspectionRow(i: InspectionWithPhotos, ladders: Ladder[]): string {
   return `<tr class="${i.canceled ? 'canceled' : ''}">
     <td>${fmtDateTime(i.started_at)}${proofStampHtml(i, fmtDateTime)}</td>
     <td>${esc(ladderName(i.ladder_id, ladders))}</td>
-    <td>${esc(INSPECTION_LABELS[i.type])}${storno}</td>
+    <td>${esc(artName(LEITERDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type]))}${storno}</td>
     <td>${esc(checklistSummary(i.checklist))}${
       i.notes ? `<div class="note">Notiz: ${esc(i.notes)}</div>` : ''
     }</td>
@@ -76,12 +78,13 @@ function defectRow(d: DefectWithPhotos, ladders: Ladder[]): string {
 function photoAppendix(
   inspections: InspectionWithPhotos[],
   defects: DefectWithPhotos[],
+  land: string,
 ): string {
   const blocks: string[] = [];
   for (const i of inspections) {
     if (i.photo_urls.length === 0) continue;
     blocks.push(`<div class="photo-group">
-      <h3>${fmtDateTime(i.started_at)} — ${esc(INSPECTION_LABELS[i.type])}${
+      <h3>${fmtDateTime(i.started_at)} — ${esc(artName(LEITERDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type]))}${
         i.canceled ? ' (STORNIERT)' : ''
       }</h3>
       <div class="photos">
@@ -112,7 +115,7 @@ export function buildReportHtml(
   /** Gratis-Betrieb: Wasserzeichen „Erstellt mit LeiterDex Free“ wie im App-PDF (Standard Pro = ohne) */
   pro = true,
 ): string {
-  const rows = inspections.map((i) => inspectionRow(i, ladders)).join('');
+  const rows = inspections.map((i) => inspectionRow(i, ladders, org.land)).join('');
   const active = inspections.filter((i) => !i.canceled).length;
   const openCount = defects.filter((d) => d.status === 'open').length;
 
@@ -206,7 +209,7 @@ export function buildReportHtml(
 
   ${defectTable}
 
-  ${photoAppendix(inspections, defects)}
+  ${photoAppendix(inspections, defects, org.land)}
 
   ${(() => {
     // Unterschriftsfeld je prüfender Person im Zeitraum (Prüfaufzeichnung: Name + Unterschrift)

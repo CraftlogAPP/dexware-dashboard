@@ -10,6 +10,7 @@ import {
   INSPECTION_INTERVAL_DAYS,
   INSPECTION_LABELS,
   INSPECTION_SHORT,
+  NEUTRAL,
   SEVERITY_HINTS,
   SEVERITY_LABELS,
   SEVERITY_SHORT,
@@ -66,6 +67,7 @@ export const LEITERDEX_VOR_ORT: PruefConfig = {
     hint: INSPECTION_HINTS[id],
   })),
   dueKind: 'expert',
+  neutral: NEUTRAL,
   dueIntervalDays: leiterFristTage,
   severities: (Object.keys(SEVERITY_LABELS) as DefectSeverity[]).map((id) => ({
     id,

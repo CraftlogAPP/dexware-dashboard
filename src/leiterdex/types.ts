@@ -4,6 +4,7 @@
 // TRBS 2121-2 + DGUV Information 208-016 (ehem. BGI 694) + DIN EN 131.
 
 import type { Org } from '../lib/orgApi';
+import type { NeutraleTexte } from '../pruefen/landTexte.ts';
 
 // ---------------------------------------------------------------------------
 // Prüfarten nach BetrSichV / TRBS 2121-2 / DGUV Information 208-016
@@ -30,6 +31,18 @@ export const INSPECTION_HINTS: Record<InspectionType, string> = {
 export const INSPECTION_INTERVAL_DAYS: Record<InspectionType, number> = {
   visual: 30,
   expert: 365,
+};
+
+/** Außerhalb von Deutschland, Österreich und der Schweiz — wortgleich zu den neutralen Texten der App (pruefen/landTexte.ts). */
+export const NEUTRAL: NeutraleTexte = {
+  arten: {
+    expert: {
+      label: 'Regelmäßige Prüfung (prüfende Person)',
+      hint: 'Wiederkehrende Prüfung durch eine dafür geeignete Person — den Abstand legt dein Betrieb fest, voreingestellt sind 12 Monate. LeiterDex dokumentiert Termin und Ergebnis.',
+      tage: INSPECTION_INTERVAL_DAYS.expert,
+    },
+  },
+  qualifikation: 'z. B. Schulung zur Leiterprüfung, Jahr',
 };
 
 // ---------------------------------------------------------------------------
