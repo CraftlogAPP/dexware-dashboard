@@ -718,7 +718,7 @@
  "rahmen.lib.webOnboarding.dasTeamIstVoll": "L’équipe est complète. Veuillez contacter {{who}} pour faire débloquer plus de places dans {{appName}} {{where}}.",
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": "Vous avez été retiré de cette équipe. Veuillez contacter {{who}} pour obtenir un nouveau code d’équipe.",
  "rahmen.lib.webOnboarding.eigenerBetrieb": "Ma propre entreprise",
- "rahmen.lib.webOnboarding.ichWurdeEingeladen": "J’ai été invité",
+ "rahmen.lib.webOnboarding.ichWurdeEingeladen": "J’ai reçu une invitation",
  "rahmen.lib.webOnboarding.einmaligEinrichtenDeinTeam": "Configuration unique — votre équipe documente ensuite l’ensemble des {{docs}} sous cette entreprise.",
  "rahmen.lib.webOnboarding.betriebsname": "Nom de l’entreprise *",
  "rahmen.lib.webOnboarding.adresseOptional": "Adresse (facultatif)",
