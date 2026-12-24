@@ -65,13 +65,14 @@ function createBackend(
   ];
   // Orts-Modus: Ort 1 vor 10 Tagen geprüft (mit offener Sperre an Einheit 4), Ort 2 noch nie.
   const meta: InspMeta[] = siteMode
-    ? [{ unitId: uuid(1), type: cfg.dueKind, startedAt: daysAgo(10), canceled: false }]
+    ? [{ id: uuid(801), unitId: uuid(1), type: cfg.dueKind, startedAt: daysAgo(10), canceled: false }]
     : [
-        { unitId: uuid(101), type: cfg.dueKind, startedAt: daysAgo(40), canceled: false },
-        { unitId: uuid(102), type: cfg.dueKind, startedAt: daysAgo(350), canceled: false },
-        { unitId: uuid(103), type: cfg.dueKind, startedAt: daysAgo(400), canceled: false },
-        { unitId: uuid(104), type: cfg.dueKind, startedAt: daysAgo(10), canceled: false },
-        { unitId: uuid(109), type: cfg.dueKind, startedAt: daysAgo(100), canceled: false },
+        { id: uuid(801), unitId: uuid(101), type: cfg.dueKind, startedAt: daysAgo(40), canceled: false },
+        { id: uuid(802), unitId: uuid(102), type: cfg.dueKind, startedAt: daysAgo(350), canceled: false },
+        { id: uuid(803), unitId: uuid(103), type: cfg.dueKind, startedAt: daysAgo(400), canceled: false },
+        { id: uuid(804), unitId: uuid(104), type: cfg.dueKind, startedAt: daysAgo(10), canceled: false },
+        // Punkt auf „Mangel“, aber nie erfasst (Prüfung von vor dem 24.12.2026)
+        { id: uuid(809), unitId: uuid(109), type: cfg.dueKind, startedAt: daysAgo(100), canceled: false, ohneEintrag: true },
       ];
   const defects: OpenDefect[] = [
     { id: uuid(900), siteId: uuid(1), unitId: uuid(104), severity: cfg.severities[cfg.severities.length - 1].id, blocked: true },
@@ -117,7 +118,7 @@ function createBackend(
       }
       inspectionIds.add(row.id);
       if (row.measurements) lastMeasured.set(String(row[dueFk]), row.measurements);
-      meta.push({ unitId: String(row[dueFk]), type: row.type, startedAt: row.started_at, canceled: false });
+      meta.push({ id: row.id, unitId: String(row[dueFk]), type: row.type, startedAt: row.started_at, canceled: false });
       const { signature, ...rest } = row;
       log(
         `Prüfung ${JSON.stringify({ ...rest, signature: signature ? `${signature.slice(0, 22)}… (${Math.round(signature.length / 1024)} KB)` : undefined, photo_urls: photoUrls })}`,

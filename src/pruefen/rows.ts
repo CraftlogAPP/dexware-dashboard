@@ -104,6 +104,19 @@ export interface DefectInput {
   inspectorName: string;
 }
 
+/**
+ * Feste Kennung für einen Mangel, den die App bei „Trotzdem speichern“ selbst einträgt: aus Prüfung + Punkt gerechnet.
+ * Jeder weitere Versuch, auch aus einem fortgesetzten Entwurf, trifft so dieselbe Zeile („gibt es schon“), nie eine zweite.
+ */
+export function mangelIdFuer(inspectionId: string, punkt: string): string {
+  const fnv = (start: number) => {
+    let h = start;
+    for (const z of `${inspectionId}:${punkt}`) h = Math.imul(h ^ (z.codePointAt(0) ?? 0), 16777619) >>> 0;
+    return h.toString(16).padStart(8, '0');
+  };
+  return inspectionId.slice(0, 24) + fnv(2166136261) + fnv(3141592653).slice(0, 4);
+}
+
 /** „Name (Qualifikation)“ bzw. nur der Name; leer → null. Wie mobile/src/lib/qualification.ts. */
 export function inspectorWithQualification(name: string, qualification: string): string | null {
   const n = name.trim();

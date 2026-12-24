@@ -3,6 +3,8 @@ import { signPhotos } from '../lib/photos';
 import { withGpsProof } from '../lib/gpsProof';
 import { fail } from '../lib/orgApi';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
+import { markiereOhneEintrag, mitOhneEintrag } from '../pruefen/ohneEintrag';
+import { GERUESTDEX_VOR_ORT } from './vorOrt';
 import { INSPECTION_LABELS } from './types';
 import type {
   CheckResult,
@@ -162,6 +164,8 @@ export async function insertScaffolds(sb: SupabaseClient, rows: Scaffold[]): Pro
 }
 
 export interface InspectionInput {
+  /** Feste Kennung für einen zweiten Versuch („gibt es schon“ zählt als gespeichert) */
+  id?: string;
   site_id: string;
   type: InspectionType;
   started_at: string;
@@ -178,7 +182,7 @@ export async function addInspection(
   input: InspectionInput,
 ): Promise<void> {
   const { error } = await sb.from('inspection').insert({
-    id: crypto.randomUUID(),
+    id: input.id ?? crypto.randomUUID(),
     org_id: orgId,
     site_id: input.site_id,
     type: input.type,
@@ -193,7 +197,7 @@ export async function addInspection(
     inspector_name: input.inspector_name,
     created_at: new Date().toISOString(),
   });
-  if (error) fail('Prüfung konnte nicht gespeichert werden', error);
+  if (error && error.code !== '23505') fail('Prüfung konnte nicht gespeichert werden', error);
 }
 
 /** Prüfung stornieren — bleibt sichtbar, wird nur gekennzeichnet (RPC wie die App). */
@@ -210,6 +214,9 @@ export async function cancelInspection(
 }
 
 export interface DamageInput {
+  id?: string;
+  /** Prüfung, bei der er gefunden wurde */
+  inspection_id?: string;
   site_id: string;
   scaffold_id: string | null;
   title: string;
@@ -220,28 +227,30 @@ export interface DamageInput {
 }
 
 /** Mangel melden (wie app-seitiges addDamage — ohne Fotos). */
-export async function addDamage(
-  sb: SupabaseClient,
-  orgId: string,
-  userId: string,
-  input: DamageInput,
-): Promise<void> {
-  const { error } = await sb.from('damage').insert({
-    id: crypto.randomUUID(),
-    org_id: orgId,
-    site_id: input.site_id,
-    inspection_id: null,
-    scaffold_id: input.scaffold_id,
-    title: input.title,
-    description: input.description,
-    severity: input.severity,
-    scaffold_blocked: input.scaffold_blocked,
-    photo_urls: [],
-    reported_by: userId,
-    reporter_name: input.reporter_name,
-    created_at: new Date().toISOString(),
-  });
-  if (error) fail('Mangel konnte nicht gespeichert werden', error);
+export async function addDamage(sb: SupabaseClient, orgId: string, userId: string, input: DamageInput): Promise<void> {
+  await addDamages(sb, orgId, userId, [input]);
+}
+
+/** Mehrere auf einmal: Der Server speichert alle oder keinen. */
+export async function addDamages(sb: SupabaseClient, orgId: string, userId: string, inputs: DamageInput[]): Promise<void> {
+  const { error } = await sb.from('damage').insert(
+    inputs.map((input) => ({
+      id: input.id ?? crypto.randomUUID(),
+      org_id: orgId,
+      site_id: input.site_id,
+      inspection_id: input.inspection_id ?? null,
+      scaffold_id: input.scaffold_id,
+      title: input.title,
+      description: input.description,
+      severity: input.severity,
+      scaffold_blocked: input.scaffold_blocked,
+      photo_urls: [],
+      reported_by: userId,
+      reporter_name: input.reporter_name,
+      created_at: new Date().toISOString(),
+    })),
+  );
+  if (error && error.code !== '23505') fail('Mangel konnte nicht gespeichert werden', error);
 }
 
 /** Mangel als behoben markieren (additiv, RPC wie die App). */
@@ -299,6 +308,8 @@ export interface InspMeta {
   type: InspectionType;
   started_at: string;
   canceled: boolean;
+  /** Ein Punkt stand auf „Mangel“, erfasst wurde er nie, und keine neuere Prüfung hat es überholt (pruefen/ohneEintrag.ts) */
+  ohneEintrag?: true;
 }
 
 export async function fetchInspectionMeta(sb: SupabaseClient): Promise<InspMeta[]> {
@@ -307,7 +318,7 @@ export async function fetchInspectionMeta(sb: SupabaseClient): Promise<InspMeta[
   const { data, error } = await fetchLatestWindow<InspMeta>({
     sb,
     table: 'inspection',
-    cols: 'id, site_id, type, started_at, canceled',
+    cols: 'id, site_id, type, started_at, canceled, checklist',
     dateCol: 'started_at',
     unitCol: 'site_id',
     units: { table: 'site' },
@@ -316,7 +327,7 @@ export async function fetchInspectionMeta(sb: SupabaseClient): Promise<InspMeta[
     canceled: true,
   });
   if (error) fail('Prüf-Daten konnten nicht geladen werden', error);
-  return data;
+  return markiereOhneEintrag(sb, GERUESTDEX_VOR_ORT, data).catch((e) => fail('Mängel konnten nicht geladen werden', e));
 }
 
 /**
@@ -353,7 +364,7 @@ export async function fetchLatestInspections(sb: SupabaseClient): Promise<Inspec
     canceled: true,
   });
   if (error) fail('Prüf-Daten konnten nicht geladen werden', error);
-  return data;
+  return markiereOhneEintrag(sb, GERUESTDEX_VOR_ORT, data).catch((e) => fail('Mängel konnten nicht geladen werden', e));
 }
 
 /** Einzelne Prüfung inkl. Beweisfotos (Base64-Daten-URIs). */
@@ -420,7 +431,8 @@ export async function fetchInspectionsForReport(
     ({ data, error } = await query(`${INSPECTION_COLS}, photo_urls`));
   }
   if (error) fail('Berichtsdaten konnten nicht geladen werden', error);
-  return (await withGpsProof(sb, 'inspection', await signPhotos(sb, data ?? []))) as unknown as InspectionWithPhotos[];
+  const zeilen = (await withGpsProof(sb, 'inspection', await signPhotos(sb, data ?? []))) as unknown as InspectionWithPhotos[];
+  return mitOhneEintrag(zeilen, () => fetchInspectionMeta(sb));
 }
 
 /** Mängel einer Baustelle im Zeitraum inkl. Fotos — nur für den PDF-Bericht. */

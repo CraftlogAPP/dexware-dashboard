@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -8,10 +8,14 @@ import { fmtDateTime } from '../../lib/format';
 import {
   addDefect,
   fetchDefects,
+  fetchInspectionMeta,
   fetchGates,
   fetchSites,
   resolveDefect,
 } from '../api';
+import { dueOverview } from '../../lib/pruefExport';
+import { NeuZuPruefen } from '../../pruefen/DashListen';
+import { TOREDEX_EXPORT } from '../exportLists';
 import { DefectStatusBadge, SeverityBadge } from '../badges';
 import { gateNameMap, siteNameMap } from '../labels';
 import {
@@ -22,7 +26,6 @@ import {
 } from '../types';
 import { sperreBeimMelden } from '../../pruefen/bueroMangel';
 import { TOREDEX_VOR_ORT } from '../vorOrt';
-import { meldenVorwahl } from '../../pruefen/bueroPruefung';
 import { maengelReihenfolge } from '../../pruefen/ortsStand';
 import '../../pruefen/dashListen.css';
 
@@ -32,9 +35,6 @@ export function Defects() {
   const [siteId, setSiteId] = useState('');
   const [status, setStatus] = useState<'' | DefectStatus>('open');
   const [adding, setAdding] = useState(false);
-  // Aus „Prüfung erfassen“ mit Mangel-Punkten: Dialog „melden“ mit Vorwahl öffnen (pruefen/bueroPruefung.ts)
-  const [params, setParams] = useSearchParams();
-  const vorwahl = meldenVorwahl(params);
   const [resolving, setResolving] = useState<Defect | null>(null);
 
   // Stammdaten für Namens-Auflösung — einmal laden, nicht pro Filterwechsel.
@@ -46,23 +46,20 @@ export function Defects() {
     return { sites, gates };
   }, [client]);
 
-  const defectsState = useAsync<Defect[]>(
-    () =>
-      fetchDefects(client, {
-        siteId: siteId || undefined,
-        status: status || undefined,
-      }),
+  const defectsState = useAsync(
+    async () => {
+      const [defects, meta] = await Promise.all([
+        fetchDefects(client, {
+          siteId: siteId || undefined,
+          status: status || undefined,
+        }),
+        // „Nur offene“: auch, was die letzte Prüfung auf „Mangel“ ließ, ohne dass es erfasst wurde
+        status === 'open' ? fetchInspectionMeta(client) : Promise.resolve([]),
+      ]);
+      return { defects, meta };
+    },
     [client, siteId, status],
   );
-
-  useEffect(() => {
-    if (vorwahl && baseState.data) setAdding(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [baseState.data, params]);
-  const schliesseMelden = () => {
-    setAdding(false);
-    if (vorwahl) setParams({}, { replace: true });
-  };
 
   async function onAdd(v: FormValues) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
@@ -83,7 +80,6 @@ export function Defects() {
       reporter_name: orNull(v.reporter_name),
     });
     defectsState.reload();
-    if (vorwahl) setParams({}, { replace: true });
   }
 
   async function onResolve(v: FormValues) {
@@ -137,12 +133,22 @@ export function Defects() {
       </div>
 
       <LoadGuard state={defectsState}>
-        {(defects) => {
+        {({ defects, meta }) => {
           const siteNames = siteNameMap(sites);
           const gateNames = gateNameMap(gates);
-          return defects.length === 0 ? (
+          // dieselbe Rechnung wie Übersicht und Standort-Seite
+          const due = dueOverview(TOREDEX_EXPORT, {
+            org: org?.org,
+            sites: sites.filter((o) => !siteId || o.id === siteId),
+            units: gates,
+            inspections: meta,
+            openDefects: defects,
+          });
+          const alles = status === 'open' && !siteId;
+          const nichtErfasst = !baseState.data || due.neuZuPruefen.some((r) => r.ohneEintrag);
+          const liste = defects.length === 0 ? (
             <div className="card empty">
-              {status === 'open' && !siteId ? 'Keine offenen Mängel — alles in Ordnung.' : 'Keine Mängel mit den gewählten Filtern.'}
+              {alles && !nichtErfasst ? 'Keine offenen Mängel — alles in Ordnung.' : alles ? 'Keine offenen Mängel erfasst.' : 'Keine Mängel mit den gewählten Filtern.'}
             </div>
           ) : (
             <>
@@ -221,6 +227,12 @@ export function Defects() {
               </div>
             </>
           );
+          return (
+            <>
+              <NeuZuPruefen cfg={TOREDEX_VOR_ORT} due={due} nurMangel zurueck="../" />
+              {liste}
+            </>
+          );
         }}
       </LoadGuard>
 
@@ -228,7 +240,7 @@ export function Defects() {
         <FormDialog
           title="Mangel melden"
           submitLabel="Mangel speichern"
-          onClose={schliesseMelden}
+          onClose={() => setAdding(false)}
           onSave={onAdd}
           fields={[
             {
@@ -263,7 +275,7 @@ export function Defects() {
             },
             { key: 'reporter_name', label: 'Gemeldet von' },
           ]}
-          initial={{ severity: 'amber', gate_id: vorwahl?.einheit ?? '' }}
+          initial={{ severity: 'amber' }}
         />
       )}
 

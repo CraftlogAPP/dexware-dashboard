@@ -119,6 +119,8 @@ export interface Inspection {
 
 export interface InspectionWithPhotos extends Inspection {
   photo_urls: string[];
+  /** Ein Punkt stand auf „Mangel“, erfasst wurde er nie, und keine neuere Prüfung hat es überholt (pruefen/ohneEintrag.ts) */
+  ohneEintrag?: true;
   /** Unterschrift der prüfenden Person (ab Datenbank-Update 2026-10-29), nur im Bericht geladen. */
   signature?: string | null;
 }

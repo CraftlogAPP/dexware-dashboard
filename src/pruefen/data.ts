@@ -2,7 +2,10 @@
 // Ist das Netz weg (Keller, Halle), lässt sich trotzdem eine Prüfung erfassen — mit dem Stand vom letzten Laden.
 
 import { isNetworkError, type OpenDefect, type PruefBackend, type Site, type Unit } from './backend';
+import { dueFkOf, isSiteMode, siteFkOf, type PruefConfig } from './config';
 import type { InspMeta } from './due';
+import { teileOhneErfasstenMangel } from './mangelPunkte';
+import { mangelStaende, type MangelStand } from './ortsStand';
 import type { Pending } from './store';
 
 export interface PruefData {
@@ -131,17 +134,70 @@ export function newId(): string {
 }
 
 /**
- * Wartende (noch nicht übertragene) Prüfungen zählen für die Fälligkeit schon mit.
+ * Wartende (noch nicht übertragene) Prüfungen zählen für die Fälligkeit schon mit. Ist eine davon schon am Server (nur ihre
+ * Mängel fehlen noch), gilt die hier: Ihre Mängel stehen in withPendingDefects.
  * @param unitFk Spalte, an der die Fälligkeit hängt — dueFkOf(cfg): die Einheit, im Orts-Modus der Ort.
  */
 export function withPendingMeta(meta: InspMeta[], pending: Pending[], unitFk: string): InspMeta[] {
+  const wartend = new Set(pending.map((p) => p.inspection.id));
   return [
-    ...meta,
+    ...meta.filter((m) => !m.id || !wartend.has(m.id)),
     ...pending.map((p) => ({
+      id: p.inspection.id,
       unitId: String(p.inspection[unitFk]),
       type: p.inspection.type,
       startedAt: p.inspection.started_at,
       canceled: false,
+      // gesichert, bevor „Trotzdem speichern“ die Mängel selbst eintrug
+      ...(p.defects.length === 0 && Object.values(p.inspection.checklist ?? {}).includes('defect') ? { ohneEintrag: true as const } : {}),
     })),
   ];
+}
+
+/** Offene Mängel samt denen der wartenden Prüfungen: Auch ohne Netz darf danach nichts grün sein. */
+export function withPendingDefects(offen: OpenDefect[], pending: Pending[], cfg: PruefConfig): OpenDefect[] {
+  const da = new Set(offen.map((d) => d.id));
+  return [
+    ...offen,
+    ...pending.flatMap((p) =>
+      p.defects
+        .filter(({ row }) => !da.has(row.id))
+        .map(({ row }) => ({
+          id: row.id,
+          siteId: String(row[siteFkOf(cfg)]),
+          unitId: typeof row[cfg.cols.unitFk] === 'string' ? String(row[cfg.cols.unitFk]) : null,
+          severity: row.severity,
+          blocked: row[cfg.cols.blocked] === true,
+        })),
+    ),
+  ];
+}
+
+export interface VorOrtStand {
+  /** Prüfungen und offene Mängel samt Wartendem */
+  meta: InspMeta[];
+  offen: OpenDefect[];
+  /** „Mangel offen“ je Teil, an dem die Prüfung hängt: Einheit, im Orts-Modus Ort */
+  mangel: Map<string, MangelStand>;
+  /** false = gemerkter Stand von vor dem 24.12.2026: Ob Mängel fehlen, ist unbekannt, also kein Grün */
+  gruenErlaubt: boolean;
+}
+
+/** Eine Rechnung für alle Listen von „Vor Ort“. */
+export function vorOrtStand(cfg: PruefConfig, data: Pick<PruefData, 'meta' | 'openDefects'>, pending: Pending[]): VorOrtStand {
+  const meta = withPendingMeta(data.meta, pending, dueFkOf(cfg));
+  const offen = withPendingDefects(data.openDefects, pending, cfg);
+  // Dieselbe Regel wie am Server-Stand noch einmal: Eine wartende neue Prüfung überholt die alte ohne Eintrag.
+  const alt = teileOhneErfasstenMangel(
+    meta.map((m) => ({ id: m.id ?? '', type: m.type, startedAt: m.startedAt, canceled: m.canceled, checklist: m.ohneEintrag ? { punkt: 'defect' } : undefined, teil: m.unitId })),
+    [],
+    (p) => p.teil,
+    cfg.dueKind,
+  );
+  return {
+    meta,
+    offen,
+    mangel: mangelStaende(cfg, offen, (d) => (isSiteMode(cfg) ? d.siteId : d.unitId), alt),
+    gruenErlaubt: data.meta.every((m) => !!m.id),
+  };
 }

@@ -30,7 +30,7 @@ import {
   type Site,
 } from '../types';
 import { NichtsFaellig } from '../../pruefen/Leer';
-import { DringendeMaengel, Ergebnis, PruefKacheln } from '../../pruefen/DashListen';
+import { DringendeMaengel, Ergebnis, NeuZuPruefen, PruefKacheln } from '../../pruefen/DashListen';
 
 interface OverviewData {
   sites: Site[];
@@ -109,8 +109,9 @@ export function Overview() {
                 extra={{ name: 'Ablegereif', wert: expiredItems.length, text: expiredItems.length > 0 ? 'Gebrauchsdauer überschritten — aussondern!' : 'kein Artikel überfällig' }}
               />
               <DringendeMaengel cfg={GURTDEX_VOR_ORT} offen={openDefects} orte={sites} einheiten={itemNames} />
+              <NeuZuPruefen cfg={GURTDEX_VOR_ORT} due={due} />
 
-              {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
+              {due.list.length === 0 && due.neuZuPruefen.length === 0 && due.total > 0 && <NichtsFaellig />}
               {due.list.length > 0 && (
                 <>
                   <div className="section-head">

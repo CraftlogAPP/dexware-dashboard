@@ -32,7 +32,7 @@ import { GERUESTDEX_VOR_ORT } from '../vorOrt';
 import { GERUESTDEX_EXPORT } from '../exportLists';
 import { dueOverview } from '../../lib/pruefExport';
 import { gesperrteEinheiten, maengelReihenfolge } from '../../pruefen/ortsStand';
-import { EinheitStatus, Ergebnis, PruefstandKarte } from '../../pruefen/DashListen';
+import { EinheitStatus, Ergebnis, OffeneAnzahl, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
   site: Site | null;
@@ -142,7 +142,7 @@ export function SiteDetail() {
               </div>
               <div className="card">
                 <div className="kpi-label">Offene Mängel</div>
-                <div>{openDamages.length === 0 ? 'keine' : openDamages.length}</div>
+                <OffeneAnzahl zahl={openDamages.length} mangel={stand.mangel.ort.get(site.id)} />
               </div>
               <div className="card">
                 <div className="kpi-label">Notizen</div>
@@ -187,7 +187,7 @@ export function SiteDetail() {
                           {erectedLabel(sc.erected_at, sc.erected_by)}
                         </td>
                         <td>
-                          <EinheitStatus weg={sc.retired} wegText="abgebaut" gesperrt={gesperrt.has(sc.id)} betriebText="steht" />
+                          <EinheitStatus cfg={GERUESTDEX_VOR_ORT} weg={sc.retired} wegText="abgebaut" gesperrt={gesperrt.has(sc.id)} mangel={stand.mangel.einheit.get(sc.id)} neu={stand.neu.einheiten.has(sc.id)} ortOffen={stand.mangel.ort.get(site.id)?.alt} betriebText="steht" />
                         </td>
                         <td>
                           {verwaltet && (

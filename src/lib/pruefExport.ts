@@ -21,11 +21,14 @@ import { downloadXlsx, ExportNotice, type XlsxCell, type XlsxColumn, type XlsxSh
 import { fmtDateTime, toInputDate, todayLocalISO } from './format';
 import type { Org } from './orgApi';
 import { isSiteMode, siteFkOf, sitesPathOf, wordsOf, type PruefConfig } from '../pruefen/config';
+import { mangelJeEinheit, mangelJeOrt, type MangelStand } from '../pruefen/ortsStand';
+import { teileOhneEintrag } from '../pruefen/ohneEintrag';
 import {
   DUE_SOON_DAYS,
   STATE_ORDER,
   dueInfo,
   lastDueByUnit,
+  neuSeitPruefung,
   unitState,
   type DueInfo,
   type DueState,
@@ -89,6 +92,8 @@ export interface DueInspection {
   type: string;
   started_at: string;
   canceled: boolean;
+  /** Mangel laut Checkliste, der nie erfasst wurde (pruefen/ohneEintrag.ts → markiereOhneEintrag) */
+  ohneEintrag?: true;
 }
 export interface RawInspection extends DueInspection {
   canceled_at: string | null;
@@ -413,6 +418,23 @@ function dueEvaluator<U extends RawUnit, I extends RawInspection>(
   };
 }
 
+/** GerüstDex (cfg.neuSeit): Einheiten, die erst nach der letzten Prüfung ihres Orts angelegt wurden, und ihre Orte. */
+function neuSeit(cfg: PruefConfig, units: readonly object[], letzte: (siteId: string) => string | undefined) {
+  if (!cfg.neuSeit) return { einheiten: new Set<string>(), orte: new Set<string>() };
+  const liste = units.map((u) => ({
+    id: String(field(u, 'id')),
+    siteId: idOf(u, siteFkOf(cfg)) ?? '',
+    retired: field(u, cfg.cols.retired) === true,
+    createdAt: idOf(u, 'created_at'),
+  }));
+  const map = new Map<string, string>();
+  for (const u of liste) {
+    const l = letzte(u.siteId);
+    if (l) map.set(u.siteId, l);
+  }
+  return neuSeitPruefung(liste, map);
+}
+
 /** Wie „Vor Ort“ und die Übersicht: gezählt werden Einheiten in Betrieb an aktiven Standorten (bzw. aktive Orte). */
 function unitCounts(cfg: PruefConfig, u: object, sites: Map<string, RawSite>): boolean {
   return field(u, cfg.cols.retired) !== true && sites.get(idOf(u, siteFkOf(cfg)) ?? '')?.active === true;
@@ -456,6 +478,10 @@ export interface DueListRow<U> {
   state: UnitState;
   /** Warnung statt Sperr-Vermerk, z. B. „Ablegereif“ (GurtDex) — Abzeichen in der Tabelle; null = keine */
   alert: string | null;
+  /** Bei der letzten Prüfung stand etwas auf „Mangel“, erfasst wurde es nie (pruefen/ohneEintrag.ts) — neu zu prüfen */
+  ohneEintrag: boolean;
+  /** GerüstDex: so viele Einheiten am Ort wurden erst nach der letzten Prüfung angelegt — neu zu prüfen */
+  neueEinheiten: number;
 }
 
 /** Kennzahl „Prüfung fällig“ und Liste „Fällige Prüfungen“ der Übersichtsseite. */
@@ -474,6 +500,12 @@ export interface DueOverview<U> {
   rows: DueListRow<U>[];
   /** alles außer „in Ordnung“, das Dringendste zuerst */
   list: DueListRow<U>[];
+  /** offene Mängel je Einheit und je Ort, auch nie erfasste: dort darf nichts grün sein */
+  mangel: { einheit: ReadonlyMap<string, MangelStand>; ort: ReadonlyMap<string, MangelStand> };
+  /** GerüstDex: Einheiten, die erst nach der letzten Prüfung ihres Orts angelegt wurden, und ihre Orte */
+  neu: { einheiten: ReadonlySet<string>; orte: ReadonlySet<string> };
+  /** neu zu prüfen, obwohl die Frist noch laufen kann (Zeilen mit ohneEintrag oder neueEinheiten) */
+  neuZuPruefen: DueListRow<U>[];
   /** Spaltenköpfe und Kurznamen der Fristen für die Tabelle */
   nameHeader: string;
   placeHeader: string;
@@ -512,11 +544,14 @@ export function dueOverview<U extends RawUnit, I extends RawInspection>(
   const sites = new Map(input.sites.map((s) => [s.id, s]));
   const ev = dueEvaluator(spec, input.org, input.inspections);
   const locked = blockedKeys(cfg, input.openDefects);
-  const row = (r: Omit<DueListRow<U>, 'state' | 'alert'>): DueListRow<U> => {
+  const ohne = teileOhneEintrag(cfg, input.inspections);
+  const neu = neuSeit(cfg, input.units, (siteId) => ev.site(siteId).lastMain);
+  const row = (r: Omit<DueListRow<U>, 'state' | 'alert' | 'ohneEintrag' | 'neueEinheiten'>): DueListRow<U> => {
     const lock = locked.has(r.id);
     // wie „Vor Ort“ (Standort.tsx): die Warnung erscheint nur, wenn nicht ohnehin ein Sperr-Vermerk besteht
     const alert = !lock && r.unit ? alertOf(cfg, r.unit) : null;
-    return { ...r, alert, state: unitState({ ...r.stand.main, state: r.stand.state }, lock || !!alert) };
+    const neueEinheiten = neu.orte.has(r.id) ? input.units.filter((u) => neu.einheiten.has(u.id) && idOf(u, siteFkOf(cfg)) === r.id).length : 0;
+    return { ...r, alert, ohneEintrag: ohne.has(r.id), neueEinheiten, state: unitState({ ...r.stand.main, state: r.stand.state }, lock || !!alert) };
   };
   const rows: DueListRow<U>[] = siteMode
     ? input.sites
@@ -552,6 +587,12 @@ export function dueOverview<U extends RawUnit, I extends RawInspection>(
     total: rows.length,
     rows,
     list,
+    mangel: {
+      einheit: mangelJeEinheit(cfg, input.openDefects ?? [], siteMode ? [] : ohne),
+      ort: mangelJeOrt(cfg, input.openDefects ?? [], siteMode ? ohne : rows.filter((r) => r.ohneEintrag).map((r) => r.siteId)),
+    },
+    neu,
+    neuZuPruefen: rows.filter((r) => r.ohneEintrag || r.neueEinheiten > 0).sort((a, b) => cmpText(a.name, b.name) || cmpId(a.id, b.id)),
     nameHeader: siteMode ? S.one : cfg.labels.unit.one,
     placeHeader: siteMode ? 'Adresse' : S.one,
     mainTitle: `${spec.dueName} (${spec.dueRuleShort ? spec.dueRuleShort(d.orgRow) : every(d.intervalDays)})`,
@@ -595,6 +636,7 @@ function unitBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
   const ev = dueEvaluator(spec, input.org, input.inspections);
   const lastAny = latestValid(input.inspections, c.unitFk);
   const open = openStats(input.openDefects, c.unitFk, cfg.cols.blocked, c.rank);
+  const ohne = teileOhneEintrag(cfg, input.inspections);
   const retiredOf = (u: U) => field(u, cfg.cols.retired) === true;
   const siteOf = (u: U) => sites.get(idOf(u, c.siteFk) ?? '');
   const second = spec.secondDue;
@@ -643,7 +685,7 @@ function unitBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
       ...(second ? [sec?.dueAt ? toInputDate(sec.dueAt) : null, sec ? dueStatusText(sec, W.insp.one) : null] : []),
       ...(spec.unitExtra ? spec.unitExtra.cells(u, { retired, lastOf: ev.lastOf(u.id) }) : []),
       st?.count ?? 0,
-      st?.top ? c.sevShort(st.top) : null,
+      topText(c, st, !retired && ohne.has(u.id)),
       yesNo(!!st?.blocked),
       u.notes,
     ];
@@ -652,6 +694,7 @@ function unitBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
   const unitsById = new Map(input.units.map((u) => [u.id, u]));
   const active = input.sites.filter((s) => s.active).length;
   const retiredCount = input.units.filter(retiredOf).length;
+  const nichtErfasst = units.filter((u) => unitCounts(cfg, u, sites) && ohne.has(u.id)).length;
   return [
     {
       name: spec.bookName,
@@ -696,7 +739,7 @@ function unitBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
         cfg.unitAlert ? `Gesperrt (offener Sperr-Vermerk, inkl. ${spec.alertNote ?? 'Warnung'})` : 'Gesperrt (offener Sperr-Vermerk)',
         int(blockedCount),
       ],
-      [`Offene ${W.defect.many}`, openLine(input.openDefects, c)],
+      [`Offene ${W.defect.many}`, openLine(input.openDefects, c, nichtErfasst)],
       ['', null],
       ...c.ruleLines,
       ['', null],
@@ -719,6 +762,8 @@ function siteBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
   // Ein Ort mit offenem Sperr-Mangel (mit oder ohne Einheit) gilt als gesperrt — wie „Vor Ort“ (Orte.tsx → ortsStand)
   const siteOpen = openStats(input.openDefects, c.siteFk, cfg.cols.blocked, c.rank);
   const unitOpen = openStats(input.openDefects, c.unitFk, cfg.cols.blocked, c.rank);
+  const ohne = teileOhneEintrag(cfg, input.inspections);
+  const neu = neuSeit(cfg, input.units, (siteId) => ev.site(siteId).lastMain);
   const retiredOf = (u: U) => field(u, cfg.cols.retired) === true;
   const inUse = new Map<string, number>();
   for (const u of input.units) {
@@ -764,7 +809,7 @@ function siteBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
         ? [counts && extra.dueAt ? toInputDate(extra.dueAt) : null, counts ? dueStatusText(extra, W.insp.one) : 'entfällt (pausiert)']
         : []),
       st?.count ?? 0,
-      st?.top ? c.sevShort(st.top) : null,
+      topText(c, st, s.active && ohne.has(s.id)),
       yesNo(!!st?.blocked),
       s.notes,
     ];
@@ -788,7 +833,11 @@ function siteBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
       own?.top ? c.sevShort(own.top) : null,
       yesNo(!!own?.blocked),
       !retired && at?.counts && at.info.dueAt ? toInputDate(at.info.dueAt) : null,
-      retired ? `entfällt (${spec.retiredHeader.toLowerCase()})` : (at?.text ?? null),
+      retired
+        ? `entfällt (${spec.retiredHeader.toLowerCase()})`
+        : cfg.neuSeit && at?.counts && neu.einheiten.has(u.id)
+          ? cfg.neuSeit.einheit
+          : (at?.text ?? null),
       u.notes,
     ];
   });
@@ -796,6 +845,7 @@ function siteBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
   const unitsById = new Map(input.units.map((u) => [u.id, u]));
   const active = input.sites.filter((s) => s.active).length;
   const retiredCount = input.units.filter(retiredOf).length;
+  const nichtErfasst = input.sites.filter((s) => s.active && ohne.has(s.id)).length;
   return [
     {
       name: spec.bookName,
@@ -846,7 +896,7 @@ function siteBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
       [U.many, `${input.units.length} (davon ${input.units.length - retiredCount} in Betrieb, ${retiredCount} ${spec.retiredHeader.toLowerCase()})`],
       ['Fälligkeit heute', tallyLine(t, W, `gezählt: ${active} ${activeWord(cfg, active)}${x ? `; zweite Frist „${x.label}“ mitgezählt` : ''}; ${BLOCKED_NOTE}`)],
       ['Gesperrt (offener Sperr-Vermerk)', int(blockedSites)],
-      [`Offene ${W.defect.many}`, openLine(input.openDefects, c)],
+      [`Offene ${W.defect.many}`, openLine(input.openDefects, c, nichtErfasst)],
       ['', null],
       [
         `${W.insp.one} gilt`,
@@ -867,11 +917,21 @@ function activeWord(cfg: PruefConfig, n: number): string {
   return `${n === 1 ? cfg.labels.site.one : cfg.labels.site.many} (aktiv)`;
 }
 
-/** „5 (davon 2× Rot)“ — die höchste Stufe der App zählt extra. */
-function openLine(defects: RawDefect[], c: Setup): string {
+/** „nicht erfasst“ in der Spalte „Höchste Einstufung“: Mangel laut letzter Prüfung, zu dem es keinen Eintrag gibt. */
+const NICHT_ERFASST = 'nicht erfasst';
+function topText(c: Setup, st: OpenStat | undefined, ohneEintrag: boolean): string | null {
+  return [st?.top ? c.sevShort(st.top) : '', ohneEintrag ? NICHT_ERFASST : ''].filter(Boolean).join(', ') || null;
+}
+
+/** „5 (davon 2× Rot)“ — die höchste Stufe der App zählt extra; nie erfasste stehen dahinter. */
+function openLine(defects: RawDefect[], c: Setup, nichtErfasst: number): string {
   const top = c.cfg.severities[c.cfg.severities.length - 1];
   const n = top ? defects.filter((d) => d.severity === top.id).length : 0;
-  return `${defects.length}${n ? ` (davon ${n}× ${top.short})` : ''}`;
+  const D = c.W.defect.one;
+  const dazu = nichtErfasst
+    ? ` · dazu ${nichtErfasst}× „${NICHT_ERFASST}“: Bei der letzten ${c.W.insp.one} stand etwas auf „${D}“, ein ${D} wurde aber nicht erfasst.`
+    : '';
+  return `${defects.length}${n ? ` (davon ${n}× ${top.short})` : ''}${dazu}`;
 }
 
 /** Offene Mängel: schwerste zuerst, darin die ältesten zuerst. */

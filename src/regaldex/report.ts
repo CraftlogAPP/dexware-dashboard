@@ -16,7 +16,9 @@ import {
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { nurDE, rechtssatz } from '../pruefen/berichtLand';
+import { altePruefungText } from '../pruefen/ohneEintrag';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
+import { REGALDEX_VOR_ORT } from './vorOrt';
 
 function esc(s: string): string {
   return s
@@ -43,7 +45,7 @@ function inspectionRow(i: InspectionWithPhotos): string {
     <td>${esc(INSPECTION_LABELS[i.type])}${storno}</td>
     <td>${esc(checklistSummary(i.checklist))}${
       i.notes ? `<div class="note">Notiz: ${esc(i.notes)}</div>` : ''
-    }</td>
+    }${i.ohneEintrag ? `<div class="open">${esc(altePruefungText(REGALDEX_VOR_ORT))}</div>` : ''}</td>
     <td class="small">${gpsProofHtml(i, 'Lager')}</td>
     <td>${esc(i.inspector_name ?? '—')}</td>
     <td>${i.photo_urls.length || '—'}</td>
@@ -128,7 +130,7 @@ export function buildReportHtml(
   const damageTable =
     damages.length > 0
       ? `<h2>Schäden im Zeitraum (${damages.length}${
-          openCount > 0 ? `, davon ${openCount} offen` : ', alle behoben'
+          openCount > 0 ? `, davon ${openCount} offen` : inspections.some((i) => i.ohneEintrag) ? '' : ', alle behoben'
         })</h2>
   <table>
     <thead><tr>

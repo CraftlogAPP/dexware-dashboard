@@ -29,7 +29,7 @@ import {
   type Site,
 } from '../types';
 import { NichtsFaellig } from '../../pruefen/Leer';
-import { DringendeMaengel, Ergebnis, PruefKacheln } from '../../pruefen/DashListen';
+import { DringendeMaengel, Ergebnis, NeuZuPruefen, PruefKacheln } from '../../pruefen/DashListen';
 
 interface OverviewData {
   sites: Site[];
@@ -98,8 +98,9 @@ export function Overview() {
                 orte={sites}
               />
               <DringendeMaengel cfg={TOREDEX_VOR_ORT} offen={openDefects} orte={sites} einheiten={gateNames} />
+              <NeuZuPruefen cfg={TOREDEX_VOR_ORT} due={due} />
 
-              {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
+              {due.list.length === 0 && due.neuZuPruefen.length === 0 && due.total > 0 && <NichtsFaellig />}
               {due.list.length > 0 && (
                 <>
                   <div className="section-head">
