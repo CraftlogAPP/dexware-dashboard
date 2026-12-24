@@ -531,13 +531,23 @@ export function vorausfuellen(ab: Day, wochen: number, bis: Day): Day[] {
 export type Rausstellen = 'tag' | 'vortag' | 'arbeitstag';
 export const RAUSSTELLEN: Rausstellen[] = ['tag', 'vortag', 'arbeitstag'];
 
-/** Rausstelltag zu einem Abfuhrtag. Arbeitstag = Montag bis Freitag, Feiertage zählen nicht extra (die verschiebt man von Hand). */
+/** Weihnachtstag und Neujahr sind in jedem Land der App frei. Alle anderen Feiertage hängen vom Land ab, die verschiebt man von Hand. */
+const FREI = ['12-25', '01-01'];
+/** Rausstelltag zu einem Abfuhrtag. Arbeitstag = Montag bis Freitag, außer am 25.12. und am 01.01. */
 export function rausstellTag(abfuhr: Day, regel: Rausstellen): Day {
   if (regel === 'tag') return abfuhr;
   let d = addDays(abfuhr, -1);
-  if (regel === 'arbeitstag') while (isoDow(d) > 5) d = addDays(d, -1);
+  if (regel === 'arbeitstag') while (isoDow(d) > 5 || FREI.includes(d.slice(5))) d = addDays(d, -1);
   return d;
 }
+/** So rechneten die App bis 1.1.10 und das Dashboard bis dahin: ganz ohne Feiertage. Solche Termine sind gespeichert. */
+function arbeitstagBisher(abfuhr: Day): Day {
+  let d = addDays(abfuhr, -1);
+  while (isoDow(d) > 5) d = addDays(d, -1);
+  return d;
+}
+/** Passt der gespeicherte Rausstelltag zur Einstellung, nach der heutigen oder der früheren Rechnung? */
+const passtZu = (raus: Day, abfuhr: Day, r: Rausstellen): boolean => raus === rausstellTag(abfuhr, r) || (r === 'arbeitstag' && raus === arbeitstagBisher(abfuhr));
 
 /** Termine, wie sie gespeichert werden: Rausstelltage und an derselben Stelle der Abfuhrtag dazu */
 export interface TerminListe {
@@ -593,7 +603,7 @@ export function rausstellenVon(l: Liste | Liste[], heute: Day, weitere: Liste[] 
   offen = beste(beste(offen, eigen, true), weitere, true);
   return offen.includes('vortag') ? 'vortag' : offen[0];
 }
-const passt = (l: Liste, r: Rausstellen, heute: Day, vorbei = false): number => paare(l).filter(([d, u]) => d > heute !== vorbei && rausstellTag(u, r) === d).length;
+const passt = (l: Liste, r: Rausstellen, heute: Day, vorbei = false): number => paare(l).filter(([d, u]) => d > heute !== vorbei && passtZu(d, u, r)).length;
 
 /** Termine, die nicht mehr geändert werden: Rausstelltag vorbei (oder heute, wenn heute schon erledigt) */
 const fest = (alt: Liste | null, ab: Day): Paar[] => paare(alt).filter(([d]) => d < ab);
@@ -608,7 +618,8 @@ export const offeneAbfuhren = (l: Liste, heute: Day, heuteErledigt = false): Day
 /**
  * Neue Abfuhrtage in eine vorhandene Liste. Vergangenes bleibt, wie es war (der Server lässt es auch nicht anders zu), und eine
  * Abfuhr, deren Rausstelltag schon vorbei ist, kommt nicht ein zweites Mal hinein. Bleibt die Einstellung zum Rausstellen dieselbe,
- * behält ein Abfuhrtag, den es schon gab, seinen Rausstelltag (auch den von Hand verschobenen).
+ * behält ein Abfuhrtag, den es schon gab, seinen Rausstelltag (auch den von Hand verschobenen). Nur was die frühere Rechnung auf
+ * den 25.12. oder 01.01. gelegt hat, wird neu gerechnet; die Warnung beim Übernehmen nennt es (lib/abfuhrPlan.ts).
  * @param zeitraum       Ein neuer Kalender ersetzt nur den Zeitraum, den er selbst nennt (KalenderGruppe von/bis); null = alles Künftige
  * @param heuteErledigt  heute schon ein Einsatz mit dieser Leistung: dann bleibt auch der heutige Termin
  */
@@ -617,7 +628,8 @@ export function neueTermine(alt: Liste | null, abfuhr: Day[], regel: Rausstellen
   const bleibt = fest(alt, ab);
   const weg = new Set(bleibt.map(([, u]) => u));
   const gleicheRegel = !!alt && passt(alt, regel, heute) === passt(alt, rausstellenVon(alt, heute), heute);
-  const schonDa = new Map(gleicheRegel ? paare(alt).filter(([d]) => d >= ab).map(([d, u]) => [u, d]) : []);
+  const veraltet = ([d, u]: Paar) => regel === 'arbeitstag' && d === arbeitstagBisher(u) && d !== rausstellTag(u, regel);
+  const schonDa = new Map(gleicheRegel ? paare(alt).filter((p) => p[0] >= ab && !veraltet(p)).map(([d, u]) => [u, d]) : []);
   const neu = paare(ausAbfuhrTagen(abfuhr.filter((d) => !weg.has(d)), regel, ab)).map(([d, u]): Paar => [schonDa.get(u) ?? d, u]);
   const daneben = zeitraum ? paare(alt).filter(([d, u]) => d >= ab && (u < zeitraum.von || u > zeitraum.bis)) : [];
   return ausPaaren([...bleibt, ...daneben, ...neu]);

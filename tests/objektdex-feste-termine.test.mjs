@@ -8,6 +8,7 @@
 //   [7] ein Plan für mehrere Objekte: je Objekt dieselbe Regel, Abbruch mittendrin, zweiter Versuch legt nichts doppelt an
 //   [8] „Wann rausstellen?“: richtig vorgewählt (auch ohne Montagsabfuhr), Warnung, wenn vorhandene Termine rücken
 //   [9] Texte in allen Sprachen, Sammel-Anlage bietet feste Termine nicht an
+//   [10] Der 25.12. und der 01.01. sind keine Arbeitstage; früher Gespeichertes wird erkannt und nicht still geändert (wie App 1.1.11)
 //   Die Rechnung selbst (App = Dashboard = Datenbank) prüft ObjektDex/supabase/tests/feste-termine.test.mjs.
 //   node tests/objektdex-feste-termine.test.mjs
 import { readFileSync } from 'node:fs';
@@ -238,7 +239,7 @@ console.log('[6] Kalenderdatei einlesen');
 
   const neu = plan();
   t('neu: nur Angekreuztes', neu.map((a) => [a.art, a.zeile.id, a.zeile.name, a.zeile.cadence, a.zeile.template_key, a.zeile.sort]), [['neu', 'id-Restmüll', 'Restmüll', 'on_demand', 'bins', 0], ['neu', 'id-Biotonne', 'Biotonne', 'on_demand', 'bins', 1]]);
-  t('Montag abgeholt, Freitag rausstellen', [neu[0].zeile.due_dates[0], neu[0].zeile.due_until[0]], ['2026-12-25', '2026-12-28']);
+  t('Montag abgeholt, am letzten Arbeitstag davor rausstellen (der Freitag ist der Weihnachtstag)', [neu[0].zeile.due_dates[0], neu[0].zeile.due_until[0]], ['2026-12-24', '2026-12-28']);
   t('Zeile wird als feste Termine gelesen', F.leistungLesen(zeile(neu[0].zeile)).cadence, 'dates');
   t('Datei nennt den Abend davor: ein Tag später', plan({ zeilen: P.tageVerschieben(zeilen, 1, heute), wann: 'vortag' })[0].zeile.due_dates[0], '2026-12-28');
   t('anders beantwortet: wieder wie in der Datei', P.tageVerschieben(P.tageVerschieben(zeilen, 1, heute), -1, heute), zeilen);
@@ -269,7 +270,7 @@ console.log('[6] Kalenderdatei einlesen');
   t('auch eine eigene mit gleichem Namen wie ein angekreuzter Abfall', alte([{ ...woche, id: 'e', template_key: null, name: ' restmüll' }, { ...woche, id: 'n', template_key: null, name: 'Schadstoffmobil' }]), ['e']);
   t('nicht, wenn beendet, anderes Objekt oder schon feste Termine', alte([{ ...woche, active: false }, { ...woche, property_id: 'q' }, { ...woche, cadence: 'dates' }]), []);
   t('gleicher Name ohne feste Termine: neue Leistung, die alte wird gefragt', plan({ services: [{ ...woche, name: 'Restmüll' }] }).map((a) => a.art), ['neu', 'neu']);
-  t('ab wann wieder rauszustellen ist', [P.ersterRausstellTag(zeilen, 'arbeitstag', heute), P.ersterRausstellTag(P.tageVerschieben(zeilen, 1, heute), 'tag', heute), P.ersterRausstellTag([], 'tag', heute)], ['2026-12-25', '2026-12-29', null]);
+  t('ab wann wieder rauszustellen ist', [P.ersterRausstellTag(zeilen, 'arbeitstag', heute), P.ersterRausstellTag(P.tageVerschieben(zeilen, 1, heute), 'tag', heute), P.ersterRausstellTag([], 'tag', heute)], ['2026-12-24', '2026-12-29', null]);
   t('keine Kalenderdatei', K.leseKalender('<html>Seite</html>', heute).termine, 0);
   t('nur eine Nachricht des Entsorgers', K.leseKalender(ics([['2027-01-04', 'Achtung: Bitte laden Sie den Kalender neu herunter']]), heute).nurHinweis, 'Achtung: Bitte laden Sie den Kalender neu herunter');
   t('nur Vergangenes', K.leseKalender(ics(alle14('2025-01-07', 'Restmüll', 5)), heute).gruppen, []);
@@ -487,6 +488,39 @@ console.log('[9] Texte');
   const seite = readFileSync(path.join(S, 'objektdex/pages/PropertyDetail.tsx'), 'utf8');
   t('anderer Rhythmus löscht künftige Termine nie ohne Rückfrage', /if \(weg && !window\.confirm\([^\n]+\) return;\s*setBusy\(true\);/.test(seite), true);
   t('Sammel-Anlage ohne feste Termine', /filter\(\(c\): c is CadenceZeile => c !== 'dates'\)/.test(quelle), true);
+}
+
+{
+  const heute = '2026-12-24';
+  for (const [abfuhr, raus] of [
+    ['2027-01-04', '2026-12-31'], // Neujahr ist Freitag
+    ['2027-01-02', '2026-12-31'],
+    ['2026-12-28', '2026-12-24'], // Weihnachtstag ist Freitag
+    ['2026-12-26', '2026-12-24'],
+    ['2027-01-05', '2027-01-04'],
+    ['2027-12-27', '2027-12-24'],
+    ['2028-01-03', '2027-12-31'],
+    ['2029-01-02', '2028-12-29'], // Neujahr ist Montag
+    ['2029-12-26', '2029-12-24'], // Weihnachtstag ist Dienstag
+  ])
+    t(`letzter Arbeitstag vor ${abfuhr}`, K.rausstellTag(abfuhr, 'arbeitstag'), raus);
+  t('„am Tag davor“ und „am Abfuhrtag“ bleiben wörtlich', ['vortag', 'tag'].map((r) => K.rausstellTag('2027-01-02', r)), ['2027-01-01', '2027-01-02']);
+
+  // so gespeichert, bevor die beiden Tage ausgenommen waren
+  const s = { id: 's', property_id: 'p', name: 'Restmüll', template_key: 'bins', cadence: 'dates', active: true, weekdays: [], month_day: null, start_on: '2026-01-01', sort: 0, notes: null, due_dates: ['2026-12-25', '2027-01-01', '2027-01-15'], due_until: ['2026-12-28', '2027-01-04', '2027-01-18'] };
+  const alt = F.listeVon(s);
+  t('frühere Termine: die Einstellung wird erkannt', [K.rausstellenVon(alt, heute), K.rausstellenVon(P.tonnenTermine([s], 'p'), heute)], ['arbeitstag', 'arbeitstag']);
+  const tage = K.abfuhrTage(alt);
+  t('Leistung geöffnet und anderen Tag gewählt: der 01.01. bleibt stehen', F.tageSetzen(alt, [...tage, '2027-02-01'], 'arbeitstag', heute).dueDates, ['2026-12-25', '2027-01-01', '2027-01-15', '2027-01-29']);
+  const zeile = { schluessel: 'r', art: 'rest', tage: ['2027-01-04', '2027-01-18'], von: '2027-01-04', bis: '2027-12-20', an: true, name: 'Restmüll' };
+  const plan = { zeilen: [zeile], wann: 'arbeitstag', services: [s], heute, antworten: {}, heuteGetan: new Set() };
+  const neu = P.abfuhrAuftraege({ ...plan, propertyId: 'p', neueId: () => 'n' })[0].eingabe;
+  t('neu eingelesen: 04.01. am Donnerstag davor, der 28.12. steht nicht in der Datei und bleibt', [neu.due_dates, neu.due_until], [['2026-12-25', '2026-12-31', '2027-01-15'], ['2026-12-28', '2027-01-04', '2027-01-18']]);
+  t('… und die Warnung nennt genau diesen Tag', P.andereTage({ ...plan, objektIds: ['p'] }), [{ name: 'Restmüll', n: 1, abfuhr: '2027-01-04', bisher: '2027-01-01', jetzt: '2026-12-31' }]);
+  const hand = { ...s, due_dates: ['2026-12-30', '2027-01-15'], due_until: ['2027-01-04', '2027-01-18'] };
+  t('von Hand auf Mittwoch verschoben: bleibt', P.abfuhrAuftraege({ ...plan, services: [hand], propertyId: 'p', neueId: () => 'n' })[0].eingabe.due_dates, ['2026-12-30', '2027-01-15']);
+  const texte = readFileSync(path.join(S, 'i18n/de/od-pages.ts'), 'utf8');
+  t('der Hinweis nennt beide Tage', (texte.match(/außer am 25\. Dezember und an Neujahr\. Andere Feiertage rechnet die App nicht ein\./g) ?? []).length, 2);
 }
 
 console.log(`${ok} ok, ${fail} Fehler`);
