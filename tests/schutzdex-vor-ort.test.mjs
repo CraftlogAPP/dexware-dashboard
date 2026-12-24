@@ -21,7 +21,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const REPO = process.env.SCHUTZDEX_REPO ?? 'C:/Users/2easy/Desktop/SchutzDex';
+// Standard ist die erste Arbeitskopie, die „zuletzt nicht bestanden = offen“ (24.12.2026) schon kennt
+const kenntRegel = (r) => existsSync(path.join(r, 'src/lib/due.ts')) && readFileSync(path.join(r, 'src/lib/due.ts'), 'utf8').includes('letzterNachweisJePaar');
+const REPOS = process.env.SCHUTZDEX_REPO ? [process.env.SCHUTZDEX_REPO] : ['C:/Users/2easy/Desktop/SchutzDex', 'C:/Users/2easy/Desktop/_Arbeitskopien/SchutzDex/SchutzDex-wt-durchgefallen'];
+const REPO = REPOS.find(kenntRegel) ?? REPOS[0];
 const PGREPO = process.env.PRUEFDEX_REPO ?? 'C:/Users/2easy/Desktop/PruefDex';
 const pglitePfad = path.join(PGREPO, 'supabase/tests/node_modules/@electric-sql/pglite/dist/index.js');
 if (!existsSync(pglitePfad)) {
@@ -30,6 +33,10 @@ if (!existsSync(pglitePfad)) {
 }
 if (!existsSync(path.join(REPO, 'supabase/migrations/0001_init.sql'))) {
   console.error(`SchutzDex-Repo nicht gefunden: ${REPO} (SCHUTZDEX_REPO setzen).`);
+  process.exit(2);
+}
+if (!kenntRegel(REPO)) {
+  console.error(`SchutzDex-Stand zu alt: ${REPO} kennt „zuletzt nicht bestanden = offen“ noch nicht (SCHUTZDEX_REPO auf Zweig fix/durchgefallen oder neuer setzen).`);
   process.exit(2);
 }
 const { PGlite } = await import(pathToFileURL(pglitePfad).href);
@@ -58,6 +65,7 @@ const ORG2 = '00000000-0000-4000-8000-0000000000a2';
 const M1 = '00000000-0000-4000-8000-0000000000c1';
 const M2 = '00000000-0000-4000-8000-0000000000c2';
 const M3 = '00000000-0000-4000-8000-0000000000c3'; // inaktiv
+const M4 = '00000000-0000-4000-8000-0000000000c4'; // nur im Vergleich mit der App
 const MX = '00000000-0000-4000-8000-0000000000c9'; // Mitarbeiter des fremden Betriebs
 const B1 = '00000000-0000-4000-8000-0000000000d1';
 const B2 = '00000000-0000-4000-8000-0000000000d2'; // ohne Fragen
@@ -94,7 +102,7 @@ async function gegenApp() {
   const JETZT = [new Date(2026, 10, 19, 9, 0), new Date(2027, 1, 28, 23, 30), new Date(2028, 1, 29, 0, 10), new Date(2026, 2, 29, 2, 30)];
   const ZEITEN = [undefined, '2025-11-19T08:00:00.000Z', '2025-11-20T08:00:00.000Z', '2025-11-18T23:30:00.000Z', '2025-12-18T10:00:00.000Z', '2025-12-19T10:00:00.000Z', '2025-12-20T10:00:00.000Z',
     '2024-02-29T10:00:00.000Z', '2026-11-19T06:00:00.000Z', '2026-01-01T00:00:00.000Z', '2020-05-05T05:05:05.000Z', '2026-03-29T01:30:00.000Z', '2027-02-27T22:59:00.000Z'];
-  const kurz = (i) => ({ state: i.state, dueAt: i.dueAt?.getTime() ?? null, daysLeft: i.daysLeft });
+  const kurz = (i) => ({ state: i.state, dueAt: i.dueAt?.getTime() ?? null, daysLeft: i.daysLeft, failedAt: i.failedAt?.getTime() ?? null });
   let abw = [];
   for (const now of JETZT) for (const z of ZEITEN) {
     const a = WEB.dueInfo(z, now);
@@ -109,31 +117,36 @@ async function gegenApp() {
 
   const NACHWEISE = [
     { member_id: M1, briefing_id: B1, check_passed: true, abgeschlossen_am: '2025-10-01T08:00:00.000Z' }, // abgelaufen
-    { member_id: M1, briefing_id: B1, check_passed: false, abgeschlossen_am: '2026-11-01T08:00:00.000Z' }, // durchgefallen zählt nicht
+    { member_id: M1, briefing_id: B1, check_passed: false, abgeschlossen_am: '2025-09-01T08:00:00.000Z' }, // früher durchgefallen, danach bestanden → zählt nicht mehr
     { member_id: M1, briefing_id: B2, check_passed: true, abgeschlossen_am: '2026-06-01T08:00:00.000Z' },
     { member_id: M2, briefing_id: B1, check_passed: true, abgeschlossen_am: '2025-12-01T08:00:00.000Z' }, // bald fällig
     { member_id: M2, briefing_id: B1, check_passed: true, abgeschlossen_am: '2025-01-01T08:00:00.000Z' },
     { member_id: M2, briefing_id: B2, check_passed: true, abgeschlossen_am: '2026-06-01T08:00:00.000Z' },
+    { member_id: M4, briefing_id: B1, check_passed: true, abgeschlossen_am: '2026-10-01T08:00:00.000Z' }, // später durchgefallen → offen
+    { member_id: M4, briefing_id: B1, check_passed: false, abgeschlossen_am: '2026-11-01T09:00:00+01:00' },
+    { member_id: M4, briefing_id: B2, check_passed: true, abgeschlossen_am: '2026-10-01T08:00:00.000Z' },
     { member_id: null, briefing_id: B1, check_passed: true, abgeschlossen_am: '2026-06-01T08:00:00.000Z' }, // Mitarbeiter gelöscht
     { member_id: M3, briefing_id: null, check_passed: true, abgeschlossen_am: '2026-06-01T08:00:00.000Z' }, // Unterweisung gelöscht
   ];
-  const lw = WEB.lastPassedByPair(NACHWEISE);
-  const la = APP.lastPassedByPair(NACHWEISE);
-  check('lastPassedByPair wie in der App (nur bestandene, je Paar Mitarbeiter × Unterweisung der jüngste)', gleich([...lw].sort(), [...la].sort()) && lw.size === 4 && lw.get(`${M2}|${B1}`) === '2025-12-01T08:00:00.000Z', [...lw]);
+  const lw = WEB.letzterNachweisJePaar(NACHWEISE);
+  const la = APP.letzterNachweisJePaar(NACHWEISE);
+  check('letzterNachweisJePaar wie in der App (je Paar Mitarbeiter × Unterweisung der jüngste, mit Ergebnis)', gleich([...lw].sort(), [...la].sort()) && lw.size === 6 && lw.get(`${M2}|${B1}`).am === '2025-12-01T08:00:00.000Z' && lw.get(`${M4}|${B1}`).bestanden === false, [...lw]);
   abw = [];
-  for (const m of [M1, M2, M3]) for (const liste of [[], [B1], [B1, B2], [B2]]) {
+  for (const m of [M1, M2, M3, M4]) for (const liste of [[], [B1], [B1, B2], [B2]]) {
     const a = WEB.memberStatus(m, liste, lw, JETZT[0]);
     const b = APP.memberStatus(m, liste, la, JETZT[0]);
     const flach = (s) => ({ ...s, nextDue: s.nextDue?.getTime() ?? null, items: s.items.map((i) => [i.briefingId, kurz(i.info)]) });
-    if (!gleich(flach(a), flach(b)) || WEB.memberStatusLabel(a) !== APP.memberStatusLabel(b) || WEB.memberStatusBadge(a) !== APP.memberStatusBadge(b)) abw.push({ m, liste });
+    if (!gleich(flach(a), flach(b)) || WEB.memberStatusLabel(a) !== APP.memberStatusLabel(b) || WEB.memberStatusBadge(a) !== APP.memberStatusBadge(b) || a.items.some((it, i) => WEB.dueLabel(it.info) !== APP.dueLabel(b.items[i].info))) abw.push({ m, liste });
   }
-  check('memberStatus / Label / Badge: 12 Fälle wie in der App', abw.length === 0, abw);
+  check('memberStatus / Label / Badge: 16 Fälle wie in der App', abw.length === 0, abw);
   const s1 = WEB.memberStatus(M1, [B1, B2], lw, JETZT[0]);
   const s2 = WEB.memberStatus(M2, [B1, B2], lw, JETZT[0]);
   const s3 = WEB.memberStatus(M3, [B1, B2], lw, JETZT[0]);
   check('… Stichprobe: abgelaufen / bald fällig / noch nie — „Unterwiesen ✓“ nur, wenn ALLE Unterweisungen aktuell sind',
     s1.state === 'expired' && WEB.memberStatusBadge(s1) === 'Abgelaufen' && s2.state === 'soon' && WEB.memberStatusBadge(s2) === 'Bald fällig' && s3.state === 'partial' &&
       WEB.memberStatusBadge(s3) === '0 von 2' && WEB.memberStatusBadge(WEB.memberStatus(M2, [B2], lw, JETZT[0])) === 'Unterwiesen ✓', [s1.state, s2.state, s3.state]);
+  const s4 = WEB.memberStatus(M4, [B1, B2], lw, JETZT[0]);
+  check('… zuletzt nicht bestanden: offen und rot, auch wenn früher bestanden war', s4.state === 'failed' && WEB.memberStatusBadge(s4) === 'Nicht bestanden' && WEB.memberStatusLabel(s4) === '1 nicht bestanden · 1 von 2 Unterweisungen aktuell' && WEB.dueLabel(s4.items[0].info) === 'Nicht bestanden am 01.11.2026 — bitte wiederholen', [s4.state, WEB.memberStatusLabel(s4)]);
 
   // --- Inhalt und Fragen defensiv lesen
   const V = await ladeApp('lib/aiValidate.ts');
@@ -170,7 +183,9 @@ async function gegenApp() {
   // --- Spalten der Zeile
   const queries = liesApp('lib/queries.ts');
   const block = queries.slice(queries.indexOf('export async function createCompletion(')).match(/const row = \{\n([\s\S]*?)\n  \};/)?.[1] ?? '';
-  const appSpalten = [...block.matchAll(/^\s{4}([a-z_]+): /gm)].map((m) => m[1]).sort();
+  // Sprache der Unterweisung (App seit 23.12.2026) schreibt nur die App: im Web wird nur auf Deutsch unterwiesen, leer = ohne Angabe
+  const NUR_APP = ['sprache', 'uebersetzung_hash'];
+  const appSpalten = [...block.matchAll(/^\s{4}([a-z_]+): /gm)].map((m) => m[1]).filter((s) => !NUR_APP.includes(s)).sort();
   const voll = buildCompletionRow({ id: N1, at: '2026-11-19T08:12:41.000Z', orgId: ORG, memberId: M1, memberName: 'Max Huber', briefingId: B1, briefingVersion: 1, briefingTitel: ' Leitern und Tritte ',
     score: 100, passed: true, signature: SIG, deviceInfo: 'web (iPhone; CPU iPhone OS 18_1 like Mac OS X)', contentHash: HASH, trainer: ' Alex Chef ' });
   check(`Nachweis hat dieselben ${appSpalten.length} Spalten wie createCompletion der App`, appSpalten.length === 14 && gleich(Object.keys(voll).sort(), appSpalten), { web: Object.keys(voll).sort(), app: appSpalten });
@@ -301,9 +316,9 @@ async function pruefe(voll, nachtrag, marke) {
   r = await t.versuch(U, 'public.completion', zeile(durchgefallen));
   check2('Nicht bestandener Check wird als Teilnahme gespeichert (check_passed = false)', r === null && (await q(`select check_passed from public.completion where id = $1`, [N3]))[0]?.check_passed === false, r);
   r = (await t.als(U, () => t.db.query(`select id, member_id, briefing_id, check_passed, abgeschlossen_am from public.completion order by abgeschlossen_am desc`))).rows;
-  const stand = WEB.lastPassedByPair(r.map((c) => ({ ...c, abgeschlossen_am: c.abgeschlossen_am.toISOString() })));
-  check2('Was die Listen lesen (schmale Spalten ohne Unterschrift): 3 Nachweise; bestanden zählt für die Frist, durchgefallen nicht',
-    r.length === 3 && stand.size === 2 && stand.has(`${M1}|${B1}`) && stand.has(`${M2}|${B2}`) && !stand.has(`${M2}|${B1}`), [...stand.keys()]);
+  const stand = WEB.letzterNachweisJePaar(r.map((c) => ({ ...c, abgeschlossen_am: c.abgeschlossen_am.toISOString() })));
+  check2('Was die Listen lesen (schmale Spalten ohne Unterschrift): 3 Nachweise; bestanden zählt für die Frist, durchgefallen gilt als offen',
+    r.length === 3 && stand.size === 3 && stand.get(`${M1}|${B1}`).bestanden && stand.get(`${M2}|${B2}`).bestanden && !stand.get(`${M2}|${B1}`).bestanden, [...stand]);
 
   // ---------------------------------------------------------------- 3) Fremder Betrieb wird abgelehnt
   r = await t.versuch(X, 'public.completion', zeile({ ...voll, id: N4 }));

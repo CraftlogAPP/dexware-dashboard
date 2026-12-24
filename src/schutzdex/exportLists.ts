@@ -1,9 +1,9 @@
 // SchutzDex — Unterweisungen als Excel-Liste (Dashboard). Reine Logik ohne React.
 //
 // Zweck: AUSWERTEN (wer ist unterwiesen, wer muss was bis wann, Historie). Kein Nachweis — eine Excel-Datei lässt sich
-// ändern; rechtssicher bleiben die unterschriebenen Nachweise in SchutzDex (Unterschrift, Prüfcode).
+// ändern; als Nachweis dienen die unterschriebenen Nachweise in SchutzDex (Unterschrift, Prüfcode).
 // Fälligkeit 1:1 wie die App und die Handy-Ansicht „Vor Ort“ (vorOrt/due.ts, gegen die App getestet): jede Unterweisung
-// des Betriebs gilt für jeden AKTIVEN Mitarbeiter, gültig 1 Jahr ab dem letzten BESTANDENEN Nachweis.
+// des Betriebs gilt für jeden AKTIVEN Mitarbeiter, fällig 1 Jahr nach dem jüngsten Nachweis; zuletzt nicht bestanden = offen.
 // Zuweisungen (gibt es nur im Dashboard) stehen mit der Logik der Seite „Zuweisungen“ (labels.ts → isOverdue) in einem
 // eigenen Blatt — nur wenn es welche gibt.
 // Aufbau: „Übersicht“ (Matrix Mitarbeiter × Unterweisung), „Zu unterweisen“ (wer muss was bis wann), „Nachweise“,
@@ -13,17 +13,17 @@ import { ExportNotice, type XlsxCell, type XlsxSheet, type XlsxValue } from '../
 import { fmtDateTime, toInputDate } from '../lib/format';
 import type { Org } from '../lib/orgApi';
 import { isOverdue } from './labels';
-import { DUE_SOON_DAYS, dueInfo, fmtDate as fmtDay, lastPassedByPair, memberStatus, memberStatusLabel, type DueInfo } from './vorOrt/due';
+import { DUE_SOON_DAYS, dueInfo, fmtDate as fmtDay, letzterNachweisJePaar, memberStatus, memberStatusLabel, type DueInfo } from './vorOrt/due';
 import { ASSIGNMENT_STATUS_LABELS, type Assignment, type Briefing, type CompletionExportRow, type Member } from './types';
 
 export const EXPORT_TZ = 'Europe/Berlin';
 
 export const EXPORT_NOTE =
-  'Arbeitsliste zum Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; rechtssicherer Nachweis sind die unterschriebenen Nachweise in SchutzDex.';
+  'Arbeitsliste zum Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; als Nachweis dienen die unterschriebenen Nachweise in SchutzDex.';
 
 const DUE_NOTE =
-  'Wie in der App: Jede Unterweisung gilt für jeden aktiven Mitarbeiter, gültig 1 Jahr ab dem letzten BESTANDENEN Nachweis ' +
-  '(gleicher Kalendertag, 29.02. → 28.02.); ein nicht bestandener Verständnis-Check erneuert die Frist nicht. ' +
+  'Wie in der App: Jede Unterweisung gilt für jeden aktiven Mitarbeiter und ist 1 Jahr nach dem jüngsten bestandenen Nachweis wieder fällig ' +
+  '(gleicher Kalendertag, 29.02. → 28.02.). Wurde sie zuletzt nicht bestanden, ist sie offen, bis sie wieder bestanden ist. ' +
   `Am Fälligkeitstag gilt sie als fällig („heute fällig“), „bald fällig“ = in höchstens ${DUE_SOON_DAYS} Tagen. ` +
   'Tage bis fällig: negativ = überfällig. Inaktive Mitarbeiter stehen nur im Blatt „Nachweise“.';
 
@@ -43,15 +43,23 @@ export const WIEDERHOLUNG: Record<string, string> = { jaehrlich: 'Jährlich', ha
 
 const cmpText = (a: string, b: string) => a.localeCompare(b, 'de', { sensitivity: 'base', numeric: true });
 const cmpStr = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-/** Schlüssel wie lastPassedByPair (vorOrt/due.ts, auch stand.ts). */
+/** Schlüssel wie letzterNachweisJePaar (vorOrt/due.ts). */
 const pair = (memberId: string, briefingId: string) => `${memberId}|${briefingId}`;
 const day = (d: Date | null): string | null => (d ? toInputDate(d) : null);
 /** Tage bis fällig — -0 als 0 schreiben. */
 const days = (info: DueInfo): number | null => (info.daysLeft == null ? null : info.daysLeft || 0);
 const proofCode = (hash: string | null | undefined) => (hash ? hash.slice(0, 12) : null);
 
-/** Zelle der Matrix — Zustand aus dueInfo (wie „Stand je Unterweisung“ in Vor Ort), kurz formuliert. */
+/** Letzter bestandener Nachweis je Paar, nur für die Spalten „Zuletzt bestanden“ (der Stand kommt aus letzterNachweisJePaar). */
+function zuletztBestanden(completions: CompletionExportRow[]): Map<string, string> {
+  const map = new Map<string, string>();
+  for (const [k, l] of letzterNachweisJePaar(completions.filter((c) => c.check_passed))) map.set(k, l.am);
+  return map;
+}
+
+/** Zelle der Matrix — Zustand aus memberStatus (wie „Stand je Unterweisung“ in Vor Ort), kurz formuliert. */
 function matrixCell(info: DueInfo, lastAt: string | undefined): XlsxCell {
+  if (info.state === 'failed') return { v: `nicht bestanden am ${fmtDay(info.failedAt!)} — bitte wiederholen`, bold: true };
   if (info.state === 'never' || !lastAt || !info.dueAt) return { v: 'offen — noch nicht unterwiesen' };
   const done = fmtDay(new Date(lastAt));
   const due = fmtDay(info.dueAt);
@@ -64,6 +72,7 @@ function matrixCell(info: DueInfo, lastAt: string | undefined): XlsxCell {
 
 function standLabel(info: DueInfo): string {
   if (info.state === 'never') return 'noch nicht unterwiesen';
+  if (info.state === 'failed') return 'nicht bestanden';
   if (info.state === 'overdue') return info.daysLeft === 0 ? 'heute fällig' : 'überfällig';
   return info.state === 'soon' ? 'bald fällig' : 'aktuell';
 }
@@ -109,11 +118,12 @@ export function briefingSheets(input: BriefingExportInput): XlsxSheet[] {
 
   const memberById = new Map(input.members.map((m) => [m.id, m]));
   const briefingById = new Map(input.briefings.map((b) => [b.id, b]));
-  const lastPassed = lastPassedByPair(input.completions);
+  const letzte = letzterNachweisJePaar(input.completions);
+  const lastPassed = zuletztBestanden(input.completions);
   const briefingIds = briefings.map((b) => b.id);
 
   // ---------------------------------------------------------------- Übersicht + Zu unterweisen
-  const count = { overdue: 0, today: 0, never: 0, soon: 0, ok: 0, allCurrent: 0 };
+  const count = { overdue: 0, today: 0, failed: 0, never: 0, soon: 0, ok: 0, allCurrent: 0 };
   interface Todo {
     m: Member;
     b: Briefing;
@@ -121,25 +131,27 @@ export function briefingSheets(input: BriefingExportInput): XlsxSheet[] {
     lastAt: string | undefined;
     rank: number;
   }
+  const RANG = { overdue: 0, failed: 1, never: 2, soon: 3, ok: 4 };
   const todo: Todo[] = [];
   const matrixRows = active.map((m) => {
-    const st = memberStatus(m.id, briefingIds, lastPassed, now);
+    const st = memberStatus(m.id, briefingIds, letzte, now);
     if (st.state === 'ok' || st.state === 'soon') count.allCurrent++;
     const cells = st.items.map(({ briefingId, info }, i) => {
       const lastAt = lastPassed.get(pair(m.id, briefingId));
       if (info.state === 'overdue') count[info.daysLeft === 0 ? 'today' : 'overdue']++;
       else count[info.state]++;
-      if (info.state !== 'ok') todo.push({ m, b: briefings[i], info, lastAt, rank: info.state === 'overdue' ? 0 : info.state === 'never' ? 1 : 2 });
+      if (info.state !== 'ok') todo.push({ m, b: briefings[i], info, lastAt, rank: RANG[info.state] });
       return matrixCell(info, lastAt);
     });
-    return [m.name, m.taetigkeit, { v: memberStatusLabel(st), bold: st.state === 'expired' }, ...cells];
+    return [m.name, m.taetigkeit, { v: memberStatusLabel(st), bold: st.state === 'expired' || st.state === 'failed' }, ...cells];
   });
 
-  // dringend zuerst: überfällig (ältestes zuerst), noch nie unterwiesen, bald fällig (nächstes zuerst)
+  // dringend zuerst: überfällig (ältestes zuerst), nicht bestanden (am längsten offen zuerst), noch nie unterwiesen, bald fällig
+  const tag = (i: DueInfo) => (i.dueAt ?? i.failedAt)?.getTime() ?? 0;
   todo.sort(
     (x, y) =>
       x.rank - y.rank ||
-      (x.info.dueAt?.getTime() ?? 0) - (y.info.dueAt?.getTime() ?? 0) ||
+      tag(x.info) - tag(y.info) ||
       cmpText(x.m.name, y.m.name) ||
       cmpText(x.b.titel, y.b.titel),
   );
@@ -147,7 +159,7 @@ export function briefingSheets(input: BriefingExportInput): XlsxSheet[] {
     m.name,
     m.taetigkeit,
     b.titel,
-    { v: standLabel(info), bold: info.state === 'overdue' },
+    { v: standLabel(info), bold: info.state === 'overdue' || info.state === 'failed' },
     day(info.dueAt),
     days(info),
     lastAt ?? null,
@@ -165,6 +177,8 @@ export function briefingSheets(input: BriefingExportInput): XlsxSheet[] {
     if (b) return b.titel;
     return c.briefing_titel ? `${c.briefing_titel} (Unterweisung gelöscht)` : '(Unterweisung gelöscht)';
   };
+  // nach einem nicht bestandenen Check gilt keine Frist mehr, bis wieder bestanden ist — auch nicht aus dem älteren Nachweis
+  const offenSeitCheck = (c: CompletionExportRow) => !!c.member_id && !!c.briefing_id && letzte.get(pair(c.member_id, c.briefing_id))?.bestanden === false;
   const failed = completions.filter((c) => !c.check_passed).length;
   const completionRows = completions.map((c) => [
     c.abgeschlossen_am,
@@ -174,8 +188,7 @@ export function briefingSheets(input: BriefingExportInput): XlsxSheet[] {
     c.briefing_version,
     c.check_passed ? 'bestanden' : 'nicht bestanden',
     c.check_score,
-    // eine durchgefallene Unterweisung erneuert die Frist nicht (lastPassedByPair) → kein „gültig bis“
-    c.check_passed ? day(dueInfo(c.abgeschlossen_am, now).dueAt) : null,
+    c.check_passed && !offenSeitCheck(c) ? day(dueInfo(c.abgeschlossen_am, now).dueAt) : null,
     c.signed_name,
     c.unterwiesen_von ?? null,
     c.device_info,
@@ -217,7 +230,7 @@ export function briefingSheets(input: BriefingExportInput): XlsxSheet[] {
         { header: 'Version', kind: 'int' },
         { header: 'Verständnis-Check' },
         { header: 'Richtig (%)', kind: 'int' },
-        { header: 'Gültig bis / fällig am', kind: 'date' },
+        { header: 'Nächste fällig am', kind: 'date' },
         { header: 'Unterschrieben als' },
         { header: 'Unterwiesen von' },
         { header: 'Gerät' },
@@ -276,6 +289,7 @@ export function briefingSheets(input: BriefingExportInput): XlsxSheet[] {
       ['Alles aktuell', `${count.allCurrent} von ${active.length} aktiven Mitarbeitern`],
       ['Überfällig', int(count.overdue, count.overdue > 0)],
       ['Heute fällig', int(count.today, count.today > 0)],
+      ['Nicht bestanden', int(count.failed, count.failed > 0)],
       ['Noch nicht unterwiesen', int(count.never)],
       ['Bald fällig', int(count.soon)],
       ['Nachweise', failed ? `${completions.length} (davon ${failed} Check nicht bestanden)` : int(completions.length)],
@@ -283,7 +297,7 @@ export function briefingSheets(input: BriefingExportInput): XlsxSheet[] {
       ['', null],
       ['Hinweis', EXPORT_NOTE],
       ['Fristen', DUE_NOTE],
-      ['Zählung', 'Überfällig, heute fällig, noch nicht unterwiesen und bald fällig zählen Paare Mitarbeiter × Unterweisung (Blatt „Zu unterweisen“).'],
+      ['Zählung', 'Überfällig, heute fällig, nicht bestanden, noch nicht unterwiesen und bald fällig zählen Paare Mitarbeiter × Unterweisung (Blatt „Zu unterweisen“).'],
       ...(input.assignments.length
         ? ([['Status Zuweisungen', 'Status wie auf der Seite „Zuweisungen“: offen mit überschrittenem Fälligkeitsdatum = überfällig. Zuweisungen legt nur das Dashboard an — die Fälligkeit in der Übersicht folgt der App.']] as [string, string][])
         : []),

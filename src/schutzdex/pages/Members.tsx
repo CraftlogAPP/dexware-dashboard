@@ -120,11 +120,11 @@ export function Members() {
                 </thead>
                 <tbody>
                   {(() => {
-                  // Stand je Mitarbeiter wie in der App (jede Unterweisung, ein Jahr ab dem letzten bestandenen Nachweis)
+                  // Stand je Mitarbeiter wie in der App (jede Unterweisung, ein Jahr ab dem jüngsten Nachweis, nicht bestanden = offen)
                   const stand = bueroStand(members, briefings, completions);
                   return members.map((m) => {
                     const st = stand.jeMitarbeiter.get(m.id);
-                    const ton = st?.state === 'expired' ? 'red' : st?.state === 'ok' ? 'green' : st?.state === 'none' ? '' : 'amber';
+                    const ton = st?.state === 'expired' || st?.state === 'failed' ? 'red' : st?.state === 'ok' ? 'green' : st?.state === 'none' ? '' : 'amber';
                     const last = completions.find((c) => c.member_id === m.id);
                     return (
                       <tr key={m.id}>
