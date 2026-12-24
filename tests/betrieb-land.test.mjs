@@ -11,7 +11,7 @@ const gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 for (const land of ['DE', 'AT', 'CH']) check(`${land}: Auswahl unverändert`, gleich(landWahl(DACH, land), DACH), landWahl(DACH, land));
 check('ohne Land: Auswahl unverändert', gleich(landWahl(DACH, ''), DACH));
 check('Italien steht als viertes dabei, mit seinem Code', gleich(landWahl(DACH, 'IT'), [...DACH, { value: 'IT', label: 'Italien' }]), landWahl(DACH, 'IT'));
-for (const s of ['pl', 'fr', 'en']) await K.spracheLaden(s);
+globalThis.__dexwareWb = { pl: {}, fr: {}, en: {} }; // im Browser lädt die Seite das Wörterbuch, hier reicht ein leeres
 check('Name in der Sprache der Seite', K.inSprache('pl', () => landName('IT')) === 'Włochy' && K.inSprache('fr', () => landName('PL')) === 'Pologne' && K.inSprache('en', () => landName('GB')) === 'United Kingdom');
 check('unbekannter Wert: der Wert selbst', landName('X1') === 'X1' && landName('Italien') === 'Italien', [landName('X1'), landName('Italien')]);
 const team = quelle('src/components/TeamPage.tsx');
