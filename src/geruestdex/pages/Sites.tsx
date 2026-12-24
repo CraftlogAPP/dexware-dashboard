@@ -22,6 +22,7 @@ import { GERUESTDEX_EXPORT, savePruefbuch } from '../exportLists';
 import { lastInspectionBySite } from '../labels';
 import { SiteDialog } from '../dialogs';
 import type { Damage, Scaffold, Site } from '../types';
+import { artKurz } from '../../pruefen/landTexte';
 import { OrteLeer } from '../../pruefen/Leer';
 import { OrtsTabelle } from '../../pruefen/DashListen';
 import { dueOverview } from '../../lib/pruefExport';
@@ -94,7 +95,7 @@ export function Sites() {
           <ExcelButton
             label="Prüfbuch (Excel)"
             onExport={exportExcel}
-            title="Alle Baustellen und Gerüste als Excel-Datei: letzte Prüfung, nächste Prüfung (befähigte Person) fällig am, offene Mängel"
+            title={`Alle Baustellen und Gerüste als Excel-Datei: letzte Prüfung, nächste ${artKurz(GERUESTDEX_VOR_ORT, org?.org.land, 'expert', GERUESTDEX_EXPORT.dueName)} fällig am, offene Mängel`}
           />
           {canImport && (
             <Link className="btn ghost" to="import" title="Baustellen und ihre Gerüste aus einer Excel- oder CSV-Liste übernehmen — auch das Prüfbuch lässt sich wieder einlesen">

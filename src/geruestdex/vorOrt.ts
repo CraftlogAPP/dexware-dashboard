@@ -13,6 +13,7 @@ import {
   INSPECTION_INTERVAL_DAYS,
   INSPECTION_LABELS,
   INSPECTION_SHORT,
+  NEUTRAL,
   SEVERITY_HINTS,
   SEVERITY_LABELS,
   SEVERITY_SHORT,
@@ -82,6 +83,7 @@ export const GERUESTDEX_VOR_ORT: PruefConfig = {
   // Die Fälligkeit der Baustelle hängt an der Prüfung durch die befähigte Person (bei längerer Standzeit alle 30 Tage;
   // in Großbritannien, Irland und Finnland alle 7 Tage, recht.ts).
   dueKind: 'expert',
+  neutral: NEUTRAL,
   dueIntervalDays: () => INSPECTION_INTERVAL_DAYS.expert,
   landRecht: {
     tabelle: RECHT,

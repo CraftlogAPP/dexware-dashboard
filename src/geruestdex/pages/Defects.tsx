@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { ohneQuelle } from '../../pruefen/landTexte';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
 import { fmtDateTime } from '../../lib/format';
@@ -103,7 +104,7 @@ export function Defects() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Gemeldete Mängel im Ampelverfahren (DGUV Information 201-011) mit
+        {ohneQuelle(org?.org.land, 'Gemeldete Mängel im Ampelverfahren (DGUV Information 201-011)')} mit
         Behebungs-Vermerk — Rot heißt: Gerüst sofort sperren. Die Behebung kommt als Vermerk dazu, der Mangel bleibt im Verlauf.
       </p>
 
