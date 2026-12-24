@@ -285,6 +285,8 @@ export function fmtDuration(ms: number): string {
   return $t('wd.routes.stdMin', { floor: Math.floor(min / 60), w: min % 60 });
 }
 export function fmtPct(n: number | null | undefined): string {
+  // „100 %“ nur, wenn es wirklich 100 sind
+  if (n != null && n < 100 && n > 99.9) n = 99.9;
   return n == null ? '—' : `${n.toLocaleString($gebiet('de-DE'), { maximumFractionDigits: 1 })} %`;
 }
 /**

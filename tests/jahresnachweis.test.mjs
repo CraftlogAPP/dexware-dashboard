@@ -167,6 +167,9 @@ teil('Kennzahlen fürs Deckblatt');
   check('1 von 300 ist nicht „0 %“', J.quoteText({ termine: 300, erledigt: 1 }) === '1 %');
   check('alles erledigt = 100 %', J.quoteText({ termine: 7, erledigt: 7 }) === '100 %');
   check('0 erledigt = 0 %', J.quoteText({ termine: 7, erledigt: 0 }) === '0 %');
+  const H = await web('src/objektdex/heute.ts');
+  check('Soll/Ist-Seite rechnet gleich: 299 von 300 = 99, 300 von 300 = 100, ohne Soll nichts', H.quoteProzent(299, 300) === 99 && H.quoteProzent(300, 300) === 100 && H.quoteProzent(0, 0) === null
+    && readFileSync(new URL('../src/objektdex/pages/SollIst.tsx', import.meta.url), 'utf8').includes('const pct = quoteProzent(ist, soll);'));
   check('anzahl: Einzahl/Mehrzahl', J.anzahl(1, 'Einsatz', 'Einsätze') === '1 Einsatz' && J.anzahl(1200, 'Einsatz', 'Einsätze') === '1.200 Einsätze');
 }
 

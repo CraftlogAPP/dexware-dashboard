@@ -23,7 +23,7 @@ import { ACTION_LABELS, rechtsBasis, type OperationAction, type OperationWithPho
 import { WETTER_PDF_STYLE, wetterAnhangHtml, type WetterBeleg, type WetterInfo } from './wetterBeleg';
 import { ART_NAME } from './wetterGuide';
 import { ANBIETER, NICHT_BETEILIGT, type WetterAnbieter } from './wetterQuelle';
-import type { Track } from './routes';
+import { fmtPct, type Track } from './routes';
 import { $t, $sprache } from '../i18n/index.ts';
 import { laengeWert } from '../lib/masse.ts';
 import '../i18n/de/wd.ts';
@@ -622,7 +622,7 @@ function fahrtenTabelle(fahrten: AkteFahrt[], tz: string): string {
         <td>${f.canceled ? `<s>${esc(ACTION_LABELS[f.action] ?? '')}</s><br><b>${$t('wd.schadenfallAkte.storniert')}</b>` : esc(ACTION_LABELS[f.action] ?? '')}</td>
         <td>${esc(gritLabel(f.grit_material, f.grit_amount))}</td>
         <td>${f.naehe ? $t('wd.schadenfallAkte.caMUmUhr', { m: laengeWert(f.naehe.m), esc: esc(uhrzeit(Date.parse(f.naehe.at), tz)) }) : $t('wd.schadenfallAkte.keineSpurBzwObjekt')}</td>
-        <td>${f.coverage_pct === null ? '—' : `${Math.round(f.coverage_pct)} %`}</td>
+        <td>${fmtPct(f.coverage_pct)}</td>
         <td>${esc(f.performer_name ?? '—')}</td></tr>`,
     )
     .join('');

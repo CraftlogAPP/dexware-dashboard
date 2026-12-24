@@ -147,6 +147,13 @@ const vollText = nurText(voll);
   check('5d je Einsatz Prüfcode, GPS-Abstand, Person, Streumittel', /Prüfcode b27c2e9a41b5/.test(vollText) && /4 m vom Objekt/.test(vollText) && /M\. Berger/.test(vollText) && /Splitt \(15 kg\)/.test(vollText));
   check('5e Fotos als kleine Bilder (eingebettet, 120 px)', (voll.match(/<img src="data:image\/png;base64/g) ?? []).length === 4 && voll.includes('.photos img { width: 120px;'));
   check('5f Fahrt-Tabelle mit nächstem Punkt und Prüfcode', /Fahrten mit Bezug zum Objekt/.test(vollText) && /ca\. 8 m um 05:49 Uhr/.test(vollText) && /Prüfcode f1e2d3c4b5a6/.test(vollText));
+  {
+    const abdeckung = (pct) => {
+      const x = B.akteBeispiel('voll');
+      return / ca\. 8 m um 05:49 Uhr (\S+) %/.exec(nurText(A.buildAkteHtml({ ...x, fahrten: x.fahrten.map((f) => ({ ...f, coverage_pct: pct })) })))?.[1];
+    };
+    check('5f2 Strecke abgedeckt mit einer Nachkommastelle, 100 nur bei wirklich 100', abdeckung(99.6) === '99,6' && abdeckung(99.97) === '99,9' && abdeckung(100) === '100' && abdeckung(96) === '96', [99.6, 99.97, 100, 96].map(abdeckung));
+  }
   check('5g Wetter: Zelle, Herkunft erklärt, Stunde des Zeitpunkts markiert', /Wetterzelle z4864_1054 \(Musterhausen\)/.test(vollText) && /GS-Analyse = GeoSphere Austria, Kurzfrist-Analyse/.test(vollText) && /<tr class="ak-z"><td>Do 07:00<\/td>/.test(voll));
   check('5h stündlich 49 Zeilen in zwei Tabellen (24 davor, 25 ab dem Zeitpunkt)', (voll.match(/<tr(?: class="ak-z")?><td>(Mi|Do|Fr) \d\d:00<\/td><td class="r">/g) ?? []).length === 49);
   check('5i Glätte-Stufe nicht erfunden: ehrlicher Hinweis', /Eine stündliche Glätte-Einschätzung speichert WinterDex nicht/.test(vollText));

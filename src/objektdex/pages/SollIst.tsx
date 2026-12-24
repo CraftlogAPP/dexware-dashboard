@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { useOd } from '../context';
-import { alsTurnus, fehlendeTermine } from '../heute';
+import { alsTurnus, fehlendeTermine, quoteProzent } from '../heute';
 import { SollIstBadge } from '../parts';
 import { abfuhrTagZu, addMonths, cadenceText, formatTagKurz, lastOfMonth, todayBerlin, type Day } from '../turnus';
 import type { OdService } from '../types';
@@ -103,7 +103,7 @@ export function SollIst() {
               const r = rows[i] ?? [];
               const soll = r.reduce((a, x) => a + (x.soll ?? 0), 0);
               const ist = r.reduce((a, x) => a + (x.soll == null ? 0 : Math.min(x.ist, x.soll)), 0);
-              const pct = soll ? Math.round((ist / soll) * 100) : null;
+              const pct = quoteProzent(ist, soll);
               return (
                 <div key={p.id} className="card od-sollist-card">
                   <div className="section-head" style={{ marginTop: 0 }}>

@@ -113,3 +113,12 @@ export function fehlendeTermine(row: Pick<OdSollIstRow, 'service_id' | 'soll' | 
   });
   return fehlt.length === row.soll - row.ist ? fehlt : null;
 }
+
+/** Erfüllte Termine in ganzen Prozent: 100 nur, wenn wirklich alles erledigt ist, und nie 0, wenn etwas erledigt ist. null = kein Soll. */
+export function quoteProzent(erledigt: number, termine: number): number | null {
+  if (termine <= 0) return null;
+  const p = Math.round((erledigt / termine) * 100);
+  if (p >= 100 && erledigt < termine) return 99;
+  if (p <= 0 && erledigt > 0) return 1;
+  return p;
+}

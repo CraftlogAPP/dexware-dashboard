@@ -16,6 +16,7 @@ import { cmpKey } from '../lib/tableImport';
 import type { Org } from '../lib/orgApi';
 import { sameAddress } from '../winterdex/importObjects';
 import type { OperationWithPhotos } from '../winterdex/types';
+import { quoteProzent } from './heute';
 import { addDays, addMonths, daysBetween, formatDay, type Day } from './turnus';
 
 export const ZEITZONE = 'Europe/Vienna';
@@ -270,11 +271,8 @@ export function kennzahlen(x: {
 
 /** Soll/Ist-Quote als Text: „92 %“; 100 % nur bei allem erledigt, über 0 nie „0 %“; ohne feste Termine „—“. */
 export function quoteText(k: { termine: number; erledigt: number }): string {
-  if (k.termine <= 0) return '—';
-  let p = Math.round((k.erledigt / k.termine) * 100);
-  if (p >= 100 && k.erledigt < k.termine) p = 99;
-  if (p <= 0 && k.erledigt > 0) p = 1;
-  return `${p} %`;
+  const p = quoteProzent(k.erledigt, k.termine);
+  return p === null ? '—' : `${p} %`;
 }
 
 /** Zahl mit Einheit, deutsch: „1 Einsatz“, „12 Einsätze“ */
