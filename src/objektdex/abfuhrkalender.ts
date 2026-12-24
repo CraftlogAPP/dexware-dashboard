@@ -36,6 +36,19 @@ export interface KalenderErgebnis {
   mehrfach: Tonnenart[];
   /** Statt Terminen steht nur eine Nachricht des Entsorgers in der Datei („Bitte neu herunterladen“): ihr Wortlaut, sonst null */
   nurHinweis: string | null;
+  /** Ist es überhaupt ein Kalender? Auch ein leerer zählt. */
+  kalender: boolean;
+  /** Letzter vergangener Termin, null = keiner */
+  letzter: Day | null;
+}
+
+/**
+ * Ein Kalender ohne einen einzigen künftigen Termin, zum Beispiel der Plan vom Vorjahr. null = Es gibt welche, es ist gar kein
+ * Kalender, oder die App konnte Einträge nicht lesen und weiß es deshalb nicht.
+ */
+export function ohneTermine(e: KalenderErgebnis): { letzter: Day | null } | null {
+  if (!e.kalender || e.gruppen.length || e.nurHinweis || (e.nichtGelesen.length && !e.letzter)) return null;
+  return { letzter: e.letzter };
 }
 
 // ---------- Datei lesen ----------
@@ -245,7 +258,7 @@ export function tonnenart(name: string): Tonnenart {
 }
 
 /** Klingt nach einer Nachricht statt nach einer Tonne */
-const NACHRICHT = /hinweis|aender|aktualis|verfuegbar|achtung|wichtig|inform|mitteilung|abgelaufen|ungueltig|nicht gefunden|herunterlad|notice|warning|expired|update/;
+const NACHRICHT = /hinweis|aender|aktualis|verfuegbar|achtung|wichtig|inform|mitteilung|abgelaufen|ungueltig|nicht gefunden|herunterlad|laden? .*herunter|notice|warning|expired|update/;
 const VERSCHOBEN = /verschob|verleg|vorgezog|nachgeholt|nachhol|ersatz|feiertag|geaendert|abweichend|achtung|statt /;
 const MORGEN = /^\s*(?:erinnerung|reminder|hinweis)?\s*[:!–-]?\s*morgen\s*[:!–-]?\s+/i;
 
@@ -349,8 +362,9 @@ const RANG: Tonnenart[] = ['rest', 'bio', 'papier', 'verpackung', 'glas', 'sonst
 const HORIZONT = 800;
 
 export function leseKalender(datei: Uint8Array | string, heute: Day): KalenderErgebnis {
-  const alle = eintraege(typeof datei === 'string' ? datei : dateiText(datei));
-  const erg: KalenderErgebnis = { gruppen: [], termine: 0, gelesen: 0, vorbei: 0, abgesagt: 0, nichtGelesen: [], abendStunde: null, warVorabend: false, mehrfach: [], nurHinweis: null };
+  const text = typeof datei === 'string' ? datei : dateiText(datei);
+  const alle = eintraege(text);
+  const erg: KalenderErgebnis = { gruppen: [], termine: 0, gelesen: 0, vorbei: 0, abgesagt: 0, nichtGelesen: [], abendStunde: null, warVorabend: false, mehrfach: [], nurHinweis: null, kalender: /BEGIN:V(?:CALENDAR|EVENT)/i.test(text), letzter: null };
   // geänderte Einzeltermine einer Serie: der ursprüngliche Tag entfällt
   const ersetzt = new Map<string, Set<Day>>();
   for (const e of alle) if (e.ersetzt && e.uid) ersetzt.set(e.uid, (ersetzt.get(e.uid) ?? new Set<Day>()).add(e.ersetzt));
@@ -394,6 +408,7 @@ export function leseKalender(datei: Uint8Array | string, heute: Day): KalenderEr
       spanne.set(name, sp ? [d < sp[0] ? d : sp[0], d > sp[1] ? d : sp[1]] : [d, d]);
       if (d < heute) {
         erg.vorbei++;
+        if (!erg.letzter || d > erg.letzter) erg.letzter = d;
         continue;
       }
       erg.gelesen++;

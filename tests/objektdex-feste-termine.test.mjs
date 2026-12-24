@@ -479,7 +479,7 @@ console.log('[9] Texte');
 {
   const DE = Object.assign({}, ...['od', 'od-pages'].map((d) => Object.fromEntries([...readFileSync(path.join(S, 'i18n/de', `${d}.ts`), 'utf8').matchAll(/^  '([^']+)':/gm)].map((m) => [m[1], 1]))));
   const SCHLUESSEL = Object.keys(DE).filter((k) => /^od\.pages\.(TerminKalender|AbfuhrEinlesen|Feiertage)\.|^od\.turnus\.(festeTermine|nochTermine|keineTermineMehr|abfuhrHeute|rausAbfuhr|zuTunTermin|terminHeute)$/.test(k));
-  t('Texte gefunden', SCHLUESSEL.length, 111);
+  t('Texte gefunden', SCHLUESSEL.length, 114);
   t('de: Rhythmus', T.cadenceText(H.alsTurnus(F.leistungLesen(zeile({ due_dates: [], due_until: [] })))), 'Feste Termine');
   for (const s of I.SPRACHEN.filter((x) => x !== 'de')) {
     const tab = Object.assign({}, ...['od', 'od-pages'].map((d) => JSON.parse(readFileSync(path.join(S, 'i18n', s, `${d}.json`), 'utf8'))));

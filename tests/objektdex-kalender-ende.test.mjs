@@ -126,8 +126,10 @@ console.log('[5] Kalender-Link');
 
   if (process.env.OBJEKTDEX_LINK_REPO) {
     const app = readFileSync(path.join(process.env.OBJEKTDEX_LINK_REPO, 'mobile/src/lib/kalenderLink.ts'), 'utf8').replace(/\r\n/g, '\n').replace(/^export /gm, '');
-    const teile = quelle('src/objektdex/kalenderLink.ts').split('// ---------- wie in der App ----------\n')[1].replace(/^export /gm, '').split(/\n\n(?=\/\*\*|const|interface|function)/).map((x) => x.trim()).filter(Boolean);
-    gleich('gemeinsame Funktionen wie in der App', teile.flatMap((x) => (/^const LINK_KAPUTT/.test(x) ? x.split('\n') : [x])).filter((x) => !app.includes(x)).map((x) => x.slice(0, 80)), []);
+    // je Funktion einzeln: Die App hat zwischen den gemeinsamen auch eigene
+    const teile = quelle('src/objektdex/kalenderLink.ts').split('// ---------- wie in der App ----------\n')[1].replace(/^export /gm, '').replace(/^\/\/ -{10} .*\n/gm, '').split(/(?<! \*\/)\n+(?=\/\*\*|const |interface |function |async function )/).map((x) => x.trim()).filter(Boolean);
+    check('gemeinsame Funktionen gefunden', teile.length >= 12 && teile.every((x) => /^(\/\*\*|const|interface|function|async)/.test(x)), teile.map((x) => x.slice(0, 40)));
+    gleich('gemeinsame Funktionen wie in der App', teile.filter((x) => !app.includes(x)).map((x) => x.slice(0, 80)), []);
   }
 }
 

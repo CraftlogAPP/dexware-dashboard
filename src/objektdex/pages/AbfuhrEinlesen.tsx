@@ -7,6 +7,7 @@ import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { useOd } from '../context';
 import type { OdData } from '../data';
 import { artVon, leseKalender, mitGebiet, rausstellenVon, rausstellTag, ueblicherAbstand, type KalenderErgebnis, type Rausstellart, type Tonnenart } from '../abfuhrkalender';
+import { dateiFehler, endetText, nichtGelesenText } from '../abfuhrMeldung.ts';
 import { alteGruppen, andereTage, bleibtBei, ersterRausstellTag, gleicheAnObjekten, NUR_DAZU, planSpeichern, tageVerschieben, termineAnpassen, tonnenAn, tonnenTermine, type AbfallZeile } from '../abfuhrPlan';
 import { betriebsLand } from '../betrieb.ts';
 import { FeiertagFeld, gebietText, gelasseneLesen, gelasseneMerken, TermineAnpassen, vorbeiText } from '../FeiertagAuswahl';
@@ -156,9 +157,8 @@ function Formular({ propertyId, weitereIds = [], objekte, stand, feiertage, onCl
     if (datei.size > MAX_BYTES) return setErr($t('od.pages.AbfuhrEinlesen.keineKalenderdatei'));
     try {
       const e = leseKalender(new Uint8Array(await datei.arrayBuffer()), heute);
-      if (!e.termine) return setErr($t('od.pages.AbfuhrEinlesen.keineKalenderdatei'));
-      if (e.nurHinweis) return setErr(`${$t('od.pages.AbfuhrEinlesen.nurNachricht')} ${e.nurHinweis}`);
-      if (!e.gruppen.length) return setErr($t('od.pages.AbfuhrEinlesen.keineKuenftigen'));
+      const fehler = dateiFehler(e);
+      if (fehler) return setErr(fehler.join('\n\n'));
       setAmVorabend(e.abendStunde === null ? false : null);
       setZeilen(e.gruppen.map((g) => ({ schluessel: g.name, art: g.art, tage: g.tage, von: g.von, bis: g.bis, an: g.vorschlag, name: g.name })));
       setErg(e);
@@ -307,6 +307,7 @@ function Formular({ propertyId, weitereIds = [], objekte, stand, feiertage, onCl
     }
   }
 
+  const endet = erg && endetText(erg, heute);
   const freieTonnen = tonnen().filter(([art]) => !zeilen.some((z) => z.art === art));
 
   return (
@@ -325,7 +326,7 @@ function Formular({ propertyId, weitereIds = [], objekte, stand, feiertage, onCl
       {offen === 'start' && (
         <>
           <p style={{ marginTop: 0 }}>{$t('od.pages.AbfuhrEinlesen.woher')}</p>
-          {err && <div className="error-box" role="alert">{err}</div>}
+          {err && <div className="error-box" role="alert" style={{ whiteSpace: 'pre-line' }}>{err}</div>}
           <button type="button" className="btn" onClick={() => dateiRef.current?.click()}>
             {$t('od.pages.AbfuhrEinlesen.dateiAuswaehlen')}
           </button>
@@ -400,9 +401,8 @@ function Formular({ propertyId, weitereIds = [], objekte, stand, feiertage, onCl
       )}
       {offen === 'plan' && (
         <>
-          {erg && erg.nichtGelesen.length > 0 && (
-            <div className="info-box">{$t('od.pages.AbfuhrEinlesen.nichtGelesen', { titel: [...new Set(erg.nichtGelesen)].slice(0, 8).join(', ') })}</div>
-          )}
+          {endet && <div className="info-box">{endet}</div>}
+          {erg && erg.nichtGelesen.length > 0 && <div className="info-box">{nichtGelesenText(erg.nichtGelesen)}</div>}
           {erg && erg.mehrfach.length > 0 && (
             <div className="info-box">
               {$t('od.pages.AbfuhrEinlesen.mehrfach', { namen: erg.gruppen.filter((g) => erg.mehrfach.includes(g.art) && g.vorschlag).map((g) => g.name).join(', ') })}

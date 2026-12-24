@@ -6,8 +6,9 @@ import { Modal } from '../../components/form';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { useOd } from '../context';
 import { CopyButton, fmtDateTimeB } from '../parts';
-import { SHARE_BASE_URL } from '../types';
+import { SHARE_BASE_URL, type OdShareLink } from '../types';
 import { linkGrenzeText } from '../grenze';
+import { istMailLink, linkName } from '../mailLink.ts';
 import { istGratisGrenze } from '../../lib/proStand';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/od-pages.ts';
@@ -53,10 +54,12 @@ export function Links() {
     }
   }
 
-  async function onRevoke(id: string) {
-    if (!window.confirm($t('od.pages.Links.linkWiderrufenWerIhn'))) return;
+  async function onRevoke(l: OdShareLink) {
+    // Der Link aus den Nachweis-Mails: Ohne ihn verschickt der Server keine mehr
+    const mails = istMailLink(l) ? `\n\n${$t('od.pages.Links.stehtInNachweisMails')}` : '';
+    if (!window.confirm($t('od.pages.Links.linkWiderrufenWerIhn') + mails)) return;
     try {
-      await data.revokeShareLink(id);
+      await data.revokeShareLink(l.id);
       state.reload();
     } catch (e) {
       alert(e instanceof Error ? e.message : String(e));
@@ -125,12 +128,12 @@ export function Links() {
                           <td className="wrap">
                             <Link to={`${base}/objekte/${l.property_id}`}>{names.get(l.property_id) ?? '—'}</Link>
                           </td>
-                          <td className={`wrap${l.label ? '' : ' od-leer'}`}>{l.label ?? <span className="muted">—</span>}</td>
+                          <td className={`wrap${l.label ? '' : ' od-leer'}`}>{linkName(l) || <span className="muted">—</span>}</td>
                           <td className="muted" data-l={$t('od.pages.Links.erstellt')}>{fmtDateTimeB(l.created_at)}</td>
                           <td className="muted" data-l={$t('od.pages.Links.zuletztAngesehen')}>{l.last_viewed_at ? fmtDateTimeB(l.last_viewed_at) : $t('od.pages.Links.nochNie')}</td>
                           <td data-l={$t('od.pages.Links.aufrufe')}>{l.view_count}</td>
                           <td className="od-knoepfe">
-                            <button className="btn ghost small od-danger" onClick={() => void onRevoke(l.id)}>
+                            <button className="btn ghost small od-danger" onClick={() => void onRevoke(l)}>
                               {$t('od.pages.Links.widerrufen')}
                             </button>
                           </td>
@@ -155,7 +158,7 @@ export function Links() {
                       {revoked.map((l) => (
                         <tr key={l.id} className="od-canceled">
                           <td>{names.get(l.property_id) ?? '—'}</td>
-                          <td>{l.label ?? '—'}</td>
+                          <td>{linkName(l) || '—'}</td>
                           <td className="muted">{$t('od.pages.Links.widerrufen2')}{fmtDateTimeB(l.revoked_at)}</td>
                           <td className="muted">{l.view_count}{$t('od.pages.Links.aufrufe2')}</td>
                         </tr>
