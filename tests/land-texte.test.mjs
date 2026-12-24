@@ -1,5 +1,5 @@
 // Hinweise und Überschriften nach dem Land des Betriebs (src/pruefen/landTexte.ts, je App config.neutral):
-//   [1] DE, AT, CH und ohne Land: dieselbe Konfiguration und dieselben Texte wie bisher
+//   [1] DE und ohne Land: dieselbe Konfiguration wie bisher. AT und CH: dieselben Texte, nur ohne deutsche Vorschriften
 //   [2] andere Länder: keine deutsche Regel, kein festes Maß, kein fremder Abstand; Punkte, Arten und Stufen bleiben dieselben
 //   [3] die Seiten im Dashboard nennen die deutsche Regel nur über ohneQuelle()
 //   Apps mit neutralen Texten findet der Test selbst.   Aufruf:  node tests/land-texte.test.mjs
@@ -8,13 +8,17 @@ import path from 'node:path';
 import { check, ende, lade, quelle, WURZEL } from './q-helfer.mjs';
 
 const L = await lade('src/pruefen/landTexte.ts');
-const HEIMAT = ['DE', 'AT', 'CH', 'de', '', null, undefined];
+const DE = ['DE', 'de', '', null, undefined];
+const HEIMAT = [...DE, 'AT', 'CH'];
+// deutsche Vorschrift, ohne dass Deutschland dabeisteht (wie scripts/test-vorschrift-land.mjs in den Apps; DIN EN gilt auch in AT und CH)
+const nurDeutsch = (t) => /BetrSichV|DGUV|TRBS|ArbSchG|\bASR\b|\bDIN\b(?! EN)/.test(t) && !/\bDE[: ]|Deutschland/.test(t);
 const RECHTSBEGRIFF = /befähigt|sachkundig/i; // gibt es nur in DE, AT und CH
 const FREMD = /\b(?:DIN|ASR|DGUV|BetrSichV|ArbSchG|TRBS|PSA-V|AStV|VUV|BauAV)\b|Suva|\b\d+ cm\b|jährlich|{{/;
 
 console.log('Überschriften');
 const UE = 'Checkliste (ASR A2.2 / DIN 14406-4)';
-check('DE, AT, CH, ohne Land: unverändert', HEIMAT.every((l) => L.ohneQuelle(l, UE) === UE));
+check('DE, ohne Land: unverändert', DE.every((l) => L.ohneQuelle(l, UE) === UE));
+check('AT, CH: ohne die deutsche Vorschrift; was dort auch gilt oder sein Land nennt, bleibt', ['AT', 'CH', 'at'].every((l) => L.ohneQuelle(l, UE) === 'Checkliste' && ['Checkliste (DIN EN 15635)', 'Grundlage (DE: DGUV R 112-198, AT: § 14 PSA-V)'].every((t) => L.ohneQuelle(l, t) === t)));
 check('… auch mit Vorsatz', L.ohneQuelle('FR', 'Checkliste (Ablegekriterien nach DGUV I 209-013)') === 'Checkliste' && L.ohneQuelle('AT', 'Stufe (Ampel nach DIN EN 1)') === 'Stufe (Ampel nach DIN EN 1)');
 check('andere Länder: ohne die Vorschrift', ['FR', 'gb', 'LI'].every((l) => L.ohneQuelle(l, UE) === 'Checkliste'));
 check('… mitten im Satz', L.ohneQuelle('FR', 'mit Rechtsgrundlage (BetrSichV / TRBS 2121-1), Checkliste') === 'mit Rechtsgrundlage, Checkliste');
@@ -29,7 +33,9 @@ const beispiel = {
   landRecht: { tabelle: { FR: { vorgabe: { a: { monate: 6, pflicht: true } } }, IE: { vorgabe: { a: { tage: 7, pflicht: true } } }, RO: { vorgabe: { a: { monate: 1, pflicht: true } } } } },
   neutral: { arten: { a: { hint: 'Abstand {{abstand}}, geplant {{takt}}.', tage: 730 } }, punkte: { x: { hint: 'neutral' } }, qualifikation: 'Fachkraft' },
 };
-check('DE, AT, CH, ohne Land: dieselbe Konfiguration', HEIMAT.every((land) => L.mitLand(beispiel, { land }) === beispiel) && L.mitLand(beispiel, null) === beispiel);
+check('DE, ohne Land: dieselbe Konfiguration', DE.every((land) => L.mitLand(beispiel, { land }) === beispiel) && L.mitLand(beispiel, null) === beispiel);
+const at = L.mitLand({ ...beispiel, severities: [{ id: 'red', label: 'Rot', hint: 'nach ASR' }], neutral: { ...beispiel.neutral, stufen: { red: 'Stufe neutral' } } }, { land: 'AT' });
+check('AT, CH: neutral nur, was eine deutsche Vorschrift nennt', at.kinds[0].label === 'Prüfung' && at.kinds[0].hint === 'Abstand 24 Monate, geplant alle 2 Jahre.' && at.checklist[0].label === 'X' && at.checklist[0].hint === '30 cm' && at.severities[0].hint === 'Stufe neutral' && at.labels.checklist === 'Checkliste' && at.labels.qualificationExample === 'Fachkraft' && JSON.stringify([at.kinds[1], at.checklist[1]]) === JSON.stringify([beispiel.kinds[1], beispiel.checklist[1]]), at);
 check('ohne neutrale Texte: überall dieselbe', [{ ...beispiel, neutral: undefined }].every((c) => L.mitLand(c, { land: 'FR' }) === c));
 const hinweis = (land) => L.mitLand(beispiel, { land }).kinds[0].hint;
 check('Abstand des Landes', hinweis('FR') === 'Abstand 6 Monate, geplant alle 6 Monate.' && hinweis('IE') === 'Abstand 7 Tage, geplant alle 7 Tage.' && hinweis('RO') === 'Abstand 1 Monat, geplant jeden Monat.');
@@ -44,9 +50,11 @@ const geteilt = {
 const art = (land) => L.mitLand(geteilt, { land }).kinds[0].hint;
 check('Abstand gilt nur für einen Teil: beide genannt', art('FR') === 'Kraft 6 Monate, sonst 12 Monate', art('FR'));
 check('vorgeschrieben nur, wo es Pflicht ist', art('BG') === 'alle 6 Monate vorgeschrieben' && art('NO') === 'empfohlen alle 6 Monate' && art('GB') === 'empfohlen alle 12 Monate', [art('BG'), art('NO'), art('GB')]);
-check('Name der Prüfart und der Ampel', L.artName(geteilt, 'GB', 'a', 'Prüfung (DIN 1)') === 'Prüfung neutral' && L.artName(geteilt, 'GB', 'b', 'B (DIN 1)') === 'B' && HEIMAT.every((l) => L.artName(geteilt, l, 'a', 'Prüfung (DIN 1)') === 'Prüfung (DIN 1)') && L.mitLand(geteilt, { land: 'GB' }).labels.severityTitle === 'Stufe');
+check('Name der Prüfart und der Ampel', L.artName(geteilt, 'GB', 'a', 'Prüfung (DIN 1)') === 'Prüfung neutral' && L.artName(geteilt, 'GB', 'b', 'B (DIN 1)') === 'B' && DE.every((l) => L.artName(geteilt, l, 'a', 'Prüfung (DIN 1)') === 'Prüfung (DIN 1)') && ['AT', 'CH'].every((l) => L.artName(geteilt, l, 'a', 'Prüfung (DIN 1)') === 'Prüfung neutral' && L.artName(geteilt, l, 'a', 'Prüfung') === 'Prüfung') && L.mitLand(geteilt, { land: 'GB' }).labels.severityTitle === 'Stufe');
 const kurz = { ...beispiel, neutral: { arten: { a: { short: 'Kurz neutral', hint: 'mit {{abstandDativ}}', tage: 365 } } } };
 check('Kurzname der Prüfart', L.artKurz(kurz, 'GB', 'a', 'Prüfung') === 'Kurz neutral' && L.artKurz(kurz, 'GB', 'b', 'B') === 'B' && HEIMAT.every((l) => L.artKurz(kurz, l, 'a', 'Prüfung') === 'Prüfung') && L.mitLand(kurz, { land: 'GB' }).kinds.map((k) => k.short).join() === 'Kurz neutral,B');
+const punkt = { neutral: { punkte: { x: { label: 'X neutral' } } } };
+check('Name eines Prüfpunkts', ['FR', 'AT', 'CH'].every((l) => L.punktName(punkt, l, 'x', 'X (ASR 1)') === 'X neutral' && L.punktName(punkt, l, 'y', 'Y (DIN 1)') === 'Y') && L.punktName(punkt, 'FR', 'x', 'X') === 'X neutral' && L.punktName(punkt, 'AT', 'x', 'X') === 'X' && DE.every((l) => L.punktName(punkt, l, 'x', 'X (ASR 1)') === 'X (ASR 1)'));
 check('Abstand nach „mit“ und „nach“', ['FR', 'IE', 'RO', 'LI'].map((land) => L.mitLand(kurz, { land }).kinds[0].hint).join() === 'mit 6 Monaten,mit 7 Tagen,mit 1 Monat,mit 12 Monaten');
 check('das Original bleibt unberührt', beispiel.kinds[0].label === 'Prüfung (DIN 1)' && beispiel.checklist[0].hint === '30 cm');
 check('Excel-Listen: Prüfart und Ergebnis ohne die Vorschrift', (quelle('src/lib/pruefExport.ts').match(/ohneQuelle\((?:input\.)?org\.land, |artName\(cfg, org\.land, /g) ?? []).length === 4);
@@ -57,8 +65,18 @@ for (const app of readdirSync(path.join(WURZEL, 'src'))) {
   if (!datei || !/^ {2}neutral[:,]/m.test(quelle(datei))) continue;
   console.log(app);
   const cfg = Object.values(await lade(datei)).find((x) => x?.neutral);
-  check('DE, AT, CH, ohne Land: dieselbe Konfiguration', HEIMAT.every((land) => L.mitLand(cfg, { land }) === cfg));
+  check('DE, ohne Land: dieselbe Konfiguration', DE.every((land) => L.mitLand(cfg, { land }) === cfg));
   const n = cfg.neutral;
+  const alleTexte = (c) => [...['kinds', 'checklist', 'severities'].flatMap((liste) => c[liste].flatMap((x) => ['label', 'short', 'hint'].map((f) => [`${liste}.${x.id}.${f}`, x[f]]))), ...Object.entries(c.labels).map(([f, x]) => [`labels.${f}`, x])].filter(([, x]) => typeof x === 'string');
+  for (const land of ['AT', 'CH']) {
+    const c = L.mitLand(cfg, { land });
+    const [alt, neu] = [alleTexte(cfg), alleTexte(c)];
+    const anders = alt.filter(([, x], i) => x !== neu[i][1]).map(([wo]) => wo);
+    check(`${land}: anders ist genau, was eine deutsche Vorschrift nannte (${anders.join(', ') || 'nichts'})`, anders.join() === alt.filter(([, x]) => nurDeutsch(x)).map(([wo]) => wo).join(), anders);
+    const offen = neu.filter(([, x]) => nurDeutsch(x) || x.includes('{{'));
+    check(`${land}: keine deutsche Vorschrift, ohne dass Deutschland dabeisteht`, offen.length === 0, offen);
+    check(`${land}: alles andere unverändert`, JSON.stringify({ ...c, kinds: 0, checklist: 0, severities: 0, labels: 0 }) === JSON.stringify({ ...cfg, kinds: 0, checklist: 0, severities: 0, labels: 0 }));
+  }
   const kennt = (texte, liste) => Object.keys(texte ?? {}).every((id) => liste.some((x) => x.id === id));
   check('neutrale Texte gehören zu echten Arten, Punkten und Stufen', kennt(n.arten, cfg.kinds) && kennt(n.punkte, cfg.checklist) && kennt(n.stufen, cfg.severities));
   const { RECHT } = await lade(`src/${app}/recht.ts`);
