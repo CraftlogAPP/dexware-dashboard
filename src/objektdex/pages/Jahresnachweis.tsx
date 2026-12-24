@@ -14,6 +14,7 @@ import { getApp, type AppConfig } from '../../apps/registry';
 import { AppAuthProvider, useAppAuth } from '../../auth/AppAuthContext';
 import { LoginScreen } from '../../auth/LoginScreen';
 import { LoadGuard, useAsync } from '../../components/ui';
+import { useAusAdresse } from '../../lib/ausAdresse';
 import { fetchAllOf } from '../../lib/completeQueries';
 import { JAHRESNACHWEIS_PFAD } from '../../lib/ganzjahr';
 import { fetchOrgContext, isOwnerOrAdmin, readableDbError, roleLabel } from '../../lib/orgApi';
@@ -147,7 +148,7 @@ function Formular({ wd }: { wd: WdZustand }) {
   const [params] = useSearchParams();
   const heuteTag = useMemo(() => heute(), []);
   const jahr = Number(heuteTag.slice(0, 4));
-  const [propertyId, setPropertyId] = useState(params.get('objekt') ?? '');
+  const [propertyId, setPropertyId] = useAusAdresse(params.get('objekt') ?? '');
   const [art, setArt] = useState<ZeitraumArt>('zwoelf');
   const [von, setVon] = useState(() => zwoelfMonateAb(heuteTag));
   const [bis, setBis] = useState(heuteTag);

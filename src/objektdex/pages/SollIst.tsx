@@ -8,6 +8,7 @@ import { SollIstBadge } from '../parts';
 import { abfuhrTagZu, addMonths, cadenceText, formatTagKurz, lastOfMonth, todayBerlin, type Day } from '../turnus';
 import type { OdService } from '../types';
 import { $t, $tj, $gebiet } from '../../i18n/index.ts';
+import { useAusAdresse } from '../../lib/ausAdresse';
 import '../../i18n/de/od-pages.ts';
 
 /** So viele fehlende Tage stehen einzeln da, der Rest als „+ n“ */
@@ -34,7 +35,7 @@ export function SollIst() {
   const [params] = useSearchParams();
   const today = todayBerlin();
   const [month, setMonth] = useState(today.slice(0, 7));
-  const [propertyId, setPropertyId] = useState(params.get('objekt') ?? '');
+  const [propertyId, setPropertyId] = useAusAdresse(params.get('objekt') ?? '');
   const from = `${month}-01`;
   const to = lastOfMonth(from) < today ? lastOfMonth(from) : today;
   const future = from > today;

@@ -9,6 +9,7 @@ import { CopyButton, fmtDateTimeB } from '../parts';
 import { SHARE_BASE_URL, type OdShareLink } from '../types';
 import { linkGrenzeText } from '../grenze';
 import { istMailLink, linkName } from '../mailLink.ts';
+import { useAusAdresse } from '../../lib/ausAdresse';
 import { istGratisGrenze } from '../../lib/proStand';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/od-pages.ts';
@@ -21,7 +22,7 @@ const mailLink = (name: string, url: string) =>
 export function Links() {
   const { data, role, base, demo } = useOd();
   const [params] = useSearchParams();
-  const [propertyId, setPropertyId] = useState(params.get('objekt') ?? '');
+  const [propertyId, setPropertyId] = useAusAdresse(params.get('objekt') ?? '');
   const [label, setLabel] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

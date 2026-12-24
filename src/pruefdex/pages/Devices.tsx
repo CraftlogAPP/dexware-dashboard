@@ -4,6 +4,7 @@ import { FileUp } from 'lucide-react';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
+import { useAusAdresse } from '../../lib/ausAdresse';
 import { fmtDate, todayLocalISO } from '../../lib/format';
 import { fetchCustomers, fetchDevices, fetchInspectionMeta, setDeviceRetired, type InspMeta } from '../api';
 import { ExcelButton } from '../../components/ExcelButton';
@@ -24,12 +25,10 @@ export function Devices() {
   // Import wie „Gerät anlegen“ für jedes Mitglied — aber nicht in „Vor Ort“ (Handy): das ist Schreibtischarbeit
   const inVorOrt = useContext(PdCtx) !== null;
   const [params] = useSearchParams();
-  const [customerId, setCustomerId] = useState(params.get('kunde') ?? '');
+  const [customerId, setCustomerId] = useAusAdresse(params.get('kunde') ?? '');
   // Kacheln der Übersicht führen mit ?faellig=failed, overdue, soon bzw. none hierher
-  const [due, setDue] = useState<'' | GeraeteStand>(() => {
-    const f = params.get('faellig');
-    return f === 'failed' || f === 'overdue' || f === 'soon' || f === 'none' ? f : '';
-  });
+  const f = params.get('faellig');
+  const [due, setDue] = useAusAdresse<'' | GeraeteStand>(f === 'failed' || f === 'overdue' || f === 'soon' || f === 'none' ? f : '');
   const [suche, setSuche] = useState('');
   const [editing, setEditing] = useState<Device | 'new' | null>(null);
 

@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
+import { useAusAdresse } from '../../lib/ausAdresse';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { fetchCustomers, fetchDevices, fetchInspectionMeta } from '../api';
 import { lastInspectionByDevice } from '../labels';
@@ -17,7 +18,7 @@ export function Report() {
 
   const custState = useAsync<Customer[]>(() => fetchCustomers(client), [client]);
 
-  const [customerId, setCustomerId] = useState(params.get('kunde') ?? '');
+  const [customerId, setCustomerId] = useAusAdresse(params.get('kunde') ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

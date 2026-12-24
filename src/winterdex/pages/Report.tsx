@@ -6,6 +6,7 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { fetchOperationsForReport, fetchProperties } from '../api';
 import { LoadGuard, useAsync } from '../../components/ui';
+import { useAusAdresse } from '../../lib/ausAdresse';
 import { addMonthsLocalISO, fmtDate, parseLocalDate, todayLocalISO, toInputDate } from '../../lib/format';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { buildReportHtml } from '../report';
@@ -39,7 +40,7 @@ export function Report() {
 
   const propsState = useAsync<Property[]>(() => fetchProperties(client), [client]);
 
-  const [propertyId, setPropertyId] = useState(params.get('objekt') ?? '');
+  const [propertyId, setPropertyId] = useAusAdresse(params.get('objekt') ?? '');
   // Standard: ein Monat zurück bis heute — mit gekapptem Monatsende (31.03. → 28./29.02., nicht 03.03.)
   const [from, setFrom] = useState(() => addMonthsLocalISO(todayLocalISO(), -1));
   const [to, setTo] = useState(() => todayLocalISO());

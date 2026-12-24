@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { FileDown, Receipt } from 'lucide-react';
 import { LoadGuard, useAsync } from '../../components/ui';
+import { useAusAdresse } from '../../lib/ausAdresse';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { useOd } from '../context';
@@ -41,7 +42,7 @@ export function Report() {
   const [params] = useSearchParams();
   const today = todayBerlin();
   const prevFrom = addMonths(firstOfMonth(today), -1);
-  const [propertyId, setPropertyId] = useState(params.get('objekt') ?? '');
+  const [propertyId, setPropertyId] = useAusAdresse(params.get('objekt') ?? '');
   const [scope, setScope] = useState<'prev' | 'month' | 'free'>('prev');
   const [from, setFrom] = useState(formatDay(prevFrom));
   const [to, setTo] = useState(formatDay(lastOfMonth(prevFrom)));

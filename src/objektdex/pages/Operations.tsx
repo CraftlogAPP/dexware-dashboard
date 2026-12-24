@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ExcelButton } from '../../components/ExcelButton';
 import { FormDialog, s, type FormValues } from '../../components/form';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
+import { useAusAdresse } from '../../lib/ausAdresse';
 import { downloadXlsx, ExportNotice } from '../../lib/xlsx';
 import { useOd } from '../context';
 import { einsatzDateiname, einsatzSheets, exportZone } from '../exportEinsaetze';
@@ -19,7 +20,7 @@ export function Operations() {
   const { data, role, orgName } = useOd();
   const [params] = useSearchParams();
   const today = todayBerlin();
-  const [propertyId, setPropertyId] = useState(params.get('objekt') ?? '');
+  const [propertyId, setPropertyId] = useAusAdresse(params.get('objekt') ?? '');
   const [from, setFrom] = useState(formatDay(addDays(today, -13)));
   const [to, setTo] = useState(formatDay(today));
   const [person, setPerson] = useState('');

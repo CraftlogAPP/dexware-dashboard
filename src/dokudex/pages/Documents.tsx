@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { LoadGuard, useAsync } from '../../components/ui';
+import { useAusAdresse } from '../../lib/ausAdresse';
 import { fmtDate } from '../../lib/format';
 import { deleteDocument, fetchDocumentSummaries, fetchProjects } from '../api';
 import { DocumentDialog } from '../dialogs';
@@ -17,7 +18,7 @@ export function Documents() {
   const { client } = useAppAuth();
   const [params] = useSearchParams();
   const [type, setType] = useState<'' | DocType>('');
-  const [projectId, setProjectId] = useState(params.get('projekt') ?? '');
+  const [projectId, setProjectId] = useAusAdresse(params.get('projekt') ?? '');
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<DocumentSummary | null>(null);
 

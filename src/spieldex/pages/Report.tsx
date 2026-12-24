@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
+import { useAusAdresse } from '../../lib/ausAdresse';
 import { fmtDate, parseLocalDate, toInputDate } from '../../lib/format';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import {
@@ -23,7 +24,7 @@ export function Report() {
 
   const pgsState = useAsync<Playground[]>(() => fetchPlaygrounds(client), [client]);
 
-  const [playgroundId, setPlaygroundId] = useState(params.get('spielplatz') ?? '');
+  const [playgroundId, setPlaygroundId] = useAusAdresse(params.get('spielplatz') ?? '');
   const [from, setFrom] = useState(() => {
     const d = new Date();
     d.setMonth(d.getMonth() - 1);
