@@ -11,6 +11,7 @@ import {
   INSPECTION_INTERVAL_DAYS,
   INSPECTION_LABELS,
   INSPECTION_SHORT,
+  NEUTRAL,
   SEVERITY_HINTS,
   SEVERITY_LABELS,
   SEVERITY_SHORT,
@@ -79,6 +80,7 @@ export const REGALDEX_VOR_ORT: PruefConfig = {
   })),
   // Die Fälligkeit des Lagers hängt an der Experteninspektion (DIN EN 15635: mindestens alle 12 Monate; Bulgarien 6: recht.ts).
   dueKind: 'expert',
+  neutral: NEUTRAL,
   dueIntervalDays: () => INSPECTION_INTERVAL_DAYS.expert,
   landRecht: { tabelle: RECHT },
   severities: (Object.keys(SEVERITY_LABELS) as DamageSeverity[]).map((id) => ({

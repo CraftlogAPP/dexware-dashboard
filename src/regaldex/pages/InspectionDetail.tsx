@@ -1,9 +1,11 @@
 import { Link, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
+import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDateTime } from '../../lib/format';
 import { gpsProofHtml, proofStampHtml } from '../../lib/gpsProof';
 import { VerifyProof } from '../../components/VerifyProof';
+import { ohneQuelle } from '../../pruefen/landTexte';
 import { fetchDamages, fetchInspectionWithPhotos, fetchWarehouse } from '../api';
 import { DamageStatusBadge, InspectionBadge, SeverityBadge } from '../badges';
 import {
@@ -30,6 +32,7 @@ const RESULT_BADGE: Record<CheckResult, { className: string; label: string }> = 
 export function InspectionDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
+  const { data: org } = useOrg();
 
   const state = useAsync<Data>(async () => {
     const inspection = await fetchInspectionWithPhotos(client, id!);
@@ -100,7 +103,7 @@ export function InspectionDetail() {
           </div>
 
           <div className="section-head">
-            <h2>Checkliste (DIN EN 15635 / DGUV Information 208-061)</h2>
+            <h2>{ohneQuelle(org?.org.land, 'Checkliste (DIN EN 15635 / DGUV Information 208-061)')}</h2>
           </div>
           {Object.keys(i.checklist).length === 0 ? (
             <div className="card empty">

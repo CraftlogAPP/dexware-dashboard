@@ -2,6 +2,7 @@
 // aber in DB-Schreibweise snake_case). Org/Role/Member leben in src/lib/orgApi.ts.
 
 import type { Org } from '../lib/orgApi';
+import type { NeutraleTexte } from '../pruefen/landTexte.ts';
 
 // ---------------------------------------------------------------------------
 // Inspektionsarten nach DIN EN 15635 Abs. 9.4
@@ -28,6 +29,24 @@ export const INSPECTION_HINTS: Record<InspectionType, string> = {
 export const INSPECTION_INTERVAL_DAYS: Record<InspectionType, number> = {
   visual: 7,
   expert: 365,
+};
+
+/** Außerhalb von Deutschland, Österreich und der Schweiz — wortgleich zu den neutralen Texten der App (pruefen/landTexte.ts). */
+export const NEUTRAL: NeutraleTexte = {
+  arten: {
+    visual: {
+      hint: 'Regelmäßige Sichtkontrolle durch eine beauftragte, unterwiesene Person des Betriebs (z. B. Lagerleitung). EN 15635 empfiehlt sie wöchentlich.',
+      hintPflicht: 'Regelmäßige Sichtkontrolle durch eine beauftragte, unterwiesene Person des Betriebs (z. B. Lagerleitung). In deinem Land ist sie jede Woche vorgeschrieben.',
+      tage: INSPECTION_INTERVAL_DAYS.visual,
+    },
+    expert: {
+      hint: 'Gründliche Inspektion durch eine prüfende Person mit Fachkenntnis. EN 15635 empfiehlt sie mindestens {{takt}}. RegalDex dokumentiert Termin und Ergebnis.',
+      hintPflicht: 'Gründliche Inspektion durch eine prüfende Person mit Fachkenntnis. In deinem Land ist sie {{takt}} vorgeschrieben. RegalDex dokumentiert Termin und Ergebnis.',
+      tage: INSPECTION_INTERVAL_DAYS.expert,
+    },
+  },
+  ampel: 'Gefährdungsstufe (Ampel nach EN 15635)',
+  qualifikation: 'z. B. geprüft für Regalinspektionen',
 };
 
 // ---------------------------------------------------------------------------
