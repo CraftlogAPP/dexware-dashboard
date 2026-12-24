@@ -109,8 +109,8 @@ export function CodeEinloesenInhalt({
         <Ticket className="i gs-h1-icon" aria-hidden /> Code einlösen
       </h1>
       <p className="muted gs-lead">
-        Löse hier deinen {weihnachtenLaeuft() ? 'Code aus WinterDex ein (Dankeschön- oder Weihnachts-Code)' : 'Dankeschön-Code aus WinterDex ein'} – für <b>{name} Pro</b> ab dem Einlösen.
-        Wie lange Pro gilt, siehst du direkt danach. Melde dich dafür mit derselben E-Mail-Adresse an wie in WinterDex.
+        Löse hier deinen {weihnachtenLaeuft() ? 'Weihnachts-Code oder deinen Dankeschön-Code aus WinterDex ein' : 'Dankeschön-Code aus WinterDex ein'} – für <b>{name} Pro</b> ab dem Einlösen.
+        Wie lange Pro gilt, siehst du direkt danach. Melde dich dafür mit derselben E-Mail-Adresse an wie in {weihnachtenLaeuft() ? 'der App, in der dein Code steht' : 'WinterDex'}.
       </p>
       {!inhaber && (
         <div className="info-box">
@@ -152,8 +152,8 @@ export function CodeEinloesenInhalt({
         )}
         {weihnachtenLaeuft() && (
           <p className="muted small" style={{ marginBottom: 0 }}>
-            <b>Weihnachts-Code:</b> Du findest ihn in der WinterDex-App unter Einstellungen → „Dein Weihnachtsgeschenk“. Du kannst ihn
-            bis 31.12.2026 in jeder App einmal einlösen.
+            <b>Weihnachts-Code:</b> Du findest ihn in WinterDex, ObjektDex und weiteren Dexware-Apps auf dem Android-Handy unter „Mehr“ oder
+            Einstellungen → „Dein Weihnachtsgeschenk“. Du kannst ihn bis 31.12.2026 in jeder App einmal einlösen.
           </p>
         )}
         <p className="muted small" style={{ marginBottom: 0 }}>

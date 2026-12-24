@@ -128,8 +128,8 @@ console.log('\n[2] Texte');
     const silvester = um('2026-12-31T23:59:59+01:00');
     const neujahr = um('2027-01-01T00:00:00+01:00');
     await v.close();
-    check('Silvester 23:59 Uhr (Wien): beide Codes', silvester.includes('Löse hier deinen Code aus WinterDex ein (Dankeschön- oder Weihnachts-Code) – für SpielDex Pro ab dem Einlösen.') && silvester.includes('Weihnachts-Code: Du findest ihn'), silvester);
-    check('Neujahr 0:00 Uhr (Wien): nirgends mehr „Weihnachten“', neujahr.includes('Löse hier deinen Dankeschön-Code aus WinterDex ein – für SpielDex Pro ab dem Einlösen.') && neujahr.includes('Dankeschön-Code zum Jahresabo:') && !/weihnacht/i.test(neujahr), neujahr);
+    check('Silvester 23:59 Uhr (Wien): beide Codes', silvester.includes('Löse hier deinen Weihnachts-Code oder deinen Dankeschön-Code aus WinterDex ein – für SpielDex Pro ab dem Einlösen.') && silvester.includes('wie in der App, in der dein Code steht.') && silvester.includes('Weihnachts-Code: Du findest ihn in WinterDex, ObjektDex und weiteren Dexware-Apps'), silvester);
+    check('Neujahr 0:00 Uhr (Wien): nirgends mehr „Weihnachten“', neujahr.includes('Löse hier deinen Dankeschön-Code aus WinterDex ein – für SpielDex Pro ab dem Einlösen.') && neujahr.includes('E-Mail-Adresse an wie in WinterDex.') && neujahr.includes('Dankeschön-Code zum Jahresabo:') && !/weihnacht/i.test(neujahr), neujahr);
   }
   check('abgelaufener Weihnachts-Code: nicht „Codes gelten ein Jahr“', /err\.code === 'abgelaufen' && err\.extra\.weihnachten/.test(seite) && /Die Weihnachtsaktion ist vorbei/.test(seite));
   check('Abo-Seite: Hinweis passt für beide Codes', /Du hast einen Code aus WinterDex \(WD-…\)\?/.test(lies('src/i18n/de/rahmen.ts')));
