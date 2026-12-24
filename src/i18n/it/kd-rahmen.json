@@ -1,0 +1,21 @@
+{
+ "rahmen.components.WebOnboarding.keineVerbindungZumServer": "Nessuna connessione al server. Controlla la connessione Internet e riprova.",
+ "rahmen.components.WebOnboarding.bitteAusfuellen": "Compila: {{replace}}.",
+ "rahmen.components.WebOnboarding.betriebKonnteNichtAngelegt": "Non è stato possibile creare l’azienda: {{m}}",
+ "rahmen.components.WebOnboarding.bitteDenCodeEingeben": "Inserisci il codice.",
+ "rahmen.components.WebOnboarding.beitrittFehlgeschlagen": "Adesione non riuscita: {{m}}",
+ "rahmen.components.WebOnboarding.willkommenBei": "Benvenuto in ",
+ "rahmen.components.WebOnboarding.angemeldetAls": "Accesso effettuato come ",
+ "rahmen.components.WebOnboarding.nochEinSchritt": ". Ancora un passo:{{w}}",
+ "rahmen.components.WebOnboarding.deinKonto": "il tuo account",
+ "rahmen.components.WebOnboarding.betriebAnlegenOderDem": "crea l’azienda o unisciti al team della tua azienda.",
+ "rahmen.components.WebOnboarding.betriebAnlegen": "crea l’azienda.",
+ "rahmen.components.WebOnboarding.art": "Tipo",
+ "rahmen.components.WebOnboarding.land": "Paese",
+ "rahmen.components.WebOnboarding.wirdAngelegt": "Creazione …",
+ "rahmen.components.WebOnboarding.wirdGeprueft": "Verifica …",
+ "rahmen.pruefen.ModeSwitch.dashboard": " Dashboard",
+ "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Torna alla dashboard (ufficio)",
+ "rahmen.pruefen.ModeSwitch.vorOrt": " Sul posto",
+ "rahmen.pruefen.ModeSwitch.handyAnsichtPruefungVor": "Vista per cellulare: registra un controllo sul posto"
+}

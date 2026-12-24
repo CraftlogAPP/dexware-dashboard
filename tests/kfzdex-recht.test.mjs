@@ -1,6 +1,7 @@
 // KfzDex: Rechtsbezug wie in der App (24.12.2026). DGUV Vorschrift 70 und § 21 StVG gelten nur in Deutschland. KfzDex wird
 // auch in Österreich und der Schweiz benutzt und hat keine Länderwahl: Die Vorschrift steht deshalb nie ohne „Deutschland“ da.
 //   Aufruf:  node tests/kfzdex-recht.test.mjs   (KFZDEX_APP=<Arbeitskopie> vergleicht den Wortlaut mit der App)
+import './i18n-quelle.mjs'; // umgebaute Dateien als deutscher Quelltext
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { check, ende, lade, quelle, WURZEL } from './q-helfer.mjs';

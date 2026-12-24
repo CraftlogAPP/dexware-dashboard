@@ -10,10 +10,12 @@ import { useOrg } from './OrgContext';
 import { fetchOrgContext, type OrgContextData } from '../lib/orgApi';
 import { ONB_LAND_LABELS, WEB_ONBOARDING, type OnbLand } from '../lib/webOnboarding';
 import { VOR_ORT_PATH } from '../pruefen/Scope';
+import { $t, $tj } from '../i18n/index.ts';
+import '../i18n/de/kd-rahmen.ts';
 
 function netText(m: string): string | null {
   return /failed to fetch|load failed|networkerror|fetch failed|timeout/i.test(m)
-    ? 'Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.'
+    ? $t('rahmen.components.WebOnboarding.keineVerbindungZumServer')
     : null;
 }
 
@@ -85,35 +87,35 @@ export function WebOnboarding({
 
   const create = () => {
     const missing = spec.fields.find((f) => f.required && !(values[f.key] ?? '').trim());
-    if (missing) return setError(`Bitte ausfüllen: ${missing.label.replace(/\s*\*$/, '')}.`);
+    if (missing) return setError($t('rahmen.components.WebOnboarding.bitteAusfuellen', { replace: missing.label.replace(/\s*\*$/, '') }));
     void run(
       async () => {
         // „Antwort kam nicht an, aber angelegt“: vorher frisch fragen, ob es den Betrieb schon gibt (wie in den Apps).
         if (await fetchOrg(client)) return;
         await spec.create(client, values, land);
       },
-      (m) => `Betrieb konnte nicht angelegt werden: ${m}`,
+      (m) => $t('rahmen.components.WebOnboarding.betriebKonnteNichtAngelegt', { m }),
     );
   };
 
   const redeem = () => {
     if (!join) return;
-    if (code.trim().length < (join.minLength ?? 1)) return setError('Bitte den Code eingeben.');
+    if (code.trim().length < (join.minLength ?? 1)) return setError($t('rahmen.components.WebOnboarding.bitteDenCodeEingeben'));
     void run(
       () => join.run(client, code),
-      (m) => join.errorText(m, app.name) ?? `Beitritt fehlgeschlagen: ${m}`,
+      (m) => join.errorText(m, app.name) ?? $t('rahmen.components.WebOnboarding.beitrittFehlgeschlagen', { m }),
     );
   };
 
   return (
     <div className="page ez" style={{ margin: '0 auto', paddingTop: 24 }}>
-      <h1>Willkommen bei {app.name}</h1>
+      <h1>{$t('rahmen.components.WebOnboarding.willkommenBei')}{app.name}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Angemeldet als {session?.user.email ?? 'dein Konto'}. Noch ein Schritt:{' '}
-        {join ? 'Betrieb anlegen oder dem Team deines Betriebs beitreten.' : 'Betrieb anlegen.'}
+        {$t('rahmen.components.WebOnboarding.angemeldetAls')}{session?.user.email ?? $t('rahmen.components.WebOnboarding.deinKonto')}{$tj('rahmen.components.WebOnboarding.nochEinSchritt', { w: ' ' })}
+        {join ? $t('rahmen.components.WebOnboarding.betriebAnlegenOderDem') : $t('rahmen.components.WebOnboarding.betriebAnlegen')}
       </p>
       {join && (
-        <div className="ez-chips" role="group" aria-label="Art" style={{ margin: '16px 0' }}>
+        <div className="ez-chips" role="group" aria-label={$t('rahmen.components.WebOnboarding.art')} style={{ margin: '16px 0' }}>
           <button type="button" className={`ez-chip${mode === 'create' ? ' on' : ''}`} aria-pressed={mode === 'create'} onClick={() => { setMode('create'); setError(null); }}>
             {spec.modes[0]}
           </button>
@@ -146,8 +148,8 @@ export function WebOnboarding({
           ))}
           {spec.lands && (
             <>
-              <div className="field" style={{ marginBottom: 6 }}>{spec.landLabel ?? 'Land'}</div>
-              <div className="ez-chips" role="group" aria-label="Land" style={{ marginBottom: spec.landHint ? undefined : 18 }}>
+              <div className="field" style={{ marginBottom: 6 }}>{spec.landLabel ?? $t('rahmen.components.WebOnboarding.land')}</div>
+              <div className="ez-chips" role="group" aria-label={$t('rahmen.components.WebOnboarding.land')} style={{ marginBottom: spec.landHint ? undefined : 18 }}>
                 {spec.lands.map((l) => (
                   <button key={l} type="button" className={`ez-chip${land === l ? ' on' : ''}`} aria-pressed={land === l} onClick={() => setLand(l)}>
                     {ONB_LAND_LABELS[l]}
@@ -159,7 +161,7 @@ export function WebOnboarding({
           )}
           {error && <div className="error-box">{error}</div>}
           <button className="btn ez-save" disabled={busy}>
-            {busy ? 'Wird angelegt …' : spec.createButton}
+            {busy ? $t('rahmen.components.WebOnboarding.wirdAngelegt') : spec.createButton}
           </button>
         </form>
       ) : (
@@ -185,7 +187,7 @@ export function WebOnboarding({
           </label>
           {error && <div className="error-box">{error}</div>}
           <button className="btn ez-save" disabled={busy}>
-            {busy ? 'Wird geprüft …' : join.button}
+            {busy ? $t('rahmen.components.WebOnboarding.wirdGeprueft') : join.button}
           </button>
         </form>
       )}

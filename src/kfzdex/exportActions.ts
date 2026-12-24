@@ -7,10 +7,12 @@ import { todayLocalISO } from '../lib/format';
 import type { Org } from '../lib/orgApi';
 import { fetchDrivers, fetchLicenseChecksAll, fetchUvvInspectionsAll, fetchVehicles } from './api';
 import { EXPORT_TZ, fleetSheets } from './exportLists';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/kd.ts';
 
 /** Frisch geladen, damit gerade Erfasstes dabei ist. */
 export async function exportFleet(sb: SupabaseClient, org: Org | null | undefined): Promise<void> {
-  if (!org) throw new Error('Betrieb nicht geladen.');
+  if (!org) throw new Error($t('kd.exportActions.betriebNichtGeladen'));
   const [vehicles, drivers, inspections, checks] = await Promise.all([
     fetchVehicles(sb),
     fetchDrivers(sb),
@@ -19,7 +21,7 @@ export async function exportFleet(sb: SupabaseClient, org: Org | null | undefine
   ]);
   const sheets = fleetSheets({ org, vehicles, drivers, inspections, checks });
   await downloadXlsx(`KfzDex_Fuhrpark_${todayLocalISO()}`, sheets, {
-    title: 'KfzDex Fuhrpark',
+    title: $t('kd.exportActions.kfzdexFuhrpark'),
     creator: 'Dexware KfzDex',
     timeZone: EXPORT_TZ,
   });

@@ -10,12 +10,14 @@ import { fmtDate } from '../../lib/format';
 import { fetchDrivers } from '../api';
 import { DueBadge, dueLabel } from '../badges';
 import { DriverDialog, LicenseCheckDialog } from '../dialogs';
-import { licenseDue } from '../due';
+import { alleMonate, licenseDue } from '../due';
 import { exportFleet } from '../exportActions';
 import type { Driver } from '../types';
 import { GATE_TEXT, fleetGate } from '../vorOrt/backend';
 import { FREE_LIMITS } from '../vorOrt/rows';
 import { KfzCtx } from '../vorOrt/context';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/kd.ts';
 
 export function Drivers() {
   const { client } = useAppAuth();
@@ -47,22 +49,22 @@ export function Drivers() {
   return (
     <>
       <div className="section-head">
-        <h1 style={{ margin: 0 }}>Fahrer</h1>
+        <h1 style={{ margin: 0 }}>{$t('kd.pages.Drivers.fahrer')}</h1>
         <div className="spacer" />
         {/* Knöpfe zusammen rechts (sonst verteilt section-head sie über die Breite) */}
         <div className="row" style={{ justifyContent: 'flex-end' }}>
           {/* dieselbe Datei wie auf der Fahrzeuge-Seite (ein Fuhrpark, ein Knopf) */}
           <ExcelButton
             onExport={() => exportFleet(client, org?.org)}
-            title="Ganzer Fuhrpark als Excel-Datei: Fahrzeuge und Fahrer mit Fristen, Prüf- und Kontroll-Historie"
+            title={$t('kd.pages.Drivers.ganzerFuhrparkAlsExcel')}
           />
           {!inVorOrt && (
-            <Link className="btn ghost" to="import" title="Fahrer aus einer Excel- oder CSV-Liste übernehmen">
-              <FileUp className="i" aria-hidden /> Fahrer importieren
+            <Link className="btn ghost" to="import" title={$t('kd.pages.Drivers.fahrerAusEinerExcel')}>
+              <FileUp className="i" aria-hidden />{$t('kd.pages.Drivers.fahrerImportieren')}
             </Link>
           )}
           <button className="btn" onClick={() => void onAdd()} disabled={gateBusy}>
-            ＋ Fahrer anlegen
+            {$t('kd.pages.Drivers.fahrerAnlegen')}
           </button>
         </div>
       </div>
@@ -70,7 +72,7 @@ export function Drivers() {
       <div className="filter-bar">
         <input
           type="search"
-          placeholder="Fahrer suchen…"
+          placeholder={$t('kd.pages.Drivers.fahrerSuchen')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -87,8 +89,8 @@ export function Drivers() {
             return (
               <div className="card empty">
                 {drivers.length === 0
-                  ? 'Noch keine Fahrer. Lege oben den ersten an oder lies deine Liste aus Excel ein.'
-                  : 'Keine Fahrer für diese Suche.'}
+                  ? $t('kd.pages.Drivers.nochKeineFahrerLege')
+                  : $t('kd.pages.Drivers.keineFahrerFuerDiese')}
               </div>
             );
           }
@@ -98,13 +100,13 @@ export function Drivers() {
               <table>
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Führerscheinklassen</th>
-                    <th>Intervall</th>
-                    <th>Letzte Kontrolle</th>
-                    <th>Fällig</th>
-                    <th>Kontrolle</th>
-                    <th className="st">Status</th>
+                    <th>{$t('kd.pages.Drivers.name')}</th>
+                    <th>{$t('kd.pages.Drivers.fuehrerscheinklassen')}</th>
+                    <th>{$t('kd.pages.Drivers.intervall')}</th>
+                    <th>{$t('kd.pages.Drivers.letzteKontrolle')}</th>
+                    <th>{$t('kd.pages.Drivers.faellig')}</th>
+                    <th>{$t('kd.pages.Drivers.kontrolle')}</th>
+                    <th className="st">{$t('kd.pages.Drivers.status')}</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -117,7 +119,7 @@ export function Drivers() {
                           <Link to={d.id}>{d.name}</Link>
                         </td>
                         <td className="muted">{d.license_classes ?? '—'}</td>
-                        <td className="muted">alle {d.check_interval_months} Monate</td>
+                        <td className="muted">{alleMonate(d.check_interval_months)}</td>
                         <td className="muted">{fmtDate(d.last_check)}</td>
                         <td className="muted">{dueLabel(due)}</td>
                         <td>
@@ -126,18 +128,18 @@ export function Drivers() {
                         </td>
                         <td>
                           {d.active ? (
-                            <span className="badge green">aktiv</span>
+                            <span className="badge green">{$t('kd.pages.Drivers.aktiv')}</span>
                           ) : (
-                            <span className="badge">inaktiv</span>
+                            <span className="badge">{$t('kd.pages.Drivers.inaktiv')}</span>
                           )}
                         </td>
                         <td>
                           <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
                             <button className="btn ghost small" onClick={() => setEditing(d)}>
-                              Bearbeiten
+                              {$t('kd.pages.Drivers.bearbeiten')}
                             </button>
                             <button className="btn ghost small" onClick={() => setChecking(d)}>
-                              Kontrolle erfassen
+                              {$t('kd.pages.Drivers.kontrolleErfassen')}
                             </button>
                           </span>
                         </td>
@@ -152,14 +154,14 @@ export function Drivers() {
       </LoadGuard>
 
       {gate && (
-        <Modal title="Mehr Fahrer mit Pro" onClose={() => setGate(false)} dirty={false}>
+        <Modal title={$t('kd.pages.Drivers.mehrFahrerMitPro')} onClose={() => setGate(false)} dirty={false}>
           <p>{GATE_TEXT.driver}</p>
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
             <Link className="btn ghost" to="../abo">
-              Abo ansehen
+              {$t('kd.pages.Drivers.aboAnsehen')}
             </Link>
             <button type="button" className="btn" onClick={() => setGate(false)}>
-              Verstanden
+              {$t('kd.pages.Drivers.verstanden')}
             </button>
           </div>
         </Modal>

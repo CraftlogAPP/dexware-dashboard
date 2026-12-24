@@ -21,17 +21,21 @@ import {
   type UvvExportRow,
   type Vehicle,
 } from './types';
+import { $t, $gebiet, $modulText } from '../i18n/index.ts';
+import '../i18n/de/kd.ts';
 
 export const EXPORT_TZ = 'Europe/Berlin';
 
-export const EXPORT_NOTE =
-  'Arbeitsliste zum Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; als Nachweis gedacht sind die Prüfprotokolle und Kontrollnachweise in KfzDex.';
+const $EXPORT_NOTE = () => $t('kd.exportLists.arbeitslisteZumAuswertenKein');
+export let EXPORT_NOTE = $EXPORT_NOTE();
+$modulText(() => (EXPORT_NOTE = $EXPORT_NOTE()));
 
-const DUE_NOTE =
-  `UVV-Prüfung alle ${UVV_INTERVAL_MONTHS} Monate ab der letzten BESTANDENEN Prüfung, ${UVV_GRUNDLAGE} — Prüfungen mit Mängeln oder „nicht bestanden“ verlängern die Frist nicht. ` +
-  'War die letzte Prüfung nicht bestanden oder ergab sie Mängel, steht dieses Ergebnis als Status da und keine Frist, bis eine neuere Prüfung bestanden ist. ' +
-  `Führerscheinkontrolle im Intervall je Fahrer. „bald fällig“ = in höchstens ${SOON_DAYS} Tagen; Monatsende gekappt (31.08. + 6 Monate = 28./29.02.). ` +
-  'Tage bis fällig: negativ = überfällig, 0 = heute. Inaktive Fahrer ohne Status (wie im Dashboard) und nicht in den Summen.';
+const $DUE_NOTE = () => $t('kd.exportLists.uvvPruefungAlleMonate', { UVV_INTERVAL_MONTHS, UVV_GRUNDLAGE }) +
+  $t('kd.exportLists.warDieLetztePruefung') +
+  $t('kd.exportLists.fuehrerscheinkontrolleImInterval', { SOON_DAYS }) +
+  $t('kd.exportLists.tageBisFaelligNegativ');
+let DUE_NOTE = $DUE_NOTE();
+$modulText(() => (DUE_NOTE = $DUE_NOTE()));
 
 export interface FleetExportInput {
   org: Org;
@@ -45,10 +49,14 @@ export interface FleetExportInput {
   now?: Date;
 }
 
-const GONE_VEHICLE = '(Fahrzeug nicht mehr vorhanden)';
-const GONE_DRIVER = '(Fahrer nicht mehr vorhanden)';
+const $GONE_VEHICLE = () => $t('kd.exportLists.fahrzeugNichtMehrVorhanden');
+let GONE_VEHICLE = $GONE_VEHICLE();
+$modulText(() => (GONE_VEHICLE = $GONE_VEHICLE()));
+const $GONE_DRIVER = () => $t('kd.exportLists.fahrerNichtMehrVorhanden');
+let GONE_DRIVER = $GONE_DRIVER();
+$modulText(() => (GONE_DRIVER = $GONE_DRIVER()));
 
-const cmpText = (a: string, b: string) => a.localeCompare(b, 'de', { sensitivity: 'base', numeric: true });
+const cmpText = (a: string, b: string) => a.localeCompare(b, $gebiet('de'), { sensitivity: 'base', numeric: true });
 const cmpStr = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** Neueste zuerst: Datum, dann Erfassung, dann id — wie die Historien der Seiten (stabil). */
@@ -89,7 +97,7 @@ function firstBy<T>(list: T[], key: (t: T) => string): Map<string, T> {
 export function fleetSheets(input: FleetExportInput): XlsxSheet[] {
   const now = input.now ?? new Date();
   if (input.vehicles.length === 0 && input.drivers.length === 0) {
-    throw new ExportNotice('Noch keine Fahrzeuge und keine Fahrer angelegt — die Excel-Liste wäre leer.');
+    throw new ExportNotice($t('kd.exportLists.nochKeineFahrzeugeUnd'));
   }
 
   const vehicles = [...input.vehicles].sort((a, b) => cmpText(a.plate, b.plate) || cmpStr(a.id, b.id));
@@ -134,7 +142,7 @@ export function fleetSheets(input: FleetExportInput): XlsxSheet[] {
     return [
       d.name,
       d.license_classes,
-      d.active ? 'aktiv' : 'inaktiv',
+      d.active ? $t('kd.importFleet.wertAktiv') : $t('kd.importFleet.wertInaktiv'),
       d.check_interval_months,
       d.last_check,
       dueDay(due),
@@ -169,83 +177,83 @@ export function fleetSheets(input: FleetExportInput): XlsxSheet[] {
   const int = (n: number): XlsxCell => ({ v: n, kind: 'int' });
   return [
     {
-      name: 'Fahrzeuge',
+      name: $t('kd.exportLists.blattFahrzeuge'),
       columns: [
-        { header: 'Kennzeichen' },
-        { header: 'Bezeichnung' },
-        { header: 'Typ' },
-        { header: 'Erstzulassung', kind: 'date' },
-        { header: 'Letzte UVV (bestanden)', kind: 'date' },
-        { header: 'UVV fällig am', kind: 'date' },
-        { header: 'Tage bis fällig', kind: 'int' },
-        { header: 'Status' },
-        { header: 'UVV-Prüfungen', kind: 'int' },
-        { header: 'Letzte Prüfung am', kind: 'date' },
-        { header: 'Ergebnis letzte Prüfung' },
+        { header: $t('kd.exportLists.kennzeichen') },
+        { header: $t('kd.exportLists.bezeichnung') },
+        { header: $t('kd.exportLists.typ') },
+        { header: $t('kd.exportLists.erstzulassung'), kind: 'date' },
+        { header: $t('kd.exportLists.letzteUvvBestanden'), kind: 'date' },
+        { header: $t('kd.exportLists.uvvFaelligAm'), kind: 'date' },
+        { header: $t('kd.exportLists.tageBisFaellig'), kind: 'int' },
+        { header: $t('kd.exportLists.status') },
+        { header: $t('kd.exportLists.uvvPruefungen'), kind: 'int' },
+        { header: $t('kd.exportLists.letztePruefungAm'), kind: 'date' },
+        { header: $t('kd.exportLists.ergebnisLetztePruefung') },
       ],
       rows: vehicleRows,
     },
     {
-      name: 'Fahrer',
+      name: $t('kd.exportLists.blattFahrer'),
       columns: [
-        { header: 'Name' },
-        { header: 'Führerscheinklassen' },
-        { header: 'Aktiv' },
-        { header: 'Intervall (Monate)', kind: 'int' },
-        { header: 'Letzte Kontrolle', kind: 'date' },
-        { header: 'Kontrolle fällig am', kind: 'date' },
-        { header: 'Tage bis fällig', kind: 'int' },
-        { header: 'Status' },
-        { header: 'Kontrollen', kind: 'int' },
-        { header: 'Zuletzt kontrolliert von' },
+        { header: $t('kd.exportLists.name') },
+        { header: $t('kd.exportLists.fuehrerscheinklassen') },
+        { header: $t('kd.exportLists.aktiv') },
+        { header: $t('kd.exportLists.intervallMonate'), kind: 'int' },
+        { header: $t('kd.exportLists.letzteKontrolle'), kind: 'date' },
+        { header: $t('kd.exportLists.kontrolleFaelligAm'), kind: 'date' },
+        { header: $t('kd.exportLists.tageBisFaellig'), kind: 'int' },
+        { header: $t('kd.exportLists.status') },
+        { header: $t('kd.exportLists.kontrollen'), kind: 'int' },
+        { header: $t('kd.exportLists.zuletztKontrolliertVon') },
       ],
       rows: driverRows,
     },
     {
-      name: 'UVV-Prüfungen',
+      name: $t('kd.exportLists.blattUvvPruefungen'),
       columns: [
-        { header: 'Datum', kind: 'date' },
-        { header: 'Kennzeichen' },
-        { header: 'Fahrzeug' },
-        { header: 'Prüfer' },
-        { header: 'Ergebnis' },
-        { header: 'Checkliste' },
-        { header: 'Mängel' },
-        { header: 'Erfasst am', kind: 'datetime' },
+        { header: $t('kd.exportLists.datum'), kind: 'date' },
+        { header: $t('kd.exportLists.kennzeichen') },
+        { header: $t('kd.exportLists.fahrzeug') },
+        { header: $t('kd.exportLists.pruefer') },
+        { header: $t('kd.exportLists.ergebnis') },
+        { header: $t('kd.exportLists.checkliste') },
+        { header: $t('kd.exportLists.maengel') },
+        { header: $t('kd.exportLists.erfasstAm'), kind: 'datetime' },
       ],
       rows: inspectionRows,
     },
     {
-      name: 'Führerscheinkontrollen',
+      name: $t('kd.exportLists.blattKontrollen'),
       columns: [
-        { header: 'Datum', kind: 'date' },
-        { header: 'Fahrer' },
-        { header: 'Führerscheinklassen' },
-        { header: 'Kontrolliert von' },
-        { header: 'Erfasst am', kind: 'datetime' },
+        { header: $t('kd.exportLists.datum'), kind: 'date' },
+        { header: $t('kd.exportLists.fahrer') },
+        { header: $t('kd.exportLists.fuehrerscheinklassen') },
+        { header: $t('kd.exportLists.kontrolliertVon') },
+        { header: $t('kd.exportLists.erfasstAm'), kind: 'datetime' },
       ],
       rows: checkRows,
     },
-    infoSheet('KfzDex · Fuhrpark', [
-      ['Betrieb', input.org.name],
-      ['Auswahl', 'Ganzer Fuhrpark: alle Fahrzeuge und Fahrer, UVV- und Kontroll-Historie komplett (Suche und Typ-Filter der Seite gelten nicht)'],
-      ['Erstellt', fmtDateTime(now.toISOString())],
-      ['Fahrzeuge', int(vehicles.length)],
-      ...(['nicht_bestanden', 'maengel'] as const).map((r): [string, XlsxCell] => [`UVV: ${UVV_RESULT_LABEL[r]}`, { v: durchgefallen[r], kind: 'int', bold: durchgefallen[r] > 0 }]),
-      ['UVV überfällig', { v: uvvCount.overdue, kind: 'int', bold: uvvCount.overdue > 0 }],
-      ['UVV bald fällig', int(uvvCount.soon)],
-      ['UVV nie geprüft', int(uvvCount.missing)],
-      ['Fahrer', `${activeDrivers} aktiv, ${input.drivers.length - activeDrivers} inaktiv`],
-      ['Kontrolle überfällig', { v: licCount.overdue, kind: 'int', bold: licCount.overdue > 0 }],
-      ['Kontrolle bald fällig', int(licCount.soon)],
-      ['Nie kontrolliert', int(licCount.missing)],
-      ['UVV-Prüfungen', int(inspections.length)],
-      ['Führerscheinkontrollen', int(checks.length)],
+    infoSheet($t('kd.exportLists.kfzdexFuhrpark'), [
+      [$t('kd.exportLists.betrieb'), input.org.name],
+      [$t('kd.exportLists.auswahl'), $t('kd.exportLists.ganzerFuhrparkAlleFahrzeuge')],
+      [$t('kd.exportLists.erstellt'), fmtDateTime(now.toISOString())],
+      [$t('kd.exportLists.fahrzeuge'), int(vehicles.length)],
+      ...(['nicht_bestanden', 'maengel'] as const).map((r): [string, XlsxCell] => [$t('kd.exportLists.uvvErgebnis', { ergebnis: UVV_RESULT_LABEL[r] }), { v: durchgefallen[r], kind: 'int', bold: durchgefallen[r] > 0 }]),
+      [$t('kd.exportLists.uvvUeberfaellig'), { v: uvvCount.overdue, kind: 'int', bold: uvvCount.overdue > 0 }],
+      [$t('kd.exportLists.uvvBaldFaellig'), int(uvvCount.soon)],
+      [$t('kd.exportLists.uvvNieGeprueft'), int(uvvCount.missing)],
+      [$t('kd.exportLists.fahrerAlle'), $t('kd.exportLists.aktivInaktiv', { activeDrivers, w: input.drivers.length - activeDrivers })],
+      [$t('kd.exportLists.kontrolleUeberfaellig'), { v: licCount.overdue, kind: 'int', bold: licCount.overdue > 0 }],
+      [$t('kd.exportLists.kontrolleBaldFaellig'), int(licCount.soon)],
+      [$t('kd.exportLists.nieKontrolliert'), int(licCount.missing)],
+      [$t('kd.exportLists.uvvPruefungen'), int(inspections.length)],
+      [$t('kd.exportLists.fuehrerscheinkontrollen'), int(checks.length)],
       ['', null],
-      ['Hinweis', EXPORT_NOTE],
-      ['Fristen', DUE_NOTE],
-      ['Geltungsbereich', LAENDER_HINWEIS],
-      ['Fotos', 'Fotos der Führerscheinkontrolle liegen nur auf dem kontrollierenden Gerät und sind nicht Teil der Liste.'],
+      [$t('kd.exportLists.hinweis'), EXPORT_NOTE],
+      [$t('kd.exportLists.fristen'), DUE_NOTE],
+      [$t('kd.exportLists.geltungsbereich'), LAENDER_HINWEIS],
+      [$t('kd.exportLists.fotos'), $t('kd.exportLists.fotosDerFuehrerscheinkontrolleLi')],
     ]),
   ];
 }

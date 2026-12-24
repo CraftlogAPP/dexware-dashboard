@@ -1,0 +1,21 @@
+{
+ "rahmen.components.WebOnboarding.keineVerbindungZumServer": "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",
+ "rahmen.components.WebOnboarding.bitteAusfuellen": "Wypełnij: {{replace}}.",
+ "rahmen.components.WebOnboarding.betriebKonnteNichtAngelegt": "Nie udało się dodać firmy: {{m}}",
+ "rahmen.components.WebOnboarding.bitteDenCodeEingeben": "Wpisz kod.",
+ "rahmen.components.WebOnboarding.beitrittFehlgeschlagen": "Dołączenie nie powiodło się: {{m}}",
+ "rahmen.components.WebOnboarding.willkommenBei": "Witaj w ",
+ "rahmen.components.WebOnboarding.angemeldetAls": "Zalogowano jako ",
+ "rahmen.components.WebOnboarding.nochEinSchritt": ". Jeszcze jeden krok:{{w}}",
+ "rahmen.components.WebOnboarding.deinKonto": "twoje konto",
+ "rahmen.components.WebOnboarding.betriebAnlegenOderDem": "dodaj firmę lub dołącz do zespołu swojej firmy.",
+ "rahmen.components.WebOnboarding.betriebAnlegen": "dodaj firmę.",
+ "rahmen.components.WebOnboarding.art": "Rodzaj",
+ "rahmen.components.WebOnboarding.land": "Kraj",
+ "rahmen.components.WebOnboarding.wirdAngelegt": "Dodawanie …",
+ "rahmen.components.WebOnboarding.wirdGeprueft": "Sprawdzanie …",
+ "rahmen.pruefen.ModeSwitch.dashboard": " Dashboard",
+ "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Powrót do dashboardu (biuro)",
+ "rahmen.pruefen.ModeSwitch.vorOrt": " Na miejscu",
+ "rahmen.pruefen.ModeSwitch.handyAnsichtPruefungVor": "Widok na telefon: zapis kontroli na miejscu"
+}

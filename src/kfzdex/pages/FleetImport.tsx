@@ -9,6 +9,8 @@ import { ImportWizard } from '../../components/ImportWizard';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { driverImportAdapter, loadDriverImport, loadVehicleImport, vehicleImportAdapter } from '../importFleet';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/kd.ts';
 
 export function VehicleImport() {
   const { client } = useAppAuth();
@@ -18,14 +20,14 @@ export function VehicleImport() {
   return (
     <>
       <p className="small" style={{ marginBottom: 4 }}>
-        <Link to="../fahrzeuge">← Alle Fahrzeuge</Link>
+        <Link to="../fahrzeuge">{$t('kd.pages.FleetImport.alleFahrzeuge')}</Link>
       </p>
-      <h1>Fahrzeuge importieren</h1>
+      <h1>{$t('kd.pages.FleetImport.fahrzeugeImportieren')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Deine Fahrzeugliste aus Excel übernehmen — statt jedes Fahrzeug einzeln anzulegen. Auch die Fuhrpark-Liste aus KfzDex (Excel) lässt sich wieder einlesen.
+        {$t('kd.pages.FleetImport.deineFahrzeuglisteAusExcel')}
       </p>
       <LoadGuard state={state}>
-        {() => adapter && <ImportWizard adapter={adapter} done={{ to: '../fahrzeuge', label: 'Zu den Fahrzeugen' }} onSaved={state.refresh} />}
+        {() => adapter && <ImportWizard adapter={adapter} done={{ to: '../fahrzeuge', label: $t('kd.pages.FleetImport.zuDenFahrzeugen') }} onSaved={state.refresh} />}
       </LoadGuard>
     </>
   );
@@ -39,14 +41,14 @@ export function DriverImport() {
   return (
     <>
       <p className="small" style={{ marginBottom: 4 }}>
-        <Link to="../fahrer">← Alle Fahrer</Link>
+        <Link to="../fahrer">{$t('kd.pages.FleetImport.alleFahrer')}</Link>
       </p>
-      <h1>Fahrer importieren</h1>
+      <h1>{$t('kd.pages.FleetImport.fahrerImportieren')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Deine Fahrerliste aus Excel übernehmen — statt jeden Fahrer einzeln anzulegen. Aus der Fuhrpark-Liste von KfzDex das Blatt „Fahrer“ kopieren und einfügen.
+        {$t('kd.pages.FleetImport.deineFahrerlisteAusExcel')}
       </p>
       <LoadGuard state={state}>
-        {() => adapter && <ImportWizard adapter={adapter} done={{ to: '../fahrer', label: 'Zu den Fahrern' }} onSaved={state.refresh} />}
+        {() => adapter && <ImportWizard adapter={adapter} done={{ to: '../fahrer', label: $t('kd.pages.FleetImport.zuDenFahrern') }} onSaved={state.refresh} />}
       </LoadGuard>
     </>
   );

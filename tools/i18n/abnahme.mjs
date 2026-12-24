@@ -102,7 +102,7 @@ export function pruefeText(s, de, t, k = '') {
 export function deutschUndMehrzahl() {
   const teile = readdirSync(path.join(W, 'src/i18n/de')).filter((f) => f.endsWith('.ts')).map((f) => f.replace(/\.ts$/, ''));
   const DE = deutschLaden(teile.map((t) => path.join(W, 'src/i18n/de', `${t}.ts`)));
-  const MEHRZAHL = new Set(['umbau.json', 'umbau-od.json', 'umbau-td.json', 'umbau-cd.json'].flatMap((d) => JSON.parse(readFileSync(path.join(HIER, d), 'utf8')).mehrzahl ?? []));
+  const MEHRZAHL = new Set(['umbau.json', 'umbau-od.json', 'umbau-td.json', 'umbau-cd.json', 'umbau-kd.json'].flatMap((d) => JSON.parse(readFileSync(path.join(HIER, d), 'utf8')).mehrzahl ?? []));
   return { DE, MEHRZAHL, teile };
 }
 

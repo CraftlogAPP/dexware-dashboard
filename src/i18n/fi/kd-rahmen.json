@@ -1,0 +1,21 @@
+{
+ "rahmen.components.WebOnboarding.keineVerbindungZumServer": "Ei yhteyttä palvelimeen. Tarkista internetyhteys ja yritä uudelleen.",
+ "rahmen.components.WebOnboarding.bitteAusfuellen": "Täytä: {{replace}}.",
+ "rahmen.components.WebOnboarding.betriebKonnteNichtAngelegt": "Yritystä ei voitu luoda: {{m}}",
+ "rahmen.components.WebOnboarding.bitteDenCodeEingeben": "Anna koodi.",
+ "rahmen.components.WebOnboarding.beitrittFehlgeschlagen": "Liittyminen epäonnistui: {{m}}",
+ "rahmen.components.WebOnboarding.willkommenBei": "Tervetuloa – ",
+ "rahmen.components.WebOnboarding.angemeldetAls": "Kirjautuneena: ",
+ "rahmen.components.WebOnboarding.nochEinSchritt": ". Vielä yksi vaihe:{{w}}",
+ "rahmen.components.WebOnboarding.deinKonto": "tilisi",
+ "rahmen.components.WebOnboarding.betriebAnlegenOderDem": "luo yritys tai liity yrityksesi tiimiin.",
+ "rahmen.components.WebOnboarding.betriebAnlegen": "luo yritys.",
+ "rahmen.components.WebOnboarding.art": "Tyyppi",
+ "rahmen.components.WebOnboarding.land": "Maa",
+ "rahmen.components.WebOnboarding.wirdAngelegt": "Luodaan …",
+ "rahmen.components.WebOnboarding.wirdGeprueft": "Tarkistetaan …",
+ "rahmen.pruefen.ModeSwitch.dashboard": " verkkohallinta",
+ "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Takaisin verkkohallintaan (toimisto)",
+ "rahmen.pruefen.ModeSwitch.vorOrt": " Paikan päällä",
+ "rahmen.pruefen.ModeSwitch.handyAnsichtPruefungVor": "Puhelinnäkymä: kirjaa tarkastus paikan päällä"
+}

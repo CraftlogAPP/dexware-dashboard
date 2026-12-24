@@ -11,6 +11,8 @@ import type {
   UvvInspection,
   Vehicle,
 } from './types';
+import { $t, $modulText } from '../i18n/index.ts';
+import '../i18n/de/kd.ts';
 
 /**
  * Org-Kontext für KfzDex: eigenes Mandanten-Modell mit Tabelle `org_member`
@@ -25,7 +27,7 @@ export async function fetchKfzOrgContext(
   if (!uid) return null;
 
   const { data, error } = await sb.from('org').select('*').limit(1).maybeSingle();
-  if (error) fail('Betrieb konnte nicht geladen werden', error);
+  if (error) fail($t('kd.api.betriebKonnteNichtGeladen'), error);
   if (!data) return null;
 
   return {
@@ -58,16 +60,16 @@ export async function fetchKfzTeamCode(sb: SupabaseClient, isOwner: boolean): Pr
   const { data, error } = await sb.rpc('team_code');
   if (!error) return { code: (data as string | null) ?? null, canManage: true };
   if (/only owners/i.test(String(error.message ?? ''))) return { code: null, canManage: false };
-  if (!isMissingFunction(error)) fail('Einladungscode konnte nicht geladen werden', error);
+  if (!isMissingFunction(error)) fail($t('kd.api.einladungscodeKonnteNichtGeladen'), error);
   const row = await sb.from('org').select('invite_code').limit(1).maybeSingle();
-  if (row.error) fail('Einladungscode konnte nicht geladen werden', row.error);
+  if (row.error) fail($t('kd.api.einladungscodeKonnteNichtGeladen'), row.error);
   return { code: (row.data?.invite_code as string | null | undefined) ?? null, canManage: isOwner };
 }
 
 /** Neuen Einladungscode erzeugen (Inhaber; mit Nachtrag auch Verwalter) — der alte wird sofort ungültig. */
 export async function renewKfzTeamCode(sb: SupabaseClient): Promise<string> {
   const { data, error } = await sb.rpc('renew_invite_code');
-  if (error) fail('Neuer Einladungscode konnte nicht erzeugt werden', error);
+  if (error) fail($t('kd.api.neuerEinladungscodeKonnteNicht'), error);
   return data as string;
 }
 
@@ -75,16 +77,14 @@ export async function renewKfzTeamCode(sb: SupabaseClient): Promise<string> {
 export async function setKfzMemberAdmin(sb: SupabaseClient, memberId: string, admin: boolean): Promise<void> {
   const { error } = await sb.rpc('set_member_admin', { p_member: memberId, p_admin: admin });
   if (error && verwalterNichtBereit(error)) throw new Error(VERWALTER_NICHT_BEREIT);
-  if (error) fail('Rolle konnte nicht geändert werden', error);
+  if (error) fail($t('kd.api.rolleKonnteNichtGeaendert'), error);
 }
 
 /** Rückfrage wie die App (SettingsScreen) */
 export function kfzVerwalterFrage(wer: string, befoerdern: boolean): string {
   return befoerdern
-    ? `Zum Verwalter machen? ${wer} darf dann den Einladungscode sehen, teilen und erneuern und Mitglieder entfernen. ` +
-        'Abo, mehr Plätze, Betriebsdaten und das Löschen von Fahrzeugen/Fahrern bleiben bei dir. Ein Verwalter belegt weiter ' +
-        'einen Platz. Du kannst die Rechte jederzeit wieder entziehen.'
-    : `Verwalter-Rechte entziehen? ${wer} bleibt als Mitglied im Team und pflegt weiter den Fuhrpark — verwaltet aber das Team nicht mehr.`;
+    ? $t('kd.api.zumVerwalterMachenDarf', { wer })
+    : $t('kd.api.verwalterRechteEntziehenBleibt', { wer });
 }
 
 export async function fetchOrgMembers(sb: SupabaseClient): Promise<OrgMember[]> {
@@ -92,7 +92,7 @@ export async function fetchOrgMembers(sb: SupabaseClient): Promise<OrgMember[]> 
     .from('org_member')
     .select('*')
     .order('created_at');
-  if (error) fail('Team konnte nicht geladen werden', error);
+  if (error) fail($t('kd.api.teamKonnteNichtGeladen'), error);
   return (data ?? []) as OrgMember[];
 }
 
@@ -103,14 +103,14 @@ export async function fetchVehicles(sb: SupabaseClient): Promise<Vehicle[]> {
     fetchAllOf<Vehicle>(() => sb.from('vehicle').select('*'), [['plate']]),
     fetchAllOf<UvvStand>(() => sb.from('uvv_inspection').select(UVV_STAND_COLS)),
   ]);
-  if (fahrzeuge.error) fail('Fahrzeuge konnten nicht geladen werden', fahrzeuge.error);
-  if (pruefungen.error) fail('UVV-Prüfungen konnten nicht geladen werden', pruefungen.error);
+  if (fahrzeuge.error) fail($t('kd.api.fahrzeugeKonntenNichtGeladen'), fahrzeuge.error);
+  if (pruefungen.error) fail($t('kd.api.uvvPruefungenKonntenNicht'), pruefungen.error);
   return mitLetzterUvv(fahrzeuge.data ?? [], pruefungen.data ?? []);
 }
 
 export async function fetchDrivers(sb: SupabaseClient): Promise<Driver[]> {
   const { data, error } = await fetchAllOf<Driver>(() => sb.from('driver').select('*'), [['active', false], ['name']]);
-  if (error) fail('Fahrer konnten nicht geladen werden', error);
+  if (error) fail($t('kd.api.fahrerKonntenNichtGeladen'), error);
   return (data ?? []) as Driver[];
 }
 
@@ -126,7 +126,7 @@ export async function fetchUvvInspections(
     .limit(filter.limit ?? 500);
   if (filter.vehicleId) q = q.eq('vehicle_id', filter.vehicleId);
   const { data, error } = await q;
-  if (error) fail('UVV-Prüfungen konnten nicht geladen werden', error);
+  if (error) fail($t('kd.api.uvvPruefungenKonntenNicht'), error);
   return (data ?? []) as UvvInspection[];
 }
 
@@ -137,7 +137,7 @@ export async function fetchUvvInspectionsAll(sb: SupabaseClient): Promise<UvvExp
     () => sb.from('uvv_inspection').select('id, vehicle_id, date, inspector, result, defects, checklist, created_at'),
     [['date', false], ['created_at', false], ['id', false]],
   );
-  if (error) fail('UVV-Prüfungen konnten nicht geladen werden', error);
+  if (error) fail($t('kd.api.uvvPruefungenKonntenNicht'), error);
   return data;
 }
 
@@ -147,7 +147,7 @@ export async function fetchLicenseChecksAll(sb: SupabaseClient): Promise<License
     () => sb.from('license_check').select('id, driver_id, date, checked_by, created_at'),
     [['date', false], ['created_at', false], ['id', false]],
   );
-  if (error) fail('Führerscheinkontrollen konnten nicht geladen werden', error);
+  if (error) fail($t('kd.api.fuehrerscheinkontrollenKonntenNi'), error);
   return data;
 }
 
@@ -178,13 +178,13 @@ export async function insertVehicle(
   input: VehicleInput,
 ): Promise<void> {
   const { error } = await sb.from('vehicle').insert(vehicleRow(orgId, input));
-  if (error) fail('Fahrzeug konnte nicht angelegt werden', error);
+  if (error) fail($t('kd.api.fahrzeugKonnteNichtAngelegt'), error);
 }
 
 /** Neue Fahrzeuge aus dem Import (feste ids): „gibt es schon“ bei EINER Zeile = Wiederholung nach verlorener Antwort. */
 export async function insertVehicles(sb: SupabaseClient, rows: VehicleRow[]): Promise<void> {
   const { error } = await sb.from('vehicle').insert(rows);
-  if (error && !(rows.length === 1 && error.code === '23505')) fail('Fahrzeuge konnten nicht angelegt werden', error);
+  if (error && !(rows.length === 1 && error.code === '23505')) fail($t('kd.api.fahrzeugeKonntenNichtAngelegt'), error);
 }
 
 /**
@@ -202,17 +202,19 @@ export async function updateVehicle(
     // Kennzeichen beim Bearbeiten genauso groß wie beim Anlegen (wie die App)
     .update({ ...input, ...(input.plate !== undefined ? { plate: normPlate(input.plate) } : {}), updated_at: new Date().toISOString() })
     .eq('id', id);
-  if (error) fail('Fahrzeug konnte nicht gespeichert werden', error);
+  if (error) fail($t('kd.api.fahrzeugKonnteNichtGespeichert'), error);
 }
 
 /** Löschen darf nur der Inhaber (Migration 0005) — für alle anderen löscht der Server still 0 Zeilen. */
-export const NUR_INHABER_LOESCHT = 'Löschen darf nur der Inhaber des Betriebs — die Historie bleibt so geschützt.';
+const $NUR_INHABER_LOESCHT = () => $t('kd.api.loeschenDarfNurDer');
+export let NUR_INHABER_LOESCHT = $NUR_INHABER_LOESCHT();
+$modulText(() => (NUR_INHABER_LOESCHT = $NUR_INHABER_LOESCHT()));
 
 /** Fahrzeug löschen — wie die App; UVV-Prüfungen hängen per FK-Cascade dran. 0 gelöschte Zeilen = keine Berechtigung. */
 export async function deleteVehicle(sb: SupabaseClient, id: string): Promise<void> {
   const { data, error } = await sb.from('vehicle').delete().eq('id', id).select('id');
-  if (error) fail('Fahrzeug konnte nicht gelöscht werden', error);
-  if (!data || data.length === 0) throw new Error(`Fahrzeug wurde nicht gelöscht. ${NUR_INHABER_LOESCHT}`);
+  if (error) fail($t('kd.api.fahrzeugKonnteNichtGeloescht'), error);
+  if (!data || data.length === 0) throw new Error($t('kd.api.fahrzeugWurdeNichtGeloescht', { NUR_INHABER_LOESCHT }));
 }
 
 export interface DriverInput {
@@ -237,13 +239,13 @@ export async function insertDriver(
   input: DriverInput,
 ): Promise<void> {
   const { error } = await sb.from('driver').insert(driverRow(orgId, input));
-  if (error) fail('Fahrer konnte nicht angelegt werden', error);
+  if (error) fail($t('kd.api.fahrerKonnteNichtAngelegt'), error);
 }
 
 /** Neue Fahrer aus dem Import (feste ids): „gibt es schon“ bei EINER Zeile = Wiederholung nach verlorener Antwort. */
 export async function insertDrivers(sb: SupabaseClient, rows: DriverRow[]): Promise<void> {
   const { error } = await sb.from('driver').insert(rows);
-  if (error && !(rows.length === 1 && error.code === '23505')) fail('Fahrer konnten nicht angelegt werden', error);
+  if (error && !(rows.length === 1 && error.code === '23505')) fail($t('kd.api.fahrerKonntenNichtAngelegt'), error);
 }
 
 /** Nur die geänderten Felder (wie updateVehicle) — schützt last_check vor dem Zurücksetzen. */
@@ -257,14 +259,14 @@ export async function updateDriver(
     .from('driver')
     .update({ ...input, updated_at: new Date().toISOString() })
     .eq('id', id);
-  if (error) fail('Fahrer konnte nicht gespeichert werden', error);
+  if (error) fail($t('kd.api.fahrerKonnteNichtGespeichert'), error);
 }
 
 /** Fahrer löschen — wie die App; Führerscheinkontrollen hängen per FK-Cascade dran. 0 Zeilen = keine Berechtigung. */
 export async function deleteDriver(sb: SupabaseClient, id: string): Promise<void> {
   const { data, error } = await sb.from('driver').delete().eq('id', id).select('id');
-  if (error) fail('Fahrer konnte nicht gelöscht werden', error);
-  if (!data || data.length === 0) throw new Error(`Fahrer wurde nicht gelöscht. ${NUR_INHABER_LOESCHT}`);
+  if (error) fail($t('kd.api.fahrerKonnteNichtGeloescht'), error);
+  if (!data || data.length === 0) throw new Error($t('kd.api.fahrerWurdeNichtGeloescht', { NUR_INHABER_LOESCHT }));
 }
 
 /** UVV-Prüfung erfassen + letzte UVV am Fahrzeug fortschreiben (wie die App). */
@@ -281,7 +283,7 @@ export async function addUvvInspection(
   },
 ): Promise<string | null> {
   const { error } = await sb.from('uvv_inspection').insert({ org_id: orgId, ...input });
-  if (error) fail('UVV-Prüfung konnte nicht gespeichert werden', error);
+  if (error) fail($t('kd.api.uvvPruefungKonnteNicht'), error);
   if (input.result !== 'bestanden') return null;
   // Bestandene Prüfung startet die 12-Monats-Frist neu (wie die App).
   const { error: upError } = await sb
@@ -293,7 +295,7 @@ export async function addUvvInspection(
   // Die Prüfung ist zu diesem Zeitpunkt schon gespeichert — ein Throw hielte
   // den Dialog offen und ein erneutes Speichern legte ein Duplikat an.
   return upError
-    ? `Die Prüfung wurde gespeichert, aber die UVV-Frist am Fahrzeug konnte nicht aktualisiert werden (${upError.message}). Bitte nicht erneut speichern.`
+    ? $t('kd.api.diePruefungWurdeGespeichert', { message: upError.message })
     : null;
 }
 
@@ -306,7 +308,7 @@ export async function addLicenseCheck(
   const { error } = await sb
     .from('license_check')
     .insert({ org_id: orgId, ...input, photo_uri: null });
-  if (error) fail('Führerscheinkontrolle konnte nicht gespeichert werden', error);
+  if (error) fail($t('kd.api.fuehrerscheinkontrolleKonnteNich'), error);
   const { error: upError } = await sb
     .from('driver')
     .update({ last_check: input.date, updated_at: new Date().toISOString() })
@@ -315,7 +317,7 @@ export async function addLicenseCheck(
     .or(`last_check.is.null,last_check.lt.${input.date}`);
   // Kontrolle ist schon gespeichert — Throw hieße Dialog offen + Duplikat bei Retry.
   return upError
-    ? `Die Kontrolle wurde gespeichert, aber das Kontrolldatum am Fahrer konnte nicht aktualisiert werden (${upError.message}). Bitte nicht erneut speichern.`
+    ? $t('kd.api.dieKontrolleWurdeGespeichert', { message: upError.message })
     : null;
 }
 
@@ -331,6 +333,6 @@ export async function fetchLicenseChecks(
     .limit(filter.limit ?? 500);
   if (filter.driverId) q = q.eq('driver_id', filter.driverId);
   const { data, error } = await q;
-  if (error) fail('Führerscheinkontrollen konnten nicht geladen werden', error);
+  if (error) fail($t('kd.api.fuehrerscheinkontrollenKonntenNi'), error);
   return (data ?? []) as LicenseCheck[];
 }

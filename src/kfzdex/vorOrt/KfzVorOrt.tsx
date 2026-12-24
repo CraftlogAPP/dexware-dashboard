@@ -12,6 +12,8 @@ import { useKfz } from './context';
 import { Kontrolle, UvvPruefen } from './Erfassen';
 import { FahrerListe, Fahrzeuge } from './Listen';
 import { Mehr } from './Mehr';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/kd.ts';
 
 /** Vorhandene Dashboard-Seiten, die im Handy-Rahmen eingebunden werden. */
 export interface KfzVorOrtPages {
@@ -48,18 +50,18 @@ export function KfzVorOrt({ pages }: { pages: KfzVorOrtPages }) {
           <Route path="*" element={<Navigate to={base} replace />} />
         </Routes>
       </main>
-      <nav className="ad-tabs" aria-label="Vor Ort">
+      <nav className="ad-tabs" aria-label={$t('kd.vorOrt.KfzVorOrt.vorOrt')}>
         <NavLink to={base} className={() => (tab === 'fahrzeuge' ? 'active' : '')}>
           <Truck className="i" aria-hidden />
-          Fahrzeuge
+          {$t('kd.vorOrt.KfzVorOrt.fahrzeuge')}
         </NavLink>
         <NavLink to={`${base}/kontrollen`} className={() => (tab === 'fahrer' ? 'active' : '')}>
           <IdCard className="i" aria-hidden />
-          Fahrer
+          {$t('kd.vorOrt.KfzVorOrt.fahrer')}
         </NavLink>
         <NavLink to={`${base}/mehr`} className={() => (tab === 'mehr' ? 'active' : '')}>
           <Menu className="i" aria-hidden />
-          Mehr
+          {$t('kd.vorOrt.KfzVorOrt.mehr')}
         </NavLink>
       </nav>
     </div>

@@ -1,0 +1,21 @@
+{
+ "rahmen.components.WebOnboarding.keineVerbindungZumServer": "Ingen forbindelse til serveren. Tjek internetforbindelsen, og prøv igen.",
+ "rahmen.components.WebOnboarding.bitteAusfuellen": "Udfyld: {{replace}}.",
+ "rahmen.components.WebOnboarding.betriebKonnteNichtAngelegt": "Virksomheden kunne ikke oprettes: {{m}}",
+ "rahmen.components.WebOnboarding.bitteDenCodeEingeben": "Indtast koden.",
+ "rahmen.components.WebOnboarding.beitrittFehlgeschlagen": "Kunne ikke blive en del af teamet: {{m}}",
+ "rahmen.components.WebOnboarding.willkommenBei": "Velkommen til ",
+ "rahmen.components.WebOnboarding.angemeldetAls": "Logget ind som ",
+ "rahmen.components.WebOnboarding.nochEinSchritt": ". Et trin mere:{{w}}",
+ "rahmen.components.WebOnboarding.deinKonto": "din konto",
+ "rahmen.components.WebOnboarding.betriebAnlegenOderDem": "opret en virksomhed, eller bliv en del af din virksomheds team.",
+ "rahmen.components.WebOnboarding.betriebAnlegen": "opret en virksomhed.",
+ "rahmen.components.WebOnboarding.art": "Type",
+ "rahmen.components.WebOnboarding.land": "Land",
+ "rahmen.components.WebOnboarding.wirdAngelegt": "Opretter …",
+ "rahmen.components.WebOnboarding.wirdGeprueft": "Kontrollerer …",
+ "rahmen.pruefen.ModeSwitch.dashboard": " Dashboard",
+ "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Tilbage til dashboardet (kontoret)",
+ "rahmen.pruefen.ModeSwitch.vorOrt": " På stedet",
+ "rahmen.pruefen.ModeSwitch.handyAnsichtPruefungVor": "Mobilvisning: registrer eftersyn på stedet"
+}

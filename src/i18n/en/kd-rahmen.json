@@ -1,0 +1,21 @@
+{
+ "rahmen.components.WebOnboarding.keineVerbindungZumServer": "No connection to the server. Please check your internet connection and try again.",
+ "rahmen.components.WebOnboarding.bitteAusfuellen": "Please fill in: {{replace}}.",
+ "rahmen.components.WebOnboarding.betriebKonnteNichtAngelegt": "Business could not be created: {{m}}",
+ "rahmen.components.WebOnboarding.bitteDenCodeEingeben": "Please enter the code.",
+ "rahmen.components.WebOnboarding.beitrittFehlgeschlagen": "Joining failed: {{m}}",
+ "rahmen.components.WebOnboarding.willkommenBei": "Welcome to ",
+ "rahmen.components.WebOnboarding.angemeldetAls": "Signed in as ",
+ "rahmen.components.WebOnboarding.nochEinSchritt": ". One more step:{{w}}",
+ "rahmen.components.WebOnboarding.deinKonto": "your account",
+ "rahmen.components.WebOnboarding.betriebAnlegenOderDem": "create a business or join your business’s team.",
+ "rahmen.components.WebOnboarding.betriebAnlegen": "create a business.",
+ "rahmen.components.WebOnboarding.art": "Type",
+ "rahmen.components.WebOnboarding.land": "Country",
+ "rahmen.components.WebOnboarding.wirdAngelegt": "Creating …",
+ "rahmen.components.WebOnboarding.wirdGeprueft": "Checking …",
+ "rahmen.pruefen.ModeSwitch.dashboard": " Dashboard",
+ "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Back to the dashboard (office)",
+ "rahmen.pruefen.ModeSwitch.vorOrt": " On site",
+ "rahmen.pruefen.ModeSwitch.handyAnsichtPruefungVor": "Phone view: record an inspection on site"
+}

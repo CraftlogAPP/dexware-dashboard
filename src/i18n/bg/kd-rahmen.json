@@ -1,0 +1,21 @@
+{
+ "rahmen.components.WebOnboarding.keineVerbindungZumServer": "Няма връзка със сървъра. Моля, проверете интернета и опитайте отново.",
+ "rahmen.components.WebOnboarding.bitteAusfuellen": "Моля, попълнете: {{replace}}.",
+ "rahmen.components.WebOnboarding.betriebKonnteNichtAngelegt": "Фирмата не можа да бъде създадена: {{m}}",
+ "rahmen.components.WebOnboarding.bitteDenCodeEingeben": "Моля, въведете кода.",
+ "rahmen.components.WebOnboarding.beitrittFehlgeschlagen": "Присъединяването не успя: {{m}}",
+ "rahmen.components.WebOnboarding.willkommenBei": "Добре дошли в ",
+ "rahmen.components.WebOnboarding.angemeldetAls": "Влезли сте като ",
+ "rahmen.components.WebOnboarding.nochEinSchritt": ". Остава още една стъпка:{{w}}",
+ "rahmen.components.WebOnboarding.deinKonto": "вашия профил",
+ "rahmen.components.WebOnboarding.betriebAnlegenOderDem": "създайте фирма или се присъединете към екипа на вашата фирма.",
+ "rahmen.components.WebOnboarding.betriebAnlegen": "създайте фирма.",
+ "rahmen.components.WebOnboarding.art": "Вид",
+ "rahmen.components.WebOnboarding.land": "Държава",
+ "rahmen.components.WebOnboarding.wirdAngelegt": "Създава се …",
+ "rahmen.components.WebOnboarding.wirdGeprueft": "Проверява се …",
+ "rahmen.pruefen.ModeSwitch.dashboard": " Табло",
+ "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Обратно към таблото (офис)",
+ "rahmen.pruefen.ModeSwitch.vorOrt": " На място",
+ "rahmen.pruefen.ModeSwitch.handyAnsichtPruefungVor": "Изглед за телефон: въведете проверка на място"
+}

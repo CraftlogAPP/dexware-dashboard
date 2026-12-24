@@ -1,6 +1,8 @@
 import { dueStatusText, type DueInfo, type DueStatus } from './due';
 import { UVV_RESULT_LABEL, type UvvResult } from './types';
 import { fmtDate } from '../lib/format';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/kd.ts';
 
 const DUE_BADGE_CLASS: Record<DueStatus, string> = {
   ok: 'badge green',
@@ -20,9 +22,10 @@ export function dueLabel(due: DueInfo): string {
   if (!due.dueDate) return '—';
   const date = fmtDate(due.dueDate.toISOString());
   if (due.days == null) return date;
-  if (due.days < 0) return `${date} (seit ${-due.days} Tagen)`;
-  if (due.days === 0) return `${date} (heute)`;
-  return `${date} (in ${due.days} Tagen)`;
+  if (due.days === 0) return $t('kd.badges.heute', { date });
+  const n = Math.abs(due.days);
+  if (due.days < 0) return n === 1 ? $t('kd.badges.seit1Tag', { date }) : $t('kd.badges.seitTagen', { date, n, '#': n });
+  return n === 1 ? $t('kd.badges.in1Tag', { date }) : $t('kd.badges.inTagen', { date, n, '#': n });
 }
 
 const RESULT_BADGE_CLASS: Record<UvvResult, string> = {

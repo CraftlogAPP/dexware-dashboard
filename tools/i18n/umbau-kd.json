@@ -1,0 +1,67 @@
+{
+  "rahmen": [
+    "src/components/WebOnboarding.tsx",
+    "src/pruefen/ModeSwitch.tsx"
+  ],
+  "dateien": [
+    "src/components/WebOnboarding.tsx",
+    "src/kfzdex/KfzdexArea.tsx",
+    "src/kfzdex/api.ts",
+    "src/kfzdex/badges.tsx",
+    "src/kfzdex/dialogs.tsx",
+    "src/kfzdex/due.ts",
+    "src/kfzdex/exportActions.ts",
+    "src/kfzdex/exportLists.ts",
+    "src/kfzdex/importFleet.ts",
+    "src/kfzdex/pages/DriverDetail.tsx",
+    "src/kfzdex/pages/Drivers.tsx",
+    "src/kfzdex/pages/FleetImport.tsx",
+    "src/kfzdex/pages/Overview.tsx",
+    "src/kfzdex/pages/Team.tsx",
+    "src/kfzdex/pages/VehicleDetail.tsx",
+    "src/kfzdex/pages/Vehicles.tsx",
+    "src/kfzdex/recht.ts",
+    "src/kfzdex/types.ts",
+    "src/kfzdex/vorOrt/Erfassen.tsx",
+    "src/kfzdex/vorOrt/KfzVorOrt.tsx",
+    "src/kfzdex/vorOrt/Listen.tsx",
+    "src/kfzdex/vorOrt/Mehr.tsx",
+    "src/kfzdex/vorOrt/backend.ts",
+    "src/kfzdex/vorOrt/queue.ts",
+    "src/pruefen/ModeSwitch.tsx"
+  ],
+  "jsxZeichen": {
+    "kd.vorOrt.Mehr.aboTarif": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "kd.vorOrt.Mehr.fahrerKontrollHistorie": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ],
+    "kd.vorOrt.Mehr.fahrzeugePruefHistorie": [
+      [
+        "&",
+        "&amp;"
+      ]
+    ]
+  },
+  "mehrzahl": [
+    "kd.badges.inTagen",
+    "kd.badges.seitTagen",
+    "kd.due.alleMonate",
+    "kd.due.kontrolleAlleMonate",
+    "kd.importFleet.angelegtWerdenJetztNur",
+    "kd.importFleet.fahrer",
+    "kd.importFleet.fahrerWarenInzwischenSchon",
+    "kd.importFleet.fahrzeuge",
+    "kd.importFleet.fahrzeugeWarenInzwischenSchon",
+    "kd.vorOrt.Listen.faelligInTagenAm",
+    "kd.vorOrt.Listen.nachweiseWartenAufDie",
+    "kd.vorOrt.Listen.ueberfaelligSeitTagenWar"
+  ]
+}

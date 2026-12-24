@@ -280,7 +280,7 @@ export function einzelEinstellung(k: Pick<EinzelKasse, 'kuerzel'>): PaddleKasseE
  * dem Browser hat, sieht, verwaltet und kündigt es in jeder Sprache (ladeEinzelServer, kuendigenUrl, widerrufenUrl hängen nicht
  * daran). Test: tests/tourdex-land.test.mjs.
  */
-export const KAUF_NUR_DEUTSCH: ReadonlySet<string> = new Set(['tourdex', 'craftdex']);
+export const KAUF_NUR_DEUTSCH: ReadonlySet<string> = new Set(['tourdex', 'craftdex', 'kfzdex']);
 
 /**
  * Kasse der App an — und womit? null = aus.

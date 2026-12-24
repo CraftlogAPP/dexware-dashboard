@@ -3,6 +3,8 @@
 
 import { addMonthsLocalISO, parseLocalDate } from '../lib/format';
 import { UVV_RESULT_LABEL, type Driver, type LetzteUvv, type UvvResult, type Vehicle } from './types';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/kd.ts';
 
 /** UVV-Prüffrist nach DGUV Vorschrift 70: mindestens jährlich. */
 export const UVV_INTERVAL_MONTHS = 12;
@@ -15,16 +17,21 @@ export type DueStatus = 'ok' | 'soon' | 'overdue' | 'missing' | 'befund';
 
 /** Wortlaut je Status — Ampel im Dashboard (badges.tsx) und Excel-Liste (exportLists.ts) aus einer Quelle. */
 const DUE_STATUS_LABEL: Record<Exclude<DueStatus, 'befund'>, string> = {
-  ok: 'ok',
-  soon: 'bald fällig',
-  overdue: 'überfällig',
-  missing: 'nie geprüft',
+  get ok() { return $t('kd.due.ok'); },
+  get soon() { return $t('kd.due.baldFaellig'); },
+  get overdue() { return $t('kd.due.ueberfaellig'); },
+  get missing() { return $t('kd.due.nieGeprueft'); },
 };
 
 export const dueStatusText = (due: DueInfo): string => (due.status === 'befund' ? UVV_RESULT_LABEL[due.befund!.result] : DUE_STATUS_LABEL[due.status]);
 
 /** Rot: überfällig oder bei der letzten UVV-Prüfung durchgefallen. */
 export const istRot = (due: DueInfo): boolean => due.status === 'overdue' || due.status === 'befund';
+
+/** „alle 6 Monate“ — das Kontroll-Intervall eines Fahrers */
+export const alleMonate = (n: number): string => (n === 1 ? $t('kd.due.jedenMonat') : $t('kd.due.alleMonate', { n, '#': n }));
+/** „Kontrolle alle 6 Monate“ (wie die App) */
+export const kontrolleAlleMonate = (n: number): string => (n === 1 ? $t('kd.due.kontrolleJedenMonat') : $t('kd.due.kontrolleAlleMonate', { n, '#': n }));
 
 /** Monate addieren, Monatsende gekappt: 31.08. + 6 Monate = 28./29.02. (nicht 03.03.) — wie die App (src/lib/due.ts). */
 function addMonths(iso: string, months: number): Date {

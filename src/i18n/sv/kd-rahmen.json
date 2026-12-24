@@ -1,0 +1,21 @@
+{
+ "rahmen.components.WebOnboarding.keineVerbindungZumServer": "Ingen anslutning till servern. Kontrollera internetanslutningen och försök igen.",
+ "rahmen.components.WebOnboarding.bitteAusfuellen": "Fyll i: {{replace}}.",
+ "rahmen.components.WebOnboarding.betriebKonnteNichtAngelegt": "Företaget kunde inte skapas: {{m}}",
+ "rahmen.components.WebOnboarding.bitteDenCodeEingeben": "Ange koden.",
+ "rahmen.components.WebOnboarding.beitrittFehlgeschlagen": "Det gick inte att gå med: {{m}}",
+ "rahmen.components.WebOnboarding.willkommenBei": "Välkommen till ",
+ "rahmen.components.WebOnboarding.angemeldetAls": "Inloggad som ",
+ "rahmen.components.WebOnboarding.nochEinSchritt": ". Ett steg till:{{w}}",
+ "rahmen.components.WebOnboarding.deinKonto": "ditt konto",
+ "rahmen.components.WebOnboarding.betriebAnlegenOderDem": "skapa ett företag eller gå med i ditt företags team.",
+ "rahmen.components.WebOnboarding.betriebAnlegen": "skapa ett företag.",
+ "rahmen.components.WebOnboarding.art": "Typ",
+ "rahmen.components.WebOnboarding.land": "Land",
+ "rahmen.components.WebOnboarding.wirdAngelegt": "Skapas …",
+ "rahmen.components.WebOnboarding.wirdGeprueft": "Kontrollerar …",
+ "rahmen.pruefen.ModeSwitch.dashboard": " Dashboard",
+ "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Tillbaka till dashboarden (kontoret)",
+ "rahmen.pruefen.ModeSwitch.vorOrt": " På plats",
+ "rahmen.pruefen.ModeSwitch.handyAnsichtPruefungVor": "Mobilvy: registrera kontroll på plats"
+}

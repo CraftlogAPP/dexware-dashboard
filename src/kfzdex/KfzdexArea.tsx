@@ -21,6 +21,8 @@ import { KfzVorOrtScope } from './vorOrt/Scope';
 import { KfzVorOrt, type KfzVorOrtPages } from './vorOrt/KfzVorOrt';
 import { FeedbackForm } from '../components/FeedbackForm';
 import { ZENTRAL_FEEDBACK_FREI, zentralImMenue } from '../lib/feedbackZentral';
+import { $sprache, $t } from '../i18n/index.ts';
+import '../i18n/de/kd.ts';
 
 // Import ist Schreibtischarbeit: eigene Seiten, erst beim Öffnen geladen (nicht in „Vor Ort“)
 const VehicleImport = lazy(() => import('./pages/FleetImport').then((m) => ({ default: m.VehicleImport })));
@@ -70,7 +72,8 @@ export function KfzdexArea({ app }: { app: AppConfig }) {
   useHomeScreenIcon('KfzDex', '/icons/kfzdex-180.png');
   if (VorOrtDemo && demoWanted()) return <VorOrtDemo app={app} />;
   return (
-    <AppArea app={app} headerAction={<VorOrtSwitch />}>
+    // Die Dexware-Übersicht gibt es nur auf Deutsch: Logo-Link und „Alle Dashboards“ nur in deutscher Oberfläche (wie WinterDex)
+    <AppArea app={app} headerAction={<VorOrtSwitch />} dexwareLinks={$sprache() === 'de'}>
       <OrgProvider fetch={fetchKfzOrgContext}>
         <OrgGate noOrg={<WebOnboarding fetchOrg={fetchKfzOrgContext} />}>
           <Routes>
@@ -113,21 +116,21 @@ function Shell() {
     <div className="app-shell">
       <nav className="app-nav">
         <NavLink to={base} end>
-          <LayoutDashboard className="i" aria-hidden /> Übersicht
+          <LayoutDashboard className="i" aria-hidden />{$t('kd.KfzdexArea.uebersicht')}
         </NavLink>
-        <NavLink to={`${base}/fahrzeuge`}><Truck className="i" aria-hidden /> Fahrzeuge</NavLink>
-        <NavLink to={`${base}/fahrer`}><IdCard className="i" aria-hidden /> Fahrer</NavLink>
-        <NavLink to={`${base}/team`}><Users className="i" aria-hidden /> Team</NavLink>
-        <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
+        <NavLink to={`${base}/fahrzeuge`}><Truck className="i" aria-hidden />{$t('kd.KfzdexArea.fahrzeuge')}</NavLink>
+        <NavLink to={`${base}/fahrer`}><IdCard className="i" aria-hidden />{$t('kd.KfzdexArea.fahrer')}</NavLink>
+        <NavLink to={`${base}/team`}><Users className="i" aria-hidden />{$t('kd.KfzdexArea.team')}</NavLink>
+        <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden />{$t('kd.KfzdexArea.abo')}</NavLink>
         {zentralImMenue(app.id) && (
-          <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden /> Fehler melden</NavLink>
+          <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden />{$t('kd.KfzdexArea.fehlerMelden')}</NavLink>
         )}
         <div className="nav-footer">
           {data && (
             <>
               <b>{data.org.name}</b>
               <br />
-              Rolle: {data.role === 'owner' ? 'Inhaber' : 'Mitglied'}
+              {$t('kd.KfzdexArea.rolle')}{data.role === 'owner' ? $t('kd.KfzdexArea.inhaber') : $t('kd.KfzdexArea.mitglied')}
             </>
           )}
         </div>

@@ -15,9 +15,11 @@ import {
 } from '../api';
 import { DueBadge, dueLabel, ResultBadge } from '../badges';
 import { CheckCircle2 } from 'lucide-react';
-import { fleetHealth, licenseDue, offeneTeile, SOON_DAYS, uvvDue } from '../due';
+import { fleetHealth, licenseDue, offeneTeile, SOON_DAYS, uvvDue, alleMonate } from '../due';
 import type { Driver, LicenseCheck, UvvInspection, Vehicle } from '../types';
 import { VEHICLE_TYPE_LABEL } from '../types';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/kd.ts';
 
 interface OverviewData {
   vehicles: Vehicle[];
@@ -28,12 +30,12 @@ interface OverviewData {
 
 /** „Erste Schritte“ für neue Betriebe: Fuhrpark einlesen, App, Team, erste Prüfung */
 const START: ErsteSchritteAdapter = {
-  stock: { what: 'Fahrzeuge und Fahrer', importTo: 'fahrzeuge/import', listTo: 'fahrzeuge', hint: 'die Fahrer haben unter „Fahrer“ eine eigene Liste' },
+  stock: { get what() { return $t('kd.pages.Overview.fahrzeugeUndFahrer'); }, importTo: 'fahrzeuge/import', listTo: 'fahrzeuge', get hint() { return $t('kd.pages.Overview.dieFahrerHabenUnter'); } },
   first: {
-    title: 'Erste Prüfung',
-    text: 'UVV-Prüfung oder Führerscheinkontrolle in der App oder unter „Vor Ort“ im Browser.',
+    get title() { return $t('kd.pages.Overview.erstePruefung'); },
+    get text() { return $t('kd.pages.Overview.uvvPruefungOderFuehrerscheinkont'); },
     fieldTo: VOR_ORT_PATH,
-    fieldLabel: 'Vor Ort',
+    get fieldLabel() { return $t('kd.pages.Overview.vorOrt'); },
   },
   teamTo: 'team',
   countMembers: async (sb) => (await fetchOrgMembers(sb)).length,
@@ -55,10 +57,10 @@ export function Overview() {
 
   return (
     <>
-      <h1>Übersicht</h1>
+      <h1>{$t('kd.pages.Overview.uebersicht')}</h1>
       {orgCtx && (
         <p className="muted" style={{ marginTop: -6 }}>
-          {orgCtx.org.name} · UVV- und Kontroll-Fristen — live aus der KfzDex-App.
+          {$tj('kd.pages.Overview.uvvUndKontrollFristen', { name: orgCtx.org.name })}
         </p>
       )}
 
@@ -102,40 +104,40 @@ export function Overview() {
               {!leer && (
                 <div className="kpi-grid">
                   <div className="kpi">
-                    <div className="kpi-label">Fahrzeuge</div>
+                    <div className="kpi-label">{$t('kd.pages.Overview.fahrzeuge')}</div>
                     <div className="kpi-value">{vehicles.length}</div>
-                    <div className="kpi-sub">im Fuhrpark</div>
+                    <div className="kpi-sub">{$t('kd.pages.Overview.imFuhrpark')}</div>
                   </div>
                   <div className="kpi">
-                    <div className="kpi-label">Aktive Fahrer</div>
+                    <div className="kpi-label">{$t('kd.pages.Overview.aktiveFahrer')}</div>
                     <div className="kpi-value">{activeDrivers.length}</div>
                     <div className="kpi-sub">
                       {drivers.length - activeDrivers.length > 0
-                        ? `+ ${drivers.length - activeDrivers.length} inaktiv`
-                        : 'alle aktiv'}
+                        ? $t('kd.pages.Overview.inaktiv', { n: drivers.length - activeDrivers.length })
+                        : $t('kd.pages.Overview.alleAktiv')}
                     </div>
                   </div>
                   <div className="kpi">
-                    <div className="kpi-label">Überfällig</div>
+                    <div className="kpi-label">{$t('kd.pages.Overview.ueberfaellig')}</div>
                     <div className="kpi-value" style={health.overdue > 0 ? { color: 'var(--red)' } : undefined}>
                       {health.overdue}
                     </div>
                     <div className="kpi-sub">
                       {offen.length > 0 && <div style={{ color: 'var(--red)' }}>{offen.join(' · ')}</div>}
                       {health.soon > 0 ? (
-                        <span style={{ color: 'var(--amber)' }}>+ {health.soon} bald fällig</span>
+                        <span style={{ color: 'var(--amber)' }}>{$tj('kd.pages.Overview.baldFaellig', { soon: health.soon })}</span>
                       ) : (
-                        offen.length === 0 && 'UVV + Kontrollen'
+                        offen.length === 0 && $t('kd.pages.Overview.uvvKontrollen')
                       )}
                     </div>
                   </div>
                   <div className="kpi">
-                    <div className="kpi-label">Fuhrpark-Gesundheit</div>
+                    <div className="kpi-label">{$t('kd.pages.Overview.fuhrparkGesundheit')}</div>
                     <div className="kpi-value">
                       {health.score == null ? '—' : `${ganzeProzent(health.score)} %`}
                     </div>
                     <div className="kpi-sub">
-                      {health.total} Pflichten (UVV + Kontrollen)
+                      {$tj('kd.pages.Overview.pflichtenUvvKontrollen', { total: health.total })}
                     </div>
                   </div>
                 </div>
@@ -145,7 +147,7 @@ export function Overview() {
                 <div className="card" role="status" style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '14px 18px' }}>
                   <CheckCircle2 className="i" aria-hidden style={{ color: 'var(--green)', flex: 'none' }} />
                   <span>
-                    Alles im grünen Bereich: keine UVV-Prüfung und keine Führerscheinkontrolle überfällig oder in den nächsten {SOON_DAYS} Tagen fällig.
+                    {$tj('kd.pages.Overview.allesImGruenenBereich', { SOON_DAYS })}
                   </span>
                 </div>
               )}
@@ -153,20 +155,20 @@ export function Overview() {
               {dueVehicles.length > 0 && (
                 <>
                   <div className="section-head">
-                    <h2>Fällige UVV-Prüfungen</h2>
+                    <h2>{$t('kd.pages.Overview.faelligeUvvPruefungen')}</h2>
                     <Link to="fahrzeuge" className="small">
-                      Alle Fahrzeuge →
+                      {$t('kd.pages.Overview.alleFahrzeuge')}
                     </Link>
                   </div>
                   <div className="table-wrap">
                     <table>
                       <thead>
                         <tr>
-                          <th>Kennzeichen</th>
-                          <th>Fahrzeug</th>
-                          <th>Letzte UVV</th>
-                          <th>Fällig</th>
-                          <th className="st">Status</th>
+                          <th>{$t('kd.pages.Overview.kennzeichen')}</th>
+                          <th>{$t('kd.pages.Overview.fahrzeug')}</th>
+                          <th>{$t('kd.pages.Overview.letzteUvv')}</th>
+                          <th>{$t('kd.pages.Overview.faellig')}</th>
+                          <th className="st">{$t('kd.pages.Overview.status')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -194,20 +196,20 @@ export function Overview() {
               {dueDrivers.length > 0 && (
                 <>
                   <div className="section-head">
-                    <h2>Fällige Führerscheinkontrollen</h2>
+                    <h2>{$t('kd.pages.Overview.faelligeFuehrerscheinkontrollen')}</h2>
                     <Link to="fahrer" className="small">
-                      Alle Fahrer →
+                      {$t('kd.pages.Overview.alleFahrer')}
                     </Link>
                   </div>
                   <div className="table-wrap">
                     <table>
                       <thead>
                         <tr>
-                          <th>Fahrer</th>
-                          <th>Intervall</th>
-                          <th>Letzte Kontrolle</th>
-                          <th>Fällig</th>
-                          <th className="st">Status</th>
+                          <th>{$t('kd.pages.Overview.fahrer')}</th>
+                          <th>{$t('kd.pages.Overview.intervall')}</th>
+                          <th>{$t('kd.pages.Overview.letzteKontrolle')}</th>
+                          <th>{$t('kd.pages.Overview.faellig')}</th>
+                          <th className="st">{$t('kd.pages.Overview.status')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -216,7 +218,7 @@ export function Overview() {
                             <td>
                               <Link to={`fahrer/${d.id}`}>{d.name}</Link>
                             </td>
-                            <td className="muted">alle {d.check_interval_months} Monate</td>
+                            <td className="muted">{alleMonate(d.check_interval_months)}</td>
                             <td className="muted">{fmtDate(d.last_check)}</td>
                             <td className="muted">{dueLabel(due)}</td>
                             <td>
@@ -231,22 +233,21 @@ export function Overview() {
               )}
 
               <div className="section-head">
-                <h2>Letzte UVV-Prüfungen</h2>
+                <h2>{$t('kd.pages.Overview.letzteUvvPruefungen')}</h2>
               </div>
               {inspections.length === 0 ? (
                 <div className="card empty">
-                  Noch keine UVV-Prüfungen erfasst. Prüfungen aus der KfzDex-App und von „Vor Ort“
-                  erscheinen hier live — nachtragen geht unter „Fahrzeuge“ (UVV erfassen).
+                  {$t('kd.pages.Overview.nochKeineUvvPruefungen')}
                 </div>
               ) : (
                 <div className="table-wrap">
                   <table>
                     <thead>
                       <tr>
-                        <th>Datum</th>
-                        <th>Fahrzeug</th>
-                        <th>Prüfer</th>
-                        <th className="st">Ergebnis</th>
+                        <th>{$t('kd.pages.Overview.datum')}</th>
+                        <th>{$t('kd.pages.Overview.fahrzeug')}</th>
+                        <th>{$t('kd.pages.Overview.pruefer')}</th>
+                        <th className="st">{$t('kd.pages.Overview.ergebnis')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -272,15 +273,15 @@ export function Overview() {
               {checks.length > 0 && (
                 <>
                   <div className="section-head">
-                    <h2>Letzte Führerscheinkontrollen</h2>
+                    <h2>{$t('kd.pages.Overview.letzteFuehrerscheinkontrollen')}</h2>
                   </div>
                   <div className="table-wrap">
                     <table>
                       <thead>
                         <tr>
-                          <th>Datum</th>
-                          <th>Fahrer</th>
-                          <th>Kontrolliert von</th>
+                          <th>{$t('kd.pages.Overview.datum')}</th>
+                          <th>{$t('kd.pages.Overview.fahrer')}</th>
+                          <th>{$t('kd.pages.Overview.kontrolliertVon')}</th>
                         </tr>
                       </thead>
                       <tbody>

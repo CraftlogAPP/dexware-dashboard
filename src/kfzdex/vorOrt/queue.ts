@@ -8,6 +8,8 @@
 import { isNetworkError } from '../../pruefen/backend';
 import type { KfzBackend } from './backend';
 import { dueBump, type LicenseRow, type UvvRow } from './rows';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/kd.ts';
 
 export interface Proof {
   /** ID des Nachweises (= id der Zeile) */
@@ -90,8 +92,8 @@ function isRetryLater(e: unknown): boolean {
 const later = (e: unknown) => isNetworkError(e) || isRetryLater(e);
 
 function errorText(e: unknown): string {
-  const m = String((e as { message?: string } | null)?.message ?? e ?? 'unbekannter Fehler');
-  if (/row-level security|permission denied/i.test(m)) return 'Keine Berechtigung für diesen Betrieb (Mitgliedschaft entfernt?).';
+  const m = String((e as { message?: string } | null)?.message ?? e ?? $t('kd.vorOrt.queue.unbekannterFehler'));
+  if (/row-level security|permission denied/i.test(m)) return $t('kd.vorOrt.queue.keineBerechtigungFuerDiesen');
   return m;
 }
 

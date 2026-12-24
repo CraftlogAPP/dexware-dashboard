@@ -32,6 +32,8 @@ async function neuMitGrenze(client: Parameters<typeof fleetGate>[0], kind: 'vehi
   }
 }
 import { CHECK_ITEMS, UVV_RESULT_LABEL, VEHICLE_TYPE_LABEL } from './types';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/kd.ts';
 
 export function VehicleDialog({
   vehicle,
@@ -46,7 +48,7 @@ export function VehicleDialog({
   const { data: org } = useOrg();
 
   async function onSave(v: FormValues) {
-    if (!org) throw new Error('Kein Betrieb geladen');
+    if (!org) throw new Error($t('kd.dialogs.keinBetriebGeladen'));
     const input = {
       plate: s(v.plate),
       name: orNull(v.name),
@@ -62,15 +64,15 @@ export function VehicleDialog({
 
   return (
     <FormDialog
-      title={vehicle === 'new' ? 'Fahrzeug anlegen' : `${vehicle.plate} bearbeiten`}
+      title={vehicle === 'new' ? $t('kd.dialogs.fahrzeugAnlegen') : $t('kd.dialogs.bearbeiten', { name: vehicle.plate })}
       onClose={onClose}
       onSave={onSave}
       fields={[
-        { key: 'plate', label: 'Kennzeichen', required: true, placeholder: 'z. B. W-12345X' },
-        { key: 'name', label: 'Bezeichnung', placeholder: 'z. B. Sprinter Bau' },
+        { key: 'plate', label: $t('kd.dialogs.kennzeichen'), required: true, placeholder: 'z. B. W-12345X' },
+        { key: 'name', label: $t('kd.dialogs.bezeichnung'), placeholder: $t('kd.dialogs.zBSprinterBau') },
         {
           key: 'type',
-          label: 'Typ',
+          label: $t('kd.dialogs.typ'),
           kind: 'select',
           required: true,
           options: (Object.keys(VEHICLE_TYPE_LABEL) as VehicleType[]).map((t) => ({
@@ -78,12 +80,12 @@ export function VehicleDialog({
             label: VEHICLE_TYPE_LABEL[t],
           })),
         },
-        { key: 'first_registration', label: 'Erstzulassung', kind: 'date' },
+        { key: 'first_registration', label: $t('kd.dialogs.erstzulassung'), kind: 'date' },
         {
           key: 'last_uvv',
-          label: 'Letzte bestandene UVV',
+          label: $t('kd.dialogs.letzteBestandeneUvv'),
           kind: 'date',
-          hint: 'KfzDex rechnet mit 12 Monaten — daraus ergibt sich die Fälligkeit',
+          hint: $t('kd.dialogs.kfzdexRechnetMit12'),
         },
       ]}
       initial={
@@ -114,9 +116,9 @@ export function UvvDialog({
   const { data: org } = useOrg();
 
   async function onInspect(v: FormValues) {
-    if (!org) throw new Error('Kein Betrieb geladen');
+    if (!org) throw new Error($t('kd.dialogs.keinBetriebGeladen'));
     const date = s(v.date);
-    if (date > todayIso()) throw new Error('Das Prüfdatum darf nicht in der Zukunft liegen.');
+    if (date > todayIso()) throw new Error($t('kd.dialogs.dasPruefdatumDarfNicht'));
     const checked: Record<string, boolean> = {};
     for (const item of CHECK_ITEMS) checked[item.id] = v[`chk_${item.id}`] === true;
     // Ergebnis folgt der Checkliste wie in der App und unter „Vor Ort“ (eine Quelle: vorOrt/rows.ts) — nichts vorbelegt,
@@ -133,7 +135,7 @@ export function UvvDialog({
     });
     if (
       !window.confirm(
-        `UVV-Prüfung vom ${fmtDate(date)} als „${UVV_RESULT_LABEL[row.result]}“ speichern?\n\nSie wird mit Prüfcode versiegelt und lässt sich danach nicht mehr ändern.`,
+        $t('kd.dialogs.uvvPruefungVomAls', { fmtDate: fmtDate(date), w: UVV_RESULT_LABEL[row.result] }),
       )
     )
       return;
@@ -151,13 +153,13 @@ export function UvvDialog({
 
   return (
     <FormDialog
-      title={`UVV-Prüfung erfassen — ${vehicle.plate}`}
-      submitLabel="Prüfung speichern"
+      title={$t('kd.dialogs.uvvPruefungErfassen', { plate: vehicle.plate })}
+      submitLabel={$t('kd.dialogs.pruefungSpeichern')}
       onClose={onClose}
       onSave={onInspect}
       fields={[
-        { key: 'date', label: 'Prüfdatum', kind: 'date', required: true },
-        { key: 'inspector', label: 'Prüfer', required: true },
+        { key: 'date', label: $t('kd.dialogs.pruefdatum'), kind: 'date', required: true },
+        { key: 'inspector', label: $t('kd.dialogs.pruefer'), required: true },
         ...CHECK_ITEMS.map((item) => ({
           key: `chk_${item.id}`,
           label: item.label,
@@ -165,9 +167,9 @@ export function UvvDialog({
         })),
         {
           key: 'defects',
-          label: 'Festgestellte Mängel',
+          label: $t('kd.dialogs.festgestellteMaengel'),
           kind: 'textarea',
-          hint: 'Alle Punkte abgehakt = bestanden. Fehlt ein Haken: mit Mängel-Beschreibung „Mängel“, ohne „nicht bestanden“ — wie in der App.',
+          hint: $t('kd.dialogs.allePunkteAbgehaktBestanden'),
         },
       ]}
       initial={{
@@ -191,7 +193,7 @@ export function DriverDialog({
   const { data: org } = useOrg();
 
   async function onSave(v: FormValues) {
-    if (!org) throw new Error('Kein Betrieb geladen');
+    if (!org) throw new Error($t('kd.dialogs.keinBetriebGeladen'));
     const input = {
       name: s(v.name),
       license_classes: orNull(v.license_classes),
@@ -207,21 +209,21 @@ export function DriverDialog({
 
   return (
     <FormDialog
-      title={driver === 'new' ? 'Fahrer anlegen' : `${driver.name} bearbeiten`}
+      title={driver === 'new' ? $t('kd.dialogs.fahrerAnlegen') : $t('kd.dialogs.bearbeiten', { name: driver.name })}
       onClose={onClose}
       onSave={onSave}
       fields={[
-        { key: 'name', label: 'Name', required: true },
-        { key: 'license_classes', label: 'Führerscheinklassen', placeholder: 'z. B. B, BE, C1' },
+        { key: 'name', label: $t('kd.dialogs.name'), required: true },
+        { key: 'license_classes', label: $t('kd.dialogs.fuehrerscheinklassen'), placeholder: $t('kd.dialogs.zBBBEC1') },
         {
           key: 'check_interval_months',
-          label: 'Kontroll-Intervall (Monate)',
+          label: $t('kd.dialogs.kontrollIntervallMonate'),
           kind: 'number',
           required: true,
-          hint: 'Üblich sind 6 Monate',
+          hint: $t('kd.dialogs.ueblichSind6Monate'),
         },
-        { key: 'last_check', label: 'Letzte Führerscheinkontrolle', kind: 'date' },
-        { key: 'active', label: 'Aktiv (Kontrollen fällig)', kind: 'checkbox' },
+        { key: 'last_check', label: $t('kd.dialogs.letzteFuehrerscheinkontrolle'), kind: 'date' },
+        { key: 'active', label: $t('kd.dialogs.aktivKontrollenFaellig'), kind: 'checkbox' },
       ]}
       initial={
         driver === 'new'
@@ -251,7 +253,7 @@ export function LicenseCheckDialog({
   const { data: org } = useOrg();
 
   async function onCheck(v: FormValues) {
-    if (!org) throw new Error('Kein Betrieb geladen');
+    if (!org) throw new Error($t('kd.dialogs.keinBetriebGeladen'));
     const warning = await addLicenseCheck(client, org.org.id, {
       driver_id: driver.id,
       date: s(v.date),
@@ -263,13 +265,13 @@ export function LicenseCheckDialog({
 
   return (
     <FormDialog
-      title={`Führerscheinkontrolle — ${driver.name}`}
-      submitLabel="Kontrolle speichern"
+      title={$t('kd.dialogs.fuehrerscheinkontrolle', { name: driver.name })}
+      submitLabel={$t('kd.dialogs.kontrolleSpeichern')}
       onClose={onClose}
       onSave={onCheck}
       fields={[
-        { key: 'date', label: 'Kontrolldatum', kind: 'date', required: true },
-        { key: 'checked_by', label: 'Kontrolliert von', required: true },
+        { key: 'date', label: $t('kd.dialogs.kontrolldatum'), kind: 'date', required: true },
+        { key: 'checked_by', label: $t('kd.dialogs.kontrolliertVon'), required: true },
       ]}
       initial={{ date: toInputDate(new Date()) }}
     />

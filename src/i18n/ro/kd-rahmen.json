@@ -1,0 +1,21 @@
+{
+ "rahmen.components.WebOnboarding.keineVerbindungZumServer": "Nicio conexiune la server. Verificați conexiunea la internet și reîncercați.",
+ "rahmen.components.WebOnboarding.bitteAusfuellen": "Completați: {{replace}}.",
+ "rahmen.components.WebOnboarding.betriebKonnteNichtAngelegt": "Firma nu a putut fi creată: {{m}}",
+ "rahmen.components.WebOnboarding.bitteDenCodeEingeben": "Introduceți codul.",
+ "rahmen.components.WebOnboarding.beitrittFehlgeschlagen": "Alăturarea a eșuat: {{m}}",
+ "rahmen.components.WebOnboarding.willkommenBei": "Bun venit la ",
+ "rahmen.components.WebOnboarding.angemeldetAls": "Conectat ca ",
+ "rahmen.components.WebOnboarding.nochEinSchritt": ". Încă un pas:{{w}}",
+ "rahmen.components.WebOnboarding.deinKonto": "contul dumneavoastră",
+ "rahmen.components.WebOnboarding.betriebAnlegenOderDem": "creați firma sau alăturați-vă echipei firmei dvs.",
+ "rahmen.components.WebOnboarding.betriebAnlegen": "creați firma.",
+ "rahmen.components.WebOnboarding.art": "Tip",
+ "rahmen.components.WebOnboarding.land": "Țară",
+ "rahmen.components.WebOnboarding.wirdAngelegt": "Se creează …",
+ "rahmen.components.WebOnboarding.wirdGeprueft": "Se verifică …",
+ "rahmen.pruefen.ModeSwitch.dashboard": " Panou",
+ "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Înapoi la panou (birou)",
+ "rahmen.pruefen.ModeSwitch.vorOrt": " La fața locului",
+ "rahmen.pruefen.ModeSwitch.handyAnsichtPruefungVor": "Vizualizare pe telefon: înregistrați verificarea la fața locului"
+}

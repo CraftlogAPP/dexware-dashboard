@@ -11,6 +11,8 @@ import { uvvDue } from '../due';
 import { UVV_GRUNDLAGE } from '../recht';
 import type { UvvInspection, Vehicle } from '../types';
 import { checklistSummary, VEHICLE_TYPE_LABEL } from '../types';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/kd.ts';
 
 export function VehicleDetail() {
   const { id } = useParams<{ id: string }>();
@@ -36,23 +38,23 @@ export function VehicleDetail() {
     <LoadGuard state={state}>
       {({ vehicle: v, inspections }) => {
         if (!v) {
-          return <div className="error-box">Fahrzeug nicht gefunden.</div>;
+          return <div className="error-box">{$t('kd.pages.VehicleDetail.fahrzeugNichtGefunden')}</div>;
         }
         const due = uvvDue(v);
 
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
-              <Link to="../fahrzeuge">← Alle Fahrzeuge</Link>
+              <Link to="../fahrzeuge">{$t('kd.pages.VehicleDetail.alleFahrzeuge')}</Link>
             </p>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <h1 style={{ marginBottom: 0 }}>{v.plate}</h1>
               <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
                 <button className="btn ghost small" onClick={() => setEditing(true)}>
-                  Bearbeiten
+                  {$t('kd.pages.VehicleDetail.bearbeiten')}
                 </button>
                 <button className="btn ghost small" onClick={() => setInspecting(true)}>
-                  UVV erfassen
+                  {$t('kd.pages.VehicleDetail.uvvErfassen')}
                 </button>
                 {isOwner && (
                   <button
@@ -60,7 +62,7 @@ export function VehicleDetail() {
                     onClick={async () => {
                       if (
                         !window.confirm(
-                          `Fahrzeug ${v.plate} wirklich löschen? Alle dokumentierten UVV-Prüfungen werden mitgelöscht — auch in der App.`,
+                          $t('kd.pages.VehicleDetail.fahrzeugWirklichLoeschenAlle', { plate: v.plate }),
                         )
                       )
                         return;
@@ -72,7 +74,7 @@ export function VehicleDetail() {
                       }
                     }}
                   >
-                    Löschen
+                    {$t('kd.pages.VehicleDetail.loeschen')}
                   </button>
                 )}
                 <DueBadge due={due} />
@@ -85,42 +87,42 @@ export function VehicleDetail() {
 
             <div className="kpi-grid">
               <div className="card">
-                <div className="kpi-label">Erstzulassung</div>
+                <div className="kpi-label">{$t('kd.pages.VehicleDetail.erstzulassung')}</div>
                 <div>{fmtDate(v.first_registration)}</div>
               </div>
               <div className="card">
-                <div className="kpi-label">Letzte UVV</div>
+                <div className="kpi-label">{$t('kd.pages.VehicleDetail.letzteUvv')}</div>
                 <div>{fmtDate(v.last_uvv)}</div>
               </div>
               <div className="card">
-                <div className="kpi-label">UVV fällig</div>
+                <div className="kpi-label">{$t('kd.pages.VehicleDetail.uvvFaellig')}</div>
                 <div>{dueLabel(due)}</div>
-                <div className="muted small">Intervall: 12 Monate · {UVV_GRUNDLAGE}</div>
+                <div className="muted small">{$t('kd.pages.VehicleDetail.intervall12Monate')}{UVV_GRUNDLAGE}</div>
               </div>
               <div className="card">
-                <div className="kpi-label">Prüfungen</div>
+                <div className="kpi-label">{$t('kd.pages.VehicleDetail.pruefungen')}</div>
                 <div>{inspections.length}</div>
-                <div className="muted small">dokumentierte UVV-Prüfungen</div>
+                <div className="muted small">{$t('kd.pages.VehicleDetail.dokumentierteUvvPruefungen')}</div>
               </div>
             </div>
 
             <div className="section-head">
-              <h2>Prüf-Historie</h2>
+              <h2>{$t('kd.pages.VehicleDetail.pruefHistorie')}</h2>
             </div>
             {inspections.length === 0 ? (
               <div className="card empty">
-                Für dieses Fahrzeug sind noch keine UVV-Prüfungen dokumentiert.
+                {$t('kd.pages.VehicleDetail.fuerDiesesFahrzeugSind')}
               </div>
             ) : (
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Datum</th>
-                      <th>Prüfer</th>
-                      <th className="st">Ergebnis</th>
-                      <th>Checkliste</th>
-                      <th>Mängel</th>
+                      <th>{$t('kd.pages.VehicleDetail.datum')}</th>
+                      <th>{$t('kd.pages.VehicleDetail.pruefer')}</th>
+                      <th className="st">{$t('kd.pages.VehicleDetail.ergebnis')}</th>
+                      <th>{$t('kd.pages.VehicleDetail.checkliste')}</th>
+                      <th>{$t('kd.pages.VehicleDetail.maengel')}</th>
                     </tr>
                   </thead>
                   <tbody>

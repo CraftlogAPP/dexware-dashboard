@@ -8,6 +8,8 @@ import { GRENZE_UNKLAR, ProUnklarError, fetchOrgPro, orgProFuerGrenze } from '..
 import { fetchDrivers, fetchVehicles } from '../api';
 import type { Driver, Vehicle } from '../types';
 import type { LicenseRow, UvvRow } from './rows';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/kd.ts';
 
 export interface Fleet {
   vehicles: Vehicle[];
@@ -35,7 +37,7 @@ type DbError = { code?: string; message?: string };
 
 function withTimeout<T>(p: PromiseLike<T>, ms = 20000): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error('timeout (Zeitüberschreitung)')), ms);
+    const t = setTimeout(() => reject(new Error($t('kd.vorOrt.backend.timeoutZeitueberschreitung'))), ms);
     Promise.resolve(p).then(
       (v) => {
         clearTimeout(t);
@@ -64,7 +66,7 @@ export function supabaseKfzBackend(sb: SupabaseClient): KfzBackend {
     },
 
     async bumpDue(b) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date)) throw new Error(`Ungültiges Datum: ${b.date}`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date)) throw new Error($t('kd.vorOrt.backend.ungueltigesDatum', { date: b.date }));
       // Trifft das Update 0 Zeilen (Server ist schon weiter oder der Datensatz ist gelöscht), gilt das als erledigt.
       const { error } = (await withTimeout(
         sb
@@ -107,7 +109,7 @@ export async function loadFleet(be: KfzBackend, userId: string): Promise<FleetSt
     } catch {
       cached = null;
     }
-    if (!cached?.vehicles || !cached.drivers) throw new Error('Keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.');
+    if (!cached?.vehicles || !cached.drivers) throw new Error($t('kd.vorOrt.backend.keineVerbindungZumServer'));
     return { vehicles: cached.vehicles, drivers: cached.drivers, offline: true };
   }
 }
@@ -133,8 +135,6 @@ export async function fleetGate(sb: SupabaseClient, table: 'vehicle' | 'driver',
 }
 
 export const GATE_TEXT = {
-  vehicle:
-    'Kostenlos ist 1 Fahrzeug drin. Mit KfzDex Pro ist dein ganzer Fuhrpark dabei — ein Preis für den ganzen Betrieb. Pro schließt du hier im Browser unter „Abo“ ab oder in der KfzDex-App. Fragen dazu? Schreib uns an support@dexware.app.',
-  driver:
-    'Kostenlos sind bis zu 2 Fahrer drin. Mit KfzDex Pro ist dein ganzes Team dabei — ein Preis für den ganzen Betrieb. Pro schließt du hier im Browser unter „Abo“ ab oder in der KfzDex-App. Fragen dazu? Schreib uns an support@dexware.app.',
+  get vehicle() { return $t('kd.vorOrt.backend.kostenlosIst1Fahrzeug'); },
+  get driver() { return $t('kd.vorOrt.backend.kostenlosSindBisZu'); },
 } as const;

@@ -5,6 +5,8 @@ import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDate } from '../../lib/format';
 import { fetchKfzTeamCode, fetchOrgMembers, kfzVerwalterFrage, renewKfzTeamCode, setKfzMemberAdmin, type KfzTeamCode } from '../api';
 import type { OrgMember } from '../types';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/kd.ts';
 
 /**
  * Eigene Team-Seite: KfzDex hat keine list_members/create_invite-RPCs wie die
@@ -28,7 +30,7 @@ export function Team() {
   const [rolleBusy, setRolleBusy] = useState<string | null>(null);
   async function onRolle(m: OrgMember) {
     const befoerdern = !m.is_admin;
-    if (!window.confirm(kfzVerwalterFrage(`Mitglied ${m.user_id.slice(0, 8)}…`, befoerdern))) return;
+    if (!window.confirm(kfzVerwalterFrage($t('kd.pages.Team.mitglied', { slice: m.user_id.slice(0, 8) }), befoerdern))) return;
     setRolleBusy(m.id);
     try {
       await setKfzMemberAdmin(client, m.id, befoerdern);
@@ -43,7 +45,7 @@ export function Team() {
   async function onRenew() {
     if (
       !window.confirm(
-        'Neuen Einladungscode erzeugen? Der bisherige Code wird sofort ungültig. Wer schon im Team ist, bleibt drin.',
+        $t('kd.pages.Team.neuenEinladungscodeErzeugenDer'),
       )
     )
       return;
@@ -63,16 +65,16 @@ export function Team() {
 
   return (
     <>
-      <h1>Team</h1>
+      <h1>{$t('kd.pages.Team.team')}</h1>
       {orgCtx && (
         <p className="muted" style={{ marginTop: -6 }}>
-          {orgCtx.org.name} — alle Mitglieder sehen und pflegen denselben Fuhrpark.
+          {$tj('kd.pages.Team.alleMitgliederSehenUnd', { name: orgCtx.org.name })}
         </p>
       )}
 
       {teamCode && (
         <div className="card" style={{ marginBottom: 16 }}>
-          <div className="kpi-label">Einladungscode</div>
+          <div className="kpi-label">{$t('kd.pages.Team.einladungscode')}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: 1 }}>{teamCode}</div>
             <button
@@ -81,22 +83,22 @@ export function Team() {
                 void navigator.clipboard?.writeText(teamCode).then(() => setCopied(true), () => {});
               }}
             >
-              {copied ? 'Kopiert ✓' : 'Kopieren'}
+              {copied ? $t('kd.pages.Team.kopiert') : $t('kd.pages.Team.kopieren')}
             </button>
             {code.data?.canManage && (
               <button className="btn ghost small" onClick={() => void onRenew()} disabled={renewBusy}>
-                {renewBusy ? 'Erzeuge …' : 'Neuen Code erzeugen'}
+                {renewBusy ? $t('kd.pages.Team.erzeuge') : $t('kd.pages.Team.neuenCodeErzeugen')}
               </button>
             )}
           </div>
           <div className="muted small">
-            Neue Mitglieder treten in der KfzDex-App mit diesem Code bei (gilt, bis er erneuert wird).
+            {$t('kd.pages.Team.neueMitgliederTretenIn')}
           </div>
         </div>
       )}
       {!code.loading && code.data && !code.data.canManage && (
         <p className="muted small" style={{ marginBottom: 16 }}>
-          Den Einladungscode sehen der Inhaber und die Verwalter, die er hier oder in der App ernennt.
+          {$t('kd.pages.Team.denEinladungscodeSehenDer')}
         </p>
       )}
 
@@ -106,9 +108,9 @@ export function Team() {
             <table>
               <thead>
                 <tr>
-                  <th>Mitglied</th>
-                  <th>Rolle</th>
-                  <th>Beigetreten</th>
+                  <th>{$t('kd.pages.Team.mitglied2')}</th>
+                  <th>{$t('kd.pages.Team.rolle')}</th>
+                  <th>{$t('kd.pages.Team.beigetreten')}</th>
                   {isOwner && <th></th>}
                 </tr>
               </thead>
@@ -119,20 +121,20 @@ export function Team() {
                     <tr key={m.id}>
                       <td>
                         {me ? (
-                          <b>{session?.user.email} (du)</b>
+                          <b>{session?.user.email}{$t('kd.pages.Team.du')}</b>
                         ) : (
                           <span className="muted">
-                            Mitglied · {m.user_id.slice(0, 8)}…
+                            {$tj('kd.pages.Team.mitglied3', { slice: m.user_id.slice(0, 8) })}
                           </span>
                         )}
                       </td>
                       <td>
                         {m.role === 'owner' ? (
-                          <span className="badge green">Inhaber</span>
+                          <span className="badge green">{$t('kd.pages.Team.inhaber')}</span>
                         ) : m.is_admin ? (
-                          <span className="badge">Verwalter</span>
+                          <span className="badge">{$t('kd.pages.Team.verwalter')}</span>
                         ) : (
-                          <span className="badge">Mitglied</span>
+                          <span className="badge">{$t('kd.pages.Team.mitglied2')}</span>
                         )}
                       </td>
                       <td className="muted">{fmtDate(m.created_at)}</td>
@@ -140,7 +142,7 @@ export function Team() {
                         <td>
                           {!me && m.role !== 'owner' && (
                             <button className="btn ghost small" disabled={rolleBusy !== null} onClick={() => void onRolle(m)}>
-                              {rolleBusy === m.id ? 'Einen Moment…' : m.is_admin ? 'Verwalter-Rechte entziehen' : 'Zum Verwalter machen'}
+                              {rolleBusy === m.id ? $t('kd.pages.Team.einenMoment') : m.is_admin ? $t('kd.pages.Team.verwalterRechteEntziehen') : $t('kd.pages.Team.zumVerwalterMachen')}
                             </button>
                           )}
                         </td>

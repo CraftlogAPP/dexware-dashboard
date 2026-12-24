@@ -1,0 +1,21 @@
+{
+ "rahmen.components.WebOnboarding.keineVerbindungZumServer": "Pas de connexion au serveur. Veuillez vérifier votre connexion Internet et réessayer.",
+ "rahmen.components.WebOnboarding.bitteAusfuellen": "Veuillez remplir : {{replace}}.",
+ "rahmen.components.WebOnboarding.betriebKonnteNichtAngelegt": "Impossible de créer l’entreprise : {{m}}",
+ "rahmen.components.WebOnboarding.bitteDenCodeEingeben": "Veuillez saisir le code.",
+ "rahmen.components.WebOnboarding.beitrittFehlgeschlagen": "Échec de l’adhésion : {{m}}",
+ "rahmen.components.WebOnboarding.willkommenBei": "Bienvenue dans ",
+ "rahmen.components.WebOnboarding.angemeldetAls": "Connecté en tant que ",
+ "rahmen.components.WebOnboarding.nochEinSchritt": ". Encore une étape :{{w}}",
+ "rahmen.components.WebOnboarding.deinKonto": "votre compte",
+ "rahmen.components.WebOnboarding.betriebAnlegenOderDem": "créer l’entreprise ou rejoindre l’équipe de votre entreprise.",
+ "rahmen.components.WebOnboarding.betriebAnlegen": "créer l’entreprise.",
+ "rahmen.components.WebOnboarding.art": "Type",
+ "rahmen.components.WebOnboarding.land": "Pays",
+ "rahmen.components.WebOnboarding.wirdAngelegt": "Création…",
+ "rahmen.components.WebOnboarding.wirdGeprueft": "Vérification …",
+ "rahmen.pruefen.ModeSwitch.dashboard": " Tableau de bord",
+ "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Retour au tableau de bord (bureau)",
+ "rahmen.pruefen.ModeSwitch.vorOrt": " Sur place",
+ "rahmen.pruefen.ModeSwitch.handyAnsichtPruefungVor": "Affichage mobile : saisir un contrôle sur place"
+}

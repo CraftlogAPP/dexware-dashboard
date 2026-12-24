@@ -1,0 +1,21 @@
+{
+ "rahmen.components.WebOnboarding.keineVerbindungZumServer": "Nincs kapcsolat a szerverrel. Ellenőrizd az internetkapcsolatot, és próbáld újra.",
+ "rahmen.components.WebOnboarding.bitteAusfuellen": "Töltsd ki: {{replace}}.",
+ "rahmen.components.WebOnboarding.betriebKonnteNichtAngelegt": "A céget nem sikerült létrehozni: {{m}}",
+ "rahmen.components.WebOnboarding.bitteDenCodeEingeben": "Add meg a kódot.",
+ "rahmen.components.WebOnboarding.beitrittFehlgeschlagen": "A csatlakozás nem sikerült: {{m}}",
+ "rahmen.components.WebOnboarding.willkommenBei": "Üdvözöl a ",
+ "rahmen.components.WebOnboarding.angemeldetAls": "Bejelentkezve: ",
+ "rahmen.components.WebOnboarding.nochEinSchritt": ". Még egy lépés:{{w}}",
+ "rahmen.components.WebOnboarding.deinKonto": "a fiókod",
+ "rahmen.components.WebOnboarding.betriebAnlegenOderDem": "hozd létre a céget, vagy csatlakozz a céged csapatához.",
+ "rahmen.components.WebOnboarding.betriebAnlegen": "hozd létre a céget.",
+ "rahmen.components.WebOnboarding.art": "Típus",
+ "rahmen.components.WebOnboarding.land": "Ország",
+ "rahmen.components.WebOnboarding.wirdAngelegt": "Létrehozás …",
+ "rahmen.components.WebOnboarding.wirdGeprueft": "Ellenőrzés …",
+ "rahmen.pruefen.ModeSwitch.dashboard": " Irányítópult",
+ "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Vissza az irányítópultra (iroda)",
+ "rahmen.pruefen.ModeSwitch.vorOrt": " Helyszínen",
+ "rahmen.pruefen.ModeSwitch.handyAnsichtPruefungVor": "Telefonos nézet: ellenőrzés rögzítése a helyszínen"
+}

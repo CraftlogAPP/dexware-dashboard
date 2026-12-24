@@ -11,6 +11,7 @@
 //
 // NICHT geprüft wird hier (läuft nicht in PGlite): PostgREST selbst (z. B. der Filter „last_uvv.is.null,last_uvv.lt.…“
 // — hier als gleichbedeutendes SQL), und die Erweiterung http (als Attrappe, die „nicht erreichbar“ antwortet).
+import './i18n-quelle.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
@@ -121,7 +122,7 @@ function gegenApp() {
     return [...block.matchAll(/^\s{6}(?:\.\.\.\(id \? \{ (\w+) \}|(\w+):)/gm)].map((m) => m[1] ?? m[2]).sort();
   };
   const CHECK_APP = [...liesApp('src/lib/uvv.ts').matchAll(/\{ id: '(\w+)', label: '([^']+)' \}/g)].map((m) => `${m[1]}=${m[2]}`);
-  const CHECK_WEB = [...(liesWeb('src/kfzdex/types.ts').match(/export const CHECK_ITEMS[\s\S]*?\n\];/)?.[0] ?? '').matchAll(/\{ id: '(\w+)', label: '([^']+)' \}/g)].map((m) => `${m[1]}=${m[2]}`);
+  const CHECK_WEB = [...(liesWeb('src/kfzdex/types.ts').match(/export const CHECK_ITEMS[\s\S]*?\n\];/)?.[0] ?? '').matchAll(/\{ id: '(\w+)', (?:get label\(\) \{ return |label: )'([^']+)'(?:; \})? \}/g)].map((m) => `${m[1]}=${m[2]}`);
   check('Checkliste: 10 Punkte, Kennung und Bezeichnung wortgleich zur App (src/lib/uvv.ts)', CHECK_APP.length === 10 && JSON.stringify(CHECK_APP) === JSON.stringify(CHECK_WEB), { app: CHECK_APP.length, web: CHECK_WEB.length });
   const ids = CHECK_APP.map((c) => c.split('=')[0]);
 

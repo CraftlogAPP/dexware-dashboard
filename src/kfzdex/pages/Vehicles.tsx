@@ -17,6 +17,8 @@ import { VEHICLE_TYPE_LABEL } from '../types';
 import { GATE_TEXT, fleetGate } from '../vorOrt/backend';
 import { FREE_LIMITS } from '../vorOrt/rows';
 import { KfzCtx } from '../vorOrt/context';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/kd.ts';
 
 export function Vehicles() {
   const { client } = useAppAuth();
@@ -49,21 +51,21 @@ export function Vehicles() {
   return (
     <>
       <div className="section-head">
-        <h1 style={{ margin: 0 }}>Fahrzeuge</h1>
+        <h1 style={{ margin: 0 }}>{$t('kd.pages.Vehicles.fahrzeuge')}</h1>
         <div className="spacer" />
         {/* Knöpfe zusammen rechts (sonst verteilt section-head sie über die Breite) */}
         <div className="row" style={{ justifyContent: 'flex-end' }}>
           <ExcelButton
             onExport={() => exportFleet(client, org?.org)}
-            title="Ganzer Fuhrpark als Excel-Datei: Fahrzeuge und Fahrer mit Fristen, Prüf- und Kontroll-Historie"
+            title={$t('kd.pages.Vehicles.ganzerFuhrparkAlsExcel')}
           />
           {!inVorOrt && (
-            <Link className="btn ghost" to="import" title="Fahrzeuge aus einer Excel- oder CSV-Liste übernehmen — auch die Fuhrpark-Liste lässt sich wieder einlesen">
-              <FileUp className="i" aria-hidden /> Fahrzeuge importieren
+            <Link className="btn ghost" to="import" title={$t('kd.pages.Vehicles.fahrzeugeAusEinerExcel')}>
+              <FileUp className="i" aria-hidden />{$t('kd.pages.Vehicles.fahrzeugeImportieren')}
             </Link>
           )}
           <button className="btn" onClick={() => void onAdd()} disabled={checking}>
-            ＋ Fahrzeug anlegen
+            {$t('kd.pages.Vehicles.fahrzeugAnlegen')}
           </button>
         </div>
       </div>
@@ -71,12 +73,12 @@ export function Vehicles() {
       <div className="filter-bar">
         <input
           type="search"
-          placeholder="Kennzeichen oder Bezeichnung suchen…"
+          placeholder={$t('kd.pages.Vehicles.kennzeichenOderBezeichnungSuchen')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <select value={type} onChange={(e) => setType(e.target.value as '' | VehicleType)}>
-          <option value="">Alle Typen</option>
+          <option value="">{$t('kd.pages.Vehicles.alleTypen')}</option>
           {(Object.keys(VEHICLE_TYPE_LABEL) as VehicleType[]).map((t) => (
             <option key={t} value={t}>
               {VEHICLE_TYPE_LABEL[t]}
@@ -100,8 +102,8 @@ export function Vehicles() {
             return (
               <div className="card empty">
                 {vehicles.length === 0
-                  ? 'Noch keine Fahrzeuge im Fuhrpark. Lege oben das erste an oder lies deine Liste aus Excel ein.'
-                  : 'Keine Fahrzeuge für diesen Filter.'}
+                  ? $t('kd.pages.Vehicles.nochKeineFahrzeugeIm')
+                  : $t('kd.pages.Vehicles.keineFahrzeugeFuerDiesen')}
               </div>
             );
           }
@@ -111,13 +113,13 @@ export function Vehicles() {
               <table>
                 <thead>
                   <tr>
-                    <th>Kennzeichen</th>
-                    <th>Bezeichnung</th>
-                    <th>Typ</th>
-                    <th>Erstzulassung</th>
-                    <th>Letzte UVV</th>
-                    <th>UVV fällig</th>
-                    <th className="st">Status</th>
+                    <th>{$t('kd.pages.Vehicles.kennzeichen')}</th>
+                    <th>{$t('kd.pages.Vehicles.bezeichnung')}</th>
+                    <th>{$t('kd.pages.Vehicles.typ')}</th>
+                    <th>{$t('kd.pages.Vehicles.erstzulassung')}</th>
+                    <th>{$t('kd.pages.Vehicles.letzteUvv')}</th>
+                    <th>{$t('kd.pages.Vehicles.uvvFaellig')}</th>
+                    <th className="st">{$t('kd.pages.Vehicles.status')}</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -140,10 +142,10 @@ export function Vehicles() {
                         <td>
                           <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
                             <button className="btn ghost small" onClick={() => setEditing(v)}>
-                              Bearbeiten
+                              {$t('kd.pages.Vehicles.bearbeiten')}
                             </button>
                             <button className="btn ghost small" onClick={() => setInspecting(v)}>
-                              UVV erfassen
+                              {$t('kd.pages.Vehicles.uvvErfassen')}
                             </button>
                           </span>
                         </td>
@@ -158,14 +160,14 @@ export function Vehicles() {
       </LoadGuard>
 
       {gate && (
-        <Modal title="Mehr Fahrzeuge mit Pro" onClose={() => setGate(false)} dirty={false}>
+        <Modal title={$t('kd.pages.Vehicles.mehrFahrzeugeMitPro')} onClose={() => setGate(false)} dirty={false}>
           <p>{GATE_TEXT.vehicle}</p>
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
             <Link className="btn ghost" to="../abo">
-              Abo ansehen
+              {$t('kd.pages.Vehicles.aboAnsehen')}
             </Link>
             <button type="button" className="btn" onClick={() => setGate(false)}>
-              Verstanden
+              {$t('kd.pages.Vehicles.verstanden')}
             </button>
           </div>
         </Modal>

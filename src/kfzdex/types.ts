@@ -1,6 +1,9 @@
 // KfzDex-Zeilentypen (PostgREST liefert snake_case) + Labels.
 // Quelle: KfzDex/supabase/migrations/0001_init.sql und src/lib/labels.ts der App.
 
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/kd.ts';
+
 export type VehicleType =
   | 'pkw'
   | 'transporter'
@@ -88,32 +91,32 @@ export interface OrgMember {
 }
 
 export const VEHICLE_TYPE_LABEL: Record<VehicleType, string> = {
-  pkw: 'Pkw',
-  transporter: 'Transporter',
-  lkw: 'Lkw',
-  anhaenger: 'Anhänger',
-  stapler: 'Stapler',
-  sonstig: 'Sonstiges',
+  get pkw() { return $t('kd.types.pkw'); },
+  get transporter() { return $t('kd.types.transporter'); },
+  get lkw() { return $t('kd.types.lkw'); },
+  get anhaenger() { return $t('kd.types.anhaenger'); },
+  get stapler() { return $t('kd.types.stapler'); },
+  get sonstig() { return $t('kd.types.sonstiges'); },
 };
 
 export const UVV_RESULT_LABEL: Record<UvvResult, string> = {
-  bestanden: 'Bestanden',
-  maengel: 'Mängel festgestellt',
-  nicht_bestanden: 'Nicht bestanden',
+  get bestanden() { return $t('kd.types.bestanden'); },
+  get maengel() { return $t('kd.types.maengelFestgestellt'); },
+  get nicht_bestanden() { return $t('kd.types.nichtBestanden'); },
 };
 
 /** Prüfpunkte der UVV-Sicht- und Funktionsprüfung (identisch zur App). */
 export const CHECK_ITEMS: { id: string; label: string }[] = [
-  { id: 'bremsen', label: 'Bremsen (Betriebs- & Feststellbremse)' },
-  { id: 'beleuchtung', label: 'Beleuchtung & Blinker' },
-  { id: 'reifen', label: 'Reifen & Räder (Profil, Schäden, Druck)' },
-  { id: 'lenkung', label: 'Lenkung' },
-  { id: 'sicht', label: 'Spiegel, Scheiben & Scheibenwischer' },
-  { id: 'warn', label: 'Hupe & Warneinrichtungen' },
-  { id: 'gurte', label: 'Sicherheitsgurte' },
-  { id: 'fluessigkeiten', label: 'Flüssigkeitsstände & Leckagen' },
-  { id: 'aufbau', label: 'Aufbau, Ladungssicherung & Anhängerkupplung' },
-  { id: 'ausruestung', label: 'Verbandkasten, Warndreieck & Warnweste' },
+  { id: 'bremsen', get label() { return $t('kd.types.bremsenBetriebsFeststellbremse'); } },
+  { id: 'beleuchtung', get label() { return $t('kd.types.beleuchtungBlinker'); } },
+  { id: 'reifen', get label() { return $t('kd.types.reifenRaederProfilSchaeden'); } },
+  { id: 'lenkung', get label() { return $t('kd.types.lenkung'); } },
+  { id: 'sicht', get label() { return $t('kd.types.spiegelScheibenScheibenwischer'); } },
+  { id: 'warn', get label() { return $t('kd.types.hupeWarneinrichtungen'); } },
+  { id: 'gurte', get label() { return $t('kd.types.sicherheitsgurte'); } },
+  { id: 'fluessigkeiten', get label() { return $t('kd.types.fluessigkeitsstaendeLeckagen'); } },
+  { id: 'aufbau', get label() { return $t('kd.types.aufbauLadungssicherungAnhaengerk'); } },
+  { id: 'ausruestung', get label() { return $t('kd.types.verbandkastenWarndreieckWarnwest'); } },
 ];
 
 /** Checklisten-Kurzfassung: "10/10 i. O." bzw. Liste der beanstandeten Punkte (UVV-Historie + Excel-Liste). */
@@ -122,9 +125,9 @@ export function checklistSummary(checklist: Record<string, boolean> | null | und
   if (entries.length === 0) return '—';
   const failed = entries.filter(([, ok]) => !ok).map(([id]) => id);
   const okCount = entries.length - failed.length;
-  if (failed.length === 0) return `${okCount}/${entries.length} i. O.`;
+  if (failed.length === 0) return $t('kd.types.iO', { ok: okCount, alle: entries.length });
   const labels = failed.map(
     (id) => CHECK_ITEMS.find((c) => c.id === id)?.label ?? id,
   );
-  return `${okCount}/${entries.length} i. O. — beanstandet: ${labels.join(', ')}`;
+  return $t('kd.types.iOBeanstandet', { ok: okCount, alle: entries.length, punkte: labels.join(', ') });
 }

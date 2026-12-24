@@ -24,13 +24,11 @@ import { orgProFuerGrenze } from '../lib/proStand';
 import {
   cap,
   cellOf,
-  cmpKey,
   countStatus,
   dataRows,
   headerKey,
   insertInChunks,
   oneLine,
-  pickOption,
   type ImportAdapter,
   type ImportField,
   type ImportPlan,
@@ -39,7 +37,7 @@ import {
   type Mapping,
   type Table,
 } from '../lib/tableImport';
-import { dayIso, dayText, monthsFromCell, textOrNull } from '../lib/importValues';
+import { textOrNull } from '../lib/importValues';
 import { downloadXlsx, type XlsxSheet } from '../lib/xlsx';
 import { norm } from '../installateurdex/importer';
 import {
@@ -55,12 +53,22 @@ import {
   type VehicleInput,
   type VehicleRow,
 } from './api';
+import { kontrolleAlleMonate } from './due';
 import { GATE_TEXT, fleetGate } from './vorOrt/backend';
 import { FREE_LIMITS, UVV_INTERVAL_MONTHS } from './vorOrt/rows';
+import { aktivAusZelle, kopfDeutsch, lateinisch, monateAusZelle, tagAusZelle, tagText, typAusZelle, vergleichsform } from './importSprachen';
 import { VEHICLE_TYPE_LABEL, type Driver, type Vehicle, type VehicleType } from './types';
+import { $gebiet, $sprache, $t } from '../i18n/index.ts';
+import { kopfForm } from '../i18n/spalten.ts';
+import '../i18n/de/kd.ts';
 
-const plural = (n: number, one: string, many: string) => `${n.toLocaleString('de-DE')} ${n === 1 ? one : many}`;
+/** Der Vorspann der Server-Meldung (api.ts → insertVehicles/insertDrivers) steht schon über der Liste */
 const STRIP = /^[^:]+ konnten nicht angelegt werden: /;
+const vorspann = (kind: FleetKind): RegExp => {
+  if ($sprache() === 'de') return STRIP;
+  const satz = kind === 'vehicle' ? $t('kd.api.fahrzeugeKonntenNichtAngelegt') : $t('kd.api.fahrerKonntenNichtAngelegt');
+  return new RegExp(`^${satz.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}: `);
+};
 
 // ============================================================================ Werte
 
@@ -68,11 +76,11 @@ const STRIP = /^[^:]+ konnten nicht angelegt werden: /;
 export const cleanPlate = (raw: string) => cap(normPlate(oneLine(raw)), 30);
 
 /** Vergleichsform eines Kennzeichens: nur Buchstaben/Ziffern („W-12345 A“ → „w12345a“). */
-export const plateKey = (p: string) => norm(p).replace(/[^a-z0-9]/g, '');
+export const plateKey = (p: string) => norm(lateinisch(p)).replace(/[^a-z0-9]/g, '');
 
 /** Bezirk vor dem ersten Trenner („M-AB 123“ → „m“, „GU 123 AB“ → „gu“) — ohne Trenner unbekannt. */
 function plateRegion(p: string): string | null {
-  const m = /^\s*([a-zäöü]{1,3})\s*[-–.\s]/i.exec(p);
+  const m = /^\s*([a-zäöü]{1,3})\s*[-–.\s]/i.exec(lateinisch(p));
   return m ? norm(m[1]) : null;
 }
 
@@ -85,9 +93,9 @@ export function samePlate(a: string, b: string): boolean {
 }
 
 /** Vergleichsform eines Namens: Wörter sortiert („Huber, Max“ = „Max Huber“). */
-export const personKey = (name: string) => cmpKey(name).split(' ').filter(Boolean).sort().join(' ');
+export const personKey = (name: string) => vergleichsform(name).split(' ').filter(Boolean).sort().join(' ');
 
-const TYPE_OPTIONS = (Object.keys(VEHICLE_TYPE_LABEL) as VehicleType[]).map((t) => ({ value: t, label: VEHICLE_TYPE_LABEL[t] }));
+const TYPE_OPTIONS = (Object.keys(VEHICLE_TYPE_LABEL) as VehicleType[]).map((t) => ({ value: t, get label() { return VEHICLE_TYPE_LABEL[t]; } }));
 /** Vorgabe des Formulars „Fahrzeug anlegen“ */
 export const VEHICLE_TYPE_DEFAULT: VehicleType = 'pkw';
 
@@ -105,20 +113,20 @@ const TYPE_SYNONYMS: Record<VehicleType, string[]> = {
 function pastDay(raw: string, label: string, hints: string[]): string | null {
   const t = oneLine(raw);
   if (!t) return null;
-  const d = dayIso(t);
+  const d = tagAusZelle(t);
   if (!d) {
-    hints.push(`${label} „${t}“ ist kein Datum — leer gelassen`);
+    hints.push($t('kd.importFleet.istKeinDatumLeer', { label, t }));
     return null;
   }
   if (d > todayLocalISO()) {
-    hints.push(`${label} ${dayText(d)} liegt in der Zukunft — leer gelassen`);
+    hints.push($t('kd.importFleet.liegtInDerZukunft', { label, dayText: tagText(d) }));
     return null;
   }
   return d;
 }
 
 /** Steht `part` als ganze Wörter in `text`? („VW“ in „VW Crafter“ ja, „MAN“ in „Mannschaftsbus“ nein) */
-const hasWords = (text: string, part: string) => ` ${cmpKey(text)} `.includes(` ${cmpKey(part)} `);
+const hasWords = (text: string, part: string) => ` ${vergleichsform(text)} `.includes(` ${vergleichsform(part)} `);
 
 /** Sieht die Kopfzeile nach dem anderen Blatt aus? (Fahrer-Liste beim Fahrzeug-Import und umgekehrt) */
 const headerHas = (header: string[], keys: string[]) => header.some((h) => keys.includes(headerKey(h)));
@@ -131,48 +139,51 @@ export const V = { plate: 'plate', name: 'name', make: 'make', type: 'type', fir
 export const VEHICLE_FIELDS: ImportField[] = [
   {
     key: V.plate,
-    label: 'Kennzeichen',
-    hint: 'Pflicht',
+    get label() { return $t('kd.importFleet.kennzeichen'); },
+    get hint() { return $t('kd.importFleet.pflicht'); },
     exact: ['kennzeichen', 'amtlicheskennzeichen', 'kfzkennzeichen', 'polizeilicheskennzeichen', 'nummernschild', 'kennz', 'kfzkennz', 'kfz', 'kfznummer'],
     prefix: ['kennzeichen', 'amtlkennz', 'kfzkennz'],
   },
   {
     key: V.name,
-    label: 'Bezeichnung',
-    hint: 'z. B. Sprinter Bau',
+    get label() { return $t('kd.importFleet.bezeichnung'); },
+    get hint() { return $t('kd.importFleet.zBSprinterBau'); },
     exact: ['bezeichnung', 'fahrzeugbezeichnung', 'fahrzeug', 'name', 'modell', 'markemodell', 'handelsbezeichnung', 'typbezeichnung', 'fahrzeugname'],
     prefix: ['bezeichnung', 'fahrzeugbez', 'modell'],
   },
   {
     key: V.make,
-    label: 'Marke',
-    hint: 'kommt vor die Bezeichnung',
+    get label() { return $t('kd.importFleet.marke'); },
+    get hint() { return $t('kd.importFleet.kommtVorDieBezeichnung'); },
     exact: ['marke', 'hersteller', 'fabrikat'],
     prefix: ['marke', 'hersteller'],
   },
   {
     key: V.type,
-    label: 'Typ',
-    hint: 'Pkw, Transporter, Lkw, Anhänger, Stapler oder Sonstiges',
+    get label() { return $t('kd.importFleet.typ'); },
+    get hint() { return $t('kd.importFleet.pkwTransporterLkwAnhaenger'); },
     exact: ['typ', 'fahrzeugtyp', 'art', 'fahrzeugart', 'kategorie', 'fahrzeugklasse', 'fahrzeugkategorie', 'aufbau'],
     prefix: ['fahrzeugtyp', 'fahrzeugart'],
   },
   {
     key: V.first,
-    label: 'Erstzulassung',
+    get label() { return $t('kd.importFleet.erstzulassung'); },
     exact: ['erstzulassung', 'ez', 'erstzulassungam', 'datumerstzulassung', 'zulassung', 'zugelassen', 'zulassungsdatum', 'erstezulassung'],
     prefix: ['erstzulassung', 'zulassung'],
   },
   {
     key: V.uvv,
-    label: 'Letzte UVV (bestanden)',
-    hint: 'wie im Formular „Letzte bestandene UVV“ — keine Prüfung',
+    get label() { return $t('kd.importFleet.letzteUvvBestanden'); },
+    get hint() { return $t('kd.importFleet.wieImFormularLetzte'); },
     exact: ['letzteuvvbestanden', 'letzteuvv', 'letztebestandeneuvv', 'uvv', 'uvvam', 'uvvpruefung', 'letzteuvvpruefung', 'uvvgeprueftam', 'uvvzuletzt', 'uvvdatum', 'datumuvv', 'letzteuvvam'],
     prefix: ['letzteuvv', 'letztebestandeneuvv', 'uvvpruef', 'uvvgeprueft'],
     weak: ['letztepruefung', 'zuletztgeprueft'],
     notIf: /faellig|naechste|anzahl|pruefungen|ergebnis/,
   },
 ];
+
+/** Überschrift einer Fahrzeug-Liste in einer anderen Sprache → deutsche (Vorlage und Fuhrpark-Liste aus KfzDex, übliche Namen) */
+export const kopfFahrzeug = (h: string): string => kopfDeutsch(() => VEHICLE_FIELDS.map((f) => f.label), h);
 
 export interface VehiclePlanArgs {
   table: Pick<Table, 'rows' | 'lines'>;
@@ -190,7 +201,7 @@ export function planVehicles(args: VehiclePlanArgs): ImportPlan<VehicleInput> {
     const row: ImportPlanRow<VehicleInput> = { i, line, status: 'ok', reason: '', title: plate, sub: '', cells: ['', ''], hints: [], payload: null };
     if (!plate) {
       row.status = 'skip';
-      row.reason = 'Kennzeichen fehlt';
+      row.reason = $t('kd.importFleet.kennzeichenFehlt');
       row.title = cap(oneLine(get(V.name)), 120);
       return row;
     }
@@ -199,30 +210,30 @@ export function planVehicles(args: VehiclePlanArgs): ImportPlan<VehicleInput> {
     const make = oneLine(get(V.make));
     const name = textOrNull(make && !hasWords(nameCell, make) ? `${make} ${nameCell}` : nameCell, 120);
     const typeRaw = oneLine(get(V.type));
-    const t = pickOption(typeRaw, TYPE_OPTIONS, TYPE_SYNONYMS, 'sonstig');
+    const t = typAusZelle(typeRaw, TYPE_OPTIONS, TYPE_SYNONYMS, 'sonstig');
     const type: VehicleType = t.how === 'empty' ? VEHICLE_TYPE_DEFAULT : (t.value as VehicleType);
-    if (t.how === 'unknown') row.hints.push(`Typ „${typeRaw}“ unbekannt → ${VEHICLE_TYPE_LABEL.sonstig}`);
-    if (t.how === 'empty' && typeColumn) row.hints.push(`Typ fehlt → ${VEHICLE_TYPE_LABEL[VEHICLE_TYPE_DEFAULT]}`);
+    if (t.how === 'unknown') row.hints.push($t('kd.importFleet.typUnbekannt', { typeRaw, sonstig: VEHICLE_TYPE_LABEL.sonstig }));
+    if (t.how === 'empty' && typeColumn) row.hints.push($t('kd.importFleet.typFehlt', { w: VEHICLE_TYPE_LABEL[VEHICLE_TYPE_DEFAULT] }));
     const input: VehicleInput = {
       plate,
       name,
       type,
-      first_registration: pastDay(get(V.first), 'Erstzulassung', row.hints),
-      last_uvv: pastDay(get(V.uvv), 'Letzte UVV', row.hints),
+      first_registration: pastDay(get(V.first), $t('kd.importFleet.erstzulassung'), row.hints),
+      last_uvv: pastDay(get(V.uvv), $t('kd.importFleet.letzteUvv'), row.hints),
     };
     row.sub = name ?? '';
-    row.cells = [VEHICLE_TYPE_LABEL[type], input.last_uvv ? dayText(input.last_uvv) : ''];
+    row.cells = [VEHICLE_TYPE_LABEL[type], input.last_uvv ? tagText(input.last_uvv) : ''];
     row.payload = input;
 
     if (args.vehicles.some((v) => samePlate(v.plate, plate))) {
       row.status = 'exists';
-      row.reason = 'schon vorhanden';
+      row.reason = $t('kd.importFleet.schonVorhanden');
       return row;
     }
     const twin = inFile.find((x) => samePlate(x.plate, plate));
     if (twin) {
       row.status = 'dup';
-      row.reason = `doppelt in der Liste (wie Zeile ${twin.line})`;
+      row.reason = $t('kd.importFleet.doppeltInDerListe', { line: twin.line });
       return row;
     }
     inFile.push({ plate, line });
@@ -230,11 +241,11 @@ export function planVehicles(args: VehiclePlanArgs): ImportPlan<VehicleInput> {
   });
   const notes: string[] = [];
   const header = args.hasHeader ? (args.table.rows[0] ?? []) : [];
-  if (args.mapping[V.plate] === undefined && headerHas(header, ['fahrer', 'fahrername', 'vorname', 'nachname', 'fuehrerscheinklassen', 'letztekontrolle'])) {
-    notes.push('Das sieht nach einer Fahrer-Liste aus — Fahrer importierst du auf der Seite „Fahrer“.');
+  if (args.mapping[V.plate] === undefined && headerHas(header.map(kopfFahrer), ['fahrer', 'fahrername', 'vorname', 'nachname', 'fuehrerscheinklassen', 'letztekontrolle'])) {
+    notes.push($t('kd.importFleet.dasSiehtNachEiner'));
   }
   if (!typeColumn && rows.some((r) => r.payload)) {
-    notes.push(`Die Liste hat keine Spalte „Typ“ — die Fahrzeuge werden als ${VEHICLE_TYPE_LABEL[VEHICLE_TYPE_DEFAULT]} angelegt (später je Fahrzeug änderbar).`);
+    notes.push($t('kd.importFleet.dieListeHatKeine', { w: VEHICLE_TYPE_LABEL[VEHICLE_TYPE_DEFAULT] }));
   }
   return { rows, count: countStatus(rows), notes };
 }
@@ -249,37 +260,37 @@ export const CHECK_INTERVAL_DEFAULT = 6;
 export const DRIVER_FIELDS: ImportField[] = [
   {
     key: D.name,
-    label: 'Name',
-    hint: 'Pflicht',
+    get label() { return $t('kd.importFleet.name'); },
+    get hint() { return $t('kd.importFleet.pflicht'); },
     exact: ['name', 'fahrer', 'fahrername', 'fahrerin', 'mitarbeiter', 'mitarbeitername', 'mitarbeiterin', 'vornamenachname', 'nachnamevorname', 'vollername', 'nachname', 'familienname', 'zuname', 'person'],
     prefix: ['fahrername', 'name', 'mitarbeitername'],
     notIf: /kennzeichen|fahrzeug|firma|kontrolliert|kunde/,
   },
   {
     key: D.first,
-    label: 'Vorname',
-    hint: 'wird vor den Namen gesetzt',
+    get label() { return $t('kd.importFleet.vorname'); },
+    get hint() { return $t('kd.importFleet.wirdVorDenNamen'); },
     exact: ['vorname', 'vornamen', 'rufname'],
   },
   {
     key: D.classes,
-    label: 'Führerscheinklassen',
-    hint: 'z. B. B, BE, C1',
+    get label() { return $t('kd.importFleet.fuehrerscheinklassen'); },
+    get hint() { return $t('kd.dialogs.zBBBEC1'); },
     exact: ['fuehrerscheinklassen', 'fuehrerscheinklasse', 'klassen', 'klasse', 'fsklassen', 'fsklasse', 'fuehrerschein', 'fahrerlaubnisklassen', 'fahrerlaubnis', 'fahrerlaubnisklasse'],
     prefix: ['fuehrerscheinkl', 'fahrerlaubnis', 'klasse'],
     notIf: /datum|gueltig|bis$|kontrolle|nummer|nr$|ausgestellt/,
   },
   {
     key: D.interval,
-    label: 'Intervall (Monate)',
-    hint: `leer = ${CHECK_INTERVAL_DEFAULT} Monate (wie im Formular)`,
+    get label() { return $t('kd.importFleet.intervallMonate'); },
+    get hint() { return $t('kd.importFleet.leerMonateWieIm', { CHECK_INTERVAL_DEFAULT }); },
     exact: ['intervallmonate', 'intervall', 'kontrollintervall', 'kontrollintervallmonate', 'pruefintervall', 'pruefintervallmonate', 'turnus', 'kontrollturnus'],
     prefix: ['intervall', 'kontrollintervall'],
   },
   {
     key: D.last,
-    label: 'Letzte Kontrolle',
-    hint: 'wie im Formular „Letzte Führerscheinkontrolle“ — keine Kontrolle',
+    get label() { return $t('kd.importFleet.letzteKontrolle'); },
+    get hint() { return $t('kd.importFleet.wieImFormularLetzte2'); },
     exact: ['letztekontrolle', 'letztefuehrerscheinkontrolle', 'fuehrerscheinkontrolle', 'zuletztkontrolliert', 'kontrolliertam', 'letztekontrolleam', 'kontrolldatum', 'letzteskontrolldatum', 'datumletztekontrolle'],
     prefix: ['letztekontrolle', 'letztefuehrerscheinkontrolle'],
     weak: ['letztepruefung', 'geprueftam'],
@@ -287,18 +298,21 @@ export const DRIVER_FIELDS: ImportField[] = [
   },
   {
     key: D.active,
-    label: 'Aktiv',
-    hint: 'leer = aktiv; „inaktiv“ oder „nein“ = inaktiv',
+    get label() { return $t('kd.importFleet.aktiv'); },
+    get hint() { return $t('kd.importFleet.leerAktivInaktivOder'); },
     exact: ['aktiv', 'aktivinaktiv', 'status', 'beschaeftigt'],
   },
 ];
 
+/** wie kopfFahrzeug, für die Fahrer-Liste */
+export const kopfFahrer = (h: string): string => kopfDeutsch(() => [...DRIVER_FIELDS.map((f) => f.label), $t('kd.importFleet.nachname')], h);
+
 /** „Aktiv“-Spalte: aktiv/ja/x → true, inaktiv/nein/ausgeschieden → false, leer → true (wie das Formular), sonst null. */
 export function activeOf(raw: string): boolean | null {
   const k = headerKey(raw);
-  if (!k || ['aktiv', 'ja', 'j', 'x', 'yes', '1', 'true', 'wahr', 'beschaeftigt', 'imdienst'].includes(k)) return true;
+  if (!kopfForm(raw) || (k && ['aktiv', 'ja', 'j', 'x', 'yes', '1', 'true', 'wahr', 'beschaeftigt', 'imdienst'].includes(k))) return true;
   if (['inaktiv', 'nein', 'n', 'no', '0', 'false', 'falsch', 'ausgeschieden', 'ehemalig', 'nichtaktiv', 'gekuendigt', 'ruhend'].includes(k)) return false;
-  return null;
+  return aktivAusZelle(raw, [$t('kd.importFleet.wertAktiv'), $t('kd.importFleet.wertInaktiv')]);
 }
 
 /** Führerscheinklassen ordnen: „b/be/c1“ → „B, BE, C1“; Freitext bleibt, wie er ist. */
@@ -331,43 +345,43 @@ export function planDrivers(args: DriverPlanArgs): ImportPlan<DriverInput> {
     const row: ImportPlanRow<DriverInput> = { i, line, status: 'ok', reason: '', title: name, sub: '', cells: ['', ''], hints: [], payload: null };
     if (!name) {
       row.status = 'skip';
-      row.reason = 'Name fehlt';
+      row.reason = $t('kd.importFleet.nameFehlt');
       return row;
     }
     const intervalRaw = oneLine(get(D.interval));
     let interval = CHECK_INTERVAL_DEFAULT;
     if (intervalRaw) {
-      const n = monthsFromCell(intervalRaw, 60, args.hasHeader ? (args.table.rows[0]?.[args.mapping[D.interval] ?? -1] ?? '') : '');
-      if (n === null) row.hints.push(`Intervall „${intervalRaw}“ nicht erkannt → ${CHECK_INTERVAL_DEFAULT} Monate`);
+      const n = monateAusZelle(intervalRaw, 60, args.hasHeader ? (args.table.rows[0]?.[args.mapping[D.interval] ?? -1] ?? '') : '');
+      if (n === null) row.hints.push($t('kd.importFleet.intervallNichtErkanntMonate', { intervalRaw, CHECK_INTERVAL_DEFAULT }));
       else interval = n;
     }
     const activeRaw = oneLine(get(D.active));
     let active = activeOf(activeRaw);
     if (active === null) {
-      row.hints.push(`„${activeRaw}“ unter „Aktiv“ nicht erkannt → aktiv`);
+      row.hints.push($t('kd.importFleet.unterAktivNichtErkannt', { activeRaw }));
       active = true;
     }
     const input: DriverInput = {
       name,
       license_classes: licenseClassesOf(get(D.classes)),
       check_interval_months: interval,
-      last_check: pastDay(get(D.last), 'Letzte Kontrolle', row.hints),
+      last_check: pastDay(get(D.last), $t('kd.importFleet.letzteKontrolle'), row.hints),
       active,
     };
-    row.sub = [active ? 'aktiv' : 'inaktiv', `Kontrolle alle ${interval} Monate`].join(' · ');
-    row.cells = [input.license_classes ?? '', input.last_check ? dayText(input.last_check) : ''];
+    row.sub = [active ? $t('kd.importFleet.wertAktiv') : $t('kd.importFleet.wertInaktiv'), kontrolleAlleMonate(interval)].join(' · ');
+    row.cells = [input.license_classes ?? '', input.last_check ? tagText(input.last_check) : ''];
     row.payload = input;
 
     const key = personKey(name);
     if (known.has(key)) {
       row.status = 'exists';
-      row.reason = 'schon vorhanden';
+      row.reason = $t('kd.importFleet.schonVorhanden');
       return row;
     }
     const twin = inFile.get(key);
     if (twin !== undefined) {
       row.status = 'dup';
-      row.reason = `doppelt in der Liste (wie Zeile ${twin})`;
+      row.reason = $t('kd.importFleet.doppeltInDerListe2', { twin });
       return row;
     }
     inFile.set(key, line);
@@ -375,8 +389,8 @@ export function planDrivers(args: DriverPlanArgs): ImportPlan<DriverInput> {
   });
   const notes: string[] = [];
   const header = args.hasHeader ? (args.table.rows[0] ?? []) : [];
-  if (args.mapping[D.name] === undefined && headerHas(header, ['kennzeichen'])) {
-    notes.push('Das ist die Fahrzeug-Liste. Aus der Fuhrpark-Datei bitte das Blatt „Fahrer“ öffnen, die Tabelle markieren, kopieren und oben einfügen.');
+  if (args.mapping[D.name] === undefined && headerHas(header.map(kopfFahrzeug), ['kennzeichen'])) {
+    notes.push($t('kd.importFleet.dasIstDieFahrzeug'));
   }
   return { rows, count: countStatus(rows), notes };
 }
@@ -446,29 +460,34 @@ export function finalizeFleet<P>(
   return { rows, already, overLimit: wanted.length - rows.length };
 }
 
-interface KindText {
-  one: string;
-  many: string;
-  /** „das erste“ / „den ersten“ */
-  first: string;
-  /** „war“-Satz: „1 Fahrzeug war“ */
-  wasOne: string;
-  wasMany: string;
-  gate: string;
-}
+const zahl = (n: number) => n.toLocaleString($gebiet('de-DE'));
 
-const TEXT: Record<FleetKind, KindText> = {
-  vehicle: { one: 'Fahrzeug', many: 'Fahrzeuge', first: 'das erste', wasOne: 'Fahrzeug war', wasMany: 'Fahrzeuge waren', gate: GATE_TEXT.vehicle },
-  driver: { one: 'Fahrer', many: 'Fahrer', first: 'der erste', wasOne: 'Fahrer war', wasMany: 'Fahrer waren', gate: GATE_TEXT.driver },
-};
+/** „3 Fahrzeuge“ / „1 Fahrer“ */
+const anzahl = (kind: FleetKind, n: number): string =>
+  kind === 'vehicle' ? (n === 1 ? $t('kd.importFleet.fahrzeug', { zahl: zahl(n) }) : $t('kd.importFleet.fahrzeuge', { zahl: zahl(n), '#': n })) : n === 1 ? $t('kd.importFleet.t1Fahrer', { zahl: zahl(n) }) : $t('kd.importFleet.fahrer', { zahl: zahl(n), '#': n });
 
 function limitText(kind: FleetKind, count: number, allowance: number): string {
-  const t = TEXT[kind];
-  return `${
+  const satz =
     allowance === 0
-      ? `Dein Betrieb hat die Gratis-Grenze schon erreicht (${plural(count, t.one, t.many)}) — angelegt wird jetzt nichts.`
-      : `Angelegt ${allowance === 1 ? 'wird' : 'werden'} jetzt nur ${allowance === 1 ? t.first : `die ersten ${allowance}`} der Auswahl.`
-  } ${t.gate}`;
+      ? $t('kd.importFleet.deinBetriebHatDie', { anzahl: anzahl(kind, count) })
+      : allowance === 1
+        ? kind === 'vehicle'
+          ? $t('kd.importFleet.angelegtWirdJetztNur')
+          : $t('kd.importFleet.angelegtWirdJetztNur2')
+        : $t('kd.importFleet.angelegtWerdenJetztNur', { allowance, '#': allowance });
+  return `${satz} ${GATE_TEXT[kind]}`;
+}
+
+/** Inzwischen von jemand anderem angelegt */
+function schonDaText(kind: FleetKind, n: number): string {
+  if (kind === 'vehicle') {
+    return n === 1
+      ? $t('kd.importFleet.fahrzeugWarInzwischenSchon', { zahl: zahl(n) })
+      : $t('kd.importFleet.fahrzeugeWarenInzwischenSchon', { zahl: zahl(n), '#': n });
+  }
+  return n === 1
+    ? $t('kd.importFleet.fahrerWarInzwischenSchon', { zahl: zahl(n) })
+    : $t('kd.importFleet.fahrerWarenInzwischenSchon', { zahl: zahl(n), '#': n });
 }
 
 async function writeRows<P, R extends { id: string }>(
@@ -478,36 +497,40 @@ async function writeRows<P, R extends { id: string }>(
   insert: (rows: R[]) => Promise<void>,
   progress: (p: { label: string; done: number; total: number }) => void,
 ): Promise<ImportResult> {
-  const t = TEXT[kind];
   const items = fin.rows.map((r) => ({ r, row: toRow(r.payload!) }));
   const res = await insertInChunks(
     items,
     (part) => insert(part.map((x) => x.row)),
     (x) => ({ line: x.r.line, name: x.r.title }),
-    { strip: STRIP, progress: (done) => progress({ label: `${t.many} werden angelegt …`, done, total: items.length }) },
+    { strip: vorspann(kind), progress: (done) => progress({ label: kind === 'vehicle' ? $t('kd.importFleet.fahrzeugeWerdenAngelegt') : $t('kd.importFleet.fahrerWerdenAngelegt'), done, total: items.length }) },
   );
   const notes: string[] = [];
-  if (fin.already) notes.push(`${plural(fin.already, t.wasOne, t.wasMany)} inzwischen schon vorhanden und ${fin.already === 1 ? 'wurde' : 'wurden'} nicht noch einmal angelegt.`);
-  if (fin.overLimit) notes.push(`${plural(fin.overLimit, t.one, t.many)} nicht angelegt — Gratis-Grenze erreicht.`);
+  if (fin.already) notes.push(schonDaText(kind, fin.already));
+  if (fin.overLimit) notes.push($t('kd.importFleet.nichtAngelegtGratisGrenze', { anzahl: anzahl(kind, fin.overLimit) }));
   return { created: res.ok.length, failed: res.failed, notes };
 }
 
 // ============================================================================ Adapter für den Wizard
 
-export function vehicleImportAdapter(sb: SupabaseClient, org: Org, data: FleetImportData<Vehicle>, api: FleetImportApi = FLEET_IMPORT_API): ImportAdapter<VehicleInput> {
+/** Überschriften in anderen Sprachen (components/ImportWizard.tsx) */
+type MitKopf = { kopf: (ueberschrift: string) => string; mehrzahlImSatz: string };
+
+export function vehicleImportAdapter(sb: SupabaseClient, org: Org, data: FleetImportData<Vehicle>, api: FleetImportApi = FLEET_IMPORT_API): ImportAdapter<VehicleInput> & MitKopf {
   return {
-    noun: { one: 'Fahrzeug', many: 'Fahrzeuge' },
+    noun: { one: $t('kd.importFleet.fahrzeug2'), many: $t('kd.importFleet.fahrzeuge2') },
+    mehrzahlImSatz: $t('kd.importFleet.fahrzeugeSatz'),
     fields: VEHICLE_FIELDS,
+    kopf: kopfFahrzeug,
     required: [V.plate],
     fallbackMapping: { [V.plate]: 0 },
-    columns: ['Typ', 'Letzte UVV'],
-    notice: `UVV-Prüfungen werden nicht übernommen: Eine Prüfung ist ein Nachweis und entsteht nur in der App oder unter „Vor Ort“. Steht in der Liste das Datum der letzten bestandenen UVV, wird es wie im Formular „Letzte bestandene UVV“ eingetragen — daraus rechnet KfzDex die nächste Fälligkeit (alle ${UVV_INTERVAL_MONTHS} Monate).`,
+    columns: [$t('kd.importFleet.typ'), $t('kd.importFleet.letzteUvv')],
+    notice: $t('kd.importFleet.uvvPruefungenWerdenNicht', { UVV_INTERVAL_MONTHS }),
     plan: ({ table, hasHeader, mapping }) => planVehicles({ table, hasHeader, mapping, vehicles: data.existing }),
     allowance: data.allowance,
     limitText: (allowance) => limitText('vehicle', data.count, allowance),
-    template: () => downloadXlsx('KfzDex_Fahrzeuge_Vorlage', vehicleTemplateSheets(), { title: 'KfzDex Vorlage Fahrzeuge', creator: 'Dexware KfzDex' }),
+    template: () => downloadXlsx('KfzDex_Fahrzeuge_Vorlage', vehicleTemplateSheets(), { title: $t('kd.importFleet.kfzdexVorlageFahrzeuge'), creator: 'Dexware KfzDex' }),
     async write(plan, selected, _choice, progress) {
-      progress({ label: 'Fahrzeuge werden geprüft …', done: 0, total: 0 });
+      progress({ label: $t('kd.importFleet.fahrzeugeWerdenGeprueft'), done: 0, total: 0 });
       const fresh = await loadVehicleImport(sb, api);
       const fin = finalizeFleet(plan, selected, (p) => fresh.existing.some((v) => samePlate(v.plate, p.plate)), fresh.allowance);
       return writeRows('vehicle', fin, (p) => vehicleRow(org.id, p), (rows) => api.insertVehicles(sb, rows), progress);
@@ -515,21 +538,23 @@ export function vehicleImportAdapter(sb: SupabaseClient, org: Org, data: FleetIm
   };
 }
 
-export function driverImportAdapter(sb: SupabaseClient, org: Org, data: FleetImportData<Driver>, api: FleetImportApi = FLEET_IMPORT_API): ImportAdapter<DriverInput> {
+export function driverImportAdapter(sb: SupabaseClient, org: Org, data: FleetImportData<Driver>, api: FleetImportApi = FLEET_IMPORT_API): ImportAdapter<DriverInput> & MitKopf {
   return {
-    noun: { one: 'Fahrer', many: 'Fahrer' },
+    noun: { one: $t('kd.importFleet.fahrer2'), many: $t('kd.importFleet.fahrerMehrere') },
+    mehrzahlImSatz: $t('kd.importFleet.fahrerSatz'),
     fields: DRIVER_FIELDS,
+    kopf: kopfFahrer,
     required: [D.name],
     fallbackMapping: { [D.name]: 0 },
-    columns: ['Führerscheinklassen', 'Letzte Kontrolle'],
+    columns: [$t('kd.importFleet.fuehrerscheinklassen'), $t('kd.importFleet.letzteKontrolle')],
     notice:
-      'Führerscheinkontrollen werden nicht übernommen: Eine Kontrolle ist ein Nachweis und entsteht nur in der App oder unter „Vor Ort“. Steht in der Liste das Datum der letzten Kontrolle, wird es wie im Formular „Letzte Führerscheinkontrolle“ eingetragen — daraus rechnet KfzDex die nächste Fälligkeit.',
+      $t('kd.importFleet.fuehrerscheinkontrollenWerdenNic'),
     plan: ({ table, hasHeader, mapping }) => planDrivers({ table, hasHeader, mapping, drivers: data.existing }),
     allowance: data.allowance,
     limitText: (allowance) => limitText('driver', data.count, allowance),
-    template: () => downloadXlsx('KfzDex_Fahrer_Vorlage', driverTemplateSheets(), { title: 'KfzDex Vorlage Fahrer', creator: 'Dexware KfzDex' }),
+    template: () => downloadXlsx('KfzDex_Fahrer_Vorlage', driverTemplateSheets(), { title: $t('kd.importFleet.kfzdexVorlageFahrer'), creator: 'Dexware KfzDex' }),
     async write(plan, selected, _choice, progress) {
-      progress({ label: 'Fahrer werden geprüft …', done: 0, total: 0 });
+      progress({ label: $t('kd.importFleet.fahrerWerdenGeprueft'), done: 0, total: 0 });
       const fresh = await loadDriverImport(sb, api);
       const known = new Set(fresh.existing.map((d) => personKey(d.name)));
       const fin = finalizeFleet(plan, selected, (p) => known.has(personKey(p.name)), fresh.allowance);
@@ -541,16 +566,16 @@ export function driverImportAdapter(sb: SupabaseClient, org: Org, data: FleetImp
 // ============================================================================ Vorlagen
 
 export const VEHICLE_EXAMPLES: Record<string, string>[] = [
-  { plate: 'G-123 AB', name: 'Crafter Bau', make: 'VW', type: 'Transporter', first_registration: '15.03.2021', last_uvv: '10.02.2026' },
-  { plate: 'M-XY 4711', name: 'Octavia Kombi', make: 'Skoda', type: 'Pkw', first_registration: '01.07.2023' },
-  { plate: 'GU-456 CD', name: 'Pritsche 7,5 t', make: 'MAN', type: 'Lkw', first_registration: '20.09.2018', last_uvv: '03.11.2025' },
-  { plate: 'ST-01', name: 'Gabelstapler Halle 1', make: 'Linde', type: 'Stapler' },
+  { plate: 'G-123 AB', get name() { return $t('kd.importFleet.beispielCrafter'); }, make: 'VW', get type() { return VEHICLE_TYPE_LABEL.transporter; }, get first_registration() { return tagText('2021-03-15'); }, get last_uvv() { return tagText('2026-02-10'); } },
+  { plate: 'M-XY 4711', get name() { return $t('kd.importFleet.beispielOctavia'); }, make: 'Skoda', get type() { return VEHICLE_TYPE_LABEL.pkw; }, get first_registration() { return tagText('2023-07-01'); } },
+  { plate: 'GU-456 CD', get name() { return $t('kd.importFleet.beispielPritsche'); }, make: 'MAN', get type() { return VEHICLE_TYPE_LABEL.lkw; }, get first_registration() { return tagText('2018-09-20'); }, get last_uvv() { return tagText('2025-11-03'); } },
+  { plate: 'ST-01', get name() { return $t('kd.importFleet.beispielStapler'); }, make: 'Linde', get type() { return VEHICLE_TYPE_LABEL.stapler; } },
 ];
 
 export const DRIVER_EXAMPLES: Record<string, string>[] = [
-  { name: 'Huber', firstName: 'Max', license_classes: 'B, BE', check_interval_months: '6', last_check: '05.10.2026', active: 'aktiv' },
+  { name: 'Huber', firstName: 'Max', license_classes: 'B, BE', check_interval_months: '6', get last_check() { return tagText('2026-10-05'); }, get active() { return $t('kd.importFleet.wertAktiv'); } },
   { name: 'Berger', firstName: 'Anna', license_classes: 'B, C1, C1E', check_interval_months: '6' },
-  { name: 'Gruber', firstName: 'Peter', license_classes: 'B', check_interval_months: '12', active: 'inaktiv' },
+  { name: 'Gruber', firstName: 'Peter', license_classes: 'B', check_interval_months: '12', get active() { return $t('kd.importFleet.wertInaktiv'); } },
 ];
 
 function info(title: string, lines: [string, string][]): XlsxSheet {
@@ -568,14 +593,14 @@ export function vehicleTemplateSheets(): XlsxSheet[] {
   const order = [V.plate, V.make, V.name, V.type, V.first, V.uvv];
   const cols = order.map((k) => VEHICLE_FIELDS.find((f) => f.key === k)!);
   return [
-    { name: 'Fahrzeuge', columns: cols.map((f) => ({ header: f.label })), rows: VEHICLE_EXAMPLES.map((r) => cols.map((f) => r[f.key] || null)) },
-    info('KfzDex · Vorlage für den Fahrzeug-Import', [
-      ['So geht es', 'Je Fahrzeug eine Zeile, die Beispielzeilen überschreiben. Danach im Dashboard unter „Fahrzeuge“ → „Fahrzeuge importieren“ die Datei wählen.'],
-      ['Pflicht', 'nur „Kennzeichen“. Alle anderen Spalten dürfen leer bleiben oder fehlen.'],
-      ['Kennzeichen', 'Wird groß geschrieben. Schreibweisen wie „W-12345 A“ und „w 12345a“ gelten als dasselbe Fahrzeug — Vorhandenes wird nicht doppelt angelegt.'],
-      ['Typ', 'Pkw, Transporter, Lkw, Anhänger, Stapler oder Sonstiges. Andere Wörter wie „Kastenwagen“ oder „Gabelstapler“ werden erkannt. Leer = Pkw.'],
-      ['Letzte UVV', `Datum der letzten BESTANDENEN UVV-Prüfung, wie im Formular. Es wird keine Prüfung angelegt — Prüfungen entstehen nur in der App. Aus dem Datum rechnet KfzDex die nächste Fälligkeit (alle ${UVV_INTERVAL_MONTHS} Monate). Leer = nie geprüft.`],
-      ['Wieder einlesen', 'Auch die Fuhrpark-Liste aus KfzDex (Excel, Blatt „Fahrzeuge“) lässt sich einlesen.'],
+    { name: $t('kd.exportLists.blattFahrzeuge'), columns: cols.map((f) => ({ header: f.label })), rows: VEHICLE_EXAMPLES.map((r) => cols.map((f) => r[f.key] || null)) },
+    info($t('kd.importFleet.kfzdexVorlageFuerDen'), [
+      [$t('kd.importFleet.soGehtEs'), $t('kd.importFleet.jeFahrzeugEineZeile')],
+      [$t('kd.importFleet.pflicht'), $t('kd.importFleet.nurKennzeichenAlleAnderen')],
+      [$t('kd.importFleet.kennzeichen'), $t('kd.importFleet.wirdGrossGeschriebenSchreibweise')],
+      [$t('kd.importFleet.typ'), $t('kd.importFleet.pkwTransporterLkwAnhaenger2')],
+      [$t('kd.importFleet.letzteUvv'), $t('kd.importFleet.datumDerLetztenBestandenen', { UVV_INTERVAL_MONTHS })],
+      [$t('kd.importFleet.wiederEinlesen'), $t('kd.importFleet.auchDieFuhrparkListe')],
     ]),
   ];
 }
@@ -586,17 +611,17 @@ export function driverTemplateSheets(): XlsxSheet[] {
   const cols = order.map((k) => DRIVER_FIELDS.find((f) => f.key === k)!);
   return [
     {
-      name: 'Fahrer',
-      columns: cols.map((f) => ({ header: f.key === D.name ? 'Nachname' : f.label })),
+      name: $t('kd.exportLists.blattFahrer'),
+      columns: cols.map((f) => ({ header: f.key === D.name ? $t('kd.importFleet.nachname') : f.label })),
       rows: DRIVER_EXAMPLES.map((r) => cols.map((f) => r[f.key] || null)),
     },
-    info('KfzDex · Vorlage für den Fahrer-Import', [
-      ['So geht es', 'Je Fahrer eine Zeile, die Beispielzeilen überschreiben. Danach im Dashboard unter „Fahrer“ → „Fahrer importieren“ die Datei wählen.'],
-      ['Pflicht', 'nur der Name. Vor- und Nachname dürfen auch zusammen in einer Spalte „Name“ stehen.'],
-      ['Intervall', `Alle wie viele Monate der Führerschein kontrolliert wird. Leer = ${CHECK_INTERVAL_DEFAULT} Monate.`],
-      ['Letzte Kontrolle', 'Datum der letzten Führerscheinkontrolle, wie im Formular. Es wird keine Kontrolle angelegt — Kontrollen entstehen nur in der App. Leer = nie kontrolliert.'],
-      ['Aktiv', 'Leer oder „aktiv“ = aktiv. „inaktiv“ oder „nein“ = inaktiv (keine Kontrollen fällig).'],
-      ['Wieder einlesen', 'Aus der Fuhrpark-Liste von KfzDex das Blatt „Fahrer“ öffnen, die Tabelle markieren, kopieren und beim Import einfügen. Vorhandene Fahrer (gleicher Name) werden erkannt.'],
+    info($t('kd.importFleet.kfzdexVorlageFuerDen2'), [
+      [$t('kd.importFleet.soGehtEs'), $t('kd.importFleet.jeFahrerEineZeile')],
+      [$t('kd.importFleet.pflicht'), $t('kd.importFleet.nurDerNameVor')],
+      [$t('kd.importFleet.intervall'), $t('kd.importFleet.alleWieVieleMonate', { CHECK_INTERVAL_DEFAULT })],
+      [$t('kd.importFleet.letzteKontrolle'), $t('kd.importFleet.datumDerLetztenFuehrerscheinkont')],
+      [$t('kd.importFleet.aktiv'), $t('kd.importFleet.leerOderAktivAktiv')],
+      [$t('kd.importFleet.wiederEinlesen'), $t('kd.importFleet.ausDerFuhrparkListe')],
     ]),
   ];
 }

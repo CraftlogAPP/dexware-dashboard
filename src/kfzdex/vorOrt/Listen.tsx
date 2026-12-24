@@ -7,41 +7,45 @@ import { Modal } from '../../components/form';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { fmtDate } from '../../lib/format';
 import { dueLabel } from '../badges';
-import { dueStatusText, istRot, licenseDue, uvvDue, type DueInfo, type DueStatus } from '../due';
+import { dueStatusText, istRot, licenseDue, uvvDue, type DueInfo, type DueStatus, kontrolleAlleMonate } from '../due';
 import { VEHICLE_TYPE_LABEL } from '../types';
 import { loadFleet } from './backend';
 import { useKfz, useProofSync } from './context';
 import { emitProofsChanged, removeProof, type Proof } from './queue';
 import { withWaiting } from './wartend';
+import { $t, $gebiet, $modulText } from '../../i18n/index.ts';
+import '../../i18n/de/kd.ts';
 
 const BADGE: Record<Exclude<DueStatus, 'befund'>, { cls: string; label: string }> = {
-  overdue: { cls: 'badge red', label: 'Überfällig' },
-  missing: { cls: 'badge amber', label: 'Noch nie' },
-  soon: { cls: 'badge amber', label: 'Bald fällig' },
-  ok: { cls: 'badge green', label: 'Gültig' },
+  overdue: { cls: 'badge red', get label() { return $t('kd.vorOrt.Listen.ueberfaellig'); } },
+  missing: { cls: 'badge amber', get label() { return $t('kd.vorOrt.Listen.nochNie'); } },
+  soon: { cls: 'badge amber', get label() { return $t('kd.vorOrt.Listen.baldFaellig'); } },
+  ok: { cls: 'badge green', get label() { return $t('kd.vorOrt.Listen.gueltig'); } },
 };
 const badge = (due: DueInfo) => (due.status === 'befund' ? { cls: 'badge red', label: dueStatusText(due) } : BADGE[due.status]);
 /** Reihenfolge in den Listen: Dringendes zuerst. */
 const ORDER: Record<DueStatus, number> = { befund: 0, overdue: 1, missing: 2, soon: 3, ok: 4 };
 
-const day = (d: Date) => d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const day = (d: Date) => d.toLocaleDateString($gebiet('de-DE'), { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 /**
  * Eine Zeile: „bis wann gilt es / wann muss ich wieder?“ — wortgleich zur App (src/lib/due.ts → dueLabel).
  */
-function dueLine(due: DueInfo, noun: string, verb: string): string {
+function dueLine(due: DueInfo, kind: 'uvv' | 'license'): string {
   if (due.status === 'befund') return dueLabel(due);
-  if (due.status === 'missing' || !due.dueDate) return `Noch keine ${noun} — jetzt fällig`;
+  if (due.status === 'missing' || !due.dueDate) return kind === 'uvv' ? $t('kd.vorOrt.Listen.nochKeineUvvPruefung') : $t('kd.vorOrt.Listen.nochKeineKontrolleJetzt');
   const date = day(due.dueDate);
   if (due.status === 'overdue') {
     const d = Math.abs(due.days ?? 0);
-    return d === 0 ? `Heute fällig — seit ${date}` : `Überfällig seit ${d} ${d === 1 ? 'Tag' : 'Tagen'} — war fällig am ${date}`;
+    if (d === 0) return $t('kd.vorOrt.Listen.heuteFaelligSeit', { date });
+    return d === 1 ? $t('kd.vorOrt.Listen.ueberfaelligSeit1Tag', { date }) : $t('kd.vorOrt.Listen.ueberfaelligSeitTagenWar', { d, date, '#': d });
   }
   if (due.status === 'soon') {
     const d = due.days ?? 0;
-    return d === 0 ? `Heute fällig — am ${date}` : `Fällig in ${d} ${d === 1 ? 'Tag' : 'Tagen'} — am ${date}`;
+    if (d === 0) return $t('kd.vorOrt.Listen.heuteFaelligAm', { date });
+    return d === 1 ? $t('kd.vorOrt.Listen.faelligIn1Tag', { date }) : $t('kd.vorOrt.Listen.faelligInTagenAm', { d, date, '#': d });
   }
-  return `Nächste ${noun} fällig am ${date}${verb === 'prüfen' ? ' — bei Schäden sofort prüfen' : ''}`;
+  return kind === 'uvv' ? $t('kd.vorOrt.Listen.naechsteUvvPruefungFaellig', { date }) : $t('kd.vorOrt.Listen.naechsteKontrolleFaelligAm', { date });
 }
 
 /** Fuhrpark laden (mit gemerktem Stand fürs Funkloch) und nach dem Nachsenden auffrischen. */
@@ -61,7 +65,9 @@ function useFleetList() {
   return { state, ...sync };
 }
 
-const OFFLINE = 'Keine Verbindung — Stand vom letzten Laden. Erfassen geht trotzdem, gesendet wird später.';
+const $OFFLINE = () => $t('kd.vorOrt.Listen.keineVerbindungStandVom');
+let OFFLINE = $OFFLINE();
+$modulText(() => (OFFLINE = $OFFLINE()));
 
 export function Fahrzeuge() {
   const { base } = useKfz();
@@ -71,9 +77,9 @@ export function Fahrzeuge() {
 
   return (
     <div className="ez">
-      <h1>Fahrzeuge</h1>
+      <h1>{$t('kd.vorOrt.Listen.fahrzeuge')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Fahrzeug antippen und die UVV-Prüfung durchführen — Punkt für Punkt, mit Datum und Prüfer.
+        {$t('kd.vorOrt.Listen.fahrzeugAntippenUndDie')}
       </p>
 
       <Wartend waiting={waiting} sending={sending} sendNow={sendNow} />
@@ -84,8 +90,7 @@ export function Fahrzeuge() {
           if (vehicles.length === 0) {
             return (
               <div className="card empty">
-                Noch kein Fahrzeug im Fuhrpark. <Link to={`${base}/fahrzeuge`}>Fahrzeug anlegen</Link> — danach kannst du hier
-                prüfen.
+                {$t('kd.vorOrt.Listen.nochKeinFahrzeugIm')}<Link to={`${base}/fahrzeuge`}>{$t('kd.vorOrt.Listen.fahrzeugAnlegen')}</Link>{$t('kd.vorOrt.Listen.danachKannstDuHier')}
               </div>
             );
           }
@@ -93,7 +98,7 @@ export function Fahrzeuge() {
           const shown = vehicles
             .filter((v) => !q || [v.plate, v.name, VEHICLE_TYPE_LABEL[v.type]].some((s) => (s ?? '').toLowerCase().includes(q)))
             .map((v) => ({ v, due: uvvDue(v) }))
-            .sort((a, b) => ORDER[a.due.status] - ORDER[b.due.status] || a.v.plate.localeCompare(b.v.plate, 'de', { numeric: true }));
+            .sort((a, b) => ORDER[a.due.status] - ORDER[b.due.status] || a.v.plate.localeCompare(b.v.plate, $gebiet('de'), { numeric: true }));
           return (
             <>
               {fleet.offline && <div className="info-box">{OFFLINE}</div>}
@@ -104,13 +109,13 @@ export function Fahrzeuge() {
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Kennzeichen oder Bezeichnung suchen"
-                    aria-label="Fahrzeug suchen"
+                    placeholder={$t('kd.vorOrt.Listen.kennzeichenOderBezeichnungSuchen')}
+                    aria-label={$t('kd.vorOrt.Listen.fahrzeugSuchen')}
                   />
                 </label>
               )}
               {shown.length === 0 ? (
-                <div className="card empty">Keine Treffer.</div>
+                <div className="card empty">{$t('kd.vorOrt.Listen.keineTreffer')}</div>
               ) : (
                 <ul className="ez-list">
                   {shown.map(({ v, due }) => (
@@ -119,10 +124,10 @@ export function Fahrzeuge() {
                         <span className="ez-prop-text">
                           <b>{v.plate}</b>
                           <span className="muted">{[v.name, VEHICLE_TYPE_LABEL[v.type]].filter(Boolean).join(' · ')}</span>
-                          <span className={istRot(due) ? 'pv-bad' : 'muted'}>{dueLine(due, 'UVV-Prüfung', 'prüfen')}</span>
+                          <span className={istRot(due) ? 'pv-bad' : 'muted'}>{dueLine(due, 'uvv')}</span>
                         </span>
                         <span className="ez-prop-side">
-                          {waitingIds.has(v.id) && <span className="badge amber">Wartet auf Netz</span>}
+                          {waitingIds.has(v.id) && <span className="badge amber">{$t('kd.vorOrt.Listen.wartetAufNetz')}</span>}
                           <span className={badge(due).cls}>{badge(due).label}</span>
                           <ChevronRight className="i" aria-hidden />
                         </span>
@@ -132,7 +137,7 @@ export function Fahrzeuge() {
                 </ul>
               )}
               <p className="small" style={{ marginTop: 16 }}>
-                <Link to={`${base}/fahrzeuge`}>Fahrzeuge verwalten (anlegen, bearbeiten, Prüf-Historie)</Link>
+                <Link to={`${base}/fahrzeuge`}>{$t('kd.vorOrt.Listen.fahrzeugeVerwaltenAnlegenBearbei')}</Link>
               </p>
             </>
           );
@@ -141,15 +146,15 @@ export function Fahrzeuge() {
 
       <details className="ez-home">
         <summary>
-          <Smartphone className="i" aria-hidden /> Wie eine App auf den Startbildschirm legen
+          <Smartphone className="i" aria-hidden />{$t('kd.vorOrt.Listen.wieEineAppAuf')}
         </summary>
         <p>
-          <b>iPhone (Safari):</b> unten auf „Teilen“ tippen → „Zum Home-Bildschirm“ → „Hinzufügen“.
+          <b>{$t('kd.vorOrt.Listen.iphoneSafari')}</b>{$t('kd.vorOrt.Listen.untenAufTeilenTippen')}
           <br />
-          <b>Android (Chrome):</b> oben rechts auf ⋮ → „Zum Startbildschirm hinzufügen“.
+          <b>{$t('kd.vorOrt.Listen.androidChrome')}</b>{$t('kd.vorOrt.Listen.obenRechtsAufZum')}
         </p>
         <p className="muted small">
-          Das Symbol öffnet direkt diese Seite. Einmal anmelden genügt — die Anmeldung bleibt gespeichert.
+          {$t('kd.vorOrt.Listen.dasSymbolOeffnetDirekt')}
         </p>
       </details>
     </div>
@@ -164,9 +169,9 @@ export function FahrerListe() {
 
   return (
     <div className="ez">
-      <h1>Fahrer</h1>
+      <h1>{$t('kd.vorOrt.Listen.fahrer')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Fahrer antippen, den Original-Führerschein zeigen lassen und die Kontrolle bestätigen.
+        {$t('kd.vorOrt.Listen.fahrerAntippenDenOriginal')}
       </p>
 
       <Wartend waiting={waiting} sending={sending} sendNow={sendNow} />
@@ -177,7 +182,7 @@ export function FahrerListe() {
           if (drivers.length === 0) {
             return (
               <div className="card empty">
-                Noch kein Fahrer angelegt. <Link to={`${base}/fahrer`}>Fahrer anlegen</Link> — danach kannst du hier kontrollieren.
+                {$t('kd.vorOrt.Listen.nochKeinFahrerAngelegt')}<Link to={`${base}/fahrer`}>{$t('kd.vorOrt.Listen.fahrerAnlegen')}</Link>{$t('kd.vorOrt.Listen.danachKannstDuHier2')}
               </div>
             );
           }
@@ -190,7 +195,7 @@ export function FahrerListe() {
               (a, b) =>
                 Number(b.d.active) - Number(a.d.active) ||
                 ORDER[a.due.status] - ORDER[b.due.status] ||
-                a.d.name.localeCompare(b.d.name, 'de', { numeric: true }),
+                a.d.name.localeCompare(b.d.name, $gebiet('de'), { numeric: true }),
             );
           return (
             <>
@@ -198,11 +203,11 @@ export function FahrerListe() {
               {drivers.length >= 6 && (
                 <label className="ez-search">
                   <Search className="i" aria-hidden />
-                  <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Fahrer suchen" aria-label="Fahrer suchen" />
+                  <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={$t('kd.vorOrt.Listen.fahrerSuchen')} aria-label={$t('kd.vorOrt.Listen.fahrerSuchen')} />
                 </label>
               )}
               {shown.length === 0 ? (
-                <div className="card empty">Keine Treffer.</div>
+                <div className="card empty">{$t('kd.vorOrt.Listen.keineTreffer')}</div>
               ) : (
                 <ul className="ez-list">
                   {shown.map(({ d, due }) => (
@@ -211,19 +216,20 @@ export function FahrerListe() {
                         <span className="ez-prop-text">
                           <b>{d.name}</b>
                           <span className="muted">
-                            {d.license_classes ? `Klassen ${d.license_classes} · ` : ''}Kontrolle alle {d.check_interval_months} Monate
+                            {d.license_classes ? $t('kd.vorOrt.Listen.klassen', { license_classes: d.license_classes }) : ''}
+                            {kontrolleAlleMonate(d.check_interval_months)}
                           </span>
                           {d.active ? (
-                            <span className={due.status === 'overdue' ? 'pv-bad' : 'muted'}>{dueLine(due, 'Kontrolle', 'kontrollieren')}</span>
+                            <span className={due.status === 'overdue' ? 'pv-bad' : 'muted'}>{dueLine(due, 'license')}</span>
                           ) : (
                             <span className="muted">
-                              Inaktiv — keine Kontrollen fällig{d.last_check ? ` (letzte Kontrolle ${fmtDate(d.last_check)})` : ''}
+                              {d.last_check ? $t('kd.vorOrt.Listen.inaktivKeineKontrollenFaellig', { fmtDate: fmtDate(d.last_check) }) : $t('kd.vorOrt.Listen.inaktivKeineKontrollenFaellig2')}
                             </span>
                           )}
                         </span>
                         <span className="ez-prop-side">
-                          {waitingIds.has(d.id) && <span className="badge amber">Wartet auf Netz</span>}
-                          {d.active ? <span className={badge(due).cls}>{badge(due).label}</span> : <span className="badge">Inaktiv</span>}
+                          {waitingIds.has(d.id) && <span className="badge amber">{$t('kd.vorOrt.Listen.wartetAufNetz')}</span>}
+                          {d.active ? <span className={badge(due).cls}>{badge(due).label}</span> : <span className="badge">{$t('kd.vorOrt.Listen.inaktiv')}</span>}
                           <ChevronRight className="i" aria-hidden />
                         </span>
                       </Link>
@@ -232,7 +238,7 @@ export function FahrerListe() {
                 </ul>
               )}
               <p className="small" style={{ marginTop: 16 }}>
-                <Link to={`${base}/fahrer`}>Fahrer verwalten (anlegen, bearbeiten, Kontroll-Historie)</Link>
+                <Link to={`${base}/fahrer`}>{$t('kd.vorOrt.Listen.fahrerVerwaltenAnlegenBearbeiten')}</Link>
               </p>
             </>
           );
@@ -242,7 +248,7 @@ export function FahrerListe() {
   );
 }
 
-const what = (p: Proof) => (p.kind === 'uvv' ? 'UVV-Prüfung' : 'Führerscheinkontrolle');
+const what = (p: Proof) => (p.kind === 'uvv' ? $t('kd.vorOrt.Listen.uvvPruefung') : $t('kd.vorOrt.Listen.fuehrerscheinkontrolle'));
 
 /** Kasten „wartet auf die Übertragung“: Nachweise, die noch nicht (ganz) auf dem Server sind. */
 export function Wartend({ waiting, sending, sendNow }: { waiting: Proof[]; sending: boolean; sendNow: () => void }) {
@@ -253,11 +259,10 @@ export function Wartend({ waiting, sending, sendNow }: { waiting: Proof[]; sendi
     <div className="ez-pending" role="status">
       <div className="ez-pending-head">
         <CloudOff className="i" aria-hidden />
-        <b>{waiting.length === 1 ? '1 Nachweis wartet' : `${waiting.length} Nachweise warten`} auf die Übertragung</b>
+        <b>{waiting.length === 1 ? $t('kd.vorOrt.Listen.t1NachweisWartetAuf') : $t('kd.vorOrt.Listen.nachweiseWartenAufDie', { length: waiting.length, '#': waiting.length })}</b>
       </div>
       <p className="small">
-        Sicher auf diesem Gerät gespeichert. Sie werden automatisch gesendet, sobald wieder Empfang da ist — das Datum
-        bleibt das vom Tag der Prüfung.
+        {$t('kd.vorOrt.Listen.sicherAufDiesemGeraet')}
       </p>
       <ul>
         {waiting.map((p) => (
@@ -266,36 +271,36 @@ export function Wartend({ waiting, sending, sendNow }: { waiting: Proof[]; sendi
               {what(p)} · {p.label} · {fmtDate(p.row.date)}
               {p.sent && (
                 <span className="muted small" style={{ display: 'block' }}>
-                  Der Nachweis ist übertragen — nur die neue Frist fehlt noch
+                  {$t('kd.vorOrt.Listen.derNachweisIstUebertragen')}
                 </span>
               )}
-              {p.lastError && <span className="ez-pending-err">Vom Server nicht angenommen: {p.lastError}</span>}
+              {p.lastError && <span className="ez-pending-err">{$t('kd.vorOrt.Listen.vomServerNichtAngenommen')}{p.lastError}</span>}
             </span>
             {p.lastError && (
               <button type="button" className="btn ghost small" onClick={() => setDiscard(p)}>
-                Verwerfen
+                {$t('kd.vorOrt.Listen.verwerfen')}
               </button>
             )}
           </li>
         ))}
       </ul>
       <button type="button" className="btn small" onClick={sendNow} disabled={sending}>
-        {sending ? 'Sendet …' : 'Jetzt senden'}
+        {sending ? $t('kd.vorOrt.Listen.sendet') : $t('kd.vorOrt.Listen.jetztSenden')}
       </button>
 
       {discard && (
-        <Modal title="Verwerfen?" onClose={() => setDiscard(null)} dirty={false}>
+        <Modal title={$t('kd.vorOrt.Listen.verwerfen2')} onClose={() => setDiscard(null)} dirty={false}>
           <p>
             {what(discard)} · {discard.label} · {fmtDate(discard.row.date)}
           </p>
           <p className="muted">
             {discard.sent
-              ? 'Der Nachweis selbst ist schon auf dem Server und bleibt dort. Verworfen wird nur das Nachziehen der Frist — trage das Datum danach bitte beim Fahrzeug bzw. Fahrer von Hand ein.'
-              : 'Der Server hat diesen Nachweis nicht angenommen. Beim Verwerfen wird er von diesem Gerät gelöscht und lässt sich nicht wiederherstellen.'}
+              ? $t('kd.vorOrt.Listen.derNachweisSelbstIst')
+              : $t('kd.vorOrt.Listen.derServerHatDiesen')}
           </p>
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
             <button type="button" className="btn ghost" onClick={() => setDiscard(null)}>
-              Behalten
+              {$t('kd.vorOrt.Listen.behalten')}
             </button>
             <button
               type="button"
@@ -306,7 +311,7 @@ export function Wartend({ waiting, sending, sendNow }: { waiting: Proof[]; sendi
                 setDiscard(null);
               }}
             >
-              Endgültig verwerfen
+              {$t('kd.vorOrt.Listen.endgueltigVerwerfen')}
             </button>
           </div>
         </Modal>

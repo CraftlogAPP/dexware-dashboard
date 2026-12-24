@@ -12,7 +12,7 @@ import { ArrowLeft, Check, CloudOff, TriangleAlert } from 'lucide-react';
 import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { fmtDate } from '../../lib/format';
 import { newId } from '../../pruefen/data';
-import { licenseDue } from '../due';
+import { kontrolleAlleMonate, licenseDue } from '../due';
 import { CHECK_ITEMS, VEHICLE_TYPE_LABEL, type Driver, type Vehicle } from '../types';
 import { loadFleet } from './backend';
 import { useKfz, useProofSync } from './context';
@@ -20,9 +20,11 @@ import { submitProof, type SubmitOutcome } from './queue';
 import { CHECKLISTE_HINWEIS } from '../recht';
 import { UVV_INTERVAL_MONTHS, addMonths, allOk, buildLicenseRow, buildUvvRow, todayIso } from './rows';
 import { withWaiting } from './wartend';
+import { $t, $tj, $gebiet } from '../../i18n/index.ts';
+import '../../i18n/de/kd.ts';
 
 const POINT_IDS = CHECK_ITEMS.map((c) => c.id);
-const day = (d: Date) => d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const day = (d: Date) => d.toLocaleDateString($gebiet('de-DE'), { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 // --- Name des Prüfers/Kontrolleurs: je Konto auf diesem Gerät gemerkt (nie der letzte Prüfer des Teams) ---------
 const nameKey = (userId: string) => `dexware-kfzdex-pruefername:${userId}`;
@@ -91,8 +93,8 @@ export function UvvPruefen() {
           if (!vehicle) {
             return (
               <>
-                <Back to={base} label="Fahrzeuge" />
-                <div className="error-box">Fahrzeug nicht gefunden — gelöscht oder aus einem anderen Betrieb?</div>
+                <Back to={base} label={$t('kd.vorOrt.Erfassen.fahrzeuge')} />
+                <div className="error-box">{$t('kd.vorOrt.Erfassen.fahrzeugNichtGefundenGeloescht')}</div>
               </>
             );
           }
@@ -130,7 +132,7 @@ function UvvForm({ vehicle }: { vehicle: Vehicle }) {
     }, 300);
     return () => clearTimeout(t);
   }, [done, dirty, checked, defects, inspector, userId, vehicle.id]);
-  useUnsavedGuard(dirty && !onDevice, 'Die Eingaben dieser UVV-Prüfung sind noch nicht gespeichert. Seite trotzdem verlassen?');
+  useUnsavedGuard(dirty && !onDevice, $t('kd.vorOrt.Erfassen.dieEingabenDieserUvv'));
 
   const canSave = inspector.trim().length > 0;
   const save = async () => {
@@ -158,13 +160,13 @@ function UvvForm({ vehicle }: { vehicle: Vehicle }) {
       <Fertig
         proofKey={idRef.current}
         outcome={done.outcome}
-        title={done.passed ? 'UVV bestanden!' : 'Prüfung dokumentiert'}
+        title={done.passed ? $t('kd.vorOrt.Erfassen.uvvBestanden') : $t('kd.vorOrt.Erfassen.pruefungDokumentiert')}
         subtitle={
           done.passed
-            ? `${vehicle.plate} · nächste Prüfung fällig am ${day(addMonths(done.date, UVV_INTERVAL_MONTHS))}`
-            : `${vehicle.plate} · Mängel erfasst — Nachweis gespeichert`
+            ? $t('kd.vorOrt.Erfassen.naechstePruefungFaelligAm', { plate: vehicle.plate, day: day(addMonths(done.date, UVV_INTERVAL_MONTHS)) })
+            : $t('kd.vorOrt.Erfassen.maengelErfasstNachweisGespeicher', { plate: vehicle.plate })
         }
-        what="UVV-Prüfung"
+        kind="uvv"
         backTo={base}
       />
     );
@@ -172,17 +174,17 @@ function UvvForm({ vehicle }: { vehicle: Vehicle }) {
 
   return (
     <>
-      <Back to={base} label="Fahrzeuge" />
-      <h1>UVV-Prüfung</h1>
+      <Back to={base} label={$t('kd.vorOrt.Erfassen.fahrzeuge')} />
+      <h1>{$t('kd.vorOrt.Erfassen.uvvPruefung')}</h1>
       <div className="card pv-unit">
-        <span className="muted small">Fahrzeug</span>
+        <span className="muted small">{$t('kd.vorOrt.Erfassen.fahrzeug')}</span>
         <b>{vehicle.plate}</b>
         <span className="muted">{[vehicle.name, VEHICLE_TYPE_LABEL[vehicle.type]].filter(Boolean).join(' · ')}</span>
-        <span className="muted small">Sicht- und Funktionsprüfung · Prüfdatum heute, {fmtDate(todayIso())}</span>
+        <span className="muted small">{$t('kd.vorOrt.Erfassen.sichtUndFunktionspruefungPruefda')}{fmtDate(todayIso())}</span>
       </div>
       {draft && (
         <div className="info-box" style={{ marginTop: 12 }}>
-          Angefangene Prüfung von heute wiederhergestellt.{' '}
+          {$tj('kd.vorOrt.Erfassen.angefangenePruefungVonHeute', { w: ' ' })}
           <button
             type="button"
             className="btn ghost small"
@@ -191,19 +193,19 @@ function UvvForm({ vehicle }: { vehicle: Vehicle }) {
               window.location.reload();
             }}
           >
-            Verwerfen und neu beginnen
+            {$t('kd.vorOrt.Erfassen.verwerfenUndNeuBeginnen')}
           </button>
         </div>
       )}
 
       <h2 className="ez-section" aria-live="polite">
-        Checkliste{' '}
+        {$tj('kd.vorOrt.Erfassen.checkliste', { w: ' ' })}
         <span className={ok ? 'kf-ok' : 'muted'} data-testid="kf-tally">
-          · {count} von {POINT_IDS.length} Punkten i. O.{ok ? ' ✓' : ''}
+          {$tj('kd.vorOrt.Erfassen.vonPunktenIO', { w: count, length: POINT_IDS.length, w2: ok ? ' ✓' : '' })}
         </span>
       </h2>
       <p className="muted small" style={{ marginTop: -4 }}>
-        Jeden geprüften Punkt antippen, wenn er in Ordnung ist. Was offen bleibt, zählt als Mangel.
+        {$t('kd.vorOrt.Erfassen.jedenGeprueftenPunktAntippen')}
       </p>
       <p className="muted small">{CHECKLISTE_HINWEIS}</p>
       <ul className="pv-checks">
@@ -219,7 +221,7 @@ function UvvForm({ vehicle }: { vehicle: Vehicle }) {
                 onClick={() => setChecked((prev) => ({ ...prev, [item.id]: !on }))}
               >
                 <span className="kf-check-text">{item.label}</span>
-                <span className="kf-check-state">{on ? '✓ i. O.' : 'offen'}</span>
+                <span className="kf-check-state">{on ? $t('kd.vorOrt.Erfassen.haekchenIO') : $t('kd.vorOrt.Erfassen.offen')}</span>
               </button>
             </li>
           );
@@ -227,28 +229,28 @@ function UvvForm({ vehicle }: { vehicle: Vehicle }) {
       </ul>
 
       <label className="field" style={{ marginTop: 18 }}>
-        Geprüft von (Sachkundiger) *
-        <input value={inspector} maxLength={80} autoComplete="name" placeholder="z. B. Max Huber" onChange={(e) => setInspector(e.target.value)} />
+        {$t('kd.vorOrt.Erfassen.geprueftVonSachkundiger')}
+        <input value={inspector} maxLength={80} autoComplete="name" placeholder={$t('kd.vorOrt.Erfassen.zBMaxHuber')} onChange={(e) => setInspector(e.target.value)} />
       </label>
       {!ok && (
         <label className="field">
-          Festgestellte Mängel
-          <textarea rows={3} value={defects} maxLength={2000} placeholder="z. B. Reifen vorne links unter 3 mm" onChange={(e) => setDefects(e.target.value)} />
+          {$t('kd.vorOrt.Erfassen.festgestellteMaengel')}
+          <textarea rows={3} value={defects} maxLength={2000} placeholder={$t('kd.vorOrt.Erfassen.zBReifenVorne')} onChange={(e) => setDefects(e.target.value)} />
         </label>
       )}
 
-      {saveError && <div className="error-box">Prüfung nicht gespeichert: {saveError}</div>}
-      {!canSave && <p className="muted small">Bitte oben eintragen, wer geprüft hat — dann lässt sich die Prüfung speichern.</p>}
+      {saveError && <div className="error-box">{$t('kd.vorOrt.Erfassen.pruefungNichtGespeichert')}{saveError}</div>}
+      {!canSave && <p className="muted small">{$t('kd.vorOrt.Erfassen.bitteObenEintragenWer')}</p>}
       <button type="button" className={`btn ez-save${ok ? '' : ' ez-danger'}`} onClick={() => void save()} disabled={saving || !canSave}>
-        <Check className="i" aria-hidden /> {saving ? 'Speichern …' : ok ? 'Prüfung abschließen — bestanden' : 'Prüfung mit Mängeln speichern'}
+        <Check className="i" aria-hidden /> {saving ? $t('kd.vorOrt.Erfassen.speichern') : ok ? $t('kd.vorOrt.Erfassen.pruefungAbschliessenBestanden') : $t('kd.vorOrt.Erfassen.pruefungMitMaengelnSpeichern')}
       </button>
       <p className="muted small">
         {ok
-          ? 'Bestanden: Die UVV-Frist des Fahrzeugs startet heute neu (12 Monate).'
+          ? $t('kd.vorOrt.Erfassen.bestandenDieUvvFrist')
           : defects.trim()
-            ? 'Ergebnis: „Mängel festgestellt“ — das Fahrzeug steht rot in der Liste, bis eine neue Prüfung bestanden ist.'
-            : 'Ergebnis: „Nicht bestanden“ — das Fahrzeug steht rot in der Liste, bis eine neue Prüfung bestanden ist. Mit Mängeltext heißt das Ergebnis „Mängel festgestellt“.'}{' '}
-        Ein gespeicherter Nachweis lässt sich nicht mehr ändern.
+            ? $t('kd.vorOrt.Erfassen.ergebnisMaengelFestgestelltDie')
+            : $t('kd.vorOrt.Erfassen.ergebnisNichtBestandenDie')}{' '}
+        {$t('kd.vorOrt.Erfassen.einGespeicherterNachweisLaesst')}
       </p>
     </>
   );
@@ -269,8 +271,8 @@ export function Kontrolle() {
           if (!driver) {
             return (
               <>
-                <Back to={back} label="Fahrer" />
-                <div className="error-box">Fahrer nicht gefunden — gelöscht oder aus einem anderen Betrieb?</div>
+                <Back to={back} label={$t('kd.vorOrt.Erfassen.fahrer')} />
+                <div className="error-box">{$t('kd.vorOrt.Erfassen.fahrerNichtGefundenGeloescht')}</div>
               </>
             );
           }
@@ -315,9 +317,9 @@ function KontrolleForm({ driver, back }: { driver: Driver; back: string }) {
       <Fertig
         proofKey={idRef.current}
         outcome={done.outcome}
-        title="Kontrolle dokumentiert!"
-        subtitle={`${driver.name} · nächste Kontrolle fällig am ${day(addMonths(done.date, driver.check_interval_months))}`}
-        what="Kontrolle"
+        title={$t('kd.vorOrt.Erfassen.kontrolleDokumentiert')}
+        subtitle={$t('kd.vorOrt.Erfassen.naechsteKontrolleFaelligAm', { name: driver.name, day: day(addMonths(done.date, driver.check_interval_months)) })}
+        kind="license"
         backTo={back}
       />
     );
@@ -325,41 +327,40 @@ function KontrolleForm({ driver, back }: { driver: Driver; back: string }) {
 
   return (
     <>
-      <Back to={back} label="Fahrer" />
-      <h1>Führerscheinkontrolle</h1>
+      <Back to={back} label={$t('kd.vorOrt.Erfassen.fahrer')} />
+      <h1>{$t('kd.vorOrt.Erfassen.fuehrerscheinkontrolle')}</h1>
       <div className="card pv-unit">
-        <span className="muted small">Fahrer</span>
+        <span className="muted small">{$t('kd.vorOrt.Erfassen.fahrerEiner')}</span>
         <b>{driver.name}</b>
         <span className="muted">
-          {driver.license_classes ? `Führerscheinklassen ${driver.license_classes} · ` : ''}Kontrolle alle {driver.check_interval_months} Monate
+          {driver.license_classes ? $t('kd.vorOrt.Erfassen.fuehrerscheinklassen', { license_classes: driver.license_classes }) : ''}
+          {kontrolleAlleMonate(driver.check_interval_months)}
         </span>
       </div>
       <div className="card" style={{ marginTop: 12 }}>
-        <b>Sichtprüfung</b>
+        <b>{$t('kd.vorOrt.Erfassen.sichtpruefung')}</b>
         <p className="muted" style={{ margin: '6px 0 0' }}>
-          Lass dir den Original-Führerschein zeigen und prüfe: Lichtbild passt zur Person, Klassen decken die gefahrenen
-          Fahrzeuge ab, Karte ist unbeschädigt und gültig.
+          {$t('kd.vorOrt.Erfassen.lassDirDenOriginal')}
         </p>
         <p className="muted small" style={{ margin: '10px 0 0', fontWeight: 600 }}>
           {before.last
-            ? `Letzte Kontrolle: ${fmtDate(before.last)}${before.due.dueDate ? ` · fällig: ${day(before.due.dueDate)}` : ''}`
-            : 'Noch keine Kontrolle dokumentiert.'}
+            ? $t('kd.vorOrt.Erfassen.letzteKontrolle', { fmtDate: fmtDate(before.last), w: before.due.dueDate ? $t('kd.vorOrt.Erfassen.faellig', { day: day(before.due.dueDate) }) : '' })
+            : $t('kd.vorOrt.Erfassen.nochKeineKontrolleDokumentiert')}
         </p>
       </div>
       <p className="muted small" style={{ marginTop: 12 }}>
-        Kontrolldatum ist heute, {fmtDate(todayIso())}. Ein Foto vom Führerschein lässt sich nur in der KfzDex-App
-        beilegen — es bleibt dort auf dem Gerät und wird nicht hochgeladen.
+        {$tj('kd.vorOrt.Erfassen.kontrolldatumIstHeuteEin', { fmtDate: fmtDate(todayIso()) })}
       </p>
 
       <label className="field" style={{ marginTop: 14 }}>
-        Kontrolliert von *
-        <input value={checkedBy} maxLength={80} autoComplete="name" placeholder="z. B. Max Mustermann" onChange={(e) => setCheckedBy(e.target.value)} />
+        {$t('kd.vorOrt.Erfassen.kontrolliertVon')}
+        <input value={checkedBy} maxLength={80} autoComplete="name" placeholder={$t('kd.vorOrt.Erfassen.zBMaxMustermann')} onChange={(e) => setCheckedBy(e.target.value)} />
       </label>
-      {saveError && <div className="error-box">Kontrolle nicht gespeichert: {saveError}</div>}
+      {saveError && <div className="error-box">{$t('kd.vorOrt.Erfassen.kontrolleNichtGespeichert')}{saveError}</div>}
       <button type="button" className="btn ez-save" onClick={() => void confirm()} disabled={saving || !canSave}>
-        <Check className="i" aria-hidden /> {saving ? 'Speichern …' : 'Führerschein gesehen — Kontrolle bestätigen'}
+        <Check className="i" aria-hidden /> {saving ? $t('kd.vorOrt.Erfassen.speichern') : $t('kd.vorOrt.Erfassen.fuehrerscheinGesehenKontrolleBes')}
       </button>
-      <p className="muted small">Die Frist des Fahrers startet heute neu. Ein gespeicherter Nachweis lässt sich nicht mehr ändern.</p>
+      <p className="muted small">{$t('kd.vorOrt.Erfassen.dieFristDesFahrers')}</p>
     </>
   );
 }
@@ -371,14 +372,14 @@ function Fertig({
   outcome,
   title,
   subtitle,
-  what,
+  kind,
   backTo,
 }: {
   proofKey: string;
   outcome: SubmitOutcome;
   title: string;
   subtitle: string;
-  what: string;
+  kind: 'uvv' | 'license';
   backTo: string;
 }) {
   const { waiting } = useProofSync();
@@ -388,48 +389,49 @@ function Fertig({
   const rejected = stillWaiting ? (still.lastError ?? null) : null;
   const proofOnServer = !stillWaiting || still.sent;
   const waitIcon = stillWaiting && !proofOnServer;
+  const uvv = kind === 'uvv';
 
   return (
     <div className="ez ez-done">
       <div className={`ez-done-icon${waitIcon || rejected ? ' wait' : ''}`} aria-hidden>
         {waitIcon ? <CloudOff /> : rejected ? <TriangleAlert /> : <Check />}
       </div>
-      <h1>{waitIcon ? 'Auf dem Gerät gesichert' : rejected && !proofOnServer ? 'Noch nicht auf dem Server' : title}</h1>
+      <h1>{waitIcon ? $t('kd.vorOrt.Erfassen.aufDemGeraetGesichert') : rejected && !proofOnServer ? $t('kd.vorOrt.Erfassen.nochNichtAufDem') : title}</h1>
       <p className="muted">{subtitle}</p>
 
       {rejected ? (
         <div className="error-box" style={{ textAlign: 'left' }}>
           <TriangleAlert className="i" aria-hidden />{' '}
           {proofOnServer
-            ? `Die ${what} ist gespeichert, aber die neue Frist wurde vom Server nicht angenommen: ${rejected}`
-            : `Vom Server nicht angenommen: ${rejected}`}
+            ? uvv
+              ? $t('kd.vorOrt.Erfassen.dieUvvPruefungIst', { rejected })
+              : $t('kd.vorOrt.Erfassen.dieKontrolleIstGespeichert', { rejected })
+            : $t('kd.vorOrt.Erfassen.vomServerNichtAngenommen', { rejected })}
           <br />
-          Alles liegt auf diesem Gerät und wird automatisch erneut gesendet. Bleibt es dabei, bitte support@dexware.app melden.
+          {$t('kd.vorOrt.Erfassen.allesLiegtAufDiesem')}
         </div>
       ) : stillWaiting ? (
         <div className="info-box" style={{ textAlign: 'left' }}>
           {proofOnServer ? (
-            <>Die {what} ist übertragen — nur die neue Frist fehlt noch und wird automatisch nachgezogen.</>
+            uvv ? $t('kd.vorOrt.Erfassen.dieUvvPruefungIst2') : $t('kd.vorOrt.Erfassen.dieKontrolleIstUebertragen')
           ) : outcome.onDevice ? (
-            <>
-              Gerade keine Verbindung. Die {what} liegt sicher auf diesem Gerät und wird automatisch übertragen, sobald
-              wieder Empfang da ist — das Datum bleibt das von heute. Bitte diese Seite später noch einmal öffnen, bis
-              nichts mehr wartet.
-            </>
+            uvv
+              ? $t('kd.vorOrt.Erfassen.geradeKeineVerbindungDie')
+              : $t('kd.vorOrt.Erfassen.geradeKeineVerbindungDie2')
           ) : (
             <>
-              Gerade keine Verbindung — und dieser Browser erlaubt kein dauerhaftes Speichern (privates Surfen?).
-              <b> Bitte diese Seite offen lassen</b>, bis die {what} übertragen ist.
+              {$t('kd.vorOrt.Erfassen.geradeKeineVerbindungUnd')}
+              <b> {uvv ? $t('kd.vorOrt.Erfassen.bitteDieseSeiteOffen') : $t('kd.vorOrt.Erfassen.bitteDieseSeiteOffen2')}</b>
             </>
           )}
         </div>
       ) : (
-        <p>Nachweis gespeichert — mit Datum und Namen, nicht mehr änderbar.</p>
+        <p>{$t('kd.vorOrt.Erfassen.nachweisGespeichertMitDatum')}</p>
       )}
 
       <div className="ez-actions">
         <Link to={backTo} className="btn ez-big">
-          Fertig
+          {$t('kd.vorOrt.Erfassen.fertig')}
         </Link>
       </div>
     </div>

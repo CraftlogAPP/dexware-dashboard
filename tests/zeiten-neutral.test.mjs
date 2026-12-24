@@ -67,6 +67,7 @@ const BLEIBT = {
   'rahmen.lib.webOnboarding.dieDinEn131': 'Prüf-Apps (Dexware-Rahmen), deutsche Rechtsgrundlagen, nur DE',
   'od.importObjekte.pflicht': 'ObjektDex-Import: Pflichtfeld der Excel-Vorlage (Adresse) — Formular-Pflicht, keine Rechtspflicht',
   'od.importObjekte.pflichtIstDieAdresse': 'ObjektDex-Import: Pflichtfeld der Excel-Vorlage (Adresse) — Formular-Pflicht, keine Rechtspflicht',
+  'kd.importFleet.pflicht': 'KfzDex-Import: Pflichtfeld der Excel-Vorlage (Kennzeichen, Name) — Formular-Pflicht, keine Rechtspflicht',
 };
 
 const K = await web('src/i18n/index.ts');

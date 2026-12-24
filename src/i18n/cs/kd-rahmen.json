@@ -1,0 +1,21 @@
+{
+ "rahmen.components.WebOnboarding.keineVerbindungZumServer": "Žádné spojení se serverem. Zkontrolujte prosím internet a zkuste to znovu.",
+ "rahmen.components.WebOnboarding.bitteAusfuellen": "Vyplňte prosím: {{replace}}.",
+ "rahmen.components.WebOnboarding.betriebKonnteNichtAngelegt": "Firmu se nepodařilo založit: {{m}}",
+ "rahmen.components.WebOnboarding.bitteDenCodeEingeben": "Zadejte prosím kód.",
+ "rahmen.components.WebOnboarding.beitrittFehlgeschlagen": "Připojení se nezdařilo: {{m}}",
+ "rahmen.components.WebOnboarding.willkommenBei": "Vítejte ve ",
+ "rahmen.components.WebOnboarding.angemeldetAls": "Přihlášeni jako ",
+ "rahmen.components.WebOnboarding.nochEinSchritt": ". Ještě jeden krok:{{w}}",
+ "rahmen.components.WebOnboarding.deinKonto": "váš účet",
+ "rahmen.components.WebOnboarding.betriebAnlegenOderDem": "založte firmu nebo se připojte k týmu své firmy.",
+ "rahmen.components.WebOnboarding.betriebAnlegen": "založte firmu.",
+ "rahmen.components.WebOnboarding.art": "Druh",
+ "rahmen.components.WebOnboarding.land": "Země",
+ "rahmen.components.WebOnboarding.wirdAngelegt": "Zakládá se …",
+ "rahmen.components.WebOnboarding.wirdGeprueft": "Kontroluje se …",
+ "rahmen.pruefen.ModeSwitch.dashboard": " Dashboard",
+ "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Zpět na dashboard (kancelář)",
+ "rahmen.pruefen.ModeSwitch.vorOrt": " Na místě",
+ "rahmen.pruefen.ModeSwitch.handyAnsichtPruefungVor": "Zobrazení pro mobil: zapsat kontrolu na místě"
+}

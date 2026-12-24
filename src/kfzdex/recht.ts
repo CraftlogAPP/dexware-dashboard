@@ -3,11 +3,19 @@
 // ohne den Zusatz „(Deutschland)“ oder den Satz zum Geltungsbereich. Test: tests/kfzdex-recht.test.mjs.
 
 /** Kurz, hinter einer Frist */
-export const UVV_GRUNDLAGE = 'DGUV Vorschrift 70 (Deutschland)';
+import { $t, $modulText } from '../i18n/index.ts';
+import '../i18n/de/kd.ts';
+
+const $UVV_GRUNDLAGE = () => $t('kd.recht.dguvVorschrift70Deutschland');
+export let UVV_GRUNDLAGE = $UVV_GRUNDLAGE();
+$modulText(() => (UVV_GRUNDLAGE = $UVV_GRUNDLAGE()));
 
 /** Geltungsbereich — steht in der App bei der Prüfung und in den Einstellungen */
-export const LAENDER_HINWEIS =
-  'Für Betriebe in Deutschland (DGUV Vorschrift 70, § 21 StVG). In Österreich und der Schweiz gelten eigene Vorschriften (AT: KFG § 57a und AM-VO § 8).';
+const $LAENDER_HINWEIS = () => $t('kd.recht.fuerBetriebeInDeutschland');
+export let LAENDER_HINWEIS = $LAENDER_HINWEIS();
+$modulText(() => (LAENDER_HINWEIS = $LAENDER_HINWEIS()));
 
 /** Über der Checkliste der UVV-Prüfung */
-export const CHECKLISTE_HINWEIS = `Checkliste angelehnt an DGUV Vorschrift 70 – den Prüfumfang legt der Sachkundige fest (DGUV Grundsatz 314-003). ${LAENDER_HINWEIS}`;
+const $CHECKLISTE_HINWEIS = () => $t('kd.recht.checklisteAngelehntAnDguv', { LAENDER_HINWEIS });
+export let CHECKLISTE_HINWEIS = $CHECKLISTE_HINWEIS();
+$modulText(() => (CHECKLISTE_HINWEIS = $CHECKLISTE_HINWEIS()));

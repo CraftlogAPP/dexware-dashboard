@@ -1,0 +1,21 @@
+{
+ "rahmen.components.WebOnboarding.keineVerbindungZumServer": "Geen verbinding met de server. Controleer je internetverbinding en probeer het opnieuw.",
+ "rahmen.components.WebOnboarding.bitteAusfuellen": "Vul in: {{replace}}.",
+ "rahmen.components.WebOnboarding.betriebKonnteNichtAngelegt": "Bedrijf kon niet worden aangemaakt: {{m}}",
+ "rahmen.components.WebOnboarding.bitteDenCodeEingeben": "Voer de code in.",
+ "rahmen.components.WebOnboarding.beitrittFehlgeschlagen": "Aansluiten mislukt: {{m}}",
+ "rahmen.components.WebOnboarding.willkommenBei": "Welkom bij ",
+ "rahmen.components.WebOnboarding.angemeldetAls": "Ingelogd als ",
+ "rahmen.components.WebOnboarding.nochEinSchritt": ". Nog één stap:{{w}}",
+ "rahmen.components.WebOnboarding.deinKonto": "je account",
+ "rahmen.components.WebOnboarding.betriebAnlegenOderDem": "maak een bedrijf aan of sluit je aan bij het team van je bedrijf.",
+ "rahmen.components.WebOnboarding.betriebAnlegen": "maak een bedrijf aan.",
+ "rahmen.components.WebOnboarding.art": "Type",
+ "rahmen.components.WebOnboarding.land": "Land",
+ "rahmen.components.WebOnboarding.wirdAngelegt": "Wordt aangemaakt …",
+ "rahmen.components.WebOnboarding.wirdGeprueft": "Controleren …",
+ "rahmen.pruefen.ModeSwitch.dashboard": " Dashboard",
+ "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Terug naar het dashboard (kantoor)",
+ "rahmen.pruefen.ModeSwitch.vorOrt": " Ter plaatse",
+ "rahmen.pruefen.ModeSwitch.handyAnsichtPruefungVor": "Telefoonweergave: inspectie ter plaatse vastleggen"
+}
