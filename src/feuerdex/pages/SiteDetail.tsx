@@ -378,7 +378,7 @@ export function SiteDetail() {
                           <InspectionBadge type={i.type} canceled={i.canceled} />
                         </td>
                         <td className="wrap eng">
-                          <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                          <Ergebnis text={checklistSummary(i.checklist, org?.org.land)} storniert={i.canceled} />
                         </td>
                         <td className="muted mono small">
                           {gpsLabel(i.lat, i.lng, i.gps_accuracy_m)}

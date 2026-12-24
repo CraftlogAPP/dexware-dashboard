@@ -152,7 +152,7 @@ export function Overview() {
                             <InspectionBadge type={i.type} canceled={i.canceled} />
                           </td>
                           <td className="wrap eng">
-                            <Ergebnis text={checklistSummary(i.checklist)} storniert={i.canceled} />
+                            <Ergebnis text={checklistSummary(i.checklist, orgCtx?.org.land)} storniert={i.canceled} />
                           </td>
                           <td className="muted">{i.inspector_name ?? '—'}</td>
                         </tr>

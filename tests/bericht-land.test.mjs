@@ -103,6 +103,10 @@ for (const app of Object.keys(DE_FEST)) {
     for (const fremd of ['DE', 'AT', 'CH'].filter((x) => x !== land)) check(`${land}: keine Vorschrift aus ${fremd}`, !stelle(html, EIGEN[fremd]), stelle(html, EIGEN[fremd]));
   }
   const de = await bericht(app, 'DE');
+  if (app === 'feuerdex') {
+    const [at, ch] = [await bericht(app, 'AT'), await bericht(app, 'CH')];
+    check('AT, CH: Druckprüfung neutral, DE weiter „Druckprüffristen (BetrSichV)“', [at, ch].every((h) => h.includes('Druckprüfung des Behälters') && !h.includes('Druckprüffristen')) && !de.includes('Druckprüfung des Behälters'));
+  }
   check('DE: Wortlaut unverändert', DE_FEST[app].every((x) => de.includes(x)), DE_FEST[app].find((x) => !de.includes(x)));
   check('DE: eigener Rechtssatz, nichts aus AT/CH', satz(de).startsWith('Grundlage: ') && !stelle(de, EIGEN.AT) && !stelle(de, EIGEN.CH), stelle(de, EIGEN.AT) ?? stelle(de, EIGEN.CH));
   check('DE: keine zurückgezogene DGUV Regel 108-007', !de.includes('108-007'));

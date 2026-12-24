@@ -131,7 +131,7 @@ export interface PruefExportSpec<U extends RawUnit, I extends RawInspection> {
   unitColumns: XlsxColumn[];
   unitCells: (u: U) => Cell[];
   /** Ergebnis der Checkliste wie in der Prüfungs-Liste + Zahl der Punkte mit „Mangel“ */
-  result: (i: I, unit: U | undefined) => { summary: string; defects: number };
+  result: (i: I, unit: U | undefined, org: Org) => { summary: string; defects: number };
   /** Optional: weitere Spalten je Einheit im Prüfbuch, hinter der Fälligkeit (HebeDex: Rissprüfung, GurtDex: Ablegereife) */
   unitExtra?: {
     columns: XlsxColumn[];
@@ -670,7 +670,7 @@ function unitBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
     // Wie die Übersicht und „Vor Ort“: Fälligkeit nur für Einheiten in Betrieb an aktiven Standorten
     const counts = unitCounts(cfg, u, sites);
     const last = lastAny.get(u.id);
-    const res = last ? spec.result(last, u) : null;
+    const res = last ? spec.result(last, u, input.org) : null;
     const stand = ev.unit(u);
     const info = stand.main;
     const st = open.get(u.id);
@@ -794,7 +794,7 @@ function siteBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
   let blockedSites = 0;
   const siteRows = list.map((s) => {
     const last = lastAny.get(s.id);
-    const res = last ? spec.result(last, undefined) : null;
+    const res = last ? spec.result(last, undefined, input.org) : null;
     const due = ev.site(s.id);
     const info = due.main;
     const extra = due.second;
@@ -1009,7 +1009,7 @@ export function buildInspectionList<U extends RawUnit, I extends RawInspection>(
   const all = [...input.inspections].sort(byStart);
   const valid = all.filter((i) => !i.canceled);
   const canceled = all.filter((i) => i.canceled);
-  const results = new Map(valid.map((i) => [i.id, spec.result(i, unitOf(i))]));
+  const results = new Map(valid.map((i) => [i.id, spec.result(i, unitOf(i), input.org)]));
   const land = spec.inspectionLand?.fuer(input.org) ? spec.inspectionLand : undefined;
 
   const rows = valid.map((i) => {
