@@ -573,20 +573,29 @@ console.log('\n[Wege] Update 2 (Gesamtprüfung R2b N4): keine Restwege auf die d
   check('(b) App.tsx: Sammel-Route → „/“ bei Deutsch, sonst /app/winterdex (genau eine Sammel-Route)',
     AP.includes(`<Route path="*" element={<Navigate to={winterdexSpracheDesBesuchers() === 'de' ? '/' : '/app/winterdex'} replace />} />`) && (AP.match(/path="\*"/g) ?? []).length === 1);
   const WL = await web('src/i18n/wahl.ts');
-  const vorher = { ls: globalThis.localStorage, loc: globalThis.location };
-  const mit = (gespeichert, f) => {
+  const vorher = { ls: globalThis.localStorage, ss: globalThis.sessionStorage, loc: globalThis.location };
+  const mit = (gespeichert, f, link = null) => {
     globalThis.localStorage = { getItem: (k) => (k === WL.SPRACH_SPEICHER ? gespeichert : null) };
+    globalThis.sessionStorage = { getItem: (k) => (k === WL.LINK_SPEICHER ? link : null) };
     globalThis.location = { search: '', pathname: '/irgendwas' };
-    try { return f(); } finally { globalThis.localStorage = vorher.ls; globalThis.location = vorher.loc; }
+    try { return f(); } finally { globalThis.localStorage = vorher.ls; globalThis.sessionStorage = vorher.ss; globalThis.location = vorher.loc; }
   };
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   check('(b) Sprache des Besuchers wie das Inline-Skript (Pfad des Bereichs): gespeichert fi → fi, konto:en → en, de → de',
     mit('fi', WL.winterdexSpracheDesBesuchers) === 'fi' && mit('konto:en', WL.winterdexSpracheDesBesuchers) === 'en' && mit('de', WL.winterdexSpracheDesBesuchers) === 'de');
   if (['Europe/Vienna', 'Europe/Berlin', 'Europe/Zurich'].includes(zone)) check(`(b) ohne gespeicherte Wahl in der DACH-Zone (${zone}) → de (wie bisher „/“)`, mit(null, WL.winterdexSpracheDesBesuchers) === 'de');
+  check('(b) Sprache aus einem Link (gemerkt für diesen Tab) geht auch hier vor: Link hu vor gespeichert fi → hu, Link de vor en → de',
+    mit('fi', WL.winterdexSpracheDesBesuchers, 'hu') === 'hu' && mit('en', WL.winterdexSpracheDesBesuchers, 'de') === 'de');
   const WQ = lies('src/i18n/wahl.ts');
-  check('(b) gleiche Angaben wie das Inline-Skript (vite.config.ts): Speicher, Zone, navigator.languages, location.search',
-    /spracheErmitteln\(\{ pfad: '\/app\/winterdex', suche: location\.search, gespeichert: g, browser: n, zone: z \}\)/.test(WQ)
+  const VQ = lies('vite.config.ts');
+  check('(b) wahl.ts: Speicher, Link dieses Tabs, Zone, navigator.languages, location.search',
+    /spracheErmitteln\(\{ pfad: '\/app\/winterdex', suche: location\.search, link: linkGemerkt\(\), gespeichert: g, browser: n, zone: z \}\)/.test(WQ)
       && WQ.includes("const n = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];"));
+  check('(b) Inline-Skript (vite.config.ts): dieselbe Funktion mit denselben Angaben, Link aus demselben Speicher wie linkGemerkt',
+    VQ.includes('spracheErmitteln({pfad:location.pathname,suche:location.search,link:k,gespeichert:g,browser:n,zone:z})')
+      && VQ.includes('k=sessionStorage.getItem(${linkSpeicher})') && VQ.includes('g=localStorage.getItem(${speicher})')
+      && VQ.includes("var n=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];")
+      && WQ.includes('return sessionStorage.getItem(LINK_SPEICHER);'));
   // (c) Website: Datenschutz verlinkt den WinterDex-Bereich, nicht die Wurzel (Update 2, Website-Zweig)
   const WEB = process.env.WINTERDEX_WEB;
   if (WEB && existsSync(path.join(WEB, 'en/privacy.html'))) {
