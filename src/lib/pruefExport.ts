@@ -21,7 +21,7 @@ import { downloadXlsx, ExportNotice, type XlsxCell, type XlsxColumn, type XlsxSh
 import { fmtDateTime, toInputDate, todayLocalISO } from './format';
 import type { Org } from './orgApi';
 import { fristRegel, landFristText, mitPlan, vorlaufTage } from '../pruefen/abstand';
-import { ohneQuelle } from '../pruefen/landTexte';
+import { artName, ohneQuelle } from '../pruefen/landTexte';
 import { isSiteMode, siteFkOf, sitesPathOf, wordsOf, type PruefConfig } from '../pruefen/config';
 import {
   DUE_SOON_DAYS,
@@ -259,7 +259,7 @@ function setup<U extends RawUnit, I extends RawInspection>(spec: PruefExportSpec
   const rank = (severity: string) => cfg.severities.findIndex((s) => s.id === severity);
   const sevShort = (severity: string) => cfg.severities.find((s) => s.id === severity)?.short ?? severity;
   const sevLabel = (severity: string) => cfg.severities.find((s) => s.id === severity)?.label ?? severity;
-  const kindLabel = (type: string) => ohneQuelle(org.land, spec.kindLabels[type] ?? cfg.kinds.find((k) => k.id === type)?.label ?? type);
+  const kindLabel = (type: string) => artName(cfg, org.land, type, spec.kindLabels[type] ?? cfg.kinds.find((k) => k.id === type)?.label ?? type);
   const ruleLines: [string, string][] = [
     [
       'Frist',

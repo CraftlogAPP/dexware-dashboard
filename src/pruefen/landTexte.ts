@@ -11,21 +11,50 @@ import type { PruefConfig } from './config.ts';
  * {{abstand}} = „12 Monate“, {{takt}} = „alle 12 Monate“ (Vorgabe des Landes, sonst `tage` = Abstand der App).
  */
 export interface NeutraleTexte {
-  arten?: Readonly<Record<string, { label?: string; hint?: string; tage: number }>>;
+  arten?: Readonly<Record<string, NeutraleArt>>;
   punkte?: Readonly<Record<string, { label?: string; hint?: string }>>;
   stufen?: Readonly<Record<string, string>>;
+  /** Überschrift der Ampel-Stufen */
+  ampel?: string;
   qualifikation?: string;
+}
+export interface NeutraleArt {
+  label?: string;
+  hint?: string;
+  /** statt `hint`, wo das Land den Abstand vorschreibt (RegalDex Bulgarien) */
+  hintPflicht?: string;
+  /** statt `hint`, wo der Abstand des Landes nur für einen Teil gilt: {{eigen}} dafür, {{sonst}} für alles andere (ToreDex Frankreich) */
+  hintGeteilt?: string;
+  tage: number;
 }
 
 /** Überschriften und Einleitungen: außerhalb von Deutschland, Österreich und der Schweiz ohne die Vorschrift in Klammern. */
 export function ohneQuelle(land: string | null | undefined, text: string): string {
   const l = landVon({ land });
-  return !l || istDach(l) ? text : text.replace(/ \((?:ASR|DIN|DGUV|BetrSichV|TRBS|DE: )[^()]*\)/g, '');
+  return !l || istDach(l) ? text : text.replace(/ \((?:Ablegekriterien nach |Ampel nach )?(?:ASR|DIN|DGUV|BetrSichV|TRBS|DE: )[^()]*\)/g, '');
+}
+
+/** Name einer Prüfart für Seiten, Excel-Listen und Bericht: außerhalb von DE, AT und CH der neutrale der App. `label` = der bisherige. */
+export function artName(cfg: Pick<PruefConfig, 'neutral'>, land: string | null | undefined, art: string, label: string): string {
+  const l = landVon({ land });
+  return !l || istDach(l) ? label : cfg.neutral?.arten?.[art]?.label ?? ohneQuelle(l, label);
 }
 
 /** Volle Jahre in Tagen (365, 730) sind Kalendermonate, sonst Tage — wie in den Apps. */
 const inMonaten = (tage: number): Abstand => (tage % 365 === 0 ? { monate: (tage / 365) * 12 } : { tage });
 const dauer = (a: Abstand): string => (a.monate ? `${a.monate} ${a.monate === 1 ? 'Monat' : 'Monate'}` : `${a.tage} ${a.tage === 1 ? 'Tag' : 'Tage'}`);
+
+/** Hinweis zu einer Prüfart mit dem Abstand des Landes; ohne neutrale Fassung undefined. */
+function artHinweis(cfg: PruefConfig, land: string, art: string): string | undefined {
+  const neu = cfg.neutral?.arten?.[art];
+  if (!neu) return undefined;
+  const vorgabe = cfg.landRecht?.tabelle[land]?.vorgabe?.[art];
+  const sonst = inMonaten(neu.tage);
+  if (vorgabe?.gilt && neu.hintGeteilt) return neu.hintGeteilt.replace('{{eigen}}', dauer(vorgabe)).replace('{{sonst}}', dauer(sonst));
+  const eigen = cfg.landRecht ? landVorgabe(cfg.landRecht.tabelle, land, art) : null;
+  const a = eigen ?? sonst;
+  return ((eigen?.pflicht && neu.hintPflicht) || neu.hint)?.replace('{{abstand}}', dauer(a)).replace('{{takt}}', abstandText(a));
+}
 
 /** Konfiguration mit den Texten für das Land dieses Betriebs; ohne neutrale Fassungen oder in DE, AT, CH dieselbe wie bisher. */
 export function mitLand(cfg: PruefConfig, org: Record<string, unknown> | null | undefined): PruefConfig {
@@ -34,20 +63,13 @@ export function mitLand(cfg: PruefConfig, org: Record<string, unknown> | null | 
   if (!n || !land || istDach(land)) return cfg;
   return {
     ...cfg,
-    kinds: cfg.kinds.map((k) => {
-      const neu = n.arten?.[k.id];
-      const a = neu && ((cfg.landRecht && landVorgabe(cfg.landRecht.tabelle, land, k.id)) ?? inMonaten(neu.tage));
-      return {
-        ...k,
-        label: neu?.label ?? ohneQuelle(land, k.label),
-        ...(neu?.hint && a ? { hint: neu.hint.replace('{{abstand}}', dauer(a)).replace('{{takt}}', abstandText(a)) } : {}),
-      };
-    }),
+    kinds: cfg.kinds.map((k) => ({ ...k, label: artName(cfg, land, k.id, k.label), hint: artHinweis(cfg, land, k.id) ?? k.hint })),
     checklist: cfg.checklist.map((c) => ({ ...c, label: ohneQuelle(land, c.label), ...n.punkte?.[c.id] })),
     severities: cfg.severities.map((s) => ({ ...s, hint: n.stufen?.[s.id] ?? s.hint })),
     labels: {
       ...cfg.labels,
       checklist: ohneQuelle(land, cfg.labels.checklist),
+      severityTitle: n.ampel ?? cfg.labels.severityTitle,
       qualificationExample: n.qualifikation ?? cfg.labels.qualificationExample,
     },
   };
