@@ -52,12 +52,15 @@ export function Wartungsvertrag() {
   const { data, ext, org, isOwner, base } = useInst();
   const land: Land = org.land === 'DE' || org.land === 'CH' ? org.land : 'AT';
 
+  // Jeder Ladefehler geht an LoadGuard („Erneut versuchen“), nie an das Formular (24.12.2026): Ohne die Firmendaten stand im
+  // Vertrag eines Kleinunternehmers Umsatzsteuer, ohne die eigenen Prüfpunkte der Standard-Umfang. Hat der Betrieb noch nichts
+  // hinterlegt, ist das kein Fehler: profile() liefert dann die Vorgaben des Landes, load() eine leere Liste.
   const state = useAsync(async () => {
     const [site, assets, profile, checksRaw] = await Promise.all([
       data.site(id!),
       data.assets({ siteId: id }),
-      ext.geld.profile(org.id, land, org.name).catch(() => null),
-      ext.pruefpunkte.load(org.id).catch(() => null),
+      ext.geld.profile(org.id, land, org.name),
+      ext.pruefpunkte.load(org.id),
     ]);
     return { site, assets: assets.filter((a) => !a.retired), profile, custom: cleanChecks(checksRaw) };
   }, [data, ext, id, org.id, land]);
@@ -85,13 +88,9 @@ export function Wartungsvertrag() {
                 site={d.site}
                 assets={d.assets}
                 land={land}
-                firma={
-                  d.profile
-                    ? { name: d.profile.legalName || org.name, street: d.profile.street, zip: d.profile.zip, city: d.profile.city, phone: d.profile.phone, email: d.profile.email, uid: d.profile.uid }
-                    : { name: org.name }
-                }
-                vatRate={d.profile?.vatRate ?? (land === 'DE' ? 19 : 20)}
-                klein={!!d.profile?.kleinunternehmer}
+                firma={{ name: d.profile.legalName || org.name, street: d.profile.street, zip: d.profile.zip, city: d.profile.city, phone: d.profile.phone, email: d.profile.email, uid: d.profile.uid }}
+                vatRate={d.profile.vatRate}
+                klein={!!d.profile.kleinunternehmer}
                 custom={d.custom}
                 onSaved={state.refresh}
               />
