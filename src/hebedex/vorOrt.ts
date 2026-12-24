@@ -22,6 +22,7 @@ import {
 import { landVon } from '../pruefen/abstand.ts';
 import { PLAN_TERMIN, planTag } from '../pruefen/due.ts';
 import {
+  AT_HEBEZEUG_HINWEIS,
   CHECK_HINTS,
   CRACK_INTERVAL_YEARS,
   INSPECTION_HINTS,
@@ -197,6 +198,7 @@ export const HEBEDEX_VOR_ORT: PruefConfig = {
   unitInfo: (r) => itemSubtitle({ ...teil(r), color: null }),
   checklistFor: (r) => withHints(String(r.kind ?? '')),
   kindsFor: (r) => KINDS.filter((k) => k.id !== 'crack' || kindInfo(String(r.kind ?? '')).crackTest),
+  kindNote: (r, art, land) => (land === 'AT' && art === 'expert' && r.kind === 'hoist' ? AT_HEBEZEUG_HINWEIS : null),
   measure: rechnerFuer,
   unitExtraDue: rissFrist,
   labels: {

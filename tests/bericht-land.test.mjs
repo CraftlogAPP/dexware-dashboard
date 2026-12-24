@@ -91,6 +91,7 @@ async function geruestPflicht() {
     const h = html(land, [mangel({})], [mangel({})]);
     check(`${land}: ohne diese Angaben, Auftraggeber wie bisher`, !ALLE.slice(1).some((x) => h.includes(x)) && h.includes('<div class="meta">Auftraggeber/Bauherr: Bau &amp; Co</div>') && h.includes('<th>Geprüft von</th>') && GERUESTDEX_VOR_ORT.landRecht.prueferAngabe(land ?? null) === null);
   }
+}
 /** [4] */
 async function oesterreich() {
   const app = (name, datei, muster) => {
@@ -106,11 +107,14 @@ async function oesterreich() {
   if (zeile) check('GurtDex: wie in der App', zeile === ANSCHRIFT, zeile);
 
   const { AT_HEBEZEUG_HINWEIS } = await web('src/hebedex/types.ts');
+  const { HEBEDEX_VOR_ORT } = await web('src/hebedex/vorOrt.ts');
   const { buildReportHtml } = await web('src/hebedex/report.ts');
   const teil = (kind) => ({ id: 't', site_id: 's', name: 'KZ-001', kind, color: null, wll_kg: 1000, length_m: null, nominal_mm: null, rope_kind: null, build_year: null, retired: false, created_at: '2026-01-01T08:00:00Z' });
   const h = (land, kind) => buildReportHtml({ id: 'o', name: 'Muster GmbH', land, address: null }, { id: 's', name: 'Halle', address: 'Weg 1', operator_name: null }, [], [], [teil(kind)], 'Dezember 2026');
   check('HebeDex AT mit Hebezeug: Hinweis direkt nach dem Rechtssatz', satz(h('AT', 'hoist')).endsWith(`Ablegekriterien nach Herstellerangaben. ${AT_HEBEZEUG_HINWEIS}`), satz(h('AT', 'hoist')));
   check('… nicht ohne Hebezeug und nicht in anderen Ländern', ![h('AT', 'chain'), h('DE', 'hoist'), h('CH', 'hoist'), h('GB', 'hoist'), h(undefined, 'hoist')].some((x) => x.includes('Hebezeuge (z. B.')));
+  const vor = (land, art, kind) => HEBEDEX_VOR_ORT.kindNote({ kind }, art, land);
+  check('… auch vor Ort bei der wiederkehrenden Prüfung', vor('AT', 'expert', 'hoist') === AT_HEBEZEUG_HINWEIS && [['AT', 'visual', 'hoist'], ['AT', 'expert', 'chain'], ['DE', 'expert', 'hoist'], ['CH', 'expert', 'hoist'], [null, 'expert', 'hoist']].every((x) => vor(...x) === null));
   const text = app('HEBEDEX', 'types.ts', /AT_HEBEZEUG_HINWEIS =\s*'([^']+)'/);
   if (text) check('HebeDex: wie in der App', text === AT_HEBEZEUG_HINWEIS, text);
 }

@@ -233,6 +233,8 @@ export interface PruefConfig {
   checklistFor?: (row: Record<string, unknown>) => ChecklistPoint[];
   /** Prüfarten je Einheit (HebeDex: Rissprüfung nur bei Rundstahlketten). Die erste ist vorbelegt. */
   kindsFor?: (row: Record<string, unknown>) => InspectionKind[];
+  /** Hinweis unter der Prüfart, der von Einheit und Land abhängt (HebeDex: Hebezeuge in Österreich). null = keiner */
+  kindNote?: (row: Record<string, unknown>, kind: string, land: string | null) => string | null;
   /** Messwerte mit Rechner je Einheit; null = diese Einheit hat keinen. */
   measure?: (row: Record<string, unknown>) => MeasureSpec | null;
   /**
@@ -362,11 +364,11 @@ export function sitesPathOf(cfg: Pick<PruefConfig, 'sitesPath'>): string {
   return cfg.sitesPath ?? 'standorte';
 }
 
-type RowCfg = Pick<PruefConfig, 'unitAlert' | 'checklistFor' | 'kindsFor' | 'measure' | 'unitExtraDue' | 'landRecht'>;
+type RowCfg = Pick<PruefConfig, 'unitAlert' | 'checklistFor' | 'kindsFor' | 'kindNote' | 'measure' | 'unitExtraDue' | 'landRecht'>;
 
 /** Braucht die App die Stammdaten-Zeile je Einheit (Warnung, eigene Checkliste, Messwerte …)? */
 export function needsUnitRow(cfg: Partial<RowCfg>): boolean {
-  return !!(cfg.unitAlert || cfg.checklistFor || cfg.kindsFor || cfg.measure || cfg.unitExtraDue || cfg.landRecht?.artSpalte);
+  return !!(cfg.unitAlert || cfg.checklistFor || cfg.kindsFor || cfg.kindNote || cfg.measure || cfg.unitExtraDue || cfg.landRecht?.artSpalte);
 }
 
 /** Checkliste dieser Einheit — die der App oder (HebeDex) die des Teil-Typs. */
