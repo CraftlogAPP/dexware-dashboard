@@ -10,6 +10,7 @@ import { downloadXlsx, ExportNotice } from '../../lib/xlsx';
 import { useOd } from '../context';
 import { einsatzDateiname, einsatzSheets, exportZone } from '../exportEinsaetze';
 import { gpsAngaben, istWeitWeg } from '../gpsOrt';
+import { einsaetzeMitMangel, nurMangel } from '../nachweisRegeln';
 import { fmtDayLong, fmtTimeB, PhotoButton } from '../parts';
 import { addDays, datumsMuster, dayOf, formatDay, parseDay, todayBerlin } from '../turnus';
 import type { OdOperation } from '../types';
@@ -31,7 +32,11 @@ export function Operations() {
 
   const propsState = useAsync(() => data.listProperties(), [data]);
   const state = useAsync(
-    () => (rangeOk ? data.listOperations({ from: fromDay!, to: toDay!, propertyId: propertyId || undefined }) : Promise.resolve([] as OdOperation[])),
+    async () => {
+      if (!rangeOk) return { ops: [] as OdOperation[], mitMangel: new Set<string>() };
+      const [ops, defects] = await Promise.all([data.listOperations({ from: fromDay!, to: toDay!, propertyId: propertyId || undefined }), data.listDefects()]);
+      return { ops, mitMangel: einsaetzeMitMangel(defects) };
+    },
     [data, fromDay, toDay, propertyId, rangeOk],
   );
   useLiveRefresh([state.refresh]);
@@ -39,14 +44,15 @@ export function Operations() {
   /** Excel-Liste zum Abrechnen: dieselben Filter wie die Liste (Objekt, Zeitraum, Person), vollständig neu geladen */
   async function exportExcel() {
     if (!rangeOk) throw new ExportNotice($t('od.pages.Operations.zeitraumBitteAlsTt', { muster: datumsMuster() }));
-    const [ops, properties] = await Promise.all([
+    const [ops, properties, defects] = await Promise.all([
       data.listOperations({ from: fromDay!, to: toDay!, propertyId: propertyId || undefined }),
       data.listProperties(),
+      data.listDefects(),
     ]);
     const q = person.trim().toLowerCase();
     const list = q ? ops.filter((o) => (o.performer_name ?? '').toLowerCase().includes(q)) : ops;
     if (!list.length) throw new ExportNotice($t('od.pages.Operations.keineEinsaetzeImGewaehlten'));
-    const sheets = einsatzSheets({ orgName, properties, ops: list, from: fromDay!, to: toDay!, propertyId: propertyId || null, person });
+    const sheets = einsatzSheets({ orgName, properties, ops: list, mitMangel: einsaetzeMitMangel(defects), from: fromDay!, to: toDay!, propertyId: propertyId || null, person });
     await downloadXlsx(einsatzDateiname(fromDay!, toDay!), sheets, { title: $t('od.pages.Operations.objektdexEinsatzliste'), creator: 'Dexware ObjektDex', timeZone: exportZone() });
   }
 
@@ -95,11 +101,13 @@ export function Operations() {
       </div>
       {!rangeOk && <div className="error-box">{$t('od.pages.Operations.zeitraumBitteAlsTt', { muster: datumsMuster() })}</div>}
       <LoadGuard state={state}>
-        {(ops) => {
+        {({ ops, mitMangel }) => {
           const names = new Map((propsState.data ?? []).map((p) => [p.id, p.name]));
           const q = person.trim().toLowerCase();
           const list = q ? ops.filter((o) => (o.performer_name ?? '').toLowerCase().includes(q)) : ops;
           if (!list.length) return <div className="card empty">{$t('od.pages.Operations.keineEinsaetzeImGewaehlten2')}</div>;
+          // Wer nur einen Mangel gemeldet hat, steht in der Liste, zählt aber nicht als Einsatz (wie die App)
+          const gezaehlt = list.filter((o) => !nurMangel(o, mitMangel));
           const days: string[] = [];
           for (const o of list) {
             const d = dayOf(o.started_at);
@@ -108,7 +116,7 @@ export function Operations() {
           return (
             <>
               <p className="muted small">
-                {$tj('od.pages.Operations.einsaetze2', { length: list.filter((o) => !o.canceled).length })}{list.some((o) => o.canceled) ? $t('od.pages.Operations.storniert', { length: list.filter((o) => o.canceled).length }) : ''}
+                {$tj('od.pages.Operations.einsaetze2', { length: gezaehlt.filter((o) => !o.canceled).length })}{gezaehlt.some((o) => o.canceled) ? $t('od.pages.Operations.storniert', { length: gezaehlt.filter((o) => o.canceled).length }) : ''}
               </p>
               {/* Eine Tabelle für alle Tage: gleiche Spalten überall, der Tag steht als Zwischenzeile */}
               <div className="table-wrap">
@@ -147,7 +155,7 @@ export function Operations() {
                                   <span className="badge red">{$t('od.pages.Operations.storniert2')}</span> <span className="muted small">{o.cancel_reason}</span>
                                 </>
                               ) : (
-                                o.services.map((x) => x.name).join(' · ') || <span className="muted">{$t('od.pages.Operations.kontrolleVorOrt')}</span>
+                                o.services.map((x) => x.name).join(' · ') || <span className="muted">{$t(nurMangel(o, mitMangel) ? 'od.report.mangelGemeldet' : 'od.pages.Operations.kontrolleVorOrt')}</span>
                               )}
                               {o.notes && !o.canceled && <div className="muted small">{o.notes}</div>}
                             </td>

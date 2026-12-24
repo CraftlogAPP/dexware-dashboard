@@ -12,6 +12,7 @@
 //  - Soll/Ist-Quote: erledigte fällige Termine / fällige Termine fester Leistungen; ein Mehr an Einsätzen gleicht keine
 //    Lücke bei einer anderen Leistung aus. „Nach Bedarf“ hat kein Soll und zählt nicht mit. 100 % nur, wenn wirklich alles
 //    erledigt ist (keine Rundung nach oben auf „alles“).
+import { nurMangel } from './nachweisRegeln';
 import { cmpKey } from '../lib/tableImport';
 import type { Org } from '../lib/orgApi';
 import { sameAddress } from '../winterdex/importObjects';
@@ -199,6 +200,7 @@ export interface WdEinsatzKurz {
   end_lat?: number | null;
 }
 export interface OdEinsatzKurz {
+  id: string;
   canceled: boolean;
   services: readonly unknown[];
 }
@@ -232,11 +234,14 @@ export interface Kennzahlen {
 export function kennzahlen(x: {
   wdOps: readonly WdEinsatzKurz[] | null;
   odOps: readonly OdEinsatzKurz[];
+  /** Einsätze, zu denen ein Mangel gemeldet ist: Ohne Leistung zählen sie nicht als Einsatz (nachweisRegeln.ts) */
+  mitMangel?: ReadonlySet<string>;
   sollIst: readonly SollIstKurz[];
   maengel: readonly MangelKurz[];
 }): Kennzahlen {
   const wGueltig = x.wdOps?.filter((o) => !o.canceled) ?? [];
-  const oGueltig = x.odOps.filter((o) => !o.canceled);
+  const odOps = x.mitMangel ? x.odOps.filter((o) => !nurMangel(o, x.mitMangel!)) : x.odOps;
+  const oGueltig = odOps.filter((o) => !o.canceled);
   let termine = 0;
   let erledigt = 0;
   let nachBedarf = 0;
@@ -258,7 +263,7 @@ export function kennzahlen(x: {
       : null,
     objekt: {
       einsaetze: oGueltig.length,
-      storniert: x.odOps.length - oGueltig.length,
+      storniert: odOps.length - oGueltig.length,
       leistungen: oGueltig.reduce((n, o) => n + o.services.length, 0),
       termine,
       erledigt,

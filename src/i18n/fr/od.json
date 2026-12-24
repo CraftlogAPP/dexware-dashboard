@@ -336,5 +336,7 @@
  "od.turnus.rausAbfuhr": "à sortir, collecte {{tag}}",
  "od.turnus.zuTunTermin": "à faire, échéance {{tag}}",
  "od.turnus.terminHeute": "échéance aujourd’hui",
- "od.data.feiertageNichtGespeichert": "Jours fériés non enregistrés"
+ "od.data.feiertageNichtGespeichert": "Jours fériés non enregistrés",
+ "od.report.mangelGemeldet": "Défaut signalé",
+ "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (feuille séparée « Défaut signalé », hors nombre d’interventions)"
 }

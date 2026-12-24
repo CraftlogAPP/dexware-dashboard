@@ -336,5 +336,7 @@
  "od.turnus.rausAbfuhr": "dát ven, svoz {{tag}}",
  "od.turnus.zuTunTermin": "udělat, termín {{tag}}",
  "od.turnus.terminHeute": "termín dnes",
- "od.data.feiertageNichtGespeichert": "Svátky neuloženy"
+ "od.data.feiertageNichtGespeichert": "Svátky neuloženy",
+ "od.report.mangelGemeldet": "Závada nahlášena",
+ "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (vlastní list „Závada nahlášena“, nepočítá se jako zásah)"
 }

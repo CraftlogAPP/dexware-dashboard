@@ -331,5 +331,7 @@
  "od.turnus.rausAbfuhr": "ki kell tenni, elszállítás: {{tag}}",
  "od.turnus.zuTunTermin": "teendő, időpont: {{tag}}",
  "od.turnus.terminHeute": "az időpont ma van",
- "od.data.feiertageNichtGespeichert": "Az ünnepnapok nincsenek mentve"
+ "od.data.feiertageNichtGespeichert": "Az ünnepnapok nincsenek mentve",
+ "od.report.mangelGemeldet": "Hiba jelentve",
+ "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (külön „Hiba jelentve” munkalap, nem számít munkának)"
 }

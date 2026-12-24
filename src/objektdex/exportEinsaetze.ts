@@ -4,12 +4,14 @@
 //   2. „Je Objekt“: Summen je Objekt (Rechnungsgrundlage), ohne Objekt-Filter auch aktive Objekte ohne Einsatz
 //   3. „Je Leistung“: wie oft jede Leistung je Objekt erledigt wurde (Abrechnung nach Leistungsverzeichnis)
 //   4. „Storniert“ mit Grund (nur wenn es Stornos gibt) — append-only bleibt nachvollziehbar
-//   5. „Info“: Betrieb, Filter, Zeitraum, Stand, Hinweis „kein Nachweis“
+//   5. „Mangel gemeldet“: Einträge ohne Leistung, zu denen nur ein Mangel gemeldet ist. Sie zählen nicht als Einsatz (auch storniert nicht)
+//   6. „Info“: Betrieb, Filter, Zeitraum, Stand, Hinweis „kein Nachweis“
 // Keine Fotos, keine Koordinaten in der Datei (nur „Fotos: ja (2)“ und ob ein GPS-Stempel da ist).
 
 import { excelSerial, type XlsxCell, type XlsxSheet, type XlsxValue } from '../lib/xlsx';
 import { fmtDateTime } from '../lib/format';
 import { formatDay, type Day } from './turnus';
+import { nurMangel } from './nachweisRegeln';
 import type { OdOperation, OdProperty } from './types';
 import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
@@ -36,6 +38,8 @@ export interface EinsatzExportInput {
   properties: Pick<OdProperty, 'id' | 'name' | 'address' | 'customer_name' | 'active'>[];
   /** alle Einsätze im Zeitraum (inkl. Stornos), beliebige Reihenfolge — schon nach Person gefiltert */
   ops: OdOperation[];
+  /** Einsätze, zu denen ein Mangel gemeldet ist (nachweisRegeln.ts einsaetzeMitMangel, aus allen Mängeln) */
+  mitMangel?: ReadonlySet<string>;
   from: Day;
   to: Day;
   /** gewähltes Objekt (null = alle) */
@@ -84,7 +88,10 @@ export function periodLabel(from: Day, to: Day): string {
 
 export function einsatzSheets(input: EinsatzExportInput): XlsxSheet[] {
   const props = new Map(input.properties.map((p) => [p.id, p]));
-  const ops = [...input.ops].sort(byStart);
+  const alle = [...input.ops].sort(byStart);
+  const istMangel = (o: OdOperation) => !!input.mitMangel && nurMangel(o, input.mitMangel);
+  const maengel = alle.filter(istMangel);
+  const ops = alle.filter((o) => !istMangel(o));
   const valid = ops.filter((o) => !o.canceled);
   const canceled = ops.filter((o) => o.canceled);
 
@@ -229,6 +236,34 @@ export function einsatzSheets(input: EinsatzExportInput): XlsxSheet[] {
       rows: canceled.map((o) => [o.started_at, o.started_at, pName(o.property_id), leistungenText(o), o.performer_name, o.canceled_at, o.cancel_reason, proofCode(o.entry_hash)]),
     });
   }
+  if (maengel.length) {
+    const mitStorno = maengel.some((o) => o.canceled);
+    sheets.push({
+      name: $t('od.report.mangelGemeldet'),
+      columns: [
+        { header: $t('od.exportEinsaetze.datum'), kind: 'date' },
+        { header: $t('od.exportEinsaetze.beginn'), kind: 'time' },
+        { header: $t('od.exportEinsaetze.objekt') },
+        { header: $t('od.exportEinsaetze.durchgefuehrtVon') },
+        { header: $t('od.exportEinsaetze.fotos') },
+        { header: 'GPS-Stempel' },
+        { header: $t('od.exportEinsaetze.notiz') },
+        { header: $t('od.exportEinsaetze.pruefcode') },
+        ...(mitStorno ? [{ header: $t('od.exportEinsaetze.storniertAm'), kind: 'datetime' as const }, { header: $t('od.exportEinsaetze.stornoGrund') }] : []),
+      ],
+      rows: maengel.map((o) => [
+        o.started_at,
+        o.started_at,
+        pName(o.property_id),
+        o.performer_name,
+        fotosText(o.photo_count),
+        gpsText(o),
+        o.notes,
+        proofCode(o.entry_hash),
+        ...(mitStorno ? [o.canceled ? o.canceled_at : null, o.canceled ? o.cancel_reason : null] : []),
+      ]),
+    });
+  }
   const info: [string, XlsxValue | XlsxCell][] = [
     [$t('od.exportEinsaetze.betrieb'), input.orgName],
     [$t('od.exportEinsaetze.objekt'), input.propertyId ? pName(input.propertyId) : $t('od.exportEinsaetze.alleObjekte')],
@@ -238,6 +273,7 @@ export function einsatzSheets(input: EinsatzExportInput): XlsxSheet[] {
     [$t('od.exportEinsaetze.einsaetze'), { v: valid.length, kind: 'int' }],
     [$t('od.exportEinsaetze.stundenGesamt'), { v: totalHours, kind: 'dec2' }],
     [$t('od.exportEinsaetze.storniert'), canceled.length ? $t('od.exportEinsaetze.eigenesBlattStorniertNicht', { length: canceled.length }) : $t('od.exportEinsaetze.keine')],
+    ...(maengel.length ? ([[$t('od.report.mangelGemeldet'), $t('od.exportEinsaetze.eigenesBlattMangelGemeldet', { length: maengel.length })]] as [string, XlsxValue][]) : []),
     ['', null],
     [$t('od.exportEinsaetze.hinweis'), EXPORT_NOTE],
     [$t('od.exportEinsaetze.zeiten'), imDach() ? TIME_NOTE : $t('od.exportEinsaetze.zeitenAusland', { zone: betriebZone() })],

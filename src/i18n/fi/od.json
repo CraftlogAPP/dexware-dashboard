@@ -331,5 +331,7 @@
  "od.turnus.rausAbfuhr": "vie ulos, tyhjennys {{tag}}",
  "od.turnus.zuTunTermin": "tehtävä, päivämäärä {{tag}}",
  "od.turnus.terminHeute": "päivämäärä on tänään",
- "od.data.feiertageNichtGespeichert": "Pyhäpäiviä ei tallennettu"
+ "od.data.feiertageNichtGespeichert": "Pyhäpäiviä ei tallennettu",
+ "od.report.mangelGemeldet": "Vika ilmoitettu",
+ "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (oma välilehti ”Vika ilmoitettu”, ei lasketa käynniksi)"
 }

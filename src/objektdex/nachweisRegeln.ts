@@ -4,6 +4,7 @@
 //    neuen Einsatz den „Abstand zum Objekt“ und schreibt ihn unveränderlich in den Prüfcode (schema.sql operation_bi).
 //    Die App fragt in diesem Fall nach (PropertyFormScreen) und bestimmt einen leeren Punkt still neu (PropertiesScreen).
 //  • PDF-Nachweis: gleicher Start-Zeitraum und gleiche Mängel-Auswahl wie die App (lib/dates startZeitraum, ReportScreen).
+//  • „Mangel gemeldet“ statt „Kontrolle vor Ort“: wie die App (mobile/src/lib/nachweisRegeln.ts) und die Seite für den Auftraggeber.
 import { addMonths, dayOf, firstOfMonth, lastOfMonth, type Day } from './turnus';
 
 /** Adressen vergleichen wie ein Mensch: Leerzeichen und Groß/Klein zählen nicht als Änderung. */
@@ -24,6 +25,26 @@ export function kartenpunktLeeren(
   neuBestimmen: boolean,
 ): boolean {
   return neuBestimmen && adresseGeaendertMitPunkt(alt, neueAdresse);
+}
+
+/** Kennungen der Einsätze, zu denen ein Mangel gemeldet ist, egal ob offen oder erledigt. Immer aus ALLEN Mängeln, nicht nur denen des Zeitraums. */
+export function einsaetzeMitMangel(defects: readonly { operation_id: string | null }[]): Set<string> {
+  return new Set(defects.map((d) => d.operation_id).filter((x): x is string => !!x));
+}
+
+/** Wer nur einen Mangel gemeldet hat: „Mangel gemeldet“ statt „Kontrolle vor Ort“, zählt nirgends als Einsatz (auch nicht als stornierter). */
+export function nurMangel(o: { id: string; service_ids?: readonly string[] | null; services?: readonly unknown[] | null }, mitMangel: ReadonlySet<string>): boolean {
+  return ohneLeistung(o) && mitMangel.has(o.id);
+}
+
+const ohneLeistung = (o: { service_ids?: readonly string[] | null; services?: readonly unknown[] | null }) => !o.services?.length && !o.service_ids?.length;
+
+/**
+ * Rechnung: Ist der Eintrag von selbst angehakt? Eine reine Mangel-Meldung nie. Ließen sich die Mängel nicht laden (null),
+ * auch kein Eintrag ohne Leistung: Er kann so eine Meldung sein und würde sonst unbemerkt verrechnet.
+ */
+export function vorabAngehakt(o: { id: string; service_ids?: readonly string[] | null; services?: readonly unknown[] | null }, mitMangel: ReadonlySet<string> | null): boolean {
+  return mitMangel ? !nurMangel(o, mitMangel) : !ohneLeistung(o);
 }
 
 /** Zeitraum des Vormonats bzw. des laufenden Monats (Berliner Tage, laufender Monat bis heute). */

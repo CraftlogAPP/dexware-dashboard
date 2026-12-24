@@ -22,7 +22,7 @@ import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { fetchOperationsBetween } from '../../winterdex/api';
 import { fetchOrgPro } from '../../winterdex/pro';
 import { useOd } from '../context';
-import { maengelImZeitraum } from '../nachweisRegeln';
+import { einsaetzeMitMangel, maengelImZeitraum } from '../nachweisRegeln';
 import {
   heute,
   passendesWinterdexObjekt,
@@ -207,7 +207,7 @@ function Formular({ wd }: { wd: WdZustand }) {
           objekt: prop,
           zeitraum: per,
           fotos: mitFotos,
-          od: { sollIst, services, ops, defects: ds, opPhotos, defectPhotos, pro: odPro },
+          od: { sollIst, services, ops, defects: ds, mitMangel: einsaetzeMitMangel(defects), opPhotos, defectPhotos, pro: odPro },
           wd: winter && wdOps ? { betrieb: winter.betrieb, objekt: winter.objekt, ops: wdOps, pro: wdPro } : null,
         });
       });

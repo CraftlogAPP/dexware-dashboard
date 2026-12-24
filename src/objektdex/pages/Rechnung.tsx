@@ -1,13 +1,14 @@
 // Rechnung aus dem Leistungsnachweis (Pro, Inhaber/Verwalter) — wie in der App (RechnungScreen): Zeitraum kommt vom
 // PDF-Nachweis → Positionen aus den Einsätzen vorausgefüllt → Preise/Empfänger prüfen, ggf. Material/Anfahrt dazu →
 // „Rechnung erstellen“ → Druckfenster („Als PDF speichern“). Nummer, Speicherung, Pro- und Rollenprüfung macht der Server.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, FileDown, Lock, Receipt, Trash2 } from 'lucide-react';
 import { openReportWindow, openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { istGratisGrenze } from '../../lib/proStand';
 import { useOd } from '../context';
+import { einsaetzeMitMangel, nurMangel, vorabAngehakt } from '../nachweisRegeln';
 import { einsatzInfo, hintVon } from '../rechnungDaten';
 import {
   anlageAus,
@@ -73,6 +74,8 @@ interface Geladen {
   property: OdProperty | undefined;
   services: OdService[];
   ops: OdOperation[];
+  /** Einsätze, zu denen ein Mangel gemeldet ist; null = die Mängel ließen sich nicht laden */
+  mitMangel: ReadonlySet<string> | null;
   liste: RechnungZeile[];
   pro: boolean | null;
 }
@@ -93,7 +96,8 @@ export function RechnungSeite() {
   const [preise, setPreise] = useState<PreisListe>({ objekt: { art: 'stunde', cent: 0 }, leistungen: {} });
   const [preisText, setPreisText] = useState<Record<string, string>>({});
   const [modus, setModus] = useState<Modus>('je_leistung');
-  const [abgewaehlt, setAbgewaehlt] = useState<Set<string>>(new Set());
+  /** Selbst gesetzte oder entfernte Haken. Ohne eigene Wahl gilt vorabAngehakt, auch nach dem Neuladen. */
+  const [wahl, setWahl] = useState<ReadonlyMap<string, boolean>>(new Map());
   const [extras, setExtras] = useState<Extra[]>([]);
   const [bemerkung, setBemerkung] = useState('');
   const [zeigeEinsaetze, setZeigeEinsaetze] = useState(false);
@@ -110,16 +114,17 @@ export function RechnungSeite() {
           nav(`${base}/rechnungen/firmendaten?weiter=${encodeURIComponent(params.toString())}`, { replace: true });
           return;
         }
-        const [props, services, ops, obj, liste, pro] = await Promise.all([
+        const [props, services, ops, obj, liste, pro, defects] = await Promise.all([
           data.listProperties(),
           data.listServices(),
           data.listOperations({ from: von, to: bis, propertyId }),
           api.objekt(propertyId),
           api.liste(propertyId),
           data.proStatus().catch(() => null),
+          data.listDefects().catch(() => null),
         ]);
         if (!alive) return;
-        setG({ e, property: props.find((p) => p.id === propertyId), services: services.filter((s) => s.property_id === propertyId), ops, liste, pro });
+        setG({ e, property: props.find((p) => p.id === propertyId), services: services.filter((s) => s.property_id === propertyId), ops, mitMangel: defects && einsaetzeMitMangel(defects), liste, pro });
         if (!vorbelegt.current) {
           vorbelegt.current = true;
           setEmpf(obj.empfaenger);
@@ -142,10 +147,18 @@ export function RechnungSeite() {
   const einr = useMemo(() => einrichtungMitStandard(e), [e]);
   const ops = useMemo(() => g?.ops ?? [], [g]);
   const storniert = ops.filter((o) => o.canceled).length;
-  const infos = useMemo(() => ops.filter((o) => !o.canceled).map(einsatzInfo).sort((a, b) => (a.beginn < b.beginn ? -1 : 1)), [ops]);
+  const mitMangel = g?.mitMangel ?? null;
+  const infos = useMemo(
+    () => ops.filter((o) => !o.canceled).map((o) => ({ ...einsatzInfo(o), mangel: !!mitMangel && nurMangel(o, mitMangel) })).sort((a, b) => (a.beginn < b.beginn ? -1 : 1)),
+    [ops, mitMangel],
+  );
   const abgerechnet = useMemo(() => schonAbgerechnet(g?.liste ?? []), [g]);
   const offen = useMemo(() => infos.filter((i) => !abgerechnet.has(i.id)), [infos, abgerechnet]);
-  const gewaehlt = useMemo(() => offen.filter((i) => !abgewaehlt.has(i.id)), [offen, abgewaehlt]);
+  const nichtVorab = useMemo(() => new Set(ops.filter((o) => !vorabAngehakt(o, mitMangel)).map((o) => o.id)), [ops, mitMangel]);
+  const angehakt = useCallback((id: string) => wahl.get(id) ?? !nichtVorab.has(id), [wahl, nichtVorab]);
+  const gewaehlt = useMemo(() => offen.filter((i) => angehakt(i.id)), [offen, angehakt]);
+  const nurMangelOffen = offen.filter((i) => i.mangel && !angehakt(i.id)).length;
+  const ungeprueft = mitMangel ? 0 : offen.filter((i) => nichtVorab.has(i.id) && !angehakt(i.id)).length;
   const leistungen: LeistungInfo[] = useMemo(() => (g?.services ?? []).map((x) => ({ id: x.id, name: x.name, ersetztDurch: x.replaced_by ?? null })), [g]);
   const vorschlag = useMemo(
     () => positionenVorschlagen({ einsaetze: gewaehlt, leistungen, preise, modus, rundungMin: einr.rundung_min, von, bis }),
@@ -466,7 +479,7 @@ export function RechnungSeite() {
           <section className="card od-re-karte">
             <h2>Einsätze im Zeitraum</h2>
             <p className="small muted" style={{ marginTop: 0 }}>
-              {vorschlag.einsatzIds.length} von {infos.length} {infos.length === 1 ? 'Einsatz' : 'Einsätzen'} abgerechnet — sie kommen als Anlage „Leistungsnachweis“ in dasselbe PDF.{' '}
+              {vorschlag.einsatzIds.length} von {infos.length - nurMangelOffen} {infos.length - nurMangelOffen === 1 ? 'Einsatz' : 'Einsätzen'} abgerechnet — sie kommen als Anlage „Leistungsnachweis“ in dasselbe PDF.{' '}
               {infos.length > 0 && (
                 <button type="button" className="btn ghost small" onClick={() => setZeigeEinsaetze((x) => !x)}>
                   {zeigeEinsaetze ? 'Ausblenden' : 'Prüfen und abwählen'}
@@ -477,7 +490,7 @@ export function RechnungSeite() {
               <div className="od-re-einsaetze">
                 {infos.map((i) => {
                   const schon = abgerechnet.get(i.id);
-                  const an = !schon && !abgewaehlt.has(i.id);
+                  const an = !schon && angehakt(i.id);
                   const min = minutenZwischen(i.beginn, i.ende);
                   return (
                     <label key={i.id} className={`od-re-einsatz${an ? '' : ' aus'}`}>
@@ -487,14 +500,7 @@ export function RechnungSeite() {
                         <input
                           type="checkbox"
                           checked={an}
-                          onChange={() =>
-                            setAbgewaehlt((set) => {
-                              const n = new Set(set);
-                              if (n.has(i.id)) n.delete(i.id);
-                              else n.add(i.id);
-                              return n;
-                            })
-                          }
+                          onChange={() => setWahl((m) => new Map(m).set(i.id, !an))}
                         />
                       )}
                       <span>
@@ -504,7 +510,7 @@ export function RechnungSeite() {
                         </b>
                         <span className="small muted">
                           {' '}
-                          {schon ? `schon in Rechnung ${schon}` : i.leistungen.map((l) => l.name).join(', ') || 'Kontrolle vor Ort'}
+                          {schon ? `schon in Rechnung ${schon}` : i.leistungen.map((l) => l.name).join(', ') || (i.mangel ? 'Mangel gemeldet' : mitMangel ? 'Kontrolle vor Ort' : 'Ohne Leistung')}
                           {i.person ? ` · ${i.person}` : ''}
                         </span>
                       </span>
@@ -514,6 +520,21 @@ export function RechnungSeite() {
               </div>
             )}
             {infos.length === 0 && <p className="small muted">Keine Einsätze in diesem Zeitraum.</p>}
+            {nurMangelOffen > 0 && (
+              <p className="small muted">
+                {nurMangelOffen === 1 ? '1 Eintrag meldet nur einen Mangel und wird nicht abgerechnet.' : `${nurMangelOffen} Einträge melden nur einen Mangel und werden nicht abgerechnet.`}{' '}
+                {zeigeEinsaetze ? 'Zum Abrechnen oben anhaken.' : 'Zum Abrechnen oben auf „Prüfen und abwählen“ klicken und anhaken.'}
+              </p>
+            )}
+            {ungeprueft > 0 && (
+              <div className="info-box">
+                Die gemeldeten Mängel ließen sich nicht laden. {ungeprueft === 1 ? 'Ein Eintrag ohne Leistung ist' : `${ungeprueft} Einträge ohne Leistung sind`} deshalb nicht angehakt.{' '}
+                {zeigeEinsaetze ? 'Bitte oben prüfen oder neu laden.' : 'Bitte oben auf „Prüfen und abwählen“ klicken oder neu laden.'}{' '}
+                <button type="button" className="btn ghost small" onClick={() => setTick((t) => t + 1)}>
+                  Neu laden
+                </button>
+              </div>
+            )}
             {storniert > 0 && (
               <p className="small muted">
                 {storniert} {storniert === 1 ? 'stornierter Einsatz wird' : 'stornierte Einsätze werden'} nie abgerechnet.

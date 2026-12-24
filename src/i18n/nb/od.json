@@ -331,5 +331,7 @@
  "od.turnus.rausAbfuhr": "settes ut, henting {{tag}}",
  "od.turnus.zuTunTermin": "å gjøre, dato {{tag}}",
  "od.turnus.terminHeute": "datoen er i dag",
- "od.data.feiertageNichtGespeichert": "Helligdagene ble ikke lagret"
+ "od.data.feiertageNichtGespeichert": "Helligdagene ble ikke lagret",
+ "od.report.mangelGemeldet": "Avvik meldt",
+ "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (eget ark «Avvik meldt», teller ikke som oppdrag)"
 }

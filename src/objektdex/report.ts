@@ -5,6 +5,7 @@
 // auch der Ganzjahres-Nachweis (jahresnachweisPdf.ts).
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { standortText, standortWarnungen } from './gpsOrt';
+import { einsaetzeMitMangel, nurMangel } from './nachweisRegeln';
 import { fmtDateTimeB, fmtTimeB } from './parts';
 import { cadenceText, dayOf, formatDay, isoDow, WEEKDAY_SHORT } from './turnus';
 import type { OdDefect, OdOperation, OdProperty, OdService, OdSollIstRow } from './types';
@@ -31,6 +32,8 @@ export interface ReportInput {
   services: OdService[];
   ops: OdOperation[];
   defects: OdDefect[];
+  /** Einsätze, zu denen ein Mangel gemeldet ist, aus ALLEN Mängeln des Objekts; fehlt es, zählen die Mängel oben */
+  mitMangel?: ReadonlySet<string>;
   opPhotos: Map<string, string[]>;
   defectPhotos: Map<string, string[]>;
   /** Pro laut Server: false = Gratis-Hinweis wie die App; null (unklar) zählt wie Pro — nie einen zahlenden Betrieb kennzeichnen */
@@ -67,15 +70,21 @@ export function sollIstTabelle(sollIst: OdSollIstRow[], services: OdService[]): 
     : `<p class="muted">${$t('od.report.keineLeistungenImZeitraum')}</p>`;
 }
 
+const OHNE_MANGEL: ReadonlySet<string> = new Set();
+
+/** Leistungen eines Einsatzes; ohne Leistung „Mangel gemeldet“ bzw. „Kontrolle vor Ort“ */
+const leistungen = (o: OdOperation, mitMangel: ReadonlySet<string>) =>
+  esc(o.services.map((s) => s.name).join(', ') || $t(nurMangel(o, mitMangel) ? 'od.report.mangelGemeldet' : 'od.report.kontrolleVorOrt'));
+
 /** Einsätze (Datum, Leistungen, Person, Standort, Prüfcode) als Tabelle, älteste zuerst. Klassen: cx, small, mono. */
-export function einsatzTabelle(ops: OdOperation[]): string {
+export function einsatzTabelle(ops: OdOperation[], mitMangel: ReadonlySet<string> = OHNE_MANGEL): string {
   const opRows = [...ops]
     .sort((a, b) => (a.started_at < b.started_at ? -1 : 1))
     .map((o) => {
       const d = dayOf(o.started_at);
       const what = o.canceled
-        ? `<s>${esc(o.services.map((s) => s.name).join(', '))}</s><br><b style="color:#B91C1C">${$t('od.report.storniert')}</b> — ${esc(o.cancel_reason)}`
-        : esc(o.services.map((s) => s.name).join(', ') || $t('od.report.kontrolleVorOrt')) + (o.notes ? `<div class="small">${esc(o.notes)}</div>` : '');
+        ? `<s>${leistungen(o, mitMangel)}</s><br><b style="color:#B91C1C">${$t('od.report.storniert')}</b> — ${esc(o.cancel_reason)}`
+        : leistungen(o, mitMangel) + (o.notes ? `<div class="small">${esc(o.notes)}</div>` : '');
       const gps =
         o.lat == null
           ? `<span style="color:#B45309">${$t('od.report.keinGpsStempel')}</span>`
@@ -91,12 +100,12 @@ export function einsatzTabelle(ops: OdOperation[]): string {
 }
 
 /** Fotos je Einsatz (leer, wenn keine anzeigbaren). Klassen: pg, small. */
-export function fotoBloecke(ops: OdOperation[], opPhotos: Map<string, string[]>): string {
+export function fotoBloecke(ops: OdOperation[], opPhotos: Map<string, string[]>, mitMangel: ReadonlySet<string> = OHNE_MANGEL): string {
   return [...ops]
     .filter((o) => (opPhotos.get(o.id) ?? []).some(isSafeImgSrc))
     .map(
       (o) =>
-        `<div class="pg"><div class="small"><b>${formatDay(dayOf(o.started_at))} ${fmtTimeB(o.started_at)}</b> · ${esc(o.services.map((s) => s.name).join(', '))}</div>${(opPhotos.get(o.id) ?? [])
+        `<div class="pg"><div class="small"><b>${formatDay(dayOf(o.started_at))} ${fmtTimeB(o.started_at)}</b> · ${leistungen(o, mitMangel)}</div>${(opPhotos.get(o.id) ?? [])
           .filter(isSafeImgSrc)
           .map((u) => `<img src="${esc(u)}" alt="">`)
           .join('')}</div>`,
@@ -121,8 +130,11 @@ export function maengelTabelle(defects: OdDefect[], defectPhotos: Map<string, st
 
 export function buildReportHtml(x: ReportInput): string {
   const p = x.property;
-  const valid = x.ops.filter((o) => !o.canceled);
-  const photoBlocks = fotoBloecke(x.ops, x.opPhotos);
+  const mitMangel = x.mitMangel ?? einsaetzeMitMangel(x.defects);
+  // Wer nur einen Mangel gemeldet hat, steht in der Liste, zählt aber nicht als Einsatz
+  const gezaehlt = x.ops.filter((o) => !nurMangel(o, mitMangel));
+  const valid = gezaehlt.filter((o) => !o.canceled);
+  const photoBlocks = fotoBloecke(x.ops, x.opPhotos, mitMangel);
 
   return `<!doctype html><html lang="${$sprache()}"><head><meta charset="utf-8"><title>${$t('od.report.leistungsnachweis', { esc: esc(p.name), esc2: esc(x.periodLabel) })}</title>
 <style>
@@ -140,11 +152,11 @@ export function buildReportHtml(x: ReportInput): string {
 </style></head><body>
 <div class="head"><div><h1>${$t('od.report.leistungsnachweis2')}</h1><div class="muted">${esc(x.orgName)}</div></div>
 <div style="text-align:right"><b>${esc(p.name)}</b><div class="muted">${esc(p.address)}</div>${p.customer_name ? `<div class="muted">${$t('od.report.fuer', { esc: esc(p.customer_name) })}</div>` : ''}<div><b>${$t('od.report.zeitraum')}</b> ${esc(x.periodLabel)}</div></div></div>
-<div class="kpis"><div class="kpi"><span class="small">${$t('od.report.einsaetze')}</span><b>${valid.length}</b></div><div class="kpi"><span class="small">${$t('od.report.storniert2')}</span><b>${x.ops.length - valid.length}</b></div><div class="kpi"><span class="small">${$t('od.report.maengelOffenImZeitraum')}</span><b>${x.defects.length}</b></div></div>
+<div class="kpis"><div class="kpi"><span class="small">${$t('od.report.einsaetze')}</span><b>${valid.length}</b></div><div class="kpi"><span class="small">${$t('od.report.storniert2')}</span><b>${gezaehlt.length - valid.length}</b></div><div class="kpi"><span class="small">${$t('od.report.maengelOffenImZeitraum')}</span><b>${x.defects.length}</b></div></div>
 <h2>${$t('od.report.sollIstJeLeistung')}</h2>
 ${sollIstTabelle(x.sollIst, x.services)}
 <h2>${$t('od.report.einsaetze')}</h2>
-${einsatzTabelle(x.ops)}
+${einsatzTabelle(x.ops, mitMangel)}
 ${photoBlocks ? `<h2>${$t('od.report.fotos')}</h2>${photoBlocks}` : ''}
 <h2>${$t('od.report.maengel')}</h2>
 ${maengelTabelle(x.defects, x.defectPhotos)}

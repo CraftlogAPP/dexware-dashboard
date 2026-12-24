@@ -331,5 +331,7 @@
  "od.turnus.rausAbfuhr": "buitenzetten, ophaaldag {{tag}}",
  "od.turnus.zuTunTermin": "te doen, datum {{tag}}",
  "od.turnus.terminHeute": "datum is vandaag",
- "od.data.feiertageNichtGespeichert": "Feestdagen niet opgeslagen"
+ "od.data.feiertageNichtGespeichert": "Feestdagen niet opgeslagen",
+ "od.report.mangelGemeldet": "Gebrek gemeld",
+ "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (eigen blad ‘Gebrek gemeld’, niet meegeteld als inzet)"
 }

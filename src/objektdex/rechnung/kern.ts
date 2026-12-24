@@ -381,6 +381,8 @@ export interface EinsatzInfo {
   leistungen: { id: string; name: string }[];
   person: string;
   pruefcode: string;
+  /** Eintrag ohne Leistung, zu dem ein Mangel gemeldet ist: heißt „Mangel gemeldet“ statt „Kontrolle vor Ort“ */
+  mangel?: boolean;
 }
 export interface PositionEntwurf {
   text: string;
@@ -414,6 +416,9 @@ export interface Vorschlag {
 }
 
 export const OBJEKT_SCHLUESSEL = '_objekt';
+const OHNE_LEISTUNG = 'Kontrolle vor Ort';
+const NUR_MANGEL = 'Mangel gemeldet';
+const nurMangelInfo = (op: EinsatzInfo) => op.mangel === true && op.leistungen.length === 0;
 
 /**
  * Regel einer Leistung: eigene Regel → Regel einer Vorgängerin/Nachfolgerin (ein Turnus-Wechsel legt eine neue Leistung
@@ -475,7 +480,7 @@ export function positionenVorschlagen(p: {
     minuten: 0,
   });
   const stunden = new Map<string, { name: string; cent: number; minuten: number; dokumentiert: number; anzahl: number; namen: Set<string> }>();
-  const jeEinsatz = new Map<string, { name: string; cent: number; anzahl: number; namen: Set<string> }>();
+  const jeEinsatz = new Map<string, { name: string; cent: number; anzahl: number; namen: Set<string>; ohne: boolean }>();
   const pauschalen = new Map<string, { name: string; cent: number }>();
   const einzeln: PositionEntwurf[] = [];
   const abgerechnet: string[] = [];
@@ -484,13 +489,14 @@ export function positionenVorschlagen(p: {
   for (const op of ops) {
     const dok = minutenZwischen(op.beginn, op.ende);
     const min = minutenAbgerechnet(dok, p.rundungMin);
-    const namen = op.leistungen.map((l) => l.name);
+    const nurM = nurMangelInfo(op);
+    const namen = nurM ? [NUR_MANGEL] : op.leistungen.map((l) => l.name);
     const teile = op.leistungen.length
       ? op.leistungen.map((l) => {
           const r = regelFuer(l.id, l.name, p.leistungen, p.preise);
           return { id: l.id, name: l.name, key: 'n:' + l.name.trim().toLowerCase(), ...r };
         })
-      : [{ id: OBJEKT_SCHLUESSEL, name: 'Kontrolle vor Ort', key: OBJEKT_SCHLUESSEL, regel: objektRegel, eigene: false }];
+      : [{ id: OBJEKT_SCHLUESSEL, name: nurM ? NUR_MANGEL : OHNE_LEISTUNG, key: OBJEKT_SCHLUESSEL, regel: objektRegel, eigene: false }];
     let zaehlt = false;
     let zeitVergeben = false;
     let objektEinsatzVergeben = false;
@@ -510,7 +516,7 @@ export function positionenVorschlagen(p: {
         if (dok < 5) kurz.push(`${tagText(op.tag)}, ${op.von} Uhr: ${dok} Min.`);
         if (p.modus === 'je_einsatz') {
           einzeln.push({
-            text: `${tagText(op.tag)}: ${namen.join(', ') || 'Kontrolle vor Ort'}`,
+            text: `${tagText(op.tag)}: ${namen.join(', ') || OHNE_LEISTUNG}`,
             detail: `${uhrzeit(op)} · dokumentiert ${dauerText(dok)}${rundung}`,
             menge: stundenAus(min),
             einheit: 'Std.',
@@ -518,7 +524,7 @@ export function positionenVorschlagen(p: {
             art: 'arbeit',
           });
         } else {
-          const gs = `${t.key}|${t.regel.cent}`;
+          const gs = `${t.key}|${nurM ? 'mangel|' : ''}${t.regel.cent}`;
           const s = stunden.get(gs) ?? { name: t.name, cent: t.regel.cent, minuten: 0, dokumentiert: 0, anzahl: 0, namen: new Set<string>() };
           s.minuten += min;
           s.dokumentiert += dok;
@@ -533,7 +539,7 @@ export function positionenVorschlagen(p: {
         }
         if (p.modus === 'je_einsatz') {
           einzeln.push({
-            text: `${tagText(op.tag)}: ${t.eigene ? t.name : namen.join(', ') || 'Kontrolle vor Ort'}`,
+            text: `${tagText(op.tag)}: ${t.eigene ? t.name : namen.join(', ') || OHNE_LEISTUNG}`,
             detail: uhrzeit(op),
             menge: 1,
             einheit: 'Einsatz',
@@ -541,8 +547,9 @@ export function positionenVorschlagen(p: {
             art: 'arbeit',
           });
         } else {
-          const s = jeEinsatz.get(g) ?? { name: t.eigene ? t.name : '', cent: t.regel.cent, anzahl: 0, namen: new Set<string>() };
+          const s = jeEinsatz.get(g) ?? { name: t.eigene ? t.name : '', cent: t.regel.cent, anzahl: 0, namen: new Set<string>(), ohne: false };
           s.anzahl += 1;
+          if (!namen.length) s.ohne = true;
           namen.forEach((n) => s.namen.add(n));
           jeEinsatz.set(g, s);
         }
@@ -572,7 +579,7 @@ export function positionenVorschlagen(p: {
   for (const s of stunden.values()) {
     const weitere = [...s.namen].filter((n) => n !== s.name);
     out.push({
-      text: s.name === 'Kontrolle vor Ort' ? 'Kontrolle vor Ort (Arbeitszeit)' : s.name,
+      text: s.name === OHNE_LEISTUNG ? 'Kontrolle vor Ort (Arbeitszeit)' : s.name === NUR_MANGEL ? 'Mangel gemeldet (Arbeitszeit)' : s.name,
       detail: `${plural(s.anzahl, 'Einsatz', 'Einsätze')}${weitere.length ? ' (dabei auch: ' + weitere.join(', ') + ')' : ''} · dokumentiert ${dauerText(s.dokumentiert)}${rundung}`,
       menge: stundenAus(s.minuten),
       einheit: 'Std.',
@@ -581,9 +588,11 @@ export function positionenVorschlagen(p: {
     });
   }
   for (const s of jeEinsatz.values()) {
+    // Kontrollen stehen nur dabei, wenn es sonst keine Leistung gibt
+    const was = [...(s.ohne && [...s.namen].every((n) => n === NUR_MANGEL) ? [OHNE_LEISTUNG] : []), ...s.namen];
     out.push({
       text: s.name || 'Einsätze lt. Leistungsnachweis',
-      detail: s.name ? `Preis je Einsatz · ${zeitraum}` : `${[...s.namen].join(', ') || 'Kontrolle vor Ort'} · ${zeitraum}`,
+      detail: s.name ? `Preis je Einsatz · ${zeitraum}` : `${was.join(', ')} · ${zeitraum}`,
       menge: s.anzahl,
       einheit: 'Einsatz',
       einzelpreis_cent: s.cent,
@@ -870,7 +879,7 @@ export function anlageAus(ops: EinsatzInfo[], ids: string[], rundungMin: number)
         minuten: min,
         minuten_abgerechnet: minutenAbgerechnet(min, rundungMin),
         person: o.person,
-        leistungen: o.leistungen.map((l) => l.name),
+        leistungen: nurMangelInfo(o) ? [NUR_MANGEL] : o.leistungen.map((l) => l.name),
         pruefcode: o.pruefcode,
       };
     });

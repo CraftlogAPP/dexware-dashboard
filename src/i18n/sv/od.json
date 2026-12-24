@@ -331,5 +331,7 @@
  "od.turnus.rausAbfuhr": "ställ ut, hämtning {{tag}}",
  "od.turnus.zuTunTermin": "att göra, datum {{tag}}",
  "od.turnus.terminHeute": "datumet är i dag",
- "od.data.feiertageNichtGespeichert": "Helgdagarna sparades inte"
+ "od.data.feiertageNichtGespeichert": "Helgdagarna sparades inte",
+ "od.report.mangelGemeldet": "Brist rapporterad",
+ "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (eget blad ”Brist rapporterad”, räknas inte som insats)"
 }

@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { useOd } from '../context';
+import { einsaetzeMitMangel, nurMangel } from '../nachweisRegeln';
 import { fmtDayLong, fmtTimeB } from '../parts';
 import { aeltesterTermin, heuteObjekt, type HeuteAufgabe } from '../heute';
 import { kalenderEnden, type KalenderEnde, vomLinkVersorgt } from '../kalenderEnde';
@@ -78,7 +79,7 @@ export function Overview() {
       // Links gerade nicht ladbar: lieber kein Hinweis als einer, der nicht stimmt
       enden = st.links ? kalenderEnden(st.services, st.props.values(), today, vomLinkVersorgt(st.links, st.services, today, Date.now())) : [];
     }
-    return { rows, ops, props: st.props, enden, aufgaben: new Map([...aufgaben].map(([id, a]) => [id, a.aufgaben])), openDefects: defects.filter((d) => d.status === 'open').length };
+    return { rows, ops, props: st.props, enden, aufgaben: new Map([...aufgaben].map(([id, a]) => [id, a.aufgaben])), openDefects: defects.filter((d) => d.status === 'open').length, mitMangel: einsaetzeMitMangel(defects) };
   }, [data, today, role]);
   useLiveRefresh([state.refresh]);
 
@@ -100,11 +101,11 @@ export function Overview() {
         />
       )}
       <LoadGuard state={state}>
-        {({ rows, ops, props, enden, aufgaben, openDefects }) => {
+        {({ rows, ops, props, enden, aufgaben, openDefects, mitMangel }) => {
           const withDue = rows.filter((r) => r.status !== 'none');
           const done = rows.filter((r) => r.status === 'done').length;
           const overdue = rows.filter((r) => r.status === 'overdue').length;
-          const todayOps = ops.filter((o) => !o.canceled && o.started_at >= new Date(Date.now() - 864e5).toISOString());
+          const todayOps = ops.filter((o) => !o.canceled && !nurMangel(o, mitMangel) && o.started_at >= new Date(Date.now() - 864e5).toISOString());
           const pct = withDue.length ? Math.round((done / withDue.length) * 100) : 100;
           const names = new Map(rows.map((r) => [r.property_id, r.name]));
           return (
@@ -207,7 +208,7 @@ export function Overview() {
                   {$t('od.pages.Overview.alleEinsaetze')}
                 </Link>
               </div>
-              <RecentOps ops={ops.slice(0, 8)} names={names} />
+              <RecentOps ops={ops.slice(0, 8)} names={names} mitMangel={mitMangel} />
             </>
           );
         }}
@@ -312,7 +313,7 @@ function TagZeile({ r, adresse, aufgaben, heute }: { r: OdTodayRow; adresse?: st
   );
 }
 
-function RecentOps({ ops, names }: { ops: OdOperation[]; names: Map<string, string> }) {
+function RecentOps({ ops, names, mitMangel }: { ops: OdOperation[]; names: Map<string, string>; mitMangel: ReadonlySet<string> }) {
   if (!ops.length) return <div className="card empty">{$t('od.pages.Overview.dieseWocheNochKeine')}</div>;
   return (
     <div className="table-wrap">
@@ -332,7 +333,7 @@ function RecentOps({ ops, names }: { ops: OdOperation[]; names: Map<string, stri
                 {fmtDayLong(dayOf(o.started_at))} · {fmtTimeB(o.started_at)}
               </td>
               <td className="wrap">{names.get(o.property_id) ?? '—'}</td>
-              <td className="wrap">{o.canceled ? <span className="badge red">{$t('od.pages.Overview.storniert')}</span> : o.services.map((s) => s.name).join(' · ') || '—'}</td>
+              <td className="wrap">{o.canceled ? <span className="badge red">{$t('od.pages.Overview.storniert')}</span> : o.services.map((s) => s.name).join(' · ') || $t(nurMangel(o, mitMangel) ? 'od.report.mangelGemeldet' : 'od.report.kontrolleVorOrt')}</td>
               <td className="muted">{o.performer_name ?? '—'}</td>
             </tr>
           ))}

@@ -331,5 +331,7 @@
  "od.turnus.rausAbfuhr": "put out, collection {{tag}}",
  "od.turnus.zuTunTermin": "to do, due {{tag}}",
  "od.turnus.terminHeute": "due today",
- "od.data.feiertageNichtGespeichert": "Public holidays not saved"
+ "od.data.feiertageNichtGespeichert": "Public holidays not saved",
+ "od.report.mangelGemeldet": "Defect reported",
+ "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (separate sheet “Defect reported”, not counted as jobs)"
 }

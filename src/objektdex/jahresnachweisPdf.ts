@@ -19,6 +19,7 @@ import {
 } from './report';
 import { fmtDateTimeB } from './parts';
 import { anzahl, kennzahlen, quoteText, type WdObjektKurz, type Zeitraum } from './jahresnachweis';
+import { einsaetzeMitMangel } from './nachweisRegeln';
 import type { OdDefect, OdOperation, OdProperty, OdService, OdSollIstRow } from './types';
 
 const esc = (v: unknown) =>
@@ -41,6 +42,8 @@ export interface JahresnachweisInput {
     ops: OdOperation[];
     /** alle, die im Zeitraum irgendwann offen waren (maengelImZeitraum, wie das ObjektDex-PDF) */
     defects: OdDefect[];
+    /** Einsätze, zu denen ein Mangel gemeldet ist, aus ALLEN Mängeln des Objekts; fehlt es, zählen die Mängel oben */
+    mitMangel?: ReadonlySet<string>;
     opPhotos: Map<string, string[]>;
     defectPhotos: Map<string, string[]>;
     /** false = Gratis-Hinweis; null (unklar) wie Pro */
@@ -68,7 +71,8 @@ const kpi = (titel: string, wert: string, unter = '') =>
 export function buildJahresnachweisHtml(x: JahresnachweisInput): string {
   const p = x.objekt;
   const wd = x.wd;
-  const k = kennzahlen({ wdOps: wd?.ops ?? null, odOps: x.od.ops, sollIst: x.od.sollIst, maengel: x.od.defects });
+  const mitMangel = x.od.mitMangel ?? einsaetzeMitMangel(x.od.defects);
+  const k = kennzahlen({ wdOps: wd?.ops ?? null, odOps: x.od.ops, mitMangel, sollIst: x.od.sollIst, maengel: x.od.defects });
   const auftraggeber = p.customer_name?.trim() || wd?.objekt.customer_name?.trim() || '';
   const wdBetriebAnders = wd && cmpKey(wd.betrieb.name) !== cmpKey(x.betrieb) ? wd.betrieb.name : null;
   const jetzt = fmtDateTimeB(new Date().toISOString());
@@ -134,7 +138,7 @@ export function buildJahresnachweisHtml(x: JahresnachweisInput): string {
   }
 
   // ---------------------------------------------------------------- Teil Objektbetreuung (ObjektDex)
-  const fotoTeil = x.fotos ? odFotoBloecke(x.od.ops, x.od.opPhotos) : '';
+  const fotoTeil = x.fotos ? odFotoBloecke(x.od.ops, x.od.opPhotos, mitMangel) : '';
   const objekt = `<section class="teil od">
   <div class="teil-kopf"><h2>Objektbetreuung</h2><span class="quelle">aus ObjektDex</span></div>
   <div class="meta">Zeitraum: ${esc(x.zeitraum.label)} · Einsätze: ${o.einsaetze}${o.storniert ? ` (+ ${o.storniert} storniert, sichtbar vermerkt)` : ''} · Mängel: ${o.maengel}${
@@ -143,7 +147,7 @@ export function buildJahresnachweisHtml(x: JahresnachweisInput): string {
   <h3 class="unter">Soll/Ist je Leistung</h3>
   ${odSollIstTabelle(x.od.sollIst, x.od.services)}
   <h3 class="unter">Einsätze</h3>
-  ${odEinsatzTabelle(x.od.ops)}
+  ${odEinsatzTabelle(x.od.ops, mitMangel)}
   ${fotoTeil ? `<h3 class="unter">Fotos</h3>${fotoTeil}` : ''}
   <h3 class="unter">Mängel</h3>
   ${odMaengelTabelle(x.od.defects, x.od.defectPhotos)}

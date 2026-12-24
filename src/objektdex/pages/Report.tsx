@@ -9,7 +9,7 @@ import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { useOd } from '../context';
 import { buildReportHtml } from '../report';
 import { addMonths, datumsMuster, daysBetween, firstOfMonth, formatDay, lastOfMonth, parseDay, todayBerlin } from '../turnus';
-import { maengelImZeitraum, monatsZeitraum, startZeitraum } from '../nachweisRegeln';
+import { einsaetzeMitMangel, maengelImZeitraum, monatsZeitraum, startZeitraum } from '../nachweisRegeln';
 import { $t, $tj, $gebiet } from '../../i18n/index.ts';
 import { berichtVorbereiten, dexwareAngeboteSichtbar, imBericht, rechnungenSichtbar } from '../betrieb.ts';
 import '../../i18n/de/od-pages.ts';
@@ -115,7 +115,7 @@ export function Report() {
         // Der Nachweis geht an den Auftraggeber: Texte, Monatsnamen und Datumsform in der Berichtssprache des Betriebs
         // (betrieb.ts, wie die App) — DACH auf Deutsch unverändert
         await berichtVorbereiten();
-        const html = imBericht(() => buildReportHtml({ orgName, property, periodLabel: period()?.label ?? per.label, sollIst, services, ops, defects: ds, opPhotos, defectPhotos, pro }));
+        const html = imBericht(() => buildReportHtml({ orgName, property, periodLabel: period()?.label ?? per.label, sollIst, services, ops, defects: ds, mitMangel: einsaetzeMitMangel(defects), opPhotos, defectPhotos, pro }));
         return html;
       });
       if (!opened) setError($t('od.pages.Report.derBrowserHatDas'));

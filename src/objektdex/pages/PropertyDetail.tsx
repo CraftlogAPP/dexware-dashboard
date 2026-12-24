@@ -45,7 +45,7 @@ import { SERVICE_TEMPLATES, type OdProperty, type OdService } from '../types';
 import type { OdData } from '../data';
 import { objektGrenzeServer, objektGrenzeText } from '../grenze';
 import { istGratisGrenze } from '../../lib/proStand';
-import { adresseGeaendertMitPunkt, kartenpunktLeeren } from '../nachweisRegeln';
+import { adresseGeaendertMitPunkt, einsaetzeMitMangel, kartenpunktLeeren, nurMangel } from '../nachweisRegeln';
 import { $t, $gebiet } from '../../i18n/index.ts';
 import { betriebsLand, dexwareAngeboteSichtbar } from '../betrieb.ts';
 import '../../i18n/de/od-pages.ts';
@@ -77,6 +77,7 @@ export function PropertyDetail() {
       aufgaben: new Map((heute ? heuteObjekt(heute, services, ops, today, addDays(today, -60), letzte).aufgaben : null)?.map((a) => [a.id, a])),
       defects: defects.filter((x) => x.property_id === id && x.status === 'open'),
       ops: ops.slice(0, 10),
+      mitMangel: einsaetzeMitMangel(defects),
       /** Leistungen, die heute schon erledigt sind */
       heuteGetan: new Set(ops.filter((o) => !o.canceled && dayOf(o.started_at) === today).flatMap((o) => o.service_ids)),
       si: new Map(si.map((r) => [r.service_id, r])),
@@ -105,7 +106,7 @@ export function PropertyDetail() {
 
   return (
     <LoadGuard state={state}>
-      {({ p, services, defects, ops, si, status, aufgaben, festeTermine, heuteGetan, tonnen }) =>
+      {({ p, services, defects, ops, mitMangel, si, status, aufgaben, festeTermine, heuteGetan, tonnen }) =>
         !p ? (
           <div className="info-box">{$t('od.pages.PropertyDetail.objektNichtGefunden')}</div>
         ) : (
@@ -315,7 +316,7 @@ export function PropertyDetail() {
                     {ops.map((o) => (
                       <tr key={o.id} className={o.canceled ? 'od-canceled' : undefined}>
                         <td>{fmtDateTimeB(o.started_at)}</td>
-                        <td className="wrap">{o.canceled ? <span className="badge red">{$t('od.pages.PropertyDetail.storniert')}</span> : o.services.map((x) => x.name).join(' · ') || $t('od.pages.PropertyDetail.kontrolleVorOrt')}</td>
+                        <td className="wrap">{o.canceled ? <span className="badge red">{$t('od.pages.PropertyDetail.storniert')}</span> : o.services.map((x) => x.name).join(' · ') || $t(nurMangel(o, mitMangel) ? 'od.report.mangelGemeldet' : 'od.pages.PropertyDetail.kontrolleVorOrt')}</td>
                         <td className="muted">{o.performer_name ?? '—'}</td>
                       </tr>
                     ))}

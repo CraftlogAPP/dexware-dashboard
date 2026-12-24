@@ -331,5 +331,7 @@
  "od.turnus.rausAbfuhr": "изкарайте, извозване {{tag}}",
  "od.turnus.zuTunTermin": "за изпълнение, срок {{tag}}",
  "od.turnus.terminHeute": "срокът е днес",
- "od.data.feiertageNichtGespeichert": "Празниците не са запазени"
+ "od.data.feiertageNichtGespeichert": "Празниците не са запазени",
+ "od.report.mangelGemeldet": "Съобщен дефект",
+ "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (отделен лист „Съобщен дефект“, не се брои като обслужване)"
 }

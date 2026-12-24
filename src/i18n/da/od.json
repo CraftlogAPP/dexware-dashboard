@@ -331,5 +331,7 @@
  "od.turnus.rausAbfuhr": "sættes ud, afhentning {{tag}}",
  "od.turnus.zuTunTermin": "skal gøres, dato {{tag}}",
  "od.turnus.terminHeute": "datoen er i dag",
- "od.data.feiertageNichtGespeichert": "Helligdagene blev ikke gemt"
+ "od.data.feiertageNichtGespeichert": "Helligdagene blev ikke gemt",
+ "od.report.mangelGemeldet": "Mangel anmeldt",
+ "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (eget ark »Mangel anmeldt«, tæller ikke som opgave)"
 }

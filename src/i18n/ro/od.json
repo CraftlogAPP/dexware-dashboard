@@ -336,5 +336,7 @@
  "od.turnus.rausAbfuhr": "de scos, colectare {{tag}}",
  "od.turnus.zuTunTermin": "de făcut, termen {{tag}}",
  "od.turnus.terminHeute": "termen azi",
- "od.data.feiertageNichtGespeichert": "Sărbătorile legale nu au fost salvate"
+ "od.data.feiertageNichtGespeichert": "Sărbătorile legale nu au fost salvate",
+ "od.report.mangelGemeldet": "Defect raportat",
+ "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (foaie separată „Defect raportat”, nu se numără ca intervenție)"
 }

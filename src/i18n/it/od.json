@@ -331,5 +331,7 @@
  "od.turnus.rausAbfuhr": "da portare fuori, raccolta {{tag}}",
  "od.turnus.zuTunTermin": "da fare, scadenza {{tag}}",
  "od.turnus.terminHeute": "scadenza oggi",
- "od.data.feiertageNichtGespeichert": "Giorni festivi non salvati"
+ "od.data.feiertageNichtGespeichert": "Giorni festivi non salvati",
+ "od.report.mangelGemeldet": "Difetto segnalato",
+ "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (foglio a parte «Difetto segnalato», non contati come interventi)"
 }
