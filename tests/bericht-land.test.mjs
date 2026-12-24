@@ -51,7 +51,7 @@ const DE_FEST = {
 
   feuerdex: ['(Checkliste ASR A2.2 / DIN 14406-4)', '<td>Sachkundigen-Prüfung (DIN 14406-4)</td>', '— Sachkundigen-Prüfung (DIN 14406-4)</h3>', 'Druckprüffristen (BetrSichV)'],
 
-  geruestdex: ['(Checkliste TRBS 2121-1)'],
+  geruestdex: ['(Checkliste angelehnt an TRBS 2121-1)'],
 
   gurtdex: ['(Checkliste angelehnt an DGUV R 112-198 / EN 365)', '<td>Sachkundigen-Prüfung</td>', '— Sachkundigen-Prüfung</h3>'],
 };

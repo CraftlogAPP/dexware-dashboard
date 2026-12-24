@@ -203,7 +203,7 @@ export function buildReportHtml(
       <tr>
         <th>Datum / Uhrzeit</th>
         <th>Prüfart</th>
-        <th>Ergebnis (Checkliste${nurDE(org.land, ' TRBS 2121-1')})</th>
+        <th>Ergebnis (Checkliste${nurDE(org.land, ' angelehnt an TRBS 2121-1')})</th>
         <th>GPS-Stempel</th>
         <th>Geprüft von</th>
         <th>Fotos</th>
@@ -235,7 +235,7 @@ export function buildReportHtml(
 
   ${gpsProofNote(inspections, 'Baustelle')}
   <div class="footer">
-    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit GerüstDex — geruestdex.dexware.app</span>
+    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit GerüstDex — geruestdex.dexware.app. GerüstDex ist ein privates Produkt von Dexware, keine Behörden-App und keine Rechtsberatung.</span>
     <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
   </div>
 </body>
