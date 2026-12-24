@@ -2523,8 +2523,8 @@
   "t": "Valet styr intervall och rättsliga grunder i besiktningsboken. DE: intervall enligt riskbedömningen, DGUV Regel 109-017 anger högst 12 månader (rundstålskedjor dessutom sprickprovning, högst 3 år), kontroll av en kompetent person. AT: minst en gång per kalenderår, högst 15 månaders mellanrum, av en fackkunnig person (AM-VO § 8). Den personen gör bedömningen – HebeDex dokumenterar."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).",
-  "t": "Valet styr rättslig grund och besiktningsintervall: DE/AT underhåll av sakkunnig senast vartannat år (DIN 14406-4 resp. TRVB F 124 / ÖNORM F 1053), CH vanligtvis vart tredje år (VKF-praxis)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet vorsichtshalber mit 2 Jahren).",
+  "t": "Valet styr uppgifterna i PDF:en och besiktningsintervallet: DE underhåll av sakkunnig senast vartannat år (DIN 14406-4), AT minst vartannat kalenderår, högst 27 månader (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH enligt tillverkarens anvisningar (FeuerDex räknar för säkerhets skull med 2 år)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",

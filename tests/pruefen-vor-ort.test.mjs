@@ -738,14 +738,14 @@ async function spieldexExtra({ t, cfg, T }) {
   check('Gefahr-Mangel ohne Gerät mit Sperre („Bereich gesperrt“) wird angenommen', r === null, r);
 }
 
-// ---------------------------------------------------------------- FeuerDex: Frist je Land (DE/AT 2 Jahre, Schweiz 3 Jahre)
+// ---------------------------------------------------------------- FeuerDex: Frist je Land (überall 2 Jahre, in der Schweiz vorsichtshalber)
 async function feuerdexExtra({ t, cfg }) {
   const org = async () => (await t.als(W, () => t.db.query(`select * from public.org where id = '${ORG}'`))).rows[0];
   let o = await org();
   check('Frist der Sachkundigen-Prüfung aus der Betriebs-Zeile: Land DE → 730 Tage', o?.land === 'DE' && cfg.dueIntervalDays(o) === 730, { land: o?.land, tage: cfg.dueIntervalDays(o ?? {}) });
   await t.db.query(`update public.org set land = 'CH' where id = '${ORG}'`);
   o = await org();
-  check('… Land CH → 1095 Tage (3 Jahre)', o?.land === 'CH' && cfg.dueIntervalDays(o) === 1095, { land: o?.land, tage: cfg.dueIntervalDays(o ?? {}) });
+  check('… Land CH → 730 Tage (vorsichtshalber 2 Jahre)', o?.land === 'CH' && cfg.dueIntervalDays(o) === 730, { land: o?.land, tage: cfg.dueIntervalDays(o ?? {}) });
   await t.db.query(`update public.org set land = 'AT' where id = '${ORG}'`);
   o = await org();
   check('… Land AT → 730 Tage; ohne Angabe ebenfalls 730', cfg.dueIntervalDays(o) === 730 && cfg.dueIntervalDays({}) === 730);

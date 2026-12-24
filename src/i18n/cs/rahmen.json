@@ -762,7 +762,7 @@
  "rahmen.lib.webOnboarding.pruefungen": "revize",
  "rahmen.lib.webOnboarding.zBGebaeudeserviceMueller": "např. Správa budov Novák s.r.o.",
  "rahmen.lib.webOnboarding.dieDinEn131": "Norma DIN EN 131 platí v celé Evropě – v Německu povinnost kontrol upřesňují TRBS 2121-2 a DGUV Information 208-016.",
- "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": "Volba určuje právní základ a lhůtu kontroly: DE/AT údržba odborně způsobilými osobami nejpozději každé 2 roky (DIN 14406-4 resp. TRVB F 124 / ÖNORM F 1053), CH obvykle každé 3 roky (praxe VKF).",
+ "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": "Volba určuje údaje v PDF a lhůtu kontroly: DE údržba odborně způsobilými osobami nejpozději každé 2 roky (DIN 14406-4), AT alespoň každý druhý kalendářní rok, nejvýše 27 měsíců (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH podle údajů výrobce (FeuerDex počítá pro jistotu se 2 roky).",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie": "Volba určuje právní základy v PDF. Vrata s pohonem se kontrolují pravidelně: DE zpravidla alespoň jednou ročně odborně způsobilou osobou (ASR A1.7 / DGUV I 208-022), AT alespoň jednou za kalendářní rok, nejpozději po 15 měsících, odborně znalou osobou (§ 8 AM-VO), CH podle VUV a údajů výrobce.",
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "např. Pokrývačství Novák s.r.o.",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Volba určuje právní základy v PDF. OOP proti pádu z výšky se kontrolují podle potřeby, alespoň jednou ročně: DE odborně způsobilou osobou (pravidlo DGUV 112-198), AT odborně znalou osobou (§ 14 PSA-V), CH podle VUV, Suva a údajů výrobce (obvykle jednou ročně).",
