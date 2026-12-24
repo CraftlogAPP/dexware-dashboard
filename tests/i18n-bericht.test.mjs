@@ -159,7 +159,7 @@ console.log('\n[5] Aufrufer bauen in der Berichtssprache');
   check(`${stellen.length} Stellen (Nachweise, Wasserzeichen, Zeitraum, graue Zeilen, Begleittext, Vorladen)`, fehlt.length === 0, fehlt);
   // async-Teile (Kartenbilder, Fahrten im Einzelnen): Texte darin einzeln in der Berichtssprache
   const rr = lies('src/winterdex/routeReport.ts');
-  check('Fahrtenbuch mit Details: Hinweise + Straßenverlauf in der Berichtssprache; Karten-Beschriftung Start/Ende', (rr.match(/hinweise\.push\(imBericht\(org, /g) ?? []).length === 4 && rr.includes('str: imBericht(org, () => strassenAnzeige(') && rr.includes('...imBericht(org, () => startEndeLabels(F, tz))'));
+  check('Fahrtenbuch mit Details: Hinweise + Straßenverlauf in der Berichtssprache; Karten-Beschriftung Start/Ende', (rr.match(/hinweise\.push\(imBericht\(org, /g) ?? []).length === 5 && rr.includes('str: imBericht(org, () => strassenAnzeige(') && rr.includes('...imBericht(org, () => startEndeLabels(F, tz))'));
   const hand = handLaden(W).filter((a) => a.grund.startsWith('22 '));
   check('Handänderungen „22“ verweisen auf diesen Test', hand.length >= 10 && hand.every((a) => a.test === 'tests/i18n-bericht.test.mjs'), hand.length);
 }

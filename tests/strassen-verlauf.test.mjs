@@ -209,7 +209,7 @@ console.log('\n[6] Quelltext');
   check('Spur „volle Genauigkeit“: höchstens 1 m vereinfacht', /spurStuecke\(F, 1\)/.test(kb));
   check('Quellenangabe im Bild', /KARTE_QUELLE = '© OpenStreetMap-Mitwirkende'/.test(kb) && /fillText\(q,/.test(kb));
   const rd = lies('src/winterdex/pages/RunDetail.tsx');
-  check('Fahrt-Detail: PDF-Fenster sofort im Klick, Bericht mit Karte danach', /openReportWindowAfter\(async \(\) => \{[\s\S]{0,600}?withWatermark\(await buildRunHtmlMitKarte\(/.test(rd) && /fetchStrassen\(client, id!\)/.test(rd));
+  check('Fahrt-Detail: PDF-Fenster sofort im Klick, Bericht mit Karte danach', /openReportWindowAfter\(async \(\) => \{[\s\S]{0,1000}?withWatermark\(await buildRunHtmlMitKarte\(/.test(rd) && /fetchStrassen\(client, id!\)/.test(rd));
   const rt = lies('src/winterdex/pages/RouteDetail.tsx');
   check('Strecke (Dashboard): letzte Fahrt mit Zeiten + Straßenverlauf, Fahrtenbuch mit Details', /zeit=\{!!last\}/.test(rt) && /strassen=\{lastStr\}/.test(rt) && /buildRouteLogHtmlMitDetails\(/.test(rt));
   const sd = lies('src/winterdex/aussendienst/StreckeDetail.tsx');

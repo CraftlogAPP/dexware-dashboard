@@ -118,7 +118,8 @@ function mitAbschnitten(r: Route & { abschnitte?: unknown }): Route {
 
 export async function fetchRoutes(sb: SupabaseClient): Promise<Route[]> {
   if (routeTourCol === null) routeTourCol = await columnExists(sb, 'route', 'abschnitte');
-  const cols = routeTourCol ? `${ROUTE_LIST_COLS}, abschnitte` : ROUTE_LIST_COLS;
+  // unklar (Netz) → mitladen, sonst sähe eine Straßen-Tour aus wie eine ohne Straßen
+  const cols = routeTourCol !== false ? `${ROUTE_LIST_COLS}, abschnitte` : ROUTE_LIST_COLS;
   const { data, error } = await fetchAllOf(() => sb.from('route').select(cols), [['active', false], ['name']]);
   if (error) fail($t('wd.routes.streckenKonntenNichtGeladen'), error);
   return ((data ?? []) as unknown as Route[]).map(mitAbschnitten);
@@ -126,7 +127,7 @@ export async function fetchRoutes(sb: SupabaseClient): Promise<Route[]> {
 
 export async function fetchRoute(sb: SupabaseClient, id: string): Promise<Route | null> {
   if (routeTourCol === null) routeTourCol = await columnExists(sb, 'route', 'abschnitte');
-  const { data, error } = await sb.from('route').select(`${ROUTE_LIST_COLS}, path${routeTourCol ? ', abschnitte' : ''}`).eq('id', id).maybeSingle();
+  const { data, error } = await sb.from('route').select(`${ROUTE_LIST_COLS}, path${routeTourCol !== false ? ', abschnitte' : ''}`).eq('id', id).maybeSingle();
   if (error) fail($t('wd.routes.streckeKonnteNichtGeladen'), error);
   return data ? mitAbschnitten(data as unknown as Route) : null;
 }
@@ -168,7 +169,8 @@ let runZustandCol: boolean | null = null;
 export async function fetchRuns(sb: SupabaseClient, f: RunFilter = {}): Promise<RunMeta[]> {
   if (runNachtragCol === null) runNachtragCol = await columnExists(sb, 'route_run', 'nachgetragen');
   if (runZustandCol === null) runZustandCol = await columnExists(sb, 'route_run', 'zustand');
-  const cols = `${runNachtragCol ? `${RUN_META_COLS}, nachgetragen` : RUN_META_COLS}${runZustandCol ? ', zustand' : ''}`;
+  // unklar (Netz) → mitladen: scheitert die Abfrage dann, steht das da, statt dass die Angabe still fehlt
+  const cols = `${runNachtragCol !== false ? `${RUN_META_COLS}, nachgetragen` : RUN_META_COLS}${runZustandCol !== false ? ', zustand' : ''}`;
   const build = () => {
     let q = sb.from('route_run').select(cols);
     if (f.routeId) q = q.eq('route_id', f.routeId);
@@ -196,16 +198,17 @@ export async function fetchRuns(sb: SupabaseClient, f: RunFilter = {}): Promise<
 /**
  * Straßenlisten (Tour-Nachweis) nur für bestimmte Fahrten nachladen — NICHT in den Listen, die alle 30 s neu laden
  * (eine Tour mit 7 Straßen sind ~1,7 KB je Fahrt; Supabase-Datenverkehr). Gebraucht für „heute g/n“ (nur heutige Fahrten)
- * und das Fahrtenbuch-PDF (einmal beim Erstellen). Ohne Nachtrag/Netz → leere Map (dann wie bisher ohne Straßen).
+ * und das Fahrtenbuch-PDF (einmal beim Erstellen). Ohne Nachtrag → leere Map (dann wie bisher ohne Straßen); scheitert
+ * eine Abfrage, wirft es — das Fahrtenbuch nennt die Lücke.
  */
 export async function fetchRunAbschnitte(sb: SupabaseClient, ids: readonly string[]): Promise<Map<string, TourEintrag[]>> {
   const out = new Map<string, TourEintrag[]>();
   if (!ids.length) return out;
   if (runTourCol === null) runTourCol = await columnExists(sb, 'route_run', 'abschnitte');
-  if (!runTourCol) return out;
+  if (runTourCol === false) return out;
   for (let i = 0; i < ids.length; i += 100) {
     const { data, error } = await sb.from('route_run').select('id, abschnitte').in('id', ids.slice(i, i + 100)).not('abschnitte', 'is', null);
-    if (error) continue;
+    if (error) fail($t('wd.routes.fahrtenKonntenNichtGeladen'), error);
     for (const r of (data ?? []) as { id: string; abschnitte: unknown }[]) {
       const a = leseNachweisAbschnitte(r.abschnitte);
       if (a) out.set(r.id, a);

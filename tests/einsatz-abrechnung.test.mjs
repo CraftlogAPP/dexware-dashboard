@@ -359,7 +359,7 @@ console.log('\n[7] Quelltext-Wächter');
   const be = lies('src/winterdex/einsatz/backend.ts');
   check('Außendienst-Senden: Rückfall Ausführung + GPS-Spalten', be.includes('let { error } = await insertMitAusfuehrung(ins, full);') && be.includes('({ error } = await insertMitAusfuehrung(ins, full));'));
   const api = lies('src/winterdex/api.ts');
-  check('Listen laden ausfuehrung nur, wenn die Spalte da ist', api.includes("${ausf ? ', ausfuehrung' : ''}") && api.includes("columnExists(sb, 'operation', 'ausfuehrung')"));
+  check('Listen laden ausfuehrung nicht, wenn die Spalte sicher fehlt', api.includes("${ausf !== false ? ', ausfuehrung' : ''}") && api.includes("columnExists(sb, 'operation', 'ausfuehrung')"));
   check('Anzeige: Einsatzliste, Objekt, Detail, PDF', ['src/winterdex/pages/Operations.tsx', 'src/winterdex/pages/PropertyDetail.tsx', 'src/winterdex/pages/OperationDetail.tsx', 'src/winterdex/report.ts'].every((f) => lies(f).includes('ausfuehrungText(op.ausfuehrung)')));
 }
 

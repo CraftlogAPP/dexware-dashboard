@@ -7,7 +7,7 @@ import type { Org } from '../lib/orgApi';
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { gritLabel, quelleFuerHtml, weatherLabel } from './labels';
 import { betriebsZone, zonenHinweis } from './nachweisZeit';
-import { WETTER_PDF_STYLE, wetterAnhangHtml, wetterZelleHtml, type WetterBeleg, type WetterInfo } from './wetterBeleg';
+import { WETTER_PDF_STYLE, wetterAnhangHtml, wetterFehlerHtml, wetterKarte, wetterZelleHtml, type WetterBeleg, type WetterInfo, type WetterJe } from './wetterBeleg';
 import { aufEinenBlickHtml, blickZahlen, type BlickEinsatz } from './aufEinenBlick';
 import { sprache } from '../i18n/index.ts';
 import { laengeWert, usMasse } from '../lib/masse.ts';
@@ -214,12 +214,13 @@ function reportHtmlBauen(
   property: Property,
   ops: OperationWithPhotos[],
   periodLabel: string,
-  /** Wetterverlauf je Einsatz (ladeWetter … wetterMap) — null: Nachtrag fehlt/Fehler → wie bisher */
-  wetter: Map<string, WetterInfo> | null = null,
+  /** Wetterverlauf je Einsatz (ladeWetter … wetterFuerBericht) — null: gibt es nicht → wie bisher; 'fehler': steht im Bericht */
+  wetterLadung: WetterJe = null,
   /** graue Zeilen „kein Einsatz nötig“ (keinEinsatz.ts lageZeilenAus) — null: Server ohne Teil 2 → wie bisher */
   lagen: LageZeile[] | 'fehler' | null = null,
 ): string {
   const lz = Array.isArray(lagen) ? lagen : [];
+  const wetter = wetterKarte(wetterLadung);
   const hasProof = ops.some((o) => !!o.entry_hash);
   // Uhrzeiten IMMER in der Ortszeit des Betriebs, nie in der des Geräts — wie der Fahrt-Nachweis (Regel 1 zu Fund 31)
   const tz = betriebsZone(org);
@@ -280,7 +281,7 @@ ${WETTER_PDF_STYLE}
   ${blick}
 
   ${einsatzTabelle(ops, false, tz, wetter, lz)}
-  ${lagen === 'fehler' ? LAGE_FEHLER : ''}
+  ${lagen === 'fehler' ? LAGE_FEHLER : ''}${wetterFehlerHtml(wetterLadung)}
 
   ${photoBlocks ? `<h2>${$t('wd.report.fotoAnhang')}</h2>${photoBlocks}` : ''}
   ${hasProof ? PROOF_NOTE : ''}

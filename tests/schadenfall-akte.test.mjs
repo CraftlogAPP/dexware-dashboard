@@ -353,7 +353,7 @@ teil('[8] Quelltext-Wächter');
     .map((f) => readFileSync(f, 'utf8'))[0] ?? null;
   check('8f RPC-Aufruf passt zum SQL-Vertrag (schadenfall_akte, p_property, p_zeitpunkt)', /sb\.rpc\('schadenfall_akte', \{ p_property: propertyId, p_zeitpunkt: /.test(daten) && (sql === null || /function public\.schadenfall_akte\(p_property uuid, p_zeitpunkt timestamptz\)/.test(sql)), sql === null ? 'SQL-Datei nicht neben dem Dashboard (nur Aufruf geprüft)' : '');
   check('8g Akte + Plan mit Wasserzeichen ohne Pro', (daten.match(/withWatermark\(/g) ?? []).length === 2);
-  check('8h Fahrten/Server-Teil scheitern nie das ganze PDF', /catch \{\s*return null;\s*\}/.test(daten) && /catch \{\s*return \{ art: 'fehler' \};\s*\}/.test(daten));
+  check('8h Fahrten/Server-Teil scheitern nie das ganze PDF', /catch \(e\) \{\s*return e instanceof RoutesMissingError \? \{ liste: \[\], ohneSpur: 0 \} : 'fehler';\s*\}/.test(daten) && /catch \{\s*return \{ art: 'fehler' \};\s*\}/.test(daten));
   const vor = lies('src/dev/Vorschau.tsx');
   check('8i Vorschau-Seiten schadenfall-akte + winterdienst-plan (+ kein-einsatz)', /\['schadenfall-akte', 'winterdienst-plan', 'kein-einsatz'\]\.includes\(params\.get\('seite'\)/.test(vor));
   check('8j keine neuen Einstellungen (Seite: nur Objekt, Datum, Uhrzeit)', (seite.match(/<(select|input)\b/g) ?? []).length === 3);

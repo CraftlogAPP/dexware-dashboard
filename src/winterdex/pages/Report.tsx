@@ -13,7 +13,7 @@ import { buildReportHtml } from '../report';
 import { ladeKeinEinsatz, lageZeilenAus } from '../keinEinsatz';
 import { betriebsZone } from '../nachweisZeit';
 import { fetchOrgPro, withWatermark } from '../pro';
-import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
+import { ladeWetterMitFrist, wetterFuerBericht } from '../wetterBeleg';
 import type { Property } from '../types';
 import { $t, $tj } from '../../i18n/index.ts';
 import '../../i18n/de/wd-pages.ts';
@@ -69,7 +69,7 @@ export function Report() {
           ladeKeinEinsatz(client, orgCtx.org.id, fromDate.getTime(), bisEnde.getTime()),
         ]);
         // Wetterverlauf je Einsatz (nur Pro — der Server entscheidet je Einsatz); höchstens 15 s, das PDF entsteht immer
-        const wetter = wetterMap(await ladeWetterMitFrist(client, 'operation', ops.map((o) => o.id)));
+        const wetter = wetterFuerBericht(await ladeWetterMitFrist(client, 'operation', ops.map((o) => o.id)));
         return imBericht(orgCtx.org, () => {
           const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;
           const lagen = lageZeilenAus(lage, property.id, betriebsZone(orgCtx.org));

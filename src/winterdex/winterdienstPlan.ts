@@ -40,6 +40,8 @@ export interface PlanEingabe {
   weckStufe: WeckStufe | null;
   /** ausgeblendete Streumittel; null = nicht ladbar */
   streumittelAus: string[] | null;
+  /** etwas ließ sich nicht laden: „nicht hinterlegt“ kann dann falsch sein, das steht oben im Plan */
+  nichtGeladen?: boolean;
   /** Stand (ms) */
   stand: number;
 }
@@ -158,7 +160,7 @@ function planHtmlBauen(e: PlanEingabe): string {
   <h1>${$t('wd.winterdienstPlan.winterdienstPlan')}</h1>
   <div class="meta"><b>${esc(e.org.name)}</b>${e.org.address ? ` · ${esc(e.org.address)}` : ''}</div>
   <div class="pl-stand">${$t('wd.winterdienstPlan.stand')} <b>${esc(stand)}</b></div>
-  <div class="meta">${$t('wd.winterdienstPlan.zeigtWasInWinterdex', { NICHT })}</div>
+  <div class="meta">${$t('wd.winterdienstPlan.zeigtWasInWinterdex', { NICHT })}</div>${e.nichtGeladen ? `<p style="color:#B91C1C;font-weight:700">${esc($t('wd.winterdienstPlan.nichtAllesGeladen', { NICHT }))}</p>` : ''}
   <div class="legal">${esc(rechtsBasis(e.org.land, null))}</div>
 
   <h2>${$t('wd.winterdienstPlan.objekte', { length: aktiv.length })}</h2>

@@ -42,7 +42,7 @@ import {
 } from './strassen';
 import { betriebsZone, zonenHinweis } from './nachweisZeit';
 import { KARTE_QUELLE, kartenBilder, kartenBilderSammel, MAX_SAMMEL_BILDER, type KartenBild, type KartenBilder } from './kartenBild';
-import { WETTER_PDF_STYLE, wetterAnhangHtml, wetterKastenHtml, wetterZelleHtml, type WetterBeleg, type WetterInfo } from './wetterBeleg';
+import { WETTER_PDF_STYLE, wetterAnhangHtml, wetterFehlerHtml, wetterKarte, wetterKastenHtml, wetterZelleHtml, type WetterBeleg, type WetterInfo, type WetterJe } from './wetterBeleg';
 import { $t, $sprache, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
@@ -315,8 +315,8 @@ export interface RunBerichtExtra {
   strassen?: StrassenStand | null;
   /** echtes Kartenbild (kartenBild.ts); null = Skizze */
   karte?: KartenBilder | null;
-  /** Wetterverlauf (wetter_beleg, Bauplan P3) — Kasten unter dem Kopf; null/undefiniert = keiner (wie bisher) */
-  wetter?: WetterInfo | null;
+  /** Wetterverlauf (wetter_beleg, Bauplan P3) — Kasten unter dem Kopf; null/undefiniert = keiner (wie bisher), 'fehler' = nicht ladbar */
+  wetter?: WetterInfo | 'fehler' | null;
 }
 
 /** Straßenverlauf-Anzeige für den Bericht (nie ein Fehler) */
@@ -383,7 +383,7 @@ function runHtmlBauen(org: Org, run: Run, timeZone?: string, extra: RunBerichtEx
     ${plan ? `<div class="kpi"><b>${fmtPct(run.coverage_pct)}</b><span>${$t('wd.routeReport.abgedeckt2', { w: tour ? $t('wd.routeReport.derStrassen') : $t('wd.routeReport.derStrecke') })}</span></div>` : ''}
   </div>
   ${tourBlock(run.abschnitte, tz)}
-  ${wetterKastenHtml(extra.wetter, 'run', tz, run.canceled)}
+  ${extra.wetter === 'fehler' ? wetterFehlerHtml('fehler') : wetterKastenHtml(extra.wetter, 'run', tz, run.canceled)}
   ${karteHtml(karte, sketchSvg(buildSketch(plan, run.track, missed, 640, 360, zt.marken, teile)))}
   ${legend(!!plan, hatSpur, missed.some((s) => Array.isArray(s) && s.length >= 2), zt.marken.length > 0, !!karte, !!karte?.ausschnitte.length, lueckeLegende(karte, zt.F, plan), !!teile)}
   ${strassenTabelle(str, tz)}
@@ -406,7 +406,7 @@ function runHtmlBauen(org: Org, run: Run, timeZone?: string, extra: RunBerichtEx
   ${run.photo_urls.some(isSafeImgSrc) ? `<h2>${$t('wd.routeReport.beweisfotos')}</h2><div class="photos">${run.photo_urls.filter(isSafeImgSrc).map((src, i) => `<img src="${esc(src)}" alt="Beweisfoto ${i + 1}">`).join('')}</div>` : ''}
   ${photoNote(run)}
   ${PROOF_NOTE}
-  ${wetterAnhangHtml(extra.wetter?.beleg ? [extra.wetter.beleg] : [])}
+  ${wetterAnhangHtml(extra.wetter && extra.wetter !== 'fehler' && extra.wetter.beleg ? [extra.wetter.beleg] : [])}
   ${run.entry_hash ? `<p class="small"><b>${$t('wd.routeReport.pruefcode')}</b> <span class="mono">${esc(run.entry_hash)}</span><br><b>${$t('wd.routeReport.serverEingang')}</b> ${fmtDateTime(run.received_at ?? run.created_at, tz)}</p>${pruefEintragAbschnitt(run.entry_hash)}` : ''}`;
   return page(`${tour ? $t('wd.routeReport.strassenTourNachweis') : $t('wd.routeReport.streckenNachweis')} — ${name}`, body, [run.weather], !!karte || str?.art === 'tabelle', tz);
 }
@@ -419,7 +419,7 @@ export async function buildRunHtmlMitKarte(
   org: Org,
   run: Run,
   strassen: StrassenStand | null | undefined,
-  opts: { zeitlimitMs?: number; timeZone?: string; wetter?: WetterInfo | null } = {},
+  opts: { zeitlimitMs?: number; timeZone?: string; wetter?: WetterInfo | 'fehler' | null } = {},
 ): Promise<string> {
   const tz = opts.timeZone ?? betriebsZone(org);
   let karte: KartenBilder | null = null;
@@ -480,8 +480,9 @@ function routeLogHtmlBauen(
   route: Route,
   runs: RunMeta[],
   periodLabel: string,
-  extra: { details?: Map<string, FahrtDetail>; hinweis?: string | null; timeZone?: string; wetter?: Map<string, WetterInfo> | null } = {},
+  extra: { details?: Map<string, FahrtDetail>; hinweis?: string | null; timeZone?: string; wetter?: WetterJe } = {},
 ): string {
+  const wetterJe = wetterKarte(extra.wetter);
   const tz = extra.timeZone ?? betriebsZone(org);
   const active = runs.filter((r) => !r.canceled);
   const rows = runs
@@ -495,7 +496,7 @@ function routeLogHtmlBauen(
           return z && z.gesamt > 1 ? `<b>${$t('wd.routeReport.strassen', { gefahren: z.gefahren, gesamt: z.gesamt })}</b><br><span class="small">${fmtPct(r.coverage_pct)}</span>` : fmtPct(r.coverage_pct);
         })()}${r.missed_m ? `<br><span class="small warn">${$t('wd.routeReport.nichtBefahren2', { fmtDistance: fmtDistance(r.missed_m) })}</span>` : ''}</td>
         <td>${esc(ACTION_LABELS[r.action])}<br><span class="small">${esc(gritLabel(r.grit_material, r.grit_amount))}</span>${zustandText(r.zustand) ? `<br><span class="small">${$t('wd.routeReport.zustandVorOrt', { esc: esc(zustandText(r.zustand)) })}</span>` : ''}</td>
-        <td class="small">${wetterZelleHtml(extra.wetter?.get(r.id), 'run', r.weather, { canceled: r.canceled, kompakt: true, tz }) ?? esc(weatherLabel(r.weather))}</td>
+        <td class="small">${wetterZelleHtml(wetterJe?.get(r.id), 'run', r.weather, { canceled: r.canceled, kompakt: true, tz }) ?? esc(weatherLabel(r.weather))}</td>
         <td>${esc(r.performer_name ?? '—')}${r.gaps?.length ? `<br><span class="small warn">${$t('wd.routeReport.unterbrechung', { length: r.gaps.length })}</span>` : ''}${r.gps_mocked ? `<br><span class="small warn">${$t('wd.routeReport.fakeGpsGemeldet')}</span>` : ''}${r.nachgetragen ? `<br><span class="small warn">${$t('wd.routeReport.nachgemeldetOhneFahrtpunkte')}</span>` : ''}</td>
         <td class="mono">${r.entry_hash ? esc(r.entry_hash.slice(0, 12)) : '—'}${r.canceled ? `<br><span class="storno">${$t('wd.routeReport.storno', { esc: esc(r.cancel_reason ?? '') })}</span>` : ''}</td>
       </tr>`;
@@ -516,9 +517,9 @@ function routeLogHtmlBauen(
     <thead><tr><th>${$t('wd.routeReport.datumZeit')}</th><th>${$t('wd.routeReport.gefahren')}</th><th>${$t('wd.routeReport.abdeckung')}</th><th>${$t('wd.routeReport.massnahme')}</th><th>${$t('wd.routeReport.wetter')}</th><th>${$t('wd.routeReport.dokumentiertVon2')}</th><th>${$t('wd.routeReport.pruefcode2')}</th></tr></thead>
     <tbody>${rows || `<tr><td colspan="7">${$t('wd.routeReport.keineFahrtenImZeitraum')}</td></tr>`}</tbody>
   </table>
-  ${extra.details ? fahrtenImEinzelnen(runs, extra.details, extra.hinweis ?? null, tz) : ''}
+  ${wetterFehlerHtml(extra.wetter)}${extra.details ? fahrtenImEinzelnen(runs, extra.details, extra.hinweis ?? null, tz) : ''}
   ${PROOF_NOTE}
-  ${wetterAnhangHtml(runs.map((r) => extra.wetter?.get(r.id)?.beleg).filter((b): b is WetterBeleg => !!b))}`;
+  ${wetterAnhangHtml(runs.map((r) => wetterJe?.get(r.id)?.beleg).filter((b): b is WetterBeleg => !!b))}`;
   const osm = !!extra.details && [...extra.details.values()].some((d) => d.bild || d.str?.art === 'tabelle');
   return page($t('wd.routeReport.fahrtenbuch', { name: route.name }), body, runs.map((r) => r.weather), osm, tz);
 }
@@ -558,13 +559,16 @@ export async function buildRouteLogHtmlMitDetails(
   runs: RunMeta[],
   periodLabel: string,
   lader: FahrtenLader,
-  opts: { timeZone?: string; zeitlimitMs?: number; wetter?: Map<string, WetterInfo> | null } = {},
+  /** strassenFehlen: die Straßenlisten der Tour ließen sich nicht laden */
+  opts: { timeZone?: string; zeitlimitMs?: number; wetter?: WetterJe; strassenFehlen?: boolean } = {},
 ): Promise<string> {
   const tz = opts.timeZone ?? betriebsZone(org);
   const aktiv = runs.filter((r) => !r.canceled);
   const ids = aktiv.map((r) => r.id);
   const hinweise: string[] = [];
   const details = new Map<string, FahrtDetail>();
+  // Angaben zu den Straßen fehlen, der Hinweis dazu steht schon da
+  let luecke = false;
   try {
     const mitBildern = aktiv.length <= MAX_SAMMEL_BILDER;
     if (!mitBildern) hinweise.push(imBericht(org, () => $t('wd.routeReport.kartenbilderNurBisFahrten', { MAX_SAMMEL_BILDER })));
@@ -572,6 +576,9 @@ export async function buildRouteLogHtmlMitDetails(
       mitFrist(lader.strassen(ids), 20000, null),
       mitBildern ? mitFrist(lader.spuren(ids), 30000, new Map<string, Pick<Run, 'track' | 'gaps' | 'missed'>>()) : Promise.resolve(new Map<string, Pick<Run, 'track' | 'gaps' | 'missed'>>()),
     ]);
+    // null = nicht geladen (Fehler oder Frist); eine leere Antwort ist eine Map
+    luecke = opts.strassenFehlen || !strMap;
+    if (luecke) hinweise.push(imBericht(org, () => $t('wd.routeReport.nichtAllesGeladen')));
     if (mitBildern && ids.length && spuren.size < ids.length) hinweise.push(imBericht(org, () => $t('wd.routeReport.nichtAlleSpurenLiessen')));
     const F = new Map<string, FahrtDaten>();
     for (const r of aktiv) {
@@ -591,7 +598,8 @@ export async function buildRouteLogHtmlMitDetails(
           },
         )
       : [];
-    if (mitSpur.length && bilder.every((b) => !b)) hinweise.push(imBericht(org, () => $t('wd.routeReport.kartenbilderLiessenSichGerade')));
+    // der Satz nennt den Straßenverlauf vollständig: nicht zusammen mit dem Hinweis oben
+    if (!luecke && mitSpur.length && bilder.every((b) => !b)) hinweise.push(imBericht(org, () => $t('wd.routeReport.kartenbilderLiessenSichGerade')));
     const bildVon = new Map(mitSpur.map((r, i) => [r.id, bilder[i] ?? null]));
     for (const r of aktiv) {
       const f = F.get(r.id);
@@ -602,7 +610,8 @@ export async function buildRouteLogHtmlMitDetails(
     }
   } catch (e) {
     console.error('Fahrten im Einzelnen ausgelassen:', e);
-    hinweise.push(imBericht(org, () => $t('wd.routeReport.dieFahrtenImEinzelnen')));
+    // der Satz nennt die Fahrtenliste vollständig: nicht zusammen mit dem Hinweis zu den Straßen
+    if (!luecke) hinweise.push(imBericht(org, () => $t('wd.routeReport.dieFahrtenImEinzelnen')));
   }
   return buildRouteLogHtml(org, route, runs, periodLabel, { details, hinweis: hinweise.join(' ') || null, timeZone: tz, wetter: opts.wetter ?? null });
 }

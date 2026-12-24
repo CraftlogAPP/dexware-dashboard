@@ -11,7 +11,7 @@ import { ExportNotice } from '../../lib/xlsx';
 import { ActionBadge, LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { checkPeriod, requirePro, saveSheets } from '../exportActions';
 import { periodLabel, runSheets, exportZone } from '../exportLists';
-import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
+import { ladeWetterMitFrist, wetterFuerBericht } from '../wetterBeleg';
 import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { CoverageBadge } from '../RouteSketch';
 import { fetchRecentRuns, fetchRoutes, fetchRunAbschnitte, fetchRuns, fetchTourLaeufe, fmtDistance, mitStrassenliste, RUNS_LIST_LIMIT, fmtPct, localDay, ROUTES_MISSING, type Route, type RunMeta } from '../routes';
@@ -40,7 +40,7 @@ export function Routes() {
     // Straßenliste nur der heutigen Tour-Fahrten (für „heute g/n“) — klein, auch beim 30-s-Nachladen
     const heute = localDay(new Date());
     const heuteIds = recent.filter((r) => !r.canceled && r.route_id && localDay(r.started_at) === heute).map((r) => r.id);
-    return { routes, recent: mitStrassenliste(recent, await fetchRunAbschnitte(client, heuteIds)) };
+    return { routes, recent: mitStrassenliste(recent, await fetchRunAbschnitte(client, heuteIds).catch(() => new Map())) };
   }, [client]);
 
   const runsState = useAsync<RunMeta[]>(
@@ -75,7 +75,7 @@ export function Routes() {
     if (runs.length === 0) throw new ExportNotice($t('wd.pages.Routes.imGewaehltenZeitraumGibt'));
     const one = routeId && routeId !== FREE ? routes.find((r) => r.id === routeId)?.name : undefined;
     const filterLabel = routeId === FREE ? $t('wd.pages.Routes.nurFreieFahrten') : (one ?? $t('wd.pages.Routes.alleFahrten'));
-    const wetter = wetterMap(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id), 20000));
+    const wetter = wetterFuerBericht(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id), 20000));
     await saveSheets(
       $t('wd.pages.Routes.winterdexFahrtenBis', { w: one ? `${one}_` : routeId === FREE ? $t('wd.pages.Routes.frei') : '', from: period.from, to: period.to }),
       $t('wd.pages.Routes.winterdexFahrtenliste', { periodLabel: periodLabel(period) }),

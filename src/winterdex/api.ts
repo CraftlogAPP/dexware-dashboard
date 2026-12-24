@@ -31,9 +31,11 @@ async function opCols(sb: SupabaseClient): Promise<string> {
     zustandCol === null ? columnExists(sb, 'operation', 'zustand') : zustandCol,
   ]);
   if (gpsProof === null) gpsProof = proof !== false; // wie bisher: nur „Spalte fehlt“ schaltet ab
-  nachtragCol = nachtrag; // unklar (Netz) → diesmal ohne, beim nächsten Mal erneut fragen
+  // unklar (Netz) → mitladen: scheitert die Abfrage dann, steht das da, statt dass „nachgetragen“ oder der Zustand still
+  // fehlt. Beim nächsten Mal wird erneut gefragt.
+  nachtragCol = nachtrag;
   zustandCol = zustand;
-  return `${gpsProof ? `${OPERATION_COLS}, ${GPS_PROOF_COLS}` : OPERATION_COLS}${nachtrag ? ', nachgetragen' : ''}${ausf ? ', ausfuehrung' : ''}${zustand ? ', zustand' : ''}`;
+  return `${gpsProof ? `${OPERATION_COLS}, ${GPS_PROOF_COLS}` : OPERATION_COLS}${nachtrag !== false ? ', nachgetragen' : ''}${ausf !== false ? ', ausfuehrung' : ''}${zustand !== false ? ', zustand' : ''}`;
 }
 
 /**

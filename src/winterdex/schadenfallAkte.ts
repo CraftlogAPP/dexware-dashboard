@@ -20,7 +20,7 @@ import { gritLabel, quelleFuerHtml } from './labels';
 import { betriebsZone, zonenHinweis } from './nachweisZeit';
 import { einsatzTabelle, fotoAnhang, LAGE_FEHLER, LAGE_NOTE, LAGE_STYLE, NACHTRAG_NOTE, PROOF_NOTE, type LageZeile } from './report';
 import { ACTION_LABELS, rechtsBasis, type OperationAction, type OperationWithPhotos, type Property } from './types';
-import { WETTER_PDF_STYLE, wetterAnhangHtml, type WetterBeleg, type WetterInfo } from './wetterBeleg';
+import { WETTER_PDF_STYLE, wetterAnhangHtml, wetterFehlerHtml, wetterKarte, type WetterBeleg, type WetterJe } from './wetterBeleg';
 import { ART_NAME } from './wetterGuide';
 import { ANBIETER, NICHT_BETEILIGT, type WetterAnbieter } from './wetterQuelle';
 import { fmtPct, type Track } from './routes';
@@ -312,6 +312,14 @@ export interface AkteFahrt {
   geplant: boolean;
   /** nächster Punkt der Spur zum Objekt (Meter, Uhrzeit) — null: keine Spur bzw. Objekt ohne Standort */
   naehe: { m: number; at: string } | null;
+  /** Spur nicht geladen (Netz/Server) — dann steht das so da, nicht „keine Spur“ */
+  spurFehlt?: boolean;
+}
+
+/** Geladene Fahrten der Akte; ohneSpur = Fahrten im Zeitraum, bei denen ohne Spur offen bleibt, ob sie das Objekt betreffen */
+export interface AkteFahrten {
+  liste: AkteFahrt[];
+  ohneSpur: number;
 }
 
 const RAD = Math.PI / 180;
@@ -344,10 +352,12 @@ export interface AkteEingabe {
   /** gewählter Zeitpunkt (ms) */
   zeitpunkt: number;
   ops: OperationWithPhotos[];
-  /** null = Fahrten nicht ladbar (Strecken nicht eingerichtet/Fehler) */
-  fahrten: AkteFahrt[] | null;
-  /** Wetter-Beleg je Einsatz (wie im Nachweis) */
-  wetterJe: Map<string, WetterInfo> | null;
+  /** 'fehler' = nicht ladbar: die Akte sagt das im Kasten und im Abschnitt. Leere Liste = es gibt keine. */
+  fahrten: AkteFahrt[] | 'fehler';
+  /** so viele weitere Fahrten im Zeitraum, deren Spur nicht geladen werden konnte (Bezug zum Objekt offen) */
+  fahrtenOhneSpur?: number;
+  /** Wetter-Beleg je Einsatz (wie im Nachweis), 'fehler' = nicht ladbar */
+  wetterJe: WetterJe;
   server: AkteServerStand;
   /** „Heute kein Einsatz nötig“ der Leitung im Zeitraum (graue Zeilen, keinEinsatz.ts) — null/fehlt: Server ohne Teil 2 */
   lagen?: LageZeile[] | 'fehler' | null;
@@ -365,6 +375,12 @@ export function raeumzeitAm(duty: Property['duty_times'] | null | undefined, ms:
 
 const opZeile = (o: OperationWithPhotos, tz: string) =>
   $t('wd.schadenfallAkte.uhr2', { zeitKurz: zeitKurz(Date.parse(o.started_at), tz), w: ACTION_LABELS[o.action] ?? o.action, w2: o.grit_material ? `, ${gritLabel(o.grit_material, o.grit_amount)}` : '', w3: o.performer_name ? `, ${o.performer_name}` : '' });
+
+/** Was sich zu den Fahrten nicht laden ließ — im Kasten und im Abschnitt derselbe Satz */
+function fahrtenLuecken(e: Pick<AkteEingabe, 'fahrten' | 'fahrtenOhneSpur'>): string[] {
+  if (e.fahrten === 'fehler') return [$t('wd.schadenfallAkte.fahrtenNichtGeladen')];
+  return e.fahrtenOhneSpur ? [$t('wd.schadenfallAkte.spurenNichtGeladen', { n: e.fahrtenOhneSpur })] : [];
+}
 
 /**
  * Der Kasten oben: ein Satz zu den Einsätzen + Tatsachen-Punkte mit Uhrzeit. Nur, was gespeichert ist — fehlt etwas, steht
@@ -390,14 +406,16 @@ export function akteKern(e: AkteEingabe): { satz: string; punkte: string[] } {
     $t('wd.schadenfallAkte.einsaetzeImZeitraumDavor', { length: gueltig.length, length2: vor.length, length3: nach.length, w: storno ? $t('wd.schadenfallAkte.zusaetzlichStornierteGekennzeich', { storno, w: storno === 1 ? $t('wd.schadenfallAkte.rEintrag') : $t('wd.schadenfallAkte.eintraege', { '#': storno }) }) : '' }),
   );
   if (erster) punkte.push($t('wd.schadenfallAkte.ersterDokumentierterEinsatzNach', { opZeile: opZeile(erster, tz), dauerText: dauerText(Date.parse(erster.started_at) - Z) }));
-  const fahrten = (e.fahrten ?? []).filter((f) => !f.canceled);
+  const fahrten = e.fahrten === 'fehler' ? [] : e.fahrten.filter((f) => !f.canceled);
   if (fahrten.length) {
     const vorbei = fahrten.filter((f) => f.naehe && Date.parse(f.naehe.at) <= Z).sort((a, b) => Date.parse(a.naehe!.at) - Date.parse(b.naehe!.at)).at(-1);
     punkte.push(
       $t('wd.schadenfallAkte.fahrtenMitBezugZum', { length: fahrten.length, w: vorbei?.naehe ? $t('wd.schadenfallAkte.zuletztVorDemZeitpunkt', { zeitKurz: zeitKurz(Date.parse(vorbei.naehe.at), tz), w: vorbei.route_name ?? $t('wd.schadenfallAkte.freieFahrt'), m: laengeWert(vorbei.naehe.m) }) : '' }),
     );
   }
+  punkte.push(...fahrtenLuecken(e));
   // Einschätzung der Leitung „kein Einsatz nötig“ (kein Besuch vor Ort) — die letzte davor, sonst die erste danach
+  if (e.lagen === 'fehler') punkte.push($t('wd.report.einschaetzungenDerLeitungKein2'));
   const lagen = Array.isArray(e.lagen) ? [...e.lagen].sort((a, b) => a.ms - b.ms) : [];
   const lVor = lagen.filter((l) => l.ms <= Z).at(-1);
   const lNach = lagen.find((l) => l.ms > Z);
@@ -448,7 +466,7 @@ export function akteKern(e: AkteEingabe): { satz: string; punkte: string[] } {
         ? $t('wd.schadenfallAkte.winterdexMitteilungenAnDen', { length: m.length, w: mVor.length ? $t('wd.schadenfallAkte.zuletztVorDemZeitpunkt2', { zeitKurz: zeitKurz(Date.parse(mVor.at(-1)!.zeit), tz), artWort: artWort(mVor.at(-1)!.kart) }) : '', w2: gem ? $t('wd.schadenfallAkte.glaetteGemessenGemeldetUm', { zeitKurz: zeitKurz(Date.parse(gem.zeit), tz) }) : '' })
         : $t('wd.schadenfallAkte.winterdexMitteilungenAnDen2'),
     );
-  }
+  } else punkte.push($t('wd.schadenfallAkte.wetterverlaufDerZelleAmtliche'));
   return { satz, punkte };
 }
 
@@ -554,7 +572,7 @@ export function akteZeitleisteSvg(e: AkteEingabe): string {
     const a1 = o.ended_at ? x(Date.parse(o.ended_at)) : a0 + 3;
     teile.push(`<rect x="${a0.toFixed(1)}" y="${yE}" width="${Math.max(3, a1 - a0).toFixed(1)}" height="8" rx="2" fill="${o.canceled ? '#CBD5E1' : '#16A34A'}"><title>${esc(`${uhrzeit(Date.parse(o.started_at), tz)} ${ACTION_LABELS[o.action] ?? ''}${o.canceled ? ' (storniert)' : ''}`)}</title></rect>`);
   }
-  for (const f of (e.fahrten ?? []).filter((f) => !f.canceled)) {
+  for (const f of (e.fahrten === 'fehler' ? [] : e.fahrten).filter((f) => !f.canceled)) {
     const a0 = x(Date.parse(f.started_at));
     const a1 = x(Date.parse(f.ended_at));
     teile.push(`<rect x="${a0.toFixed(1)}" y="${yE + 10}" width="${Math.max(3, a1 - a0).toFixed(1)}" height="6" rx="2" fill="#ffffff" stroke="#16A34A" stroke-width="1.2"/>`);
@@ -621,7 +639,7 @@ function fahrtenTabelle(fahrten: AkteFahrt[], tz: string): string {
         <td>${esc(f.route_name ?? $t('wd.schadenfallAkte.freieFahrt'))}${f.geplant ? `<div class="small">${$t('wd.schadenfallAkte.objektGehoertZurStrecke')}</div>` : ''}</td>
         <td>${f.canceled ? `<s>${esc(ACTION_LABELS[f.action] ?? '')}</s><br><b>${$t('wd.schadenfallAkte.storniert')}</b>` : esc(ACTION_LABELS[f.action] ?? '')}</td>
         <td>${esc(gritLabel(f.grit_material, f.grit_amount))}</td>
-        <td>${f.naehe ? $t('wd.schadenfallAkte.caMUmUhr', { m: laengeWert(f.naehe.m), esc: esc(uhrzeit(Date.parse(f.naehe.at), tz)) }) : $t('wd.schadenfallAkte.keineSpurBzwObjekt')}</td>
+        <td>${f.naehe ? $t('wd.schadenfallAkte.caMUmUhr', { m: laengeWert(f.naehe.m), esc: esc(uhrzeit(Date.parse(f.naehe.at), tz)) }) : f.spurFehlt ? $t('wd.schadenfallAkte.spurNichtGeladen') : $t('wd.schadenfallAkte.keineSpurBzwObjekt')}</td>
         <td>${fmtPct(f.coverage_pct)}</td>
         <td>${esc(f.performer_name ?? '—')}</td></tr>`,
     )
@@ -739,12 +757,14 @@ function akteHtmlBauen(e: AkteEingabe): string {
   const vor = ops.filter((o) => Date.parse(o.started_at) <= Z);
   const nach = ops.filter((o) => Date.parse(o.started_at) > Z);
   const kern = akteKern({ ...e, ops });
-  const fahrten = e.fahrten ?? [];
-  const belege = ops.map((o) => e.wetterJe?.get(o.id)?.beleg).filter((b): b is WetterBeleg => !!b);
+  const fahrten = e.fahrten === 'fehler' ? [] : e.fahrten;
+  const luecken = fahrtenLuecken(e);
+  const wetterJe = wetterKarte(e.wetterJe);
+  const belege = ops.map((o) => wetterJe?.get(o.id)?.beleg).filter((b): b is WetterBeleg => !!b);
   const fotos = fotoAnhang(ops, tz);
   const lagen = Array.isArray(e.lagen) ? e.lagen : [];
   const opTabelle = (liste: OperationWithPhotos[], lz: LageZeile[]) =>
-    liste.length || lz.length ? einsatzTabelle(liste, false, tz, e.wetterJe, lz) : `<p class="ak-leer">${$t('wd.schadenfallAkte.keinEinsatzDokumentiert')}</p>`;
+    liste.length || lz.length ? einsatzTabelle(liste, false, tz, wetterJe, lz) : `<p class="ak-leer">${$t('wd.schadenfallAkte.keinEinsatzDokumentiert')}</p>`;
 
   return `<!doctype html>
 <html lang="${$sprache()}">
@@ -816,12 +836,12 @@ ${WETTER_PDF_STYLE}
   ${opTabelle(vor, lagen.filter((l) => l.ms <= Z))}
   <h3>${$t('wd.schadenfallAkte.nachDemZeitpunktBis', { esc14: esc(zeitKurz(Z + FENSTER_MS, tz)) })}</h3>
   ${opTabelle(nach, lagen.filter((l) => l.ms > Z))}
-  ${e.lagen === 'fehler' ? LAGE_FEHLER : ''}
+  ${e.lagen === 'fehler' ? LAGE_FEHLER : ''}${wetterFehlerHtml(e.wetterJe)}
   ${ops.some((o) => !!o.entry_hash) ? PROOF_NOTE : ''}
   ${ops.some((o) => o.nachgetragen) ? NACHTRAG_NOTE : ''}
   ${lagen.length ? LAGE_NOTE : ''}
 
-  ${fahrten.length ? `<h2>${$t('wd.schadenfallAkte.fahrtenMitBezugZum2')}</h2>${fahrtenTabelle(fahrten, tz)}<p class="small">${$t('wd.schadenfallAkte.fahrtenEinerStreckeZu', { FAHRT_NAEHE_M: laengeWert(FAHRT_NAEHE_M) })}</p>` : ''}
+  ${fahrten.length || luecken.length ? `<h2>${$t('wd.schadenfallAkte.fahrtenMitBezugZum2')}</h2>` : ''}${fahrten.length ? `${fahrtenTabelle(fahrten, tz)}<p class="small">${$t('wd.schadenfallAkte.fahrtenEinerStreckeZu', { FAHRT_NAEHE_M: laengeWert(FAHRT_NAEHE_M) })}</p>` : ''}${luecken.map((l) => `<p class="small" style="color:#B91C1C;font-weight:700">${esc(l)}</p>`).join('')}
 
   <h2>${$t('wd.schadenfallAkte.wetterAnDerZelle')}</h2>
   ${wetterTeil(e, tz)}

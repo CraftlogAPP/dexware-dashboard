@@ -228,7 +228,20 @@ export function ladeWetterMitFrist(sb: SupabaseClient, bezug: Bezug, ids: readon
   });
 }
 
-/** Map oder null (aus/Fehler) — für die Bericht-Bausteine */
+/** Wetterverlauf je Nachweis für PDF und Excel: 'fehler' = nicht ladbar (Netz, Server, Frist), null = gibt es hier nicht */
+export type WetterJe = Map<string, WetterInfo> | 'fehler' | null;
+
+/** Für Berichte: anders als wetterMap bleibt „nicht geladen“ erhalten — der Bericht nennt es, statt es wegzulassen */
+export const wetterFuerBericht = (l: WetterLadung | null | undefined): WetterJe => (l?.art === 'ok' ? l.je : l?.art === 'fehler' ? 'fehler' : null);
+
+/** Nur die Karte (für Tabellen und Anhang) */
+export const wetterKarte = (w: WetterJe | undefined): Map<string, WetterInfo> | null => (w && w !== 'fehler' ? w : null);
+
+/** Satz unter der Tabelle, wenn der Wetterverlauf nicht geladen werden konnte (Farbe wie der Hinweis zu den Einschätzungen) */
+export const wetterFehlerHtml = (w: WetterJe | undefined): string =>
+  w === 'fehler' ? `<p class="small" style="color:#B91C1C;font-weight:700">${esc($t('wd.wetterBeleg.nichtGeladenImBericht'))}</p>` : '';
+
+/** Map oder null (aus/Fehler) — nur, wo „nicht geladen“ nichts bedeutet; Berichte nehmen wetterFuerBericht */
 export const wetterMap = (l: WetterLadung | null | undefined): Map<string, WetterInfo> | null => (l?.art === 'ok' ? l.je : null);
 
 // ---------------------------------------------------------------------------------------------- Texte

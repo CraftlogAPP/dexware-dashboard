@@ -20,7 +20,7 @@ import { fetchRoute, fetchRun, fetchRunAbschnitte, fetchRunTracks, fetchRuns, fm
 import { fetchStrassen, fetchStrassenViele, STRASSEN_PDF_HINWEIS, strassenOffen, type StrassenStand } from '../strassen';
 import { useStrassenNachladen } from '../strassenNachladen';
 import { betriebsZone } from '../nachweisZeit';
-import { ladeWetterMitFrist, wetterMap } from '../wetterBeleg';
+import { ladeWetterMitFrist, wetterFuerBericht } from '../wetterBeleg';
 import { RunTable } from './Routes';
 import { STRECKE_LOESCHEN_KNOPF, streckeEntfernenWeb, streckeLoeschenRpc } from '../streckeLoeschen';
 import { abschnittPfad, strassenWort } from '../strassenTour';
@@ -89,13 +89,14 @@ export function RouteDetail() {
     const lader: FahrtenLader = { spuren: (ids) => fetchRunTracks(client, ids), strassen: (ids) => fetchStrassenViele(client, ids) };
     openReportWindowAfter(async () => {
       // Wetterverlauf je Fahrt (Kurzsatz, nur Pro — der Server entscheidet); höchstens 15 s, das PDF entsteht immer
-      const wetter = wetterMap(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id)));
+      const wetter = wetterFuerBericht(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id)));
       // Pro noch nicht geladen → jetzt klären (Fenster ist schon offen; 5-Min.-Zwischenspeicher) statt pauschal „Pro“
       // (sonst bekam ein Gratis-Betrieb beim schnellen Klick das Fahrtenbuch ohne Wasserzeichen)
       const pro = proState.data ?? (await fetchOrgPro(client).catch(() => true));
       // Tour: Straßenliste je Fahrt erst jetzt laden (nicht in der Liste, die alle 30 s neu lädt)
-      const mitStrassen = (route.abschnitte?.length ?? 0) > 0 ? mitStrassenliste(runs, await fetchRunAbschnitte(client, runs.map((r) => r.id)).catch(() => new Map())) : runs;
-      return withWatermark(await buildRouteLogHtmlMitDetails(org.org, route, mitStrassen, period, lader, { wetter }), pro, org.org);
+      const listen = (route.abschnitte?.length ?? 0) > 0 ? await fetchRunAbschnitte(client, runs.map((r) => r.id)).catch(() => null) : new Map();
+      const mitStrassen = listen ? mitStrassenliste(runs, listen) : runs;
+      return withWatermark(await buildRouteLogHtmlMitDetails(org.org, route, mitStrassen, period, lader, { wetter, strassenFehlen: !listen }), pro, org.org);
     })
       .then((ok) => {
         if (!ok) setPrintErr($t('wd.pages.RouteDetail.dasDruckfensterWurdeBlockiert'));
@@ -111,7 +112,7 @@ export function RouteDetail() {
     await requirePro(client);
     const runs = await fetchRuns(client, { all: true, routeId: route.id, from: parseLocalDate(from), to: parseLocalDate(to) });
     if (runs.length === 0) throw new ExportNotice($t('wd.pages.RouteDetail.imGewaehltenZeitraumGibt'));
-    const wetter = wetterMap(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id), 20000));
+    const wetter = wetterFuerBericht(await ladeWetterMitFrist(client, 'run', runs.map((r) => r.id), 20000));
     await saveSheets(
       $t('wd.pages.RouteDetail.winterdexFahrtenBis', { name: route.name, from: period.from, to: period.to }),
       $t('wd.pages.RouteDetail.winterdexFahrtenliste', { name: route.name, periodLabel: periodLabel(period) }),

@@ -26,7 +26,7 @@ import { useStrassenNachladen } from '../strassenNachladen';
 import { betriebsZone } from '../nachweisZeit';
 import { WetterVerlauf } from '../WetterZeitleiste';
 import { useWetterNachladen } from '../wetterNachladen';
-import type { WetterInfo } from '../wetterBeleg';
+import { ladeWetterMitFrist, wetterFuerBericht, type WetterInfo, type WetterJe } from '../wetterBeleg';
 import { $t, $tj, $gebiet } from '../../i18n/index.ts';
 import '../../i18n/de/wd-pages.ts';
 
@@ -56,6 +56,7 @@ export function RunDetail() {
           pro={proState.data ?? true}
           ladePro={() => fetchOrgPro(client)}
           ladeStrassen={() => fetchStrassen(client, id!)}
+          ladeWetter={async () => wetterFuerBericht(await ladeWetterMitFrist(client, 'run', [id!], 5000))}
           canCancel={!run.canceled && org?.role === 'owner'}
           onCancel={async (reason) => {
             await cancelRun(client, id!, reason);
@@ -77,6 +78,7 @@ export function RunView({
   pro,
   ladePro,
   ladeStrassen,
+  ladeWetter,
   canCancel,
   onCancel,
 }: {
@@ -93,6 +95,8 @@ export function RunView({
   ladePro?: () => Promise<boolean>;
   /** Straßenverlauf frisch vom Server (PDF-Knopf) — ohne: nur der übergebene Stand */
   ladeStrassen?: () => Promise<StrassenStand | null>;
+  /** Wetterverlauf fürs PDF, wenn er beim Klick noch fehlt; wirft nie ('fehler' = nicht ladbar) */
+  ladeWetter?: () => Promise<WetterJe>;
   canCancel: boolean;
   onCancel: (reason: string) => Promise<void>;
 }) {
@@ -132,7 +136,13 @@ export function RunView({
         }
       }
       const istPro = ladePro ? await ladePro().catch(() => pro) : pro;
-      return withWatermark(await buildRunHtmlMitKarte(org, run, str, { timeZone: tz, wetter }), istPro, org);
+      // Wetterverlauf noch nicht da oder gescheitert → jetzt laden (≤ 5 s); klappt es nicht, steht das im PDF
+      let wetterPdf: WetterInfo | 'fehler' | null = wetter;
+      if (!wetterPdf && ladeWetter) {
+        const w = await ladeWetter();
+        wetterPdf = w === 'fehler' ? 'fehler' : (w?.get(run.id) ?? null);
+      }
+      return withWatermark(await buildRunHtmlMitKarte(org, run, str, { timeZone: tz, wetter: wetterPdf }), istPro, org);
     })
       .then((ok) => {
         if (!ok) setPrintErr($t('wd.pages.RunDetail.dasDruckfensterWurdeBlockiert'));

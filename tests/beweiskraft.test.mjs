@@ -119,9 +119,9 @@ console.log('\n[4] Strecken: Fahrt-Nachweis und Fahrtenbuch');
 console.log('\n[5] Laden und Anzeige (Quelltext)');
 {
   const api = lies('src/winterdex/api.ts');
-  check('Einsätze: „zustand“ nur mitladen, wenn die Spalte da ist', /columnExists\(sb, 'operation', 'zustand'\)/.test(api) && api.includes("${zustand ? ', zustand' : ''}"));
+  check('Einsätze: „zustand“ weglassen, wenn die Spalte sicher fehlt', /columnExists\(sb, 'operation', 'zustand'\)/.test(api) && api.includes("${zustand !== false ? ', zustand' : ''}"));
   const routes = lies('src/winterdex/routes.ts');
-  check('Fahrten: ebenso', /columnExists\(sb, 'route_run', 'zustand'\)/.test(routes) && routes.includes("${runZustandCol ? ', zustand' : ''}"));
+  check('Fahrten: ebenso', /columnExists\(sb, 'route_run', 'zustand'\)/.test(routes) && routes.includes("${runZustandCol !== false ? ', zustand' : ''}"));
   const det = lies('src/winterdex/pages/OperationDetail.tsx');
   check('Einsatz-Ansicht: Karte „Zustand vor Ort“ nur mit Angabe', /\{zustandText\(op\.zustand\) && \(/.test(det) && det.includes('Zustand vor Ort'));
   const texte = [lies('src/winterdex/report.ts'), lies('src/winterdex/routeReport.ts'), lies('src/winterdex/pruefen.ts')].join('\n');

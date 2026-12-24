@@ -24,7 +24,7 @@ import { fmtDateTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
 import { GPS_WEAK_M } from './einsatz/gps';
 import { quelleListe, weatherLabel } from './labels';
-import { excelWetter, herkunftText, quellenTexte, wetterImBericht, type WetterBeleg, type WetterInfo } from './wetterBeleg';
+import { excelWetter, herkunftText, quellenTexte, wetterImBericht, wetterKarte, type WetterBeleg, type WetterInfo, type WetterJe } from './wetterBeleg';
 import type { RunMeta } from './routes';
 import {
   ACTION_LABELS,
@@ -137,7 +137,9 @@ const proofCode = (hash: string | null | undefined) => (hash ? hash.slice(0, 12)
 const hatWetter = (w: Map<string, WetterInfo> | null | undefined, xs: Array<{ id: string }>) => !!w && xs.some((x) => wetterImBericht(w.get(x.id)));
 const WETTER_SPALTEN = (an: boolean) => (an ? [{ header: $t('wd.exportLists.wetterKurzsatz'), width: 48 }, { header: $t('wd.exportLists.wetterPruefcode') }] : []);
 /** Info-Blatt: Herkunft nach den enthaltenen Stufen (Analyse 15 Min. / Stundenwerte nachträglich), Quellen nur der enthaltenen Belege */
-function wetterInfo(w: Map<string, WetterInfo> | null | undefined, xs: Array<{ id: string }>): [string, XlsxValue][] {
+function wetterInfo(ladung: WetterJe | undefined, xs: Array<{ id: string }>): [string, XlsxValue][] {
+  if (ladung === 'fehler') return [[$t('wd.exportLists.wetterverlauf'), $t('wd.wetterBeleg.nichtGeladenImBericht')]];
+  const w = wetterKarte(ladung);
   if (!hatWetter(w, xs)) return [];
   const belege = xs.map((x) => w?.get(x.id)?.beleg).filter((b): b is WetterBeleg => !!b);
   const q = quellenTexte(belege);
@@ -175,8 +177,8 @@ export interface OperationExportInput {
   period: ExportPeriod;
   /** gewähltes Objekt (null = alle) */
   propertyId: string | null;
-  /** Wetterverlauf je Einsatz (wetter_beleg) — mit Daten kommen die Spalten „Wetter (Kurzsatz)“, „Wetter-Prüfcode“ dazu */
-  wetter?: Map<string, WetterInfo> | null;
+  /** Wetterverlauf je Einsatz (wetter_beleg) — mit Daten kommen die Spalten „Wetter (Kurzsatz)“, „Wetter-Prüfcode“ dazu; 'fehler' steht im Info-Blatt */
+  wetter?: WetterJe;
 }
 
 export function operationSheets(input: OperationExportInput): XlsxSheet[] {
@@ -185,7 +187,8 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
   const valid = ops.filter((o) => !o.canceled);
   const canceled = ops.filter((o) => o.canceled);
   const gone = $t('wd.exportLists.objektNichtMehrVorhanden');
-  const mitWetter = hatWetter(input.wetter, valid);
+  const wetterJe = wetterKarte(input.wetter);
+  const mitWetter = hatWetter(wetterJe, valid);
   // Ausführung (Hand/Gerät/Fahrzeug) nur, wenn im Zeitraum mindestens ein gültiger Einsatz eine Angabe hat (sonst Liste
   // ohne diese Spalten). Mit Angaben IMMER dieselben Spalten (alle Maßnahmen, alle Ausführungen, ohne Angabe) — wer mit
   // Formeln weiterrechnet, braucht jeden Monat dieselbe Spaltenfolge.
@@ -215,7 +218,7 @@ export function operationSheets(input: OperationExportInput): XlsxSheet[] {
       gpsCell(op),
       op.notes,
       proofCode(op.entry_hash),
-      ...(mitWetter ? excelWetter(input.wetter?.get(op.id), 'operation') : []),
+      ...(mitWetter ? excelWetter(wetterJe?.get(op.id), 'operation') : []),
     ];
   });
 
@@ -534,8 +537,8 @@ export interface RunExportInput {
   period: ExportPeriod;
   /** Beschreibung des Filters, z. B. „Alle Fahrten“ oder der Streckenname */
   filterLabel: string;
-  /** Wetterverlauf je Fahrt (wetter_beleg) — mit Daten zwei Spalten mehr */
-  wetter?: Map<string, WetterInfo> | null;
+  /** Wetterverlauf je Fahrt (wetter_beleg) — mit Daten zwei Spalten mehr; 'fehler' steht im Info-Blatt */
+  wetter?: WetterJe;
 }
 
 const $FREE_RUN = () => $t('wd.exportLists.freieFahrtOhneVorlage');
@@ -556,7 +559,8 @@ export function runSheets(input: RunExportInput): XlsxSheet[] {
   const valid = runs.filter((r) => !r.canceled);
   const canceled = runs.filter((r) => r.canceled);
   const routeName = (r: RunMeta) => r.route_name ?? FREE_RUN;
-  const mitWetter = hatWetter(input.wetter, valid);
+  const wetterJe = wetterKarte(input.wetter);
+  const mitWetter = hatWetter(wetterJe, valid);
 
   const rows = valid.map((r) => [
     r.started_at,
@@ -575,7 +579,7 @@ export function runSheets(input: RunExportInput): XlsxSheet[] {
     runFlags(r),
     r.notes,
     proofCode(r.entry_hash),
-    ...(mitWetter ? excelWetter(input.wetter?.get(r.id), 'run') : []),
+    ...(mitWetter ? excelWetter(wetterJe?.get(r.id), 'run') : []),
   ]);
 
   interface Sum {
