@@ -9,6 +9,7 @@ import { ArrowLeft } from 'lucide-react';
 import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { useInst } from '../context';
 import type { StoredProfile } from './api';
+import { steuersaetze } from './invoice';
 import { cleanAccounting, resolveAccounting, revenueKeys, revenueLabel, type AccountingSettings } from './accountingExport';
 import { errText } from './util';
 import { parseEuro } from '../vertrag/vertragLogik';
@@ -195,7 +196,7 @@ function Form({ initial }: { initial: StoredProfile }) {
               Umsatzsteuer-Satz
             </div>
             <div className="idx-status-pick" role="radiogroup" aria-label="Umsatzsteuer-Satz">
-              {[de ? 19 : 20, de ? 7 : 13, 10].filter((v, i, a) => a.indexOf(v) === i).map((v) => chip(p.vatRate === v, `${v} % USt`, () => set('vatRate', v)))}
+              {steuersaetze(p.land).map((v) => chip(p.vatRate === v, `${v} % USt`, () => set('vatRate', v)))}
             </div>
           </div>
         )}

@@ -70,7 +70,23 @@ check('Ausstellen mit eingetragenen 0 % geht', geht === 'RE-9' && gesendet.lengt
 
 const p = A.vollesProfil('DE', 'Betrieb', { land: null, vatRate: null, paymentDays: null, iban: 'X', hourlyRateCents: 6500 });
 check('Firmendaten mit leerem Land und Satz: Vorgaben gelten, der Rest bleibt', p.land === 'DE' && p.vatRate === 19 && p.paymentDays === 14 && p.iban === 'X' && p.hourlyRateCents === 6500, p);
-check('Firmendaten: gespeichertes Land bestimmt den Satz, eingetragene 0 bleibt', A.vollesProfil('AT', 'B', { land: 'DE' }).vatRate === 19 && A.vollesProfil('AT', 'B', { vatRate: 0 }).vatRate === 0);
+
+// Land in der App umgestellt: Im Profil steht noch das alte (das Portal schreibt es beim Speichern mit hinein)
+const alt = { legalName: 'Betrieb', land: 'AT', vatRate: 20, uid: 'X' };
+const um = await oeffnen(beleg({}, { recipient: { name: 'Kunde', land: 'DE', private: true } }), 'DE', alt);
+check('Landwechsel AT → DE: Land, 19 % und deutsche Rechtssätze', um.p.land === 'DE' && um.p.vatRate === 19 && saetze(um.draft) === '19 0 10 19' && /§ 14b Abs\. 1/.test(J(I.legalNotes(um.draft, um.p))) && /§ 19 Abs\. 1 UStG/.test(J(I.legalNotes({ ...um.draft, vatMode: 'kleinunternehmer' }, um.p))), [um.p, I.legalNotes(um.draft, um.p)]);
+check('Landwechsel DE → AT: 20 % statt 19 % oder 7 %', [19, 7].every((v) => { const q = A.vollesProfil('AT', 'B', { land: 'DE', vatRate: v }); return q.land === 'AT' && q.vatRate === 20; }));
+check('eigener Satz, den es im Land gibt, bleibt', A.vollesProfil('DE', 'B', { land: 'AT', vatRate: 7 }).vatRate === 7 && A.vollesProfil('AT', 'B', { vatRate: 13 }).vatRate === 13 && A.vollesProfil('AT', 'B', { vatRate: 10 }).vatRate === 10 && A.vollesProfil('CH', 'B', { vatRate: 8.1 }).vatRate === 8.1);
+await um.geld.saveProfile('o', 'DE', 'Betrieb', { iban: 'DE1' });
+const danach = await um.geld.profile('o', 'DE', 'Betrieb');
+check('nächstes Speichern im Portal zieht das gespeicherte Land nach', danach.land === 'DE' && danach.vatRate === 19 && danach.iban === 'DE1' && danach.uid === 'X', danach);
+const offen = A.supabaseGeld(fakeClient({ org: [{ id: 'o', name: 'Betrieb', land: 'DE', invoice_profile: alt }] }));
+const frisch = await offen.profile('o', 'AT', 'Betrieb');
+check('in der App umgestellt, während das Portal offen ist: das Land am Server zählt', frisch.land === 'DE' && frisch.vatRate === 19, frisch);
+check('Prüffälle: DE mit 10 → 19, AT mit 7 → 20', A.vollesProfil('DE', 'B', { vatRate: 10 }).vatRate === 19 && A.vollesProfil('AT', 'B', { vatRate: 7 }).vatRate === 20);
+const fest = await oeffnen(beleg({ status: 'issued', number: 'RE-1', profile: alt }), 'DE', alt);
+check('ausgestellter Beleg behält sein gespeichertes Profil', J(fest.inv.profile) === J(alt), fest.inv.profile);
+check('Firmendaten bieten nur Sätze des Landes an', J(I.steuersaetze('DE')) === '[19,7]' && J(I.steuersaetze('AT')) === '[20,13,10]' && quelle('src/installateurdex/geld/Firmendaten.tsx').includes('{steuersaetze(p.land).map('));
 
 const an = await oeffnen(beleg({ kind: 'quote', status: 'issued', number: 'AN-1' }, { kind: 'quote' }), 'DE');
 check('ausgestelltes Angebot bleibt, wie es ist', saetze(an.draft) === '0 0 10 0', saetze(an.draft));

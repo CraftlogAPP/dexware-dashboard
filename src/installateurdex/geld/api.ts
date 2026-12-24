@@ -13,7 +13,7 @@ import { quoteLinkUrl } from './angebotLink';
 import { localDay } from './util';
 import { getApp } from '../../apps/registry';
 import { proFehlerText } from '../modusRegel';
-import { defaultVatRate, LANDS, satzGueltig, totals, type InvoiceDeduction, type InvoiceDraft, type InvoiceKind, type InvoiceProfile, type InvoiceLine, type Land, type MaterialLine } from './invoice';
+import { defaultVatRate, LANDS, satzGueltig, steuersaetze, totals, type InvoiceDeduction, type InvoiceDraft, type InvoiceKind, type InvoiceProfile, type InvoiceLine, type Land, type MaterialLine } from './invoice';
 
 export type InvoiceStatus = 'draft' | 'issued' | 'paid' | 'canceled';
 
@@ -177,11 +177,16 @@ export function emptyProfile(land: Land, name = ''): StoredProfile {
   return { legalName: name, street: '', zip: '', city: '', land, vatRate: defaultVatRate(land), paymentDays: 14, laborStepMinutes: 15, prefix: 'RE', quotePrefix: 'AN', materialPrices: {} };
 }
 
-/** Gespeicherte Firmendaten über den Vorgaben, wie App vollesProfil: Leeres (null) und ein ungültiger Steuersatz verdecken keine Vorgabe. */
+/**
+ * Gespeicherte Firmendaten über den Vorgaben, Leeres (null) verdeckt keine Vorgabe (wie App vollesProfil).
+ * Das Land kommt immer vom Betrieb: Beim Speichern landete es mit im Profil, und nach einem Landwechsel in der App blieben Rechnungen
+ * sonst beim alten Land. Dazu gehört der Steuersatz: Passt er nicht zum Land, gilt der Normalsatz. Schweiz: jeder eingetragene Satz.
+ */
 export function vollesProfil(land: Land, name: string, p?: Partial<StoredProfile> | null): StoredProfile {
   const eigene = Object.fromEntries(Object.entries(p ?? {}).filter(([, v]) => v != null)) as Partial<StoredProfile>;
-  const voll: StoredProfile = { ...emptyProfile(LANDS.includes(eigene.land as Land) ? eigene.land! : land, name), ...eigene };
-  return satzGueltig(voll.vatRate) ? voll : { ...voll, vatRate: defaultVatRate(voll.land) };
+  const voll: StoredProfile = { ...emptyProfile(land, name), ...eigene, land };
+  const passt = land === 'CH' ? satzGueltig(voll.vatRate) : steuersaetze(land).includes(voll.vatRate);
+  return passt ? voll : { ...voll, vatRate: defaultVatRate(land) };
 }
 
 /**
@@ -466,10 +471,11 @@ export function supabaseGeld(sb: SupabaseClient): GeldData {
   /** Kennt der Server p_paid_at (NACHTRAG-ZAHLUNGSDATUM)? null = noch nicht ausprobiert */
   let paidAtSupported: boolean | null = null;
   async function readProfile(orgId: string, land: Land, fallbackName: string): Promise<StoredProfile> {
-    const { data, error } = await sb.from('org').select('invoice_profile, name').eq('id', orgId).maybeSingle();
+    const { data, error } = await sb.from('org').select('invoice_profile, name, land').eq('id', orgId).maybeSingle();
     if (error) dbError('Rechnungsdaten konnten nicht geladen werden', error);
-    const row = (data ?? {}) as { invoice_profile?: Partial<StoredProfile> | null; name?: string };
-    return vollesProfil(land, row.name ?? fallbackName, row.invoice_profile);
+    const row = (data ?? {}) as { invoice_profile?: Partial<StoredProfile> | null; name?: string; land?: Land | null };
+    // Land frisch aus derselben Zeile: Es kann in der App umgestellt worden sein, während das Portal offen ist
+    return vollesProfil(LANDS.includes(row.land as Land) ? row.land! : land, row.name ?? fallbackName, row.invoice_profile);
   }
 
   async function getInvoice(id: string): Promise<StoredInvoice | null> {

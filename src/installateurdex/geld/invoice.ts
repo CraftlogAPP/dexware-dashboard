@@ -160,6 +160,9 @@ export function defaultVatRate(land: Land): number {
   return land === 'DE' ? 19 : 20;
 }
 
+/** Wählbare Steuersätze des Betriebs. DE: 19 % und 7 % (§ 12 UStG), einen 10-%-Satz gibt es nur in AT. */
+export const steuersaetze = (land: Land): readonly number[] => (land === 'DE' ? [19, 7] : [20, 13, 10]);
+
 /** Gültiger Steuersatz? 0 % gehört dazu (z. B. Photovoltaik in DE), „fehlt“ nicht. */
 export const satzGueltig = (r: unknown): r is number => typeof r === 'number' && Number.isFinite(r) && r >= 0;
 
