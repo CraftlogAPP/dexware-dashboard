@@ -46,7 +46,7 @@ const FELD: Record<string, string> = {
   get endTime() { return $t('td.report.endzeit'); },
   get start() { return $t('td.report.start'); },
   get end() { return $t('td.report.ziel'); },
-  distanceKm: 'km',
+  get distanceKm() { return $t('td.report.strecke'); },
   get category() { return $t('td.report.art'); },
   get purpose() { return $t('td.report.zweck'); },
   get vehicleId() { return $t('td.report.fahrzeug'); },
@@ -54,9 +54,12 @@ const FELD: Record<string, string> = {
   get mergedTrip() { return $t('td.report.verbundenMitFolgefahrt'); },
 };
 
-/** Wert eines Protokoll-Eintrags lesbar: Zeiten als Datum/Uhrzeit, Art als Wort, verbundene Fahrt als Zeitraum + km. */
-function feldWert(field: string, v: string | undefined): string {
+/** Wert eines Protokoll-Eintrags lesbar: Zeiten als Datum/Uhrzeit, Art als Wort, Fahrzeug mit Namen, Strecke und Zählerstand mit km, verbundene Fahrt als Zeitraum + km. */
+function feldWert(field: string, v: string | undefined, fahrzeuge: readonly Pick<Vehicle, 'id' | 'name'>[]): string {
   if (!v) return '—';
+  // Gespeichert ist die Kennung des Fahrzeugs — gedruckt wird sein Name (24.12.2026)
+  if (field === 'vehicleId') return fahrzeuge.find((f) => f.id === v)?.name ?? $t('td.report.fahrzeugNichtMehrVorhanden');
+  if ((field === 'distanceKm' || field === 'odometerEndKm') && Number.isFinite(Number(v))) return $t('td.report.wertKm', { fmtNum: fmtNum(Number(v)) });
   if (field === 'category') return CATEGORY_LABELS[v as TripCategory] ?? v;
   if ((field === 'startTime' || field === 'endTime') && !Number.isNaN(new Date(v).getTime())) return fmtDateTime(v);
   if (field === 'mergedTrip') {
@@ -67,7 +70,7 @@ function feldWert(field: string, v: string | undefined): string {
 }
 
 /** Änderungsnachweis wie im App-PDF: jede nachträgliche Änderung mit Zeitstempel (geschlossene Form). */
-export function aenderungsnachweisHtml(trips: TripSummary[]): string {
+export function aenderungsnachweisHtml(trips: TripSummary[], fahrzeuge: readonly Pick<Vehicle, 'id' | 'name'>[] = []): string {
   const bearbeitet = trips.filter((t) => t.edits?.length);
   if (bearbeitet.length === 0) return '';
   const eintraege = bearbeitet
@@ -78,8 +81,8 @@ export function aenderungsnachweisHtml(trips: TripSummary[]): string {
             `<li>${fmtDateTime(e.at)} — ${e.changes
               .map((c) =>
                 c.field === 'mergedTrip'
-                  ? `${esc(FELD.mergedTrip)}: ${esc(feldWert(c.field, c.from))}`
-                  : `${esc(FELD[c.field] ?? c.field)}: ${esc(feldWert(c.field, c.from))} → ${esc(feldWert(c.field, c.to))}`,
+                  ? `${esc(FELD.mergedTrip)}: ${esc(feldWert(c.field, c.from, fahrzeuge))}`
+                  : `${esc(FELD[c.field] ?? c.field)}: ${esc(feldWert(c.field, c.from, fahrzeuge))} → ${esc(feldWert(c.field, c.to, fahrzeuge))}`,
               )
               .join('; ')}</li>`,
         )
@@ -127,6 +130,8 @@ export function buildFahrtenbuchHtml(
   periodLabel: string,
   /** Fahrten des Fahrzeugs vor dem Zeitraum — der Kilometerstand läuft fortlaufend weiter. */
   priorTrips: TripSummary[] = [],
+  /** alle Fahrzeuge des Kontos — Namen im Änderungsnachweis, wenn eine Fahrt umgehängt wurde */
+  fahrzeuge: readonly Pick<Vehicle, 'id' | 'name'>[] = [vehicle],
 ): string {
   // Stornierte Fahrten zählen nicht, bleiben aber separat aufgeführt (geschlossene Form).
   const trips = allTrips.filter((t) => !t.canceled);
@@ -218,7 +223,7 @@ export function buildFahrtenbuchHtml(
       ? $t('td.report.kmStandFortlaufendAus')
       : $t('td.report.keinAnfangsKilometerstandBeim')}</div>
   ${canceledRows ? `<h2>${$t('td.report.stornierteFahrten')}</h2><div class="note">${$t('td.report.zaehlenNichtInDen')}</div><ul>${canceledRows}</ul>` : ''}
-  ${aenderungsnachweisHtml(allTrips)}
+  ${aenderungsnachweisHtml(allTrips, fahrzeuge)}
 
   <h2>${$t('td.report.zusammenfassung')}</h2>
   <div class="summary">
@@ -228,7 +233,8 @@ export function buildFahrtenbuchHtml(
     <div><b>${$t('td.report.kmPrivat', { fmtNum5: fmtNum(kmByCategory.private), tag1: '</b>' })}</div>
   </div>
 
-  <div class="footer">
+  <div class="note" style="margin-top:22px">${$t('td.report.schlussFinanzamt')}</div>
+  <div class="footer" style="margin-top:8px">
     <span>${$t('td.report.erstelltMitTourdexTourdex', { tag1: '</span>', tag2: '<span>', fmtDateTime: fmtDateTime(new Date().toISOString()) })}</span>
   </div>
 </body>

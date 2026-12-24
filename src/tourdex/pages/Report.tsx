@@ -63,6 +63,7 @@ export function Report() {
           trips,
           periodLabel,
           priorTrips,
+          vehiclesState.data ?? [vehicle],
         );
         return html;
       });

@@ -77,6 +77,17 @@ check('Versprechen „Änderungen werden protokolliert“ steht drin …', html.
 check('… und der Änderungsnachweis wird gedruckt', html.includes('Änderungsnachweis (nachträglich bearbeitete Fahrten *)'));
 check('Änderung lesbar: Art Privat → Geschäftlich', /Art: Privat → Geschäftlich/.test(html), html.slice(html.indexOf('Änderungsnachweis'), html.indexOf('Änderungsnachweis') + 600));
 check('Verbundene Fahrt mit Zeitraum und km', /Verbunden mit Folgefahrt: 25\.11\.2026, [0-9:]+ Uhr – [0-9:]+ Uhr, 4,2 km/.test(html));
+// Seit 24.12.2026 wie die App: kein „zeitnah“ (von Hand Nachgetragenes ist es nicht), Schlusssatz, lesbare Werte
+check('Kasten behauptet nicht mehr „zeitnah“', !/zeitnah/.test(html) && /Die Fahrten wurden\s+erfasst \(GPS-gestützt bzw\. manuell, je Eintrag gekennzeichnet\)/.test(html));
+check('Schlusssatz der App: vor Abgabe beim Finanzamt prüfen', html.includes('Bitte Einträge vor Abgabe beim Finanzamt prüfen.'));
+{
+  const um = { ...basis, id: 'c', start_time: '2026-11-27T07:00:00.000Z', end_time: '2026-11-27T07:20:00.000Z', edits: [{ at: '2026-11-28T09:00:00.000Z', changes: [{ field: 'vehicleId', from: 'v2', to: 'v1' }, { field: 'distanceKm', from: '7.3', to: '1207.5' }, { field: 'odometerEndKm', from: undefined, to: '45210' }] }] };
+  const h = REP.buildFahrtenbuchHtml('chef@muster.example', fz, [um], 'November 2026', [], [fz, { id: 'v2', name: 'Transporter Blau' }]);
+  check('Änderungsnachweis: Fahrzeug mit Namen, nie die interne Kennung', h.includes('Fahrzeug: Transporter Blau → Firmenwagen') && !/Fahrzeug: v2|→ v1/.test(h));
+  check('Änderungsnachweis: Strecke und Zählerstand als Zahl mit km', h.includes('Strecke: 7,3 km → 1.207,5 km') && h.includes('km-Stand Ende: — → 45.210 km'));
+  const weg = REP.buildFahrtenbuchHtml('chef@muster.example', fz, [um], 'November 2026');
+  check('… gelöschtes Fahrzeug: Klartext statt Kennung', weg.includes('Fahrzeug: (Fahrzeug nicht mehr vorhanden) → Firmenwagen'));
+}
 check('Pause unter der Uhrzeit', /Pause [0-9]{2}:[0-9]{2} Uhr – [0-9]{2}:[0-9]{2} Uhr/.test(html));
 check('Sternchen an der bearbeiteten Fahrt', html.includes('25.11.2026 *'));
 const html2 = REP.buildFahrtenbuchHtml('chef@muster.example', fz, [ohne], 'November 2026');
