@@ -62,17 +62,18 @@ export interface Entwarnung {
 /** Was dasteht, wenn nichts Fälliges gefunden wurde. Ohne geprüfte App gibt es keine Entwarnung. */
 export function entwarnung(liste: GeprueftListe): Entwarnung {
   const { geprueft, fehler, ohne } = liste;
-  const nichts = `Nichts fällig in ${aufzaehlung(geprueft)}`;
   if (fehler.length > 0) {
     return {
       haken: false,
       titel: nichtGeladen(fehler),
-      saetze: ['Bitte lade die Seite neu.', ...(geprueft.length > 0 ? [`${nichts}.`] : []), ...lueckenSaetze({ fehler: [], ohne })],
+      saetze: ['Bitte lade die Seite neu.', ...(geprueft.length > 0 ? [`Nichts fällig in ${aufzaehlung(geprueft)}.`] : []), ...lueckenSaetze({ fehler: [], ohne })],
     };
   }
   if (geprueft.length === 0) return { haken: false, titel: lueckenSaetze({ fehler: [], ohne })[0] ?? '', saetze: [] };
-  // „Alles erledigt“ nur, wenn wirklich jede angemeldete App geprüft wurde
-  return ohne.length > 0
-    ? { haken: true, titel: nichts, saetze: lueckenSaetze({ fehler: [], ohne }) }
-    : { haken: true, titel: 'Alles erledigt', saetze: [`${nichts}.`] };
+  // nie „Alles erledigt“: gelesen werden nur Fristen, keine Mängel und Sperren
+  return {
+    haken: true,
+    titel: 'Nichts fällig',
+    saetze: [`Geprüft sind nur die Fristen in ${aufzaehlung(geprueft)}. Offene Mängel stehen in der jeweiligen App.`, ...lueckenSaetze({ fehler: [], ohne })],
+  };
 }

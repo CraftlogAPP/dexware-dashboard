@@ -5,7 +5,7 @@
 
 import { fmtDate, fmtDateTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
-import { dueStatus, skLabel, type DueStatus } from './labels';
+import { geraeteStand, skLabel, type GeraeteStand } from './labels';
 import {
   LEGAL_BASIS,
   RESULT_LABELS,
@@ -22,7 +22,8 @@ function esc(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
-const DUE_TEXT: Record<DueStatus, string> = {
+const DUE_TEXT: Record<GeraeteStand, string> = {
+  failed: 'NICHT BESTANDEN',
   ok: 'ok',
   soon: 'bald fällig',
   overdue: 'ÜBERFÄLLIG',
@@ -40,12 +41,22 @@ export function buildReportHtml(
   customer: Customer | null,
   rows: DeviceRow[],
 ): string {
-  const overdue = rows.filter((r) => dueStatus(r.device.next_due_date) === 'overdue');
+  const stand = (r: DeviceRow) => geraeteStand(r.device.next_due_date, r.lastResult);
+  const overdue = rows.filter((r) => stand(r) === 'overdue');
+  const failed = rows.filter((r) => stand(r) === 'failed');
+  const nie = rows.filter((r) => stand(r) === 'none');
+  // Kopf nennt nur, was es gibt; „keine überfällig“ nie neben nicht bestandenen (Frist ebenfalls vorbei) oder nie geprüften Geräten
+  const offen = [
+    failed.length > 0 ? `${failed.length} NICHT BESTANDEN` : '',
+    overdue.length > 0 ? `${overdue.length} ÜBERFÄLLIG` : '',
+    nie.length > 0 ? `${nie.length} ungeprüft` : '',
+  ].filter(Boolean);
 
   const tableRows = rows
-    .map(({ device: d, lastInspectedAt, lastResult }) => {
-      const st = dueStatus(d.next_due_date);
-      return `<tr class="${st === 'overdue' ? 'overdue' : ''}">
+    .map((r) => {
+      const { device: d, lastInspectedAt, lastResult } = r;
+      const st = stand(r);
+      return `<tr class="${st === 'overdue' || st === 'failed' ? 'overdue' : ''}">
         <td>${esc(d.name)}${d.device_type ? `<div class="note">${esc(d.device_type)}</div>` : ''}</td>
         <td class="mono">${esc(d.qr_code ?? '—')}</td>
         <td>${esc(skLabel(d.protection_class))}</td>
@@ -89,9 +100,7 @@ export function buildReportHtml(
         }</div>`
       : '<div class="meta">Alle Geräte des Betriebs</div>'
   }
-  <div class="meta">Geräte: ${rows.length}${
-    overdue.length > 0 ? ` · davon ${overdue.length} ÜBERFÄLLIG` : ' · keine überfällig'
-  }</div>
+  <div class="meta">Geräte: ${rows.length} · ${offen.join(' · ') || 'keine überfällig'}</div>
   <div class="legal">${esc(LEGAL_BASIS)}</div>
 
   <table>

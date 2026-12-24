@@ -1,7 +1,7 @@
 // PrüfDex — Geräteliste (Prüfbuch) und Prüfungen im Zeitraum als Excel-Liste (Dashboard). Reine Logik ohne React.
 //
 // Zweck: AUSWERTEN und ABRECHNEN (Fristen je Kunde planen, geprüfte Geräte je Kunde abrechnen). Kein Nachweis — eine
-// Excel-Datei lässt sich beliebig ändern; rechtssicher bleibt das Prüfprotokoll (PDF) aus PrüfDex.
+// Excel-Datei lässt sich beliebig ändern; als Nachweis dient das Prüfprotokoll (PDF) aus PrüfDex.
 // Aufbau:
 //   Geräteliste: „Geräte“ (Filter wie die Seite: Kunde + Fälligkeit; Status = dieselbe Ampel wie im Dashboard) + „Info“
 //   Prüfungen:   „Prüfungen“ (nur gültige, chronologisch, Messwerte als Zahl), „Je Kunde“ (Abrechnungsgrundlage),
@@ -11,7 +11,7 @@
 import { excelSerial, ExportNotice, type XlsxCell, type XlsxSheet, type XlsxValue } from '../lib/xlsx';
 import { fmtDateTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
-import { dueStatus, parseMeasure, skLabel, type DueStatus } from './labels';
+import { geraeteStand, parseMeasure, skLabel, type GeraeteStand } from './labels';
 import {
   MEASUREMENTS,
   RESULT_LABELS,
@@ -26,7 +26,7 @@ import {
 export const EXPORT_TZ = 'Europe/Berlin';
 
 export const EXPORT_NOTE =
-  'Arbeitsliste zum Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; rechtssicherer Nachweis ist das Prüfprotokoll (PDF) aus PrüfDex.';
+  'Arbeitsliste zum Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; als Nachweis dient das Prüfprotokoll (PDF) aus PrüfDex.';
 
 export interface ExportPeriod {
   /** yyyy-mm-dd aus dem Filter (lokale Kalendertage) */
@@ -41,15 +41,19 @@ export function periodLabel(p: ExportPeriod): string {
 }
 
 /** Status-Texte wie die Ampel im Dashboard (badges.tsx → DueBadge). */
-export const DUE_TEXT: Record<DueStatus, string> = { overdue: 'überfällig', soon: 'bald fällig', ok: 'ok', none: 'ungeprüft' };
+export const DUE_TEXT: Record<GeraeteStand, string> = { failed: 'nicht bestanden', overdue: 'überfällig', soon: 'bald fällig', ok: 'ok', none: 'ungeprüft' };
 export const RETIRED_TEXT = 'ausgesondert';
 /** Beschriftung des Fälligkeits-Filters (wie die Auswahl auf der Geräte-Seite). */
-const DUE_FILTER: Record<DueStatus, string> = { overdue: 'Überfällig', soon: 'Bald fällig', ok: 'Frist ok', none: 'Ungeprüft' };
+const DUE_FILTER: Record<GeraeteStand, string> = { failed: 'Nicht bestanden', overdue: 'Überfällig', soon: 'Bald fällig', ok: 'Frist ok', none: 'Ungeprüft' };
 
 /** Fälligkeits-Filter der Geräte-Seite — EINE Quelle für Tabelle und Excel-Liste. */
-export function filterByDue<T extends Pick<Device, 'next_due_date' | 'retired'>>(devices: T[], due: '' | DueStatus): T[] {
+export function filterByDue<T extends Pick<Device, 'id' | 'next_due_date' | 'retired'>>(
+  devices: T[],
+  due: '' | GeraeteStand,
+  letzte: ReadonlyMap<string, Pick<LastInspection, 'result'>>,
+): T[] {
   // ausgesonderte haben keine Frist mehr — so zählt auch die Übersicht
-  return due ? devices.filter((d) => !d.retired && dueStatus(d.next_due_date) === due) : devices;
+  return due ? devices.filter((d) => !d.retired && geraeteStand(d.next_due_date, letzte.get(d.id)?.result) === due) : devices;
 }
 
 const NO_CUSTOMER = '(ohne Kunde)';
@@ -92,13 +96,13 @@ export interface DeviceExportInput {
   /** gewählter Kunde (null = alle) */
   customerId: string | null;
   /** Fälligkeits-Filter der Seite ('' = alle) */
-  due: '' | DueStatus;
+  due: '' | GeraeteStand;
 }
 
 export function deviceSheets(input: DeviceExportInput): XlsxSheet[] {
   const custs = new Map(input.customers.map((c) => [c.id, c]));
   const custName = (d: Device) => (d.customer_id ? (custs.get(d.customer_id)?.name ?? null) : null);
-  const list = filterByDue(input.devices, input.due);
+  const list = filterByDue(input.devices, input.due, input.lastByDevice);
   if (list.length === 0) {
     throw new ExportNotice(input.customerId || input.due ? 'Keine Geräte mit den gewählten Filtern.' : 'Noch keine Geräte angelegt.');
   }
@@ -128,13 +132,13 @@ export function deviceSheets(input: DeviceExportInput): XlsxSheet[] {
       last?.inspected_at ?? null,
       last ? resultText(last.result) : null,
       d.next_due_date,
-      d.retired ? RETIRED_TEXT : DUE_TEXT[dueStatus(d.next_due_date)],
+      d.retired ? RETIRED_TEXT : DUE_TEXT[geraeteStand(d.next_due_date, last?.result)],
       d.retired ? (d.retired_at ?? null) : null,
     ];
   });
 
   const active = sorted.filter((d) => !d.retired);
-  const countDue = (s: DueStatus) => active.filter((d) => dueStatus(d.next_due_date) === s).length;
+  const countDue = (s: GeraeteStand) => active.filter((d) => geraeteStand(d.next_due_date, input.lastByDevice.get(d.id)?.result) === s).length;
   const cust = input.customerId ? custs.get(input.customerId) : undefined;
 
   return [
@@ -168,6 +172,7 @@ export function deviceSheets(input: DeviceExportInput): XlsxSheet[] {
       ['Erstellt', created()],
       ['Geräte', int(sorted.length)],
       ['In Betrieb', int(active.length)],
+      ['davon nicht bestanden', int(countDue('failed'))],
       ['davon überfällig', int(countDue('overdue'))],
       ['davon bald fällig', int(countDue('soon'))],
       ['davon Frist ok', int(countDue('ok'))],
@@ -177,7 +182,7 @@ export function deviceSheets(input: DeviceExportInput): XlsxSheet[] {
       ['Hinweis', EXPORT_NOTE],
       [
         'Status',
-        'Stand „Erstellt“, dieselbe Ampel wie im Dashboard: überfällig = Prüffrist vor heute · bald fällig = innerhalb eines Monats · ok = später · ungeprüft = keine Frist hinterlegt. Ausgesonderte Geräte zählen nicht zu den Fristen.',
+        'Stand „Erstellt“, dieselbe Ampel wie im Dashboard: nicht bestanden = letzte Prüfung nicht bestanden, Nachprüfung nötig · überfällig = Prüffrist vor heute · bald fällig = innerhalb eines Monats · ok = später · ungeprüft = keine Frist hinterlegt. Ausgesonderte Geräte zählen nicht zu den Fristen.',
       ],
       ['Letzte Prüfung', 'Jüngste gültige (nicht stornierte) Prüfung des Geräts.'],
     ]),

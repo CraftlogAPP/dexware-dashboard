@@ -122,8 +122,23 @@ for (const [app, a] of Object.entries(APPS)) {
 console.log('pruefdex');
 const pd = await lade('src/pruefdex/exportLists.ts');
 const gestern = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
-const gefiltert = pd.filterByDue([{ id: 1, next_due_date: gestern, retired: false }, { id: 2, next_due_date: gestern, retired: true }], 'overdue');
+const gefiltert = pd.filterByDue([{ id: 1, next_due_date: gestern, retired: false }, { id: 2, next_due_date: gestern, retired: true }, { id: 3, next_due_date: gestern, retired: false }], 'overdue', new Map([[3, { result: 'failed' }]]));
 check('Filter „überfällig“ ohne ausgesonderte Geräte (wie die Kachel)', gefiltert.length === 1 && gefiltert[0].id === 1);
+// Prüflisten-PDF: Kopfzeile nennt nur, was es gibt; „keine überfällig“ nie neben einem nicht bestandenen Gerät
+const { buildReportHtml: pruefliste } = await lade('src/pruefdex/report.ts');
+const inTagen = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const geraet = (name, frist, lastResult) => ({ device: { id: name, name, next_due_date: inTagen(frist), interval_months: 12, protection_class: 'I' }, lastInspectedAt: inTagen(-30), lastResult });
+const kopf = (...rows) => pruefliste({ name: 'Muster GmbH' }, null, rows).match(/Geräte: [^<]*/)[0];
+const gut = geraet('Lampe', 200, 'passed');
+const alt = geraet('Trommel', -10, 'passed');
+const durch = geraet('Schleifer', -21, 'failed'); // vor drei Wochen durchgefallen, Frist genauso alt
+check('Prüfliste: alles gut → „keine überfällig“', kopf(gut) === 'Geräte: 1 · keine überfällig', kopf(gut));
+check('Prüfliste: durchgefallen mit alter Frist → nur „1 NICHT BESTANDEN“', kopf(gut, durch) === 'Geräte: 2 · 1 NICHT BESTANDEN', kopf(gut, durch));
+check('Prüfliste: dazu ein überfälliges', kopf(gut, durch, alt) === 'Geräte: 3 · 1 NICHT BESTANDEN · 1 ÜBERFÄLLIG', kopf(gut, durch, alt));
+const nie = { device: { ...gut.device, name: 'Neu', next_due_date: null }, lastInspectedAt: null, lastResult: null };
+check('Prüfliste: nie geprüfte werden genannt, dann auch kein „keine überfällig“', kopf(nie, nie) === 'Geräte: 2 · 2 ungeprüft' && kopf(gut, durch, alt, nie) === 'Geräte: 4 · 1 NICHT BESTANDEN · 1 ÜBERFÄLLIG · 1 ungeprüft', [kopf(nie, nie), kopf(gut, durch, alt, nie)]);
+check('Geräteliste (Excel) ohne „rechtssicher“', !/rechtssicher/i.test(quelle('src/pruefdex/exportLists.ts')));
+check('Prüfliste: nur überfällig', kopf(gut, alt) === 'Geräte: 2 · 1 ÜBERFÄLLIG', kopf(gut, alt));
 const geraete = quelle('src/pruefdex/pages/Devices.tsx');
-check('Geräte: Suche gilt für Tabelle und Excel', geraete.includes('filterByDue(allDevices, due).filter((d) => gesucht(d, custNames))') && geraete.includes('devices.filter((d) => gesucht(d, new Map('));
+check('Geräte: Suche gilt für Tabelle und Excel', geraete.includes('filterByDue(allDevices, due, letzte).filter((d) => gesucht(d, custNames))') && geraete.includes('devices.filter((d) => gesucht(d, new Map('));
 ende();

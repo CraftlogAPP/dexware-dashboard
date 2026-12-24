@@ -7,7 +7,7 @@ import { fmtDate } from '../../lib/format';
 import { fetchCustomers, fetchDevice, fetchInspections } from '../api';
 import { DeviceDialog, InspectionDialog } from '../dialogs';
 import { DueBadge, ResultBadge } from '../badges';
-import { dueStatus, nameMap, skLabel } from '../labels';
+import { geraeteStand, nameMap, skLabel } from '../labels';
 import type { Customer, Device, Inspection } from '../types';
 
 interface Data {
@@ -46,7 +46,7 @@ export function DeviceDetail() {
             </p>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <h1 style={{ marginBottom: 0 }}>{device.name}</h1>
-              <DueBadge status={dueStatus(device.next_due_date)} />
+              <DueBadge status={geraeteStand(device.next_due_date, inspections.find((i) => !i.canceled)?.result)} />
             </div>
             <p className="muted">
               {device.device_type ?? '—'}

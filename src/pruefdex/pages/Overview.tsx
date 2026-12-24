@@ -13,7 +13,7 @@ import {
   type InspMeta,
 } from '../api';
 import { DueBadge, ResultBadge } from '../badges';
-import { dueStatus, lastInspectionByDevice, nameMap } from '../labels';
+import { geraeteStand, lastInspectionByDevice, nameMap, type GeraeteStand } from '../labels';
 import type { Customer, Device } from '../types';
 import { Kachel } from '../../pruefen/DashListen';
 
@@ -60,18 +60,21 @@ export function Overview() {
       <LoadGuard state={state}>
         {({ devices, customers, meta }) => {
           const custNames = nameMap(customers);
-          const overdue = devices.filter((d) => dueStatus(d.next_due_date) === 'overdue');
-          const soon = devices.filter((d) => dueStatus(d.next_due_date) === 'soon');
+          const lastByDevice = lastInspectionByDevice(meta);
+          const stand = (d: Device) => geraeteStand(d.next_due_date, lastByDevice.get(d.id)?.result);
+          const mit = (s: GeraeteStand) => devices.filter((d) => stand(d) === s);
+          const failed = mit('failed');
+          const overdue = mit('overdue');
+          const soon = mit('soon');
           // ohne Prüfung: jetzt fällig, also vor „bald fällig“ (Reihenfolge wie unter „Vor Ort“)
-          const nie = devices.filter((d) => dueStatus(d.next_due_date) === 'none');
+          const nie = mit('none');
           const now = Date.now();
           const dayMs = 24 * 60 * 60 * 1000;
           const insp30 = meta.filter(
             (i) => now - new Date(i.inspected_at).getTime() <= 30 * dayMs,
           );
           const failed30 = insp30.filter((i) => i.result === 'failed');
-          const lastByDevice = lastInspectionByDevice(meta);
-          const dueDevices = [...overdue, ...nie, ...soon];
+          const dueDevices = [...failed, ...overdue, ...nie, ...soon];
           const recent = meta.slice(0, 10);
           const devNames = nameMap(devices);
 
@@ -81,6 +84,11 @@ export function Overview() {
               {/* leerer Betrieb: keine Reihe aus Nullen — dort führen die „Ersten Schritte“ weiter */}
               {(devices.length > 0 || customers.length > 0 || meta.length > 0) && (
                 <div className="kpi-grid">
+                  {failed.length > 0 && (
+                    <Kachel zu="geraete?faellig=failed" name="Nicht bestanden" wert={failed.length} ton="rot">
+                      Nachprüfung nötig
+                    </Kachel>
+                  )}
                   <Kachel zu="geraete?faellig=overdue" name="Überfällig" wert={overdue.length} ton={overdue.length > 0 ? 'rot' : undefined}>
                     Prüffrist überschritten
                   </Kachel>
@@ -136,7 +144,7 @@ export function Overview() {
                               <td>{last ? fmtDate(last.inspected_at) : '—'}</td>
                               <td>{d.next_due_date ? fmtDate(d.next_due_date) : '—'}</td>
                               <td>
-                                <DueBadge status={dueStatus(d.next_due_date)} />
+                                <DueBadge status={stand(d)} />
                               </td>
                             </tr>
                           );

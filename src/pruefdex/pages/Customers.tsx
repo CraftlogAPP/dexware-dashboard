@@ -4,13 +4,15 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
-import { deleteCustomer, fetchCustomers, fetchDevices, saveCustomer } from '../api';
-import { dueStatus } from '../labels';
+import { deleteCustomer, fetchCustomers, fetchDevices, fetchInspectionMeta, saveCustomer, type InspMeta } from '../api';
+import { geraeteStand, lastInspectionByDevice } from '../labels';
 import type { Customer, Device } from '../types';
 
 interface Data {
   customers: Customer[];
   devices: Device[];
+  /** jüngste gültige Prüfung je Gerät */
+  letzte: ReadonlyMap<string, InspMeta>;
 }
 
 export function Customers() {
@@ -19,11 +21,12 @@ export function Customers() {
   const [editing, setEditing] = useState<Customer | 'new' | null>(null);
 
   const state = useAsync<Data>(async () => {
-    const [customers, devices] = await Promise.all([
+    const [customers, devices, meta] = await Promise.all([
       fetchCustomers(client),
       fetchDevices(client),
+      fetchInspectionMeta(client),
     ]);
-    return { customers, devices };
+    return { customers, devices, letzte: lastInspectionByDevice(meta) };
   }, [client]);
 
   async function onSave(v: FormValues) {
@@ -70,7 +73,7 @@ export function Customers() {
       </p>
 
       <LoadGuard state={state}>
-        {({ customers, devices }) =>
+        {({ customers, devices, letzte }) =>
           customers.length === 0 ? (
             <div className="card empty">
               Noch keine Kunden. Leg oben mit „＋ Kunde anlegen“ den ersten an — Geräte ordnest du danach dem Kunden zu
@@ -92,23 +95,24 @@ export function Customers() {
                 <tbody>
                   {customers.map((c) => {
                     const devs = devices.filter((d) => d.customer_id === c.id);
-                    const overdue = devs.filter(
-                      (d) => dueStatus(d.next_due_date) === 'overdue',
-                    );
+                    const stand = devs.map((d) => geraeteStand(d.next_due_date, letzte.get(d.id)?.result));
+                    const overdue = stand.filter((x) => x === 'overdue').length;
+                    const failed = stand.filter((x) => x === 'failed').length;
                     return (
                       <tr key={c.id}>
                         <td>
                           <Link to={`../geraete?kunde=${c.id}`}>{c.name}</Link>
+                          {failed > 0 && (
+                            <div style={{ marginTop: 4 }}>
+                              <span className="badge red">{failed} nicht bestanden</span>
+                            </div>
+                          )}
                         </td>
                         <td className="wrap muted">{c.address ?? '—'}</td>
                         <td className="wrap muted">{c.contact ?? '—'}</td>
                         <td>{devs.length}</td>
                         <td>
-                          {overdue.length === 0 ? (
-                            <span className="muted">—</span>
-                          ) : (
-                            <span className="badge red">{overdue.length}</span>
-                          )}
+                          {overdue === 0 ? <span className="muted">—</span> : <span className="badge red">{overdue}</span>}
                         </td>
                         <td>
                           <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
