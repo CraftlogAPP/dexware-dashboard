@@ -77,6 +77,12 @@ a.kpi.pruef-kachel:hover {
   color: var(--muted);
 }
 
+/* ganzer Satz unter einem Schild: bricht um, statt die Tabelle über den Rand zu schieben */
+.pruef-grund {
+  min-width: 116px;
+  white-space: normal;
+}
+
 /* am Handy fehlt in den kompakten Zeilen die Spaltenüberschrift */
 .pruef-nur-handy {
   display: none;
@@ -132,6 +138,15 @@ a.kpi.pruef-kachel:hover {
   /* die einzelnen Punkte stehen auf der Seite der Prüfung */
   .table-wrap.pruef-liste > table[data-karten] > * > tr > [data-zelle='status'] > .pruef-unter {
     display: none;
+  }
+  /* „Neu zu prüfen“: Der Grund ist hier die Hauptsache, also in voller Breite unter dem Namen */
+  .table-wrap.pruef-neu > table[data-karten] > * > tr > [data-zelle='status'] {
+    flex: 1 1 100%;
+    order: 3;
+    text-align: left;
+  }
+  .table-wrap.pruef-neu > table[data-karten] > * > tr > [data-zelle='status'] > .pruef-unter {
+    display: block;
   }
 }
 

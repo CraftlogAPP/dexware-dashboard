@@ -450,7 +450,7 @@ export function EinheitStatus({
         {wegText}
       </span>
     );
-  const satz = mangel?.alt ? <div className="pruef-unter">{altePruefungText(cfg)}</div> : null;
+  const satz = mangel?.alt ? <div className="pruef-unter pruef-grund">{altePruefungText(cfg)}</div> : null;
   if (gesperrt)
     return (
       <>
@@ -483,7 +483,7 @@ export function NeuZuPruefen<U>({ cfg, due, nurMangel, zurueck = '' }: { cfg: Pr
       <div className="section-head">
         <h2>Neu zu prüfen</h2>
       </div>
-      <div className="table-wrap pruef-liste">
+      <div className="table-wrap pruef-liste pruef-neu">
         <table>
           <thead>
             <tr>
