@@ -17,6 +17,17 @@ export function dueStatus(nextDueDate?: string | null): DueStatus {
   return 'ok';
 }
 
+/** Stand eines Geräts: „failed“ = die letzte gültige Prüfung wurde nicht bestanden, die Nachprüfung ist sofort nötig. */
+export type GeraeteStand = DueStatus | 'failed';
+
+/**
+ * Zuletzt nicht bestanden geht vor der Frist: Die Prüfung setzt die Frist auf ihren eigenen Tag, am selben Tag stand das Gerät
+ * bis 24.12.2026 nur als „bald fällig“ da.
+ */
+export function geraeteStand(nextDueDate: string | null | undefined, letztes: 'passed' | 'failed' | null | undefined): GeraeteStand {
+  return letztes === 'failed' ? 'failed' : dueStatus(nextDueDate);
+}
+
 // --- Automatische Grenzwert-Bewertung der Messwerte (schutzklassen-abhängig) ---
 // EINE Quelle: vorOrt/dguv.ts — 1:1 aus der App (mobile/src/lib/dguv.ts) und per Test gegen deren Quelltext
 // abgesichert (tests/pruefdex-vor-ort.test.mjs). Vorher stand hier eine ältere Kopie: '1.234,5' wurde als 1,234

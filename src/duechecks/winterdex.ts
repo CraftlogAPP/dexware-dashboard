@@ -11,7 +11,7 @@ const STALE_MS = 2 * DAY_MS;
 
 // Winterdienst ist saisonal: außerhalb Oktober–April würde die 48-h-Regel
 // jedes aktive Objekt dauerhaft als fällig melden — im Sommer stumm bleiben.
-function inSeason(d = new Date()): boolean {
+export function inSeason(d = new Date()): boolean {
   const m = d.getMonth(); // 0-basiert: Okt=9 … Dez=11, Jan=0 … Apr=3
   return m >= 9 || m <= 3;
 }

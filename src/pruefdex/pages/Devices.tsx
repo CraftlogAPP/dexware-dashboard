@@ -5,14 +5,14 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDate, todayLocalISO } from '../../lib/format';
-import { fetchCustomers, fetchDevices, fetchInspectionMeta, setDeviceRetired } from '../api';
+import { fetchCustomers, fetchDevices, fetchInspectionMeta, setDeviceRetired, type InspMeta } from '../api';
 import { ExcelButton } from '../../components/ExcelButton';
 import { saveSheets } from '../exportActions';
 import { deviceSheets, filterByDue } from '../exportLists';
 import { DeviceDialog } from '../dialogs';
 import { GATE_TEXT, deviceGate } from '../gate';
 import { DueBadge } from '../badges';
-import { dueStatus, lastInspectionByDevice, nameMap, skLabel, type DueStatus } from '../labels';
+import { geraeteStand, lastInspectionByDevice, nameMap, skLabel, type GeraeteStand } from '../labels';
 import type { Device } from '../types';
 import { PdCtx } from '../vorOrt/context';
 import { sucheTrifft } from '../../pruefen/ortsStand';
@@ -25,10 +25,10 @@ export function Devices() {
   const inVorOrt = useContext(PdCtx) !== null;
   const [params] = useSearchParams();
   const [customerId, setCustomerId] = useState(params.get('kunde') ?? '');
-  // Kacheln der Übersicht führen mit ?faellig=overdue, soon bzw. none hierher
-  const [due, setDue] = useState<'' | DueStatus>(() => {
+  // Kacheln der Übersicht führen mit ?faellig=failed, overdue, soon bzw. none hierher
+  const [due, setDue] = useState<'' | GeraeteStand>(() => {
     const f = params.get('faellig');
-    return f === 'overdue' || f === 'soon' || f === 'none' ? f : '';
+    return f === 'failed' || f === 'overdue' || f === 'soon' || f === 'none' ? f : '';
   });
   const [suche, setSuche] = useState('');
   const [editing, setEditing] = useState<Device | 'new' | null>(null);
@@ -36,8 +36,15 @@ export function Devices() {
   // Kundenliste ändert sich durch Filter nicht — einmal laden.
   const custState = useAsync(() => fetchCustomers(client), [client]);
 
-  const devState = useAsync<Device[]>(
-    () => fetchDevices(client, { customerId: customerId || undefined, includeRetired: true }),
+  // mit der jüngsten gültigen Prüfung je Gerät: zuletzt nicht bestanden geht vor der Frist (wie die Übersicht)
+  const devState = useAsync<{ devices: Device[]; letzte: ReadonlyMap<string, InspMeta> }>(
+    async () => {
+      const [devices, meta] = await Promise.all([
+        fetchDevices(client, { customerId: customerId || undefined, includeRetired: true }),
+        fetchInspectionMeta(client),
+      ]);
+      return { devices, letzte: lastInspectionByDevice(meta) };
+    },
     [client, customerId],
   );
 
@@ -135,8 +142,9 @@ export function Devices() {
           </label>
           <label className="field" style={{ flex: 1, minWidth: 160, marginBottom: 0 }}>
             Fälligkeit
-            <select value={due} onChange={(e) => setDue(e.target.value as '' | DueStatus)}>
+            <select value={due} onChange={(e) => setDue(e.target.value as '' | GeraeteStand)}>
               <option value="">Alle</option>
+              <option value="failed">Nicht bestanden</option>
               <option value="overdue">Überfällig</option>
               <option value="soon">Bald fällig</option>
               <option value="ok">Frist ok</option>
@@ -147,9 +155,9 @@ export function Devices() {
       </div>
 
       <LoadGuard state={devState}>
-        {(allDevices) => {
+        {({ devices: allDevices, letzte }) => {
           const custNames = nameMap(custState.data ?? []);
-          const devices = filterByDue(allDevices, due).filter((d) => gesucht(d, custNames));
+          const devices = filterByDue(allDevices, due, letzte).filter((d) => gesucht(d, custNames));
           return devices.length === 0 ? (
             <div className="card empty">{suche.trim() ? `Kein Gerät gefunden für „${suche.trim()}“.` : 'Keine Geräte mit den gewählten Filtern.'}</div>
           ) : (
@@ -187,7 +195,7 @@ export function Devices() {
                           {d.retired ? (
                             <span className="badge">ausgesondert</span>
                           ) : (
-                            <DueBadge status={dueStatus(d.next_due_date)} />
+                            <DueBadge status={geraeteStand(d.next_due_date, letzte.get(d.id)?.result)} />
                           )}
                         </td>
                         <td>
