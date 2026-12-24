@@ -105,7 +105,7 @@ export function Defects() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Gemeldete Mängel im Ampelverfahren (BetrSichV/DGUV R 112-198 sinngemäß) mit
+        Gemeldete Mängel im Ampelverfahren (DGUV R 112-198 sinngemäß) mit
         Erledigungs-Vermerk — die Behebung kommt als Vermerk dazu, der Mangel bleibt im Verlauf. Rot = ablegereif:
         Artikel der Benutzung entziehen und aussondern; Instandsetzung nur durch den Hersteller.
       </p>

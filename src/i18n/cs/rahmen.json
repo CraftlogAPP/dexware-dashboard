@@ -765,7 +765,7 @@
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": "Volba určuje právní základ a lhůtu kontroly: DE/AT údržba odborně způsobilými osobami nejpozději každé 2 roky (DIN 14406-4 resp. TRVB F 124 / ÖNORM F 1053), CH obvykle každé 3 roky (praxe VKF).",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie": "Volba určuje právní základy v PDF: vrata s pohonem musí v celém regionu DACH alespoň jednou ročně zkontrolovat odborně způsobilá osoba (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: praxe VUV/EKAS).",
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "např. Pokrývačství Novák s.r.o.",
- "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Volba určuje právní základy v PDF: OOP proti pádu z výšky musí v celém regionu DACH alespoň každých 12 měsíců zkontrolovat odborně způsobilá osoba (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: praxe VUV/EKAS – vždy navíc údaje výrobce, EN 365).",
+ "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Volba určuje právní základy v PDF. OOP proti pádu z výšky se kontrolují podle potřeby, alespoň jednou ročně: DE odborně způsobilou osobou (pravidlo DGUV 112-198), AT odborně znalou osobou (§ 14 PSA-V), CH podle VUV, Suva a údajů výrobce (obvykle jednou ročně).",
  "rahmen.lib.webOnboarding.zBMetallbauMueller": "např. Kovovýroba Novák s.r.o.",
  "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "Volba určuje lhůty a právní základy v knize kontrol. DE: alespoň každých 12 měsíců způsobilou osobou (pravidlo DGUV 109-017, BetrSichV), řetězy z kruhové oceli navíc každé 3 roky zkouška na trhliny. AT: alespoň jednou za kalendářní rok, nejvýše 15 měsíců odstup (AM-VO § 8). Hodnotit smí jen způsobilá osoba – HebeDex dokumentuje.",
  "rahmen.lib.webOnboarding.zBGeruestbauMueller": "např. Lešení Novák s.r.o.",
