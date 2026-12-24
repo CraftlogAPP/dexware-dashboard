@@ -173,6 +173,14 @@ export function measurementsForRow(values: Record<string, string>, measuredKeys:
 }
 
 /**
+ * Messwerte der jüngsten Prüfung, bei der wirklich gemessen wurde (Prüfungen neueste zuerst). Eine Prüfung ohne Messung
+ * steht als leeres Objekt in der Datenbank und zählt nicht, sonst fehlt danach die Vorbelegung (wie App 382c41f).
+ */
+export function letzteMessung(pruefungen: readonly { measurements?: unknown }[]): unknown {
+  return pruefungen.find((p) => !!p.measurements && typeof p.measurements === 'object' && Object.keys(p.measurements).length > 0)?.measurements;
+}
+
+/**
  * Pfad eines Fotos im privaten Bucket „photos“: <org>/<ordner>/<id>/<n>.jpg (Ordner wie die App).
  * Fester Name je Foto: Ein wiederholter Versuch trifft dieselbe Datei („gibt es schon“ = Erfolg) — keine Waisen.
  */

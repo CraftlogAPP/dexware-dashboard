@@ -2519,8 +2519,8 @@
   "t": "Valet styr de rättsliga grunderna i PDF:en. Personlig skyddsutrustning mot fall besiktigas vid behov, minst en gång per år: DE av en sakkunnig person (DGUV Regel 112-198), AT av en fackkunnig person (§ 14 PSA-V), CH enligt VUV, Suva och tillverkarens anvisningar (vanligtvis en gång per år)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertFristen": {
-  "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: mindestens alle 12 Monate durch eine befähigte Person (DGUV Regel 109-017, BetrSichV), Rundstahlketten zusätzlich alle 3 Jahre Rissprüfung. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Bewerten darf nur die befähigte Person — HebeDex dokumentiert.",
-  "t": "Valet styr intervall och rättsliga grunder i besiktningsboken. DE: minst var 12:e månad av en kompetent person (DGUV Regel 109-017, BetrSichV), rundstålskedjor dessutom sprickprovning vart tredje år. AT: minst en gång per kalenderår, högst 15 månaders mellanrum (AM-VO § 8). Bara den kompetenta personen får bedöma – HebeDex dokumenterar."
+  "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: Frist laut Gefährdungsbeurteilung, die DGUV Regel 109-017 nennt längstens 12 Monate (Rundstahlketten zusätzlich Rissprüfung, längstens 3 Jahre), Prüfung durch eine befähigte Person. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand, durch eine fachkundige Person (AM-VO § 8). Die Bewertung trifft diese Person — HebeDex dokumentiert.",
+  "t": "Valet styr intervall och rättsliga grunder i besiktningsboken. DE: intervall enligt riskbedömningen, DGUV Regel 109-017 anger högst 12 månader (rundstålskedjor dessutom sprickprovning, högst 3 år), kontroll av en kompetent person. AT: minst en gång per kalenderår, högst 15 månaders mellanrum, av en fackkunnig person (AM-VO § 8). Den personen gör bedömningen – HebeDex dokumenterar."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
   "de": "Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).",

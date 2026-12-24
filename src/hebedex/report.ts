@@ -250,7 +250,7 @@ export function buildReportHtml(
 
   ${gpsProofNote(inspections, 'Standort')}
   <div class="footer">
-    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit HebeDex — hebedex.dexware.app</span>
+    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit HebeDex — hebedex.dexware.app. HebeDex ist ein privates Produkt von Dexware, keine Behörden-App und keine Rechtsberatung.</span>
     <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
   </div>
 </body>

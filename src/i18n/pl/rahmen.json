@@ -775,7 +775,7 @@
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "np. Dekarstwo Nowak sp. z o.o.",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Wybór określa podstawy prawne w PDF. ŚOI chroniące przed upadkiem z wysokości są sprawdzane w razie potrzeby, co najmniej raz w roku: DE przez osobę kompetentną (reguła DGUV 112-198), AT przez osobę wykwalifikowaną (§ 14 PSA-V), CH według VUV, Suva i zaleceń producenta (zwykle raz w roku).",
  "rahmen.lib.webOnboarding.zBMetallbauMueller": "np. Konstrukcje Stalowe Nowak sp. z o.o.",
- "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "Wybór określa terminy i podstawy prawne w książce przeglądów. DE: co najmniej co 12 miesięcy przez osobę uprawnioną (reguła DGUV 109-017, BetrSichV), łańcuchy ze stali okrągłej dodatkowo co 3 lata badanie na pęknięcia. AT: co najmniej raz w roku kalendarzowym, maksymalnie 15 miesięcy odstępu (AM-VO § 8). Ocenić może tylko osoba uprawniona – HebeDex dokumentuje.",
+ "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "Wybór określa terminy i podstawy prawne w książce przeglądów. DE: termin według oceny ryzyka, reguła DGUV 109-017 podaje maksymalnie 12 miesięcy (łańcuchy ze stali okrągłej dodatkowo badanie na pęknięcia, maksymalnie 3 lata), przegląd przez osobę uprawnioną. AT: co najmniej raz w roku kalendarzowym, maksymalnie 15 miesięcy odstępu, przez osobę wykwalifikowaną (AM-VO § 8). Oceny dokonuje ta osoba – HebeDex dokumentuje.",
  "rahmen.lib.webOnboarding.zBGeruestbauMueller": "np. Rusztowania Nowak sp. z o.o.",
  "rahmen.lib.webOnboarding.dieTrbs21211": "TRBS 2121-1 precyzuje obowiązki przeglądów z BetrSichV – uzupełniona przez DGUV Information 201-011 (stosowanie rusztowań roboczych, ochronnych i montażowych).",
  "rahmen.lib.webOnboarding.inspektionen": "inspekcje",

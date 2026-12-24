@@ -2558,8 +2558,8 @@
   "t": "Volba určuje právní základy v PDF. OOP proti pádu z výšky se kontrolují podle potřeby, alespoň jednou ročně: DE odborně způsobilou osobou (pravidlo DGUV 112-198), AT odborně znalou osobou (§ 14 PSA-V), CH podle VUV, Suva a údajů výrobce (obvykle jednou ročně)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertFristen": {
-  "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: mindestens alle 12 Monate durch eine befähigte Person (DGUV Regel 109-017, BetrSichV), Rundstahlketten zusätzlich alle 3 Jahre Rissprüfung. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Bewerten darf nur die befähigte Person — HebeDex dokumentiert.",
-  "t": "Volba určuje lhůty a právní základy v knize kontrol. DE: alespoň každých 12 měsíců způsobilou osobou (pravidlo DGUV 109-017, BetrSichV), řetězy z kruhové oceli navíc každé 3 roky zkouška na trhliny. AT: alespoň jednou za kalendářní rok, nejvýše 15 měsíců odstup (AM-VO § 8). Hodnotit smí jen způsobilá osoba – HebeDex dokumentuje."
+  "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: Frist laut Gefährdungsbeurteilung, die DGUV Regel 109-017 nennt längstens 12 Monate (Rundstahlketten zusätzlich Rissprüfung, längstens 3 Jahre), Prüfung durch eine befähigte Person. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand, durch eine fachkundige Person (AM-VO § 8). Die Bewertung trifft diese Person — HebeDex dokumentiert.",
+  "t": "Volba určuje lhůty a právní základy v knize kontrol. DE: lhůta podle posouzení rizik, pravidlo DGUV 109-017 uvádí nejvýše 12 měsíců (řetězy z kruhové oceli navíc zkouška na trhliny, nejvýše 3 roky), kontrola způsobilou osobou. AT: alespoň jednou za kalendářní rok, nejvýše 15 měsíců odstup, odborně znalou osobou (AM-VO § 8). Hodnotí tato osoba – HebeDex dokumentuje."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
   "de": "Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).",

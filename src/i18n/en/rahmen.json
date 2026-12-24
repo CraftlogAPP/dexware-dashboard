@@ -759,7 +759,7 @@
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "e.g. Miller Roofing Ltd",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Your choice sets the legal basis in the PDF. Fall protection PPE is inspected as needed, at least once a year: DE by a competent person (DGUV Regel 112-198), AT by a qualified person (§ 14 PSA-V), CH according to the VUV, Suva and the manufacturer’s instructions (usually once a year).",
  "rahmen.lib.webOnboarding.zBMetallbauMueller": "e.g. Miller Metalwork Ltd",
- "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "Your choice sets the intervals and legal basis in the inspection log. DE: at least every 12 months by a qualified person (DGUV Regel 109-017, BetrSichV), round steel chains additionally a crack test every 3 years. AT: at least once per calendar year, at most 15 months apart (AM-VO § 8). Only the qualified person may assess — HebeDex documents.",
+ "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "Your choice sets the intervals and legal basis in the inspection log. DE: interval according to the risk assessment, DGUV Regel 109-017 states no more than 12 months (round steel chains additionally a crack test, no more than 3 years), inspected by a qualified person. AT: at least once per calendar year, at most 15 months apart, by a competent person (AM-VO § 8). That person makes the assessment — HebeDex documents.",
  "rahmen.lib.webOnboarding.zBGeruestbauMueller": "e.g. Miller Scaffolding Ltd",
  "rahmen.lib.webOnboarding.dieTrbs21211": "TRBS 2121-1 specifies the inspection obligations of the BetrSichV — supplemented by DGUV Information 201-011 (use of working, protective and assembly scaffolds).",
  "rahmen.lib.webOnboarding.inspektionen": "inspections",

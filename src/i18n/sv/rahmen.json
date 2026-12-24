@@ -759,7 +759,7 @@
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "t.ex. Anderssons Takläggeri AB",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Valet styr de rättsliga grunderna i PDF:en. Personlig skyddsutrustning mot fall besiktigas vid behov, minst en gång per år: DE av en sakkunnig person (DGUV Regel 112-198), AT av en fackkunnig person (§ 14 PSA-V), CH enligt VUV, Suva och tillverkarens anvisningar (vanligtvis en gång per år).",
  "rahmen.lib.webOnboarding.zBMetallbauMueller": "t.ex. Anderssons Smide AB",
- "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "Valet styr intervall och rättsliga grunder i besiktningsboken. DE: minst var 12:e månad av en kompetent person (DGUV Regel 109-017, BetrSichV), rundstålskedjor dessutom sprickprovning vart tredje år. AT: minst en gång per kalenderår, högst 15 månaders mellanrum (AM-VO § 8). Bara den kompetenta personen får bedöma – HebeDex dokumenterar.",
+ "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "Valet styr intervall och rättsliga grunder i besiktningsboken. DE: intervall enligt riskbedömningen, DGUV Regel 109-017 anger högst 12 månader (rundstålskedjor dessutom sprickprovning, högst 3 år), kontroll av en kompetent person. AT: minst en gång per kalenderår, högst 15 månaders mellanrum, av en fackkunnig person (AM-VO § 8). Den personen gör bedömningen – HebeDex dokumenterar.",
  "rahmen.lib.webOnboarding.zBGeruestbauMueller": "t.ex. Anderssons Ställningar AB",
  "rahmen.lib.webOnboarding.dieTrbs21211": "TRBS 2121-1 konkretiserar besiktningsskyldigheterna i BetrSichV – kompletterad av DGUV Information 201-011 (användning av arbets-, skydds- och monteringsställningar).",
  "rahmen.lib.webOnboarding.inspektionen": "inspektioner",

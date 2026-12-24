@@ -759,7 +759,7 @@
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "bv. Dakdekkersbedrijf Jansen B.V.",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "De keuze bepaalt de wettelijke basis in de PDF. PBM tegen vallen worden naar behoefte gekeurd, minstens eenmaal per jaar: DE door een deskundige persoon (DGUV Regel 112-198), AT door een vakbekwaam persoon (§ 14 PSA-V), CH volgens de VUV, Suva en de instructies van de fabrikant (gebruikelijk jaarlijks).",
  "rahmen.lib.webOnboarding.zBMetallbauMueller": "bv. Metaalbouw Jansen B.V.",
- "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "De keuze bepaalt termijnen en wettelijke basis in het keuringsboek. DE: minstens om de 12 maanden door een bekwaam persoon (DGUV Regel 109-017, BetrSichV), rondstalen kettingen daarnaast om de 3 jaar scheurcontrole. AT: minstens eenmaal per kalenderjaar, hoogstens 15 maanden ertussen (AM-VO § 8). Beoordelen mag alleen de bekwame persoon — HebeDex legt vast.",
+ "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "De keuze bepaalt termijnen en wettelijke basis in het keuringsboek. DE: termijn volgens de risicobeoordeling, de DGUV Regel 109-017 noemt hoogstens 12 maanden (rondstalen kettingen daarnaast scheurcontrole, hoogstens 3 jaar), keuring door een bekwaam persoon. AT: minstens eenmaal per kalenderjaar, hoogstens 15 maanden ertussen, door een vakbekwaam persoon (AM-VO § 8). Deze persoon beoordeelt — HebeDex legt vast.",
  "rahmen.lib.webOnboarding.zBGeruestbauMueller": "bv. Steigerbouw Jansen B.V.",
  "rahmen.lib.webOnboarding.dieTrbs21211": "De TRBS 2121-1 werkt de keuringsplichten van de BetrSichV nader uit — aangevuld door de DGUV Information 201-011 (gebruik van werk-, veiligheids- en montagesteigers).",
  "rahmen.lib.webOnboarding.inspektionen": "inspecties",
