@@ -1391,22 +1391,6 @@ export function ereignisZeile(e: HnEreignis, jetzt: number, tz: string): string 
   return [EREIGNIS_WORT[e.art] ?? $t('wd.heuteNachtDaten.wetterereignis'), von ? $t('wd.heuteNachtDaten.abCa', { von }) : '', bis ? $t('wd.heuteNachtDaten.bisCa2', { bis }) : '', menge, orte].filter(Boolean).join(' · ');
 }
 
-/** Objekte mit Einsatz heute (Ortszeit) — nur tagsüber (04:00–14:59) gezählt, sonst null (abends zählt die Nacht). */
-export function erledigtHeute(ops: ReadonlyArray<{ property_id: string; started_at: string; canceled: boolean }> | null | undefined, jetzt: number, tz: string): Set<string> | null {
-  if (!ops) return null;
-  const j = ortsTeile(jetzt, tz);
-  if (j.h < 4 || j.h >= 15) return null;
-  const out = new Set<string>();
-  for (const o of ops) {
-    if (o.canceled) continue;
-    const ms = Date.parse(o.started_at);
-    if (!Number.isFinite(ms) || ms > jetzt + 60_000) continue;
-    const t = ortsTeile(ms, tz);
-    if (t.j === j.j && t.mo === j.mo && t.t === j.t) out.add(o.property_id);
-  }
-  return out;
-}
-
 // ---------------------------------------------------------------------------------------------- Heute-Nacht Stufe 2 (02.12.2026)
 // Alex 02.12.: Bei Dauerfrost ohne Neuschnee steht jeden Tag „Glätte möglich“ — richtig, aber Rauschen. Die Karte sagt darum,
 // WELCHE Lage es ist (Lage-Art vom Server), verbindet sie mit dem, was vor Ort heute schon erledigt bzw. kontrolliert wurde,
@@ -1506,42 +1490,45 @@ export interface HnKontrollStand {
   geraeumt: number;
   kontrolliert: number;
   strecken: number;
+  /** kein betroffenes Objekt ist wieder fällig, und der Server weiß das auch (HnFaellig) — nur dann „Alle … erledigt ✓“ */
+  sicher: boolean;
 }
 
-/**
- * Zeitraum, für den die Karte gerade steht, als Schlüssel (Ortszeit des Betriebs, nie toISOString). Richtet sich allein nach dem
- * Namen der Karte (hnTitel): „Heute“ = der Ortstag, „Heute Nacht“ = die laufende Nacht, nach Mitternacht noch die vom Vorabend.
- */
-function kartenZeitraum(ms: number, tz: string, name: ReturnType<typeof hnTitel>): string {
+/** Was der Team-Stand über die Objekte sagt (morgenDaten.ts faelligAus). Ohne ihn weiß die Karte nicht, ob etwas wieder fällig ist. */
+export interface HnFaellig {
+  /** offen, auch wieder fällig (Neuschnee, neue Runde, Zeit abgelaufen): ein früherer Einsatz zählt nicht mehr */
+  offen: ReadonlySet<string>;
+  /** frischer Stand, nicht offen, und der Server kennt dort das Wetter (sonst fiele ihm Neuschnee nicht auf) */
+  sicher: ReadonlySet<string>;
+}
+
+/** Zählt der Einsatz für die Karte? Bis 14:59 Uhr ab Mitternacht, ab 15 Uhr („Heute Nacht“) ab 15 Uhr — Ortszeit des Betriebs, nie toISOString. */
+function imZeitraum(ms: number, jetzt: number, tz: string): boolean {
   const o = ortsTeile(ms, tz);
-  if (name === 'Heute') return `tag ${o.j}-${o.mo}-${o.t}`;
-  if (hnTitel(ms, tz) !== 'Heute Nacht') return 'tagsüber';
-  const abend = new Date(Date.UTC(o.j, o.mo - 1, o.h < 12 ? o.t - 1 : o.t));
-  return `nacht ${abend.getUTCFullYear()}-${abend.getUTCMonth() + 1}-${abend.getUTCDate()}`;
+  const j = ortsTeile(jetzt, tz);
+  return o.j === j.j && o.mo === j.mo && o.t === j.t && (j.h < 15 || o.h >= 15);
 }
 
 /**
- * Kontroll-Status der betroffenen Objekte. Heißt die Karte „Heute“, zählt der Ortstag des Betriebs ab 00:00. Heißt sie „Heute
- * Nacht“, zählen nur Einsätze dieser Nacht (ab 15 Uhr, nach Mitternacht ab 15 Uhr des Vortags): Wer um 5:30 gestreut hat, hat
- * die neue Glätte vom Abend noch nicht erledigt (24.12.2026, ersetzt die Festlegung vom 02.12.). Gleiche Regel wie die App. Je
- * Objekt zählt der LETZTE Einsatz. null = nichts zu sagen (keine Einsätze geladen, keine betroffenen Objekte).
+ * Kontroll-Status der betroffenen Objekte. Ab 15 Uhr zählen nur Einsätze ab 15 Uhr: Wer um 5:30 gestreut hat, hat die neue
+ * Glätte vom Abend noch nicht erledigt. Ab Mitternacht zählt der neue Ortstag ab 00:00, wie beim Team-Stand (24.12.2026). Was
+ * laut Team-Stand wieder fällig ist, zählt nie als erledigt. Gleiche Regel wie die App. Je Objekt zählt der LETZTE Einsatz.
+ * null = nichts zu sagen (keine Einsätze geladen, keine betroffenen Objekte).
  */
-export function kontrollStand(d: HeuteNacht, ops: ReadonlyArray<HnOp> | null | undefined, jetzt: number, tz: string): HnKontrollStand | null {
+export function kontrollStand(d: HeuteNacht, ops: ReadonlyArray<HnOp> | null | undefined, jetzt: number, tz: string, faellig: HnFaellig | null): HnKontrollStand | null {
   if (!ops) return null;
   const b = betroffen(d);
   if (!b.objekte.length) return null;
   const ziel = new Set(b.objekte);
-  const name = hnTitel(jetzt, tz);
-  const zeitraum = kartenZeitraum(jetzt, tz, name);
   const letzter = new Map<string, { at: number; aktion: string | null }>();
   for (const o of ops) {
-    if (o.canceled || !ziel.has(o.property_id)) continue;
+    if (o.canceled || !ziel.has(o.property_id) || faellig?.offen.has(o.property_id)) continue;
     const ms = Date.parse(o.started_at);
-    if (!Number.isFinite(ms) || ms > jetzt + 60_000 || kartenZeitraum(ms, tz, name) !== zeitraum) continue;
+    if (!Number.isFinite(ms) || ms > jetzt + 60_000 || !imZeitraum(ms, jetzt, tz)) continue;
     const alt = letzter.get(o.property_id);
     if (!alt || alt.at < ms) letzter.set(o.property_id, { at: ms, aktion: typeof o.action === 'string' ? o.action : null });
   }
-  const st: HnKontrollStand = { betroffen: b.objekte.length, erledigt: letzter.size, gestreut: 0, geraeumt: 0, kontrolliert: 0, strecken: b.strecken };
+  const st: HnKontrollStand = { betroffen: b.objekte.length, erledigt: letzter.size, gestreut: 0, geraeumt: 0, kontrolliert: 0, strecken: b.strecken, sicher: !!faellig && b.objekte.every((id) => faellig.sicher.has(id)) };
   for (const x of letzter.values()) {
     if (x.aktion === 'gritted' || x.aktion === 'cleared_gritted') st.gestreut++;
     else if (x.aktion === 'cleared') st.geraeumt++;
@@ -1551,19 +1538,20 @@ export function kontrollStand(d: HeuteNacht, ops: ReadonlyArray<HnOp> | null | u
 }
 
 /**
- * Zeile für den Chef: „7 von 12 betroffenen Objekten heute erledigt oder kontrolliert“ (alle: „Alle 12 betroffenen Objekte
- * heute erledigt ✓“) und darunter „4 gestreut · 2 geräumt · 1 kontrolliert ohne Maßnahme“ (nur Teile > 0). Noch keines
- * erledigt → null (dann wie bisher „Betroffen: …“).
+ * Zeile für den Chef: „7 von 12 betroffenen Objekten heute erledigt oder kontrolliert“ (alle, sicher nichts wieder fällig und
+ * keine Tour betroffen: „Alle 12 betroffenen Objekte heute erledigt ✓“; sonst „12 von 12 … · 2 Straßen-Touren betroffen“) und darunter „4 gestreut · 2 geräumt ·
+ * 1 kontrolliert ohne Maßnahme“ (nur Teile > 0). Noch keines erledigt → null (dann wie bisher „Betroffen: …“).
  */
 export function kontrollZeile(st: HnKontrollStand): { zeile: string; unter: string | null; alle: boolean } | null {
   if (!st.erledigt || !st.betroffen) return null;
-  const alle = st.erledigt >= st.betroffen;
+  const jedes = st.erledigt >= st.betroffen;
+  const alle = jedes && st.sicher && !st.strecken; // ob eine Tour gefahren ist, weiß die Karte nicht
   const str = st.strecken ? $t('wd.heuteNachtDaten.betroffen', { strecken: st.strecken, w: st.strecken === 1 ? $t('wd.heuteNachtDaten.strassenTour') : $t('wd.heuteNachtDaten.strassenTouren', { '#': st.strecken }) }) : '';
   const zeile = alle
     ? st.betroffen === 1
-      ? $t('wd.heuteNachtDaten.dasBetroffeneObjektIst', { str })
-      : $t('wd.heuteNachtDaten.alleBetroffenenObjekteHeute', { betroffen: st.betroffen, str, '#': st.betroffen })
-    : $t('wd.heuteNachtDaten.vonBetroffenenObjektenHeute', { erledigt: st.erledigt, betroffen: st.betroffen });
+      ? $t('wd.heuteNachtDaten.dasBetroffeneObjektIst', { str: '' })
+      : $t('wd.heuteNachtDaten.alleBetroffenenObjekteHeute', { betroffen: st.betroffen, str: '', '#': st.betroffen })
+    : $t('wd.heuteNachtDaten.vonBetroffenenObjektenHeute', { erledigt: st.erledigt, betroffen: st.betroffen }) + (jedes ? str : '');
   const teile = [
     st.gestreut ? $t('wd.heuteNachtDaten.gestreut', { gestreut: st.gestreut }) : '',
     st.geraeumt ? $t('wd.heuteNachtDaten.geraeumt', { geraeumt: st.geraeumt }) : '',

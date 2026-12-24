@@ -180,7 +180,7 @@ function stufe2(zustand: string): { d: HeuteNacht; jetzt: number; ops: HnOp[] | 
 function hnFuer(zustand: string): { d: HeuteNacht; jetzt: number; offline: number | null; erledigt: Set<string> | null; kontrolle?: HnKontrollStand | null } {
   if (['bestand', 'tauen', 'neuschnee', 'reif-klar', 'plus'].includes(zustand)) {
     const s = stufe2(zustand);
-    return { d: s.d, jetzt: s.jetzt, offline: null, erledigt: null, kontrolle: kontrollStand(s.d, s.ops, s.jetzt, TZ) };
+    return { d: s.d, jetzt: s.jetzt, offline: null, erledigt: null, kontrolle: kontrollStand(s.d, s.ops, s.jetzt, TZ, { offen: new Set(), sicher: new Set(s.d.je_ort.map((o) => o.ref_id)) }) };
   }
   if (zustand === 'frost' || zustand === 'frost-vorher') {
     // Wetter-Detail: echte Vorhersage 01.12.2026 (Lauf 18:27 UTC), 5 Minuten danach angesehen

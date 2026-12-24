@@ -15,7 +15,7 @@ import { faehigFuer } from './wetterFaehig';
 import { ladeHeuteNachtGeteilt, ladungFuerLand } from './heuteNachtDaten';
 import { EinsatzSteuerung, type SteuerObjekt } from './EinsatzSteuerung';
 import { KeinEinsatzKnopf } from './KeinEinsatzKnopf';
-import { standHinweis, useTeamStand } from './useTeamStand';
+import { standHinweis, useTeamStand, type TeamStandLage } from './useTeamStand';
 import {
   KOPF_GRUSS,
   datumText,
@@ -197,8 +197,9 @@ export function MorgenKopf({
   objekte: ReadonlyArray<SteuerObjekt> | null;
   /** Zuständigkeit geändert → Objekte neu laden */
   onObjekteNeu?: () => void;
-  /** Hinweise und Karte „Heute Nacht“: am PC links unter dem Kopf (Einsatz-Steuerung rechts daneben), am Handy ganz unten */
-  children?: ReactNode;
+  /** Hinweise und Karte „Heute Nacht“ (mit demselben Team-Stand): am PC links unter dem Kopf (Einsatz-Steuerung rechts daneben),
+   *  am Handy ganz unten */
+  children?: (team: TeamStandLage) => ReactNode;
   /** Kennzahlen: am PC rechts unter der Einsatz-Steuerung, am Handy unter dem Wetter */
   rechts?: ReactNode;
   ops: ReadonlyArray<{ property_id: string; started_at: string; canceled: boolean; action?: string | null }> | null | undefined;
@@ -228,7 +229,7 @@ export function MorgenKopf({
     <div className="wd-tag">
       <div className="wd-tag-links">
       <MorgenKopfKarte jetzt={jetzt} tz={tz} lage={lage} bilanz={bilanz} team={wer} kontrolliert={kontrolliert} hinweis={objekte?.length ? standHinweis(team, tz, jetzt) : null} rolle={rolle} namen={namen} links={links} />
-      {children}
+      {children?.(team)}
       </div>
       <div className="wd-tag-rechts">
       {/* ohne ein einziges Objekt gibt es nichts anzuordnen und nichts festzuhalten */}

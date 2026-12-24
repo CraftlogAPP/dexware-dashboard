@@ -39,6 +39,7 @@ const check = (name, cond, extra = '') => {
 };
 
 const HN = await web('src/winterdex/heuteNachtDaten.ts');
+const MD = await web('src/winterdex/morgenDaten.ts');
 const DEMO = await web('src/winterdex/wetterDemo.ts');
 const TZ = 'Europe/Vienna';
 const H = 3_600_000;
@@ -147,42 +148,78 @@ console.log('\n[5] Kontroll-Status (Ortstag Wien)');
     op(3, '2026-12-02T05:20:00Z', 'cleared', null, true), // storniert
     { property_id: 'nicht-betroffen', started_at: '2026-12-02T05:00:00Z', canceled: false, action: 'cleared', grit_material: null },
   ];
-  const st = HN.kontrollStand(d, ops, JETZT, TZ);
+  // Team-Stand: alles frisch, nichts offen, Wetter überall bekannt
+  const KLAR = { offen: new Set(), sicher: new Set(ids) };
+  const st = HN.kontrollStand(d, ops, JETZT, TZ, KLAR);
   check('2 von 4 betroffenen erledigt (Wiener Mitternacht, letzter Einsatz je Objekt, storniert/nicht betroffen zählen nicht)',
     st && st.betroffen === 4 && st.erledigt === 2 && st.gestreut === 1 && st.kontrolliert === 1 && st.geraeumt === 0, st);
   const z = HN.kontrollZeile(st);
   check('Zeile „2 von 4 betroffenen Objekten heute erledigt oder kontrolliert“ + „1 gestreut · 1 kontrolliert ohne Maßnahme“',
     z.zeile === '2 von 4 betroffenen Objekten heute erledigt oder kontrolliert' && z.unter === '1 gestreut · 1 kontrolliert ohne Maßnahme' && !z.alle, z);
-  const alle = HN.kontrollStand(d, [0, 1, 2, 3].map((i) => op(i, '2026-12-02T05:00:00Z', i === 3 ? 'cleared_gritted' : 'cleared', 'Splitt')), JETZT, TZ);
+  const alle = HN.kontrollStand(d, [0, 1, 2, 3].map((i) => op(i, '2026-12-02T05:00:00Z', i === 3 ? 'cleared_gritted' : 'cleared', 'Splitt')), JETZT, TZ, KLAR);
   const za = HN.kontrollZeile(alle);
   check('alle: „Alle 4 betroffenen Objekte heute erledigt ✓“; geräumt + gestreut zählt als gestreut', za.zeile === 'Alle 4 betroffenen Objekte heute erledigt ✓' && za.unter === '1 gestreut · 3 geräumt' && za.alle, za);
   const eins = { ...d, je_ort: [d.je_ort[0], ...d.je_ort.slice(1).map((o) => ({ ...o, ampel: 0 })), { art: 'strecke', ref_id: 's1', ampel: 2, grund: null }] };
-  const ze = HN.kontrollZeile(HN.kontrollStand(eins, [op(0, '2026-12-02T05:00:00Z', 'checked_no_action')], JETZT, TZ));
-  check('ein betroffenes Objekt + Strecke: „Das betroffene Objekt ist heute erledigt ✓ · 1 Straßen-Tour betroffen“', ze.zeile === 'Das betroffene Objekt ist heute erledigt ✓ · 1 Straßen-Tour betroffen' && ze.unter === '1 kontrolliert ohne Maßnahme', ze);
-  check('noch keiner erledigt → keine Zeile (Karte sagt wie bisher „Betroffen: …“)', HN.kontrollZeile(HN.kontrollStand(d, [], JETZT, TZ)) === null);
-  // Heißt die Karte „Heute Nacht“ (ab 15 Uhr), zählen nur Einsätze dieser Nacht (24.12.2026, gleiche Fälle wie die App)
+  const ze = HN.kontrollZeile(HN.kontrollStand(eins, [op(0, '2026-12-02T05:00:00Z', 'checked_no_action')], JETZT, TZ, KLAR));
+  check('ein betroffenes Objekt + Strecke: kein Häkchen, die Tour steht dabei', ze.zeile === '1 von 1 betroffenen Objekten heute erledigt oder kontrolliert · 1 Straßen-Tour betroffen' && ze.unter === '1 kontrolliert ohne Maßnahme' && !ze.alle, ze);
+  const zo = HN.kontrollZeile(HN.kontrollStand({ ...eins, je_ort: eins.je_ort.filter((o) => o.art === 'objekt') }, [op(0, '2026-12-02T05:00:00Z', 'checked_no_action')], JETZT, TZ, KLAR));
+  check('ein betroffenes Objekt ohne Strecke: „Das betroffene Objekt ist heute erledigt ✓“', zo.zeile === 'Das betroffene Objekt ist heute erledigt ✓' && zo.alle, zo);
+  const touren = { ...d, je_ort: [...d.je_ort, ...['s1', 's2'].map((ref_id) => ({ art: 'strecke', ref_id, ampel: 2, grund: null }))] };
+  const zt = HN.kontrollZeile(HN.kontrollStand(touren, [0, 1, 2, 3].map((i) => op(i, '2026-12-02T05:00:00Z', 'gritted', 'Salz')), JETZT, TZ, KLAR));
+  check('alle Objekte fertig, 2 Touren betroffen: kein Häkchen, Touren stehen dabei', zt.zeile === '4 von 4 betroffenen Objekten heute erledigt oder kontrolliert · 2 Straßen-Touren betroffen' && !zt.alle, zt);
+  check('noch keiner erledigt → keine Zeile (Karte sagt wie bisher „Betroffen: …“)', HN.kontrollZeile(HN.kontrollStand(d, [], JETZT, TZ, KLAR)) === null);
+  // Ab 15 Uhr zählen nur Einsätze ab 15 Uhr, ab Mitternacht der neue Ortstag (24.12.2026, gleiche Fälle wie die App)
   {
     const je = (tz, ...orte) => orte.map(([i, iso]) => op(i, iso, 'gritted', 'Salz'));
-    const n = (einsaetze, jetzt, tz = TZ) => HN.kontrollStand(d, einsaetze, Date.parse(jetzt), tz).erledigt;
+    const n = (einsaetze, jetzt, tz = TZ) => HN.kontrollStand(d, einsaetze, Date.parse(jetzt), tz, KLAR).erledigt;
     const frueh = je(TZ, ...[0, 1, 2, 3].map((i) => [i, '2026-12-02T04:30:00Z'])); // alle vier um 05:30 Wien
     check('05:30 gestreut: 14:59 noch „Alle 4 … erledigt ✓“, ab 15:00 (Karte heißt „Heute Nacht“) keiner', n(frueh, '2026-12-02T13:59:00Z') === 4 && n(frueh, '2026-12-02T14:00:00Z') === 0 && n(frueh, '2026-12-02T16:00:00Z') === 0);
-    check('17:00: keine Zeile „erledigt“ mehr (Karte sagt „Betroffen: …“)', HN.kontrollZeile(HN.kontrollStand(d, frueh, Date.parse('2026-12-02T16:00:00Z'), TZ)) === null);
+    check('17:00: keine Zeile „erledigt“ mehr (Karte sagt „Betroffen: …“)', HN.kontrollZeile(HN.kontrollStand(d, frueh, Date.parse('2026-12-02T16:00:00Z'), TZ, KLAR)) === null);
     const grenze = je(TZ, [0, '2026-12-02T13:59:00Z'], [1, '2026-12-02T14:00:00Z'], [2, '2026-12-02T16:00:00Z'], [3, '2026-12-02T22:59:00Z']); // 14:59, 15:00, 17:00, 23:59 Wien
     check('um 23:59 zählen 15:00, 17:00 und 23:59, aber nicht 14:59', n(grenze, '2026-12-02T22:59:00Z') === 3);
-    check('00:30: die laufende Nacht zählt weiter ab 15 Uhr des Vortags', n(grenze, '2026-12-02T23:30:00Z') === 3 && n([...grenze, op(0, '2026-12-02T23:20:00Z', 'cleared')], '2026-12-02T23:30:00Z') === 4);
-    check('03:59 noch die Nacht, 04:00 wechselt die Karte auf „Heute“: nur noch Einsätze ab Mitternacht', n(grenze, '2026-12-03T02:59:00Z') === 3 && n(grenze, '2026-12-03T03:00:00Z') === 0 && n(je(TZ, [1, '2026-12-02T23:20:00Z']), '2026-12-03T03:00:00Z') === 1);
+    check('00:00: der Abend zählt nicht mehr, nur Einsätze ab Mitternacht', n(grenze, '2026-12-02T23:00:00Z') === 0 && n([...grenze, op(0, '2026-12-02T23:20:00Z', 'cleared')], '2026-12-02T23:30:00Z') === 1);
+    check('03:59 und 04:00 zählen gleich: ab Mitternacht', ['2026-12-03T02:59:00Z', '2026-12-03T03:00:00Z'].every((t) => n(grenze, t) === 0 && n(je(TZ, [1, '2026-12-02T23:20:00Z']), t) === 1));
     check('am nächsten Abend zählt die Nacht davor nicht mehr', n([...grenze, op(0, '2026-12-03T01:00:00Z', 'gritted')], '2026-12-03T17:00:00Z') === 0);
     // Zeitumstellung: Wien 28.03.2027 (02:00 → 03:00) und 25.10.2026 (03:00 → 02:00)
-    check('Nacht der Umstellung im März: 15:00 am Vortag zählt um 03:30, 14:59 nicht, ab 04:00 Tag', n(je(TZ, [0, '2027-03-27T13:59:00Z'], [1, '2027-03-27T14:00:00Z']), '2027-03-28T01:30:00Z') === 1 && n(je(TZ, [1, '2027-03-27T14:00:00Z']), '2027-03-28T02:00:00Z') === 0);
-    check('Nacht der Umstellung im Oktober: 15:00 am Vortag zählt bis 03:59, ab 04:00 Tag', n(je(TZ, [0, '2026-10-24T12:59:00Z'], [1, '2026-10-24T13:00:00Z']), '2026-10-25T02:59:00Z') === 1 && n(je(TZ, [1, '2026-10-24T13:00:00Z']), '2026-10-25T03:00:00Z') === 0);
-    check('Jahreswechsel und andere Zeitzone: Silvester 17:00 zählt um 00:30; Helsinki rechnet in seiner Zeit', n(je(TZ, [0, '2026-12-31T16:00:00Z']), '2026-12-31T23:30:00Z') === 1 && n(je(TZ, [0, '2026-12-02T12:59:00Z'], [1, '2026-12-02T13:00:00Z']), '2026-12-02T13:30:00Z', 'Europe/Helsinki') === 1);
+    check('Tag der Umstellung im März: ab 00:00, am Abend ab 15:00 Sommerzeit', n(je(TZ, [0, '2027-03-27T22:59:00Z'], [1, '2027-03-27T23:00:00Z']), '2027-03-28T01:30:00Z') === 1 && n(je(TZ, [0, '2027-03-28T12:59:00Z'], [1, '2027-03-28T13:00:00Z']), '2027-03-28T20:00:00Z') === 1);
+    check('Tag der Umstellung im Oktober: ab 00:00, am Abend ab 15:00 Winterzeit', n(je(TZ, [0, '2026-10-24T21:59:00Z'], [1, '2026-10-24T22:00:00Z']), '2026-10-25T02:59:00Z') === 1 && n(je(TZ, [0, '2026-10-25T13:59:00Z'], [1, '2026-10-25T14:00:00Z']), '2026-10-25T20:00:00Z') === 1);
+    check('Jahreswechsel und andere Zeitzone: Silvester 17:00 zählt um 00:30 nicht mehr; Helsinki rechnet in seiner Zeit', n(je(TZ, [0, '2026-12-31T16:00:00Z'], [1, '2026-12-31T23:10:00Z']), '2026-12-31T23:30:00Z') === 1 && n(je(TZ, [0, '2026-12-02T12:59:00Z'], [1, '2026-12-02T13:00:00Z']), '2026-12-02T13:30:00Z', 'Europe/Helsinki') === 1);
   }
-  check('ohne Einsätze → kein Kontroll-Status', HN.kontrollStand(d, null, JETZT, TZ) === null);
-  check('ohne betroffene Objekte → kein Kontroll-Status', HN.kontrollStand({ ...d, je_ort: d.je_ort.map((o) => ({ ...o, ampel: 0 })) }, ops, JETZT, TZ) === null);
+  check('ohne Einsätze → kein Kontroll-Status', HN.kontrollStand(d, null, JETZT, TZ, KLAR) === null);
+  check('ohne betroffene Objekte → kein Kontroll-Status', HN.kontrollStand({ ...d, je_ort: d.je_ort.map((o) => ({ ...o, ampel: 0 })) }, ops, JETZT, TZ, KLAR) === null);
   check('Einsatz ohne Maßnahme (ältere Daten) zählt als erledigt, aber in keinem Teil', (() => {
-    const s = HN.kontrollStand(d, [{ property_id: ids[0], started_at: '2026-12-02T05:00:00Z', canceled: false }], JETZT, TZ);
+    const s = HN.kontrollStand(d, [{ property_id: ids[0], started_at: '2026-12-02T05:00:00Z', canceled: false }], JETZT, TZ, KLAR);
     return s.erledigt === 1 && s.gestreut + s.geraeumt + s.kontrolliert === 0 && HN.kontrollZeile(s).unter === null;
   })());
+  // Wieder fällig laut Team-Stand (24.12.2026): alle vier um 17:00 gestreut, um 20:00 Neuschnee
+  {
+    const abend = [0, 1, 2, 3].map((i) => op(i, '2026-12-02T16:00:00Z', 'gritted', 'Salz'));
+    const UM22 = Date.parse('2026-12-02T21:00:00Z');
+    const obj = (i, x = {}) => ({ id: ids[i], offen: false, ab: '2026-12-01T23:00:00Z', g: 'tag', l: { s: '2026-12-02T16:00:00Z', t: '2026-12-02T16:00:00Z', n: null, ich: false }, d: [], w: true, ...x });
+    const lage = (o, alt = false) => MD.faelligAus(MD.leseTeamStand({ v: 1, jetzt: '2026-12-02T21:00:00Z', tag_ab: '2026-12-01T23:00:00Z', etag: 'e', gleich: false, mitglieder: 3, runde: null, wetter: 'an', o }), alt);
+    const zeile = (faellig, einsaetze = abend) => HN.kontrollZeile(HN.kontrollStand(d, einsaetze, UM22, TZ, faellig));
+    const alleOk = [0, 1, 2, 3].map((i) => obj(i));
+    const ohneHaken = (z) => z?.zeile === '4 von 4 betroffenen Objekten heute erledigt oder kontrolliert' && !z.alle;
+    check('nichts wieder fällig, Wetter überall bekannt: „Alle 4 … erledigt ✓“', zeile(lage(alleOk)).alle && zeile(lage(alleOk)).zeile === 'Alle 4 betroffenen Objekte heute erledigt ✓');
+    for (const g of ['neuschnee', 'schnee_vorbei', 'runde', 'wiederholung'])
+      check(`eines wieder fällig (${g}): 3 von 4, gestreut 3`, (() => {
+        const z = zeile(lage([obj(0, { offen: true, g, ab: '2026-12-02T19:00:00Z' }), ...alleOk.slice(1)]));
+        return z.zeile === '3 von 4 betroffenen Objekten heute erledigt oder kontrolliert' && z.unter === '3 gestreut' && !z.alle;
+      })());
+    {
+      const frueh = [0, 1, 2, 3].map((i) => op(i, '2026-12-02T23:30:00Z', 'gritted', 'Salz')); // 00:30 Wien
+      const um = (iso, einsaetze, faellig) => HN.kontrollZeile(HN.kontrollStand(d, einsaetze, Date.parse(iso), TZ, faellig));
+      check('00:30 gestreut, 03:30 nicht fällig: „Alle 4 … erledigt ✓“; bei altem Stand oder w an einem Objekt unbekannt ohne Häkchen',
+        um('2026-12-03T02:30:00Z', frueh, lage(alleOk)).alle && ohneHaken(um('2026-12-03T02:30:00Z', frueh, lage(alleOk, true))) && ohneHaken(um('2026-12-03T02:30:00Z', frueh, lage([...alleOk.slice(0, 3), obj(3, { w: false })]))));
+      check('17:00 gestreut: um 00:30 keine Zeile „erledigt“, auch wenn nichts offen ist', um('2026-12-02T23:30:00Z', abend, lage(alleOk)) === null);
+    }
+    check('alle wieder fällig: keine Zeile „erledigt“ (Karte sagt „Betroffen: …“)', zeile(lage(alleOk.map((o) => ({ ...o, offen: true, g: 'neuschnee' })))) === null);
+    check('Team-Stand unbekannt oder nicht vorhanden: „4 von 4 …“ ohne Häkchen', MD.faelligAus(null, false) === null && ohneHaken(zeile(null)));
+    check('alter Team-Stand: „4 von 4 …“ ohne Häkchen; was dort offen war, zählt weiter nicht', ohneHaken(zeile(lage(alleOk, true))) && zeile(lage([obj(0, { offen: true }), ...alleOk.slice(1)], true)).zeile.startsWith('3 von 4 '));
+    check('Wetter an einem Objekt unbekannt (w fehlt oder false): kein Häkchen', ohneHaken(zeile(lage([obj(0, { w: false }), ...alleOk.slice(1)]))) && ohneHaken(zeile(lage([obj(0, { w: undefined }), ...alleOk.slice(1)]))));
+    check('Objekt fehlt im Team-Stand: kein Häkchen', ohneHaken(zeile(lage(alleOk.slice(1)))));
+    check('ein betroffenes Objekt ohne Team-Stand: kein „Das betroffene Objekt ist heute erledigt ✓“', HN.kontrollZeile(HN.kontrollStand(eins, abend, UM22, TZ, null)).zeile === '1 von 1 betroffenen Objekten heute erledigt oder kontrolliert · 1 Straßen-Tour betroffen');
+  }
 }
 
 // =====================================================================================================================
@@ -196,6 +233,9 @@ console.log('\n[6] Sparkline + Quelltext-Wächter');
   const hn = lies('src/winterdex/HeuteNacht.tsx').replace(/^\s*\/\/.*$/gm, '');
   check('Lage-Art im Text-Block zwischen Lage-Satz und Art-Zeile; Grundlage/vor Ort nur aufgeklappt',
     hn.indexOf('{la && LaI && (') > hn.indexOf('hn-lage') && hn.indexOf('{la && LaI && (') < hn.indexOf('{az && !ab && artBlock}') && /\{auf && la\.grundlage && /.test(hn) && /\{auf && la\.vor_ort && /.test(hn));
+  const ov = lies('src/winterdex/pages/Overview.tsx');
+  check('Übersicht gibt der Karte den Team-Stand des Kopfes; solange er lädt, kein Kontroll-Status; kein zweiter Weg zu „erledigt ✓“',
+    /team=\{team\}/.test(ov) && lies('src/winterdex/MorgenKopf.tsx').includes('{children?.(team)}') && hn.includes('team?.laedt ? null : kontrollStand(') && !/\n\s+erledigt=\{/.test(hn));
   check('Kontroll-Zeile ersetzt „Betroffen“ nur, wenn es sie gibt; Vorschlag im Streumittel-Hinweis',
     /\{auf && kz \? \(/.test(hn) && hn.indexOf('hn-streu-vorschlag') > hn.indexOf('className="hn-streu"'));
   check('Streifen nur bei Karte mit Werten, aufgeklappt ohne Kurve (die steht dann in der Zeitleiste) — ohne Kurve und ohne Szene kein leerer Kasten',

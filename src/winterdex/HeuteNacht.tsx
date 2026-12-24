@@ -58,7 +58,6 @@ import {
   betroffenZeile,
   ereignisQuelle,
   ereignisZeile,
-  erledigtHeute,
   frost,
   frostZeile,
   fussZeile,
@@ -108,6 +107,8 @@ import {
   type HnSzene,
 } from './heuteNachtDaten';
 import { ladeGeraete, type GuideGeraete } from './wetterGuide';
+import { faelligAus } from './morgenDaten';
+import type { TeamStandLage } from './useTeamStand';
 import { KARTE_ANKER } from './mitteilungenDaten';
 import { useStreumittelAus } from './einsatz/useStreumittel';
 import { useAppAuthOptional } from '../auth/AppAuthContext';
@@ -155,6 +156,7 @@ function HeuteNachtLaden({
   rolle,
   tz,
   ops,
+  team = null,
   links,
   eingeklappt = false,
   aufklappen = null,
@@ -167,6 +169,8 @@ function HeuteNachtLaden({
   tz: string;
   /** Einsätze (Metadaten, mit Maßnahme/Streumittel) für „7 von 12 betroffenen Objekten heute erledigt …“ — optional */
   ops?: ReadonlyArray<HnOp> | null;
+  /** Team-Stand der Übersicht: was wieder fällig ist, zählt nicht als erledigt; ohne ihn nie „Alle … erledigt ✓“ */
+  team?: TeamStandLage | null;
   links: HnLinks;
   /** immer eingeklappt starten (Außendienst) */
   eingeklappt?: boolean;
@@ -210,8 +214,8 @@ function HeuteNachtLaden({
         tz={tz}
         land={land}
         rolle={rolle}
-        erledigt={erledigtHeute(ops, jetzt, tz)}
-        kontrolle={kontrollStand(d, ops, jetzt, tz)}
+        // solange der Team-Stand lädt, nur „Betroffen: …“ (sonst stünde kurz eine zu hohe Zahl da)
+        kontrolle={team?.laedt ? null : kontrollStand(d, ops, jetzt, tz, faelligAus(team?.stand ?? null, !!team && team.altSeit !== null))}
         streumittelAus={streumittelAus}
         offlineSeit={offline}
         geraete={geraete.data ?? null}

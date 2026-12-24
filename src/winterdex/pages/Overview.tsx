@@ -97,6 +97,7 @@ export function Overview() {
           onObjekteNeu={state.refresh}
           rechts={state.data && state.data.properties.length > 0 && <Kennzahlen properties={state.data.properties} meta={state.data.meta} />}
         >
+          {(team) => (<>
           {/* Monatsrückblick „Dein November“ — nur vom 1. bis 7. des Folgemonats, nur Inhaber/Verwalter */}
           {chef && <RueckblickHinweis client={client} orgId={orgCtx.org.id} tz={betriebsZone(orgCtx.org)} rolle={orgCtx.role} />}
           {/* EINMAL „Neu: Einsatz-Wecker und „Wecken bei““ — nur Inhaber/Verwalter, erst nach dem Hinweis „Neu: Heute Nacht“;
@@ -111,10 +112,12 @@ export function Overview() {
             rolle={orgCtx.role}
             tz={betriebsZone(orgCtx.org)}
             ops={state.data?.meta}
+            team={team}
             links={{ objekte: 'objekte', team: 'team', abo: 'abo', mitteilungen: mt?.da ? 'mitteilungen' : null }}
             aufklappen={zurKarte}
             davor={(d) => <NeuHinweis wecker={weckerFrei(d.guide_live_arten)} />}
           />
+          </>)}
         </MorgenKopf>
       )}
 

@@ -376,14 +376,6 @@ console.log('\n[5] Betroffen, Fußzeile, amtlich');
   check('noch 2 von 3 betroffenen offen', HN.betroffenZeile(d, new Set([ids[0]])) === 'noch 2 von 3 betroffenen offen');
   check('alle betroffenen Objekte erledigt ✓', HN.betroffenZeile(d, new Set(ids)) === 'alle betroffenen Objekte erledigt ✓');
   check('nichts betroffen → keine Zeile', HN.betroffenZeile({ ...d, je_ort: d.je_ort.map((o) => ({ ...o, ampel: 0 })) }, null) === null);
-  const ops = [
-    { property_id: 'a', started_at: '2026-11-26T05:10:00Z', canceled: false },
-    { property_id: 'b', started_at: '2026-11-26T05:20:00Z', canceled: true },
-    { property_id: 'c', started_at: '2026-11-25T22:50:00Z', canceled: false }, // 23:50 Wien = gestern
-  ];
-  const tag = HN.erledigtHeute(ops, Date.parse('2026-11-26T08:00:00Z'), TZ);
-  check('erledigt heute (Ortszeit, ohne Storno, gestern 23:50 zählt nicht)', tag && tag.has('a') && !tag.has('b') && !tag.has('c'));
-  check('abends (ab 15 Uhr) und nachts nicht gezählt (dann zählt die Nacht)', HN.erledigtHeute(ops, ABEND, TZ) === null && HN.erledigtHeute(ops, Date.parse('2026-11-26T02:00:00Z'), TZ) === null);
   check('Fußzeile: „Vorhersage, Stand 22:27 · Datenquelle: GeoSphere Austria · ohne Gewähr“', HN.fussZeile(d, ABEND, TZ) === 'Vorhersage, Stand 22:27 · Datenquelle: GeoSphere Austria · ohne Gewähr', HN.fussZeile(d, ABEND, TZ));
   check('… anderer Tag mit Wochentag', /Stand Mi 22:27/.test(HN.fussZeile(d, ABEND + 86_400_000, TZ)));
   const gl = d.amtlich.find((a) => a.typ === 4);

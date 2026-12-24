@@ -12,7 +12,7 @@
 //     weder offen noch erledigt — Zeile „Kein Einsatz angeordnet …“ wie die App (ruhigZeile).
 // Reine Rechnung bis auf ladeTeamStand — getestet in tests/morgen-rueckblick.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { abschnitte, artZeile, kartenKopf, ortsTeile, rpcFehlt, type HeuteNacht } from './heuteNachtDaten';
+import { abschnitte, artZeile, kartenKopf, ortsTeile, rpcFehlt, type HeuteNacht, type HnFaellig } from './heuteNachtDaten';
 import { tempWert, usMasse } from '../lib/masse.ts';
 import { $gebiet, $sprache, $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
@@ -98,6 +98,8 @@ export interface StandObjekt {
   d: { n: string | null; seit: string }[];
   /** Einsatz-Steuerung: kein Einsatz angeordnet (Schalter „nur auf Anweisung“) — weder offen noch erledigt */
   ruhig: boolean;
+  /** der Server hat für das Objekt frische Wetterdaten: nur dann fällt ihm Neuschnee auf */
+  wetter: boolean;
 }
 export interface TeamStand {
   mitglieder: number;
@@ -137,6 +139,7 @@ export function leseTeamStand(raw: unknown): TeamStand | null {
         .filter((y) => y.ich !== true && !!zeit(y.seit))
         .map((y) => ({ n: name(y.n), seit: y.seit as string })),
       ruhig: q.r === true,
+      wetter: q.w === true,
     });
   }
   const ea: { id: number; ab: string }[] = [];
@@ -183,6 +186,15 @@ export function standDanach(bisher: StandLadung | null, neu: StandLadung, jetzt:
   if (neu.art !== 'fehler' || !bisher) return neu;
   if (bisher.art === 'aus') return bisher;
   return bisher.art === 'ok' && jetzt < bisher.bis ? { ...bisher, alt: true } : neu;
+}
+
+/** Für die Karte „Heute Nacht“ (kontrollStand): was offen ist und wo „erledigt“ sicher gilt — ein alter Stand macht nichts sicher */
+export function faelligAus(stand: TeamStand | null, alt: boolean): HnFaellig | null {
+  if (!stand) return null;
+  return {
+    offen: new Set(stand.o.filter((o) => o.offen).map((o) => o.id)),
+    sicher: new Set(alt ? [] : stand.o.filter((o) => !o.offen && o.wetter).map((o) => o.id)),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------- Bilanz

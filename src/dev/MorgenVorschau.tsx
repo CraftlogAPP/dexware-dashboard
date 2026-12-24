@@ -59,6 +59,7 @@ function standFuer(daten: string, jetzt: number): TeamStand | null {
       l: i < erledigtBis ? { s: vor(15 + i * 9), n: ['Max Huber', 'Karin Maier', 'Ich'][i % 3], ich: i % 3 === 2 } : daten === 'voll' && i === 9 ? { s: vor(180), n: 'Max Huber', ich: false } : null,
       d: daten === 'voll' && i === 8 ? [{ n: 'Eva Berger', seit: vor(4) }] : [],
       ruhig: false,
+      wetter: true,
     })),
     fm: false,
     ea: [],
