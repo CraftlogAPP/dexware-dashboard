@@ -15,6 +15,8 @@ export interface DefectDraft {
   severity: string;
   blocked: boolean;
   photos: string[];
+  /** Checklisten-Punkt, aus dem der Mangel entstanden ist (fehlt bei frei eingetippten) */
+  punkt?: string;
   /** Nur Orts-Modus: betroffene Einheit des Orts (Gerüst, Regalzeile, Spielgerät); fehlt = „Ort allgemein“. */
   unitId?: string;
 }

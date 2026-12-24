@@ -1,7 +1,7 @@
 // Stand je Ort für die Listen im Dashboard (Standorte, Objekte, Baustellen, Lager, Spielplätze) — gezählt aus derselben
 // Rechnung wie Übersicht, Excel-Prüfbuch und „Vor Ort“ (lib/pruefExport.ts → dueOverview). Reine Logik ohne React,
 // getestet in tests/pruef-listen.test.mjs.
-import type { PruefConfig } from './config';
+import { siteFkOf, wordsOf, type PruefConfig } from './config';
 import { STATE_ORDER, type UnitState } from './due';
 
 /** Was hier von einer Zeile aus dueOverview().rows gebraucht wird. */
@@ -109,15 +109,46 @@ export function gesperrteEinheiten(cfg: Pick<PruefConfig, 'cols'>, offen: readon
   return new Set(offen.filter((m) => wert(m, cfg.cols.blocked) === true && wert(m, cfg.cols.unitFk)).map((m) => String(wert(m, cfg.cols.unitFk))));
 }
 
-/** Offener Mangel je Einheit, Stufen wie in App und Prüfbericht: „gruen“ nur, wenn alle offenen Mängel grün sind (beobachten). */
-export type MangelStufe = 'offen' | 'gruen';
-export function mangelStufen(cfg: Pick<PruefConfig, 'cols'>, offen: readonly { severity: string }[]): Map<string, MangelStufe> {
-  const stufen = new Map<string, MangelStufe>();
+/**
+ * Offener Mangel an einer Einheit oder einem Ort — dort darf nichts grün sein. Stufen wie in App und Prüfbericht: „gruen“ nur,
+ * wenn alle offenen Mängel die leichteste Stufe haben (Grün bzw. SpielDex: Gering).
+ */
+export interface MangelStand {
+  stufe: 'offen' | 'gruen';
+  /** Bei der letzten Prüfung stand etwas auf „Mangel“, erfasst wurde es nie (ohneEintrag.ts) */
+  alt: boolean;
+}
+
+/** `schluessel` liefert die Einheit bzw. den Ort eines offenen Mangels (leer = gehört hier nicht dazu); `alt` = Teile ohne Eintrag. */
+export function mangelStaende<M extends { severity: string }>(
+  cfg: Pick<PruefConfig, 'severities'>,
+  offen: readonly M[],
+  schluessel: (m: M) => string | null | undefined,
+  alt: Iterable<string> = [],
+): Map<string, MangelStand> {
+  const leichteste = cfg.severities[0]?.id;
+  const map = new Map<string, MangelStand>();
   for (const m of offen) {
-    const id = (m as unknown as Record<string, unknown>)[cfg.cols.unitFk];
+    const id = schluessel(m);
     if (!id) continue;
-    if (m.severity !== 'green') stufen.set(String(id), 'offen');
-    else if (!stufen.has(String(id))) stufen.set(String(id), 'gruen');
+    if (m.severity !== leichteste) map.set(id, { stufe: 'offen', alt: false });
+    else if (!map.has(id)) map.set(id, { stufe: 'gruen', alt: false });
   }
-  return stufen;
+  for (const id of alt) map.set(id, { stufe: 'offen', alt: true });
+  return map;
+}
+
+/** Dasselbe für die Zeilen des Dashboards: offene Mängel je Einheit. */
+export function mangelJeEinheit(cfg: Pick<PruefConfig, 'cols' | 'severities'>, offen: readonly { severity: string }[], alt?: Iterable<string>): Map<string, MangelStand> {
+  return mangelStaende(cfg, offen, (m) => (m as unknown as Record<string, string | null>)[cfg.cols.unitFk], alt);
+}
+
+/** Dasselbe je Ort — jeder offene Mangel am Ort, mit oder ohne Einheit. */
+export function mangelJeOrt(cfg: Pick<PruefConfig, 'cols' | 'severities'>, offen: readonly { severity: string }[], alt?: Iterable<string>): Map<string, MangelStand> {
+  return mangelStaende(cfg, offen, (m) => (m as unknown as Record<string, string | null>)[siteFkOf(cfg)], alt);
+}
+
+/** „Mangel offen“ / „Mangel offen (Grün)“ — Wortlaut wie in App und Prüfbericht (RegalDex „Schaden offen“, SpielDex „(Gering)“). */
+export function mangelSchild(cfg: Pick<PruefConfig, 'labels' | 'severities'>, stufe: MangelStand['stufe']): string {
+  return `${wordsOf(cfg).defect.one} offen${stufe === 'gruen' ? ` (${cfg.severities[0].short})` : ''}`;
 }

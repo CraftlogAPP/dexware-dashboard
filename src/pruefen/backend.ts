@@ -6,6 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import { dueFkOf, isSiteMode, needsUnitRow, siteFkOf, type PruefConfig } from './config';
 import type { InspMeta } from './due';
+import { markiereOhneEintrag } from './ohneEintrag';
 import { fetchOrgPro } from './pro';
 import type { DefectRow, InspectionRow } from './rows';
 
@@ -23,6 +24,8 @@ export interface Unit {
   /** Unterzeile, z. B. „Stehleiter · Aluminium“ */
   info: string;
   retired: boolean;
+  /** angelegt am — nur bei Apps mit „neu seit der letzten Prüfung“ (cfg.neuSeit) */
+  createdAt?: string;
   /** Stammdaten-Zeile (Spalten aus cfg.unitSelect) — nur bei Apps, die sie brauchen (Warnung, eigene Checkliste, Messwerte). */
   row?: Record<string, unknown>;
 }
@@ -138,15 +141,16 @@ export function supabasePruefBackend(sb: SupabaseClient, cfg: PruefConfig, dueIn
         name: r.name as string,
         info: cfg.unitInfo(r),
         retired: r[cols.retired] === true,
+        ...(cfg.neuSeit && typeof r.created_at === 'string' ? { createdAt: r.created_at } : {}),
         ...(needsUnitRow(cfg) ? { row: r } : {}),
       }));
     },
 
     async listInspectionMeta() {
-      const { data, error } = await fetchLatestWindow<Record<string, unknown>>({
+      const { data, error } = await fetchLatestWindow<{ id: string; type: string; started_at: string; canceled: boolean; [spalte: string]: unknown }>({
         sb,
         table: tables.inspection,
-        cols: `id, ${dueFk}, type, started_at, canceled`,
+        cols: `id, ${dueFk}, type, started_at, canceled, checklist`,
         dateCol: 'started_at',
         unitCol: dueFk,
         units: { table: isSiteMode(cfg) ? tables.site : tables.unit },
@@ -155,11 +159,14 @@ export function supabasePruefBackend(sb: SupabaseClient, cfg: PruefConfig, dueIn
         canceled: true,
       });
       if (error) throw error;
-      return data.map((i) => ({
+      // Scheitert die Frage nach den Mängeln, scheitert das Laden: Ohne die Antwort darf nichts grün sein.
+      return (await markiereOhneEintrag(sb, cfg, data)).map((i) => ({
+        id: i.id,
         unitId: i[dueFk] as string,
-        type: i.type as string,
-        startedAt: i.started_at as string,
+        type: i.type,
+        startedAt: i.started_at,
         canceled: i.canceled === true,
+        ...(i.ohneEintrag ? { ohneEintrag: true as const } : {}),
       }));
     },
 

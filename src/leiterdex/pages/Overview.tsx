@@ -20,7 +20,7 @@ import { LEITERDEX_EXPORT } from '../exportLists';
 import { checklistSummary, ladderNameMap, siteNameMap } from '../labels';
 import type { Defect, Inspection, Ladder, Site } from '../types';
 import { NichtsFaellig } from '../../pruefen/Leer';
-import { DringendeMaengel, Ergebnis, PruefKacheln } from '../../pruefen/DashListen';
+import { DringendeMaengel, Ergebnis, NeuZuPruefen, PruefKacheln } from '../../pruefen/DashListen';
 
 interface OverviewData {
   sites: Site[];
@@ -88,8 +88,9 @@ export function Overview() {
                 orte={sites}
               />
               <DringendeMaengel cfg={LEITERDEX_VOR_ORT} offen={openDefects} orte={sites} einheiten={ladderNames} />
+              <NeuZuPruefen cfg={LEITERDEX_VOR_ORT} due={due} />
 
-              {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
+              {due.list.length === 0 && due.neuZuPruefen.length === 0 && due.total > 0 && <NichtsFaellig />}
               {due.list.length > 0 && (
                 <>
                   <div className="section-head">

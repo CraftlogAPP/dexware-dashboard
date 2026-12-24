@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -15,6 +15,7 @@ import { fmtDateTime, parseLocalDate, toInputDate } from '../../lib/format';
 import { ExcelButton } from '../../components/ExcelButton';
 import { checkPeriod } from '../../lib/pruefExport';
 import {
+  addDefects,
   addInspection,
   cancelInspection,
   fetchInspections,
@@ -29,10 +30,12 @@ import {
   CHECKLIST,
   INSPECTION_LABELS,
   type CheckResult,
+  type Defect,
   type Inspection,
   type InspectionType,
 } from '../types';
-import { mangelNachfrage, meldenPfad, pruefeZeitpunkt } from '../../pruefen/bueroPruefung';
+import { useBueroMaengel } from '../../pruefen/BueroMaengel';
+import { pruefeZeitpunkt } from '../../pruefen/bueroPruefung';
 import { LEITERDEX_VOR_ORT } from '../vorOrt';
 import { Ergebnis } from '../../pruefen/DashListen';
 
@@ -43,10 +46,10 @@ const CHECK_OPTIONS: { value: CheckResult; label: string }[] = [
 ];
 
 export function Inspections() {
-  const { app, client, session } = useAppAuth();
-  const navigate = useNavigate();
+  const { client, session } = useAppAuth();
   const { data: org } = useOrg();
   const [adding, setAdding] = useState(false);
+  const buero = useBueroMaengel(LEITERDEX_VOR_ORT, adding);
   const [canceling, setCanceling] = useState<Inspection | null>(null);
   const [siteId, setSiteId] = useState('');
   const [type, setType] = useState('');
@@ -87,19 +90,39 @@ export function Inspections() {
     pruefeZeitpunkt(started); // Büro-Nachtrag: nicht in der Zukunft (verschöbe die Fälligkeit)
     const checklist: Record<string, CheckResult> = {};
     for (const item of CHECKLIST) checklist[item.id] = s(v[`chk_${item.id}`]) as CheckResult;
-    // „Mangel“-Punkte melden keinen Mangel von selbst (App: Mangel-Dialog) → nachfragen, danach „melden“ öffnen
-    const gleichMelden = mangelNachfrage(LEITERDEX_VOR_ORT, checklist);
-    await addInspection(client, org.org.id, session.user.id, {
-      site_id: ladder.site_id,
-      ladder_id: ladder.id,
-      type: s(v.type) as InspectionType,
-      started_at: started,
-      checklist,
-      notes: orNull(v.notes),
-      inspector_name: orNull(v.inspector_name),
+    // Jeder Punkt auf „Mangel“ wird mit der Prüfung als offener Mangel gespeichert, sonst wäre danach alles grün
+    await buero.speichern({
+      punkte: CHECKLIST.filter((c) => checklist[c.id] === 'defect'),
+      pruefung: (id) =>
+        addInspection(client, org.org.id, session.user.id, {
+          id,
+          site_id: ladder.site_id,
+          ladder_id: ladder.id,
+          type: s(v.type) as InspectionType,
+          started_at: started,
+          checklist,
+          notes: orNull(v.notes),
+          inspector_name: orNull(v.inspector_name),
+        }),
+      maengel: (inspectionId, liste) =>
+        addDefects(
+          client,
+          org.org.id,
+          session.user.id,
+          liste.map((m) => ({
+            id: m.id,
+            inspection_id: inspectionId,
+            site_id: ladder.site_id,
+            ladder_id: ladder.id,
+            title: m.title,
+            description: m.description,
+            severity: m.severity as Defect['severity'],
+            ladder_blocked: m.blocked,
+            reporter_name: orNull(v.inspector_name),
+          })),
+        ),
     });
     inspState.reload();
-    if (gleichMelden) navigate(meldenPfad(LEITERDEX_VOR_ORT, app.id, { einheit: ladder.id, ort: ladder.site_id }));
   }
 
   /** Excel-Liste: alle Prüfungen im gewählten Zeitraum und Filter (auch über 500), Summen je Standort, Stornos getrennt. */
@@ -197,6 +220,8 @@ export function Inspections() {
           }}
         />
       )}
+
+      {buero.dialog}
 
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="row" style={{ alignItems: 'flex-end' }}>

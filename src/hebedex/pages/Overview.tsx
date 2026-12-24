@@ -20,7 +20,7 @@ import { HEBEDEX_EXPORT } from '../exportLists';
 import { checklistSummary, itemNameMap, siteNameMap } from '../labels';
 import type { Defect, LiftingItem, Inspection, Site } from '../types';
 import { NichtsFaellig } from '../../pruefen/Leer';
-import { DringendeMaengel, Ergebnis, PruefKacheln } from '../../pruefen/DashListen';
+import { DringendeMaengel, Ergebnis, NeuZuPruefen, PruefKacheln } from '../../pruefen/DashListen';
 
 interface OverviewData {
   sites: Site[];
@@ -92,8 +92,9 @@ export function Overview() {
                 extra={{ name: 'Gesperrt', wert: due.blocked, text: due.blocked > 0 ? 'nicht benutzen — instand setzen oder aussondern' : 'kein Teil gesperrt' }}
               />
               <DringendeMaengel cfg={HEBEDEX_VOR_ORT} offen={openDefects} orte={sites} einheiten={itemNames} />
+              <NeuZuPruefen cfg={HEBEDEX_VOR_ORT} due={due} />
 
-              {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
+              {due.list.length === 0 && due.neuZuPruefen.length === 0 && due.total > 0 && <NichtsFaellig />}
               {due.list.length > 0 && (
                 <>
                   <div className="section-head">

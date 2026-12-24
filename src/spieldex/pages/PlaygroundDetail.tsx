@@ -24,7 +24,7 @@ import { SPIELDEX_VOR_ORT } from '../vorOrt';
 import { SPIELDEX_EXPORT } from '../exportLists';
 import { dueOverview } from '../../lib/pruefExport';
 import { gesperrteEinheiten, maengelReihenfolge } from '../../pruefen/ortsStand';
-import { EinheitStatus, Ergebnis, PruefstandKarte } from '../../pruefen/DashListen';
+import { EinheitStatus, Ergebnis, OffeneAnzahl, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
   playground: Playground | null;
@@ -130,7 +130,7 @@ export function PlaygroundDetail() {
               </div>
               <div className="card">
                 <div className="kpi-label">Offene Mängel</div>
-                <div>{openDefects.length === 0 ? 'keine' : openDefects.length}</div>
+                <OffeneAnzahl zahl={openDefects.length} mangel={stand.mangel.ort.get(playground.id)} />
               </div>
               <div className="card">
                 <div className="kpi-label">Notizen</div>
@@ -169,7 +169,7 @@ export function PlaygroundDetail() {
                         <td className="muted">{e.manufacturer ?? '—'}</td>
                         <td className="muted">{e.install_year ?? '—'}</td>
                         <td>
-                          <EinheitStatus weg={e.retired} wegText="abgebaut" gesperrt={gesperrt.has(e.id)} />
+                          <EinheitStatus cfg={SPIELDEX_VOR_ORT} weg={e.retired} wegText="abgebaut" gesperrt={gesperrt.has(e.id)} mangel={stand.mangel.einheit.get(e.id)} ortOffen={stand.mangel.ort.get(playground.id)?.alt} />
                         </td>
                         <td>
                           {verwaltet && (

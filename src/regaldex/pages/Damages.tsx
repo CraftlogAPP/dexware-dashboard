@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -8,10 +8,14 @@ import { fmtDateTime } from '../../lib/format';
 import {
   addDamage,
   fetchDamages,
+  fetchInspectionMeta,
   fetchRacks,
   fetchWarehouses,
   resolveDamage,
 } from '../api';
+import { dueOverview } from '../../lib/pruefExport';
+import { NeuZuPruefen } from '../../pruefen/DashListen';
+import { REGALDEX_EXPORT } from '../exportLists';
 import { DamageStatusBadge, SeverityBadge } from '../badges';
 import { rackNameMap, warehouseNameMap } from '../labels';
 import {
@@ -22,7 +26,6 @@ import {
 } from '../types';
 import { sperreBeimMelden } from '../../pruefen/bueroMangel';
 import { REGALDEX_VOR_ORT } from '../vorOrt';
-import { meldenVorwahl } from '../../pruefen/bueroPruefung';
 import { maengelReihenfolge } from '../../pruefen/ortsStand';
 import '../../pruefen/dashListen.css';
 
@@ -32,9 +35,6 @@ export function Damages() {
   const [warehouseId, setWarehouseId] = useState('');
   const [status, setStatus] = useState<'' | DamageStatus>('open');
   const [adding, setAdding] = useState(false);
-  // Aus „Prüfung erfassen“ mit Mangel-Punkten: Dialog „melden“ mit Vorwahl öffnen (pruefen/bueroPruefung.ts)
-  const [params, setParams] = useSearchParams();
-  const vorwahl = meldenVorwahl(params);
   const [resolving, setResolving] = useState<Damage | null>(null);
 
   // Stammdaten für Namens-Auflösung — einmal laden, nicht pro Filterwechsel.
@@ -46,23 +46,20 @@ export function Damages() {
     return { warehouses, racks };
   }, [client]);
 
-  const damagesState = useAsync<Damage[]>(
-    () =>
-      fetchDamages(client, {
-        warehouseId: warehouseId || undefined,
-        status: status || undefined,
-      }),
+  const damagesState = useAsync(
+    async () => {
+      const [damages, meta] = await Promise.all([
+        fetchDamages(client, {
+          warehouseId: warehouseId || undefined,
+          status: status || undefined,
+        }),
+        // „Nur offene“: auch, was die letzte Prüfung auf „Schaden“ ließ, ohne dass es erfasst wurde
+        status === 'open' ? fetchInspectionMeta(client) : Promise.resolve([]),
+      ]);
+      return { damages, meta };
+    },
     [client, warehouseId, status],
   );
-
-  useEffect(() => {
-    if (vorwahl && baseState.data) setAdding(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [baseState.data, params]);
-  const schliesseMelden = () => {
-    setAdding(false);
-    if (vorwahl) setParams({}, { replace: true });
-  };
 
   async function onAdd(v: FormValues) {
     if (!org || !session) throw new Error('Kein Betrieb geladen');
@@ -83,7 +80,6 @@ export function Damages() {
       reporter_name: orNull(v.reporter_name),
     });
     damagesState.reload();
-    if (vorwahl) setParams({}, { replace: true });
   }
 
   async function onResolve(v: FormValues) {
@@ -134,12 +130,22 @@ export function Damages() {
       </div>
 
       <LoadGuard state={damagesState}>
-        {(damages) => {
+        {({ damages, meta }) => {
           const whNames = warehouseNameMap(baseState.data?.warehouses ?? []);
           const rackNames = rackNameMap(baseState.data?.racks ?? []);
-          return damages.length === 0 ? (
+          // dieselbe Rechnung wie Übersicht und Standort-Seite
+          const due = dueOverview(REGALDEX_EXPORT, {
+            org: org?.org,
+            sites: (baseState.data?.warehouses ?? []).filter((o) => !warehouseId || o.id === warehouseId),
+            units: [],
+            inspections: meta,
+            openDefects: damages,
+          });
+          const alles = status === 'open' && !warehouseId;
+          const nichtErfasst = !baseState.data || due.neuZuPruefen.some((r) => r.ohneEintrag);
+          const liste = damages.length === 0 ? (
             <div className="card empty">
-              {status === 'open' && !warehouseId ? 'Keine offenen Schäden — alles in Ordnung.' : 'Keine Schäden mit den gewählten Filtern.'}
+              {alles && !nichtErfasst ? 'Keine offenen Schäden — alles in Ordnung.' : alles ? 'Keine offenen Schäden erfasst.' : 'Keine Schäden mit den gewählten Filtern.'}
             </div>
           ) : (
             <>
@@ -220,6 +226,12 @@ export function Damages() {
               </div>
             </>
           );
+          return (
+            <>
+              <NeuZuPruefen cfg={REGALDEX_VOR_ORT} due={due} nurMangel zurueck="../" />
+              {liste}
+            </>
+          );
         }}
       </LoadGuard>
 
@@ -227,7 +239,7 @@ export function Damages() {
         <FormDialog
           title="Schaden melden"
           submitLabel="Schaden speichern"
-          onClose={schliesseMelden}
+          onClose={() => setAdding(false)}
           onSave={onAdd}
           fields={[
             {
@@ -269,7 +281,7 @@ export function Damages() {
             { key: 'rack_blocked', label: 'Feld/Zeile gesperrt', kind: 'checkbox' },
             { key: 'reporter_name', label: 'Gemeldet von' },
           ]}
-          initial={{ severity: 'amber', warehouse_id: vorwahl?.ort ?? '' }}
+          initial={{ severity: 'amber' }}
         />
       )}
 

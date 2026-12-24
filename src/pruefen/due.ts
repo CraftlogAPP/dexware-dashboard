@@ -57,10 +57,14 @@ export function fmtDay(d: Date): string {
 }
 
 export interface InspMeta {
+  /** Kennung der Prüfung; fehlt nur in einem gemerkten Stand von vor dem 24.12.2026 */
+  id?: string;
   unitId: string;
   type: string;
   startedAt: string;
   canceled: boolean;
+  /** Ein Punkt stand auf „Mangel“, erfasst wurde er nie (ohneEintrag.ts) */
+  ohneEintrag?: true;
 }
 
 /**
@@ -76,6 +80,20 @@ export function lastDueByUnit(meta: InspMeta[], dueKind: string | readonly strin
     if (!prev || i.startedAt > prev) map.set(i.unitId, i.startedAt);
   }
   return map;
+}
+
+/**
+ * Einheiten, die erst NACH der letzten Prüfung ihres Orts angelegt wurden, und ihre Orte (GerüstDex, cfg.neuSeit) — Regel der App
+ * (mobile/src/lib/due.ts → neuSeitFachpruefung). Verglichen wird der Kalendertag: am selben Tag angelegt = dabei gewesen.
+ * Ohne Prüfung ist nichts „neu“, dann steht ohnehin „fällig“. Fristen bleiben.
+ */
+export function neuSeitPruefung(
+  einheiten: readonly { id: string; siteId: string; retired: boolean; createdAt?: string | null }[],
+  letzte: ReadonlyMap<string, string>,
+): { einheiten: Set<string>; orte: Set<string> } {
+  const tag = (iso: string) => new Date(iso).setHours(0, 0, 0, 0);
+  const neu = einheiten.filter((e) => !e.retired && !!e.createdAt && letzte.has(e.siteId) && tag(e.createdAt) > tag(letzte.get(e.siteId)!));
+  return { einheiten: new Set(neu.map((e) => e.id)), orte: new Set(neu.map((e) => e.siteId)) };
 }
 
 export function unitState(info: DueInfo, blocked: boolean): UnitState {

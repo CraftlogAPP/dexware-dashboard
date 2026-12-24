@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { LoadGuard, useAsync } from '../../components/ui';
+import { GemeldeteAnzahl } from '../../pruefen/DashListen';
 import { fmtDateTime } from '../../lib/format';
 import { gpsProofHtml, proofStampHtml } from '../../lib/gpsProof';
 import { VerifyProof } from '../../components/VerifyProof';
@@ -107,7 +108,7 @@ export function InspectionDetail() {
               </div>
               <div className="card">
                 <div className="kpi-label">Gemeldete Mängel</div>
-                <div>{damages.length === 0 ? 'keine' : damages.length}</div>
+                <GemeldeteAnzahl zahl={damages.length} pruefung={i} />
               </div>
             </div>
 

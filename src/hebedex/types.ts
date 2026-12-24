@@ -481,6 +481,8 @@ export interface Inspection {
 
 export interface InspectionWithPhotos extends Inspection {
   photo_urls: string[];
+  /** Ein Punkt stand auf „Mangel“, erfasst wurde er nie, und keine neuere Prüfung hat es überholt (pruefen/ohneEintrag.ts) */
+  ohneEintrag?: true;
   signature?: string | null;
 }
 

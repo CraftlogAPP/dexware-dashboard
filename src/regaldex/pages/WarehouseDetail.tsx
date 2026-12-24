@@ -24,7 +24,7 @@ import { REGALDEX_VOR_ORT } from '../vorOrt';
 import { REGALDEX_EXPORT } from '../exportLists';
 import { dueOverview } from '../../lib/pruefExport';
 import { gesperrteEinheiten, maengelReihenfolge } from '../../pruefen/ortsStand';
-import { EinheitStatus, Ergebnis, PruefstandKarte } from '../../pruefen/DashListen';
+import { EinheitStatus, Ergebnis, OffeneAnzahl, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
   warehouse: Warehouse | null;
@@ -132,7 +132,7 @@ export function WarehouseDetail() {
               </div>
               <div className="card">
                 <div className="kpi-label">Offene Schäden</div>
-                <div>{openDamages.length === 0 ? 'keine' : openDamages.length}</div>
+                <OffeneAnzahl zahl={openDamages.length} mangel={stand.mangel.ort.get(warehouse.id)} />
               </div>
               <div className="card">
                 <div className="kpi-label">Notizen</div>
@@ -175,7 +175,7 @@ export function WarehouseDetail() {
                           {loadLabel(r.bay_load_kg, r.field_load_kg)}
                         </td>
                         <td>
-                          <EinheitStatus weg={r.retired} wegText="abgebaut" gesperrt={gesperrt.has(r.id)} />
+                          <EinheitStatus cfg={REGALDEX_VOR_ORT} weg={r.retired} wegText="abgebaut" gesperrt={gesperrt.has(r.id)} mangel={stand.mangel.einheit.get(r.id)} ortOffen={stand.mangel.ort.get(warehouse.id)?.alt} />
                         </td>
                         <td>
                           {verwaltet && (

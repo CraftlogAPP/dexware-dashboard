@@ -64,6 +64,7 @@ export function fakeClient(tabellen, { darfSchreiben = () => true, rpc = {} } = 
     let einzeln = null;
     let mitRueckgabe = false;
     let zaehlen = null;
+    let bereich = null;
     const rows = () => (tabellen[tabelle] ??= []);
     const passt = (z) => filter.every((f) => f(z));
     const b = {
@@ -89,7 +90,7 @@ export function fakeClient(tabellen, { darfSchreiben = () => true, rpc = {} } = 
       },
       order() { return b; },
       limit() { return b; },
-      range() { return b; },
+      range(von, bis) { bereich = [von, bis + 1]; return b; },
       single() { einzeln = 'single'; return b; },
       maybeSingle() { einzeln = 'maybe'; return b; },
       insert(o) { aktion = 'insert'; nutzlast = o; return b; },
@@ -107,7 +108,7 @@ export function fakeClient(tabellen, { darfSchreiben = () => true, rpc = {} } = 
     function ausfuehren() {
       calls.push({ tabelle, aktion, nutzlast, opts });
       let data;
-      if (aktion === 'select') data = rows().filter(passt).map((z) => structuredClone(z));
+      if (aktion === 'select') data = rows().filter(passt).slice(...(bereich ?? [0])).map((z) => structuredClone(z));
       else if (aktion === 'insert') {
         const neu = [].concat(nutzlast).map((z) => structuredClone(z));
         rows().push(...neu);

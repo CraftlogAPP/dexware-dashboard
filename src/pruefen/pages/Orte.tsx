@@ -8,21 +8,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, ClipboardCheck, Search, Smartphone, TriangleAlert } from 'lucide-react';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
-import type { OpenDefect } from '../backend';
+import type { OpenDefect, Unit } from '../backend';
 import { countWord, defectsPathOf, dueFkOf, kindOf, sitesPathOf, wordsOf, type PruefConfig } from '../config';
 import { usePruef, usePendingSync } from '../context';
-import { loadPruefData, withPendingMeta } from '../data';
-import { STATE_ORDER, dueInfo, dueLine, lastDueByUnit, unitState, type DueInfo, type InspMeta, type UnitState } from '../due';
+import { loadPruefData, vorOrtStand } from '../data';
+import { STATE_ORDER, dueInfo, dueLine, lastDueByUnit, neuSeitPruefung, unitState, type DueInfo, type InspMeta } from '../due';
+import { altePruefungText } from '../ohneEintrag';
+import { StandSchild } from '../StandSchild';
 import { listDrafts, type Draft, type Pending } from '../store';
 import { Wartend } from './Wartend';
-
-const BADGE: Record<UnitState, { cls: string; label: string }> = {
-  blocked: { cls: 'badge red', label: 'Gesperrt' },
-  overdue: { cls: 'badge red', label: 'Fällig' },
-  never: { cls: 'badge amber', label: 'Noch nie geprüft' },
-  soon: { cls: 'badge amber', label: 'Bald fällig' },
-  ok: { cls: 'badge green', label: 'Geprüft' },
-};
 
 /** Zeile der zweiten Frist, z. B. „Operative Kontrolle: Fällig in 5 Tagen (24.11.2026)“. */
 function extraLine(label: string, info: DueInfo): string {
@@ -67,22 +61,32 @@ function useOrtsDaten() {
 }
 
 /** Fälligkeit und Sperre je Ort — dieselbe Rechnung für Liste und Einzelseite. */
-function ortsStand(cfg: PruefConfig, meta: InspMeta[], pending: Pending[], openDefects: OpenDefect[], intervalDays: number) {
-  const all = withPendingMeta(meta, pending, dueFkOf(cfg));
+function ortsStand(
+  cfg: PruefConfig,
+  { units, meta, openDefects }: { units: Unit[]; meta: InspMeta[]; openDefects: OpenDefect[] },
+  pending: Pending[],
+  intervalDays: number,
+) {
+  const { meta: all, offen, mangel, gruenErlaubt } = vorOrtStand(cfg, { meta, openDefects }, pending);
   const last = lastDueByUnit(all, cfg.dueKind);
   const lastExtra = cfg.extraDue ? lastDueByUnit(all, cfg.extraDue.kinds) : null;
   // Ein Ort mit offenem Sperr-Mangel (mit oder ohne Einheit) darf nicht grün „geprüft“ zeigen — wie in der App.
-  const blockedSites = new Set(openDefects.filter((d) => d.blocked).map((d) => d.siteId));
+  const blockedSites = new Set(offen.filter((d) => d.blocked).map((d) => d.siteId));
   const openBySite = new Map<string, number>();
-  for (const d of openDefects) openBySite.set(d.siteId, (openBySite.get(d.siteId) ?? 0) + 1);
+  for (const d of offen) openBySite.set(d.siteId, (openBySite.get(d.siteId) ?? 0) + 1);
+  // GerüstDex: Was erst nach der letzten Prüfung angelegt wurde, war noch nicht dabei
+  const neu = cfg.neuSeit ? neuSeitPruefung(units, last) : null;
   return {
+    offen,
     openBySite,
+    gruenErlaubt,
+    neueEinheiten: neu?.einheiten ?? new Set<string>(),
     of(siteId: string) {
       const info = dueInfo(last.get(siteId), intervalDays, cfg.dueSoonDays);
       const st = unitState(info, blockedSites.has(siteId));
       const extra =
         cfg.extraDue && lastExtra ? dueInfo(lastExtra.get(siteId), cfg.extraDue.intervalDays, cfg.extraDue.soonDays) : null;
-      return { info, st, extra };
+      return { info, st, extra, mangel: mangel.get(siteId), neu: neu?.orte.has(siteId) ?? false };
     },
   };
 }
@@ -123,7 +127,7 @@ export function Orte() {
               </div>
             );
           }
-          const stand = ortsStand(cfg, meta, pending, openDefects, intervalDays);
+          const stand = ortsStand(cfg, { units, meta, openDefects }, pending, intervalDays);
           const unitCount = new Map<string, number>();
           for (const u of units) if (!u.retired) unitCount.set(u.siteId, (unitCount.get(u.siteId) ?? 0) + 1);
           const q = query.trim().toLowerCase();
@@ -155,7 +159,7 @@ export function Orte() {
                 <div className="card empty">Keine Treffer.</div>
               ) : (
                 <ul className="ez-list">
-                  {shown.map(({ s, info, st, extra }) => {
+                  {shown.map(({ s, info, st, extra, mangel, neu }) => {
                     const n = unitCount.get(s.id) ?? 0;
                     const open = stand.openBySite.get(s.id) ?? 0;
                     return (
@@ -174,6 +178,7 @@ export function Orte() {
                                 {extraLine(cfg.extraDue.label, extra)}
                               </span>
                             )}
+                            {mangel?.alt && <span className="pv-soon">{altePruefungText(cfg)}</span>}
                             <span className="muted">
                               {n > 0 ? countWord(n, U) : `Noch keine ${U.many}`}
                               {open > 0 ? ` · ${open} ${open === 1 ? `offener ${W.defect.one}` : `offene ${W.defect.many}`}` : ''}
@@ -182,7 +187,7 @@ export function Orte() {
                           <span className="ez-prop-side">
                             {draftSites.has(s.id) && <span className="badge amber">Angefangen</span>}
                             {waitingSites.has(s.id) && <span className="badge amber">Wartet auf Netz</span>}
-                            <span className={BADGE[st].cls}>{BADGE[st].label}</span>
+                            <StandSchild cfg={cfg} st={st} mangel={mangel} neu={neu} gruenErlaubt={stand.gruenErlaubt} />
                             <ChevronRight className="i" aria-hidden />
                           </span>
                         </Link>
@@ -232,8 +237,9 @@ export function Ort() {
         {({ sites, units, meta, openDefects, offline }) => {
           const site = sites.find((s) => s.id === id);
           if (!site) return <div className="error-box">{S.one} nicht gefunden — gelöscht oder aus einem anderen Betrieb?</div>;
-          const { info, st, extra } = ortsStand(cfg, meta, pending, openDefects, intervalDays).of(site.id);
-          const hereDefects = openDefects.filter((d) => d.siteId === site.id);
+          const stand = ortsStand(cfg, { units, meta, openDefects }, pending, intervalDays);
+          const { info, st, extra, mangel, neu } = stand.of(site.id);
+          const hereDefects = stand.offen.filter((d) => d.siteId === site.id);
           const general = hereDefects.filter((d) => !d.unitId);
           const openCount = new Map<string, number>();
           const blockedUnits = new Set<string>();
@@ -251,6 +257,7 @@ export function Ort() {
                 a.name.localeCompare(b.name, 'de', { numeric: true }),
             );
           const draft = draftSites.has(site.id);
+          const neue = here.filter((u) => stand.neueEinheiten.has(u.id)).length;
 
           return (
             <>
@@ -281,7 +288,7 @@ export function Ort() {
                 <>
                   <div className="card pv-unit" data-testid="ort-stand">
                     <span>
-                      <span className={BADGE[st].cls}>{BADGE[st].label}</span>
+                      <StandSchild cfg={cfg} st={st} mangel={mangel} neu={neu} gruenErlaubt={stand.gruenErlaubt} />
                       {waitingSites.has(site.id) && (
                         <>
                           {' '}
@@ -295,6 +302,8 @@ export function Ort() {
                         {extraLine(cfg.extraDue.label, extra)}
                       </span>
                     )}
+                    {mangel?.alt && <span className="pv-soon">{altePruefungText(cfg)}</span>}
+                    {cfg.neuSeit && neue > 0 && <span className="pv-soon">{cfg.neuSeit.satz(neue)}</span>}
                   </div>
                   {st === 'blocked' && (
                     <div className="info-box pv-blocked">
@@ -343,6 +352,7 @@ export function Ort() {
                           </span>
                           <span className="ez-prop-side">
                             {blocked && <span className="badge red">Gesperrt</span>}
+                            {!blocked && cfg.neuSeit && stand.neueEinheiten.has(u.id) && <span className="badge amber">{cfg.neuSeit.einheit}</span>}
                             {open > 0 && (
                               <span className={`badge ${blocked ? 'red' : 'amber'}`}>
                                 {open} {open === 1 ? `offener ${D.one}` : `offene ${D.many}`}

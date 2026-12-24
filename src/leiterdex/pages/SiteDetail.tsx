@@ -31,8 +31,8 @@ import {
 } from '../types';
 import { LEITERDEX_EXPORT } from '../exportLists';
 import { dueOverview } from '../../lib/pruefExport';
-import { gesperrteEinheiten, maengelReihenfolge, mangelStufen } from '../../pruefen/ortsStand';
-import { Doppelt, EinheitStatus, Ergebnis, NaechstePruefung, PruefstandKarte } from '../../pruefen/DashListen';
+import { gesperrteEinheiten, maengelReihenfolge } from '../../pruefen/ortsStand';
+import { Doppelt, EinheitStatus, Ergebnis, NaechstePruefung, OffeneAnzahl, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
   site: Site | null;
@@ -124,7 +124,6 @@ export function SiteDetail() {
         const stand = dueOverview(LEITERDEX_EXPORT, { org: org?.org, sites: [site], units: ladders, inspections: meta, openDefects });
         const jeEinheit = new Map(stand.rows.map((r) => [r.id, r]));
         const gesperrt = gesperrteEinheiten(LEITERDEX_VOR_ORT, openDefects);
-        const mangel = mangelStufen(LEITERDEX_VOR_ORT, openDefects);
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
@@ -170,7 +169,7 @@ export function SiteDetail() {
               </div>
               <div className="card">
                 <div className="kpi-label">Offene Mängel</div>
-                <div>{openDefects.length === 0 ? 'keine' : openDefects.length}</div>
+                <OffeneAnzahl zahl={openDefects.length} mangel={stand.mangel.ort.get(site.id)} />
               </div>
               <div className="card">
                 <div className="kpi-label">Notizen</div>
@@ -215,7 +214,7 @@ export function SiteDetail() {
                           <NaechstePruefung zeile={jeEinheit.get(l.id)} />
                         </td>
                         <td>
-                          <EinheitStatus weg={l.retired} wegText="ausgesondert" gesperrt={gesperrt.has(l.id)} mangel={mangel.get(l.id)} />
+                          <EinheitStatus cfg={LEITERDEX_VOR_ORT} weg={l.retired} wegText="ausgesondert" gesperrt={gesperrt.has(l.id)} mangel={stand.mangel.einheit.get(l.id)} />
                         </td>
                         <td>
                           {verwaltet && (
