@@ -603,7 +603,7 @@
  "rahmen.lib.gutschein.hierImDashboard": "aici, în panoul {{w}}",
  "rahmen.lib.gutschein.dasHatGeradeNicht": "Nu a funcționat. Reîncercați imediat.",
  "rahmen.lib.gutschein.diesenCodeKennenWir": "Nu cunoaștem acest cod. Verificați scrierea: WD-XXXX-XXXX (nu conține 0, O, 1 și I).",
- "rahmen.lib.gutschein.dieserCodeGehoertZu": "Acest cod aparține altui cont. Conectați-vă cu adresa de e-mail cu care folosiți WinterDex.",
+ "rahmen.lib.gutschein.dieserCodeGehoertZu": "Acest cod aparține altui cont. Conectați-vă cu adresa de e-mail pe care o folosiți în aplicația în care se află codul dumneavoastră.",
  "rahmen.lib.gutschein.dieserCodeGiltFuer": "Acest cod este valabil pentru {{app}}. Cât timp nu este valorificat, puteți schimba aplicația în WinterDex, la „Cadoul de mulțumire”.",
  "rahmen.lib.gutschein.dieserCodeGiltFuer2": "Acest cod este valabil pentru o altă aplicație.",
  "rahmen.lib.gutschein.dieserCodeIstAbgelaufen": "Acest cod a expirat – codurile sunt valabile un an.",

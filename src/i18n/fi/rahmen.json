@@ -603,7 +603,7 @@
  "rahmen.lib.gutschein.hierImDashboard": "täällä {{w}}-verkkohallinnassa",
  "rahmen.lib.gutschein.dasHatGeradeNicht": "Se ei juuri nyt onnistunut. Yritä kohta uudelleen.",
  "rahmen.lib.gutschein.diesenCodeKennenWir": "Emme tunnista tätä koodia. Tarkista kirjoitusasu: WD-XXXX-XXXX (merkkejä 0, O, 1 ja I ei käytetä).",
- "rahmen.lib.gutschein.dieserCodeGehoertZu": "Tämä koodi kuuluu toiselle tilille. Kirjaudu sillä sähköpostiosoitteella, jolla käytät WinterDexiä.",
+ "rahmen.lib.gutschein.dieserCodeGehoertZu": "Tämä koodi kuuluu toiselle tilille. Kirjaudu sillä sähköpostiosoitteella, jota käytät sovelluksessa, jossa koodisi näkyy.",
  "rahmen.lib.gutschein.dieserCodeGiltFuer": "Tämä koodi koskee sovellusta {{app}}. Niin kauan kuin sitä ei ole lunastettu, voit vaihtaa sovelluksen WinterDexissä kohdassa ”Kiitoslahjasi”.",
  "rahmen.lib.gutschein.dieserCodeGiltFuer2": "Tämä koodi koskee toista sovellusta.",
  "rahmen.lib.gutschein.dieserCodeIstAbgelaufen": "Tämä koodi on vanhentunut — koodit ovat voimassa vuoden.",

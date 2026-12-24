@@ -603,7 +603,7 @@
  "rahmen.lib.gutschein.hierImDashboard": "тук, в таблото на {{w}}",
  "rahmen.lib.gutschein.dasHatGeradeNicht": "В момента не се получи. Моля, опитайте отново след малко.",
  "rahmen.lib.gutschein.diesenCodeKennenWir": "Не познаваме този код. Моля, проверете изписването: WD-XXXX-XXXX (в него няма 0, O, 1 и I).",
- "rahmen.lib.gutschein.dieserCodeGehoertZu": "Този код принадлежи на друг профил. Влезте с имейл адреса, с който използвате WinterDex.",
+ "rahmen.lib.gutschein.dieserCodeGehoertZu": "Този код принадлежи на друг профил. Влезте с имейл адреса, който използвате в приложението, в което е вашият код.",
  "rahmen.lib.gutschein.dieserCodeGiltFuer": "Този код важи за {{app}}. Докато не е използван, можете да смените приложението в WinterDex под „Вашият подарък“.",
  "rahmen.lib.gutschein.dieserCodeGiltFuer2": "Този код важи за друго приложение.",
  "rahmen.lib.gutschein.dieserCodeIstAbgelaufen": "Този код е изтекъл – кодовете важат една година.",

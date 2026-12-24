@@ -603,7 +603,7 @@
  "rahmen.lib.gutschein.hierImDashboard": "zde v dashboardu {{w}}",
  "rahmen.lib.gutschein.dasHatGeradeNicht": "Teď se to nepodařilo. Zkuste to prosím hned znovu.",
  "rahmen.lib.gutschein.diesenCodeKennenWir": "Tento kód neznáme. Zkontrolujte prosím zápis: WD-XXXX-XXXX (nevyskytují se znaky 0, O, 1 ani I).",
- "rahmen.lib.gutschein.dieserCodeGehoertZu": "Tento kód patří k jinému účtu. Přihlaste se e-mailovou adresou, se kterou používáte WinterDex.",
+ "rahmen.lib.gutschein.dieserCodeGehoertZu": "Tento kód patří k jinému účtu. Přihlaste se e-mailovou adresou, kterou používáte v aplikaci, ve které máte svůj kód.",
  "rahmen.lib.gutschein.dieserCodeGiltFuer": "Tento kód platí pro {{app}}. Dokud není uplatněn, můžete aplikaci změnit ve WinterDex v části „Váš dárek“.",
  "rahmen.lib.gutschein.dieserCodeGiltFuer2": "Tento kód platí pro jinou aplikaci.",
  "rahmen.lib.gutschein.dieserCodeIstAbgelaufen": "Platnost tohoto kódu vypršela – kódy platí jeden rok.",

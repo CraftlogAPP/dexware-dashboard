@@ -603,7 +603,7 @@
  "rahmen.lib.gutschein.hierImDashboard": "itt, ezen az irányítópulton ({{w}})",
  "rahmen.lib.gutschein.dasHatGeradeNicht": "Ez most nem sikerült. Próbáld újra mindjárt.",
  "rahmen.lib.gutschein.diesenCodeKennenWir": "Ezt a kódot nem ismerjük. Ellenőrizd az írásmódot: WD-XXXX-XXXX (nem szerepel benne 0, O, 1 és I).",
- "rahmen.lib.gutschein.dieserCodeGehoertZu": "Ez a kód egy másik fiókhoz tartozik. Azzal az e-mail-címmel jelentkezz be, amellyel a WinterDexet használod.",
+ "rahmen.lib.gutschein.dieserCodeGehoertZu": "Ez a kód egy másik fiókhoz tartozik. Azzal az e-mail-címmel jelentkezz be, amelyet abban az alkalmazásban használsz, ahol a kódod látható.",
  "rahmen.lib.gutschein.dieserCodeGiltFuer": "Ez a kód erre érvényes: {{app}}. Amíg nincs beváltva, a WinterDexben a „Köszönőajándékod” alatt módosíthatod az appot.",
  "rahmen.lib.gutschein.dieserCodeGiltFuer2": "Ez a kód egy másik appra érvényes.",
  "rahmen.lib.gutschein.dieserCodeIstAbgelaufen": "Ez a kód lejárt – a kódok egy évig érvényesek.",

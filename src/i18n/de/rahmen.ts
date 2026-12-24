@@ -639,7 +639,7 @@ registrieren({
   'rahmen.lib.gutschein.hierImDashboard': 'hier im {{w}}-Dashboard',
   'rahmen.lib.gutschein.dasHatGeradeNicht': 'Das hat gerade nicht geklappt. Bitte versuche es gleich noch einmal.',
   'rahmen.lib.gutschein.diesenCodeKennenWir': 'Diesen Code kennen wir nicht. Bitte prüfe die Schreibweise: WD-XXXX-XXXX (es kommen kein 0, O, 1 und I vor).',
-  'rahmen.lib.gutschein.dieserCodeGehoertZu': 'Dieser Code gehört zu einem anderen Konto. Melde dich mit der E-Mail-Adresse an, mit der du WinterDex nutzt.',
+  'rahmen.lib.gutschein.dieserCodeGehoertZu': 'Dieser Code gehört zu einem anderen Konto. Melde dich mit der E-Mail-Adresse an, die du in der App nutzt, in der dein Code steht.',
   'rahmen.lib.gutschein.dieserCodeGiltFuer': 'Dieser Code gilt für {{app}}. Solange er nicht eingelöst ist, kannst du die App in WinterDex unter „Dein Dankeschön“ ändern.',
   'rahmen.lib.gutschein.dieserCodeGiltFuer2': 'Dieser Code gilt für eine andere App.',
   'rahmen.lib.gutschein.dieserCodeIstAbgelaufen': 'Dieser Code ist abgelaufen — Codes gelten ein Jahr.',

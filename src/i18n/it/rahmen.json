@@ -603,7 +603,7 @@
  "rahmen.lib.gutschein.hierImDashboard": "qui nella dashboard {{w}}",
  "rahmen.lib.gutschein.dasHatGeradeNicht": "Non ha funzionato. Riprova tra un attimo.",
  "rahmen.lib.gutschein.diesenCodeKennenWir": "Non conosciamo questo codice. Controlla come è scritto: WD-XXXX-XXXX (non contiene 0, O, 1 e I).",
- "rahmen.lib.gutschein.dieserCodeGehoertZu": "Questo codice appartiene a un altro account. Accedi con l’indirizzo e-mail con cui usi WinterDex.",
+ "rahmen.lib.gutschein.dieserCodeGehoertZu": "Questo codice appartiene a un altro account. Accedi con l’indirizzo e-mail che usi nell’app in cui si trova il tuo codice.",
  "rahmen.lib.gutschein.dieserCodeGiltFuer": "Questo codice vale per {{app}}. Finché non è stato usato, puoi cambiare l’app in WinterDex in «Il tuo omaggio».",
  "rahmen.lib.gutschein.dieserCodeGiltFuer2": "Questo codice vale per un’altra app.",
  "rahmen.lib.gutschein.dieserCodeIstAbgelaufen": "Questo codice è scaduto – i codici valgono un anno.",

@@ -603,7 +603,7 @@
  "rahmen.lib.gutschein.hierImDashboard": "her i {{w}}-dashbordet",
  "rahmen.lib.gutschein.dasHatGeradeNicht": "Det gikk ikke akkurat nå. Prøv igjen om litt.",
  "rahmen.lib.gutschein.diesenCodeKennenWir": "Denne koden kjenner vi ikke. Sjekk skrivemåten: WD-XXXX-XXXX (0, O, 1 og I forekommer ikke).",
- "rahmen.lib.gutschein.dieserCodeGehoertZu": "Denne koden hører til en annen konto. Logg inn med e-postadressen du bruker WinterDex med.",
+ "rahmen.lib.gutschein.dieserCodeGehoertZu": "Denne koden hører til en annen konto. Logg inn med e-postadressen du bruker i appen der koden din står.",
  "rahmen.lib.gutschein.dieserCodeGiltFuer": "Denne koden gjelder for {{app}}. Så lenge den ikke er løst inn, kan du endre appen i WinterDex under «Din takkegave».",
  "rahmen.lib.gutschein.dieserCodeGiltFuer2": "Denne koden gjelder for en annen app.",
  "rahmen.lib.gutschein.dieserCodeIstAbgelaufen": "Denne koden er utløpt – koder gjelder i ett år.",
