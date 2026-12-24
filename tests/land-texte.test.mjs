@@ -96,8 +96,8 @@ for (const app of readdirSync(path.join(WURZEL, 'src'))) {
   }
   if (Object.values(n.arten ?? {}).some((a) => a.label))
     for (const d of ['report.ts', ...readdirSync(path.join(WURZEL, `src/${app}/pages`)).map((s) => `pages/${s}`)]) {
-      const direkt = quelle(`src/${app}/${d}`).split('\n').filter((z) => /INSPECTION_LABELS\[/.test(z) && !z.includes('artName('));
-      check(`${d}: Name der Prüfart nur über artName()`, direkt.length === 0, direkt);
+      const direkt = quelle(`src/${app}/${d}`).split('\n').filter((z) => /INSPECTION_LABELS\[/.test(z) && !/art(?:Name|ImBericht)\(/.test(z));
+      check(`${d}: Name der Prüfart nur über artName() oder artImBericht()`, direkt.length === 0, direkt);
     }
   if (Object.values(n.arten ?? {}).some((a) => a.short)) {
     const mitKurz = [...['badges.tsx', 'exportLists.ts'], ...readdirSync(path.join(WURZEL, `src/${app}/pages`)).map((s) => `pages/${s}`)];
