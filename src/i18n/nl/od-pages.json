@@ -58,7 +58,7 @@
  "od.pages.Links.bitteEinObjektWaehlen": "Kies een object.",
  "od.pages.Links.linkWiderrufenWerIhn": "Link intrekken? Wie hem heeft, ziet daarna niets meer. Dit kan niet ongedaan worden gemaakt.",
  "od.pages.Links.auftraggeberLinks": "Klantlinks",
- "od.pages.Links.dieHausverwaltungSiehtIm": "De vastgoedbeheerder ziet in de browser de laatste inzetten, gepland/uitgevoerd en de gebreken van zijn object — zonder account. Personen alleen met voornaam en eerste letter, geen coördinaten. Altijd in te trekken.",
+ "od.pages.Links.dieHausverwaltungSiehtIm": "De vastgoedbeheerder ziet in de browser de laatste inzetten, gepland/uitgevoerd en de gebreken van zijn object — zonder account. Ook foto’s, notities en de reden van een annulering zijn daar zichtbaar. Personen alleen met voornaam en eerste letter, geen coördinaten. Altijd in te trekken.",
  "od.pages.Links.objekt": "Object",
  "od.pages.Links.objektWaehlen": "— Object kiezen —",
  "od.pages.Links.bezeichnungNurFuerDich": "Omschrijving (alleen voor jou)",

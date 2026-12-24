@@ -58,7 +58,7 @@
  "od.pages.Links.bitteEinObjektWaehlen": "Välj en fastighet.",
  "od.pages.Links.linkWiderrufenWerIhn": "Återkalla länken? Den som har den ser sedan ingenting längre. Det går inte att ångra.",
  "od.pages.Links.auftraggeberLinks": "Kundlänkar",
- "od.pages.Links.dieHausverwaltungSiehtIm": "Fastighetsförvaltningen ser de senaste insatserna, planerat/utfört och bristerna för sin fastighet i webbläsaren — utan konto. Personer visas bara med förnamn och initial, inga koordinater. Kan återkallas när som helst.",
+ "od.pages.Links.dieHausverwaltungSiehtIm": "Fastighetsförvaltningen ser de senaste insatserna, planerat/utfört och bristerna för sin fastighet i webbläsaren — utan konto. Även foton, anteckningar och motiveringen till en makulering syns där. Personer visas bara med förnamn och initial, inga koordinater. Kan återkallas när som helst.",
  "od.pages.Links.objekt": "Fastighet",
  "od.pages.Links.objektWaehlen": "– Välj fastighet –",
  "od.pages.Links.bezeichnungNurFuerDich": "Beteckning (bara för dig)",

@@ -58,7 +58,7 @@
  "od.pages.Links.bitteEinObjektWaehlen": "Please choose a property.",
  "od.pages.Links.linkWiderrufenWerIhn": "Revoke link? Anyone who has it will then see nothing more. This cannot be undone.",
  "od.pages.Links.auftraggeberLinks": "Client links",
- "od.pages.Links.dieHausverwaltungSiehtIm": "The property manager sees the latest jobs, planned vs. done and defects of their property in the browser — without an account. People appear with first name and initial only, no coordinates. Can be revoked at any time.",
+ "od.pages.Links.dieHausverwaltungSiehtIm": "The property manager sees the latest jobs, planned vs. done and defects of their property in the browser — without an account. Photos, notes and the reason for a cancellation are visible there too. People appear with first name and initial only, no coordinates. Can be revoked at any time.",
  "od.pages.Links.objekt": "Property",
  "od.pages.Links.objektWaehlen": "— Choose property —",
  "od.pages.Links.bezeichnungNurFuerDich": "Label (only for you)",

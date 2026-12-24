@@ -58,7 +58,7 @@
  "od.pages.Links.bitteEinObjektWaehlen": "Valitse kohde.",
  "od.pages.Links.linkWiderrufenWerIhn": "Mitätöidäänkö linkki? Sen haltija ei näe sen jälkeen enää mitään. Tätä ei voi perua.",
  "od.pages.Links.auftraggeberLinks": "Asiakaslinkit",
- "od.pages.Links.dieHausverwaltungSiehtIm": "Isännöitsijä näkee selaimessa kohteensa viimeisimmät käynnit, suunnitellut/tehdyt ja viat — ilman tiliä. Henkilöistä näkyy vain etunimi ja sukunimen alkukirjain, ei koordinaatteja. Voidaan mitätöidä milloin tahansa.",
+ "od.pages.Links.dieHausverwaltungSiehtIm": "Isännöitsijä näkee selaimessa kohteensa viimeisimmät käynnit, suunnitellut/tehdyt ja viat — ilman tiliä. Myös kuvat, muistiinpanot ja mitätöinnin perustelu näkyvät siellä. Henkilöistä näkyy vain etunimi ja sukunimen alkukirjain, ei koordinaatteja. Voidaan mitätöidä milloin tahansa.",
  "od.pages.Links.objekt": "Kohde",
  "od.pages.Links.objektWaehlen": "— Valitse kohde —",
  "od.pages.Links.bezeichnungNurFuerDich": "Nimi (vain sinulle)",

@@ -66,7 +66,7 @@ registrieren({
   'od.pages.Links.bitteEinObjektWaehlen': 'Bitte ein Objekt wählen.',
   'od.pages.Links.linkWiderrufenWerIhn': 'Link widerrufen? Wer ihn hat, sieht danach nichts mehr. Das lässt sich nicht rückgängig machen.',
   'od.pages.Links.auftraggeberLinks': 'Auftraggeber-Links',
-  'od.pages.Links.dieHausverwaltungSiehtIm': 'Die Hausverwaltung sieht im Browser die letzten Einsätze, Soll/Ist und Mängel ihres Objekts — ohne Konto. Personen nur mit Vorname und Anfangsbuchstabe, keine Koordinaten. Jederzeit widerrufbar.',
+  'od.pages.Links.dieHausverwaltungSiehtIm': 'Die Hausverwaltung sieht im Browser die letzten Einsätze, Soll/Ist und Mängel ihres Objekts — ohne Konto. Auch Fotos, Notizen und die Begründung einer Stornierung sind dort sichtbar. Personen nur mit Vorname und Anfangsbuchstabe, keine Koordinaten. Jederzeit widerrufbar.',
   'od.pages.Links.objekt': 'Objekt',
   'od.pages.Links.objektWaehlen': '— Objekt wählen —',
   'od.pages.Links.bezeichnungNurFuerDich': 'Bezeichnung (nur für dich)',

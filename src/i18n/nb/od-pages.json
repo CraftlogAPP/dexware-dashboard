@@ -58,7 +58,7 @@
  "od.pages.Links.bitteEinObjektWaehlen": "Velg en eiendom.",
  "od.pages.Links.linkWiderrufenWerIhn": "Tilbakekalle lenken? De som har den, ser deretter ingenting. Dette kan ikke angres.",
  "od.pages.Links.auftraggeberLinks": "Kundelenker",
- "od.pages.Links.dieHausverwaltungSiehtIm": "Eiendomsforvaltningen ser de siste oppdragene, planlagt/utført og avvik for sin eiendom i nettleseren — uten konto. Personer vises bare med fornavn og forbokstav, ingen koordinater. Kan tilbakekalles når som helst.",
+ "od.pages.Links.dieHausverwaltungSiehtIm": "Eiendomsforvaltningen ser de siste oppdragene, planlagt/utført og avvik for sin eiendom i nettleseren — uten konto. Bilder, notater og begrunnelsen for en annullering vises også der. Personer vises bare med fornavn og forbokstav, ingen koordinater. Kan tilbakekalles når som helst.",
  "od.pages.Links.objekt": "Eiendom",
  "od.pages.Links.objektWaehlen": "– Velg eiendom –",
  "od.pages.Links.bezeichnungNurFuerDich": "Betegnelse (bare for deg)",

@@ -58,7 +58,7 @@
  "od.pages.Links.bitteEinObjektWaehlen": "Scegli un immobile.",
  "od.pages.Links.linkWiderrufenWerIhn": "Revocare il link? Chi lo possiede poi non vedrà più nulla. L’operazione non si può annullare.",
  "od.pages.Links.auftraggeberLinks": "Link cliente",
- "od.pages.Links.dieHausverwaltungSiehtIm": "L’amministratore vede nel browser gli ultimi interventi, il previsto/svolto e i difetti del suo immobile — senza account. Le persone compaiono solo con nome e iniziale, senza coordinate. Revocabile in qualsiasi momento.",
+ "od.pages.Links.dieHausverwaltungSiehtIm": "L’amministratore vede nel browser gli ultimi interventi, il previsto/svolto e i difetti del suo immobile — senza account. Sono visibili anche le foto, le note e la motivazione di un annullamento. Le persone compaiono solo con nome e iniziale, senza coordinate. Revocabile in qualsiasi momento.",
  "od.pages.Links.objekt": "Immobile",
  "od.pages.Links.objektWaehlen": "– Scegli un immobile –",
  "od.pages.Links.bezeichnungNurFuerDich": "Nome (solo per te)",
