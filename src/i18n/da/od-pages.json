@@ -1,6 +1,6 @@
 {
  "od.pages.Defects.maengel": "Mangler",
- "od.pages.Defects.gemeldetInDerApp": "Meldt i appen med foto og tekst — åbne, indtil nogen markerer dem som udbedret.",
+ "od.pages.Defects.gemeldetInDerApp": "Anmeldt i appen med foto og tekst — åbne, indtil nogen markerer dem som udbedret.",
  "od.pages.Defects.nur": "Kun ",
  "od.pages.Defects.alleObjekteZeigen": "vis alle ejendomme",
  "od.pages.Defects.offen": "Åbne ({{length}})",
@@ -8,7 +8,7 @@
  "od.pages.Defects.keineOffenenMaengel": "Ingen åbne mangler. 👍",
  "od.pages.Defects.nochNichtsErledigt": "Intet udbedret endnu.",
  "od.pages.Defects.objekt": "Ejendom",
- "od.pages.Defects.gemeldet": "meldt {{fmtDateTimeB}} · {{w}}",
+ "od.pages.Defects.gemeldet": "anmeldt {{fmtDateTimeB}} · {{w}}",
  "od.pages.Defects.seitHeute": "siden i dag",
  "od.pages.Defects.seitGestern": "siden i går",
  "od.pages.Defects.seitTagen": "i {{age}} dage",

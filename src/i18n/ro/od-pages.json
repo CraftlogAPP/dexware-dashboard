@@ -1,6 +1,6 @@
 {
  "od.pages.Defects.maengel": "Defecte",
- "od.pages.Defects.gemeldetInDerApp": "Semnalate în aplicație cu fotografie și text — deschise până când cineva le marchează ca rezolvate.",
+ "od.pages.Defects.gemeldetInDerApp": "Raportate în aplicație cu fotografie și text — deschise până când cineva le marchează ca rezolvate.",
  "od.pages.Defects.nur": "Doar ",
  "od.pages.Defects.alleObjekteZeigen": "afișați toate obiectivele",
  "od.pages.Defects.offen": "Deschise ({{length}})",
@@ -8,7 +8,7 @@
  "od.pages.Defects.keineOffenenMaengel": "Niciun defect deschis. 👍",
  "od.pages.Defects.nochNichtsErledigt": "Încă nimic rezolvat.",
  "od.pages.Defects.objekt": "Obiectiv",
- "od.pages.Defects.gemeldet": "semnalat {{fmtDateTimeB}} · {{w}}",
+ "od.pages.Defects.gemeldet": "raportat {{fmtDateTimeB}} · {{w}}",
  "od.pages.Defects.seitHeute": "de azi",
  "od.pages.Defects.seitGestern": "de ieri",
  "od.pages.Defects.seitTagen": "de {{age}} de zile",
