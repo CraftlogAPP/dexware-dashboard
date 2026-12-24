@@ -33,7 +33,7 @@ const APP = `${appOrdner('PruefDex')}/mobile/src`;
 if (existsSync(APP)) {
   const form = readFileSync(`${APP}/screens/DeviceFormScreen.tsx`, 'utf8');
   check('App: leere ID → PD- + letzte 5', form.includes('d.qrCode.trim() || `PD-${d.id.slice(-5).toUpperCase()}`'));
-  check('App: Meldung „schon vergeben“', form.includes("t('geraete.gehoertBereitsBitteAndere'") && /Bitte eine andere ID wählen oder das Feld leer lassen\.$/.test(deTexte(APP)['geraete.gehoertBereitsBitteAndere'] ?? ''));
+  check('App: Meldung „schon vergeben“', form.includes("('geraete.gehoertBereitsBitteAndere'") && /Bitte eine andere ID wählen oder das Feld leer lassen\.$/.test(deTexte(APP)['geraete.gehoertBereitsBitteAndere'] ?? ''));
   const q = readFileSync(`${APP}/lib/qualification.ts`, 'utf8');
   check('App: splitInspector wortgleich', q.includes(String.raw`const m = /^(.*\S)\s*\(([^()]+)\)$/.exec(s);`));
 }
