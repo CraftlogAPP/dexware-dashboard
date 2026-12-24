@@ -14,7 +14,11 @@ for (const a of APPS) {
   const insp = quelle(`src/${a}/pages/Inspections.tsx`);
   check(`${a}: kein „additiv“/„Append-only“`, !/additiv|Append-only/.test(def + insp));
   check(`${a}: „Behoben von“ freiwillig wie in der App`, /\{ key: 'resolver_name', label: 'Behoben von', placeholder: 'Name fürs Protokoll' \}/.test(def));
-  check(`${a}: Leertext bei „Nur offene“ ohne Ort-Filter = „alles in Ordnung“`, /status === 'open' && !\w+ \? 'Keine offenen (Mängel|Schäden) — alles in Ordnung\.'/.test(def));
+  // „alles in Ordnung“ nur ohne Ort-Filter und nur, wenn auch die letzten Prüfungen keinen nie erfassten Mangel nennen (24.12.2026)
+  check(`${a}: Leertext bei „Nur offene“ ohne Ort-Filter = „alles in Ordnung“, mit nie erfasstem Mangel nicht`,
+    /const alles = status === 'open' && !\w+;/.test(def) &&
+      /const nichtErfasst = !baseState\.data \|\| due\.neuZuPruefen\.some\(\(r\) => r\.ohneEintrag\);/.test(def) &&
+      /alles && !nichtErfasst \? 'Keine offenen (Mängel|Schäden) — alles in Ordnung\.' : alles \? 'Keine offenen (Mängel|Schäden) erfasst\.'/.test(def));
   for (const p of LISTE[a] ?? ['Sites', 'SiteDetail']) {
     check(`${a}/${p}: nicht aktiv heißt wie in der App`, new RegExp(`inaktiv="${a === 'geruestdex' ? 'abgeschlossen' : 'stillgelegt'}"`).test(quelle(`src/${a}/pages/${p}.tsx`)));
   }
