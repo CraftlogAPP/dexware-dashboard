@@ -13,6 +13,8 @@
 //                       (Baustelle, Lager, Spielplatz). Mängel/Schäden nennen die betroffene Einheit des Orts
 //                       (Gerüst, Regalzeile, Spielgerät) — oder keine („Lager allgemein“).
 
+import type { RechtTabelle } from './abstand.ts';
+
 export type CheckResult = 'ok' | 'defect' | 'na';
 export type Tone = 'green' | 'amber' | 'red';
 
@@ -234,7 +236,7 @@ export interface PruefConfig {
    * Zweite Frist je Einheit für die Listen. `lastOf(kind)` liefert die jüngste gültige Prüfung dieser Art (ISO) oder undefined.
    * null = für diese Einheit nicht nötig.
    */
-  unitExtraDue?: (row: Record<string, unknown>, lastOf: (kind: string) => string | undefined) => UnitExtraDue | null;
+  unitExtraDue?: (row: Record<string, unknown>, lastOf: (kind: string) => string | undefined, org?: Record<string, unknown>) => UnitExtraDue | null;
 
   labels: {
     site: { one: string; many: string };
@@ -310,7 +312,14 @@ export interface PruefConfig {
    * (HebeDex Österreich: 15 Monate, spätestens 31.12. des Folgejahres). Dann zählt für die Anzeige NUR das hier;
    * dueIntervalDays bestimmt weiter, wie weit die Prüf-Daten zurück geladen werden.
    */
-  dueDate?: (last: Date, org: Record<string, unknown>) => Date;
+  dueDate?: (last: Date, org: Record<string, unknown>, row?: Record<string, unknown>) => Date;
+  /**
+   * Optional: Prüfabstand anderer Länder (abstand.ts). `artSpalte` = Spalte der Einheit, von der er abhängen kann (ToreDex:
+   * 'drive_type'); sie muss in unitSelect stehen. In DE, AT, CH und ohne Land bleibt es immer bei dueIntervalDays.
+   */
+  landRecht?: { tabelle: RechtTabelle; artSpalte?: string };
+  /** Optional (HebeDex): Eine Prüfung kann den nächsten Termin aus einem Prüfplan nennen, er geht der Frist vor (due.ts → planTermin). */
+  planTermin?: boolean;
   /** Optional: ab so vielen Tagen Rest gilt die Fälligkeits-Art als „bald fällig“ (Standard 30; GerüstDex 14). */
   dueSoonDays?: number;
   /** Optional, Orts-Modus: zweite Frist (SpielDex: operative Kontrolle). */
@@ -352,11 +361,11 @@ export function sitesPathOf(cfg: Pick<PruefConfig, 'sitesPath'>): string {
   return cfg.sitesPath ?? 'standorte';
 }
 
-type RowCfg = Pick<PruefConfig, 'unitAlert' | 'checklistFor' | 'kindsFor' | 'measure' | 'unitExtraDue'>;
+type RowCfg = Pick<PruefConfig, 'unitAlert' | 'checklistFor' | 'kindsFor' | 'measure' | 'unitExtraDue' | 'landRecht'>;
 
 /** Braucht die App die Stammdaten-Zeile je Einheit (Warnung, eigene Checkliste, Messwerte …)? */
 export function needsUnitRow(cfg: Partial<RowCfg>): boolean {
-  return !!(cfg.unitAlert || cfg.checklistFor || cfg.kindsFor || cfg.measure || cfg.unitExtraDue);
+  return !!(cfg.unitAlert || cfg.checklistFor || cfg.kindsFor || cfg.measure || cfg.unitExtraDue || cfg.landRecht?.artSpalte);
 }
 
 /** Checkliste dieser Einheit — die der App oder (HebeDex) die des Teil-Typs. */

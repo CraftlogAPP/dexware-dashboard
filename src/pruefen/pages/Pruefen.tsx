@@ -46,7 +46,7 @@ import {
 } from '../config';
 import { usePruef, usePendingSync } from '../context';
 import { getPrefs, loadLastMeasurements, loadPruefData, newId, setPrefs, vorOrtStand, withPendingDefects, type InspectorPrefs } from '../data';
-import { dueInfo, fmtDay, lastDueByUnit, nextDueAfter } from '../due';
+import { dueInfo, fmtDay, lastDueByUnit, nextDueAfter, planByUnit, zeileMitPlan } from '../due';
 import { punkteOhneMangel } from '../mangelPunkte';
 import { beschreibungAutomatisch, rueckfrageText } from '../ohneEintrag';
 import { buildDefectRow, buildInspectionRow, mangelIdFuer, measurementsForRow, type GpsFix } from '../rows';
@@ -116,6 +116,8 @@ interface Subject {
   id: string;
   name: string;
   siteId: string;
+  /** Stammdaten der Einheit, falls der Prüfabstand davon abhängt (config.ts → landRecht) */
+  row?: Record<string, unknown>;
 }
 
 function Formular({ unitId }: { unitId: string }) {
@@ -340,7 +342,7 @@ function Formular({ unitId }: { unitId: string }) {
       ? { id: site.id, name: site.name, siteId: site.id }
       : null
     : unit
-      ? { id: unit.id, name: unit.name, siteId: unit.siteId }
+      ? { id: unit.id, name: unit.name, siteId: unit.siteId, row: unit.row }
       : null;
   /** Worauf sich ein Mangel bezieht (für Karte und Dialog). */
   const defectTarget = (d: DefectDraft): string =>
@@ -1432,12 +1434,13 @@ function Done({ subject, info }: { subject: Subject; info: DoneInfo }) {
         const here = data.units.filter((u) => u.siteId === subject.siteId);
         const { meta, offen } = vorOrtStand(cfg, data, pending);
         const last = lastDueByUnit(meta, cfg.dueKind);
+        const plan = planByUnit(meta, cfg.dueKind);
         const blocked = new Set<string>();
         for (const d of offen) if (d.blocked && d.unitId) blocked.add(d.unitId);
         // Einheiten mit Warnung aus den Stammdaten (z. B. ablegereif) nicht als „nächste fällige“ anbieten
         for (const u of here) if (unitAlertOf(cfg, u)) blocked.add(u.id);
         const exclude = new Set([subject.id, ...pending.map((p) => String(p.inspection[cfg.cols.unitFk]))]);
-        const res = nextDueAfter(here, last, intervalDays, exclude, blocked, dueDate);
+        const res = nextDueAfter(here.map((u) => ({ ...u, row: zeileMitPlan(u.row, plan.get(u.id)) })), last, intervalDays, exclude, blocked, dueDate);
         setNext(res ? { unit: res.next, count: res.count } : null);
       },
       () => undefined,
@@ -1448,7 +1451,7 @@ function Done({ subject, info }: { subject: Subject; info: DoneInfo }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [be, cfg, userId, subject.id, subject.siteId, pending.length]);
 
-  const dueAt = info.type === cfg.dueKind && !info.blocked ? dueInfo(info.at, intervalDays, undefined, dueDate).dueAt : null;
+  const dueAt = info.type === cfg.dueKind && !info.blocked ? dueInfo(info.at, intervalDays, undefined, dueDate, subject.row).dueAt : null;
   // Zweite Frist (SpielDex: operative Kontrolle) — nur im Orts-Modus und nach genau dieser Prüfart
   const extra = siteMode && cfg.extraDue && info.type === cfg.extraDue.doneKind && !info.blocked ? cfg.extraDue : null;
   const extraAt = extra ? dueInfo(info.at, extra.intervalDays).dueAt : null;

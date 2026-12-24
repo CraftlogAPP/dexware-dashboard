@@ -12,7 +12,7 @@ import type { OpenDefect, Unit } from '../backend';
 import { countWord, defectsPathOf, dueFkOf, kindOf, sitesPathOf, wordsOf, type PruefConfig } from '../config';
 import { usePruef, usePendingSync } from '../context';
 import { loadPruefData, vorOrtStand } from '../data';
-import { STATE_ORDER, dueInfo, dueLine, lastDueByUnit, neuSeitPruefung, unitState, type DueInfo, type InspMeta } from '../due';
+import { STATE_ORDER, dueInfo, dueLine, lastDueByUnit, neuSeitPruefung, unitState, type DueDateFn, type DueInfo, type InspMeta } from '../due';
 import { altePruefungText } from '../ohneEintrag';
 import { StandSchild } from '../StandSchild';
 import { listDrafts, type Draft, type Pending } from '../store';
@@ -66,6 +66,7 @@ function ortsStand(
   { units, meta, openDefects }: { units: Unit[]; meta: InspMeta[]; openDefects: OpenDefect[] },
   pending: Pending[],
   intervalDays: number,
+  dueDate?: DueDateFn,
 ) {
   const { meta: all, offen, mangel, gruenErlaubt } = vorOrtStand(cfg, { meta, openDefects }, pending);
   const last = lastDueByUnit(all, cfg.dueKind);
@@ -82,7 +83,7 @@ function ortsStand(
     gruenErlaubt,
     neueEinheiten: neu?.einheiten ?? new Set<string>(),
     of(siteId: string) {
-      const info = dueInfo(last.get(siteId), intervalDays, cfg.dueSoonDays);
+      const info = dueInfo(last.get(siteId), intervalDays, cfg.dueSoonDays, dueDate);
       const st = unitState(info, blockedSites.has(siteId));
       const extra =
         cfg.extraDue && lastExtra ? dueInfo(lastExtra.get(siteId), cfg.extraDue.intervalDays, cfg.extraDue.soonDays) : null;
@@ -92,7 +93,7 @@ function ortsStand(
 }
 
 export function Orte() {
-  const { cfg, base, verwaltet, intervalDays } = usePruef();
+  const { cfg, base, verwaltet, intervalDays, dueDate } = usePruef();
   const { state, pending, sending, sendNow, draftSites, waitingSites } = useOrtsDaten();
   const [query, setQuery] = useState('');
   const U = cfg.labels.unit;
@@ -127,7 +128,7 @@ export function Orte() {
               </div>
             );
           }
-          const stand = ortsStand(cfg, { units, meta, openDefects }, pending, intervalDays);
+          const stand = ortsStand(cfg, { units, meta, openDefects }, pending, intervalDays, dueDate);
           const unitCount = new Map<string, number>();
           for (const u of units) if (!u.retired) unitCount.set(u.siteId, (unitCount.get(u.siteId) ?? 0) + 1);
           const q = query.trim().toLowerCase();
@@ -220,7 +221,7 @@ export function Orte() {
 
 export function Ort() {
   const { id } = useParams();
-  const { cfg, base, verwaltet, intervalDays } = usePruef();
+  const { cfg, base, verwaltet, intervalDays, dueDate } = usePruef();
   const { state, pending, sending, sendNow, draftSites, waitingSites } = useOrtsDaten();
   const U = cfg.labels.unit;
   const S = cfg.labels.site;
@@ -237,7 +238,7 @@ export function Ort() {
         {({ sites, units, meta, openDefects, offline }) => {
           const site = sites.find((s) => s.id === id);
           if (!site) return <div className="error-box">{S.one} nicht gefunden — gelöscht oder aus einem anderen Betrieb?</div>;
-          const stand = ortsStand(cfg, { units, meta, openDefects }, pending, intervalDays);
+          const stand = ortsStand(cfg, { units, meta, openDefects }, pending, intervalDays, dueDate);
           const { info, st, extra, mangel, neu } = stand.of(site.id);
           const hereDefects = stand.offen.filter((d) => d.siteId === site.id);
           const general = hereDefects.filter((d) => !d.unitId);

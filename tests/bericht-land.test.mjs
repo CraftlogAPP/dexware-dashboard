@@ -2,14 +2,15 @@
 // Vorher standen deutsche Quellen (DGUV, ASR, TRBS, DIN …) auch in Berichten für Österreich und die Schweiz.
 //   [1] AT/CH: eigener Rechtssatz, nichts aus einem anderen Land
 //   [2] DE: Wortlaut in Tabelle und Prüfart unverändert, Rechtssatz wie in den Apps (dort am 19.11.2026 berichtigt)
-//   [3] Land ohne Rechtssatz: neutraler Satz, kein „undefined“, keine Vorschrift aus DE/AT/CH
+//   [3] Andere Länder: Rechtssatz aus src/<app>/recht.ts in der Sprache des Landes, Hinweis fett darunter; Land ohne Rechtssatz:
+//       neutraler Satz, kein „undefined“, keine Vorschrift aus DE/AT/CH
 //   [4] Österreich: Angaben, die der Nachweis dort braucht (GurtDex Prüfstelle mit Anschrift, HebeDex Hebezeuge), nur dort
 //   Nur erfundene Daten, kein Netz.   Aufruf:  node tests/bericht-land.test.mjs
 //   Mit GURTDEX_REPO / HEBEDEX_REPO=<Ordner der App> zusätzlich: wortgleich mit der App
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const ROOT = process.env.BERICHT_ROOT ?? path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 registerHooks({
@@ -39,12 +40,19 @@ const EIGEN = {
 const NEUTRAL = 'Maßgeblich sind die örtlichen Vorschriften und die Angaben des Herstellers.';
 const DE_FEST = {
   spieldex: ['(Checkliste DIN EN 1176-7)'],
+
   regaldex: ['(Checkliste DIN EN 15635)'],
+
   leiterdex: ['(Checkliste DGUV 208-016)'],
+
   toredex: ['(Checkliste ASR A1.7 / DGUV I 208-022)', '<td>Sachkundigen-Prüfung (ASR A1.7)</td>', '— Sachkundigen-Prüfung (ASR A1.7)</h3>'],
+
   hebedex: ['(Ablegekriterien DGUV I 209-013)'],
+
   feuerdex: ['(Checkliste ASR A2.2 / DIN 14406-4)', '<td>Sachkundigen-Prüfung (DIN 14406-4)</td>', '— Sachkundigen-Prüfung (DIN 14406-4)</h3>', 'Druckprüffristen (BetrSichV)'],
+
   geruestdex: ['(Checkliste TRBS 2121-1)'],
+
   gurtdex: ['(Checkliste DGUV G 312-906 / EN 365)', '<td>Sachkundigen-Prüfung (DGUV 312-906)</td>', '— Sachkundigen-Prüfung (DGUV 312-906)</h3>'],
 };
 
@@ -98,6 +106,24 @@ for (const app of Object.keys(DE_FEST)) {
   check('DE: Wortlaut unverändert', DE_FEST[app].every((x) => de.includes(x)), DE_FEST[app].find((x) => !de.includes(x)));
   check('DE: eigener Rechtssatz, nichts aus AT/CH', satz(de).startsWith('Grundlage: ') && !stelle(de, EIGEN.AT) && !stelle(de, EIGEN.CH), stelle(de, EIGEN.AT) ?? stelle(de, EIGEN.CH));
   check('DE: keine zurückgezogene DGUV Regel 108-007', !de.includes('108-007'));
+  if (existsSync(path.join(ROOT, `src/${app}/recht.ts`))) {
+    for (const land of ['LU', 'XX', undefined]) {
+      const html = await bericht(app, land);
+      check(`${land ?? 'ohne Land'}: neutraler Satz, kein „undefined“`, satz(html) === NEUTRAL && !html.includes('undefined'), satz(html));
+    }
+    const { RECHT } = await web(`src/${app}/recht.ts`);
+    const e = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    for (const land of Object.keys(RECHT).filter((l) => RECHT[l].satz)) {
+      const html = await bericht(app, land);
+      const { satz: s, hinweis: h } = RECHT[land];
+      const soll = [...Object.entries(s).map(([l, t]) => `<span lang="${l}">${e(t)}</span>`), ...Object.entries(h ?? {}).map(([l, t]) => `<span lang="${l}"><b>${e(t)}</b></span>`)].join('<br />');
+      check(`${land}: Rechtssatz des Landes${h ? ' mit Hinweis' : ''}, Wort für Wort`, satz(html) === soll && !html.includes('undefined'), satz(html));
+      const rest = html.replace(satz(html), '');
+      const fund = Object.values(EIGEN).map((m) => stelle(rest, m)).find(Boolean) ?? stelle(satz(html), /DGUV|BetrSichV|ASchG|EKAS/);
+      check(`${land}: keine Vorschrift aus DE/AT/CH`, !fund, fund);
+    }
+    continue;
+  }
   const fr = await bericht(app, 'FR');
   check('anderes Land: neutraler Satz, kein „undefined“', satz(fr) === NEUTRAL && !fr.includes('undefined'), satz(fr));
   const fund = Object.values(EIGEN).map((m) => stelle(fr, m)).find(Boolean);
