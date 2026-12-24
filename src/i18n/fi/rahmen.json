@@ -755,7 +755,7 @@
  "rahmen.lib.webOnboarding.zBGebaeudeserviceMueller": "esim. Kiinteistöpalvelu Virtanen Oy",
  "rahmen.lib.webOnboarding.dieDinEn131": "DIN EN 131 on voimassa koko Euroopassa — Saksassa tarkastusvelvollisuutta täsmentävät TRBS 2121-2 ja DGUV Information 208-016.",
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": "Valinta määrää oikeusperustan ja tarkastusvälin: DE/AT kunnossapito pätevän henkilön toimesta viimeistään 2 vuoden välein (DIN 14406-4 tai TRVB F 124 / ÖNORM F 1053), CH yleensä 3 vuoden välein (VKF-käytäntö).",
- "rahmen.lib.webOnboarding.dieWahlSteuertDie": "Valinta määrää PDF:n oikeusperustat: konekäyttöiset ovet ja portit on koko DACH-alueella tarkastettava vähintään kerran vuodessa pätevän henkilön toimesta (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-käytäntö).",
+ "rahmen.lib.webOnboarding.dieWahlSteuertDie": "Valinta määrää PDF:n oikeusperustat. Konekäyttöiset ovet ja portit tarkastetaan määräajoin: DE yleensä vähintään kerran vuodessa pätevän henkilön toimesta (ASR A1.7 / DGUV I 208-022), AT vähintään kerran kalenterivuodessa, viimeistään 15 kuukauden kuluttua, asiantuntevan henkilön toimesta (§ 8 AM-VO), CH VUV:n ja valmistajan ohjeiden mukaan.",
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "esim. Kattotyö Virtanen Oy",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Valinta määrää PDF:n oikeusperustat. Putoamissuojaimet tarkastetaan tarpeen mukaan, vähintään kerran vuodessa: DE pätevän henkilön toimesta (DGUV Regel 112-198), AT asiantuntevan henkilön toimesta (§ 14 PSA-V), CH VUV:n, Suvan ja valmistajan ohjeiden mukaan (yleensä kerran vuodessa).",
  "rahmen.lib.webOnboarding.zBMetallbauMueller": "esim. Metallityö Virtanen Oy",

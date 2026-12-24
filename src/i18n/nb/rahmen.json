@@ -755,7 +755,7 @@
  "rahmen.lib.webOnboarding.zBGebaeudeserviceMueller": "f.eks. Hansen Vaktmesterservice AS",
  "rahmen.lib.webOnboarding.dieDinEn131": "DIN EN 131 gjelder i hele Europa – i Tyskland konkretiserer TRBS 2121-2 og DGUV Information 208-016 kontrollplikten.",
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": "Valget styrer rettsgrunnlag og kontrollintervall: DE/AT vedlikehold av sakkyndig senest hvert 2. år (DIN 14406-4 eller TRVB F 124 / ÖNORM F 1053), CH vanligvis hvert 3. år (VKF-praksis).",
- "rahmen.lib.webOnboarding.dieWahlSteuertDie": "Valget styrer rettsgrunnlagene i PDF-en: maskindrevne porter skal i hele DACH-regionen kontrolleres minst én gang i året av en sakkyndig (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-praksis).",
+ "rahmen.lib.webOnboarding.dieWahlSteuertDie": "Valget styrer rettsgrunnlagene i PDF-en. Maskindrevne porter kontrolleres jevnlig: DE som regel minst én gang i året av en sakkyndig (ASR A1.7 / DGUV I 208-022), AT minst én gang per kalenderår, senest etter 15 måneder, av en fagkyndig person (§ 8 AM-VO), CH etter VUV og produsentens anvisninger.",
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "f.eks. Hansen Taktekking AS",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Valget styrer rettsgrunnlagene i PDF-en. Personlig verneutstyr mot fall kontrolleres ved behov, minst én gang i året: DE av en sakkyndig person (DGUV Regel 112-198), AT av en fagkyndig person (§ 14 PSA-V), CH etter VUV, Suva og produsentens anvisninger (vanligvis én gang i året).",
  "rahmen.lib.webOnboarding.zBMetallbauMueller": "f.eks. Hansen Metall AS",

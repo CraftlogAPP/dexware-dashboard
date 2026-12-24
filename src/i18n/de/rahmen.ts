@@ -802,7 +802,7 @@ registrieren({
   'rahmen.lib.webOnboarding.zBGebaeudeserviceMueller': 'z. B. Gebäudeservice Müller GmbH',
   'rahmen.lib.webOnboarding.dieDinEn131': 'Die DIN EN 131 gilt europaweit — in Deutschland konkretisieren TRBS 2121-2 und die DGUV Information 208-016 die Prüfpflicht.',
   'rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage': 'Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).',
-  'rahmen.lib.webOnboarding.dieWahlSteuertDie': 'Die Wahl steuert die Rechtsgrundlagen im PDF: kraftbetätigte Tore sind im gesamten DACH-Raum mindestens jährlich durch einen Sachkundigen zu prüfen (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-Praxis).',
+  'rahmen.lib.webOnboarding.dieWahlSteuertDie': 'Die Wahl steuert die Rechtsgrundlagen im PDF. Kraftbetätigte Tore werden wiederkehrend geprüft: DE in der Regel mindestens einmal jährlich durch einen Sachkundigen (ASR A1.7 / DGUV I 208-022), AT mindestens einmal im Kalenderjahr, spätestens nach 15 Monaten, durch eine fachkundige Person (§ 8 AM-VO), CH nach VUV und Herstellerangaben.',
   'rahmen.lib.webOnboarding.zBDachdeckereiMueller': 'z. B. Dachdeckerei Müller GmbH',
   'rahmen.lib.webOnboarding.dieWahlSteuertDie2': 'Die Wahl steuert die Rechtsgrundlagen im PDF. PSA gegen Absturz wird nach Bedarf, mindestens einmal jährlich geprüft: DE durch eine sachkundige Person (DGUV Regel 112-198), AT durch eine fachkundige Person (§ 14 PSA-V), CH nach VUV, Suva und Herstellerangaben (üblich jährlich).',
   'rahmen.lib.webOnboarding.zBMetallbauMueller': 'z. B. Metallbau Müller GmbH',

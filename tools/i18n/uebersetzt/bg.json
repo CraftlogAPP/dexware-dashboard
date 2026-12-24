@@ -2519,8 +2519,8 @@
   "t": "TRBS 2121-1 конкретизира задълженията за проверка по BetrSichV – допълнена от DGUV Information 201-011 (използване на работни, предпазни и монтажни скелета)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: kraftbetätigte Tore sind im gesamten DACH-Raum mindestens jährlich durch einen Sachkundigen zu prüfen (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-Praxis).",
-  "t": "Изборът определя правните основания в PDF: задвижваните врати трябва в цяла Германия, Австрия и Швейцария да се проверяват поне веднъж годишно от компетентно лице (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: практика по VUV/EKAS)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. Kraftbetätigte Tore werden wiederkehrend geprüft: DE in der Regel mindestens einmal jährlich durch einen Sachkundigen (ASR A1.7 / DGUV I 208-022), AT mindestens einmal im Kalenderjahr, spätestens nach 15 Monaten, durch eine fachkundige Person (§ 8 AM-VO), CH nach VUV und Herstellerangaben.",
+  "t": "Изборът определя правните основания в PDF. Задвижваните врати се проверяват периодично: DE по правило поне веднъж годишно от компетентно лице (ASR A1.7 / DGUV I 208-022), AT поне веднъж в календарната година, най-късно след 15 месеца, от специалист (§ 8 AM-VO), CH според VUV и указанията на производителя."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": {
   "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. PSA gegen Absturz wird nach Bedarf, mindestens einmal jährlich geprüft: DE durch eine sachkundige Person (DGUV Regel 112-198), AT durch eine fachkundige Person (§ 14 PSA-V), CH nach VUV, Suva und Herstellerangaben (üblich jährlich).",

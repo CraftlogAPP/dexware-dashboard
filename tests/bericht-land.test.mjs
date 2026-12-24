@@ -45,7 +45,7 @@ const DE_FEST = {
 
   leiterdex: ['(Checkliste angelehnt an DGUV-I 208-016)'],
 
-  toredex: ['(Checkliste ASR A1.7 / DGUV I 208-022)', '<td>Sachkundigen-Prüfung (ASR A1.7)</td>', '— Sachkundigen-Prüfung (ASR A1.7)</h3>'],
+  toredex: ['(Checkliste angelehnt an ASR A1.7 / DGUV I 208-022)', '<td>Sachkundigen-Prüfung (ASR A1.7)</td>', '— Sachkundigen-Prüfung (ASR A1.7)</h3>'],
 
   hebedex: ['(Ablegekriterien DGUV I 209-013)'],
 

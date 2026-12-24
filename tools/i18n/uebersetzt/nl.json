@@ -2508,8 +2508,8 @@
   "t": "De TRBS 2121-1 werkt de keuringsplichten van de BetrSichV nader uit — aangevuld door de DGUV Information 201-011 (gebruik van werk-, veiligheids- en montagesteigers)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: kraftbetätigte Tore sind im gesamten DACH-Raum mindestens jährlich durch einen Sachkundigen zu prüfen (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-Praxis).",
-  "t": "De keuze bepaalt de wettelijke basis in de PDF: aangedreven poorten moeten in de hele DACH-regio minstens jaarlijks door een deskundige worden gekeurd (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-praktijk)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. Kraftbetätigte Tore werden wiederkehrend geprüft: DE in der Regel mindestens einmal jährlich durch einen Sachkundigen (ASR A1.7 / DGUV I 208-022), AT mindestens einmal im Kalenderjahr, spätestens nach 15 Monaten, durch eine fachkundige Person (§ 8 AM-VO), CH nach VUV und Herstellerangaben.",
+  "t": "De keuze bepaalt de wettelijke basis in de PDF. Aangedreven poorten worden periodiek gekeurd: DE in de regel minstens eenmaal per jaar door een deskundige (ASR A1.7 / DGUV I 208-022), AT minstens eenmaal per kalenderjaar, uiterlijk na 15 maanden, door een vakbekwaam persoon (§ 8 AM-VO), CH volgens de VUV en de instructies van de fabrikant."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": {
   "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. PSA gegen Absturz wird nach Bedarf, mindestens einmal jährlich geprüft: DE durch eine sachkundige Person (DGUV Regel 112-198), AT durch eine fachkundige Person (§ 14 PSA-V), CH nach VUV, Suva und Herstellerangaben (üblich jährlich).",

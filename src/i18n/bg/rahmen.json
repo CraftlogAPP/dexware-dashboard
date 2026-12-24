@@ -755,7 +755,7 @@
  "rahmen.lib.webOnboarding.zBGebaeudeserviceMueller": "напр. „Сградна поддръжка Иванов“ ЕООД",
  "rahmen.lib.webOnboarding.dieDinEn131": "DIN EN 131 важи в цяла Европа – в Германия задължението за проверка се конкретизира от TRBS 2121-2 и DGUV Information 208-016.",
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": "Изборът определя правното основание и срока за проверка: DE/AT поддръжка от компетентни лица най-късно на всеки 2 години (DIN 14406-4, съответно TRVB F 124 / ÖNORM F 1053), CH обичайно на всеки 3 години (практика на VKF).",
- "rahmen.lib.webOnboarding.dieWahlSteuertDie": "Изборът определя правните основания в PDF: задвижваните врати трябва в цяла Германия, Австрия и Швейцария да се проверяват поне веднъж годишно от компетентно лице (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: практика по VUV/EKAS).",
+ "rahmen.lib.webOnboarding.dieWahlSteuertDie": "Изборът определя правните основания в PDF. Задвижваните врати се проверяват периодично: DE по правило поне веднъж годишно от компетентно лице (ASR A1.7 / DGUV I 208-022), AT поне веднъж в календарната година, най-късно след 15 месеца, от специалист (§ 8 AM-VO), CH според VUV и указанията на производителя.",
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "напр. „Покриви Иванов“ ЕООД",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Изборът определя правните основания в PDF. ЛПС срещу падане от височина се проверяват при нужда, поне веднъж годишно: DE от компетентно лице (DGUV Regel 112-198), AT от специалист (§ 14 PSA-V), CH според VUV, Suva и указанията на производителя (обичайно веднъж годишно).",
  "rahmen.lib.webOnboarding.zBMetallbauMueller": "напр. „Метални конструкции Иванов“ ЕООД",
