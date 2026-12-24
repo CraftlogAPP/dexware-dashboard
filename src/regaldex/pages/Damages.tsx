@@ -8,10 +8,14 @@ import { fmtDateTime } from '../../lib/format';
 import {
   addDamage,
   fetchDamages,
+  fetchInspectionMeta,
   fetchRacks,
   fetchWarehouses,
   resolveDamage,
 } from '../api';
+import { dueOverview } from '../../lib/pruefExport';
+import { NeuZuPruefen } from '../../pruefen/DashListen';
+import { REGALDEX_EXPORT } from '../exportLists';
 import { DamageStatusBadge, SeverityBadge } from '../badges';
 import { rackNameMap, warehouseNameMap } from '../labels';
 import {
@@ -46,12 +50,18 @@ export function Damages() {
     return { warehouses, racks };
   }, [client]);
 
-  const damagesState = useAsync<Damage[]>(
-    () =>
-      fetchDamages(client, {
-        warehouseId: warehouseId || undefined,
-        status: status || undefined,
-      }),
+  const damagesState = useAsync(
+    async () => {
+      const [damages, meta] = await Promise.all([
+        fetchDamages(client, {
+          warehouseId: warehouseId || undefined,
+          status: status || undefined,
+        }),
+        // „Nur offene“: auch, was die letzte Prüfung auf „Schaden“ ließ, ohne dass es erfasst wurde
+        status === 'open' ? fetchInspectionMeta(client) : Promise.resolve([]),
+      ]);
+      return { damages, meta };
+    },
     [client, warehouseId, status],
   );
 
@@ -134,12 +144,22 @@ export function Damages() {
       </div>
 
       <LoadGuard state={damagesState}>
-        {(damages) => {
+        {({ damages, meta }) => {
           const whNames = warehouseNameMap(baseState.data?.warehouses ?? []);
           const rackNames = rackNameMap(baseState.data?.racks ?? []);
-          return damages.length === 0 ? (
+          // dieselbe Rechnung wie Übersicht und Standort-Seite
+          const due = dueOverview(REGALDEX_EXPORT, {
+            org: org?.org,
+            sites: (baseState.data?.warehouses ?? []).filter((o) => !warehouseId || o.id === warehouseId),
+            units: [],
+            inspections: meta,
+            openDefects: damages,
+          });
+          const alles = status === 'open' && !warehouseId;
+          const nichtErfasst = !baseState.data || due.neuZuPruefen.some((r) => r.ohneEintrag);
+          const liste = damages.length === 0 ? (
             <div className="card empty">
-              {status === 'open' && !warehouseId ? 'Keine offenen Schäden — alles in Ordnung.' : 'Keine Schäden mit den gewählten Filtern.'}
+              {alles && !nichtErfasst ? 'Keine offenen Schäden — alles in Ordnung.' : alles ? 'Keine offenen Schäden erfasst.' : 'Keine Schäden mit den gewählten Filtern.'}
             </div>
           ) : (
             <>
@@ -218,6 +238,12 @@ export function Damages() {
                   </tbody>
                 </table>
               </div>
+            </>
+          );
+          return (
+            <>
+              <NeuZuPruefen cfg={REGALDEX_VOR_ORT} due={due} nurMangel zurueck="../" />
+              {liste}
             </>
           );
         }}

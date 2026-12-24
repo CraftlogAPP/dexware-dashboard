@@ -315,7 +315,12 @@ export interface PruefConfig {
   dueSoonDays?: number;
   /** Optional, Orts-Modus: zweite Frist (SpielDex: operative Kontrolle). */
   extraDue?: ExtraDue;
-  /** Mangel-Stufen in der Reihenfolge der Auswahl. */
+  /**
+   * Nur GerüstDex: Einheiten, die erst nach der letzten Prüfung ihres Orts angelegt wurden, waren dabei noch nicht zu sehen.
+   * Dort nichts Grünes, bis der Ort neu geprüft ist. Wörter wie in der App (Einheit, Ort, ganzer Satz).
+   */
+  neuSeit?: { einheit: string; ort: string; satz: (n: number) => string };
+  /** Mangel-Stufen in der Reihenfolge der Auswahl, die leichteste zuerst. */
   severities: SeverityKind[];
   /** Vorbelegte Stufe eines neuen Mangels. */
   defaultSeverity: string;

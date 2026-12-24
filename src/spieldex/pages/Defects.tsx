@@ -8,10 +8,14 @@ import { fmtDateTime } from '../../lib/format';
 import {
   addDefect,
   fetchDefects,
+  fetchInspectionMeta,
   fetchEquipment,
   fetchPlaygrounds,
   resolveDefect,
 } from '../api';
+import { dueOverview } from '../../lib/pruefExport';
+import { NeuZuPruefen } from '../../pruefen/DashListen';
+import { SPIELDEX_EXPORT } from '../exportLists';
 import { DefectStatusBadge, SeverityBadge } from '../badges';
 import { equipmentNameMap, playgroundNameMap } from '../labels';
 import {
@@ -46,12 +50,18 @@ export function Defects() {
     return { playgrounds, equipment };
   }, [client]);
 
-  const defectsState = useAsync<Defect[]>(
-    () =>
-      fetchDefects(client, {
-        playgroundId: playgroundId || undefined,
-        status: status || undefined,
-      }),
+  const defectsState = useAsync(
+    async () => {
+      const [defects, meta] = await Promise.all([
+        fetchDefects(client, {
+          playgroundId: playgroundId || undefined,
+          status: status || undefined,
+        }),
+        // „Nur offene“: auch, was die letzte Prüfung auf „Mangel“ ließ, ohne dass es erfasst wurde
+        status === 'open' ? fetchInspectionMeta(client) : Promise.resolve([]),
+      ]);
+      return { defects, meta };
+    },
     [client, playgroundId, status],
   );
 
@@ -136,12 +146,22 @@ export function Defects() {
       </div>
 
       <LoadGuard state={defectsState}>
-        {(defects) => {
+        {({ defects, meta }) => {
           const pgNames = playgroundNameMap(baseState.data?.playgrounds ?? []);
           const eqNames = equipmentNameMap(baseState.data?.equipment ?? []);
-          return defects.length === 0 ? (
+          // dieselbe Rechnung wie Übersicht und Standort-Seite
+          const due = dueOverview(SPIELDEX_EXPORT, {
+            org: org?.org,
+            sites: (baseState.data?.playgrounds ?? []).filter((o) => !playgroundId || o.id === playgroundId),
+            units: [],
+            inspections: meta,
+            openDefects: defects,
+          });
+          const alles = status === 'open' && !playgroundId;
+          const nichtErfasst = !baseState.data || due.neuZuPruefen.some((r) => r.ohneEintrag);
+          const liste = defects.length === 0 ? (
             <div className="card empty">
-              {status === 'open' && !playgroundId ? 'Keine offenen Mängel — alles in Ordnung.' : 'Keine Mängel mit den gewählten Filtern.'}
+              {alles && !nichtErfasst ? 'Keine offenen Mängel — alles in Ordnung.' : alles ? 'Keine offenen Mängel erfasst.' : 'Keine Mängel mit den gewählten Filtern.'}
             </div>
           ) : (
             <>
@@ -220,6 +240,12 @@ export function Defects() {
                   </tbody>
                 </table>
               </div>
+            </>
+          );
+          return (
+            <>
+              <NeuZuPruefen cfg={SPIELDEX_VOR_ORT} due={due} nurMangel zurueck="../" />
+              {liste}
             </>
           );
         }}

@@ -38,8 +38,8 @@ import {
 } from '../types';
 import { HEBEDEX_EXPORT } from '../exportLists';
 import { dueOverview } from '../../lib/pruefExport';
-import { maengelReihenfolge, mangelStufen } from '../../pruefen/ortsStand';
-import { Ergebnis, MangelOffen, PruefstandKarte } from '../../pruefen/DashListen';
+import { maengelReihenfolge } from '../../pruefen/ortsStand';
+import { EinheitStatus, Ergebnis, OffeneAnzahl, PruefstandKarte } from '../../pruefen/DashListen';
 
 interface Data {
   site: Site | null;
@@ -146,7 +146,6 @@ export function SiteDetail() {
         const lastByType = lastInspectionByType(meta);
         const land = org?.org.land;
         const openDefects = defects.filter((d) => d.status === 'open');
-        const mangel = mangelStufen(HEBEDEX_VOR_ORT, openDefects);
         // dieselbe Rechnung wie Übersicht, Excel-Prüfbuch und „Vor Ort“
         const stand = dueOverview(HEBEDEX_EXPORT, { org: org?.org, sites: [site], units: items, inspections: meta, openDefects });
         return (
@@ -194,7 +193,7 @@ export function SiteDetail() {
               </div>
               <div className="card">
                 <div className="kpi-label">Offene Mängel</div>
-                <div>{openDefects.length === 0 ? 'keine' : openDefects.length}</div>
+                <OffeneAnzahl zahl={openDefects.length} mangel={stand.mangel.ort.get(site.id)} />
               </div>
               <div className="card">
                 <div className="kpi-label">Notizen</div>
@@ -261,18 +260,15 @@ export function SiteDetail() {
                             )}
                           </td>
                           <td>
-                            {e.retired ? (
-                              <span className="badge" title={e.retire_reason ?? undefined}>
-                                ausgesondert
-                              </span>
-                            ) : blocked ? (
-                              <span className="badge red">gesperrt</span>
-                            ) : (
-                              <>
-                                <span className="badge green">in Benutzung</span>
-                                <MangelOffen stufe={mangel.get(e.id)} />
-                              </>
-                            )}
+                            <EinheitStatus
+                              cfg={HEBEDEX_VOR_ORT}
+                              weg={e.retired}
+                              wegText="ausgesondert"
+                              wegGrund={e.retire_reason ?? undefined}
+                              gesperrt={blocked}
+                              mangel={stand.mangel.einheit.get(e.id)}
+                              betriebText="in Benutzung"
+                            />
                           </td>
                           <td>
                             {verwaltet && (

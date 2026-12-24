@@ -7,8 +7,9 @@ import { Link } from 'react-router-dom';
 import { fmtDate, fmtDateTime } from '../lib/format';
 import { dueStatusText, type DueListRow, type DueOverview } from '../lib/pruefExport';
 import { countWord, defectsPathOf, inspectionsPathOf, isSiteMode, siteFkOf, sitesPathOf, wordsOf, type PruefConfig } from './config';
-import { fmtDay } from './due';
-import { ergebnisTeile, ortPasst, ortsReihenfolge, ortsStaende, sucheTrifft, type MangelStufe, type OrtFilter, type OrtStand, type OrtZeile } from './ortsStand';
+import { fmtDay, type DueState } from './due';
+import { altePruefungText } from './ohneEintrag';
+import { ergebnisTeile, mangelSchild, ortPasst, ortsReihenfolge, ortsStaende, sucheTrifft, type MangelStand, type OrtFilter, type OrtStand, type OrtZeile } from './ortsStand';
 import './dashListen.css';
 
 /** Ab so vielen Orten: Suche und Filter */
@@ -72,6 +73,7 @@ export function PruefKacheln<U>({
   const top = hoechste(cfg);
   const schwer = offen.filter((m) => m.severity === top?.id).length;
   const aktiv = orte.filter((o) => o.active).length;
+  const nichtErfasst = due.rows.filter((r) => r.ohneEintrag).length;
   return (
     <div className="kpi-grid">
       <Kachel zu={sitesPathOf(cfg)} name={`${W.insp.one} fällig`} wert={due.due} ton={due.due > 0 ? 'rot' : undefined}>
@@ -82,8 +84,14 @@ export function PruefKacheln<U>({
           {extra.text}
         </Kachel>
       )}
-      <Kachel zu={defectsPathOf(cfg)} name={`Offene ${W.defect.many}`} wert={offen.length} ton={schwer > 0 ? 'rot' : offen.length > 0 ? 'gelb' : undefined}>
-        {schwer > 0 ? `davon ${schwer}× ${top?.short} — ${schwerRat}!` : offen.length > 0 ? `keiner mit Stufe ${top?.short}` : 'alles behoben'}
+      <Kachel zu={defectsPathOf(cfg)} name={`Offene ${W.defect.many}`} wert={offen.length} ton={schwer > 0 ? 'rot' : offen.length + nichtErfasst > 0 ? 'gelb' : undefined}>
+        {schwer > 0
+          ? `davon ${schwer}× ${top?.short} — ${schwerRat}!`
+          : nichtErfasst > 0
+            ? `dazu ${nichtErfasst} nicht erfasst — neu prüfen`
+            : offen.length > 0
+              ? `keiner mit Stufe ${top?.short}`
+              : 'alles behoben'}
       </Kachel>
       <Kachel zu={inspectionsPathOf(cfg)} name={`${W.insp.many} ${tage} Tage`} wert={geprueft}>
         ohne Stornos
@@ -156,36 +164,56 @@ export function DringendeMaengel({
 
 // ---------------------------------------------------------------------------- Orts-Liste
 
-/** Stand eines Orts in Abzeichen: „1 gesperrt“, „3 fällig“, „2 bald fällig“ — sonst grün „in Ordnung“. */
+/**
+ * Stand eines Orts in Abzeichen: „1 gesperrt“, „3 fällig“, „Mangel offen“, „2 bald fällig“ — grün „in Ordnung“ nur, wenn nichts
+ * davon zutrifft. Bei einer Sperre steht „Mangel offen“ nicht noch einmal da, außer er wurde nie erfasst.
+ */
 export function OrtAbzeichen({
   cfg,
   aktiv,
   stand,
   zeile,
+  mangel,
   inaktiv = 'stillgelegt',
 }: {
   cfg: PruefConfig;
   aktiv: boolean;
   stand: OrtStand;
+  /** offener Mangel irgendwo am Ort (dueOverview → mangel.ort) */
+  mangel?: MangelStand;
   /** Orts-Modus: die Zeile des Orts selbst (eine Prüfung gilt für den ganzen Ort) */
-  zeile?: Pick<DueListRow<unknown>, 'state' | 'stand'>;
+  zeile?: Pick<DueListRow<unknown>, 'state' | 'stand' | 'neueEinheiten'>;
   inaktiv?: string;
 }) {
   if (!aktiv) return <span className="badge">{inaktiv}</span>;
+  const zeichen: { text: string; ton: 'red' | 'amber' }[] = [];
+  const offen = (gesperrt: boolean) => {
+    if (mangel && (!gesperrt || mangel.alt)) zeichen.push({ text: mangelSchild(cfg, mangel.stufe), ton: 'amber' });
+  };
   if (isSiteMode(cfg)) {
-    if (!zeile || zeile.state === 'ok') return <span className="badge green">in Ordnung</span>;
-    if (zeile.state === 'blocked') return <span className="badge red">gesperrt</span>;
-    const text = dueStatusText({ state: zeile.state, daysLeft: zeile.stand.daysLeft }, wordsOf(cfg).insp.one);
-    return <span className={`badge ${zeile.state === 'soon' ? 'amber' : 'red'}`}>{text}</span>;
+    const st = zeile?.state ?? 'ok';
+    const frist = () => dueStatusText({ state: st as DueState, daysLeft: zeile?.stand.daysLeft ?? null }, wordsOf(cfg).insp.one);
+    if (st === 'blocked') zeichen.push({ text: 'gesperrt', ton: 'red' });
+    if (st === 'overdue' || st === 'never') zeichen.push({ text: frist(), ton: 'red' });
+    offen(st === 'blocked');
+    if (cfg.neuSeit && zeile && zeile.neueEinheiten > 0) zeichen.push({ text: cfg.neuSeit.ort, ton: 'amber' });
+    if (st === 'soon') zeichen.push({ text: frist(), ton: 'amber' });
+  } else {
+    const faellig = stand.ueberfaellig + stand.nie;
+    if (stand.gesperrt > 0) zeichen.push({ text: `${stand.gesperrt} gesperrt`, ton: 'red' });
+    if (faellig > 0) zeichen.push({ text: `${faellig} fällig`, ton: 'red' });
+    offen(stand.gesperrt > 0);
+    if (stand.bald > 0) zeichen.push({ text: `${stand.bald} bald fällig`, ton: 'amber' });
+    if (zeichen.length === 0 && stand.stufe === null) return <span className="badge">keine {cfg.labels.unit.many}</span>;
   }
-  if (stand.stufe === null) return <span className="badge">keine {cfg.labels.unit.many}</span>;
-  if (stand.stufe === 'ok') return <span className="badge green">in Ordnung</span>;
-  const faellig = stand.ueberfaellig + stand.nie;
+  if (zeichen.length === 0) return <span className="badge green">in Ordnung</span>;
   return (
     <span className="pruef-stand">
-      {stand.gesperrt > 0 && <span className="badge red">{stand.gesperrt} gesperrt</span>}
-      {faellig > 0 && <span className="badge red">{faellig} fällig</span>}
-      {stand.bald > 0 && <span className="badge amber">{stand.bald} bald fällig</span>}
+      {zeichen.map((z) => (
+        <span key={z.text} className={`badge ${z.ton}`}>
+          {z.text}
+        </span>
+      ))}
     </span>
   );
 }
@@ -229,7 +257,7 @@ export function OrtsTabelle<O extends OrtZeile, U>({
     const x = jeOrt.get(id) ?? { zahl: 0, schwer: false };
     jeOrt.set(id, { zahl: x.zahl + 1, schwer: x.schwer || m.severity === top?.id });
   }
-  const passt = (o: O, f: OrtFilter) => ortPasst(f, stand(o.id), jeOrt.get(o.id)?.zahl ?? 0);
+  const passt = (o: O, f: OrtFilter) => ortPasst(f, stand(o.id), jeOrt.get(o.id)?.zahl ?? (due.mangel.ort.get(o.id)?.alt ? 1 : 0));
   const filter = (
     [
       ['alle', `Alle ${S.many}`],
@@ -298,12 +326,14 @@ export function OrtsTabelle<O extends OrtZeile, U>({
                           {m.zahl}
                           {m.schwer ? ` · ${top?.short}` : ''}
                         </span>
+                      ) : due.mangel.ort.get(o.id)?.alt ? (
+                        <span className="badge amber">nicht erfasst</span>
                       ) : (
                         <span className="muted">—</span>
                       )}
                     </td>
                     <td>
-                      <OrtAbzeichen cfg={cfg} aktiv={o.active} stand={stand(o.id)} zeile={zeile?.get(o.id)} inaktiv={inaktiv} />
+                      <OrtAbzeichen cfg={cfg} aktiv={o.active} stand={stand(o.id)} zeile={zeile?.get(o.id)} mangel={due.mangel.ort.get(o.id)} inaktiv={inaktiv} />
                     </td>
                     {bearbeiten && (
                       <td>
@@ -337,7 +367,9 @@ export function PruefstandKarte<U>({ cfg, due, ort, inaktiv }: { cfg: PruefConfi
   return (
     <div className="card">
       <div className="kpi-label">Prüfstand</div>
-      <OrtAbzeichen cfg={cfg} aktiv={ort.active} stand={ortsStaende(due.rows)(ort.id)} zeile={zeile} inaktiv={inaktiv} />
+      <OrtAbzeichen cfg={cfg} aktiv={ort.active} stand={ortsStaende(due.rows)(ort.id)} zeile={zeile} mangel={due.mangel.ort.get(ort.id)} inaktiv={inaktiv} />
+      {zeile?.ohneEintrag && <div className="pruef-unter">{altePruefungText(cfg)}</div>}
+      {cfg.neuSeit && zeile && zeile.neueEinheiten > 0 && <div className="pruef-unter">{cfg.neuSeit.satz(zeile.neueEinheiten)}</div>}
       {fristen.map((f) => (
         <div key={f.name} className="pruef-unter">
           {f.name}: {f.info.dueAt ? `fällig am ${fmtDay(f.info.dueAt)}` : 'noch nie — jetzt fällig'}
@@ -345,6 +377,11 @@ export function PruefstandKarte<U>({ cfg, due, ort, inaktiv }: { cfg: PruefConfi
       ))}
     </div>
   );
+}
+
+/** Karte „Offene Mängel“ der Standort-Seite: die Zahl, sonst „keine“ — oder „nicht erfasst“, wenn die letzte Prüfung einen nannte. */
+export function OffeneAnzahl({ zahl, mangel }: { zahl: number; mangel?: MangelStand }) {
+  return <div>{zahl > 0 ? zahl : mangel?.alt ? 'nicht erfasst' : 'keine'}</div>;
 }
 
 /** Zelle „Nächste Prüfung“ einer Einheit; ohne Zeile (ausgesondert, Standort stillgelegt) nur ein Strich. */
@@ -372,38 +409,117 @@ export function NaechstePruefung({ zeile, warnung }: { zeile?: Pick<DueListRow<u
   );
 }
 
-/** Status einer Einheit: ausgesondert · gesperrt (offener Sperr-Vermerk) · in Betrieb, dort auch ein offener Mangel ohne Sperre. */
+/**
+ * Status einer Einheit, das Dringendste wie in der App: ausgesondert · gesperrt (offener Sperr-Vermerk) · offener Mangel ·
+ * neu seit der letzten Prüfung (GerüstDex) · grün „in Betrieb“. Neben einem offenen Mangel steht nichts Grünes.
+ */
 export function EinheitStatus({
+  cfg,
   weg,
   wegText,
+  wegGrund,
   gesperrt,
   mangel,
+  neu,
+  ortOffen,
   betriebText = 'in Betrieb',
 }: {
+  cfg: PruefConfig;
   weg: boolean;
   wegText: string;
+  /** Grund als Hinweis am Abzeichen (HebeDex) */
+  wegGrund?: string;
   gesperrt: boolean;
-  /** offener Mangel ohne Sperre (mangelStufen) */
-  mangel?: MangelStufe;
+  /** offener Mangel ohne Sperre (dueOverview → mangel.einheit) */
+  mangel?: MangelStand;
+  /** erst nach der letzten Prüfung des Orts angelegt (dueOverview → neu.einheiten) */
+  neu?: boolean;
+  /** Orts-Modus: Am Ort wurde ein Mangel nie erfasst. Welche Einheit er betrifft, weiß niemand, also ist keine grün. */
+  ortOffen?: boolean;
   betriebText?: string;
 }) {
-  if (weg) return <span className="badge">{wegText}</span>;
-  if (gesperrt) return <span className="badge red">gesperrt</span>;
-  return (
-    <>
-      <span className="badge green">{betriebText}</span>
-      <MangelOffen stufe={mangel} />
-    </>
-  );
+  if (weg)
+    return (
+      <span className="badge" title={wegGrund}>
+        {wegText}
+      </span>
+    );
+  const satz = mangel?.alt ? <div className="pruef-unter">{altePruefungText(cfg)}</div> : null;
+  if (gesperrt)
+    return (
+      <>
+        <span className="badge red">gesperrt</span>
+        {satz}
+      </>
+    );
+  if (mangel)
+    return (
+      <>
+        <span className="badge amber">{mangelSchild(cfg, mangel.stufe)}</span>
+        {satz}
+      </>
+    );
+  if (neu && cfg.neuSeit) return <span className="badge amber">{cfg.neuSeit.einheit}</span>;
+  return <span className={ortOffen ? 'badge' : 'badge green'}>{betriebText}</span>;
 }
 
-/** Zweites Abzeichen unter dem Status, Wortlaut wie in App und Prüfbericht. */
-export function MangelOffen({ stufe }: { stufe?: MangelStufe }) {
-  if (!stufe) return null;
+/**
+ * Einheiten bzw. Orte, die neu zu prüfen sind, obwohl ihre Frist noch läuft: Mangel der letzten Prüfung nie erfasst, GerüstDex
+ * auch neue Gerüste. Ohne solche erscheint nichts. Auf der Mängel-Seite `nurMangel` und `zurueck="../"` (Weg zur Standort-Seite).
+ */
+export function NeuZuPruefen<U>({ cfg, due, nurMangel, zurueck = '' }: { cfg: PruefConfig; due: DueOverview<U>; nurMangel?: boolean; zurueck?: string }) {
+  const [alle, setAlle] = useState(false);
+  const liste = nurMangel ? due.neuZuPruefen.filter((r) => r.ohneEintrag) : due.neuZuPruefen;
+  if (liste.length === 0) return null;
+  const zeigen = alle ? liste : liste.slice(0, 8);
   return (
-    <div style={{ marginTop: 4 }}>
-      <span className="badge amber">{stufe === 'gruen' ? 'Mangel offen (Grün)' : 'Mangel offen'}</span>
-    </div>
+    <>
+      <div className="section-head">
+        <h2>Neu zu prüfen</h2>
+      </div>
+      <div className="table-wrap pruef-liste">
+        <table>
+          <thead>
+            <tr>
+              <th>{due.nameHeader}</th>
+              <th>{due.placeHeader}</th>
+              <th className="st">Grund</th>
+            </tr>
+          </thead>
+          <tbody>
+            {zeigen.map((r) => (
+              <tr key={r.id}>
+                <td className="wrap">
+                  <Link to={`${zurueck}${due.sitesPath}/${r.siteId}`}>{r.name}</Link>
+                </td>
+                <td className="wrap muted">{r.place ?? '—'}</td>
+                <td className="wrap">
+                  {r.ohneEintrag && (
+                    <>
+                      <span className="badge amber">{mangelSchild(cfg, 'offen')}</span>
+                      <div className="pruef-unter">{altePruefungText(cfg)}</div>
+                    </>
+                  )}
+                  {!nurMangel && cfg.neuSeit && r.neueEinheiten > 0 && (
+                    <>
+                      <span className="badge amber">{cfg.neuSeit.ort}</span>
+                      <div className="pruef-unter">{cfg.neuSeit.satz(r.neueEinheiten)}</div>
+                    </>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {liste.length > zeigen.length && (
+        <p className="small">
+          <button type="button" className="btn ghost small" onClick={() => setAlle(true)}>
+            Alle {liste.length} zeigen
+          </button>
+        </p>
+      )}
+    </>
   );
 }
 

@@ -26,7 +26,7 @@ import {
   type Warehouse,
 } from '../types';
 import { NichtsFaellig } from '../../pruefen/Leer';
-import { DringendeMaengel, Ergebnis, PruefKacheln } from '../../pruefen/DashListen';
+import { DringendeMaengel, Ergebnis, NeuZuPruefen, PruefKacheln } from '../../pruefen/DashListen';
 
 interface OverviewData {
   warehouses: Warehouse[];
@@ -91,8 +91,9 @@ export function Overview() {
                 orte={warehouses}
               />
               <DringendeMaengel cfg={REGALDEX_VOR_ORT} offen={openDamages} orte={warehouses} />
+              <NeuZuPruefen cfg={REGALDEX_VOR_ORT} due={due} />
 
-              {due.list.length === 0 && due.total > 0 && <NichtsFaellig />}
+              {due.list.length === 0 && due.neuZuPruefen.length === 0 && due.total > 0 && <NichtsFaellig />}
               {due.list.length > 0 && (
                 <>
                   <div className="section-head">

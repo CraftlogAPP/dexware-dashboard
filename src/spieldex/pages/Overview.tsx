@@ -26,7 +26,7 @@ import {
   type Playground,
 } from '../types';
 import { NichtsFaellig } from '../../pruefen/Leer';
-import { DringendeMaengel, Ergebnis, PruefKacheln } from '../../pruefen/DashListen';
+import { DringendeMaengel, Ergebnis, NeuZuPruefen, PruefKacheln } from '../../pruefen/DashListen';
 
 interface OverviewData {
   playgrounds: Playground[];
@@ -91,8 +91,9 @@ export function Overview() {
                 orte={playgrounds}
               />
               <DringendeMaengel cfg={SPIELDEX_VOR_ORT} offen={openDefects} orte={playgrounds} />
+              <NeuZuPruefen cfg={SPIELDEX_VOR_ORT} due={due} />
 
-              {due.list.length === 0 && due.total > 0 && <NichtsFaellig tage={due.soonDays} />}
+              {due.list.length === 0 && due.neuZuPruefen.length === 0 && due.total > 0 && <NichtsFaellig tage={due.soonDays} />}
               {due.list.length > 0 && (
                 <>
                   <div className="section-head">

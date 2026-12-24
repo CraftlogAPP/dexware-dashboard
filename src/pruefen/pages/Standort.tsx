@@ -6,18 +6,12 @@ import { ArrowLeft, ChevronRight, Search } from 'lucide-react';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { kindOf, sitesPathOf, unitAlertOf } from '../config';
 import { usePruef, usePendingSync } from '../context';
-import { loadPruefData, withPendingMeta } from '../data';
-import { DUE_SOON_DAYS, STATE_ORDER, dueInfo, dueLine, lastDueByUnit, unitState, type UnitState } from '../due';
+import { loadPruefData, vorOrtStand } from '../data';
+import { DUE_SOON_DAYS, STATE_ORDER, dueInfo, dueLine, lastDueByUnit, unitState } from '../due';
+import { altePruefungText } from '../ohneEintrag';
+import { StandSchild } from '../StandSchild';
 import { listDrafts, type Draft } from '../store';
 import { Wartend } from './Wartend';
-
-const BADGE: Record<UnitState, { cls: string; label: string }> = {
-  blocked: { cls: 'badge red', label: 'Gesperrt' },
-  overdue: { cls: 'badge red', label: 'Fällig' },
-  never: { cls: 'badge amber', label: 'Noch nie geprüft' },
-  soon: { cls: 'badge amber', label: 'Bald fällig' },
-  ok: { cls: 'badge green', label: 'Geprüft' },
-};
 
 export function Standort() {
   const { id } = useParams();
@@ -69,7 +63,7 @@ export function Standort() {
         {({ sites, units, meta, openDefects, offline }) => {
           const site = sites.find((s) => s.id === id);
           if (!site) return <div className="error-box">{S.one} nicht gefunden — gelöscht oder aus einem anderen Betrieb?</div>;
-          const allMeta = withPendingMeta(meta, pending, cfg.cols.unitFk);
+          const { meta: allMeta, offen, mangel, gruenErlaubt } = vorOrtStand(cfg, { meta, openDefects }, pending);
           const last = lastDueByUnit(allMeta, cfg.dueKind);
           // Zweite Frist je Einheit (HebeDex: Rissprüfung der Kette) — eigene Zeile, wenn fällig oder bald fällig
           const lastByKind = new Map<string, Map<string, string>>();
@@ -77,9 +71,9 @@ export function Standort() {
             if (!lastByKind.has(kind)) lastByKind.set(kind, lastDueByUnit(allMeta, kind));
             return lastByKind.get(kind)!.get(unitId);
           };
-          const blocked = new Set(openDefects.filter((d) => d.blocked).map((d) => d.unitId));
+          const blocked = new Set(offen.filter((d) => d.blocked).map((d) => d.unitId));
           const openCount = new Map<string, number>();
-          for (const d of openDefects) if (d.unitId) openCount.set(d.unitId, (openCount.get(d.unitId) ?? 0) + 1);
+          for (const d of offen) if (d.unitId) openCount.set(d.unitId, (openCount.get(d.unitId) ?? 0) + 1);
           const here = units
             .filter((u) => u.siteId === site.id && !u.retired)
             .map((u) => {
@@ -156,6 +150,7 @@ export function Standort() {
                                     : dueLine(info, dueShort)}
                                   {st !== 'blocked' && open > 0 ? ` · ${open} ${open === 1 ? 'offener Mangel' : 'offene Mängel'}` : ''}
                                 </span>
+                                {mangel.get(u.id)?.alt && <span className="pv-soon">{altePruefungText(cfg)}</span>}
                                 {alert && <span className="pv-bad">{alert.text}</span>}
                                 {extra && extra.state !== 'ok' && st !== 'blocked' && (
                                   <span className={extra.state === 'overdue' ? 'pv-bad' : 'pv-soon'}>{extra.text}</span>
@@ -164,7 +159,11 @@ export function Standort() {
                               <span className="ez-prop-side">
                                 {draftUnits.has(u.id) && <span className="badge amber">Angefangen</span>}
                                 {waitingUnits.has(u.id) && <span className="badge amber">Wartet auf Netz</span>}
-                                {alert ? <span className="badge red">{alert.badge}</span> : <span className={BADGE[st].cls}>{BADGE[st].label}</span>}
+                                {alert ? (
+                                  <span className="badge red">{alert.badge}</span>
+                                ) : (
+                                  <StandSchild cfg={cfg} st={st} mangel={mangel.get(u.id)} gruenErlaubt={gruenErlaubt} />
+                                )}
                                 <ChevronRight className="i" aria-hidden />
                               </span>
                             </Link>

@@ -6,8 +6,9 @@ import { ChevronRight, Search, Smartphone } from 'lucide-react';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { sitesPathOf, unitAlertOf } from '../config';
 import { usePruef, usePendingSync } from '../context';
-import { loadPruefData, withPendingMeta } from '../data';
+import { loadPruefData, vorOrtStand } from '../data';
 import { DUE_SOON_DAYS, dueInfo, lastDueByUnit, unitState, type UnitState } from '../due';
+import { mangelSchild } from '../ortsStand';
 import { listDrafts, type Draft } from '../store';
 import { Wartend } from './Wartend';
 
@@ -70,7 +71,7 @@ export function Standorte() {
               </div>
             );
           }
-          const allMeta = withPendingMeta(meta, pending, cfg.cols.unitFk);
+          const { meta: allMeta, offen, mangel, gruenErlaubt } = vorOrtStand(cfg, { meta, openDefects }, pending);
           const last = lastDueByUnit(allMeta, cfg.dueKind);
           // Zweite Frist je Einheit (HebeDex: Rissprüfung) — zählt hier wie in der App mit zu „fällig“ / „bald fällig“
           const lastByKind = new Map<string, Map<string, string>>();
@@ -78,11 +79,11 @@ export function Standorte() {
             if (!lastByKind.has(kind)) lastByKind.set(kind, lastDueByUnit(allMeta, kind));
             return lastByKind.get(kind)!.get(unitId);
           };
-          const blocked = new Set(openDefects.filter((d) => d.blocked).map((d) => d.unitId));
-          const bySite = new Map<string, Record<UnitState, number> & { total: number }>();
+          const blocked = new Set(offen.filter((d) => d.blocked).map((d) => d.unitId));
+          const bySite = new Map<string, Record<UnitState, number> & { total: number; mangel: number }>();
           for (const u of units) {
             if (u.retired) continue;
-            const c = bySite.get(u.siteId) ?? { total: 0, blocked: 0, overdue: 0, never: 0, soon: 0, ok: 0 };
+            const c = bySite.get(u.siteId) ?? { total: 0, mangel: 0, blocked: 0, overdue: 0, never: 0, soon: 0, ok: 0 };
             c.total++;
             // Einheiten mit Warnung aus den Stammdaten (z. B. ablegereif) zählen hier wie gesperrte — wie in der App.
             let st = unitState(dueInfo(last.get(u.id), intervalDays, DUE_SOON_DAYS, dueDate), blocked.has(u.id) || !!unitAlertOf(cfg, u));
@@ -90,6 +91,8 @@ export function Standorte() {
             if (extra?.state === 'overdue' && (st === 'ok' || st === 'soon')) st = 'overdue';
             else if (extra?.state === 'soon' && st === 'ok') st = 'soon';
             c[st]++;
+            // Ein Teil mit offenem (oder nie erfasstem) Mangel: Der Standort ist nicht grün
+            if (st !== 'blocked' && mangel.has(u.id)) c.mangel++;
             bySite.set(u.siteId, c);
           }
           const q = query.trim().toLowerCase();
@@ -135,8 +138,16 @@ export function Standorte() {
                             {draftSites.has(s.id) && <span className="badge amber">Angefangen</span>}
                             {c && c.blocked > 0 && <span className="badge red">{c.blocked} gesperrt</span>}
                             {c && due > 0 && <span className="badge red">{due} fällig</span>}
+                            {c && c.mangel > 0 && (
+                              <span className="badge amber">
+                                {c.mangel > 1 ? `${c.mangel} × ` : ''}
+                                {mangelSchild(cfg, 'offen')}
+                              </span>
+                            )}
                             {c && due === 0 && c.soon > 0 && <span className="badge amber">{c.soon} bald fällig</span>}
-                            {c && due === 0 && c.soon === 0 && c.blocked === 0 && <span className="badge green">geprüft</span>}
+                            {c && gruenErlaubt && due === 0 && c.soon === 0 && c.blocked === 0 && c.mangel === 0 && (
+                              <span className="badge green">geprüft</span>
+                            )}
                             <ChevronRight className="i" aria-hidden />
                           </span>
                         </Link>

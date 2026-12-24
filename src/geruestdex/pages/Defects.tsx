@@ -5,7 +5,10 @@ import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
 import { fmtDateTime } from '../../lib/format';
-import { addDamage, fetchDamages, fetchScaffolds, fetchSites, resolveDamage } from '../api';
+import { addDamage, fetchDamages, fetchInspectionMeta, fetchScaffolds, fetchSites, resolveDamage } from '../api';
+import { dueOverview } from '../../lib/pruefExport';
+import { NeuZuPruefen } from '../../pruefen/DashListen';
+import { GERUESTDEX_EXPORT } from '../exportLists';
 import { DamageStatusBadge, SeverityBadge } from '../badges';
 import { scaffoldNameMap, siteNameMap } from '../labels';
 import {
@@ -40,12 +43,18 @@ export function Defects() {
     return { sites, scaffolds };
   }, [client]);
 
-  const damagesState = useAsync<Damage[]>(
-    () =>
-      fetchDamages(client, {
-        siteId: siteId || undefined,
-        status: status || undefined,
-      }),
+  const damagesState = useAsync(
+    async () => {
+      const [damages, meta] = await Promise.all([
+        fetchDamages(client, {
+          siteId: siteId || undefined,
+          status: status || undefined,
+        }),
+        // „Nur offene“: auch, was die letzte Prüfung auf „Mangel“ ließ, ohne dass es erfasst wurde
+        status === 'open' ? fetchInspectionMeta(client) : Promise.resolve([]),
+      ]);
+      return { damages, meta };
+    },
     [client, siteId, status],
   );
 
@@ -135,12 +144,22 @@ export function Defects() {
       </div>
 
       <LoadGuard state={damagesState}>
-        {(damages) => {
+        {({ damages, meta }) => {
           const siteNames = siteNameMap(sites);
           const scaffoldNames = scaffoldNameMap(scaffolds);
-          return damages.length === 0 ? (
+          // dieselbe Rechnung wie Übersicht und Standort-Seite
+          const due = dueOverview(GERUESTDEX_EXPORT, {
+            org: org?.org,
+            sites: sites.filter((o) => !siteId || o.id === siteId),
+            units: scaffolds,
+            inspections: meta,
+            openDefects: damages,
+          });
+          const alles = status === 'open' && !siteId;
+          const nichtErfasst = !baseState.data || due.neuZuPruefen.some((r) => r.ohneEintrag);
+          const liste = damages.length === 0 ? (
             <div className="card empty">
-              {status === 'open' && !siteId ? 'Keine offenen Mängel — alles in Ordnung.' : 'Keine Mängel mit den gewählten Filtern.'}
+              {alles && !nichtErfasst ? 'Keine offenen Mängel — alles in Ordnung.' : alles ? 'Keine offenen Mängel erfasst.' : 'Keine Mängel mit den gewählten Filtern.'}
             </div>
           ) : (
             <>
@@ -219,6 +238,12 @@ export function Defects() {
                   </tbody>
                 </table>
               </div>
+            </>
+          );
+          return (
+            <>
+              <NeuZuPruefen cfg={GERUESTDEX_VOR_ORT} due={due} nurMangel zurueck="../" />
+              {liste}
             </>
           );
         }}

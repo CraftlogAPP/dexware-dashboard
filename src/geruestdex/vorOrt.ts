@@ -49,7 +49,7 @@ export const GERUESTDEX_VOR_ORT: PruefConfig = {
   tables: { site: 'site', unit: 'scaffold', inspection: 'inspection', defect: 'damage' },
   cols: { unitFk: 'scaffold_id', blocked: 'scaffold_blocked', retired: 'retired' },
   // ohne photo_url (Referenzfoto als Daten-URI — für die Liste viel zu groß)
-  unitSelect: 'id, site_id, name, category, manufacturer, erected_at, load_class, width_class, retired',
+  unitSelect: 'id, site_id, name, category, manufacturer, erected_at, load_class, width_class, retired, created_at',
   unitInfo: scaffoldInfo,
   labels: {
     site: { one: 'Baustelle', many: 'Baustellen' },
@@ -81,6 +81,15 @@ export const GERUESTDEX_VOR_ORT: PruefConfig = {
   dueKind: 'expert',
   dueIntervalDays: () => INSPECTION_INTERVAL_DAYS.expert,
   dueSoonDays: DUE_SOON_DAYS,
+  // Die Fachprüfung gilt für die ganze Baustelle: Ein später angelegtes Gerüst war noch nicht dabei (Sätze wortgleich zur App)
+  neuSeit: {
+    einheit: 'Neu seit der letzten Fachprüfung',
+    ort: 'Neues Gerüst',
+    satz: (n) =>
+      n === 1
+        ? 'Ein Gerüst wurde erst nach der letzten Fachprüfung in der App angelegt und ist noch zu prüfen.'
+        : `${n} Gerüste wurden erst nach der letzten Fachprüfung in der App angelegt und sind noch zu prüfen.`,
+  },
   severities: (Object.keys(SEVERITY_LABELS) as DamageSeverity[]).map((id) => ({
     id,
     label: SEVERITY_LABELS[id],

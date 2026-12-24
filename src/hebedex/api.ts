@@ -3,6 +3,8 @@ import { signPhotos } from '../lib/photos';
 import { withGpsProof } from '../lib/gpsProof';
 import { fail } from '../lib/orgApi';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
+import { markiereOhneEintrag } from '../pruefen/ohneEintrag';
+import { HEBEDEX_VOR_ORT } from './vorOrt';
 import { INSPECTION_LABELS } from './types';
 import type {
   CheckResult,
@@ -317,6 +319,8 @@ export interface InspMeta {
   type: InspectionType;
   started_at: string;
   canceled: boolean;
+  /** Ein Punkt stand auf „Mangel“, erfasst wurde er nie, und keine neuere Prüfung hat es überholt (pruefen/ohneEintrag.ts) */
+  ohneEintrag?: true;
 }
 
 export async function fetchInspectionMeta(sb: SupabaseClient): Promise<InspMeta[]> {
@@ -325,7 +329,7 @@ export async function fetchInspectionMeta(sb: SupabaseClient): Promise<InspMeta[
   const { data, error } = await fetchLatestWindow<InspMeta>({
     sb,
     table: 'inspection',
-    cols: 'id, site_id, item_id, type, started_at, canceled',
+    cols: 'id, site_id, item_id, type, started_at, canceled, checklist',
     dateCol: 'started_at',
     unitCol: 'item_id',
     units: { table: 'lifting_item' },
@@ -334,7 +338,7 @@ export async function fetchInspectionMeta(sb: SupabaseClient): Promise<InspMeta[
     canceled: true,
   });
   if (error) fail('Prüf-Daten konnten nicht geladen werden', error);
-  return data;
+  return markiereOhneEintrag(sb, HEBEDEX_VOR_ORT, data).catch((e) => fail('Mängel konnten nicht geladen werden', e));
 }
 
 /**
@@ -371,7 +375,7 @@ export async function fetchLatestInspections(sb: SupabaseClient): Promise<Inspec
     canceled: true,
   });
   if (error) fail('Prüf-Daten konnten nicht geladen werden', error);
-  return data;
+  return markiereOhneEintrag(sb, HEBEDEX_VOR_ORT, data).catch((e) => fail('Mängel konnten nicht geladen werden', e));
 }
 
 /** Einzelne Prüfung inkl. Beweisfotos (Base64-Daten-URIs). */

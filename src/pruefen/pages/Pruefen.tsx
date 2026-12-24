@@ -14,6 +14,9 @@
 // HebeDex (Einheiten-Modus, alles über optionale Angaben der Konfiguration): Checkliste und Prüfarten hängen vom
 // Teil-Typ ab (checklistOf/kindsOf), dazu die Karte „Ablegereife-Rechner“ (measureOf) — Messwerte als Text wie in der
 // App, rotes Ergebnis stellt den passenden Checklisten-Punkt auf „Mangel“ und fragt beim Speichern nach dem Rot-Mangel.
+//
+// „Trotzdem speichern“ mit nicht beschriebenen Punkten: Jeder wird ein offener Mangel (../mangelPunkte.ts, dieselbe Regel
+// wie in den Apps). Bis 24.12.2026 ging er verloren, und das Teil war überall „Geprüft“.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Camera, Check, CloudOff, MapPin, Plus, TriangleAlert, X } from 'lucide-react';
@@ -29,7 +32,6 @@ import {
   canBlock,
   checklistOf,
   countWord,
-  dueFkOf,
   isSiteMode,
   kindOf,
   kindsOf,
@@ -43,9 +45,11 @@ import {
   type PruefConfig,
 } from '../config';
 import { usePruef, usePendingSync } from '../context';
-import { getPrefs, loadLastMeasurements, loadPruefData, newId, setPrefs, withPendingMeta, type InspectorPrefs } from '../data';
+import { getPrefs, loadLastMeasurements, loadPruefData, newId, setPrefs, vorOrtStand, withPendingDefects, type InspectorPrefs } from '../data';
 import { dueInfo, fmtDay, lastDueByUnit, nextDueAfter } from '../due';
-import { buildDefectRow, buildInspectionRow, measurementsForRow, type GpsFix } from '../rows';
+import { punkteOhneMangel } from '../mangelPunkte';
+import { beschreibungAutomatisch, rueckfrageText } from '../ohneEintrag';
+import { buildDefectRow, buildInspectionRow, mangelIdFuer, measurementsForRow, type GpsFix } from '../rows';
 import { defectsMissing, submit, type SubmitOutcome } from '../send';
 import {
   deleteDraft,
@@ -89,7 +93,8 @@ function alertPrefill(cfg: PruefConfig, unit: Unit): Record<string, CheckResult>
 }
 
 type Phase = 'loading' | 'ask' | 'form' | 'done';
-type Ask = null | 'defect' | 'gps' | 'name' | 'measure-missing' | 'measure-red';
+type Ask = null | 'defect' | 'sperre' | 'gps' | 'name' | 'measure-missing';
+type Punkt = { id: string; label: string };
 
 interface DoneInfo {
   outcome: SubmitOutcome;
@@ -152,11 +157,12 @@ function Formular({ unitId }: { unitId: string }) {
   const [photoBusy, setPhotoBusy] = useState(0);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [ask, setAsk] = useState<Ask>(null);
+  // „Trotzdem speichern“ für die nicht beschriebenen Punkte bestätigt — samt Antwort auf die Frage nach der Sperre
   const confirmedDefectRef = useRef(false);
+  const autoBlockedRef = useRef(false);
   const confirmedGpsRef = useRef(false);
   const confirmedNameRef = useRef(false);
   const confirmedMissingRef = useRef(false);
-  const confirmedRedRef = useRef(false);
   // Aus einem Entwurf fortgesetzt? Dann überschreibt die Vorbelegung der Messwerte nur noch leere Felder.
   const resumedRef = useRef(false);
   const calcRef = useRef<HTMLDivElement>(null);
@@ -176,9 +182,11 @@ function Formular({ unitId }: { unitId: string }) {
     let alive = true;
     setLoadError(null);
     setPhase('loading');
-    Promise.all([loadPruefData(be, app, userId), getDraft(app, userId, unitId)]).then(
-      ([data, draft]) => {
+    Promise.all([loadPruefData(be, app, userId), getDraft(app, userId, unitId), listPending(app, userId)]).then(
+      ([data, draft, wartend]) => {
         if (!alive) return;
+        // auch eine Sperre aus einer noch nicht übertragenen Prüfung
+        const offen = withPendingDefects(data.openDefects, wartend, cfg);
         let pre: Record<string, CheckResult> = {};
         let loaded: Unit | null = null;
         if (siteMode) {
@@ -196,7 +204,7 @@ function Formular({ unitId }: { unitId: string }) {
               .sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true })),
           );
           // Schon vorher offene Sperre irgendwo an diesem Ort (mit oder ohne Einheit) — wie in der App
-          setBlockedBefore(data.openDefects.some((d) => d.blocked && d.siteId === s.id));
+          setBlockedBefore(offen.some((d) => d.blocked && d.siteId === s.id));
         } else {
           const u = data.units.find((x) => x.id === unitId) ?? null;
           if (!u) return setLoadError(`${U.one} nicht gefunden — gelöscht oder aus einem anderen Betrieb?`);
@@ -208,7 +216,7 @@ function Formular({ unitId }: { unitId: string }) {
           loaded = u;
           setUnit(u);
           setSite(data.sites.find((s) => s.id === u.siteId) ?? null);
-          setBlockedBefore(data.openDefects.some((d) => d.blocked && d.unitId === unitId));
+          setBlockedBefore(offen.some((d) => d.blocked && d.unitId === unitId));
           pre = alertPrefill(cfg, u);
         }
         setPrefill(pre);
@@ -316,7 +324,7 @@ function Formular({ unitId }: { unitId: string }) {
   const outcome = useMemo(() => (spec ? spec.evaluate(measure) : undefined), [spec, measure]);
   const setM = (key: string, value: string) => {
     confirmedMissingRef.current = false;
-    confirmedRedRef.current = false;
+    confirmedDefectRef.current = false;
     setForm((f) => ({ ...f, measure: { ...f.measure, [key]: value } }));
   };
   // Rechner rot → passenden Checklisten-Punkt von selbst auf „Mangel“ (bleibt änderbar) — wie in der App.
@@ -466,22 +474,41 @@ function Formular({ unitId }: { unitId: string }) {
     setForm((f) => ({ ...f, checklist: { ...f.checklist, [id]: r } }));
   };
   const defectPoints = checks.filter((c) => form.checklist[c.id] === 'defect');
+  // Zeigt der Rechner Rot, tritt sein Satz („Ablegereif: …“) an die Stelle des passenden Punkts: Dieser Mangel ist rot und gesperrt vorbelegt.
+  const rotPunkt: Punkt | null = spec && outcome?.red ? { id: spec.checkId ?? 'ablegereif', label: spec.texts.defectTitle(outcome.text) } : null;
+  // auf „Mangel“ (auch laut Rechner), noch nicht beschrieben
+  const offenePunkte: Punkt[] = punkteOhneMangel<Punkt>(
+    rotPunkt ? [rotPunkt, ...checks.filter((c) => c.id !== rotPunkt.id)] : checks,
+    rotPunkt ? { ...form.checklist, [rotPunkt.id]: 'defect' } : form.checklist,
+    defects,
+  );
 
-  /** @param title Vorgabe für den Titel (HebeDex: „Ablegereif: …“ aus dem Rechner) — sonst der erste offene Checklisten-Punkt. */
-  const openEditor = (title?: string, severity: string = cfg.defaultSeverity) => {
-    // Steht schon ein Punkt auf „Mangel“, ist der Titel mit dem ersten noch nicht beschriebenen Punkt vorbelegt.
-    const used = new Set(defects.map((d) => d.title));
-    const prefill = title ?? defectPoints.find((c) => !used.has(c.label))?.label ?? '';
-    setAskBlock(false);
-    setEditing({
+  /** Vorbelegung im Mangel-Dialog. Dieselbe gilt, wenn „Trotzdem speichern“ den Mangel selbst einträgt (save). */
+  const neuerMangel = (punkt?: Punkt): DefectDraft => {
+    const severity = punkt && punkt.id === rotPunkt?.id && spec ? spec.redSeverity : cfg.defaultSeverity;
+    return {
       key: newId(),
-      title: prefill,
+      ...(punkt ? { punkt: punkt.id } : {}),
+      title: punkt?.label ?? '',
       description: '',
       severity,
-      // Stufe mit gesetztem Sperr-Vermerk von Anfang an (HebeDex Rot) — sonst wie bisher ohne
+      // Stufe mit gesetztem Sperr-Vermerk von Anfang an (HebeDex Rot) — sonst ohne
       blocked: severityOf(cfg, severity).autoBlock === true,
       photos: [],
-    });
+    };
+  };
+  const openEditor = (punkt?: Punkt) => {
+    setAskBlock(false);
+    setEditing(neuerMangel(punkt));
+  };
+  // Frage nach der Sperre wie beim selbst erfassten Mangel, einmal für alle, die die App einträgt (nur wo die Stufe sie verlangt)
+  const autoSeverity = spec && offenePunkte.some((p) => p.id === rotPunkt?.id) ? spec.redSeverity : cfg.defaultSeverity;
+  const autoBlock = blockWords(cfg, severityOf(cfg, autoSeverity), !siteMode);
+  const trotzdemSpeichern = (gesperrt: boolean) => {
+    autoBlockedRef.current = gesperrt;
+    confirmedDefectRef.current = true;
+    setAsk(null);
+    void save();
   };
   const commitDefect = (draft: DefectDraft) => {
     confirmedDefectRef.current = false;
@@ -518,16 +545,16 @@ function Formular({ unitId }: { unitId: string }) {
   };
 
   // --- Speichern ------------------------------------------------------------------------------
+  const rotOhneMangel = !!spec && !!rotPunkt && !defects.some((d) => d.severity === spec.redSeverity);
   const save = async () => {
     if (saving || !subject) return;
     if (spec && outcome) {
       // Messwert ohne Bezugswert (z. B. Nenndicke fehlt): Der Rechner kann nicht bewerten — einmal nachfragen.
       if (outcome.missing && !confirmedMissingRef.current) return setAsk('measure-missing');
-      // Grenzwert erreicht, aber kein Mangel dieser Stufe erfasst — einmal nachfragen (wie in der App).
-      if (outcome.red && !defects.some((d) => d.severity === spec.redSeverity) && !confirmedRedRef.current) return setAsk('measure-red');
     }
-    // Punkt auf „Mangel“, aber kein Mangel beschrieben → nachfragen (das Prüfprotokoll soll aussagekräftig sein).
-    if (defectPoints.length > 0 && defects.length === 0 && !confirmedDefectRef.current) return setAsk('defect');
+    // Punkt auf „Mangel“, aber nicht beschrieben (oder Grenzwert erreicht ohne Mangel dieser Stufe) → nachfragen und sagen,
+    // welche Punkte sonst von selbst eingetragen werden.
+    if ((offenePunkte.length > 0 || rotOhneMangel) && !confirmedDefectRef.current) return setAsk('defect');
     // Ungenaue oder fehlende Ortung: einmal nachfragen statt still einen schwachen Stempel zu speichern.
     if (gpsWeak && !confirmedGpsRef.current) return setAsk('gps');
     // Ohne „Geprüft von“ ist der Nachweis schwach und nach dem Speichern nicht mehr änderbar.
@@ -557,6 +584,16 @@ function Formular({ unitId }: { unitId: string }) {
         // Apps mit Messwerten: ausgefüllte Felder als Text, ohne Messung {} — alle anderen Apps haben die Spalte nicht
         ...(cfg.measure ? { measurements: spec ? measurementsForRow(measure, spec.measuredKeys) : {} } : {}),
       });
+      // „Trotzdem speichern“: Jeder nicht beschriebene Punkt wird ein offener Mangel, sonst wäre nach der Prüfung überall alles grün.
+      const alleMaengel: DefectDraft[] = [
+        ...defects,
+        ...offenePunkte.map((p) => ({
+          ...neuerMangel(p),
+          key: mangelIdFuer(idRef.current, p.id),
+          description: beschreibungAutomatisch(cfg),
+          blocked: autoBlockedRef.current,
+        })),
+      ];
       finishedRef.current = true;
       const outcome = await submit(be, cfg, {
         key: pendingKey(app, inspection.id),
@@ -568,7 +605,7 @@ function Formular({ unitId }: { unitId: string }) {
         unitName: unit ? unit.name : kindOf(cfg, form.type).short,
         inspection,
         photos,
-        defects: defects.map((d) => ({
+        defects: alleMaengel.map((d) => ({
           row: buildDefectRow(cfg, {
             id: d.key,
             orgId,
@@ -598,8 +635,8 @@ function Formular({ unitId }: { unitId: string }) {
         weakAcc: gpsOk && gpsWeak ? gpsAcc : null,
         type: form.type,
         at,
-        blocked: blockedBefore || defects.some((d) => d.blocked),
-        serious: defects.some((d) => severityOf(cfg, d.severity).tone !== 'green'),
+        blocked: blockedBefore || alleMaengel.some((d) => d.blocked),
+        serious: alleMaengel.some((d) => severityOf(cfg, d.severity).tone !== 'green'),
         alertDone: unit ? (unitAlertOf(cfg, unit)?.doneText ?? null) : null,
         kindDone: kindOf(cfg, form.type).doneText ?? null,
       });
@@ -805,7 +842,7 @@ function Formular({ unitId }: { unitId: string }) {
           outcome={outcome}
           cardRef={calcRef}
           onChange={setM}
-          onDefect={(text) => openEditor(spec.texts.defectTitle(text), spec.redSeverity)}
+          onDefect={() => rotPunkt && openEditor(rotPunkt)}
         />
       )}
 
@@ -882,13 +919,13 @@ function Formular({ unitId }: { unitId: string }) {
           </div>
         );
       })}
-      {defectPoints.length > 0 && defects.length === 0 && (
-        <p className="pv-bad">
-          {defectPoints.length === 1 ? '1 Punkt steht' : `${defectPoints.length} Punkte stehen`} auf „{W.results.defect}“ — bitte
+      {offenePunkte.length > 0 && (
+        <p className="pv-bad" data-testid="pv-offen">
+          {offenePunkte.length === 1 ? '1 Punkt steht' : `${offenePunkte.length} Punkte stehen`} auf „{W.results.defect}“ — bitte
           kurz beschreiben und einstufen.
         </p>
       )}
-      <button type="button" className="btn ghost ez-big" onClick={() => openEditor()}>
+      <button type="button" className="btn ghost ez-big" onClick={() => openEditor(offenePunkte[0])}>
         <Plus className="i" aria-hidden /> {D.one} erfassen
       </button>
 
@@ -1082,19 +1119,25 @@ function Formular({ unitId }: { unitId: string }) {
       )}
 
       {ask === 'defect' && (
-        <Modal title={`${D.one} erfassen?`} onClose={() => setAsk(null)} dirty={false}>
-          <p>
-            Du hast {defectPoints.length === 1 ? 'einen Punkt' : `${defectPoints.length} Punkte`} auf „{W.results.defect}“
-            gestellt, aber noch keinen {D.one} beschrieben. Ohne Beschreibung und{' '}
-            {cfg.severities.some((s) => s.id === 'amber') ? 'Ampel-Einstufung' : 'Einstufung'} ist der Nachweis lückenhaft.
-          </p>
+        <Modal title={rotOhneMangel && spec ? spec.texts.redAskTitle : `${D.one} erfassen?`} onClose={() => setAsk(null)} dirty={false}>
+          {rotOhneMangel && spec && outcome && <p>{spec.texts.redAsk(outcome.text)}</p>}
+          {offenePunkte.length > 0 && (
+            <>
+              <p>{rueckfrageText(cfg, offenePunkte.length)}</p>
+              <ul data-testid="pv-offene-punkte">
+                {offenePunkte.map((p) => (
+                  <li key={p.id}>{p.label}</li>
+                ))}
+              </ul>
+            </>
+          )}
           <div className="ez-actions">
             <button
               type="button"
               className="btn ez-big"
               onClick={() => {
                 setAsk(null);
-                openEditor();
+                openEditor(rotOhneMangel && rotPunkt ? rotPunkt : offenePunkte[0]);
               }}
             >
               {D.one} erfassen
@@ -1102,13 +1145,23 @@ function Formular({ unitId }: { unitId: string }) {
             <button
               type="button"
               className="btn ghost ez-big"
-              onClick={() => {
-                confirmedDefectRef.current = true;
-                setAsk(null);
-                void save();
-              }}
+              onClick={() => (offenePunkte.length > 0 && autoBlock.question ? setAsk('sperre') : trotzdemSpeichern(false))}
             >
               Trotzdem speichern
+            </button>
+          </div>
+        </Modal>
+      )}
+      {/* Weggetippt = nichts gespeichert */}
+      {ask === 'sperre' && (
+        <Modal title={autoBlock.askTitle} onClose={() => setAsk(null)} dirty={false}>
+          <p>{autoBlock.question}</p>
+          <div className="ez-actions">
+            <button type="button" className="btn ez-big" onClick={() => trotzdemSpeichern(true)}>
+              {cfg.labels.blockedYes}
+            </button>
+            <button type="button" className="btn ghost ez-big" onClick={() => trotzdemSpeichern(false)}>
+              Noch nicht
             </button>
           </div>
         </Modal>
@@ -1135,36 +1188,6 @@ function Formular({ unitId }: { unitId: string }) {
               className="btn ghost ez-big"
               onClick={() => {
                 confirmedMissingRef.current = true;
-                setAsk(null);
-                void save();
-              }}
-            >
-              Trotzdem speichern
-            </button>
-          </div>
-        </Modal>
-      )}
-      {ask === 'measure-red' && spec && outcome && (
-        <Modal title={spec.texts.redAskTitle} onClose={() => setAsk(null)} dirty={false}>
-          <p>{spec.texts.redAsk(outcome.text)}</p>
-          <div className="ez-actions">
-            <button
-              type="button"
-              className="btn ez-big"
-              onClick={() => {
-                setAsk(null);
-                openEditor(spec.texts.defectTitle(outcome.text), spec.redSeverity);
-              }}
-            >
-              {D.one} erfassen
-            </button>
-            <button
-              type="button"
-              className="btn ghost ez-big"
-              onClick={() => {
-                // wie in der App: „Trotzdem speichern“ fragt danach nicht noch einmal nach dem fehlenden Mangel
-                confirmedRedRef.current = true;
-                confirmedDefectRef.current = true;
                 setAsk(null);
                 void save();
               }}
@@ -1263,7 +1286,7 @@ function MeasureCard({
   outcome: MeasureOutcome | undefined;
   cardRef: React.RefObject<HTMLDivElement | null>;
   onChange: (key: string, value: string) => void;
-  onDefect: (text: string) => void;
+  onDefect: () => void;
 }) {
   const choice = spec.choice;
   const ratio = outcome?.ratio ?? 0;
@@ -1324,7 +1347,7 @@ function MeasureCard({
             </>
           )}
           {outcome.red && (
-            <button type="button" className="btn ez-danger ez-big" onClick={() => onDefect(outcome.text)}>
+            <button type="button" className="btn ez-danger ez-big" onClick={onDefect}>
               {spec.texts.redAction}
             </button>
           )}
@@ -1407,9 +1430,10 @@ function Done({ subject, info }: { subject: Subject; info: DoneInfo }) {
         // ohne Netz ist unbekannt, was inzwischen geprüft wurde → kein Vorschlag
         if (!alive || data.offline) return;
         const here = data.units.filter((u) => u.siteId === subject.siteId);
-        const last = lastDueByUnit(withPendingMeta(data.meta, pending, dueFkOf(cfg)), cfg.dueKind);
+        const { meta, offen } = vorOrtStand(cfg, data, pending);
+        const last = lastDueByUnit(meta, cfg.dueKind);
         const blocked = new Set<string>();
-        for (const d of data.openDefects) if (d.blocked && d.unitId) blocked.add(d.unitId);
+        for (const d of offen) if (d.blocked && d.unitId) blocked.add(d.unitId);
         // Einheiten mit Warnung aus den Stammdaten (z. B. ablegereif) nicht als „nächste fällige“ anbieten
         for (const u of here) if (unitAlertOf(cfg, u)) blocked.add(u.id);
         const exclude = new Set([subject.id, ...pending.map((p) => String(p.inspection[cfg.cols.unitFk]))]);
