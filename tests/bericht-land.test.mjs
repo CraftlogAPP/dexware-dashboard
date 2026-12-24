@@ -41,7 +41,7 @@ const NEUTRAL = 'Maßgeblich sind die örtlichen Vorschriften und die Angaben de
 const DE_FEST = {
   spieldex: ['(Checkliste DIN EN 1176-7)'],
 
-  regaldex: ['(Checkliste DIN EN 15635)'],
+  regaldex: ['(Checkliste angelehnt an DIN EN 15635)'],
 
   leiterdex: ['(Checkliste angelehnt an DGUV-I 208-016)'],
 

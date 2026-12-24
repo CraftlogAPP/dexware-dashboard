@@ -1499,7 +1499,7 @@ function Done({ subject, info }: { subject: Subject; info: DoneInfo }) {
         </p>
       ) : siteMode ? (
         <>
-          {dueAt && <p className="muted">Gültig bis {fmtDay(dueAt)} — dann erneut prüfen.</p>}
+          {dueAt && <p className="muted">Nächste Prüfung fällig am {fmtDay(dueAt)} (bei Schäden sofort prüfen).</p>}
           {extra && extraAt && (
             <p className="muted">
               {extra.doneText} {fmtDay(extraAt)}.
