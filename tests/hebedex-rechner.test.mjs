@@ -6,11 +6,23 @@
 //   Aufruf:  node tests/hebedex-rechner.test.mjs
 //   Braucht: das App-Repo (Standard: ../HebeDex auf dem Desktop, sonst Umgebungsvariable HEBEDEX_REPO).
 //   Node ab 22.18 (liest die .ts-Dateien direkt).
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+// Die App lädt ihre Dateien ohne Endung und Ordner über index.ts, seit sie mehrere Sprachen hat
+registerHooks({
+  resolve(s, c, n) {
+    if (/^\.\.?(\/|$)/.test(s) && c.parentURL && !/\.([cm]?[jt]sx?|json)$/.test(s)) {
+      const p = path.resolve(path.dirname(fileURLToPath(c.parentURL)), s);
+      const f = [`${p}.ts`, `${p}.tsx`, path.join(p, 'index.ts')].find((x) => existsSync(x));
+      if (f) return n(pathToFileURL(f).href, c);
+    }
+    return n(s, c);
+  },
+});
 const REPO = process.env.HEBEDEX_REPO ?? 'C:/Users/2easy/Desktop/HebeDex';
 const APP = await import(pathToFileURL(path.join(REPO, 'mobile/src/types.ts')).href);
 const WEB = await import(pathToFileURL(path.join(here, '../src/hebedex/rechner.ts')).href);
@@ -142,14 +154,17 @@ for (const k of APP.ITEM_KINDS) {
 }
 check('Checkliste je Teil-Typ: Punkte, Reihenfolge, Bezeichnung und Prüfhinweis wortgleich zur App', abweichung.length === 0, abweichung);
 check('Unbekannter Teil-Typ → Checkliste „Sonstiges“ (wie in der App)', gleich(cfg.checklistFor({ kind: 'gibt-es-nicht' }), APP.checklistFor('gibt-es-nicht')) && cfg.checklistFor({ kind: 'x' }).length === 4);
-check('Prüfart- und Ampel-Erklärungen wortgleich zur App', gleich(TYPES.INSPECTION_HINTS, APP.INSPECTION_HINTS) && gleich(TYPES.SEVERITY_HINTS, APP.SEVERITY_HINTS) && gleich(TYPES.SEVERITY_LABELS, APP.SEVERITY_LABELS));
+const appHinweise = APP.pruefartHinweis ? Object.fromEntries(Object.keys(TYPES.INSPECTION_HINTS).map((k) => [k, APP.pruefartHinweis(k)])) : APP.INSPECTION_HINTS;
+check('Prüfart- und Ampel-Erklärungen wortgleich zur App', gleich(TYPES.INSPECTION_HINTS, appHinweise) && gleich(TYPES.SEVERITY_HINTS, APP.SEVERITY_HINTS) && gleich(TYPES.SEVERITY_LABELS, APP.SEVERITY_LABELS));
 check('Prüfarten in „Vor Ort“ heißen wie in der App, die wiederkehrende Prüfung ist vorbelegt',
-  cfg.kinds[0].id === 'expert' && cfg.kinds.every((k) => k.label === APP.INSPECTION_LABELS[k.id] && k.hint === APP.INSPECTION_HINTS[k.id]) && gleich(cfg.kinds.map((k) => k.id), ['expert', 'visual', 'crack']));
+  cfg.kinds[0].id === 'expert' && cfg.kinds.every((k) => k.label === APP.INSPECTION_LABELS[k.id] && k.hint === appHinweise[k.id]) && gleich(cfg.kinds.map((k) => k.id), ['expert', 'visual', 'crack']));
 check('Rissprüfung nur bei Teil-Typen mit Rissprüfung (Rundstahlkette)',
   APP.ITEM_KINDS.every((k) => cfg.kindsFor({ kind: k.id }).some((x) => x.id === 'crack') === k.crackTest) && gleich(cfg.kindsFor({ kind: 'chain' }).map((k) => k.id), ['expert', 'visual', 'crack']) && gleich(cfg.kindsFor({ kind: 'hook' }).map((k) => k.id), ['expert', 'visual']));
 
 // ---------------------------------------------------------------- Rechner-Karte der Konfiguration (was das Formular zeigt und speichert)
-const schirm = readFileSync(path.join(REPO, 'mobile/src/screens/InspectionScreen.tsx'), 'utf8');
+// Seit die App mehrere Sprachen hat, stehen ihre deutschen Texte in i18n/de/pruefung.ts statt im Prüfschirm
+const texte = path.join(REPO, 'mobile/src/i18n/de/pruefung.ts');
+const schirm = readFileSync(path.join(REPO, 'mobile/src/screens/InspectionScreen.tsx'), 'utf8') + (existsSync(texte) ? readFileSync(texte, 'utf8') : '');
 const spec = (row) => cfg.measure(row);
 check('Rechner je Teil-Typ wie in der App: Kette/Zurrkette, Drahtseil, Haken/Kettenzug — sonst keiner',
   APP.ITEM_KINDS.every((k) => (spec({ kind: k.id }) === null) === (k.measure === null)) && spec({ kind: 'chain' }).checkId === 'chainWear' && spec({ kind: 'lashing_chain' }).checkId === 'chainWear' &&
@@ -164,8 +179,8 @@ check('Felder (= Schlüssel im JSON) wie in der App: nominal/d1/d2/pitchNew/pitc
 const alteZeile = /const hasMeasured = !!\(([^)]*)\);/.exec(schirm)?.[1];
 const appFelder = APP.MEASURED_KEYS ? [...APP.MEASURED_KEYS] : [...(alteZeile ?? '').matchAll(/filled\.(\w+)/g)].map((m) => m[1]);
 const appGemessen = APP.hatMesswerte ?? ((m) => appFelder.some((k) => String(m[k] ?? '').trim() !== ''));
-const appSpeichert = APP.hatMesswerte ? 'measurements: hatMesswerte(filled) ? filled : undefined' : 'measurements: hasMeasured ? filled : undefined';
-check('„Gemessen“-Felder gleich mit der App, die App speichert Messwerte nur dann', appFelder.length === 6 && gleich(spec({ kind: 'chain' }).measuredKeys, appFelder) && schirm.includes(appSpeichert), { appFelder, web: spec({ kind: 'chain' }).measuredKeys });
+const appSpeichert = APP.hatMesswerte ? /(?:measurements: |const messwerte = )hatMesswerte\(filled\) \? filled : undefined/ : /measurements: hasMeasured \? filled : undefined/;
+check('„Gemessen“-Felder gleich mit der App, die App speichert Messwerte nur dann', appFelder.length === 6 && gleich(spec({ kind: 'chain' }).measuredKeys, appFelder) && appSpeichert.test(schirm), { appFelder, web: spec({ kind: 'chain' }).measuredKeys });
 {
   const alle = [...new Set(['chain', 'wire_rope', 'hook'].flatMap((kind) => [...felder({ kind }), spec({ kind }).choice?.key]).filter(Boolean))];
   const faelle = [{}, ...alle.map((k) => ({ [k]: '5' })), ...alle.map((k) => ({ [k]: ' ' })), Object.fromEntries(alle.filter((k) => !appFelder.includes(k)).map((k) => [k, '5']))];
@@ -177,7 +192,7 @@ let o = s.evaluate({ nominal: '10', d1: '9', d2: '9' });
 check('Rechner-Karte Kette: rot, Text, Balken an der Grenze („10 % von 10 %“)', o.red && o.complete && o.text === 'Glieddicke −10 %' && o.ratio === 1 && o.ratioLabel === '10 % von 10 %', o);
 check('Texte wie in der App: Mangel-Titel „Ablegereif: …“, Rückfrage, Knopf',
   s.texts.defectTitle(o.text) === 'Ablegereif: Glieddicke −10 %' && s.texts.redAsk(o.text) === 'Glieddicke −10 %. Das Teil ist ablegereif — als roten Mangel erfassen und sperren?' && s.redSeverity === 'red' &&
-    schirm.includes('`Ablegereif: ${result.text}`') && schirm.includes('`${result.text}. Das Teil ist ablegereif — als roten Mangel erfassen und sperren?`') && schirm.includes(s.texts.redAction) && schirm.includes(s.texts.red) && schirm.includes(s.texts.ok));
+    /[`']Ablegereif: (?:\$\{result\.text\}|\{\{text\}\})[`']/.test(schirm) && /[`'](?:\$\{result\.text\}|\{\{text\}\})\. Das Teil ist ablegereif — als roten Mangel erfassen und sperren\?[`']/.test(schirm) && schirm.includes(s.texts.redAction) && schirm.includes(s.texts.red) && schirm.includes(s.texts.ok));
 check('Vorbelegung wie in der App: Nenndicke aus den Stammdaten; nach einer Prüfung deren Neumaße; Seilart beim Drahtseil',
   gleich(s.prefill({}), { nominal: '10' }) && gleich(s.prefill({ nominal: '13', pitchNew: '39', d1: '12' }), { pitchNew: '39', nominal: '13' }) &&
     gleich(spec({ kind: 'wire_rope', rope_kind: 'cable', nominal_mm: '12' }).prefill({}), { nominal: '12', ropeKind: 'cable' }) && gleich(spec({ kind: 'wire_rope' }).prefill({}), { nominal: '', ropeKind: 'strand' }) &&
@@ -191,12 +206,26 @@ check('Sperr-Rückfragen wortgleich zur App; bei Rot ist die Sperre gleich geset
 
 // ---------------------------------------------------------------- Frist (lib/due.ts der App: DE +12 Monate; AT +15 Monate, spätestens 31.12. des Folgejahres)
 const due = readFileSync(path.join(REPO, 'mobile/src/lib/due.ts'), 'utf8');
+const neueFrist = APP.pruefartHinweis ? (await import(pathToFileURL(path.join(REPO, 'mobile/src/lib/due.ts')).href)).nextExpertDate : null;
 const tag = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const frist = (iso, land) => tag(cfg.dueDate(new Date(iso), { land }));
 check('Frist wie in der App: DE 12 Monate (19.11.2026 → 19.11.2027; 29.02.2024 → 28.02.2025)',
-  frist('2026-11-19T10:00:00', 'DE') === '2027-11-19' && frist('2024-02-29T10:00:00', 'DE') === '2025-02-28' && frist('2026-11-19T10:00:00', undefined) === '2027-11-19' && due.includes('return addMonths(last, 12);'));
+  frist('2026-11-19T10:00:00', 'DE') === '2027-11-19' && frist('2024-02-29T10:00:00', 'DE') === '2025-02-28' && frist('2026-11-19T10:00:00', undefined) === '2027-11-19' && (neueFrist || due.includes('return addMonths(last, 12);')));
 check('… AT: 15 Monate (10.03.2026 → 10.06.2027), aber spätestens 31.12. des Folgejahres (19.11.2026 → 31.12.2027)',
   frist('2026-03-10T10:00:00', 'AT') === '2027-06-10' && frist('2026-11-19T10:00:00', 'AT') === '2027-12-31' && due.includes('const by15 = addMonths(last, 15);') && due.includes('new Date(last.getFullYear() + 1, 11, 31, 23, 59)'));
+if (neueFrist) {
+  const anders = [];
+  let zahl = 0;
+  for (const land of ['DE', 'AT', 'CH', 'GB', 'IE', 'FR', 'IT', 'HU', 'PL', 'NL', 'NO', 'US', ''])
+    for (const k of APP.ITEM_KINDS)
+      for (const iso of ['2026-11-19', '2024-02-29', '2026-03-10', '2026-08-31', '2026-12-31']) {
+        const last = new Date(`${iso}T10:00:00`);
+        const [web, app] = [cfg.dueDate(last, { land }, { kind: k.id }), neueFrist(last, land, k.id)].map(tag);
+        zahl++;
+        if (web !== app) anders.push({ land, kind: k.id, iso, web, app });
+      }
+  check(`… je Land und Teil-Typ derselbe Tag wie in der App (${zahl} Fälle)`, anders.length === 0, anders.slice(0, 3));
+}
 const frei = readFileSync(path.join(REPO, 'mobile/src/lib/entitlement.ts'), 'utf8');
 check('Gratis-Grenze wie in der App: 3 aktive Teile (ausgesonderte und Beispieldaten zählen nicht)', cfg.freeUnits === 3 && frei.includes('FREE_LIMITS = { items: 3 }') && cfg.cols.demo === 'is_demo' && frei.includes('!l.retired && !l.isDemo'));
 
