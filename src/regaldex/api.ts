@@ -15,7 +15,8 @@ import type {
   Rack,
   Warehouse,
 } from './types';
-import { geaenderteSpalten, koordinatenBeiNeuerAdresse } from '../lib/nurGeaendert';
+import { geaenderteSpalten } from '../lib/nurGeaendert';
+import { mitKartenpunkt } from '../pruefen/kartenpunkt';
 
 // Spaltenlisten OHNE Base64-Foto-Spalten — Fotos nur im Detail/Bericht laden!
 const INSPECTION_COLS =
@@ -67,6 +68,8 @@ export interface WarehouseInput {
   operator_contact: string | null;
   notes: string | null;
   active: boolean;
+  /** Nur beim Ändern: Kartenpunkt leeren, damit die App ihn aus der neuen Adresse bestimmt (pruefen/kartenpunkt.ts) */
+  kartenpunkt_neu?: boolean;
 }
 
 /** Zeile der Tabelle warehouse wie saveWarehouse — eine Quelle für das Formular und den Import. */
@@ -96,7 +99,7 @@ export async function saveWarehouse(
   if (existing) {
     // Nur geänderte Spalten (Qualitätsrunde 01.12.2026): ein altes Formular überschreibt sonst, was die App inzwischen
     // geändert hat — z. B. „retired“ (ausgesonderte Einheit wieder in Betrieb, an der Gratis-Grenze vorbei) oder „active“.
-    const diff = koordinatenBeiNeuerAdresse(geaenderteSpalten(existing, warehouseRow(orgId, input, existing))); // neue Adresse → alte Koordinaten verwerfen (wie die App)
+    const diff = mitKartenpunkt(geaenderteSpalten(existing, warehouseRow(orgId, input, existing)), existing, input); // Kartenpunkt nur auf Wunsch neu (wie die App)
     if (Object.keys(diff).length === 0) return;
     const { error } = await sb.from('warehouse').update(diff).eq('id', existing.id);
     if (error) fail('Lager konnte nicht gespeichert werden', error);

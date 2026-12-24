@@ -1,6 +1,7 @@
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
 import { FormDialog, orNull, s, type FormValues } from '../components/form';
+import { adressFelder } from '../pruefen/kartenpunkt';
 import { saveSite } from './api';
 import { mitGrenzText, siteGate, siteGateText } from '../pruefen/pro';
 import { GERUESTDEX_VOR_ORT } from './vorOrt';
@@ -36,6 +37,7 @@ export function SiteDialog({
           operator_contact: orNull(v.operator_contact),
           notes: orNull(v.notes),
           active: v.active === true,
+          kartenpunkt_neu: v.kartenpunkt_neu === true,
         },
         site === 'new' ? undefined : site,
       ),
@@ -51,12 +53,7 @@ export function SiteDialog({
       onSave={onSave}
       fields={[
         { key: 'name', label: 'Name', required: true, placeholder: 'z. B. BV Musterstraße 12' },
-        {
-          key: 'address',
-          label: 'Adresse',
-          required: true,
-          hint: 'Koordinaten (für den Abstand im Nachweis) setzt die App aus der Adresse — nach einer Änderung hier den Ort einmal in der App speichern.',
-        },
+        ...adressFelder(site),
         { key: 'operator_name', label: 'Auftraggeber / Bauherr' },
         { key: 'operator_contact', label: 'Auftraggeber-Kontakt' },
         { key: 'notes', label: 'Notizen', kind: 'textarea' },

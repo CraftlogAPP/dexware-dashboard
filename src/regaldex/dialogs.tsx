@@ -1,6 +1,7 @@
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
 import { FormDialog, orNull, s, type FormValues } from '../components/form';
+import { adressFelder } from '../pruefen/kartenpunkt';
 import { saveWarehouse } from './api';
 import { mitGrenzText, siteGate, siteGateText } from '../pruefen/pro';
 import { REGALDEX_VOR_ORT } from './vorOrt';
@@ -36,6 +37,7 @@ export function WarehouseDialog({
           operator_contact: orNull(v.operator_contact),
           notes: orNull(v.notes),
           active: v.active === true,
+          kartenpunkt_neu: v.kartenpunkt_neu === true,
         },
         warehouse === 'new' ? undefined : warehouse,
       ),
@@ -51,12 +53,7 @@ export function WarehouseDialog({
       onSave={onSave}
       fields={[
         { key: 'name', label: 'Name', required: true },
-        {
-          key: 'address',
-          label: 'Adresse',
-          required: true,
-          hint: 'Koordinaten (für den Abstand im Nachweis) setzt die App aus der Adresse — nach einer Änderung hier den Ort einmal in der App speichern.',
-        },
+        ...adressFelder(warehouse),
         { key: 'operator_name', label: 'Betreiber' },
         { key: 'operator_contact', label: 'Betreiber-Kontakt' },
         { key: 'notes', label: 'Notizen', kind: 'textarea' },
