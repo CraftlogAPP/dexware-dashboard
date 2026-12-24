@@ -45,6 +45,9 @@ const art = (land) => L.mitLand(geteilt, { land }).kinds[0].hint;
 check('Abstand gilt nur für einen Teil: beide genannt', art('FR') === 'Kraft 6 Monate, sonst 12 Monate', art('FR'));
 check('vorgeschrieben nur, wo es Pflicht ist', art('BG') === 'alle 6 Monate vorgeschrieben' && art('NO') === 'empfohlen alle 6 Monate' && art('GB') === 'empfohlen alle 12 Monate', [art('BG'), art('NO'), art('GB')]);
 check('Name der Prüfart und der Ampel', L.artName(geteilt, 'GB', 'a', 'Prüfung (DIN 1)') === 'Prüfung neutral' && L.artName(geteilt, 'GB', 'b', 'B (DIN 1)') === 'B' && HEIMAT.every((l) => L.artName(geteilt, l, 'a', 'Prüfung (DIN 1)') === 'Prüfung (DIN 1)') && L.mitLand(geteilt, { land: 'GB' }).labels.severityTitle === 'Stufe');
+const kurz = { ...beispiel, neutral: { arten: { a: { short: 'Kurz neutral', hint: 'mit {{abstandDativ}}', tage: 365 } } } };
+check('Kurzname der Prüfart', L.artKurz(kurz, 'GB', 'a', 'Prüfung') === 'Kurz neutral' && L.artKurz(kurz, 'GB', 'b', 'B') === 'B' && HEIMAT.every((l) => L.artKurz(kurz, l, 'a', 'Prüfung') === 'Prüfung') && L.mitLand(kurz, { land: 'GB' }).kinds.map((k) => k.short).join() === 'Kurz neutral,B');
+check('Abstand nach „mit“ und „nach“', ['FR', 'IE', 'RO', 'LI'].map((land) => L.mitLand(kurz, { land }).kinds[0].hint).join() === 'mit 6 Monaten,mit 7 Tagen,mit 1 Monat,mit 12 Monaten');
 check('das Original bleibt unberührt', beispiel.kinds[0].label === 'Prüfung (DIN 1)' && beispiel.checklist[0].hint === '30 cm');
 check('Excel-Listen: Prüfart und Ergebnis ohne die Vorschrift', (quelle('src/lib/pruefExport.ts').match(/ohneQuelle\((?:input\.)?org\.land, |artName\(cfg, org\.land, /g) ?? []).length === 4);
 check('„Vor Ort“ nimmt die Texte des Landes', quelle('src/pruefen/Scope.tsx').includes('cfg: mitLand(cfg, orgRow),'));
@@ -64,7 +67,7 @@ for (const app of readdirSync(path.join(WURZEL, 'src'))) {
     const texte = [...c.kinds, ...c.checklist, ...c.severities].flatMap((x) => [x.label, x.short, x.hint]).concat(c.labels.checklist, c.labels.qualificationExample).filter(Boolean);
     const falsch = texte.filter((t) => FREMD.test(t));
     check(`${land}: keine deutsche Regel, kein festes Maß`, falsch.length === 0, falsch);
-    const neu = c.kinds.filter((k) => n.arten?.[k.id]?.label).flatMap((k) => [k.label, k.hint]);
+    const neu = c.kinds.filter((k) => n.arten?.[k.id]?.label).flatMap((k) => [k.label, k.short, k.hint]);
     if (neu.length) check(`${land}: Name der Prüfart ohne Begriffe aus DE, AT und CH`, !neu.concat(c.labels.qualificationExample).some((t) => RECHTSBEGRIFF.test(t)), neu);
     const ids = (l) => l.map((x) => x.id).join();
     check(`${land}: dieselben Arten, Punkte und Stufen`, ids(c.kinds) === ids(cfg.kinds) && ids(c.checklist) === ids(cfg.checklist) && ids(c.severities) === ids(cfg.severities));
@@ -78,5 +81,10 @@ for (const app of readdirSync(path.join(WURZEL, 'src'))) {
       const direkt = quelle(`src/${app}/${d}`).split('\n').filter((z) => /INSPECTION_LABELS\[/.test(z) && !z.includes('artName('));
       check(`${d}: Name der Prüfart nur über artName()`, direkt.length === 0, direkt);
     }
+  if (Object.values(n.arten ?? {}).some((a) => a.short)) {
+    const mitKurz = [...['badges.tsx', 'exportLists.ts'], ...readdirSync(path.join(WURZEL, `src/${app}/pages`)).map((s) => `pages/${s}`)];
+    const alt = mitKurz.filter((d) => quelle(`src/${app}/${d}`).split('\n').some((z) => !/^\s*(?:\/\/|\*|\{\/\*)/.test(z) && !z.includes('artKurz(') && (/INSPECTION_SHORT\[/.test(z) || cfg.kinds.some((k) => n.arten[k.id]?.short && z.includes(k.short)))));
+    check('Kurzname der Prüfart nur über artKurz()', alt.length === 0, alt);
+  }
 }
 ende();

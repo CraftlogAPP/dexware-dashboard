@@ -21,7 +21,7 @@ import { downloadXlsx, ExportNotice, type XlsxCell, type XlsxColumn, type XlsxSh
 import { fmtDateTime, toInputDate, todayLocalISO } from './format';
 import type { Org } from './orgApi';
 import { fristRegel, landFristText, mitPlan, vorlaufTage } from '../pruefen/abstand';
-import { artName, ohneQuelle } from '../pruefen/landTexte';
+import { artKurz, artName, ohneQuelle } from '../pruefen/landTexte';
 import { isSiteMode, siteFkOf, sitesPathOf, wordsOf, type PruefConfig } from '../pruefen/config';
 import {
   DUE_SOON_DAYS,
@@ -260,6 +260,7 @@ function setup<U extends RawUnit, I extends RawInspection>(spec: PruefExportSpec
   const sevShort = (severity: string) => cfg.severities.find((s) => s.id === severity)?.short ?? severity;
   const sevLabel = (severity: string) => cfg.severities.find((s) => s.id === severity)?.label ?? severity;
   const kindLabel = (type: string) => artName(cfg, org.land, type, spec.kindLabels[type] ?? cfg.kinds.find((k) => k.id === type)?.label ?? type);
+  const dueName = artKurz(cfg, org.land, cfg.dueKind, spec.dueName);
   const ruleLines: [string, string][] = [
     [
       'Frist',
@@ -287,6 +288,7 @@ function setup<U extends RawUnit, I extends RawInspection>(spec: PruefExportSpec
     sevShort,
     sevLabel,
     kindLabel,
+    dueName,
     ruleLines,
     goneSite: `(${cfg.labels.site.one} nicht mehr vorhanden)`,
     goneUnit: `(${cfg.labels.unit.one} nicht mehr vorhanden)`,
@@ -552,7 +554,8 @@ export function dueOverview<U extends RawUnit, I extends RawInspection>(
         cmpId(a.id, b.id),
     );
   const d = dueSetup(cfg, input.org);
-  const kindShort = cfg.kinds.find((k) => k.id === cfg.dueKind)?.short ?? spec.dueName;
+  const kindShort = artKurz(cfg, input.org?.land, cfg.dueKind, cfg.kinds.find((k) => k.id === cfg.dueKind)?.short ?? spec.dueName);
+  const dueName = artKurz(cfg, input.org?.land, cfg.dueKind, spec.dueName);
   const x = siteMode ? cfg.extraDue : undefined;
   const zweite = zweiteFrist(spec, d.orgRow);
   const second = siteMode
@@ -568,7 +571,7 @@ export function dueOverview<U extends RawUnit, I extends RawInspection>(
     list,
     nameHeader: siteMode ? S.one : cfg.labels.unit.one,
     placeHeader: siteMode ? 'Adresse' : S.one,
-    mainTitle: `${spec.dueName} (${spec.dueRuleShort ? spec.dueRuleShort(d.orgRow) : (landFristText(cfg, d.orgRow, every(d.intervalDays)) ?? every(d.intervalDays))})`,
+    mainTitle: `${dueName} (${spec.dueRuleShort ? spec.dueRuleShort(d.orgRow) : (landFristText(cfg, d.orgRow, every(d.intervalDays)) ?? every(d.intervalDays))})`,
     mainShort: kindShort,
     ...(second ? { secondTitle: second.title, secondShort: second.short } : {}),
     sitesPath: sitesPathOf(cfg),
@@ -604,7 +607,7 @@ function unitBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
   input: PruefbuchInput<U, I, D>,
   c: Setup,
 ): XlsxSheet[] {
-  const { cfg, W, S, U } = c;
+  const { cfg, W, S, U, dueName } = c;
   const sites = new Map(input.sites.map((s) => [s.id, s]));
   const ev = dueEvaluator(spec, input.org, input.inspections);
   const lastAny = latestValid(input.inspections, c.unitFk);
@@ -679,8 +682,8 @@ function unitBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
         { header: 'Ergebnis' },
         { header: `${W.defect.many} lt. Checkliste`, kind: 'int' },
         { header: W.by },
-        { header: `Letzte ${spec.dueName}`, kind: 'date' },
-        { header: `${spec.dueName} fällig am`, kind: 'date' },
+        { header: `Letzte ${dueName}`, kind: 'date' },
+        { header: `${dueName} fällig am`, kind: 'date' },
         { header: 'Fälligkeit' },
         { header: 'Tage bis fällig', kind: 'int' },
         ...(second ? [{ header: `${second.label} fällig am`, kind: 'date' as const }, { header: second.label }] : []),
@@ -725,7 +728,7 @@ function siteBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
   input: PruefbuchInput<U, I, D>,
   c: Setup,
 ): XlsxSheet[] {
-  const { cfg, W, S, U } = c;
+  const { cfg, W, S, U, dueName } = c;
   const sites = new Map(input.sites.map((s) => [s.id, s]));
   const ev = dueEvaluator(spec, input.org, input.inspections);
   const lastAny = latestValid(input.inspections, c.siteFk);
@@ -824,8 +827,8 @@ function siteBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
         { header: 'Ergebnis' },
         { header: `${W.defect.many} lt. Checkliste`, kind: 'int' },
         { header: W.by },
-        { header: `Letzte ${spec.dueName}`, kind: 'date' },
-        { header: `${spec.dueName} fällig am`, kind: 'date' },
+        { header: `Letzte ${dueName}`, kind: 'date' },
+        { header: `${dueName} fällig am`, kind: 'date' },
         { header: 'Fälligkeit' },
         { header: 'Tage bis fällig', kind: 'int' },
         ...(x ? [{ header: `${x.label} fällig am`, kind: 'date' as const }, { header: x.label }] : []),
@@ -846,7 +849,7 @@ function siteBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
         { header: `Offene ${W.defect.many}`, kind: 'int' },
         { header: 'Höchste Einstufung' },
         { header: 'Gesperrt' },
-        { header: `${spec.dueName} fällig am (${S.one})`, kind: 'date' },
+        { header: `${dueName} fällig am (${S.one})`, kind: 'date' },
         { header: `Fälligkeit (${S.one})` },
         { header: 'Notizen' },
       ],

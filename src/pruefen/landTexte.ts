@@ -8,7 +8,7 @@ import type { PruefConfig } from './config.ts';
 
 /**
  * Neutrale Fassungen einer App — nur, was dort anders heißt; alles andere bleibt. Platzhalter in den Prüfarten:
- * {{abstand}} = „12 Monate“, {{takt}} = „alle 12 Monate“ (Vorgabe des Landes, sonst `tage` = Abstand der App).
+ * {{abstand}} = „12 Monate“, {{abstandDativ}} = „12 Monaten“, {{takt}} = „alle 12 Monate“ (Vorgabe des Landes, sonst `tage` = Abstand der App).
  */
 export interface NeutraleTexte {
   arten?: Readonly<Record<string, NeutraleArt>>;
@@ -20,6 +20,8 @@ export interface NeutraleTexte {
 }
 export interface NeutraleArt {
   label?: string;
+  /** Kurzname für Schildchen, Spaltenköpfe und Fälligkeiten */
+  short?: string;
   hint?: string;
   /** statt `hint`, wo das Land den Abstand vorschreibt (RegalDex Bulgarien) */
   hintPflicht?: string;
@@ -40,9 +42,17 @@ export function artName(cfg: Pick<PruefConfig, 'neutral'>, land: string | null |
   return !l || istDach(l) ? label : cfg.neutral?.arten?.[art]?.label ?? ohneQuelle(l, label);
 }
 
+/** Kurzname einer Prüfart, wie artName: außerhalb von DE, AT und CH der neutrale der App, sonst `short` unverändert. */
+export function artKurz(cfg: Pick<PruefConfig, 'neutral'>, land: string | null | undefined, art: string, short: string): string {
+  const l = landVon({ land });
+  return !l || istDach(l) ? short : cfg.neutral?.arten?.[art]?.short ?? short;
+}
+
 /** Volle Jahre in Tagen (365, 730) sind Kalendermonate, sonst Tage — wie in den Apps. */
 const inMonaten = (tage: number): Abstand => (tage % 365 === 0 ? { monate: (tage / 365) * 12 } : { tage });
 const dauer = (a: Abstand): string => (a.monate ? `${a.monate} ${a.monate === 1 ? 'Monat' : 'Monate'}` : `${a.tage} ${a.tage === 1 ? 'Tag' : 'Tage'}`);
+/** „nach 6 Monaten“, „mit 1 Monat“ */
+const dauerDativ = (a: Abstand): string => dauer(a).replace(/(Monate|Tage)$/, '$1n');
 
 /** Hinweis zu einer Prüfart mit dem Abstand des Landes; ohne neutrale Fassung undefined. */
 function artHinweis(cfg: PruefConfig, land: string, art: string): string | undefined {
@@ -53,7 +63,10 @@ function artHinweis(cfg: PruefConfig, land: string, art: string): string | undef
   if (vorgabe?.gilt && neu.hintGeteilt) return neu.hintGeteilt.replace('{{eigen}}', dauer(vorgabe)).replace('{{sonst}}', dauer(sonst));
   const eigen = cfg.landRecht ? landVorgabe(cfg.landRecht.tabelle, land, art) : null;
   const a = eigen ?? sonst;
-  return ((eigen?.pflicht && neu.hintPflicht) || neu.hint)?.replace('{{abstand}}', dauer(a)).replace('{{takt}}', abstandText(a));
+  return ((eigen?.pflicht && neu.hintPflicht) || neu.hint)
+    ?.replace('{{abstand}}', dauer(a))
+    .replace('{{abstandDativ}}', dauerDativ(a))
+    .replace('{{takt}}', abstandText(a));
 }
 
 /** Konfiguration mit den Texten für das Land dieses Betriebs; ohne neutrale Fassungen oder in DE, AT, CH dieselbe wie bisher. */
@@ -63,7 +76,7 @@ export function mitLand(cfg: PruefConfig, org: Record<string, unknown> | null | 
   if (!n || !land || istDach(land)) return cfg;
   return {
     ...cfg,
-    kinds: cfg.kinds.map((k) => ({ ...k, label: artName(cfg, land, k.id, k.label), hint: artHinweis(cfg, land, k.id) ?? k.hint })),
+    kinds: cfg.kinds.map((k) => ({ ...k, label: artName(cfg, land, k.id, k.label), short: artKurz(cfg, land, k.id, k.short), hint: artHinweis(cfg, land, k.id) ?? k.hint })),
     checklist: cfg.checklist.map((c) => ({ ...c, label: ohneQuelle(land, c.label), ...n.punkte?.[c.id] })),
     severities: cfg.severities.map((s) => ({ ...s, hint: n.stufen?.[s.id] ?? s.hint })),
     labels: {
