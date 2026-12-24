@@ -129,7 +129,19 @@ for (const app of Object.keys(DE_FEST)) {
   const fund = Object.values(EIGEN).map((m) => stelle(fr, m)).find(Boolean);
   check('anderes Land: keine Vorschrift aus DE/AT/CH', !fund, fund);
 }
+/** SpielDex: Norm im Spaltenkopf je Land; Hinweise und Rechtssätze Wort für Wort wie in der App (SPIELDEX_REPO) */
+async function spieldex() {
+  for (const [land, norm] of [['DE', 'DIN EN 1176-7'], ['AT', 'ÖNORM EN 1176-7'], ['CH', 'SN EN 1176-7'], ['FR', 'EN 1176-7'], [undefined, 'EN 1176-7']])
+    check(`SpielDex ${land ?? 'ohne Land'}: Spaltenkopf „Checkliste ${norm}“`, (await bericht('spieldex', land)).includes(`<th>Ergebnis (Checkliste ${norm})</th>`));
+  const ordner = process.env.SPIELDEX_REPO;
+  if (!ordner) return;
+  const { INSPECTION_HINTS, LEGAL_BASIS } = await web('src/spieldex/types.ts');
+  const app = ['pdf/report.ts', 'types.ts', 'i18n/de/typen.ts'].map((f) => path.join(ordner, 'mobile/src', f)).filter(existsSync).map((f) => readFileSync(f, 'utf8')).join('');
+  for (const [name, text] of [...Object.entries(INSPECTION_HINTS), ...Object.entries(LEGAL_BASIS)]) check(`SpielDex ${name}: wie in der App`, app.includes(`'${text}'`), text);
+}
 console.log('Österreich: gurtdex, hebedex');
 await oesterreich();
+console.log('spieldex: Norm je Land');
+await spieldex();
 console.log(`\n${ok} ok, ${bad} Fehler`);
 process.exitCode = bad ? 1 : 0;

@@ -22,9 +22,9 @@ export const INSPECTION_SHORT: Record<InspectionType, string> = {
 
 /** Erklärung je Prüfart — wortgleich zur App (mobile/src/types.ts), erscheint beim Erfassen „Vor Ort“. */
 export const INSPECTION_HINTS: Record<InspectionType, string> = {
-  visual: 'Sichtkontrolle auf offensichtliche Gefahren — üblich: wöchentlich, bei starker Nutzung/Vandalismus täglich.',
-  operational: 'Funktions- und Verschleißkontrolle — üblich: alle 1–3 Monate.',
-  main: 'Jährliche Hauptinspektion durch eine befähigte Person (Sachkundiger) — SpielDex dokumentiert Termin und Ergebnis.',
+  visual: 'Üblich wöchentlich: Sichtkontrolle auf offensichtliche Gefahren — bei starker Nutzung oder Vandalismus täglich.',
+  operational: 'Üblich alle 1–3 Monate: Funktion und Verschleiß prüfen.',
+  main: 'Jährlich: Hauptinspektion durch eine sachkundige Person (z. B. qualifizierter Spielplatzprüfer nach DIN 79161-1) — SpielDex dokumentiert Termin und Ergebnis.',
 };
 
 /** Empfohlenes Intervall in Tagen je Kontrollart (Fälligkeits-Anzeige). */
@@ -174,6 +174,6 @@ export interface DefectWithPhotos extends Defect {
 // Rechtsgrundlage je Land — erscheint im Berichtskopf (wie mobile pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
   DE: 'Grundlage: Verkehrssicherungspflicht (§ 823 BGB) i. V. m. DIN EN 1176 (Spielplatzgeräte) und DIN EN 1176-7 (Anleitung für Inspektion und Wartung).',
-  AT: 'Grundlage: Haftung des Besitzers (§ 1319 ABGB) i. V. m. ÖNORM EN 1176 — Inspektion und Wartung von Spielplatzgeräten.',
+  AT: 'Grundlage: Verkehrssicherungspflicht des Betreibers (§§ 1295 ff. ABGB; bei Einsturz oder Ablösen von Teilen § 1319 ABGB); fachlicher Maßstab: ÖNORM EN 1176-7 (Inspektion und Wartung von Spielplatzgeräten).',
   CH: 'Grundlage: Werkeigentümerhaftung (Art. 58 OR) i. V. m. SN EN 1176 sowie den Empfehlungen der BFU.',
 };

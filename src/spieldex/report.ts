@@ -16,12 +16,16 @@ import {
   type Playground,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { nurDE, rechtssatz } from '../pruefen/berichtLand';
+import { istDach } from '../pruefen/abstand';
+import { rechtssatz } from '../pruefen/berichtLand';
 import { altePruefungText } from '../pruefen/ohneEintrag';
 import { sonstNichtsOffen, weiterOffenHtml, type WeiterOffen } from '../pruefen/weiterOffen';
 import type { InspMeta } from './api';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 import { SPIELDEX_VOR_ORT } from './vorOrt';
+
+/** Name der Norm je Land wie im PDF der App; in anderen Ländern nur die Europanorm. */
+const NORM_7: Readonly<Record<string, string>> = { DE: 'DIN EN 1176-7', AT: 'ÖNORM EN 1176-7', CH: 'SN EN 1176-7' };
 
 function esc(s: string): string {
   return s
@@ -210,7 +214,7 @@ export function buildReportHtml(
       <tr>
         <th>Datum / Uhrzeit</th>
         <th>Kontrollart</th>
-        <th>Ergebnis (Checkliste ${nurDE(org.land, 'DIN ')}EN 1176-7)</th>
+        <th>Ergebnis (Checkliste ${NORM_7[org.land] ?? 'EN 1176-7'})</th>
         <th>GPS-Stempel</th>
         <th>Kontrolliert von</th>
         <th>Fotos</th>
@@ -242,8 +246,7 @@ export function buildReportHtml(
 
   ${gpsProofNote(inspections, 'Spielplatz')}
   <div class="footer">
-    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit SpielDex — spieldex.dexware.app</span>
-    <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
+    <span>Prüfung und Bewertung erfolgen durch ${istDach(org.land) ? 'eine sachkundige' : 'die prüfende'} Person; SpielDex dient der Dokumentation. Einträge sind unveränderlich; Korrekturen nur als gekennzeichnete Stornierung mit Begründung, Mangel-Behebungen mit Vermerk, Name und Zeitstempel. Erstellt am ${fmtDateTime(new Date().toISOString())}. SpielDex ist ein privates Produkt von Dexware, keine Behörden-App und keine Rechtsberatung.</span>
   </div>
 </body>
 </html>`;
