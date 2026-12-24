@@ -7,6 +7,7 @@ import { fristRegel, mitPlan } from './abstand';
 import { supabasePruefBackend } from './backend';
 import type { PruefConfig } from './config';
 import { PruefCtx, type PruefCtxValue } from './context';
+import { mitLand } from './landTexte';
 import { listDrafts, listPending } from './store';
 import { registerLogoutCount } from '../lib/logoutGuard';
 import { isOwnerOrAdmin } from '../lib/orgApi';
@@ -30,7 +31,7 @@ export function VorOrtScope({ cfg, children }: { cfg: PruefConfig; children: Rea
     const intervalDays = cfg.dueIntervalDays(orgRow);
     const dueDate = fristRegel(cfg, orgRow);
     return {
-      cfg,
+      cfg: mitLand(cfg, orgRow),
       be: supabasePruefBackend(client, cfg, intervalDays, mitPlan(cfg, orgRow)),
       userId,
       orgId: org.id,
