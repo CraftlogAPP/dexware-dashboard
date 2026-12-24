@@ -83,7 +83,7 @@ export function VehicleDialog({
           key: 'last_uvv',
           label: 'Letzte bestandene UVV',
           kind: 'date',
-          hint: 'UVV gilt 12 Monate — daraus errechnet sich die Fälligkeit',
+          hint: 'KfzDex rechnet mit 12 Monaten — daraus ergibt sich die Fälligkeit',
         },
       ]}
       initial={

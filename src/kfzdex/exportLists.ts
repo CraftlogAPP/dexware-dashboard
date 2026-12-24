@@ -11,6 +11,7 @@ import { ExportNotice, type XlsxCell, type XlsxSheet, type XlsxValue } from '../
 import { fmtDateTime, toInputDate } from '../lib/format';
 import type { Org } from '../lib/orgApi';
 import { DUE_STATUS_LABEL, SOON_DAYS, UVV_INTERVAL_MONTHS, licenseDue, uvvDue, type DueInfo, type DueStatus } from './due';
+import { LAENDER_HINWEIS, UVV_GRUNDLAGE } from './recht';
 import {
   checklistSummary,
   UVV_RESULT_LABEL,
@@ -27,7 +28,7 @@ export const EXPORT_NOTE =
   'Arbeitsliste zum Auswerten — kein Nachweis. Eine Excel-Datei lässt sich ändern; als Nachweis gedacht sind die Prüfprotokolle und Kontrollnachweise in KfzDex.';
 
 const DUE_NOTE =
-  `UVV-Prüfung alle ${UVV_INTERVAL_MONTHS} Monate ab der letzten BESTANDENEN Prüfung (DGUV Vorschrift 70) — Prüfungen mit Mängeln oder „nicht bestanden“ verlängern die Frist nicht. ` +
+  `UVV-Prüfung alle ${UVV_INTERVAL_MONTHS} Monate ab der letzten BESTANDENEN Prüfung, ${UVV_GRUNDLAGE} — Prüfungen mit Mängeln oder „nicht bestanden“ verlängern die Frist nicht. ` +
   `Führerscheinkontrolle im Intervall je Fahrer. „bald fällig“ = in höchstens ${SOON_DAYS} Tagen; Monatsende gekappt (31.08. + 6 Monate = 28./29.02.). ` +
   'Tage bis fällig: negativ = überfällig, 0 = heute. Inaktive Fahrer ohne Status (wie im Dashboard) und nicht in den Summen.';
 
@@ -239,6 +240,7 @@ export function fleetSheets(input: FleetExportInput): XlsxSheet[] {
       ['', null],
       ['Hinweis', EXPORT_NOTE],
       ['Fristen', DUE_NOTE],
+      ['Geltungsbereich', LAENDER_HINWEIS],
       ['Fotos', 'Fotos der Führerscheinkontrolle liegen nur auf dem kontrollierenden Gerät und sind nicht Teil der Liste.'],
     ]),
   ];
