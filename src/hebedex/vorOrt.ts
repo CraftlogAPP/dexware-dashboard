@@ -39,7 +39,9 @@ import {
   type DefectSeverity,
   type InspectionType,
   type ItemKind,
+  NEUTRAL,
 } from './types.ts';
+import { RECHT } from './recht.ts';
 
 /** Gratis-Grenze wie in der App (mobile/src/lib/entitlement.ts → FREE_LIMITS.items): 3 aktive Teile. */
 export const FREE_ITEMS = 3;
@@ -214,12 +216,15 @@ export const HEBEDEX_VOR_ORT: PruefConfig = {
   checklist: ALL_POINTS,
   kinds: KINDS,
   dueKind: 'expert',
+  neutral: NEUTRAL,
   // Nur dafür, wie weit die Prüf-Daten zurück geladen werden — die Fälligkeit selbst rechnet dueDate.
   dueIntervalDays: (org) => (org.land === 'AT' ? 457 : 365),
   // Wie in der App (lib/due.ts → nextExpertDate): DE +12 Monate; AT der frühere Termin von +15 Monaten bzw. 31.12. des Folgejahres;
   // andere Länder je nach Teil-Typ (recht.ts), Großbritannien außerdem mit dem Termin aus einem Prüfplan.
   dueDate: (last, org, row) => planTag(String(row?.[PLAN_TERMIN] ?? '')) ?? nextExpertDate(last, landVon(org), typeof row?.kind === 'string' ? row.kind : undefined),
   planTermin: true,
+  // Nur für den Text der Prüfart (landTexte.ts) — die Fälligkeit selbst rechnet dueDate
+  landRecht: { tabelle: RECHT, artSpalte: 'kind' },
   severities: (Object.keys(SEVERITY_LABELS) as DefectSeverity[]).map((id) => ({
     id,
     label: SEVERITY_LABELS[id],

@@ -19,8 +19,10 @@ import {
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { nurDE, rechtssatzLand } from '../pruefen/berichtLand';
+import { artName } from '../pruefen/landTexte';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 import { RECHT } from './recht';
+import { HEBEDEX_VOR_ORT } from './vorOrt';
 import { RECHTSSATZ_VOLL, angabenLand, angabenLesen, angabenLuecke, angabenZeilen, hatMangel, stammdatenLuecke, type AngabenLand } from './berichtAngaben';
 
 function esc(s: string): string {
@@ -48,7 +50,7 @@ function measureLine(i: InspectionWithPhotos, items: LiftingItem[]): string {
   return m ? `<div class="${m.red ? 'storno' : 'note'}">Messwerte: ${esc(m.text)}${m.red ? ' — Ablegekriterium erreicht' : ''}</div>` : '';
 }
 
-function inspectionRow(i: InspectionWithPhotos, items: LiftingItem[]): string {
+function inspectionRow(i: InspectionWithPhotos, items: LiftingItem[], land: string): string {
   const storno = i.canceled
     ? `<div class="storno">STORNIERT: ${esc(i.cancel_reason ?? '')}${
         i.canceled_at ? ` (${fmtDateTime(i.canceled_at)})` : ''
@@ -57,7 +59,7 @@ function inspectionRow(i: InspectionWithPhotos, items: LiftingItem[]): string {
   return `<tr class="${i.canceled ? 'canceled' : ''}">
     <td>${fmtDateTime(i.started_at)}${proofStampHtml(i, fmtDateTime)}</td>
     <td>${esc(itemName(i.item_id, items))}</td>
-    <td>${esc(INSPECTION_LABELS[i.type])}${storno}</td>
+    <td>${esc(artName(HEBEDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type]))}${storno}</td>
     <td>${esc(checklistSummary(i.checklist, items.find((e) => e.id === i.item_id)?.kind))}${measureLine(i, items)}${
       i.notes ? `<div class="note">Notiz: ${esc(i.notes)}</div>` : ''
     }</td>
@@ -86,12 +88,13 @@ function defectRow(d: DefectWithPhotos, items: LiftingItem[]): string {
 function photoAppendix(
   inspections: InspectionWithPhotos[],
   defects: DefectWithPhotos[],
+  land: string,
 ): string {
   const blocks: string[] = [];
   for (const i of inspections) {
     if (i.photo_urls.length === 0) continue;
     blocks.push(`<div class="photo-group">
-      <h3>${fmtDateTime(i.started_at)} — ${esc(INSPECTION_LABELS[i.type])}${
+      <h3>${fmtDateTime(i.started_at)} — ${esc(artName(HEBEDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type]))}${
         i.canceled ? ' (STORNIERT)' : ''
       }</h3>
       <div class="photos">
@@ -151,7 +154,7 @@ export function buildReportHtml(
   /** Gratis-Betrieb: Wasserzeichen „Erstellt mit HebeDex Free“ wie im App-PDF (Standard Pro = ohne) */
   pro = true,
 ): string {
-  const rows = inspections.map((i) => inspectionRow(i, items)).join('');
+  const rows = inspections.map((i) => inspectionRow(i, items, org.land)).join('');
   const active = inspections.filter((i) => !i.canceled).length;
   const openCount = defects.filter((d) => d.status === 'open').length;
   const angaben = pflichtAngaben(org, site, inspections, defects, items);
@@ -261,7 +264,7 @@ export function buildReportHtml(
 ${angaben.html}
   ${defectTable}
 
-  ${photoAppendix(inspections, defects)}
+  ${photoAppendix(inspections, defects, org.land)}
 
   ${(() => {
     // Unterschriftsfeld je prüfender Person im Zeitraum (Prüfaufzeichnung: Name + Unterschrift)

@@ -10,6 +10,7 @@
 //  Ablegereife: DGUV Information 209-013 (Kette −10 % / 5 %, Drahtbruch-Tabelle, Haken 10 %).
 
 import type { Org } from '../lib/orgApi';
+import type { NeutraleTexte } from '../pruefen/landTexte.ts';
 import { istDach, landVon, landVorgabe, naechsterTag } from '../pruefen/abstand.ts';
 import { planTag, vorlauf } from '../pruefen/due.ts';
 import { RECHT } from './recht.ts';
@@ -46,6 +47,28 @@ const DAY_MS = 86_400_000;
 export const DUE_SOON_DAYS = 30;
 /** Rissprüfungs-Intervall für Rundstahlketten. */
 export const CRACK_INTERVAL_YEARS = 3;
+
+/** Außerhalb von Deutschland, Österreich und der Schweiz — wortgleich zu den neutralen Texten der App (pruefen/landTexte.ts). */
+export const NEUTRAL: NeutraleTexte = {
+  arten: {
+    visual: {
+      hint: 'Kurze Sicht- und Funktionskontrolle durch die Person, die die Last anschlägt, vor dem Einsatz: Etikett, sichtbare Schäden, Haken-Sicherung. Maßgeblich sind die örtlichen Vorschriften und die Angaben des Herstellers.',
+      tage: 1,
+    },
+    expert: {
+      label: 'Wiederkehrende Prüfung',
+      hint: 'Prüfung durch eine Person mit der nötigen Fachkenntnis. Wer prüfen darf und wie oft, regeln die örtlichen Vorschriften und die Angaben des Herstellers. Abstand in der App: {{abstand}}. Zusätzlich nach Schadensfällen oder besonderen Vorkommnissen.',
+      // Der Abstand hängt in manchen Ländern vom Teil-Typ ab (recht.ts), z. B. Großbritannien: 6 Monate für Anschlagmittel
+      hintGeteilt: 'Prüfung durch eine Person mit der nötigen Fachkenntnis. Wer prüfen darf und wie oft, regeln die örtlichen Vorschriften und die Angaben des Herstellers. Abstand in der App: {{eigen}} oder {{sonst}}. Zusätzlich nach Schadensfällen oder besonderen Vorkommnissen.',
+      tage: 365,
+    },
+    crack: {
+      hint: 'Prüfung von Rundstahlketten auf Risse (z. B. Magnetpulver- oder Farbeindringverfahren), meist durch einen Fachbetrieb. Ob und wie oft sie nötig ist, regeln die örtlichen Vorschriften und die Angaben des Herstellers. Ergebnis hier mit Bescheinigung (Foto) festhalten.',
+      tage: CRACK_INTERVAL_YEARS * 365,
+    },
+  },
+  qualifikation: 'z. B. fachkundige Person für Anschlag- und Zurrmittel',
+};
 
 function addMonths(d: Date, months: number): Date {
   const r = new Date(d.getTime());

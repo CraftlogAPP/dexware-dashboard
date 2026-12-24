@@ -5,6 +5,7 @@ import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDateTime } from '../../lib/format';
 import { gpsProofHtml, proofStampHtml } from '../../lib/gpsProof';
 import { VerifyProof } from '../../components/VerifyProof';
+import { artName, ohneQuelle } from '../../pruefen/landTexte';
 import {
   fetchDefects,
   fetchItems,
@@ -25,6 +26,7 @@ import {
   type InspectionWithPhotos,
   type Site,
 } from '../types';
+import { HEBEDEX_VOR_ORT } from '../vorOrt';
 
 interface Data {
   inspection: InspectionWithPhotos;
@@ -43,6 +45,7 @@ export function InspectionDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
   const { data: org } = useOrg();
+  const betriebsLand = org?.org.land;
 
   const state = useAsync<Data>(async () => {
     const inspection = await fetchInspectionWithPhotos(client, id!);
@@ -65,7 +68,7 @@ export function InspectionDetail() {
           </p>
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <h1 style={{ marginBottom: 0 }}>
-              {INSPECTION_LABELS[i.type]} · {fmtDateTime(i.started_at)}
+              {artName(HEBEDEX_VOR_ORT, betriebsLand, i.type, INSPECTION_LABELS[i.type])} · {fmtDateTime(i.started_at)}
             </h1>
             <InspectionBadge type={i.type} canceled={i.canceled} />
           </div>
@@ -123,7 +126,7 @@ export function InspectionDetail() {
           </div>
 
           <div className="section-head">
-            <h2>Checkliste (Ablegekriterien nach DGUV I 209-013)</h2>
+            <h2>{ohneQuelle(betriebsLand, 'Checkliste (Ablegekriterien nach DGUV I 209-013)')}</h2>
           </div>
           {(() => {
             const m = item ? measureResult(item, i.measurements) : undefined;
