@@ -28,6 +28,7 @@ import { FormDialog, s, type FieldDef, type FormValues } from './form';
 import { fmtDate } from '../lib/format';
 import { inSuite } from '../apps/registry';
 import { prueffristAusEingabe, prueffristText } from '../lib/prueffrist';
+import { landWahl } from '../lib/landName';
 import { $t, $tj } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
@@ -420,11 +421,11 @@ export function TeamPage() {
               label: $t('rahmen.components.TeamPage.land'),
               kind: 'select',
               required: true,
-              options: [
+              options: landWahl([
                 { value: 'DE', label: $t('rahmen.components.TeamPage.deutschland') },
                 { value: 'AT', label: $t('rahmen.components.TeamPage.oesterreich') },
                 { value: 'CH', label: $t('rahmen.components.TeamPage.schweiz') },
-              ],
+              ], orgCtx.org.land),
             } as FieldDef] : []),
             ...(hatPrueffrist
               ? [
