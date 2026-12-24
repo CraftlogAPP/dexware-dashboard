@@ -9,6 +9,8 @@ import { waehrungZeichen } from './waehrung';
 import { standHinweis, standVorSpeichern, useStand, type StandOrt } from '../lib/zuletztGeaendert';
 import { istGratisGrenze } from '../lib/proStand';
 import { PROJECT_GATE_TEXT, craftProStand, projectGate } from './pro';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/cd.ts';
 
 /**
  * Auftrag-Kopf-Dialog (Anlegen + Bearbeiten) — aus Projects.tsx extrahiert,
@@ -33,33 +35,33 @@ export interface ProjectHead {
 }
 
 const FIELDS = [
-  { key: 'title', label: 'Projekt', required: true },
+  { key: 'title', get label() { return $t('cd.dialogs.projekt'); }, required: true },
   {
     key: 'category',
-    label: 'Bereich',
+    get label() { return $t('cd.dialogs.bereich'); },
     kind: 'select' as const,
     required: true,
     options: Object.entries(CATEGORY_LABELS).map(([id, label]) => ({ value: id, label })),
   },
   {
     key: 'status',
-    label: 'Status',
+    get label() { return $t('cd.dialogs.status'); },
     kind: 'select' as const,
     // freiwillig wie in der App (aktiven Status erneut antippen = kein Status)
     options: [
-      { value: '', label: '— kein Status —' },
+      { value: '', get label() { return $t('cd.dialogs.keinStatus'); } },
       ...(Object.keys(STATUS_LABELS) as ProjectStatus[]).map((st) => ({
         value: st,
         label: STATUS_LABELS[st],
       })),
     ],
   },
-  { key: 'customerName', label: 'Kunde' },
-  { key: 'estimatedHours', label: 'Geschätzte Stunden', kind: 'number' as const },
-  { key: 'budget', label: 'Budget', kind: 'number' as const },
+  { key: 'customerName', get label() { return $t('cd.dialogs.kunde'); } },
+  { key: 'estimatedHours', get label() { return $t('cd.dialogs.geschaetzteStunden'); }, kind: 'number' as const },
+  { key: 'budget', get label() { return $t('cd.dialogs.budget'); }, kind: 'number' as const },
   // Datum + Uhrzeit wie in der App; ein unveränderter Termin behält seine Erinnerung (kopfRegeln.ts)
-  { key: 'deadline', label: 'Frist', kind: 'datetime' as const },
-  { key: 'description', label: 'Beschreibung', kind: 'textarea' as const },
+  { key: 'deadline', get label() { return $t('cd.dialogs.frist'); }, kind: 'datetime' as const },
+  { key: 'description', get label() { return $t('cd.dialogs.beschreibung'); }, kind: 'textarea' as const },
 ];
 
 export function ProjectDialog({
@@ -86,9 +88,9 @@ export function ProjectDialog({
   async function onSave(v: FormValues) {
     const deadline = isoFromLocal(v.deadline);
     const budget = num(v.budget);
-    if (budget != null && positiverBetrag(budget) == null) throw new Error('Bitte ein Budget größer als 0 eingeben oder das Feld leer lassen.');
+    if (budget != null && positiverBetrag(budget) == null) throw new Error($t('cd.dialogs.bitteEinBudgetGroesser'));
     const stunden = num(v.estimatedHours);
-    if (stunden != null && stunden < 0) throw new Error('Die geschätzten Stunden dürfen nicht unter 0 liegen.');
+    if (stunden != null && stunden < 0) throw new Error($t('cd.dialogs.dieGeschaetztenStundenDuerfen'));
     const input: ProjectHeadInput = {
       title: s(v.title),
       category: s(v.category),
@@ -100,7 +102,7 @@ export function ProjectDialog({
       deadlineMs: deadline ? new Date(deadline).getTime() : null,
     };
     if (editing === 'new') {
-      if (!userId) throw new Error('Nicht angemeldet');
+      if (!userId) throw new Error($t('cd.dialogs.nichtAngemeldet'));
       // Gratis-Grenze wie in der App (2 Aufträge) — beim Speichern geprüft; Pro unklar → letzter sicherer Stand, sonst
       // „gleich nochmal“. Bis 25.11.2026 legte das Dashboard ohne jede Grenze an.
       if (!(await projectGate(client, () => craftProStand(app, session, client))).allowed) throw new Error(PROJECT_GATE_TEXT);
@@ -111,7 +113,7 @@ export function ProjectDialog({
         throw e;
       }
     } else {
-      await standVorSpeichern(client, ort, stand, 'Dieses Projekt');
+      await standVorSpeichern(client, ort, stand, $t('cd.dialogs.diesesProjekt'));
       await updateProjectHead(client, editing.id, input);
     }
     onSaved();
@@ -121,13 +123,13 @@ export function ProjectDialog({
     <FormDialog
       title={
         editing === 'new'
-          ? 'Neues Projekt'
-          : `${editing.title || 'Projekt'} bearbeiten`
+          ? $t('cd.dialogs.neuesProjekt')
+          : $t('cd.dialogs.bearbeiten', { w: editing.title || $t('cd.dialogs.projekt') })
       }
       onClose={onClose}
       onSave={onSave}
-      fields={FIELDS.map((f) => (f.key === 'budget' ? { ...f, label: `Budget${zeichen}` } : f))}
-      hinweis={standHinweis(stand, 'dieses Projekt', 'das ganze Projekt', false)}
+      fields={FIELDS.map((f) => (f.key === 'budget' ? { ...f, label: $t('cd.dialogs.budget2', { zeichen }) } : f))}
+      hinweis={standHinweis(stand, $t('cd.dialogs.diesesProjekt2'), $t('cd.dialogs.dasGanzeProjekt'), false)}
       initial={
         editing === 'new'
           ? { category: 'handwerk', status: '' }

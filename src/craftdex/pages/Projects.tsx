@@ -16,6 +16,8 @@ import {
   type ProjectStatus,
   type ProjectSummary,
 } from '../types';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/cd.ts';
 
 export function Projects() {
   const { app, client, session } = useAppAuth();
@@ -68,7 +70,7 @@ export function Projects() {
   async function onDelete(p: ProjectSummary) {
     if (
       !window.confirm(
-        `Projekt „${p.title ?? 'ohne Titel'}“ wirklich löschen? Das Projekt wird auch in der App gelöscht.`,
+        $t('cd.pages.Projects.projektWirklichLoeschenDas', { w: p.title ?? $t('cd.pages.Projects.ohneTitel') }),
       )
     )
       return;
@@ -83,26 +85,25 @@ export function Projects() {
   return (
     <>
       <div className="section-head">
-        <h1 style={{ margin: 0 }}>Projekte</h1>
+        <h1 style={{ margin: 0 }}>{$t('cd.pages.Projects.projekte')}</h1>
         <div className="spacer" />
         <button className="btn" disabled={checking} onClick={() => void onAdd()}>
-          ＋ Neues Projekt
+          {$t('cd.pages.Projects.neuesProjekt')}
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Alle Projekte mit Status, Stunden und Budget. Schritte, Material und Kosten findest du im
-        Projekt, Fotos kommen aus der App.
+        {$t('cd.pages.Projects.alleProjekteMitStatus')}
       </p>
 
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="row">
           <label className="field" style={{ flex: 1, minWidth: 180, marginBottom: 0 }}>
-            Status
+            {$t('cd.pages.Projects.status')}
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as '' | ProjectStatus)}
             >
-              <option value="">Alle Status</option>
+              <option value="">{$t('cd.pages.Projects.alleStatus')}</option>
               {(Object.keys(STATUS_LABELS) as ProjectStatus[]).map((s) => (
                 <option key={s} value={s}>
                   {STATUS_LABELS[s]}
@@ -111,9 +112,9 @@ export function Projects() {
             </select>
           </label>
           <label className="field" style={{ flex: 1, minWidth: 180, marginBottom: 0 }}>
-            Bereich
+            {$t('cd.pages.Projects.bereich')}
             <select value={category} onChange={(e) => setCategory(e.target.value)}>
-              <option value="">Alle Bereiche</option>
+              <option value="">{$t('cd.pages.Projects.alleBereiche')}</option>
               {Object.entries(CATEGORY_LABELS).map(([id, label]) => (
                 <option key={id} value={id}>
                   {label}
@@ -132,21 +133,21 @@ export function Projects() {
               (!category || bereichVon(p.category) === category),
           );
           return projects.length === 0 ? (
-            <div className="card empty">Keine Projekte mit den gewählten Filtern.</div>
+            <div className="card empty">{$t('cd.pages.Projects.keineProjekteMitDen')}</div>
           ) : (
             <>
-              <p className="muted small">{projects.length} Projekte</p>
+              <p className="muted small">{projects.length}{$t('cd.pages.Projects.projekte2')}</p>
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Projekt</th>
-                      <th>Bereich</th>
-                      <th>Kunde</th>
-                      <th className="st">Status</th>
-                      <th>Stunden</th>
-                      <th>Budget</th>
-                      <th>Frist</th>
+                      <th>{$t('cd.pages.Projects.projekt')}</th>
+                      <th>{$t('cd.pages.Projects.bereich')}</th>
+                      <th>{$t('cd.pages.Projects.kunde')}</th>
+                      <th className="st">{$t('cd.pages.Projects.status')}</th>
+                      <th>{$t('cd.pages.Projects.stunden')}</th>
+                      <th>{$t('cd.pages.Projects.budget')}</th>
+                      <th>{$t('cd.pages.Projects.frist')}</th>
                       <th></th>
                     </tr>
                   </thead>
@@ -165,7 +166,7 @@ export function Projects() {
                         </td>
                         <td className="muted">
                           {fmtNum(p.logged_hours)}
-                          {p.estimated_hours ? ` / ${fmtNum(p.estimated_hours)}` : ''} h
+                          {p.estimated_hours ? ` / ${fmtNum(p.estimated_hours)}` : ''}{$t('cd.pages.Projects.h')}
                         </td>
                         <td className="muted">
                           {p.budget != null ? formatBetrag(p.budget, projektWaehrung(p)) : '—'}
@@ -178,10 +179,10 @@ export function Projects() {
                         <td>
                           <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
                             <button className="btn ghost small" onClick={() => void onEdit(p)}>
-                              Bearbeiten
+                              {$t('cd.pages.Projects.bearbeiten')}
                             </button>
                             <button className="btn ghost small" onClick={() => onDelete(p)}>
-                              Löschen
+                              {$t('cd.pages.Projects.loeschen')}
                             </button>
                           </span>
                         </td>

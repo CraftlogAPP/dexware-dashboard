@@ -9,6 +9,8 @@ import type {
   ProjectStatus,
   ProjectSummary,
 } from './types';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/cd.ts';
 
 // ID-Schema exakt wie die App (ProjectsContext.tsx uid()).
 function uid(prefix = ''): string {
@@ -41,7 +43,7 @@ export async function fetchProjectSummaries(
     () => sb.from('projects').select(SUMMARY_COLS).eq('deleted', false),
     [['updated_at', false]],
   );
-  if (error) fail('Projekte konnten nicht geladen werden', error);
+  if (error) fail($t('cd.api.projekteKonntenNichtGeladen'), error);
   return (data ?? []) as unknown as ProjectSummary[];
 }
 
@@ -53,7 +55,7 @@ export async function fetchWaehrungVorgabe(sb: SupabaseClient): Promise<string> 
     .eq('deleted', false)
     .order('updated_at', { ascending: false })
     .limit(200);
-  if (error) fail('Währung konnte nicht geladen werden', error);
+  if (error) fail($t('cd.api.waehrungKonnteNichtGeladen'), error);
   return waehrungVorgabe((data ?? []) as unknown as WaehrungZeile[], browserLand(globalThis.navigator?.language));
 }
 
@@ -91,7 +93,7 @@ async function mutateProject(
     .select('data')
     .eq('id', id)
     .single();
-  if (error) fail('Projekt konnte nicht geladen werden', error);
+  if (error) fail($t('cd.api.projektKonnteNichtGeladen'), error);
   let prev = data!.data as ProjectData;
   if (mitBetrag && !hatBetraege(prev)) prev = mitWaehrung(prev, await fetchWaehrungVorgabe(sb));
   const now = Date.now();
@@ -100,7 +102,7 @@ async function mutateProject(
     .from('projects')
     .update({ data: merged, updated_at: new Date(now).toISOString() })
     .eq('id', id);
-  if (upError) fail('Projekt konnte nicht gespeichert werden', upError);
+  if (upError) fail($t('cd.api.projektKonnteNichtGespeichert'), upError);
 }
 
 export async function updateProjectHead(
@@ -224,7 +226,7 @@ export async function softDeleteProject(
     .from('projects')
     .update({ deleted: true, updated_at: new Date().toISOString(), data: deletedRowData() })
     .eq('id', projectId);
-  if (error) fail('Projekt konnte nicht gelöscht werden', error);
+  if (error) fail($t('cd.api.projektKonnteNichtGeloescht'), error);
 }
 
 /** Neuen Auftrag anlegen — minimaler Blob, die App normalisiert defensiv. */
@@ -263,7 +265,7 @@ export async function insertProject(
     },
     { onConflict: 'user_id,id' },
   );
-  if (error) fail('Projekt konnte nicht angelegt werden', error);
+  if (error) fail($t('cd.api.projektKonnteNichtAngelegt'), error);
 }
 
 /** Volles Projekt inkl. Schritten/Material/Kosten/Fotos — nur im Detail. */
@@ -276,7 +278,7 @@ export async function fetchProject(
     .select('id, deleted, data')
     .eq('id', id)
     .maybeSingle();
-  if (error) fail('Projekt konnte nicht geladen werden', error);
+  if (error) fail($t('cd.api.projektKonnteNichtGeladen'), error);
   if (!data || data.deleted) return null;
   const p = data.data as ProjectData;
   // Alte Blobs defensiv normalisieren (wie migrateProject in der App).

@@ -21,6 +21,8 @@ import { ProjectStatusBadge } from '../badges';
 import { positiverBetrag } from '../kopfRegeln';
 import { formatBetrag, hatBetraege, projektWaehrung, waehrungZeichen } from '../waehrung';
 import { bereichText, type ProjectData } from '../types';
+import { $t, $tj } from '../../i18n/index.ts';
+import '../../i18n/de/cd.ts';
 
 export function ProjectDetail() {
   const { id } = useParams<{ id: string }>();
@@ -59,7 +61,7 @@ export function ProjectDetail() {
     <LoadGuard state={state}>
       {(p) => {
         if (!p) {
-          return <div className="error-box">Projekt nicht gefunden.</div>;
+          return <div className="error-box">{$t('cd.pages.ProjectDetail.projektNichtGefunden')}</div>;
         }
         const doneSteps = p.steps.filter((st) => st.done).length;
         const costSum = p.costs.reduce((sum, c) => sum + (c.price ?? 0), 0);
@@ -68,7 +70,7 @@ export function ProjectDetail() {
         const overBudget = p.budget != null && costSum > p.budget;
         const photos: { label: string; src: string }[] = [];
         // Die App speichert reines Base64 ohne „data:“-Kopf (CraftDex storage/photos.ts photoToBase64)
-        if (p.photoBase64) photos.push({ label: 'Projekt', src: datenBild(p.photoBase64) });
+        if (p.photoBase64) photos.push({ label: $t('cd.pages.ProjectDetail.projekt'), src: datenBild(p.photoBase64) });
         for (const st of p.steps) {
           if (st.photoBase64) photos.push({ label: st.title, src: datenBild(st.photoBase64) });
         }
@@ -76,54 +78,54 @@ export function ProjectDetail() {
         return (
           <>
             <p className="small" style={{ marginBottom: 4 }}>
-              <Link to="../auftraege">← Alle Projekte</Link>
+              <Link to="../auftraege">{$t('cd.pages.ProjectDetail.alleProjekte')}</Link>
             </p>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <h1 style={{ marginBottom: 0 }}>{p.title}</h1>
               <span className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
                 <button className="btn ghost small" onClick={() => setEditingHead(true)}>
-                  Bearbeiten
+                  {$t('cd.pages.ProjectDetail.bearbeiten')}
                 </button>
                 {p.status && <ProjectStatusBadge status={p.status} />}
               </span>
             </div>
             <p className="muted">
               {bereichText(p)}
-              {p.deadline ? ` · Frist ${fmtDateTime(new Date(p.deadline.date).toISOString())}` : ''}
+              {p.deadline ? $t('cd.pages.ProjectDetail.frist', { fmtDateTime: fmtDateTime(new Date(p.deadline.date).toISOString()) }) : ''}
             </p>
 
             <div className="kpi-grid">
               <div className="card">
-                <div className="kpi-label">Kunde</div>
+                <div className="kpi-label">{$t('cd.pages.ProjectDetail.kunde')}</div>
                 <div>{p.customer?.name ?? '—'}</div>
                 <div className="muted small">
                   {[p.customer?.phone, p.customer?.address].filter(Boolean).join(' · ')}
                 </div>
               </div>
               <div className="card">
-                <div className="kpi-label">Stunden</div>
+                <div className="kpi-label">{$t('cd.pages.ProjectDetail.stunden')}</div>
                 <div>
                   {fmtNum(p.loggedHours)}
-                  {p.estimatedHours ? ` / ${fmtNum(p.estimatedHours)}` : ''} h
+                  {p.estimatedHours ? ` / ${fmtNum(p.estimatedHours)}` : ''}{$t('cd.pages.ProjectDetail.h')}
                 </div>
                 <button
                   className="btn ghost small"
                   style={{ marginTop: 6 }}
                   onClick={() => setLoggingHours(true)}
                 >
-                  Stunden erfassen
+                  {$t('cd.pages.ProjectDetail.stundenErfassen')}
                 </button>
               </div>
               <div className="card">
-                <div className="kpi-label">Fortschritt</div>
+                <div className="kpi-label">{$t('cd.pages.ProjectDetail.fortschritt')}</div>
                 <div>
                   {p.steps.length === 0
                     ? '—'
-                    : `${doneSteps} / ${p.steps.length} Schritte`}
+                    : $t('cd.pages.ProjectDetail.schritte', { doneSteps, length: p.steps.length })}
                 </div>
               </div>
               <div className="card">
-                <div className="kpi-label">Kosten / Budget</div>
+                <div className="kpi-label">{$t('cd.pages.ProjectDetail.kostenBudget')}</div>
                 <div className={overBudget ? 'badge red' : undefined}>
                   {geld(costSum)}
                   {p.budget != null ? ` / ${geld(p.budget)}` : ''}
@@ -134,27 +136,27 @@ export function ProjectDetail() {
             {p.description && (
               <>
                 <div className="section-head">
-                  <h2>Beschreibung</h2>
+                  <h2>{$t('cd.pages.ProjectDetail.beschreibung')}</h2>
                 </div>
                 <div className="card">{p.description}</div>
               </>
             )}
 
             <div className="section-head">
-              <h2>Schritte ({p.steps.length})</h2>
+              <h2>{$tj('cd.pages.ProjectDetail.schritte2', { length: p.steps.length })}</h2>
               <button className="btn small" onClick={() => setAddingStep(true)}>
-                ＋ Schritt
+                {$t('cd.pages.ProjectDetail.schritt')}
               </button>
             </div>
             {p.steps.length === 0 ? (
-              <div className="card empty">Keine Schritte angelegt.</div>
+              <div className="card empty">{$t('cd.pages.ProjectDetail.keineSchritteAngelegt')}</div>
             ) : (
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Schritt</th>
-                      <th>Erledigt</th>
+                      <th>{$t('cd.pages.ProjectDetail.schritt2')}</th>
+                      <th>{$t('cd.pages.ProjectDetail.erledigt')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -171,7 +173,7 @@ export function ProjectDetail() {
                                 run(() => toggleStep(client, id!, st.id, !st.done))
                               }
                             />
-                            {st.done ? 'erledigt' : 'offen'}
+                            {st.done ? $t('cd.pages.ProjectDetail.erledigt2') : $t('cd.pages.ProjectDetail.offen')}
                           </label>
                         </td>
                       </tr>
@@ -182,21 +184,21 @@ export function ProjectDetail() {
             )}
 
             <div className="section-head">
-              <h2>Material ({p.materials.length})</h2>
+              <h2>{$tj('cd.pages.ProjectDetail.material', { length: p.materials.length })}</h2>
               <button className="btn small" onClick={() => setAddingMaterial(true)}>
-                ＋ Material
+                {$t('cd.pages.ProjectDetail.material2')}
               </button>
             </div>
             {p.materials.length === 0 ? (
-              <div className="card empty">Kein Material angelegt.</div>
+              <div className="card empty">{$t('cd.pages.ProjectDetail.keinMaterialAngelegt')}</div>
             ) : (
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Material</th>
-                      <th>Menge</th>
-                      <th>Besorgt</th>
+                      <th>{$t('cd.pages.ProjectDetail.material3')}</th>
+                      <th>{$t('cd.pages.ProjectDetail.menge')}</th>
+                      <th>{$t('cd.pages.ProjectDetail.besorgt')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -214,7 +216,7 @@ export function ProjectDetail() {
                                 run(() => toggleMaterial(client, id!, m.id, !m.done))
                               }
                             />
-                            {m.done ? 'besorgt' : 'offen'}
+                            {m.done ? $t('cd.pages.ProjectDetail.besorgt2') : $t('cd.pages.ProjectDetail.offen')}
                           </label>
                         </td>
                       </tr>
@@ -225,20 +227,20 @@ export function ProjectDetail() {
             )}
 
             <div className="section-head">
-              <h2>Kosten ({p.costs.length})</h2>
+              <h2>{$tj('cd.pages.ProjectDetail.kosten', { length: p.costs.length })}</h2>
               <button className="btn small" onClick={() => setAddingCost(true)}>
-                ＋ Kostenpunkt
+                {$t('cd.pages.ProjectDetail.kostenpunkt')}
               </button>
             </div>
             {p.costs.length === 0 ? (
-              <div className="card empty">Keine Kosten erfasst.</div>
+              <div className="card empty">{$t('cd.pages.ProjectDetail.keineKostenErfasst')}</div>
             ) : (
               <div className="table-wrap">
                 <table>
                   <thead>
                     <tr>
-                      <th>Position</th>
-                      <th>Betrag</th>
+                      <th>{$t('cd.pages.ProjectDetail.position')}</th>
+                      <th>{$t('cd.pages.ProjectDetail.betrag')}</th>
                       <th></th>
                     </tr>
                   </thead>
@@ -253,14 +255,14 @@ export function ProjectDetail() {
                             disabled={busy}
                             onClick={() => run(() => removeCost(client, id!, c.id))}
                           >
-                            Entfernen
+                            {$t('cd.pages.ProjectDetail.entfernen')}
                           </button>
                         </td>
                       </tr>
                     ))}
                     <tr>
                       <td>
-                        <b>Summe</b>
+                        <b>{$t('cd.pages.ProjectDetail.summe')}</b>
                       </td>
                       <td>
                         <b>{geld(costSum)}</b>
@@ -273,10 +275,10 @@ export function ProjectDetail() {
             )}
 
             <div className="section-head">
-              <h2>Fotos ({photos.length})</h2>
+              <h2>{$tj('cd.pages.ProjectDetail.fotos', { length: photos.length })}</h2>
             </div>
             {photos.length === 0 ? (
-              <div className="card empty">Keine Fotos zu diesem Projekt.</div>
+              <div className="card empty">{$t('cd.pages.ProjectDetail.keineFotosZuDiesem')}</div>
             ) : (
               <div className="row" style={{ alignItems: 'flex-start' }}>
                 {photos.map((ph, n) => (
@@ -323,28 +325,28 @@ export function ProjectDetail() {
 
             {addingStep && (
               <FormDialog
-                title="Schritt hinzufügen"
+                title={$t('cd.pages.ProjectDetail.schrittHinzufuegen')}
                 onClose={() => setAddingStep(false)}
                 onSave={async (v) => {
                   await addStep(client, id!, s(v.title));
                   state.reload();
                 }}
-                fields={[{ key: 'title', label: 'Schritt', required: true }]}
+                fields={[{ key: 'title', label: $t('cd.pages.ProjectDetail.schritt2'), required: true }]}
                 initial={{}}
               />
             )}
 
             {addingMaterial && (
               <FormDialog
-                title="Material hinzufügen"
+                title={$t('cd.pages.ProjectDetail.materialHinzufuegen')}
                 onClose={() => setAddingMaterial(false)}
                 onSave={async (v) => {
                   await addMaterial(client, id!, s(v.name), orNull(v.amount) ?? undefined);
                   state.reload();
                 }}
                 fields={[
-                  { key: 'name', label: 'Material', required: true },
-                  { key: 'amount', label: 'Menge', hint: 'optional, z. B. „5 m“ oder „2 Stück“' },
+                  { key: 'name', label: $t('cd.pages.ProjectDetail.material3'), required: true },
+                  { key: 'amount', label: $t('cd.pages.ProjectDetail.menge'), hint: $t('cd.pages.ProjectDetail.optionalZB5') },
                 ]}
                 initial={{}}
               />
@@ -352,17 +354,17 @@ export function ProjectDetail() {
 
             {addingCost && (
               <FormDialog
-                title="Kostenpunkt hinzufügen"
+                title={$t('cd.pages.ProjectDetail.kostenpunktHinzufuegen')}
                 onClose={() => setAddingCost(false)}
                 onSave={async (v) => {
                   const preis = positiverBetrag(num(v.price));
-                  if (preis == null) throw new Error('Bitte einen Betrag größer als 0 eingeben.');
+                  if (preis == null) throw new Error($t('cd.pages.ProjectDetail.bitteEinenBetragGroesser'));
                   await addCost(client, id!, s(v.name), preis);
                   state.reload();
                 }}
                 fields={[
-                  { key: 'name', label: 'Position', required: true },
-                  { key: 'price', label: `Preis (${waehrungZeichen(waehrung)})`, kind: 'number', required: true },
+                  { key: 'name', label: $t('cd.pages.ProjectDetail.position'), required: true },
+                  { key: 'price', label: $t('cd.pages.ProjectDetail.preis', { waehrungZeichen: waehrungZeichen(waehrung) }), kind: 'number', required: true },
                 ]}
                 initial={{}}
               />
@@ -370,8 +372,8 @@ export function ProjectDetail() {
 
             {loggingHours && (
               <FormDialog
-                title="Stunden erfassen"
-                submitLabel="Übernehmen"
+                title={$t('cd.pages.ProjectDetail.stundenErfassen')}
+                submitLabel={$t('cd.pages.ProjectDetail.uebernehmen')}
                 onClose={() => setLoggingHours(false)}
                 onSave={async (v) => {
                   await setLoggedHours(client, id!, num(v.hours) ?? 0);
@@ -380,10 +382,10 @@ export function ProjectDetail() {
                 fields={[
                   {
                     key: 'hours',
-                    label: 'Erfasste Stunden',
+                    label: $t('cd.pages.ProjectDetail.erfassteStunden'),
                     kind: 'number',
                     required: true,
-                    hint: 'Wird auf 0,5-Schritte gerundet',
+                    hint: $t('cd.pages.ProjectDetail.wirdAuf05'),
                   },
                 ]}
                 initial={{ hours: String(p.loggedHours ?? 0) }}

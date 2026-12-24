@@ -5,6 +5,8 @@ import { fmtDate, fmtNum } from '../../lib/format';
 import { fetchProjectSummaries } from '../api';
 import { ProjectStatusBadge } from '../badges';
 import type { ProjectSummary } from '../types';
+import { $t } from '../../i18n/index.ts';
+import '../../i18n/de/cd.ts';
 
 export function Overview() {
   const { client } = useAppAuth();
@@ -16,9 +18,9 @@ export function Overview() {
 
   return (
     <>
-      <h1>Übersicht</h1>
+      <h1>{$t('cd.pages.Overview.uebersicht')}</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Deine Projekte — live aus der CraftDex-App.
+        {$t('cd.pages.Overview.deineProjekteLiveAus')}
       </p>
 
       <LoadGuard state={state}>
@@ -42,43 +44,43 @@ export function Overview() {
             <>
               <div className="kpi-grid">
                 <div className="kpi">
-                  <div className="kpi-label">In Arbeit</div>
+                  <div className="kpi-label">{$t('cd.pages.Overview.inArbeit')}</div>
                   <div className="kpi-value">{inProgress.length}</div>
-                  <div className="kpi-sub">{projects.length} Projekte insgesamt</div>
+                  <div className="kpi-sub">{projects.length}{$t('cd.pages.Overview.projekteInsgesamt')}</div>
                 </div>
                 <div className="kpi">
-                  <div className="kpi-label">Offene Angebote</div>
+                  <div className="kpi-label">{$t('cd.pages.Overview.offeneAngebote')}</div>
                   <div className="kpi-value">{quotes.length}</div>
-                  <div className="kpi-sub">warten auf Zusage</div>
+                  <div className="kpi-sub">{$t('cd.pages.Overview.wartenAufZusage')}</div>
                 </div>
                 <div className="kpi">
-                  <div className="kpi-label">Abzurechnen</div>
+                  <div className="kpi-label">{$t('cd.pages.Overview.abzurechnen')}</div>
                   <div className="kpi-value">{toInvoice.length}</div>
-                  <div className="kpi-sub">abgeschlossen, noch nicht abgerechnet</div>
+                  <div className="kpi-sub">{$t('cd.pages.Overview.abgeschlossenNochNichtAbgerechne')}</div>
                 </div>
                 <div className="kpi">
-                  <div className="kpi-label">Erfasste Stunden</div>
+                  <div className="kpi-label">{$t('cd.pages.Overview.erfassteStunden')}</div>
                   <div className="kpi-value">{fmtNum(hours)}</div>
-                  <div className="kpi-sub">über alle Projekte</div>
+                  <div className="kpi-sub">{$t('cd.pages.Overview.ueberAlleProjekte')}</div>
                 </div>
               </div>
 
               {withDeadline.length > 0 && (
                 <>
                   <div className="section-head">
-                    <h2>Anstehende Fristen</h2>
+                    <h2>{$t('cd.pages.Overview.anstehendeFristen')}</h2>
                     <Link to="auftraege" className="small">
-                      Alle Projekte →
+                      {$t('cd.pages.Overview.alleProjekte')}
                     </Link>
                   </div>
                   <div className="table-wrap">
                     <table>
                       <thead>
                         <tr>
-                          <th>Projekt</th>
-                          <th>Kunde</th>
-                          <th className="st">Status</th>
-                          <th>Frist</th>
+                          <th>{$t('cd.pages.Overview.projekt')}</th>
+                          <th>{$t('cd.pages.Overview.kunde')}</th>
+                          <th className="st">{$t('cd.pages.Overview.status')}</th>
+                          <th>{$t('cd.pages.Overview.frist')}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -94,7 +96,7 @@ export function Overview() {
                             <td>
                               {fmtDate(new Date(p.deadline_ms!).toISOString())}{' '}
                               {p.deadline_ms! < now && (
-                                <span className="badge red">überfällig</span>
+                                <span className="badge red">{$t('cd.pages.Overview.ueberfaellig')}</span>
                               )}
                             </td>
                           </tr>
@@ -106,26 +108,25 @@ export function Overview() {
               )}
 
               <div className="section-head">
-                <h2>Zuletzt bearbeitet</h2>
+                <h2>{$t('cd.pages.Overview.zuletztBearbeitet')}</h2>
                 <Link to="auftraege" className="small">
-                  Alle Projekte →
+                  {$t('cd.pages.Overview.alleProjekte')}
                 </Link>
               </div>
               {recent.length === 0 ? (
                 <div className="card empty">
-                  Noch keine Projekte. Lege unter „Projekte“ das erste an — oder melde dich in der
-                  CraftDex-App mit diesem Konto an, dann erscheinen deine Projekte hier live.
+                  {$t('cd.pages.Overview.nochKeineProjekteLege')}
                 </div>
               ) : (
                 <div className="table-wrap">
                   <table>
                     <thead>
                       <tr>
-                        <th>Projekt</th>
-                        <th>Kunde</th>
-                        <th className="st">Status</th>
-                        <th>Stunden</th>
-                        <th>Aktualisiert</th>
+                        <th>{$t('cd.pages.Overview.projekt')}</th>
+                        <th>{$t('cd.pages.Overview.kunde')}</th>
+                        <th className="st">{$t('cd.pages.Overview.status')}</th>
+                        <th>{$t('cd.pages.Overview.stunden')}</th>
+                        <th>{$t('cd.pages.Overview.aktualisiert')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -140,7 +141,7 @@ export function Overview() {
                           </td>
                           <td className="muted">
                             {fmtNum(p.logged_hours)}
-                            {p.estimated_hours ? ` / ${fmtNum(p.estimated_hours)}` : ''} h
+                            {p.estimated_hours ? ` / ${fmtNum(p.estimated_hours)}` : ''}{$t('cd.pages.Overview.h')}
                           </td>
                           <td className="muted">{fmtDate(p.updated_at)}</td>
                         </tr>

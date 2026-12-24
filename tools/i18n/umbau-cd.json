@@ -1,0 +1,18 @@
+{
+  "rahmen": [],
+  "dateien": [
+    "src/craftdex/CraftdexArea.tsx",
+    "src/craftdex/api.ts",
+    "src/craftdex/dialogs.tsx",
+    "src/craftdex/pages/Overview.tsx",
+    "src/craftdex/pages/ProjectDetail.tsx",
+    "src/craftdex/pages/Projects.tsx",
+    "src/craftdex/pro.ts",
+    "src/craftdex/types.ts"
+  ],
+  "jsxZeichen": {},
+  "mehrzahl": [
+    "cd.pages.Overview.projekteInsgesamt",
+    "cd.pages.Projects.projekte2"
+  ]
+}

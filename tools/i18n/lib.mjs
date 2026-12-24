@@ -308,6 +308,8 @@ export function namensraum(rel) {
   if (r.startsWith('src/objektdex/')) return `od.${r.slice('src/objektdex/'.length).replace(/\//g, '.')}`;
   // TourDex-Bereich (24.12.2026, tools/i18n/umbau-td.mjs)
   if (r.startsWith('src/tourdex/')) return `td.${r.slice('src/tourdex/'.length).replace(/\//g, '.')}`;
+  // CraftDex-Bereich (24.12.2026)
+  if (r.startsWith('src/craftdex/')) return `cd.${r.slice('src/craftdex/'.length).replace(/\//g, '.')}`;
   return `rahmen.${r.replace(/^src\//, '').replace(/\//g, '.')}`;
 }
 const rahmenListen = {};
@@ -333,6 +335,7 @@ export function teilVon(rel) {
     const o = r.slice('src/tourdex/'.length).split('/');
     return o.length === 1 ? 'td' : `td-${o[0]}`;
   }
+  if (r.startsWith('src/craftdex/')) return 'cd';
   if (RAHMEN('td').has(r)) return 'td-rahmen';
   // Rahmen-Dateien, die erst der ObjektDex-Umbau erfasst (umbau-od.json „rahmen“) → eigener Teil (rahmen.ts gehört dem WinterDex-Umbau)
   if (RAHMEN('od').has(r)) return 'od-rahmen';

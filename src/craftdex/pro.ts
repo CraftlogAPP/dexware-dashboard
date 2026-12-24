@@ -10,10 +10,14 @@ import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import type { AppConfig } from '../apps/registry';
 import { aboProStand } from '../lib/aboProStand';
 import { GRENZE_UNKLAR, ProUnklarError, proFuerGrenze } from '../lib/proStand';
+import { $t, $modulText } from '../i18n/index.ts';
+import '../i18n/de/cd.ts';
 
 export const FREE_PROJECT_LIMIT = 2;
 
-export const PROJECT_GATE_TEXT = `Im Gratis-Paket sind ${FREE_PROJECT_LIMIT} Projekte möglich (Beispiel-Projekte zählen nicht) — unbegrenzt viele gibt es mit CraftDex Pro. Pro schließt du hier im Browser unter „Abo“ oder in der CraftDex-App ab.`;
+const $PROJECT_GATE_TEXT = () => $t('cd.pro.imGratisPaketSind', { FREE_PROJECT_LIMIT });
+export let PROJECT_GATE_TEXT = $PROJECT_GATE_TEXT();
+$modulText(() => (PROJECT_GATE_TEXT = $PROJECT_GATE_TEXT()));
 
 /** Pro-Stand dieses Kontos: true/false, null = nicht feststellbar und kein letzter sicherer Stand. */
 export function craftProStand(app: AppConfig, session: Session | null, sb: SupabaseClient): Promise<boolean | null> {

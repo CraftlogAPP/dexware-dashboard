@@ -11,6 +11,8 @@ import { Projects } from './pages/Projects';
 import { ProjectDetail } from './pages/ProjectDetail';
 import { FeedbackForm } from '../components/FeedbackForm';
 import { ZENTRAL_FEEDBACK_FREI, zentralImMenue } from '../lib/feedbackZentral';
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/cd.ts';
 
 // CraftDex ist Single-User (kein Betrieb/Team/OrgGate): nach dem Login
 // hängen alle Projekte direkt am Konto.
@@ -43,19 +45,19 @@ function Shell() {
     <div className="app-shell">
       <nav className="app-nav">
         <NavLink to={base} end>
-          <LayoutDashboard className="i" aria-hidden /> Übersicht
+          <LayoutDashboard className="i" aria-hidden />{$t('cd.CraftdexArea.uebersicht')}
         </NavLink>
-        <NavLink to={`${base}/auftraege`}><Hammer className="i" aria-hidden /> Projekte</NavLink>
-        <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden /> Abo</NavLink>
+        <NavLink to={`${base}/auftraege`}><Hammer className="i" aria-hidden />{$t('cd.CraftdexArea.projekte')}</NavLink>
+        <NavLink to={`${base}/abo`}><CreditCard className="i" aria-hidden />{$t('cd.CraftdexArea.abo')}</NavLink>
         {zentralImMenue(app.id) && (
-          <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden /> Fehler melden</NavLink>
+          <NavLink to={`${base}/rueckmeldung`}><MessageSquare className="i" aria-hidden />{$t('cd.CraftdexArea.fehlerMelden')}</NavLink>
         )}
         <div className="nav-footer">
           {session && (
             <>
               <b>{session.user.email}</b>
               <br />
-              Persönliches Konto
+              {$t('cd.CraftdexArea.persoenlichesKonto')}
             </>
           )}
         </div>

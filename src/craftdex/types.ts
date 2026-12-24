@@ -4,32 +4,35 @@
 // und an jedem Schritt). Listen selektieren deshalb nur skalare JSON-Felder,
 // nie den ganzen Blob (siehe api.ts).
 
+import { $t } from '../i18n/index.ts';
+import '../i18n/de/cd.ts';
+
 export type ProjectStatus = 'quote' | 'in_progress' | 'completed' | 'invoiced';
 
 // Labels wie in der App (mobile i18n de.ts)
 export const STATUS_LABELS: Record<ProjectStatus, string> = {
-  quote: 'Angebot',
-  in_progress: 'In Arbeit',
-  completed: 'Abgeschlossen',
-  invoiced: 'Abgerechnet',
+  get quote() { return $t('cd.types.angebot'); },
+  get in_progress() { return $t('cd.types.inArbeit'); },
+  get completed() { return $t('cd.types.abgeschlossen'); },
+  get invoiced() { return $t('cd.types.abgerechnet'); },
 };
 
 export const CATEGORY_LABELS: Record<string, string> = {
-  handwerk: '🛠️ Handwerk',
-  arbeit: '💼 Arbeit',
-  sport: '🏃 Sport',
-  lernen: '📚 Lernen',
-  sonstiges: '✦ Sonstiges',
+  get handwerk() { return $t('cd.types.handwerk'); },
+  get arbeit() { return $t('cd.types.arbeit'); },
+  get sport() { return $t('cd.types.sport'); },
+  get lernen() { return $t('cd.types.lernen'); },
+  get sonstiges() { return $t('cd.types.sonstiges'); },
 };
 
 /** Unterkategorien, nur im Bereich „Arbeit“ (App src/types CATEGORIES, getSubLabel) */
 const SUB_LABELS: Record<string, string> = {
-  buero: 'Büro',
-  material: 'Material',
-  projekt: 'Projekt',
-  meeting: 'Meeting',
-  admin: 'Admin',
-  kunde: 'Kunde',
+  get buero() { return $t('cd.types.buero'); },
+  get material() { return $t('cd.types.material'); },
+  get projekt() { return $t('cd.types.projekt'); },
+  get meeting() { return $t('cd.types.meeting'); },
+  get admin() { return $t('cd.types.admin'); },
+  get kunde() { return $t('cd.types.kunde'); },
 };
 
 /** Bereich wie in der App (migrateProject): alte flache Werte gehören zu „Handwerk“, Unbekanntes zu „Sonstiges“. */
