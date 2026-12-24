@@ -27,7 +27,9 @@ export async function toredexDue(sb: SupabaseClient): Promise<DueResult> {
 
   const route = '/app/toredex';
   return mitNeuZuPruefen(
-    await neuZuPruefen(sb, TOREDEX_VOR_ORT, units, meta, route),
+    await neuZuPruefen(sb, TOREDEX_VOR_ORT, units, meta),
     buildIntervalDue(units, meta, INSPECTION_INTERVAL_DAYS, INSPECTION_SHORT, route),
+    TOREDEX_VOR_ORT.dueKind,
+    route,
   );
 }

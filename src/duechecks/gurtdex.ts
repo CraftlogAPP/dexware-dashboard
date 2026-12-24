@@ -27,7 +27,9 @@ export async function gurtdexDue(sb: SupabaseClient): Promise<DueResult> {
 
   const route = '/app/gurtdex';
   return mitNeuZuPruefen(
-    await neuZuPruefen(sb, GURTDEX_VOR_ORT, units, meta, route),
+    await neuZuPruefen(sb, GURTDEX_VOR_ORT, units, meta),
     buildIntervalDue(units, meta, INSPECTION_INTERVAL_DAYS, INSPECTION_SHORT, route),
+    GURTDEX_VOR_ORT.dueKind,
+    route,
   );
 }

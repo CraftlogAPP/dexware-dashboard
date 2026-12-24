@@ -21,7 +21,9 @@ export async function regaldexDue(sb: SupabaseClient): Promise<DueResult> {
 
   const route = '/app/regaldex';
   return mitNeuZuPruefen(
-    await neuZuPruefen(sb, REGALDEX_VOR_ORT, units, meta, route),
+    await neuZuPruefen(sb, REGALDEX_VOR_ORT, units, meta),
     buildIntervalDue(units, meta, INSPECTION_INTERVAL_DAYS, INSPECTION_SHORT, route),
+    REGALDEX_VOR_ORT.dueKind,
+    route,
   );
 }

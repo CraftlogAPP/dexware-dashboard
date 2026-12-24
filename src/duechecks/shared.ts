@@ -81,6 +81,13 @@ export interface InspMetaRow {
 /** So viele Kennungen je Abfrage (sonst wird die Adresse zu lang). */
 const HAEPPCHEN = 100;
 
+/** Warum ein Teil neu zu prüfen ist, obwohl die Frist noch läuft. */
+export interface NeuGrund {
+  teil: DueUnit;
+  art: 'neu' | 'neues-geruest';
+  grund: string;
+}
+
 /**
  * Teile, die neu zu prüfen sind, obwohl die Frist noch läuft: Bei der letzten Prüfung stand ein Punkt auf „Mangel“, erfasst wurde
  * er nie (pruefen/ohneEintrag.ts). Die Übersicht der App nennt sie unter „Neu zu prüfen“, auf der Startseite stand bis 24.12.2026
@@ -91,8 +98,7 @@ export async function neuZuPruefen(
   cfg: PruefConfig,
   units: readonly DueUnit[],
   meta: readonly InspMetaRow[],
-  route: string,
-): Promise<DueItem[]> {
+): Promise<NeuGrund[]> {
   const juengste = new Map<string, InspMetaRow>();
   for (const i of meta) {
     const key = `${i.unitId}:${i.type}`;
@@ -115,11 +121,32 @@ export async function neuZuPruefen(
   const teile = teileOhneEintrag(cfg, markiert);
   return units
     .filter((u) => teile.has(u.id))
-    .map((u) => ({ id: `${u.id}:neu`, label: u.label, sublabel: `${u.context ? `${u.context} — ` : ''}${mangelSchild(cfg, 'offen')}, neu zu prüfen`, route }));
+    .map((teil) => ({ teil, art: 'neu', grund: mangelSchild(cfg, 'offen') }));
 }
 
-/** Neu zu prüfende Teile stehen vor den Fristen. */
-export const mitNeuZuPruefen = (neu: DueItem[], fristen: DueResult): DueResult => ({ count: neu.length + fristen.count, items: [...neu, ...fristen.items] });
+/**
+ * Neu zu prüfende Teile stehen vor den Fristen, je Teil eine Zeile. Ist auch die gründliche Prüfung fällig, erledigt eine Prüfung
+ * beides: dann heißt die Zeile „Mangel offen, Sachkundigen-Prüfung überfällig“. Eine fällige Sichtkontrolle bleibt für sich stehen,
+ * sie hebt den Mangel nicht auf.
+ */
+export function mitNeuZuPruefen(neu: readonly NeuGrund[], fristen: DueResult, gruendlich: string, route: string): DueResult {
+  const jeTeil = new Map<string, NeuGrund[]>();
+  for (const n of neu) jeTeil.set(n.teil.id, [...(jeTeil.get(n.teil.id) ?? []), n]);
+  const erledigt = new Set<string>();
+  const faellig: DueItem[] = [];
+  const nurNeu: DueItem[] = [];
+  for (const [id, gruende] of jeTeil) {
+    const { teil, art } = gruende[0];
+    const ort = teil.context ? `${teil.context} — ` : '';
+    const frist = fristen.items.find((f) => f.id === `${id}:${gruendlich}`);
+    if (frist) erledigt.add(frist.id);
+    const was = frist ? frist.sublabel?.slice(ort.length) : art === 'neu' ? 'neu zu prüfen' : 'noch zu prüfen';
+    const warum = gruende.map((g, i) => (i === 0 ? g.grund : g.grund[0].toLowerCase() + g.grund.slice(1)));
+    (frist ? faellig : nurNeu).push({ id: `${id}:${art}`, label: teil.label, sublabel: `${ort}${[...warum, was].join(', ')}`, route });
+  }
+  const items = [...faellig, ...nurNeu, ...fristen.items.filter((f) => !erledigt.has(f.id))];
+  return { count: items.length, items };
+}
 
 /**
  * Baut die fälligen Punkte: je Objekt und Prüfart überfällig, wenn die jüngste

@@ -37,12 +37,12 @@ export async function hebedexDue(sb: SupabaseClient): Promise<DueResult> {
   }
 
   const scored: (DueItem & { sort: number })[] = [];
-  const push = (it: { id: string; site_id: string; name: string }, what: string, d: DueInfo | undefined) => {
+  const push = (it: { id: string; site_id: string; name: string }, type: string, what: string, d: DueInfo | undefined) => {
     if (!d || (d.state !== 'overdue' && d.state !== 'never')) return;
     const ctx = siteName.get(it.site_id);
     const state = d.state === 'never' ? 'noch nie geprüft' : `überfällig seit ${fmtDate(d.dueAt!)}`;
     scored.push({
-      id: `${it.id}:${what}`,
+      id: `${it.id}:${type}`,
       label: it.name,
       sublabel: `${ctx ? `${ctx} — ` : ''}${what} ${state}`,
       route: '/app/hebedex',
@@ -50,8 +50,8 @@ export async function hebedexDue(sb: SupabaseClient): Promise<DueResult> {
     });
   };
   for (const it of activeItems) {
-    push(it, 'Wiederkehrende Prüfung', expertDue(last.get(`${it.id}:expert`), land));
-    push(it, 'Rissprüfung', crackDue(it, last.get(`${it.id}:crack`)));
+    push(it, 'expert', 'Wiederkehrende Prüfung', expertDue(last.get(`${it.id}:expert`), land));
+    push(it, 'crack', 'Rissprüfung', crackDue(it, last.get(`${it.id}:crack`)));
   }
   scored.sort((a, b) => b.sort - a.sort);
   const list = scored.map(({ sort: _sort, ...item }) => item);
@@ -60,7 +60,6 @@ export async function hebedexDue(sb: SupabaseClient): Promise<DueResult> {
     HEBEDEX_VOR_ORT,
     activeItems.map((it) => ({ id: it.id, label: it.name, context: siteName.get(it.site_id) })),
     [...insp, ...sicht],
-    '/app/hebedex',
   );
-  return mitNeuZuPruefen(neu, { count: list.length, items: list });
+  return mitNeuZuPruefen(neu, { count: list.length, items: list }, HEBEDEX_VOR_ORT.dueKind, '/app/hebedex');
 }

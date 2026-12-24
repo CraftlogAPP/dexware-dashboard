@@ -3,7 +3,7 @@ import {
   INSPECTION_INTERVAL_DAYS,
   INSPECTION_SHORT,
 } from '../geruestdex/types';
-import { buildIntervalDue, loadAll, loadDueMeta, mitNeuZuPruefen, neuZuPruefen, type DueUnit } from './shared';
+import { buildIntervalDue, loadAll, loadDueMeta, mitNeuZuPruefen, neuZuPruefen, type DueUnit, type NeuGrund } from './shared';
 import { GERUESTDEX_VOR_ORT } from '../geruestdex/vorOrt';
 import { neuSeitPruefung } from '../pruefen/due';
 import type { DueResult } from './types';
@@ -36,9 +36,11 @@ export async function geruestdexDue(sb: SupabaseClient): Promise<DueResult> {
   ).orte;
   return mitNeuZuPruefen(
     [
-      ...(await neuZuPruefen(sb, GERUESTDEX_VOR_ORT, units, meta, route)),
-      ...units.filter((u) => neue.has(u.id)).map((u) => ({ id: `${u.id}:neues-geruest`, label: u.label, sublabel: `${GERUESTDEX_VOR_ORT.neuSeit!.ort}, noch zu prüfen`, route })),
+      ...(await neuZuPruefen(sb, GERUESTDEX_VOR_ORT, units, meta)),
+      ...units.filter((u) => neue.has(u.id)).map((teil): NeuGrund => ({ teil, art: 'neues-geruest', grund: GERUESTDEX_VOR_ORT.neuSeit!.ort })),
     ],
     buildIntervalDue(units, meta, INSPECTION_INTERVAL_DAYS, INSPECTION_SHORT, route),
+    GERUESTDEX_VOR_ORT.dueKind,
+    route,
   );
 }

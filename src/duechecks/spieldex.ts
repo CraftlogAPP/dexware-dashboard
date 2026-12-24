@@ -21,7 +21,9 @@ export async function spieldexDue(sb: SupabaseClient): Promise<DueResult> {
 
   const route = '/app/spieldex';
   return mitNeuZuPruefen(
-    await neuZuPruefen(sb, SPIELDEX_VOR_ORT, units, meta, route),
+    await neuZuPruefen(sb, SPIELDEX_VOR_ORT, units, meta),
     buildIntervalDue(units, meta, INSPECTION_INTERVAL_DAYS, INSPECTION_SHORT, route),
+    SPIELDEX_VOR_ORT.dueKind,
+    route,
   );
 }

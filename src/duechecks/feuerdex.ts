@@ -35,7 +35,9 @@ export async function feuerdexDue(sb: SupabaseClient): Promise<DueResult> {
 
   const route = '/app/feuerdex';
   return mitNeuZuPruefen(
-    await neuZuPruefen(sb, FEUERDEX_VOR_ORT, units, meta, route),
+    await neuZuPruefen(sb, FEUERDEX_VOR_ORT, units, meta),
     buildIntervalDue(units, meta, intervals, INSPECTION_SHORT, route),
+    FEUERDEX_VOR_ORT.dueKind,
+    route,
   );
 }

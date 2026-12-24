@@ -34,7 +34,9 @@ export async function leiterdexDue(sb: SupabaseClient): Promise<DueResult> {
 
   const route = '/app/leiterdex';
   return mitNeuZuPruefen(
-    await neuZuPruefen(sb, LEITERDEX_VOR_ORT, units, meta, route),
+    await neuZuPruefen(sb, LEITERDEX_VOR_ORT, units, meta),
     buildIntervalDue(units, meta, intervals, INSPECTION_SHORT, route),
+    LEITERDEX_VOR_ORT.dueKind,
+    route,
   );
 }
