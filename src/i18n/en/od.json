@@ -333,7 +333,7 @@
  "od.turnus.terminHeute": "due today",
  "od.data.feiertageNichtGespeichert": "Public holidays not saved",
  "od.report.mangelGemeldet": "Defect reported",
- "od.report.ohneLeistung": "No service",
+ "od.report.ohneLeistung": "No service recorded",
  "od.exportEinsaetze.gpsStempel": "GPS stamp",
  "od.exportEinsaetze.eigenesBlattMangelGemeldet": "{{length}} (separate sheet “Defect reported”, not counted as jobs)"
 }
