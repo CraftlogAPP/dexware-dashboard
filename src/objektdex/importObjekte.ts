@@ -35,7 +35,7 @@ import { proWeg } from './grenze';
 import { $t, $gebiet, $modulText } from '../i18n/index.ts';
 import '../i18n/de/od.ts';
 import { $deutsch } from '../i18n/index.ts';
-import { kopfAufDeutsch, kopfForm } from '../i18n/spalten.ts';
+import { kopfAufDeutschObjektdex, kopfForm } from '../i18n/spalten.ts';
 
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString($gebiet('de-DE'))} ${n === 1 ? one : many}`;
 const STRIP = /^[^:]+ konnten nicht angelegt werden: /;
@@ -223,13 +223,13 @@ $modulText(() => (VORLAGE_SPALTEN = $VORLAGE_SPALTEN()));
 
 /**
  * Überschrift in einer anderen Sprache → deutsche, damit die Erkennung (OD_FIELDS, deutsch) sie findet: die eigene Vorlage in
- * der Sprache der Oberfläche und die Objektliste aus WinterDex in jeder Sprache (src/i18n/spalten.ts). Unbekannt/deutsch: unverändert.
+ * der Sprache der Oberfläche, Vorlagen und die Objektliste aus WinterDex in jeder Sprache (src/i18n/spalten.ts). Unbekannt/deutsch: unverändert.
  */
 export function kopfDeutsch(ueberschrift: string): string {
   const k = kopfForm(ueberschrift);
   const i = VORLAGE_SPALTEN.findIndex((x) => kopfForm(x) === k);
   if (i >= 0) return $deutsch(() => $VORLAGE_SPALTEN())[i];
-  return kopfAufDeutsch(ueberschrift);
+  return kopfAufDeutschObjektdex(ueberschrift);
 }
 
 export function vorlageSheets(): XlsxSheet[] {

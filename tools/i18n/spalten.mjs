@@ -5,6 +5,8 @@
 // wd.importObjects.* / wd.exportLists.*); nur, was die deutsche Erkennung (guessMapping) einem Feld zuordnet. Sprachen ohne
 // eigene Übersetzung zeigen Englisch. Dazu die neutralen Zeiten-Köpfe der Betriebe außerhalb DE/AT/CH
 // (src/winterdex/zeitenNeutral.ts → wd.zeitenNeutral.*, auch Deutsch) — Rundweg geprüft in tests/zeiten-neutral.test.mjs [7].
+// Zweite Tabelle für ObjektDex: was nur dessen Import kennt (Ansprechpartner vor Ort, Breiten-/Längengrad, eigene Worte der
+// Vorlage) — Rundweg geprüft in tests/objektlisten-rundweg.test.mjs.
 //   node tools/i18n/spalten.mjs            → schreibt src/i18n/spalten-tabelle.ts
 //   node tools/i18n/spalten.mjs --pruefen  → schreibt nichts, Ausgang 1, wenn die Tabelle nicht aktuell ist
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -52,6 +54,8 @@ const { SPALTEN_AUF_DEUTSCH } = await import(pathToFileURL(path.join(I18N, 'spal
 for (const k of Object.keys(SPALTEN_AUF_DEUTSCH)) delete SPALTEN_AUF_DEUTSCH[k];
 const { guessMapping, TEMPLATE_HEADER, FIELDS } = await import(pathToFileURL(path.join(W, 'src/winterdex/importObjects.ts')).href);
 const { propertySheets } = await import(pathToFileURL(path.join(W, 'src/winterdex/exportLists.ts')).href);
+const { OD_FIELDS, VORLAGE_SPALTEN } = await import(pathToFileURL(path.join(W, 'src/objektdex/importObjekte.ts')).href);
+const { guessFieldMapping } = await import(pathToFileURL(path.join(W, 'src/lib/tableImport.ts')).href);
 const { kopfForm } = await import(pathToFileURL(path.join(I18N, 'spalten.ts')).href);
 
 /** Feld, dem die deutsche Erkennung die Überschrift zuordnet (oder null) */
@@ -136,12 +140,33 @@ for (const [de, woerter] of Object.entries(ZUSATZ)) {
   }
 }
 for (const f of streit) tabelle.delete(f);
-const eintraege = [...tabelle.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+// ObjektDex: Köpfe der eigenen Vorlage und die Koordinaten der WinterDex-Objektliste. Nur, was die Tabelle oben nicht schon auf
+// dasselbe Feld führt (der WinterDex-Import kennt weder Koordinaten noch „vor Ort“).
+const odFeld = (kopf) => Object.keys(guessFieldMapping(OD_FIELDS, [kopf]))[0] ?? null;
+const odTabelle = new Map();
+const odQuellen = Object.keys(DE).filter((k) => (/^od\.importObjekte\./.test(k) && VORLAGE_SPALTEN.includes(DE[k])) || /^wd\.exportLists\.(breitengrad|laengengrad)$/.test(k));
+for (const k of odQuellen) {
+  const feld = odFeld(DE[k]);
+  if (!feld) throw new Error(`ObjektDex-Import kennt „${DE[k]}“ nicht`);
+  for (const s of sprachen) {
+    const t = lies(s)[k] ?? EN[k];
+    const f = kopfForm(t);
+    if (odFeld(tabelle.get(f)?.de ?? t) === feld) continue;
+    const da = odTabelle.get(f);
+    if (da && da.feld !== feld) throw new Error(`ObjektDex: „${t}“ steht für zwei Spalten`);
+    odTabelle.set(f, { de: DE[k], feld });
+  }
+}
+const zeilen = (m) => [...m.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([f, { de }]) => `  ${JSON.stringify(f)}: ${JSON.stringify(de)},\n`).join('');
 const text =
   `// ERZEUGT von tools/i18n/spalten.mjs — NICHT VON HAND ÄNDERN.\n` +
   `// Spaltenkopf (Vergleichsform kopfForm, alle Sprachen) → deutscher Spaltenkopf; ${kopfZahl} deutsche Überschriften, ${sprachen.length} Sprachen.\n` +
   `export const SPALTEN_AUF_DEUTSCH: Readonly<Record<string, string>> = {\n` +
-  eintraege.map(([f, { de }]) => `  ${JSON.stringify(f)}: ${JSON.stringify(de)},\n`).join('') +
+  zeilen(tabelle) +
+  `};\n` +
+  `/** Nur für den Import in ObjektDex: Ansprechpartner vor Ort, Koordinaten, eigene Worte der Vorlage */\n` +
+  `export const SPALTEN_OBJEKTDEX: Readonly<Record<string, string>> = {\n` +
+  zeilen(odTabelle) +
   `};\n`;
 if (process.argv.includes('--pruefen')) {
   const alt = readFileSync(ZIEL, 'utf8').replace(/\r\n/g, '\n');
@@ -149,4 +174,4 @@ if (process.argv.includes('--pruefen')) {
   process.exit(alt === text ? 0 : 1);
 }
 writeFileSync(ZIEL, text);
-console.log(`${eintraege.length} Spaltenköpfe (${kopfZahl} deutsche, ${sprachen.length} Sprachen, ${neutralZahl} neutrale Zeiten, ${zusatzZahl} übliche dazu)${streit.size ? `; mehrdeutig, weggelassen: ${[...streit].join(', ')}` : ''}`);
+console.log(`${tabelle.size} Spaltenköpfe, ${odTabelle.size} nur für ObjektDex (${kopfZahl} deutsche, ${sprachen.length} Sprachen, ${neutralZahl} neutrale Zeiten, ${zusatzZahl} übliche dazu)${streit.size ? `; mehrdeutig, weggelassen: ${[...streit].join(', ')}` : ''}`);
