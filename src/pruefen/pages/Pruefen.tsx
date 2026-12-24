@@ -917,6 +917,18 @@ function Formular({ unitId }: { unitId: string }) {
           onChange={(e) => set({ inspectorName: e.target.value })}
         />
       </label>
+      {/* Wo das Gesetz die Funktion im Bericht verlangt, steht das Feld offen: Nach dem Speichern lässt sie sich nicht mehr nachtragen. */}
+      {prueferAngabe && (
+        <label className="field">
+          {prueferAngabe.label}
+          <input
+            value={form.qualification}
+            maxLength={120}
+            placeholder={prueferAngabe.beispiel}
+            onChange={(e) => set({ qualification: e.target.value })}
+          />
+        </label>
+      )}
       <Unterschrift
         value={form.signature}
         onChange={(sig) => {
@@ -928,18 +940,20 @@ function Formular({ unitId }: { unitId: string }) {
         <summary>
           Weitere Angaben
           <span className="muted small">
-            {form.qualification.trim() ? `Qualifikation: ${form.qualification.trim()}` : prueferAngabe ? prueferAngabe.label : 'Qualifikation'} · Notiz
+            {prueferAngabe ? 'Notiz' : `${form.qualification.trim() ? `Qualifikation: ${form.qualification.trim()}` : 'Qualifikation'} · Notiz`}
           </span>
         </summary>
-        <label className="field">
-          {prueferAngabe?.label ?? 'Qualifikation (optional, erscheint im Bericht)'}
-          <input
-            value={form.qualification}
-            maxLength={120}
-            placeholder={prueferAngabe?.beispiel ?? cfg.labels.qualificationExample}
-            onChange={(e) => set({ qualification: e.target.value })}
-          />
-        </label>
+        {!prueferAngabe && (
+          <label className="field">
+            Qualifikation (optional, erscheint im Bericht)
+            <input
+              value={form.qualification}
+              maxLength={120}
+              placeholder={cfg.labels.qualificationExample}
+              onChange={(e) => set({ qualification: e.target.value })}
+            />
+          </label>
+        )}
         <label className="field">
           Notiz (optional)
           <textarea
