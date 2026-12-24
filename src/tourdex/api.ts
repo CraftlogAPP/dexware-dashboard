@@ -459,7 +459,7 @@ export async function setDefaultVehicle(
   if (failed) throw (failed as PromiseRejectedResult).reason;
 }
 
-/** Ort umbenennen/kategorisieren — Koordinaten bleiben unangetastet. */
+/** Ort umbenennen/kategorisieren — Koordinaten bleiben, außer der Standort soll neu bestimmt werden (ortStandort.ts). */
 export async function updatePlace(
   sb: SupabaseClient,
   id: string,
@@ -468,6 +468,8 @@ export async function updatePlace(
     type: SavedPlace['type'];
     address: string | undefined;
     defaultCategory: TripCategory | undefined;
+    latitude?: 0;
+    longitude?: 0;
   },
 ): Promise<void> {
   await patchSyncItem(sb, 'places', id, patch, 'Ort konnte nicht gespeichert werden');
