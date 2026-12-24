@@ -7,6 +7,7 @@ import { datenBild, oeffneDatenBild } from '../../lib/datenBild';
 import { deleteDocument, fetchDocument, fetchProjects } from '../api';
 import { DocumentDialog } from '../dialogs';
 import { TypeBadge } from '../badges';
+import { describeDeadlines, formatDay } from '../deadlineDate';
 import type { DocumentData, Project } from '../types';
 
 export function DocumentDetail() {
@@ -33,6 +34,9 @@ export function DocumentDetail() {
           return <div className="error-box">Dokument nicht gefunden.</div>;
         }
         const a = d.analysis;
+        const auswertung = !!(a && (a.documentType || a.summary || a.keyPoints?.length || a.deadlines?.length || a.actionItems?.length));
+        // Erkanntes Datum je Frist wie in der App; Bezug für Texte ohne Jahr ist das Anlagedatum
+        const fristen = auswertung ? describeDeadlines(a, d.createdAt ? new Date(d.createdAt) : new Date()) : [];
         const project = d.projectId
           ? projects.find((p) => p.id === d.projectId)
           : undefined;
@@ -56,7 +60,7 @@ export function DocumentDetail() {
                   onClick={async () => {
                     if (
                       !window.confirm(
-                        `Dokument „${d.title}" wirklich löschen? Es wird auch in der App gelöscht.`,
+                        `Dokument „${d.title || 'ohne Titel'}“ wirklich löschen? Es wird auch in der App gelöscht.`,
                       )
                     )
                       return;
@@ -74,7 +78,6 @@ export function DocumentDetail() {
               </span>
             </div>
             <p className="muted">
-              {a?.documentType ? `${a.documentType} · ` : ''}
               Hinzugefügt {fmtDate(d.createdAt)}
               {project ? ` · Projekt: ${project.name}` : ''}
               {d.updatedAt && d.updatedAt !== d.createdAt
@@ -82,12 +85,17 @@ export function DocumentDetail() {
                 : ''}
             </p>
 
-            {a?.summary && (
+            {auswertung && <p className="muted small">ⓘ KI-Auswertung – bitte am Dokument prüfen</p>}
+
+            {(a?.documentType || a?.summary) && (
               <>
                 <div className="section-head">
-                  <h2>Zusammenfassung</h2>
+                  <h2>Was ist das?</h2>
                 </div>
-                <div className="card">{a.summary}</div>
+                <div className="card">
+                  {a.documentType && <span className="badge external">{a.documentType}</span>}
+                  {a.summary && <div style={{ marginTop: a.documentType ? 8 : 0, whiteSpace: 'pre-line' }}>{a.summary}</div>}
+                </div>
               </>
             )}
 
@@ -106,19 +114,26 @@ export function DocumentDetail() {
               </>
             )}
 
-            {(a?.deadlines?.length ?? 0) > 0 && (
+            {auswertung && (
               <>
                 <div className="section-head">
-                  <h2>Fristen ({a!.deadlines!.length})</h2>
+                  <h2>Fristen & Termine</h2>
                 </div>
                 <div className="card">
-                  <ul style={{ margin: 0, paddingLeft: 18 }}>
-                    {a!.deadlines!.map((f, n) => (
-                      <li key={n}>
-                        <span className="badge amber">Frist</span> {f}
-                      </li>
-                    ))}
-                  </ul>
+                  {fristen.length === 0 ? (
+                    'Keine konkreten Fristen ✓'
+                  ) : (
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {fristen.map((f, n) => (
+                        <li key={n} style={{ marginBottom: 6 }}>
+                          {f.text}
+                          <div className="muted small">
+                            {f.date ? `Erkanntes Datum: ${formatDay(f.date)}${f.guessedYear ? ' (Jahr angenommen)' : ''}` : 'Kein Datum erkannt'}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               </>
             )}
@@ -126,14 +141,14 @@ export function DocumentDetail() {
             {(a?.actionItems?.length ?? 0) > 0 && (
               <>
                 <div className="section-head">
-                  <h2>Was tun?</h2>
+                  <h2>Was musst du tun?</h2>
                 </div>
                 <div className="card">
-                  <ul style={{ margin: 0, paddingLeft: 18 }}>
+                  <ol style={{ margin: 0, paddingLeft: 20 }}>
                     {a!.actionItems!.map((t, n) => (
                       <li key={n}>{t}</li>
                     ))}
-                  </ul>
+                  </ol>
                 </div>
               </>
             )}
@@ -141,9 +156,9 @@ export function DocumentDetail() {
             {d.notes && (
               <>
                 <div className="section-head">
-                  <h2>Notizen</h2>
+                  <h2>Meine Notizen</h2>
                 </div>
-                <div className="card">{d.notes}</div>
+                <div className="card" style={{ whiteSpace: 'pre-line' }}>{d.notes}</div>
               </>
             )}
 

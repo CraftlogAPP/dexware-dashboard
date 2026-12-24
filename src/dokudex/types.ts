@@ -15,6 +15,9 @@ export const TYPE_LABELS: Record<DocType, string> = {
   other: '📋 Sonstiges',
 };
 
+/** Unbekannter oder fehlender Typ = „Sonstiges“, wie in der App (utils/helpers.js getDocType) */
+export const typVon = (type: unknown): DocType => (typeof type === 'string' && Object.prototype.hasOwnProperty.call(TYPE_LABELS, type) ? (type as DocType) : 'other');
+
 /** Schmale Dokument-Zeile — nur skalare/kleine Felder aus dem data-jsonb. */
 export interface DocumentSummary {
   id: string;
@@ -40,8 +43,9 @@ export interface Analysis {
   summary?: string;
   keyPoints?: string[];
   deadlines?: string[];
+  /** KI-Datum je Frist (ISO), gleiche Reihenfolge wie deadlines */
+  deadlineDates?: (string | null)[];
   actionItems?: string[];
-  recommendation?: string;
 }
 
 export interface DocumentData {

@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { FormDialog, orNull, s, type FormValues } from '../components/form';
 import { updateDocumentHead } from './api';
 import { standHinweis, standVorSpeichern, useStand } from '../lib/zuletztGeaendert';
-import { TYPE_LABELS, type DocType, type Project } from './types';
+import { TYPE_LABELS, typVon, type DocType, type Project } from './types';
 
 /**
  * Dokument-Kopf-Dialog (Bearbeiten) — aus Documents.tsx extrahiert, damit auch
@@ -71,11 +71,11 @@ export function DocumentDialog({
           hint: 'Leer lassen = ohne Projekt',
           options: projects.map((p) => ({ value: p.id, label: p.name })),
         },
-        { key: 'notes', label: 'Notizen', kind: 'textarea' },
+        { key: 'notes', label: 'Meine Notizen', kind: 'textarea' },
       ]}
       initial={{
         title: editing.title,
-        type: editing.type ?? 'other',
+        type: typVon(editing.type),
         projectId: editing.projectId ?? '',
         notes: editing.notes ?? '',
       }}

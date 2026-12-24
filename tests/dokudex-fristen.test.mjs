@@ -3,11 +3,48 @@
 // abgelaufenen („Mit Fristen“). Die Datums-Erkennung ist eine unveränderte Kopie der App-Datei.
 //   Aufruf:  node tests/dokudex-fristen.test.mjs
 import { existsSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { check, ende, lade, quelle } from './q-helfer.mjs';
 
-const APP = 'C:/Users/2easy/Desktop/DokuDex/src/services/deadlineDate.js';
+const APP = `${process.env.DOKUDEX_APP ?? 'C:/Users/2easy/Desktop/DokuDex'}/src/services/deadlineDate.js`;
+// Die App-Dateien importieren sich ohne Endung (.js, Ordner mit index.ts), die Helfer kennen nur „.ts“
+registerHooks({
+  resolve(spec, ctx, next) {
+    try {
+      return next(spec, ctx);
+    } catch (e) {
+      if (!/^\.\.?\//.test(spec) || /\.[a-z]+$/i.test(spec)) throw e;
+      try {
+        return next(`${spec}.js`, ctx);
+      } catch {
+        return next(`${spec}/index.ts`, ctx);
+      }
+    }
+  },
+});
 const WEB = await lade('src/dokudex/deadlineDate.ts');
-if (existsSync(APP)) {
+
+// „vor dem 15.“: Der 15. gehört nicht mehr zur Frist, letzter Tag ist der 14. — ohne App-Ordner geprüft
+const tag = (t, language) => {
+  const r = WEB.parseDeadlineDate(t, { ref: new Date(2026, 11, 1), language });
+  return r.date ? WEB.isoOf(r.date) : null;
+};
+const VOR = [
+  ['Widerspruch vor dem 15.01.2027', undefined, '2027-01-14'],
+  ['Kündigung vor Freitag, dem 15. Januar 2027', undefined, '2027-01-14'],
+  ['Zahlung bis zum 15.01.2027', undefined, '2027-01-15'],
+  ['Nicht vor dem 15.01.2027 bezahlen', undefined, '2027-01-15'],
+  ['14 Tage vor dem 15.01.2027', undefined, '2027-01-15'],
+  ['Pay before January 15, 2027', 'en', '2027-01-14'],
+  ['À payer avant le 15 janvier 2027', 'fr', '2027-01-14'],
+  ["À payer jusqu'au 15 janvier 2027", 'fr', '2027-01-15'],
+  ['Zapłata przed 15 stycznia 2027', 'pl', '2027-01-14'],
+];
+const falsch = VOR.filter(([t, l, soll]) => tag(t, l) !== soll).map(([t, l, soll]) => `${t}: ${tag(t, l)} statt ${soll}`);
+check(`„vor dem 15.“ ist der 14., „bis zum 15.“ der 15. (${VOR.length} Fälle)`, falsch.length === 0, falsch.join('\n        '));
+
+// Stände der App ohne die weiteren Sprachen (vor 24.12.2026) kennen die Regel noch nicht → dort kein Vergleich
+if (existsSync(APP) && existsSync(APP.replace('deadlineDate.js', 'fristSprachen.js'))) {
   // Gleiche Ergebnisse wie die App-Datei an vielen Beispielen (Signalwörter, Bereiche, ohne Jahr, KI-Datum, Englisch)
   const { pathToFileURL } = await import('node:url');
   const A = await import(pathToFileURL(APP).href);
@@ -15,22 +52,27 @@ if (existsSync(APP)) {
     'Zahlung bis 15.01.2025', 'Zahlbar bis 20.12.2026', 'vom 01.01.2026 bis 31.03.2027', '01.01.–31.03.2027', 'Widerspruch bis 05.12.',
     'spätestens 15. Januar 2027', 'due January 15, 2027', 'Rechnungsdatum 10.11.2026, fällig 24.11.2026', '13/01/2027', '03/04/2027',
     'Frist laut Vertrag', 'Kündigung zum 31.12.2026 möglich', 'Termin 31.02.2027', 'bis 15.01.27', 'Abgabe 2027-03-01', '',
+    ...VOR.map(([t]) => t), 'Entro il 5 marzo 2027', 'Vóór 5 maart 2027 opzeggen', 'Do 5 marca 2027', '2027. március 5. előtt', 'március 5-ig', 'Viimeistään 5.3.2027', 'до 5 март 2027 г.',
+    'Betala senast 5 mars 2027', 'Betal før 5. marts 2027', 'Plata până la 5 martie 2027', 'Zaplaťte před 5. březnem 2027', 'vor dem 15.01.2027 um 12 Uhr',
   ];
+  const sprachen = [undefined, 'en', 'fr', 'it', 'nl', 'pl', 'cs', 'ro', 'bg', 'fi', 'sv', 'nb', 'da', 'hu'];
   const refs = [new Date(2026, 11, 1), new Date(2026, 0, 10), new Date(2027, 5, 30)];
   const ai = [null, '2027-02-28', '2026-12-24', 'kaputt'];
   let gleich = 0;
   let verschieden = [];
-  for (const t of texte) for (const ref of refs) for (const a of ai) {
-    const x = A.parseDeadlineDate(t, { ref, aiDate: a });
-    const y = WEB.parseDeadlineDate(t, { ref, aiDate: a });
+  for (const language of sprachen) for (const t of texte) for (const ref of refs) for (const a of ai) {
+    const x = A.parseDeadlineDate(t, { ref, aiDate: a, language });
+    const y = WEB.parseDeadlineDate(t, { ref, aiDate: a, language });
     const k = (r) => JSON.stringify([r.date ? r.date.getTime() : null, r.source, r.guessedYear]);
     if (k(x) === k(y)) gleich++;
-    else verschieden.push(`${t} | ${ref.toDateString()} | ${a}: App ${k(x)} ≠ Web ${k(y)}`);
+    else verschieden.push(`${language ?? 'de'} | ${t} | ${ref.toDateString()} | ${a}: App ${k(x)} ≠ Web ${k(y)}`);
   }
   check(`Fristen-Erkennung = App (${gleich} Fälle)`, verschieden.length === 0, verschieden.slice(0, 3).join('\n        '));
+  const woerter = await import(pathToFileURL(APP.replace('deadlineDate.js', 'fristSprachen.js')).href);
+  check('Fristen-Wörter der weiteren Sprachen = App', JSON.stringify(woerter.FRIST_SPRACHE) === JSON.stringify((await lade('src/dokudex/fristSprachen.ts')).FRIST_SPRACHE));
   const d = new Date(2026, 11, 3);
   check('formatDay/daysUntilDeadline/reminderTimeFor = App', A.formatDay(d) === WEB.formatDay(d) && A.daysUntilDeadline(d, new Date(2026, 11, 1)) === WEB.daysUntilDeadline(d, new Date(2026, 11, 1)) && JSON.stringify(A.reminderTimeFor(d, new Date(2026, 11, 1, 8))) === JSON.stringify(WEB.reminderTimeFor(d, new Date(2026, 11, 1, 8))));
-} else console.log('  (DokuDex-Repo nicht gefunden — Vergleich übersprungen)');
+} else console.log('  (DokuDex-Repo mit fristSprachen.js nicht gefunden — Vergleich übersprungen)');
 
 const F = await lade('src/dokudex/fristen.ts');
 const now = new Date(2026, 11, 1, 9, 0, 0);

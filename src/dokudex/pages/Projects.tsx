@@ -42,7 +42,7 @@ export function Projects() {
     if (!session) return;
     if (
       !window.confirm(
-        `Projekt „${p.name}" wirklich löschen? Die zugeordneten Dokumente bleiben erhalten, verlieren aber die Projekt-Zuordnung.`,
+        `Projekt „${p.name}“ wirklich löschen? Die zugeordneten Dokumente bleiben erhalten, verlieren aber die Projekt-Zuordnung.`,
       )
     )
       return;
@@ -64,7 +64,7 @@ export function Projects() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Ordner zum Gruppieren von Dokumenten — z. B. „Umzug" oder „Steuer 2026".
+        Ordner zum Gruppieren von Dokumenten — z. B. „Umzug“ oder „Steuer 2026“.
       </p>
 
       <LoadGuard state={state}>
