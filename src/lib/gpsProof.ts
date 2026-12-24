@@ -61,7 +61,8 @@ function stamp(label: string, place: string, lat?: number | null, lng?: number |
   if (lat == null || lng == null) return `<div><b>${label}:</b> kein GPS</div>`;
   const warn: string[] = [];
   if (acc != null && acc > GPS_WEAK_M) warn.push(`Ortung ungenau (±${Math.round(acc)} m)`);
-  if (dist != null && dist > Math.max(100, (acc ?? 0) * 2)) warn.push(`${Math.round(dist)} m ${vom(place)} entfernt`);
+  // Höchstens ±100 m zählen: Sonst fehlte die Warnung gerade bei ungefährem Standort (±2000 m)
+  if (dist != null && dist > Math.max(100, Math.min(100, acc ?? 0) * 2)) warn.push(`${Math.round(dist)} m ${vom(place)} entfernt`);
   if (mocked) warn.push('Fake-GPS gemeldet (Android)');
   return `<div><b>${label}</b>${at ? ` ${fmtT(at)}` : ''} · ${lat.toFixed(5)}, ${lng.toFixed(5)}${
     acc != null ? ` · ±${Math.round(acc)} m` : ''

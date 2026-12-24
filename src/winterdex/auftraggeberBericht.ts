@@ -265,10 +265,11 @@ export type VorschauEinsatz = Pick<Operation, 'id' | 'started_at' | 'ended_at' |
     Pick<Operation, 'end_lat' | 'end_accuracy_m' | 'gps_mocked' | 'end_mocked' | 'distance_m' | 'end_distance_m' | 'received_at' | 'entry_hash' | 'nachgetragen' | 'ausfuehrung' | 'zustand'>
   >;
 
-/** GPS-Zustand wie der Server (≤ 100 m bzw. 2× Genauigkeit, kein Fake-GPS, Beginn ODER Ende). */
+/** GPS-Zustand wie der Server (≤ 100 m bzw. 2× Genauigkeit, nur bei höchstens ±100 m, kein Fake-GPS, Beginn ODER Ende). */
 export function gpsZustand(o: VorschauEinsatz): BerichtGps {
   if (o.lat == null && o.end_lat == null) return 'ohne';
-  const nah = (d: number | null | undefined, gen: number | null | undefined) => d != null && d <= Math.max(100, 2 * (gen ?? 0));
+  const nah = (d: number | null | undefined, gen: number | null | undefined) =>
+    d != null && (gen ?? 0) <= 100 && d <= Math.max(100, 2 * (gen ?? 0));
   if (
     (o.lat != null && o.gps_mocked !== true && nah(o.distance_m, o.gps_accuracy_m)) ||
     (o.end_lat != null && o.end_mocked !== true && nah(o.end_distance_m, o.end_accuracy_m))
