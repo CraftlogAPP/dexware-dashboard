@@ -235,7 +235,7 @@ export function Settings() {
       {!isOwner && <div className="info-box">Nur der Inhaber des Betriebs kann diese Einstellungen ändern.</div>}
 
       <form onSubmit={submit}>
-        <fieldset disabled={!isOwner} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+        <fieldset disabled={!isOwner || busy} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
           <div className="section-head">
             <h2>Kontakt auf dem Anlagenpass</h2>
           </div>

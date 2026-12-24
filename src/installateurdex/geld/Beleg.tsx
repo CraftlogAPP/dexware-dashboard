@@ -531,6 +531,8 @@ function Editor({ initial }: { initial: Loaded }) {
         </div>
       )}
 
+      {/* Solange gespeichert oder ausgestellt wird, nichts ändern lassen: Danach steht hier der gespeicherte Stand, Getipptes wäre still weg */}
+      <fieldset disabled={!!busy} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
       <div className="idx-cols" style={{ marginTop: 14 }}>
         <div className="idx-stack">
           {editable && !stored && (
@@ -1094,6 +1096,7 @@ function Editor({ initial }: { initial: Loaded }) {
           {editable && <p className="small muted">Hinweis: Die App prüft die gesetzlichen Pflichtangaben (AT § 11 UStG / DE § 14 UStG). Steuerliche Beratung ersetzt sie nicht.</p>}
         </div>
       </div>
+      </fieldset>
 
       {pickerOpen && (
         <ArticlePicker

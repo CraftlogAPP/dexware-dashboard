@@ -120,7 +120,8 @@ function Form({ initial }: { initial: StoredProfile }) {
   );
 
   return (
-    <>
+    // Beim Speichern gesperrt: Danach steht hier der gespeicherte Stand, dazwischen Getipptes wäre still weg
+    <fieldset disabled={saving} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
       <div className="card">
         <b>{done === checks.length ? '✅ Bereit für Rechnungen' : `Pflichtangaben: ${done} von ${checks.length}`}</b>
         <div className="idx-geld-progress" aria-hidden>
@@ -319,6 +320,6 @@ function Form({ initial }: { initial: StoredProfile }) {
         {msg && (msg.ok ? <span className="idx-ok">✓ {msg.text}</span> : <span className="error-box" style={{ margin: 0 }}>{msg.text}</span>)}
       </div>
       <p className="small muted">Hinweis: Die App prüft die gesetzlichen Pflichtangaben (AT § 11 UStG / DE § 14 UStG). Steuerliche Beratung ersetzt sie nicht.</p>
-    </>
+    </fieldset>
   );
 }

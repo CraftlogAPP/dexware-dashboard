@@ -135,7 +135,7 @@ function Editor({ initialRaw, onReload }: { initialRaw: unknown; onReload: () =>
       await ext.pruefpunkte.save(org.id, value);
       const now = cleanChecks(value);
       setSaved(now);
-      setChecks(now);
+      setChecks((c) => (c === checks ? now : c)); // während des Speicherns weitergetippt: bleibt stehen und gilt als nicht gespeichert
       setConflict(null);
       setOk(true);
     } catch (e) {
