@@ -8,7 +8,7 @@
 // „Entwurf“, Linie unter der Unterschrift, immer hell.
 import { qrSvg } from '../installateurdex/geld/qr';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { compare, COMPARE_LABEL, itemsOf, pointLabel, protocolRooms, readingsOf, verifyUrl, type Akte } from './lib/akte';
+import { compare, COMPARE_LABEL, itemsOf, offenImVergleich, pointLabel, protocolRooms, readingsOf, verifyUrl, type Akte } from './lib/akte';
 import { marksSvg } from './lib/marks';
 import { fmtDay, money } from './lib/util';
 import { DEPOSIT_KINDS, METER_KINDS, OTHER_ROLES, PROTOCOL_KINDS, STATES, type FileRef, type Item, type Land, type Protocol } from './types';
@@ -172,6 +172,9 @@ function sealBox(p: Protocol): string {
   return `<div class="nosign avoid"><b>Entwurf</b> — noch nicht abgeschlossen, ohne Prüfcode.</div>`;
 }
 
+/** Grün heißt geprüft und in Ordnung. „Noch offen“ und „Nicht vorhanden“ bleiben neutral, im Protokoll wie im Vergleich. */
+const zustandFarbe = (s: Item['state']) => (s === 'defect' ? 'red' : s === 'ok' ? 'green' : '');
+
 const anzahl = (n: number, eins: string, viele: string) => `${n} ${n === 1 ? eins : viele}`;
 
 export function protocolHtml(a: Akte, p: Protocol, urls: PhotoUrls): string {
@@ -189,8 +192,7 @@ export function protocolHtml(a: Akte, p: Protocol, urls: PhotoUrls): string {
     const info = [anzahl(its.length, 'Prüfpunkt', 'Prüfpunkte'), mangel ? anzahl(mangel, 'Mangel', 'Mängel') : null, fotos ? anzahl(fotos, 'Foto', 'Fotos') : null].filter(Boolean).join(' · ');
     const rows = its.map((i) => {
       const st = STATES[i.state] ?? STATES.open;
-      const tone = i.state === 'defect' ? 'red' : i.state === 'ok' ? 'green' : '';
-      return `<tr><td style="width:26%"><b>${esc(pointLabel(i.point))}</b></td><td style="width:17%"><span class="pill ${tone}">${esc(st.label)}</span>${i.preexisting ? '<br/><span class="pill amber">schon beim Einzug</span>' : ''}</td><td>${esc(i.note ?? '')}${photosHtml(i.files, urls)}</td></tr>`;
+      return `<tr><td style="width:26%"><b>${esc(pointLabel(i.point))}</b></td><td style="width:17%"><span class="pill ${zustandFarbe(i.state)}">${esc(st.label)}</span>${i.preexisting ? '<br/><span class="pill amber">schon beim Einzug</span>' : ''}</td><td>${esc(i.note ?? '')}${photosHtml(i.files, urls)}</td></tr>`;
     });
     roomBlocks.push(`<h2>${esc(r.name)} <span class="muted" style="font-size:9pt;font-weight:400">· ${esc(info)}</span></h2><table><thead><tr><th>Prüfpunkt</th><th>Zustand</th><th>Notiz &amp; Fotos</th></tr></thead><tbody>${rows.join('')}</tbody></table>`);
   }
@@ -249,14 +251,16 @@ export function protocolHtml(a: Akte, p: Protocol, urls: PhotoUrls): string {
 // ---------------------------------------------------------------------------- Vergleichsbericht (Wohnungs-Paket)
 export function compareHtml(a: Akte, before: Protocol, after: Protocol, urls: PhotoUrls): string {
   const flat = a.flats.find((f) => f.id === before.flat_id);
-  const rows = compare(a, before, after).filter((r) => r.before?.state === 'defect' || r.after?.state === 'defect');
+  const alle = compare(a, before, after);
+  const rows = alle.filter((r) => r.before?.state === 'defect' || r.after?.state === 'defect');
+  const offen = offenImVergleich(alle, after.kind).join(' ');
   // Nachher ist der Auszug oder (ohne Auszug) ein Zwischenstand — so heißt es auch im Bericht
   const nachName = (PROTOCOL_KINDS[after.kind] ?? PROTOCOL_KINDS.move_out).short;
   const stand = erstelltAm();
   const titel = `Vergleich Einzug ↔ ${nachName}`;
   const cell = (i?: Item) =>
     i
-      ? `<span class="pill ${i.state === 'defect' ? 'red' : 'green'}">${esc((STATES[i.state] ?? STATES.open).label)}</span><br/>${esc(i.note ?? '')}${photosHtml(i.files, urls, 2)}`
+      ? `<span class="pill ${zustandFarbe(i.state)}">${esc((STATES[i.state] ?? STATES.open).label)}</span><br/>${esc(i.note ?? '')}${photosHtml(i.files, urls, 2)}`
       : '<span class="muted">nicht erfasst</span>';
   const blocks = rows.map((r) => {
     const lab = COMPARE_LABEL[r.kind];
@@ -275,7 +279,7 @@ export function compareHtml(a: Akte, before: Protocol, after: Protocol, urls: Ph
   </div>
   ${before.seal_code ? `<p>Einzugsprotokoll mit Prüfcode <b>${esc(before.seal_code)}</b> (${esc(verifyUrl(before.seal_code))})</p>` : ''}
   ${after.seal_code ? `<p>${esc((PROTOCOL_KINDS[after.kind] ?? PROTOCOL_KINDS.move_out).label)} mit Prüfcode <b>${esc(after.seal_code)}</b> (${esc(verifyUrl(after.seal_code))})</p>` : ''}
-  ${blocks.length ? blocks.join('') : '<p>Keine Mängel in beiden Protokollen.</p>'}
+  ${blocks.length ? `${offen ? `<p><b>${esc(offen)}</b></p>` : ''}${blocks.join('')}` : `<p>${offen ? `Keine Mängel festgehalten. <b>${esc(offen)}</b>` : 'Keine Mängel in beiden Protokollen.'}</p>`}
   <div class="foot">Erstellt mit Mietzeuge am ${esc(stand)}. „Schon beim Einzug“ heißt: Der Mangel ist im Einzugsprotokoll vermerkt. ${PDF_PHOTO_NOTE} Keine Rechtsberatung.</div>
   </body></html>`;
 }

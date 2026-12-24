@@ -185,6 +185,38 @@ console.log('\n[6 Kaution]');
   check('Kalendertag in Ortszeit (Wien kurz nach Mitternacht)', U.localDay(new Date('2026-12-01T23:30:00Z')) === '2026-12-02');
 }
 
+console.log('\n[6b Keine falsche Entwarnung (wie App c0a6d66)]');
+{
+  const flat = A.flatsSorted(akte.flats)[1];
+  const vor = A.moveInOf(akte, flat.id);
+  const nach = A.moveOutOf(akte, flat.id);
+  const raum = A.protocolRooms(akte, vor)[0];
+  const punkt = (id, protocol_id, point, state) => ({ id, protocol_id, room_id: raum.id, point, state, files: [] });
+  /** Vergleich nur aus diesen Punkten: [Punkt, Einzug, Auszug], null = nicht erfasst */
+  const mit = (...z) => ({ ...akte, items: z.flatMap(([p, e, n], i) => [e && punkt(`e${i}`, vor.id, p, e), n && punkt(`n${i}`, nach.id, p, n)].filter(Boolean)) });
+  const [p1, p2, p3] = [...new Set(A.itemsOf(akte, vor.id).map((i) => i.point))].filter((p) => p !== 'other');
+  const pdf = (a) => PDF.compareHtml(a, vor, nach, {});
+  const arten = (a) => A.compare(a, vor, nach).map((r) => r.kind).join();
+  check('alles geprüft, kein Mangel → „Keine Mängel in beiden Protokollen.“', pdf(mit([p1, 'ok', 'ok'], [p2, 'na', 'na'])).includes('<p>Keine Mängel in beiden Protokollen.</p>'));
+  const offen = pdf(mit([p1, 'ok', 'open'], [p2, 'ok', 'open'], [p3, 'open', 'ok']));
+  check('nie geprüfte Punkte: kein „Keine Mängel in beiden“, Zahl steht dabei', !offen.includes('Keine Mängel in beiden') && offen.includes('Keine Mängel festgehalten. <b>Beim Einzug ist 1 von 3 Punkten nicht geprüft. Beim Auszug sind 2 von 3 Punkten nicht geprüft.</b>'), offen.match(/<p>Keine[^]*?<\/p>/)?.[0]);
+  const gemischt = pdf(mit([p1, 'defect', 'open'], [p2, 'ok', 'ok']));
+  check('neben einem Mangel: Satz oben, Grün nur für „In Ordnung“', gemischt.includes('<p><b>Beim Auszug ist 1 von 2 Punkten nicht geprüft.</b></p>') && gemischt.includes('<span class="pill red">') && !gemischt.includes('<span class="pill green">') && /<span class="pill ">[^<]+<\/span>/.test(gemischt));
+  check('„Nicht vorhanden“ nach einem Mangel ist nicht „unverändert“', arten(mit([p1, 'defect', 'na'], [p2, 'na', 'na'], [p3, 'ok', 'ok'])).split(',').sort().join() === 'same,same,unknown', arten(mit([p1, 'defect', 'na'], [p2, 'na', 'na'], [p3, 'ok', 'ok'])));
+  const sonst = A.compare(mit(['other', 'ok', 'ok'], ['other', null, 'defect']), vor, nach);
+  check('mehrere „Sonstiges“ in einem Raum: jeder eine eigene Zeile, auch der zweite mit Mangel', sonst.length === 3 && sonst.every((r) => r.kind === 'unknown') && sonst.some((r) => r.after?.state === 'defect'), sonst);
+  check('derselbe Punkt doppelt: der Mangel zählt', arten(mit([p1, 'ok', 'ok'], [p1, null, 'defect'])) === 'new_defect');
+
+  const ohne = { ...A.flatsSorted(akte.flats)[0], move_out: null };
+  const protos = [{ kind: 'move_out', status: 'signed', date: '2026-12-01' }, { kind: 'move_out', status: 'draft', date: '2026-12-20' }, { kind: 'move_in', status: 'signed', date: '2026-12-22' }];
+  const laut = DEP.auszugLautProtokoll(protos);
+  const st = DEP.depositStatus(ohne, 'DE', undefined, laut);
+  check('Auszugsprotokoll abgeschlossen, Datum fehlt → „Auszugsdatum fehlt“ statt „Alles gut“', laut === '2026-12-01' && st.state === 'date_missing' && st.tone === 'amber' && st.title === 'Auszugsdatum fehlt' && !st.text.includes('Alles gut'), st);
+  check('nur ein Entwurf oder gar kein Auszugsprotokoll → wie bisher', DEP.auszugLautProtokoll([protos[1], protos[2]]) === null && DEP.depositStatus(ohne, 'DE', undefined, null).state === 'running');
+  check('eingetragener Auszug bleibt, Kaution schon zurück bleibt grün', DEP.depositStatus({ ...ohne, move_out: '2026-07-05' }, 'DE', new Date(2026, 11, 2, 9), laut).state === 'due' && DEP.depositStatus({ ...ohne, deposit_returned_on: '2026-12-10', deposit_returned_amount: ohne.deposit_amount }, 'DE', undefined, laut).state === 'returned');
+  for (const s of ['Kaution', 'Uebersicht']) check(`${s}: rechnet mit dem Auszugsprotokoll`, /depositStatus\(flat, land, undefined, auszugLautProtokoll\(/.test(quelle(`src/mietzeuge/pages/${s}.tsx`)));
+}
+
 console.log('\n[7 Registry]');
 {
   const reg = quelle('src/apps/registry.ts');

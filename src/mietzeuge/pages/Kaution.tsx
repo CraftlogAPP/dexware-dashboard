@@ -2,14 +2,15 @@
 // Richtwerte, keine Rechtsberatung) — dieselbe Rechnung wie die App (lib/deposit.ts). Eintragen/ändern in der App.
 import { useMz } from '../context';
 import { Pill } from '../parts';
-import { depositRule, depositStatus } from '../lib/deposit';
+import { protocolsOf } from '../lib/akte';
+import { auszugLautProtokoll, depositRule, depositStatus } from '../lib/deposit';
 import { daysUntil, fmtDay, money, relDays } from '../lib/util';
 import { DEPOSIT_KINDS } from '../types';
 
 export function KautionPage() {
-  const { flat, land, app } = useMz();
+  const { flat, akte, land, app } = useMz();
   if (!flat) return <p className="muted">Noch keine Wohnung — leg sie in der {app.name}-App an.</p>;
-  const st = depositStatus(flat, land);
+  const st = depositStatus(flat, land, undefined, auszugLautProtokoll(protocolsOf(akte, flat.id)));
   const rule = depositRule(land, flat.deposit_kind);
   return (
     <div className="mz-page mz-narrow">
@@ -24,6 +25,7 @@ export function KautionPage() {
         <div className="mz-label">Stand</div>
         <h2 className="mz-dep-title">{st.title}</h2>
         <p>{st.text}</p>
+        {st.state === 'date_missing' && <p className="muted small">Das Datum trägst du in der {app.name}-App ein, bei der Kaution.</p>}
         <dl className="mz-dl">
           <dt>Kaution</dt>
           <dd>{flat.deposit_amount ? `${money(flat.deposit_amount, land, 2)} · ${(DEPOSIT_KINDS[flat.deposit_kind ?? 'cash'] ?? DEPOSIT_KINDS.cash).label}` : '–'}</dd>

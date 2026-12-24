@@ -1,4 +1,4 @@
-// KOPIE aus Mietzeuge/mobile/src/lib/deposit.ts (Stand 09.12.2026, Mietzeuge 6d706c6, Rechts-Check M8) — gleiche Regeln/Texte wie die App, nur dort ändern und hierher kopieren.
+// KOPIE aus Mietzeuge/mobile/src/lib/deposit.ts (Stand 24.12.2026, Mietzeuge c0a6d66) — gleiche Regeln/Texte wie die App, nur dort ändern und hierher kopieren.
 // Mietzeuge — Kaution: Länderregeln (Richtwerte, keine Rechtsberatung), Zeitplan nach dem Auszug, Status.
 // Quellen (Stand 11/2026):
 //  DE: § 551 BGB (höchstens 3 Nettokaltmieten, Zahlung in 3 Raten möglich, getrennt + verzinst anzulegen).
@@ -11,8 +11,8 @@
 //      macht der Vermieter innert 1 Jahr nach Mietende keinen Anspruch rechtlich geltend, kann der Mieter die
 //      Rückerstattung von der Bank verlangen. Bürgschaft/Kautionsversicherung fallen nicht unter die Sperrkonto-Regel.
 //  Zeitplan: gerechnet ab dem eingetragenen Auszug — das Mietende laut Vertrag kann später liegen (kein eigenes Feld).
-import type { DepositKind, Flat, Land } from '../types';
-import { addMonths, daysUntil, localDay, type Tone } from './util'; // (type-Import: Web-Build mit verbatimModuleSyntax)
+import type { DepositKind, Flat, Land, Protocol } from '../types';
+import { addMonths, daysUntil, fmtDay, localDay, type Tone } from './util'; // (type-Import: Web-Build mit verbatimModuleSyntax)
 
 export interface DepositRule {
   max: string;
@@ -68,7 +68,7 @@ export function depositRule(land: Land, kind?: DepositKind | null): DepositRule 
   };
 }
 
-export type DepositState = 'none' | 'running' | 'waiting' | 'due' | 'overdue' | 'returned';
+export type DepositState = 'none' | 'running' | 'date_missing' | 'waiting' | 'due' | 'overdue' | 'returned';
 
 export interface DepositStatus {
   state: DepositState;
@@ -81,7 +81,15 @@ export interface DepositStatus {
   timeline: { day: string; title: string; text: string; done: boolean }[];
 }
 
-export function depositStatus(f: Flat, land: Land, now = new Date()): DepositStatus {
+/**
+ * Tag des abgeschlossenen Auszugsprotokolls (das neueste). Ohne eingetragenen Auszug ist er der Vorschlag für das Datum, still
+ * eingesetzt wird er nie: Protokoll und Auszug können an verschiedenen Tagen sein.
+ */
+export const auszugLautProtokoll = (protocols: Protocol[]): string | null =>
+  protocols.filter((p) => p.kind === 'move_out' && p.status !== 'draft').map((p) => p.date).sort().pop() ?? null;
+
+/** `laut`: auszugLautProtokoll() der Wohnung. Damit heißt es ohne Auszugsdatum nicht mehr „Alles gut“ (Fund 24.12.2026). */
+export function depositStatus(f: Flat, land: Land, now = new Date(), laut: string | null = null): DepositStatus {
   const amount = f.deposit_amount ?? null;
   const back = f.deposit_returned_amount ?? null;
   const open = amount !== null ? Math.max(0, amount - (back ?? 0)) : null;
@@ -91,6 +99,16 @@ export function depositStatus(f: Flat, land: Land, now = new Date()): DepositSta
   }
   if (f.deposit_returned_on && (open ?? 0) <= 0) {
     return { state: 'returned', tone: 'green', title: 'Kaution zurück', text: 'Die Kaution wurde vollständig zurückgezahlt.', open: 0, timeline: [] };
+  }
+  if (!f.move_out && laut) {
+    return {
+      state: 'date_missing',
+      tone: 'amber',
+      title: 'Auszugsdatum fehlt',
+      text: `Dein Auszugsprotokoll vom ${fmtDay(laut)} ist abgeschlossen. Trag ein, wann du ausgezogen bist. Dann erinnert dich Mietzeuge an die Rückzahlung der Kaution.`,
+      open,
+      timeline: [],
+    };
   }
   // Auszug noch nicht eingetragen oder erst geplant → die Kaution „läuft“ noch, es gibt nichts zurückzufordern
   if (!f.move_out || f.move_out > localDay(now)) {

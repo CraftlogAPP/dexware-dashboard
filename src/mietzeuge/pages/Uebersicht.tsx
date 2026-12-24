@@ -4,7 +4,7 @@ import { BadgeCheck, ChevronRight, FileText } from 'lucide-react';
 import { useMz } from '../context';
 import { PaketHinweis, Pill, PhotoGrid, useSigned } from '../parts';
 import { defectsOf, filePaths, isUnlocked, itemsOf, progress, protocolsOf, sealState } from '../lib/akte';
-import { depositStatus } from '../lib/deposit';
+import { auszugLautProtokoll, depositStatus } from '../lib/deposit';
 import { fmtDay, money } from '../lib/util';
 import { DEPOSIT_KINDS, PROTOCOL_KINDS } from '../types';
 
@@ -27,7 +27,7 @@ export function UebersichtPage() {
   const defects = defectsOf(akte, flat.id);
   const openDefects = defects.filter((d) => d.status !== 'fixed').length;
   const photos = protos.reduce((n, p) => n + progress(itemsOf(akte, p.id)).photos, 0);
-  const dep = depositStatus(flat, land);
+  const dep = depositStatus(flat, land, undefined, auszugLautProtokoll(protos));
   const unlocked = isUnlocked(flat);
   return (
     <div className="mz-page">

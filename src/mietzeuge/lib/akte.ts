@@ -1,8 +1,8 @@
 // Mietzeuge Web — reine Helfer über die geladene Mietakte (ohne React, testbar mit Node: tests/mietzeuge-web.test.mjs).
 // Gleiche Regeln wie die App (Mietzeuge/mobile/src/lib/protocols.ts, data/household.ts, lib/entitlement.ts), aber über
 // übergebene Listen statt über den Gerätespeicher. Nur lesen — geändert wird in der App.
-import type { Defect, FileRef, Flat, Item, PointId, Protocol, Reading, Room } from '../types';
-import { POINTS } from '../types';
+import type { Defect, FileRef, Flat, Item, PointId, Protocol, ProtocolKind, Reading, Room } from '../types';
+import { POINTS, PROTOCOL_KINDS } from '../types';
 
 export const WEB_BASE = 'https://mietzeuge.dexware.app';
 /** Link zur öffentlichen Prüfseite (wie die App, lib/protocols.ts → verifyUrl). */
@@ -138,17 +138,42 @@ export function compare(a: Akte, before: Protocol, after: Protocol): CompareRow[
   for (const room of [...roomMap.values()].sort((x, y) => (x.sort ?? 0) - (y.sort ?? 0) || x.name.localeCompare(y.name))) {
     const points = new Set<PointId>([...b, ...af].filter((i) => i.room_id === room.id).map((i) => i.point));
     for (const point of points) {
-      const bi = b.find((i) => i.room_id === room.id && i.point === point);
-      const ai = af.find((i) => i.room_id === room.id && i.point === point);
+      const bs = b.filter((i) => i.room_id === room.id && i.point === point);
+      const as = af.filter((i) => i.room_id === room.id && i.point === point);
+      // „Weiteren Prüfpunkt hinzufügen“ gibt es je Raum beliebig oft, alle heißen „Sonstiges“. Welcher vom Einzug zu welchem vom Auszug
+      // gehört, ist dann nicht bekannt: jeder eine eigene Zeile, ohne Vergleich. Vorher fehlte jeder ab dem zweiten, auch mit Mangel.
+      if (point === 'other' && (bs.length > 1 || as.length > 1)) {
+        for (const before of bs) out.push({ room, point, before, kind: 'unknown' });
+        for (const after of as) out.push({ room, point, after, kind: 'unknown' });
+        continue;
+      }
+      // Derselbe Punkt doppelt (auf zwei Handys zugleich angelegt): Der Mangel zählt
+      const bi = bs.find((i) => i.state === 'defect') ?? bs[0];
+      const ai = as.find((i) => i.state === 'defect') ?? as[0];
       let kind: CompareKind = 'unknown';
       if (bi?.state === 'defect' && ai?.state === 'defect') kind = 'preexisting';
       else if (bi?.state === 'defect' && ai?.state === 'ok') kind = 'fixed';
       else if (ai?.state === 'defect') kind = bi?.state === 'ok' ? 'new_defect' : 'unknown';
-      else if (ai?.state === 'ok' || ai?.state === 'na') kind = 'same';
+      // „Unverändert“ nur bei gleichem Zustand: „Nicht vorhanden“ nach einem Mangel ist es nicht
+      else if (ai && ai.state !== 'open' && ai.state === bi?.state) kind = 'same';
       out.push({ room, point, before: bi, after: ai, kind });
     }
   }
   return out;
+}
+
+/**
+ * „Keine Mängel“ gilt nur für geprüfte Punkte. Sind im Einzug oder nachher noch welche offen, steht es dabei (wie App).
+ * `rows`: alle Zeilen aus compare(), nicht nur die mit Mangel.
+ */
+export function offenImVergleich(rows: CompareRow[], nachher: ProtocolKind): string[] {
+  const satz = (wo: string, items: (Item | undefined)[]): string | null => {
+    const da = items.filter((i) => i);
+    const offen = da.filter((i) => i?.state === 'open').length;
+    return offen ? `Beim ${wo} ${offen === 1 ? 'ist' : 'sind'} ${offen} von ${da.length} Punkten nicht geprüft.` : null;
+  };
+  const nach = PROTOCOL_KINDS[nachher] ?? PROTOCOL_KINDS.move_out;
+  return [satz(PROTOCOL_KINDS.move_in.short, rows.map((r) => r.before)), satz(nach.short, rows.map((r) => r.after))].filter((s): s is string => !!s);
 }
 
 export const COMPARE_LABEL: Record<CompareKind, { label: string; tone: 'green' | 'amber' | 'red' | 'muted' }> = {
