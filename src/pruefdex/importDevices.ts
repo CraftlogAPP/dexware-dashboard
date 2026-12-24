@@ -492,7 +492,7 @@ export function deviceTemplateSheets(): XlsxSheet[] {
         [{ v: 'QR/Etikett', bold: true }, 'Die Nummer auf dem Prüfetikett. Sie gibt es im Betrieb nur einmal — ein Gerät mit einem schon vergebenen Etikett wird nicht noch einmal angelegt.'],
         [{ v: 'Schutzklasse', bold: true }, 'I, II oder III. Auch „SK 1“, „Schutzklasse II“ oder „schutzisoliert“ werden erkannt.'],
         [{ v: 'Prüfintervall', bold: true }, `In Monaten, z. B. 6, 12 oder 24. Leer = ${INTERVAL_DEFAULT} Monate (Richtwert DGUV Vorschrift 3). Die Frist legt der Arbeitgeber fest.`],
-        [{ v: 'Bisherige Prüfungen', bold: true }, 'Bisherige Prüfungen und Fristen werden nicht übernommen — Prüfungen sind Nachweise mit Messwerten, GPS-Stempel und Prüfcode und entstehen nur in der App. Die Geräte stehen bis zur ersten Prüfung in PrüfDex auf „ungeprüft“. Deine Excel-Liste bleibt dafür deine Quelle.'],
+        [{ v: 'Bisherige Prüfungen', bold: true }, 'Bisherige Prüfungen und Fristen werden nicht übernommen — Prüfungen sind Nachweise mit Messwerten, GPS-Stempel und Prüfcode und entstehen nur in der App oder unter „Vor Ort“. Die Geräte stehen bis zur ersten Prüfung in PrüfDex auf „ungeprüft“. Deine Excel-Liste bleibt dafür deine Quelle.'],
         [{ v: 'Wieder einlesen', bold: true }, 'Auch die Geräteliste aus PrüfDex (Excel) lässt sich einlesen. Was es schon gibt (gleiches Etikett, gleiche Seriennummer oder gleiche Bezeichnung beim selben Kunden), wird erkannt und nicht doppelt angelegt.'],
       ],
     },

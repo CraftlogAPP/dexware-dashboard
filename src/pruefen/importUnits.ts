@@ -602,7 +602,7 @@ export function templateSheets<U, I>(spec: UnitImportSpec<U, I>): XlsxSheet[] {
         [S.one, `Name wie im Dashboard. Unbekannte ${S.many} werden angelegt — mit Adresse und ${spec.siteLabels?.operator ?? 'Betreiber'} aus derselben Zeile. Vorhandene bleiben, wie sie sind.`],
         ['Gratis-Grenze', `Im Gratis-Paket ${cfg.freeSites === 1 ? `ist 1 ${cfg.labels.freeSites?.one ?? `${S.one} (aktiv)`}` : `sind ${cfg.freeSites} ${cfg.labels.freeSites?.many ?? `${S.many} (aktiv)`}`} möglich — neue aktive ${S.many} zählen mit, ${inactive} nicht. Ist die Grenze schon erreicht, legt der Import wie beim Anlegen von Hand keine neuen ${S.many} an (auch keine ${inactive}n); ${U.many} an vorhandenen ${dativePlural(S.many)} gehen weiter.`],
         ['Auswahlfelder', 'Werte wie im Formular. Andere Schreibweisen werden erkannt, was nicht passt, zeigt die Vorschau mit Hinweis.'],
-        [`Letzte ${W.insp.one}`, `Es wird keine ${W.insp.one} angelegt — ${W.insp.many} sind Nachweise mit GPS-Stempel und Prüfcode und entstehen nur in der App. Das Datum kommt als Vermerk in die Notizen neuer ${S.many}; sie stehen bis zur ersten ${W.insp.one} auf „noch nie geprüft“.`],
+        [`Letzte ${W.insp.one}`, `Es wird keine ${W.insp.one} angelegt — ${W.insp.many} sind Nachweise mit GPS-Stempel und Prüfcode und entstehen nur in der App oder unter „Vor Ort“. Das Datum kommt als Vermerk in die Notizen neuer ${S.many}; sie stehen bis zur ersten ${W.insp.one} auf „noch nie geprüft“.`],
         ['Wieder einlesen', `Auch das ${book} (Excel) lässt sich einlesen: Blatt „${book}“ für die ${S.many}, Blatt „${U.many}“ für den Bestand — das Blatt wählst du beim Import. Was es schon gibt, wird erkannt und nicht doppelt angelegt.`],
       ]
     : [
@@ -610,7 +610,7 @@ export function templateSheets<U, I>(spec: UnitImportSpec<U, I>): XlsxSheet[] {
         ['Pflicht', `nur „${U.full}“ (die Bezeichnung). Alle anderen Spalten dürfen leer bleiben oder fehlen.`],
         [S.one, `Name wie im Dashboard. Unbekannte ${S.many} werden mit angelegt — die Adresse dazu aus „${S.one}-Adresse“. Ohne ${S.one} wählst du beim Import ${G.einen} aus der Liste.`],
         ['Auswahlfelder', 'Werte wie im Formular. Andere Schreibweisen werden erkannt, was nicht passt, zeigt die Vorschau mit Hinweis.'],
-        [`Letzte ${W.insp.one}`, `Es wird keine ${W.insp.one} angelegt — ${W.insp.many} sind Nachweise mit GPS-Stempel und Prüfcode und entstehen nur in der App. Das Datum kommt als Vermerk in die Notizen; die ${U.many} stehen bis zur ersten ${W.insp.one} auf „noch nie geprüft“.`],
+        [`Letzte ${W.insp.one}`, `Es wird keine ${W.insp.one} angelegt — ${W.insp.many} sind Nachweise mit GPS-Stempel und Prüfcode und entstehen nur in der App oder unter „Vor Ort“. Das Datum kommt als Vermerk in die Notizen; die ${U.many} stehen bis zur ersten ${W.insp.one} auf „noch nie geprüft“.`],
         ['Wieder einlesen', `Auch das ${book} (Excel) lässt sich einlesen. Was es schon gibt (gleiche Bezeichnung ${G.amSelben} ${S.one}), wird erkannt und nicht doppelt angelegt.`],
       ];
   return [
