@@ -1,6 +1,6 @@
 // SchutzDex — Fälligkeits-Logik, 1:1 aus der App übernommen (SchutzDex/src/lib/due.ts).
 // Bewusst ohne Abhängigkeiten: tests/schutzdex-vor-ort.test.mjs lädt diese Datei UND die der App und vergleicht
-// beide Wert für Wert. Wer hier etwas ändert, muss es in der App genauso ändern (und umgekehrt).
+// beide Wert für Wert (ohne naechsteOffene, offeneMitarbeiter, sammelErinnerung: nur für Karte und Erinnerung der App). Wer hier etwas ändert, muss es in der App genauso ändern (und umgekehrt).
 //
 // Fälligkeits-Logik: Wann ist die nächste jährliche Unterweisung je Mitarbeiter
 // fällig? (ArbSchG § 12 / DGUV Vorschrift 1 § 4 — mindestens einmal jährlich.)
@@ -37,14 +37,17 @@ export const DUE_SOON_DAYS = 30;
 /** So viele Tage vor der Fälligkeit kommt die Vorwarnung (lib/notifications.ts). */
 export const DUE_PRE_DAYS = 14;
 
-export type DueState = 'never' | 'overdue' | 'soon' | 'ok';
+/** 'failed' = das jüngste Ergebnis ist „nicht bestanden“: offen, bis wieder bestanden ist. */
+export type DueState = 'never' | 'failed' | 'overdue' | 'soon' | 'ok';
 
 export interface DueInfo {
   state: DueState;
-  /** Fälligkeitsdatum (letzte bestandene Unterweisung + Gültigkeit); null = noch nie unterwiesen. */
+  /** Fälligkeitsdatum (letzte bestandene Unterweisung + Gültigkeit); null = noch nie unterwiesen oder durchgefallen. */
   dueAt: Date | null;
-  /** Ganze Tage bis zur Fälligkeit (0/negativ = fällig/überfällig); null = noch nie unterwiesen. */
+  /** Ganze Tage bis zur Fälligkeit (0/negativ = fällig/überfällig); null wie bei dueAt. */
   daysLeft: number | null;
+  /** Nur bei 'failed': Tag des Versuchs. */
+  failedAt?: Date;
 }
 
 /** Minimal-Form eines Nachweises für die Fälligkeits-Rechnung. */
@@ -57,21 +60,27 @@ export interface CompletionLike {
 
 const pairKey = (memberId: string, briefingId: string) => `${memberId}|${briefingId}`;
 
+/** Jüngster Nachweis je Paar: wann, und ob bestanden. */
+export interface LetzterNachweis {
+  am: string;
+  bestanden: boolean;
+}
+
 /**
- * Letzter bestandener Nachweis je Paar Mitarbeiter × Unterweisung (ISO-Timestamp). Nur bestandene
- * Nachweise zählen — eine durchgefallene Unterweisung erneuert die Frist nicht. Nachweise ohne
+ * Jüngster Nachweis je Paar Mitarbeiter × Unterweisung. Bis 24.12.2026 zählte nur der letzte BESTANDENE: Wer später
+ * durchfiel, blieb „Unterwiesen ✓“, obwohl die App beim Durchfallen „muss wiederholt werden“ sagt. Nachweise ohne
  * Unterweisung (inzwischen gelöscht) zählen für keine der heutigen Unterweisungen.
  *
  * Früher wurde je Mitarbeiter über ALLE Themen gerechnet: ein bestandenes Thema („Leitern“) färbte den
  * Mitarbeiter ein Jahr grün, obwohl „Gefahrstoffe“ nie unterwiesen war.
  */
-export function lastPassedByPair(completions: CompletionLike[]): Map<string, string> {
-  const map = new Map<string, string>();
+export function letzterNachweisJePaar(completions: CompletionLike[]): Map<string, LetzterNachweis> {
+  const map = new Map<string, LetzterNachweis>();
   for (const c of completions) {
-    if (!c.check_passed || !c.member_id || !c.briefing_id) continue;
+    if (!c.member_id || !c.briefing_id) continue;
     const k = pairKey(c.member_id, c.briefing_id);
     const prev = map.get(k);
-    if (!prev || c.abgeschlossen_am > prev) map.set(k, c.abgeschlossen_am);
+    if (!prev || Date.parse(c.abgeschlossen_am) > Date.parse(prev.am)) map.set(k, { am: c.abgeschlossen_am, bestanden: c.check_passed });
   }
   return map;
 }
@@ -81,10 +90,11 @@ export function lastPassedByPair(completions: CompletionLike[]): Map<string, str
  *  none    — der Betrieb hat noch keine Unterweisung angelegt
  *  ok      — ALLE Unterweisungen aktuell bestanden
  *  soon    — alle aktuell, mindestens eine läuft bald ab
- *  partial — mindestens eine noch nie bestanden, keine abgelaufen (neutral, kein Alarm)
+ *  partial — mindestens eine noch nie gemacht, keine abgelaufen oder durchgefallen (neutral, kein Alarm)
+ *  failed  — bei mindestens einer zuletzt durchgefallen, keine abgelaufen
  *  expired — mindestens eine früher bestandene ist abgelaufen
  */
-export type MemberState = 'none' | 'ok' | 'soon' | 'partial' | 'expired';
+export type MemberState = 'none' | 'ok' | 'soon' | 'partial' | 'failed' | 'expired';
 
 export interface MemberStatus {
   state: MemberState;
@@ -94,7 +104,9 @@ export interface MemberStatus {
   current: number;
   /** Früher bestanden, inzwischen abgelaufen. */
   expired: number;
-  /** Noch nie bestanden. */
+  /** Zuletzt durchgefallen. */
+  failed: number;
+  /** Noch nie gemacht. */
   missing: number;
   /** Früheste Fälligkeit unter den aktuell bestandenen. */
   nextDue: Date | null;
@@ -109,20 +121,22 @@ export interface MemberStatus {
 export function memberStatus(
   memberId: string,
   briefingIds: string[],
-  lastPassed: Map<string, string>,
+  letzte: Map<string, LetzterNachweis>,
   now: Date = new Date(),
 ): MemberStatus {
   const items = briefingIds.map((briefingId) => ({
     briefingId,
-    info: dueInfo(lastPassed.get(pairKey(memberId, briefingId)), now),
+    info: standAus(letzte.get(pairKey(memberId, briefingId)), now),
   }));
   let current = 0;
   let expired = 0;
+  let failed = 0;
   let missing = 0;
   let soon = false;
   let nextDue: Date | null = null;
   for (const { info } of items) {
     if (info.state === 'never') missing++;
+    else if (info.state === 'failed') failed++;
     else if (info.state === 'overdue') expired++;
     else {
       current++;
@@ -131,8 +145,8 @@ export function memberStatus(
     }
   }
   const state: MemberState =
-    items.length === 0 ? 'none' : expired > 0 ? 'expired' : missing > 0 ? 'partial' : soon ? 'soon' : 'ok';
-  return { state, total: items.length, current, expired, missing, nextDue, items };
+    items.length === 0 ? 'none' : expired > 0 ? 'expired' : failed > 0 ? 'failed' : missing > 0 ? 'partial' : soon ? 'soon' : 'ok';
+  return { state, total: items.length, current, expired, failed, missing, nextDue, items };
 }
 
 /** Eine Zeile zum Gesamtstand — ehrlich, aber ohne Alarm, solange nichts abgelaufen ist. */
@@ -143,14 +157,16 @@ export function memberStatusLabel(s: MemberStatus): string {
       return 'Noch keine Unterweisung angelegt';
     case 'ok':
       return s.total === 1
-        ? `Unterwiesen — gültig bis ${fmtDate(s.nextDue!)}`
+        ? `Unterwiesen — nächste Unterweisung fällig am ${fmtDate(s.nextDue!)}`
         : `Alle ${s.total} Unterweisungen aktuell — nächste fällig am ${fmtDate(s.nextDue!)}`;
     case 'soon':
       return `Nächste Unterweisung fällig am ${fmtDate(s.nextDue!)}`;
     case 'partial':
       return von;
+    case 'failed':
+      return `${s.failed} nicht bestanden · ${von}`;
     case 'expired':
-      return `${s.expired} abgelaufen · ${von}`;
+      return [`${s.expired} abgelaufen`, s.failed ? `${s.failed} nicht bestanden` : '', von].filter(Boolean).join(' · ');
   }
 }
 
@@ -165,9 +181,16 @@ export function memberStatusBadge(s: MemberStatus): string {
       return 'Bald fällig';
     case 'partial':
       return `${s.current} von ${s.total}`;
+    case 'failed':
+      return 'Nicht bestanden';
     case 'expired':
       return 'Abgelaufen';
   }
+}
+
+function standAus(l: LetzterNachweis | undefined, now: Date): DueInfo {
+  if (l && !l.bestanden) return { state: 'failed', dueAt: null, daysLeft: null, failedAt: new Date(l.am) };
+  return dueInfo(l?.am, now);
 }
 
 /** Fälligkeit aus der letzten bestandenen Unterweisung (undefined = noch nie unterwiesen). */
@@ -189,6 +212,7 @@ export function fmtDate(d: Date): string {
  */
 export function dueLabel(info: DueInfo): string {
   if (info.state === 'never') return 'Noch nicht unterwiesen';
+  if (info.state === 'failed') return `Nicht bestanden am ${fmtDate(info.failedAt!)} — bitte wiederholen`;
   if (info.state === 'overdue') {
     const days = Math.abs(info.daysLeft ?? 0);
     return days === 0
@@ -198,6 +222,5 @@ export function dueLabel(info: DueInfo): string {
   if (info.state === 'soon') {
     return `Fällig in ${info.daysLeft} ${info.daysLeft === 1 ? 'Tag' : 'Tagen'} — am ${fmtDate(info.dueAt!)}`;
   }
-  return `Gültig bis ${fmtDate(info.dueAt!)} — dann erneut unterweisen`;
+  return `Nächste Unterweisung fällig am ${fmtDate(info.dueAt!)}`;
 }
-

@@ -54,10 +54,10 @@ export function Overview() {
           const activeMembers = members.filter((m) => m.aktiv);
           const memberNames = nameMap(members);
           const briefingTitles = briefingTitleMap(briefings);
-          // Stand wie in der App: jede Unterweisung gilt für jeden aktiven Mitarbeiter, ein Jahr ab dem letzten
-          // bestandenen Nachweis (bueroStand → vorOrt/due.ts). Die Zuweisungen des Büros nutzt die App nicht.
+          // Stand wie in der App: jede Unterweisung gilt für jeden aktiven Mitarbeiter, ein Jahr ab dem jüngsten
+          // Nachweis, zuletzt nicht bestanden = offen (bueroStand → vorOrt/due.ts). Die Zuweisungen des Büros nutzt die App nicht.
           const stand = bueroStand(members, briefings, allCompletions);
-          const faellig = [...stand.abgelaufen, ...stand.bald];
+          const faellig = [...stand.abgelaufen, ...stand.durchgefallen, ...stand.bald];
           const recent = completions.slice(0, 10);
 
           return (
@@ -80,13 +80,20 @@ export function Overview() {
                     {[
                       stand.mitarbeiterAbgelaufen === 0 ? 'bei keinem Mitarbeiter' : 'Mitarbeiter betroffen',
                       stand.bald.length > 0 ? `${stand.bald.length} bald fällig` : '',
-                      // wie die App neutral: noch nie bestanden ist offen, aber nicht „abgelaufen“
+                      // wie die App neutral: noch nie gemacht ist offen, aber nicht „abgelaufen“
                       stand.nochNie > 0 ? `${stand.nochNie}× noch offen` : '',
                     ]
                       .filter(Boolean)
                       .join(' · ')}
                   </div>
                 </div>
+                {stand.mitarbeiterDurchgefallen > 0 && (
+                  <div className="kpi">
+                    <div className="kpi-label">Nicht bestanden</div>
+                    <div className="kpi-value">{stand.mitarbeiterDurchgefallen}</div>
+                    <div className="kpi-sub">Mitarbeiter betroffen · bitte wiederholen</div>
+                  </div>
+                )}
                 <div className="kpi">
                   <div className="kpi-label">Nachweise 30 Tage</div>
                   <div className="kpi-value">{comp30Count}</div>
@@ -118,8 +125,8 @@ export function Overview() {
                             <td className="wrap">{briefingTitles.get(z.briefingId) ?? '—'}</td>
                             <td className="wrap">
                               {dueLabel(z.info)}{' '}
-                              <span className={`badge ${z.info.state === 'overdue' ? 'red' : 'amber'}`}>
-                                {z.info.state === 'overdue' ? 'abgelaufen' : 'bald fällig'}
+                              <span className={`badge ${z.info.state === 'soon' ? 'amber' : 'red'}`}>
+                                {z.info.state === 'overdue' ? 'abgelaufen' : z.info.state === 'failed' ? 'nicht bestanden' : 'bald fällig'}
                               </span>
                             </td>
                           </tr>

@@ -10,7 +10,7 @@ import { fmtDateTime } from '../../lib/format';
 import { MEMBER_GATE_TEXT } from '../pro';
 import type { SdState } from './backend';
 import { useSd } from './context';
-import { dueLabel, lastPassedByPair, memberStatus, memberStatusBadge, memberStatusLabel, type MemberState } from './due';
+import { dueLabel, letzterNachweisJePaar, memberStatus, memberStatusBadge, memberStatusLabel, type MemberState } from './due';
 import { deletePending, emitPendingChanged, withPending, type Pending } from './queue';
 import { briefingStand, useSdList } from './stand';
 
@@ -52,9 +52,9 @@ export function Unterweisungen() {
       <LoadGuard state={state}>
         {(data: SdState) => {
           const active = data.members.filter((m) => m.aktiv);
-          const lastPassed = lastPassedByPair(withPending(data.completions, pending));
+          const letzte = letzterNachweisJePaar(withPending(data.completions, pending));
           const rows = data.briefings
-            .map((b) => ({ b, stand: briefingStand(b.id, active, lastPassed) }))
+            .map((b) => ({ b, stand: briefingStand(b.id, active, letzte) }))
             .sort((x, y) => TONE_ORDER[x.stand.tone] - TONE_ORDER[y.stand.tone] || x.b.titel.localeCompare(y.b.titel, 'de', { numeric: true }));
           return (
             <>
@@ -105,7 +105,7 @@ export function Unterweisungen() {
 }
 
 // ================================================================ Reiter „Mitarbeiter“
-const STATE_BADGE: Record<MemberState, string> = { none: '', ok: 'badge green', soon: 'badge amber', partial: 'badge', expired: 'badge red' };
+const STATE_BADGE: Record<MemberState, string> = { none: '', ok: 'badge green', soon: 'badge amber', partial: 'badge', failed: 'badge red', expired: 'badge red' };
 
 export function Mitarbeiter() {
   const { be, base, orgId } = useSd();
@@ -176,7 +176,7 @@ export function Mitarbeiter() {
 
       <LoadGuard state={state}>
         {(data: SdState) => {
-          const lastPassed = lastPassedByPair(withPending(data.completions, pending));
+          const letzte = letzterNachweisJePaar(withPending(data.completions, pending));
           const briefingIds = data.briefings.map((b) => b.id);
           const titles = new Map(data.briefings.map((b) => [b.id, b.titel]));
           const q = query.trim().toLowerCase();
@@ -231,7 +231,7 @@ export function Mitarbeiter() {
               ) : (
                 <ul className="ez-list" style={{ marginTop: 12 }}>
                   {shown.map((m) => {
-                    const s = memberStatus(m.id, briefingIds, lastPassed);
+                    const s = memberStatus(m.id, briefingIds, letzte);
                     const badge = memberStatusBadge(s);
                     const isOpen = open === m.id;
                     return (
@@ -241,7 +241,7 @@ export function Mitarbeiter() {
                             <b>{m.name}</b>
                             {m.taetigkeit && <span className="muted">{m.taetigkeit}</span>}
                             {m.aktiv ? (
-                              <span className={s.state === 'expired' ? 'pv-bad' : 'muted'}>{memberStatusLabel(s)}</span>
+                              <span className={s.state === 'expired' || s.state === 'failed' ? 'pv-bad' : 'muted'}>{memberStatusLabel(s)}</span>
                             ) : (
                               <span className="muted">inaktiv — wird nicht mehr unterwiesen (Nachweise bleiben)</span>
                             )}
@@ -262,7 +262,7 @@ export function Mitarbeiter() {
                                   <li key={briefingId}>
                                     <span>
                                       <b>{titles.get(briefingId)}</b>
-                                      <span className={info.state === 'overdue' ? 'pv-bad small' : 'muted small'}>{dueLabel(info)}</span>
+                                      <span className={info.state === 'overdue' || info.state === 'failed' ? 'pv-bad small' : 'muted small'}>{dueLabel(info)}</span>
                                     </span>
                                     {m.aktiv && (
                                       <Link to={`${base}/durchfuehren/${briefingId}?wer=${m.id}`} className="btn ghost small">

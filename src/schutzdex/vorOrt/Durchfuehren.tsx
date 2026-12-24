@@ -15,7 +15,7 @@ import { newId } from '../../pruefen/data';
 import type { Member } from '../types';
 import { loadSd, type SdBriefing, type SdState } from './backend';
 import { loadTrainer, saveTrainer, usePendingSync, useSd } from './context';
-import { dueInfo, dueLabel, fmtDate, lastPassedByPair } from './due';
+import { dueInfo, dueLabel, fmtDate, letzterNachweisJePaar, memberStatus } from './due';
 import { pendingKey, submit, withPending, type SubmitOutcome } from './queue';
 import { PASS_RATIO, buildCompletionRow, checkOutcome, contentHashInput, safeQuestions, safeSections } from './rows';
 import { SignPad } from './SignPad';
@@ -69,9 +69,9 @@ export function Unterweisung() {
           const briefing = data.briefings.find((b) => b.id === id);
           if (!briefing) return <div className="error-box">Unterweisung nicht gefunden — gelöscht oder aus einem anderen Betrieb?</div>;
           const active = data.members.filter((m) => m.aktiv).sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }));
-          const lastPassed = lastPassedByPair(withPending(data.completions, pending));
-          const stand = briefingStand(briefing.id, active, lastPassed);
-          const infoOf = (m: Member) => dueInfo(lastPassed.get(`${m.id}|${briefing.id}`));
+          const letzte = letzterNachweisJePaar(withPending(data.completions, pending));
+          const stand = briefingStand(briefing.id, active, letzte);
+          const infoOf = (m: Member) => memberStatus(m.id, [briefing.id], letzte).items[0].info;
           const due = active.filter((m) => infoOf(m).state !== 'ok');
           const questions = safeQuestions(briefing.questions);
           const toggle = (memberId: string) =>
@@ -111,7 +111,7 @@ export function Unterweisung() {
                   <b>Wer wird unterwiesen?</b>
                   <p className="muted small" style={{ marginTop: 4 }}>
                     Mehrere möglich — das Handy geht dann der Reihe nach herum, jeder unterschreibt selbst.
-                    {due.length > 0 && due.length < active.length ? ' Vorausgewählt sind alle, bei denen die Unterweisung fehlt oder abläuft.' : ''}
+                    {due.length > 0 && due.length < active.length ? ' Vorausgewählt sind alle, bei denen die Unterweisung fehlt, nicht bestanden ist oder abläuft.' : ''}
                   </p>
                   <ul className="pv-checks">
                     {active.map((m) => {
@@ -122,7 +122,7 @@ export function Unterweisung() {
                           <button type="button" role="switch" aria-checked={on} className={`kf-check${on ? ' on' : ''}`} onClick={() => toggle(m.id)}>
                             <span className="kf-check-text">
                               {m.name}
-                              <span className={`${info.state === 'overdue' ? 'pv-bad' : 'muted'} small`} style={{ display: 'block', fontWeight: 400 }}>
+                              <span className={`${info.state === 'overdue' || info.state === 'failed' ? 'pv-bad' : 'muted'} small`} style={{ display: 'block', fontWeight: 400 }}>
                                 {[m.taetigkeit, dueLabel(info)].filter(Boolean).join(' · ')}
                               </span>
                             </span>
@@ -473,8 +473,8 @@ function Lauf({ briefing, members, back }: { briefing: SdBriefing; members: Memb
       <p className="muted">
         Die Unterweisung „{briefing.titel}“ wurde für {last.member.name} dokumentiert.
       </p>
-      {last.hadCheck && !last.passed && <p className="pv-bad">Nicht bestanden — bitte wiederholen. Die Jahresfrist wird dadurch nicht erneuert.</p>}
-      {last.validUntil && <p className="kf-ok">Gültig bis {fmtDate(last.validUntil)} — dann erneut unterweisen.</p>}
+      {last.hadCheck && !last.passed && <p className="pv-bad">Nicht bestanden — bitte wiederholen. Bis dahin gilt die Unterweisung als offen.</p>}
+      {last.validUntil && <p className="kf-ok">Nächste Unterweisung fällig am {fmtDate(last.validUntil)} — bei neuen Aufgaben oder Geräten schon früher.</p>}
       <Hinweis outcome={last.outcome} />
 
       {more ? (
