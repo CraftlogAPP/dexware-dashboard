@@ -160,11 +160,23 @@ console.log('\n[5] Kontroll-Status (Ortstag Wien)');
   const ze = HN.kontrollZeile(HN.kontrollStand(eins, [op(0, '2026-12-02T05:00:00Z', 'checked_no_action')], JETZT, TZ));
   check('ein betroffenes Objekt + Strecke: „Das betroffene Objekt ist heute erledigt ✓ · 1 Straßen-Tour betroffen“', ze.zeile === 'Das betroffene Objekt ist heute erledigt ✓ · 1 Straßen-Tour betroffen' && ze.unter === '1 kontrolliert ohne Maßnahme', ze);
   check('noch keiner erledigt → keine Zeile (Karte sagt wie bisher „Betroffen: …“)', HN.kontrollZeile(HN.kontrollStand(d, [], JETZT, TZ)) === null);
-  // rund um die Uhr wie die App (heute = ab 00:00 Wien): abends 16:00 und nachts 23:50 dieselbe Zählung, nach Mitternacht neu
-  const abends = HN.kontrollStand(d, ops, Date.parse('2026-12-02T15:00:00Z'), TZ);
-  const spaet = HN.kontrollStand(d, ops, Date.parse('2026-12-02T22:50:00Z'), TZ);
-  const morgen = HN.kontrollStand(d, ops, Date.parse('2026-12-02T23:10:00Z'), TZ); // 00:10 Wien am 03.12.
-  check('rund um die Uhr wie die App: 16:00 und 23:50 Wien dieselbe Zählung wie morgens, 00:10 am Folgetag 0 erledigt', JSON.stringify(abends) === JSON.stringify(st) && JSON.stringify(spaet) === JSON.stringify(st) && morgen?.erledigt === 0, [abends, spaet, morgen]);
+  // Heißt die Karte „Heute Nacht“ (ab 15 Uhr), zählen nur Einsätze dieser Nacht (24.12.2026, gleiche Fälle wie die App)
+  {
+    const je = (tz, ...orte) => orte.map(([i, iso]) => op(i, iso, 'gritted', 'Salz'));
+    const n = (einsaetze, jetzt, tz = TZ) => HN.kontrollStand(d, einsaetze, Date.parse(jetzt), tz).erledigt;
+    const frueh = je(TZ, ...[0, 1, 2, 3].map((i) => [i, '2026-12-02T04:30:00Z'])); // alle vier um 05:30 Wien
+    check('05:30 gestreut: 14:59 noch „Alle 4 … erledigt ✓“, ab 15:00 (Karte heißt „Heute Nacht“) keiner', n(frueh, '2026-12-02T13:59:00Z') === 4 && n(frueh, '2026-12-02T14:00:00Z') === 0 && n(frueh, '2026-12-02T16:00:00Z') === 0);
+    check('17:00: keine Zeile „erledigt“ mehr (Karte sagt „Betroffen: …“)', HN.kontrollZeile(HN.kontrollStand(d, frueh, Date.parse('2026-12-02T16:00:00Z'), TZ)) === null);
+    const grenze = je(TZ, [0, '2026-12-02T13:59:00Z'], [1, '2026-12-02T14:00:00Z'], [2, '2026-12-02T16:00:00Z'], [3, '2026-12-02T22:59:00Z']); // 14:59, 15:00, 17:00, 23:59 Wien
+    check('um 23:59 zählen 15:00, 17:00 und 23:59, aber nicht 14:59', n(grenze, '2026-12-02T22:59:00Z') === 3);
+    check('00:30: die laufende Nacht zählt weiter ab 15 Uhr des Vortags', n(grenze, '2026-12-02T23:30:00Z') === 3 && n([...grenze, op(0, '2026-12-02T23:20:00Z', 'cleared')], '2026-12-02T23:30:00Z') === 4);
+    check('03:59 noch die Nacht, 04:00 wechselt die Karte auf „Heute“: nur noch Einsätze ab Mitternacht', n(grenze, '2026-12-03T02:59:00Z') === 3 && n(grenze, '2026-12-03T03:00:00Z') === 0 && n(je(TZ, [1, '2026-12-02T23:20:00Z']), '2026-12-03T03:00:00Z') === 1);
+    check('am nächsten Abend zählt die Nacht davor nicht mehr', n([...grenze, op(0, '2026-12-03T01:00:00Z', 'gritted')], '2026-12-03T17:00:00Z') === 0);
+    // Zeitumstellung: Wien 28.03.2027 (02:00 → 03:00) und 25.10.2026 (03:00 → 02:00)
+    check('Nacht der Umstellung im März: 15:00 am Vortag zählt um 03:30, 14:59 nicht, ab 04:00 Tag', n(je(TZ, [0, '2027-03-27T13:59:00Z'], [1, '2027-03-27T14:00:00Z']), '2027-03-28T01:30:00Z') === 1 && n(je(TZ, [1, '2027-03-27T14:00:00Z']), '2027-03-28T02:00:00Z') === 0);
+    check('Nacht der Umstellung im Oktober: 15:00 am Vortag zählt bis 03:59, ab 04:00 Tag', n(je(TZ, [0, '2026-10-24T12:59:00Z'], [1, '2026-10-24T13:00:00Z']), '2026-10-25T02:59:00Z') === 1 && n(je(TZ, [1, '2026-10-24T13:00:00Z']), '2026-10-25T03:00:00Z') === 0);
+    check('Jahreswechsel und andere Zeitzone: Silvester 17:00 zählt um 00:30; Helsinki rechnet in seiner Zeit', n(je(TZ, [0, '2026-12-31T16:00:00Z']), '2026-12-31T23:30:00Z') === 1 && n(je(TZ, [0, '2026-12-02T12:59:00Z'], [1, '2026-12-02T13:00:00Z']), '2026-12-02T13:30:00Z', 'Europe/Helsinki') === 1);
+  }
   check('ohne Einsätze → kein Kontroll-Status', HN.kontrollStand(d, null, JETZT, TZ) === null);
   check('ohne betroffene Objekte → kein Kontroll-Status', HN.kontrollStand({ ...d, je_ort: d.je_ort.map((o) => ({ ...o, ampel: 0 })) }, ops, JETZT, TZ) === null);
   check('Einsatz ohne Maßnahme (ältere Daten) zählt als erledigt, aber in keinem Teil', (() => {

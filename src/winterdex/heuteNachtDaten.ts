@@ -1499,9 +1499,9 @@ export interface HnOp {
 export interface HnKontrollStand {
   /** betroffene Objekte (Ampel ≥ 1) */
   betroffen: number;
-  /** davon heute mit (nicht storniertem) Einsatz */
+  /** davon mit (nicht storniertem) Einsatz im Zeitraum der Karte (heute bzw. diese Nacht) */
   erledigt: number;
-  /** nach dem jeweils LETZTEN Einsatz heute: gestreut (auch geräumt + gestreut), nur geräumt, kontrolliert ohne Maßnahme */
+  /** nach dem jeweils LETZTEN Einsatz: gestreut (auch geräumt + gestreut), nur geräumt, kontrolliert ohne Maßnahme */
   gestreut: number;
   geraeumt: number;
   kontrolliert: number;
@@ -1509,23 +1509,35 @@ export interface HnKontrollStand {
 }
 
 /**
- * Kontroll-Status der betroffenen Objekte: heute = Ortstag des Betriebs ab 00:00 (nie toISOString), rund um die Uhr — gleich wie
- * die App (Team-Lead 02.12.: beide zeigen dasselbe; die frühere Tagesgrenze 04:00–14:59 von erledigtHeute gilt hier nicht). Je
- * Objekt zählt der LETZTE Einsatz heute. null = nichts zu sagen (keine Einsätze geladen, keine betroffenen Objekte).
+ * Zeitraum, für den die Karte gerade steht, als Schlüssel (Ortszeit des Betriebs, nie toISOString). Richtet sich allein nach dem
+ * Namen der Karte (hnTitel): „Heute“ = der Ortstag, „Heute Nacht“ = die laufende Nacht, nach Mitternacht noch die vom Vorabend.
+ */
+function kartenZeitraum(ms: number, tz: string, name: ReturnType<typeof hnTitel>): string {
+  const o = ortsTeile(ms, tz);
+  if (name === 'Heute') return `tag ${o.j}-${o.mo}-${o.t}`;
+  if (hnTitel(ms, tz) !== 'Heute Nacht') return 'tagsüber';
+  const abend = new Date(Date.UTC(o.j, o.mo - 1, o.h < 12 ? o.t - 1 : o.t));
+  return `nacht ${abend.getUTCFullYear()}-${abend.getUTCMonth() + 1}-${abend.getUTCDate()}`;
+}
+
+/**
+ * Kontroll-Status der betroffenen Objekte. Heißt die Karte „Heute“, zählt der Ortstag des Betriebs ab 00:00. Heißt sie „Heute
+ * Nacht“, zählen nur Einsätze dieser Nacht (ab 15 Uhr, nach Mitternacht ab 15 Uhr des Vortags): Wer um 5:30 gestreut hat, hat
+ * die neue Glätte vom Abend noch nicht erledigt (24.12.2026, ersetzt die Festlegung vom 02.12.). Gleiche Regel wie die App. Je
+ * Objekt zählt der LETZTE Einsatz. null = nichts zu sagen (keine Einsätze geladen, keine betroffenen Objekte).
  */
 export function kontrollStand(d: HeuteNacht, ops: ReadonlyArray<HnOp> | null | undefined, jetzt: number, tz: string): HnKontrollStand | null {
   if (!ops) return null;
   const b = betroffen(d);
   if (!b.objekte.length) return null;
   const ziel = new Set(b.objekte);
-  const j = ortsTeile(jetzt, tz);
+  const name = hnTitel(jetzt, tz);
+  const zeitraum = kartenZeitraum(jetzt, tz, name);
   const letzter = new Map<string, { at: number; aktion: string | null }>();
   for (const o of ops) {
     if (o.canceled || !ziel.has(o.property_id)) continue;
     const ms = Date.parse(o.started_at);
-    if (!Number.isFinite(ms) || ms > jetzt + 60_000) continue;
-    const t = ortsTeile(ms, tz);
-    if (t.j !== j.j || t.mo !== j.mo || t.t !== j.t) continue;
+    if (!Number.isFinite(ms) || ms > jetzt + 60_000 || kartenZeitraum(ms, tz, name) !== zeitraum) continue;
     const alt = letzter.get(o.property_id);
     if (!alt || alt.at < ms) letzter.set(o.property_id, { at: ms, aktion: typeof o.action === 'string' ? o.action : null });
   }
