@@ -157,7 +157,7 @@ export function Team() {
               if (
                 !org.share_location &&
                 !window.confirm(
-                  'Standort beim Starten/Beenden einschalten?\n\nBitte dein Team vorher informieren bzw. die Zustimmung einholen (AT: § 10 AVRAG, mit Betriebsrat § 96 ArbVG; DE: § 87 Abs. 1 Nr. 6 BetrVG). Die Zeiterfassung selbst nutzt nie einen Standort.',
+                  'Standort beim Starten/Beenden einschalten?\n\nJeweils einmal beim Tippen auf „Arbeit starten“, „Weiter“ und „Fertig“ — sonst nie, keine Dauer-Ortung.\n\nBitte dein Team vorher informieren bzw. die Zustimmung einholen (AT: § 10 AVRAG, mit Betriebsrat § 96 ArbVG; DE: § 87 Abs. 1 Nr. 6 BetrVG). Die Zeiterfassung selbst nutzt nie einen Standort.',
                 )
               )
                 return;
@@ -188,8 +188,8 @@ export function Team() {
             Monteure dürfen nicht zugewiesene Aufträge selbst übernehmen
           </button>
           <p className="muted small">
-            Die App schickt nur in diesem Moment <b>einmal</b> den Standort mit — so steht der Pin auf der Übersicht dort, wo die Arbeit begonnen hat
-            („angekommen 08:03“). Keine Dauer-Ortung, kein Bewegungsprofil. Vor dem Einschalten das Team informieren bzw. die Zustimmung einholen
+            Jeweils <b>einmal</b> beim Tippen auf „Arbeit starten“, „Weiter“ und „Fertig“ — sonst nie, keine Dauer-Ortung. So steht der Pin auf der
+            Übersicht dort, wo die Arbeit begonnen hat („angekommen 08:03“). Vor dem Einschalten das Team informieren bzw. die Zustimmung einholen
             (AT: § 10 AVRAG, mit Betriebsrat § 96 ArbVG; DE: § 87 Abs. 1 Nr. 6 BetrVG). Die Arbeitszeit-Stempel speichern nie einen Standort.
           </p>
         </div>
