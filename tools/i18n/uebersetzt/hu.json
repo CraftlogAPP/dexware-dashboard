@@ -5260,7 +5260,7 @@
  },
  "wd.exportLists.breitengrad": {
   "de": "Breitengrad",
-  "t": "Szélesség"
+  "t": "Földrajzi szélesség"
  },
  "wd.exportLists.datum": {
   "de": "Datum",
@@ -5382,7 +5382,7 @@
  },
  "wd.exportLists.laengengrad": {
   "de": "Längengrad",
-  "t": "Hosszúság"
+  "t": "Földrajzi hosszúság"
  },
  "wd.exportLists.letzteFahrt": {
   "de": "Letzte Fahrt",
