@@ -159,7 +159,7 @@ export function Routes() {
                 </div>
                 <div className="kpi">
                   <div className="kpi-label">{$t('wd.pages.Routes.abdeckung7Tage')}</div>
-                  <div className="kpi-value">{fmtPct(avgCov == null ? null : Math.round(avgCov * 10) / 10)}</div>
+                  <div className="kpi-value">{fmtPct(avgCov)}</div>
                   <div className="kpi-sub">{withCov.length}{$t('wd.pages.Routes.fahrtenAufStrassenTouren')}</div>
                 </div>
                 <div className="kpi">

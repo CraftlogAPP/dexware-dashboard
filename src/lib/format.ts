@@ -104,3 +104,10 @@ export function addMonthsLocalISO(iso: string, months: number): string {
   t.setDate(Math.min(d, new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate()));
   return toInputDate(t);
 }
+
+/** Anteil (0..1) in ganzen Prozent: 100 nur, wenn wirklich alles erfüllt ist, und 0 nur, wenn gar nichts erfüllt ist. */
+export function ganzeProzent(anteil: number): number {
+  if (anteil >= 1) return 100;
+  if (anteil <= 0) return 0;
+  return Math.min(99, Math.max(1, Math.round(anteil * 100)));
+}

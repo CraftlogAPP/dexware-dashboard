@@ -7,7 +7,7 @@ import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { useOd } from '../context';
 import { einsaetzeMitMangel, nurMangel } from '../nachweisRegeln';
 import { fmtDayLong, fmtTimeB } from '../parts';
-import { aeltesterTermin, heuteObjekt, type HeuteAufgabe } from '../heute';
+import { aeltesterTermin, heuteObjekt, quoteProzent, type HeuteAufgabe } from '../heute';
 import { kalenderEnden, type KalenderEnde, vomLinkVersorgt } from '../kalenderEnde';
 import type { KalenderLink } from '../kalenderLink';
 import { pauseHinweis, type LinkPause } from '../linkPause';
@@ -116,7 +116,7 @@ export function Overview() {
           const done = rows.filter((r) => r.status === 'done').length;
           const overdue = rows.filter((r) => r.status === 'overdue').length;
           const todayOps = ops.filter((o) => !o.canceled && !nurMangel(o, mitMangel) && o.started_at >= new Date(Date.now() - 864e5).toISOString());
-          const pct = withDue.length ? Math.round((done / withDue.length) * 100) : 100;
+          const pct = quoteProzent(done, withDue.length);
           const names = new Map(rows.map((r) => [r.property_id, r.name]));
           return (
             <>
@@ -126,9 +126,12 @@ export function Overview() {
                   <div className="kpi-value">
                     {done} <span className="muted od-kpi-of">{$t('od.pages.Overview.von')}{withDue.length}</span>
                   </div>
-                  <div className="od-progress" aria-hidden>
-                    <span style={{ width: `${pct}%` }} />
-                  </div>
+                  {/* nichts fällig → kein Balken: ein voller sähe aus wie „alles erledigt“ */}
+                  {pct !== null && (
+                    <div className="od-progress" aria-hidden>
+                      <span style={{ width: `${pct}%` }} />
+                    </div>
+                  )}
                 </div>
                 <div className="kpi">
                   <div className="kpi-label">{$t('od.pages.Overview.ueberfaellig')}</div>

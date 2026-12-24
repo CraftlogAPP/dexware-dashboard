@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarPlus, FileText, Handshake, Send } from 'lucide-react';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
+import { ganzeProzent } from '../../lib/format';
 import { useInst } from '../context';
 import { kindInfo } from '../types';
 import { ConfirmDialog, MessageDialog, ShareRing } from './parts';
@@ -43,7 +44,7 @@ export function Garantie() {
         return (
           <>
             <section className="idx-hero aw-hero" aria-label="Garantie in Gefahr">
-              <ShareRing share={share} label={`${Math.round(share * 100)} %`} empty={!r.active} />
+              <ShareRing share={share} label={`${ganzeProzent(share)} %`} empty={!r.active} />
               <div style={{ minWidth: 0 }}>
                 <div className="idx-hero-label">Zu tun</div>
                 <div className="idx-hero-value">{r.entries.length}</div>

@@ -5,7 +5,7 @@ import { LoadGuard, useAsync } from '../../components/ui';
 import { ErsteSchritte } from '../../components/ErsteSchritte';
 import type { ErsteSchritteAdapter } from '../../lib/ersteSchritte';
 import { VOR_ORT_PATH } from '../../pruefen/Scope';
-import { fmtDate } from '../../lib/format';
+import { fmtDate, ganzeProzent } from '../../lib/format';
 import {
   fetchDrivers,
   fetchLicenseChecks,
@@ -132,7 +132,7 @@ export function Overview() {
                   <div className="kpi">
                     <div className="kpi-label">Fuhrpark-Gesundheit</div>
                     <div className="kpi-value">
-                      {health.score == null ? '—' : `${Math.round(health.score * 100)} %`}
+                      {health.score == null ? '—' : `${ganzeProzent(health.score)} %`}
                     </div>
                     <div className="kpi-sub">
                       {health.total} Pflichten (UVV + Kontrollen)
