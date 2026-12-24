@@ -9,11 +9,13 @@ import { check, ende, lade, quelle, WURZEL } from './q-helfer.mjs';
 
 const L = await lade('src/pruefen/landTexte.ts');
 const HEIMAT = ['DE', 'AT', 'CH', 'de', '', null, undefined];
+const RECHTSBEGRIFF = /befähigt|sachkundig/i; // gibt es nur in DE, AT und CH
 const FREMD = /\b(?:DIN|ASR|DGUV|BetrSichV|ArbSchG|TRBS|PSA-V|AStV|VUV|BauAV)\b|Suva|\b\d+ cm\b|jährlich|{{/;
 
 console.log('Überschriften');
 const UE = 'Checkliste (ASR A2.2 / DIN 14406-4)';
 check('DE, AT, CH, ohne Land: unverändert', HEIMAT.every((l) => L.ohneQuelle(l, UE) === UE));
+check('… auch mit Vorsatz', L.ohneQuelle('FR', 'Checkliste (Ablegekriterien nach DGUV I 209-013)') === 'Checkliste' && L.ohneQuelle('AT', 'Stufe (Ampel nach DIN EN 1)') === 'Stufe (Ampel nach DIN EN 1)');
 check('andere Länder: ohne die Vorschrift', ['FR', 'gb', 'LI'].every((l) => L.ohneQuelle(l, UE) === 'Checkliste'));
 check('… mitten im Satz', L.ohneQuelle('FR', 'mit Rechtsgrundlage (BetrSichV / TRBS 2121-1), Checkliste') === 'mit Rechtsgrundlage, Checkliste');
 check('Produktnormen und andere Klammern bleiben', L.ohneQuelle('FR', 'Auffanggurt (EN 361) (optional)') === 'Auffanggurt (EN 361) (optional)');
@@ -34,8 +36,17 @@ check('Abstand des Landes', hinweis('FR') === 'Abstand 6 Monate, geplant alle 6 
 check('sonst der Abstand der App', hinweis('LI') === 'Abstand 24 Monate, geplant alle 2 Jahre.', hinweis('LI'));
 const fr = L.mitLand(beispiel, { land: 'FR' });
 check('was keine neutrale Fassung hat, bleibt', fr.kinds[1].hint === 'bleibt' && fr.checklist[1].hint === 'bleibt' && fr.severities[0].hint === 'bleibt' && fr.checklist[0].label === 'X');
+const geteilt = {
+  ...beispiel,
+  landRecht: { tabelle: { FR: { vorgabe: { a: { monate: 6, pflicht: true, gilt: ['Kraft'] } } }, BG: { vorgabe: { a: { monate: 6, pflicht: true } } }, NO: { vorgabe: { a: { monate: 6, pflicht: false } } } } },
+  neutral: { arten: { a: { label: 'Prüfung neutral', hint: 'empfohlen {{takt}}', hintPflicht: '{{takt}} vorgeschrieben', hintGeteilt: 'Kraft {{eigen}}, sonst {{sonst}}', tage: 365 } }, ampel: 'Stufe' },
+};
+const art = (land) => L.mitLand(geteilt, { land }).kinds[0].hint;
+check('Abstand gilt nur für einen Teil: beide genannt', art('FR') === 'Kraft 6 Monate, sonst 12 Monate', art('FR'));
+check('vorgeschrieben nur, wo es Pflicht ist', art('BG') === 'alle 6 Monate vorgeschrieben' && art('NO') === 'empfohlen alle 6 Monate' && art('GB') === 'empfohlen alle 12 Monate', [art('BG'), art('NO'), art('GB')]);
+check('Name der Prüfart und der Ampel', L.artName(geteilt, 'GB', 'a', 'Prüfung (DIN 1)') === 'Prüfung neutral' && L.artName(geteilt, 'GB', 'b', 'B (DIN 1)') === 'B' && HEIMAT.every((l) => L.artName(geteilt, l, 'a', 'Prüfung (DIN 1)') === 'Prüfung (DIN 1)') && L.mitLand(geteilt, { land: 'GB' }).labels.severityTitle === 'Stufe');
 check('das Original bleibt unberührt', beispiel.kinds[0].label === 'Prüfung (DIN 1)' && beispiel.checklist[0].hint === '30 cm');
-check('Excel-Listen: Prüfart und Ergebnis ohne die Vorschrift', (quelle('src/lib/pruefExport.ts').match(/ohneQuelle\((?:input\.)?org\.land, /g) ?? []).length === 4);
+check('Excel-Listen: Prüfart und Ergebnis ohne die Vorschrift', (quelle('src/lib/pruefExport.ts').match(/ohneQuelle\((?:input\.)?org\.land, |artName\(cfg, org\.land, /g) ?? []).length === 4);
 check('„Vor Ort“ nimmt die Texte des Landes', quelle('src/pruefen/Scope.tsx').includes('cfg: mitLand(cfg, orgRow),'));
 
 for (const app of readdirSync(path.join(WURZEL, 'src'))) {
@@ -47,17 +58,25 @@ for (const app of readdirSync(path.join(WURZEL, 'src'))) {
   const n = cfg.neutral;
   const kennt = (texte, liste) => Object.keys(texte ?? {}).every((id) => liste.some((x) => x.id === id));
   check('neutrale Texte gehören zu echten Arten, Punkten und Stufen', kennt(n.arten, cfg.kinds) && kennt(n.punkte, cfg.checklist) && kennt(n.stufen, cfg.severities));
-  for (const land of [...Object.keys(cfg.landRecht.tabelle).filter((l) => !HEIMAT.includes(l)), 'LI', 'US']) {
+  const { RECHT } = await lade(`src/${app}/recht.ts`);
+  for (const land of [...Object.keys(RECHT).filter((l) => !HEIMAT.includes(l)), 'LI', 'US']) {
     const c = L.mitLand(cfg, { land });
     const texte = [...c.kinds, ...c.checklist, ...c.severities].flatMap((x) => [x.label, x.short, x.hint]).concat(c.labels.checklist, c.labels.qualificationExample).filter(Boolean);
     const falsch = texte.filter((t) => FREMD.test(t));
     check(`${land}: keine deutsche Regel, kein festes Maß`, falsch.length === 0, falsch);
+    const neu = c.kinds.filter((k) => n.arten?.[k.id]?.label).flatMap((k) => [k.label, k.hint]);
+    if (neu.length) check(`${land}: Name der Prüfart ohne Begriffe aus DE, AT und CH`, !neu.concat(c.labels.qualificationExample).some((t) => RECHTSBEGRIFF.test(t)), neu);
     const ids = (l) => l.map((x) => x.id).join();
     check(`${land}: dieselben Arten, Punkte und Stufen`, ids(c.kinds) === ids(cfg.kinds) && ids(c.checklist) === ids(cfg.checklist) && ids(c.severities) === ids(cfg.severities));
   }
   for (const seite of readdirSync(path.join(WURZEL, `src/${app}/pages`))) {
-    const offen = quelle(`src/${app}/pages/${seite}`).split('\n').filter((z) => /\((?:ASR|DIN|DGUV|BetrSichV|TRBS|DE: )/.test(z) && !z.includes('ohneQuelle(') && !/^\s*(?:\/\/|\*|\{\/\*)/.test(z));
+    const offen = quelle(`src/${app}/pages/${seite}`).split('\n').filter((z) => /\((?:Ablegekriterien nach )?(?:ASR|DIN|DGUV|BetrSichV|TRBS|DE: )/.test(z) && !z.includes('ohneQuelle(') && !/^\s*(?:\/\/|\*|\{\/\*)/.test(z));
     check(`${seite}: deutsche Regel nur über ohneQuelle()`, offen.length === 0, offen);
   }
+  if (Object.values(n.arten ?? {}).some((a) => a.label))
+    for (const d of ['report.ts', ...readdirSync(path.join(WURZEL, `src/${app}/pages`)).map((s) => `pages/${s}`)]) {
+      const direkt = quelle(`src/${app}/${d}`).split('\n').filter((z) => /INSPECTION_LABELS\[/.test(z) && !z.includes('artName('));
+      check(`${d}: Name der Prüfart nur über artName()`, direkt.length === 0, direkt);
+    }
 }
 ende();
