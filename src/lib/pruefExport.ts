@@ -21,6 +21,7 @@ import { downloadXlsx, ExportNotice, type XlsxCell, type XlsxColumn, type XlsxSh
 import { fmtDateTime, toInputDate, todayLocalISO } from './format';
 import type { Org } from './orgApi';
 import { fristRegel, landFristText, mitPlan, vorlaufTage } from '../pruefen/abstand';
+import { ohneQuelle } from '../pruefen/landTexte';
 import { isSiteMode, siteFkOf, sitesPathOf, wordsOf, type PruefConfig } from '../pruefen/config';
 import { mangelJeEinheit, mangelJeOrt, type MangelStand } from '../pruefen/ortsStand';
 import { teileOhneEintrag } from '../pruefen/ohneEintrag';
@@ -263,7 +264,7 @@ function setup<U extends RawUnit, I extends RawInspection>(spec: PruefExportSpec
   const rank = (severity: string) => cfg.severities.findIndex((s) => s.id === severity);
   const sevShort = (severity: string) => cfg.severities.find((s) => s.id === severity)?.short ?? severity;
   const sevLabel = (severity: string) => cfg.severities.find((s) => s.id === severity)?.label ?? severity;
-  const kindLabel = (type: string) => spec.kindLabels[type] ?? cfg.kinds.find((k) => k.id === type)?.label ?? type;
+  const kindLabel = (type: string) => ohneQuelle(org.land, spec.kindLabels[type] ?? cfg.kinds.find((k) => k.id === type)?.label ?? type);
   const ruleLines: [string, string][] = [
     [
       'Frist',
@@ -688,7 +689,7 @@ function unitBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
       yesNo(retired),
       last?.started_at ?? null,
       last ? c.kindLabel(last.type) : null,
-      res?.summary ?? null,
+      res ? ohneQuelle(input.org.land, res.summary) : null,
       res?.defects ?? null,
       last?.inspector_name ?? null,
       stand.lastMain ?? null,
@@ -811,7 +812,7 @@ function siteBook<U extends RawUnit, I extends RawInspection, D extends RawDefec
       inUse.get(s.id) ?? 0,
       last?.started_at ?? null,
       last ? c.kindLabel(last.type) : null,
-      res?.summary ?? null,
+      res ? ohneQuelle(input.org.land, res.summary) : null,
       res?.defects ?? null,
       last?.inspector_name ?? null,
       due.lastMain ?? null,
@@ -1016,7 +1017,7 @@ export function buildInspectionList<U extends RawUnit, I extends RawInspection>(
       siteName(i),
       ...unitCell(i),
       c.kindLabel(i.type),
-      r.summary,
+      ohneQuelle(input.org.land, r.summary),
       r.defects,
       ...(spec.inspectionExtra ? spec.inspectionExtra.cells(i, unitOf(i)) : []),
       ...(land ? [land.cell(i, unitOf(i), input.org)] : []),

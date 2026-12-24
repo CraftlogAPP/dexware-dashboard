@@ -14,6 +14,7 @@
 //                       (Gerüst, Regalzeile, Spielgerät) — oder keine („Lager allgemein“).
 
 import type { RechtTabelle } from './abstand.ts';
+import type { NeutraleTexte } from './landTexte.ts';
 
 export type CheckResult = 'ok' | 'defect' | 'na';
 export type Tone = 'green' | 'amber' | 'red';
@@ -318,6 +319,8 @@ export interface PruefConfig {
    * 'drive_type'); sie muss in unitSelect stehen. In DE, AT, CH und ohne Land bleibt es immer bei dueIntervalDays.
    */
   landRecht?: { tabelle: RechtTabelle; artSpalte?: string };
+  /** Optional: Hinweise für Betriebe außerhalb von Deutschland, Österreich und der Schweiz (landTexte.ts → mitLand). */
+  neutral?: NeutraleTexte;
   /** Optional (HebeDex): Eine Prüfung kann den nächsten Termin aus einem Prüfplan nennen, er geht der Frist vor (due.ts → planTermin). */
   planTermin?: boolean;
   /** Optional: ab so vielen Tagen Rest gilt die Fälligkeits-Art als „bald fällig“ (Standard 30; GerüstDex 14). */
