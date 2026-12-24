@@ -811,7 +811,7 @@ registrieren({
   'rahmen.lib.webOnboarding.zBMetallbauMueller': 'z. B. Metallbau Müller GmbH',
   'rahmen.lib.webOnboarding.dieWahlSteuertFristen': 'Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: mindestens alle 12 Monate durch eine befähigte Person (DGUV Regel 109-017, BetrSichV), Rundstahlketten zusätzlich alle 3 Jahre Rissprüfung. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Bewerten darf nur die befähigte Person — HebeDex dokumentiert.',
   'rahmen.lib.webOnboarding.zBGeruestbauMueller': 'z. B. Gerüstbau Müller GmbH',
-  'rahmen.lib.webOnboarding.dieTrbs21211': 'Die TRBS 2121-1 konkretisiert die Prüfpflichten der BetrSichV — ergänzt durch die DGUV Information 201-011 (Arbeiten auf Gerüsten).',
+  'rahmen.lib.webOnboarding.dieTrbs21211': 'Die TRBS 2121-1 konkretisiert die Prüfpflichten der BetrSichV — ergänzt durch die DGUV Information 201-011 (Verwendung von Arbeits-, Schutz- und Montagegerüsten).',
   'rahmen.lib.webOnboarding.inspektionen': 'Inspektionen',
   'rahmen.lib.webOnboarding.zBLogistikMueller': 'z. B. Logistik Müller GmbH',
   'rahmen.lib.webOnboarding.dieDinEn15635': 'Die DIN EN 15635 gilt europaweit als anerkannte Regel der Technik — in Deutschland ergänzt durch die DGUV Regel 108-007.',
