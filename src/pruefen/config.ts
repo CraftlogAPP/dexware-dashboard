@@ -317,8 +317,9 @@ export interface PruefConfig {
   /**
    * Optional: Prüfabstand anderer Länder (abstand.ts). `artSpalte` = Spalte der Einheit, von der er abhängen kann (ToreDex:
    * 'drive_type'); sie muss in unitSelect stehen. In DE, AT, CH und ohne Land bleibt es immer bei dueIntervalDays.
+   * `prueferAngabe` = Beschriftung des Felds „Qualifikation“, wo das Gesetz die Funktion der prüfenden Person im Bericht verlangt.
    */
-  landRecht?: { tabelle: RechtTabelle; artSpalte?: string };
+  landRecht?: { tabelle: RechtTabelle; artSpalte?: string; prueferAngabe?: (land: string | null) => { label: string; beispiel: string } | null };
   /** Optional: Hinweise für Betriebe außerhalb von Deutschland, Österreich und der Schweiz (landTexte.ts → mitLand). */
   neutral?: NeutraleTexte;
   /** Optional (HebeDex): Eine Prüfung kann den nächsten Termin aus einem Prüfplan nennen, er geht der Frist vor (due.ts → planTermin). */

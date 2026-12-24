@@ -69,6 +69,29 @@ export async function bericht(app, land) {
   }));
   return buildReportHtml(org, ort, pruefungen, [], [], 'Dezember 2026');
 }
+/** GerüstDex: Angaben, die Großbritannien und Irland im Bericht verlangen (Schedule 7 bzw. Schedule 5). */
+async function geruestPflicht() {
+  const { buildReportHtml } = await web('src/geruestdex/report.ts');
+  const { GERUESTDEX_VOR_ORT } = await web('src/geruestdex/vorOrt.ts');
+  const mangel = (x) => ({ id: 'm', site_id: 's', inspection_id: null, title: 'Belag <lose>', description: null, severity: 'red', scaffold_id: 'g', scaffold_blocked: false, status: 'open', reporter_name: 'Max', resolver_name: null, resolution_note: null, resolved_at: null, created_at: '2026-12-02T08:00:00Z', photo_urls: [], resolution_photo_urls: [], ...x });
+  const ort = { id: 's', name: 'Baustelle', address: 'Weg 1', operator_name: 'Bau & Co', operator_contact: 'High Street 1, Leeds' };
+  const geruest = [{ id: 'g', name: 'Gerüst Nord', category: 'Fassade', load_class: null, width_class: null, erected_at: null, erected_by: null, retired: false }];
+  const html = (land, damages = [], offen, site = ort) => buildReportHtml({ id: 'o', name: 'Muster', land, address: null }, site, [], damages, geruest, 'Dezember 2026', true, undefined, offen);
+  const ALLE = ['Auftraggeber (Name und Anschrift): Bau &amp; Co, High Street 1, Leeds</div>', '<th>Geprüft von (Name, Funktion)</th>', '<h2>Weitere nötige Maßnahmen</h2>'];
+  for (const land of ['GB', 'IE']) {
+    check(`${land}: Auftraggeber mit Anschrift, Funktion, Maßnahmen`, ALLE.every((x) => html(land).includes(x)), ALLE.find((x) => !html(land).includes(x)));
+    check(`${land}: nichts offen → „Keine“`, html(land, [mangel({ status: 'resolved' })]).includes('Keine. Es ist kein offener Mangel erfasst.'));
+    check(`${land}: offener Mangel mit Ort`, html(land, [mangel({})]).includes('<li>Gerüst Nord: Belag &lt;lose&gt; — Mangel beheben</li>'));
+    const alt = html(land, [], [mangel({ scaffold_id: null, scaffold_blocked: true })]);
+    check(`${land}: offener Mangel von vor dem Zeitraum, gesperrt`, alt.includes('<li>Baustelle allgemein: Belag &lt;lose&gt; — Mangel beheben, Bereich bis dahin gesperrt lassen</li>') && !alt.includes('Mängel im Zeitraum'));
+    check(`${land}: Auftraggeber fehlt → Strich`, html(land, [], [], { ...ort, operator_name: null, operator_contact: ' ' }).includes('Auftraggeber (Name und Anschrift): —</div>'));
+    check(`${land}: „Vor Ort“ fragt nach der Funktion`, GERUESTDEX_VOR_ORT.landRecht.prueferAngabe(land)?.label.startsWith('Funktion und Qualifikation'));
+  }
+  for (const land of ['DE', 'AT', 'CH', 'FI', undefined]) {
+    const h = html(land, [mangel({})], [mangel({})]);
+    check(`${land}: ohne diese Angaben, Auftraggeber wie bisher`, !ALLE.slice(1).some((x) => h.includes(x)) && h.includes('<div class="meta">Auftraggeber/Bauherr: Bau &amp; Co</div>') && h.includes('<th>Geprüft von</th>') && GERUESTDEX_VOR_ORT.landRecht.prueferAngabe(land ?? null) === null);
+  }
+}
 /** [4] */
 async function oesterreich() {
   const app = (name, datei, muster) => {
@@ -147,5 +170,7 @@ console.log('Österreich: gurtdex, hebedex');
 await oesterreich();
 console.log('spieldex: Norm je Land');
 await spieldex();
+console.log('geruestdex: Pflichtangaben');
+await geruestPflicht();
 console.log(`\n${ok} ok, ${bad} Fehler`);
 process.exitCode = bad ? 1 : 0;

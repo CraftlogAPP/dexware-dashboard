@@ -8,6 +8,7 @@ import { useAusAdresse } from '../../lib/ausAdresse';
 import { fmtDate, parseLocalDate, toInputDate } from '../../lib/format';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import {
+  fetchDamages,
   fetchDamagesForReport,
   fetchWeiterOffen,
   fetchInspectionsForReport,
@@ -15,7 +16,7 @@ import {
   fetchSites,
 } from '../api';
 import { buildReportHtml } from '../report';
-import type { Site } from '../types';
+import { berichtMitPflichtangaben, type Site } from '../types';
 import { fetchOrgPro } from '../../lib/proStand';
 
 export function Report() {
@@ -46,7 +47,7 @@ export function Report() {
       const opened = await openReportWindowAfter(async () => {
         const fromDate = parseLocalDate(from);
         const toDate = parseLocalDate(to);
-        const [inspections, damages, scaffolds, pro, offen] = await Promise.all([
+        const [inspections, damages, scaffolds, pro, offen, offeneMaengel] = await Promise.all([
           fetchInspectionsForReport(client, siteId, fromDate, toDate),
           fetchDamagesForReport(client, siteId, fromDate, toDate),
           fetchScaffolds(client, siteId),
@@ -54,6 +55,8 @@ export function Report() {
           fetchOrgPro(client, app.id),
           // Älteres, das noch offen ist: eigener Abschnitt, und „alle behoben“ nur, wenn es nichts gibt
           fetchWeiterOffen(client, siteId, fromDate, toDate),
+          // Großbritannien und Irland: „Weitere nötige Maßnahmen“ nennt alles Offene, auch von vor dem Zeitraum
+          berichtMitPflichtangaben(orgCtx.org.land) ? fetchDamages(client, { siteId, status: 'open' }) : undefined,
         ]);
         const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;
         const html = buildReportHtml(
@@ -65,6 +68,7 @@ export function Report() {
           periodLabel,
           pro,
           offen,
+          offeneMaengel,
         );
         return html;
       });

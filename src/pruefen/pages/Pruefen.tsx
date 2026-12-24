@@ -62,6 +62,7 @@ import {
   type Draft,
   type FormValues,
 } from '../store';
+import { landVon } from '../abstand';
 import { Unterschrift } from '../Unterschrift';
 
 const RESULTS: CheckResult[] = ['ok', 'defect', 'na'];
@@ -121,7 +122,8 @@ interface Subject {
 }
 
 function Formular({ unitId }: { unitId: string }) {
-  const { be, cfg, userId, orgId, base } = usePruef();
+  const { be, cfg, userId, orgId, base, org } = usePruef();
+  const prueferAngabe = cfg.landRecht?.prueferAngabe?.(landVon(org)) ?? null;
   const app = cfg.appId;
   const U = cfg.labels.unit;
   const S = cfg.labels.site;
@@ -964,15 +966,15 @@ function Formular({ unitId }: { unitId: string }) {
         <summary>
           Weitere Angaben
           <span className="muted small">
-            {form.qualification.trim() ? `Qualifikation: ${form.qualification.trim()}` : 'Qualifikation'} · Notiz
+            {form.qualification.trim() ? `Qualifikation: ${form.qualification.trim()}` : prueferAngabe ? prueferAngabe.label : 'Qualifikation'} · Notiz
           </span>
         </summary>
         <label className="field">
-          Qualifikation (optional, erscheint im Bericht)
+          {prueferAngabe?.label ?? 'Qualifikation (optional, erscheint im Bericht)'}
           <input
             value={form.qualification}
             maxLength={120}
-            placeholder={cfg.labels.qualificationExample}
+            placeholder={prueferAngabe?.beispiel ?? cfg.labels.qualificationExample}
             onChange={(e) => set({ qualification: e.target.value })}
           />
         </label>

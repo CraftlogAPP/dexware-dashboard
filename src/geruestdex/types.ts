@@ -214,6 +214,12 @@ export interface DamageWithPhotos extends Damage {
 }
 
 // Rechtsgrundlage je Land — erscheint im Berichtskopf (wie mobile pdf/report.ts).
+/**
+ * Großbritannien (Work at Height Regulations 2005, Schedule 7) und Irland (S.I. 299/2007, Schedule 5) schreiben den Inhalt des
+ * Prüfberichts vor: Name und Anschrift des Auftraggebers, Funktion der prüfenden Person, noch nötige Maßnahmen. Wie in der App.
+ */
+export const berichtMitPflichtangaben = (land: string | null | undefined): boolean => /^(GB|IE)$/i.test(land ?? '');
+
 export const LEGAL_BASIS: Record<Org['land'], string> = {
   DE: 'Grundlage: Prüfpflicht des Arbeitgebers (BetrSichV §§ 3, 14; ArbSchG) i. V. m. TRBS 2121-1 (Gefährdung durch Absturz — Gerüste) und DGUV Information 201-011 (Verwendung von Arbeits-, Schutz- und Montagegerüsten); Ausführung nach DIN EN 12811-1.',
   AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) und Bauarbeiterschutzverordnung (BauV, §§ 55–73 Gerüste; Prüfung durch eine fachkundige Person nach § 61: vor der ersten Benützung, nach längeren Unterbrechungen und Schlechtwetter, bei sonstigen Gerüsten mindestens wöchentlich, bei Systemgerüsten mindestens monatlich) i. V. m. ÖNORM EN 12811-1.',

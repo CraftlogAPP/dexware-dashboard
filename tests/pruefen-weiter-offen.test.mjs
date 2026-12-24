@@ -84,7 +84,7 @@ for (const [a, weg] of Object.entries(APPS)) {
     check(`${a}: scheitert „${tabelle}“, gibt es einen Fehler statt eines beruhigenden Berichts`, fehler !== null && !(fehler instanceof TypeError), String(fehler));
   }
   const seite = quelle(`src/${a}/pages/Report.tsx`);
-  check(`${a}: die Seite lädt es im selben Zug und gibt es weiter`, /pro, offen\] = await Promise\.all\(\[[\s\S]{0,700}fetchWeiterOffen\(client, \w+Id, fromDate, toDate\),\n\s+\]\);/.test(seite) && /\n {10}pro,\n {10}offen,\n {8}\);/.test(seite));
+  check(`${a}: die Seite lädt es im selben Zug und gibt es weiter`, /pro, offen(?:, offeneMaengel)?\] = await Promise\.all\(\[[\s\S]{0,700}fetchWeiterOffen\(client, \w+Id, fromDate, toDate\),\n[\s\S]{0,300}?\]\);/.test(seite) && /\n {10}pro,\n {10}offen,\n(?: {10}offeneMaengel,\n)? {8}\);/.test(seite));
 }
 
 // Mehr als eine Seite (der Server liefert höchstens 1000 Zeilen je Abfrage)
