@@ -100,12 +100,25 @@ const roh = (o, x = {}) => ({ v: 1, jetzt: '2026-12-02T07:00:00Z', tag_ab: tagAb
   check('gelesen: 2 Objekte, 5 Mitglieder', s && s.o.length === 2 && s.mitglieder === 5);
   check('wieder fällig erkannt (Neuschnee nach Einsatz heute)', s.o[1].wieder === true && s.o[0].wieder === false);
   check('„dort“: nur andere', s.o[1].d.length === 1 && s.o[1].d[0].n === 'Eva Berger');
-  check('kaputt → null (Rückfall)', M.leseTeamStand({ v: 2 }) === null && M.leseTeamStand(roh([{ id: 1 }])) === null && M.leseTeamStand({ ...roh([]), gleich: true }) === null && M.leseTeamStand(null) === null);
-  check('laden: Fehler → null', (await M.ladeTeamStand({ rpc: async () => ({ data: null, error: { code: 'PGRST202' } }) }, 'org1')) === null);
-  check('laden: wirft → null', (await M.ladeTeamStand({ rpc: async () => { throw new Error('Netz'); } }, 'org1')) === null);
+  check('kaputt → null', M.leseTeamStand({ v: 2 }) === null && M.leseTeamStand(roh([{ id: 1 }])) === null && M.leseTeamStand({ ...roh([]), gleich: true }) === null && M.leseTeamStand(null) === null);
+  const lade = async (antwort) => (await M.ladeTeamStand({ rpc: async () => antwort }, 'org1')).art;
+  check('laden: Funktion fehlt am Server → aus (Rückfall auf die Einsätze)', (await lade({ data: null, error: { code: 'PGRST202' } })) === 'aus' && (await lade({ data: null, error: { message: 'x' }, status: 404 })) === 'aus');
+  check('laden: jeder andere Fehler → fehler, kein Rückfall', (await lade({ data: null, error: { code: '57014', message: 'timeout' }, status: 500 })) === 'fehler' && (await lade({ data: null, error: { message: 'JWT expired' }, status: 401 })) === 'fehler' && (await lade({ data: { v: 2 }, error: null })) === 'fehler' && (await lade({ data: null, error: null })) === 'fehler');
+  check('laden: wirft → fehler', (await M.ladeTeamStand({ rpc: async () => { throw new Error('Netz'); } }, 'org1')).art === 'fehler');
   let args = null;
   const g = await M.ladeTeamStand({ rpc: async (n, a) => ((args = [n, a]), { data: roh([]), error: null }) }, 'org1');
-  check('laden: RPC team_stand mit p_org', g && args[0] === 'team_stand' && args[1].p_org === 'org1');
+  // Nach einem Fehler gilt der letzte Stand mit Hinweis weiter: höchstens 12 Std., nie über Mitternacht des Betriebs
+  const um = (iso) => M.ladeTeamStand({ rpc: async () => ({ data: roh([]), error: null }) }, 'org1', () => Z(iso));
+  const frueh = await um('2026-12-02T04:00:00Z');
+  const fehler = { art: 'fehler' };
+  const nach = M.standDanach(frueh, fehler, Z('2026-12-02T09:00:00Z'));
+  check('Fehler nach gutem Stand: Stand bleibt, ist aber alt', nach.art === 'ok' && nach.alt === true && nach.stand === frueh.stand && nach.geladen === frueh.geladen && !frueh.alt);
+  check('… auch beim nächsten Fehler, der nächste gute Stand ersetzt ihn', M.standDanach(nach, fehler, Z('2026-12-02T09:01:00Z')).alt === true && M.standDanach(nach, frueh, Z('2026-12-02T09:02:00Z')) === frueh);
+  check('nach 12 Std. unbekannt', M.standDanach(frueh, fehler, Z('2026-12-02T16:01:00Z')).art === 'fehler');
+  const abends = await um('2026-12-02T22:00:00Z');
+  check('ab Mitternacht des Betriebs unbekannt', M.standDanach(abends, fehler, Z('2026-12-02T22:59:00Z')).art === 'ok' && M.standDanach(abends, fehler, Z('2026-12-02T23:00:00Z')).art === 'fehler');
+  check('erster Abruf scheitert → unbekannt; Server ohne Team-Stand bleibt „aus“', M.standDanach(null, fehler, 0) === fehler && M.standDanach({ art: 'aus' }, fehler, 0).art === 'aus');
+  check('laden: RPC team_stand mit p_org', g.art === 'ok' && g.stand.mitglieder === 5 && args[0] === 'team_stand' && args[1].p_org === 'org1');
 }
 
 // ---------------------------------------------------------------- [4]
@@ -145,6 +158,7 @@ console.log('\n[4] Bilanz');
   check('Mitarbeiter: „1 davon von dir“; Inhaber/Verwalter: keine Zeile', M.eigeneZeile(b, 'worker') === '1 davon von dir' && M.eigeneZeile(b, 'owner') === null && M.eigeneZeile(b, 'admin') === null);
   check('Team-Zeile nur Inhaber/Verwalter', M.teamZeile(b, 'owner', 5) === 'Unterwegs: E. Berger, M. Huber' && M.teamZeile(b, 'admin', 5) !== null && M.teamZeile(b, 'worker', 5) === null);
   check('Einzelbetrieb: keine Team-Zeile; Team ohne Leute: „Gerade niemand unterwegs“', M.teamZeile(b, 'owner', 1) === null && M.teamZeile({ ...b, unterwegs: [] }, 'owner', 4) === 'Gerade niemand unterwegs');
+  check('alter Stand: „6 von 6 …“ ohne „Alle“ und ohne Häkchen', M.fortschrittText({ ...b, erledigt: 6, offen: 0 }, true) === '6 von 6 Objekten erledigt' && M.fortschrittText(b, true) === '3 von 6 Objekten erledigt');
   check('alles erledigt / nichts erledigt', M.fortschrittText({ ...b, erledigt: 6, offen: 0 }) === 'Alle 6 Objekte erledigt ✓' && M.fortschrittText({ ...b, erledigt: 0 }) === '6 Objekte offen');
   check('Knopf: Mitarbeiter → Außendienst, Chef → offene Objekte, fertig → keiner', M.knopfArt(b, 'worker') === 'aussendienst' && M.knopfArt(b, 'owner') === 'offene' && M.knopfArt({ ...b, offen: 0 }, 'owner') === null);
   // „davon n nur kontrolliert“ (team-lead 02.12.): letzter Einsatz heute (Wien) = checked_no_action, nur erledigte aktive Objekte

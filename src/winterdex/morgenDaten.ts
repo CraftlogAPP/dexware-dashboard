@@ -3,14 +3,16 @@
 // (WinterDex mobile/src/lib/morgenUebersicht.ts):
 //   · Tageszeit, Datum und „heute“ in der Ortszeit des Betriebs (nachweisZone), nie per toISOString (Datums-Regeln).
 //   · „Erledigt“ entscheidet der Team-Stand des Servers (RPC team_stand: Tag, Runde, Neuschnee — wie in der App). Fehlt er
-//     (Nachtrag nicht eingespielt, Fehler), zählt jedes Objekt mit nicht storniertem Einsatz seit Mitternacht (Ortszeit).
+//     am Server (Nachtrag nicht eingespielt), zählt jedes Objekt mit nicht storniertem Einsatz seit Mitternacht (Ortszeit).
+//     Ließ er sich nur gerade nicht laden, gilt der letzte Stand mit Hinweis weiter (standDanach), sonst steht kein „erledigt“ da:
+//     Die Einsätze allein wissen nichts von Neuschnee und neuer Runde.
 //   · Lage-Wörter nur aus der Karte „Heute Nacht“ (kartenKopf, gleiche Wörter wie die Karte); unbekannt → keine Wörter.
 //   · Namen („Unterwegs: M. Huber“) nur für Inhaber/Verwalter, nie für Mitarbeiter, nie in Bildern.
 //   · Einsatz-Steuerung (06.12.2026): Objekte ohne angeordneten Einsatz (team_stand r, Schalter „nur auf Anweisung“) zählen
 //     weder offen noch erledigt — Zeile „Kein Einsatz angeordnet …“ wie die App (ruhigZeile).
 // Reine Rechnung bis auf ladeTeamStand — getestet in tests/morgen-rueckblick.test.mjs.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { abschnitte, artZeile, kartenKopf, ortsTeile, type HeuteNacht } from './heuteNachtDaten';
+import { abschnitte, artZeile, kartenKopf, ortsTeile, rpcFehlt, type HeuteNacht } from './heuteNachtDaten';
 import { tempWert, usMasse } from '../lib/masse.ts';
 import { $gebiet, $sprache, $t, $modulText } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
@@ -111,7 +113,7 @@ export interface TeamStand {
 const zeit = (v: unknown): string | null => (typeof v === 'string' && Number.isFinite(Date.parse(v)) ? v : null);
 const name = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
 
-/** Antwort von team_stand (Vertrag v1, Gesamtstand) lesen. null = unbrauchbar → Rückfall auf die Einsätze, nie raten. */
+/** Antwort von team_stand (Vertrag v1, Gesamtstand) lesen. null = unbrauchbar, nie raten. */
 export function leseTeamStand(raw: unknown): TeamStand | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
@@ -152,15 +154,35 @@ export function leseTeamStand(raw: unknown): TeamStand | null {
   };
 }
 
-/** team_stand laden (ein Abruf je Anzeige). Wirft nie; null = RPC fehlt/Fehler → Rückfall auf die Einsätze. */
-export async function ladeTeamStand(sb: SupabaseClient, orgId: string): Promise<TeamStand | null> {
+/** aus = den Team-Stand gibt es am Server nicht → Rückfall auf die Einsätze · fehler = gerade nicht geladen → nichts behaupten */
+export type StandLadung =
+  /** bis = so lange gilt er höchstens weiter · alt = seither ließ sich kein neuer laden */
+  | { art: 'ok'; stand: TeamStand; geladen: number; bis: number; alt?: boolean }
+  | { art: 'aus' }
+  | { art: 'fehler' };
+
+/** Ohne neuen Abruf gilt ein Stand höchstens 12 Std. (wie die App) und nie über Mitternacht des Betriebs hinaus */
+const STAND_HALTBAR_MS = 12 * 3_600_000;
+
+/** team_stand laden (ein Abruf je Anzeige). Wirft nie. */
+export async function ladeTeamStand(sb: SupabaseClient, orgId: string, jetzt = () => Date.now()): Promise<StandLadung> {
+  const geladen = jetzt();
   try {
-    const { data, error } = await sb.rpc('team_stand', { p_org: orgId });
-    if (error) return null;
-    return leseTeamStand(data);
+    const { data, error, status } = await sb.rpc('team_stand', { p_org: orgId });
+    if (error) return rpcFehlt({ ...error, status }) ? { art: 'aus' } : { art: 'fehler' };
+    const stand = leseTeamStand(data);
+    if (!stand) return { art: 'fehler' };
+    return { art: 'ok', stand, geladen, bis: Math.min(geladen + STAND_HALTBAR_MS, Date.parse((data as { tag_ab: string }).tag_ab) + 24 * 3_600_000) };
   } catch {
-    return null;
+    return { art: 'fehler' };
   }
+}
+
+/** Was nach einem Abruf gilt: Ein Fehler ersetzt weder den letzten Stand (er ist dann „alt“) noch das Wissen, dass der Server keinen hat. */
+export function standDanach(bisher: StandLadung | null, neu: StandLadung, jetzt: number): StandLadung {
+  if (neu.art !== 'fehler' || !bisher) return neu;
+  if (bisher.art === 'aus') return bisher;
+  return bisher.art === 'ok' && jetzt < bisher.bis ? { ...bisher, alt: true } : neu;
 }
 
 // ---------------------------------------------------------------------------------------------- Bilanz
@@ -268,10 +290,10 @@ export function ruhigZeile(b: Pick<TagesBilanz, 'gesamt' | 'ruhig'>): string | n
 export type Rolle = string | null | undefined;
 const istChef = (r: Rolle) => r === 'owner' || r === 'admin';
 
-/** „7 von 12 Objekten erledigt“ · „12 Objekte offen“ · „Alle 12 Objekte erledigt ✓“ */
-export function fortschrittText(b: TagesBilanz): string | null {
+/** „7 von 12 Objekten erledigt“ · „12 Objekte offen“ · „Alle 12 Objekte erledigt ✓“ (alter Stand: „12 von 12 …“ ohne Häkchen) */
+export function fortschrittText(b: TagesBilanz, alt = false): string | null {
   if (!b.gesamt) return null;
-  if (b.erledigt >= b.gesamt) return b.gesamt === 1 ? $t('wd.morgenDaten.objektHeuteErledigt') : $t('wd.morgenDaten.alleObjekteErledigt', { gesamt: b.gesamt, '#': b.gesamt });
+  if (b.erledigt >= b.gesamt && !alt) return b.gesamt === 1 ? $t('wd.morgenDaten.objektHeuteErledigt') : $t('wd.morgenDaten.alleObjekteErledigt', { gesamt: b.gesamt, '#': b.gesamt });
   if (b.erledigt === 0) return $t('wd.morgenDaten.offen', { gesamt: b.gesamt, w: b.gesamt === 1 ? $t('wd.morgenDaten.objekt') : $t('wd.morgenDaten.objekte', { '#': b.gesamt }) });
   return $t('wd.morgenDaten.vonObjektenErledigt', { erledigt: b.erledigt, gesamt: b.gesamt });
 }

@@ -1,8 +1,8 @@
 // Morgen-Übersicht (Alex 02.12.2026): ruhiger Kopf über der WinterDex-Übersicht — Gruß nach Tageszeit, Datum, Temperatur
 // und Glätte-Wort (eine Zeile Lage), der Fortschritt des Tages und EIN Knopf. Inhaber/Verwalter sehen, wer unterwegs ist,
 // und klappen die offenen Objekte auf; Mitarbeiter springen in den Außendienst. Gleiche Regeln wie der Kopf der App.
-// Daten: heute_nacht (geteilt mit der Karte darunter — ein Abruf) und team_stand (wie die App; fehlt er, zählen die
-// Einsätze seit Mitternacht). MorgenKopfKarte ist rein (Vorschau /vorschau?app=winterdex&seite=morgen).
+// Daten: heute_nacht (geteilt mit der Karte darunter — ein Abruf) und team_stand (wie die App; fehlt er am
+// Server, zählen die Einsätze seit Mitternacht; lädt er gerade nicht, steht kein Fortschritt da). MorgenKopfKarte ist rein (Vorschau /vorschau?app=winterdex&seite=morgen).
 // Darunter die Einsatz-Steuerung (06.12.2026) — sie nutzt denselben Team-Stand (laufende Anweisungen, Schalter) — und für
 // Inhaber/Verwalter „Heute kein Einsatz nötig“ (11.12.2026, nur ohne angeordneten Einsatz).
 import type { ReactNode } from 'react';
@@ -15,6 +15,7 @@ import { faehigFuer } from './wetterFaehig';
 import { ladeHeuteNachtGeteilt, ladungFuerLand } from './heuteNachtDaten';
 import { EinsatzSteuerung, type SteuerObjekt } from './EinsatzSteuerung';
 import { KeinEinsatzKnopf } from './KeinEinsatzKnopf';
+import { standHinweis, useTeamStand } from './useTeamStand';
 import {
   KOPF_GRUSS,
   datumText,
@@ -23,7 +24,6 @@ import {
   knopfArt,
   kontrolliertZeile,
   kopfLage,
-  ladeTeamStand,
   nurKontrolliert,
   ruhigZeile,
   tagesBilanz,
@@ -46,6 +46,7 @@ export function MorgenKopfKarte({
   bilanz,
   team,
   kontrolliert = null,
+  hinweis = null,
   rolle,
   namen,
   links,
@@ -57,6 +58,8 @@ export function MorgenKopfKarte({
   team: string | null;
   /** „davon 2 nur kontrolliert“ (nurKontrolliert/kontrolliertZeile) — null = keine Zeile */
   kontrolliert?: string | null;
+  /** „Gerade nicht abrufbar – Stand 05:12.“ → der Fortschritt ist alt: kein Häkchen, kein Grün (standHinweis) */
+  hinweis?: string | null;
   rolle: Rolle;
   /** Objekt-Kennung → Name (für die aufgeklappten offenen Objekte) */
   namen: ReadonlyMap<string, string>;
@@ -64,11 +67,11 @@ export function MorgenKopfKarte({
 }) {
   const phase = tagesPhase(jetzt, tz);
   const Icon = SYMBOL[phase];
-  const fort = bilanz ? fortschrittText(bilanz) : null;
+  const fort = bilanz ? fortschrittText(bilanz, !!hinweis) : null;
   const eigene = bilanz ? eigeneZeile(bilanz, rolle) : null;
   const knopf = bilanz ? knopfArt(bilanz, rolle) : null;
   const anteil = bilanz && bilanz.gesamt ? Math.round((bilanz.erledigt / bilanz.gesamt) * 100) : 0;
-  const fertig = !!bilanz && bilanz.gesamt > 0 && bilanz.erledigt >= bilanz.gesamt;
+  const fertig = !hinweis && !!bilanz && bilanz.gesamt > 0 && bilanz.erledigt >= bilanz.gesamt;
   const ruhig = bilanz ? ruhigZeile(bilanz) : null;
   return (
     <section className="card wd-morgen" aria-label={$t('wd.MorgenKopf.derTagAufEinen')}>
@@ -95,8 +98,14 @@ export function MorgenKopfKarte({
           </div>
         )}
       </div>
-      {bilanz && (bilanz.gesamt > 0 || bilanz.ruhig > 0) && (
+      {!bilanz && hinweis && (
         <div className="wd-morgen-tag-teil">
+          <div className="wd-morgen-kontrolliert" role="status">{hinweis}</div>
+        </div>
+      )}
+      {bilanz && (bilanz.gesamt > 0 || bilanz.ruhig > 0) && (
+        <div className={`wd-morgen-tag-teil${hinweis ? ' alt' : ''}`}>
+          {hinweis && <div className="wd-morgen-hinweis" role="status">{hinweis}</div>}
           {bilanz.gesamt > 0 && (
           <>
           <div className={`wd-morgen-fort${fertig ? ' fertig' : ''}`}>
@@ -196,24 +205,24 @@ export function MorgenKopf({
   const land = useOrgOptional()?.data?.org.land ?? null;
   const wetter = faehigFuer(land).wetterGuide;
   const hn = useAsync(async () => (wetter ? ladeHeuteNachtGeteilt(client, orgId) : null), [client, orgId, wetter]);
-  const stand = useAsync(() => ladeTeamStand(client, orgId), [client, orgId]);
-  // Team-Stand jede Minute still (wie die App), Wetter alle 10 Minuten (wie die Karte) — nur, solange der Tab sichtbar ist
-  useLiveRefresh([stand.refresh], 60_000);
+  const team = useTeamStand(client, orgId);
+  const stand = team.stand;
+  // Wetter alle 10 Minuten (wie die Karte) — nur, solange der Tab sichtbar ist
   useLiveRefresh([hn.refresh], 10 * 60_000);
   const jetzt = Date.now();
   const l = hn.data ? ladungFuerLand(hn.data, land) : hn.data;
   const d = l?.art === 'ok' ? (l.d.karte_live ? l.d : null) : l?.art === 'fehler' ? (l.alt?.d ?? null) : null;
   const abgerufen = l?.art === 'ok' ? l.abgerufen : l?.art === 'fehler' ? (l.alt?.abgerufen ?? jetzt) : jetzt;
   const lage = kopfLage(d, jetzt, tz, abgerufen);
-  const bilanz = objekte && !stand.loading ? tagesBilanz(objekte.map((o) => o.id), stand.data, ops, jetzt, tz) : null;
-  const team = bilanz ? teamZeile(bilanz, rolle, stand.data?.mitglieder ?? 0) : null;
+  const bilanz = objekte && !team.laedt && !team.unbekannt ? tagesBilanz(objekte.map((o) => o.id), stand, ops, jetzt, tz) : null;
+  const wer = bilanz ? teamZeile(bilanz, rolle, stand?.mitglieder ?? 0) : null;
   // „davon n nur kontrolliert“ (team-lead 02.12.): letzter Einsatz heute = keine Maßnahme nötig — nur zeigen, wenn n > 0
   const kontrolliert = bilanz && objekte ? kontrolliertZeile(nurKontrolliert(bilanz, objekte.map((o) => o.id), ops, jetzt, tz)) : null;
   const namen = new Map((objekte ?? []).map((o) => [o.id, o.name]));
   return (
     <div className="wd-tag">
       <div className="wd-tag-links">
-      <MorgenKopfKarte jetzt={jetzt} tz={tz} lage={lage} bilanz={bilanz} team={team} kontrolliert={kontrolliert} rolle={rolle} namen={namen} links={links} />
+      <MorgenKopfKarte jetzt={jetzt} tz={tz} lage={lage} bilanz={bilanz} team={wer} kontrolliert={kontrolliert} hinweis={objekte?.length ? standHinweis(team, tz, jetzt) : null} rolle={rolle} namen={namen} links={links} />
       {children}
       </div>
       <div className="wd-tag-rechts">
@@ -225,13 +234,13 @@ export function MorgenKopf({
         orgId={orgId}
         tz={tz}
         rolle={rolle}
-        stand={stand.data}
-        neuschnee={!!stand.data?.neuschnee}
+        stand={stand}
+        neuschnee={!!stand?.neuschnee}
         objekte={objekte}
-        onStandNeu={stand.refresh}
+        onStandNeu={team.refresh}
         onObjekteNeu={onObjekteNeu ?? (() => {})}
       />
-      <KeinEinsatzKnopf client={client} orgId={orgId} tz={tz} rolle={rolle} angeordnet={stand.loading || (stand.data?.ea?.length ?? 0) > 0} />
+      <KeinEinsatzKnopf client={client} orgId={orgId} tz={tz} rolle={rolle} angeordnet={team.laedt || team.unbekannt || (stand?.ea?.length ?? 0) > 0} />
       </>
       )}
       {rechts}

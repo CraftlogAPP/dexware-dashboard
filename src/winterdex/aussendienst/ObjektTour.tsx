@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Check, CloudOff, MapPin } from 'lucide-react';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
+import { useOrgOptional } from '../../components/OrgContext';
 import { useEinsatz, usePendingSync } from '../einsatz/context';
 import { loadEinsatzData } from '../einsatz/data';
 import { fmtDistance } from '../routes';
@@ -30,6 +31,8 @@ import {
 } from './objektTourRechnung';
 import { listenLage } from './objektListeLage';
 import { ListenZusatz, useListenStand } from './ObjektListeStand';
+import { betriebsZone } from '../nachweisZeit';
+import { standHinweis } from '../useTeamStand';
 import { $t } from '../../i18n/index.ts';
 import '../../i18n/de/wd-aussendienst.ts';
 
@@ -74,6 +77,8 @@ export function ObjektTour() {
   const [rechnet, setRechnet] = useState(false);
   // Team-Stand vom Server wie die App: erledigt (Runde, Neuschnee …), kein Einsatz angeordnet, Kollege dort; „Meine Objekt-Tour“
   const liste = useListenStand(orgId);
+  const org = useOrgOptional()?.data?.org ?? null;
+  const tz = org ? betriebsZone(org) : Intl.DateTimeFormat().resolvedOptions().timeZone;
   const [nurMeine, setNurMeine] = useState(true);
   const ios = useMemo(() => isIOS(), []);
   const hier = useStandort(stand !== null && ende === null);
@@ -95,7 +100,8 @@ export function ObjektTour() {
     <div className="ez">
       {zurueck}
       <h1>{$t('wd.aussendienst.ObjektTour.titel')}</h1>
-      <LoadGuard state={state}>
+      {/* vor dem Start erst mit dem Team-Stand: Sonst fehlten wieder fällige Objekte in der Tour */}
+      <LoadGuard state={{ ...state, loading: state.loading || (liste.laedt && !stand) }}>
         {({ properties, todayOps, offline }) => {
           const objekte = properties as Property[];
           const einsaetze = [
@@ -105,7 +111,9 @@ export function ObjektTour() {
           ];
           const name = (id: string) => objekte.find((p) => p.id === id);
           const wartend = pending.filter((p) => !p.lastError).map((p) => p.row);
-          const lage = listenLage(objekte, offline ? null : liste.stand, todayOps, wartend, userId, nurMeine);
+          const ohneStand = liste.laedt || liste.unbekannt;
+          const lage = listenLage(objekte, offline ? null : liste.stand, ohneStand ? [] : todayOps, wartend, userId, nurMeine, new Date(), liste.altSeit !== null);
+          const hinweis = offline ? null : standHinweis(liste, tz);
           // ohne angeordneten Einsatz: in keiner Objekt-Tour (wie die App)
           const imSpiel = objekte.filter((p) => lage.info.get(p.id)?.status !== 'ruhig');
 
@@ -125,8 +133,8 @@ export function ObjektTour() {
             );
           }
 
-          // ---- Ohne Netz unbekannt, was erledigt ist → kein Start (eine laufende Tour geht weiter)
-          if (offline && !stand) {
+          // ---- Ohne Netz bzw. Team-Stand unbekannt, was erledigt ist → kein Start (eine laufende Tour geht weiter)
+          if ((offline || liste.unbekannt) && !stand) {
             return (
               <div className="info-box">
                 <CloudOff className="i" aria-hidden /> {$t('wd.aussendienst.ObjektTour.offline')}
@@ -153,6 +161,7 @@ export function ObjektTour() {
             return (
               <>
                 <p className="muted" style={{ marginTop: -6 }}>{$t('wd.aussendienst.ObjektTour.erklaerung')}</p>
+                {hinweis && <p className="ez-warn small" role="status">{hinweis}</p>}
                 {offen.length === 0 ? (
                   <div className="card">
                     <p style={{ marginTop: 0 }}>
@@ -201,7 +210,9 @@ export function ObjektTour() {
           }
 
           // ---- Unterwegs
-          const erledigt = stand.rundeAb ? erledigtSeit(einsaetze, stand.rundeAb) : lage.doneAt;
+          // ohne Team-Stand zählt, was seit dem Start dieser Tour dokumentiert ist
+          const ab = stand.rundeAb ?? (ohneStand ? stand.startedAt : null);
+          const erledigt = ab ? erledigtSeit(einsaetze, ab) : lage.doneAt;
           const tl = tourLage(stand, imSpiel, erledigt);
           const beenden = (geschafft: boolean) => {
             setEnde({ dokumentiert: tl.erledigt.length, offen: tl.offen.length, geschafft });
@@ -237,6 +248,7 @@ export function ObjektTour() {
                   <CloudOff className="i" aria-hidden /> {$t('wd.aussendienst.ObjektTour.offline')}
                 </div>
               )}
+              {hinweis && <p className="ez-warn small" role="status">{hinweis}</p>}
               <div className="card" style={{ padding: 18 }}>
                 <span className="muted small">{$t('wd.aussendienst.ObjektTour.naechstes')}</span>
                 <h2 style={{ margin: '4px 0 2px', fontSize: 24 }}>{ziel.name}</h2>

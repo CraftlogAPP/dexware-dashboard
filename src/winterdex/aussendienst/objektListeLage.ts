@@ -1,7 +1,7 @@
 // Objektliste im Außendienst mit dem Team-Stand vom Server — wie die App (lib/teamStand.ts, PropertiesScreen), 19.12.2026
 // (Alex: „alles wie in der Android-App“). Mit Server-Stand: „erledigt“ = dessen offen:false (Runde, Neuschnee …) mit Uhrzeit
 // und Namen, „wieder fällig“, „gerade dort“, „Kein Einsatz angeordnet“ (Schalter „nur auf Anweisung“). Ohne Server-Stand
-// (älterer Server, Fehler): wie bisher die Einsätze seit Mitternacht. Noch wartende eigene Einsätze zählen immer als erledigt.
+// (älterer Server): wie bisher die Einsätze seit Mitternacht. Ließ er sich nur nicht laden, geben die Aufrufer keine Einsätze mit. Noch wartende eigene Einsätze zählen immer als erledigt.
 // „Meine / Alle“: nur wenn im Betrieb Zuständigkeiten vergeben sind und du für mindestens ein Objekt zuständig bist.
 // Rein (ohne React) — Test tests/objekt-tour-browser.test.mjs [4].
 import { kurzName, type TeamStand } from '../morgenDaten.ts';
@@ -51,6 +51,8 @@ export function listenLage<P extends ListenObjekt>(
   userId: string | null | undefined,
   nurMeine: boolean,
   jetzt = new Date(),
+  /** der Stand ließ sich seither nicht neu laden: neuere Einsätze zählen dazu */
+  alt = false,
 ): ListenLage<P> {
   const aktive = aktiveAlle.filter((p) => p.active);
   const info = new Map<string, ListenInfo>();
@@ -69,6 +71,18 @@ export function listenLage<P extends ListenObjekt>(
       } else {
         info.set(p.id, { status: s?.wieder ? 'wieder' : 'offen', at: null, von: null, ich: false, dort });
       }
+    }
+    // Alter Stand: Was der Server dort noch nicht kannte (neuer als sein letzter Einsatz am Objekt), ist seither erledigt.
+    // Sonst bliebe die Objekt-Tour am eben dokumentierten Objekt stehen.
+    for (const o of alt ? ops : []) {
+      const t = new Date(o.started_at);
+      const i = info.get(o.property_id);
+      if (o.canceled || !i || i.status === 'ruhig' || Number.isNaN(t.getTime()) || !gleicherTag(t, jetzt)) continue;
+      const bekannt = je.get(o.property_id)?.l?.s;
+      if (bekannt && Date.parse(bekannt) >= t.getTime()) continue;
+      if (i.at && Date.parse(i.at) >= t.getTime()) continue;
+      doneAt.set(o.property_id, o.started_at);
+      info.set(o.property_id, { ...i, status: 'erledigt', at: o.started_at, von: null, ich: false });
     }
   } else {
     for (const o of ops) {

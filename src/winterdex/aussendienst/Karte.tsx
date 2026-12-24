@@ -1,5 +1,5 @@
-// Reiter „Karte“ im Außendienst — wie in der App: alle aktiven Objekte als Punkte (grün = heute dokumentiert,
-// orange = heute noch offen), Strecken als Linien (grün = heute gefahren, orange = offen). Antippen öffnet eine
+// Reiter „Karte“ im Außendienst — wie in der App: alle aktiven Objekte als Punkte (grün = erledigt, orange =
+// offen oder wieder fällig, grau = kein Einsatz angeordnet bzw. Stand unbekannt; Team-Stand wie die Objektliste), Strecken als Linien (grün = heute gefahren, orange = offen). Antippen öffnet eine
 // Karte mit „Einsatz erfassen“ und „Navigation“. Leaflet + OpenStreetMap (ohne Schlüssel), eigener Chunk.
 // Ohne Netz gibt es keine Kacheln — dann bleibt die Liste unter „Objekte“ der Weg.
 //
@@ -19,6 +19,11 @@ import { useOrgOptional } from '../../components/OrgContext';
 import { useEinsatz } from '../einsatz/context';
 import { loadEinsatzData } from '../einsatz/data';
 import { isToday } from '../einsatz/amount';
+import { ruhigZeile } from '../morgenDaten';
+import { betriebsZone } from '../nachweisZeit';
+import { standHinweis, type TeamStandLage } from '../useTeamStand';
+import { useListenStand } from './ObjektListeStand';
+import { listenLage, type ListenInfo } from './objektListeLage';
 import type { Property } from '../types';
 import type { Route, RunMeta } from '../routes';
 import { glatteLinie } from '../fahrtZeit';
@@ -46,15 +51,21 @@ $modulText(() => (ATTRIBUTION = $ATTRIBUTION()));
 const GREEN = '#22c55e';
 const ORANGE = '#f59e0b';
 const BLUE = '#3b82f6';
+const GRAU = '#94a3b8';
 /** Blass = gehört nicht zum gewählten Chip */
 const LEISE = 0.28;
 
-interface MapData {
+interface MapRoh {
   properties: Property[];
-  doneAt: Map<string, string>;
+  todayOps: Awaited<ReturnType<typeof loadEinsatzData>>['todayOps'];
   routes: Route[];
   drivenRouteIds: Set<string>;
   offline: boolean;
+}
+interface MapData extends MapRoh {
+  info: Map<string, ListenInfo>;
+  /** weder „erledigt“ noch „offen“ behaupten (ohne Netz, Team-Stand nicht geladen) */
+  unbekannt: boolean;
 }
 
 type Selection = { kind: 'property'; id: string } | { kind: 'route'; id: string } | null;
@@ -67,10 +78,10 @@ const bounds = (b: Box) => L.latLngBounds([b.minLat, b.minLng], [b.maxLat, b.max
 
 export default function Karte() {
   const { be, userId, orgId, base } = useEinsatz();
-  const state = useAsync<MapData>(async () => {
+  // erledigt, wieder fällig, kein Einsatz angeordnet: vom Server wie in der App (bis 24.12.2026 zählten nur die Einsätze von heute)
+  const liste = useListenStand(orgId);
+  const state = useAsync<MapRoh>(async () => {
     const d = await loadEinsatzData(be, userId, orgId);
-    const doneAt = new Map<string, string>();
-    for (const o of d.todayOps) if (!o.canceled && isToday(o.started_at)) doneAt.set(o.property_id, o.started_at);
     // Strecken sind Zugabe: fehlen sie (alte Datenbank, Funkloch), zeigt die Karte trotzdem die Objekte.
     let routes: Route[] = [];
     let runs: RunMeta[] = [];
@@ -85,7 +96,7 @@ export default function Karte() {
       }
     }
     const drivenRouteIds = new Set(runs.filter((r) => !r.canceled && r.route_id && isToday(r.started_at)).map((r) => r.route_id!));
-    return { properties: d.properties.filter((p) => p.active), doneAt, routes, drivenRouteIds, offline: d.offline };
+    return { properties: d.properties.filter((p) => p.active), todayOps: d.todayOps, routes, drivenRouteIds, offline: d.offline };
   }, [be, userId, orgId]);
   // neue Objekte, heute Erledigtes: still auffrischen (die Karte bleibt stehen, neue Objekte werden eingepasst).
   // Alle 2 Minuten bzw. beim Zurückkehren in den Tab — jede Strecke ist eine eigene Anfrage.
@@ -94,12 +105,18 @@ export default function Karte() {
   return (
     <>
       <h1>{$t('wd.aussendienst.Karte.karte')}</h1>
-      <LoadGuard state={state}>{(d) => <MapView data={d} base={base} />}</LoadGuard>
+      {/* erst mit dem Team-Stand zeigen, sonst stünden Objekte kurz falsch da (wie die App) */}
+      <LoadGuard state={{ ...state, loading: state.loading || liste.laedt }}>{(d) => <MapView roh={d} liste={liste} userId={userId} base={base} />}</LoadGuard>
     </>
   );
 }
 
-function MapView({ data, base }: { data: MapData; base: string }) {
+function MapView({ roh, liste, userId, base }: { roh: MapRoh; liste: TeamStandLage; userId: string; base: string }) {
+  const { stand, unbekannt, altSeit } = liste;
+  const data = useMemo<MapData>(() => {
+    const lage = listenLage(roh.properties, roh.offline ? null : stand, unbekannt ? [] : roh.todayOps, [], userId, false, new Date(), altSeit !== null);
+    return { ...roh, info: lage.info, unbekannt: roh.offline || unbekannt };
+  }, [roh, stand, unbekannt, altSeit, userId]);
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.LayerGroup | null>(null);
@@ -115,13 +132,19 @@ function MapView({ data, base }: { data: MapData; base: string }) {
   const [start, setStart] = useState<Start | null>(null);
   const [sucht, setSucht] = useState(false);
   const [standortHinweis, setStandortHinweis] = useState<string | null>(null);
-  const land = useOrgOptional()?.data?.org.land ?? null;
+  const org = useOrgOptional()?.data?.org ?? null;
+  const land = org?.land ?? null;
+  const hinweis = roh.offline ? null : standHinweis(liste, org ? betriebsZone(org) : Intl.DateTimeFormat().resolvedOptions().timeZone);
 
   const placed = useMemo(() => data.properties.filter(hasPos), [data.properties]);
   const unplaced = data.properties.length - placed.length;
-  const open = data.properties.filter((p) => !data.doneAt.has(p.id)).length;
-  const offenePunkte = placed.filter((p) => !data.doneAt.has(p.id));
-  const erledigtePunkte = placed.filter((p) => data.doneAt.has(p.id));
+  const status = (p: Property) => (data.unbekannt ? 'unbekannt' : (data.info.get(p.id)?.status ?? 'offen'));
+  const istOffen = (p: Property) => status(p) === 'offen' || status(p) === 'wieder';
+  const open = data.properties.filter(istOffen).length;
+  const ruhig = data.properties.filter((p) => status(p) === 'ruhig').length;
+  const gesamt = data.properties.length - ruhig;
+  const offenePunkte = placed.filter(istOffen);
+  const erledigtePunkte = placed.filter((p) => status(p) === 'erledigt');
 
   // Objekte zuerst, Straßen-Touren nur in ihrer Nähe (wie die App, kartenAusschnitt kartenPunkte)
   const allBox = boxOf(
@@ -243,14 +266,15 @@ function MapView({ data, base }: { data: MapData; base: string }) {
       line.addTo(g);
     }
     for (const p of placed) {
-      const done = data.doneAt.has(p.id);
-      const leise = filter !== 'alle' && (filter === 'erledigt') !== done;
+      const done = status(p) === 'erledigt';
+      const offen = istOffen(p);
+      const leise = filter !== 'alle' && !(filter === 'erledigt' ? done : offen);
       const mk = L.circleMarker([p.lat, p.lng], {
         radius: 11,
         color: '#ffffff',
         weight: 2,
         opacity: leise ? LEISE : 1,
-        fillColor: done ? GREEN : ORANGE,
+        fillColor: done ? GREEN : offen ? ORANGE : GRAU,
         fillOpacity: leise ? LEISE : 1,
       });
       mk.on('click', (e) => {
@@ -297,6 +321,7 @@ function MapView({ data, base }: { data: MapData; base: string }) {
   };
 
   const selProp = sel?.kind === 'property' ? data.properties.find((p) => p.id === sel.id) : undefined;
+  const selInfo = selProp && !data.unbekannt ? data.info.get(selProp.id) : undefined;
   const selRoute = sel?.kind === 'route' ? data.routes.find((r) => r.id === sel.id) : undefined;
   const chip = (f: Exclude<KartenFilter, 'alle'>, n: number) => (
     <button
@@ -316,10 +341,14 @@ function MapView({ data, base }: { data: MapData; base: string }) {
       <p className="muted" style={{ marginTop: 4 }}>
         {data.properties.length === 0
           ? $t('wd.aussendienst.Karte.nochKeineAktivenObjekte')
-          : open === 0
-            ? $t('wd.aussendienst.Karte.alleObjekteHeuteDokumentiert', { length: data.properties.length })
-            : $t('wd.aussendienst.Karte.heuteNochOffenVon', { open, length: data.properties.length })}
+          : data.unbekannt || gesamt === 0
+            ? null
+            : open === 0 && !hinweis
+              ? $t('wd.aussendienst.Karte.alleObjekteHeuteDokumentiert', { length: gesamt })
+              : $t('wd.aussendienst.Karte.heuteNochOffenVon', { open, length: gesamt })}
+        {ruhig > 0 && <span className="small" style={{ display: 'block' }}>{ruhigZeile({ gesamt, ruhig })}</span>}
       </p>
+      {hinweis && <p className="ez-warn small" role="status">{hinweis}</p>}
       {data.offline && (
         <div className="info-box">{$t('wd.aussendienst.Karte.keineVerbindungDieKarte')}</div>
       )}
@@ -349,7 +378,17 @@ function MapView({ data, base }: { data: MapData; base: string }) {
           <b>{selProp.name}</b>
           <div className="muted small">{selProp.address}</div>
           <div className="small" style={{ margin: '6px 0 12px' }}>
-            {data.doneAt.has(selProp.id) ? $t('wd.aussendienst.Karte.heuteDokumentiertUmUhr', { fmtTime: fmtTime(data.doneAt.get(selProp.id)!) }) : $t('wd.aussendienst.Karte.heuteNochOffen')}
+            {!selInfo
+              ? null
+              : selInfo.at
+                ? $t('wd.aussendienst.Karte.heuteDokumentiertUmUhr', { fmtTime: fmtTime(selInfo.at) })
+                : selInfo.status === 'erledigt'
+                  ? $t('wd.aussendienst.Karte.erledigt')
+                  : selInfo.status === 'ruhig'
+                    ? $t('wd.aussendienst.ObjektListe.keinEinsatz')
+                    : selInfo.status === 'wieder'
+                      ? $t('wd.aussendienst.ObjektListe.wiederFaellig')
+                      : $t('wd.aussendienst.Karte.heuteNochOffen')}
           </div>
           <div className="row" style={{ gap: 10, flexWrap: 'wrap' }}>
             <Link className="btn" to={`${base}/objekt/${selProp.id}`}>{$t('wd.aussendienst.Karte.einsatzErfassen')}</Link>

@@ -4,26 +4,22 @@
 // morgenDaten). Rechnung: ./objektListeLage.ts.
 import { Link } from 'react-router-dom';
 import { Check, Users } from 'lucide-react';
-import { useAsync, useLiveRefresh } from '../../components/ui';
 import { useAppAuthOptional } from '../../auth/AppAuthContext';
 import { useOrgOptional } from '../../components/OrgContext';
 import { fmtTime } from '../../lib/format';
 import { EinsatzSteuerung } from '../EinsatzSteuerung';
 import { KeinEinsatzKnopf } from '../KeinEinsatzKnopf';
-import { ladeTeamStand, ruhigZeile, teamZeile, tagesBilanz, type TeamStand } from '../morgenDaten';
+import { ruhigZeile, teamZeile, tagesBilanz, type TeamStand } from '../morgenDaten';
 import { betriebsZone } from '../nachweisZeit';
+import { standHinweis, useTeamStand, type TeamStandLage } from '../useTeamStand';
 import type { ListenInfo, ListenLage, ListenObjekt } from './objektListeLage';
 import { $t } from '../../i18n/index.ts';
 import '../../i18n/de/wd-aussendienst.ts';
 import '../../i18n/de/wd-pages.ts';
 
-/** Team-Stand des Betriebs (jede Minute still, solange sichtbar). Ohne Anmeldung (Beispieldaten) bzw. Fehler: null. */
-export function useListenStand(orgId: string | null | undefined): { stand: TeamStand | null; laedt: boolean; refresh: () => void } {
-  const auth = useAppAuthOptional();
-  const client = auth?.client ?? null;
-  const s = useAsync(async () => (client && orgId ? ladeTeamStand(client, orgId) : null), [client, orgId]);
-  useLiveRefresh([s.refresh], 60_000);
-  return { stand: s.data ?? null, laedt: s.loading, refresh: s.refresh };
+/** Team-Stand des Betriebs für den Außendienst. Ohne Anmeldung (Beispieldaten): kein Stand. */
+export function useListenStand(orgId: string | null | undefined): TeamStandLage {
+  return useTeamStand(useAppAuthOptional()?.client ?? null, orgId);
 }
 
 /** Kopf der Objektliste: Einsatz-Steuerung, Fortschritt, „kein Einsatz angeordnet“, Team (Leitung), Meine/Alle */
@@ -32,6 +28,8 @@ export function ListenKopf<P extends ListenObjekt & { name: string }>({
   objekte,
   stand,
   laedt,
+  unbekannt,
+  altSeit,
   offline,
   nurMeine,
   setNurMeine,
@@ -42,6 +40,10 @@ export function ListenKopf<P extends ListenObjekt & { name: string }>({
   objekte: readonly P[];
   stand: TeamStand | null;
   laedt: boolean;
+  /** Stand ließ sich nicht laden → keine Zeile „erledigt“ */
+  unbekannt: boolean;
+  /** Zeitpunkt des gezeigten Stands, wenn er nicht mehr aktuell ist */
+  altSeit: number | null;
   offline: boolean;
   nurMeine: boolean;
   setNurMeine: (v: boolean) => void;
@@ -57,6 +59,7 @@ export function ListenKopf<P extends ListenObjekt & { name: string }>({
   const bilanz = stand ? tagesBilanz(objekte.filter((p) => p.active).map((p) => p.id), stand, null, Date.now(), tz) : null;
   const ruhig = ruhigZeile({ gesamt, ruhig: lage.ruhigListe.length });
   const team = bilanz ? teamZeile(bilanz, rolle, stand?.mitglieder ?? 0) : null;
+  const hinweis = offline ? null : standHinweis({ unbekannt, altSeit }, tz);
   return (
     <>
       {auth && org && !offline && (
@@ -72,7 +75,7 @@ export function ListenKopf<P extends ListenObjekt & { name: string }>({
             onStandNeu={onStandNeu}
             onObjekteNeu={onObjekteNeu}
           />
-          <KeinEinsatzKnopf client={auth.client} orgId={org.org.id} tz={tz} rolle={rolle} angeordnet={laedt || (stand?.ea?.length ?? 0) > 0} />
+          <KeinEinsatzKnopf client={auth.client} orgId={org.org.id} tz={tz} rolle={rolle} angeordnet={laedt || unbekannt || (stand?.ea?.length ?? 0) > 0} />
         </>
       )}
       {lage.meineDa && (
@@ -85,9 +88,10 @@ export function ListenKopf<P extends ListenObjekt & { name: string }>({
           </button>
         </div>
       )}
-      {!offline && (gesamt > 0 || ruhig) && (
+      {hinweis && <p className="ez-warn small" role="status">{hinweis}</p>}
+      {!offline && !laedt && !unbekannt && (gesamt > 0 || ruhig) && (
         <div className="ez-day">
-          {gesamt > 0 && erledigt === gesamt ? (
+          {gesamt > 0 && erledigt === gesamt && !hinweis ? (
             <span className="ez-day-done">
               <Check className="i" aria-hidden />
               {$t('wd.pages.Einsatz.alleObjekteErledigt')}

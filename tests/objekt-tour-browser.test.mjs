@@ -153,6 +153,23 @@ console.log('\n[4] Objektliste mit Team-Stand (wie die App)');
   check('noch wartender eigener Einsatz zählt als erledigt (von dir)', w.info.get('d').status === 'erledigt' && w.info.get('d').ich && w.doneAt.has('d'));
   const ohne = LL.listenLage(obj, null, [{ property_id: 'a', started_at: '2026-12-19T06:00:00+01:00' }, { property_id: 'b', started_at: '2026-12-18T23:00:00+01:00' }, { property_id: 'd', started_at: '2026-12-19T06:00:00+01:00', canceled: true }], [], 'u1', false, jetzt);
   check('ohne Server-Stand: Einsätze seit Mitternacht (nicht gestern, nicht storniert)', ohne.quelle === 'einsaetze' && [...ohne.doneAt.keys()].join() === 'a' && ohne.ruhigListe.length === 0);
+  // Der Stand ließ sich seither nicht neu laden: neuere Einsätze zählen dazu, sonst bliebe die Objekt-Tour stehen
+  const stA = (o) => ({ mitglieder: 3, fm: false, ea: [], neuschnee: true, o });
+  const st5 = stA([
+    { id: 'a', offen: true, wieder: true, l: { s: '2026-12-19T05:00:00+01:00', n: 'Max Huber', ich: false }, d: [], ruhig: false },
+    { id: 'b', offen: true, wieder: false, l: null, d: [], ruhig: false },
+    { id: 'd', offen: false, wieder: false, l: { s: '2026-12-19T05:30:00+01:00', n: 'Max Huber', ich: false }, d: [], ruhig: false },
+  ]);
+  const seither = [{ property_id: 'a', started_at: '2026-12-19T05:00:00+01:00' }, { property_id: 'b', started_at: '2026-12-19T08:50:00+01:00' }, { property_id: 'd', started_at: '2026-12-19T05:30:00+01:00' }];
+  const alt = LL.listenLage(obj, st5, seither, [], 'u9', false, jetzt, true);
+  check('alter Stand: der schon bekannte Einsatz macht „wieder fällig“ nicht erledigt', alt.info.get('a').status === 'wieder' && !alt.doneAt.has('a'));
+  check('alter Stand: neuerer Einsatz zählt als erledigt', alt.info.get('b').status === 'erledigt' && alt.doneAt.get('b') === '2026-12-19T08:50:00+01:00' && alt.info.get('d').von === 'M. Huber');
+  // Karte im Außendienst: dieselbe Rechnung wie Liste und Tour (bis 24.12.2026 zählten dort nur die Einsätze von heute)
+  const ka = lies('src/winterdex/aussendienst/Karte.tsx');
+  check('Karte nimmt den Team-Stand wie die Objektliste', ka.includes('useListenStand(orgId)') && ka.includes('listenLage(roh.properties') && !/doneAt/.test(ka));
+  check('Karte: ohne Stand weder „offen“ noch „erledigt“, beim alten Stand mit Hinweis', ka.includes("data.unbekannt ? 'unbekannt'") && ka.includes('standHinweis(liste') && ka.includes('open === 0 && !hinweis'));
+  check('Liste und Tour behaupten nichts, solange der Stand lädt', /ohneStand = liste\.laedt \|\| liste\.unbekannt/.test(lies('src/winterdex/pages/Einsatz.tsx')) && /ohneStand = liste\.laedt \|\| liste\.unbekannt/.test(lies('src/winterdex/aussendienst/ObjektTour.tsx')));
+  check('frischer Stand: der Server entscheidet allein', LL.listenLage(obj, st5, seither, [], 'u9', false, jetzt).info.get('b').status === 'offen');
   check('Sortierrang: offen/wieder vor erledigt', LL.listenRang(l.info.get('b')) < LL.listenRang(l.info.get('a')));
   const ein = lies('src/winterdex/pages/Einsatz.tsx');
   check('Objektliste nutzt den Team-Stand, Meine/Alle, Einsatz-Steuerung', ein.includes('useListenStand(orgId)') && ein.includes('<ListenKopf') && ein.includes('<RuhigListe') && ein.includes('<ListenZusatz'));

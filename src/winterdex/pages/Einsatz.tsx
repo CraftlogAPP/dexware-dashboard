@@ -167,9 +167,11 @@ export function Einsatz() {
 
       <LoadGuard state={state}>
         {({ properties, todayOps, offline }) => {
-          // Team-Stand vom Server wie in der App (sonst Einsätze seit Mitternacht); vom Server abgelehnte Einsätze zählen nicht
+          // Team-Stand vom Server wie in der App (gibt es ihn dort nicht: Einsätze seit Mitternacht; lädt er noch oder gerade nicht:
+          // nichts behaupten); vom Server abgelehnte Einsätze zählen nicht
           // als „heute erledigt“ (20.11.2026), noch wartende eigene schon
-          const lage = listenLage(properties, offline ? null : liste.stand, todayOps, pending.filter((p) => !p.lastError).map((p) => p.row), userId, nurMeine);
+          const ohneStand = liste.laedt || liste.unbekannt;
+          const lage = listenLage(properties, offline ? null : liste.stand, ohneStand ? [] : todayOps, pending.filter((p) => !p.lastError).map((p) => p.row), userId, nurMeine, new Date(), liste.altSeit !== null);
           const active = lage.anzeigen;
           const doneAt = lage.doneAt;
           const q = query.trim().toLowerCase();
@@ -203,6 +205,8 @@ export function Einsatz() {
                 objekte={properties}
                 stand={offline ? null : liste.stand}
                 laedt={liste.laedt}
+                unbekannt={liste.unbekannt}
+                altSeit={liste.altSeit}
                 offline={offline}
                 nurMeine={nurMeine}
                 setNurMeine={setNurMeine}
@@ -245,8 +249,8 @@ export function Einsatz() {
                                 <Check className="i" aria-hidden /> {fmtTime(at)}
                               </span>
                             ) : (
-                              // ohne Netz ist unbekannt, was heute schon erledigt wurde → dann lieber nichts behaupten
-                              !offline && <span className="badge">{$t('wd.pages.Einsatz.heuteOffen')}</span>
+                              // ohne Netz bzw. Team-Stand ist unbekannt, was heute schon erledigt wurde → dann lieber nichts behaupten
+                              !offline && !ohneStand && <span className="badge">{$t('wd.pages.Einsatz.heuteOffen')}</span>
                             )}
                             <ChevronRight className="i" aria-hidden />
                           </span>

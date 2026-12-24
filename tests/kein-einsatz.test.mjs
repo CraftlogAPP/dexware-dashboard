@@ -315,7 +315,7 @@ teil('[10] Quelltext-Wächter');
   check('10a schlicht: genau EIN Eingabefeld (Notiz, optional) und EIN Knopf', (karte.match(/<input\b/g) ?? []).length === 1 && (karte.match(/<button\b/g) ?? []).length === 1 && /placeholder="Notiz \(optional\)"/.test(karte) && /maxLength=\{300\}/.test(karte));
   check('10b nur Inhaber/Verwalter, aus bei angeordnetem Einsatz und ohne Server-Teil', /const chef = rolle === 'owner' \|\| rolle === 'admin';/.test(knopf) && /if \(!chef \|\| angeordnet \|\| !heute\.data \|\| heute\.data\.art === 'fehlt'\) return null;/.test(knopf));
   const morgen = lies('src/winterdex/MorgenKopf.tsx');
-  check('10c Übersicht: Karte unter der Einsatz-Steuerung, „angeordnet“ aus dem Team-Stand', /<KeinEinsatzKnopf client=\{client\} orgId=\{orgId\} tz=\{tz\} rolle=\{rolle\} angeordnet=\{stand\.loading \|\| \(stand\.data\?\.ea\?\.length \?\? 0\) > 0\} \/>/.test(morgen));
+  check('10c Übersicht: Karte unter der Einsatz-Steuerung, „angeordnet“ aus dem Team-Stand', /<KeinEinsatzKnopf client=\{client\} orgId=\{orgId\} tz=\{tz\} rolle=\{rolle\} angeordnet=\{team\.laedt \|\| team\.unbekannt \|\| \(stand\?\.ea\?\.length \?\? 0\) > 0\} \/>/.test(morgen));
   const rep = lies('src/winterdex/pages/Report.tsx');
   check('10d Nachweis lädt die Einschätzungen im Zeitraum und gibt sie mit', /ladeKeinEinsatz\(client, orgCtx\.org\.id, fromDate\.getTime\(\), bisEnde\.getTime\(\)\)/.test(rep) && /buildReportHtml\(orgCtx\.org, property, ops, periodLabel, wetter, lagen\)/.test(rep));
   const daten = lies('src/winterdex/akteDaten.ts');

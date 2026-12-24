@@ -105,7 +105,7 @@ export function KeinEinsatzKnopf({
   orgId: string;
   tz: string;
   rolle: Rolle;
-  /** ein Einsatz ist angeordnet/angekündigt (oder der Stand lädt noch) → Karte aus */
+  /** ein Einsatz ist angeordnet/angekündigt (oder der Stand lädt noch bzw. ist unbekannt) → Karte aus */
   angeordnet: boolean;
   /** Objekt-Seite: nur für dieses Objekt (null = Übersicht, alle aktiven Objekte) */
   objektId?: string | null;
