@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail } from '../lib/orgApi';
 import { fetchAllOf } from '../lib/completeQueries';
+import { normalizeAnalysis, toDeadlines } from './analyse';
 import type { DocType, DocumentData, DocumentSummary, Project } from './types';
 
 // Listen-Select: NUR skalare/kleine Felder aus dem data-jsonb — der volle
@@ -30,7 +31,11 @@ export async function fetchDocumentSummaries(
     'client_id',
   );
   if (error) fail('Dokumente konnten nicht geladen werden', error);
-  return (data ?? []) as unknown as DocumentSummary[];
+  // Fristen in fester Form wie in der App (die KI liefert nicht immer eine Liste aus Texten)
+  return ((data ?? []) as unknown as DocumentSummary[]).map((d) => {
+    const f = toDeadlines(d.deadlines, d.deadline_dates);
+    return { ...d, deadlines: f.deadlines, deadline_dates: f.deadlineDates };
+  });
 }
 
 /** Volles Dokument inkl. Scan-Bild und Analyse — nur im Detail. */
@@ -44,7 +49,10 @@ export async function fetchDocument(
     .eq('client_id', id)
     .maybeSingle();
   if (error) fail('Dokument konnte nicht geladen werden', error);
-  return data ? (data.data as DocumentData) : null;
+  if (!data) return null;
+  const doc = data.data as DocumentData;
+  // Nur für die Anzeige: gespeichert wird immer der Stand aus der Datenbank (updateDocumentHead liest neu)
+  return { ...doc, title: doc.title == null ? '' : String(doc.title), analysis: doc.analysis == null ? null : normalizeAnalysis(doc.analysis) };
 }
 
 // ── Schreiben (Sync-Format wie App syncService.js, "neueste Änderung gewinnt")

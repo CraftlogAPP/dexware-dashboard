@@ -1,7 +1,8 @@
 // Fristen-Datum aus dem Fristen-Text — aus der DokuDex-App übernommen (DokuDex/src/services/deadlineDate.js), nur mit
 // TypeScript-Typen. Das Dashboard zeigt so dieselben „nächsten Fristen“ wie die Startseite der App (HomeScreen: erkanntes
 // Datum ab heute, früheste zuerst). Logik nur in der App ändern und hierher übernehmen; tests/dokudex-fristen.test.mjs
-// vergleicht beide Fassungen an vielen Beispielen Wert für Wert.
+// vergleicht beide Fassungen an vielen Beispielen Wert für Wert. Regeln (Fristende, „vor dem 15.“, Bereiche): siehe App-Datei.
+import { FRIST_SPRACHE } from './fristSprachen.ts';
 
 /** Ein gefundenes Datum im Text */
 interface Fund {
@@ -10,20 +11,21 @@ interface Fund {
   date: Date;
   guessed: boolean;
 }
-
-// Fristdatum aus einem Fristtext der KI lesen — REINE Funktionen (keine Importe, mit node testbar).
-//
-// Grundsatz: lieber zu früh erinnern als zu spät, und lieber „kein Datum erkannt“ sagen als raten.
-//  - „vom 01.01.2025 bis 31.03.2025“ / „01.01.–31.03.2025“ → das ENDE zählt (31.03.), nicht das erste Datum.
-//  - Datum hinter „bis / spätestens / fällig / until / by / due …“ ist die Frist.
-//  - Datum hinter „vom / ab / seit / from / dated …“ ist ein Beginn/Briefdatum und zählt nur, wenn
-//    es das einzige ist.
-//  - Mehrere Daten ohne Signalwort: das FRÜHESTE, das noch nicht vorbei ist (eine zu frühe Erinnerung
-//    schadet nicht, eine zu späte schon); sind alle vorbei, das späteste.
-//  - Ungültige Kalendertage (31.02., 31.04.) werden abgelehnt statt in den Folgemonat zu rollen.
-//  - Zweistelliges Jahr („15.01.25“) = 20xx. Ohne Jahr („bis 15.01.“) gilt das nächste solche Datum
-//    ab dem Bezugstag (bis 31 Tage zurück bleibt es im selben Jahr).
-//  - Schrägstrich-Daten nur, wenn eindeutig (13/01/2025, 01/15/2025); 03/04/2025 → nicht erkannt.
+/** Muster einer Sprache aus fristSprachen.ts */
+interface Muster {
+  monate: Record<string, number>;
+  kurz: Set<string>;
+  tagMonat: RegExp;
+  monatTag: RegExp | null;
+  ende: RegExp;
+  anfang: RegExp;
+  vor: RegExp | null;
+  nachVor: RegExp | null;
+  nicht: RegExp;
+  nachEnde: RegExp | null;
+  nachAnfang: RegExp | null;
+  bereich: RegExp;
+}
 
 const MONTHS: Record<string, number> = {
   januar: 1, january: 1, jänner: 1, jaenner: 1, jan: 1,
@@ -45,6 +47,38 @@ const LETTER = /[a-zäöüß]/i;
 const END_WORDS = /(\bbis\b|sp(?:ä|ae)testens|f(?:ä|ae)llig|\bendet\b|\bablauf|l(?:ä|ae)uft ab|\bstichtag|frist\b|\bvor dem\b|\buntil\b|\btill\b|\bby\b|\bbefore\b|\bdue\b|no later than|\bdeadline\b|\bexpir\w*|\bends?\b)[^0-9]{0,14}$/i;
 const START_WORDS = /(\bvom\b|\bab\b|\bseit\b|\bbeginn\w*|\bdatiert\b|\bausgestellt\b|\beingegangen\b|\berhalten\b|rechnungsdatum|\bfrom\b|\bsince\b|\bdated\b|\bstart\w*|\breceived\b|\bissued\b|invoice date)[^0-9]{0,14}$/i;
 const RANGE_BEFORE = /(?:[–—-]|\bbis\b|\bto\b|\buntil\b)\s*(?:zum\s+|the\s+)?$/i;
+
+// Buchstaben Latein mit Akzenten und Kyrillisch (kein \p{L} wegen Hermes)
+const BU = 'a-z\\u00C0-\\u024F\\u0400-\\u04FF';
+
+// „vor dem 15.“: Der 15. selbst gehört nicht mehr zur Frist. Zwischen „vor“ und dem Datum dürfen nur Artikel und Wochentag
+// stehen („vor Freitag, dem 15.“), sonst ist etwas anderes gemeint („vor Ort am 15.“, „14 Tage vor Ablauf am 15.“).
+const VOR_DE_EN = 'vor|before|prior to';
+const NICHT_DE_EN = 'nicht|nie|frühestens|not|never';
+const ARTIKEL = "dem|den|the|le|il|l['’]|data de|la data de|dniem|dnem";
+const WOCHENTAG = [
+  'montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag', 'monday|tuesday|wednesday|thursday|friday|saturday|sunday',
+  'lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche', 'lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica',
+  'maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag', 'poniedziałkiem|wtorkiem|środą|czwartkiem|piątkiem|sobotą|niedzielą',
+  'pondělím|úterým|středou|čtvrtkem|pátkem|sobotou|nedělí', 'luni|marți|marţi|miercuri|joi|vineri|sâmbătă|duminică',
+  'понеделник|вторник|сряда|четвъртък|петък|събота|неделя', 'maanantaita|tiistaita|keskiviikkoa|torstaita|perjantaita|lauantaita|sunnuntaita',
+  '(?:mån|tis|ons|tors|fre|lör|sön)dag(?:en)?', '(?:man|tirs|ons|tors|fre|lør|søn)dag', 'hétfő|kedd|szerda|csütörtök|péntek|szombat|vasárnap',
+].join('|');
+const DAZWISCHEN = `(?:\\s*(?:${ARTIKEL})(?![${BU}]))?(?:\\s*(?:${WOCHENTAG}),?)?(?:\\s*(?:${ARTIKEL})(?![${BU}]))?\\s*$`;
+// „drei Tage vor dem 15.“ ist eine andere Rechnung → bleibt beim genannten Tag
+const ZEITRAUM = new RegExp(`(?:^|[^${BU}])(?:${[
+  '(?:werk|arbeits|kalender)?tage?n?|wochen?|monate?n?|jahre?n?|stunden?', '(?:working |business )?days?|weeks?|months?|years?|hours?',
+  'jours?|semaines?|mois|heures?', 'giorn[oi]|settiman[ae]|mes[ei]|or[ae]', '(?:werk)?dag(?:en)?|week|weken|maand(?:en)?|uur', 'dni|dzień|tydzień|tygodni[ae]?|miesiąc[ea]?|miesięcy|godzin[ayę]?',
+  'dny|dní|den|týden|týdn[yů]|měsíc[eů]?|hodin[yu]?', 'zile?|săptămân[iă]|lun[iă]|or[eă]', 'дни|ден|дена|седмиц[аи]|месеца?|часа?',
+  'päivää?|viikko[a]?|kuukau(?:tta|si)|tunti[a]?', 'dag(?:ar|er|e)?|vecka|veckor|uger?|uker?|månad(?:er)?|måned(?:er)?|timm?(?:ar|er|e)',
+].join('|')})\\s*$`, 'i');
+// „vor dem 15.01. um 12 Uhr“: der 15. zählt noch bis zu dieser Uhrzeit
+const UHRZEIT = /^,?\s*(?:[^\s0-9]{1,8}\s+){0,2}\d{1,2}(?:[:.]\d{2}(?![.\d])|\s*(?:uhr|h|am|pm|a\.m|p\.m)(?![a-z]))/i;
+// „Wenn du nicht vor dem 15. kündigst“ ist eine Frist, „nicht vor dem 15. bezahlen“ nicht
+const WENN = new RegExp(`(?:^|[^${BU}])(?:wenn|falls|sofern|if|unless|si|se|als|indien|tenzij|jeśli|jeżeli|pokud|ha|dacă|ако|jos|om|hvis)(?![${BU}])`, 'i');
+const vorMuster = (w: string) => new RegExp(`(?:^|[^${BU}])(?:${w})(?![${BU}])${DAZWISCHEN}`, 'i');
+const nichtMuster = (w: string) => new RegExp(`(?:^|[^${BU}])(?:${w})\\s+(?:[^\\s0-9]+\\s+)?$`, 'i');
+const VOR_STANDARD = [vorMuster(VOR_DE_EN), nichtMuster(NICHT_DE_EN)];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -127,6 +161,7 @@ export function findDates(text: string, ref: Date = new Date()): Fund[] {
   }
 
   // 15. Januar 2025 · 15 January 2025 · 15th of January · 15. Jan.
+
   const dMonth = new RegExp(`(\\d{1,2})(?:\\.|st|nd|rd|th)?\\s+(?:of\\s+)?(${MONTH_ALT})(?![a-zäöüß])\\.?(?:,?\\s+(\\d{4})(?!\\d))?`, 'gi');
   while ((m = dMonth.exec(text))) {
     if (digitBefore(m.index)) continue;
@@ -146,6 +181,10 @@ export function findDates(text: string, ref: Date = new Date()): Fund[] {
     else add(m.index, m[0].length, withGuessedYear(mo, d, ref), true);
   }
 
+  return ohneUeberlappung(found);
+}
+
+function ohneUeberlappung(found: Fund[]): Fund[] {
   found.sort((a, b) => a.index - b.index || b.end - a.end);
   const out: Fund[] = [];
   for (const f of found) {
@@ -155,10 +194,109 @@ export function findDates(text: string, ref: Date = new Date()): Fund[] {
   return out;
 }
 
+// --- Weitere Sprachen ------------------------------------------------------------------------------------------------
+const gebaut = new Map<string, Muster>();
+
+/** Muster einer Sprache aus fristSprachen.js (einmal gebaut); null für Deutsch, Englisch und Unbekanntes. */
+function muster(language: string | undefined): Muster | null {
+  const L = language && Object.prototype.hasOwnProperty.call(FRIST_SPRACHE, language) ? FRIST_SPRACHE[language] : null;
+  if (!L || !language) return null;
+  const schon = gebaut.get(language);
+  if (schon) return schon;
+  // Deutsche und englische Monatsnamen gelten mit: Die KI zitiert manchmal wörtlich aus dem Dokument
+  const monate: Record<string, number> = { ...MONTHS };
+  const kurz = new Set(Object.keys(MONTHS).filter((k) => k.length <= 4 && !['juni', 'juli', 'june', 'july', 'mai', 'may', 'märz'].includes(k)));
+  L.monate.forEach((z, i) => {
+    const [voll, ab = ''] = z.split('|');
+    for (const n of voll.split(' ')) { monate[n] = i + 1; kurz.delete(n); }
+    for (const n of ab.split(' ').filter(Boolean)) if (!(n in monate) || kurz.has(n)) { monate[n] = i + 1; kurz.add(n); }
+  });
+  const alle = Object.keys(monate).sort((a, b) => b.length - a.length).join('|');
+  const wort = (w: string) => `(?:^|[^${BU}])(?:${w})(?![${BU}])`;
+  const m: Muster = {
+    monate,
+    kurz,
+    // 6 mai 2026 · 1er mai · 6. toukokuuta 2026 · 6 de mai · 6 май 2026 г.
+    tagMonat: new RegExp(`(\\d{1,2})(?:\\.|er|º|°)?\\s+(?:de\\s+|di\\s+)?(${alle})(?![${BU}])\\.?(?:,?\\s+(?:de\\s+)?(\\d{4})(?!\\d))?`, 'gi'),
+    // ungarisch: 2026. május 6. · május 6-ig
+    monatTag: language === 'hu' ? new RegExp(`(?:(\\d{4})\\.?\\s+)?(${alle})\\.?\\s+(\\d{1,2})(?!\\d)\\.?`, 'gi') : null,
+    ende: new RegExp(`${wort(L.ende)}[^0-9]{0,24}$`, 'i'),
+    anfang: new RegExp(`${wort(L.anfang)}[^0-9]{0,24}$`, 'i'),
+    vor: L.vor ? vorMuster(L.vor) : null,
+    nachVor: L.nachVor ? new RegExp(`^(?:${L.nachVor}),?\\s*(?:${WOCHENTAG})?\\s*előtti?(?![${BU}])`, 'i') : null,
+    nicht: nichtMuster(L.nicht),
+    nachEnde: L.nachEnde ? new RegExp(`^\\s?(?:${L.nachEnde})(?![${BU}])`, 'i') : null,
+    nachAnfang: L.nachAnfang ? new RegExp(`^\\s?(?:${L.nachAnfang})(?![${BU}])`, 'i') : null,
+    bereich: new RegExp(`(?:[–—-]|${wort(L.bereich)})[^0-9]{0,12}$`, 'i'),
+  };
+  gebaut.set(language, m);
+  return m;
+}
+
+// Wie findDates, für die Sprachen aus fristSprachen.js: Tag immer vor Monat (ungarisch Jahr. Monat. Tag.).
+function findDatesIntl(text: string, ref: Date, language: string): Fund[] {
+  const M = muster(language);
+  if (!M || typeof text !== 'string' || !text) return [];
+  const found: Fund[] = [];
+  const add = (index: number, len: number, date: Date | null, guessed = false) => {
+    if (date) found.push({ index, end: index + len, date, guessed });
+  };
+  const klebt = (i: number) => i > 0 && /[\d.\/-]/.test(text[i - 1]) && /\d/.test(text[i - 1] + (text[i - 2] || ''));
+  const year = (s: string) => (s.length === 2 ? 2000 + Number(s) : Number(s));
+  const hu = language === 'hu';
+  let m: RegExpExecArray | null;
+
+  // 2026-05-06 und ungarisch 2026.05.06. · 2026. 05. 06.
+  const jmt = hu ? /(\d{4})(?:-|\.\s?)(\d{1,2})(?:-|\.\s?)(\d{1,2})(?!\d)\.?/g : /(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)/g;
+  while ((m = jmt.exec(text))) if (!klebt(m.index)) add(m.index, m[0].length, makeDate(Number(m[1]), Number(m[2]), Number(m[3])));
+
+  // 06.05.2026 · 6. 5. 2026 · 6/5/2026 · 6-5-2026 (mit Jahr); ohne Jahr nur mit Punkt: 6.5. (ungarisch 05.06. = Monat.Tag.)
+  const tmj = /(\d{1,2})(?:(\.)\s?|[/-])(\d{1,2})(?:(?:\.\s?|[/-])(\d{4}|\d{2})(?![\d:]|\.\d)|(\.))/g;
+  while ((m = tmj.exec(text))) {
+    if (klebt(m.index)) continue;
+    const a = Number(m[1]);
+    const b = Number(m[3]);
+    if (m[4]) add(m.index, m[0].length, makeDate(year(m[4]), b, a));
+    else if (m[2] && !/\d/.test(text[m.index + m[0].length] || '')) add(m.index, m[0].length, hu ? withGuessedYear(a, b, ref) : withGuessedYear(b, a, ref), true);
+  }
+
+  while ((m = M.tagMonat.exec(text))) {
+    if (klebt(m.index)) continue;
+    const name = m[2].toLowerCase();
+    if (m[3]) add(m.index, m[0].length, makeDate(Number(m[3]), M.monate[name], Number(m[1])));
+    else if (!M.kurz.has(name)) add(m.index, m[0].length, withGuessedYear(M.monate[name], Number(m[1]), ref), true);
+  }
+  if (M.monatTag) {
+    while ((m = M.monatTag.exec(text))) {
+      const name = m[2].toLowerCase();
+      if (m[1]) add(m.index, m[0].length, makeDate(Number(m[1]), M.monate[name], Number(m[3])));
+      else if (!M.kurz.has(name)) add(m.index, m[0].length, withGuessedYear(M.monate[name], Number(m[3]), ref), true);
+    }
+  }
+  return ohneUeberlappung(found);
+}
+
 const lastPos = (re: RegExp, s: string): number => {
   const m = s.match(re);
   return m ? (m.index ?? -1) : -1;
 };
+
+/** Steht das Datum hinter „vor dem“ (ungarisch davor: „15. előtt“)? Dann ist der Tag davor der letzte. */
+function vorDemTag(before: string, after: string, M: Muster | null): boolean {
+  const verneint = (nicht: RegExp, davor: string) => nicht.test(davor) && !WENN.test(davor);
+  if (M?.nachVor) {
+    const n = after.match(M.nachVor);
+    if (n && !/^\s+\S+\s+(?:nap|hét|hónap|ór)/i.test(after.slice(n[0].length))) return !verneint(M.nicht, before);
+  }
+  if (UHRZEIT.test(after)) return false;
+  for (const [vor, nicht] of [VOR_STANDARD, [M?.vor, M?.nicht]]) {
+    const v = vor ? before.match(vor) : null;
+    if (!v || !nicht) continue;
+    const davor = before.slice(0, (v.index ?? 0) + 1);
+    if (!ZEITRAUM.test(davor) && !verneint(nicht, davor)) return true;
+  }
+  return false;
+}
 
 // Das früheste Datum, das am Bezugstag noch nicht vorbei ist; sonst das späteste.
 function pickConservative(dates: Date[], ref: Date): Date | null {
@@ -171,23 +309,36 @@ function pickConservative(dates: Date[], ref: Date): Date | null {
 /**
  * Fristdatum eines Fristtexts.
  * opts.ref    Bezugstag (Standard: jetzt) — für Daten ohne Jahr und „noch nicht vorbei“.
+ * opts.language Sprache des Texts (Standard: Deutsch/Englisch wie bisher).
  * opts.aiDate optionales ISO-Datum der KI (deadlineDates[i]). Wird genutzt, wenn es ein gültiger
  *             Kalendertag ist; weicht es vom Datum im Text ab, gilt das frühere noch nicht verstrichene.
  * Rückgabe { date: Date|null, source: 'text'|'ai'|null, guessedYear: boolean }
  */
 export function parseDeadlineDate(
   text: string,
-  opts: { ref?: Date; aiDate?: unknown } = {},
+  opts: { ref?: Date; aiDate?: unknown; language?: string } = {},
 ): { date: Date | null; source: 'text' | 'ai' | null; guessedYear: boolean } {
   const ref = opts.ref instanceof Date && !isNaN(opts.ref.getTime()) ? opts.ref : new Date();
-  const tokens = findDates(text, ref);
+  const M = muster(opts.language);
+  // Ältere Analysen können in einer anderen App-Sprache entstanden sein → sonst die deutsch/englischen Muster versuchen
+  const intl = M && opts.language ? findDatesIntl(text, ref, opts.language) : [];
+  const tokens = intl.length ? intl : findDates(text, ref);
+
+  // „vor dem 15.“ → der 14. ist der letzte Tag der Frist
+  const vorTag = tokens.map((t, i) => vorDemTag(text.slice(Math.max(i > 0 ? tokens[i - 1].end : 0, t.index - 70), t.index), text.slice(t.end, t.end + 40), M));
 
   // Rolle je Datum: 'end' (Fristende), 'start' (Beginn/Briefdatum) oder null.
   const roles: ('end' | 'start' | null)[] = tokens.map((t, i) => {
     const from = Math.max(i > 0 ? tokens[i - 1].end : 0, t.index - 40);
     const before = text.slice(from, t.index);
-    const e = lastPos(END_WORDS, before);
-    const s = lastPos(START_WORDS, before);
+    if (vorTag[i]) return 'end';
+    if (M) {
+      const nach = text.slice(t.end, t.end + 24);
+      if (M.nachEnde?.test(nach)) return 'end';
+      if (M.nachAnfang?.test(nach)) return 'start';
+    }
+    const e = Math.max(lastPos(END_WORDS, before), M ? lastPos(M.ende, before) : -1);
+    const s = Math.max(lastPos(START_WORDS, before), M ? lastPos(M.anfang, before) : -1);
     if (e >= 0 && e >= s) return 'end';
     if (s >= 0) return 'start';
     return null;
@@ -195,10 +346,15 @@ export function parseDeadlineDate(
   // Bereich „A – B“ / „A bis B“: A ist der Beginn, B das Ende.
   for (let i = 1; i < tokens.length; i++) {
     const between = text.slice(tokens[i - 1].end, tokens[i].index);
-    if (between.length <= 12 && RANGE_BEFORE.test(between)) {
+    if ((between.length <= 12 && RANGE_BEFORE.test(between)) || (M && between.length <= 24 && M.bereich.test(between))) {
       roles[i] = 'end';
       if (roles[i - 1] !== 'end') roles[i - 1] = 'start';
     }
+  }
+
+  for (let i = 0; i < tokens.length; i++) {
+    const d = tokens[i].date;
+    if (vorTag[i] && roles[i] === 'end') tokens[i] = { ...tokens[i], date: new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1) };
   }
 
   let pool = tokens.filter((_, i) => roles[i] === 'end');
@@ -210,6 +366,9 @@ export function parseDeadlineDate(
   const aiDate = parseIsoDay(opts.aiDate);
   if (aiDate && textDate) {
     if (isoOf(aiDate) === isoOf(textDate)) return { date: textDate, source: 'text', guessedYear: false };
+    // „vor dem 15.“, und die KI nennt den 15.: Es bleibt beim 14., auch wenn der schon vorbei ist
+    const vorher = tokens.some((t, i) => vorTag[i] && t.date === textDate);
+    if (vorher && isoOf(aiDate) === isoOf(new Date(textDate.getFullYear(), textDate.getMonth(), textDate.getDate() + 1))) return { date: textDate, source: 'text', guessedYear: false };
     const chosen = pickConservative([aiDate, textDate], ref);
     return chosen === aiDate
       ? { date: aiDate, source: 'ai', guessedYear: false }
@@ -253,10 +412,12 @@ export function daysUntilDeadline(date: Date, at: Date): number | null {
 
 const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-// „15.01.2025“ (de) bzw. „15 Jan 2025“ (en, unmissverständlich) — ohne Intl, überall gleich.
+// „15.01.2025“ (de) bzw. „15 Jan 2025“ (en, unmissverständlich) — ohne Intl, überall gleich. Andere Sprachen: Tag, Monat
+// als Wort, Jahr in der Schreibweise der Sprache.
 export function formatDay(date: Date, language = 'de'): string {
   if (!(date instanceof Date) || isNaN(date.getTime())) return '';
   if (language === 'en') return `${date.getDate()} ${EN_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+  if (language !== 'de') return new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
   return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`;
 }
 
@@ -264,11 +425,12 @@ export function formatDay(date: Date, language = 'de'): string {
 export function describeDeadlines(
   analysis: { deadlines?: unknown; deadlineDates?: unknown } | null | undefined,
   ref: Date = new Date(),
+  language = 'de',
 ): { text: string; date: Date | null; guessedYear: boolean }[] {
   const list = Array.isArray(analysis?.deadlines) ? analysis.deadlines : [];
   const ai = Array.isArray(analysis?.deadlineDates) ? analysis.deadlineDates : [];
   return list.map((text: unknown, i: number) => {
-    const r = parseDeadlineDate(typeof text === 'string' ? text : '', { ref, aiDate: ai[i] });
+    const r = parseDeadlineDate(typeof text === 'string' ? text : '', { ref, aiDate: ai[i], language });
     return { text: typeof text === 'string' ? text : '', date: r.date, guessedYear: r.guessedYear };
   });
 }
