@@ -194,7 +194,7 @@ export function buildReportHtml(
         <th>Datum / Uhrzeit</th>
         <th>Leiter</th>
         <th>Prüfart</th>
-        <th>Ergebnis (Checkliste${nurDE(org.land, ' DGUV 208-016')})</th>
+        <th>Ergebnis (Checkliste${nurDE(org.land, ' angelehnt an DGUV-I 208-016')})</th>
         <th>GPS-Stempel</th>
         <th>Geprüft von</th>
         <th>Fotos</th>
@@ -226,7 +226,7 @@ export function buildReportHtml(
 
   ${gpsProofNote(inspections, 'Standort')}
   <div class="footer">
-    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit LeiterDex — leiterdex.dexware.app</span>
+    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit LeiterDex — leiterdex.dexware.app. LeiterDex ist ein privates Produkt von Dexware, keine Behörden-App und keine Rechtsberatung.</span>
     <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
   </div>
 </body>
