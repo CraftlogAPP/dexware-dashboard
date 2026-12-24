@@ -13,8 +13,8 @@ const APPS = { leiterdex: 'LeiterDex', feuerdex: 'FeuerDex', toredex: 'ToreDex',
 for (const [id, repo] of Object.entries(APPS)) {
   const rep = quelle(`src/${id}/report.ts`);
   const page = quelle(`src/${id}/pages/Report.tsx`);
-  check(`${id}: Bericht kennt „pro“ (Standard ohne Wasserzeichen) und setzt es nach <body>`, /\n  pro = true,\n\): string \{/.test(rep) && new RegExp(`<body>\\n  \\$\\{wasserzeichenHtml\\('${id}', '[^']+', pro\\)\\}`).test(rep));
-  check(`${id}: Seite fragt den Pro-Stand des Betriebs und gibt ihn weiter`, /fetchOrgPro\(client, app\.id\)/.test(page) && /\n {10}pro,\n {8}\);/.test(page));
+  check(`${id}: Bericht kennt „pro“ (Standard ohne Wasserzeichen) und setzt es nach <body>`, /\n  pro = true,\n(?:  [^\n]+\n)*\): string \{/.test(rep) && new RegExp(`<body>\\n  \\$\\{wasserzeichenHtml\\('${id}', '[^']+', pro\\)\\}`).test(rep));
+  check(`${id}: Seite fragt den Pro-Stand des Betriebs und gibt ihn weiter`, /fetchOrgPro\(client, app\.id\)/.test(page) && /\n {10}pro,\n(?: {10}\w+,\n)* {8}\);/.test(page));
   // Farbe wie im App-PDF
   const appPdf = `C:/Users/2easy/Desktop/${repo}/mobile/src/pdf/report.ts`;
   if (existsSync(appPdf)) {

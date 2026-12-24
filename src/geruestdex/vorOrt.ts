@@ -7,6 +7,7 @@
 
 import type { PruefConfig } from '../pruefen/config.ts';
 import {
+  berichtMitPflichtangaben,
   CHECKLIST,
   INSPECTION_HINTS,
   INSPECTION_INTERVAL_DAYS,
@@ -82,7 +83,14 @@ export const GERUESTDEX_VOR_ORT: PruefConfig = {
   // in Großbritannien, Irland und Finnland alle 7 Tage, recht.ts).
   dueKind: 'expert',
   dueIntervalDays: () => INSPECTION_INTERVAL_DAYS.expert,
-  landRecht: { tabelle: RECHT },
+  landRecht: {
+    tabelle: RECHT,
+    // Großbritannien und Irland verlangen im Bericht auch die Funktion der prüfenden Person
+    prueferAngabe: (land) =>
+      berichtMitPflichtangaben(land)
+        ? { label: 'Funktion und Qualifikation (steht im Prüfbericht)', beispiel: 'z. B. Bauleitung, geprüft für Gerüstkontrollen' }
+        : null,
+  },
   dueSoonDays: DUE_SOON_DAYS,
   severities: (Object.keys(SEVERITY_LABELS) as DamageSeverity[]).map((id) => ({
     id,

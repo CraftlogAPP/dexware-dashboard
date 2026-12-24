@@ -5,7 +5,7 @@ import { adressFelder } from '../pruefen/kartenpunkt';
 import { saveSite } from './api';
 import { mitGrenzText, siteGate, siteGateText } from '../pruefen/pro';
 import { GERUESTDEX_VOR_ORT } from './vorOrt';
-import type { Site } from './types';
+import { berichtMitPflichtangaben, type Site } from './types';
 
 export function SiteDialog({
   site,
@@ -18,6 +18,8 @@ export function SiteDialog({
 }) {
   const { client } = useAppAuth();
   const { data: org } = useOrg();
+  // Großbritannien und Irland: Der Bericht muss Namen und Anschrift des Auftraggebers nennen
+  const pflicht = berichtMitPflichtangaben(org?.org.land);
 
   async function onSave(v: FormValues) {
     if (!org) throw new Error('Kein Betrieb geladen');
@@ -54,8 +56,8 @@ export function SiteDialog({
       fields={[
         { key: 'name', label: 'Name', required: true, placeholder: 'z. B. BV Musterstraße 12' },
         ...adressFelder(site),
-        { key: 'operator_name', label: 'Auftraggeber / Bauherr' },
-        { key: 'operator_contact', label: 'Auftraggeber-Kontakt' },
+        { key: 'operator_name', label: pflicht ? 'Auftraggeber (steht im Prüfbericht)' : 'Auftraggeber / Bauherr' },
+        { key: 'operator_contact', label: pflicht ? 'Anschrift des Auftraggebers (steht im Prüfbericht)' : 'Auftraggeber-Kontakt' },
         { key: 'notes', label: 'Notizen', kind: 'textarea' },
         { key: 'active', label: 'Aktiv (wird geprüft)', kind: 'checkbox' },
       ]}

@@ -6,16 +6,19 @@ import { gpsProofHtml, gpsProofNote, proofStampHtml } from '../lib/gpsProof';
 import type { Org } from '../lib/orgApi';
 import { checklistSummary, classLabel, erectedLabel } from './labels';
 import {
+  berichtMitPflichtangaben,
   INSPECTION_LABELS,
   LEGAL_BASIS,
   SEVERITY_LABELS,
+  type Damage,
   type DamageWithPhotos,
   type InspectionWithPhotos,
   type Scaffold,
   type Site,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { nurDE, rechtssatz } from '../pruefen/berichtLand';
+import { nurDE, rechtssatzLand } from '../pruefen/berichtLand';
+import { RECHT } from './recht';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 
 function esc(s: string): string {
@@ -109,7 +112,26 @@ export function buildReportHtml(
   periodLabel: string,
   /** Gratis-Betrieb: Wasserzeichen „Erstellt mit GerüstDex Free“ wie im App-PDF (Standard Pro = ohne) */
   pro = true,
+  /** Alle offenen Mängel der Baustelle, auch von vor dem Zeitraum (nur Großbritannien und Irland, sonst ungenutzt) */
+  offeneMaengel: Pick<Damage, 'title' | 'scaffold_id' | 'scaffold_blocked'>[] = damages.filter((d) => d.status === 'open'),
 ): string {
+  const pflicht = berichtMitPflichtangaben(org.land);
+  const auftraggeber = [site.operator_name, site.operator_contact].map((x) => (x ?? '').trim()).filter(Boolean).join(', ');
+  const massnahmen = pflicht
+    ? `<h2>Weitere nötige Maßnahmen</h2>
+  ${
+    offeneMaengel.length
+      ? `<ul>${offeneMaengel
+          .map(
+            (d) =>
+              `<li>${esc(scaffoldName(d.scaffold_id, scaffolds))}: ${esc(d.title)} — ${
+                d.scaffold_blocked ? 'Mangel beheben, Bereich bis dahin gesperrt lassen' : 'Mangel beheben'
+              }</li>`,
+          )
+          .join('')}</ul>`
+      : '<div>Keine. Es ist kein offener Mangel erfasst.</div>'
+  }`
+    : '';
   const rows = inspections.map((i) => inspectionRow(i)).join('');
   const active = inspections.filter((i) => !i.canceled).length;
   const openCount = damages.filter((d) => d.status === 'open').length;
@@ -186,7 +208,9 @@ export function buildReportHtml(
   <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
   <div class="meta">Baustelle: <b>${esc(site.name)}</b> · ${esc(site.address)}</div>
   ${
-    site.operator_name
+    pflicht
+      ? `<div class="meta">Auftraggeber (Name und Anschrift): ${esc(auftraggeber) || '—'}</div>`
+      : site.operator_name
       ? `<div class="meta">Auftraggeber/Bauherr: ${esc(site.operator_name)}</div>`
       : ''
   }
@@ -196,7 +220,7 @@ export function buildReportHtml(
       : ''
   }</div>
   ${inventory}
-  <div class="legal">${esc(rechtssatz(LEGAL_BASIS, org.land))}</div>
+  <div class="legal">${rechtssatzLand(LEGAL_BASIS, RECHT, org.land, esc)}</div>
 
   <table>
     <thead>
@@ -205,7 +229,7 @@ export function buildReportHtml(
         <th>Prüfart</th>
         <th>Ergebnis (Checkliste${nurDE(org.land, ' angelehnt an TRBS 2121-1')})</th>
         <th>GPS-Stempel</th>
-        <th>Geprüft von</th>
+        <th>Geprüft von${pflicht ? ' (Name, Funktion)' : ''}</th>
         <th>Fotos</th>
       </tr>
     </thead>
@@ -213,7 +237,9 @@ export function buildReportHtml(
   </table>
 
   ${damageTable}
-
+${massnahmen ? `
+  ${massnahmen}
+` : ''}
   ${photoAppendix(inspections, damages)}
 
   ${(() => {

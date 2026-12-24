@@ -7,13 +7,14 @@ import { LoadGuard, useAsync } from '../../components/ui';
 import { fmtDate, parseLocalDate, toInputDate } from '../../lib/format';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import {
+  fetchDamages,
   fetchDamagesForReport,
   fetchInspectionsForReport,
   fetchScaffolds,
   fetchSites,
 } from '../api';
 import { buildReportHtml } from '../report';
-import type { Site } from '../types';
+import { berichtMitPflichtangaben, type Site } from '../types';
 import { fetchOrgPro } from '../../lib/proStand';
 
 export function Report() {
@@ -44,12 +45,14 @@ export function Report() {
       const opened = await openReportWindowAfter(async () => {
         const fromDate = parseLocalDate(from);
         const toDate = parseLocalDate(to);
-        const [inspections, damages, scaffolds, pro] = await Promise.all([
+        const [inspections, damages, scaffolds, pro, offen] = await Promise.all([
           fetchInspectionsForReport(client, siteId, fromDate, toDate),
           fetchDamagesForReport(client, siteId, fromDate, toDate),
           fetchScaffolds(client, siteId),
           // Gratis-Betrieb → Wasserzeichen wie im App-PDF (Pro unklar → letzter sicherer Stand, sonst ohne)
           fetchOrgPro(client, app.id),
+          // Großbritannien und Irland: „Weitere nötige Maßnahmen“ nennt alles Offene, auch von vor dem Zeitraum
+          berichtMitPflichtangaben(orgCtx.org.land) ? fetchDamages(client, { siteId, status: 'open' }) : undefined,
         ]);
         const periodLabel = `${fmtDate(fromDate.toISOString())} – ${fmtDate(toDate.toISOString())}`;
         const html = buildReportHtml(
@@ -60,6 +63,7 @@ export function Report() {
           scaffolds,
           periodLabel,
           pro,
+          offen,
         );
         return html;
       });
