@@ -7,6 +7,8 @@ import { useOd } from '../context';
 import { DayBadge } from '../parts';
 import { todayBerlin } from '../turnus';
 import type { OdProperty } from '../types';
+import { trifft } from '../objektSuche';
+import { AbfuhrEinlesen } from './AbfuhrEinlesen';
 import { PropertyDialog } from './PropertyDetail';
 import { $t, $tj } from '../../i18n/index.ts';
 import { dexwareAngeboteSichtbar } from '../betrieb.ts';
@@ -15,17 +17,12 @@ import '../../i18n/de/od-pages.ts';
 type Filter = 'alle' | 'overdue' | 'open' | 'maengel';
 /** ab so vielen Objekten: Suche und Filter */
 const SUCHE_AB = 5;
-const glatt = (s: string) => s.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
-/** alle Suchwörter kommen in Name, Adresse oder Auftraggeber vor (Groß/klein und Akzente egal) */
-const trifft = (p: OdProperty, suche: string) => {
-  const text = glatt([p.name, p.address, p.customer_name].filter(Boolean).join(' '));
-  return glatt(suche).split(/\s+/).every((w) => text.includes(w));
-};
 
 export function Properties() {
   const { data, role, base } = useOd();
   const nav = useNavigate();
   const [adding, setAdding] = useState(false);
+  const [einlesen, setEinlesen] = useState(false);
   const [showPaused, setShowPaused] = useState(false);
   const [suche, setSuche] = useState('');
   const [gewaehlt, setFilter] = useState<Filter>('alle');
@@ -34,7 +31,7 @@ export function Properties() {
   const verwaltet = isOwnerOrAdmin(role);
   const state = useAsync(async () => {
     const [props, services, defects, today] = await Promise.all([data.listProperties(), data.listServices(), data.listDefects(), data.todayOverview(todayBerlin())]);
-    return { props, services, defects, today: new Map(today.map((t) => [t.property_id, t])) };
+    return { props, services, defects, today: new Map(today.map((t) => [t.property_id, t])), festeTermine: await data.festeTermineMoeglich() };
   }, [data]);
 
   return (
@@ -47,6 +44,11 @@ export function Properties() {
             <Link className="btn ghost" to={`${base}/objekte/leistungen`}>
               {$t('od.pages.Properties.leistungenFuerMehrereObjekte')}
             </Link>
+            {state.data?.festeTermine && state.data.props.some((p) => p.active) && (
+              <button className="btn ghost" onClick={() => setEinlesen(true)}>
+                {$t('od.pages.AbfuhrEinlesen.abfuhrkalenderEinlesen')}
+              </button>
+            )}
             <button className="btn" onClick={() => setAdding(true)}>
               {$t('od.pages.Properties.objektAnlegen')}
             </button>
@@ -75,6 +77,7 @@ export function Properties() {
           }}
         />
       )}
+      {einlesen && <AbfuhrEinlesen onClose={() => setEinlesen(false)} onSaved={state.reload} />}
       <LoadGuard state={state}>
         {({ props, services, defects, today }) => {
           const active = props.filter((p) => p.active);

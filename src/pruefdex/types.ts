@@ -112,13 +112,14 @@ export const MEASUREMENTS: MeasurementDef[] = [
     key: 'schutzleiterwiderstand',
     label: 'Schutzleiterwiderstand',
     unit: 'Ω',
-    hint: '≤ 0,3 Ω bis 5 m Leitung, je weitere 7,5 m + 0,1 Ω (max. 1 Ω) — nur Schutzklasse I',
+    hint: '≤ 0,3 Ω bis 5 m Leitung, je weitere 7,5 m + 0,1 Ω (max. 1 Ω) — nur Schutzklasse I; bei Leitungsquerschnitt über 1,5 mm² gelten strengere Werte (Bewertung durch die Elektrofachkraft)',
   },
   {
     key: 'isolationswiderstand',
     label: 'Isolationswiderstand',
     unit: 'MΩ',
-    hint: '≥ 1,0 MΩ (SK I) · ≥ 2,0 MΩ (SK II) · ≥ 0,25 MΩ (Heizgeräte)',
+    // Heizelemente: DGUV Information 203-070 (Ausgabe April 2026), Tabelle 2
+    hint: '≥ 1,0 MΩ (SK I, mit Heizelementen ≥ 0,3 MΩ) · ≥ 2,0 MΩ (SK II) · ≥ 0,25 MΩ (SK III)',
   },
   {
     key: 'ableitstrom',
@@ -129,4 +130,4 @@ export const MEASUREMENTS: MeasurementDef[] = [
 ];
 
 export const LEGAL_BASIS =
-  'Grundlage: Prüfpflicht des Arbeitgebers (DGUV Vorschrift 3, BetrSichV) — Wiederholungsprüfung ortsveränderlicher elektrischer Betriebsmittel nach DIN EN 50699 (VDE 0702) / DIN EN 50678 (VDE 0701), Nachfolger der zurückgezogenen DIN VDE 0701-0702 — wie im PDF der App.';
+  'Grundlage: Prüfpflicht des Arbeitgebers (DGUV Vorschrift 3, BetrSichV) — Wiederholungsprüfung ortsveränderlicher elektrischer Betriebsmittel nach DIN EN 50699 (VDE 0702) / DIN EN 50678 (VDE 0701), Nachfolger der zurückgezogenen DIN VDE 0701-0702 — wie im PDF der App. Für Prüfungen nach deutschem Regelwerk (DGUV Vorschrift 3). In Österreich und der Schweiz gelten eigene Vorschriften (AT: ESV 2012; CH: NIV/VUV).';

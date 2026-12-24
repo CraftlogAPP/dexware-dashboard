@@ -41,15 +41,15 @@ export function OrteLeer({
   );
 }
 
-/** Übersicht: nichts fällig — statt eines verschwundenen Blocks ein klarer Satz. */
-export function NichtsFaellig() {
+/** Übersicht: nichts fällig — statt eines verschwundenen Blocks ein klarer Satz. `tage` = so weit schaut „bald fällig“ voraus. */
+export function NichtsFaellig({ tage = DUE_SOON_DAYS }: { tage?: number }) {
   return (
     <>
       <div className="section-head">
         <h2>Fällige Prüfungen</h2>
       </div>
       <div className="card empty">
-        Nichts fällig — alles geprüft, und in den nächsten {DUE_SOON_DAYS} Tagen wird keine Prüfung fällig.
+        Nichts fällig — alles geprüft, und in den nächsten {tage} Tagen wird keine Prüfung fällig.
       </div>
     </>
   );

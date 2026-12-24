@@ -460,6 +460,8 @@ export interface DueListRow<U> {
 
 /** Kennzahl „Prüfung fällig“ und Liste „Fällige Prüfungen“ der Übersichtsseite. */
 export interface DueOverview<U> {
+  /** so viele Tage schaut „bald fällig“ voraus: 30, GerüstDex 14, SpielDex 14 (kürzere der beiden Fristen) */
+  soonDays: number;
   /** fällig = überfällig (auch heute fällig) oder noch nie geprüft, ohne gesperrte — wie „Fälligkeit heute“ im Excel-Prüfbuch */
   due: number;
   /** bald fällig (noch nicht fällig), ohne gesperrte */
@@ -543,6 +545,7 @@ export function dueOverview<U extends RawUnit, I extends RawInspection>(
     ? x && { title: `${x.label} (alle ${x.intervalDays} Tage)`, short: x.label }
     : spec.secondDue && { title: `${spec.secondDue.label} (${spec.secondDue.rule})`, short: spec.secondDue.label };
   return {
+    soonDays: Math.min(d.soonDays, x?.soonDays ?? d.soonDays),
     due: rows.filter(isDue).length,
     soon: rows.filter((r) => r.state === 'soon').length,
     blocked: rows.filter((r) => r.state === 'blocked').length,

@@ -86,7 +86,7 @@ const NOTES: Record<string, string> = {
 const at = (day: Day, hh: number, mm: number) => new Date(`${day}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00`).toISOString();
 const hash = (n: number) => (n * 2654435761 % 4294967296).toString(16).padStart(8, '0').repeat(8);
 
-const toSpec = (s: OdService): ServiceLike => ({ id: s.id, active: s.active, cadence: s.cadence, weekdays: s.weekdays, monthDay: s.month_day, monthInterval: s.month_interval, startOn: s.start_on, endOn: s.end_on });
+const toSpec = (s: OdService): ServiceLike => ({ id: s.id, active: s.active, cadence: s.cadence, weekdays: s.weekdays, monthDay: s.month_day, monthInterval: s.month_interval, dueDates: s.due_dates, dueUntil: s.due_until, startOn: s.start_on, endOn: s.end_on });
 const toOp = (o: OdOperation) => ({ startedAt: o.started_at, serviceIds: o.service_ids, canceled: o.canceled });
 
 /** Beispielfoto (JPEG aus einer Zeichenfläche) — nur Optik der Vorschau. */
@@ -319,6 +319,11 @@ export function createDemoStore(opts: { pro?: boolean; wdPro?: boolean } = {}): 
     );
   });
 
+  // Abfuhrkalender: alle 14 Tage, um Weihnachten und Neujahr verschoben, am Tag davor rausstellen
+  const abfuhr = Array.from({ length: 24 }, (_, i) => addDays(start, 8 + 14 * i)).map((d) => (/-(12-2[56]|01-01)$/.test(d) ? addDays(d, 2) : d));
+  const rausstellen = abfuhr.map((d) => addDays(d, -1));
+  services.push({ id: did(2, 43), org_id: ORG, property_id: did(1, 5), name: 'Altpapier', template_key: 'bins', cadence: 'dates', weekdays: [], month_day: null, due_dates: rausstellen, due_until: abfuhr, start_on: start, end_on: null, active: true, sort: 2, notes: null, created_at: at(start, 9, 5) });
+
   // geplante Lücke: Seniorenwohnen — Mülltonnen am letzten Donnerstag vergessen → heute überfällig
   const missed = new Set<string>();
   const bins = services.find((s) => s.property_id === did(1, 4) && s.template_key === 'bins')!;
@@ -357,7 +362,7 @@ export function createDemoStore(opts: { pro?: boolean; wdPro?: boolean } = {}): 
         gps_accuracy_m: 6 + (n % 9),
         gps_mocked: null,
         service_ids: done.map((s) => s.id),
-        services: done.map((s) => ({ id: s.id, name: s.name, cadence: s.cadence })),
+        services: done.map((s) => ({ id: s.id, name: s.name, cadence: s.cadence === 'dates' ? 'on_demand' : s.cadence })),
         photo_count: photos,
         notes: n % 2 ? NOTES[done[0].template_key ?? ''] ?? 'Alles in Ordnung.' : null,
         performer_name: PEOPLE[(n + pi) % 2],
@@ -429,7 +434,7 @@ export function createDemoStore(opts: { pro?: boolean; wdPro?: boolean } = {}): 
     async saveService(s) {
       if (s.id) {
         const x = services.find((q) => q.id === s.id);
-        if (x) Object.assign(x, { name: s.name, cadence: s.cadence, weekdays: s.weekdays, month_day: s.month_day, month_interval: s.month_interval, start_on: s.start_on, notes: s.notes });
+        if (x) Object.assign(x, { name: s.name, cadence: s.cadence, weekdays: s.weekdays, month_day: s.month_day, month_interval: s.month_interval, start_on: s.start_on, notes: s.notes }, s.due_dates !== undefined ? { due_dates: s.due_dates, due_until: s.due_until ?? null } : {});
       } else {
         services.push({
           ...s,
@@ -444,6 +449,7 @@ export function createDemoStore(opts: { pro?: boolean; wdPro?: boolean } = {}): 
       }
       await wait(null);
     },
+    festeTermineMoeglich: () => wait(true),
     async setServiceActive(id, active) {
       const x = services.find((q) => q.id === id);
       if (x) {
@@ -497,7 +503,7 @@ export function createDemoStore(opts: { pro?: boolean; wdPro?: boolean } = {}): 
         .map((s) => {
           const r = sollIst(toSpec(s), ops, from, to);
           const last = operations.find((o) => !o.canceled && o.service_ids.includes(s.id) && dayOf(o.started_at) <= to);
-          return { service_id: s.id, name: s.name, cadence: s.cadence, active: s.active, soll: r.soll, ist: r.ist, last_done: last?.started_at ?? null };
+          return { service_id: s.id, name: s.name, cadence: s.cadence === 'dates' ? 'on_demand' : s.cadence, active: s.active, soll: r.soll, ist: r.ist, last_done: last?.started_at ?? null };
         });
       return wait(rows);
     },
@@ -545,7 +551,7 @@ export function createDemoStore(opts: { pro?: boolean; wdPro?: boolean } = {}): 
     async createServices(rows) {
       for (const r of rows) {
         if (services.some((x) => x.id === r.id)) continue;
-        services.push({ ...r, org_id: ORG, end_on: null, active: true, created_at: new Date().toISOString() });
+        services.push({ ...r, cadence: r.due_dates ? 'dates' : r.cadence, org_id: ORG, end_on: null, active: true, created_at: new Date().toISOString() });
       }
       await wait(null);
     },

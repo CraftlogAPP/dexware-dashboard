@@ -255,7 +255,8 @@ console.log('\n[6] Oberfläche (Formular, Import) und Texte');
 const lies = (f) => readFileSync(path.join(here, '..', f), 'utf8').replace(/\r\n/g, '\n');
 const dlg = lies('src/winterdex/dialogs.tsx');
 const imp = lies('src/winterdex/pages/PropertyImport.tsx');
-check('Formular: Suche mit dem Land des Betriebs', dlg.includes('locateAddress(address, land)') && dlg.includes('const land = org?.org.land ?? null;'));
+check('Formular: Suche mit dem Land des Betriebs', /adresse: address,\s+land,/.test(dlg) && dlg.includes('suche: locateAddress') && dlg.includes('const land = org?.org.land ?? null;') &&
+  (readFileSync(path.join(here, '..', 'src/winterdex/standortWechsel.ts'), 'utf8').match(/await suche\(adresse, land\)/g) ?? []).length === 2);
 check('Formular: DE/AT/CH (und ohne Land) der bisherige Hinweis, sonst der ohne Glätte-Frühwarnung, ohne Suche keiner',
   /dachLand\s*\?\s*\$t\('wd\.dialogs\.mitPlzUndOrt'\)\s*:\s*standortSucheMoeglich\(land\)\s*\?\s*\$t\('wd\.dialogs\.mitPlzUndOrt2'\)\s*:\s*undefined/.test(dlg)
   && dlg.includes("const dachLand = !land || land === 'DE' || land === 'AT' || land === 'CH';"));

@@ -17,7 +17,8 @@
 import { cmpKey } from '../lib/tableImport';
 import { OBJEKTDEX_PLAY_LINK } from '../lib/ganzjahr';
 import { sameAddress } from '../winterdex/importObjects';
-import type { Cadence, Day } from './turnus';
+import type { Day } from './turnus';
+import type { CadenceZeile } from './festeTermine';
 import { gratisRahmen } from './grenze';
 
 // Gratis-Grenze wie die App — eigenes kleines Modul (auch für Formular und „Wieder aktivieren“)
@@ -111,12 +112,15 @@ export interface OdLeistungNeu {
   property_id: string;
   name: string;
   template_key: string | null;
-  cadence: Cadence;
+  cadence: CadenceZeile;
   weekdays: number[];
   month_day: number | null;
   start_on: Day;
   sort: number;
   notes: string | null;
+  /** feste Termine (Abfuhrkalender, abfuhrPlan.ts) — sonst weglassen */
+  due_dates?: Day[];
+  due_until?: Day[];
 }
 
 // ---------------------------------------------------------------------------- Werte
@@ -359,7 +363,7 @@ export function streckenZeile(w: WdStrecke, id: string, zuordnung: ReadonlyMap<s
 export interface VorlageWahl {
   key: string | null;
   name: string;
-  cadence: Cadence;
+  cadence: CadenceZeile;
   weekdays: number[];
   monthDay: number | null;
 }

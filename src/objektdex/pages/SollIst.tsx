@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { useOd } from '../context';
-import { fehlendeTermine } from '../heute';
+import { alsTurnus, fehlendeTermine } from '../heute';
 import { SollIstBadge } from '../parts';
-import { addMonths, cadenceText, formatTagKurz, lastOfMonth, todayBerlin, type Day } from '../turnus';
+import { abfuhrTagZu, addMonths, cadenceText, formatTagKurz, lastOfMonth, todayBerlin, type Day } from '../turnus';
+import type { OdService } from '../types';
 import { $t, $tj, $gebiet } from '../../i18n/index.ts';
 import '../../i18n/de/od-pages.ts';
 
@@ -13,15 +14,17 @@ import '../../i18n/de/od-pages.ts';
 const HOECHSTENS = 8;
 
 /** „Nicht erledigt: 03.12., 10.12. · heute fällig“ */
-function Fehlt({ tage, heute }: { tage: Day[] | null; heute: Day }) {
+function Fehlt({ tage, heute, leistung }: { tage: Day[] | null; heute: Day; leistung: OdService | undefined }) {
   if (!tage?.length) return null;
-  const vorher = tage.filter((d) => d < heute);
+  // feste Termine: bis zum Abfuhrtag ist das Rausstellen noch offen, nicht versäumt
+  const nochOffen = (d: Day) => (leistung ? abfuhrTagZu(alsTurnus(leistung), d) : d) >= heute;
+  const vorher = tage.filter((d) => !nochOffen(d));
   const rest = vorher.length - HOECHSTENS;
   const liste = vorher.slice(0, HOECHSTENS).map(formatTagKurz).join(', ') + (rest > 0 ? ` + ${rest}` : '');
   return (
     <div className="small od-fehlt">
       {vorher.length > 0 && <span>{$t('od.pages.SollIst.nichtErledigt', { tage: liste })}</span>}
-      {tage.includes(heute) && <span className="muted">{$t('od.pages.Overview.heuteFaellig')}</span>}
+      {tage.some(nochOffen) && <span className="muted">{$t('od.pages.Overview.heuteFaellig')}</span>}
     </div>
   );
 }
@@ -122,7 +125,7 @@ export function SollIst() {
                               <td className="wrap">
                                 <b>{x.name}</b>
                                 <div className="muted small">{sv ? cadenceText({ cadence: sv.cadence, weekdays: sv.weekdays, monthDay: sv.month_day, monthInterval: sv.month_interval, startOn: sv.start_on }) : ''}</div>
-                                {ops && <Fehlt tage={fehlendeTermine(x, sv, ops, from, to)} heute={today} />}
+                                {ops && <Fehlt tage={fehlendeTermine(x, sv, ops, from, to)} heute={today} leistung={sv} />}
                               </td>
                               <td style={{ textAlign: 'right' }}>
                                 <SollIstBadge soll={x.soll} ist={x.ist} />

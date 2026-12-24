@@ -12,6 +12,7 @@ import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { insertInChunks, type InsertFailure } from '../../lib/tableImport';
 import { useOd } from '../context';
 import { CADENCE_LABELS, cadenceText, datumsMuster, formatDay, parseDay, todayBerlin, WEEKDAY_SHORT, type Cadence } from '../turnus';
+import type { CadenceZeile } from '../festeTermine';
 import { SERVICE_TEMPLATES, type OdProperty, type OdService } from '../types';
 import { planLeistungen, vorlageFehler, type VorlageWahl } from '../uebernahme';
 import { $t, $tj, $gebiet } from '../../i18n/index.ts';
@@ -306,7 +307,8 @@ function TurnusZeile({ v, onChange }: { v: VorlageWahl; onChange: (patch: Partia
         <span className="muted small">{cadenceText({ cadence: v.cadence, weekdays: v.weekdays, monthDay: v.monthDay })}</span>
       </div>
       <div className="od-chips">
-        {(Object.keys(CADENCE_LABELS) as Cadence[]).map((c) => (
+        {/* feste Termine gelten je Objekt (Abfuhrkalender) — sie stehen im Formular am Objekt */}
+        {(Object.keys(CADENCE_LABELS) as Cadence[]).filter((c): c is CadenceZeile => c !== 'dates').map((c) => (
           <button
             key={c}
             type="button"

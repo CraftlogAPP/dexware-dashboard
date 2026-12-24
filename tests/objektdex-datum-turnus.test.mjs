@@ -123,8 +123,10 @@ for (const f of ['pages/Leistungen.tsx', 'pages/Operations.tsx', 'pages/Property
   const q = quelle(f);
   t(`${f}: Muster und Eingabe folgen der Sprache`, !/placeholder="TT|parseGermanDay|formatDay\([^)]*\)\.slice\(/.test(q) && /placeholder=\{datumsMuster\(\)\}/.test(q), true);
 }
-for (const f of ['pages/SollIst.tsx', 'report.ts', 'pages/PropertyDetail.tsx']) t(`${f}: kennt „alle n Monate“`, /monthInterval: sv\.month_interval, startOn: sv\.start_on/.test(quelle(f)), true);
-t('Speichern: Rhythmus nur mitschicken, wenn gewählt', /s\.month_interval != null \? \{ month_interval: s\.month_interval \} : \{\}/.test(quelle('data.ts')), true);
+// PropertyDetail rechnet seit 23.12.2026 mit alsTurnus (heute.ts) statt einer eigenen Abschrift
+t('pages/PropertyDetail.tsx: kennt „alle n Monate“', /const spec = alsTurnus\(sv\)/.test(quelle('pages/PropertyDetail.tsx')) && /monthInterval: s\.month_interval, startOn: s\.start_on/.test(quelle('heute.ts')), true);
+for (const f of ['pages/SollIst.tsx', 'report.ts']) t(`${f}: kennt „alle n Monate“`, /monthInterval: sv\.month_interval, startOn: sv\.start_on/.test(quelle(f)), true);
+t('Speichern: Rhythmus nur mitschicken, wenn gewählt', /s\.month_interval != null \? \{ month_interval: s\.month_interval \} : \{\}/.test(quelle('festeTermine.ts')) && /\.\.\.turnusSpalten\(s\)/.test(quelle('data.ts')), true);
 
 console.log(`\n${fail ? 'FEHLER' : 'ALLES GRÜN'}: ${ok} ok, ${fail} Fehler`);
 process.exit(fail ? 1 : 0);
