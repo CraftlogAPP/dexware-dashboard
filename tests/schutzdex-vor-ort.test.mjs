@@ -42,7 +42,7 @@ if (!kenntRegel(REPO)) {
 const { PGlite } = await import(pathToFileURL(pglitePfad).href);
 const WEB = await import(pathToFileURL(path.join(here, '../src/schutzdex/vorOrt/due.ts')).href);
 const R = await import(pathToFileURL(path.join(here, '../src/schutzdex/vorOrt/rows.ts')).href);
-const { buildCompletionRow, withoutNewFields, checkOutcome, contentHashInput, safeSections, safeQuestions, isSignature, withinFreeMembers, FREE_LIMITS, PASS_RATIO, NEW_COMPLETION_FIELDS } = R;
+const { buildCompletionRow, withoutLanguage, withoutNewFields, checkOutcome, contentHashInput, safeSections, safeQuestions, isSignature, withinFreeMembers, FREE_LIMITS, PASS_RATIO, NEW_COMPLETION_FIELDS, SPRACH_FELDER } = R;
 
 const lies = (n) => readFileSync(path.join(REPO, 'supabase', n), 'utf8').replace(/\r\n/g, '\n');
 const liesApp = (n) => readFileSync(path.join(REPO, 'src', n), 'utf8').replace(/\r\n/g, '\n');
@@ -183,12 +183,10 @@ async function gegenApp() {
   // --- Spalten der Zeile
   const queries = liesApp('lib/queries.ts');
   const block = queries.slice(queries.indexOf('export async function createCompletion(')).match(/const row = \{\n([\s\S]*?)\n  \};/)?.[1] ?? '';
-  // Sprache der Unterweisung (App seit 23.12.2026) schreibt nur die App: im Web wird nur auf Deutsch unterwiesen, leer = ohne Angabe
-  const NUR_APP = ['sprache', 'uebersetzung_hash'];
-  const appSpalten = [...block.matchAll(/^\s{4}([a-z_]+): /gm)].map((m) => m[1]).filter((s) => !NUR_APP.includes(s)).sort();
+  const appSpalten = [...block.matchAll(/^\s{4}([a-z_]+): /gm)].map((m) => m[1]).sort();
   const voll = buildCompletionRow({ id: N1, at: '2026-11-19T08:12:41.000Z', orgId: ORG, memberId: M1, memberName: 'Max Huber', briefingId: B1, briefingVersion: 1, briefingTitel: ' Leitern und Tritte ',
     score: 100, passed: true, signature: SIG, deviceInfo: 'web (iPhone; CPU iPhone OS 18_1 like Mac OS X)', contentHash: HASH, trainer: ' Alex Chef ' });
-  check(`Nachweis hat dieselben ${appSpalten.length} Spalten wie createCompletion der App`, appSpalten.length === 14 && gleich(Object.keys(voll).sort(), appSpalten), { web: Object.keys(voll).sort(), app: appSpalten });
+  check(`Nachweis hat dieselben ${appSpalten.length} Spalten wie createCompletion der App`, appSpalten.length === 16 && gleich(Object.keys(voll).sort(), appSpalten), { web: Object.keys(voll).sort(), app: appSpalten });
   check('Zeile wie in der App gefüllt: Unterschrift als PNG-Daten-URI in signature_path, Name des Mitarbeiters, Thema und unterweisende Person getrimmt',
     isSignature(voll.signature_path) && voll.signature_path === SIG && voll.signed_name === 'Max Huber' && voll.briefing_titel === 'Leitern und Tritte' && voll.unterwiesen_von === 'Alex Chef' &&
       voll.abgeschlossen_am === '2026-11-19T08:12:41.000Z' && voll.content_hash === HASH && voll.check_score === 100 && voll.check_passed === true, voll);
@@ -197,8 +195,12 @@ async function gegenApp() {
       block.includes(`content_hash: input.content_hash || null,`) && block.includes(`device_info: input.device_info ?? null,`) &&
       buildCompletionRow({ ...{ id: N2, at: 'x', orgId: ORG, memberId: M1, memberName: 'M', briefingId: B1, briefingVersion: 1, score: null, passed: true, signature: SIG }, briefingTitel: 'T'.repeat(400), trainer: 'N'.repeat(200) }).briefing_titel.length === 300 &&
       buildCompletionRow({ id: N2, at: 'x', orgId: ORG, memberId: M1, memberName: 'M', briefingId: B1, briefingVersion: 1, briefingTitel: ' ', score: null, passed: true, signature: SIG, trainer: '  ', contentHash: '' }).unterwiesen_von === null);
-  const neu = queries.match(/const NEW_COMPLETION_FIELDS = \[([^\]]+)\] as const;/)?.[1].match(/'(\w+)'/g)?.map((x) => x.slice(1, -1));
-  check('Felder des Nachtrags wie in der App (ohne sie wird notfalls gespeichert)', gleich(neu, [...NEW_COMPLETION_FIELDS]) && Object.keys(withoutNewFields(voll)).length === 11 && !('unterwiesen_von' in withoutNewFields(voll)), neu);
+  const felder = (name) => queries.match(new RegExp(`const ${name} = \\[([^\\]]+)\\] as const;`))?.[1].match(/'(\w+)'/g)?.map((x) => x.slice(1, -1));
+  const neu = felder('NEW_COMPLETION_FIELDS');
+  check('Im Browser wird auf Deutsch unterwiesen: Sprache „de“ wie in der App ohne Übersetzung, keine Prüfsumme einer Übersetzung',
+    screen.includes(`sprache: fassung ? fassung.sprache : 'de',`) && voll.sprache === 'de' && voll.uebersetzung_hash === null, voll);
+  check('Felder des Nachtrags wie in der App (ohne sie wird notfalls gespeichert)', gleich(neu, [...NEW_COMPLETION_FIELDS]) && gleich(felder('SPRACH_FELDER'), [...SPRACH_FELDER]) &&
+    queries.includes('for (const felder of [SPRACH_FELDER, NEW_COMPLETION_FIELDS]) {') && Object.keys(withoutLanguage(voll)).length === 14 && !('sprache' in withoutLanguage(voll)) && Object.keys(withoutNewFields(voll)).length === 11 && !('unterwiesen_von' in withoutNewFields(voll)), neu);
   check('Unterschrift im Format der App erkannt (PNG-Daten-URI) — die App liefert onOK(„data:image/png;base64,…“)',
     isSignature(SIG) && !isSignature('data:image/jpeg;base64,AAAA') && !isSignature('') && liesWeb('src/schutzdex/vorOrt/SignPad.tsx').includes(`out.toDataURL('image/png')`) &&
       liesApp('lib/queries.ts').includes('signature_path: input.signature_base64,'));
@@ -227,11 +229,12 @@ const BASIS = basisQuelle.match(/const BASIS = `([\s\S]*?)`;/)?.[1];
 if (!BASIS) throw new Error('BASIS in PruefDex/supabase/tests/verwalter.test.mjs nicht gefunden');
 const MIGRATIONEN = readdirSync(path.join(REPO, 'supabase/migrations')).filter((f) => f.endsWith('.sql')).sort().map((f) => `migrations/${f}`);
 const NACHTRAG = 'NACHTRAG-RUNDUMCHECK-2026-11-10.sql';
+const SPRACHEN = 'NACHTRAG-SPRACHEN-2026-12-23.sql';
 
-async function aufbau(nachtrag) {
+async function aufbau(nachtrag, sprachen) {
   const db = new PGlite();
   await db.exec(BASIS);
-  for (const f of [...MIGRATIONEN, ...(nachtrag ? [NACHTRAG] : [])]) {
+  for (const f of [...MIGRATIONEN, ...(nachtrag ? [NACHTRAG] : []), ...(sprachen ? [SPRACHEN] : [])]) {
     try {
       await db.exec(ohneErweiterungen(lies(f)));
     } catch (e) {
@@ -275,14 +278,18 @@ async function aufbau(nachtrag) {
   return { db, als, versuch };
 }
 
-async function pruefe(voll, nachtrag, marke) {
-  const t = await aufbau(nachtrag);
+async function pruefe(voll, nachtrag, marke, sprachen = false) {
+  const t = await aufbau(nachtrag, sprachen);
   const check2 = (name, cond, extra) => check(marke + name, cond, extra);
   const q = async (sql, p) => (await t.db.query(sql, p)).rows;
   let r;
   // Datenbank ohne den Nachtrag kennt Thema/Inhaltsversion/unterweisende Person nicht → der Browser lässt sie dann weg
-  const zeile = (row) => (nachtrag ? row : withoutNewFields(row));
+  const zeile = (row) => (sprachen ? row : nachtrag ? withoutLanguage(row) : withoutNewFields(row));
 
+  if (nachtrag && !sprachen) {
+    r = await t.versuch(U, 'public.completion', voll);
+    check2('Datenbank ohne NACHTRAG-SPRACHEN lehnt die Sprache ab (42703) — der Browser speichert dann ohne sie, Thema und Unterweiser bleiben', r?.code === '42703', r);
+  }
   if (!nachtrag) {
     r = await t.versuch(U, 'public.completion', voll);
     check2('Datenbank VOR dem Nachtrag lehnt die neuen Spalten ab (42703 „Spalte fehlt“) — der Browser speichert dann einmal ohne sie', r?.code === '42703', r);
@@ -296,6 +303,7 @@ async function pruefe(voll, nachtrag, marke) {
     row?.member_id === M1 && row.briefing_id === B1 && row.briefing_version === 1 && row.check_score === 100 && row.check_passed === true && row.signed_name === 'Max Huber' &&
       row.abgeschlossen_am?.toISOString?.() === '2026-11-19T08:12:41.000Z' && row.device_info?.startsWith('web'), row);
   check2('Unterschrift steht als PNG-Daten-URI in signature_path (gleiches Format wie die App)', row?.signature_path === SIG && isSignature(row.signature_path));
+  if (sprachen) check2('Sprache „de“ gespeichert, keine Prüfsumme einer Übersetzung', row?.sprache === 'de' && row.uebersetzung_hash === null, row);
   if (nachtrag) check2('Thema, Inhaltsversion und unterweisende Person gespeichert', row?.briefing_titel === 'Leitern und Tritte' && row.content_hash === HASH && row.unterwiesen_von === 'Alex Chef', row);
   check2('Server ergänzt: Eingang, Prüfcode (Formel v2) und created_at = Zeitpunkt der Übertragung',
     row?.received_at instanceof Date && istHash(row.entry_hash) && row.hash_version === 2 && row.created_at instanceof Date && row.created_at.getTime() > new Date('2026-11-19T08:12:41.000Z').getTime() - 1, [row?.entry_hash, row?.hash_version]);
@@ -361,6 +369,8 @@ async function pruefe(voll, nachtrag, marke) {
 const voll = await gegenApp();
 console.log(`\n=== SchutzDex — echtes Schema aus ${path.join(REPO, 'supabase')} (${MIGRATIONEN.length} Migrationen + ${NACHTRAG})`);
 await pruefe(voll, true, '');
+console.log(`--- SchutzDex: Datenbank mit ${SPRACHEN}`);
+await pruefe(voll, true, '[mit Sprachen] ', true);
 console.log('--- SchutzDex: Datenbank OHNE den Nachtrag vom 10.11. (ältere Spalten)');
 await pruefe(voll, false, '[ohne Nachtrag] ');
 rmSync(tmp, { recursive: true, force: true });

@@ -16,6 +16,8 @@ export const PASS_RATIO = 0.7;
  * gespeichert — ein unterschriebener Nachweis darf nie an einer fehlenden Spalte scheitern (wie die App).
  */
 export const NEW_COMPLETION_FIELDS = ['briefing_titel', 'content_hash', 'unterwiesen_von'] as const;
+/** Felder aus NACHTRAG-SPRACHEN-2026-12-23 — fallen als Erste weg, damit Thema und Unterweiser erhalten bleiben (wie die App). */
+export const SPRACH_FELDER = ['sprache', 'uebersetzung_hash'] as const;
 
 export interface BriefingSection {
   titel: string;
@@ -115,6 +117,10 @@ export interface CompletionRow {
   briefing_titel: string | null;
   content_hash: string | null;
   unterwiesen_von: string | null;
+  /** Sprache der Unterweisung — im Browser immer Deutsch, eine Übersetzung zeigt nur die App */
+  sprache: 'de';
+  /** Prüfsumme der gezeigten Übersetzung — im Browser gibt es keine */
+  uebersetzung_hash: null;
 }
 
 export interface CompletionInput {
@@ -152,14 +158,25 @@ export function buildCompletionRow(i: CompletionInput): CompletionRow {
     briefing_titel: i.briefingTitel?.trim().slice(0, 300) || null,
     content_hash: i.contentHash || null,
     unterwiesen_von: i.trainer?.trim().slice(0, 120) || null,
+    sprache: 'de',
+    uebersetzung_hash: null,
   };
 }
 
-/** Dieselbe Zeile ohne die Felder des Nachtrags (für Datenbanken, die sie noch nicht kennen). */
-export function withoutNewFields(row: CompletionRow): Omit<CompletionRow, (typeof NEW_COMPLETION_FIELDS)[number]> {
+type OhneSprache = Omit<CompletionRow, (typeof SPRACH_FELDER)[number]>;
+
+/** Dieselbe Zeile ohne die Sprachfelder (Datenbank ohne NACHTRAG-SPRACHEN). */
+export function withoutLanguage(row: CompletionRow): OhneSprache {
   const alt: Record<string, unknown> = { ...row };
+  for (const k of SPRACH_FELDER) delete alt[k];
+  return alt as unknown as OhneSprache;
+}
+
+/** Dieselbe Zeile ohne alle nachgetragenen Felder (für Datenbanken, die auch den älteren Nachtrag nicht kennen). */
+export function withoutNewFields(row: CompletionRow): Omit<OhneSprache, (typeof NEW_COMPLETION_FIELDS)[number]> {
+  const alt: Record<string, unknown> = withoutLanguage(row);
   for (const k of NEW_COMPLETION_FIELDS) delete alt[k];
-  return alt as Omit<CompletionRow, (typeof NEW_COMPLETION_FIELDS)[number]>;
+  return alt as Omit<OhneSprache, (typeof NEW_COMPLETION_FIELDS)[number]>;
 }
 
 /** Ist das eine Unterschrift im Format der App (PNG-Daten-URI)? */

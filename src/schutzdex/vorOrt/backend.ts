@@ -10,7 +10,7 @@ import { kvGet, kvPut } from '../../pruefen/kv';
 import { insertMember } from '../api';
 import { memberGate, type MemberGate } from '../pro';
 import type { Briefing, Member } from '../types';
-import { withoutNewFields, type CompletionRow } from './rows';
+import { withoutLanguage, withoutNewFields, type CompletionRow } from './rows';
 
 /** Unterweisung MIT Inhalt und Fragen (zum Durchführen, auch ohne Netz). */
 export interface SdBriefing extends Briefing {
@@ -83,6 +83,10 @@ export function supabaseSdBackend(sb: SupabaseClient, proStand: () => Promise<bo
     async insertCompletion(row) {
       let fieldsDropped = false;
       let { error } = (await withTimeout(sb.from('completion').insert(row), 20000)) as { error: DbError | null };
+      // Fehlt nur die Sprache, bleibt der Nachweis vollständig wie bisher: kein Hinweis nötig.
+      if (error && missingColumn(error)) {
+        ({ error } = (await withTimeout(sb.from('completion').insert(withoutLanguage(row)), 20000)) as { error: DbError | null });
+      }
       if (error && missingColumn(error)) {
         fieldsDropped = true;
         ({ error } = (await withTimeout(sb.from('completion').insert(withoutNewFields(row)), 20000)) as { error: DbError | null });
