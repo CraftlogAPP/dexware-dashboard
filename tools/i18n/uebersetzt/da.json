@@ -2513,8 +2513,8 @@
   "t": "Valget styrer retsgrundlagene i PDF’en: Kraftbetjente porte skal i hele DACH-regionen kontrolleres mindst én gang om året af en sagkyndig (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-praksis)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: PSA gegen Absturz ist im gesamten DACH-Raum mindestens alle 12 Monate durch eine sachkundige Person zu prüfen (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-Praxis — jeweils plus Herstellerangaben, EN 365).",
-  "t": "Valget styrer retsgrundlagene i PDF’en: Personlige værnemidler mod nedstyrtning skal i hele DACH-regionen kontrolleres mindst hver 12. måned af en sagkyndig person (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-praksis – i alle tilfælde desuden efter producentens anvisninger, EN 365)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. PSA gegen Absturz wird nach Bedarf, mindestens einmal jährlich geprüft: DE durch eine sachkundige Person (DGUV Regel 112-198), AT durch eine fachkundige Person (§ 14 PSA-V), CH nach VUV, Suva und Herstellerangaben (üblich jährlich).",
+  "t": "Valget styrer retsgrundlagene i PDF’en. Personlige værnemidler mod nedstyrtning kontrolleres efter behov, mindst én gang om året: DE af en sagkyndig person (DGUV Regel 112-198), AT af en fagkyndig person (§ 14 PSA-V), CH efter VUV, Suva og producentens anvisninger (normalt én gang om året)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertFristen": {
   "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: mindestens alle 12 Monate durch eine befähigte Person (DGUV Regel 109-017, BetrSichV), Rundstahlketten zusätzlich alle 3 Jahre Rissprüfung. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Bewerten darf nur die befähigte Person — HebeDex dokumentiert.",
