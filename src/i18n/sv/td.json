@@ -86,7 +86,7 @@
  "td.exportLists.zeitraum": "Period",
  "td.exportLists.erstellt": "Skapad",
  "td.exportLists.fuerEinSauberesFahrtenbuch": "{{unconfirmed}} – bekräfta dem först i appen så att körjournalen blir korrekt",
- "td.exportLists.keine": "ingen",
+ "td.exportLists.keine": "inga",
  "td.exportLists.storniert": "Makulerad",
  "td.exportLists.eigenesBlattStorniertNicht": "{{length}} (eget blad ”{{blatt}}”, ingår inte i summorna)",
  "td.exportLists.hinweis": "Anmärkning",

@@ -8,7 +8,7 @@
  "td.pages.Overview.mehrereFahrzeuge#many": "{{n}} pojazdów",
  "td.pages.Overview.gefahreneKm": "Przejechany dystans ({{einheit}})",
  "td.pages.Overview.ueberAlleFahrtenDiesen": "wszystkie przejazdy · w tym miesiącu ",
- "td.pages.Overview.geschaeftlich": "Służbowy",
+ "td.pages.Overview.geschaeftlich": "Służbowe",
  "td.pages.Overview.anteil": " · udział {{fmtNum}}%",
  "td.pages.Overview.dazuKmArbeitsweg": " · do tego {{fmtNum}} {{einheit}} dojazdów do pracy",
  "td.pages.Overview.diesenMonat": " · w tym miesiącu {{fmtNum}}",

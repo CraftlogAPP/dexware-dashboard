@@ -91,7 +91,7 @@
  "rahmen.components.AboPage.imBrowser": "selaimessa",
  "rahmen.components.AboPage.paddle": "Paddle",
  "rahmen.components.AboPage.aboBeiPaddleVerwalten": "Hallitse tilausta Paddlessa ↗",
- "rahmen.components.AboPage.nachEinerKuendigungBleibt": "Irtisanomisen jälkeen taso on voimassa maksetun jakson loppuun. Peruuttaminen ja maksun palautus hoidetaan Paddlen kautta lakisääteisen peruuttamisoikeuden ja Paddlen ostoehtojen mukaisesti; apua: support@dexware.app.{{w}}",
+ "rahmen.components.AboPage.nachEinerKuendigungBleibt": "Irtisanomisen jälkeen taso on voimassa maksetun jakson loppuun. Peruuttaminen ja maksun palautus hoidetaan Paddlen kautta (linkki ostovahvistuksessa) lakisääteisen peruuttamisoikeuden ja Paddlen ostoehtojen mukaisesti; apua: support@dexware.app.{{w}}",
  "rahmen.components.AboPage.vertraegeHierKuendigen": "Irtisano sopimukset tästä",
  "rahmen.components.AboPage.widerrufErstattung": "Peruuttaminen & maksun palautus",
  "rahmen.components.AboPage.agb": "Ehdot",

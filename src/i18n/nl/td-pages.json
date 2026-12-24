@@ -24,7 +24,7 @@
  "td.pages.Overview.status": "Status",
  "td.pages.Places.keinOrtGewaehlt": "Geen locatie gekozen",
  "td.pages.Places.nichtAngemeldet": "Niet ingelogd",
- "td.pages.Places.ortWirklichLoeschenEr": "Locatie ‘{{label}}’ echt verwijderen? Ze verdwijnt bij de volgende synchronisatie ook uit de app.",
+ "td.pages.Places.ortWirklichLoeschenEr": "Locatie ‘{{label}}’ echt verwijderen? Die verdwijnt bij de volgende synchronisatie ook uit de app.",
  "td.pages.Places.orte": "Locaties",
  "td.pages.Places.ortAnlegen": "＋ Locatie toevoegen",
  "td.pages.Places.gespeicherteOrteFahrtenDie": "Opgeslagen locaties — ritten die hier beginnen of eindigen, krijgen automatisch de ingestelde categorie. Dit werkt alleen met GPS-coördinaten: die stel je ter plaatse in de TourDex-app in (locatie openen → ‘Huidige locatie gebruiken’).",

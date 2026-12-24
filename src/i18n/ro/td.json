@@ -86,7 +86,7 @@
  "td.exportLists.zeitraum": "Perioadă",
  "td.exportLists.erstellt": "Creat la",
  "td.exportLists.fuerEinSauberesFahrtenbuch": "{{unconfirmed}} – confirmați-le mai întâi în aplicație, pentru o evidență în ordine",
- "td.exportLists.keine": "fără",
+ "td.exportLists.keine": "niciunul",
  "td.exportLists.storniert": "Anulat",
  "td.exportLists.eigenesBlattStorniertNicht": "{{length}} (foaie separată „{{blatt}}”, nu intră în totaluri)",
  "td.exportLists.hinweis": "Notă",

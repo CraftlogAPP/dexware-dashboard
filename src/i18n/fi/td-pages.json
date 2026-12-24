@@ -6,7 +6,7 @@
  "td.pages.Overview.mehrereFahrzeuge": "{{n}} ajoneuvoa",
  "td.pages.Overview.gefahreneKm": "Ajettu matka ({{einheit}})",
  "td.pages.Overview.ueberAlleFahrtenDiesen": "kaikista ajoista · tässä kuussa ",
- "td.pages.Overview.geschaeftlich": "Työajo",
+ "td.pages.Overview.geschaeftlich": "Työajot",
  "td.pages.Overview.anteil": " · osuus {{fmtNum}} %",
  "td.pages.Overview.dazuKmArbeitsweg": " · lisäksi {{fmtNum}} {{einheit}} kodin ja työpaikan välillä",
  "td.pages.Overview.diesenMonat": " · tässä kuussa {{fmtNum}}",
