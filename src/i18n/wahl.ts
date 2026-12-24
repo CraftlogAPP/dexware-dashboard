@@ -1,10 +1,10 @@
-// Sprache des WinterDex-Bereichs im Dashboard (Mehrsprachigkeit, 16.12.2026) — seit 21.12.2026 genauso im ObjektDex-Bereich, seit 24.12.2026 im TourDex-Bereich.
+// Sprache des WinterDex-Bereichs im Dashboard (Mehrsprachigkeit, 16.12.2026) — seit 21.12.2026 genauso im ObjektDex-Bereich, seit 24.12.2026 im TourDex- und CraftDex-Bereich.
 //
 // Die Sprache steht pro Seitenaufruf fest: index.html entscheidet VOR dem App-Code (Inline-Skript aus dieser Funktion, siehe
 // vite.config.ts „dexSprache“) und lädt nur für eine andere Sprache als Deutsch deren Wörterbuch. Deshalb sind auch Texte
 // auf Modulebene in der richtigen Sprache. Wechsel der Sprache = Seite neu laden.
 //
-// DEUTSCH BLEIBT, WIE ES WAR: Alles außerhalb von /app/winterdex, /app/objektdex und /app/tourdex ist immer Deutsch. In diesen gilt:
+// DEUTSCH BLEIBT, WIE ES WAR: Alles außerhalb von /app/winterdex, /app/objektdex, /app/tourdex und /app/craftdex ist immer Deutsch. In diesen gilt:
 //   1. ?l=<code> in der Adresse (Links aus Mails)
 //   2. gespeicherte Wahl (Sprachwahl im Kopf, oder die Sprache des App-Kontos — „konto:<code>“)
 //   3. Gerät in DE/AT/CH/LI (Zeitzone) → Deutsch, auch bei englischem Browser
@@ -28,7 +28,7 @@ export function spracheErmitteln(u: SprachUmgebung): string {
     return SPR.indexOf(n) >= 0 ? n : '';
   };
   // Bereiche in mehreren Sprachen — die EINE Liste (Sprachwahl im Kopf: mehrsprachigerBereich unten)
-  const BEREICHE = ['winterdex', 'objektdex', 'tourdex'];
+  const BEREICHE = ['winterdex', 'objektdex', 'tourdex', 'craftdex'];
   const bereich = /^\/app\/([a-z0-9-]+)(\/|$)/.exec(String(u.pfad));
   if (!bereich || BEREICHE.indexOf(bereich[1]) < 0) return 'de';
   const l = /[?&]l=([A-Za-z-]{2,10})(&|$)/.exec(String(u.suche));

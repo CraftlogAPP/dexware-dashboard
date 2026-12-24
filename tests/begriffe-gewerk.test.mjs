@@ -2,6 +2,7 @@
 // statt Aufträge / Termin / Kategorie; KfzDex: Prüf-Historie / Mitglied statt UVV-Historie / Mitarbeiter.
 // Nur sichtbare Texte; die Adresse /app/craftdex/auftraege bleibt (Lesezeichen).
 //   Aufruf:  node tests/begriffe-gewerk.test.mjs
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { check, ende, WURZEL } from './q-helfer.mjs';

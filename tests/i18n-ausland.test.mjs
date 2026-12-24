@@ -527,9 +527,9 @@ console.log('\n[Kopf] Wege in die Dexware-Übersicht (Prüf-Paket, Apps nur auf 
       && /useEffect\(\(\) => \(\) => melden\(null\), \[melden\]\);/.test(WA));
   const setzer = readdirSync(path.join(W, 'src'), { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
     .filter((f) => /\.tsx$/.test(f) && f !== 'components/AppArea.tsx' && /dexwareLinks=\{/.test(readFileSync(path.join(W, 'src', f), 'utf8')));
-  // TourDex (24.12.2026): der Kauf im Browser und die Dexware-Übersicht gibt es dort nur auf Deutsch — tests/tourdex-land.test.mjs
-  check('nur WinterDex (nach Land) und TourDex (nach Sprache) setzen dexwareLinks (AppArea reicht es an die Kopfzeile weiter)', setzer.sort().join() === 'tourdex/TourdexArea.tsx,winterdex/WinterdexArea.tsx' && AA.includes('dexwareLinks={dexwareLinks}>')
-    && lies('src/tourdex/TourdexArea.tsx').includes("dexwareLinks={$sprache() === 'de'}"), setzer);
+  // TourDex und CraftDex (24.12.2026): den Kauf im Browser und die Dexware-Übersicht gibt es dort nur auf Deutsch — tests/tourdex-land.test.mjs, i18n-cd.test.mjs
+  check('nur WinterDex (nach Land), TourDex und CraftDex (nach Sprache) setzen dexwareLinks (AppArea reicht es an die Kopfzeile weiter)', setzer.sort().join() === 'craftdex/CraftdexArea.tsx,tourdex/TourdexArea.tsx,winterdex/WinterdexArea.tsx' && AA.includes('dexwareLinks={dexwareLinks}>')
+    && ['tourdex/TourdexArea.tsx', 'craftdex/CraftdexArea.tsx'].every((f) => lies(`src/${f}`).includes("dexwareLinks={$sprache() === 'de'}")), setzer);
   // Anmeldeseite (vor der Anmeldung: Land unbekannt)
   const LS = lies('src/auth/LoginScreen.tsx');
   check('Anmeldung: Hinweis „Zur Dashboard-Übersicht“ nur bei dexwareAngeboteSichtbar(null)',

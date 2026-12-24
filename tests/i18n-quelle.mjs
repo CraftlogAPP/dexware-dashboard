@@ -20,8 +20,10 @@ const norm = (p) => path.resolve(String(p)).replace(/\\/g, '/').toLowerCase();
 const od = JSON.parse(orig(path.join(W, 'tools/i18n/umbau-od.json'), 'utf8'));
 // TourDex-Bereich (24.12.2026, tools/i18n/umbau-td.json) — Beweis in tests/i18n-td-deutsch-unveraendert.test.mjs
 const td = JSON.parse(orig(path.join(W, 'tools/i18n/umbau-td.json'), 'utf8'));
-const jsxZeichen = { ...(manifest.jsxZeichen ?? {}), ...(od.jsxZeichen ?? {}), ...(td.jsxZeichen ?? {}) };
-const umgebaut = new Map([...manifest.dateien, ...(manifest.vonHand ?? []), ...od.dateien, ...td.dateien].map((f) => [norm(path.join(W, f)), f]));
+// CraftDex-Bereich (24.12.2026)
+const cd = JSON.parse(orig(path.join(W, 'tools/i18n/umbau-cd.json'), 'utf8'));
+const jsxZeichen = { ...(manifest.jsxZeichen ?? {}), ...(od.jsxZeichen ?? {}), ...(td.jsxZeichen ?? {}), ...(cd.jsxZeichen ?? {}) };
+const umgebaut = new Map([...manifest.dateien, ...(manifest.vonHand ?? []), ...od.dateien, ...td.dateien, ...cd.dateien].map((f) => [norm(path.join(W, f)), f]));
 const TESTS = norm(here) + '/';
 let DE = null;
 const deutsch = () => {

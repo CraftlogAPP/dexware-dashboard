@@ -46,7 +46,7 @@ export function Overview() {
                 <div className="kpi">
                   <div className="kpi-label">{$t('cd.pages.Overview.inArbeit')}</div>
                   <div className="kpi-value">{inProgress.length}</div>
-                  <div className="kpi-sub">{projects.length}{$t('cd.pages.Overview.projekteInsgesamt')}</div>
+                  <div className="kpi-sub">{projects.length === 1 ? $t('cd.pages.Overview.projektInsgesamt', { n: 1 }) : $t('cd.pages.Overview.projekteInsgesamt', { n: projects.length, '#': projects.length })}</div>
                 </div>
                 <div className="kpi">
                   <div className="kpi-label">{$t('cd.pages.Overview.offeneAngebote')}</div>

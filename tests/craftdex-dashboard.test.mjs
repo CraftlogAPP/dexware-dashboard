@@ -3,6 +3,7 @@
 //           Status freiwillig wie in der App
 //   Teil 2  Auftrag löschen leert den Inhalt wie die App (sync.ts softDeleteProjects + deletedRowData)
 //   Aufruf:  node tests/craftdex-dashboard.test.mjs
+import './i18n-quelle.mjs'; // Quelltext-Prüfungen sehen den deutschen Wortlaut (Sprach-Umbau)
 import { check, ende, fakeClient, lade, quelle } from './q-helfer.mjs';
 
 const K = await lade('src/craftdex/kopfRegeln.ts');

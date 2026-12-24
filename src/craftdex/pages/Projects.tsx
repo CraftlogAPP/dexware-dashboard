@@ -136,7 +136,7 @@ export function Projects() {
             <div className="card empty">{$t('cd.pages.Projects.keineProjekteMitDen')}</div>
           ) : (
             <>
-              <p className="muted small">{projects.length}{$t('cd.pages.Projects.projekte2')}</p>
+              <p className="muted small">{projects.length === 1 ? $t('cd.pages.Projects.projekt3', { n: 1 }) : $t('cd.pages.Projects.projekte2', { n: projects.length, '#': projects.length })}</p>
               <div className="table-wrap">
                 <table>
                   <thead>

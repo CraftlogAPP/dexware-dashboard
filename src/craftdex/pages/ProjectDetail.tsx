@@ -216,7 +216,7 @@ export function ProjectDetail() {
                                 run(() => toggleMaterial(client, id!, m.id, !m.done))
                               }
                             />
-                            {m.done ? $t('cd.pages.ProjectDetail.besorgt2') : $t('cd.pages.ProjectDetail.offen')}
+                            {m.done ? $t('cd.pages.ProjectDetail.besorgt2') : $t('cd.pages.ProjectDetail.materialOffen')}
                           </label>
                         </td>
                       </tr>

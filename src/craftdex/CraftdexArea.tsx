@@ -11,14 +11,15 @@ import { Projects } from './pages/Projects';
 import { ProjectDetail } from './pages/ProjectDetail';
 import { FeedbackForm } from '../components/FeedbackForm';
 import { ZENTRAL_FEEDBACK_FREI, zentralImMenue } from '../lib/feedbackZentral';
-import { $t } from '../i18n/index.ts';
+import { $sprache, $t } from '../i18n/index.ts';
 import '../i18n/de/cd.ts';
 
 // CraftDex ist Single-User (kein Betrieb/Team/OrgGate): nach dem Login
 // hängen alle Projekte direkt am Konto.
 export function CraftdexArea({ app }: { app: AppConfig }) {
   return (
-    <AppArea app={app}>
+    // Die Dexware-Übersicht gibt es nur auf Deutsch: Logo-Link und „Alle Dashboards“ nur in deutscher Oberfläche (wie WinterDex)
+    <AppArea app={app} dexwareLinks={$sprache() === 'de'}>
       <Routes>
         <Route element={<Shell />}>
           <Route index element={<Overview />} />
