@@ -34,12 +34,13 @@ export interface BlickZahlen {
 
 /**
  * Vor Ort per GPS bestätigt: mindestens ein Stempel ohne Fake-GPS höchstens max(100 m, 2 × Genauigkeit) vom Objekt — dieselbe
- * Grenze wie die roten Hinweise im PDF und wie „vor Ort per GPS bestätigt“ auf der Kunden-Link-Seite
- * (NACHTRAG-KUNDEN-LINK-2026-12-02.sql). Ohne vom Server gerechneten Abstand (z. B. noch nicht übertragen): nicht bestätigt.
+ * Grenze wie die roten Hinweise im PDF und wie „vor Ort per GPS bestätigt“ auf der Kunden-Link-Seite. Seit 24.12.2026 zählt
+ * ein Stempel nur bei höchstens ±100 m Genauigkeit: Bei ungefährem Standort (±2000 m) galt sonst alles bis 4 km als vor Ort
+ * (NACHTRAG-GPS-GENAUIGKEIT-2026-12-24.sql). Ohne vom Server gerechneten Abstand (z. B. noch nicht übertragen): nicht bestätigt.
  */
 export function vorOrtBestaetigt(stempel: BlickStempel[]): boolean {
   return stempel.some(
-    (s) => s.lat != null && s.fake !== true && s.abstandM != null && s.abstandM <= Math.max(100, 2 * (s.genauM ?? 0))
+    (s) => s.lat != null && s.fake !== true && s.abstandM != null && (s.genauM ?? 0) <= 100 && s.abstandM <= Math.max(100, 2 * (s.genauM ?? 0))
   );
 }
 

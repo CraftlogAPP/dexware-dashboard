@@ -40,7 +40,8 @@ function stamp(label: string, lat?: number | null, lng?: number | null, acc?: nu
   if (lat == null || lng == null) return `<div><b>${label}:</b> ${$t('wd.report.keinGps')}</div>`;
   const warn: string[] = [];
   if (acc != null && acc > GPS_WEAK_M) warn.push($t('wd.report.ortungUngenauM', { round: laengeWert(Math.round(acc)) }));
-  if (dist != null && dist > Math.max(100, (acc ?? 0) * 2)) warn.push($t('wd.report.mVomObjektEntfernt', { round: laengeWert(Math.round(dist)) }));
+  // Höchstens ±100 m zählen: Sonst fehlte die Warnung gerade bei ungefährem Standort (±2000 m)
+  if (dist != null && dist > Math.max(100, Math.min(100, acc ?? 0) * 2)) warn.push($t('wd.report.mVomObjektEntfernt', { round: laengeWert(Math.round(dist)) }));
   if (mocked) warn.push($t('wd.report.fakeGpsGemeldetAndroid'));
   return `<div><b>${label}</b>${at ? ` ${fmtTime(at, timeZone)}` : ''} · ${lat.toFixed(5)}, ${lng.toFixed(5)}${acc != null ? (usMasse() ? ` · ±${laengeWert(Math.round(acc))} ft` : ` · ±${Math.round(acc)} m`) : ''}${dist != null ? $t('wd.report.mVomObjekt', { round: laengeWert(Math.round(dist)) }) : ''} · <a href="${mapLink(lat, lng)}">${$t('wd.report.karte')}</a></div>${warn.map((w) => `<div style="color:#B91C1C;font-weight:700">${$t('wd.report.achtung', { w })}</div>`).join('')}`;
 }
