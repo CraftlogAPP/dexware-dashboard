@@ -54,6 +54,9 @@ export function Properties() {
   const props = state.data?.properties ?? [];
   const tourMoeglich = owner && hatTourSpalte(props) && props.filter((p) => p.active).length >= 2;
 
+  // Ohne Objekte gibt es keine Objektliste auszugeben. Der Plan bleibt: Er nennt auch die Strecken (Betriebe, die nur Straßen fahren)
+  const leer = state.data?.properties.length === 0;
+
   const { data: org } = useOrg();
   /** Objektliste als Excel — frisch geladen, damit gerade Angelegtes dabei ist. */
   async function exportExcel() {
@@ -61,6 +64,18 @@ export function Properties() {
     const properties = await fetchProperties(client);
     if (properties.length === 0) throw new ExportNotice($t('wd.pages.Properties.nochKeineObjekteAngelegt'));
     await saveSheets(`WinterDex_Objekte_${todayLocalISO()}`, $t('wd.pages.Properties.winterdexObjektliste'), propertySheets(org.org, properties), exportZone(org.org));
+  }
+
+  async function neuesObjekt() {
+    // Gratis: 2 aktive Objekte (wie in der App); Pro laut Server. Unklar → letzter sicherer Stand,
+    // sonst Hinweis „gleich nochmal“ (nicht mehr „im Zweifel erlaubt“). Der Dialog prüft beim Speichern erneut.
+    const count = (state.data?.properties ?? []).filter((p) => p.active).length;
+    if (count >= FREE_PROPERTIES) {
+      const pro = await orgProFuerGrenze(client).catch((e) => (e instanceof ProUnklarError ? null : Promise.reject(e)));
+      if (pro === null) return setGate('unklar');
+      if (!pro) return setGate('grenze');
+    }
+    setEditing('new');
   }
 
   // Winterdienst-Plan (PDF): was hinterlegt ist, Stand heute — Inhaber und Verwalter (Team-Namen liest der Server nur für sie)
@@ -88,11 +103,13 @@ export function Properties() {
         {/* Knöpfe zusammen rechts (sonst verteilt section-head sie über die Breite) */}
         <div className="row kopf-knoepfe">
           {/* Objektliste für alle Rollen und gratis: die eigenen Daten gehören dem Betrieb */}
-          <ExcelButton
-            label={$t('wd.pages.Properties.objektliste')}
-            onExport={exportExcel}
-            title={$t('wd.pages.Properties.alleObjekteAlsExcel')}
-          />
+          {!leer && (
+            <ExcelButton
+              label={$t('wd.pages.Properties.objektliste')}
+              onExport={exportExcel}
+              title={$t('wd.pages.Properties.alleObjekteAlsExcel')}
+            />
+          )}
           {isOwnerOrAdmin(org?.role) && (
             <button
               className="btn ghost"
@@ -113,24 +130,12 @@ export function Properties() {
               <Link className="btn ghost" to="import" title={$t('wd.pages.Properties.objekteAusEinerExcel')}>
                 <FileUp className="i" aria-hidden />{$t('wd.pages.Properties.objekteImportieren')}
               </Link>
-              <button
-                className="btn"
-                onClick={() => {
-                  void (async () => {
-                    // Gratis: 2 aktive Objekte (wie in der App); Pro laut Server. Unklar → letzter sicherer Stand,
-                    // sonst Hinweis „gleich nochmal“ (nicht mehr „im Zweifel erlaubt“). Der Dialog prüft beim Speichern erneut.
-                    const count = (state.data?.properties ?? []).filter((p) => p.active).length;
-                    if (count >= FREE_PROPERTIES) {
-                      const pro = await orgProFuerGrenze(client).catch((e) => (e instanceof ProUnklarError ? null : Promise.reject(e)));
-                      if (pro === null) return setGate('unklar');
-                      if (!pro) return setGate('grenze');
-                    }
-                    setEditing('new');
-                  })();
-                }}
-              >
-                {$t('wd.pages.Properties.objektAnlegen')}
-              </button>
+              {/* leere Liste: der Knopf steht dort in der Karte, nicht doppelt */}
+              {!leer && (
+                <button className="btn" onClick={() => void neuesObjekt()}>
+                  {$t('wd.pages.Properties.objektAnlegen')}
+                </button>
+              )}
             </>
           )}
         </div>
@@ -149,6 +154,11 @@ export function Properties() {
               {owner && (
                 <>
                   {$tj('wd.pages.Properties.duHastEineListe', { w: ' ' })}<Link to="import">{$t('wd.pages.Properties.objekteImportieren2')}</Link>
+                  <div style={{ marginTop: 14 }}>
+                    <button type="button" className="btn" onClick={() => void neuesObjekt()}>
+                      {$t('wd.pages.Properties.objektAnlegen')}
+                    </button>
+                  </div>
                 </>
               )}
             </div>
