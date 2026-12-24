@@ -1677,6 +1677,7 @@
  "wd.wetterBeleg.wetterverlauf": "Historique météo",
  "wd.wetterBeleg.wetterverlaufArchiviertJederWett": "Évolution météo (archivée).{{tag1}} {{esc}} Chaque évolution météo est scellée par son propre code de vérification (SHA-256), lié au code de vérification du justificatif ; les modifications ultérieures sont techniquement bloquées. Quantités de neige estimées.",
  "wd.wetterBeleg.datenluecke": "Lacune de données",
+ "wd.wetterBeleg.artNichtBekannt": "Précipitations, type inconnu",
  "wd.wetterBeleg.raeumzeit": "Heure de déneigement {{ziel}}",
  "wd.wetterDemo.achtungGefrierenderRegenSeit": "Attention : pluie verglaçante depuis env. 21:30. Officiel : alerte jaune verglas jusqu’au jeu. 09:00 (GeoSphere Austria).",
  "wd.wetterDemo.t3Von3": "3 sur 3",

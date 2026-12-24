@@ -10153,6 +10153,10 @@
   "de": "Datenlücke",
   "t": "Lacune de données"
  },
+ "wd.wetterBeleg.artNichtBekannt": {
+  "de": "Niederschlag, Art nicht bekannt",
+  "t": "Précipitations, type inconnu"
+ },
  "wd.wetterBeleg.einsatzende": {
   "de": "Einsatzende",
   "t": "la fin de l’intervention"

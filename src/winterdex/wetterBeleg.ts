@@ -42,6 +42,8 @@ export interface BelegPhase {
   mm?: number;
   cm?: [number, number] | null;
   luecke?: boolean;
+  /** Zeiten je Art [Art, von, bis] in Sekunden, höchstens 60. Fehlt das Feld, gilt art vom Beginn bis zum Ende; null = nicht bekannt */
+  arten?: Array<[string, number, number]> | null;
 }
 export interface BelegAmtlich {
   typ: number;
@@ -430,9 +432,28 @@ const ART_FARBE: Record<string, { fill: string; muster: boolean; wort: string }>
   gefrierend: { fill: '#7C3AED', muster: true, get wort() { return $t('wd.wetterBeleg.gefrierenderRegen'); } },
 };
 
+/** Niederschlag, dessen Art die Daten nicht hergeben: eigene Farbe, nie die von Schnee oder Regen */
+const OHNE_ART = { fill: '#94A3B8', rand: '#475569', muster: false, get wort() { return $t('wd.wetterBeleg.artNichtBekannt'); } };
+const nass = (s: BelegStunde): s is BelegStunde & { mm: number } => typeof s.mm === 'number' && s.mm > 0 && s.art !== 'trocken';
+
+/** Das Band einer Phase in Stücken je Art (Art null = nicht bekannt, im Satz steht dann „Niederschlag mit Schneefall“) */
+function bandStuecke(p: BelegPhase, bis: number): Array<[string | null, number, number]> {
+  const ende = p.ende ?? bis;
+  const teile = (Array.isArray(p.arten) ? p.arten : [])
+    .filter((a) => Array.isArray(a) && Number.isFinite(a[1]) && Number.isFinite(a[2]) && a[2] > a[1])
+    .map((a): [string | null, number, number] => [a[0], a[1], a[2]]);
+  const letztes = teile[teile.length - 1];
+  if (!letztes) return [[p.arten === undefined ? p.art : null, p.beginn, ende]];
+  if (letztes[2] < ende) {
+    if (p.ende == null && teile.length < 60) letztes[2] = ende; // dauert an
+    else teile.push([null, letztes[2], ende]);
+  }
+  return teile;
+}
+
 /**
  * Kleine Zeitleiste (12 Std. vor Beginn bis 2 Std. nach Ende): Niederschlag je Stunde blau (Schnee voll, Regen schraffiert,
- * gefrierender Regen violett schraffiert), Niederschlags-Phasen der 15-Min.-Analyse als Band, Einsatz/Fahrt grün,
+ * gefrierender Regen violett schraffiert, ohne bekannte Art graublau), Niederschlags-Phasen der 15-Min.-Analyse als Band, Einsatz/Fahrt grün,
  * Räumzeit-Linie nur aus duty_times (pflicht_ab), Datenlücken grau. Reines SVG für Druck und Seite (heller Grund).
  */
 export function zeitleisteSvg(b: WetterBeleg, tz: string, opts: { breite?: number } = {}): string {
@@ -449,8 +470,13 @@ export function zeitleisteSvg(b: WetterBeleg, tz: string, opts: { breite?: numbe
   const yBalkenUnten = 74;
   const yNachweis = 80;
   const yAchse = 96;
-  const H = 112;
   const stunden = Array.isArray(f.stunden) ? f.stunden.filter((s) => s && Number.isFinite(s.von)) : [];
+  const band = (Array.isArray(f.phasen) ? f.phasen : []).filter((p) => p && Number.isFinite(p.beginn)).flatMap((p) => bandStuecke(p, bis));
+  // zweite Legenden-Zeile nur, wenn eine der beiden Farben vorkommt
+  const farben = [...stunden.filter(nass).map((s) => s.art), ...band.map((t) => t[0])].map((a) => ART_FARBE[a ?? ''] ?? OHNE_ART);
+  const zusatz = [ART_FARBE.schneeregen, OHNE_ART].filter((x) => farben.includes(x));
+  const yLegende = 112;
+  const H = yLegende + (zusatz.length ? 12 : 0);
   const maxMm = Math.max(1, ...stunden.map((s) => (typeof s.mm === 'number' ? s.mm : 0)));
   const teile: string[] = [];
   teile.push(
@@ -468,25 +494,27 @@ export function zeitleisteSvg(b: WetterBeleg, tz: string, opts: { breite?: numbe
   }
   // Grundlinie
   teile.push(`<line x1="${L}" y1="${yBalkenUnten}" x2="${R}" y2="${yBalkenUnten}" stroke="#9CA5AD" stroke-width="1"/>`);
+  const fuellung = (art: string | null, st: { fill: string; muster: boolean }) =>
+    st.muster ? (art === 'eisregen' || art === 'gefrierend' ? `url(#wv-schraffur-eis-${b.id})` : `url(#wv-schraffur-${b.id})`) : st.fill;
   // Niederschlag je Stunde
   for (const s of stunden) {
-    if (typeof s.mm !== 'number' || s.mm <= 0 || !s.art || s.art === 'trocken') continue;
-    const st = ART_FARBE[s.art] ?? ART_FARBE.regen;
+    if (!nass(s)) continue;
+    const st = ART_FARBE[s.art ?? ''] ?? OHNE_ART;
     const a = x(s.von);
     const e = x(s.von + 3600);
     const h = Math.max(2, (s.mm / maxMm) * (yBalkenUnten - yBalkenOben));
-    const fill = st.muster ? (s.art === 'eisregen' || s.art === 'gefrierend' ? `url(#wv-schraffur-eis-${b.id})` : `url(#wv-schraffur-${b.id})`) : st.fill;
+    const fill = fuellung(s.art, st);
     teile.push(
-      `<rect x="${(a + 0.5).toFixed(1)}" y="${(yBalkenUnten - h).toFixed(1)}" width="${Math.max(1, e - a - 1).toFixed(1)}" height="${h.toFixed(1)}" fill="${fill}" stroke="${st.fill}" stroke-width="0.6"><title>${esc(`${uhrzeit(s.von * 1000, tz)}: ${st.wort}, ${String(Math.round(s.mm * 10) / 10).replace('.', ',')} mm`)}</title></rect>`,
+      `<rect x="${(a + 0.5).toFixed(1)}" y="${(yBalkenUnten - h).toFixed(1)}" width="${Math.max(1, e - a - 1).toFixed(1)}" height="${h.toFixed(1)}" fill="${fill}" stroke="${st === OHNE_ART ? OHNE_ART.rand : st.fill}" stroke-width="0.6"><title>${esc(`${uhrzeit(s.von * 1000, tz)}: ${st.wort}, ${String(Math.round(s.mm * 10) / 10).replace('.', ',')} mm`)}</title></rect>`,
     );
   }
   // Phasen der 15-Min.-Analyse (genaue Zeiten)
-  for (const p of Array.isArray(f.phasen) ? f.phasen : []) {
-    if (!p || !Number.isFinite(p.beginn)) continue;
-    const st = ART_FARBE[p.art] ?? ART_FARBE.regen;
-    const a = x(p.beginn);
-    const e = x(p.ende ?? bis);
-    teile.push(`<rect x="${a.toFixed(1)}" y="${yBand}" width="${Math.max(2, e - a).toFixed(1)}" height="8" rx="2" fill="${st.fill}" opacity="${st.muster ? 0.55 : 0.85}"/>`);
+  for (const [art, ab, zu] of band) {
+    if (zu <= von || ab >= bis) continue;
+    const st = ART_FARBE[art ?? ''] ?? OHNE_ART;
+    const a = x(ab);
+    const e = x(zu);
+    teile.push(`<rect x="${a.toFixed(1)}" y="${yBand}" width="${Math.max(2, e - a).toFixed(1)}" height="8" rx="2" fill="${fuellung(art, st)}"${st.muster ? ` stroke="${st.fill}" stroke-width="0.6"` : ' opacity="0.85"'}/>`);
   }
   // Einsatz/Fahrt (grün)
   const nb = Number(f.nachweis?.beginn);
@@ -528,13 +556,17 @@ export function zeitleisteSvg(b: WetterBeleg, tz: string, opts: { breite?: numbe
   }
   // Legende
   const leg = [
-    `<rect x="${L}" y="${H - 9}" width="9" height="7" fill="#1D4ED8"/><text x="${L + 12}" y="${H - 3}" font-size="9" fill="#51606f">${$t('wd.wetterBeleg.schnee')}</text>`,
-    `<rect x="${L + 52}" y="${H - 9}" width="9" height="7" fill="url(#wv-schraffur-${b.id})" stroke="#1D4ED8" stroke-width="0.6"/><text x="${L + 64}" y="${H - 3}" font-size="9" fill="#51606f">${$t('wd.wetterBeleg.regen')}</text>`,
-    `<rect x="${L + 100}" y="${H - 9}" width="9" height="7" fill="url(#wv-schraffur-eis-${b.id})" stroke="#7C3AED" stroke-width="0.6"/><text x="${L + 112}" y="${H - 3}" font-size="9" fill="#51606f">${$t('wd.wetterBeleg.gefrierenderRegen')}</text>`,
-    `<rect x="${L + 204}" y="${H - 9}" width="9" height="7" fill="#16A34A"/><text x="${L + 216}" y="${H - 3}" font-size="9" fill="#51606f">${f.nachweis?.art === 'fahrt' || b.run_id ? $t('wd.wetterBeleg.fahrt') : $t('wd.wetterBeleg.einsatz')}</text>`,
-    `<text x="${R}" y="${H - 3}" font-size="9" fill="#51606f" text-anchor="end">${esc($t('wd.wetterBeleg.niederschlagJeStundeBand', { w: f.grundlage === 'dwd-radar' ? 'DWD-Radar' : $t('wd.wetterBeleg.t15MinAnalyse'), wochentag: wochentag(von * 1000, tz), uhrzeit: uhrzeit(von * 1000, tz), wochentag2: wochentag(bis * 1000, tz), uhrzeit2: uhrzeit(bis * 1000, tz) }))}</text>`,
+    `<rect x="${L}" y="${yLegende - 9}" width="9" height="7" fill="#1D4ED8"/><text x="${L + 12}" y="${yLegende - 3}" font-size="9" fill="#51606f">${$t('wd.wetterBeleg.schnee')}</text>`,
+    `<rect x="${L + 52}" y="${yLegende - 9}" width="9" height="7" fill="url(#wv-schraffur-${b.id})" stroke="#1D4ED8" stroke-width="0.6"/><text x="${L + 64}" y="${yLegende - 3}" font-size="9" fill="#51606f">${$t('wd.wetterBeleg.regen')}</text>`,
+    `<rect x="${L + 100}" y="${yLegende - 9}" width="9" height="7" fill="url(#wv-schraffur-eis-${b.id})" stroke="#7C3AED" stroke-width="0.6"/><text x="${L + 112}" y="${yLegende - 3}" font-size="9" fill="#51606f">${$t('wd.wetterBeleg.gefrierenderRegen')}</text>`,
+    `<rect x="${L + 204}" y="${yLegende - 9}" width="9" height="7" fill="#16A34A"/><text x="${L + 216}" y="${yLegende - 3}" font-size="9" fill="#51606f">${f.nachweis?.art === 'fahrt' || b.run_id ? $t('wd.wetterBeleg.fahrt') : $t('wd.wetterBeleg.einsatz')}</text>`,
+    `<text x="${R}" y="${yLegende - 3}" font-size="9" fill="#51606f" text-anchor="end">${esc($t('wd.wetterBeleg.niederschlagJeStundeBand', { w: f.grundlage === 'dwd-radar' ? 'DWD-Radar' : $t('wd.wetterBeleg.t15MinAnalyse'), wochentag: wochentag(von * 1000, tz), uhrzeit: uhrzeit(von * 1000, tz), wochentag2: wochentag(bis * 1000, tz), uhrzeit2: uhrzeit(bis * 1000, tz) }))}</text>`,
   ];
   teile.push(...leg);
+  zusatz.forEach((st, i) => {
+    const lx = L + i * 112;
+    teile.push(`<rect x="${lx}" y="${H - 9}" width="9" height="7" fill="${st.fill}"/><text x="${lx + 12}" y="${H - 3}" font-size="9" fill="#51606f">${st.wort}</text>`);
+  });
   const titel = $t('wd.wetterBeleg.zeitleisteWetterverlauf', { kurz: b.kurz });
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(titel)}"><title>${esc(titel)}</title>${teile.join('')}</svg>`;
 }

@@ -9843,6 +9843,10 @@
   "de": "Datenlücke",
   "t": "Липса на данни"
  },
+ "wd.wetterBeleg.artNichtBekannt": {
+  "de": "Niederschlag, Art nicht bekannt",
+  "t": "Валеж, видът не е известен"
+ },
  "wd.wetterBeleg.einsatzende": {
   "de": "Einsatzende",
   "t": "края на обслужването"

@@ -1626,6 +1626,7 @@
  "wd.wetterBeleg.wetterverlauf": "Säähistoria",
  "wd.wetterBeleg.wetterverlaufArchiviertJederWett": "Säähistoria (arkistoitu).{{tag1}} {{esc}} Jokainen säähistoria on sinetöity\n    omalla tarkistuskoodilla (SHA-256), joka on yhdistetty raportin tarkistuskoodiin; myöhemmät muutokset on teknisesti\n    estetty. Lumimäärät arvioitu.",
  "wd.wetterBeleg.datenluecke": "Tietoaukko",
+ "wd.wetterBeleg.artNichtBekannt": "Sade, olomuoto ei tiedossa",
  "wd.wetterBeleg.raeumzeit": "Aurausaika {{ziel}}",
  "wd.wetterDemo.achtungGefrierenderRegenSeit": "Huomio: jäätävää sadetta n. klo 21.30 alkaen. Virallinen: keltainen liukkausvaroitus to klo 9.00 asti (GeoSphere Austria).",
  "wd.wetterDemo.t3Von3": "3/3",

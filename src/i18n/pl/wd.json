@@ -1728,6 +1728,7 @@
  "wd.wetterBeleg.wetterverlauf": "Przebieg pogody",
  "wd.wetterBeleg.wetterverlaufArchiviertJederWett": "Przebieg pogody (zarchiwizowany).{{tag1}} {{esc}} Każdy przebieg pogody jest zapieczętowany\n    własnym kodem weryfikacyjnym (SHA-256), powiązanym z kodem weryfikacyjnym raportu; późniejsze zmiany są technicznie\n    zablokowane. Ilości śniegu szacunkowe.",
  "wd.wetterBeleg.datenluecke": "Luka w danych",
+ "wd.wetterBeleg.artNichtBekannt": "Opady, rodzaj nieznany",
  "wd.wetterBeleg.raeumzeit": "Czas odśnieżania {{ziel}}",
  "wd.wetterDemo.achtungGefrierenderRegenSeit": "Uwaga: marznący deszcz od ok. 21:30. Urzędowo: żółte ostrzeżenie o gołoledzi do czw. 09:00 (GeoSphere Austria).",
  "wd.wetterDemo.t3Von3": "3 z 3",

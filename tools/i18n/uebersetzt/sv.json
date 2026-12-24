@@ -9828,6 +9828,10 @@
   "de": "Datenlücke",
   "t": "Dataglapp"
  },
+ "wd.wetterBeleg.artNichtBekannt": {
+  "de": "Niederschlag, Art nicht bekannt",
+  "t": "Nederbörd, typ okänd"
+ },
  "wd.wetterBeleg.einsatzende": {
   "de": "Einsatzende",
   "t": "insatsens slut"

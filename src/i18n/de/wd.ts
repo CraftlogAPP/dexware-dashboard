@@ -1688,6 +1688,7 @@ registrieren({
   'wd.wetterBeleg.wetterverlauf': 'Wetterverlauf',
   'wd.wetterBeleg.wetterverlaufArchiviertJederWett': 'Wetterverlauf (archiviert).{{tag1}} {{esc}} Jeder Wetterverlauf ist mit\n    eigenem Prüfcode (SHA-256) versiegelt, verknüpft mit dem Prüfcode des Nachweises; spätere Änderungen sind technisch\n    gesperrt. Schneemengen geschätzt.',
   'wd.wetterBeleg.datenluecke': 'Datenlücke',
+  'wd.wetterBeleg.artNichtBekannt': 'Niederschlag, Art nicht bekannt',
   'wd.wetterBeleg.raeumzeit': 'Räumzeit {{ziel}}',
   // src/winterdex/wetterDemo.ts
   'wd.wetterDemo.achtungGefrierenderRegenSeit': 'Achtung: gefrierender Regen seit ca. 21:30. Amtlich: Gelbe Glatteiswarnung bis Do 09:00 (GeoSphere Austria).',

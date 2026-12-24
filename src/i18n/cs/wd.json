@@ -1677,6 +1677,7 @@
  "wd.wetterBeleg.wetterverlauf": "Průběh počasí",
  "wd.wetterBeleg.wetterverlaufArchiviertJederWett": "Průběh počasí (archivováno).{{tag1}} {{esc}} Každý průběh počasí je zapečetěn\n    vlastním ověřovacím kódem (SHA-256), propojeným s ověřovacím kódem dokladu; pozdější změny jsou technicky\n    zablokovány. Množství sněhu odhadnuto.",
  "wd.wetterBeleg.datenluecke": "Mezera v datech",
+ "wd.wetterBeleg.artNichtBekannt": "Srážky, druh není znám",
  "wd.wetterBeleg.raeumzeit": "Čas údržby {{ziel}}",
  "wd.wetterDemo.achtungGefrierenderRegenSeit": "Pozor: mrznoucí déšť od cca 21:30. Oficiálně: žlutá výstraha před náledím do čt 09:00 (GeoSphere Austria).",
  "wd.wetterDemo.t3Von3": "3 z 3",

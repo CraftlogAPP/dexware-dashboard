@@ -1626,6 +1626,7 @@
  "wd.wetterBeleg.wetterverlauf": "Værhistorikk",
  "wd.wetterBeleg.wetterverlaufArchiviertJederWett": "Værhistorikk (arkivert).{{tag1}} {{esc}} Hver værhistorikk er forseglet med\n    egen kontrollkode (SHA-256), koblet til dokumentasjonens kontrollkode; senere endringer er teknisk\n    sperret. Snømengder anslått.",
  "wd.wetterBeleg.datenluecke": "Datahull",
+ "wd.wetterBeleg.artNichtBekannt": "Nedbør, type ukjent",
  "wd.wetterBeleg.raeumzeit": "Brøytetid {{ziel}}",
  "wd.wetterDemo.achtungGefrierenderRegenSeit": "Obs: underkjølt regn siden ca. 21:30. Offisielt: gult glattevarsel til tor. 09:00 (GeoSphere Austria).",
  "wd.wetterDemo.t3Von3": "3 av 3",

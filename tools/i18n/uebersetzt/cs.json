@@ -10207,6 +10207,10 @@
   "de": "Datenlücke",
   "t": "Mezera v datech"
  },
+ "wd.wetterBeleg.artNichtBekannt": {
+  "de": "Niederschlag, Art nicht bekannt",
+  "t": "Srážky, druh není znám"
+ },
  "wd.wetterBeleg.einsatzende": {
   "de": "Einsatzende",
   "t": "konci zásahu"

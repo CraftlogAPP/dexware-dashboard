@@ -1626,6 +1626,7 @@
  "wd.wetterBeleg.wetterverlauf": "Andamento meteo",
  "wd.wetterBeleg.wetterverlaufArchiviertJederWett": "Andamento meteo (archiviato).{{tag1}} {{esc}} Ogni andamento meteo è sigillato con un proprio\n    codice di verifica (SHA-256), collegato al codice di verifica del registro; le modifiche successive sono tecnicamente\n    bloccate. Quantità di neve stimate.",
  "wd.wetterBeleg.datenluecke": "Dati mancanti",
+ "wd.wetterBeleg.artNichtBekannt": "Precipitazioni, tipo non noto",
  "wd.wetterBeleg.raeumzeit": "Orario di servizio {{ziel}}",
  "wd.wetterDemo.achtungGefrierenderRegenSeit": "Attenzione: pioggia gelata da circa le 21:30. Ufficiale: allerta ghiaccio gialla fino a gio 09:00 (GeoSphere Austria).",
  "wd.wetterDemo.t3Von3": "3 di 3",

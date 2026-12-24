@@ -9911,6 +9911,10 @@
   "de": "Datenlücke",
   "t": "Tietoaukko"
  },
+ "wd.wetterBeleg.artNichtBekannt": {
+  "de": "Niederschlag, Art nicht bekannt",
+  "t": "Sade, olomuoto ei tiedossa"
+ },
  "wd.wetterBeleg.einsatzende": {
   "de": "Einsatzende",
   "t": "käynnin päättymisen"

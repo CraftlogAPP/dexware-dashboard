@@ -1626,6 +1626,7 @@
  "wd.wetterBeleg.wetterverlauf": "Väderförlopp",
  "wd.wetterBeleg.wetterverlaufArchiviertJederWett": "Väderförlopp (arkiverat).{{tag1}} {{esc}} Varje väderförlopp är förseglat med\n    en egen verifieringskod (SHA-256), kopplad till rapportens verifieringskod; senare ändringar är tekniskt\n    spärrade. Snömängder uppskattade.",
  "wd.wetterBeleg.datenluecke": "Dataglapp",
+ "wd.wetterBeleg.artNichtBekannt": "Nederbörd, typ okänd",
  "wd.wetterBeleg.raeumzeit": "Servicetid {{ziel}}",
  "wd.wetterDemo.achtungGefrierenderRegenSeit": "Obs: underkylt regn sedan ca 21:30. Officiellt: gul halkvarning till tors 09:00 (GeoSphere Austria).",
  "wd.wetterDemo.t3Von3": "3 av 3",

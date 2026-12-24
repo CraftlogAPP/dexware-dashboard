@@ -1626,6 +1626,7 @@
  "wd.wetterBeleg.wetterverlauf": "Weather history",
  "wd.wetterBeleg.wetterverlaufArchiviertJederWett": "Weather history (archived).{{tag1}} {{esc}} Each weather history is sealed with\n    its own verification code (SHA-256), linked to the verification code of the record; later changes are technically\n    blocked. Snow amounts estimated.",
  "wd.wetterBeleg.datenluecke": "Data gap",
+ "wd.wetterBeleg.artNichtBekannt": "Precipitation, type not known",
  "wd.wetterBeleg.raeumzeit": "Service hours {{ziel}}",
  "wd.wetterDemo.achtungGefrierenderRegenSeit": "Warning: freezing rain since about 21:30. Official: Yellow ice warning until Thu 09:00 (GeoSphere Austria).",
  "wd.wetterDemo.t3Von3": "3 of 3",

@@ -1626,6 +1626,7 @@
  "wd.wetterBeleg.wetterverlauf": "Időjárási előzmények",
  "wd.wetterBeleg.wetterverlaufArchiviertJederWett": "Időjárási előzmények (archivált).{{tag1}} {{esc}} Minden időjárási előzmény saját\n    ellenőrző kóddal (SHA-256) van lepecsételve, az igazolás ellenőrző kódjához kapcsolva; a későbbi módosítások technikailag\n    le vannak tiltva. A hómennyiségek becsültek.",
  "wd.wetterBeleg.datenluecke": "Adathiány",
+ "wd.wetterBeleg.artNichtBekannt": "Csapadék, fajtája nem ismert",
  "wd.wetterBeleg.raeumzeit": "Szolgáltatási idő: {{ziel}}",
  "wd.wetterDemo.achtungGefrierenderRegenSeit": "Figyelem: ónos eső kb. 21:30 óta. Hivatalos: sárga síkossági figyelmeztetés csüt. 09:00-ig (GeoSphere Austria).",
  "wd.wetterDemo.t3Von3": "3/3",

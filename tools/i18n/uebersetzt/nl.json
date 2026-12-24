@@ -9815,6 +9815,10 @@
   "de": "Datenlücke",
   "t": "Ontbrekende gegevens"
  },
+ "wd.wetterBeleg.artNichtBekannt": {
+  "de": "Niederschlag, Art nicht bekannt",
+  "t": "Neerslag, soort niet bekend"
+ },
  "wd.wetterBeleg.einsatzende": {
   "de": "Einsatzende",
   "t": "het einde van de inzet"

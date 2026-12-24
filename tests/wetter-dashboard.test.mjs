@@ -456,6 +456,30 @@ const nachtrag = belege.find((b) => b.stufe === 'nachtrag');
   check('… Räumzeit-Linie nur aus duty_times (pflicht_ab)', !/Räumzeit/.test(svg) && /Räumzeit 07:00/.test(WB.zeitleisteSvg(raeum, TZ)));
   check('… Fahrt: Legende „Fahrt“', />Fahrt</.test(WB.zeitleisteSvg(fahrt, TZ)));
   check('… kaputter Zeitraum → leer, kein Absturz', WB.zeitleisteSvg({ ...einsatz, fakten: { zeitraum: { von: 5, bis: 1 } } }, TZ) === '');
+  {
+    // Zeiten je Art (T3, Regel wv2): Feld fehlt = eine Art, Liste = Stücke, null = nicht bekannt
+    const NEUTRAL = '#94A3B8';
+    const S = (h) => 1766556000 + h * 3600;
+    const mit = (phase, stunden) => ({ ...einsatz, fakten: { zeitraum: { von: S(0), bis: S(12) }, nachweis: { beginn: S(10), ende: S(11) }, phasen: [{ art: 'schnee', beginn: S(2), ende: S(10), ...phase }], stunden } });
+    const nassH = (art) => Array.from({ length: 8 }, (_, i) => ({ von: S(2 + i), mm: 1, t: 0, art }));
+    const band = (s) => [...s.matchAll(/<rect x="([\d.]+)" y="8" width="([\d.]+)" height="8" rx="2" fill="([^"]+)"/g)].map((m) => [Number(m[1]), Number(m[2]), m[3]]);
+    const balken = (s) => [...s.matchAll(/<rect [^>]*fill="([^"]+)" stroke="([^"]+)" stroke-width="0\.6"><title>/g)].map((m) => m[1]);
+    const hoehe = (s) => Number(/viewBox="0 0 640 (\d+)"/.exec(s)[1]);
+    const eine = WB.zeitleisteSvg(mit({}, nassH('schnee')), TZ);
+    check('Zeiten je Art fehlen: ein Band in der Farbe der Art, keine zweite Legenden-Zeile', JSON.stringify(band(eine).map((b) => b[2])) === '["#1D4ED8"]' && !eine.includes(NEUTRAL) && hoehe(eine) === 112);
+    const st = WB.zeitleisteSvg(mit({ arten: [['schnee', S(2), S(6)], ['regen', S(6), S(10)]] }, nassH('schnee')), TZ);
+    const [b1, b2] = band(st);
+    check('Zeiten je Art: Band in Stücken, die aneinander anschließen', band(st).length === 2 && Math.abs(b1[0] + b1[1] - b2[0]) < 0.2 && Math.abs(b1[1] - b2[1]) < 0.2 && b1[2] === '#1D4ED8' && /^url\(#wv-schraffur-\d+\)$/.test(b2[2]));
+    const offen = WB.zeitleisteSvg(mit({ ende: null, arten: [['schnee', S(2), S(6)], ['schneeregen', S(6), S(9)]] }, nassH('schnee')), TZ);
+    check('… dauert an: letztes Stück bis zum Ende, Schneeregen steht in der Legende', Math.abs(band(offen)[1][0] + band(offen)[1][1] - 634) < 0.2 && />Schneeregen</.test(offen) && hoehe(offen) === 124 && !offen.includes('Art nicht bekannt'));
+    const viele = WB.zeitleisteSvg(mit({ arten: Array.from({ length: 60 }, (_, i) => [i % 2 ? 'regen' : 'schnee', S(2) + i * 300, S(2) + (i + 1) * 300]) }, nassH('schnee')), TZ);
+    check('… mehr als 60 Wechsel: der Rest neutral', band(viele).length === 61 && band(viele)[60][2] === NEUTRAL);
+    const ohne = WB.zeitleisteSvg(mit({ arten: null }, nassH(null)), TZ);
+    check('Art nicht bekannt: Band und alle 8 Stunden neutral gezeichnet, mit Legende', band(ohne)[0][2] === NEUTRAL && balken(ohne).filter((f) => f === NEUTRAL).length === 8 && /06:00: Niederschlag, Art nicht bekannt, 1 mm|Niederschlag, Art nicht bekannt, 1 mm/.test(ohne) && (ohne.match(/>Niederschlag, Art nicht bekannt</g) ?? []).length === 1);
+    const trocken = WB.zeitleisteSvg(mit({}, [{ von: S(3), mm: 0.05, t: 0, art: 'trocken' }, { von: S(4), mm: 0, t: 0, art: null }]), TZ);
+    check('trocken und Stunden ohne Niederschlag bleiben ohne Balken', balken(trocken).length === 0 && !trocken.includes(NEUTRAL));
+    check('unbekanntes Wort vom Server wird nicht als Regen gezeichnet', band(WB.zeitleisteSvg(mit({ art: 'graupel' }, []), TZ))[0][2] === NEUTRAL);
+  }
   const boese = { ...einsatz, kurz: '<img src=x onerror=alert(1)>' };
   check('… Texte escaped (kein HTML aus Daten)', !/<img/.test(WB.zeitleisteSvg(boese, TZ)) && !/<img/.test(WB.wetterKastenHtml({ stand: 'da', beleg: boese }, 'run', TZ)) && !/<img/.test(WB.wetterZelleHtml({ stand: 'da', beleg: boese }, 'operation', null)));
   const alle = [

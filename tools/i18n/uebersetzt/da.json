@@ -9820,6 +9820,10 @@
   "de": "Datenlücke",
   "t": "Datahul"
  },
+ "wd.wetterBeleg.artNichtBekannt": {
+  "de": "Niederschlag, Art nicht bekannt",
+  "t": "Nedbør, type ukendt"
+ },
  "wd.wetterBeleg.einsatzende": {
   "de": "Einsatzende",
   "t": "opgavens afslutning"

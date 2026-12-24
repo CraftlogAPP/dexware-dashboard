@@ -1626,6 +1626,7 @@
  "wd.wetterBeleg.wetterverlauf": "Метеоусловия",
  "wd.wetterBeleg.wetterverlaufArchiviertJederWett": "Метеоусловия (архивирани).{{tag1}} {{esc}} Всеки запис на метеоусловията е запечатан със\n    собствен код за проверка (SHA-256), свързан с кода за проверка на протокола; по-късни промени са технически\n    блокирани. Количествата сняг са оценени.",
  "wd.wetterBeleg.datenluecke": "Липса на данни",
+ "wd.wetterBeleg.artNichtBekannt": "Валеж, видът не е известен",
  "wd.wetterBeleg.raeumzeit": "Час за почистване {{ziel}}",
  "wd.wetterDemo.achtungGefrierenderRegenSeit": "Внимание: леден дъжд от ок. 21:30. Официално: жълто предупреждение за поледица до чт 09:00 (GeoSphere Austria).",
  "wd.wetterDemo.t3Von3": "3 от 3",

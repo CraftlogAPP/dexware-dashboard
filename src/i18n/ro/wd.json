@@ -1677,6 +1677,7 @@
  "wd.wetterBeleg.wetterverlauf": "Evoluția vremii",
  "wd.wetterBeleg.wetterverlaufArchiviertJederWett": "Evoluția vremii (arhivată).{{tag1}} {{esc}} Fiecare evoluție a vremii este sigilată cu propriul cod de verificare (SHA-256), legat de codul de verificare al dovezii; modificările ulterioare sunt blocate tehnic. Cantitățile de zăpadă sunt estimate.",
  "wd.wetterBeleg.datenluecke": "Date lipsă",
+ "wd.wetterBeleg.artNichtBekannt": "Precipitații, tip necunoscut",
  "wd.wetterBeleg.raeumzeit": "Program de deszăpezire {{ziel}}",
  "wd.wetterDemo.achtungGefrierenderRegenSeit": "Atenție: ploaie înghețată de la cca 21:30. Oficial: avertizare de polei cod galben până joi, 09:00 (GeoSphere Austria).",
  "wd.wetterDemo.t3Von3": "3 din 3",

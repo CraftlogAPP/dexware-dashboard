@@ -1626,6 +1626,7 @@
  "wd.wetterBeleg.wetterverlauf": "Weerverloop",
  "wd.wetterBeleg.wetterverlaufArchiviertJederWett": "Weerverloop (gearchiveerd).{{tag1}} {{esc}} Elk weerverloop is met\n    een eigen controlecode (SHA-256) verzegeld, gekoppeld aan de controlecode van het verslag; latere wijzigingen zijn technisch\n    geblokkeerd. Sneeuwhoeveelheden geschat.",
  "wd.wetterBeleg.datenluecke": "Ontbrekende gegevens",
+ "wd.wetterBeleg.artNichtBekannt": "Neerslag, soort niet bekend",
  "wd.wetterBeleg.raeumzeit": "Servicetijd {{ziel}}",
  "wd.wetterDemo.achtungGefrierenderRegenSeit": "Let op: ijzel sinds ca. 21:30. Officieel: gladheidswaarschuwing code geel tot do 09:00 (GeoSphere Austria).",
  "wd.wetterDemo.t3Von3": "3 van 3",

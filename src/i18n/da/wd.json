@@ -1626,6 +1626,7 @@
  "wd.wetterBeleg.wetterverlauf": "Vejrforløb",
  "wd.wetterBeleg.wetterverlaufArchiviertJederWett": "Vejrhistorik (arkiveret).{{tag1}} {{esc}} Hver vejrhistorik er forseglet med\n    egen kontrolkode (SHA-256), knyttet til dokumentationens kontrolkode; senere ændringer er teknisk\n    spærret. Snemængder anslået.",
  "wd.wetterBeleg.datenluecke": "Datahul",
+ "wd.wetterBeleg.artNichtBekannt": "Nedbør, type ukendt",
  "wd.wetterBeleg.raeumzeit": "Rydningstid {{ziel}}",
  "wd.wetterDemo.achtungGefrierenderRegenSeit": "Pas på: isslag siden ca. 21:30. Officielt: gult glatisvarsel til tor. 09:00 (GeoSphere Austria).",
  "wd.wetterDemo.t3Von3": "3 af 3",
