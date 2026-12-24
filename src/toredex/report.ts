@@ -16,8 +16,10 @@ import {
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
 import { nurDE, ohneVorschrift, rechtssatzLand } from '../pruefen/berichtLand';
+import { artName } from '../pruefen/landTexte';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 import { RECHT } from './recht';
+import { TOREDEX_VOR_ORT } from './vorOrt';
 
 function esc(s: string): string {
   return s
@@ -47,7 +49,7 @@ function inspectionRow(i: InspectionWithPhotos, gates: Gate[], land: string): st
   return `<tr class="${i.canceled ? 'canceled' : ''}">
     <td>${fmtDateTime(i.started_at)}${proofStampHtml(i, fmtDateTime)}</td>
     <td>${esc(gateName(i.gate_id, gates))}</td>
-    <td>${esc(ohneVorschrift(land, INSPECTION_LABELS[i.type]))}${storno}</td>
+    <td>${esc(ohneVorschrift(land, artName(TOREDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type])))}${storno}</td>
     <td>${esc(checklistSummary(i.checklist))}${
       i.notes ? `<div class="note">Notiz: ${esc(i.notes)}</div>` : ''
     }</td>
@@ -82,7 +84,7 @@ function photoAppendix(
   for (const i of inspections) {
     if (i.photo_urls.length === 0) continue;
     blocks.push(`<div class="photo-group">
-      <h3>${fmtDateTime(i.started_at)} — ${esc(ohneVorschrift(land, INSPECTION_LABELS[i.type]))}${
+      <h3>${fmtDateTime(i.started_at)} — ${esc(ohneVorschrift(land, artName(TOREDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type])))}${
         i.canceled ? ' (STORNIERT)' : ''
       }</h3>
       <div class="photos">

@@ -5,6 +5,7 @@
 // + DGUV Information 208-022 + Produktnormen EN 13241 / EN 12453 / EN 12604.
 
 import type { Org } from '../lib/orgApi';
+import type { NeutraleTexte } from '../pruefen/landTexte.ts';
 
 // ---------------------------------------------------------------------------
 // Prüfarten nach ASR A1.7 / DGUV Information 208-022 / BetrSichV
@@ -31,6 +32,26 @@ export const INSPECTION_HINTS: Record<InspectionType, string> = {
 export const INSPECTION_INTERVAL_DAYS: Record<InspectionType, number> = {
   visual: 30,
   expert: 365,
+};
+
+/** Außerhalb von Deutschland, Österreich und der Schweiz — wortgleich zu den neutralen Texten der App (pruefen/landTexte.ts). */
+export const NEUTRAL: NeutraleTexte = {
+  arten: {
+    visual: {
+      hint: 'Sicht- und Funktionskontrolle durch den Betrieb oder eine beauftragte Person: Torlauf, Schließkanten, Lichtschranke, Notentriegelung, äußerer Zustand. Abstand in der App: {{abstand}}. Maßgeblich sind die örtlichen Vorschriften und die Angaben des Herstellers.',
+      tage: INSPECTION_INTERVAL_DAYS.visual,
+    },
+    expert: {
+      label: 'Prüfung durch eine fachkundige Person',
+      short: 'Fachprüfung',
+      hint: 'Prüfung durch eine fachkundige Person oder eine Fachfirma, auch vor der ersten Inbetriebnahme und nach wesentlichen Änderungen. Wer prüfen darf und wie oft, regeln die örtlichen Vorschriften und die Angaben des Herstellers. Abstand in der App: {{abstand}}.',
+      // Frankreich: automatische Tore alle 6 Monate, die übrigen wie in der App
+      hintGeteilt:
+        'Prüfung durch eine fachkundige Person oder eine Fachfirma, auch vor der ersten Inbetriebnahme und nach wesentlichen Änderungen. Wer prüfen darf und wie oft, regeln die örtlichen Vorschriften und die Angaben des Herstellers. Abstand in der App: kraftbetätigte Tore {{eigen}}, sonst {{sonst}}.',
+      tage: INSPECTION_INTERVAL_DAYS.expert,
+    },
+  },
+  qualifikation: 'z. B. fachkundige Person für Tore',
 };
 
 /**

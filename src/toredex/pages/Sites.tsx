@@ -18,7 +18,8 @@ import {
 import { TOREDEX_EXPORT, savePruefbuch } from '../exportLists';
 import { lastInspectionBySite } from '../labels';
 import { SiteDialog } from '../dialogs';
-import type { Defect, Gate, Site } from '../types';
+import { INSPECTION_SHORT, type Defect, type Gate, type Site } from '../types';
+import { artKurz } from '../../pruefen/landTexte';
 import { OrteLeer } from '../../pruefen/Leer';
 import { TOREDEX_VOR_ORT } from '../vorOrt';
 import { OrtsTabelle } from '../../pruefen/DashListen';
@@ -75,7 +76,7 @@ export function Sites() {
           <ExcelButton
             label="Prüfbuch (Excel)"
             onExport={exportExcel}
-            title="Alle Tore als Excel-Datei: letzte Prüfung, nächste Sachkundigen-Prüfung fällig am, offene Mängel"
+            title={`Alle Tore als Excel-Datei: letzte Prüfung, nächste ${artKurz(TOREDEX_VOR_ORT, org?.org.land, 'expert', INSPECTION_SHORT.expert)} fällig am, offene Mängel`}
           />
           {canImport && (
             <Link className="btn ghost" to="import" title="Tore und Türen aus einer Excel- oder CSV-Liste übernehmen — auch das Prüfbuch lässt sich wieder einlesen">
