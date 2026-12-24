@@ -71,7 +71,7 @@ console.log('\n[1] Daten');
   const fake = (antwort) => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => antwort }), in: async () => antwort }) }) });
   check('Laden: Tabelle fehlt (Fehler) → „fehlt“, keine Zeile → „in Arbeit“, Zeile → fertig', (await S.fetchStrassen(fake({ data: null, error: { code: 'PGRST205' } }), 'r')).status === 'fehlt' && (await S.fetchStrassen(fake({ data: null, error: null }), 'r')).status === 'in_arbeit' && (await S.fetchStrassen(fake({ data: { status: 'fertig', abschnitte: ab, quelle: 'osm-nominatim' }, error: null }), 'r')).abschnitte.length === 3);
   const wirft = { from: () => { throw new Error('kein Netz'); } };
-  check('Laden wirft nie (Netzfehler → „fehlt“)', (await S.fetchStrassen(wirft, 'r')).status === 'fehlt' && (await S.fetchStrassenViele(wirft, ['r'])) === null);
+  check('Laden wirft nie (Netzfehler → „stoerung“)', (await S.fetchStrassen(wirft, 'r')).status === 'stoerung' && (await S.fetchStrassenViele(wirft, ['r'])) === null);
   const viele = await S.fetchStrassenViele(fake({ data: [{ run_id: 'a', status: 'fertig', abschnitte: ab, quelle: 'osm-nominatim' }], error: null }), ['a', 'b']);
   check('viele laden: Map je Fahrt, ohne Zeile fehlt sie', viele.get('a')?.abschnitte.length === 3 && !viele.has('b'));
 }
