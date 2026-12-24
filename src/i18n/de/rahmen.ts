@@ -804,7 +804,7 @@ registrieren({
   'rahmen.lib.webOnboarding.pruefungen': 'Prüfungen',
   'rahmen.lib.webOnboarding.zBGebaeudeserviceMueller': 'z. B. Gebäudeservice Müller GmbH',
   'rahmen.lib.webOnboarding.dieDinEn131': 'Die DIN EN 131 gilt europaweit — in Deutschland konkretisieren TRBS 2121-2 und die DGUV Information 208-016 die Prüfpflicht.',
-  'rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage': 'Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).',
+  'rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage': 'Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet vorsichtshalber mit 2 Jahren).',
   'rahmen.lib.webOnboarding.dieWahlSteuertDie': 'Die Wahl steuert die Rechtsgrundlagen im PDF: kraftbetätigte Tore sind im gesamten DACH-Raum mindestens jährlich durch einen Sachkundigen zu prüfen (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-Praxis).',
   'rahmen.lib.webOnboarding.zBDachdeckereiMueller': 'z. B. Dachdeckerei Müller GmbH',
   'rahmen.lib.webOnboarding.dieWahlSteuertDie2': 'Die Wahl steuert die Rechtsgrundlagen im PDF: PSA gegen Absturz ist im gesamten DACH-Raum mindestens alle 12 Monate durch eine sachkundige Person zu prüfen (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-Praxis — jeweils plus Herstellerangaben, EN 365).',

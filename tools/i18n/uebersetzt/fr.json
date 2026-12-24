@@ -2570,8 +2570,8 @@
   "t": "Le choix détermine les délais et les bases juridiques dans le registre de contrôle. DE : au moins tous les 12 mois par une personne habilitée (règle DGUV 109-017, BetrSichV), chaînes en acier rond avec en plus un contrôle des fissures tous les 3 ans. AT : au moins une fois par année civile, au plus 15 mois d’intervalle (AM-VO § 8). Seule la personne habilitée peut évaluer — HebeDex documente."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).",
-  "t": "Le choix détermine la base juridique et le délai de contrôle : DE/AT maintenance par une personne compétente au moins tous les 2 ans (DIN 14406-4 ou TRVB F 124 / ÖNORM F 1053), CH généralement tous les 3 ans (pratique VKF)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet vorsichtshalber mit 2 Jahren).",
+  "t": "Le choix détermine les mentions dans le PDF et le délai de contrôle : DE maintenance par une personne compétente au moins tous les 2 ans (DIN 14406-4), AT au moins une année civile sur deux, 27 mois au maximum (§ 13 AStV ; TRVB 124 F / ÖNORM F 1053), CH selon les indications du fabricant (FeuerDex compte 2 ans par précaution)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",

@@ -49,7 +49,7 @@ const DE_FEST = {
 
   hebedex: ['(Ablegekriterien DGUV I 209-013)'],
 
-  feuerdex: ['(Checkliste ASR A2.2 / DIN 14406-4)', '<td>Sachkundigen-Prüfung (DIN 14406-4)</td>', '— Sachkundigen-Prüfung (DIN 14406-4)</h3>', 'Druckprüffristen (BetrSichV)'],
+  feuerdex: ['(Checkliste angelehnt an ASR A2.2 / DIN 14406-4)', '<td>Sachkundigen-Prüfung (DIN 14406-4)</td>', '— Sachkundigen-Prüfung (DIN 14406-4)</h3>', 'Druckprüffristen (BetrSichV)'],
 
   geruestdex: ['(Checkliste TRBS 2121-1)'],
 

@@ -757,7 +757,7 @@
  "rahmen.lib.webOnboarding.pruefungen": "tarkastukset",
  "rahmen.lib.webOnboarding.zBGebaeudeserviceMueller": "esim. Kiinteistöpalvelu Virtanen Oy",
  "rahmen.lib.webOnboarding.dieDinEn131": "DIN EN 131 on voimassa koko Euroopassa — Saksassa tarkastusvelvollisuutta täsmentävät TRBS 2121-2 ja DGUV Information 208-016.",
- "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": "Valinta määrää oikeusperustan ja tarkastusvälin: DE/AT kunnossapito pätevän henkilön toimesta viimeistään 2 vuoden välein (DIN 14406-4 tai TRVB F 124 / ÖNORM F 1053), CH yleensä 3 vuoden välein (VKF-käytäntö).",
+ "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": "Valinta määrää PDF:n tiedot ja tarkastusvälin: DE kunnossapito pätevän henkilön toimesta viimeistään 2 vuoden välein (DIN 14406-4), AT vähintään joka toinen kalenterivuosi, enintään 27 kuukautta (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH valmistajan ohjeiden mukaan (FeuerDex laskee varmuuden vuoksi 2 vuotta).",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie": "Valinta määrää PDF:n oikeusperustat: konekäyttöiset ovet ja portit on koko DACH-alueella tarkastettava vähintään kerran vuodessa pätevän henkilön toimesta (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-käytäntö).",
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "esim. Kattotyö Virtanen Oy",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Valinta määrää PDF:n oikeusperustat: putoamissuojaimet on koko DACH-alueella tarkastettava vähintään 12 kuukauden välein pätevän henkilön toimesta (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-käytäntö — kussakin lisäksi valmistajan ohjeet, EN 365).",

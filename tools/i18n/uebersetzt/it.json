@@ -2528,8 +2528,8 @@
   "t": "La scelta determina scadenze e basi giuridiche nel registro dei controlli. DE: almeno ogni 12 mesi da una persona abilitata (DGUV Regel 109-017, BetrSichV), per le catene in acciaio tondo in più ogni 3 anni il controllo delle cricche. AT: almeno una volta per anno solare, al massimo 15 mesi di intervallo (AM-VO § 8). Valutare può solo la persona abilitata – HebeDex documenta."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": {
-  "de": "Die Wahl steuert Rechtsgrundlage und Prüffrist: DE/AT Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4 bzw. TRVB F 124 / ÖNORM F 1053), CH üblich alle 3 Jahre (VKF-Praxis).",
-  "t": "La scelta determina la base giuridica e la scadenza del controllo: DE/AT manutenzione da parte di persone esperte al più tardi ogni 2 anni (DIN 14406-4 o TRVB F 124 / ÖNORM F 1053), CH di solito ogni 3 anni (prassi VKF)."
+  "de": "Die Wahl steuert die Angaben im PDF und die Prüffrist: DE Instandhaltung durch Sachkundige spätestens alle 2 Jahre (DIN 14406-4), AT mindestens jedes zweite Kalenderjahr, längstens 27 Monate (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH nach Herstellerangaben (FeuerDex rechnet vorsichtshalber mit 2 Jahren).",
+  "t": "La scelta determina i dati nel PDF e la scadenza del controllo: DE manutenzione da parte di persone esperte al più tardi ogni 2 anni (DIN 14406-4), AT almeno ogni secondo anno solare, al massimo 27 mesi (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH secondo le indicazioni del produttore (FeuerDex calcola 2 anni per prudenza)."
  },
  "rahmen.lib.webOnboarding.duWurdestAusDiesem": {
   "de": "Du wurdest aus diesem Team entfernt. Bitte {{who}} um einen neuen Team-Code.",

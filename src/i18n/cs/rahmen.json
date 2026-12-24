@@ -765,7 +765,7 @@
  "rahmen.lib.webOnboarding.pruefungen": "revize",
  "rahmen.lib.webOnboarding.zBGebaeudeserviceMueller": "např. Správa budov Novák s.r.o.",
  "rahmen.lib.webOnboarding.dieDinEn131": "Norma DIN EN 131 platí v celé Evropě – v Německu povinnost kontrol upřesňují TRBS 2121-2 a DGUV Information 208-016.",
- "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": "Volba určuje právní základ a lhůtu kontroly: DE/AT údržba odborně způsobilými osobami nejpozději každé 2 roky (DIN 14406-4 resp. TRVB F 124 / ÖNORM F 1053), CH obvykle každé 3 roky (praxe VKF).",
+ "rahmen.lib.webOnboarding.dieWahlSteuertRechtsgrundlage": "Volba určuje údaje v PDF a lhůtu kontroly: DE údržba odborně způsobilými osobami nejpozději každé 2 roky (DIN 14406-4), AT alespoň každý druhý kalendářní rok, nejvýše 27 měsíců (§ 13 AStV; TRVB 124 F / ÖNORM F 1053), CH podle údajů výrobce (FeuerDex počítá pro jistotu se 2 roky).",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie": "Volba určuje právní základy v PDF: vrata s pohonem musí v celém regionu DACH alespoň jednou ročně zkontrolovat odborně způsobilá osoba (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: praxe VUV/EKAS).",
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "např. Pokrývačství Novák s.r.o.",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Volba určuje právní základy v PDF: OOP proti pádu z výšky musí v celém regionu DACH alespoň každých 12 měsíců zkontrolovat odborně způsobilá osoba (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: praxe VUV/EKAS – vždy navíc údaje výrobce, EN 365).",

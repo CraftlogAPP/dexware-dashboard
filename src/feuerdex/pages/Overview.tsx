@@ -77,7 +77,7 @@ export function Overview() {
             (i) => now - new Date(i.started_at).getTime() <= 30 * dayMs,
           );
 
-          // Fälligkeit wie App, „Vor Ort“ und Excel-Prüfbuch: Sachkundigen-Prüfung, Frist je Land (DE/AT 2 Jahre, CH 3 Jahre), Kalendertage
+          // Fälligkeit wie App, „Vor Ort“ und Excel-Prüfbuch: Sachkundigen-Prüfung, 2 Jahre, Kalendertage
           const due = dueOverview(FEUERDEX_EXPORT, { org: orgCtx?.org, sites, units: extinguishers, inspections: meta, openDefects });
 
           return (
