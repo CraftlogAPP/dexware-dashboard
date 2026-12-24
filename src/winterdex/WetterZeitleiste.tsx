@@ -17,18 +17,19 @@ import {
   type Bezug,
   type WetterInfo,
 } from './wetterBeleg';
-import { $t, $tj } from '../i18n/index.ts';
+import { masseZahl, usNiederschlag, usTemp } from '../lib/masse';
+import { $t, $tj, usMasse } from '../i18n/index.ts';
 import '../i18n/de/wd.ts';
 
 const ART_TEXT: Record<string, string> = {
-  trocken: 'trocken',
+  get trocken() { return $t('wd.heuteNachtDaten.trocken'); },
   get regen() { return $t('wd.WetterZeitleiste.regen'); },
   get schnee() { return $t('wd.WetterZeitleiste.schnee'); },
   get schneeregen() { return $t('wd.WetterZeitleiste.schneeregen'); },
   get eisregen() { return $t('wd.WetterZeitleiste.gefrierenderRegen'); },
   get gefrierend() { return $t('wd.WetterZeitleiste.gefrierenderRegen'); },
 };
-const zahl = (n: number | null | undefined, e = '') => (typeof n === 'number' && Number.isFinite(n) ? `${String(Math.round(n * 10) / 10).replace('.', ',').replace('-', '−')}${e}` : '—');
+const zahl = (n: number | null | undefined, e = '') => (typeof n === 'number' && Number.isFinite(n) ? `${masseZahl(n, 1).replace('-', '−')}${e}` : '—');
 
 export function WetterVerlauf({
   info,
@@ -107,9 +108,9 @@ export function WetterVerlauf({
                     {(b.fakten.stunden ?? []).map((s) => (
                       <tr key={s.von}>
                         <td>{uhrzeit(s.von * 1000, tz)}</td>
-                        <td>{zahl(s.mm, ' mm')}</td>
+                        <td>{usMasse() && typeof s.mm === 'number' ? usNiederschlag(s.mm) : zahl(s.mm, ' mm')}</td>
                         <td>{s.art ? (ART_TEXT[s.art] ?? s.art) : '—'}</td>
-                        <td>{zahl(s.t, ' °C')}</td>
+                        <td>{usMasse() && typeof s.t === 'number' ? usTemp(s.t) : zahl(s.t, ' °C')}</td>
                       </tr>
                     ))}
                   </tbody>

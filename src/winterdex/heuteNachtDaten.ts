@@ -559,7 +559,7 @@ export function ampelAnzeige(a: Ampel | null, opts: { eisregen?: boolean; jetztL
 
 const ART_RANG: Record<HnArt, number> = { trocken: 0, regen: 1, schneeregen: 2, schnee: 3, gefrierend: 4 };
 export const ART_WORT: Record<HnArt, string> = {
-  trocken: 'trocken',
+  get trocken() { return $t('wd.heuteNachtDaten.trocken'); },
   get regen() { return $t('wd.heuteNachtDaten.regen'); },
   get schneeregen() { return $t('wd.heuteNachtDaten.schneeregen'); },
   get schnee() { return $t('wd.heuteNachtDaten.schnee'); },
@@ -884,7 +884,7 @@ export function stundenTipp(s: HnSpalte, tz: string, arten: HnGlaette['arten'] |
     stufe: amp.wort,
     klasse: amp.klasse,
     werte: `${temp} · ${nieder}`,
-    art: a ? `${a.titel}${a.umfang ? ` · ${a.umfang}` : ''}` : null,
+    art: a ? `${a.titel}${a.umfang ? ` · ${umfangWort(a.umfang)}` : ''}` : null,
   };
 }
 
@@ -967,7 +967,13 @@ export function abschnittKopf(ab: { oben: string; spaeter: string } | null, a12:
 /** „Stellenweise: an einzelnen Stellen wie Brücken, Schatten und Senken.“ */
 export function umfangErklaerung(d: Pick<HeuteNacht, 'glaette'>, u: HnUmfang | null = d.glaette?.umfang ?? null): string | null {
   const t = u ? d.glaette?.umfang_text[u] : null;
-  return u && t ? `${u.charAt(0).toUpperCase()}${u.slice(1)}: ${t}.` : null;
+  const w = u ? umfangWort(u) : '';
+  return u && t ? `${w.charAt(0).toUpperCase()}${w.slice(1)}: ${t}.` : null;
+}
+
+/** Umfang als Wort in der eingestellten Sprache (wie App umfangWort) — der Code vom Server („stellenweise“/„verbreitet“) bleibt der Vergleichswert. */
+export function umfangWort(u: HnUmfang): string {
+  return u === 'verbreitet' ? $t('wd.heuteNachtDaten.umfangVerbreitet') : $t('wd.heuteNachtDaten.umfangStellenweise');
 }
 
 export interface HnVerlaufZeile {

@@ -93,6 +93,7 @@ import {
   temperaturKurve,
   tiefsterPunkt,
   umfangErklaerung,
+  umfangWort,
   verlauf,
   vorleseSatz,
   type Ampel,
@@ -509,7 +510,7 @@ function Legende({ spalten, mitKurve, voll, glaette }: { spalten: HnSpalte[]; mi
             <span className="hn-lg-reihe">
               {umfang.map((u) => (
                 <span key={u} className="hn-lg">
-                  <span className={`hn-umfang hn-umfang-${u}`}>{u}</span>
+                  <span className={`hn-umfang hn-umfang-${u}`}>{umfangWort(u)}</span>
                   {glaette?.umfang_text[u]}
                 </span>
               ))}
@@ -878,7 +879,7 @@ export function HeuteNachtKarte({
       <div>
         <p className="hn-art-kopf">
           <b>{az.titel}</b>
-          {az.umfang && <span className={`hn-umfang hn-umfang-${az.umfang}`}>{az.umfang}</span>}
+          {az.umfang && <span className={`hn-umfang hn-umfang-${az.umfang}`}>{umfangWort(az.umfang)}</span>}
         </p>
         {az.satz && <p className="hn-art-satz">{ab ? ohneWochentag(az.satz) : az.satz}</p>}
         {ab && auf && erkl && <p className="hn-la-grund">{erkl}</p>}
@@ -1066,7 +1067,7 @@ export function HeuteNachtKarte({
                       <td className="hn-v-zeit">{z.zeit}</td>
                       <td className="hn-v-art">
                         <b>{z.titel}</b>
-                        {z.umfang && <span className={`hn-umfang hn-umfang-${z.umfang}`}>{z.umfang}</span>}
+                        {z.umfang && <span className={`hn-umfang hn-umfang-${z.umfang}`}>{umfangWort(z.umfang)}</span>}
                       </td>
                       <td className="hn-v-werte">{z.werte}</td>
                     </tr>

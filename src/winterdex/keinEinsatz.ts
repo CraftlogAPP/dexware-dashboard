@@ -222,7 +222,7 @@ export function heuteZeile(liste: readonly KeinEinsatz[], jetzt: number, tz: str
 const $GLAETTE = (): readonly string[] => [$t('wd.keinEinsatz.keineGlaetteVorhergesagt'), $t('wd.keinEinsatz.glaetteMoeglich'), $t('wd.keinEinsatz.glaetteWahrscheinlich'), $t('wd.keinEinsatz.starkeGlaetteEisregen')];
 let GLAETTE: readonly string[] = $GLAETTE();
 $modulText(() => (GLAETTE = $GLAETTE()));
-const $ART = (): readonly string[] => ['trocken', $t('wd.keinEinsatz.regen'), $t('wd.keinEinsatz.schneeregen'), $t('wd.keinEinsatz.schnee'), $t('wd.keinEinsatz.gefrierenderRegen')];
+const $ART = (): readonly string[] => [$t('wd.heuteNachtDaten.trocken'), $t('wd.keinEinsatz.regen'), $t('wd.keinEinsatz.schneeregen'), $t('wd.keinEinsatz.schnee'), $t('wd.keinEinsatz.gefrierenderRegen')];
 let ART: readonly string[] = $ART();
 $modulText(() => (ART = $ART()));
 
@@ -259,7 +259,7 @@ export function lageSaetze(lage: KeLage | null, propertyId: string, tz: string):
     const g = c.gemessen;
     const her = HERKUNFT[g.q];
     s.push(
-      $t('wd.keinEinsatz.letzterStundenwertUhrNiederschla', { uhrzeit: uhrzeit(g.ts * 1000, tz), gradText: gradText(g.t), mmText: mmText(g.mm), w: her ? ` (${her.gemessen ? 'gemessen' : 'berechnet'}, ${her.kurz})` : '' }),
+      $t('wd.keinEinsatz.letzterStundenwertUhrNiederschla', { uhrzeit: uhrzeit(g.ts * 1000, tz), gradText: gradText(g.t), mmText: mmText(g.mm), w: her ? ` (${her.gemessen ? $t('wd.schadenfallAkte.gemessen') : $t('wd.schadenfallAkte.berechnet')}, ${her.kurz})` : '' }),
     );
   }
   if (c.prognose) {

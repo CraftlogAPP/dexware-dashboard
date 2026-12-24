@@ -362,7 +362,7 @@ export function objekteText(a: Pick<Anweisung, 'alle' | 'objekte'>, meine?: Read
   const basis = a.alle ? $t('wd.einsatzDaten.alleObjekte') : n === 1 ? $t('wd.einsatzDaten.t1Objekt') : $t('wd.einsatzDaten.objekte', { n, '#': n });
   if (!meine || !meine.size) return basis;
   const d = a.objekte.filter((id) => meine.has(id)).length;
-  return d ? `${basis} · ${d === n ? (n === 1 ? 'deins' : $t('wd.einsatzDaten.alleDeine', { '#': n })) : $t('wd.einsatzDaten.davonDeine', { d })}` : basis;
+  return d ? `${basis} · ${d === n ? (n === 1 ? $t('wd.einsatzDaten.deins') : $t('wd.einsatzDaten.alleDeine', { '#': n })) : $t('wd.einsatzDaten.davonDeine', { d })}` : basis;
 }
 /** „3 von 5 haben bestätigt“ (null = keine Liste) */
 export function quittungZeile(a: Pick<Anweisung, 'q' | 'empfaenger'>): string | null {

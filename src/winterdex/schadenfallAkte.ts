@@ -230,7 +230,7 @@ export function stundenArt(s: Pick<AkteStunde, 'mm' | 'pt' | 'ww' | 'q'>): { wor
   const g = wwGruppe(s.q, s.ww);
   if (g && (s.mm === null || s.mm > 0)) return { wort: GRUPPE_NAME[g], gruppe: g };
   if (s.mm !== null && s.mm > 0) return { wort: $t('wd.schadenfallAkte.niederschlag'), gruppe: 'regen' };
-  if (s.mm === 0) return { wort: 'trocken', gruppe: null };
+  if (s.mm === 0) return { wort: $t('wd.heuteNachtDaten.trocken'), gruppe: null };
   return { wort: '—', gruppe: null };
 }
 
@@ -241,7 +241,7 @@ export function dienstName(q: string | null | undefined): string {
   if (s.startsWith('geosphere')) return ANBIETER.geosphere.kurz;
   if (s.startsWith('dwd')) return ANBIETER.dwd.kurz;
   if (s.startsWith('meteoschweiz')) return ANBIETER.meteoschweiz.kurz;
-  return q?.trim() || 'unbekannt';
+  return q?.trim() || $t('wd.schadenfallAkte.quelleUnbekannt');
 }
 const WARN_TYP: Record<number, string> = { get 3() { return $t('wd.schadenfallAkte.schnee'); }, get 4() { return $t('wd.schadenfallAkte.glatteis'); } };
 const GS_STUFE: Record<number, string> = { get 1() { return $t('wd.schadenfallAkte.gelb'); }, get 2() { return $t('wd.schadenfallAkte.orange'); }, get 3() { return $t('wd.schadenfallAkte.rot'); } };
@@ -417,7 +417,7 @@ export function akteKern(e: AkteEingabe): { satz: string; punkte: string[] } {
       if (h) {
         const her = HERKUNFT[h.q];
         punkte.push(
-          $t('wd.schadenfallAkte.stundeDesZeitpunktsUhr', { uhrzeit: uhrzeit(h.ts * 1000, tz), uhrzeit2: uhrzeit(h.ts * 1000 + STUNDE_MS, tz), gradText: gradText(h.t), gradText2: gradText(h.td), mmText: mmText(h.mm), w: her ? ` (${her.gemessen ? 'gemessen' : 'berechnet'}, ${her.kurz})` : '' }),
+          $t('wd.schadenfallAkte.stundeDesZeitpunktsUhr', { uhrzeit: uhrzeit(h.ts * 1000, tz), uhrzeit2: uhrzeit(h.ts * 1000 + STUNDE_MS, tz), gradText: gradText(h.t), gradText2: gradText(h.td), mmText: mmText(h.mm), w: her ? ` (${her.gemessen ? $t('wd.schadenfallAkte.gemessen') : $t('wd.schadenfallAkte.berechnet')}, ${her.kurz})` : '' }),
         );
       }
       const davor = w.stunden.filter((s) => s.ts * 1000 < Z && s.ts * 1000 >= Z - FENSTER_MS);
@@ -599,7 +599,7 @@ export function akteZeitleisteSvg(e: AkteEingabe): string {
   teile.push(`<rect x="${lx}" y="${yL - 7}" width="9" height="7" fill="#FACC15"/><text x="${lx + 12}" y="${yL}" font-size="8.5" fill="#51606f">${$t('wd.schadenfallAkte.amtlWarnung')}</text>`);
   if (mitTemp) teile.push(`<text x="${R}" y="${yL}" font-size="8.5" fill="#51606f" text-anchor="end">${$t('wd.schadenfallAkte.linieTiefsteTemperaturJe')}</text>`);
   const H = 204;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Zeitleiste 48 Stunden um den Zeitpunkt"><title>${$t('wd.schadenfallAkte.zeitleiste48StundenUm')}</title>${teile.join('')}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc($t('wd.schadenfallAkte.zeitleiste48StundenUm'))}"><title>${$t('wd.schadenfallAkte.zeitleiste48StundenUm')}</title>${teile.join('')}</svg>`;
 }
 
 function stundenTabelle(stunden: AkteStunde[], Z: number, tz: string, kopf: string): string {

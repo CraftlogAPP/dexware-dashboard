@@ -153,7 +153,7 @@ export function leseNachweisAbschnitte(raw: unknown): TourEintrag[] | null {
 
 // ------------------------------------------------------------------------------------------------ Texte (wie die App)
 export const STATUS_TEXT: Record<StrassenStatus, string> = {
-  gefahren: 'gefahren',
+  get gefahren() { return $t('wd.strassenTour.gefahren'); },
   get teilweise() { return $t('wd.strassenTour.teilweiseGefahren'); },
   get offen() { return $t('wd.strassenTour.nichtGefahren'); },
   get ausgelassen() { return $t('wd.strassenTour.nichtGeraeumtAngabeFahrer'); },

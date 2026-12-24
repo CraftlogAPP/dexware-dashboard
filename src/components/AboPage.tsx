@@ -519,7 +519,7 @@ function EntitlementDetails({ info }: { info: EntitlementInfo }) {
           {info.willRenew ? $t('rahmen.components.AboPage.verlaengertSichAm') : $t('rahmen.components.AboPage.laeuftAbAm')}
         </div>
         <div className="kpi-value">
-          {info.expiresDate ? fmtDate(info.expiresDate) : 'unbegrenzt'}
+          {info.expiresDate ? fmtDate(info.expiresDate) : $t('rahmen.components.AboPage.unbegrenzt')}
         </div>
       </div>
       <div className="kpi">

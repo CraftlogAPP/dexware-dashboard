@@ -124,6 +124,7 @@ registrieren({
   'rahmen.components.AboPage.pro2': 'Pro · ',
   'rahmen.components.AboPage.produktKennungFuerDen': 'Produkt-Kennung (für den Support)',
   'rahmen.components.AboPage.verlaengertSichAm': 'Verlängert sich am',
+  'rahmen.components.AboPage.unbegrenzt': 'unbegrenzt',
   'rahmen.components.AboPage.laeuftAbAm': 'Läuft ab am',
   'rahmen.components.AboPage.status': 'Status',
   'rahmen.components.AboPage.verlaengertSichAutomatisch': 'verlängert sich automatisch',

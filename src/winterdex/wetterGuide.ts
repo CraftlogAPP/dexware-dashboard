@@ -128,13 +128,13 @@ export const ART_NAME: Record<string, string> = {
   get TEST() { return $t('wd.wetterGuide.test'); },
 };
 export const STATUS_WORT: Record<string, string> = {
-  gesendet: 'gesendet',
+  get gesendet() { return $t('wd.wetterGuide.gesendet'); },
   get vorgemerkt() { return $t('wd.wetterGuide.wirdGesendet'); },
   get fehler() { return $t('wd.wetterGuide.nichtGesendetFehler'); },
   get keine_geraete() { return $t('wd.wetterGuide.keinHandyAngemeldet'); },
 };
 export const GERAET_WORT: Record<GeraetStatus, string> = {
-  aktiv: 'aktiv',
+  get aktiv() { return $t('wd.wetterGuide.aktiv'); },
   get bekommt_keine() { return $t('wd.wetterGuide.bekommtKeine'); },
   get zustellung_fehlgeschlagen() { return $t('wd.wetterGuide.zustellungFehlgeschlagen'); },
 };
