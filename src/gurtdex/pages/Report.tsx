@@ -85,7 +85,7 @@ export function Report() {
       <h1>Prüfbericht-PDF</h1>
       <p className="muted" style={{ marginTop: -6 }}>
         Prüfbericht PSA gegen Absturz je Standort und Zeitraum — mit Rechtsgrundlage
-        (BetrSichV / DGUV R 112-198 / DGUV G 312-906 / EN 365), Checklisten-Ergebnissen,
+        (DE: PSA-BV / DGUV R 112-198, AT: § 14 PSA-V; EN 365), Checklisten-Ergebnissen,
         PSA-Inventar inkl. Herstellungsdatum/Gebrauchsdauer/Ablegereife, Mängel-Liste im
         Ampelverfahren, GPS-Stempeln und Foto-Anhang. {pdfSaveHint()}
       </p>

@@ -2562,8 +2562,8 @@
   "t": "Le choix détermine les bases juridiques dans le PDF : dans toute la région DACH, les portes motorisées doivent être contrôlées au moins une fois par an par une personne compétente (DE : ASR A1.7 / DGUV I 208-022, AT : ArbStättV, CH : pratique VUV/EKAS)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: PSA gegen Absturz ist im gesamten DACH-Raum mindestens alle 12 Monate durch eine sachkundige Person zu prüfen (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-Praxis — jeweils plus Herstellerangaben, EN 365).",
-  "t": "Le choix détermine les bases juridiques dans le PDF : dans toute la région DACH, les EPI contre les chutes doivent être contrôlés au moins tous les 12 mois par une personne compétente (DE : DGUV R 112-198 / DGUV G 312-906, AT : § 14 PSA-V, CH : pratique VUV/EKAS — à chaque fois en plus des indications du fabricant, EN 365)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. PSA gegen Absturz wird nach Bedarf, mindestens einmal jährlich geprüft: DE durch eine sachkundige Person (DGUV Regel 112-198), AT durch eine fachkundige Person (§ 14 PSA-V), CH nach VUV, Suva und Herstellerangaben (üblich jährlich).",
+  "t": "Le choix détermine les bases juridiques dans le PDF. Les EPI contre les chutes sont contrôlés selon les besoins, au moins une fois par an : DE par une personne compétente (règle DGUV 112-198), AT par une personne qualifiée (§ 14 PSA-V), CH selon la VUV, la Suva et les indications du fabricant (en général une fois par an)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertFristen": {
   "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: mindestens alle 12 Monate durch eine befähigte Person (DGUV Regel 109-017, BetrSichV), Rundstahlketten zusätzlich alle 3 Jahre Rissprüfung. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Bewerten darf nur die befähigte Person — HebeDex dokumentiert.",

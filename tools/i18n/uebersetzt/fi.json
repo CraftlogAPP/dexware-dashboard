@@ -2530,8 +2530,8 @@
   "t": "Valinta määrää PDF:n oikeusperustat: konekäyttöiset ovet ja portit on koko DACH-alueella tarkastettava vähintään kerran vuodessa pätevän henkilön toimesta (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-käytäntö)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: PSA gegen Absturz ist im gesamten DACH-Raum mindestens alle 12 Monate durch eine sachkundige Person zu prüfen (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-Praxis — jeweils plus Herstellerangaben, EN 365).",
-  "t": "Valinta määrää PDF:n oikeusperustat: putoamissuojaimet on koko DACH-alueella tarkastettava vähintään 12 kuukauden välein pätevän henkilön toimesta (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-käytäntö — kussakin lisäksi valmistajan ohjeet, EN 365)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. PSA gegen Absturz wird nach Bedarf, mindestens einmal jährlich geprüft: DE durch eine sachkundige Person (DGUV Regel 112-198), AT durch eine fachkundige Person (§ 14 PSA-V), CH nach VUV, Suva und Herstellerangaben (üblich jährlich).",
+  "t": "Valinta määrää PDF:n oikeusperustat. Putoamissuojaimet tarkastetaan tarpeen mukaan, vähintään kerran vuodessa: DE pätevän henkilön toimesta (DGUV Regel 112-198), AT asiantuntevan henkilön toimesta (§ 14 PSA-V), CH VUV:n, Suvan ja valmistajan ohjeiden mukaan (yleensä kerran vuodessa)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertFristen": {
   "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: mindestens alle 12 Monate durch eine befähigte Person (DGUV Regel 109-017, BetrSichV), Rundstahlketten zusätzlich alle 3 Jahre Rissprüfung. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Bewerten darf nur die befähigte Person — HebeDex dokumentiert.",

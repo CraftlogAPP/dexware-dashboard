@@ -221,7 +221,7 @@ export function buildReportHtml(
         <th>Datum / Uhrzeit</th>
         <th>Artikel</th>
         <th>Prüfart</th>
-        <th>Ergebnis (Checkliste ${nurDE(org.land, 'DGUV G 312-906 / ')}EN 365)</th>
+        <th>Ergebnis (Checkliste angelehnt an ${nurDE(org.land, 'DGUV R 112-198 / ')}EN 365)</th>
         <th>GPS-Stempel</th>
         <th>Geprüft von</th>
         <th>Fotos</th>
@@ -253,7 +253,7 @@ export function buildReportHtml(
 
   ${gpsProofNote(inspections, 'Standort')}
   <div class="footer">
-    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit GurtDex — gurtdex.dexware.app</span>
+    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit GurtDex — gurtdex.dexware.app. GurtDex ist ein privates Produkt von Dexware, keine Behörden-App und keine Rechtsberatung.</span>
     <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
   </div>
 </body>

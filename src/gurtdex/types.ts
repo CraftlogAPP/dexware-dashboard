@@ -1,6 +1,6 @@
 // Domain-Typen des GurtDex-Supabase-Schemas (Spiegel von mobile/src/types.ts,
 // aber in DB-Schreibweise snake_case). Org/Role/Member leben in src/lib/orgApi.ts.
-// Rechtsgrundlage: BetrSichV / PSA-Benutzungsverordnung (PSA-Prüfpflicht) +
+// Rechtsgrundlage: PSA-Benutzungsverordnung (PSA-Prüfpflicht) +
 // DGUV Regel 112-198/112-199 (PSA gegen Absturz / Rettung) + DGUV Grundsatz
 // 312-906 (Sachkunde) + EN 365 (Kennzeichnung, regelmäßige Überprüfung mind.
 // alle 12 Monate) + Produktnormen EN 361/354/355/360/353/362/1891/397.
@@ -14,7 +14,7 @@ export type InspectionType = 'visual' | 'expert';
 
 export const INSPECTION_LABELS: Record<InspectionType, string> = {
   visual: 'Sicht-/Funktionskontrolle',
-  expert: 'Sachkundigen-Prüfung (DGUV 312-906)',
+  expert: 'Sachkundigen-Prüfung',
 };
 
 export const INSPECTION_SHORT: Record<InspectionType, string> = {
@@ -27,7 +27,7 @@ export const INSPECTION_HINTS: Record<InspectionType, string> = {
   visual:
     'Sicht- und Funktionskontrolle durch Benutzerin/Benutzer vor jeder Benutzung: Gurtband, Nähte, Beschläge, Karabiner-Funktion, Falldämpfer-Indikator, Kennzeichnung — dokumentiert empfohlen z. B. monatlich oder zu Einsatzbeginn.',
   expert:
-    'Prüfung durch eine sachkundige Person (DGUV Grundsatz 312-906) nach DGUV Regel 112-198 / EN 365 — mindestens alle 12 Monate, außerdem nach Sturzbelastung oder erkennbarer Beschädigung (Ausrüstung bis dahin der Benutzung entziehen). GurtDex dokumentiert Termin und Ergebnis.',
+    'Prüfung durch eine sachkundige Person, angelehnt an DGUV Regel 112-198 / EN 365 (AT: § 14 PSA-V). Frist laut Gefährdungsbeurteilung; DGUV Regel 112-198 und § 14 PSA-V nennen: nach Bedarf, mindestens einmal jährlich, außerdem nach Sturzbelastung oder erkennbarer Beschädigung (Ausrüstung bis dahin der Benutzung entziehen). GurtDex dokumentiert Termin und Ergebnis.',
 };
 
 /** Empfohlenes Intervall in Tagen je Prüfart (Fälligkeits-Anzeige). */
@@ -253,7 +253,7 @@ export interface InspectionWithPhotos extends Inspection {
 }
 
 // ---------------------------------------------------------------------------
-// Mangel — Ampelverfahren (Betreiberpflichten BetrSichV/DGUV R 112-198
+// Mangel — Ampelverfahren (Betreiberpflichten nach DGUV R 112-198
 // sinngemäß), je Artikel, lebt bis zur Instandsetzung/Aussonderung (additiv).
 // photo_urls/resolution_photo_urls nur für den Bericht!
 // ---------------------------------------------------------------------------
@@ -307,7 +307,7 @@ export interface DefectWithPhotos extends Defect {
 
 // Rechtsgrundlage je Land — erscheint im Berichtskopf (wie mobile pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
-  DE: 'Grundlage: PSA-Benutzungsverordnung und DGUV Vorschrift 1 i. V. m. DGUV Regel 112-198/112-199 und DGUV Grundsatz 312-906 — PSA gegen Absturz mindestens alle 12\u00a0Monate durch eine sachkundige Person prüfen (EN 365), außerdem nach Sturzbelastung oder erkennbarer Beschädigung; Ablegereife nach Herstellerangaben (Produktnormen u. a. EN 361 / EN 354 / EN 355 / EN 360 / EN 362).',
+  DE: 'Grundlage: PSA-Benutzungsverordnung und DGUV Vorschrift 1 i. V. m. DGUV Regel 112-198/112-199 — Frist laut Gefährdungsbeurteilung; DGUV Regel 112-198 nennt: PSA gegen Absturz nach Bedarf, mindestens einmal jährlich durch eine sachkundige Person prüfen (Sachkunde z. B. nach DGUV Grundsatz 312-906; EN 365), außerdem nach Sturzbelastung oder erkennbarer Beschädigung; Ablegereife nach Herstellerangaben (Produktnormen u. a. EN 361 / EN 354 / EN 355 / EN 360 / EN 362).',
   AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) i. V. m. § 14 der Verordnung Persönliche Schutzausrüstung (PSA-V) — PSA gegen Absturz nach Bedarf, mindestens jedoch einmal jährlich, durch eine fachkundige Person prüfen und das Ergebnis in einem Prüfbefund festhalten (§ 14 Abs. 7 PSA-V); Herstellerangaben und Stand der Technik beachten (EN 365).',
-  CH: 'Grundlage: Verordnung über die Unfallverhütung (VUV) — Instandhaltungs- und Prüfpflichten für Arbeitsmittel/PSA — i. V. m. EKAS-Richtlinien und Hersteller-Vorgaben (periodische Prüfung von PSA gegen Absturz, üblich jährlich; EN 365).',
+  CH: 'Grundlage: Verordnung über die Unfallverhütung (VUV) — Instandhaltung von Arbeitsmitteln und PSA — i. V. m. den Empfehlungen der Suva und den Herstellerangaben (periodische Prüfung von PSA gegen Absturz, üblich jährlich; EN 365).',
 };

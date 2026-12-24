@@ -2520,8 +2520,8 @@
   "t": "De keuze bepaalt de wettelijke basis in de PDF: aangedreven poorten moeten in de hele DACH-regio minstens jaarlijks door een deskundige worden gekeurd (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: VUV/EKAS-praktijk)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: PSA gegen Absturz ist im gesamten DACH-Raum mindestens alle 12 Monate durch eine sachkundige Person zu prüfen (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-Praxis — jeweils plus Herstellerangaben, EN 365).",
-  "t": "De keuze bepaalt de wettelijke basis in de PDF: PBM tegen vallen moeten in de hele DACH-regio minstens om de 12 maanden door een deskundige persoon worden gekeurd (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-praktijk — telkens plus instructies van de fabrikant, EN 365)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. PSA gegen Absturz wird nach Bedarf, mindestens einmal jährlich geprüft: DE durch eine sachkundige Person (DGUV Regel 112-198), AT durch eine fachkundige Person (§ 14 PSA-V), CH nach VUV, Suva und Herstellerangaben (üblich jährlich).",
+  "t": "De keuze bepaalt de wettelijke basis in de PDF. PBM tegen vallen worden naar behoefte gekeurd, minstens eenmaal per jaar: DE door een deskundige persoon (DGUV Regel 112-198), AT door een vakbekwaam persoon (§ 14 PSA-V), CH volgens de VUV, Suva en de instructies van de fabrikant (gebruikelijk jaarlijks)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertFristen": {
   "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: mindestens alle 12 Monate durch eine befähigte Person (DGUV Regel 109-017, BetrSichV), Rundstahlketten zusätzlich alle 3 Jahre Rissprüfung. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Bewerten darf nur die befähigte Person — HebeDex dokumentiert.",

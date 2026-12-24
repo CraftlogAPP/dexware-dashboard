@@ -2562,8 +2562,8 @@
   "t": "Volba určuje právní základy v PDF: vrata s pohonem musí v celém regionu DACH alespoň jednou ročně zkontrolovat odborně způsobilá osoba (DE: ASR A1.7 / DGUV I 208-022, AT: ArbStättV, CH: praxe VUV/EKAS)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": {
-  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF: PSA gegen Absturz ist im gesamten DACH-Raum mindestens alle 12 Monate durch eine sachkundige Person zu prüfen (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: VUV/EKAS-Praxis — jeweils plus Herstellerangaben, EN 365).",
-  "t": "Volba určuje právní základy v PDF: OOP proti pádu z výšky musí v celém regionu DACH alespoň každých 12 měsíců zkontrolovat odborně způsobilá osoba (DE: DGUV R 112-198 / DGUV G 312-906, AT: § 14 PSA-V, CH: praxe VUV/EKAS – vždy navíc údaje výrobce, EN 365)."
+  "de": "Die Wahl steuert die Rechtsgrundlagen im PDF. PSA gegen Absturz wird nach Bedarf, mindestens einmal jährlich geprüft: DE durch eine sachkundige Person (DGUV Regel 112-198), AT durch eine fachkundige Person (§ 14 PSA-V), CH nach VUV, Suva und Herstellerangaben (üblich jährlich).",
+  "t": "Volba určuje právní základy v PDF. OOP proti pádu z výšky se kontrolují podle potřeby, alespoň jednou ročně: DE odborně způsobilou osobou (pravidlo DGUV 112-198), AT odborně znalou osobou (§ 14 PSA-V), CH podle VUV, Suva a údajů výrobce (obvykle jednou ročně)."
  },
  "rahmen.lib.webOnboarding.dieWahlSteuertFristen": {
   "de": "Die Wahl steuert Fristen und Rechtsgrundlagen im Prüfbuch. DE: mindestens alle 12 Monate durch eine befähigte Person (DGUV Regel 109-017, BetrSichV), Rundstahlketten zusätzlich alle 3 Jahre Rissprüfung. AT: mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Bewerten darf nur die befähigte Person — HebeDex dokumentiert.",
