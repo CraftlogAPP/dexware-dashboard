@@ -2078,8 +2078,8 @@
   "t": "Tento kód neznáme. Zkontrolujte prosím zápis: WD-XXXX-XXXX (nevyskytují se znaky 0, O, 1 ani I)."
  },
  "rahmen.lib.gutschein.dieserCodeGehoertZu": {
-  "de": "Dieser Code gehört zu einem anderen Konto. Melde dich mit der E-Mail-Adresse an, mit der du WinterDex nutzt.",
-  "t": "Tento kód patří k jinému účtu. Přihlaste se e-mailovou adresou, se kterou používáte WinterDex."
+  "de": "Dieser Code gehört zu einem anderen Konto. Melde dich mit der E-Mail-Adresse an, die du in der App nutzt, in der dein Code steht.",
+  "t": "Tento kód patří k jinému účtu. Přihlaste se e-mailovou adresou, kterou používáte v aplikaci, ve které máte svůj kód."
  },
  "rahmen.lib.gutschein.dieserCodeGiltFuer": {
   "de": "Dieser Code gilt für {{app}}. Solange er nicht eingelöst ist, kannst du die App in WinterDex unter „Dein Dankeschön“ ändern.",

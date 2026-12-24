@@ -2078,8 +2078,8 @@
   "t": "Ezt a kódot nem ismerjük. Ellenőrizd az írásmódot: WD-XXXX-XXXX (nem szerepel benne 0, O, 1 és I)."
  },
  "rahmen.lib.gutschein.dieserCodeGehoertZu": {
-  "de": "Dieser Code gehört zu einem anderen Konto. Melde dich mit der E-Mail-Adresse an, mit der du WinterDex nutzt.",
-  "t": "Ez a kód egy másik fiókhoz tartozik. Azzal az e-mail-címmel jelentkezz be, amellyel a WinterDexet használod."
+  "de": "Dieser Code gehört zu einem anderen Konto. Melde dich mit der E-Mail-Adresse an, die du in der App nutzt, in der dein Code steht.",
+  "t": "Ez a kód egy másik fiókhoz tartozik. Azzal az e-mail-címmel jelentkezz be, amelyet abban az alkalmazásban használsz, ahol a kódod látható."
  },
  "rahmen.lib.gutschein.dieserCodeGiltFuer": {
   "de": "Dieser Code gilt für {{app}}. Solange er nicht eingelöst ist, kannst du die App in WinterDex unter „Dein Dankeschön“ ändern.",

@@ -2078,8 +2078,8 @@
   "t": "Emme tunnista tätä koodia. Tarkista kirjoitusasu: WD-XXXX-XXXX (merkkejä 0, O, 1 ja I ei käytetä)."
  },
  "rahmen.lib.gutschein.dieserCodeGehoertZu": {
-  "de": "Dieser Code gehört zu einem anderen Konto. Melde dich mit der E-Mail-Adresse an, mit der du WinterDex nutzt.",
-  "t": "Tämä koodi kuuluu toiselle tilille. Kirjaudu sillä sähköpostiosoitteella, jolla käytät WinterDexiä."
+  "de": "Dieser Code gehört zu einem anderen Konto. Melde dich mit der E-Mail-Adresse an, die du in der App nutzt, in der dein Code steht.",
+  "t": "Tämä koodi kuuluu toiselle tilille. Kirjaudu sillä sähköpostiosoitteella, jota käytät sovelluksessa, jossa koodisi näkyy."
  },
  "rahmen.lib.gutschein.dieserCodeGiltFuer": {
   "de": "Dieser Code gilt für {{app}}. Solange er nicht eingelöst ist, kannst du die App in WinterDex unter „Dein Dankeschön“ ändern.",

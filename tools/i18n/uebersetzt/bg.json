@@ -2079,8 +2079,8 @@
   "t": "Не познаваме този код. Моля, проверете изписването: WD-XXXX-XXXX (в него няма 0, O, 1 и I)."
  },
  "rahmen.lib.gutschein.dieserCodeGehoertZu": {
-  "de": "Dieser Code gehört zu einem anderen Konto. Melde dich mit der E-Mail-Adresse an, mit der du WinterDex nutzt.",
-  "t": "Този код принадлежи на друг профил. Влезте с имейл адреса, с който използвате WinterDex."
+  "de": "Dieser Code gehört zu einem anderen Konto. Melde dich mit der E-Mail-Adresse an, die du in der App nutzt, in der dein Code steht.",
+  "t": "Този код принадлежи на друг профил. Влезте с имейл адреса, който използвате в приложението, в което е вашият код."
  },
  "rahmen.lib.gutschein.dieserCodeGiltFuer": {
   "de": "Dieser Code gilt für {{app}}. Solange er nicht eingelöst ist, kannst du die App in WinterDex unter „Dein Dankeschön“ ändern.",

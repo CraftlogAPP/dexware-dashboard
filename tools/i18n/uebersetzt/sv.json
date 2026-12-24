@@ -2069,8 +2069,8 @@
   "t": "Den här koden känner vi inte till. Kontrollera stavningen: WD-XXXX-XXXX (0, O, 1 och I förekommer inte)."
  },
  "rahmen.lib.gutschein.dieserCodeGehoertZu": {
-  "de": "Dieser Code gehört zu einem anderen Konto. Melde dich mit der E-Mail-Adresse an, mit der du WinterDex nutzt.",
-  "t": "Den här koden hör till ett annat konto. Logga in med den e-postadress som du använder WinterDex med."
+  "de": "Dieser Code gehört zu einem anderen Konto. Melde dich mit der E-Mail-Adresse an, die du in der App nutzt, in der dein Code steht.",
+  "t": "Den här koden hör till ett annat konto. Logga in med den e-postadress som du använder i appen där din kod står."
  },
  "rahmen.lib.gutschein.dieserCodeGiltFuer": {
   "de": "Dieser Code gilt für {{app}}. Solange er nicht eingelöst ist, kannst du die App in WinterDex unter „Dein Dankeschön“ ändern.",
