@@ -4,6 +4,7 @@
 // (liegt dort lokal auf dem Gerät). Unterschrift nur als echtes eingebettetes Bild — sonst „Keine Unterschrift erfasst“.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail } from '../lib/orgApi';
+import { nachweisSprache } from './sprachen';
 
 export const MAX_NACHWEISE_JE_DRUCK = 100;
 export const FREE_WASSERZEICHEN = 'Erstellt mit SchutzDex Free';
@@ -31,6 +32,9 @@ export interface NachweisZeile {
   briefing_titel?: string | null;
   unterwiesen_von?: string | null;
   content_hash?: string | null;
+  /** 'de' oder die Fremdsprache der Übersetzung daneben, und deren Prüfsumme (ab 12/2026) */
+  sprache?: string | null;
+  uebersetzung_hash?: string | null;
   received_at?: string | null;
   entry_hash?: string | null;
 }
@@ -70,12 +74,16 @@ function seite(z: NachweisZeile, kopf: NachweisKopf, memberName: string, briefin
     z.check_score == null
       ? 'Kein Verständnis-Check (Unterweisung ohne Fragen) — Kenntnisnahme per Unterschrift bestätigt'
       : `${esc(z.check_score)} % — <strong style="color:${z.check_passed ? '#16a34a' : '#dc2626'}">${z.check_passed ? 'Bestanden' : 'Nicht bestanden'}</strong>`;
+  const sprache = nachweisSprache(z.sprache);
   const rows: Array<[string, string]> = [
     ['Betrieb', esc(kopf.orgName)],
     ['Land', esc(land)],
     ...(kopf.branche ? ([['Branche', esc(kopf.branche)]] as Array<[string, string]>) : []),
     ['Mitarbeiter', esc(memberName)],
     ['Unterweisung', `${esc(briefingTitel)} <span class="muted">(${esc(version)})</span>`],
+    ...(sprache
+      ? ([['Sprache', `${esc(sprache.text)}${sprache.zusatz ? ` <span class="muted">(${esc(sprache.zusatz)})</span>` : ''}`]] as Array<[string, string]>)
+      : []),
     ['Durchgeführt am', esc(fmtDateTime(z.abgeschlossen_am))],
     ...(z.unterwiesen_von ? ([['Unterwiesen durch', esc(z.unterwiesen_von)]] as Array<[string, string]>) : []),
     ['Verständnis-Check', check],
@@ -83,6 +91,9 @@ function seite(z: NachweisZeile, kopf: NachweisKopf, memberName: string, briefin
     ...(z.received_at ? ([['Server-Eingang', esc(fmtDateTime(z.received_at))]] as Array<[string, string]>) : []),
     ...(z.content_hash
       ? ([['Inhaltsversion (SHA-256)', mono(z.content_hash, 'Prüfsumme über Titel, Inhalt und Fragen der Unterweisung, wie sie bei der Unterschrift gezeigt wurde.')]] as Array<[string, string]>)
+      : []),
+    ...(z.uebersetzung_hash
+      ? ([['Übersetzung (SHA-256)', mono(z.uebersetzung_hash, 'Prüfsumme der gezeigten Übersetzung. Der deutsche Text stand immer daneben.')]] as Array<[string, string]>)
       : []),
     ...(z.entry_hash
       ? ([['Prüfcode (SHA-256)', mono(z.entry_hash, 'Vom Server beim Eingang berechnet; eine spätere Änderung des Nachweises ist technisch gesperrt.')]] as Array<[string, string]>)

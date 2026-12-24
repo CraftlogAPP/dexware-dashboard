@@ -2,7 +2,15 @@
 // Rechtsgrundlage je Land, Unterschrift nur als eingebettetes Bild, Gratis mit Wasserzeichen, Pro ohne; Druck lädt die
 // Unterschrift erst beim Klick; Pro unklar → „gleich nochmal“ (proFuerGrenze), nie still ohne Wasserzeichen.
 //   Aufruf:  node tests/schutzdex-nachweis-pdf.test.mjs
+import { existsSync, readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import path from 'node:path';
 import { check, ende, fakeClient, lade, quelle } from './q-helfer.mjs';
+
+// Für den Abgleich des Wortlauts: die erste Arbeitskopie der App, die Sprachen schon kennt (sonst SCHUTZDEX_REPO)
+const schutzdexApp = () =>
+  (process.env.SCHUTZDEX_REPO ? [process.env.SCHUTZDEX_REPO] : ['C:/Users/2easy/Desktop/SchutzDex', 'C:/Users/2easy/Desktop/_Arbeitskopien/SchutzDex/SchutzDex-wt-durchgefallen'])
+    .find((r) => existsSync(path.join(r, 'src/lib/sprachen.ts')));
 
 const N = await lade('src/schutzdex/nachweisPdf.ts');
 
@@ -31,6 +39,23 @@ const ohneFragen = N.nachweiseHtml([z('c1', { check_score: null })], kopf, namen
 check('ohne Fragen: nicht „100 % bestanden“', ohneFragen.includes('Kein Verständnis-Check'));
 const pruef = N.nachweiseHtml([z('c1', { entry_hash: 'abc123', content_hash: 'def456', received_at: '2026-12-07T08:00:05Z', unterwiesen_von: 'Chefin' })], kopf, namen, { pro: true });
 check('Prüfcode, Inhalts-Prüfsumme, Server-Eingang, Unterwiesen durch', ['abc123', 'def456', 'Server-Eingang', 'Chefin'].every((x) => pruef.includes(x)));
+// ── Sprache der Unterweisung (App seit 12/2026): gleicher Wortlaut wie im Nachweis-PDF der App
+const mitSprache = (extra) => N.nachweiseHtml([z('c1', extra)], kopf, namen, { pro: true });
+check('ohne Angabe (ältere Nachweise, Datenbank ohne die Spalte): keine Zeile „Sprache“', !mitSprache({}).includes('Sprache') && !mitSprache({ sprache: null, uebersetzung_hash: null }).includes('>Sprache<'));
+check('auf Deutsch unterwiesen', mitSprache({ sprache: 'de' }).includes('<td class="key">Sprache</td><td class="val">Deutsch</td>'));
+const polnisch = mitSprache({ sprache: 'pl', uebersetzung_hash: 'fedcba' });
+check('mit Übersetzung: beide Sprachen, „automatisch übersetzt“ und die Prüfsumme der Übersetzung', polnisch.includes('Deutsch und Polnisch <span class="muted">(Polnisch automatisch übersetzt)</span>') && polnisch.includes('Übersetzung (SHA-256)') && polnisch.includes('fedcba'));
+check('unbekanntes Kürzel: zeigt das Kürzel statt nur „Deutsch“, eingeschleustes HTML bleibt Text', mitSprache({ sprache: 'xx' }).includes('Deutsch und XX') && !mitSprache({ sprache: '<b>' }).includes('<B>'));
+const app = schutzdexApp();
+if (app) {
+  const { nachweisSprache } = await lade('src/schutzdex/sprachen.ts');
+  const { nachweisSprache: appSprache, FREMDSPRACHEN } = await import(pathToFileURL(path.join(app, 'src/lib/sprachen.ts')).href);
+  const codes = [null, '', 'de', 'xx', ...FREMDSPRACHEN.map((s) => s.code)];
+  check(`gleicher Wortlaut wie in der App (${codes.length} Fälle)`, codes.every((c) => JSON.stringify(nachweisSprache(c)) === JSON.stringify(appSprache(c))));
+  const pdf = readFileSync(path.join(app, 'src/lib/pdf.ts'), 'utf8');
+  check('Erklärung zur Übersetzung wie in der App', pdf.includes('Prüfsumme der gezeigten Übersetzung. Der deutsche Text stand immer daneben.') && polnisch.includes('Prüfsumme der gezeigten Übersetzung. Der deutsche Text stand immer daneben.'));
+} else console.log('  (App mit Sprachen nicht gefunden, Abgleich übersprungen: SCHUTZDEX_REPO setzen)');
+
 const zwei = N.nachweiseHtml([z('c1'), z('c2', { member_id: 'mX', signed_name: 'Erika' })], kopf, namen, { pro: true });
 check('mehrere: je Nachweis eine Seite', (zwei.match(/class="seite"/g) ?? []).length === 2 && /page-break-before: always/.test(zwei));
 check('unbekannter Mitarbeiter → Name aus der Unterschrift', zwei.includes('Erika'));
