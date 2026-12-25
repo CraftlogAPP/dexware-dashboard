@@ -108,7 +108,7 @@ const fehlerVon = async (f) => {
   const data = D.supabaseData(sb, 'o1', { zeit: true });
   const z = await data.zeit(new Date(2026, 11, 1), new Date(2026, 11, 2));
   check('Leserecht auf zeit weg → null (bisherige Ansicht) statt Fehler', z === null, z);
-  check('Übersicht: Fehler der Zeiten lässt die Startseite stehen', quelle('src/pinndex/pages/Overview.tsx').includes('data.zeit(addDays(today, -1), addDays(today, 1)).catch(() => null)'));
+  check('Übersicht: Fehler der Zeiten lässt die Startseite stehen und wird vermerkt', quelle('src/pinndex/pages/Overview.tsx').includes('data.zeit(addDays(today, -1), addDays(today, 1)).catch(() => ((zeitFehlt = true), null))'));
 }
 
 // ---------- Fund 2: Helfer-Aufträge beim Monteur ----------
