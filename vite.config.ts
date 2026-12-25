@@ -57,7 +57,7 @@ function serviceWorker(): Plugin {
       const found = SHELL_MODULES.filter((m) => [...chunks.values()].some((c) => (c.facadeModuleId ?? '').replace(/\\/g, '/').endsWith(m)))
       if (found.length !== SHELL_MODULES.length) this.error(`Service Worker: Teil nicht im Build gefunden (${SHELL_MODULES.join(', ')})`)
 
-      const precache = ['/index.html', ...[...want].sort().map((f) => `/${f}`), ...SHELL_STATIC]
+      const precache = ['/', ...[...want].sort().map((f) => `/${f}`), ...SHELL_STATIC]
       const template = readFileSync(SW_TEMPLATE, 'utf8')
       const html = css.get('index.html')?.source ?? ''
       const manifest = readFileSync(new URL('./public/winterdex.webmanifest', import.meta.url), 'utf8')

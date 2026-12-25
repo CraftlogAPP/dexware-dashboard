@@ -4,7 +4,7 @@
 //
 // Regeln:
 //  • Seitenaufrufe: zuerst das Netz (immer die neueste Fassung). Ohne Netz — oder wenn nach 4 s noch keine Antwort da
-//    ist — die gespeicherte Hülle (index.html dieser Fassung, passend zu den gespeicherten Dateien).
+//    ist — die gespeicherte Hülle (Startseite „/“ dieser Fassung, passend zu den gespeicherten Dateien).
 //  • /assets/… (Dateinamen mit Inhalts-Kennung, ändern sich nie): aus dem Speicher, sonst Netz (und merken).
 //  • Alles andere geht am Service Worker vorbei: Supabase, Wetter, Kartenkacheln und alle fremden Server.
 //    Server-Antworten werden NIE gespeichert.
@@ -18,7 +18,7 @@ const VERSION = '__DEX_VERSION__';
 const PRECACHE = self.__DEX_PRECACHE__;
 const SHELL = `dex-shell-${VERSION}`;
 const RUNTIME = `dex-rt-${VERSION}`;
-const SHELL_HTML = '/index.html';
+const SHELL_HTML = '/'; // nicht „/index.html“: Manche Server leiten das auf „/“ um, und eine umgeleitete Antwort nimmt der Browser beim Öffnen nicht an
 const NAV_TIMEOUT_MS = 4000;
 
 self.addEventListener('install', (event) => {
