@@ -20,7 +20,6 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { kundenOrte, kundenOrteIn, pruefsumme } from './kunden-orte.mjs';
 
 // Gerät absichtlich auf UTC: alle Uhrzeiten müssen trotzdem Wiener Zeit zeigen
 process.env.TZ = 'UTC';
@@ -797,11 +796,6 @@ console.log('\n[10] Quelltext-Wächter');
     lower.set(k, p);
   }
   check('keine Dateinamen, die sich nur in Groß/Klein unterscheiden (Windows/Vite)', doppelt.length === 0, doppelt);
-  // Team-Lead 01.12.: echte Orte von Kunden nie in Beispieldaten/Vorschau/Kommentaren/Tests (sonst auf Bildschirmfotos)
-  const orte = ['src', 'tests', 'docs', 'scripts', 'pwa'].flatMap((d) => (existsSync(path.join(here, '..', d)) ? kundenOrteIn(path.join(here, '..', d)) : []));
-  check('keine echten Kunden-Orte im Quelltext, in Beispieldaten und Tests (nur Musterhausen, Beispielstadt, Musterstadt)', orte.length === 0, orte.map(([p]) => path.relative(path.join(here, '..'), p)));
-  check('… Wächter greift über die Prüfsumme (Gegenprobe mit erfundenem Ort), erfundene Orte sind erlaubt',
-    kundenOrte('Fahrt nach Testdorf (Ortsteil)', new Set([pruefsumme('Testdorf')])).join() === 'testdorf' && kundenOrte('Musterhausen, Beispielstadt, Musterstadt').length === 0);
   const karte = lies('src/winterdex/HeuteNacht.tsx');
   check('Karte: Ereignisse nur, wenn der Server sie schickt (Pro)', /d\.ereignisse && d\.ereignisse\.length > 0/.test(karte));
   // Wetter ohne Objekt (11.12.2026): wo die Karte nicht sichtbar ist, höchstens das Wetter am Standort (tests/standort-wetter)

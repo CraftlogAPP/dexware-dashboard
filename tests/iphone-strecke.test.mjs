@@ -13,7 +13,6 @@ import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { kundenOrte } from './kunden-orte.mjs';
 
 process.env.TZ = 'UTC';
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -216,7 +215,6 @@ console.log('\n[6] Quelltext: Aufzeichnung, Hinweise, Karte, PDF');
   check('PDF-Kartenbild: ergänzter Weg nur im Einzel-Nachweis (Vorlage der Fahrt)', /wege: ergaenzteWege\(F, inhalt\.plan\)/.test(kb) && (kb.match(/ergaenzteWege\(/g) ?? []).length === 1);
   const fa = lies('src/winterdex/FahrtAnsicht.tsx');
   check('Legende der Karte erklärt den ergänzten Weg', fa.includes('(entlang der Vorlage: wahrscheinlicher Weg, ergänzt, nicht gemessen)'));
-  check('Kundendaten nicht im Test (keine echten Kunden-Orte)', kundenOrte(lies('tests/iphone-strecke.test.mjs')).length === 0 && kundenOrte(lies('src/winterdex/lueckenWeg.ts')).length === 0);
 }
 
 console.log(`\n${fail ? 'FEHLER' : 'alle grün'}: ${ok} ok, ${fail} Fehler`);

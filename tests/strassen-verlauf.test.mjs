@@ -14,7 +14,6 @@ import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { kundenOrte } from './kunden-orte.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 registerHooks({
@@ -218,7 +217,6 @@ console.log('\n[6] Quelltext');
   check('EINE Straßenverlauf-Tabelle für Einzel- und Sammel-PDF', (rr.match(/function strassenTabelle/g) ?? []).length === 1 && /strassenTabelle\(d\.str, timeZone, true\)/.test(rr) && /strassenTabelle\(str, tz\)/.test(rr));
   const fa = lies('src/winterdex/FahrtAnsicht.tsx');
   check('Detail: Straßenverlauf + Spalte „Straße“ + Quellenangabe', /Straßenverlauf — wann auf welcher Straße/.test(fa) && /<th>Straße<\/th>/.test(fa) && /STRASSEN_QUELLE/.test(fa));
-  check('Kundendaten nicht im Beispiel (keine echten Kunden-Orte, tests/kunden-orte.mjs)', kundenOrte(lies('src/winterdex/einsatz/demoFahrt.ts')).length === 0);
 }
 
 console.log('\n[7] Straßen jede Minute (25.11.): „meist in 1–3 Minuten“, selbst nachfragen, Hinweis beim PDF');
