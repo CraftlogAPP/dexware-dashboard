@@ -16,12 +16,14 @@ import {
   type Site,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { nurDE, rechtssatz } from '../pruefen/berichtLand';
+import { nurDE, rechtssatzLand } from '../pruefen/berichtLand';
 import { altePruefungText } from '../pruefen/ohneEintrag';
 import { sonstNichtsOffen, weiterOffenHtml, type WeiterOffen } from '../pruefen/weiterOffen';
 import type { InspMeta } from './api';
+import { artName } from '../pruefen/landTexte';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 import { LEITERDEX_VOR_ORT } from './vorOrt';
+import { RECHT } from './recht';
 
 function esc(s: string): string {
   return s
@@ -42,7 +44,7 @@ function ladderName(id: string | null, ladders: Ladder[]): string {
   return ladders.find((l) => l.id === id)?.name ?? 'Leiter';
 }
 
-function inspectionRow(i: InspectionWithPhotos, ladders: Ladder[]): string {
+function inspectionRow(i: InspectionWithPhotos, ladders: Ladder[], land: string): string {
   const storno = i.canceled
     ? `<div class="storno">STORNIERT: ${esc(i.cancel_reason ?? '')}${
         i.canceled_at ? ` (${fmtDateTime(i.canceled_at)})` : ''
@@ -51,7 +53,7 @@ function inspectionRow(i: InspectionWithPhotos, ladders: Ladder[]): string {
   return `<tr class="${i.canceled ? 'canceled' : ''}">
     <td>${fmtDateTime(i.started_at)}${proofStampHtml(i, fmtDateTime)}</td>
     <td>${esc(ladderName(i.ladder_id, ladders))}</td>
-    <td>${esc(INSPECTION_LABELS[i.type])}${storno}</td>
+    <td>${esc(artName(LEITERDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type]))}${storno}</td>
     <td>${esc(checklistSummary(i.checklist))}${
       i.notes ? `<div class="note">Notiz: ${esc(i.notes)}</div>` : ''
     }${i.ohneEintrag ? `<div class="open">${esc(altePruefungText(LEITERDEX_VOR_ORT))}</div>` : ''}</td>
@@ -80,12 +82,13 @@ function defectRow(d: Defect, ladders: Ladder[]): string {
 function photoAppendix(
   inspections: InspectionWithPhotos[],
   defects: DefectWithPhotos[],
+  land: string,
 ): string {
   const blocks: string[] = [];
   for (const i of inspections) {
     if (i.photo_urls.length === 0) continue;
     blocks.push(`<div class="photo-group">
-      <h3>${fmtDateTime(i.started_at)} — ${esc(INSPECTION_LABELS[i.type])}${
+      <h3>${fmtDateTime(i.started_at)} — ${esc(artName(LEITERDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type]))}${
         i.canceled ? ' (STORNIERT)' : ''
       }</h3>
       <div class="photos">
@@ -118,7 +121,7 @@ export function buildReportHtml(
   /** Was außerhalb des Zeitraums offen ist (fetchWeiterOffen). Fehlt die Angabe, steht nirgends „alle behoben“. */
   offen?: WeiterOffen<Defect, InspMeta>,
 ): string {
-  const rows = inspections.map((i) => inspectionRow(i, ladders)).join('');
+  const rows = inspections.map((i) => inspectionRow(i, ladders, org.land)).join('');
   const active = inspections.filter((i) => !i.canceled).length;
   const openCount = defects.filter((d) => d.status === 'open').length;
 
@@ -201,7 +204,7 @@ export function buildReportHtml(
       : ''
   }</div>
   ${inventory}
-  <div class="legal">${esc(rechtssatz(LEGAL_BASIS, org.land))}</div>
+  <div class="legal">${rechtssatzLand(LEGAL_BASIS, RECHT, org.land, esc)}</div>
 
   <table>
     <thead>
@@ -209,7 +212,7 @@ export function buildReportHtml(
         <th>Datum / Uhrzeit</th>
         <th>Leiter</th>
         <th>Prüfart</th>
-        <th>Ergebnis (Checkliste${nurDE(org.land, ' DGUV 208-016')})</th>
+        <th>Ergebnis (Checkliste${nurDE(org.land, ' angelehnt an DGUV-I 208-016')})</th>
         <th>GPS-Stempel</th>
         <th>Geprüft von</th>
         <th>Fotos</th>
@@ -220,7 +223,7 @@ export function buildReportHtml(
 
   ${defectTable}${frueher && `\n\n  ${frueher}`}
 
-  ${photoAppendix(inspections, defects)}
+  ${photoAppendix(inspections, defects, org.land)}
 
   ${(() => {
     // Unterschriftsfeld je prüfender Person im Zeitraum (Prüfaufzeichnung: Name + Unterschrift)
@@ -241,7 +244,7 @@ export function buildReportHtml(
 
   ${gpsProofNote(inspections, 'Standort')}
   <div class="footer">
-    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit LeiterDex — leiterdex.dexware.app</span>
+    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit LeiterDex — leiterdex.dexware.app. LeiterDex ist ein privates Produkt von Dexware, keine Behörden-App und keine Rechtsberatung.</span>
     <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
   </div>
 </body>

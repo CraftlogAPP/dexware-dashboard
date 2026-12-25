@@ -3,6 +3,7 @@ import { FileDown } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { ohneQuelle } from '../../pruefen/landTexte';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { useAusAdresse } from '../../lib/ausAdresse';
 import { fmtDate, parseLocalDate, toInputDate } from '../../lib/format';
@@ -84,8 +85,8 @@ export function Report() {
     <>
       <h1>Prüfbericht-PDF</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Prüfbericht Leitern & Tritte je Standort und Zeitraum — mit Rechtsgrundlage
-        (BetrSichV § 14 / TRBS 2121-2 / DGUV Information 208-016 / DIN EN 131),
+        Prüfbericht Leitern & Tritte je Standort und Zeitraum —{' '}
+        {ohneQuelle(orgCtx?.org.land, 'mit Rechtsgrundlage (BetrSichV § 14 / TRBS 2121-2 / DGUV Information 208-016 / DIN EN 131)')},
         Checklisten-Ergebnissen, Leitern-Inventar, Mängel-Liste im Ampelverfahren,
         GPS-Stempeln und Foto-Anhang. {pdfSaveHint()}
       </p>
