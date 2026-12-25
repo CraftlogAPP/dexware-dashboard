@@ -219,7 +219,7 @@ export function demoPlanung(): PlanungData {
       await wait(null, 350); // etwas länger, damit „speichert …“ beim Verschieben sichtbar ist
       const old = appts.find((a) => a.id === id);
       // wie RLS appt_update: Inhaber alles, Mitarbeiter nur eigene und nur bei sich selbst (vorher und nachher)
-      if (!old || (actor !== 'u-owner' && (old.assigned_to !== actor || input.assigned_to !== actor)))
+      if (!old || (actor !== 'u-owner' && (old.assigned_to !== actor || (input.assigned_to ?? old.assigned_to) !== actor)))
         throw new Error('Termin nicht gespeichert: Keine Berechtigung oder der Eintrag wurde inzwischen gelöscht — bitte neu laden.');
       appts = appts.map((a) => (a.id === id ? { ...a, ...input, updated_at: new Date().toISOString() } : a));
     },
@@ -239,8 +239,8 @@ export function demoPlanung(): PlanungData {
       await wait(null);
     },
     timeEntries: (from, to) => wait(times.filter((e) => inRange(e.started_at, from, to))),
-    async updateTimeEntry(id, patch) {
-      times = times.map((e) => (e.id === id ? { ...e, ...patch, edited_by: 'u-owner', edited_at: new Date().toISOString() } : e));
+    async updateTimeEntry(id, aenderung) {
+      times = times.map((e) => (e.id === id ? { ...e, ...aenderung(e), edited_by: 'u-owner', edited_at: new Date().toISOString() } : e));
       await wait(null);
     },
     async deleteTimeEntry(id) {

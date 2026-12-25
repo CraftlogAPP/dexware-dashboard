@@ -4,7 +4,7 @@
 // Was zusammengehört, geht zusammen (BLOECKE): keine neue IBAN neben der BIC der alten Bank.
 
 import { geaendertSeit } from '../../lib/nurGeaendert';
-import { parseEuro } from '../vertrag/vertragLogik';
+import { FIRMA_FELD_PROFIL, parseEuro, type Firma, type FirmaFeld } from '../vertrag/vertragLogik';
 import { cleanAccounting, type AccountingSettings } from './accountingExport';
 import type { StoredProfile } from './api';
 
@@ -73,4 +73,22 @@ export function geaenderteFirmendaten(staende: readonly FirmenFelder[], jetzt: F
   const konten = mitBloecken(geaendertSeit(alt, voll), voll, KONTEN);
   if (!Object.keys(konten).length) return neu;
   return { ...neu, accounting: cleanAccounting({ ...frisch.accounting, ...konten }) };
+}
+
+const ANSCHRIFT: FirmaFeld[] = ['street', 'zip', 'city'];
+
+/**
+ * Im Wartungsvertrag nachgetragene Firmendaten: nur eintragen, was am Server noch leer ist oder schon von hier stammt (`gesendet`).
+ * Hat der Inhaber das Feld inzwischen in der App ausgefüllt, bleibt sein Wert. Die Anschrift geht nur als Ganzes.
+ */
+export function firmaNachtrag(luecken: readonly FirmaFeld[], firma: Firma, gesendet: readonly Firma[], frisch: Partial<StoredProfile>): Partial<StoredProfile> {
+  const amServer = (k: FirmaFeld) => (frisch[FIRMA_FELD_PROFIL[k]] ?? '').trim();
+  const frei = (k: FirmaFeld) => !amServer(k) || gesendet.some((g) => (g[k] ?? '').trim() === amServer(k));
+  const anschriftFrei = luecken.filter((k) => ANSCHRIFT.includes(k)).every(frei);
+  const out: Partial<StoredProfile> = {};
+  for (const k of luecken) {
+    const neu = (firma[k] ?? '').trim();
+    if (neu !== amServer(k) && (ANSCHRIFT.includes(k) ? anschriftFrei : frei(k))) out[FIRMA_FELD_PROFIL[k]] = neu;
+  }
+  return out;
 }

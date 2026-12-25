@@ -63,7 +63,17 @@ check('Eingabefelder je fehlendem Feld (luecken.map → input)', /luecken\.map\(
 check('kein Link aus dem Vertrag zu den Firmendaten', !/rechnungen\/firmendaten/.test(s));
 check('Druck sichert nachgetragene Firmendaten (nach der Prüfung)', /function print\(\) \{[\s\S]*?setShowErrors\(true\);[\s\S]*?firmaSichern\(\);/.test(s));
 check('„Vertrag ist unterschrieben“ sichert ebenfalls', /async function markSigned\(\) \{\s*firmaSichern\(\);/.test(s));
-check('gesichert werden nur die nachgetragenen Felder (FIRMA_FELD_PROFIL je Lücke)', /for \(const k of luecken\) patch\[FIRMA_FELD_PROFIL\[k\]\]/.test(s));
+check('gesichert werden nur die nachgetragenen Felder, gegen den Stand vom Server', /\(frisch\) => firmaNachtrag\(luecken, firma, vorher, frisch\)/.test(s));
+
+console.log('[4] Nachtragen überschreibt nichts, was inzwischen am Server steht (25.12.2026)');
+const { firmaNachtrag } = await web('src/installateurdex/geld/firmendatenAendern.ts');
+const firma = { name: 'X', street: 'Weg 1', zip: '8010', city: 'Graz', phone: '0316 1', email: 'a@b.at' };
+check('Telefon und Mail fehlen auch am Server → beide gehen hinaus', gleich(firmaNachtrag(['phone', 'email'], firma, [], { legalName: 'X' }), { phone: '0316 1', email: 'a@b.at' }));
+check('Telefon inzwischen in der App eingetragen → bleibt', gleich(firmaNachtrag(['phone', 'email'], firma, [], { phone: '0664 9' }), { email: 'a@b.at' }));
+check('eigener Tippfehler, danach berichtigt → geht hinaus', gleich(firmaNachtrag(['phone'], firma, [{ ...firma, phone: '0316 2' }], { phone: '0316 2' }), { phone: '0316 1' }));
+check('Straße inzwischen in der App eingetragen → keine gemischte Anschrift', gleich(firmaNachtrag(['street', 'zip', 'city'], firma, [], { street: 'Ring 9' }), {}));
+check('nur die PLZ fehlt → geht hinaus', gleich(firmaNachtrag(['zip'], firma, [], { street: 'Weg 1', city: 'Graz' }), { zip: '8010' }));
+check('alles schon so gespeichert → nichts zu senden', gleich(firmaNachtrag(['phone'], firma, [], { phone: '0316 1' }), {}));
 
 console.log(`\n${fail === 0 ? 'ALLES GRÜN' : 'FEHLER'}: ${ok} ok, ${fail} Fehler`);
 process.exit(fail === 0 ? 0 : 1);

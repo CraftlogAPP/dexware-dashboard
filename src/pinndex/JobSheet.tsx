@@ -825,7 +825,7 @@ function JobForm({
         customers.refresh();
       } else if (cust && pos && same(cust.address) && cust.lat == null) {
         // Ergebnis beim Kunden merken — nächstes Mal ohne Suche
-        await data.saveCustomer({ name: cust.name, phone: cust.phone, address: cust.address, note: cust.note, lat: pos.lat, lng: pos.lng }, cust.id).catch(() => undefined);
+        await data.kundenPin(cust.id, cust.address!, pos).catch(() => undefined);
       }
       const input: JobInput = {
         title: f.title.trim().slice(0, 200),

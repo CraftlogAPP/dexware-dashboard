@@ -4,7 +4,7 @@
 // Kundenzeit (alte Fahrt-/Pausen-Einträge bleiben lesbar). Inhaber sieht alle, Monteure nur sich (RLS time_select in
 // zeit.sql). Korrigieren: der Inhaber (jede fremde Korrektur vermerkt die Datenbank); Monteure stempeln in der App.
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Clock, Download, Pencil } from 'lucide-react';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { Modal } from '../../components/form';
@@ -35,7 +35,6 @@ import {
   type PlanMember,
   type TimeEntry,
   type TimeKind,
-  type TimePatch,
   ZU_ALT_NACHREICHEN_TEXT,
 } from './logic';
 import {
@@ -47,6 +46,7 @@ import {
   lawName,
   activityOf,
   buildNote,
+  geaenderteZeit,
   byWhere,
   lawHintsByDay,
   netMinutes,
@@ -57,7 +57,9 @@ import {
   sollUntilToday,
   targetLabel,
   targetOf,
+  zeitStand,
   type WorkTarget,
+  type ZeitStand,
   whereLabel,
   zTotals,
   zeitbuchCsvRows,
@@ -599,8 +601,8 @@ export function Zeiten() {
                   foreign={edit.entry.user_id !== me}
                   canDelete={canDelete(edit.entry)}
                   sites={sites}
-                  onSave={async (patch) => {
-                    await ext.planung.updateTimeEntry(edit.entry.id, patch);
+                  onSave={async (staende, jetzt) => {
+                    await ext.planung.updateTimeEntry(edit.entry.id, (frisch) => geaenderteZeit(staende, jetzt, frisch));
                     setEdit(null);
                     entries.reload();
                   }}
@@ -691,7 +693,7 @@ function EditDialog({
   foreign: boolean;
   canDelete: boolean;
   sites: Site[];
-  onSave: (patch: TimePatch) => Promise<void>;
+  onSave: (staende: readonly ZeitStand[], jetzt: ZeitStand) => Promise<void>;
   onDelete: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
@@ -701,6 +703,8 @@ function EditDialog({
   const running = !edit.entry.ended_at;
   const e0 = edit.entry;
   const n0 = parseNote(e0.note);
+  // Vergleich beim Speichern: der geöffnete Eintrag, dahinter alles, was schon hinausging, ohne dass eine Antwort kam
+  const staende = useRef<ZeitStand[]>([zeitStand(e0)]);
   // Geändert gegenüber dem Eintrag? (Art-Chips sind keine Eingabe-Ereignisse — deshalb ausdrücklich vergleichen)
   const changed =
     edit.kind !== e0.kind ||
@@ -744,11 +748,14 @@ function EditDialog({
     if (pause > 0 && end && pause >= dur) return setError('Die Pause ist länger als die ganze Zeit.');
     const place = edit.where.startsWith('place:') ? (edit.where.slice(6) as Place) : undefined;
     const site_id = edit.where.startsWith('site:') ? edit.where.slice(5) : null;
-    const note = buildNote({ place: site_id ? undefined : place, pauseMin: isBreak ? 0 : pause, text: edit.text });
-    if ((note ?? '').length > NOTE_MAX) return setError(`Tätigkeit zu lang (höchstens ${NOTE_MAX} Zeichen).`);
+    const teile = { place: site_id ? undefined : place, pauseMin: isBreak ? 0 : pause, text: edit.text };
+    if ((buildNote(teile) ?? '').length > NOTE_MAX) return setError(`Tätigkeit zu lang (höchstens ${NOTE_MAX} Zeichen).`);
     setBusy(true);
+    const jetzt: ZeitStand = { kind: edit.kind, started_at: start.toISOString(), ended_at: end ? end.toISOString() : null, site_id: isBreak ? e0.site_id : site_id, ...teile };
+    const alt = staende.current.slice();
+    staende.current.push(jetzt);
     try {
-      await onSave({ kind: edit.kind, started_at: start.toISOString(), ended_at: end ? end.toISOString() : null, note, site_id: isBreak ? e0.site_id : site_id });
+      await onSave(alt, jetzt);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setBusy(false);

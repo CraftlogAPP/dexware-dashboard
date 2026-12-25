@@ -2,6 +2,7 @@
 // Rechte wie RLS appt_update in plantafel.sql: der Inhaber verschiebt alles, Monteure nur eigene Termine
 // und nur bei sich selbst (assigned_to = auth.uid() vorher UND nachher). Überschneidungen werden gezeigt, nicht verboten.
 
+import { geaendertSeit } from '../../lib/nurGeaendert';
 import { APPT_MAX_HOURS, dayOf, parseDay, type Appt, type ApptInput, type PlanMember } from './logic';
 
 /** Kürzeste Dauer beim Ziehen (ein Rasterschritt) und längste (Check-Constraint in plantafel.sql). */
@@ -97,7 +98,7 @@ export function movedAppt(a: Appt, t: MoveTarget, team: PlanMember[], startMin?:
   return { ...a, ...times, assigned_to: t.assigned_to, assigned_name };
 }
 
-/** Was an updateAppointment geht — alle Felder wie im Dialog, nur Zeit und Monteur neu. */
+/** Alle Felder, die der Dialog kennt, aus einem gespeicherten Termin (zum Vergleichen, siehe geaenderterTermin). */
 export function apptInputOf(a: Appt): ApptInput {
   return {
     site_id: a.site_id,
@@ -111,6 +112,31 @@ export function apptInputOf(a: Appt): ApptInput {
     ends_at: a.ends_at,
     status: a.status,
   };
+}
+
+/** Was zusammengehört, geht zusammen: Beginn mit Ende, Monteur mit Name, Objekt mit Anlage und Anfrage */
+const TERMIN_BLOECKE: (keyof ApptInput)[][] = [
+  ['starts_at', 'ends_at'],
+  ['assigned_to', 'assigned_name'],
+  ['site_id', 'asset_id', 'request_id'],
+];
+
+/**
+ * Was beim Verschieben und im Dialog gespeichert wird: nur, was hier geändert wurde (25.12.2026). Sonst öffnete Verschieben einen
+ * Termin wieder, den der Monteur gerade erledigt hat, und seine Notiz war weg. `staende` = der Termin, wie er hier stand, und
+ * alles, was schon ohne Antwort hinausging. Zeiten zählen auf die Minute, mehr kennt der Dialog nicht.
+ */
+export function geaenderterTermin(staende: readonly ApptInput[], neu: ApptInput): Partial<ApptInput> {
+  const vergleich = (a: ApptInput) => ({
+    ...a,
+    note: a.note?.trim(),
+    title: a.title.trim(),
+    starts_at: Math.floor(Date.parse(a.starts_at) / 60_000),
+    ends_at: Math.floor(Date.parse(a.ends_at) / 60_000),
+  });
+  const anders = Object.keys(geaendertSeit(staende.map(vergleich), vergleich(neu))) as (keyof ApptInput)[];
+  const felder = new Set(anders.flatMap((k) => TERMIN_BLOECKE.find((b) => b.includes(k)) ?? [k]));
+  return Object.fromEntries([...felder].map((k) => [k, neu[k]])) as Partial<ApptInput>;
 }
 
 /** Andere aktive Termine desselben Monteurs, die sich mit `moved` überschneiden (gleiche Regel wie conflicts()). */

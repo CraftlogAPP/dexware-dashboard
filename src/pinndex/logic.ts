@@ -1,7 +1,8 @@
 // PinnDex — reine Logik (keine Abfragen): Kalendertage, Arbeitszeit, Sortierung, Zeiten-Summen.
 // Suite-Datumsregel: Kalendertage immer LOKAL (dayKey), nie über toISOString().slice(0, 10).
 
-import { OPEN_STATUSES, type Job, type JobInput, type JobStatus, type PinnMember } from './types';
+import { geaendertSeit } from '../lib/nurGeaendert';
+import { OPEN_STATUSES, type CustomerInput, type Job, type JobInput, type JobStatus, type PinnMember } from './types';
 
 export const WD_SHORT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 export const WD_LONG = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
@@ -210,6 +211,16 @@ export function scheduledIso(day: string, time: string): string | null {
   const [h, m] = (time || '08:00').split(':').map(Number);
   d.setHours(h || 0, m || 0, 0, 0);
   return d.toISOString();
+}
+
+/**
+ * Kunde bearbeiten: nur, was hier geändert wurde (25.12.2026) — Telefon oder Notiz, die inzwischen jemand anderes geändert hat,
+ * bleiben. Der Kartenpunkt geht nur mit seiner Adresse. `staende` = der geöffnete Kunde und alles, was schon ohne Antwort hinausging.
+ */
+export function geaenderterKunde(staende: readonly CustomerInput[], neu: CustomerInput): Partial<CustomerInput> {
+  const { lat = null, lng = null, ...text } = neu;
+  const out: Partial<CustomerInput> = geaendertSeit(staende, text);
+  return 'address' in out ? { ...out, lat, lng } : out;
 }
 
 /**

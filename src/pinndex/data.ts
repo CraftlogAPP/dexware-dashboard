@@ -137,6 +137,10 @@ export interface PinnData {
   setStatus(id: string, to: JobStatus, extra?: StatusExtra): Promise<void>;
   fixTime(id: string, seconds: number, note: string): Promise<void>;
   saveCustomer(input: CustomerInput, id?: string, versuch?: Versuch): Promise<Customer>;
+  /** Kunde ändern: nur die übergebenen Felder, der Rest bleibt, wie er am Server steht. Nichts zu ändern → nichts gesendet. */
+  aendereKunde(id: string, felder: Partial<CustomerInput>): Promise<void>;
+  /** Gefundenen Kartenpunkt beim Kunden merken: nur, wenn die Adresse am Server noch dieselbe ist und noch keiner da ist. */
+  kundenPin(id: string, address: string, pos: GeoPoint): Promise<void>;
   deleteCustomer(id: string): Promise<void>;
   teamCode(renew: boolean): Promise<TeamCodeInfo | null>;
   seats(): Promise<{ limit: number; members: number } | null>;
@@ -415,6 +419,18 @@ export function supabaseData(sb: SupabaseClient, orgId: string, opts: { zeit?: b
         },
       );
       return kunde ?? (await this.saveCustomer(input, versuch.id));
+    },
+
+    async aendereKunde(id, felder) {
+      if (!Object.keys(felder).length) return;
+      const { data, error } = await sb.from('customer').update(felder).eq('id', id).eq('org_id', orgId).select('id');
+      if (error) fail('Kunde konnte nicht gespeichert werden', error);
+      getroffen(data, 'Kunde konnte nicht gespeichert werden');
+    },
+
+    async kundenPin(id, address, pos) {
+      const { error } = await sb.from('customer').update({ lat: pos.lat, lng: pos.lng }).eq('id', id).eq('org_id', orgId).eq('address', address).is('lat', null);
+      if (error) fail('Pin konnte nicht gespeichert werden', error);
     },
 
     async deleteCustomer(id) {

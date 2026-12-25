@@ -6,7 +6,7 @@
 //    CH keine Tagesgrenze), Ruhezeit 11 h (AT § 12 AZG / DE § 5 ArbZG / CH Art. 15a ArG).
 //  - Feiertage: AT bundesweit, DE bundesweit + Bundesland (org.region), CH schweizweit — wie App holidays().
 
-import { dayKey, dayOf, hhmm, hm, KIND_LABEL, minutesOf, parseDay, zeitHinweis, type TimeEntry } from './logic';
+import { dayKey, dayOf, hhmm, hm, KIND_LABEL, minutesOf, parseDay, zeitHinweis, type TimeEntry, type TimeKind, type TimePatch } from './logic';
 
 export type LawLand = 'AT' | 'DE' | 'CH';
 export const lawLandOf = (land: string | null | undefined): LawLand => (land === 'DE' || land === 'CH' ? land : 'AT');
@@ -130,6 +130,42 @@ export function buildNote(p: Partial<NoteParts>): string | null {
   if (text.startsWith('[')) text = GUARD + text;
   text = clampChars(text, room).trim();
   return [tags, text].filter(Boolean).join(' ') || null;
+}
+
+/** Eine Zeit, wie der Dialog „Zeit korrigieren“ sie kennt: Ort, Pause und Tätigkeit einzeln statt als eine Notiz */
+export interface ZeitStand {
+  kind: TimeKind;
+  started_at: string;
+  ended_at: string | null;
+  site_id: string | null;
+  place?: Place;
+  pauseMin: number;
+  text: string;
+}
+export const zeitStand = (e: TimeEntry): ZeitStand => ({ kind: e.kind, started_at: e.started_at, ended_at: e.ended_at, site_id: e.site_id, ...parseNote(e.note) });
+
+const minuteGleich = (a: string | null, b: string | null) => (a && b ? Math.floor(Date.parse(a) / 60_000) === Math.floor(Date.parse(b) / 60_000) : a === b);
+
+/**
+ * Was „Zeit korrigieren“ speichert: nur, was hier geändert wurde (25.12.2026). Stempelt jemand aus, während der Dialog offen ist,
+ * schrieb Speichern sonst „kein Ende“ und die alte Pause zurück. Ein leeres Ende geht deshalb nie hinaus, und die Notiz wird aus der
+ * vom Server und den hier geänderten Teilen gebaut. `staende` = der geöffnete Eintrag und alles, was schon ohne Antwort hinausging.
+ */
+export function geaenderteZeit(staende: readonly ZeitStand[], jetzt: ZeitStand, frisch: Pick<TimeEntry, 'note'>): Partial<TimePatch> {
+  const anders = (gleich: (s: ZeitStand) => boolean) => staende.some((s) => !gleich(s));
+  const out: Partial<TimePatch> = {};
+  if (anders((s) => s.kind === jetzt.kind)) out.kind = jetzt.kind;
+  if (anders((s) => minuteGleich(s.started_at, jetzt.started_at))) out.started_at = jetzt.started_at;
+  if (jetzt.ended_at && anders((s) => minuteGleich(s.ended_at, jetzt.ended_at))) out.ended_at = jetzt.ended_at;
+  const wo = anders((s) => s.site_id === jetzt.site_id && s.place === jetzt.place);
+  if (wo) out.site_id = jetzt.site_id;
+  const pause = anders((s) => s.pauseMin === jetzt.pauseMin);
+  const text = anders((s) => s.text.trim() === jetzt.text.trim());
+  if (wo || pause || text) {
+    const da = parseNote(frisch.note);
+    out.note = buildNote({ place: wo ? jetzt.place : da.place, pauseMin: pause ? jetzt.pauseMin : da.pauseMin, text: text ? jetzt.text : da.text });
+  }
+  return out;
 }
 
 export const pauseOf = (e: TimeEntry, now = new Date()) => (e.kind === 'break' ? 0 : Math.min(parseNote(e.note).pauseMin, minutesOf(e, now)));

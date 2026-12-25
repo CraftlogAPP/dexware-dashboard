@@ -17,7 +17,8 @@ export interface PlanungData {
   appointments(from: Date, to: Date): Promise<Appt[]>;
   /** `versuch`: feste Kennung aus dem Formular — ein zweites Tippen nach verlorener Antwort legt keinen zweiten Termin an */
   createAppointment(orgId: string, input: ApptInput, versuch?: Versuch): Promise<void>;
-  updateAppointment(id: string, input: ApptInput): Promise<void>;
+  /** Nur die übergebenen Felder ändern, der Rest bleibt, wie er am Server steht. Nichts zu ändern → nichts gesendet. */
+  updateAppointment(id: string, input: Partial<ApptInput>): Promise<void>;
   setAppointmentStatus(id: string, status: ApptStatus): Promise<void>;
   deleteAppointment(id: string): Promise<void>;
   /** Anfragen mit vom Kunden gewähltem Termin in [from, to), ohne erledigte/abgelehnte. */
@@ -28,7 +29,8 @@ export interface PlanungData {
   markRequestScheduled(id: string): Promise<void>;
   /** Zeiten mit Beginn in [from, to). Inhaber: alle im Betrieb, sonst nur die eigenen (time_select). */
   timeEntries(from: Date, to: Date): Promise<TimeEntry[]>;
-  updateTimeEntry(id: string, patch: TimePatch): Promise<void>;
+  /** Zeit korrigieren: Die Funktion bekommt die Notiz vom Server und nennt nur, was sich ändert. Nichts → nichts gesendet. */
+  updateTimeEntry(id: string, aenderung: (frisch: Pick<TimeEntry, 'note'>) => Partial<TimePatch>): Promise<void>;
   deleteTimeEntry(id: string): Promise<void>;
   /** Sollzeiten (Inhaber: alle im Betrieb, sonst die eigene). null = Tabelle fehlt noch (SQL vom 07.11. nicht eingespielt). */
   timeTargets(): Promise<TimeTarget[] | null>;
@@ -129,6 +131,7 @@ export function supabasePlanung(sb: SupabaseClient): PlanungData {
     },
 
     async updateAppointment(id, input) {
+      if (!Object.keys(input).length) return;
       // RLS appt_update: Inhaber oder der zugeteilte Monteur — sonst 0 Zeilen (kein Fehler) → selbst prüfen.
       const { data, error } = await sb.from('appointment').update(input).eq('id', id).select('id');
       if (error) apptError('Termin nicht gespeichert', error);
@@ -238,7 +241,12 @@ export function supabasePlanung(sb: SupabaseClient): PlanungData {
       throw new Error(`Sollzeit nicht gespeichert: ${plain(error)}`);
     },
 
-    async updateTimeEntry(id, patch) {
+    async updateTimeEntry(id, aenderung) {
+      const da = await sb.from('time_entry').select('note').eq('id', id).maybeSingle();
+      if (da.error) timeError('Zeit nicht gespeichert', da.error);
+      if (!da.data) throw new Error(`Zeit nicht gespeichert: ${NO_ROW}`);
+      const patch = aenderung(da.data as Pick<TimeEntry, 'note'>);
+      if (!Object.keys(patch).length) return;
       // RLS time_update: eigene bis 7 Tage, Inhaber alle. Fremde Korrektur vermerkt der Trigger (edited_by/edited_at).
       // corrected_at mitschicken: Der Server setzt es dann auf seine Zeit — eine Korrektur an der EIGENEN Zeit gewinnt so
       // gegen einen älteren Stand aus der Warteschlange des Handys (NACHTRAG-SYNC-2026-11-08). Ohne Nachtrag: ohne die Spalte.

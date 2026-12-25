@@ -1,15 +1,15 @@
 // PinnDex — Kunden: Liste mit Suche, anlegen, bearbeiten, löschen (weich: deleted_at). Entsteht sonst nebenbei beim Anlegen
 // von Aufträgen. Nur Chef/Büro (Stammdaten). CSV-Import kommt später (KONZEPT.md Abschnitt 5).
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { MapPin, Pencil, Phone, Plus, Search, Trash2 } from 'lucide-react';
 import { FormDialog, orNull, s, type FieldDef, type FormValues } from '../../components/form';
 import type { Versuch } from '../../lib/einmal';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { usePinn } from '../context';
 import { useJobSheet } from '../JobSheet';
-import { mapsUrl, telHref } from '../logic';
-import type { Customer } from '../types';
+import { geaenderterKunde, mapsUrl, telHref } from '../logic';
+import type { Customer, CustomerInput } from '../types';
 
 const FIELDS: FieldDef[] = [
   { key: 'name', label: 'Name', required: true, placeholder: 'z. B. Familie Maier' },
@@ -25,6 +25,8 @@ export function Customers() {
   const [q, setQ] = useState('');
   const [edit, setEdit] = useState<Customer | 'new' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Je Kunde: was schon hinausging, ohne dass eine Antwort kam — es kann trotzdem gespeichert sein
+  const versucht = useRef(new Map<string, CustomerInput[]>());
 
   if (!canManage) {
     return (
@@ -42,7 +44,15 @@ export function Customers() {
     let pos = prev && prev.address === address && prev.lat != null && prev.lng != null ? { lat: prev.lat, lng: prev.lng } : null;
     if (address && !pos) pos = await data.geocode(address);
     const input = { name: s(v.name).slice(0, 120), phone: orNull(v.phone), address, note: orNull(v.note), lat: pos?.lat ?? null, lng: pos?.lng ?? null };
-    await data.saveCustomer(input, prev?.id, versuch);
+    if (prev) {
+      const vorher = versucht.current.get(prev.id) ?? [];
+      versucht.current.set(prev.id, [...vorher, input]);
+      const neu = geaenderterKunde([prev, ...vorher], input);
+      await data.aendereKunde(prev.id, neu);
+      // Adresse gleich geblieben, der Punkt fehlte noch: nur ihn nachtragen
+      if (!('address' in neu) && address && pos && prev.lat == null) await data.kundenPin(prev.id, address, pos);
+      versucht.current.delete(prev.id);
+    } else await data.saveCustomer(input, undefined, versuch);
     setError(address && !pos ? `„${input.name}“ gespeichert — Adresse nicht gefunden, Pin fehlt.` : null);
     state.refresh();
   }

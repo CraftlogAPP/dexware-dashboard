@@ -4,7 +4,7 @@
 // „Wartungsvertrag“ + Preis je Wartung (netto, nach Rabatt) — über ext.auswertung.markContract (wie Garantie-Wächter).
 // Texte und Logik: ./vertragLogik.ts (Kopie der App lib/wartungsvertrag.ts), HTML: ./vertragDruck.ts (Kopie der App).
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Check, FileSignature, Printer } from 'lucide-react';
 import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
@@ -22,7 +22,6 @@ import {
   fehlendeFirmendaten,
   fehlendeFirmenfelder,
   FIRMA_FELD_LABEL,
-  FIRMA_FELD_PROFIL,
   fruehesterBeginn,
   hatWiderrufsrecht,
   jahrespreisVorschlag,
@@ -42,6 +41,7 @@ import {
   type Kuendigung,
   type Zahlweise,
 } from './vertragLogik';
+import { firmaNachtrag } from '../geld/firmendatenAendern';
 import './vertrag.css';
 
 /** Cent → Eingabe „219,90“ (wie App euroInput) */
@@ -129,6 +129,7 @@ function VertragForm({
   const [firma, setFirma] = useState<Firma & { uid?: string }>(firmaStart);
   const [luecken] = useState<FirmaFeld[]>(() => fehlendeFirmenfelder(firmaStart));
   const [firmaNeu, setFirmaNeu] = useState(false);
+  const firmaGesendet = useRef<Firma[]>([]);
   const [firmaGespeichert, setFirmaGespeichert] = useState<'ok' | 'fehler' | null>(null);
   // Vorbelegt wie die App: alle Anlagen ohne Vertrag; Preis je Jahr aus Vertragspreis bzw. Preis je Wartung des Typs
   const [selected, setSelected] = useState<Set<string>>(() => new Set(assets.filter((a) => !a.contract).map((a) => a.id)));
@@ -220,13 +221,13 @@ function VertragForm({
     };
   }
 
-  /** Nachgetragene Firmenfelder in die Rechnungsdaten (nur diese Felder; saveProfile mischt in den frisch gelesenen Stand). */
+  /** Nachgetragene Firmenfelder in die Rechnungsdaten (nur, was am Server noch fehlt; saveProfile mischt in den frisch gelesenen Stand). */
   function firmaSichern() {
     if (!firmaNeu) return;
     setFirmaNeu(false);
-    const patch: Partial<Record<(typeof FIRMA_FELD_PROFIL)[FirmaFeld], string>> = {};
-    for (const k of luecken) patch[FIRMA_FELD_PROFIL[k]] = (firma[k] ?? '').trim();
-    ext.geld.saveProfile(org.id, land, org.name, patch).then(
+    const vorher = firmaGesendet.current.slice();
+    firmaGesendet.current.push(firma);
+    ext.geld.saveProfile(org.id, land, org.name, (frisch) => firmaNachtrag(luecken, firma, vorher, frisch)).then(
       () => setFirmaGespeichert('ok'),
       () => setFirmaGespeichert('fehler'),
     );

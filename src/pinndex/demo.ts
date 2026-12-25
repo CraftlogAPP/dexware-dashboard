@@ -533,6 +533,18 @@ export function createDemoStore(opts: { leer?: boolean } = {}): DemoStore {
       s.customers.push(c);
       return delay(c);
     },
+    async aendereKunde(id, felder) {
+      if (!canManage()) throw new Error('Kunde konnte nicht gespeichert werden: dafür fehlt dir die Berechtigung.');
+      const c = s.customers.find((x) => x.id === id);
+      if (!c) throw new Error('Kunde nicht gefunden');
+      Object.assign(c, felder, { updated_at: new Date().toISOString() });
+      await delay(null);
+    },
+    async kundenPin(id, address, pos) {
+      const c = s.customers.find((x) => x.id === id);
+      if (c && c.address === address && c.lat == null) Object.assign(c, pos);
+      await delay(null);
+    },
     async deleteCustomer(id) {
       const c = s.customers.find((x) => x.id === id);
       if (c) c.deleted_at = new Date().toISOString();

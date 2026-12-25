@@ -51,6 +51,7 @@ import {
   clampStart,
   clashesWith,
   durationMin,
+  geaenderterTermin,
   minuteOfDay,
   moveBlockReason,
   movedAppt,
@@ -276,7 +277,7 @@ export function Plantafel() {
   async function saveMove(from: Appt, moved: Appt, undo = false) {
     setOverrides((m) => new Map(m).set(from.id, { moved, base: from, saved: false }));
     try {
-      await ext.planung.updateAppointment(from.id, apptInputOf(moved));
+      await ext.planung.updateAppointment(from.id, geaenderterTermin([apptInputOf(from)], apptInputOf(moved)));
       setOverrides((m) => {
         const cur = m.get(from.id);
         return cur?.moved === moved ? new Map(m).set(from.id, { ...cur, saved: true }) : m;
@@ -1181,9 +1182,9 @@ export function Plantafel() {
                   canEdit={!draft.orig || canEdit(draft.orig)}
                   canDelete={!!draft.orig && canDelete(draft.orig)}
                   base={base}
-                  onSave={async (input, versuch) => {
+                  onSave={async (input, versuch, neu) => {
                     const p = ext.planung;
-                    if (draft.id) await p.updateAppointment(draft.id, input);
+                    if (draft.id) await p.updateAppointment(draft.id, neu);
                     else await p.createAppointment(org.id, input, versuch);
                     // wie App: Anfrage bekommt den Termin mit (Status „Termin geplant“) — Fehler halten nichts auf
                     const req = input.request_id ? openReqs.find((r) => r.id === input.request_id) : undefined;
@@ -1300,10 +1301,13 @@ function ApptDialog({
   canEdit: boolean;
   canDelete: boolean;
   base: string;
-  onSave: (input: ApptInput, versuch: Versuch) => Promise<void>;
+  /** `neu` = nur, was sich gegenüber dem geöffneten Termin geändert hat (für Bestehendes) */
+  onSave: (input: ApptInput, versuch: Versuch, neu: Partial<ApptInput>) => Promise<void>;
   onDelete: () => Promise<void>;
 }) {
   const [versuch] = useState(neuerVersuch);
+  // Vergleich beim Speichern: der geöffnete Termin, dahinter alles, was schon hinausging, ohne dass eine Antwort kam
+  const staende = useRef<ApptInput[]>(draft.orig ? [apptInputOf(draft.orig)] : []);
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -1361,8 +1365,10 @@ function ApptDialog({
       status: draft.status,
     };
     setBusy(true);
+    const neu = geaenderterTermin(staende.current, input);
+    staende.current.push(input);
     try {
-      await onSave(input, versuch);
+      await onSave(input, versuch, neu);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
       setBusy(false);
