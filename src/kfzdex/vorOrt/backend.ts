@@ -3,6 +3,7 @@
 // dann wird die Frist am Fahrzeug bzw. Fahrer nur VORGEZOGEN, nie zurückgesetzt.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { zeileDa } from '../../lib/einmal';
 import { isNetworkError } from '../../pruefen/backend';
 import { GRENZE_UNKLAR, ProUnklarError, fetchOrgPro, orgProFuerGrenze } from '../../lib/proStand';
 import { fetchDrivers, fetchVehicles } from '../api';
@@ -27,6 +28,8 @@ export interface KfzBackend {
   loadFleet(): Promise<Fleet>;
   /** Nachweis anlegen; „ID gibt es schon“ (Wiederholung nach Abbruch) zählt als Erfolg. */
   insertProof(kind: 'uvv' | 'license', row: UvvRow | LicenseRow): Promise<void>;
+  /** Ist dieser Nachweis schon gespeichert? Nicht zu erfahren (kein Netz) → false */
+  schonDa?(kind: 'uvv' | 'license', id: string): Promise<boolean>;
   /** Frist nur vorziehen: schreibt nur, wenn am Server noch kein oder ein älteres Datum steht. */
   bumpDue(b: DueBump): Promise<void>;
   /** Pro des Betriebs laut Server — nur Anzeige: unklar → letzter sicherer Stand, sonst true. */
@@ -64,6 +67,8 @@ export function supabaseKfzBackend(sb: SupabaseClient): KfzBackend {
       const { error } = (await withTimeout(sb.from(TABLE[kind]).insert(row as unknown as Record<string, unknown>))) as { error: DbError | null };
       if (error && error.code !== '23505') throw error; // 23505 = ID schon vorhanden (Wiederholung)
     },
+
+    schonDa: (kind, id) => zeileDa(sb, TABLE[kind], id),
 
     async bumpDue(b) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date)) throw new Error($t('kd.vorOrt.backend.ungueltigesDatum', { date: b.date }));

@@ -6,6 +6,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchAllOf } from '../../lib/completeQueries';
+import { zeileDa } from '../../lib/einmal';
 import { fetchRoute, fetchRoutes, fetchRun, fetchRuns, mitHeutigenStrassen } from '../routes';
 import { fetchStrassen, type StrassenStand } from '../strassen';
 import { orgProFuerGrenze } from '../pro';
@@ -128,6 +129,8 @@ export interface EinsatzBackend {
   uploadPhoto(path: string, blob: Blob): Promise<void>;
   /** Einsatz anlegen; „ID gibt es schon“ (Wiederholung) zählt als Erfolg. */
   insertOperation(row: OperationRow, photoUrls: string[]): Promise<void>;
+  /** Ist diese Kennung schon gespeichert? Nicht zu erfahren (kein Netz) → false */
+  schonDa?(tabelle: 'operation' | 'route_run', id: string): Promise<boolean>;
   /** Kennt die Datenbank operation.ausfuehrung? null = unklar (offline) — dann Feld zeigen, Speichern hat einen Rückfall */
   ausfuehrungDa?(): Promise<boolean | null>;
   weather(lat: number, lng: number, timeoutMs?: number): Promise<WeatherResult>;
@@ -253,6 +256,7 @@ export function supabaseBackend(
 
     weather: (lat, lng, timeoutMs) => requestWeather(weatherCfg, lat, lng, timeoutMs),
     ausfuehrungDa: () => ausfuehrungSpalte(sb).catch(() => null),
+    schonDa: (tabelle, id) => zeileDa(sb, tabelle, id),
 
     listRoutes: () => fetchRoutes(sb),
     getRoute: (id) => fetchRoute(sb, id),

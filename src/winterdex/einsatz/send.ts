@@ -10,13 +10,19 @@ import { isNetworkError, STORAGE_PREFIX, type EinsatzBackend } from './backend';
 import { dataUriToBlob } from './photo';
 import { markRejected, retryDue } from '../../lib/retryLater';
 import {
+  deleteDraft,
   deletePending,
   emitPendingChanged,
+  getDraft,
+  kvKeys,
+  kvNurHier,
   listPending,
+  pendingKey,
   photoCountOf,
   photosOf,
   savePending,
   withoutPhotos,
+  type Draft,
   type Pending,
   type WithPhotos,
 } from './store';
@@ -107,11 +113,25 @@ export type SubmitResult = 'synced' | 'queued' | { rejected: string };
 // Was gerade gesendet wird — das automatische Nachsenden lässt diesen Einsatz solange in Ruhe.
 const inFlight = new Set<string>();
 
-/** Fertigen Einsatz sichern und senden. Wirft nie wegen des Netzes — der Einsatz geht nicht verloren. */
-export async function submit(be: EinsatzBackend, p: Pending): Promise<{ result: SubmitResult; onDevice: boolean }> {
+/** Angefangener Einsatz zum Fortsetzen. Ist er schon eingereiht oder gespeichert, wird er weggeräumt und nicht angeboten. */
+export async function offenerEntwurf(be: EinsatzBackend, userId: string, propertyId: string): Promise<Draft | null> {
+  const d = await getDraft(userId, propertyId);
+  if (!d) return null;
+  const wartend = pendingKey(d.opId);
+  if (!(await kvKeys(wartend)).includes(wartend) && !(await be.schonDa?.('operation', d.opId))) return d;
+  if (!kvNurHier(wartend)) await deleteDraft(userId, propertyId);
+  return null;
+}
+
+/**
+ * Fertigen Einsatz sichern und senden. Wirft nie wegen des Netzes — der Einsatz geht nicht verloren.
+ * `entwurf`: Schlüssel des Entwurfs. Er geht im selben Schritt, in dem der Einsatz eingereiht wird: Schließt der Browser die Seite
+ * beim Senden, läge er sonst mit derselben Kennung noch da und machte den nächsten Einsatz unsichtbar.
+ */
+export async function submit(be: EinsatzBackend, p: Pending, entwurf?: string): Promise<{ result: SubmitResult; onDevice: boolean }> {
   inFlight.add(p.key);
   try {
-    const onDevice = await savePending(p);
+    const onDevice = await savePending(p, entwurf);
     // Fotos stehen jetzt in ihrem eigenen Eintrag (Gerät oder Arbeitsspeicher) → ab hier nur noch der kleine Teil.
     const light = withoutPhotos(p);
     emitPendingChanged();

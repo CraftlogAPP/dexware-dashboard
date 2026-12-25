@@ -5,7 +5,7 @@
 // Vorbild: src/pruefen/send.ts + store.ts und die Warteschlange der App (mobile/src/data/offline.ts → Outbox).
 
 import { isNetworkError } from '../../pruefen/backend';
-import { createSignal, kvDel, kvGet, kvList, kvPut } from '../../pruefen/kv';
+import { createSignal, kvDel, kvGet, kvList, kvNurHier, kvPut } from '../../pruefen/kv';
 import { markRejected, retryDue } from '../../lib/retryLater';
 import { dataUriToBlob } from '../../winterdex/einsatz/photo';
 import type { Measurements, Result, VisualChecks } from './dguv';
@@ -78,6 +78,16 @@ export async function listPending(userId: string): Promise<Pending[]> {
 }
 export const deletePending = (key: string) => kvDel(key);
 
+/** Angefangene Prüfung zum Fortsetzen. Ist sie schon eingereiht oder gespeichert, wird sie weggeräumt und nicht angeboten. */
+export async function offenerEntwurf(be: PdBackend, userId: string, deviceId: string): Promise<Draft | null> {
+  const d = await getDraft(userId, deviceId);
+  if (!d) return null;
+  const wartend = pendingKey(userId, d.inspectionId);
+  if (!(await kvGet(wartend)) && !(await be.schonDa?.(d.inspectionId))) return d;
+  if (!kvNurHier(wartend)) await deleteDraft(userId, deviceId);
+  return null;
+}
+
 const signal = createSignal();
 export const onPendingChanged = signal.on;
 export const emitPendingChanged = signal.emit;
@@ -137,11 +147,15 @@ export interface SubmitOutcome {
 // Was gerade gesendet wird — das automatische Nachsenden lässt diese Prüfung solange in Ruhe.
 const inFlight = new Set<string>();
 
-/** Fertige Prüfung sichern und senden. Wirft nie wegen des Netzes — die Prüfung geht nicht verloren. */
+/**
+ * Fertige Prüfung sichern und senden. Wirft nie wegen des Netzes — die Prüfung geht nicht verloren. Der Entwurf des Geräts geht im
+ * selben Schritt, in dem die Prüfung eingereiht wird: Schließt der Browser die Seite beim Senden, läge er sonst mit derselben
+ * Kennung noch da, und die nächste Prüfung ginge verloren.
+ */
 export async function submit(be: PdBackend, p: Pending): Promise<SubmitOutcome> {
   inFlight.add(p.key);
   try {
-    const onDevice = await kvPut(p);
+    const onDevice = await kvPut(p, draftKey(p.userId, p.inspection.device_id));
     emitPendingChanged();
     let current = p;
     try {

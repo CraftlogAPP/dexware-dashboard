@@ -3,6 +3,7 @@
 // „photos“, in der Datenbank steht „storage:<pfad>“. Die Frist am Gerät schreibt der Server selbst fort.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { zeileDa } from '../../lib/einmal';
 import { isNetworkError } from '../../pruefen/backend';
 import { fetchCustomers, fetchDevices, fetchInspectionMeta } from '../api';
 import { inspectionGate, type Gate } from '../gate';
@@ -30,6 +31,8 @@ export interface PdBackend {
   uploadPhoto(path: string, blob: Blob): Promise<void>;
   /** Prüfung anlegen; „ID gibt es schon“ (Wiederholung) zählt als Erfolg. */
   insertInspection(row: InspectionRow, photoUrls: string[]): Promise<InsertOutcome>;
+  /** Ist diese Prüfung schon gespeichert? Nicht zu erfahren (kein Netz) → false */
+  schonDa?(inspectionId: string): Promise<boolean>;
   /** Gratis-Grenze der Prüfungen (5 ohne Pro). Unklar → letzter sicherer Stand, sonst ProUnklarError („gleich nochmal“). */
   inspectionGate(waiting: number): Promise<Gate>;
 }
@@ -104,6 +107,7 @@ export function supabasePdBackend(sb: SupabaseClient): PdBackend {
       return out;
     },
 
+    schonDa: (id) => zeileDa(sb, 'inspection', id),
     inspectionGate: (waiting) => inspectionGate(sb, waiting),
   };
 }

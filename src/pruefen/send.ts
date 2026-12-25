@@ -8,8 +8,8 @@
 import { isNetworkError, type PruefBackend } from './backend';
 import type { PruefConfig } from './config';
 import { dataUriToBlob } from '../winterdex/einsatz/photo';
-import { photoPath, STORAGE_PREFIX } from './rows';
-import { deletePending, emitPendingChanged, listPending, savePending, type Pending } from './store';
+import { mangelIdFuer, photoPath, STORAGE_PREFIX } from './rows';
+import { deleteDraft, deletePending, emitPendingChanged, getDraft, kvNurHier, listPending, savePending, type Draft, type Pending } from './store';
 import { markRejected, retryDue } from '../lib/retryLater';
 
 /** Anmeldung abgelaufen / Server kurz weg: später erneut, kein „abgelehnt“. */
@@ -76,6 +76,22 @@ async function push(be: PruefBackend, cfg: PruefConfig, start: Pending): Promise
 
 export type SubmitResult = 'synced' | 'queued' | { rejected: string };
 
+/**
+ * Angefangene Prüfung zum Fortsetzen. Ist sie schon eingereiht oder mit allen Mängeln gespeichert, wird sie weggeräumt und nicht
+ * angeboten: Fortgesetzt bekäme die nächste Prüfung dieselbe Kennung, und ihre Angaben gingen verloren.
+ */
+export async function offenerEntwurf(be: PruefBackend, app: string, userId: string, unitId: string): Promise<Draft | null> {
+  const d = await getDraft(app, userId, unitId);
+  if (!d) return null;
+  const wartend = (await listPending(app, userId)).find((p) => p.inspection.id === d.inspectionId);
+  // Punkte auf „Mangel“ ohne eigenen Eintrag hat „Trotzdem speichern“ unter fester Kennung angelegt. Fehlt einer, wird gefragt
+  const ohne = Object.keys(d.form.checklist).filter((id) => d.form.checklist[id] === 'defect' && !d.defects.some((m) => m.punkt === id));
+  const maengel = [...d.defects.map((m) => m.key), ...ohne.map((id) => mangelIdFuer(d.inspectionId, id))];
+  if (!wartend && !(await be.schonDa?.(d.inspectionId, maengel))) return d;
+  if (!wartend || !kvNurHier(wartend.key)) await deleteDraft(app, userId, unitId);
+  return null;
+}
+
 export interface SubmitOutcome {
   result: SubmitResult;
   /** dauerhaft auf dem Gerät gesichert (false = nur im Arbeitsspeicher, z. B. privates Surfen) */
@@ -88,11 +104,11 @@ export interface SubmitOutcome {
 const inFlight = new Set<string>();
 
 /** Fertige Prüfung sichern und senden. Wirft nie wegen des Netzes — die Prüfung geht nicht verloren. */
-export async function submit(be: PruefBackend, cfg: PruefConfig, p: Pending): Promise<SubmitOutcome> {
+export async function submit(be: PruefBackend, cfg: PruefConfig, p: Pending, entwurf?: string): Promise<SubmitOutcome> {
   inFlight.add(p.key);
   let current = p;
   try {
-    const onDevice = await savePending(p);
+    const onDevice = await savePending(p, entwurf);
     emitPendingChanged();
     try {
       current = await push(be, cfg, p);

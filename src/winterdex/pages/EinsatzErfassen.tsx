@@ -28,7 +28,7 @@ import { useEinsatz, usePendingSync } from '../einsatz/context';
 import { getPerformerName, loadEinsatzData, newId, setPerformerName } from '../einsatz/data';
 import { GPS_GOOD_M, GPS_WEAK_M, useGpsStamp } from '../einsatz/gps';
 import { fileToPhoto } from '../einsatz/photo';
-import { submit, type SubmitResult } from '../einsatz/send';
+import { offenerEntwurf, submit, type SubmitResult } from '../einsatz/send';
 import { GratisFehler } from '../GratisHinweise';
 import { gratisArt } from '../gratisLage';
 import { nachTour } from '../tour';
@@ -39,7 +39,6 @@ import { ausfuehrungFragen } from '../erfassung';
 import {
   deleteDraft,
   draftKey,
-  getDraft,
   pendingKey,
   saveDraft,
   type Draft,
@@ -108,7 +107,7 @@ function Erfassen({ propertyId }: { propertyId: string }) {
     let alive = true;
     setLoadError(null);
     setPhase('loading');
-    Promise.all([loadEinsatzData(be, userId, orgId), getDraft(userId, propertyId)]).then(
+    Promise.all([loadEinsatzData(be, userId, orgId), offenerEntwurf(be, userId, propertyId)]).then(
       ([data, draft]) => {
         if (!alive) return;
         const p = data.properties.find((x) => x.id === propertyId) ?? null;
@@ -311,17 +310,14 @@ function Erfassen({ propertyId }: { propertyId: string }) {
         ausfuehrung: ausfZeigen ? leseAusfuehrung(form.ausfuehrung) : null,
       };
       finishedRef.current = true;
-      const res = await submit(be, {
-        key: pendingKey(row.id),
-        kind: 'pending',
-        userId,
-        propertyName: property.name,
-        row,
-        photos,
-      });
+      const res = await submit(
+        be,
+        { key: pendingKey(row.id), kind: 'pending', userId, propertyName: property.name, row, photos },
+        draftKey(userId, propertyId),
+      );
       setPerformerName(userId, form.performerName.trim());
-      // Entwurf erst weg, wenn die fertige Fassung sicher ist (Server oder dauerhaft auf dem Gerät) — sonst bleibt er als letzte Sicherung.
-      if (res.result === 'synced' || res.onDevice) await deleteDraft(userId, propertyId);
+      // Der Entwurf ging schon beim Einreihen (submit). Nahm das Gerät den Einsatz nicht an, bleibt er als letzte Sicherung, bis der Server ihn hat.
+      if (res.result === 'synced' && !res.onDevice) await deleteDraft(userId, propertyId);
       setResult({ ...res, hadGps: gpsOk });
       setPhase('done');
       window.scrollTo({ top: 0 });

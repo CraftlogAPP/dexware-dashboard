@@ -4,6 +4,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
+import { hoechstens } from '../lib/einmal';
 import { dueFkOf, isSiteMode, needsUnitRow, siteFkOf, type PruefConfig } from './config';
 import { planTermin, type InspMeta } from './due';
 import { markiereOhneEintrag } from './ohneEintrag';
@@ -59,6 +60,8 @@ export interface PruefBackend {
   insertInspection(row: InspectionRow, photoUrls: string[]): Promise<{ signatureDropped: boolean }>;
   /** Mangel anlegen; „ID gibt es schon“ (Wiederholung) zählt als Erfolg. */
   insertDefect(row: DefectRow, photoUrls: string[]): Promise<void>;
+  /** Ist diese Prüfung mit allen genannten Mängeln schon gespeichert? Nicht zu erfahren (kein Netz) → false */
+  schonDa?(inspectionId: string, maengel: string[]): Promise<boolean>;
   /** Pro des Betriebs laut Server — nur Anzeige: unklar → letzter sicherer Stand, sonst true. */
   isPro(): Promise<boolean>;
   /**
@@ -222,6 +225,16 @@ export function supabasePruefBackend(sb: SupabaseClient, cfg: PruefConfig, dueIn
     async insertDefect(row, photoUrls) {
       const { error } = await withTimeout(sb.from(tables.defect).insert({ ...row, photo_urls: photoUrls }), 30000);
       if (error && error.code !== '23505') throw error;
+    },
+
+    async schonDa(inspectionId, maengel) {
+      const da = async (tabelle: string, spalte: string) => {
+        const { data, error } = await sb.from(tabelle).select('id').eq(spalte, inspectionId).limit(500);
+        if (error) throw error;
+        return ((data ?? []) as { id: string }[]).map((x) => x.id);
+      };
+      const frage = Promise.all([da(tables.inspection, 'id'), da(tables.defect, 'inspection_id')]);
+      return hoechstens(frage.then(([p, m]) => p.length > 0 && maengel.every((id) => m.includes(id))), false);
     },
 
     // nur Anzeige (Vor Ort legt nichts Zählendes an): letzter sicherer Stand, sonst Pro

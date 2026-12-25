@@ -43,7 +43,7 @@ import {
   type Result,
 } from './dguv';
 import { deviceInfo } from './geraet';
-import { deleteDraft, getDraft, listPending, pendingKey, saveDraft, submit, type Draft, type DraftForm, type SubmitOutcome } from './queue';
+import { deleteDraft, listPending, offenerEntwurf, pendingKey, saveDraft, submit, type Draft, type DraftForm, type SubmitOutcome } from './queue';
 import { buildInspectionRow, type GpsFix } from './rows';
 
 const APP = 'pruefdex';
@@ -133,7 +133,7 @@ function Formular({ deviceId }: { deviceId: string }) {
     let alive = true;
     setLoadError(null);
     setPhase('loading');
-    Promise.all([loadPd(be, userId), getDraft(userId, deviceId), listPending(userId)])
+    Promise.all([loadPd(be, userId), offenerEntwurf(be, userId, deviceId), listPending(userId)])
       .then(async ([data, draft, pending]) => {
         if (!alive) return;
         const d = data.devices.find((x) => x.id === deviceId) ?? null;
@@ -381,8 +381,8 @@ function Formular({ deviceId }: { deviceId: string }) {
         createdAt: at,
       });
       setPrefs(APP, userId, { name: form.inspectorName.trim(), qualification: form.qualification.trim() });
-      // Entwurf erst weg, wenn die fertige Fassung sicher ist (Server oder dauerhaft auf dem Gerät) — sonst bleibt er als letzte Sicherung.
-      if (outcome.result === 'synced' || outcome.onDevice) await deleteDraft(userId, deviceId);
+      // Der Entwurf ging schon beim Einreihen (submit). Nahm das Gerät die Prüfung nicht an, bleibt er als letzte Sicherung, bis der Server sie hat.
+      if (outcome.result === 'synced' && !outcome.onDevice) await deleteDraft(userId, deviceId);
       setDone({
         outcome,
         result: inspection.result,

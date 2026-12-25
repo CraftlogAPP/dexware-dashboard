@@ -50,11 +50,10 @@ import { dueInfo, fmtDay, lastDueByUnit, nextDueAfter, planByUnit, zeileMitPlan 
 import { punkteOhneMangel } from '../mangelPunkte';
 import { beschreibungAutomatisch, rueckfrageText } from '../ohneEintrag';
 import { buildDefectRow, buildInspectionRow, mangelIdFuer, measurementsForRow, type GpsFix } from '../rows';
-import { defectsMissing, submit, type SubmitOutcome } from '../send';
+import { defectsMissing, offenerEntwurf, submit, type SubmitOutcome } from '../send';
 import {
   deleteDraft,
   draftKey,
-  getDraft,
   listPending,
   pendingKey,
   saveDraft,
@@ -186,7 +185,7 @@ function Formular({ unitId }: { unitId: string }) {
     let alive = true;
     setLoadError(null);
     setPhase('loading');
-    Promise.all([loadPruefData(be, app, userId), getDraft(app, userId, unitId), listPending(app, userId)]).then(
+    Promise.all([loadPruefData(be, app, userId), offenerEntwurf(be, app, userId, unitId), listPending(app, userId)]).then(
       ([data, draft, wartend]) => {
         if (!alive) return;
         // auch eine Sperre aus einer noch nicht übertragenen Prüfung
@@ -628,11 +627,11 @@ function Formular({ unitId }: { unitId: string }) {
           photos: d.photos,
         })),
         sent: { inspection: false, defects: [] },
-      });
+      }, draftKey(app, userId, unitId));
       setPrefs(app, userId, { name: form.inspectorName.trim(), qualification: form.qualification.trim() });
-      // Entwurf erst weg, wenn die fertige Fassung sicher ist (Server oder dauerhaft auf dem Gerät). Liegt sie nur im
-      // Arbeitsspeicher (Speicher voll, privates Surfen), bleibt der Entwurf als letzte Sicherung stehen.
-      if (outcome.result === 'synced' || outcome.onDevice) await deleteDraft(app, userId, unitId);
+      // Der Entwurf ging schon beim Einreihen (submit). Liegt die Prüfung nur im Arbeitsspeicher (Speicher voll, privates
+      // Surfen), bleibt er als letzte Sicherung stehen, bis der Server sie hat.
+      if (outcome.result === 'synced' && !outcome.onDevice) await deleteDraft(app, userId, unitId);
       setDone({
         outcome,
         hadGps: gpsOk,

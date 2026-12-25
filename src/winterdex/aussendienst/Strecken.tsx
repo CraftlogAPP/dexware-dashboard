@@ -21,7 +21,7 @@ import { emitPendingChanged, onPendingChanged } from '../einsatz/store';
 import { pathLengthM, round6 } from './geo';
 import { nextTryLabel as nextLabel } from '../../lib/retryLater';
 import { FREE_ROUTES, PRO_HOW, PRO_UNKLAR, ProUnklarError, istGratisGrenze } from '../pro';
-import { deleteActiveRun, deletePendingRun, getActiveRun, listPendingRuns, type ActiveRun, type PendingRun } from './runStore';
+import { deleteActiveRun, deletePendingRun, listPendingRuns, offeneAufzeichnung, type ActiveRun, type PendingRun } from './runStore';
 import { GratisFehler } from '../GratisHinweise';
 import { aufGratisAenderung, gratisArt } from '../gratisLage';
 import { $t, $tj, $gebiet, $modulText } from '../../i18n/index.ts';
@@ -105,7 +105,7 @@ export function Strecken() {
   useEffect(() => {
     let alive = true;
     const read = () => {
-      void getActiveRun(userId).then((a) => alive && setActive(a));
+      void offeneAufzeichnung(be, userId).then((a) => alive && setActive(a));
       void listPendingRuns(userId).then((p) => {
         if (!alive) return;
         setPending((prev) => {

@@ -71,11 +71,18 @@ function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<
   );
 }
 
-/** true = dauerhaft auf dem Gerät gesichert; false = nur im Arbeitsspeicher dieser Seite. */
-export async function kvPut<T extends KvRec>(rec: T): Promise<boolean> {
+/**
+ * true = dauerhaft auf dem Gerät gesichert; false = nur im Arbeitsspeicher dieser Seite. `statt`: Eintrag, der im selben Schritt
+ * geht (der Entwurf, aus dem der fertige Nachweis entstand). Scheitert das Sichern, bleibt er.
+ */
+export async function kvPut<T extends KvRec>(rec: T, statt?: string): Promise<boolean> {
   memory.set(rec.key, rec);
   try {
-    await run('readwrite', (s) => s.put(rec));
+    await run('readwrite', (s) => {
+      if (statt) s.delete(statt);
+      return s.put(rec);
+    });
+    if (statt) memory.delete(statt);
     // Dauerhaft gesichert → die Kopie im Arbeitsspeicher wird nicht mehr gebraucht (Fotos sind groß)
     // … aber nur, wenn inzwischen kein neuerer Stand desselben Schlüssels geschrieben wird (der könnte noch scheitern)
     if (memory.get(rec.key) === rec) memory.delete(rec.key);
@@ -89,6 +96,9 @@ export async function kvDel(key: string): Promise<void> {
   memory.delete(key);
   await run('readwrite', (s) => s.delete(key)).catch(() => undefined);
 }
+
+/** Liegt der Eintrag nur im Arbeitsspeicher dieser Seite? Dann ist der Entwurf die einzige Sicherung, die ein Neuladen übersteht. */
+export const kvNurHier = (key: string): boolean => memory.has(key);
 
 export async function kvGet<T extends KvRec>(key: string): Promise<T | null> {
   const mem = memory.get(key);

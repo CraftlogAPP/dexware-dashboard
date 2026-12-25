@@ -141,11 +141,18 @@ function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<
   );
 }
 
-/** true = dauerhaft auf dem Gerät gesichert; false = nur im Arbeitsspeicher dieser Seite. */
-async function kvPut(rec: Rec): Promise<boolean> {
+/**
+ * true = dauerhaft auf dem Gerät gesichert; false = nur im Arbeitsspeicher dieser Seite. `statt`: Eintrag, der im selben Schritt
+ * geht (der Entwurf, aus dem die fertige Prüfung entstand). Scheitert das Sichern, bleibt er.
+ */
+async function kvPut(rec: Rec, statt?: string): Promise<boolean> {
   memory.set(rec.key, rec);
   try {
-    await run('readwrite', (s) => s.put(rec));
+    await run('readwrite', (s) => {
+      if (statt) s.delete(statt);
+      return s.put(rec);
+    });
+    if (statt) memory.delete(statt);
     // Dauerhaft gesichert → die Kopie im Arbeitsspeicher wird nicht mehr gebraucht (Fotos sind groß)
     // … aber nur, wenn inzwischen kein neuerer Stand desselben Schlüssels geschrieben wird (der könnte noch scheitern)
     if (memory.get(rec.key) === rec) memory.delete(rec.key);
@@ -159,6 +166,9 @@ async function kvDel(key: string): Promise<void> {
   memory.delete(key);
   await run('readwrite', (s) => s.delete(key)).catch(() => undefined);
 }
+
+/** Liegt der Eintrag nur im Arbeitsspeicher dieser Seite? Dann ist der Entwurf die einzige Sicherung, die ein Neuladen übersteht. */
+export const kvNurHier = (key: string): boolean => memory.has(key);
 
 // Gezielt lesen (21.11.2026): ein Schlüssel bzw. ein Schlüssel-Bereich statt des ganzen Speichers samt aller Fotos.
 async function kvGet(key: string): Promise<Rec | null> {
@@ -189,7 +199,7 @@ export async function listDrafts(app: string, userId: string): Promise<Draft[]> 
   return (await kvList(draftKey(app, userId, ''))).filter((r): r is Draft => r.kind === 'draft' && r.app === app && r.userId === userId);
 }
 
-export const savePending = (p: Pending) => kvPut(p);
+export const savePending = (p: Pending, statt?: string) => kvPut(p, statt);
 export const deletePending = (key: string) => kvDel(key);
 export async function listPending(app: string, userId: string): Promise<Pending[]> {
   return (await kvList(`pending:${app}:`))

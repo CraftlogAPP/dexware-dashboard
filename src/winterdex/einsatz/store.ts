@@ -157,13 +157,18 @@ function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<
 
 const rangeOf = (prefix: string) => IDBKeyRange.bound(prefix, `${prefix}￿`);
 
-/** Mehrere Einträge in EINEM Schritt sichern. true = dauerhaft auf dem Gerät; false = nur im Arbeitsspeicher der Seite. */
-async function kvPutMany(recs: Rec[]): Promise<boolean> {
+/**
+ * Mehrere Einträge in EINEM Schritt sichern. true = dauerhaft auf dem Gerät; false = nur im Arbeitsspeicher der Seite.
+ * `statt`: Eintrag, der im selben Schritt geht (der Entwurf, aus dem der fertige Einsatz entstand). Scheitert das Sichern, bleibt er.
+ */
+async function kvPutMany(recs: Rec[], statt?: string): Promise<boolean> {
   for (const r of recs) memory.set(r.key, r);
   try {
     await run('readwrite', (s) => {
+      if (statt) s.delete(statt);
       for (const r of recs) s.put(r);
     });
+    if (statt) memory.delete(statt);
     // Dauerhaft gesichert → die Kopie im Arbeitsspeicher wird nicht mehr gebraucht (Fotos sind groß)
     // … aber nur, wenn inzwischen kein neuerer Stand desselben Schlüssels geschrieben wird (der könnte noch scheitern)
     for (const r of recs) if (memory.get(r.key) === r) memory.delete(r.key);
@@ -184,6 +189,9 @@ async function kvDelMany(keys: string[]): Promise<void> {
 }
 
 export const kvDel = (key: string): Promise<void> => kvDelMany([key]);
+
+/** Liegt der Eintrag nur im Arbeitsspeicher dieser Seite? Dann ist der Entwurf die einzige Sicherung, die ein Neuladen übersteht. */
+export const kvNurHier = (key: string): boolean => memory.has(key);
 
 /** Ein Eintrag per Schlüssel (der Arbeitsspeicher gewinnt — dort steht nur, was IndexedDB nicht annehmen konnte). */
 export async function kvGet<T extends Rec = Rec>(key: string): Promise<T | null> {
@@ -218,11 +226,11 @@ const photosKey = (key: string) => `fotos:${key}`;
  * oder nichts) — der Haupteintrag trägt dann nur noch die Anzahl. Ohne `photos` bleibt der Foto-Eintrag unberührt
  * (z. B. Wetter nachgetragen, Ablehnung vermerkt).
  */
-export async function putWithPhotos<T extends WithPhotos & { kind: string }>(rec: T): Promise<boolean> {
+export async function putWithPhotos<T extends WithPhotos & { kind: string }>(rec: T, statt?: string): Promise<boolean> {
   const { photos, ...rest } = rec;
-  if (!photos) return kvPutMany([rest as unknown as Rec]);
+  if (!photos) return kvPutMany([rest as unknown as Rec], statt);
   const main = { ...rest, photoCount: photos.length } as unknown as Rec;
-  return kvPutMany([main, { key: photosKey(rec.key), kind: 'photos', userId: rec.userId, photos }]);
+  return kvPutMany([main, { key: photosKey(rec.key), kind: 'photos', userId: rec.userId, photos }], statt);
 }
 
 /** Eintrag samt Fotos löschen (ein Schritt). */
@@ -261,7 +269,7 @@ export async function listDraftPropertyIds(userId: string): Promise<string[]> {
   return (await kvKeys(prefix)).map((k) => k.slice(prefix.length));
 }
 
-export const savePending = (p: Pending) => putWithPhotos(p);
+export const savePending = (p: Pending, statt?: string) => putWithPhotos(p, statt);
 export const deletePending = (opId: string) => delWithPhotos(pendingKey(opId));
 /** Wartende Einsätze OHNE Fotos (die lädt erst das Senden, siehe photosOf). */
 export async function listPending(userId: string): Promise<Pending[]> {

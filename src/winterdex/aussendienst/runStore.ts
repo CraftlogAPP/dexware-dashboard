@@ -15,6 +15,7 @@ import {
   kvGet,
   kvKeys,
   kvList,
+  kvNurHier,
   kvPut,
   putWithPhotos,
   withoutPhotos,
@@ -90,6 +91,16 @@ export async function getActiveRun(userId: string): Promise<ActiveRun | null> {
   const r = await kvGet(activeKey(userId));
   return r && r.kind === 'run-active' ? (r as ActiveRun) : null;
 }
+/** Aufzeichnung zum Fortsetzen. Ist die Fahrt schon eingereiht oder gespeichert, wird sie weggeräumt und nicht angeboten. */
+export async function offeneAufzeichnung(be: EinsatzBackend, userId: string): Promise<ActiveRun | null> {
+  const a = await getActiveRun(userId);
+  // Ohne Stopp wurde sie nie gesendet; eine neue Vorlage (plan) überschreibt beim zweiten Speichern nur sich selbst
+  if (!a || a.mode !== 'run' || !a.stoppedAt) return a;
+  const wartend = pendingKey(a.id);
+  if (!(await kvKeys(wartend)).includes(wartend) && !(await be.schonDa?.('route_run', a.id))) return a;
+  if (!kvNurHier(wartend)) await deleteActiveRun(userId);
+  return null;
+}
 /** Liegt eine laufende/unterbrochene Aufzeichnung auf dem Gerät? (nur der Schlüssel wird gelesen) */
 export async function hasActiveRun(userId: string): Promise<boolean> {
   return (await kvKeys(activeKey(userId))).includes(activeKey(userId));
@@ -102,7 +113,7 @@ export async function listPendingRuns(userId: string): Promise<PendingRun[]> {
     .sort((a, b) => a.row.started_at.localeCompare(b.row.started_at));
 }
 export const deletePendingRun = (id: string) => delWithPhotos(pendingKey(id));
-const savePendingRun = (p: PendingRun) => putWithPhotos(p);
+const savePendingRun = (p: PendingRun, statt?: string) => putWithPhotos(p, statt);
 
 const WEATHER_BACKFILL_MS = 60 * 60 * 1000;
 const backfillOpen = (startedAt: string) => {
@@ -131,7 +142,10 @@ export type RunResult = 'synced' | 'queued' | { rejected: string };
 
 const inFlight = new Set<string>();
 
-/** Fertige Fahrt sichern und senden. Wirft nie wegen des Netzes — die Fahrt geht nicht verloren. */
+/**
+ * Fertige Fahrt sichern und senden. Wirft nie wegen des Netzes — die Fahrt geht nicht verloren. Die Aufzeichnung auf dem Gerät geht
+ * im selben Schritt, in dem die Fahrt eingereiht wird (Grund: einsatz/send.ts → submit).
+ */
 export async function submitRun(
   be: EinsatzBackend,
   p: Omit<PendingRun, 'key' | 'kind'> & { photos: string[] },
@@ -139,7 +153,7 @@ export async function submitRun(
   const rec: PendingRun = { ...p, key: pendingKey(p.row.id), kind: 'run-pending' };
   inFlight.add(rec.key);
   try {
-    const onDevice = await savePendingRun(rec);
+    const onDevice = await savePendingRun(rec, activeKey(rec.userId));
     // Fotos stehen jetzt in ihrem eigenen Eintrag → ab hier nur noch der kleine Teil
     const light = withoutPhotos(rec);
     emitPendingChanged();

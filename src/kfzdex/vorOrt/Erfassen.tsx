@@ -14,9 +14,9 @@ import { fmtDate } from '../../lib/format';
 import { newId } from '../../pruefen/data';
 import { kontrolleAlleMonate, licenseDue } from '../due';
 import { CHECK_ITEMS, VEHICLE_TYPE_LABEL, type Driver, type Vehicle } from '../types';
-import { loadFleet } from './backend';
+import { loadFleet, type KfzBackend } from './backend';
 import { useKfz, useProofSync } from './context';
-import { submitProof, type SubmitOutcome } from './queue';
+import { listProofs, submitProof, type SubmitOutcome } from './queue';
 import { CHECKLISTE_HINWEIS } from '../recht';
 import { UVV_INTERVAL_MONTHS, addMonths, allOk, buildLicenseRow, buildUvvRow, todayIso } from './rows';
 import { withWaiting } from './wartend';
@@ -72,6 +72,12 @@ function writeDraft(userId: string, vehicleId: string, d: UvvDraft | null): void
   }
 }
 
+/** Ist die angefangene Prüfung schon eingereiht oder gespeichert, wird sie weggeräumt: Fortgesetzt fehlte die nächste. */
+async function fertigenEntwurfWegraeumen(be: KfzBackend, userId: string, vehicleId: string): Promise<void> {
+  const d = readDraft(userId, vehicleId);
+  if (d && (listProofs(userId).some((p) => p.key === d.id) || (await be.schonDa?.('uvv', d.id)))) writeDraft(userId, vehicleId, null);
+}
+
 function Back({ to, label }: { to: string; label: string }) {
   return (
     <Link to={to} className="ez-back">
@@ -84,7 +90,10 @@ function Back({ to, label }: { to: string; label: string }) {
 export function UvvPruefen() {
   const { id } = useParams();
   const { be, userId, base } = useKfz();
-  const state = useAsync(() => loadFleet(be, userId), [be, userId]);
+  const state = useAsync(async () => {
+    const [fleet] = await Promise.all([loadFleet(be, userId), id ? fertigenEntwurfWegraeumen(be, userId, id) : null]);
+    return fleet;
+  }, [be, userId, id]);
   return (
     <div className="ez">
       <LoadGuard state={state}>
@@ -123,9 +132,12 @@ function UvvForm({ vehicle }: { vehicle: Vehicle }) {
   const count = POINT_IDS.filter((p) => checked[p]).length;
   const dirty = !done && (count > 0 || defects.trim() !== '');
   const [onDevice, setOnDevice] = useState(true);
+  // Ab dem Einreihen wird kein Entwurf mehr geschrieben (sonst bliebe der einer schon gesendeten Prüfung zurück)
+  const finishedRef = useRef(false);
   useEffect(() => {
     if (done || !dirty) return;
     const t = setTimeout(() => {
+      if (finishedRef.current) return;
       writeDraft(userId, vehicle.id, { id: idRef.current, date: todayIso(), checked, defects, inspector });
       // Kontrolle: Liegt der Zwischenstand wirklich auf dem Gerät? Sonst beim Verlassen nachfragen.
       setOnDevice(readDraft(userId, vehicle.id) !== null);
@@ -142,10 +154,18 @@ function UvvForm({ vehicle }: { vehicle: Vehicle }) {
     try {
       const date = todayIso();
       const row = buildUvvRow({ id: idRef.current, orgId, vehicleId: vehicle.id, date, inspector, pointIds: POINT_IDS, checked, defects });
-      const outcome = await submitProof(be, { key: row.id, kind: 'uvv', userId, label: vehicle.plate, row, createdAt: new Date().toISOString(), sent: false });
+      const entwurfWeg = () => {
+        finishedRef.current = true;
+        writeDraft(userId, vehicle.id, null);
+      };
+      const outcome = await submitProof(
+        be,
+        { key: row.id, kind: 'uvv', userId, label: vehicle.plate, row, createdAt: new Date().toISOString(), sent: false },
+        entwurfWeg,
+      );
       saveName(userId, inspector);
-      // Entwurf erst weg, wenn die fertige Fassung sicher ist (Server oder dauerhaft auf dem Gerät) — sonst bleibt er als letzte Sicherung.
-      if (outcome.result === 'synced' || outcome.onDevice || outcome.proofOnServer) writeDraft(userId, vehicle.id, null);
+      // Nahm das Gerät den Nachweis nicht an, bleibt der Entwurf als letzte Sicherung, bis der Server ihn hat.
+      if (outcome.proofOnServer) entwurfWeg();
       setDone({ outcome, passed: row.result === 'bestanden', date });
       window.scrollTo({ top: 0 });
     } catch (e) {

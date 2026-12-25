@@ -123,11 +123,15 @@ export interface SubmitOutcome {
 // Was gerade gesendet wird — das automatische Nachsenden lässt diesen Nachweis solange in Ruhe.
 const inFlight = new Set<string>();
 
-/** Fertigen Nachweis sichern und senden. Wirft nie wegen des Netzes — der Nachweis geht nicht verloren. */
-export async function submitProof(be: KfzBackend, p: Proof): Promise<SubmitOutcome> {
+/**
+ * Fertigen Nachweis sichern und senden. Wirft nie wegen des Netzes — der Nachweis geht nicht verloren. `gesichert` läuft, sobald er
+ * dauerhaft auf dem Gerät liegt, noch vor dem Senden (dort geht der Entwurf).
+ */
+export async function submitProof(be: KfzBackend, p: Proof, gesichert?: () => void): Promise<SubmitOutcome> {
   inFlight.add(p.key);
   try {
     const onDevice = saveProof(p);
+    if (onDevice) gesichert?.();
     emitProofsChanged();
     try {
       await push(be, p);

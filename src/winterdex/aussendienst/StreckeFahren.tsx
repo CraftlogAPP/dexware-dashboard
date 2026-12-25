@@ -30,7 +30,7 @@ import { gratisArt } from '../gratisLage';
 import { coverage, flatTrack, fmtDur, simplify, thinTrack, type Coverage } from './geo';
 import { useRecorder } from './recorder';
 import { isIOS } from '../../lib/pwa';
-import { deleteActiveRun, getActiveRun, saveActiveRun, submitRun, type ActiveRun, type RunMode, type RunResult } from './runStore';
+import { deleteActiveRun, offeneAufzeichnung, saveActiveRun, submitRun, type ActiveRun, type RunMode, type RunResult } from './runStore';
 // Straßen-Tour: dieselbe Rechnung wie die App (Kopie von mobile/src/lib/strassenTour.ts + geo.ts, tests/tour-gleich prüft)
 import type { Track as TourTrack } from './tour/geo';
 import {
@@ -178,8 +178,9 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
   useEffect(() => {
     let alive = true;
     (async () => {
-      const active = await getActiveRun(userId);
+      const active = await offeneAufzeichnung(be, userId);
       if (!alive) return;
+      if (!active && q.has('weiter')) return navigate(list, { replace: true }); // inzwischen gespeichert
       if (active && q.has('weiter')) return adoptRef.current(active, q.get('weiter') !== 'ende');
       const planMode = q.has('plan');
       const replace = q.get('replace') ?? undefined;
@@ -500,8 +501,8 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
       finishedRef.current = true;
       const res = await submitRun(be, { userId, routeName: sess.routeName, row, photos });
       setPerformerName(userId, form.performerName.trim());
-      // Aufzeichnung erst weg, wenn die fertige Fahrt sicher ist (Server oder dauerhaft auf dem Gerät) — sonst bleibt sie als letzte Sicherung.
-      if (res.result === 'synced' || res.onDevice) await deleteActiveRun(userId);
+      // Die Aufzeichnung ging schon beim Einreihen (submitRun). Nahm das Gerät die Fahrt nicht an, bleibt sie als letzte Sicherung, bis der Server sie hat.
+      if (res.result === 'synced' && !res.onDevice) await deleteActiveRun(userId);
       setResult({ ...res, lengthM: rec.data.lengthM, tour: tourErgebnis ? fortschrittText(tourErgebnis.gefahren, tourErgebnis.gesamt, tourErgebnis.pct) : null });
       setPhase('done');
       window.scrollTo({ top: 0 });
