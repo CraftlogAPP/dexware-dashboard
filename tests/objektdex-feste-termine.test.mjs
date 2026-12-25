@@ -412,10 +412,10 @@ console.log('[7] ein Plan für mehrere Objekte');
   t('kyrillische Namen bleiben verschieden', P.abfuhrAuftraege({ zeilen: [z('Смесени отпадъци', ['2027-01-05']), z('Хартия', ['2027-01-06'])], wann: 'tag', services: [], propertyId: 'p', heute, heuteGetan: new Set(), antworten: {}, neueId: (k) => k }).map((a) => a.zeile.name), ['Смесени отпадъци', 'Хартия']);
 
   // Ort aus der Adresse
-  t('Ort aus der Adresse', ['Lindenstraße 12, 80331 München', 'Hauptplatz 1, A-1010 Wien', '80331 München, Lindenstr. 12', 'Lindenstraße 12 82418 Murnau a. Staffelsee', 'ul. Długa 3, 00-001 Warszawa', 'Storgatan 1, 123 45 Stockholm', 'Damrak 1, 1012 AB Amsterdam', 'Via Roma 1, 20121 Milano (MI)', '1200 Main Street, Springfield, IL 62701', '10 Downing Street, London SW1A 2AA', 'Lindenstraße 12', '', null].map(O.ortVon), ['München', 'Wien', 'München', 'Murnau a. Staffelsee', 'Warszawa', 'Stockholm', 'Amsterdam', 'Milano (MI)', null, null, null, null, null]);
+  t('Ort aus der Adresse', ['Lindenstraße 12, 80331 München', 'Hauptplatz 1, A-1010 Wien', '80331 München, Lindenstr. 12', 'Lindenstraße 12 43001 Musterdorf a. Beispielsee', 'ul. Długa 3, 00-001 Warszawa', 'Storgatan 1, 123 45 Stockholm', 'Damrak 1, 1012 AB Amsterdam', 'Via Roma 1, 20121 Milano (MI)', '1200 Main Street, Springfield, IL 62701', '10 Downing Street, London SW1A 2AA', 'Lindenstraße 12', '', null].map(O.ortVon), ['München', 'Wien', 'München', 'Musterdorf a. Beispielsee', 'Warszawa', 'Stockholm', 'Amsterdam', 'Milano (MI)', null, null, null, null, null]);
   const p = (name, address) => ({ name, address });
-  t('nach Ort geordnet, ohne Ort am Ende', O.nachOrt([p('C', 'x'), p('B', 'Weg 1, 82418 Murnau'), p('Z', 'Weg 2, 82433 Bad Kohlgrub'), p('A', 'Weg 3, 82418 MURNAU')]).map((x) => [x.ort, x.objekte.map((o) => o.name)]), [['Bad Kohlgrub', ['Z']], ['Murnau', ['A', 'B']], [null, ['C']]]);
-  t('Suche: Wörter in Name, Adresse, Auftraggeber', [O.trifft({ name: 'WEG Süd', address: 'Weg 1, 82418 Murnau', customer_name: 'Müller' }, 'murnau muller'), O.trifft({ name: 'WEG Süd', address: '', customer_name: null }, 'nord'), O.trifft({ name: 'A', address: '', customer_name: null }, ' ')], [true, false, true]);
+  t('nach Ort geordnet, ohne Ort am Ende', O.nachOrt([p('C', 'x'), p('B', 'Weg 1, 43001 Musterdorf'), p('Z', 'Weg 2, 43002 Bad Beispielbach'), p('A', 'Weg 3, 43001 MUSTERDORF')]).map((x) => [x.ort, x.objekte.map((o) => o.name)]), [['Bad Beispielbach', ['Z']], ['Musterdorf', ['A', 'B']], [null, ['C']]]);
+  t('Suche: Wörter in Name, Adresse, Auftraggeber', [O.trifft({ name: 'WEG Süd', address: 'Weg 1, 43001 Musterdorf', customer_name: 'Müller' }, 'musterdorf muller'), O.trifft({ name: 'WEG Süd', address: '', customer_name: null }, 'nord'), O.trifft({ name: 'A', address: '', customer_name: null }, ' ')], [true, false, true]);
 }
 
 console.log('[8] Wann rausstellen? Vorauswahl und Warnung');
@@ -423,7 +423,7 @@ console.log('[8] Wann rausstellen? Vorauswahl und Warnung');
   const heute = '2026-12-23';
   const alle = (ab, n, w = 28) => Array.from({ length: n }, (_, i) => T.addDays(ab, w * i));
   const z = (name, art, tage) => ({ schluessel: name, art, name, tage, von: tage[0], bis: tage.at(-1), an: true });
-  // Plan wie in Bad Bayersoien: Restmüll immer am Dienstag, Papier 13-mal am Montag
+  // Restmüll immer am Dienstag, Papier 13-mal am Montag
   const datei = [z('Restmüll', 'rest', alle('2027-01-05', 26, 14)), z('Papier', 'papier', alle('2027-01-11', 13))];
   const gespeichert = (wann, pid = 'p', zeilen = datei, extra = {}) =>
     P.abfuhrAuftraege({ zeilen, wann, services: [], propertyId: pid, heute, neueId: (k) => `${pid}-${k}`, antworten: {}, heuteGetan: new Set() }).map((a) => F.leistungLesen(zeile({ ...a.zeile, property_id: pid, ...extra })));

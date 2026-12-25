@@ -1,5 +1,5 @@
-// Streumittel ausblenden (Kundenwunsch Zimmerei Hoiß, 26.11.2026: „Der Chef sollte Optionen wie Splitt oder Sole, wenn man
-// sie nicht benutzt, in den Einstellungen ausschalten können“). Gilt für den ganzen Betrieb: Inhaber und Verwalter schalten
+// Streumittel ausblenden: Was ein Betrieb nicht benutzt, etwa Splitt oder Sole, lässt sich in den Einstellungen
+// ausschalten. Gilt für den ganzen Betrieb: Inhaber und Verwalter schalten
 // auf der Team-Seite (StreumittelKarte.tsx) um, App, Dashboard und Außendienst zeigen beim Erfassen nur die aktiven.
 // Server (Vertrag v3, eigene Server-Runde): Spalte org.streumittel_aus text[] (Standard leer) und RPC
 // set_streumittel_aus(p_org, p_aus) → {ok, aus} bzw. {fehler: 'keine_rechte' | 'unbekannt' | 'alle_aus'}. Gelesen wird über
