@@ -58,6 +58,7 @@ import {
   type DeviceInput,
   type DeviceRow,
 } from './api';
+import { dguvGilt } from './berichtLand';
 import { GATE_TEXT, deviceGate } from './gate';
 import { skLabel } from './labels';
 import { FREE_LIMITS } from './vorOrt/rows';
@@ -469,8 +470,8 @@ export const DEVICE_EXAMPLES: Record<string, string>[] = [
 /** Spalten der Vorlage (Reihenfolge wie die Geräteliste) */
 const TEMPLATE_KEYS = [F.customer, F.customerAddress, F.location, F.name, F.qr, F.type, F.manufacturer, F.serial, F.sk, F.interval];
 
-/** Vorlage als echte .xlsx: Spalten wie die Geräteliste, Beispielzeilen, Blatt „Info“ mit Erklärung. */
-export function deviceTemplateSheets(): XlsxSheet[] {
+/** Vorlage als echte .xlsx: Spalten wie die Geräteliste, Beispielzeilen, Blatt „Info“ mit Erklärung (DGUV nur in Deutschland). */
+export function deviceTemplateSheets(org?: { land?: string | null }): XlsxSheet[] {
   const cols = TEMPLATE_KEYS.map((k) => DEVICE_FIELDS.find((f) => f.key === k)!);
   return [
     {
@@ -491,7 +492,7 @@ export function deviceTemplateSheets(): XlsxSheet[] {
         [{ v: 'Kunde/Standort', bold: true }, 'Name wie im Dashboard. Unbekannte Kunden werden mit angelegt — die Adresse dazu aus „Kunde-Adresse“. Ohne Kunde wählst du beim Import einen aus der Liste (oder keinen).'],
         [{ v: 'QR/Etikett', bold: true }, 'Die Nummer auf dem Prüfetikett. Sie gibt es im Betrieb nur einmal — ein Gerät mit einem schon vergebenen Etikett wird nicht noch einmal angelegt.'],
         [{ v: 'Schutzklasse', bold: true }, 'I, II oder III. Auch „SK 1“, „Schutzklasse II“ oder „schutzisoliert“ werden erkannt.'],
-        [{ v: 'Prüfintervall', bold: true }, `In Monaten, z. B. 6, 12 oder 24. Leer = ${INTERVAL_DEFAULT} Monate (Richtwert DGUV Vorschrift 3). Die Frist legt der Arbeitgeber fest.`],
+        [{ v: 'Prüfintervall', bold: true }, `In Monaten, z. B. 6, 12 oder 24. Leer = ${INTERVAL_DEFAULT} Monate${dguvGilt(org?.land) ? ' (Richtwert DGUV Vorschrift 3)' : ''}. Die Frist legt der Arbeitgeber fest.`],
         [{ v: 'Bisherige Prüfungen', bold: true }, 'Bisherige Prüfungen und Fristen werden nicht übernommen — Prüfungen sind Nachweise mit Messwerten, GPS-Stempel und Prüfcode und entstehen nur in der App oder unter „Vor Ort“. Die Geräte stehen bis zur ersten Prüfung in PrüfDex auf „ungeprüft“. Deine Excel-Liste bleibt dafür deine Quelle.'],
         [{ v: 'Wieder einlesen', bold: true }, 'Auch die Geräteliste aus PrüfDex (Excel) lässt sich einlesen. Was es schon gibt (gleiches Etikett, gleiche Seriennummer oder gleiche Bezeichnung beim selben Kunden), wird erkannt und nicht doppelt angelegt.'],
       ],
@@ -568,7 +569,7 @@ export function deviceImportAdapter(sb: SupabaseClient, org: Org, data: DeviceIm
           ? `Dein Betrieb hat die Gratis-Grenze schon erreicht (${plural(data.count, 'Gerät', 'Geräte')}) — angelegt wird jetzt nichts.`
           : `Angelegt ${allowance === 1 ? 'wird' : 'werden'} jetzt nur ${allowance === 1 ? 'das erste' : `die ersten ${allowance}`} der Auswahl.`
       } ${GATE_TEXT.devices}`,
-    template: () => downloadXlsx('PruefDex_Geraete_Vorlage', deviceTemplateSheets(), { title: 'PrüfDex Vorlage Geräte', creator: 'Dexware PrüfDex' }),
+    template: () => downloadXlsx('PruefDex_Geraete_Vorlage', deviceTemplateSheets(org), { title: 'PrüfDex Vorlage Geräte', creator: 'Dexware PrüfDex' }),
     async write(plan, selected, _choice, progress) {
       progress({ label: 'Geräte werden geprüft …', done: 0, total: 0 });
       const fresh = await loadDeviceImport(sb, api);

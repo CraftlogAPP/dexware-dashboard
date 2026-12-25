@@ -130,4 +130,4 @@ export const MEASUREMENTS: MeasurementDef[] = [
 ];
 
 export const LEGAL_BASIS =
-  'Grundlage: Prüfpflicht des Arbeitgebers (DGUV Vorschrift 3, BetrSichV) — Wiederholungsprüfung ortsveränderlicher elektrischer Betriebsmittel nach DIN EN 50699 (VDE 0702) / DIN EN 50678 (VDE 0701), Nachfolger der zurückgezogenen DIN VDE 0701-0702 — wie im PDF der App. Für Prüfungen nach deutschem Regelwerk (DGUV Vorschrift 3). In Österreich und der Schweiz gelten eigene Vorschriften (AT: ESV 2012; CH: VUV Art. 32b).';
+  'Grundlage: Prüfpflicht des Arbeitgebers (DGUV Vorschrift 3, BetrSichV) — Wiederholungsprüfung ortsveränderlicher elektrischer Betriebsmittel nach DIN EN 50699 (VDE 0702) / DIN EN 50678 (VDE 0701), Nachfolger der zurückgezogenen DIN VDE 0701-0702. Für Prüfungen nach deutschem Regelwerk (DGUV Vorschrift 3). In Österreich und der Schweiz gelten eigene Vorschriften (AT: ESV 2012; CH: VUV Art. 32b).';

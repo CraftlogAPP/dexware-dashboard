@@ -18,6 +18,7 @@ import { Unterschrift } from '../../pruefen/Unterschrift';
 import { GPS_GOOD_M, GPS_WEAK_M, useGpsStamp } from '../../winterdex/einsatz/gps';
 import { frischeEndPosition } from '../../pruefen/endPosition';
 import { fileToPhoto } from '../../winterdex/einsatz/photo';
+import { dguvGilt } from '../berichtLand';
 import { GATE_TEXT } from '../gate';
 import type { Customer, Device } from '../types';
 import { loadPd } from './backend';
@@ -93,7 +94,7 @@ function measureStatus(e: MeasureEval, ohne: ReturnType<typeof nichtBewertet>): 
 }
 
 function Formular({ deviceId }: { deviceId: string }) {
-  const { be, userId, orgId, base, orgInspector } = usePd();
+  const { be, userId, orgId, base, orgInspector, land } = usePd();
 
   const [phase, setPhase] = useState<Phase>('loading');
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -525,7 +526,7 @@ function Formular({ deviceId }: { deviceId: string }) {
         <span className="muted">{deviceInfo(device)}</span>
         {(customer || device.location_note) && <span className="muted">{[customer?.name, device.location_note].filter(Boolean).join(' · ')}</span>}
         <span className="muted small">
-          DGUV V3 (Deutschland) · DIN EN 50699 (VDE 0702) / DIN EN 50678 (VDE 0701) · Prüfdatum heute, {formatDE(todayISO())} · Prüfintervall {device.interval_months} Monate
+          {dguvGilt(land) ? 'DGUV V3 (Deutschland) · DIN EN 50699 (VDE 0702) / DIN EN 50678 (VDE 0701)' : 'Grenzwerte aus EN 50699 und EN 50678'} · Prüfdatum heute, {formatDE(todayISO())} · Prüfintervall {device.interval_months} Monate
         </span>
         <Link to={`${base}/geraete/${device.id}`} className="small">
           Gerät ansehen (Stammdaten, Prüf-Historie)

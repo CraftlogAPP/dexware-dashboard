@@ -1,4 +1,5 @@
-// Titel und Grundlage der Prüfliste je Land des Betriebs, wie der Bericht der App (mobile/src/pdf/landPdf.ts, lib/rechtLaender.ts).
+// Welche Vorschrift gilt im Land des Betriebs? Für die Anzeige (dguvGilt) und für Titel und Grundlage der Prüfliste,
+// wie in der App (mobile/src/lib/dguv.ts, pdf/landPdf.ts, lib/rechtLaender.ts).
 // Deutschland und Betriebe ohne Land bleiben bei DGUV Vorschrift 3. In Österreich, der Schweiz und Liechtenstein steht das
 // eigene Recht, überall sonst der neutrale Satz: Dort nennt die Prüfliste keine deutschen Regeln.
 // Die Sätze sind wörtlich aus der App, tests/pruefdex-bericht-land.test.mjs vergleicht sie.
@@ -15,6 +16,12 @@ const GRENZWERTE = 'Die Grenzwerte stammen aus EN 50699 und EN 50678.';
 const WER_AT = 'Prüfung und Bewertung erfolgen durch eine Elektrofachkraft; PrüfDex dient der Dokumentation.';
 const WER = 'Prüfung und Bewertung macht die prüfende Person; PrüfDex dient der Dokumentation.';
 
+/**
+ * DGUV Vorschrift 3 nur bei Betrieben in Deutschland, wie dguvGilt() der App. Das Land steht erst seit dem 23.12.2026 am
+ * Betrieb: leer heißt Deutschland.
+ */
+export const dguvGilt = (land: string | null | undefined): boolean => !land || land === 'DE';
+
 export interface BerichtLand {
   /** Überschrift und Name der Datei */
   titel: string;
@@ -22,9 +29,7 @@ export interface BerichtLand {
   grundlage: string;
 }
 
-/** Das Land steht erst seit dem 23.12.2026 am Betrieb: leer oder unbekannt heißt Deutschland, wie in der App. */
 export function berichtLand(land: string | null | undefined): BerichtLand {
-  const l = land || 'DE';
-  if (l === 'DE') return { titel: 'DGUV-V3-Prüfliste', grundlage: LEGAL_BASIS };
-  return { titel: 'Prüfliste', grundlage: `${SATZ[l] ?? NEUTRAL} ${GRENZWERTE} ${l === 'AT' ? WER_AT : WER}` };
+  if (!land || dguvGilt(land)) return { titel: 'DGUV-V3-Prüfliste', grundlage: LEGAL_BASIS };
+  return { titel: 'Prüfliste Elektrogeräte', grundlage: `${SATZ[land] ?? NEUTRAL} ${GRENZWERTE} ${land === 'AT' ? WER_AT : WER}` };
 }

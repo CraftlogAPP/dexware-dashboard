@@ -10,6 +10,8 @@ export interface PdCtxValue {
   userId: string;
   orgId: string;
   orgName: string;
+  /** Land des Betriebs, leer = Deutschland */
+  land: string | null;
   email: string | null;
   /** Prüfername aus den Betriebsdaten (Vorbelegung, solange auf diesem Gerät noch kein eigener Name gemerkt ist) */
   orgInspector: string;

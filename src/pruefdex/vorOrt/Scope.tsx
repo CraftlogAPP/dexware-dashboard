@@ -26,6 +26,7 @@ export function PdVorOrtScope({ children }: { children: ReactNode }) {
       userId,
       orgId: org.id,
       orgName: org.name,
+      land: org.land || null,
       email,
       orgInspector: String((org as unknown as { inspector_name?: string | null }).inspector_name ?? ''),
       owner: role === 'owner',

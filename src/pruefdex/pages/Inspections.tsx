@@ -9,6 +9,7 @@ import { cancelInspection, fetchCustomers, fetchDevices, fetchInspections, fetch
 import { ExcelButton } from '../../components/ExcelButton';
 import { checkPeriod, saveSheets } from '../exportActions';
 import { inspectionSheets, periodLabel } from '../exportLists';
+import { dguvGilt } from '../berichtLand';
 import { InspectionDialog } from '../dialogs';
 import { ResultBadge } from '../badges';
 import { nameMap } from '../labels';
@@ -84,13 +85,14 @@ export function Inspections() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Alle DGUV-V3-Prüfungen mit Sichtprüfung, Messwerten und Ergebnis.
+        {dguvGilt(org?.org.land) ? 'Alle DGUV-V3-Prüfungen' : 'Alle Prüfungen'} mit Sichtprüfung, Messwerten und Ergebnis.
       </p>
 
       {editing && org && (
         <InspectionDialog
           client={client}
           orgId={org.org.id}
+          land={org.org.land}
           devices={(devState.data ?? []).filter((d) => !d.retired || (editing !== 'new' && d.id === editing.device_id))}
           inspection={editing === 'new' ? undefined : editing}
           onClose={() => setEditing(null)}

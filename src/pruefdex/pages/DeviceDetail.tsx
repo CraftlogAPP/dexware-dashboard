@@ -135,6 +135,7 @@ export function DeviceDetail() {
               <DeviceDialog
                 client={client}
                 orgId={org.org.id}
+                land={org.org.land}
                 customers={customers}
                 device={device}
                 onClose={() => setEditingDevice(false)}
@@ -145,6 +146,7 @@ export function DeviceDetail() {
               <InspectionDialog
                 client={client}
                 orgId={org.org.id}
+                land={org.org.land}
                 devices={[device]}
                 fixedDeviceId={device.id}
                 onClose={() => setAddingInspection(false)}

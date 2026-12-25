@@ -7,6 +7,7 @@ import { fmtDate } from '../../lib/format';
 import { gpsProofHtml, proofStampHtml, type GpsProofFields } from '../../lib/gpsProof';
 import { VerifyProof } from '../../components/VerifyProof';
 import { cancelInspection, fetchDevice, fetchInspectionWithPhotos } from '../api';
+import { dguvGilt } from '../berichtLand';
 import { InspectionDialog } from '../dialogs';
 import { ResultBadge } from '../badges';
 import { evaluateMeasurement, nichtBewertet, skLabel, type MeasureEval } from '../labels';
@@ -72,7 +73,7 @@ export function InspectionDetail() {
             </p>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <h1 style={{ marginBottom: 0 }}>
-                DGUV-V3-Prüfung · {fmtDate(i.inspected_at)}
+                {dguvGilt(org?.org.land) ? 'DGUV-V3-Prüfung' : 'Prüfung'} · {fmtDate(i.inspected_at)}
               </h1>
               <ResultBadge result={i.result} />
             </div>
@@ -105,6 +106,7 @@ export function InspectionDetail() {
               <InspectionDialog
                 client={client}
                 orgId={org.org.id}
+                land={org.org.land}
                 devices={device ? [device] : []}
                 inspection={i}
                 onClose={() => setEditing(false)}
@@ -168,7 +170,7 @@ export function InspectionDetail() {
             )}
 
             <div className="section-head">
-              <h2>Messwerte (DIN EN 50699 / 50678)</h2>
+              <h2>{dguvGilt(org?.org.land) ? 'Messwerte (DIN EN 50699 / 50678)' : 'Messwerte (EN 50699 / EN 50678)'}</h2>
             </div>
             <div className="table-wrap">
               <table>

@@ -15,6 +15,7 @@ import { addInspection, findDeviceByQR, saveDevice } from './api';
 import { geraeteId, idVergebenText, inspectorWithQualification, splitInspector } from './pruefer';
 import { anyMeasurementFail, anyMeasurementSelbst, anyVisualFail, nextDueDate, protectionClassOf, todayISO } from './vorOrt/dguv';
 import { nurGeaendert } from '../lib/nurGeaendert';
+import { dguvGilt } from './berichtLand';
 import { GATE_TEXT, deviceGate, inspectionGate } from './gate';
 import { istGratisGrenze } from '../lib/proStand';
 
@@ -45,6 +46,7 @@ import {
 export function DeviceDialog({
   client,
   orgId,
+  land,
   customers,
   device,
   onClose,
@@ -52,6 +54,8 @@ export function DeviceDialog({
 }: {
   client: SupabaseClient;
   orgId: string;
+  /** Land des Betriebs, leer = Deutschland */
+  land: string | null | undefined;
   customers: Customer[];
   device: Device | 'new';
   onClose: () => void;
@@ -126,7 +130,9 @@ export function DeviceDialog({
           label: 'Prüfintervall (Monate)',
           kind: 'number',
           required: true,
-          hint: 'Richtwert DGUV Vorschrift 3: 6 Monate, Baustelle 3. 12 bzw. 24 Monate (Büro) nur als Höchstwert bei Fehlerquote unter 2 % — die Frist legt der Arbeitgeber fest.',
+          hint: dguvGilt(land)
+            ? 'Richtwert DGUV Vorschrift 3: 6 Monate, Baustelle 3. 12 bzw. 24 Monate (Büro) nur als Höchstwert bei Fehlerquote unter 2 % — die Frist legt der Arbeitgeber fest.'
+            : 'Die Frist legt der Arbeitgeber fest. Je rauer der Einsatz, desto kürzer.',
         },
         {
           key: 'next_due_date',
@@ -163,6 +169,7 @@ export function DeviceDialog({
 export function InspectionDialog({
   client,
   orgId,
+  land,
   devices,
   fixedDeviceId,
   inspection,
@@ -171,6 +178,8 @@ export function InspectionDialog({
 }: {
   client: SupabaseClient;
   orgId: string;
+  /** Land des Betriebs, leer = Deutschland */
+  land: string | null | undefined;
   devices: Device[];
   fixedDeviceId?: string;
   inspection?: Inspection;
@@ -329,7 +338,9 @@ export function InspectionDialog({
       title={
         inspection
           ? `Prüfung vom ${fmtDate(inspection.inspected_at)} bearbeiten`
-          : 'DGUV-V3-Prüfung erfassen'
+          : dguvGilt(land)
+            ? 'DGUV-V3-Prüfung erfassen'
+            : 'Prüfung erfassen'
       }
       submitLabel="Prüfung speichern"
       onClose={onClose}

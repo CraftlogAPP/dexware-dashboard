@@ -150,6 +150,7 @@ export function PdVorOrtDemoArea({ app }: { app: AppConfig }) {
       userId: USER,
       orgId: ORG,
       orgName: 'Beispielbetrieb',
+      land: 'DE',
       email: 'beispiel@example.com',
       orgInspector: 'Erika Beispiel',
       owner: true,

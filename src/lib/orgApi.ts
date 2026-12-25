@@ -105,7 +105,8 @@ export async function kontoId(sb: SupabaseClient): Promise<string | null> {
 /**
  * Org + eigene Rolle des eingeloggten Users (Modell: 1 User = 1 Betrieb).
  * select('*') statt fester Spaltenliste: die org-Tabellen der Apps sind
- * ähnlich, aber nicht identisch (z. B. hat PrüfDex kein `land`).
+ * ähnlich, aber nicht identisch (z. B. gibt es `land` bei PrüfDex
+ * erst seit dem 23.12.2026, ältere Betriebe haben es leer).
  */
 export async function fetchOrgContext(
   sb: SupabaseClient,
