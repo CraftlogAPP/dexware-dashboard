@@ -1541,6 +1541,7 @@
  "wd.strassenTour.strassenNichtGeladen": "Rues non chargées pour l’instant. Il en manque peut-être encore.",
  "wd.strassenTour.t1TourFehlenStrassen": "{{anzahl}} tournée de rues a encore des rues manquantes aujourd’hui.",
  "wd.strassenTour.tourenFehlenStrassen": "{{anzahl}} tournées de rues ont encore des rues manquantes aujourd’hui.",
+ "wd.strassenTour.tourenFehlenStrassen#one": "{{anzahl}} tournée de rues a encore des rues manquantes aujourd’hui.",
  "wd.strassenTour.strasse2": "rue",
  "wd.strassenTour.strassen": "rues",
  "wd.strassenTour.strassen#one": "rue",

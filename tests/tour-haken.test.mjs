@@ -152,6 +152,7 @@ console.log('\n[3] Ansichten');
   check('Büro: grün steht erst nach „ein Teil“ und „unbekannt“', /stand\?\.art === 'teil' \?[\s\S]*stand\?\.art === 'unbekannt' \?[\s\S]*badge green[\s\S]*Routes\.gefahren'/.test(buero));
   check('Außendienst: „Alle gefahren“ verlangt alle Straßen jeder Tour', liste.includes("const alleFertig = act.every((r) => heute.get(r.id)?.art === 'alle');") && !/doneCount === act\.length/.test(liste));
   check('Außendienst: wartende Fahrt ohne Liste gilt nicht als fertig', /strassenFehlen: row\.abschnitte\?\.length \? undefined : \(true as const\)/.test(liste));
+  check('Außendienst: „Heute gefahren um 07:05 Uhr“ sagt „Uhr“ nur einmal (der Satz bringt es mit)', (liste.match(/heute(SchonGefahrenUhr|GefahrenUmUhr)', \{ fmtTime: fmtUhrzeit\(s\.at\) \}/g) ?? []).length === 2);
   check('Karte: Fahrten nicht geladen → grau statt „noch nicht gefahren“', /listTodayRuns\(\)\.catch\(\(\) => null\)/.test(karte) && /const unklar = !data\.touren \|\|/.test(karte) && /\{!data\.touren\s*\? null/.test(karte));
   check('Karte: unklare Tour gehört zu „offen“, wie in der App', karte.includes("const leise = filter !== 'alle' && (filter === 'erledigt') !== done;"));
 }

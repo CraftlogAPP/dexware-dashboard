@@ -8,7 +8,7 @@ import { Building2, Car, Check, ChevronRight, CloudOff, FastForward, FileText, H
 import { fahrerUrl } from '../hilfeLinks';
 import { LoadGuard, useAsync, useLiveRefresh } from '../../components/ui';
 import { Modal } from '../../components/form';
-import { fmtDateTime, fmtTime } from '../../lib/format';
+import { fmtDateTime, fmtTime, fmtUhrzeit } from '../../lib/format';
 import { fmtDistance, RoutesMissingError, type LatLng, type Route, type RunMeta } from '../routes';
 import { heuteTeilText, strassenWort, tourenFehlenText, tourenHeute, tourHeuteGefahrenText } from '../strassenTour';
 import { StrassenHinweis, useHeute } from '../StrassenHinweis';
@@ -251,7 +251,7 @@ export function Strecken() {
                   key: r.id,
                   art: 'strassen',
                   titel: r.name,
-                  satz: $t('wd.aussendienst.Strecken.strassenTour', { tourArt: tourArt(r), w: !s ? '' : s.art === 'teil' ? ` · ${heuteTeilText(s)}` : $t('wd.aussendienst.Strecken.heuteSchonGefahrenUhr', { fmtTime: fmtTime(s.at) }) }),
+                  satz: $t('wd.aussendienst.Strecken.strassenTour', { tourArt: tourArt(r), w: !s ? '' : s.art === 'teil' ? ` · ${heuteTeilText(s)}` : $t('wd.aussendienst.Strecken.heuteSchonGefahrenUhr', { fmtTime: fmtUhrzeit(s.at) }) }),
                   los: () => navigate(`${list}/${r.id}/fahren`),
                 };
               }),
@@ -474,7 +474,7 @@ export function Strecken() {
                         )}
                       </Link>
                       <p className="muted small fa-status">
-                        {s ? $t('wd.aussendienst.Strecken.heuteGefahrenUmUhr', { fmtTime: fmtTime(s.at) }) : $t('wd.aussendienst.Strecken.heuteNochNichtGefahren')}
+                        {s ? $t('wd.aussendienst.Strecken.heuteGefahrenUmUhr', { fmtTime: fmtUhrzeit(s.at) }) : $t('wd.aussendienst.Strecken.heuteNochNichtGefahren')}
                       </p>
                       {!s && !active && (
                         <Link to={`${list}/${r.id}/fahren`} className="btn ez-big fa-los">
