@@ -1,6 +1,6 @@
 // Domain-Typen des PrüfDex-Supabase-Schemas (Spiegel von mobile/src/types.ts +
 // mobile/src/lib/dguv.ts, aber in DB-Schreibweise snake_case).
-// Achtung: PrüfDex hat KEIN land-Feld und KEIN Invite-/Team-System.
+// Achtung: PrüfDex hat KEIN Invite-/Team-System. Das Land des Betriebs (org.land) gibt es erst seit dem 23.12.2026, bei älteren Betrieben ist es leer.
 
 export type ProtectionClass = 'I' | 'II' | 'III';
 export type InspectionResult = 'passed' | 'failed';
@@ -130,4 +130,4 @@ export const MEASUREMENTS: MeasurementDef[] = [
 ];
 
 export const LEGAL_BASIS =
-  'Grundlage: Prüfpflicht des Arbeitgebers (DGUV Vorschrift 3, BetrSichV) — Wiederholungsprüfung ortsveränderlicher elektrischer Betriebsmittel nach DIN EN 50699 (VDE 0702) / DIN EN 50678 (VDE 0701), Nachfolger der zurückgezogenen DIN VDE 0701-0702 — wie im PDF der App. Für Prüfungen nach deutschem Regelwerk (DGUV Vorschrift 3). In Österreich und der Schweiz gelten eigene Vorschriften (AT: ESV 2012; CH: NIV/VUV).';
+  'Grundlage: Prüfpflicht des Arbeitgebers (DGUV Vorschrift 3, BetrSichV) — Wiederholungsprüfung ortsveränderlicher elektrischer Betriebsmittel nach DIN EN 50699 (VDE 0702) / DIN EN 50678 (VDE 0701), Nachfolger der zurückgezogenen DIN VDE 0701-0702 — wie im PDF der App. Für Prüfungen nach deutschem Regelwerk (DGUV Vorschrift 3). In Österreich und der Schweiz gelten eigene Vorschriften (AT: ESV 2012; CH: VUV Art. 32b).';

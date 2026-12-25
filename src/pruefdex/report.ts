@@ -5,9 +5,9 @@
 
 import { fmtDate, fmtDateTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
+import { berichtLand } from './berichtLand';
 import { geraeteStand, skLabel, type GeraeteStand } from './labels';
 import {
-  LEGAL_BASIS,
   RESULT_LABELS,
   type Customer,
   type Device,
@@ -41,6 +41,7 @@ export function buildReportHtml(
   customer: Customer | null,
   rows: DeviceRow[],
 ): string {
+  const { titel, grundlage } = berichtLand(org.land);
   const stand = (r: DeviceRow) => geraeteStand(r.device.next_due_date, r.lastResult);
   const overdue = rows.filter((r) => stand(r) === 'overdue');
   const failed = rows.filter((r) => stand(r) === 'failed');
@@ -74,7 +75,7 @@ export function buildReportHtml(
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>DGUV-V3-Prüfliste — ${esc(customer?.name ?? 'Alle Geräte')}</title>
+<title>${titel} — ${esc(customer?.name ?? 'Alle Geräte')}</title>
 <style>thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}
   body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; color: #16202b; margin: 32px; font-size: 12px; }
   h1 { font-size: 20px; margin: 0 0 2px; color: #1d4ed8; }
@@ -91,7 +92,7 @@ export function buildReportHtml(
 </style>
 </head>
 <body>
-  <h1>DGUV-V3-Prüfliste</h1>
+  <h1>${titel}</h1>
   <div class="meta"><b>${esc(org.name)}</b>${org.address ? ` · ${esc(org.address)}` : ''}</div>
   ${
     customer
@@ -101,7 +102,7 @@ export function buildReportHtml(
       : '<div class="meta">Alle Geräte des Betriebs</div>'
   }
   <div class="meta">Geräte: ${rows.length} · ${offen.join(' · ') || 'keine überfällig'}</div>
-  <div class="legal">${esc(LEGAL_BASIS)}</div>
+  <div class="legal">${esc(grundlage)}</div>
 
   <table>
     <thead>
