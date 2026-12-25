@@ -54,6 +54,9 @@ const vomServer = (e: unknown): boolean => {
 export const rechnungenImZeitraum = (liste: readonly RechnungZeile[], von: string, bis: string): RechnungZeile[] =>
   liste.filter((r) => r.art === 'rechnung' && !r.storniert_durch && r.leistung_von <= bis && r.leistung_bis >= von);
 
+/** 2026-11-30 → 30.11.2026 */
+const tag = (iso: string): string => iso.split('-').reverse().join('.');
+
 /** Alles, was die Person im Formular ändern kann. Vorschau und Server-Fassung geben hier denselben Text. */
 export function inhaltVon(d: RechnungDaten): string {
   const t = (x: unknown) => String(x ?? '').trim();
@@ -120,6 +123,14 @@ export async function einmalErstellen(
     // Die erste Fassung wurde inzwischen storniert, jetzt ist eine neue Rechnung gewollt
     await kennungen.loeschen(p.property_id);
     r = await senden();
+  }
+  if (r.schon && (r.daten.leistung_von !== vorschau.leistung_von || r.daten.leistung_bis !== vorschau.leistung_bis)) {
+    // Die Rechnung für den November kam verspätet an, jetzt entsteht die für Dezember: Beide können richtig sein
+    await kennungen.loeschen(p.property_id);
+    throw fehler(
+      'rechnung_schon',
+      `Dein erster Versuch ist doch gespeichert: Rechnung ${r.nummer}, Leistungszeitraum ${tag(r.daten.leistung_von)} – ${tag(r.daten.leistung_bis)}. Ist sie falsch, storniere sie bitte. Brauchst du zusätzlich die neue Rechnung, tippe noch einmal auf „Rechnung erstellen“.`,
+    );
   }
   if (r.schon && inhaltVon(r.daten) !== inhaltVon(vorschau)) {
     throw fehler('rechnung_schon', `Deine erste Fassung ist schon als Rechnung ${r.nummer} gespeichert. Soll die geänderte Fassung gelten, storniere bitte zuerst diese Rechnung.`);

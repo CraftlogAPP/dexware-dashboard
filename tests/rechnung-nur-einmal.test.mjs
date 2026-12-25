@@ -253,6 +253,17 @@ const tippen = (s, p = anfrage()) => fehlerVon(() => R.einmalErstellen(s.api, p,
   check('ObjektDex, nicht angekommen und neu geöffnet: nichts behauptet, dieselbe Kennung geht noch einmal hinaus', nichts === null && r.nummer === '2026-0001' && s.versucht.length === 2 && s.versucht[0] === s.versucht[1] && browser.size === 0, [nichts, r, s.versucht]);
 }
 {
+  const s = odServer();
+  s.plan.rechnung_erstellen.push('verloren');
+  s.plan.rechnung_liste.push('weg');
+  await tippen(s);
+  const jaenner = anfrage({ leistung_von: '2027-01-01', leistung_bis: '2027-01-31' });
+  const eins = await tippen(s, jaenner);
+  check('ObjektDex, inzwischen anderer Zeitraum: nennt die gespeicherte Rechnung mit Zeitraum, legt nichts an', eins.hint === 'rechnung_schon' && /doch gespeichert: Rechnung 2026-0001, Leistungszeitraum 01\.12\.2026 – 31\.12\.2026\./.test(eins.message) && s.zeilen.length === 1 && browser.size === 0, eins.message);
+  const zwei = await tippen(s, jaenner);
+  check('… erst der nächste Tipp erstellt die neue', zwei.nummer === '2026-0002' && zwei.daten.leistung_von === '2027-01-01' && s.zeilen.length === 2, zwei);
+}
+{
   const zu = globalThis.localStorage;
   globalThis.localStorage = { getItem() { throw new Error('gesperrt'); }, setItem() { throw new Error('gesperrt'); }, removeItem() { throw new Error('gesperrt'); } };
   const s = odServer();
