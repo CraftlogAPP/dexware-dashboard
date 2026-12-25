@@ -266,6 +266,7 @@ const tippen = (s, p = anfrage()) => fehlerVon(() => R.einmalErstellen(s.api, p,
 {
   const seite = quelle('src/objektdex/pages/Rechnung.tsx');
   check('ObjektDex-Seite erstellt nur über einmalErstellen, mit Vorschau und eigener Kennung', !/api\.erstellen\(/.test(seite) && /einmalErstellen\(api, anfrage, daten, api\.kennungen, \(\) => crypto\.randomUUID\(\)\)/.test(seite));
+  check('… frischt beim Zurückkehren in den Tab nur die Liste auf (Getipptes bleibt)', /addEventListener\('visibilitychange', zurueckImTab\)/.test(seite) && /setG\(\(x\) => x && \{ \.\.\.x, liste \}\)/.test(seite));
   check('… klärt die offene Kennung nur beim Öffnen', /!alive \|\| vorbelegt\.current \? null : await dochGespeichert\(api\.kennungen, propertyId, liste\)/.test(seite) && seite.split('dochGespeichert(').length === 2);
   check('… und zeigt vor dem ersten Feld, wenn es für den Zeitraum schon eine Rechnung gibt', /rechnungenImZeitraum\(g\?\.liste \?\? \[\], von, bis\)/.test(seite) && seite.indexOf('{schonDa.length > 0 && (') > 0 && seite.indexOf('{schonDa.length > 0 && (') < seite.indexOf('<h2>Rechnung an</h2>'));
 }

@@ -147,6 +147,25 @@ export function RechnungSeite() {
     };
   }, [api, data, gueltig, role, propertyId, von, bis, tick, nav, base, params]);
 
+  // Zurück in diesem Tab: Inzwischen kann in einem anderen Tab oder am Handy eine Rechnung entstanden sein. Nur die Liste wird
+  // aufgefrischt, Getipptes bleibt stehen.
+  useEffect(() => {
+    if (!api || !gueltig || !isOwnerOrAdmin(role)) return;
+    let alive = true;
+    const zurueckImTab = () => {
+      if (document.visibilityState !== 'visible') return;
+      api.liste(propertyId).then(
+        (liste) => alive && setG((x) => x && { ...x, liste }),
+        () => {}, // ohne Netz bleibt die Liste, wie sie ist
+      );
+    };
+    document.addEventListener('visibilitychange', zurueckImTab);
+    return () => {
+      alive = false;
+      document.removeEventListener('visibilitychange', zurueckImTab);
+    };
+  }, [api, gueltig, role, propertyId]);
+
   // ---------------------------------------------------------------- Vorschlag + Vorschau (rein rechnerisch, wie die App)
   const e = g?.e ?? null;
   const land = landOf(e?.land);
