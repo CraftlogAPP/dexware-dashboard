@@ -90,7 +90,8 @@ export function ObjektdexArea({ app }: { app: AppConfig }) {
 
 /** Echter Betrieb: Supabase-Client + Betrieb/Rolle in den ObjektDex-Kontext übergeben. */
 function LiveBridge({ children }: { children: React.ReactNode }) {
-  const { client, app } = useAppAuth();
+  const { client, app, session } = useAppAuth();
+  const konto = session?.user.id ?? '';
   const { data: org } = useOrg();
   // Land, Zeitzone und Berichtssprache des Betriebs (betrieb.ts) — gesetzt, bevor die Seiten das erste Mal rechnen;
   // das Wörterbuch der Berichtssprache lädt vorab (PDF-Nachweis, Text zum Auftraggeber-Link). DACH auf Deutsch: nichts.
@@ -104,13 +105,13 @@ function LiveBridge({ children }: { children: React.ReactNode }) {
   const value = useMemo(
     () => ({
       data: supabaseData(client, org!.org.id),
-      rechnung: rechnungSupabase(client),
+      rechnung: rechnungSupabase(client, konto),
       orgName: org!.org.name,
       role: parseRole(org!.role),
       demo: false,
       base: `/app/${app.id}`,
     }),
-    [client, org, app.id],
+    [client, konto, org, app.id],
   );
   return <OdProvider value={value}>{children}</OdProvider>;
 }

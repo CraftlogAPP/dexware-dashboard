@@ -6,6 +6,7 @@ import { check, ende, fakeClient, lade, quelle } from './q-helfer.mjs';
 
 const A = await lade('src/installateurdex/geld/api.ts');
 const O = await lade('src/objektdex/rechnungDaten.ts');
+const R = await lade('src/objektdex/rechnung/einmal.ts');
 const NETZ = { data: null, error: { message: 'TypeError: Failed to fetch', code: '' } };
 const fehlerVon = (f) => f().then((x) => ({ wert: x }), (e) => e);
 
@@ -137,65 +138,136 @@ const beleg = quelle('src/installateurdex/geld/Beleg.tsx');
 check('Editor: feste Kennung für neue Belege, die Stufe der Seite geht mit', /id: stored\?\.id \?\? neueId/.test(beleg) && /const \[neueId\] = useState\(/.test(beleg) && /geld\.remind\(stored\.id, stored\.reminderLevel \?\? 0\)/.test(beleg));
 check('Editor: ausgestellter Beleg ersetzt den veralteten Entwurf', /e instanceof SchonAusgestellt\) \{\s*adopt\(e\.beleg\)/.test(beleg));
 
-// ---- ObjektDex: Ohne Einsätze (Monatspauschale) hält am Server nichts eine zweite Rechnung auf ------------------------------
-const pauschale = { property_id: 'p', leistung_von: '2026-12-01', leistung_bis: '2026-12-31', empfaenger: { name: 'Hausverwaltung' }, positionen: [{ text: 'Pauschale Dezember' }], einsatz_ids: [], bemerkung: '' };
-function odServer() {
-  const l = [];
-  const plan = { erstellen: [], liste: [] };
-  const netz = () => new O.RechnungFehler('Keine Verbindung zum Server.');
-  return {
-    l, plan,
-    api: {
-      erstellen: async (p) => {
-        const s = plan.erstellen.shift();
-        if (s === 'weg') throw netz();
-        if (s === 'nein') throw new O.RechnungFehler('Schon abgerechnet', 'rechnung_doppelt', 'P0001');
-        const r = { id: `r${l.length + 1}`, nummer: `2026-000${l.length + 1}`, art: 'rechnung', storniert_durch: null, leistung_von: p.leistung_von, leistung_bis: p.leistung_bis, brutto_cent: 11900, erstellt_am: new Date().toISOString() };
-        l.push(r);
-        if (s === 'verloren') throw netz();
-        return r;
-      },
-      liste: async () => {
-        if (plan.liste.shift() === 'weg') throw netz();
-        return l;
-      },
-      laden: async (id) => l.find((r) => r.id === id),
+// ---- ObjektDex: Der Server kennt die Kennung (NACHTRAG-RECHNUNG-NUR-EINMAL-2026-12-25) und gibt beim zweiten Mal die vorhandene
+//      Rechnung zurück. Hier läuft der echte Aufruf der Seite (rechnungSupabase + rechnung/einmal.ts) gegen einen nachgestellten.
+//      Die offene Kennung liegt im Browser je Konto und Objekt.
+const browser = new Map();
+globalThis.localStorage = { getItem: (k) => browser.get(k) ?? null, setItem: (k, v) => void browser.set(k, String(v)), removeItem: (k) => void browser.delete(k) };
+let kontoNr = 0;
+const anfrage = (o = {}) => ({
+  property_id: 'haus-1', leistung_von: '2026-12-01', leistung_bis: '2026-12-31', empfaenger: { name: 'Hausverwaltung ', anschrift: 'Platz 1', uid: '' },
+  positionen: [{ text: 'Pauschale Dezember', detail: '', menge: 1, einheit: 'Monat', einzelpreis_cent: 12000, art: 'arbeit' }], einsatz_ids: [], bemerkung: '', ...o,
+});
+const datenAus = (p) => ({
+  leistung_von: p.leistung_von, leistung_bis: p.leistung_bis, empfaenger: { ...p.empfaenger, name: p.empfaenger.name.trim(), privat: !!p.empfaenger.privat }, bemerkung: p.bemerkung.trim(),
+  positionen: p.positionen.map((x, i) => ({ nr: i + 1, ...x })), anlage: p.einsatz_ids.map((id) => ({ id })), summen: { brutto_cent: p.positionen.reduce((n, x) => n + x.menge * x.einzelpreis_cent, 0) },
+});
+function odServer(konto = `konto-${++kontoNr}`) {
+  const s = { konto, versucht: [], zeilen: [], gesendet: [], plan: { rechnung_erstellen: [], rechnung_liste: [], rechnung_laden: [] } };
+  const tun = {
+    rechnung_erstellen: ({ p }) => {
+      s.gesendet.push(p.id);
+      const alt = s.zeilen.find((z) => z.id === p.id);
+      const aus = (z) => ({ id: z.id, nummer: z.nummer, daten: z.daten, pruefcode: 'x' });
+      if (alt) return { ...aus(alt), schon: true, storniert: !!alt.storniert_durch };
+      const z = { id: p.id, nummer: `2026-000${s.zeilen.length + 1}`, art: 'rechnung', storniert_durch: null, objekt: p.property_id, daten: datenAus(p), erstellt_am: new Date().toISOString() };
+      s.zeilen.push(z);
+      return aus(z);
+    },
+    rechnung_liste: ({ p_property }) => s.zeilen.filter((z) => z.objekt === p_property).map((z) => ({ ...z, leistung_von: z.daten.leistung_von, leistung_bis: z.daten.leistung_bis, brutto_cent: z.daten.summen.brutto_cent })),
+    rechnung_laden: ({ p_rechnung }) => s.zeilen.find((z) => z.id === p_rechnung),
+  };
+  const client = {
+    rpc: async (name, args) => {
+      const was = s.plan[name].shift();
+      if (name === 'rechnung_erstellen') s.versucht.push(args.p.id);
+      if (was === 'weg') return NETZ;
+      if (was === 'nein') return { data: null, error: { message: 'Schon abgerechnet', hint: 'rechnung_doppelt', code: 'P0001' } };
+      const data = structuredClone(tun[name](args));
+      return was === 'verloren' ? NETZ : { data, error: null };
     },
   };
+  s.oeffnen = () => (s.api = O.rechnungSupabase(client, konto));
+  s.oeffnen();
+  return s;
+}
+let nr = 0;
+const tippen = (s, p = anfrage()) => fehlerVon(() => R.einmalErstellen(s.api, p, datenAus(p), s.api.kennungen, () => `kennung-${++nr}`)).then((r) => r.wert ?? r);
+{
+  const s = odServer();
+  const eins = await tippen(s);
+  const zwei = await tippen(s);
+  check('ObjektDex, ohne Störung: erstellt, eine gewollte zweite Rechnung bleibt möglich', eins.nummer === '2026-0001' && zwei.nummer === '2026-0002' && s.gesendet[0] !== s.gesendet[1], [eins, zwei]);
 }
 {
   const s = odServer();
-  const offen = { current: null };
-  s.plan.erstellen.push('verloren');
-  const r = await O.einmalErstellen(s.api, pauschale, 11900, offen);
-  check('ObjektDex, Antwort verloren: die gespeicherte Rechnung kommt zurück', r.nummer === '2026-0001' && s.l.length === 1 && offen.current === null, r);
+  s.plan.rechnung_erstellen.push('verloren');
+  const r = await tippen(s);
+  check('ObjektDex, Antwort verloren: die gespeicherte Rechnung kommt zurück', r.nummer === '2026-0001' && s.zeilen.length === 1 && browser.size === 0, r);
 }
 {
   const s = odServer();
-  const offen = { current: null };
-  s.plan.erstellen.push('verloren');
-  s.plan.liste.push('weg', 'weg');
-  const eins = await fehlerVon(() => O.einmalErstellen(s.api, pauschale, 11900, offen));
-  const zwei = await fehlerVon(() => O.einmalErstellen(s.api, pauschale, 11900, offen));
-  check('ObjektDex, Netz bleibt weg: nichts behauptet, nichts doppelt angelegt', [eins, zwei].every((e) => /lässt sich gerade nicht nachsehen/.test(e.message)) && s.l.length === 1, [eins.message, s.l.length]);
-  const geaendert = await fehlerVon(() => O.einmalErstellen(s.api, { ...pauschale, bemerkung: 'neu' }, 11900, offen));
-  check('ObjektDex, inzwischen geändert: nennt die gespeicherte Rechnung', /schon als Rechnung 2026-0001 gespeichert/.test(geaendert.message) && s.l.length === 1, geaendert.message);
-  const drei = await O.einmalErstellen(s.api, pauschale, 11900, offen);
-  check('ObjektDex, Netz wieder da: dieselbe Rechnung, keine zweite', drei.nummer === '2026-0001' && s.l.length === 1, s.l.length);
+  s.plan.rechnung_erstellen.push('verloren');
+  s.plan.rechnung_liste.push('weg');
+  const eins = await tippen(s);
+  check('ObjektDex, auch das Nachsehen scheitert: nichts behauptet', /lässt sich gerade nicht nachsehen/.test(eins.message) && s.zeilen.length === 1, eins.message);
+  const anders = anfrage({ bemerkung: 'neu' });
+  const zwei = await tippen(s, anders);
+  check('ObjektDex, inzwischen geändert: nennt die gespeicherte Rechnung, legt nichts an', zwei.hint === 'rechnung_schon' && /schon als Rechnung 2026-0001 gespeichert/.test(zwei.message) && s.zeilen.length === 1, zwei.message);
+  s.zeilen[0].storniert_durch = '2026-0009';
+  const drei = await tippen(s, anders);
+  check('ObjektDex, erste Fassung storniert: die geänderte entsteht als neue Rechnung', drei.nummer === '2026-0002' && drei.daten.bemerkung === 'neu' && s.zeilen.length === 2, drei);
 }
 {
   const s = odServer();
-  const offen = { current: null };
-  s.plan.erstellen.push('weg');
-  const eins = await fehlerVon(() => O.einmalErstellen(s.api, pauschale, 11900, offen));
-  const zwei = await O.einmalErstellen(s.api, pauschale, 11900, offen);
-  check('ObjektDex, erster Versuch kam nicht an: der zweite legt an', /Verbindung/.test(eins.message) && zwei.nummer === '2026-0001' && s.l.length === 1, s.l.length);
-  const absichtlich = await O.einmalErstellen(s.api, pauschale, 11900, offen);
-  check('ObjektDex, ohne Störung bleibt eine gewollte zweite Rechnung möglich', absichtlich.nummer === '2026-0002' && s.l.length === 2);
-  s.plan.erstellen.push('nein');
-  const nein = await fehlerVon(() => O.einmalErstellen(s.api, pauschale, 11900, offen));
-  check('ObjektDex, Ablehnung vom Server: Hinweis bleibt, kein offener Versuch', nein.hint === 'rechnung_doppelt' && offen.current === null);
+  s.plan.rechnung_erstellen.push('verloren', 'verloren', 'weg');
+  s.plan.rechnung_liste.push('weg', 'weg', 'weg');
+  for (let i = 0; i < 3; i++) await tippen(s);
+  const r = await tippen(s);
+  check('ObjektDex, viermal getippt bei schlechtem Netz: eine Rechnung', r.nummer === '2026-0001' && s.zeilen.length === 1 && new Set(s.gesendet).size === 1, s.gesendet);
 }
-check('ObjektDex-Seite erstellt nur über einmalErstellen', !/api\.erstellen\(/.test(quelle('src/objektdex/pages/Rechnung.tsx')) && /einmalErstellen\(api, entwurf/.test(quelle('src/objektdex/pages/Rechnung.tsx')));
+{
+  const s = odServer();
+  s.plan.rechnung_erstellen.push('weg');
+  const eins = await tippen(s);
+  const zwei = await tippen(s);
+  check('ObjektDex, erster Versuch kam nicht an: der zweite legt an', /Verbindung/.test(eins.message) && zwei.nummer === '2026-0001' && s.zeilen.length === 1, s.zeilen.length);
+  s.plan.rechnung_erstellen.push('nein');
+  const nein = await tippen(s);
+  check('ObjektDex, Ablehnung vom Server: Hinweis bleibt', nein.hint === 'rechnung_doppelt' && s.zeilen.length === 1, nein);
+  s.plan.rechnung_erstellen.push('verloren');
+  s.plan.rechnung_liste.push('weg');
+  await tippen(s);
+  const anderes = await tippen(s, anfrage({ property_id: 'haus-2' }));
+  check('ObjektDex, anderes Objekt: eigene Kennung, eigene Rechnung', anderes.nummer === '2026-0003', anderes);
+}
+{
+  const s = odServer();
+  browser.clear();
+  s.plan.rechnung_erstellen.push('verloren');
+  s.plan.rechnung_liste.push('weg');
+  await tippen(s);
+  check('ObjektDex, Ausgang offen: Die Kennung liegt je Konto und Objekt im Browser', browser.get(`objektdex.rechnungOffen.${s.konto}.haus-1`) === s.gesendet[0], [...browser]);
+  s.oeffnen();
+  const doch = await R.dochGespeichert(s.api.kennungen, 'haus-1', await s.api.liste('haus-1'));
+  check('ObjektDex, Seite neu geöffnet: nennt die trotz Abbruch gespeicherte Rechnung, einmal', doch?.nummer === '2026-0001' && browser.size === 0 && (await R.dochGespeichert(s.api.kennungen, 'haus-1', await s.api.liste('haus-1'))) === null, doch);
+}
+{
+  const s = odServer();
+  s.plan.rechnung_erstellen.push('weg');
+  s.plan.rechnung_liste.push('weg');
+  await tippen(s);
+  s.oeffnen();
+  const nichts = await R.dochGespeichert(s.api.kennungen, 'haus-1', await s.api.liste('haus-1'));
+  const r = await tippen(s);
+  check('ObjektDex, nicht angekommen und neu geöffnet: nichts behauptet, dieselbe Kennung geht noch einmal hinaus', nichts === null && r.nummer === '2026-0001' && s.versucht.length === 2 && s.versucht[0] === s.versucht[1] && browser.size === 0, [nichts, r, s.versucht]);
+}
+{
+  const zu = globalThis.localStorage;
+  globalThis.localStorage = { getItem() { throw new Error('gesperrt'); }, setItem() { throw new Error('gesperrt'); }, removeItem() { throw new Error('gesperrt'); } };
+  const s = odServer();
+  s.plan.rechnung_erstellen.push('verloren');
+  s.plan.rechnung_liste.push('weg');
+  await tippen(s);
+  const r = await tippen(s);
+  globalThis.localStorage = zu;
+  check('ObjektDex, Browser-Speicher gesperrt: solange die Seite offen ist, trotzdem nur eine Rechnung', r.nummer === '2026-0001' && s.zeilen.length === 1, r);
+}
+{
+  const seite = quelle('src/objektdex/pages/Rechnung.tsx');
+  check('ObjektDex-Seite erstellt nur über einmalErstellen, mit Vorschau und eigener Kennung', !/api\.erstellen\(/.test(seite) && /einmalErstellen\(api, anfrage, daten, api\.kennungen, \(\) => crypto\.randomUUID\(\)\)/.test(seite));
+  check('… klärt die offene Kennung nur beim Öffnen', /!alive \|\| vorbelegt\.current \? null : await dochGespeichert\(api\.kennungen, propertyId, liste\)/.test(seite) && seite.split('dochGespeichert(').length === 2);
+  check('… und zeigt vor dem ersten Feld, wenn es für den Zeitraum schon eine Rechnung gibt', /rechnungenImZeitraum\(g\?\.liste \?\? \[\], von, bis\)/.test(seite) && seite.indexOf('{schonDa.length > 0 && (') > 0 && seite.indexOf('{schonDa.length > 0 && (') < seite.indexOf('<h2>Rechnung an</h2>'));
+}
 
 ende();

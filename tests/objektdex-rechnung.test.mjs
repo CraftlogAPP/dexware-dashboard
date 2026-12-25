@@ -43,10 +43,11 @@ const teil = (t) => console.log(`\n${t}`);
 
 // ---------------------------------------------------------------------------- 1. gleiche Dateien wie die App
 teil('[1] Gemeinsame Dateien byte-gleich mit der App');
-const GEMEINSAM = ['kern.ts', 'qr.ts', 'vorlage.ts'];
+const GEMEINSAM = ['kern.ts', 'qr.ts', 'vorlage.ts', 'einmal.ts'];
 const appDir = path.join(OD, 'mobile', 'src', 'rechnung');
 if (existsSync(path.join(appDir, 'kern.ts'))) {
-  for (const f of GEMEINSAM) {
+  // einmal.ts gibt es in der App erst nach 1.1.15
+  for (const f of GEMEINSAM.filter((x) => x !== 'einmal.ts' || existsSync(path.join(appDir, x)))) {
     const a = readFileSync(path.join(appDir, f), 'utf8').replace(/\r\n/g, '\n');
     const b = liesWeb(`src/objektdex/rechnung/${f}`);
     check(`${f} gleich in App und Dashboard`, a === b, a === b ? '' : `App ${a.length} Zeichen, Dashboard ${b.length} Zeichen`);

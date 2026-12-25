@@ -9,7 +9,8 @@ import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { istGratisGrenze } from '../../lib/proStand';
 import { useOd } from '../context';
 import { einsaetzeMitMangel, nurMangel, vorabAngehakt } from '../nachweisRegeln';
-import { einmalErstellen, einsatzInfo, hintVon, type OffenerVersuch } from '../rechnungDaten';
+import { einsatzInfo, hintVon } from '../rechnungDaten';
+import { dochGespeichert, einmalErstellen, rechnungenImZeitraum } from '../rechnung/einmal';
 import {
   anlageAus,
   ARBEITSKOSTEN_TEXT,
@@ -102,6 +103,8 @@ export function RechnungSeite() {
   const [bemerkung, setBemerkung] = useState('');
   const [zeigeEinsaetze, setZeigeEinsaetze] = useState(false);
   const [tick, setTick] = useState(0);
+  /** Beim letzten Mal kam keine Antwort, die Rechnung ist aber gespeichert */
+  const [dochDa, setDochDa] = useState<RechnungZeile | null>(null);
   const vorbelegt = useRef(false);
 
   useEffect(() => {
@@ -123,10 +126,13 @@ export function RechnungSeite() {
           data.proStatus().catch(() => null),
           data.listDefects().catch(() => null),
         ]);
+        // Nur beim Öffnen: Mitten im Bearbeiten wäre die Kennung sonst weg
+        const doch = !alive || vorbelegt.current ? null : await dochGespeichert(api.kennungen, propertyId, liste);
         if (!alive) return;
         setG({ e, property: props.find((p) => p.id === propertyId), services: services.filter((s) => s.property_id === propertyId), ops, mitMangel: defects && einsaetzeMitMangel(defects), liste, pro });
         if (!vorbelegt.current) {
           vorbelegt.current = true;
+          setDochDa(doch);
           setEmpf(obj.empfaenger);
           setPreise(obj.preise?.objekt || Object.keys(obj.preise?.leistungen ?? {}).length ? obj.preise : { objekt: { art: 'stunde', cent: 0 }, leistungen: {} });
           setModus(obj.modus === 'je_einsatz' ? 'je_einsatz' : 'je_leistung');
@@ -153,6 +159,7 @@ export function RechnungSeite() {
     [ops, mitMangel],
   );
   const abgerechnet = useMemo(() => schonAbgerechnet(g?.liste ?? []), [g]);
+  const schonDa = useMemo(() => rechnungenImZeitraum(g?.liste ?? [], von, bis).filter((r) => r.id !== dochDa?.id), [g, von, bis, dochDa]);
   const offen = useMemo(() => infos.filter((i) => !abgerechnet.has(i.id)), [infos, abgerechnet]);
   const nichtVorab = useMemo(() => new Set(ops.filter((o) => !vorabAngehakt(o, mitMangel)).map((o) => o.id)), [ops, mitMangel]);
   const angehakt = useCallback((id: string) => wahl.get(id) ?? !nichtVorab.has(id), [wahl, nichtVorab]);
@@ -230,9 +237,6 @@ export function RechnungSeite() {
   const [blockiert, setBlockiert] = useState(false);
   const busy = useRef(false);
 
-  /** Erstellen ohne Antwort: Vor dem nächsten Versuch wird nachgesehen, ob die Rechnung doch gespeichert ist */
-  const offenerVersuch = useRef<OffenerVersuch | null>(null);
-
   async function erstellen() {
     if (!api || busy.current) return;
     busy.current = true;
@@ -245,8 +249,8 @@ export function RechnungSeite() {
       // Empfänger + Preise fürs nächste Mal merken (scheitert das, geht die Rechnung trotzdem)
       await api.objektSpeichern(propertyId, empf, preise, modus).catch(() => {});
       setSchritt(1);
-      const entwurf = { property_id: propertyId, leistung_von: von, leistung_bis: bis, empfaenger: empf, positionen, einsatz_ids: vorschlag.einsatzIds, bemerkung };
-      box.r = await einmalErstellen(api, entwurf, daten.summen.brutto_cent, offenerVersuch);
+      const anfrage = { property_id: propertyId, leistung_von: von, leistung_bis: bis, empfaenger: empf, positionen, einsatz_ids: vorschlag.einsatzIds, bemerkung };
+      box.r = await einmalErstellen(api, anfrage, daten, api.kennungen, () => crypto.randomUUID());
       setSchritt(2);
       return rechnungHtml(box.r.daten, { pruefcode: box.r.pruefcode });
     };
@@ -269,7 +273,7 @@ export function RechnungSeite() {
         else if (h === 'rechnung_einrichtung') nav(`${base}/rechnungen/firmendaten?weiter=${encodeURIComponent(params.toString())}`);
         else {
           setFehler({ text: h === 'rechnung_doppelt' ? `Schon abgerechnet: ${text}` : text });
-          if (h === 'rechnung_doppelt' || h === 'rechnung_eingabe') setTick((t) => t + 1);
+          if (h === 'rechnung_doppelt' || h === 'rechnung_schon' || h === 'rechnung_eingabe') setTick((t) => t + 1);
         }
       }
     } finally {
@@ -359,6 +363,20 @@ export function RechnungSeite() {
         Leistungszeitraum {zeitraumText(von, bis)} · <Link to={zurueck}>Zeitraum ändern</Link> · <Link to={`${base}/rechnungen?objekt=${propertyId}`}>Erstellte Rechnungen</Link>
       </p>
       {!api.speichertEcht && <div className="info-box">Beispieldaten: Du siehst eine Vorschau. Gespeichert wird nichts.</div>}
+      {dochDa && (
+        <div className="info-box">
+          Trotz Abbruch gespeichert: Rechnung {dochDa.nummer} vom {tagText(dochDa.datum)} über {geld(dochDa.brutto_cent, dochDa.waehrung)}, Leistungszeitraum{' '}
+          {zeitraumText(dochDa.leistung_von, dochDa.leistung_bis)}. <Link to={`${base}/rechnungen?objekt=${propertyId}`}>Ansehen</Link>
+        </div>
+      )}
+      {schonDa.length > 0 && (
+        <div className="info-box">
+          {schonDa.length === 1
+            ? `Für diesen Zeitraum gibt es schon die Rechnung ${schonDa[0].nummer} vom ${tagText(schonDa[0].datum)} über ${geld(schonDa[0].brutto_cent, schonDa[0].waehrung)}.`
+            : `Für diesen Zeitraum gibt es schon ${schonDa.length} Rechnungen: ${schonDa.slice(0, 3).map((r) => r.nummer).join(', ')}${schonDa.length > 3 ? ' …' : ''}.`}{' '}
+          <Link to={`${base}/rechnungen?objekt=${propertyId}`}>Ansehen</Link>
+        </div>
+      )}
       {api.speichertEcht && proNein && (
         <div className="info-box">
           Rechnungen erstellen gehört zu ObjektDex Pro — die Vorschau kannst du dir schon ansehen. <Link to={`${base}/abo`}>Zu Pro</Link>

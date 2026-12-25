@@ -15,6 +15,10 @@
       "grund": "Rechnungen gibt es nur in deutscher Oberfläche für Betriebe in DE/AT/CH (wie die App lib/dach.ts rechnungenSichtbar: deutsche Umsatzsteuer-/Rechnungstexte) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
     },
     {
+      "datei": "src/objektdex/rechnung/einmal.ts",
+      "grund": "Rechnungen gibt es nur in deutscher Oberfläche für Betriebe in DE/AT/CH (wie die App lib/dach.ts rechnungenSichtbar: deutsche Umsatzsteuer-/Rechnungstexte) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
+    },
+    {
       "datei": "src/objektdex/rechnung/kern.ts",
       "grund": "Rechnungen gibt es nur in deutscher Oberfläche für Betriebe in DE/AT/CH (wie die App lib/dach.ts rechnungenSichtbar: deutsche Umsatzsteuer-/Rechnungstexte) — im Ausland ausgeblendet (src/objektdex/dach.ts)"
     },

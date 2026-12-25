@@ -11,21 +11,11 @@ import type {
   GespeicherteRechnung,
   Modus,
   ObjektRechnung,
-  PositionEntwurf,
   PreisListe,
   RechnungZeile,
 } from './rechnung/kern';
+import type { ErstellteRechnung, Kennungen, RechnungAnfrage } from './rechnung/einmal';
 import type { OdOperation } from './types';
-
-export interface RechnungEntwurf {
-  property_id: string;
-  leistung_von: string;
-  leistung_bis: string;
-  empfaenger: Empfaenger;
-  positionen: PositionEntwurf[];
-  einsatz_ids: string[];
-  bemerkung: string;
-}
 
 export interface OdRechnungApi {
   /** Firmendaten + nächste Nummer (nur Inhaber/Verwalter, sonst Fehler mit hint rechnung_rolle) */
@@ -33,8 +23,13 @@ export interface OdRechnungApi {
   einrichtungSpeichern(d: EinrichtungDaten, naechste: string | null): Promise<Einrichtung>;
   objekt(propertyId: string): Promise<ObjektRechnung>;
   objektSpeichern(propertyId: string, empfaenger: Empfaenger, preise: PreisListe, modus: Modus): Promise<void>;
-  /** Pro am Server (gratis_grenze_rechnung), vergibt die Nummer */
-  erstellen(p: RechnungEntwurf): Promise<GespeicherteRechnung>;
+  /**
+   * Pro am Server (gratis_grenze_rechnung), vergibt die Nummer. Dieselbe `id` noch einmal → die vorhandene Rechnung mit
+   * `schon` (NACHTRAG-RECHNUNG-NUR-EINMAL-2026-12-25). Seiten rufen einmalErstellen (rechnung/einmal.ts).
+   */
+  erstellen(p: RechnungAnfrage & { id: string }): Promise<ErstellteRechnung>;
+  /** Kennung je Objekt, solange offen ist, ob die Rechnung gespeichert wurde */
+  kennungen: Kennungen;
   /** auch ohne Pro */
   stornieren(id: string, grund: string): Promise<GespeicherteRechnung>;
   liste(propertyId?: string | null): Promise<RechnungZeile[]>;
@@ -64,7 +59,36 @@ function fehler(error: { message: string; hint?: string | null; code?: string })
   return new RechnungFehler(text ? text.charAt(0).toUpperCase() + text.slice(1) : 'Das hat nicht geklappt.', error.hint ?? '', code);
 }
 
-export function rechnungSupabase(sb: SupabaseClient): OdRechnungApi {
+const offeneKennungen = new Map<string, string>(); // gilt auch, wenn der Browser-Speicher gesperrt oder voll ist
+/** Je Konto und Objekt im Browser: übersteht Neuladen und Schließen, bis der Ausgang geklärt ist (rechnung/einmal.ts). */
+function kennungenImBrowser(konto: string): Kennungen {
+  const schluessel = (objekt: string) => `objektdex.rechnungOffen.${konto}.${objekt}`;
+  const speicher = <T>(tun: (s: Storage) => T): T | null => {
+    try {
+      return tun(localStorage);
+    } catch {
+      return null;
+    }
+  };
+  return {
+    async lesen(objekt) {
+      const k = schluessel(objekt);
+      return offeneKennungen.get(k) ?? speicher((s) => s.getItem(k));
+    },
+    async merken(objekt, id) {
+      const k = schluessel(objekt);
+      offeneKennungen.set(k, id);
+      speicher((s) => s.setItem(k, id));
+    },
+    async loeschen(objekt) {
+      const k = schluessel(objekt);
+      offeneKennungen.delete(k);
+      speicher((s) => s.removeItem(k));
+    },
+  };
+}
+
+export function rechnungSupabase(sb: SupabaseClient, konto: string): OdRechnungApi {
   async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise<T> {
     const { data, error } = await sb.rpc(name, args);
     if (error) throw fehler(error);
@@ -77,65 +101,12 @@ export function rechnungSupabase(sb: SupabaseClient): OdRechnungApi {
     objekt: (propertyId) => rpc<ObjektRechnung>('rechnung_objekt_laden', { p_property: propertyId }),
     objektSpeichern: (propertyId, empfaenger, preise, modus) =>
       rpc<void>('rechnung_objekt_speichern', { p_property: propertyId, p_empfaenger: empfaenger, p_preise: preise, p_modus: modus }),
-    erstellen: (p) => rpc<GespeicherteRechnung>('rechnung_erstellen', { p }),
+    erstellen: (p) => rpc<ErstellteRechnung>('rechnung_erstellen', { p }),
+    kennungen: kennungenImBrowser(konto),
     stornieren: (id, grund) => rpc<GespeicherteRechnung>('rechnung_stornieren', { p_rechnung: id, p_grund: grund }),
     liste: async (propertyId) => (await rpc<RechnungZeile[] | null>('rechnung_liste', { p_property: propertyId ?? null })) ?? [],
     laden: (id) => rpc<GespeicherteRechnung>('rechnung_laden', { p_rechnung: id }),
   };
-}
-
-/** Erstellen, dessen Antwort nie ankam: Die Rechnung kann am Server trotzdem gespeichert sein. */
-export interface OffenerVersuch {
-  entwurf: RechnungEntwurf;
-  brutto_cent: number;
-  seit: number;
-}
-
-/**
- * Rechnung erstellen, höchstens einmal: Bleibt die Antwort aus, wird nachgesehen, ob sie doch gespeichert ist, und zwar auch
- * vor dem nächsten Versuch. Den Doppel-Schutz des Servers haben nur Rechnungen mit Einsätzen, nicht die mit Pauschale oder Material.
- * `offen` gehört zur Seite und merkt sich den Versuch ohne Antwort.
- */
-export async function einmalErstellen(api: OdRechnungApi, entwurf: RechnungEntwurf, bruttoCent: number, offen: { current: OffenerVersuch | null }): Promise<GespeicherteRechnung> {
-  const nachsehen = async (v: OffenerVersuch): Promise<GespeicherteRechnung | null> => {
-    try {
-      const neu = (await api.liste(v.entwurf.property_id)).find(
-        (r) =>
-          r.art === 'rechnung' &&
-          !r.storniert_durch &&
-          r.leistung_von === v.entwurf.leistung_von &&
-          r.leistung_bis === v.entwurf.leistung_bis &&
-          r.brutto_cent === v.brutto_cent &&
-          Date.parse(r.erstellt_am) > v.seit - 5 * 60000, // 5 Minuten für eine falsch gehende Uhr
-      );
-      return neu ? await api.laden(neu.id) : null;
-    } catch {
-      throw new RechnungFehler(
-        'Die Verbindung ist abgebrochen. Ob die Rechnung schon gespeichert ist, lässt sich gerade nicht nachsehen. Bitte Internet prüfen und noch einmal erstellen. Vorher wird nachgesehen, damit keine zweite Rechnung entsteht.',
-        'rechnung_offen',
-      );
-    }
-  };
-  const alt = offen.current;
-  if (alt) {
-    const da = await nachsehen(alt);
-    if (da && JSON.stringify(alt.entwurf) !== JSON.stringify(entwurf)) {
-      throw new RechnungFehler(`Deine erste Fassung ist schon als Rechnung ${da.nummer} gespeichert. Soll die geänderte Fassung gelten, storniere bitte zuerst diese Rechnung.`, 'rechnung_offen');
-    }
-    offen.current = null;
-    if (da) return da;
-  }
-  const versuch: OffenerVersuch = { entwurf, brutto_cent: bruttoCent, seit: Date.now() };
-  try {
-    return await api.erstellen(entwurf);
-  } catch (err) {
-    if (hintVon(err) || (err as { code?: string } | null)?.code) throw err; // der Server hat geantwortet: nichts gespeichert
-    offen.current = versuch;
-    const da = await nachsehen(versuch);
-    if (!da) throw err;
-    offen.current = null;
-    return da;
-  }
 }
 
 /** Beispieldaten (Dev-Vorschau): Firmendaten vorbelegt, Vorschau möglich — Erstellen speichert nichts. */
@@ -185,6 +156,7 @@ export function rechnungDemo(orgName: string, land: 'DE' | 'AT' | 'CH' = 'DE'): 
       objekte.set(id, { gespeichert: true, empfaenger, preise, modus, objekt: { name: '', anschrift: '', auftraggeber: '', kontakt: '' } });
     },
     erstellen: nein,
+    kennungen: { lesen: async () => null, merken: async () => {}, loeschen: async () => {} },
     stornieren: nein,
     liste: async () => [],
     laden: nein,
