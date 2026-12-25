@@ -103,8 +103,8 @@ export function RechnungSeite() {
   const [bemerkung, setBemerkung] = useState('');
   const [zeigeEinsaetze, setZeigeEinsaetze] = useState(false);
   const [tick, setTick] = useState(0);
-  /** Beim letzten Mal kam keine Antwort, die Rechnung ist aber gespeichert */
-  const [dochDa, setDochDa] = useState<RechnungZeile | null>(null);
+  /** Beim letzten Mal kam keine Antwort, die Rechnung ist aber gespeichert: ihre Kennung */
+  const [dochId, setDochId] = useState<string | null>(null);
   const vorbelegt = useRef(false);
 
   useEffect(() => {
@@ -128,11 +128,11 @@ export function RechnungSeite() {
         ]);
         // Nur beim Öffnen: Mitten im Bearbeiten wäre die Kennung sonst weg
         const doch = !alive || vorbelegt.current ? null : await dochGespeichert(api.kennungen, propertyId, liste);
+        if (doch) setDochId(doch.id); // auch wenn inzwischen neu geladen wird: Ein zweites Mal wird nicht mehr gefunden
         if (!alive) return;
         setG({ e, property: props.find((p) => p.id === propertyId), services: services.filter((s) => s.property_id === propertyId), ops, mitMangel: defects && einsaetzeMitMangel(defects), liste, pro });
         if (!vorbelegt.current) {
           vorbelegt.current = true;
-          setDochDa(doch);
           setEmpf(obj.empfaenger);
           setPreise(obj.preise?.objekt || Object.keys(obj.preise?.leistungen ?? {}).length ? obj.preise : { objekt: { art: 'stunde', cent: 0 }, leistungen: {} });
           setModus(obj.modus === 'je_einsatz' ? 'je_einsatz' : 'je_leistung');
@@ -159,7 +159,8 @@ export function RechnungSeite() {
     [ops, mitMangel],
   );
   const abgerechnet = useMemo(() => schonAbgerechnet(g?.liste ?? []), [g]);
-  const schonDa = useMemo(() => rechnungenImZeitraum(g?.liste ?? [], von, bis).filter((r) => r.id !== dochDa?.id), [g, von, bis, dochDa]);
+  const dochDa = g?.liste.find((r) => r.id === dochId && !r.storniert_durch);
+  const schonDa = useMemo(() => rechnungenImZeitraum(g?.liste ?? [], von, bis).filter((r) => r.id !== dochId), [g, von, bis, dochId]);
   const offen = useMemo(() => infos.filter((i) => !abgerechnet.has(i.id)), [infos, abgerechnet]);
   const nichtVorab = useMemo(() => new Set(ops.filter((o) => !vorabAngehakt(o, mitMangel)).map((o) => o.id)), [ops, mitMangel]);
   const angehakt = useCallback((id: string) => wahl.get(id) ?? !nichtVorab.has(id), [wahl, nichtVorab]);
