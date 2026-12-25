@@ -61,6 +61,9 @@ export type StoredProfile = InvoiceProfile & {
   accounting?: AccountingSettings;
 };
 
+/** Geänderte Felder fürs Speichern, oder eine Funktion, die sie aus dem frisch gelesenen Stand rechnet */
+export type ProfilAenderung = Partial<StoredProfile> | ((frisch: StoredProfile) => Partial<StoredProfile>);
+
 export type StoredArticle = Article & { id: string; usedAt?: string; updatedAt?: string };
 export interface Catalog {
   supplier: string;
@@ -140,8 +143,11 @@ export interface GeldData {
    */
   remind(id: string, stufe: number): Promise<{ level: number; schon?: boolean }>;
   profile(orgId: string, land: Land, fallbackName: string): Promise<StoredProfile>;
-  /** Liest das aktuelle Profil frisch und schreibt nur die übergebenen Felder darüber (kein Überschreiben fremder Änderungen). */
-  saveProfile(orgId: string, land: Land, fallbackName: string, patch: Partial<StoredProfile>): Promise<StoredProfile>;
+  /**
+   * Liest das aktuelle Profil frisch und schreibt nur die übergebenen Felder darüber (kein Überschreiben fremder Änderungen).
+   * `patch` als Funktion bekommt diesen frischen Stand. Nichts zu ändern → nichts gesendet. Darf nur der Inhaber.
+   */
+  saveProfile(orgId: string, land: Land, fallbackName: string, patch: ProfilAenderung): Promise<StoredProfile>;
 
   /** Server-Suche (RPC article_search). onlySupplier: "" = nur eigene Artikel. */
   searchArticles(q: string, limit: number, onlySupplier?: string): Promise<StoredArticle[]>;
@@ -689,9 +695,14 @@ export function supabaseGeld(sb: SupabaseClient): GeldData {
     profile: readProfile,
     async saveProfile(orgId, land, fallbackName, patch) {
       const cur = await readProfile(orgId, land, fallbackName);
-      const next = { ...cur, ...patch };
-      const { error } = await sb.from('org').update({ invoice_profile: next }).eq('id', orgId);
+      const neu = typeof patch === 'function' ? patch(cur) : patch;
+      if (!Object.keys(neu).length) return cur;
+      // Steuersatz noch einmal gegen das Land prüfen: Es kann inzwischen in der App umgestellt worden sein
+      const next = vollesProfil(cur.land, cur.legalName, { ...cur, ...neu });
+      const { data, error } = await sb.from('org').update({ invoice_profile: next }).eq('id', orgId).select('id');
       if (error) dbError('Rechnungsdaten konnten nicht gespeichert werden', error);
+      // Fehlt das Recht, ändert der Server still nichts
+      if (!data?.length) dbError('Rechnungsdaten konnten nicht gespeichert werden', { code: '42501' });
       return next;
     },
 

@@ -295,12 +295,16 @@ function Editor({ initial }: { initial: Loaded }) {
   /** Entwurf speichern + Preisliste lernt mit (wie App persist). Liefert die ID. */
   async function persist(): Promise<string> {
     const id = await geld.saveDraft({ id: stored?.id ?? neueId, orgId: org.id, kind: draft.kind, siteId, inspectionId: stored?.inspectionId ?? initial.inspectionId, data: draft });
-    const learned = learnPrices(profile, draft.lines);
-    if (learned) {
+    // Gelernt wird in die Preisliste, wie sie am Server steht: Die App kann inzwischen andere Artikel dazugelernt haben
+    const gelernt = (p: StoredProfile): Partial<StoredProfile> => {
+      const materialPrices = learnPrices(p, draft.lines);
+      return materialPrices ? { materialPrices } : {};
+    };
+    if (learnPrices(profile, draft.lines)) {
       geld
-        .saveProfile(org.id, org.land, org.name, { materialPrices: learned })
+        .saveProfile(org.id, org.land, org.name, gelernt)
         .then(setProfile)
-        .catch(() => {}); // still wie in der App
+        .catch(() => setProfile((p) => ({ ...p, ...gelernt(p) }))); // still wie in der App, hier gilt es weiter
     }
     return id;
   }

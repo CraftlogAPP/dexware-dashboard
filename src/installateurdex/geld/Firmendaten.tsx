@@ -1,9 +1,10 @@
 // Firmendaten für Rechnung & Angebot — wie App InvoiceProfileScreen (org.invoice_profile): Anschrift, UID/Steuernummer,
 // Bank, Stundensatz, Anfahrt, Takt, Zahlungsziel, Kleinunternehmer, Nummern-Präfixe, Buchhaltungskonten (DATEV/BMD).
 // Speichern nur Inhaber (RLS org).
-// Gespeichert werden nur diese Felder — Preisliste und Preisregel im selben Profil bleiben unangetastet.
+// Gespeichert wird nur, was hier geändert wurde (firmendatenAendern.ts) — Preisliste und Preisregel im selben Profil bleiben
+// unangetastet, ebenso, was inzwischen in der App geändert wurde.
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
@@ -11,16 +12,9 @@ import { useInst } from '../context';
 import type { StoredProfile } from './api';
 import { steuersaetze } from './invoice';
 import { cleanAccounting, resolveAccounting, revenueKeys, revenueLabel, type AccountingSettings } from './accountingExport';
+import { centsToText, firmenFelder, geaenderteFirmendaten, ibanVon, textToCents, type FirmenFelder } from './firmendatenAendern';
 import { errText } from './util';
-import { parseEuro } from '../vertrag/vertragLogik';
 
-// wie App InvoiceProfileScreen
-const centsToText = (c?: number) => (c ? (c / 100).toFixed(2).replace('.', ',') : '');
-// Tausenderpunkt: „1.500“ = 1.500 € — wie App
-const textToCents = (s: string) => {
-  const c = parseEuro(s);
-  return c != null && c > 0 && c < 10_000_000 ? c : undefined;
-};
 const IBAN_RE = /^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/;
 
 export function Firmendaten() {
@@ -50,6 +44,8 @@ function Form({ initial }: { initial: StoredProfile }) {
   // Ungespeicherte Änderungen nicht beim Wegklicken verlieren
   const [dirty, setDirty] = useState(false);
   useUnsavedGuard(dirty);
+  // Vergleich beim Speichern: der geladene Stand, dahinter alles, was schon hinausging, ohne dass eine Antwort kam
+  const staende = useRef<FirmenFelder[]>([firmenFelder(initial)]);
   const set = <K extends keyof StoredProfile>(k: K, v: StoredProfile[K]) => {
     setMsg(null);
     setDirty(true);
@@ -72,7 +68,7 @@ function Form({ initial }: { initial: StoredProfile }) {
 
   async function save() {
     if (saving) return;
-    const iban = p.iban?.replace(/\s+/g, '').toUpperCase();
+    const iban = ibanVon(p);
     if (iban && !IBAN_RE.test(iban)) {
       setMsg({ ok: false, text: 'IBAN prüfen: Die IBAN sieht nicht vollständig aus.' });
       return;
@@ -80,34 +76,19 @@ function Form({ initial }: { initial: StoredProfile }) {
     setSaving(true);
     setMsg(null);
     try {
-      const patch: Partial<StoredProfile> = {
-        legalName: p.legalName,
-        street: p.street,
-        zip: p.zip,
-        city: p.city,
-        land: p.land,
-        phone: p.phone,
-        email: p.email,
-        uid: p.uid?.trim().toUpperCase() || undefined,
-        taxNumber: p.taxNumber,
-        kleinunternehmer: p.kleinunternehmer,
-        vatRate: p.vatRate,
-        iban: iban || undefined,
-        bic: p.bic,
-        hourlyRateCents: textToCents(rate),
-        travelFlatCents: textToCents(travel),
-        laborStepMinutes: p.laborStepMinutes,
-        paymentDays: p.paymentDays,
-        prefix: p.prefix,
-        quotePrefix: p.quotePrefix,
-        accounting: cleanAccounting(p.accounting),
-      };
-      const next = await ext.geld.saveProfile(org.id, org.land, org.name, patch);
+      const jetzt = firmenFelder(p, rate, travel);
+      const alt = staende.current.slice();
+      staende.current.push(jetzt);
+      const next = await ext.geld.saveProfile(org.id, org.land, org.name, (frisch) => geaenderteFirmendaten(alt, jetzt, frisch));
+      // Ab hier gilt der gespeicherte Stand, auch mit dem, was inzwischen in der App geändert wurde
+      staende.current = [firmenFelder(next)];
       setP(next);
+      setRate(centsToText(next.hourlyRateCents));
+      setTravel(centsToText(next.travelFlatCents));
       setDirty(false);
       setMsg({ ok: true, text: 'Gespeichert.' });
     } catch (e) {
-      setMsg({ ok: false, text: `${errText(e)} (nur der Inhaber kann das ändern)` });
+      setMsg({ ok: false, text: errText(e) });
     } finally {
       setSaving(false);
     }

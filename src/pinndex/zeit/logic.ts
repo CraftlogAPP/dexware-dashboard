@@ -590,3 +590,25 @@ export function isoAus(tag: string, zeit: string): string | null {
 
 /** Grund geprüft wie am Server (mind. 3 Zeichen, höchstens 300). */
 export const grundOk = (g: string) => g.trim().length >= 3 && g.trim().length <= 300;
+
+/**
+ * Beginn und Ende aus dem Korrektur-Formular (Uhrzeiten zum Tag `basisTag`). `alt` = der geöffnete Block, fehlt beim Nachtragen.
+ * Ein eingetragenes Ende lässt sich ändern, aber nicht mehr entfernen (25.12.2026, wie in der App). Offen bleiben darf nur eine
+ * Zeit, die beim Öffnen noch lief.
+ */
+export function zeitenAusFormular(
+  w: { beginn: string; ende: string; folgetag: boolean },
+  basisTag: string,
+  alt?: Pick<ZeitBlock, 'beginn' | 'ende'>,
+): { fehler: string } | { fehler: null; beginn: string; ende: string | null } {
+  if (alt?.ende && !w.ende.trim()) return { fehler: 'Ein Ende, das schon eingetragen war, bleibt Pflicht.' };
+  // Unverändert gelassenes Feld behält den gestempelten Wert (mit Sekunden) — sonst zählt es als Änderung (Klicktest 01.12.)
+  const beginn = alt && w.beginn.trim() === uhr(alt.beginn) ? alt.beginn : isoAus(basisTag, w.beginn);
+  const altFolgetag = !!alt?.ende && dayKey(new Date(alt.ende)) !== dayKey(new Date(alt.beginn));
+  const endeAlt = alt?.ende && w.ende.trim() === uhr(alt.ende) && w.folgetag === altFolgetag ? alt.ende : null;
+  let ende = endeAlt ?? (w.ende ? isoAus(basisTag, w.ende) : null);
+  if (!beginn || (w.ende && !ende)) return { fehler: 'Bitte Beginn und Ende als Uhrzeit eingeben (z. B. 07:30).' };
+  if (ende && !endeAlt && w.folgetag) ende = new Date(Date.parse(ende) + 86_400_000).toISOString();
+  if (ende && Date.parse(ende) < Date.parse(beginn)) return { fehler: 'Das Ende liegt vor dem Beginn — bei Nachtarbeit „Ende am Folgetag“ ankreuzen.' };
+  return { fehler: null, beginn, ende };
+}

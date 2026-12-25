@@ -25,7 +25,6 @@ import {
   fmtSaldo,
   fmtStd,
   grundOk,
-  isoAus,
   istAktiv,
   kennzeichen,
   lawLandOf,
@@ -46,6 +45,7 @@ import {
   kurzUndUnmarkiert,
   wochenStunden,
   zeitAktiv,
+  zeitenAusFormular,
   zeitraumSumme,
   zeitVerfuegbar,
   type TagZeile,
@@ -455,18 +455,12 @@ function TagBlatt({
 
   async function speichern(id: string, w: FormWerte, neu: boolean, basisTag: string, alt?: ZeitBlock) {
     setFehler(null);
-    // Unverändert gelassenes Feld behält den gestempelten Wert (mit Sekunden) — sonst zählt es als Änderung (Klicktest 01.12.)
-    const beginn = alt && w.beginn.trim() === uhr(alt.beginn) ? alt.beginn : isoAus(basisTag, w.beginn);
-    const altFolgetag = !!alt?.ende && dayKey(new Date(alt.ende)) !== dayKey(new Date(alt.beginn));
-    const endeAlt = alt?.ende && w.ende.trim() === uhr(alt.ende) && w.folgetag === altFolgetag ? alt.ende : null;
-    let ende = endeAlt ?? (w.ende ? isoAus(basisTag, w.ende) : null);
-    if (!beginn || (w.ende && !ende)) return setFehler('Bitte Beginn und Ende als Uhrzeit eingeben (z. B. 07:30).');
-    if (ende && !endeAlt && w.folgetag) ende = new Date(Date.parse(ende) + 86_400_000).toISOString();
-    if (ende && Date.parse(ende) < Date.parse(beginn)) return setFehler('Das Ende liegt vor dem Beginn — bei Nachtarbeit „Ende am Folgetag“ ankreuzen.');
+    const z = zeitenAusFormular(w, basisTag, alt);
+    if (z.fehler !== null) return setFehler(z.fehler);
     if (!grundOk(w.grund)) return setFehler('Bitte einen Grund angeben (mindestens 3 Zeichen).');
     setBusy(true);
     try {
-      await data.zeitKorrigieren({ id, userId: neu ? person.userId : null, art: w.art, beginn, ende, jobId: w.art === 'auftrag' ? w.jobId || null : null, grund: w.grund.trim() });
+      await data.zeitKorrigieren({ id, userId: neu ? person.userId : null, art: w.art, beginn: z.beginn, ende: z.ende, jobId: w.art === 'auftrag' ? w.jobId || null : null, grund: w.grund.trim() });
       setEdit(null);
       onSaved();
       verlauf.refresh();
@@ -670,7 +664,7 @@ function BlockForm({
         <input type="time" value={w.beginn} onChange={(e) => set('beginn', e.target.value)} required data-autofocus />
       </label>
       <label className="field">
-        Ende (leer = offen)
+        {start.ende ? 'Ende' : 'Ende (leer = offen)'}
         <input type="time" value={w.ende} onChange={(e) => set('ende', e.target.value)} />
       </label>
       <label className="checkbox-field">

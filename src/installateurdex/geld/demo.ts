@@ -305,7 +305,7 @@ export function demoGeld(): GeldData {
     },
     profile: () => wait(profile),
     async saveProfile(_o, _l, _n, patch) {
-      profile = { ...profile, ...structuredClone(patch) };
+      profile = { ...profile, ...structuredClone(typeof patch === 'function' ? patch(structuredClone(profile)) : patch) };
       return wait(profile);
     },
 

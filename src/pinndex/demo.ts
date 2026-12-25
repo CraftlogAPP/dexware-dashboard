@@ -644,7 +644,7 @@ export function createDemoStore(opts: { leer?: boolean } = {}): DemoStore {
       const neu: Partial<ZeitBlock> = {
         art: k.art,
         beginn: k.beginn,
-        ende: k.ende,
+        ende: k.ende ?? alt?.ende ?? null, // ein vorhandenes Ende bleibt
         job_id: j?.id ?? null,
         kunde: k.art === 'auftrag' ? (j ? (j.customer_name ?? j.address ?? j.title) : (alt?.kunde ?? null)) : null,
         korrigiert_von: viewer.uid,
