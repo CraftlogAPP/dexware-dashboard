@@ -70,6 +70,7 @@ export const PDF_CSS = `
   .photos .mk { position: relative; }
   .photos .mk img { display: block; max-width: none; max-height: none; width: 100%; height: 100%; }
   .photos .mk svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .photos .foto-fehlt { padding: 6pt; text-align: center; font-size: 8pt; color: #5B6B6E; }
   .photos figcaption { font-size: 6.5pt; color: #5B6B6E; overflow-wrap: anywhere; margin-top: 2pt; line-height: 1.3; }
   .photos figcaption .gal { color: #9A3412; font-weight: 700; word-break: normal; }
   .photos figure.galerie .rahmen { border: 2px solid #EA580C; }
@@ -124,13 +125,19 @@ function photoCaption(f: FileRef, marked: boolean): string {
   return `${origin}${f.sha256 ? ` · #${esc(f.sha256.slice(0, 16))}` : ''}${marked ? ' · rot markiert (Original unverändert)' : ''}`;
 }
 
+/** Steht an der Stelle eines Fotos, das nicht geladen werden konnte (gleicher Satz wie im PDF der App). */
+const FOTO_FEHLT = 'Dieses Foto fehlt im PDF. Es war beim Erstellen nicht verfügbar.';
+
 export function photosHtml(files: FileRef[] | undefined, urls: PhotoUrls, max = 6): string {
   if (!files?.length) return '';
   const parts: string[] = [];
   for (const f of files.slice(0, max)) {
     if (f.mime && !f.mime.startsWith('image/')) continue;
     const src = urls[f.path];
-    if (!isSafeImgSrc(src)) continue;
+    if (!isSafeImgSrc(src)) {
+      parts.push(`<figure${f.from_library ? ' class="galerie"' : ''}><div class="rahmen"><span class="foto-fehlt">${FOTO_FEHLT}</span></div><figcaption>${photoCaption(f, false)}</figcaption></figure>`);
+      continue;
+    }
     const mk = marksSvg(f.marks);
     // fehlermuster-ok: src geprüft (isSafeImgSrc), mk besteht nur aus geprüften Zahlen (marksOk)
     // Markiertes Foto: Ebene genau in Bildgröße (ganzes Foto im 118-pt-Rahmen, kein Zuschnitt)
@@ -138,8 +145,8 @@ export function photosHtml(files: FileRef[] | undefined, urls: PhotoUrls, max = 
     const w = asp >= 1 ? 118 : 118 * asp;
     const h = asp >= 1 ? 118 / asp : 118;
     const pic = mk
-      ? `<div class="mk" style="width:${w.toFixed(1)}pt;height:${h.toFixed(1)}pt"><img src="${esc(src)}"/>${mk}</div>`
-      : `<img src="${esc(src)}"/>`;
+      ? `<div class="mk" style="width:${w.toFixed(1)}pt;height:${h.toFixed(1)}pt"><img src="${esc(src)}" data-fehlt="${FOTO_FEHLT}"/>${mk}</div>`
+      : `<img src="${esc(src)}" data-fehlt="${FOTO_FEHLT}"/>`;
     parts.push(`<figure${f.from_library ? ' class="galerie"' : ''}><div class="rahmen">${pic}</div><figcaption>${photoCaption(f, !!mk)}</figcaption></figure>`);
   }
   const more = files.length > max ? `<div class="muted">+ ${files.length - max} weitere Fotos in der App</div>` : '';

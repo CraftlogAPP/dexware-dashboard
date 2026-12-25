@@ -148,6 +148,7 @@ function jobBlock(j: JobWithPhotos, asset: Asset | undefined, showAsset: boolean
 function photoAppendix(jobs: JobWithPhotos[], defects: DefectWithPhotos[], assets: Asset[]): string {
   const name = (id: string) => assets.find((a) => a.id === id)?.name ?? 'Anlage';
   const blocks: string[] = [];
+  let gezeigt = 0;
   for (const j of jobs) {
     // Beschriftung je Foto (photo_tags, gleicher Index) wie im App-PDF — erst zuordnen, dann ungültige Bilder aussortieren
     const tags = Array.isArray(j.photo_tags) ? j.photo_tags : [];
@@ -155,16 +156,22 @@ function photoAppendix(jobs: JobWithPhotos[], defects: DefectWithPhotos[], asset
       // „Nur intern“ (App-Fotobeschriftung) gehört nicht in den Ausdruck für den Kunden
       .filter((x) => x.src && x.tag !== 'Nur intern');
     if (!photos.length) continue;
+    gezeigt += photos.length;
     blocks.push(`<div class="photo-block"><div class="photo-head">${fmtDateTime(j.started_at)} — ${esc(name(j.item_id))}, ${esc(jobInfo(j.type).label)}${j.canceled ? ' (storniert)' : ''}</div>
       ${photos.map((x) => (x.tag ? `<figure><img src="${x.src}" alt="${esc(x.tag)}"/><figcaption>${esc(x.tag)}</figcaption></figure>` : `<img src="${x.src}" alt=""/>`)).join('')}</div>`);
   }
   for (const d of defects) {
     const photos = [...(d.photo_urls ?? []), ...(d.resolution_photo_urls ?? [])].map(imgSrc).filter(Boolean);
     if (!photos.length) continue;
+    gezeigt += photos.length;
     blocks.push(`<div class="photo-block"><div class="photo-head">Empfehlung/Mangel: ${esc(d.title)} (${fmtDateTime(d.created_at)})</div>
       ${photos.map((u) => `<img src="${u}" alt=""/>`).join('')}</div>`);
   }
-  return blocks.length ? `<h2>Anhang: Fotos</h2>${blocks.join('')}` : '';
+  // Mehr Fotos gespeichert als gedruckt (Höchstzahl je Akte): Die Gesamtzahl steht über dem Anhang (lib/print.ts)
+  const rest = jobs.reduce((n, j) => n + (j.photo_rest ?? 0), 0);
+  if (!blocks.length && !rest) return '';
+  const anhang = blocks.join('');
+  return `<h2>Anhang: Fotos</h2>${rest ? `<div data-fotos="${gezeigt + rest}" data-satz="{gesamt} Fotos gehören zu dieser Akte, davon {drin} in diesem Dokument." data-satz-keins="{gesamt} Fotos gehören zu dieser Akte, sie sind aber nicht in diesem Dokument.">${anhang}</div>` : anhang}`;
 }
 
 /** Pflicht-Dichtheitskontrolle (F-Gas-VO Art. 5) wie im F-Gas-Logbuch der App; ohne Pflicht die Begründung. */

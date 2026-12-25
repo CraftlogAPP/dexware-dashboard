@@ -582,8 +582,8 @@ export function supabaseData(sb: SupabaseClient): InstData {
 }
 
 /**
- * Foto-Links signieren, OHNE die Zuordnung zu den Beschriftungen zu verlieren: signPhotos lässt nicht signierbare
- * Fotos aus der Liste fallen — dann rutschten die photo_tags (gleicher Index) auf das falsche Foto. Deshalb je Foto
+ * Foto-Links signieren, OHNE die Zuordnung zu den Beschriftungen zu verlieren: signPhotos lässt leere Einträge aus der
+ * Liste fallen — dann rutschten die photo_tags (gleicher Index) auf das falsche Foto. Deshalb je Foto
  * einzeln (Feld photo_url bleibt als null stehen) und Foto + Beschriftung gemeinsam aussortieren.
  */
 async function signJobPhotos(sb: SupabaseClient, rows: JobWithPhotos[]): Promise<JobWithPhotos[]> {
@@ -606,9 +606,12 @@ function capPhotos(rows: JobWithPhotos[]): JobWithPhotos[] {
     const photos = Array.isArray(out[i].photo_urls) ? out[i].photo_urls : [];
     const keep = photos.slice(0, Math.max(0, left));
     left -= keep.length;
+    const alleTags = Array.isArray(out[i].photo_tags) ? (out[i].photo_tags as unknown[]) : [];
+    // „Nur intern“ kommt nie in den Druck und wird deshalb auch nicht mitgezählt
+    const photo_rest = photos.filter((_, k) => k >= keep.length && String(alleTags[k] ?? '').trim() !== 'Nur intern').length;
     // Beschriftungen gehören per Index zu den Fotos → gleich weit kürzen
     const tags = Array.isArray(out[i].photo_tags) ? (out[i].photo_tags as unknown[]).slice(0, keep.length).map((t) => (typeof t === 'string' ? t : '')) : null;
-    out[i] = { ...out[i], photo_urls: keep, photo_tags: tags };
+    out[i] = { ...out[i], photo_urls: keep, photo_tags: tags, photo_rest };
   }
   return out;
 }

@@ -406,7 +406,7 @@ function runHtmlBauen(org: Org, run: Run, timeZone?: string, extra: RunBerichtEx
     ${run.canceled ? `<div class="storno">${$t('wd.routeReport.storniertAm', { fmtDateTime: fmtDateTime(run.canceled_at, tz), esc: esc(run.cancel_reason ?? '') })}</div>` : ''}
   </div>
   <div class="legal">${esc(rechtsBasis(org.land, ersterOrt(...(Array.isArray(run.track) ? run.track : []), plan)))}</div>
-  ${run.photo_urls.some(isSafeImgSrc) ? `<h2>${$t('wd.routeReport.beweisfotos')}</h2><div class="photos">${run.photo_urls.filter(isSafeImgSrc).map((src, i) => `<img src="${esc(src)}" alt="Beweisfoto ${i + 1}">`).join('')}</div>` : ''}
+  ${run.photo_urls.some(isSafeImgSrc) ? `<h2>${$t('wd.routeReport.beweisfotos')}</h2><div class="photos" data-bezug="fahrt">${run.photo_urls.filter(isSafeImgSrc).map((src, i) => `<img src="${esc(src)}" alt="Beweisfoto ${i + 1}">`).join('')}</div>` : ''}
   ${photoNote(run)}
   ${PROOF_NOTE}
   ${wetterAnhangHtml(extra.wetter && extra.wetter !== 'fehler' && extra.wetter.beleg ? [extra.wetter.beleg] : [])}

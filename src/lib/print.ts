@@ -2,6 +2,7 @@
 // Browser-Druckdialog starten (dort „Als PDF speichern").
 import { isIOS } from './pwa';
 import { festeStuecke } from './festeStuecke.ts';
+import { istFoto } from './photos.ts';
 import { $t, $sprache } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
@@ -15,6 +16,91 @@ export function pdfSaveHint(): string {
   return $t('rahmen.lib.print.imDruckdialogAlsPdf');
 }
 
+/** Fotos in den Berichten (nicht Logo, Unterschrift, Karte). tests/foto-fehlt-pdf.test.mjs prüft, dass jede Fotostelle dabei ist. */
+const FOTOS = '.photos img, .photo-block img, .pg img, img.dimg';
+/** Die Fotos eines Eintrags. Ein ganzer Anhang mit bekannter Gesamtzahl trägt data-fotos und seine eigenen Sätze (data-satz, ohne ein einziges Foto data-satz-keins). */
+const GRUPPE = '.photos, .photo-block, .pg, td';
+/** So lange darf beim Warten auf die Fotos kein weiteres mehr fertig werden, dann gelten die übrigen als nicht ladbar. */
+const FOTO_STILLSTAND_MS = 60_000;
+
+/** „4 Fotos gehören zu diesem Eintrag, davon 3 in diesem Dokument.“ */
+function fotosImDokument(gesamt: number, drin: number, fahrt: boolean): string {
+  if (fahrt) {
+    if (gesamt === 1) return $t('rahmen.lib.print.fahrtFotoNichtImDokument', { gesamt });
+    return drin ? $t('rahmen.lib.print.fahrtFotosImDokument', { gesamt, drin, '#': gesamt }) : $t('rahmen.lib.print.fahrtFotosNichtImDokument', { gesamt, '#': gesamt });
+  }
+  if (gesamt === 1) return $t('rahmen.lib.print.fotoNichtImDokument', { gesamt });
+  return drin ? $t('rahmen.lib.print.fotosImDokument', { gesamt, drin, '#': gesamt }) : $t('rahmen.lib.print.fotosNichtImDokument', { gesamt, '#': gesamt });
+}
+
+/** Kein Foto fehlt still: Was nicht geladen ist, kommt heraus, und darunter steht, wie viele Fotos es gibt und wie viele davon im Dokument sind. */
+function fehlendeFotosNennen(doc: Document, fotos: readonly HTMLImageElement[]): void {
+  const gruppen = new Map<Element, { gesamt: number; drin: number }>();
+  for (const g of doc.querySelectorAll<HTMLElement>('[data-fotos]')) gruppen.set(g, { gesamt: Number(g.dataset.fotos), drin: 0 });
+  for (const bild of fotos) {
+    const da = bild.complete && bild.naturalWidth > 0 && istFoto(bild.src);
+    const anhang = bild.closest('[data-fotos]');
+    const g = anhang ?? bild.closest(GRUPPE);
+    if (g) {
+      const z = gruppen.get(g) ?? { gesamt: 0, drin: 0 };
+      if (!anhang) z.gesamt++;
+      if (da) z.drin++;
+      gruppen.set(g, z);
+    }
+    if (da) continue;
+    // Mietzeuge: Zeit und Prüfsumme gehören zu genau diesem Foto, deshalb steht der Satz an seiner Stelle
+    const satz = bild.dataset.fehlt;
+    if (satz) {
+      const kasten = doc.createElement('span');
+      kasten.className = 'foto-fehlt';
+      kasten.textContent = satz;
+      (bild.closest('.mk') ?? bild).replaceWith(kasten);
+    } else (bild.closest('figure') ?? bild).remove();
+  }
+  for (const [g, { gesamt, drin }] of gruppen) {
+    if (drin >= gesamt || g.querySelector('.foto-fehlt')) continue;
+    const zeile = doc.createElement('div');
+    const { satz, satzKeins, bezug } = (g as HTMLElement).dataset;
+    zeile.textContent = (drin ? satz : satzKeins)?.replace('{gesamt}', String(gesamt)).replace('{drin}', String(drin)) ?? fotosImDokument(gesamt, drin, bezug === 'fahrt');
+    zeile.style.cssText = 'flex:1 0 100%;margin:4px 0;font-size:11px;font-weight:700;color:#B91C1C';
+    if (g.matches('[data-fotos]')) g.prepend(zeile);
+    else g.append(zeile);
+  }
+}
+
+/** Wartet, bis jedes Bild geladen oder gescheitert ist. Solange laufend welche dazukommen, gibt es keine Grenze. `nochOffen` bekommt beim Warten die Zahl der übrigen.
+ *  Die Uhr gehört zum Fenster der Fotos: Liegt das Dashboard hinter dem Druckfenster, bremst der Browser dessen Uhr, nach Minuten bis auf einmal je Minute. */
+export async function bilderAbwarten(bilder: readonly HTMLImageElement[], nochOffen?: (n: number) => void): Promise<void> {
+  const fenster = bilder[0]?.ownerDocument.defaultView ?? window;
+  let rest = bilder.length;
+  let seit = Date.now();
+  for (;;) {
+    const jetzt = bilder.filter((b) => !b.complete).length;
+    if (jetzt < rest) seit = Date.now();
+    rest = jetzt;
+    if (!jetzt || Date.now() - seit >= FOTO_STILLSTAND_MS) return;
+    nochOffen?.(jetzt);
+    await new Promise((r) => fenster.setTimeout(r, 200));
+  }
+}
+
+/** Druckt, sobald die Fotos da sind. So lange steht oben im Fenster, wie viele schon geladen sind. */
+async function druckeMitFotos(win: Window): Promise<void> {
+  const doc = win.document;
+  const fotos = [...doc.querySelectorAll<HTMLImageElement>(FOTOS)];
+  const leiste = doc.createElement('div');
+  leiste.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;padding:10px;text-align:center;font:600 14px system-ui,sans-serif;background:#16202B;color:#fff';
+  await bilderAbwarten(fotos, (offen) => {
+    leiste.textContent = `${$t('rahmen.lib.print.fotosWerdenGeladen')} ${fotos.length - offen}/${fotos.length}`;
+    doc.body.append(leiste);
+  });
+  if (win.closed) return;
+  leiste.remove();
+  fehlendeFotosNennen(doc, fotos);
+  // kurze Pause, damit eingebettete Base64-Fotos gerendert sind
+  win.setTimeout(() => win.print(), 300);
+}
+
 function writeAndPrint(win: Window, html: string): void {
   win.document.open();
   win.document.write(festeStuecke(html)); // „06:20 Uhr“, „13,8 km“ brechen in schmalen Spalten nicht mittendrin um
@@ -26,8 +112,7 @@ function writeAndPrint(win: Window, html: string): void {
     return () => {
       if (done || win.closed) return;
       done = true;
-      // kurze Pause, damit eingebettete Base64-Fotos gerendert sind
-      setTimeout(() => win.print(), 300);
+      void druckeMitFotos(win);
     };
   })();
   if (win.document.readyState === 'complete') {

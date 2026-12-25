@@ -48,7 +48,7 @@ export function fotoFehltBild(): string {
   return platzhalter.bild;
 }
 
-/** Signierte Links je Pfad. Scheitert die Anfrage auch beim zweiten Mal, steht dort der Platzhalter; gelöschte Fotos fehlen wie bisher. */
+/** Signierte Links je Pfad. Kommt für ein Foto keiner (Anfrage zweimal gescheitert oder Datei nicht im Speicher), steht dort der Platzhalter. */
 export async function signierteLinks(sb: SupabaseClient, bucket: string, pfade: readonly string[], sekunden = 3600): Promise<Map<string, string>> {
   const out = new Map<string, string>();
   for (let i = 0; i < pfade.length; i += 100) {
@@ -56,8 +56,8 @@ export async function signierteLinks(sb: SupabaseClient, bucket: string, pfade: 
     const frage = () => sb.storage.from(bucket).createSignedUrls(teil, sekunden);
     let r = await frage();
     if (r.error) r = await frage();
-    if (r.error) for (const p of teil) out.set(p, fotoFehltBild());
     for (const s of r.data ?? []) if (s.path && s.signedUrl) out.set(s.path, s.signedUrl);
+    for (const p of teil) if (!out.has(p)) out.set(p, fotoFehltBild());
   }
   return out;
 }

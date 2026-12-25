@@ -1,5 +1,5 @@
 // Fotos, GPS-Nachweis, Straßenverlauf und Betrieb (25.12.2026): Eine Störung wird genannt, nicht als „gibt es nicht“ gelesen.
-//   [1] Fotos: Platzhalter statt still zu fehlen; ein gelöschtes Foto fehlt wie bisher
+//   [1] Fotos: Platzhalter statt still zu fehlen, auch wenn ein Foto nicht im Speicher liegt
 //   [2] GPS-Nachweis: nur ohne die Spalten geht es ohne Angaben weiter
 //   [3] Betrieb: Antwortet die Anmeldung nicht, heißt das nicht „kein Betrieb“
 //   [4] Straßenverlauf einer Fahrt: „konnte nicht geladen werden“ statt gar nichts
@@ -39,9 +39,9 @@ const speicher = (antworten) => {
 const zeile = { id: 'p1', photo_urls: ['storage:a.jpg', 'storage:weg.jpg', 'storage:b.jpg'] };
 {
   const gut = await F.signPhotos(speicher([]), zeile);
-  check('ohne Störung: zwei Links, das gelöschte Foto fehlt wie bisher', gut.photo_urls.length === 2 && gut.photo_urls.every((u) => u.includes('/sign/')), gut.photo_urls);
+  check('ohne Störung: zwei Links, für das Foto ohne Datei der Platzhalter', gut.photo_urls.length === 3 && gut.photo_urls.filter((u) => u.includes('/sign/')).length === 2 && gut.photo_urls[1] === F.fotoFehltBild(), gut.photo_urls);
   const einmal = speicher(['stoerung']);
-  check('einmal gestört: Der zweite Versuch holt die Fotos', (await F.signPhotos(einmal, zeile)).photo_urls.every((u) => u.includes('/sign/')) && einmal.fragen.length === 2);
+  check('einmal gestört: Der zweite Versuch holt die Fotos', (await F.signPhotos(einmal, zeile)).photo_urls.filter((u) => u.includes('/sign/')).length === 2 && einmal.fragen.length === 2);
   const nie = await F.signPhotos(speicher(['stoerung', 'stoerung']), zeile);
   check('dauerhaft gestört: je Foto ein Platzhalter', nie.photo_urls.length === 3 && nie.photo_urls.every((u) => u === F.fotoFehltBild()), nie.photo_urls);
   check('der Platzhalter ist als Bildquelle erlaubt, zählt aber nicht als Foto', isSafeImgSrc(F.fotoFehltBild()) && !F.istFoto(F.fotoFehltBild()) && F.istFoto(gut.photo_urls[0]) && !F.istFoto('javascript:1'));

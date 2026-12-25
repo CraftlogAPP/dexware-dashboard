@@ -713,6 +713,13 @@ registrieren({
   'rahmen.lib.print.alsPdfImDruckdialog': 'Als PDF: im Druckdialog oben als Drucker „Als PDF speichern“ wählen.',
   'rahmen.lib.print.imDruckdialogAlsPdf': 'Im Druckdialog „Als PDF speichern“ wählen.',
   'rahmen.lib.print.berichtWirdErstellt': 'Bericht wird erstellt …',
+  'rahmen.lib.print.fotosWerdenGeladen': 'Fotos werden geladen …',
+  'rahmen.lib.print.fotosImDokument': '{{gesamt}} Fotos gehören zu diesem Eintrag, davon {{drin}} in diesem Dokument.',
+  'rahmen.lib.print.fotosNichtImDokument': '{{gesamt}} Fotos gehören zu diesem Eintrag, sie sind aber nicht in diesem Dokument.',
+  'rahmen.lib.print.fotoNichtImDokument': '{{gesamt}} Foto gehört zu diesem Eintrag, es ist aber nicht in diesem Dokument.',
+  'rahmen.lib.print.fahrtFotosImDokument': '{{gesamt}} Fotos gehören zu dieser Fahrt, davon {{drin}} in diesem Dokument.',
+  'rahmen.lib.print.fahrtFotosNichtImDokument': '{{gesamt}} Fotos gehören zu dieser Fahrt, sie sind aber nicht in diesem Dokument.',
+  'rahmen.lib.print.fahrtFotoNichtImDokument': '{{gesamt}} Foto gehört zu dieser Fahrt, es ist aber nicht in diesem Dokument.',
   // src/lib/proStand.ts
   'rahmen.lib.proStand.derProStatusDeines': 'Der Pro-Status deines Betriebs lässt sich gerade nicht prüfen (der Abo-Dienst antwortet nicht). Bitte in einer Minute noch einmal versuchen.',
   'rahmen.lib.proStand.dieGratisGrenzeLaesst': 'Die Gratis-Grenze lässt sich gerade nicht prüfen (der Server antwortet nicht). Bitte in einer Minute noch einmal versuchen.',

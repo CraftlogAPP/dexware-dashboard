@@ -709,6 +709,8 @@ export interface JobWithPhotos extends Job {
   photo_urls: string[];
   /** Beschriftung je Foto (gleicher Index wie photo_urls, foto-tags.sql), z. B. „Typenschild“ */
   photo_tags?: string[] | null;
+  /** Fotos dieses Einsatzes über der Höchstzahl je Akte (data.ts capPhotos): gespeichert, aber nicht im Druck */
+  photo_rest?: number;
   signature: string | null;
   customer_signature: string | null;
   // GPS-Nachweis (gps-pruefnachweis.sql) — per withGpsProof ergänzt, fehlt bei älteren Datenbanken

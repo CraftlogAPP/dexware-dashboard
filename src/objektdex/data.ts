@@ -6,6 +6,7 @@ import { fetchAllRows } from '../lib/fetchAll';
 import { orgProStand } from '../lib/proStand';
 import { fail } from '../lib/orgApi';
 import { einmalAnlegen, neuerVersuch, type Versuch } from '../lib/einmal';
+import { fotoFehltBild } from '../lib/photos';
 import { addDays, dayToUTC, type Day } from './turnus';
 import { parseRole } from './types';
 import type {
@@ -330,7 +331,7 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
         out.set(
           r.id,
           (r.photo_urls ?? [])
-            .map((u) => (u.startsWith(STORAGE) ? signed.get(u.slice(STORAGE.length)) ?? '' : u))
+            .map((u) => (u.startsWith(STORAGE) ? signed.get(u.slice(STORAGE.length)) ?? fotoFehltBild() : u))
             .filter(Boolean),
         );
       }
