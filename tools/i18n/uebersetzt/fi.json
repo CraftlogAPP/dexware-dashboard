@@ -2562,8 +2562,8 @@
   "t": "Asetetaan kerran — sen jälkeen tiimisi kirjaa kaikki {{docs}} tämän yrityksen alle."
  },
  "rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3": {
-  "de": "Elektrofachkraft nach DGUV V3",
-  "t": "Sähköalan ammattihenkilö (DGUV V3)"
+  "de": "Elektrofachkraft",
+  "t": "Sähköalan ammattihenkilö"
  },
  "rahmen.lib.webOnboarding.ichHabeEinenTeam": {
   "de": "Ich habe einen Team-Code",

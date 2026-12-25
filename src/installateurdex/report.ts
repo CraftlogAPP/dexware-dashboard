@@ -171,7 +171,8 @@ function photoAppendix(jobs: JobWithPhotos[], defects: DefectWithPhotos[], asset
   const rest = jobs.reduce((n, j) => n + (j.photo_rest ?? 0), 0);
   if (!blocks.length && !rest) return '';
   const anhang = blocks.join('');
-  return `<h2>Anhang: Fotos</h2>${rest ? `<div data-fotos="${gezeigt + rest}" data-satz="{gesamt} Fotos gehören zu dieser Akte, davon {drin} in diesem Dokument." data-satz-keins="{gesamt} Fotos gehören zu dieser Akte, sie sind aber nicht in diesem Dokument.">${anhang}</div>` : anhang}`;
+  const keins = gezeigt + rest === 1 ? '{gesamt} Foto gehört zu dieser Akte, es ist aber nicht in diesem Dokument.' : '{gesamt} Fotos gehören zu dieser Akte, sie sind aber nicht in diesem Dokument.';
+  return `<h2>Anhang: Fotos</h2>${rest ? `<div data-fotos="${gezeigt + rest}" data-satz="{gesamt} Fotos gehören zu dieser Akte, davon {drin} in diesem Dokument." data-satz-keins="${keins}">${anhang}</div>` : anhang}`;
 }
 
 /** Pflicht-Dichtheitskontrolle (F-Gas-VO Art. 5) wie im F-Gas-Logbuch der App; ohne Pflicht die Begründung. */

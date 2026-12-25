@@ -5,7 +5,7 @@ import { imBericht } from '../i18n/bericht.ts';
 import { fmtDate, fmtDateTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { istFoto } from '../lib/photos';
+import { fotoBezug, fotoZahl } from '../lib/photos';
 import { gritLabel, quelleFuerHtml, weatherLabel } from './labels';
 import { ACTION_LABELS, PRUEF_SEITE, rechtsBasis, zustandText } from './types';
 import { ersterOrt } from './rechtBetrieb';
@@ -305,12 +305,12 @@ ${WETTER_PDF_STYLE}
 
 /** Nicht alle gespeicherten Fotos im Bericht (nicht ladbar, unsichere Quelle): ehrlich zählen — wie die App. */
 function photoNote(run: Run): string {
-  const drin = run.photo_urls.filter(istFoto).length;
-  const gesamt = Math.max(drin, run.photo_total ?? 0);
+  const { drin, gesamt } = fotoZahl(run);
   if (gesamt <= drin) return '';
+  const satz = `<div class="warn small" data-foto-satz="${encodeURIComponent(run.id)}" data-drin="${drin}">`;
   return gesamt === 1
-    ? `<div class="warn small">${$t('wd.routeReport.fotoZuDieserFahrt', { gesamt, drin })}</div>`
-    : `<div class="warn small">${$t('wd.routeReport.fotosZuDieserFahrt', { gesamt, drin, '#': gesamt })}</div>`;
+    ? `${satz}${$t('wd.routeReport.fotoZuDieserFahrt', { gesamt, drin })}</div>`
+    : `${satz}${$t('wd.routeReport.fotosZuDieserFahrt', { gesamt, drin, '#': gesamt })}</div>`;
 }
 
 export interface RunBerichtExtra {
@@ -406,7 +406,7 @@ function runHtmlBauen(org: Org, run: Run, timeZone?: string, extra: RunBerichtEx
     ${run.canceled ? `<div class="storno">${$t('wd.routeReport.storniertAm', { fmtDateTime: fmtDateTime(run.canceled_at, tz), esc: esc(run.cancel_reason ?? '') })}</div>` : ''}
   </div>
   <div class="legal">${esc(rechtsBasis(org.land, ersterOrt(...(Array.isArray(run.track) ? run.track : []), plan)))}</div>
-  ${run.photo_urls.some(isSafeImgSrc) ? `<h2>${$t('wd.routeReport.beweisfotos')}</h2><div class="photos" data-bezug="fahrt">${run.photo_urls.filter(isSafeImgSrc).map((src, i) => `<img src="${esc(src)}" alt="Beweisfoto ${i + 1}">`).join('')}</div>` : ''}
+  ${run.photo_urls.some(isSafeImgSrc) ? `<h2>${$t('wd.routeReport.beweisfotos')}</h2><div class="photos" data-bezug="fahrt"${fotoBezug(run.id, run)}>${run.photo_urls.filter(isSafeImgSrc).map((src, i) => `<img src="${esc(src)}" alt="Beweisfoto ${i + 1}">`).join('')}</div>` : ''}
   ${photoNote(run)}
   ${PROOF_NOTE}
   ${wetterAnhangHtml(extra.wetter && extra.wetter !== 'fehler' && extra.wetter.beleg ? [extra.wetter.beleg] : [])}

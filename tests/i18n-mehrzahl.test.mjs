@@ -191,9 +191,9 @@ console.log('\n[Endungen] ganze Wörter statt „Foto{{w}}“ — Deutsch gleich
   const prop = { id: 'p1', org_id: 'o', name: 'Rathaus', address: 'Hauptplatz 1', lat: 47.07, lng: 15.44, customer_name: null, customer_contact: null, areas: null, duty_times: {}, notes: null, active: true, created_at: '2026-11-01T00:00:00Z' };
   const op = (id, photo_total) => ({ id, org_id: 'o', property_id: 'p1', started_at: '2026-11-26T04:50:00Z', ended_at: '2026-11-26T05:20:00Z', lat: 47.07, lng: 15.44, gps_accuracy_m: 10, gps_at: '2026-11-26T04:50:00Z', gps_dist_m: 5, action: 'cleared', grit_material: null, grit_amount: null, weather: null, notes: null, performed_by: null, performer_name: 'A', ausfuehrung: 'hand', zustand: null, canceled: false, cancel_reason: null, canceled_at: null, created_at: '2026-11-26T05:21:00Z', received_at: '2026-11-26T05:21:00Z', entry_hash: 'a'.repeat(64), photo_urls: [], photo_total, nachgetragen: false });
   const html = REP.buildReportHtml(org, prop, [op('e1', 1), op('e2', 3)], 'November 2026');
-  const zelle = (n) => `${n} Foto${n === 1 ? '' : 's'}<div style="font-size:10px;color:#B91C1C;font-weight:700">in diesem Bericht nicht enthalten — weiterhin beim Einsatz gespeichert</div>`;
+  const zelle = (n) => `${n} Foto${n === 1 ? '' : 's'}<div data-foto-satz="e${n === 1 ? 1 : 2}" data-drin="0" style="font-size:10px;color:#B91C1C;font-weight:700">in diesem Bericht nicht enthalten — weiterhin beim Einsatz gespeichert</div>`;
   check('Nachweis: „1 Foto“ / „3 Fotos“ mit Hinweis wie bisher', html.includes(zelle(1)) && html.includes(zelle(3)));
-  const satz = (n) => `<div class="warn small">${n} Foto${n === 1 ? '' : 's'} zu dieser Fahrt gespeichert, davon 0 in diesem Bericht — die übrigen sind weiterhin bei der Fahrt gespeichert (App/Dashboard).</div>`;
+  const satz = (n) => `<div class="warn small" data-foto-satz="${run.id}" data-drin="0">${n} Foto${n === 1 ? '' : 's'} zu dieser Fahrt gespeichert, davon 0 in diesem Bericht — die übrigen sind weiterhin bei der Fahrt gespeichert (App/Dashboard).</div>`;
   const run = D.demoRun('demo-frei');
   check('Fahrt-PDF: Foto-Hinweis 1/3 wie bisher', RR.buildRunHtml(org, { ...run, photo_urls: [], photo_total: 1 }, 'Europe/Vienna', {}).includes(satz(1)) && RR.buildRunHtml(org, { ...run, photo_urls: [], photo_total: 3 }, 'Europe/Vienna', {}).includes(satz(3)));
   auf('en');

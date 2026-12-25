@@ -6,7 +6,7 @@ import { signedUrls } from './data';
 import { filePaths, shortHash } from './lib/akte';
 import { marksOk, MARK_COLOR, MARK_W, strokePath } from './lib/marks';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { fotoFehltBild } from '../lib/photos';
+import { fotoFehltBild, istFoto } from '../lib/photos';
 import type { FileRef } from './types';
 
 /** Signierte Links für alle Pfade (1 Stunde). Bleibt leer, solange sie laden. */
@@ -18,8 +18,9 @@ export function useSigned(paths: string[]): Record<string, string> {
     let alive = true;
     if (!paths.length) return;
     signedUrls(client, paths)
-      .then((u) => alive && setUrls(u))
-      .catch(() => alive && setUrls(Object.fromEntries(paths.map((p) => [p, fotoFehltBild()]))));
+      .catch((): Record<string, string> => ({}))
+      // Kein Link (Datei nicht im Speicher oder Anfrage gescheitert): „Foto fehlt“ statt ewig „wird geladen“
+      .then((u) => alive && setUrls(Object.fromEntries(paths.map((p) => [p, u[p] ?? fotoFehltBild()]))));
     return () => {
       alive = false;
     };
@@ -44,7 +45,7 @@ export function PhotoGrid({ files, urls }: { files?: FileRef[] | null; urls: Rec
               ok ? (
                 <a href={u} target="_blank" rel="noreferrer" className="mz-photo" title="Foto groß ansehen (Original)">
                   <img src={u} alt={f.name || `Foto ${i + 1}`} loading="lazy" />
-                  {marks && (
+                  {marks && istFoto(u) && (
                     <svg viewBox={`0 0 ${MARK_W} ${(MARK_W / marks.aspect).toFixed(1)}`} preserveAspectRatio="none" aria-hidden>
                       {marks.strokes.map((s, k) => (
                         <path key={k} d={strokePath(s, marks.aspect)} stroke={MARK_COLOR} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" fill="none" />
@@ -55,7 +56,7 @@ export function PhotoGrid({ files, urls }: { files?: FileRef[] | null; urls: Rec
               ) : (
                 <span className="mz-photo mz-photo-wait" aria-label="Foto wird geladen" />
               )
-            ) : ok ? (
+            ) : istFoto(u) ? (
               <a href={u} target="_blank" rel="noreferrer" className="mz-photo mz-file">
                 {f.name || 'Datei öffnen'}
               </a>

@@ -4,6 +4,8 @@
 //   [3] Mietzeuge: Satz an der Stelle des Fotos, Zeit und Prüfsumme bleiben stehen (wie im PDF der App)
 //   [4] AngebotDex: Mehr Fotos als die Höchstzahl je Akte werden genannt, „Nur intern“ zählt nicht mit
 //   [5] Jede Fotostelle in den Berichten wird vom Druck erkannt
+//   [6] WinterDex: Fehlte schon beim Erstellen ein Foto und lädt ein zweites nicht, steht ein Satz mit der ganzen Zahl da, nicht zwei verschiedene
+//   [7] Mietzeuge am Bildschirm: Ein Foto ohne Link steht nicht ewig als „wird geladen“ da
 //   Aufruf:  node tests/foto-fehlt-pdf.test.mjs
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
@@ -13,7 +15,7 @@ import { check, ende, lade, quelle, WURZEL } from './q-helfer.mjs';
 const einfach = (el, s) => {
   const m = /^([a-z]*)(?:\.([\w-]+))?(?:\[data-([\w-]+)\])?$/.exec(s);
   if (!m) throw new Error(`Auswahl nicht nachgebaut: ${s}`);
-  return (!m[1] || el.tag === m[1]) && (!m[2] || el.className.split(' ').includes(m[2])) && (!m[3] || m[3] in el.dataset);
+  return (!m[1] || el.tag === m[1]) && (!m[2] || el.className.split(' ').includes(m[2])) && (!m[3] || m[3].replace(/-(\w)/g, (_, z) => z.toUpperCase()) in el.dataset);
 };
 const passt = (el, auswahl) =>
   auswahl.split(',').some((teil) => {
@@ -187,6 +189,8 @@ console.log('[4] AngebotDex');
   check('lädt davon eines nicht, stimmt die Zahl trotzdem und steht nur einmal da', minus.text.split('in diesem Dokument').length === 2 && /5 Fotos .*davon 2 /.test(minus.text), minus.text);
   const nichts = await drucke(seite(anhang(rows.map((r) => ({ ...r, photo_urls: r.photo_urls.map(() => link('kaputt')) })), [], [])));
   check('gar keines da', /^Anhang: Fotos5 Fotos gehören zu dieser Akte, sie sind aber nicht in diesem Dokument\./.test(nichts.text), nichts.text);
+  const einzeln = await drucke(seite(anhang([{ ...job(1, 0), photo_rest: 1 }], [], [])));
+  check('nur ein Foto, und das fehlt: Einzahl', /^Anhang: Fotos1 Foto gehört zu dieser Akte, es ist aber nicht in diesem Dokument\./.test(einzeln.text), einzeln.text);
   check('ohne Kürzung kein Hinweis', !/Dokument/.test((await drucke(seite(anhang([job(1, 2)], [], [])))).text));
 }
 
@@ -203,5 +207,37 @@ console.log('[5] Jede Fotostelle');
   const kennt = new RegExp(`class="(${klassen.join('|')})"(?![\\s\\S]*</table>)`);
   const offen = fotos.filter(({ z, davor }) => !kennt.test(davor + z) && !(/data-fehlt=/.test(z) && klassen.includes('photos')));
   check('jede liegt in einer Gruppe, die der Druck kennt', offen.length === 0, offen.map(({ d, z }) => `${d}: ${z.trim().slice(0, 90)}`));
+}
+
+console.log('[6] WinterDex: ein Satz statt zwei');
+{
+  const RR = await lade('src/winterdex/routeReport.ts');
+  const REP = await lade('src/winterdex/report.ts');
+  const D = await lade('src/winterdex/einsatz/demoFahrt.ts');
+  const org = { id: 'o', name: 'Bauhof', land: 'AT', address: 'Hauptplatz 1', created_at: '2026-11-01T00:00:00Z' };
+  const zahlen = (t) => [...t.matchAll(/(\d+) Fotos? (?:zu dieser Fahrt gespeichert|gehör(?:t|en) zu diese[rm] (?:Fahrt|Eintrag))[^.]*?davon (\d+)/g)].map((m) => `${m[1]}/${m[2]}`).join();
+  const fahrt = (photo_urls, photo_total) => drucke(RR.buildRunHtml(org, { ...D.demoRun('demo-frei'), photo_urls, photo_total }, 'Europe/Vienna', {}));
+  const nurEiner = await fahrt([link('a'), link('b')], 3);
+  check('Fahrt: eines fehlte schon beim Erstellen, die anderen laden: der Satz bleibt wie bisher', zahlen(nurEiner.text) === '3/2', zahlen(nurEiner.text));
+  const beide = await fahrt([link('a'), link('kaputt')], 3);
+  check('Fahrt: ein zweites lädt nicht: ein Satz mit der ganzen Zahl', zahlen(beide.text) === '3/1', zahlen(beide.text));
+  const platz = await fahrt([link('a'), F.fotoFehltBild()], 2);
+  check('Fahrt: Platzhalter vom Laden: nur eine Zahl im Dokument', new Set(zahlen(platz.text).split(',')).size === 1 && zahlen(platz.text).startsWith('2/1'), zahlen(platz.text));
+  const ganz = await fahrt([link('a'), link('b')], 2);
+  check('Fahrt: alle da: kein Satz', zahlen(ganz.text) === '' && ganz.text.length > 200, zahlen(ganz.text));
+
+  const op = (id, photo_urls, photo_total) => ({ id, org_id: 'o', property_id: 'p1', started_at: '2026-11-26T04:50:00Z', ended_at: '2026-11-26T05:20:00Z', lat: 47.07, lng: 15.44, gps_accuracy_m: 10, gps_at: '2026-11-26T04:50:00Z', gps_dist_m: 5, action: 'cleared', grit_material: null, grit_amount: null, weather: null, notes: null, performed_by: null, performer_name: 'A', ausfuehrung: 'hand', zustand: null, canceled: false, cancel_reason: null, canceled_at: null, created_at: '2026-11-26T05:21:00Z', received_at: '2026-11-26T05:21:00Z', entry_hash: 'a'.repeat(64), photo_urls, photo_total, nachgetragen: false });
+  const prop = { id: 'p1', org_id: 'o', name: 'Rathaus', address: 'Hauptplatz 1', lat: 47.07, lng: 15.44, customer_name: null, customer_contact: null, areas: null, duty_times: {}, notes: null, active: true, created_at: '2026-11-01T00:00:00Z' };
+  const buch = await drucke(REP.buildReportHtml(org, prop, [op('e1', [link('a'), link('kaputt')], 3), op('e2', [link('c')], 2)], 'November 2026'));
+  const inZelle = buch.doc.querySelectorAll('[data-foto-satz]').map((x) => x.dataset.fotoSatz).join();
+  check('Kontrollbuch: beim betroffenen Einsatz steht nur noch die neue Zahl, beim anderen bleibt sein Satz', zahlen(buch.text) === '3/1' && inZelle === 'e2', { zahlen: zahlen(buch.text), inZelle });
+}
+
+console.log('[7] Mietzeuge am Bildschirm');
+{
+  const t = quelle('src/mietzeuge/parts.tsx');
+  check('ohne Link kommt der Platzhalter, bei einem Fehler für alle', /\.catch\(\(\): Record<string, string> => \(\{\}\)\)[\s\S]{0,200}u\[p\] \?\? fotoFehltBild\(\)/.test(t));
+  check('keine rote Markierung über einem fehlenden Foto', /\{marks && istFoto\(u\) && \(/.test(t));
+  check('eine Unterlage ohne Link wird nicht zum Verweis auf den Platzhalter', /\) : istFoto\(u\) \? \(\s*<a href=\{u\}[^>]*mz-file/.test(t));
 }
 ende();

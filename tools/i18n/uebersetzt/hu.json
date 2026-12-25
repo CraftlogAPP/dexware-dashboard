@@ -2562,8 +2562,8 @@
   "t": "Egyszeri beállítás – utána a csapatod {{docs}} mind ennél a cégnél rögzíti."
  },
  "rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3": {
-  "de": "Elektrofachkraft nach DGUV V3",
-  "t": "Villamos szakember a DGUV V3 szerint"
+  "de": "Elektrofachkraft",
+  "t": "Villamos szakember"
  },
  "rahmen.lib.webOnboarding.ichHabeEinenTeam": {
   "de": "Ich habe einen Team-Code",

@@ -2594,8 +2594,8 @@
   "t": "Nastavte jednou – váš tým pak zaznamenává všechny {{docs}} pod touto firmou."
  },
  "rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3": {
-  "de": "Elektrofachkraft nach DGUV V3",
-  "t": "Elektrotechnik s odbornou kvalifikací dle DGUV V3"
+  "de": "Elektrofachkraft",
+  "t": "Elektrotechnik s odbornou kvalifikací"
  },
  "rahmen.lib.webOnboarding.ichHabeEinenTeam": {
   "de": "Ich habe einen Team-Code",

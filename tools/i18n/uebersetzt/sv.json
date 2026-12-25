@@ -2555,8 +2555,8 @@
   "t": "Ställ in en gång – sedan dokumenterar ditt team alla {{docs}} under det här företaget."
  },
  "rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3": {
-  "de": "Elektrofachkraft nach DGUV V3",
-  "t": "Behörig elektriker enligt DGUV V3"
+  "de": "Elektrofachkraft",
+  "t": "Behörig elektriker"
  },
  "rahmen.lib.webOnboarding.ichHabeEinenTeam": {
   "de": "Ich habe einen Team-Code",

@@ -787,7 +787,7 @@ registrieren({
   'rahmen.lib.webOnboarding.prueferName': 'Prüfer (Name)',
   'rahmen.lib.webOnboarding.vorUndNachname': 'Vor- und Nachname',
   'rahmen.lib.webOnboarding.qualifikation': 'Qualifikation',
-  'rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3': 'Elektrofachkraft nach DGUV V3',
+  'rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3': 'Elektrofachkraft',
   'rahmen.lib.webOnboarding.adresse': 'Adresse',
   'rahmen.lib.webOnboarding.strassePlzOrt': 'Straße, PLZ Ort',
   'rahmen.lib.webOnboarding.betriebAnlegenLoslegen': 'Betrieb anlegen & loslegen',

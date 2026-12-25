@@ -48,6 +48,18 @@ export function fotoFehltBild(): string {
   return platzhalter.bild;
 }
 
+/** Fotos eines Eintrags: anzeigbar und gespeichert insgesamt */
+export function fotoZahl(x: { photo_urls: string[]; photo_total?: number }): { drin: number; gesamt: number } {
+  const drin = x.photo_urls.filter(istFoto).length;
+  return { drin, gesamt: Math.max(drin, x.photo_total ?? 0) };
+}
+
+/** Fehlen schon beim Erstellen welche: Damit setzt der Druck bei einem weiteren fehlenden Foto einen Satz mit der ganzen Zahl statt eines zweiten (lib/print.ts). */
+export function fotoBezug(id: string, x: { photo_urls: string[]; photo_total?: number }): string {
+  const { drin, gesamt } = fotoZahl(x);
+  return gesamt > drin ? ` data-eintrag="${encodeURIComponent(id)}" data-fotos-gesamt="${gesamt}"` : '';
+}
+
 /** Signierte Links je Pfad. Kommt für ein Foto keiner (Anfrage zweimal gescheitert oder Datei nicht im Speicher), steht dort der Platzhalter. */
 export async function signierteLinks(sb: SupabaseClient, bucket: string, pfade: readonly string[], sekunden = 3600): Promise<Map<string, string>> {
   const out = new Map<string, string>();

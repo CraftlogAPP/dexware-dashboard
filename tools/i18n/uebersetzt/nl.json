@@ -2552,8 +2552,8 @@
   "t": "Eenmalig instellen — je team legt daarna alle {{docs}} vast onder dit bedrijf."
  },
  "rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3": {
-  "de": "Elektrofachkraft nach DGUV V3",
-  "t": "Elektrotechnisch vakman volgens DGUV V3"
+  "de": "Elektrofachkraft",
+  "t": "Elektrotechnisch vakman"
  },
  "rahmen.lib.webOnboarding.ichHabeEinenTeam": {
   "de": "Ich habe einen Team-Code",

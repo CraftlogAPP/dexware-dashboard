@@ -2594,8 +2594,8 @@
   "t": "Configuration unique — votre équipe documente ensuite l’ensemble des {{docs}} sous cette entreprise."
  },
  "rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3": {
-  "de": "Elektrofachkraft nach DGUV V3",
-  "t": "Électricien qualifié selon DGUV V3"
+  "de": "Elektrofachkraft",
+  "t": "Électricien qualifié"
  },
  "rahmen.lib.webOnboarding.ichHabeEinenTeam": {
   "de": "Ich habe einen Team-Code",

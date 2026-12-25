@@ -57,10 +57,13 @@ function fehlendeFotosNennen(doc: Document, fotos: readonly HTMLImageElement[]):
       (bild.closest('.mk') ?? bild).replaceWith(kasten);
     } else (bild.closest('figure') ?? bild).remove();
   }
-  for (const [g, { gesamt, drin }] of gruppen) {
-    if (drin >= gesamt || g.querySelector('.foto-fehlt')) continue;
+  for (const [g, { gesamt: imBericht, drin }] of gruppen) {
+    if (drin >= imBericht || g.querySelector('.foto-fehlt')) continue;
     const zeile = doc.createElement('div');
-    const { satz, satzKeins, bezug } = (g as HTMLElement).dataset;
+    const { satz, satzKeins, bezug, fotosGesamt, eintrag } = (g as HTMLElement).dataset;
+    // Fehlten schon beim Erstellen welche, steht dazu ein Satz im Bericht. Stimmt seine Zahl nicht mehr, gilt nur der neue mit der ganzen Zahl.
+    const gesamt = Math.max(imBericht, Number(fotosGesamt) || 0);
+    for (const n of doc.querySelectorAll<HTMLElement>('[data-foto-satz]')) if (n.dataset.fotoSatz === eintrag && Number(n.dataset.drin) !== drin) n.remove();
     zeile.textContent = (drin ? satz : satzKeins)?.replace('{gesamt}', String(gesamt)).replace('{drin}', String(drin)) ?? fotosImDokument(gesamt, drin, bezug === 'fahrt');
     zeile.style.cssText = 'flex:1 0 100%;margin:4px 0;font-size:11px;font-weight:700;color:#B91C1C';
     if (g.matches('[data-fotos]')) g.prepend(zeile);

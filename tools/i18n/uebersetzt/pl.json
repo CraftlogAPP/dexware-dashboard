@@ -2627,8 +2627,8 @@
   "t": "Skonfiguruj raz – potem twój zespół dokumentuje wszystkie {{docs}} w ramach tej firmy."
  },
  "rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3": {
-  "de": "Elektrofachkraft nach DGUV V3",
-  "t": "Wykwalifikowany elektryk wg DGUV V3"
+  "de": "Elektrofachkraft",
+  "t": "Wykwalifikowany elektryk"
  },
  "rahmen.lib.webOnboarding.ichHabeEinenTeam": {
   "de": "Ich habe einen Team-Code",

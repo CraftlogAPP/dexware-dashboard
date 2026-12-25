@@ -2599,8 +2599,8 @@
   "t": "Configurare unică – echipa dumneavoastră înregistrează apoi {{docs}} în cadrul acestei firme."
  },
  "rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3": {
-  "de": "Elektrofachkraft nach DGUV V3",
-  "t": "Electrician calificat conform DGUV V3"
+  "de": "Elektrofachkraft",
+  "t": "Electrician calificat"
  },
  "rahmen.lib.webOnboarding.ichHabeEinenTeam": {
   "de": "Ich habe einen Team-Code",

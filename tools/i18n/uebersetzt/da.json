@@ -2553,8 +2553,8 @@
   "t": "Opsæt én gang – derefter registrerer dit team alle {{docs}} under denne virksomhed."
  },
  "rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3": {
-  "de": "Elektrofachkraft nach DGUV V3",
-  "t": "Elfagperson i henhold til DGUV V3"
+  "de": "Elektrofachkraft",
+  "t": "Elfagperson"
  },
  "rahmen.lib.webOnboarding.ichHabeEinenTeam": {
   "de": "Ich habe einen Team-Code",

@@ -5,7 +5,7 @@ import { imBericht } from '../i18n/bericht.ts';
 import { fmtDate, fmtDateTime, fmtTime } from '../lib/format';
 import type { Org } from '../lib/orgApi';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { istFoto } from '../lib/photos';
+import { fotoBezug, fotoZahl } from '../lib/photos';
 import { gritLabel, quelleFuerHtml, weatherLabel } from './labels';
 import { betriebsZone, zonenHinweis } from './nachweisZeit';
 import { WETTER_PDF_STYLE, wetterAnhangHtml, wetterFehlerHtml, wetterKarte, wetterZelleHtml, type WetterBeleg, type WetterInfo, type WetterJe } from './wetterBeleg';
@@ -87,13 +87,12 @@ $modulText(() => (LAGE_FEHLER = $LAGE_FEHLER()));
 /** Foto-Spalte: nennt die WIRKLICHE Zahl. Fehlen im Bericht welche (nicht ladbar, unsichere Quelle), steht das da —
  *  sonst sähe es aus, als hätte der Einsatz keine Fotos. Gleicher Wortlaut wie die App (pdf/report.ts fotoZelle). */
 function fotoZelle(op: OperationWithPhotos, ohneAnhang = false): string {
-  const drin = op.photo_urls.filter(istFoto).length;
-  const gesamt = Math.max(drin, op.photo_total ?? 0);
+  const { drin, gesamt } = fotoZahl(op);
   if (gesamt === 0) return '—';
   // Bericht bewusst ohne Foto-Anhang (z. B. Ganzjahres-Nachweis „ohne Fotos“): nur die Zahl, kein Warnhinweis
   const fotos = gesamt === 1 ? $t('wd.report.foto', { gesamt }) : $t('wd.report.fotos', { gesamt, '#': gesamt });
   if (drin === gesamt || ohneAnhang) return fotos;
-  return `${fotos}<div style="font-size:10px;color:#B91C1C;font-weight:700">${$t('wd.report.weiterhinBeimEinsatzGespeichert', { w: drin === 0 ? $t('wd.report.inDiesemBerichtNicht') : $t('wd.report.davonInDiesemBericht', { drin }) })}</div>`;
+  return `${fotos}<div data-foto-satz="${encodeURIComponent(op.id)}" data-drin="${drin}" style="font-size:10px;color:#B91C1C;font-weight:700">${$t('wd.report.weiterhinBeimEinsatzGespeichert', { w: drin === 0 ? $t('wd.report.inDiesemBerichtNicht') : $t('wd.report.davonInDiesemBericht', { drin }) })}</div>`;
 }
 
 /**
@@ -175,7 +174,7 @@ export function fotoAnhang(ops: OperationWithPhotos[], timeZone?: string): strin
         <h3>${fmtDateTime(op.started_at, timeZone)} — ${esc(ACTION_LABELS[op.action])}${
           op.canceled ? ' (STORNIERT)' : ''
         }</h3>
-        <div class="photos">
+        <div class="photos"${fotoBezug(op.id, op)}>
           ${op.photo_urls.filter(isSafeImgSrc).map((src, i) => `<img src="${esc(src)}" alt="Beweisfoto ${i + 1}">`).join('')}
         </div>
       </div>`,
