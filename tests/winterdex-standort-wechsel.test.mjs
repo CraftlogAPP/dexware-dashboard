@@ -150,14 +150,20 @@ check('Objekt ohne Standort, neue Adresse nicht gefunden: melden', r.fehlt === '
 // ------------------------------------------------------------------------------------------------------------------ [3]
 console.log('[3] Was in der Datenbank ankommt');
 const eingabe = { name: 'A', address: G, customer_name: null, customer_contact: null, areas: null, duty_times: {}, notes: null, active: true };
-const objekt = { id: 'p1', org_id: 'o1', ...eingabe, lat: 47.1053, lng: 15.7101, created_at: '2026-12-01T00:00:00Z' };
+// Vorher eine andere Adresse: Ein neuer Standort gehört zur neuen Adresse
+const objekt = { id: 'p1', org_id: 'o1', ...eingabe, address: 'Schulweg 3, 4020 Linz', lat: 47.1053, lng: 15.7101, created_at: '2026-12-01T00:00:00Z' };
 async function gespeichert(...rest) {
   let zeile = null;
-  await A.saveProperty({ from: () => ({ upsert: async (z) => ((zeile = z), { error: null }) }) }, 'o1', eingabe, ...rest);
+  // Anlegen = Upsert, Ändern = Update nur mit den geänderten Feldern (25.12.2026, tests/winterdex-nur-geaendertes.test.mjs)
+  const update = (z) => {
+    const q = { eq: () => q, is: () => q, select: async () => ((zeile = { ...zeile, ...z }), { data: [{ id: 'p1' }], error: null }) };
+    return q;
+  };
+  await A.saveProperty({ from: () => ({ upsert: async (z) => ((zeile = z), { error: null }), update }) }, 'o1', eingabe, ...rest);
   return zeile;
 }
 let z = await gespeichert(objekt);
-check('Standort nicht geändert: lat/lng fehlen in der Anfrage (alter Stand überschreibt nichts)', !('lat' in z) && !('lng' in z) && z.id === 'p1', z);
+check('Standort nicht geändert: lat/lng fehlen in der Anfrage (alter Stand überschreibt nichts)', !('lat' in z) && !('lng' in z) && z.address === G, z);
 z = await gespeichert(objekt, GRAZ);
 check('neuer Standort wird gesetzt', z.lat === GRAZ.lat && z.lng === GRAZ.lng, z);
 z = await gespeichert(objekt, null);
@@ -174,7 +180,7 @@ const seite = lies('src/winterdex/pages/PropertyDetail.tsx');
 const imp = lies('src/winterdex/pages/PropertyImport.tsx');
 check('Formular: Häkchen vorgewählt, nur bei anderer Adresse', /standort_neu: true/.test(dlg) && /neuBestimmenZeigen\(alt, s\(cur\.address\), land\)/.test(dlg));
 check('Formular: Schließen der Rückfrage behält den Standort (wie die App)', /onClose=\{\(\) => frage\.antwort\(false\)\}/.test(dlg));
-check('Objektseite: Knopf aus der Adresse bzw. Adresse ergänzen', /locateAddress\(property\.address, land\)/.test(seite) && /plzUndOrtErgaenzen/.test(seite));
+check('Objektseite: Knopf aus der Adresse bzw. Adresse ergänzen', /locateAddress\(jetzt\.address, land\)/.test(seite) && /plzUndOrtErgaenzen/.test(seite));
 check('außerhalb DE/AT/CH kein Glätte-Versprechen', /dachLand \? \$t\('wd\.dialogs\.ohneStandortFehlen'\)/.test(dlg) && /dachLand \? \$t\('wd\.pages\.PropertyDetail\.nochKeinStandortFehlen'\)/.test(seite) && /\{dachLand && ` \$\{\$t\('wd\.pages\.PropertyImport\.bisDahinFehlenDort'\)/.test(imp));
 const de = lies('src/i18n/de/wd.ts') + lies('src/i18n/de/wd-pages.ts');
 const neu = [...new Set([...`${dlg}${seite}${imp}`.matchAll(/\$t\('(wd\.(?:dialogs|pages\.PropertyDetail|pages\.PropertyImport)\.[A-Za-z0-9]+)'/g)].map((m) => m[1]))];

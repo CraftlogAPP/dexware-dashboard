@@ -745,6 +745,7 @@
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "Dosavadní jízdy a doklady zůstanou beze změny – ponechají si tehdejší čáru.",
  "wd.pages.TourEditor.gefahrenWirdDieTour": "Trasa se projíždí v aplikaci nebo v prohlížeči pro terén v části „Jízdy“.",
  "wd.pages.TourEditor.openstreetmap": "OpenStreetMap",
+ "wd.pages.TourEditor.inzwischenGeaendert": "Někdo z týmu mezitím ulice změnil. Vraťte se prosím zpět a otevřete trasu ulic znovu.",
  "wd.pages.Einsatz.objektTourStarten": "▶ Spustit trasu objektů",
  "wd.pages.Einsatz.objektTourFortsetzen": "▶ Pokračovat v trase objektů",
  "wd.pages.Einsatz.objektTourText": "Objekt po objektu – s navigací.",

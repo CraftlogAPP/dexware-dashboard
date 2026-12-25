@@ -733,6 +733,7 @@
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "I giri e i registri precedenti restano invariati – mantengono la linea di allora.",
  "wd.pages.TourEditor.gefahrenWirdDieTour": "Il percorso si percorre nell’app o nel browser in «Sul campo», sotto «Giri».",
  "wd.pages.TourEditor.openstreetmap": "OpenStreetMap",
+ "wd.pages.TourEditor.inzwischenGeaendert": "Nel frattempo qualcuno del team ha modificato le strade. Torna indietro e riapri il percorso stradale.",
  "wd.pages.Einsatz.objektTourStarten": "▶ Avvia percorso immobili",
  "wd.pages.Einsatz.objektTourFortsetzen": "▶ Continua percorso immobili",
  "wd.pages.Einsatz.objektTourText": "Un immobile dopo l’altro – con navigazione.",

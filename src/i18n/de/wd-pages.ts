@@ -755,6 +755,7 @@ registrieren({
   'wd.pages.TourEditor.bisherigeFahrtenUndNachweise': 'Bisherige Fahrten und Nachweise bleiben unverändert — sie behalten die Linie von damals.',
   'wd.pages.TourEditor.gefahrenWirdDieTour': 'Gefahren wird die Tour in der App oder im Außendienst-Browser unter „Fahrten“.',
   'wd.pages.TourEditor.openstreetmap': 'OpenStreetMap',
+  'wd.pages.TourEditor.inzwischenGeaendert': 'Jemand aus dem Team hat die Straßen inzwischen geändert. Bitte zurückgehen und die Straßen-Tour neu öffnen.',
   // src/winterdex/aussendienst/ObjektTour.tsx u. a. — Objekt-Tour im Browser (19.12.2026)
   'wd.pages.Einsatz.objektTourStarten': '▶ Objekt-Tour starten',
   'wd.pages.Einsatz.objektTourFortsetzen': '▶ Objekt-Tour fortsetzen',

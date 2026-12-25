@@ -757,6 +757,7 @@
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "Dotychczasowe przejazdy i raporty pozostają bez zmian – zachowują ówczesną linię.",
  "wd.pages.TourEditor.gefahrenWirdDieTour": "Trasę przejeżdża się w aplikacji lub w przeglądarce do pracy w terenie w „Przejazdy”.",
  "wd.pages.TourEditor.openstreetmap": "OpenStreetMap",
+ "wd.pages.TourEditor.inzwischenGeaendert": "Ktoś z zespołu w międzyczasie zmienił ulice. Wróć i otwórz trasę uliczną ponownie.",
  "wd.pages.Einsatz.objektTourStarten": "▶ Rozpocznij trasę po obiektach",
  "wd.pages.Einsatz.objektTourFortsetzen": "▶ Kontynuuj trasę po obiektach",
  "wd.pages.Einsatz.objektTourText": "Obiekt po obiekcie – z nawigacją.",

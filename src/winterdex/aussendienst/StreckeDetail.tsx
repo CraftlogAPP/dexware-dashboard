@@ -1,6 +1,6 @@
 // Eine gespeicherte Strecke im Außendienst — wie RouteDetailScreen/RouteFormScreen der App:
 // Karte, „Strecke fahren“, letzte Fahrten; Inhaber: umbenennen, Linie neu aufnehmen, pausieren/aktivieren.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Play } from 'lucide-react';
 import { LoadGuard, useAsync } from '../../components/ui';
@@ -14,6 +14,7 @@ import { StrassenHinweis, useHeute } from '../StrassenHinweis';
 import { ACTION_LABELS } from '../types';
 import { isToday } from '../einsatz/amount';
 import { isNetworkError } from '../einsatz/backend';
+import { geaendertSeit } from '../../lib/nurGeaendert';
 import { useEinsatz } from '../einsatz/context';
 import { fmtDur } from './geo';
 import { FREE_ROUTES, FREE_ROUTES_TEXT } from './Strecken';
@@ -53,22 +54,24 @@ export function StreckeDetail() {
   const [error, setError] = useState<string | null>(null);
   const [ask, setAsk] = useState<null | 'reline' | 'gate'>(null);
 
-  const save = async (route: Route, patch: Partial<Pick<Route, 'name' | 'notes' | 'active'>>) => {
+  // Name und Hinweis, die schon gesendet wurden, ohne dass eine Antwort kam — sie können trotzdem gespeichert sein
+  const versucht = useRef<{ name: string; notes: string | null }[]>([]);
+  /**
+   * Nur das Geänderte schicken (25.12.2026): Die Seite lädt einmal, der Stand kann Stunden alt sein. Mit der ganzen Tour kämen
+   * der alte Weg zurück und die Straßen wären weg, wenn inzwischen jemand neu aufgenommen hat.
+   */
+  const save = async (route: Route, neu: { name: string; notes: string } | { active: boolean }) => {
     setBusy(true);
     setError(null);
     try {
-      const next = { ...route, ...patch };
-      // voller Upsert mit allen 8 Feldern — wie die App
-      await be.saveRoute({
-        id: route.id,
-        org_id: route.org_id,
-        name: next.name.trim(),
-        notes: next.notes?.trim() || null,
-        path: route.path ?? [],
-        source: route.source,
-        property_ids: route.property_ids ?? [],
-        active: next.active,
-      });
+      if ('active' in neu) await be.aendereRoute(route.id, neu);
+      else {
+        const zeile = { name: neu.name.trim(), notes: neu.notes.trim() || null };
+        const felder = geaendertSeit([route, ...versucht.current], zeile);
+        versucht.current.push(zeile);
+        await be.aendereRoute(route.id, felder);
+        versucht.current = [];
+      }
       setEditing(false);
       state.reload();
     } catch (e) {

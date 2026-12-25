@@ -733,6 +733,7 @@
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "Tidligere kjøringer og dokumentasjon forblir uendret – de beholder linjen fra den gang.",
  "wd.pages.TourEditor.gefahrenWirdDieTour": "Ruten kjøres i appen eller i feltarbeidet i nettleseren under «Kjøringer».",
  "wd.pages.TourEditor.openstreetmap": "OpenStreetMap",
+ "wd.pages.TourEditor.inzwischenGeaendert": "Noen fra teamet har endret veiene i mellomtiden. Gå tilbake og åpne veiruten på nytt.",
  "wd.pages.Einsatz.objektTourStarten": "▶ Start eiendomsruten",
  "wd.pages.Einsatz.objektTourFortsetzen": "▶ Fortsett eiendomsruten",
  "wd.pages.Einsatz.objektTourText": "Eiendom for eiendom – med navigasjon.",

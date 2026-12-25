@@ -40,7 +40,7 @@ import {
   weckerHinweis,
   weckerWarnung,
   weckerZeile,
-  zustaendigSetzen,
+  zustaendigUmschalten,
   type An,
   type Anweisung,
   type Mitglied,
@@ -472,21 +472,26 @@ function Zustaendigkeit({
   mitglieder: ReadonlyArray<{ u: string; name: string }>;
   onNeu: () => void;
 }) {
-  // gespeicherte Änderungen sofort zeigen (bis die Objekte neu geladen sind)
-  const [stand, setStand] = useState<Map<string, string[]>>(new Map());
-  const [busy, setBusy] = useState<string | null>(null);
+  // Gespeicherte Änderungen sofort zeigen, aber nur bis die Objekte neu geladen sind: Dann ist es ein anderes Objekt mit dem
+  // Stand vom Server, auch mit dem, was inzwischen jemand anderes geändert hat.
+  const [stand, setStand] = useState<ReadonlyMap<SteuerObjekt, string[]>>(new Map());
+  const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
   const [fehler, setFehler] = useState<string | null>(null);
-  const z = (o: SteuerObjekt) => stand.get(o.id) ?? o.zustaendig ?? [];
-  const umschalten = async (o: SteuerObjekt, u: string) => {
-    const alt = z(o);
-    const neu = alt.includes(u) ? alt.filter((x) => x !== u) : [...alt, u];
-    setBusy(`${o.id}:${u}`);
+  const z = (o: SteuerObjekt) => stand.get(o) ?? o.zustaendig ?? [];
+  // Der Reihe nach: Jeder Haken liest die Liste vom Server und schreibt sie zurück, zwei gleichzeitig überschrieben sich
+  const reihe = useRef<Promise<void>>(Promise.resolve());
+  const umschalten = (o: SteuerObjekt, u: string) => {
+    const key = `${o.id}:${u}`;
+    const an = !z(o).includes(u);
+    setBusy((b) => new Set(b).add(key));
     setFehler(null);
-    const r = await zustaendigSetzen(client, o.id, neu);
-    setBusy(null);
-    if (!r.ok) return setFehler(fehlerText(r.fehler));
-    setStand((m) => new Map(m).set(o.id, r.wert));
-    onNeu();
+    reihe.current = reihe.current.then(async () => {
+      const r = await zustaendigUmschalten(client, o.id, u, an);
+      setBusy((b) => new Set([...b].filter((x) => x !== key)));
+      if (!r.ok) return setFehler(fehlerText(r.fehler));
+      setStand((m) => new Map(m).set(o, r.wert));
+      onNeu();
+    });
   };
   return (
     <details className="wd-einsatz-teil">
@@ -517,8 +522,8 @@ function Zustaendigkeit({
                       type="checkbox"
                       aria-label={$t('wd.EinsatzSteuerung.zustaendigFuer', { name: m.name, name2: o.name })}
                       checked={z(o).includes(m.u)}
-                      disabled={busy === `${o.id}:${m.u}`}
-                      onChange={() => void umschalten(o, m.u)}
+                      disabled={busy.has(`${o.id}:${m.u}`)}
+                      onChange={() => umschalten(o, m.u)}
                     />
                   </td>
                 ))}

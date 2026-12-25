@@ -132,7 +132,7 @@ const ed = lies('src/winterdex/einsatzDaten.ts');
 const mk = lies('src/winterdex/MorgenKopf.tsx');
 check('Lage nur bei laufender Anweisung (eaKey) laden', /eaKey \? ladeEinsatzLage\(client, orgId\) : Promise\.resolve\(null\)/.test(st));
 check('ein Team-Stand-Abruf für Kopf und Steuerung', /stand=\{stand\}/.test(mk) && (mk.match(/useTeamStand\(/g) ?? []).length === 1 && !/TeamStand\(/.test(st));
-check('Zuständigkeit nur über RPC (kein direktes Schreiben)', !/from\('property'\)/.test(st + ed));
+check('Zuständigkeit nur über RPC (kein direktes Schreiben)', !/from\('property'\)/.test(st) && !/from\('property'\)\s*\.(update|upsert|insert|delete)\(/.test(ed));
 check('kein Kalendertag per toISOString().slice(0, 10)', ![st, ed].some((t) => /toISOString\(\)\s*\.\s*(slice|substring)\(\s*0\s*,\s*10\s*\)/.test(t)));
 check('Notiz begrenzt (300)', /maxLength=\{300\}/.test(st) && /slice\(0, 300\)/.test(ed));
 check('Übersicht lädt die Objekte nach Zuständigkeits-Änderung neu', /onObjekteNeu=\{state\.refresh\}/.test(lies('src/winterdex/pages/Overview.tsx')));

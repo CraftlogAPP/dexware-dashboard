@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { geaendertSeit } from '../lib/nurGeaendert';
 import { signPhotos } from '../lib/photos';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import { fail } from '../lib/orgApi';
@@ -242,7 +243,71 @@ export function propertyRow(
   };
 }
 
-/** Objekt anlegen/ändern — Upsert wie app-seitiges saveProperty. */
+/** Räumzeiten, die sich gegenüber einem der Stände geändert haben. Fehlend und leer sind gleich, die Reihenfolge ist egal. */
+function neueRaeumzeiten(staende: readonly { duty_times?: DutyTimes | null }[], neu: DutyTimes): DutyTimes {
+  const out: DutyTimes = {};
+  for (const k of ['mo_fr', 'sa', 'so'] as const) {
+    if (staende.some((s) => (s.duty_times?.[k] ?? '') !== (neu[k] ?? ''))) out[k] = neu[k] ?? '';
+  }
+  return out;
+}
+
+/**
+ * Bestehendes Objekt ändern: schickt nur, was sich gegenüber den Ständen geändert hat (25.12.2026). Bis dahin ging die ganze Zeile
+ * hinaus. Ein länger offener Tab setzte damit zurück, was inzwischen jemand anderes eingetragen hatte: Räumzeiten,
+ * Ansprechperson, Notiz, und ein pausiertes Objekt war wieder aktiv.
+ * Adresse und Standort gehören zusammen: Es steht nie die Adresse von hier neben dem Standort von jemand anderem.
+ * @param staende  zuerst das Objekt, wie es hier geöffnet wurde, danach was ohne Antwort gesendet wurde (kann gespeichert sein)
+ */
+async function aendereProperty(sb: SupabaseClient, staende: readonly Property[], zeile: Property, location: { lat: number; lng: number } | null | undefined): Promise<void> {
+  const offen = staende[0];
+  const { lat: _lat, lng: _lng, duty_times, ...rest } = zeile;
+  const felder: Partial<Property> = geaendertSeit(staende, rest);
+  const fehler = (e: { message: string } | null) => fail($t('wd.api.objektKonnteNichtGespeichert'), e);
+
+  // Räumzeiten sind EIN Feld in der Datenbank: nur die hier geänderten Tage in den Stand von jetzt einsetzen
+  const zeiten = neueRaeumzeiten(staende, duty_times ?? {});
+  if (Object.keys(zeiten).length) {
+    const { data, error } = await sb.from('property').select('duty_times').eq('id', offen.id).maybeSingle();
+    if (error) fehler(error);
+    if (!data) throw new Error($t('wd.objektLoeschen.diesesObjektGibtEs'));
+    felder.duty_times = { mo_fr: '', sa: '', so: '', ...((data as { duty_times?: DutyTimes | null }).duty_times ?? {}), ...zeiten };
+  }
+
+  const adresseNeu = 'address' in felder;
+  const senden = async (f: Partial<Property>, adresse?: string): Promise<boolean> => {
+    if (!Object.keys(f).length) return true;
+    const q = sb.from('property').update(f).eq('id', offen.id);
+    const { data, error } = await (adresse === undefined ? q : q.eq('address', adresse)).select('id');
+    if (error) fehler(error);
+    return !!data?.length;
+  };
+
+  let ok: boolean;
+  if (location !== undefined && adresseNeu) {
+    ok = await senden({ ...felder, lat: location?.lat ?? null, lng: location?.lng ?? null });
+  } else if (adresseNeu) {
+    // Standort bleibt: Steht am Server noch die Adresse von hier, gilt der Standort dort (vielleicht inzwischen vor Ort gesetzt).
+    // Hat jemand auch die Adresse geändert, gehört sein Standort nicht zu unserer → unserer geht mit.
+    ok = (await senden(felder, offen.address)) || (await senden({ ...felder, lat: offen.lat, lng: offen.lng }));
+  } else {
+    ok = await senden(felder);
+    // Adresse unverändert, Standort daraus gefunden: nur nachtragen, wenn er noch fehlt und die Adresse noch dieselbe ist
+    if (ok && location) {
+      const { error } = await sb.from('property').update({ lat: location.lat, lng: location.lng }).eq('id', offen.id).eq('address', offen.address).is('lat', null).select('id');
+      if (error) fehler(error);
+    }
+  }
+  if (!ok) nichtGeaendert(await fetchProperty(sb, offen.id));
+}
+
+/** Der Server hat keine Zeile geändert (kein Fehler, nur 0 Zeilen): Das Objekt ist weg, oder es fehlt das Recht. */
+function nichtGeaendert(da: Property | null): never {
+  if (!da) throw new Error($t('wd.objektLoeschen.diesesObjektGibtEs'));
+  return fail($t('wd.api.objektKonnteNichtGespeichert'), { message: 'permission denied' });
+}
+
+/** Objekt anlegen — Upsert wie app-seitiges saveProperty. Mit `existing`: ändern, nur das Geänderte (aendereProperty). */
 export async function saveProperty(
   sb: SupabaseClient,
   orgId: string,
@@ -252,13 +317,15 @@ export async function saveProperty(
   location?: { lat: number; lng: number } | null,
   /** neues Objekt: im Formular einmal festgelegte Kennung (neuesObjekt()) — Wiederholen legt nichts doppelt an */
   neu?: NeuesObjekt,
+  /** Ändern: was dieses Formular schon gesendet hat, ohne dass eine Antwort kam — wird hier ergänzt */
+  versucht: Property[] = [],
 ): Promise<void> {
-  const zeile: Partial<Property> = propertyRow(orgId, input, existing, location, neu);
-  // Standort nicht geändert → gar nicht mitschicken: Sonst schriebe ein länger offenes Formular den Stand von damals zurück und
-  // löschte einen Standort, den inzwischen die App vor Ort oder der Server aus der Adresse gesetzt hat (24.12.2026).
-  if (existing && location === undefined) {
-    delete zeile.lat;
-    delete zeile.lng;
+  const zeile = propertyRow(orgId, input, existing, location, neu);
+  if (existing) {
+    const staende = [existing, ...versucht];
+    versucht.push(zeile);
+    await aendereProperty(sb, staende, zeile, location);
+    return;
   }
   const { error } = await sb.from('property').upsert(zeile);
   if (error) fail($t('wd.api.objektKonnteNichtGespeichert'), error);
@@ -273,24 +340,18 @@ export async function insertProperties(sb: SupabaseClient, rows: Property[]): Pr
   if (error && !(rows.length === 1 && error.code === '23505')) fail($t('wd.api.objekteKonntenNichtAngelegt'), error);
 }
 
-/** Wie die App „Hier stehe ich“: Standort eines Objekts setzen (nur Inhaber — Server-Regel). */
-export async function savePropertyLocation(sb: SupabaseClient, p: Property, lat: number, lng: number): Promise<void> {
-  await saveProperty(
-    sb,
-    p.org_id,
-    {
-      name: p.name,
-      address: p.address,
-      customer_name: p.customer_name,
-      customer_contact: p.customer_contact,
-      areas: p.areas,
-      duty_times: p.duty_times ?? {},
-      notes: p.notes,
-      active: p.active,
-    },
-    p,
-    { lat, lng },
-  );
+/**
+ * Wie die App „Hier stehe ich“: Standort eines Objekts setzen (nur Inhaber — Server-Regel). Sonst geht nichts mit.
+ * @param adresse  Standort aus dieser Adresse gesucht → nur setzen, wenn sie am Server noch dieselbe ist (sonst false)
+ */
+export async function savePropertyLocation(sb: SupabaseClient, id: string, lat: number, lng: number, adresse?: string): Promise<boolean> {
+  const q = sb.from('property').update({ lat, lng }).eq('id', id);
+  const { data, error } = await (adresse === undefined ? q : q.eq('address', adresse)).select('id');
+  if (error) fail($t('wd.api.objektKonnteNichtGespeichert'), error);
+  if (data?.length) return true;
+  const da = await fetchProperty(sb, id);
+  if (da && adresse !== undefined && da.address !== adresse) return false;
+  return nichtGeaendert(da);
 }
 
 export interface OperationInput {

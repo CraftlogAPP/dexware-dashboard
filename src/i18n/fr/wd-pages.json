@@ -745,6 +745,7 @@
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "Les trajets et justificatifs existants restent inchangés — ils conservent le tracé d’alors.",
  "wd.pages.TourEditor.gefahrenWirdDieTour": "La tournée se parcourt dans l’application ou dans le navigateur en mode Terrain, sous « Trajets ».",
  "wd.pages.TourEditor.openstreetmap": "OpenStreetMap",
+ "wd.pages.TourEditor.inzwischenGeaendert": "Quelqu’un de l’équipe a modifié les rues entre-temps. Veuillez revenir en arrière et rouvrir la tournée de rues.",
  "wd.pages.Einsatz.objektTourStarten": "▶ Lancer la tournée de sites",
  "wd.pages.Einsatz.objektTourFortsetzen": "▶ Reprendre la tournée de sites",
  "wd.pages.Einsatz.objektTourText": "Site après site, dans l’ordre – avec navigation.",

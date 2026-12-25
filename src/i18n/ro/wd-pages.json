@@ -745,6 +745,7 @@
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "Cursele și dovezile anterioare rămân neschimbate – își păstrează linia de atunci.",
  "wd.pages.TourEditor.gefahrenWirdDieTour": "Traseul se parcurge în aplicație sau în browserul „Teren”, la „Curse”.",
  "wd.pages.TourEditor.openstreetmap": "OpenStreetMap",
+ "wd.pages.TourEditor.inzwischenGeaendert": "Cineva din echipă a modificat între timp străzile. Mergeți înapoi și deschideți din nou traseul de străzi.",
  "wd.pages.Einsatz.objektTourStarten": "▶ Porniți traseul de obiective",
  "wd.pages.Einsatz.objektTourFortsetzen": "▶ Continuați traseul de obiective",
  "wd.pages.Einsatz.objektTourText": "Obiectiv după obiectiv – cu navigare.",

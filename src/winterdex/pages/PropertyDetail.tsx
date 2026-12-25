@@ -252,10 +252,16 @@ function Standort({
     setMsg(null);
     setBusy($t('wd.pages.PropertyDetail.adresseWirdGesucht'));
     try {
-      const { point } = await locateAddress(property.address, land);
-      if (!point) return setMsg({ tone: 'error', text: $t('wd.pages.PropertyDetail.zuDieserAdresseLiess') });
-      await savePropertyLocation(client, property, point.lat, point.lng);
-      setMsg({ tone: 'info', text: $t('wd.pages.PropertyDetail.standortAusDerAdresse') });
+      // Mit der Adresse von jetzt suchen: Die Seite kann schon länger offen sein. Ändert sie jemand während der Suche, noch einmal.
+      let gesetzt = false;
+      for (let i = 0; i < 2 && !gesetzt; i++) {
+        const jetzt = await fetchProperty(client, property.id);
+        if (!jetzt) throw new Error($t('wd.objektLoeschen.diesesObjektGibtEs'));
+        const { point } = await locateAddress(jetzt.address, land);
+        if (!point) return setMsg({ tone: 'error', text: $t('wd.pages.PropertyDetail.zuDieserAdresseLiess') });
+        gesetzt = await savePropertyLocation(client, property.id, point.lat, point.lng, jetzt.address);
+      }
+      if (gesetzt) setMsg({ tone: 'info', text: $t('wd.pages.PropertyDetail.standortAusDerAdresse') });
       onSaved();
     } catch (e) {
       setMsg({ tone: 'error', text: e instanceof Error ? e.message : String(e) });
@@ -311,7 +317,7 @@ function Standort({
     if (!found) return;
     setBusy($t('wd.pages.PropertyDetail.speichern'));
     try {
-      await savePropertyLocation(client, property, found.lat, found.lng);
+      await savePropertyLocation(client, property.id, found.lat, found.lng);
       setFound(null);
       setMsg({ tone: 'info', text: $t('wd.pages.PropertyDetail.standortUebernommenM', { acc: laengeWert(found.acc) }) });
       onSaved();

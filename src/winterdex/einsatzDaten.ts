@@ -241,6 +241,39 @@ export async function ladeFreigabe(sb: SupabaseClient, org: string): Promise<boo
     return null;
   }
 }
+/**
+ * Eine Person zuständig machen oder herausnehmen. Der Server nimmt nur ganze Listen an. Darum direkt davor seinen Stand holen und
+ * nur diesen einen Haken einrechnen, sonst fiele heraus, wen jemand anderes inzwischen eingetragen hat (25.12.2026). Ist der
+ * Stand nicht lesbar, wird nichts gesendet. Nach `ms` ohne Antwort „keine Verbindung“: Die Haken laufen der Reihe nach, eine
+ * hängende Anfrage hielte sonst alle weiteren auf.
+ */
+export async function zustaendigUmschalten(sb: SupabaseClient, propertyId: string, user: string, an: boolean, ms = 20_000): Promise<Ergebnis<string[]>> {
+  let vorbei = false;
+  const arbeit = async (): Promise<Ergebnis<string[]>> => {
+    try {
+      const { data, error } = await sb.from('property').select('zustaendig').eq('id', propertyId).maybeSingle();
+      if (error) return { ok: false, fehler: netzFehler(error) ? 'netz' : 'server' };
+      if (vorbei) return { ok: false, fehler: 'netz' }; // schon als „keine Verbindung“ gemeldet → nicht im Stillen nachreichen
+      if (!data) return { ok: false, fehler: 'keine_rechte' };
+      const da = ((data as { zustaendig?: string[] | null }).zustaendig ?? []).filter((x) => x !== user);
+      return await zustaendigSetzen(sb, propertyId, an ? [...da, user] : da);
+    } catch (e) {
+      return { ok: false, fehler: netzFehler(e) ? 'netz' : 'server' };
+    }
+  };
+  let uhr: ReturnType<typeof setTimeout> | undefined;
+  const grenze = new Promise<Ergebnis<string[]>>((fertig) => {
+    uhr = setTimeout(() => {
+      vorbei = true;
+      fertig({ ok: false, fehler: 'netz' });
+    }, ms);
+  });
+  try {
+    return await Promise.race([arbeit(), grenze]);
+  } finally {
+    clearTimeout(uhr);
+  }
+}
 export async function zustaendigSetzen(sb: SupabaseClient, propertyId: string, users: string[]): Promise<Ergebnis<string[]>> {
   const r = await rpc(sb, 'zustaendig_setzen', { p_property: propertyId, p_users: users });
   if (!r.ok) return r;

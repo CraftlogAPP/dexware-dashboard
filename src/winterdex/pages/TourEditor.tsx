@@ -15,6 +15,7 @@ import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { einmalAnlegen, neuerVersuch } from '../../lib/einmal';
 import { fetchProperties } from '../api';
 import { fetchRoute, fetchRoutes, fmtDistance, type Route } from '../routes';
+import { TourInzwischenGeaendert, aendereTour, speichereTour, type TourDaten } from '../tourAendern';
 import { FREE_ROUTES, PRO_HOW, istGratisGrenze, orgProStand } from '../pro';
 import { TOUR_NAME_MAX, strassenWort } from '../strassenTour';
 import { TOUR_GRATIS_MAX_STRASSEN, tourStrassenGrenzeText } from '../aussendienst/tour/tourGratis';
@@ -57,13 +58,6 @@ interface Teil {
 
 const linieAus = (teile: readonly Teil[]): LL[] => glatt(teile.flatMap((t, i) => (i === 0 ? [t.punkt] : t.bein.slice(1))));
 
-/** Was gespeichert wird: genau die Spalten, die auch die App schreibt (route.name/path/abschnitte) */
-export interface TourDaten {
-  name: string;
-  path: LL[];
-  abschnitte: { name: string; von: number; bis: number; quelle: 'buero' }[];
-}
-
 export function TourEditor() {
   const { id } = useParams<{ id?: string }>();
   const { client } = useAppAuth();
@@ -102,6 +96,8 @@ export function TourEditor() {
       route,
       objektPunkte: objekte.filter((p) => p.lat != null && p.lng != null).map((p) => [p.lat!, p.lng!] as LL),
       aktiveAndere: routen.filter((r) => r.active && r.id !== id).length,
+      // schon gesendet, aber ohne Antwort — kann trotzdem gespeichert sein (tourAendern.ts)
+      versucht: [] as TourDaten[],
     };
   }, [client, id]);
 
@@ -124,15 +120,14 @@ export function TourEditor() {
           pro={pro}
           netzSpeicher={netzSpeicher}
           speichern={async (t) => {
-            const aendern = async (rid: string) => {
-              const { data, error } = await client.from('route').update({ name: t.name, path: t.path, abschnitte: t.abschnitte }).eq('id', rid).select('id');
-              if (error) throw error;
-              if (!data?.length) throw new Error('permission denied');
-            };
             if (d.route) {
-              await aendern(d.route.id);
+              const vorher = d.versucht.slice();
+              d.versucht.push(t);
+              await speichereTour(client, d.route, t, vorher);
               return d.route.id;
             }
+            // Neue Tour, die beim ersten Versuch schon angekommen war: Sie ist von hier, also ganz überschreiben
+            const aendern = (rid: string) => aendereTour(client, rid, { name: t.name, path: t.path, abschnitte: t.abschnitte });
             const anlegen = async (rid: string) => {
               const { error } = await client.from('route').insert({
                 id: rid,
@@ -158,6 +153,7 @@ export function TourEditor() {
 }
 
 function fehlerText(e: unknown): string {
+  if (e instanceof TourInzwischenGeaendert) return e.message;
   const msg = typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e);
   if (/row-level security|permission denied/i.test(msg)) return $t('wd.pages.TourEditor.strassenTourenAnlegenUnd2');
   if (istGratisGrenze(e)) {
@@ -526,7 +522,7 @@ export function TourZeichnen({
     const abschnitte = b.abschnitte.map((a) => ({ name: a.name, von: a.von, bis: a.bis, quelle: 'buero' as const }));
     setSaving(true);
     try {
-      const rid = await speichernDb({ name: name.trim(), path: b.path, abschnitte });
+      const rid = await speichernDb({ name: name.trim(), path: b.path, abschnitte, strassen: strassen.map((s) => ({ nr: s.nr ?? null, orig: s.orig, name: s.name })) });
       setDirty(false);
       nachSpeichern(rid);
     } catch (e) {

@@ -452,6 +452,11 @@
   ],
   "neu": [
     {
+      "datei": "src/winterdex/tourAendern.ts",
+      "grund": "Straßen-Tour ändern schickt nur das Geänderte; Satz, wenn jemand anderes die Straßen inzwischen geändert hat",
+      "pruefung": "tests/winterdex-nur-geaendertes.test.mjs"
+    },
+    {
       "datei": "src/winterdex/StrassenHinweis.tsx",
       "grund": "Hinweis „Straßen gerade nicht geladen“ mit „Erneut versuchen“ bei Straßen-Touren",
       "pruefung": "tests/tour-haken.test.mjs"

@@ -733,6 +733,7 @@
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "Eerdere ritten en verslagen blijven ongewijzigd — ze houden de lijn van toen.",
  "wd.pages.TourEditor.gefahrenWirdDieTour": "De route wordt gereden in de app of in de buitendienst-browser onder ‘Ritten’.",
  "wd.pages.TourEditor.openstreetmap": "OpenStreetMap",
+ "wd.pages.TourEditor.inzwischenGeaendert": "Iemand uit het team heeft de straten intussen gewijzigd. Ga terug en open de straatroute opnieuw.",
  "wd.pages.Einsatz.objektTourStarten": "▶ Objectroute starten",
  "wd.pages.Einsatz.objektTourFortsetzen": "▶ Objectroute hervatten",
  "wd.pages.Einsatz.objektTourText": "Object na object, op volgorde – met navigatie.",

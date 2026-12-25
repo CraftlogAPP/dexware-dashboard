@@ -733,6 +733,7 @@
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "Tidigare körningar och rapporter förblir oförändrade – de behåller linjen från då.",
  "wd.pages.TourEditor.gefahrenWirdDieTour": "Rutten körs i appen eller i fältarbetets webbläsare under ”Körningar”.",
  "wd.pages.TourEditor.openstreetmap": "OpenStreetMap",
+ "wd.pages.TourEditor.inzwischenGeaendert": "Någon i teamet har ändrat gatorna under tiden. Gå tillbaka och öppna gaturutten igen.",
  "wd.pages.Einsatz.objektTourStarten": "▶ Starta fastighetsrutten",
  "wd.pages.Einsatz.objektTourFortsetzen": "▶ Fortsätt fastighetsrutten",
  "wd.pages.Einsatz.objektTourText": "Fastighet för fastighet – med navigering.",

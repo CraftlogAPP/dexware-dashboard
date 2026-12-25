@@ -733,6 +733,7 @@
  "wd.pages.TourEditor.bisherigeFahrtenUndNachweise": "A korábbi menetek és igazolások változatlanok maradnak – megtartják az akkori vonalat.",
  "wd.pages.TourEditor.gefahrenWirdDieTour": "A kört az appban vagy a Terepi munka böngészős nézetében, a „Menetek” alatt lehet bejárni.",
  "wd.pages.TourEditor.openstreetmap": "OpenStreetMap",
+ "wd.pages.TourEditor.inzwischenGeaendert": "Valaki a csapatból közben módosította az utcákat. Lépj vissza, és nyisd meg újra az utcakört.",
  "wd.pages.Einsatz.objektTourStarten": "▶ Ingatlankör indítása",
  "wd.pages.Einsatz.objektTourFortsetzen": "▶ Ingatlankör folytatása",
  "wd.pages.Einsatz.objektTourText": "Sorban ingatlanról ingatlanra – navigációval.",

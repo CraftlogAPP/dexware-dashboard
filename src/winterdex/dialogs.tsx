@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from '../components/OrgContext';
 import { FormDialog, Modal, orNull, s, type FormValues } from '../components/form';
@@ -31,6 +31,8 @@ export function PropertyDialog({
   const [neu] = useState(neuesObjekt);
   const eigeneId = property === 'new' ? neu.id : property.id;
   const alt = property === 'new' ? null : property;
+  // Bearbeiten: was schon gesendet wurde, ohne dass eine Antwort kam (api.ts saveProperty)
+  const versucht = useRef<Property[]>([]);
   // Während des Speicherns: Rückfrage „Standort passt nicht zur Adresse“ bzw. Meldung „gespeichert, aber ohne Standort“
   const [frage, setFrage] = useState<{ abstand: number; antwort: (ausAdresse: boolean) => void } | null>(null);
   const [ohneStandort, setOhneStandort] = useState<{ grund: 'noPlace' | 'notFound'; weiter: () => void } | null>(null);
@@ -76,6 +78,7 @@ export function PropertyDialog({
         alt ?? undefined,
         location,
         property === 'new' ? neu : undefined,
+        versucht.current,
       );
     } catch (e) {
       if (istGratisGrenze(e)) throw new Error(GRENZE_OBJEKTE);

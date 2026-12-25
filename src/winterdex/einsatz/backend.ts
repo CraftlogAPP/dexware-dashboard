@@ -11,6 +11,7 @@ import { fetchRoute, fetchRoutes, fetchRun, fetchRuns, mitHeutigenStrassen } fro
 import { fetchStrassen, type StrassenStand } from '../strassen';
 import { orgProFuerGrenze } from '../pro';
 import { nachTour } from '../tour';
+import { aendereTour, type TourFelder } from '../tourAendern';
 import type { Ausfuehrung, OperationAction, Property, WeatherSnapshot, Zustand } from '../types';
 import { ausfuehrungSpalte, insertMitAusfuehrung } from '../api';
 import { isToday } from './amount';
@@ -108,8 +109,10 @@ export interface EinsatzBackend {
   listRoutes(): Promise<Route[]>;
   /** Eine Strecke mit Linie. */
   getRoute(id: string): Promise<Route | null>;
-  /** Strecke anlegen/ändern (nur Inhaber) — Upsert wie die App. */
+  /** Strecke anlegen (nur Inhaber) — Upsert wie die App: ein zweiter Versuch legt nichts doppelt an. */
   saveRoute(row: RouteRow): Promise<void>;
+  /** Bestehende Strecke ändern — nur diese Felder, der Rest bleibt, wie er am Server steht (tourAendern.ts). */
+  aendereRoute(id: string, felder: TourFelder): Promise<void>;
   /** Fahrten seit lokaler Mitternacht mit ihrer Straßenliste (für „Heute 3/7“); nicht geladen → strassenFehlen. */
   listTodayRuns(): Promise<RunMeta[]>;
   /** Jüngste Fahrten einer Strecke, die von heute mit ihrer Straßenliste. */
@@ -265,6 +268,8 @@ export function supabaseBackend(
       const { error } = await withTimeout(sb.from('route').upsert(row), 20000);
       if (error) throw error;
     },
+
+    aendereRoute: (id, felder) => withTimeout(aendereTour(sb, id, felder), 20000),
 
     async listTodayRuns() {
       const midnight = new Date();

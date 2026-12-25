@@ -21,6 +21,8 @@ export interface BueroStrasse {
   punkte: LL[];
   /** Nummer der Straße in der gespeicherten Tour, solange ihre Linie unverändert ist — sonst null */
   orig: number | null;
+  /** Nummer in der gespeicherten Tour, auch wenn sie umgedreht wurde (fehlt = hier gezeichnet) — für den Namen (tourAendern.ts) */
+  nr?: number;
 }
 
 export interface TourVorlage {
@@ -50,7 +52,7 @@ export function vorlageLesen(path: readonly LL[] | null | undefined, abschnitte:
 }
 
 export function strassenAusVorlage(v: TourVorlage): BueroStrasse[] {
-  return v.abschnitte.map((a, i) => ({ key: neuerKey(), name: a.name, punkte: v.path.slice(a.von, a.bis + 1), orig: i }));
+  return v.abschnitte.map((a, i) => ({ key: neuerKey(), name: a.name, punkte: v.path.slice(a.von, a.bis + 1), orig: i, nr: i }));
 }
 
 export function streckeM(p: readonly LL[]): number {

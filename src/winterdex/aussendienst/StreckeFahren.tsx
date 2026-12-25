@@ -420,11 +420,9 @@ function Fahren({ routeId, q }: { routeId: string | null; q: URLSearchParams }) 
             );
           }
         }
-        await be.saveRoute(
-          existing
-            ? { id: existing.id, org_id: existing.org_id, name: existing.name.trim(), notes: existing.notes?.trim() || null, path, source: 'recorded', property_ids: existing.property_ids ?? [], active: existing.active }
-            : { id: s.id, org_id: orgId, name: s.planName?.trim() || $tDe('wd.aussendienst.StreckeFahren.neueStrassenTour'), notes: s.planNotes?.trim() || null, path, source: 'recorded', property_ids: [], active: true },
-        );
+        // Neu aufgenommen: nur die Linie. Alte Straßen sind Stellen auf dem alten Weg und passen nicht mehr dazu.
+        if (existing) await be.aendereRoute(existing.id, { path, source: 'recorded', ...(existing.abschnitte?.length ? { abschnitte: null } : {}) });
+        else await be.saveRoute({ id: s.id, org_id: orgId, name: s.planName?.trim() || $tDe('wd.aussendienst.StreckeFahren.neueStrassenTour'), notes: s.planNotes?.trim() || null, path, source: 'recorded', property_ids: [], active: true });
         finishedRef.current = true;
         await deleteActiveRun(userId);
         setSavedRouteId(existing?.id ?? s.id);

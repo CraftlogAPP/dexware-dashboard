@@ -18,7 +18,8 @@ import type { EinsatzBackend, OperationRow, RouteRow, RunRow, TodayOp } from './
 import type { Route, RunMeta } from '../routes';
 import { Aussendienst } from '../aussendienst/Aussendienst';
 import { EinsatzCtx } from './context';
-import { TourZeichnen, type TourDaten } from '../pages/TourEditor';
+import { TourZeichnen } from '../pages/TourEditor';
+import type { TourDaten } from '../tourAendern';
 
 type Netz = 'an' | 'aus' | 'nein';
 
@@ -149,6 +150,13 @@ function createBackend(netz: () => Netz, log: (line: string) => void): EinsatzBa
       if (i >= 0) routes[i] = { ...routes[i], ...full };
       else routes.push(full);
       log(`Strecke ${JSON.stringify({ ...row, path: `${row.path.length} Punkte` })}`);
+    },
+    async aendereRoute(id, felder) {
+      await gate();
+      const i = routes.findIndex((r) => r.id === id);
+      if (i < 0) throw new Error('permission denied');
+      routes[i] = { ...routes[i], ...felder };
+      log(`Strecke geändert ${JSON.stringify({ id, ...felder, ...(felder.path ? { path: `${felder.path.length} Punkte` } : {}) })}`);
     },
     async listTodayRuns() {
       await gate();

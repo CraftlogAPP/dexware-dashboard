@@ -45,3 +45,11 @@ export function geaenderteSpalten<T extends object>(
   }
   return out as Partial<T>;
 }
+
+/**
+ * Wie geaenderteSpalten, aber gegen mehrere Stände: den geladenen und alles, was die Seite seitdem gesendet hat, ohne dass eine
+ * Antwort kam. Das kann trotzdem gespeichert sein. Stellt jemand den Wert danach zurück, muss auch das hinaus (25.12.2026).
+ */
+export function geaendertSeit<T extends object>(staende: readonly object[], zeile: T, ohne?: string[]): Partial<T> {
+  return Object.assign({}, ...staende.map((s) => geaenderteSpalten(s, zeile, ohne))) as Partial<T>;
+}
