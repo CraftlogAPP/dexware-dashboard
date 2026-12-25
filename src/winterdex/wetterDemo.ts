@@ -2,9 +2,7 @@
 // ERZEUGT aus echten Antworten der WinterDex-Proben vom 26.11.2026 (keine Kundendaten): heute_nacht aus der PGlite-Probe
 // supabase/tests/wetter-karte.test.mjs (drei Gemeinden in Österreich, gefrierender Regen, amtliche Warnungen; München = DE) und
 // Belege aus backend/test/wetter-beleg.test.mjs (Worker beleg.ts). Prüfcodes hier erfunden (SHA-256 über die Testdaten).
-// Nicht von Hand ändern — neu erzeugen, wenn sich der Vertrag ändert; danach Gemeinde-Namen durch erfundene ersetzen
-// (Musterhausen, Beispielstadt): echte Orte von Kunden nie in Beispieldaten oder auf Bildschirmfotos (Wächter in
-// tests/wetter-dashboard.test.mjs [10]).
+// Nicht von Hand ändern — neu erzeugen, wenn sich der Vertrag ändert. Gemeinde-Namen sind erfunden.
 
 /** heute_nacht (Vertrag v1) — Österreich, Stand 25.11.2026 22:27 Ortszeit, karte_live false wie in der Probe */
 import { $t } from '../i18n/index.ts';

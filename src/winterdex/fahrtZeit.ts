@@ -147,8 +147,8 @@ export function fmtUhr(ms: number, timeZone?: string): string {
 }
 
 /**
- * Zeitspanne „05:10–05:14“ — EINE Formatierung für Zeitleiste, Karten-Tooltip, Regler und PDF. Beginn und Ende in
- * derselben Minute: „05:10 (46 s)“ statt „05:10–05:10“ (sah aus wie ein Rechenfehler; Tagescheck 26.11.2026).
+ * Zeitspanne „06:20–06:24“ — EINE Formatierung für Zeitleiste, Karten-Tooltip, Regler und PDF. Beginn und Ende in
+ * derselben Minute: „06:20 (38 s)“ statt „06:20–06:20“ (sah aus wie ein Rechenfehler; Tagescheck 26.11.2026).
  */
 export function fmtSpanne(von: number, bis: number, timeZone?: string): string {
   // Zone nur angenommen (UTC: Betrieb außerhalb DE/AT/CH ohne Zeitzone) → Kürzel dahinter
@@ -346,8 +346,8 @@ export function fahrtDaten(
       });
       if (pv < pb) {
         // Auf die Punkte begrenzen: Die App setzt das Ende einer Pause auf den Moment des Fortsetzens, der erste Punkt
-        // danach kann aber früher liegen (zwischengespeicherte Position) — sonst stand „Unterbrechung bis 11:53“ und direkt
-        // darunter „Stillstand ab 11:52“ (Tagescheck 25.11., echte Fahrt mit 28 s Überlappung). Dieselben Grenzen gelten in
+        // danach kann aber früher liegen (zwischengespeicherte Position) — sonst stand „Unterbrechung bis 07:24“ und direkt
+        // darunter „Stillstand ab 07:23“ (Beispielzeiten). Dieselben Grenzen gelten in
         // Zeitleiste, Regler/Antippen und in der Zeile „Unterbrechungen der Aufzeichnung“ (unterbrechungsSpannen).
         uv = Math.max(pv, t[e]);
         ub = Math.min(pb, t[a]);
@@ -606,7 +606,7 @@ const MAX_SPANNEN_JE_MARKE = 3;
 
 /**
  * Stillstände am selben Ort (< 30 m zu einem anderen der Gruppe, auch über Zwischenglieder) zu Gruppen zusammenfassen,
- * je Gruppe nach Zeit. Vorher lagen zwei Schilder am Bauhof („09:42–10:30“ und „10:41–11:04“, 5 m auseinander)
+ * je Gruppe nach Zeit. Vorher lagen zwei Schilder am Bauhof („07:10–07:25“ und „07:40–07:55“, wenige Meter auseinander)
  * deckungsgleich übereinander — eine Stillstands-Zeit war in der Karte nicht zu sehen (Tagescheck 25.11.).
  */
 function stillGruppen(F: FahrtDaten, still: readonly Stillstand[]): Stillstand[][] {
@@ -644,7 +644,7 @@ function stillGruppen(F: FahrtDaten, still: readonly Stillstand[]): Stillstand[]
   return gruppen.sort((a, b) => a[0].von - b[0].von);
 }
 
-/** „09:42–10:30, 10:41–11:04“ — direkt aneinander anschließende Stillstände als eine Spanne („11:52–13:45“). */
+/** „07:10–07:25, 07:40–07:55“ — direkt aneinander anschließende Stillstände als eine Spanne („08:20–08:50“). */
 function stillLabel(g: readonly Stillstand[], tz?: string): string {
   const spannen: [number, number][] = [];
   for (const s of g) {

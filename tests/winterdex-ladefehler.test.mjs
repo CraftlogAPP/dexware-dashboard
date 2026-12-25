@@ -46,8 +46,8 @@ const OBJEKT = B.BEISPIEL_OBJEKT;
 const Z = B.BEISPIEL_ZEITPUNKT;
 const iso = (ms) => new Date(ms).toISOString();
 const STUNDE = 3_600_000;
-/** Spur direkt am Objekt vorbei (48.64, 15.82) */
-const SPUR = [[[48.641, 15.82, 0], [48.64, 15.82, 60], [48.639, 15.82, 120]]];
+/** Spur direkt am Objekt vorbei (47.07, 15.44) */
+const SPUR = [[[47.071, 15.44, 0], [47.07, 15.44, 60], [47.069, 15.44, 120]]];
 const fahrt = (id, route_id, name) => ({
   id, route_id, route_name: name, started_at: iso(Z - 3 * STUNDE), ended_at: iso(Z - 2 * STUNDE), gaps: null, missed: null, gps_mocked: false, action: 'gritted',
   grit_material: 'Splitt', grit_amount: null, weather: null, notes: null, performer_name: 'M. Berger', canceled: false, cancel_reason: null, canceled_at: null,

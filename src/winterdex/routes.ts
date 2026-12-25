@@ -327,9 +327,9 @@ export function fmtPct(n: number | null | undefined): string {
   return n == null ? '—' : `${n.toLocaleString($gebiet('de-DE'), { maximumFractionDigits: 1 })} %`;
 }
 /**
- * „16:43–17:19 Uhr“ (fmtTime hängt selbst „Uhr“ an). Ende an einem anderen Kalendertag bekommt das Datum dazu:
- * „23:40–00:20 Uhr“ wäre sonst mehrdeutig (wie App). Beginn und Ende in derselben Minute: „05:10 Uhr (46 s)“ statt
- * „05:10–05:10 Uhr“ (Tagescheck 26.11.2026, Fund 30).
+ * „16:10–17:20 Uhr“ (fmtTime hängt selbst „Uhr“ an). Ende an einem anderen Kalendertag bekommt das Datum dazu:
+ * „23:40–00:20 Uhr“ wäre sonst mehrdeutig (wie App). Beginn und Ende in derselben Minute: „06:20 Uhr (38 s)“ statt
+ * „06:20–06:20 Uhr“ (Tagescheck 26.11.2026, Fund 30).
  * timeZone: Nachweise geben die Zone des Betriebs mit (nachweisZeit.ts) — Tag und Uhrzeit dann in DERSELBEN Zone
  * (vorher: Tag fest Berlin, Uhrzeit Gerät → auf einem UTC-PC „22:25–23.11., 23:30 Uhr“). Ohne: Ortszeit des Geräts.
  */

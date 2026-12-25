@@ -6,7 +6,7 @@
 //   [10] PDF lädt den Straßenverlauf frisch; Nachladen auch beim Zurückwechseln in den Tab
 //   [11] Spalte „Strecke“ ergibt die gefahrenen Meter (sonst aus der Spur nachgerechnet + Hinweis), Summenzeile
 //   [v3] Straßenverlauf mit quelle osm-overpass / version 3
-//   [30] Unterbrechung in derselben Minute: „05:10 (46 s)“ statt „05:10–05:10“
+//   [30] Unterbrechung in derselben Minute: „06:20 (38 s)“ statt „06:20–06:20“
 //   [31] Uhrzeiten in der Zone des Betriebs, nie in der des Geräts; Zone im PDF genannt
 //   [22] Import merkt den Pro-Kauf ohne Neuladen   [36] erst zählen, dann Pro fragen   [45] eine ID je Formular
 //
@@ -77,9 +77,9 @@ console.log('\n[8] Kartenbild: Rahmen-Buchstaben nie über einer Uhrzeit');
     `Zeitmarken: ${p.schilder.filter((s) => s.art === 'marke').length} beschriftet, ${p.ohneSchild.length} nur als Punkt (ohne Platz — nie verdeckt)`,
     p.schilder.filter((s) => s.art === 'marke').length + p.ohneSchild.length === marken.length && p.schilder.filter((s) => s.art === 'marke').length >= marken.length / 2,
   );
-  // nachgestellt wie im echten Bericht: Rahmen-Ecke genau dort, wo das Ende-Schild sonst hinkäme
+  // nachgestellt: Rahmen-Ecke genau dort, wo das Ende-Schild sonst hinkäme
   const f = { z: 14, cx: 1000, cy: 1000, w: 700, h: 400 };
-  const F1 = Z.fahrtDaten([[[0, 0, 0, 5], [0, 0, 60, 5]]], '2026-11-25T08:00:00Z', '2026-11-25T08:01:00Z');
+  const F1 = Z.fahrtDaten([[[0, 0, 0, 5], [0, 0, 60, 5]]], '2026-11-18T08:00:00Z', '2026-11-18T08:01:00Z');
   const [wx, wy] = K.weltPx(0, 0, 14);
   const ff = { ...f, cx: wx, cy: wy };
   const rahmen = [{ z: 17, cx: (wx + 40) * 8, cy: (wy - 6) * 8, w: 340, h: 250, buchstabe: 'A' }];
@@ -106,7 +106,7 @@ console.log('\n[29] Start = Ende am Bauhof');
   // freie Fläche: Start-Schild unter den Punkt, Ende-Schild darüber (wie die Bildschirmkarte)
   const [wx, wy] = K.weltPx(47.07, 15.43, 15);
   const fx = { z: 15, cx: wx, cy: wy, w: 700, h: 400 };
-  const Fn = Z.fahrtDaten([[[47.07, 15.43, 0, 5], [47.075, 15.44, 600, 5], [47.0701, 15.4302, 1200, 5]]], '2026-11-25T08:00:00Z', '2026-11-25T08:20:00Z');
+  const Fn = Z.fahrtDaten([[[47.07, 15.43, 0, 5], [47.075, 15.44, 600, 5], [47.0701, 15.4302, 1200, 5]]], '2026-11-18T08:00:00Z', '2026-11-18T08:20:00Z');
   const pn = K.beschriftungsPlan(fx, Fn, [], Z.startEndeLabels(Fn, W), [], breite);
   const sn = pn.schilder.find((s) => s.art === 'start');
   const enn = pn.schilder.find((s) => s.art === 'ende');
@@ -121,24 +121,24 @@ console.log('\n[29] Start = Ende am Bauhof');
 
 console.log('\n[9] Start/Ende-Uhrzeit überall gleich');
 {
-  // wie Fahrt 13.11.: Aufzeichnung endet 277 s nach dem letzten Punkt
-  const start = '2026-11-13T07:52:22.000Z';
-  const pts = [[47.07, 15.43, 0, 5], [47.0705, 15.4305, 200, 5], [47.071, 15.431, 373, 5]];
-  const F = Z.fahrtDaten([pts], start, '2026-11-13T08:03:12.000Z');
+  // Die Aufzeichnung endet fünf Minuten nach dem letzten Punkt
+  const start = '2026-11-18T06:41:15.000Z';
+  const pts = [[47.07, 15.43, 0, 5], [47.0705, 15.4305, 190, 5], [47.071, 15.431, 365, 5]];
+  const F = Z.fahrtDaten([pts], start, '2026-11-18T06:52:20.000Z');
   const l = Z.startEndeLabels(F, W);
-  check('Karte: „Start 08:52“ / „Ende 08:58“ (Zeit des Punkts)', l.startLabel === 'Start 08:52' && l.endeLabel === 'Ende 08:58', JSON.stringify(l));
+  check('Karte: „Start 07:41“ / „Ende 07:47“ (Zeit des Punkts)', l.startLabel === 'Start 07:41' && l.endeLabel === 'Ende 07:47', JSON.stringify(l));
   const zl = Z.zeitleiste(F);
   const letzte = zl.find((z) => z.art === 'letzte');
-  check('Zeitleiste: „Letzte genaue GPS-Position 08:58“ vor „Ende 09:03“', !!letzte && Z.fmtUhr(letzte.t, W) === '08:58' && Z.fmtUhr(zl.at(-1).t, W) === '09:03' && zl.at(-1).art === 'ende', JSON.stringify(zl.map((z) => [z.art, Z.fmtUhr(z.t, W)])));
-  // wie Fahrt 21.11.: erster Punkt 56 s nach dem Start, aber in der nächsten Minute
-  const F2 = Z.fahrtDaten([[[47.07, 15.43, 56, 5], [47.0702, 15.4302, 120, 5], [47.0704, 15.4304, 260, 5]]], '2026-11-21T04:09:50.000Z', '2026-11-21T04:14:18.000Z');
+  check('Zeitleiste: „Letzte genaue GPS-Position 07:47“ vor „Ende 07:52“', !!letzte && Z.fmtUhr(letzte.t, W) === '07:47' && Z.fmtUhr(zl.at(-1).t, W) === '07:52' && zl.at(-1).art === 'ende', JSON.stringify(zl.map((z) => [z.art, Z.fmtUhr(z.t, W)])));
+  // erster Punkt 48 s nach dem Start, aber in der nächsten Minute
+  const F2 = Z.fahrtDaten([[[47.07, 15.43, 48, 5], [47.0702, 15.4302, 105, 5], [47.0704, 15.4304, 230, 5]]], '2026-11-18T05:19:30.000Z', '2026-11-18T05:23:26.000Z');
   const zl2 = Z.zeitleiste(F2);
-  check('Zeitleiste: „Erste genaue GPS-Position 05:10“ auch unter 60 s, wenn die Minute abweicht', zl2.some((z) => z.art === 'erste' && Z.fmtUhr(z.t, W) === '05:10') && Z.startEndeLabels(F2, W).startLabel === 'Start 05:10');
+  check('Zeitleiste: „Erste genaue GPS-Position 06:20“ auch unter 60 s, wenn die Minute abweicht', zl2.some((z) => z.art === 'erste' && Z.fmtUhr(z.t, W) === '06:20') && Z.startEndeLabels(F2, W).startLabel === 'Start 06:20');
   // gleiche Minute → keine Zusatzzeile
-  const F3 = Z.fahrtDaten([[[47.07, 15.43, 5, 5], [47.0702, 15.4302, 120, 5]]], '2026-11-21T04:09:10.000Z', '2026-11-21T04:11:30.000Z');
+  const F3 = Z.fahrtDaten([[[47.07, 15.43, 7, 5], [47.0702, 15.4302, 95, 5]]], '2026-11-18T05:19:08.000Z', '2026-11-18T05:20:52.000Z');
   check('gleiche Minute, < 60 s → keine Zusatzzeilen', !Z.zeitleiste(F3).some((z) => z.art === 'erste' || z.art === 'letzte'));
   // Rest schon durch eine vermerkte Unterbrechung erklärt → keine doppelte Zeile
-  const F4 = Z.fahrtDaten([pts], start, '2026-11-13T08:03:12.000Z', [['2026-11-13T07:58:40.000Z', '2026-11-13T08:03:00.000Z']]);
+  const F4 = Z.fahrtDaten([pts], start, '2026-11-18T06:52:20.000Z', [['2026-11-18T06:47:25.000Z', '2026-11-18T06:52:10.000Z']]);
   check('Rest durch Unterbrechung erklärt → keine „Letzte genaue GPS-Position“', !Z.zeitleiste(F4).some((z) => z.art === 'letzte'));
   const fa = lies('src/winterdex/FahrtAnsicht.tsx');
   check('Fahrt-Detail benutzt dieselbe Regel (startEndeLabels), nicht mehr started_at/ended_at', /startEndeLabels\(F, tz, zeit\)/.test(fa) && !/`Start \$\{fmtUhr\(lo/.test(fa));
@@ -184,7 +184,7 @@ console.log('\n[11] Spalte „Strecke“ = gefahrene Meter');
   const zuViel = S.strassenMeterHinweis({ mAusSpur: true, abweichung: true, summeM: 1200, gesamtM: 1000, quelle: 'osm-overpass' });
   check('Summe ÜBER den gefahrenen Metern: kein „der Rest …“', !/der Rest/.test(zuViel) && /maßgeblich/.test(zuViel), zuViel);
   check('2-%-Regel: über 2 % und mehr als 10 m', S.meterWeichenAb(12000, 13510) && !S.meterWeichenAb(13300, 13510) && !S.meterWeichenAb(5, 12) && S.meterWeichenAb(0, 11));
-  // Verfahren 1/2 (Nominatim, 20-m-Zähler): Summe nur −2,0 %, einzelne Zeilen aber bis −32 % (echte Fahrt 25.11.) →
+  // Verfahren 1/2 (Nominatim, 20-m-Zähler): Die Summe passt knapp, einzelne Zeilen weichen bis zu einem Drittel ab →
   // bei altem Verfahren IMMER aus der Spur rechnen, auch wenn die Summe knapp passt
   const knapp = { ...v3, quelle: 'osm-nominatim', abschnitte: v3.abschnitte.map((x, i) => ({ ...x, m: i === 0 ? Math.round(x.m * 0.68) : x.m })) };
   const d = S.strassenAnzeige(knapp, run, true, { F: FB, gefahrenM: run.track_length_m });
@@ -211,21 +211,21 @@ console.log('\n[v3] Straßenverlauf mit quelle osm-overpass / version 3');
 
 console.log('\n[30] Unterbrechung in derselben Minute');
 {
-  check('fmtSpanne: „05:10 (46 s)“ statt „05:10–05:10“', Z.fmtSpanne(Date.parse('2026-11-21T04:10:00.824Z'), Date.parse('2026-11-21T04:10:46.876Z'), W) === '05:10 (46 s)');
-  check('fmtSpanne: verschiedene Minuten „05:10–05:12“', Z.fmtSpanne(Date.parse('2026-11-21T04:10:00Z'), Date.parse('2026-11-21T04:12:10Z'), W) === '05:10–05:12');
-  check('fmtTimeSpan (Warnkasten, Kopf): „05:10 Uhr (46 s)“', R.fmtTimeSpan('2026-11-21T04:10:00.824Z', '2026-11-21T04:10:46.876Z', W) === '05:10 Uhr (46 s)');
+  check('fmtSpanne: „06:20 (38 s)“ statt „06:20–06:20“', Z.fmtSpanne(Date.parse('2026-11-18T05:20:02.150Z'), Date.parse('2026-11-18T05:20:40.300Z'), W) === '06:20 (38 s)');
+  check('fmtSpanne: verschiedene Minuten „06:20–06:22“', Z.fmtSpanne(Date.parse('2026-11-18T05:20:00Z'), Date.parse('2026-11-18T05:22:10Z'), W) === '06:20–06:22');
+  check('fmtTimeSpan (Warnkasten, Kopf): „06:20 Uhr (38 s)“', R.fmtTimeSpan('2026-11-18T05:20:02.150Z', '2026-11-18T05:20:40.300Z', W) === '06:20 Uhr (38 s)');
   const html = RR.buildRunHtml(orgAT, D.demoRun('demo-bauhof'));
-  check('PDF der Rundfahrt (46-s-Lücke): nirgends „hh:mm–hh:mm“ mit gleicher Uhrzeit', !/(\d\d:\d\d)–\1(?!\d)/.test(html) && /\d\d:\d\d \(46 s\)/.test(html), html.match(/(\d\d:\d\d)–\1/)?.[0]);
-  const F = Z.fahrtDaten([[[47.07, 15.43, 0, 5], [47.0702, 15.4302, 10, 5]], [[47.0704, 15.4304, 57, 5], [47.0706, 15.4306, 80, 5]]], '2026-11-21T04:09:50.000Z', '2026-11-21T04:11:20.000Z', [['2026-11-21T04:10:00.824Z', '2026-11-21T04:10:46.876Z']]);
-  const info = Z.infoZuZeit(F, Date.parse('2026-11-21T04:10:20Z'), W);
-  check('Regler in der Lücke: „05:10 (46 s) Uhr: Pause …“', /^05:10 \(46 s\) Uhr: Pause/.test(info?.zusatz ?? ''), info?.zusatz);
+  check('PDF der Rundfahrt (38-s-Lücke): nirgends „hh:mm–hh:mm“ mit gleicher Uhrzeit', !/(\d\d:\d\d)–\1(?!\d)/.test(html) && /\d\d:\d\d \(38 s\)/.test(html), html.match(/(\d\d:\d\d)–\1/)?.[0]);
+  const F = Z.fahrtDaten([[[47.07, 15.43, 0, 5], [47.0702, 15.4302, 12, 5]], [[47.0704, 15.4304, 51, 5], [47.0706, 15.4306, 80, 5]]], '2026-11-18T05:19:50.000Z', '2026-11-18T05:21:20.000Z', [['2026-11-18T05:20:02.150Z', '2026-11-18T05:20:40.300Z']]);
+  const info = Z.infoZuZeit(F, Date.parse('2026-11-18T05:20:20Z'), W);
+  check('Regler in der Lücke: „06:20 (38 s) Uhr: Pause …“', /^06:20 \(38 s\) Uhr: Pause/.test(info?.zusatz ?? ''), info?.zusatz);
   for (const [f, re] of [['src/winterdex/FahrtAnsicht.tsx', /fmtSpanne\(z\.t, z\.bis, tz\)/], ['src/winterdex/FahrtKarte.tsx', /fmtSpanne\(u\.von, u\.bis, timeZone\)/], ['src/winterdex/routeReport.ts', /fmtSpanne\(z\.t, z\.bis, timeZone\)/]])
     check(`${path.basename(f)}: gemeinsame Formatierung`, re.test(lies(f)) && !/–\$\{fmtUhr\(/.test(lies(f)));
 }
 
 console.log('\n[31] Uhrzeiten in der Zone des Betriebs (Gerät hier auf UTC)');
 {
-  check('Testgerät wirklich auf UTC', new Date('2026-11-25T08:32:00Z').getHours() === 8);
+  check('Testgerät wirklich auf UTC', new Date('2026-11-18T07:04:00Z').getHours() === 7);
   check('Zone je Land: AT Wien, DE Berlin, CH Zürich, sonst Wien', NZ.nachweisZone('AT') === 'Europe/Vienna' && NZ.nachweisZone('DE') === 'Europe/Berlin' && NZ.nachweisZone('CH') === 'Europe/Zurich' && NZ.nachweisZone(null) === 'Europe/Vienna');
   const run = { ...D.demoRun('demo-frei') };
   const html = RR.buildRunHtml(orgAT, run, undefined, { strassen: S.strassenStandAus(D.demoStrassen('demo-frei')) });
@@ -234,8 +234,8 @@ console.log('\n[31] Uhrzeiten in der Zone des Betriebs (Gerät hier auf UTC)');
   const sz = D.demoRun('demo-sommerzeit');
   check('über die Zeitumstellung: „MESZ = UTC+2 bzw. MEZ = UTC+1“', NZ.zonenHinweis(W, 'AT', [Date.parse(sz.started_at), Date.parse(sz.ended_at)]).includes('MESZ = UTC+2 bzw. MEZ = UTC+1'));
   check('Nachtfahrt 23:25–00:30 auf UTC-Gerät: Tag und Uhrzeit in derselben Zone', R.fmtTimeSpan('2026-11-22T22:25:00Z', '2026-11-22T23:30:00Z', W) === '23:25–23.11., 00:30 Uhr', R.fmtTimeSpan('2026-11-22T22:25:00Z', '2026-11-22T23:30:00Z', W));
-  check('lib/format mit Zone', FMT.fmtDateTime('2026-11-25T08:32:00Z', W) === '25.11.2026, 09:32 Uhr' && FMT.fmtTime('2026-11-25T08:32:00Z', W) === '09:32 Uhr' && FMT.fmtDate('2026-11-24T23:30:00Z', W) === '25.11.2026');
-  check('lib/format ohne Zone wie bisher (Gerät)', FMT.fmtTime('2026-11-25T08:32:00Z') === '08:32 Uhr');
+  check('lib/format mit Zone', FMT.fmtDateTime('2026-11-18T07:04:00Z', W) === '18.11.2026, 08:04 Uhr' && FMT.fmtTime('2026-11-18T07:04:00Z', W) === '08:04 Uhr' && FMT.fmtDate('2026-11-17T23:30:00Z', W) === '18.11.2026');
+  check('lib/format ohne Zone wie bisher (Gerät)', FMT.fmtTime('2026-11-18T07:04:00Z') === '07:04 Uhr');
   const buch = RR.buildRouteLogHtml({ ...orgAT, land: 'DE' }, { id: 'r', name: 'Runde', path: null, length_m: 1000 }, [D.demoRun('demo-frei')], 'Nov.');
   check('Fahrtenbuch: Zone des Betriebs (DE → Berlin) + Hinweis', buch.includes('24.11.2026<br>06:12–') && buch.includes('Ortszeit Deutschland (Europe/Berlin'));
   const rd = lies('src/winterdex/pages/RunDetail.tsx');
@@ -297,26 +297,26 @@ console.log('\n[45] Eine Kennung je Formular (Regel 1 zu App 737a926)');
 
 console.log('\n[16] Zeile „Unterbrechungen der Aufzeichnung“ = Grenzen der Zeitleiste (App-Rechnung, Regel 1)');
 {
-  // Pause 10:02:30–10:34:00 UTC vermerkt, erster Punkt danach aber schon 10:33:00 (zwischengespeicherte Position)
+  // Pause 06:02:30–06:24:00 UTC vermerkt, erster Punkt danach aber schon 06:23:00 (zwischengespeicherte Position)
   const basis = D.demoRun('demo-bauhof');
   const run = {
     ...basis,
-    started_at: '2026-11-25T10:00:00Z',
-    ended_at: '2026-11-25T10:35:00Z',
+    started_at: '2026-11-18T06:00:00Z',
+    ended_at: '2026-11-18T06:25:00Z',
     track: [
       [[48.0, 16.0, 0], [48.0005, 16.0, 60], [48.001, 16.0, 120]],
-      [[48.002, 16.0, 1980], [48.0025, 16.0, 2040], [48.003, 16.0, 2100]],
+      [[48.002, 16.0, 1380], [48.0025, 16.0, 1440], [48.003, 16.0, 1500]],
     ],
-    gaps: [['2026-11-25T10:02:30Z', '2026-11-25T10:34:00Z']],
+    gaps: [['2026-11-18T06:02:30Z', '2026-11-18T06:24:00Z']],
   };
   const F = Z.fahrtDaten(run.track, run.started_at, run.ended_at, run.gaps);
   const u = RR.unterbrechungenFuer(run, F);
-  check('Ende auf den ersten Punkt danach begrenzt (10:33:00 statt 10:34:00)', u.length === 1 && u[0][0] === '2026-11-25T10:02:30.000Z' && u[0][1] === '2026-11-25T10:33:00.000Z', JSON.stringify(u));
-  check('ohne Punkt-Zeiten / ohne F: rohe gaps', RR.unterbrechungenFuer(run, null).length === 1 && RR.unterbrechungenFuer(run, null)[0][1] === '2026-11-25T10:34:00Z');
+  check('Ende auf den ersten Punkt danach begrenzt (06:23:00 statt 06:24:00)', u.length === 1 && u[0][0] === '2026-11-18T06:02:30.000Z' && u[0][1] === '2026-11-18T06:23:00.000Z', JSON.stringify(u));
+  check('ohne Punkt-Zeiten / ohne F: rohe gaps', RR.unterbrechungenFuer(run, null).length === 1 && RR.unterbrechungenFuer(run, null)[0][1] === '2026-11-18T06:24:00Z');
   check('ohne vermerkte gaps: nichts', RR.unterbrechungenFuer({ ...run, gaps: [] }, F).length === 0);
   const html = RR.buildRunHtml(orgAT, run, undefined, {});
   const zeile = (html.match(/Unterbrechungen der Aufzeichnung \(Pause oder kein GPS\): ([^<]*)</) ?? [])[1] ?? '';
-  check('PDF-Zeile: 11:02–11:33 (Wien), nicht bis 11:34', /11:02/.test(zeile) && /11:33/.test(zeile) && !/11:34/.test(zeile), zeile);
+  check('PDF-Zeile: 07:02–07:23 (Wien), nicht bis 07:24', /07:02/.test(zeile) && /07:23/.test(zeile) && !/07:24/.test(zeile), zeile);
   const rd = lies('src/winterdex/pages/RunDetail.tsx');
   check('Fahrt-Detail: gleiche Zeile über unterbrechungenFuer', /unterbrechungenFuer\(run, F\)/.test(rd) && !/cleanGaps\(run\.gaps\)/.test(rd));
 }
@@ -325,13 +325,13 @@ console.log('\n[31b] Objekt-Einsatz-Nachweis ebenfalls in der Zone des Betriebs 
 {
   const WR = await web('src/winterdex/report.ts');
   const op = {
-    id: 'e1', property_id: 'p1', started_at: '2026-11-25T05:10:00Z', ended_at: '2026-11-25T05:40:00Z', action: 'cleared',
+    id: 'e1', property_id: 'p1', started_at: '2026-11-18T05:25:00Z', ended_at: '2026-11-18T05:50:00Z', action: 'cleared',
     grit_material: null, grit_amount: null, notes: null, performer_name: 'Test', photo_urls: [], photo_total: 0, weather: null,
-    canceled: false, lat: 48.1, lng: 16.1, gps_accuracy_m: 5, gps_at: '2026-11-25T05:10:30Z', distance_m: 12, gps_mocked: false,
-    end_lat: null, end_lng: null, entry_hash: 'abcdef0123456789', received_at: '2026-11-25T05:41:00Z', created_at: '2026-11-25T05:41:00Z',
+    canceled: false, lat: 48.1, lng: 16.1, gps_accuracy_m: 5, gps_at: '2026-11-18T05:25:20Z', distance_m: 12, gps_mocked: false,
+    end_lat: null, end_lng: null, entry_hash: 'abcdef0123456789', received_at: '2026-11-18T05:51:00Z', created_at: '2026-11-18T05:51:00Z',
   };
   const html = WR.buildReportHtml(orgAT, { id: 'p1', name: 'Objekt 1', address: 'Hauptplatz 1' }, [op], 'November 2026');
-  check('Gerät auf UTC: Einsatz 06:10–06:40 (Wien), GPS 06:10, Eingang 06:41 — nicht 05:10', /06:10/.test(html) && /06:40/.test(html) && /06:41/.test(html) && !/05:10/.test(html) && !/05:40/.test(html));
+  check('Gerät auf UTC: Einsatz 06:25–06:50 (Wien), GPS 06:25, Eingang 06:51 — nicht 05:25', /06:25/.test(html) && /06:50/.test(html) && /06:51/.test(html) && !/05:25/.test(html) && !/05:50/.test(html));
   check('Zone im Kopf genannt', /Alle Uhrzeiten in Ortszeit Österreich \(Europe\/Vienna/.test(html));
   const od = lies('src/winterdex/pages/OperationDetail.tsx');
   check('Einsatz-Detail: alle Uhrzeiten mit tz (betriebsZone)', /betriebsZone\(orgData\?\.org\)/.test(od) && !/fmt(DateTime|Time)\(op\.[a-z_]+\)/.test(od));
@@ -368,7 +368,7 @@ console.log('\n[45b] Einsatz nachtragen: eine Kennung je Formular (Regel 1 zu Fu
   // Verhalten mit nachgestelltem Server: erster Versuch kommt an (Antwort verloren), zweiter trifft dieselbe Kennung
   const zeilen = new Map();
   const sb = { from: () => ({ insert: async (row) => (zeilen.has(row.id) ? { error: { code: '23505', message: 'duplicate key' } } : (zeilen.set(row.id, row), { error: null })) }) };
-  const eingabe = { property_id: 'p1', started_at: '2026-11-25T05:00:00Z', ended_at: null, action: 'cleared', grit_material: null, grit_amount: null, notes: null, performer_name: null, id: 'feste-id-1' };
+  const eingabe = { property_id: 'p1', started_at: '2026-11-18T05:00:00Z', ended_at: null, action: 'cleared', grit_material: null, grit_amount: null, notes: null, performer_name: null, id: 'feste-id-1' };
   await API.addOperation(sb, 'o', 'u', eingabe);
   let wurf = null;
   try {

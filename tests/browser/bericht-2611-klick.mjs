@@ -3,7 +3,7 @@
 // Der Browser läuft absichtlich in der Zeitzone UTC (wie ein falsch eingestellter PC): alle Uhrzeiten müssen trotzdem
 // in Wiener Zeit erscheinen.
 //   F: Fahrt-Detail Rundfahrt Bauhof — Karte „Start/Ende“ = Zeit des Punkts, Zeitleiste mit „Erste/Letzte genaue
-//      GPS-Position“ und „10:13 (46 s)“, Straßenverlauf mit Summenzeile + Verfahren 3, Uhrzeiten in Wiener Zeit
+//      GPS-Position“ und „08:45 (38 s)“, Straßenverlauf mit Summenzeile + Verfahren 3, Uhrzeiten in Wiener Zeit
 //   G: PDF Rundfahrt Bauhof — Kartenbild mit A/B/C, KEIN Schild über einem Buchstabenfeld (gemessen mit der echten
 //      Schrift), Start/Ende-Uhrzeit vollständig, Zone genannt, Summenzeile; PDF + Bilder im Ausgabe-Ordner
 //   H: „wird ermittelt“ auf der Seite, Server inzwischen fertig → PDF-Knopf lädt frisch: Tabelle im PDF + auf der Seite
@@ -143,22 +143,22 @@ try {
   // ------------------------------------------------------------------ F: Fahrt-Detail
   console.log('\nF: Fahrt-Detail Rundfahrt Bauhof (Browser auf UTC)');
   await oeffne(DEMO('demo-bauhof'));
-  check('Browser wirklich auf UTC', (await main.ev(`new Date('2026-11-25T08:32:00Z').getHours()`)) === 8);
+  check('Browser wirklich auf UTC', (await main.ev(`new Date('2026-11-18T07:04:00Z').getHours()`)) === 7);
   check('Karte geladen', await warteAuf(`!!document.querySelector('.fk-map.leaflet-container')`));
   const kopf = await main.ev(`document.querySelector('p.muted')?.textContent ?? ''`);
-  check(`Kopf in Wiener Zeit: „${kopf.slice(0, 30)}“`, /^09:32–10:35 Uhr/.test(kopf), kopf);
-  check('Karte: „Start 09:33“ / „Ende 10:31“ (Zeit des ersten/letzten GPS-Punkts)', await warteAuf(`[...document.querySelectorAll('.fk-se')].map((e) => e.textContent).sort().join('|') === 'Ende 10:31|Start 09:33'`, 5000), await main.ev(`[...document.querySelectorAll('.fk-se')].map((e) => e.textContent).join('|')`));
+  check(`Kopf in Wiener Zeit: „${kopf.slice(0, 30)}“`, /^08:04–09:07 Uhr/.test(kopf), kopf);
+  check('Karte: „Start 08:05“ / „Ende 09:03“ (Zeit des ersten/letzten GPS-Punkts)', await warteAuf(`[...document.querySelectorAll('.fk-se')].map((e) => e.textContent).sort().join('|') === 'Ende 09:03|Start 08:05'`, 5000), await main.ev(`[...document.querySelectorAll('.fk-se')].map((e) => e.textContent).join('|')`));
   await main.ev(`document.querySelector('.fk-zeitleiste summary').click()`);
   const zl = await main.ev(`[...document.querySelectorAll('.fk-zeitleiste tbody tr')].map((r) => r.innerText.replace(/\\s+/g, ' ').trim())`);
-  check('Zeitleiste: Start 09:32 · Erste genaue GPS-Position 09:33', zl.some((z) => /^09:32 0,0 km .*Start$/.test(z)) && zl.some((z) => /^09:33 0,0 km .*Erste genaue GPS-Position$/.test(z)), zl.slice(0, 3).join(' / '));
-  check('Zeitleiste: Letzte genaue GPS-Position 10:31 · Ende 10:35', zl.some((z) => /^10:31 .*Letzte genaue GPS-Position$/.test(z)) && /^10:35 .*Ende$/.test(zl.at(-1)), zl.slice(-3).join(' / '));
-  check('Zeitleiste: kurze Lücke „10:13 (46 s)“, nirgends „hh:mm–hh:mm“ mit gleicher Zeit', zl.some((z) => /^10:13 \(46 s\) /.test(z)) && !zl.some((z) => /^(\d\d:\d\d)–\1/.test(z)), zl.filter((z) => /Unterbrechung/.test(z)).join(' / '));
+  check('Zeitleiste: Start 08:04 · Erste genaue GPS-Position 08:05', zl.some((z) => /^08:04 0,0 km .*Start$/.test(z)) && zl.some((z) => /^08:05 0,0 km .*Erste genaue GPS-Position$/.test(z)), zl.slice(0, 3).join(' / '));
+  check('Zeitleiste: Letzte genaue GPS-Position 09:03 · Ende 09:07', zl.some((z) => /^09:03 .*Letzte genaue GPS-Position$/.test(z)) && /^09:07 .*Ende$/.test(zl.at(-1)), zl.slice(-3).join(' / '));
+  check('Zeitleiste: kurze Lücke „08:45 (38 s)“, nirgends „hh:mm–hh:mm“ mit gleicher Zeit', zl.some((z) => /^08:45 \(38 s\) /.test(z)) && !zl.some((z) => /^(\d\d:\d\d)–\1/.test(z)), zl.filter((z) => /Unterbrechung/.test(z)).join(' / '));
   const summe = await main.ev(`document.querySelector('.fk-strassen tr.fk-summe')?.innerText.replace(/\\s+/g, ' ').trim() ?? ''`);
   check(`Straßenverlauf: Summenzeile „${summe}“`, /^zusammen \(gefahren laut GPS: 13,8 km\) 13,8 km$/.test(summe), summe);
   const quelle = await main.ev(`document.querySelector('.fk-strassen-quelle')?.textContent ?? ''`);
   check('Verfahren 3: „© OpenStreetMap-Mitwirkende — nach der Fahrt per Kartenabgleich jedem GPS-Punkt die passende Straße …“', /© OpenStreetMap-Mitwirkende — nach der Fahrt per Kartenabgleich jedem GPS-Punkt die passende Straße/.test(quelle) && !/overpass|nominatim/i.test(quelle), quelle);
   const ersteZeile = await main.ev(`document.querySelector('.fk-strassen tbody tr')?.innerText.replace(/\\s+/g, ' ').trim()`);
-  check(`Straßenverlauf in Wiener Zeit: „${ersteZeile}“`, /^09:33–09:3\d Hauptstraße Musterstadt/.test(ersteZeile), ersteZeile);
+  check(`Straßenverlauf in Wiener Zeit: „${ersteZeile}“`, /^08:05–08:0\d Hauptstraße Musterstadt/.test(ersteZeile), ersteZeile);
   console.log('  Bild:', await bild('F-detail-bauhof.png'));
   check('keine Seitenfehler', fehlerOhneKacheln().length === 0, fehlerOhneKacheln().join(' | '));
 
@@ -167,8 +167,8 @@ try {
   {
     const html = await bericht('Nachweis als PDF');
     check('PDF mit echtem Kartenbild + Ausschnitten A–C', html.includes('<figure class="karte"><img src="data:image/jpeg') && /<b>Ausschnitt C<\/b>/.test(html));
-    check('PDF: Kopf 09:32–10:35, Zone „Alle Uhrzeiten in Ortszeit Österreich (Europe/Vienna, MEZ = UTC+1)“', html.includes('25.11.2026, 09:32–10:35 Uhr') && html.includes('Alle Uhrzeiten in Ortszeit Österreich (Europe/Vienna, MEZ = UTC+1)'));
-    check('PDF: Summenzeile + „Erste/Letzte genaue GPS-Position“ + „10:13 (46 s)“', html.includes('<tr class="summe">') && html.includes('Erste genaue GPS-Position') && html.includes('Letzte genaue GPS-Position') && html.includes('10:13 (46 s)'));
+    check('PDF: Kopf 08:04–09:07, Zone „Alle Uhrzeiten in Ortszeit Österreich (Europe/Vienna, MEZ = UTC+1)“', html.includes('18.11.2026, 08:04–09:07 Uhr') && html.includes('Alle Uhrzeiten in Ortszeit Österreich (Europe/Vienna, MEZ = UTC+1)'));
+    check('PDF: Summenzeile + „Erste/Letzte genaue GPS-Position“ + „08:45 (38 s)“', html.includes('<tr class="summe">') && html.includes('Erste genaue GPS-Position') && html.includes('Letzte genaue GPS-Position') && html.includes('08:45 (38 s)'));
     check('PDF: nirgends „hh:mm–hh:mm“ mit gleicher Uhrzeit', !/(\d\d:\d\d)–\1(?!\d)/.test(html), html.match(/(\d\d:\d\d)–\1/)?.[0]);
     const seiten = html ? await alsPdf(html, 'G-bauhof') : 0;
     check(`PDF erzeugt (${seiten} Seiten A4)`, seiten >= 1);
@@ -198,7 +198,7 @@ try {
         treffer.length === 0 && doppelt.length === 0 && se.every((t) => /^(Start|Ende) \d\d:\d\d$/.test(t)),
         JSON.stringify({ treffer, doppelt }),
       );
-      if (!b.buchstabe) check('Übersicht: Start 09:33 und Ende 10:31 vollständig beschriftet, Start/Ende als „nah“ erkannt', se.includes('Start 09:33') && se.includes('Ende 10:31') && p.nah, se.join(','));
+      if (!b.buchstabe) check('Übersicht: Start 08:05 und Ende 09:03 vollständig beschriftet, Start/Ende als „nah“ erkannt', se.includes('Start 08:05') && se.includes('Ende 09:03') && p.nah, se.join(','));
     }
     const src = await main.ev('window.__uebersicht ?? ""');
     if (src) writeFileSync(path.join(aus, 'G-uebersicht.jpg'), Buffer.from(src.split(',')[1], 'base64'));

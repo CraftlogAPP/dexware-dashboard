@@ -51,7 +51,7 @@ console.log('\n[1] Wann statt der Karte');
 console.log('\n[2] Anzeige');
 {
   const at = Date.UTC(2026, 11, 11, 6, 42); // 07:42 Wien
-  const d = { at, lat: 48.64, lng: 15.82, risk: { risk: true, reason: 'Strenger Frost (Reifglätte möglich)', min_c: -4.2, snow_cm: 1.46 }, moment: { temp_c: -2.4, source: 'open-meteo' } };
+  const d = { at, lat: 47.07, lng: 15.44, risk: { risk: true, reason: 'Strenger Frost (Reifglätte möglich)', min_c: -4.2, snow_cm: 1.46 }, moment: { temp_c: -2.4, source: 'open-meteo' } };
   const a = S.standortAnzeige(d, false, TZ);
   check('Glätte möglich + Grund + Werte wie die App', a.ampel === 1 && a.wort === 'Glätte möglich' && a.grund === 'Strenger Frost (Reifglätte möglich)' && a.werte === 'Jetzt −2 °C · Tiefstwert heute −4 °C · Neuschnee ca. 1,5 cm', a);
   check('Fuß: „Heute, ungefährer Standort · Wetterdaten: Open-Meteo · ohne Gewähr“', a.fuss === 'Heute, ungefährer Standort · Wetterdaten: Open-Meteo · ohne Gewähr' && a.zustand === null, a.fuss);
@@ -77,7 +77,7 @@ const bau = (o = {}) => {
         : {
             getCurrentPosition: (ja, nein, opt) => {
               log.push(['ORTUNG', opt]);
-              const p = o.pos === undefined ? { lat: 48.64123, lng: 15.82456 } : o.pos;
+              const p = o.pos === undefined ? { lat: 47.07123, lng: 15.44456 } : o.pos;
               if (p === 'haengt') return;
               setTimeout(() => (p === 'verweigert' ? nein({ code: 1 }) : p ? ja({ coords: { latitude: p.lat, longitude: p.lng } }) : nein({ code: 2 })), 0);
             },
@@ -121,9 +121,9 @@ const bau = (o = {}) => {
   s = await S.ladeStandortWetter(B.u, {}, T0);
   const [r1, r2] = B.abrufe();
   check('schon erlaubt: lädt selbst; BEIDE Abrufe mit ~1 km gerundetem Ort, Bearer, ohne doppelten Schrägstrich',
-    s.art === 'daten' && r1[1] === 'https://wetter.test/weather/risk' && J(r1[3]) === J({ points: [{ lat: 48.64, lng: 15.82 }] }) && r1[2] === 'Bearer tok' &&
-      r2[1] === 'https://wetter.test/weather/snapshot' && J(r2[3]) === J({ lat: 48.64, lng: 15.82, quellen: 1 }), B.abrufe());
-  check('Ergebnis gemerkt (gerundet)', JSON.parse(B.speicher.get('winterdex.standortWetter.v1')).lat === 48.64 && s.d.risk.risk === true && s.d.moment.temp_c === -1);
+    s.art === 'daten' && r1[1] === 'https://wetter.test/weather/risk' && J(r1[3]) === J({ points: [{ lat: 47.07, lng: 15.44 }] }) && r1[2] === 'Bearer tok' &&
+      r2[1] === 'https://wetter.test/weather/snapshot' && J(r2[3]) === J({ lat: 47.07, lng: 15.44, quellen: 1 }), B.abrufe());
+  check('Ergebnis gemerkt (gerundet)', JSON.parse(B.speicher.get('winterdex.standortWetter.v1')).lat === 47.07 && s.d.risk.risk === true && s.d.moment.temp_c === -1);
   const merk = [...B.speicher];
   B = bau({ speicher: merk });
   s = await S.ladeStandortWetter(B.u, {}, T0 + 20 * 60_000);

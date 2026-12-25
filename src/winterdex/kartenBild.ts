@@ -270,7 +270,7 @@ export interface BeschriftungsPlan {
  * Ausschnitt-Buchstabe) → Buchstabenfelder der Rahmen (in die erste Ecke, die keinen Start/Ende/Marke-Punkt trifft)
  * → Start/Ende-Schild (Pflicht: weicht weiter aus, notfalls über einen Punkt, nie über ein Feld oder ein anderes
  * Schild) → Zeitmarken (ohne Platz nur der Punkt). Kein Schild überdeckt danach ein Buchstabenfeld — vorher wurden
- * Rahmen + Felder NACH den Schildern gezeichnet und deckten Uhrzeiten ab (echter Bericht: „Ende 11“ statt 11:34).
+ * Rahmen + Felder NACH den Schildern gezeichnet und deckten Uhrzeiten ab (z. B. „Ende 08“ statt 08:20).
  */
 export function beschriftungsPlan(
   f: Pick<Fenster, 'z' | 'cx' | 'cy' | 'w' | 'h' | 'buchstabe'>,
@@ -299,8 +299,8 @@ export function beschriftungsPlan(
   const mk = marken.map((m) => ({ m, p: P(m.lat, m.lng) })).filter((x) => drin(x.p));
 
   // „weich“ = Punkte (Start/Ende/Marken): Schilder meiden sie, Pflicht-Schilder dürfen notfalls darüber. Fremde Punkte
-  // zuerst mit Abstand (weit): ein Schild direkt neben einem fremden Punkt läse man als dessen Uhrzeit (echte Fahrt:
-  // „Ende 11:34“ 5 px neben der Marke 09:40). Der eigene Punkt zählt nie; Start und Ende am selben Ort = ein Punkt.
+  // zuerst mit Abstand (weit): ein Schild direkt neben einem fremden Punkt läse man als dessen Uhrzeit (z. B.
+  // „Ende 08:20“ 5 px neben der Marke 07:30). Der eigene Punkt zählt nie; Start und Ende am selben Ort = ein Punkt.
   type Punkt = { box: Box; weit: Box; wer: string };
   const pk = (p: [number, number], r: number, rw: number, wer: string): Punkt => ({
     box: [p[0] - r, p[1] - r, p[0] + r, p[1] + r],
@@ -552,7 +552,7 @@ function zeichne(f: Fenster, bilder: HTMLImageElement[], inhalt: Inhalt, rahmen:
   const plan = beschriftungsPlan(f, F, inhalt.marken, inhalt, rahmen, (t) => ctx.measureText(t).width, fest);
 
   // 1) Ausschnitte in der Übersicht: gestrichelter Rahmen + Buchstabenfeld (Ecke ohne Start/Ende/Marke) — VOR den
-  //    Beschriftungen, die Felder sind dort schon als belegt eingetragen (Tagescheck 26.11.2026: „Ende 11“ statt 11:34)
+  //    Beschriftungen, die Felder sind dort schon als belegt eingetragen (sonst z. B. „Ende 08“ statt 08:20)
   for (const r of plan.rahmen) {
     ctx.strokeStyle = RAHMEN;
     ctx.lineWidth = 2;

@@ -99,10 +99,10 @@ teil('[3] Art je Stunde, Fahrt-Nähe');
   check('3c Station (p): Wettercode 10 = gefrierend, Modell: 66 = gefrierend, 71 = Schnee',
     A.stundenArt({ mm: 0.2, pt: null, ww: 10, q: 'p' }).gruppe === 'gefrierend' && A.stundenArt({ mm: 0.2, pt: null, ww: 66, q: 'm' }).gruppe === 'gefrierend' && A.stundenArt({ mm: 0.2, pt: null, ww: 71, q: 'm' }).gruppe === 'schnee');
   check('3d Station-Code 10 ist bei Modell KEIN gefrierender Niederschlag (eigene Tabelle)', A.stundenArt({ mm: 0.2, pt: null, ww: 10, q: 'm' }).wort === 'Niederschlag');
-  const track = [[[48.6410, 15.8200, 0, 5], [48.64005, 15.82003, 420, 6], [48.6390, 15.8200, 600, 5]]];
-  const n = A.fahrtNaehe(track, '2026-12-03T04:30:00Z', 48.64, 15.82);
+  const track = [[[47.0710, 15.4400, 0, 5], [47.07005, 15.44003, 420, 6], [47.0690, 15.4400, 600, 5]]];
+  const n = A.fahrtNaehe(track, '2026-12-03T04:30:00Z', 47.07, 15.44);
   check('3e nächster Punkt der Spur mit Uhrzeit', n && n.m <= 7 && n.at === '2026-12-03T04:37:00.000Z', n);
-  check('3f ohne Objekt-Standort/ohne Spur → null', A.fahrtNaehe(track, '2026-12-03T04:30:00Z', null, null) === null && A.fahrtNaehe([], '2026-12-03T04:30:00Z', 48.64, 15.82) === null);
+  check('3f ohne Objekt-Standort/ohne Spur → null', A.fahrtNaehe(track, '2026-12-03T04:30:00Z', null, null) === null && A.fahrtNaehe([], '2026-12-03T04:30:00Z', 47.07, 15.44) === null);
   check('3g Fahrt zählt: Strecke enthält Objekt ODER ≤ 100 m', A.fahrtZumObjekt({ geplant: true, naehe: null }) && A.fahrtZumObjekt({ geplant: false, naehe: { m: 90 } }) && !A.fahrtZumObjekt({ geplant: false, naehe: { m: 140 } }));
 }
 

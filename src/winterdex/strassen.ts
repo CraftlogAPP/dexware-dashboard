@@ -32,7 +32,7 @@ export interface StrassenStand {
   quelle: string | null;
 }
 
-/** Eine Zeile „09:32–09:38 · Hauptstraße, Musterstadt“ (Zeiten in ms). */
+/** Eine Zeile „08:05–08:11 · Hauptstraße, Musterstadt“ (Zeiten in ms). */
 export interface StrassenZeile {
   von: number;
   bis: number;
@@ -243,7 +243,7 @@ export function strassenAnzeige(
       bis: startMs + a.sek_bis * 1000,
       strasse: a.strasse,
       ort: a.ort,
-      // Ortsteil nie anzeigen (25.11.2026): Nominatim nannte in echten Fahrten Nachbar-Katastralgemeinden
+      // Ortsteil nie anzeigen (seit 25.11.2026): Nominatim nennt öfter Nachbar-Katastralgemeinden
       // („Hauptplatz, Musterstadt (Nachbar-Ortsteil)“) — für einen Prüfbericht zu riskant. Nur „Straße, Ort“ (Gemeinde stimmt).
       ortsteil: null,
       m: a.m ?? null,
@@ -255,8 +255,8 @@ export function strassenAnzeige(
     const gesamtM = opts.gefahrenM != null && Number.isFinite(opts.gefahrenM) && opts.gefahrenM > 0 ? opts.gefahrenM : spurGesamt;
     const summe = (ms: readonly (number | null)[]) => (ms.every((m) => m != null && Number.isFinite(m)) ? (ms as number[]).reduce((a, b) => a + b, 0) : null);
     const serverSumme = summe(zeilen.map((z) => z.m));
-    // Verfahren 1/2 (Nominatim) zählte mit 20-m-Schwelle: einzelne Zeilen bis −32 %, auch wenn die Summe knapp passt
-    // (echte Fahrt 25.11.: Σ −2,0 %) → dann immer aus der Spur. Ab Verfahren 3 (Overpass) nur bei > 2 % Abweichung.
+    // Verfahren 1/2 (Nominatim) zählte mit 20-m-Schwelle: einzelne Zeilen weichen bis zu einem Drittel ab, auch wenn die
+    // Summe knapp passt → dann immer aus der Spur. Ab Verfahren 3 (Overpass) nur bei > 2 % Abweichung.
     const altesVerfahren = !stand.quelle || /nominatim/i.test(stand.quelle);
     let mAusSpur = false;
     if (F && gesamtM != null && (altesVerfahren || serverSumme == null || meterWeichenAb(serverSumme, gesamtM))) {

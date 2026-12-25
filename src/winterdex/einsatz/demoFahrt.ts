@@ -210,11 +210,11 @@ function meterImFenster(track: Track, von: number, bis: number): number {
 
 /**
  * Nachgestellt (erfundene Daten) wie eine typische Gemeinde-Rundfahrt: ab Bauhof, viel Hin und Her um den Bauhof (dort liegen die Ausschnitte),
- * eine weite Runde, zurück zum Bauhof (Ende 25 m neben dem Start). Erster GPS-Punkt 56 s nach dem Start, Aufzeichnung
- * endet 277 s nach dem letzten Punkt, eine 46-s-Lücke innerhalb einer Minute.
+ * eine weite Runde, zurück zum Bauhof (Ende 25 m neben dem Start). Erster GPS-Punkt 52 s nach dem Start, Aufzeichnung
+ * endet 250 s nach dem letzten Punkt, eine 38-s-Lücke innerhalb einer Minute.
  */
 function bauhofFahrt(): { run: Run; abschnitte: DemoAbschnitt[] } {
-  const t0 = '2026-11-25T08:33:00.000Z'; // erster GPS-Punkt 09:33:00 Wien
+  const t0 = '2026-11-18T07:05:00.000Z'; // erster GPS-Punkt 08:05:00 Wien
   const runde = (w: number, h: number, kmh: number): Schritt[] => [
     { zu: [w, 0], kmh },
     { zu: [w, h], kmh },
@@ -236,17 +236,17 @@ function bauhofFahrt(): { run: Run; abschnitte: DemoAbschnitt[] } {
   ];
   const f = simuliere(t0, [0, 0], schritte, 17);
   const t0Ms = Date.parse(t0);
-  // 46-s-Lücke in EINER Minute (ab hh:mm:00,8): Punkte darin fehlen, als Unterbrechung vermerkt
-  const gapVon = Math.ceil((t0Ms + 40 * 60000) / 60000) * 60000 + 800;
-  const gapBis = gapVon + 46000;
+  // 38-s-Lücke in EINER Minute (ab hh:mm:01,5): Punkte darin fehlen, als Unterbrechung vermerkt
+  const gapVon = Math.ceil((t0Ms + 40 * 60000) / 60000) * 60000 + 1500;
+  const gapBis = gapVon + 38000;
   const inLuecke = (sek: number) => t0Ms + sek * 1000 > gapVon && t0Ms + sek * 1000 < gapBis;
   const track: Track = f.track.map((s) => s.filter((p) => !inLuecke(p[2] ?? 0)));
-  // Start der Aufzeichnung 56 s vor dem ersten Punkt: alle Sekunden-Angaben verschieben
-  const VOR = 56;
+  // Start der Aufzeichnung 52 s vor dem ersten Punkt: alle Sekunden-Angaben verschieben
+  const VOR = 52;
   const startedAt = new Date(t0Ms - VOR * 1000).toISOString();
   const verschoben: Track = track.map((s) => s.map((p) => [p[0], p[1], (p[2] ?? 0) + VOR, p[3] ?? 6]));
   const letzte = Math.max(...track.flat().map((p) => p[2] ?? 0));
-  const endedAt = new Date(t0Ms + (letzte + 277) * 1000).toISOString();
+  const endedAt = new Date(t0Ms + (letzte + 250) * 1000).toISOString();
   const abschnitte = f.abschnitte.map((a) => ({ ...a, sek_von: a.sek_von + VOR, sek_bis: a.sek_bis + VOR }));
   // Meter je Abschnitt wie Verfahren 3 (Summe der Punktabstände im Zeitfenster)
   for (const a of abschnitte) a.m = meterImFenster(verschoben, a.sek_von, a.sek_bis);

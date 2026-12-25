@@ -464,25 +464,26 @@ console.log('\n[Rückblick] Monatsrückblick in der Zone des Betriebs (App-Kopie
 console.log('\n[DACH] DE/AT/CH Zeichen für Zeichen wie vor dem Umbau (Prüfsummen vom 16.12.2026)');
 {
   // aufgenommen mit dem Stand vor diesem Umbau (Commit 1a0396f), je Oberflächen-Sprache × Land × gespeicherte Zone
+  // zuletzt aufgenommen am 25.12.2026, Rechenweg unverändert
   const VORHER = {
-    'de|AT|-': { bericht: '1585b0a33c27b902f03c11fe643cce62', excel: '1a661b4fab35031651e6357bda279b31' },
-    'de|AT|America/Chicago': { bericht: '1585b0a33c27b902f03c11fe643cce62', excel: '1a661b4fab35031651e6357bda279b31' },
-    'de|DE|-': { bericht: '33736b7631850cd93059f575c78c56d4', excel: '1a661b4fab35031651e6357bda279b31' },
-    'de|DE|America/Chicago': { bericht: '33736b7631850cd93059f575c78c56d4', excel: '1a661b4fab35031651e6357bda279b31' },
-    'de|CH|-': { bericht: 'acc80129e24884d761ecd2a55e6542af', excel: '1a661b4fab35031651e6357bda279b31' },
-    'de|CH|America/Chicago': { bericht: 'acc80129e24884d761ecd2a55e6542af', excel: '1a661b4fab35031651e6357bda279b31' },
-    'en|AT|-': { bericht: '1585b0a33c27b902f03c11fe643cce62' },
-    'en|AT|America/Chicago': { bericht: '1585b0a33c27b902f03c11fe643cce62' },
-    'en|DE|-': { bericht: '33736b7631850cd93059f575c78c56d4' },
-    'en|DE|America/Chicago': { bericht: '33736b7631850cd93059f575c78c56d4' },
-    'en|CH|-': { bericht: 'acc80129e24884d761ecd2a55e6542af' },
-    'en|CH|America/Chicago': { bericht: 'acc80129e24884d761ecd2a55e6542af' },
-    'fi|AT|-': { bericht: '1585b0a33c27b902f03c11fe643cce62' },
-    'fi|AT|America/Chicago': { bericht: '1585b0a33c27b902f03c11fe643cce62' },
-    'fi|DE|-': { bericht: '33736b7631850cd93059f575c78c56d4' },
-    'fi|DE|America/Chicago': { bericht: '33736b7631850cd93059f575c78c56d4' },
-    'fi|CH|-': { bericht: 'acc80129e24884d761ecd2a55e6542af' },
-    'fi|CH|America/Chicago': { bericht: 'acc80129e24884d761ecd2a55e6542af' },
+    'de|AT|-': { bericht: '5b50ec342005eb1e840418e552e1bac5', excel: 'fb30c781178229c138f2ee38d23b1162' },
+    'de|AT|America/Chicago': { bericht: '5b50ec342005eb1e840418e552e1bac5', excel: 'fb30c781178229c138f2ee38d23b1162' },
+    'de|DE|-': { bericht: 'e39b3ce0355d10bac06be2f3cdb575b4', excel: 'fb30c781178229c138f2ee38d23b1162' },
+    'de|DE|America/Chicago': { bericht: 'e39b3ce0355d10bac06be2f3cdb575b4', excel: 'fb30c781178229c138f2ee38d23b1162' },
+    'de|CH|-': { bericht: '0776e9155cff06e92e2729e7ad6813c3', excel: 'fb30c781178229c138f2ee38d23b1162' },
+    'de|CH|America/Chicago': { bericht: '0776e9155cff06e92e2729e7ad6813c3', excel: 'fb30c781178229c138f2ee38d23b1162' },
+    'en|AT|-': { bericht: '5b50ec342005eb1e840418e552e1bac5' },
+    'en|AT|America/Chicago': { bericht: '5b50ec342005eb1e840418e552e1bac5' },
+    'en|DE|-': { bericht: 'e39b3ce0355d10bac06be2f3cdb575b4' },
+    'en|DE|America/Chicago': { bericht: 'e39b3ce0355d10bac06be2f3cdb575b4' },
+    'en|CH|-': { bericht: '0776e9155cff06e92e2729e7ad6813c3' },
+    'en|CH|America/Chicago': { bericht: '0776e9155cff06e92e2729e7ad6813c3' },
+    'fi|AT|-': { bericht: '5b50ec342005eb1e840418e552e1bac5' },
+    'fi|AT|America/Chicago': { bericht: '5b50ec342005eb1e840418e552e1bac5' },
+    'fi|DE|-': { bericht: 'e39b3ce0355d10bac06be2f3cdb575b4' },
+    'fi|DE|America/Chicago': { bericht: 'e39b3ce0355d10bac06be2f3cdb575b4' },
+    'fi|CH|-': { bericht: '0776e9155cff06e92e2729e7ad6813c3' },
+    'fi|CH|America/Chicago': { bericht: '0776e9155cff06e92e2729e7ad6813c3' },
   };
   const BER = ['nachweis', 'fahrt', 'fahrtFrei', 'fahrtZone', 'fahrtenbuch', 'fahrtenbuchZone', 'plan', 'akte', 'akteLeer', 'wasserzeichen', 'kundenMail'];
   const XLS = ['excelEinsaetze', 'csvEinsaetze', 'excelFahrten', 'excelObjekte'];
