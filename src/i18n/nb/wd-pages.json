@@ -242,6 +242,7 @@
  "wd.pages.Operations.dasEndeLiegtVor": "Slutten ligger før starten – kontroller tidene.",
  "wd.pages.Operations.betriebNichtGeladen": "Bedriften er ikke lastet inn.",
  "wd.pages.Operations.imGewaehltenZeitraumGibt": "Det finnes ingen oppdrag i den valgte perioden.",
+ "wd.pages.Operations.csvOhneWetter": "Filen er lagret, men uten værhistorikken, som ikke kunne lastes inn akkurat nå. Opprett filen på nytt senere.",
  "wd.pages.Operations.winterdexEinsatzliste": "WinterDex oppdragsliste {{periodLabel}}",
  "wd.pages.Operations.keinEinsatzGewaehlt": "Ingen oppdrag valgt",
  "wd.pages.Operations.einsaetze": "oppdrag",

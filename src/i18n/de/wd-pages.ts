@@ -254,6 +254,7 @@ registrieren({
   'wd.pages.Operations.dasEndeLiegtVor': 'Das Ende liegt vor dem Beginn — bitte die Zeiten prüfen.',
   'wd.pages.Operations.betriebNichtGeladen': 'Betrieb nicht geladen.',
   'wd.pages.Operations.imGewaehltenZeitraumGibt': 'Im gewählten Zeitraum gibt es keine Einsätze.',
+  'wd.pages.Operations.csvOhneWetter': 'Die Datei ist gespeichert, aber ohne Wetterverlauf. Er konnte gerade nicht geladen werden. Bitte später noch einmal erstellen.',
   'wd.pages.Operations.winterdexEinsatzliste': 'WinterDex Einsatzliste {{periodLabel}}',
   'wd.pages.Operations.keinEinsatzGewaehlt': 'Kein Einsatz gewählt',
   'wd.pages.Operations.einsaetze': 'Einsätze',

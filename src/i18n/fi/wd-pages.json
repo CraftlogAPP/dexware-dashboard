@@ -242,6 +242,7 @@
  "wd.pages.Operations.dasEndeLiegtVor": "Loppu on ennen alkua — tarkista ajat.",
  "wd.pages.Operations.betriebNichtGeladen": "Yritystä ei ladattu.",
  "wd.pages.Operations.imGewaehltenZeitraumGibt": "Valitulla aikavälillä ei ole käyntejä.",
+ "wd.pages.Operations.csvOhneWetter": "Tiedosto on tallennettu, mutta ilman säähistoriaa, koska sitä ei juuri nyt voitu ladata. Luo tiedosto myöhemmin uudelleen.",
  "wd.pages.Operations.winterdexEinsatzliste": "WinterDex käyntiluettelo {{periodLabel}}",
  "wd.pages.Operations.keinEinsatzGewaehlt": "Käyntiä ei valittu",
  "wd.pages.Operations.einsaetze": "käyntejä",

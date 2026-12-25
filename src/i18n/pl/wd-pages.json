@@ -250,6 +250,7 @@
  "wd.pages.Operations.dasEndeLiegtVor": "Koniec jest wcześniej niż początek – sprawdź godziny.",
  "wd.pages.Operations.betriebNichtGeladen": "Nie wczytano firmy.",
  "wd.pages.Operations.imGewaehltenZeitraumGibt": "W wybranym okresie nie ma zleceń.",
+ "wd.pages.Operations.csvOhneWetter": "Plik jest zapisany, ale bez przebiegu pogody, bo nie udało się go teraz wczytać. Utwórz plik ponownie później.",
  "wd.pages.Operations.winterdexEinsatzliste": "WinterDex lista zleceń {{periodLabel}}",
  "wd.pages.Operations.keinEinsatzGewaehlt": "Nie wybrano zlecenia",
  "wd.pages.Operations.einsaetze": "zlecenia",

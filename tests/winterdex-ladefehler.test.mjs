@@ -179,12 +179,18 @@ console.log('\n[3] Nachweis, Fahrt, Fahrtenbuch, Excel');
   check('Fahrtenbuch: Straßenverlauf nicht geladen → steht da', (await buch(async () => null)).includes(STRASSEN_WEG));
   check('Fahrtenbuch: Straßenliste der Tour nicht geladen → steht da', (await buch(da, { strassenFehlen: true })).includes(STRASSEN_WEG));
   check('… und daneben steht nicht „Straßenverlauf … vollständig“', !(await buch(async () => null)).includes('Straßenverlauf und Fahrtenliste sind vollständig'));
+  // ohne Internet gibt es auch keine Kartenbilder: beides steht da
+  const AUCH_BILDER = 'Auch die Kartenbilder ließen sich gerade nicht laden.';
+  const AUCH_EINZELN = 'Auch die Fahrten im Einzelnen ließen sich gerade nicht zusammenstellen.';
+  check('… dazu fehlen die Kartenbilder → beides steht da', (await buch(async () => null)).includes(AUCH_BILDER) && (await buch(da, { strassenFehlen: true })).includes(AUCH_BILDER));
+  const nurBilder = await buch(da);
+  check('nur die Kartenbilder fehlen → ihr eigener Satz wie bisher', nurBilder.includes('Straßenverlauf und Fahrtenliste sind vollständig') && !nurBilder.includes(AUCH_BILDER));
   // die Einzelheiten scheitern erst nach dem Laden
   const kaputt = { get track() { throw new Error('Beispiel'); }, gaps: null, missed: null };
   const beides = await buch(async () => null, {}, kaputt);
-  check('… auch wenn danach die Einzelheiten scheitern: nur der Satz zu den Straßen', beides.includes(STRASSEN_WEG) && !beides.includes(EINZELN_WEG));
+  check('… auch wenn danach die Einzelheiten scheitern: beides steht da, ohne „ist vollständig“', beides.includes(STRASSEN_WEG) && beides.includes(AUCH_EINZELN) && !beides.includes('Fahrtenliste oben ist vollständig'));
   const einzeln = await buch(da, {}, kaputt);
-  check('nur die Einzelheiten scheitern → ihr eigener Satz wie bisher', einzeln.includes(EINZELN_WEG) && !einzeln.includes(STRASSEN_WEG));
+  check('nur die Einzelheiten scheitern → ihr eigener Satz wie bisher', einzeln.includes(EINZELN_WEG) && !einzeln.includes(STRASSEN_WEG) && !einzeln.includes(AUCH_EINZELN));
   check('Fahrtenbuch: Wetterverlauf nicht geladen → steht da', (await baue(() => buch(da, { wetter: 'fehler' }))).includes(WETTER_WEG));
   const gut = await buch(da);
   check('Fahrtenbuch ohne Störung → kein Hinweis', !gut.includes(STRASSEN_WEG) && !gut.includes(WETTER_WEG));
@@ -201,6 +207,7 @@ console.log('\n[3] Nachweis, Fahrt, Fahrtenbuch, Excel');
   const fahrtListe = (wetter) => zellen(XL.runSheets({ org: ORG, runs: [run], period: spanne, filterLabel: 'Alle Fahrten', wetter }));
   check('Excel Einsätze und Fahrten: Info-Blatt nennt den fehlenden Wetterverlauf', (await baue(() => einsatzListe('fehler'))).includes(WETTER_WEG) && (await baue(() => fahrtListe('fehler'))).includes(WETTER_WEG));
   check('Excel ohne Störung → kein Hinweis', !einsatzListe(null).includes(WETTER_WEG) && !fahrtListe(new Map()).includes(WETTER_WEG));
+  check('CSV ohne Wetterverlauf: Die Datei wird gespeichert, danach steht der Hinweis neben dem Knopf', /saveCsv\(name, operationCsv\(input\)\);\n[^\n]*\n\s+if \(input\.wetter === 'fehler'\) throw new ExportNotice\(/.test(quelle('src/winterdex/pages/Operations.tsx').replace(/\r\n/g, '\n')));
   check('alle Bericht-Knöpfe geben „nicht geladen“ weiter', ['Report', 'RouteDetail', 'Routes', 'Operations', 'RunDetail'].every((s) => { const q = quelle(`src/winterdex/pages/${s}.tsx`); return q.includes('wetterFuerBericht(await ladeWetterMitFrist(') && !q.includes('wetterMap('); }));
 }
 

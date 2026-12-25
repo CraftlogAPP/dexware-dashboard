@@ -242,6 +242,7 @@
  "wd.pages.Operations.dasEndeLiegtVor": "Het einde ligt vóór het begin — controleer de tijden.",
  "wd.pages.Operations.betriebNichtGeladen": "Bedrijf niet geladen.",
  "wd.pages.Operations.imGewaehltenZeitraumGibt": "In de gekozen periode zijn er geen inzetten.",
+ "wd.pages.Operations.csvOhneWetter": "Het bestand is opgeslagen, maar zonder weerverloop. Dat kon nu niet worden geladen. Maak het bestand later opnieuw aan.",
  "wd.pages.Operations.winterdexEinsatzliste": "WinterDex inzetlijst {{periodLabel}}",
  "wd.pages.Operations.keinEinsatzGewaehlt": "Geen inzet gekozen",
  "wd.pages.Operations.einsaetze": "inzetten",

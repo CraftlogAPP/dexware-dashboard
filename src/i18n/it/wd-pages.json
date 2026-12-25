@@ -242,6 +242,7 @@
  "wd.pages.Operations.dasEndeLiegtVor": "La fine è prima dell’inizio – controlla gli orari.",
  "wd.pages.Operations.betriebNichtGeladen": "Azienda non caricata.",
  "wd.pages.Operations.imGewaehltenZeitraumGibt": "Nel periodo scelto non ci sono interventi.",
+ "wd.pages.Operations.csvOhneWetter": "Il file è stato salvato, ma senza l’andamento meteo, che al momento non è stato possibile caricare. Crea di nuovo il file più tardi.",
  "wd.pages.Operations.winterdexEinsatzliste": "WinterDex Elenco interventi {{periodLabel}}",
  "wd.pages.Operations.keinEinsatzGewaehlt": "Nessun intervento scelto",
  "wd.pages.Operations.einsaetze": "Interventi",

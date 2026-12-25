@@ -246,6 +246,7 @@
  "wd.pages.Operations.dasEndeLiegtVor": "La fin est antérieure au début — veuillez vérifier les heures.",
  "wd.pages.Operations.betriebNichtGeladen": "Entreprise non chargée.",
  "wd.pages.Operations.imGewaehltenZeitraumGibt": "Aucune intervention sur la période choisie.",
+ "wd.pages.Operations.csvOhneWetter": "Le fichier est enregistré, mais sans l’évolution météo, qui n’a pas pu être chargée pour le moment. Veuillez recréer le fichier plus tard.",
  "wd.pages.Operations.winterdexEinsatzliste": "WinterDex Liste des interventions {{periodLabel}}",
  "wd.pages.Operations.keinEinsatzGewaehlt": "Aucune intervention choisie",
  "wd.pages.Operations.einsaetze": "Interventions",

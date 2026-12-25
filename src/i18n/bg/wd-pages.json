@@ -242,6 +242,7 @@
  "wd.pages.Operations.dasEndeLiegtVor": "Краят е преди началото – моля, проверете часовете.",
  "wd.pages.Operations.betriebNichtGeladen": "Фирмата не е заредена.",
  "wd.pages.Operations.imGewaehltenZeitraumGibt": "В избрания период няма обслужвания.",
+ "wd.pages.Operations.csvOhneWetter": "Файлът е запазен, но без метеоусловията, защото те не можаха да се заредят в момента. Моля, създайте файла отново по-късно.",
  "wd.pages.Operations.winterdexEinsatzliste": "WinterDex Списък на обслужванията {{periodLabel}}",
  "wd.pages.Operations.keinEinsatzGewaehlt": "Не е избрано обслужване",
  "wd.pages.Operations.einsaetze": "обслужвания",

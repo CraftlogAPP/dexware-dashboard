@@ -246,6 +246,7 @@
  "wd.pages.Operations.dasEndeLiegtVor": "Sfârșitul este înaintea începutului – verificați orele.",
  "wd.pages.Operations.betriebNichtGeladen": "Firmă neîncărcată.",
  "wd.pages.Operations.imGewaehltenZeitraumGibt": "În perioada aleasă nu există intervenții.",
+ "wd.pages.Operations.csvOhneWetter": "Fișierul este salvat, dar fără evoluția vremii, care nu a putut fi încărcată momentan. Creați fișierul din nou mai târziu.",
  "wd.pages.Operations.winterdexEinsatzliste": "WinterDex Listă de intervenții {{periodLabel}}",
  "wd.pages.Operations.keinEinsatzGewaehlt": "Nicio intervenție aleasă",
  "wd.pages.Operations.einsaetze": "Intervenții",

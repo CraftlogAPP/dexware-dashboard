@@ -242,6 +242,7 @@
  "wd.pages.Operations.dasEndeLiegtVor": "Slutet ligger före starten – kontrollera tiderna.",
  "wd.pages.Operations.betriebNichtGeladen": "Företaget har inte laddats.",
  "wd.pages.Operations.imGewaehltenZeitraumGibt": "Det finns inga insatser under den valda perioden.",
+ "wd.pages.Operations.csvOhneWetter": "Filen är sparad, men utan väderförloppet, som inte kunde laddas just nu. Skapa filen igen senare.",
  "wd.pages.Operations.winterdexEinsatzliste": "WinterDex insatslista {{periodLabel}}",
  "wd.pages.Operations.keinEinsatzGewaehlt": "Ingen insats vald",
  "wd.pages.Operations.einsaetze": "insatser",

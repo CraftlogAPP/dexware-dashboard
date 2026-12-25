@@ -601,8 +601,8 @@ export async function buildRouteLogHtmlMitDetails(
           },
         )
       : [];
-    // der Satz nennt den Straßenverlauf vollständig: nicht zusammen mit dem Hinweis oben
-    if (!luecke && mitSpur.length && bilder.every((b) => !b)) hinweise.push(imBericht(org, () => $t('wd.routeReport.kartenbilderLiessenSichGerade')));
+    // der längere Satz nennt den Straßenverlauf vollständig: nicht zusammen mit dem Hinweis oben
+    if (mitSpur.length && bilder.every((b) => !b)) hinweise.push(imBericht(org, () => (luecke ? $t('wd.routeReport.kartenbilderAuchNicht') : $t('wd.routeReport.kartenbilderLiessenSichGerade'))));
     const bildVon = new Map(mitSpur.map((r, i) => [r.id, bilder[i] ?? null]));
     for (const r of aktiv) {
       const f = F.get(r.id);
@@ -613,8 +613,8 @@ export async function buildRouteLogHtmlMitDetails(
     }
   } catch (e) {
     console.error('Fahrten im Einzelnen ausgelassen:', e);
-    // der Satz nennt die Fahrtenliste vollständig: nicht zusammen mit dem Hinweis zu den Straßen
-    if (!luecke) hinweise.push(imBericht(org, () => $t('wd.routeReport.dieFahrtenImEinzelnen')));
+    // der längere Satz nennt die Fahrtenliste vollständig: nicht zusammen mit dem Hinweis zu den Straßen
+    hinweise.push(imBericht(org, () => (luecke ? $t('wd.routeReport.einzelheitenAuchNicht') : $t('wd.routeReport.dieFahrtenImEinzelnen'))));
   }
   return buildRouteLogHtml(org, route, runs, periodLabel, { details, hinweis: hinweise.join(' ') || null, timeZone: tz, wetter: opts.wetter ?? null });
 }

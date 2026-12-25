@@ -132,6 +132,8 @@ export function Operations() {
   async function exportCsv() {
     const { input, name } = await exportDaten();
     saveCsv(name, operationCsv(input));
+    // In der Tabelle ist kein Platz für einen Hinweis (Excel hat dafür das Info-Blatt): Er steht neben dem Knopf
+    if (input.wetter === 'fehler') throw new ExportNotice($t('wd.pages.Operations.csvOhneWetter'));
   }
 
   async function onCancel(v: FormValues) {

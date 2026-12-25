@@ -242,6 +242,7 @@
  "wd.pages.Operations.dasEndeLiegtVor": "A vége a kezdés előtt van – ellenőrizd az időpontokat.",
  "wd.pages.Operations.betriebNichtGeladen": "A cég nincs betöltve.",
  "wd.pages.Operations.imGewaehltenZeitraumGibt": "A kiválasztott időszakban nincsenek munkák.",
+ "wd.pages.Operations.csvOhneWetter": "A fájl mentése megtörtént, de az időjárási előzmények nélkül, mert azokat most nem sikerült betölteni. A fájlt később újra el kell készíteni.",
  "wd.pages.Operations.winterdexEinsatzliste": "WinterDex munkalista {{periodLabel}}",
  "wd.pages.Operations.keinEinsatzGewaehlt": "Nincs kiválasztott munka",
  "wd.pages.Operations.einsaetze": "munkák",

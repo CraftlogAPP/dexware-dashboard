@@ -246,6 +246,7 @@
  "wd.pages.Operations.dasEndeLiegtVor": "Konec je před začátkem – zkontrolujte prosím časy.",
  "wd.pages.Operations.betriebNichtGeladen": "Firma není načtena.",
  "wd.pages.Operations.imGewaehltenZeitraumGibt": "Ve zvoleném období nejsou žádné zásahy.",
+ "wd.pages.Operations.csvOhneWetter": "Soubor je uložený, ale bez průběhu počasí. Ten se teď nepodařilo načíst. Vytvořte prosím soubor později znovu.",
  "wd.pages.Operations.winterdexEinsatzliste": "WinterDex seznam zásahů {{periodLabel}}",
  "wd.pages.Operations.keinEinsatzGewaehlt": "Není zvolen žádný zásah",
  "wd.pages.Operations.einsaetze": "zásahy",

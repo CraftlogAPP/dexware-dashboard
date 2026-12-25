@@ -242,6 +242,7 @@
  "wd.pages.Operations.dasEndeLiegtVor": "The end is before the start — please check the times.",
  "wd.pages.Operations.betriebNichtGeladen": "Business not loaded.",
  "wd.pages.Operations.imGewaehltenZeitraumGibt": "There are no jobs in the selected period.",
+ "wd.pages.Operations.csvOhneWetter": "The file has been saved, but without the weather history. It could not be loaded right now. Please create the file again later.",
  "wd.pages.Operations.winterdexEinsatzliste": "WinterDex job list {{periodLabel}}",
  "wd.pages.Operations.keinEinsatzGewaehlt": "No job selected",
  "wd.pages.Operations.einsaetze": "jobs",
