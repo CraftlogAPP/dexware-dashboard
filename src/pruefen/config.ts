@@ -322,6 +322,8 @@ export interface PruefConfig {
   landRecht?: { tabelle: RechtTabelle; artSpalte?: string; prueferAngabe?: (land: string | null) => { label: string; beispiel: string } | null };
   /** Optional: Hinweise für Betriebe außerhalb von Deutschland, Österreich und der Schweiz (landTexte.ts → mitLand). */
   neutral?: NeutraleTexte;
+  /** Optional: In Österreich „fachkundige“, in der Schweiz „sachkundige“ statt „befähigte Person“, wie in der App (landTexte.ts → mitRolle). */
+  rolleJeLand?: boolean;
   /** Optional (HebeDex): Eine Prüfung kann den nächsten Termin aus einem Prüfplan nennen, er geht der Frist vor (due.ts → planTermin). */
   planTermin?: boolean;
   /** Optional: ab so vielen Tagen Rest gilt die Fälligkeits-Art als „bald fällig“ (Standard 30; GerüstDex 14). */

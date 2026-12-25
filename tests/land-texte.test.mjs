@@ -1,5 +1,6 @@
 // Hinweise und Überschriften nach dem Land des Betriebs (src/pruefen/landTexte.ts, je App config.neutral):
-//   [1] DE und ohne Land: dieselbe Konfiguration wie bisher. AT und CH: dieselben Texte, nur ohne deutsche Vorschriften
+//   [1] DE und ohne Land: dieselbe Konfiguration wie bisher. AT und CH: dieselben Texte, nur ohne deutsche Vorschriften und, wo die App
+//       das auch tut (config.rolleJeLand), mit dem eigenen Wort für die prüfende Person (fachkundige bzw. sachkundige Person)
 //   [2] andere Länder: keine deutsche Regel, kein festes Maß, kein fremder Abstand; Punkte, Arten und Stufen bleiben dieselben
 //   [3] die Seiten im Dashboard nennen die deutsche Regel nur über ohneQuelle()
 //   Apps mit neutralen Texten findet der Test selbst.   Aufruf:  node tests/land-texte.test.mjs
@@ -23,6 +24,30 @@ check('… auch mit Vorsatz', L.ohneQuelle('FR', 'Checkliste (Ablegekriterien na
 check('andere Länder: ohne die Vorschrift', ['FR', 'gb', 'LI'].every((l) => L.ohneQuelle(l, UE) === 'Checkliste'));
 check('… mitten im Satz', L.ohneQuelle('FR', 'mit Rechtsgrundlage (BetrSichV / TRBS 2121-1), Checkliste') === 'mit Rechtsgrundlage, Checkliste');
 check('Produktnormen und andere Klammern bleiben', L.ohneQuelle('FR', 'Auffanggurt (EN 361) (optional)') === 'Auffanggurt (EN 361) (optional)');
+
+console.log('Prüfende Person');
+const PERSON = [
+  ['Prüfung durch befähigte Person', 'Prüfung durch fachkundige Person', 'Prüfung durch sachkundige Person'],
+  ['Prüfung (befähigte Person)', 'Prüfung (fachkundige Person)', 'Prüfung (sachkundige Person)'],
+  ['Befähigte Person', 'Fachkundige Person', 'Sachkundige Person'],
+  ['durch eine zur Prüfung befähigte Person — nach', 'durch eine fachkundige Person — nach', 'durch eine sachkundige Person — nach'],
+  ['Frist der befähigten Person', 'Frist der fachkundigen Person', 'Frist der sachkundigen Person'],
+];
+check('AT fachkundige, CH sachkundige Person', PERSON.every(([de, a, c]) => L.mitRolle('AT', de) === a && L.mitRolle('at', de) === a && L.mitRolle('CH', de) === c), PERSON.map(([de]) => [L.mitRolle('AT', de), L.mitRolle('CH', de)]));
+check('DE, ohne Land und andere Länder: unverändert', [...DE, 'LI', 'FR', 'GB'].every((l) => PERSON.every(([de]) => L.mitRolle(l, de) === de)));
+const BLEIBT = ['Prüfung durch eine befähigte Person (in Österreich: fachkundige Person).', 'eine zur Prüfung befähigte Person (DE: BetrSichV; AT/CH: fachkundige Person)', '(DE: befähigte, AT: fachkundige, CH: sachkundige Person)', 'eine beauftragte, dafür befähigte Person des Betriebs', 'befähigte Mitarbeiter'];
+check('nennt der Text die Länder selbst oder keinen Titel, bleibt er', ['AT', 'CH'].every((l) => BLEIBT.every((t) => L.mitRolle(l, t) === t)), BLEIBT.map((t) => L.mitRolle('AT', t)));
+check('nur, wo die App es auch tut', PERSON.every(([de, a]) => [L.artName, L.artKurz].every((f) => f({ rolleJeLand: true }, 'AT', 'x', de) === a && f({}, 'AT', 'x', de) === de && f({ rolleJeLand: true }, 'DE', 'x', de) === de)));
+{
+  // Rundweg: Das eigene Excel wieder einlesen. Die Spalte der Fälligkeits-Prüfung kann je Land anders heißen
+  const { unitFields } = await lade('src/pruefen/importUnits.ts');
+  const { headerKey } = await lade('src/lib/tableImport.ts');
+  const { LEITERDEX_IMPORT_SPEC: vorlage } = await lade('src/leiterdex/importUnits.ts');
+  const spec = { ...vorlage, dueName: 'Prüfung (befähigte Person)', cfg: { ...vorlage.cfg, neutral: { arten: { [vorlage.cfg.dueKind]: { short: 'Prüfung (prüfende Person)', tage: 30 } } }, rolleJeLand: true } };
+  const bekannt = unitFields(spec).flatMap((x) => x.exact);
+  const koepfe = ['DE', 'AT', 'CH', 'LI'].map((l) => headerKey(`Letzte ${L.artKurz(spec.cfg, l, spec.cfg.dueKind, spec.dueName)}`));
+  check('Einlesen: erkennt die Spalte aus dem Excel jedes Landes', new Set(koepfe).size === 4 && koepfe.every((x) => bekannt.includes(x)), koepfe);
+}
 
 console.log('Rechnung mit einer kleinen Beispiel-App');
 const beispiel = {
@@ -72,7 +97,12 @@ for (const app of readdirSync(path.join(WURZEL, 'src'))) {
     const c = L.mitLand(cfg, { land });
     const [alt, neu] = [alleTexte(cfg), alleTexte(c)];
     const anders = alt.filter(([, x], i) => x !== neu[i][1]).map(([wo]) => wo);
-    check(`${land}: anders ist genau, was eine deutsche Vorschrift nannte (${anders.join(', ') || 'nichts'})`, anders.join() === alt.filter(([, x]) => nurDeutsch(x)).map(([wo]) => wo).join(), anders);
+    const soll = alt.filter(([, x]) => nurDeutsch(x) || (cfg.rolleJeLand && x && L.mitRolle(land, x) !== x)).map(([wo]) => wo);
+    check(`${land}: anders ist genau, was eine deutsche Vorschrift${cfg.rolleJeLand ? ' oder die befähigte Person' : ''} nannte (${anders.join(', ') || 'nichts'})`, anders.join() === soll.join(), anders);
+    if (cfg.rolleJeLand) {
+      const titel = neu.filter(([, x]) => /befähigten? Person/i.test(x ?? '') && !/\bAT\b|Österreich|dafür befähigte/.test(x));
+      check(`${land}: „befähigte Person“ steht nirgends mehr`, titel.length === 0, titel);
+    }
     const offen = neu.filter(([, x]) => nurDeutsch(x) || x.includes('{{'));
     check(`${land}: keine deutsche Vorschrift, ohne dass Deutschland dabeisteht`, offen.length === 0, offen);
     check(`${land}: alles andere unverändert`, JSON.stringify({ ...c, kinds: 0, checklist: 0, severities: 0, labels: 0 }) === JSON.stringify({ ...cfg, kinds: 0, checklist: 0, severities: 0, labels: 0 }));

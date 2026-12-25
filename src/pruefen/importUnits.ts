@@ -49,6 +49,7 @@ import { downloadXlsx, type XlsxSheet } from '../lib/xlsx';
 import { isSiteMode, siteFkOf, wordsOf, type PruefConfig } from './config';
 import { tagVorbei } from '../lib/importValues';
 import { kopfLeser, wertLeser } from './importSprachen';
+import { artKurz } from './landTexte';
 import { gateText, importPro, siteGate, siteGateText, unitGate } from './pro';
 
 /** Felder, die jeder Import hat (Schlüssel in der Zuordnung); Betreiber/Kontakt/Status nur im Orts-Modus */
@@ -215,7 +216,8 @@ export function unitFields<U, I>(spec: UnitImportSpec<U, I>): ImportField[] {
     label: `Letzte ${W.insp.one}`,
     hint: siteMode ? `kommt als Vermerk in die Notizen — nur bei neuen ${S.many}` : 'kommt als Vermerk in die Notizen',
     // die Fälligkeits-Prüfung zuerst (im Prüfbuch stehen beide Spalten)
-    exact: [...new Set([`letzte${k(spec.dueName)}`, `letzte${k(W.insp.one)}`, 'letztepruefung', 'zuletztgeprueft', 'zuletztkontrolliert', 'geprueftam', 'pruefdatum', 'letztespruefdatum', 'datumletztepruefung', 'letztepruefungam'])],
+    // mit dem Namen aus dem Excel des Betriebs (pruefExport.ts), der in Österreich, der Schweiz und Liechtenstein anders heißen kann
+    exact: [...new Set([...[null, 'AT', 'CH', 'LI'].map((land) => `letzte${k(artKurz(spec.cfg, land, spec.cfg.dueKind, spec.dueName))}`), `letzte${k(W.insp.one)}`, 'letztepruefung', 'zuletztgeprueft', 'zuletztkontrolliert', 'geprueftam', 'pruefdatum', 'letztespruefdatum', 'datumletztepruefung', 'letztepruefungam'])],
     prefix: [`letzte${k(W.insp.one)}`, 'letztepruefung'],
   });
   const retired = withLabel({

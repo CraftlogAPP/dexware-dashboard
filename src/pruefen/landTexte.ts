@@ -3,6 +3,8 @@
 // Fassungen der Apps (config.ts → neutral), der Prüfabstand kommt aus der Landestabelle (src/<app>/recht.ts).
 // Deutschland und Betriebe ohne Land sehen immer die Texte aus types.ts, Zeichen für Zeichen. Österreich und die Schweiz auch,
 // nur ohne deutsche Vorschriften: Nennt ein Text eine, ohne dass Deutschland dabeisteht, gilt auch dort die neutrale Fassung (wie in den Apps).
+// Die prüfende Person heißt dort wie im Bericht: „fachkundige Person“ in Österreich, „sachkundige Person“ in der Schweiz (mitRolle),
+// je App eingeschaltet mit config.rolleJeLand, sobald ihre App dasselbe sagt.
 // Ohne React und mit Dateiendungen: Die Tests laden diese Datei direkt mit Node (tests/land-texte.test.mjs).
 import { abstandText, istDach, landVon, landVorgabe, type Abstand } from './abstand.ts';
 import type { PruefConfig } from './config.ts';
@@ -36,6 +38,23 @@ const nurDeutsch = (text: string): boolean => /BetrSichV|DGUV|TRBS|ArbSchG|\bASR
 /** Bleibt der bisherige Text? In Deutschland und ohne Land immer, in Österreich und der Schweiz ohne deutsche Vorschrift, sonst nie. */
 const bleibt = (l: string | null, text: string): boolean => !l || l === 'DE' || (istDach(l) && !nurDeutsch(text));
 
+const ROLLE: Readonly<Record<string, string>> = { AT: 'fachkundige', CH: 'sachkundige' };
+/**
+ * „Befähigte Person“ heißt es nur in Deutschland. In Österreich steht im Bericht „fachkundige“, in der Schweiz „sachkundige Person“
+ * (berichtTexte.ts), also auch auf den Seiten und im Excel. Gleiche Regel wie mitRolle in den Apps (mobile/src/lib/dach.ts); alle
+ * anderen Länder, auch Liechtenstein, haben die neutralen Texte („prüfende Person“, config.neutral).
+ * Ein Text, der die Länder selbst nennt, bleibt, wie er ist, ebenso „dafür befähigte Person“: Das ist kein Titel.
+ */
+export function mitRolle(land: string | null | undefined, text: string): string {
+  const rolle = ROLLE[landVon({ land }) ?? ''];
+  if (!rolle || /\bAT\b|Österreich/.test(text)) return text;
+  return text.replace(/(dafür |zur Prüfung )?([Bb])efähigte(?=n? Person)/g, (alt, davor: string | undefined, b: string) =>
+    davor === 'dafür ' ? alt : b === 'B' ? rolle[0].toUpperCase() + rolle.slice(1) : rolle,
+  );
+}
+
+const person = (cfg: Pick<PruefConfig, 'rolleJeLand'>, land: string | null, text: string): string => (cfg.rolleJeLand ? mitRolle(land, text) : text);
+
 /** Überschriften und Einleitungen: außerhalb von Deutschland, Österreich und der Schweiz ohne die Vorschrift in Klammern, dort ohne die deutsche. */
 export function ohneQuelle(land: string | null | undefined, text: string): string {
   const l = landVon({ land });
@@ -43,15 +62,15 @@ export function ohneQuelle(land: string | null | undefined, text: string): strin
 }
 
 /** Name einer Prüfart für Seiten, Excel-Listen und Bericht: außerhalb von DE, AT und CH der neutrale der App, dort nur statt eines Namens mit deutscher Vorschrift. `label` = der bisherige. */
-export function artName(cfg: Pick<PruefConfig, 'neutral'>, land: string | null | undefined, art: string, label: string): string {
+export function artName(cfg: Pick<PruefConfig, 'neutral' | 'rolleJeLand'>, land: string | null | undefined, art: string, label: string): string {
   const l = landVon({ land });
-  return bleibt(l, label) ? label : cfg.neutral?.arten?.[art]?.label ?? ohneQuelle(l, label);
+  return bleibt(l, label) ? person(cfg, l, label) : cfg.neutral?.arten?.[art]?.label ?? ohneQuelle(l, label);
 }
 
-/** Kurzname einer Prüfart, wie artName: außerhalb von DE, AT und CH der neutrale der App, sonst `short` unverändert. */
-export function artKurz(cfg: Pick<PruefConfig, 'neutral'>, land: string | null | undefined, art: string, short: string): string {
+/** Kurzname einer Prüfart, wie artName: außerhalb von DE, AT und CH der neutrale der App, sonst `short`. */
+export function artKurz(cfg: Pick<PruefConfig, 'neutral' | 'rolleJeLand'>, land: string | null | undefined, art: string, short: string): string {
   const l = landVon({ land });
-  return bleibt(l, short) ? short : cfg.neutral?.arten?.[art]?.short ?? short;
+  return bleibt(l, short) ? person(cfg, l, short) : cfg.neutral?.arten?.[art]?.short ?? short;
 }
 
 /** Name eines Prüfpunkts, wie artName. */
@@ -86,7 +105,7 @@ export function mitLand(cfg: PruefConfig, org: Record<string, unknown> | null | 
   const land = landVon(org);
   const n = cfg.neutral;
   if (!n || !land || land === 'DE') return cfg;
-  const text = <T extends string | undefined>(alt: T, neu: string | undefined): T | string => (bleibt(land, alt ?? '') ? alt : neu ?? alt);
+  const text = <T extends string | undefined>(alt: T, neu: string | undefined): T | string => (bleibt(land, alt ?? '') ? alt && person(cfg, land, alt) : neu ?? alt);
   return {
     ...cfg,
     kinds: cfg.kinds.map((k) => ({ ...k, label: artName(cfg, land, k.id, k.label), short: artKurz(cfg, land, k.id, k.short), hint: text(k.hint, artHinweis(cfg, land, k.id)) })),
