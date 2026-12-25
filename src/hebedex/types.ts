@@ -5,9 +5,15 @@
 //      12 Monate durch eine befähigte Person; Rundstahlketten zusätzlich alle 3 Jahre
 //      Rissprüfung. Zurrmittel: BetrSichV, Praxis VDI 2700 Blatt 3.1 (jährlich).
 //  AT: AM-VO § 8 Abs. 1 Z 13 — mindestens einmal im Kalenderjahr, längstens 15 Monate.
+//  Andere Länder: Abstand je nach Teil-Typ aus recht.ts (z. B. Großbritannien 6 Monate für Anschlagmittel), sonst 12
+//      Monate. Die Rissprüfung ist eine deutsche Regel und hat dort keinen Termin.
 //  Ablegereife: DGUV Information 209-013 (Kette −10 % / 5 %, Drahtbruch-Tabelle, Haken 10 %).
 
 import type { Org } from '../lib/orgApi';
+import type { NeutraleTexte } from '../pruefen/landTexte.ts';
+import { istDach, landVon, landVorgabe, naechsterTag } from '../pruefen/abstand.ts';
+import { planTag, vorlauf } from '../pruefen/due.ts';
+import { RECHT } from './recht.ts';
 
 // ---------------------------------------------------------------------------
 // Prüfarten
@@ -16,7 +22,7 @@ export type InspectionType = 'visual' | 'expert' | 'crack';
 
 export const INSPECTION_LABELS: Record<InspectionType, string> = {
   visual: 'Sichtkontrolle vor Gebrauch',
-  expert: 'Wiederkehrende Prüfung (befähigte Person)',
+  expert: 'Wiederkehrende Prüfung',
   crack: 'Rissprüfung (Kette)',
 };
 
@@ -31,9 +37,9 @@ export const INSPECTION_HINTS: Record<InspectionType, string> = {
   visual:
     'Kurze Sicht- und Funktionskontrolle durch die anschlagende Person vor dem Einsatz: Etikett, sichtbare Schäden, Haken-Sicherung. Dokumentation freiwillig, z. B. zu Einsatzbeginn.',
   expert:
-    'Prüfung durch eine befähigte Person: in Deutschland mindestens alle 12 Monate (DGUV Regel 109-017, BetrSichV), in Österreich mindestens einmal im Kalenderjahr und höchstens 15 Monate Abstand (AM-VO § 8). Zusätzlich nach Schadensfällen oder besonderen Vorkommnissen.',
+    'Prüfung durch eine dafür qualifizierte Person (DE: befähigte, AT: fachkundige, CH: sachkundige Person). Frist laut Gefährdungsbeurteilung: in Deutschland nennt die DGUV Regel 109-017 längstens 12 Monate; in Österreich mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand (AM-VO § 8). Zusätzlich nach Schadensfällen oder besonderen Vorkommnissen.',
   crack:
-    'Rissprüfung von Rundstahlketten (z. B. Magnetpulver- oder Farbeindringverfahren) mindestens alle 3 Jahre (DGUV Regel 109-017) — meist durch einen Fachbetrieb. Ergebnis hier mit Bescheinigung (Foto) festhalten.',
+    'Rissprüfung von Rundstahlketten (z. B. Magnetpulver- oder Farbeindringverfahren): Frist laut Gefährdungsbeurteilung, die DGUV Regel 109-017 nennt längstens 3 Jahre — meist durch einen Fachbetrieb. Ergebnis hier mit Bescheinigung (Foto) festhalten.',
 };
 
 const DAY_MS = 86_400_000;
@@ -41,6 +47,32 @@ const DAY_MS = 86_400_000;
 export const DUE_SOON_DAYS = 30;
 /** Rissprüfungs-Intervall für Rundstahlketten. */
 export const CRACK_INTERVAL_YEARS = 3;
+
+/** Woher die Grenzwerte des Ablegereife-Rechners stammen — wortgleich zur App (pruefung.rechner.quelle), in jedem Land. */
+export const RECHNER_QUELLE =
+  'Grenzwerte nach DGUV Information 209-013 (Deutschland). Strengere Angaben des Herstellers oder örtliche Vorschriften gehen vor.';
+
+/** Außerhalb von Deutschland, Österreich und der Schweiz — wortgleich zu den neutralen Texten der App (pruefen/landTexte.ts). */
+export const NEUTRAL: NeutraleTexte = {
+  arten: {
+    visual: {
+      hint: 'Kurze Sicht- und Funktionskontrolle durch die Person, die die Last anschlägt, vor dem Einsatz: Etikett, sichtbare Schäden, Haken-Sicherung. Maßgeblich sind die örtlichen Vorschriften und die Angaben des Herstellers.',
+      tage: 1,
+    },
+    expert: {
+      label: 'Wiederkehrende Prüfung',
+      hint: 'Prüfung durch eine Person mit der nötigen Fachkenntnis. Wer prüfen darf und wie oft, regeln die örtlichen Vorschriften und die Angaben des Herstellers. Abstand in der App: {{abstand}}. Zusätzlich nach Schadensfällen oder besonderen Vorkommnissen.',
+      // Der Abstand hängt in manchen Ländern vom Teil-Typ ab (recht.ts), z. B. Großbritannien: 6 Monate für Anschlagmittel
+      hintGeteilt: 'Prüfung durch eine Person mit der nötigen Fachkenntnis. Wer prüfen darf und wie oft, regeln die örtlichen Vorschriften und die Angaben des Herstellers. Abstand in der App: {{eigen}} oder {{sonst}}. Zusätzlich nach Schadensfällen oder besonderen Vorkommnissen.',
+      tage: 365,
+    },
+    crack: {
+      hint: 'Prüfung von Rundstahlketten auf Risse (z. B. Magnetpulver- oder Farbeindringverfahren), meist durch einen Fachbetrieb. Ob und wie oft sie nötig ist, regeln die örtlichen Vorschriften und die Angaben des Herstellers. Ergebnis hier mit Bescheinigung (Foto) festhalten.',
+      tage: CRACK_INTERVAL_YEARS * 365,
+    },
+  },
+  qualifikation: 'z. B. prüfende Person für Anschlag- und Zurrmittel',
+};
 
 function addMonths(d: Date, months: number): Date {
   const r = new Date(d.getTime());
@@ -52,21 +84,22 @@ function addMonths(d: Date, months: number): Date {
   return r;
 }
 
-/** Nur Österreich, bei Hebezeugen: im Bericht, wortgleich mit der App (types.ts). */
+/** Nur Österreich, bei Hebezeugen: im Bericht und bei der Prüfung vor Ort, wortgleich mit der App (types.ts). */
 export const AT_HEBEZEUG_HINWEIS =
   'Österreich: Kraftbetriebene Hebezeuge (z. B. Elektrokettenzug, Winde) gehören in der Regel zu § 8 Abs. 1 Z 2 AM-VO. Prüfen eigene fachkundige Mitarbeiter, ist mindestens jedes vierte Jahr eine externe Stelle beizuziehen (§ 8 Abs. 4 i. V. m. § 7 Abs. 3 AM-VO, z. B. Ziviltechniker, zugelassene oder akkreditierte Prüfstelle). Handbetriebene Kettenzüge nennt die Verordnung nicht ausdrücklich – im Zweifel mit der Prüfstelle klären.';
 
 /**
  * Nächster Termin der wiederkehrenden Prüfung (wie die App, lib/due.ts):
- * DE +12 Monate; AT der frühere Termin von +15 Monaten bzw. 31.12. des Folgejahres.
+ * DE +12 Monate; AT der frühere Termin von +15 Monaten bzw. 31.12. des Folgejahres; andere Länder je nach Teil-Typ (recht.ts).
  */
-export function nextExpertDate(last: Date, land: string | null | undefined): Date {
+export function nextExpertDate(last: Date, land: string | null | undefined, kind?: string): Date {
   if (land === 'AT') {
     const by15 = addMonths(last, 15);
     const endNextYear = new Date(last.getFullYear() + 1, 11, 31, 23, 59);
     return by15 < endNextYear ? by15 : endNextYear;
   }
-  return addMonths(last, 12);
+  const eigen = kind ? landVorgabe(RECHT, landVon({ land }), 'expert', kindInfo(kind).id) : null;
+  return eigen ? naechsterTag(last, eigen) : addMonths(last, 12);
 }
 
 export type DueState = 'never' | 'overdue' | 'soon' | 'ok';
@@ -77,38 +110,50 @@ export interface DueInfo {
   daysLeft: number | null;
 }
 
-function infoFor(dueAt: Date): DueInfo {
+function infoFor(dueAt: Date, last: Date): DueInfo {
   // Kalendertage (wie die App): sonst "Fällig in 1 Tag" am Fälligkeitstag selbst.
   const n = new Date();
   const today = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
   const day = new Date(dueAt.getFullYear(), dueAt.getMonth(), dueAt.getDate()).getTime();
   const daysLeft = Math.round((day - today) / DAY_MS);
-  const state: DueState = daysLeft <= 0 ? 'overdue' : daysLeft <= DUE_SOON_DAYS ? 'soon' : 'ok';
+  const state: DueState = daysLeft <= 0 ? 'overdue' : daysLeft <= vorlauf(last, dueAt, DUE_SOON_DAYS) ? 'soon' : 'ok';
   return { state, dueAt, daysLeft };
 }
 
-/** Fälligkeit der wiederkehrenden Prüfung aus der letzten Prüfung (undefined = nie geprüft). */
-export function expertDue(lastExpertAt: string | undefined, land: string | null | undefined): DueInfo {
+/**
+ * Fälligkeit der wiederkehrenden Prüfung aus der letzten Prüfung (undefined = nie geprüft). `kind` = Teil-Typ, `plan` =
+ * Termin aus dem Prüfplan dieser letzten Prüfung (nur Großbritannien), er geht der Frist vor.
+ */
+export function expertDue(lastExpertAt: string | undefined, land: string | null | undefined, kind?: string, plan?: string): DueInfo {
   if (!lastExpertAt) return { state: 'never', dueAt: null, daysLeft: null };
-  return infoFor(nextExpertDate(new Date(lastExpertAt), land));
+  const last = new Date(lastExpertAt);
+  return infoFor((plan && planTag(plan)) || nextExpertDate(last, land, kind), last);
 }
 
 /**
  * Rissprüfung (nur Typen mit crackTest): letzte Rissprüfung + 3 Jahre; ohne Rissprüfung
- * zählt das Herstelljahr bzw. das Anlagedatum als Start. undefined = für den Typ nicht nötig.
+ * zählt das Herstelljahr bzw. das Anlagedatum als Start. undefined = für den Typ nicht nötig oder Betrieb außerhalb von
+ * DE, AT, CH (deutsche Regel, wie crackInfo in der App); ohne Land wie bisher.
  */
 export function crackDue(
   item: Pick<LiftingItem, 'kind' | 'build_year' | 'created_at'>,
   lastCrackAt: string | undefined,
+  land?: string | null,
 ): DueInfo | undefined {
-  if (!kindInfo(item.kind).crackTest) return undefined;
+  if (!kindInfo(item.kind).crackTest || !mitRissfrist(land)) return undefined;
   let base: Date;
   if (lastCrackAt) base = new Date(lastCrackAt);
   else {
     const y = parseInt(item.build_year ?? '', 10);
     base = y > 1950 && y < 2100 ? new Date(y, 0, 1) : new Date(item.created_at);
   }
-  return infoFor(addMonths(base, CRACK_INTERVAL_YEARS * 12));
+  return infoFor(addMonths(base, CRACK_INTERVAL_YEARS * 12), base);
+}
+
+/** Hat die Rissprüfung im Land dieses Betriebs einen Termin? */
+export function mitRissfrist(land: string | null | undefined): boolean {
+  const l = landVon({ land });
+  return !l || istDach(l);
 }
 
 export function fmtDate(d: Date): string {
@@ -539,7 +584,7 @@ export interface DefectWithPhotos extends Defect {
 
 // Rechtsgrundlage je Land — Berichtskopf, wortgleich mit der App (mobile/src/pdf/report.ts).
 export const LEGAL_BASIS: Record<Org['land'], string> = {
-  DE: 'Grundlage: Betriebssicherheitsverordnung (BetrSichV §§ 3, 14) i. V. m. TRBS 1201/1203 und DGUV Regel 109-017 — Lastaufnahme- und Anschlagmittel mindestens alle 12 Monate durch eine befähigte Person prüfen und das Ergebnis aufzeichnen; Rundstahlketten zusätzlich mindestens alle 3 Jahre auf Rissfreiheit prüfen. Zurrmittel: Arbeitsmittel nach BetrSichV, Prüfung durch eine befähigte Person (Praxis: jährlich, VDI 2700 Blatt 3.1). Ablegekriterien u. a. nach DGUV Information 209-013 und Herstellerangaben.',
-  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) i. V. m. Arbeitsmittelverordnung (AM-VO) § 8 Abs. 1 Z 13 — Lastaufnahmeeinrichtungen und Anschlagmittel mindestens einmal im Kalenderjahr, längstens im Abstand von 15 Monaten wiederkehrend prüfen; Prüfbefund nach § 11 AM-VO. Zurrmittel nach Herstellerangaben und Stand der Technik (Empfehlung: jährlich). Ablegekriterien nach Herstellerangaben.',
+  DE: 'Grundlage: Betriebssicherheitsverordnung (BetrSichV §§ 3, 14) i. V. m. TRBS 1201/1203 und DGUV Regel 109-017 — Lastaufnahme- und Anschlagmittel durch eine befähigte Person prüfen und das Ergebnis aufzeichnen; Frist laut Gefährdungsbeurteilung, die DGUV Regel 109-017 nennt längstens 12\u00a0Monate, für die Rissprüfung von Rundstahlketten längstens 3\u00a0Jahre. Zurrmittel: Arbeitsmittel nach BetrSichV, Prüfung durch eine befähigte Person (Praxis: jährlich, VDI 2700 Blatt 3.1). Ablegekriterien u. a. nach DGUV Information 209-013 und Herstellerangaben.',
+  AT: 'Grundlage: ArbeitnehmerInnenschutzgesetz (ASchG) i. V. m. Arbeitsmittelverordnung (AM-VO) § 8 Abs. 1 Z 13 — Lastaufnahmeeinrichtungen und Anschlagmittel mindestens einmal im Kalenderjahr, längstens im Abstand von 15\u00a0Monaten durch eine fachkundige Person wiederkehrend prüfen; Prüfbefund nach § 11 AM-VO. Zurrmittel nach Herstellerangaben und Stand der Technik (Empfehlung: jährlich). Ablegekriterien nach Herstellerangaben.',
   CH: 'Grundlage: Verordnung über die Unfallverhütung (VUV) — Instandhaltungs- und Prüfpflichten für Arbeitsmittel — i. V. m. Herstellerangaben (periodische Prüfung von Anschlagmitteln, üblich jährlich).',
 };

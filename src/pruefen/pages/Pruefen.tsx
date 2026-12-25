@@ -735,6 +735,7 @@ function Formular({ unitId }: { unitId: string }) {
 
   const gpsTone = gps.status === 'denied' || gps.status === 'unsupported' ? 'red' : gpsWeak ? 'amber' : 'green';
   const kind = kindOf(cfg, form.type);
+  const kindNote = unit?.row ? cfg.kindNote?.(unit.row, form.type, landVon(org)) : null;
   const editingSeverity = editing ? severityOf(cfg, editing.severity) : null;
   const editingBlock = editing ? blockOf(editing) : null;
   const alert = unit ? unitAlertOf(cfg, unit) : null;
@@ -799,6 +800,7 @@ function Formular({ unitId }: { unitId: string }) {
         ))}
       </div>
       {kind.hint && <p className="muted small pv-hint">{kind.hint}</p>}
+      {kindNote && <p className="muted small pv-hint">{kindNote}</p>}
 
       <div className="card ez-gps" style={{ marginTop: 18 }}>
         <div className="ez-gps-head">
@@ -1383,6 +1385,7 @@ function MeasureCard({
               {outcome.ratioLabel && <span className="muted small">{outcome.ratioLabel}</span>}
             </>
           )}
+          {spec.texts.source && <span className="muted small">{spec.texts.source}</span>}
           {outcome.red && (
             <button type="button" className="btn ez-danger ez-big" onClick={onDefect}>
               {spec.texts.redAction}

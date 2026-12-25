@@ -3,6 +3,7 @@ import { FileDown } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { ohneQuelle } from '../../pruefen/landTexte';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { useAusAdresse } from '../../lib/ausAdresse';
 import { fmtDate, parseLocalDate, toInputDate } from '../../lib/format';
@@ -84,8 +85,8 @@ export function Report() {
     <>
       <h1>Prüfbuch-PDF</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Prüfbuch für Anschlag-, Lastaufnahme- und Zurrmittel je Standort und Zeitraum — mit
-        Rechtsgrundlage (BetrSichV / DGUV Regel 109-017, AT: AM-VO § 8), Checklisten-Ergebnissen,
+        Prüfbuch für Anschlag-, Lastaufnahme- und Zurrmittel je Standort und Zeitraum — mit{' '}
+        {ohneQuelle(orgCtx?.org.land, 'Rechtsgrundlage (BetrSichV / DGUV Regel 109-017, AT: AM-VO § 8)')}, Checklisten-Ergebnissen,
         Ablegereife-Messwerten, Bestand und ausgesonderten Teilen, Mängel-Liste im
         Ampelverfahren, GPS-Stempeln und Foto-Anhang. {pdfSaveHint()}
       </p>

@@ -19,6 +19,7 @@ import { HEBEDEX_EXPORT, savePruefbuch } from '../exportLists';
 import { lastInspectionBySite } from '../labels';
 import { SiteDialog } from '../dialogs';
 import type { Defect, LiftingItem, Site } from '../types';
+import { mitPlan } from '../../pruefen/abstand';
 import { OrteLeer } from '../../pruefen/Leer';
 import { HEBEDEX_VOR_ORT } from '../vorOrt';
 import { OrtsTabelle } from '../../pruefen/DashListen';
@@ -35,18 +36,19 @@ interface Data {
 export function Sites() {
   const { client } = useAppAuth();
   const [editing, setEditing] = useState<Site | 'new' | null>(null);
+  const { data: org } = useOrg();
+  const plan = mitPlan(HEBEDEX_VOR_ORT, org?.org);
 
   const state = useAsync<Data>(async () => {
     const [sites, items, meta, openDefects] = await Promise.all([
       fetchSites(client),
       fetchItems(client),
-      fetchInspectionMeta(client),
+      fetchInspectionMeta(client, plan),
       fetchDefects(client, { status: 'open' }),
     ]);
     return { sites, items, meta, lastBySite: lastInspectionBySite(meta), openDefects };
-  }, [client]);
+  }, [client, plan]);
 
-  const { data: org } = useOrg();
   // Orte und Einheiten anlegen/ändern dürfen Inhaber und Verwalter (RLS über user_manager_org_ids, seit
   // NACHTRAG-VERWALTER-OBJEKTE-2026-12-12); Pro holen nur der Inhaber
   const verwaltet = isOwnerOrAdmin(org?.role);

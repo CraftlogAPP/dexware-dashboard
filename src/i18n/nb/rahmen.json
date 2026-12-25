@@ -776,7 +776,7 @@
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "f.eks. Hansen Taktekking AS",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Valget styrer rettsgrunnlagene i PDF-en. Personlig verneutstyr mot fall kontrolleres ved behov, minst én gang i året: DE av en sakkyndig person (DGUV Regel 112-198), AT av en fagkyndig person (§ 14 PSA-V), CH etter VUV, Suva og produsentens anvisninger (vanligvis én gang i året).",
  "rahmen.lib.webOnboarding.zBMetallbauMueller": "f.eks. Hansen Metall AS",
- "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "Valget styrer intervaller og rettsgrunnlag i kontrollboken. DE: minst hver 12. måned av en kompetent person (DGUV Regel 109-017, BetrSichV), rundstålkjettinger i tillegg sprekkontroll hvert 3. år. AT: minst én gang per kalenderår, høyst 15 måneders mellomrom (AM-VO § 8). Bare den kompetente personen kan vurdere – HebeDex dokumenterer.",
+ "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "Valget styrer intervaller og rettsgrunnlag i kontrollboken. DE: intervall etter risikovurderingen, DGUV Regel 109-017 angir høyst 12 måneder (rundstålkjettinger i tillegg sprekkontroll, høyst 3 år), kontroll av en kompetent person. AT: minst én gang per kalenderår, høyst 15 måneders mellomrom, av en fagkyndig person (AM-VO § 8). Denne personen gjør vurderingen – HebeDex dokumenterer.",
  "rahmen.lib.webOnboarding.zBGeruestbauMueller": "f.eks. Hansen Stillas AS",
  "rahmen.lib.webOnboarding.dieTrbs21211": "TRBS 2121-1 konkretiserer kontrollpliktene i BetrSichV – supplert av DGUV Information 201-011 (bruk av arbeids-, beskyttelses- og montasjestillaser).",
  "rahmen.lib.webOnboarding.inspektionen": "inspeksjoner",

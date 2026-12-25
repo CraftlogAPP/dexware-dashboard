@@ -6,6 +6,7 @@ import { dueFkOf, isSiteMode, siteFkOf, type PruefConfig } from './config';
 import type { InspMeta } from './due';
 import { teileOhneErfasstenMangel } from './mangelPunkte';
 import { mangelStaende, type MangelStand } from './ortsStand';
+import { letzteMessung } from './rows';
 import type { Pending } from './store';
 
 export interface PruefData {
@@ -60,7 +61,7 @@ function measureCache(app: string, userId: string): Record<string, Record<string
 }
 
 /**
- * Messwerte der jüngsten gültigen Prüfung einer Einheit — erst wartende (noch nicht übertragene) Prüfungen dieses
+ * Messwerte der jüngsten gültigen Prüfung mit Messung — erst wartende (noch nicht übertragene) Prüfungen dieses
  * Geräts, dann der Server, ohne Netz der zuletzt geladene Stand. Nie ein Fehler: Die Vorbelegung ist nur Komfort.
  */
 export async function loadLastMeasurements(
@@ -73,8 +74,10 @@ export async function loadLastMeasurements(
 ): Promise<Record<string, string>> {
   const own = pending
     .filter((p) => String(p.inspection[unitFk]) === unitId)
-    .sort((a, b) => b.inspection.started_at.localeCompare(a.inspection.started_at))[0];
-  if (own) return own.inspection.measurements ?? {};
+    .sort((a, b) => b.inspection.started_at.localeCompare(a.inspection.started_at))
+    .map((p) => p.inspection);
+  const eigene = letzteMessung(own);
+  if (eigene) return eigene as Record<string, string>;
   if (!be.lastMeasurements) return {};
   try {
     const m = (await be.lastMeasurements(unitId)) ?? {};

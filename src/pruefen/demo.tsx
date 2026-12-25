@@ -118,7 +118,7 @@ function createBackend(
         return { signatureDropped: false };
       }
       inspectionIds.add(row.id);
-      if (row.measurements) lastMeasured.set(String(row[dueFk]), row.measurements);
+      if (row.measurements && Object.keys(row.measurements).length) lastMeasured.set(String(row[dueFk]), row.measurements);
       meta.push({ id: row.id, unitId: String(row[dueFk]), type: row.type, startedAt: row.started_at, canceled: false });
       const { signature, ...rest } = row;
       log(

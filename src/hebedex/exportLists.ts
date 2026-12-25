@@ -3,6 +3,7 @@
 // Ablegereife-Rechners). Reine Logik ohne React; Aufbau der Blätter in lib/pruefExport.ts.
 // Fristen mit den HebeDex-Helfern wie Übersicht und Standort-Seite (types.ts → expertDue, crackDue):
 // DE/CH 12 Monate, AT spätestens nach 15 Monaten bzw. am 31.12. des Folgejahres; Rundstahlketten Rissprüfung alle 3 Jahre.
+// Andere Länder je nach Teil-Typ (recht.ts), dort ohne Frist für die Rissprüfung.
 
 import {
   buildInspectionList,
@@ -14,24 +15,40 @@ import {
   type PruefExportSpec,
 } from '../lib/pruefExport';
 import type { XlsxSheet } from '../lib/xlsx';
+import { abstandText, istDach, landVon } from '../pruefen/abstand';
+import { angabenLand, angabenLesen, angabenZeilen, hatMangel } from './berichtAngaben';
 import { checklistSummary } from './labels';
+import { RECHT } from './recht';
 import { HEBEDEX_VOR_ORT } from './vorOrt';
 import {
   CRACK_INTERVAL_YEARS,
   INSPECTION_LABELS,
   INSPECTION_SHORT,
+  ITEM_KINDS,
   ROPE_KIND_LABELS,
   crackDue,
   expertDue,
   kindInfo,
   measureResult,
+  mitRissfrist,
   type Defect,
   type Inspection,
   type LiftingItem,
 } from './types';
 
-/** Land des Betriebs aus der org-Zeile (DE/AT/CH) — für die Frist der wiederkehrenden Prüfung. */
+/** Land des Betriebs aus der org-Zeile — für die Frist der wiederkehrenden Prüfung. */
 const landOf = (org: Record<string, unknown>) => (typeof org.land === 'string' ? org.land : null);
+
+/** „alle 6 Monate (Anschlag- und Lastaufnahmemittel), sonst alle 12 Monate“ — null, wenn das Land keine eigene Frist hat */
+function landFrist(land: string | null | undefined): string | null {
+  const l = landVon({ land });
+  const v = l && !istDach(l) ? RECHT[l]?.vorgabe?.expert : undefined;
+  if (!v) return null;
+  const arten = v.gilt ?? [];
+  const anschlag = ITEM_KINDS.filter((k) => !k.lashing && k.id !== 'hoist' && k.id !== 'other');
+  const wer = anschlag.every((k) => arten.includes(k.id)) ? 'Anschlag- und Lastaufnahmemittel' : arten.map((k) => kindInfo(k).label).join(', ');
+  return wer ? `${abstandText(v)} (${wer}), sonst alle 12 Monate` : abstandText(v);
+}
 
 export const HEBEDEX_EXPORT: PruefExportSpec<LiftingItem, Inspection> = {
   cfg: HEBEDEX_VOR_ORT,
@@ -72,13 +89,14 @@ export const HEBEDEX_EXPORT: PruefExportSpec<LiftingItem, Inspection> = {
     const list = i.checklist ?? {};
     return { summary: checklistSummary(list, item?.kind), defects: Object.values(list).filter((v) => v === 'defect').length };
   },
-  unitDue: (_item, { org, lastOf }) => expertDue(lastOf('expert'), landOf(org)),
-  dueRuleShort: (org) => (landOf(org) === 'AT' ? 'jedes Kalenderjahr, max. 15 Monate' : 'alle 12 Monate'),
+  unitDue: (item, { org, lastOf, plan }) => expertDue(lastOf('expert'), landOf(org), item.kind, plan),
+  dueRuleShort: (org) => (landOf(org) === 'AT' ? 'jedes Kalenderjahr, max. 15 Monate' : (landFrist(landOf(org)) ?? 'alle 12 Monate')),
   // nur Typen mit Rissprüfung (Rundstahlkette); ohne Rissprüfung zählt Herstelljahr bzw. Anlagedatum (crackDue)
   secondDue: {
     label: 'Rissprüfung',
     rule: `Ketten, alle ${CRACK_INTERVAL_YEARS} Jahre`,
-    due: (e, { lastOf }) => crackDue(e, lastOf('crack')),
+    due: (e, { org, lastOf }) => crackDue(e, lastOf('crack'), landOf(org)),
+    fuer: (org) => mitRissfrist(landOf(org)),
   },
   inspectionExtra: {
     columns: [{ header: 'Messwerte (Ablegereife-Rechner)' }],
@@ -87,16 +105,30 @@ export const HEBEDEX_EXPORT: PruefExportSpec<LiftingItem, Inspection> = {
       return [m ? `${m.text}${m.red ? ' — Ablegekriterium erreicht' : ''}` : null];
     },
   },
+  // Großbritannien und Irland: was das Gesetz im Prüfbericht verlangt
+  inspectionLand: {
+    header: 'Angaben für den Bericht',
+    fuer: (org) => angabenLand(org.land, { type: 'expert' }, null) !== null,
+    cell: (i, item, org) => {
+      const land = angabenLand(org.land, i, item?.kind);
+      if (!land) return null;
+      const mangel = hatMangel(i) || !!angabenLesen(i.measurements).gefahr;
+      return angabenZeilen(land, i, { mangel, kind: item?.kind, betrieb: org.name }).map(([text, wert]) => `${text}: ${wert.replace(/\n/g, ', ')}`).join('; ');
+    },
+  },
   dueRuleText: (org) =>
     org.land === 'AT'
       ? 'Wiederkehrende Prüfung mindestens einmal im Kalenderjahr, höchstens 15 Monate Abstand — fällig am früheren Termin von „letzte gültige Prüfung + 15 Monate“ und 31.12. des Folgejahres (AM-VO § 8)'
-      : 'Wiederkehrende Prüfung alle 12 Monate ab der letzten gültigen Prüfung dieser Art',
-  extraRules: [
-    [
-      'Rissprüfung',
-      `nur Rundstahlketten: alle ${CRACK_INTERVAL_YEARS} Jahre ab der letzten gültigen Rissprüfung, ohne Rissprüfung ab Herstelljahr bzw. Anlagedatum.`,
-    ],
-  ],
+      : `Wiederkehrende Prüfung ${landFrist(org.land) ?? 'alle 12 Monate'} ab der letzten gültigen Prüfung dieser Art${landVon({ land: org.land }) === 'GB' ? ', mit Prüfplan zum Termin aus dem Plan' : ''}`,
+  extraRules: (org) =>
+    mitRissfrist(org.land)
+      ? [
+          [
+            'Rissprüfung',
+            `nur Rundstahlketten: alle ${CRACK_INTERVAL_YEARS} Jahre ab der letzten gültigen Rissprüfung, ohne Rissprüfung ab Herstelljahr bzw. Anlagedatum.`,
+          ],
+        ]
+      : [],
 };
 
 type BookInput = PruefbuchInput<LiftingItem, Inspection, Defect>;

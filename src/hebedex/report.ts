@@ -19,12 +19,15 @@ import {
   type Site,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { nurDE, rechtssatz } from '../pruefen/berichtLand';
+import { nurDE, rechtssatzLand } from '../pruefen/berichtLand';
 import { altePruefungText } from '../pruefen/ohneEintrag';
 import { sonstNichtsOffen, weiterOffenHtml, type WeiterOffen } from '../pruefen/weiterOffen';
 import type { InspMeta } from './api';
+import { artName } from '../pruefen/landTexte';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 import { HEBEDEX_VOR_ORT } from './vorOrt';
+import { RECHT } from './recht';
+import { RECHTSSATZ_VOLL, angabenLand, angabenLesen, angabenLuecke, angabenZeilen, hatMangel, stammdatenLuecke, type AngabenLand } from './berichtAngaben';
 
 function esc(s: string): string {
   return s
@@ -51,7 +54,7 @@ function measureLine(i: InspectionWithPhotos, items: LiftingItem[]): string {
   return m ? `<div class="${m.red ? 'storno' : 'note'}">Messwerte: ${esc(m.text)}${m.red ? ' — Ablegekriterium erreicht' : ''}</div>` : '';
 }
 
-function inspectionRow(i: InspectionWithPhotos, items: LiftingItem[]): string {
+function inspectionRow(i: InspectionWithPhotos, items: LiftingItem[], land: string): string {
   const storno = i.canceled
     ? `<div class="storno">STORNIERT: ${esc(i.cancel_reason ?? '')}${
         i.canceled_at ? ` (${fmtDateTime(i.canceled_at)})` : ''
@@ -60,7 +63,7 @@ function inspectionRow(i: InspectionWithPhotos, items: LiftingItem[]): string {
   return `<tr class="${i.canceled ? 'canceled' : ''}">
     <td>${fmtDateTime(i.started_at)}${proofStampHtml(i, fmtDateTime)}</td>
     <td>${esc(itemName(i.item_id, items))}</td>
-    <td>${esc(INSPECTION_LABELS[i.type])}${storno}</td>
+    <td>${esc(artName(HEBEDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type]))}${storno}</td>
     <td>${esc(checklistSummary(i.checklist, items.find((e) => e.id === i.item_id)?.kind))}${measureLine(i, items)}${
       i.notes ? `<div class="note">Notiz: ${esc(i.notes)}</div>` : ''
     }${i.ohneEintrag ? `<div class="open">${esc(altePruefungText(HEBEDEX_VOR_ORT))}</div>` : ''}</td>
@@ -89,12 +92,13 @@ function defectRow(d: Defect, items: LiftingItem[]): string {
 function photoAppendix(
   inspections: InspectionWithPhotos[],
   defects: DefectWithPhotos[],
+  land: string,
 ): string {
   const blocks: string[] = [];
   for (const i of inspections) {
     if (i.photo_urls.length === 0) continue;
     blocks.push(`<div class="photo-group">
-      <h3>${fmtDateTime(i.started_at)} — ${esc(INSPECTION_LABELS[i.type])}${
+      <h3>${fmtDateTime(i.started_at)} — ${esc(artName(HEBEDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type]))}${
         i.canceled ? ' (STORNIERT)' : ''
       }</h3>
       <div class="photos">
@@ -115,6 +119,35 @@ function photoAppendix(
   return blocks.length ? `<h2>Anhang: Beweisfotos</h2>${blocks.join('')}` : '';
 }
 
+/**
+ * Großbritannien und Irland: Angaben, die das Gesetz im Bericht verlangt (berichtAngaben.ts), je Prüfung ein Kasten.
+ * `voll` = keine Pflichtangabe fehlt, nur dann nennt der Bericht auch die Vorschriften zum Bericht selbst.
+ */
+function pflichtAngaben(
+  org: Org,
+  site: Site,
+  inspections: InspectionWithPhotos[],
+  defects: DefectWithPhotos[],
+  items: LiftingItem[],
+): { html: string; voll: AngabenLand | null } {
+  let voll: AngabenLand | null = null;
+  let luecke = false;
+  const kaesten = inspections.map((i) => {
+    const teil = items.find((e) => e.id === i.item_id);
+    const land = i.canceled ? null : angabenLand(org.land, i, teil?.kind);
+    if (!land) return '';
+    const mangel = hatMangel(i, defects);
+    voll = land;
+    if (angabenLuecke(land, angabenLesen(i.measurements), mangel) || stammdatenLuecke(org.name, site.address, teil, i.inspector_name)) luecke = true;
+    const zeilen = angabenZeilen(land, i, { mangel, kind: teil?.kind, betrieb: org.name });
+    return `<div class="angaben"><h3>${esc(itemName(i.item_id, items))} · ${fmtDateTime(i.started_at)}</h3><table><tbody>${zeilen
+      .map(([text, wert]) => `<tr><td style="width:38%"><b>${esc(text)}</b></td><td>${esc(wert).replace(/\n/g, '<br>')}</td></tr>`)
+      .join('')}</tbody></table></div>`;
+  });
+  const html = kaesten.join('');
+  return { html: html ? `\n  <h2>Angaben zu den Prüfungen</h2>${html}\n` : '', voll: luecke ? null : voll };
+}
+
 export function buildReportHtml(
   org: Org,
   site: Site,
@@ -127,9 +160,10 @@ export function buildReportHtml(
   /** Was außerhalb des Zeitraums offen ist (fetchWeiterOffen). Fehlt die Angabe, steht nirgends „alle behoben“. */
   offen?: WeiterOffen<Defect, InspMeta>,
 ): string {
-  const rows = inspections.map((i) => inspectionRow(i, items)).join('');
+  const rows = inspections.map((i) => inspectionRow(i, items, org.land)).join('');
   const active = inspections.filter((i) => !i.canceled).length;
   const openCount = defects.filter((d) => d.status === 'open').length;
+  const angaben = pflichtAngaben(org, site, inspections, defects, items);
 
   const activeItems = items.filter((e) => !e.retired);
   const retiredItems = items.filter((e) => e.retired);
@@ -225,7 +259,7 @@ export function buildReportHtml(
       : ''
   }</div>
   ${inventory}
-  <div class="legal">${esc(rechtssatz(LEGAL_BASIS, org.land))}${org.land === 'AT' && items.some((l) => l.kind === 'hoist') ? ` ${esc(AT_HEBEZEUG_HINWEIS)}` : ''}</div>
+  <div class="legal">${angaben.voll ? esc(RECHTSSATZ_VOLL[angaben.voll]) : rechtssatzLand(LEGAL_BASIS, RECHT, org.land, esc)}${org.land === 'AT' && items.some((l) => l.kind === 'hoist') ? ` ${esc(AT_HEBEZEUG_HINWEIS)}` : ''}</div>
 
   <table>
     <thead>
@@ -241,10 +275,10 @@ export function buildReportHtml(
     </thead>
     <tbody>${rows || '<tr><td colspan="7">Keine Prüfungen im Zeitraum.</td></tr>'}</tbody>
   </table>
-
+${angaben.html}
   ${defectTable}${frueher && `\n\n  ${frueher}`}
 
-  ${photoAppendix(inspections, defects)}
+  ${photoAppendix(inspections, defects, org.land)}
 
   ${(() => {
     // Unterschriftsfeld je prüfender Person im Zeitraum (Prüfaufzeichnung: Name + Unterschrift)
@@ -265,7 +299,7 @@ export function buildReportHtml(
 
   ${gpsProofNote(inspections, 'Standort')}
   <div class="footer">
-    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit HebeDex — hebedex.dexware.app</span>
+    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit HebeDex — hebedex.dexware.app. HebeDex ist ein privates Produkt von Dexware, keine Behörden-App und keine Rechtsberatung.</span>
     <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
   </div>
 </body>

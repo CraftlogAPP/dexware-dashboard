@@ -776,7 +776,7 @@
  "rahmen.lib.webOnboarding.zBDachdeckereiMueller": "esim. Kattotyö Virtanen Oy",
  "rahmen.lib.webOnboarding.dieWahlSteuertDie2": "Valinta määrää PDF:n oikeusperustat. Putoamissuojaimet tarkastetaan tarpeen mukaan, vähintään kerran vuodessa: DE pätevän henkilön toimesta (DGUV Regel 112-198), AT asiantuntevan henkilön toimesta (§ 14 PSA-V), CH VUV:n, Suvan ja valmistajan ohjeiden mukaan (yleensä kerran vuodessa).",
  "rahmen.lib.webOnboarding.zBMetallbauMueller": "esim. Metallityö Virtanen Oy",
- "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "Valinta määrää tarkastuskirjan määräajat ja oikeusperustat. DE: vähintään 12 kuukauden välein pätevän henkilön toimesta (DGUV Regel 109-017, BetrSichV), pyöröteräsketjuille lisäksi 3 vuoden välein halkeamatarkastus. AT: vähintään kerran kalenterivuodessa, enintään 15 kuukauden välein (AM-VO § 8). Arvioida saa vain pätevä henkilö — HebeDex dokumentoi.",
+ "rahmen.lib.webOnboarding.dieWahlSteuertFristen": "Valinta määrää tarkastuskirjan määräajat ja oikeusperustat. DE: määräaika riskinarvioinnin mukaan, DGUV Regel 109-017 mainitsee enintään 12 kuukautta (pyöröteräsketjuille lisäksi halkeamatarkastus, enintään 3 vuotta), tarkastajana pätevä henkilö. AT: vähintään kerran kalenterivuodessa, enintään 15 kuukauden välein, asiantuntevan henkilön toimesta (AM-VO § 8). Arvion tekee tämä henkilö — HebeDex dokumentoi.",
  "rahmen.lib.webOnboarding.zBGeruestbauMueller": "esim. Telinetyö Virtanen Oy",
  "rahmen.lib.webOnboarding.dieTrbs21211": "TRBS 2121-1 täsmentää BetrSichV:n tarkastusvelvollisuuksia — täydennettynä DGUV Information 201-011:llä (työ-, suoja- ja asennustelineiden käyttö).",
  "rahmen.lib.webOnboarding.inspektionen": "katselmukset",

@@ -9,7 +9,7 @@ import { dueFkOf, isSiteMode, needsUnitRow, siteFkOf, type PruefConfig } from '.
 import { planTermin, type InspMeta } from './due';
 import { markiereOhneEintrag } from './ohneEintrag';
 import { fetchOrgPro } from './pro';
-import type { DefectRow, InspectionRow } from './rows';
+import { letzteMessung, type DefectRow, type InspectionRow } from './rows';
 
 export interface Site {
   id: string;
@@ -65,8 +65,8 @@ export interface PruefBackend {
   /** Pro des Betriebs laut Server — nur Anzeige: unklar → letzter sicherer Stand, sonst true. */
   isPro(): Promise<boolean>;
   /**
-   * Nur Apps mit Messwerten (cfg.measure, HebeDex): Messwerte der jüngsten gültigen Prüfung dieser Einheit —
-   * daraus belegt das Formular Neumaße, Nenndicke und Seilart vor (wie die App). null = noch keine Prüfung.
+   * Nur Apps mit Messwerten (cfg.measure, HebeDex): Messwerte der jüngsten gültigen Prüfung mit Messung —
+   * daraus belegt das Formular Neumaße, Nenndicke und Seilart vor (wie die App). null = noch nie gemessen.
    */
   lastMeasurements?(unitId: string): Promise<Record<string, string> | null>;
 }
@@ -250,11 +250,11 @@ export function supabasePruefBackend(sb: SupabaseClient, cfg: PruefConfig, dueIn
                 .eq(cols.unitFk, unitId)
                 .eq('canceled', false)
                 .order('started_at', { ascending: false })
-                .limit(1),
+                .limit(20), // Prüfungen ohne Messung dazwischen überspringt letzteMessung
               15000,
             );
             if (error) throw error;
-            return textValues((data as { measurements?: unknown }[] | null)?.[0]?.measurements);
+            return textValues(letzteMessung((data as { measurements?: unknown }[] | null) ?? []));
           },
         }
       : {}),

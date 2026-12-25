@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { ohneQuelle } from '../../pruefen/landTexte';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
 import { einmalAnlegen, type Versuch } from '../../lib/einmal';
@@ -103,7 +104,7 @@ export function Defects() {
         </button>
       </div>
       <p className="muted" style={{ marginTop: -6 }}>
-        Gemeldete Mängel im Ampelverfahren (BetrSichV/DGUV Regel 109-017 sinngemäß) mit
+        {ohneQuelle(org?.org.land, 'Gemeldete Mängel im Ampelverfahren (BetrSichV/DGUV Regel 109-017 sinngemäß)')} mit
         Erledigungs-Vermerk — die Behebung kommt als Vermerk dazu, der Mangel bleibt im Verlauf. Rot = ablegereif:
         Teil sperren und aussondern; Instandsetzung nur durch den Hersteller oder einen Fachbetrieb.
       </p>

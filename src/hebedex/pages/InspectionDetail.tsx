@@ -1,16 +1,19 @@
 import { Link, useParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
+import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { GemeldeteAnzahl } from '../../pruefen/DashListen';
 import { fmtDateTime } from '../../lib/format';
 import { gpsProofHtml, proofStampHtml } from '../../lib/gpsProof';
 import { VerifyProof } from '../../components/VerifyProof';
+import { artName, ohneQuelle } from '../../pruefen/landTexte';
 import {
   fetchDefects,
   fetchItems,
   fetchInspectionWithPhotos,
   fetchSite,
 } from '../api';
+import { angabenLand, angabenZeilen, hatMangel } from '../berichtAngaben';
 import { DefectStatusBadge, InspectionBadge, SeverityBadge } from '../badges';
 import {
   checklistFor,
@@ -18,12 +21,14 @@ import {
   INSPECTION_LABELS,
   itemSubtitle,
   measureResult,
+  RECHNER_QUELLE,
   type CheckResult,
   type Defect,
   type LiftingItem,
   type InspectionWithPhotos,
   type Site,
 } from '../types';
+import { HEBEDEX_VOR_ORT } from '../vorOrt';
 
 interface Data {
   inspection: InspectionWithPhotos;
@@ -41,6 +46,8 @@ const RESULT_BADGE: Record<CheckResult, { className: string; label: string }> = 
 export function InspectionDetail() {
   const { id } = useParams<{ id: string }>();
   const { client } = useAppAuth();
+  const { data: org } = useOrg();
+  const betriebsLand = org?.org.land;
 
   const state = useAsync<Data>(async () => {
     const inspection = await fetchInspectionWithPhotos(client, id!);
@@ -63,7 +70,7 @@ export function InspectionDetail() {
           </p>
           <div className="row" style={{ justifyContent: 'space-between' }}>
             <h1 style={{ marginBottom: 0 }}>
-              {INSPECTION_LABELS[i.type]} · {fmtDateTime(i.started_at)}
+              {artName(HEBEDEX_VOR_ORT, betriebsLand, i.type, INSPECTION_LABELS[i.type])} · {fmtDateTime(i.started_at)}
             </h1>
             <InspectionBadge type={i.type} canceled={i.canceled} />
           </div>
@@ -121,7 +128,7 @@ export function InspectionDetail() {
           </div>
 
           <div className="section-head">
-            <h2>Checkliste (Ablegekriterien nach DGUV I 209-013)</h2>
+            <h2>{ohneQuelle(betriebsLand, 'Checkliste (Ablegekriterien nach DGUV I 209-013)')}</h2>
           </div>
           {(() => {
             const m = item ? measureResult(item, i.measurements) : undefined;
@@ -129,6 +136,7 @@ export function InspectionDetail() {
               <div className={m.red ? 'error-box' : 'card'} style={{ marginBottom: 12 }}>
                 <b>Ablegereife-Rechner:</b> {m.text}
                 {m.red ? ' — Ablegekriterium erreicht' : ' — innerhalb der Grenzwerte'}
+                <div className="muted small">{RECHNER_QUELLE}</div>
               </div>
             ) : null;
           })()}
@@ -169,6 +177,35 @@ export function InspectionDetail() {
               </table>
             </div>
           )}
+
+          {(() => {
+            // Großbritannien und Irland: was das Gesetz im Prüfbericht verlangt (in der App erfasst)
+            const land = angabenLand(org?.org.land, i, item?.kind);
+            if (!land) return null;
+            return (
+              <>
+                <div className="section-head">
+                  <h2>Angaben für den Bericht</h2>
+                </div>
+                <div className="table-wrap">
+                  <table>
+                    <tbody>
+                      {angabenZeilen(land, i, { mangel: hatMangel(i, defects), kind: item?.kind, betrieb: org?.org.name }).map(([text, wert]) => (
+                        <tr key={text}>
+                          <td className="wrap">
+                            <b>{text}</b>
+                          </td>
+                          <td className="wrap" style={{ whiteSpace: 'pre-line' }}>
+                            {wert}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            );
+          })()}
 
           {defects.length > 0 && (
             <>
