@@ -1,7 +1,7 @@
 // Objekt im Detail: Stammdaten, Leistungen mit Turnus (anlegen, ändern, beenden — nie löschen), Soll/Ist dieser Monat,
 // offene Mängel, letzte Einsätze. Ändern dürfen Inhaber und Verwalter (seit 12.12.2026, RLS prüft zusätzlich);
 // der Auftraggeber-Link bleibt beim Inhaber.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { FormDialog, Modal, orNull, s, type FormValues } from '../../components/form';
 import { neuerVersuch, versuchsFehler } from '../../lib/einmal';
@@ -42,7 +42,7 @@ import {
   type Day,
   type TurnusSpec,
 } from '../turnus';
-import { SERVICE_TEMPLATES, type OdProperty, type OdService } from '../types';
+import { SERVICE_TEMPLATES, type OdProperty, type OdService, type PropertyInput, type ServiceInput } from '../types';
 import type { OdData } from '../data';
 import { objektGrenzeServer, objektGrenzeText } from '../grenze';
 import { istGratisGrenze } from '../../lib/proStand';
@@ -394,9 +394,12 @@ export function PropertyDialog({ property, onClose, onSaved }: { property?: OdPr
   // neues Objekt: Kennung EINMAL je Dialog (nicht je Speicherversuch) — Wiederholen nach verlorener Antwort legt nichts
   // doppelt an und scheitert nicht fälschlich an der Gratis-Grenze (Tagescheck WinterDex 26.11.2026, Regel 1)
   const [neuId] = useState(() => crypto.randomUUID());
+  // Vergleich beim Speichern: der Stand beim Öffnen, dahinter alles, was schon hinausging, ohne dass eine Antwort kam
+  const staende = useRef<PropertyInput[]>(property ? [property] : []);
   async function onSave(v: FormValues) {
     if (!property) await grenzePruefen(data, inhaber, neuId);
-    await mitGrenzText(data.saveProperty({
+    const seit = staende.current.slice();
+    const eingabe: PropertyInput = {
       id: property?.id,
       neu_id: property ? undefined : neuId,
       name: s(v.name),
@@ -406,7 +409,9 @@ export function PropertyDialog({ property, onClose, onSaved }: { property?: OdPr
       contact_person: orNull(v.contact_person),
       notes: orNull(v.notes),
       kartenpunkt_leeren: kartenpunktLeeren(property, s(v.address), v.kartenpunkt_neu === true),
-    }), inhaber);
+    };
+    if (property) staende.current.push(eingabe);
+    await mitGrenzText(data.saveProperty(eingabe, seit), inhaber);
     onSaved();
   }
   // Adresse geändert, Objekt hat schon einen Kartenpunkt → wie in der App fragen (vorgewählt: neu bestimmen)
@@ -546,6 +551,8 @@ function ServiceDialog({
   const [start, setStart] = useState(formatDay(service?.start_on ?? today));
   const [notes, setNotes] = useState(service?.notes ?? '');
   const [versuch] = useState(neuerVersuch);
+  // Vergleich beim Speichern: der Stand beim Öffnen, dahinter alles, was schon hinausging, ohne dass eine Antwort kam
+  const staende = useRef<ServiceInput[]>(service ? [service] : []);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const startDay = parseDay(start);
@@ -591,7 +598,8 @@ function ServiceDialog({
     try {
       // Die Feiertage zuerst ins Konto: Ohne sie hielte die App die neuen Tage später für von Hand verschoben
       if (cadence === 'dates' && wann === 'arbeitstag' && gebietNeu !== null) await data.feiertageAendern((w) => mitObjekten(w, [propertyId], gebietNeu));
-      await data.saveService({
+      const seit = staende.current.slice();
+      const eingabe: ServiceInput = {
         id: service?.id,
         property_id: propertyId,
         template_key: template || null,
@@ -604,7 +612,9 @@ function ServiceDialog({
         notes: notes.trim() || null,
         // Termine nur mitschicken, wenn hier geändert — sonst bleibt, was inzwischen in der App dazukam. null = keine festen Termine mehr
         ...(cadence === 'dates' ? (termineNeu ? alsSpalten(liste) : {}) : service?.cadence === 'dates' ? { due_dates: null, due_until: null } : {}),
-      }, versuch);
+      };
+      if (service) staende.current.push(eingabe);
+      await data.saveService(eingabe, versuch, seit);
       if (cadence === 'dates' && tonne && termineNeu) rausstellenMerken(wann);
       // Auch wenn sich dadurch kein Termin geändert hat: Genau dann sieht man die Wahl den Terminen nicht an
       if (cadence === 'dates' && service && wannNeu !== null) await data.rausstellenNachziehen([service.id], wannNeu);

@@ -22,7 +22,8 @@ import type {
   ServiceInput,
 } from './types';
 import { leseWahl, type FeiertagWahl } from './feiertagWahl';
-import { hatTerminSpalten, leistungLesen, turnusSpalten } from './festeTermine';
+import { geaenderteLeistung, geaendertesObjekt, leistungSpalten, objektSpalten } from './aendern';
+import { hatTerminSpalten, leistungLesen } from './festeTermine';
 import type { Rausstellart } from './abfuhrkalender';
 import { feiertageNachziehen, rausNachziehen, type KalenderLink, type LinkGruppe, type Service as LinkLeistung } from './kalenderLink';
 import { lesePausen, type LinkPause } from './linkPause';
@@ -33,12 +34,13 @@ import { betriebZone } from './betrieb.ts';
 
 export interface OdData {
   listProperties(): Promise<OdProperty[]>;
-  saveProperty(p: PropertyInput): Promise<void>;
+  /** `seit` (beim Bearbeiten): Stand beim Öffnen und alles seitdem Gesendete. Dann geht nur Geändertes hinaus, sonst alles. */
+  saveProperty(p: PropertyInput, seit?: readonly PropertyInput[]): Promise<void>;
   setPropertyActive(id: string, active: boolean): Promise<void>;
   /** alle Leistungen des Betriebs, auch beendete */
   listServices(): Promise<OdService[]>;
-  /** `versuch` nur beim Anlegen: feste Kennung, ein zweites Tippen nach verlorener Antwort legt nichts doppelt an */
-  saveService(s: ServiceInput, versuch?: Versuch): Promise<void>;
+  /** `versuch` nur beim Anlegen: feste Kennung, ein zweites Tippen nach verlorener Antwort legt nichts doppelt an; `seit` wie bei saveProperty */
+  saveService(s: ServiceInput, versuch?: Versuch, seit?: readonly ServiceInput[]): Promise<void>;
   setServiceActive(id: string, active: boolean): Promise<void>;
   /** Kennt die Datenbank feste Termine (Abfuhrkalender)? Sonst bietet die Oberfläche sie nicht an. */
   festeTermineMoeglich(): Promise<boolean>;
@@ -212,18 +214,14 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
       if (error) fail($t('od.data.objekteKonntenNichtGeladen'), error);
       return data;
     },
-    async saveProperty(p) {
+    async saveProperty(p, seit) {
       const row = {
-        name: p.name.trim(),
-        address: p.address.trim(),
-        customer_name: p.customer_name,
-        customer_contact: p.customer_contact,
-        contact_person: p.contact_person,
-        notes: p.notes,
+        ...(p.id && seit ? geaendertesObjekt(seit, p) : objektSpalten(p)),
         // Adresse geändert: alten Kartenpunkt leeren — sonst rechnet der Server den „Abstand zum Objekt“ neuer Einsätze vom
         // falschen Ort und schreibt ihn unveränderlich in den Prüfcode. Die App bestimmt den Punkt still neu.
         ...(p.id && p.kartenpunkt_leeren ? { lat: null, lng: null } : {}),
       };
+      if (p.id && !Object.keys(row).length) return;
       // neu mit fester Kennung (Formular): Upsert — ein Wiederholen nach verlorener Antwort legt kein zweites Objekt an
       const q = p.id
         ? sb.from('property').update(row).eq('id', p.id).select('id')
@@ -245,16 +243,13 @@ export function supabaseData(sb: SupabaseClient, orgId: string): OdData {
       if (data.length) terminSpalten = hatTerminSpalten(data[0]);
       return data.map(leistungLesen);
     },
-    async saveService(s, versuch = neuerVersuch()) {
-      const row = {
-        name: s.name.trim(),
-        ...turnusSpalten(s),
-        start_on: s.start_on,
-        notes: s.notes,
-      };
+    async saveService(s, versuch = neuerVersuch(), seit) {
+      const row = leistungSpalten(s);
+      const aenderung = s.id && seit ? geaenderteLeistung(seit, s) : row;
+      if (!Object.keys(aenderung).length) return;
       const speichern = async (id: string, neu: boolean) => {
         const zeile = { ...row, id, org_id: orgId, property_id: s.property_id, template_key: s.template_key ?? null };
-        const { data, error } = await (neu ? sb.from('service').insert(zeile).select('id') : sb.from('service').update(row).eq('id', id).select('id'));
+        const { data, error } = await (neu ? sb.from('service').insert(zeile).select('id') : sb.from('service').update(aenderung).eq('id', id).select('id'));
         if (error) fail($t('od.data.leistungNichtGespeichert'), error);
         if (!data?.length) throw new Error($t('od.data.leistungNichtGespeichertLeistung'));
       };

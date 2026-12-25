@@ -53,7 +53,10 @@ const mitTerminen = (s: OdService, termine: { due_dates: Day[]; due_until: Day[]
 });
 /** „Termine anpassen?“ mit Ja beantwortet. `services` frisch gelesen: Geändert wird nur, was noch so dasteht wie gezeigt. */
 export async function termineAnpassen(services: readonly OdService[], ja: Frage[], data: Pick<OdData, 'saveService'>): Promise<void> {
-  for (const neu of angepasst(services.map(alsTonnenleistung), ja)) await data.saveService(mitTerminen(services.find((s) => s.id === neu.id)!, alsSpalten(neu)));
+  for (const neu of angepasst(services.map(alsTonnenleistung), ja)) {
+    const bisher = services.find((s) => s.id === neu.id)!;
+    await data.saveService(mitTerminen(bisher, alsSpalten(neu)), undefined, [bisher]);
+  }
 }
 
 export type Auftrag = { art: 'neu'; zeile: OdLeistungNeu } | { art: 'ersetzen'; eingabe: ServiceInput & { id: string }; bisher: OdService };
@@ -267,7 +270,7 @@ export async function planSpeichern(x: {
       if (neu.length) await x.data.createServices(neu);
       for (const a of auftraege) {
         if (a.art !== 'ersetzen') continue;
-        await x.data.saveService(a.eingabe);
+        await x.data.saveService(a.eingabe, undefined, [a.bisher]);
         if (a.eingabe.id) erg.geaendert.push(a.eingabe.id);
       }
       for (const s of alteTonnenLeistungen(pid, x.services, x.zeilen)) if (x.beenden.has(s.id)) await x.data.setServiceActive(s.id, false);

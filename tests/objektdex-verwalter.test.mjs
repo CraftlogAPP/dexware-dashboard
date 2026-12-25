@@ -60,7 +60,7 @@ check('Objekt: Bearbeiten, Pausieren/Aktivieren, Leistungen (＋, Ändern, Beend
   /\{verwaltet && \(\s*<td className="od-actions">/.test(pd));
 check('Objekt: Auftraggeber-Link bleibt beim Inhaber', /\{owner && \(\s*<Link className="btn ghost small" to=\{`\$\{base\}\/links\?objekt=\$\{p\.id\}`\}>\s*Auftraggeber-Link/.test(pd));
 check('Objekt: Gratis-Grenze/Server-Ablehnung mit der Rolle', /grenzePruefen\(data, owner\)/.test(pd) && /mitGrenzText\(data\.setPropertyActive\(p\.id, !p\.active\), owner\)/.test(pd) &&
-  /grenzePruefen\(data, inhaber, neuId\)/.test(pd) && /\}\), inhaber\);/.test(pd) && /objektGrenzeServer\(inhaber\)/.test(pd) && !/OBJEKT_GRENZE_SERVER/.test(pd));
+  /grenzePruefen\(data, inhaber, neuId\)/.test(pd) && /mitGrenzText\(data\.saveProperty\(eingabe, seit\), inhaber\)/.test(pd) && /objektGrenzeServer\(inhaber\)/.test(pd) && !/OBJEKT_GRENZE_SERVER/.test(pd));
 
 // ── bleibt beim Inhaber ──────────────────────────────────────────────────────
 check('Auftraggeber-Links: Seite und Menü nur Inhaber', /if \(role !== 'owner'\) return <div className="info-box">Auftraggeber-Links verwaltet nur der Inhaber/.test(lies('src/objektdex/pages/Links.tsx')) &&
