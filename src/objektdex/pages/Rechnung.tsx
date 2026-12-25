@@ -9,7 +9,7 @@ import { isOwnerOrAdmin } from '../../lib/orgApi';
 import { istGratisGrenze } from '../../lib/proStand';
 import { useOd } from '../context';
 import { einsaetzeMitMangel, nurMangel, vorabAngehakt } from '../nachweisRegeln';
-import { einsatzInfo, hintVon } from '../rechnungDaten';
+import { einmalErstellen, einsatzInfo, hintVon, type OffenerVersuch } from '../rechnungDaten';
 import {
   anlageAus,
   ARBEITSKOSTEN_TEXT,
@@ -230,20 +230,8 @@ export function RechnungSeite() {
   const [blockiert, setBlockiert] = useState(false);
   const busy = useRef(false);
 
-  /** Nach Verbindungsabbruch: wurde die Rechnung trotzdem gespeichert? (Antwort verloren) — dann nicht doppelt anlegen. */
-  const dochGespeichert = async (): Promise<GespeicherteRechnung | null> => {
-    if (!api) return null;
-    try {
-      const l = await api.liste(propertyId);
-      const neu = l.find(
-        (r) =>
-          r.art === 'rechnung' && r.leistung_von === von && r.leistung_bis === bis && r.brutto_cent === daten.summen.brutto_cent && Date.now() - Date.parse(r.erstellt_am) < 5 * 60000,
-      );
-      return neu ? await api.laden(neu.id) : null;
-    } catch {
-      return null;
-    }
-  };
+  /** Erstellen ohne Antwort: Vor dem nächsten Versuch wird nachgesehen, ob die Rechnung doch gespeichert ist */
+  const offen = useRef<OffenerVersuch | null>(null);
 
   async function erstellen() {
     if (!api || busy.current) return;
@@ -257,19 +245,15 @@ export function RechnungSeite() {
       // Empfänger + Preise fürs nächste Mal merken (scheitert das, geht die Rechnung trotzdem)
       await api.objektSpeichern(propertyId, empf, preise, modus).catch(() => {});
       setSchritt(1);
-      try {
-        box.r = await api.erstellen({ property_id: propertyId, leistung_von: von, leistung_bis: bis, empfaenger: empf, positionen, einsatz_ids: vorschlag.einsatzIds, bemerkung });
-      } catch (err) {
-        if (!hintVon(err) && !(err as { code?: string })?.code) box.r = await dochGespeichert();
-        if (!box.r) throw err;
-      }
+      const entwurf = { property_id: propertyId, leistung_von: von, leistung_bis: bis, empfaenger: empf, positionen, einsatz_ids: vorschlag.einsatzIds, bemerkung };
+      box.r = await einmalErstellen(api, entwurf, daten.summen.brutto_cent, offen);
       setSchritt(2);
       return rechnungHtml(box.r.daten, { pruefcode: box.r.pruefcode });
     };
     try {
       // Druckfenster sofort im Klick öffnen (sonst blockt der Browser es), die Rechnung kommt nach
-      const offen = await openReportWindowAfter(bauen);
-      if (!offen) {
+      const fenster = await openReportWindowAfter(bauen);
+      if (!fenster) {
         await bauen();
         setBlockiert(true);
       }

@@ -84,6 +84,60 @@ export function rechnungSupabase(sb: SupabaseClient): OdRechnungApi {
   };
 }
 
+/** Erstellen, dessen Antwort nie ankam: Die Rechnung kann am Server trotzdem gespeichert sein. */
+export interface OffenerVersuch {
+  entwurf: RechnungEntwurf;
+  brutto_cent: number;
+  seit: number;
+}
+
+/**
+ * Rechnung erstellen, höchstens einmal: Bleibt die Antwort aus, wird nachgesehen, ob sie doch gespeichert ist, und zwar auch
+ * vor dem nächsten Versuch. Den Doppel-Schutz des Servers haben nur Rechnungen mit Einsätzen, nicht die mit Pauschale oder Material.
+ * `offen` gehört zur Seite und merkt sich den Versuch ohne Antwort.
+ */
+export async function einmalErstellen(api: OdRechnungApi, entwurf: RechnungEntwurf, bruttoCent: number, offen: { current: OffenerVersuch | null }): Promise<GespeicherteRechnung> {
+  const nachsehen = async (v: OffenerVersuch): Promise<GespeicherteRechnung | null> => {
+    try {
+      const neu = (await api.liste(v.entwurf.property_id)).find(
+        (r) =>
+          r.art === 'rechnung' &&
+          !r.storniert_durch &&
+          r.leistung_von === v.entwurf.leistung_von &&
+          r.leistung_bis === v.entwurf.leistung_bis &&
+          r.brutto_cent === v.brutto_cent &&
+          Date.parse(r.erstellt_am) > v.seit - 5 * 60000, // 5 Minuten für eine falsch gehende Uhr
+      );
+      return neu ? await api.laden(neu.id) : null;
+    } catch {
+      throw new RechnungFehler(
+        'Die Verbindung ist abgebrochen. Ob die Rechnung schon gespeichert ist, lässt sich gerade nicht nachsehen. Bitte Internet prüfen und noch einmal erstellen. Vorher wird nachgesehen, damit keine zweite Rechnung entsteht.',
+        'rechnung_offen',
+      );
+    }
+  };
+  const alt = offen.current;
+  if (alt) {
+    const da = await nachsehen(alt);
+    if (da && JSON.stringify(alt.entwurf) !== JSON.stringify(entwurf)) {
+      throw new RechnungFehler(`Deine erste Fassung ist schon als Rechnung ${da.nummer} gespeichert. Soll die geänderte Fassung gelten, storniere bitte zuerst diese Rechnung.`, 'rechnung_offen');
+    }
+    offen.current = null;
+    if (da) return da;
+  }
+  const versuch: OffenerVersuch = { entwurf, brutto_cent: bruttoCent, seit: Date.now() };
+  try {
+    return await api.erstellen(entwurf);
+  } catch (err) {
+    if (hintVon(err) || (err as { code?: string } | null)?.code) throw err; // der Server hat geantwortet: nichts gespeichert
+    offen.current = versuch;
+    const da = await nachsehen(versuch);
+    if (!da) throw err;
+    offen.current = null;
+    return da;
+  }
+}
+
 /** Beispieldaten (Dev-Vorschau): Firmendaten vorbelegt, Vorschau möglich — Erstellen speichert nichts. */
 export function rechnungDemo(orgName: string, land: 'DE' | 'AT' | 'CH' = 'DE'): OdRechnungApi {
   let daten: Partial<EinrichtungDaten> = {

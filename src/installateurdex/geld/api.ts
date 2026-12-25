@@ -5,6 +5,7 @@
 // Beispieldaten: geld/demo.ts (nur über DemoArea geladen).
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { dbFehlerArt } from '../../lib/orgApi';
 import { fetchAllRows } from '../fetchAll';
 import type { AccountingSettings } from './accountingExport';
 import { articleNoOf, matchArticle, saleCents, type Article, type PricingRule } from './articles';
@@ -87,6 +88,21 @@ export interface InspectionForInvoice {
   canceled: boolean;
 }
 
+/**
+ * Der Beleg ist schon ausgestellt, der Entwurf auf der Seite ist also veraltet: Beim Ausstellen ging nur die Antwort verloren,
+ * oder ein anderes Gerät war schneller. `beleg` ist der Stand vom Server.
+ */
+export class SchonAusgestellt extends Error {
+  beleg: StoredInvoice;
+  constructor(beleg: StoredInvoice) {
+    super(`${beleg.kind === 'quote' ? 'Angebot' : 'Rechnung'} ${beleg.number ?? ''} ist schon ausgestellt.`);
+    this.beleg = beleg;
+  }
+}
+
+/** Die Verbindung brach mitten im Auftrag ab, und auch das Nachsehen ging nicht: Der Server kann ihn ausgeführt haben. */
+export class AusgangOffen extends Error {}
+
 export interface GeldData {
   /** Einsatz für „Rechnung aus Einsatz“ (wie App InvoiceScreen mit inspectionId). */
   inspection(id: string): Promise<InspectionForInvoice | null>;
@@ -105,20 +121,24 @@ export interface GeldData {
   /** Entwurf anlegen/ändern (nur Status „draft“, RLS invoice_insert/update). Liefert die ID. */
   saveDraft(input: DraftInput): Promise<string>;
   deleteDraft(id: string): Promise<void>;
-  /** RPC invoice_issue: Nummer + Summen + Firmendaten einfrieren. Liefert die Nummer. */
+  /** RPC invoice_issue: Nummer + Summen + Firmendaten einfrieren. Liefert die Nummer, auch wenn nur die Antwort verloren ging. */
   issue(id: string, profile: StoredProfile): Promise<string>;
   /**
    * RPC invoice_set_status. `paidAt` (JJJJ-MM-TT, nur bei „paid“): Tag des Zahlungseingangs — braucht
    * NACHTRAG-ZAHLUNGSDATUM-2026-11-07.sql. Kennt der Server das noch nicht, wird ohne Datum gebucht (= heute) und
-   * `paidDateIgnored` gesetzt.
+   * `paidDateIgnored` gesetzt. `schon`: Der Beleg war vorher schon in diesem Stand, geändert wurde nichts.
    */
   setStatus(
     id: string,
     status: 'paid' | 'issued' | 'canceled',
     reason?: string,
     paidAt?: string,
-  ): Promise<{ creditId?: string; creditNumber?: string; paidDateIgnored?: boolean }>;
-  remind(id: string): Promise<number>;
+  ): Promise<{ creditId?: string; creditNumber?: string; paidDateIgnored?: boolean; schon?: boolean; paidAt?: string }>;
+  /**
+   * Mahnstufe um eins erhöhen. `stufe` = die Stufe, die auf der Seite steht: Ist am Server schon eine höhere vermerkt, wird
+   * nicht noch einmal gezählt (`schon`).
+   */
+  remind(id: string, stufe: number): Promise<{ level: number; schon?: boolean }>;
   profile(orgId: string, land: Land, fallbackName: string): Promise<StoredProfile>;
   /** Liest das aktuelle Profil frisch und schreibt nur die übergebenen Felder darüber (kein Überschreiben fremder Änderungen). */
   saveProfile(orgId: string, land: Land, fallbackName: string, patch: Partial<StoredProfile>): Promise<StoredProfile>;
@@ -467,6 +487,9 @@ const articleFromRow = (r: Row): StoredArticle => ({
   updatedAt: str(r.updated_at),
 });
 
+/** Kein Fehlercode vom Server = keine Antwort (Netz weg, Zwischenstation): Der Auftrag kann trotzdem angekommen sein. */
+const ohneAntwort = (e: { message?: string; code?: string }) => !e.code || dbFehlerArt(e) === 'netz';
+
 function dbError(prefix: string, e: { message?: string; code?: string } | null): never {
   const m = e?.message ?? 'unbekannter Fehler';
   if (/Failed to fetch|NetworkError|network/i.test(m)) throw new Error(`${prefix}: keine Verbindung zum Server. Bitte Internet prüfen und erneut versuchen.`);
@@ -489,6 +512,27 @@ export function supabaseGeld(sb: SupabaseClient): GeldData {
     const { data, error } = await sb.from('invoice').select(`${LIST_COLS},profile`).eq('id', id).maybeSingle();
     if (error) dbError('Beleg konnte nicht geladen werden', error);
     return data ? fromRow(data as Row) : null;
+  }
+
+  /** Nach einer verlorenen Antwort: Was steht am Server? Geht auch das nicht, ist der Ausgang offen. */
+  async function nachsehen(id: string, offen: string): Promise<StoredInvoice | null> {
+    try {
+      return await getInvoice(id);
+    } catch {
+      throw new AusgangOffen(offen);
+    }
+  }
+
+  async function creditFor(id: string): Promise<StoredInvoice | null> {
+    const { data, error } = await sb.from('invoice').select(LIST_COLS).eq('kind', 'credit').eq('cancels_id', id).limit(1).maybeSingle();
+    if (error) dbError('Stornobeleg konnte nicht geladen werden', error);
+    return data ? fromRow(data as Row) : null;
+  }
+
+  /** Der Beleg steht schon im gewünschten Stand: gleiche Rückgabe wie nach der Änderung selbst */
+  async function schonSoweit(da: StoredInvoice) {
+    const credit = da.status === 'canceled' && da.kind === 'invoice' ? await creditFor(da.id).catch(() => null) : null;
+    return { creditId: credit?.id, creditNumber: credit?.number, paidAt: da.paidAt };
   }
 
   return {
@@ -546,11 +590,7 @@ export function supabaseGeld(sb: SupabaseClient): GeldData {
       if (error) dbError('Angebot konnte nicht geladen werden', error);
       return data ? fromRow(data as Row) : null;
     },
-    async creditFor(id) {
-      const { data, error } = await sb.from('invoice').select(LIST_COLS).eq('kind', 'credit').eq('cancels_id', id).limit(1).maybeSingle();
-      if (error) dbError('Stornobeleg konnte nicht geladen werden', error);
-      return data ? fromRow(data as Row) : null;
-    },
+    creditFor,
     async saveDraft(inv) {
       const id = inv.id ?? crypto.randomUUID();
       const t = totals(inv.data);
@@ -568,6 +608,11 @@ export function supabaseGeld(sb: SupabaseClient): GeldData {
       let { error } = await sb.from('invoice').upsert(row);
       // wie App: verknüpfter Einsatz (noch) nicht vorhanden → Entwurf ohne Verknüpfung speichern
       if (error && error.code === '23503') ({ error } = await sb.from('invoice').upsert({ ...row, inspection_id: null }));
+      if (error?.code === '42501') {
+        // Ausgestellte Belege weist der Server so ab wie fehlende Rechte (RLS invoice_update: nur Entwürfe)
+        const da = await getInvoice(id).catch(() => null);
+        if (da && da.status !== 'draft') throw new SchonAusgestellt(da);
+      }
       if (error) dbError('Entwurf konnte nicht gespeichert werden', error);
       return id;
     },
@@ -583,6 +628,10 @@ export function supabaseGeld(sb: SupabaseClient): GeldData {
       const t = totals(inv.data);
       const send = async () => {
         const { data, error } = await sb.rpc('invoice_issue', { p_id: id, p_net: t.netCents, p_vat: t.vatCents, p_gross: t.grossCents, p_profile: profileSnapshot(profile) });
+        if (error && ohneAntwort(error)) {
+          const da = await nachsehen(id, 'Die Verbindung ist beim Ausstellen abgebrochen. Ob die Nummer schon vergeben ist, lässt sich gerade nicht nachsehen. Bitte Internet prüfen und noch einmal ausstellen. Eine zweite Nummer wird dabei nicht vergeben.');
+          if (da?.number) return { number: da.number };
+        }
         if (error) dbError('Ausstellen nicht möglich', error);
         return (data ?? {}) as { number?: string; error?: string; detail?: string };
       };
@@ -607,17 +656,35 @@ export function supabaseGeld(sb: SupabaseClient): GeldData {
         dateIgnored = true;
         res = await sb.rpc('invoice_set_status', base);
       } else if (wantDate && !dateIgnored && !res.error) paidAtSupported = true;
+      if (res.error && ohneAntwort(res.error)) {
+        const da = await nachsehen(id, 'Die Verbindung ist abgebrochen. Ob die Änderung noch angekommen ist, lässt sich gerade nicht nachsehen. Bitte Internet prüfen und noch einmal versuchen. Doppelt gebucht wird dabei nichts.');
+        if (da?.status === status) return { ...(await schonSoweit(da)), paidDateIgnored: dateIgnored || undefined };
+      }
       if (res.error) dbError('Status konnte nicht geändert werden', res.error);
-      const r = (res.data ?? {}) as { ok?: boolean; error?: string; credit_id?: string; credit_number?: string };
+      const r = (res.data ?? {}) as { ok?: boolean; error?: string; from?: string; credit_id?: string; credit_number?: string };
+      // Von „storniert“ nach „storniert“: Der erste Versuch kam an, nur die Antwort nicht (oder ein anderes Gerät war schneller)
+      if (r.error === 'transition' && r.from === status) {
+        const da = await getInvoice(id);
+        if (da?.status === status) return { ...(await schonSoweit(da)), schon: true };
+      }
       if (!r.ok) throw new Error(STATUS_ERROR(r.error));
       return { creditId: r.credit_id, creditNumber: r.credit_number, paidDateIgnored: dateIgnored || undefined };
     },
-    async remind(id) {
+    async remind(id, stufe) {
+      // Der Server erhöht bei jedem Aufruf. Darum erst nachsehen, ob ein früherer Versuch schon gezählt hat
+      const vorher = await getInvoice(id).catch((e) => {
+        throw new Error(`Mahnstufe nicht vermerkt. ${e instanceof Error ? e.message : String(e)}`);
+      });
+      if (vorher && (vorher.reminderLevel ?? 0) > stufe) return { level: vorher.reminderLevel ?? 0, schon: true };
       const { data, error } = await sb.rpc('invoice_remind', { p_id: id });
+      if (error && ohneAntwort(error)) {
+        const da = await nachsehen(id, 'Die Verbindung ist abgebrochen. Ob die Mahnstufe noch vermerkt wurde, lässt sich gerade nicht nachsehen. Beim nächsten Versuch wird zuerst nachgesehen, doppelt gezählt wird nichts.');
+        if (da && (da.reminderLevel ?? 0) > stufe) return { level: da.reminderLevel ?? 0 };
+      }
       if (error) dbError('Mahnstufe konnte nicht vermerkt werden', error);
       const r = (data ?? {}) as { ok?: boolean; error?: string; level?: number };
       if (!r.ok) throw new Error(REMIND_ERROR(r.error));
-      return Number(r.level ?? 0);
+      return { level: Number(r.level ?? 0) };
     },
     profile: readProfile,
     async saveProfile(orgId, land, fallbackName, patch) {

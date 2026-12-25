@@ -116,9 +116,12 @@ export function KontoauszugDialog({ onClose, onChanged }: { onClose: () => void;
       if (!inv || p.has(inv.id) || d[s.tx.key] === 'ok') continue;
       try {
         // Zahlungsdatum = Buchungstag (nicht vor dem Rechnungsdatum, nicht nach heute)
-        const res = await geld.setStatus(inv.id, 'paid', undefined, paidDayFor(s.tx.date, inv.issuedAt, localDay()));
+        const tag = paidDayFor(s.tx.date, inv.issuedAt, localDay());
+        const res = await geld.setStatus(inv.id, 'paid', undefined, tag);
         if (res.paidDateIgnored) setDateIgnored(true);
-        d[s.tx.key] = 'ok';
+        // schon bezahlt: Mit demselben Tag war es der vorige Versuch, sonst eine andere Buchung
+        const bezahlt = res.schon && res.paidAt ? localDay(new Date(res.paidAt)) : tag;
+        d[s.tx.key] = bezahlt === tag ? 'ok' : `Die Rechnung war schon als bezahlt markiert (Zahlung am ${deDay(bezahlt)}).`;
         p.add(inv.id);
         changed = true;
       } catch (e) {

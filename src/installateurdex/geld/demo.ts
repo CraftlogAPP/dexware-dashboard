@@ -301,7 +301,7 @@ export function demoGeld(): GeldData {
       if ((v.reminderLevel ?? 0) >= 3) throw new Error(REMIND_ERROR('max'));
       v.reminderLevel = (v.reminderLevel ?? 0) + 1;
       v.remindedAt = new Date().toISOString();
-      return wait(v.reminderLevel);
+      return wait({ level: v.reminderLevel });
     },
     profile: () => wait(profile),
     async saveProfile(_o, _l, _n, patch) {

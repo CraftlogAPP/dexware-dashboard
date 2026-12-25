@@ -11,7 +11,7 @@ import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { openReportWindow } from '../../lib/print';
 import { useInst } from '../context';
 import { isProOrg, mailHref } from '../types';
-import { catalogPrices, learnPrices, type GeldData, type StoredArticle, type StoredInvoice, type StoredProfile } from './api';
+import { AusgangOffen, catalogPrices, learnPrices, SchonAusgestellt, type GeldData, type StoredArticle, type StoredInvoice, type StoredProfile } from './api';
 import { DEFAULT_PRICING, saleCents, toInvoiceLine, type PricingRule } from './articles';
 import {
   activeDeductions,
@@ -159,6 +159,8 @@ function Editor({ initial }: { initial: Loaded }) {
   const [draft, setDraft] = useState(initial.draft);
   const [angebot, setAngebot] = useState(initial.angebot ?? null);
   const [siteId, setSiteId] = useState(initial.siteId);
+  /** Kennung eines neuen Belegs, fest ab dem Öffnen: Kommt nur die Antwort nicht an, trifft der nächste Klick denselben Entwurf */
+  const [neueId] = useState(() => crypto.randomUUID());
   /** zuletzt gezeigter Stand und ob der Beleg noch offen ist, für die Zeit, in der vor dem Ausstellen das Angebot gesucht wird */
   const aktuell = useRef({ draft, siteId });
   aktuell.current = { draft, siteId };
@@ -283,9 +285,16 @@ function Editor({ initial }: { initial: Loaded }) {
     setDirty(false);
   }
 
+  /** Neu laden, nachdem der Server etwas geändert hat. Scheitert nur das Laden, bleibt es ein Erfolg: Der Satz kommt hinter die Meldung */
+  async function neuLaden(id: string): Promise<string> {
+    const fresh = await geld.invoice(id).catch(() => null);
+    adopt(fresh);
+    return fresh ? '' : ' Der Beleg ließ sich danach nicht neu laden. Bitte lade die Seite neu.';
+  }
+
   /** Entwurf speichern + Preisliste lernt mit (wie App persist). Liefert die ID. */
   async function persist(): Promise<string> {
-    const id = await geld.saveDraft({ id: stored?.id, orgId: org.id, kind: draft.kind, siteId, inspectionId: stored?.inspectionId ?? initial.inspectionId, data: draft });
+    const id = await geld.saveDraft({ id: stored?.id ?? neueId, orgId: org.id, kind: draft.kind, siteId, inspectionId: stored?.inspectionId ?? initial.inspectionId, data: draft });
     const learned = learnPrices(profile, draft.lines);
     if (learned) {
       geld
@@ -303,7 +312,14 @@ function Editor({ initial }: { initial: Loaded }) {
     try {
       await fn();
     } catch (e) {
-      setNotice({ tone: 'error', text: errText(e) });
+      if (e instanceof SchonAusgestellt) {
+        adopt(e.beleg);
+        setNotice(
+          dirty
+            ? { tone: 'error', text: `${e.message} Was du danach noch geändert hast, ist nicht dabei. Zum Korrigieren bitte stornieren und neu ausstellen.` }
+            : { tone: 'ok', text: `${e.message} Hier steht jetzt der ausgestellte Stand.` },
+        );
+      } else setNotice({ tone: 'error', text: errText(e) });
     } finally {
       setBusy(null);
     }
@@ -374,11 +390,10 @@ function Editor({ initial }: { initial: Loaded }) {
         setProfile(fresh);
       } catch (e) {
         // Neuer Beleg: Adresse auf den gespeicherten Entwurf setzen (Neuladen zeigt ihn, nicht ein leeres Formular)
-        if (wasNew) navigate(`${base}/rechnungen/${id}`, { replace: true, state: { notice: `Entwurf gespeichert, aber nicht ausgestellt: ${errText(e)}`, tone: 'error' } });
+        if (wasNew) navigate(`${base}/rechnungen/${id}`, { replace: true, state: { notice: e instanceof AusgangOffen ? errText(e) : `Entwurf gespeichert, aber nicht ausgestellt: ${errText(e)}`, tone: 'error' } });
         throw e;
       }
-      adopt(await geld.invoice(id));
-      const text = `${quote ? 'Angebot' : 'Rechnung'} ${number} ausgestellt.`;
+      const text = `${quote ? 'Angebot' : 'Rechnung'} ${number} ausgestellt.${await neuLaden(id)}`;
       setNotice({ tone: 'ok', text });
       if (wasNew) navigate(`${base}/rechnungen/${id}`, { replace: true, state: { notice: text } });
     });
@@ -396,7 +411,7 @@ function Editor({ initial }: { initial: Loaded }) {
         if (finals.length) throw new Error(`Diese Abschlagsrechnung ist in ${finals.map((x) => x.number).join(', ')} abgezogen. Storniere zuerst die Schlussrechnung, dann diese Rechnung.`);
       }
       const res = await geld.setStatus(stored.id, s, reason, s === 'paid' ? paidDay : undefined);
-      adopt(await geld.invoice(stored.id));
+      const dazu = await neuLaden(stored.id);
       setCancelText(null);
       if (res.creditId) {
         setNotice({
@@ -405,18 +420,21 @@ function Editor({ initial }: { initial: Loaded }) {
             <>
               Storniert. Stornorechnung {res.creditNumber ?? ''} wurde erstellt — schick sie dem Kunden zusammen mit dem Hinweis auf die Gutschrift.{' '}
               <Link to={`${base}/rechnungen/${res.creditId}`}>Stornobeleg öffnen</Link>
+              {dazu}
             </>
           ),
         });
       } else if (s === 'paid')
         setNotice({
           tone: 'ok',
-          text: res.paidDateIgnored
+          text: (res.schon
+            ? `Die Rechnung war schon als bezahlt markiert${res.paidAt ? ` (Zahlung am ${deTs(res.paidAt)})` : ''}.`
+            : res.paidDateIgnored
             ? 'Als bezahlt markiert — Datum = heute: Der Server kennt das Zahlungsdatum noch nicht (Datenbank-Update ausstehend).'
-            : `Als bezahlt markiert (Zahlung am ${deDay(paidDay)}).`,
+            : `Als bezahlt markiert (Zahlung am ${deDay(paidDay)}).`) + dazu,
         });
-      else if (s === 'issued') setNotice({ tone: 'ok', text: 'Zahlung zurückgenommen — die Rechnung ist wieder offen.' });
-      else setNotice({ tone: 'ok', text: 'Storniert.' });
+      else if (s === 'issued') setNotice({ tone: 'ok', text: `Zahlung zurückgenommen — die Rechnung ist wieder offen.${dazu}` });
+      else setNotice({ tone: 'ok', text: `Storniert.${dazu}` });
     });
 
   const deleteDraft = () => {
@@ -453,9 +471,10 @@ function Editor({ initial }: { initial: Loaded }) {
   const recordReminder = () =>
     run('remind', async () => {
       if (!stored) return;
-      const lv = await geld.remind(stored.id);
-      adopt(await geld.invoice(stored.id));
-      setNotice({ tone: 'ok', text: `${REMINDER_LABELS[lv - 1] ?? 'Mahnstufe'} vermerkt.` });
+      const { level, schon } = await geld.remind(stored.id, stored.reminderLevel ?? 0);
+      const dazu = await neuLaden(stored.id);
+      const stufe = REMINDER_LABELS[level - 1] ?? 'Mahnstufe';
+      setNotice({ tone: 'ok', text: `${stufe} ${schon ? 'war schon vermerkt und wurde nicht noch einmal gezählt' : 'vermerkt'}.${dazu}` });
     });
   const sendMail = () => {
     const m = reminder();
