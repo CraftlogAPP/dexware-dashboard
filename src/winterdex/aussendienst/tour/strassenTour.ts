@@ -1359,6 +1359,19 @@ export function nachweisZahlen(abschnitte: readonly TourEintrag[] | null | undef
   return s.length ? { gefahren: s.filter((x) => x.status === 'gefahren').length, gesamt: s.length } : null;
 }
 
+/**
+ * Heute gefahrene Tour: alle Straßen, erst ein Teil oder unbekannt (die Straßenliste der Fahrt ist nicht geladen: ohne Netz, schwaches
+ * Netz). Unbekannt heißt kein Haken und kein Grün, sonst bleiben Straßen liegen (25.12.2026). Eine Strecke ohne Straßen gilt als gefahren.
+ */
+export function heuteStand(
+  tour: { abschnitte?: readonly TourAbschnitt[] | null },
+  fahrt: { abschnitte?: readonly TourEintrag[] | null; strassenFehlen?: true }
+): { art: 'alle' | 'teil' | 'unbekannt'; g: number; n: number } {
+  const z = nachweisZahlen(fahrt.abschnitte);
+  if (z) return { art: z.gefahren < z.gesamt ? 'teil' : 'alle', g: z.gefahren, n: z.gesamt };
+  return { art: fahrt.strassenFehlen && istTour(tour) ? 'unbekannt' : 'alle', g: 0, n: 0 };
+}
+
 /** Tour bearbeiten/pausieren/löschen: Inhaber + Verwalter alle, Mitarbeiter ihre eigenen (Server: NACHTRAG-TOUREN) */
 export const darfTourBearbeiten = (rolle: 'owner' | 'admin' | 'worker' | null, erstelltVon: string | undefined, ich: string | undefined): boolean =>
   rolle === 'owner' || rolle === 'admin' || (!!erstelltVon && !!ich && erstelltVon === ich);

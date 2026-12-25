@@ -45,9 +45,9 @@ const check = (name, cond, extra = '') => {
 
 const TOUR = 'src/winterdex/aussendienst/tour';
 const DATEIEN = ['strassenTour.ts', 'geo.ts', 'tourGratis.ts'];
-// Fingerabdruck (sha256 über LF) = App feat/international 270c88c: mobile/src/lib/<datei>, tourVorlagen aus mobile/src/i18n/kopien
+// Fingerabdruck (sha256 über LF) = App 270c88c, strassenTour.ts = App 1.1.12 (6612fd57): mobile/src/lib/<datei>, tourVorlagen aus mobile/src/i18n/kopien
 const KOPIEN = {
-  'strassenTour.ts': ['lib', '362fde77865c2b422a05b70c3394ff85f17e13fe0a87e1f8b9cf17d5be73d683'],
+  'strassenTour.ts': ['lib', '631d9524c0568b8913722848dca81e2c047ec64c8be17671e67ac2d5656a79e2'],
   'geo.ts': ['lib', '70f6bfbadbf119fc5eccfab7f0fc1627f91ebf5dae4483de0a344414189feb65'],
   'tourGratis.ts': ['lib', '6da84b34f657dc6b0a7d2b6e65f8c8b93420e72c31823c321702aa85b25210d4'],
   'tourVorlagen.ts': ['i18n/kopien', '7729072a359c8634e04e3526cd24a7b49353caefcf4df1bad9b878ff295e4628'],
@@ -58,7 +58,7 @@ console.log('\n[1] Kopien gleich der App');
 {
   const { createHash } = await import('node:crypto');
   const sha = (t) => createHash('sha256').update(t).digest('hex');
-  for (const [f, [, soll]] of Object.entries(KOPIEN)) check(`${f} = App-Stand 270c88c (Fingerabdruck)`, sha(lies(`${TOUR}/${f}`)) === soll, sha(lies(`${TOUR}/${f}`)));
+  for (const [f, [, soll]] of Object.entries(KOPIEN)) check(`${f} = App-Stand (Fingerabdruck)`, sha(lies(`${TOUR}/${f}`)) === soll, sha(lies(`${TOUR}/${f}`)));
   // App-Ordner nur ausdrücklich (kein Raten im Nachbarordner: dort liegt oft ein anderer App-Stand)
   const src = process.env.WINTERDEX_MOBILE ? path.join(process.env.WINTERDEX_MOBILE, 'src') : process.env.WINTERDEX_LIB ? path.join(process.env.WINTERDEX_LIB, '..') : null;
   if (!src) console.log('  HINWEIS: byte-gleich mit der App NICHT geprüft — WINTERDEX_MOBILE=…/mobile setzen (im Release Pflicht, Drehbuch V6)');
