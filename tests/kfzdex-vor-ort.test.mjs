@@ -121,7 +121,10 @@ function gegenApp() {
     const block = queries.slice(start).match(/\.insert\(\{\n([\s\S]*?)\n    \}\)/)?.[1] ?? '';
     return [...block.matchAll(/^\s{6}(?:\.\.\.\(id \? \{ (\w+) \}|(\w+):)/gm)].map((m) => m[1] ?? m[2]).sort();
   };
-  const CHECK_APP = [...liesApp('src/lib/uvv.ts').matchAll(/\{ id: '(\w+)', label: '([^']+)' \}/g)].map((m) => `${m[1]}=${m[2]}`);
+  // Seit 1.1.24 (mehrere Sprachen) stehen die Bezeichnungen im Wörterbuch der App
+  const woerter = existsSync(path.join(REPO, 'src/i18n/de/uvv.ts')) ? liesApp('src/i18n/de/uvv.ts') : '';
+  const wort = (k) => woerter.split('\n').map((z) => z.match(/^\s*'([^']+)': '([^']+)',/)).find((m) => m?.[1] === k)?.[2];
+  const CHECK_APP = [...liesApp('src/lib/uvv.ts').matchAll(/\{ id: '(\w+)', (?:label: '([^']+)'|get label\(\) \{ return t\('([^']+)'\); \}) \}/g)].map((m) => `${m[1]}=${m[2] ?? wort(m[3])}`);
   const CHECK_WEB = [...(liesWeb('src/kfzdex/types.ts').match(/export const CHECK_ITEMS[\s\S]*?\n\];/)?.[0] ?? '').matchAll(/\{ id: '(\w+)', (?:get label\(\) \{ return |label: )'([^']+)'(?:; \})? \}/g)].map((m) => `${m[1]}=${m[2]}`);
   check('Checkliste: 10 Punkte, Kennung und Bezeichnung wortgleich zur App (src/lib/uvv.ts)', CHECK_APP.length === 10 && JSON.stringify(CHECK_APP) === JSON.stringify(CHECK_WEB), { app: CHECK_APP.length, web: CHECK_WEB.length });
   const ids = CHECK_APP.map((c) => c.split('=')[0]);

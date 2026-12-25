@@ -35,5 +35,14 @@ const kfz = dateien(path.join(WURZEL, 'src/kfzdex')).map(sichtbar).join('\n');
 check('KfzDex: „Prüf-Historie“ statt „UVV-Historie“', !kfz.includes('UVV-Historie') && kfz.includes('<h2>Prüf-Historie</h2>'));
 check('KfzDex: „Mitglied“ statt „Mitarbeiter“', !/'Mitarbeiter'|>Mitarbeiter</.test(kfz) && kfz.includes("'Inhaber' : 'Mitglied'"));
 const appKfz = `${appOrdner('KfzDex')}/App.tsx`;
-if (existsSync(appKfz)) check('KfzDex-App nennt den Verlauf „Prüf-Historie“', readFileSync(appKfz, 'utf8').includes("options={{ title: 'Prüf-Historie' }}"));
+if (existsSync(appKfz)) {
+  // Seit 1.1.24 (mehrere Sprachen) steht der Titel im Wörterbuch der App
+  const woerter = path.join(path.dirname(appKfz), 'src/i18n/de/app.ts');
+  const quelltext = readFileSync(appKfz, 'utf8');
+  check(
+    'KfzDex-App nennt den Verlauf „Prüf-Historie“',
+    quelltext.includes("options={{ title: 'Prüf-Historie' }}") ||
+      (quelltext.includes("options={{ title: t('app.pruefHistorie') }}") && existsSync(woerter) && /'app\.pruefHistorie': 'Prüf-Historie',/.test(readFileSync(woerter, 'utf8'))),
+  );
+}
 ende();
