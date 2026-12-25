@@ -170,5 +170,13 @@ export async function ladeNachweise(sb: SupabaseClient, ids: string[]): Promise<
   const { data, error } = await sb.from('completion').select('*').in('id', ids);
   if (error) fail('Nachweise laden fehlgeschlagen', error);
   const nachId = new Map(((data ?? []) as NachweisZeile[]).map((z) => [z.id, z]));
-  return ids.map((id) => nachId.get(id)).filter((z): z is NachweisZeile => !!z);
+  // Fehlt einer (inzwischen gelöscht, kein Zugriff mehr), nicht still weniger Seiten drucken
+  const fehlen = ids.filter((id) => !nachId.has(id)).length;
+  if (fehlen > 0)
+    throw new Error(
+      ids.length === 1
+        ? 'Dieser Nachweis ließ sich nicht laden. Bitte die Seite neu laden und noch einmal versuchen.'
+        : `Von ${ids.length} Nachweisen ${fehlen === 1 ? 'ließ sich einer' : `ließen sich ${fehlen}`} nicht laden, deshalb wurde nichts gedruckt. Bitte die Seite neu laden und noch einmal versuchen.`,
+    );
+  return ids.map((id) => nachId.get(id)!);
 }

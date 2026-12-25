@@ -59,7 +59,7 @@ export function SiteDetail() {
       fetchInspections(client, { siteId: id, limit: 300 }),
       // jüngste Prüfung je Einheit und Art vollständig (die Liste oben endet bei 300): für „Nächste Prüfung“
       fetchInspectionMeta(client),
-      fetchDamages(client, { siteId: id, limit: 300 }),
+      fetchDamages(client, { siteId: id }), // alle: Ein alter offener Mangel darf in Zahl und Sperre nicht fehlen
     ]);
     return { site, scaffolds, inspections, meta, damages };
   }, [client, id]);

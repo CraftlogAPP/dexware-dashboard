@@ -3,6 +3,7 @@ import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { ExcelButton } from '../../components/ExcelButton';
 import { LoadGuard, useAsync } from '../../components/ui';
+import { LadeHinweis } from '../../components/LadeHinweis';
 import { fmtDateTime } from '../../lib/format';
 import { openReportWindowAfter, pdfSaveHint } from '../../lib/print';
 import { proFuerGrenze } from '../../lib/proStand';
@@ -30,15 +31,16 @@ export function Completions() {
     setHinweis('');
     try {
       const offen = await openReportWindowAfter(async () => {
-        const [pro, zeilen] = await Promise.all([
+        const [pro, zeilen, stamm] = await Promise.all([
           schutzProStand(app, session ?? null).then(proFuerGrenze),
           ladeNachweise(client, ids),
+          baseState.data ?? stammdaten(), // Namen und Titel gehören in den Nachweis: ohne sie wird nicht gedruckt
         ]);
         const o = org?.org as unknown as { name?: string; land?: string | null; branche?: string | null } | undefined;
         return nachweiseHtml(
           zeilen,
           { orgName: o?.name ?? '—', land: o?.land ?? null, branche: o?.branche ?? null },
-          { mitarbeiter: nameMap(baseState.data?.members ?? []), unterweisungen: briefingTitleMap(baseState.data?.briefings ?? []) },
+          { mitarbeiter: nameMap(stamm.members), unterweisungen: briefingTitleMap(stamm.briefings) },
           { pro },
         );
       });
@@ -52,13 +54,14 @@ export function Completions() {
   }
 
   // Stammdaten für Namens-Auflösung — einmal laden, nicht pro Filterwechsel.
-  const baseState = useAsync(async () => {
+  const stammdaten = async () => {
     const [members, briefings] = await Promise.all([
       fetchMembers(client),
       fetchBriefings(client),
     ]);
     return { members, briefings };
-  }, [client]);
+  };
+  const baseState = useAsync(stammdaten, [client]);
 
   const compState = useAsync<Completion[]>(
     () => fetchCompletions(client, { memberId: memberId || undefined }),
@@ -101,6 +104,7 @@ export function Completions() {
         </div>
       </div>
 
+      <LadeHinweis state={baseState} text="Namen und Titel ließen sich gerade nicht laden. In der Liste steht dort „—“." />
       <LoadGuard state={compState}>
         {(completions) => {
           const memberNames = nameMap(baseState.data?.members ?? []);

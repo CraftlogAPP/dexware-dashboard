@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
+import { LadeHinweis } from '../../components/LadeHinweis';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
 import { fmtDate } from '../../lib/format';
 import { addAssignment, fetchAssignments, fetchBriefings, fetchMembers } from '../api';
@@ -130,6 +131,7 @@ export function Assignments() {
         </div>
       </div>
 
+      <LadeHinweis state={baseState} text="Namen und Titel ließen sich gerade nicht laden. In der Liste steht dort „—“." />
       <LoadGuard state={asgState}>
         {(allAssignments) => {
           const memberNames = nameMap(baseState.data?.members ?? []);

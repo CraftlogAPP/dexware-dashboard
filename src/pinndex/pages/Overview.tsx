@@ -65,10 +65,12 @@ export function Overview() {
     const ev = ids.length ? await data.eventsOf(ids, ['start', 'resume']) : [];
     // Stempel ab gestern (Nachtschicht, offener Block von gestern) — nur mit eingeschalteter Zeiterfassung
     // Fehler beim Lesen der Zeiten (z. B. Rechte weg) darf die Startseite nie ganz ausfallen lassen (Fund 5)
-    const zeit = mitZeit ? await data.zeit(addDays(today, -1), addDays(today, 1)).catch(() => null) : null;
+    let zeitFehlt = false;
+    let problemeFehlen = false;
+    const zeit = mitZeit ? await data.zeit(addDays(today, -1), addDays(today, 1)).catch(() => ((zeitFehlt = true), null)) : null;
     // A3: Probleme der letzten 7 Tage (Chef/Büro) — ein erledigter Auftrag mit „Problem“ verschwand sonst von der Pinnwand
-    const probleme = canManage ? problemeDerWoche(await data.doneJobs(addDays(today, -PROBLEM_TAGE), addDays(today, 1), false).catch(() => [])) : [];
-    return { jobs, ev, zeit, probleme };
+    const probleme = canManage ? problemeDerWoche(await data.doneJobs(addDays(today, -PROBLEM_TAGE), addDays(today, 1), false).catch(() => ((problemeFehlen = true), []))) : [];
+    return { jobs, ev, zeit, probleme, zeitFehlt, problemeFehlen };
   }, [data, todayKey, mitZeit]);
   const [ansicht, setAnsichtState] = useState<Ansicht>(leseAnsicht);
   const setAnsicht = (a: Ansicht) => {
@@ -263,6 +265,18 @@ export function Overview() {
       {/* Neuer Betrieb: was als Nächstes zu tun ist (nur Chef, verschwindet, wenn alles erledigt ist) */}
       <LaufzettelErsteSchritte onNewJob={() => sheet.newJob({ day: todayKey })} />
 
+      {(state.data?.zeitFehlt || state.data?.problemeFehlen) && (
+        <div className="info-box" role="status">
+          {state.data.zeitFehlt && state.data.problemeFehlen
+            ? 'Die Arbeitszeiten und die Probleme der letzten Tage ließen sich gerade nicht laden.'
+            : state.data.zeitFehlt
+              ? 'Die Arbeitszeiten ließen sich gerade nicht laden.'
+              : 'Ob es in den letzten Tagen Probleme gab, ließ sich gerade nicht laden.'}{' '}
+          <button type="button" className="btn ghost small" onClick={state.refresh}>
+            Erneut versuchen
+          </button>
+        </div>
+      )}
       {(state.data?.probleme.length ?? 0) > 0 && (
         <div className="pinn-probleme" role="region" aria-label="Probleme der letzten 7 Tage">
           <div className="pinn-probleme-kopf">

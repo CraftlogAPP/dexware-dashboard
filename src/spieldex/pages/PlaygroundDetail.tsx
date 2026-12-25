@@ -51,7 +51,7 @@ export function PlaygroundDetail() {
       fetchInspections(client, { playgroundId: id, limit: 300 }),
       // jüngste Prüfung je Einheit und Art vollständig (die Liste oben endet bei 300): für „Nächste Prüfung“
       fetchInspectionMeta(client),
-      fetchDefects(client, { playgroundId: id, limit: 300 }),
+      fetchDefects(client, { playgroundId: id }), // alle: Ein alter offener Mangel darf in Zahl und Sperre nicht fehlen
     ]);
     return { playground, equipment, inspections, meta, defects };
   }, [client, id]);

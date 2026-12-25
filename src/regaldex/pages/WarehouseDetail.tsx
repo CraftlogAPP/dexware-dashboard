@@ -51,7 +51,7 @@ export function WarehouseDetail() {
       fetchInspections(client, { warehouseId: id, limit: 300 }),
       // jüngste Prüfung je Einheit und Art vollständig (die Liste oben endet bei 300): für „Nächste Prüfung“
       fetchInspectionMeta(client),
-      fetchDamages(client, { warehouseId: id, limit: 300 }),
+      fetchDamages(client, { warehouseId: id }), // alle: Ein alter offener Mangel darf in Zahl und Sperre nicht fehlen
     ]);
     return { warehouse, racks, inspections, meta, damages };
   }, [client, id]);

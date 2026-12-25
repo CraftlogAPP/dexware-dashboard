@@ -18,7 +18,10 @@ import type { Customer, Device } from '../types';
 import { Kachel } from '../../pruefen/DashListen';
 
 interface OverviewData {
+  /** ohne ausgesonderte */
   devices: Device[];
+  /** Namen aller Geräte, auch ausgesonderter */
+  namen: ReadonlyMap<string, string>;
   customers: Customer[];
   meta: InspMeta[];
 }
@@ -40,12 +43,13 @@ export function Overview() {
   const { data: orgCtx } = useOrg();
 
   const state = useAsync<OverviewData>(async () => {
-    const [devices, customers, meta] = await Promise.all([
-      fetchDevices(client),
+    const [alle, customers, meta] = await Promise.all([
+      fetchDevices(client, { includeRetired: true }),
       fetchCustomers(client),
       fetchInspectionMeta(client),
     ]);
-    return { devices, customers, meta };
+    // Ausgesonderte zählen nirgends mit, ihre letzten Prüfungen stehen aber mit Namen da
+    return { devices: alle.filter((d) => !d.retired), namen: nameMap(alle), customers, meta };
   }, [client]);
 
   return (
@@ -58,7 +62,7 @@ export function Overview() {
       )}
 
       <LoadGuard state={state}>
-        {({ devices, customers, meta }) => {
+        {({ devices, namen: devNames, customers, meta }) => {
           const custNames = nameMap(customers);
           const lastByDevice = lastInspectionByDevice(meta);
           const stand = (d: Device) => geraeteStand(d.next_due_date, lastByDevice.get(d.id)?.result);
@@ -76,7 +80,6 @@ export function Overview() {
           const failed30 = insp30.filter((i) => i.result === 'failed');
           const dueDevices = [...failed, ...overdue, ...nie, ...soon];
           const recent = meta.slice(0, 10);
-          const devNames = nameMap(devices);
 
           return (
             <>

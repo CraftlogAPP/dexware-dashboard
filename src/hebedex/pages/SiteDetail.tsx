@@ -87,7 +87,7 @@ export function SiteDetail() {
       // Fälligkeit nie aus der begrenzten Historie: bei vielen Sichtkontrollen fiele die letzte wiederkehrende
       // Prüfung heraus und das Teil stünde fälschlich auf „noch nie geprüft“ (wie Übersicht/Vor Ort: vollständig)
       fetchInspectionMeta(client),
-      fetchDefects(client, { siteId: id, limit: 300 }),
+      fetchDefects(client, { siteId: id }), // alle: Ein alter offener Mangel darf in Zahl und Sperre nicht fehlen
     ]);
     return { site, items, inspections, meta, defects };
   }, [client, id]);

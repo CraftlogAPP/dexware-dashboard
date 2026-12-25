@@ -4,6 +4,7 @@ import { FileUp } from 'lucide-react';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
+import { LadeHinweis } from '../../components/LadeHinweis';
 import { useAusAdresse } from '../../lib/ausAdresse';
 import { fmtDate, todayLocalISO } from '../../lib/format';
 import { fetchCustomers, fetchDevices, fetchInspectionMeta, setDeviceRetired, type InspMeta } from '../api';
@@ -153,6 +154,7 @@ export function Devices() {
         </div>
       </div>
 
+      <LadeHinweis state={custState} text="Die Kunden ließen sich gerade nicht laden. In der Liste steht dort „—“, die Zuordnung bleibt erhalten." />
       <LoadGuard state={devState}>
         {({ devices: allDevices, letzte }) => {
           const custNames = nameMap(custState.data ?? []);

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
+import { LadeHinweis } from '../../components/LadeHinweis';
 import { fmtDate, toInputDate } from '../../lib/format';
 import { cancelInspection, fetchCustomers, fetchDevices, fetchInspections, fetchInspectionsAll } from '../api';
 import { ExcelButton } from '../../components/ExcelButton';
@@ -27,8 +28,8 @@ export function Inspections() {
   });
   const [to, setTo] = useState(() => toInputDate(new Date()));
 
-  // Geräteliste ändert sich durch Filter nicht — einmal laden.
-  const devState = useAsync(() => fetchDevices(client), [client]);
+  // Geräteliste ändert sich durch Filter nicht — einmal laden. Mit ausgesonderten: Ihre Prüfungen stehen auch in der Liste.
+  const devState = useAsync(() => fetchDevices(client, { includeRetired: true }), [client]);
 
   const inspState = useAsync<Inspection[]>(
     () =>
@@ -90,7 +91,7 @@ export function Inspections() {
         <InspectionDialog
           client={client}
           orgId={org.org.id}
-          devices={devState.data ?? []}
+          devices={(devState.data ?? []).filter((d) => !d.retired || (editing !== 'new' && d.id === editing.device_id))}
           inspection={editing === 'new' ? undefined : editing}
           onClose={() => setEditing(null)}
           onSaved={(warning) => {
@@ -110,6 +111,7 @@ export function Inspections() {
               {(devState.data ?? []).map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
+                  {d.retired ? ' (ausgesondert)' : ''}
                 </option>
               ))}
             </select>
@@ -140,6 +142,7 @@ export function Inspections() {
         </div>
       </div>
 
+      <LadeHinweis state={devState} text="Die Geräte ließen sich gerade nicht laden. In der Liste steht dort „—“." />
       <LoadGuard state={inspState}>
         {(inspections) => {
           const devNames = nameMap(devState.data ?? []);
