@@ -209,7 +209,7 @@ check('Aufbewahrung erwähnt (Liste + Firmendaten)', seiten[1][1].includes('aufb
 check('Druckfenster im Klick geöffnet (openReportWindowAfter)', seiten[0][1].includes('openReportWindowAfter(bauen)'));
 check('Rechnungsseite vergibt keine Nummer selbst (nummer: \'\' in der Vorschau)', seiten[0][1].includes("nummer: '',"));
 const daten = liesWeb('src/objektdex/rechnungDaten.ts');
-const rpcs = [...daten.matchAll(/'(rechnung_[a-z_]+)'/g)].map((m) => m[1]).filter((n) => !/^rechnung_(fehlt|demo)$/.test(n));
+const rpcs = [...daten.matchAll(/'(rechnung_[a-z_]+)'/g)].map((m) => m[1]).filter((n) => !/^rechnung_(fehlt|demo|offen)$/.test(n));
 check('Datenschicht ruft 8 Server-Funktionen', new Set(rpcs).size === 8, [...new Set(rpcs)]);
 const sql = path.join(OD, 'supabase', 'NACHTRAG-RECHNUNG-2026-12-02.sql');
 if (existsSync(sql)) {

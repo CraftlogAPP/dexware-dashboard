@@ -377,7 +377,7 @@ teil('7 Quelltext: keine Grenze fällt mehr auf „im Zweifel erlauben“ zurüc
   check('Team nur mit Pro: WinterDex + 8 Prüf-Apps (wie TeamScreen der Apps)', ohne.length === 0, ohne);
   for (const a of ['leiterdex', 'feuerdex', 'toredex', 'gurtdex', 'hebedex']) {
     const s = liesWeb(`src/${a}/pages/SiteDetail.tsx`);
-    check(`${a}: neue Einheit wird beim SPEICHERN geprüft (nicht nur am „+“), Server-Ablehnung als Hinweis`, /const isNew = editing\w+ === 'new'/.test(s) && /\(isNew \|\| backInUse\) && !\(await unitGate/.test(s) && /mitGrenzText\(/.test(s) && /zeigeGrenzFehler\(e\)/.test(s));
+    check(`${a}: neue Einheit wird beim SPEICHERN geprüft (nicht nur am „+“), Server-Ablehnung als Hinweis`, /const isNew = editing\w+ === 'new'/.test(s) && /const grenze = async \(\) => \{\s*if \(!\(await unitGate/.test(s) && /if \(backInUse\) await grenze\(\);/.test(s) && /isNew \? grenze : undefined/.test(s) && /mitGrenzText\(/.test(s) && /zeigeGrenzFehler\(e\)/.test(s));
   }
   check('KfzDex: neues Fahrzeug/neuer Fahrer beim Speichern geprüft', /neuMitGrenze\(client, 'vehicle'/.test(liesWeb('src/kfzdex/dialogs.tsx')) && /neuMitGrenze\(client, 'driver'/.test(liesWeb('src/kfzdex/dialogs.tsx')));
   check('CraftDex: „Auftrag anlegen“ prüft die Grenze', /projectGate\(client/.test(liesWeb('src/craftdex/dialogs.tsx')));
