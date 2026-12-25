@@ -289,6 +289,101 @@ export function jsonBytes(v: unknown): number {
   return new TextEncoder().encode(JSON.stringify(v)).length;
 }
 
+/** Stand mit der neuen Liste für eine Einsatzart und einen Anlagentyp; Leeres fällt weg. */
+export function mitListe(checks: CustomChecks, type: InspectionType, kind: string, next: CheckCustom): CustomChecks {
+  const t = { ...(checks[type] ?? {}) };
+  const clean: CheckCustom = {};
+  if (next.add?.length) clean.add = next.add;
+  if (next.hide?.length) clean.hide = next.hide;
+  if (next.fields?.length) clean.fields = next.fields;
+  if (clean.add || clean.hide || clean.fields) t[kind] = clean;
+  else delete t[kind];
+  const out = { ...checks };
+  if (Object.keys(t).length) out[type] = t;
+  else delete out[type];
+  return out;
+}
+
+// Getippt, aber noch nicht „Hinzugefügt“ (25.12.2026): „Speichern“ meldete Erfolg, der getippte Punkt war aber nicht dabei, und beim
+// Wechsel von Einsatzart oder Anlagentyp verschwand er. Regel für beide: Was für sich gültig ist, kommt mit in die Liste. Ist es
+// unvollständig, bleibt alles stehen, und das Feld sagt, was fehlt.
+
+/** Was in den Feldern steht und noch nicht zur Liste gehört; `zeile` = die Zeile, die gerade umbenannt wird. */
+export interface Getippt {
+  punkt: string;
+  punktZeile: { zeile: number; text: string } | null;
+  messwert: { label: string; unit: string };
+  messwertZeile: { zeile: number; label: string; unit: string } | null;
+}
+export type GetipptFeld = keyof Getippt;
+export interface GetipptFehler {
+  feld: GetipptFeld;
+  fehler: string;
+}
+export const NICHTS_GETIPPT: Getippt = { punkt: '', punktZeile: null, messwert: { label: '', unit: '' }, messwertZeile: null };
+
+/** Was an einem Prüfpunkt nicht stimmt; `zeile` < 0 = neuer Punkt. `label` ist schon gesäubert (cleanLabel). */
+export function punktFehler(list: readonly string[], label: string, zeile = -1): string | null {
+  if (label.length < 2) return 'Bitte mindestens 2 Zeichen eingeben.';
+  if (list.some((l, j) => j !== zeile && lower(l) === lower(label))) return `„${label}“ steht bereits in der Liste.`;
+  if (zeile < 0 && list.length >= MAX_OWN) return `Höchstens ${MAX_OWN} eigene Punkte je Anlagentyp.`;
+  return null;
+}
+
+/** Dasselbe für die Bezeichnung eines Messwerts. */
+export function messwertFehler(list: readonly { label: string }[], label: string, zeile = -1): string | null {
+  if (label.length < 2) return 'Bezeichnung: bitte mindestens 2 Zeichen.';
+  if (list.some((f, j) => j !== zeile && lower(f.label) === lower(label))) return `„${label}“ steht bereits in der Liste.`;
+  if (zeile < 0 && list.length >= MAX_FIELDS) return `Höchstens ${MAX_FIELDS} eigene Messwerte je Anlagentyp.`;
+  return null;
+}
+
+export function messwertAus(f: { label: string; unit: string }): { label: string; unit?: string } {
+  const label = cleanFieldPart(f.label, MAX_FIELD_LABEL);
+  const unit = cleanFieldPart(f.unit, MAX_UNIT);
+  return unit ? { label, unit } : { label };
+}
+
+/** Steht in einem Feld etwas, das noch nicht in der Liste ist? */
+export function istGetippt(cur: CheckCustom, g: Getippt): boolean {
+  if (cleanLabel(g.punkt) || cleanLabel(g.messwert.label) || cleanLabel(g.messwert.unit)) return true;
+  if (g.punktZeile && cleanLabel(g.punktZeile.text) !== cur.add?.[g.punktZeile.zeile]) return true;
+  if (!g.messwertZeile) return false;
+  const [neu, alt] = [messwertAus(g.messwertZeile), cur.fields?.[g.messwertZeile.zeile]];
+  return neu.label !== alt?.label || (neu.unit ?? '') !== (alt?.unit ?? '');
+}
+
+/** Liste samt dem Getippten, oder was am ersten unvollständigen Feld fehlt. Ändert nichts an `cur`. */
+export function mitGetipptem(cur: CheckCustom, g: Getippt): { liste: CheckCustom } | GetipptFehler {
+  const add = [...(cur.add ?? [])];
+  const fields = [...(cur.fields ?? [])];
+  if (g.punktZeile) {
+    const label = cleanLabel(g.punktZeile.text);
+    const fehler = punktFehler(add, label, g.punktZeile.zeile);
+    if (fehler) return { feld: 'punktZeile', fehler };
+    add[g.punktZeile.zeile] = label;
+  }
+  const punkt = cleanLabel(g.punkt);
+  if (punkt) {
+    const fehler = punktFehler(add, punkt);
+    if (fehler) return { feld: 'punkt', fehler };
+    add.push(punkt);
+  }
+  if (g.messwertZeile) {
+    const f = messwertAus(g.messwertZeile);
+    const fehler = messwertFehler(fields, f.label, g.messwertZeile.zeile);
+    if (fehler) return { feld: 'messwertZeile', fehler };
+    fields[g.messwertZeile.zeile] = f;
+  }
+  const messwert = messwertAus(g.messwert);
+  if (messwert.label || messwert.unit) {
+    const fehler = messwertFehler(fields, messwert.label);
+    if (fehler) return { feld: 'messwert', fehler };
+    fields.push(messwert);
+  }
+  return { liste: { ...cur, add, fields } };
+}
+
 /** Anzahl eigener + ausgeblendeter Punkte und eigener Messwerte (App countCustom). */
 export function countCustom(c: CustomChecks, type?: InspectionType): { own: number; hidden: number; fields: number } {
   let own = 0;

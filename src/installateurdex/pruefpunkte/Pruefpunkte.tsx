@@ -19,18 +19,28 @@ import {
   MAX_LABEL,
   MAX_OWN,
   MAX_UNIT,
+  NICHTS_GETIPPT,
   SUGGEST_ALL,
   checklistFor,
   cleanChecks,
   cleanFieldPart,
   cleanLabel,
   countCustom,
+  istGetippt,
   jsonBytes,
   measuresWithCustom,
   mergeChecks,
+  messwertAus,
+  messwertFehler,
+  mitGetipptem,
+  mitListe,
+  punktFehler,
   sameChecks,
   type CheckCustom,
   type CustomChecks,
+  type Getippt,
+  type GetipptFehler,
+  type GetipptFeld,
 } from './logic';
 import './pruefpunkte.css';
 
@@ -57,6 +67,14 @@ export function Pruefpunkte() {
 
 type Conflict = { fresh: unknown } | null;
 
+/** Name und Kennung der Felder, für die Meldung neben „Speichern“ und den Sprung dorthin */
+const FELD: Record<GetipptFeld, { name: string; id: string }> = {
+  punkt: { name: 'Neuer Prüfpunkt', id: 'pp-punkt' },
+  punktZeile: { name: 'Prüfpunkt umbenennen', id: 'pp-punkt-zeile' },
+  messwert: { name: 'Neuer Messwert', id: 'pp-messwert' },
+  messwertZeile: { name: 'Messwert bearbeiten', id: 'pp-messwert-zeile' },
+};
+
 function Editor({ initialRaw, onReload }: { initialRaw: unknown; onReload: () => void }) {
   const { ext, org, isOwner, base, demo } = useInst();
   const pro = isProOrg(org);
@@ -72,6 +90,9 @@ function Editor({ initialRaw, onReload }: { initialRaw: unknown; onReload: () =>
   const [err, setErr] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
   const [conflict, setConflict] = useState<Conflict>(null);
+  // Steht noch etwas in einem Feld, gehört es noch nicht zur Liste. Es liegt hier, damit „Speichern“ und ein Wechsel es mitnehmen.
+  const [getippt, setGetippt] = useState<Getippt>(NICHTS_GETIPPT);
+  const [hinweis, setHinweis] = useState<GetipptFehler | null>(null);
 
   // Schmale Ansicht: Anlagentypen stehen in einer waagerechten Leiste — den gewählten sichtbar halten
   const kindListRef = useRef<HTMLDivElement>(null);
@@ -85,10 +106,10 @@ function Editor({ initialRaw, onReload }: { initialRaw: unknown; onReload: () =>
     else if (r.right > l.right) list.scrollLeft += r.right - l.right + 16;
   }, [kind]);
 
-  const dirty = !sameChecks(checks, saved);
+  const cur: CheckCustom = checks[type]?.[kind] ?? {};
+  const dirty = !sameChecks(checks, saved) || istGetippt(cur, getippt);
   useUnsavedGuard(canEdit && dirty, 'Deine eigenen Prüfpunkte sind noch nicht gespeichert. Seite trotzdem verlassen?');
 
-  const cur: CheckCustom = checks[type]?.[kind] ?? {};
   const allCfg: CheckCustom = checks[type]?.[ALL] ?? {};
 
   function update(fn: (c: Required<CheckCustom>) => CheckCustom) {
@@ -96,27 +117,49 @@ function Editor({ initialRaw, onReload }: { initialRaw: unknown; onReload: () =>
     setOk(false);
     setErr(null);
     setChecks((prev) => {
-      const t = { ...(prev[type] ?? {}) };
-      const c = t[kind] ?? {};
-      const next = fn({ add: [...(c.add ?? [])], hide: [...(c.hide ?? [])], fields: [...(c.fields ?? [])] });
-      const clean: CheckCustom = {};
-      if (next.add?.length) clean.add = next.add;
-      if (next.hide?.length) clean.hide = next.hide;
-      if (next.fields?.length) clean.fields = next.fields;
-      if (clean.add || clean.hide || clean.fields) t[kind] = clean;
-      else delete t[kind];
-      const out = { ...prev };
-      if (Object.keys(t).length) out[type] = t;
-      else delete out[type];
-      return out;
+      const c = prev[type]?.[kind] ?? {};
+      return mitListe(prev, type, kind, fn({ add: [...(c.add ?? [])], hide: [...(c.hide ?? [])], fields: [...(c.fields ?? [])] }));
     });
+  }
+
+  function tippen(teil: Partial<Getippt>) {
+    setGetippt((g) => ({ ...g, ...teil }));
+    setHinweis(null);
+    setErr(null);
+  }
+
+  /** Nimmt mit in die Liste, was noch in einem Feld steht. Unvollständig: alles bleibt stehen, das Feld sagt, was fehlt. */
+  function nimmGetipptes(): { stand: CustomChecks } | GetipptFehler {
+    const r = mitGetipptem(cur, getippt);
+    if ('fehler' in r) {
+      setHinweis(r);
+      document.getElementById(FELD[r.feld].id)?.focus();
+      return r;
+    }
+    const stand = istGetippt(cur, getippt) ? mitListe(checks, type, kind, r.liste) : checks;
+    setChecks(stand);
+    setGetippt(NICHTS_GETIPPT);
+    setHinweis(null);
+    return { stand };
+  }
+
+  /** Andere Einsatzart, anderer Anlagentyp: Das Getippte gehört zur bisherigen Liste und darf dabei nicht verschwinden */
+  function wechseln(tun: () => void) {
+    if (canEdit && 'fehler' in nimmGetipptes()) return;
+    tun();
   }
 
   async function save(force = false) {
     if (!canEdit || !dirty) return;
-    setBusy(true);
     setErr(null);
     setOk(false);
+    const r = nimmGetipptes();
+    if ('fehler' in r) {
+      setErr(`Noch nicht gespeichert, im Feld „${FELD[r.feld].name}“ stimmt etwas nicht. ${r.fehler}`);
+      return;
+    }
+    const { stand } = r;
+    setBusy(true);
     try {
       // Frisch lesen: Unbekanntes aus neueren App-Versionen bleibt erhalten, und eine Änderung aus der App
       // in der Zwischenzeit wird nicht stillschweigend überschrieben.
@@ -125,7 +168,7 @@ function Editor({ initialRaw, onReload }: { initialRaw: unknown; onReload: () =>
         setConflict({ fresh });
         return;
       }
-      const value = mergeChecks(fresh, checks);
+      const value = mergeChecks(fresh, stand);
       if (jsonBytes(value) > MAX_CHECKS_BYTES) {
         setErr(
           'Zu viele Einträge — die Listen sind zu groß zum Speichern. Bitte Punkte kürzen oder Einträge, die mehrere Anlagentypen gleich haben, unter „Alle Anlagen“ zusammenfassen.',
@@ -135,7 +178,7 @@ function Editor({ initialRaw, onReload }: { initialRaw: unknown; onReload: () =>
       await ext.pruefpunkte.save(org.id, value);
       const now = cleanChecks(value);
       setSaved(now);
-      setChecks((c) => (c === checks ? now : c)); // während des Speicherns weitergetippt: bleibt stehen und gilt als nicht gespeichert
+      setChecks((c) => (c === stand ? now : c)); // während des Speicherns weitergetippt: bleibt stehen und gilt als nicht gespeichert
       setConflict(null);
       setOk(true);
     } catch (e) {
@@ -147,6 +190,8 @@ function Editor({ initialRaw, onReload }: { initialRaw: unknown; onReload: () =>
 
   function discard() {
     setChecks(saved);
+    setGetippt(NICHTS_GETIPPT);
+    setHinweis(null);
     setErr(null);
     setOk(false);
   }
@@ -176,7 +221,7 @@ function Editor({ initialRaw, onReload }: { initialRaw: unknown; onReload: () =>
           const c = countCustom(checks, t);
           const n = c.own + c.hidden + c.fields;
           return (
-            <button key={t} type="button" role="tab" aria-selected={type === t} className={type === t ? 'on' : ''} onClick={() => setType(t)}>
+            <button key={t} type="button" role="tab" aria-selected={type === t} className={type === t ? 'on' : ''} onClick={() => t !== type && wechseln(() => setType(t))}>
               {jobInfo(t).emoji} {jobInfo(t).label}
               {n > 0 && <span className="n">· {n}</span>}
             </button>
@@ -199,7 +244,7 @@ function Editor({ initialRaw, onReload }: { initialRaw: unknown; onReload: () =>
                   className={`pp-kind${kind === k ? ' on' : ''}${k === ALL ? ' all' : ''}`}
                   aria-current={kind === k ? 'true' : undefined}
                   title={kindName(k)}
-                  onClick={() => setKind(k)}
+                  onClick={() => k !== kind && wechseln(() => setKind(k))}
                 >
                   <span className="pp-kind-emoji" aria-hidden>
                     {kindEmoji(k)}
@@ -261,8 +306,7 @@ function Editor({ initialRaw, onReload }: { initialRaw: unknown; onReload: () =>
             </Block>
           )}
 
-          {/* key: beim Wechsel von Einsatzart/Anlagentyp Eingaben und Hinweise zurücksetzen */}
-          <OwnChecks key={`c-${type}-${kind}`} cur={cur} canEdit={canEdit} kind={kind} update={update} />
+          <OwnChecks cur={cur} canEdit={canEdit} kind={kind} update={update} getippt={getippt} tippen={tippen} hinweis={hinweis} setHinweis={setHinweis} />
 
           {kind !== ALL && (allCfg.add?.length ?? 0) > 0 && (
             <div className="pp-inherit">
@@ -270,13 +314,13 @@ function Editor({ initialRaw, onReload }: { initialRaw: unknown; onReload: () =>
                 Dazu kommen am Ende {plural(allCfg.add!.length, 'Punkt', 'Punkte')} für alle Anlagen:{' '}
                 <span className="muted">{allCfg.add!.join(' · ')}</span>
               </span>
-              <button type="button" className="btn ghost small" onClick={() => setKind(ALL)}>
+              <button type="button" className="btn ghost small" onClick={() => wechseln(() => setKind(ALL))}>
                 🏠 Alle Anlagen
               </button>
             </div>
           )}
 
-          <OwnFields key={`f-${type}-${kind}`} cur={cur} canEdit={canEdit} update={update} />
+          <OwnFields cur={cur} canEdit={canEdit} update={update} getippt={getippt} tippen={tippen} hinweis={hinweis} setHinweis={setHinweis} />
         </section>
 
         <aside className="pp-preview" aria-label="Vorschau für den Monteur">
@@ -422,34 +466,33 @@ function Switch({ on, disabled, label, onChange }: { on: boolean; disabled?: boo
 
 type Update = (fn: (c: Required<CheckCustom>) => CheckCustom) => void;
 
-function OwnChecks({ cur, canEdit, kind, update }: { cur: CheckCustom; canEdit: boolean; kind: string; update: Update }) {
-  const [text, setText] = useState('');
-  const [note, setNote] = useState<string | null>(null);
-  const [editing, setEditing] = useState<number | null>(null);
+/** Die Felder liegen in der Seite (Editor), hier wird nur getippt und mit „Hinzufügen“ oder dem Haken übernommen. */
+interface Felder {
+  getippt: Getippt;
+  tippen: (teil: Partial<Getippt>) => void;
+  hinweis: GetipptFehler | null;
+  setHinweis: (h: GetipptFehler | null) => void;
+}
+
+function OwnChecks({ cur, canEdit, kind, update, getippt, tippen, hinweis, setHinweis }: { cur: CheckCustom; canEdit: boolean; kind: string; update: Update } & Felder) {
   const list = cur.add ?? [];
+  const text = getippt.punkt;
+  const zeile = getippt.punktZeile;
 
   function add(raw: string) {
     const label = cleanLabel(raw);
-    if (label.length < 2) return setNote('Bitte mindestens 2 Zeichen eingeben.');
-    if (list.some((l) => lower(l) === lower(label))) return setNote(`„${label}“ steht bereits in der Liste.`);
-    if (list.length >= MAX_OWN) return setNote(`Höchstens ${MAX_OWN} eigene Punkte je Anlagentyp.`);
+    const fehler = punktFehler(list, label);
+    if (fehler) return setHinweis({ feld: 'punkt', fehler });
     update((c) => ({ ...c, add: [...c.add, label] }));
-    setText('');
-    setNote(null);
+    tippen(raw === text ? { punkt: '' } : {}); // ein angeklickter Vorschlag löscht das Getippte nicht (wie die App)
   }
-  function rename(i: number, raw: string): boolean {
-    const label = cleanLabel(raw);
-    if (label.length < 2) {
-      setNote('Bitte mindestens 2 Zeichen eingeben.');
-      return false;
-    }
-    if (list.some((l, j) => j !== i && lower(l) === lower(label))) {
-      setNote(`„${label}“ steht bereits in der Liste.`);
-      return false;
-    }
-    if (label !== list[i]) update((c) => ({ ...c, add: c.add.map((l, j) => (j === i ? label : l)) }));
-    setNote(null);
-    return true;
+  function rename() {
+    if (!zeile) return;
+    const label = cleanLabel(zeile.text);
+    const fehler = punktFehler(list, label, zeile.zeile);
+    if (fehler) return setHinweis({ feld: 'punktZeile', fehler });
+    if (label !== list[zeile.zeile]) update((c) => ({ ...c, add: c.add.map((l, j) => (j === zeile.zeile ? label : l)) }));
+    tippen({ punktZeile: null });
   }
   const move = (i: number, d: -1 | 1) =>
     update((c) => {
@@ -468,21 +511,22 @@ function OwnChecks({ cur, canEdit, kind, update }: { cur: CheckCustom; canEdit: 
       {list.length === 0 && <p className="muted small pp-empty">Noch keine eigenen Punkte{kind === ALL ? ' für alle Anlagen' : ' für diesen Anlagentyp'}.</p>}
       <ul className="pp-rows">
         {list.map((label, i) =>
-          editing === i ? (
+          zeile?.zeile === i ? (
             <li key={`e-${i}`} className="pp-row own editing">
               <InlineEdit
-                initial={label}
+                id={FELD.punktZeile.id}
+                value={zeile.text}
                 max={MAX_LABEL}
-                aria="Prüfpunkt umbenennen"
-                onDone={(v) => {
-                  if (v === null || rename(i, v)) setEditing(null);
-                }}
+                aria={FELD.punktZeile.name}
+                onChange={(v) => tippen({ punktZeile: { zeile: i, text: v } })}
+                onOk={rename}
+                onAbbruch={() => tippen({ punktZeile: null })}
               />
             </li>
           ) : (
             <li key={label} className="pp-row own">
               <span className="pp-row-label">{label}</span>
-              {canEdit && editing === null && (
+              {canEdit && !zeile && (
                 <span className="pp-actions">
                   <IconBtn label={`${label} nach oben`} disabled={i === 0} onClick={() => move(i, -1)}>
                     <ArrowUp />
@@ -490,7 +534,7 @@ function OwnChecks({ cur, canEdit, kind, update }: { cur: CheckCustom; canEdit: 
                   <IconBtn label={`${label} nach unten`} disabled={i === list.length - 1} onClick={() => move(i, 1)}>
                     <ArrowDown />
                   </IconBtn>
-                  <IconBtn label={`${label} umbenennen`} onClick={() => setEditing(i)}>
+                  <IconBtn label={`${label} umbenennen`} onClick={() => tippen({ punktZeile: { zeile: i, text: label } })}>
                     <Pencil />
                   </IconBtn>
                   <IconBtn label={`${label} löschen`} danger onClick={() => remove(i)}>
@@ -512,12 +556,10 @@ function OwnChecks({ cur, canEdit, kind, update }: { cur: CheckCustom; canEdit: 
             }}
           >
             <input
+              id={FELD.punkt.id}
               value={text}
               maxLength={MAX_LABEL}
-              onChange={(e) => {
-                setText(e.target.value);
-                setNote(null);
-              }}
+              onChange={(e) => tippen({ punkt: e.target.value })}
               placeholder={kind === ALL ? 'z. B. Arbeitsplatz sauber hinterlassen' : 'Eigener Prüfpunkt, z. B. CO-Melder geprüft'}
               aria-label="Neuer Prüfpunkt"
             />
@@ -537,60 +579,36 @@ function OwnChecks({ cur, canEdit, kind, update }: { cur: CheckCustom; canEdit: 
           )}
         </>
       )}
-      {note && <p className="pp-note">{note}</p>}
+      <Hinweis h={hinweis} bei={['punkt', 'punktZeile']} />
     </Block>
   );
 }
 
-function OwnFields({ cur, canEdit, update }: { cur: CheckCustom; canEdit: boolean; update: Update }) {
-  const [label, setLabel] = useState('');
-  const [unit, setUnit] = useState('');
-  const [note, setNote] = useState<string | null>(null);
-  const [editing, setEditing] = useState<number | null>(null);
-  const [eLabel, setELabel] = useState('');
-  const [eUnit, setEUnit] = useState('');
+function OwnFields({ cur, canEdit, update, getippt, tippen, hinweis, setHinweis }: { cur: CheckCustom; canEdit: boolean; update: Update } & Felder) {
   const list = cur.fields ?? [];
+  const { label, unit } = getippt.messwert;
+  const zeile = getippt.messwertZeile;
 
-  function check(l: string, skip: number): string | null {
-    if (l.length < 2) return 'Bezeichnung: bitte mindestens 2 Zeichen.';
-    if (list.some((f, j) => j !== skip && lower(f.label) === lower(l))) return `„${l}“ steht bereits in der Liste.`;
-    return null;
-  }
   function add() {
-    const l = cleanFieldPart(label, MAX_FIELD_LABEL);
-    const u = cleanFieldPart(unit, MAX_UNIT);
-    const problem = check(l, -1) ?? (list.length >= MAX_FIELDS ? `Höchstens ${MAX_FIELDS} eigene Messwerte je Anlagentyp.` : null);
-    if (problem) return setNote(problem);
-    update((c) => ({ ...c, fields: [...c.fields, u ? { label: l, unit: u } : { label: l }] }));
-    setLabel('');
-    setUnit('');
-    setNote(null);
-  }
-  function startEdit(i: number) {
-    setEditing(i);
-    setELabel(list[i].label);
-    setEUnit(list[i].unit ?? '');
-    setNote(null);
+    const neu = messwertAus(getippt.messwert);
+    const fehler = messwertFehler(list, neu.label);
+    if (fehler) return setHinweis({ feld: 'messwert', fehler });
+    update((c) => ({ ...c, fields: [...c.fields, neu] }));
+    tippen({ messwert: { label: '', unit: '' } });
   }
   function commitEdit() {
-    if (editing === null) return;
-    const l = cleanFieldPart(eLabel, MAX_FIELD_LABEL);
-    const u = cleanFieldPart(eUnit, MAX_UNIT);
-    const problem = check(l, editing);
-    if (problem) return setNote(problem);
-    const i = editing;
-    update((c) => ({ ...c, fields: c.fields.map((f, j) => (j === i ? (u ? { label: l, unit: u } : { label: l }) : f)) }));
-    setEditing(null);
-    setNote(null);
+    if (!zeile) return;
+    const neu = messwertAus(zeile);
+    const fehler = messwertFehler(list, neu.label, zeile.zeile);
+    if (fehler) return setHinweis({ feld: 'messwertZeile', fehler });
+    update((c) => ({ ...c, fields: c.fields.map((f, j) => (j === zeile.zeile ? neu : f)) }));
+    tippen({ messwertZeile: null });
   }
   const editKeys = (e: KeyboardEvent) => {
     if (e.key === 'Enter') {
       e.preventDefault();
       commitEdit();
-    } else if (e.key === 'Escape') {
-      setEditing(null);
-      setNote(null);
-    }
+    } else if (e.key === 'Escape') tippen({ messwertZeile: null });
   };
   const move = (i: number, d: -1 | 1) =>
     update((c) => {
@@ -609,21 +627,15 @@ function OwnFields({ cur, canEdit, update }: { cur: CheckCustom; canEdit: boolea
       </p>
       <ul className="pp-rows">
         {list.map((f, i) =>
-          editing === i ? (
+          zeile?.zeile === i ? (
             <li key={`e-${i}`} className="pp-row own editing">
               <div className="pp-field-edit">
-                <input autoFocus value={eLabel} maxLength={MAX_FIELD_LABEL} onChange={(e) => setELabel(e.target.value)} onKeyDown={editKeys} aria-label="Bezeichnung" />
-                <input className="pp-unit" value={eUnit} maxLength={MAX_UNIT} onChange={(e) => setEUnit(e.target.value)} onKeyDown={editKeys} placeholder="Einheit" aria-label="Einheit (leer = Textfeld)" />
+                <input id={FELD.messwertZeile.id} autoFocus value={zeile.label} maxLength={MAX_FIELD_LABEL} onChange={(e) => tippen({ messwertZeile: { ...zeile, label: e.target.value } })} onKeyDown={editKeys} aria-label="Bezeichnung" />
+                <input className="pp-unit" value={zeile.unit} maxLength={MAX_UNIT} onChange={(e) => tippen({ messwertZeile: { ...zeile, unit: e.target.value } })} onKeyDown={editKeys} placeholder="Einheit" aria-label="Einheit (leer = Textfeld)" />
                 <IconBtn label="Übernehmen" onClick={commitEdit}>
                   <Check />
                 </IconBtn>
-                <IconBtn
-                  label="Abbrechen"
-                  onClick={() => {
-                    setEditing(null);
-                    setNote(null);
-                  }}
-                >
+                <IconBtn label="Abbrechen" onClick={() => tippen({ messwertZeile: null })}>
                   <X />
                 </IconBtn>
               </div>
@@ -632,7 +644,7 @@ function OwnFields({ cur, canEdit, update }: { cur: CheckCustom; canEdit: boolea
             <li key={f.label} className="pp-row own">
               <span className="pp-row-label">{f.label}</span>
               <span className={`badge ${f.unit ? 'external' : ''}`}>{f.unit ? `Zahl · ${f.unit}` : 'Text'}</span>
-              {canEdit && editing === null && (
+              {canEdit && !zeile && (
                 <span className="pp-actions">
                   <IconBtn label={`${f.label} nach oben`} disabled={i === 0} onClick={() => move(i, -1)}>
                     <ArrowUp />
@@ -640,7 +652,7 @@ function OwnFields({ cur, canEdit, update }: { cur: CheckCustom; canEdit: boolea
                   <IconBtn label={`${f.label} nach unten`} disabled={i === list.length - 1} onClick={() => move(i, 1)}>
                     <ArrowDown />
                   </IconBtn>
-                  <IconBtn label={`${f.label} bearbeiten`} onClick={() => startEdit(i)}>
+                  <IconBtn label={`${f.label} bearbeiten`} onClick={() => tippen({ messwertZeile: { zeile: i, label: f.label, unit: f.unit ?? '' } })}>
                     <Pencil />
                   </IconBtn>
                   <IconBtn label={`${f.label} löschen`} danger onClick={() => update((c) => ({ ...c, fields: c.fields.filter((_, j) => j !== i) }))}>
@@ -661,12 +673,10 @@ function OwnFields({ cur, canEdit, update }: { cur: CheckCustom; canEdit: boolea
           }}
         >
           <input
+            id={FELD.messwert.id}
             value={label}
             maxLength={MAX_FIELD_LABEL}
-            onChange={(e) => {
-              setLabel(e.target.value);
-              setNote(null);
-            }}
+            onChange={(e) => tippen({ messwert: { label: e.target.value, unit } })}
             placeholder="Bezeichnung, z. B. Kesselwasser pH"
             aria-label="Bezeichnung des Messwerts"
           />
@@ -674,7 +684,7 @@ function OwnFields({ cur, canEdit, update }: { cur: CheckCustom; canEdit: boolea
             className="pp-unit"
             value={unit}
             maxLength={MAX_UNIT}
-            onChange={(e) => setUnit(e.target.value)}
+            onChange={(e) => tippen({ messwert: { label, unit: e.target.value } })}
             placeholder="Einheit"
             aria-label="Einheit (leer = Textfeld)"
           />
@@ -683,13 +693,20 @@ function OwnFields({ cur, canEdit, update }: { cur: CheckCustom; canEdit: boolea
           </button>
         </form>
       )}
-      {note && <p className="pp-note">{note}</p>}
+      <Hinweis h={hinweis} bei={['messwert', 'messwertZeile']} />
     </Block>
   );
 }
 
-function InlineEdit({ initial, max, aria, onDone }: { initial: string; max: number; aria: string; onDone: (v: string | null) => void }) {
-  const [v, setV] = useState(initial);
+function Hinweis({ h, bei }: { h: GetipptFehler | null; bei: GetipptFeld[] }) {
+  return h && bei.includes(h.feld) ? (
+    <p className="pp-note" role="alert">
+      {h.fehler}
+    </p>
+  ) : null;
+}
+
+function InlineEdit({ id, value, max, aria, onChange, onOk, onAbbruch }: { id: string; value: string; max: number; aria: string; onChange: (v: string) => void; onOk: () => void; onAbbruch: () => void }) {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     ref.current?.focus();
@@ -699,21 +716,22 @@ function InlineEdit({ initial, max, aria, onDone }: { initial: string; max: numb
     <div className="pp-field-edit">
       <input
         ref={ref}
-        value={v}
+        id={id}
+        value={value}
         maxLength={max}
         aria-label={aria}
-        onChange={(e) => setV(e.target.value)}
+        onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
-            onDone(v);
-          } else if (e.key === 'Escape') onDone(null);
+            onOk();
+          } else if (e.key === 'Escape') onAbbruch();
         }}
       />
-      <IconBtn label="Übernehmen" onClick={() => onDone(v)}>
+      <IconBtn label="Übernehmen" onClick={onOk}>
         <Check />
       </IconBtn>
-      <IconBtn label="Abbrechen" onClick={() => onDone(null)}>
+      <IconBtn label="Abbrechen" onClick={onAbbruch}>
         <X />
       </IconBtn>
     </div>
