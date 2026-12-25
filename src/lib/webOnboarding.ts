@@ -8,13 +8,15 @@
 //     mobile/src/screens/OnboardingScreen.tsx → mobile/src/data/supabaseRepository.ts
 //     createOrg  = RPC create_org_with_owner(p_name, p_land, p_address)   (supabase/NACHTRAG-RUNDUMCHECK-2026-11-10.sql)
 //     redeemInvite = RPC redeem_invite(p_code)                             (supabase/NACHTRAG-TEAMCODE-2026-11-14.sql)
-//   PrüfDex   wie oben, aber create_org_with_owner(p_name, p_inspector_name, p_qualification, p_address) — ohne Land
+//   PrüfDex   wie oben, aber create_org_with_owner(p_name, p_inspector_name, p_qualification, p_address) kennt kein Land:
+//             Ein anderes Land als Deutschland kommt danach mit einem UPDATE an den Betrieb (wie createOrg der App)
 //   KfzDex    src/screens/onboarding/CreateOrgScreen.tsx → src/lib/queries.ts
 //     createOrg = RPC create_org_with_membership(p_name) · joinOrg = RPC join_org(p_invite_code)
 //   SchutzDex src/screens/onboarding/CreateOrgScreen.tsx → src/lib/queries.ts
 //     createOrg = direkter INSERT in org (owner_user_id, name, branche, land, mitarbeiter_anzahl) unter RLS;
 //     die App kennt KEINEN Team-Beitritt (ein Konto = ein Betrieb) → hier auch keiner.
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { OrgContextData } from './orgApi';
 import { $t } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
 
@@ -59,14 +61,33 @@ export interface OnbSpec {
   landLabel?: string;
   landHint?: string;
   createButton: string;
-  create: (sb: SupabaseClient, values: Record<string, string>, land: OnbLand) => Promise<void>;
+  /** Antwort false: Der Betrieb steht, nur das Land ließ sich nicht speichern (kein Fehler, sonst legt ihn jemand zweimal an) */
+  create: (sb: SupabaseClient, values: Record<string, string>, land: OnbLand) => Promise<boolean | void>;
+  /** Nur wo „Betrieb anlegen“ am Server kein Land kennt (PrüfDex): Land am fertigen Betrieb speichern; true = steht dort */
+  saveLand?: (sb: SupabaseClient, orgId: string, land: OnbLand) => Promise<boolean>;
   /** fehlt = die App hat keinen Team-Beitritt */
   join?: OnbJoin;
 }
 
-async function rpc(sb: SupabaseClient, fn: string, args: Record<string, unknown>): Promise<void> {
-  const { error } = await sb.rpc(fn, args);
+/**
+ * „Betrieb anlegen“ im Formular. `da` ist, was die Betriebs-Abfrage gerade gefunden hat: Gibt es den Betrieb schon (die
+ * Antwort des ersten Versuchs ging verloren), entsteht kein zweiter, nur ein noch leeres Land wird nachgetragen.
+ * Antwort false: Der Betrieb steht, das Land fehlt noch.
+ */
+export async function betriebAnlegen(spec: OnbSpec, sb: SupabaseClient, da: OrgContextData | null, values: Record<string, string>, land: OnbLand): Promise<boolean> {
+  if (!da) return (await spec.create(sb, values, land)) !== false;
+  if (!spec.saveLand || da.org.land || da.role !== 'owner') return true;
+  return spec.saveLand(sb, da.org.id, land);
+}
+
+async function rpcAntwort(sb: SupabaseClient, fn: string, args: Record<string, unknown>): Promise<unknown> {
+  const { data, error } = await sb.rpc(fn, args);
   if (error) throw new Error(error.message);
+  return data;
+}
+
+async function rpc(sb: SupabaseClient, fn: string, args: Record<string, unknown>): Promise<void> {
+  await rpcAntwort(sb, fn, args);
 }
 
 const text = (v: Record<string, string>, key: string) => (v[key] ?? '').trim();
@@ -123,6 +144,13 @@ function standard(i: StandardInput): OnbSpec {
   };
 }
 
+/** Leer heißt bei PrüfDex Deutschland, deshalb geht nur ein anderes Land an den Server (wie die App). */
+async function pruefdexLand(sb: SupabaseClient, orgId: string, land: OnbLand): Promise<boolean> {
+  if (land === 'DE') return true;
+  const { data, error } = await sb.from('org').update({ land }).eq('id', orgId).select('id');
+  return !error && (data ?? []).length > 0;
+}
+
 // Qualifikation nicht vorausgefüllt: Sie steht im Protokoll, der Prüfer trägt sie selbst ein (wie App 1.3.25)
 const PRUEFDEX: OnbSpec = {
   modes: [$t('rahmen.lib.webOnboarding.eigenerBetrieb'), $t('rahmen.lib.webOnboarding.ichHabeEinenTeam')],
@@ -133,14 +161,20 @@ const PRUEFDEX: OnbSpec = {
     { key: 'qualification', get label() { return $t('rahmen.lib.webOnboarding.qualifikation'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.elektrofachkraftNachDguvV3'); }, maxLength: 160 },
     { key: 'address', get label() { return $t('rahmen.lib.webOnboarding.adresse'); }, get placeholder() { return $t('rahmen.lib.webOnboarding.strassePlzOrt'); }, maxLength: 200, autoComplete: 'street-address' },
   ],
+  // Das Land bestimmt, welche Vorschrift auf Prüfliste und Protokoll steht (pruefdex/berichtLand.ts)
+  lands: ['DE', 'AT', 'CH'],
+  get landLabel() { return $t('rahmen.lib.webOnboarding.inWelchemLandArbeitest'); },
   get createButton() { return $t('rahmen.lib.webOnboarding.betriebAnlegenLoslegen'); },
-  create: (sb, v) =>
-    rpc(sb, 'create_org_with_owner', {
+  create: async (sb, v, land) => {
+    const orgId = await rpcAntwort(sb, 'create_org_with_owner', {
       p_name: text(v, 'name'),
       p_inspector_name: text(v, 'inspector'),
       p_qualification: text(v, 'qualification'),
       p_address: text(v, 'address'),
-    }),
+    });
+    return pruefdexLand(sb, String(orgId), land);
+  },
+  saveLand: pruefdexLand,
   join: {
     get hint() { return $t('rahmen.lib.webOnboarding.deinBetriebNutztPruefdex'); },
     label: 'Team-Code *',

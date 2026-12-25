@@ -8,7 +8,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useAppAuth } from '../auth/AppAuthContext';
 import { useOrg } from './OrgContext';
 import { fetchOrgContext, type OrgContextData } from '../lib/orgApi';
-import { ONB_LAND_LABELS, WEB_ONBOARDING, type OnbLand } from '../lib/webOnboarding';
+import { ONB_LAND_LABELS, WEB_ONBOARDING, betriebAnlegen, type OnbLand } from '../lib/webOnboarding';
 import { VOR_ORT_PATH } from '../pruefen/Scope';
 import { $t, $tj } from '../i18n/index.ts';
 import '../i18n/de/kd-rahmen.ts';
@@ -47,6 +47,8 @@ export function WebOnboarding({
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Betrieb steht, das Land ließ sich nicht speichern: einmal sagen und noch einmal versuchen lassen */
+  const [landFehlt, setLandFehlt] = useState(false);
   // Doppeltipp-Sperre: zwei Tipps im selben Bild sehen den Zustand noch nicht
   const running = useRef(false);
 
@@ -68,14 +70,14 @@ export function WebOnboarding({
     org.reload();
   };
 
-  const run = async (what: () => Promise<void>, failed: (m: string) => string) => {
+  /** `what` antwortet false, wenn die Seite noch stehen bleiben soll */
+  const run = async (what: () => Promise<boolean | void>, failed: (m: string) => string) => {
     if (running.current) return;
     running.current = true;
     setBusy(true);
     setError(null);
     try {
-      await what();
-      done();
+      if ((await what()) !== false) done();
     } catch (e) {
       const m = e instanceof Error ? e.message : String(e);
       setError(netText(m) ?? failed(m));
@@ -91,8 +93,11 @@ export function WebOnboarding({
     void run(
       async () => {
         // „Antwort kam nicht an, aber angelegt“: vorher frisch fragen, ob es den Betrieb schon gibt (wie in den Apps).
-        if (await fetchOrg(client)) return;
-        await spec.create(client, values, land);
+        const steht = await betriebAnlegen(spec, client, await fetchOrg(client), values, land);
+        // Beim zweiten Mal niemanden länger aufhalten: Der Hinweis nennt den anderen Weg.
+        if (steht || landFehlt) return true;
+        setLandFehlt(true);
+        return false;
       },
       (m) => $t('rahmen.components.WebOnboarding.betriebKonnteNichtAngelegt', { m }),
     );
@@ -159,6 +164,7 @@ export function WebOnboarding({
               {spec.landHint && <p className="muted small">{spec.landHint}</p>}
             </>
           )}
+          {landFehlt && !error && <div className="info-box" role="status">{$t('rahmen.components.WebOnboarding.landNichtGespeichert')}</div>}
           {error && <div className="error-box">{error}</div>}
           <button className="btn ez-save" disabled={busy}>
             {busy ? $t('rahmen.components.WebOnboarding.wirdAngelegt') : spec.createButton}

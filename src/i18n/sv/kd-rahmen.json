@@ -14,6 +14,7 @@
  "rahmen.components.WebOnboarding.land": "Land",
  "rahmen.components.WebOnboarding.wirdAngelegt": "Skapas …",
  "rahmen.components.WebOnboarding.wirdGeprueft": "Kontrollerar …",
+ "rahmen.components.WebOnboarding.landNichtGespeichert": "Ditt företag är skapat. Bara landet kunde inte sparas. Tryck på knappen en gång till. Om det fortfarande inte går kan du ställa in landet senare i appen under ”Inställningar”.",
  "rahmen.pruefen.ModeSwitch.dashboard": " Dashboard",
  "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Tillbaka till dashboarden (kontoret)",
  "rahmen.pruefen.ModeSwitch.vorOrt": " På plats",

@@ -19,6 +19,7 @@ registrieren({
   'rahmen.components.WebOnboarding.land': 'Land',
   'rahmen.components.WebOnboarding.wirdAngelegt': 'Wird angelegt …',
   'rahmen.components.WebOnboarding.wirdGeprueft': 'Wird geprüft …',
+  'rahmen.components.WebOnboarding.landNichtGespeichert': 'Dein Betrieb ist angelegt. Nur das Land konnte nicht gespeichert werden. Bitte drücke den Knopf noch einmal. Klappt es wieder nicht, stell das Land später in der App unter „Einstellungen“ ein.',
   // src/pruefen/ModeSwitch.tsx
   'rahmen.pruefen.ModeSwitch.dashboard': ' Dashboard',
   'rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero': 'Zurück zum Dashboard (Büro)',

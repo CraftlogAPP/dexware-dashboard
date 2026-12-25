@@ -14,6 +14,7 @@
  "rahmen.components.WebOnboarding.land": "Maa",
  "rahmen.components.WebOnboarding.wirdAngelegt": "Luodaan …",
  "rahmen.components.WebOnboarding.wirdGeprueft": "Tarkistetaan …",
+ "rahmen.components.WebOnboarding.landNichtGespeichert": "Yrityksesi on luotu. Vain maata ei voitu tallentaa. Paina painiketta uudelleen. Jos se ei vieläkään onnistu, aseta maa myöhemmin sovelluksessa kohdassa ”Asetukset”.",
  "rahmen.pruefen.ModeSwitch.dashboard": " verkkohallinta",
  "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Takaisin verkkohallintaan (toimisto)",
  "rahmen.pruefen.ModeSwitch.vorOrt": " Paikan päällä",

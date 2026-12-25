@@ -14,6 +14,7 @@
  "rahmen.components.WebOnboarding.land": "Ország",
  "rahmen.components.WebOnboarding.wirdAngelegt": "Létrehozás …",
  "rahmen.components.WebOnboarding.wirdGeprueft": "Ellenőrzés …",
+ "rahmen.components.WebOnboarding.landNichtGespeichert": "A céged létrejött. Csak az országot nem sikerült menteni. Nyomd meg még egyszer a gombot. Ha megint nem sikerül, állítsd be az országot később az appban a „Beállítások” alatt.",
  "rahmen.pruefen.ModeSwitch.dashboard": " Irányítópult",
  "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Vissza az irányítópultra (iroda)",
  "rahmen.pruefen.ModeSwitch.vorOrt": " Helyszínen",

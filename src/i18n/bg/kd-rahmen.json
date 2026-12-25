@@ -14,6 +14,7 @@
  "rahmen.components.WebOnboarding.land": "Държава",
  "rahmen.components.WebOnboarding.wirdAngelegt": "Създава се …",
  "rahmen.components.WebOnboarding.wirdGeprueft": "Проверява се …",
+ "rahmen.components.WebOnboarding.landNichtGespeichert": "Вашата фирма е създадена. Само държавата не можа да бъде запазена. Моля, натиснете бутона още веднъж. Ако отново не се получи, задайте държавата по-късно в приложението под „Настройки“.",
  "rahmen.pruefen.ModeSwitch.dashboard": " Табло",
  "rahmen.pruefen.ModeSwitch.zurueckZumDashboardBuero": "Обратно към таблото (офис)",
  "rahmen.pruefen.ModeSwitch.vorOrt": " На място",

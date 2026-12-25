@@ -13,6 +13,8 @@
 //     Leerzeichen) → derselbe Betrieb, Rolle Mitarbeiter; noch einmal → kein Fehler; volles Team → „Team ist voll“
 //   • ohne Anmeldung nimmt der Server nichts an
 //   • die benutzten Server-Funktionen und Parameter stehen genau so im Quelltext der Android-App
+//   PrüfDex: Das Land geht nach dem Anlegen an den Betrieb und kommt durch die echte Betriebs-Abfrage bis in die Prüfliste;
+//   scheitert nur das Land, ist das kein Fehler, und ein zweiter Versuch trägt es nach, ohne einen zweiten Betrieb
 //   SchutzDex: kein Team-Beitritt (die App hat keinen) — direkter INSERT unter RLS, fremder Inhaber wird abgelehnt.
 // Dazu am Quelltext des Dashboards: webSignup in der Registry und das Onboarding im Bereich sind für genau diese
 // Apps eingehängt.
@@ -33,6 +35,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { appOrdner } from './app-stand.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DESKTOP = 'C:/Users/2easy/Desktop';
@@ -71,8 +74,10 @@ const APPS = {
   spieldex: standard('SpielDex', 'src/spieldex/SpieldexArea.tsx'),
   pruefdex: standard('PruefDex', 'src/pruefdex/PruefdexArea.tsx', {
     form: { ...MUSTER, inspector: ' Max Muster ', qualification: 'Elektrofachkraft nach DGUV V3' },
-    erwartet: { name: 'Testbetrieb Müller GmbH', address: 'Hauptstraße 1, 8010 Graz', inspector_name: 'Max Muster', inspector_qualification: 'Elektrofachkraft nach DGUV V3' },
-    rolle: 'inspector',
+    erwartet: { name: 'Testbetrieb Müller GmbH', address: 'Hauptstraße 1, 8010 Graz', inspector_name: 'Max Muster', inspector_qualification: 'Elektrofachkraft nach DGUV V3', land: 'AT' },
+    // org.land gibt es bei PrüfDex erst seit diesem Nachtrag; aus dem veröffentlichten App-Stand, der Desktop-Ordner ist älter
+    nachtraege: ['NACHTRAG-LAND-2026-12-23.sql'],
+    rolle: 'inspector', proben: pruefdexLandProben,
   }),
   kfzdex: {
     dir: 'KfzDex', bereich: 'src/kfzdex/KfzdexArea.tsx', modell: 'kfz', quelle: 'src/lib/queries.ts',
@@ -106,9 +111,10 @@ for (const id of dran) {
   }
 }
 const web = (f) => import(pathToFileURL(path.join(here, '..', f)).href);
-const { WEB_ONBOARDING, parseStaffCount } = await web('src/lib/webOnboarding.ts');
+const { WEB_ONBOARDING, betriebAnlegen, parseStaffCount } = await web('src/lib/webOnboarding.ts');
 const { fetchOrgContext, fetchOwnerOrgContext } = await web('src/lib/orgApi.ts');
 const { fetchKfzOrgContext } = await web('src/kfzdex/api.ts');
+const { buildReportHtml } = await web('src/pruefdex/report.ts');
 const FETCHER = { membership: fetchOrgContext, kfz: fetchKfzOrgContext, owner: fetchOwnerOrgContext };
 const FETCHER_NAME = { membership: null, kfz: 'fetchKfzOrgContext', owner: 'fetchOwnerOrgContext' };
 
@@ -170,6 +176,10 @@ async function aufbau(app) {
       throw new Error(`${app.dir}/supabase/${f}: ${e?.message ?? e}`);
     }
   }
+  for (const f of app.nachtraege ?? []) {
+    await db.exec(lies(f, path.join(appOrdner(app.dir, `${app.dir.toUpperCase()}_REPO`), 'supabase')));
+    dateien.push(f);
+  }
   const als = async (uid, fn) => {
     await db.query(`select set_config('request.jwt.claim.sub', $1, false)`, [uid ?? '']);
     await db.exec(uid ? 'set role authenticated' : 'set role anon');
@@ -202,7 +212,7 @@ function client(t, uid, log = []) {
     }
   };
   const from = (table) => {
-    const q = { cols: '*', wo: [], werte: [], order: null, limit: null, modus: 'viele', insert: null };
+    const q = { cols: '*', wo: [], werte: [], order: null, limit: null, modus: 'viele', insert: null, update: null, zurueck: false };
     const ausfuehren = async () => {
       if (q.insert) {
         const keys = Object.keys(q.insert);
@@ -214,6 +224,14 @@ function client(t, uid, log = []) {
         return { data: null, error: r.error };
       }
       const cols = q.cols === '*' ? '*' : q.cols.split(',').map((c) => ident(c.trim())).join(', ');
+      if (q.update) {
+        const keys = Object.keys(q.update);
+        log.push({ art: 'update', table, keys });
+        if (!q.wo.length) throw new Error('UPDATE ohne Bedingung');
+        const satz = keys.map((k, i) => `${ident(k)} = $${q.werte.length + i + 1}`).join(', ');
+        const r = await run(async () => (await t.db.query(`update public.${ident(table)} set ${satz} where ${q.wo.join(' and ')} returning ${cols}`, [...q.werte, ...keys.map((k) => q.update[k])])).rows);
+        return { data: q.zurueck ? r.data : null, error: r.error };
+      }
       const sql = `select ${cols} from public.${ident(table)}${q.wo.length ? ' where ' + q.wo.join(' and ') : ''}${q.order ? ' order by ' + ident(q.order) : ''}${q.limit ? ' limit ' + Number(q.limit) : ''}`;
       const r = await run(async () => (await t.db.query(sql, q.werte)).rows);
       if (r.error || q.modus === 'viele') return r;
@@ -222,8 +240,9 @@ function client(t, uid, log = []) {
       return { data: null, error: { message: 'JSON object requested, multiple (or no) rows returned', code: 'PGRST116' } };
     };
     const b = {
-      select: (cols = '*') => ((q.cols = cols), b),
+      select: (cols = '*') => ((q.cols = cols), (q.zurueck = true), b),
       insert: (row) => ((q.insert = row), b),
+      update: (row) => ((q.update = row), b),
       eq: (col, v) => (q.werte.push(v), q.wo.push(`${ident(col)} = $${q.werte.length}`), b),
       order: (col) => ((q.order = col), b),
       limit: (n) => ((q.limit = n), b),
@@ -289,6 +308,57 @@ function eingehaengt() {
     parseStaffCount('1.000') === 1000 && parseStaffCount(' 8 ') === 8 && parseStaffCount('1 000') === 1000 && parseStaffCount('ca. 8') === null && parseStaffCount('') === null && parseStaffCount('12345678') === null);
 }
 
+// ---------------------------------------------------------------- PrüfDex: das Land vom Formular bis zur Prüfliste
+async function pruefdexLandProben(t, spec, fetcher, app, ctxAT, sbFremd) {
+  const liste = (org) => buildReportHtml(org, null, []);
+  const deutsch = /DGUV|DIN |BetrSichV/;
+  const betriebe = (uid) => anzahl(t, `select count(*)::int as n from public.membership where user_id = $1`, [uid]);
+  check('Österreich: Die Prüfliste aus der echten Betriebs-Abfrage nennt die ESV 2012 und nichts Deutsches', /ESV 2012/.test(liste(ctxAT.org)) && !deutsch.test(liste(ctxAT.org)), ctxAT.org.land);
+
+  // Deutschland: nichts Zusätzliches an den Server, leer heißt Deutschland
+  const D = await t.nutzer('deutschland');
+  const logD = [];
+  const sbD = client(t, D, logD);
+  let r = await betriebAnlegen(spec, sbD, await fetcher(sbD), app.form, 'DE');
+  let ctx = await fetcher(sbD);
+  check('Deutschland: kein eigener Aufruf für das Land, Spalte bleibt leer, Prüfliste mit DGUV wie bisher', r === true && ctx.org.land === null && !logD.some((l) => l.art === 'update') && liste(ctx.org).includes('<h1>DGUV-V3-Prüfliste</h1>'), ctx?.org);
+
+  // Betrieb angelegt, Antwort verloren: Der zweite Versuch trägt nur das Land nach
+  const V = await t.nutzer('verloren');
+  const sbV = client(t, V);
+  await sbV.rpc('create_org_with_owner', { p_name: 'Erster Versuch', p_inspector_name: '', p_qualification: '', p_address: '' });
+  r = await betriebAnlegen(spec, sbV, await fetcher(sbV), app.form, 'CH');
+  ctx = await fetcher(sbV);
+  check('Antwort verloren, noch einmal: Schweiz nachgetragen, kein zweiter Betrieb', r === true && ctx.org.land === 'CH' && ctx.org.name === 'Erster Versuch' && (await betriebe(V)) === 1 && /VUV\), Art\. 32b/.test(liste(ctx.org)), ctx?.org);
+
+  // Nur das Land scheitert (Netz weg oder Recht fehlt): kein Fehler, Betrieb steht, zweiter Versuch hilft
+  for (const [was, antwort] of [['Netz weg', { data: null, error: { message: 'Failed to fetch' } }], ['0 Zeilen geändert', { data: [], error: null }]]) {
+    const S = await t.nutzer('stoerung');
+    const sbS = client(t, S);
+    const gestoert = { ...sbS, from: (tab) => ({ ...sbS.from(tab), update: () => ({ eq: () => ({ select: async () => antwort }) }) }) };
+    let geworfen = null;
+    r = null;
+    try { r = await betriebAnlegen(spec, gestoert, await fetcher(sbS), app.form, 'AT'); } catch (e) { geworfen = String(e); }
+    const danach = await fetcher(sbS);
+    const r2 = await betriebAnlegen(spec, sbS, danach, app.form, 'AT');
+    ctx = await fetcher(sbS);
+    check(`Land scheitert (${was}): kein Fehler, Betrieb steht, der zweite Versuch trägt es nach`, geworfen === null && r === false && danach?.org.land === null && r2 === true && ctx.org.land === 'AT' && (await betriebe(S)) === 1, { geworfen, r, r2, land: ctx?.org?.land });
+  }
+
+  // Nie ein vorhandenes Land überschreiben, nie als Prüfer, nie in einem fremden Betrieb
+  const sbAT = client(t, ctxAT.uid);
+  r = await betriebAnlegen(spec, sbAT, ctxAT, app.form, 'CH');
+  check('Betrieb hat schon ein Land: bleibt, wie es ist', r === true && (await fetcher(sbAT)).org.land === 'AT');
+  const logP = [];
+  r = await betriebAnlegen(spec, client(t, ctxAT.uid, logP), { org: { ...ctxAT.org, land: null }, role: 'inspector' }, app.form, 'CH');
+  check('Prüfer im Team: Land wird nicht angefasst', r === true && logP.length === 0, logP);
+  check('Fremder Betrieb: Der Server ändert nichts, Antwort „nicht gespeichert“', (await spec.saveLand(sbFremd, ctxAT.org.id, 'CH')) === false && (await fetcher(sbAT)).org.land === 'AT');
+
+  const seite = liesWeb('src/components/WebOnboarding.tsx');
+  check('Formular legt über betriebAnlegen an, zeigt den Hinweis und hält beim zweiten Mal nicht mehr auf',
+    seite.includes('await betriebAnlegen(spec, client, await fetchOrg(client), values, land)') && seite.includes('if (steht || landFehlt) return true;') && seite.includes('Nur das Land konnte nicht gespeichert werden.') && !/spec\.create\(/.test(seite));
+}
+
 // ---------------------------------------------------------------- 1) je App gegen das echte Schema
 async function pruefe(id) {
   const app = APPS[id];
@@ -331,6 +401,8 @@ async function pruefe(id) {
   const ctxX = await fetcher(sbX);
   check('zweites Konto bekommt einen eigenen Betrieb und sieht den ersten nicht',
     !!ctxX && ctxX.org.id !== ctx.org.id && ctxX.org.name === 'Fremder Betrieb' && (await sbX.from('org').select('*')).data.length === 1, ctxX?.org?.name);
+
+  if (app.proben) await app.proben(t, spec, fetcher, app, { ...ctx, uid: A }, sbX);
 
   // ---- Team-Beitritt
   if (app.modell === 'owner') {
