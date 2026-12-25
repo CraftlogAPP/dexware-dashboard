@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { artName } from '../../pruefen/landTexte';
 import { LoadGuard, useAsync } from '../../components/ui';
 import {
   FormDialog,
@@ -49,6 +50,7 @@ const CHECK_OPTIONS: { value: CheckResult; label: string }[] = [
 export function Inspections() {
   const { client, session } = useAppAuth();
   const { data: org } = useOrg();
+  const land = org?.org.land;
   const [adding, setAdding] = useState(false);
   const buero = useBueroMaengel(TOREDEX_VOR_ORT);
   const [canceling, setCanceling] = useState<Inspection | null>(null);
@@ -205,7 +207,7 @@ export function Inspections() {
               required: true,
               options: (Object.keys(INSPECTION_LABELS) as InspectionType[]).map((t) => ({
                 value: t,
-                label: INSPECTION_LABELS[t],
+                label: artName(TOREDEX_VOR_ORT, land, t, INSPECTION_LABELS[t]),
               })),
             },
             { key: 'started_at', label: 'Zeitpunkt', kind: 'datetime', required: true },
@@ -248,7 +250,7 @@ export function Inspections() {
               <option value="">Alle Prüfarten</option>
               {(Object.keys(INSPECTION_LABELS) as InspectionType[]).map((t) => (
                 <option key={t} value={t}>
-                  {INSPECTION_LABELS[t]}
+                  {artName(TOREDEX_VOR_ORT, land, t, INSPECTION_LABELS[t])}
                 </option>
               ))}
             </select>

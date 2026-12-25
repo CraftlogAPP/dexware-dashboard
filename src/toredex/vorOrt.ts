@@ -9,6 +9,7 @@ import {
   INSPECTION_HINTS,
   INSPECTION_LABELS,
   INSPECTION_SHORT,
+  NEUTRAL,
   SEVERITY_HINTS,
   SEVERITY_LABELS,
   SEVERITY_SHORT,
@@ -16,6 +17,7 @@ import {
   type DefectSeverity,
   type InspectionType,
 } from './types.ts';
+import { RECHT } from './recht.ts';
 
 /** Gratis-Grenze wie in der App (mobile/src/lib/entitlement.ts → FREE_LIMITS.gates). */
 export const FREE_GATES = 2;
@@ -58,8 +60,10 @@ export const TOREDEX_VOR_ORT: PruefConfig = {
     hint: INSPECTION_HINTS[id],
   })),
   dueKind: 'expert',
-  // Sachkundigen-Prüfung kraftbetätigter Tore: im ganzen DACH-Raum jährlich (365 Tage).
+  neutral: NEUTRAL,
+  // Sachkundigen-Prüfung kraftbetätigter Tore: im ganzen DACH-Raum jährlich (365 Tage); Frankreich alle 6 Monate (recht.ts).
   dueIntervalDays: (org) => expertIntervalDays(typeof org.land === 'string' ? org.land : null),
+  landRecht: { tabelle: RECHT, artSpalte: 'drive_type' },
   severities: (Object.keys(SEVERITY_LABELS) as DefectSeverity[]).map((id) => ({
     id,
     label: SEVERITY_LABELS[id],

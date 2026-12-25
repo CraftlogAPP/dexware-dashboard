@@ -16,12 +16,13 @@ import {
   type Site,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
-import { nurDE, ohneVorschrift, rechtssatz } from '../pruefen/berichtLand';
+import { nurDE, rechtssatzLand, artImBericht } from '../pruefen/berichtLand';
 import { altePruefungText } from '../pruefen/ohneEintrag';
 import { sonstNichtsOffen, weiterOffenHtml, type WeiterOffen } from '../pruefen/weiterOffen';
 import type { InspMeta } from './api';
 import { wasserzeichenHtml } from '../pruefen/wasserzeichen';
 import { TOREDEX_VOR_ORT } from './vorOrt';
+import { RECHT } from './recht';
 
 function esc(s: string): string {
   return s
@@ -51,7 +52,7 @@ function inspectionRow(i: InspectionWithPhotos, gates: Gate[], land: string): st
   return `<tr class="${i.canceled ? 'canceled' : ''}">
     <td>${fmtDateTime(i.started_at)}${proofStampHtml(i, fmtDateTime)}</td>
     <td>${esc(gateName(i.gate_id, gates))}</td>
-    <td>${esc(ohneVorschrift(land, INSPECTION_LABELS[i.type]))}${storno}</td>
+    <td>${esc(artImBericht(TOREDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type]))}${storno}</td>
     <td>${esc(checklistSummary(i.checklist))}${
       i.notes ? `<div class="note">Notiz: ${esc(i.notes)}</div>` : ''
     }${i.ohneEintrag ? `<div class="open">${esc(altePruefungText(TOREDEX_VOR_ORT))}</div>` : ''}</td>
@@ -86,7 +87,7 @@ function photoAppendix(
   for (const i of inspections) {
     if (i.photo_urls.length === 0) continue;
     blocks.push(`<div class="photo-group">
-      <h3>${fmtDateTime(i.started_at)} — ${esc(ohneVorschrift(land, INSPECTION_LABELS[i.type]))}${
+      <h3>${fmtDateTime(i.started_at)} — ${esc(artImBericht(TOREDEX_VOR_ORT, land, i.type, INSPECTION_LABELS[i.type]))}${
         i.canceled ? ' (STORNIERT)' : ''
       }</h3>
       <div class="photos">
@@ -207,7 +208,7 @@ export function buildReportHtml(
       : ''
   }</div>
   ${inventory}
-  <div class="legal">${esc(rechtssatz(LEGAL_BASIS, org.land))}</div>
+  <div class="legal">${rechtssatzLand(LEGAL_BASIS, RECHT, org.land, esc)}</div>
 
   <table>
     <thead>
@@ -215,7 +216,7 @@ export function buildReportHtml(
         <th>Datum / Uhrzeit</th>
         <th>Tor</th>
         <th>Prüfart</th>
-        <th>Ergebnis (Checkliste${nurDE(org.land, ' ASR A1.7 / DGUV I 208-022')})</th>
+        <th>Ergebnis (Checkliste${nurDE(org.land, ' angelehnt an ASR A1.7 / DGUV I 208-022')})</th>
         <th>GPS-Stempel</th>
         <th>Geprüft von</th>
         <th>Fotos</th>
@@ -247,7 +248,7 @@ export function buildReportHtml(
 
   ${gpsProofNote(inspections, 'Standort')}
   <div class="footer">
-    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit ToreDex — toredex.dexware.app</span>
+    <span>Einträge sind append-only dokumentiert; Korrekturen nur als gekennzeichnete Stornos. Erstellt mit ToreDex — toredex.dexware.app. ToreDex ist ein privates Produkt von Dexware, keine Behörden-App und keine Rechtsberatung.</span>
     <span>Erstellt am ${fmtDateTime(new Date().toISOString())}</span>
   </div>
 </body>

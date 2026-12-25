@@ -45,7 +45,7 @@ const DE_FEST = {
 
   leiterdex: ['(Checkliste angelehnt an DGUV-I 208-016)'],
 
-  toredex: ['(Checkliste ASR A1.7 / DGUV I 208-022)', '<td>Sachkundigen-Prüfung (ASR A1.7)</td>', '— Sachkundigen-Prüfung (ASR A1.7)</h3>'],
+  toredex: ['(Checkliste angelehnt an ASR A1.7 / DGUV I 208-022)', '<td>Sachkundigen-Prüfung (ASR A1.7)</td>', '— Sachkundigen-Prüfung (ASR A1.7)</h3>'],
 
   hebedex: ['(Ablegekriterien DGUV I 209-013)'],
 
@@ -122,6 +122,7 @@ for (const app of Object.keys(DE_FEST)) {
   console.log(app);
   for (const land of ['AT', 'CH']) {
     const html = await bericht(app, land);
+    if (DE_FEST[app].some((x) => x.startsWith('<td>Sachkundigen-Prüfung'))) check(`${land}: Name der Prüfart wie bisher, ohne die deutsche Vorschrift`, html.includes('<td>Sachkundigen-Prüfung</td>') && html.includes('— Sachkundigen-Prüfung</h3>'));
     check(`${land}: eigener Rechtssatz`, satz(html).startsWith('Grundlage: ') && EIGEN[land].test(satz(html)), satz(html));
     for (const fremd of ['DE', 'AT', 'CH'].filter((x) => x !== land)) check(`${land}: keine Vorschrift aus ${fremd}`, !stelle(html, EIGEN[fremd]), stelle(html, EIGEN[fremd]));
   }

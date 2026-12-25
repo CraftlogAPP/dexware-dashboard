@@ -3,6 +3,7 @@ import { FileDown } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useAppAuth } from '../../auth/AppAuthContext';
 import { useOrg } from '../../components/OrgContext';
+import { ohneQuelle } from '../../pruefen/landTexte';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { useAusAdresse } from '../../lib/ausAdresse';
 import { fmtDate, parseLocalDate, toInputDate } from '../../lib/format';
@@ -84,8 +85,8 @@ export function Report() {
     <>
       <h1>Prüfbericht-PDF</h1>
       <p className="muted" style={{ marginTop: -6 }}>
-        Prüfbericht kraftbetätigte Tore je Objekt und Zeitraum — mit Rechtsgrundlage
-        (BetrSichV / ASR A1.7 / DGUV I 208-022), Checklisten-Ergebnissen,
+        Prüfbericht kraftbetätigte Tore je Objekt und Zeitraum —{' '}
+        {ohneQuelle(orgCtx?.org.land, 'mit Rechtsgrundlage (BetrSichV / ASR A1.7 / DGUV I 208-022)')}, Checklisten-Ergebnissen,
         Tor-Inventar inkl. Torart/Antrieb/Baujahr, Mängel-Liste im
         Ampelverfahren, GPS-Stempeln und Foto-Anhang. {pdfSaveHint()}
       </p>
