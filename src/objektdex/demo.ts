@@ -27,7 +27,7 @@ type S = Pick<OdService, 'name' | 'template_key' | 'cadence' | 'weekdays' | 'mon
 
 const PROPS: [P, S[]][] = [
   [
-    { name: 'WEG Lindenstraße 12', address: 'Lindenstraße 12, 80331 München', lat: 48.1372, lng: 11.5755, customer_name: 'Hausverwaltung Meier GmbH', customer_contact: '089 123 456', contact_person: 'Herr Kraus (Beirat), EG links' },
+    { name: 'WEG Lindenstraße 12', address: 'Lindenstraße 12, 80331 München', lat: 48.1372, lng: 11.5755, customer_name: 'Hausverwaltung Meier GmbH', customer_contact: '089 99998 001', contact_person: 'Herr Kraus (Beirat), EG links' },
     [
       { name: 'Treppenhausreinigung', template_key: 'stairs', cadence: 'weekly', weekdays: [1, 4], month_day: null },
       { name: 'Mülltonnen raus/rein', template_key: 'bins', cadence: 'weekly', weekdays: [2], month_day: null },
@@ -53,7 +53,7 @@ const PROPS: [P, S[]][] = [
     ],
   ],
   [
-    { name: 'Seniorenwohnen Parkblick', address: 'Parkweg 7, 80339 München', lat: 48.1398, lng: 11.5486, customer_name: 'Verwaltung Berger', customer_contact: '089 987 654' },
+    { name: 'Seniorenwohnen Parkblick', address: 'Parkweg 7, 80339 München', lat: 48.1398, lng: 11.5486, customer_name: 'Verwaltung Berger', customer_contact: '089 99998 002' },
     [
       { name: 'Treppenhausreinigung', template_key: 'stairs', cadence: 'weekly', weekdays: [1], month_day: null },
       { name: 'Mülltonnen raus/rein', template_key: 'bins', cadence: 'weekly', weekdays: [4], month_day: null },
@@ -248,7 +248,7 @@ function demoWinterdex(): WdQuelle {
     lat,
     lng,
     customer_name: customer,
-    customer_contact: customer ? '089 555 01' + n : null,
+    customer_contact: customer ? '089 99998 01' + n : null,
     areas,
     notes,
     active,

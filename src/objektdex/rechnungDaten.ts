@@ -115,7 +115,7 @@ export function rechnungDemo(orgName: string, land: 'DE' | 'AT' | 'CH' = 'DE'): 
     name: orgName,
     anschrift: 'Lindenweg 4\n80331 München',
     email: 'info@beispiel.example',
-    telefon: '089 1234567',
+    telefon: '089 99998000',
     steuernummer: '143/123/45678',
     iban: 'DE89370400440532013000',
     bic: 'COBADEFFXXX',

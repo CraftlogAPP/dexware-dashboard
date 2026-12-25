@@ -84,15 +84,17 @@ function seed(): Store {
     deleted_at: null,
     updated_at: created,
   });
+  // Nummern, die niemandem gehören (Bundesnetzagentur, „Drama Numbers“): 0171 39200 00–99; im Festnetz beginnt nach der
+  // Vorwahl keine Nummer mit 0. Adressen ohne Postleitzahl, die Betriebe sind erfunden.
   const customers = [
-    c('Familie Maier', '+49 171 2345678', 'Hauptstraße 5, 84028 Landshut', [48.5441, 12.1462], 'Hund im Garten — klingeln und warten'),
-    c('Bäckerei Huber', '+49 871 44310', 'Altstadt 112, 84028 Landshut', [48.5369, 12.1526]),
-    c('Hausverwaltung Sonnhof', '+49 871 99020', 'Seligenthaler Str. 30, 84034 Landshut', [48.5412, 12.1398], 'Schlüssel beim Hausmeister, Wohnung 3 OG'),
-    c('Dr. Schneider', '+49 160 9988776', 'Am Hofgarten 7, 84036 Landshut', [48.5331, 12.1586]),
-    c('Kita Sonnenschein', '+49 871 22113', 'Ludmillastraße 4, 84034 Landshut', [48.5447, 12.1561], 'Nur zwischen 9 und 14 Uhr'),
-    c('Weber Immobilien', '+49 871 55667', 'Ländtorplatz 2, 84028 Landshut', [48.5386, 12.1491]),
-    c('Herr Yilmaz', '+49 152 3344556', 'Veldener Str. 88, 84036 Landshut', [48.5291, 12.1302]),
-    c('Gasthof zur Post', '+49 871 12345', 'Dorfplatz 1, 84032 Altdorf', [48.5611, 12.1112]),
+    c('Familie Maier', '+49 171 3920001', 'Hauptstraße 5, Landshut', [48.5441, 12.1462], 'Hund im Garten — klingeln und warten'),
+    c('Bäckerei Huber', '+49 871 044310', 'Altstadt 112, Landshut', [48.5369, 12.1526]),
+    c('Hausverwaltung Sonnhof', '+49 871 099020', 'Seligenthaler Str. 30, Landshut', [48.5412, 12.1398], 'Schlüssel beim Hausmeister, Wohnung 3 OG'),
+    c('Dr. Schneider', '+49 171 3920002', 'Am Hofgarten 7, Landshut', [48.5331, 12.1586]),
+    c('Kita Sonnenschein', '+49 871 022113', 'Ludmillastraße 4, Landshut', [48.5447, 12.1561], 'Nur zwischen 9 und 14 Uhr'),
+    c('Weber Immobilien', '+49 871 055667', 'Ländtorplatz 2, Landshut', [48.5386, 12.1491]),
+    c('Herr Yilmaz', '+49 171 3920003', 'Veldener Str. 88, Landshut', [48.5291, 12.1302]),
+    c('Gasthof zur Post', '+49 871 012345', 'Dorfplatz 1, Altdorf', [48.5611, 12.1112]),
   ];
   const cust = (i: number) => customers[i];
 
@@ -189,7 +191,7 @@ function seed(): Store {
   job({ title: 'Heizkörper entlüften (8 Stück)', ...forCustomer(2), scheduled_at: at(0, 15, 30), duration_min: 60, assignee_id: 'u-jonas', status: 'seen', seen_at: ago(20) });
   job({ title: 'Angebot vor Ort: Bad', ...forCustomer(6), lat: null, lng: null, scheduled_at: at(0, 16, 0), duration_min: 30, status: 'new' });
   job({ title: 'Warmwasser fällt aus', ...forCustomer(7), scheduled_at: at(0, 12, 0), duration_min: 60, status: 'new', urgent: true });
-  job({ title: 'Silikonfugen Dusche erneuern', customer_name: 'Frau Lindner', customer_phone: '+49 151 1212121', address: 'Bahnhofplatz 3, 84032 Landshut', status: 'new' });
+  job({ title: 'Silikonfugen Dusche erneuern', customer_name: 'Frau Lindner', customer_phone: '+49 171 3920004', address: 'Bahnhofplatz 3, Landshut', status: 'new' });
 
   const late = job({ title: 'Druckminderer prüfen', ...forCustomer(5), scheduled_at: at(-1, 15, 0), duration_min: 60, assignee_id: 'u-jonas', status: 'seen' });
   late.seen_at = ago(60 * 20);
