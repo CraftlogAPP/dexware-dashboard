@@ -5,7 +5,8 @@
 // Namen, Adressen, Telefonnummern und E-Mails sind ausgedacht (example.com, Nullen-Nummern).
 
 import type { Member } from '../lib/orgApi';
-import type { InstData, OrgSettingsInput } from './data';
+import type { InstData } from './data';
+import { eintragen } from './einstellungenAendern';
 import {
   SERVICE_TYPES,
   leakInfoFromJobs,
@@ -664,13 +665,13 @@ export function createDemoStore(onOrgChange: (org: InstOrg) => void): DemoStore 
           .filter((r) => r.scheduled_at && r.scheduled_at >= from.toISOString() && r.status !== 'done' && r.status !== 'dismissed')
           .sort((a, b) => (a.scheduled_at ?? '').localeCompare(b.scheduled_at ?? '')),
       ),
-    saveOrgSettings: async (_orgId, input: OrgSettingsInput) => {
-      Object.assign(org, structuredClone(input));
+    saveOrgSettings: async (_orgId, { preise, ...input }) => {
+      Object.assign(org, input, preise ? { maintenance_prices: eintragen(org.maintenance_prices as Record<string, number>, preise) } : {});
       await wait(null, 250);
       onOrgChange(structuredClone(org));
     },
-    saveRegion: async (_orgId, region: string | null, legal: Record<string, string>) => {
-      Object.assign(org, { region, legal: structuredClone(legal) });
+    saveRegion: async (_orgId, { region, ...nummern }) => {
+      Object.assign(org, region !== undefined ? { region } : {}, { legal: eintragen(org.legal as Record<string, string>, nummern) });
       await wait(null, 250);
       onOrgChange(structuredClone(org));
     },

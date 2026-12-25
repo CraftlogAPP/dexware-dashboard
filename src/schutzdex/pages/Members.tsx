@@ -13,11 +13,13 @@ import {
   fetchMembers,
   insertMember,
   updateMember,
+  type MemberInput,
 } from '../api';
 import { bueroStand } from '../bueroStand';
 import { memberStatusBadge, memberStatusLabel } from '../vorOrt/due';
 import { MEMBER_GATE_TEXT, memberGate, schutzProStand } from '../pro';
 import { istGratisGrenze } from '../../lib/proStand';
+import { useStaende } from '../../lib/useStaende';
 import type { Briefing, Completion, Member } from '../types';
 
 interface Data {
@@ -30,6 +32,7 @@ export function Members() {
   const { app, client, session } = useAppAuth();
   const { data: org } = useOrg();
   const [editing, setEditing] = useState<Member | 'new' | null>(null);
+  const mitStaenden = useStaende<MemberInput>();
 
   const state = useAsync<Data>(async () => {
     const [members, briefings, completions] = await Promise.all([
@@ -67,7 +70,7 @@ export function Members() {
         await einmalAnlegen(client, 'member', versuch, input, anlegen, (id) => updateMember(client, id, input));
       } else if (editing) {
         await grenze();
-        await updateMember(client, editing.id, input);
+        await mitStaenden(editing.id, editing, input, (staende) => updateMember(client, editing.id, input, staende));
       }
     } catch (e) {
       // Lehnt der Server wegen der Gratis-Grenze ab (falls ein Nachtrag sie dort prüft): derselbe Hinweis

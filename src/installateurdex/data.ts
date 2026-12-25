@@ -28,6 +28,7 @@ import {
   type Slot,
 } from './types';
 import { isSafeImgSrc } from '../lib/imgSrc';
+import { eintragen, type OrgSettingsAenderung, type RegionInput } from './einstellungenAendern';
 
 export interface OrgSettingsInput {
   public_phone: string | null;
@@ -84,9 +85,10 @@ export interface InstData {
   proposeSlots(id: string, slots: Slot[]): Promise<string>;
   /** Vom Kunden gewählte Termine ab `from`, aufsteigend (ohne erledigte/abgelehnte Anfragen). */
   appointments(from: Date): Promise<ServiceRequest[]>;
-  saveOrgSettings(orgId: string, input: OrgSettingsInput): Promise<void>;
+  /** nur Geändertes (einstellungenAendern.ts) */
+  saveOrgSettings(orgId: string, input: OrgSettingsAenderung): Promise<void>;
   /** Bundesland + Berechtigungsnummern (region.sql; nur Inhaber — RLS org_update). */
-  saveRegion(orgId: string, region: string | null, legal: Record<string, string>): Promise<void>;
+  saveRegion(orgId: string, input: Partial<RegionInput>): Promise<void>;
   reminders(limit: number): Promise<ReminderLog[]>;
   members(): Promise<Member[]>;
   /** Kundenportal „Mein Zuhause“ je Objekt freigeben (nur Inhaber — RLS site_update; nur mit Kunden-E-Mail wie die App). */
@@ -524,18 +526,38 @@ export function supabaseData(sb: SupabaseClient): InstData {
       return withRequestPhotos((data ?? []) as ServiceRequest[]);
     },
 
-    async saveOrgSettings(orgId, input) {
-      // org_update-Policy: nur Inhaber. plan/extra_seats schützt der Trigger org_protect_plan.
-      const { error } = await sb.from('org').update(input).eq('id', orgId);
-      if (error) fail('Einstellungen konnten nicht gespeichert werden', error);
+    async saveOrgSettings(orgId, { preise, ...input }) {
+      const text = 'Einstellungen konnten nicht gespeichert werden';
+      const neu: Partial<OrgSettingsInput> = { ...input };
+      if (preise) {
+        const da = await sb.from('org').select('maintenance_prices').eq('id', orgId).maybeSingle();
+        if (da.error) fail(text, da.error);
+        neu.maintenance_prices = eintragen(da.data?.maintenance_prices as Record<string, number> | null | undefined, preise);
+      }
+      if (!Object.keys(neu).length) return;
+      // org_update-Policy: nur Inhaber, sonst ändert der Server still nichts. plan/extra_seats schützt der Trigger org_protect_plan.
+      const { data, error } = await sb.from('org').update(neu).eq('id', orgId).select('id');
+      if (error) fail(text, error);
+      if (!data?.length) fail(text, { code: '42501', message: '' });
     },
 
-    async saveRegion(orgId, region, legal) {
-      const { error } = await sb.from('org').update({ region, legal }).eq('id', orgId);
+    async saveRegion(orgId, { region, ...nummern }) {
+      const text = 'Bundesland konnte nicht gespeichert werden';
+      const mitNummern = Object.keys(nummern).length > 0;
+      if (region === undefined && !mitNummern) return;
+      const da = mitNummern ? await sb.from('org').select('legal').eq('id', orgId).maybeSingle() : null;
+      const { data, error } = da?.error
+        ? { data: null, error: da.error }
+        : await sb
+            .from('org')
+            .update({ ...(region !== undefined ? { region } : {}), ...(da ? { legal: eintragen(da.data?.legal as Record<string, string> | null | undefined, nummern) } : {}) })
+            .eq('id', orgId)
+            .select('id');
       if (error && /region|legal/.test(error.message) && /column|schema cache/i.test(error.message)) {
         throw new Error('Die Datenbank kennt das Bundesland noch nicht — das Datenbank-Update (region.sql) muss erst eingespielt werden.');
       }
-      if (error) fail('Bundesland konnte nicht gespeichert werden', error);
+      if (error) fail(text, error);
+      if (!data?.length) fail(text, { code: '42501', message: '' });
     },
 
     async reminders(limit) {

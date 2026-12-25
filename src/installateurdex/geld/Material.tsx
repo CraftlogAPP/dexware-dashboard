@@ -9,7 +9,8 @@ import { FileUp, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Modal } from '../../components/form';
 import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { useInst } from '../context';
-import { planArticleImport, type Catalog, type StoredArticle, type StoredProfile } from './api';
+import { planArticleImport, type ArtikelEingabe, type Catalog, type StoredArticle, type StoredProfile } from './api';
+import { useStaende } from '../../lib/useStaende';
 import { costCents, decodeBytes, DEFAULT_PRICING, parseArticles, parseMoney, saleCents, type Article, type ParseResult, type PricingRule } from './articles';
 import { euro } from './invoice';
 import { errText } from './util';
@@ -452,7 +453,7 @@ function ImportSection({ suppliers, draftRule, onChanged }: { suppliers: Catalog
 }
 
 /** `neueId`: feste Kennung eines neuen Artikels — ein zweites Tippen nach verlorener Antwort trifft denselben */
-type Edit = Partial<StoredArticle> & { priceText?: string; neueId?: string };
+type Edit = Partial<StoredArticle> & { priceText?: string; neueId?: string; offen?: StoredArticle };
 
 function OwnArticles({ version, onChanged }: { version: number; onChanged: () => void }) {
   const { ext, org } = useInst();
@@ -460,6 +461,7 @@ function OwnArticles({ version, onChanged }: { version: number; onChanged: () =>
   const [q, setQ] = useState('');
   const [debounced, setDebounced] = useState('');
   const [edit, setEdit] = useState<Edit | null>(null);
+  const mitStaenden = useStaende<ArtikelEingabe>();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
@@ -478,7 +480,10 @@ function OwnArticles({ version, onChanged }: { version: number; onChanged: () =>
     setBusy(true);
     setErr(null);
     try {
-      await geld.saveArticle(org.id, { id: edit.id ?? edit.neueId, supplier: '', no: edit.no?.trim() || undefined, name, unit: edit.unit || 'Stk', priceCents: price, priceKind: 'sale' });
+      const neu: ArtikelEingabe = { no: edit.no?.trim() || undefined, name, unit: edit.unit || 'Stk', priceCents: price };
+      const { offen } = edit;
+      if (offen) await mitStaenden(offen.id, offen, neu, (staende) => geld.updateArticle(offen.id, neu, staende));
+      else await geld.saveArticle(org.id, { ...neu, id: edit.neueId, supplier: '', priceKind: 'sale' });
       setEdit(null);
       onChanged();
     } catch (e) {
@@ -555,7 +560,7 @@ function OwnArticles({ version, onChanged }: { version: number; onChanged: () =>
                       className="btn ghost small"
                       onClick={() => {
                         setErr(null);
-                        setEdit({ ...a, priceText: (a.priceCents / 100).toFixed(2).replace('.', ',') });
+                        setEdit({ ...a, offen: a, priceText: (a.priceCents / 100).toFixed(2).replace('.', ',') });
                       }}
                       aria-label={`${a.name} bearbeiten`}
                     >

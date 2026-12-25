@@ -6,6 +6,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { dbFehlerArt } from '../../lib/orgApi';
+import { geaendertSeit } from '../../lib/nurGeaendert';
 import { fetchAllRows } from '../fetchAll';
 import type { AccountingSettings } from './accountingExport';
 import { articleNoOf, matchArticle, saleCents, type Article, type PricingRule } from './articles';
@@ -64,6 +65,7 @@ export type StoredProfile = InvoiceProfile & {
 /** Geänderte Felder fürs Speichern, oder eine Funktion, die sie aus dem frisch gelesenen Stand rechnet */
 export type ProfilAenderung = Partial<StoredProfile> | ((frisch: StoredProfile) => Partial<StoredProfile>);
 
+export type ArtikelEingabe = Pick<Article, 'no' | 'name' | 'unit' | 'priceCents'>;
 export type StoredArticle = Article & { id: string; usedAt?: string; updatedAt?: string };
 export interface Catalog {
   supplier: string;
@@ -153,6 +155,8 @@ export interface GeldData {
   searchArticles(q: string, limit: number, onlySupplier?: string): Promise<StoredArticle[]>;
   catalogs(): Promise<Catalog[]>;
   saveArticle(orgId: string, a: Article & { id?: string }): Promise<StoredArticle>;
+  /** Eigenen Artikel ändern: nur, was sich gegenüber `staende` (lib/useStaende.ts) geändert hat */
+  updateArticle(id: string, a: ArtikelEingabe, staende: readonly ArtikelEingabe[]): Promise<void>;
   deleteArticle(id: string): Promise<void>;
   deleteCatalog(orgId: string, supplier: string): Promise<void>;
   /** Import-Baustein: Artikel ohne Nummer dieses Großhändlers vorher entfernen (wie App importArticles). */
@@ -725,6 +729,15 @@ export function supabaseGeld(sb: SupabaseClient): GeldData {
         dbError('Artikel konnte nicht gespeichert werden', error);
       }
       return articleFromRow(data as Row);
+    },
+    async updateArticle(id, a, staende) {
+      const spalten = (x: ArtikelEingabe) => ({ no: x.no?.trim() || null, name: x.name.trim().slice(0, 200), unit: (x.unit || 'Stk').slice(0, 12), price_cents: Math.max(0, Math.round(x.priceCents)) });
+      const neu = geaendertSeit(staende.map(spalten), spalten(a));
+      if (!Object.keys(neu).length) return;
+      const { data, error } = await sb.from('article').update(neu).eq('id', id).select('id');
+      if (error?.code === '23505') throw new Error('Diese Artikelnummer gibt es schon.');
+      if (error?.code === '42501' || (!error && !data?.length)) throw new Error('Artikel pflegt nur der Inhaber, oder der Artikel ist inzwischen gelöscht. Bitte neu laden.');
+      if (error) dbError('Artikel konnte nicht gespeichert werden', error);
     },
     async deleteArticle(id) {
       const { error } = await sb.from('article').delete().eq('id', id);

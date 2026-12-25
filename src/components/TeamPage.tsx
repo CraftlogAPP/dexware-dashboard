@@ -29,8 +29,12 @@ import { fmtDate } from '../lib/format';
 import { inSuite } from '../apps/registry';
 import { prueffristAusEingabe, prueffristText } from '../lib/prueffrist';
 import { landWahl } from '../lib/landName';
+import { geaendertSeit } from '../lib/nurGeaendert';
+import { useStaende } from '../lib/useStaende';
 import { $t, $tj } from '../i18n/index.ts';
 import '../i18n/de/rahmen.ts';
+
+type BetriebStand = Parameters<typeof updateOrg>[2];
 
 /** Was beim Inhaber bleibt, wenn er einen Verwalter ernennt (Rückfrage wie die App) */
 const BESTAND: Record<string, string> = {
@@ -106,15 +110,18 @@ export function TeamPage() {
   const [inviteBusy, setInviteBusy] = useState(false);
   const [inviteError, setInviteError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [editingOrg, setEditingOrg] = useState(false);
+  // Stand beim Öffnen: Das Speichern schickt nur, was hier geändert wurde (Name, Land und Prüffrist einzeln)
+  const [editingOrg, setEditingOrg] = useState<BetriebStand | null>(null);
+  const mitStaenden = useStaende<BetriebStand>();
 
   async function onSaveOrg(v: FormValues) {
-    if (!orgCtx) throw new Error($t('rahmen.components.TeamPage.keinBetriebGeladen'));
-    await updateOrg(client, orgCtx.org.id, {
+    if (!orgCtx || !editingOrg) throw new Error($t('rahmen.components.TeamPage.keinBetriebGeladen'));
+    const neu: BetriebStand = {
       name: s(v.name),
       ...(hasLand ? { land: s(v.land) as Org['land'] } : {}),
       ...(hatPrueffrist ? { expert_interval_days: prueffristAusEingabe(v.expert_interval_days) } : {}),
-    });
+    };
+    await mitStaenden(orgCtx.org.id, editingOrg, neu, (staende) => updateOrg(client, orgCtx.org.id, geaendertSeit(staende, neu)));
     reloadOrg();
   }
 
@@ -185,7 +192,7 @@ export function TeamPage() {
           <div className="section-head" style={{ margin: 0 }}>
             <h2>{$t('rahmen.components.TeamPage.betrieb')}</h2>
             {isOwner && (
-              <button className="btn ghost small" onClick={() => setEditingOrg(true)}>
+              <button className="btn ghost small" onClick={() => setEditingOrg({ name: orgCtx.org.name, land: orgCtx.org.land, expert_interval_days: prueffrist })}>
                 {$t('rahmen.components.TeamPage.bearbeiten')}
               </button>
             )}
@@ -412,7 +419,7 @@ export function TeamPage() {
       {editingOrg && orgCtx && (
         <FormDialog
           title={$t('rahmen.components.TeamPage.betriebBearbeiten')}
-          onClose={() => setEditingOrg(false)}
+          onClose={() => setEditingOrg(null)}
           onSave={onSaveOrg}
           fields={[
             { key: 'name', label: $t('rahmen.components.TeamPage.nameDesBetriebs'), required: true },

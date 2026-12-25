@@ -5,7 +5,8 @@ import { useOrg } from '../../components/OrgContext';
 import { LoadGuard, useAsync } from '../../components/ui';
 import { FormDialog, orNull, s, type FormValues } from '../../components/form';
 import { festeId, type Versuch } from '../../lib/einmal';
-import { deleteCustomer, fetchCustomers, fetchDevices, fetchInspectionMeta, saveCustomer, type InspMeta } from '../api';
+import { useStaende } from '../../lib/useStaende';
+import { deleteCustomer, fetchCustomers, fetchDevices, fetchInspectionMeta, saveCustomer, updateCustomer, type InspMeta } from '../api';
 import { geraeteStand, lastInspectionByDevice } from '../labels';
 import type { Customer, Device } from '../types';
 
@@ -20,6 +21,7 @@ export function Customers() {
   const { client } = useAppAuth();
   const { data: org } = useOrg();
   const [editing, setEditing] = useState<Customer | 'new' | null>(null);
+  const mitStaenden = useStaende<Pick<Customer, 'name' | 'address' | 'contact'>>();
 
   const state = useAsync<Data>(async () => {
     const [customers, devices, meta] = await Promise.all([
@@ -32,17 +34,9 @@ export function Customers() {
 
   async function onSave(v: FormValues, versuch: Versuch) {
     if (!org) throw new Error('Kein Betrieb geladen');
-    await saveCustomer(
-      client,
-      org.org.id,
-      {
-        name: s(v.name),
-        address: orNull(v.address),
-        contact: orNull(v.contact),
-      },
-      editing === 'new' ? undefined : (editing ?? undefined),
-      editing === 'new' ? festeId(versuch) : undefined,
-    );
+    const input = { name: s(v.name), address: orNull(v.address), contact: orNull(v.contact) };
+    if (editing && editing !== 'new') await mitStaenden(editing.id, editing, input, (staende) => updateCustomer(client, editing.id, staende, input));
+    else await saveCustomer(client, org.org.id, input, festeId(versuch));
     state.reload();
   }
 

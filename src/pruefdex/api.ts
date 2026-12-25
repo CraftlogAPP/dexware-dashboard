@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { signPhotos } from '../lib/photos';
 import { withGpsProof } from '../lib/gpsProof';
 import { dbFehlerArt, fail } from '../lib/orgApi';
+import { geaendertSeit } from '../lib/nurGeaendert';
 import { einmalAnlegen, type Versuch } from '../lib/einmal';
 import { fetchAllOf, fetchLatestWindow } from '../lib/completeQueries';
 import type {
@@ -105,16 +106,15 @@ export function customerRow(orgId: string, input: CustomerInput, existing?: Cust
   };
 }
 
-/** Kunde anlegen/ändern — Upsert wie app-seitiges saveCustomer. */
+/** Kunde anlegen — Upsert wie app-seitiges saveCustomer. */
 export async function saveCustomer(
   sb: SupabaseClient,
   orgId: string,
   input: CustomerInput,
-  existing?: Customer,
-  /** Neu: feste Kennung aus dem Formular — ein zweites Senden trifft denselben Kunden */
-  neueId?: string,
+  /** feste Kennung aus dem Formular — ein zweites Senden trifft denselben Kunden */
+  neueId: string,
 ): Promise<void> {
-  const { error } = await sb.from('customer').upsert({ ...customerRow(orgId, input, existing), ...(neueId ? { id: neueId } : {}) });
+  const { error } = await sb.from('customer').upsert({ ...customerRow(orgId, input), id: neueId });
   if (error) fail('Kunde konnte nicht gespeichert werden', error);
 }
 
@@ -150,6 +150,15 @@ export function withTimeout<T>(p: PromiseLike<T>, ms: number): Promise<T> {
       },
     );
   });
+}
+
+/** Kunde ändern: nur, was hier geändert wurde. `staende` siehe lib/useStaende.ts */
+export async function updateCustomer(sb: SupabaseClient, id: string, staende: readonly CustomerInput[], input: CustomerInput): Promise<void> {
+  const neu = geaendertSeit(staende, input);
+  if (!Object.keys(neu).length) return;
+  const { data, error } = await sb.from('customer').update(neu).eq('id', id).select('id');
+  if (error) fail('Kunde konnte nicht gespeichert werden', error);
+  if (!data?.length) fail('Kunde konnte nicht gespeichert werden', { code: '42501', message: '' });
 }
 
 type InsertError = { code?: string; message: string; details?: string | null };

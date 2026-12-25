@@ -207,10 +207,14 @@ export function verwalterFrage(email: string, befoerdern: boolean, workerLabel: 
 export async function updateOrg(
   sb: SupabaseClient,
   orgId: string,
-  input: { name: string; land?: Org['land']; expert_interval_days?: number },
+  /** nur, was geändert wurde */
+  input: { name?: string; land?: Org['land']; expert_interval_days?: number },
 ): Promise<void> {
-  const { error } = await sb.from('org').update(input).eq('id', orgId);
+  if (!Object.keys(input).length) return;
+  const { data, error } = await sb.from('org').update(input).eq('id', orgId).select('id');
   if (error) fail($t('rahmen.lib.orgApi.betriebKonnteNichtGespeichert'), error);
+  // Fehlt das Recht, ändert der Server still nichts
+  if (!data?.length) fail($t('rahmen.lib.orgApi.betriebKonnteNichtGespeichert'), { code: '42501', message: '' });
 }
 
 export interface TeamCode {

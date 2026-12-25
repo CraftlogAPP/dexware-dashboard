@@ -3,6 +3,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail } from '../../lib/orgApi';
+import { geaendertSeit } from '../../lib/nurGeaendert';
 import { fetchAllRows } from '../fetchAll';
 import type { FgasJob, FixJob } from './logic';
 
@@ -40,7 +41,8 @@ export interface AuswertungData {
    */
   markContract(assetId: string, contractPrice?: number): Promise<void>;
   helperListing(orgId: string): Promise<HelperListing>;
-  saveHelperListing(orgId: string, p: HelperListingInput): Promise<void>;
+  /** nur, was sich gegenüber `staende` (lib/useStaende.ts) geändert hat */
+  saveHelperListing(orgId: string, p: HelperListingInput, staende: readonly HelperListingInput[]): Promise<void>;
 }
 
 const FIX_COLS = 'id, item_id, type, started_at, work_done, follow_up, canceled';
@@ -134,17 +136,25 @@ export function supabaseAuswertung(sb: SupabaseClient): AuswertungData {
       };
     },
 
-    async saveHelperListing(orgId, p) {
-      // wie saveHelperListing in der App; die Ortsmitte (helper_lat/lng) bleibt, solange PLZ/Ort gleich sind
+    async saveHelperListing(orgId, p, staende) {
+      const ort = { helper_zip: p.zip.trim() || null, helper_city: p.city.trim() || null };
+      const spalten = (x: HelperListingInput) => ({
+        helper_listed: x.listed,
+        helper_zip: x.zip.trim() || null,
+        helper_city: x.city.trim() || null,
+        helper_trades: [...x.trades].sort(),
+        helper_blurb: x.blurb.trim() || null,
+      });
+      const neu = geaendertSeit(staende.map(spalten), spalten(p));
+      if (!Object.keys(neu).length) return;
+      // PLZ und Ort gehen zusammen. Wie saveHelperListing in der App: Die Ortsmitte (helper_lat/lng) bleibt, solange beide gleich sind
+      const mitOrt = 'helper_zip' in neu || 'helper_city' in neu;
       const { data, error } = await sb
         .from('org')
         .update({
-          helper_listed: p.listed,
-          helper_zip: p.zip.trim() || null,
-          helper_city: p.city.trim() || null,
-          helper_trades: p.trades,
-          helper_blurb: p.blurb.trim() || null,
-          ...(p.clearGeo ? { helper_lat: null, helper_lng: null } : {}),
+          ...neu,
+          ...('helper_trades' in neu ? { helper_trades: p.trades } : {}),
+          ...(mitOrt ? { ...ort, helper_lat: null, helper_lng: null } : {}),
         })
         .eq('id', orgId)
         .select('id');

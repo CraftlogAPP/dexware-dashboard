@@ -12,6 +12,7 @@ import { openReportWindow } from '../../lib/print';
 import { useInst } from '../context';
 import { isProOrg, mailHref } from '../types';
 import { AusgangOffen, catalogPrices, learnPrices, SchonAusgestellt, type GeldData, type StoredArticle, type StoredInvoice, type StoredProfile } from './api';
+import { EntwurfGeaendert, istBekannt, type EntwurfStand } from './entwurfStand';
 import { DEFAULT_PRICING, saleCents, toInvoiceLine, type PricingRule } from './articles';
 import {
   activeDeductions,
@@ -33,6 +34,8 @@ import {
   REMINDER_LABELS,
   reminderText,
   satzDesBetriebs,
+  satzFuerNeues,
+  satzGueltig,
   totals,
   validate,
   type AdvanceSource,
@@ -164,6 +167,10 @@ function Editor({ initial }: { initial: Loaded }) {
   /** zuletzt gezeigter Stand und ob der Beleg noch offen ist, für die Zeit, in der vor dem Ausstellen das Angebot gesucht wird */
   const aktuell = useRef({ draft, siteId });
   aktuell.current = { draft, siteId };
+  /** Stände dieses Entwurfs, die man hier kennt: geladen oder von hier gesendet (entwurfStand.ts) */
+  const bekannt = useRef<EntwurfStand[]>(initial.stored ? [initial.stored] : []);
+  /** Stand vom Server, wenn ihn inzwischen jemand anderes geändert hat: Die Seite fragt, was gelten soll */
+  const [anderer, setAnderer] = useState<StoredInvoice | null>(null);
   const offen = useRef(true);
   useEffect(() => {
     offen.current = true;
@@ -247,7 +254,7 @@ function Editor({ initial }: { initial: Loaded }) {
     setKeys((k) => [...k, nextKey.current++]);
   };
   const addLine = (kind: InvoiceLine['kind']) => {
-    const rate = draft.vatMode === 'normal' ? profile.vatRate : 0;
+    const rate = satzFuerNeues(draft, profile);
     // wie App addLine
     appendLine(
       kind === 'labor'
@@ -264,6 +271,8 @@ function Editor({ initial }: { initial: Loaded }) {
     setDraft((d) => ({ ...d, lines: d.lines.filter((_, j) => j !== i) }));
     setKeys((k) => k.filter((_, j) => j !== i));
   };
+  /** Positionen mit einem anderen Satz als dem heutigen des Betriebs (z. B. Entwurf von früher): Der steht dann mit dabei */
+  const andererSatz = draft.vatMode === 'normal' && draft.lines.some((l) => !l.totalDiscount && satzGueltig(l.vatRate) && l.vatRate !== profile.vatRate);
   const setVatMode = (m: VatMode) => setD({ vatMode: m, lines: draft.lines.map((l) => ({ ...l, vatRate: m === 'normal' ? profile.vatRate : 0 })) });
   const r = draft.recipient;
   const setR = (patch: Partial<InvoiceDraft['recipient']>) => setD({ recipient: { ...r, ...patch } });
@@ -276,6 +285,8 @@ function Editor({ initial }: { initial: Loaded }) {
 
   function adopt(next: StoredInvoice | null) {
     if (!next) return;
+    bekannt.current = [next];
+    setAnderer(null);
     setStored(next);
     const d = next.status === 'draft' ? entwurfErgaenzen(next.data, profile) : next.data; // Rabatt je Satz: kann eine Zeile mehr haben
     setDraft(d);
@@ -294,7 +305,14 @@ function Editor({ initial }: { initial: Loaded }) {
 
   /** Entwurf speichern + Preisliste lernt mit (wie App persist). Liefert die ID. */
   async function persist(): Promise<string> {
-    const id = await geld.saveDraft({ id: stored?.id ?? neueId, orgId: org.id, kind: draft.kind, siteId, inspectionId: stored?.inspectionId ?? initial.inspectionId, data: draft });
+    const belegId = stored?.id ?? neueId;
+    // Ein neuer Beleg, der noch nie hinausging, kann am Server nicht stehen
+    if (bekannt.current.length) {
+      const server = await geld.invoice(belegId);
+      if (server?.status === 'draft' && !istBekannt(server, bekannt.current)) throw new EntwurfGeaendert(server);
+    }
+    bekannt.current.push({ kind: draft.kind, siteId, data: draft });
+    const id = await geld.saveDraft({ id: belegId, orgId: org.id, kind: draft.kind, siteId, inspectionId: stored?.inspectionId ?? initial.inspectionId, data: draft });
     // Gelernt wird in die Preisliste, wie sie am Server steht: Die App kann inzwischen andere Artikel dazugelernt haben
     const gelernt = (p: StoredProfile): Partial<StoredProfile> => {
       const materialPrices = learnPrices(p, draft.lines);
@@ -313,10 +331,12 @@ function Editor({ initial }: { initial: Loaded }) {
     if (busy) return;
     setBusy(label);
     setNotice(null);
+    setAnderer(null);
     try {
       await fn();
     } catch (e) {
-      if (e instanceof SchonAusgestellt) {
+      if (e instanceof EntwurfGeaendert) setAnderer(e.beleg);
+      else if (e instanceof SchonAusgestellt) {
         adopt(e.beleg);
         setNotice(
           dirty
@@ -337,6 +357,12 @@ function Editor({ initial }: { initial: Loaded }) {
       setNotice({ tone: 'ok', text: 'Entwurf gespeichert.' });
       if (!stored) navigate(`${base}/rechnungen/${id}`, { replace: true, state: { notice: 'Entwurf gespeichert.' } });
     });
+
+  /** „Trotzdem meinen Stand speichern“: Der andere Stand ist jetzt bekannt. Ändert sich noch einmal etwas, wird wieder gefragt. */
+  const trotzdem = () => {
+    if (anderer) bekannt.current.push(anderer);
+    void saveOnly();
+  };
 
   const issue = async () => {
     if (busy) return;
@@ -546,6 +572,21 @@ function Editor({ initial }: { initial: Loaded }) {
       </div>
 
       {notice && <div className={notice.tone === 'ok' ? 'info-box' : 'error-box'}>{notice.text}</div>}
+      {anderer && (
+        <div className="error-box" role="alert">
+          <b>Dieser Entwurf wurde inzwischen an anderer Stelle geändert, zum Beispiel in der App.</b> Dort stehen{' '}
+          {anderer.data.lines.length === 1 ? '1 Position' : `${anderer.data.lines.length} Positionen`}, zusammen {euro(anderer.grossCents)}. Hier ist noch
+          nichts gespeichert. Speichern würde die andere Änderung mit deinem Stand überschreiben.
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+            <button type="button" className="btn ghost small" disabled={!!busy} onClick={() => adopt(anderer)}>
+              Den anderen Stand laden (deine Änderungen verwerfen)
+            </button>
+            <button type="button" className="btn small" disabled={!!busy} onClick={trotzdem}>
+              Trotzdem meinen Stand speichern
+            </button>
+          </div>
+        </div>
+      )}
       {/* Angebot ohne USt-Satz umgewandelt: bleibt stehen, bis ausgestellt ist, auch neben anderen Meldungen */}
       {ustHinweis && (
         <div className="info-box idx-geld-achtung">
@@ -832,17 +873,25 @@ function Editor({ initial }: { initial: Loaded }) {
                     Umsatzsteuer
                   </div>
                   <div className="idx-status-pick" role="radiogroup" aria-label="Umsatzsteuer">
+                    {andererSatz && (
+                      <button type="button" role="radio" aria-checked className="on">
+                        {`Normal (${t.byRate.map((g) => String(g.rate).replace('.', ',')).join(' und ')} %)`}
+                      </button>
+                    )}
                     {(
                       [
-                        ['normal', `Normal (${profile.vatRate} %)`],
+                        ['normal', `Normal (${String(profile.vatRate).replace('.', ',')} %)`],
                         ['kleinunternehmer', 'Kleinunternehmer'],
                         ['reverseCharge', 'Reverse Charge (Bauleistung)'],
                       ] as [VatMode, string][]
-                    ).map(([m, label]) => (
-                      <button key={m} type="button" role="radio" aria-checked={draft.vatMode === m} className={draft.vatMode === m ? 'on' : ''} onClick={() => setVatMode(m)}>
-                        {label}
-                      </button>
-                    ))}
+                    ).map(([m, label]) => {
+                      const an = draft.vatMode === m && !(m === 'normal' && andererSatz);
+                      return (
+                        <button key={m} type="button" role="radio" aria-checked={an} className={an ? 'on' : ''} onClick={() => setVatMode(m)}>
+                          {label}
+                        </button>
+                      );
+                    })}
                   </div>
                   <div className="idx-geld-form" style={{ marginTop: 10 }}>
                     <label className="idx-check idx-geld-wide">
@@ -1131,7 +1180,7 @@ function Editor({ initial }: { initial: Loaded }) {
           rule={rule}
           onClose={() => setPickerOpen(false)}
           onPick={(a) => {
-            appendLine(toInvoiceLine(a, rule, draft.vatMode === 'normal' ? profile.vatRate : 0, 1));
+            appendLine(toInvoiceLine(a, rule, satzFuerNeues(draft, profile), 1));
             void geld.markUsed(a.id).catch(() => {});
           }}
         />

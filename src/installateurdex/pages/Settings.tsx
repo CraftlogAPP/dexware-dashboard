@@ -4,6 +4,9 @@ import { useAsync, useUnsavedGuard } from '../../components/ui';
 import { fmtDateTime } from '../../lib/format';
 import { useInst } from '../context';
 import type { OrgSettingsInput } from '../data';
+import { geaenderteEinstellungen, type RegionInput } from '../einstellungenAendern';
+import { geaendertSeit } from '../../lib/nurGeaendert';
+import { useStaende } from '../../lib/useStaende';
 import { useChecksSummary } from '../pruefpunkte/summary';
 import { isRegionOf, regionsOf } from '../region';
 import { ITEM_KINDS, fmtDay, isProOrg, looksLikeEmail, reminderState, type InstOrg } from '../types';
@@ -29,11 +32,14 @@ function RegionCard() {
   const [region, setRegion] = useState(org.region ?? '');
   const [inspectionNo, setInspectionNo] = useState(org.legal?.inspectionNo ?? '');
   const [fgasCert, setFgasCert] = useState(org.legal?.fgasCert ?? '');
+  /** zuletzt geladener bzw. gespeicherter Stand dieser Karte */
+  const [offen, setOffen] = useState<RegionInput>(() => ({ region: org.region ?? null, inspectionNo: org.legal?.inspectionNo ?? '', fgasCert: org.legal?.fgasCert ?? '' }));
+  const mitStaenden = useStaende<RegionInput>();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const regions = regionsOf(org.land);
   const valid = isRegionOf(org.land, region);
-  const dirty = region !== (org.region ?? '') || inspectionNo !== (org.legal?.inspectionNo ?? '') || fgasCert !== (org.legal?.fgasCert ?? '');
+  const dirty = region !== (offen.region ?? '') || inspectionNo !== offen.inspectionNo || fgasCert !== offen.fgasCert;
 
   async function save() {
     if (!isOwner) return;
@@ -41,8 +47,11 @@ function RegionCard() {
     setBusy(true);
     setMsg(null);
     try {
-      const legal = { ...(org.legal ?? {}), inspectionNo: inspectionNo.trim(), fgasCert: fgasCert.trim() };
-      await data.saveRegion(org.id, valid ? region : null, legal);
+      const neu: RegionInput = { region: valid ? region : null, inspectionNo: inspectionNo.trim(), fgasCert: fgasCert.trim() };
+      await mitStaenden(org.id, offen, neu, (staende) => data.saveRegion(org.id, geaendertSeit(staende, neu)));
+      setOffen(neu);
+      setInspectionNo(neu.inspectionNo);
+      setFgasCert(neu.fgasCert);
       setMsg({ ok: true, text: '✓ Gespeichert' });
       refreshOrg();
     } catch (e) {
@@ -135,6 +144,20 @@ function normalizeWebsite(raw: string): string | null {
   return /^https?:\/\//i.test(s) ? s : `https://${s}`;
 }
 
+/** Formular → Spalten (geprüft wird in submit) */
+function eingabeVon(f: Form): OrgSettingsInput {
+  const preise = ITEM_KINDS.map((k) => [k.id, parsePrice(f.prices[k.id] ?? '')] as const).filter((x): x is readonly [typeof x[0], number] => x[1] !== undefined);
+  return {
+    public_phone: f.phone.trim() || null,
+    public_email: f.email.trim() || null,
+    website: normalizeWebsite(f.website),
+    review_url: f.review.trim() || null,
+    maintenance_prices: Object.fromEntries(preise),
+    reminder_mail: f.reminder,
+    reminder_days: Number(f.days),
+  };
+}
+
 export function Settings() {
   const { data, org, isOwner, refreshOrg, base } = useInst();
   const location = useLocation();
@@ -145,6 +168,7 @@ export function Settings() {
   const [baseline, setBaseline] = useState<Form>(() => fromOrg(org));
   const comparable = (f: Form) => ({ ...f, website: f.website.trim(), review: f.review.trim(), prices: Object.fromEntries(Object.entries(f.prices).map(([k, v]) => [k, v.trim()]).filter(([, v]) => v !== '').sort(([a], [b]) => a.localeCompare(b))) });
   const dirty = JSON.stringify(comparable(form)) !== JSON.stringify(comparable(baseline));
+  const mitStaenden = useStaende<OrgSettingsInput>();
   useUnsavedGuard(isOwner && dirty);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -188,30 +212,20 @@ export function Settings() {
     const review = form.review.trim();
     if (review && (!/^https:\/\/\S+$/.test(review) || review.length > 300))
       return setError('Der Bewertungslink muss mit https:// beginnen (z. B. aus Google Maps → Teilen → Link zu Rezensionen).');
-    const prices: Record<string, number> = {};
     for (const k of ITEM_KINDS) {
       const p = parsePrice(form.prices[k.id] ?? '');
       if (p === undefined) continue;
       if (Number.isNaN(p) || p <= 0 || p >= 100000) {
         return setError(`Preis für „${k.label}" bitte als Zahl in Euro eingeben, z. B. 220 oder 189,50.`);
       }
-      prices[k.id] = p;
     }
     const days = Number(form.days);
     if (!Number.isInteger(days) || days < 7 || days > 90) return setError('Die Tage vor der Fälligkeit müssen zwischen 7 und 90 liegen.');
 
-    const input: OrgSettingsInput = {
-      public_phone: form.phone.trim() || null,
-      public_email: email || null,
-      website,
-      review_url: review || null,
-      maintenance_prices: prices,
-      reminder_mail: form.reminder,
-      reminder_days: days,
-    };
+    const input = eingabeVon(form);
     setBusy(true);
     try {
-      await data.saveOrgSettings(org.id, input);
+      await mitStaenden(org.id, eingabeVon(baseline), input, (staende) => data.saveOrgSettings(org.id, geaenderteEinstellungen(staende, input)));
       setForm((f) => ({ ...f, website: website ?? '' }));
       setBaseline({ ...form, website: website ?? '' });
       setSaved(true);

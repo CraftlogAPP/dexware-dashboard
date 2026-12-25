@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { fail } from '../lib/orgApi';
+import { geaendertSeit } from '../lib/nurGeaendert';
 import { fetchAllOf } from '../lib/completeQueries';
 import type {
   Assignment,
@@ -47,13 +48,18 @@ export async function insertMember(
   if (error) fail('Mitarbeiter konnte nicht angelegt werden', error);
 }
 
+/** Mit `staende` (lib/useStaende.ts) geht nur hinaus, was hier geändert wurde. Sonst nähme ein alter Tab z. B. „aktiv“ zurück. */
 export async function updateMember(
   sb: SupabaseClient,
   id: string,
   input: MemberInput,
+  staende?: readonly MemberInput[],
 ): Promise<void> {
-  const { error } = await sb.from('member').update(input).eq('id', id);
+  const neu = staende ? geaendertSeit(staende, input) : input;
+  if (!Object.keys(neu).length) return;
+  const { data, error } = await sb.from('member').update(neu).eq('id', id).select('id');
   if (error) fail('Mitarbeiter konnte nicht gespeichert werden', error);
+  if (!data?.length) fail('Mitarbeiter konnte nicht gespeichert werden', { code: '42501', message: '' });
 }
 
 /**

@@ -8,7 +8,8 @@ import { Link } from 'react-router-dom';
 import { Mail, Phone } from 'lucide-react';
 import { LoadGuard, useAsync, useUnsavedGuard } from '../../components/ui';
 import { useInst } from '../context';
-import type { HelperListing } from './data';
+import type { HelperListing, HelperListingInput } from './data';
+import { useStaende } from '../../lib/useStaende';
 import './auswertung.css';
 
 // wie App lib/helper.ts (TRADE_LABELS / TRADES) — Reihenfolge und Werte = Prüfregel org_helper_trades_check
@@ -61,6 +62,7 @@ function ListingForm({ initial, onSaved }: { initial: HelperListing; onSaved: ()
   const [err, setErr] = useState<{ text: string; settings?: boolean } | null>(null);
   const [geoNote, setGeoNote] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
+  const mitStaenden = useStaende<HelperListingInput>();
 
   // Kontakt kann sich in den Einstellungen geändert haben → hasContact nachziehen, ohne Eingaben zu verwerfen
   useEffect(() => {
@@ -103,7 +105,8 @@ function ListingForm({ initial, onSaved }: { initial: HelperListing; onSaved: ()
     const placeChanged = l.zip.trim() !== saved.zip.trim() || l.city.trim() !== saved.city.trim();
     setBusy(true);
     try {
-      await ext.auswertung.saveHelperListing(org.id, { listed, zip: l.zip, city: l.city, trades: l.trades, blurb: l.blurb, clearGeo: placeChanged });
+      const neu: HelperListingInput = { listed, zip: l.zip, city: l.city, trades: l.trades, blurb: l.blurb, clearGeo: placeChanged };
+      await mitStaenden(org.id, { ...saved, clearGeo: false }, neu, (staende) => ext.auswertung.saveHelperListing(org.id, neu, staende));
       const hasGeo = placeChanged ? false : saved.hasGeo;
       const next = { ...l, listed, zip: l.zip.trim(), city: l.city.trim(), blurb: l.blurb.trim(), hasGeo };
       setL(next);

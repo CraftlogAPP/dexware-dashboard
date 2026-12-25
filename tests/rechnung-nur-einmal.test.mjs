@@ -135,7 +135,7 @@ const profil = A.vollesProfil('DE', 'Betrieb', null);
   check('Storniert → bezahlt bleibt verboten', /nicht möglich/.test(falsch.message), falsch);
 }
 const beleg = quelle('src/installateurdex/geld/Beleg.tsx');
-check('Editor: feste Kennung für neue Belege, die Stufe der Seite geht mit', /id: stored\?\.id \?\? neueId/.test(beleg) && /const \[neueId\] = useState\(/.test(beleg) && /geld\.remind\(stored\.id, stored\.reminderLevel \?\? 0\)/.test(beleg));
+check('Editor: feste Kennung für neue Belege, die Stufe der Seite geht mit', /const belegId = stored\?\.id \?\? neueId;/.test(beleg) && /id: belegId/.test(beleg) && /const \[neueId\] = useState\(/.test(beleg) && /geld\.remind\(stored\.id, stored\.reminderLevel \?\? 0\)/.test(beleg));
 check('Editor: ausgestellter Beleg ersetzt den veralteten Entwurf', /e instanceof SchonAusgestellt\) \{\s*adopt\(e\.beleg\)/.test(beleg));
 
 // ---- ObjektDex: Der Server kennt die Kennung (NACHTRAG-RECHNUNG-NUR-EINMAL-2026-12-25) und gibt beim zweiten Mal die vorhandene

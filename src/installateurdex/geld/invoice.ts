@@ -170,6 +170,16 @@ export const satzGueltig = (r: unknown): r is number => typeof r === 'number' &&
 export const satzDesBetriebs = (p: Pick<InvoiceProfile, 'land' | 'vatRate'>): number => (satzGueltig(p.vatRate) ? p.vatRate : defaultVatRate(p.land));
 
 /**
+ * Satz für eine neue Position: der, mit dem dieser Beleg schon rechnet. Der Betrieb kann seinen Satz inzwischen umgestellt haben, dann
+ * stünden in einem Angebot zwei Sätze (25.12.2026). Hat der Beleg noch keinen oder mehrere, gilt der des Betriebs. Wie App satzFuerNeues.
+ */
+export function satzFuerNeues(d: Pick<InvoiceDraft, 'vatMode' | 'lines'>, p: Pick<InvoiceProfile, 'land' | 'vatRate'>): number {
+  if (d.vatMode !== 'normal') return 0;
+  const da = new Set(d.lines.filter((l) => !l.totalDiscount && satzGueltig(l.vatRate) && l.vatRate > 0).map((l) => l.vatRate));
+  return da.size === 1 ? [...da][0] : satzDesBetriebs(p);
+}
+
+/**
  * Entwurf, in dem einer Position der Steuersatz oder dem Kunden das Land fehlt (AngebotDex bis 1.0.33: nach dem ersten „Als Entwurf
  * speichern“): Er bekommt den Satz des Betriebs, sonst den Normalsatz des Betriebslandes, nie still 0 %, und das Land des Betriebs.
  * Fehlt nichts, kommt derselbe Entwurf zurück. Nur für Entwürfe: Ausgestelltes bleibt, wie es verschickt wurde.

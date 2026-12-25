@@ -28,5 +28,5 @@ const tp = quelle('src/components/TeamPage.tsx');
 check('Feld nur für LeiterDex und nur mit vorhandener Spalte', /const hatPrueffrist = app\.id === 'leiterdex' && !!orgCtx && 'expert_interval_days' in orgCtx\.org;/.test(tp));
 check('Speichern schickt geprüfte Tage', tp.includes('expert_interval_days: prueffristAusEingabe(v.expert_interval_days)'));
 check('Betrieb-Karte zeigt die aktuelle Frist', tp.includes('Prüffrist der regelmäßigen Prüfung: <b>{prueffristText(prueffrist)}</b>'));
-check('Bearbeiten nur für Inhaber (Knopf unter isOwner)', /\{isOwner && \(\s*<button className="btn ghost small" onClick=\{\(\) => setEditingOrg\(true\)\}>/.test(tp));
+check('Bearbeiten nur für Inhaber (Knopf unter isOwner)', /\{isOwner && \(\s*<button className="btn ghost small" onClick=\{\(\) => setEditingOrg\(\{ name: /.test(tp) && tp.split('setEditingOrg({').length === 2);
 ende();

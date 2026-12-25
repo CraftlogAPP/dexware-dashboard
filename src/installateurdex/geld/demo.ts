@@ -332,6 +332,12 @@ export function demoGeld(): GeldData {
       articles = [saved, ...articles.filter((x) => x.id !== id)];
       return wait(saved);
     },
+    async updateArticle(id, a) {
+      const no = a.no?.trim() || undefined;
+      if (no && articles.some((x) => x.id !== id && !x.supplier && x.no === no)) throw new Error('Diese Artikelnummer gibt es schon.');
+      articles = articles.map((x) => (x.id === id ? { ...x, ...a, no, updatedAt: new Date().toISOString() } : x));
+      await wait(null);
+    },
     async deleteArticle(id) {
       articles = articles.filter((x) => x.id !== id);
       await wait(null);
