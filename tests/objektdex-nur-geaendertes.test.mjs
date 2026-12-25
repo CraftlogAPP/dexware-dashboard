@@ -60,6 +60,12 @@ console.log('[2] Leistung');
   await speichere(sb, leistung, { weekdays: [2] });
   check('anderer Wochentag: Der Rhythmus geht als Ganzes mit, nichts Gemischtes', am(sb).cadence === 'weekly' && gleich(am(sb).weekdays, [2]) && am(sb).month_day === null, am(sb));
   check('… die Notiz des Kollegen bleibt', am(sb).notes === 'vom Kollegen');
+  sb = server({ start_on: '2026-04-08', notes: 'vom Kollegen' });
+  await speichere(sb, leistung, { cadence: 'biweekly' });
+  check('auf „alle zwei Wochen“ gestellt: „gilt ab“ geht mit, gezählt wird ab dem Tag, den man hier sieht', am(sb).cadence === 'biweekly' && am(sb).start_on === '2026-04-01' && am(sb).notes === 'vom Kollegen', am(sb));
+  sb = server({ cadence: 'biweekly', weekdays: [5], start_on: '2026-04-01' });
+  await speichere(sb, leistung, { start_on: '2026-04-08' });
+  check('nur „gilt ab“ geändert: Der ganze Rhythmus geht mit', am(sb).start_on === '2026-04-08' && am(sb).cadence === 'weekly' && gleich([...am(sb).weekdays].sort(), [1, 3]), am(sb));
   const tonne = { ...leistung, name: 'Biotonne', cadence: 'dates', weekdays: [], due_dates: ['2027-01-04'], due_until: ['2027-01-05'] };
   const amServer = { name: 'Biotonne', cadence: 'on_demand', weekdays: [], due_dates: ['2027-01-04', '2027-01-18'], due_until: ['2027-01-05', '2027-01-19'] };
   sb = server(amServer);
@@ -74,9 +80,9 @@ console.log('[2] Leistung');
     check('nichts geändert (Wochentage nur anders geordnet) → nichts gesendet', schreibt(sb, 'service').length === 0, schreibt(sb, 'service'));
     await speichere(sb, leistung, {}, [eingabe(leistung, { cadence: 'on_demand', weekdays: [] })]);
     check('Antwort war ausgeblieben, Rhythmus zurückgestellt → geht hinaus', am(sb).cadence === 'weekly' && schreibt(sb, 'service').length === 1, schreibt(sb, 'service'));
-    sb = server(amServer);
+    sb = server({ ...amServer, start_on: '2026-04-08' });
     await speichere(sb, tonne, { due_dates: ['2027-02-01'], due_until: ['2027-02-01'] });
-    check('Termine hier geändert → gehen hinaus, sonst nichts', gleich(am(sb).due_dates, ['2027-02-01']) && !('name' in schreibt(sb, 'service')[0]) && !('notes' in schreibt(sb, 'service')[0]), schreibt(sb, 'service'));
+    check('Termine hier geändert → gehen hinaus, sonst nichts', gleich(am(sb).due_dates, ['2027-02-01']) && am(sb).start_on === '2026-04-08' && !('name' in schreibt(sb, 'service')[0]) && !('notes' in schreibt(sb, 'service')[0]), schreibt(sb, 'service'));
     check('kein Recht oder gelöscht → Meldung', !!(await wirft(speichere(fakeClient({ service: [] }), leistung, { notes: 'x' }))));
   }
 }

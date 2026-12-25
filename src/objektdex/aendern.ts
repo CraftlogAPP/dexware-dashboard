@@ -23,13 +23,16 @@ export function geaendertesObjekt(seit: readonly PropertyInput[], p: PropertyInp
 
 export const leistungSpalten = (s: ServiceInput) => ({ name: s.name.trim(), ...turnusSpalten(s), start_on: s.start_on, notes: s.notes });
 
-/** Rhythmus, Wochentage, Monatstag und Abstand gehen immer zusammen, und mit ihnen die festen Termine, wenn sie hier geändert wurden. */
+/**
+ * Rhythmus, Wochentage, Monatstag, Abstand und „gilt ab“ gehen immer zusammen: „Alle zwei Wochen“ und „alle n Monate“ zählen ab diesem Tag
+ * (turnus.ts). Mit ihnen gehen die festen Termine, wenn sie hier geändert wurden.
+ */
 export function geaenderteLeistung(seit: readonly ServiceInput[], s: ServiceInput): Partial<ReturnType<typeof leistungSpalten>> {
   const turnus = (x: ServiceInput) => {
     const t = turnusSpalten(x);
-    return { ...t, weekdays: [...t.weekdays].sort((a, b) => a - b) };
+    return { ...t, weekdays: [...t.weekdays].sort((a, b) => a - b), start_on: x.start_on };
   };
-  const rhythmus = s.due_dates !== undefined || Object.keys(geaendertSeit(seit.map(turnus), turnus(s), TERMINE)).length > 0;
+  const rhythmus = Object.keys(geaendertSeit(seit.map(turnus), turnus(s), TERMINE)).length > 0;
   const { name, start_on, notes } = leistungSpalten(s);
-  return { ...geaendertSeit(seit.map(leistungSpalten), { name, start_on, notes }), ...(rhythmus ? turnusSpalten(s) : {}) };
+  return { ...geaendertSeit(seit.map(leistungSpalten), { name, notes }), ...(rhythmus || s.due_dates !== undefined ? turnusSpalten(s) : {}), ...(rhythmus ? { start_on } : {}) };
 }
